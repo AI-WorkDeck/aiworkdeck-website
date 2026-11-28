@@ -38,7 +38,10 @@ const API_URL = `https://api.github.com/repos/${REPO}/releases/latest`;
  * ECS 出口只有按量带宽，GB 级安装包由 CDN 扛。同步脚本保证「安装包先上 OSS、
  * latest.json 后落地」，所以清单里出现的文件名在 dl 域名下必然可下。 */
 const MIRROR_META_BASE = 'https://www.aiworkdeck.com/update/desktop/installers';
-const MIRROR_DL_BASE = 'https://dl.aiworkdeck.com/update/desktop/installers';
+// 2026-11-28 stopgap: the dl.aiworkdeck.com certificate expired at 11:43Z, so every CDN link fails TLS.
+// Serve installers from the mirror path (same host as latest.json, slower but valid TLS) until the
+// certificate is renewed; then restore 'https://dl.aiworkdeck.com/update/desktop/installers'.
+const MIRROR_DL_BASE = MIRROR_META_BASE;
 
 export const RELEASES_PAGE_URL = `https://github.com/${REPO}/releases/latest`;
 export const REPO_URL = `https://github.com/${REPO}`;
