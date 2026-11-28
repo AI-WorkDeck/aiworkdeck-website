@@ -1,9 +1,11 @@
 /** W39. Run from a fresh temporary cwd: only synthetic plugin data is written. */
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import AdmZip from 'adm-zip';
 
 assert.ok(!fs.existsSync('package.json') && !fs.existsSync('data'), 'Use a fresh temporary cwd');
+process.env.AWD_PLUGIN_SIGNING_KEY = String(crypto.generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }));
 const { submitPlugin, approvePlugin } = await import('@/lib/plugins-store');
 const { GET } = await import('@/app/api/registry/plugins/route');
 
