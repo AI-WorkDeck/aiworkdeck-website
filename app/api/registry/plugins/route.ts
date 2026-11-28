@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { listPlugins, compareSemver, getPluginDisplay } from '@/lib/plugins-store';
+import { listPlugins, compareSemver, getPluginDisplay, getPluginMinHostVersion } from '@/lib/plugins-store';
 import { findUserById } from '@/lib/users';
 import { siteConfig } from '@/lib/site-config';
 
@@ -27,7 +27,7 @@ export async function GET(request?: NextRequest) {
   const entries = [...latest.values()].map((p) => {
     const author = findUserById(p.authorId);
     const zhHant = getPluginDisplay(p, 'zh-hant');
-    return {
+    const entry = {
       id: p.id,
       ...(hant ? zhHant : getPluginDisplay(p)),
       icon: p.icon,
@@ -45,6 +45,9 @@ export async function GET(request?: NextRequest) {
       pricingModel: p.pricingModel ?? 'once',
       i18n: { 'zh-hant': zhHant },
     };
+    // W39, additive: the app version this entry's version needs; omitted when the manifest has none.
+    const minHostVersion = getPluginMinHostVersion(p);
+    return minHostVersion ? { ...entry, minHostVersion } : entry;
   });
 
   return NextResponse.json(entries);
