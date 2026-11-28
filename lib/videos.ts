@@ -14,7 +14,9 @@ import type { Locale } from '@/i18n-config';
  * 标题、简介等文案在字典 videosPage.episodes.<id>，这里只放与语言无关的事实。
  */
 
-export const VIDEO_CDN_BASE = 'https://dl.aiworkdeck.com/videos';
+// 2026-11-28 stopgap: dl.aiworkdeck.com certificate expired; served from a copy on the Beijing mirror until
+// the renewal, then restore 'https://dl.aiworkdeck.com/videos'.
+export const VIDEO_CDN_BASE = 'https://www.aiworkdeck.com/update/desktop/extra/videos';
 
 /** 宣传片有配音的语种；其余语种回落英文版 */
 const PROMO_LOCALES = ['zh', 'en', 'de', 'es', 'fr', 'ja', 'ms', 'ar'] as const;
