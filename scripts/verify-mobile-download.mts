@@ -8,7 +8,10 @@ if (process.env.NEXT_PUBLIC_AWD_SITE === 'cn') {
     assert.equal(response.status, 302);
     const location = new URL(response.headers.get('location')!);
     assert.equal(location.origin + location.pathname, CN_ANDROID_RELEASE.url);
-    assert.match(location.searchParams.get('auth_key')!, /^\d+-[a-f0-9]+-0-[a-f0-9]{32}$/);
+    // Only dl.aiworkdeck.com links are signed (lib/download-sign.ts); the 2026-11-28 mirror stopgap is not.
+    if (location.hostname === 'dl.aiworkdeck.com') {
+        assert.match(location.searchParams.get('auth_key')!, /^\d+-[a-f0-9]+-0-[a-f0-9]{32}$/);
+    }
     assert.equal(CN_ANDROID_RELEASE.version, '1.7.1');
     assert.equal(CN_ANDROID_RELEASE.versionCode, 13);
     assert.equal(CN_ANDROID_RELEASE.bytes, 43180526);
