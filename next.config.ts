@@ -15,7 +15,7 @@ function contentSecurityPolicy(frameAncestors: string): string {
     // dl.aiworkdeck.com：首页与 /videos 的视频封面（经 /api/video 302 到 CDN 签名链接）
     "img-src 'self' data: blob: https://*.alicdn.com https://*.aliyuncs.com https://www.aiworkdeck.com https://aiworkdeck.com https://www.workdeck.ai https://workdeck.ai https://dl.aiworkdeck.com",
     // 宣传片与操作教程托管在 CDN dl.aiworkdeck.com（lib/videos.ts）
-    "media-src 'self' https://dl.aiworkdeck.com",
+    "media-src 'self' https://dl.aiworkdeck.com https://www.aiworkdeck.com",
     "font-src 'self' data:",
     "connect-src 'self' https://challenges.cloudflare.com https://*.aliyuncs.com https://*.alicdn.com https://www.aiworkdeck.com https://aiworkdeck.com https://www.workdeck.ai https://workdeck.ai",
     "frame-src https://challenges.cloudflare.com https://*.aliyuncs.com",
