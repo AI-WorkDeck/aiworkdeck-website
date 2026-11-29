@@ -20,7 +20,7 @@ const publisher = ops;
 
 const now = new Date().toISOString();
 const skill = (id: string, name: string, authorId: string) => ({
-  id, name, description: `${name}的说明`, icon: '◆', version: '1.0.0', triggers: [`${name}触发`], allowedTools: [], prompt: 'p',
+  id, name, description: `${name}的说明`, icon: '◆', version: '1.0.0', triggers: [`${name}触发`], allowedTools: [], prompt: id === 'community-only' ? 'Answer in English.' : '你是一名律师。',
   authorId, downloads: 0, createdAt: now, updatedAt: now,
 });
 fs.mkdirSync('data', { recursive: true });
@@ -43,6 +43,8 @@ assert.ok(s.get('contract-risk-review').i18n.en.triggers.length > 0, 'i18n.en ha
 assert.equal(s.get('contract-risk-review').i18n.en.authorDisplayName, 'Legal Ops', 'i18n.en carries the curator English name');
 assert.ok(s.get('contract-risk-review').i18n['zh-hant'], 'zh-hant still present');
 assert.ok(!('en' in s.get('community-only').i18n), 'no curated copy -> no i18n.en');
+assert.equal(s.get('contract-risk-review').contentLanguage, 'zh', 'Chinese prompt -> contentLanguage zh, even with i18n.en');
+assert.ok(!('contentLanguage' in s.get('community-only')), 'no Chinese in the prompt -> omitted');
 // W41: the official skill is shown under the publisher account, never the submitter.
 assert.equal(s.get('li-hun-xie-yi-shu-qi-cao').author, 'legal-ops');
 assert.equal(s.get('li-hun-xie-yi-shu-qi-cao').authorDisplayName, '法务运营组');

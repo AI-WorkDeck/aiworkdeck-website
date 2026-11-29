@@ -261,20 +261,20 @@ const SKILL_EN: Record<string, SkillEnCopy> = {
   'li-hun-xie-yi-shu-qi-cao': {
     name: 'Divorce Agreement Drafter',
     description:
-      'Helps family lawyers draft a complete, legally compliant divorce agreement and produces the finished Word document.',
+      'Helps family lawyers draft a complete divorce agreement under PRC law and produces the finished Word document.',
     triggers: [
       'Draft a divorce agreement',
       'Divorce agreement',
       'Write a divorce agreement',
       'Prepare a divorce settlement',
       'Divorce agreement drafting',
-      'Uncontested divorce documents',
+      'Divorce by agreement',
     ],
   },
   'shang-shi-fa-lv-yi-jian-shu-shen-cha': {
     name: 'IPO Legal Opinion Review',
     description:
-      "Helps securities lawyers review an IPO legal opinion: format, content, regulatory citations and the logic of the legal analysis.",
+      'Helps securities lawyers review a PRC IPO legal opinion: format, content, regulatory citations and the logic of the legal analysis.',
     triggers: [
       'Review the IPO legal opinion',
       'Check this legal opinion',

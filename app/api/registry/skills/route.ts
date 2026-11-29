@@ -46,6 +46,9 @@ export async function GET(request?: NextRequest) {
       // PR-W3 只增不改：付费元数据，旧桌面端忽略未知字段
       priceCents: skill.priceCents ?? 0,
       pricingModel: skill.pricingModel ?? 'once',
+      // Additive (W40): language the skill prompts and answers in, so an English UI can keep an "In Chinese"
+      // tag even when i18n.en translates the name. Omitted when the prompt has no Chinese.
+      ...(/[\u4e00-\u9fff]/.test(skill.prompt) ? { contentLanguage: 'zh' } : {}),
       i18n: {
         'zh-hant': { name: toZhHant(skill.name), description: toZhHant(skill.description), triggers: skill.triggers.map(toZhHant) },
         ...(i18nEn ? { en: i18nEn } : {}),
