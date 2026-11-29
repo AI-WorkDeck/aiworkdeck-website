@@ -82,7 +82,7 @@ function assertIsoString(value: unknown, label: string) {
 // ---------- 1. 资料字段边界 ----------
 console.log('\n[1] 昵称与简介的边界');
 
-assert.strictEqual(updateProfile(userId, { displayName: '  韩律师  ' }).user?.displayName, '韩律师');
+assert.strictEqual(updateProfile(userId, { displayName: '  陆律师  ' }).user?.displayName, '陆律师');
 ok('两端空白被去掉');
 
 assert.strictEqual(updateProfile(userId, { displayName: '   ' }).error, 'invalid_display_name');
@@ -103,9 +103,9 @@ updateProfile(userId, { bio: '   ' });
 assert.strictEqual('bio' in findUserById(userId)!, false);
 ok('简介清空落成「删字段」而不是空字符串');
 
-updateProfile(userId, { displayName: '韩律师', bio: '公司法与争议解决' });
+updateProfile(userId, { displayName: '陆律师', bio: '公司法与争议解决' });
 const only = updateProfile(userId, { bio: '只改简介' }).user!;
-assert.strictEqual(only.displayName, '韩律师');
+assert.strictEqual(only.displayName, '陆律师');
 ok('传 undefined 的字段不被改动');
 
 assert.strictEqual(updateProfile('no-such-user', { bio: 'x' }).error, 'not_found');
@@ -292,17 +292,17 @@ const bearer = (key?: string): Record<string, string> => (key ? { authorization:
   const res = await profilePATCH(
     new NextRequest('http://localhost/api/account/profile', {
       method: 'PATCH',
-      body: JSON.stringify({ displayName: '  韩泽伟  ', bio: '公司法与争议解决' }),
+      body: JSON.stringify({ displayName: '  陆知微  ', bio: '公司法与争议解决' }),
       headers: { 'content-type': 'application/json', ...bearer(awdk) },
     })
   );
   assert.strictEqual(res.status, 200);
   const body = await res.json();
   assert.deepStrictEqual(Object.keys(body).sort(), ['bio', 'displayName']);
-  assert.strictEqual(body.displayName, '韩泽伟');
+  assert.strictEqual(body.displayName, '陆知微');
   assert.strictEqual(body.bio, '公司法与争议解决');
   // 真落盘了才算数：桌面端改名的权威源就是这一行
-  assert.strictEqual(findUserById(bearerId)!.displayName, '韩泽伟');
+  assert.strictEqual(findUserById(bearerId)!.displayName, '陆知微');
   ok('Bearer PATCH：改名落盘，回 { displayName, bio }');
 
   const tooLong = await profilePATCH(
