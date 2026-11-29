@@ -9,7 +9,7 @@ import { localizeSkill, localizeDisplayName } from '@/lib/skill-en';
 import { categoryLabel } from '@/lib/skill-categories';
 import { toolLabel } from '@/lib/skill-tools';
 import { CategoryIcon } from '@/components/skills/CategoryIcon';
-import { findUserById } from '@/lib/users';
+import { skillAuthor } from '@/lib/skill-author';
 import { Avatar } from '@/components/user/Avatar';
 import { getSessionUser } from '@/lib/sessions';
 import { CopyButton } from '@/components/skills/CopyButton';
@@ -68,7 +68,7 @@ export default async function SkillDetailPage({
 
     // 展示层本地化：EN 页覆盖 name/description/triggers 显示；订单 itemName 仍用规范中文名
     const display = localizeSkill(skill, lang);
-    const author = findUserById(skill.authorId);
+    const author = skillAuthor(skill);
     const authorName = author && localizeDisplayName(author, lang);
     const me = await getSessionUser();
     // 包晴天律师（积分通道开着）：购买按钮改为扣包晴天积分

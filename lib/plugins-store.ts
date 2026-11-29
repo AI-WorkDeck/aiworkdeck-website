@@ -7,6 +7,7 @@ import { scanPluginPackage, type ScanReport } from './plugin-scan';
 import { canonicalPayload, signPayload, sha256, type SignedPayload } from './plugin-signing';
 import { siteConfig } from './site-config';
 import { isLocale, LOCALE_META } from '@/i18n-config';
+import { PLUGIN_EN } from '@/lib/plugin-en';
 
 /**
  * 插件的提交 / 审核 / 分发存储。契约见桌面端仓库 docs/PLUGIN_DISTRIBUTION.md，
@@ -194,6 +195,14 @@ export function getPluginMinHostVersion(entry: PluginEntry): string | undefined 
 }
 
 export function getPluginDisplay(entry: PluginEntry, language?: string): Pick<PluginEntry, 'name' | 'description'> {
+  const display = packageDisplay(entry, language);
+  // Non-Chinese visitors: a package without English falls back to the curated copy (lib/plugin-en.ts, X34).
+  const en = PLUGIN_EN[entry.id];
+  if (en && !pluginDisplayLocales(language)[0].startsWith('zh-') && /[\u4e00-\u9fff]/.test(display.name + display.description)) return en;
+  return display;
+}
+
+function packageDisplay(entry: PluginEntry, language?: string): Pick<PluginEntry, 'name' | 'description'> {
   const fallback = language === 'zh-hant'
     ? { name: toZhHant(entry.name), description: toZhHant(entry.description) }
     : { name: entry.name, description: entry.description };

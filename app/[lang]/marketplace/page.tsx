@@ -6,7 +6,8 @@ import { pickLocale, type Locale } from '@/i18n-config';
 import { listSkills } from '@/lib/skills-store';
 import { localizeSkill } from '@/lib/skill-en';
 import { SKILL_CATEGORIES, isSkillCategory } from '@/lib/skill-categories';
-import { findUserById, toPublicUser } from '@/lib/users';
+import { toPublicUser } from '@/lib/users';
+import { skillAuthor } from '@/lib/skill-author';
 import { SkillCard } from '@/components/skills/SkillCard';
 import { SearchBox } from '@/components/skills/SearchBox';
 import { Reveal } from '@/components/motion/Reveal';
@@ -160,7 +161,7 @@ export default async function MarketplaceSkillsPage({
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                         {skills.map((skill, i) => {
-                            const author = findUserById(skill.authorId);
+                            const author = skillAuthor(skill);
                             return (
                                 <Reveal key={skill.id} delay={Math.min(i, 8) * 55} className="h-full">
                                     <SkillCard

@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Locale } from '@/i18n-config';
 import { listSkills } from '@/lib/skills-store';
-import { findUserById, toPublicUser } from '@/lib/users';
+import { toPublicUser } from '@/lib/users';
+import { skillAuthor } from '@/lib/skill-author';
 import { SkillCard } from '@/components/skills/SkillCard';
 import { Reveal } from '@/components/motion/Reveal';
 import { CountUp } from '@/components/motion/CountUp';
@@ -54,7 +55,7 @@ export function SkillsSpotlight({ lang, dict }: SkillsSpotlightProps) {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
                     {spotlight.map((skill, i) => {
-                        const author = findUserById(skill.authorId);
+                        const author = skillAuthor(skill);
                         return (
                             <Reveal key={skill.id} delay={i * 70} className="h-full">
                                 <SkillCard

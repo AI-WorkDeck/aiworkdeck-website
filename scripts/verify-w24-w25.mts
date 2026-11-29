@@ -17,7 +17,7 @@ const entry = (id: string, name: string, description: string, ageDays: number, a
 fs.mkdirSync('data');
 fs.writeFileSync('data/plugins.json', JSON.stringify([
   entry('project-im', 'Project Chat', 'Mainland China accounts only.', 0),
-  entry('due-diligence', '尽调报告', '尽调底稿入库整理', 1),
+  entry('zh-only-fixture', '尽调报告', '尽调底稿入库整理', 1),
   entry('calendar', 'Calendar', 'Cross-project calendar.', 5),
   entry('tencent-meeting', 'Tencent Meeting', 'Meetings.', 2),
 ]));
@@ -25,9 +25,9 @@ const { listStorePlugins, getStorePlugin } = await import(path.join(repo, 'lib/s
 const en = listStorePlugins('en').map((p: any) => `${p.id}:${+p.chinaOnly}${+p.chineseOnly}`);
 if (site === 'intl') {
   // usable first, then China-only (newest first), then untranslated
-  assert.deepEqual(en, ['calendar:00', 'project-im:10', 'tencent-meeting:10', 'due-diligence:01']);
+  assert.deepEqual(en, ['calendar:00', 'project-im:10', 'tencent-meeting:10', 'zh-only-fixture:01']);
 } else {
-  assert.deepEqual(en, ['project-im:00', 'tencent-meeting:00', 'calendar:00', 'due-diligence:01']);
+  assert.deepEqual(en, ['project-im:00', 'tencent-meeting:00', 'calendar:00', 'zh-only-fixture:01']);
 }
 // Chinese visitors never see the "Chinese only" note
 assert.ok(listStorePlugins('zh').every((p: any) => !p.chineseOnly));
