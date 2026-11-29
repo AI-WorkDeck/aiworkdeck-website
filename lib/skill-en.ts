@@ -258,6 +258,31 @@ const SKILL_EN: Record<string, SkillEnCopy> = {
       'Startup agreements',
     ],
   },
+  'li-hun-xie-yi-shu-qi-cao': {
+    name: 'Divorce Agreement Drafter',
+    description:
+      'Helps family lawyers draft a complete, legally compliant divorce agreement and produces the finished Word document.',
+    triggers: [
+      'Draft a divorce agreement',
+      'Divorce agreement',
+      'Write a divorce agreement',
+      'Prepare a divorce settlement',
+      'Divorce agreement drafting',
+      'Uncontested divorce documents',
+    ],
+  },
+  'shang-shi-fa-lv-yi-jian-shu-shen-cha': {
+    name: 'IPO Legal Opinion Review',
+    description:
+      "Helps securities lawyers review an IPO legal opinion: format, content, regulatory citations and the logic of the legal analysis.",
+    triggers: [
+      'Review the IPO legal opinion',
+      'Check this legal opinion',
+      'Legal opinion review',
+      'IPO legal opinion',
+      'Second review of a listing legal opinion',
+    ],
+  },
 };
 
 /** 策展账号与官方账号的英文显示名（按 username 索引） */
@@ -269,6 +294,29 @@ const CURATOR_EN: Record<string, string> = {
   'legal-ops': 'Legal Ops',
   aiworkdeck: 'AI WorkDeck Official',
 };
+
+/**
+ * W41: official skills submitted from a personal account are shown under a curator account.
+ * Display only: authorId (ownership, earnings, edit rights) is unchanged.
+ */
+const SKILL_PUBLISHER: Record<string, string> = {
+  'li-hun-xie-yi-shu-qi-cao': 'legal-ops',
+  'shang-shi-fa-lv-yi-jian-shu-shen-cha': 'legal-ops',
+};
+
+export function skillPublisherUsername(skillId: string): string | undefined {
+  return SKILL_PUBLISHER[skillId];
+}
+
+/** English copy for one skill, if curated (registry i18n.en, W40). */
+export function skillEnCopy(id: string): Readonly<SkillEnCopy> | undefined {
+  return SKILL_EN[id];
+}
+
+/** English display name of a curator/official account, if it has one. */
+export function curatorEnName(username: string | undefined): string | undefined {
+  return username ? CURATOR_EN[username] : undefined;
+}
 
 /**
  * EN 页面的 Skill 展示副本：按 id 覆盖 name/description/triggers，没有映射回落原文。

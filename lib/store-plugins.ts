@@ -7,7 +7,7 @@ export const OFFICIAL_AUTHOR_ID = 'awd-official';
 /** Brand spelling on official cards; older entries carry the author snapshot "AI Workdeck". */
 export const OFFICIAL_AUTHOR_NAME = 'AI WorkDeck';
 /** Developer samples stay downloadable for plugin authors but are not listed in the store. */
-const HIDDEN_FROM_STORE = new Set(['hello-plugin']);
+export const HIDDEN_FROM_STORE: ReadonlySet<string> = new Set(['hello-plugin']);
 /** Below this, an install count reads as "nobody uses it", so the card leaves it out. */
 export const MIN_SHOWN_INSTALLS = 10;
 

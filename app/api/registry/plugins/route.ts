@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { listPlugins, compareSemver, getPluginDisplay, getPluginMinHostVersion } from '@/lib/plugins-store';
 import { findUserById } from '@/lib/users';
 import { siteConfig } from '@/lib/site-config';
+import { HIDDEN_FROM_STORE } from '@/lib/store-plugins';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,12 +15,15 @@ export const dynamic = 'force-dynamic';
 export async function GET(request?: NextRequest) {
   // ?lang=zh-hant serves Traditional (Taiwan) name/description in place; every entry also carries i18n['zh-hant']
   // so a client that fetches once (the desktop backend) can pick per UI language (POLISH X47). Additive only.
-  const hant = request?.nextUrl?.searchParams.get('lang')?.toLowerCase() === 'zh-hant';
+  // ?lang=en serves English in place when the plugin has it; such entries also carry i18n.en (W40).
+  const lang = request?.nextUrl?.searchParams.get('lang')?.toLowerCase();
+  const hant = lang === 'zh-hant';
   const approved = listPlugins({ status: 'approved' });
 
   // 同一 id 只暴露最高版本
   const latest = new Map<string, (typeof approved)[number]>();
   for (const p of approved) {
+    if (HIDDEN_FROM_STORE.has(p.id)) continue; // developer samples (hello-plugin) are not listed, as in the web store
     const cur = latest.get(p.id);
     if (!cur || compareSemver(p.version, cur.version) > 0) latest.set(p.id, p);
   }
@@ -27,9 +31,11 @@ export async function GET(request?: NextRequest) {
   const entries = [...latest.values()].map((p) => {
     const author = findUserById(p.authorId);
     const zhHant = getPluginDisplay(p, 'zh-hant');
+    const enDisplay = getPluginDisplay(p, 'en');
+    const en = /[\u4e00-\u9fff]/.test(enDisplay.name + enDisplay.description) ? undefined : enDisplay;
     const entry = {
       id: p.id,
-      ...(hant ? zhHant : getPluginDisplay(p)),
+      ...(hant ? zhHant : lang === 'en' && en ? en : getPluginDisplay(p)),
       icon: p.icon,
       version: p.version,
       author: author?.username || p.author,
@@ -43,7 +49,7 @@ export async function GET(request?: NextRequest) {
       // PR-W3 只增不改：付费元数据，旧桌面端忽略未知字段
       priceCents: p.priceCents ?? 0,
       pricingModel: p.pricingModel ?? 'once',
-      i18n: { 'zh-hant': zhHant },
+      i18n: { 'zh-hant': zhHant, ...(en ? { en } : {}) },
     };
     // W39, additive: the app version this entry's version needs; omitted when the manifest has none.
     const minHostVersion = getPluginMinHostVersion(p);

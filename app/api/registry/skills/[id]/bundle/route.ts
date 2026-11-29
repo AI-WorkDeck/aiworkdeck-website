@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSkill, incrementDownloads, toSkillYaml } from '@/lib/skills-store';
-import { findUserById } from '@/lib/users';
+import { skillAuthor } from '@/lib/skill-author';
 import { resolveKeyUser } from '@/lib/account-auth';
 import { hasEntitlement } from '@/lib/purchases';
 
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       );
     }
   }
-  const author = findUserById(skill.authorId);
+  const author = skillAuthor(skill);
   incrementDownloads(id);
   return NextResponse.json({
     id: skill.id,

@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Coins, Crown, Feather, Gem, Plus, TrendingUp } from 'lucide-react';
 import { getDictionary } from '@/get-dictionary';
-import { Locale } from '@/i18n-config';
+import { Locale, toBaseLocale } from '@/i18n-config';
+import { localizeDisplayName, skillEnCopy, curatorEnName } from '@/lib/skill-en';
 import { computeCharts, type SkillChartRow } from '@/lib/charts';
 import { Avatar } from '@/components/user/Avatar';
 import { Reveal } from '@/components/motion/Reveal';
@@ -101,11 +102,11 @@ export default async function ChartsPage({
                                 <Row key={row.user.id} rank={row.rank}>
                                     <Link href={`/${lang}/u/${encodeURIComponent(row.user.username)}`}
                                         className="flex min-w-0 flex-1 items-center gap-3 group">
-                                        <Avatar userId={row.user.id} displayName={row.user.displayName}
+                                        <Avatar userId={row.user.id} displayName={(localizeDisplayName(row.user, lang) ?? row.user.displayName)}
                                             avatarUpdatedAt={row.user.avatarUpdatedAt} size={32} />
                                         <span className="min-w-0">
                                             <span className="block truncate text-sm font-bold text-neutral-dark-bg group-hover:text-king-forest">
-                                                {row.user.displayName}
+                                                {(localizeDisplayName(row.user, lang) ?? row.user.displayName)}
                                                 {row.founderSeq ? (
                                                     <span className="ml-2 font-mono text-[11px] font-normal text-king-forest-lighter">
                                                         No.{row.founderSeq}
@@ -132,10 +133,10 @@ export default async function ChartsPage({
                                 <Row key={row.user.id} rank={row.rank}>
                                     <Link href={`/${lang}/u/${encodeURIComponent(row.user.username)}`}
                                         className="flex min-w-0 flex-1 items-center gap-3 group">
-                                        <Avatar userId={row.user.id} displayName={row.user.displayName}
+                                        <Avatar userId={row.user.id} displayName={(localizeDisplayName(row.user, lang) ?? row.user.displayName)}
                                             avatarUpdatedAt={row.user.avatarUpdatedAt} size={32} />
                                         <span className="block truncate text-sm font-bold text-neutral-dark-bg group-hover:text-king-forest">
-                                            {row.user.displayName}
+                                            {(localizeDisplayName(row.user, lang) ?? row.user.displayName)}
                                         </span>
                                     </Link>
                                     <span className="rounded-md bg-king-mint-lightest px-2.5 py-1 font-mono text-[12px] font-bold text-king-forest whitespace-nowrap">
@@ -165,19 +166,20 @@ function SkillBoard({ lang, t, icon: Icon, title, note, rows, valueLabel }: {
     lang: Locale; t: any; icon: any; title: string; note: string;
     rows: SkillChartRow[]; valueLabel: string;
 }) {
+    const en = toBaseLocale(lang) === 'en';
     return (
         <Board lang={lang} t={t} icon={Icon} title={title} note={note} count={rows.length}>
             {rows.map(row => (
                 <Row key={row.skill.id} rank={row.rank}>
                     <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-bold text-neutral-dark-bg">{row.skill.name}</span>
+                        <span className="block truncate text-sm font-bold text-neutral-dark-bg">{(en && skillEnCopy(row.skill.id)?.name) || row.skill.name}</span>
                         {row.authorUsername ? (
                             <Link href={`/${lang}/u/${encodeURIComponent(row.authorUsername)}`}
                                 className="block truncate text-[12px] text-neutral-gray-medium hover:text-king-forest">
-                                {row.authorName}
+                                {(en && curatorEnName(row.authorUsername)) || row.authorName}
                             </Link>
                         ) : (
-                            <span className="block truncate text-[12px] text-neutral-gray-medium">{row.authorName}</span>
+                            <span className="block truncate text-[12px] text-neutral-gray-medium">{(en && curatorEnName(row.authorUsername)) || row.authorName}</span>
                         )}
                     </span>
                     {row.value >= MIN_SHOWN_INSTALLS && <span className="text-right font-mono text-[13px] text-neutral-gray-medium whitespace-nowrap">
