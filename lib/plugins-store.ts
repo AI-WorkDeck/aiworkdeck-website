@@ -161,8 +161,9 @@ function pluginDisplayText(value: unknown, fallback: string, files: Map<string, 
   if (!token && !literalKeys.length) return text;
   // A literal manifest string is in the author's own language. Translate it only from the visitor's
   // dictionary, or English for non-Chinese visitors; never swap it for Chinese or another fallback.
+  // zh-TW readers also take the zh-CN dictionary (converted by the caller, X47): same language, other script.
   const visitor = locales[0];
-  const tryLocales = token ? locales : visitor.startsWith('zh-') ? [visitor] : [...new Set([visitor, 'en-US'])];
+  const tryLocales = token ? locales : visitor === 'zh-TW' ? ['zh-TW', 'zh-CN'] : visitor.startsWith('zh-') ? [visitor] : [...new Set([visitor, 'en-US'])];
   const keys = token ? [token[1]] : literalKeys;
   for (const locale of tryLocales) {
     const bytes = files.get(`l10n/${locale}.json`);
