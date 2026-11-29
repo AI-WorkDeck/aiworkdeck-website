@@ -2175,6 +2175,7 @@
       "mailSubject": "AI WorkDeck 상용 라이선스 / 인증(Certified) 문의"
     },
     "marketplaceAuthor": {
+      "titleIntl": "마켓플레이스에 스킬과 플러그인 게시",
       "title": "마켓플레이스에서 스킬/플러그인 판매",
       "body": "법률·문서 업무용 유료 워크플로를 판매하세요. 유료 항목이 판매되면 판매 금액의 70%를 Credits(출금 불가)로 받습니다. {terms}",
       "bodyIntl": "이 사이트에서는 아직 유료 제출을 받지 않습니다. {terms}",

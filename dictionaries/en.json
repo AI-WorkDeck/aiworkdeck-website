@@ -2176,6 +2176,7 @@
     },
     "marketplaceAuthor": {
       "title": "Sell skills and plugins in the Marketplace",
+      "titleIntl": "Publish skills and plugins in the Marketplace",
       "body": "Sell paid workflows for legal and document work. Paid entries: you receive 70% of the sale as Credits (not withdrawable). {terms}",
       "bodyIntl": "Paid submissions aren’t open on this site yet. {terms}",
       "termsLink": "See the Terms, section 6.",

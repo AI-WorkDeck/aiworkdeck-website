@@ -2175,6 +2175,7 @@
       "mailSubject": "Tư vấn về cấp phép thương mại / Certified của AI WorkDeck"
     },
     "marketplaceAuthor": {
+      "titleIntl": "Đăng skill và plugin trên Chợ ứng dụng",
       "title": "Bán Skills / plugin trên marketplace",
       "body": "Bán quy trình trả phí cho công việc pháp lý và tài liệu. Mục trả phí: bạn nhận 70% giá trị bán dưới dạng Credits (không thể rút). {terms}",
       "bodyIntl": "Trang này chưa mở nhận nội dung trả phí. {terms}",

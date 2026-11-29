@@ -27,7 +27,7 @@ export function MarketplaceAuthorCta({
             <div className="texture-grain pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-overlay" />
             <div className="relative flex flex-col gap-6 md:flex-row md:items-center">
                 <div className="flex-1">
-                    <h2 className="text-xl font-semibold md:text-2xl">{p.title}</h2>
+                    <h2 className="text-xl font-semibold md:text-2xl">{siteConfig.allowPaidSubmissions ? p.title : p.titleIntl}</h2>
                     <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/80">{body}</p>
                 </div>
                 <div className="flex shrink-0 flex-col gap-2 sm:flex-row md:flex-col">

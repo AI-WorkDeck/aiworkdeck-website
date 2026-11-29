@@ -2175,6 +2175,7 @@
       "mailSubject": "Renseignements sur les licences commerciales / Certified d'AI WorkDeck"
     },
     "marketplaceAuthor": {
+      "titleIntl": "Publiez des skills et des plugins sur la Marketplace",
       "title": "Vendez des Skills / plugins sur la marketplace",
       "body": "Vendez des workflows payants pour le travail juridique et documentaire. Entrées payantes : vous recevez 70 % du montant de la vente en Credits (non retirables). {terms}",
       "bodyIntl": "Les soumissions payantes ne sont pas encore ouvertes sur ce site. {terms}",

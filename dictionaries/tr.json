@@ -2175,6 +2175,7 @@
       "mailSubject": "AI WorkDeck ticari lisans / Certified hakkında bilgi alın"
     },
     "marketplaceAuthor": {
+      "titleIntl": "Skill'leri ve eklentileri Marketplace'te yayımlayın",
       "title": "Marketplace'te Skills / eklenti satın",
       "body": "Hukuk ve belge işleri için ücretli iş akışları satın. Ücretli öğeler: satış tutarının %70’ini Credits olarak alırsınız (çekilemez). {terms}",
       "bodyIntl": "Bu sitede ücretli gönderimler henüz açık değil. {terms}",

@@ -2175,6 +2175,7 @@
       "mailSubject": "Vraag informatie aan over AI WorkDeck commerciële licenties / Certified"
     },
     "marketplaceAuthor": {
+      "titleIntl": "Publiceer skills en plugins op de Marktplaats",
       "title": "Verkoop Skills / plugins op de marketplace",
       "body": "Verkoop betaalde workflows voor juridisch en documentwerk. Betaalde items: u ontvangt 70% van het verkoopbedrag als Credits (niet opneembaar). {terms}",
       "bodyIntl": "Betaalde inzendingen zijn op deze site nog niet open. {terms}",

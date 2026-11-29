@@ -2175,6 +2175,7 @@
       "mailSubject": "Richiedi informazioni su licenze commerciali AI WorkDeck / Certified"
     },
     "marketplaceAuthor": {
+      "titleIntl": "Pubblica skill e plugin nel Marketplace",
       "title": "Vendi Skill / plugin sul marketplace",
       "body": "Vendi flussi di lavoro a pagamento per il lavoro legale e documentale. Voci a pagamento: ricevi il 70% dell’importo della vendita in Credits (non prelevabili). {terms}",
       "bodyIntl": "Gli invii a pagamento non sono ancora aperti su questo sito. {terms}",

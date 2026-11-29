@@ -2175,6 +2175,7 @@
       "mailSubject": "Pertanyaan mengenai pelesenan komersial / Certified AI WorkDeck"
     },
     "marketplaceAuthor": {
+      "titleIntl": "Terbitkan skill dan plugin di Pasaran",
       "title": "Jual Skill / plugin di marketplace",
       "body": "Jual aliran kerja berbayar untuk kerja undang-undang dan dokumen. Entri berbayar: anda menerima 70% daripada nilai jualan sebagai Credits (tidak boleh dikeluarkan). {terms}",
       "bodyIntl": "Penyerahan berbayar belum dibuka di laman ini. {terms}",

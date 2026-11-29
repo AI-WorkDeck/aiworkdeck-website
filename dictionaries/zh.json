@@ -2178,6 +2178,7 @@
     },
     "marketplaceAuthor": {
       "title": "在市场出售 Skill / 插件",
+      "titleIntl": "在插件市场发布技能与插件",
       "body": "为律师与文书场景上架付费工作流。付费条目成交后，你按成交金额的 70% 获得 Credits（不可提现）。{terms}",
       "bodyIntl": "本站尚未开放付费投稿。{terms}",
       "termsLink": "详见服务条款第六条。",

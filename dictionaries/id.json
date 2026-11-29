@@ -2175,6 +2175,7 @@
       "mailSubject": "Tanyakan tentang lisensi komersial / Certified AI WorkDeck"
     },
     "marketplaceAuthor": {
+      "titleIntl": "Terbitkan skill dan plugin di Marketplace",
       "title": "Jual Skills / plugin di marketplace",
       "body": "Jual alur kerja berbayar untuk pekerjaan hukum dan dokumen. Entri berbayar: Anda menerima 70% dari nilai penjualan sebagai Credits (tidak dapat ditarik). {terms}",
       "bodyIntl": "Pengiriman berbayar belum dibuka di situs ini. {terms}",

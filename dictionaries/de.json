@@ -2175,6 +2175,7 @@
       "mailSubject": "Anfrage zu AI WorkDeck kommerzieller Lizenz / Certified"
     },
     "marketplaceAuthor": {
+      "titleIntl": "Skills und Plugins im Marketplace veröffentlichen",
       "title": "Skills / Plugins im Marketplace verkaufen",
       "body": "Verkaufen Sie kostenpflichtige Workflows für juristische und Dokumentenarbeit. Kostenpflichtige Einträge: Sie erhalten 70 % des Verkaufspreises als Credits (nicht auszahlbar). {terms}",
       "bodyIntl": "Kostenpflichtige Einreichungen sind auf dieser Website noch nicht geöffnet. {terms}",

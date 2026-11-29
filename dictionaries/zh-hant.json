@@ -1563,6 +1563,7 @@
     "heroSubtitle": "桌面軟體開源免費、檔案在本機。Pro 加週期 Credits、3GB 雲端空間和不限量剪貼簿，一次買 30 天，不自動扣款。",
     "heroTitle": "社群版免費，個人 Pro {price} / 月。",
     "marketplaceAuthor": {
+      "titleIntl": "在外掛市集發佈技能與外掛",
       "body": "為律師與文書情境上架付費工作流程。付費條目成交後，你按成交金額的 70% 獲得 Credits（不可提現）。{terms}",
       "bodyIntl": "本站尚未開放付費投稿。{terms}",
       "termsLink": "詳見服務條款第六條。",
