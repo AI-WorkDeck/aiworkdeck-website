@@ -1418,7 +1418,7 @@
       "expires": "Válido até {date}",
       "permanent": "Sem expiração",
       "renew": "Renovar o Personal Pro",
-      "description": "Ative o backup de arquivos na nuvem com 3 GB de armazenamento em nuvem persistente. Sua assinatura é separada do saldo da sua carteira.",
+      "description": "Inclui 3 GB de armazenamento em nuvem persistente. O backup na nuvem também está disponível sem assinatura, com preços baseados no uso, e fica desativado até que você o ative. Sua assinatura é separada do saldo da sua carteira.",
       "payment": "Pagar com WeChat Pay",
       "details": "Ver plano e benefícios",
       "unavailable": "As compras do Personal Pro ainda não estão disponíveis no site internacional. As contas são separadas das do site da China continental.",
