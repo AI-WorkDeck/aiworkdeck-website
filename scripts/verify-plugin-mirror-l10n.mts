@@ -98,13 +98,19 @@ if (!mode) {
         assert.deepEqual(store.getPluginDisplay(zhLiteral, 'zh-hant'), { name: '專案溝通', description: '律所溝通' });
         assert.deepEqual(store.getPluginDisplay(enLiteral, 'zh'), { name: '展会线索', description: '展位线索' });
         assert.deepEqual(store.getPluginDisplay(enLiteral, 'fr'), { name: 'Event Lead Portal', description: 'Booth leads' }, 'A literal is never replaced by a Chinese fallback');
-        assert.deepEqual(store.getPluginDisplay(enLiteral, 'zh-hant'), { name: 'Event Lead Portal', description: 'Booth leads' }, 'Chinese visitors without their dictionary keep the literal, not English or zh-CN');
+        assert.deepEqual(store.getPluginDisplay(enLiteral, 'zh-hant'), { name: '展會線索', description: '展位線索' }, 'zh-TW without a zh-TW dictionary converts the zh-CN one, never keeps English (X47)');
         assert.deepEqual(store.getPluginDisplay(entry, 'zh-hant'), { name: '極光玻璃', description: '專注工作皮膚' }, 'zh-TW without a zh-TW dictionary converts the Simplified text (X47)');
         assert.deepEqual(row('mirror-theme').i18n['zh-hant'], { name: '極光玻璃', description: '專注工作皮膚' }, 'Registry entries carry zh-hant display (X47)');
         assert.deepEqual(row('literal-zh').i18n['zh-hant'], { name: '專案溝通', description: '律所溝通' }, 'A package zh-TW dictionary wins');
+        const { toZhHant } = await import('@/lib/zh-hant');
+        for (const r of rows) if (/[\u4e00-\u9fff]/.test(r.i18n.zh.name)) {
+          const h = r.i18n['zh-hant'].name;
+          assert.ok(/[\u4e00-\u9fff]/.test(h), `${r.id}: zh-hant name is Chinese when i18n.zh is`);
+          assert.equal(toZhHant(h), h, `${r.id}: zh-hant name has no Simplified-only characters`);
+        }
         const hantRows = await (await GET(new NextRequest('http://localhost/api/registry/plugins?lang=zh-hant'))).json();
         assert.equal(hantRows.find((r: { id: string }) => r.id === 'mirror-theme').name, '極光玻璃', '?lang=zh-hant serves Traditional in place');
-        assert.equal(hantRows.find((r: { id: string }) => r.id === 'literal-en').name, 'Event Lead Portal', 'English literals stay English');
+        assert.equal(hantRows.find((r: { id: string }) => r.id === 'literal-en').name, '展會線索', 'English literals with a zh-CN dictionary are shown converted to zh-TW readers');
         assert.deepEqual(store.getPluginDisplay(entry), expected, 'Marketplace display uses the same localized fields');
         assert.deepEqual(store.getPluginDisplay(entry, 'ja'), { name: 'オーロラガラス', description: '集中できるテーマ' });
         assert.deepEqual(store.getPluginDisplay(entry, 'zh'), { name: '极光玻璃', description: '专注工作皮肤' });
