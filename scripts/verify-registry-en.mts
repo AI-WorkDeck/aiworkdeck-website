@@ -83,6 +83,10 @@ assert.ok(!p.has('hello-plugin'), 'developer sample is not listed');
 assert.equal(p.get('due-diligence').i18n.en.name, 'Due Diligence Report', 'Chinese-only package gets curated i18n.en');
 assert.equal(p.get('due-diligence').name, '尽调报告', 'curated English stays in i18n.en; base fields keep the package text on both sites');
 assert.equal(p.get('english-plugin').i18n.en.name, 'English Plugin');
+assert.deepEqual(p.get('due-diligence').i18n.zh, { name: '尽调报告', description: '尽调底稿入库整理' }, 'every entry carries canonical Simplified i18n.zh');
+assert.ok([...p.values()].every(e => e.i18n.zh && e.i18n['zh-hant']), 'i18n.zh on every plugin entry');
+assert.equal(p.get('due-diligence').contentLanguage, 'zh', 'Chinese-only plugin marked contentLanguage zh');
+assert.ok(!('contentLanguage' in p.get('english-plugin')), 'unlisted plugins carry no contentLanguage');
 const pe = by(await (await plugins.GET(new NextRequest('http://localhost/api/registry/plugins?lang=en'))).json());
 assert.equal(pe.get('due-diligence').name, 'Due Diligence Report', '?lang=en serves English in place');
 

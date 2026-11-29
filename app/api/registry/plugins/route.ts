@@ -3,6 +3,7 @@ import { listPlugins, compareSemver, getPluginDisplay, getPluginMinHostVersion }
 import { findUserById } from '@/lib/users';
 import { siteConfig } from '@/lib/site-config';
 import { HIDDEN_FROM_STORE } from '@/lib/store-plugins';
+import { PLUGIN_CONTENT_ZH } from '@/lib/plugin-en';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,11 +50,16 @@ export async function GET(request?: NextRequest) {
       // PR-W3 只增不改：付费元数据，旧桌面端忽略未知字段
       priceCents: p.priceCents ?? 0,
       pricingModel: p.pricingModel ?? 'once',
-      i18n: { 'zh-hant': zhHant, ...(en ? { en } : {}) },
+      // i18n.zh (canonical Simplified) lets a Chinese desktop UI on intl, where the base follows English, show Chinese.
+      i18n: { zh: getPluginDisplay(p, 'zh'), 'zh-hant': zhHant, ...(en ? { en } : {}) },
     };
     // W39, additive: the app version this entry's version needs; omitted when the manifest has none.
     const minHostVersion = getPluginMinHostVersion(p);
-    return minHostVersion ? { ...entry, minHostVersion } : entry;
+    return {
+      ...entry,
+      ...(minHostVersion ? { minHostVersion } : {}),
+      ...(PLUGIN_CONTENT_ZH.has(p.id) ? { contentLanguage: 'zh' as const } : {}),
+    };
   });
 
   return NextResponse.json(entries);
