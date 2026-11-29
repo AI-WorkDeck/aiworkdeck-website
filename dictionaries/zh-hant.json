@@ -210,7 +210,7 @@
     "statSkills": "已發佈 Skill",
     "subscription": {
       "active": "已開通",
-      "description": "開通後可啟用文件雲端備份，享用 3GB 持久雲空間。訂閱與帳戶充值餘額分開計算。",
+      "description": "含 3GB 持久雲端空間。檔案雲端備份不需訂閱，也可按用量計費使用；備份預設關閉，由你自行開啟。訂閱與帳戶充值餘額分開計算。",
       "details": "查看方案與權益",
       "expires": "有效期至 {date}",
       "inactive": "尚未開通",

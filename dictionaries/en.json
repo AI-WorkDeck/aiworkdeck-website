@@ -1418,7 +1418,7 @@
       "expires": "Valid until {date}",
       "permanent": "No expiry",
       "renew": "Renew Personal Pro",
-      "description": "Enable cloud file backup with 3GB of persistent cloud storage. Your subscription is separate from your wallet balance.",
+      "description": "Includes 3GB of persistent cloud storage. Cloud backup is also available without a subscription, at usage-based prices, and stays off until you turn it on. Your subscription is separate from your wallet balance.",
       "payment": "Pay with WeChat Pay",
       "details": "View plan and benefits",
       "unavailable": "Personal Pro purchases are not yet available on the international site. Accounts are separate from the mainland China site.",
