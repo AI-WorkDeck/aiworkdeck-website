@@ -81,6 +81,7 @@ const plugins = await import('@/app/api/registry/plugins/route');
 const p = by(await (await plugins.GET()).json());
 assert.ok(!p.has('hello-plugin'), 'developer sample is not listed');
 assert.equal(p.get('due-diligence').i18n.en.name, 'Due Diligence Report', 'Chinese-only package gets curated i18n.en');
+assert.equal(p.get('due-diligence').name, '尽调报告', 'curated English stays in i18n.en; base fields keep the package text on both sites');
 assert.equal(p.get('english-plugin').i18n.en.name, 'English Plugin');
 const pe = by(await (await plugins.GET(new NextRequest('http://localhost/api/registry/plugins?lang=en'))).json());
 assert.equal(pe.get('due-diligence').name, 'Due Diligence Report', '?lang=en serves English in place');

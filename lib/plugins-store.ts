@@ -197,8 +197,10 @@ export function getPluginMinHostVersion(entry: PluginEntry): string | undefined 
 export function getPluginDisplay(entry: PluginEntry, language?: string): Pick<PluginEntry, 'name' | 'description'> {
   const display = packageDisplay(entry, language);
   // Non-Chinese visitors: a package without English falls back to the curated copy (lib/plugin-en.ts, X34).
+  // Only for an explicit visitor language: without one (registry base fields) the package text stays, so the
+  // intl site's English default never puts the curated copy outside i18n.en.
   const en = PLUGIN_EN[entry.id];
-  if (en && !pluginDisplayLocales(language)[0].startsWith('zh-') && /[\u4e00-\u9fff]/.test(display.name + display.description)) return en;
+  if (en && language && !pluginDisplayLocales(language)[0].startsWith('zh-') && /[\u4e00-\u9fff]/.test(display.name + display.description)) return en;
   return display;
 }
 
