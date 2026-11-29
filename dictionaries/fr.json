@@ -492,7 +492,7 @@
     "tabPlugins": "Plugins",
     "statPlugins": "plugins",
     "watermark": "IA",
-    "skillDescription": "Un Skill apprend à l’IA une tâche précise : revue de contrat, préparation de témoin, vérification de citations… Publié dès l’envoi ; l’auteur garde 85 %.",
+    "skillDescription": "Un Skill apprend à l’IA une tâche précise : revue de contrat, préparation de témoin, vérification de citations… Publié dès l’envoi.",
     "pluginDescription": "Les plugins ajoutent de nouveaux outils et interfaces à l’application de bureau. Chaque version est relue manuellement et signée.",
     "mcpDescription": "Connectez des données externes, comme les registres d’entreprises et les bases juridiques, aux conversations avec l’IA.",
     "tabMcp": "MCP"
@@ -910,7 +910,7 @@
         "meta": "{triggers} phrases déclencheuses · {tools} capacités",
         "publish": "Confirmer et publier",
         "refine": "Affiner dans le formulaire",
-        "publishHint": "La publication la liste sur la place de marché avec partage des revenus"
+        "publishHint": "La publication la liste sur la Marketplace."
       },
       "billing": {
         "charged": "Ce tour a coûté {amount}, déduit de votre solde",
@@ -1438,7 +1438,7 @@
     "proFallbackToggleLabel": "Utiliser le solde de recharge lorsque le quota inclus est épuisé",
     "subscriptionAllowanceEntryLabel": "Quota inclus de l'abonnement",
     "developerCenterTitle": "Centre des développeurs de plugins et de compétences",
-    "developerCenterDesc": "Les travaux open source gratuits ne nécessitent aucune vérification. Demandez le statut de développeur vérifié pour fixer le prix de plugins ou de packs, suivre vos revenus partagés et demander des paiements.",
+    "developerCenterDesc": "Les travaux open source gratuits ne nécessitent aucune vérification. Demandez le statut de développeur vérifié pour fixer le prix de plugins ou de packs et consulter vos revenus en Credits.",
     "developerCenterCta": "Ouvrir le centre de développement",
     "siteNotice": {
       "summaryCn": "Vous êtes sur le site de Chine continentale (aiworkdeck.com). Les comptes et soldes y sont distincts de ceux du site international (workdeck.ai).",
@@ -2175,8 +2175,11 @@
       "mailSubject": "Renseignements sur les licences commerciales / Certified d'AI WorkDeck"
     },
     "marketplaceAuthor": {
+      "titleIntl": "Publiez des skills et des plugins sur la Marketplace",
       "title": "Vendez des Skills / plugins sur la marketplace",
-      "body": "Vendez des workflows payants pour le travail juridique et documentaire. Les auteurs conservent {author} % des recettes nettes et la plateforme {platform} %. Les conditions de la marketplace expliquent le règlement.",
+      "body": "Vendez des workflows payants pour le travail juridique et documentaire. Entrées payantes : vous recevez 70 % du montant de la vente en Credits (non retirables). {terms}",
+      "bodyIntl": "Les soumissions payantes ne sont pas encore ouvertes sur ce site. {terms}",
+      "termsLink": "Voir les Conditions, section 6.",
       "ctaTerms": "Conditions de la marketplace",
       "ctaSubmit": "Soumission et guide de publication"
     },
@@ -2405,7 +2408,7 @@
           },
           {
             "title": "Enrichi par la communauté",
-            "body": "Installez skills, plugins et serveurs MCP depuis la Marketplace en un clic, et regroupez les méthodes, listes de contrôle et modèles de votre équipe pour que chacun puisse les réutiliser. Publiez aussi vos propres créations : les auteurs conservent 85% du revenu net sur les contenus payants.",
+            "body": "Installez skills, plugins et serveurs MCP depuis la Marketplace en un clic, et regroupez les méthodes, listes de contrôle et modèles de votre équipe pour que chacun puisse les réutiliser. Publiez aussi vos propres créations.",
             "alt": "La Marketplace : skills, plugins et serveurs MCP"
           }
         ]

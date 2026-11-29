@@ -492,7 +492,7 @@
     "tabPlugins": "Eklentiler",
     "statPlugins": "eklentiler",
     "watermark": "AI",
-    "skillDescription": "Skill, yapay zekâya belirli bir işi öğreten yöntemdir: sözleşme incelemesi, tanık hazırlığı, alıntı doğrulama… Gönderdiğiniz anda yayınlanır; yazar %85 alır.",
+    "skillDescription": "Skill, yapay zekâya belirli bir işi öğreten yöntemdir: sözleşme incelemesi, tanık hazırlığı, alıntı doğrulama… Gönderdiğiniz anda yayınlanır.",
     "pluginDescription": "Eklentiler masaüstü uygulamasına yeni araçlar ve arayüzler ekler. Her sürüm elle incelenir ve imzalanır.",
     "mcpDescription": "Şirket sicilleri ve hukuk veritabanları gibi harici verileri yapay zekâ sohbetlerine bağlayın.",
     "tabMcp": "MCP"
@@ -910,7 +910,7 @@
         "meta": "{triggers} tetikleyici ifade · {tools} yetenek",
         "publish": "Onayla ve yayınla",
         "refine": "Formda düzenle",
-        "publishHint": "Yayınlamak, gelir paylaşımıyla pazar yerinde listeler"
+        "publishHint": "Yayınlamak, onu Marketplace'te listeler."
       },
       "billing": {
         "charged": "Bu tur {amount} tuttu, bakiyenizden düşüldü",
@@ -1438,7 +1438,7 @@
     "proFallbackToggleLabel": "Dahili kota tükendiğinde yükleme bakiyesini kullan",
     "subscriptionAllowanceEntryLabel": "Abonelik dahili kotası",
     "developerCenterTitle": "Eklenti ve Beceri geliştirici merkezi",
-    "developerCenterDesc": "Ücretsiz açık kaynak çalışma doğrulama gerektirmez. Eklentilerin veya paketlerin fiyatlandırması, gelir payını takip etme ve ödeme talep etme için doğrulanmış geliştirici olarak başvurun.",
+    "developerCenterDesc": "Ücretsiz açık kaynak çalışma doğrulama gerektirmez. Eklentileri veya paketleri fiyatlandırmak ve kazancınızı Credits olarak görmek için doğrulanmış geliştirici olarak başvurun.",
     "developerCenterCta": "Geliştirici merkezini aç",
     "siteNotice": {
       "summaryCn": "Çin anakarası sitesindesiniz (aiworkdeck.com). Buradaki hesaplar ve bakiyeler uluslararası siteden (workdeck.ai) ayrıdır.",
@@ -2175,8 +2175,11 @@
       "mailSubject": "AI WorkDeck ticari lisans / Certified hakkında bilgi alın"
     },
     "marketplaceAuthor": {
+      "titleIntl": "Skill'leri ve eklentileri Marketplace'te yayımlayın",
       "title": "Marketplace'te Skills / eklenti satın",
-      "body": "Hukuk ve belge işleri için ücretli iş akışları satın. Yazarlar net gelirin %{author}'ini, platform %{platform}'ini alır. Ödeme süreci pazar yeri koşullarında açıklanır.",
+      "body": "Hukuk ve belge işleri için ücretli iş akışları satın. Ücretli öğeler: satış tutarının %70’ini Credits olarak alırsınız (çekilemez). {terms}",
+      "bodyIntl": "Bu sitede ücretli gönderimler henüz açık değil. {terms}",
+      "termsLink": "Koşullar, bölüm 6’ya bakın.",
       "ctaTerms": "Marketplace şartları",
       "ctaSubmit": "Gönderme ve listeleme kılavuzu"
     },
@@ -2405,7 +2408,7 @@
           },
           {
             "title": "Toplulukla genişler",
-            "body": "Skill'leri, eklentileri ve MCP sunucularını Marketplace'ten tek tıkla kurun; ekibinizin yöntemlerini, kontrol listelerini ve şablonlarını herkesin yeniden kullanabileceği şekilde paketleyin. Kendi çalışmalarınızı da yayımlayın: ücretli öğelerde yazarlar net gelirin %85'ini alır.",
+            "body": "Skill'leri, eklentileri ve MCP sunucularını Marketplace'ten tek tıkla kurun; ekibinizin yöntemlerini, kontrol listelerini ve şablonlarını herkesin yeniden kullanabileceği şekilde paketleyin. Kendi çalışmalarınızı da yayımlayın.",
             "alt": "Marketplace: skill'ler, eklentiler ve MCP sunucuları"
           }
         ]

@@ -494,7 +494,7 @@
     "tabPlugins": "插件",
     "statPlugins": "个插件",
     "watermark": "集",
-    "skillDescription": "Skill 是教 AI 做一件具体事的方法：合同审查、证人准备、引用核查……提交即上架，作者拿 85%。",
+    "skillDescription": "Skill 是教 AI 做一件具体事的方法：合同审查、证人准备、引用核查……提交即上架。",
     "pluginDescription": "插件给桌面端加新工具和界面，每个版本人工审核并签名。",
     "mcpDescription": "把企查查、北大法宝等外部数据接进 AI 对话。",
     "tabMcp": "MCP"
@@ -912,7 +912,7 @@
         "meta": "触发词 {triggers} 个 · 能力 {tools} 项",
         "publish": "确认发布",
         "refine": "填入表单微调",
-        "publishHint": "发布即上架市场，参与创作分成"
+        "publishHint": "发布即上架插件市场"
       },
       "billing": {
         "charged": "本轮消耗 {amount}，已从你的余额抵扣",
@@ -1440,7 +1440,7 @@
     "proFallbackToggleLabel": "订阅额度用尽后，自动使用充值余额继续调用",
     "subscriptionAllowanceEntryLabel": "订阅内含额度",
     "developerCenterTitle": "插件与 Skill 开发者中心",
-    "developerCenterDesc": "开源免费作品无需认证；申请认证后可为插件或套装定价收款，并查看分成明细与提现记录。",
+    "developerCenterDesc": "开源免费作品无需认证；申请认证后可为插件或套装定价，并查看以 Credits 结算的分成明细。",
     "developerCenterCta": "进入开发者中心",
     "siteNotice": {
       "summaryCn": "你正在使用中国大陆站（aiworkdeck.com）。这里的账号和余额与国际站（workdeck.ai）互不相通。",
@@ -2178,7 +2178,10 @@
     },
     "marketplaceAuthor": {
       "title": "在市场出售 Skill / 插件",
-      "body": "为律师与文书场景上架付费工作流。作者保留净收入的 {author}%，平台收取 {platform}%。结算方式见市场条款。",
+      "titleIntl": "在插件市场发布技能与插件",
+      "body": "为律师与文书场景上架付费工作流。付费条目成交后，你按成交金额的 70% 获得 Credits（不可提现）。{terms}",
+      "bodyIntl": "本站尚未开放付费投稿。{terms}",
+      "termsLink": "详见服务条款第六条。",
       "ctaTerms": "了解市场条款",
       "ctaSubmit": "投稿与上架指南"
     },
@@ -2407,7 +2410,7 @@
           },
           {
             "title": "和社区一起扩展",
-            "body": "Skill、插件、MCP 在插件市场一键安装；把团队的方法、清单、模板装进工作台，人人都能复用。你也可以上架自己的作品，付费作品作者分得净收入的 85%。",
+            "body": "Skill、插件、MCP 在插件市场一键安装；把团队的方法、清单、模板装进工作台，人人都能复用。你也可以上架自己的作品。",
             "alt": "插件市场：Skill、插件与 MCP 列表和详情页"
           }
         ]

@@ -492,7 +492,7 @@
     "tabPlugins": "Plugin",
     "statPlugins": "plugin",
     "watermark": "AI",
-    "skillDescription": "Skill adalah cara mengajari AI satu pekerjaan tertentu: tinjauan kontrak, persiapan saksi, pemeriksaan kutipan… Kirim dan langsung tayang; penulis mendapat 85%.",
+    "skillDescription": "Skill adalah cara mengajari AI satu pekerjaan tertentu: tinjauan kontrak, persiapan saksi, pemeriksaan kutipan… Kirim dan langsung tayang.",
     "pluginDescription": "Plugin menambahkan alat dan antarmuka baru ke aplikasi desktop. Setiap versi ditinjau manual dan ditandatangani.",
     "mcpDescription": "Hubungkan data eksternal seperti registri perusahaan dan basis data hukum ke percakapan AI.",
     "tabMcp": "MCP"
@@ -910,7 +910,7 @@
         "meta": "{triggers} frasa pemicu · {tools} kapabilitas",
         "publish": "Konfirmasi dan terbitkan",
         "refine": "Sempurnakan di formulir",
-        "publishHint": "Penerbitan akan mencantumkannya di marketplace dengan pembagian pendapatan"
+        "publishHint": "Penerbitan akan mencantumkannya di Marketplace."
       },
       "billing": {
         "charged": "Giliran ini berbiaya {amount}, dipotong dari saldo Anda",
@@ -1438,7 +1438,7 @@
     "proFallbackToggleLabel": "Gunakan saldo top-up saat jatah yang disertakan habis",
     "subscriptionAllowanceEntryLabel": "Jatah langganan yang disertakan",
     "developerCenterTitle": "Pusat pengembang plugin & skill",
-    "developerCenterDesc": "Karya open-source gratis tidak perlu verifikasi. Ajukan diri sebagai pengembang terverifikasi untuk menetapkan harga plugin atau pack, melacak bagi hasil pendapatan, dan meminta pembayaran.",
+    "developerCenterDesc": "Karya open-source gratis tidak perlu verifikasi. Ajukan diri sebagai pengembang terverifikasi untuk menetapkan harga plugin atau pack dan melihat pendapatan Anda dalam Credits.",
     "developerCenterCta": "Buka pusat pengembang",
     "siteNotice": {
       "summaryCn": "Anda berada di situs Tiongkok daratan (aiworkdeck.com). Akun dan saldo di sini terpisah dari situs internasional (workdeck.ai).",
@@ -2175,8 +2175,11 @@
       "mailSubject": "Tanyakan tentang lisensi komersial / Certified AI WorkDeck"
     },
     "marketplaceAuthor": {
+      "titleIntl": "Terbitkan skill dan plugin di Marketplace",
       "title": "Jual Skills / plugin di marketplace",
-      "body": "Jual alur kerja berbayar untuk pekerjaan hukum dan dokumen. Penulis menerima {author}% dari penerimaan bersih dan platform menerima {platform}%. Ketentuan marketplace menjelaskan cara penyelesaiannya.",
+      "body": "Jual alur kerja berbayar untuk pekerjaan hukum dan dokumen. Entri berbayar: Anda menerima 70% dari nilai penjualan sebagai Credits (tidak dapat ditarik). {terms}",
+      "bodyIntl": "Pengiriman berbayar belum dibuka di situs ini. {terms}",
+      "termsLink": "Lihat Ketentuan, bagian 6.",
       "ctaTerms": "Ketentuan marketplace",
       "ctaSubmit": "Panduan pengiriman & listing"
     },
@@ -2405,7 +2408,7 @@
           },
           {
             "title": "Diperluas oleh komunitas",
-            "body": "Pasang skill, plugin, dan server MCP dari Marketplace dengan sekali klik, lalu kemas metode, daftar periksa, dan templat tim Anda agar semua orang dapat memakainya kembali. Terbitkan juga karya Anda sendiri: pembuat menerima 85% pendapatan bersih untuk item berbayar.",
+            "body": "Pasang skill, plugin, dan server MCP dari Marketplace dengan sekali klik, lalu kemas metode, daftar periksa, dan templat tim Anda agar semua orang dapat memakainya kembali. Terbitkan juga karya Anda sendiri.",
             "alt": "Marketplace: skill, plugin, dan server MCP"
           }
         ]

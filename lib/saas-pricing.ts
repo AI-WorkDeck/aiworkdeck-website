@@ -24,10 +24,6 @@ export const SAAS_PRICING = {
      * 首屏不锁死唯一席位价。
      */
     teamSeatReference: '¥399–799',
-    /** 市场成交：作者所得比例（%）— 对齐 MARKETPLACE-TERMS §2 */
-    marketplaceAuthorShare: 85,
-    /** 市场成交：平台抽成比例（%） */
-    marketplacePlatformShare: 15,
 } as const;
 
 export type SaasPricing = typeof SAAS_PRICING;
@@ -41,10 +37,6 @@ export const SAAS_PRICE_FEN = {
     proMonthly: 14900,
     proYearly: 149000,
 } as const;
-
-/** GitHub legal 条款（市场抽成权威） */
-export const MARKETPLACE_TERMS_URL =
-    'https://github.com/AI-WorkDeck/aiworkdeck/blob/master/legal/MARKETPLACE-TERMS.md';
 
 /** 商业授权说明 */
 export const COMMERCIAL_LICENSE_URL =

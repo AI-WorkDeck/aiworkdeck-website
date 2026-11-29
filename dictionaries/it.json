@@ -492,7 +492,7 @@
     "tabPlugins": "Plugin",
     "statPlugins": "plugin",
     "watermark": "AI",
-    "skillDescription": "Una Skill insegna all’IA un compito preciso: revisione di contratti, preparazione dei testimoni, verifica delle citazioni… Inviata, è subito online; l’autore tiene l’85%.",
+    "skillDescription": "Una Skill insegna all’IA un compito preciso: revisione di contratti, preparazione dei testimoni, verifica delle citazioni… Inviata, è subito online.",
     "pluginDescription": "I plugin aggiungono nuovi strumenti e interfacce all’app desktop. Ogni versione è revisionata manualmente e firmata.",
     "mcpDescription": "Collega dati esterni, come i registri delle imprese e le banche dati giuridiche, alle conversazioni con l’IA.",
     "tabMcp": "MCP"
@@ -910,7 +910,7 @@
         "meta": "{triggers} frasi di attivazione · {tools} capacità",
         "publish": "Conferma e pubblica",
         "refine": "Perfeziona nel modulo",
-        "publishHint": "La pubblicazione la elenca sul marketplace con condivisione dei ricavi"
+        "publishHint": "La pubblicazione la elenca sul Marketplace."
       },
       "billing": {
         "charged": "Questo turno è costato {amount}, detratto dal tuo saldo",
@@ -1438,7 +1438,7 @@
     "proFallbackToggleLabel": "Usa il saldo di ricarica quando la quota inclusa è esaurita",
     "subscriptionAllowanceEntryLabel": "Quota inclusa nell'abbonamento",
     "developerCenterTitle": "Centro sviluppatori di plugin e skill",
-    "developerCenterDesc": "Il lavoro open source gratuito non richiede verifica. Candidati come sviluppatore verificato per prezzare plugin o pacchetti, monitorare le quote di ricavo e richiedere i pagamenti.",
+    "developerCenterDesc": "Il lavoro open source gratuito non richiede verifica. Candidati come sviluppatore verificato per prezzare plugin o pacchetti e vedere i tuoi guadagni in Credits.",
     "developerCenterCta": "Apri il centro sviluppatori",
     "siteNotice": {
       "summaryCn": "Sei sul sito per la Cina continentale (aiworkdeck.com). Account e saldi qui sono separati dal sito internazionale (workdeck.ai).",
@@ -2175,8 +2175,11 @@
       "mailSubject": "Richiedi informazioni su licenze commerciali AI WorkDeck / Certified"
     },
     "marketplaceAuthor": {
+      "titleIntl": "Pubblica skill e plugin nel Marketplace",
       "title": "Vendi Skill / plugin sul marketplace",
-      "body": "Vendi flussi di lavoro a pagamento per il lavoro legale e documentale. Gli autori ricevono il {author}% degli incassi netti e la piattaforma il {platform}%. I termini del marketplace spiegano come avviene il regolamento.",
+      "body": "Vendi flussi di lavoro a pagamento per il lavoro legale e documentale. Voci a pagamento: ricevi il 70% dell’importo della vendita in Credits (non prelevabili). {terms}",
+      "bodyIntl": "Gli invii a pagamento non sono ancora aperti su questo sito. {terms}",
+      "termsLink": "Vedi i Termini, sezione 6.",
       "ctaTerms": "Termini del marketplace",
       "ctaSubmit": "Guida a invio e pubblicazione"
     },
@@ -2405,7 +2408,7 @@
           },
           {
             "title": "Esteso dalla community",
-            "body": "Installa skill, plugin e server MCP dal Marketplace con un clic, e raccogli in pacchetti metodi, checklist e modelli del tuo team perché tutti possano riutilizzarli. Pubblica anche il tuo lavoro: gli autori trattengono l'85% dei ricavi netti sui contenuti a pagamento.",
+            "body": "Installa skill, plugin e server MCP dal Marketplace con un clic, e raccogli in pacchetti metodi, checklist e modelli del tuo team perché tutti possano riutilizzarli. Pubblica anche il tuo lavoro.",
             "alt": "Il Marketplace: skill, plugin e server MCP"
           }
         ]
