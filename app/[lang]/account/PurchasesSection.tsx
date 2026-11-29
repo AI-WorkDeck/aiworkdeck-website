@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { Locale, LOCALE_META, toBaseLocale } from '@/i18n-config';
 import { ShoppingBag, HandCoins } from 'lucide-react';
-import { formatSiteAmount } from '@/lib/site-config';
+import { formatSiteAmount, siteConfig } from '@/lib/site-config';
+import { interpolate } from '@/components/ui/interpolate';
 
 /**
  * 账户页「我的已购」+「创作者收益」（PR-W3）。
@@ -102,7 +103,11 @@ export function PurchasesSection({ lang, dict }: { lang: Locale; dict: any }) {
                         <HandCoins className="w-5 h-5 text-king-forest" strokeWidth={1.75} />
                         <h2 className="text-xl font-semibold text-neutral-dark-bg">{t.earningsTitle}</h2>
                     </div>
-                    <p className="text-sm text-neutral-gray-medium mb-6">{t.earningsHint}</p>
+                    <p className="text-sm text-neutral-gray-medium mb-6">
+                        {interpolate(siteConfig.allowPaidSubmissions ? t.earningsHint : t.earningsHintIntl, {
+                            terms: <a href={`/${lang}/legal/terms#marketplace`} className="underline underline-offset-2">{t.termsLink}</a>,
+                        })}
+                    </p>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                         <div className="min-w-0 break-words [overflow-wrap:anywhere] bg-neutral-gray-pale/60 rounded-xl p-4">
                             <p className="text-xs text-neutral-gray-medium">{t.earningsTotal}</p>

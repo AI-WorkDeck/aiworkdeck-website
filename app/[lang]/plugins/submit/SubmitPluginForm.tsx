@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { FormNotice } from '@/components/ui/notice';
 import { formatCrossCheckDetail } from '@/lib/plugin-scan';
 import { siteConfig } from '@/lib/site-config';
+import { interpolate } from '@/components/ui/interpolate';
 import { isLocale, LOCALE_META } from '@/i18n-config';
 
 /** 插件提交表单。契约见桌面端仓库 docs/PLUGIN_DISTRIBUTION.md §3。 */
@@ -200,13 +201,13 @@ export function SubmitPluginForm({ lang, t, developerApproved }: { lang: string;
                             className="h-10 rounded-md border border-neutral-gray-light bg-white px-3 text-sm text-neutral-gray-dark focus:outline-none focus:ring-2 focus:ring-king-mint"
                         />
                         <p className="text-xs text-neutral-gray-medium">
-                            {t.priceHint}
+                            {interpolate(t.priceHint, { terms: <a href={`/${lang}/legal/terms#marketplace`} className="underline underline-offset-2">{t.termsLink}</a> })}
                         </p>
                     </div>
                 ) : !paidAllowed ? (
                     // 说明放在原本填价格的位置：别让人打完包上传了才发现不支持收费
                     <p className="mt-4 rounded-lg border border-neutral-gray-light bg-neutral-gray-pale px-4 py-3 text-sm leading-relaxed text-neutral-gray-dark">
-                        {t.priceUnavailable}
+                        {interpolate(t.priceUnavailable, { terms: <a href={`/${lang}/legal/terms#marketplace`} className="underline underline-offset-2">{t.termsLink}</a> })}
                     </p>
                 ) : null}
 

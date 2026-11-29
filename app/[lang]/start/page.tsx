@@ -19,6 +19,9 @@ import { MobileAppSection } from './MobileAppSection';
 import { pageAlternates } from '@/lib/page-metadata';
 import { WebVersionLink } from '@/components/WebVersionLink';
 
+/** The cn site serves a 503 maintenance page during the ICP transfer (POLISH W33). Set to false when it reopens. */
+const CN_SITE_IN_ICP_MAINTENANCE = true;
+
 /** 来源统计（dev-board#304）：作者主页 CTA 带 ref=u-<username>，落地记一笔评估转化 */
 function logStartRef(ref: string, mobile: boolean) {
     try {
@@ -167,10 +170,13 @@ function SiteChoice({ t, currentHost, setupPath }: { t: Awaited<ReturnType<typeo
                         <p className="text-[11.5px] text-neutral-gray-medium">
                             {t.domainLoginNote}
                         </p>
-                        <a href={crossSiteUrl(siteConfig.otherSite.id, setupPath)} className="inline-flex items-center gap-1 text-xs font-semibold text-king-forest hover:underline">
-                            {intl ? t.continueSetupMainland : t.continueSetupIntl}
-                            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-                        </a>
+                        {/* While the cn site is in ICP maintenance (503), intl hides the link to it. Restore in W33. */}
+                        {!(intl && CN_SITE_IN_ICP_MAINTENANCE) && (
+                            <a href={crossSiteUrl(siteConfig.otherSite.id, setupPath)} className="inline-flex items-center gap-1 text-xs font-semibold text-king-forest hover:underline">
+                                {intl ? t.continueSetupMainland : t.continueSetupIntl}
+                                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                            </a>
+                        )}
                     </div>
                 </div>
             </details>

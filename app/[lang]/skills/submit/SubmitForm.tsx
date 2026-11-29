@@ -13,6 +13,7 @@ import { DEFAULT_TOOL_GROUPS, toolsOfGroups } from '@/lib/skill-tools';
 import { siteConfig, formatSiteAmount } from '@/lib/site-config';
 import { slugFromName } from '@/lib/skill-slug';
 import { ToolPicker } from '@/components/skills/ToolPicker';
+import { interpolate } from '@/components/ui/interpolate';
 import { TriggerInput } from '@/components/skills/TriggerInput';
 import { ModelSelect, AiModelInfo } from '@/components/skills/ModelSelect';
 import { SkillChatPane } from '@/components/skills/SkillChatPane';
@@ -657,11 +658,11 @@ export function SubmitForm({ lang, dict, initial }: SubmitFormProps) {
                                 placeholder={t.fields.pricePlaceholder}
                                 className={field}
                             />
-                            <p className="text-xs text-neutral-gray-medium">{t.fields.priceHint}</p>
+                            <p className="text-xs text-neutral-gray-medium">{interpolate(t.fields.priceHint, { terms: <Link href={`/${lang}/legal/terms#marketplace`} className="underline underline-offset-2">{t.fields.termsLink}</Link> })}</p>
                         </div>
                     ) : (
                         // 说明放在原本填价格的位置：别让人写完整篇 prompt 才发现不支持收费
-                        <FormNotice variant="info">{t.fields.priceUnavailable}</FormNotice>
+                        <FormNotice variant="info">{interpolate(t.fields.priceUnavailable, { terms: <Link href={`/${lang}/legal/terms#marketplace`} className="underline underline-offset-2">{t.fields.termsLink}</Link> })}</FormNotice>
                     )}
                 </Step>
 
