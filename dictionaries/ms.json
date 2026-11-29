@@ -492,7 +492,7 @@
     "tabPlugins": "Plugin",
     "statPlugins": "plugin",
     "watermark": "AI",
-    "skillDescription": "Skill ialah kaedah yang mengajar AI melakukan satu tugas tertentu: semakan kontrak, persediaan saksi, semakan petikan… Hantar dan terus disiarkan; pengarang mendapat 85%.",
+    "skillDescription": "Skill ialah kaedah yang mengajar AI melakukan satu tugas tertentu: semakan kontrak, persediaan saksi, semakan petikan… Hantar dan terus disiarkan.",
     "pluginDescription": "Plugin menambah alat dan antara muka baharu pada aplikasi desktop. Setiap versi disemak secara manual dan ditandatangani.",
     "mcpDescription": "Sambungkan data luaran seperti daftar syarikat dan pangkalan data undang-undang ke perbualan AI.",
     "tabMcp": "MCP"
@@ -910,7 +910,7 @@
         "meta": "{triggers} frasa pencetus · {tools} keupayaan",
         "publish": "Sahkan dan terbitkan",
         "refine": "Haluskan dalam borang",
-        "publishHint": "Penerbitan akan menyenaraikannya di pasaran dengan perkongsian hasil"
+        "publishHint": "Penerbitan akan menyenaraikannya di Pasaran."
       },
       "billing": {
         "charged": "Pusingan ini menelan kos {amount}, ditolak daripada baki anda",
@@ -1438,7 +1438,7 @@
     "proFallbackToggleLabel": "Guna baki tambahan apabila elaun termasuk telah habis",
     "subscriptionAllowanceEntryLabel": "Elaun langganan termasuk",
     "developerCenterTitle": "Pusat pembangun Plugin & Skill",
-    "developerCenterDesc": "Kerja sumber terbuka percuma tidak memerlukan pengesahan. Mohon sebagai pembangun disahkan untuk menetapkan harga plugin atau Pack, menjejak bahagian hasil, dan memohon pembayaran.",
+    "developerCenterDesc": "Kerja sumber terbuka percuma tidak memerlukan pengesahan. Mohon sebagai pembangun disahkan untuk menetapkan harga plugin atau Pack dan melihat pendapatan anda dalam Credits.",
     "developerCenterCta": "Buka pusat pembangun",
     "siteNotice": {
       "summaryCn": "Anda berada di laman tanah besar China (aiworkdeck.com). Akaun dan baki di sini berasingan daripada laman antarabangsa (workdeck.ai).",
@@ -2176,7 +2176,9 @@
     },
     "marketplaceAuthor": {
       "title": "Jual Skill / plugin di marketplace",
-      "body": "Jual aliran kerja berbayar untuk kerja undang-undang dan dokumen. Pengarang menerima {author}% daripada penerimaan bersih dan platform menerima {platform}%. Terma pasaran menerangkan cara penyelesaian.",
+      "body": "Jual aliran kerja berbayar untuk kerja undang-undang dan dokumen. Entri berbayar: anda menerima 70% daripada nilai jualan sebagai Credits (tidak boleh dikeluarkan). {terms}",
+      "bodyIntl": "Penyerahan berbayar belum dibuka di laman ini. {terms}",
+      "termsLink": "Lihat Terma, seksyen 6.",
       "ctaTerms": "Terma marketplace",
       "ctaSubmit": "Panduan penghantaran & penyenaraian"
     },
@@ -2405,7 +2407,7 @@
           },
           {
             "title": "Diperluas oleh komuniti",
-            "body": "Pasang skill, plugin dan pelayan MCP dari Pasaran dengan satu klik, dan pakejkan kaedah, senarai semak dan templat pasukan anda untuk digunakan semula oleh semua. Terbitkan hasil kerja anda sendiri juga: pengarang menerima 85% hasil bersih bagi item berbayar.",
+            "body": "Pasang skill, plugin dan pelayan MCP dari Pasaran dengan satu klik, dan pakejkan kaedah, senarai semak dan templat pasukan anda untuk digunakan semula oleh semua. Terbitkan hasil kerja anda sendiri juga.",
             "alt": "Pasaran: skill, plugin dan pelayan MCP"
           }
         ]

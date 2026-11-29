@@ -70,7 +70,7 @@
     "dangerTitle": "註銷帳戶",
     "dangerUnauthorized": "會話已失效，重新整理頁面重新登入後再試。",
     "developerCenterCta": "進入開發者中心",
-    "developerCenterDesc": "開源免費作品無需認證；申請認證後可為外掛或套裝定價收款，並查看分成明細與提現記錄。",
+    "developerCenterDesc": "開源免費作品無需認證；申請認證後可為外掛或套裝定價，並查看以 Credits 結算的分成明細。",
     "developerCenterTitle": "外掛與 Skill 開發者中心",
     "devicesGuide": "在桌面端或 Office 外掛登入後會自動出現在這裡。吊銷即斷開該裝置，需要重新登入。",
     "devicesTitle": "已連接的裝置",
@@ -1273,7 +1273,7 @@
           },
           {
             "title": "和社群一起擴充",
-            "body": "Skill、外掛、MCP 在外掛市場一鍵安裝；把團隊的方法、檢核清單、範本裝進工作台，人人都能重複使用。你也可以上架自己的作品，付費作品作者分得淨收入的 85%。",
+            "body": "Skill、外掛、MCP 在外掛市集一鍵安裝；把團隊的方法、檢核清單、範本裝進工作台，人人都能重複使用。你也可以上架自己的作品。",
             "alt": "外掛市場：Skill、外掛與 MCP 列表和詳情頁"
           }
         ]
@@ -1319,7 +1319,7 @@
     "title": "外掛市集",
     "heroTitle": "Skill、外掛與 MCP，一鍵裝進桌面端。",
     "watermark": "集",
-    "skillDescription": "Skill 是教 AI 做一件具體事的方法：合約審查、證人準備、引用核查……提交即上架，作者拿 85%。",
+    "skillDescription": "Skill 是教 AI 做一件具體事的方法：合約審查、證人準備、引用核查……提交即上架。",
     "pluginDescription": "外掛為桌面端加入新工具和介面，每個版本人工審核並簽名。",
     "mcpDescription": "把外部資料庫等資料接進 AI 對話。",
     "tabMcp": "MCP"
@@ -1563,7 +1563,9 @@
     "heroSubtitle": "桌面軟體開源免費、檔案在本機。Pro 加週期 Credits、3GB 雲端空間和不限量剪貼簿，一次買 30 天，不自動扣款。",
     "heroTitle": "社群版免費，個人 Pro {price} / 月。",
     "marketplaceAuthor": {
-      "body": "為律師與文書情境上架付費工作流程。作者保留淨收入的 {author}%，平台收取 {platform}%。結算方式請見市集條款。",
+      "body": "為律師與文書情境上架付費工作流程。付費條目成交後，你按成交金額的 70% 獲得 Credits（不可提現）。{terms}",
+      "bodyIntl": "本站尚未開放付費投稿。{terms}",
+      "termsLink": "詳見服務條款第六條。",
       "ctaSubmit": "投稿與上架指南",
       "ctaTerms": "瞭解市集條款",
       "title": "在市集出售技能 / 外掛"
@@ -2135,7 +2137,7 @@
         "eyebrow": "Skill 草稿",
         "meta": "觸發詞 {triggers} 個 · 能力 {tools} 項",
         "publish": "確認發佈",
-        "publishHint": "發佈即上架市集，參與創作分成",
+        "publishHint": "發佈即上架外掛市集",
         "refine": "填入表單微調"
       },
       "errors": {

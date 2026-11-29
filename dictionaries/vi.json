@@ -492,7 +492,7 @@
     "tabPlugins": "Plugin",
     "statPlugins": "plugin",
     "watermark": "AI",
-    "skillDescription": "Skill là cách dạy AI làm một việc cụ thể: rà soát hợp đồng, chuẩn bị nhân chứng, kiểm tra trích dẫn… Gửi là lên kệ ngay; tác giả nhận 85%.",
+    "skillDescription": "Skill là cách dạy AI làm một việc cụ thể: rà soát hợp đồng, chuẩn bị nhân chứng, kiểm tra trích dẫn… Gửi là lên kệ ngay.",
     "pluginDescription": "Plugin bổ sung công cụ và giao diện mới cho ứng dụng máy tính. Mỗi phiên bản đều được duyệt thủ công và ký số.",
     "mcpDescription": "Kết nối dữ liệu bên ngoài như đăng ký doanh nghiệp và cơ sở dữ liệu pháp luật vào cuộc trò chuyện với AI.",
     "tabMcp": "MCP"
@@ -910,7 +910,7 @@
         "meta": "{triggers} cụm từ kích hoạt · {tools} tính năng",
         "publish": "Xác nhận và xuất bản",
         "refine": "Tinh chỉnh trong biểu mẫu",
-        "publishHint": "Việc xuất bản sẽ đưa nó lên marketplace với việc chia sẻ doanh thu"
+        "publishHint": "Việc xuất bản sẽ đưa nó lên Chợ ứng dụng."
       },
       "billing": {
         "charged": "Lượt này tốn {amount}, được trừ từ số dư của bạn",
@@ -1438,7 +1438,7 @@
     "proFallbackToggleLabel": "Sử dụng số dư nạp thêm khi hạn mức đi kèm hết",
     "subscriptionAllowanceEntryLabel": "Hạn mức đi kèm gói đăng ký",
     "developerCenterTitle": "Trung tâm nhà phát triển plugin & skill",
-    "developerCenterDesc": "Công việc mã nguồn mở miễn phí không cần xác minh. Đăng ký làm nhà phát triển đã xác minh để định giá plugin hoặc gói, theo dõi phần chia doanh thu và yêu cầu thanh toán.",
+    "developerCenterDesc": "Công việc mã nguồn mở miễn phí không cần xác minh. Đăng ký làm nhà phát triển đã xác minh để định giá plugin hoặc gói và xem thu nhập của bạn bằng Credits.",
     "developerCenterCta": "Mở trung tâm nhà phát triển",
     "siteNotice": {
       "summaryCn": "Bạn đang dùng trang Trung Quốc đại lục (aiworkdeck.com). Tài khoản và số dư ở đây tách biệt với trang quốc tế (workdeck.ai).",
@@ -2176,7 +2176,9 @@
     },
     "marketplaceAuthor": {
       "title": "Bán Skills / plugin trên marketplace",
-      "body": "Bán quy trình trả phí cho công việc pháp lý và tài liệu. Tác giả nhận {author}% doanh thu ròng, nền tảng nhận {platform}%. Điều khoản marketplace giải thích cách quyết toán.",
+      "body": "Bán quy trình trả phí cho công việc pháp lý và tài liệu. Mục trả phí: bạn nhận 70% giá trị bán dưới dạng Credits (không thể rút). {terms}",
+      "bodyIntl": "Trang này chưa mở nhận nội dung trả phí. {terms}",
+      "termsLink": "Xem Điều khoản, mục 6.",
       "ctaTerms": "Điều khoản marketplace",
       "ctaSubmit": "Gửi sản phẩm & hướng dẫn niêm yết"
     },
@@ -2405,7 +2407,7 @@
           },
           {
             "title": "Mở rộng cùng cộng đồng",
-            "body": "Cài skill, plugin và máy chủ MCP từ Chợ ứng dụng chỉ với một cú nhấp, và đóng gói phương pháp, danh mục kiểm tra, mẫu biểu của nhóm để mọi người cùng dùng lại. Bạn cũng có thể đăng tải sản phẩm của mình: tác giả nhận 85% doanh thu ròng từ các mục trả phí.",
+            "body": "Cài skill, plugin và máy chủ MCP từ Chợ ứng dụng chỉ với một cú nhấp, và đóng gói phương pháp, danh mục kiểm tra, mẫu biểu của nhóm để mọi người cùng dùng lại. Bạn cũng có thể đăng tải sản phẩm của mình.",
             "alt": "Chợ ứng dụng: skill, plugin và máy chủ MCP"
           }
         ]

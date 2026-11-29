@@ -492,7 +492,7 @@
     "tabPlugins": "Plug-ins",
     "statPlugins": "plugins",
     "watermark": "AI",
-    "skillDescription": "Een Skill leert de AI één concrete taak: contractreview, getuigenvoorbereiding, citatencontrole… Indienen is meteen live; de auteur houdt 85%.",
+    "skillDescription": "Een Skill leert de AI één concrete taak: contractreview, getuigenvoorbereiding, citatencontrole… Indienen is meteen live.",
     "pluginDescription": "Plug-ins voegen nieuwe tools en interfaces toe aan de desktop-app. Elke versie wordt handmatig beoordeeld en ondertekend.",
     "mcpDescription": "Koppel externe gegevens, zoals bedrijfsregisters en juridische databanken, aan gesprekken met de AI.",
     "tabMcp": "MCP"
@@ -910,7 +910,7 @@
         "meta": "{triggers} triggerzinnen · {tools} mogelijkheden",
         "publish": "Bevestigen en publiceren",
         "refine": "Verfijnen in het formulier",
-        "publishHint": "Publiceren plaatst deze op de marketplace met omzetdeling"
+        "publishHint": "Publiceren plaatst deze op de Marktplaats."
       },
       "billing": {
         "charged": "Deze beurt kostte {amount}, ingehouden van uw saldo",
@@ -1438,7 +1438,7 @@
     "proFallbackToggleLabel": "Opwaardeersaldo gebruiken wanneer het inbegrepen quotum is uitgeput",
     "subscriptionAllowanceEntryLabel": "Inbegrepen abonnementsquotum",
     "developerCenterTitle": "Plugin & Skill ontwikkelaarscentrum",
-    "developerCenterDesc": "Gratis open-source werk vereist geen verificatie. Meld je aan als geverifieerde ontwikkelaar om plugins of Packs te prijzen, inkomsten delen bij te houden en uitbetalingen aan te vragen.",
+    "developerCenterDesc": "Gratis open-source werk vereist geen verificatie. Meld je aan als geverifieerde ontwikkelaar om plugins of Packs te prijzen en je inkomsten in Credits te bekijken.",
     "developerCenterCta": "Open ontwikkelaarscentrum",
     "siteNotice": {
       "summaryCn": "Je bent op de site voor het Chinese vasteland (aiworkdeck.com). Accounts en tegoeden hier staan los van de internationale site (workdeck.ai).",
@@ -2176,7 +2176,9 @@
     },
     "marketplaceAuthor": {
       "title": "Verkoop Skills / plugins op de marketplace",
-      "body": "Verkoop betaalde workflows voor juridisch en documentwerk. Auteurs ontvangen {author}% van de netto-opbrengst en het platform {platform}%. De marketplacevoorwaarden leggen uit hoe de afrekening werkt.",
+      "body": "Verkoop betaalde workflows voor juridisch en documentwerk. Betaalde items: u ontvangt 70% van het verkoopbedrag als Credits (niet opneembaar). {terms}",
+      "bodyIntl": "Betaalde inzendingen zijn op deze site nog niet open. {terms}",
+      "termsLink": "Zie de Voorwaarden, sectie 6.",
       "ctaTerms": "Marktplaatsvoorwaarden",
       "ctaSubmit": "Inzend- & plaatsingsgids"
     },
@@ -2405,7 +2407,7 @@
           },
           {
             "title": "Uitgebreid door de community",
-            "body": "Installeer skills, plug-ins en MCP-servers met één klik vanuit de Marktplaats en bundel de werkwijzen, checklists en sjablonen van je team zodat iedereen ze kan hergebruiken. Publiceer ook je eigen werk: makers houden 85% van de netto-opbrengst van betaalde items.",
+            "body": "Installeer skills, plug-ins en MCP-servers met één klik vanuit de Marktplaats en bundel de werkwijzen, checklists en sjablonen van je team zodat iedereen ze kan hergebruiken. Publiceer ook je eigen werk.",
             "alt": "De Marktplaats: skills, plug-ins en MCP-servers"
           }
         ]

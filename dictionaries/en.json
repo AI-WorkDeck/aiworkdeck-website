@@ -492,7 +492,7 @@
     "tabPlugins": "Plugins",
     "statPlugins": "plugins",
     "watermark": "AI",
-    "skillDescription": "A Skill teaches AI one specific job: contract review, witness prep, citation checks… Publish and it is live; authors keep 85%.",
+    "skillDescription": "A Skill teaches AI one specific job: contract review, witness prep, citation checks… Publish it and it's live.",
     "pluginDescription": "Plugins add new tools and interfaces to the desktop app. Every version is manually reviewed and signed.",
     "mcpDescription": "Connect external data such as company registries and legal databases to AI conversations.",
     "tabMcp": "MCP"
@@ -910,7 +910,7 @@
         "meta": "{triggers} trigger phrases · {tools} capabilities",
         "publish": "Confirm and publish",
         "refine": "Refine in the form",
-        "publishHint": "Publishing lists it on the marketplace with revenue share"
+        "publishHint": "Publishing lists it on the Marketplace."
       },
       "billing": {
         "charged": "This turn cost {amount}, deducted from your balance",
@@ -1438,7 +1438,7 @@
     "proFallbackToggleLabel": "Use top-up balance when included allowance is exhausted",
     "subscriptionAllowanceEntryLabel": "Included subscription allowance",
     "developerCenterTitle": "Plugin & Skill developer center",
-    "developerCenterDesc": "Free open-source work needs no verification. Apply as a verified developer to price plugins or packs, track revenue share, and request payouts.",
+    "developerCenterDesc": "Free open-source work needs no verification. Apply as a verified developer to price plugins or packs and see your earnings in Credits.",
     "developerCenterCta": "Open developer center",
     "siteNotice": {
       "summaryCn": "You're on the mainland China site (aiworkdeck.com). Accounts and balances here are separate from the international site (workdeck.ai).",
@@ -2176,7 +2176,9 @@
     },
     "marketplaceAuthor": {
       "title": "Sell skills and plugins in the Marketplace",
-      "body": "Sell paid workflows for legal and document work. Authors keep {author}% of net receipts and the platform keeps {platform}%. The marketplace terms explain how settlement works.",
+      "body": "Sell paid workflows for legal and document work. Paid entries: you receive 70% of the sale as Credits (not withdrawable). {terms}",
+      "bodyIntl": "Paid submissions aren’t open on this site yet. {terms}",
+      "termsLink": "See the Terms, section 6.",
       "ctaTerms": "Marketplace terms",
       "ctaSubmit": "Submit & listing guide"
     },
@@ -2405,7 +2407,7 @@
           },
           {
             "title": "Extended by the community",
-            "body": "Install skills, plugins and MCP servers from the marketplace in one click, and package your team's methods, checklists and templates for everyone to reuse. Publish your own work too: authors keep 85% of net revenue on paid items.",
+            "body": "Install skills, plugins and MCP servers from the Marketplace in one click, and package your team's methods, checklists and templates for everyone to reuse. Publish your own work too.",
             "alt": "The marketplace: skills, plugins and MCP servers"
           }
         ]

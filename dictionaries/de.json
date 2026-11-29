@@ -492,7 +492,7 @@
     "tabPlugins": "Plugins",
     "statPlugins": "Plugins",
     "watermark": "KI",
-    "skillDescription": "Ein Skill bringt der KI eine konkrete Aufgabe bei: Vertragsprüfung, Zeugenvorbereitung, Zitatkontrolle … Einreichen heißt sofort veröffentlicht; Autoren behalten 85 %.",
+    "skillDescription": "Ein Skill bringt der KI eine konkrete Aufgabe bei: Vertragsprüfung, Zeugenvorbereitung, Zitatkontrolle … Einreichen heißt sofort veröffentlicht.",
     "pluginDescription": "Plugins bringen neue Werkzeuge und Oberflächen in die Desktop-App. Jede Version wird manuell geprüft und signiert.",
     "mcpDescription": "Binden Sie externe Daten wie Handelsregister und Rechtsdatenbanken in KI-Gespräche ein.",
     "tabMcp": "MCP"
@@ -910,7 +910,7 @@
         "meta": "{triggers} Auslösephrasen · {tools} Fähigkeiten",
         "publish": "Bestätigen und veröffentlichen",
         "refine": "Im Formular verfeinern",
-        "publishHint": "Durch die Veröffentlichung wird sie mit Umsatzbeteiligung auf dem Marketplace gelistet"
+        "publishHint": "Durch die Veröffentlichung wird sie im Marketplace gelistet."
       },
       "billing": {
         "charged": "Dieser Durchgang kostete {amount} und wurde von Ihrem Guthaben abgezogen",
@@ -1438,7 +1438,7 @@
     "proFallbackToggleLabel": "Guthaben verwenden, wenn das Habenkontingent aufgebraucht ist",
     "subscriptionAllowanceEntryLabel": "Inbegriffenes Abonnementkontingent",
     "developerCenterTitle": "Entwicklercenter für Plugins und Skills",
-    "developerCenterDesc": "Kostenlose Open-Source-Arbeit erfordert keine Verifizierung. Beantragen Sie den Status eines verifizierten Entwicklers, um Plugins oder Pakete kostenpflichtig anzubieten, Umsatzbeteiligungen zu verfolgen und Auszahlungen anzufordern.",
+    "developerCenterDesc": "Kostenlose Open-Source-Arbeit erfordert keine Verifizierung. Beantragen Sie den Status eines verifizierten Entwicklers, um Plugins oder Pakete kostenpflichtig anzubieten und Ihre Einnahmen in Credits einzusehen.",
     "developerCenterCta": "Entwicklercenter öffnen",
     "siteNotice": {
       "summaryCn": "Sie sind auf der Website für Festlandchina (aiworkdeck.com). Konten und Guthaben hier sind von der internationalen Website (workdeck.ai) getrennt.",
@@ -2176,7 +2176,9 @@
     },
     "marketplaceAuthor": {
       "title": "Skills / Plugins im Marketplace verkaufen",
-      "body": "Verkaufen Sie kostenpflichtige Workflows für juristische und Dokumentenarbeit. Autoren erhalten {author} % der Nettoeinnahmen, die Plattform {platform} %. Die Marketplace-Bedingungen erklären die Abrechnung.",
+      "body": "Verkaufen Sie kostenpflichtige Workflows für juristische und Dokumentenarbeit. Kostenpflichtige Einträge: Sie erhalten 70 % des Verkaufspreises als Credits (nicht auszahlbar). {terms}",
+      "bodyIntl": "Kostenpflichtige Einreichungen sind auf dieser Website noch nicht geöffnet. {terms}",
+      "termsLink": "Siehe Nutzungsbedingungen, Abschnitt 6.",
       "ctaTerms": "Marketplace-Bedingungen",
       "ctaSubmit": "Einreichungs- & Listing-Leitfaden"
     },
@@ -2405,7 +2407,7 @@
           },
           {
             "title": "Von der Community erweitert",
-            "body": "Installieren Sie Skills, Plugins und MCP-Server mit einem Klick aus dem Marketplace und bündeln Sie die Methoden, Checklisten und Vorlagen Ihres Teams, damit alle sie wiederverwenden können. Veröffentlichen Sie auch eigene Arbeiten: Autoren behalten 85% der Nettoeinnahmen aus kostenpflichtigen Angeboten.",
+            "body": "Installieren Sie Skills, Plugins und MCP-Server mit einem Klick aus dem Marketplace und bündeln Sie die Methoden, Checklisten und Vorlagen Ihres Teams, damit alle sie wiederverwenden können. Veröffentlichen Sie auch eigene Arbeiten.",
             "alt": "Der Marketplace: Skills, Plugins und MCP-Server"
           }
         ]

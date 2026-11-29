@@ -492,7 +492,7 @@
     "tabPlugins": "Plugins",
     "statPlugins": "plugins",
     "watermark": "IA",
-    "skillDescription": "Um Skill ensina a IA a fazer uma tarefa específica: revisão de contratos, preparação de testemunhas, conferência de citações… Enviou, publicou; o autor fica com 85%.",
+    "skillDescription": "Um Skill ensina a IA a fazer uma tarefa específica: revisão de contratos, preparação de testemunhas, conferência de citações… Enviou, publicou.",
     "pluginDescription": "Os plugins adicionam novas ferramentas e interfaces ao aplicativo de desktop. Cada versão é revisada manualmente e assinada.",
     "mcpDescription": "Conecte dados externos, como registros de empresas e bases jurídicas, às conversas com a IA.",
     "tabMcp": "MCP"
@@ -910,7 +910,7 @@
         "meta": "{triggers} frases de gatilho · {tools} capacidades",
         "publish": "Confirmar e publicar",
         "refine": "Refinar no formulário",
-        "publishHint": "Publicar a lista no marketplace com participação nas receitas"
+        "publishHint": "Publicar a lista no Marketplace."
       },
       "billing": {
         "charged": "Esta rodada custou {amount}, deduzido do seu saldo",
@@ -1438,7 +1438,7 @@
     "proFallbackToggleLabel": "Usar o saldo de recarga quando a cota inclusa se esgotar",
     "subscriptionAllowanceEntryLabel": "Cota inclusa da assinatura",
     "developerCenterTitle": "Central do desenvolvedor de plugins e habilidades",
-    "developerCenterDesc": "Trabalhos open source gratuitos não exigem verificação. Candidate-se como desenvolvedor verificado para definir preços de plugins ou pacotes, acompanhar a participação na receita e solicitar pagamentos.",
+    "developerCenterDesc": "Trabalhos open source gratuitos não exigem verificação. Candidate-se como desenvolvedor verificado para definir preços de plugins ou pacotes e ver seus ganhos em Credits.",
     "developerCenterCta": "Abrir o centro do desenvolvedor",
     "siteNotice": {
       "summaryCn": "Você está no site da China continental (aiworkdeck.com). Contas e saldos aqui são separados do site internacional (workdeck.ai).",
@@ -2176,7 +2176,9 @@
     },
     "marketplaceAuthor": {
       "title": "Venda Skills / plugins no marketplace",
-      "body": "Venda fluxos de trabalho pagos para trabalho jurídico e de documentos. Os autores ficam com {author}% da receita líquida e a plataforma com {platform}%. Os termos do marketplace explicam como funciona o acerto.",
+      "body": "Venda fluxos de trabalho pagos para trabalho jurídico e de documentos. Itens pagos: você recebe 70% do valor da venda em Credits (não sacáveis). {terms}",
+      "bodyIntl": "Envios pagos ainda não estão abertos neste site. {terms}",
+      "termsLink": "Consulte os Termos, seção 6.",
       "ctaTerms": "Termos do marketplace",
       "ctaSubmit": "Guia de envio e listagem"
     },
@@ -2405,7 +2407,7 @@
           },
           {
             "title": "Ampliado pela comunidade",
-            "body": "Instale skills, plugins e servidores MCP do Marketplace com um clique e empacote os métodos, checklists e modelos da sua equipe para todos reutilizarem. Publique também o seu trabalho: os autores ficam com 85% da receita líquida dos itens pagos.",
+            "body": "Instale skills, plugins e servidores MCP do Marketplace com um clique e empacote os métodos, checklists e modelos da sua equipe para todos reutilizarem. Publique também o seu trabalho.",
             "alt": "O Marketplace: skills, plugins e servidores MCP"
           }
         ]
