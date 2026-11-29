@@ -22,7 +22,7 @@ export function CommercialBrief({ p }: { /** dict.pricingPage.commercialBrief */
                         {p.title}
                     </h2>
                     <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-neutral-gray-medium">{p.body}</p>
-                    <p className="mt-2 text-xs text-neutral-gray-medium" data-legal-pending="zewei-counsel">
+                    <p className="mt-2 text-xs text-neutral-gray-medium" data-legal-pending="founder-counsel">
                         {p.disclaimer}
                     </p>
                 </div>

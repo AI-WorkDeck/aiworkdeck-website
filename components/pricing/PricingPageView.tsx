@@ -81,7 +81,7 @@ export function PricingPageView({
                 {t.heroAside && !isIntl && (
                     <p
                         className="mt-10 max-w-3xl text-sm leading-relaxed text-neutral-gray-medium"
-                        data-legal-pending="zewei-counsel"
+                        data-legal-pending="founder-counsel"
                     >
                         {t.heroAside}
                     </p>

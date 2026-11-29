@@ -103,7 +103,7 @@ export function ProSuccessView({
                     <Button variant="outline">{labels.successDownload}</Button>
                 </Link>
             </div>
-            <p className="text-xs text-neutral-gray-medium" data-legal-pending="zewei-counsel">
+            <p className="text-xs text-neutral-gray-medium" data-legal-pending="founder-counsel">
                 {labels.terms}
             </p>
         </div>

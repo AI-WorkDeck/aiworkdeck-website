@@ -311,7 +311,7 @@ function ProCheckoutModal({
                                 </div>
                             </div>
                             <p className="text-center text-sm text-neutral-gray-medium">{labels.qrHint}</p>
-                            <p className="text-center text-xs text-neutral-gray-medium" data-legal-pending="zewei-counsel">
+                            <p className="text-center text-xs text-neutral-gray-medium" data-legal-pending="founder-counsel">
                                 {labels.terms}
                             </p>
                             <div className="flex justify-center">

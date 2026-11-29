@@ -55,7 +55,7 @@ export function ProCard({ lang, p }: { lang: Locale; /** dict.pricingPage.pro */
                     <p className="mt-1.5 text-xs text-neutral-gray-medium">{p.intlNote}</p>
                 )}
                 {/* data-legal-pending: 试用协议措辞待创始人/counsel */}
-                <p className="mt-1.5 text-[13.5px] leading-relaxed text-neutral-gray-medium" data-legal-pending="zewei-counsel">
+                <p className="mt-1.5 text-[13.5px] leading-relaxed text-neutral-gray-medium" data-legal-pending="founder-counsel">
                     {p.trial}
                 </p>
             </CardHeader>

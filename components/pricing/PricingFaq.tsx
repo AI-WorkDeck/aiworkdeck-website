@@ -28,7 +28,7 @@ export function PricingFaq({
                         key={item.id}
                         id={item.id}
                         className="group scroll-mt-24 py-5"
-                        {...(item.legalPending ? { 'data-legal-pending': 'zewei-counsel' } : {})}
+                        {...(item.legalPending ? { 'data-legal-pending': 'founder-counsel' } : {})}
                     >
                         <summary className="flex min-h-8 cursor-pointer list-none items-start justify-between gap-5 text-base font-medium text-neutral-dark-bg marker:content-none">
                             {item.q}
