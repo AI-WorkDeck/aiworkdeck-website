@@ -19,7 +19,7 @@ export interface ApiKeyInfo {
   id: number;
   prefix: string;
   createdAt: string;
-  /** 设备名，登录换 Key 时由桌面端上报（如「Zeweis-MacBook-Pro (Mac)」）。存量与手工生成的 key 为 null。 */
+  /** 设备名，登录换 Key 时由桌面端上报（如「Zhiweis-MacBook-Pro (Mac)」）。存量与手工生成的 key 为 null。 */
   label: string | null;
 }
 
