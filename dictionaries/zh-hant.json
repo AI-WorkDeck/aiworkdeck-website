@@ -104,6 +104,7 @@
       "service_spend": "平台服務消費"
     },
     "ledgerEmpty": "暫無流水記錄",
+    "aiCarryLine": "不足 1 美分的 AI 費用會先累計，湊滿整美分時再從餘額扣除。尚未扣除：{amount}。",
     "ledgerTitle": "餘額流水",
     "loadFailed": "載入失敗，請重新整理重試",
     "membershipBonusLabel": "本檔充值贈送",

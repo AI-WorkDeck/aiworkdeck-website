@@ -1135,6 +1135,7 @@
     "recharge": "Recarregar",
     "ledgerTitle": "Transações",
     "ledgerEmpty": "Nenhuma transação ainda",
+    "aiCarryLine": "Pequenas cobranças de IA são somadas e descontadas do seu saldo em centavos inteiros. Ainda não descontado: {amount}.",
     "colTime": "Horário",
     "colKind": "Tipo",
     "colAmount": "Valor",

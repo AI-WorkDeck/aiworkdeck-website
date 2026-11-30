@@ -30,6 +30,8 @@ interface WalletData {
         rewardCents: number;
         nextExpiry: { at: string; amountCents: number } | null;
     };
+    /** W21-post: sub-cent AI charges carried until they reach a cent (intl, per-request settlement on) */
+    aiCarryUsd?: number;
     circleFirm?: {
         code: string;
         country: string;
@@ -344,6 +346,11 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
             </div>
 
             <h3 className="text-sm font-semibold text-neutral-gray-dark mb-3">{t.ledgerTitle}</h3>
+            {typeof data?.aiCarryUsd === 'number' && (
+                <p className="text-xs text-neutral-gray-medium mb-3">
+                    {t.aiCarryLine.replace('{amount}', data.aiCarryUsd.toLocaleString(dateLocale, { style: 'currency', currency: 'USD', minimumFractionDigits: 4, maximumFractionDigits: 4 }))}
+                </p>
+            )}
             {error ? (
                 <p className="text-sm text-neutral-gray-medium py-6 text-center">{t.loadFailed}</p>
             ) : !data || data.entries.length === 0 ? (

@@ -7,6 +7,7 @@ import { getBalance, getBalanceBreakdown, listLedger } from '@/lib/wallet';
 import { getUserCircleFirm } from '@/lib/circle-firms';
 import { getBqtQingtianStatus } from '@/lib/bqt-auth';
 import { accountBillingFields, refreshBqtSnapshot } from '@/lib/bqt-account';
+import { aiCarryUsd } from '@/lib/platform-ai/or-generations';
 
 /**
  * 账户页钱包数据（awd_session Cookie 鉴权，浏览器用）。
@@ -27,6 +28,7 @@ export async function GET(request: NextRequest) {
   await refreshBqtSnapshot(user.id);
   const circleFirm = getUserCircleFirm(user.id);
   const bqtQingtian = getBqtQingtianStatus(user.id);
+  const carryUsd = aiCarryUsd(user.id);
   const { entries, total } = listLedger(user.id, {
     limit: Number.isInteger(limitRaw) && limitRaw >= 1 ? limitRaw : 10,
     offset: Number.isInteger(offsetRaw) && offsetRaw >= 0 ? offsetRaw : 0,
@@ -39,6 +41,8 @@ export async function GET(request: NextRequest) {
     breakdown: getBalanceBreakdown(user.id),
     ...(circleFirm ? { circleFirm } : {}),
     ...(bqtQingtian ? { bqtQingtian } : {}),
+    // W21-post: sub-cent AI charges carried until they reach a cent (intl, per-request settlement on).
+    ...(carryUsd !== null ? { aiCarryUsd: carryUsd } : {}),
     total,
     entries: entries.map(e => ({
       id: e.id,

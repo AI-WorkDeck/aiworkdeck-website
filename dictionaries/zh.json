@@ -1137,6 +1137,7 @@
     "recharge": "充值",
     "ledgerTitle": "余额流水",
     "ledgerEmpty": "暂无流水记录",
+    "aiCarryLine": "不足 1 美分的 AI 费用会先累计，凑满整美分时再从余额扣除。尚未扣除：{amount}。",
     "colTime": "时间",
     "colKind": "类型",
     "colAmount": "金额",

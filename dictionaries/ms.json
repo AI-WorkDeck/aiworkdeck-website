@@ -1135,6 +1135,7 @@
     "recharge": "Tambah nilai",
     "ledgerTitle": "Transaksi",
     "ledgerEmpty": "Tiada transaksi lagi",
+    "aiCarryLine": "Caj AI yang kecil dijumlahkan dan ditolak daripada baki anda dalam sen penuh. Belum ditolak: {amount}.",
     "colTime": "Masa",
     "colKind": "Jenis",
     "colAmount": "Jumlah",

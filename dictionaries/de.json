@@ -1135,6 +1135,7 @@
     "recharge": "Aufladen",
     "ledgerTitle": "Transaktionen",
     "ledgerEmpty": "Noch keine Transaktionen",
+    "aiCarryLine": "Kleine KI-Gebühren werden zusammengerechnet und in ganzen Cent von Ihrem Guthaben abgebucht. Noch nicht abgebucht: {amount}.",
     "colTime": "Zeit",
     "colKind": "Typ",
     "colAmount": "Betrag",

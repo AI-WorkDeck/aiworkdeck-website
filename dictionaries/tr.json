@@ -1135,6 +1135,7 @@
     "recharge": "Bakiye yükle",
     "ledgerTitle": "İşlemler",
     "ledgerEmpty": "Henüz işlem yok",
+    "aiCarryLine": "Küçük yapay zekâ ücretleri toplanır ve bakiyenizden tam sent olarak düşülür. Henüz düşülmedi: {amount}.",
     "colTime": "Zaman",
     "colKind": "Tür",
     "colAmount": "Tutar",

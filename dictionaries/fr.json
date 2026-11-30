@@ -1135,6 +1135,7 @@
     "recharge": "Recharger",
     "ledgerTitle": "Transactions",
     "ledgerEmpty": "Aucune transaction pour le moment",
+    "aiCarryLine": "Les petits frais d’IA sont additionnés et prélevés sur votre solde par centimes entiers. Pas encore prélevé : {amount}.",
     "colTime": "Heure",
     "colKind": "Type",
     "colAmount": "Montant",

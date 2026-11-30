@@ -1135,6 +1135,7 @@
     "recharge": "Top up",
     "ledgerTitle": "Transactions",
     "ledgerEmpty": "No transactions yet",
+    "aiCarryLine": "Small AI charges are added up and taken from your balance in whole cents. Not yet deducted: {amount}.",
     "colTime": "Time",
     "colKind": "Type",
     "colAmount": "Amount",

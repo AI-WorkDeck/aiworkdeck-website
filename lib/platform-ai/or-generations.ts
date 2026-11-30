@@ -216,3 +216,9 @@ export function perRequestSettlementSummary(days = 7, nowMs = Date.now()) {
     carryUsd: ((db.prepare('SELECT COALESCE(SUM(carryMicros),0) m FROM openrouter_keys').get() as { m: number }).m) / 1e6,
   };
 }
+
+/** Wallet carry line (W21-post): sub-cent AI charges not yet deducted for this user; null when per-request is off. */
+export function aiCarryUsd(userId: string): number | null {
+  if (!perRequestSettleEnabled()) return null;
+  return ((getDb().prepare('SELECT COALESCE(SUM(carryMicros),0) m FROM openrouter_keys WHERE userId=?').get(userId) as { m: number }).m) / 1e6;
+}
