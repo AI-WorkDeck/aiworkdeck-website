@@ -115,6 +115,46 @@ assert.equal(bal3 - getBalance(A), q2.settledCents);
 const tc = await (await turnRoute.GET(new Request(`https://www.workdeck.ai/api/account/ai/turn-cost?tag=${T1}`, { headers: { Authorization: `Bearer ${tA}` } }))).json();
 assert.equal(tc.data.micros, m12 + micros(0.0125)); assert.equal(tc.data.calls, 3); assert.equal(tc.data.pending, 0); assert.equal(tc.data.currency, 'USD');
 
+const ctl = (p: string, body: unknown) => fetch(fake.base.replace('/api/v1', `/__fake/${p}`), { method: 'POST', body: JSON.stringify(body) });
+const spentCents = (u: string) => (getDb().prepare("SELECT COALESCE(SUM(-amountCents),0) n FROM wallet_ledger WHERE userId=? AND kind='ai_alloc'").get(u) as any).n;
+await syncAiQuota(A); await syncAiQuota(B);
+
+// [9] clock skew: OpenRouter's created_at runs > 5 min ahead for a call the sync already charged. The guard refuses
+// it (no unbilled usage left), so it is never charged twice.
+const skewed = await gen(kA.orKeyHash, 0.25, { createdAt: later });
+const before9 = spentCents(A); await syncAiQuota(A); // backstop takes it before it is reported
+await post(tA, { turnTag: tag(), ids: [skewed] }); await settle(A);
+assert.equal(state(skewed), 'rejected', 'already charged by the backstop: the guard refuses a second charge');
+assert.equal(spentCents(A) - before9, Math.ceil(0.25 * fx * margin * 100), 'charged exactly once');
+
+// [10] B HAS unbilled usage and claims A's fresh id: B pays it early out of its own usage, A pays its own call via the
+// backstop, and both totals equal their own usage (no one pays twice, no one escapes).
+await ctl('usage', { keyHash: kB.orKeyHash, usd: 1.0 });
+const stolen = await gen(kA.orKeyHash, 0.5, { createdAt: later });
+const a10 = spentCents(A), b10 = spentCents(B), carryB = keyRow(B).carryMicros;
+await post(tB, { turnTag: tag(), ids: [stolen] }); await settle(B);
+assert.equal(state(stolen), 'settled', "B's own unbilled usage covers the claim");
+await syncAiQuota(A); await syncAiQuota(B);
+assert.equal(spentCents(A) - a10, Math.ceil(0.5 * fx * margin * 100), 'A pays its 0.5 once, via the backstop');
+const bExact = (carryB + micros(1.0)) / 10_000; // B's total in cents: whatever path, it must match 1.0 USD of usage
+assert.ok(Math.abs(spentCents(B) - b10 - bExact) <= 1, `B charged for its own 1.0 only (${spentCents(B) - b10} vs ${bExact})`);
+
+// [11] a provider failure inside the per-request settle never blocks the aggregate backstop
+const late = await gen(kA.orKeyHash, 0.3, { createdAt: later });
+await post(tA, { turnTag: tag(), ids: [late] });
+await ctl('fail', { keyReads: 1 }); // the per-request step's key read fails; the backstop's read succeeds
+const a11 = spentCents(A); const q11 = await syncAiQuota(A);
+assert.equal(q11.settledCents, Math.ceil(0.3 * fx * margin * 100), 'backstop still charged');
+await settle(A);
+assert.equal(state(late), 'rejected', 'absorbed by the backstop, never charged again');
+assert.equal(spentCents(A) - a11, q11.settledCents);
+
+// [12] flood: pending ids per account are capped
+const flood = Array.from({ length: 50 }, (_, i) => `gen-flood-${i}`);
+for (let i = 0; i < 4; i++) await post(tA, { turnTag: tag(), ids: flood.map(f => `${f}-${i}`) });
+assert.equal((await post(tA, { turnTag: tag(), ids: ['gen-one-more'] })).status, 429, 'over MAX_PENDING -> 429');
+getDb().prepare("DELETE FROM or_generation WHERE genId LIKE 'gen-flood-%'").run();
+
 // [8] exactly once overall: after a final sync the watermark equals the provider's usage
 await syncAiQuota(A);
 assert.ok(Math.abs(keyRow(A).settledUsageUsd - fake.keys.get(kA.orKeyHash).usage) < 1e-9, 'watermark == provider usage');

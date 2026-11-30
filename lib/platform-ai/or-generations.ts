@@ -29,6 +29,9 @@ import { postpaidPolicy, POSTPAID_VERSION } from '../postpaid';
 export const GEN_ID = /^gen-[A-Za-z0-9_-]{1,128}$/;
 export const TURN_TAG = /^[0-9a-f]{32}$/;
 export const MAX_IDS = 50;
+/** Unsettled ids per account; beyond it reports are refused (429) so junk ids cannot stall the user's syncs. */
+export const MAX_PENDING = 200;
+const LOOKUP_CONCURRENCY = 5;
 const SKEW_MS = 5 * 60_000;
 const MAX_ATTEMPTS = 8;
 const RETRY_MS = [5_000, 10_000, 20_000];
@@ -43,7 +46,9 @@ interface GenRow { genId: string; userId: string; orKeyId: number; turnTag: stri
 /** Record reported ids (idempotent). An id already claimed by another account is ignored, never moved. */
 export function reportGenerations(userId: string, turnTag: string, ids: string[], now = new Date().toISOString()) {
   const key = getActiveKeyRow(userId);
-  if (!key) return { accepted: 0, duplicate: 0, ignored: ids.length, noKey: true };
+  if (!key) return { accepted: 0, duplicate: 0, ignored: ids.length, noKey: true, full: false };
+  const open = (getDb().prepare("SELECT COUNT(*) n FROM or_generation WHERE userId=? AND state='pending'").get(userId) as { n: number }).n;
+  if (open + ids.length > MAX_PENDING) return { accepted: 0, duplicate: 0, ignored: 0, noKey: false, full: true };
   let accepted = 0, duplicate = 0, ignored = 0;
   withTransaction(db => {
     for (const id of new Set(ids)) {
@@ -53,7 +58,7 @@ export function reportGenerations(userId: string, turnTag: string, ids: string[]
       if (owner.userId === userId) duplicate++; else ignored++;
     }
   });
-  return { accepted, duplicate, ignored, noKey: false };
+  return { accepted, duplicate, ignored, noKey: false, full: false };
 }
 
 let fetchImpl: typeof fetch = (...a) => fetch(...a);
@@ -91,9 +96,12 @@ export async function settlePendingGenerationsLocked(userId: string): Promise<{ 
     if (!key?.encKey) { for (const g of gens) finalize(g, 'rejected', null, null, null); out.rejected += gens.length; continue; }
     const runtimeKey = decryptKeyMaterial(key.encKey);
     const ready: (GenRow & { costUsd: number; createdAtProvider: string })[] = [];
-    for (const g of gens) {
-      let rec: Awaited<ReturnType<typeof lookup>> = null;
-      try { rec = await lookup(runtimeKey, g.genId); } catch { rec = null; }
+    const recs: Awaited<ReturnType<typeof lookup>>[] = [];
+    for (let i = 0; i < gens.length; i += LOOKUP_CONCURRENCY) {
+      recs.push(...await Promise.all(gens.slice(i, i + LOOKUP_CONCURRENCY).map(g => lookup(runtimeKey, g.genId).catch(() => null))));
+    }
+    for (const [i, g] of gens.entries()) {
+      const rec = recs[i];
       if (rec) ready.push({ ...g, costUsd: rec.costUsd, createdAtProvider: rec.createdAt });
       else if (g.attempts + 1 >= MAX_ATTEMPTS) { finalize(g, 'rejected', null, null, null); out.rejected++; }
       else { db.prepare('UPDATE or_generation SET attempts=attempts+1 WHERE genId=?').run(g.genId); out.pending++; }

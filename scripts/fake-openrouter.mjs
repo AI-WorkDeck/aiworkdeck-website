@@ -12,6 +12,7 @@
  * Test control (no auth):
  *   POST /__fake/generation { keyHash, costUsd, id?, createdAt?, readyAfterMs? }  -> { id }   adds usage to the key
  *   POST /__fake/usage      { keyHash, usd }                                       unreported usage (old desktops)
+ *   POST /__fake/fail       { keyReads: n }                                       next n GET /keys/:hash return 503
  *   GET  /__fake/state
  */
 import http from 'node:http';
@@ -22,6 +23,7 @@ export function startFakeOpenRouter(port = 0) {
   const keys = new Map(); // hash -> { key, name, limit, usage, disabled, created_at }
   const gens = new Map(); // id -> { total_cost, created_at, readyAt, keyHash }
   const byKey = new Map(); // runtime key -> hash
+  let failKeyReads = 0;
   const send = (res, status, body) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(body === undefined ? '' : JSON.stringify(body)); };
   const auth = (req) => (/^Bearer\s+(\S+)$/.exec(req.headers.authorization || '') || [])[1];
   const keyView = (hash, k) => ({ hash, name: k.name, label: k.name, limit: k.limit, usage: k.usage, limit_remaining: k.limit == null ? null : Math.max(0, k.limit - k.usage), disabled: k.disabled, created_at: k.created_at });
@@ -39,6 +41,7 @@ export function startFakeOpenRouter(port = 0) {
       return send(res, 200, { id });
     }
     if (p === '/__fake/usage' && req.method === 'POST') { const k = keys.get(body.keyHash); if (!k) return send(res, 404, {}); k.usage += Number(body.usd); return send(res, 200, { usage: k.usage }); }
+    if (p === '/__fake/fail' && req.method === 'POST') { failKeyReads = Number(body.keyReads || 0); return send(res, 200, {}); }
     if (p === '/__fake/state') return send(res, 200, { keys: [...keys].map(([h, k]) => keyView(h, k)), generations: gens.size });
     if (p === '/api/v1/keys' && req.method === 'POST') {
       const key = `sk-or-fake-${crypto.randomBytes(16).toString('hex')}`, hash = crypto.createHash('sha256').update(key).digest('hex');
@@ -47,6 +50,7 @@ export function startFakeOpenRouter(port = 0) {
     }
     const km = /^\/api\/v1\/keys\/([^/]+)$/.exec(p);
     if (km) {
+      if (req.method === 'GET' && failKeyReads > 0) { failKeyReads--; return send(res, 503, { error: { code: 503 } }); }
       const k = keys.get(decodeURIComponent(km[1])); if (!k) return send(res, 404, { error: { code: 404 } });
       if (req.method === 'PATCH') { if ('limit' in body) k.limit = body.limit; if ('disabled' in body) k.disabled = !!body.disabled; }
       if (req.method === 'DELETE') { keys.delete(km[1]); return send(res, 200, { deleted: true }); }

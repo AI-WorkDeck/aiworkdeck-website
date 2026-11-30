@@ -22,6 +22,7 @@ export async function POST(request: Request) {
     if (typeof turnTag !== 'string' || !TURN_TAG.test(turnTag) || !Array.isArray(ids) || ids.length < 1 || ids.length > MAX_IDS
       || !ids.every((id): id is string => typeof id === 'string' && GEN_ID.test(id))) throw new AiGatewayError('invalid_request', 400);
     const result = reportGenerations(user.id, turnTag, ids);
+    if (result.full) throw new AiGatewayError('busy', 429);
     if (result.accepted) scheduleSettle(user.id, uid => withQuotaLock(uid, () => settlePendingGenerationsLocked(uid)));
     return Response.json({ code: 0, data: { accepted: result.accepted, duplicate: result.duplicate, ignored: result.ignored } },
       { status: 202, headers: { 'Cache-Control': 'no-store' } });

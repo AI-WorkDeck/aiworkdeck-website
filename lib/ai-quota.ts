@@ -188,6 +188,10 @@ async function syncAiQuotaOnce(userId: string): Promise<QuotaState> {
         await refreshBqtSnapshot(userId);
         return domesticQuota(userId);
     }
+    // W21-post: settle reported generations first. Never let it block the aggregate backstop below.
+    if (perRequestSettleEnabled()) {
+        try { await settlePendingGenerationsLocked(userId); } catch { /* the backstop below still charges everything */ }
+    }
     if(postpaidPolicy(userId)?.version===POSTPAID_VERSION) {
         const {syncPostpaidOpenRouter}=await import('./postpaid-openrouter');
         return syncPostpaidOpenRouter(userId);
@@ -247,11 +251,7 @@ async function syncAiQuotaOnce(userId: string): Promise<QuotaState> {
     }
 
     // --- 有 key：实查远端，回抄用量，再按余额重设 limit ---
-    // W21-post: settle reported generations first, so their usage is excluded from the aggregate delta below.
-    if (perRequestSettleEnabled()) {
-        await settlePendingGenerationsLocked(userId);
-        row = getActiveKeyRow(userId) ?? row;
-    }
+    if (perRequestSettleEnabled()) row = getActiveKeyRow(userId) ?? row; // per-request settle may have moved the watermark
     const remote = await mgmt.getKey(row.orKeyHash);
     const settledCents = settleUsage(row, remote.usageUsd, exchangeRate, marginMultiplier, new Date().toISOString());
     const nextFunding = captureAiFunding(userId);
