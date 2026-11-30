@@ -200,3 +200,19 @@ export function intlTurnCost(userId: string, tag: string) {
   }
   return { cents: Math.ceil(m / 10_000), micros: m, currency: 'USD' as const, calls: rows.length, pending, rejected, subscriptionCents: 0, walletCents: 0, bqtCents: 0 };
 }
+
+/** Admin CostLedger: per-request vs backstop over the last `days` (W21-post). Aggregates only. */
+export function perRequestSettlementSummary(days = 7, nowMs = Date.now()) {
+  const db = getDb(), since = new Date(nowMs - days * 86_400_000).toISOString();
+  const byState = Object.fromEntries((['settled', 'covered', 'rejected', 'pending'] as const).map(s => {
+    const r = db.prepare('SELECT COUNT(*) n, COALESCE(SUM(costUsd),0) costUsd, COALESCE(SUM(chargedMicros),0) micros FROM or_generation WHERE state=? AND reportedAt>=?').get(s, since) as { n: number; costUsd: number; micros: number };
+    return [s, { calls: r.n, providerCostUsd: r.costUsd, chargedUsd: r.micros / 1e6 }];
+  })) as Record<'settled' | 'covered' | 'rejected' | 'pending', { calls: number; providerCostUsd: number; chargedUsd: number }>;
+  const cents = (where: string) => (db.prepare(`SELECT COALESCE(SUM(-amountCents),0) c FROM wallet_ledger WHERE kind='ai_alloc' AND ts>=? AND ${where}`).get(since) as { c: number }).c;
+  return {
+    enabled: perRequestSettleEnabled(), days,
+    byState,
+    ledgerCents: { perRequest: cents("json_extract(meta,'$.phase')='per_request'"), backstop: cents("json_extract(meta,'$.aiUsageUsd') IS NOT NULL") },
+    carryUsd: ((db.prepare('SELECT COALESCE(SUM(carryMicros),0) m FROM openrouter_keys').get() as { m: number }).m) / 1e6,
+  };
+}

@@ -8,6 +8,7 @@ import {
     relayStorageUsage,
     relayOssUsage,
 } from '@/lib/cost-ledger';
+import { perRequestSettlementSummary } from '@/lib/platform-ai/or-generations';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +26,8 @@ export async function GET(request: NextRequest) {
             process.env.AWD_MAIL_FROM
         ),
         storage: { relay: await relayStorageUsage(), oss: await relayOssUsage() },
+        // W21-post: intl per-request settlement vs the aggregate backstop (empty on cn).
+        openrouterSettlement: perRequestSettlementSummary(),
     });
 }
 

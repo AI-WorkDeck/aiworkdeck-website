@@ -87,9 +87,19 @@ interface RelayOssUsage {
     measuredAt: string;
 }
 
+interface SettlementBucket { calls: number; providerCostUsd: number; chargedUsd: number }
+interface OpenrouterSettlement {
+    enabled: boolean;
+    days: number;
+    byState: Record<'settled' | 'covered' | 'rejected' | 'pending', SettlementBucket>;
+    ledgerCents: { perRequest: number; backstop: number };
+    carryUsd: number;
+}
+
 interface CostsData {
     accounts: CostAccountView[];
     gatewayDetail: GatewayCostRow[];
+    openrouterSettlement?: OpenrouterSettlement;
     alertMailConfigured: boolean;
     storage: { relay: RelayStorageUsage | null; oss: RelayOssUsage | null };
 }
@@ -645,6 +655,48 @@ export function CostLedger() {
                     </TableShell>
                 )}
             </Panel>
+
+            {data.openrouterSettlement && (
+                <Panel
+                    title={`近 ${data.openrouterSettlement.days} 天 OpenRouter 逐次结算`}
+                    description={`国际站 AI 对话按上报的 generation 逐次计费，未上报或晚于兜底窗口的由聚合兜底计费（W21-post）。开关 INTL_PER_REQUEST_SETTLE：${data.openrouterSettlement.enabled ? '开' : '关'}。应收含毛利，按微美元计，不足一美分的累计后再扣（下方「累计未扣」）。`}
+                    padded={false}
+                >
+                    <TableShell>
+                        <Thead>
+                            <tr>
+                                <th className={TH}>结算方式</th>
+                                <th className={TH_RIGHT}>调用次数</th>
+                                <th className={TH_RIGHT}>上游成本</th>
+                                <th className={TH_RIGHT}>应收（含毛利）</th>
+                            </tr>
+                        </Thead>
+                        <tbody>
+                            {([
+                                ['settled', '逐次计费'],
+                                ['covered', '兜底计费（已在聚合内）'],
+                                ['rejected', '退回兜底（未通过校验或超时）'],
+                                ['pending', '待查询'],
+                            ] as const).map(([k, label]) => {
+                                const b = data.openrouterSettlement!.byState[k];
+                                return (
+                                    <tr key={k} className={TR}>
+                                        <td className={TD}>{label}</td>
+                                        <td className={TD_NUM}>{b.calls}</td>
+                                        <td className={TD_NUM}>{k === 'pending' ? '—' : `US$${b.providerCostUsd.toFixed(4)}`}</td>
+                                        <td className={TD_NUM}>{k === 'pending' || k === 'rejected' ? '—' : `US$${b.chargedUsd.toFixed(4)}`}</td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </TableShell>
+                    <p className="px-4 py-3 text-sm text-neutral-600">
+                        流水扣款：逐次 {fmtMinor(data.openrouterSettlement.ledgerCents.perRequest, 'USD')}，聚合兜底{' '}
+                        {fmtMinor(data.openrouterSettlement.ledgerCents.backstop, 'USD')}；累计未扣（不足一美分）US$
+                        {data.openrouterSettlement.carryUsd.toFixed(4)}。
+                    </p>
+                </Panel>
+            )}
 
             {msg && <Notice tone="info">{msg}</Notice>}
         </>
