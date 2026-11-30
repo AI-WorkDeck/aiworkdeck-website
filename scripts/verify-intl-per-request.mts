@@ -39,7 +39,8 @@ const { grantCredits, getBalance } = await import('@/lib/credits');
 const { generateApiKey } = await import('@/lib/api-keys');
 const { issueRuntimeToken } = await import('@/lib/platform-ai/auth');
 const { syncAiQuota, withQuotaLock } = await import('@/lib/ai-quota');
-const { settlePendingGenerationsLocked } = await import('@/lib/platform-ai/or-generations');
+const { settlePendingGenerationsLocked, __setBackstopLagForTests } = await import('@/lib/platform-ai/or-generations');
+__setBackstopLagForTests(0); // [1]-[13] and [8]: immediate backstop; [14] runs the real 10-min lag
 const { getUserMarginMultiplier } = await import('@/lib/circle-firms');
 const { getExchangeRateInfo } = await import('@/lib/ai-config');
 
@@ -173,6 +174,34 @@ await settle(A);
 await syncAiQuota(A);
 assert.ok(Math.abs(keyRow(A).settledUsageUsd - fake.keys.get(kA.orKeyHash).usage) < 1e-9, 'watermark == provider usage');
 assert.equal(perRequestCents(A), Math.floor(m12 / 10_000));
+
+// [14] D36 staging finding: the desktop polls /ai-usage DURING a turn, before reporting. With the 10-min backstop lag
+// those syncs must not absorb the turn, so every id settles per request and the ledger matches the footer exactly.
+__setBackstopLagForTests(10 * 60_000);
+// Steady state under the lag: the last backstop read is >= 10 min old (the lag-0 steps above just read moments ago).
+getDb().prepare("UPDATE openrouter_keys SET usageReadAt = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-11 minutes') WHERE id=?").run(kA.id);
+const T14 = tag(), now14 = () => new Date().toISOString();
+const ids14 = [await gen(kA.orKeyHash, 0.00228551, { createdAt: now14() }), await gen(kA.orKeyHash, 0.00101065, { createdAt: now14() }), await gen(kA.orKeyHash, 0.0000112, { createdAt: now14() })];
+const spent14 = spentCents(A), perReq14 = perRequestCents(A), carry14 = keyRow(A).carryMicros;
+await syncAiQuota(A); await syncAiQuota(A); // polls during the turn
+assert.equal(spentCents(A), spent14, 'lagged backstop charges nothing for the fresh turn');
+await new Promise(r => setTimeout(r, 40)); // provider clock vs ours: created_at precedes the report
+await post(tA, { turnTag: T14, ids: ids14 }); await settle(A);
+assert.deepEqual(ids14.map(state), ['settled', 'settled', 'settled'], 'reported within the lag window -> per request');
+const m14 = ids14.reduce((n, id) => n + (getDb().prepare('SELECT chargedMicros m FROM or_generation WHERE genId=?').get(id) as any).m, 0);
+assert.equal((perRequestCents(A) - perReq14) * 10_000 + keyRow(A).carryMicros - carry14, m14, 'ledger per_request + carry == charged micros');
+const tc14 = (await (await turnRoute.GET(new Request(`https://www.workdeck.ai/api/account/ai/turn-cost?tag=${T14}`, { headers: { Authorization: `Bearer ${tA}` } }))).json()).data;
+assert.equal(tc14.micros, m14); assert.notEqual(tc14.micros, Math.round(0.00330736 * 1e6), 'footer is the charged amount, never the raw provider cost');
+// Aging: once the in-turn reads are older than the lag, the backstop sees no extra usage for those ids...
+const age = () => getDb().prepare("UPDATE or_usage_snapshot SET readAt = strftime('%Y-%m-%dT%H:%M:%fZ', readAt, '-11 minutes') WHERE keyId=?").run(kA.id);
+age(); const s14 = spentCents(A); await syncAiQuota(A);
+assert.equal(spentCents(A), s14, 'aged reads include only usage already charged per request');
+// ...and unreported usage (old desktop) is billed once its read ages past the lag.
+await ctl('usage', { keyHash: kA.orKeyHash, usd: 0.0517 }); // off a cent boundary: centsFromUsd has no float tolerance (pre-existing)
+await syncAiQuota(A); assert.equal(spentCents(A), s14, 'not before the lag');
+age(); const q14 = await syncAiQuota(A);
+assert.equal(q14.settledCents, Math.ceil(0.0517 * fx * margin * 100), 'unreported usage billed after the lag, once');
+assert.ok(Math.abs(keyRow(A).settledUsageUsd - fake.keys.get(kA.orKeyHash).usage) < 1e-9, 'watermark == provider usage');
 await fake.close();
 console.log('PASS W21-post intl per-request settlement: flag, validation, carry, idempotency, backstop split, covered, guard, turn-cost');
 process.exit(0);
