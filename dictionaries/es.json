@@ -1135,7 +1135,7 @@
     "recharge": "Recargar",
     "ledgerTitle": "Transacciones",
     "ledgerEmpty": "Aún no hay transacciones",
-    "aiCarryLine": "Los cargos de IA inferiores a un centavo se acumulan y se cobran cuando alcanzan un centavo completo. Acumulado hasta ahora: {amount}.",
+    "aiCarryLine": "Los cargos pequeños de IA se suman y se descuentan de tu saldo en centavos enteros. Aún no descontado: {amount}.",
     "colTime": "Hora",
     "colKind": "Tipo",
     "colAmount": "Importe",

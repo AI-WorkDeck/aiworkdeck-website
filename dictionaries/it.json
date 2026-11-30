@@ -1135,7 +1135,7 @@
     "recharge": "Ricarica",
     "ledgerTitle": "Transazioni",
     "ledgerEmpty": "Nessuna transazione per il momento",
-    "aiCarryLine": "Gli addebiti IA inferiori a un centesimo si accumulano e vengono detratti quando raggiungono un centesimo intero. Accumulato finora: {amount}.",
+    "aiCarryLine": "I piccoli addebiti IA vengono sommati e detratti dal tuo saldo in centesimi interi. Non ancora detratto: {amount}.",
     "colTime": "Ora",
     "colKind": "Tipo",
     "colAmount": "Importo",

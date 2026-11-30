@@ -1135,7 +1135,7 @@
     "recharge": "チャージ",
     "ledgerTitle": "取引履歴",
     "ledgerEmpty": "取引はまだありません",
-    "aiCarryLine": "1セント未満のAI料金は累積され、1セントに達した時点で差し引かれます。現在の累積額：{amount}",
+    "aiCarryLine": "少額のAI料金は合算され、残高から1セント単位で差し引かれます。未差し引き額：{amount}",
     "colTime": "日時",
     "colKind": "種類",
     "colAmount": "金額",

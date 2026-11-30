@@ -1135,7 +1135,7 @@
     "recharge": "충전",
     "ledgerTitle": "거래 내역",
     "ledgerEmpty": "아직 거래 내역이 없습니다",
-    "aiCarryLine": "1센트 미만의 AI 요금은 누적되었다가 1센트가 되면 차감됩니다. 현재 누적액: {amount}",
+    "aiCarryLine": "소액의 AI 요금은 합산되어 잔액에서 1센트 단위로 차감됩니다. 아직 차감되지 않은 금액: {amount}",
     "colTime": "시간",
     "colKind": "유형",
     "colAmount": "금액",

@@ -1135,7 +1135,7 @@
     "recharge": "Opwaarderen",
     "ledgerTitle": "Transacties",
     "ledgerEmpty": "Nog geen transacties",
-    "aiCarryLine": "AI-kosten onder één cent worden opgespaard en afgeschreven zodra ze een hele cent bereiken. Tot nu toe opgespaard: {amount}.",
+    "aiCarryLine": "Kleine AI-kosten worden opgeteld en in hele centen van uw saldo afgeschreven. Nog niet afgeschreven: {amount}.",
     "colTime": "Tijd",
     "colKind": "Type",
     "colAmount": "Bedrag",
