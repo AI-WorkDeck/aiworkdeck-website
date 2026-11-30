@@ -19,7 +19,9 @@
 import crypto from 'crypto';
 import { getDb } from './db';
 
-const BASE = 'https://openrouter.ai/api/v1';
+// OPENROUTER_API_BASE only for staging/CI fakes (scripts/fake-openrouter.mjs); production never sets it.
+export const OPENROUTER_BASE = process.env.OPENROUTER_API_BASE || 'https://openrouter.ai/api/v1';
+const BASE = OPENROUTER_BASE;
 const TIMEOUT_MS = 15_000;
 
 export type MgmtErrorKind = 'not_configured' | 'network' | 'client_error' | 'server_error';

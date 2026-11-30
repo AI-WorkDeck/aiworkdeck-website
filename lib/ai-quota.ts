@@ -13,6 +13,7 @@ import {
 } from './openrouter-keys';
 import * as mgmt from './openrouter-mgmt';
 import { refreshBqtSnapshot } from './bqt-ai';
+import { perRequestSettleEnabled, settlePendingGenerationsLocked } from './platform-ai/or-generations';
 
 /**
  * AI 额度自动预留（Credits 重构 P3，doc/credits-redesign.md §4）。
@@ -109,7 +110,10 @@ export function settleUsage(
     row: OrKeyRow,
     remoteUsageUsd: number,
     exchangeRate: number,
-    marginMultiplier: number
+    marginMultiplier: number,
+    // W21-post: when the remote usage was read (taken AFTER the read returns). Every watermark advance records
+    // it, so lib/platform-ai/or-generations.ts can tell whether a generation is already inside settledUsageUsd.
+    usageReadAt: string = new Date().toISOString()
 ): number {
     return withTransaction(db => {
     row = db.prepare('SELECT * FROM openrouter_keys WHERE id=?').get(row.id) as OrKeyRow;
@@ -118,8 +122,8 @@ export function settleUsage(
     // 只对齐水位、一分不扣。扣了就是二次收费。
     if (row.settledUsageUsd == null) {
         getDb()
-            .prepare('UPDATE openrouter_keys SET settledUsageUsd = ? WHERE id = ?')
-            .run(remoteUsageUsd, row.id);
+            .prepare('UPDATE openrouter_keys SET settledUsageUsd = ?, usageReadAt = ? WHERE id = ?')
+            .run(remoteUsageUsd, usageReadAt, row.id);
         return 0;
     }
 
@@ -161,8 +165,9 @@ export function settleUsage(
             );
         }
         // 无论是否扣满，结算水位都要推进到远端用量，否则同一笔用量会被反复扣
-        db.prepare('UPDATE openrouter_keys SET settledUsageUsd = ? WHERE id = ?').run(
+        db.prepare('UPDATE openrouter_keys SET settledUsageUsd = ?, usageReadAt = ? WHERE id = ?').run(
             remoteUsageUsd,
+            usageReadAt,
             row.id
         );
         return takeCents;
@@ -242,8 +247,13 @@ async function syncAiQuotaOnce(userId: string): Promise<QuotaState> {
     }
 
     // --- 有 key：实查远端，回抄用量，再按余额重设 limit ---
+    // W21-post: settle reported generations first, so their usage is excluded from the aggregate delta below.
+    if (perRequestSettleEnabled()) {
+        await settlePendingGenerationsLocked(userId);
+        row = getActiveKeyRow(userId) ?? row;
+    }
     const remote = await mgmt.getKey(row.orKeyHash);
-    const settledCents = settleUsage(row, remote.usageUsd, exchangeRate, marginMultiplier);
+    const settledCents = settleUsage(row, remote.usageUsd, exchangeRate, marginMultiplier, new Date().toISOString());
     const nextFunding = captureAiFunding(userId);
     const balanceAfter = getSpendableBalance(userId, new Date().toISOString(), nextFunding);
     const dsAfterCents = circleFirm ? getCircleDeepseekBalanceCents(userId) : 0;

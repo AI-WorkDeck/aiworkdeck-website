@@ -1844,6 +1844,25 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       d.exec('CREATE INDEX IF NOT EXISTS idx_platform_ai_turn ON platform_ai_request(userId, turnTag) WHERE turnTag IS NOT NULL;');
     },
   },
+  {
+    // W21-post: intl per-request settlement. One row per reported OpenRouter generation id (claimable once).
+    // openrouter_keys.carryMicros = sub-cent remainder not yet deducted; usageReadAt = time of the remote usage
+    // read behind settledUsageUsd, which decides whether a generation is already in the aggregate watermark.
+    version: 55,
+    up(d) {
+      d.exec(`CREATE TABLE IF NOT EXISTS or_generation (
+        genId TEXT PRIMARY KEY, userId TEXT NOT NULL, orKeyId INTEGER NOT NULL, turnTag TEXT NOT NULL,
+        state TEXT NOT NULL CHECK (state IN ('pending','settled','covered','rejected')),
+        costUsd REAL, createdAtProvider TEXT, chargedMicros INTEGER, settleLedgerId INTEGER,
+        attempts INTEGER NOT NULL DEFAULT 0, reportedAt TEXT NOT NULL, settledAt TEXT
+      );`);
+      d.exec('CREATE INDEX IF NOT EXISTS idx_or_generation_turn ON or_generation(userId, turnTag);');
+      d.exec("CREATE INDEX IF NOT EXISTS idx_or_generation_pending ON or_generation(userId) WHERE state = 'pending';");
+      const cols = (d.prepare('PRAGMA table_info(openrouter_keys)').all() as { name: string }[]).map(c => c.name);
+      if (!cols.includes('carryMicros')) d.exec('ALTER TABLE openrouter_keys ADD COLUMN carryMicros INTEGER NOT NULL DEFAULT 0;');
+      if (!cols.includes('usageReadAt')) d.exec('ALTER TABLE openrouter_keys ADD COLUMN usageReadAt TEXT;');
+    },
+  },
 ];
 
 function migrate(d: Database.Database) {

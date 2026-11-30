@@ -1,0 +1,172 @@
+// SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/**
+ * W21-post: intl per-request settlement (readiness/specs/W21-post-intl-per-request.md).
+ *
+ * The desktop reports the OpenRouter generation ids of a turn. The site prices each id from OpenRouter's own record
+ * (looked up with that user's runtime key; a client-sent cost is never trusted) and charges it once. The aggregate
+ * sync in lib/ai-quota.ts stays as the backstop. Exactly-once rule, per key:
+ *   - settledUsageUsd (W) is the usage already charged; usageReadAt is when the remote read behind it returned.
+ *   - A generation created at or before usageReadAt + SKEW may already be inside W: it is `covered` (price recorded,
+ *     0 charged here); the backstop charges it now or at the next sync, because W never moves past unread usage.
+ *   - A later generation is charged here and W += its cost, so the next aggregate delta excludes it.
+ *   - Guard (OpenRouter lets any key of the workspace read any id): new per-request claims may never exceed the key's
+ *     unbilled usage (remote usage − W). Ids failing it are `rejected` and stay on the backstop.
+ * Sub-cent charges accumulate in openrouter_keys.carryMicros and are deducted once they reach a cent.
+ * Postpaid accounts keep their own budget path: their ids are recorded as `covered` (display only) in this phase.
+ */
+import { getDb, withTransaction } from '../db';
+import { SITE_ID } from '../site-config';
+import { platformProvider } from './config';
+import { getExchangeRateInfo } from '../ai-config';
+import { getSpendableBalance, spendCredits } from '../credits';
+import { captureServiceFunding, type ServiceFunding } from '../subscription';
+import { CIRCLE_DEEPSEEK_SOURCE_KIND, getCircleDeepseekBalanceCents, getUserMarginMultiplier } from '../circle-firms';
+import { decryptKeyMaterial, getActiveKeyRow, type OrKeyRow } from '../openrouter-keys';
+import * as mgmt from '../openrouter-mgmt';
+import { postpaidPolicy, POSTPAID_VERSION } from '../postpaid';
+
+export const GEN_ID = /^gen-[A-Za-z0-9_-]{1,128}$/;
+export const TURN_TAG = /^[0-9a-f]{32}$/;
+export const MAX_IDS = 50;
+const SKEW_MS = 5 * 60_000;
+const MAX_ATTEMPTS = 8;
+const RETRY_MS = [5_000, 10_000, 20_000];
+
+export function perRequestSettleEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  return SITE_ID === 'intl' && platformProvider() === 'openrouter' && env.INTL_PER_REQUEST_SETTLE === '1';
+}
+
+type KeyRow = OrKeyRow & { carryMicros: number; usageReadAt: string | null };
+interface GenRow { genId: string; userId: string; orKeyId: number; turnTag: string; state: string; costUsd: number | null; createdAtProvider: string | null; chargedMicros: number | null; attempts: number }
+
+/** Record reported ids (idempotent). An id already claimed by another account is ignored, never moved. */
+export function reportGenerations(userId: string, turnTag: string, ids: string[], now = new Date().toISOString()) {
+  const key = getActiveKeyRow(userId);
+  if (!key) return { accepted: 0, duplicate: 0, ignored: ids.length, noKey: true };
+  let accepted = 0, duplicate = 0, ignored = 0;
+  withTransaction(db => {
+    for (const id of new Set(ids)) {
+      const r = db.prepare("INSERT OR IGNORE INTO or_generation(genId,userId,orKeyId,turnTag,state,reportedAt) VALUES (?,?,?,?,'pending',?)").run(id, userId, key.id, turnTag, now);
+      if (r.changes) { accepted++; continue; }
+      const owner = db.prepare('SELECT userId FROM or_generation WHERE genId=?').get(id) as { userId: string };
+      if (owner.userId === userId) duplicate++; else ignored++;
+    }
+  });
+  return { accepted, duplicate, ignored, noKey: false };
+}
+
+let fetchImpl: typeof fetch = (...a) => fetch(...a);
+/** Tests only. */
+export function __setGenerationFetchForTests(f: typeof fetch | null) { fetchImpl = f ?? ((...a) => fetch(...a)); }
+
+/** OpenRouter's record for one id, read with the owning user's runtime key. null = not ready / unknown yet. */
+async function lookup(runtimeKey: string, id: string): Promise<{ costUsd: number; createdAt: string } | null> {
+  const res = await fetchImpl(`${mgmt.OPENROUTER_BASE}/generation?id=${encodeURIComponent(id)}`, {
+    headers: { Authorization: `Bearer ${runtimeKey}` }, signal: AbortSignal.timeout(15_000),
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`generation_lookup_${res.status}`);
+  const d = (await res.json())?.data;
+  const costUsd = Number(d?.total_cost), createdAt = new Date(d?.created_at);
+  if (!Number.isFinite(costUsd) || costUsd < 0 || Number.isNaN(createdAt.getTime())) throw new Error('generation_lookup_malformed');
+  return { costUsd, createdAt: createdAt.toISOString() };
+}
+
+const micros = (costUsd: number, fx: number, margin: number) => Math.ceil(costUsd * margin * fx * 1e6 - 1e-6);
+
+/** Caller must hold withQuotaLock(userId) (lib/ai-quota.ts). Safe to call with nothing pending. */
+export async function settlePendingGenerationsLocked(userId: string): Promise<{ settled: number; covered: number; rejected: number; pending: number }> {
+  const out = { settled: 0, covered: 0, rejected: 0, pending: 0 };
+  const db = getDb();
+  const pending = db.prepare("SELECT * FROM or_generation WHERE userId=? AND state='pending' ORDER BY reportedAt").all(userId) as GenRow[];
+  if (!pending.length) return out;
+  const fx = getExchangeRateInfo().rate, margin = getUserMarginMultiplier(userId);
+  const postpaid = postpaidPolicy(userId)?.version === POSTPAID_VERSION;
+  const byKey = new Map<number, GenRow[]>();
+  for (const g of pending) byKey.set(g.orKeyId, [...(byKey.get(g.orKeyId) ?? []), g]);
+
+  for (const [keyId, gens] of byKey) {
+    const key = db.prepare('SELECT * FROM openrouter_keys WHERE id=? AND userId=?').get(keyId, userId) as KeyRow | undefined;
+    if (!key?.encKey) { for (const g of gens) finalize(g, 'rejected', null, null, null); out.rejected += gens.length; continue; }
+    const runtimeKey = decryptKeyMaterial(key.encKey);
+    const ready: (GenRow & { costUsd: number; createdAtProvider: string })[] = [];
+    for (const g of gens) {
+      let rec: Awaited<ReturnType<typeof lookup>> = null;
+      try { rec = await lookup(runtimeKey, g.genId); } catch { rec = null; }
+      if (rec) ready.push({ ...g, costUsd: rec.costUsd, createdAtProvider: rec.createdAt });
+      else if (g.attempts + 1 >= MAX_ATTEMPTS) { finalize(g, 'rejected', null, null, null); out.rejected++; }
+      else { db.prepare('UPDATE or_generation SET attempts=attempts+1 WHERE genId=?').run(g.genId); out.pending++; }
+    }
+    if (!ready.length) continue;
+    const remote = await mgmt.getKey(key.orKeyHash);
+    withTransaction(tx => {
+      const k = tx.prepare('SELECT * FROM openrouter_keys WHERE id=?').get(keyId) as KeyRow;
+      const readAt = Date.parse(k.usageReadAt ?? k.createdAt);
+      const keyBorn = Date.parse(k.createdAt) - SKEW_MS;
+      let unbilled = remote.usageUsd - (k.settledUsageUsd ?? remote.usageUsd);
+      const charge: typeof ready = [];
+      for (const g of ready.sort((a, b) => a.createdAtProvider.localeCompare(b.createdAtProvider))) {
+        const at = Date.parse(g.createdAtProvider), price = micros(g.costUsd, fx, margin);
+        if (at < keyBorn) { finalize(g, 'rejected', g.costUsd, g.createdAtProvider, null, tx); out.rejected++; continue; }
+        if (postpaid || k.settledUsageUsd == null || at <= readAt + SKEW_MS) { finalize(g, 'covered', g.costUsd, g.createdAtProvider, price, tx); out.covered++; continue; }
+        if (g.costUsd > unbilled + 1e-9) { finalize(g, 'rejected', g.costUsd, g.createdAtProvider, null, tx); out.rejected++; continue; }
+        unbilled -= g.costUsd; charge.push(g);
+      }
+      if (!charge.length) return;
+      const priced = charge.map(g => ({ g, m: micros(g.costUsd, fx, margin) }));
+      const totalUsd = charge.reduce((s, g) => s + g.costUsd, 0);
+      const carry = (k.carryMicros ?? 0) + priced.reduce((s, p) => s + p.m, 0);
+      const cents = Math.floor(carry / 10_000);
+      let ledgerId: number | null = null;
+      if (cents > 0) {
+        const funding: ServiceFunding = k.fundingJson ? JSON.parse(k.fundingJson) : captureServiceFunding(userId);
+        const available = Math.max(0, getSpendableBalance(userId, new Date().toISOString(), funding) - getCircleDeepseekBalanceCents(userId));
+        const take = Math.min(cents, available);
+        if (take > 0) ledgerId = spendCredits(tx, { userId, amountCents: take, funding, ledgerKind: 'ai_alloc', delivered: true,
+          excludeSourceKinds: [CIRCLE_DEEPSEEK_SOURCE_KIND],
+          meta: { phase: 'per_request', genCount: charge.length, turnTags: [...new Set(charge.map(g => g.turnTag))], orKeyId: keyId, exchangeRate: fx } }).id;
+        if (take < cents) tx.prepare('INSERT INTO admin_audit (ts, action, detail) VALUES (?, ?, ?)').run(new Date().toISOString(), 'ai_usage_shortfall',
+          JSON.stringify({ userId, owedCents: cents, takenCents: take, shortfallCents: cents - take, phase: 'per_request' }));
+      }
+      tx.prepare('UPDATE openrouter_keys SET settledUsageUsd = settledUsageUsd + ?, carryMicros = ? WHERE id=?').run(totalUsd, carry - cents * 10_000, keyId);
+      for (const p of priced) finalize(p.g, 'settled', p.g.costUsd, p.g.createdAtProvider, p.m, tx, ledgerId);
+      out.settled += charge.length;
+    });
+  }
+  return out;
+}
+
+function finalize(g: GenRow, state: 'settled' | 'covered' | 'rejected', costUsd: number | null, createdAt: string | null, chargedMicros: number | null,
+  tx = getDb(), ledgerId: number | null = null) {
+  tx.prepare("UPDATE or_generation SET state=?, costUsd=?, createdAtProvider=?, chargedMicros=?, settleLedgerId=?, settledAt=? WHERE genId=? AND state='pending'")
+    .run(state, costUsd, createdAt, chargedMicros, ledgerId, new Date().toISOString(), g.genId);
+}
+
+const scheduled = new Set<string>();
+/** Background retries after a report (ids are not readable for ~6 s). The aggregate sync picks up anything left. */
+export function scheduleSettle(userId: string, run: (userId: string) => Promise<unknown>) {
+  if (scheduled.has(userId)) return;
+  scheduled.add(userId);
+  let i = 0;
+  const step = () => {
+    setTimeout(async () => {
+      let left = 0;
+      try { await run(userId); left = (getDb().prepare("SELECT COUNT(*) n FROM or_generation WHERE userId=? AND state='pending'").get(userId) as { n: number }).n; } catch { left = 1; }
+      if (left && ++i < RETRY_MS.length) step(); else scheduled.delete(userId);
+    }, RETRY_MS[i]).unref?.();
+  };
+  step();
+}
+
+/** Q24 on intl: exact per-turn charge in micro-USD from or_generation (covered rows count at their per-request price). */
+export function intlTurnCost(userId: string, tag: string) {
+  const rows = getDb().prepare('SELECT state, chargedMicros FROM or_generation WHERE userId=? AND turnTag=?').all(userId, tag) as { state: string; chargedMicros: number | null }[];
+  let m = 0, pending = 0, rejected = 0;
+  for (const r of rows) {
+    if (r.state === 'pending') pending++;
+    else if (r.state === 'rejected') rejected++; // billed by the aggregate backstop, so no exact per-turn amount: desktop shows "View usage"
+    else m += r.chargedMicros ?? 0;
+  }
+  return { cents: Math.ceil(m / 10_000), micros: m, currency: 'USD' as const, calls: rows.length, pending, rejected, subscriptionCents: 0, walletCents: 0, bqtCents: 0 };
+}
