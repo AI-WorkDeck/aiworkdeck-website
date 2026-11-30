@@ -34,9 +34,8 @@ export const MAX_PENDING = 200;
 const LOOKUP_CONCURRENCY = 5;
 // OpenRouter created_at vs our clock (spike: < 1 s). A generation created at or before usageReadAt + SKEW may be in W.
 const SKEW_MS = 30_000;
-const MAX_ATTEMPTS = 8;
-// Delays between background retries: reads at ~5 / 15 / 30 / 60 s after a report (readiness is sometimes ~60 s).
-const RETRY_MS = [5_000, 10_000, 15_000, 30_000];
+// Delays between background retries: reads at ~5 / 15 / 30 / 60 s after a report
+const RETRY_MS = [5_000, 10_000, 15_000, 30_000, 60_000, 120_000, 240_000]; // ... then 2 / 4 / 8 min (OpenRouter lag seen up to ~4 min)
 
 export function perRequestSettleEnabled(env: Record<string, string | undefined> = process.env): boolean {
   return SITE_ID === 'intl' && platformProvider() === 'openrouter' && env.INTL_PER_REQUEST_SETTLE === '1';
@@ -62,7 +61,7 @@ export function laggedUsage(keyId: number, usageUsd: number, readAt: string): { 
     return lag ?? null;
   });
 }
-interface GenRow { genId: string; userId: string; orKeyId: number; turnTag: string; state: string; costUsd: number | null; createdAtProvider: string | null; chargedMicros: number | null; attempts: number }
+interface GenRow { genId: string; userId: string; orKeyId: number; turnTag: string; state: string; costUsd: number | null; createdAtProvider: string | null; chargedMicros: number | null; attempts: number; reportedAt: string }
 
 /** Record reported ids (idempotent). An id already claimed by another account is ignored, never moved. */
 export function reportGenerations(userId: string, turnTag: string, ids: string[], now = new Date().toISOString()) {
@@ -124,7 +123,9 @@ export async function settlePendingGenerationsLocked(userId: string): Promise<{ 
     for (const [i, g] of gens.entries()) {
       const rec = recs[i];
       if (rec) ready.push({ ...g, costUsd: rec.costUsd, createdAtProvider: rec.createdAt });
-      else if (g.attempts + 1 >= MAX_ATTEMPTS) { finalize(g, 'rejected', null, null, null); out.rejected++; }
+      // Unreadable for longer than the backstop lag (+5 min): the aggregate backstop bills it; stop looking. Not by attempt
+      // count: desktops poll often, and OpenRouter can lag minutes, so attempts would reject readable ids.
+      else if (Date.now() - Date.parse(g.reportedAt) > backstopLagMs + 5 * 60_000) { finalize(g, 'rejected', null, null, null); out.rejected++; }
       else { db.prepare('UPDATE or_generation SET attempts=attempts+1 WHERE genId=?').run(g.genId); out.pending++; }
     }
     if (!ready.length) continue;

@@ -202,6 +202,16 @@ await syncAiQuota(A); assert.equal(spentCents(A), s14, 'not before the lag');
 age(); const q14 = await syncAiQuota(A);
 assert.equal(q14.settledCents, Math.ceil(0.0517 * fx * margin * 100), 'unreported usage billed after the lag, once');
 assert.ok(Math.abs(keyRow(A).settledUsageUsd - fake.keys.get(kA.orKeyHash).usage) < 1e-9, 'watermark == provider usage');
+
+// [15] staging run 2: OpenRouter lagged ~4 min. Frequent desktop polls must not reject a readable-later id; it stays
+// pending until older than the backstop lag + 5 min, then goes to the backstop.
+const slow = await gen(kA.orKeyHash, 0.0009, { createdAt: now14(), readyAfterMs: 10 * 60_000 });
+await post(tA, { turnTag: tag(), ids: [slow] });
+for (let i = 0; i < 12; i++) await settle(A);
+assert.equal(state(slow), 'pending', 'many failed lookups during a provider lag: still pending');
+getDb().prepare("UPDATE or_generation SET reportedAt = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-16 minutes') WHERE genId=?").run(slow);
+await settle(A);
+assert.equal(state(slow), 'rejected', 'older than lag + 5 min: left to the backstop');
 await fake.close();
 console.log('PASS W21-post intl per-request settlement: flag, validation, carry, idempotency, backstop split, covered, guard, turn-cost');
 process.exit(0);
