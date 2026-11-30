@@ -1,41 +1,344 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>服务正在更新 — AI WorkDeck</title>
-<style>
-  :root { --ink: #2B2A26; --forest: #2E5A50; --pale: #F1EFE7; --line: #DDD8CA; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; }
-  body {
-    display: flex; align-items: center; justify-content: center; padding: 24px;
-    background: var(--pale); color: var(--ink);
-    font-family: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  main { max-width: 34rem; width: 100%; background: #FCFBF7; border: 1px solid var(--line);
-         border-radius: 16px; padding: 48px 40px; }
-  .mark { font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase;
-          color: var(--forest); margin: 0 0 24px; }
-  h1 { font-size: 1.625rem; line-height: 1.4; margin: 0 0 16px; font-weight: 600; color: var(--forest); }
-  p { font-size: 1rem; line-height: 1.8; margin: 0 0 12px; }
-  .en { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
-  .en h2 { font-size: 1.125rem; margin: 0 0 10px; font-weight: 600; color: var(--forest); }
-  .en p { font-size: .9375rem; color: #6B675C; }
-  @media (max-width: 480px) { main { padding: 32px 24px; } h1 { font-size: 1.375rem; } }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F6F4EE">
+  <title>服务正在更新 · AI WorkDeck</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='180 180 664 664'%3E%3Crect x='180' y='180' width='664' height='664' rx='148' fill='%23FCFBF7'/%3E%3Cpath fill='%232E5A50' d='M294 249H410V332H329Q315 332 315 346V677Q315 691 329 691H410V772H294Q235 772 235 713V308Q235 249 294 249Z'/%3E%3Cpath fill='%2389A8A0' d='M473 376V508L652 328L596 272Q592 268 598 268L789 254L775 446L714 385L477 624Q452 649 421 642Q386 635 386 596V478Q386 450 409 432Z'/%3E%3Cpolygon fill='%232E5A50' points='596,547 764,714 706,773 540,604'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      /* AI WorkDeck Oriental Serenity (bamboo-moon) + Paper & Ink tokens */
+      --paper: #F6F4EE;
+      --paper-2: #F1EFE7;
+      --card: #FCFBF7;
+      --line: #DFDBCE;
+      --ink: #14261F;
+      --ink-body: #4A5650;
+      --ink-muted: #5C655F;
+      --pine: #1F3B34;
+      --pine-deep: #17302A;
+      --accent: #2E5A50;
+      --bamboo: #89A8A0;
+      --gold: #D7C5A1;
+      --gold-line: #C9B48A;
+      --gold-ink: #7E6439;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-display: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(960px 460px at 50% -80px, #FCFBF7 0%, rgba(252, 251, 247, 0) 70%),
+        repeating-linear-gradient(0deg, transparent 0 35px, rgba(137, 168, 160, 0.09) 35px 36px);
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection { background: #CDE1D7; color: var(--ink); }
+    :focus-visible { outline: 2px solid var(--pine); outline-offset: 4px; }
+
+    .topbar {
+      width: 100%;
+      border-bottom: 1px solid rgba(46, 90, 80, 0.1);
+      background: rgba(252, 251, 247, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .topbar-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark { width: 28px; height: 28px; flex-shrink: 0; display: block; }
+    .brand-wordmark {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .brand-ai { color: var(--bamboo); }
+    .brand-wd { color: var(--accent); }
+    .brand-sep { width: 1px; height: 14px; background: rgba(46, 90, 80, 0.18); margin-left: 2px; flex-shrink: 0; }
+    .brand-sub { font-size: 12px; font-weight: 500; color: var(--accent); white-space: nowrap; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--gold);
+      color: var(--pine);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 44px 20px 36px;
+    }
+    .card {
+      width: min(100%, 712px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow:
+        0 1px 0 var(--card) inset,
+        0 40px 80px -48px rgba(31, 59, 52, 0.30),
+        0 14px 28px -18px rgba(31, 59, 52, 0.14);
+    }
+    .card-rule {
+      height: 2px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--pine) 0 60%, var(--bamboo) 60% 82%, var(--gold) 82% 100%);
+    }
+    .card-body { padding: 44px 48px 40px; }
+
+    .eyebrow {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-ink);
+    }
+    h1 {
+      margin: 14px 0 0;
+      font-family: var(--font-display);
+      font-size: clamp(32px, 5vw, 44px);
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+    .lead {
+      margin: 20px 0 0;
+      font-size: 16px;
+      line-height: 1.78;
+      color: var(--ink-body);
+      text-wrap: pretty;
+    }
+
+    .actions {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 22px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease), transform 180ms var(--ease);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn-primary { background: var(--pine); color: var(--paper); border: 1px solid var(--pine); }
+    .btn-ghost { background: var(--card); color: var(--pine); border: 1px solid var(--line); }
+    .btn-primary:hover { background: var(--pine-deep); border-color: var(--pine-deep); }
+    .btn-ghost:hover { border-color: var(--gold-line); background: var(--paper); }
+
+    .facts {
+      margin: 34px 0 0;
+      padding: 0;
+      border-block: 1px solid var(--gold);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .fact { padding: 18px 0; }
+    .fact:first-child { padding-right: 24px; }
+    .fact + .fact { padding-left: 24px; border-left: 1px solid var(--paper-2); }
+    .fact dt {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .fact-indicator { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+    .fact-indicator-muted { background: var(--gold-line); }
+    .fact dd { margin: 6px 0 0; font-size: 13.5px; line-height: 1.65; color: var(--ink-muted); }
+
+    .en-band {
+      padding: 22px 48px 26px;
+      background: var(--paper-2);
+      border-top: 1px solid var(--line);
+    }
+    .en-label {
+      margin: 0 0 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-ink);
+    }
+    .en-copy { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--ink-body); }
+    .inline-link {
+      color: var(--pine);
+      font-weight: 600;
+      white-space: nowrap;
+      text-decoration: underline;
+      text-decoration-color: var(--gold-line);
+      text-underline-offset: 4px;
+      transition: text-decoration-color 160ms var(--ease), color 160ms var(--ease);
+    }
+    .inline-link:hover { color: var(--pine-deep); text-decoration-color: var(--pine); }
+
+    .foot {
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 24px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 20px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+    .foot-brand { display: inline-flex; align-items: center; gap: 8px; }
+    .foot-tagline { color: var(--accent); font-weight: 500; }
+    .foot a { color: var(--ink-muted); text-decoration: none; transition: color 160ms var(--ease); }
+    .foot a:hover { color: var(--pine); text-decoration: underline; text-underline-offset: 4px; }
+
+    @media (max-width: 640px) {
+      .topbar-inner { padding: 0 20px; height: 60px; }
+      .brand-sep, .brand-sub { display: none; }
+      .stage { padding: 24px 16px 24px; align-items: flex-start; }
+      .card-body { padding: 30px 24px 28px; }
+      .en-band { padding: 20px 24px 24px; }
+      .lead { font-size: 15px; }
+      .actions { flex-direction: column; align-items: stretch; }
+      .btn { width: 100%; }
+      .facts { grid-template-columns: 1fr; }
+      .fact:first-child { padding-right: 0; }
+      .fact + .fact { padding-left: 0; border-left: 0; border-top: 1px solid var(--paper-2); }
+      .foot { padding: 0 20px 28px; flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
 <body>
-<main>
-  <p class="mark">AI WorkDeck</p>
-  <h1>服务正在更新</h1>
-  <p>我们正在发布新版本，通常一两分钟内恢复。请稍后重试。</p>
-  <p>这期间你的账户与数据不受影响。</p>
-  <div class="en">
-    <h2>The service is updating</h2>
-    <p>We are shipping a new version. This usually takes a minute or two — please try again shortly. Your account and data are unaffected.</p>
-  </div>
-</main>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" aria-label="AI WorkDeck">
+        <svg class="brand-mark" viewBox="220 235 585 555" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path fill="#2E5A50" d="M 294 249 H 410 V 332 H 329 Q 315 332 315 346 V 677 Q 315 691 329 691 H 410 V 772 H 294 Q 235 772 235 713 V 308 Q 235 249 294 249 Z"/>
+          <path fill="#89A8A0" d="M 473 376 V 508 L 652 328 L 596 272 Q 592 268 598 268 L 789 254 L 775 446 L 714 385 L 477 624 Q 452 649 421 642 Q 386 635 386 596 V 478 Q 386 450 409 432 Z"/>
+          <polygon fill="#2E5A50" points="596,547 764,714 706,773 540,604"/>
+        </svg>
+        <span class="brand-wordmark"><span class="brand-ai">AI</span> <span class="brand-wd">WorkDeck</span></span>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-sub">服务状态</span>
+      </div>
+      <span class="status-pill"><span class="status-dot" aria-hidden="true"></span>HTTP 503</span>
+    </div>
+  </header>
+
+  <main class="stage">
+    <article class="card">
+      <div class="card-rule" aria-hidden="true"></div>
+      <div class="card-body">
+        <p class="eyebrow">SERVICE UPDATE · 版本发布中</p>
+        <h1>服务正在更新</h1>
+        <p class="lead">我们正在发布新版本并平滑重启服务，通常一至两分钟内自动恢复。这期间您的账户与数据不受影响，请稍候重新加载页面。</p>
+
+        <div class="actions">
+          <a class="btn btn-primary" href="">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            <span>重新加载页面</span>
+          </a>
+          <a class="btn btn-ghost" href="mailto:hi@aiworkdeck.com">
+            <span>联系技术支持</span>
+          </a>
+        </div>
+
+        <dl class="facts">
+          <div class="fact">
+            <dt><span class="fact-indicator" aria-hidden="true"></span>账户与数据安全</dt>
+            <dd>本次短时更新不会影响您的账号状态、项目文档与云端记录。</dd>
+          </div>
+          <div class="fact">
+            <dt><span class="fact-indicator fact-indicator-muted" aria-hidden="true"></span>预计恢复时间</dt>
+            <dd>通常在 1–2 分钟内完成切换，无需退出登录或重新配置。</dd>
+          </div>
+        </dl>
+      </div>
+
+      <section class="en-band" lang="en" aria-label="English notice">
+        <p class="en-label">The Service Is Updating</p>
+        <p class="en-copy">We are shipping a new version and restarting the service. This usually takes a minute or two — please reload shortly. Your account and data are unaffected. Need help? Contact <a class="inline-link" href="mailto:hi@aiworkdeck.com">hi@aiworkdeck.com</a>.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-brand">
+      <span>AI WorkDeck</span>
+      <span aria-hidden="true">·</span>
+      <span class="foot-tagline">让工作，回到一处。</span>
+    </div>
+    <div>
+      <a href="mailto:hi@aiworkdeck.com">hi@aiworkdeck.com</a>
+    </div>
+  </footer>
 </body>
 </html>
