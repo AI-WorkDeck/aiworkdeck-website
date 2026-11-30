@@ -32,16 +32,36 @@ export const MAX_IDS = 50;
 /** Unsettled ids per account; beyond it reports are refused (429) so junk ids cannot stall the user's syncs. */
 export const MAX_PENDING = 200;
 const LOOKUP_CONCURRENCY = 5;
-const SKEW_MS = 5 * 60_000;
-const MAX_ATTEMPTS = 8;
-const RETRY_MS = [5_000, 10_000, 20_000];
+// OpenRouter created_at vs our clock (spike: < 1 s). A generation created at or before usageReadAt + SKEW may be in W.
+const SKEW_MS = 30_000;
+// Delays between background retries: reads at ~5 / 15 / 30 / 60 s after a report
+const RETRY_MS = [5_000, 10_000, 15_000, 30_000, 60_000, 120_000, 240_000]; // ... then 2 / 4 / 8 min (OpenRouter lag seen up to ~4 min)
 
 export function perRequestSettleEnabled(env: Record<string, string | undefined> = process.env): boolean {
   return SITE_ID === 'intl' && platformProvider() === 'openrouter' && env.INTL_PER_REQUEST_SETTLE === '1';
 }
 
 type KeyRow = OrKeyRow & { carryMicros: number; usageReadAt: string | null };
-interface GenRow { genId: string; userId: string; orKeyId: number; turnTag: string; state: string; costUsd: number | null; createdAtProvider: string | null; chargedMicros: number | null; attempts: number }
+
+let backstopLagMs = 10 * 60_000;
+/** Tests only. */
+export function __setBackstopLagForTests(ms: number) { backstopLagMs = ms; }
+
+/**
+ * Record a remote usage read and return the newest read at least BACKSTOP_LAG old (null if none yet). The aggregate
+ * backstop charges only up to that read, so it never absorbs usage whose ids the desktop is about to report. Reads
+ * older than the one returned are pruned.
+ */
+export function laggedUsage(keyId: number, usageUsd: number, readAt: string): { usageUsd: number; readAt: string } | null {
+  return withTransaction(db => {
+    db.prepare('INSERT OR REPLACE INTO or_usage_snapshot(keyId, readAt, usageUsd) VALUES (?,?,?)').run(keyId, readAt, usageUsd);
+    const cutoff = new Date(Date.parse(readAt) - backstopLagMs).toISOString();
+    const lag = db.prepare('SELECT readAt, usageUsd FROM or_usage_snapshot WHERE keyId=? AND readAt<=? ORDER BY readAt DESC LIMIT 1').get(keyId, cutoff) as { readAt: string; usageUsd: number } | undefined;
+    if (lag) db.prepare('DELETE FROM or_usage_snapshot WHERE keyId=? AND readAt<?').run(keyId, lag.readAt);
+    return lag ?? null;
+  });
+}
+interface GenRow { genId: string; userId: string; orKeyId: number; turnTag: string; state: string; costUsd: number | null; createdAtProvider: string | null; chargedMicros: number | null; attempts: number; reportedAt: string }
 
 /** Record reported ids (idempotent). An id already claimed by another account is ignored, never moved. */
 export function reportGenerations(userId: string, turnTag: string, ids: string[], now = new Date().toISOString()) {
@@ -103,7 +123,9 @@ export async function settlePendingGenerationsLocked(userId: string): Promise<{ 
     for (const [i, g] of gens.entries()) {
       const rec = recs[i];
       if (rec) ready.push({ ...g, costUsd: rec.costUsd, createdAtProvider: rec.createdAt });
-      else if (g.attempts + 1 >= MAX_ATTEMPTS) { finalize(g, 'rejected', null, null, null); out.rejected++; }
+      // Unreadable for longer than the backstop lag (+5 min): the aggregate backstop bills it; stop looking. Not by attempt
+      // count: desktops poll often, and OpenRouter can lag minutes, so attempts would reject readable ids.
+      else if (Date.now() - Date.parse(g.reportedAt) > backstopLagMs + 5 * 60_000) { finalize(g, 'rejected', null, null, null); out.rejected++; }
       else { db.prepare('UPDATE or_generation SET attempts=attempts+1 WHERE genId=?').run(g.genId); out.pending++; }
     }
     if (!ready.length) continue;

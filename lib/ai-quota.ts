@@ -13,7 +13,7 @@ import {
 } from './openrouter-keys';
 import * as mgmt from './openrouter-mgmt';
 import { refreshBqtSnapshot } from './bqt-ai';
-import { perRequestSettleEnabled, settlePendingGenerationsLocked } from './platform-ai/or-generations';
+import { laggedUsage, perRequestSettleEnabled, settlePendingGenerationsLocked } from './platform-ai/or-generations';
 
 /**
  * AI 额度自动预留（Credits 重构 P3，doc/credits-redesign.md §4）。
@@ -253,7 +253,10 @@ async function syncAiQuotaOnce(userId: string): Promise<QuotaState> {
     // --- 有 key：实查远端，回抄用量，再按余额重设 limit ---
     if (perRequestSettleEnabled()) row = getActiveKeyRow(userId) ?? row; // per-request settle may have moved the watermark
     const remote = await mgmt.getKey(row.orKeyHash);
-    const settledCents = settleUsage(row, remote.usageUsd, exchangeRate, marginMultiplier, new Date().toISOString());
+    const readAt = new Date().toISOString();
+    // W21-post: with per-request settlement on, charge only up to a read >= BACKSTOP_LAG old (reported ids settle first).
+    const lagged = perRequestSettleEnabled() ? laggedUsage(row.id, remote.usageUsd, readAt) : { usageUsd: remote.usageUsd, readAt };
+    const settledCents = lagged ? settleUsage(row, lagged.usageUsd, exchangeRate, marginMultiplier, lagged.readAt) : 0;
     const nextFunding = captureAiFunding(userId);
     const balanceAfter = getSpendableBalance(userId, new Date().toISOString(), nextFunding);
     const dsAfterCents = circleFirm ? getCircleDeepseekBalanceCents(userId) : 0;

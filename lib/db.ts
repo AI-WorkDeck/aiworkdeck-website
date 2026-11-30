@@ -1863,6 +1863,14 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       if (!cols.includes('usageReadAt')) d.exec('ALTER TABLE openrouter_keys ADD COLUMN usageReadAt TEXT;');
     },
   },
+  {
+    // W21-post: timed remote-usage reads per key. With per-request settlement on, the aggregate backstop charges only up
+    // to a read at least BACKSTOP_LAG old, so ids reported within that window are charged per request, not absorbed.
+    version: 56,
+    up(d) {
+      d.exec('CREATE TABLE IF NOT EXISTS or_usage_snapshot (keyId INTEGER NOT NULL, readAt TEXT NOT NULL, usageUsd REAL NOT NULL, PRIMARY KEY (keyId, readAt));');
+    },
+  },
 ];
 
 function migrate(d: Database.Database) {
