@@ -203,6 +203,15 @@ age(); const q14 = await syncAiQuota(A);
 assert.equal(q14.settledCents, Math.ceil(0.0517 * fx * margin * 100), 'unreported usage billed after the lag, once');
 assert.ok(Math.abs(keyRow(A).settledUsageUsd - fake.keys.get(kA.orKeyHash).usage) < 1e-9, 'watermark == provider usage');
 
+// [16] admin CostLedger summary agrees with the rows and the ledger
+const { perRequestSettlementSummary } = await import('@/lib/platform-ai/or-generations');
+const sum = perRequestSettlementSummary();
+const cnt = (st: string) => (getDb().prepare('SELECT COUNT(*) n FROM or_generation WHERE state=?').get(st) as any).n;
+assert.equal(sum.enabled, true);
+for (const st of ['settled', 'covered', 'rejected', 'pending'] as const) assert.equal(sum.byState[st].calls, cnt(st), `summary ${st}`);
+assert.equal(sum.ledgerCents.perRequest, perRequestCents(A) + perRequestCents(B), 'per-request ledger cents');
+assert.ok(sum.ledgerCents.backstop > 0, 'backstop ledger cents present');
+
 // [15] staging run 2: OpenRouter lagged ~4 min. Frequent desktop polls must not reject a readable-later id; it stays
 // pending until older than the backstop lag + 5 min, then goes to the backstop.
 const slow = await gen(kA.orKeyHash, 0.0009, { createdAt: now14(), readyAfterMs: 10 * 60_000 });
