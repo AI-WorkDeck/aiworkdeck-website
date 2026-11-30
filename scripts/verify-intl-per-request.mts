@@ -211,6 +211,10 @@ assert.equal(sum.enabled, true);
 for (const st of ['settled', 'covered', 'rejected', 'pending'] as const) assert.equal(sum.byState[st].calls, cnt(st), `summary ${st}`);
 assert.equal(sum.ledgerCents.perRequest, perRequestCents(A) + perRequestCents(B), 'per-request ledger cents');
 assert.ok(sum.ledgerCents.backstop > 0, 'backstop ledger cents present');
+// [17] wallet carry line: the user's undeducted sub-cent amount; null when per-request settlement is off
+const { aiCarryUsd } = await import('@/lib/platform-ai/or-generations');
+assert.equal(aiCarryUsd(A), keyRow(A).carryMicros / 1e6, 'carry line equals the key carry');
+process.env.INTL_PER_REQUEST_SETTLE = '0'; assert.equal(aiCarryUsd(A), null, 'flag off: no carry line'); process.env.INTL_PER_REQUEST_SETTLE = '1';
 
 // [15] staging run 2: OpenRouter lagged ~4 min. Frequent desktop polls must not reject a readable-later id; it stays
 // pending until older than the backstop lag + 5 min, then goes to the backstop.

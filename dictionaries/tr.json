@@ -1135,6 +1135,7 @@
     "recharge": "Bakiye yükle",
     "ledgerTitle": "İşlemler",
     "ledgerEmpty": "Henüz işlem yok",
+    "aiCarryLine": "Bir sentin altındaki yapay zekâ ücretleri birikir ve tam bir sente ulaştığında düşülür. Şu ana kadar biriken: {amount}.",
     "colTime": "Zaman",
     "colKind": "Tür",
     "colAmount": "Tutar",

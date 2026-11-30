@@ -1135,6 +1135,7 @@
     "recharge": "Isi saldo",
     "ledgerTitle": "Transaksi",
     "ledgerEmpty": "Belum ada transaksi",
+    "aiCarryLine": "Biaya AI di bawah satu sen dikumpulkan dan dipotong setelah mencapai satu sen penuh. Terkumpul sejauh ini: {amount}.",
     "colTime": "Waktu",
     "colKind": "Jenis",
     "colAmount": "Jumlah",

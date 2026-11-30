@@ -1135,6 +1135,7 @@
     "recharge": "Aufladen",
     "ledgerTitle": "Transaktionen",
     "ledgerEmpty": "Noch keine Transaktionen",
+    "aiCarryLine": "KI-Gebühren unter einem Cent werden gesammelt und abgebucht, sobald sie einen vollen Cent erreichen. Bisher gesammelt: {amount}.",
     "colTime": "Zeit",
     "colKind": "Typ",
     "colAmount": "Betrag",

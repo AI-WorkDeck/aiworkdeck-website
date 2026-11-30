@@ -1135,6 +1135,7 @@
     "recharge": "Top up",
     "ledgerTitle": "Transactions",
     "ledgerEmpty": "No transactions yet",
+    "aiCarryLine": "AI charges under one cent add up and are deducted once they reach a full cent. Carried so far: {amount}.",
     "colTime": "Time",
     "colKind": "Type",
     "colAmount": "Amount",

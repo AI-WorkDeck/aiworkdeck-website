@@ -1135,6 +1135,7 @@
     "recharge": "Recarregar",
     "ledgerTitle": "Transações",
     "ledgerEmpty": "Nenhuma transação ainda",
+    "aiCarryLine": "Cobranças de IA abaixo de um centavo se acumulam e são debitadas quando chegam a um centavo inteiro. Acumulado até agora: {amount}.",
     "colTime": "Horário",
     "colKind": "Tipo",
     "colAmount": "Valor",
