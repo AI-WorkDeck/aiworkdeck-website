@@ -1,0 +1,164 @@
+/**
+ * W21-post: intl per-request settlement against the fake OpenRouter (scripts/fake-openrouter.mjs). Synthetic data only.
+ * Run from a fresh temporary cwd:
+ *   cd "$(mktemp -d)" && NEXT_PUBLIC_AWD_SITE=intl npx tsx --tsconfig <repo>/tsconfig.json <repo>/scripts/verify-intl-per-request.mts
+ * On cn it only checks that the route is absent.
+ */
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { startFakeOpenRouter } from './fake-openrouter.mjs';
+
+assert.ok(!fs.existsSync('package.json') && !fs.existsSync('data'), 'Use a fresh temporary cwd');
+const fake = await startFakeOpenRouter();
+process.env.OPENROUTER_API_BASE = fake.base;
+process.env.OPENROUTER_PROVISIONING_KEY = 'fake-management-key';
+process.env.AWD_KEY_ENCRYPTION_SECRET = crypto.randomBytes(32).toString('hex');
+process.env.INTL_PER_REQUEST_SETTLE = '1';
+fs.mkdirSync('data');
+const A = crypto.randomUUID(), B = crypto.randomUUID(), now = new Date().toISOString();
+fs.writeFileSync(path.join('data', 'users.json'), JSON.stringify([A, B].map((id, i) => ({ id, username: `pr-${i}`, email: `pr${i}@example.test`, passwordHash: 'x:y', displayName: `PR ${i}`, createdAt: now }))));
+
+(await import('@/lib/fx-rate')).__setFxFetchForTests(async () => { throw new Error('offline'); });
+const { SITE_ID } = await import('@/lib/site-config');
+const route = await import('@/app/api/account/ai/v1/generations/route');
+const turnRoute = await import('@/app/api/account/ai/turn-cost/route');
+const tag = () => crypto.randomBytes(16).toString('hex');
+const post = (token: string, body: unknown) => route.POST(new Request('https://www.workdeck.ai/api/account/ai/v1/generations', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }));
+
+if (SITE_ID !== 'intl') {
+  assert.equal((await post('x', {})).status, 404, 'cn: route absent');
+  await fake.close();
+  console.log('PASS W21-post (cn: route absent)');
+  process.exit(0);
+}
+
+const { getDb, withTransaction } = await import('@/lib/db');
+const { grantCredits, getBalance } = await import('@/lib/credits');
+const { generateApiKey } = await import('@/lib/api-keys');
+const { issueRuntimeToken } = await import('@/lib/platform-ai/auth');
+const { syncAiQuota, withQuotaLock } = await import('@/lib/ai-quota');
+const { settlePendingGenerationsLocked } = await import('@/lib/platform-ai/or-generations');
+const { getUserMarginMultiplier } = await import('@/lib/circle-firms');
+const { getExchangeRateInfo } = await import('@/lib/ai-config');
+
+function setup(userId: string) {
+  withTransaction(db => grantCredits(db, { userId, pool: 'topup', amountCents: 2000, ledgerKind: 'recharge' }));
+  const k = generateApiKey(userId).key!.plaintextKey;
+  return issueRuntimeToken(userId, new Request('https://www.workdeck.ai/x', { headers: { Authorization: `Bearer ${k}` } }));
+}
+const tA = setup(A), tB = setup(B);
+await syncAiQuota(A); await syncAiQuota(B); // provisions one fake key each
+const keyRow = (u: string) => getDb().prepare('SELECT * FROM openrouter_keys WHERE userId=? ORDER BY id DESC LIMIT 1').get(u) as any;
+const kA = keyRow(A), kB = keyRow(B);
+const margin = getUserMarginMultiplier(A), fx = getExchangeRateInfo().rate;
+const micros = (usd: number) => Math.ceil(usd * margin * fx * 1e6 - 1e-6);
+const gen = async (keyHash: string, costUsd: number, opts: { createdAt?: string; readyAfterMs?: number } = {}) =>
+  (await (await fetch(fake.base.replace('/api/v1', '/__fake/generation'), { method: 'POST', body: JSON.stringify({ keyHash, costUsd, readyAfterMs: 0, ...opts }) })).json()).id as string;
+const later = new Date(Date.now() + 10 * 60_000).toISOString(); // well after the last usage read (+5 min skew)
+const settle = (u: string) => withQuotaLock(u, () => settlePendingGenerationsLocked(u));
+const state = (id: string) => (getDb().prepare('SELECT state FROM or_generation WHERE genId=?').get(id) as any)?.state;
+const perRequestCents = (u: string) => (getDb().prepare("SELECT COALESCE(SUM(-amountCents),0) n FROM wallet_ledger WHERE userId=? AND kind='ai_alloc' AND json_extract(meta,'$.phase')='per_request'").get(u) as any).n;
+
+// [1] flag off -> 404; validation
+process.env.INTL_PER_REQUEST_SETTLE = '0';
+assert.equal((await post(tA, { turnTag: tag(), ids: ['gen-1'] })).status, 404, 'flag off: 404');
+process.env.INTL_PER_REQUEST_SETTLE = '1';
+assert.equal((await post('awdai_bad.sig', { turnTag: tag(), ids: ['gen-1'] })).status, 401);
+for (const bad of [{ turnTag: 'x', ids: ['gen-1'] }, { turnTag: tag(), ids: [] }, { turnTag: tag(), ids: ['nope'] }, { turnTag: tag(), ids: Array.from({ length: 51 }, (_, i) => `gen-${i}`) }])
+  assert.equal((await post(tA, bad)).status, 400, `rejects ${JSON.stringify(bad).slice(0, 40)}`);
+
+// [2] happy path: two ready + one not ready yet; exact micros, carry, watermark
+const T1 = tag();
+const g1 = await gen(kA.orKeyHash, 0.0004, { createdAt: later }), g2 = await gen(kA.orKeyHash, 0.0003, { createdAt: later }), g3 = await gen(kA.orKeyHash, 0.0125, { createdAt: later, readyAfterMs: 60_000 });
+const r = await post(tA, { turnTag: T1, ids: [g1, g2, g3] });
+assert.equal(r.status, 202); assert.deepEqual((await r.json()).data, { accepted: 3, duplicate: 0, ignored: 0 });
+const W0 = keyRow(A).settledUsageUsd, bal0 = getBalance(A);
+const s1 = await settle(A);
+assert.deepEqual([s1.settled, s1.pending], [2, 1]);
+assert.deepEqual([state(g1), state(g2), state(g3)], ['settled', 'settled', 'pending']);
+const m12 = micros(0.0004) + micros(0.0003);
+assert.ok(Math.abs(keyRow(A).settledUsageUsd - (W0 + 0.0007)) < 1e-12, 'watermark advanced by the per-request cost');
+assert.equal(keyRow(A).carryMicros, m12 % 10_000, 'sub-cent remainder carried');
+assert.equal(bal0 - getBalance(A), Math.floor(m12 / 10_000), 'only whole cents deducted');
+
+// [3] duplicate report: idempotent, no extra charge; another account cannot take the id
+assert.deepEqual((await (await post(tA, { turnTag: T1, ids: [g1] })).json()).data, { accepted: 0, duplicate: 1, ignored: 0 });
+assert.deepEqual((await (await post(tB, { turnTag: tag(), ids: [g2] })).json()).data, { accepted: 0, duplicate: 0, ignored: 1 });
+
+// [4] backstop never double-charges: unreported usage is charged once, per-request usage excluded
+await fetch(fake.base.replace('/api/v1', '/__fake/usage'), { method: 'POST', body: JSON.stringify({ keyHash: kA.orKeyHash, usd: 0.02 }) });
+const bal1 = getBalance(A);
+const q1 = await syncAiQuota(A);
+// Unreported 0.02 plus g3 (reported but not readable yet, so not excluded): charged once here, never the settled g1/g2.
+assert.equal(q1.settledCents, Math.ceil((0.02 + 0.0125) * fx * margin * 100), 'backstop excludes per-request usage');
+assert.equal(bal1 - getBalance(A), q1.settledCents);
+
+// [5] pending g3 becomes readable after that sync: it was inside the backstop's read -> covered, 0 extra
+fake.gens.get(g3).readyAt = 0;
+fake.gens.get(g3).created_at = new Date().toISOString();
+const bal2 = getBalance(A); await settle(A);
+assert.equal(state(g3), 'covered', 'already inside the aggregate watermark -> covered');
+assert.equal(getBalance(A), bal2, 'covered costs nothing extra');
+
+// [6] guard: B claims a fresh id minted on A's key (never reported by A). B's key has no unbilled usage -> rejected,
+// and A still pays it through the backstop.
+const foreign = await gen(kA.orKeyHash, 0.006, { createdAt: later }); // above the backstop's 0.005 USD epsilon
+await post(tB, { turnTag: tag(), ids: [foreign] }); await settle(B);
+assert.equal(state(foreign), 'rejected', 'cannot claim usage your own key did not incur');
+const bal3 = getBalance(A); const q2 = await syncAiQuota(A);
+assert.equal(q2.settledCents, Math.ceil(0.006 * fx * margin * 100), 'true owner pays it via the backstop');
+assert.equal(bal3 - getBalance(A), q2.settledCents);
+
+// [7] turn-cost on intl: micro-USD sum of settled + covered; pending/rejected counted
+const tc = await (await turnRoute.GET(new Request(`https://www.workdeck.ai/api/account/ai/turn-cost?tag=${T1}`, { headers: { Authorization: `Bearer ${tA}` } }))).json();
+assert.equal(tc.data.micros, m12 + micros(0.0125)); assert.equal(tc.data.calls, 3); assert.equal(tc.data.pending, 0); assert.equal(tc.data.currency, 'USD');
+
+const ctl = (p: string, body: unknown) => fetch(fake.base.replace('/api/v1', `/__fake/${p}`), { method: 'POST', body: JSON.stringify(body) });
+const spentCents = (u: string) => (getDb().prepare("SELECT COALESCE(SUM(-amountCents),0) n FROM wallet_ledger WHERE userId=? AND kind='ai_alloc'").get(u) as any).n;
+await syncAiQuota(A); await syncAiQuota(B);
+
+// [9] clock skew: OpenRouter's created_at runs > 5 min ahead for a call the sync already charged. The guard refuses
+// it (no unbilled usage left), so it is never charged twice.
+const skewed = await gen(kA.orKeyHash, 0.25, { createdAt: later });
+const before9 = spentCents(A); await syncAiQuota(A); // backstop takes it before it is reported
+await post(tA, { turnTag: tag(), ids: [skewed] }); await settle(A);
+assert.equal(state(skewed), 'rejected', 'already charged by the backstop: the guard refuses a second charge');
+assert.equal(spentCents(A) - before9, Math.ceil(0.25 * fx * margin * 100), 'charged exactly once');
+
+// [10] B HAS unbilled usage and claims A's fresh id: B pays it early out of its own usage, A pays its own call via the
+// backstop, and both totals equal their own usage (no one pays twice, no one escapes).
+await ctl('usage', { keyHash: kB.orKeyHash, usd: 1.0 });
+const stolen = await gen(kA.orKeyHash, 0.5, { createdAt: later });
+const a10 = spentCents(A), b10 = spentCents(B), carryB = keyRow(B).carryMicros;
+await post(tB, { turnTag: tag(), ids: [stolen] }); await settle(B);
+assert.equal(state(stolen), 'settled', "B's own unbilled usage covers the claim");
+await syncAiQuota(A); await syncAiQuota(B);
+assert.equal(spentCents(A) - a10, Math.ceil(0.5 * fx * margin * 100), 'A pays its 0.5 once, via the backstop');
+const bExact = (carryB + micros(1.0)) / 10_000; // B's total in cents: whatever path, it must match 1.0 USD of usage
+assert.ok(Math.abs(spentCents(B) - b10 - bExact) <= 1, `B charged for its own 1.0 only (${spentCents(B) - b10} vs ${bExact})`);
+
+// [11] a provider failure inside the per-request settle never blocks the aggregate backstop
+const late = await gen(kA.orKeyHash, 0.3, { createdAt: later });
+await post(tA, { turnTag: tag(), ids: [late] });
+await ctl('fail', { keyReads: 1 }); // the per-request step's key read fails; the backstop's read succeeds
+const a11 = spentCents(A); const q11 = await syncAiQuota(A);
+assert.equal(q11.settledCents, Math.ceil(0.3 * fx * margin * 100), 'backstop still charged');
+await settle(A);
+assert.equal(state(late), 'rejected', 'absorbed by the backstop, never charged again');
+assert.equal(spentCents(A) - a11, q11.settledCents);
+
+// [12] flood: pending ids per account are capped
+const flood = Array.from({ length: 50 }, (_, i) => `gen-flood-${i}`);
+for (let i = 0; i < 4; i++) await post(tA, { turnTag: tag(), ids: flood.map(f => `${f}-${i}`) });
+assert.equal((await post(tA, { turnTag: tag(), ids: ['gen-one-more'] })).status, 429, 'over MAX_PENDING -> 429');
+getDb().prepare("DELETE FROM or_generation WHERE genId LIKE 'gen-flood-%'").run();
+
+// [8] exactly once overall: after a final sync the watermark equals the provider's usage
+await syncAiQuota(A);
+assert.ok(Math.abs(keyRow(A).settledUsageUsd - fake.keys.get(kA.orKeyHash).usage) < 1e-9, 'watermark == provider usage');
+assert.equal(perRequestCents(A), Math.floor(m12 / 10_000));
+await fake.close();
+console.log('PASS W21-post intl per-request settlement: flag, validation, carry, idempotency, backstop split, covered, guard, turn-cost');
+process.exit(0);

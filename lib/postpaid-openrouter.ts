@@ -55,7 +55,7 @@ export async function syncPostpaidOpenRouter(userId:string):Promise<QuotaState> 
                 // Still-open provider capacity retains its ORIGINAL funding authorization, even across expiry.
                 const hold=left?spendCredits(db,{userId,amountCents:left,ledgerKind:'ai_alloc',funding,delivered:true,excludeSourceKinds:[CIRCLE_DEEPSEEK_SOURCE_KIND],meta:{service:'openrouter',phase:'external_reserve'}}):null;
                 db.prepare('UPDATE postpaid_external_budget SET ledgerId=?,remainingCents=?,settledUsageUsd=?,chargedCents=? WHERE userId=?').run(hold?.id??null,left,remote.usageUsd,cumulative,userId);
-                if(key)db.prepare('UPDATE openrouter_keys SET settledUsageUsd=? WHERE id=?').run(remote.usageUsd,key.id);
+                if(key)db.prepare('UPDATE openrouter_keys SET settledUsageUsd=?,usageReadAt=? WHERE id=?').run(remote.usageUsd,new Date().toISOString(),key.id);
             });
             budget=row(userId)!;
         }
