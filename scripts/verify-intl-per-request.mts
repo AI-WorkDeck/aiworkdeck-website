@@ -43,9 +43,11 @@ const { settlePendingGenerationsLocked } = await import('@/lib/platform-ai/or-ge
 const { getUserMarginMultiplier } = await import('@/lib/circle-firms');
 const { getExchangeRateInfo } = await import('@/lib/ai-config');
 
+const accountKeys: Record<string, string> = {};
 function setup(userId: string) {
   withTransaction(db => grantCredits(db, { userId, pool: 'topup', amountCents: 2000, ledgerKind: 'recharge' }));
   const k = generateApiKey(userId).key!.plaintextKey;
+  accountKeys[userId] = k;
   return issueRuntimeToken(userId, new Request('https://www.workdeck.ai/x', { headers: { Authorization: `Bearer ${k}` } }));
 }
 const tA = setup(A), tB = setup(B);
@@ -154,6 +156,18 @@ const flood = Array.from({ length: 50 }, (_, i) => `gen-flood-${i}`);
 for (let i = 0; i < 4; i++) await post(tA, { turnTag: tag(), ids: flood.map(f => `${f}-${i}`) });
 assert.equal((await post(tA, { turnTag: tag(), ids: ['gen-one-more'] })).status, 429, 'over MAX_PENDING -> 429');
 getDb().prepare("DELETE FROM or_generation WHERE genId LIKE 'gen-flood-%'").run();
+
+// [13] intl desktops on OpenRouter hold only the account key (awdk_): both routes accept it, scoped to its owner
+const T13 = tag(), g13 = await gen(kA.orKeyHash, 0.0002, { createdAt: later });
+const r13 = await post(accountKeys[A], { turnTag: T13, ids: [g13] });
+assert.equal(r13.status, 202, 'account key accepted on POST');
+assert.deepEqual((await r13.json()).data, { accepted: 1, duplicate: 0, ignored: 0 });
+const tc13 = await (await turnRoute.GET(new Request(`https://www.workdeck.ai/api/account/ai/turn-cost?tag=${T13}`, { headers: { Authorization: `Bearer ${accountKeys[A]}` } }))).json();
+assert.equal(tc13.data.calls, 1, 'account key accepted on turn-cost');
+const tc13b = await (await turnRoute.GET(new Request(`https://www.workdeck.ai/api/account/ai/turn-cost?tag=${T13}`, { headers: { Authorization: `Bearer ${accountKeys[B]}` } }))).json();
+assert.equal(tc13b.data.calls, 0, "another account's key sees nothing");
+assert.equal((await post('awdk_not-a-real-key', { turnTag: tag(), ids: ['gen-x'] })).status, 401);
+await settle(A);
 
 // [8] exactly once overall: after a final sync the watermark equals the provider's usage
 await syncAiQuota(A);
