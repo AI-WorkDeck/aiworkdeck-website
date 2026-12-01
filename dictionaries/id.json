@@ -1354,6 +1354,7 @@
     "teamBoardHintFirm": "Berlaku untuk setiap tim di firma. Mematikannya menyembunyikan papan dan menghentikan unggahan desktop; tidak ada yang dihapus, dan menyalakannya kembali menampilkan semuanya lagi.",
     "teamBoardHintTeam": "Mematikannya menyembunyikan papan dan menghentikan unggahan desktop; tidak ada yang dihapus, dan menyalakannya kembali menampilkan semuanya lagi.",
     "teamBoardManagedByFirm": "Diatur oleh pemilik dan admin tim kantor pusat firma.",
+    "teamBoardManagedByTeam": "Hanya pemilik dan admin tim yang dapat mengubah ini.",
     "teamBoardOffNotice": "Papan beban kerja nonaktif. Data yang tersimpan tetap ada dan muncul kembali saat papan diaktifkan.",
     "teamFirmTitle": "Kantor",
     "teamFirmNoneOwnerHint": "Gabungkan beberapa tim menjadi satu kantor agar manajer tim utama dapat melihat penggunaan di seluruh kantor.",

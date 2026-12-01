@@ -341,6 +341,7 @@
     "teamBoardHintFirm": "對律所內所有團隊生效。關閉後看板隱藏、桌面端暫停上報；既有資料不會刪除，重新開啟後全部恢復顯示。",
     "teamBoardHintTeam": "關閉後看板隱藏、桌面端暫停上報；既有資料不會刪除，重新開啟後全部恢復顯示。",
     "teamBoardManagedByFirm": "由律所總部團隊的擁有者和管理員設定。",
+    "teamBoardManagedByTeam": "只有本團隊的擁有者和管理員可以變更。",
     "teamBoardOffNotice": "工作量看板已關閉。既有資料仍然保留，開啟後會重新顯示。",
     "teamShareNamesLabel": "共享專案名稱",
     "teamSummaryEmpty": "還沒有使用資料。成員在桌面端開啟資料共享後，次日即可在這裡看到。",

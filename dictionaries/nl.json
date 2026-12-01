@@ -1354,6 +1354,7 @@
     "teamBoardHintFirm": "Geldt voor alle teams van het kantoor. Uitzetten verbergt het bord en pauzeert uploads vanuit de desktop-app; er wordt niets verwijderd en na weer aanzetten is alles weer zichtbaar.",
     "teamBoardHintTeam": "Uitzetten verbergt het bord en pauzeert uploads vanuit de desktop-app; er wordt niets verwijderd en na weer aanzetten is alles weer zichtbaar.",
     "teamBoardManagedByFirm": "Ingesteld door de eigenaren en beheerders van het hoofdteam van het kantoor.",
+    "teamBoardManagedByTeam": "Alleen eigenaren en beheerders van het team kunnen dit wijzigen.",
     "teamBoardOffNotice": "Het werklastbord staat uit. Opgeslagen gegevens blijven bewaard en verschijnen weer zodra het bord aanstaat.",
     "teamFirmTitle": "Bedrijf",
     "teamFirmNoneOwnerHint": "Voeg meerdere teams samen tot één kantoor, zodat de managers van het hoofdteam het gebruik kantoorbreed kunnen zien.",

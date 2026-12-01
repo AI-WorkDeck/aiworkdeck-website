@@ -854,8 +854,10 @@ export function TeamSection({
                         <span className="block text-xs text-neutral-gray-medium mt-1">
                             {firm ? t.teamBoardHintFirm : t.teamBoardHintTeam}
                         </span>
-                        {firm && !canToggleBoard && (
-                            <span className="block text-xs text-neutral-gray-medium mt-1">{t.teamBoardManagedByFirm}</span>
+                        {!canToggleBoard && (
+                            <span className="block text-xs text-neutral-gray-medium mt-1">
+                                {firm ? t.teamBoardManagedByFirm : t.teamBoardManagedByTeam}
+                            </span>
                         )}
                     </span>
                 </label>

@@ -1354,6 +1354,7 @@
     "teamBoardHintFirm": "Applies to every team in the firm. Turning it off hides the board and pauses desktop uploads; nothing is deleted, and turning it back on shows everything again.",
     "teamBoardHintTeam": "Turning it off hides the board and pauses desktop uploads; nothing is deleted, and turning it back on shows everything again.",
     "teamBoardManagedByFirm": "Set by the owners and admins of the firm's head team.",
+    "teamBoardManagedByTeam": "Only the team's owners and admins can change this.",
     "teamBoardOffNotice": "The workload board is off. Stored data is kept and reappears when the board is turned on.",
     "teamFirmTitle": "Firm",
     "teamFirmNoneOwnerHint": "Join several teams into one firm so the head team’s managers can see firm-wide usage.",

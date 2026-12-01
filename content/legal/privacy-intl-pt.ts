@@ -182,6 +182,12 @@ export const legalDoc: LegalDocument = hydrate({
                 "Sincronizar o repositório entre os membros da equipe, manter o histórico de versões e permitir reverter, aplicar bloqueios de pastas",
                 "Execução de contrato (Art. 6(1)(b))",
             ],
+            [
+                "Painel de carga de trabalho da equipe (opcional)",
+                "Por membro e dia: minutos ativos, aberturas do app, turnos de IA, chamadas de ferramentas de IA, número de edições por IA e manuais, projetos criados, tarefas não atribuídas; por projeto: minutos, turnos de IA e edições, com o nome do projeto só quando a equipe compartilha nomes de projetos (caso contrário, um código anônimo)",
+                "Mostrar um painel de carga de trabalho aos gestores da equipe e do escritório",
+                "Execução de contrato (Art. 6(1)(b))",
+            ],
           ]
         },
         {
@@ -448,6 +454,10 @@ export const legalDoc: LegalDocument = hydrate({
             [
                 "Sincronização do repositório da equipe/escritório (Team Vault)",
                 "Mantido enquanto a equipe ou o escritório existir; arquivos excluídos e versões anteriores são mantidos como histórico para que possam ser restaurados; o conteúdo escrito por um membro permanece no repositório da equipe após sua saída. Entre em contato para excluir todo o repositório de uma equipe ou escritório. O conteúdo do repositório só é enviado a modelos de IA quando um membro usa um recurso de IA que o lê (por exemplo, a memória da equipe no chat de IA); não o usamos para treinar modelos",
+            ],
+            [
+                "Painel de carga de trabalho da equipe (opcional)",
+                "Nada é aceito até que um administrador do escritório (para equipe fora de escritório: um administrador da equipe) ative o painel; ao ativar, os desktops podem enviar até os últimos 30 dias. Desativá-lo oculta os dados, mas os mantém. Mantido enquanto a equipe existir; uma equipe que muda de escritório leva seu histórico, que os administradores da equipe principal desse escritório podem então ver. Entre em contato para excluí-lo",
             ],
           ]
         },

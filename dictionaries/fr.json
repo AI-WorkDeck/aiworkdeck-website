@@ -1354,6 +1354,7 @@
     "teamBoardHintFirm": "S'applique à toutes les équipes du cabinet. Le désactiver masque le tableau et suspend les envois depuis l'application de bureau ; rien n'est supprimé, et le réactiver affiche à nouveau tout.",
     "teamBoardHintTeam": "Le désactiver masque le tableau et suspend les envois depuis l'application de bureau ; rien n'est supprimé, et le réactiver affiche à nouveau tout.",
     "teamBoardManagedByFirm": "Défini par les propriétaires et administrateurs de l'équipe principale du cabinet.",
+    "teamBoardManagedByTeam": "Seuls les propriétaires et administrateurs de l'équipe peuvent modifier ce réglage.",
     "teamBoardOffNotice": "Le tableau de charge est désactivé. Les données enregistrées sont conservées et réapparaissent lorsqu'il est réactivé.",
     "teamFirmTitle": "Cabinet",
     "teamFirmNoneOwnerHint": "Regroupez plusieurs équipes en un seul cabinet afin que les gestionnaires de l'équipe principale puissent voir l'utilisation à l'échelle du cabinet.",

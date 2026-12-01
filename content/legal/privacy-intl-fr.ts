@@ -182,6 +182,12 @@ export const legalDoc: LegalDocument = hydrate({
                 "Synchroniser le coffre entre les membres, conserver l'historique des versions et permettre la restauration, appliquer les verrous de dossiers",
                 "Exécution d'un contrat (art. 6(1)(b))",
             ],
+            [
+                "Tableau de charge de l'équipe (facultatif)",
+                "Par membre et par jour : minutes d'activité, lancements de l'application, échanges IA, appels d'outils IA, nombre de modifications par l'IA et manuelles, projets créés, tâches non attribuées ; par projet : minutes, échanges IA et modifications, avec le nom du projet seulement si l'équipe partage les noms de projets (sinon un code anonyme)",
+                "Afficher un tableau de charge aux responsables de l'équipe et du cabinet",
+                "Exécution d'un contrat (art. 6(1)(b))",
+            ],
           ]
         },
         {
@@ -448,6 +454,10 @@ export const legalDoc: LegalDocument = hydrate({
             [
                 "Synchronisation du coffre de l'équipe/du cabinet (Team Vault)",
                 "Conservé tant que l'équipe ou le cabinet existe ; les fichiers supprimés et les versions antérieures sont conservés dans l'historique afin de pouvoir être restaurés ; le contenu rédigé par un membre reste dans le coffre de l'équipe après son départ. Contactez-nous pour supprimer l'intégralité du coffre d'une équipe ou d'un cabinet. Le contenu du coffre n'est envoyé aux modèles d'IA que lorsqu'un membre utilise une fonction d'IA qui le lit (par exemple la mémoire d'équipe dans le chat IA) ; nous ne l'utilisons pas pour entraîner des modèles",
+            ],
+            [
+                "Tableau de charge de l'équipe (facultatif)",
+                "Rien n'est accepté tant qu'un administrateur du cabinet (pour une équipe hors cabinet : un administrateur de l'équipe) n'a pas activé le tableau ; une fois activé, les postes peuvent envoyer jusqu'aux 30 derniers jours. Le désactiver masque les données sans les supprimer. Conservé tant que l'équipe existe ; une équipe qui rejoint un autre cabinet emporte son historique, que les administrateurs de l'équipe principale de ce cabinet peuvent alors voir. Contactez-nous pour le faire supprimer",
             ],
           ]
         },

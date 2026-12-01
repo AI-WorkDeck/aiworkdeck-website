@@ -1354,6 +1354,7 @@
     "teamBoardHintFirm": "Terpakai kepada setiap pasukan dalam firma. Mematikannya menyembunyikan papan dan menghentikan muat naik desktop; tiada apa yang dipadam, dan menghidupkannya semula memaparkan semuanya kembali.",
     "teamBoardHintTeam": "Mematikannya menyembunyikan papan dan menghentikan muat naik desktop; tiada apa yang dipadam, dan menghidupkannya semula memaparkan semuanya kembali.",
     "teamBoardManagedByFirm": "Ditetapkan oleh pemilik dan pentadbir pasukan ibu pejabat firma.",
+    "teamBoardManagedByTeam": "Hanya pemilik dan pentadbir pasukan boleh menukar tetapan ini.",
     "teamBoardOffNotice": "Papan beban kerja dimatikan. Data yang disimpan dikekalkan dan dipaparkan semula apabila papan dihidupkan.",
     "teamFirmTitle": "Firma",
     "teamFirmNoneOwnerHint": "Gabungkan beberapa pasukan menjadi satu firma agar pengurus pasukan utama dapat melihat penggunaan seluruh firma.",

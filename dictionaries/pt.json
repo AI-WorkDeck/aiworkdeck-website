@@ -1354,6 +1354,7 @@
     "teamBoardHintFirm": "Aplica-se a todas as equipes do escritório. Desativá-lo oculta o painel e pausa os envios do app de desktop; nada é excluído e, ao reativá-lo, tudo volta a aparecer.",
     "teamBoardHintTeam": "Desativá-lo oculta o painel e pausa os envios do app de desktop; nada é excluído e, ao reativá-lo, tudo volta a aparecer.",
     "teamBoardManagedByFirm": "Definido pelos proprietários e administradores da equipe principal do escritório.",
+    "teamBoardManagedByTeam": "Somente os proprietários e administradores da equipe podem alterar isso.",
     "teamBoardOffNotice": "O painel de carga de trabalho está desativado. Os dados salvos são mantidos e reaparecem quando ele for ativado.",
     "teamFirmTitle": "Empresa",
     "teamFirmNoneOwnerHint": "Una várias equipes em uma empresa para que os gerentes da equipe principal possam ver o uso em toda a empresa.",

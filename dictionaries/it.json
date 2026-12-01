@@ -1354,6 +1354,7 @@
     "teamBoardHintFirm": "Vale per tutti i team dello studio. Disattivarla nasconde la bacheca e sospende gli invii dall'app desktop; non viene eliminato nulla e, riattivandola, tutto torna visibile.",
     "teamBoardHintTeam": "Disattivarla nasconde la bacheca e sospende gli invii dall'app desktop; non viene eliminato nulla e, riattivandola, tutto torna visibile.",
     "teamBoardManagedByFirm": "Impostata dai proprietari e dagli amministratori del team principale dello studio.",
+    "teamBoardManagedByTeam": "Solo i proprietari e gli amministratori del team possono modificarlo.",
     "teamBoardOffNotice": "La bacheca del carico di lavoro è disattivata. I dati salvati restano e ricompaiono quando viene riattivata.",
     "teamFirmTitle": "Studio",
     "teamFirmNoneOwnerHint": "Unisci più team in un unico studio, in modo che i responsabili del team principale possano visualizzare l'utilizzo a livello di studio.",

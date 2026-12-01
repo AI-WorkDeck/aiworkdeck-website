@@ -182,6 +182,12 @@ export const legalDoc: LegalDocument = hydrate({
                 "Sincronizzare l'archivio tra i membri del team, conservare la cronologia delle versioni e consentire il ripristino, applicare i blocchi delle cartelle",
                 "Esecuzione di un contratto (Art. 6(1)(b))",
             ],
+            [
+                "Bacheca del carico di lavoro del team (facoltativa)",
+                "Per membro e giorno: minuti di attività, avvii dell'app, turni IA, chiamate a strumenti IA, numero di modifiche IA e manuali, progetti creati, attività non assegnate; per progetto: minuti, turni IA e modifiche, con il nome del progetto solo se il team condivide i nomi dei progetti (altrimenti un codice anonimo)",
+                "Mostrare una bacheca del carico di lavoro ai responsabili del team e dello studio",
+                "Esecuzione di un contratto (Art. 6(1)(b))",
+            ],
           ]
         },
         {
@@ -448,6 +454,10 @@ export const legalDoc: LegalDocument = hydrate({
             [
                 "Sincronizzazione dell'archivio del team/studio (Team Vault)",
                 "Conservato finché esiste il team o lo studio; i file eliminati e le versioni precedenti restano nella cronologia per poter essere ripristinati; i contenuti scritti da un membro restano nell'archivio del team dopo la sua uscita. Contattaci per eliminare l'intero archivio di un team o di uno studio. I contenuti dell'archivio vengono inviati ai modelli di IA solo quando un membro usa una funzione di IA che li legge (ad esempio la memoria del team nella chat IA); non li usiamo per addestrare modelli",
+            ],
+            [
+                "Bacheca del carico di lavoro del team (facoltativa)",
+                "Non viene accettato nulla finché un amministratore dello studio (per un team fuori da uno studio: un amministratore del team) non attiva la bacheca; una volta attivata, le app desktop possono inviare fino agli ultimi 30 giorni. Disattivarla nasconde i dati ma li conserva. Conservati finché il team esiste; un team che passa a un altro studio porta con sé la propria cronologia, che gli amministratori del team principale di quello studio possono vedere. Contattaci per farli eliminare",
             ],
           ]
         },

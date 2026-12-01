@@ -1354,6 +1354,7 @@
     "teamBoardHintFirm": "Bürodaki tüm ekipler için geçerlidir. Kapatmak panoyu gizler ve masaüstü yüklemelerini durdurur; hiçbir şey silinmez ve yeniden açıldığında her şey tekrar görünür.",
     "teamBoardHintTeam": "Kapatmak panoyu gizler ve masaüstü yüklemelerini durdurur; hiçbir şey silinmez ve yeniden açıldığında her şey tekrar görünür.",
     "teamBoardManagedByFirm": "Büronun merkez ekibinin sahipleri ve yöneticileri tarafından ayarlanır.",
+    "teamBoardManagedByTeam": "Bunu yalnızca ekibin sahipleri ve yöneticileri değiştirebilir.",
     "teamBoardOffNotice": "İş yükü panosu kapalı. Kayıtlı veriler korunur ve pano açıldığında yeniden görünür.",
     "teamFirmTitle": "Büro",
     "teamFirmNoneOwnerHint": "Birden fazla ekibi tek bir firmada birleştirin, böylece ana ekibin yöneticileri firma genelindeki kullanımı görebilir.",

@@ -1354,6 +1354,7 @@
     "teamBoardHintFirm": "Se aplica a todos los equipos del despacho. Desactivarlo oculta el panel y pausa los envíos desde la app de escritorio; no se borra nada y, al volver a activarlo, todo se muestra de nuevo.",
     "teamBoardHintTeam": "Desactivarlo oculta el panel y pausa los envíos desde la app de escritorio; no se borra nada y, al volver a activarlo, todo se muestra de nuevo.",
     "teamBoardManagedByFirm": "Lo configuran los propietarios y administradores del equipo principal del despacho.",
+    "teamBoardManagedByTeam": "Solo los propietarios y administradores del equipo pueden cambiarlo.",
     "teamBoardOffNotice": "El panel de carga de trabajo está desactivado. Los datos guardados se conservan y vuelven a aparecer al activarlo.",
     "teamFirmTitle": "Despacho",
     "teamFirmNoneOwnerHint": "Agrupe varios equipos en un solo despacho para que los responsables del equipo principal puedan ver el uso en todo el despacho.",

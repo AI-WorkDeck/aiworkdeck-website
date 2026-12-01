@@ -163,6 +163,12 @@ export const legalDoc: LegalDocument = hydrate({
                 "De opslag synchroniseren tussen teamleden, versiegeschiedenis bewaren en terugzetten mogelijk maken, mapvergrendelingen afdwingen",
                 "Necessary to enter into and perform the contract",
             ],
+            [
+                "Werklastbord van het team (optioneel)",
+                "Per lid en dag: actieve minuten, app-starts, AI-beurten, AI-toolaanroepen, aantal AI- en handmatige bewerkingen, aangemaakte projecten, niet-toegewezen taken; per project: minuten, AI-beurten en bewerkingen, met de projectnaam alleen als het team projectnamen deelt (anders een anonieme code)",
+                "Team- en kantoorbeheerders een werklastbord tonen",
+                "Necessary to enter into and perform the contract",
+            ],
           ]
         },
         {
@@ -431,6 +437,10 @@ export const legalDoc: LegalDocument = hydrate({
             [
                 "Synchronisatie van de kennisopslag van team/kantoor (Team Vault)",
                 "Bewaard zolang het team of kantoor bestaat; verwijderde bestanden en eerdere versies blijven als geschiedenis bewaard zodat ze kunnen worden hersteld; inhoud die een lid schreef blijft na diens vertrek in de teamopslag. Neem contact met ons op om de volledige opslag van een team of kantoor te verwijderen. Opslaginhoud wordt alleen naar AI-modellen gestuurd wanneer een lid een AI-functie gebruikt die deze leest (bijvoorbeeld het teamgeheugen in de AI-chat); wij gebruiken deze niet om modellen te trainen",
+            ],
+            [
+                "Werklastbord van het team (optioneel)",
+                "Er wordt niets aangenomen tot een kantoorbeheerder (voor een team zonder kantoor: een teambeheerder) het bord aanzet; daarna kunnen desktops tot de laatste 30 dagen nasturen. Uitzetten verbergt de gegevens maar bewaart ze. Bewaard zolang het team bestaat; een team dat naar een ander kantoor gaat neemt zijn geschiedenis mee, die de beheerders van het hoofdteam van dat kantoor dan kunnen zien. Neem contact op om ze te laten verwijderen",
             ],
           ]
         },

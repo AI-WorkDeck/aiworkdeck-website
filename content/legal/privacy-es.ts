@@ -163,6 +163,12 @@ export const legalDoc: LegalDocument = hydrate({
                 "Sincronizar el repositorio entre los miembros del equipo, conservar el historial de versiones y permitir revertir, aplicar bloqueos de carpetas",
                 "Necessary to enter into and perform the contract",
             ],
+            [
+                "Panel de carga de trabajo del equipo (opcional)",
+                "Por miembro y día: minutos activos, inicios de la app, turnos de IA, llamadas a herramientas de IA, número de ediciones por IA y manuales, proyectos creados, tareas sin asignar; por proyecto: minutos, turnos de IA y ediciones, con el nombre del proyecto solo si el equipo comparte los nombres de proyectos (si no, un código anónimo)",
+                "Mostrar un panel de carga de trabajo a los responsables del equipo y del despacho",
+                "Necessary to enter into and perform the contract",
+            ],
           ]
         },
         {
@@ -431,6 +437,10 @@ export const legalDoc: LegalDocument = hydrate({
             [
                 "Sincronización del repositorio del equipo/despacho (Team Vault)",
                 "Se conserva mientras exista el equipo o el despacho; los archivos eliminados y las versiones anteriores se conservan como historial para poder restaurarlos; el contenido escrito por un miembro permanece en el repositorio del equipo cuando ese miembro se va. Contáctenos para eliminar todo el repositorio de un equipo o despacho. El contenido del repositorio solo se envía a modelos de IA cuando un miembro usa una función de IA que lo lee (por ejemplo, la memoria del equipo en el chat de IA); no lo usamos para entrenar modelos",
+            ],
+            [
+                "Panel de carga de trabajo del equipo (opcional)",
+                "No se acepta nada hasta que un administrador del despacho (para un equipo sin despacho: un administrador del equipo) active el panel; al activarlo, las apps de escritorio pueden enviar hasta los últimos 30 días. Desactivarlo oculta los datos pero los conserva. Se conserva mientras exista el equipo; un equipo que se cambia a otro despacho se lleva su historial, que los administradores del equipo principal de ese despacho pueden ver. Contáctenos para eliminarlo",
             ],
           ]
         },

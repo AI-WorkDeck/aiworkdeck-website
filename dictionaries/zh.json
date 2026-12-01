@@ -1356,6 +1356,7 @@
     "teamBoardHintFirm": "对律所内所有团队生效。关闭后看板隐藏、桌面端暂停上报；已有数据不会删除，重新开启后全部恢复显示。",
     "teamBoardHintTeam": "关闭后看板隐藏、桌面端暂停上报；已有数据不会删除，重新开启后全部恢复显示。",
     "teamBoardManagedByFirm": "由律所总部团队的所有者和管理员设置。",
+    "teamBoardManagedByTeam": "只有本团队的所有者和管理员可以更改。",
     "teamBoardOffNotice": "工作量看板已关闭。已有数据仍然保留，开启后会重新显示。",
     "teamFirmTitle": "律所",
     "teamFirmNoneOwnerHint": "把多个团队并入同一间律所，总部团队的管理者就能看到全所的使用情况。",

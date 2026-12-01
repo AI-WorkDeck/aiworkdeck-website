@@ -1354,6 +1354,7 @@
     "teamBoardHintFirm": "Gilt für alle Teams der Kanzlei. Ausschalten blendet das Board aus und stoppt Uploads aus der Desktop-App; nichts wird gelöscht, und nach dem Einschalten ist alles wieder sichtbar.",
     "teamBoardHintTeam": "Ausschalten blendet das Board aus und stoppt Uploads aus der Desktop-App; nichts wird gelöscht, und nach dem Einschalten ist alles wieder sichtbar.",
     "teamBoardManagedByFirm": "Wird von den Inhabern und Admins des Hauptteams der Kanzlei festgelegt.",
+    "teamBoardManagedByTeam": "Nur Inhaber und Admins des Teams können dies ändern.",
     "teamBoardOffNotice": "Das Arbeitslast-Board ist ausgeschaltet. Gespeicherte Daten bleiben erhalten und erscheinen wieder, sobald es eingeschaltet wird.",
     "teamFirmTitle": "Kanzlei",
     "teamFirmNoneOwnerHint": "Fassen Sie mehrere Teams zu einer Kanzlei zusammen, damit die Manager des Haupt-Teams die Nutzung kanzleiweit einsehen können.",

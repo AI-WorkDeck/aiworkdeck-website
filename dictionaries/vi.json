@@ -1354,6 +1354,7 @@
     "teamBoardHintFirm": "Áp dụng cho mọi nhóm trong hãng. Tắt sẽ ẩn bảng và tạm dừng tải lên từ máy tính; không có gì bị xóa, bật lại sẽ hiển thị mọi thứ như cũ.",
     "teamBoardHintTeam": "Tắt sẽ ẩn bảng và tạm dừng tải lên từ máy tính; không có gì bị xóa, bật lại sẽ hiển thị mọi thứ như cũ.",
     "teamBoardManagedByFirm": "Do chủ sở hữu và quản trị viên của nhóm trụ sở hãng thiết lập.",
+    "teamBoardManagedByTeam": "Chỉ chủ sở hữu và quản trị viên của nhóm mới có thể thay đổi.",
     "teamBoardOffNotice": "Bảng khối lượng công việc đang tắt. Dữ liệu đã lưu vẫn được giữ và sẽ hiển thị lại khi bật bảng.",
     "teamFirmTitle": "Công ty",
     "teamFirmNoneOwnerHint": "Ghép nhiều nhóm vào một công ty để quản lý của nhóm chính có thể xem mức sử dụng trên toàn công ty.",

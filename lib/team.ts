@@ -1045,6 +1045,11 @@ export function updateFirm(
     }
     const next = getFirm(firm.id);
     if (!next) throw new TeamError(404, 'no_firm');
+    // 只在开关真的变了时留痕（重复提交同一值不刷审计）；桌面端审计入口把它归 SETTINGS 类（dev-board#1890）
+    if (patch.workloadBoardEnabled !== undefined && next.workloadBoardEnabled !== firm.workloadBoardEnabled) {
+        auditFirm(firm.id, 'FIRM_WORKLOAD_BOARD_CHANGED', accountId, { type: 'FIRM', id: firm.id, label: next.name },
+            { enabled: next.workloadBoardEnabled });
+    }
     return next;
 }
 

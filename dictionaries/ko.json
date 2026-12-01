@@ -1354,6 +1354,7 @@
     "teamBoardHintFirm": "로펌의 모든 팀에 적용됩니다. 끄면 보드가 숨겨지고 데스크톱 업로드가 중지됩니다. 데이터는 삭제되지 않으며 다시 켜면 모두 다시 표시됩니다.",
     "teamBoardHintTeam": "끄면 보드가 숨겨지고 데스크톱 업로드가 중지됩니다. 데이터는 삭제되지 않으며 다시 켜면 모두 다시 표시됩니다.",
     "teamBoardManagedByFirm": "로펌 본부 팀의 소유자와 관리자가 설정합니다.",
+    "teamBoardManagedByTeam": "팀 소유자와 관리자만 변경할 수 있습니다.",
     "teamBoardOffNotice": "업무량 보드가 꺼져 있습니다. 저장된 데이터는 유지되며 보드를 켜면 다시 표시됩니다.",
     "teamFirmTitle": "사무소",
     "teamFirmNoneOwnerHint": "여러 팀을 하나의 사무소로 통합하면 헤드 팀의 관리자가 사무소 전체 사용량을 볼 수 있습니다.",

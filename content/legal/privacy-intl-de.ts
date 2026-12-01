@@ -182,6 +182,12 @@ export const legalDoc: LegalDocument = hydrate({
                 "Speicher zwischen Teammitgliedern synchronisieren, Versionsverlauf aufbewahren und Wiederherstellung ermöglichen, Ordnersperren durchsetzen",
                 "Performance of a contract (Art. 6(1)(b))",
             ],
+            [
+                "Team-Arbeitslast-Board (optional)",
+                "Pro Mitglied und Tag: aktive Minuten, App-Starts, KI-Runden, KI-Werkzeugaufrufe, Anzahl KI- und manueller Bearbeitungen, angelegte Projekte, nicht zugewiesene Aufgaben; pro Projekt: Minuten, KI-Runden und Bearbeitungen, mit Projektname nur, wenn das Team Projektnamen teilt (sonst ein anonymer Code)",
+                "Team- und Kanzleiverantwortlichen ein Arbeitslast-Board anzeigen",
+                "Performance of a contract (Art. 6(1)(b))",
+            ],
           ]
         },
         {
@@ -448,6 +454,10 @@ export const legalDoc: LegalDocument = hydrate({
             [
                 "Synchronisierung des Team-/Kanzlei-Wissensspeichers (Team Vault)",
                 "Gespeichert, solange das Team oder die Kanzlei besteht; gelöschte Dateien und frühere Versionen bleiben als Verlauf erhalten, damit sie wiederhergestellt werden können; von einem Mitglied verfasste Inhalte bleiben nach dessen Austritt im Teamspeicher. Kontaktieren Sie uns, um den gesamten Speicher eines Teams oder einer Kanzlei zu löschen. Speicherinhalte werden nur dann an KI-Modelle gesendet, wenn ein Mitglied eine KI-Funktion nutzt, die sie liest (zum Beispiel das Team-Gedächtnis im KI-Chat); wir verwenden sie nicht zum Trainieren von Modellen",
+            ],
+            [
+                "Team-Arbeitslast-Board (optional)",
+                "Es wird nichts angenommen, bis ein Kanzlei-Admin (bei Teams ohne Kanzlei: ein Team-Admin) das Board einschaltet; danach können Desktops bis zu 30 Tage nachreichen. Ausschalten blendet die Daten aus, behält sie aber. Gespeichert, solange das Team besteht; ein Team, das in eine andere Kanzlei wechselt, nimmt seinen Verlauf mit, den die Admins des Hauptteams dieser Kanzlei dann sehen können. Kontaktieren Sie uns zur Löschung",
             ],
           ]
         },
