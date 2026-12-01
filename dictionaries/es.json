@@ -452,10 +452,11 @@
     "installTitle": "Instalar en escritorio",
     "installSteps": [
       "Abra AI WorkDeck de escritorio y vaya a Plugin Marketplace",
-      "Encuentre este skill en la sección Online Skills",
+      "Busca esta habilidad por su nombre",
       "Haga clic en Install y luego escriba una palabra clave de trigger en el chat para activarlo"
     ],
     "installNote": "Instalación manual: coloque skill.yml y prompt.md en el directorio de trabajo del backend skills/{id}/ y vuelva a escanear.",
+    "desktopInstallHint": "En la app de escritorio: Mercado de plugins → buscar {name} → Instalar",
     "version": "Versión",
     "edit": "Editar",
     "detailBack": "Volver al marketplace",

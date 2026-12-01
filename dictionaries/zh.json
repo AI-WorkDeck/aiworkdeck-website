@@ -454,10 +454,11 @@
     "installTitle": "在桌面端安装",
     "installSteps": [
       "打开 AI WorkDeck 桌面端，进入「插件市场」",
-      "在「在线技能市场」区块找到本 Skill",
+      "在搜索框输入本 Skill 的名称",
       "点击「安装」，对话中输入触发词即可激活"
     ],
     "installNote": "也可以手动安装：把 skill.yml 与 prompt.md 放入后端工作目录 skills/{id}/ 后重扫。",
+    "desktopInstallHint": "在桌面端：插件市场 → 搜索{name} → 安装",
     "version": "版本",
     "edit": "编辑",
     "detailBack": "返回市场",

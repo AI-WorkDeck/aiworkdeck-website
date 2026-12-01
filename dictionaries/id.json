@@ -452,10 +452,11 @@
     "installTitle": "Pasang di desktop",
     "installSteps": [
       "Buka AI WorkDeck desktop dan buka Plugin Marketplace",
-      "Temukan Skill ini di bagian Online Skills",
+      "Cari skill ini berdasarkan nama",
       "Klik Pasang, lalu ketik kata kunci pemicu di chat untuk mengaktifkan"
     ],
     "installNote": "Pemasangan manual: letakkan skill.yml dan prompt.md ke direktori kerja backend skills/{id}/ lalu pindai ulang.",
+    "desktopInstallHint": "Di aplikasi desktop: Marketplace Plugin → cari {name} → Pasang",
     "version": "Versi",
     "edit": "Edit",
     "detailBack": "Kembali ke marketplace",

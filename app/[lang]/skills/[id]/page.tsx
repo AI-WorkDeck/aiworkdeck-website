@@ -162,6 +162,17 @@ export default async function SkillDetailPage({
                                     </Link>
                                 )}
                             </div>
+                            {/* 已装桌面端的人从这里直接知道去哪装（dev-board#1909）；名字可能是拉丁文，RTL 下用 bdi 隔离 */}
+                            <p className="flex items-start gap-2 mt-3 text-sm text-king-forest" data-testid="skill-desktop-install-hint">
+                                <Monitor className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                                <span>
+                                    {t.desktopInstallHint.split('{name}')[0]}
+                                    <bdi className="font-medium">
+                                        {dict.common.quotes.open}{display.name}{dict.common.quotes.close}
+                                    </bdi>
+                                    {t.desktopInstallHint.split('{name}')[1]}
+                                </span>
+                            </p>
                         </div>
                         {priceCents > 0 && !isAuthor && (
                             <div className="flex-shrink-0">

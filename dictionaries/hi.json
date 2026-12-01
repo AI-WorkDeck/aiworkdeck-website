@@ -452,10 +452,11 @@
     "installTitle": "डेस्कटॉप पर इंस्टॉल करें",
     "installSteps": [
       "AI WorkDeck डेस्कटॉप खोलें और Plugin Marketplace पर जाएँ",
-      "Online Skills अनुभाग में यह कौशल खोजें",
+      "इस स्किल को नाम से खोजें",
       "Install पर क्लिक करें, फिर सक्रिय करने के लिए चैट में एक ट्रिगर कीवर्ड टाइप करें"
     ],
     "installNote": "मैन्युअल इंस्टॉल: skill.yml और prompt.md को backend working dir के skills/{id}/ में डालें और फिर से स्कैन करें।",
+    "desktopInstallHint": "डेस्कटॉप ऐप में: प्लगइन मार्केटप्लेस → {name} खोजें → इंस्टॉल",
     "version": "संस्करण",
     "edit": "संपादित करें",
     "detailBack": "मार्केटप्लेस पर वापस जाएँ",
