@@ -38,6 +38,7 @@ import { toBaseLocale, type Locale } from '@/i18n-config';
  * | admin_audit.detail | **原样不动** | 审计记录不许改写 |
  * | telemetry_* | **什么都不做** | 两张表根本没有 userId 列，去删等于承认存在关联 |
  * | 广场投稿（skills/plugins） | 保留，付费的改免费 | 「下架后 90 日内删除；已分发的副本不受影响」 |
+ * | team_usage_daily / team_project_daily | accountId → 墓碑 | 隐私政策「注销后 30 日内删除或匿名化」；团队看板只剩不具名合计（dev-board#1913） |
  *
  * ## 墓碑值为什么必须是稳定确定值
  *
@@ -73,6 +74,13 @@ export function deletedDisplayName(lang: Locale = siteConfig.defaultLocale): str
  */
 export function tombstoneUserId(userId: string): string {
   return 'deleted:' + crypto.createHash('sha256').update(userId, 'utf-8').digest('hex').slice(0, 16);
+}
+
+/** 把一个账户的团队工作量行改挂到墓碑上（注销时调用；也供 scripts/anonymise-deleted-team-usage.mts 补跑）。 */
+export function anonymiseTeamUsage(db: ReturnType<typeof getDb>, userId: string, tombstone = tombstoneUserId(userId)): number {
+  const daily = db.prepare('UPDATE team_usage_daily SET accountId = ? WHERE accountId = ?').run(tombstone, userId).changes;
+  const projects = db.prepare('UPDATE team_project_daily SET accountId = ? WHERE accountId = ?').run(tombstone, userId).changes;
+  return daily + projects;
 }
 
 export type DeletionBlockerCode =
@@ -371,6 +379,9 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
       db.prepare('UPDATE skill_ai_request SET userId = ? WHERE userId = ?').run(tombstone, userId);
       db.prepare('UPDATE platform_ai_request SET userId = ? WHERE userId = ?').run(tombstone, userId);
       db.prepare('UPDATE web_ai_agent_run SET userId = ? WHERE userId = ?').run(tombstone, userId);
+      // 团队工作量（dev-board#1913）：成员身份当场抹掉，团队/律所合计照常计入但不再能归到这个人。
+      // 墓碑确定且一人一值，(accountId, date[, projectKey]) 主键不会撞。
+      anonymiseTeamUsage(db, userId, tombstone);
 
       // 注销本身留痕：往后有人看到 orders 里挂着 `deleted:xxxx` 才查得到这是什么、
       // 什么时候发生的。只记墓碑值，不记原 userId——记了就等于再造一张对照表。
