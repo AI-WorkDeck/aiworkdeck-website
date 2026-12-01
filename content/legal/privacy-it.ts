@@ -156,7 +156,13 @@ export const legalDoc: LegalDocument = hydrate({
               "Timestamp, request path, status code, IP address",
               "Security, troubleshooting, attack mitigation",
               "Reasonably necessary security maintenance + legal obligation"
-            ]
+            ],
+            [
+                "Sincronizzazione dell'archivio del team/studio (Team Vault)",
+                "Note Markdown, allegati e nomi di file/cartelle che i membri inseriscono nell'archivio del team o dello studio; ID account dell'autore e ora di ogni revisione; blocchi delle cartelle",
+                "Sincronizzare l'archivio tra i membri del team, conservare la cronologia delle versioni e consentire il ripristino, applicare i blocchi delle cartelle",
+                "Necessary to enter into and perform the contract",
+            ],
           ]
         },
         {
@@ -421,7 +427,11 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "Server logs",
               "6 months (Article 21 of the Cybersecurity Law requires no less than 6 months)"
-            ]
+            ],
+            [
+                "Sincronizzazione dell'archivio del team/studio (Team Vault)",
+                "Conservato finché esiste il team o lo studio; i file eliminati e le versioni precedenti restano nella cronologia per poter essere ripristinati; i contenuti scritti da un membro restano nell'archivio del team dopo la sua uscita. Contattaci per eliminare l'intero archivio di un team o di uno studio. I contenuti dell'archivio vengono inviati ai modelli di IA solo quando un membro usa una funzione di IA che li legge (ad esempio la memoria del team nella chat IA); non li usiamo per addestrare modelli",
+            ],
           ]
         },
         {

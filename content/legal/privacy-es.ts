@@ -156,7 +156,13 @@ export const legalDoc: LegalDocument = hydrate({
               "Timestamp, request path, status code, IP address",
               "Security, troubleshooting, attack mitigation",
               "Reasonably necessary security maintenance + legal obligation"
-            ]
+            ],
+            [
+                "Sincronización del repositorio del equipo/despacho (Team Vault)",
+                "Notas Markdown, adjuntos y nombres de archivos/carpetas que los miembros colocan en el repositorio del equipo o del despacho; ID de cuenta del autor y hora de cada revisión; bloqueos de carpetas",
+                "Sincronizar el repositorio entre los miembros del equipo, conservar el historial de versiones y permitir revertir, aplicar bloqueos de carpetas",
+                "Necessary to enter into and perform the contract",
+            ],
           ]
         },
         {
@@ -421,7 +427,11 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "Registros del servidor",
               "6 meses (el artículo 21 de la Ley de Ciberseguridad exige no menos de 6 meses)"
-            ]
+            ],
+            [
+                "Sincronización del repositorio del equipo/despacho (Team Vault)",
+                "Se conserva mientras exista el equipo o el despacho; los archivos eliminados y las versiones anteriores se conservan como historial para poder restaurarlos; el contenido escrito por un miembro permanece en el repositorio del equipo cuando ese miembro se va. Contáctenos para eliminar todo el repositorio de un equipo o despacho. El contenido del repositorio solo se envía a modelos de IA cuando un miembro usa una función de IA que lo lee (por ejemplo, la memoria del equipo en el chat de IA); no lo usamos para entrenar modelos",
+            ],
           ]
         },
         {

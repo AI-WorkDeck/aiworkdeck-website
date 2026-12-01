@@ -175,7 +175,13 @@ export const legalDoc: LegalDocument = hydrate({
               "Timestamp, jalur permintaan, kode status, alamat IP, user agent",
               "Menjaga layanan tetap aman, mengurangi serangan, mendiagnosis kerusakan",
               "Kepentingan sah kami dalam mengoperasikan layanan yang aman (Art. 6(1)(f))"
-            ]
+            ],
+            [
+                "Sinkronisasi vault pengetahuan tim/firma (Team Vault)",
+                "Catatan Markdown, lampiran, serta nama file/folder yang dimasukkan anggota ke vault tim atau firma; ID akun penulis dan waktu setiap revisi; penguncian folder",
+                "Menyinkronkan vault antar anggota tim, menyimpan riwayat versi dan memungkinkan pemulihan, menerapkan penguncian folder",
+                "Pelaksanaan kontrak (Art. 6(1)(b))",
+            ],
           ]
         },
         {
@@ -438,7 +444,11 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "Server logs",
               "90 days"
-            ]
+            ],
+            [
+                "Sinkronisasi vault pengetahuan tim/firma (Team Vault)",
+                "Disimpan selama tim atau firma masih ada; file yang dihapus dan versi sebelumnya disimpan sebagai riwayat agar dapat dipulihkan; konten yang ditulis anggota tetap berada di vault tim setelah anggota tersebut keluar. Hubungi kami untuk menghapus seluruh vault tim atau firma. Konten vault dikirim ke model AI hanya ketika anggota menggunakan fitur AI yang membacanya (misalnya memori tim dalam obrolan AI); kami tidak menggunakannya untuk melatih model",
+            ],
           ]
         },
         {

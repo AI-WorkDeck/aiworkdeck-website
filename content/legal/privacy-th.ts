@@ -156,7 +156,13 @@ export const legalDoc: LegalDocument = hydrate({
               "Timestamp, request path, status code, IP address",
               "Security, troubleshooting, attack mitigation",
               "Reasonably necessary security maintenance + legal obligation"
-            ]
+            ],
+            [
+                "การซิงก์คลังความรู้ของทีม/สำนักงาน (Team Vault)",
+                "โน้ต Markdown ไฟล์แนบ และชื่อไฟล์/โฟลเดอร์ที่สมาชิกใส่ไว้ในคลังความรู้ของทีมหรือสำนักงาน; บัญชี ID ของผู้เขียนและเวลาของทุกเวอร์ชัน; สถานะการล็อกโฟลเดอร์",
+                "ซิงก์คลังความรู้ระหว่างสมาชิกทีม เก็บประวัติเวอร์ชันและย้อนกลับได้ และบังคับใช้การล็อกโฟลเดอร์",
+                "Necessary to enter into and perform the contract",
+            ],
           ]
         },
         {
@@ -421,7 +427,11 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "Server logs",
               "6 months (Article 21 of the Cybersecurity Law requires no less than 6 months)"
-            ]
+            ],
+            [
+                "การซิงก์คลังความรู้ของทีม/สำนักงาน (Team Vault)",
+                "เก็บไว้ตราบเท่าที่ทีมหรือสำนักงานยังคงอยู่ ไฟล์ที่ถูกลบและเวอร์ชันก่อนหน้าจะเก็บเป็นประวัติเพื่อให้กู้คืนได้ เนื้อหาที่สมาชิกเขียนยังคงอยู่ในคลังของทีมแม้สมาชิกนั้นออกจากทีม ติดต่อเราเพื่อลบคลังความรู้ทั้งหมดของทีมหรือสำนักงาน เนื้อหาในคลังจะถูกส่งไปยังโมเดล AI เฉพาะเมื่อสมาชิกใช้ฟีเจอร์ AI ที่อ่านเนื้อหานั้น (เช่น หน่วยความจำของทีมในแชต AI) และเราไม่นำไปใช้ฝึกโมเดล",
+            ],
           ]
         },
         {

@@ -175,7 +175,13 @@ export const legalDoc: LegalDocument = hydrate({
               "Data e hora, caminho da requisição, código de status, endereço IP, user agent",
               "Manter o serviço seguro, mitigar ataques e diagnosticar falhas",
               "Nosso interesse legítimo em operar um serviço seguro (Art. 6(1)(f))"
-            ]
+            ],
+            [
+                "Sincronização do repositório da equipe/escritório (Team Vault)",
+                "Notas Markdown, anexos e nomes de arquivos/pastas que os membros colocam no repositório da equipe ou do escritório; ID da conta do autor e horário de cada revisão; bloqueios de pastas",
+                "Sincronizar o repositório entre os membros da equipe, manter o histórico de versões e permitir reverter, aplicar bloqueios de pastas",
+                "Execução de contrato (Art. 6(1)(b))",
+            ],
           ]
         },
         {
@@ -438,7 +444,11 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "Server logs",
               "90 days"
-            ]
+            ],
+            [
+                "Sincronização do repositório da equipe/escritório (Team Vault)",
+                "Mantido enquanto a equipe ou o escritório existir; arquivos excluídos e versões anteriores são mantidos como histórico para que possam ser restaurados; o conteúdo escrito por um membro permanece no repositório da equipe após sua saída. Entre em contato para excluir todo o repositório de uma equipe ou escritório. O conteúdo do repositório só é enviado a modelos de IA quando um membro usa um recurso de IA que o lê (por exemplo, a memória da equipe no chat de IA); não o usamos para treinar modelos",
+            ],
           ]
         },
         {

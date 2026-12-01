@@ -7,6 +7,7 @@ import { resolveRequestLocale } from './api-locale';
 import { findUserById, isDeletedUser } from './users';
 import { readJsonBody } from './team-http';
 import { TeamError } from './team';
+import { VAULT_TEXT_MAX_BYTES } from './vault';
 import { memorySpaces, listMemoryFiles, searchMemoryFiles, readMemoryFile, writeMemoryFile, deleteMemoryFile } from './shared-memory';
 
 export type MemoryRouteContext = { params: Promise<{ operation: string }> };
@@ -44,7 +45,7 @@ export async function handleMemory(request: NextRequest, context: MemoryRouteCon
                 } });
             } else throw new TeamError(404, 'not_found');
         } else if (operation === 'file' && request.method === 'PUT') {
-            const body = await readJsonBody(request, 256 * 1024);
+            const body = await readJsonBody(request, 2 * VAULT_TEXT_MAX_BYTES + 64 * 1024);
             if (!body || typeof body !== 'object' || Array.isArray(body)) throw new TeamError(400, 'bad_request');
             data = writeMemoryFile(user.id, body as Record<string, unknown>);
         } else if (operation === 'file' && request.method === 'DELETE') {

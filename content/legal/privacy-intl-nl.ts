@@ -175,7 +175,13 @@ export const legalDoc: LegalDocument = hydrate({
               "Timestamp, request path, status code, IP address, user agent",
               "Keep the service secure, mitigate attacks, diagnose faults",
               "Our legitimate interest in operating a secure service (Art. 6(1)(f))"
-            ]
+            ],
+            [
+                "Synchronisatie van de kennisopslag van team/kantoor (Team Vault)",
+                "Markdown-notities, bijlagen en bestands-/mapnamen die leden in de opslag van het team of kantoor plaatsen; account-ID van de auteur en tijdstip van elke revisie; mapvergrendelingen",
+                "De opslag synchroniseren tussen teamleden, versiegeschiedenis bewaren en terugzetten mogelijk maken, mapvergrendelingen afdwingen",
+                "Performance of a contract (Art. 6(1)(b))",
+            ],
           ]
         },
         {
@@ -438,7 +444,11 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "Server logs",
               "90 days"
-            ]
+            ],
+            [
+                "Synchronisatie van de kennisopslag van team/kantoor (Team Vault)",
+                "Bewaard zolang het team of kantoor bestaat; verwijderde bestanden en eerdere versies blijven als geschiedenis bewaard zodat ze kunnen worden hersteld; inhoud die een lid schreef blijft na diens vertrek in de teamopslag. Neem contact met ons op om de volledige opslag van een team of kantoor te verwijderen. Opslaginhoud wordt alleen naar AI-modellen gestuurd wanneer een lid een AI-functie gebruikt die deze leest (bijvoorbeeld het teamgeheugen in de AI-chat); wij gebruiken deze niet om modellen te trainen",
+            ],
           ]
         },
         {
