@@ -220,7 +220,8 @@ let teamId = '';
     assert.strictEqual(view.members.length, 1);
     assert.strictEqual(view.members[0].displayName, '所长');
     assert.deepStrictEqual(view.pendingInvites, []);
-    ok('GET /team → { team, myRole, members[], pendingInvites[] }');
+    assert.strictEqual(view.team.workloadBoardEnabled, false, '看板开关默认关（dev-board#1890）');
+    ok('GET /team → { team, myRole, members[], pendingInvites[] }，team.workloadBoardEnabled 默认 false');
 
     await expectErr(
         await teamRoute.POST(jreq('/api/account/team', keys.owner, 'POST', { name: '第二家' })),
@@ -469,6 +470,49 @@ console.log('\n[4] usage 幂等 upsert / 上限 / 项目名默认上云');
 const db = getDb();
 const postUsage = async (key: string, payload: unknown) =>
     usageRoute.POST(jreq('/api/account/team/usage', key, 'POST', payload));
+const patchTeam = async (key: string, body: unknown) =>
+    teamRoute.PATCH(jreq('/api/account/team', key, 'PATCH', body));
+{
+    // 看板开关（dev-board#1890）：未入所团队由本队 OWNER/ADMIN 决定，关着时服务端拒收上报。
+    await expectErr(
+        await postUsage(keys.owner, { date: D0, aiTurns: 1 }),
+        403,
+        'workload_board_off',
+        '看板没开就上报'
+    );
+    assert.strictEqual(
+        (db.prepare('SELECT COUNT(*) n FROM team_usage_daily').get() as { n: number }).n,
+        0,
+        '被拒的上报一行都不该落库'
+    );
+    ok('看板关着 → POST /usage 403 workload_board_off，不落库');
+
+    await expectErr(
+        await patchTeam(keys.member, { workloadBoardEnabled: true }),
+        403,
+        'forbidden',
+        'MEMBER 开看板'
+    );
+    await expectErr(
+        await patchTeam(keys.owner, { name: '不该被改', workloadBoardEnabled: 'yes' }),
+        400,
+        'bad_workloadBoardEnabled',
+        '非布尔的看板开关'
+    );
+    const unchanged = await read(await teamRoute.GET(req('/api/account/team', keys.owner)), 200, 'GET /team');
+    assert.strictEqual(unchanged.team.name, '测试律所', '被拒的 PATCH 不该把同一次带的改名写进去');
+    ok('PATCH /team 看板开关：MEMBER 403，非布尔 400 且整个请求不生效');
+
+    const opened = await read(
+        await patchTeam(keys.owner, { workloadBoardEnabled: true }),
+        200,
+        'OWNER 开看板'
+    );
+    assert.strictEqual(opened.team.workloadBoardEnabled, true);
+    const memberSees = await read(await teamRoute.GET(req('/api/account/team', keys.member)), 200, 'GET /team');
+    assert.strictEqual(memberSees.team.workloadBoardEnabled, true, '成员的 GET /team 也拿到算好的开关');
+    ok('未入所团队：OWNER 可打开看板，GET /team 对全队回 workloadBoardEnabled=true');
+}
 {
     // 第一版：故意超上限、带项目名、两个项目
     const first = await read(
@@ -1192,6 +1236,72 @@ let subTeamId = '';
 }
 
 // ===========================================================================
+console.log('\n[11b] 律所级看板开关（dev-board#1890）');
+// ===========================================================================
+const patchFirm = async (key: string, body: unknown) =>
+    firmRoute.PATCH(jreq('/api/account/team/firm', key, 'PATCH', body));
+{
+    // 总部团队入所前自己的开关是开的（[4]），入所后改由律所开关决定，律所默认关
+    const headView = await read(await teamRoute.GET(req('/api/account/team', keys.owner)), 200, 'GET /team');
+    assert.strictEqual(headView.team.workloadBoardEnabled, false, '入所后看律所的开关，不看本队的');
+    await expectErr(
+        await postUsage(keys.admin, { date: D0, aiTurns: 1 }),
+        403,
+        'workload_board_off',
+        '律所没开时上报'
+    );
+    ok('入所团队：GET /team 回律所开关（默认关），上报 403 workload_board_off');
+
+    await expectErr(
+        await patchTeam(keys.owner, { workloadBoardEnabled: true }),
+        409,
+        'firm_managed',
+        '入所团队改本队开关'
+    );
+    await expectErr(
+        await patchTeam(keys.nophone, { workloadBoardEnabled: false }),
+        409,
+        'firm_managed',
+        '子团队改本队开关'
+    );
+    ok('入所团队 PATCH /team {workloadBoardEnabled} → 409 firm_managed');
+
+    await expectErr(
+        await patchFirm(keys.nophone, { workloadBoardEnabled: true }),
+        403,
+        'forbidden',
+        '子团队 OWNER 开律所看板'
+    );
+    await expectErr(
+        await patchFirm(keys.member, { workloadBoardEnabled: true }),
+        403,
+        'forbidden',
+        '总部 MEMBER 开律所看板'
+    );
+    await expectErr(
+        await patchFirm(keys.owner, { workloadBoardEnabled: 1 }),
+        400,
+        'bad_workloadBoardEnabled',
+        '非布尔的律所看板开关'
+    );
+    const stillOff = await read(await teamRoute.GET(req('/api/account/team', keys.nophone)), 200, 'GET /team');
+    assert.strictEqual(stillOff.team.workloadBoardEnabled, false);
+    ok('PATCH /team/firm 看板开关：子团队 OWNER 403、总部 MEMBER 403、非布尔 400');
+
+    const opened = await read(
+        await patchFirm(keys.admin, { workloadBoardEnabled: true }),
+        200,
+        '总部 ADMIN 开律所看板'
+    );
+    assert.strictEqual(opened.firm.workloadBoardEnabled, true);
+    for (const key of [keys.owner, keys.member, keys.nophone]) {
+        const v = await read(await teamRoute.GET(req('/api/account/team', key)), 200, 'GET /team');
+        assert.strictEqual(v.team.workloadBoardEnabled, true, '律所开关对所内每个团队、每个人都生效');
+    }
+    ok('总部 ADMIN 打开律所看板 → 所内各团队 GET /team 都回 true');
+}
+
+// ===========================================================================
 console.log('\n[12] 退出律所与「总部不可退」');
 // ===========================================================================
 const leaveFirm = async (key: string, target: string) =>
@@ -1315,9 +1425,74 @@ console.log('\n[13] summary 的 scope=firm 三种视角');
     );
     ok('未入所的团队请求 scope=firm → 404 no_firm');
 
+    await expectErr(
+        await patchFirm(lateKey, { workloadBoardEnabled: true }),
+        404,
+        'no_firm',
+        '未入所改律所开关'
+    );
+    ok('未入所的团队 PATCH /team/firm {workloadBoardEnabled} → 404 no_firm');
+
     const bogus = await sum(keys.owner, 'range=7&scope=whatever');
     assert.strictEqual(bogus.scope, 'team', '非法 scope 回落到 team');
     ok('非法 scope → 回落 team（展示选项不报错）');
+}
+
+// ===========================================================================
+console.log('\n[13b] 看板关掉：旧数据保留但不展示，再打开照常（dev-board#1890）');
+// ===========================================================================
+{
+    const sum = async (key: string, query: string) =>
+        read(
+            await summaryRoute.GET(req(`/api/account/team/summary?${query}`, key)),
+            200,
+            `summary ${query}`
+        );
+    const before = await sum(keys.owner, 'range=7&scope=firm');
+    const beforeTeam = await sum(keys.owner, 'range=7&scope=team');
+    assert.ok(before.kpi.activeMinutes > 0, '前提：关之前看板上有工时');
+    const stored = () =>
+        (db.prepare('SELECT COUNT(*) n FROM team_usage_daily').get() as { n: number }).n +
+        (db.prepare('SELECT COUNT(*) n FROM team_project_daily').get() as { n: number }).n;
+    const storedBefore = stored();
+
+    await read(await patchFirm(keys.owner, { workloadBoardEnabled: false }), 200, '总部 OWNER 关律所看板');
+
+    for (const [key, query] of [
+        [keys.owner, 'range=7&scope=firm'],
+        [keys.owner, 'range=7&scope=team'],
+        [keys.nophone, 'range=7&scope=firm'],
+        [keys.member, 'range=30&scope=team'],
+    ] as const) {
+        const s = await sum(key, query);
+        assert.strictEqual(s.kpi.activeMinutes, 0, `${query}：关着时不出工时`);
+        assert.strictEqual(s.kpi.aiTurns, 0, `${query}：关着时不出任何上报数据`);
+        assert.strictEqual(s.kpi.activeMembers, 0);
+        assert.deepStrictEqual(s.daily, []);
+        assert.deepStrictEqual(s.projects, []);
+        assert.ok(s.members.length > 0, `${query}：名册照常`);
+        for (const m of s.members) {
+            assert.deepStrictEqual(m.daily, [], `${query}：members[].daily 为空`);
+            assert.strictEqual(m.activeMinutes, 0);
+            assert.strictEqual(m.currentProject, null);
+        }
+        for (const t of s.teams ?? []) assert.strictEqual(t.activeMinutes, 0, 'teams[] 也不出工时');
+    }
+    ok('看板关 → summary（team/firm，管理者/子团队/MEMBER）不出工时与任何上报数据，名册照常');
+
+    await expectErr(
+        await postUsage(keys.admin, { date: D0, aiTurns: 1 }),
+        403,
+        'workload_board_off',
+        '关掉后上报'
+    );
+    assert.strictEqual(stored(), storedBefore, '关掉看板不删旧数据，被拒的上报也不落库');
+    ok('看板关 → 上报 403，库里旧数据一行不少');
+
+    await read(await patchFirm(keys.owner, { workloadBoardEnabled: true }), 200, '重新打开');
+    assert.deepStrictEqual(await sum(keys.owner, 'range=7&scope=firm'), before, '重新打开后全所 summary 与关之前一致');
+    assert.deepStrictEqual(await sum(keys.owner, 'range=7&scope=team'), beforeTeam, '本队 summary 也一致');
+    ok('看板重新打开 → 旧数据原样回到 summary');
 }
 
 // ===========================================================================

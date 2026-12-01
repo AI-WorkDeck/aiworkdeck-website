@@ -650,12 +650,12 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 |---|---|---|---|
 | GET | `/api/account/team` | 任意 | 有团队：`{ team, myAccountId, myRole, joinCode?, members[], pendingInvites[], firm }`；无团队：`{ team: null, invites[] }`（发给我手机号的邀请） |
 | POST | `/api/account/team` | 无团队者，已绑手机号 | `{ name }` → `{ team }`，创建者为 OWNER |
-| PATCH | `/api/account/team` | OWNER/ADMIN | `{ name?, shareProjectNames? }` → `{ team }` |
+| PATCH | `/api/account/team` | OWNER/ADMIN | `{ name?, shareProjectNames?, workloadBoardEnabled? }` → `{ team }`；入所团队带 `workloadBoardEnabled` 409 `firm_managed` |
 | POST | `/api/account/team/join` | 无团队者，已绑手机号 | `{ code }` → `{ team }`，按团队邀请码加入（角色一律 MEMBER） |
 | POST | `/api/account/team/join-code/regenerate` | OWNER/ADMIN | → `{ joinCode }`，旧码立即失效 |
 | POST | `/api/account/team/firm` | 团队 OWNER 且本队未入所 | `{ name }` → `{ firm }`，本团队成为总部团队 |
 | POST | `/api/account/team/firm/join` | 团队 OWNER 且本队未入所 | `{ code }` → `{ firm }`，团队并入律所 |
-| PATCH | `/api/account/team/firm` | 总部 OWNER/ADMIN | `{ name? }` → `{ firm }` |
+| PATCH | `/api/account/team/firm` | 总部 OWNER/ADMIN | `{ name?, workloadBoardEnabled? }` → `{ firm }` |
 | POST | `/api/account/team/firm/join-code/regenerate` | 总部 OWNER/ADMIN | → `{ joinCode }` |
 | DELETE | `/api/account/team/firm/teams/{teamId}` | 总部 OWNER/ADMIN，或该团队 OWNER 自退 | → `{ ok: true }`；**总部团队不可退出** |
 | POST | `/api/account/team/invites` | OWNER/ADMIN | `{ phone, role }` → `{ invite }`，7 天有效 |
@@ -667,10 +667,11 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 | GET | `/api/account/team/summary?range=7\|30\|90&scope=team\|firm` | 团队成员 | 见下；`scope` 缺省 `team` |
 | PUT | `/api/account/team/projects/{projectKey}/alias` | OWNER/ADMIN | `{ label }` → `{ ok: true }` |
 
-`team` = `{ id, name, ownerAccountId, shareProjectNames, firmId, createdAt }`（`firmId` 未入所为 null）；
+`team` = `{ id, name, ownerAccountId, shareProjectNames, firmId, createdAt, workloadBoardEnabled }`（`firmId` 未入所为 null；
+`workloadBoardEnabled` 是算好的看板开关：入所 = 律所的开关，未入所 = 本团队的开关，默认 false）；
 `members[]` = `{ accountId, displayName, role, title, joinedAt }`（`title` 职务，未设为 null）；
 `invite` / `pendingInvites[]` / `invites[]` = `{ id, teamId, teamName, phone, role, createdAt, expiresAt }`；
-`firm` = `null` 或 `{ id, name, headTeamId, isHead, joinCode?, teams[] }`，
+`firm` = `null` 或 `{ id, name, headTeamId, isHead, joinCode?, teams[] }`（`PATCH`/`POST` 回的 `firm` 另带 `workloadBoardEnabled`），
 `teams[]` = `{ id, name, memberCount, isHead }`（总部排在最前）。
 
 **两个 `joinCode` 都是凭据，按角色缺字段而不是给 null**（客户端用「有没有这个字段」判要不要
@@ -716,6 +717,10 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
   非字符串或超长 400 `bad_title`。同一请求带 `role` 与 `title` 时在同一事务里处理，任一步被拒整体回滚。
 - 上报体可带 `unassignedTasks`（非负整数）：上报时刻本人名下项目里未完成且未分派的事项数，是快照不是当天历史值；
   只有计数，不含事项标题。
+- **团队工作量看板开关（dev-board#1890，默认关）**：入所团队由律所开关决定（总部 OWNER/ADMIN 经 `PATCH /team/firm`），
+  未入所团队由本队开关决定（OWNER/ADMIN 经 `PATCH /team`）。开关关时 `POST /usage` 403 `workload_board_off`，
+  `summary` 不读任何上报数据（KPI/`daily`/`members[].daily`/`projects` 全为 0 或空，名册照常）；
+  已存的数据不删，重新打开后照常展示。
 - 上报幂等：主键 `(accountId, date)`，同日重传整天覆盖，项目明细**整天替换**（重传里少掉的项目行会消失）。
 - 上报限制：body ≤ 64KB（超出 413 `payload_too_large`）、同 accountId 每分钟 ≤ 10 次
   （超出 429 `rate_limited`，进程内计数）、`activeMinutes` 超 16 小时截断而不是拒收。
@@ -739,10 +744,10 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 - 用码加入一律是 **MEMBER**：码是公开传播的，凭一个码就能当管理员的团队没法要。
 - 用码加入/并入时**先判「我已经有队/有所了」再判码对不对**：反过来的话，已经在队里的人
   拿一堆码来试，能靠 404/409 的差别把哪些码有效摸出来。
-- 错误码：401 `unauthorized`；403 `forbidden` / `phone_required` / `owner_cannot_leave` / `head_cannot_leave`；
+- 错误码：401 `unauthorized`；403 `forbidden` / `phone_required` / `owner_cannot_leave` / `head_cannot_leave` / `workload_board_off`；
   404 `no_team` / `no_firm` / `bad_code` / `member_not_found` / `invite_not_found` / `team_not_found`；
-  409 `already_in_team` / `already_in_firm` / `invite_accepted` / `invite_expired`；
-  400 `bad_request` / `bad_name` / `bad_role` / `bad_title` / `bad_phone` / `bad_date` / `bad_shareProjectNames`；
+  409 `already_in_team` / `already_in_firm` / `invite_accepted` / `invite_expired` / `firm_managed`；
+  400 `bad_request` / `bad_name` / `bad_role` / `bad_title` / `bad_phone` / `bad_date` / `bad_shareProjectNames` / `bad_workloadBoardEnabled`；
   413 `payload_too_large`；429 `rate_limited`。**服务端故障照常 5xx**，不要降级成 4xx——
   桌面端把 4xx 判为「凭据/请求明确有问题」。
 

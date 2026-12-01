@@ -1871,6 +1871,20 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       d.exec('CREATE TABLE IF NOT EXISTS or_usage_snapshot (keyId INTEGER NOT NULL, readAt TEXT NOT NULL, usageUsd REAL NOT NULL, PRIMARY KEY (keyId, readAt));');
     },
   },
+  {
+    // dev-board#1890 part 2: workload board opt-in. A team in a firm follows firm.workload_board_enabled,
+    // a team outside a firm its own team.workload_board_enabled. Off by default; while off, uploads are
+    // refused and stored ones are hidden (not deleted).
+    version: 57,
+    up(d) {
+      for (const table of ['firm', 'team']) {
+        const cols = (d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map(c => c.name);
+        if (!cols.includes('workload_board_enabled')) {
+          d.exec(`ALTER TABLE ${table} ADD COLUMN workload_board_enabled INTEGER NOT NULL DEFAULT 0;`);
+        }
+      }
+    },
+  },
 ];
 
 function migrate(d: Database.Database) {

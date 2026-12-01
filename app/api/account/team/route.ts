@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
  *
  * GET   我的团队；无团队时返回 { team: null, invites: [] }（我手机号收到的邀请）
  * POST  创建团队（创建者为 OWNER，已有团队 409）
- * PATCH 改团队名 / 是否共享项目名（OWNER/ADMIN）
+ * PATCH 改团队名 / 是否共享项目名 / 看板开关（OWNER/ADMIN；入所团队改看板开关 409 firm_managed）
  */
 export async function GET(request: NextRequest) {
     const lang = resolveRequestLocale(request);
@@ -31,6 +31,7 @@ export async function PATCH(request: NextRequest) {
         const body = (await readJsonBody(request)) as {
             name?: unknown;
             shareProjectNames?: unknown;
+            workloadBoardEnabled?: unknown;
         };
         return { team: updateTeam(user.id, body) };
     });

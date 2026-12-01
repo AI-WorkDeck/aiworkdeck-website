@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
  * 这里不再单开一个 GET：客户端要么两个都要、要么一个都不要，分两次拉只会更容易不一致。
  *
  * POST  创建律所（团队 OWNER 且本队未入所），本团队成为总部团队
- * PATCH 改所名（总部 OWNER/ADMIN）
+ * PATCH 改所名 / 看板开关 workloadBoardEnabled（总部 OWNER/ADMIN）
  */
 export async function POST(request: NextRequest) {
     return withTeamAuth(request, async user => {
@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
     return withTeamAuth(request, async user => {
-        const body = (await readJsonBody(request)) as { name?: unknown };
+        const body = (await readJsonBody(request)) as { name?: unknown; workloadBoardEnabled?: unknown };
         return { firm: updateFirm(user.id, body) };
     });
 }

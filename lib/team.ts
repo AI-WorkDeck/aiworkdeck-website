@@ -53,6 +53,8 @@ export interface Firm {
     id: string;
     name: string;
     headTeamId: string;
+    /** 律所级看板开关（dev-board#1890）：所内所有团队都跟它走。 */
+    workloadBoardEnabled: boolean;
     createdAt: string;
 }
 
@@ -138,6 +140,7 @@ interface FirmRow {
     name: string;
     headTeamId: string;
     joinCode: string;
+    workload_board_enabled: number;
     createdAt: string;
 }
 interface MemberRow {
@@ -173,7 +176,13 @@ function rowToTeam(r: TeamRow): Team {
 }
 
 function rowToFirm(r: FirmRow): Firm {
-    return { id: r.id, name: r.name, headTeamId: r.headTeamId, createdAt: r.createdAt };
+    return {
+        id: r.id,
+        name: r.name,
+        headTeamId: r.headTeamId,
+        workloadBoardEnabled: r.workload_board_enabled === 1,
+        createdAt: r.createdAt,
+    };
 }
 
 function rowToMember(r: MemberRow): TeamMember {
@@ -240,6 +249,27 @@ function isFirmAdminRole(team: Team | null, role: string): boolean {
 export function getTeam(teamId: string): Team | null {
     const row = getDb().prepare('SELECT * FROM team WHERE id = ?').get(teamId) as TeamRow | undefined;
     return row ? rowToTeam(row) : null;
+}
+
+/**
+ * 团队工作量看板是否开启（dev-board#1890）：入所团队看律所的开关，未入所看本团队的开关，默认关。
+ * 关着时拒收上报、summary 不出任何上报数据；已存的数据不删，再打开就重新可见。
+ */
+export function isWorkloadBoardEnabled(teamId: string): boolean {
+    const row = getDb()
+        .prepare(
+            `SELECT COALESCE(f.workload_board_enabled, t.workload_board_enabled) AS enabled
+               FROM team t LEFT JOIN firm f ON f.id = t.firmId WHERE t.id = ?`
+        )
+        .get(teamId) as { enabled: number } | undefined;
+    return row?.enabled === 1;
+}
+
+/** 下发给客户端的团队对象：多一个算好的 `workloadBoardEnabled`。 */
+export type TeamView = Team & { workloadBoardEnabled: boolean };
+
+function toTeamView(team: Team): TeamView {
+    return { ...team, workloadBoardEnabled: isWorkloadBoardEnabled(team.id) };
 }
 
 export function getFirm(firmId: string): Firm | null {
@@ -426,10 +456,18 @@ export function createTeam(user: User, rawName: unknown): Team {
 
 export function updateTeam(
     accountId: string,
-    patch: { name?: unknown; shareProjectNames?: unknown }
-): Team {
+    patch: { name?: unknown; shareProjectNames?: unknown; workloadBoardEnabled?: unknown }
+): TeamView {
     const me = requireManager(accountId);
     const db = getDb();
+    // 看板开关先校验再落任何字段：被拒的请求不该把同一次带的改名写进去。
+    if (patch.workloadBoardEnabled !== undefined) {
+        if (typeof patch.workloadBoardEnabled !== 'boolean') {
+            throw new TeamError(400, 'bad_workloadBoardEnabled');
+        }
+        // 入所团队由律所开关决定（PATCH /team/firm），本队的开关不起作用，改了只会误导人。
+        if (getTeam(me.teamId)?.firmId) throw new TeamError(409, 'firm_managed');
+    }
     if (patch.name !== undefined) {
         db.prepare('UPDATE team SET name = ? WHERE id = ?').run(
             cleanName(patch.name, 'name', TEAM_NAME_MAX),
@@ -445,9 +483,15 @@ export function updateTeam(
             me.teamId
         );
     }
+    if (patch.workloadBoardEnabled !== undefined) {
+        db.prepare('UPDATE team SET workload_board_enabled = ? WHERE id = ?').run(
+            patch.workloadBoardEnabled ? 1 : 0,
+            me.teamId
+        );
+    }
     const team = getTeam(me.teamId);
     if (!team) throw new TeamError(404, 'no_team');
-    return team;
+    return toTeamView(team);
 }
 
 /* ------------------------------------------------------------------ *
@@ -548,7 +592,7 @@ export interface FirmView {
 
 export type MyTeamView =
     | {
-          team: Team;
+          team: TeamView;
           myAccountId: string;
           myRole: TeamRole;
           /** 团队邀请码，仅 OWNER/ADMIN 有。 */
@@ -655,7 +699,7 @@ export function getMyTeamView(user: User, lang: Locale = siteConfig.defaultLocal
     const team = getTeam(me.teamId);
     if (!team) throw new TeamError(404, 'no_team');
     const view: MyTeamView = {
-        team,
+        team: toTeamView(team),
         myAccountId: user.id,
         myRole: me.role,
         members: toMemberViews(listMembers(me.teamId), lang),
@@ -943,6 +987,7 @@ export function createFirm(accountId: string, rawName: unknown): Firm {
         id: crypto.randomUUID(),
         name,
         headTeamId: me.teamId,
+        workloadBoardEnabled: false,
         createdAt: now,
     };
     const joinCode = generateUniqueJoinCode(firmCodeTaken);
@@ -978,13 +1023,25 @@ export function joinFirmByCode(accountId: string, rawCode: unknown): Firm {
     return rowToFirm(row);
 }
 
-/** 改所名（总部 OWNER/ADMIN）。 */
-export function updateFirm(accountId: string, patch: { name?: unknown }): Firm {
+/** 改所名 / 看板开关（总部 OWNER/ADMIN）。 */
+export function updateFirm(
+    accountId: string,
+    patch: { name?: unknown; workloadBoardEnabled?: unknown }
+): Firm {
     const { firm } = requireFirmManager(accountId);
+    if (patch.workloadBoardEnabled !== undefined && typeof patch.workloadBoardEnabled !== 'boolean') {
+        throw new TeamError(400, 'bad_workloadBoardEnabled');
+    }
     if (patch.name !== undefined) {
         getDb()
             .prepare('UPDATE firm SET name = ? WHERE id = ?')
             .run(cleanName(patch.name, 'name', FIRM_NAME_MAX), firm.id);
+    }
+    // 改名先落：名字不合法会在这之前抛错，开关不会被半截写进去。
+    if (patch.workloadBoardEnabled !== undefined) {
+        getDb()
+            .prepare('UPDATE firm SET workload_board_enabled = ? WHERE id = ?')
+            .run(patch.workloadBoardEnabled ? 1 : 0, firm.id);
     }
     const next = getFirm(firm.id);
     if (!next) throw new TeamError(404, 'no_firm');
@@ -1102,6 +1159,8 @@ export function recordUsage(accountId: string, body: unknown): { date: string; p
     const me = requireMembership(accountId);
     const team = getTeam(me.teamId);
     if (!team) throw new TeamError(404, 'no_team');
+    // 服务端兜底（dev-board#1890）：看板没开就不收，不指望客户端自己守规矩。
+    if (!isWorkloadBoardEnabled(team.id)) throw new TeamError(403, 'workload_board_off');
 
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
         throw new TeamError(400, 'bad_request');
@@ -1348,14 +1407,17 @@ export function summarizeTeam(
     const to = addDaysUtc(todayStr, 1);
     const db = getDb();
     const placeholders = scopeTeamIds.map(() => '?').join(',');
+    // 看板关着时不读任何上报数据（dev-board#1890）：旧数据留在库里但不展示，再打开就回来。
+    // 入所时 scope=team/firm 都看同一个律所开关，所以按我的团队判一次就够。
+    const boardOn = isWorkloadBoardEnabled(myTeam.id);
 
-    const usageRows = db
+    const usageRows = !boardOn ? [] : db
         .prepare(
             `SELECT teamId, accountId, date, payload FROM team_usage_daily
               WHERE teamId IN (${placeholders}) AND date >= ? AND date <= ? ORDER BY date ASC`
         )
         .all(...scopeTeamIds, from, to) as UsageRow[];
-    const projectRows = db
+    const projectRows = !boardOn ? [] : db
         .prepare(
             `SELECT teamId, accountId, date, projectKey, projectLabel, minutes, aiTurns, editActions
                FROM team_project_daily
