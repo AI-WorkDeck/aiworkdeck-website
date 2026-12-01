@@ -156,7 +156,13 @@ export const legalDoc: LegalDocument = hydrate({
               "Timestamp, request path, status code, IP address",
               "Security, troubleshooting, attack mitigation",
               "Reasonably necessary security maintenance + legal obligation"
-            ]
+            ],
+            [
+                "Ekip/büro bilgi kasası (Team Vault) eşitlemesi",
+                "Üyelerin ekip veya büro kasasına koyduğu Markdown notları, ekler ve dosya/klasör adları; her sürümün yazar hesap kimliği ve zamanı; klasör kilitleri",
+                "Kasayı ekip üyeleri arasında eşitlemek, sürüm geçmişini saklamak ve geri almaya izin vermek, klasör kilitlerini uygulamak",
+                "Necessary to enter into and perform the contract",
+            ],
           ]
         },
         {
@@ -421,7 +427,11 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "Server logs",
               "6 months (Article 21 of the Cybersecurity Law requires no less than 6 months)"
-            ]
+            ],
+            [
+                "Ekip/büro bilgi kasası (Team Vault) eşitlemesi",
+                "Ekip veya büro var olduğu sürece saklanır; silinen dosyalar ve önceki sürümler geri yüklenebilmeleri için geçmiş olarak tutulur; bir üyenin yazdığı içerik, üye ayrıldıktan sonra da ekip kasasında kalır. Bir ekibin veya büronun kasasının tamamını silmek için bizimle iletişime geçin. Kasa içeriği yapay zekâ modellerine yalnızca bir üye onu okuyan bir yapay zekâ özelliğini kullandığında (örneğin yapay zekâ sohbetinde ekip belleği) gönderilir; onu model eğitmek için kullanmayız",
+            ],
           ]
         },
         {

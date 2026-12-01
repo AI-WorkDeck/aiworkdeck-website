@@ -175,7 +175,13 @@ export const legalDoc: LegalDocument = hydrate({
               "Timestamp, request path, status code, IP address, user agent",
               "Keep the service secure, mitigate attacks, diagnose faults",
               "Our legitimate interest in operating a secure service (Art. 6(1)(f))"
-            ]
+            ],
+            [
+                "Ekip/büro bilgi kasası (Team Vault) eşitlemesi",
+                "Üyelerin ekip veya büro kasasına koyduğu Markdown notları, ekler ve dosya/klasör adları; her sürümün yazar hesap kimliği ve zamanı; klasör kilitleri",
+                "Kasayı ekip üyeleri arasında eşitlemek, sürüm geçmişini saklamak ve geri almaya izin vermek, klasör kilitlerini uygulamak",
+                "Sözleşmenin ifası (Madde 6(1)(b))",
+            ],
           ]
         },
         {
@@ -438,7 +444,11 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "Server logs",
               "90 days"
-            ]
+            ],
+            [
+                "Ekip/büro bilgi kasası (Team Vault) eşitlemesi",
+                "Ekip veya büro var olduğu sürece saklanır; silinen dosyalar ve önceki sürümler geri yüklenebilmeleri için geçmiş olarak tutulur; bir üyenin yazdığı içerik, üye ayrıldıktan sonra da ekip kasasında kalır. Bir ekibin veya büronun kasasının tamamını silmek için bizimle iletişime geçin. Kasa içeriği yapay zekâ modellerine yalnızca bir üye onu okuyan bir yapay zekâ özelliğini kullandığında (örneğin yapay zekâ sohbetinde ekip belleği) gönderilir; onu model eğitmek için kullanmayız",
+            ],
           ]
         },
         {

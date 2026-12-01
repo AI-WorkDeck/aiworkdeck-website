@@ -206,7 +206,9 @@ export const config = {
         '/api/admin/:path*',
         '/api/community/:path*',
         '/api/transparency/:path*',
-        '/api/account/:path*',
+        // Vault attachments (up to 50 MiB) bypass middleware: Next buffers proxied bodies and truncates them at 10 MB.
+        // No CORS is lost: the plugin CORS here only allows GET/POST, and the upload is a PUT from the desktop backend.
+        '/api/account/((?!vault/attachment$).*)',
         '/api/license/verify-key',
     ],
 };

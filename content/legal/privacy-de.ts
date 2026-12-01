@@ -156,7 +156,13 @@ export const legalDoc: LegalDocument = hydrate({
               "Zeitstempel, Anforderungspfad, Statuscode, IP-Adresse",
               "Sicherheit, Fehlerbehebung, Angriffsabwehr",
               "Angemessen erforderliche Sicherheitswartung + gesetzliche Verpflichtung"
-            ]
+            ],
+            [
+                "Synchronisierung des Team-/Kanzlei-Wissensspeichers (Team Vault)",
+                "Markdown-Notizen, Anhänge sowie Datei- und Ordnernamen, die Mitglieder im Team- oder Kanzleispeicher ablegen; Konto-ID des Autors und Zeitpunkt jeder Revision; Ordnersperren",
+                "Speicher zwischen Teammitgliedern synchronisieren, Versionsverlauf aufbewahren und Wiederherstellung ermöglichen, Ordnersperren durchsetzen",
+                "Erforderlich für den Abschluss und die Durchführung des Vertrags",
+            ],
           ]
         },
         {
@@ -421,7 +427,11 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "Server logs",
               "6 months (Article 21 of the Cybersecurity Law requires no less than 6 months)"
-            ]
+            ],
+            [
+                "Synchronisierung des Team-/Kanzlei-Wissensspeichers (Team Vault)",
+                "Gespeichert, solange das Team oder die Kanzlei besteht; gelöschte Dateien und frühere Versionen bleiben als Verlauf erhalten, damit sie wiederhergestellt werden können; von einem Mitglied verfasste Inhalte bleiben nach dessen Austritt im Teamspeicher. Kontaktieren Sie uns, um den gesamten Speicher eines Teams oder einer Kanzlei zu löschen. Speicherinhalte werden nur dann an KI-Modelle gesendet, wenn ein Mitglied eine KI-Funktion nutzt, die sie liest (zum Beispiel das Team-Gedächtnis im KI-Chat); wir verwenden sie nicht zum Trainieren von Modellen",
+            ],
           ]
         },
         {

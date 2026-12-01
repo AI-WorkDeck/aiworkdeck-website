@@ -1,39 +1,38 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { toBaseLocale, type Locale } from '@/i18n-config';
-import { getDb, withTransaction } from './db';
+import { withTransaction } from './db';
 import { siteConfig } from './site-config';
-import { getMembership, getTeam, getFirm, TeamError } from './team';
+import { TeamError } from './team';
+import {
+    FolderDoc, MEMORY_FOLDER, VaultAccess, VaultError, accessibleVaults, canWrite, deleteFile, ensureVault, folderDoc, folderDocs,
+    hasLiveFile, readTransaction, searchFolderDocs, vaultAccess, vaultPath, vaultReady, writeContent,
+} from './vault';
 
+/**
+ * Team/firm shared memory (doc/shared-memory-contract.md), backed by the Team Vault since
+ * dev-board#1895: memory path `x.md` = vault path `AI Memory/x.md`, memory revision = vault
+ * revision id. Write permission follows the vault rule (every member, unless the folder is locked).
+ * Reads run in deferred transactions; the write lock is taken only for first-time vault/index setup.
+ */
 export interface MemorySpace {
     id: string | null; scope: 'team' | 'firm'; label: string;
     readable: boolean; writable: boolean; available: boolean; reason?: string;
 }
-interface DocumentRow {
-    path: string; content: string; revision: number; updatedAt: string; updatedBy: string; deleted: number;
-}
 const INDEX = 'remember.md';
 const START = '<!-- memory-files:start -->', END = '<!-- memory-files:end -->';
+const full = (file: string) => `${MEMORY_FOLDER}/${file}`;
 
 export function memorySpaces(accountId: string, lang: Locale = siteConfig.defaultLocale): MemorySpace[] {
-    const member = getMembership(accountId);
-    const team = member && getTeam(member.teamId);
-    const firm = team?.firmId ? getFirm(team.firmId) : null;
-    const manager = member?.role === 'OWNER' || member?.role === 'ADMIN';
+    const vaults = accessibleVaults(accountId);
     const isEn = toBaseLocale(lang) === 'en';
-    return [
-        { id: team ? `team:${team.id}` : null, scope: 'team', label: team?.name ?? (isEn ? 'Team' : '团队'),
-            readable: !!team, writable: !!team && manager, available: !!team, ...(!team ? { reason: 'no_team' } : {}) },
-        { id: firm ? `firm:${firm.id}` : null, scope: 'firm', label: firm?.name ?? (isEn ? 'Firm' : '律所'),
-            readable: !!firm, writable: !!firm && manager && firm.headTeamId === team?.id,
-            available: !!firm, ...(!firm ? { reason: 'no_firm' } : {}) },
-    ];
-}
-
-function authorize(accountId: string, raw: unknown, write = false): MemorySpace & { id: string } {
-    const space = memorySpaces(accountId).find(s => s.id === raw && s.available);
-    if (!space?.id || !space.readable || (write && !space.writable)) throw new TeamError(403, 'forbidden');
-    return { ...space, id: space.id };
+    return (['team', 'firm'] as const).map(scope => {
+        const vault = vaults.find(v => v.scope === scope);
+        const fallback = scope === 'team' ? (isEn ? 'Team' : '团队') : (isEn ? 'Firm' : '律所');
+        return vault
+            ? { id: vault.id, scope, label: vault.label, readable: true, writable: canWrite(vault, full(INDEX)), available: true }
+            : { id: null, scope, label: fallback, readable: false, writable: false, available: false, reason: `no_${scope}` };
+    });
 }
 
 export function memoryPath(raw: unknown): string {
@@ -42,93 +41,93 @@ export function memoryPath(raw: unknown): string {
         raw.split('/').some(part => !part || part === '.' || part === '..' || part.trim() !== part)) {
         throw new TeamError(400, 'invalid_memory_path');
     }
+    // Same rules as the vault (no Windows device names, leading/trailing dots, ^ | …), same error code.
+    try { vaultPath(full(raw)); } catch { throw new TeamError(400, 'invalid_memory_path'); }
     return raw;
 }
 
-function row(spaceId: string, file: string): DocumentRow | undefined {
-    return getDb().prepare('SELECT * FROM shared_memory_document WHERE spaceId = ? AND path = ?')
-        .get(spaceId, file) as DocumentRow | undefined;
+/** Keeps the memory contract's error codes when the vault rejects a write. */
+function memoryErrors<T>(fn: () => T): T {
+    try { return fn(); } catch (error) {
+        if (!(error instanceof VaultError)) throw error;
+        if (error.status === 409) throw new TeamError(409, 'memory_revision_conflict');
+        if (error.status === 423) throw new TeamError(403, 'forbidden');
+        if (error.code === 'file_too_large') throw new TeamError(400, 'invalid_memory_content');
+        if (error.code === 'invalid_vault_path') throw new TeamError(400, 'invalid_memory_path');
+        throw error;
+    }
 }
-function save(spaceId: string, file: string, content: string, actor: string, deleted = 0) {
-    getDb().prepare(`INSERT INTO shared_memory_document (spaceId,path,content,revision,updatedAt,updatedBy,deleted)
-        VALUES (?,?,?,1,?,?,?) ON CONFLICT(spaceId,path) DO UPDATE SET
-        content=excluded.content, revision=shared_memory_document.revision+1,
-        updatedAt=excluded.updatedAt, updatedBy=excluded.updatedBy, deleted=excluded.deleted`)
-        .run(spaceId, file, content, new Date().toISOString(), actor, deleted);
+
+/** For writes, inside the write transaction. */
+function open(accountId: string, spaceId: unknown): VaultAccess {
+    const access = vaultAccess(accountId, spaceId);
+    ensureVault(access.id);
+    ensureIndex(access, accountId);
+    return access;
 }
-function ensureIndex(space: MemorySpace & { id: string }, actor: string) {
-    if (!row(space.id, INDEX)) save(space.id, INDEX, `# ${space.label}\n\n${START}\n${END}\n`, actor);
+/** For reads: one-time setup under the write lock only when needed, then a deferred read. */
+function read<T>(accountId: string, spaceId: unknown, fn: (access: VaultAccess) => T): T {
+    const access = vaultAccess(accountId, spaceId);
+    if (!vaultReady(access.id) || !hasLiveFile(access.id, full(INDEX))) withTransaction(() => open(accountId, spaceId));
+    return readTransaction(() => fn(vaultAccess(accountId, spaceId)));
 }
-function visible(document: DocumentRow, space: MemorySpace) {
-    return { path: document.path, title: /^#\s+(.+)$/m.exec(document.content)?.[1] ?? document.path,
-        content: document.content, revision: document.revision, updatedAt: document.updatedAt,
-        writable: space.writable };
+const documents = (access: VaultAccess) => folderDocs(access.id, MEMORY_FOLDER);
+const find = (access: VaultAccess, file: string) => folderDoc(access.id, MEMORY_FOLDER, file);
+/** The index is maintained by the system, so lock checks do not apply to it. */
+const system = (access: VaultAccess): VaultAccess => ({ ...access, admin: true });
+
+function ensureIndex(access: VaultAccess, actor: string) {
+    if (!hasLiveFile(access.id, full(INDEX))) writeContent(system(access), actor, full(INDEX), 0, { kind: 'text', text: `# ${access.label}\n\n${START}\n${END}\n` });
 }
-function rows(spaceId: string): DocumentRow[] {
-    return getDb().prepare('SELECT * FROM shared_memory_document WHERE spaceId = ? AND deleted = 0 ORDER BY path')
-        .all(spaceId) as DocumentRow[];
+function metadata(document: FolderDoc) {
+    return { path: document.path, title: document.title ?? document.path, revision: document.revision, updatedAt: document.updatedAt };
 }
-function refreshIndex(space: MemorySpace & { id: string }, actor: string, removed?: string) {
-    const index = row(space.id, INDEX)!;
+function visible(document: FolderDoc & { content: string }, access: VaultAccess) {
+    return { ...metadata(document), content: document.content, writable: canWrite(access, document.fullPath) };
+}
+function refreshIndex(access: VaultAccess, actor: string, removed?: string) {
+    const index = find(access, INDEX)!;
     let prose = index.content;
     if (removed) prose = prose.replace(/\[([^\]]*)\]\(([^)]+)\)/g, (match, label, target) => {
         let decoded = target;
         try { decoded = decodeURIComponent(target); } catch { /* Leave unrelated malformed links intact. */ }
         return decoded.replace(/^\.\//, '') === removed ? label : match;
     });
-    const links = rows(space.id).filter(d => d.path !== INDEX)
+    const links = documents(access).filter(d => d.fullPath !== index.fullPath)
         .map(d => `- [${d.path}](${d.path.split('/').map(encodeURIComponent).join('/')})`).join('\n');
     const block = `${START}\n${links}${links ? '\n' : ''}${END}`;
     const start = prose.indexOf(START), end = prose.indexOf(END, start);
     const content = start >= 0 && end >= start
         ? prose.slice(0, start) + block + prose.slice(end + END.length)
         : `${prose.trimEnd()}\n\n${block}\n`;
-    if (content !== index.content) save(space.id, INDEX, content, actor);
+    if (content !== index.content) writeContent(system(access), actor, index.fullPath, index.revision, { kind: 'text', text: content });
 }
 
 export function listMemoryFiles(accountId: string, spaceId: unknown) {
-    return withTransaction(() => {
-        const space = authorize(accountId, spaceId);
-        ensureIndex(space, accountId);
-        return rows(space.id).map(d => { const { content, writable, ...metadata } = visible(d, space); void content; void writable; return metadata; });
-    });
+    return read(accountId, spaceId, access => documents(access).map(metadata));
 }
 export function searchMemoryFiles(accountId: string, spaceId: unknown, query: unknown, limit: unknown = '10') {
-    return withTransaction(() => {
-        const space = authorize(accountId, spaceId);
-        if (typeof query !== 'string' || !query.trim()) throw new TeamError(400, 'invalid_memory_query');
-        if (typeof limit !== 'string' || !/^\d+$/.test(limit) || !Number.isSafeInteger(Number(limit)) || Number(limit) < 1)
-            throw new TeamError(400, 'invalid_memory_limit');
-        ensureIndex(space, accountId);
-        const needle = query.toLowerCase();
-        return rows(space.id).filter(d => d.path.toLowerCase().includes(needle) || d.content.toLowerCase().includes(needle))
-            .slice(0, Math.min(Number(limit), 20)).map(d => {
-                const { content, ...metadata } = visible(d, space); void content; return metadata;
-            });
-    });
+    if (typeof query !== 'string' || !query.trim()) { vaultAccess(accountId, spaceId); throw new TeamError(400, 'invalid_memory_query'); }
+    if (typeof limit !== 'string' || !/^\d+$/.test(limit) || !Number.isSafeInteger(Number(limit)) || Number(limit) < 1) {
+        vaultAccess(accountId, spaceId); throw new TeamError(400, 'invalid_memory_limit');
+    }
+    return read(accountId, spaceId, access => searchFolderDocs(access.id, MEMORY_FOLDER, query, Math.min(Number(limit), 20))
+        .map(d => ({ ...metadata(d), writable: canWrite(access, d.fullPath) })));
 }
 export function readMemoryFile(accountId: string, spaceId: unknown, path: unknown) {
-    return withTransaction(() => {
-        const space = authorize(accountId, spaceId);
-        const file = memoryPath(path);
-        ensureIndex(space, accountId);
-        const document = row(space.id, file);
-        if (!document || document.deleted) throw new TeamError(404, 'memory_not_found');
-        return visible(document, space);
+    return read(accountId, spaceId, access => {
+        const document = find(access, memoryPath(path));
+        if (!document) throw new TeamError(404, 'memory_not_found');
+        return visible(document, access);
     });
 }
 export function writeMemoryFile(accountId: string, input: Record<string, unknown>) {
-    return withTransaction(() => {
-        const space = authorize(accountId, input.spaceId, true);
+    return withTransaction(() => memoryErrors(() => {
+        const access = open(accountId, input.spaceId);
         const file = memoryPath(input.path);
-        if (typeof input.content !== 'string' || Buffer.byteLength(input.content, 'utf8') > 128 * 1024)
-            throw new TeamError(400, 'invalid_memory_content');
+        if (typeof input.content !== 'string') throw new TeamError(400, 'invalid_memory_content');
         if (!Number.isSafeInteger(input.expectedRevision) || Number(input.expectedRevision) < 0)
             throw new TeamError(400, 'invalid_revision');
-        ensureIndex(space, accountId);
-        const current = row(space.id, file);
-        if ((current && !current.deleted ? current.revision : 0) !== input.expectedRevision)
-            throw new TeamError(409, 'memory_revision_conflict');
         if (file === INDEX) {
             for (const match of input.content.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
                 const target = match[1];
@@ -137,27 +136,25 @@ export function writeMemoryFile(accountId: string, input: Record<string, unknown
                 try { decoded = decodeURIComponent(target.split('#')[0]).replace(/^\.\//, ''); }
                 catch { throw new TeamError(400, 'invalid_memory_link'); }
                 if (!decoded.endsWith('.md')) continue;
-                const linked = row(space.id, memoryPath(decoded));
-                if (!linked || linked.deleted) throw new TeamError(400, 'memory_link_not_found');
+                if (!find(access, memoryPath(decoded))) throw new TeamError(400, 'memory_link_not_found');
             }
         }
-        save(space.id, file, input.content, accountId);
-        refreshIndex(space, accountId);
-        return visible(row(space.id, file)!, space);
-    });
+        writeContent(access, accountId, full(file), input.expectedRevision, { kind: 'text', text: input.content });
+        refreshIndex(access, accountId);
+        return visible(find(access, file)!, access);
+    }));
 }
 export function deleteMemoryFile(accountId: string, spaceId: unknown, path: unknown, revision: unknown) {
-    return withTransaction(() => {
-        const space = authorize(accountId, spaceId, true);
+    return withTransaction(() => memoryErrors(() => {
+        const access = open(accountId, spaceId);
         const file = memoryPath(path);
         if (file === INDEX) throw new TeamError(400, 'cannot_delete_memory_index');
         if (typeof revision !== 'string' || !/^\d+$/.test(revision) || !Number.isSafeInteger(Number(revision)))
             throw new TeamError(400, 'invalid_revision');
-        const current = row(space.id, file);
-        if (!current || current.deleted) throw new TeamError(404, 'memory_not_found');
-        if (current.revision !== Number(revision)) throw new TeamError(409, 'memory_revision_conflict');
-        save(space.id, file, '', accountId, 1);
-        refreshIndex(space, accountId, file);
+        const current = find(access, file);
+        if (!current) throw new TeamError(404, 'memory_not_found');
+        deleteFile(access, accountId, current.fullPath, Number(revision));
+        refreshIndex(access, accountId, file);
         return { deleted: true };
-    });
+    }));
 }

@@ -156,7 +156,13 @@ export const legalDoc: LegalDocument = hydrate({
               "Timestamp, request path, status code, IP address",
               "Security, troubleshooting, attack mitigation",
               "Reasonably necessary security maintenance + legal obligation"
-            ]
+            ],
+            [
+                "टीम/फ़र्म ज्ञान भंडार (Team Vault) सिंक",
+                "सदस्यों द्वारा टीम या फ़र्म भंडार में रखे गए Markdown नोट्स, अटैचमेंट और फ़ाइल/फ़ोल्डर के नाम; हर संस्करण के लेखक की खाता ID और समय; फ़ोल्डर लॉक",
+                "टीम सदस्यों के बीच भंडार सिंक करना, संस्करण इतिहास रखना और पुनर्स्थापना की सुविधा देना, फ़ोल्डर लॉक लागू करना",
+                "Necessary to enter into and perform the contract",
+            ],
           ]
         },
         {
@@ -421,7 +427,11 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "Server logs",
               "6 months (Article 21 of the Cybersecurity Law requires no less than 6 months)"
-            ]
+            ],
+            [
+                "टीम/फ़र्म ज्ञान भंडार (Team Vault) सिंक",
+                "टीम या फ़र्म के अस्तित्व में रहने तक रखा जाता है; हटाई गई फ़ाइलें और पिछले संस्करण इतिहास के रूप में रखे जाते हैं ताकि उन्हें पुनर्स्थापित किया जा सके; किसी सदस्य द्वारा लिखी गई सामग्री उसके टीम छोड़ने के बाद भी टीम भंडार में रहती है। किसी टीम या फ़र्म का पूरा भंडार हटाने के लिए हमसे संपर्क करें। भंडार की सामग्री AI मॉडल को केवल तब भेजी जाती है जब कोई सदस्य उसे पढ़ने वाली AI सुविधा का उपयोग करता है (उदाहरण के लिए AI चैट में टीम मेमोरी); हम इसका उपयोग मॉडल प्रशिक्षण के लिए नहीं करते",
+            ],
           ]
         },
         {
