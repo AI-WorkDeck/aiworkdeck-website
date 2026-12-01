@@ -1871,6 +1871,49 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       d.exec('CREATE TABLE IF NOT EXISTS or_usage_snapshot (keyId INTEGER NOT NULL, readAt TEXT NOT NULL, usageUsd REAL NOT NULL, PRIMARY KEY (keyId, readAt));');
     },
   },
+  {
+    // Team Vault sync (dev-board#1895, docs/vault-sync.md). 57 is taken by the open PR for dev-board#1890.
+    // IF NOT EXISTS throughout: verify-postpaid / verify-web-ai rewind schema_version and replay migrations.
+    version: 58,
+    up(d) {
+      d.exec(`
+        CREATE TABLE IF NOT EXISTS vault (
+          id TEXT PRIMARY KEY, cursor INTEGER NOT NULL DEFAULT 0, createdAt TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS vault_file (
+          vaultId TEXT NOT NULL, fileId TEXT NOT NULL, path TEXT NOT NULL, pathKey TEXT NOT NULL,
+          headRevisionId INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0,
+          PRIMARY KEY (vaultId, fileId)
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_vault_file_live ON vault_file (vaultId, pathKey) WHERE deleted = 0;
+        CREATE INDEX IF NOT EXISTS idx_vault_file_path ON vault_file (vaultId, pathKey, headRevisionId);
+        CREATE TABLE IF NOT EXISTS vault_revision (
+          id INTEGER PRIMARY KEY AUTOINCREMENT, vaultId TEXT NOT NULL, fileId TEXT NOT NULL,
+          seq INTEGER NOT NULL, parentId INTEGER, op TEXT NOT NULL, path TEXT NOT NULL, prevPath TEXT,
+          kind TEXT NOT NULL, hash TEXT NOT NULL, size INTEGER NOT NULL, authorId TEXT NOT NULL,
+          createdAt TEXT NOT NULL, revertOf INTEGER
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_vault_revision_seq ON vault_revision (vaultId, seq);
+        CREATE INDEX IF NOT EXISTS idx_vault_revision_file ON vault_revision (vaultId, fileId, id);
+        CREATE TABLE IF NOT EXISTS vault_content (
+          vaultId TEXT NOT NULL, hash TEXT NOT NULL, size INTEGER NOT NULL, text TEXT,
+          PRIMARY KEY (vaultId, hash)
+        );
+        CREATE TABLE IF NOT EXISTS vault_lock (
+          vaultId TEXT NOT NULL, folder TEXT NOT NULL, folderKey TEXT NOT NULL, lockedBy TEXT NOT NULL, lockedAt TEXT NOT NULL,
+          PRIMARY KEY (vaultId, folderKey)
+        );
+        CREATE TABLE IF NOT EXISTS vault_idempotency (
+          vaultId TEXT NOT NULL, accountId TEXT NOT NULL, idemKey TEXT NOT NULL, requestHash TEXT NOT NULL,
+          response TEXT NOT NULL, createdAt TEXT NOT NULL,
+          PRIMARY KEY (vaultId, accountId, idemKey)
+        );
+        CREATE TABLE IF NOT EXISTS vault_legacy_import (
+          vaultId TEXT PRIMARY KEY, importedAt TEXT NOT NULL, files INTEGER NOT NULL
+        );
+      `);
+    },
+  },
 ];
 
 function migrate(d: Database.Database) {
