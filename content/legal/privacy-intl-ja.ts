@@ -175,7 +175,13 @@ export const legalDoc: LegalDocument = hydrate({
               "Timestamp, request path, status code, IP address, user agent",
               "Keep the service secure, mitigate attacks, diagnose faults",
               "Our legitimate interest in operating a secure service (Art. 6(1)(f))"
-            ]
+            ],
+            [
+                "チーム/事務所ナレッジベース（Team Vault）の同期",
+                "メンバーがチームまたは事務所のナレッジベースに置いた Markdown ノート、添付ファイル、ファイル名・フォルダ名；各版の作成者アカウント ID と日時；フォルダのロック状態",
+                "チームメンバー間でナレッジベースを同期し、版履歴を保持して復元を可能にし、フォルダのロックを適用するため",
+                "Performance of a contract (Art. 6(1)(b))",
+            ],
           ]
         },
         {
@@ -438,7 +444,11 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "Server logs",
               "90 days"
-            ]
+            ],
+            [
+                "チーム/事務所ナレッジベース（Team Vault）の同期",
+                "チームまたは事務所が存続する間保存します。削除されたファイルと過去の版は復元できるよう履歴として保持します。メンバーが退出しても、そのメンバーが書いた内容はチームのナレッジベースに残ります。チームまたは事務所のナレッジベース全体の削除はお問い合わせください。当社サーバーがナレッジベースの内容を AI モデルに送ることはありません",
+            ],
           ]
         },
         {

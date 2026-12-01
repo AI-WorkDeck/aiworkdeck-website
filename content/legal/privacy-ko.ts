@@ -156,7 +156,13 @@ export const legalDoc: LegalDocument = hydrate({
               "Timestamp, request path, status code, IP address",
               "Security, troubleshooting, attack mitigation",
               "Reasonably necessary security maintenance + legal obligation"
-            ]
+            ],
+            [
+                "팀/로펌 지식 저장소(Team Vault) 동기화",
+                "구성원이 팀 또는 로펌 지식 저장소에 넣은 Markdown 노트, 첨부 파일, 파일·폴더 이름; 각 버전의 작성자 계정 ID와 시각; 폴더 잠금 상태",
+                "팀 구성원 간 지식 저장소 동기화, 버전 기록 보관 및 되돌리기, 폴더 잠금 적용",
+                "Necessary to enter into and perform the contract",
+            ],
           ]
         },
         {
@@ -421,7 +427,11 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "서버 로그",
               "6개월(『사이버보안법』 제21조에 따라 6개월 이상 보관 필요)"
-            ]
+            ],
+            [
+                "팀/로펌 지식 저장소(Team Vault) 동기화",
+                "팀 또는 로펌이 존속하는 동안 보관합니다. 삭제된 파일과 이전 버전은 복원할 수 있도록 기록으로 보관합니다. 구성원이 팀을 떠나도 그가 작성한 내용은 팀 지식 저장소에 남습니다. 팀 또는 로펌 지식 저장소 전체 삭제는 문의해 주십시오. 당사 서버는 지식 저장소 내용을 AI 모델에 보내지 않습니다",
+            ],
           ]
         },
         {

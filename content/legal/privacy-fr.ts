@@ -156,7 +156,13 @@ export const legalDoc: LegalDocument = hydrate({
               "Horodatage, chemin de la requête, code d'état, adresse IP",
               "Sécurité, dépannage, atténuation des attaques",
               "Maintenance de sécurité raisonnablement nécessaire + obligation légale"
-            ]
+            ],
+            [
+                "Synchronisation du coffre de l'équipe/du cabinet (Team Vault)",
+                "Notes Markdown, pièces jointes et noms de fichiers/dossiers que les membres placent dans le coffre de l'équipe ou du cabinet ; identifiant de compte de l'auteur et date de chaque révision ; verrous de dossiers",
+                "Synchroniser le coffre entre les membres, conserver l'historique des versions et permettre la restauration, appliquer les verrous de dossiers",
+                "Necessary to enter into and perform the contract",
+            ],
           ]
         },
         {
@@ -421,7 +427,11 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "Server logs",
               "6 months (Article 21 of the Cybersecurity Law requires no less than 6 months)"
-            ]
+            ],
+            [
+                "Synchronisation du coffre de l'équipe/du cabinet (Team Vault)",
+                "Conservé tant que l'équipe ou le cabinet existe ; les fichiers supprimés et les versions antérieures sont conservés dans l'historique afin de pouvoir être restaurés ; le contenu rédigé par un membre reste dans le coffre de l'équipe après son départ. Contactez-nous pour supprimer l'intégralité du coffre d'une équipe ou d'un cabinet. Nos serveurs n'envoient pas le contenu du coffre aux modèles d'IA",
+            ],
           ]
         },
         {

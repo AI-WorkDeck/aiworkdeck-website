@@ -140,6 +140,12 @@ export const privacyIntlEn: LegalDocument = {
                             'Keep the service secure, mitigate attacks, diagnose faults',
                             'Our legitimate interest in operating a secure service (Art. 6(1)(f))',
                         ],
+                        [
+                            'Team/firm vault (Team Vault) sync',
+                            'Markdown notes, attachments and file/folder names that members put in the team or firm vault; author account ID and time of every revision; folder locks',
+                            'Sync the vault between team members, keep version history and allow reverting, enforce folder locks',
+                            'Performance of a contract (Art. 6(1)(b))',
+                        ],
                     ],
                 },
                 {
@@ -361,6 +367,10 @@ export const privacyIntlEn: LegalDocument = {
                         ],
                         ['Anonymous telemetry', '24 months, then deleted on a rolling basis'],
                         ['Server logs', '90 days'],
+                        [
+                            'Team/firm vault (Team Vault) sync',
+                            'Kept while the team or firm exists; deleted files and earlier versions are kept as history so they can be restored; content a member wrote stays in the team vault after that member leaves. Contact us to delete a whole team or firm vault. Our servers do not send vault content to AI models',
+                        ],
                     ],
                 },
                 {

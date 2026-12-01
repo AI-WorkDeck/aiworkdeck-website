@@ -175,7 +175,13 @@ export const legalDoc: LegalDocument = hydrate({
               "Timestamp, request path, status code, IP address, user agent",
               "Keep the service secure, mitigate attacks, diagnose faults",
               "Our legitimate interest in operating a secure service (Art. 6(1)(f))"
-            ]
+            ],
+            [
+                "مزامنة مستودع المعرفة للفريق/المكتب (Team Vault)",
+                "ملاحظات Markdown والمرفقات وأسماء الملفات والمجلدات التي يضعها الأعضاء في مستودع الفريق أو المكتب؛ معرّف حساب المؤلف ووقت كل نسخة؛ أقفال المجلدات",
+                "مزامنة المستودع بين أعضاء الفريق، والاحتفاظ بسجل النسخ وإتاحة الاستعادة، وتطبيق أقفال المجلدات",
+                "Performance of a contract (Art. 6(1)(b))",
+            ],
           ]
         },
         {
@@ -438,7 +444,11 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "سجلات الخادم",
               "90 يوماً"
-            ]
+            ],
+            [
+                "مزامنة مستودع المعرفة للفريق/المكتب (Team Vault)",
+                "يُحتفظ به طالما بقي الفريق أو المكتب قائمًا؛ تُحفظ الملفات المحذوفة والنسخ السابقة في السجل لإمكان استعادتها؛ يبقى المحتوى الذي كتبه العضو في مستودع الفريق بعد مغادرته. تواصل معنا لحذف مستودع فريق أو مكتب بالكامل. لا ترسل خوادمنا محتوى المستودع إلى نماذج الذكاء الاصطناعي",
+            ],
           ]
         },
         {

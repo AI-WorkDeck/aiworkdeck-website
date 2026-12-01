@@ -175,7 +175,13 @@ export const legalDoc: LegalDocument = hydrate({
               "Timestamp, request path, status code, IP address, user agent",
               "Keep the service secure, mitigate attacks, diagnose faults",
               "Our legitimate interest in operating a secure service (Art. 6(1)(f))"
-            ]
+            ],
+            [
+                "Synchronisierung des Team-/Kanzlei-Wissensspeichers (Team Vault)",
+                "Markdown-Notizen, Anhänge sowie Datei- und Ordnernamen, die Mitglieder im Team- oder Kanzleispeicher ablegen; Konto-ID des Autors und Zeitpunkt jeder Revision; Ordnersperren",
+                "Speicher zwischen Teammitgliedern synchronisieren, Versionsverlauf aufbewahren und Wiederherstellung ermöglichen, Ordnersperren durchsetzen",
+                "Performance of a contract (Art. 6(1)(b))",
+            ],
           ]
         },
         {
@@ -438,7 +444,11 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "Server logs",
               "90 days"
-            ]
+            ],
+            [
+                "Synchronisierung des Team-/Kanzlei-Wissensspeichers (Team Vault)",
+                "Gespeichert, solange das Team oder die Kanzlei besteht; gelöschte Dateien und frühere Versionen bleiben als Verlauf erhalten, damit sie wiederhergestellt werden können; von einem Mitglied verfasste Inhalte bleiben nach dessen Austritt im Teamspeicher. Kontaktieren Sie uns, um den gesamten Speicher eines Teams oder einer Kanzlei zu löschen. Unsere Server senden keine Speicherinhalte an KI-Modelle",
+            ],
           ]
         },
         {
