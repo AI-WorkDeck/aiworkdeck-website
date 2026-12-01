@@ -457,7 +457,7 @@ export const legalDoc: LegalDocument = hydrate({
             ],
             [
                 "Painel de carga de trabalho da equipe (opcional)",
-                "Nada é aceito até que um administrador do escritório (para equipe fora de escritório: um administrador da equipe) ative o painel; ao ativar, os desktops podem enviar até os últimos 30 dias. Desativá-lo oculta os dados, mas os mantém. Mantido enquanto a equipe existir; uma equipe que muda de escritório leva seu histórico, que os administradores da equipe principal desse escritório podem então ver. Entre em contato para excluí-lo",
+                "Nada é aceito até que um administrador do escritório (para equipe fora de escritório: um administrador da equipe) ative o painel; ao ativar, os desktops podem enviar até os últimos 30 dias. Desativá-lo oculta os dados, mas os mantém. Mantido enquanto a equipe existir; uma equipe que muda de escritório leva seu histórico, que os administradores da equipe principal desse escritório podem então ver. Quando um membro exclui a conta, seus dados são anonimizados imediatamente e a equipe mantém apenas totais anônimos; você também pode pedir que os excluamos",
             ],
           ]
         },

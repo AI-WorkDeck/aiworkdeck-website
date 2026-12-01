@@ -379,7 +379,7 @@ export const privacyIntlEn: LegalDocument = {
                         ],
                         [
                             'Team workload board (optional)',
-                            "Nothing is accepted until a firm admin (for a team outside a firm: the team's admin) turns the board on; turning it on lets desktops send up to the last 30 days. Turning it off hides the data but keeps it. Kept while the team exists; a team that moves to another firm takes its history with it, and that firm's head-team admins can then see it. Contact us to have it deleted",
+                            "Nothing is accepted until a firm admin (for a team outside a firm: the team's admin) turns the board on; turning it on lets desktops send up to the last 30 days. Turning it off hides the data but keeps it. Kept while the team exists; a team that moves to another firm takes its history with it, and that firm's head-team admins can then see it. When a member deletes their account, their rows are anonymised immediately, so the team keeps only anonymous totals; you can also ask us to delete them",
                         ],
                     ],
                 },

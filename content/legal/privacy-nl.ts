@@ -440,7 +440,7 @@ export const legalDoc: LegalDocument = hydrate({
             ],
             [
                 "Werklastbord van het team (optioneel)",
-                "Er wordt niets aangenomen tot een kantoorbeheerder (voor een team zonder kantoor: een teambeheerder) het bord aanzet; daarna kunnen desktops tot de laatste 30 dagen nasturen. Uitzetten verbergt de gegevens maar bewaart ze. Bewaard zolang het team bestaat; een team dat naar een ander kantoor gaat neemt zijn geschiedenis mee, die de beheerders van het hoofdteam van dat kantoor dan kunnen zien. Neem contact op om ze te laten verwijderen",
+                "Er wordt niets aangenomen tot een kantoorbeheerder (voor een team zonder kantoor: een teambeheerder) het bord aanzet; daarna kunnen desktops tot de laatste 30 dagen nasturen. Uitzetten verbergt de gegevens maar bewaart ze. Bewaard zolang het team bestaat; een team dat naar een ander kantoor gaat neemt zijn geschiedenis mee, die de beheerders van het hoofdteam van dat kantoor dan kunnen zien. Verwijdert een lid zijn account, dan worden zijn gegevens direct geanonimiseerd en houdt het team alleen anonieme totalen; u kunt ons ook vragen ze te verwijderen",
             ],
           ]
         },
