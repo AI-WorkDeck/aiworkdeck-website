@@ -14,6 +14,18 @@ import {
 } from './types';
 
 /**
+ * 验签之外再核一遍收款方：报文必须是本商户号、且是我们自己的 AppID（Native 用公众号/小程序 AppID，
+ * APP 用开放平台移动应用 AppID）。验签已能挡伪造，这里挡的是配置串号这类事故。
+ * 回调（notify）与主动回查（query）共用这一处，两条入账路径口径一致。
+ */
+function assertOurPayee(data: { mchid?: unknown; appid?: unknown }, message: string): void {
+  const allowedAppIds = [process.env.WXPAY_APPID, process.env.WXPAY_APP_APPID].filter(Boolean);
+  if (data.mchid !== process.env.WXPAY_MCHID || !allowedAppIds.includes(data.appid as string)) {
+    throw new WebhookVerificationError(message);
+  }
+}
+
+/**
  * 微信支付 Native（扫码）适配器。
  *
  * 只 wrap lib/wxpay.ts，不改它：验签、平台证书 / 公钥双模式、回查响应验签
@@ -65,12 +77,7 @@ export const wxpayAdapter: PaymentChannelAdapter = {
     const { resource } = JSON.parse(rawBody);
     const data = decryptNotify(resource.nonce, resource.associated_data, resource.ciphertext);
 
-    // 验签之外再核一遍收款方：回调必须是本商户号、且是我们自己的 AppID（Native 用公众号/小程序 AppID，
-    // APP 用开放平台移动应用 AppID）。验签已能挡伪造，这里挡的是配置串号这类事故。
-    const allowedAppIds = [process.env.WXPAY_APPID, process.env.WXPAY_APP_APPID].filter(Boolean);
-    if (data.mchid !== process.env.WXPAY_MCHID || !allowedAppIds.includes(data.appid)) {
-      throw new WebhookVerificationError('微信支付回调收款方不符');
-    }
+    assertOurPayee(data, '微信支付回调收款方不符');
     if (data.trade_state !== 'SUCCESS') return null;
 
     return {
@@ -88,6 +95,9 @@ export const wxpayAdapter: PaymentChannelAdapter = {
   async queryCharge(outTradeNo: string): Promise<ChannelSettlement | null> {
     // queryOrder 内部已对响应验签，验签失败直接抛错（fail closed）
     const wxOrder = await queryWxOrder(outTradeNo);
+    // 与回调同口径核收款方（dev-board#13）；金额/币种/通道由 settleFromChannel 统一核对
+    assertOurPayee(wxOrder, '微信支付回查收款方不符');
+    if (wxOrder.out_trade_no !== outTradeNo) throw new WebhookVerificationError('微信支付回查订单号不符');
     return {
       channel: 'wxpay',
       outTradeNo,

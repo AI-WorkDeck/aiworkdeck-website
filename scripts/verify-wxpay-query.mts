@@ -30,7 +30,7 @@ fs.writeFileSync(path.join(tmp, 'apiclient_key.pem'), merchant.priv);
 fs.writeFileSync(path.join(tmp, 'pub_key.pem'), wechat.pub);
 const MCHID = '1900000000', PUB_KEY_ID = 'PUB_KEY_ID_0111114077852026041700111649000001';
 Object.assign(process.env, {
-    WXPAY_MCHID: MCHID, WXPAY_APPID: 'wxnativetest00001', WXPAY_SERIAL_NO: 'MERCHANTSERIAL0001', WXPAY_APIV3_KEY: '0'.repeat(32),
+    WXPAY_MCHID: MCHID, WXPAY_APPID: 'wxnativetest00001', WXPAY_APP_APPID: 'wxapptest0000001', WXPAY_SERIAL_NO: 'MERCHANTSERIAL0001', WXPAY_APIV3_KEY: '0'.repeat(32),
     WXPAY_PRIVATE_KEY_PATH: path.join(tmp, 'apiclient_key.pem'),
     WXPAY_PUBLIC_KEY_PATH: path.join(tmp, 'pub_key.pem'), WXPAY_PUBLIC_KEY_ID: PUB_KEY_ID,
 });
@@ -117,6 +117,33 @@ assert.equal(seen.at(-1)!.authorizationValid, true);
 assert.equal(getOrder(outTradeNo)!.status, 'paid', '兜底回查把订单置为已支付');
 assert.equal(getOrder(outTradeNo)!.transactionId, `wx-${outTradeNo}`);
 ok('GET /api/payment/query：pending 订单经回查验签后置 paid（兜底路径可用）');
+
+// ---------- 4. 收款方 / 订单号 / 金额：与回调同口径，对不上一律不结算（dev-board#13 评审） ----------
+const success = (o: string, over: Record<string, unknown> = {}) => JSON.stringify({
+    appid: 'wxnativetest00001', mchid: MCHID, out_trade_no: o, transaction_id: `wx-${o}`, trade_state: 'SUCCESS',
+    amount: { total: 100, payer_total: 100, currency: 'CNY' }, payer: { openid: 'o-fake' }, ...over,
+});
+const viaRoute = async (o: string, over: Record<string, unknown>) => {
+    createOrder({ id: o, outTradeNo: o, description: '回查收款方核对', amount: 100, status: 'pending', kind: 'support', channel: 'wxpay', currency: 'CNY' });
+    respond = () => ({ body: success(o, over) });
+    const res = await queryGET(new NextRequest(`https://www.aiworkdeck.com/api/payment/query?outTradeNo=${o}`));
+    return { status: res.status, order: getOrder(o)! };
+};
+let res = await viaRoute('WXQ-PAYEE-MCH', { mchid: '1999999999' });
+assert.notEqual(res.status, 200); assert.equal(res.order.status, 'pending', '别的商户号的回查结果不能结算');
+ok('回查：收款商户号不符 → 不结算，订单仍 pending');
+res = await viaRoute('WXQ-PAYEE-APP', { appid: 'wxsomeoneelse001' });
+assert.notEqual(res.status, 200); assert.equal(res.order.status, 'pending');
+ok('回查：AppID 不是我们的 → 不结算');
+res = await viaRoute('WXQ-PAYEE-APPAPP', { appid: 'wxapptest0000001' });
+assert.equal(res.status, 200); assert.equal(res.order.status, 'paid', 'APP 支付的开放平台 AppID 同样是我们的');
+ok('回查：APP 通道 AppID（WXPAY_APP_APPID）→ 正常结算');
+res = await viaRoute('WXQ-PAYEE-OTN', { out_trade_no: 'WXQ-SOMETHING-ELSE' });
+assert.notEqual(res.status, 200); assert.equal(res.order.status, 'pending');
+ok('回查：应答订单号与所查订单不符 → 不结算');
+res = await viaRoute('WXQ-AMOUNT', { amount: { total: 99, payer_total: 99, currency: 'CNY' } });
+assert.equal(res.status, 409); assert.equal(res.order.status, 'pending', '金额不符留人工核查');
+ok('回查：金额与订单不符 → 409 待人工核查，订单仍 pending');
 
 const unpaid = 'WXQ-ROUTE-2';
 createOrder({ id: unpaid, outTradeNo: unpaid, description: '回查未支付', amount: 100, status: 'pending', kind: 'support', channel: 'wxpay', currency: 'CNY' });
