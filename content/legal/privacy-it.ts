@@ -440,7 +440,7 @@ export const legalDoc: LegalDocument = hydrate({
             ],
             [
                 "Bacheca del carico di lavoro del team (facoltativa)",
-                "Non viene accettato nulla finché un amministratore dello studio (per un team fuori da uno studio: un amministratore del team) non attiva la bacheca; una volta attivata, le app desktop possono inviare fino agli ultimi 30 giorni. Disattivarla nasconde i dati ma li conserva. Conservati finché il team esiste; un team che passa a un altro studio porta con sé la propria cronologia, che gli amministratori del team principale di quello studio possono vedere. Contattaci per farli eliminare",
+                "Non viene accettato nulla finché un amministratore dello studio (per un team fuori da uno studio: un amministratore del team) non attiva la bacheca; una volta attivata, le app desktop possono inviare fino agli ultimi 30 giorni. Disattivarla nasconde i dati ma li conserva. Conservati finché il team esiste; un team che passa a un altro studio porta con sé la propria cronologia, che gli amministratori del team principale di quello studio possono vedere. Quando un membro elimina il proprio account, i suoi dati vengono anonimizzati subito e il team conserva solo totali anonimi; puoi anche chiederci di eliminarli",
             ],
           ]
         },

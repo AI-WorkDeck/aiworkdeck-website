@@ -440,7 +440,7 @@ export const legalDoc: LegalDocument = hydrate({
             ],
             [
                 "Papan beban kerja pasukan (pilihan)",
-                "Tiada apa yang diterima sehingga pentadbir firma (bagi pasukan di luar firma: pentadbir pasukan) menghidupkan papan; selepas itu desktop boleh menghantar sehingga 30 hari terakhir. Mematikannya menyembunyikan data tetapi menyimpannya. Disimpan selagi pasukan wujud; pasukan yang berpindah ke firma lain membawa sejarahnya, dan pentadbir pasukan ibu pejabat firma itu boleh melihatnya. Hubungi kami untuk memadamnya",
+                "Tiada apa yang diterima sehingga pentadbir firma (bagi pasukan di luar firma: pentadbir pasukan) menghidupkan papan; selepas itu desktop boleh menghantar sehingga 30 hari terakhir. Mematikannya menyembunyikan data tetapi menyimpannya. Disimpan selagi pasukan wujud; pasukan yang berpindah ke firma lain membawa sejarahnya, dan pentadbir pasukan ibu pejabat firma itu boleh melihatnya. Apabila ahli memadam akaunnya, datanya dinyahnamakan serta-merta dan pasukan hanya menyimpan jumlah tanpa nama; anda juga boleh menghubungi kami untuk memadamnya",
             ],
           ]
         },

@@ -457,7 +457,7 @@ export const legalDoc: LegalDocument = hydrate({
             ],
             [
                 "Ekip iş yükü panosu (isteğe bağlı)",
-                "Bir büro yöneticisi (büroya bağlı olmayan ekipte: ekip yöneticisi) panoyu açana kadar hiçbir şey kabul edilmez; açıldığında masaüstleri son 30 güne kadar gönderebilir. Kapatmak verileri gizler ama saklar. Ekip var olduğu sürece saklanır; başka bir büroya geçen ekip geçmişini de götürür ve o büronun merkez ekip yöneticileri bunu görebilir. Silinmesi için bizimle iletişime geçin",
+                "Bir büro yöneticisi (büroya bağlı olmayan ekipte: ekip yöneticisi) panoyu açana kadar hiçbir şey kabul edilmez; açıldığında masaüstleri son 30 güne kadar gönderebilir. Kapatmak verileri gizler ama saklar. Ekip var olduğu sürece saklanır; başka bir büroya geçen ekip geçmişini de götürür ve o büronun merkez ekip yöneticileri bunu görebilir. Bir üye hesabını sildiğinde verileri hemen anonimleştirilir ve ekipte yalnızca anonim toplamlar kalır; silinmeleri için bizimle de iletişime geçebilirsiniz",
             ],
           ]
         },
