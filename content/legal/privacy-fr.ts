@@ -430,7 +430,7 @@ export const legalDoc: LegalDocument = hydrate({
             ],
             [
                 "Synchronisation du coffre de l'équipe/du cabinet (Team Vault)",
-                "Conservé tant que l'équipe ou le cabinet existe ; les fichiers supprimés et les versions antérieures sont conservés dans l'historique afin de pouvoir être restaurés ; le contenu rédigé par un membre reste dans le coffre de l'équipe après son départ. Contactez-nous pour supprimer l'intégralité du coffre d'une équipe ou d'un cabinet. Nos serveurs n'envoient pas le contenu du coffre aux modèles d'IA",
+                "Conservé tant que l'équipe ou le cabinet existe ; les fichiers supprimés et les versions antérieures sont conservés dans l'historique afin de pouvoir être restaurés ; le contenu rédigé par un membre reste dans le coffre de l'équipe après son départ. Contactez-nous pour supprimer l'intégralité du coffre d'une équipe ou d'un cabinet. Le contenu du coffre n'est envoyé aux modèles d'IA que lorsqu'un membre utilise une fonction d'IA qui le lit (par exemple la mémoire d'équipe dans le chat IA) ; nous ne l'utilisons pas pour entraîner des modèles",
             ],
           ]
         },

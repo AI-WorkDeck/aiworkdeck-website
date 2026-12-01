@@ -9,14 +9,22 @@ import { readJsonBody } from './team-http';
 import { isDeletedUser } from './users';
 import {
     VAULT_BINARY_MAX_BYTES, VAULT_PROTOCOL, VAULT_TEXT_MAX_BYTES, VaultAccess, VaultError,
-    accessibleVaults, changes, checkIdempotencyKey, deleteFile, history, idempotent, listLocks, rawRevision,
-    readFile, readRevision, renameFile, revertFile, setLock, tree, vaultAccess, vaultSummary, writeContent,
+    accessibleVaults, changes, checkIdempotencyKey, deleteFile, history, idempotent, listLocks, precheckAttachment, prepareVault,
+    rawRevision, readFile, readRevision, readTransaction, renameFile, revertFile, setLock, tree, vaultAccess, vaultSummary, writeContent,
 } from './vault';
 import { BlobTooLargeError, vaultBlobStore } from './vault-blob-store';
 
 export type VaultRouteContext = { params: Promise<{ operation: string }> };
 
 const JSON_LIMIT = 2 * VAULT_TEXT_MAX_BYTES + 64 * 1024;
+/** Attachment uploads per account per minute (in-process, like the team usage limiter). */
+export const VAULT_UPLOADS_PER_MINUTE = 30;
+const uploadBuckets = new Map<string, { windowStart: number; count: number }>();
+export function allowAttachmentUpload(accountId: string, now = Date.now()): boolean {
+    const bucket = uploadBuckets.get(accountId);
+    if (!bucket || now - bucket.windowStart >= 60_000) { uploadBuckets.set(accountId, { windowStart: now, count: 1 }); return true; }
+    return ++bucket.count <= VAULT_UPLOADS_PER_MINUTE;
+}
 const ok = (data: unknown, replayed = false) => NextResponse.json({ code: 200, data }, {
     headers: { 'Cache-Control': 'no-store', ...(replayed ? { 'Idempotent-Replayed': 'true' } : {}) },
 });
@@ -47,10 +55,15 @@ export async function handleVault(request: NextRequest, context: VaultRouteConte
         const q = request.nextUrl.searchParams;
         const method = request.method;
         if (method === 'GET') {
+            // Reads take no write lock: one-time setup (prepareVault) only when a vault is opened for the first time.
             if (operation === 'vaults') {
-                return ok({ protocol: VAULT_PROTOCOL, vaults: withTransaction(() => accessibleVaults(actor).map(vaultSummary)) });
+                for (const v of accessibleVaults(actor)) prepareVault(v.id);
+                return ok({ protocol: VAULT_PROTOCOL, vaults: readTransaction(() => accessibleVaults(actor).map(vaultSummary)) });
             }
-            const read = <T>(fn: (access: VaultAccess) => T) => withTransaction(() => fn(vaultAccess(actor, q.get('vaultId'))));
+            const read = <T>(fn: (access: VaultAccess) => T) => {
+                prepareVault(vaultAccess(actor, q.get('vaultId')).id);
+                return readTransaction(() => fn(vaultAccess(actor, q.get('vaultId'))));
+            };
             if (operation === 'tree') return ok(read(a => tree(a, q.get('after'), q.get('limit'))));
             if (operation === 'changes') return ok(read(a => changes(a, q.get('since'), q.get('limit'))));
             if (operation === 'file') return ok(read(a => readFile(a, q.get('path'))));
@@ -76,7 +89,16 @@ export async function handleVault(request: NextRequest, context: VaultRouteConte
                 a => writeContent(a, actor, b.path, b.baseRevision, { kind: 'text', text }));
         }
         if (method === 'PUT' && operation === 'attachment') {
-            vaultAccess(actor, q.get('vaultId')); // reject outsiders before reading the body
+            // Everything that can reject the upload is checked before the body is read; the bytes go to a
+            // temp file and reach their content address only after the revision is committed.
+            const vaultId = q.get('vaultId');
+            const access = vaultAccess(actor, vaultId);
+            if (!allowAttachmentUpload(actor)) throw new VaultError(429, 'rate_limited');
+            const declared = request.headers.get('content-length');
+            if (declared === null || !/^\d{1,12}$/.test(declared)) throw new VaultError(411, 'length_required');
+            if (Number(declared) > VAULT_BINARY_MAX_BYTES) throw new VaultError(413, 'file_too_large');
+            prepareVault(access.id);
+            readTransaction(() => precheckAttachment(vaultAccess(actor, vaultId), q.get('path'), q.get('baseRevision'), Number(declared)));
             const store = vaultBlobStore();
             let staged;
             try {
@@ -85,17 +107,20 @@ export async function handleVault(request: NextRequest, context: VaultRouteConte
                 if (error instanceof BlobTooLargeError) throw new VaultError(413, 'file_too_large');
                 throw error;
             }
-            const claimed = request.headers.get('x-content-sha256');
-            if (claimed !== null && claimed.toLowerCase() !== staged.hash) {
-                store.discard(staged.tempPath);
-                throw new VaultError(400, 'hash_mismatch');
+            const { hash, size, tempPath } = staged;
+            let committed = false;
+            try {
+                if (size !== Number(declared)) throw new VaultError(400, 'length_mismatch');
+                const claimed = request.headers.get('x-content-sha256');
+                if (claimed !== null && claimed.toLowerCase() !== hash) throw new VaultError(400, 'hash_mismatch');
+                const response = write(request, actor, vaultId, 'attachment', [q.get('path'), q.get('baseRevision'), hash],
+                    a => writeContent(a, actor, q.get('path'), q.get('baseRevision'), { kind: 'binary', hash, size }));
+                store.commit(access.id, hash, tempPath);
+                committed = true;
+                return response;
+            } finally {
+                if (!committed) store.discard(tempPath);
             }
-            const vaultId = q.get('vaultId')!;
-            // Content-addressed, so committing before the transaction is safe; a failed write leaves an unreferenced blob.
-            store.commit(vaultId, staged.hash, staged.tempPath);
-            const { hash, size } = staged;
-            return write(request, actor, vaultId, 'attachment', [q.get('path'), q.get('baseRevision'), hash],
-                a => writeContent(a, actor, q.get('path'), q.get('baseRevision'), { kind: 'binary', hash, size }));
         }
         if (method === 'POST') {
             const b = await jsonBody(request);

@@ -430,7 +430,7 @@ export const legalDoc: LegalDocument = hydrate({
             ],
             [
                 "Sincronización del repositorio del equipo/despacho (Team Vault)",
-                "Se conserva mientras exista el equipo o el despacho; los archivos eliminados y las versiones anteriores se conservan como historial para poder restaurarlos; el contenido escrito por un miembro permanece en el repositorio del equipo cuando ese miembro se va. Contáctenos para eliminar todo el repositorio de un equipo o despacho. Nuestros servidores no envían el contenido del repositorio a modelos de IA",
+                "Se conserva mientras exista el equipo o el despacho; los archivos eliminados y las versiones anteriores se conservan como historial para poder restaurarlos; el contenido escrito por un miembro permanece en el repositorio del equipo cuando ese miembro se va. Contáctenos para eliminar todo el repositorio de un equipo o despacho. El contenido del repositorio solo se envía a modelos de IA cuando un miembro usa una función de IA que lo lee (por ejemplo, la memoria del equipo en el chat de IA); no lo usamos para entrenar modelos",
             ],
           ]
         },

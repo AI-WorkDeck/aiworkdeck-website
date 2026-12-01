@@ -12,13 +12,14 @@ import path from 'node:path';
 export interface VaultBlobStore {
     /** Streams `body` to a temporary object, hashing it; fails with `too_large` past `maxBytes`. */
     stage(body: AsyncIterable<Uint8Array> | null, maxBytes: number): Promise<{ hash: string; size: number; tempPath: string }>;
-    /** Moves a staged object to its content address (no-op if the same content already exists). */
+    /** Moves a staged object to its content address after the revision committed (drops the temp if the content exists). */
     commit(vaultId: string, hash: string, tempPath: string): void;
     discard(tempPath: string): void;
     read(vaultId: string, hash: string): Buffer;
 }
 
 const HASH = /^[0-9a-f]{64}$/;
+const STALE_TEMP_MS = 60 * 60 * 1000;
 
 export class BlobTooLargeError extends Error {
     constructor() { super('too_large'); }
@@ -34,6 +35,11 @@ export function diskBlobStore(root = process.env.AWD_VAULT_BLOB_DIR || path.join
         async stage(body, maxBytes) {
             const tmpDir = path.join(root, 'tmp');
             fs.mkdirSync(tmpDir, { recursive: true });
+            // Temp files of uploads interrupted by a crash or restart: nothing references them.
+            for (const name of fs.readdirSync(tmpDir)) {
+                const file = path.join(tmpDir, name);
+                try { if (Date.now() - fs.statSync(file).mtimeMs > STALE_TEMP_MS) fs.rmSync(file, { force: true }); } catch { /* raced */ }
+            }
             const tempPath = path.join(tmpDir, crypto.randomUUID());
             const out = fs.openSync(tempPath, 'wx');
             const digest = crypto.createHash('sha256');

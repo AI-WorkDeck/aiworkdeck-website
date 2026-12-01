@@ -430,7 +430,7 @@ export const legalDoc: LegalDocument = hydrate({
             ],
             [
                 "Synchronisierung des Team-/Kanzlei-Wissensspeichers (Team Vault)",
-                "Gespeichert, solange das Team oder die Kanzlei besteht; gelöschte Dateien und frühere Versionen bleiben als Verlauf erhalten, damit sie wiederhergestellt werden können; von einem Mitglied verfasste Inhalte bleiben nach dessen Austritt im Teamspeicher. Kontaktieren Sie uns, um den gesamten Speicher eines Teams oder einer Kanzlei zu löschen. Unsere Server senden keine Speicherinhalte an KI-Modelle",
+                "Gespeichert, solange das Team oder die Kanzlei besteht; gelöschte Dateien und frühere Versionen bleiben als Verlauf erhalten, damit sie wiederhergestellt werden können; von einem Mitglied verfasste Inhalte bleiben nach dessen Austritt im Teamspeicher. Kontaktieren Sie uns, um den gesamten Speicher eines Teams oder einer Kanzlei zu löschen. Speicherinhalte werden nur dann an KI-Modelle gesendet, wenn ein Mitglied eine KI-Funktion nutzt, die sie liest (zum Beispiel das Team-Gedächtnis im KI-Chat); wir verwenden sie nicht zum Trainieren von Modellen",
             ],
           ]
         },

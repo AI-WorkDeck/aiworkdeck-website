@@ -28,7 +28,9 @@ OWNER/ADMIN (firm: head team OWNER/ADMIN) locks the vault folder `AI Memory/`; t
 admins can write and `writable` is `false` for everyone else. Every request rechecks
 membership, including downloads, so revocation is immediate.
 
-Paths are relative `.md` paths, without traversal, control characters or URL syntax.
+Paths are relative `.md` paths, without traversal, control characters or URL syntax. Since dev-board #1895
+they must also satisfy the vault path rules (`docs/vault-sync.md` §3: no Windows device names,
+leading/trailing dots or spaces, `^ | * " `); violations return `400 invalid_memory_path`.
 Content is limited to 2 MiB per document (128 KiB before dev-board #1895). `remember.md` is initialized on first access,
 cannot be deleted, and has an automatically maintained Markdown topic list between
 `memory-files:start` and `memory-files:end` comments. Prose outside the list is preserved.

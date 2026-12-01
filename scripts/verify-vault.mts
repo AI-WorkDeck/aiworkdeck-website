@@ -43,10 +43,15 @@ const T = `team:${head.id}`, F = `firm:${firm.id}`, O = `team:${outsiderTeam.id}
 
 // Legacy shared memory rows, written before any vault access (migration fixtures).
 const legacy = getDb().prepare('INSERT INTO shared_memory_document (spaceId,path,content,revision,updatedAt,updatedBy,deleted) VALUES (?,?,?,?,?,?,?)');
-legacy.run(L, 'remember.md', '# Other\n\n<!-- memory-files:start -->\n- [style.md](style.md)\n<!-- memory-files:end -->\n', 3, '2026-11-01T00:00:00.000Z', 'legacy', 0);
+legacy.run(L, 'remember.md', '# Other\nSee [bad](bad*name.md).\n\n<!-- memory-files:start -->\n- [style.md](style.md)\n<!-- memory-files:end -->\n', 3, '2026-11-01T00:00:00.000Z', 'legacy', 0);
 legacy.run(L, 'style.md', '# Style\nPlain words.', 2, '2026-11-02T00:00:00.000Z', 'legacy', 0);
 legacy.run(L, 'gone.md', '', 4, '2026-11-03T00:00:00.000Z', 'legacy', 1);
 legacy.run(L, 'bad*name.md', 'x', 1, '2026-11-03T00:00:00.000Z', 'legacy', 0);
+legacy.run(L, 'con.md', 'device', 1, '2026-11-03T00:00:00.000Z', 'legacy', 0);
+legacy.run(L, 'aux/x.md', 'device dir', 1, '2026-11-03T00:00:00.000Z', 'legacy', 0);
+legacy.run(L, '.dot..md', 'dots', 1, '2026-11-03T00:00:00.000Z', 'legacy', 0);
+legacy.run(L, 'a^b|c.md', 'pipes', 1, '2026-11-03T00:00:00.000Z', 'legacy', 0);
+legacy.run(L, `${'长'.repeat(90)}.md`, 'long cjk', 1, '2026-11-03T00:00:00.000Z', 'legacy', 0);
 legacy.run(L, 'Case.md', 'upper', 1, '2026-11-03T00:00:00.000Z', 'legacy', 0);
 legacy.run(L, 'case.md', 'lower', 1, '2026-11-03T00:00:00.000Z', 'legacy', 0);
 legacy.run(B, 'branch.md', '# Branch memory', 1, '2026-11-04T00:00:00.000Z', 'branch', 0);
@@ -55,6 +60,7 @@ type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-ex
 async function call(who: string | null, operation: string, method = 'GET', opts: { query?: Record<string, string>; body?: unknown; raw?: BodyInit; headers?: Record<string, string> } = {}) {
     const headers: Record<string, string> = { ...(who ? { authorization: `Bearer ${keys[who]}` } : {}), ...(opts.headers ?? {}) };
     if (opts.body !== undefined) headers['content-type'] = 'application/json';
+    if (Buffer.isBuffer(opts.raw) && !('content-length' in headers)) headers['content-length'] = String(opts.raw.length);
     const req = new NextRequest(`http://localhost/api/account/vault/${operation}?${new URLSearchParams(opts.query ?? {})}`, {
         method, headers, ...(opts.body !== undefined ? { body: JSON.stringify(opts.body) } : {}),
         ...(opts.raw !== undefined ? { body: opts.raw, duplex: 'half' } : {}),
@@ -126,6 +132,8 @@ assert.equal((await put('member', T, 'image.png', 'x', 0)).body.message, 'not_te
 r = await put('member', T, 'big.md', 'x'.repeat(2 * 1024 * 1024 + 1), 0);
 assert.equal(r.status, 413); assert.equal(r.body.message, 'file_too_large');
 assert.equal((await put('member', T, 'exact.md', 'x'.repeat(2 * 1024 * 1024), 0)).status, 200, '2 MiB is allowed');
+assert.equal((await put('member', T, `${'长'.repeat(250)}.md`, 'cjk', 0)).status, 200, 'Segment limit counts characters, not bytes');
+assert.equal((await put('member', T, `${'长'.repeat(253)}.md`, 'cjk', 0)).body.message, 'invalid_vault_path');
 r = await put('member', T, 'Café.md', 'nfc', 0);
 assert.equal(r.body.data.revision.path, 'Café.md'.normalize('NFC'));
 assert.equal((await put('member', T, 'Café.md', 'nfd twin', 0)).status, 409, 'NFD and NFC spellings are one path');
@@ -281,6 +289,33 @@ assert.equal((await json('member', 'attachment', 'PUT', { query: { vaultId: T, p
 r = await json('member', 'attachment', 'PUT', { query: { vaultId: T, path: 'Clients/scan.png', baseRevision: '0' }, raw: png });
 assert.equal(r.status, 409, 'Binary conflict (client keeps a conflict copy)');
 assert.equal((await json('outsider', 'attachment', 'PUT', { query: { vaultId: T, path: 'y.png', baseRevision: '0' }, raw: png })).status, 403);
+const blobFiles = () => (fs.readdirSync('data/vault-blobs', { recursive: true }) as string[])
+    .filter(f => !f.startsWith('tmp') && fs.statSync(path.join('data/vault-blobs', f)).isFile()).length;
+const blobsBefore = blobFiles();
+const usedBefore = (await json('member', 'vaults')).body.data.vaults[0].usedBytes;
+for (let i = 0; i < 8; i++) {   // review repro: rejected uploads must leave nothing on disk
+    const bytes = crypto.randomBytes(1024 * 1024);
+    r = await json('member', 'attachment', 'PUT', { query: { vaultId: T, path: 'Clients/scan.png', baseRevision: '0' }, raw: bytes });
+    assert.equal(r.status, 409, 'Stale base is rejected before the body is read');
+}
+r = await json('member', 'attachment', 'PUT', { query: { vaultId: T, path: 'Clients/other.png', baseRevision: '0' }, raw: crypto.randomBytes(4096), headers: { 'x-content-sha256': '1'.repeat(64) } });
+assert.equal(r.body.message, 'hash_mismatch', 'Rejected after staging');
+r = await json('member', 'attachment', 'PUT', { query: { vaultId: T, path: 'Clients/other.png', baseRevision: '0' }, raw: crypto.randomBytes(20), headers: { 'content-length': '10' } });
+assert.equal(r.body.message, 'length_mismatch');
+r = await json('member', 'attachment', 'PUT', { query: { vaultId: T, path: 'Clients/k1.png', baseRevision: '0' }, raw: Buffer.from('first'), headers: { 'idempotency-key': 'att-1' } });
+assert.equal(r.status, 200);
+const blobsWithK1 = blobFiles();
+r = await json('member', 'attachment', 'PUT', { query: { vaultId: T, path: 'Clients/k2.png', baseRevision: '0' }, raw: crypto.randomBytes(2048), headers: { 'idempotency-key': 'att-1' } });
+assert.equal(r.status, 422, 'Passes the pre-check, fails inside the transaction');
+assert.equal(blobFiles(), blobsWithK1, 'Blob is not committed when the transaction fails');
+assert.equal(blobFiles(), blobsBefore + 1, 'No orphan blobs from rejected uploads');
+assert.deepEqual(fs.readdirSync('data/vault-blobs/tmp'), [], 'Rejected uploads leave no temp files');
+assert.equal((await json('member', 'vaults')).body.data.vaults[0].usedBytes, usedBefore + 'first'.length, 'Only the accepted upload counts');
+const noLength = new ReadableStream<Uint8Array>({ start(c) { c.enqueue(new Uint8Array(5)); c.close(); } });
+assert.equal((await json('member', 'attachment', 'PUT', { query: { vaultId: T, path: 'n.png', baseRevision: '0' }, raw: noLength })).status, 411);
+r = await json('member', 'attachment', 'PUT', { query: { vaultId: T, path: 'huge.bin', baseRevision: '0' },
+    raw: new ReadableStream<Uint8Array>({ start(c) { c.close(); } }), headers: { 'content-length': String(50 * 1024 * 1024 + 1) } });
+assert.equal(r.status, 413); assert.equal(r.body.message, 'file_too_large', 'Declared oversize rejected before reading');
 let left = 50 * 1024 * 1024 + 1;
 const huge = new ReadableStream<Uint8Array>({
     pull(controller) {
@@ -288,9 +323,24 @@ const huge = new ReadableStream<Uint8Array>({
         if (n === 0) controller.close(); else controller.enqueue(new Uint8Array(n));
     },
 });
-r = await json('member', 'attachment', 'PUT', { query: { vaultId: T, path: 'huge.bin', baseRevision: '0' }, raw: huge });
-assert.equal(r.status, 413); assert.equal(r.body.message, 'file_too_large');
-assert.deepEqual(fs.readdirSync('data/vault-blobs/tmp'), [], 'Rejected uploads leave no temp files');
+r = await json('member', 'attachment', 'PUT', { query: { vaultId: T, path: 'huge.bin', baseRevision: '0' }, raw: huge, headers: { 'content-length': '100' } });
+assert.equal(r.status, 413, 'A body larger than declared stops at the hard cap'); assert.equal(r.body.message, 'file_too_large');
+assert.deepEqual(fs.readdirSync('data/vault-blobs/tmp'), []);
+// Dedup across kinds (review #3): same bytes first as binary, then as Markdown.
+const same = Buffer.from('# Same bytes\nfirst stored as a binary');
+r = await json('member', 'attachment', 'PUT', { query: { vaultId: T, path: 'AI Memory/same.png', baseRevision: '0' }, raw: same });
+assert.equal(r.status, 200);
+r = await put('member', T, 'AI Memory/same.md', same.toString(), 0);
+assert.equal(r.status, 200);
+assert.equal((await json('member', 'file', 'GET', { query: { vaultId: T, path: 'AI Memory/same.md' } })).body.data.content, same.toString(), 'Text filled in for content first stored as binary');
+// Rate limit (in-process, per account).
+const { allowAttachmentUpload, VAULT_UPLOADS_PER_MINUTE } = await import('@/lib/vault-http');
+for (let i = 0; i < VAULT_UPLOADS_PER_MINUTE; i++) assert.equal(allowAttachmentUpload('rl', 1_000_000), true);
+assert.equal(allowAttachmentUpload('rl', 1_000_000), false);
+assert.equal(allowAttachmentUpload('rl', 1_060_000), true, 'Window resets');
+for (let i = 0; i < VAULT_UPLOADS_PER_MINUTE; i++) await json('branchmate', 'attachment', 'PUT', { query: { vaultId: F, path: 'bad:name.png', baseRevision: '0' }, raw: Buffer.from('x') });
+r = await json('branchmate', 'attachment', 'PUT', { query: { vaultId: F, path: 'ok.png', baseRevision: '0' }, raw: Buffer.from('x') });
+assert.equal(r.status, 429); assert.equal(r.body.message, 'rate_limited');
 
 /* ---------------- quota ---------------- */
 const used = (await json('member', 'vaults')).body.data.vaults[0].usedBytes as number;
@@ -318,32 +368,61 @@ r = await json('member', 'file', 'GET', { query: { vaultId: T, path: 'AI Memory/
 assert.equal(r.body.data.content, '# Prefs'); assert.equal(r.body.data.id, m.body.data.revision, 'Memory revision = vault revision id');
 await put('boss', T, 'AI Memory/from-vault.md', '# From vault', 0);
 m = await memoryCall('member', 'files', 'GET', undefined, { spaceId: T });
-assert.deepEqual(m.body.data.map((d: Json) => d.path).sort(), ['from-vault.md', 'prefs.md', 'remember.md']);
+assert.deepEqual(m.body.data.map((d: Json) => d.path).sort(), ['from-vault.md', 'prefs.md', 'remember.md', 'same.md']);
+assert.equal(m.body.data.find((d: Json) => d.path === 'from-vault.md').title, 'From vault', 'Title without loading text');
+m = await memoryCall('member', 'search', 'GET', undefined, { spaceId: T, query: 'same bytes' });
+assert.equal(m.status, 200, 'Search is null-safe'); assert.deepEqual(m.body.data.map((d: Json) => d.path), ['same.md']);
+for (const bad of ['con.md', 'x^y.md', 'dir./x.md', 'a|b.md']) {
+    m = await memoryCall('member', 'file', 'PUT', { spaceId: T, path: bad, content: 'x', expectedRevision: 0 });
+    assert.equal(m.status, 400, bad); assert.equal(m.body.message, 'invalid_memory_path');
+}
+// Reads do not take the write lock (review #5): another connection holds BEGIN IMMEDIATE.
+const Database = (await import('better-sqlite3')).default;
+const blocker = new Database('data/awd.db');
+blocker.exec('BEGIN IMMEDIATE');
+const t0 = Date.now();
+assert.equal((await memoryCall('member', 'files', 'GET', undefined, { spaceId: T })).status, 200);
+assert.equal((await memoryCall('member', 'file', 'GET', undefined, { spaceId: T, path: 'prefs.md' })).status, 200);
+assert.equal((await json('member', 'tree', 'GET', { query: { vaultId: T } })).status, 200);
+assert.equal((await json('member', 'changes', 'GET', { query: { vaultId: T } })).status, 200);
+assert.ok(Date.now() - t0 < 2000, 'Reads did not wait for the write lock');
+blocker.exec('ROLLBACK'); blocker.close();
 
 /* ---------------- migration ---------------- */
+const legacyLive = ['.dot..md', 'Case.md', 'a^b|c.md', 'bad*name.md', 'case.md', 'aux/x.md', 'con.md', 'remember.md', 'style.md', `${'长'.repeat(90)}.md`].sort();
+const expectedRenames = [
+    { from: '.dot..md', to: '_dot_.md' }, { from: 'a^b|c.md', to: 'a_b_c.md' }, { from: 'bad*name.md', to: 'bad_name.md' },
+    { from: 'case.md', to: 'case (2).md' }, { from: 'con.md', to: '_con.md' }, { from: 'aux/x.md', to: '_aux/x.md' },
+].sort((a, b) => a.from.localeCompare(b.from));
 let reports = migrateLegacyMemory(true);
-const dryO = reports.find(x => x.vaultId === L)!;
-assert.deepEqual(dryO.imported.sort(), ['Case.md', 'remember.md', 'style.md']);
-assert.deepEqual(dryO.skippedExisting, ['case.md']); assert.deepEqual(dryO.skippedInvalid, ['bad*name.md']);
+const dryL = reports.find(x => x.vaultId === L)!;
+assert.deepEqual([...dryL.imported].sort(), legacyLive, 'No legacy document is dropped');
+assert.deepEqual([...dryL.renamed].sort((a, b) => a.from.localeCompare(b.from)), expectedRenames, 'Dry run reports every renamed path');
 assert.equal((getDb().prepare('SELECT COUNT(*) n FROM vault_revision WHERE vaultId = ?').get(L) as { n: number }).n, 0, 'Dry run writes nothing');
 assert.equal((getDb().prepare('SELECT COUNT(*) n FROM vault_legacy_import WHERE vaultId = ?').get(L) as { n: number }).n, 0);
 reports = migrateLegacyMemory(false);
-assert.deepEqual(reports.find(x => x.vaultId === L)!.imported.sort(), ['Case.md', 'remember.md', 'style.md']);
+assert.deepEqual([...reports.find(x => x.vaultId === L)!.imported].sort(), legacyLive);
 assert.equal(reports.find(x => x.vaultId === B)!.alreadyImported, true, 'Branch vault was imported lazily when GET vaults opened it');
 assert.equal((await json('branch', 'file', 'GET', { query: { vaultId: B, path: 'AI Memory/branch.md' } })).body.data.content, '# Branch memory');
 reports = migrateLegacyMemory(false);
 assert.ok(reports.every(x => x.alreadyImported), 'Second run is a no-op');
-assert.equal((getDb().prepare('SELECT COUNT(*) n FROM vault_revision WHERE vaultId = ?').get(L) as { n: number }).n, 3);
+const legacyRevisions = (getDb().prepare('SELECT COUNT(*) n FROM vault_revision WHERE vaultId = ?').get(L) as { n: number }).n;
+assert.equal(legacyRevisions, legacyLive.length + 1, 'One create per document + one index relink');
+assert.deepEqual((getDb().prepare('SELECT legacyPath, vaultPath FROM vault_legacy_path WHERE vaultId = ? AND legacyPath = ?').get(L, 'con.md')),
+    { legacyPath: 'con.md', vaultPath: 'AI Memory/_con.md' }, 'Mapping kept');
 r = await json('legacy', 'file', 'GET', { query: { vaultId: L, path: 'AI Memory/style.md' } });
 assert.equal(r.body.data.content, '# Style\nPlain words.'); assert.equal(r.body.data.authorId, 'legacy'); assert.equal(r.body.data.createdAt, '2026-11-02T00:00:00.000Z');
+assert.equal((await json('legacy', 'file', 'GET', { query: { vaultId: L, path: 'AI Memory/case (2).md' } })).body.data.content, 'lower', 'Case twin kept');
+assert.equal((await json('legacy', 'file', 'GET', { query: { vaultId: L, path: `AI Memory/${'长'.repeat(90)}.md` } })).body.data.content, 'long cjk');
 assert.equal((await json('legacy', 'file', 'GET', { query: { vaultId: L, path: 'AI Memory/gone.md' } })).status, 404, 'Deleted legacy docs are not imported');
 m = await memoryCall('legacy', 'file', 'GET', undefined, { spaceId: L, path: 'remember.md' });
-assert.match(m.body.data.content, /style\.md/, 'Memory API reads migrated index');
+assert.match(m.body.data.content, /\[bad\]\(bad_name\.md\)/, 'Index links follow renamed files');
 assert.equal(m.body.data.writable, true);
 // Lazy import: a space opened before the bulk script still sees its legacy memory exactly once.
 getDb().prepare('DELETE FROM vault_legacy_import WHERE vaultId = ?').run(L);
 r = await json('legacy', 'tree', 'GET', { query: { vaultId: L } });
-assert.equal(r.body.data.files.filter((f: Json) => f.path.startsWith('AI Memory/')).length, 3, 'Re-import skips existing files');
+assert.equal(r.body.data.files.filter((f: Json) => f.path.startsWith('AI Memory/')).length, legacyLive.length, 'Re-import never duplicates');
+assert.equal((getDb().prepare('SELECT COUNT(*) n FROM vault_revision WHERE vaultId = ?').get(L) as { n: number }).n, legacyRevisions);
 
 /* ---------------- revocation ---------------- */
 removeMember('boss', 'member');

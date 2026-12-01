@@ -166,6 +166,20 @@ users.json、skills.json、sessions.json、plugin-files/、gateway-config.json �
 产物 0600（内含密钥与用户数据）。**备份不出本机**：把北京机用户数据同步到境外机
 就是数据出境，隐私政策承诺过全境内。crontab 见下方汇总。
 
+#### Team Vault 附件（data/vault-blobs/，dev-board#1895）
+
+团队/律所知识库的附件按内容哈希存放在 `data/vault-blobs/`（可用 `AWD_VAULT_BLOB_DIR` 改位置），
+每个团队最多 5 GiB。**`backup-data.mjs` 不打包它**：每天整包 tar 到同一块盘只会把盘塞满。
+文件一旦写入就不再改变（文件名即 SHA-256），所以用增量复制备份到**另一块盘/卷**，
+在 `backup-db.mjs` 之后跑（附件在数据库提交后才落位，先快照库再复制附件，快照引用的附件都在）：
+
+```cron
+20 3 * * * rsync -a --ignore-existing <站点目录>/data/vault-blobs/ <另一块盘>/awd-vault-blobs/ >> /var/log/awd-vault-blobs-backup.log 2>&1
+```
+
+`tmp/` 子目录是上传中的临时文件，可排除（`--exclude tmp/`）。同样**不出本机所在法域**：
+国内站备份留在国内，国际站留在新加坡。恢复时把目录放回原处即可，数据库里的版本按哈希找文件。
+
 #### 构建内存
 
 生产机 1.8G 内存且同时跑着另外三个站点，留给构建不到 1G。2026-07-27 曾因此被 OOM

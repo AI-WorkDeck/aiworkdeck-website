@@ -369,7 +369,7 @@ export const privacyIntlEn: LegalDocument = {
                         ['Server logs', '90 days'],
                         [
                             'Team/firm vault (Team Vault) sync',
-                            'Kept while the team or firm exists; deleted files and earlier versions are kept as history so they can be restored; content a member wrote stays in the team vault after that member leaves. Contact us to delete a whole team or firm vault. Our servers do not send vault content to AI models',
+                            'Kept while the team or firm exists; deleted files and earlier versions are kept as history so they can be restored; content a member wrote stays in the team vault after that member leaves. Contact us to delete a whole team or firm vault. Vault content is sent to AI models only when a member uses an AI feature that reads it (for example team memory in AI chat); we do not use it to train models',
                         ],
                     ],
                 },

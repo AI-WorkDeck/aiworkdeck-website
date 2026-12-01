@@ -53,10 +53,13 @@ function pack(target, parent, dirName, excludes = []) {
   console.log(`已备份到 ${target}（${size}KB）`);
 }
 
-// 1) 站点 data/（排除 backups 自身与数据库三件套）
+// 1) 站点 data/（排除 backups 自身、数据库三件套与 vault-blobs）
 if (fs.existsSync(dataDir)) {
+  // vault-blobs: Team Vault attachments (up to 5 GiB per team), immutable and content-addressed.
+  // Tarring them daily onto the same disk would fill it; they get an incremental copy elsewhere (DEPLOY.md).
   pack(path.join(backupDir, `data-${stamp}.tar.gz`), root, 'data', [
     'data/backups',
+    'data/vault-blobs',
     'data/awd.db',
     'data/awd.db-wal',
     'data/awd.db-shm',

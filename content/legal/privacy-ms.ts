@@ -430,7 +430,7 @@ export const legalDoc: LegalDocument = hydrate({
             ],
             [
                 "Penyegerakan peti pengetahuan pasukan/firma (Team Vault)",
-                "Disimpan selagi pasukan atau firma wujud; fail yang dipadam dan versi terdahulu disimpan sebagai sejarah supaya boleh dipulihkan; kandungan yang ditulis oleh ahli kekal dalam peti pasukan selepas ahli itu keluar. Hubungi kami untuk memadam keseluruhan peti pasukan atau firma. Pelayan kami tidak menghantar kandungan peti kepada model AI",
+                "Disimpan selagi pasukan atau firma wujud; fail yang dipadam dan versi terdahulu disimpan sebagai sejarah supaya boleh dipulihkan; kandungan yang ditulis oleh ahli kekal dalam peti pasukan selepas ahli itu keluar. Hubungi kami untuk memadam keseluruhan peti pasukan atau firma. Kandungan peti dihantar kepada model AI hanya apabila ahli menggunakan ciri AI yang membacanya (contohnya memori pasukan dalam sembang AI); kami tidak menggunakannya untuk melatih model",
             ],
           ]
         },

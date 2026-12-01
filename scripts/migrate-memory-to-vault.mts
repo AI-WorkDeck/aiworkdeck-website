@@ -3,7 +3,9 @@
 /**
  * Imports legacy team/firm shared memory (table shared_memory_document) into the Team Vault under
  * `AI Memory/` (dev-board#1895, docs/vault-sync.md §9). Idempotent: imported spaces are marked and
- * skipped; files that already exist in the vault are never overwritten. The memory API performs the
+ * skipped; files that already exist in the vault are never overwritten. Legacy names the vault rules reject
+ * (Windows device names, leading/trailing dots, ^ |, case-only duplicates…) are imported under an escaped
+ * name; the mapping is stored in vault_legacy_path and printed here. The memory API performs the
  * same import lazily per space, so running this is optional but makes the switch observable.
  *
  * Run from the site directory (it uses ./data/awd.db):
@@ -22,8 +24,10 @@ let imported = 0;
 for (const r of reports) {
     imported += r.imported.length;
     const state = r.alreadyImported ? 'already imported' :
-        `${r.imported.length} imported, ${r.skippedExisting.length} already in vault, ${r.skippedInvalid.length} invalid path`;
+        `${r.imported.length} imported (${r.renamed.length} under an escaped name), ${r.skippedExisting.length} already imported earlier`;
     console.log(`${r.vaultId}: ${state}`);
-    for (const p of r.skippedInvalid) console.log(`  invalid vault path, not imported: ${JSON.stringify(p)}`);
+    // Every name the vault rules would reject is kept under an escaped name; the mapping is in vault_legacy_path.
+    for (const { from, to } of r.renamed) console.log(`  renamed: ${JSON.stringify(from)} -> ${JSON.stringify(to)}`);
+    for (const p of r.skippedExisting) console.log(`  skipped (already imported): ${JSON.stringify(p)}`);
 }
 console.log(`${dryRun ? 'DRY RUN (rolled back): would import' : 'Imported'} ${imported} file(s) in ${reports.length} space(s).`);

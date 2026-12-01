@@ -57,10 +57,26 @@ export function vaultPath(raw: unknown, code = 'invalid_vault_path'): string {
     if (typeof raw !== 'string') throw new VaultError(400, code);
     const value = raw.normalize('NFC');
     const parts = value.split('/');
-    if (!value || Buffer.byteLength(value) > 512 || BAD_CHARS.test(value) || parts.length > 32 ||
+    if (!value || [...value].length > 1024 || BAD_CHARS.test(value) || parts.length > 32 ||
         parts.some(part => !part || part.startsWith('.') || part.trim() !== part || part.endsWith('.') ||
-            Buffer.byteLength(part) > 255 || DEVICE.test(part))) throw new VaultError(400, code);
+            [...part].length > 255 || DEVICE.test(part))) throw new VaultError(400, code);
     return value;
+}
+
+/** Maps one legacy path segment onto the vault rules without losing it (docs/vault-sync.md §9). */
+function safeSegment(raw: string, last: boolean): string {
+    const ext = last && /\.md$/i.test(raw) ? raw.slice(-3) : '';
+    let stem = (ext ? raw.slice(0, -3) : raw).normalize('NFC').replace(new RegExp(BAD_CHARS.source, 'g'), '_');
+    stem = stem.replace(/^\.+/, m => '_'.repeat(m.length)).replace(/^\s+|[\s.]+$/g, m => '_'.repeat(m.length));
+    if (!stem) stem = '_';
+    if (DEVICE.test(stem + ext) || DEVICE.test(stem)) stem = `_${stem}`;
+    const chars = [...stem];
+    if (chars.length + ext.length > 255) stem = `${chars.slice(0, 240).join('')}~${sha256(raw).slice(0, 8)}`;
+    return stem + ext;
+}
+export function legacyVaultPath(legacy: string): string {
+    const parts = legacy.split('/');
+    return [MEMORY_FOLDER, ...parts.map((part, i) => safeSegment(part, i === parts.length - 1))].join('/');
 }
 const keyOf = (value: string) => value.toLowerCase();
 export const isTextPath = (value: string) => /\.md$/i.test(value);
@@ -99,6 +115,7 @@ const latestDeleted = (vaultId: string, key: string) =>
         .get(vaultId, key) as FileRow | undefined;
 const fileById = (vaultId: string, fileId: string) =>
     getDb().prepare('SELECT * FROM vault_file WHERE vaultId = ? AND fileId = ?').get(vaultId, fileId) as FileRow | undefined;
+export const markdownTitle = (text: string) => /^#\s+(.+)$/m.exec(text)?.[1] ?? null;
 export function contentText(vaultId: string, hash: string): string | null {
     const row = getDb().prepare('SELECT text FROM vault_content WHERE vaultId = ? AND hash = ?').get(vaultId, hash) as { text: string | null } | undefined;
     return row?.text ?? null;
@@ -117,33 +134,69 @@ function conflict(vaultId: string, row: RevisionRow | undefined, code = 'revisio
 
 /* ------------------------------------------------------- vault lifecycle */
 
-/** Creates the vault row and imports legacy shared memory once (docs/vault-sync.md §9). Call inside a transaction. */
+/** Creates the vault row and imports legacy shared memory once (docs/vault-sync.md §9). Call inside a write transaction. */
 export function ensureVault(vaultId: string): void {
     const d = getDb();
     d.prepare('INSERT OR IGNORE INTO vault (id, cursor, createdAt) VALUES (?, 0, ?)').run(vaultId, new Date().toISOString());
     if (!d.prepare('SELECT 1 FROM vault_legacy_import WHERE vaultId = ?').get(vaultId)) importLegacyMemory(vaultId);
 }
+/** True when the vault exists and its legacy import ran, i.e. reads need no write. */
+export function vaultReady(vaultId: string): boolean {
+    return !!getDb().prepare('SELECT 1 FROM vault v JOIN vault_legacy_import i ON i.vaultId = v.id WHERE v.id = ?').get(vaultId);
+}
+/** Readers call this outside any transaction: the write lock is taken only the first time a vault is opened. */
+export function prepareVault(vaultId: string): void {
+    if (!vaultReady(vaultId)) withTransaction(() => ensureVault(vaultId));
+}
+/** Deferred (read-only) transaction: a consistent snapshot without the write lock. */
+export function readTransaction<T>(fn: () => T): T {
+    return getDb().transaction(fn).deferred();
+}
 
-export interface LegacyImportReport { vaultId: string; imported: string[]; skippedExisting: string[]; skippedInvalid: string[] }
+export interface LegacyImportReport {
+    vaultId: string; imported: string[]; renamed: Array<{ from: string; to: string }>; skippedExisting: string[];
+}
 
+/** Imports every live legacy document; names the vault rejects get an escaped name, recorded in vault_legacy_path. */
 function importLegacyMemory(vaultId: string): LegacyImportReport {
     const d = getDb();
-    const report: LegacyImportReport = { vaultId, imported: [], skippedExisting: [], skippedInvalid: [] };
+    const report: LegacyImportReport = { vaultId, imported: [], renamed: [], skippedExisting: [] };
     const legacy = d.prepare('SELECT path, content, updatedAt, updatedBy FROM shared_memory_document WHERE spaceId = ? AND deleted = 0 ORDER BY path')
         .all(vaultId) as { path: string; content: string; updatedAt: string; updatedBy: string }[];
     for (const doc of legacy) {
-        let target: string;
-        try { target = vaultPath(`${MEMORY_FOLDER}/${doc.path}`); } catch { report.skippedInvalid.push(doc.path); continue; }
-        if (liveFile(vaultId, keyOf(target))) { report.skippedExisting.push(doc.path); continue; }
+        if (d.prepare('SELECT 1 FROM vault_legacy_path WHERE vaultId = ? AND legacyPath = ?').get(vaultId, doc.path)) {
+            report.skippedExisting.push(doc.path); continue;
+        }
+        let target = legacyVaultPath(doc.path);
+        for (let n = 2; liveFile(vaultId, keyOf(target)); n++) target = legacyVaultPath(doc.path).replace(/(\.md)?$/i, m => ` (${n})${m}`);
         const hash = sha256(doc.content);
         putContent(vaultId, hash, Buffer.byteLength(doc.content), doc.content);
         append(vaultId, { fileId: crypto.randomUUID(), parentId: null }, 'create', target, null, 'text', hash,
             Buffer.byteLength(doc.content), doc.updatedBy, null, doc.updatedAt);
+        d.prepare('INSERT INTO vault_legacy_path (vaultId, legacyPath, vaultPath) VALUES (?, ?, ?)').run(vaultId, doc.path, target);
         report.imported.push(doc.path);
+        if (target !== `${MEMORY_FOLDER}/${doc.path}`) report.renamed.push({ from: doc.path, to: target.slice(MEMORY_FOLDER.length + 1) });
     }
+    if (report.renamed.length) relinkLegacyIndex(vaultId, report.renamed);
     d.prepare('INSERT OR IGNORE INTO vault_legacy_import (vaultId, importedAt, files) VALUES (?, ?, ?)')
         .run(vaultId, new Date().toISOString(), report.imported.length);
     return report;
+}
+
+/** Points links in the imported remember.md at renamed files (same encoding the memory index uses). */
+function relinkLegacyIndex(vaultId: string, renamed: Array<{ from: string; to: string }>) {
+    const index = liveFile(vaultId, keyOf(`${MEMORY_FOLDER}/remember.md`));
+    if (!index) return;
+    const head = revision(vaultId, index.headRevisionId)!;
+    const encode = (p: string) => p.split('/').map(encodeURIComponent).join('/');
+    let text = contentText(vaultId, head.hash) ?? '';
+    for (const { from, to } of renamed) {
+        for (const old of new Set([from, encode(from)])) text = text.split(`](${old})`).join(`](${encode(to)})`);
+    }
+    if (sha256(text) === head.hash) return;
+    putContent(vaultId, sha256(text), Buffer.byteLength(text), text);
+    append(vaultId, { fileId: index.fileId, parentId: head.id }, 'update', index.path, null, 'text', sha256(text),
+        Buffer.byteLength(text), head.authorId, null, head.createdAt);
 }
 
 class DryRun extends Error {}
@@ -157,7 +210,7 @@ export function migrateLegacyMemory(dryRun: boolean): Array<LegacyImportReport &
             withTransaction(d => {
                 d.prepare('INSERT OR IGNORE INTO vault (id, cursor, createdAt) VALUES (?, 0, ?)').run(vaultId, new Date().toISOString());
                 result = d.prepare('SELECT 1 FROM vault_legacy_import WHERE vaultId = ?').get(vaultId)
-                    ? { vaultId, imported: [], skippedExisting: [], skippedInvalid: [], alreadyImported: true }
+                    ? { vaultId, imported: [], renamed: [], skippedExisting: [], alreadyImported: true }
                     : { ...importLegacyMemory(vaultId), alreadyImported: false };
                 if (dryRun) throw new DryRun();
             });
@@ -170,11 +223,15 @@ export function migrateLegacyMemory(dryRun: boolean): Array<LegacyImportReport &
 
 /* ------------------------------------------------------------ mutations */
 
+/** Same bytes may arrive first as a binary (text NULL) and later as Markdown: fill the text in then. */
 function putContent(vaultId: string, hash: string, size: number, text: string | null) {
-    getDb().prepare('INSERT OR IGNORE INTO vault_content (vaultId, hash, size, text) VALUES (?, ?, ?, ?)').run(vaultId, hash, size, text);
+    getDb().prepare(`INSERT INTO vault_content (vaultId, hash, size, text, title) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(vaultId, hash) DO UPDATE SET text = COALESCE(vault_content.text, excluded.text),
+        title = COALESCE(vault_content.title, excluded.title)`)
+        .run(vaultId, hash, size, text, text === null ? null : markdownTitle(text));
 }
-function checkQuota(vaultId: string, hash: string, size: number) {
-    if (getDb().prepare('SELECT 1 FROM vault_content WHERE vaultId = ? AND hash = ?').get(vaultId, hash)) return;
+function checkQuota(vaultId: string, hash: string | null, size: number) {
+    if (hash && getDb().prepare('SELECT 1 FROM vault_content WHERE vaultId = ? AND hash = ?').get(vaultId, hash)) return;
     const used = usedBytes(vaultId), quota = vaultQuotaBytes();
     if (used + size > quota) throw new VaultError(413, 'quota_exceeded', { usedBytes: used, quotaBytes: quota });
 }
@@ -219,37 +276,53 @@ export function parseRevisionId(raw: unknown, code = 'invalid_revision'): number
 
 export interface WriteResult { revision: VaultRevision; unchanged: boolean }
 
-/** Create/update of one file's content. `access` must come from vaultAccess(); call inside a transaction. */
-export function writeContent(access: VaultAccess, actor: string, rawPath: unknown, rawBase: unknown,
-    content: { kind: 'text'; text: string } | { kind: 'binary'; hash: string; size: number }): WriteResult {
+type Content = { kind: 'text'; text: string } | { kind: 'binary'; hash: string; size: number };
+interface WritePlan { unchanged?: RevisionRow; file: { fileId: string; parentId: number | null }; op: string; target: string }
+
+/**
+ * All checks of a content write, without mutating anything. `hash` null = not known yet (attachment
+ * pre-check before the body is read): quota then assumes new bytes.
+ */
+function planWrite(access: VaultAccess, rawPath: unknown, rawBase: unknown, kind: 'text' | 'binary', hash: string | null, size: number): WritePlan {
     const path = vaultPath(rawPath);
     const base = parseRevisionId(rawBase);
-    if (content.kind === 'text' && !isTextPath(path)) throw new VaultError(400, 'not_text_path');
-    if (content.kind === 'binary' && isTextPath(path)) throw new VaultError(400, 'not_binary_path');
-    const size = content.kind === 'text' ? Buffer.byteLength(content.text) : content.size;
-    if (size > (content.kind === 'text' ? VAULT_TEXT_MAX_BYTES : VAULT_BINARY_MAX_BYTES)) throw new VaultError(413, 'file_too_large');
-    const hash = content.kind === 'text' ? sha256(content.text) : content.hash;
+    if (kind === 'text' && !isTextPath(path)) throw new VaultError(400, 'not_text_path');
+    if (kind === 'binary' && isTextPath(path)) throw new VaultError(400, 'not_binary_path');
+    if (size > (kind === 'text' ? VAULT_TEXT_MAX_BYTES : VAULT_BINARY_MAX_BYTES)) throw new VaultError(413, 'file_too_large');
     const vaultId = access.id;
-    ensureVault(vaultId);
     const live = liveFile(vaultId, keyOf(path));
-    let file: { fileId: string; parentId: number | null }, op: string, target: string;
+    let plan: WritePlan;
     if (live) {
         const head = revision(vaultId, live.headRevisionId)!;
         if (head.id !== base) conflict(vaultId, head);
         assertWritable(access, live.path);
-        if (head.hash === hash) return { revision: view(head), unchanged: true };
-        file = { fileId: live.fileId, parentId: head.id }; op = 'update'; target = live.path;
+        if (hash !== null && head.hash === hash) return { unchanged: head, file: { fileId: live.fileId, parentId: head.id }, op: 'update', target: live.path };
+        plan = { file: { fileId: live.fileId, parentId: head.id }, op: 'update', target: live.path };
     } else {
         const dead = latestDeleted(vaultId, keyOf(path));
         if (base !== 0 && dead?.headRevisionId !== base) conflict(vaultId, dead && revision(vaultId, dead.headRevisionId));
         assertWritable(access, path);
         checkFileCount(vaultId);
-        file = base === 0 ? { fileId: crypto.randomUUID(), parentId: null } : { fileId: dead!.fileId, parentId: base };
-        op = 'create'; target = path;
+        plan = { file: base === 0 ? { fileId: crypto.randomUUID(), parentId: null } : { fileId: dead!.fileId, parentId: base }, op: 'create', target: path };
     }
     checkQuota(vaultId, hash, size);
-    putContent(vaultId, hash, size, content.kind === 'text' ? content.text : null);
-    return { revision: view(append(vaultId, file, op, target, null, content.kind, hash, size, actor, null)), unchanged: false };
+    return plan;
+}
+
+/** Attachment pre-check before the body is read (vault must be prepared). Same rules as the write. */
+export function precheckAttachment(access: VaultAccess, rawPath: unknown, rawBase: unknown, declaredSize: number): void {
+    planWrite(access, rawPath, rawBase, 'binary', null, declaredSize);
+}
+
+/** Create/update of one file's content. `access` must come from vaultAccess(); call inside a write transaction. */
+export function writeContent(access: VaultAccess, actor: string, rawPath: unknown, rawBase: unknown, content: Content): WriteResult {
+    ensureVault(access.id);
+    const size = content.kind === 'text' ? Buffer.byteLength(content.text) : content.size;
+    const hash = content.kind === 'text' ? sha256(content.text) : content.hash;
+    const plan = planWrite(access, rawPath, rawBase, content.kind, hash, size);
+    if (plan.unchanged) return { revision: view(plan.unchanged), unchanged: true };
+    putContent(access.id, hash, size, content.kind === 'text' ? content.text : null);
+    return { revision: view(append(access.id, plan.file, plan.op, plan.target, null, content.kind, hash, size, actor, null)), unchanged: false };
 }
 
 function liveHeadOrConflict(vaultId: string, path: string, base: number): { file: FileRow; head: RevisionRow } {
@@ -350,7 +423,6 @@ function limitOf(raw: unknown, max: number, fallback: number): number {
 const cursorOf = (vaultId: string) => (getDb().prepare('SELECT cursor FROM vault WHERE id = ?').get(vaultId) as { cursor: number }).cursor;
 
 export function vaultSummary(access: VaultAccess) {
-    ensureVault(access.id);
     return { id: access.id, scope: access.scope, label: access.label, role: access.admin ? 'admin' : 'member',
         cursor: cursorOf(access.id), usedBytes: usedBytes(access.id), quotaBytes: vaultQuotaBytes(), limits: vaultLimits() };
 }
@@ -358,7 +430,6 @@ export function vaultSummary(access: VaultAccess) {
 export function tree(access: VaultAccess, rawAfter: unknown, rawLimit: unknown) {
     const limit = limitOf(rawLimit, 1000, 1000);
     const after = rawAfter === null || rawAfter === undefined ? '' : vaultPath(rawAfter);
-    ensureVault(access.id);
     const cursor = cursorOf(access.id);
     const rows = getDb().prepare(`SELECT r.* FROM vault_file f JOIN vault_revision r ON r.id = f.headRevisionId
         WHERE f.vaultId = ? AND f.deleted = 0 AND f.path > ? ORDER BY f.path LIMIT ?`).all(access.id, after, limit + 1) as RevisionRow[];
@@ -369,7 +440,6 @@ export function tree(access: VaultAccess, rawAfter: unknown, rawLimit: unknown) 
 export function changes(access: VaultAccess, rawSince: unknown, rawLimit: unknown) {
     const since = parseRevisionId(rawSince ?? '0', 'invalid_cursor');
     const limit = limitOf(rawLimit, 1000, 500);
-    ensureVault(access.id);
     const rows = getDb().prepare('SELECT * FROM vault_revision WHERE vaultId = ? AND seq > ? ORDER BY seq LIMIT ?')
         .all(access.id, since, limit + 1) as RevisionRow[];
     const page = rows.slice(0, limit);
@@ -378,14 +448,12 @@ export function changes(access: VaultAccess, rawSince: unknown, rawLimit: unknow
 
 export function readFile(access: VaultAccess, rawPath: unknown) {
     const path = vaultPath(rawPath);
-    ensureVault(access.id);
     const file = liveFile(access.id, keyOf(path));
     if (!file) throw new VaultError(404, 'file_not_found');
     return { ...withContent(access.id, revision(access.id, file.headRevisionId)!), locked: !!lockedFolder(access.id, file.path) };
 }
 
 export function readRevision(access: VaultAccess, rawId: unknown) {
-    ensureVault(access.id);
     const row = revision(access.id, parseRevisionId(rawId));
     if (!row) throw new VaultError(404, 'revision_not_found');
     return withContent(access.id, row);
@@ -394,7 +462,6 @@ export function readRevision(access: VaultAccess, rawId: unknown) {
 export function history(access: VaultAccess, rawFileId: unknown, rawPath: unknown, rawBefore: unknown, rawLimit: unknown) {
     const limit = limitOf(rawLimit, 200, 50);
     const before = rawBefore === null || rawBefore === undefined ? Number.MAX_SAFE_INTEGER : parseRevisionId(rawBefore);
-    ensureVault(access.id);
     let file: FileRow | undefined;
     if (typeof rawFileId === 'string' && rawFileId) file = fileById(access.id, rawFileId);
     else { const key = keyOf(vaultPath(rawPath)); file = liveFile(access.id, key) ?? latestDeleted(access.id, key); }
@@ -404,15 +471,38 @@ export function history(access: VaultAccess, rawFileId: unknown, rawPath: unknow
     return { fileId: file.fileId, revisions: views(rows.slice(0, limit)), hasMore: rows.length > limit };
 }
 
-/** Live Markdown files below `folder` with content (shared-memory adapter). Paths are relative to `folder`. */
-export function liveTextFiles(vaultId: string, folder: string) {
+export interface FolderDoc { path: string; fullPath: string; revision: number; updatedAt: string; updatedBy: string; title: string | null }
+const DOC_COLUMNS = `f.path AS fullPath, r.id AS revision, r.createdAt AS updatedAt, r.authorId AS updatedBy, c.title AS title`;
+const DOC_JOIN = `FROM vault_file f JOIN vault_revision r ON r.id = f.headRevisionId
+    JOIN vault_content c ON c.vaultId = r.vaultId AND c.hash = r.hash
+    WHERE f.vaultId = ? AND f.deleted = 0 AND r.kind = 'text' AND substr(f.pathKey, 1, ?) = ?`;
+const relative = (folder: string) => (row: Omit<FolderDoc, 'path'>): FolderDoc => ({ ...row, path: row.fullPath.slice(folder.length + 1) });
+
+/** Live Markdown files below `folder`, metadata only (shared-memory adapter). Paths are relative to `folder`. */
+export function folderDocs(vaultId: string, folder: string): FolderDoc[] {
     const prefix = `${keyOf(folder)}/`;
-    const rows = getDb().prepare(`SELECT r.*, c.text FROM vault_file f JOIN vault_revision r ON r.id = f.headRevisionId
-        JOIN vault_content c ON c.vaultId = r.vaultId AND c.hash = r.hash
-        WHERE f.vaultId = ? AND f.deleted = 0 AND r.kind = 'text' AND substr(f.pathKey, 1, ?) = ? ORDER BY f.path`)
-        .all(vaultId, prefix.length, prefix) as (RevisionRow & { text: string })[];
-    return rows.map(r => ({ path: r.path.slice(folder.length + 1), fullPath: r.path, revision: r.id,
-        updatedAt: r.createdAt, updatedBy: r.authorId, content: r.text }));
+    return (getDb().prepare(`SELECT ${DOC_COLUMNS} ${DOC_JOIN} ORDER BY f.path`).all(vaultId, prefix.length, prefix) as Omit<FolderDoc, 'path'>[])
+        .map(relative(folder));
+}
+/** One live Markdown file by path key, with text. */
+export function folderDoc(vaultId: string, folder: string, file: string): (FolderDoc & { content: string }) | undefined {
+    const live = liveFile(vaultId, keyOf(`${folder}/${file}`));
+    if (!live) return undefined;
+    const row = getDb().prepare(`SELECT ${DOC_COLUMNS}, c.text AS content FROM vault_file f JOIN vault_revision r ON r.id = f.headRevisionId
+        JOIN vault_content c ON c.vaultId = r.vaultId AND c.hash = r.hash WHERE f.vaultId = ? AND f.fileId = ? AND r.kind = 'text'`)
+        .get(vaultId, live.fileId) as (Omit<FolderDoc, 'path'> & { content: string | null }) | undefined;
+    return row ? { ...relative(folder)(row), content: row.content ?? '' } : undefined;
+}
+export function hasLiveFile(vaultId: string, path: string): boolean {
+    return !!liveFile(vaultId, keyOf(path));
+}
+/** Case-insensitive (ASCII folding) substring search over path and text, done by SQLite. */
+export function searchFolderDocs(vaultId: string, folder: string, query: string, limit: number): FolderDoc[] {
+    const prefix = `${keyOf(folder)}/`;
+    const needle = query.toLowerCase();
+    return (getDb().prepare(`SELECT ${DOC_COLUMNS} ${DOC_JOIN}
+        AND (instr(lower(substr(f.path, ?)), ?) > 0 OR instr(lower(COALESCE(c.text, '')), ?) > 0) ORDER BY f.path LIMIT ?`)
+        .all(vaultId, prefix.length, prefix, folder.length + 2, needle, needle, limit) as Omit<FolderDoc, 'path'>[]).map(relative(folder));
 }
 
 /** Raw revision bytes: text from the database, binaries via the blob store. */

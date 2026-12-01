@@ -18,10 +18,11 @@ head team) in the admin role and every member of every team in the firm in the m
 | `vault` | One per team (`team:<teamId>`) and per firm (`firm:<firmId>`); `cursor` = last change sequence; created lazily on first access. Vault ids equal the old shared-memory space ids. |
 | `vault_file` | Stable `fileId` (UUID) per logical file; current `path`, `pathKey` (see §3), `headRevisionId`, `deleted` (soft delete). A live `pathKey` is unique per vault. |
 | `vault_revision` | Immutable. `id` (global, strictly increasing integer), `vaultId`, `fileId`, `seq` (per-vault change cursor), `parentId` (previous head, `null` for the first), `op` = `create`/`update`/`rename`/`delete`, `path`, `prevPath` (rename only), `kind` = `text`/`binary`, `hash` (SHA-256 hex of the bytes), `size`, `authorId`, `createdAt`, `revertOf` (revision id whose content was restored, else `null`). |
-| `vault_content` | Content-addressed per vault: `(vaultId, hash)` → `size`, and `text` for Markdown. Identical content (reverts, renames, re-uploads) is stored once. |
+| `vault_content` | Content-addressed per vault: `(vaultId, hash)` → `size`, `text` and `title` (first `# ` heading) for Markdown. Identical content (reverts, renames, re-uploads) is stored once; bytes first stored as a binary get their `text` filled in when the same bytes are later written as Markdown. |
 | `vault_lock` | Locked folder per vault: `folder` (normalised path, no trailing slash), `lockedBy`, `lockedAt`. Applies to the folder and everything below it. |
 | `vault_idempotency` | Stored 2xx responses of write requests for 24 h (§6). |
 | `vault_legacy_import` | Marks shared-memory spaces already imported into the vault (§9). |
+| `vault_legacy_path` | Legacy memory path → vault path for every imported document (§9). |
 
 - **Text** = any path ending in `.md` (case-insensitive). Stored as UTF-8 in `vault_content.text`.
 - **Binary** = every other path (images, PDFs, `.canvas`, …). Bytes live in the blob store, the
@@ -32,7 +33,8 @@ head team) in the admin role and every member of every team in the firm in the m
   interface (`lib/vault-blob-store.ts`) at `$AWD_VAULT_BLOB_DIR`, default `data/vault-blobs/`,
   as `<sha256(vaultId)[0:16]>/<hash[0:2]>/<hash>`. Object keys/paths are built only from hashes,
   never from user paths. An object-storage implementation can replace the disk one without a
-  protocol change. Back up `data/vault-blobs/` together with `data/awd.db`.
+  protocol change. Blobs are immutable, so they are backed up by an incremental copy to another disk after the
+database snapshot, not by the daily `data/` tar (`scripts/backup-data.mjs` excludes them; DEPLOY.md).
 - **Soft delete**: delete writes a tombstone revision and sets `vault_file.deleted`. Content is kept
   and can be restored by `revert`. There is no hard purge endpoint in this phase.
 
@@ -50,7 +52,8 @@ Success: `{ "code": 200, "data": … }`, `Cache-Control: no-store`. Errors: see 
 
 Vault paths are relative, `/`-separated and Unicode NFC-normalised by the server.
 
-- 1–512 UTF-8 bytes, each segment 1–255 bytes, at most 32 segments.
+- 1–1024 characters, each segment 1–255 characters (Unicode code points, the limit of APFS and
+  NTFS; Linux ext4 counts 255 bytes, so very long CJK names may not fit there), at most 32 segments.
 - Rejected: empty segments, `.`/`..`, a leading `.` in any segment (hidden files such as
   `.obsidian/` and `.trash/` are device-local and never synced), control characters,
   `\ : * ? " < > |` (not portable to Windows), `# ^ [ ]` (break Obsidian links), segments
@@ -87,7 +90,7 @@ All query/body field names are exact. `vaultId` is required everywhere except `G
 | `GET raw` | `vaultId`, `revision` | Raw bytes (`application/octet-stream`, or `text/markdown` for text). Use for binaries. |
 | `GET history` | `vaultId`, `fileId` or `path`, optional `before` (revision id, exclusive), `limit` (1–200, default 50) | `{ revisions: [newest first], hasMore }`. `path` resolves the live file, else the most recently deleted file with that path. |
 | `PUT file` | JSON `{ vaultId, path, content, baseRevision }` | Writes Markdown. Returns the new head revision; `unchanged: true` (no new revision) if the content equals the head. |
-| `PUT attachment` | query `vaultId, path, baseRevision`; raw body (`application/octet-stream`) | Writes a binary. Optional header `X-Content-SHA256` is verified (`400 hash_mismatch`). |
+| `PUT attachment` | query `vaultId, path, baseRevision`; raw body (`application/octet-stream`); `Content-Length` required | Writes a binary. Optional header `X-Content-SHA256` is verified (`400 hash_mismatch`). Order: membership → rate limit (30 uploads per account per minute) → `Content-Length` → path, lock, `baseRevision`, file count and quota pre-check (quota assumes the bytes are new) → body streamed to a temp file → write transaction (all checks again) → blob moved to its content address only after the commit. Any rejection discards the temp file, so rejected uploads use no disk. |
 | `POST rename` | JSON `{ vaultId, path, newPath, baseRevision }` | `op:"rename"`; same `fileId` and content. Case-only renames are allowed. A rename cannot turn Markdown into a binary path or back (`400 not_text_path`/`not_binary_path`). Folder rename = one rename per file (client side). |
 | `POST delete` | JSON `{ vaultId, path, baseRevision }` | `op:"delete"` tombstone. |
 | `POST revert` | JSON `{ vaultId, fileId, revision, baseRevision }` | New revision whose content equals `revision`'s content, author = caller, `revertOf = revision`. On a live file `op:"update"` at the current path; on a deleted file `op:"create"` at the target revision's path (restore). Reverting to a delete tombstone is `op:"delete"`. |
@@ -149,7 +152,8 @@ code; the desktop client localises it.
 
 | HTTP | message | Extra |
 | --- | --- | --- |
-| 400 | `bad_request`, `invalid_vault_path`, `invalid_folder`, `invalid_revision`, `invalid_content`, `invalid_cursor`, `invalid_limit`, `invalid_idempotency_key`, `hash_mismatch`, `not_text_path`, `not_binary_path` | |
+| 400 | `bad_request`, `invalid_vault_path`, `invalid_folder`, `invalid_revision`, `invalid_content`, `invalid_cursor`, `invalid_limit`, `invalid_idempotency_key`, `hash_mismatch`, `length_mismatch`, `not_text_path`, `not_binary_path` | |
+| 411 | `length_required` (attachment without `Content-Length`) | |
 | 401 | `unauthorized` | |
 | 403 | `forbidden` | |
 | 404 | `file_not_found`, `revision_not_found`, `lock_not_found`, `not_found` | |
@@ -159,6 +163,7 @@ code; the desktop client localises it.
 | 413 | `file_too_large`, `payload_too_large`, `quota_exceeded`, `file_limit_reached` | `usedBytes`, `quotaBytes` for quota |
 | 422 | `idempotency_key_reused` | |
 | 423 | `folder_locked` | `folder` |
+| 429 | `rate_limited` (attachment uploads) | |
 
 ## 9. Shared memory compatibility
 
@@ -175,7 +180,11 @@ path `AI Memory/preferences.md`. Consequences:
 - The memory API still accepts only `.md` paths, its stricter path syntax, and the
   `remember.md` index rules. Its per-document cap rises from 128 KiB to the vault's 2 MiB.
   Memory-API errors keep their old codes (a lock appears as `403 forbidden`, conflicts as
-  `409 memory_revision_conflict`).
+  `409 memory_revision_conflict`). The memory path check applies the vault rules too, so a name the
+  vault rejects (e.g. `con.md`, `a|b.md`, `dir./x.md`) fails with `400 invalid_memory_path`.
+- Memory reads (`spaces`, `files`, `file`, `search`, `download`) run in read-only (deferred)
+  transactions and load only metadata for lists; search runs in SQLite (ASCII case folding). The
+  write lock is taken only the first time a space is opened (vault row, legacy import, index).
 - The `remember.md` topic list is refreshed by memory-API writes. Files added to `AI Memory/`
   through the vault API appear in `files`/`search` immediately and in the topic list after the
   next memory-API write. Creating and refreshing the index is system maintenance and is not
@@ -185,17 +194,24 @@ path `AI Memory/preferences.md`. Consequences:
 - **Migration.** Legacy rows in `shared_memory_document` (migration 29) are imported into the
   vault: live documents become `create` revisions at `AI Memory/<path>` authored by the legacy
   `updatedBy`, deleted documents are not imported (legacy history was one row per document, so
-  there is no older content to keep). Import happens (a) lazily, inside the same transaction, the
+  there is no older content to keep). **No live document is dropped:** a legacy name the vault rules
+  reject is imported under an escaped name (forbidden characters → `_`, leading/trailing dots or
+  spaces → `_`, Windows device names prefixed with `_`, over-long segments shortened with a hash
+  suffix, case-only duplicates get ` (2)`); every mapping is stored in `vault_legacy_path`, printed
+  by the script, and links in the imported `remember.md` are rewritten to the new names. Import happens (a) lazily, inside the same transaction, the
   first time a space is opened through either API, and (b) in bulk with
-  `npx tsx scripts/migrate-memory-to-vault.mts [--dry-run]` (prints a per-space report; idempotent:
-  spaces marked in `vault_legacy_import` and paths that already exist are skipped). The legacy
+  `npx tsx scripts/migrate-memory-to-vault.mts [--dry-run]` (prints a per-space report with every
+  renamed and skipped path; idempotent: spaces marked in `vault_legacy_import` and documents already
+  in `vault_legacy_path` are skipped). The legacy
   table is kept unchanged as a rollback source and is no longer written.
 
 ## 10. Privacy
 
 Team and firm vault contents (Markdown text, attachments, file names, author account ids and
 timestamps of every revision) are stored on the AI WorkDeck website servers, alongside the
-existing account and team data, until the team deletes them or the account/team is closed; they
-are not sent to AI models by the server. The website privacy policy (all locales, both sites)
+existing account and team data, while the team or firm exists (contact us to delete a whole vault).
+Vault content is sent to AI models only when a member uses an AI feature that reads it — e.g. the
+desktop/case backends put team memory (`AI Memory/`) into AI chat context — and is never used by us
+to train models. The website privacy policy (all locales, both sites)
 describes this. The desktop repository's `legal/PRIVACY.md` needs the matching entry (desktop
 worktree).
