@@ -163,6 +163,12 @@ export const legalDoc: LegalDocument = hydrate({
                 "Kasayı ekip üyeleri arasında eşitlemek, sürüm geçmişini saklamak ve geri almaya izin vermek, klasör kilitlerini uygulamak",
                 "Necessary to enter into and perform the contract",
             ],
+            [
+                "Ekip iş yükü panosu (isteğe bağlı)",
+                "Üye ve gün başına: etkin dakika, uygulama açılışları, yapay zekâ turları, yapay zekâ araç çağrıları, yapay zekâ ve elle düzenleme sayıları, oluşturulan projeler, atanmamış görevler; proje başına: dakika, yapay zekâ turları ve düzenlemeler; proje adı yalnızca ekip proje adlarını paylaşıyorsa (aksi halde anonim kod)",
+                "Ekip ve büro yöneticilerine iş yükü panosu göstermek",
+                "Necessary to enter into and perform the contract",
+            ],
           ]
         },
         {
@@ -431,6 +437,10 @@ export const legalDoc: LegalDocument = hydrate({
             [
                 "Ekip/büro bilgi kasası (Team Vault) eşitlemesi",
                 "Ekip veya büro var olduğu sürece saklanır; silinen dosyalar ve önceki sürümler geri yüklenebilmeleri için geçmiş olarak tutulur; bir üyenin yazdığı içerik, üye ayrıldıktan sonra da ekip kasasında kalır. Bir ekibin veya büronun kasasının tamamını silmek için bizimle iletişime geçin. Kasa içeriği yapay zekâ modellerine yalnızca bir üye onu okuyan bir yapay zekâ özelliğini kullandığında (örneğin yapay zekâ sohbetinde ekip belleği) gönderilir; onu model eğitmek için kullanmayız",
+            ],
+            [
+                "Ekip iş yükü panosu (isteğe bağlı)",
+                "Bir büro yöneticisi (büroya bağlı olmayan ekipte: ekip yöneticisi) panoyu açana kadar hiçbir şey kabul edilmez; açıldığında masaüstleri son 30 güne kadar gönderebilir. Kapatmak verileri gizler ama saklar. Ekip var olduğu sürece saklanır; başka bir büroya geçen ekip geçmişini de götürür ve o büronun merkez ekip yöneticileri bunu görebilir. Silinmesi için bizimle iletişime geçin",
             ],
           ]
         },

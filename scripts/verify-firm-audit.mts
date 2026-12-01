@@ -107,6 +107,15 @@ assert.deepEqual(ev.map(e => [e.payload.action, e.payload.targetLabel]), [
 assert.ok(ev.every(e => e.payload.firmId === firm.id));
 ok('团队并入 / 重置律所码 / 移出团队 → 各一条');
 
+team.updateFirm(ids.owner, { workloadBoardEnabled: true });
+team.updateFirm(ids.owner, { workloadBoardEnabled: true });   // 同值重复提交：不留痕
+team.updateFirm(ids.owner, { name: '甲律所' });                // 只改名：不留痕
+team.updateFirm(ids.owner, { workloadBoardEnabled: false });
+ev = await drain();
+assert.deepEqual(ev.map(e => [e.payload.action, e.payload.actorName, e.payload.targetType, e.payload.targetLabel, e.payload.detail?.enabled]), [
+    ['FIRM_WORKLOAD_BOARD_CHANGED', '所长', 'FIRM', '甲律所', true], ['FIRM_WORKLOAD_BOARD_CHANGED', '所长', 'FIRM', '甲律所', false]]);
+ok('工作量看板开关真变了才留痕 → FIRM_WORKLOAD_BOARD_CHANGED {enabled}，同值重复/只改名不报');
+
 team.joinByCode(user(ids.loner), code('SELECT joinCode FROM team WHERE id = ?', subTeam.id));
 team.removeMember(ids.sub, ids.loner);
 assert.equal((await drain()).length, 0);

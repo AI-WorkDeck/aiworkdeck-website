@@ -24,6 +24,8 @@ interface Team {
     name: string;
     ownerAccountId: string;
     shareProjectNames: boolean;
+    /** 算好的看板开关：在所的团队跟律所走，不在所的跟自己（dev-board#1890）。 */
+    workloadBoardEnabled: boolean;
     createdAt: string;
 }
 
@@ -188,6 +190,8 @@ export function TeamSection({
     const isOwner = myRole === 'OWNER';
     const isManager = myRole === 'OWNER' || myRole === 'ADMIN';
     const firm = state?.firm ?? null;
+    const boardOn = !!state?.team?.workloadBoardEnabled;
+    const canToggleBoard = firm ? firm.isHead && isManager : isManager;
 
     const cardClass =
         'bg-white border border-neutral-gray-light rounded-xl p-6 md:p-8 shadow-sm mb-10';
@@ -828,6 +832,37 @@ export function TeamSection({
                 )}
             </div>
 
+            {/* 看板开关（dev-board#1890）：在所的团队由律所总部 OWNER/ADMIN 统一开关，不在所的由本队 OWNER/ADMIN 开关。
+                关 = 隐藏 + 桌面端停报，已有数据不删，重新打开原样恢复。 */}
+            <div className="bg-white border border-neutral-gray-light rounded-xl p-6 md:p-8 shadow-sm mb-6">
+                <label className={`flex items-start gap-3 ${canToggleBoard ? 'cursor-pointer' : ''}`}>
+                    <input
+                        type="checkbox"
+                        role="switch"
+                        aria-checked={boardOn}
+                        checked={boardOn}
+                        disabled={!canToggleBoard || busy}
+                        onChange={e =>
+                            patch(firm ? '/api/account/team/firm' : '/api/account/team', {
+                                workloadBoardEnabled: e.target.checked,
+                            })
+                        }
+                        className="mt-0.5 h-4 w-4 accent-king-forest"
+                    />
+                    <span>
+                        <span className="block text-sm font-bold text-neutral-gray-dark">{t.teamBoardLabel}</span>
+                        <span className="block text-xs text-neutral-gray-medium mt-1">
+                            {firm ? t.teamBoardHintFirm : t.teamBoardHintTeam}
+                        </span>
+                        {!canToggleBoard && (
+                            <span className="block text-xs text-neutral-gray-medium mt-1">
+                                {firm ? t.teamBoardManagedByFirm : t.teamBoardManagedByTeam}
+                            </span>
+                        )}
+                    </span>
+                </label>
+            </div>
+
             {/* 数据共享开关：紧贴看板顶部，不塞进设置深处 */}
             <div className="bg-white border border-neutral-gray-light rounded-xl p-6 md:p-8 shadow-sm mb-6">
                 <label className="flex items-start gap-3 cursor-pointer">
@@ -851,7 +886,13 @@ export function TeamSection({
                 </label>
             </div>
 
-            <TeamDashboard lang={lang} dict={dict} hasFirm={!!firm} refreshKey={refreshKey} />
+            {boardOn ? (
+                <TeamDashboard lang={lang} dict={dict} hasFirm={!!firm} refreshKey={refreshKey} />
+            ) : (
+                <div className="bg-white border border-neutral-gray-light rounded-xl p-6 md:p-8 shadow-sm mb-10">
+                    <p className="text-sm text-neutral-gray-medium text-center">{t.teamBoardOffNotice}</p>
+                </div>
+            )}
         </>
     );
 }

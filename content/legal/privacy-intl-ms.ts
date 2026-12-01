@@ -182,6 +182,12 @@ export const legalDoc: LegalDocument = hydrate({
                 "Menyegerakkan peti antara ahli pasukan, menyimpan sejarah versi dan membenarkan pemulihan, menguatkuasakan kunci folder",
                 "Performance of a contract (Art. 6(1)(b))",
             ],
+            [
+                "Papan beban kerja pasukan (pilihan)",
+                "Bagi setiap ahli dan hari: minit aktif, kali aplikasi dibuka, giliran AI, panggilan alat AI, bilangan suntingan AI dan manual, projek dicipta, tugasan belum ditetapkan; bagi setiap projek: minit, giliran AI dan suntingan, dengan nama projek hanya jika pasukan berkongsi nama projek (jika tidak, kod tanpa nama)",
+                "Memaparkan papan beban kerja kepada pengurus pasukan dan firma",
+                "Performance of a contract (Art. 6(1)(b))",
+            ],
           ]
         },
         {
@@ -448,6 +454,10 @@ export const legalDoc: LegalDocument = hydrate({
             [
                 "Penyegerakan peti pengetahuan pasukan/firma (Team Vault)",
                 "Disimpan selagi pasukan atau firma wujud; fail yang dipadam dan versi terdahulu disimpan sebagai sejarah supaya boleh dipulihkan; kandungan yang ditulis oleh ahli kekal dalam peti pasukan selepas ahli itu keluar. Hubungi kami untuk memadam keseluruhan peti pasukan atau firma. Kandungan peti dihantar kepada model AI hanya apabila ahli menggunakan ciri AI yang membacanya (contohnya memori pasukan dalam sembang AI); kami tidak menggunakannya untuk melatih model",
+            ],
+            [
+                "Papan beban kerja pasukan (pilihan)",
+                "Tiada apa yang diterima sehingga pentadbir firma (bagi pasukan di luar firma: pentadbir pasukan) menghidupkan papan; selepas itu desktop boleh menghantar sehingga 30 hari terakhir. Mematikannya menyembunyikan data tetapi menyimpannya. Disimpan selagi pasukan wujud; pasukan yang berpindah ke firma lain membawa sejarahnya, dan pentadbir pasukan ibu pejabat firma itu boleh melihatnya. Hubungi kami untuk memadamnya",
             ],
           ]
         },

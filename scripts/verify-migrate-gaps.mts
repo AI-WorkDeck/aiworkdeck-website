@@ -38,4 +38,16 @@ assert.equal((full.prepare('SELECT COUNT(*) n FROM schema_version').get() as { n
 full.exec('DELETE FROM schema_version WHERE version = 58; DROP TABLE vault_legacy_path;');
 migrate(full);
 assert.ok(full.prepare("SELECT 1 FROM sqlite_master WHERE name = 'vault_legacy_path'").get(), 'Highest version re-applies when unrecorded');
-console.log('Migration runner: gaps, order, idempotence, rollback and real chain PASS');
+// Real case (dev-board#1890 / #1895): the vault (58) deployed before the team-board opt-in (57).
+const shipped = new Database(':memory:');
+migrate(shipped);
+shipped.exec(`DELETE FROM schema_version WHERE version = 57;
+    ALTER TABLE firm DROP COLUMN workload_board_enabled; ALTER TABLE team DROP COLUMN workload_board_enabled;`);
+assert.equal((shipped.prepare('SELECT MAX(version) v FROM schema_version').get() as { v: number }).v, 58);
+migrate(shipped);
+for (const table of ['firm', 'team']) {
+    assert.ok((shipped.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).some(c => c.name === 'workload_board_enabled'),
+        `57 applied after 58: ${table}.workload_board_enabled exists`);
+}
+assert.equal((shipped.prepare('SELECT COUNT(*) n FROM schema_version WHERE version = 57').get() as { n: number }).n, 1);
+console.log('Migration runner: gaps, order, idempotence, rollback real chain and 57-after-58 PASS');

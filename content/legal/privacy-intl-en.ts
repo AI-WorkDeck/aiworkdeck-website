@@ -146,6 +146,12 @@ export const privacyIntlEn: LegalDocument = {
                             'Sync the vault between team members, keep version history and allow reverting, enforce folder locks',
                             'Performance of a contract (Art. 6(1)(b))',
                         ],
+                        [
+                            'Team workload board (optional)',
+                            'Per member and day: active minutes, app starts, AI turns, AI tool calls, AI and manual edit counts, projects created, unassigned tasks; per project: minutes, AI turns and edits, with the project name only when the team shares project names (otherwise an anonymous code)',
+                            'Show team and firm managers a workload board',
+                            'Performance of a contract (Art. 6(1)(b))',
+                        ],
                     ],
                 },
                 {
@@ -370,6 +376,10 @@ export const privacyIntlEn: LegalDocument = {
                         [
                             'Team/firm vault (Team Vault) sync',
                             'Kept while the team or firm exists; deleted files and earlier versions are kept as history so they can be restored; content a member wrote stays in the team vault after that member leaves. Contact us to delete a whole team or firm vault. Vault content is sent to AI models only when a member uses an AI feature that reads it (for example team memory in AI chat); we do not use it to train models',
+                        ],
+                        [
+                            'Team workload board (optional)',
+                            "Nothing is accepted until a firm admin (for a team outside a firm: the team's admin) turns the board on; turning it on lets desktops send up to the last 30 days. Turning it off hides the data but keeps it. Kept while the team exists; a team that moves to another firm takes its history with it, and that firm's head-team admins can then see it. Contact us to have it deleted",
                         ],
                     ],
                 },
