@@ -452,10 +452,11 @@
     "installTitle": "Installer sur ordinateur",
     "installSteps": [
       "Ouvrez AI WorkDeck desktop et accédez au Plugin Marketplace",
-      "Trouvez ce skill dans la section Online Skills",
+      "Recherchez cette compétence par son nom",
       "Cliquez sur Installer, puis tapez un mot-clé déclencheur dans le chat pour l'activer"
     ],
     "installNote": "Installation manuelle : déposez skill.yml et prompt.md dans le dossier skills/{id}/ du répertoire de travail du backend, puis relancez l'analyse.",
+    "desktopInstallHint": "Dans l'application de bureau : Marketplace de plugins → rechercher {name} → Installer",
     "version": "Version",
     "edit": "Modifier",
     "detailBack": "Retour à la marketplace",

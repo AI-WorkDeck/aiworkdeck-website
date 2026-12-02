@@ -452,10 +452,11 @@
     "installTitle": "데스크톱에 설치",
     "installSteps": [
       "AI WorkDeck 데스크톱을 열고 Plugin Marketplace로 이동하세요",
-      "온라인 Skill 섹션에서 이 Skill을 찾으세요",
+      "검색창에 이 스킬의 이름을 입력",
       "설치를 클릭한 후 채팅에서 트리거 키워드를 입력하여 활성화하세요"
     ],
     "installNote": "수동 설치: skill.yml과 prompt.md를 백엔드 작업 디렉터리 skills/{id}/에 넣고 다시 스캔하세요.",
+    "desktopInstallHint": "데스크톱 앱에서: 플러그인 마켓플레이스 → {name} 검색 → 설치",
     "version": "버전",
     "edit": "편집",
     "detailBack": "마켓플레이스로 돌아가기",

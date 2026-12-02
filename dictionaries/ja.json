@@ -452,10 +452,11 @@
     "installTitle": "デスクトップにインストール",
     "installSteps": [
       "AI WorkDeckデスクトップ版を開き、「Plugin Marketplace」に移動します",
-      "オンラインSkillセクションでこのSkillを探します",
+      "検索ボックスにこのスキルの名前を入力",
       "「インストール」をクリックし、チャットでトリガーキーワードを入力して有効化します"
     ],
     "installNote": "手動インストール：skill.ymlとprompt.mdをバックエンドの作業ディレクトリskills/{id}/に配置し、再スキャンしてください。",
+    "desktopInstallHint": "デスクトップ版では：プラグインマーケットプレイス → {name} を検索 → インストール",
     "version": "バージョン",
     "edit": "編集",
     "detailBack": "マーケットプレイスに戻る",

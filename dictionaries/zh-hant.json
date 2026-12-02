@@ -1879,9 +1879,10 @@
     "free": "免費",
     "heroCta": "與 TA 一起使用 AI WorkDeck",
     "installNote": "也可以手動安裝：把 skill.yml 與 prompt.md 放入後端工作目錄 skills/{id}/ 後重掃。",
+    "desktopInstallHint": "在桌面端：外掛市集 → 搜尋{name} → 安裝",
     "installSteps": [
       "打開 AI WorkDeck 桌面端，進入「外掛市集」",
-      "在「在線技能市集」區塊找到本 Skill",
+      "在搜尋框輸入本 Skill 的名稱",
       "點擊「安裝」，對話中輸入觸發詞即可啟用"
     ],
     "installTitle": "在桌面端安裝",

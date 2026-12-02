@@ -452,10 +452,11 @@
     "installTitle": "Cài đặt trên máy tính",
     "installSteps": [
       "Mở AI WorkDeck trên máy tính và truy cập Plugin Marketplace",
-      "Tìm Skill này trong mục Online Skills",
+      "Tìm kỹ năng này theo tên",
       "Nhấn Cài đặt, sau đó nhập từ khóa trigger trong khung chat để kích hoạt"
     ],
     "installNote": "Cài đặt thủ công: đặt skill.yml và prompt.md vào thư mục làm việc backend skills/{id}/ rồi quét lại.",
+    "desktopInstallHint": "Trong ứng dụng máy tính: Chợ Plugin → tìm {name} → Cài đặt",
     "version": "Phiên bản",
     "edit": "Chỉnh sửa",
     "detailBack": "Quay lại chợ Skill",

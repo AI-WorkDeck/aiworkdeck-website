@@ -452,10 +452,11 @@
     "installTitle": "Masaüstüne yükle",
     "installSteps": [
       "AI WorkDeck masaüstü uygulamasını açın ve Eklenti Pazar Yeri'ne gidin",
-      "Bu beceriyi Çevrimiçi Beceriler bölümünde bulabilirsiniz",
+      "Bu beceriyi adıyla arayın",
       "Yükle'ye tıklayın, ardından sohbette bir tetikleyici kelime yazarak etkinleştirin"
     ],
     "installNote": "Manuel kurulum: skill.yml ve prompt.md dosyalarını arka uç çalışma dizinindeki skills/{id}/ klasörüne bırakın ve yeniden taratın.",
+    "desktopInstallHint": "Masaüstü uygulamasında: Eklenti Mağazası → {name} arayın → Yükle",
     "version": "Sürüm",
     "edit": "Düzenle",
     "detailBack": "Pazara geri dön",
