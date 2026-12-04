@@ -1,3 +1,4 @@
+import { isPrivatePlugin } from './private-plugins';
 import { listPlugins, getPluginDisplay, type PluginEntry } from '@/lib/plugins-store';
 import { SITE_ID } from '@/lib/site-config';
 import { toBaseLocale } from '@/i18n-config';
@@ -26,7 +27,7 @@ export type StorePlugin = PluginEntry & {
 export function listStorePlugins(language?: string): StorePlugin[] {
     const latest = new Map<string, PluginEntry>();
     for (const p of listPlugins({ status: 'approved' })) {
-        if (HIDDEN_FROM_STORE.has(p.id)) continue;
+        if (HIDDEN_FROM_STORE.has(p.id) || isPrivatePlugin(p.id)) continue;
         const prev = latest.get(p.id);
         if (!prev || (p.publishedAt ?? '') > (prev.publishedAt ?? '')) latest.set(p.id, p);
     }

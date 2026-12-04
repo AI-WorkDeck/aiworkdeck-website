@@ -4,6 +4,8 @@ import { findUserById } from '@/lib/users';
 import { siteConfig } from '@/lib/site-config';
 import { HIDDEN_FROM_STORE } from '@/lib/store-plugins';
 import { PLUGIN_CONTENT_ZH } from '@/lib/plugin-en';
+import { resolveKeyUser } from '@/lib/account-auth';
+import { isPrivatePlugin, mayAccessPlugin } from '@/lib/private-plugins';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,11 +22,14 @@ export async function GET(request?: NextRequest) {
   const lang = request?.nextUrl?.searchParams.get('lang')?.toLowerCase();
   const hant = lang === 'zh-hant';
   const approved = listPlugins({ status: 'approved' });
+  // Private plugins (dev-board #1934) only for the allowlisted account whose key the desktop sent.
+  const keyUser = request ? resolveKeyUser(request) : null;
 
   // 同一 id 只暴露最高版本
   const latest = new Map<string, (typeof approved)[number]>();
   for (const p of approved) {
     if (HIDDEN_FROM_STORE.has(p.id)) continue; // developer samples (hello-plugin) are not listed, as in the web store
+    if (!mayAccessPlugin(p.id, keyUser)) continue;
     const cur = latest.get(p.id);
     if (!cur || compareSemver(p.version, cur.version) > 0) latest.set(p.id, p);
   }
@@ -59,8 +64,10 @@ export async function GET(request?: NextRequest) {
       ...entry,
       ...(minHostVersion ? { minHostVersion } : {}),
       ...(PLUGIN_CONTENT_ZH.has(p.id) ? { contentLanguage: 'zh' as const } : {}),
+      ...(isPrivatePlugin(p.id) ? { visibility: 'private' as const } : {}),
     };
   });
 
-  return NextResponse.json(entries);
+  // The answer depends on the caller's key: never let a shared cache serve it to someone else.
+  return NextResponse.json(entries, { headers: { 'Cache-Control': 'private, no-store', Vary: 'Authorization' } });
 }

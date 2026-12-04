@@ -93,6 +93,8 @@ jobs:
         run: node scripts/verify-zh-hant-terms.mjs
       - name: Plugin store lists each plugin once
         run: npm run test:store-plugins
+      - name: Private plugins reach only allowlisted accounts; per-plugin assertion keys
+        run: npm run test:private-plugins
       - name: Pricing page offers only what each site sells
         run: npx tsx --tsconfig tsconfig.json scripts/verify-pricing-by-site.mts
       - name: FAQ links keep the visitor's language

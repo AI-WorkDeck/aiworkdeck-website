@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getPlugin, readPluginFile, incrementDownloads } from '@/lib/plugins-store';
 import { resolveKeyUser } from '@/lib/account-auth';
 import { hasEntitlement } from '@/lib/purchases';
+import { isPrivatePlugin, mayAccessPlugin } from '@/lib/private-plugins';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!relPath) return NextResponse.json({ error: 'path_required' }, { status: 400 });
 
   const plugin = getPlugin(id);
-  if (!plugin || plugin.status !== 'approved') {
+  if (!plugin || plugin.status !== 'approved' || !mayAccessPlugin(plugin.id, resolveKeyUser(request))) {
     return NextResponse.json({ error: 'not_found' }, { status: 404 });
   }
   const priceCents = plugin.priceCents ?? 0;
@@ -45,8 +46,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     headers: {
       'Content-Type': 'application/octet-stream',
       'Content-Length': String(buf.length),
-      'Cache-Control': priceCents > 0 ? 'private, no-store' : 'public, max-age=86400, immutable',
-      ...(priceCents > 0 ? { Vary: 'Authorization' } : {}),
+      'Cache-Control': priceCents > 0 || isPrivatePlugin(plugin.id) ? 'private, no-store' : 'public, max-age=86400, immutable',
+      ...(priceCents > 0 || isPrivatePlugin(plugin.id) ? { Vary: 'Authorization' } : {}),
     },
   });
 }

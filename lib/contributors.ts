@@ -3,6 +3,7 @@
 import 'server-only';
 import { listSkills, type SkillEntry } from './skills-store';
 import { listPlugins, type PluginEntry } from './plugins-store';
+import { isPrivatePlugin } from './private-plugins';
 import { mapPublicUsersByIds, type PublicUser } from './users';
 
 export interface CodeContributor {
@@ -87,7 +88,7 @@ export function collectMarketplaceContributors(
   };
   for (const skill of skills) add(skill.authorId, 'skills', skill.name);
   for (const plugin of plugins) {
-    if (plugin.status === 'approved') add(plugin.authorId, 'plugins', plugin.name);
+    if (plugin.status === 'approved' && !isPrivatePlugin(plugin.id)) add(plugin.authorId, 'plugins', plugin.name);
   }
   return [...works.entries()]
     .map(([userId, entry]) => ({
