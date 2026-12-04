@@ -3,9 +3,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveSessionOrKeyUser } from '@/lib/account-auth';
 import { getSessionUser } from '@/lib/sessions';
-import { issuePluginAssertion, supportsPluginSubscriptions } from '@/lib/plugin-subscriptions';
+import { issuePluginAssertion } from '@/lib/plugin-subscriptions';
 
 const MIN_SECRET_LENGTH = 32;
+
+/**
+ * One signing key per plugin (dev-board #1934). A partner that runs its own service holds its key, so
+ * a shared key would let it mint assertions for every other plugin's service under any user id.
+ */
+const ASSERTION_SECRET_ENV: Readonly<Record<string, string>> = {
+  'aifirm-partner': 'AIFIRM_PLUGIN_ASSERTION_SECRET',
+  'aifirm-partner-bsh': 'AIFIRM_BSH_PLUGIN_ASSERTION_SECRET',
+};
 
 async function currentUserId(request: NextRequest): Promise<string | null> {
   const byReq = resolveSessionOrKeyUser(request);
@@ -31,11 +40,11 @@ export async function POST(request: NextRequest) {
     body = {};
   }
   const pluginId = typeof body.pluginId === 'string' ? body.pluginId.trim() : '';
-  if (!supportsPluginSubscriptions(pluginId)) {
+  if (!Object.hasOwn(ASSERTION_SECRET_ENV, pluginId)) {
     return NextResponse.json({ error: 'unsupported_plugin' }, { status: 400, headers: { 'Cache-Control': 'no-store' } });
   }
 
-  const secret = process.env.AIFIRM_PLUGIN_ASSERTION_SECRET || '';
+  const secret = process.env[ASSERTION_SECRET_ENV[pluginId]] || '';
   if (secret.length < MIN_SECRET_LENGTH) {
     return NextResponse.json(
       { error: 'assertion_not_configured' },

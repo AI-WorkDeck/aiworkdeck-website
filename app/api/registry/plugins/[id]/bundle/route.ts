@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getPlugin } from '@/lib/plugins-store';
 import { resolveKeyUser } from '@/lib/account-auth';
 import { hasEntitlement } from '@/lib/purchases';
+import { isPrivatePlugin, mayAccessPlugin } from '@/lib/private-plugins';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,7 +16,8 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const plugin = getPlugin(id);
-  if (!plugin || plugin.status !== 'approved' || !plugin.signature) {
+  // A private plugin outside the caller's allowlist answers exactly like a missing one (dev-board #1934).
+  if (!plugin || plugin.status !== 'approved' || !plugin.signature || !mayAccessPlugin(plugin.id, resolveKeyUser(request))) {
     return NextResponse.json({ error: 'not_found' }, { status: 404 });
   }
   const priceCents = plugin.priceCents ?? 0;
@@ -34,5 +36,5 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     publishedAt: plugin.publishedAt,
     files: plugin.files,
     signature: plugin.signature,
-  });
+  }, isPrivatePlugin(plugin.id) ? { headers: { 'Cache-Control': 'private, no-store', Vary: 'Authorization' } } : undefined);
 }

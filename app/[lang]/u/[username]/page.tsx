@@ -24,6 +24,7 @@ import { listPosts } from '@/lib/forum';
 import { ProfileEditor } from './ResumeSections';
 import { CommentsSection } from './CommentsSection';
 import { SchoolLogo } from '@/components/user/SchoolLogo';
+import { isPrivatePlugin } from '@/lib/private-plugins';
 
 /** 徽章图标映射（DESIGN.md 红线：lucide 线性图标，禁 emoji） */
 const BADGE_ICONS: Record<BadgeId, typeof Medal> = {
@@ -85,7 +86,7 @@ export async function generateMetadata({
      * 再加上社区帖：帖子同样是公开作品，页面上就有一整节在陈列它们。
      */
     const hasSkills = listSkills({ authorId: user.id }).length > 0;
-    const hasPlugins = listPlugins({ status: 'approved' }).some(p => p.authorId === user.id);
+    const hasPlugins = listPlugins({ status: 'approved' }).some(p => p.authorId === user.id && !isPrivatePlugin(p.id));
     const hasPosts = listPosts({ authorUserId: user.id, limit: 1 }).posts.length > 0;
     const t = dict.skillsPage;
     return {
@@ -124,7 +125,7 @@ export default async function ContributorPage({
     // 插件按 id 去重：plugins.json 每个版本一行，不去重会把「发过 3 个版本」算成 3 个插件
     const pluginIds = new Set(
         listPlugins({ status: 'approved' })
-            .filter(p => p.authorId === user.id)
+            .filter(p => p.authorId === user.id && !isPrivatePlugin(p.id))
             .map(p => p.id)
     );
 
