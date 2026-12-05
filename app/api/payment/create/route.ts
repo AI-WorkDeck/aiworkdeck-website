@@ -31,8 +31,11 @@ export async function POST(request: NextRequest) {
     const t = (zh: string, en: string) => pickLangText(lang, zh, en);
     const { amount } = body;
     let skuId = body.skuId;
-    let description: string = body.description ?? t('支持 AI WorkDeck', 'Support AI WorkDeck');
     let kind: OrderKind = body.kind ?? 'support';
+    // 桌面端充值不带 description：缺省文案按类型给，充值不能显示成打赏（dev-board#1951）。
+    let description: string = body.description ?? (kind === 'recharge'
+      ? t('钱包充值', 'Wallet top-up')
+      : t('支持 AI WorkDeck', 'Support AI WorkDeck'));
     const idempotencyKey: string | null =
       typeof body.idempotencyKey === 'string' &&
       body.idempotencyKey.length > 0 &&
