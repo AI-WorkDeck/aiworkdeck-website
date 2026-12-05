@@ -1651,6 +1651,16 @@
         "Yalnızca Apple Silicon; macOS 13 veya üstü gerekir"
       ]
     },
+    "release0930": {
+      "headline": "Ekip Bilgi Kasası, yerel MCP belge sunucusu, Maskeleme 1.2.0 ve uzun sözleşmelerde tam metin inceleme",
+      "items": [
+        "Ekip Bilgi Kasası: wiki bağlantıları, geri bağlantılar ve masaüstü eşitleme (birleştirme, çakışma yönetimi, düzenleme kilitleri, sürüm geçmişi ve çevrimdışı düzenleme) sunan, Obsidian uyumlu yeni yerel Markdown bilgi kasası sayesinde büro kılavuzları, standart maddeler ve notlar yerel olarak düzenli kalır ve ekip genelinde eşitlenir.",
+        "Yerel MCP belge sunucusu ve harici yapay zekâ istemcileri: yerleşik yerel stdio köprüsü, Claude Desktop, Cursor ve diğer MCP istemcilerinin doğrudan Word belgelerinizde incelenebilir izlenen değişiklikler önermesini sağlar. Harici istemcilerden gelen değişiklikler istemci adıyla imzalanır ve inceleme bölmesinde yapay zekâ düzenlemeleri altında gruplanır; Ayarlar bölümünde kopyalamaya hazır istemci yapılandırması bulunur.",
+        "Maskeleme 1.2.0: birden fazla tur boyunca proje başına tek ve tutarlı eşleme ile herhangi bir turdan geri yükleme; Excel ve PowerPoint desteği ile proje eşlemesini kullanarak PDF metin katmanını Word belgesine dönüştüren geri yüklenebilir PDF seçeneği; izlenen değişiklik sınırlarını kesen maskeleme terimlerinin eklemeleri yanlışlıkla kabul etmesine yol açan sorunun giderilmesi. Dosya Maskeleme eklentisi 1.2.0 gerekir.",
+        "Uzun belgelerde eksiksiz inceleme ve hassas yapay zekâ kontrolleri: uzun sözleşmelerin derin incelemesi metnin tamamını parçalar hâlinde okur, sessizce kesme yapmaz ve tam kapsam olmadan belgenin geneline ilişkin iddialarda bulunmaz; uzun belgelerin kısmi inceleme maddelerinde takılması giderildi. Ortaklık yapısı analizi önce Qichacha verisini kullanır ve yerleşik hesaplama doğrulaması yapar. Yapay zekânın dosya okuması tarama OCR onay ayarına uyar; OCR bildirimleri ile yerel kullanıcı ve iş akışı etiketleri tüm 20 dilde yerelleştirildi.",
+        "Düzenleyici, diyagram ve bellek iyileştirmeleri: yeni bir boş Word taslağında kendi yazdıklarınız artık izlenen değişiklik olarak kaydedilmez, yapay zekâ düzenlemeleri ise her zaman izlenir; draw.io diyagramları yeniden yüklenmeden kaydedilir (yakınlaştırma ve geri alma geçmişini korur) ve sekme değişimi, bölme taşıma ve kapatma sırasında kaydedilmemiş değişiklikleri saklar, yeniden oluşturulan dava diyagramları hata vermek yerine otomatik numaralanır; 32 GB altında RAM bulunan bilgisayarlarda tek açık belge daha az bellek kullanır; Ayarlar site ve işletim sistemine göre Office eklentisi indirme bağlantıları ekler ve koyu tema OCR düğmelerini düzeltir; yerel kimlik değiştirilmeden önce açık belgeler kaydedilir; yeniden açılan sohbetler son turun ücretini ve yanıtlanabilir tekrarlanan soruları gösterir."
+      ]
+    },
     "release0920": {
       "headline": "Delil sürükleyince bağlanıyor, belgeler dava dosyasıyla karşılaştırılıyor, kayıtlar ifade tutanağına dönüşüyor",
       "items": [

@@ -1651,6 +1651,16 @@
         "Apple silicon only; requires macOS 13 or later"
       ]
     },
+    "release0930": {
+      "headline": "Team Knowledge Vault, local MCP document server, Desensitize 1.2.0, and full-document long-contract review",
+      "items": [
+        "Team Knowledge Vault: a new Obsidian-compatible local Markdown knowledge vault with wiki links, backlinks and desktop sync—including merging, conflict handling, edit locks, version history and offline editing—so your firm's playbooks, standard clauses and memos stay organized locally and in sync across the team.",
+        "Local MCP document server and external AI clients: a built-in local stdio bridge lets Claude Desktop, Cursor and other MCP clients propose reviewable tracked changes directly on your Word documents. Redlines from external clients are signed with the client's name and grouped under AI edits in the review pane, and Settings provides ready-to-copy client configuration.",
+        "Desensitize 1.2.0: one consistent mapping per project across multiple rounds, with restoration from any round; adds support for Excel and PowerPoint, plus a restorable PDF option that converts the PDF text layer to Word using the project mapping; and fixes redaction terms crossing tracked-change boundaries so pending insertions are no longer accidentally accepted. Requires the File Desensitize plugin 1.2.0.",
+        "Full-document long-contract review and accurate AI checks: deep review of long contracts reads through the entire document in chunks without silently truncating or making document-wide claims without full coverage, and fixes long documents sticking on partial review items; equity penetration checks Qichacha first with built-in ownership calculation verification; AI file reading respects your scanned-OCR consent setting, and OCR notices, local-user labels and workflow labels are localized across all 20 languages.",
+        "Editor, diagrams and memory improvements: your own typing in a new blank Word draft is no longer recorded as tracked changes while AI edits always are; draw.io diagrams save without reloading (keeping your zoom level and undo history) and preserve unsaved edits across tab switches, pane moves and closing, while re-rendered litigation diagrams auto-number instead of failing; computers with under 32 GB of RAM use less memory with a single open document; Settings adds Office add-in download links by site and operating system and fixes dark-theme OCR buttons; switching local identity saves open documents first; and reopened chats show the last turn's charge and let you answer replayed questions."
+      ]
+    },
     "release0920": {
       "headline": "Evidence linked by dragging, documents cross-checked against the case file, and recordings turned into interview records",
       "items": [

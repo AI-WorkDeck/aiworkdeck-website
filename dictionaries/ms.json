@@ -1651,6 +1651,16 @@
         "Apple Silicon sahaja; memerlukan macOS 13 atau lebih baharu"
       ]
     },
+    "release0930": {
+      "headline": "Peti Ilmu Pasukan, pelayan dokumen MCP tempatan, Penyahpekaan 1.2.0, dan semakan menyeluruh kontrak panjang",
+      "items": [
+        "Peti Ilmu Pasukan: peti ilmu Markdown tempatan baharu yang serasi dengan Obsidian dengan pautan wiki, pautan balik dan penyegerakan desktop—termasuk penggabungan, pengendalian konflik, kunci suntingan, sejarah versi dan penyuntingan luar talian—supaya panduan firma, klausa piawai dan memo kekal tersusun secara tempatan dan selari dalam seluruh pasukan.",
+        "Pelayan dokumen MCP tempatan dan klien AI luaran: jambatan stdio tempatan terbina dalam membolehkan Claude Desktop, Cursor dan klien MCP lain mencadangkan perubahan dijejak yang boleh disemak terus pada dokumen Word anda. Suntingan daripada klien luaran ditandatangani dengan nama klien dan dikumpulkan di bawah suntingan AI dalam anak tetingkap semakan, dengan konfigurasi klien sedia disalin dalam Tetapan.",
+        "Penyahpekaan 1.2.0: satu pemetaan yang konsisten bagi setiap projek merentas beberapa pusingan dengan pemulihan daripada mana-mana pusingan; menambah sokongan untuk Excel dan PowerPoint serta pilihan PDF boleh pulih yang menukar lapisan teks PDF kepada Word menggunakan pemetaan projek; dan membaiki istilah penyuntingan yang melintasi sempadan perubahan dijejak supaya sisipan tidak lagi diterima secara tidak sengaja. Memerlukan pemalam Penyahpekaan Fail 1.2.0.",
+        "Semakan menyeluruh dokumen panjang dan analisis AI yang tepat: semakan mendalam kontrak panjang membaca keseluruhan dokumen secara berperingkat tanpa memotong secara senyap atau membuat dakwaan menyeluruh tanpa liputan penuh, serta membaiki dokumen panjang yang tersekat pada sebahagian item semakan; penembusan ekuiti menyemak Qichacha terlebih dahulu dengan semakan pengiraan terbina dalam; pembacaan fail AI menghormati tetapan persetujuan OCR imbasan, dan notis OCR serta label pengguna tempatan dan aliran kerja telah disetempatkan dalam kesemua 20 bahasa.",
+        "Penambahbaikan penyunting, rajah dan memori: penaipan anda sendiri dalam draf Word kosong baharu tidak lagi direkodkan sebagai perubahan dijejak manakala suntingan AI sentiasa direkodkan; rajah draw.io disimpan tanpa memuat semula (mengekalkan tahap zum dan sejarah buat asal) serta mengekalkan suntingan belum disimpan semasa menukar tab, mengalih anak tetingkap dan menutup, manakala rajah litigasi yang dijana semula dinomborkan secara automatik dan tidak lagi gagal; komputer dengan RAM di bawah 32 GB menggunakan kurang memori dengan satu dokumen terbuka; Tetapan menambah pautan muat turun tambahan Office mengikut tapak dan sistem pengendalian serta membaiki butang OCR tema gelap; menukar identiti tempatan menyimpan dokumen terbuka dahulu; dan perbualan yang dibuka semula memaparkan caj giliran terakhir serta soalan ulangan yang boleh dijawab."
+      ]
+    },
     "release0920": {
       "headline": "Bukti dipautkan dengan seret, dokumen disemak silang dengan fail kes, dan rakaman dijadikan rekod temu bual",
       "items": [

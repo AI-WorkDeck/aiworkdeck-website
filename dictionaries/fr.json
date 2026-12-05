@@ -1651,6 +1651,16 @@
         "Puce Apple uniquement ; macOS 13 ou ultérieur requis"
       ]
     },
+    "release0930": {
+      "headline": "Base de connaissances d’équipe, serveur MCP local, Anonymisation 1.2.0 et revue intégrale des contrats longs",
+      "items": [
+        "Base de connaissances d’équipe : nouvelle base Markdown locale compatible avec Obsidian, dotée de liens wiki, de rétroliens et de la synchronisation de bureau (fusion, gestion des conflits, verrous d’édition, historique des versions et travail hors ligne), afin que les guides du cabinet, clauses types et notes restent organisés en local et synchronisés au sein de l’équipe.",
+        "Serveur de documents MCP local et clients IA externes : un pont stdio local intégré permet à Claude Desktop, Cursor et d’autres clients MCP de proposer directement des modifications suivies vérifiables dans vos documents Word. Les corrections externes sont signées du nom du client et regroupées sous les modifications IA dans le volet de révision, avec une configuration prête à copier dans les Paramètres.",
+        "Anonymisation 1.2.0 : une table de correspondance unique par projet sur plusieurs cycles, avec restauration depuis n’importe quel cycle ; prise en charge d’Excel et de PowerPoint, plus une option PDF restaurable qui convertit la couche texte du PDF en Word à l’aide de la correspondance du projet ; correction des termes à masquer chevauchant les limites de suivi des modifications pour éviter d’accepter par erreur des insertions. Nécessite l’extension Anonymisation de fichiers 1.2.0.",
+        "Revue exhaustive des documents longs et vérifications IA précises : l’analyse approfondie des contrats longs parcourt tout le texte par sections sans tronquer silencieusement ni formuler d’affirmations sur l’ensemble du document sans couverture complète, et corrige le blocage sur des points de revue partiels ; l’analyse d’actionnariat interroge d’abord Qichacha avec contrôle intégré des calculs ; la lecture de fichiers par l’IA respecte votre consentement OCR pour les scans, et les avis OCR ainsi que les libellés d’utilisateur local et de flux de travail sont traduits dans les 20 langues.",
+        "Améliorations de l’éditeur, des schémas et de la mémoire : votre saisie dans un nouveau brouillon Word vierge n’est plus enregistrée en suivi des modifications, tandis que les éditions de l’IA le restent toujours ; les schémas draw.io s’enregistrent sans rechargement (en conservant zoom et historique d’annulation) et préservent les modifications non enregistrées lors des changements d’onglet, déplacements de volet ou fermetures, tandis que les schémas contentieux régénérés sont numérotés automatiquement au lieu d’échouer ; les ordinateurs de moins de 32 Go de RAM consomment moins de mémoire avec un seul document ouvert ; les Paramètres ajoutent les liens de téléchargement du complément Office par site et système et corrigent les boutons OCR en thème sombre ; le changement d’identité locale enregistre d’abord les documents ouverts ; et les discussions rouvertes affichent le coût du dernier tour ainsi que des questions rejouées auxquelles vous pouvez répondre."
+      ]
+    },
     "release0920": {
       "headline": "Preuves liées par simple glisser, documents vérifiés au regard du dossier, enregistrements transformés en procès-verbaux d'audition",
       "items": [

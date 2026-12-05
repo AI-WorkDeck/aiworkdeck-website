@@ -1651,6 +1651,16 @@
         "Hanya Apple Silicon; memerlukan macOS 13 atau lebih baru"
       ]
     },
+    "release0930": {
+      "headline": "Brankas Pengetahuan Tim, server dokumen MCP lokal, Anonimisasi 1.2.0, dan tinjauan menyeluruh kontrak panjang",
+      "items": [
+        "Brankas Pengetahuan Tim: brankas pengetahuan Markdown lokal baru yang kompatibel dengan Obsidian dengan tautan wiki, tautan balik, dan sinkronisasi desktop—termasuk penggabungan, penanganan konflik, kunci suntingan, riwayat versi, dan penyuntingan luring—agar panduan firma, klausul standar, dan memo tetap tertata secara lokal dan sinkron di seluruh tim.",
+        "Server dokumen MCP lokal dan klien AI eksternal: jembatan stdio lokal bawaan memungkinkan Claude Desktop, Cursor, dan klien MCP lainnya mengusulkan perubahan terlacak yang dapat ditinjau langsung pada dokumen Word Anda. Perubahan dari klien eksternal ditandatangani dengan nama klien dan dikelompokkan di bawah suntingan AI di panel tinjauan, lengkap dengan konfigurasi klien siap salin di Pengaturan.",
+        "Anonimisasi 1.2.0: satu pemetaan konsisten per proyek di berbagai putaran dengan pemulihan dari putaran mana pun; menambah dukungan untuk Excel dan PowerPoint serta opsi PDF yang dapat dipulihkan yang mengonversi lapisan teks PDF ke Word menggunakan pemetaan proyek; serta memperbaiki istilah redaksi yang melintasi batas perubahan terlacak agar sisipan tidak lagi diterima secara tidak sengaja. Memerlukan plugin Anonimisasi File 1.2.0.",
+        "Tinjauan menyeluruh dokumen panjang dan analisis AI akurat: tinjauan mendalam kontrak panjang membaca seluruh dokumen secara bertahap tanpa memotong diam-diam atau membuat klaim menyeluruh tanpa cakupan penuh, serta memperbaiki dokumen panjang yang macet di sebagian butir tinjauan; penelusuran kepemilikan saham memprioritaskan Qichacha dengan verifikasi perhitungan bawaan; pembacaan berkas oleh AI menghormati pengaturan persetujuan OCR pindaian, dan pemberitahuan OCR serta label pengguna lokal dan alur kerja telah dilokalkan ke semua 20 bahasa.",
+        "Peningkatan editor, diagram, dan memori: ketikan Anda sendiri di draf Word kosong baru tidak lagi dicatat sebagai perubahan terlacak sementara suntingan AI selalu dicatat; diagram draw.io tersimpan tanpa memuat ulang (mempertahankan zoom dan riwayat urungkan) dan menjaga suntingan belum tersimpan saat berpindah tab, memindahkan panel, atau menutup, sementara diagram litigasi yang dirender ulang otomatis diberi nomor alih-alih gagal; komputer dengan RAM di bawah 32 GB memakai lebih sedikit memori saat membuka satu dokumen; Pengaturan menambah tautan unduhan add-in Office per situs dan OS serta memperbaiki tombol OCR tema gelap; pergantian identitas lokal menyimpan dokumen terbuka terlebih dahulu; dan obrolan yang dibuka kembali menampilkan biaya giliran terakhir serta pertanyaan ulangan yang dapat dijawab."
+      ]
+    },
     "release0920": {
       "headline": "Bukti tertaut cukup dengan seret, dokumen dicek silang dengan berkas perkara, dan rekaman menjadi berita acara wawancara",
       "items": [
