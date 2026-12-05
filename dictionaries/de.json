@@ -1431,8 +1431,8 @@
       "renew": "Personal Pro verlängern",
       "description": "Enthält 3 GB dauerhaften Cloud-Speicher. Die Cloud-Sicherung ist auch ohne Abonnement zu nutzungsbasierten Preisen verfügbar und bleibt ausgeschaltet, bis Sie sie einschalten. Ihr Abonnement ist von Ihrem Guthaben getrennt.",
       "payment": "Mit WeChat Pay bezahlen",
+      "paymentCard": "Zahlung per Karte über Stripe",
       "details": "Plan und Vorteile ansehen",
-      "unavailable": "Personal Pro-Käufe sind auf der internationalen Website noch nicht verfügbar. Konten sind von der Website für Festlandchina getrennt.",
       "bqtSource": "über Ihre Baoqingtian-Mitgliedschaft",
       "bqtRenewHint": "Pro-Vorteile sind in der Baoqingtian-Mitgliedschaft enthalten. Verlängern Sie sie in der Baoqingtian-App.",
       "introEligible": "Einführungspreis verfügbar ({remaining} von {total} Monaten übrig)"
@@ -2180,7 +2180,6 @@
       },
       "introBadge": "3 Monate Intro",
       "introNote": "{intro}/Monat für die ersten {months} Monate, danach {standard}/Monat (keine Auto-Verlängerung)",
-      "intlNote": "Personal Pro ist derzeit über die Festlandchina-Website (CNY) buchbar; Guthaben-Aufladungen sind hier jederzeit möglich.",
       "ctaIntro": "Pro für {price} holen"
     },
     "team": {
@@ -2257,8 +2256,6 @@
       "cta": "Deployment-Planer öffnen"
     },
     "heroSubtitleIntro": "Kostenloser Open-Source-Desktop. Personal Pro kostet in den ersten {months} Monaten {intro}/Monat (statt {standard}/Monat) inkl. Credits, 3 GB Cloud-Speicher und unbegrenzter Zwischenablage – Einmalkauf für 30 Tage.",
-    "heroTitleIntl": "Kostenlos und Open Source. Sie zahlen nur für die KI, die Sie nutzen.",
-    "heroSubtitleIntl": "Die Desktop-App ist Open Source und kostenlos, und Ihre Dateien bleiben auf Ihrem Rechner. KI und andere Online-Dienste bezahlen Sie nutzungsbasiert aus einem USD-Guthaben: Preis des Anbieters plus pauschal 20 %, ohne Abonnement. Soll alles im eigenen Haus bleiben? Hosten Sie die App selbst und binden Sie die KI an Ihre eigenen Modelle oder Ihr eigenes Modellkonto an; Kanzleien können auch eine dedizierte Bereitstellung anfragen.",
     "metaDescriptionIntl": "AI WorkDeck ist kostenlos und Open Source. Bezahlen Sie KI nutzungsbasiert aus einem USD-Guthaben, oder hosten Sie selbst und nutzen Sie Ihre eigenen Modelle. Dedizierte Bereitstellungen für Kanzleien werden individuell angeboten."
   },
   "notFoundPage": {

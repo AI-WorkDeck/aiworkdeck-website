@@ -1431,8 +1431,8 @@
       "renew": "Renovar o Personal Pro",
       "description": "Inclui 3 GB de armazenamento em nuvem persistente. O backup na nuvem também está disponível sem assinatura, com preços baseados no uso, e fica desativado até que você o ative. Sua assinatura é separada do saldo da sua carteira.",
       "payment": "Pagar com WeChat Pay",
+      "paymentCard": "Pagamento com cartão via Stripe",
       "details": "Ver plano e benefícios",
-      "unavailable": "As compras do Personal Pro ainda não estão disponíveis no site internacional. As contas são separadas das do site da China continental.",
       "bqtSource": "incluído na sua assinatura Baoqingtian",
       "bqtRenewHint": "Os benefícios Pro vêm com a assinatura Baoqingtian. Renove-a no app Baoqingtian.",
       "introEligible": "Oferta inicial disponível ({remaining} de {total} meses restantes)"
@@ -2180,7 +2180,6 @@
       },
       "introBadge": "Oferta 3 meses",
       "introNote": "{intro}/mês nos primeiros {months} meses; depois {standard}/mês (sem renovação automática)",
-      "intlNote": "A assinatura Personal Pro está disponível no site da China continental (CNY); recargas sob demanda seguem abertas aqui.",
       "ctaIntro": "Assinar Pro por {price}"
     },
     "team": {
@@ -2257,8 +2256,6 @@
       "cta": "Abrir o planejador de implantação"
     },
     "heroSubtitleIntro": "Workspace desktop gratuito e open-source. Personal Pro por {intro}/mês nos primeiros {months} meses (normal {standard}/mês), com Credits, 3 GB na nuvem e área de transferência ilimitada, compra avulsa de 30 dias.",
-    "heroTitleIntl": "Gratuito e de código aberto. Pague só pela IA que usar.",
-    "heroSubtitleIntl": "O aplicativo desktop é de código aberto e gratuito, e seus arquivos ficam no seu computador. A IA e outros serviços online são pagos conforme o uso, a partir de uma carteira em USD: o preço do provedor mais 20% fixos, sem assinatura. Precisa manter tudo internamente? Hospede você mesmo e conecte a IA aos seus próprios modelos ou à sua própria conta de modelos; escritórios também podem solicitar uma implantação dedicada.",
     "metaDescriptionIntl": "O AI WorkDeck é gratuito e de código aberto. Pague pela IA conforme o uso com uma carteira em USD, ou hospede você mesmo e use seus próprios modelos. Implantações dedicadas para escritórios têm orçamento à parte."
   },
   "notFoundPage": {

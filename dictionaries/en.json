@@ -1431,8 +1431,8 @@
       "renew": "Renew Personal Pro",
       "description": "Includes 3GB of persistent cloud storage. Cloud backup is also available without a subscription, at usage-based prices, and stays off until you turn it on. Your subscription is separate from your wallet balance.",
       "payment": "Pay with WeChat Pay",
+      "paymentCard": "Pay by card via Stripe",
       "details": "View plan and benefits",
-      "unavailable": "Personal Pro purchases are not yet available on the international site. Accounts are separate from the mainland China site.",
       "bqtSource": "provided by your Baoqingtian membership",
       "bqtRenewHint": "Pro benefits come with your Baoqingtian membership. Renew it in the Baoqingtian app.",
       "introEligible": "Intro offer available ({remaining} of {total} months remaining)"
@@ -2180,7 +2180,6 @@
       },
       "introBadge": "Intro · 3 mo",
       "introNote": "{intro}/mo for your first {months} months, then {standard}/mo (one-time pass, no auto-renewal)",
-      "intlNote": "Personal Pro checkout is currently available on the Mainland China (CNY) site at the 3-month intro rate; pay-as-you-go wallet top-ups are open here.",
       "ctaIntro": "Get Pro for {price}"
     },
     "team": {
@@ -2257,8 +2256,6 @@
       "cta": "Open deployment planner"
     },
     "heroSubtitleIntro": "Free open-source desktop workspace with local files. Get Personal Pro for {intro}/mo for your first {months} months (regularly {standard}/mo), including Credits, 3GB cloud storage, and unlimited clipboard. 30-day one-time pass, no auto-renewal.",
-    "heroTitleIntl": "Free and open source. Pay only for the AI you use.",
-    "heroSubtitleIntl": "The desktop app is open source and free, and your files stay on your computer. AI and other online services are pay-as-you-go from a USD wallet: the provider's price plus a flat 20%, with no subscription. Need everything in-house? Self-host it and point the AI at your own models or model account; firms can also ask for a dedicated deployment.",
     "metaDescriptionIntl": "AI WorkDeck is free and open source. Pay as you go for AI from a USD wallet, or self-host and use your own models. Dedicated deployments for firms are quoted individually."
   },
   "notFoundPage": {

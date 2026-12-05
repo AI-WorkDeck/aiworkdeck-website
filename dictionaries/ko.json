@@ -1431,8 +1431,8 @@
       "renew": "Personal Pro 갱신",
       "description": "3GB의 영구 클라우드 저장공간이 포함됩니다. 클라우드 백업은 구독 없이도 사용량 기반 요금으로 이용할 수 있으며, 직접 켜기 전까지는 꺼져 있습니다. 구독은 지갑 잔액과 별개입니다.",
       "payment": "WeChat Pay로 결제",
+      "paymentCard": "Stripe를 통해 카드로 결제",
       "details": "플랜 및 혜택 보기",
-      "unavailable": "Personal Pro 구매는 아직 국제 사이트에서 이용할 수 없습니다. 계정은 중국 본토 사이트와 별개입니다.",
       "bqtSource": "Baoqingtian 멤버십 제공",
       "bqtRenewHint": "개인 Pro 혜택은 Baoqingtian 멤버십에 포함됩니다. Baoqingtian 앱에서 갱신하세요.",
       "introEligible": "첫 3개월 특가 적용 가능 (남은 횟수 {remaining}/{total}개월)"
@@ -2180,7 +2180,6 @@
       },
       "introBadge": "첫 3개월 특가",
       "introNote": "첫 {months}개월 월 {intro} (4개월 차부터 {standard}/월, 자동 결제 없음)",
-      "intlNote": "Personal Pro 결제는 현재 중국 본토(CNY) 사이트에서 제공되며, 이곳에서는 충전식 크레딧을 바로 이용할 수 있습니다.",
       "ctaIntro": "{price}로 Pro 시작하기"
     },
     "team": {
@@ -2257,8 +2256,6 @@
       "cta": "배포 플래너 열기"
     },
     "heroSubtitleIntro": "무료 오픈소스 데스크톱 워크스페이스. Personal Pro는 첫 {months}개월 동안 {intro}/월(정상가 {standard}/월)로 Credits, 3GB 클라우드, 무제한 클립보드를 제공하며 30일 일회성 결제입니다.",
-    "heroTitleIntl": "무료 오픈 소스. 사용한 AI만큼만 결제하세요.",
-    "heroSubtitleIntl": "데스크톱 앱은 오픈 소스이며 무료이고, 파일은 내 컴퓨터에 남습니다. AI 및 기타 온라인 서비스는 USD 지갑에서 사용한 만큼 결제합니다. 요금은 제공업체 가격에 일률적으로 20%를 더한 금액이며, 구독은 없습니다. 모든 것을 내부에 두어야 하나요? 직접 호스팅하고 AI를 자체 모델이나 자체 모델 계정에 연결하세요. 로펌은 전용 배포도 문의할 수 있습니다.",
     "metaDescriptionIntl": "AI WorkDeck은 무료 오픈 소스입니다. USD 지갑에서 AI를 사용한 만큼 결제하거나, 직접 호스팅하여 자체 모델을 사용할 수 있습니다. 로펌 전용 배포는 개별 견적입니다."
   },
   "notFoundPage": {

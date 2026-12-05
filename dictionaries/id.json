@@ -1431,8 +1431,8 @@
       "renew": "Perpanjang Personal Pro",
       "description": "Termasuk penyimpanan cloud permanen 3GB. Pencadangan cloud juga tersedia tanpa langganan, dengan harga berbasis penggunaan, dan tetap nonaktif sampai Anda mengaktifkannya. Langganan Anda terpisah dari saldo dompet.",
       "payment": "Bayar dengan WeChat Pay",
+      "paymentCard": "Bayar dengan kartu melalui Stripe",
       "details": "Lihat paket dan manfaat",
-      "unavailable": "Pembelian Personal Pro belum tersedia di situs internasional. Akun terpisah dari situs Tiongkok daratan.",
       "bqtSource": "disediakan oleh keanggotaan Baoqingtian",
       "bqtRenewHint": "Manfaat Pro disertakan dalam keanggotaan Baoqingtian. Perpanjang di aplikasi Baoqingtian.",
       "introEligible": "Harga promo tersedia ({remaining} dari {total} bulan tersisa)"
@@ -2180,7 +2180,6 @@
       },
       "introBadge": "Promo 3 Bln",
       "introNote": "{intro}/bln untuk {months} bulan pertama, lalu {standard}/bln (sekali bayar, tanpa perpanjangan otomatis)",
-      "intlNote": "Pembelian Personal Pro saat ini tersedia di situs Tiongkok Daratan (CNY); isi ulang saldo sesuai pemakaian tetap terbuka di sini.",
       "ctaIntro": "Aktifkan Pro {price}"
     },
     "team": {
@@ -2257,8 +2256,6 @@
       "cta": "Buka perencana penerapan"
     },
     "heroSubtitleIntro": "Aplikasi desktop sumber terbuka gratis. Personal Pro cukup {intro}/bln selama {months} bulan pertama (normal {standard}/bln) termasuk Credits, penyimpanan cloud 3GB, dan papan klip tanpa batas untuk 30 hari.",
-    "heroTitleIntl": "Gratis dan sumber terbuka. Bayar hanya untuk AI yang Anda gunakan.",
-    "heroSubtitleIntl": "Aplikasi desktop bersifat sumber terbuka dan gratis, dan berkas Anda tetap di komputer Anda. AI dan layanan online lainnya dibayar sesuai pemakaian dari dompet USD: harga penyedia ditambah tetap 20%, tanpa langganan. Perlu semuanya tetap di internal? Hosting sendiri dan arahkan AI ke model Anda sendiri atau akun model Anda; firma juga dapat menanyakan penerapan khusus.",
     "metaDescriptionIntl": "AI WorkDeck gratis dan sumber terbuka. Bayar AI sesuai pemakaian dari dompet USD, atau hosting sendiri dan gunakan model Anda sendiri. Penerapan khusus untuk firma ditawarkan secara terpisah."
   },
   "notFoundPage": {

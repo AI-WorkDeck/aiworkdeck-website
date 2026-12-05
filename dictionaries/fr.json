@@ -1431,8 +1431,8 @@
       "renew": "Renouveler Personal Pro",
       "description": "Inclut 3 Go de stockage cloud persistant. La sauvegarde cloud est aussi disponible sans abonnement, à des tarifs basés sur l’usage, et reste désactivée jusqu’à ce que vous l’activiez. Votre abonnement est distinct de votre solde de portefeuille.",
       "payment": "Payer avec WeChat Pay",
+      "paymentCard": "Paiement par carte via Stripe",
       "details": "Voir le plan et les avantages",
-      "unavailable": "Les achats Personal Pro ne sont pas encore disponibles sur le site international. Les comptes sont distincts de ceux du site de Chine continentale.",
       "bqtSource": "fourni par votre adhésion Baoqingtian",
       "bqtRenewHint": "Les avantages Pro sont inclus dans l’adhésion Baoqingtian. Renouvelez-la dans l’app Baoqingtian.",
       "introEligible": "Tarif découverte disponible ({remaining} sur {total} mois restants)"
@@ -2180,7 +2180,6 @@
       },
       "introBadge": "Offre 3 mois",
       "introNote": "{intro}/mois les {months} premiers mois, puis {standard}/mois (sans renouvellement auto)",
-      "intlNote": "L’abonnement Personal Pro est disponible sur le site Chine continentale (CNY) ; les recharges à l’usage restent ouvertes ici.",
       "ctaIntro": "Passer à Pro pour {price}"
     },
     "team": {
@@ -2257,8 +2256,6 @@
       "cta": "Ouvrir le planificateur de déploiement"
     },
     "heroSubtitleIntro": "Espace de travail bureautique open source gratuit. Personal Pro est à {intro}/mois pendant {months} mois (puis {standard}/mois) avec Credits, 3 Go cloud et presse-papiers illimité, paiement unique de 30 jours sans reconduction.",
-    "heroTitleIntl": "Gratuit et open source. Ne payez que l'IA que vous utilisez.",
-    "heroSubtitleIntl": "L'application de bureau est open source et gratuite, et vos fichiers restent sur votre ordinateur. L'IA et les autres services en ligne sont facturés à l'usage depuis un portefeuille en USD : le prix du fournisseur plus 20 % forfaitaires, sans abonnement. Besoin de tout garder en interne ? Hébergez-la vous-même et connectez l'IA à vos propres modèles ou à votre propre compte de modèles ; les cabinets peuvent aussi demander un déploiement dédié.",
     "metaDescriptionIntl": "AI WorkDeck est gratuit et open source. Payez l'IA à l'usage depuis un portefeuille en USD, ou hébergez-le vous-même et utilisez vos propres modèles. Les déploiements dédiés pour cabinets font l'objet d'un devis."
   },
   "notFoundPage": {

@@ -1431,8 +1431,8 @@
       "renew": "Renovar Personal Pro",
       "description": "Incluye 3GB de almacenamiento persistente en la nube. La copia de seguridad en la nube también está disponible sin suscripción, con precios según el uso, y permanece desactivada hasta que la actives. Tu suscripción es independiente del saldo de tu monedero.",
       "payment": "Pagar con WeChat Pay",
+      "paymentCard": "Pago con tarjeta a través de Stripe",
       "details": "Ver plan y ventajas",
-      "unavailable": "Las compras de Personal Pro aún no están disponibles en el sitio internacional. Las cuentas son independientes de las del sitio de China continental.",
       "bqtSource": "incluido en tu membresía Baoqingtian",
       "bqtRenewHint": "Las ventajas Pro vienen con tu membresía Baoqingtian. Renuévala en la app Baoqingtian.",
       "introEligible": "Oferta inicial disponible (quedan {remaining} de {total} meses)"
@@ -2180,7 +2180,6 @@
       },
       "introBadge": "Oferta 3 meses",
       "introNote": "{intro}/mes los primeros {months} meses; luego {standard}/mes (pago único, sin renovación automática)",
-      "intlNote": "La compra de Personal Pro está disponible en el sitio de China continental (CNY); las recargas por uso siguen activas aquí.",
       "ctaIntro": "Activar Pro por {price}"
     },
     "team": {
@@ -2257,8 +2256,6 @@
       "cta": "Abrir el planificador de despliegue"
     },
     "heroSubtitleIntro": "Espacio de trabajo de escritorio gratuito y de código abierto. Personal Pro a {intro}/mes durante los primeros {months} meses (normal {standard}/mes) con Credits, 3 GB en la nube y portapapeles ilimitado; pase único de 30 días.",
-    "heroTitleIntl": "Gratis y de código abierto. Pague solo por la IA que utilice.",
-    "heroSubtitleIntl": "La aplicación de escritorio es de código abierto y gratuita, y sus archivos permanecen en su equipo. La IA y los demás servicios en línea se pagan según el uso desde un monedero en USD: el precio del proveedor más un 20 % fijo, sin suscripción. ¿Necesita que todo quede en casa? Alójela en sus propios servidores y conecte la IA a sus propios modelos o a su propia cuenta de modelos; los despachos también pueden solicitar un despliegue dedicado.",
     "metaDescriptionIntl": "AI WorkDeck es gratis y de código abierto. Pague la IA según el uso desde un monedero en USD, o alójelo en sus propios servidores y use sus propios modelos. Los despliegues dedicados para despachos se cotizan aparte."
   },
   "notFoundPage": {

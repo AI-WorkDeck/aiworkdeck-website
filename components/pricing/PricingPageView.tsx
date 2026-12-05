@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { PRO_INTRO_MONTHS, SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
-import { siteConfig, SITE_ID } from '@/lib/site-config';
+import { PRO_INTRO_MONTHS, SITE_SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
+import { SITE_ID } from '@/lib/site-config';
 import { ArrowUpRight } from 'lucide-react';
 import { Locale } from '@/i18n-config';
 import { PageHero } from '@/components/layout/PageHero';
@@ -26,17 +26,17 @@ export function PricingPageView({
     t: any;
     grantLabels?: any;
 }) {
-    const isWxpay = siteConfig.paymentChannel === 'wxpay';
-    // Personal Pro can only be bought on the mainland site, so the international site shows what an
-    // international visitor can actually buy: free with their own AI key, or the USD wallet.
+    // Personal Pro is sold on both sites (CNY via WeChat Pay, USD via Stripe Checkout) at the site's prices.
+    // FAQ entries whose copy is mainland-specific (WeChat intro wording, CNY allowance, trial, seats) stay mainland-only;
+    // the Pro card's intro note already states the USD intro terms.
     const isIntl = SITE_ID === 'intl';
-    const heroPrice = isWxpay ? SAAS_PRICING.proIntroMonthly : SAAS_PRICING.proMonthly;
+    const heroPrice = SITE_SAAS_PRICING.proIntroMonthly;
     const formatAllowance = (text: string) => text.replace('{monthlyCredits}', String(SUBSCRIPTION_LIMITS.monthlyCents / 100))
         .replace('{weeklyCredits}', String(SUBSCRIPTION_LIMITS.weeklyCents / 100));
     const formatIntro = (text: string) => text
         .replace('{months}', String(PRO_INTRO_MONTHS))
-        .replace('{intro}', SAAS_PRICING.proIntroMonthly)
-        .replace('{standard}', SAAS_PRICING.proMonthly);
+        .replace('{intro}', SITE_SAAS_PRICING.proIntroMonthly)
+        .replace('{standard}', SITE_SAAS_PRICING.proMonthly);
     const faqItems: PricingFaqItem[] = [
         ...(t.saasFaq.intro && !isIntl ? [{ id: 'intro', q: formatIntro(t.saasFaq.intro.q), a: formatIntro(t.saasFaq.intro.a) }] : []),
         ...(isIntl ? [] : [{ id: 'allowance', q: t.saasFaq.allowance.q, a: formatAllowance(t.saasFaq.allowance.a) }]),
@@ -53,16 +53,16 @@ export function PricingPageView({
             <PricingClickTracker lang={lang} />
             <PageHero
                 eyebrow={t.eyebrow}
-                title={isIntl ? t.heroTitleIntl : t.heroTitle.replace('{price}', heroPrice)}
-                subtitle={isIntl ? t.heroSubtitleIntl : isWxpay && t.heroSubtitleIntro ? formatIntro(t.heroSubtitleIntro) : t.heroSubtitle}
+                title={t.heroTitle.replace('{price}', heroPrice)}
+                subtitle={t.heroSubtitleIntro ? formatIntro(t.heroSubtitleIntro) : t.heroSubtitle}
                 size="compact"
                 width="6xl"
             />
 
             <div className="container mx-auto max-w-6xl px-4 md:px-8">
-                <section className={`mt-9 grid grid-cols-1 items-stretch gap-6 ${isIntl ? 'lg:grid-cols-2' : 'lg:grid-cols-3'}`} aria-label={t.cardsAria}>
+                <section className="mt-9 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3" aria-label={t.cardsAria}>
                     <div className="order-2 flex lg:order-1 [&>*]:w-full"><OpenSourceCard lang={lang} p={t.openSource} grantLabels={grantLabels} /></div>
-                    {!isIntl && <div className="order-1 flex lg:order-2 [&>*]:w-full"><ProCard lang={lang} p={t.pro} /></div>}
+                    <div className="order-1 flex lg:order-2 [&>*]:w-full"><ProCard lang={lang} p={t.pro} /></div>
                     <div className="order-3 flex [&>*]:w-full"><TeamCard lang={lang} p={t.team} /></div>
                 </section>
 

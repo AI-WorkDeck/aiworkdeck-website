@@ -1431,8 +1431,8 @@
       "renew": "Perbaharui Personal Pro",
       "description": "Termasuk storan awan kekal 3GB. Sandaran awan juga tersedia tanpa langganan, pada harga berasaskan penggunaan, dan kekal dimatikan sehingga anda menghidupkannya. Langganan anda berasingan daripada baki dompet anda.",
       "payment": "Bayar dengan WeChat Pay",
+      "paymentCard": "Bayar dengan kad melalui Stripe",
       "details": "Lihat pelan dan faedah",
-      "unavailable": "Pembelian Personal Pro belum lagi tersedia di laman antarabangsa. Akaun berasingan daripada laman tanah besar China.",
       "bqtSource": "disediakan oleh keahlian Baoqingtian",
       "bqtRenewHint": "Faedah Pro disertakan dengan keahlian Baoqingtian. Perbaharui dalam aplikasi Baoqingtian.",
       "introEligible": "Tawaran pengenalan tersedia ({remaining} daripada {total} bulan berbaki)"
@@ -2180,7 +2180,6 @@
       },
       "introBadge": "Promo 3 Bln",
       "introNote": "{intro}/bln bagi {months} bulan pertama, kemudian {standard}/bln (bayaran sekali, tiada pembaharuan automatik)",
-      "intlNote": "Langganan Personal Pro kini dibuka di laman Tanah Besar China (CNY); tambah nilai ikut penggunaan tersedia di sini.",
       "ctaIntro": "Langgan Pro {price}"
     },
     "team": {
@@ -2257,8 +2256,6 @@
       "cta": "Buka perancang pelancaran"
     },
     "heroSubtitleIntro": "Ruang kerja desktop sumber terbuka percuma. Personal Pro hanya {intro}/bln bagi {months} bulan pertama (biasa {standard}/bln) termasuk Credits, storan awan 3GB dan papan keratan tanpa had untuk 30 hari.",
-    "heroTitleIntl": "Percuma dan sumber terbuka. Bayar hanya untuk AI yang anda guna.",
-    "heroSubtitleIntl": "Apl desktop adalah sumber terbuka dan percuma, dan fail anda kekal di komputer anda. AI dan perkhidmatan dalam talian lain dibayar ikut penggunaan daripada dompet USD: harga penyedia ditambah 20% tetap, tanpa langganan. Perlukan semuanya kekal secara dalaman? Hos sendiri dan halakan AI kepada model anda sendiri atau akaun model anda; firma juga boleh bertanya tentang penggunaan khusus.",
     "metaDescriptionIntl": "AI WorkDeck percuma dan sumber terbuka. Bayar AI ikut penggunaan daripada dompet USD, atau hos sendiri dan gunakan model anda sendiri. Penggunaan khusus untuk firma disebut harga secara berasingan."
   },
   "notFoundPage": {

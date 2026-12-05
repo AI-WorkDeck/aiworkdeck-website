@@ -1,5 +1,5 @@
 import type Database from 'better-sqlite3';
-import { PRO_INTRO_MONTHS, SAAS_PRICE_FEN } from './saas-pricing';
+import { PRO_INTRO_MONTHS, SAAS_PRICE_CENTS_USD, SAAS_PRICE_FEN, SITE_PRO_PRICE_MINOR } from './saas-pricing';
 import type { Order } from './orders';
 import { provisionSubscriptionPeriods } from './subscription';
 
@@ -11,7 +11,8 @@ import { provisionSubscriptionPeriods } from './subscription';
  *   - 金额只认 SAAS_PRICE_FEN（14900 / 149000 分）
  *   - 订单 `orders.kind = 'subscription'`（增长倾向 A）
  *   - 结算走既有 settleFromChannel → settleOrderPaid；验签沿用 lib/wxpay.ts
- *   - 大陆站（CNY / 微信）可售；国际站拒绝
+ *   - 大陆站（CNY / 微信）与国际站（USD / Stripe Checkout，同样是一次性 30 天，非 Stripe 自动续费）可售；
+ *     美元价只认 SAAS_PRICE_CENTS_USD，年付在国际站没有美元价 → 不可售
  *
  * 履约（fulfillProPayment）在 settleOrderPaid 的同一事务里完成：
  *   1. pro_payment 落一行（outTradeNo 唯一，先查后写 → 幂等）
@@ -30,6 +31,8 @@ export interface ProProduct {
   name: string;
   nameEn: string;
   priceCents: number;
+  /** 国际站美元实扣价（美分）；缺省 = 国际站不卖该 SKU */
+  priceCentsUsd?: number;
   /** 支付成功起算的权益天数（月付 30 / 年付 365） */
   days: number;
 }
@@ -45,6 +48,7 @@ export const PRO_PRODUCTS: readonly ProProduct[] = [
     name: 'AI WorkDeck 个人 Pro（首 3 个月特惠）',
     nameEn: 'AI WorkDeck Pro (first 3 months intro)',
     priceCents: SAAS_PRICE_FEN.proIntroMonthly,
+    priceCentsUsd: SAAS_PRICE_CENTS_USD.proIntroMonthly,
     days: 30,
   },
   {
@@ -53,6 +57,7 @@ export const PRO_PRODUCTS: readonly ProProduct[] = [
     name: 'AI WorkDeck 个人 Pro（月付）',
     nameEn: 'AI WorkDeck Pro (monthly)',
     priceCents: SAAS_PRICE_FEN.proMonthly,
+    priceCentsUsd: SAAS_PRICE_CENTS_USD.proMonthly,
     days: 30,
   },
   {
@@ -94,7 +99,7 @@ export interface ProIntroQuote {
   recommendedAmountCents: number;
 }
 
-/** Per-account introductory offer quote: first 3 Pro monthly cycles at ¥9.9/mo, then ¥149/mo. */
+/** Per-account introductory offer quote: first 3 Pro monthly cycles at the intro rate, then the standard rate (site currency). */
 export function getProIntroQuote(db: Database.Database, userId: string): ProIntroQuote {
   const wechatRow = db
     .prepare(
@@ -119,13 +124,13 @@ export function getProIntroQuote(db: Database.Database, userId: string): ProIntr
   const eligible = remainingMonths > 0;
   return {
     eligible,
-    priceCents: SAAS_PRICE_FEN.proIntroMonthly,
-    standardPriceCents: SAAS_PRICE_FEN.proMonthly,
+    priceCents: SITE_PRO_PRICE_MINOR.proIntroMonthly,
+    standardPriceCents: SITE_PRO_PRICE_MINOR.proMonthly,
     totalMonths: PRO_INTRO_MONTHS,
     usedMonths,
     remainingMonths,
     recommendedSkuId: eligible ? 'pro_monthly_intro' : 'pro_monthly',
-    recommendedAmountCents: eligible ? SAAS_PRICE_FEN.proIntroMonthly : SAAS_PRICE_FEN.proMonthly,
+    recommendedAmountCents: eligible ? SITE_PRO_PRICE_MINOR.proIntroMonthly : SITE_PRO_PRICE_MINOR.proMonthly,
   };
 }
 
@@ -152,7 +157,14 @@ export function getProProduct(skuId: unknown): ProProduct | undefined {
 
 export type ProValidationError = 'invalid_sku' | 'not_purchasable' | 'amount_mismatch';
 
-/** 下单前校验：SKU 存在、仅人民币站、金额等于标价。可续购，不做 already_owned。 */
+/** 该 SKU 在某币种下的实扣价（最小单位）；undefined = 该币种不卖。 */
+export function proPriceMinor(product: ProProduct, currency: string): number | undefined {
+  if (currency === 'CNY') return product.priceCents;
+  if (currency === 'USD') return product.priceCentsUsd;
+  return undefined;
+}
+
+/** 下单前校验：SKU 存在、该币种有标价、金额等于标价。可续购，不做 already_owned。 */
 export function validateProPurchase(
   skuId: unknown,
   amountCents: number,
@@ -160,8 +172,9 @@ export function validateProPurchase(
 ): { product: ProProduct } | { error: ProValidationError } {
   const product = getProProduct(skuId);
   if (!product) return { error: 'invalid_sku' };
-  if (currency !== 'CNY') return { error: 'not_purchasable' };
-  if (amountCents !== product.priceCents) return { error: 'amount_mismatch' };
+  const price = proPriceMinor(product, currency);
+  if (price === undefined) return { error: 'not_purchasable' };
+  if (amountCents !== price) return { error: 'amount_mismatch' };
   return { product };
 }
 
@@ -223,13 +236,14 @@ export function fulfillProPayment(
   if (!order.userId) throw new Error(`Pro 订单缺少 userId: ${order.outTradeNo}`);
   const product = getProProduct(order.skuId);
   if (!product) throw new Error(`Pro 订单 skuId 无法解析: ${order.outTradeNo} ${order.skuId}`);
-  if (order.currency !== 'CNY') {
-    throw new Error(`Pro 订单仅限人民币站: ${order.outTradeNo} ${order.currency}`);
+  const price = proPriceMinor(product, order.currency);
+  if (price === undefined) {
+    throw new Error(`Pro 订单币种不可售: ${order.outTradeNo} ${order.currency}`);
   }
-  if (order.amount !== product.priceCents) {
-    // settleFromChannel 已比过「通道金额 = 订单金额」；这里守「订单金额 = 标价」，
+  if (order.amount !== price) {
+    // settleFromChannel 已比过「通道金额 = 订单金额」；这里守「订单金额 = 该币种标价」，
     // 防止绕过建单口直接落库的异常订单发出权益
-    throw new Error(`Pro 订单金额与标价不符: ${order.outTradeNo} ${order.amount} != ${product.priceCents}`);
+    throw new Error(`Pro 订单金额与标价不符: ${order.outTradeNo} ${order.amount} != ${price}`);
   }
 
   const seen = db

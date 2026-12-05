@@ -1,7 +1,7 @@
 import { toBaseLocale, type Locale } from '@/i18n-config';
 
 /**
- * 国内站个人 Pro 购买开关（PRO_PURCHASE_ENABLED）+ monthly-only 闸门。
+ * 个人 Pro 购买开关（PRO_PURCHASE_ENABLED，两站各自读本站环境变量）+ monthly-only 闸门。
  *
  * - 默认值见 PRO_PURCHASE_ENABLED_DEFAULT（一行可改）。当前 = 开：未设置等同生产现状。
  * - 应急止血：显式设 PRO_PURCHASE_ENABLED=false（或 0 / off / no）→ 定价页按钮不建单、建单 API 拒绝。
@@ -78,10 +78,9 @@ export function normalizeLegacyProSku(kind: string, skuId: unknown): { kind: str
   return { kind, skuId };
 }
 
-/** 定价页 Pro 卡「直接升级 Pro」按钮的渲染模式（纯函数，便于测试）。 */
-export type ProCheckoutMode = 'account-link' | 'coming-soon' | 'checkout';
+/** 定价页 Pro 卡「直接升级 Pro」按钮的渲染模式（纯函数，便于测试）。两站同一开关：国内微信扫码、国际 Stripe 跳转。 */
+export type ProCheckoutMode = 'coming-soon' | 'checkout';
 
-export function proCheckoutMode(paymentChannel: string, purchaseEnabled: boolean): ProCheckoutMode {
-  if (paymentChannel !== 'wxpay') return 'account-link'; // 国际站 Pro 不开售，行为不变
+export function proCheckoutMode(purchaseEnabled: boolean): ProCheckoutMode {
   return purchaseEnabled ? 'checkout' : 'coming-soon';
 }
