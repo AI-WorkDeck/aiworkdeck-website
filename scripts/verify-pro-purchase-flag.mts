@@ -84,10 +84,9 @@ console.log('\n[1] 开关解析 + 闸门');
 
 console.log('\n[2] 按钮模式');
 {
-  assert.strictEqual(flag.proCheckoutMode('wxpay', false), 'coming-soon');
-  assert.strictEqual(flag.proCheckoutMode('wxpay', true), 'checkout');
-  assert.strictEqual(flag.proCheckoutMode('stripe', false), 'account-link');
-  assert.strictEqual(flag.proCheckoutMode('stripe', true), 'account-link');
+  // Both sites sell Pro (WeChat QR on cn, Stripe Checkout on intl) behind the same switch.
+  assert.strictEqual(flag.proCheckoutMode(false), 'coming-soon');
+  assert.strictEqual(flag.proCheckoutMode(true), 'checkout');
   const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const src = fs.readFileSync(path.join(repo, 'components/pricing/ProCheckout.tsx'), 'utf8');
   const soon = src.indexOf("mode === 'coming-soon'");
@@ -113,7 +112,7 @@ console.log('\n[2] 按钮模式');
     assert.ok(d.pricingPage.pro.perk1.includes('{monthlyCredits}') && d.pricingPage.pro.perk1.includes('{weeklyCredits}'));
     assert.ok(!('yearly' in d.pricingPage.pro.checkout), `${lang} 结账字典不再有年付项`);
   }
-  ok('CN 关 → 暂未开放（不建单）；开 → monthly-only checkout；国际站不变；定价页无 1490/298');
+  ok('关 → 暂未开放（不建单）；开 → monthly-only checkout（两站同一开关）；定价页无 1490/298');
 }
 
 console.log('\n[3] 建单口服务端双保险');
@@ -174,7 +173,17 @@ try {
       assert.strictEqual(order.amount, 14900);
       assert.strictEqual(order.userId, userId);
     } else {
-      assert.strictEqual(res.status, 400, '国际站开启后仍不可购买 Pro');
+      assert.strictEqual(res.status, 400, 'USD site rejects the CNY amount');
+      const usd = await create({ amount: 1999, kind: c.kind, skuId: c.skuId, idempotencyKey: `${c.key}:usd` });
+      assert.strictEqual(usd.status, 200, `${c.skuId} at 1999 USD cents`);
+      const data = await usd.json();
+      assert.strictEqual(data.present, 'redirect');
+      const order = getOrder(data.outTradeNo)!;
+      assert.strictEqual(order.kind, 'subscription', `${c.skuId} 必须按 subscription 建单`);
+      assert.strictEqual(order.skuId, 'pro_monthly', `${c.skuId} 必须归一为 pro_monthly`);
+      assert.strictEqual(order.amount, 1999);
+      assert.strictEqual(order.currency, 'USD');
+      assert.strictEqual(order.userId, userId);
     }
   }
   if (siteConfig.currency === 'CNY') {
@@ -241,8 +250,8 @@ try {
   }
 
   delete process.env.PRO_PURCHASE_ENABLED;
-  const dflt = await create({ amount: 14900, kind: 'subscription', skuId: 'pro_monthly', idempotencyKey: 'default' });
-  assert.strictEqual(dflt.status, siteConfig.currency === 'CNY' ? 200 : 400, '未设变量 = 默认开，行为同生产现状');
+  const dflt = await create({ amount: siteConfig.currency === 'CNY' ? 14900 : 1999, kind: 'subscription', skuId: 'pro_monthly', idempotencyKey: 'default' });
+  assert.strictEqual(dflt.status, 200, '未设变量 = 默认开，行为同生产现状');
   ok('未设变量：默认开');
 } finally {
   adapter.isConfigured = configured;

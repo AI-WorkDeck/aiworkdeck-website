@@ -1431,8 +1431,8 @@
       "renew": "Personal Pro を更新",
       "description": "3GB の永続クラウドストレージが含まれます。クラウドバックアップはサブスクリプションなしでも従量制の料金で利用でき、ご自身でオンにするまでオフのままです。サブスクリプションはウォレット残高とは別です。",
       "payment": "WeChat Pay で支払う",
+      "paymentCard": "Stripe でカード払い",
       "details": "プランと特典を表示",
-      "unavailable": "Personal Pro の購入はまだ国際サイトでは利用できません。アカウントは中国本土サイトとは別です。",
       "bqtSource": "Baoqingtian 会員による提供",
       "bqtRenewHint": "個人 Pro の特典は Baoqingtian 会員に含まれます。Baoqingtian アプリで会員を更新してください。",
       "introEligible": "初回特典を利用可能（残り {remaining} / {total} ヶ月）"
@@ -2180,7 +2180,6 @@
       },
       "introBadge": "初回3ヶ月特典",
       "introNote": "最初の {months} ヶ月は {intro}/月（4ヶ月目から {standard}/月・自動更新なし）",
-      "intlNote": "現在 Personal Pro の購入は中国本土（CNY）サイトで提供中です。こちらでは従量課金チャージをご利用いただけます。",
       "ctaIntro": "{price} で Pro を開始"
     },
     "team": {
@@ -2257,8 +2256,6 @@
       "cta": "デプロイプランナーを開く"
     },
     "heroSubtitleIntro": "デスクトップ版はオープンソースで無料。Personal Pro は最初の {months} ヶ月 {intro}/月（通常 {standard}/月）で Credits、3GB クラウド、無制限クリップボードを利用でき、30日ごとの都度購入で自動課金はありません。",
-    "heroTitleIntl": "無料、オープンソース。お支払いは使った AI の分だけ。",
-    "heroSubtitleIntl": "デスクトップアプリはオープンソースで無料、ファイルはお使いのコンピューターに保存されます。AI やその他のオンラインサービスは、米ドルのウォレットから従量課金でお支払いいただきます。料金はプロバイダー価格に一律 20% を加えた額で、サブスクリプションはありません。すべてを自社内で完結させたい場合は、セルフホストして AI をご自身のモデルやモデルアカウントに接続できます。法律事務所向けの専用デプロイもご相談いただけます。",
     "metaDescriptionIntl": "AI WorkDeck は無料のオープンソースです。AI は米ドルのウォレットから従量課金で利用できるほか、セルフホストしてご自身のモデルを使うこともできます。法律事務所向け専用デプロイは個別見積もりです。"
   },
   "notFoundPage": {

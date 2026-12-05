@@ -5,8 +5,8 @@ import { pageAlternates } from '@/lib/page-metadata';
 import { PricingPageView } from '@/components/pricing/PricingPageView';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { faqPageJsonLd } from '@/lib/structured-data';
-import { PRO_INTRO_MONTHS, SAAS_PRICING } from '@/lib/saas-pricing';
-import { siteConfig, SITE_ID } from '@/lib/site-config';
+import { PRO_INTRO_MONTHS, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
+import { SITE_ID } from '@/lib/site-config';
 
 /**
  * 独立订阅定价页（定稿 v2）。
@@ -20,10 +20,9 @@ export async function generateMetadata({
     const { lang } = await params;
     const dict = await getDictionary(lang);
     const t = dict.pricingPage;
-    const heroPrice = siteConfig.paymentChannel === 'wxpay' ? SAAS_PRICING.proIntroMonthly : SAAS_PRICING.proMonthly;
     const intl = SITE_ID === 'intl';
     return {
-        title: intl ? t.heroTitleIntl : t.heroTitle.replace('{price}', heroPrice),
+        title: t.heroTitle.replace('{price}', SITE_SAAS_PRICING.proIntroMonthly),
         description: intl ? t.metaDescriptionIntl : t.metaDescription,
         alternates: pageAlternates(lang, '/pricing', { crossSite: true }),
     };
@@ -39,8 +38,8 @@ export default async function PricingPage({
     const t = dict.pricingPage;
     const formatIntro = (text: string) => text
         .replace('{months}', String(PRO_INTRO_MONTHS))
-        .replace('{intro}', SAAS_PRICING.proIntroMonthly)
-        .replace('{standard}', SAAS_PRICING.proMonthly);
+        .replace('{intro}', SITE_SAAS_PRICING.proIntroMonthly)
+        .replace('{standard}', SITE_SAAS_PRICING.proMonthly);
 
     const intl = SITE_ID === 'intl';
     const faqLd = [

@@ -1431,8 +1431,8 @@
       "renew": "Personal Pro verlengen",
       "description": "Inclusief 3 GB permanente cloudopslag. Cloudback-up is ook zonder abonnement beschikbaar, tegen prijzen op basis van gebruik, en blijft uit totdat u deze inschakelt. Uw abonnement is gescheiden van uw portemonneesaldo.",
       "payment": "Betalen met WeChat Pay",
+      "paymentCard": "Betalen met kaart via Stripe",
       "details": "Abonnement en voordelen bekijken",
-      "unavailable": "Personal Pro-aankopen zijn nog niet beschikbaar op de internationale site. Accounts zijn gescheiden van die op de site voor het Chinese vasteland.",
       "bqtSource": "via je Baoqingtian-lidmaatschap",
       "bqtRenewHint": "Pro-voordelen horen bij je Baoqingtian-lidmaatschap. Verleng het in de Baoqingtian-app.",
       "introEligible": "Introductieaanbod beschikbaar (nog {remaining} van {total} maanden)"
@@ -2180,7 +2180,6 @@
       },
       "introBadge": "3 mnd intro",
       "introNote": "{intro}/mnd voor de eerste {months} maanden, daarna {standard}/mnd (geen automatische verlenging)",
-      "intlNote": "Personal Pro is momenteel verkrijgbaar op de Chinese website (CNY); hier kun je flexibel tegoed opwaarderen.",
       "ctaIntro": "Neem Pro voor {price}"
     },
     "team": {
@@ -2257,8 +2256,6 @@
       "cta": "Implementatieplanner openen"
     },
     "heroSubtitleIntro": "Gratis open-source desktopwerkplek. Personal Pro kost de eerste {months} maanden {intro}/mnd (normaal {standard}/mnd) incl. Credits, 3GB cloudopslag en onbeperkt klembord – eenmalige pas voor 30 dagen.",
-    "heroTitleIntl": "Gratis en open source. U betaalt alleen voor de AI die u gebruikt.",
-    "heroSubtitleIntl": "De desktop-app is open source en gratis, en uw bestanden blijven op uw eigen computer. AI en andere onlinediensten betaalt u naar gebruik vanuit een USD-tegoed: de prijs van de aanbieder plus een vaste 20%, zonder abonnement. Moet alles in huis blijven? Host de app zelf en koppel de AI aan uw eigen modellen of uw eigen modelaccount; kantoren kunnen ook een eigen installatie aanvragen.",
     "metaDescriptionIntl": "AI WorkDeck is gratis en open source. Betaal voor AI naar gebruik vanuit een USD-tegoed, of host zelf en gebruik uw eigen modellen. Eigen installaties voor kantoren krijgen een aparte offerte."
   },
   "notFoundPage": {

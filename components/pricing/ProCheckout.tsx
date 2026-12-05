@@ -1,21 +1,20 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Loader2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { formatPrice } from '@/lib/price';
-import { siteConfig } from '@/lib/site-config';
-import { PRO_INTRO_MONTHS, SAAS_PRICE_FEN, SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
+import { PRO_INTRO_MONTHS, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
 import { proCheckoutMode } from '@/lib/pro-purchase-flag';
 
 /**
  * 个人 Pro 一键扫码下单（定价页 ProCard 与账户页 SubscriptionSection 共用）。
  *
  * - 国内站（wxpay + PRO_PURCHASE_ENABLED）：点击后直接建单出微信 Native 二维码（一步直达）。
- * - 默认优先请求 pro_monthly_intro（¥9.9 / 首 3 月限次）；若服务端返回 409 intro_quota_exhausted，自动回落为 pro_monthly（¥149）。
+ * - 国际站（stripe + PRO_PURCHASE_ENABLED）：建单后跳转 Stripe Checkout，付完回到账户页确认（同一次性 30 天，非自动续费）。
+ * - 默认优先请求 pro_monthly_intro（首 3 月特惠限次）；若服务端返回 409 intro_quota_exhausted，自动回落为 pro_monthly（正价）。
  * - 未登录（401）跳转 /[lang]/account?next=<currentPath>?checkout=pro，注册/登录后自动回跳并弹出扫码窗。
  * - PRO_PURCHASE_ENABLED=false 时按钮禁用并显示 comingSoon，不触发任何建单请求。
  */
@@ -74,20 +73,10 @@ export function ProCheckout({
     /** 当前账号首 3 月 ¥9.9 资格；未传时默认按可选体验价发起，由服务端校验并按需回落正价 */
     introOffer?: ProIntroOfferState;
 }) {
-    const mode = proCheckoutMode(siteConfig.paymentChannel, purchaseEnabled);
+    const mode = proCheckoutMode(purchaseEnabled);
 
     if (bqtMember) {
         return <p className="text-sm leading-relaxed text-neutral-gray-medium" data-pro-purchase="bqt">{labels.bqtRenewHint}</p>;
-    }
-
-    if (mode === 'account-link') {
-        return (
-            <Link href={`/${lang}/account`} className="w-full" data-analytics="pricing_pro_upgrade">
-                <Button variant="outline" className="w-full">
-                    {ctaLabel}
-                </Button>
-            </Link>
-        );
     }
 
     if (mode === 'coming-soon') {
@@ -138,7 +127,7 @@ function ProCheckoutModal({
     useEffect(() => stopPolling, []);
 
     const skuAmount = (sku: ProSkuId) =>
-        sku === 'pro_monthly_intro' ? SAAS_PRICE_FEN.proIntroMonthly : SAAS_PRICE_FEN.proMonthly;
+        sku === 'pro_monthly_intro' ? SITE_PRO_PRICE_MINOR.proIntroMonthly : SITE_PRO_PRICE_MINOR.proMonthly;
 
     const successUrl = (orderNo: string) =>
         `/${lang}/pricing/pro/success?order=${encodeURIComponent(orderNo)}`;
@@ -211,6 +200,11 @@ function ProCheckoutModal({
                 router.push(successUrl(data.outTradeNo));
                 return;
             }
+            // 国际站：去 Stripe 托管收银台；回跳账户页后由账户页按订单号确认，回跳参数不是付款凭据。
+            if (data.present === 'redirect' && data.redirectUrl) {
+                window.location.assign(data.redirectUrl);
+                return;
+            }
             if (!data.qrCode) {
                 setStep('error');
                 setErrorMsg(labels.failed);
@@ -258,8 +252,8 @@ function ProCheckoutModal({
         .replace('{weeklyCredits}', String(SUBSCRIPTION_LIMITS.weeklyCents / 100));
     const introLine = labels.introSummary
         ?.replace('{months}', String(introOffer?.totalMonths ?? PRO_INTRO_MONTHS))
-        .replace('{intro}', SAAS_PRICING.proIntroMonthly)
-        .replace('{standard}', SAAS_PRICING.proMonthly);
+        .replace('{intro}', SITE_SAAS_PRICING.proIntroMonthly)
+        .replace('{standard}', SITE_SAAS_PRICING.proMonthly);
 
     return (
         <>
@@ -296,7 +290,7 @@ function ProCheckoutModal({
                                     <span className="text-lg font-bold text-king-forest">{formatPrice(currentAmount)}</span>
                                     {isIntroActive && (
                                         <span className="ms-2 text-xs text-neutral-gray-medium line-through">
-                                            {formatPrice(SAAS_PRICE_FEN.proMonthly)}
+                                            {formatPrice(SITE_PRO_PRICE_MINOR.proMonthly)}
                                         </span>
                                     )}
                                 </p>

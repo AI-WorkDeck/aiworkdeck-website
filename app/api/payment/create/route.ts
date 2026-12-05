@@ -18,6 +18,7 @@ import { siteConfig } from '@/lib/site-config';
 import { getDb } from '@/lib/db';
 import { toBaseLocale } from '@/i18n-config';
 import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
+import { SITE_SAAS_PRICING } from '@/lib/saas-pricing';
 
 const VALID_KINDS: OrderKind[] = ['recharge', 'purchase', 'support', 'subscription'];
 const ANON_SUPPORT_MAX_CENTS = 50000; // 匿名打赏上限 500 本站货币单位；登录用户打赏不设上限（dev-board#761）
@@ -91,7 +92,7 @@ export async function POST(request: NextRequest) {
     // #228 旧 pro:monthly（kind=purchase）归一为 subscription / pro_monthly，切换期旧页面不挂
     ({ kind, skuId } = normalizeLegacyProSku(kind, skuId) as { kind: OrderKind; skuId: unknown });
 
-    // subscription：插件周期通行证（双站直购）或个人 Pro（大陆微信一次性购买）。
+    // subscription：插件周期通行证（双站直购）或个人 Pro（大陆微信 / 国际 Stripe Checkout，一次性 30 天）。
     // purchase：skuId 语义校验（skill:<id> / plugin:<id> / feature:<key>），
     // 金额必须等于当前标价；重复购买同一 SKU 直接 409。
     if (kind === 'subscription') {
@@ -110,7 +111,7 @@ export async function POST(request: NextRequest) {
         if (!isProSku(skuId)) {
           return NextResponse.json({ error: t('商品不存在', 'Item not found') }, { status: 400 });
         }
-        // 价格只认 lib/saas-pricing.ts 的 SAAS_PRICE_FEN，且仅限人民币站（微信 Native）。
+        // 价格只认 lib/saas-pricing.ts：人民币站 SAAS_PRICE_FEN，美元站 SAAS_PRICE_CENTS_USD（按站点币种取）。
         const checked = validateProPurchase(skuId, amount, siteConfig.currency);
         if ('error' in checked) {
           const messages = {
@@ -133,8 +134,8 @@ export async function POST(request: NextRequest) {
           const intro = getProIntroQuote(getDb(), user!.id);
           if (!intro.eligible) {
             return NextResponse.json({ code: 'intro_quota_exhausted', error: t(
-              '首 3 个月特惠名额已用完，请按标准月付（¥149/月）续订。',
-              'Your 3-month introductory offer has been used. Please renew at the standard ¥149/month rate.'
+              `首 3 个月特惠名额已用完，请按标准月付（${SITE_SAAS_PRICING.proMonthly}/月）续订。`,
+              `Your 3-month introductory offer has been used. Please renew at the standard ${SITE_SAAS_PRICING.proMonthly}/month rate.`
             ) }, { status: 409 });
           }
         }
@@ -212,7 +213,8 @@ export async function POST(request: NextRequest) {
     let baseUrl = process.env.NEXT_PUBLIC_BASE_URL || siteConfig.origin;
     // 国际双域 Cookie 不共享；已登录支持者必须回到建单时的域名才能查询自己的订单。
     // 只接受明确的官网 Host，绝不把任意 Origin / 转发头拼进支付回跳链接。
-    if (kind === 'support' && adapter.id === 'stripe') {
+    // Pro / 插件周期通行证同理：付完要回到建单时的账户页，才能确认订单、看到权益。
+    if ((kind === 'support' || kind === 'subscription') && adapter.id === 'stripe') {
       const host = request.headers.get('host')?.toLowerCase();
       if (host && ['workdeck.ai', 'www.workdeck.ai', 'aiworkdeck.us', 'www.aiworkdeck.us'].includes(host)) {
         baseUrl = `https://${host}`;

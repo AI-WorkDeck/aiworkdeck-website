@@ -90,7 +90,7 @@ const user=(id:string)=>out.users.find((u:{userId:string})=>u.userId===id);
 assert.equal(user('shadow-free').storage.wouldChargeCents,free4);assert.equal(user('shadow-free').egress.wouldChargeCents,egress1+egressHalf);
 assert.equal(user('shadow-free').owedCents,free4+egress1+egressHalf);assert.equal(user('shadow-free').overLimit,true,'no allowance, wallet or credit');
 assert.equal(user('shadow-sub').storage.includedGibDays,90);assert.equal(user('shadow-sub').storage.billableGibDays,30);
-assert.equal(user('shadow-sub').entitlements.monthlyAllowanceCents,74500);assert.equal(user('shadow-sub').covered.fromAllowance,sub1);assert.equal(user('shadow-sub').owedCents,0);
+assert.equal(user('shadow-sub').entitlements.monthlyAllowanceCents,siteId==='intl'?10000:74500,'period allowance in the site currency (lib/saas-pricing.ts)');assert.equal(user('shadow-sub').covered.fromAllowance,sub1);assert.equal(user('shadow-sub').owedCents,0);
 assert.equal(user('acc'),undefined);
 assert.equal(out.anomalyCounts.negative_reading,1);assert.equal(out.anomalyCounts.out_of_order,1);assert.equal(out.anomalyCounts.gap,2);
 assert.equal(out.anomalyCounts.unmapped_cloud_users,1);assert.equal(out.checks.noReadingAnomalies,false);assert.equal(out.checks.coverageAtLeast7Days,true);

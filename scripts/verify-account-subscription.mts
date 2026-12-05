@@ -34,10 +34,13 @@ const disabled = render({ purchaseEnabled: false });
 assert.match(disabled, /disabled=""/);
 assert.match(disabled, /Pro 购买暂未开放/);
 assert.doesNotMatch(disabled, /微信扫码支付/);
+// International site: the same Subscribe button, paid by card through Stripe Checkout (prices are the site's constants).
 const international = render({ paymentChannel: 'stripe' });
-assert.match(international, /国际站暂未开放/);
-assert.doesNotMatch(international, /<button|href="\/zh\/account"|¥149/);
+assert.match(international, /<button[^>]*>开通个人 Pro<\/button>/);
+assert.match(international, /通过 Stripe 用银行卡付款/);
+assert.doesNotMatch(international, /国际站暂未开放|微信扫码支付/);
 assert.match(international, /href="\/zh\/pricing"/);
+assert.match(render({ paymentChannel: 'stripe', lang: 'en', dict: en }), /Pay by card via Stripe/);
 const english = render({ lang: 'en', dict: en, entitlement });
 assert.match(english, /Renew Personal Pro/);
 assert.match(english, /Valid until January 15, 2099/);

@@ -1431,8 +1431,8 @@
       "renew": "Personal Pro'yu yenile",
       "description": "3 GB kalıcı bulut depolama içerir. Bulut yedekleme abonelik olmadan da kullanıma dayalı fiyatlarla kullanılabilir ve siz açana kadar kapalı kalır. Aboneliğiniz cüzdan bakiyenizden ayrıdır.",
       "payment": "WeChat Pay ile öde",
+      "paymentCard": "Stripe ile kartla ödeme",
       "details": "Planı ve avantajları görüntüle",
-      "unavailable": "Personal Pro satın alımları uluslararası sitede henüz mevcut değil. Hesaplar, anakara Çin sitesinden ayrıdır.",
       "bqtSource": "Baoqingtian üyeliğinizle sağlanır",
       "bqtRenewHint": "Pro avantajları Baoqingtian üyeliğine dahildir. Üyeliği Baoqingtian uygulamasında yenileyin.",
       "introEligible": "Başlangıç fiyatı geçerli ({remaining}/{total} ay kaldı)"
@@ -2180,7 +2180,6 @@
       },
       "introBadge": "İlk 3 Ay Fırsatı",
       "introNote": "İlk {months} ay {intro}/ay, 4. aydan itibaren {standard}/ay (otomatik yenileme yok)",
-      "intlNote": "Personal Pro satışı şu an Çin Anakara (CNY) sitesinde açıktır; burada kullandıkça öde bakiye yüklemesi yapabilirsiniz.",
       "ctaIntro": "{price} ile Pro Başlat"
     },
     "team": {
@@ -2257,8 +2256,6 @@
       "cta": "Dağıtım planlayıcısını aç"
     },
     "heroSubtitleIntro": "Ücretsiz açık kaynak masaüstü çalışma alanı. Personal Pro ilk {months} ay {intro}/ay (normal {standard}/ay); Credits, 3GB bulut alanı ve sınırsız pano içerir. 30 günlük tek seferlik satın alım.",
-    "heroTitleIntl": "Ücretsiz ve açık kaynak. Yalnızca kullandığınız yapay zeka için ödeyin.",
-    "heroSubtitleIntl": "Masaüstü uygulaması açık kaynaklı ve ücretsizdir; dosyalarınız bilgisayarınızda kalır. Yapay zeka ve diğer çevrimiçi hizmetler için bir USD cüzdanından kullandıkça ödersiniz: sağlayıcının fiyatı artı sabit %20, abonelik yok. Her şeyin kurum içinde kalması mı gerekiyor? Kendiniz barındırın ve yapay zekayı kendi modellerinize veya kendi model hesabınıza yönlendirin; hukuk büroları özel kurulum da talep edebilir.",
     "metaDescriptionIntl": "AI WorkDeck ücretsiz ve açık kaynaklıdır. Yapay zeka için bir USD cüzdanından kullandıkça ödeyin ya da kendiniz barındırıp kendi modellerinizi kullanın. Hukuk bürolarına özel kurulumlar ayrıca fiyatlandırılır."
   },
   "notFoundPage": {

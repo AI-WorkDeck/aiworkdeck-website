@@ -8,6 +8,9 @@ const { getDb, withTransaction } = await import('@/lib/db');
 const { subscriptionSnapshot, setWalletFallback, provisionSubscriptionPeriods, SUBSCRIPTION_LIMITS } = await import('@/lib/subscription');
 const { grantCredits, getBalance, getRefundableCents, getSpendableBalance, spendCredits, refundSpend, InsufficientCreditsError } = await import('@/lib/credits');
 const { listEntitlements } = await import('@/lib/purchases');
+// Allowance is in the site currency's cents: CNY 745 / 200 Credits on cn, USD 100 / 27 on intl (lib/saas-pricing.ts).
+const usd = (await import('@/lib/site-config')).siteConfig.currency === 'USD';
+const [MONTHLY, WEEKLY] = usd ? [10000, 2700] : [74500, 20000];
 const db = getDb();
 const now = '2026-10-11T00:00:00.000Z';
 const day = (n: number) => new Date(Date.parse(now) + n * 86400000).toISOString();
@@ -18,8 +21,8 @@ const provision = (user: string, ref: string, start: string, end: string, plan =
 provision('alice','old-paid',now,day(30));
 withTransaction(d => grantCredits(d,{userId:'alice',pool:'topup',amountCents:10000,ledgerKind:'recharge',nowIso:now}));
 let snap = subscriptionSnapshot('alice',now);
-assert.equal(snap.monthlyLimitCents,74500,'Pro grants 745 Credits per 30 days');
-assert.equal(snap.weeklyLimitCents,20000,'Pro caps each 7-day window at 200 Credits');
+assert.equal(snap.monthlyLimitCents,MONTHLY,`Pro grants ${MONTHLY / 100} Credits per 30 days`);
+assert.equal(snap.weeklyLimitCents,WEEKLY,`Pro caps each 7-day window at ${WEEKLY / 100} Credits`);
 assert.equal(snap.availableCents,SUBSCRIPTION_LIMITS.weeklyCents);
 assert.equal(getSpendableBalance('alice',now),snap.availableCents);
 assert.equal(getBalance('alice',now),10000);
@@ -67,9 +70,9 @@ assert.ok(features.some(e=>e.feature==='cloud.storage.3gb'));
 assert.equal(getBalance('alice',now),9000);
 // Period and week limits both constrain spend, regardless of wallet opt-in.
 setWalletFallback('alice',false);
-for (const [n, available] of [[0,20000],[7,20000],[14,20000],[21,14500]]) {
+for (const [n, available] of [[0,WEEKLY],[7,WEEKLY],[14,WEEKLY],[21,MONTHLY - 3 * WEEKLY]]) {
     const state = subscriptionSnapshot('alice',day(n));
-    assert.equal(state.availableCents,available,'availability is bounded by both the 200-Credit week and 745-Credit period');
+    assert.equal(state.availableCents,available,'availability is bounded by both the weekly and the period allowance');
     if (state.availableCents) withTransaction(d=>spendCredits(d,{userId:'alice',amountCents:state.availableCents,ledgerKind:'ai_alloc',nowIso:day(n)}));
 }
 assert.equal(subscriptionSnapshot('alice',day(28)).availableCents,0);

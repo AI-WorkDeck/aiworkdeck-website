@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { LOCALE_META, type Locale } from '@/i18n-config';
 import type { EntitlementRow } from '@/lib/purchases';
-import { SAAS_PRICING, PRO_INTRO_MONTHS } from '@/lib/saas-pricing';
+import { SITE_SAAS_PRICING, PRO_INTRO_MONTHS } from '@/lib/saas-pricing';
 import { ProCheckout, type ProIntroOfferState } from '@/components/pricing/ProCheckout';
 
 /** The desktop subscription link lands here; keep purchase separate from wallet top-ups. */
@@ -42,18 +42,18 @@ export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, p
                         {entitlement.orderId === 'bqt-member' && <> · {t.bqtSource}</>}
                     </p>}
                     <p className="max-w-2xl text-sm leading-relaxed text-neutral-gray-medium">{t.description}</p>
-                    {paymentChannel === 'wxpay' && <p className="text-sm text-neutral-gray-medium">{p.trial}</p>}
+                    <p className="text-sm text-neutral-gray-medium">{p.trial}</p>
                 </div>
                 <div className="w-full shrink-0 space-y-3 md:w-64">
                     {bqtMember ? <ProCheckout lang={lang} ctaLabel={t.renew} labels={{ ...p.checkout, bqtRenewHint: t.bqtRenewHint }} bqtMember />
-                    : paymentChannel === 'wxpay' ? <>
+                    : <>
                         <div className="flex flex-wrap items-baseline gap-2">
                             <p className="text-xl font-semibold text-neutral-dark-bg">
-                                {p.price.replace('{monthly}', introEligible ? SAAS_PRICING.proIntroMonthly : SAAS_PRICING.proMonthly)}
+                                {p.price.replace('{monthly}', introEligible ? SITE_SAAS_PRICING.proIntroMonthly : SITE_SAAS_PRICING.proMonthly)}
                             </p>
                             {introEligible && (
                                 <span className="text-sm text-neutral-gray-medium line-through">
-                                    {p.price.replace('{monthly}', SAAS_PRICING.proMonthly)}
+                                    {p.price.replace('{monthly}', SITE_SAAS_PRICING.proMonthly)}
                                 </span>
                             )}
                         </div>
@@ -69,8 +69,8 @@ export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, p
                             purchaseEnabled={purchaseEnabled}
                             introOffer={introOffer}
                         />
-                        {purchaseEnabled && <p className="text-sm text-neutral-gray-medium">{t.payment}</p>}
-                    </> : <p className="text-sm leading-relaxed text-neutral-gray-medium">{t.unavailable}</p>}
+                        {purchaseEnabled && <p className="text-sm text-neutral-gray-medium">{paymentChannel === 'wxpay' ? t.payment : t.paymentCard}</p>}
+                    </>}
                     <Link href={`/${lang}/pricing`} className="inline-block text-sm font-medium text-king-forest hover:underline">{t.details}</Link>
                 </div>
             </div>

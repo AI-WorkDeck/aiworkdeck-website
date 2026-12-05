@@ -73,12 +73,16 @@ console.log('\n[2] 下单校验');
 }
 
 if (siteConfig.currency !== 'CNY') {
-  // 国际站（USD / Stripe）不卖 Pro：就算有人直接落一张 pro_ 订单，履约也必须抛错回滚
-  console.log('\n[3] 非人民币站：Pro 订单履约拒绝');
+  // 国际站（USD / Stripe）按美元标价履约；CNY 金额的 pro_ 订单（绕过建单口落库）履约抛错回滚。
+  // 完整的国际站链路（建单 → Stripe → webhook → 额度）见 scripts/verify-intl-pro.mts。
+  console.log('\n[3] 美元站：Pro 只按美元标价履约');
   createOrder({ id: 'PRO-INTL', outTradeNo: 'PRO-INTL', description: 'Pro', amount: 14900, status: 'pending', userId, kind: 'subscription', skuId: 'pro_monthly', channel: siteConfig.paymentChannel, currency: siteConfig.currency });
   assert.throws(() => settleFromChannel({ outTradeNo: 'PRO-INTL', paid: true, amountMinor: 14900, currency: siteConfig.currency, channel: siteConfig.paymentChannel, transactionId: 'tx' } as any));
   assert.strictEqual(getOrder('PRO-INTL')!.status, 'pending');
-  ok(`${siteConfig.currency} 站 Pro 履约抛错，订单保持 pending`);
+  createOrder({ id: 'PRO-INTL-USD', outTradeNo: 'PRO-INTL-USD', description: 'Pro', amount: 1999, status: 'pending', userId, kind: 'subscription', skuId: 'pro_monthly', channel: siteConfig.paymentChannel, currency: siteConfig.currency });
+  assert.deepStrictEqual(settleFromChannel({ outTradeNo: 'PRO-INTL-USD', paid: true, amountMinor: 1999, currency: siteConfig.currency, channel: siteConfig.paymentChannel, transactionId: 'tx2' }), { ok: true, alreadyPaid: false });
+  assert.ok(hasEntitlement(userId, 'pro'));
+  ok(`${siteConfig.currency} 站：14900 的 Pro 单履约抛错保持 pending；1999 美分按月付履约`);
   console.log(`\n全部通过：${checked} 项`);
   process.exit(0);
 }

@@ -1431,8 +1431,8 @@
       "renew": "Rinnova Personal Pro",
       "description": "Include 3 GB di archiviazione cloud persistente. Il backup su cloud è disponibile anche senza abbonamento, con prezzi in base all’uso, e resta disattivato finché non lo attivi. Il tuo abbonamento è separato dal saldo del portafoglio.",
       "payment": "Paga con WeChat Pay",
+      "paymentCard": "Pagamento con carta tramite Stripe",
       "details": "Vedi piano e vantaggi",
-      "unavailable": "Gli acquisti Personal Pro non sono ancora disponibili sul sito internazionale. Gli account sono separati da quelli del sito della Cina continentale.",
       "bqtSource": "incluso nel tuo abbonamento Baoqingtian",
       "bqtRenewHint": "I vantaggi Pro sono inclusi nell’abbonamento Baoqingtian. Rinnovalo nell’app Baoqingtian.",
       "introEligible": "Offerta lancio disponibile ({remaining} su {total} mesi rimanenti)"
@@ -2180,7 +2180,6 @@
       },
       "introBadge": "Offerta 3 mesi",
       "introNote": "{intro}/mese per i primi {months} mesi, poi {standard}/mese (nessun rinnovo automatico)",
-      "intlNote": "L’acquisto di Personal Pro è disponibile sul sito Cina continentale (CNY); qui restano attive le ricariche a consumo.",
       "ctaIntro": "Attiva Pro a {price}"
     },
     "team": {
@@ -2257,8 +2256,6 @@
       "cta": "Apri il pianificatore di deployment"
     },
     "heroSubtitleIntro": "Desktop open source gratuito. Personal Pro a {intro}/mese per i primi {months} mesi (poi {standard}/mese) con Credits, 3 GB cloud e appunti illimitati. Pass singolo di 30 giorni senza rinnovo automatico.",
-    "heroTitleIntl": "Gratuito e open source. Paghi solo l'IA che usi.",
-    "heroSubtitleIntl": "L'app desktop è open source e gratuita, e i tuoi file restano sul tuo computer. L'IA e gli altri servizi online si pagano a consumo da un portafoglio in USD: il prezzo del fornitore più un 20% fisso, senza abbonamento. Vuoi tenere tutto in casa? Installala sui tuoi server e collega l'IA ai tuoi modelli o al tuo account di modelli; gli studi legali possono anche richiedere un'installazione dedicata.",
     "metaDescriptionIntl": "AI WorkDeck è gratuito e open source. Paga l'IA a consumo da un portafoglio in USD, oppure installalo sui tuoi server e usa i tuoi modelli. Le installazioni dedicate per studi legali sono quotate a parte."
   },
   "notFoundPage": {

@@ -36,8 +36,8 @@ if (!site) {
         }
         if (site === 'intl') {
             assert.ok(!text.includes('¥'), `intl/${lang}: no yuan prices`);
-            assert.ok(!text.includes(dict.pricingPage.pro.title), `intl/${lang}: no Personal Pro card`);
-            assert.ok(text.includes(dict.pricingPage.heroTitleIntl), `intl/${lang}: leads with free-with-your-own-key`);
+            assert.ok(text.includes(dict.pricingPage.pro.title), `intl/${lang}: Personal Pro card shown`);
+            assert.ok(text.includes('$1.99') && text.includes('$19.99'), `intl/${lang}: USD Pro intro and standard prices`);
             assert.ok(/\$100/.test(text), `intl/${lang}: USD wallet top-up shown`);
         } else {
             assert.ok(text.includes(dict.pricingPage.pro.title), `cn/${lang}: Personal Pro card stays`);
