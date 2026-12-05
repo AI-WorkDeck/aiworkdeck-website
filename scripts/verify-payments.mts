@@ -344,6 +344,15 @@ console.log('\n[6] 支持订单不会充值，Stripe 回跳和异步到账');
       assert.strictEqual(getOrder((await recharge.json()).outTradeNo)?.userId, userId);
       assert.strictEqual((await create(100, 'www.aiworkdeck.us', 'recharge', { anonymous: true })).status, 401);
       ok('显式匿名仅作用于国际支持；手机可查，限额有效；旧登录支持 / 大陆 / 充值规则不变');
+
+      // 桌面端充值不带 description（AccountService.createRecharge）：不能落成打赏文案（dev-board#1951）。
+      const bareRecharge = await workAsyncStorage.run({ forceStatic: true }, () => createPayment(new NextRequest('https://www.aiworkdeck.us/api/payment/create', {
+        method: 'POST', headers: { 'content-type': 'application/json', host: 'www.aiworkdeck.us', authorization },
+        body: JSON.stringify({ amount: 1000, kind: 'recharge', lang: 'en' }),
+      })));
+      assert.strictEqual(bareRecharge.status, 200);
+      assert.strictEqual(getOrder((await bareRecharge.json()).outTradeNo)?.description, 'Wallet top-up');
+      ok('无 description 的充值单显示为 Wallet top-up，而非 Support AI WorkDeck');
     } finally {
       adapter.isConfigured = configured;
       adapter.createCharge = createCharge;
