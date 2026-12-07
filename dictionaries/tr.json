@@ -208,7 +208,7 @@
         "cta": "Ücretsiz başlayın"
       },
       "teaser": {
-        "line": "Yapay zekâ kotası, pano, hazırlık alanı ve 3GB bulut depolama için ayda 149 CNY.",
+        "line": "Yapay zekâ kotası, pano, hazırlık alanı ve 3GB bulut depolama için ayda {price}.",
         "primary": "Pro avantajlarını keşfedin",
         "secondary": "Ücretsiz başlayın",
         "introOffer": "Tanıtım fiyatı: İlk {months} ay {intro}/ay (normal {standard}/ay), ardından standart tarife, otomatik çekim yok."

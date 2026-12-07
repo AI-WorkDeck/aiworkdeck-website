@@ -44,5 +44,18 @@ if (!site) {
             assert.ok(text.includes('¥149') || text.includes('¥9.9'), `cn/${lang}: CNY Pro price stays`);
         }
     }
+    // Home-page teaser (POLISH W4): its price line follows the site's currency in every locale.
+    const { PricingTeaser } = await import('@/components/sections/PricingTeaser');
+    for (const file of fs.readdirSync(path.join(repo, 'dictionaries')).filter(f => f.endsWith('.json'))) {
+        const lang = file.replace(/\.json$/, '');
+        const dict = await getDictionary(lang);
+        const text = renderToStaticMarkup(React.createElement(PricingTeaser, { lang: lang as 'en', dict })).replace(/<[^>]+>/g, ' ');
+        if (site === 'intl') {
+            assert.ok(!/¥|CNY|R\$|元|يوان|юан|หยวน|위안|NDT/.test(text), `intl/${lang}: home teaser has no yuan price`);
+            assert.ok(text.includes('$19.99') && text.includes('$1.99'), `intl/${lang}: home teaser shows USD Pro price and intro`);
+        } else {
+            assert.ok(text.includes('¥149') && text.includes('¥9.9'), `cn/${lang}: home teaser shows CNY Pro price and intro`);
+        }
+    }
     console.log(`PASS ${site}: pricing page shows only what this site sells, no internal jargon`);
 }

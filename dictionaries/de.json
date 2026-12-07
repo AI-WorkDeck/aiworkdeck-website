@@ -208,7 +208,7 @@
         "cta": "Kostenlos loslegen"
       },
       "teaser": {
-        "line": "CNY 149/Monat für AI-Kontingent, Zwischenablage, Staging und 3GB Cloud-Speicher.",
+        "line": "{price}/Monat für AI-Kontingent, Zwischenablage, Staging und 3GB Cloud-Speicher.",
         "primary": "Pro-Vorteile entdecken",
         "secondary": "Kostenlos loslegen",
         "introOffer": "Einführungspreis: {intro}/Monat in den ersten {months} Monaten (statt {standard}/Monat), ohne automatische Verlängerung."

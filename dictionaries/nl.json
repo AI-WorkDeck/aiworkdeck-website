@@ -208,7 +208,7 @@
         "cta": "Gratis aan de slag"
       },
       "teaser": {
-        "line": "CNY 149/maand voor AI-toelage, klembord, staging en 3GB cloudopslag.",
+        "line": "{price}/maand voor AI-toelage, klembord, staging en 3GB cloudopslag.",
         "primary": "Ontdek de voordelen van Pro",
         "secondary": "Gratis aan de slag",
         "introOffer": "Introductietarief: {intro}/mnd voor de eerste {months} maanden (normaal {standard}/mnd), zonder automatische incasso."

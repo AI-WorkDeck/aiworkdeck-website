@@ -208,7 +208,7 @@
         "cta": "Mulakan secara percuma"
       },
       "teaser": {
-        "line": "CNY 149/bulan untuk elaun AI, papan keratan, pementasan dan storan awan 3GB.",
+        "line": "{price}/bulan untuk elaun AI, papan keratan, pementasan dan storan awan 3GB.",
         "primary": "Terokai faedah Pro",
         "secondary": "Mulakan secara percuma",
         "introOffer": "Harga pengenalan: {intro}/bln untuk {months} bulan pertama (biasa {standard}/bln), tiada potongan automatik."
