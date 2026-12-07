@@ -208,7 +208,7 @@
         "cta": "Get started free"
       },
       "teaser": {
-        "line": "CNY 149/month for AI allowance, clipboard, staging and 3GB cloud storage.",
+        "line": "{price}/month for AI allowance, clipboard, staging and 3GB cloud storage.",
         "primary": "Explore Pro benefits",
         "secondary": "Get started free",
         "introOffer": "Intro offer: {intro}/mo for your first {months} months (regularly {standard}/mo), then standard pricing with no auto-renewal."

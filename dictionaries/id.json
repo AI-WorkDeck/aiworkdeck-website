@@ -208,7 +208,7 @@
         "cta": "Mulai gratis"
       },
       "teaser": {
-        "line": "CNY 149/bulan untuk jatah AI, clipboard, staging, dan penyimpanan awan 3GB.",
+        "line": "{price}/bulan untuk jatah AI, clipboard, staging, dan penyimpanan awan 3GB.",
         "primary": "Jelajahi manfaat Pro",
         "secondary": "Mulai gratis",
         "introOffer": "Harga perkenalan: {intro}/bln untuk {months} bulan pertama (normal {standard}/bln), tanpa auto-debet."

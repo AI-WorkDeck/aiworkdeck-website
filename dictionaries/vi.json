@@ -208,7 +208,7 @@
         "cta": "Bắt đầu miễn phí"
       },
       "teaser": {
-        "line": "149 NDT/tháng cho hạn mức AI, clipboard, staging và 3GB dung lượng lưu trữ đám mây.",
+        "line": "{price}/tháng cho hạn mức AI, clipboard, staging và 3GB dung lượng lưu trữ đám mây.",
         "primary": "Khám phá quyền lợi Pro",
         "secondary": "Bắt đầu miễn phí",
         "introOffer": "Giá trải nghiệm: {intro}/tháng cho {months} tháng đầu (giá gốc {standard}/tháng), không tự động trừ tiền."

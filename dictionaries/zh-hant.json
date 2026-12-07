@@ -809,7 +809,7 @@
       },
       "subtitle": "按需充值、個人訂閱或獨立部署，選擇適合你的工作方式。",
       "teaser": {
-        "line": "149 元/月，把 AI 額度、剪貼板、暫存區與 3GB 雲空間一起帶走。",
+        "line": "{price}/月，把 AI 額度、剪貼板、暫存區與 3GB 雲空間一起帶走。",
         "primary": "查看 Pro 訂閱權益",
         "secondary": "免費開始使用",
         "introOffer": "限時體驗價：前 {months} 個月 {intro}/月（原價 {standard}/月），第 4 個月起恢復正價，不自動扣款。"

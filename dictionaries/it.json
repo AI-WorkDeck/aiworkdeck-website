@@ -208,7 +208,7 @@
         "cta": "Inizia gratis"
       },
       "teaser": {
-        "line": "149 CNY/mese per franchigia AI, appunti, area di staging e 3GB di archiviazione cloud.",
+        "line": "{price}/mese per franchigia AI, appunti, area di staging e 3GB di archiviazione cloud.",
         "primary": "Scopri i vantaggi Pro",
         "secondary": "Inizia gratis",
         "introOffer": "Prezzo lancio: {intro}/mese per i primi {months} mesi (anziché {standard}/mese), senza rinnovo automatico."

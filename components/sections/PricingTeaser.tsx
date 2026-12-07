@@ -3,8 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { Locale } from '@/i18n-config';
 import { Reveal } from '@/components/motion/Reveal';
 import { signupGrantDisplay, signupGrantLine } from '@/lib/signup-grant-display';
-import { PRO_INTRO_MONTHS, SAAS_PRICING } from '@/lib/saas-pricing';
-import { siteConfig } from '@/lib/site-config';
+import { PRO_INTRO_MONTHS, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
 
 /**
  * 首页定价摘要（dev-board#509）。
@@ -16,11 +15,11 @@ export function PricingTeaser({ lang, dict }: { lang: Locale; dict: any }) {
     const p = dict.common.pricing;
     const grant = signupGrantDisplay(lang);
     const grantLine = grant ? signupGrantLine(grant, dict.common.grant) : null;
-    const isWxpay = siteConfig.paymentChannel === 'wxpay';
-    const introOfferLine = isWxpay && p.teaser.introOffer
+    // Prices follow the site's currency (POLISH W4): both sites sell Pro with the same intro offer.
+    const introOfferLine = p.teaser.introOffer
         ? p.teaser.introOffer
-            .replace('{intro}', SAAS_PRICING.proIntroMonthly)
-            .replace('{standard}', SAAS_PRICING.proMonthly)
+            .replace('{intro}', SITE_SAAS_PRICING.proIntroMonthly)
+            .replace('{standard}', SITE_SAAS_PRICING.proMonthly)
             .replace('{months}', String(PRO_INTRO_MONTHS))
         : null;
 
@@ -37,7 +36,7 @@ export function PricingTeaser({ lang, dict }: { lang: Locale; dict: any }) {
                         <h2 className="font-display text-[clamp(32px,3.4vw,46px)] font-semibold leading-[1.15] tracking-tight text-neutral-dark-bg">
                             {p.title}
                         </h2>
-                        <p className="mt-4 text-base text-neutral-gray-medium md:text-lg">{p.teaser.line}</p>
+                        <p className="mt-4 text-base text-neutral-gray-medium md:text-lg">{p.teaser.line.replace('{price}', SITE_SAAS_PRICING.proMonthly)}</p>
                         {introOfferLine && <p className="mt-2 text-sm font-semibold text-king-forest">{introOfferLine}</p>}
                         {grantLine && <p className="mt-1.5 text-sm font-medium text-king-forest">{grantLine}</p>}
 

@@ -208,7 +208,7 @@
         "cta": "Comece gratuitamente"
       },
       "teaser": {
-        "line": "R$ 149/mês por cota de IA, área de transferência, ambiente de preparação e 3GB de armazenamento em nuvem.",
+        "line": "{price}/mês por cota de IA, área de transferência, ambiente de preparação e 3GB de armazenamento em nuvem.",
         "primary": "Explore os benefícios do Pro",
         "secondary": "Comece gratuitamente",
         "introOffer": "Preço promocional: {intro}/mês nos {months} primeiros meses (normal {standard}/mês), sem cobrança automática."

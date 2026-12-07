@@ -208,7 +208,7 @@
         "cta": "Commencer gratuitement"
       },
       "teaser": {
-        "line": "149 CNY/mois pour l'allocation IA, le presse-papiers, la zone de préparation et 3 Go de stockage cloud.",
+        "line": "{price}/mois pour l'allocation IA, le presse-papiers, la zone de préparation et 3 Go de stockage cloud.",
         "primary": "Découvrir les avantages Pro",
         "secondary": "Commencer gratuitement",
         "introOffer": "Offre limitée : {intro}/mois les {months} premiers mois (au lieu de {standard}/mois), sans renouvellement automatique."

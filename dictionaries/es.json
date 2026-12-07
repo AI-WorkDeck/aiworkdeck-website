@@ -208,7 +208,7 @@
         "cta": "Empieza gratis"
       },
       "teaser": {
-        "line": "149 CNY/mes por asignación de IA, portapapeles, área de preparación y 3 GB de almacenamiento en la nube.",
+        "line": "{price}/mes por asignación de IA, portapapeles, área de preparación y 3 GB de almacenamiento en la nube.",
         "primary": "Descubre las ventajas Pro",
         "secondary": "Empieza gratis",
         "introOffer": "Precio de lanzamiento: {intro}/mes los primeros {months} meses (normal {standard}/mes), sin cobro automático."

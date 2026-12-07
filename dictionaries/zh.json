@@ -208,7 +208,7 @@
         "cta": "免费开始使用"
       },
       "teaser": {
-        "line": "149 元/月，把 AI 额度、剪贴板、暂存区与 3GB 云空间一起带走。",
+        "line": "{price}/月，把 AI 额度、剪贴板、暂存区与 3GB 云空间一起带走。",
         "primary": "查看 Pro 订阅权益",
         "secondary": "免费开始使用",
         "introOffer": "限时体验价：前 {months} 个月 {intro}/月（原价 {standard}/月），第 4 个月起恢复正价，不自动扣款。"
