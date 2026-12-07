@@ -440,7 +440,7 @@ export const legalDoc: LegalDocument = hydrate({
             ],
             [
                 "Papan beban kerja tim (opsional)",
-                "Tidak ada yang diterima sampai admin firma (untuk tim di luar firma: admin tim) mengaktifkan papan; setelah aktif, desktop dapat mengirim hingga 30 hari terakhir. Menonaktifkannya menyembunyikan data tetapi tetap menyimpannya. Disimpan selama tim ada; tim yang pindah ke firma lain membawa riwayatnya, dan admin tim kantor pusat firma tersebut dapat melihatnya. Hubungi kami untuk menghapusnya",
+                "Tidak ada yang diterima sampai admin firma (untuk tim di luar firma: admin tim) mengaktifkan papan; setelah aktif, desktop dapat mengirim hingga 30 hari terakhir. Menonaktifkannya menyembunyikan data tetapi tetap menyimpannya. Disimpan selama tim ada; tim yang pindah ke firma lain membawa riwayatnya, dan admin tim kantor pusat firma tersebut dapat melihatnya. Saat anggota menghapus akunnya, datanya langsung dianonimkan dan tim hanya menyimpan total anonim; Anda juga dapat menghubungi kami untuk menghapusnya",
             ],
           ]
         },
