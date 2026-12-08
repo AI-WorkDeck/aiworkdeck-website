@@ -309,8 +309,19 @@ export function withQuotaLock<T>(userId: string, fn: () => Promise<T>): Promise<
     void next.finally(() => { if (quotaSyncs.get(userId) === next) quotaSyncs.delete(userId); }).catch(() => undefined);
     return next;
 }
+// A sync that is queued but has not started yet will read OpenRouter after every caller that arrives
+// now, so those callers share it instead of each queuing another ~1-2 s sync (desktop reads timed out
+// at 5 s behind gateway resyncs and overlapping polls). At most one running + one queued per user.
+const queuedSyncs = new Map<string, Promise<QuotaState>>();
 export function syncAiQuota(userId: string): Promise<QuotaState> {
-    return withQuotaLock(userId, () => syncAiQuotaOnce(userId));
+    const queued = queuedSyncs.get(userId);
+    if (queued) return queued;
+    const next: Promise<QuotaState> = withQuotaLock(userId, () => {
+        if (queuedSyncs.get(userId) === next) queuedSyncs.delete(userId);
+        return syncAiQuotaOnce(userId);
+    });
+    queuedSyncs.set(userId, next);
+    return next;
 }
 
 /**
