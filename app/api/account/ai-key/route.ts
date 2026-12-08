@@ -10,7 +10,7 @@ import {
     decryptKeyMaterial,
     isEncryptionConfigured,
 } from '@/lib/openrouter-keys';
-import { syncAiQuota, readAiQuota, isAiQuotaConfigured, getAiSpendableBalance } from '@/lib/ai-quota';
+import { syncAiQuota } from '@/lib/ai-quota';
 import { getSpendableBalance } from '@/lib/credits';
 import { trialBlockReason } from '@/lib/trial';
 import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
@@ -124,11 +124,11 @@ export async function POST(request: NextRequest) {
             );
         }
         try {
-            // Do not hand out an older wallet-funded limit before subscription consent has been applied:
-            // a sync that fails within the read budget still returns 502 below. Within ~1.5 s otherwise
-            // (the OpenRouter sync keeps running); with no sync yet, the stored limit and local balance.
-            const read = await readAiQuota(user.id);
-            const state = read.state ?? { configured: isAiQuotaConfigured(), creditsCents: getAiSpendableBalance(user.id), limitUsd: existing.limitUsd };
+            // Do not hand out an older wallet-funded limit before subscription consent has been applied.
+            // Deliberately NOT a fast read (doc/desktop-contract.md: ai-key waits for the limit sync;
+            // 502 / 409 / 503, never an older limit). Fast reads are for ai-usage only.
+            const state = await syncAiQuota(user.id);
+            const syncedAt = new Date().toISOString();
             if (!state.configured) return NextResponse.json({ error: 'not_configured' }, { status: 503 });
             if (state.creditsCents <= 0) {
                 return NextResponse.json(
@@ -136,7 +136,7 @@ export async function POST(request: NextRequest) {
                     { status: 409 }
                 );
             }
-            return NextResponse.json({ openrouterKey, provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', limitUsd: state.limitUsd, syncedAt: read.syncedAt });
+            return NextResponse.json({ openrouterKey, provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', limitUsd: state.limitUsd, syncedAt });
         } catch {
             return NextResponse.json(
                 { error: 'upstream_failed', message: t('上游暂时不可用，请稍后重试', 'Upstream service is temporarily unavailable. Please try again later.') },

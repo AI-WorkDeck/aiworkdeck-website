@@ -1,10 +1,11 @@
 /**
- * Fast desktop quota reads (intl, 2026-12-08): /api/account/ai-usage and /api/account/ai-key answer
- * within the read budget instead of waiting for OpenRouter (~1 s per key read in production).
+ * Fast desktop quota reads (intl, 2026-12-08): /api/account/ai-usage answers within the read budget instead of
+ * waiting for OpenRouter (~1 s per key read in production). /api/account/ai-key deliberately still waits for the
+ * limit sync (desktop contract: never an older limit; 502 / 409), and only gains syncedAt.
  * - last sync fresh (<= maxAge): answer at once from it, background sync still runs
  * - otherwise: wait up to waitMs for a sync, then answer from the last known state (or local values)
  * - creditsCents is always the current local balance (a top-up shows at once); `syncedAt` added
- * - a key that does not exist yet is still created synchronously; upstream errors keep their responses
+ * - ai-key (new or existing key) waits for the sync as before; upstream errors keep their responses
  * - usage is still charged exactly once
  * Must run in an empty directory (data/awd.db is created in cwd):
  *   cd <empty dir> && npx tsx --tsconfig <repo>/tsconfig.json <repo>/scripts/verify-quota-fast-reads.mts
@@ -101,7 +102,7 @@ assert.ok(Date.parse(fresh.r.syncedAt) <= Date.now(), 'syncedAt of the cached re
 assert.strictEqual(fresh.r.usageUsd, 0, 'cached numbers until the background sync lands');
 const k1 = await aiKey(kA);
 assert.strictEqual(k1.r.status, 200);
-assert.ok(k1.ms < 200, `ai-key with a key answers at once (${k1.ms} ms)`);
+assert.ok(k1.ms >= 600, `ai-key with a key still waits for the limit sync (${k1.ms} ms)`);
 assert.ok(typeof k1.r.body.syncedAt === 'string');
 await settle();
 const after = await usage(kA);
@@ -118,9 +119,6 @@ const stale = await usage(kA);
 assert.ok(stale.ms < 400 + 250, `stale + slow upstream answers within the budget (${stale.ms} ms)`);
 assert.strictEqual(stale.r.usageAvailable, true);
 assert.strictEqual(stale.r.usageUsd, 1, 'last known usage while the sync runs');
-const staleKey = await aiKey(kA);
-assert.strictEqual(staleKey.r.status, 200);
-assert.ok(staleKey.ms < 400 + 250, `ai-key within the budget (${staleKey.ms} ms)`);
 await settle(); await settle();
 (quota as any).__setQuotaReadDefaultsForTests?.({ maxAgeMs: 60_000 });
 assert.strictEqual((await usage(kA)).r.usageUsd, 2, 'slow sync still landed');
