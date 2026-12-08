@@ -10,6 +10,11 @@ updates:
       time: "09:00"
       timezone: Asia/Singapore
     open-pull-requests-limit: 5
+    ignore:
+      # @types/node follows the production Node major (22 on both servers and in CI);
+      # bump it by hand together with the runtime, never ahead of it.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       security-updates:
         applies-to: security-updates
