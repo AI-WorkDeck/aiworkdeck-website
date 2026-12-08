@@ -1390,7 +1390,7 @@
     "teamKpiProjectsCreated": "Gemaakte projecten",
     "teamKpiActiveMinutes": "Geïnvesteerde tijd",
     "teamKpiSavedMinutes": "Bespaarde tijd (geschat)",
-    "teamSavedFormula": "De bespaarde tijd is een schatting: {edit} minuten per AI-bewerking en {turn} minuten per chatronde.",
+    "teamSavedFormula": "De bespaarde tijd is een schatting: {turn} minuten per chatronde.",
     "teamSummaryEmpty": "Nog geen gebruiksgegevens. Zodra leden het delen van gegevens in de desktop-app inschakelen, verschijnen de cijfers hier de volgende dag.",
     "teamMemberStatsTitle": "Uitsplitsing per lid",
     "teamColActiveDays": "Actieve dagen",

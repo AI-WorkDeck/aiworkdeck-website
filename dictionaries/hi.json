@@ -1390,7 +1390,7 @@
     "teamKpiProjectsCreated": "बनाए गए प्रोजेक्ट",
     "teamKpiActiveMinutes": "लगाया गया समय",
     "teamKpiSavedMinutes": "बचाया गया समय (अनुमानित)",
-    "teamSavedFormula": "बचाया गया समय एक अनुमान है: प्रत्येक AI संपादन पर {edit} मिनट और प्रत्येक चैट टर्न पर {turn} मिनट।",
+    "teamSavedFormula": "बचाया गया समय एक अनुमान है: प्रत्येक चैट टर्न पर {turn} मिनट।",
     "teamSummaryEmpty": "अभी कोई उपयोग डेटा नहीं है। जैसे ही सदस्य डेस्कटॉप ऐप में डेटा साझा करना चालू करेंगे, अगले दिन यहां संख्याएं दिखाई देंगी।",
     "teamMemberStatsTitle": "सदस्य विवरण",
     "teamColActiveDays": "सक्रिय दिन",

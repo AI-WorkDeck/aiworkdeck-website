@@ -1390,7 +1390,7 @@
     "teamKpiProjectsCreated": "Projek dicipta",
     "teamKpiActiveMinutes": "Masa dilaburkan",
     "teamKpiSavedMinutes": "Masa dijimatkan (anggaran)",
-    "teamSavedFormula": "Masa dijimatkan adalah anggaran: {edit} minit setiap suntingan AI dan {turn} minit setiap giliran sembang.",
+    "teamSavedFormula": "Masa dijimatkan adalah anggaran: {turn} minit setiap giliran sembang.",
     "teamSummaryEmpty": "Tiada data penggunaan lagi. Setelah ahli mengaktifkan perkongsian data dalam aplikasi desktop, angka akan muncul di sini keesokan harinya.",
     "teamMemberStatsTitle": "Pecahan ahli",
     "teamColActiveDays": "Hari aktif",

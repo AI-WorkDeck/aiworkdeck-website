@@ -1390,7 +1390,7 @@
     "teamKpiProjectsCreated": "Progetti creati",
     "teamKpiActiveMinutes": "Tempo investito",
     "teamKpiSavedMinutes": "Tempo risparmiato (stimato)",
-    "teamSavedFormula": "Il tempo risparmiato è una stima: {edit} minuti per modifica con IA e {turn} minuti per turno di chat.",
+    "teamSavedFormula": "Il tempo risparmiato è una stima: {turn} minuti per turno di chat.",
     "teamSummaryEmpty": "Nessun dato di utilizzo per il momento. Una volta che i membri avranno attivato la condivisione dei dati nell'app desktop, i numeri appariranno qui il giorno successivo.",
     "teamMemberStatsTitle": "Ripartizione per membro",
     "teamColActiveDays": "Giorni attivi",

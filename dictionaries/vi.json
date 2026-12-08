@@ -1390,7 +1390,7 @@
     "teamKpiProjectsCreated": "Dự án đã tạo",
     "teamKpiActiveMinutes": "Thời gian đã đầu tư",
     "teamKpiSavedMinutes": "Thời gian tiết kiệm được (ước tính)",
-    "teamSavedFormula": "Thời gian tiết kiệm là ước tính: {edit} phút cho mỗi lần AI chỉnh sửa và {turn} phút cho mỗi lượt trò chuyện.",
+    "teamSavedFormula": "Thời gian tiết kiệm là ước tính: {turn} phút cho mỗi lượt trò chuyện.",
     "teamSummaryEmpty": "Chưa có dữ liệu sử dụng. Khi thành viên bật chia sẻ dữ liệu trong ứng dụng máy tính, số liệu sẽ hiển thị tại đây vào ngày hôm sau.",
     "teamMemberStatsTitle": "Phân tích theo thành viên",
     "teamColActiveDays": "Số ngày hoạt động",

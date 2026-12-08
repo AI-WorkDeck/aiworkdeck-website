@@ -1390,7 +1390,7 @@
     "teamKpiProjectsCreated": "المشاريع المنشأة",
     "teamKpiActiveMinutes": "الوقت المستثمر",
     "teamKpiSavedMinutes": "الوقت المُوفَّر (تقديري)",
-    "teamSavedFormula": "الوقت المُوفَّر تقديري: {edit} دقيقة لكل تعديل بالذكاء الاصطناعي و{turn} دقيقة لكل محادثة.",
+    "teamSavedFormula": "الوقت المُوفَّر تقديري: {turn} دقيقة لكل محادثة.",
     "teamSummaryEmpty": "لا توجد بيانات استخدام بعد. بمجرد أن يفعّل الأعضاء مشاركة البيانات في تطبيق سطح المكتب، ستظهر الأرقام هنا في اليوم التالي.",
     "teamMemberStatsTitle": "تفصيل حسب العضو",
     "teamColActiveDays": "الأيام النشطة",

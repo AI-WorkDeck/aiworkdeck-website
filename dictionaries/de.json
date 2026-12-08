@@ -1390,7 +1390,7 @@
     "teamKpiProjectsCreated": "Erstellte Projekte",
     "teamKpiActiveMinutes": "Investierte Zeit",
     "teamKpiSavedMinutes": "Gesparte Zeit (geschätzt)",
-    "teamSavedFormula": "Die gesparte Zeit ist eine Schätzung: {edit} Minuten pro KI-Bearbeitung und {turn} Minuten pro Chat-Runde.",
+    "teamSavedFormula": "Die gesparte Zeit ist eine Schätzung: {turn} Minuten pro Chat-Runde.",
     "teamSummaryEmpty": "Noch keine Nutzungsdaten. Sobald Mitglieder die Datenfreigabe in der Desktop-App aktivieren, erscheinen die Zahlen hier am nächsten Tag.",
     "teamMemberStatsTitle": "Aufschlüsselung nach Mitglied",
     "teamColActiveDays": "Aktive Tage",

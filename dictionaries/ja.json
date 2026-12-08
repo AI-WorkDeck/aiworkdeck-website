@@ -1390,7 +1390,7 @@
     "teamKpiProjectsCreated": "作成されたプロジェクト",
     "teamKpiActiveMinutes": "費やした時間",
     "teamKpiSavedMinutes": "節約できた時間(推定)",
-    "teamSavedFormula": "節約時間は推定値です: AI編集1回につき{edit}分、チャット1回につき{turn}分。",
+    "teamSavedFormula": "節約時間は推定値です: チャット1回につき{turn}分。",
     "teamSummaryEmpty": "使用データはまだありません。メンバーがデスクトップアプリでデータ共有を有効にすると、翌日にここに数値が表示されます。",
     "teamMemberStatsTitle": "メンバー別の内訳",
     "teamColActiveDays": "アクティブ日数",

@@ -1390,7 +1390,7 @@
     "teamKpiProjectsCreated": "생성된 프로젝트",
     "teamKpiActiveMinutes": "투자한 시간",
     "teamKpiSavedMinutes": "절약된 시간 (추정)",
-    "teamSavedFormula": "절약된 시간은 추정치입니다: AI 편집 1회당 {edit}분, 채팅 1회당 {turn}분.",
+    "teamSavedFormula": "절약된 시간은 추정치입니다: 채팅 1회당 {turn}분.",
     "teamSummaryEmpty": "아직 사용 데이터가 없습니다. 멤버가 데스크톱 앱에서 데이터 공유를 켜면 다음 날부터 여기에 수치가 표시됩니다.",
     "teamMemberStatsTitle": "멤버 현황",
     "teamColActiveDays": "활동 일수",

@@ -1392,7 +1392,7 @@
     "teamKpiProjectsCreated": "新建项目",
     "teamKpiActiveMinutes": "投入时长",
     "teamKpiSavedMinutes": "节约时间（估算）",
-    "teamSavedFormula": "节约时间为估算：按每次 AI 编辑 {edit} 分钟、每轮对话 {turn} 分钟计算。",
+    "teamSavedFormula": "节约时间为估算：按每轮对话 {turn} 分钟计算。",
     "teamSummaryEmpty": "还没有使用数据。成员在桌面端开启数据共享后，次日即可在这里看到。",
     "teamMemberStatsTitle": "成员明细",
     "teamColActiveDays": "活跃天数",

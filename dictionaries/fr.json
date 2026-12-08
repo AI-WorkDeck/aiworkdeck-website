@@ -1390,7 +1390,7 @@
     "teamKpiProjectsCreated": "Projets créés",
     "teamKpiActiveMinutes": "Temps investi",
     "teamKpiSavedMinutes": "Temps économisé (estimé)",
-    "teamSavedFormula": "Le temps gagné est une estimation : {edit} minutes par modification par IA et {turn} minutes par tour de conversation.",
+    "teamSavedFormula": "Le temps gagné est une estimation : {turn} minutes par tour de conversation.",
     "teamSummaryEmpty": "Aucune donnée d'utilisation pour le moment. Une fois que les membres auront activé le partage de données dans l'application de bureau, les chiffres apparaîtront ici le lendemain.",
     "teamMemberStatsTitle": "Répartition par membre",
     "teamColActiveDays": "Jours actifs",

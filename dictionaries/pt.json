@@ -1390,7 +1390,7 @@
     "teamKpiProjectsCreated": "Projetos criados",
     "teamKpiActiveMinutes": "Tempo investido",
     "teamKpiSavedMinutes": "Tempo economizado (estimado)",
-    "teamSavedFormula": "O tempo economizado é uma estimativa: {edit} minutos por edição de IA e {turn} minutos por rodada de chat.",
+    "teamSavedFormula": "O tempo economizado é uma estimativa: {turn} minutos por rodada de chat.",
     "teamSummaryEmpty": "Ainda não há dados de uso. Depois que os membros ativarem o compartilhamento de dados no aplicativo para desktop, os números aparecerão aqui no dia seguinte.",
     "teamMemberStatsTitle": "Detalhamento por membro",
     "teamColActiveDays": "Dias ativos",
