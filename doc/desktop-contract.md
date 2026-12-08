@@ -242,6 +242,7 @@ trialStartedAt, trialEndsAt, region, serverTime`（字段集由 `scripts/verify-
 |---|---|---|
 | openrouterKey | string | provisioned OpenRouter runtime key 明文 |
 | limitUsd | number | 该 key 当前累计额度上限（美元） |
+| syncedAt | string \| null | 2026-12-08 追加（OpenRouter 通道）：`limitUsd` 取自 OpenRouter 的时刻（ISO）。已有 key 时本端点约 1.5 s 内作答：上次同步 ≤60 s 直接用它，否则至多等 1.5 s，仍未完成就用上次结果（无则用库里存的 limit 与本地余额，此时为 null）；同步在后台照常跑，扣费不变。尚无 key 时仍同步等待签发 |
 
 - 幂等：已有未禁用的 key 直接返回同一把，不新建。
 - **409** `{ error: "no_credits" }`：该账户 Credits 余额为空，去官网充值即可（**不再有「分配额度」这一步**）。
@@ -285,6 +286,7 @@ trialStartedAt, trialEndsAt, region, serverTime`（字段集由 `scripts/verify-
 | remainingUsd | number | 剩余额度（美元） |
 | disabled | boolean | 仅 hasKey=true 出现：key 是否已被止损禁用 |
 | keyMasked | string | 仅 hasKey=true 出现：runtime key 打码 |
+| syncedAt | string \| null | 2026-12-08 追加（OpenRouter 通道）：limit/usage/remaining/disabled 取自 OpenRouter 的时刻（ISO）；本进程尚无成功同步时为 null（此时 `usageAvailable:false`）。本端点约 1.5 s 内作答（上次同步 ≤60 s 直接用，否则至多等 1.5 s，同步在后台继续）；`creditsCents` 恒为本地实时余额 |
 
 两条硬约束（改这个端点前务必读）：
 

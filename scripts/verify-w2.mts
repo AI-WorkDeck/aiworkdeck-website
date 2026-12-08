@@ -54,6 +54,9 @@ const mgmt = await import('@/lib/openrouter-mgmt');
 });
 const { reconcileStalePending } = await import('@/lib/ai-alloc');
 const { syncAiQuota, reconcileAllQuotas, usdFromCents, centsFromUsd } = await import('@/lib/ai-quota');
+// This suite pins settlement semantics read by read: make ai-usage / ai-key wait for their sync as before.
+// The ~1.5 s desktop read budget itself is covered by verify-quota-fast-reads.
+(await import('@/lib/ai-quota')).__setQuotaReadDefaultsForTests({ maxAgeMs: 0, waitMs: 60_000 });
 const { encryptKeyMaterial, decryptKeyMaterial, getActiveKeyRow } = await import('@/lib/openrouter-keys');
 const { getBalance, listLedger, grantCredits, spendCredits } = await import('@/lib/wallet');
 const { withTransaction, getDb } = await import('@/lib/db');
@@ -240,8 +243,8 @@ withTransaction(db => grantCredits(db, { userId, pool: 'topup', amountCents: 500
 const keyRes = await aiKeyPOST(bearerReq(awdk1.plaintextKey, 'http://localhost/api/account/ai-key', 'POST'));
 assert.strictEqual(keyRes.status, 200);
 const keyBody = await keyRes.json();
-// provider/baseUrl 是百炼迁移后追加的：桌面端按 provider 决定走哪条通道
-assert.deepStrictEqual(Object.keys(keyBody).sort(), ['baseUrl', 'limitUsd', 'openrouterKey', 'provider']);
+// provider/baseUrl 是百炼迁移后追加的：桌面端按 provider 决定走哪条通道；syncedAt（2026-12-08，追加）= 额度数字的 OpenRouter 读取时刻
+assert.deepStrictEqual(Object.keys(keyBody).sort(), ['baseUrl', 'limitUsd', 'openrouterKey', 'provider', 'syncedAt']);
 assert.strictEqual(keyBody.provider, 'openrouter');
 assert.strictEqual(keyBody.baseUrl, 'https://openrouter.ai/api/v1');
 const expectLimit0 = usdFromCents(50000, RATE, MARGIN);

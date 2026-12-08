@@ -316,12 +316,61 @@ const queuedSyncs = new Map<string, Promise<QuotaState>>();
 export function syncAiQuota(userId: string): Promise<QuotaState> {
     const queued = queuedSyncs.get(userId);
     if (queued) return queued;
-    const next: Promise<QuotaState> = withQuotaLock(userId, () => {
+    const next: Promise<QuotaState> = withQuotaLock(userId, async () => {
         if (queuedSyncs.get(userId) === next) queuedSyncs.delete(userId);
-        return syncAiQuotaOnce(userId);
+        const state = await syncAiQuotaOnce(userId);
+        lastSyncs.set(userId, { state, at: Date.now() });
+        return state;
     });
     queuedSyncs.set(userId, next);
     return next;
+}
+
+// Desktop reads (ai-usage, ai-key) must not wait on OpenRouter (~1 s per key read, more with a PATCH).
+const lastSyncs = new Map<string, { state: QuotaState; at: number }>();
+const quotaReadDefaults = { maxAgeMs: 60_000, waitMs: 1_500 };
+/** Test only: shorten the read budget so stale and timeout paths run without waiting a minute. */
+export function __setQuotaReadDefaultsForTests(d: Partial<typeof quotaReadDefaults>) { Object.assign(quotaReadDefaults, d); }
+export interface QuotaRead {
+    /** Last synced OpenRouter state, or null when no sync has succeeded yet in this process. */
+    state: QuotaState | null;
+    /** When `state` was read from OpenRouter (ISO-8601), null with no state. */
+    syncedAt: string | null;
+}
+
+/**
+ * Quota for display/gating reads: the last sync if it is at most maxAgeMs old (answered at once),
+ * otherwise a fresh sync if it finishes within waitMs; a slower sync keeps running and the caller gets
+ * the last known state. A background sync is always kicked, so charging/settlement runs exactly as before.
+ * creditsCents is overlaid with the current local balance (a top-up shows at once).
+ * A sync that fails within waitMs rejects, so callers keep their error handling.
+ * Postpaid accounts (different creditsCents semantics) always wait for the sync, as before.
+ */
+export async function readAiQuota(
+    userId: string,
+    opts: { maxAgeMs?: number; waitMs?: number } = {}
+): Promise<QuotaRead> {
+    const maxAgeMs = opts.maxAgeMs ?? quotaReadDefaults.maxAgeMs;
+    const waitMs = opts.waitMs ?? quotaReadDefaults.waitMs;
+    const read = (s: { state: QuotaState; at: number } | undefined): QuotaRead => s
+        ? { state: { ...s.state, creditsCents: getAiSpendableBalance(userId) }, syncedAt: new Date(s.at).toISOString() }
+        : { state: null, syncedAt: null };
+    if (platformProvider() === 'bailian' || postpaidPolicy(userId)?.version === POSTPAID_VERSION) {
+        const state = await syncAiQuota(userId);
+        return { state, syncedAt: new Date().toISOString() };
+    }
+    const cached = lastSyncs.get(userId);
+    const sync = syncAiQuota(userId);
+    sync.catch(() => undefined); // background: a late failure must not become an unhandled rejection
+    if (cached && Date.now() - cached.at < maxAgeMs) return read(cached);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timedOut = new Promise<'timeout'>(resolve => { timer = setTimeout(() => resolve('timeout'), waitMs); });
+    try {
+        await Promise.race([sync, timedOut]); // a sync failing within waitMs rejects here
+        return read(lastSyncs.get(userId));
+    } finally {
+        clearTimeout(timer);
+    }
 }
 
 /**
