@@ -1390,7 +1390,7 @@
     "teamKpiProjectsCreated": "Oluşturulan projeler",
     "teamKpiActiveMinutes": "Harcanan süre",
     "teamKpiSavedMinutes": "Kazanılan süre (tahmini)",
-    "teamSavedFormula": "Kazanılan süre bir tahmindir: AI düzenlemesi başına {edit} dakika ve sohbet turu başına {turn} dakika.",
+    "teamSavedFormula": "Kazanılan süre bir tahmindir: sohbet turu başına {turn} dakika.",
     "teamSummaryEmpty": "Henüz kullanım verisi yok. Üyeler masaüstü uygulamasında veri paylaşımını açtığında, sayılar burada ertesi gün görünecektir.",
     "teamMemberStatsTitle": "Üye bazında döküm",
     "teamColActiveDays": "Aktif günler",

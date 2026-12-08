@@ -71,7 +71,7 @@ interface Summary {
     scope: 'team' | 'firm';
     range: number;
     kpi: Kpi;
-    savedMinutesFormula: { perAgentEdit: number; perAiTurn: number };
+    savedMinutesFormula: { perAiTurn: number };
     daily: { date: string; activeMembers: number; aiTurns: number; activeMinutes: number }[];
     members: SummaryMember[];
     projects: SummaryProject[];
@@ -219,9 +219,8 @@ export function TeamDashboard({
                     </div>
                     {/* 节约时间是估算，系数从接口取，UI 上必须把公式写明，免得被当成实测工时 */}
                     <p className="mt-3 text-xs text-neutral-gray-medium">
-                        {t.teamSavedFormula
-                            .replace('{edit}', String(data.savedMinutesFormula.perAgentEdit))
-                            .replace('{turn}', String(data.savedMinutesFormula.perAiTurn))}
+                        {/* 不写「每次 AI 编辑」项：agentEditActions 现行桌面端恒为 0，不展示假 0（2026-12-08） */}
+                        {t.teamSavedFormula.replace('{turn}', String(data.savedMinutesFormula.perAiTurn))}
                     </p>
 
                     {noData && (

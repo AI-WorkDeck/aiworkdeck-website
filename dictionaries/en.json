@@ -1390,7 +1390,7 @@
     "teamKpiProjectsCreated": "Projects created",
     "teamKpiActiveMinutes": "Time invested",
     "teamKpiSavedMinutes": "Time saved (estimated)",
-    "teamSavedFormula": "Time saved is an estimate: {edit} minutes per AI edit and {turn} minutes per chat turn.",
+    "teamSavedFormula": "Time saved is an estimate: {turn} minutes per chat turn.",
     "teamSummaryEmpty": "No usage data yet. Once members turn on data sharing in the desktop app, numbers appear here the next day.",
     "teamMemberStatsTitle": "Member breakdown",
     "teamColActiveDays": "Active days",

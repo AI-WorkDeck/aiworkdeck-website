@@ -1390,7 +1390,7 @@
     "teamKpiProjectsCreated": "Proyek yang dibuat",
     "teamKpiActiveMinutes": "Waktu yang diinvestasikan",
     "teamKpiSavedMinutes": "Waktu yang dihemat (estimasi)",
-    "teamSavedFormula": "Waktu yang dihemat adalah estimasi: {edit} menit per suntingan AI dan {turn} menit per putaran obrolan.",
+    "teamSavedFormula": "Waktu yang dihemat adalah estimasi: {turn} menit per putaran obrolan.",
     "teamSummaryEmpty": "Belum ada data penggunaan. Setelah anggota mengaktifkan berbagi data di aplikasi desktop, angka akan muncul di sini keesokan harinya.",
     "teamMemberStatsTitle": "Rincian per anggota",
     "teamColActiveDays": "Hari aktif",

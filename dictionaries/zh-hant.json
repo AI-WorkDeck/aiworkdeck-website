@@ -333,7 +333,7 @@
     "teamRoleMember": "成員",
     "teamRoleOwner": "所有者",
     "teamSave": "儲存",
-    "teamSavedFormula": "節省時間為估算：按每次 AI 編輯 {edit} 分鐘、每輪對話 {turn} 分鐘計算。",
+    "teamSavedFormula": "節省時間為估算：按每輪對話 {turn} 分鐘計算。",
     "teamScopeFirm": "全所",
     "teamScopeTeam": "本團隊",
     "teamShareNamesHint": "專案名預設共享，可在這裡關閉：關閉後成員上報只帶匿名專案編號，看板裡不再顯示真實專案名。",

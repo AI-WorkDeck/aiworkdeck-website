@@ -20,7 +20,6 @@ interface Summary {
     mau: number;
     wau: number;
     aiTurns: number;
-    docsEdited: number;
     tokens: number;
   };
   versionDist: Array<{ version: string; count: number }>;
@@ -253,7 +252,8 @@ export function TelemetryDashboard() {
       ) : (
         <>
           {/* KPI 大数字行 */}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          {/* 不展示「处理文档量」（editor.action）：现行桌面端不上报该事件，只会是假 0（2026-12-08 lead 决定） */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <MetricTile
               label="活跃安装"
               value={fmtCompact(data.totals.installs)}
@@ -265,7 +265,6 @@ export function TelemetryDashboard() {
               hint={`周活 ${fmtCompact(data.totals.wau)}`}
             />
             <MetricTile label="AI 对话总量" value={fmtCompact(data.totals.aiTurns)} hint="区间内 ai.turn 累计" />
-            <MetricTile label="处理文档量" value={fmtCompact(data.totals.docsEdited)} hint="区间内编辑动作累计" />
             <MetricTile label="累计 Token" value={fmtCompact(data.totals.tokens)} hint="区间内输入与输出合计" />
           </div>
 

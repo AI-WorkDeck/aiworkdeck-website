@@ -691,6 +691,7 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
   `unassignedTasks` 各成员**最近一次上报**的未分派待办数之和，旧客户端不报则为 0）
 - `savedMinutesFormula` = `{ perAgentEdit: 3, perAiTurn: 2 }`，**随响应下发不要在客户端硬编码**
   （`savedMinutes = agentEditActions × perAgentEdit + aiTurns × perAiTurn`，是估算，UI 必须写明公式）
+  - **编辑动作口径暂不可用（2026-12-08）**：现行桌面端不发 `editor.action`，`agentEditActions` / `manualEditActions` / 项目 `editActions` 与遥测「处理文档量」恒为 0。字段保留（兼容），但任何 UI 都不展示它们、公式说明也不写编辑项，免得显示假 0；网站团队看板与后台遥测已隐藏。恢复上报后再放回。
 - `daily[]` = `{ date, activeMembers, aiTurns, activeMinutes }`，只含有数据的日期，按日期升序
 - `members[]` = `{ accountId, displayName, role, title, activeDays, activeMinutes, aiTurns, agentEditActions, projectsCreated, lastActiveDate, daily[], currentProject }`
   - `daily[]` = `{ date, activeMinutes }`，只含该成员有上报的日子，按日期升序（桌面端「本周」看板的周一至周五格子）
