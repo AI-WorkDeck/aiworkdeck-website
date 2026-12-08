@@ -1,0 +1,172 @@
+/**
+ * Fast desktop quota reads (intl, 2026-12-08): /api/account/ai-usage answers within the read budget instead of
+ * waiting for OpenRouter (~1 s per key read in production). /api/account/ai-key deliberately still waits for the
+ * limit sync (desktop contract: never an older limit; 502 / 409), and only gains syncedAt.
+ * - last sync fresh (<= maxAge): answer at once from it, background sync still runs
+ * - otherwise: wait up to waitMs for a sync, then answer from the last known state (or local values)
+ * - creditsCents is always the current local balance (a top-up shows at once); `syncedAt` added
+ * - ai-key (new or existing key) waits for the sync as before; upstream errors keep their responses
+ * - usage is still charged exactly once
+ * Must run in an empty directory (data/awd.db is created in cwd):
+ *   cd <empty dir> && npx tsx --tsconfig <repo>/tsconfig.json <repo>/scripts/verify-quota-fast-reads.mts
+ */
+import fs from 'fs';
+import path from 'path';
+import crypto from 'crypto';
+import assert from 'assert';
+
+const cwd = process.cwd();
+assert.ok(!fs.existsSync(path.join(cwd, 'package.json')), 'run in an isolated directory');
+process.env.NEXT_PUBLIC_AWD_SITE = 'intl';
+delete process.env.OPENROUTER_PROVISIONING_KEY_RETIRED;
+delete process.env.OPENROUTER_API_KEY;
+process.env.AWD_KEY_ENCRYPTION_SECRET = 'fast-reads-secret';
+fs.mkdirSync(path.join(cwd, 'data'), { recursive: true });
+const [aId, bId, cId] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+fs.writeFileSync(path.join(cwd, 'data', 'users.json'), JSON.stringify(
+  [aId, bId, cId].map((id, i) => ({ id, username: `fast-${i}`, email: `fast${i}@test.local`, passwordHash: 'x:y', displayName: `F${i}`, createdAt: new Date().toISOString() }))
+));
+
+const mgmt = await import('@/lib/openrouter-mgmt');
+(await import('@/lib/fx-rate')).__setFxFetchForTests(async () => { throw new Error('fx offline'); });
+const quota = await import('@/lib/ai-quota');
+const { getAiSpendableBalance, centsFromUsd } = quota;
+const { grantCredits } = await import('@/lib/credits');
+const { getBalance } = await import('@/lib/wallet');
+const { withTransaction } = await import('@/lib/db');
+const { generateApiKey } = await import('@/lib/api-keys');
+const { GET: aiUsageGET } = await import('@/app/api/account/ai-usage/route');
+const { POST: aiKeyPOST } = await import('@/app/api/account/ai-key/route');
+const { NextRequest } = await import('next/server');
+const RATE = (await import('@/lib/ai-config')).getExchangeRateInfo().rate;
+const MARGIN = (await import('@/lib/circle-firms')).getUserMarginMultiplier(aId);
+
+// Fake OpenRouter: per-call delay, optional failure, per-hash remote state read when the request is sent.
+let delayMs = 0;
+let failGets = false;
+const remote = new Map<string, { limit: number; usage: number }>();
+let seq = 0;
+mgmt.__setFetchForTests((async (input: any, init?: any) => {
+  const method = (init?.method || 'GET').toUpperCase();
+  const p = String(input).replace('https://openrouter.ai/api/v1', '');
+  const hash = decodeURIComponent(p.slice(6));
+  const seen = remote.get(hash) ? { ...remote.get(hash)! } : undefined;
+  const fail = failGets && method === 'GET';
+  await new Promise(r => setTimeout(r, delayMs));
+  const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s });
+  if (fail) return json({ error: 'upstream down' }, 500);
+  if (p === '/keys' && method === 'POST') {
+    const h = `h${++seq}`;
+    remote.set(h, { limit: JSON.parse(init.body).limit, usage: 0 });
+    return json({ data: { hash: h, limit: remote.get(h)!.limit }, key: `sk-or-v1-${h}` });
+  }
+  if (seen && method === 'GET') return json({ data: { hash, limit: seen.limit, usage: seen.usage, limit_remaining: seen.limit - seen.usage, disabled: false } });
+  if (remote.has(hash) && method === 'PATCH') {
+    const b = JSON.parse(init.body);
+    if (b.limit !== undefined) remote.get(hash)!.limit = b.limit;
+    return json({ data: { hash } });
+  }
+  return json({ error: `unexpected ${method} ${p}` }, 500);
+}) as typeof fetch);
+process.env.OPENROUTER_PROVISIONING_KEY = 'mgmt-test-key';
+
+const topUp = (userId: string, cents: number) => withTransaction(db => grantCredits(db, { userId, pool: 'topup', amountCents: cents, ledgerKind: 'recharge' }));
+const keyOf = (userId: string) => generateApiKey(userId).key!.plaintextKey;
+const req = (url: string, key: string, method = 'GET') =>
+  new NextRequest(url, { method, headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` } });
+const timed = async <T,>(f: () => Promise<T>) => { const t = Date.now(); const r = await f(); return { r, ms: Date.now() - t }; };
+const usage = async (key: string) => timed(async () => (await aiUsageGET(req('http://localhost/api/account/ai-usage', key))).json());
+const aiKey = async (key: string) => timed(async () => { const res = await aiKeyPOST(req('http://localhost/api/account/ai-key', key, 'POST')); return { status: res.status, body: await res.json() }; });
+const settle = () => new Promise(r => setTimeout(r, 2 * delayMs + 300)); // a sync = key read + limit PATCH
+(quota as any).__setQuotaReadDefaultsForTests?.({ maxAgeMs: 60_000, waitMs: 400 });
+
+// --- A: key created synchronously (unchanged), then fresh-cache reads answer at once ---
+for (const id of [aId, bId, cId]) topUp(id, 10_000);
+const kA = keyOf(aId), kB = keyOf(bId), kC = keyOf(cId);
+delayMs = 600;
+const created = await aiKey(kA);
+assert.strictEqual(created.r.status, 200);
+assert.ok(created.r.body.openrouterKey, 'new key handed out');
+assert.ok(created.ms >= 600, `key creation still waits for OpenRouter (${created.ms} ms)`);
+assert.ok(typeof created.r.body.syncedAt === 'string', 'syncedAt on a new key');
+console.log('  OK  ai-key without a key waits for creation');
+
+const bal0A = getBalance(aId);
+remote.get('h1')!.usage = 1;
+topUp(aId, 500); // the desktop must see a top-up at once
+const fresh = await usage(kA);
+assert.ok(fresh.ms < 200, `fresh cache answers at once (${fresh.ms} ms)`);
+assert.strictEqual(fresh.r.usageAvailable, true);
+assert.strictEqual(fresh.r.creditsCents, getAiSpendableBalance(aId), 'creditsCents = current local balance');
+assert.ok(Date.parse(fresh.r.syncedAt) <= Date.now(), 'syncedAt of the cached read');
+assert.strictEqual(fresh.r.usageUsd, 0, 'cached numbers until the background sync lands');
+const k1 = await aiKey(kA);
+assert.strictEqual(k1.r.status, 200);
+assert.ok(k1.ms >= 600, `ai-key with a key still waits for the limit sync (${k1.ms} ms)`);
+assert.ok(typeof k1.r.body.syncedAt === 'string');
+await settle();
+const after = await usage(kA);
+assert.strictEqual(after.r.usageUsd, 1, 'background sync brought the new usage');
+assert.ok(Date.parse(after.r.syncedAt) > Date.parse(fresh.r.syncedAt), 'syncedAt advanced');
+console.log('  OK  fresh cache: immediate answer, local credits, background sync lands');
+
+// --- B: stale cache + slow upstream: answer from last known state within the budget ---
+(quota as any).__setQuotaReadDefaultsForTests?.({ maxAgeMs: 0 });
+delayMs = 1_500;
+await settle(); // let A's kicked background syncs finish
+remote.get('h1')!.usage = 2;
+const stale = await usage(kA);
+assert.ok(stale.ms < 400 + 250, `stale + slow upstream answers within the budget (${stale.ms} ms)`);
+assert.strictEqual(stale.r.usageAvailable, true);
+assert.strictEqual(stale.r.usageUsd, 1, 'last known usage while the sync runs');
+await settle(); await settle();
+(quota as any).__setQuotaReadDefaultsForTests?.({ maxAgeMs: 60_000 });
+assert.strictEqual((await usage(kA)).r.usageUsd, 2, 'slow sync still landed');
+console.log('  OK  stale cache: answered within budget, slow sync lands later');
+
+// --- C: stale cache + fast upstream: waits for the fresh read ---
+await quota.syncAiQuota(aId); // drain: completes after every sync B left running or queued
+(quota as any).__setQuotaReadDefaultsForTests?.({ maxAgeMs: 0, waitMs: 1_000 });
+delayMs = 50;
+await settle();
+remote.get('h1')!.usage = 3;
+const t0 = Date.now();
+const quick = await usage(kA);
+assert.strictEqual(quick.r.usageUsd, 3, 'fast sync answered fresh');
+assert.ok(Date.parse(quick.r.syncedAt) >= t0, 'syncedAt is from this read');
+console.log('  OK  stale cache + fast upstream: fresh answer');
+
+// --- D: no sync yet for this user in this process + slow upstream: degraded shape, syncedAt null ---
+(quota as any).__setQuotaReadDefaultsForTests?.({ maxAgeMs: 60_000, waitMs: 400 });
+delayMs = 1_500;
+const cold = await usage(kC);                     // C has credits but no key: the sync is creating it
+assert.ok(cold.ms < 400 + 250, `no-state read answers within the budget (${cold.ms} ms)`);
+assert.strictEqual(cold.r.usageAvailable, false);
+assert.strictEqual(cold.r.syncedAt, null);
+assert.strictEqual(cold.r.creditsCents, getAiSpendableBalance(cId), 'local credits still reported');
+await settle();
+const { getActiveKeyRow } = await import('@/lib/openrouter-keys');
+assert.ok(getActiveKeyRow(cId), 'background sync created the key');
+delayMs = 0;
+const warm = await usage(kC);
+assert.strictEqual(warm.r.usageAvailable, true);
+assert.ok(typeof warm.r.syncedAt === 'string');
+console.log('  OK  no sync yet: degraded within budget, key created in the background');
+
+// --- E: upstream error within the budget keeps today's responses ---
+(quota as any).__setQuotaReadDefaultsForTests?.({ maxAgeMs: 0, waitMs: 1_000 });
+delayMs = 50; await aiKey(kB); failGets = true;
+const bad = await usage(kB);
+assert.strictEqual(bad.r.usageAvailable, false, `ai-usage degrades as before: ${JSON.stringify(bad.r).slice(0, 300)}`);
+assert.strictEqual(bad.r.syncedAt, null);
+const badKey = await aiKey(kB);
+assert.strictEqual(badKey.r.status, 502, 'ai-key keeps 502 upstream_failed');
+failGets = false;
+console.log('  OK  upstream error within budget: same responses as before');
+
+// --- F: money: A's usage 0 -> 3 USD charged exactly once despite all the overlapping reads ---
+await settle();
+const owed = centsFromUsd(3, RATE, MARGIN);
+assert.strictEqual(bal0A + 500 - getBalance(aId), owed, `charged once: ${owed} cents`);
+console.log('verify-quota-fast-reads: OK');
+process.exit(0);

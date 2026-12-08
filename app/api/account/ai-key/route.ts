@@ -125,7 +125,10 @@ export async function POST(request: NextRequest) {
         }
         try {
             // Do not hand out an older wallet-funded limit before subscription consent has been applied.
+            // Deliberately NOT a fast read (doc/desktop-contract.md: ai-key waits for the limit sync;
+            // 502 / 409 / 503, never an older limit). Fast reads are for ai-usage only.
             const state = await syncAiQuota(user.id);
+            const syncedAt = new Date().toISOString();
             if (!state.configured) return NextResponse.json({ error: 'not_configured' }, { status: 503 });
             if (state.creditsCents <= 0) {
                 return NextResponse.json(
@@ -133,7 +136,7 @@ export async function POST(request: NextRequest) {
                     { status: 409 }
                 );
             }
-            return NextResponse.json({ openrouterKey, provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', limitUsd: state.limitUsd });
+            return NextResponse.json({ openrouterKey, provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', limitUsd: state.limitUsd, syncedAt });
         } catch {
             return NextResponse.json(
                 { error: 'upstream_failed', message: t('上游暂时不可用，请稍后重试', 'Upstream service is temporarily unavailable. Please try again later.') },
@@ -164,6 +167,7 @@ export async function POST(request: NextRequest) {
             provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1',
             openrouterKey: decryptKeyMaterial(row.encKey),
             limitUsd: row.limitUsd,
+            syncedAt: new Date().toISOString(),
         });
     } catch {
         return NextResponse.json(

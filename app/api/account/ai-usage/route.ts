@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { resolveKeyUser } from '@/lib/account-auth';
 import { getSessionUser } from '@/lib/sessions';
 import { getActiveKeyRow, decryptKeyMaterial } from '@/lib/openrouter-keys';
-import { syncAiQuota, getAiSpendableBalance, isAiQuotaConfigured } from '@/lib/ai-quota';
+import { readAiQuota, getAiSpendableBalance, isAiQuotaConfigured } from '@/lib/ai-quota';
 import { getBalance } from '@/lib/credits';
 import { subscriptionSnapshot } from '@/lib/subscription';
 import { OpenRouterMgmtError } from '@/lib/openrouter-mgmt';
@@ -73,11 +73,29 @@ export async function GET(request: NextRequest) {
         }
     }
 
+    // Degraded shape (usage unknown): upstream failed, or no OpenRouter read has succeeded yet in this process.
+    const usageUnavailable = () => NextResponse.json({
+        ...base,
+        usageAvailable: false,
+        creditsCents: subscriptionSnapshot(user.id).active ? 0 : getAiSpendableBalance(user.id),
+        walletBalanceCents: getBalance(user.id),
+        subscription: subscriptionSnapshot(user.id),
+        hasKey: !!existing,
+        limitUsd: 0,
+        usageUsd: 0,
+        remainingUsd: 0,
+        syncedAt: null,
+        ...(existing ? { disabled: false, keyMasked } : {}),
+    });
+
     try {
-        const state = await syncAiQuota(user.id);
+        // Answers within ~1.5 s from the last OpenRouter read; the sync itself keeps running in the background.
+        const { state, syncedAt } = await readAiQuota(user.id);
+        if (!state) return usageUnavailable();
         return NextResponse.json({
             ...base,
             usageAvailable: true,
+            syncedAt,
             creditsCents: state.creditsCents,
             walletBalanceCents: getBalance(user.id),
             subscription: subscriptionSnapshot(user.id),
@@ -93,17 +111,6 @@ export async function GET(request: NextRequest) {
         if (e instanceof OpenRouterMgmtError && e.kind === 'not_configured') {
             return NextResponse.json({ error: 'not_configured' }, { status: 503 });
         }
-        return NextResponse.json({
-            ...base,
-            usageAvailable: false,
-            creditsCents: subscriptionSnapshot(user.id).active ? 0 : getAiSpendableBalance(user.id),
-            walletBalanceCents: getBalance(user.id),
-            subscription: subscriptionSnapshot(user.id),
-            hasKey: !!existing,
-            limitUsd: 0,
-            usageUsd: 0,
-            remainingUsd: 0,
-            ...(existing ? { disabled: false, keyMasked } : {}),
-        });
+        return usageUnavailable();
     }
 }

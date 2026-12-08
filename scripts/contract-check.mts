@@ -84,6 +84,8 @@ const { GET: ledgerGET } = await import('@/app/api/account/ledger/route');
 const { GET: membershipGET } = await import('@/app/api/account/membership/route');
 const { POST: aiKeyPOST } = await import('@/app/api/account/ai-key/route');
 const { GET: aiUsageGET } = await import('@/app/api/account/ai-usage/route');
+// Contract shapes, not timing: every ai-usage read here waits for its sync (fast reads: verify-quota-fast-reads).
+(await import('@/lib/ai-quota')).__setQuotaReadDefaultsForTests({ maxAgeMs: 0, waitMs: 60_000 });
 const { POST: redeemPOST } = await import('@/app/api/account/redeem/route');
 const { GET: skillBundleGET } = await import('@/app/api/registry/skills/[id]/bundle/route');
 const { GET: pluginBundleGET } = await import('@/app/api/registry/plugins/[id]/bundle/route');
@@ -362,7 +364,7 @@ if ((await import('@/lib/site-config')).SITE_ID === 'intl') {
   const res = await aiKeyPOST(jsonReq('http://localhost/api/account/ai-key', awdk, {}));
   assert.strictEqual(res.status, 200);
   const body = await res.json();
-  assertKeys(body, ['openrouterKey', 'limitUsd', 'provider', 'baseUrl'], 'ai-key');
+  assertKeys(body, ['openrouterKey', 'limitUsd', 'provider', 'baseUrl', 'syncedAt'], 'ai-key');
   assertType(body.openrouterKey, 'string', 'ai-key.openrouterKey');
   assertType(body.limitUsd, 'number', 'ai-key.limitUsd');
   assert.strictEqual(body.openrouterKey, 'sk-or-v1-contract-check');
@@ -406,7 +408,7 @@ if ((await import('@/lib/site-config')).SITE_ID === 'intl') {
   const noKeyBody = await noKey.json();
   assertKeys(
     noKeyBody,
-    ['provider', 'configured', 'exchangeRate', 'marginMultiplier', 'currency', 'exchangeRateSource', 'exchangeRateUpdatedAt', 'usageAvailable', 'creditsCents', 'walletBalanceCents', 'subscription', 'hasKey', 'limitUsd', 'usageUsd', 'remainingUsd', 'billingLine', 'bqtMember'],
+    ['provider', 'configured', 'exchangeRate', 'marginMultiplier', 'currency', 'exchangeRateSource', 'exchangeRateUpdatedAt', 'usageAvailable', 'creditsCents', 'walletBalanceCents', 'subscription', 'hasKey', 'limitUsd', 'usageUsd', 'remainingUsd', 'billingLine', 'bqtMember', 'syncedAt'],
     'ai-usage 无 key 响应'
   );
   assert.strictEqual(noKeyBody.configured, false);
@@ -444,7 +446,7 @@ if ((await import('@/lib/site-config')).SITE_ID === 'intl') {
     const body = await res.json();
     assertKeys(
       body,
-      ['provider', 'configured', 'exchangeRate', 'marginMultiplier', 'currency', 'exchangeRateSource', 'exchangeRateUpdatedAt', 'usageAvailable', 'creditsCents', 'walletBalanceCents', 'subscription', 'hasKey', 'limitUsd', 'usageUsd', 'remainingUsd', 'disabled', 'keyMasked', 'billingLine', 'bqtMember'],
+      ['provider', 'configured', 'exchangeRate', 'marginMultiplier', 'currency', 'exchangeRateSource', 'exchangeRateUpdatedAt', 'usageAvailable', 'creditsCents', 'walletBalanceCents', 'subscription', 'hasKey', 'limitUsd', 'usageUsd', 'remainingUsd', 'disabled', 'keyMasked', 'billingLine', 'bqtMember', 'syncedAt'],
       'ai-usage 成功响应'
     );
     assert.strictEqual(body.configured, true);
