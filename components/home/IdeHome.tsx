@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { Fragment } from 'react';
 import { ArrowRight, ArrowUpRight, Check, Minus, Star } from 'lucide-react';
 import { i18n, LOCALE_META, pickLocale, toBaseLocale, type Locale } from '@/i18n-config';
 import type { getDictionary } from '@/get-dictionary';
@@ -122,7 +123,12 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                     {/* One quiet line under the CTAs: edition and platforms, the no-install web version (W35; plain link,
                         no engine prefetch on the home page) and the current offer. */}
                     <p className="ide-meta">
-                        <span>{t.hero.meta.replace('{count}', String(localeCount))}</span>
+                        {/* each fact stays on one line; the line wraps between facts, not inside them */}
+                        <span>
+                            {t.hero.meta.replace('{count}', String(localeCount)).split(' · ').map((part: string, i: number) => (
+                                <Fragment key={part}>{i > 0 && ' · '}<span className="whitespace-nowrap">{part}</span></Fragment>
+                            ))}
+                        </span>
                         <a href={`/web/?lang=${lang}`} className="ide-meta-link">{dict.startPage.webFallback.link}</a>
                         {heroOffer}
                     </p>
