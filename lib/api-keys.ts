@@ -163,6 +163,21 @@ export function revokeApiKey(userId: string, keyId: number): boolean {
 }
 
 /**
+ * 吊销调用方手里的这把 key 本身（桌面端「断开连接」用，dev-board#2159）。
+ * 只认未吊销的 key；成功返回被吊销的行（供审计），未知或已吊销返回 undefined。
+ */
+export function revokeApiKeyByPlaintext(key: string): Pick<ApiKeyRow, 'id' | 'userId' | 'prefix'> | undefined {
+  const row = getDb()
+    .prepare('SELECT id, userId, prefix FROM api_keys WHERE keyHash = ? AND revokedAt IS NULL')
+    .get(hashApiKey(typeof key === 'string' ? key : '')) as Pick<ApiKeyRow, 'id' | 'userId' | 'prefix'> | undefined;
+  if (!row) return undefined;
+  const changes = getDb()
+    .prepare('UPDATE api_keys SET revokedAt = ? WHERE id = ? AND revokedAt IS NULL')
+    .run(new Date().toISOString(), row.id).changes;
+  return changes > 0 ? row : undefined;
+}
+
+/**
  * 按明文 key 找用户（未吊销才算）。
  * 计时口径：无论 key 是否存在/格式是否合法，都完整走「SHA-256 哈希 + 哈希等值索引查库」，
  * 不让早退分支泄露 key 存在性。安全性来自 SHA-256 原像抗性 + 索引查找耗时与 key 内容无关；
