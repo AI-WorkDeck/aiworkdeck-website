@@ -29,7 +29,7 @@ export type ReleaseNote = LegacyReleaseNote | {
 };
 
 export const RELEASES: ReleaseNote[] = [
-    { version: '0.94.0', date: '2026-12-09', contentKey: 'release0940' },
+    { version: '0.94.1', date: '2026-12-10', contentKey: 'release0940' },
     { version: '0.93.1', date: '2026-12-05', contentKey: 'release0930' },
     { version: '0.92.0', date: '2026-12-01', contentKey: 'release0920' },
     { version: '0.91.3', date: '2026-11-30', contentKey: 'release0910' },

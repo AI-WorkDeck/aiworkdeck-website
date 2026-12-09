@@ -1659,7 +1659,8 @@
         "Gizlilik: bir projenin geçmişini silmek buluttaki yedek kopyalarını da siler; yerel veritabanı artık ağ bağlantı noktası açmaz; düzeltmeler hesabınızın güncel adıyla imzalanır, asla bir e-posta adresi ya da telefon numarasıyla değil; Pano eklentisi ise siz açana kadar hiçbir şey kaydetmez.",
         "Belgeler: yeni Word ve Excel dosyaları sistem bölgesine göre A4 ya da Letter kâğıt kullanır, yeni sunumlar 16:9 boyutundadır ve bir başlık slaydıyla başlar; “PDF’ye dönüştür” izlenen değişiklik işaretleri olmadan son sürümü üretir; işaretleri hiç kaydedilmeyen PDF görüntüleyicinin mürekkep ve imza aracı kaldırıldı; bir dosyayı Geri Dönüşüm Kutusu’na taşımak önce açık sekmelerini kaydedip kapatır.",
         "Ekip Bilgi Kasası: rehberli ilk kurulum, dosyalarınızın bulunduğu bir klasörü bağlantılı bir bilgi kasasına dönüştürür; yapay zekâ kasaya kendiliğinden başvurur ve kullandığı notları belirtir.",
-        "Uluslararası sürüm: varsayılan model Claude Sonnet 5.5’tir. Çin anakarası sürümü: kullanım satırları gerçekte tahsil edilen yuan tutarını gösterir."
+        "Uluslararası sürüm: varsayılan model Claude Sonnet 5.5’tir. Çin anakarası sürümü: kullanım satırları gerçekte tahsil edilen yuan tutarını gösterir.",
+        "0.94.1: Bir Word belgesini «Son» ile «Tüm İşaretlemeler» arasında değiştirmek artık metni boşaltmıyor veya otomatik kaydetmeyi bozmuyor; çalışma alanı uygulama açıldıktan sonra 2 saniyeden kısa sürede görünüyor (önceden yaklaşık 7); güncellemeler ve bileşenler yavaş bir indirme kaynağından kendiliğinden ayrılıp yine de tamamlanıyor; yapay zekâ bir proje dışında açılan eklenti görünümlerinde de çalışıyor; .txt ve .md dosyalarında Bul ve Değiştir var; dava olay zaman çizelgesi Çin Anakarası sürümünde de tamamlanıyor."
       ]
     },
     "release0930": {

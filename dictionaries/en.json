@@ -1659,7 +1659,8 @@
         "Privacy: deleting a project's history also deletes its cloud backup copies; the local database no longer opens a network port; redlines are signed with your account's current name, never an email address or phone number; and the Clipboard plugin records nothing until you turn it on.",
         "Documents: new Word and Excel files use A4 or Letter paper based on your system region, and new presentations are 16:9 and start with a title slide; Convert to PDF prints the final version, without tracked-change markup; the PDF viewer's ink and signature tool, whose marks were never saved, has been removed; and moving a file to the Recycle Bin saves and closes its open tabs first.",
         "Team Vault: a guided first run turns a folder of your files into a linked vault, and the AI consults the vault on its own and cites the notes it used.",
-        "International edition: the default model is Claude Sonnet 5.5. Mainland edition: usage rows show the yuan amount actually charged."
+        "International edition: the default model is Claude Sonnet 5.5. Mainland edition: usage rows show the yuan amount actually charged.",
+        "0.94.1: switching a Word document between Final and All Markup no longer empties the text or breaks autosave; the workbench appears in under 2 seconds after launch (about 7 before); updates and components move off a slow download source by themselves and still finish; AI works in plugin views opened outside a project; .txt and .md files have Find and Replace; and the litigation fact timeline also completes in the Mainland edition."
       ]
     },
     "release0930": {

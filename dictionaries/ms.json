@@ -1659,7 +1659,8 @@
         "Privasi: memadam sejarah projek turut memadam salinan sandarannya di awan; pangkalan data setempat tidak lagi membuka port rangkaian; semakan ditandatangani dengan nama semasa akaun anda, tidak sekali-kali dengan alamat e-mel atau nombor telefon; dan pemalam Papan Keratan tidak merekod apa-apa sehingga anda menghidupkannya.",
         "Dokumen: fail Word dan Excel baharu menggunakan kertas A4 atau Letter mengikut rantau sistem, dan pembentangan baharu bersaiz 16:9 serta bermula dengan slaid tajuk; “Tukar kepada PDF” menghasilkan versi akhir tanpa tanda perubahan dijejak; alat dakwat dan tandatangan pemapar PDF, yang tandanya tidak pernah disimpan, telah dibuang; dan memindahkan fail ke Tong Kitar Semula akan menyimpan lalu menutup tab terbukanya terlebih dahulu.",
         "Peti Ilmu Pasukan: persediaan kali pertama berpandu menukar folder fail anda menjadi peti ilmu yang berpaut, dan AI merujuknya sendiri serta menyebut nota yang digunakannya.",
-        "Edisi antarabangsa: model lalai ialah Claude Sonnet 5.5. Edisi tanah besar China: baris penggunaan menunjukkan amaun yuan yang benar-benar dicaj."
+        "Edisi antarabangsa: model lalai ialah Claude Sonnet 5.5. Edisi tanah besar China: baris penggunaan menunjukkan amaun yuan yang benar-benar dicaj.",
+        "0.94.1: menukar dokumen Word antara «Akhir» dan «Semua Penanda» tidak lagi mengosongkan teks atau menggagalkan simpan automatik; ruang kerja muncul kurang daripada 2 saat selepas aplikasi dibuka (sebelum ini kira-kira 7); kemas kini dan komponen beralih sendiri daripada sumber muat turun yang perlahan dan tetap selesai; AI berfungsi dalam paparan pemalam yang dibuka di luar projek; fail .txt dan .md mempunyai Cari dan Ganti; dan garis masa fakta litigasi juga lengkap dalam edisi Tanah Besar China."
       ]
     },
     "release0930": {

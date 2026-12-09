@@ -1659,7 +1659,8 @@
         "Privasi: menghapus riwayat proyek juga menghapus salinan cadangannya di cloud; basis data lokal tidak lagi membuka port jaringan; revisi ditandatangani dengan nama akun Anda saat ini, tidak pernah dengan alamat email atau nomor telepon; dan plugin Papan Klip tidak merekam apa pun sampai Anda menyalakannya.",
         "Dokumen: file Word dan Excel baru memakai kertas A4 atau Letter sesuai wilayah sistem, dan presentasi baru berukuran 16:9 serta diawali slide judul; “Konversi ke PDF” menghasilkan versi final tanpa tanda perubahan terlacak; alat tinta dan tanda tangan di penampil PDF, yang tandanya tidak pernah tersimpan, telah dihapus; dan memindahkan file ke Recycle Bin akan menyimpan lalu menutup tab yang terbuka terlebih dahulu.",
         "Brankas Pengetahuan Tim: penyiapan awal terpandu mengubah satu folder berkas Anda menjadi brankas yang saling terhubung, dan AI merujuknya sendiri serta menyebutkan catatan yang digunakannya.",
-        "Edisi internasional: model default adalah Claude Sonnet 5.5. Edisi Tiongkok daratan: baris pemakaian menampilkan jumlah yuan yang benar-benar ditagihkan."
+        "Edisi internasional: model default adalah Claude Sonnet 5.5. Edisi Tiongkok daratan: baris pemakaian menampilkan jumlah yuan yang benar-benar ditagihkan.",
+        "0.94.1: mengganti dokumen Word antara «Final» dan «Semua Markup» tidak lagi mengosongkan teks atau menggagalkan simpan otomatis; ruang kerja muncul kurang dari 2 detik setelah aplikasi dibuka (sebelumnya sekitar 7); pembaruan dan komponen berpindah sendiri dari sumber unduhan yang lambat dan tetap selesai; AI berfungsi di tampilan plugin yang dibuka di luar proyek; berkas .txt dan .md memiliki Cari dan Ganti; dan linimasa fakta litigasi juga selesai di edisi Tiongkok Daratan."
       ]
     },
     "release0930": {

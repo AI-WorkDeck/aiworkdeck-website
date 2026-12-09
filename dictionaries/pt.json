@@ -1659,7 +1659,8 @@
         "Privacidade: excluir o histórico de um projeto também exclui suas cópias de backup na nuvem; o banco de dados local não abre mais nenhuma porta de rede; as revisões são assinadas com o nome atual da sua conta, nunca com um e-mail ou número de telefone; e o plugin Área de Transferência não registra nada até você ativá-lo.",
         "Documentos: novos arquivos do Word e do Excel usam papel A4 ou Carta conforme a região do sistema, e novas apresentações são 16:9 e começam com um slide de título; «Converter em PDF» gera a versão final, sem marcas de controle de alterações; a ferramenta de tinta e assinatura do visualizador de PDF, cujas marcas nunca eram salvas, foi removida; e mover um arquivo para a Lixeira salva e fecha primeiro as abas abertas dele.",
         "Cofre de Conhecimento da Equipe: uma primeira configuração guiada transforma uma pasta dos seus arquivos em um cofre vinculado, e a IA o consulta por conta própria e cita as notas que usou.",
-        "Edição internacional: o modelo padrão é o Claude Sonnet 5.5. Edição da China continental: as linhas de uso mostram o valor efetivamente cobrado em yuans."
+        "Edição internacional: o modelo padrão é o Claude Sonnet 5.5. Edição da China continental: as linhas de uso mostram o valor efetivamente cobrado em yuans.",
+        "0.94.1: alternar um documento do Word entre «Final» e «Todas as marcações» já não esvazia o texto nem impede o salvamento automático; a área de trabalho aparece em menos de 2 segundos após abrir o app (antes, cerca de 7); atualizações e componentes trocam sozinhos uma fonte de download lenta e concluem mesmo assim; a IA funciona em telas de plugins abertas fora de um projeto; arquivos .txt e .md têm Localizar e substituir; e a linha do tempo dos fatos do litígio também é concluída na edição da China continental."
       ]
     },
     "release0930": {
