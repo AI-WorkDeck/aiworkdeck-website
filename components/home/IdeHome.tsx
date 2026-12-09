@@ -108,7 +108,6 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                     </div>
                     <h1 className="ide-display ide-h1">{t.hero.title}</h1>
                     <p className="ide-display ide-tagline">{t.hero.tagline}</p>
-                    <p className="ide-lead">{t.hero.lead}</p>
                     <div className="ide-ctas">
                         <Link href={`/${lang}/start`} className="ide-btn ide-btn-primary">
                             {t.hero.download}
