@@ -13,6 +13,7 @@ import { trialBlockReason } from '@/lib/trial';
 import { getUserCircleFirm, getUserMarginMultiplier } from '@/lib/circle-firms';
 import { getBqtQingtianStatus } from '@/lib/bqt-auth';
 import { accountBillingFields, refreshBqtSnapshot } from '@/lib/bqt-account';
+import { createServerTiming, type ServerTiming } from '@/lib/server-timing';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +37,16 @@ export const dynamic = 'force-dynamic';
  * 不可信。**绝不能把它显示成「额度为 0」**——那是把一次抖动说成用户没钱了。
  */
 export async function GET(request: NextRequest) {
+    // dev-board#2138: phase timings on every answer (auth / bqt / quota / event-loop lag / total).
+    const st = createServerTiming();
+    const res = await handle(request, st);
+    res.headers.set('Server-Timing', st.header());
+    return res;
+}
+
+async function handle(request: NextRequest, st: ServerTiming) {
     const user = resolveKeyUser(request) ?? (await getSessionUser());
+    st.mark('auth');
     if (!user) {
         return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
     }
@@ -46,6 +56,7 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: trialBlock }, { status: 409 });
     }
     await refreshBqtSnapshot(user.id);
+    st.mark('bqt');
     const bqtQingtian = getBqtQingtianStatus(user.id);
     const circleFirm = getUserCircleFirm(user.id);
     const marginMultiplier = getUserMarginMultiplier(user.id);
@@ -91,6 +102,7 @@ export async function GET(request: NextRequest) {
     try {
         // Answers within ~1.5 s from the last OpenRouter read; the sync itself keeps running in the background.
         const { state, syncedAt } = await readAiQuota(user.id);
+        st.mark('quota');
         if (!state) return usageUnavailable();
         return NextResponse.json({
             ...base,

@@ -168,5 +168,12 @@ console.log('  OK  upstream error within budget: same responses as before');
 await settle();
 const owed = centsFromUsd(3, RATE, MARGIN);
 assert.strictEqual(bal0A + 500 - getBalance(aId), owed, `charged once: ${owed} cents`);
+// --- G (dev-board#2138): every ai-usage answer carries phase timings, no user data ---
+for (const k of [kB]) {
+  const res = await aiUsageGET(req('http://localhost/api/account/ai-usage', k));
+  const st = res.headers.get('server-timing') || '';
+  assert.match(st, /^auth;dur=[\d.]+, bqt;dur=[\d.]+, quota;dur=[\d.]+, (lag;dur=[\d.]+, )?total;dur=[\d.]+$/, `Server-Timing: ${st}`);
+}
+console.log('  OK  Server-Timing on ai-usage answers (auth / bqt / quota / lag / total)');
 console.log('verify-quota-fast-reads: OK');
 process.exit(0);
