@@ -1651,6 +1651,17 @@
         "Solo chip Apple; requiere macOS 13 o posterior"
       ]
     },
+    "release0940": {
+      "headline": "Cierre instantáneo, actualización de complementos con un clic, una IA más honesta y más privacidad",
+      "items": [
+        "Cierre, complementos y barra lateral: con un proyecto abierto, la aplicación se cierra al instante en lugar de esperar unos 30 segundos, y «Cancelar» y «Salir directamente» del diálogo de cierre siempre funcionan; la lista «Instalados» del Marketplace incluye «Actualizar todo», y los complementos se actualizan en segundo plano de forma predeterminada (se puede desactivar en Ajustes), mientras que las actualizaciones que requieren nuevos permisos o una versión más reciente de la aplicación esperan su confirmación; la barra izquierda y el panel lateral siguen a la pestaña activa, y cada complemento se abre en una sola pestaña.",
+        "Una IA más fiable y más honesta: en Gemini Flash, las llamadas a herramientas escritas como texto bajaron del 92,6 % al 0 %, y la IA ya no muestra resultados de «éxito» inventados; las preguntas de seguimiento sobre un contrato leído antes siguen viendo su texto, de modo que los memorandos citan el contrato en lugar de inventar cláusulas; «Marca eso como hecho» actualiza de verdad su agenda, y el calendario solo admite fechas concretas; la IA responde en el idioma en que usted escribe; y en el modo Plan no cambia nada hasta que usted aprueba el plan.",
+        "Privacidad: al eliminar el historial de un proyecto también se eliminan sus copias de seguridad en la nube; la base de datos local ya no abre ningún puerto de red; las revisiones se firman con el nombre actual de su cuenta, nunca con un correo electrónico o un número de teléfono; y el complemento Portapapeles no registra nada hasta que usted lo activa.",
+        "Documentos: los nuevos archivos de Word y Excel usan papel A4 o Carta según la región del sistema, y las nuevas presentaciones son 16:9 y empiezan con una diapositiva de título; «Convertir a PDF» genera la versión final, sin marcas de control de cambios; se ha retirado la herramienta de tinta y firma del visor de PDF, cuyas marcas nunca se guardaban; y al mover un archivo a la Papelera, sus pestañas abiertas se guardan y se cierran primero.",
+        "Bóveda de conocimiento de equipo: una primera configuración guiada convierte una carpeta de sus archivos en una bóveda enlazada, y la IA la consulta por sí misma y cita las notas que utilizó.",
+        "Edición internacional: el modelo predeterminado es Claude Sonnet 5.5. Edición para China continental: las filas de uso muestran el importe realmente cobrado en yuanes."
+      ]
+    },
     "release0930": {
       "headline": "Bóveda de conocimiento de equipo, servidor MCP local, Anonimización 1.2.0 y revisión íntegra de contratos largos",
       "items": [

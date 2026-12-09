@@ -1651,6 +1651,17 @@
         "Hanya Apple Silicon; memerlukan macOS 13 atau lebih baru"
       ]
     },
+    "release0940": {
+      "headline": "Keluar seketika, pembaruan plugin sekali klik, AI yang lebih jujur, dan privasi yang lebih ketat",
+      "items": [
+        "Keluar, plugin, dan bilah samping: saat proyek terbuka, aplikasi langsung keluar alih-alih menunggu sekitar 30 detik, dan “Batal” serta “Keluar langsung” di dialog keluar selalu berfungsi; daftar “Terpasang” di Marketplace kini punya “Perbarui semua”, dan plugin diperbarui di latar belakang secara default (dapat dimatikan di Pengaturan), sementara pembaruan yang memerlukan izin baru atau versi aplikasi yang lebih baru menunggu konfirmasi Anda; rel kiri dan panel samping berganti mengikuti tab aktif, dan setiap plugin hanya terbuka di satu tab.",
+        "AI yang lebih andal dan lebih jujur: di Gemini Flash, panggilan alat yang ditulis sebagai teks turun dari 92,6% menjadi 0%, dan AI tidak lagi menampilkan hasil “berhasil” yang dikarangnya sendiri; pertanyaan lanjutan tentang kontrak yang dibaca sebelumnya tetap melihat teksnya, sehingga memo mengutip kontrak alih-alih mengarang ketentuan; “Tandai itu selesai” benar-benar memperbarui jadwal Anda, dan kalender hanya menerima tanggal yang pasti; AI membalas dalam bahasa yang Anda gunakan; dan dalam mode Rencana, AI tidak mengubah apa pun sebelum Anda menyetujui rencananya.",
+        "Privasi: menghapus riwayat proyek juga menghapus salinan cadangannya di cloud; basis data lokal tidak lagi membuka port jaringan; revisi ditandatangani dengan nama akun Anda saat ini, tidak pernah dengan alamat email atau nomor telepon; dan plugin Papan Klip tidak merekam apa pun sampai Anda menyalakannya.",
+        "Dokumen: file Word dan Excel baru memakai kertas A4 atau Letter sesuai wilayah sistem, dan presentasi baru berukuran 16:9 serta diawali slide judul; “Konversi ke PDF” menghasilkan versi final tanpa tanda perubahan terlacak; alat tinta dan tanda tangan di penampil PDF, yang tandanya tidak pernah tersimpan, telah dihapus; dan memindahkan file ke Recycle Bin akan menyimpan lalu menutup tab yang terbuka terlebih dahulu.",
+        "Brankas Pengetahuan Tim: penyiapan awal terpandu mengubah satu folder berkas Anda menjadi brankas yang saling terhubung, dan AI merujuknya sendiri serta menyebutkan catatan yang digunakannya.",
+        "Edisi internasional: model default adalah Claude Sonnet 5.5. Edisi Tiongkok daratan: baris pemakaian menampilkan jumlah yuan yang benar-benar ditagihkan."
+      ]
+    },
     "release0930": {
       "headline": "Brankas Pengetahuan Tim, server dokumen MCP lokal, Anonimisasi 1.2.0, dan tinjauan menyeluruh kontrak panjang",
       "items": [

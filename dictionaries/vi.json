@@ -1651,6 +1651,17 @@
         "Chỉ Apple Silicon; yêu cầu macOS 13 trở lên"
       ]
     },
+    "release0940": {
+      "headline": "Thoát tức thì, cập nhật plugin bằng một cú nhấp, AI trung thực hơn và quyền riêng tư chặt chẽ hơn",
+      "items": [
+        "Thoát, plugin và thanh bên: khi đang mở dự án, ứng dụng thoát ngay thay vì chờ khoảng 30 giây, và “Hủy” cùng “Thoát ngay” trong hộp thoại thoát luôn hoạt động; danh sách “Đã cài đặt” của Marketplace có thêm “Cập nhật tất cả”, và plugin mặc định tự cập nhật trong nền (có thể tắt trong Cài đặt), còn các bản cập nhật cần quyền mới hoặc phiên bản ứng dụng mới hơn sẽ chờ bạn xác nhận; thanh trái và bảng bên chuyển theo tab đang mở, và mỗi plugin chỉ mở trong một tab.",
+        "AI đáng tin cậy và trung thực hơn: trên Gemini Flash, tỷ lệ lệnh gọi công cụ bị viết thành văn bản giảm từ 92,6% xuống 0%, và AI không còn hiển thị kết quả “thành công” do chính nó bịa ra; câu hỏi tiếp theo về hợp đồng đã đọc trước đó vẫn thấy được văn bản gốc, nên bản ghi nhớ trích dẫn hợp đồng thay vì bịa điều khoản; “Đánh dấu việc đó là xong” thực sự cập nhật lịch làm việc của bạn, và lịch chỉ ghi nhận ngày xác định; AI trả lời bằng ngôn ngữ bạn viết; và ở chế độ Kế hoạch, AI không thay đổi gì cho đến khi bạn phê duyệt kế hoạch.",
+        "Quyền riêng tư: xóa lịch sử dự án cũng xóa các bản sao lưu trên đám mây; cơ sở dữ liệu cục bộ không còn mở cổng mạng; bản sửa đổi được ký bằng tên hiện tại của tài khoản bạn, không bao giờ bằng địa chỉ email hay số điện thoại; và plugin Bảng tạm không ghi lại gì cho đến khi bạn bật nó.",
+        "Tài liệu: tệp Word và Excel mới dùng khổ giấy A4 hoặc Letter theo khu vực của hệ thống, và bản trình bày mới có tỷ lệ 16:9 kèm trang tiêu đề; “Chuyển sang PDF” xuất bản cuối cùng, không kèm dấu theo dõi thay đổi; công cụ mực và chữ ký của trình xem PDF, vốn chưa bao giờ lưu được nét vẽ, đã bị gỡ bỏ; và khi chuyển tệp vào Thùng rác, các tab đang mở của tệp sẽ được lưu và đóng trước.",
+        "Kho Tri thức Nhóm: lần thiết lập đầu tiên có hướng dẫn biến một thư mục tệp của bạn thành kho tri thức có liên kết, và AI tự tra cứu kho đồng thời ghi rõ các ghi chú đã dùng.",
+        "Bản quốc tế: mô hình mặc định là Claude Sonnet 5.5. Bản Trung Quốc đại lục: các dòng sử dụng hiển thị số tiền nhân dân tệ thực tế bị trừ."
+      ]
+    },
     "release0930": {
       "headline": "Kho Tri thức Nhóm, máy chủ tài liệu MCP cục bộ, Ẩn danh hóa 1.2.0 và rà soát toàn văn hợp đồng dài",
       "items": [
