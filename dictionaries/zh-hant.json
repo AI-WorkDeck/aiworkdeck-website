@@ -1241,13 +1241,7 @@
         "introOffer": "新使用者專享：個人 Pro 首 {months} 個月 {intro}/月（原價 {standard}/月，不自動扣款） →"
       },
       "facts": {
-        "license": "開源授權",
-        "languages": "種介面語言",
-        "platformsValue": "Win · Mac",
-        "platforms": "桌面版",
-        "localValue": "本機",
-        "local": "檔案與去識別化都在本機完成",
-        "stars": "GitHub Stars"
+        "local": "檔案與去識別化都在本機完成"
       },
       "why": {
         "eyebrow": "為什麼是 IDE",
@@ -2572,7 +2566,6 @@
     "metaDescription": "通過真實客戶端截圖，瞭解 AI WorkDeck 的資源管理器、專案概覽、搜尋、文件脫敏、外掛、Skill、剪貼板與收藏夾。",
     "metaTitle": "左側工具與專案工作區",
     "navAria": "左側功能",
-    "navNote": "每張圖片都來自真實客戶端。",
     "subtitle": "資源管理器、專案概覽、檔案搜尋、檔案脫敏、外掛、Skill——每張圖都是真實使用者端截圖，案卷為虛構。",
     "title": "左邊一欄，管住整個案子的材料。",
     "tools": {

@@ -2407,13 +2407,7 @@
         "introOffer": "Introductieaanbod: Personal Pro de eerste {months} maanden voor {intro}/mnd (normaal {standard}/mnd, zonder automatische verlenging) ->"
       },
       "facts": {
-        "license": "opensourcelicentie",
-        "languages": "interfacetalen",
-        "platformsValue": "Win · Mac",
-        "platforms": "desktop-apps",
-        "localValue": "Lokaal",
-        "local": "bestanden en anonimisering blijven op je eigen computer",
-        "stars": "GitHub-sterren"
+        "local": "bestanden en anonimisering blijven op je eigen computer"
       },
       "why": {
         "eyebrow": "Waarom een IDE",
@@ -2571,7 +2565,6 @@
     "closeLead": "Breng uw bronnen, editor en AI samen.",
     "closeCta": "Aan de slag met AI WorkDeck",
     "navAria": "Linkerwerkbalk",
-    "navNote": "Elke afbeelding is vastgelegd vanuit de echte app.",
     "viewCaptureAria": "Opname van {label} bekijken",
     "captureAlt": "Echte linkerpaneel van AI WorkDeck: {label}",
     "captionDefault": "Desktopopname · Klik om te vergroten",

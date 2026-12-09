@@ -2407,13 +2407,7 @@
         "introOffer": "Offerta lancio: Personal Pro a {intro}/mese per i primi {months} mesi (poi {standard}/mese, nessun rinnovo automatico) ->"
       },
       "facts": {
-        "license": "licenza open source",
-        "languages": "lingue dell'interfaccia",
-        "platformsValue": "Win · Mac",
-        "platforms": "app desktop",
-        "localValue": "Locale",
-        "local": "file e anonimizzazione restano sul tuo computer",
-        "stars": "stelle su GitHub"
+        "local": "file e anonimizzazione restano sul tuo computer"
       },
       "why": {
         "eyebrow": "Perché un IDE",
@@ -2571,7 +2565,6 @@
     "closeLead": "Fonti, editor e IA insieme.",
     "closeCta": "Inizia con AI WorkDeck",
     "navAria": "Strumenti laterali",
-    "navNote": "Ogni immagine è catturata dall'app reale.",
     "viewCaptureAria": "Visualizza la cattura di {label}",
     "captureAlt": "Pannello sinistro reale di AI WorkDeck: {label}",
     "captionDefault": "Cattura del desktop · Clicca per ingrandire",

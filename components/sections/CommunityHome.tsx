@@ -21,7 +21,7 @@ export async function CommunityHome({ lang }: { lang: Locale }) {
       />
       <IdeHome lang={lang} dict={dict} />
       {/* 文章与定价沿用原组件，只在首页按「纸与墨」换底色与标题字体（ide-home.css .ide-legacy） */}
-      <div className="ide-legacy">
+      <div className="ide-home ide-legacy">
         <ArticlesPreview lang={lang} dict={dict} />
         <PricingTeaser lang={lang} dict={dict} />
       </div>

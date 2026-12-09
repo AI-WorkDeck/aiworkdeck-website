@@ -2407,13 +2407,7 @@
         "introOffer": "عرض البداية: Personal Pro بسعر {intro}/شهر لأول {months} أشهر (السعر العادي {standard}/شهر، بدون تجديد تلقائي) ->"
       },
       "facts": {
-        "license": "ترخيص مفتوح المصدر",
-        "languages": "لغات الواجهة",
-        "platformsValue": "Win · Mac",
-        "platforms": "تطبيقات سطح المكتب",
-        "localValue": "محليًا",
-        "local": "الملفات وإخفاء البيانات تبقى على جهازك",
-        "stars": "نجوم GitHub"
+        "local": "الملفات وإخفاء البيانات تبقى على جهازك"
       },
       "why": {
         "eyebrow": "لماذا IDE",
@@ -2571,7 +2565,6 @@
     "closeLead": "اجمع مصادرك ومحررك والذكاء الاصطناعي في مكان واحد.",
     "closeCta": "ابدأ مع AI WorkDeck",
     "navAria": "أدوات الجانب الأيسر",
-    "navNote": "كل صورة مأخوذة من التطبيق الفعلي.",
     "viewCaptureAria": "عرض لقطة {label}",
     "captureAlt": "اللوحة اليسرى الفعلية لـ AI WorkDeck: {label}",
     "captionDefault": "لقطة سطح مكتب · انقر للتكبير",

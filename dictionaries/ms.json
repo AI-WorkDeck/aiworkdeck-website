@@ -2407,13 +2407,7 @@
         "introOffer": "Tawaran pengenalan: Personal Pro {intro}/bln untuk {months} bulan pertama (biasa {standard}/bln, tiada pembaharuan automatik) ->"
       },
       "facts": {
-        "license": "lesen sumber terbuka",
-        "languages": "bahasa antara muka",
-        "platformsValue": "Win · Mac",
-        "platforms": "aplikasi desktop",
-        "localValue": "Setempat",
-        "local": "fail dan penyuntingan data sulit kekal di komputer anda",
-        "stars": "Star GitHub"
+        "local": "fail dan penyuntingan data sulit kekal di komputer anda"
       },
       "why": {
         "eyebrow": "Mengapa IDE",
@@ -2571,7 +2565,6 @@
     "closeLead": "Satukan sumber, penyunting dan AI anda.",
     "closeCta": "Mula dengan AI WorkDeck",
     "navAria": "Alat sebelah kiri",
-    "navNote": "Setiap imej ditangkap daripada aplikasi sebenar.",
     "viewCaptureAria": "Lihat tangkapan {label}",
     "captureAlt": "Panel kiri AI WorkDeck sebenar: {label}",
     "captionDefault": "Tangkapan desktop · Klik untuk besarkan",

@@ -2407,13 +2407,7 @@
         "introOffer": "Ưu đãi mới: Personal Pro chỉ {intro}/tháng trong {months} tháng đầu (giá gốc {standard}/tháng, không tự gia hạn) ->"
       },
       "facts": {
-        "license": "giấy phép mã nguồn mở",
-        "languages": "ngôn ngữ giao diện",
-        "platformsValue": "Win · Mac",
-        "platforms": "ứng dụng desktop",
-        "localValue": "Cục bộ",
-        "local": "tệp và việc ẩn danh hóa đều ở trên máy của bạn",
-        "stars": "Sao GitHub"
+        "local": "tệp và việc ẩn danh hóa đều ở trên máy của bạn"
       },
       "why": {
         "eyebrow": "Vì sao là IDE",
@@ -2571,7 +2565,6 @@
     "closeLead": "Kết hợp nguồn tài liệu, trình soạn thảo và AI của bạn.",
     "closeCta": "Bắt đầu với AI WorkDeck",
     "navAria": "Công cụ bên trái",
-    "navNote": "Mọi hình ảnh đều được chụp từ ứng dụng thực tế.",
     "viewCaptureAria": "Xem ảnh chụp {label}",
     "captureAlt": "Bảng bên trái thực tế của AI WorkDeck: {label}",
     "captionDefault": "Ảnh chụp màn hình nền · Nhấp để phóng to",

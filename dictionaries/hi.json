@@ -2407,13 +2407,7 @@
         "introOffer": "शुरुआती ऑफर: Personal Pro पहले {months} महीनों के लिए {intro}/माह (नियमित {standard}/माह, कोई ऑटो-रिन्यूअल नहीं) ->"
       },
       "facts": {
-        "license": "ओपन सोर्स लाइसेंस",
-        "languages": "इंटरफ़ेस भाषाएँ",
-        "platformsValue": "Win · Mac",
-        "platforms": "डेस्कटॉप ऐप",
-        "localValue": "लोकल",
-        "local": "फ़ाइलें और गोपनीय जानकारी छिपाने का काम आपकी मशीन पर ही",
-        "stars": "GitHub Stars"
+        "local": "फ़ाइलें और गोपनीय जानकारी छिपाने का काम आपकी मशीन पर ही"
       },
       "why": {
         "eyebrow": "IDE क्यों",
@@ -2571,7 +2565,6 @@
     "closeLead": "अपने स्रोत, एडिटर और AI को एक साथ लाएँ।",
     "closeCta": "AI WorkDeck के साथ शुरुआत करें",
     "navAria": "बाईं ओर के टूल",
-    "navNote": "हर छवि वास्तविक ऐप से कैप्चर की गई है।",
     "viewCaptureAria": "{label} कैप्चर देखें",
     "captureAlt": "AI WorkDeck का वास्तविक बायाँ पैनल: {label}",
     "captionDefault": "डेस्कटॉप कैप्चर · बड़ा करने के लिए क्लिक करें",

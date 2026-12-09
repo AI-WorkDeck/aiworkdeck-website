@@ -2407,13 +2407,7 @@
         "introOffer": "Offre de lancement : Personal Pro à {intro}/mois pendant {months} mois (puis {standard}/mois, sans renouvellement auto) ->"
       },
       "facts": {
-        "license": "licence open source",
-        "languages": "langues d'interface",
-        "platformsValue": "Win · Mac",
-        "platforms": "applications de bureau",
-        "localValue": "Local",
-        "local": "fichiers et anonymisation restent sur votre machine",
-        "stars": "étoiles GitHub"
+        "local": "fichiers et anonymisation restent sur votre machine"
       },
       "why": {
         "eyebrow": "Pourquoi un IDE",
@@ -2571,7 +2565,6 @@
     "closeLead": "Réunissez vos sources, votre éditeur et l'IA.",
     "closeCta": "Commencer avec AI WorkDeck",
     "navAria": "Outils du panneau gauche",
-    "navNote": "Chaque image est une capture de l'application réelle.",
     "viewCaptureAria": "Voir la capture {label}",
     "captureAlt": "Panneau gauche réel d'AI WorkDeck : {label}",
     "captionDefault": "Capture du bureau · Cliquez pour agrandir",

@@ -2407,13 +2407,7 @@
         "introOffer": "初回特典：Personal Pro 最初の {months} ヶ月は月額 {intro}（通常 {standard}/月・自動更新なし） →"
       },
       "facts": {
-        "license": "オープンソースライセンス",
-        "languages": "表示言語",
-        "platformsValue": "Win · Mac",
-        "platforms": "デスクトップアプリ",
-        "localValue": "ローカル",
-        "local": "ファイルも匿名化も手元の PC で完結",
-        "stars": "GitHub Stars"
+        "local": "ファイルも匿名化も手元の PC で完結"
       },
       "why": {
         "eyebrow": "なぜ IDE なのか",
@@ -2571,7 +2565,6 @@
     "closeLead": "ソース、エディタ、AIをひとつに。",
     "closeCta": "AI WorkDeck を始める",
     "navAria": "左側ツール",
-    "navNote": "すべての画像は実際のアプリからキャプチャしたものです。",
     "viewCaptureAria": "{label} のキャプチャを見る",
     "captureAlt": "AI WorkDeck の実際の左パネル: {label}",
     "captionDefault": "デスクトップキャプチャ · クリックで拡大",

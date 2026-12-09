@@ -35,7 +35,6 @@ export function WorkspaceTools({ lang, copy }: { lang: Locale; copy: WorkspaceCo
     <div className="tools-gallery">
       <div className="tools-navigation" ref={navigation} role="tablist" aria-label={copy.navAria}>
         {tools.map(({ id, Icon, label }, index) => <button type="button" role="tab" id={`tool-tab-${id}`} aria-controls="tool-panel" aria-selected={active === index} tabIndex={active === index ? 0 : -1} onKeyDown={event => onKey(event, index)} onClick={() => setActive(index)} key={id}><Icon size={18} strokeWidth={1.6} />{label}</button>)}
-        <p>{copy.navNote}</p>
       </div>
       <div className="tools-panel" id="tool-panel" role="tabpanel" tabIndex={0} aria-labelledby={`tool-tab-${selected.id}`}>
         <figure className="tools-capture">
@@ -44,7 +43,7 @@ export function WorkspaceTools({ lang, copy }: { lang: Locale; copy: WorkspaceCo
         </figure>
         <div className="tools-description">
           <p className="workspace-eyebrow">{String(active + 1).padStart(2, '0')} / {selected.label}</p>
-          <h2>{selected.title}</h2><p>{selected.body}</p>
+          <h2 className="font-display">{selected.title}</h2><p>{selected.body}</p>
           <ul>{selected.points.map(point => <li key={point}>{point}</li>)}</ul>
           <p className="tools-location">{selected.location}</p>
           {'href' in selected && selected.href && <Link href={selected.href} className="workspace-more">{copy.visitMarketplace}<ArrowRight size={16} /></Link>}
@@ -53,7 +52,7 @@ export function WorkspaceTools({ lang, copy }: { lang: Locale; copy: WorkspaceCo
     </div>
     <section className="tools-utilities" aria-labelledby="tools-utilities-title">
       <p className="workspace-eyebrow">{copy.utilities.eyebrow}</p>
-      <h2 id="tools-utilities-title">{copy.utilities.title}</h2>
+      <h2 id="tools-utilities-title" className="font-display">{copy.utilities.title}</h2>
       <p>{copy.utilities.subtitle}</p>
       {[
         { id: 'clipboard', ...copy.utilities.clipboard },

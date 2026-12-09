@@ -174,11 +174,12 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
     const navLinks = [
         { href: `/${lang}/workspace`, label: nav.product },
         { href: `/${lang}/marketplace`, label: nav.marketplace },
-        { href: `/${lang}/pricing`, label: nav.pricing },
         { href: `/${lang}/community`, label: nav.community },
-        { href: `/${lang}/faq`, label: nav.faq },
+        { href: `/${lang}/pricing`, label: nav.pricing },
     ];
+    // DESIGN.md: four primary links; everything else lives under Explore (the mobile menu lists all of them).
     const exploreLinks = [
+        { href: `/${lang}/faq`, label: nav.faq },
         { href: `/${lang}/deployment`, label: nav.deployment },
         { href: `/${lang}/skills/submit`, label: nav.submit },
         { href: `/${lang}/community/chat`, label: nav.chatroom },
@@ -221,13 +222,13 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                                         {link.external && <CodeXml aria-hidden className="h-4 w-4" />}{link.label}
                                     </Link>
                                 ))}
+                                {showSupport && <button type="button" className={cn(linkStyle, 'w-full gap-2 px-3 hover:bg-neutral-gray-pale')} onClick={openSupport}><Heart aria-hidden className="h-4 w-4" />{nav.donate}</button>}
                             </div>
                         )}
                     </div>
                 </nav>
 
                 <div className="ms-auto flex shrink-0 items-center gap-1 xl:ms-0 xl:gap-2">
-                    {showSupport && <button type="button" className={cn(linkStyle, 'hidden gap-2 xl:inline-flex')} onClick={openSupport}><Heart aria-hidden className="h-4 w-4" />{nav.donate}</button>}
                     <div
                         ref={langContainer}
                         className="relative"

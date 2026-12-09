@@ -2407,13 +2407,7 @@
         "introOffer": "Başlangıç fırsatı: Personal Pro ilk {months} ay ayda {intro} (normal {standard}/ay, otomatik yenileme yok) ->"
       },
       "facts": {
-        "license": "açık kaynak lisansı",
-        "languages": "arayüz dili",
-        "platformsValue": "Win · Mac",
-        "platforms": "masaüstü uygulaması",
-        "localValue": "Yerel",
-        "local": "dosyalar ve anonimleştirme bilgisayarınızda kalır",
-        "stars": "GitHub yıldızı"
+        "local": "dosyalar ve anonimleştirme bilgisayarınızda kalır"
       },
       "why": {
         "eyebrow": "Neden IDE",
@@ -2571,7 +2565,6 @@
     "closeLead": "Kaynaklarınızı, düzenleyicinizi ve yapay zekayı bir araya getirin.",
     "closeCta": "AI WorkDeck ile başlayın",
     "navAria": "Sol taraftaki araçlar",
-    "navNote": "Her görsel uygulamanın kendisinden alınmıştır.",
     "viewCaptureAria": "{label} ekran görüntüsünü görüntüle",
     "captureAlt": "AI WorkDeck'in gerçek sol paneli: {label}",
     "captionDefault": "Masaüstü ekran görüntüsü · Büyütmek için tıklayın",

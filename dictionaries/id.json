@@ -2407,13 +2407,7 @@
         "introOffer": "Promo awal: Personal Pro {intro}/bln untuk {months} bulan pertama (normal {standard}/bln, tanpa perpanjangan otomatis) ->"
       },
       "facts": {
-        "license": "lisensi sumber terbuka",
-        "languages": "bahasa antarmuka",
-        "platformsValue": "Win · Mac",
-        "platforms": "aplikasi desktop",
-        "localValue": "Lokal",
-        "local": "berkas dan penyamaran data tetap di komputer Anda",
-        "stars": "Star GitHub"
+        "local": "berkas dan penyamaran data tetap di komputer Anda"
       },
       "why": {
         "eyebrow": "Mengapa IDE",
@@ -2571,7 +2565,6 @@
     "closeLead": "Satukan sumber, editor, dan AI Anda.",
     "closeCta": "Mulai dengan AI WorkDeck",
     "navAria": "Alat sisi kiri",
-    "navNote": "Setiap gambar diambil dari aplikasi yang sebenarnya.",
     "viewCaptureAria": "Lihat tangkapan layar {label}",
     "captureAlt": "Panel kiri AI WorkDeck sesungguhnya: {label}",
     "captionDefault": "Tangkapan layar desktop · Klik untuk memperbesar",

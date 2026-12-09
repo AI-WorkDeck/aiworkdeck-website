@@ -193,7 +193,7 @@
       "noDeadline": "Sign up and get {amount} in sign-up credits"
     },
     "pricing": {
-      "title": "Simple, Transparent Pricing",
+      "title": "Simple, transparent pricing",
       "eyebrow": "Pricing",
       "subtitle": "Choose pay as you go, a personal subscription or a dedicated deployment.",
       "community": {
@@ -2407,13 +2407,7 @@
         "introOffer": "Intro offer: Personal Pro {intro}/mo for your first {months} months (regularly {standard}/mo, no auto-renewal) →"
       },
       "facts": {
-        "license": "open-source license",
-        "languages": "interface languages",
-        "platformsValue": "Win · Mac",
-        "platforms": "desktop apps",
-        "localValue": "Local",
-        "local": "files and redaction stay on your machine",
-        "stars": "GitHub stars"
+        "local": "files and redaction stay on your machine"
       },
       "why": {
         "eyebrow": "Why an IDE",
@@ -2571,7 +2565,6 @@
     "closeLead": "Bring your sources, editor and AI together.",
     "closeCta": "Get started with AI WorkDeck",
     "navAria": "Left-side tools",
-    "navNote": "Every image is captured from the actual app.",
     "viewCaptureAria": "View {label} capture",
     "captureAlt": "Actual AI WorkDeck left panel: {label}",
     "captionDefault": "Desktop capture · Click to enlarge",

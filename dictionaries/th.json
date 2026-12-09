@@ -2407,13 +2407,7 @@
         "introOffer": "โปรเริ่มต้น: Personal Pro {intro}/เดือน ใน {months} เดือนแรก (ปกติ {standard}/เดือน ไม่ต่ออายุอัตโนมัติ) ->"
       },
       "facts": {
-        "license": "สัญญาอนุญาตโอเพนซอร์ส",
-        "languages": "ภาษาของอินเทอร์เฟซ",
-        "platformsValue": "Win · Mac",
-        "platforms": "แอปเดสก์ท็อป",
-        "localValue": "ในเครื่อง",
-        "local": "ไฟล์และการปกปิดข้อมูลอยู่ในเครื่องของคุณ",
-        "stars": "GitHub Stars"
+        "local": "ไฟล์และการปกปิดข้อมูลอยู่ในเครื่องของคุณ"
       },
       "why": {
         "eyebrow": "ทำไมต้องเป็น IDE",
@@ -2571,7 +2565,6 @@
     "closeLead": "รวมแหล่งข้อมูล ตัวแก้ไข และ AI ไว้ด้วยกัน",
     "closeCta": "เริ่มต้นใช้งาน AI WorkDeck",
     "navAria": "เครื่องมือด้านซ้าย",
-    "navNote": "รูปภาพทุกภาพถ่ายจากแอปจริง",
     "viewCaptureAria": "ดูภาพหน้าจอ {label}",
     "captureAlt": "แผงด้านซ้ายจริงของ AI WorkDeck: {label}",
     "captionDefault": "ภาพหน้าจอเดสก์ท็อป · คลิกเพื่อขยาย",

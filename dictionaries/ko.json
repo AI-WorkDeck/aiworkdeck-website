@@ -2407,13 +2407,7 @@
         "introOffer": "신규 혜택: Personal Pro 첫 {months}개월 월 {intro} (정상가 {standard}/월, 자동 결제 없음) ->"
       },
       "facts": {
-        "license": "오픈소스 라이선스",
-        "languages": "인터페이스 언어",
-        "platformsValue": "Win · Mac",
-        "platforms": "데스크톱 앱",
-        "localValue": "로컬",
-        "local": "파일과 비식별화는 내 컴퓨터에서",
-        "stars": "GitHub Stars"
+        "local": "파일과 비식별화는 내 컴퓨터에서"
       },
       "why": {
         "eyebrow": "왜 IDE인가",
@@ -2571,7 +2565,6 @@
     "closeLead": "자료, 편집기, AI를 한곳에 모으세요.",
     "closeCta": "AI WorkDeck 시작하기",
     "navAria": "좌측 도구",
-    "navNote": "모든 이미지는 실제 앱에서 캡처한 것입니다.",
     "viewCaptureAria": "{label} 화면 보기",
     "captureAlt": "AI WorkDeck 실제 왼쪽 패널: {label}",
     "captionDefault": "데스크톱 화면 · 클릭하면 확대됩니다",

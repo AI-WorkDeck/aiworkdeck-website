@@ -83,6 +83,16 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
     const pillarImages = PILLAR_IMAGES[base];
     const heroImage = heroImageFor(lang);
     const videoCopy = videoCopyFor(dict);
+    const grant = signupGrantDisplay(lang);
+    const grantLine = grant && dict.common?.grant ? signupGrantLine(grant, dict.common.grant) : null;
+    const heroOffer = siteConfig.paymentChannel === 'wxpay' && t.hero.introOffer ? (
+        <Link href={`/${lang}/pricing?checkout=pro`} className="ide-meta-offer">
+            {t.hero.introOffer
+                .replace('{intro}', SAAS_PRICING.proIntroMonthly)
+                .replace('{standard}', SAAS_PRICING.proMonthly)
+                .replace('{months}', String(PRO_INTRO_MONTHS))}
+        </Link>
+    ) : grantLine ? <span className="ide-meta-offer">{grantLine}</span> : null;
 
     return (
         <div className="ide-home">
@@ -90,13 +100,11 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
             <section className="ide-hero">
                 <div className="ide-wrap ide-hero-copy">
                     <div className="ide-badges">
-                        <span className="ide-pill">{t.hero.openSource}</span>
                         <Link href={`/${lang}/updates`} className="ide-pill ide-pill-accent">
                             {t.hero.releaseBadge.replace('{version}', latest.version)}
                             <ArrowRight aria-hidden size={13} className="rtl:-scale-x-100" />
                         </Link>
                     </div>
-                    <p className="ide-brand">AI WorkDeck</p>
                     <h1 className="ide-display ide-h1">{t.hero.title}</h1>
                     <p className="ide-display ide-tagline">{t.hero.tagline}</p>
                     <p className="ide-lead">{t.hero.lead}</p>
@@ -111,31 +119,12 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                             {stars !== null && <span className="ide-btn-count">{stars.toLocaleString(bcp47)}</span>}
                         </a>
                     </div>
-                    {/* W35: the no-install web version, for locked-down work computers. Plain link: no engine prefetch on the home page. */}
-                    <p className="mt-3 text-sm">
-                        <a href={`/web/?lang=${lang}`} className="font-medium text-king-forest underline decoration-king-gold underline-offset-4 hover:decoration-king-forest">
-                            {dict.startPage.webFallback.link}
-                        </a>
-                    </p>
-                    {(siteConfig.paymentChannel === 'wxpay' || signupGrantDisplay(lang)) && (() => {
-                        const grant = signupGrantDisplay(lang);
-                        const grantLine = grant && dict.common?.grant ? signupGrantLine(grant, dict.common.grant) : null;
-                        if (siteConfig.paymentChannel === 'wxpay' && t.hero.introOffer) {
-                            return (
-                                <p className="mt-3 text-sm font-medium text-king-forest">
-                                    <Link href={`/${lang}/pricing?checkout=pro`} className="underline-offset-4 hover:underline">
-                                        {t.hero.introOffer
-                                            .replace('{intro}', SAAS_PRICING.proIntroMonthly)
-                                            .replace('{standard}', SAAS_PRICING.proMonthly)
-                                            .replace('{months}', String(PRO_INTRO_MONTHS))}
-                                    </Link>
-                                </p>
-                            );
-                        }
-                        return grantLine ? <p className="mt-3 text-sm font-medium text-king-forest">{grantLine}</p> : null;
-                    })()}
+                    {/* One quiet line under the CTAs: edition and platforms, the no-install web version (W35; plain link,
+                        no engine prefetch on the home page) and the current offer. */}
                     <p className="ide-meta">
-                        {t.hero.meta.replace('{count}', String(localeCount))}
+                        <span>{t.hero.meta.replace('{count}', String(localeCount))}</span>
+                        <a href={`/web/?lang=${lang}`} className="ide-meta-link">{dict.startPage.webFallback.link}</a>
+                        {heroOffer}
                     </p>
                 </div>
 
@@ -171,13 +160,11 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                 </div>
 
                 <div className="ide-wrap">
-                    <dl className="ide-facts">
-                        <div><dt>{t.facts.license}</dt><dd>AGPLv3</dd></div>
-                        <div><dt>{t.facts.languages}</dt><dd>{localeCount}</dd></div>
-                        <div><dt>{t.facts.platforms}</dt><dd>{t.facts.platformsValue}</dd></div>
-                        <div><dt>{t.facts.local}</dt><dd>{t.facts.localValue}</dd></div>
-                        {stars !== null && <div><dt>{t.facts.stars}</dt><dd>{stars.toLocaleString(bcp47)}</dd></div>}
-                    </dl>
+                    {/* Facts the hero line doesn't already say, as one quiet line (no row of stat tiles). */}
+                    <p className="ide-facts-line">
+                        <span>{t.hero.openSource}</span>
+                        <span>{t.facts.local}</span>
+                    </p>
                 </div>
             </section>
 

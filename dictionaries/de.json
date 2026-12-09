@@ -2407,13 +2407,7 @@
         "introOffer": "Einführungsangebot: Personal Pro {intro}/Monat für die ersten {months} Monate (regulär {standard}/Monat, keine Auto-Verlängerung) ->"
       },
       "facts": {
-        "license": "Open-Source-Lizenz",
-        "languages": "Oberflächensprachen",
-        "platformsValue": "Win · Mac",
-        "platforms": "Desktop-Apps",
-        "localValue": "Lokal",
-        "local": "Dateien und Schwärzung bleiben auf Ihrem Rechner",
-        "stars": "GitHub-Stars"
+        "local": "Dateien und Schwärzung bleiben auf Ihrem Rechner"
       },
       "why": {
         "eyebrow": "Warum eine IDE",
@@ -2571,7 +2565,6 @@
     "closeLead": "Bringen Sie Quellen, Editor und KI zusammen.",
     "closeCta": "Legen Sie mit AI WorkDeck los",
     "navAria": "Werkzeuge auf der linken Seite",
-    "navNote": "Jedes Bild wurde direkt aus der tatsächlichen App aufgenommen.",
     "viewCaptureAria": "Aufnahme von {label} anzeigen",
     "captureAlt": "Tatsächliches AI WorkDeck mit linkem Bedienfeld: {label}",
     "captionDefault": "Desktop-Aufnahme · Zum Vergrößern klicken",

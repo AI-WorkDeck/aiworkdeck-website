@@ -29,8 +29,8 @@
   font-family: var(--font-interface), system-ui, sans-serif; font-weight: 600; letter-spacing: -0.02em;
 }
 
-.ide-h1 { font-size: clamp(40px, 9.6vw, 132px); overflow-wrap: anywhere; hyphens: auto; line-height: 0.98; margin-top: 10px; text-wrap: balance; }
-:lang(zh) .ide-h1, :lang(zh-Hant) .ide-h1, :lang(ja) .ide-h1 { line-height: 1.08; font-size: clamp(54px, 8.4vw, 116px); }
+.ide-h1 { font-size: clamp(40px, 8.6vw, 118px); overflow-wrap: anywhere; hyphens: auto; line-height: 0.98; margin-top: 26px; text-wrap: balance; }
+:lang(zh) .ide-h1, :lang(zh-Hant) .ide-h1, :lang(ja) .ide-h1 { line-height: 1.08; font-size: clamp(54px, 7.4vw, 104px); }
 .ide-tagline {
   margin-top: 14px; font-size: clamp(26px, 3.4vw, 44px); line-height: 1.15; font-style: italic; color: var(--accent);
 }
@@ -44,10 +44,10 @@
 .ide-eyebrow { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-ink); }
 .ide-body { margin-top: 18px; font-size: 17px; line-height: 1.75; color: var(--ink-body); max-width: 40em; }
 .ide-note { margin-top: 18px; font-size: 14px; color: var(--ink-muted); }
-.ide-lead { margin: 26px auto 0; max-width: 40em; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.75; color: var(--ink-body); text-wrap: pretty; }
+.ide-lead { margin: 22px auto 0; max-width: 40em; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.75; color: var(--ink-body); text-wrap: pretty; }
 
 /* ── 按钮 ── */
-.ide-ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 34px; }
+.ide-ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 30px; }
 .ide-ctas-start { justify-content: flex-start; }
 .ide-btn {
   display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 22px; border-radius: 10px;
@@ -69,7 +69,7 @@
 
 /* ── Hero ── */
 .ide-hero {
-  position: relative; padding-top: calc(72px + 64px); overflow: hidden;
+  position: relative; padding-top: calc(72px + 44px); overflow: hidden;
   background:
     radial-gradient(1100px 520px at 50% -60px, var(--neutral-white) 0, rgba(255, 253, 248, 0) 70%),
     repeating-linear-gradient(0deg, transparent 0 35px, rgba(137, 168, 160, 0.12) 35px 36px);
@@ -82,11 +82,13 @@
 }
 .ide-pill-accent { color: var(--pine); font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12.5px; }
 .ide-pill-accent:hover { border-color: var(--king-gold-line); }
-.ide-brand { margin-top: 30px; font-size: 15px; font-weight: 600; letter-spacing: 0.02em; color: var(--accent); }
-.ide-meta { margin-top: 18px; font-size: 13.5px; color: var(--ink-muted); }
+.ide-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 0; margin-top: 20px; font-size: 13.5px; line-height: 1.6; color: var(--ink-muted); }
+.ide-meta > * + *::before { content: '·'; margin-inline: 10px; color: var(--ink-muted); text-decoration: none; display: inline-block; }
 .ide-meta-link { color: var(--pine); font-weight: 600; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
+.ide-meta-offer { color: var(--pine); font-weight: 500; }
+a.ide-meta-offer:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-.ide-stage { position: relative; margin-top: 76px; }
+.ide-stage { position: relative; margin-top: 60px; }
 .ide-zones { position: absolute; inset-inline: 0; top: -15px; z-index: 2; height: 30px; }
 .ide-zones li {
   position: absolute; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px 0 5px;
@@ -106,16 +108,11 @@
 .ide-window-img { display: block; width: 100%; height: auto; }
 @media (max-width: 760px) { .ide-zones { display: none; } .ide-stage { margin-top: 48px; } }
 
-.ide-facts {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 72px;
-  border-block: 1px solid var(--gold);
+.ide-facts-line {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 0; margin-top: 36px; padding-block: 18px;
+  border-block: 1px solid var(--king-gold-line); font-size: 14px; color: var(--ink-muted); text-align: center;
 }
-.ide-facts > div { padding: 22px 12px; text-align: center; }
-.ide-facts > div + div { border-inline-start: 1px solid var(--neutral-gray-pale); }
-.ide-facts dd { order: -1; font-family: var(--display); font-size: 40px; line-height: 1.1; color: var(--ink); }
-.ide-facts > div { display: flex; flex-direction: column; }
-.ide-facts dt { margin-top: 4px; font-size: 13px; color: var(--ink-muted); }
-@media (max-width: 640px) { .ide-facts > div + div { border-inline-start: 0; border-top: 1px solid var(--neutral-gray-pale); } }
+.ide-facts-line > * + *::before { content: '·'; margin-inline: 12px; }
 
 /* ── 视频 ── */
 .ide-video { position: relative; }
@@ -140,6 +137,11 @@
 .ide-play-card { height: 44px; width: 44px; padding: 0; justify-content: center; left: auto; top: auto; inset-inline-end: 12px; bottom: 12px; transform: none; }
 .ide-play-card:hover { transform: scale(1.06); }
 .ide-play-card .ide-play-icon { width: 32px; height: 32px; }
+.ide-stage .ide-play:not(.ide-play-card) { left: 20px; top: auto; bottom: 20px; transform: none; height: 46px; padding-inline-end: 18px; font-size: 14px; gap: 10px; }
+.ide-stage .ide-play:not(.ide-play-card):hover { transform: scale(1.02); }
+.ide-stage .ide-play:not(.ide-play-card) .ide-play-icon { width: 32px; height: 32px; }
+[dir='rtl'] .ide-stage .ide-play:not(.ide-play-card) { left: auto; right: 20px; }
+@media (max-width: 640px) { .ide-stage .ide-play:not(.ide-play-card) { left: 10px; bottom: 10px; height: 38px; font-size: 13px; padding-inline-end: 12px; } .ide-stage .ide-play:not(.ide-play-card) .ide-play-icon { width: 26px; height: 26px; } [dir='rtl'] .ide-stage .ide-play:not(.ide-play-card) { right: 10px; } }
 @media (prefers-reduced-motion: reduce) { .ide-play, .ide-btn { transition: none; } }
 
 /* ── 区块 ── */
@@ -220,15 +222,13 @@
 .ide-series { padding-block: 56px; border-top: 1px solid var(--line); }
 .ide-series .ide-episodes { margin-top: 28px; }
 
-/* ── 首页沿用的旧区块（文章、定价）：换成纸面底色与展示字体，组件本身不改 ── */
-.ide-legacy > section { background: var(--paper); border-color: var(--neutral-gray-light); }
-.ide-legacy > section + section { border-top: 1px solid var(--neutral-gray-light); }
-.ide-legacy h2.font-display {
-  font-family: var(--font-display-serif), var(--font-display-serif-cjk), 'Songti SC', serif; color: var(--ink);
-}
-:lang(ru) .ide-legacy h2.font-display, :lang(el) .ide-legacy h2.font-display, :lang(ar) .ide-legacy h2.font-display,
-:lang(hi) .ide-legacy h2.font-display, :lang(th) .ide-legacy h2.font-display, :lang(ko) .ide-legacy h2.font-display,
-:lang(vi) .ide-legacy h2.font-display { font-family: var(--font-interface), system-ui, sans-serif; }
+/* ── 文章、定价：与其余区块同一套区块头（左对齐眉题 + 衬线标题 + 文字链/标准按钮） ── */
+.ide-legacy > section + section { border-top: 1px solid var(--line); }
+.ide-articles { background: var(--paper-2); border-top: 1px solid var(--line); }
+.ide-article-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 44px; }
+@media (max-width: 900px) { .ide-article-grid { grid-template-columns: 1fr; } }
+.ide-offer { display: flex; flex-wrap: wrap; gap: 4px 0; margin-top: 12px; font-size: 14px; font-weight: 500; color: var(--pine); }
+.ide-offer > * + *::before { content: '·'; margin-inline: 10px; color: var(--ink-muted); }
 
 /* 中日文标题只在标点处折行，避免「它做 / 了什么」这类断词 */
 :lang(zh) .ide-display, :lang(zh-Hant) .ide-display, :lang(ja) .ide-display { word-break: keep-all; overflow-wrap: anywhere; }
@@ -275,4 +275,10 @@
 .ide-episode-link > .ide-episode-meta, .ide-episode-link > .ide-episode-title { display: block; }
 
 /* 手机首屏：导语收小一档，让真实界面更早露出 */
-@media (max-width: 640px) { .ide-lead { margin-top: 20px; font-size: 15px; line-height: 1.65; } .ide-ctas { margin-top: 26px; } .ide-meta { margin-top: 14px; } }
+/* 手机上分隔点放在行首会很乱：这几行改成竖排、去掉分隔点 */
+@media (max-width: 640px) {
+  .ide-meta, .ide-facts-line, .ide-offer { flex-direction: column; align-items: center; gap: 2px; }
+  .ide-offer { align-items: flex-start; }
+  .ide-meta > * + *::before, .ide-facts-line > * + *::before, .ide-offer > * + *::before { content: none; }
+}
+@media (max-width: 640px) { .ide-lead { margin-top: 18px; font-size: 15px; line-height: 1.65; } .ide-ctas { margin-top: 24px; } .ide-meta { margin-top: 14px; } .ide-hero { padding-top: calc(72px + 28px); } .ide-h1 { margin-top: 18px; } }

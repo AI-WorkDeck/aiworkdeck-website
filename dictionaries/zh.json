@@ -2409,13 +2409,7 @@
         "introOffer": "新用户专享：个人 Pro 首 {months} 个月 {intro}/月（原价 {standard}/月，不自动扣款） →"
       },
       "facts": {
-        "license": "开源协议",
-        "languages": "种界面语言",
-        "platformsValue": "Win · Mac",
-        "platforms": "桌面端",
-        "localValue": "本机",
-        "local": "文件与脱敏都在本机",
-        "stars": "GitHub Stars"
+        "local": "文件与脱敏都在本机"
       },
       "why": {
         "eyebrow": "为什么是 IDE",
@@ -2573,7 +2567,6 @@
     "closeLead": "把资料、编辑和 AI，放回同一张工作台。",
     "closeCta": "开始使用 AI WorkDeck",
     "navAria": "左侧功能",
-    "navNote": "每张图片都来自真实客户端。",
     "viewCaptureAria": "查看{label}原始截图",
     "captureAlt": "AI WorkDeck 真实左侧面板：{label}",
     "captionDefault": "桌面端实拍 · 点击放大",
