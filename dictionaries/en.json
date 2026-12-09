@@ -1651,6 +1651,17 @@
         "Apple silicon only; requires macOS 13 or later"
       ]
     },
+    "release0940": {
+      "headline": "Instant quit, one-click plugin updates, a more honest AI, and tighter privacy",
+      "items": [
+        "Quitting, plugins and sidebar: with a project open, the app quits at once instead of waiting about 30 seconds, and Cancel and Quit directly in the quit dialog always work; the Marketplace's Installed list has Update all, and plugins update in the background by default (you can turn this off in Settings), while updates that need new permissions or a newer app wait for you; the left rail and side panel switch with the active tab, and each plugin opens in one tab only.",
+        "A more reliable, more honest AI: on Gemini Flash, tool calls written out as text dropped from 92.6% to 0%, and the AI no longer shows “success” results it made up; follow-up questions about a contract you read earlier still see its text, so memos quote the contract instead of inventing terms; “Mark that one done” really updates your schedule, and the calendar only takes definite dates; the AI replies in the language you write in; and in Plan mode it changes nothing until you approve the plan.",
+        "Privacy: deleting a project's history also deletes its cloud backup copies; the local database no longer opens a network port; redlines are signed with your account's current name, never an email address or phone number; and the Clipboard plugin records nothing until you turn it on.",
+        "Documents: new Word and Excel files use A4 or Letter paper based on your system region, and new presentations are 16:9 and start with a title slide; Convert to PDF prints the final version, without tracked-change markup; the PDF viewer's ink and signature tool, whose marks were never saved, has been removed; and moving a file to the Recycle Bin saves and closes its open tabs first.",
+        "Team Vault: a guided first run turns a folder of your files into a linked vault, and the AI consults the vault on its own and cites the notes it used.",
+        "International edition: the default model is Claude Sonnet 5.5. Mainland edition: usage rows show the yuan amount actually charged."
+      ]
+    },
     "release0930": {
       "headline": "Team Knowledge Vault, local MCP document server, Desensitize 1.2.0, and full-document long-contract review",
       "items": [

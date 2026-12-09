@@ -1651,6 +1651,17 @@
         "Apenas chip Apple; requer macOS 13 ou posterior"
       ]
     },
+    "release0940": {
+      "headline": "Encerramento instantâneo, atualização de plugins com um clique, uma IA mais honesta e mais privacidade",
+      "items": [
+        "Encerramento, plugins e barra lateral: com um projeto aberto, o aplicativo fecha na hora em vez de esperar cerca de 30 segundos, e «Cancelar» e «Sair diretamente» na caixa de diálogo de saída sempre funcionam; a lista «Instalados» do Marketplace tem «Atualizar tudo», e os plugins são atualizados em segundo plano por padrão (é possível desativar nas Configurações), enquanto as atualizações que exigem novas permissões ou uma versão mais recente do aplicativo aguardam sua confirmação; a barra esquerda e o painel lateral acompanham a aba ativa, e cada plugin abre em uma única aba.",
+        "Uma IA mais confiável e mais honesta: no Gemini Flash, as chamadas de ferramentas escritas como texto caíram de 92,6% para 0%, e a IA não mostra mais resultados de «sucesso» inventados; perguntas de acompanhamento sobre um contrato lido antes ainda veem o texto dele, então os memorandos citam o contrato em vez de inventar cláusulas; «Marque isso como concluído» realmente atualiza sua agenda, e o calendário só aceita datas definidas; a IA responde no idioma em que você escreve; e no modo Plano ela não altera nada até você aprovar o plano.",
+        "Privacidade: excluir o histórico de um projeto também exclui suas cópias de backup na nuvem; o banco de dados local não abre mais nenhuma porta de rede; as revisões são assinadas com o nome atual da sua conta, nunca com um e-mail ou número de telefone; e o plugin Área de Transferência não registra nada até você ativá-lo.",
+        "Documentos: novos arquivos do Word e do Excel usam papel A4 ou Carta conforme a região do sistema, e novas apresentações são 16:9 e começam com um slide de título; «Converter em PDF» gera a versão final, sem marcas de controle de alterações; a ferramenta de tinta e assinatura do visualizador de PDF, cujas marcas nunca eram salvas, foi removida; e mover um arquivo para a Lixeira salva e fecha primeiro as abas abertas dele.",
+        "Cofre de Conhecimento da Equipe: uma primeira configuração guiada transforma uma pasta dos seus arquivos em um cofre vinculado, e a IA o consulta por conta própria e cita as notas que usou.",
+        "Edição internacional: o modelo padrão é o Claude Sonnet 5.5. Edição da China continental: as linhas de uso mostram o valor efetivamente cobrado em yuans."
+      ]
+    },
     "release0930": {
       "headline": "Cofre de Conhecimento da Equipe, servidor MCP local, Anonimização 1.2.0 e revisão integral de contratos longos",
       "items": [

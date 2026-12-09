@@ -1651,6 +1651,17 @@
         "Yalnızca Apple Silicon; macOS 13 veya üstü gerekir"
       ]
     },
+    "release0940": {
+      "headline": "Anında kapanış, tek tıkla eklenti güncelleme, daha dürüst bir yapay zekâ ve daha sıkı gizlilik",
+      "items": [
+        "Kapanış, eklentiler ve kenar çubuğu: bir proje açıkken uygulama yaklaşık 30 saniye beklemeden hemen kapanır, kapanış iletişim kutusundaki “İptal” ve “Doğrudan çık” her zaman çalışır; Marketplace’in “Yüklü” listesinde “Tümünü güncelle” bulunur ve eklentiler varsayılan olarak arka planda güncellenir (Ayarlar’dan kapatılabilir), yeni izin ya da daha yeni bir uygulama gerektiren güncellemeler ise onayınızı bekler; sol ray ve yan panel etkin sekmeyle birlikte değişir ve her eklenti yalnızca tek bir sekmede açılır.",
+        "Daha güvenilir, daha dürüst bir yapay zekâ: Gemini Flash’ta araç çağrılarının metin olarak yazılma oranı %92,6’dan %0’a düştü ve yapay zekâ artık kendi uydurduğu “başarılı” sonuçları göstermiyor; daha önce okunan bir sözleşmeyle ilgili takip soruları metni görmeye devam eder, böylece notlar hüküm uydurmak yerine sözleşmeden alıntı yapar; “Onu tamamlandı olarak işaretle” takviminizi gerçekten günceller ve takvim yalnızca kesin tarihleri alır; yapay zekâ sizin yazdığınız dilde yanıt verir; Plan modunda ise siz planı onaylayana kadar hiçbir şeyi değiştirmez.",
+        "Gizlilik: bir projenin geçmişini silmek buluttaki yedek kopyalarını da siler; yerel veritabanı artık ağ bağlantı noktası açmaz; düzeltmeler hesabınızın güncel adıyla imzalanır, asla bir e-posta adresi ya da telefon numarasıyla değil; Pano eklentisi ise siz açana kadar hiçbir şey kaydetmez.",
+        "Belgeler: yeni Word ve Excel dosyaları sistem bölgesine göre A4 ya da Letter kâğıt kullanır, yeni sunumlar 16:9 boyutundadır ve bir başlık slaydıyla başlar; “PDF’ye dönüştür” izlenen değişiklik işaretleri olmadan son sürümü üretir; işaretleri hiç kaydedilmeyen PDF görüntüleyicinin mürekkep ve imza aracı kaldırıldı; bir dosyayı Geri Dönüşüm Kutusu’na taşımak önce açık sekmelerini kaydedip kapatır.",
+        "Ekip Bilgi Kasası: rehberli ilk kurulum, dosyalarınızın bulunduğu bir klasörü bağlantılı bir bilgi kasasına dönüştürür; yapay zekâ kasaya kendiliğinden başvurur ve kullandığı notları belirtir.",
+        "Uluslararası sürüm: varsayılan model Claude Sonnet 5.5’tir. Çin anakarası sürümü: kullanım satırları gerçekte tahsil edilen yuan tutarını gösterir."
+      ]
+    },
     "release0930": {
       "headline": "Ekip Bilgi Kasası, yerel MCP belge sunucusu, Maskeleme 1.2.0 ve uzun sözleşmelerde tam metin inceleme",
       "items": [
