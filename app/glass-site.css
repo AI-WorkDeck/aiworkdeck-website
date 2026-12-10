@@ -132,6 +132,30 @@
   background-color: rgba(233, 240, 237, 0.62); border-color: rgba(17, 17, 20, 0.08);
 }
 
+/* ── B3 内容与社区页 ── */
+/* 视频页（及视频详情）沿用旧首页「纸与墨」的 .ide-home：衬线标题、横格纸页头、暖米色线条。
+   首页本身是 .ide-home.gx，不受影响。这里把它们接到玻璃语汇：无衬线标题、透明底、冷调发丝线、松绿眉标。 */
+.site-shell .ide-home:not(.gx):not(.gx-final-wrap) {
+  --display: var(--font-interface), -apple-system, 'PingFang SC', sans-serif;
+  --line: rgba(17, 17, 20, 0.08);
+  --paper-2: rgba(233, 240, 237, 0.62);
+  --gold-ink: var(--gx-green);
+  --card: var(--gx-white);
+  background: transparent;
+}
+.site-shell .ide-home:not(.gx):not(.gx-final-wrap) .ide-hero { background: transparent; }
+.site-shell .ide-home:not(.gx):not(.gx-final-wrap) .ide-display { font-weight: 650; letter-spacing: -0.035em; color: var(--gx-ink); }
+.site-shell:is(:lang(zh), :lang(zh-Hant), :lang(ja), :lang(ko), :lang(ar), :lang(hi), :lang(th), :lang(ru), :lang(el), :lang(vi)) .ide-home:not(.gx):not(.gx-final-wrap) .ide-display { font-family: var(--display); font-weight: 600; letter-spacing: 0; }
+.site-shell .ide-home:not(.gx):not(.gx-final-wrap) .ide-window {
+  border-color: transparent; border-radius: 18px;
+  box-shadow: 0 0 0 0.5px rgba(17, 17, 20, 0.12), 0 30px 60px -36px rgba(20, 44, 35, 0.45);
+}
+.site-shell .ide-home:not(.gx):not(.gx-final-wrap) .ide-episode-media { background: var(--paper-2); border-color: var(--line); border-radius: 14px; }
+
+/* 贡献者网格：1px 缝隙原本露出暖灰底，最后一行的空位成了一块米色色块；改成每格自带发丝线、空位透出空气底 */
+.site-shell main ul.grid.gap-px.bg-neutral-gray-light { gap: 0; background: transparent; border-color: rgba(17, 17, 20, 0.08); }
+.site-shell main ul.grid.gap-px.bg-neutral-gray-light > li { background: var(--gx-white); box-shadow: 0 0 0 0.5px rgba(17, 17, 20, 0.08); }
+
 @media (prefers-reduced-motion: reduce) {
   .gs-aurora i { animation: none; }
   .gs-pre { opacity: 1; transform: none; }
