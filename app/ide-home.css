@@ -310,7 +310,7 @@
 .ide-home .ide-display, .ide-final-title { font-family: var(--display) !important; font-weight: 500 !important; letter-spacing: -0.035em; font-style: normal; color: var(--c-ink); }
 :lang(zh) .ide-home .ide-display, :lang(zh-Hant) .ide-home .ide-display, :lang(ja) .ide-home .ide-display, :lang(zh) .ide-final-title { letter-spacing: 0; }
 
-.ide-hero { padding-top: calc(72px + 72px); background: radial-gradient(900px 420px at 50% 0, rgba(137, 168, 160, 0.07), transparent 70%), var(--c-canvas); }
+.ide-hero { padding-top: calc(72px + 72px); background: var(--c-canvas); }
 .ide-hero-copy { text-align: center; }
 .ide-pill { height: 28px; padding: 0 10px; border-radius: 6px; background: transparent; border: 1px solid var(--c-hair-2); color: var(--c-ink-2); font-size: 12.5px; }
 .ide-pill-accent { font-family: inherit; color: var(--c-ink); }
