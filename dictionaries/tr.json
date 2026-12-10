@@ -491,7 +491,7 @@
     "subtitle": "Skill, yapay zekânın çalışma yöntemini belirler. Plugin, masaüstü özelliklerini ve arayüzlerini genişletir. MCP, dış araçları ve verileri yapay zekâ sohbetlerine ve görevlerine bağlar.",
     "tabSkills": "Skill'ler",
     "tabPlugins": "Eklentiler",
-    "statPlugins": "eklentiler",
+    "statPlugins": "eklenti",
     "watermark": "AI",
     "skillDescription": "Skill, yapay zekâya belirli bir işi öğreten yöntemdir: sözleşme incelemesi, tanık hazırlığı, alıntı doğrulama… Gönderdiğiniz anda yayınlanır.",
     "pluginDescription": "Eklentiler masaüstü uygulamasına yeni araçlar ve arayüzler ekler. Her sürüm elle incelenir ve imzalanır.",

@@ -6,6 +6,7 @@ import { CountUp } from '@/components/motion/CountUp';
 import { listSkills } from '@/lib/skills-store';
 import { listStorePlugins } from '@/lib/store-plugins';
 import { cn } from '@/lib/utils';
+import { plural } from '@/lib/plural';
 
 /**
  * Marketplace 三个页签（Skill / Plugin / MCP）共用的页头（dev-board#327）：
@@ -80,17 +81,17 @@ export function MarketplaceHero({
                 {active !== 'mcp' && <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-muted">
                     <span className="flex items-baseline gap-1.5">
                         <CountUp value={allSkills.length} className="font-semibold text-[22px] text-ink" />
-                        {st.statSkills}
+                        {plural(lang, allSkills.length, st.statSkills)}
                     </span>
                     <span className="w-px h-4 bg-neutral-gray-light hidden sm:block" />
                     <span className="flex items-baseline gap-1.5">
                         <CountUp value={pluginCount} className="font-semibold text-[22px] text-ink" />
-                        {t.statPlugins}
+                        {plural(lang, pluginCount, t.statPlugins)}
                     </span>
                     <span className="w-px h-4 bg-neutral-gray-light hidden sm:block" />
                     <span className="flex items-baseline gap-1.5">
                         <CountUp value={contributorCount} className="font-semibold text-[22px] text-ink" />
-                        {st.statContributors}
+                        {plural(lang, contributorCount, st.statContributors)}
                     </span>
                 </div>}
             </div>
