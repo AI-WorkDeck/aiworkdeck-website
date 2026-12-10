@@ -11,6 +11,7 @@ import {
     computeQuizResult, sanitizeNickname, type QuizResultData,
 } from '@/lib/quiz-data';
 import { PALETTE_SWATCHES } from '../cert/[id]/CertStylePicker';
+import { plural } from '@/lib/plural';
 
 /** 结果卡布局（与 lib/quiz-card.ts QUIZ_CARD_LAYOUTS 同序；词典标签复用 certPage.layouts） */
 const CARD_LAYOUTS = ['seal', 'editorial', 'grand'] as const;
@@ -151,7 +152,7 @@ export function QuizFlow({ lang, t, tStyle, from, loggedIn, username, completes,
         return (
             <div key={qIndex} className="rounded-xl border border-neutral-gray-light bg-white p-6 md:p-8">
                 <p className="text-[12px] uppercase tracking-[0.2em] text-king-forest/80">
-                    {(t.remain as string).replace('{n}', String(total - qIndex))}
+                    {plural(lang, total - qIndex, t.remain)}
                 </p>
                 <h2 className="mt-3 text-xl font-semibold leading-relaxed text-neutral-dark-bg md:text-2xl">
                     {zh ? tz(q.zh) : q.en}

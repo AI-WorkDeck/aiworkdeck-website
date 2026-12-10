@@ -951,7 +951,7 @@
     },
     "tools": {
       "notice": "Le capacità sono una whitelist: tutto ciò che non è spuntato qui non è accessibile alla Skill. Ometti \"Produrre documenti\" e non potrà consegnare un file Word. Tre gruppi sono preselezionati per coprire la maggior parte del lavoro legale.",
-      "viewTools": "Mostra i {n} strumenti",
+      "viewTools": {"one": "Mostra {n} strumento", "many": "Mostra i {n} strumenti", "other": "Mostra i {n} strumenti"},
       "partial": "{n}/{total} selezionati",
       "summary": "{n} strumenti selezionati. Leggere documenti, elencare file e interrogare la memoria sono sempre disponibili.",
       "emptyWarning": "Nessuna selezione: questa Skill potrà solo leggere documenti, elencare file e interrogare la memoria. A meno che non sia intenzionale, seleziona almeno \"Leggere documenti\".",
@@ -1993,7 +1993,7 @@
     "lead": "9 domande, 60 secondi. Macinino d'Élite, Asso dell'Aula, Risolutore dal Cuore di Ferro… rispondi e ottieni la tua card risultato condivisibile.",
     "statLine": "{n} menti giuridiche lo hanno già fatto",
     "start": "Inizia il test",
-    "remain": "{n} domande rimanenti",
+    "remain": {"one": "{n} domanda rimanente", "many": "{n} domande rimanenti", "other": "{n} domande rimanenti"},
     "nickTitle": "Come dovremmo chiamarti?",
     "nickHint": "Sarà stampato sulla tua card risultato — puoi saltare",
     "nickPlaceholder": "Soprannome (facoltativo)",
@@ -2759,7 +2759,7 @@
     "promoTitle": "Il video",
     "promoBody": "Che cos'è AI WorkDeck, in due minuti.",
     "play": "Riproduci",
-    "episodeCount": "{count} episodi",
+    "episodeCount": {"one": "{count} episodio", "many": "{count} episodi", "other": "{count} episodi"},
     "series": {
       "start": "Primi passi",
       "lit": "Contenzioso in pratica",

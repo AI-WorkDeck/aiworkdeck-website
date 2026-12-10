@@ -20,6 +20,13 @@ assert.equal(plural('ar', 5, ar.skillsPage.statSkills), 'مهارات');
 assert.equal(plural('ar', 27, ar.skillsPage.statSkills), 'مهارةً');
 assert.equal(plural('fr', 0, fr.pluginsPage.installsSuffix), 'installation');
 assert.equal(plural('zh', 1, zh.skillsPage.downloads), zh.skillsPage.downloads); // no plural forms
+assert.equal(plural('en', 1, en.contributorsPage.mergedContributions), '1 commit');
+assert.equal(plural('en', 1756, en.contributorsPage.mergedContributions, '1,756'), '1,756 commits'); // formatted number shown
+assert.equal(plural('ar', 2, ar.contributorsPage.mergedContributions), '2 عمليتا commit');
+assert.equal(plural('en', 1, en.videosPage.episodeCount), '1 episode');
+assert.equal(plural('en', 1, en.quizPage.remain), '1 question left');
+assert.equal(plural('fr', 1, fr.submitPage.tools.viewTools), 'Voir 1 outil');
+assert.equal(plural('ru', 5, ru.contributorsPage.mergedContributions), 'Коммитов: 5'); // label-colon form stays a string
 
 // every plural object in every dictionary has "other" and only CLDR categories
 const CATS = new Set(['zero', 'one', 'two', 'few', 'many', 'other']);

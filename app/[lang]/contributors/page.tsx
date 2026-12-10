@@ -10,6 +10,7 @@ import { PageHero } from '@/components/layout/PageHero';
 import { Avatar } from '@/components/user/Avatar';
 import { pageAlternates } from '@/lib/page-metadata';
 import { REPO_URL } from '@/lib/structured-data';
+import { plural } from '@/lib/plural';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,7 +59,7 @@ export default async function ContributorsPage({ params }: { params: Promise<{ l
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[16px] font-semibold text-neutral-dark-bg">{contributor.login}</span>
                     <span className="mt-1 block text-xs text-neutral-gray-medium">
-                      {t.mergedContributions.replace('{count}', contributor.contributions.toLocaleString(LOCALE_META[lang].bcp47))}
+                      {plural(lang, contributor.contributions, t.mergedContributions, contributor.contributions.toLocaleString(LOCALE_META[lang].bcp47))}
                     </span>
                   </span>
                   <ArrowUpRight className="h-4 w-4 shrink-0 text-neutral-gray-medium transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-king-forest" strokeWidth={1.6} />
@@ -104,13 +105,13 @@ export default async function ContributorsPage({ params }: { params: Promise<{ l
                       {contributor.skills.length > 0 && (
                         <span className="inline-flex items-center gap-1.5">
                           <Feather className="h-3.5 w-3.5 text-king-forest" strokeWidth={1.6} />
-                          {t.skillCount.replace('{count}', String(contributor.skills.length))}
+                          {plural(lang, contributor.skills.length, t.skillCount)}
                         </span>
                       )}
                       {contributor.plugins.length > 0 && (
                         <span className="inline-flex items-center gap-1.5">
                           <Puzzle className="h-3.5 w-3.5 text-king-forest" strokeWidth={1.6} />
-                          {t.pluginCount.replace('{count}', String(contributor.plugins.length))}
+                          {plural(lang, contributor.plugins.length, t.pluginCount)}
                         </span>
                       )}
                     </div>

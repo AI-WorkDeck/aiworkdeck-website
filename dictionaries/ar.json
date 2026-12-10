@@ -2827,7 +2827,7 @@
     "intro": "يطوّر AI WorkDeck مسؤولو الصيانة والمجتمع. تعرّف على المساهمين بالبرمجة والمؤلفين الذين نشروا Skill أو مكونات إضافية على هذا الموقع.",
     "codeTitle": "المساهمون بالبرمجة",
     "codeIntro": "عند دمج طلب السحب في المستودع الرئيسي، يظهر اسم مستخدم GitHub هنا. تتحدث القائمة دوريًا من سجل المساهمات العام.",
-    "mergedContributions": "{count} عمليات commit",
+    "mergedContributions": {"zero": "{count} عملية commit", "one": "{count} عملية commit", "two": "{count} عمليتا commit", "few": "{count} عمليات commit", "many": "{count} عملية commit", "other": "{count} عملية commit"},
     "githubProfile": "عرض ملف GitHub",
     "marketplaceTitle": "مؤلفو Skill والمكونات الإضافية",
     "marketplaceIntro": "بعد نشر Skill أو الموافقة على المكوّن الإضافي، يظهر اسمك العام وملفك وعدد أعمالك هنا تلقائيًا.",
