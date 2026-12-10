@@ -16,6 +16,7 @@ import {
 } from '@/lib/videos';
 import { VideoPoster } from '@/components/home/VideoPoster';
 import { heroImageFor, videoCopyFor } from '@/components/home/IdeHome';
+import { plural } from '@/lib/plural';
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
     const { lang } = await params;
@@ -62,7 +63,7 @@ export default async function VideosPage({ params }: { params: Promise<{ lang: L
                         <div className="ide-wrap">
                             <div className="ide-section-head">
                                 <h2 className="ide-display ide-h3">{t.series[series]}</h2>
-                                <span className="ide-episode-meta">{t.episodeCount.replace('{count}', String(eps.length))}</span>
+                                <span className="ide-episode-meta">{plural(lang, eps.length, t.episodeCount)}</span>
                             </div>
                             <ul className="ide-episodes">
                                 {eps.map(ep => {

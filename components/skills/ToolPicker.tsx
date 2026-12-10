@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ChevronDown, Plus, X } from 'lucide-react';
 import { pickLocale, type Locale } from '@/i18n-config';
 import { TOOL_GROUPS, isKnownTool, toolLabel } from '@/lib/skill-tools';
+import { plural } from '@/lib/plural';
 
 interface ToolPickerProps {
     lang: Locale;
@@ -105,7 +106,7 @@ export function ToolPicker({ lang, value, onChange, t }: ToolPickerProps) {
                                 onClick={() => setExpanded(open ? null : group.key)}
                                 className="w-full flex items-center justify-between px-4 pb-3 text-xs text-neutral-gray-medium hover:text-king-forest transition-colors"
                             >
-                                {t.viewTools.replace('{n}', String(names.length))}
+                                {plural(lang, names.length, t.viewTools)}
                                 <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
                             </button>
                             {open && (
