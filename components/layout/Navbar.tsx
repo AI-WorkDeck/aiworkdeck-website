@@ -176,9 +176,10 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
         { href: `/${lang}/marketplace`, label: nav.marketplace },
         { href: `/${lang}/pricing`, label: nav.pricing },
         { href: `/${lang}/community`, label: nav.community },
-        { href: `/${lang}/faq`, label: nav.faq },
     ];
+    // 主导航只留 4 个主链接 + 探索；常见问题与捐助收进探索（redesign，craft floor）
     const exploreLinks = [
+        { href: `/${lang}/faq`, label: nav.faq },
         { href: `/${lang}/deployment`, label: nav.deployment },
         { href: `/${lang}/skills/submit`, label: nav.submit },
         { href: `/${lang}/community/chat`, label: nav.chatroom },
@@ -221,13 +222,13 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                                         {link.external && <CodeXml aria-hidden className="h-4 w-4" />}{link.label}
                                     </Link>
                                 ))}
+                                {showSupport && <button type="button" className={cn(linkStyle, 'w-full gap-2 px-3 hover:bg-neutral-gray-pale')} onClick={openSupport}><Heart aria-hidden className="h-4 w-4" />{nav.donate}</button>}
                             </div>
                         )}
                     </div>
                 </nav>
 
                 <div className="ms-auto flex shrink-0 items-center gap-1 xl:ms-0 xl:gap-2">
-                    {showSupport && <button type="button" className={cn(linkStyle, 'hidden gap-2 xl:inline-flex')} onClick={openSupport}><Heart aria-hidden className="h-4 w-4" />{nav.donate}</button>}
                     <div
                         ref={langContainer}
                         className="relative"
@@ -332,7 +333,6 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                     <Button asChild size="sm"><Link href={`/${lang}/start`}>{nav.download}</Link></Button>
                 </div>
 
-                {showSupport && <button type="button" onClick={openSupport} aria-label={nav.donateAria} title={nav.donateAria} className={cn(linkStyle, 'hidden min-w-11 shrink-0 justify-center gap-2 md:max-xl:inline-flex')}><Heart aria-hidden className="h-4 w-4" /><span className="hidden min-[360px]:inline">{nav.donate}</span></button>}
                 <Button asChild size="sm" className="shrink-0 md:hidden"><Link href={`/${lang}/start`}>{nav.download}</Link></Button>
                 <button ref={mobileToggle} type="button" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest xl:hidden" aria-label={isMobileMenuOpen ? nav.closeNavAria : nav.openNavAria} aria-expanded={isMobileMenuOpen} aria-controls="mobile-navigation" onClick={() => { setIsMobileMenuOpen(!isMobileMenuOpen); setIsLangOpen(false); }}>
                     {isMobileMenuOpen ? <X aria-hidden /> : <Menu aria-hidden />}
@@ -346,7 +346,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                         <Button asChild className="w-full"><Link href={`/${lang}/start`} onClick={closeMenus}>{dict.common.webWorkbench.download}</Link></Button>
                     </div>
                     {navLinks.map(link => <Link key={link.href} href={link.href} onClick={closeMenus} className={cn(linkStyle, 'flex w-full px-2')}>{link.label}</Link>)}
-                    {showSupport && <button type="button" onClick={openSupport} className={cn(linkStyle, 'flex w-full gap-2 px-2 md:hidden')}><Heart aria-hidden className="h-4 w-4" />{nav.donate}</button>}
+                    {showSupport && <button type="button" onClick={openSupport} className={cn(linkStyle, 'flex w-full gap-2 px-2')}><Heart aria-hidden className="h-4 w-4" />{nav.donate}</button>}
                     <div className="my-2 border-t border-king-forest/10 pt-2">
                         {exploreLinks.map(link => <Link key={link.href} href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined} onClick={closeMenus} className={cn(linkStyle, 'flex w-full px-2')}>{link.label}</Link>)}
                     </div>
