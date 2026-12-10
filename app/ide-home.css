@@ -422,3 +422,5 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9c30-7 52 4 84-1s48-6 80-1 54 5 80-1 34-2 50 0' fill='none' stroke='%231f3b34' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") bottom / 100% 12px no-repeat;
 }
 @media (prefers-reduced-motion: reduce) { .ide-btn { transition: none; } }
+/* D1 修正：去掉与开源/版本行叠加的品牌眉题（导航已有标志）。 */
+.ide-home .ide-brand { display: none; }
