@@ -37,6 +37,7 @@ export function PageHero({
     // 2026-11 全站「纸与墨」：页头与首页同一套纸面、横格、墨色衬线标题（原深林绿整块页头退役）。
     return (
         <section className="page-hero relative overflow-hidden border-b border-neutral-gray-light">
+            <div className="gs-aurora" aria-hidden><i /><i /><i /></div>
             <div className={cn(
                 'relative container mx-auto px-4 md:px-8',
                 WIDTHS[width],

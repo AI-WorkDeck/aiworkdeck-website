@@ -1,0 +1,103 @@
+/* 全站「玻璃」设计系统（所有者 2026-12-10 批准首页玻璃版后：全站升级）。
+ * 与首页 app/glass-home.css 同一语汇：冷白空气底、柔光光场、玻璃导航与页脚、无衬线大标题、发丝线卡片、弹簧按钮。
+ * 首页（.gx）的细节仍由 glass-home.css 负责；这里只放所有页面共用的那一层。色值全部来自 globals.css 的 --gx-* 令牌。
+ * 动效只用 transform/opacity，减少动态时由 website-design.css 的全局规则归零。 */
+
+/* ── 底色与光场：每页顶部一片静态柔光（便宜），页头再叠一层慢漂移的光团 ── */
+.site-shell { background: var(--gx-air); }
+.site-shell main { position: relative; isolation: isolate; background: transparent; }
+.site-shell main:not(:has(.gx))::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 760px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(42% 60% at 8% 0%, rgba(150, 210, 236, 0.5), transparent 70%),
+    radial-gradient(46% 62% at 94% 0%, rgba(168, 222, 196, 0.62), transparent 72%),
+    radial-gradient(40% 50% at 52% 40%, rgba(246, 214, 190, 0.32), transparent 72%),
+    linear-gradient(180deg, transparent 55%, var(--gx-air));
+}
+/* 纸面/浅灰整页底与色带退场：页面底色交给空气底与光场（卡片自己的白底不动） */
+.site-shell main > :not(.gx),
+.site-shell main section:is(.bg-paper, .bg-neutral-gray-pale) { background-color: transparent; }
+
+/* ── 导航：玻璃条，内容从下面滑过 ── */
+.site-shell [data-site-header] {
+  background: linear-gradient(180deg, rgba(250, 252, 251, 0.62), rgba(246, 249, 248, 0.42));
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 0;
+  box-shadow: inset 0 -0.5px 0 rgba(17, 17, 20, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.site-shell [data-site-header] a[href*="github.com/AI-WorkDeck"] {
+  border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 0.5px rgba(17, 17, 20, 0.12);
+}
+
+/* ── 页脚：透明 + 发丝线 ── */
+.site-shell footer.site-footer { background: transparent; border-top: 0.5px solid rgba(17, 17, 20, 0.1); }
+
+/* ── 页头（PageHero）：横格纸退场，换成光场 + 无衬线大标题 ── */
+.site-shell .page-hero { background: transparent; border-bottom: 0; isolation: isolate; }
+.gs-aurora { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.gs-aurora i { position: absolute; border-radius: 50%; will-change: transform; animation: gs-drift 28s ease-in-out infinite alternate; }
+.gs-aurora i:nth-child(1) { width: 720px; height: 460px; left: -10%; top: -220px; background: radial-gradient(closest-side, rgba(120, 196, 236, 0.45), transparent); }
+.gs-aurora i:nth-child(2) { width: 780px; height: 480px; right: -12%; top: -240px; background: radial-gradient(closest-side, rgba(96, 205, 160, 0.5), transparent); animation-duration: 33s; animation-delay: -11s; }
+.gs-aurora i:nth-child(3) { width: 620px; height: 400px; left: 34%; top: -60px; background: radial-gradient(closest-side, rgba(246, 196, 160, 0.4), transparent); animation-duration: 25s; animation-delay: -6s; }
+@keyframes gs-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(5%, 6%, 0) scale(1.06); }
+  100% { transform: translate3d(-4%, 9%, 0) scale(0.96); }
+}
+.site-shell main .font-display {
+  font-family: var(--font-interface), -apple-system, 'PingFang SC', sans-serif;
+  font-weight: 650; letter-spacing: -0.035em; color: var(--gx-ink);
+}
+.site-shell .page-hero h1.font-display { letter-spacing: -0.045em; line-height: 1.02; text-wrap: balance; }
+.site-shell:is(:lang(zh), :lang(zh-Hant), :lang(ja), :lang(ko), :lang(ar), :lang(hi), :lang(th), :lang(ru), :lang(el), :lang(vi)) main .font-display { letter-spacing: 0; font-weight: 600; }
+.site-shell:is(:lang(zh), :lang(zh-Hant), :lang(ja), :lang(ko), :lang(ar), :lang(hi), :lang(th)) .page-hero h1.font-display { line-height: 1.15; }
+.site-shell .page-hero-eyebrow { color: var(--gx-green); }
+.site-shell .page-hero-eyebrow > span[aria-hidden] { background: var(--gx-green); opacity: 0.5; }
+
+/* ── 卡片：白底 + 发丝线 + 柔和纵深，可点的卡片悬停时轻轻浮起（弹簧） ── */
+.site-shell main :is(div, article, li, a, section).rounded-xl.border,
+.site-shell main :is(div, article, li, a, section).rounded-2xl.border {
+  border-color: rgba(17, 17, 20, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 18px 40px -30px rgba(20, 44, 35, 0.35);
+}
+.site-shell main :is(div, article, li, a, section):is(.rounded-xl, .rounded-2xl).border:is(.bg-white, .bg-paper, .bg-neutral-white) { background-color: var(--gx-white); }
+.site-shell main :is(div, article, li, a, section).rounded-2xl.border { border-radius: 22px; }
+.site-shell main a.rounded-xl.border, .site-shell main a.rounded-2xl.border {
+  transition: transform 0.5s var(--gs-spring), box-shadow 0.5s var(--gs-spring), border-color 0.3s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .site-shell main a.rounded-xl.border:hover, .site-shell main a.rounded-2xl.border:hover {
+    transform: translateY(-3px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 28px 50px -30px rgba(20, 44, 35, 0.45);
+  }
+}
+
+/* ── 按钮：主按钮是有厚度的深松绿（内高光），轮廓按钮是玻璃；按下时弹簧回弹 ── */
+.site-shell .gs-btn { border-radius: 999px; transition: transform 0.45s var(--gs-spring), box-shadow 0.3s, background-color 0.2s, color 0.2s; }
+.site-shell .gs-btn.bg-pine {
+  background: linear-gradient(180deg, var(--gx-btn-top) 0%, var(--gx-btn-bottom) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 22px -10px rgba(16, 38, 30, 0.6);
+}
+.site-shell .gs-btn.bg-neutral-white.border {
+  background: rgba(255, 255, 255, 0.7); border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 0.5px rgba(17, 17, 20, 0.14), 0 6px 18px -10px rgba(17, 17, 20, 0.22);
+}
+@media (hover: hover) and (pointer: fine) { .site-shell .gs-btn:not(:disabled):hover { transform: translateY(-1px); } }
+
+/* ── 滚动出场（SiteMotion）：首屏之下的 section 进入视口时弹起 ── */
+.gs-pre { opacity: 0; transform: translateY(28px); }
+.gs-pre.gs-in { opacity: 1; transform: none; transition: opacity 0.8s ease-out, transform 1s var(--gs-spring); }
+
+.site-shell { --gs-spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.9%, 1); }
+
+/* 手机宽度：中日文标题改用标准避头尾断行（keep-all 会把整句当一个词，无衬线字更宽时把「。」挤到单独一行） */
+@media (max-width: 640px) {
+  .site-shell:is(:lang(zh), :lang(zh-Hant), :lang(ja)) main :is(h1, h2).font-display { word-break: normal; overflow-wrap: normal; line-break: strict; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-aurora i { animation: none; }
+  .gs-pre { opacity: 1; transform: none; }
+}
