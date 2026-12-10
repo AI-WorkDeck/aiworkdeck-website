@@ -98,7 +98,7 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                     </div>
                     <p className="ide-brand">AI WorkDeck</p>
                     <h1 className="ide-display ide-h1">{t.hero.title}</h1>
-                    <p className="ide-display ide-tagline">{t.hero.tagline}</p>
+                    <p className="ide-display ide-tagline"><mark className="ide-hl">{t.hero.tagline}</mark></p>
                     <p className="ide-lead">{t.hero.lead}</p>
                     <div className="ide-ctas">
                         <Link href={`/${lang}/start`} className="ide-btn ide-btn-primary">
@@ -175,7 +175,10 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                         <div><dt>{t.facts.license}</dt><dd>AGPLv3</dd></div>
                         <div><dt>{t.facts.languages}</dt><dd>{localeCount}</dd></div>
                         <div><dt>{t.facts.platforms}</dt><dd>{t.facts.platformsValue}</dd></div>
-                        <div><dt>{t.facts.local}</dt><dd>{t.facts.localValue}</dd></div>
+                        <div className="is-key"><dt>{t.facts.local}</dt><dd>{t.facts.localValue}
+                            {/* 手绘圈：一屏只此一处，圈住访客最该记住的那个事实 */}
+                            <svg className="ide-ring" viewBox="0 0 120 60" aria-hidden preserveAspectRatio="none"><path d="M64 4C30 3 6 14 5 30c-1 17 27 26 58 25 31-1 53-11 52-27C114 12 90 4 58 7" /></svg>
+                        </dd></div>
                         {stars !== null && <div><dt>{t.facts.stars}</dt><dd>{stars.toLocaleString(bcp47)}</dd></div>}
                     </dl>
                 </div>

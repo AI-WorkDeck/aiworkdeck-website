@@ -276,3 +276,149 @@
 
 /* 手机首屏：导语收小一档，让真实界面更早露出 */
 @media (max-width: 640px) { .ide-lead { margin-top: 20px; font-size: 15px; line-height: 1.65; } .ide-ctas { margin-top: 26px; } .ide-meta { margin-top: 14px; } }
+
+/* ════════════════════════════════════════════════════════════════════════
+ * 改版候选 D1 · 燕麦纸笔记（inspired by Granola；stringers design-md/granola）
+ * 草稿，未经用户选定。只覆盖首页 .ide-home 与全站导航/页脚的表层；功能、路由、文案不变。
+ * 燕麦纸底、近黑墨、暖橄榄发丝线；动作色沿用品牌松墨（项目覆盖：替代原卡的橄榄绿）；
+ * 一屏至多一处荧光笔、一处手迹；无卡片套卡片、无彩色图标底板、无装饰性指标盒。
+ * ════════════════════════════════════════════════════════════════════════ */
+.site-shell {
+  --oat: #f7f7f2; --oat-sunken: #f2f2ec; --note: #ffffff;
+  --hair: rgba(71, 67, 42, 0.2); --hair-soft: rgba(71, 67, 42, 0.12);
+  --g-ink: #292929; --g-ink-2: #4e4d4b; --g-ink-3: #6b6b67;
+  --pen: #1f3b34; --pen-tint: #e4ebe6; --marker: #ffeaa6;
+  --paper: var(--oat); --background: var(--oat);
+}
+.site-shell [data-site-header] { background: rgba(247, 247, 242, 0.92); border-bottom-color: var(--hair-soft); }
+.site-shell footer { background: var(--oat); border-top: 1px solid var(--hair-soft); }
+
+.ide-home {
+  --paper-2: var(--oat-sunken); --card: var(--note); --line: var(--hair-soft);
+  --gold: var(--hair); --gold-ink: var(--g-ink-3); --accent: var(--pen);
+  --ink: var(--g-ink); --ink-body: var(--g-ink-2); --ink-muted: var(--g-ink-3);
+  --display: var(--font-display-serif), 'Charter', 'Iowan Old Style', Georgia, serif;
+  background: var(--oat); color: var(--g-ink);
+}
+/* 衬线只说大话，永远 Regular；中文大字用无衬线细体，不加粗 */
+.ide-home .ide-display { font-weight: 400; letter-spacing: -0.01em; }
+:lang(zh) .ide-home .ide-display, :lang(zh-Hant) .ide-home .ide-display, :lang(ja) .ide-home .ide-display,
+:lang(zh) .ide-final-title, :lang(zh-Hant) .ide-final-title {
+  font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei Light', 'Microsoft YaHei', var(--font-interface), sans-serif;
+  font-weight: 300; letter-spacing: 0.02em;
+}
+
+/* Hero：左对齐笔记页，不再居中海报 */
+.ide-hero { padding-top: calc(72px + 56px); background: var(--oat); }
+.ide-hero-copy { text-align: start; }
+.ide-badges { justify-content: flex-start; gap: 0; }
+.ide-pill { height: auto; padding: 0; border: 0; border-radius: 0; background: none; font-size: 13.5px; color: var(--g-ink-3); }
+.ide-pill + .ide-pill::before { content: '·'; margin-inline: 10px; color: var(--g-ink-3); }
+.ide-pill-accent { font-family: inherit; font-size: 13.5px; color: var(--pen); font-weight: 500; }
+.ide-pill-accent:hover { text-decoration: underline; text-underline-offset: 4px; }
+.ide-brand { margin-top: 28px; font-size: 14px; color: var(--g-ink-3); font-weight: 500; letter-spacing: 0; }
+.ide-h1 { margin-top: 6px; font-size: clamp(44px, 6.2vw, 88px); line-height: 1.02; letter-spacing: -0.02em; max-width: 14ch; }
+:lang(zh) .ide-h1, :lang(zh-Hant) .ide-h1, :lang(ja) .ide-h1 { font-size: clamp(44px, 5.6vw, 76px); line-height: 1.12; }
+.ide-tagline { margin-top: 14px; font-size: clamp(22px, 2.3vw, 30px); font-style: normal; color: var(--g-ink); }
+.ide-hl { background: linear-gradient(transparent 12%, var(--marker) 12%, var(--marker) 88%, transparent 88%); color: inherit; padding: 0 0.18em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.ide-lead { margin: 22px 0 0; max-width: 36em; font-size: 17px; line-height: 1.6; color: var(--g-ink-2); }
+.ide-ctas { justify-content: flex-start; margin-top: 28px; gap: 10px; }
+.ide-btn { min-height: 44px; padding: 0 20px; border-radius: 999px; font-size: 15px; font-weight: 500; }
+.ide-btn-primary { background: var(--pen); color: #fff; }
+.ide-btn-primary:hover { background: #17302a; }
+.ide-btn-ghost { background: transparent; color: var(--g-ink); border: 1px solid var(--hair); }
+.ide-btn-ghost:hover { border-color: var(--g-ink-3); background: var(--note); }
+.ide-btn-count { border-inline-start-color: var(--hair); font-family: inherit; font-variant-numeric: tabular-nums; }
+.ide-meta { margin-top: 16px; font-size: 13px; color: var(--g-ink-3); }
+
+/* 真实界面 = 一张抬起的白便签：发丝线、12px 圆角、几乎无阴影；去掉假窗口栏，区域标注改为图下一行小字 */
+.ide-stage { margin-top: 56px; }
+.ide-window { border-radius: 12px; border: 1px solid var(--hair); background: var(--note); box-shadow: 0 1px 2px rgba(71, 67, 42, 0.05); }
+.ide-window-bar { display: none; }
+.ide-zones { position: static; display: flex; gap: 22px; height: auto; margin-top: 14px; order: 2; }
+.ide-stage { display: flex; flex-direction: column; }
+.ide-zones li { position: static; height: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 13px; font-weight: 400; color: var(--g-ink-3); }
+.ide-zones li span { width: auto; height: auto; background: none; color: var(--g-ink); font-family: var(--display); font-size: 15px; border-radius: 0; }
+.ide-play { background: rgba(41, 41, 41, 0.86); color: #fff; backdrop-filter: none; box-shadow: 0 10px 30px -14px rgba(41, 41, 41, 0.5); }
+.ide-play-icon { background: #fff; color: var(--g-ink); }
+
+/* 事实条 → 一行笔记，发丝线分隔；只有「本机」被手绘圈住 */
+.ide-facts { margin-top: 56px; border-block: 1px solid var(--hair-soft); grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.ide-facts > div { text-align: start; padding: 20px 20px 20px 0; }
+.ide-facts > div + div { border-inline-start: 1px solid var(--hair-soft); padding-inline-start: 20px; }
+.ide-facts dd { position: relative; align-self: flex-start; font-size: 26px; line-height: 1.2; font-family: var(--display); color: var(--g-ink); }
+:lang(zh) .ide-facts dd, :lang(zh-Hant) .ide-facts dd { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; font-weight: 300; }
+.ide-facts dt { font-size: 13px; color: var(--g-ink-3); line-height: 1.45; }
+.ide-ring { position: absolute; inset: -12px -20px -10px -18px; width: calc(100% + 38px); height: calc(100% + 22px); overflow: visible; pointer-events: none; }
+.ide-ring path { fill: none; stroke: var(--pen); stroke-width: 1.8; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+@media (max-width: 640px) { .ide-facts > div + div { padding-inline-start: 0; } }
+
+/* 区块：单列笔记；眉题是一行小字，不是等宽大写 */
+.ide-section { padding-block: 112px; }
+.ide-eyebrow { font-family: inherit; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--g-ink-3); }
+.ide-h2 { font-size: clamp(32px, 3.6vw, 48px); line-height: 1.12; margin-top: 10px; }
+:lang(zh) .ide-h2, :lang(zh-Hant) .ide-h2, :lang(ja) .ide-h2 { font-size: clamp(30px, 3.2vw, 42px); line-height: 1.3; }
+.ide-h3 { font-size: clamp(24px, 2.4vw, 32px); }
+.ide-body { font-size: 17px; line-height: 1.65; color: var(--g-ink-2); }
+
+/* 为什么是 IDE：两列文字清单，不填色块；对话框一列划掉、灰墨 */
+.ide-compare { gap: 0 56px; margin-top: 40px; border-top: 1px solid var(--hair-soft); }
+.ide-compare-col { border-radius: 0; padding: 22px 0 0; background: none !important; }
+.ide-compare-col h3 { font-family: inherit; font-size: 14px; letter-spacing: 0; text-transform: none; font-weight: 600; }
+.ide-compare-col ul { gap: 0; margin-top: 8px; }
+.ide-compare-col li { padding-block: 14px; border-bottom: 1px solid var(--hair-soft); font-size: 17px; }
+.ide-compare-col.is-chat, .ide-compare-col.is-chat h3 { color: var(--g-ink-3); }
+.ide-compare-col.is-chat li { text-decoration-color: rgba(71, 67, 42, 0.45); }
+.ide-compare-col.is-ide { color: var(--g-ink); }
+.ide-compare-col.is-ide h3 { color: var(--g-ink); }
+.ide-compare-col.is-ide svg { color: var(--pen); }
+
+/* 三件事：截图是白便签 */
+.ide-pillars { padding-top: 24px; }
+.ide-row { margin-top: 80px; gap: 56px; }
+.ide-row-num { font-family: var(--display); font-size: 18px; color: var(--g-ink-3); }
+.ide-shot { border-radius: 12px; border: 1px solid var(--hair); box-shadow: 0 1px 2px rgba(71, 67, 42, 0.05); }
+
+/* 视频：不再整段灰底，发丝线分隔 */
+.ide-videos { background: var(--oat); border-block: 1px solid var(--hair-soft); }
+.ide-episode-media { border-radius: 10px; border-color: var(--hair-soft); }
+.ide-episode-meta { font-family: inherit; color: var(--g-ink-3); }
+
+/* 开源：不再整幅深色；仓库是一张白便签，命令行在内凹井里 */
+.ide-open { background: var(--oat); color: var(--g-ink); border-bottom: 1px solid var(--hair-soft); }
+.ide-open .ide-h2 { color: var(--g-ink); }
+.ide-open .ide-eyebrow { color: var(--g-ink-3); }
+.ide-open .ide-body { color: var(--g-ink-2); }
+.ide-btn-light { background: var(--pen); color: #fff; }
+.ide-btn-light:hover { background: #17302a; }
+.ide-btn-outline-light { border-color: var(--hair); color: var(--g-ink); }
+.ide-btn-outline-light:hover { border-color: var(--g-ink-3); }
+.ide-repo { background: var(--note); border: 1px solid var(--hair); border-radius: 12px; }
+.ide-repo:hover { border-color: var(--g-ink-3); }
+.ide-repo-name { color: var(--g-ink); }
+.ide-repo-stats { color: var(--g-ink-3); }
+.ide-repo-term { background: var(--oat-sunken); border-radius: 8px; }
+.ide-repo-term-label { color: var(--g-ink-3); }
+.ide-repo-term code { color: var(--g-ink); }
+
+/* 更新日志：笔记行 */
+.ide-log { border-top-color: var(--hair-soft); }
+.ide-log li + li { border-inline-start-color: var(--hair-soft); }
+.ide-log-v { font-family: inherit; color: var(--g-ink-3); font-variant-numeric: tabular-nums; }
+
+/* 沿用的文章与定价区块：燕麦纸底、发丝线 */
+.ide-legacy > section { background: var(--oat) !important; }
+.ide-legacy > section + section { border-top-color: var(--hair-soft); }
+.ide-legacy h2.font-display { font-weight: 400; }
+:lang(zh) .ide-legacy h2.font-display { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; font-weight: 300; }
+
+/* 收尾：不装进卡片；第二行下面一笔手绘波浪（该屏唯一手迹） */
+.ide-final-wrap { padding-block: 72px 120px; }
+.ide-final { background: none; border: 0; border-radius: 0; padding: 40px 0; text-align: start; }
+.ide-final .ide-ctas { justify-content: flex-start; }
+.ide-final-title { font-size: clamp(34px, 4.6vw, 64px); line-height: 1.15; }
+.ide-final-title em {
+  font-style: normal; color: var(--g-ink); padding-bottom: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9c30-7 52 4 84-1s48-6 80-1 54 5 80-1 34-2 50 0' fill='none' stroke='%231f3b34' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") bottom / 100% 12px no-repeat;
+}
+@media (prefers-reduced-motion: reduce) { .ide-btn { transition: none; } }
