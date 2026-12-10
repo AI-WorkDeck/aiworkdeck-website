@@ -276,3 +276,164 @@
 
 /* 手机首屏：导语收小一档，让真实界面更早露出 */
 @media (max-width: 640px) { .ide-lead { margin-top: 20px; font-size: 15px; line-height: 1.65; } .ide-ctas { margin-top: 26px; } .ide-meta { margin-top: 14px; } }
+
+/* ════════════════════════════════════════════════════════════════════════
+ * 改版候选 D4 · 一份排好的文书（inspired by iA Writer；stringers design-md/ia-writer）
+ * 草稿，未经用户选定。只覆盖首页与首页导航/页脚（:has(.ide-home)）；功能、路由、文案不变。
+ * 冷灰白纸、一套等宽西文（系统等宽栈，不加载网络字体）+ 苹方；标题只比正文大一点，# 标记悬挂在版心左外。
+ * 全页唯一的彩色是一根 2px「光标」竖条，表示「你在这儿」（项目覆盖：品牌松绿替代原卡的光标蓝）。
+ * 没有卡片、没有色块、没有图标阵列；层级只靠墨色深浅、两三档字号与留白。
+ * ════════════════════════════════════════════════════════════════════════ */
+.site-shell:has(.ide-home) {
+  --w-paper: #f5f6f6; --w-bar: #ecedee; --w-key: #ffffff; --w-hair: #dddfe1;
+  --w-ink: #1a1a1a; --w-ink-2: #62676b; --w-fade: #a9adb1; --w-cursor: #2f7a63;
+  --w-mono: ui-monospace, 'SF Mono', 'IBM Plex Mono', Menlo, Consolas, monospace;
+  --paper: var(--w-paper); --background: var(--w-paper);
+  background: var(--w-paper);
+}
+.site-shell:has(.ide-home) [data-site-header] { background: rgba(245, 246, 246, 0.94); border-bottom-color: var(--w-hair); }
+.site-shell:has(.ide-home) footer { background: var(--w-paper); border-top-color: var(--w-hair); }
+
+.ide-home {
+  --paper-2: var(--w-bar); --card: var(--w-key); --line: var(--w-hair);
+  --gold: var(--w-hair); --gold-ink: var(--w-ink-2); --accent: var(--w-ink);
+  --ink: var(--w-ink); --ink-body: var(--w-ink); --ink-muted: var(--w-ink-2);
+  --display: var(--w-mono);
+  background: var(--w-paper); color: var(--w-ink);
+}
+/* 一套字：西文等宽，中日文回落苹方（天然等宽，不加字距）；不用斜体 */
+.ide-home .ide-display, .ide-final-title { font-family: var(--w-mono), 'PingFang SC', 'Microsoft YaHei', sans-serif !important; font-weight: 600 !important; letter-spacing: -0.02em; font-style: normal !important; color: var(--w-ink); }
+:lang(zh) .ide-home .ide-display, :lang(zh-Hant) .ide-home .ide-display, :lang(ja) .ide-home .ide-display, :lang(zh) .ide-final-title { letter-spacing: 0; }
+.ide-home .ide-body, .ide-home .ide-lead, .ide-home .ide-compare-col li { font-family: var(--w-mono), 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+:lang(zh) .ide-home :is(.ide-body, .ide-lead, .ide-compare-col li) { font-family: 'PingFang SC', 'Microsoft YaHei', var(--font-interface), sans-serif; }
+
+/* 版心：文字窄栏、左对齐；图片放宽 */
+.ide-wrap { max-width: 1120px; }
+.ide-hero { padding-top: calc(72px + 72px); background: var(--w-paper); }
+.ide-hero-copy { text-align: start; max-width: 860px; margin-inline: auto; padding-inline-start: 84px; }
+@media (max-width: 760px) { .ide-hero-copy { padding-inline-start: 40px; } }
+.ide-badges { justify-content: flex-start; gap: 0; }
+.ide-pill { height: auto; padding: 0; border: 0; border-radius: 0; background: none; font-family: var(--w-mono); font-size: 12.5px; color: var(--w-ink-2); }
+:lang(zh) .ide-pill { font-family: inherit; }
+.ide-pill + .ide-pill::before { content: '·'; margin-inline: 10px; color: var(--w-fade); }
+.ide-pill-accent { color: var(--w-ink); }
+.ide-pill-accent:hover { text-decoration: underline; text-underline-offset: 4px; }
+.ide-brand { margin-top: 34px; font-family: var(--w-mono); font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--w-ink-2); }
+/* 悬挂的 #：标题文字与正文左缘对齐，标记挂在左外，用 fade 色 */
+.ide-h1, .ide-h2, .ide-h3 { position: relative; }
+.ide-h1::before, .ide-h2::before, .ide-h3::before { position: absolute; inset-inline-end: 100%; padding-inline-end: 0.5em; color: var(--w-fade); font-weight: 400; font-family: var(--w-mono); }
+.ide-h1::before { content: '#'; }
+.ide-h2::before { content: '##'; }
+.ide-h3::before { content: '###'; font-size: 0.8em; top: 0.12em; }
+.ide-h1 { margin-top: 8px; font-size: clamp(36px, 4.4vw, 60px); line-height: 1.12; max-width: none; text-wrap: balance; }
+:lang(zh) .ide-h1, :lang(zh-Hant) .ide-h1 { font-size: clamp(40px, 4.4vw, 60px); }
+/* 光标：全页唯一的彩色，一根 2px 竖条，只出现在首屏标题末尾 */
+.ide-h1::after { content: ''; display: inline-block; width: 3px; height: 0.86em; margin-inline-start: 0.14em; vertical-align: -0.08em; background: var(--w-cursor); }
+.ide-tagline { margin-top: 18px; font-size: clamp(19px, 1.8vw, 24px) !important; line-height: 1.45; font-weight: 500 !important; color: var(--w-ink); }
+.ide-lead { margin: 18px 0 0; max-width: 40em; font-size: 16px; line-height: 1.75; color: var(--w-ink-2); }
+.ide-ctas { justify-content: flex-start; margin-top: 30px; gap: 10px; }
+/* 按钮 = 键帽：墨色底白字，或白键帽 + 发丝线 */
+.ide-btn { min-height: 44px; padding: 0 18px; border-radius: 6px; font-size: 14.5px; font-weight: 500; }
+.ide-btn-primary { background: var(--w-ink); color: var(--w-paper); }
+.ide-btn-primary:hover { background: #333; }
+.ide-btn-ghost { background: var(--w-key); color: var(--w-ink); border: 1px solid var(--w-hair); box-shadow: 0 1px 0 var(--w-hair); }
+.ide-btn-ghost:hover { border-color: var(--w-fade); }
+.ide-btn-count { border-inline-start-color: var(--w-hair); font-family: var(--w-mono); color: var(--w-ink-2); }
+.ide-btn:focus-visible { outline-color: var(--w-cursor); }
+.ide-meta { font-family: var(--w-mono); font-size: 12.5px; color: var(--w-ink-2); }
+:lang(zh) .ide-meta { font-family: inherit; }
+
+/* 真实界面：纸上一张图，只有发丝线；区域标注改为图下一行等宽小字 */
+.ide-stage { margin-top: 64px; display: flex; flex-direction: column; }
+.ide-window { border-radius: 6px; border: 1px solid var(--w-hair); background: var(--w-key); box-shadow: none; }
+.ide-window-bar { display: none; }
+.ide-zones { position: static; order: 2; display: flex; gap: 26px; height: auto; margin-top: 12px; }
+.ide-zones li { position: static !important; height: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 12.5px; font-weight: 400; color: var(--w-ink-2); }
+.ide-zones li span { width: auto; height: auto; background: none; color: var(--w-fade); font-family: var(--w-mono); font-size: 12.5px; border-radius: 0; }
+.ide-zones li span::after { content: '.'; }
+.ide-play { border-radius: 6px; background: rgba(26, 26, 26, 0.88); backdrop-filter: none; box-shadow: none; }
+.ide-play-icon { border-radius: 4px; background: var(--w-paper); color: var(--w-ink); }
+
+/* 事实 → 统计行：数字墨色、说明低一档，间隔号分段，右侧不加装饰 */
+.ide-facts { display: flex; flex-wrap: wrap; gap: 6px 0; margin-top: 28px; border: 0; border-top: 1px solid var(--w-hair); padding-top: 16px; }
+.ide-facts > div { flex-direction: row; align-items: baseline; gap: 6px; padding: 0; border: 0 !important; text-align: start; }
+.ide-facts > div + div::before { content: '·'; margin-inline: 14px; color: var(--w-fade); }
+.ide-facts dd { order: 0; font-family: var(--w-mono); font-size: 13.5px; font-weight: 600; line-height: 1.6; color: var(--w-ink); }
+.ide-facts dt { order: 1; margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--w-ink-2); }
+:lang(zh) .ide-facts dd { font-family: inherit; }
+
+/* 区块：文字窄栏 + 悬挂标记；眉题是一行低墨色小字 */
+.ide-section { padding-block: 104px; }
+.ide-section > .ide-wrap > :is(.ide-eyebrow, .ide-h2, .ide-body, .ide-note, .ide-compare), .ide-section-head, .ide-open-grid > div:first-child {
+  max-width: 860px; margin-inline: auto; padding-inline-start: 84px; box-sizing: border-box;
+}
+.ide-section > .ide-wrap > .ide-compare { margin-top: 32px; }
+@media (max-width: 760px) {
+  .ide-section > .ide-wrap > :is(.ide-eyebrow, .ide-h2, .ide-body, .ide-note, .ide-compare), .ide-section-head, .ide-open-grid > div:first-child { padding-inline-start: 40px; }
+}
+.ide-eyebrow { font-family: var(--w-mono); font-size: 12.5px; letter-spacing: 0; text-transform: none; color: var(--w-ink-2); }
+:lang(zh) .ide-eyebrow { font-family: inherit; }
+.ide-h2 { margin-top: 10px; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.3; max-width: none; }
+:lang(zh) .ide-h2, :lang(zh-Hant) .ide-h2 { font-size: clamp(24px, 2.4vw, 32px); }
+.ide-h3 { font-size: clamp(19px, 1.6vw, 22px); line-height: 1.35; margin-top: 8px; }
+.ide-body { font-size: 16px; line-height: 1.8; color: var(--w-ink); }
+.ide-note { font-family: var(--w-mono); font-size: 13px; color: var(--w-ink-2); }
+:lang(zh) .ide-note { font-family: inherit; }
+
+/* 对照：两列纯文字清单，Markdown 列表记号；对话框一列低墨色并划掉 */
+.ide-compare { gap: 0 48px; }
+.ide-compare-col { border-radius: 0; padding: 0; background: none !important; }
+.ide-compare-col h3 { font-family: var(--w-mono); font-size: 13px; letter-spacing: 0; text-transform: none; font-weight: 600; }
+.ide-compare-col ul { margin-top: 10px; gap: 8px; }
+.ide-compare-col li { font-size: 15.5px; }
+.ide-compare-col li svg { display: none; }
+.ide-compare-col li::before { content: '-'; color: var(--w-fade); font-family: var(--w-mono); }
+.ide-compare-col.is-chat, .ide-compare-col.is-chat h3 { color: var(--w-ink-2); }
+.ide-compare-col.is-chat li { text-decoration-color: var(--w-fade); }
+.ide-compare-col.is-ide, .ide-compare-col.is-ide h3 { color: var(--w-ink); }
+
+/* 三件事：编号用等宽 01.，截图只有发丝线 */
+.ide-pillars { padding-top: 16px; }
+.ide-row { margin-top: 72px; gap: 56px; }
+.ide-row-num { font-family: var(--w-mono); font-size: 13px; color: var(--w-fade); }
+.ide-row-num::after { content: '.'; }
+.ide-shot { border-radius: 6px; border: 1px solid var(--w-hair); box-shadow: none; background: var(--w-key); }
+
+.ide-videos { background: var(--w-paper); border-block: 1px solid var(--w-hair); }
+.ide-episode-media { border-radius: 6px; border-color: var(--w-hair); }
+.ide-episode-meta { font-family: var(--w-mono); color: var(--w-ink-2); }
+.ide-episode-title { font-weight: 500; }
+.ide-text-link { color: var(--w-ink); font-weight: 500; font-family: var(--w-mono); font-size: 14px; }
+:lang(zh) .ide-text-link { font-family: inherit; }
+
+/* 开源：不再整幅深色；命令行是全页唯一的「代码块」 */
+.ide-open { background: var(--w-paper); color: var(--w-ink); border-bottom: 1px solid var(--w-hair); }
+.ide-open-grid { grid-template-columns: 1fr; gap: 28px; }
+.ide-open .ide-h2 { color: var(--w-ink); font-size: clamp(24px, 2.4vw, 32px); max-width: none; }
+.ide-open .ide-eyebrow { color: var(--w-ink-2); }
+.ide-open .ide-body { color: var(--w-ink); }
+.ide-btn-light { background: var(--w-ink); color: var(--w-paper); }
+.ide-btn-light:hover { background: #333; }
+.ide-btn-outline-light { background: var(--w-key); border-color: var(--w-hair); color: var(--w-ink); }
+.ide-repo { max-width: 860px; margin-inline: auto; width: 100%; padding: 0 0 0 84px; background: none; border: 0; border-radius: 0; gap: 12px; }
+.ide-repo-name { color: var(--w-ink); font-size: 14px; }
+.ide-repo-stats { color: var(--w-ink-2); font-family: var(--w-mono); font-size: 13px; }
+.ide-repo-term { border-radius: 6px; background: var(--w-bar); }
+.ide-repo-term-label { color: var(--w-ink-2); }
+.ide-repo-term code { color: var(--w-ink); }
+@media (max-width: 760px) { .ide-repo { padding-inline-start: 40px; } }
+
+.ide-log { border-top-color: var(--w-hair); }
+.ide-log li + li { border-inline-start-color: var(--w-hair); }
+.ide-log-v { font-family: var(--w-mono); color: var(--w-ink-2); }
+
+.ide-legacy > section { background: var(--w-paper) !important; border-color: var(--w-hair) !important; }
+.ide-legacy h2.font-display { font-family: var(--w-mono), 'PingFang SC', sans-serif; font-weight: 600; letter-spacing: -0.02em; }
+
+/* 收尾：两行字，第二行低一档墨色；不装卡片 */
+.ide-final-wrap { padding-block: 56px 120px; }
+.ide-final { background: none; border: 0; border-radius: 0; text-align: start; max-width: 860px; margin-inline: auto; padding: 24px 0 24px 84px; }
+.ide-final .ide-ctas { justify-content: flex-start; }
+.ide-final-title { font-size: clamp(26px, 3vw, 40px); line-height: 1.4; }
+.ide-final-title em { color: var(--w-ink-2); }
+@media (max-width: 760px) { .ide-final { padding-inline-start: 0; } }
