@@ -25,7 +25,7 @@ export function SkillCard({ lang, dict, skill: rawSkill, author }: SkillCardProp
     const authorName = localizeDisplayName(author, lang);
     return (
         <Link href={`/${lang}/skills/${skill.id}`} className="block group h-full">
-            <article className="relative h-full bg-white/65 backdrop-blur-xl border border-neutral-gray-light/90 rounded-xl p-6 flex flex-col overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-king-forest/25 hover:shadow-[0_18px_40px_-18px_rgba(18,58,38,0.25)]">
+            <article className="gs-card relative h-full bg-white/65 backdrop-blur-xl border border-neutral-gray-light/90 rounded-xl p-6 flex flex-col overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-king-forest/25 hover:shadow-[0_18px_40px_-18px_rgba(18,58,38,0.25)]">
                 {/* hover 时顶部浮起一条品牌色细线 */}
                 <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-king-forest/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
