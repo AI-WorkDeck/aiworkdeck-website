@@ -265,7 +265,7 @@ body:has(.gx) [data-site-header] a[href*="github.com/AI-WorkDeck"] {
 }
 .gx-tour[data-step="0"] .gx-tour-img { transform: translate(0%, -6%) scale(2.05); }
 .gx-tour[data-step="1"] .gx-tour-img { transform: translate(-30%, -70%) scale(1.7); }
-.gx-tour[data-step="2"] .gx-tour-img { transform: translate(-230%, -89%) scale(3.3); }
+.gx-tour[data-step="2"] .gx-tour-img { transform: translate(-82%, -45%) scale(1.82); }
 
 .gx-tour-captions { position: absolute; inset: 24px; display: grid; pointer-events: none; }
 .gx-tour-caption {
@@ -372,7 +372,7 @@ body:has(.gx) :is(:lang(zh), :lang(zh-Hant), :lang(ja)) .ide-legacy h2.font-disp
   .gx-tour[data-step="-1"] .gx-tour-img { transform: translate(-30%, 0) scale(1); }
   .gx-tour[data-step="0"] .gx-tour-img { transform: translate(0%, -4%) scale(1.3); }
   .gx-tour[data-step="1"] .gx-tour-img { transform: translate(-30%, -26%) scale(1.35); }
-  .gx-tour[data-step="2"] .gx-tour-img { transform: translate(-96%, -14%) scale(1.3); }
+  .gx-tour[data-step="2"] .gx-tour-img { transform: translate(-140%, -20%) scale(1.9); }
 }
 @media (max-width: 760px) {
   .gx-hero { padding-top: 112px; }
