@@ -33,6 +33,9 @@
 
 /* ── 页脚：透明 + 发丝线 ── */
 .site-shell footer.site-footer { background: transparent; border-top: 0.5px solid rgba(17, 17, 20, 0.1); }
+/* 页脚也要定位：main 是带 isolation 的定位层，短页面（404、登录）上它 760px 的光场会伸进页脚并盖在页脚上面，
+   把页脚上半截洗白。页脚定位后按文档顺序画在 main 之上，光场仍从透明页脚后面透出来 */
+.site-shell footer.site-footer { position: relative; }
 
 /* ── 页头（PageHero）：横格纸退场，换成光场 + 无衬线大标题 ── */
 .site-shell .page-hero { background: transparent; border-bottom: 0; isolation: isolate; }
