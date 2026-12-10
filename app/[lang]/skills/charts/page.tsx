@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { pageAlternates } from '@/lib/page-metadata';
 import { cn } from '@/lib/utils';
 import { MIN_SHOWN_INSTALLS } from '@/lib/store-plugins';
+import { plural } from '@/lib/plural';
 
 /**
  * Skill 榜单页（dev-board#301）：免费/收费/创作者/收益四榜齐发。
@@ -116,10 +117,10 @@ export default async function ChartsPage({
                                         </span>
                                     </Link>
                                     <span className="text-right font-mono text-[13px] text-neutral-gray-medium whitespace-nowrap">
-                                        {(t.worksCount as string).replace('{n}', String(row.works))}
+                                        {plural(lang, row.works, t.worksCount)}
                                         {row.installs >= MIN_SHOWN_INSTALLS && <>
                                             <span className="mx-1.5 text-neutral-gray-light">·</span>
-                                            {(t.installsCount as string).replace('{n}', String(row.installs))}
+                                            {plural(lang, row.installs, t.installsCount)}
                                         </>}
                                     </span>
                                 </Row>

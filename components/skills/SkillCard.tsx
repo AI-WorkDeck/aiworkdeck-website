@@ -6,6 +6,7 @@ import { categoryLabel } from '@/lib/skill-categories';
 import { localizeSkill, localizeDisplayName } from '@/lib/skill-en';
 import { CategoryIcon } from '@/components/skills/CategoryIcon';
 import { PublicUser } from '@/lib/users';
+import { plural } from '@/lib/plural';
 
 interface SkillCardProps {
     lang: Locale;
@@ -71,7 +72,7 @@ export function SkillCard({ lang, dict, skill: rawSkill, author }: SkillCardProp
                     <span className="truncate">{authorName}</span>
                     <span className="flex items-center gap-1.5 flex-shrink-0">
                         <Download className="w-3.5 h-3.5" strokeWidth={1.75} />
-                        {skill.downloads} {t.downloads}
+                        {skill.downloads} {plural(lang, skill.downloads, t.downloads)}
                     </span>
                 </footer>
             </article>

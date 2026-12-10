@@ -11,6 +11,7 @@ import { BuyButton } from '@/components/purchase/BuyButton';
 import { formatPrice } from '@/lib/price';
 import { pageAlternates } from '@/lib/page-metadata';
 import { PluginMarketTags } from '@/components/plugins/PluginMarketTags';
+import { plural } from '@/lib/plural';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,8 +63,8 @@ export default async function PluginDetailPage({ params }: { params: Promise<{ l
                         </section>
                     )}
                     <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-neutral-gray-medium">
-                        {p.tools.length > 0 && <span className="inline-flex items-center gap-1"><Wrench className="h-3.5 w-3.5" strokeWidth={1.75} />{p.tools.length} {t.toolsSuffix}</span>}
-                        {p.downloads >= MIN_SHOWN_INSTALLS && <span className="inline-flex items-center gap-1"><Download className="h-3.5 w-3.5" strokeWidth={1.75} />{p.downloads} {t.installsSuffix}</span>}
+                        {p.tools.length > 0 && <span className="inline-flex items-center gap-1"><Wrench className="h-3.5 w-3.5" strokeWidth={1.75} />{p.tools.length} {plural(lang, p.tools.length, t.toolsSuffix)}</span>}
+                        {p.downloads >= MIN_SHOWN_INSTALLS && <span className="inline-flex items-center gap-1"><Download className="h-3.5 w-3.5" strokeWidth={1.75} />{p.downloads} {plural(lang, p.downloads, t.installsSuffix)}</span>}
                         {p.publishedAt && <span>{new Date(p.publishedAt).toLocaleDateString(LOCALE_META[lang].bcp47)}</span>}
                     </p>
                     <section className="mt-7 rounded-lg bg-neutral-gray-pale/70 p-4">

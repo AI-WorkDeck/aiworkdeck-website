@@ -92,7 +92,17 @@ function checkNoHanInNode(node, locale, keyPath, errors) {
     }
 }
 
+// 计数文案的单复数对象（lib/plural.ts）：只含 CLDR 复数类别且必须有 other，按一个字符串叶子比对；
+// 各语言可以按自己的复数规则给出不同的类别，或者（中日韩等）直接用字符串。
+const PLURAL_CATEGORIES = new Set(['zero', 'one', 'two', 'few', 'many', 'other']);
+function isPluralLeaf(node) {
+    return !!node && typeof node === 'object' && !Array.isArray(node) && typeof node.other === 'string' &&
+        Object.entries(node).every(([k, v]) => PLURAL_CATEGORIES.has(k) && typeof v === 'string');
+}
+
 function compareStructureAndPlaceholders(zhNode, enNode, keyPath, errors) {
+    if (isPluralLeaf(zhNode)) zhNode = zhNode.other;
+    if (isPluralLeaf(enNode)) enNode = enNode.other;
     const zhType = Array.isArray(zhNode) ? 'array' : typeof zhNode;
     const enType = Array.isArray(enNode) ? 'array' : typeof enNode;
     if (zhType !== enType || (zhNode === null) !== (enNode === null)) {
@@ -197,6 +207,14 @@ function validateAdditionalDictionary(baseNode, targetNode, locale, keyPath, req
         return;
     }
 
+    if (isPluralLeaf(baseNode)) baseNode = baseNode.other;
+    if (isPluralLeaf(targetNode)) {
+        // 每个复数形式都按普通字符串校验（占位符、汉字）
+        for (const [k, form] of Object.entries(targetNode)) {
+            validateAdditionalDictionary(baseNode, form, locale, `${keyPath}.${k}`, requireFullParity, errors);
+        }
+        return;
+    }
     const baseType = Array.isArray(baseNode) ? 'array' : typeof baseNode;
     const targetType = Array.isArray(targetNode) ? 'array' : typeof targetNode;
     if (baseType !== targetType || (baseNode === null) !== (targetNode === null)) {

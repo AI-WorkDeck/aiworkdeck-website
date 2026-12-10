@@ -25,6 +25,7 @@ import { ProfileEditor } from './ResumeSections';
 import { CommentsSection } from './CommentsSection';
 import { SchoolLogo } from '@/components/user/SchoolLogo';
 import { isPrivatePlugin } from '@/lib/private-plugins';
+import { plural } from '@/lib/plural';
 
 /** 徽章图标映射（DESIGN.md 红线：lucide 线性图标，禁 emoji） */
 const BADGE_ICONS: Record<BadgeId, typeof Medal> = {
@@ -140,9 +141,9 @@ export default async function ContributorPage({
     const hasWork = skills.length > 0 || pluginIds.size > 0;
 
     const stats = [
-        { icon: Package, value: skills.length, label: t.statSkills },
-        { icon: null, value: totalDownloads, label: t.downloads },
-        { icon: Puzzle, value: pluginIds.size, label: t.statPlugins },
+        { icon: Package, value: skills.length, label: plural(lang, skills.length, t.statSkills) },
+        { icon: null, value: totalDownloads, label: plural(lang, totalDownloads, t.downloads) },
+        { icon: Puzzle, value: pluginIds.size, label: plural(lang, pluginIds.size, t.statPlugins) },
     ];
 
     // 主页联动（dev-board#318）：TA 在社区发的帖子，空则整节不渲染

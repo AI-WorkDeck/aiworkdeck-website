@@ -20,6 +20,7 @@ import { pageAlternates } from '@/lib/page-metadata';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { PageHero } from '@/components/layout/PageHero';
 import { skillJsonLd } from '@/lib/structured-data';
+import { plural } from '@/lib/plural';
 
 export const dynamic = 'force-dynamic';
 
@@ -147,7 +148,7 @@ export default async function SkillDetailPage({
                                 )}
                                 <span className="flex items-center gap-1">
                                     <Download className="w-4 h-4" />
-                                    {skill.downloads} {t.downloads}
+                                    {skill.downloads} {plural(lang, skill.downloads, t.downloads)}
                                 </span>
                                 <span>
                                     {t.updated} {formatDate(skill.updatedAt, lang)}

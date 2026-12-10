@@ -14,6 +14,7 @@ import { formatPrice } from '@/lib/price';
 import { MarketplaceHero } from '../MarketplaceHero';
 import { PluginMarketTags } from '@/components/plugins/PluginMarketTags';
 import { pageAlternates } from '@/lib/page-metadata';
+import { plural } from '@/lib/plural';
 
 export const dynamic = 'force-dynamic';
 
@@ -98,7 +99,7 @@ export default async function MarketplacePluginsPage({ params }: { params: Promi
                     {p.tools.length > 0 && (
                         <span className="inline-flex items-center gap-1">
                             <Wrench className="h-3.5 w-3.5" strokeWidth={1.75} />
-                            {p.tools.length} {t.toolsSuffix}
+                            {p.tools.length} {plural(lang, p.tools.length, t.toolsSuffix)}
                         </span>
                     )}
                     {p.permissions.map((perm, j) => (
@@ -113,7 +114,7 @@ export default async function MarketplacePluginsPage({ params }: { params: Promi
                     {p.downloads >= MIN_SHOWN_INSTALLS && (
                         <>
                             <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
-                            {p.downloads} {t.installsSuffix}
+                            {p.downloads} {plural(lang, p.downloads, t.installsSuffix)}
                         </>
                     )}
                     {p.publishedAt && (
