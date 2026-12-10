@@ -6,11 +6,13 @@ import '../website-design.css';
 import '../workspace-tour.css';
 import '../ide-home.css';
 import '../glass-home.css';
+import '../glass-site.css';
 import { i18n, isLocale, LOCALE_META, type Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import { Suspense } from 'react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import { SiteMotion } from '@/components/layout/SiteMotion';
 import { FeatureRequestWidget } from '@/components/FeatureRequestWidget';
 import { siteConfig } from '@/lib/site-config';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -132,6 +134,7 @@ export default async function RootLayout({
             {children}
           </main>
           <Footer lang={lang} dict={dict} />
+          <SiteMotion />
         </div>
         {/* 全站悬浮「提交需求」按钮（admin 下组件自行隐藏）。
             Suspense 是 useSearchParams 的硬要求：不包会让整棵静态页树退回 CSR。 */}
