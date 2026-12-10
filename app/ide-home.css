@@ -419,3 +419,6 @@
 .ide-final { border-radius: 0; background: none; border: 0; border-top: 4px solid var(--n-black); border-bottom: 1px solid var(--n-black); padding: 64px 0; }
 .ide-final-title { font-size: clamp(34px, 4.4vw, 60px); line-height: 1.18; }
 .ide-final-title em { color: var(--voice); font-style: normal; }
+/* D2 修正：去掉与开源/版本行叠加的大写品牌眉题（导航已有标志）；栏线与 hero 版心同宽 */
+.ide-home .ide-brand { display: none; }
+@media (min-width: 1100px) { .ide-home .ide-section > .ide-wrap { max-width: 1264px; width: calc(100% - 80px); padding-inline: 0; } }
