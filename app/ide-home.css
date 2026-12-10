@@ -407,3 +407,8 @@
 .ide-final { border-radius: 16px; background: var(--c-s1); border: 1px solid var(--c-hair-2); }
 .ide-final-title { font-size: clamp(32px, 4.4vw, 60px); line-height: 1.12; }
 .ide-final-title em { color: var(--c-ink-2); font-style: normal; }
+/* D3 修正：导航主按钮在暗底上用薄荷（原为松墨底+暗字，看不清）；标志在暗底上反白（草稿用滤镜，定稿需反白版标志文件）；
+ * 去掉与开源/版本行叠加的品牌眉题（导航已有标志）。 */
+.site-shell:has(.ide-home) [data-site-header], .site-shell:has(.ide-home) footer { --pine: var(--c-accent); --pine-deep: var(--c-accent-ink); --paper: #0e1412; }
+.site-shell:has(.ide-home) [data-site-header] img[src="/logo.png"], .site-shell:has(.ide-home) footer img[src="/logo.png"] { filter: brightness(0) invert(0.93); }
+.ide-home .ide-brand { display: none; }
