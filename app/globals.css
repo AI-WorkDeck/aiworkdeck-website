@@ -55,6 +55,34 @@
   --foreground: var(--neutral-gray-dark);
 }
 
+/* 首页玻璃展示配色（app/glass-home.css 用；raw-colour ratchet 要求色值收口在本文件） */
+:root {
+  --gx-white: #fff;
+  --gx-ink: #111114;
+  --gx-ti: #5d6168;
+  --gx-ti-2: #8c9097;
+  --gx-air: #f3f5f4;
+  --gx-green: #2a7a5c;
+  --gx-green-deep: #1d5a45;
+  --gx-green-mid: #2f8a68;
+  --gx-blue: #5f8fb0;
+  --gx-open-body: #a9b7b1;
+  --gx-bar-top: #f7f8f8;
+  --gx-bar-bottom: #eef0ef;
+  --gx-bar-dot: #d9dcdb;
+  --gx-open-title: #f6f8f7;
+  --gx-btn-light: #f4f7f5;
+  --gx-on-dark: #f2f5f3;
+  --gx-open-text: #e9efec;
+  --gx-open-code: #cfe9dc;
+  --gx-open-label: #8a9893;
+  --gx-open-accent: #7fd3ad;
+  --gx-btn-top: #2b5c4a;
+  --gx-btn-bottom: #173b2f;
+  --gx-btn-light-text: #10261e;
+  --gx-open-bg: #0c1512;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

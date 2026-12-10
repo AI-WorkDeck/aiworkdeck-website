@@ -5,7 +5,6 @@ import { i18n, LOCALE_META, pickLocale, toBaseLocale, type Locale } from '@/i18n
 import type { getDictionary } from '@/get-dictionary';
 import { RELEASES } from '@/content/releases';
 import { REPO_URL } from '@/lib/structured-data';
-import { getGithubStars } from '@/lib/github-stars';
 import { PRO_INTRO_MONTHS, SAAS_PRICING } from '@/lib/saas-pricing';
 import { siteConfig } from '@/lib/site-config';
 import { signupGrantDisplay, signupGrantLine } from '@/lib/signup-grant-display';
@@ -20,6 +19,7 @@ import {
     episodePath,
 } from '@/lib/videos';
 import { VideoPoster, type VideoPosterCopy } from '@/components/home/VideoPoster';
+import { GlassMotion } from '@/components/home/GlassMotion';
 
 type Dict = Awaited<ReturnType<typeof getDictionary>>;
 
@@ -36,19 +36,18 @@ const PILLAR_IMAGES: Record<'zh' | 'en', { src: string; w: number; h: number; fi
         { src: '/images/home/pillar-field-zh.webp', w: 1800, h: 1125 },
         { src: '/images/home/pillar-market-zh.webp', w: 1800, h: 1012 },
     ],
-    // 英文界面暂缺同场景截图，先用已有的真实英文界面图（待补拍，见方案文档）：
-    // 第二张放大首屏图左侧的「Mobile capture · Warehouse visit」卷宗目录
+    // 英文：首屏同一张干净的诉讼演示图；现场采集与插件市场为英文界面实拍（虚构案件）
     en: [
-        { src: '/images/home/hero-en.webp', w: 2400, h: 1500 },
-        { src: '/images/home/hero-en.webp', w: 2400, h: 1500, fit: 'zoom' },
-        { src: '/images/feature-plugins-en.png', w: 2500, h: 940, fit: 'contain' },
+        { src: '/images/home/hero-en.webp', w: 3200, h: 2000 },
+        { src: '/images/home/pillar-field-en.webp', w: 1800, h: 1012 },
+        { src: '/images/home/pillar-market-en.webp', w: 1800, h: 1012 },
     ],
 };
 
 /** 首屏真实界面：中英文用信息更完整的诉讼演示图，其余语种用该语种原生界面截图（同一三栏布局） */
 export function heroImageFor(lang: Locale): { src: string; w: number; h: number } {
-    if (lang === 'zh') return { src: '/images/home/hero-zh.webp', w: 2400, h: 1500 };
-    if (lang === 'en') return { src: '/images/home/hero-en.webp', w: 2400, h: 1500 };
+    if (lang === 'zh') return { src: '/images/home/hero-zh.webp', w: 3200, h: 2000 };
+    if (lang === 'en') return { src: '/images/home/hero-en.webp', w: 3200, h: 2000 };
     return { src: `/images/hero-workspace-${lang}-native.png`, w: 2698, h: 1662 };
 }
 
@@ -69,10 +68,8 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
     const t = dict.home.ide;
     const v = dict.videosPage;
     const base = toBaseLocale(lang);
-    const stars = getGithubStars();
     const latest = RELEASES[0];
     const localeCount = i18n.locales.length;
-    const bcp47 = LOCALE_META[lang].bcp47;
     const dateFmt = new Intl.DateTimeFormat(LOCALE_META[lang].bcp47, { year: 'numeric', month: 'short', day: 'numeric' });
     const changelog = RELEASES.slice(0, 3).map(r => ({
         version: r.version,
@@ -85,70 +82,62 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
     const videoCopy = videoCopyFor(dict);
 
     return (
-        <div className="ide-home">
+        <div className="ide-home gx">
+            <GlassMotion />
+            {/* 空气底：固定的一层柔光渐变，供玻璃层折射；不随滚动重绘 */}
+            <div className="gx-air" aria-hidden />
+
             {/* ── Hero ── */}
-            <section className="ide-hero">
-                <div className="ide-wrap ide-hero-copy">
-                    <div className="ide-badges">
-                        <span className="ide-pill">{t.hero.openSource}</span>
-                        <Link href={`/${lang}/updates`} className="ide-pill ide-pill-accent">
+            <section className="gx-hero">
+                <div className="gx-aurora" aria-hidden data-aurora><i /><i /><i /><i /><i /></div>
+                <div className="ide-wrap gx-hero-copy">
+                    <div className="gx-badges" data-reveal>
+                        <span className="gx-glass gx-chip">{t.hero.openSource}</span>
+                        <Link href={`/${lang}/updates`} className="gx-glass gx-chip gx-chip-link" data-shine>
                             {t.hero.releaseBadge.replace('{version}', latest.version)}
                             <ArrowRight aria-hidden size={13} className="rtl:-scale-x-100" />
                         </Link>
                     </div>
-                    <p className="ide-brand">AI WorkDeck</p>
-                    <h1 className="ide-display ide-h1">{t.hero.title}</h1>
-                    <p className="ide-display ide-tagline">{t.hero.tagline}</p>
-                    <p className="ide-lead">{t.hero.lead}</p>
-                    <div className="ide-ctas">
-                        <Link href={`/${lang}/start`} className="ide-btn ide-btn-primary">
+                    <h1 className="gx-h1" data-reveal>{t.hero.title}</h1>
+                    <p className="gx-tagline" data-reveal>{t.hero.tagline}</p>
+                    <p className="gx-lead" data-reveal>{t.hero.lead}</p>
+                    <div className="gx-ctas" data-reveal>
+                        <Link href={`/${lang}/start`} className="gx-btn gx-btn-primary" data-shine>
                             {t.hero.download}
                             <ArrowRight aria-hidden size={16} className="rtl:-scale-x-100" />
                         </Link>
-                        <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="ide-btn ide-btn-ghost">
+                        <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="gx-btn gx-glass" data-shine>
                             <GithubMark />
                             {t.hero.star}
-                            {stars !== null && <span className="ide-btn-count">{stars.toLocaleString(bcp47)}</span>}
                         </a>
                     </div>
-                    {/* W35: the no-install web version, for locked-down work computers. Plain link: no engine prefetch on the home page. */}
-                    <p className="mt-3 text-sm">
-                        <a href={`/web/?lang=${lang}`} className="font-medium text-king-forest underline decoration-king-gold underline-offset-4 hover:decoration-king-forest">
-                            {dict.startPage.webFallback.link}
-                        </a>
-                    </p>
-                    {(siteConfig.paymentChannel === 'wxpay' || signupGrantDisplay(lang)) && (() => {
-                        const grant = signupGrantDisplay(lang);
-                        const grantLine = grant && dict.common?.grant ? signupGrantLine(grant, dict.common.grant) : null;
-                        if (siteConfig.paymentChannel === 'wxpay' && t.hero.introOffer) {
-                            return (
-                                <p className="mt-3 text-sm font-medium text-king-forest">
-                                    <Link href={`/${lang}/pricing?checkout=pro`} className="underline-offset-4 hover:underline">
+                    <div className="gx-sublinks" data-reveal>
+                        {/* W35: the no-install web version, for locked-down work computers. Plain link: no engine prefetch on the home page. */}
+                        <a href={`/web/?lang=${lang}`} className="gx-link">{dict.startPage.webFallback.link}</a>
+                        {(siteConfig.paymentChannel === 'wxpay' || signupGrantDisplay(lang)) && (() => {
+                            const grant = signupGrantDisplay(lang);
+                            const grantLine = grant && dict.common?.grant ? signupGrantLine(grant, dict.common.grant) : null;
+                            if (siteConfig.paymentChannel === 'wxpay' && t.hero.introOffer) {
+                                return (
+                                    <Link href={`/${lang}/pricing?checkout=pro`} className="gx-link gx-link-quiet">
                                         {t.hero.introOffer
                                             .replace('{intro}', SAAS_PRICING.proIntroMonthly)
                                             .replace('{standard}', SAAS_PRICING.proMonthly)
                                             .replace('{months}', String(PRO_INTRO_MONTHS))}
                                     </Link>
-                                </p>
-                            );
-                        }
-                        return grantLine ? <p className="mt-3 text-sm font-medium text-king-forest">{grantLine}</p> : null;
-                    })()}
-                    <p className="ide-meta">
-                        {t.hero.meta.replace('{count}', String(localeCount))}
-                    </p>
+                                );
+                            }
+                            return grantLine ? <span className="gx-grant">{grantLine}</span> : null;
+                        })()}
+                        <span className="gx-meta">{t.hero.meta.replace('{count}', String(localeCount))}</span>
+                    </div>
                 </div>
 
-                <div className="ide-wrap-wide">
-                    <div className="ide-stage">
-                        {/* 截图本身不镜像，标注位置跟随截图（物理方向），RTL 下也保持 ltr */}
-                        <ol className="ide-zones" aria-hidden dir="ltr">
-                            <li style={{ insetInlineStart: '4%' }}><span>1</span>{t.hero.zoneCase}</li>
-                            <li style={{ insetInlineStart: '42%' }}><span>2</span>{t.hero.zoneDoc}</li>
-                            <li style={{ insetInlineStart: '81%' }}><span>3</span>{t.hero.zoneAi}</li>
-                        </ol>
-                        <div className="ide-window">
-                            <div className="ide-window-bar" aria-hidden><span /><span /><span /></div>
+                <div className="ide-wrap-wide gx-stage-wrap">
+                    {/* 滚动时真实界面从倾斜升起到正面（--hp 由 GlassMotion 写入；减少动态时直接正面） */}
+                    <div className="gx-stage" data-hero-stage>
+                        <div className="gx-window">
+                            <div className="gx-window-bar" aria-hidden><span /><span /><span /></div>
                             <VideoPoster
                                 src={videoSrc(promoVideoId(lang))}
                                 label={t.hero.watch}
@@ -167,53 +156,76 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                                 />
                             </VideoPoster>
                         </div>
+                        {/* 截图本身不镜像，标注位置跟随截图（物理方向），RTL 下也保持 ltr */}
+                        <ol className="gx-zones" aria-hidden dir="ltr">
+                            <li className="gx-glass" style={{ left: '3%' }}><span>1</span>{t.hero.zoneCase}</li>
+                            <li className="gx-glass" style={{ left: '44%' }}><span>2</span>{t.hero.zoneDoc}</li>
+                            <li className="gx-glass" style={{ right: '3%' }}><span>3</span>{t.hero.zoneAi}</li>
+                        </ol>
                     </div>
                 </div>
 
                 <div className="ide-wrap">
-                    <dl className="ide-facts">
-                        <div><dt>{t.facts.license}</dt><dd>AGPLv3</dd></div>
-                        <div><dt>{t.facts.languages}</dt><dd>{localeCount}</dd></div>
-                        <div><dt>{t.facts.platforms}</dt><dd>{t.facts.platformsValue}</dd></div>
-                        <div><dt>{t.facts.local}</dt><dd>{t.facts.localValue}</dd></div>
-                        {stars !== null && <div><dt>{t.facts.stars}</dt><dd>{stars.toLocaleString(bcp47)}</dd></div>}
+                    <dl className="gx-facts" data-reveal>
+                        <div><dd>AGPLv3</dd><dt>{t.facts.license}</dt></div>
+                        <div><dd>{localeCount}</dd><dt>{t.facts.languages}</dt></div>
+                        <div><dd>{t.facts.platformsValue}</dd><dt>{t.facts.platforms}</dt></div>
+                        <div><dd>{t.facts.localValue}</dd><dt>{t.facts.local}</dt></div>
                     </dl>
                 </div>
             </section>
 
-            {/* ── 为什么是 IDE ── */}
-            <section className="ide-section ide-why">
-                <div className="ide-wrap">
-                    <p className="ide-eyebrow">{t.why.eyebrow}</p>
-                    <h2 className="ide-display ide-h2">{t.why.title}</h2>
-                    <p className="ide-body ide-why-body">{t.why.body}</p>
-                    <div className="ide-compare">
-                        <div className="ide-compare-col is-chat">
-                            <h3>{t.why.chatTitle}</h3>
-                            <ul>{t.why.chatPoints.map((p: string) => <li key={p}><Minus aria-hidden size={16} />{p}</li>)}</ul>
-                        </div>
-                        <div className="ide-compare-col is-ide">
-                            <h3>{t.why.ideTitle}</h3>
-                            <ul>{t.why.idePoints.map((p: string) => <li key={p}><Check aria-hidden size={16} />{p}</li>)}</ul>
+            {/* ── 为什么是 IDE：真实界面导览（滚动或点分段控件，镜头依次推到卷宗、文书、AI） ── */}
+            <section className="gx-why">
+                <div className="ide-wrap gx-why-head">
+                    <p className="gx-eyebrow" data-reveal>{t.why.eyebrow}</p>
+                    <h2 className="gx-h2" data-reveal>{t.why.title}</h2>
+                    <p className="gx-body" data-reveal>{t.why.body}</p>
+                </div>
+                <div className="gx-tour" data-tour data-step="0">
+                    <div className="gx-tour-sticky">
+                        <div className="gx-tour-inner">
+                            <div className="gx-seg gx-glass" role="group" aria-label={t.why.ideTitle}>
+                                <span className="gx-seg-thumb" aria-hidden />
+                                {[t.hero.zoneCase, t.hero.zoneDoc, t.hero.zoneAi].map((z: string, i: number) => (
+                                    <button key={z} type="button" data-tour-go={i} aria-pressed={i === 0}>{z}</button>
+                                ))}
+                            </div>
+                            <div className="gx-tour-view">
+                                {/* eslint-disable-next-line @next/next/no-img-element -- 同一张首屏图，已由上方 Next Image 预加载；这里要整图做位移缩放 */}
+                                <img src={heroImage.src} alt="" width={heroImage.w} height={heroImage.h} className="gx-tour-img" loading="lazy" decoding="async" />
+                                <div className="gx-tour-captions" aria-live="polite">
+                                    {t.why.idePoints.map((p: string, i: number) => (
+                                        <p key={p} className="gx-tour-caption gx-glass" data-cap={i}>
+                                            <span className="gx-tour-num">{[t.hero.zoneCase, t.hero.zoneDoc, t.hero.zoneAi][i]}</span>
+                                            <span className="gx-tour-text"><Check aria-hidden size={18} />{p}</span>
+                                        </p>
+                                    ))}
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <p className="ide-note">{t.why.note}</p>
+                </div>
+                <div className="ide-wrap gx-chat" data-reveal>
+                    <p className="gx-chat-title">{t.why.chatTitle}</p>
+                    <ul>{t.why.chatPoints.map((p: string) => <li key={p}><Minus aria-hidden size={14} />{p}</li>)}</ul>
+                    <p className="gx-note">{t.why.note}</p>
                 </div>
             </section>
 
             {/* ── 三件事 ── */}
-            <section className="ide-section ide-pillars">
+            <section className="gx-section gx-pillars">
                 <div className="ide-wrap">
-                    <p className="ide-eyebrow">{t.pillars.eyebrow}</p>
-                    <h2 className="ide-display ide-h2">{t.pillars.title}</h2>
+                    <p className="gx-eyebrow" data-reveal>{t.pillars.eyebrow}</p>
+                    <h2 className="gx-h2" data-reveal>{t.pillars.title}</h2>
                     {t.pillars.items.map((item: { title: string; body: string; alt: string }, i: number) => (
-                        <div key={item.title} className={`ide-row${i % 2 ? ' is-reverse' : ''}`}>
-                            <div className="ide-row-text">
-                                <span className="ide-row-num">{String(i + 1).padStart(2, '0')}</span>
-                                <h3 className="ide-display ide-h3">{item.title}</h3>
-                                <p className="ide-body">{item.body}</p>
+                        <div key={item.title} className={`gx-row${i % 2 ? ' is-reverse' : ''}`}>
+                            <div className="gx-row-text" data-reveal>
+                                <span className="gx-row-num">{String(i + 1).padStart(2, '0')}</span>
+                                <h3 className="gx-h3">{item.title}</h3>
+                                <p className="gx-body">{item.body}</p>
                             </div>
-                            <div className={`ide-shot${pillarImages[i].fit ? ` is-${pillarImages[i].fit}` : ''}`}>
+                            <div className={`gx-shot${pillarImages[i].fit ? ` is-${pillarImages[i].fit}` : ''}`} data-reveal="zoom">
                                 <Image
                                     src={pillarImages[i].src}
                                     alt={item.alt}
@@ -228,22 +240,22 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
             </section>
 
             {/* ── 视频教程 ── */}
-            <section className="ide-section ide-videos">
+            <section className="gx-section gx-videos">
                 <div className="ide-wrap">
-                    <div className="ide-section-head">
+                    <div className="gx-section-head" data-reveal>
                         <div>
-                            <p className="ide-eyebrow">{t.videos.eyebrow}</p>
-                            <h2 className="ide-display ide-h2">{t.videos.title}</h2>
-                            <p className="ide-body">{t.videos.body.replace('{count}', String(EPISODES.length))}</p>
-                            {base !== 'zh' && <p className="ide-note">{t.videos.langNote}</p>}
+                            <p className="gx-eyebrow">{t.videos.eyebrow}</p>
+                            <h2 className="gx-h2">{t.videos.title}</h2>
+                            <p className="gx-body">{t.videos.body.replace('{count}', String(EPISODES.length))}</p>
+                            {base !== 'zh' && <p className="gx-note">{t.videos.langNote}</p>}
                         </div>
-                        <Link href={`/${lang}/videos`} className="ide-text-link">
+                        <Link href={`/${lang}/videos`} className="gx-btn gx-glass gx-btn-sm" data-shine>
                             {t.videos.all}<ArrowRight aria-hidden size={15} className="rtl:-scale-x-100" />
                         </Link>
                     </div>
-                    <ul className="ide-episodes">
-                        {featured.map(ep => (
-                            <li key={ep.id}>
+                    <ul className="gx-episodes">
+                        {featured.map((ep, i) => (
+                            <li key={ep.id} data-reveal style={{ ['--d' as string]: `${(i % 3) * 70}ms` }}>
                                 <VideoPoster
                                     src={videoSrc(ep.id)}
                                     label={`${v.play} · ${v.episodes[ep.id as keyof typeof v.episodes]}`}
@@ -256,39 +268,39 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                                     {/* eslint-disable-next-line @next/next/no-img-element -- 封面经 /api/video 302 到 CDN 签名链接，Next Image 优化器拿不到 */}
                                     <img src={posterSrc(ep.id)} alt="" loading="lazy" width={1280} height={720} />
                                 </VideoPoster>
-                                <p className="ide-episode-meta">{v.series[ep.series]} · {formatDuration(ep.durationSec)}</p>
-                                <p className="ide-episode-title"><Link href={episodePath(lang, ep.id)}>{v.episodes[ep.id as keyof typeof v.episodes]}</Link></p>
+                                <p className="gx-episode-meta">{v.series[ep.series]} · {formatDuration(ep.durationSec)}</p>
+                                <p className="gx-episode-title"><Link href={episodePath(lang, ep.id)}>{v.episodes[ep.id as keyof typeof v.episodes]}</Link></p>
                             </li>
                         ))}
                     </ul>
                 </div>
             </section>
 
-            {/* ── 开源 ── */}
-            <section className="ide-section ide-open">
-                <div className="ide-wrap ide-open-grid">
-                    <div>
-                        <p className="ide-eyebrow">{t.openSource.eyebrow}</p>
-                        <h2 className="ide-display ide-h2">{t.openSource.title}</h2>
-                        <p className="ide-body">{t.openSource.body}</p>
-                        <div className="ide-ctas ide-ctas-start">
-                            <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="ide-btn ide-btn-light">
+            {/* ── 开源（深色舞台，玻璃仓库卡浮在光晕上） ── */}
+            <section className="gx-section gx-open">
+                <div className="gx-open-glow" aria-hidden />
+                <div className="ide-wrap gx-open-grid">
+                    <div data-reveal>
+                        <p className="gx-eyebrow">{t.openSource.eyebrow}</p>
+                        <h2 className="gx-h2">{t.openSource.title}</h2>
+                        <p className="gx-body">{t.openSource.body}</p>
+                        <div className="gx-ctas gx-ctas-start">
+                            <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="gx-btn gx-btn-light">
                                 <Star aria-hidden size={16} />{t.openSource.star}
                             </a>
-                            <a href={`${REPO_URL}/blob/master/.github/CONTRIBUTING.md`} target="_blank" rel="noopener noreferrer" className="ide-btn ide-btn-outline-light">
+                            <a href={`${REPO_URL}/blob/master/.github/CONTRIBUTING.md`} target="_blank" rel="noopener noreferrer" className="gx-btn gx-glass-dark" data-shine>
                                 {t.openSource.contributing}<ArrowUpRight aria-hidden size={15} />
                             </a>
                         </div>
                     </div>
-                    <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="ide-repo">
-                        <span className="ide-repo-name"><GithubMark size={18} />AI-WorkDeck / aiworkdeck</span>
-                        <span className="ide-repo-stats">
-                            {stars !== null && <span><Star aria-hidden size={14} /> {stars.toLocaleString(bcp47)} {t.openSource.stars}</span>}
+                    <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="gx-repo gx-glass-dark" data-shine data-reveal="zoom">
+                        <span className="gx-repo-name"><GithubMark size={18} />AI-WorkDeck / aiworkdeck</span>
+                        <span className="gx-repo-stats">
                             <span>{t.openSource.license} AGPL-3.0</span>
                             <span>{t.openSource.latest} v{latest.version}</span>
                         </span>
-                        <span className="ide-repo-term" dir="ltr">
-                            <span className="ide-repo-term-label">{t.openSource.runFromSource}</span>
+                        <span className="gx-repo-term" dir="ltr">
+                            <span className="gx-repo-term-label">{t.openSource.runFromSource}</span>
                             <code>$ git clone https://github.com/AI-WorkDeck/aiworkdeck</code>
                         </span>
                     </a>
@@ -296,21 +308,21 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
             </section>
 
             {/* ── 更新日志 ── */}
-            <section className="ide-section ide-changelog">
+            <section className="gx-section gx-changelog">
                 <div className="ide-wrap">
-                    <div className="ide-section-head">
+                    <div className="gx-section-head" data-reveal>
                         <div>
-                            <p className="ide-eyebrow">{t.changelog.eyebrow}</p>
-                            <h2 className="ide-display ide-h2">{t.changelog.title}</h2>
+                            <p className="gx-eyebrow">{t.changelog.eyebrow}</p>
+                            <h2 className="gx-h2">{t.changelog.title}</h2>
                         </div>
-                        <Link href={`/${lang}/updates`} className="ide-text-link">
+                        <Link href={`/${lang}/updates`} className="gx-btn gx-glass gx-btn-sm" data-shine>
                             {t.changelog.all}<ArrowRight aria-hidden size={15} className="rtl:-scale-x-100" />
                         </Link>
                     </div>
-                    <ol className="ide-log">
-                        {changelog.map(r => (
-                            <li key={r.version}>
-                                <span className="ide-log-v">v{r.version} · {r.date}</span>
+                    <ol className="gx-log">
+                        {changelog.map((r, i) => (
+                            <li key={r.version} data-reveal style={{ ['--d' as string]: `${i * 80}ms` }}>
+                                <span className="gx-log-v">v{r.version} · {r.date}</span>
                                 <p>{r.headline}</p>
                             </li>
                         ))}
@@ -325,13 +337,13 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
 export function IdeFinal({ lang, dict }: { lang: Locale; dict: Dict }) {
     const t = dict.home.ide.final;
     return (
-        <section className="ide-home ide-final-wrap">
+        <section className="ide-home gx-final-wrap">
             <div className="ide-wrap">
-                <div className="ide-final">
-                    <h2 className="ide-display ide-final-title">{t.line1}<br /><em>{t.line2}</em></h2>
-                    <div className="ide-ctas">
-                        <Link href={`/${lang}/start`} className="ide-btn ide-btn-primary">{t.download}<ArrowRight aria-hidden size={16} className="rtl:-scale-x-100" /></Link>
-                        <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="ide-btn ide-btn-ghost"><Star aria-hidden size={16} />{t.star}</a>
+                <div className="gx-final" data-reveal="zoom">
+                    <h2 className="gx-final-title">{t.line1}<br /><em>{t.line2}</em></h2>
+                    <div className="gx-ctas">
+                        <Link href={`/${lang}/start`} className="gx-btn gx-btn-primary" data-shine>{t.download}<ArrowRight aria-hidden size={16} className="rtl:-scale-x-100" /></Link>
+                        <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="gx-btn gx-glass" data-shine><Star aria-hidden size={16} />{t.star}</a>
                     </div>
                 </div>
             </div>
