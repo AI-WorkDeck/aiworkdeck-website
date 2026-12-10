@@ -75,7 +75,7 @@ export function SearchBox({ lang, defaultValue, activeSort, suggestions, placeho
                     hasValue.current = !!e.target.value;
                     setIdle(true);
                 }}
-                className="w-full h-13 pl-13 pr-5 py-3.5 rounded-lg bg-neutral-white border border-neutral-gray-light text-ink placeholder:text-neutral-gray-faint focus:outline-none focus:border-pine focus:bg-white transition-colors duration-300"
+                className="gs-search w-full h-13 pl-13 pr-5 py-3.5 rounded-lg bg-neutral-white border border-neutral-gray-light text-ink placeholder:text-neutral-gray-faint focus:outline-none focus:border-pine focus:bg-white transition-colors duration-300"
             />
             {showGhost && (
                 <span className="absolute left-13 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none select-none">

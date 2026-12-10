@@ -97,6 +97,41 @@
   .site-shell:is(:lang(zh), :lang(zh-Hant), :lang(ja)) main :is(h1, h2).font-display { word-break: normal; overflow-wrap: normal; line-break: strict; }
 }
 
+/* ── B2 市场 / 插件 / 技能页 ── */
+/* 页头 section 带 overflow-hidden，光团在底边被硬切成一条横线：底部渐隐，和下面的空气底融在一起 */
+.gs-aurora { -webkit-mask-image: linear-gradient(180deg, black 50%, transparent); mask-image: linear-gradient(180deg, black 50%, transparent); }
+
+/* 搜索框：玻璃胶囊，聚焦时一圈柔和的松绿光晕 */
+.site-shell .gs-search {
+  border-radius: 999px; border-color: transparent; background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 0.5px rgba(17, 17, 20, 0.14), 0 10px 28px -18px rgba(20, 44, 35, 0.35);
+  transition: box-shadow 0.3s, background-color 0.3s;
+}
+.site-shell .gs-search:focus { border-color: transparent; background: var(--gx-white); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(42, 122, 92, 0.45), 0 0 0 5px rgba(42, 122, 92, 0.1); }
+
+/* 吸顶分类条：与导航同一块玻璃 */
+.site-shell .gs-bar {
+  background: linear-gradient(180deg, rgba(250, 252, 251, 0.66), rgba(246, 249, 248, 0.5));
+  -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 0; box-shadow: inset 0 -0.5px 0 rgba(17, 17, 20, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* Skill 卡片：与全站卡片同一圆角与纵深，悬停用弹簧浮起 */
+.site-shell main .gs-card {
+  border-radius: 22px; border-color: rgba(17, 17, 20, 0.08); background: rgba(255, 255, 255, 0.78);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 18px 40px -30px rgba(20, 44, 35, 0.35);
+  transition: transform 0.5s var(--gs-spring), box-shadow 0.5s var(--gs-spring), border-color 0.3s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .site-shell main a:hover > .gs-card { transform: translateY(-3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 28px 50px -30px rgba(20, 44, 35, 0.45); }
+}
+
+/* 页内的暖米色小面板、表头与标签（#F1EFE7）在冷白空气底上发黄：换成冷调的玻璃浅底。整页底色另由上面的规则处理 */
+.site-shell main :is(div, section, p, span, tr, label):not(.min-h-screen):is(.bg-neutral-gray-pale, [class*="bg-neutral-gray-pale/"]) {
+  background-color: rgba(233, 240, 237, 0.62); border-color: rgba(17, 17, 20, 0.08);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gs-aurora i { animation: none; }
   .gs-pre { opacity: 1; transform: none; }

@@ -78,7 +78,7 @@ export default async function MarketplaceSkillsPage({
 
             {/* 分类页签：编辑式下划线，替代胶囊 */}
             {/* sticky 位在固定导航之下：滚动态导航在所有断点都是 top-4 悬浮岛 + h-16，底边 80px */}
-            <div className="border-b border-neutral-gray-light/80 bg-white/70 backdrop-blur-xl sticky top-20 z-30">
+            <div className="gs-bar border-b border-neutral-gray-light/80 bg-white/70 backdrop-blur-xl sticky top-20 z-30">
                 <div className="container mx-auto px-4 md:px-8 max-w-6xl flex items-center justify-between gap-6">
                     <nav className="flex items-center gap-6 md:gap-7 overflow-x-auto py-0 -mb-px">
                         {[{ id: '', label: t.allCategories, n: allSkills.length }, ...SKILL_CATEGORIES.filter(c => catCount(c.id) > 0).map(c => ({ id: c.id, label: pickLocale(c, lang), n: catCount(c.id) }))].map(c => {
