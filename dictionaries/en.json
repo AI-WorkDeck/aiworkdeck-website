@@ -1662,8 +1662,8 @@
         "International edition: the default model is Claude Sonnet 5.5. Mainland edition: usage rows show the yuan amount actually charged.",
         "0.94.1: Format Painter sits at the top left of the Word and Excel toolbar (click to paint once, double-click to keep painting, Esc to stop); Settings › Components has a new “Installed with plugins” list with each engine's status, size and Retry; a new memory file is titled in your interface language; and a read-only AI answer no longer carries a false “no change was made” note.",
         "0.94.1, Mainland edition: the Client Q&A Assistant turns vault notes you have vetted into an AI assistant for invited clients, who sign in on the web with an access code; it answers only from your material, and questions beyond it, questions about deadlines or risk, and requests to reach you come to you in the Message Center.",
-        "0.94.1: switching a Word document between Final and All Markup no longer empties the text or breaks autosave; the workbench appears in under 2 seconds after launch (about 7 before); updates and components move off a slow download source by themselves and still finish; AI works in plugin views opened outside a project; .txt and .md files have Find and Replace; and the litigation fact timeline also completes in the Mainland edition.",
-        "[PENDING] 0.94.1: editing documents with many tracked changes is fast again, and deletes no longer freeze in Final view."
+        "0.94.1: switching a Word document between Final and All Markup no longer empties the text or breaks autosave; the workbench appears in under 2 seconds after launch (about 7 before); components move off a slow download source by themselves and still finish; AI works in plugin views opened outside a project; .txt and .md files have Find and Replace; and the litigation fact timeline also completes in the Mainland edition.",
+        "0.94.1: editing documents with many tracked changes is fast again; deletes no longer freeze in Final view; and deleting text next to a comment no longer removes the comment."
       ]
     },
     "release0930": {
