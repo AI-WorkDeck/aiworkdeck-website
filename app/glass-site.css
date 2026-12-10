@@ -188,6 +188,8 @@
 }
 /* 玻璃要有东西可透：登录卡身后一片柔和的光场（松绿 + 天蓝 + 暖桃，与页头光场同色），卡片的模糊把它化开 */
 .site-shell main .gs-glass-stage { position: relative; }
+/* 光场比容器宽，手机上会撑出横向滚动：只在横向裁掉（clip 不产生滚动容器，纵向照常溢出） */
+.site-shell main:has(.gs-glass-stage) { overflow-x: clip; }
 .site-shell main .gs-glass-stage::before {
   content: ''; position: absolute; inset: 40px -260px -60px; z-index: -1; pointer-events: none;
   background:
