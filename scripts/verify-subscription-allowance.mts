@@ -12,7 +12,9 @@ const { listEntitlements } = await import('@/lib/purchases');
 const usd = (await import('@/lib/site-config')).siteConfig.currency === 'USD';
 const [MONTHLY, WEEKLY] = usd ? [10000, 2700] : [74500, 20000];
 const db = getDb();
-const now = '2026-10-11T00:00:00.000Z';
+// Anchored to today (UTC midnight): listEntitlements() filters by the real clock, so a fixed
+// date made the derived Pro features vanish once now + 60 days passed (CI red from 2026-12-10).
+const now = new Date(Math.floor(Date.now() / 86400000) * 86400000).toISOString();
 const day = (n: number) => new Date(Date.parse(now) + n * 86400000).toISOString();
 const provision = (user: string, ref: string, start: string, end: string, plan = 'monthly') => {
     db.prepare('INSERT INTO pro_payment(outTradeNo,userId,plan,amountCents,periodStart,periodEnd,createdAt) VALUES (?,?,?,?,?,?,?)').run(ref,user,plan,14900,start,end,now);
