@@ -439,3 +439,11 @@
 @media (max-width: 760px) { .ide-final { padding-inline-start: 0; } }
 /* D4 修正：去掉与开源/版本行叠加的品牌眉题（导航已有标志）。 */
 .ide-home .ide-brand { display: none; }
+/* D4 首屏：收紧 hero，让真实界面进入第一屏 */
+.ide-hero { padding-top: calc(72px + 40px); }
+.ide-tagline { margin-top: 12px; }
+.ide-lead { margin-top: 14px; }
+.ide-ctas { margin-top: 22px; }
+.ide-hero-copy > p.mt-3 { margin-top: 8px; }
+.ide-meta { margin-top: 8px; }
+.ide-stage { margin-top: 36px; }
