@@ -21,7 +21,7 @@ export async function SiteNotice({ lang, dict }: { lang: Locale; dict: Awaited<R
     const sn = dict.accountPage.siteNotice;
 
     return (
-        <aside className="mb-6 flex gap-3 rounded-xl border border-king-forest/15 bg-king-forest-lightest/30 p-4" aria-label={sn.ariaLabel}>
+        <aside className="gs-glass mb-6 flex gap-3 rounded-xl border border-king-forest/15 bg-king-forest-lightest/30 p-4" aria-label={sn.ariaLabel}>
             <Globe className="mt-0.5 h-4 w-4 shrink-0 text-king-forest" strokeWidth={1.75} aria-hidden />
             <div className="min-w-0 flex-1 text-[13px] leading-relaxed text-neutral-gray-dark">
                 <details className="group">

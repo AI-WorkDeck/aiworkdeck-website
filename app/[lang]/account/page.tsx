@@ -95,7 +95,7 @@ export default async function AccountPage({
     if (!user || migrateEmail || flow === 'register' || flow === 'reset') {
         return (
             <div className="min-h-screen bg-neutral-gray-pale pt-32 pb-24">
-                <div className="container mx-auto px-4 max-w-md">
+                <div className="gs-glass-stage container mx-auto px-4 max-w-md">
                     {/* 注册前就要知道自己在哪个站注册——注册完再发现走错门，账户已经建在别处了 */}
                     <SiteNotice lang={lang} dict={dict} />
                     <AuthForms bqtEnabled={bqtScanEnabled()} lang={lang} dict={dict} next={next} legacyEmail={migrateEmail} codeChannelReady={codeChannelReady()} captcha={captchaClientConfig()} reviewEntry={review === '1'} />

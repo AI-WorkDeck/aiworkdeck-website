@@ -229,12 +229,12 @@ export function AuthForms({ lang, dict, next, startRef = '', legacyEmail = false
     }
 
     const title = mode === 'bqt-scan' ? t.bqtScanTab : mode === 'review' ? t.reviewLogin : mode === 'password' ? t.loginTitle : mode === 'register' ? t.firstTime : mode === 'setup' ? t.createPassword : t.resetPassword;
-    if (mobileComplete) return <div role="status" className="rounded-xl border border-neutral-gray-light bg-white p-8 shadow-sm">
+    if (mobileComplete) return <div role="status" className="gs-glass rounded-xl border border-neutral-gray-light bg-white p-8 shadow-sm">
         <h2 className="mb-3 text-xl font-bold text-king-forest">{mobileCopy.completeTitle}</h2>
         <p className="text-neutral-gray-dark">{mobileCopy.completeBody}</p>
     </div>;
     return (
-        <div className={bare ? '' : 'bg-white border border-neutral-gray-light rounded-xl p-8 shadow-sm'}>
+        <div className={bare ? '' : 'gs-glass bg-white border border-neutral-gray-light rounded-xl p-8 shadow-sm'}>
             {phoneSite && bqtEnabled && (mode === 'password' || mode === 'register' || mode === 'bqt-scan') && (
                 <div className="mb-5 grid grid-cols-2 gap-1 rounded-lg bg-neutral-gray-pale/60 p-1 text-sm font-medium">
                     <button
