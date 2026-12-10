@@ -48,7 +48,6 @@ function detectBrowserLocale(): Locale {
 interface NavbarProps {
     lang: Locale;
     dict: Awaited<ReturnType<typeof getDictionary>>;
-    /** 服务端缓存的仓库 Star 数；拿不到时为 null，按钮只显示「GitHub」 */
 }
 
 export function Navbar({ lang, dict }: NavbarProps) {
