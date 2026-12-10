@@ -412,3 +412,14 @@
 .site-shell:has(.ide-home) [data-site-header], .site-shell:has(.ide-home) footer { --pine: var(--c-accent); --pine-deep: var(--c-accent-ink); --paper: #0e1412; }
 .site-shell:has(.ide-home) [data-site-header] img[src="/logo.png"], .site-shell:has(.ide-home) footer img[src="/logo.png"] { filter: brightness(0) invert(0.93); }
 .ide-home .ide-brand { display: none; }
+/* D3 首屏：收紧 hero，让真实界面进入第一屏；分区图注移到截图下方 */
+.ide-hero { padding-top: calc(72px + 40px); }
+.ide-h1 { font-size: clamp(44px, 5vw, 72px); }
+:lang(zh) .ide-h1, :lang(zh-Hant) .ide-h1, :lang(ja) .ide-h1 { font-size: clamp(44px, 4.6vw, 64px); }
+.ide-tagline { margin-top: 10px; }
+.ide-lead { margin-top: 14px; }
+.ide-ctas { margin-top: 22px; }
+.ide-hero-copy > p.mt-3 { margin-top: 8px; }
+.ide-meta { margin-top: 8px; }
+.ide-stage { margin-top: 36px; }
+.ide-zones { order: 2; margin: 14px 0 0; }
