@@ -30,19 +30,18 @@ type Dict = Awaited<ReturnType<typeof getDictionary>>;
  * 设计与取舍见 DESIGN.md「首页 · 纸与墨」与 /Users/Shared/claude-work/官网升级/01-诊断与方案.md。
  */
 
-const PILLAR_IMAGES: Record<'zh' | 'en', { src: string; w: number; h: number; fit?: 'contain' | 'zoom' }[]> = {
-    // 教程系列真实界面（虚构案件）：AI 核查结论旁的文书 / 手机现场采集与电脑卷宗 / 插件市场
+const PILLAR_IMAGES: Record<'zh' | 'en', { src: string; w: number; h: number }[]> = {
+    // 真实界面（master 构建、虚构案件、真实 AI 回合）：AI 修订旁的核查结论 / 手机现场采集与电脑卷宗 / 插件市场
     zh: [
         { src: '/images/home/pillar-case-zh.webp', w: 1800, h: 1012 },
         { src: '/images/home/pillar-field-zh.webp', w: 1800, h: 1125 },
         { src: '/images/home/pillar-market-zh.webp', w: 1800, h: 1012 },
     ],
-    // 英文界面暂缺同场景截图，先用已有的真实英文界面图（待补拍，见方案文档）：
-    // 第二张放大首屏图左侧的「Mobile capture · Warehouse visit」卷宗目录
+    // 英文同场景（Harborline v Meridian，虚构）：AI 修订 / 按日期归档的现场照片与录音 / 插件市场
     en: [
-        { src: '/images/home/hero-en.webp', w: 2400, h: 1500 },
-        { src: '/images/home/hero-en.webp', w: 2400, h: 1500, fit: 'zoom' },
-        { src: '/images/feature-plugins-en.png', w: 2500, h: 940, fit: 'contain' },
+        { src: '/images/home/pillar-case-en.webp', w: 1800, h: 1012 },
+        { src: '/images/home/pillar-field-en.webp', w: 1800, h: 1012 },
+        { src: '/images/home/pillar-market-en.webp', w: 1800, h: 1012 },
     ],
 };
 
@@ -206,7 +205,7 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                                 <h3 className="ide-display ide-h3">{item.title}</h3>
                                 <p className="ide-body">{item.body}</p>
                             </div>
-                            <div className={`ide-shot${pillarImages[i].fit ? ` is-${pillarImages[i].fit}` : ''}`}>
+                            <div className="ide-shot">
                                 <Image
                                     src={pillarImages[i].src}
                                     alt={item.alt}
