@@ -33,6 +33,9 @@
 
 /* ── 页脚：透明 + 发丝线 ── */
 .site-shell footer.site-footer { background: transparent; border-top: 0.5px solid rgba(17, 17, 20, 0.1); }
+/* 页脚也要定位：main 是带 isolation 的定位层，短页面（404、登录）上它 760px 的光场会伸进页脚并盖在页脚上面，
+   把页脚上半截洗白。页脚定位后按文档顺序画在 main 之上，光场仍从透明页脚后面透出来 */
+.site-shell footer.site-footer { position: relative; }
 
 /* ── 页头（PageHero）：横格纸退场，换成光场 + 无衬线大标题 ── */
 .site-shell .page-hero { background: transparent; border-bottom: 0; isolation: isolate; }
@@ -160,3 +163,10 @@
   .gs-aurora i { animation: none; }
   .gs-pre { opacity: 1; transform: none; }
 }
+
+/* ── B4：残留的纸面暖线 ──
+ * 全站约 390 处边框用 neutral-gray-light（#DFDBCE，偏暖的米色），登录输入框、关于页公司信息表、法律页分节线、
+ * 测验标签等都还是暖线。在玻璃外壳里把这个令牌换成同亮度的冷灰发丝线；/70 这类透明度写法跟着变。
+ * Tailwind 的 --color-* 在 :root 就已解析，所以两个变量都要在这里重设。 */
+.site-shell { --neutral-gray-light: var(--gx-hairline); --color-neutral-gray-light: var(--gx-hairline); }
+
