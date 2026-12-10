@@ -328,9 +328,14 @@ export function syncAiQuota(userId: string): Promise<QuotaState> {
 
 // Desktop reads (ai-usage, ai-key) must not wait on OpenRouter (~1 s per key read, more with a PATCH).
 const lastSyncs = new Map<string, { state: QuotaState; at: number }>();
-const quotaReadDefaults = { maxAgeMs: 60_000, waitMs: 1_500 };
+// maxAgeMs (dev-board#2138): 10 min, was 60 s. Past 60 s every read waited on OpenRouter (~1 s from SG): 40% of
+// intl ai-usage calls took 0.98-1.5 s. The background sync kicked on every read still refreshes the cache.
+const quotaReadDefaults = { maxAgeMs: 10 * 60_000, waitMs: 1_500 };
 /** Test only: shorten the read budget so stale and timeout paths run without waiting a minute. */
 export function __setQuotaReadDefaultsForTests(d: Partial<typeof quotaReadDefaults>) { Object.assign(quotaReadDefaults, d); }
+const QUOTA_READ_PRODUCTION = { ...quotaReadDefaults };
+/** Test only: back to the production read budget. */
+export function __resetQuotaReadDefaultsForTests() { Object.assign(quotaReadDefaults, QUOTA_READ_PRODUCTION); }
 export interface QuotaRead {
     /** Last synced OpenRouter state, or null when no sync has succeeded yet in this process. */
     state: QuotaState | null;
@@ -339,12 +344,14 @@ export interface QuotaRead {
 }
 
 /**
- * Quota for display/gating reads: the last sync if it is at most maxAgeMs old (answered at once),
+ * Quota for DISPLAY reads (only caller: /api/account/ai-usage): the last sync if it is at most maxAgeMs old (answered at once),
  * otherwise a fresh sync if it finishes within waitMs; a slower sync keeps running and the caller gets
  * the last known state. A background sync is always kicked, so charging/settlement runs exactly as before.
  * creditsCents is overlaid with the current local balance (a top-up shows at once).
  * A sync that fails within waitMs rejects, so callers keep their error handling.
  * Postpaid accounts (different creditsCents semantics) always wait for the sync, as before.
+ * Never use this to ENFORCE quota: enforcement (ai-key limit, gateway spend, subscription, purchase/redeem,
+ * review grants, web AI) calls syncAiQuota directly and keeps the fresh read.
  */
 export async function readAiQuota(
     userId: string,

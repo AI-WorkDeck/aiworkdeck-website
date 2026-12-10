@@ -74,7 +74,7 @@ const topUp = (userId: string, cents: number) => withTransaction(db => grantCred
 const keyOf = (userId: string) => generateApiKey(userId).key!.plaintextKey;
 const req = (url: string, key: string, method = 'GET') =>
   new NextRequest(url, { method, headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` } });
-const timed = async <T,>(f: () => Promise<T>) => { const t = Date.now(); const r = await f(); return { r, ms: Date.now() - t }; };
+const timed = async <T,>(f: () => Promise<T>) => { const t = performance.now(); const r = await f(); return { r, ms: Math.round(performance.now() - t) }; }; // performance.now: case H patches Date.now
 const usage = async (key: string) => timed(async () => (await aiUsageGET(req('http://localhost/api/account/ai-usage', key))).json());
 const aiKey = async (key: string) => timed(async () => { const res = await aiKeyPOST(req('http://localhost/api/account/ai-key', key, 'POST')); return { status: res.status, body: await res.json() }; });
 const settle = () => new Promise(r => setTimeout(r, 2 * delayMs + 300)); // a sync = key read + limit PATCH
@@ -168,6 +168,44 @@ console.log('  OK  upstream error within budget: same responses as before');
 await settle();
 const owed = centsFromUsd(3, RATE, MARGIN);
 assert.strictEqual(bal0A + 500 - getBalance(aId), owed, `charged once: ${owed} cents`);
+// --- H (dev-board#2138): production budget. A last sync minutes old answers at once (was: wait on OpenRouter
+// after 60 s, ~1 s from SG); past 10 min the read waits for the fresh sync again. Money is unaffected (F above).
+(quota as any).__resetQuotaReadDefaultsForTests();
+await quota.syncAiQuota(aId);                       // fresh cache for A at real time
+delayMs = 1_200;
+const realNow = Date.now;
+try {
+  const base = realNow();
+  Date.now = () => base + 5 * 60_000;               // 5 min later
+  remote.get('h1')!.usage = 4;
+  const minutes = await usage(kA);
+  assert.ok(minutes.ms < 300, `5-min-old cache answers at once (${minutes.ms} ms)`);
+  assert.strictEqual(minutes.r.usageUsd, 3, 'last known usage while the background sync runs');
+  assert.strictEqual(minutes.r.creditsCents, getAiSpendableBalance(aId), 'credits are still the live local balance');
+  Date.now = realNow; await settle(); await quota.syncAiQuota(aId);
+  const base2 = realNow();
+  Date.now = () => base2 + 11 * 60_000;            // 11 min later: past the window
+  const old = await usage(kA);
+  assert.ok(old.ms >= 1_000, `past 10 min the read waits for OpenRouter again (${old.ms} ms)`);
+} finally { Date.now = realNow; }
+await settle();
+console.log('  OK  production budget: minutes-old cache answers at once; past 10 min waits for a fresh read');
+
+// --- I: the stale read is display-only. Enforcement must keep calling syncAiQuota (fresh), never readAiQuota.
+{
+  const repo = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+  const callers: string[] = [];
+  const walk = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    const f = path.join(d, e.name);
+    if (e.isDirectory()) { if (e.name !== 'node_modules' && !e.name.startsWith('.')) walk(f); }
+    else if (/\.(ts|tsx|mts)$/.test(e.name) && /\breadAiQuota\(/.test(fs.readFileSync(f, 'utf8'))) callers.push(path.relative(repo, f));
+  } };
+  walk(path.join(repo, 'app')); walk(path.join(repo, 'lib'));
+  assert.deepStrictEqual(callers.sort(), ['app/api/account/ai-usage/route.ts', 'lib/ai-quota.ts'],
+    `readAiQuota is display-only; a new caller must not enforce quota with a stale read: ${callers}`);
+}
+console.log('  OK  readAiQuota callers: ai-usage only (enforcement keeps syncAiQuota)');
+
 // --- G (dev-board#2138): every ai-usage answer carries phase timings, no user data ---
 for (const k of [kB]) {
   const res = await aiUsageGET(req('http://localhost/api/account/ai-usage', k));
