@@ -198,3 +198,15 @@
     radial-gradient(closest-side, rgba(246, 196, 160, 0.32), transparent) 52% 92% / 40% 40% no-repeat;
 }
 
+/* ── B4b：个人主页页头的纸面残留（profile-hero-paper：米白卡 #FCFBF7、金线 #D7C5A1、金字 #7E6439）──
+ * 换成玻璃：卡片半透明 + 模糊 + 内高光，白线变发丝线，金色强调变松绿。 */
+.site-shell .profile-hero-paper :is([class*="bg-white/"]) {
+  background-color: rgba(255, 255, 255, 0.62); border-color: transparent;
+  -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 0.5px rgba(17, 17, 20, 0.12), 0 24px 48px -32px rgba(20, 44, 35, 0.4);
+}
+.site-shell .profile-hero-paper.profile-hero-paper :is([class*="border-white/"]):not([class*="bg-white/"]) { border-color: rgba(17, 17, 20, 0.12); }
+.site-shell .profile-hero-paper.profile-hero-paper :is([class*="border-king-mint/"]) { border-color: rgba(42, 122, 92, 0.3); }
+.site-shell .profile-hero-paper.profile-hero-paper :is(.text-king-mint, [class*="text-king-mint/"]) { color: var(--gx-green); }
+.site-shell .profile-hero-paper.profile-hero-paper [class*="divide-white/"] > :not(:last-child) { border-color: rgba(17, 17, 20, 0.08); }
+
