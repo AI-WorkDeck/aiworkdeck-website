@@ -2308,7 +2308,8 @@
       "active": "Lượt cài đặt đang hoạt động (30 ngày)",
       "activeNote": "Số lượt cài đặt đã báo cáo telemetry trong 30 ngày qua.",
       "downloads": "Lượt tải trình cài đặt",
-      "downloadsNote": "Tổng số lượt tải tất cả tài nguyên trình cài đặt trên GitHub Releases."
+      "downloadsNote": "Tổng số lượt tải tất cả tài nguyên trình cài đặt trên GitHub Releases.",
+      "asOf": "Tính đến {time}"
     },
     "reports": {
       "eyebrow": "Nửa năm một lần",

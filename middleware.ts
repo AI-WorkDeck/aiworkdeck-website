@@ -133,7 +133,10 @@ export function middleware(request: NextRequest) {
     const pathname = request.nextUrl.pathname;
 
     // Relay verifies the serving deployment before displaying any remote admin data.
-    if (pathname.startsWith('/api/admin/') || pathname.startsWith('/api/community/') || pathname.startsWith('/api/transparency/')) {
+    // 裸 /api/transparency 也要在这里放行：matcher 的 /api/transparency/:path* 会匹配它，漏掉就会被下面的
+    // locale 重定向 307 到 /zh/api/transparency，国际站就永远读不到国内站的报表。
+    if (pathname.startsWith('/api/admin/') || pathname.startsWith('/api/community/') ||
+        pathname === '/api/transparency' || pathname.startsWith('/api/transparency/')) {
         const response = NextResponse.next();
         response.headers.set('X-AWD-Admin-Site', SITE_ID);
         return response;

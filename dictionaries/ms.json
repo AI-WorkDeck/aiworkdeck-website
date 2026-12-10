@@ -2308,7 +2308,8 @@
       "active": "Pemasangan aktif (30 hari)",
       "activeNote": "Pemasangan yang melaporkan telemetri dalam 30 hari terakhir.",
       "downloads": "Muat turun pemasang",
-      "downloadsNote": "Jumlah muat turun semua aset pemasang di GitHub Releases."
+      "downloadsNote": "Jumlah muat turun semua aset pemasang di GitHub Releases.",
+      "asOf": "Setakat {time}"
     },
     "reports": {
       "eyebrow": "Separuh tahunan",

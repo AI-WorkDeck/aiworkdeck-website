@@ -2308,7 +2308,8 @@
       "active": "Aktif kurulumlar (30 gün)",
       "activeNote": "Son 30 günde telemetri bildiren kurulumlar.",
       "downloads": "Kurulum dosyası indirmeleri",
-      "downloadsNote": "GitHub Releases'taki tüm kurulum dosyalarının toplam indirme sayısı."
+      "downloadsNote": "GitHub Releases'taki tüm kurulum dosyalarının toplam indirme sayısı.",
+      "asOf": "{time} itibarıyla"
     },
     "reports": {
       "eyebrow": "Alt aylık",

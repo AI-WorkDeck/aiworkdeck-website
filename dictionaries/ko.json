@@ -2308,7 +2308,8 @@
       "active": "활성 설치 수(30일)",
       "activeNote": "최근 30일 동안 텔레메트리를 보고한 설치입니다.",
       "downloads": "설치 프로그램 다운로드 수",
-      "downloadsNote": "GitHub Releases의 모든 설치 프로그램 자산의 총 다운로드 수입니다."
+      "downloadsNote": "GitHub Releases의 모든 설치 프로그램 자산의 총 다운로드 수입니다.",
+      "asOf": "{time} 기준"
     },
     "reports": {
       "eyebrow": "반기별",
