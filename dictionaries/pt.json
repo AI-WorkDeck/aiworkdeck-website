@@ -2308,7 +2308,8 @@
       "active": "Instalações ativas (30 dias)",
       "activeNote": "Instalações que reportaram telemetria nos últimos 30 dias.",
       "downloads": "Downloads do instalador",
-      "downloadsNote": "Total de downloads de todos os arquivos do instalador no GitHub Releases."
+      "downloadsNote": "Total de downloads de todos os arquivos do instalador no GitHub Releases.",
+      "asOf": "Dados de {time}"
     },
     "reports": {
       "eyebrow": "Semestral",

@@ -2308,7 +2308,8 @@
       "active": "アクティブなインストール（30日間）",
       "activeNote": "過去30日間にテレメトリを報告したインストールです。",
       "downloads": "インストーラーのダウンロード数",
-      "downloadsNote": "GitHub Releases 上のすべてのインストーラーアセットの合計ダウンロード数です。"
+      "downloadsNote": "GitHub Releases 上のすべてのインストーラーアセットの合計ダウンロード数です。",
+      "asOf": "{time} 時点"
     },
     "reports": {
       "eyebrow": "半期ごと",

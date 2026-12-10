@@ -2331,6 +2331,7 @@
       "activeNote": "近 30 天內有遙測上報的安裝數。",
       "downloads": "安裝包下載",
       "downloadsNote": "GitHub Releases 全部安裝包資產的累計下載數。",
+      "asOf": "資料截至 {time}",
       "eyebrow": "即時",
       "installs": "累計安裝",
       "installsNote": "匿名遙測口徑。遙測可關閉、滾動保留 24 個月，此數為下限。",

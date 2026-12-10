@@ -2308,7 +2308,8 @@
       "active": "Instalasi aktif (30 hari)",
       "activeNote": "Instalasi yang melaporkan telemetri dalam 30 hari terakhir.",
       "downloads": "Unduhan penginstal",
-      "downloadsNote": "Total unduhan semua aset penginstal di GitHub Releases."
+      "downloadsNote": "Total unduhan semua aset penginstal di GitHub Releases.",
+      "asOf": "Per {time}"
     },
     "reports": {
       "eyebrow": "Semesteran",

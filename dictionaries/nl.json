@@ -2308,7 +2308,8 @@
       "active": "Actieve installaties (30 dagen)",
       "activeNote": "Installaties die in de afgelopen 30 dagen telemetrie hebben gerapporteerd.",
       "downloads": "Installatieprogramma-downloads",
-      "downloadsNote": "Totaal aantal downloads van alle installatiebestanden op GitHub Releases."
+      "downloadsNote": "Totaal aantal downloads van alle installatiebestanden op GitHub Releases.",
+      "asOf": "Stand per {time}"
     },
     "reports": {
       "eyebrow": "Halfjaarlijks",

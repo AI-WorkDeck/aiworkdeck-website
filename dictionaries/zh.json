@@ -2310,7 +2310,8 @@
       "active": "30 天活跃安装",
       "activeNote": "近 30 天内有遥测上报的安装数。",
       "downloads": "安装包下载",
-      "downloadsNote": "GitHub Releases 全部安装包资产的累计下载数。"
+      "downloadsNote": "GitHub Releases 全部安装包资产的累计下载数。",
+      "asOf": "数据截至 {time}"
     },
     "reports": {
       "eyebrow": "半年报",

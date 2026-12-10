@@ -9,6 +9,8 @@ import { CountUp } from '@/components/motion/CountUp';
 import { pageAlternates } from '@/lib/page-metadata';
 import { REPO_URL } from '@/lib/structured-data';
 import { loadPublicTransparency, type PublicReport } from '@/lib/transparency-public';
+import { SITE_ID } from '@/lib/site-config';
+import { cn } from '@/lib/utils';
 import { localizeReportNote, parsePeriod, type Money, type Num } from '@/lib/transparency';
 
 export async function generateMetadata({
@@ -392,9 +394,26 @@ export default async function TransparencyPage({
                 <section className="pt-10">
                     <Reveal>
                         <SectionEyebrow>{t.live.eyebrow}</SectionEyebrow>
-                        <h2 className="mb-5 text-2xl font-semibold tracking-tight text-neutral-dark-bg">
+                        <h2 className={cn('text-2xl font-semibold tracking-tight text-neutral-dark-bg', live.asOf ? 'mb-1.5' : 'mb-5')}>
                             {t.live.title}
                         </h2>
+                        {/* 数字每 10 分钟重算一次：写明截至时间，「此刻」才名副其实 */}
+                        {live.asOf && (
+                            <p className="mb-5 text-[13px] text-neutral-gray-medium">
+                                <time dateTime={live.asOf}>
+                                    {t.live.asOf.replace('{time}', new Date(live.asOf).toLocaleString(LOCALE_META[lang].bcp47, {
+                                        // dateStyle/timeStyle 不能和 timeZoneName 同用，所以逐项写
+                                        year: 'numeric',
+                                        month: 'short',
+                                        day: 'numeric',
+                                        hour: '2-digit',
+                                        minute: '2-digit',
+                                        timeZone: SITE_ID === 'cn' ? 'Asia/Shanghai' : 'UTC',
+                                        timeZoneName: 'short',
+                                    }))}
+                                </time>
+                            </p>
+                        )}
                     </Reveal>
                     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                         <Reveal>
