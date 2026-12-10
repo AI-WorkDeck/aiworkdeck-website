@@ -16,7 +16,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Menu, X, Heart, CodeXml, ChevronDown, Globe, Check, Search, Star } from 'lucide-react';
 import { SupportDialog } from '@/components/SupportDialog';
-import { GithubStarCount } from '@/components/layout/GithubStarCount';
 import { NavAuth } from '@/components/layout/NavAuth';
 import { REPO_URL } from '@/lib/structured-data';
 
@@ -50,15 +49,14 @@ interface NavbarProps {
     lang: Locale;
     dict: Awaited<ReturnType<typeof getDictionary>>;
     /** 服务端缓存的仓库 Star 数；拿不到时为 null，按钮只显示「GitHub」 */
-    githubStars: number | null;
 }
 
-export function Navbar({ lang, dict, githubStars }: NavbarProps) {
+export function Navbar({ lang, dict }: NavbarProps) {
     const pathname = usePathname();
-    return <NavbarContent key={pathname} lang={lang} dict={dict} githubStars={githubStars} pathname={pathname} />;
+    return <NavbarContent key={pathname} lang={lang} dict={dict} pathname={pathname} />;
 }
 
-function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pathname: string }) {
+function NavbarContent({ lang, dict, pathname }: NavbarProps & { pathname: string }) {
     const router = useRouter();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isExploreOpen, setIsExploreOpen] = useState(false);
@@ -322,12 +320,11 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                 </div>
 
                 <div className="hidden shrink-0 items-center gap-2 md:flex">
-                    {/* 开源项目的导航右上放 GitHub 与 Star 数（官网升级：首页此前首屏没有任何 GitHub 入口）。
+                    {/* 开源项目的导航右上放 GitHub 入口（不显示 Star 数：所有者 2026-12-10）。
                         在线试用仍在首页 Hero 与手机菜单里，这里只留一个主行动。 */}
                     <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={nav.starAria} className="inline-flex h-9 items-center gap-2 rounded-lg border border-king-forest/15 bg-white px-3 text-[13px] font-medium text-neutral-dark-bg transition-colors hover:border-king-forest/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2">
                         <Star aria-hidden className="h-3.5 w-3.5" />
                         GitHub
-                        <GithubStarCount initial={githubStars} bcp47={currentMeta.bcp47} className="border-s border-king-forest/15 ps-2 font-mono text-[12px] text-king-forest" />
                     </a>
                     <Button asChild size="sm"><Link href={`/${lang}/start`}>{nav.download}</Link></Button>
                 </div>

@@ -5,6 +5,7 @@ import '../globals.css';
 import '../website-design.css';
 import '../workspace-tour.css';
 import '../ide-home.css';
+import '../glass-home.css';
 import { i18n, isLocale, LOCALE_META, type Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import { Suspense } from 'react';
@@ -14,7 +15,6 @@ import { FeatureRequestWidget } from '@/components/FeatureRequestWidget';
 import { siteConfig } from '@/lib/site-config';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { organizationJsonLd, webSiteJsonLd } from '@/lib/structured-data';
-import { getGithubStars } from '@/lib/github-stars';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-interface' });
 // 首页「纸与墨」展示字体（官网升级/01-诊断与方案.md）：西文 Instrument Serif，
@@ -115,7 +115,6 @@ export default async function RootLayout({
   const { lang } = await params;
   assertLocale(lang);
   const dict = await getDictionary(lang);
-  const githubStars = getGithubStars();
 
   const meta = LOCALE_META[lang];
 
@@ -127,7 +126,7 @@ export default async function RootLayout({
         <JsonLd data={organizationJsonLd()} />
         <JsonLd data={webSiteJsonLd(lang)} />
         <div className="flex min-h-screen flex-col pb-16 md:pb-0">
-          <Navbar lang={lang} dict={dict} githubStars={githubStars} />
+          <Navbar lang={lang} dict={dict} />
           <a href="#main-content" className="skip-link">{dict.common.skipToContent}</a>
           <main id="main-content" className="flex-1">
             {children}
