@@ -422,3 +422,25 @@
 /* D2 修正：去掉与开源/版本行叠加的大写品牌眉题（导航已有标志）；栏线与 hero 版心同宽 */
 .ide-home .ide-brand { display: none; }
 @media (min-width: 1100px) { .ide-home .ide-section > .ide-wrap { max-width: 1264px; width: calc(100% - 80px); padding-inline: 0; } }
+
+/* 复审：播放按钮移出文书画面，放在截图下方右侧；关键事实收成一行安静的文字（不再是指标格子） */
+.ide-hero .ide-window { overflow: visible; }
+.ide-hero .ide-stage { padding-bottom: 46px; position: relative; }
+.ide-hero .ide-zones { margin-top: 18px; }
+.ide-hero .ide-window-img { border-radius: inherit; }
+.ide-hero .ide-window-bar + .ide-video .ide-window-img { border-radius: 0 0 14px 14px; }
+.ide-hero .ide-play {
+  left: auto; top: calc(100% + 10px); inset-inline-end: 0; transform: none;
+  height: 36px; padding: 0 14px 0 4px; gap: 10px; font-size: 14px; box-shadow: none;
+}
+.ide-hero .ide-play:hover { transform: none; }
+.ide-hero .ide-play-icon { width: 28px; height: 28px; }
+.ide-home .ide-facts {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 0; grid-template-columns: none;
+  border: 0; padding: 0; margin-top: 8px;
+}
+.ide-home .ide-facts > div { display: flex; flex-direction: row; align-items: baseline; gap: 6px; padding: 0; border: 0 !important; border-radius: 0; text-align: start; }
+.ide-home .ide-facts > div + div::before { content: '·'; margin-inline: 12px; color: var(--ink-muted); }
+.ide-home .ide-facts dd { order: 0; font-family: inherit; font-size: 13.5px; font-weight: 600; line-height: 1.6; color: var(--ink); }
+.ide-home .ide-facts dt { order: 1; margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--ink-muted); }
+.ide-home .ide-facts .ide-ring { display: none; }
