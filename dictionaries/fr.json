@@ -2418,7 +2418,7 @@
         "platforms": "applications de bureau",
         "localValue": "Local",
         "local": "fichiers et anonymisation restent sur votre machine",
-        "stars": "étoiles GitHub"
+        "stars": {"one": "étoile GitHub", "many": "étoiles GitHub", "other": "étoiles GitHub"}
       },
       "why": {
         "eyebrow": "Pourquoi un IDE",

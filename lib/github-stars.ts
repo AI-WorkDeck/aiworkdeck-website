@@ -7,9 +7,9 @@ import { REPO_URL } from '@/lib/structured-data';
  * **永不阻塞渲染**：进程内缓存，过期后后台刷新、本次先返回旧值（首次为 null）。
  * 北京机访问 api.github.com 时通时不通，拿不到就一直是 null，页面只显示「GitHub」
  * 不显示数字——不能因为一个装饰性数字拖慢每一页。匿名 API 每 IP 每小时 60 次，
- * 成功缓存 6 小时、失败 30 分钟后再试，远低于限额。
+ * 成功缓存 10 分钟（所有者 2026-12-11：要实时数，缓存几分钟）、失败 30 分钟后再试，远低于限额。
  */
-const OK_TTL_MS = 6 * 3600_000;
+const OK_TTL_MS = 10 * 60_000;
 const FAIL_TTL_MS = 30 * 60_000;
 
 let cached: { stars: number | null; at: number; ttl: number } | null = null;

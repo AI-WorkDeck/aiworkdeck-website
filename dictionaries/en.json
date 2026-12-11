@@ -2418,7 +2418,7 @@
         "platforms": "desktop apps",
         "localValue": "Local",
         "local": "files and redaction stay on your machine",
-        "stars": "GitHub stars"
+        "stars": {"one": "GitHub star", "other": "GitHub stars"}
       },
       "why": {
         "eyebrow": "Why an IDE",

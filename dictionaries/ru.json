@@ -2418,7 +2418,7 @@
         "platforms": "приложения для компьютера",
         "localValue": "Локально",
         "local": "файлы и обезличивание остаются на вашем компьютере",
-        "stars": "звёзд на GitHub"
+        "stars": {"one": "звезда на GitHub", "few": "звезды на GitHub", "many": "звёзд на GitHub", "other": "звезды на GitHub"}
       },
       "why": {
         "eyebrow": "Почему IDE",

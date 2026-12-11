@@ -2418,7 +2418,7 @@
         "platforms": "desktop-apps",
         "localValue": "Lokaal",
         "local": "bestanden en anonimisering blijven op je eigen computer",
-        "stars": "GitHub-sterren"
+        "stars": {"one": "GitHub-ster", "other": "GitHub-sterren"}
       },
       "why": {
         "eyebrow": "Waarom een IDE",

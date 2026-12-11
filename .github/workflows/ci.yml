@@ -93,6 +93,8 @@ jobs:
         run: node scripts/verify-zh-hant-terms.mjs
       - name: Count labels follow each language's plural rules
         run: npx tsx --tsconfig tsconfig.json scripts/verify-plural-counts.mts
+      - name: GitHub star count is live, cached, and hidden when GitHub is down
+        run: NODE_OPTIONS=--conditions=react-server npx tsx --tsconfig tsconfig.json scripts/verify-github-stars.mts
       - name: Plugin store lists each plugin once
         run: npm run test:store-plugins
       - name: Private plugins reach only allowlisted accounts; per-plugin assertion keys

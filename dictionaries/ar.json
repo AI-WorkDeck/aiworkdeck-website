@@ -2418,7 +2418,7 @@
         "platforms": "تطبيقات سطح المكتب",
         "localValue": "محليًا",
         "local": "الملفات وإخفاء البيانات تبقى على جهازك",
-        "stars": "نجوم GitHub"
+        "stars": {"zero": "نجمة على GitHub", "one": "نجمة على GitHub", "two": "نجمتان على GitHub", "few": "نجوم على GitHub", "many": "نجمةً على GitHub", "other": "نجمة على GitHub"}
       },
       "why": {
         "eyebrow": "لماذا IDE",
