@@ -212,7 +212,7 @@ body:has(.gx) [data-site-header] a[href*="github.com/AI-WorkDeck"] {
 }
 .gx .gx-window .ide-play:not(.ide-play-card):hover { transform: scale(1.05); background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.6)); }
 .gx .gx-window .ide-play:not(.ide-play-card) .ide-play-icon { width: 36px; height: 36px; background: var(--gx-ink); color: var(--gx-white); }
-.gx .gx-window .ide-play-time { opacity: 0.55; }
+.gx .gx-window .ide-play-time { opacity: 1; color: var(--gx-ti); }
 
 .gx-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 0; margin-top: 44px; }
 .gx-facts > div { display: flex; align-items: baseline; gap: 6px; font-size: 14px; }

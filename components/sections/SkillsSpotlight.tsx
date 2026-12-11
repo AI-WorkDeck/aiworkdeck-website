@@ -32,7 +32,7 @@ export function SkillsSpotlight({ lang, dict }: SkillsSpotlightProps) {
                 <Reveal>
                     <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
                         <div>
-                            <p className="flex items-center gap-3 text-[11px] tracking-[0.22em] uppercase text-king-forest/70 mb-4">
+                            <p className="flex items-center gap-3 text-[11px] tracking-[0.22em] uppercase text-king-forest mb-4">
                                 <span className="w-8 h-px bg-king-forest/40" />
                                 {t.badge}
                             </p>

@@ -77,7 +77,7 @@ export function CertStylePicker({ lang, t, certId, badgeName, seq, awardedTo, pr
             {/* 右：信息与全部操作（大屏首屏全见） */}
             <div className="flex flex-col gap-6">
                 <div>
-                    <p className="mb-3 text-[11px] uppercase tracking-[0.22em] text-king-forest/70">{t.eyebrow}</p>
+                    <p className="mb-3 text-[11px] uppercase tracking-[0.22em] text-king-forest">{t.eyebrow}</p>
                     <h1 className="font-display text-2xl font-semibold text-neutral-dark-bg md:text-3xl">
                         {badgeName}
                         {seq ? <span className="text-king-forest-lighter"> · No.{seq}</span> : null}

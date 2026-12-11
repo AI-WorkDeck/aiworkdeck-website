@@ -22,7 +22,7 @@ export function ArticlesPreview({ lang, dict }: ArticlesPreviewProps) {
     return (
         <section className="py-16 md:py-20 bg-neutral-gray-pale border-b border-neutral-gray-light/60" id="articles">
             <div className="container mx-auto px-4 md:px-8 flex flex-col items-center text-center mb-14">
-                <p className="flex items-center gap-3 text-[11px] tracking-[0.22em] uppercase text-king-forest/70 mb-4">
+                <p className="flex items-center gap-3 text-[11px] tracking-[0.22em] uppercase text-king-forest mb-4">
                     <span className="w-8 h-px bg-king-forest/40" />
                     {t.eyebrow}
                     <span className="w-8 h-px bg-king-forest/40" />

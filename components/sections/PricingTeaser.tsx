@@ -28,7 +28,7 @@ export function PricingTeaser({ lang, dict }: { lang: Locale; dict: any }) {
             <div className="container mx-auto px-4 md:px-8">
                 <Reveal>
                     <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-                        <p className="mb-4 flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-king-forest/70">
+                        <p className="mb-4 flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-king-forest">
                             <span className="h-px w-8 bg-king-forest/40" />
                             {p.eyebrow}
                             <span className="h-px w-8 bg-king-forest/40" />
