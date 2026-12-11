@@ -53,7 +53,7 @@ export default async function UpdatesPage({
             {/* 全站统一深色刊物式页头（dev-board#328） */}
             <PageHero
                 eyebrow={t.eyebrow}
-                title={t.heroLatest.replace('{version}', latest.version).replace('{date}', latest.date)}
+                title={t.heroLatest.replace('{version}', latest.version).replace('{date}', `\u2066${latest.date}\u2069`)}
                 subtitle={latest.headline}
                 size="compact"
                 width="4xl"
