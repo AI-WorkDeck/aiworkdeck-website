@@ -2418,7 +2418,7 @@
         "platforms": "apps para desktop",
         "localValue": "Local",
         "local": "arquivos e anonimização ficam no seu computador",
-        "stars": "estrelas no GitHub"
+        "stars": {"one": "estrela no GitHub", "many": "estrelas no GitHub", "other": "estrelas no GitHub"}
       },
       "why": {
         "eyebrow": "Por que um IDE",

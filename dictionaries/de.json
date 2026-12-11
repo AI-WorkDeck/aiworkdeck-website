@@ -2418,7 +2418,7 @@
         "platforms": "Desktop-Apps",
         "localValue": "Lokal",
         "local": "Dateien und Schwärzung bleiben auf Ihrem Rechner",
-        "stars": "GitHub-Stars"
+        "stars": {"one": "GitHub-Star", "other": "GitHub-Stars"}
       },
       "why": {
         "eyebrow": "Warum eine IDE",

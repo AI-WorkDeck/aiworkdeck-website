@@ -5,6 +5,8 @@ import { i18n, LOCALE_META, pickLocale, toBaseLocale, type Locale } from '@/i18n
 import type { getDictionary } from '@/get-dictionary';
 import { RELEASES } from '@/content/releases';
 import { REPO_URL } from '@/lib/structured-data';
+import { getGithubStars } from '@/lib/github-stars';
+import { plural } from '@/lib/plural';
 import { PRO_INTRO_MONTHS, SAAS_PRICING } from '@/lib/saas-pricing';
 import { siteConfig } from '@/lib/site-config';
 import { signupGrantDisplay, signupGrantLine } from '@/lib/signup-grant-display';
@@ -68,6 +70,7 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
     const t = dict.home.ide;
     const v = dict.videosPage;
     const base = toBaseLocale(lang);
+    const stars = getGithubStars();
     const latest = RELEASES[0];
     const localeCount = i18n.locales.length;
     const dateFmt = new Intl.DateTimeFormat(LOCALE_META[lang].bcp47, { year: 'numeric', month: 'short', day: 'numeric' });
@@ -109,6 +112,7 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                         <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="gx-btn gx-glass" data-shine>
                             <GithubMark />
                             {t.hero.star}
+                            {stars !== null && stars > 0 && <span className="ide-btn-count">{stars.toLocaleString(LOCALE_META[lang].bcp47)}</span>}
                         </a>
                     </div>
                     <div className="gx-sublinks" data-reveal>
@@ -171,6 +175,7 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                         <div><dd>{localeCount}</dd><dt>{t.facts.languages}</dt></div>
                         <div><dd>{t.facts.platformsValue}</dd><dt>{t.facts.platforms}</dt></div>
                         <div><dd>{t.facts.localValue}</dd><dt>{t.facts.local}</dt></div>
+                        {stars !== null && stars > 0 && <div><dd>{stars.toLocaleString(LOCALE_META[lang].bcp47)}</dd><dt>{plural(lang, stars, t.facts.stars)}</dt></div>}
                     </dl>
                 </div>
             </section>

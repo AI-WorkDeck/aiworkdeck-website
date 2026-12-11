@@ -14,6 +14,8 @@ const baseDictionaries = {
 
 export type Dictionary = Awaited<ReturnType<typeof baseDictionaries.en>>;
 
+const PLURAL_CATEGORIES = new Set(['zero', 'one', 'two', 'few', 'many', 'other']);
+
 function isPlainObject(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -52,6 +54,10 @@ export function deepMergeDictionary<T>(base: T, override: unknown): T {
             }
         }
         return result as T;
+    }
+    // 复数对象（lib/plural.ts）在没有单复数的语言里可以写成一个字符串（日/韩/越……），用它，不回退英文
+    if (isPlainObject(base) && 'other' in base && Object.keys(base).every(k => PLURAL_CATEGORIES.has(k)) && typeof override === 'string' && override.length > 0) {
+        return override as T;
     }
     return (typeof override === typeof base ? override : base) as T;
 }
