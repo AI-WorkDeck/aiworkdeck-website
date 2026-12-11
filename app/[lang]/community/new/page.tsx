@@ -46,7 +46,7 @@ export default async function NewPostPage({
                 </Link>
 
                 <header className="mt-6 mb-8">
-                    <p className="mb-4 flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-king-forest/70">
+                    <p className="mb-4 flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-king-forest">
                         <span className="h-px w-8 bg-king-forest/40" />
                         {t.composer.eyebrow}
                     </p>

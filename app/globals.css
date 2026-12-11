@@ -45,42 +45,52 @@
   /* Website paper-and-ink ramp (marketing pages only; lane X token map, POLISH X30). Product colours use the
      palette tokens above; these six carry the 纸与墨 look and replace the raw hex that drifted into components. */
   --paper: #F6F4EE;     /* page background of marketing pages; light text on ink/pine */
-  --ink: #14261F;       /* display headings, strongest text */
+  --ink: #0B1F1C;       /* display headings, strongest text (Obsidian) */
   --ink-body: #4A5650;  /* body copy on paper */
   --ink-muted: #5C655F; /* secondary text, notes, captions */
-  --pine: #1F3B34;      /* dark green bands and primary dark buttons */
-  --pine-deep: #17302A; /* hover/pressed on pine */
+  --pine: #1E4D45;      /* dark green bands and primary dark buttons (Pine) */
+  --pine-deep: #163B35; /* hover/pressed on pine */
 
   --background: var(--neutral-white);
   --foreground: var(--neutral-gray-dark);
 }
 
+/* Obsidian Pine for website text + buttons (owner decision 2026-12-11; the glass glow and surfaces stay).
+   design/tokens/awd-palette.json is shared byte-for-byte with the desktop and mobile repos, so the website
+   remaps the brand text/button roles here instead of changing the shared palette. */
+:root {
+  --king-forest: #1E4D45;        /* Pine: brand text, links, primary buttons */
+  --king-forest-darker: #163B35; /* Pine 70% + Obsidian 30%: hover/pressed */
+  --accent-hover: #163B35;
+  --neutral-gray-dark: #0B1F1C;  /* Obsidian: body ink */
+}
+
 /* 首页玻璃展示配色（app/glass-home.css 用；raw-colour ratchet 要求色值收口在本文件） */
 :root {
   --gx-white: #fff;
-  --gx-ink: #111114;
+  --gx-ink: #0B1F1C;         /* Obsidian Pine: Obsidian ink */
   --gx-ti: #5d6168;
-  --gx-ti-2: #8c9097;
+  --gx-ti-2: #5C6763;        /* secondary text; was #8c9097 (2.7:1 on Mist, failed) */
   --gx-air: #f3f5f4;
   --gx-hairline: #dcdfde;
-  --gx-green: #2a7a5c;
-  --gx-green-deep: #1d5a45;
-  --gx-green-mid: #2f8a68;
-  --gx-blue: #5f8fb0;
+  --gx-green: #1E4D45;       /* Pine */
+  --gx-green-deep: #163B35;  /* Pine hover/pressed (Pine 70% + Obsidian 30%) */
+  --gx-green-mid: #1E4D45;   /* Pine */
+  --gx-blue: #1E4D45;        /* headline gradient end: Pine */
   --gx-open-body: #a9b7b1;
   --gx-bar-top: #f7f8f8;
   --gx-bar-bottom: #eef0ef;
   --gx-bar-dot: #d9dcdb;
   --gx-open-title: #f6f8f7;
-  --gx-btn-light: #f4f7f5;
-  --gx-on-dark: #f2f5f3;
+  --gx-btn-light: #E8EFEA;   /* Mist button */
+  --gx-on-dark: #E8EFEA;     /* Mist text on dark */
   --gx-open-text: #e9efec;
   --gx-open-code: #cfe9dc;
   --gx-open-label: #8a9893;
   --gx-open-accent: #7fd3ad;
-  --gx-btn-top: #2b5c4a;
-  --gx-btn-bottom: #173b2f;
-  --gx-btn-light-text: #10261e;
+  --gx-btn-top: #1E4D45;     /* Pine button */
+  --gx-btn-bottom: #11302B;  /* Pine 45% + Obsidian 55% */
+  --gx-btn-light-text: #0B1F1C;
   --gx-open-bg: #0c1512;
 }
 
