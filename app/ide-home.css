@@ -129,11 +129,11 @@
 .ide-play {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 22px 0 8px; border-radius: 99px;
-  background: rgba(20, 38, 31, 0.9); color: var(--paper); font-size: 15px; font-weight: 600;
+  background: rgba(11, 31, 28, 0.9); color: var(--paper); font-size: 15px; font-weight: 600;
   box-shadow: 0 20px 50px -16px rgba(13, 23, 20, 0.6); backdrop-filter: blur(8px);
   transition: transform .2s, background-color .2s;
 }
-.ide-play:hover { transform: translate(-50%, -50%) scale(1.03); background: rgba(20, 38, 31, 0.97); }
+.ide-play:hover { transform: translate(-50%, -50%) scale(1.03); background: rgba(11, 31, 28, 0.97); }
 .ide-play:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 .ide-play-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--paper); color: var(--pine); }
 .ide-play-time { margin-inline-start: 10px; font-family: ui-monospace, monospace; font-size: 13px; opacity: 0.7; }
