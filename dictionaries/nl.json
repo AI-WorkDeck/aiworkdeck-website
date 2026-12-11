@@ -2426,6 +2426,10 @@
         "local": "bestanden en anonimisering blijven op je eigen computer",
         "stars": {"one": "GitHub-ster", "other": "GitHub-sterren"}
       },
+      "zoom": {
+        "label": "Schermafbeelding van het product. Beweeg de muis erover om in te zoomen en rond te kijken; Ctrl + scrollen of knijpen om verder in te zoomen. Toetsenbord: + en − om te zoomen, pijltjestoetsen om te bewegen, Esc om terug te gaan.",
+        "hint": "Sleep om te verkennen · klik om los te laten"
+      },
       "why": {
         "eyebrow": "Waarom een IDE",
         "title": "Het AI-chatvenster is de opdrachtregel van het AI-tijdperk.",

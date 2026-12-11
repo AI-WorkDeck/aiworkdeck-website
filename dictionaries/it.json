@@ -2426,6 +2426,10 @@
         "local": "file e anonimizzazione restano sul tuo computer",
         "stars": {"one": "stella su GitHub", "many": "stelle su GitHub", "other": "stelle su GitHub"}
       },
+      "zoom": {
+        "label": "Schermata del prodotto. Passate il mouse sopra per ingrandire ed esplorare; Ctrl + rotella o pizzico per ingrandire ancora. Tastiera: + e − per lo zoom, frecce per spostarsi, Esc per tornare.",
+        "hint": "Trascinate per esplorare · clic per rilasciare"
+      },
       "why": {
         "eyebrow": "Perché un IDE",
         "title": "La chat AI è la riga di comando dell'era dell'AI.",

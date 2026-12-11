@@ -393,12 +393,25 @@ body:has(.gx) :is(:lang(zh), :lang(zh-Hant), :lang(ja)) .ide-legacy h2.font-disp
 }
 @media (max-width: 560px) { .gx-episodes { grid-template-columns: 1fr; } }
 
+/* ── 放大探索（所有者 2026-12-11）：悬停放大随指针平移；导览图单击锁定后拖动。普通滚轮与未放大的单指滑动交还页面 ── */
+.gx-zoom { position: relative; overflow: hidden; touch-action: pan-x pan-y; outline: none; }
+.gx-zoom[data-zoomed="true"] { touch-action: none; }
+.gx-zoom:focus-visible { box-shadow: inset 0 0 0 2px var(--gx-pine); }
+.gx-zoom.is-lockable { cursor: zoom-in; }
+.gx-zoom.is-locked { cursor: grab; }
+.gx-zoom.is-locked:active { cursor: grabbing; }
+.gx-zoom-layer { position: relative; transform-origin: 0 0; transition: transform 0.45s var(--gx-out); will-change: transform; }
+.gx-zoom-layer.is-instant { transition: transform 0.08s linear; }
+.gx-zoom-hires { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.gx-tour-view > .gx-zoom, .gx-tour-view .gx-zoom-layer { position: absolute; inset: 0; }
+.gx-zoom-hint { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--gx-ink); pointer-events: none; white-space: nowrap; }
+
 /* ── 减少动态：无入场、无滚动镜头过渡、无弹簧 ── */
 @media (prefers-reduced-motion: reduce) {
   .gx-aurora i { animation: none; }
   .gx-js .gx-stage { transform: none; }
   .gx-js .gx-window, .gx-js .gx-zones li { animation: none; }
   .gx-js [data-reveal], .gx-js [data-reveal="zoom"] { opacity: 1; transform: none; transition: none; }
-  .gx-tour-img, .gx-tour-caption, .gx-seg-thumb, .gx-btn, .gx-chip, .gx-repo, .gx-episodes > li, .gx-shot img { transition: none; }
+  .gx-zoom-layer, .gx-zoom-layer.is-instant, .gx-tour-img, .gx-tour-caption, .gx-seg-thumb, .gx-btn, .gx-chip, .gx-repo, .gx-episodes > li, .gx-shot img { transition: none; }
   .gx-btn:hover, .gx-chip-link:hover, .gx-repo:hover, .gx-episodes > li:hover, .gx-shot:hover img { transform: none; }
 }

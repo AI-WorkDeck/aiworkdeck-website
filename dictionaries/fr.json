@@ -2426,6 +2426,10 @@
         "local": "fichiers et anonymisation restent sur votre machine",
         "stars": {"one": "étoile GitHub", "many": "étoiles GitHub", "other": "étoiles GitHub"}
       },
+      "zoom": {
+        "label": "Capture d'écran du produit. Survolez pour zoomer et explorer ; Ctrl + molette ou pincement pour zoomer davantage. Clavier : + et − pour zoomer, flèches pour se déplacer, Échap pour revenir.",
+        "hint": "Faites glisser pour explorer · cliquez pour relâcher"
+      },
       "why": {
         "eyebrow": "Pourquoi un IDE",
         "title": "La fenêtre de chat AI est la ligne de commande de l'ère de l'AI.",

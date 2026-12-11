@@ -2426,6 +2426,10 @@
         "local": "files and redaction stay on your machine",
         "stars": {"one": "GitHub star", "other": "GitHub stars"}
       },
+      "zoom": {
+        "label": "Product screenshot. Hover to zoom in and move around; use Ctrl and scroll, or pinch, to zoom further. Keyboard: + and − to zoom, arrow keys to move, Esc to reset.",
+        "hint": "Drag to explore · click to let go"
+      },
       "why": {
         "eyebrow": "Why an IDE",
         "title": "The AI chat box is the command line of the AI era.",

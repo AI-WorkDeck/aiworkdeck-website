@@ -2426,6 +2426,10 @@
         "local": "berkas dan penyamaran data tetap di komputer Anda",
         "stars": "Star GitHub"
       },
+      "zoom": {
+        "label": "Tangkapan layar produk. Arahkan mouse untuk memperbesar dan menjelajah; Ctrl + gulir atau cubit untuk memperbesar lagi. Keyboard: + dan − untuk zoom, tombol panah untuk bergeser, Esc untuk kembali.",
+        "hint": "Seret untuk menjelajah · klik untuk melepas"
+      },
       "why": {
         "eyebrow": "Mengapa IDE",
         "title": "Kotak obrolan AI adalah baris perintah era AI.",

@@ -2426,6 +2426,10 @@
         "local": "fail dan penyuntingan data sulit kekal di komputer anda",
         "stars": "Star GitHub"
       },
+      "zoom": {
+        "label": "Tangkapan skrin produk. Halakan tetikus untuk mengezum dan meninjau; Ctrl + tatal atau cubit untuk mengezum lagi. Papan kekunci: + dan − untuk zum, kekunci anak panah untuk bergerak, Esc untuk kembali.",
+        "hint": "Seret untuk meninjau · klik untuk melepaskan"
+      },
       "why": {
         "eyebrow": "Mengapa IDE",
         "title": "Kotak sembang AI ialah baris arahan era AI.",
