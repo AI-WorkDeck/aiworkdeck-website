@@ -65,6 +65,8 @@ export function GlassMotion() {
                 if (step !== lastStep) {
                     tour.dataset.step = String(step);
                     buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === step)));
+                    // 镜头换到下一块时，放大探索复原（ZoomFrame）
+                    tour.querySelector('[data-zoom]')?.dispatchEvent(new Event('zoomframe:reset'));
                     lastStep = step;
                 }
             }

@@ -2426,6 +2426,10 @@
         "local": "dosyalar ve anonimleştirme bilgisayarınızda kalır",
         "stars": "GitHub yıldızı"
       },
+      "zoom": {
+        "label": "Ürün ekran görüntüsü. Yakınlaştırmak ve gezinmek için fareyi üzerine getirin; daha fazla yakınlaştırmak için Ctrl ile kaydırın veya iki parmakla açın. Klavye: yakınlaştırmak için + ve −, hareket için ok tuşları, geri dönmek için Esc.",
+        "hint": "Keşfetmek için sürükleyin · bırakmak için tıklayın"
+      },
       "why": {
         "eyebrow": "Neden IDE",
         "title": "AI sohbet kutusu, AI çağının komut satırıdır.",

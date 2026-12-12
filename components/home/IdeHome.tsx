@@ -20,6 +20,7 @@ import {
     videoSrc,
     episodePath,
 } from '@/lib/videos';
+import { ZoomFrame } from '@/components/home/ZoomFrame';
 import { VideoPoster, type VideoPosterCopy } from '@/components/home/VideoPoster';
 import { GlassMotion } from '@/components/home/GlassMotion';
 
@@ -149,15 +150,17 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                                 videoLabel={t.hero.videoAria}
                                 copy={videoCopy}
                             >
-                                <Image
-                                    src={heroImage.src}
-                                    alt={t.hero.imageAlt}
-                                    width={heroImage.w}
-                                    height={heroImage.h}
-                                    priority
-                                    sizes="(min-width: 1320px) 1240px, 100vw"
-                                    className="ide-window-img"
-                                />
+                                <ZoomFrame hiResSrc={heroImage.src} label={t.zoom.label}>
+                                    <Image
+                                        src={heroImage.src}
+                                        alt={t.hero.imageAlt}
+                                        width={heroImage.w}
+                                        height={heroImage.h}
+                                        priority
+                                        sizes="(min-width: 1320px) 1240px, 100vw"
+                                        className="ide-window-img"
+                                    />
+                                </ZoomFrame>
                             </VideoPoster>
                         </div>
                         {/* 截图本身不镜像，标注位置跟随截图（物理方向），RTL 下也保持 ltr */}
@@ -198,7 +201,9 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                             </div>
                             <div className="gx-tour-view">
                                 {/* eslint-disable-next-line @next/next/no-img-element -- 同一张首屏图，已由上方 Next Image 预加载；这里要整图做位移缩放 */}
-                                <img src={heroImage.src} alt="" width={heroImage.w} height={heroImage.h} className="gx-tour-img" loading="lazy" decoding="async" />
+                                <ZoomFrame label={t.zoom.label} hint={t.zoom.hint} lockable hoverScale={1.6} maxScale={2.5}>
+                                    <img src={heroImage.src} alt="" width={heroImage.w} height={heroImage.h} className="gx-tour-img" loading="lazy" decoding="async" />
+                                </ZoomFrame>
                                 <div className="gx-tour-captions" aria-live="polite">
                                     {t.why.idePoints.map((p: string, i: number) => (
                                         <p key={p} className="gx-tour-caption gx-glass" data-cap={i}>

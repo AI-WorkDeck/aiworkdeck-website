@@ -2426,6 +2426,10 @@
         "local": "arquivos e anonimização ficam no seu computador",
         "stars": {"one": "estrela no GitHub", "many": "estrelas no GitHub", "other": "estrelas no GitHub"}
       },
+      "zoom": {
+        "label": "Captura de tela do produto. Passe o mouse por cima para ampliar e explorar; Ctrl + roda ou pinça para ampliar mais. Teclado: + e − para ampliar, setas para mover, Esc para voltar.",
+        "hint": "Arraste para explorar · clique para soltar"
+      },
       "why": {
         "eyebrow": "Por que um IDE",
         "title": "A caixa de chat de AI é a linha de comando da era da AI.",

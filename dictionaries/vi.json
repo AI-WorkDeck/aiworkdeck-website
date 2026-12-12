@@ -2426,6 +2426,10 @@
         "local": "tệp và việc ẩn danh hóa đều ở trên máy của bạn",
         "stars": "Sao GitHub"
       },
+      "zoom": {
+        "label": "Ảnh chụp màn hình sản phẩm. Di chuột lên để phóng to và xem quanh; Ctrl + cuộn hoặc chụm hai ngón để phóng to thêm. Bàn phím: + và − để thu phóng, phím mũi tên để di chuyển, Esc để trở lại.",
+        "hint": "Kéo để xem · nhấp để thả"
+      },
       "why": {
         "eyebrow": "Vì sao là IDE",
         "title": "Khung chat AI là dòng lệnh của kỷ nguyên AI.",

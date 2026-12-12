@@ -2426,6 +2426,10 @@
         "local": "Dateien und Schwärzung bleiben auf Ihrem Rechner",
         "stars": {"one": "GitHub-Star", "other": "GitHub-Stars"}
       },
+      "zoom": {
+        "label": "Produkt-Screenshot. Mit der Maus darüberfahren zum Vergrößern und Umsehen; mit Strg und Scrollen oder per Zwei-Finger-Geste weiter vergrößern. Tastatur: + und − zum Zoomen, Pfeiltasten zum Bewegen, Esc zum Zurücksetzen.",
+        "hint": "Ziehen zum Erkunden · Klicken zum Lösen"
+      },
       "why": {
         "eyebrow": "Warum eine IDE",
         "title": "Das AI-Chatfenster ist die Kommandozeile des AI-Zeitalters.",
