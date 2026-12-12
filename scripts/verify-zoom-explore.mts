@@ -42,4 +42,7 @@ assert.match(rm.slice(0, rm.indexOf('\n}')), /\.gx-zoom-layer[^{]*\{[^}]*transit
 const src = fs.readFileSync('components/home/ZoomFrame.tsx', 'utf8');
 assert.match(src, /const s2 = wheelZoom\(e, v\.s, maxScale\);\s*if \(s2 === null\) return;\s*e\.preventDefault\(\);/, 'wheel handler returns before preventDefault on a plain wheel');
 
-console.log('PASS zoom explore: plain wheel and unzoomed swipe left to the page, frame always covered, anchor zoom, reduced motion');
+// 7. the frame cancels native image drag (otherwise the browser fires pointercancel and the locked-zoom pan stops after a few px)
+assert.match(src, /onDragStart=\{\(e\) => e\.preventDefault\(\)\}/, 'ZoomFrame must cancel dragstart');
+
+console.log('PASS zoom explore: plain wheel and unzoomed swipe left to the page, frame always covered, anchor zoom, reduced motion, no native image drag');

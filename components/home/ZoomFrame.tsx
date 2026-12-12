@@ -191,6 +191,8 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, h
             aria-label={label}
             data-zoom
             data-zoomed="false"
+            // 截图是 <img>：不拦的话浏览器会开始原生拖图并发 pointercancel，拖动平移走一下就停
+            onDragStart={(e) => e.preventDefault()}
         >
             <div ref={layer} className="gx-zoom-layer">
                 {children}
