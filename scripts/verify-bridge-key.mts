@@ -13,6 +13,7 @@ const { issueRuntimeToken, resolveRuntimeUser } = await import('../lib/platform-
 const { NextRequest } = await import('next/server');
 const { POST: exchange } = await import('../app/api/auth/exchange-key/route');
 const { GET: me } = await import('../app/api/account/me/route');
+const { GET: aiUsage } = await import('../app/api/account/ai-usage/route');
 
 const password = 'test-password-only';
 const newUser = async (name: string) => {
@@ -69,6 +70,12 @@ assert.throws(() => issueRuntimeToken(both, bearer(phone.key)), 'An expired key 
 assert.ok(aiWorks(phone.ai, both), 'The AI token outlives the key');
 
 // 4. Even a fresh key is refused wherever the sign-in flow does not need it.
+// The exact set of routes that opt in: adding one must be a deliberate change here too.
+const root = new URL('..', import.meta.url).pathname;
+const optedIn = (fs.readdirSync(`${root}app/api`, { recursive: true }) as string[])
+  .filter(f => f.endsWith('route.ts') && fs.readFileSync(`${root}app/api/${f}`, 'utf8').includes('allowBridge')).sort();
+assert.deepEqual(optedIn, ['account/ai-key/route.ts', 'account/ai-usage/route.ts', 'account/me/route.ts']);
+assert.notEqual((await aiUsage(bearer(word.key, '/api/account/ai-usage'))).status, 401, 'The backend reads the AI price basis with it');
 assert.equal(findUserByApiKey(word.key), undefined);
 assert.equal(resolveKeyUser(bearer(word.key)), null, 'Refused unless a route opts in');
 for (const [path, method] of [['ledger', 'GET'], ['entitlements', 'GET'], ['redeem', 'POST'], ['keys/self/revoke', 'POST'], ['trial', 'GET']] as const) {
@@ -90,4 +97,18 @@ assert.deepEqual(all.map(s => aiWorks(s.ai, many)), all.map((_, i) => i > 0), 'O
 // 6. Revoking one key on the account page stops AI for that sign-in only.
 assert.ok(revokeApiKey(many, all[5].id));
 assert.ok(!aiWorks(all[5].ai, many) && aiWorks(all[6].ai, many));
+
+// 7. Rolling back to code that counts both kinds together: the script trims bridge keys only, so no desktop is pushed out.
+const back = await newUser('back');
+const devices = Array.from({ length: 7 }, (_, i) => issueLoginKey(back, `Desktop ${i}`));
+const bridges: Awaited<ReturnType<typeof bridgeSignIn>>[] = [];
+for (let i = 0; i < 6; i++) {
+  bridges.push(await bridgeSignIn(back, 'back'));
+  getDb().prepare('UPDATE api_keys SET createdAt = ? WHERE id = ?').run(new Date(Date.now() - (60 - i) * 1000).toISOString(), bridges[i].id);
+}
+getDb().exec(fs.readFileSync(`${root}scripts/rollback-bridge-keys.sql`, 'utf8'));
+assert.equal(countActiveKeys(back), 7, 'Every desktop key is kept');
+assert.equal(countActiveKeys(back) + countActiveKeys(back, true), MAX_ACTIVE_KEYS, 'Both kinds fit the old shared limit');
+assert.ok(devices.every(d => findUserByApiKey(d.plaintextKey)), 'Desktops still sign in');
+assert.deepEqual(bridges.map(b => aiWorks(b.ai, back)), [false, false, false, true, true, true], 'The newest phone / add-in sign-ins keep AI');
 console.log('PASS: bridge keys have their own limit, short direct use and narrow scope; AI tokens survive expiry and stop on revoke');

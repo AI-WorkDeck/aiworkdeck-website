@@ -1326,6 +1326,11 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'X-Forwarded-For: 8.8.8.8' \
 
 ### 回滚
 
+> 回滚到 2026-12 桥接 Key 改动（dev-board#430，迁移 59）之前的版本时，**先**备份数据库，再执行
+> `scripts/rollback-bridge-keys.sql`，然后再换代码。旧代码把手机 / Word 与桌面端的 Key 合在一起数 10 个名额，
+> 不先收敛会在用户下次登录时把桌面端挤下线。新增的列不用删，旧代码会忽略它。
+
+
 构建是好的但代码有问题时，不用等重新构建：
 
 ```bash
