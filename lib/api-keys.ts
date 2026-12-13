@@ -14,8 +14,8 @@ import { findUserById, isDeletedUser, recordUserLogin, User } from './users';
 export const API_KEY_PREFIX = 'awdk_';
 export const MAX_ACTIVE_KEYS = 10;
 const DISPLAY_PREFIX_LEN = 12;
-/** 一次性 Key 的有效期：服务器换到后几秒内用完，留足重试余量。 */
-export const ONE_TIME_KEY_TTL_MS = 10 * 60 * 1000;
+/** 桥接 Key 的明文只在登录流程里用，几秒内用完；过了这段时间明文不再被接受。 */
+export const BRIDGE_KEY_TTL_MS = 10 * 60 * 1000;
 
 export interface ApiKeyInfo {
   id: number;
@@ -33,20 +33,25 @@ interface ApiKeyRow {
   createdAt: string;
   revokedAt: string | null;
   lastUsedAt: string | null;
-  oneTime: number;
+  bridge: number;
 }
 
 /** 后台「最后活跃」只要小时级精度；每次请求都写库是无谓的写放大。 */
 const LAST_USED_RESOLUTION_MS = 60 * 60 * 1000;
 
+/** 桥接 Key 的明文是否已过可用时间；由它换出的 AI 令牌不受此限，只随 Key 吊销。 */
+export function isBridgeKeyExpired(row: { bridge: number; createdAt: string }): boolean {
+  return !!row.bridge && Date.now() - Date.parse(row.createdAt) > BRIDGE_KEY_TTL_MS;
+}
+
 export function hashApiKey(key: string): string {
   return crypto.createHash('sha256').update(key, 'utf-8').digest('hex');
 }
 
-export function countActiveKeys(userId: string): number {
+export function countActiveKeys(userId: string, bridge = false): number {
   const row = getDb()
-    .prepare('SELECT COUNT(*) AS c FROM api_keys WHERE userId = ? AND revokedAt IS NULL AND oneTime = 0')
-    .get(userId) as { c: number };
+    .prepare('SELECT COUNT(*) AS c FROM api_keys WHERE userId = ? AND revokedAt IS NULL AND bridge = ?')
+    .get(userId, bridge ? 1 : 0) as { c: number };
   return row.c;
 }
 
@@ -93,29 +98,35 @@ export function generateApiKey(
  *
  * 因此这里改成最旧淘汰（登录满 MAX_ACTIVE_KEYS 台设备后，下一台把最早登录的一台挤下线；上限取 10，覆盖桌面、手机、Word 插件、网页工作台等多端并存）。
  * 这是可解释的策略，也是「最多 N 台设备」类产品的通行做法；**登录永远不因 key 数量失败**。
+ *
+ * `bridge`：云端后端替手机端 / Office 插件登录时换的 Key（dev-board#430）。它与桌面端的 Key **各用各的名额**，
+ * 否则手机或 Word 登录满十次就会把桌面端长期使用的那枚 Key 挤下线。后端用完不保存明文，但国内站的 AI 通道
+ * 令牌绑定在这一行上（`platform-ai/auth.ts`），所以**不能用完就吊销**；明文本身只在 `BRIDGE_KEY_TTL_MS` 内、
+ * 且只有登录所需的路由认它（`allowBridge`）。
  */
 export function issueLoginKey(
   userId: string,
-  label?: string | null
+  label?: string | null,
+  bridge = false
 ): { plaintextKey: string; info: ApiKeyInfo } {
   const plaintextKey = API_KEY_PREFIX + crypto.randomBytes(32).toString('base64url');
   return withTransaction((db) => {
     // 淘汰与插入必须同一事务：分开做的话并发登录可能挤掉两枚只插进一枚
-    const overflow = countActiveKeys(userId) - (MAX_ACTIVE_KEYS - 1);
+    const overflow = countActiveKeys(userId, bridge) - (MAX_ACTIVE_KEYS - 1);
     if (overflow > 0) {
       db.prepare(
         `UPDATE api_keys SET revokedAt = ?
          WHERE id IN (
-           SELECT id FROM api_keys WHERE userId = ? AND revokedAt IS NULL AND oneTime = 0
+           SELECT id FROM api_keys WHERE userId = ? AND revokedAt IS NULL AND bridge = ?
            ORDER BY createdAt ASC, id ASC LIMIT ?
          )`
-      ).run(new Date().toISOString(), userId, overflow);
+      ).run(new Date().toISOString(), userId, bridge ? 1 : 0, overflow);
     }
     const createdAt = new Date().toISOString();
     const labelValue = label ?? null;
     const result = db
-      .prepare('INSERT INTO api_keys (userId, keyHash, prefix, createdAt, label) VALUES (?, ?, ?, ?, ?)')
-      .run(userId, hashApiKey(plaintextKey), plaintextKey.slice(0, DISPLAY_PREFIX_LEN), createdAt, labelValue);
+      .prepare('INSERT INTO api_keys (userId, keyHash, prefix, createdAt, label, bridge) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(userId, hashApiKey(plaintextKey), plaintextKey.slice(0, DISPLAY_PREFIX_LEN), createdAt, labelValue, bridge ? 1 : 0);
     recordUserLogin(userId, createdAt);
     return {
       plaintextKey,
@@ -129,33 +140,11 @@ export function issueLoginKey(
   });
 }
 
-/**
- * 服务器桥接登录（手机端 / Office 插件）用的一次性 Key（dev-board#430）。
- *
- * 云端后端换到它只为取一次账户信息和 AI 通道密钥，随后丢弃。它若占用设备名额，
- * 用户在手机或 Word 里登录满十次，就会把桌面端长期使用的那枚 Key 挤下线。
- * 因此它不计入 `MAX_ACTIVE_KEYS`、不淘汰任何 Key、不出现在设备列表里，
- * 并在 `ONE_TIME_KEY_TTL_MS` 后自动失效（后端用完还会主动吊销，这里兜底）。
- */
-export function issueOneTimeKey(userId: string, label?: string | null): { plaintextKey: string; info: ApiKeyInfo } {
-  const plaintextKey = API_KEY_PREFIX + crypto.randomBytes(32).toString('base64url');
-  const prefix = plaintextKey.slice(0, DISPLAY_PREFIX_LEN);
-  const createdAt = new Date().toISOString();
-  const labelValue = label ?? null;
-  return withTransaction((db) => {
-    const result = db
-      .prepare('INSERT INTO api_keys (userId, keyHash, prefix, createdAt, label, oneTime) VALUES (?, ?, ?, ?, ?, 1)')
-      .run(userId, hashApiKey(plaintextKey), prefix, createdAt, labelValue);
-    recordUserLogin(userId, createdAt);
-    return { plaintextKey, info: { id: Number(result.lastInsertRowid), prefix, createdAt, label: labelValue } };
-  });
-}
-
 /** 有效（未吊销）key 列表，新的在前。永不返回哈希。 */
 export function listApiKeys(userId: string): ApiKeyInfo[] {
   const rows = getDb()
     .prepare(
-      'SELECT id, prefix, createdAt, label FROM api_keys WHERE userId = ? AND revokedAt IS NULL AND oneTime = 0 ORDER BY id DESC'
+      'SELECT id, prefix, createdAt, label FROM api_keys WHERE userId = ? AND revokedAt IS NULL ORDER BY id DESC'
     )
     .all(userId) as Array<{ id: number; prefix: string; createdAt: string; label: string | null }>;
   return rows;
@@ -208,7 +197,7 @@ export function revokeApiKeyByPlaintext(key: string): Pick<ApiKeyRow, 'id' | 'us
  * 不让早退分支泄露 key 存在性。安全性来自 SHA-256 原像抗性 + 索引查找耗时与 key 内容无关；
  * 下面的 timingSafeEqual 只是防御性冗余（row 本就是按 keyHash 等值查出的，二者必然相等）。
  */
-export function findUserByApiKey(key: string): User | undefined {
+export function findUserByApiKey(key: string, opts: { allowBridge?: boolean } = {}): User | undefined {
   const candidate = typeof key === 'string' ? key : '';
   const candidateHash = hashApiKey(candidate);
   const row = getDb()
@@ -221,7 +210,8 @@ export function findUserByApiKey(key: string): User | undefined {
     Buffer.from(storedHash, 'hex')
   );
   if (!row || !equal || !candidate.startsWith(API_KEY_PREFIX)) return undefined;
-  if (row.oneTime && Date.now() - Date.parse(row.createdAt) > ONE_TIME_KEY_TTL_MS) return undefined;
+  // 桥接 Key 默认一律不认，只有登录流程要用的路由显式放行；新路由忘了写也不会放宽
+  if (row.bridge && (!opts.allowBridge || isBridgeKeyExpired(row))) return undefined;
   const user = findUserById(row.userId);
   // 墓碑行不是可用账户。注销会删光 api_keys 行，这里是第二道闸（同 getUserByToken）。
   if (!user || isDeletedUser(user)) return undefined;

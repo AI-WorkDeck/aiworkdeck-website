@@ -1934,12 +1934,12 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
     },
   },
   {
-    // 服务器桥接登录的一次性 Key 不占设备名额（dev-board#430）。存量 Key 全部为 0，行为不变。
+    // 手机端 / Office 插件登录换的 Key 与桌面端分开计名额（dev-board#430）。存量 Key 全部为 0，行为不变。
     version: 59,
     up(d) {
       // 幂等：测试脚本会把版本号回退后重跑迁移，列可能已存在
-      if (!(d.prepare('PRAGMA table_info(api_keys)').all() as { name: string }[]).some(c => c.name === 'oneTime')) {
-        d.exec('ALTER TABLE api_keys ADD COLUMN oneTime INTEGER NOT NULL DEFAULT 0;');
+      if (!(d.prepare('PRAGMA table_info(api_keys)').all() as { name: string }[]).some(c => c.name === 'bridge')) {
+        d.exec('ALTER TABLE api_keys ADD COLUMN bridge INTEGER NOT NULL DEFAULT 0;');
       }
     },
   },

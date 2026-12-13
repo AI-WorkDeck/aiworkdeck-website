@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { createHmac, timingSafeEqual } from 'crypto';
 import { getDb } from '../db';
-import { hashApiKey } from '../api-keys';
+import { hashApiKey, isBridgeKeyExpired } from '../api-keys';
 import { findUserById, isDeletedUser } from '../users';
 import { SITE_ID } from '../site-config';
 function signature(payload: string) {
@@ -10,13 +10,16 @@ function signature(payload: string) {
   if (!secret) throw new Error('not_configured');
   return createHmac('sha256', secret).update(`platform-ai-v1:${SITE_ID}:${payload}`).digest('base64url');
 }
-/** Stable, AI-only runtime credential; revoking its parent account key revokes it immediately. */
+/**
+ * Stable, AI-only runtime credential; revoking its parent account key revokes it immediately.
+ * A bridge key (dev-board#430) can mint it for a few minutes only, but the token outlives that window.
+ */
 export function issueRuntimeToken(userId: string, request: Request): string {
   const bearer = /^Bearer\s+(awdk_\S+)$/i.exec(request.headers.get('authorization') || '')?.[1];
   if (!bearer) throw new Error('account_key_required');
-  const row = getDb().prepare('SELECT id FROM api_keys WHERE userId=? AND keyHash=? AND revokedAt IS NULL')
-    .get(userId, hashApiKey(bearer)) as { id: number } | undefined;
-  if (!row) throw new Error('unauthorized');
+  const row = getDb().prepare('SELECT id, bridge, createdAt FROM api_keys WHERE userId=? AND keyHash=? AND revokedAt IS NULL')
+    .get(userId, hashApiKey(bearer)) as { id: number; bridge: number; createdAt: string } | undefined;
+  if (!row || isBridgeKeyExpired(row)) throw new Error('unauthorized');
   const payload = Buffer.from(JSON.stringify({ v: 1, userId, keyId: row.id })).toString('base64url');
   return `awdai_${payload}.${signature(payload)}`;
 }

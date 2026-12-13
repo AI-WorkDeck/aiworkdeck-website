@@ -6,12 +6,13 @@ import { User } from './users';
  * 桌面端 Bearer 鉴权 helper（PR-W1）。
  * 解析 `Authorization: Bearer awdk_...`，按哈希查未吊销的 api_keys，返回用户。
  * 解析失败/无效一律返回 null，路由层统一回 401。
+ * `allowBridge`：云端后端登录用的桥接 Key（dev-board#430）默认不认，只有登录流程要用的路由传 true。
  */
-export function resolveKeyUser(request: Request): User | null {
+export function resolveKeyUser(request: Request, opts: { allowBridge?: boolean } = {}): User | null {
   const header = request.headers.get('authorization') || '';
   const match = /^Bearer\s+(\S+)$/i.exec(header.trim());
   if (!match) return null;
-  const user = findUserByApiKey(match[1]);
+  const user = findUserByApiKey(match[1], opts);
   return user ?? null;
 }
 

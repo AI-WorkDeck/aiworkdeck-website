@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     const lang = resolveRequestLocale(request, undefined, 'zh');
     const t = (zh: string, en: string) => pickLangText(lang, zh, en);
 
-    const user = resolveKeyUser(request) ?? (await getSessionUser());
+    const user = resolveKeyUser(request, { allowBridge: true }) ?? (await getSessionUser());
     if (!user) {
         return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
     }
@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
                 message: t('平台 AI 配置暂时不可用，请稍后重试', 'Platform AI configuration is temporarily unavailable. Try again later.') }, { status: 503, headers: responseHeaders });
         }
     }
-    const keyUser = resolveKeyUser(request);
+    const keyUser = resolveKeyUser(request, { allowBridge: true });
     const circleFirm = getUserCircleFirm(user.id);
     const clientSupportsIntlGateway = (request.headers.get('x-awd-ai-capabilities') || '').includes('intl-gateway');
     if (
