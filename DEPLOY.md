@@ -1326,10 +1326,19 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'X-Forwarded-For: 8.8.8.8' \
 
 ### 回滚
 
-> 回滚到 2026-12 桥接 Key 改动（dev-board#430，迁移 59）之前的版本时，**先**备份数据库，再执行
-> `scripts/rollback-bridge-keys.sql`，然后再换代码。旧代码把手机 / Word 与桌面端的 Key 合在一起数 10 个名额，
-> 不先收敛会在用户下次登录时把桌面端挤下线。新增的列不用删，旧代码会忽略它。
-
+> **回滚到桥接 Key 改动（dev-board#430，迁移 59）之前的版本，多一步**（下文「人工回滚」和部署失败的自动回滚同样适用）：
+> 先用 `scripts/backup-db.mjs` 备份数据库；换代码前跑一次下面的脚本，旧代码起来后**再跑一次**，收掉中间新登录的。
+> 要用部署时的 node 22；先把 SQL 文件拷到站点目录外面，旧版本里没有它。
+>
+> ```bash
+> cp scripts/rollback-bridge-keys.sql /root/   # 换代码之前
+> cd <站点目录> && node -e 'const D=require("better-sqlite3"),d=new D("data/awd.db",{timeout:5000});d.exec(require("fs").readFileSync("/root/rollback-bridge-keys.sql","utf8"));console.log("OK")'
+> ```
+>
+> 旧代码把手机 / Word 与桌面端的 Key 合在一起数 10 个名额。不跑的话，名额超出的账号下次登录会一次掉好几把，
+> 桌面端可能全部被挤掉。跑完之后每个账号不超过 10 把，**但这不等于桌面端不会再被挤掉**：满 10 把的账号，
+> 之后每登录一次仍会掉最旧的一把，也就是这次改动之前的老行为。被收掉的手机 / Word 登录，国内站 AI 要重新登录才恢复。
+> 没有选择吊销全部桥接 Key，因为那会让所有国内用户的手机和 Word 同时失去 AI。新增的列不用删，旧代码会忽略它。
 
 构建是好的但代码有问题时，不用等重新构建：
 
@@ -1684,6 +1693,8 @@ better-sqlite3并核ABI；此目标原位检查不能证明CI捆绑native与SG�
 `.env*`、`data/`、crontab 都不碰；种子数据只增不改，回滚不撤销。
 
 **人工回滚**（上线后才发现问题）：
+
+（跨过 dev-board#430 时先看上文「回滚」里的桥接 Key 步骤。）
 
 ```bash
 ssh root@<IP> 'bash <APP>/.promote/<本次目录>/promote-next-artifact.sh rollback <APP>/.promote/<本次目录>'

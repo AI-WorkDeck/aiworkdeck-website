@@ -70,11 +70,13 @@ assert.throws(() => issueRuntimeToken(both, bearer(phone.key)), 'An expired key 
 assert.ok(aiWorks(phone.ai, both), 'The AI token outlives the key');
 
 // 4. Even a fresh key is refused wherever the sign-in flow does not need it.
-// The exact set of routes that opt in: adding one must be a deliberate change here too.
+// The exact set of files that opt in, helpers included: adding one must be a deliberate change here too.
 const root = new URL('..', import.meta.url).pathname;
-const optedIn = (fs.readdirSync(`${root}app/api`, { recursive: true }) as string[])
-  .filter(f => f.endsWith('route.ts') && fs.readFileSync(`${root}app/api/${f}`, 'utf8').includes('allowBridge')).sort();
-assert.deepEqual(optedIn, ['account/ai-key/route.ts', 'account/ai-usage/route.ts', 'account/me/route.ts']);
+const optedIn = ['app', 'lib', 'middleware.ts'].flatMap(d => d.endsWith('.ts') ? [d]
+  : (fs.readdirSync(`${root}${d}`, { recursive: true }) as string[]).filter(f => /\.tsx?$/.test(f)).map(f => `${d}/${f}`))
+  .filter(f => fs.readFileSync(`${root}${f}`, 'utf8').includes('allowBridge')).sort();
+assert.deepEqual(optedIn, ['app/api/account/ai-key/route.ts', 'app/api/account/ai-usage/route.ts', 'app/api/account/me/route.ts',
+  'lib/account-auth.ts', 'lib/api-keys.ts'], 'The last two define the option');
 assert.notEqual((await aiUsage(bearer(word.key, '/api/account/ai-usage'))).status, 401, 'The backend reads the AI price basis with it');
 assert.equal(findUserByApiKey(word.key), undefined);
 assert.equal(resolveKeyUser(bearer(word.key)), null, 'Refused unless a route opts in');
@@ -98,7 +100,7 @@ assert.deepEqual(all.map(s => aiWorks(s.ai, many)), all.map((_, i) => i > 0), 'O
 assert.ok(revokeApiKey(many, all[5].id));
 assert.ok(!aiWorks(all[5].ai, many) && aiWorks(all[6].ai, many));
 
-// 7. Rolling back to code that counts both kinds together: the script trims bridge keys only, so no desktop is pushed out.
+// 7. Rolling back to code that counts both kinds together: the script trims bridge keys only, down to the old shared limit.
 const back = await newUser('back');
 const devices = Array.from({ length: 7 }, (_, i) => issueLoginKey(back, `Desktop ${i}`));
 const bridges: Awaited<ReturnType<typeof bridgeSignIn>>[] = [];
