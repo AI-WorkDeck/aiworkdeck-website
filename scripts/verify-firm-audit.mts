@@ -159,11 +159,6 @@ await drain();
 assert.equal((await exchangeRoute.POST(exch('Right-pass-123'))).status, 200);
 ev = await drain();
 assert.deepEqual(ev.map(e => [e.payload.action, e.payload.detail?.via]), [['ACCOUNT_API_KEY_CREATED', 'login'], ['ACCOUNT_API_KEY_REVOKED', 'evicted_by_login']]);
-// A phone / add-in sign-in on an account with a full device pool evicts nothing, so it must not report a revocation (dev-board#430).
-const bridgeBody = JSON.stringify({ account: JSON.parse(await exch('x').text()).account, password: 'Right-pass-123', deviceName: 'Office 插件', bridge: true });
-assert.equal((await exchangeRoute.POST(new NextRequest('http://localhost/api/auth/exchange-key', { method: 'POST', body: bridgeBody, headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.8' } }))).status, 200);
-ev = await drain();
-assert.deepEqual(ev.map(e => [e.payload.action, e.payload.detail?.via]), [['ACCOUNT_API_KEY_CREATED', 'login']]);
 accountAudit.auditAccountKey(user(ids.owner), 'ACCOUNT_API_KEY_REVOKED', { id: 7, prefix: 'awdk_abcdefg' }, 'user');
 accountAudit.auditAccountKey(user(ids.loner), 'ACCOUNT_API_KEY_REVOKED', { id: 8, prefix: 'awdk_zzz' }, 'user');
 ev = await drain();

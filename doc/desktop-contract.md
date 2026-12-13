@@ -81,9 +81,9 @@ vhost 里必须给 `^~ /api/` 与 `^~ /update/` 加优先级更高的 location �
 | 匿名 | 无 | `POST /api/license/verify-key`、免费条目的 registry 端点 |
 
 - 账户 Key 在官网账户页「桌面连接」生成，明文只显示一次，官网只存 SHA-256 哈希。
-- 每账户同时最多 10 把有效的设备 Key（登录换 key 超出时吊销最旧的一枚），可随时吊销；吊销后该 Key 立即失效（401 / `valid:false`）。
+- 每账户同时最多 10 把有效 Key，可随时吊销；登录换 key 超出时先吊销最旧的手机 / Office 插件 Key，没有可吊销的才轮到最旧的桌面端（桌面端登录时保留最新的一把手机 / 插件 Key）；吊销后该 Key 立即失效（401 / `valid:false`）。
 - 云端后端替手机端 / Office 插件登录时，`POST /api/auth/exchange-key` 带 `bridge: true`（只认布尔值 true），换到的是**桥接 Key**（dev-board#430）：
-  另有 10 个名额，与设备 Key 互不挤占；明文只在签发后 10 分钟内、且只被 `account/me`、`account/ai-key`、`account/ai-usage` 接受，其余端点一律 401。
+  与其他 Key 共用 10 个名额；明文只在签发后 10 分钟内、且只被 `account/me`、`account/ai-key`、`account/ai-usage` 接受，其余端点一律 401。
   国内站的 `awdai_` AI 令牌绑定在这枚 Key 上，不受 10 分钟限制，但 Key 一旦吊销立即失效，所以后端**不能用完就吊销**。不带 `bridge` 的旧后端行为不变。
 - Bearer 无效或缺失，账户类端点一律 **401** `{ "error": "unauthorized" }`。
 

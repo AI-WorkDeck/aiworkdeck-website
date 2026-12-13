@@ -36,26 +36,56 @@ const bearer = (token: string, path = '/api/account/me', method = 'GET') =>
   new NextRequest(`https://site.example${path}`, { method, headers: { authorization: `Bearer ${token}` } });
 /** One phone / add-in sign-in as the cloud backend does it: exchange, read the account, keep only the AI token. */
 const bridgeSignIn = async (userId: string, account: string) => {
-  const key = await signIn(account, { deviceName: 'Office 插件', bridge: true });
+  const key = await signIn(account, { deviceName: addinLabel, bridge: true });
   assert.equal((await me(bearer(key))).status, 200);
   return { key, ai: issueRuntimeToken(userId, bearer(key)), id: listApiKeys(userId)[0].id };
 };
 const aiWorks = (ai: string, userId: string) => resolveRuntimeUser(bearer(ai))?.id === userId;
 
-// 1. A full account whose desktop key is the oldest survives phone / add-in sign-ins.
+const addinLabel = process.env.NEXT_PUBLIC_AWD_SITE === 'intl' ? 'Office Add-in' : 'Office 插件';
+const atMostTen = (userId: string) => assert.ok(countActiveKeys(userId) <= MAX_ACTIVE_KEYS, 'Never more than 10 keys in total');
+/** Age every key the account has now, so later sign-ins are strictly newer. */
+const age = (userId: string) => getDb().prepare("UPDATE api_keys SET createdAt = strftime('%Y-%m-%dT%H:%M:%fZ', createdAt, '-1 day') WHERE userId = ?").run(userId);
+
+// 1a. Full with one old desktop and nine keys from before the mark: phone / add-in keys go first, the desktop and AI stay.
 const full = await newUser('full');
 const desktop = await signIn('full', { deviceName: 'Laptop (Mac)' });
-getDb().prepare("UPDATE api_keys SET createdAt = '2026-01-01T00:00:00.000Z' WHERE label = 'Laptop (Mac)'").run();
-for (let i = 1; i < MAX_ACTIVE_KEYS; i++) issueLoginKey(full, 'Office 插件');
-for (let i = 0; i < MAX_ACTIVE_KEYS + 5; i++) await bridgeSignIn(full, 'full');
-assert.equal(findUserByApiKey(desktop)?.id, full, 'The desktop key survives');
-assert.equal(countActiveKeys(full), MAX_ACTIVE_KEYS, 'Device keys are untouched');
-assert.equal(countActiveKeys(full, true), MAX_ACTIVE_KEYS, 'Bridge keys are capped on their own');
-// Ordinary device sign-ins keep the old rule; only a boolean true selects the bridge limit (older backends send nothing).
-const newest = (await bridgeSignIn(full, 'full')).ai;
-await signIn('full', { deviceName: 'New laptop', bridge: 'true' });
-assert.equal(findUserByApiKey(desktop), undefined, 'An eleventh device still removes the oldest device');
-assert.ok(aiWorks(newest, full), 'A device sign-in never removes a bridge key');
+age(full);
+for (let i = 1; i < MAX_ACTIVE_KEYS; i++) issueLoginKey(full, addinLabel);
+age(full);
+assert.equal(countActiveKeys(full), MAX_ACTIVE_KEYS);
+let last = '';
+for (let i = 0; i < 15; i++) { last = (await bridgeSignIn(full, 'full')).ai; atMostTen(full); assert.ok(aiWorks(last, full)); }
+const second = await signIn('full', { deviceName: 'New laptop (Mac)', bridge: 'true' });
+atMostTen(full);
+assert.equal(findUserByApiKey(desktop)?.id, full, 'The old desktop still works');
+assert.equal(findUserByApiKey(second)?.id, full, 'Only a boolean true marks a bridge key');
+assert.ok(aiWorks(last, full), 'AI on the phone still works');
+// More desktops: the newest phone key is kept while any other key can go, then the oldest desktop goes.
+for (let i = 0; i < 7; i++) { await signIn('full', { deviceName: `Desktop ${i} (Mac)` }); atMostTen(full); }
+assert.ok(findUserByApiKey(desktop) && aiWorks(last, full), 'Nine desktops and the newest phone key fit');
+await signIn('full', { deviceName: 'Desktop 10 (Mac)' });
+atMostTen(full);
+assert.equal(findUserByApiKey(desktop), undefined, 'Only then does the oldest desktop go');
+assert.ok(findUserByApiKey(second) && aiWorks(last, full), 'The key behind the AI token is kept');
+
+// 1b. Ten desktops and no phone key: the first phone sign-in takes one desktop, later ones take none.
+const ten = await newUser('ten');
+const desktops = Array.from({ length: MAX_ACTIVE_KEYS }, (_, i) => { age(ten); return issueLoginKey(ten, `Desktop ${i} (Windows)`).plaintextKey; });
+for (let i = 0; i < 4; i++) {
+  assert.ok(aiWorks((await bridgeSignIn(ten, 'ten')).ai, ten));
+  atMostTen(ten);
+  assert.deepEqual(desktops.map(k => !!findUserByApiKey(k)), desktops.map((_, d) => d > 0), 'Only the oldest desktop was removed');
+}
+
+// 1c. A server that does not send the mark yet is recognised by its fixed device name.
+const oldServer = await newUser('old');
+const laptop = await signIn('old', { deviceName: 'Laptop (Mac)' });
+for (let i = 0; i < 12; i++) { age(oldServer); await signIn('old', { deviceName: addinLabel }); atMostTen(oldServer); }
+assert.equal(findUserByApiKey(laptop)?.id, oldServer, 'Old-server sign-ins do not push out the desktop either');
+const oldAi = issueRuntimeToken(oldServer, bearer(await signIn('old', { deviceName: addinLabel })));
+for (let i = 0; i < 11; i++) await signIn('old', { deviceName: `Desktop ${i} (Mac)` });
+assert.ok(aiWorks(oldAi, oldServer), 'The newest phone / add-in key is kept for old servers too');
 
 // 2. Phone then Word, and Word then phone: both sign-ins' AI tokens stay valid.
 const both = await newUser('both');
@@ -87,7 +117,7 @@ for (const [path, method] of [['ledger', 'GET'], ['entitlements', 'GET'], ['rede
   assert.ok(res instanceof Error ? /request scope/.test(res.message) : res.status === 401, `${path} refuses a bridge key`);
 }
 
-// 5. The eleventh phone / add-in sign-in removes the oldest bridge key; newer sign-ins keep their AI.
+// 5. The eleventh phone / add-in sign-in removes the oldest one; newer sign-ins keep their AI.
 const many = await newUser('many');
 const all: Awaited<ReturnType<typeof bridgeSignIn>>[] = [];
 for (let i = 0; i < MAX_ACTIVE_KEYS + 1; i++) {
@@ -100,17 +130,4 @@ assert.deepEqual(all.map(s => aiWorks(s.ai, many)), all.map((_, i) => i > 0), 'O
 assert.ok(revokeApiKey(many, all[5].id));
 assert.ok(!aiWorks(all[5].ai, many) && aiWorks(all[6].ai, many));
 
-// 7. Rolling back to code that counts both kinds together: the script trims bridge keys only, down to the old shared limit.
-const back = await newUser('back');
-const devices = Array.from({ length: 7 }, (_, i) => issueLoginKey(back, `Desktop ${i}`));
-const bridges: Awaited<ReturnType<typeof bridgeSignIn>>[] = [];
-for (let i = 0; i < 6; i++) {
-  bridges.push(await bridgeSignIn(back, 'back'));
-  getDb().prepare('UPDATE api_keys SET createdAt = ? WHERE id = ?').run(new Date(Date.now() - (60 - i) * 1000).toISOString(), bridges[i].id);
-}
-getDb().exec(fs.readFileSync(`${root}scripts/rollback-bridge-keys.sql`, 'utf8'));
-assert.equal(countActiveKeys(back), 7, 'Every desktop key is kept');
-assert.equal(countActiveKeys(back) + countActiveKeys(back, true), MAX_ACTIVE_KEYS, 'Both kinds fit the old shared limit');
-assert.ok(devices.every(d => findUserByApiKey(d.plaintextKey)), 'Desktops still sign in');
-assert.deepEqual(bridges.map(b => aiWorks(b.ai, back)), [false, false, false, true, true, true], 'The newest phone / add-in sign-ins keep AI');
-console.log('PASS: bridge keys have their own limit, short direct use and narrow scope; AI tokens survive expiry and stop on revoke');
+console.log('PASS: one limit of 10, phone / add-in keys go first; bridge keys have short, narrow direct use; AI tokens survive expiry and stop on revoke');
