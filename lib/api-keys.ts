@@ -14,6 +14,8 @@ import { findUserById, isDeletedUser, recordUserLogin, User } from './users';
 export const API_KEY_PREFIX = 'awdk_';
 export const MAX_ACTIVE_KEYS = 10;
 const DISPLAY_PREFIX_LEN = 12;
+/** 一次性 Key 的有效期：服务器换到后几秒内用完，留足重试余量。 */
+export const ONE_TIME_KEY_TTL_MS = 10 * 60 * 1000;
 
 export interface ApiKeyInfo {
   id: number;
@@ -31,6 +33,7 @@ interface ApiKeyRow {
   createdAt: string;
   revokedAt: string | null;
   lastUsedAt: string | null;
+  oneTime: number;
 }
 
 /** 后台「最后活跃」只要小时级精度；每次请求都写库是无谓的写放大。 */
@@ -42,7 +45,7 @@ export function hashApiKey(key: string): string {
 
 export function countActiveKeys(userId: string): number {
   const row = getDb()
-    .prepare('SELECT COUNT(*) AS c FROM api_keys WHERE userId = ? AND revokedAt IS NULL')
+    .prepare('SELECT COUNT(*) AS c FROM api_keys WHERE userId = ? AND revokedAt IS NULL AND oneTime = 0')
     .get(userId) as { c: number };
   return row.c;
 }
@@ -103,7 +106,7 @@ export function issueLoginKey(
       db.prepare(
         `UPDATE api_keys SET revokedAt = ?
          WHERE id IN (
-           SELECT id FROM api_keys WHERE userId = ? AND revokedAt IS NULL
+           SELECT id FROM api_keys WHERE userId = ? AND revokedAt IS NULL AND oneTime = 0
            ORDER BY createdAt ASC, id ASC LIMIT ?
          )`
       ).run(new Date().toISOString(), userId, overflow);
@@ -126,11 +129,33 @@ export function issueLoginKey(
   });
 }
 
+/**
+ * 服务器桥接登录（手机端 / Office 插件）用的一次性 Key（dev-board#430）。
+ *
+ * 云端后端换到它只为取一次账户信息和 AI 通道密钥，随后丢弃。它若占用设备名额，
+ * 用户在手机或 Word 里登录满十次，就会把桌面端长期使用的那枚 Key 挤下线。
+ * 因此它不计入 `MAX_ACTIVE_KEYS`、不淘汰任何 Key、不出现在设备列表里，
+ * 并在 `ONE_TIME_KEY_TTL_MS` 后自动失效（后端用完还会主动吊销，这里兜底）。
+ */
+export function issueOneTimeKey(userId: string, label?: string | null): { plaintextKey: string; info: ApiKeyInfo } {
+  const plaintextKey = API_KEY_PREFIX + crypto.randomBytes(32).toString('base64url');
+  const prefix = plaintextKey.slice(0, DISPLAY_PREFIX_LEN);
+  const createdAt = new Date().toISOString();
+  const labelValue = label ?? null;
+  return withTransaction((db) => {
+    const result = db
+      .prepare('INSERT INTO api_keys (userId, keyHash, prefix, createdAt, label, oneTime) VALUES (?, ?, ?, ?, ?, 1)')
+      .run(userId, hashApiKey(plaintextKey), prefix, createdAt, labelValue);
+    recordUserLogin(userId, createdAt);
+    return { plaintextKey, info: { id: Number(result.lastInsertRowid), prefix, createdAt, label: labelValue } };
+  });
+}
+
 /** 有效（未吊销）key 列表，新的在前。永不返回哈希。 */
 export function listApiKeys(userId: string): ApiKeyInfo[] {
   const rows = getDb()
     .prepare(
-      'SELECT id, prefix, createdAt, label FROM api_keys WHERE userId = ? AND revokedAt IS NULL ORDER BY id DESC'
+      'SELECT id, prefix, createdAt, label FROM api_keys WHERE userId = ? AND revokedAt IS NULL AND oneTime = 0 ORDER BY id DESC'
     )
     .all(userId) as Array<{ id: number; prefix: string; createdAt: string; label: string | null }>;
   return rows;
@@ -196,6 +221,7 @@ export function findUserByApiKey(key: string): User | undefined {
     Buffer.from(storedHash, 'hex')
   );
   if (!row || !equal || !candidate.startsWith(API_KEY_PREFIX)) return undefined;
+  if (row.oneTime && Date.now() - Date.parse(row.createdAt) > ONE_TIME_KEY_TTL_MS) return undefined;
   const user = findUserById(row.userId);
   // 墓碑行不是可用账户。注销会删光 api_keys 行，这里是第二道闸（同 getUserByToken）。
   if (!user || isDeletedUser(user)) return undefined;

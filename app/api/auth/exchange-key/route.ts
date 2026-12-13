@@ -3,7 +3,7 @@ import { verifyFirstContact, passwordError, reviewLoginUser } from '@/lib/passwo
 import { withTransaction } from '@/lib/db';
 import { findUserById, type User } from '@/lib/users';
 import { findUserByAccount, verifyPassword } from '@/lib/users';
-import { countActiveKeys, issueLoginKey } from '@/lib/api-keys';
+import { countActiveKeys, issueLoginKey, issueOneTimeKey } from '@/lib/api-keys';
 import { gateForUser, SUPPORT_EMAIL } from '@/lib/phone-policy';
 import { loginAllowed, recordLoginFailure, clearLoginFailures, clientIp } from '@/lib/login-throttle';
 import { bindCircleFirm } from '@/lib/circle-firms';
@@ -81,10 +81,12 @@ export async function POST(request: NextRequest) {
   const rawDeviceName = typeof body.deviceName === 'string' ? body.deviceName.trim().slice(0, 64) : '';
   const deviceName = rawDeviceName || null;
 
-  const activeBefore = countActiveKeys(user.id);
+  // 云端后端替手机端 / Office 插件登录时带 oneTime：Key 用完即弃，不占设备名额、不挤掉别的设备（dev-board#430）
+  const oneTime = body.oneTime === true;
+  const activeBefore = oneTime ? 0 : countActiveKeys(user.id);
   const key = withTransaction(() => {
     if (findUserById(user.id)?.passwordHash !== user.passwordHash) return null;
-    return issueLoginKey(user.id, deviceName);
+    return oneTime ? issueOneTimeKey(user.id, deviceName) : issueLoginKey(user.id, deviceName);
   });
   if (!key) return NextResponse.json({ error: 'invalid_credentials' }, { status: 401 });
   auditLoginKey(user, key.info, 'login', activeBefore, request);
