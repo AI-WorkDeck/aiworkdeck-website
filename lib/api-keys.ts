@@ -39,7 +39,7 @@ interface ApiKeyRow {
 /** 后台「最后活跃」只要小时级精度；每次请求都写库是无谓的写放大。 */
 const LAST_USED_RESOLUTION_MS = 60 * 60 * 1000;
 
-/** 有 `bridge` 标记之前，云端后端替手机 / 插件登录时固定用的设备名；桌面端的名字总带系统后缀，不会相同。 */
+/** 有 `bridge` 标记之前，云端后端替手机 / 插件登录时固定用的设备名；桌面端报的是主机名加系统后缀，不会与此相同。 */
 const CLOUD_SIGN_IN_LABELS = ['Office 插件', 'Office Add-in'];
 
 /** 手机端 / Office 插件登录留下的 Key。按名字认旧 Key 只用于决定满额时先挤谁，不影响它能访问什么。 */

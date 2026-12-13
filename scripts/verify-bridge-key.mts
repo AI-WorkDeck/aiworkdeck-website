@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// dev-board#430: phone / Office add-in sign-ins (bridge keys) never push out a desktop key, and their AI keeps working.
+// dev-board#430: one limit of 10 keys; a desktop key goes only when no phone / Office add-in key may go, and AI keeps working.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 assert.ok(!fs.existsSync('package.json'), 'Run in an empty temporary directory');
