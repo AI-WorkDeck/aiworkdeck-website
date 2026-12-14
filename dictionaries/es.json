@@ -1674,7 +1674,8 @@
         "Para revisar un documento: cambie a «Marcado integrado» y repase los cambios registrados antes de aceptarlos todos. Busque párrafos unidos sin marca de cambio, eliminaciones que falten y cambios con el autor equivocado.",
         "Problema conocido: en la vista «Versión final», si otro revisor eliminó la marca de párrafo del párrafo siguiente, pulsar Suprimir al final del párrafo anterior puede marcar también como eliminado el texto del párrafo siguiente. El texto desaparece de la vista Versión final y Deshacer lo restaura.",
         "0.94.4, problema conocido: en la vista «Revisiones en globos» o «Versión final», deshacer la eliminación de una selección que abarca varios párrafos y contiene cambios de otro revisor puede dañar el documento o bloquear el editor; haga esas ediciones en «Marcado integrado».",
-        "No incluido en 0.94.4: la corrección que mantiene el número de páginas de los documentos en chino cuando SimSun no está instalada llega con 0.95.0."
+        "No incluido en 0.94.4: la corrección que mantiene el número de páginas de los documentos en chino cuando SimSun no está instalada llega con 0.95.0.",
+        "0.94.4 en Windows: las comprobaciones automatizadas de la compilación, el backend y el instalador se superaron. No hemos probado esta versión a mano en una aplicación de Windows instalada."
       ]
     },
     "release0930": {

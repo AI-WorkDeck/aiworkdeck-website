@@ -1674,7 +1674,8 @@
         "Para verificar um documento: mude para «Marcação embutida» e revise as alterações controladas antes de aceitar todas. Procure parágrafos unidos sem marca de alteração, exclusões que estejam faltando e alterações com o autor errado.",
         "Problema conhecido: na visualização «Versão final», se outro revisor excluiu a marca de parágrafo do parágrafo seguinte, pressionar Delete no fim do parágrafo anterior pode marcar também o texto do parágrafo seguinte como excluído. O texto some da visualização Versão final, e Desfazer o restaura.",
         "0.94.4, problema conhecido: na visualização «Revisões em balões» ou «Versão final», desfazer a exclusão de uma seleção que abrange vários parágrafos e contém alterações de outro revisor pode danificar o documento ou travar o editor; faça essas edições em «Marcação embutida».",
-        "Fora da 0.94.4: a correção que mantém o número de páginas de documentos em chinês quando a fonte SimSun não está instalada chega com a 0.95.0."
+        "Fora da 0.94.4: a correção que mantém o número de páginas de documentos em chinês quando a fonte SimSun não está instalada chega com a 0.95.0.",
+        "0.94.4 no Windows: as verificações automatizadas da compilação, do backend e do instalador foram aprovadas. Não testamos esta versão manualmente em um aplicativo do Windows instalado."
       ]
     },
     "release0930": {

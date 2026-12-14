@@ -1674,7 +1674,8 @@
         "So prüfen Sie ein Dokument: Wechseln Sie zu „Markierungen inline“ und gehen Sie die nachverfolgten Änderungen durch, bevor Sie alle Änderungen annehmen. Achten Sie auf Absätze, die ohne Änderungsmarkierung zusammengeführt wurden, auf fehlende Löschungen und auf Änderungen unter dem falschen Autor.",
         "Bekanntes Problem: Wenn in der Ansicht „Endversion“ eine andere prüfende Person den Absatzumbruch des nächsten Absatzes gelöscht hat, kann Entf am Ende des vorherigen Absatzes auch den Text des nächsten Absatzes als gelöscht markieren. Der Text verschwindet aus der Endversion; Rückgängig stellt ihn wieder her.",
         "0.94.4, bekanntes Problem: Wird in der Ansicht „Revisionen in Sprechblasen“ oder „Endversion“ eine absatzübergreifende Auswahl mit Änderungen einer anderen prüfenden Person gelöscht und dies rückgängig gemacht, kann das Dokument beschädigt werden oder der Editor einfrieren; nehmen Sie solche Bearbeitungen in „Markierungen inline“ vor.",
-        "Nicht in 0.94.4: Die Korrektur, die die Seitenzahl chinesischer Dokumente ohne installierte Schrift SimSun beibehält, kommt mit 0.95.0."
+        "Nicht in 0.94.4: Die Korrektur, die die Seitenzahl chinesischer Dokumente ohne installierte Schrift SimSun beibehält, kommt mit 0.95.0.",
+        "0.94.4 unter Windows: Die automatisierten Prüfungen von Build, Backend und Installationsprogramm wurden bestanden. Diese Version haben wir nicht von Hand in einer installierten Windows-App getestet."
       ]
     },
     "release0930": {

@@ -1674,7 +1674,8 @@
         "Pour vérifier un document : passez en « Balisage intégré » et parcourez les modifications suivies avant de tout accepter. Cherchez les paragraphes fusionnés sans marque de révision, les suppressions manquantes et les modifications attribuées au mauvais auteur.",
         "Problème connu : dans la vue « Version finale », si un autre réviseur a supprimé la marque de paragraphe du paragraphe suivant, appuyer sur Suppr à la fin du paragraphe précédent peut aussi marquer le texte du paragraphe suivant comme supprimé. Le texte disparaît de la vue Version finale, et Annuler le rétablit.",
         "0.94.4, problème connu : dans la vue « Révisions dans des bulles » ou « Version finale », annuler la suppression d'une sélection qui couvre plusieurs paragraphes et contient des modifications d'un autre réviseur peut endommager le document ou figer l'éditeur ; faites ces modifications en « Balisage intégré ».",
-        "Absent de 0.94.4 : le correctif qui conserve le nombre de pages des documents chinois lorsque la police SimSun n'est pas installée arrive avec 0.95.0."
+        "Absent de 0.94.4 : le correctif qui conserve le nombre de pages des documents chinois lorsque la police SimSun n'est pas installée arrive avec 0.95.0.",
+        "0.94.4 sous Windows : les contrôles automatisés de la compilation, du backend et du programme d'installation ont réussi. Nous n'avons pas testé cette version manuellement sur une application Windows installée."
       ]
     },
     "release0930": {

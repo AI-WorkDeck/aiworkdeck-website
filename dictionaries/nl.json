@@ -1674,7 +1674,8 @@
         "Een document controleren: schakel over naar 'Inline-opmaak' en loop de bijgehouden wijzigingen na voordat u alle wijzigingen accepteert. Let op alinea's die zonder wijzigingsmarkering zijn samengevoegd, verwijderingen die ontbreken en wijzigingen met de verkeerde auteur.",
         "Bekend probleem: als in de weergave 'Definitief' een andere revisor de alineamarkering van de volgende alinea heeft verwijderd, kan Delete aan het einde van de vorige alinea ook de tekst van de volgende alinea als verwijderd markeren. De tekst verdwijnt uit de weergave Definitief; Ongedaan maken herstelt hem.",
         "0.94.4, bekend probleem: in 'Revisies in ballonnen' of 'Definitief' kan het ongedaan maken van het verwijderen van een selectie over meerdere alinea's met wijzigingen van een andere revisor het document beschadigen of de editor laten vastlopen; doe zulke bewerkingen in 'Inline-opmaak'.",
-        "Niet in 0.94.4: de oplossing die het aantal pagina's van Chinese documenten behoudt als SimSun niet is geïnstalleerd, komt met 0.95.0."
+        "Niet in 0.94.4: de oplossing die het aantal pagina's van Chinese documenten behoudt als SimSun niet is geïnstalleerd, komt met 0.95.0.",
+        "0.94.4 op Windows: de geautomatiseerde controles van build, backend en installatieprogramma zijn geslaagd. We hebben deze versie niet handmatig getest in een geïnstalleerde Windows-app."
       ]
     },
     "release0930": {

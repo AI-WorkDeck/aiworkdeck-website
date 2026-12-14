@@ -1674,7 +1674,8 @@
         "Untuk memeriksa dokumen: beralihlah ke «Markup sebaris» dan periksa perubahan terlacak sebelum menerima semua perubahan. Cari paragraf yang tergabung tanpa tanda perubahan, penghapusan yang hilang, dan perubahan dengan penulis yang salah.",
         "Masalah yang diketahui: di tampilan «Akhir», jika peninjau lain menghapus tanda paragraf pada paragraf berikutnya, menekan Delete di akhir paragraf sebelumnya juga dapat menandai teks paragraf berikutnya sebagai terhapus. Teks hilang dari tampilan Akhir, dan Urungkan memulihkannya.",
         "0.94.4, masalah yang diketahui: di tampilan «Revisi dalam balon» atau «Akhir», membatalkan penghapusan pilihan yang melintasi beberapa paragraf dan berisi perubahan peninjau lain dapat merusak dokumen atau membuat editor macet; lakukan suntingan seperti itu di «Markup sebaris».",
-        "Tidak ada di 0.94.4: perbaikan yang menjaga jumlah halaman dokumen berbahasa Tionghoa saat SimSun tidak terpasang hadir di 0.95.0."
+        "Tidak ada di 0.94.4: perbaikan yang menjaga jumlah halaman dokumen berbahasa Tionghoa saat SimSun tidak terpasang hadir di 0.95.0.",
+        "0.94.4 di Windows: pemeriksaan otomatis untuk build, backend, dan penginstal telah lulus. Kami tidak menguji versi ini secara manual pada aplikasi Windows yang terpasang."
       ]
     },
     "release0930": {

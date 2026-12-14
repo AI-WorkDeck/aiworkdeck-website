@@ -1674,7 +1674,8 @@
         "To check a document: switch to “Inline markup” and go through the tracked changes before you accept all changes. Look for paragraphs merged without a change mark, deletions that are missing, and changes shown under the wrong author.",
         "Known issue: in the “Final” view, pressing Delete at the end of a paragraph that sits just before a paragraph whose paragraph break another reviewer deleted can also mark the next paragraph's text as deleted. The text disappears from the Final view, and Undo restores it.",
         "0.94.4, known issue: undoing the deletion of a selection that spans paragraphs and holds another reviewer's tracked changes, in the “Revisions in balloons” or “Final” view, can damage the document or freeze the editor; make such edits in “Inline markup”.",
-        "Not in 0.94.4: the fix that keeps the page count of Chinese documents without SimSun installed comes with 0.95.0."
+        "Not in 0.94.4: the fix that keeps the page count of Chinese documents without SimSun installed comes with 0.95.0.",
+        "0.94.4 on Windows: the automated build, backend and installer checks passed. We did not test this version by hand on an installed Windows app."
       ]
     },
     "release0930": {

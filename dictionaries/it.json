@@ -1674,7 +1674,8 @@
         "Per controllare un documento: passate a «Markup incorporato» e scorrete le revisioni prima di accettarle tutte. Cercate paragrafi uniti senza segno di revisione, eliminazioni mancanti e modifiche con l'autore sbagliato.",
         "Problema noto: nella vista «Versione finale», se un altro revisore ha eliminato il segno di paragrafo del paragrafo successivo, premere Canc alla fine del paragrafo precedente può segnare come eliminato anche il testo del paragrafo successivo. Il testo scompare dalla vista Versione finale e Annulla lo ripristina.",
         "0.94.4, problema noto: nella vista «Revisioni nei fumetti» o «Versione finale», annullare l'eliminazione di una selezione che attraversa più paragrafi e contiene revisioni di un altro revisore può danneggiare il documento o bloccare l'editor; fate queste modifiche in «Markup incorporato».",
-        "Non incluso nella 0.94.4: la correzione che mantiene il numero di pagine dei documenti cinesi quando il carattere SimSun non è installato arriva con la 0.95.0."
+        "Non incluso nella 0.94.4: la correzione che mantiene il numero di pagine dei documenti cinesi quando il carattere SimSun non è installato arriva con la 0.95.0.",
+        "0.94.4 su Windows: i controlli automatici di build, backend e programma di installazione sono stati superati. Non abbiamo provato questa versione a mano su un'app Windows installata."
       ]
     },
     "release0930": {

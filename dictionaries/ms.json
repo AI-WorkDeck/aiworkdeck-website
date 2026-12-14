@@ -1674,7 +1674,8 @@
         "Untuk menyemak dokumen: tukar ke «Penanda sebaris» dan semak perubahan berjejak sebelum menerima semua perubahan. Cari perenggan yang tergabung tanpa tanda perubahan, pemadaman yang hilang, dan perubahan dengan pengarang yang salah.",
         "Isu diketahui: dalam paparan «Muktamad», jika penyemak lain telah memadam tanda perenggan pada perenggan seterusnya, menekan Delete di hujung perenggan sebelumnya boleh turut menanda teks perenggan seterusnya sebagai dipadam. Teks hilang daripada paparan Muktamad, dan Buat Asal memulihkannya.",
         "0.94.4, isu diketahui: dalam paparan «Semakan dalam belon» atau «Muktamad», membuat asal pemadaman pilihan yang merentasi beberapa perenggan dan mengandungi perubahan penyemak lain boleh merosakkan dokumen atau membekukan editor; buat suntingan sebegini dalam «Penanda sebaris».",
-        "Tiada dalam 0.94.4: pembetulan yang mengekalkan bilangan halaman dokumen Cina apabila SimSun tidak dipasang akan hadir dengan 0.95.0."
+        "Tiada dalam 0.94.4: pembetulan yang mengekalkan bilangan halaman dokumen Cina apabila SimSun tidak dipasang akan hadir dengan 0.95.0.",
+        "0.94.4 pada Windows: semakan automatik untuk binaan, bahagian belakang dan pemasang telah lulus. Kami tidak menguji versi ini secara manual pada aplikasi Windows yang dipasang."
       ]
     },
     "release0930": {
