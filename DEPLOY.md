@@ -665,9 +665,9 @@ remote addr 恒是 nginx 自己，判它等于没判），所以这条 404 与�
 
 手机端（iOS / 小程序 / 安卓 / 鸿蒙）登录的是 Java 云后端，与官网账户是两个身份空间；
 官网这边开一条窄口子让云后端代用户解析账号、读余额、下充值单、查单、销号，走
-`POST /api/internal/account`。七个 action：`resolve` / `wx-phone` / `balance` /
-`create-recharge` / `confirm-appstore` / `query` / `delete-account`
-（`delete-account` 见 §7.6，`confirm-appstore` 与 `create-recharge` 的 iOS 内购分叉见 §7.8）。
+`POST /api/internal/account`。八个 action：`resolve` / `wx-phone` / `balance` /
+`create-recharge` / `confirm-appstore` / `query` / `delete-account` / `sign-in-changes`
+（`sign-in-changes` 见 doc/password-login.md，`delete-account` 见 §7.6，`confirm-appstore` 与 `create-recharge` 的 iOS 内购分叉见 §7.8）。
 同 §7.4，鉴权是共享密钥，不是 Bearer awdk_：
 
 ```bash

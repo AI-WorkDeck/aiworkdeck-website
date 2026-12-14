@@ -1130,7 +1130,7 @@
       "egressRate": "{amount} / GiB"
     },
     "devicesTitle": "Bağlı cihazlar",
-    "devicesGuide": "Cihazlar, masaüstü uygulamasında veya Office eklentisinde oturum açtıktan sonra burada görünür. Erişimi iptal etmek cihazın bağlantısını keser; yeniden oturum açması gerekir.",
+    "devicesGuide": "Cihazlar, masaüstü uygulamasında veya Office eklentisinde oturum açtıktan sonra burada görünür. Erişimi iptal etmek cihazın bağlantısını keser; yeniden oturum açması gerekir. Mobil uygulama oturumları da Office eklentisi olarak listelenir.",
     "walletTitle": "Cüzdan",
     "balanceLabel": "Mevcut bakiye",
     "recharge": "Bakiye yükle",
@@ -1183,7 +1183,7 @@
     "colDevice": "Cihaz",
     "colCreatedAt": "Bağlanma zamanı",
     "revoke": "İptal et",
-    "revokeConfirm": "Bu anahtarı kullanan masaüstü uygulamaları derhal bağlantısı kesilecek. İptal edilsin mi?",
+    "revokeConfirm": "Bu cihazın oturumu kapatılacak ve yeniden oturum açması gerekecek. Telefonlarda ve Office'te bu yaklaşık bir dakika sürebilir. Bir cihaz kaybolduysa bunun yerine parolanızı sıfırlayın: tüm cihazların oturumu kapatılır ve yapay zekâ anahtarınız değiştirilir. Devam edilsin mi?",
     "noKeys": "Henüz bağlı cihaz yok",
     "unnamedDevice": "İsimsiz cihaz",
     "loadFailed": "Yükleme başarısız, lütfen yenileyin",

@@ -1130,7 +1130,7 @@
       "egressRate": "{amount} / GiB"
     },
     "devicesTitle": "Dispositivi collegati",
-    "devicesGuide": "I dispositivi compaiono qui dopo aver effettuato l'accesso dall'app desktop o dal componente aggiuntivo di Office. La revoca disconnette quel dispositivo; dovrà accedere di nuovo.",
+    "devicesGuide": "I dispositivi compaiono qui dopo aver effettuato l'accesso dall'app desktop o dal componente aggiuntivo di Office. La revoca disconnette quel dispositivo; dovrà accedere di nuovo. Anche gli accessi dall'app mobile compaiono come componente aggiuntivo di Office.",
     "walletTitle": "Portafoglio",
     "balanceLabel": "Saldo attuale",
     "recharge": "Ricarica",
@@ -1183,7 +1183,7 @@
     "colDevice": "Dispositivo",
     "colCreatedAt": "Connesso il",
     "revoke": "Revoca",
-    "revokeConfirm": "Le app desktop che utilizzano questa chiave verranno disconnesse immediatamente. Revocarla?",
+    "revokeConfirm": "Questo dispositivo verrà disconnesso e dovrà accedere di nuovo. Su telefoni e Office può richiedere circa un minuto. Se hai perso un dispositivo, reimposta invece la password: tutti i dispositivi verranno disconnessi e la tua chiave IA verrà sostituita. Continuare?",
     "noKeys": "Nessun dispositivo connesso al momento",
     "unnamedDevice": "Dispositivo senza nome",
     "loadFailed": "Caricamento non riuscito, aggiorna la pagina",

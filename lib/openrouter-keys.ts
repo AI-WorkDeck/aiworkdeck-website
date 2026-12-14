@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import type Database from 'better-sqlite3';
 import { getDb } from './db';
 
 /**
@@ -72,4 +73,13 @@ export function getActiveKeyRow(userId: string): OrKeyRow | undefined {
       'SELECT * FROM openrouter_keys WHERE userId = ? AND disabledAt IS NULL ORDER BY id DESC LIMIT 1'
     )
     .get(userId) as OrKeyRow | undefined;
+}
+
+/**
+ * 把该用户当前有效的 key 排进更换队列：本地立刻不再使用，远端停用与最终结算由
+ * `openrouter-rotation.ts` 的 finishKeyReplacements 完成，没做完会一直重试。
+ */
+export function queueKeyReplacement(db: Database.Database, userId: string, at: string): void {
+  db.prepare('INSERT OR IGNORE INTO openrouter_key_replacement (keyId, requestedAt) SELECT id, ? FROM openrouter_keys WHERE userId = ? AND disabledAt IS NULL').run(at, userId);
+  db.prepare('UPDATE openrouter_keys SET disabledAt = ? WHERE userId = ? AND disabledAt IS NULL').run(at, userId);
 }

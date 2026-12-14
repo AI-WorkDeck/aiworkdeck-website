@@ -1130,7 +1130,7 @@
       "egressRate": "{amount} / GiB"
     },
     "devicesTitle": "Dispositivos conectados",
-    "devicesGuide": "Los dispositivos aparecen aquí después de iniciar sesión en la aplicación de escritorio o en el complemento de Office. Revocar desconecta ese dispositivo; tendrá que iniciar sesión de nuevo.",
+    "devicesGuide": "Los dispositivos aparecen aquí después de iniciar sesión en la aplicación de escritorio o en el complemento de Office. Revocar desconecta ese dispositivo; tendrá que iniciar sesión de nuevo. Los inicios de sesión de la aplicación móvil también aparecen como complemento de Office.",
     "walletTitle": "Cartera",
     "balanceLabel": "Saldo actual",
     "recharge": "Recargar",
@@ -1183,7 +1183,7 @@
     "colDevice": "Dispositivo",
     "colCreatedAt": "Conectado el",
     "revoke": "Revocar",
-    "revokeConfirm": "Las aplicaciones de escritorio que usen esta clave se desconectarán inmediatamente. ¿Desea revocarla?",
+    "revokeConfirm": "Se cerrará la sesión de este dispositivo y tendrá que iniciarla de nuevo. En teléfonos y Office puede tardar alrededor de un minuto. Si ha perdido un dispositivo, restablezca su contraseña: así se cierra la sesión en todos los dispositivos y se reemplaza su clave de IA. ¿Continuar?",
     "noKeys": "Aún no hay dispositivos conectados",
     "unnamedDevice": "Dispositivo sin nombre",
     "loadFailed": "Error al cargar, actualice la página",

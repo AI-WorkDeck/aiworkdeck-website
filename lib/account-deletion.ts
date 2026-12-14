@@ -294,7 +294,9 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
   // key，而用户的桌面端本地还留着明文。先清密文再作废，中间任何一步失败都会留下
   // 一条无主的花钱通道。因此这一步失败即**整体中止**，不降级、不留 note 放行。
   const activeKeys = getDb()
-    .prepare('SELECT id, orKeyHash FROM openrouter_keys WHERE userId = ? AND disabledAt IS NULL')
+    // 含已排队更换、但远端尚未确认停用的 key
+    .prepare(`SELECT id, orKeyHash FROM openrouter_keys WHERE userId = ? AND (disabledAt IS NULL
+      OR id IN (SELECT keyId FROM openrouter_key_replacement WHERE doneAt IS NULL))`)
     .all(userId) as { id: number; orKeyHash: string }[];
 
   const email = siteConfig.legalEntity.contactEmail;
@@ -354,6 +356,7 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
 
       // provisioned key：远端已作废，本地落状态并抹掉密文。
       // 行本身留着——orKeyHash 是「这把 key 确实被作废过」的唯一凭据。
+      db.prepare('UPDATE openrouter_key_replacement SET doneAt = COALESCE(doneAt, ?) WHERE keyId IN (SELECT id FROM openrouter_keys WHERE userId = ?)').run(now, userId);
       db.prepare(
         'UPDATE openrouter_keys SET disabledAt = COALESCE(disabledAt, ?), encKey = NULL, userId = ? WHERE userId = ?'
       ).run(now, tombstone, userId);

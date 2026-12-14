@@ -188,6 +188,8 @@ async function syncAiQuotaOnce(userId: string): Promise<QuotaState> {
         await refreshBqtSnapshot(userId);
         return domesticQuota(userId);
     }
+    // 有待更换的 key 就先停用旧的再往下走；停用失败即抛出，按上游故障处理
+    await (await import('./openrouter-rotation')).replacePendingKeysLocked(userId);
     // W21-post: settle reported generations first. Never let it block the aggregate backstop below.
     if (perRequestSettleEnabled()) {
         try { await settlePendingGenerationsLocked(userId); } catch { /* the backstop below still charges everything */ }

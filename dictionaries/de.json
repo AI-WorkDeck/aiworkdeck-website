@@ -1130,7 +1130,7 @@
       "egressRate": "{amount} / GiB"
     },
     "devicesTitle": "Verbundene Geräte",
-    "devicesGuide": "Geräte erscheinen hier, nachdem Sie sich in der Desktop-App oder im Office-Add-in angemeldet haben. Durch Widerrufen wird das Gerät getrennt; es muss sich erneut anmelden.",
+    "devicesGuide": "Geräte erscheinen hier, nachdem Sie sich in der Desktop-App oder im Office-Add-in angemeldet haben. Durch Widerrufen wird das Gerät getrennt; es muss sich erneut anmelden. Anmeldungen in der Mobil-App werden ebenfalls als Office-Add-in angezeigt.",
     "walletTitle": "Wallet",
     "balanceLabel": "Aktueller Kontostand",
     "recharge": "Aufladen",
@@ -1183,7 +1183,7 @@
     "colDevice": "Gerät",
     "colCreatedAt": "Verbunden am",
     "revoke": "Widerrufen",
-    "revokeConfirm": "Desktop-Apps, die diesen Schlüssel verwenden, werden sofort getrennt. Schlüssel widerrufen?",
+    "revokeConfirm": "Dieses Gerät wird abgemeldet und muss sich erneut anmelden. Bei Smartphones und Office kann das etwa eine Minute dauern. Wenn ein Gerät verloren ging, setzen Sie stattdessen Ihr Passwort zurück: Dadurch werden alle Geräte abgemeldet und Ihr KI-Schlüssel wird ersetzt. Fortfahren?",
     "noKeys": "Noch keine verbundenen Geräte",
     "unnamedDevice": "Unbenanntes Gerät",
     "loadFailed": "Laden fehlgeschlagen, bitte aktualisieren",

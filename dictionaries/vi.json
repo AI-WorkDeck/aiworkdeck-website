@@ -1130,7 +1130,7 @@
       "egressRate": "{amount} / GiB"
     },
     "devicesTitle": "Thiết bị đã kết nối",
-    "devicesGuide": "Thiết bị sẽ xuất hiện ở đây sau khi bạn đăng nhập qua ứng dụng máy tính hoặc tiện ích bổ sung Office. Thu hồi quyền sẽ ngắt kết nối thiết bị đó; nó sẽ cần đăng nhập lại.",
+    "devicesGuide": "Thiết bị sẽ xuất hiện ở đây sau khi bạn đăng nhập qua ứng dụng máy tính hoặc tiện ích bổ sung Office. Thu hồi quyền sẽ ngắt kết nối thiết bị đó; nó sẽ cần đăng nhập lại. Các lần đăng nhập từ ứng dụng di động cũng được hiển thị là tiện ích bổ sung Office.",
     "walletTitle": "Ví",
     "balanceLabel": "Số dư hiện tại",
     "recharge": "Nạp tiền",
@@ -1183,7 +1183,7 @@
     "colDevice": "Thiết bị",
     "colCreatedAt": "Đã kết nối lúc",
     "revoke": "Thu hồi",
-    "revokeConfirm": "Các ứng dụng desktop đang dùng khóa này sẽ bị ngắt kết nối ngay lập tức. Thu hồi khóa này?",
+    "revokeConfirm": "Thiết bị này sẽ bị đăng xuất và phải đăng nhập lại. Trên điện thoại và Office, việc này có thể mất khoảng một phút. Nếu bị mất thiết bị, hãy đặt lại mật khẩu: mọi thiết bị sẽ bị đăng xuất và khóa AI của bạn được thay mới. Tiếp tục?",
     "noKeys": "Chưa có thiết bị nào được kết nối",
     "unnamedDevice": "Thiết bị chưa đặt tên",
     "loadFailed": "Tải thất bại, vui lòng làm mới",

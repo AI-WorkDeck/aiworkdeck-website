@@ -1130,7 +1130,7 @@
       "egressRate": "{amount} / GiB"
     },
     "devicesTitle": "Perangkat terhubung",
-    "devicesGuide": "Perangkat akan muncul di sini setelah Anda masuk melalui aplikasi desktop atau add-in Office. Mencabut akses akan memutuskan perangkat tersebut; ia perlu masuk kembali.",
+    "devicesGuide": "Perangkat akan muncul di sini setelah Anda masuk melalui aplikasi desktop atau add-in Office. Mencabut akses akan memutuskan perangkat tersebut; ia perlu masuk kembali. Login dari aplikasi seluler juga ditampilkan sebagai add-in Office.",
     "walletTitle": "Dompet",
     "balanceLabel": "Saldo saat ini",
     "recharge": "Isi saldo",
@@ -1183,7 +1183,7 @@
     "colDevice": "Perangkat",
     "colCreatedAt": "Terhubung pada",
     "revoke": "Cabut akses",
-    "revokeConfirm": "Aplikasi desktop yang menggunakan kunci ini akan langsung terputus. Cabut kuncinya?",
+    "revokeConfirm": "Perangkat ini akan dikeluarkan dan harus masuk lagi. Di ponsel dan Office, ini dapat memakan waktu sekitar satu menit. Jika perangkat hilang, atur ulang kata sandi Anda: semua perangkat akan dikeluarkan dan kunci AI Anda diganti. Lanjutkan?",
     "noKeys": "Belum ada perangkat yang terhubung",
     "unnamedDevice": "Perangkat tanpa nama",
     "loadFailed": "Gagal dimuat, silakan segarkan",

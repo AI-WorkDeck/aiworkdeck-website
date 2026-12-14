@@ -11,6 +11,7 @@ import { mobileProQuote } from '@/lib/mobile-pro';
 import { getDb } from '@/lib/db';
 import { getProProduct } from '@/lib/pro-products';
 import { accountBillingFields, refreshBqtSnapshot } from '@/lib/bqt-account';
+import { listSignInChanges } from '@/lib/sign-in-changes';
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import {
@@ -942,6 +943,12 @@ export async function POST(request: NextRequest) {
     // 排在下面那道「按 accountId 查用户」之前。
     if (action === 'resolve') return handleResolve(body);
     if (action === 'wx-phone') return await handleWxPhone(body);
+    // Sign-in changes for the cloud backend to apply on its side; it keeps its own position (`after`).
+    if (action === 'sign-in-changes') {
+      const after = Number(body.after ?? 0);
+      if (!Number.isSafeInteger(after) || after < 0) return fail(400, 'bad_request');
+      return NextResponse.json(listSignInChanges(after));
+    }
     // Shadow report about cloud users that have no account mapping; carries cloud ids only.
     if (action === 'shadow-unmapped') return NextResponse.json(recordShadowUnmapped(body as unknown as {observedAt:string;users:number;bytes:string;sample?:unknown}));
     // Like the App Store capability, a Pro quote may be read without an account (a new user sees the intro offer).

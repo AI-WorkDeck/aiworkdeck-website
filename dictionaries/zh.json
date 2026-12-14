@@ -1132,7 +1132,7 @@
       "egressRate": "{amount} / GiB"
     },
     "devicesTitle": "已连接的设备",
-    "devicesGuide": "在桌面端或 Office 插件登录后会自动出现在这里。吊销即断开该设备，需要重新登录。",
+    "devicesGuide": "在桌面端或 Office 插件登录后会自动出现在这里。吊销即断开该设备，需要重新登录。手机 App 的登录也显示为 Office 插件。",
     "walletTitle": "钱包",
     "balanceLabel": "当前余额",
     "recharge": "充值",
@@ -1185,7 +1185,7 @@
     "colDevice": "设备",
     "colCreatedAt": "连接时间",
     "revoke": "吊销",
-    "revokeConfirm": "吊销后使用该 Key 的桌面端将立即断开，确定吊销？",
+    "revokeConfirm": "吊销后这台设备会退出登录，需要重新登录；手机和 Office 最多约一分钟生效。如果设备丢失，请改用重置密码：所有设备都会退出登录，AI Key 也会更换。确定吊销？",
     "noKeys": "还没有已连接的设备",
     "unnamedDevice": "未命名设备",
     "loadFailed": "加载失败，请刷新重试",

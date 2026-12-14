@@ -1130,7 +1130,7 @@
       "egressRate": "{amount} / GiB"
     },
     "devicesTitle": "Verbonden apparaten",
-    "devicesGuide": "Apparaten verschijnen hier nadat u zich heeft aangemeld bij de desktop-app of de Office-invoegtoepassing. Intrekken verbreekt de verbinding met dat apparaat; het moet opnieuw inloggen.",
+    "devicesGuide": "Apparaten verschijnen hier nadat u zich heeft aangemeld bij de desktop-app of de Office-invoegtoepassing. Intrekken verbreekt de verbinding met dat apparaat; het moet opnieuw inloggen. Aanmeldingen via de mobiele app worden ook als Office-invoegtoepassing weergegeven.",
     "walletTitle": "Portemonnee",
     "balanceLabel": "Huidig saldo",
     "recharge": "Opwaarderen",
@@ -1183,7 +1183,7 @@
     "colDevice": "Apparaat",
     "colCreatedAt": "Verbonden op",
     "revoke": "Intrekken",
-    "revokeConfirm": "Desktop-apps die deze sleutel gebruiken worden onmiddellijk losgekoppeld. Wil je de sleutel intrekken?",
+    "revokeConfirm": "Dit apparaat wordt afgemeld en moet opnieuw inloggen. Op telefoons en in Office kan dit ongeveer een minuut duren. Als u een apparaat kwijt bent, stel dan uw wachtwoord opnieuw in: alle apparaten worden dan afgemeld en uw AI-sleutel wordt vervangen. Doorgaan?",
     "noKeys": "Nog geen verbonden apparaten",
     "unnamedDevice": "Naamloos apparaat",
     "loadFailed": "Laden mislukt, ververs de pagina",
