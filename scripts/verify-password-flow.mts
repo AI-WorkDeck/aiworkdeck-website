@@ -100,7 +100,15 @@ for (let i = 0; i < 5; i++) assert.equal((await call(reset, { ...contact, code: 
 assert.equal((await call(reset, { ...contact, code: '333333', password: 'New synthetic password' })).response.status, 401);
 ok('signin code cannot reset password; wrong reset attempts persist and exhaust');
 seed('password_reset', '444444');
+// dev-board#430: resetting the password also ends AI for phone / add-in sign-ins.
+process.env.AWD_KEY_ENCRYPTION_SECRET ||= 'synthetic-platform-encryption';
+const platformAuth = await import('../lib/platform-ai/auth');
+const bridgeLogin = await call(exchange, { account, password, bridge: true }); assert.equal(bridgeLogin.response.status, 200);
+const asBearer = (token: string) => new Request('https://site.example/', { headers: { authorization: `Bearer ${token}` } });
+const bridgeAi = platformAuth.issueRuntimeToken(keys.findUserByApiKey(bridgeLogin.data.key, { allowBridge: true })!.id, asBearer(bridgeLogin.data.key));
+assert.ok(platformAuth.resolveRuntimeUser(asBearer(bridgeAi)));
 const resetResult = await call(reset, { ...contact, code: '444444', password: 'New synthetic password' }); assert.equal(resetResult.response.status, 200);
+assert.equal(platformAuth.resolveRuntimeUser(asBearer(bridgeAi)), null);
 assert.equal(sessions.getUserByToken(session.token), undefined); assert.equal(keys.findUserByApiKey(keyLogin.data.key), undefined);
 assert.equal((await call(login, { account, password })).response.status, 401);
 assert.equal((await call(login, { account, password: 'New synthetic password' })).response.status, 200);

@@ -59,7 +59,7 @@ export function auditAccountKey(
     }
 }
 
-/** 登录换 Key：记签发；若登录满上限挤掉了最旧的几枚，再记一条吊销（`activeBefore` 为签发前的有效 Key 数）。 */
+/** 登录换 Key：记签发；若登录满上限挤掉了旧的几枚，再记一条吊销（`activeBefore` 为签发前的有效 Key 数）。 */
 export function auditLoginKey(
     user: Pick<User, 'id' | 'displayName'>,
     info: { id: number; prefix: string; label: string | null },
@@ -69,6 +69,6 @@ export function auditLoginKey(
 ): void {
     auditAccountKey(user, 'ACCOUNT_API_KEY_CREATED', info, via, request);
     if (activeBefore >= MAX_ACTIVE_KEYS) {
-        auditAccountKey(user, 'ACCOUNT_API_KEY_REVOKED', { id: 'oldest', label: `${activeBefore - (MAX_ACTIVE_KEYS - 1)}` }, 'evicted_by_login', request);
+        auditAccountKey(user, 'ACCOUNT_API_KEY_REVOKED', { id: 'evicted', label: `${activeBefore - (MAX_ACTIVE_KEYS - 1)}` }, 'evicted_by_login', request);
     }
 }

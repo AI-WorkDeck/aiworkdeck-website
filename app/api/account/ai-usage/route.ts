@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
 }
 
 async function handle(request: NextRequest, st: ServerTiming) {
-    const user = resolveKeyUser(request) ?? (await getSessionUser());
+    const user = resolveKeyUser(request, { allowBridge: true }) ?? (await getSessionUser());
     st.mark('auth');
     if (!user) {
         return NextResponse.json({ error: 'unauthorized' }, { status: 401 });

@@ -81,10 +81,12 @@ export async function POST(request: NextRequest) {
   const rawDeviceName = typeof body.deviceName === 'string' ? body.deviceName.trim().slice(0, 64) : '';
   const deviceName = rawDeviceName || null;
 
+  // 云端后端替手机端 / Office 插件登录时带 bridge：明文只短时、窄范围可用（dev-board#430）
+  const bridge = body.bridge === true;
   const activeBefore = countActiveKeys(user.id);
   const key = withTransaction(() => {
     if (findUserById(user.id)?.passwordHash !== user.passwordHash) return null;
-    return issueLoginKey(user.id, deviceName);
+    return issueLoginKey(user.id, deviceName, bridge);
   });
   if (!key) return NextResponse.json({ error: 'invalid_credentials' }, { status: 401 });
   auditLoginKey(user, key.info, 'login', activeBefore, request);
