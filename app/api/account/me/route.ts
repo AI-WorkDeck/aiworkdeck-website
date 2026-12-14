@@ -13,7 +13,7 @@ import { accountBillingFields, refreshBqtSnapshot } from '@/lib/bqt-account';
  * 桌面端账户概要（Bearer awdk_ 鉴权）。契约见总 Spec §9。
  */
 export async function GET(request: NextRequest) {
-  const user = resolveKeyUser(request);
+  const user = resolveKeyUser(request, { allowBridge: true });
   if (!user) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }

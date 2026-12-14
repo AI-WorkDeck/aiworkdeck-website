@@ -1668,10 +1668,14 @@
         "0.94.3: in the “Revisions in balloons” and “Final” views, edits over another reviewer's hidden tracked deletion now keep it: typing over, deleting, cutting or pasting, and AI edits, in body text and when you edit inside table cells. If an AI edit cannot be made safely, nothing is written and the assistant says so.",
         "0.94.3: Accept and Reject with nothing selected first select the nearest tracked change and tell you which one; press again to resolve it. A deletion hidden in the “Final” view is resolved only after you switch to a markup view.",
         "0.94.3: the assistant says plainly when a save is not confirmed, instead of saying the document was saved.",
+        "0.94.4: when you select text inside a table cell and ask the AI to delete or replace it, it now changes exactly that text. Before, the delete did nothing, and in the “Inline markup” and “Final” views a replace or a paste could add the new text without removing the old.",
+        "0.94.4: when the AI reads a Word document, it now sees where each table sits and how big it is. Before, it could take a correct table for scattered text and rewrite it.",
+        "0.94.4: after the AI rewrites a plain text file such as .txt or .md, the chat now offers “Undo this AI run”, as it does for Word, Excel and PowerPoint files.",
         "To check a document: switch to “Inline markup” and go through the tracked changes before you accept all changes. Look for paragraphs merged without a change mark, deletions that are missing, and changes shown under the wrong author.",
         "Known issue: in the “Final” view, pressing Delete at the end of a paragraph that sits just before a paragraph whose paragraph break another reviewer deleted can also mark the next paragraph's text as deleted. The text disappears from the Final view, and Undo restores it.",
-        "0.94.3, known issues: undoing the deletion of a selection that spans paragraphs and holds another reviewer's tracked changes, in the “Revisions in balloons” or “Final” view, can damage the document or freeze the editor; make such edits in “Inline markup”. AI delete or replace of a selection inside a table cell does nothing yet.",
-        "Not in 0.94.3: the fix that keeps the page count of Chinese documents without SimSun installed comes with 0.95.0."
+        "0.94.4, known issue: undoing the deletion of a selection that spans paragraphs and holds another reviewer's tracked changes, in the “Revisions in balloons” or “Final” view, can damage the document or freeze the editor; make such edits in “Inline markup”.",
+        "Not in 0.94.4: the fix that keeps the page count of Chinese documents without SimSun installed comes with 0.95.0.",
+        "0.94.4 on Windows: the automated build, backend and installer checks passed. We did not test this version by hand on an installed Windows app."
       ]
     },
     "release0930": {
