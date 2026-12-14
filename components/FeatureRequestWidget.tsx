@@ -13,9 +13,11 @@ import { FormNotice } from '@/components/ui/notice';
 
 const TEXT_MAX = 2000;
 const CONTACT_MAX = 120;
+/** 手机上没有浮钮（会盖住下载键，V02）：导航菜单里的「提交需求」发这个事件打开同一个弹窗 */
+export const OPEN_FEATURE_REQUEST_EVENT = 'awd:open-feature-request';
 
 /**
- * 全站悬浮的「提交需求」入口：右下角圆形按钮，点开是弹窗表单。
+ * 全站「提交需求」入口：md 及以上是右下角悬浮圆钮，手机上在导航菜单里；点开是弹窗表单。
  * 维护者裁决（dev-board#240 复测）：不做独立页面——表单就一屏，配不上一个页面，
  * 更不该藏在页脚里。旧路由 /feature-request 在 next.config.ts 里 301 跳首页带 ?feature-request=1
  * （README 与外部已散出的链接不能死），本组件挂载时读到该参数就自动弹开。
@@ -62,6 +64,12 @@ export function FeatureRequestWidget({ lang, t }: FeatureRequestWidgetProps) {
         if (searchParams.get('feature-request')) setOpen(true);
     }, [searchParams]);
 
+    useEffect(() => {
+        const onOpen = () => { setDone(false); setError(''); setOpen(true); };
+        window.addEventListener(OPEN_FEATURE_REQUEST_EVENT, onOpen);
+        return () => window.removeEventListener(OPEN_FEATURE_REQUEST_EVENT, onOpen);
+    }, []);
+
     if (pathname?.includes('/admin')) return null;
 
     function openDialog() {
@@ -104,7 +112,7 @@ export function FeatureRequestWidget({ lang, t }: FeatureRequestWidgetProps) {
                 onClick={openDialog}
                 aria-label={t.floatLabel}
                 title={t.floatLabel}
-                className="fixed bottom-4 end-4 z-40 flex h-11 w-11 items-center md:bottom-6 md:end-6 md:h-12 md:w-12 justify-center rounded-full bg-king-forest text-white shadow-lg transition-transform hover:scale-105 hover:bg-king-forest/90 focus:outline-none focus:ring-2 focus:ring-king-mint focus:ring-offset-2"
+                className="fixed bottom-6 end-6 z-40 hidden h-12 w-12 items-center justify-center md:flex rounded-full bg-king-forest text-white shadow-lg transition-transform hover:scale-105 hover:bg-king-forest/90 focus:outline-none focus:ring-2 focus:ring-king-mint focus:ring-offset-2"
             >
                 <MessageSquarePlus className="h-5 w-5" strokeWidth={1.75} />
             </button>

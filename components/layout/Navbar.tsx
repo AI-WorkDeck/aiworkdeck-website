@@ -14,7 +14,8 @@ import type { getDictionary } from '@/get-dictionary';
 import { cn } from '@/lib/utils';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, X, Heart, CodeXml, ChevronDown, Globe, Check, Search, Star } from 'lucide-react';
+import { Menu, X, Heart, CodeXml, ChevronDown, Globe, Check, MessageSquarePlus, Search, Star } from 'lucide-react';
+import { OPEN_FEATURE_REQUEST_EVENT } from '@/components/FeatureRequestWidget';
 import { SupportDialog } from '@/components/SupportDialog';
 import { GithubStarCount } from '@/components/layout/GithubStarCount';
 import { NavAuth } from '@/components/layout/NavAuth';
@@ -347,6 +348,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                     </div>
                     {navLinks.map(link => <Link key={link.href} href={link.href} onClick={closeMenus} className={cn(linkStyle, 'flex w-full px-2')}>{link.label}</Link>)}
                     {showSupport && <button type="button" onClick={openSupport} className={cn(linkStyle, 'flex w-full gap-2 px-2 md:hidden')}><Heart aria-hidden className="h-4 w-4" />{nav.donate}</button>}
+                    <button type="button" onClick={() => { closeMenus(); window.dispatchEvent(new Event(OPEN_FEATURE_REQUEST_EVENT)); }} className={cn(linkStyle, 'flex w-full gap-2 px-2 md:hidden')}><MessageSquarePlus aria-hidden className="h-4 w-4" />{dict.featureRequestPage.floatLabel}</button>
                     <div className="my-2 border-t border-king-forest/10 pt-2">
                         {exploreLinks.map(link => <Link key={link.href} href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined} onClick={closeMenus} className={cn(linkStyle, 'flex w-full px-2')}>{link.label}</Link>)}
                     </div>
