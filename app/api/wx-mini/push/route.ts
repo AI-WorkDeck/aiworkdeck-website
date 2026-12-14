@@ -51,7 +51,7 @@ function notConfigured(): NextResponse {
  * 公众平台的 URL 验签：`sha1(sort([token, timestamp, nonce]).join(''))`。
  * 字典序排序后直接拼接，与公众号/小程序服务器配置的校验完全同款。
  */
-export function checkPushSignature(
+function checkPushSignature(
   params: { signature: string; timestamp: string; nonce: string },
   pushToken: string
 ): boolean {

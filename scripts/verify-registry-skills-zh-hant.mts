@@ -22,7 +22,7 @@ const { localizeSkill } = await import('@/lib/skill-en');
 
 const hant = { name: '離婚協議書起草', description: '根據使用者資訊生成文件，支援設定預設專案', triggers: ['起草離婚協議', 'draft divorce agreement'] };
 
-const plain = await (await GET()).json();
+const plain = await (await GET(new NextRequest('http://localhost/api/registry/skills'))).json();
 assert.equal(plain[0].name, skill.name, 'default output unchanged');
 assert.equal(plain[0].description, skill.description);
 assert.deepEqual(plain[0].triggers, skill.triggers);

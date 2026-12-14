@@ -32,7 +32,7 @@ fs.writeFileSync(path.join('data', 'skills.json'), JSON.stringify([
 
 const skills = await import('@/app/api/registry/skills/route');
 const { NextRequest } = await import('next/server');
-const plain = await (await skills.GET()).json() as Array<any>;
+const plain = await (await skills.GET(new NextRequest('http://localhost/api/registry/skills'))).json() as Array<any>;
 const by = (list: Array<any>) => new Map(list.map(e => [e.id, e]));
 const s = by(plain);
 
@@ -78,7 +78,7 @@ publish('hello-plugin', 'Hello 示例插件', '演示插件规范');
 publish('english-plugin', 'English Plugin', 'Already in English');
 
 const plugins = await import('@/app/api/registry/plugins/route');
-const p = by(await (await plugins.GET()).json());
+const p = by(await (await plugins.GET(new NextRequest('http://localhost/api/registry/plugins'))).json());
 assert.ok(!p.has('hello-plugin'), 'developer sample is not listed');
 assert.equal(p.get('due-diligence').i18n.en.name, 'Due Diligence Report', 'Chinese-only package gets curated i18n.en');
 assert.equal(p.get('due-diligence').name, '尽调报告', 'curated English stays in i18n.en; base fields keep the package text on both sites');
