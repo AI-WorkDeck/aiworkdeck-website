@@ -295,3 +295,8 @@
 .ide-video-screen { position: relative; aspect-ratio: 16 / 9; padding-bottom: 72px; box-sizing: content-box; }
 .ide-video-screen .ide-video-el { position: absolute; inset: 0; object-position: center top; }
 .gx-episodes > li[id] { scroll-margin-top: 96px; }
+/* Expand the fullscreen view outward: keep the entire picture above native controls. */
+.ide-video-el:fullscreen {
+  object-view-box: inset(0 0 -35% 0);
+  object-view-box: inset(0 0 calc(-100% * (72px / (100dvh - 72px))) 0);
+}
