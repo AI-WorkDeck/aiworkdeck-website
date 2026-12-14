@@ -203,7 +203,7 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                             <div className="gx-tour-frame">
                                 <div className="gx-tour-view">
                                     {/* eslint-disable-next-line @next/next/no-img-element -- 同一张首屏图，已由上方 Next Image 预加载；这里要整图做位移缩放 */}
-                                    <ZoomFrame label={t.zoom.label} hint={t.zoom.hint} lockable hoverScale={1.6} maxScale={2.5}>
+                                    <ZoomFrame label={t.zoom.label} hint={t.zoom.hint} lockable maxScale={2.5}>
                                         <img src={heroImage.src} alt="" width={heroImage.w} height={heroImage.h} className="gx-tour-img" loading="lazy" decoding="async" />
                                     </ZoomFrame>
                                 </div>

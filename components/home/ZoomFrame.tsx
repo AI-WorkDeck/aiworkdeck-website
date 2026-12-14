@@ -3,24 +3,24 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { IDENTITY, MAX_SCALE, clampView, followPointer, ownsOneFingerDrag, wheelZoom, zoomAt, type View } from './zoom-math';
+import { HOVER_DELAY_MS, HOVER_EASE_MS, HOVER_SCALE, IDENTITY, MAX_SCALE, clampView, followPointer, ownsOneFingerDrag, wheelZoom, zoomAt, type View } from './zoom-math';
 
 /**
  * 首页产品截图「放大探索」（所有者 2026-12-11）。
- * - 鼠标：悬停放大到 hoverScale 并随指针平移；ctrl+滚轮 / 触控板捏合放大到 3 倍；移出或 Esc 复原。普通滚轮不拦。
- * - lockable（导览图）：单击锁定放大，拖动平移，再单击或 Esc 解锁。首屏图单击仍是播放影片，不做锁定。
+ * - 鼠标：指针停稳 HOVER_DELAY_MS 后才缓缓放大到 HOVER_SCALE 并随指针平移，路过不放大（V09）；减少动态时悬停不放大；ctrl+滚轮 / 触控板捏合放大到 3 倍；移出或 Esc 复原。普通滚轮不拦。
+ * - lockable（导览图）：单击锁定放大到 lockScale，拖动平移，再单击或 Esc 解锁。首屏图单击仍是播放影片，不做锁定。
  * - 触屏：双指捏合缩放、已放大时单指拖动、双击放大/复原；未放大时单指交还页面滚动。
  * - 键盘：聚焦后 + / − 缩放，方向键平移，Esc 或 0 复原。
  * - 清晰：首次交互才加载原图（hiResSrc，3200×2000），首屏加载不变。
  * - 减少动态：无过渡动画（CSS），功能照常。
  */
-export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, hoverScale = 1.9, maxScale = MAX_SCALE, className }: {
+export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, lockScale = 1.6, maxScale = MAX_SCALE, className }: {
     children: ReactNode;
     hiResSrc?: string;
     label: string;
     hint?: string;
     lockable?: boolean;
-    hoverScale?: number;
+    lockScale?: number;
     maxScale?: number;
     className?: string;
 }) {
@@ -35,7 +35,11 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, h
         const ly = layer.current;
         if (!el || !ly) return;
         let v: View = IDENTITY;
-        let hoverS = hoverScale;
+        let hoverS = HOVER_SCALE;
+        let dwell: ReturnType<typeof setTimeout> | undefined;
+        let rest = { x: 0, y: 0 };
+        let easeUntil = 0;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
         let isLocked = false;
         let drag: { x: number; y: number } | null = null;
         let moved = false;
@@ -49,7 +53,8 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, h
             setZoomed(z);
         };
         const wake = () => setHiRes(true);
-        const reset = () => { isLocked = false; setLocked(false); hoverS = hoverScale; apply(IDENTITY); };
+        const stopDwell = () => { clearTimeout(dwell); dwell = undefined; };
+        const reset = () => { isLocked = false; setLocked(false); stopDwell(); hoverS = HOVER_SCALE; apply(IDENTITY); };
         const local = (cx: number, cy: number) => { const r = size(); return { x: cx - r.left, y: cy - r.top, w: r.width, h: r.height }; };
 
         // ── 鼠标（精确指针） ──
@@ -64,9 +69,23 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, h
                 return;
             }
             if (isLocked) return;
-            apply(followPointer(hoverS, p.x / p.w, p.y / p.h, p.w, p.h, maxScale), v.s > 1.001);
+            if (v.s > 1.001) {
+                // 还在缓缓放大时，跟随也走同一段过渡，不跳到终点
+                apply(followPointer(hoverS, p.x / p.w, p.y / p.h, p.w, p.h, maxScale), performance.now() > easeUntil);
+                return;
+            }
+            if (reduce.matches || (dwell !== undefined && Math.hypot(e.clientX - rest.x, e.clientY - rest.y) < 4)) return;
+            clearTimeout(dwell);
+            rest = { x: e.clientX, y: e.clientY };
+            dwell = setTimeout(() => {
+                dwell = undefined;
+                if (isLocked || v.s > 1.001) return;
+                const q = local(rest.x, rest.y);
+                easeUntil = performance.now() + HOVER_EASE_MS;
+                apply(followPointer(hoverS, q.x / q.w, q.y / q.h, q.w, q.h, maxScale));
+            }, HOVER_DELAY_MS);
         };
-        const onLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse' && !isLocked) { hoverS = hoverScale; apply(IDENTITY); } };
+        const onLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse' && !isLocked) { stopDwell(); hoverS = HOVER_SCALE; apply(IDENTITY); } };
         const onDown = (e: PointerEvent) => {
             if (e.pointerType !== 'mouse' || !lockable || e.button !== 0) return;
             moved = false;
@@ -78,14 +97,16 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, h
             drag = null;
             if (wasDrag) return;
             if (isLocked) { reset(); return; }
+            stopDwell();
             isLocked = true; setLocked(true);
-            if (v.s <= 1.001) { const p = local(e.clientX, e.clientY); apply(followPointer(hoverS, p.x / p.w, p.y / p.h, p.w, p.h, maxScale)); }
+            if (v.s < lockScale) { const p = local(e.clientX, e.clientY); apply(followPointer(lockScale, p.x / p.w, p.y / p.h, p.w, p.h, maxScale)); }
         };
         // ctrl+滚轮 / 触控板捏合：缩放并拦截；普通滚轮直接放行（不 preventDefault）
         const onWheel = (e: WheelEvent) => {
             const s2 = wheelZoom(e, v.s, maxScale);
             if (s2 === null) return;
             e.preventDefault();
+            stopDwell();
             wake();
             const p = local(e.clientX, e.clientY);
             hoverS = Math.max(s2, 1);
@@ -167,6 +188,7 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, h
         const onReset = () => reset();
         el.addEventListener('zoomframe:reset', onReset);
         return () => {
+            stopDwell();
             el.removeEventListener('pointerenter', onEnter);
             el.removeEventListener('pointermove', onMove);
             el.removeEventListener('pointerleave', onLeave);
@@ -180,7 +202,7 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, h
             el.removeEventListener('focusout', onBlur);
             el.removeEventListener('zoomframe:reset', onReset);
         };
-    }, [hoverScale, lockable, maxScale]);
+    }, [lockScale, lockable, maxScale]);
 
     return (
         <div
