@@ -132,7 +132,7 @@ assert.equal(await users.verifyPassword('Migrated password',users.findUserByAcco
 users.markUserDeleted(legacy.user!.id,'Deleted'); assert.equal(users.findUserByAccount(legacyContact),undefined);
 assert.equal(db.prepare('SELECT 1 FROM password_credential WHERE userId = ?').get(legacy.user!.id),undefined);
 ok('legacy JSON password migration/overlay and deletion preserve a single credential authority');
-assert.equal((await registration()).status,400);
+assert.equal((await registration(new Request('http://localhost/api/auth/register',{method:'POST'}))).status,400);
 ok('old unverified registration cannot bypass mandatory first-contact verification');
 // Review compatibility is exact-config only; the same fixed code cannot reset passwords.
 const reviewAccount = phone ? '13800007105' : 'review-fixture@example.invalid';

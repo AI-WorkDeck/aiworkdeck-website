@@ -15,15 +15,15 @@ export const dynamic = 'force-dynamic';
  *
  * 只暴露 approved 状态；pending / rejected / revoked 一律不出现在这里。
  */
-export async function GET(request?: NextRequest) {
+export async function GET(request: NextRequest) {
   // ?lang=zh-hant serves Traditional (Taiwan) name/description in place; every entry also carries i18n['zh-hant']
   // so a client that fetches once (the desktop backend) can pick per UI language (POLISH X47). Additive only.
   // ?lang=en serves English in place when the plugin has it; such entries also carry i18n.en (W40).
-  const lang = request?.nextUrl?.searchParams.get('lang')?.toLowerCase();
+  const lang = request.nextUrl?.searchParams.get('lang')?.toLowerCase();
   const hant = lang === 'zh-hant';
   const approved = listPlugins({ status: 'approved' });
   // Private plugins (dev-board #1934) only for the allowlisted account whose key the desktop sent.
-  const keyUser = request ? resolveKeyUser(request) : null;
+  const keyUser = resolveKeyUser(request);
 
   // 同一 id 只暴露最高版本
   const latest = new Map<string, (typeof approved)[number]>();
