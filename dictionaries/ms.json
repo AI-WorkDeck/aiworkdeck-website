@@ -2490,7 +2490,7 @@
       "videos": {
         "eyebrow": "Panduan video",
         "title": "Dua minit, satu tugas.",
-        "body": "{count} panduan ringkas — antara muka sebenar, kes rekaan — daripada klik pertama selepas pemasangan hingga aliran kerja litigasi penuh.",
+        "body": "{count} panduan ringkas dengan antara muka sebenar dan kes rekaan: permulaan, litigasi dan amalan bukan litigasi.",
         "all": "Semua video",
         "langNote": "Panduan menggunakan suara latar dan sari kata bahasa Cina."
       },
@@ -2758,6 +2758,7 @@
     "pricingIntro": "Ketahui perkara yang percuma, perkhidmatan dalam talian yang dicaj mengikut penggunaan, cara menambah nilai dan urusan lesen komersial."
   },
   "videosPage": {
+    "nonlitLangNote": "Narasi bahasa Inggeris dengan sari kata bahasa Cina terbenam dalam video.",
     "episodeEyebrow": "{series} · Episod {n}",
     "backToAll": "Semua video",
     "prev": "Sebelumnya",
@@ -2774,12 +2775,17 @@
     "play": "Main",
     "episodeCount": "{count} episod",
     "series": {
+      "nonlit": "Amalan undang-undang bukan litigasi",
       "start": "Bermula",
       "lit": "Litigasi secara praktikal",
       "team": "Kerja berpasukan",
       "ext": "Sambungan"
     },
     "episodes": {
+      "ep-nonlit-01": "Usaha wajar: padankan senarai dengan lampiran asal",
+      "ep-nonlit-02": "Kontrak material: semak terma utama dan dokumen sokongan",
+      "ep-nonlit-03": "Pengundian: sahkan kiraan dengan rekod asal",
+      "ep-nonlit-04": "Kertas kerja pendapat undang-undang: pautkan kesimpulan kepada dokumen sumber",
       "ep-start-01": "Baru dipasang: apa yang perlu diklik dahulu?",
       "ep-start-02": "Banyak aplikasi sembang AI, kenapa perlu ruang kerja?",
       "ep-start-03": "Boleh saya susun antara muka ikut cara sendiri?",

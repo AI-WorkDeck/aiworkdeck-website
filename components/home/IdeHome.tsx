@@ -12,6 +12,7 @@ import { siteConfig } from '@/lib/site-config';
 import { signupGrantDisplay, signupGrantLine } from '@/lib/signup-grant-display';
 import {
     EPISODES,
+    EPISODE_SERIES,
     FEATURED_EPISODE_IDS,
     PROMO_DURATION_SEC,
     formatDuration,
@@ -257,12 +258,16 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                             <p className="gx-eyebrow">{t.videos.eyebrow}</p>
                             <h2 className="gx-h2">{t.videos.title}</h2>
                             <p className="gx-body">{t.videos.body.replace('{count}', String(EPISODES.length))}</p>
-                            {base !== 'zh' && <p className="gx-note">{t.videos.langNote}</p>}
                         </div>
                         <Link href={`/${lang}/videos`} className="gx-btn gx-glass gx-btn-sm" data-shine>
                             {t.videos.all}<ArrowRight aria-hidden size={15} className="rtl:-scale-x-100" />
                         </Link>
                     </div>
+                    <nav className="gx-ctas gx-ctas-start gx-series-nav" aria-label={v.title}>
+                        {EPISODE_SERIES.map(series => (
+                            <Link key={series} href={`/${lang}/videos#${series}`} className="gx-btn gx-glass gx-btn-sm">{v.series[series]}</Link>
+                        ))}
+                    </nav>
                     <ul className="gx-episodes">
                         {featured.map((ep, i) => (
                             <li key={ep.id} data-reveal style={{ ['--d' as string]: `${(i % 3) * 70}ms` }}>

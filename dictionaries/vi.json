@@ -2490,7 +2490,7 @@
       "videos": {
         "eyebrow": "Video hướng dẫn",
         "title": "Hai phút, một việc.",
-        "body": "{count} video ngắn — giao diện thật, vụ việc hư cấu — từ cú nhấp đầu tiên sau khi cài đặt đến toàn bộ quy trình tố tụng.",
+        "body": "{count} video ngắn với giao diện thật và tình huống hư cấu: bắt đầu sử dụng, tố tụng và thực hành pháp lý ngoài tố tụng.",
         "all": "Tất cả video",
         "langNote": "Video được thuyết minh và có phụ đề tiếng Trung."
       },
@@ -2758,6 +2758,7 @@
     "pricingIntro": "Tìm hiểu tính năng miễn phí, dịch vụ trực tuyến tính phí theo mức sử dụng, cách nạp tiền và cách cấp phép thương mại."
   },
   "videosPage": {
+    "nonlitLangNote": "Thuyết minh tiếng Anh với phụ đề tiếng Trung được chèn sẵn trong video.",
     "episodeEyebrow": "{series} · Tập {n}",
     "backToAll": "Tất cả video",
     "prev": "Tập trước",
@@ -2774,12 +2775,17 @@
     "play": "Phát",
     "episodeCount": "{count} tập",
     "series": {
+      "nonlit": "Thực hành pháp lý ngoài tố tụng",
       "start": "Bắt đầu",
       "lit": "Tố tụng thực chiến",
       "team": "Làm việc nhóm",
       "ext": "Tiện ích mở rộng"
     },
     "episodes": {
+      "ep-nonlit-01": "Thẩm định: đối chiếu danh mục với phụ lục gốc",
+      "ep-nonlit-02": "Hợp đồng trọng yếu: kiểm tra điều khoản và tài liệu căn cứ",
+      "ep-nonlit-03": "Biểu quyết: xác minh số phiếu theo hồ sơ gốc",
+      "ep-nonlit-04": "Hồ sơ làm việc cho ý kiến pháp lý: liên kết kết luận với tài liệu nguồn",
       "ep-start-01": "Vừa cài xong: nên nhấp vào đâu trước?",
       "ep-start-02": "Có cả tá ứng dụng chat AI, sao cần không gian làm việc?",
       "ep-start-03": "Có thể sắp xếp giao diện theo ý mình không?",

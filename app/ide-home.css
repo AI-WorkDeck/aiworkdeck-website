@@ -276,3 +276,8 @@
 
 /* 手机首屏：导语收小一档，让真实界面更早露出 */
 @media (max-width: 640px) { .ide-lead { margin-top: 20px; font-size: 15px; line-height: 1.65; } .ide-ctas { margin-top: 26px; } .ide-meta { margin-top: 14px; } }
+
+/* Series links share the existing tutorial typography and spacing. */
+.ide-series-nav { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 24px; }
+.ide-series-note { margin-bottom: 24px; }
+.ide-series { scroll-margin-top: 96px; }

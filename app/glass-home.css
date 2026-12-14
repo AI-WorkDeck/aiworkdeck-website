@@ -415,3 +415,5 @@ body:has(.gx) :is(:lang(zh), :lang(zh-Hant), :lang(ja)) .ide-legacy h2.font-disp
   .gx-zoom-layer, .gx-zoom-layer.is-instant, .gx-tour-img, .gx-tour-caption, .gx-seg-thumb, .gx-btn, .gx-chip, .gx-repo, .gx-episodes > li, .gx-shot img { transition: none; }
   .gx-btn:hover, .gx-chip-link:hover, .gx-repo:hover, .gx-episodes > li:hover, .gx-shot:hover img { transform: none; }
 }
+
+.gx-series-nav { margin-bottom: 28px; }

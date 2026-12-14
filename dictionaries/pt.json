@@ -2490,7 +2490,7 @@
       "videos": {
         "eyebrow": "Tutoriais em vídeo",
         "title": "Dois minutos, uma tarefa.",
-        "body": "{count} tutoriais curtos — interface real, casos fictícios — do primeiro clique após a instalação a um fluxo completo de contencioso.",
+        "body": "{count} tutoriais curtos com interface real e casos fictícios: primeiros passos, contencioso e prática jurídica não contenciosa.",
         "all": "Todos os vídeos",
         "langNote": "Os tutoriais são narrados e legendados em chinês."
       },
@@ -2758,6 +2758,7 @@
     "pricingIntro": "Veja o que é gratuito, quais serviços on-line são cobrados por uso, como funcionam as recargas e como são tratadas as licenças comerciais."
   },
   "videosPage": {
+    "nonlitLangNote": "Narração em inglês com legendas em chinês incorporadas ao vídeo.",
     "episodeEyebrow": "{series} · Episódio {n}",
     "backToAll": "Todos os vídeos",
     "prev": "Anterior",
@@ -2774,12 +2775,17 @@
     "play": "Reproduzir",
     "episodeCount": {"one": "{count} episódio", "many": "{count} episódios", "other": "{count} episódios"},
     "series": {
+      "nonlit": "Prática jurídica não contenciosa",
       "start": "Primeiros passos",
       "lit": "Contencioso na prática",
       "team": "Trabalho em equipe",
       "ext": "Extensões"
     },
     "episodes": {
+      "ep-nonlit-01": "Diligência prévia: conferir a lista com os anexos originais",
+      "ep-nonlit-02": "Contratos relevantes: verificar cláusulas e documentos de apoio",
+      "ep-nonlit-03": "Votações: conferir a contagem com os registros originais",
+      "ep-nonlit-04": "Papéis de trabalho: vincular as conclusões do parecer às fontes",
       "ep-start-01": "Acabei de instalar: onde clico primeiro?",
       "ep-start-02": "Com tantos chats de AI, por que um espaço de trabalho?",
       "ep-start-03": "Posso organizar a interface do meu jeito?",

@@ -2490,7 +2490,7 @@
       "videos": {
         "eyebrow": "Video tutorial",
         "title": "Due minuti, un'attività.",
-        "body": "{count} brevi tutorial — interfaccia reale, casi fittizi — dal primo clic dopo l'installazione a un intero flusso di contenzioso.",
+        "body": "{count} brevi tutorial con interfaccia reale e casi fittizi: primi passi, contenzioso e pratica legale non contenziosa.",
         "all": "Tutti i video",
         "langNote": "I tutorial sono narrati e sottotitolati in cinese."
       },
@@ -2758,6 +2758,7 @@
     "pricingIntro": "Qui spieghiamo cosa è gratuito, quali servizi online sono a consumo, come funzionano le ricariche e come vengono gestite le licenze commerciali."
   },
   "videosPage": {
+    "nonlitLangNote": "Narrazione in inglese con sottotitoli cinesi incorporati nel video.",
     "episodeEyebrow": "{series} · Episodio {n}",
     "backToAll": "Tutti i video",
     "prev": "Precedente",
@@ -2774,12 +2775,17 @@
     "play": "Riproduci",
     "episodeCount": {"one": "{count} episodio", "many": "{count} episodi", "other": "{count} episodi"},
     "series": {
+      "nonlit": "Pratica legale non contenziosa",
       "start": "Primi passi",
       "lit": "Contenzioso in pratica",
       "team": "Lavoro in team",
       "ext": "Estensioni"
     },
     "episodes": {
+      "ep-nonlit-01": "Due diligence: confrontare la lista con gli allegati originali",
+      "ep-nonlit-02": "Contratti rilevanti: verificare clausole e documenti di supporto",
+      "ep-nonlit-03": "Votazioni: verificare il conteggio sui documenti originali",
+      "ep-nonlit-04": "Carte di lavoro: collegare le conclusioni del parere ai documenti",
       "ep-start-01": "Appena installato: cosa clicco per primo?",
       "ep-start-02": "Con tante chat AI, perché uno spazio di lavoro?",
       "ep-start-03": "Posso organizzare l'interfaccia a modo mio?",

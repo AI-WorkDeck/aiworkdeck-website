@@ -2490,7 +2490,7 @@
       "videos": {
         "eyebrow": "Videotutoriales",
         "title": "Dos minutos, una tarea.",
-        "body": "{count} tutoriales breves —interfaz real, casos ficticios— desde el primer clic tras la instalación hasta un flujo de litigio completo.",
+        "body": "{count} tutoriales breves con la interfaz real y casos ficticios: primeros pasos, litigios y práctica jurídica no contenciosa.",
         "all": "Todos los vídeos",
         "langNote": "Los tutoriales están narrados y subtitulados en chino."
       },
@@ -2758,6 +2758,7 @@
     "pricingIntro": "Aquí explicamos qué es gratuito, qué servicios en línea se cobran por uso, cómo funcionan las recargas y cómo se gestionan las licencias comerciales."
   },
   "videosPage": {
+    "nonlitLangNote": "Narración en inglés con subtítulos en chino integrados en el vídeo.",
     "episodeEyebrow": "{series} · Episodio {n}",
     "backToAll": "Todos los vídeos",
     "prev": "Anterior",
@@ -2774,12 +2775,17 @@
     "play": "Reproducir",
     "episodeCount": {"one": "{count} episodio", "many": "{count} episodios", "other": "{count} episodios"},
     "series": {
+      "nonlit": "Práctica jurídica no contenciosa",
       "start": "Primeros pasos",
       "lit": "Litigación en la práctica",
       "team": "Trabajo en equipo",
       "ext": "Extensiones"
     },
     "episodes": {
+      "ep-nonlit-01": "Diligencia debida: cotejar la lista con los anexos originales",
+      "ep-nonlit-02": "Contratos relevantes: revisar cláusulas y documentos de respaldo",
+      "ep-nonlit-03": "Votaciones: verificar el recuento con los registros originales",
+      "ep-nonlit-04": "Papeles de trabajo: vincular las conclusiones del dictamen con sus fuentes",
       "ep-start-01": "Recién instalado: ¿qué pulso primero?",
       "ep-start-02": "Con tantos chats de AI, ¿por qué un espacio de trabajo?",
       "ep-start-03": "¿Puedo organizar la interfaz a mi manera?",
