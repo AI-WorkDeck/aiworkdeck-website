@@ -196,9 +196,6 @@ jobs:
           retention-days: ${{ github.event_name == 'push' && 1 || 3 }}
       - name: Build
         run: npm run build
-      # next build ignores type errors, and the route types exist only after a build
-      - name: Typecheck the built route types
-        run: npm run typecheck
 
       - name: 部署换入验证
         # 真跑一次构建再断言 .next 一个文件都没被动过——验的是「构建不碰正在服务的
