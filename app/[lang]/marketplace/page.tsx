@@ -4,7 +4,6 @@ import { LayoutGrid } from 'lucide-react';
 import { getDictionary } from '@/get-dictionary';
 import { pickLocale, type Locale } from '@/i18n-config';
 import { listSkills } from '@/lib/skills-store';
-import { localizeSkill } from '@/lib/skill-en';
 import { SKILL_CATEGORIES, isSkillCategory } from '@/lib/skill-categories';
 import { toPublicUser } from '@/lib/users';
 import { skillAuthor } from '@/lib/skill-author';
@@ -47,8 +46,6 @@ export default async function MarketplaceSkillsPage({
     const activeSort = sort === 'popular' ? 'popular' : 'newest';
     const activeCat = cat && isSkillCategory(cat) ? cat : undefined;
     const skills = listSkills({ q, sort: activeSort, category: activeCat, featuredFirst: true });
-    // 热门触发词：取各 Skill 的首个触发词去重，供搜索框自动轮播打字（EN 页取英文译名）
-    const hotTriggers = [...new Set(listSkills({ sort: 'popular' }).map(s => localizeSkill(s, lang).triggers[0]).filter(Boolean))].slice(0, 6);
     // 分类计数（不受当前分类过滤影响）
     const allSkills = listSkills();
     const catCount = (id: string) => allSkills.filter(s => s.category === id).length;
@@ -71,7 +68,6 @@ export default async function MarketplaceSkillsPage({
                     lang={lang}
                     defaultValue={q}
                     activeSort={activeSort}
-                    suggestions={hotTriggers}
                     placeholder={t.searchPlaceholder}
                 />
             </MarketplaceHero>
