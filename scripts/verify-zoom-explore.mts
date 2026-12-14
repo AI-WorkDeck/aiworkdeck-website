@@ -47,7 +47,7 @@ assert.match(src, /onDragStart=\{\(e\) => e\.preventDefault\(\)\}/, 'ZoomFrame m
 
 // 8. hover zoom is calm: only after the pointer rests, small, eased; passing over never zooms; none under reduced motion
 assert.ok(HOVER_DELAY_MS >= 500 && HOVER_SCALE <= 1.4, 'hover zoom waits and stays small');
-assert.ok(css.includes(`.gx-zoom-layer { position: relative; transform-origin: 0 0; transition: transform ${HOVER_EASE_MS / 1000}s`), 'CSS ease matches HOVER_EASE_MS');
+assert.ok(css.includes(`.gx-zoom-layer.is-calm { transition-duration: ${HOVER_EASE_MS / 1000}s; }`), 'CSS ease matches HOVER_EASE_MS');
 assert.match(src, /if \(reduce\.matches \|\| [^\n]*return;\s*clearTimeout\(dwell\);[\s\S]*?dwell = setTimeout\([\s\S]*?HOVER_DELAY_MS\);/, 'hover zoom starts from the dwell timer');
 assert.match(src, /const onLeave = [^\n]*stopDwell\(\)/, 'leaving cancels a pending zoom');
 

@@ -415,7 +415,8 @@ body:has(.gx) :is(:lang(zh), :lang(zh-Hant), :lang(ja)) .ide-legacy h2.font-disp
 .gx-zoom.is-lockable { cursor: zoom-in; }
 .gx-zoom.is-locked { cursor: grab; }
 .gx-zoom.is-locked:active { cursor: grabbing; }
-.gx-zoom-layer { position: relative; transform-origin: 0 0; transition: transform 0.9s var(--gx-out); will-change: transform; }
+.gx-zoom-layer { position: relative; transform-origin: 0 0; transition: transform 0.45s var(--gx-out); will-change: transform; }
+.gx-zoom-layer.is-calm { transition-duration: 0.9s; }
 .gx-zoom-layer.is-instant { transition: transform 0.08s linear; }
 .gx-zoom-hires { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .gx-tour-view > .gx-zoom, .gx-tour-view .gx-zoom-layer { position: absolute; inset: 0; }
@@ -427,7 +428,7 @@ body:has(.gx) :is(:lang(zh), :lang(zh-Hant), :lang(ja)) .ide-legacy h2.font-disp
   .gx-js .gx-stage { transform: none; }
   .gx-js .gx-window, .gx-js .gx-zones li { animation: none; }
   .gx-js [data-reveal], .gx-js [data-reveal="zoom"] { opacity: 1; transform: none; transition: none; }
-  .gx-zoom-layer, .gx-zoom-layer.is-instant, .gx-tour-img, .gx-tour-caption, .gx-seg-thumb, .gx-btn, .gx-chip, .gx-repo, .gx-episodes > li, .gx-shot img { transition: none; }
+  .gx-zoom-layer, .gx-zoom-layer.is-calm, .gx-zoom-layer.is-instant, .gx-tour-img, .gx-tour-caption, .gx-seg-thumb, .gx-btn, .gx-chip, .gx-repo, .gx-episodes > li, .gx-shot img { transition: none; }
   .gx-btn:hover, .gx-chip-link:hover, .gx-repo:hover, .gx-episodes > li:hover, .gx-shot:hover img { transform: none; }
 }
 

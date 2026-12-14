@@ -44,8 +44,10 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, l
         let drag: { x: number; y: number } | null = null;
         let moved = false;
         const size = () => el.getBoundingClientRect();
-        const apply = (n: View, instant = false) => {
+        // calm：只有悬停放大走慢速；移出、Esc、单击、键盘、双击保持原来的速度
+        const apply = (n: View, instant = false, calm = false) => {
             v = n;
+            ly.classList.toggle('is-calm', calm);
             ly.classList.toggle('is-instant', instant);
             ly.style.transform = `translate(${n.tx}px, ${n.ty}px) scale(${n.s})`;
             const z = n.s > 1.001;
@@ -71,7 +73,8 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, l
             if (isLocked) return;
             if (v.s > 1.001) {
                 // 还在缓缓放大时，跟随也走同一段过渡，不跳到终点
-                apply(followPointer(hoverS, p.x / p.w, p.y / p.h, p.w, p.h, maxScale), performance.now() > easeUntil);
+                const easing = performance.now() <= easeUntil;
+                apply(followPointer(hoverS, p.x / p.w, p.y / p.h, p.w, p.h, maxScale), !easing, easing);
                 return;
             }
             if (reduce.matches || (dwell !== undefined && Math.hypot(e.clientX - rest.x, e.clientY - rest.y) < 4)) return;
@@ -82,7 +85,7 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, l
                 if (isLocked || v.s > 1.001) return;
                 const q = local(rest.x, rest.y);
                 easeUntil = performance.now() + HOVER_EASE_MS;
-                apply(followPointer(hoverS, q.x / q.w, q.y / q.h, q.w, q.h, maxScale));
+                apply(followPointer(hoverS, q.x / q.w, q.y / q.h, q.w, q.h, maxScale), false, true);
             }, HOVER_DELAY_MS);
         };
         const onLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse' && !isLocked) { stopDwell(); hoverS = HOVER_SCALE; apply(IDENTITY); } };
