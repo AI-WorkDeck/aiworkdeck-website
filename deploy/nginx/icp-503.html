@@ -108,31 +108,6 @@
       white-space: nowrap;
     }
 
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      height: 30px;
-      padding: 0 12px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--gold);
-      color: var(--pine);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--gold-line);
-      flex-shrink: 0;
-    }
-
     /* Main stage */
     .stage {
       flex: 1;
@@ -187,6 +162,16 @@
       color: var(--ink-body);
       text-wrap: pretty;
     }
+
+    /* Account difference: read before choosing a site */
+    .account-note {
+      margin: 16px 0 0;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--ink-body);
+      text-wrap: pretty;
+    }
+    .account-note strong { color: var(--ink); font-weight: 600; }
 
     /* Actions — mirrors .ide-btn tokens */
     .actions {
@@ -355,6 +340,7 @@
       gap: 8px;
     }
     .foot-tagline { color: var(--accent); font-weight: 500; }
+    .foot-status { font-family: var(--font-mono); letter-spacing: 0.03em; }
     .foot-links {
       display: inline-flex;
       align-items: center;
@@ -404,7 +390,6 @@
         <span class="brand-sep" aria-hidden="true"></span>
         <span class="brand-sub">服务公告</span>
       </div>
-      <span class="status-pill"><span class="status-dot" aria-hidden="true"></span>HTTP 503</span>
     </div>
   </header>
 
@@ -412,9 +397,10 @@
     <article class="card">
       <div class="card-rule" aria-hidden="true"></div>
       <div class="card-body">
-        <p class="eyebrow">SERVICE NOTICE · ICP 备案变更维护</p>
+        <p class="eyebrow">ICP 备案变更维护</p>
         <h1>网站维护中</h1>
         <p class="lead">因运营主体及 ICP 备案信息调整，AI WorkDeck 国内官网当前暂时停止访问。完成相关审核后，我们将第一时间恢复服务。感谢您的理解与耐心等待。</p>
+        <p class="account-note"><strong>国际站与国内站的账号及数据相互独立。</strong>已有国内站账号，请进入国内站账户中心管理订阅与账单。</p>
 
         <div class="actions">
           <a class="btn btn-primary" href="https://www.workdeck.ai/?site=intl" rel="noopener">
@@ -426,10 +412,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </a>
         </div>
-        <p class="action-note">国际站与国内站的账号及数据相互独立；已有国内站账号可直接进入账户中心管理订阅与账单。</p>
-
         <section class="download" aria-labelledby="download-title">
-          <p class="download-head"><span class="download-title" id="download-title">下载桌面端</span><span class="download-version">当前版本 0.94.3</span></p>
+          <p class="download-head"><span class="download-title" id="download-title">下载桌面端</span><span class="download-version">当前版本 0.94.4</span></p>
           <div class="actions">
             <a class="btn btn-primary" href="/api/download?target=mac">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
@@ -457,7 +441,7 @@
 
       <section class="en-band" lang="en" aria-label="English notice">
         <p class="en-label">English Notice</p>
-        <p class="en-copy">AI WorkDeck’s mainland China website is temporarily unavailable due to an entity and ICP registration update. Desktop and mobile apps remain operational. You can visit the <a class="inline-link" href="https://www.workdeck.ai/?site=intl" rel="noopener">international site</a>, manage an existing mainland account in the <a class="inline-link" href="/zh/account">Account Center</a>, or email <a class="inline-link" href="mailto:hi@aiworkdeck.com">hi@aiworkdeck.com</a>. If an in-app update failed, download the full installer (version 0.94.3) for <a class="inline-link" href="/api/download?target=mac">macOS (Apple silicon)</a> or <a class="inline-link" href="/api/download?target=win">Windows</a>.</p>
+        <p class="en-copy">AI WorkDeck’s mainland China website is temporarily unavailable due to an entity and ICP registration update. Desktop and mobile apps remain operational. The international site and the mainland site have separate accounts and data. You can visit the <a class="inline-link" href="https://www.workdeck.ai/?site=intl" rel="noopener">international site</a>, manage an existing mainland account in the <a class="inline-link" href="/zh/account">Account Center</a>, or email <a class="inline-link" href="mailto:hi@aiworkdeck.com">hi@aiworkdeck.com</a>. If an in-app update failed, download the full installer (version 0.94.4) for <a class="inline-link" href="/api/download?target=mac">macOS (Apple silicon)</a> or <a class="inline-link" href="/api/download?target=win">Windows</a>.</p>
       </section>
     </article>
   </main>
@@ -469,6 +453,7 @@
       <span class="foot-tagline">让工作，回到一处。</span>
     </div>
     <div class="foot-links">
+      <span class="foot-status">HTTP 503</span>
       <a href="mailto:hi@aiworkdeck.com">联系支持 hi@aiworkdeck.com</a>
     </div>
   </footer>
