@@ -36,18 +36,20 @@ const START_EVENT = 'awd-video-start';
 
 /**
  * 点击才加载的视频：不预载、不自动播放，未点击前只是一张图，不占首屏流量。
- * 播放后原地换成 <video controls>；缓冲时有加载提示，失败时持续显示原因与重试（DESIGN.md §九）。
+ * 在视频专用弹层中播放；原生控件留在画面下方，避免遮挡烧录字幕。
  * Escape（焦点在播放器内时）或关闭按钮回到封面，焦点还给播放按钮。
  */
 export function VideoPoster({ src, label, duration, videoLabel, copy, children, className, variant = 'hero' }: VideoPosterProps) {
     const [status, setStatus] = useState<Status>('idle');
     const [attempt, setAttempt] = useState(0);
     const videoRef = useRef<HTMLVideoElement>(null);
+    const dialogRef = useRef<HTMLDialogElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
     const instanceId = useId();
     const open = status !== 'idle';
 
     const close = () => {
+        videoRef.current?.pause();
         setStatus('idle');
         requestAnimationFrame(() => buttonRef.current?.focus());
     };
@@ -59,7 +61,10 @@ export function VideoPoster({ src, label, duration, videoLabel, copy, children, 
 
     useEffect(() => {
         const onOtherStart = (e: Event) => {
-            if ((e as CustomEvent<string>).detail !== instanceId) setStatus('idle');
+            if ((e as CustomEvent<string>).detail !== instanceId) {
+                videoRef.current?.pause();
+                setStatus('idle');
+            }
         };
         window.addEventListener(START_EVENT, onOtherStart);
         return () => window.removeEventListener(START_EVENT, onOtherStart);
@@ -70,60 +75,62 @@ export function VideoPoster({ src, label, duration, videoLabel, copy, children, 
         if (status !== 'loading') return;
         const v = videoRef.current;
         if (!v) return;
+        if (!dialogRef.current?.open) dialogRef.current?.showModal();
         v.focus();
         v.play().catch(() => undefined);
     }, [status, attempt]);
 
     return (
-        <div
-            className={cn('ide-video', open && 'is-playing', className)}
-            onKeyDown={e => {
-                if (open && e.key === 'Escape' && !e.defaultPrevented) {
+        <div className={cn('ide-video', className)}>
+            {open && (
+                <dialog ref={dialogRef} className="ide-video-dialog" aria-label={videoLabel} onCancel={e => {
                     e.preventDefault();
+                    if (document.fullscreenElement) {
+                        void document.exitFullscreen();
+                        return;
+                    }
                     close();
-                }
-            }}
-        >
-            {open ? (
-                <>
-                    <video
-                        key={attempt}
-                        ref={videoRef}
-                        src={src}
-                        controls
-                        playsInline
-                        tabIndex={-1}
-                        aria-label={videoLabel}
-                        className="ide-video-el"
-                        onPlaying={() => setStatus('playing')}
-                        onError={() => setStatus('error')}
-                    />
-                    <div className="ide-video-status" aria-live="polite">
-                        {status === 'loading' && (
-                            <span className="ide-video-loading"><Loader2 aria-hidden size={18} className="animate-spin motion-reduce:animate-none" />{copy.loading}</span>
-                        )}
-                        {status === 'error' && (
-                            <span className="ide-video-error" role="alert">
-                                {copy.error}
-                                <button type="button" onClick={() => { setAttempt(a => a + 1); setStatus('loading'); }}>
-                                    <RotateCw aria-hidden size={15} />{copy.retry}
-                                </button>
-                            </span>
-                        )}
+                }} onClick={e => { if (e.target === e.currentTarget) close(); }}>
+                    <div className="ide-video-toolbar">
+                        <p>{videoLabel}</p>
+                        <button type="button" className="ide-video-close" aria-label={copy.closeLabel} onClick={close}>
+                            <X aria-hidden size={18} />
+                        </button>
                     </div>
-                    <button type="button" className="ide-video-close" aria-label={copy.closeLabel} onClick={close}>
-                        <X aria-hidden size={18} />
-                    </button>
-                </>
-            ) : (
-                <>
-                    {children}
-                    <button ref={buttonRef} type="button" className={cn('ide-play', variant === 'card' && 'ide-play-card')} onClick={start}>
-                        <span className="ide-play-icon"><Play aria-hidden size={variant === 'card' ? 14 : 16} fill="currentColor" /></span>
-                        {variant === 'hero' ? <span>{label}<span className="ide-play-time">{duration}</span></span> : <span className="sr-only">{label}</span>}
-                    </button>
-                </>
+                    <div className="ide-video-screen">
+                        <video
+                            key={attempt}
+                            ref={videoRef}
+                            src={src}
+                            controls
+                            playsInline
+                            tabIndex={-1}
+                            aria-label={videoLabel}
+                            className="ide-video-el"
+                            onPlaying={() => setStatus('playing')}
+                            onError={() => setStatus('error')}
+                        />
+                        <div className="ide-video-status" aria-live="polite">
+                            {status === 'loading' && (
+                                <span className="ide-video-loading"><Loader2 aria-hidden size={18} className="animate-spin motion-reduce:animate-none" />{copy.loading}</span>
+                            )}
+                            {status === 'error' && (
+                                <span className="ide-video-error" role="alert">
+                                    {copy.error}
+                                    <button type="button" onClick={() => { setAttempt(a => a + 1); setStatus('loading'); }}>
+                                        <RotateCw aria-hidden size={15} />{copy.retry}
+                                    </button>
+                                </span>
+                            )}
+                        </div>
+                    </div>
+                </dialog>
             )}
+            {children}
+            <button ref={buttonRef} type="button" className={cn('ide-play', variant === 'card' && 'ide-play-card')} onClick={start}>
+                <span className="ide-play-icon"><Play aria-hidden size={variant === 'card' ? 14 : 16} fill="currentColor" /></span>
+                {variant === 'hero' ? <span>{label}<span className="ide-play-time">{duration}</span></span> : <span className="sr-only">{label}</span>}
+            </button>
         </div>
     );
 }

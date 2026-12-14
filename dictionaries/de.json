@@ -2494,7 +2494,7 @@
       "videos": {
         "eyebrow": "Video-Anleitungen",
         "title": "Zwei Minuten, eine Aufgabe.",
-        "body": "{count} kurze Anleitungen — echte Oberfläche, fiktive Fälle — vom ersten Klick nach der Installation bis zum kompletten Prozessablauf.",
+        "body": "{count} kurze Anleitungen mit echter Oberfläche und fiktiven Fällen: Einstieg, Prozessführung und außergerichtliche Rechtspraxis.",
         "all": "Alle Videos",
         "langNote": "Die Anleitungen sind auf Chinesisch vertont und untertitelt."
       },
@@ -2762,6 +2762,7 @@
     "pricingIntro": "Hier erfahren Sie, was kostenlos ist, welche Online-Dienste nach Nutzung abgerechnet werden, wie Sie Guthaben aufladen und wie die kommerzielle Lizenzierung funktioniert."
   },
   "videosPage": {
+    "nonlitLangNote": "Englischer Kommentar mit eingebrannten chinesischen Untertiteln.",
     "episodeEyebrow": "{series} · Folge {n}",
     "backToAll": "Alle Videos",
     "prev": "Vorherige",
@@ -2778,12 +2779,17 @@
     "play": "Abspielen",
     "episodeCount": {"one": "{count} Folge", "other": "{count} Folgen"},
     "series": {
+      "nonlit": "Außergerichtliche Rechtspraxis",
       "start": "Erste Schritte",
       "lit": "Prozessführung in der Praxis",
       "team": "Teamarbeit",
       "ext": "Erweiterungen"
     },
     "episodes": {
+      "ep-nonlit-01": "Due Diligence: Checkliste mit Originalanlagen abgleichen",
+      "ep-nonlit-02": "Wesentliche Verträge: Klauseln und Belege prüfen",
+      "ep-nonlit-03": "Abstimmungen: Stimmen anhand der Originalunterlagen prüfen",
+      "ep-nonlit-04": "Arbeitspapiere zum Rechtsgutachten: Schlussfolgerungen mit Belegen verknüpfen",
       "ep-start-01": "Gerade installiert: Was klicke ich zuerst?",
       "ep-start-02": "So viele AI-Chats – warum ein Arbeitsplatz?",
       "ep-start-03": "Kann ich die Oberfläche selbst anordnen?",

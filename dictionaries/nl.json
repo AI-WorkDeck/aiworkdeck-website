@@ -2494,7 +2494,7 @@
       "videos": {
         "eyebrow": "Videogidsen",
         "title": "Twee minuten, één taak.",
-        "body": "{count} korte gidsen — echte interface, fictieve zaken — van de eerste klik na installatie tot een volledige procesgang.",
+        "body": "{count} korte gidsen met de echte interface en fictieve zaken: aan de slag, procederen en juridisch advies.",
         "all": "Alle video's",
         "langNote": "De gidsen zijn ingesproken en ondertiteld in het Chinees."
       },
@@ -2762,6 +2762,7 @@
     "pricingIntro": "Hier lees je wat gratis is, welke online diensten per gebruik worden betaald, hoe je tegoed opwaardeert en hoe commerciële licenties werken."
   },
   "videosPage": {
+    "nonlitLangNote": "Engelse gesproken tekst met Chinese ondertitels in het videobeeld.",
     "episodeEyebrow": "{series} · Aflevering {n}",
     "backToAll": "Alle video's",
     "prev": "Vorige",
@@ -2778,12 +2779,17 @@
     "play": "Afspelen",
     "episodeCount": {"one": "{count} aflevering", "other": "{count} afleveringen"},
     "series": {
+      "nonlit": "Juridische adviespraktijk",
       "start": "Aan de slag",
       "lit": "Procederen in de praktijk",
       "team": "Samenwerken",
       "ext": "Uitbreidingen"
     },
     "episodes": {
+      "ep-nonlit-01": "Due diligence: de checklist vergelijken met originele bijlagen",
+      "ep-nonlit-02": "Belangrijke contracten: kernbepalingen en bewijsstukken controleren",
+      "ep-nonlit-03": "Stemmingen: de telling toetsen aan de originele stukken",
+      "ep-nonlit-04": "Werkdossier juridisch advies: conclusies koppelen aan bronstukken",
       "ep-start-01": "Net geïnstalleerd: waar klik ik eerst?",
       "ep-start-02": "Zoveel AI-chats, waarom dan een werkplek?",
       "ep-start-03": "Kan ik de interface naar eigen smaak indelen?",

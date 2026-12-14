@@ -2494,7 +2494,7 @@
       "videos": {
         "eyebrow": "Video guides",
         "title": "Two minutes, one task.",
-        "body": "{count} short guides — real interface, fictional cases — from the first click after installing to a full litigation workflow.",
+        "body": "{count} short guides with the real interface and fictional cases, covering getting started, litigation and transactional practice.",
         "all": "All videos",
         "langNote": "Guides are narrated and subtitled in Chinese."
       },
@@ -2762,6 +2762,7 @@
     "pricingIntro": "What is free, which online services are pay-as-you-go, how top-ups work and how commercial licenses are handled."
   },
   "videosPage": {
+    "nonlitLangNote": "English narration with Chinese subtitles embedded in the video.",
     "episodeEyebrow": "{series} · Episode {n}",
     "backToAll": "All videos",
     "prev": "Previous",
@@ -2778,12 +2779,17 @@
     "play": "Play",
     "episodeCount": {"one": "{count} episode", "other": "{count} episodes"},
     "series": {
+      "nonlit": "Transactional practice",
       "start": "Getting started",
       "lit": "Litigation in practice",
       "team": "Teamwork",
       "ext": "Extensions"
     },
     "episodes": {
+      "ep-nonlit-01": "Due diligence: match the checklist to source attachments",
+      "ep-nonlit-02": "Material contracts: check key terms and supporting documents",
+      "ep-nonlit-03": "Voting results: verify counts against the original records",
+      "ep-nonlit-04": "Legal opinion working papers: connect conclusions to source documents",
       "ep-start-01": "Just installed: what should I click first?",
       "ep-start-02": "With so many AI chat apps, why a workspace?",
       "ep-start-03": "Can I arrange the interface my way?",

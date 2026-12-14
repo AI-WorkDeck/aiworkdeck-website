@@ -43,7 +43,9 @@ export default async function VideosPage({ params }: { params: Promise<{ lang: L
                     <p className="ide-eyebrow">{t.eyebrow}</p>
                     <h1 className="ide-display ide-h2">{t.title}</h1>
                     <p className="ide-body">{t.lead}</p>
-                    <p className="ide-note">{t.langNote}</p>
+                    <nav className="ide-series-nav" aria-label={t.title}>
+                        {EPISODE_SERIES.map(series => <Link key={series} href={`#${series}`} className="ide-text-link">{t.series[series]}</Link>)}
+                    </nav>
                 </div>
                 <div className="ide-wrap ide-videos-promo">
                     <div className="ide-window">
@@ -65,6 +67,7 @@ export default async function VideosPage({ params }: { params: Promise<{ lang: L
                                 <h2 className="ide-display ide-h3">{t.series[series]}</h2>
                                 <span className="ide-episode-meta">{plural(lang, eps.length, t.episodeCount)}</span>
                             </div>
+                            <p className="ide-note ide-series-note">{series === 'nonlit' ? t.nonlitLangNote : t.langNote}</p>
                             <ul className="ide-episodes">
                                 {eps.map(ep => {
                                     const title = t.episodes[ep.id as keyof typeof t.episodes];

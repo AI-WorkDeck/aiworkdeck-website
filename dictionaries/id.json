@@ -2494,7 +2494,7 @@
       "videos": {
         "eyebrow": "Panduan video",
         "title": "Dua menit, satu tugas.",
-        "body": "{count} panduan singkat — antarmuka asli, perkara fiktif — dari klik pertama setelah instalasi hingga alur kerja litigasi lengkap.",
+        "body": "{count} panduan singkat dengan antarmuka asli dan kasus fiktif: mulai menggunakan, litigasi, dan praktik hukum nonlitigasi.",
         "all": "Semua video",
         "langNote": "Panduan dinarasikan dan diberi subtitel dalam bahasa Mandarin."
       },
@@ -2762,6 +2762,7 @@
     "pricingIntro": "Pelajari apa yang gratis, layanan daring yang dibayar sesuai pemakaian, cara isi saldo, dan ketentuan lisensi komersial."
   },
   "videosPage": {
+    "nonlitLangNote": "Narasi bahasa Inggris dengan takarir bahasa Mandarin yang menyatu dalam video.",
     "episodeEyebrow": "{series} · Episode {n}",
     "backToAll": "Semua video",
     "prev": "Sebelumnya",
@@ -2778,12 +2779,17 @@
     "play": "Putar",
     "episodeCount": "{count} episode",
     "series": {
+      "nonlit": "Praktik hukum nonlitigasi",
       "start": "Memulai",
       "lit": "Praktik litigasi",
       "team": "Kerja tim",
       "ext": "Ekstensi"
     },
     "episodes": {
+      "ep-nonlit-01": "Uji tuntas: cocokkan daftar dengan lampiran asli",
+      "ep-nonlit-02": "Kontrak material: periksa ketentuan utama dan dokumen pendukung",
+      "ep-nonlit-03": "Pemungutan suara: verifikasi hitungan dengan catatan asli",
+      "ep-nonlit-04": "Kertas kerja pendapat hukum: hubungkan kesimpulan dengan dokumen sumber",
       "ep-start-01": "Baru terpasang: apa yang diklik pertama?",
       "ep-start-02": "Begitu banyak aplikasi obrolan AI, kenapa perlu ruang kerja?",
       "ep-start-03": "Bisakah saya atur antarmuka sesuai selera?",

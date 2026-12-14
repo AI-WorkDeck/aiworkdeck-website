@@ -27,8 +27,8 @@ export function promoVideoId(lang: Locale): string {
     return `promo-${(PROMO_LOCALES as readonly string[]).includes(base) ? base : 'en'}`;
 }
 
-export type EpisodeSeries = 'start' | 'lit' | 'team' | 'ext';
-export const EPISODE_SERIES: EpisodeSeries[] = ['start', 'lit', 'team', 'ext'];
+export type EpisodeSeries = 'start' | 'lit' | 'nonlit' | 'team' | 'ext';
+export const EPISODE_SERIES: EpisodeSeries[] = ['start', 'lit', 'nonlit', 'team', 'ext'];
 
 export interface Episode {
     /** 与 CDN 文件名一致：videos/<id>.mp4 / .jpg */
@@ -40,6 +40,9 @@ export interface Episode {
      * 而不是覆盖原文件：CDN 缓存一天，上传凭据无权刷新缓存，覆盖会让访客看到旧版。
      */
     file?: string;
+    poster?: string;
+    audioLanguage?: string;
+    uploadDate?: string;
 }
 
 export const EPISODES: Episode[] = [
@@ -58,6 +61,10 @@ export const EPISODES: Episode[] = [
     { id: 'ep-lit-09', series: 'lit', durationSec: 124 },
     { id: 'ep-lit-10', series: 'lit', durationSec: 98 },
     { id: 'ep-lit-11', series: 'lit', durationSec: 81 },
+    { id: 'ep-nonlit-01', series: 'nonlit', durationSec: 157, file: 'ep-nonlit-01-20261213', poster: '/images/videos/ep-nonlit-01.png', audioLanguage: 'en', uploadDate: '2026-12-15' },
+    { id: 'ep-nonlit-02', series: 'nonlit', durationSec: 105, file: 'ep-nonlit-02-20261213', poster: '/images/videos/ep-nonlit-02.png', audioLanguage: 'en', uploadDate: '2026-12-15' },
+    { id: 'ep-nonlit-03', series: 'nonlit', durationSec: 114, file: 'ep-nonlit-03-20261213', poster: '/images/videos/ep-nonlit-03.png', audioLanguage: 'en', uploadDate: '2026-12-15' },
+    { id: 'ep-nonlit-04', series: 'nonlit', durationSec: 122, file: 'ep-nonlit-04-20261213', poster: '/images/videos/ep-nonlit-04.png', audioLanguage: 'en', uploadDate: '2026-12-15' },
     { id: 'ep-team-01', series: 'team', durationSec: 116 },
     { id: 'ep-team-02', series: 'team', durationSec: 76, file: 'ep-team-02-r2' },
     { id: 'ep-team-03', series: 'team', durationSec: 158 },
@@ -65,8 +72,8 @@ export const EPISODES: Episode[] = [
     { id: 'ep-ext-02', series: 'ext', durationSec: 106 },
 ];
 
-/** 首页精选：先讲「为什么是工作台」，再挑诉讼主线里最直观的几集 */
-export const FEATURED_EPISODE_IDS = ['ep-start-02', 'ep-lit-04', 'ep-lit-09', 'ep-lit-10', 'ep-lit-05', 'ep-team-01'];
+/** 首页精选：诉讼与非诉并列；完整系列通过分组入口访问 */
+export const FEATURED_EPISODE_IDS = ['ep-lit-04', 'ep-nonlit-01', 'ep-lit-09', 'ep-nonlit-02', 'ep-lit-10', 'ep-nonlit-03', 'ep-lit-05', 'ep-nonlit-04'];
 
 const KNOWN_IDS = new Set<string>([
     ...PROMO_LOCALES.map(l => `promo-${l}`),
@@ -87,7 +94,7 @@ export function videoSrc(id: string): string {
 }
 
 export function posterSrc(id: string): string {
-    return `/api/video?id=${encodeURIComponent(id)}&kind=poster`;
+    return findEpisode(id)?.poster ?? `/api/video?id=${encodeURIComponent(id)}&kind=poster`;
 }
 
 export function formatDuration(sec: number): string {

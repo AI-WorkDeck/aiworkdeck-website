@@ -2494,7 +2494,7 @@
       "videos": {
         "eyebrow": "Tutoriels vidéo",
         "title": "Deux minutes, une tâche.",
-        "body": "{count} courts tutoriels — interface réelle, dossiers fictifs — du premier clic après l'installation à un contentieux complet.",
+        "body": "{count} courts tutoriels avec l’interface réelle et des dossiers fictifs : premiers pas, contentieux et pratique juridique hors contentieux.",
         "all": "Toutes les vidéos",
         "langNote": "Les tutoriels sont commentés et sous-titrés en chinois."
       },
@@ -2762,6 +2762,7 @@
     "pricingIntro": "Découvrez ce qui est gratuit, les services en ligne facturés à l’usage, le fonctionnement des recharges et les modalités des licences commerciales."
   },
   "videosPage": {
+    "nonlitLangNote": "Narration en anglais avec sous-titres chinois intégrés à la vidéo.",
     "episodeEyebrow": "{series} · Épisode {n}",
     "backToAll": "Toutes les vidéos",
     "prev": "Précédent",
@@ -2778,12 +2779,17 @@
     "play": "Lire",
     "episodeCount": {"one": "{count} épisode", "many": "{count} épisodes", "other": "{count} épisodes"},
     "series": {
+      "nonlit": "Pratique juridique hors contentieux",
       "start": "Prise en main",
       "lit": "Contentieux en pratique",
       "team": "Travail en équipe",
       "ext": "Extensions"
     },
     "episodes": {
+      "ep-nonlit-01": "Audit juridique : rapprocher la liste des pièces originales",
+      "ep-nonlit-02": "Contrats importants : vérifier les clauses et leurs justificatifs",
+      "ep-nonlit-03": "Votes : vérifier le décompte à partir des documents originaux",
+      "ep-nonlit-04": "Dossier de travail : relier les conclusions de l’avis juridique aux pièces",
       "ep-start-01": "Juste installé : par où commencer ?",
       "ep-start-02": "Tant de chats AI : pourquoi un espace de travail ?",
       "ep-start-03": "Puis-je organiser l'interface à ma façon ?",

@@ -62,9 +62,9 @@ export default async function EpisodePage({ params }: { params: Params }) {
         description: `${t.series[ep.series]} · ${title(ep)}`,
         thumbnailUrl: `${siteConfig.origin}${posterSrc(ep.id)}`,
         contentUrl: `${siteConfig.origin}${videoSrc(ep.id)}`,
-        uploadDate: '2026-11-05',
+        uploadDate: ep.uploadDate ?? '2026-11-05',
         duration: `PT${Math.floor(ep.durationSec / 60)}M${ep.durationSec % 60}S`,
-        inLanguage: 'zh-CN',
+        inLanguage: ep.audioLanguage ?? 'zh-CN',
     };
 
     return (
@@ -77,7 +77,7 @@ export default async function EpisodePage({ params }: { params: Params }) {
                     </Link>
                     <p className="ide-eyebrow">{t.episodeEyebrow.replace('{series}', t.series[ep.series]).replace('{n}', String(n))} · {formatDuration(ep.durationSec)}</p>
                     <h1 className="ide-display ide-h2">{title(ep)}</h1>
-                    {toBaseLocale(lang) !== 'zh' && <p className="ide-note">{t.langNote}</p>}
+                    {(ep.series === 'nonlit' || toBaseLocale(lang) !== 'zh') && <p className="ide-note">{ep.series === 'nonlit' ? t.nonlitLangNote : t.langNote}</p>}
                 </div>
                 <div className="ide-wrap ide-videos-promo">
                     <div className="ide-window">

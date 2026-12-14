@@ -2494,7 +2494,7 @@
       "videos": {
         "eyebrow": "Video rehberler",
         "title": "İki dakika, bir iş.",
-        "body": "{count} kısa rehber — gerçek arayüz, kurgusal davalar — kurulumdan sonraki ilk tıklamadan eksiksiz bir dava sürecine kadar.",
+        "body": "{count} kısa rehber, gerçek arayüz ve kurgusal örneklerle başlangıç, dava ve dava dışı hukuk uygulamalarını anlatır.",
         "all": "Tüm videolar",
         "langNote": "Rehberler Çince seslendirme ve altyazılıdır."
       },
@@ -2762,6 +2762,7 @@
     "pricingIntro": "Nelerin ücretsiz olduğu, hangi çevrimiçi hizmetlerin kullanıma göre ücretlendirildiği, bakiye yükleme ve ticari lisansların nasıl işlediği burada açıklanır."
   },
   "videosPage": {
+    "nonlitLangNote": "İngilizce anlatım ve videoya gömülü Çince altyazılar.",
     "episodeEyebrow": "{series} · Bölüm {n}",
     "backToAll": "Tüm videolar",
     "prev": "Önceki",
@@ -2778,12 +2779,17 @@
     "play": "Oynat",
     "episodeCount": "{count} bölüm",
     "series": {
+      "nonlit": "Dava dışı hukuk uygulamaları",
       "start": "Başlangıç",
       "lit": "Uygulamada dava",
       "team": "Ekip çalışması",
       "ext": "Uzantılar"
     },
     "episodes": {
+      "ep-nonlit-01": "Hukuki inceleme: kontrol listesini asıl eklerle karşılaştırma",
+      "ep-nonlit-02": "Önemli sözleşmeler: temel hükümleri ve dayanak belgeleri kontrol etme",
+      "ep-nonlit-03": "Oylama: sayımları asıl kayıtlarla doğrulama",
+      "ep-nonlit-04": "Hukuki görüş çalışma dosyası: sonuçları kaynak belgelere bağlama",
       "ep-start-01": "Yeni kurdum: önce neye tıklamalıyım?",
       "ep-start-02": "Bu kadar AI sohbet uygulaması varken neden çalışma alanı?",
       "ep-start-03": "Arayüzü kendime göre düzenleyebilir miyim?",
