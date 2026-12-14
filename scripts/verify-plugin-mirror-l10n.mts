@@ -81,7 +81,7 @@ if (!mode) {
         const filesBefore = Object.keys(entry.files).map(name => [name, store.readPluginFile(entry.id, entry.version, name)!] as const);
         const { GET } = await import('@/app/api/registry/plugins/route');
         const { NextRequest } = await import('next/server');
-        const response = await GET();
+        const response = await GET(new NextRequest('http://localhost/api/registry/plugins'));
         assert.equal(response.status, 200);
         const rows = await response.json();
         assert.equal(rows.length, 3);

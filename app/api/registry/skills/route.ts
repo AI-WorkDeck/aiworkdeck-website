@@ -11,11 +11,11 @@ export const dynamic = 'force-dynamic';
  * 公开 Skill 注册表 —— 桌面端在线广场（SkillMarketService）消费的契约接口。
  * 返回字段勿随意改名/删除，桌面端按此结构解析。
  */
-export async function GET(request?: NextRequest) {
+export async function GET(request: NextRequest) {
   // ?lang=zh-hant serves Traditional (Taiwan) name/description in place; every entry also carries i18n['zh-hant']
   // so a client that fetches once (the desktop backend) can pick per UI language (POLISH X47). Additive only.
   // ?lang=en does the same with the curated English copy, and every curated entry carries i18n.en (W40).
-  const lang = request?.nextUrl?.searchParams.get('lang')?.toLowerCase();
+  const lang = request.nextUrl?.searchParams.get('lang')?.toLowerCase();
   const hant = lang === 'zh-hant';
   const skills = listSkills({ sort: 'newest' });
   const entries = skills.map(skill => {

@@ -321,14 +321,14 @@ assert.strictEqual(entAnon.status, 401);
 assert.strictEqual(listEntitlements(buyerId).length, 3);
 ok('GET /api/account/entitlements：{feature, purchasedAt, orderId, expiresAt}，无 Key 401');
 
-const regSkills = await (await skillsRegistryGET()).json();
+const regSkills = await (await skillsRegistryGET(req('http://localhost/api/registry/skills'))).json();
 const regPaid = regSkills.find((s: any) => s.id === 'paid-skill');
 const regFree = regSkills.find((s: any) => s.id === 'free-skill');
 assert.strictEqual(regPaid.priceCents, 1290);
 assert.strictEqual(regPaid.pricingModel, 'once');
 assert.strictEqual(regFree.priceCents, 0);
 assert.ok(regFree.name && regFree.triggers && regFree.version, '旧字段原样保留');
-const regPlugins = await (await pluginsRegistryGET()).json();
+const regPlugins = await (await pluginsRegistryGET(req('http://localhost/api/registry/plugins'))).json();
 assert.strictEqual(regPlugins[0].priceCents, 990);
 assert.strictEqual(regPlugins[0].pricingModel, 'once');
 ok('registry 两个列表端点：priceCents/pricingModel 只增，旧字段不动');
