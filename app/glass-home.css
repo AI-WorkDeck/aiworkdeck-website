@@ -378,8 +378,8 @@ body:has(.gx) :is(:lang(zh), :lang(zh-Hant), :lang(ja)) .ide-legacy h2.font-disp
   .gx-tour[data-step="1"] .gx-tour-img { transform: translate(max(-30.5%, 100cqw - 179.2cqh), -11.5%) scale(1.12); }
   .gx-tour[data-step="2"] .gx-tour-img { transform: translate(max(-140%, 100cqw - 304cqh), -20%) scale(1.9); }
 }
-/* 横屏手机与矮窗：说明在画面旁边，画面保持 16:10 和桌面取景 */
-@media (max-width: 900px) and (orientation: landscape) {
+/* 横屏手机与矮窗（含 932×430 这类大屏手机横放）：说明在画面旁边，画面保持 16:10 和桌面取景 */
+@media (max-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) {
   .gx-tour-inner { gap: 14px; }
   .gx-tour-frame { width: 100%; display: flex; align-items: center; justify-content: center; gap: 16px; }
   .gx-tour-view { order: 2; flex: none; width: min(62%, calc((100vh - 72px - 100px) * 1.6)); border-radius: 18px; }
