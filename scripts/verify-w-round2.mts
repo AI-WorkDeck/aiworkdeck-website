@@ -32,12 +32,12 @@ assert.ok(!fs.readFileSync('dictionaries/de.json', 'utf8').includes('"terms": "A
 const charts = fs.readFileSync('app/[lang]/skills/charts/page.tsx', 'utf8');
 assert.match(charts, /filter\(Boolean\)\.length > 1 \? 'lg:grid-cols-2' : 'mx-auto max-w-3xl'/);
 for (const l of i18n.locales) assert.ok(!/open seats|Open seat/i.test(dict(l).chartsPage.lead), `${l}: charts lead`);
-// W32 + V02: the floating request button sits on the logical end side from md up; on phones it would cover the
+// W32 + V02: the floating request button sits on the logical end side from lg up; below that it would cover the
 // Windows download button, so it is hidden there and the phone menu opens the same dialog
 const widget = fs.readFileSync('components/FeatureRequestWidget.tsx', 'utf8');
-assert.match(widget, /fixed bottom-6 end-6 z-40 hidden [^"]*md:flex/);
+assert.match(widget, /fixed bottom-6 end-6 z-40 hidden [^"]*lg:flex/);
 assert.match(widget, /addEventListener\(OPEN_FEATURE_REQUEST_EVENT/);
-assert.match(fs.readFileSync('components/layout/Navbar.tsx', 'utf8'), /dispatchEvent\(new Event\(OPEN_FEATURE_REQUEST_EVENT\)\)[^\n]*md:hidden[^\n]*featureRequestPage\.floatLabel/);
+assert.match(fs.readFileSync('components/layout/Navbar.tsx', 'utf8'), /dispatchEvent\(new Event\(OPEN_FEATURE_REQUEST_EVENT\)\)[^\n]*lg:hidden[^\n]*featureRequestPage\.floatLabel/);
 // W35: the home hero links the no-install web version (plain link, no engine prefetch)
 const home = fs.readFileSync('components/home/IdeHome.tsx', 'utf8');
 assert.match(home, /href=\{`\/web\/\?lang=\$\{lang\}`\}/);
