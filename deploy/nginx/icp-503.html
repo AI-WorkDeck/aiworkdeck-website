@@ -234,6 +234,32 @@
       color: var(--ink-muted);
     }
 
+    /* Desktop download (ICP outage: in-app update fallback) */
+    .download {
+      margin-top: 30px;
+      padding-top: 26px;
+      border-top: 1px solid var(--paper-2);
+    }
+    .download-head {
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 12px;
+    }
+    .download-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .download-version {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      color: var(--gold-ink);
+    }
+    .download .actions { margin-top: 16px; }
+
     /* Service status facts — Tea Gold hairline rules */
     .facts {
       margin: 34px 0 0;
@@ -402,6 +428,21 @@
         </div>
         <p class="action-note">国际站与国内站的账号及数据相互独立；已有国内站账号可直接进入账户中心管理订阅与账单。</p>
 
+        <section class="download" aria-labelledby="download-title">
+          <p class="download-head"><span class="download-title" id="download-title">下载桌面端</span><span class="download-version">当前版本 0.94.3</span></p>
+          <div class="actions">
+            <a class="btn btn-primary" href="/api/download?target=mac">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+              <span>下载 macOS 版 (Apple Silicon)</span>
+            </a>
+            <a class="btn btn-ghost" href="/api/download?target=win">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+              <span>下载 Windows 版</span>
+            </a>
+          </div>
+          <p class="action-note">应用内更新失败时，可在这里下载完整安装包，重新安装即可。</p>
+        </section>
+
         <dl class="facts">
           <div class="fact">
             <dt><span class="fact-indicator" aria-hidden="true"></span>桌面端与移动端正常</dt>
@@ -416,7 +457,7 @@
 
       <section class="en-band" lang="en" aria-label="English notice">
         <p class="en-label">English Notice</p>
-        <p class="en-copy">AI WorkDeck’s mainland China website is temporarily unavailable due to an entity and ICP registration update. Desktop and mobile apps remain operational. You can visit the <a class="inline-link" href="https://www.workdeck.ai/?site=intl" rel="noopener">international site</a>, manage an existing mainland account in the <a class="inline-link" href="/zh/account">Account Center</a>, or email <a class="inline-link" href="mailto:hi@aiworkdeck.com">hi@aiworkdeck.com</a>.</p>
+        <p class="en-copy">AI WorkDeck’s mainland China website is temporarily unavailable due to an entity and ICP registration update. Desktop and mobile apps remain operational. You can visit the <a class="inline-link" href="https://www.workdeck.ai/?site=intl" rel="noopener">international site</a>, manage an existing mainland account in the <a class="inline-link" href="/zh/account">Account Center</a>, or email <a class="inline-link" href="mailto:hi@aiworkdeck.com">hi@aiworkdeck.com</a>. If an in-app update failed, download the full installer (version 0.94.3) for <a class="inline-link" href="/api/download?target=mac">macOS (Apple silicon)</a> or <a class="inline-link" href="/api/download?target=win">Windows</a>.</p>
       </section>
     </article>
   </main>
