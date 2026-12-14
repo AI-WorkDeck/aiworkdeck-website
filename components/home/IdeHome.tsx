@@ -270,7 +270,7 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                     </nav>
                     <ul className="gx-episodes">
                         {featured.map((ep, i) => (
-                            <li key={ep.id} data-reveal style={{ ['--d' as string]: `${(i % 3) * 70}ms` }}>
+                            <li key={ep.id} id={`video-${ep.id}`} data-reveal style={{ ['--d' as string]: `${(i % 3) * 70}ms` }}>
                                 <VideoPoster
                                     src={videoSrc(ep.id)}
                                     label={`${v.play} · ${v.episodes[ep.id as keyof typeof v.episodes]}`}
@@ -284,7 +284,8 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                                     <img src={posterSrc(ep.id)} alt="" loading="lazy" width={1280} height={720} />
                                 </VideoPoster>
                                 <p className="gx-episode-meta">{v.series[ep.series]} · {formatDuration(ep.durationSec)}</p>
-                                <p className="gx-episode-title"><Link href={episodePath(lang, ep.id)}>{v.episodes[ep.id as keyof typeof v.episodes]}</Link></p>
+                                {/* Native navigation preserves this card position even after refreshing the episode. */}
+                                <p className="gx-episode-title"><a href={episodePath(lang, ep.id)}>{v.episodes[ep.id as keyof typeof v.episodes]}</a></p>
                             </li>
                         ))}
                     </ul>
