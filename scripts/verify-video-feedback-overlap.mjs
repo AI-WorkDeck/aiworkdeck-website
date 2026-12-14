@@ -20,7 +20,7 @@ async function run(lang, width) {
     const page = await context.newPage();
     const row = { name, mobileEmulation: width < 500, realDevice: false, entries: [], idleHits: [], errors: [] };
     page.on('pageerror', error => row.errors.push(error.message));
-    const feedback = page.locator('button.fixed.bottom-4.end-4');
+    const feedback = page.locator('button[data-feedback-float]');
     async function clickAtFormerOverlap(button, label) {
         await button.evaluate(el => { const r = el.getBoundingClientRect(); window.scrollBy(0, r.y + r.height / 2 - (innerHeight - 38)); });
         await page.waitForTimeout(100);

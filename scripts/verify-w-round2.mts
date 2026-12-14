@@ -36,6 +36,7 @@ for (const l of i18n.locales) assert.ok(!/open seats|Open seat/i.test(dict(l).ch
 // Windows download button, so it is hidden there and the phone menu opens the same dialog
 const widget = fs.readFileSync('components/FeatureRequestWidget.tsx', 'utf8');
 assert.match(widget, /fixed bottom-6 end-6 z-40 hidden [^"]*lg:flex/);
+assert.match(widget, /data-feedback-float/);
 assert.match(widget, /addEventListener\(OPEN_FEATURE_REQUEST_EVENT/);
 assert.match(fs.readFileSync('components/layout/Navbar.tsx', 'utf8'), /dispatchEvent\(new Event\(OPEN_FEATURE_REQUEST_EVENT\)\)[^\n]*lg:hidden[^\n]*featureRequestPage\.floatLabel/);
 // W35: the home hero links the no-install web version (plain link, no engine prefetch)

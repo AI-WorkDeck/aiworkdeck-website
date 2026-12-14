@@ -110,6 +110,7 @@ export function FeatureRequestWidget({ lang, t }: FeatureRequestWidgetProps) {
             <button
                 type="button"
                 onClick={openDialog}
+                data-feedback-float
                 aria-label={t.floatLabel}
                 title={t.floatLabel}
                 className="fixed bottom-6 end-6 z-40 hidden h-12 w-12 items-center justify-center lg:flex rounded-full bg-king-forest text-white shadow-lg transition-transform hover:scale-105 hover:bg-king-forest/90 focus:outline-none focus:ring-2 focus:ring-king-mint focus:ring-offset-2"
