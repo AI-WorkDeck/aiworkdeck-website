@@ -1668,10 +1668,13 @@
         "0.94.3: en las vistas «Revisiones en globos» y «Versión final», al editar sobre una eliminación registrada oculta de otro revisor, esa eliminación se conserva: al escribir encima, eliminar, cortar o pegar, y en las ediciones con IA, en el cuerpo del texto y al editar dentro de celdas de tabla. Si una edición con IA no puede hacerse de forma segura, no se escribe nada y el asistente lo indica.",
         "0.94.3: Aceptar y Rechazar sin nada seleccionado primero seleccionan el cambio registrado más cercano y le indican cuál es; pulse de nuevo para resolverlo. Una eliminación oculta en la vista «Versión final» solo se resuelve después de cambiar a una vista con marcas.",
         "0.94.3: el asistente dice claramente cuando un guardado no está confirmado, en lugar de afirmar que el documento se guardó.",
+        "0.94.4: al seleccionar texto dentro de una celda de tabla y pedir a la IA que lo elimine o lo reemplace, ahora cambia exactamente ese texto. Antes, la eliminación no hacía nada y, en las vistas «Marcado integrado» y «Versión final», al reemplazar o pegar se podía añadir el texto nuevo sin quitar el anterior.",
+        "0.94.4: cuando la IA lee un documento de Word, ahora ve dónde está cada tabla y qué tamaño tiene. Antes podía tomar una tabla correcta por texto disperso y reescribirla.",
+        "0.94.4: después de que la IA reescriba un archivo de texto, como .txt o .md, el chat ahora ofrece «Deshacer esta ejecución de la IA», igual que con los archivos de Word, Excel y PowerPoint.",
         "Para revisar un documento: cambie a «Marcado integrado» y repase los cambios registrados antes de aceptarlos todos. Busque párrafos unidos sin marca de cambio, eliminaciones que falten y cambios con el autor equivocado.",
         "Problema conocido: en la vista «Versión final», si otro revisor eliminó la marca de párrafo del párrafo siguiente, pulsar Suprimir al final del párrafo anterior puede marcar también como eliminado el texto del párrafo siguiente. El texto desaparece de la vista Versión final y Deshacer lo restaura.",
-        "0.94.3, problemas conocidos: en la vista «Revisiones en globos» o «Versión final», deshacer la eliminación de una selección que abarca varios párrafos y contiene cambios de otro revisor puede dañar el documento o bloquear el editor; haga esas ediciones en «Marcado integrado». Eliminar o reemplazar con IA una selección dentro de una celda de tabla aún no hace nada.",
-        "No incluido en 0.94.3: la corrección que mantiene el número de páginas de los documentos en chino cuando SimSun no está instalada llega con 0.95.0."
+        "0.94.4, problema conocido: en la vista «Revisiones en globos» o «Versión final», deshacer la eliminación de una selección que abarca varios párrafos y contiene cambios de otro revisor puede dañar el documento o bloquear el editor; haga esas ediciones en «Marcado integrado».",
+        "No incluido en 0.94.4: la corrección que mantiene el número de páginas de los documentos en chino cuando SimSun no está instalada llega con 0.95.0."
       ]
     },
     "release0930": {

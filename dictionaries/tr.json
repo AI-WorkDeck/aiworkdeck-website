@@ -1668,10 +1668,13 @@
         "0.94.3: «Balonlarda değişiklikler» ve «Son Hali» görünümlerinde, başka bir gözden geçirenin gizli izlenen silmesinin üzerinden düzenleme yaptığınızda o silme artık korunur: üzerine yazma, silme, kesme veya yapıştırma ile yapay zekâ düzenlemelerinde, gövde metninde ve tablo hücrelerinde. Bir yapay zekâ düzenlemesi güvenle yapılamıyorsa hiçbir şey yazılmaz ve asistan bunu söyler.",
         "0.94.3: hiçbir şey seçili değilken Kabul Et ve Reddet önce en yakın izlenen değişikliği seçip hangisi olduğunu söyler; uygulamak için yeniden basın. «Son Hali» görünümünde gizli olan bir silme, ancak işaretlemenin göründüğü bir görünüme geçtikten sonra uygulanır.",
         "0.94.3: asistan, kaydetme onaylanmadığında belgenin kaydedildiğini söylemek yerine bunu açıkça belirtir.",
+        "0.94.4: bir tablo hücresinde metin seçip yapay zekâdan silmesini veya değiştirmesini istediğinizde artık tam olarak o metin değişir. Önceden silme hiçbir şey yapmıyordu; «Satır içi işaretleme» ve «Son Hali» görünümlerinde ise değiştirme veya yapıştırma, eski metni kaldırmadan yeni metni ekleyebiliyordu.",
+        "0.94.4: yapay zekâ bir Word belgesini okurken artık her tablonun nerede olduğunu ve ne kadar büyük olduğunu görür. Önceden doğru bir tabloyu dağınık metin sanıp yeniden yazabiliyordu.",
+        "0.94.4: yapay zekâ .txt veya .md gibi bir düz metin dosyasını yeniden yazdıktan sonra, Word, Excel ve PowerPoint dosyalarında olduğu gibi sohbette artık «Bu yapay zekâ çalıştırmasını geri al» seçeneği çıkar.",
         "Bir belgeyi kontrol etmek için: tüm değişiklikleri kabul etmeden önce «Satır içi işaretleme» görünümüne geçin ve izlenen değişiklikleri gözden geçirin. Değişiklik işareti olmadan birleşmiş paragrafları, eksik silmeleri ve yanlış yazarla görünen değişiklikleri arayın.",
         "Bilinen sorun: «Son Hali» görünümünde, sonraki paragrafın paragraf işaretini başka bir gözden geçiren sildiyse, önceki paragrafın sonunda Delete'e basmak sonraki paragrafın metnini de silinmiş olarak işaretleyebilir. Metin Son Hali görünümünden kaybolur ve Geri Al onu geri getirir.",
-        "0.94.3, bilinen sorunlar: «Balonlarda değişiklikler» veya «Son Hali» görünümünde, birden çok paragrafa yayılan ve başka bir gözden geçirenin değişikliklerini içeren bir seçimi silip geri almak belgeyi bozabilir veya düzenleyiciyi dondurabilir; bu tür düzenlemeleri «Satır içi işaretleme» görünümünde yapın. Tablo hücresi içindeki bir seçimi yapay zekâyla silme veya değiştirme henüz bir şey yapmıyor.",
-        "0.94.3'de yok: SimSun yüklü değilken Çince belgelerin sayfa sayısını koruyan düzeltme 0.95.0 ile gelecek."
+        "0.94.4, bilinen sorun: «Balonlarda değişiklikler» veya «Son Hali» görünümünde, birden çok paragrafa yayılan ve başka bir gözden geçirenin değişikliklerini içeren bir seçimi silip geri almak belgeyi bozabilir veya düzenleyiciyi dondurabilir; bu tür düzenlemeleri «Satır içi işaretleme» görünümünde yapın.",
+        "0.94.4'de yok: SimSun yüklü değilken Çince belgelerin sayfa sayısını koruyan düzeltme 0.95.0 ile gelecek."
       ]
     },
     "release0930": {

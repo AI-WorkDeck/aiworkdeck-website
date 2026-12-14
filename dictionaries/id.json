@@ -1668,10 +1668,13 @@
         "0.94.3: di tampilan «Revisi dalam balon» dan «Akhir», penghapusan terlacak tersembunyi dari peninjau lain kini tetap terjaga saat Anda menyunting melintasinya: mengetik di atas, menghapus, memotong, atau menempel, serta suntingan AI, di teks isi dan saat menyunting di dalam sel tabel. Jika suntingan AI tidak dapat dilakukan dengan aman, tidak ada yang ditulis dan asisten memberitahukannya.",
         "0.94.3: Terima dan Tolak tanpa pilihan akan memilih perubahan terlacak terdekat lebih dulu dan memberi tahu yang mana; tekan lagi untuk menyelesaikannya. Penghapusan yang tersembunyi di tampilan «Akhir» baru diselesaikan setelah Anda beralih ke tampilan dengan markup.",
         "0.94.3: asisten menyatakan dengan jelas saat penyimpanan belum terkonfirmasi, alih-alih mengatakan dokumen sudah disimpan.",
+        "0.94.4: saat Anda memilih teks di dalam sel tabel dan meminta AI menghapus atau menggantinya, kini tepat teks itulah yang diubah. Sebelumnya, penghapusan tidak berpengaruh, dan di tampilan «Markup sebaris» dan «Akhir», penggantian atau penempelan dapat menambahkan teks baru tanpa menghapus teks lama.",
+        "0.94.4: saat membaca dokumen Word, AI kini melihat letak dan ukuran setiap tabel. Sebelumnya, AI dapat mengira tabel yang sudah benar sebagai teks yang tercecer lalu menulis ulang tabel itu.",
+        "0.94.4: setelah AI menulis ulang berkas teks biasa seperti .txt atau .md, obrolan kini menawarkan «Batalkan proses AI ini», sama seperti untuk berkas Word, Excel, dan PowerPoint.",
         "Untuk memeriksa dokumen: beralihlah ke «Markup sebaris» dan periksa perubahan terlacak sebelum menerima semua perubahan. Cari paragraf yang tergabung tanpa tanda perubahan, penghapusan yang hilang, dan perubahan dengan penulis yang salah.",
         "Masalah yang diketahui: di tampilan «Akhir», jika peninjau lain menghapus tanda paragraf pada paragraf berikutnya, menekan Delete di akhir paragraf sebelumnya juga dapat menandai teks paragraf berikutnya sebagai terhapus. Teks hilang dari tampilan Akhir, dan Urungkan memulihkannya.",
-        "0.94.3, masalah yang diketahui: di tampilan «Revisi dalam balon» atau «Akhir», membatalkan penghapusan pilihan yang melintasi beberapa paragraf dan berisi perubahan peninjau lain dapat merusak dokumen atau membuat editor macet; lakukan suntingan seperti itu di «Markup sebaris». Menghapus atau mengganti dengan AI pilihan di dalam sel tabel belum berfungsi.",
-        "Tidak ada di 0.94.3: perbaikan yang menjaga jumlah halaman dokumen berbahasa Tionghoa saat SimSun tidak terpasang hadir di 0.95.0."
+        "0.94.4, masalah yang diketahui: di tampilan «Revisi dalam balon» atau «Akhir», membatalkan penghapusan pilihan yang melintasi beberapa paragraf dan berisi perubahan peninjau lain dapat merusak dokumen atau membuat editor macet; lakukan suntingan seperti itu di «Markup sebaris».",
+        "Tidak ada di 0.94.4: perbaikan yang menjaga jumlah halaman dokumen berbahasa Tionghoa saat SimSun tidak terpasang hadir di 0.95.0."
       ]
     },
     "release0930": {
