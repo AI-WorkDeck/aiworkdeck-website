@@ -47,7 +47,10 @@ async function playAndClose(page, ep, how, mobile, { rotate = true } = {}) {
 }
 const state = btn => btn.evaluate(e => {
     const li = e.closest('li'), r = li.getBoundingClientRect(), t = li.querySelector('.ide-episode-title').getBoundingClientRect(), b = e.getBoundingClientRect();
-    return { y: Math.round(scrollY), inView: b.top >= 0 && b.bottom <= innerHeight && t.top >= 0 && t.bottom <= innerHeight, focus: document.activeElement === e, series: li.closest('section')?.id, cardTop: Math.round(r.top) };
+    // visible = below the fixed site header and above the bottom edge; series = the section at the middle of the screen
+    const head = Math.max(0, document.querySelector('[data-site-header]')?.getBoundingClientRect().bottom ?? 0);
+    const mid = [...document.querySelectorAll('section[id]')].find(s => { const q = s.getBoundingClientRect(); return q.top <= innerHeight / 2 && q.bottom >= innerHeight / 2; });
+    return { y: Math.round(scrollY), inView: b.top >= head && b.bottom <= innerHeight && t.top >= head && t.bottom <= innerHeight, focus: document.activeElement === e, series: mid?.id, cardTop: Math.round(r.top) };
 });
 
 for (const lang of ['zh', 'en']) {

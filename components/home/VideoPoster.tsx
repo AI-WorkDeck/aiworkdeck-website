@@ -69,13 +69,16 @@ export function VideoPoster({ src, label, duration, videoLabel, copy, children, 
                 const button = buttonRef.current;
                 if (!root || !button) return;
                 // 要看见的是播放按钮到片名这一段；横屏时整张卡可能比视口还高，所以只把这一段居中
-                const title = (root.closest('li') ?? root).querySelector('.ide-episode-title');
+                const title = (root.closest('li') ?? root).querySelector('.ide-episode-title, .gx-episode-title');
                 const rects = [button, title].flatMap(el => (el ? [el.getBoundingClientRect()] : []));
                 const top = Math.min(...rects.map(r => r.top));
                 const bottom = Math.max(...rects.map(r => r.bottom));
+                // 顶部固定导航盖住的部分不算可见
+                const head = Math.max(0, document.querySelector('[data-site-header]')?.getBoundingClientRect().bottom ?? 0);
                 const vh = window.innerHeight;
-                if (top >= 0 && bottom <= vh) return;
-                const delta = bottom - top <= vh ? (top + bottom - vh) / 2 : top - 16;
+                if (top >= head && bottom <= vh) return;
+                const room = vh - head;
+                const delta = bottom - top <= room ? (top + bottom - head - vh) / 2 : top - head - 16;
                 window.scrollBy({ top: delta, behavior: 'instant' });
             }, 150);
         };
