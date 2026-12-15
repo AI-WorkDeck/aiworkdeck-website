@@ -45,9 +45,12 @@ export function recordAccountDeleted(db: Database.Database, userId: string, at: 
   db.prepare('DELETE FROM sign_in_change WHERE userId = ?').run(userId);
   // 时间取到下一个整点：注销事务里别的表也记了这一刻，精确时间会把原账户 id 与注销后的占位记录对上
   const hour = 3_600_000;
-  const coarse = Math.ceil(Date.parse(at) / hour) * hour;
+  const t = Date.parse(at);
+  const coarse = Math.ceil(t / hour) * hour;
+  // 上限按向下取整算，保证不超过 7 天
+  const purgeAfter = Math.floor(t / hour) * hour + DELETION_ROW_MAX_MS;
   db.prepare('INSERT INTO sign_in_change (userId, keyId, at, deleted, purgeAfter) VALUES (?, NULL, ?, 1, ?)')
-    .run(userId, new Date(coarse).toISOString(), new Date(coarse + DELETION_ROW_MAX_MS).toISOString());
+    .run(userId, new Date(coarse).toISOString(), new Date(purgeAfter).toISOString());
 }
 
 /** 本站要等哪些服务器确认（AWD_SIGN_IN_CHANGE_READERS，逗号分隔，如国内站 `cloud,case`、国际站 `cloud`）。 */
