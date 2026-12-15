@@ -10,6 +10,8 @@ import { grantSignupBonus } from './signup-grant';
 import { reviewCodeAccepts } from './review-account';
 import { logVerifiedSignupReferral } from './signup-referral';
 import { bindCircleFirm, validateCircleFirmCode } from './circle-firms';
+import { signOutAllDevices } from './api-keys';
+import { finishKeyReplacements } from './openrouter-rotation';
 
 const SETUP_TTL_MS = 10 * 60 * 1000;
 const digest = (token: string) => crypto.createHash('sha256').update(token).digest('hex');
@@ -98,8 +100,9 @@ export async function completeSetup(body: Record<string, unknown>) {
     targetUserId = user.id;
     db.prepare('INSERT INTO password_credential(userId,passwordHash,version) VALUES(?,?,1)').run(user.id, passwordHash);
     db.prepare('DELETE FROM password_setup_ticket WHERE userId = ?').run(user.id);
-    db.prepare('UPDATE api_keys SET revokedAt = ? WHERE userId = ? AND revokedAt IS NULL').run(new Date().toISOString(), user.id);
+    signOutAllDevices(db, user.id);
   });
+  void finishKeyReplacements().catch(() => undefined);
   if (rawInviteCode && targetUserId) {
     bindCircleFirm(targetUserId, rawInviteCode);
   }
@@ -122,8 +125,9 @@ export async function resetPassword(body: Record<string, unknown>) {
     db.prepare(`INSERT INTO password_credential(userId,passwordHash,version) VALUES(?,?,1)
       ON CONFLICT(userId) DO UPDATE SET passwordHash=excluded.passwordHash, version=password_credential.version+1`).run(user.id, passwordHash);
     db.prepare('DELETE FROM password_setup_ticket WHERE userId = ?').run(user.id);
-    db.prepare('UPDATE api_keys SET revokedAt = ? WHERE userId = ? AND revokedAt IS NULL').run(new Date().toISOString(), user.id);
+    signOutAllDevices(db, user.id);
     return null;
   });
   if (error) throw error;
+  void finishKeyReplacements().catch(() => undefined); // 没做完由定时任务续做
 }

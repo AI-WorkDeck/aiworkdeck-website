@@ -1,20 +1,48 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { randomUUID } from 'crypto';
+import type Database from 'better-sqlite3';
 import { getDb,withTransaction } from './db';
 import { getSpendableBalance,spendCredits,refundSpend } from './credits';
 import { captureServiceFunding,type ServiceFunding } from './subscription';
 import { getExchangeRateInfo } from './ai-config';
 import { getUserMarginMultiplier,CIRCLE_DEEPSEEK_SOURCE_KIND,getCircleDeepseekBalanceCents } from './circle-firms';
-import { getActiveKeyRow,encryptKeyMaterial } from './openrouter-keys';
+import { getActiveKeyRow,encryptKeyMaterial,queueKeyReplacement } from './openrouter-keys';
+import { lastFullSignOut } from './sign-in-changes';
 import * as mgmt from './openrouter-mgmt';
 import { cloudState } from './postpaid';
 import { settleUsage,type QuotaState } from './ai-quota';
 interface Budget {userId:string;ledgerId:number|null;remainingCents:number;state:string;generation:string;expiresAt:string;keyHash:string|null;settledUsageUsd:number;usageBaseUsd:number;chargedCents:number;fundingJson:string;exchangeRate:number;margin:number}
 const row=(userId:string)=>getDb().prepare('SELECT * FROM postpaid_external_budget WHERE userId=?').get(userId) as Budget|undefined;
+/**
+ * Charge the usage above the budget's watermark out of its reservation and hold the rest again, so usage is billed in full
+ * even when the wallet is otherwise empty. Call inside a transaction.
+ */
+export function settleBudgetUsage(db:Database.Database,current:Budget,usageUsd:number):void {
+    if(!(usageUsd>current.settledUsageUsd))return;
+    const {userId}=current,cumulative=Math.ceil((usageUsd-current.usageBaseUsd)*current.exchangeRate*current.margin*100);
+    const cents=Math.max(0,cumulative-current.chargedCents);
+    if(current.ledgerId)refundSpend(db,current.ledgerId);
+    const funding=JSON.parse(current.fundingJson) as ServiceFunding;
+    if(cents)spendCredits(db,{userId,amountCents:cents,ledgerKind:'ai_alloc',funding,delivered:true,excludeSourceKinds:[CIRCLE_DEEPSEEK_SOURCE_KIND],meta:{service:'openrouter',phase:'settle',keyHash:current.keyHash,usageFrom:current.settledUsageUsd,usageTo:usageUsd}});
+    const left=Math.max(0,current.remainingCents-cents);
+    // Still-open provider capacity retains its ORIGINAL funding authorization, even across expiry.
+    const hold=left?spendCredits(db,{userId,amountCents:left,ledgerKind:'ai_alloc',funding,delivered:true,excludeSourceKinds:[CIRCLE_DEEPSEEK_SOURCE_KIND],meta:{service:'openrouter',phase:'external_reserve'}}):null;
+    db.prepare('UPDATE postpaid_external_budget SET ledgerId=?,remainingCents=?,settledUsageUsd=?,chargedCents=? WHERE userId=?').run(hold?.id??null,left,usageUsd,cumulative,userId);
+    db.prepare('UPDATE openrouter_keys SET settledUsageUsd=?,usageReadAt=? WHERE userId=? AND orKeyHash=?').run(usageUsd,new Date().toISOString(),userId,current.keyHash);
+}
+/** A replaced key: settle its final usage, then unbind it. The reservation stays and moves to the next key. False = the budget uses another key. */
+export function releaseBudgetKey(db:Database.Database,userId:string,keyHash:string,finalUsageUsd:number|null):boolean {
+    const current=row(userId);
+    if(current?.keyHash!==keyHash)return false;
+    if(finalUsageUsd!=null)settleBudgetUsage(db,current,finalUsageUsd);
+    db.prepare('UPDATE postpaid_external_budget SET keyHash=NULL,settledUsageUsd=0,usageBaseUsd=0,chargedCents=0 WHERE userId=?').run(userId);
+    return true;
+}
 /** A provider limit is an external reservation, never a second copy of available wallet funds. */
 export async function syncPostpaidOpenRouter(userId:string):Promise<QuotaState> {
     if(!mgmt.isMgmtConfigured())throw new Error('not_configured');
+    const signedOut=lastFullSignOut(userId);
     const generation=randomUUID(),now=new Date().toISOString();
     let budget=withTransaction(db=>{
         const old=row(userId);
@@ -43,19 +71,9 @@ export async function syncPostpaidOpenRouter(userId:string):Promise<QuotaState> 
             const remote=await mgmt.getKey(budget.keyHash);
             if(!Number.isFinite(remote.usageUsd)||remote.usageUsd<0||!Number.isFinite(remote.limitUsd))throw new Error('invalid_provider_budget');
             if(remote.usageUsd<budget.settledUsageUsd)throw new Error('usage_watermark_regressed');
-            const delta=remote.usageUsd-budget.settledUsageUsd;
-            if(delta>0)withTransaction(db=>{
+            if(remote.usageUsd>budget.settledUsageUsd)withTransaction(db=>{
                 const current=row(userId)!;if(current.generation!==generation)throw new Error('quota_generation_changed');
-                const cumulative=Math.ceil((remote.usageUsd-current.usageBaseUsd)*current.exchangeRate*current.margin*100);
-                const cents=Math.max(0,cumulative-current.chargedCents);
-                if(current.ledgerId)refundSpend(db,current.ledgerId);
-                const funding=JSON.parse(current.fundingJson) as ServiceFunding;
-                if(cents)spendCredits(db,{userId,amountCents:cents,ledgerKind:'ai_alloc',funding,delivered:true,excludeSourceKinds:[CIRCLE_DEEPSEEK_SOURCE_KIND],meta:{service:'openrouter',phase:'settle',keyHash:current.keyHash,usageFrom:current.settledUsageUsd,usageTo:remote.usageUsd}});
-                const left=Math.max(0,current.remainingCents-cents);
-                // Still-open provider capacity retains its ORIGINAL funding authorization, even across expiry.
-                const hold=left?spendCredits(db,{userId,amountCents:left,ledgerKind:'ai_alloc',funding,delivered:true,excludeSourceKinds:[CIRCLE_DEEPSEEK_SOURCE_KIND],meta:{service:'openrouter',phase:'external_reserve'}}):null;
-                db.prepare('UPDATE postpaid_external_budget SET ledgerId=?,remainingCents=?,settledUsageUsd=?,chargedCents=? WHERE userId=?').run(hold?.id??null,left,remote.usageUsd,cumulative,userId);
-                if(key)db.prepare('UPDATE openrouter_keys SET settledUsageUsd=?,usageReadAt=? WHERE id=?').run(remote.usageUsd,new Date().toISOString(),key.id);
+                settleBudgetUsage(db,current,remote.usageUsd);
             });
             budget=row(userId)!;
         }
@@ -76,10 +94,14 @@ export async function syncPostpaidOpenRouter(userId:string):Promise<QuotaState> 
         const disable=!!state.billing.overLimitAt||state.cloudAccess.frozen||remainingUsd<=0;
         if(!budget.keyHash&&remainingUsd>0&&!disable) {
             wroteProvider=true;const created=await mgmt.createKey(`awd-user-${userId}`,remainingUsd);
-            withTransaction(db=>{
+            const superseded=withTransaction(db=>{
                 db.prepare('INSERT INTO openrouter_keys(userId,orKeyHash,limitUsd,createdAt,encKey,settledUsageUsd,fundingJson,mgmtAccount) VALUES(?,?,?,?,?,0,?,?)').run(userId,created.hash,created.limitUsd,now,encryptKeyMaterial(created.key),budget.fundingJson,mgmt.currentMgmtAccount());
                 db.prepare('UPDATE postpaid_external_budget SET keyHash=? WHERE userId=? AND generation=?').run(created.hash,userId,generation);
+                if(lastFullSignOut(userId)===signedOut)return false;
+                queueKeyReplacement(db,userId,new Date().toISOString());return true;
             });
+            // The password changed while the key was being made: never hand it out, replace it on the next sync.
+            if(superseded){wroteProvider=false;throw new Error('key_superseded');}
             budget=row(userId)!;key=getActiveKeyRow(userId);
         } else if(budget.keyHash) {
             wroteProvider=true;await mgmt.setPostpaidKeyBudget(budget.keyHash,budget.settledUsageUsd+remainingUsd,disable);

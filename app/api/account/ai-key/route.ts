@@ -36,7 +36,8 @@ export async function POST(request: NextRequest) {
     const lang = resolveRequestLocale(request, undefined, 'zh');
     const t = (zh: string, en: string) => pickLangText(lang, zh, en);
 
-    const user = resolveKeyUser(request, { allowBridge: true }) ?? (await getSessionUser());
+    const viaKey = resolveKeyUser(request, { allowBridge: true });
+    const user = viaKey ?? (await getSessionUser());
     if (!user) {
         return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
     }
@@ -101,6 +102,9 @@ export async function POST(request: NextRequest) {
         }
     }
 
+    // 同步要等上游，期间这台设备可能已被移除或密码已改：交出 key 之前重新认一次人
+    const stillSignedIn = async () => (viaKey ? resolveKeyUser(request, { allowBridge: true }) : await getSessionUser())?.id === user.id;
+
     if (!isEncryptionConfigured()) {
         return NextResponse.json({ error: 'not_configured' }, { status: 503 });
     }
@@ -136,6 +140,7 @@ export async function POST(request: NextRequest) {
                     { status: 409 }
                 );
             }
+            if (!(await stillSignedIn())) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
             return NextResponse.json({ openrouterKey, provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', limitUsd: state.limitUsd, syncedAt });
         } catch {
             return NextResponse.json(
@@ -156,6 +161,7 @@ export async function POST(request: NextRequest) {
 
     try {
         const state = await syncAiQuota(user.id);
+        if (!(await stillSignedIn())) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
         const row = getActiveKeyRow(user.id);
         if (!state.hasKey || !row?.encKey) {
             return NextResponse.json(

@@ -1,6 +1,8 @@
 import crypto from 'crypto';
 import type Database from 'better-sqlite3';
 import { getDb, withTransaction } from './db';
+import { recordSignInChange } from './sign-in-changes';
+import { queueKeyReplacement } from './openrouter-keys';
 import { findUserById, isDeletedUser, recordUserLogin, User } from './users';
 
 /**
@@ -177,17 +179,28 @@ export function deleteApiKeysByUser(db: Database.Database, userId: string): numb
   if (!db.inTransaction) {
     throw new Error('deleteApiKeysByUser 必须在事务内调用（withTransaction 包裹）');
   }
+  db.prepare('DELETE FROM sign_in_change WHERE userId = ?').run(userId);
   return db.prepare('DELETE FROM api_keys WHERE userId = ?').run(userId).changes;
 }
 
-/** 吊销。只允许吊销本人的 key；成功返回 true。 */
+/** 吊销。只允许吊销本人的 key；成功返回 true。同一事务里记一条登录变更，云端后端据此同步。 */
 export function revokeApiKey(userId: string, keyId: number): boolean {
-  const result = getDb()
-    .prepare(
-      'UPDATE api_keys SET revokedAt = ? WHERE id = ? AND userId = ? AND revokedAt IS NULL'
-    )
-    .run(new Date().toISOString(), keyId, userId);
-  return result.changes > 0;
+  return withTransaction((db) => {
+    const at = new Date().toISOString();
+    const result = db
+      .prepare('UPDATE api_keys SET revokedAt = ? WHERE id = ? AND userId = ? AND revokedAt IS NULL')
+      .run(at, keyId, userId);
+    if (result.changes > 0) recordSignInChange(db, userId, keyId, at);
+    return result.changes > 0;
+  });
+}
+
+/** 密码变更：该账户所有设备都要重新登录，平台 AI Key 一并更换。必须与密码写入在同一事务里。 */
+export function signOutAllDevices(db: Database.Database, userId: string): void {
+  const at = new Date().toISOString();
+  db.prepare('UPDATE api_keys SET revokedAt = ? WHERE userId = ? AND revokedAt IS NULL').run(at, userId);
+  recordSignInChange(db, userId, null, at);
+  queueKeyReplacement(db, userId, at);
 }
 
 /**

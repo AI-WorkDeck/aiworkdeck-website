@@ -1943,6 +1943,26 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       }
     },
   },
+  {
+    // 登录变更清单（云端后端按 id 顺序拉取，见 lib/sign-in-changes.ts）与待更换的 AI Key（见 lib/openrouter-rotation.ts）。
+    version: 60,
+    up(d) {
+      d.exec(`
+        CREATE TABLE IF NOT EXISTS sign_in_change (
+          id     INTEGER PRIMARY KEY AUTOINCREMENT,
+          userId TEXT NOT NULL,
+          keyId  INTEGER,
+          at     TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_sign_in_change_user ON sign_in_change (userId);
+        CREATE TABLE IF NOT EXISTS openrouter_key_replacement (
+          keyId       INTEGER PRIMARY KEY REFERENCES openrouter_keys(id),
+          requestedAt TEXT NOT NULL,
+          doneAt      TEXT
+        );
+      `);
+    },
+  },
 ];
 
 /**

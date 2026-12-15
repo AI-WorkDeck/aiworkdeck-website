@@ -1130,7 +1130,7 @@
       "egressRate": "{amount} / GiB"
     },
     "devicesTitle": "Appareils connectés",
-    "devicesGuide": "Les appareils apparaissent ici après votre connexion depuis l'application de bureau ou le module complémentaire Office. La révocation déconnecte cet appareil ; il devra se reconnecter.",
+    "devicesGuide": "Les appareils apparaissent ici après votre connexion depuis l'application de bureau ou le module complémentaire Office. La révocation déconnecte cet appareil ; il devra se reconnecter. Les connexions depuis l'application mobile apparaissent aussi comme module complémentaire Office.",
     "walletTitle": "Portefeuille",
     "balanceLabel": "Solde actuel",
     "recharge": "Recharger",
@@ -1183,7 +1183,7 @@
     "colDevice": "Appareil",
     "colCreatedAt": "Connecté le",
     "revoke": "Révoquer",
-    "revokeConfirm": "Les applications de bureau utilisant cette clé seront déconnectées immédiatement. La révoquer ?",
+    "revokeConfirm": "Cet appareil sera déconnecté et devra se reconnecter. Votre clé IA n'est pas remplacée. Sur téléphone et dans Office, cela peut prendre environ une minute. En cas de perte d'un appareil, réinitialisez plutôt votre mot de passe : tous les appareils seront déconnectés et votre clé IA sera remplacée. Continuer ?",
     "noKeys": "Aucun appareil connecté pour le moment",
     "unnamedDevice": "Appareil sans nom",
     "loadFailed": "Échec du chargement, veuillez actualiser",

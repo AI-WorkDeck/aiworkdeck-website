@@ -10,5 +10,8 @@ export async function register() {
     if (process.env.NEXT_RUNTIME === 'nodejs' && process.env.NEXT_PHASE !== 'phase-production-build') {
         const { loadPublicTransparency } = await import('@/lib/transparency-public');
         loadPublicTransparency().catch(() => {});
+        // 更换平台 AI Key 的收尾（远端停用、最终结算）：没做完就每分钟续做
+        const { finishKeyReplacements } = await import('@/lib/openrouter-rotation');
+        setInterval(() => { finishKeyReplacements().catch(() => {}); }, 60_000).unref();
     }
 }

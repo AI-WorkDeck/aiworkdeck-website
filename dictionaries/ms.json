@@ -1130,7 +1130,7 @@
       "egressRate": "{amount} / GiB"
     },
     "devicesTitle": "Peranti bersambung",
-    "devicesGuide": "Peranti akan muncul di sini selepas anda log masuk melalui aplikasi desktop atau add-in Office. Membatalkan akses akan memutuskan sambungan peranti tersebut; ia perlu log masuk semula.",
+    "devicesGuide": "Peranti akan muncul di sini selepas anda log masuk melalui aplikasi desktop atau add-in Office. Membatalkan akses akan memutuskan sambungan peranti tersebut; ia perlu log masuk semula. Log masuk daripada aplikasi mudah alih juga disenaraikan sebagai add-in Office.",
     "walletTitle": "Dompet",
     "balanceLabel": "Baki semasa",
     "recharge": "Tambah nilai",
@@ -1183,7 +1183,7 @@
     "colDevice": "Peranti",
     "colCreatedAt": "Disambung pada",
     "revoke": "Batalkan",
-    "revokeConfirm": "Aplikasi desktop yang menggunakan kunci ini akan diputuskan segera. Tarik balik?",
+    "revokeConfirm": "Peranti ini akan dilog keluar dan perlu log masuk semula. Kunci AI anda tidak diganti. Pada telefon dan Office, ini mungkin mengambil masa kira-kira satu minit. Jika peranti hilang, sebaliknya tetapkan semula kata laluan anda: semua peranti akan dilog keluar dan kunci AI anda diganti. Teruskan?",
     "noKeys": "Belum ada peranti yang disambung",
     "unnamedDevice": "Peranti tanpa nama",
     "loadFailed": "Gagal dimuatkan, sila muat semula",

@@ -1130,7 +1130,7 @@
       "egressRate": "{amount} / GiB"
     },
     "devicesTitle": "Connected devices",
-    "devicesGuide": "Devices appear here after you sign in on the desktop app or the Office add-in. Revoking disconnects that device; it will need to sign in again.",
+    "devicesGuide": "Devices appear here after you sign in on the desktop app or the Office add-in. Revoking disconnects that device; it will need to sign in again. Mobile app sign-ins are also listed as Office add-in.",
     "walletTitle": "Wallet",
     "balanceLabel": "Current balance",
     "recharge": "Top up",
@@ -1183,7 +1183,7 @@
     "colDevice": "Device",
     "colCreatedAt": "Connected at",
     "revoke": "Revoke",
-    "revokeConfirm": "Desktop apps using this key will be disconnected immediately. Revoke it?",
+    "revokeConfirm": "This device will be signed out and must sign in again. This does not replace your AI key. Phones and Office can take about a minute. If a device is lost, reset your password instead: that signs out every device and replaces your AI key. Continue?",
     "noKeys": "No connected devices yet",
     "unnamedDevice": "Unnamed device",
     "loadFailed": "Failed to load, please refresh",

@@ -3,7 +3,9 @@ import { getExchangeRateInfo } from './ai-config';
 import { getUserMarginMultiplier } from './circle-firms';
 import { settleUsage, withQuotaLock } from './ai-quota';
 import type { OrKeyRow } from './openrouter-keys';
+import { releaseBudgetKey } from './postpaid-openrouter';
 import * as mgmt from './openrouter-mgmt';
+import { perRequestSettleEnabled, settlePendingGenerationsLocked } from './platform-ai/or-generations';
 
 /**
  * OpenRouter 账号轮换（旧账号被上游封禁/停用时，把用户迁到新账号铸造的子 key）。
@@ -144,6 +146,59 @@ export async function settleRotatedKeys(userId?: string, now = new Date()): Prom
     }
   }
   return { checked: rows.length, settledCents, failed };
+}
+
+/**
+ * 更换队列（openrouter_key_replacement）里该用户的 key：远端停用 → 结算最终用量 → 进回读清单。
+ * 任何一步失败都抛出并保留队列行，下次重来。调用方必须持有 withQuotaLock(userId)；
+ * syncAiQuota 在铸新 key 之前会先走这里，所以旧 key 停用之前不会多出第二把能用的 key。
+ */
+export async function replacePendingKeysLocked(userId: string): Promise<void> {
+  const rows = getDb()
+    .prepare('SELECT k.* FROM openrouter_key_replacement q JOIN openrouter_keys k ON k.id = q.keyId WHERE q.doneAt IS NULL AND k.userId = ?')
+    .all(userId) as OrKeyRow[];
+  if (!rows.length) return;
+  if (perRequestSettleEnabled()) {
+    try { await settlePendingGenerationsLocked(userId); } catch { /* 下面的最终用量会兜住 */ }
+  }
+  for (const row of rows) {
+    let usage: number | null = null;
+    try {
+      await mgmt.disableKey(row.orKeyHash);
+      const final = await mgmt.getKey(row.orKeyHash);
+      if (!final.disabled) throw new Error('disable_unconfirmed');
+      usage = final.usageUsd;
+    } catch (e) {
+      // 404 = 远端已经没有这把 key，等同于已停用
+      if (!(e instanceof mgmt.OpenRouterMgmtError && e.kind === 'client_error' && e.status === 404)) throw e;
+    }
+    const now = new Date().toISOString();
+    withTransaction(db => {
+      // 后付费预算绑定在 key 上：最终用量从预留里扣，剩余预留留给下一把 key
+      const inBudget = releaseBudgetKey(db, userId, row.orKeyHash, usage);
+      if (usage != null) {
+        if (!inBudget) settleUsage(row, usage, getExchangeRateInfo().rate, getUserMarginMultiplier(userId), now);
+        db.prepare('INSERT OR IGNORE INTO openrouter_rotated_key (keyId, retiredAt, lastCheckedAt, lastUsageUsd, lastChangedAt) VALUES (?, ?, ?, ?, ?)')
+          .run(row.id, now, now, usage, now);
+      }
+      db.prepare('UPDATE openrouter_key_replacement SET doneAt = ? WHERE keyId = ?').run(now, row.id);
+    });
+  }
+}
+
+/** 定时任务（instrumentation.ts，每分钟）：做完更换队列，并每小时回读一次已停用 key 的迟到用量。 */
+export async function finishKeyReplacements(now = new Date()): Promise<{ failed: number }> {
+  if (!mgmt.isMgmtConfigured()) return { failed: 0 };
+  let failed = 0;
+  const users = (sql: string, ...args: string[]) => (getDb().prepare(sql).all(...args) as { userId: string }[]).map(r => r.userId);
+  for (const userId of users('SELECT DISTINCT k.userId FROM openrouter_key_replacement q JOIN openrouter_keys k ON k.id = q.keyId WHERE q.doneAt IS NULL')) {
+    try { await withQuotaLock(userId, () => replacePendingKeysLocked(userId)); } catch { failed++; }
+  }
+  for (const userId of users(`SELECT DISTINCT k.userId FROM openrouter_rotated_key r JOIN openrouter_keys k ON k.id = r.keyId
+      JOIN openrouter_key_replacement q ON q.keyId = r.keyId WHERE r.doneAt IS NULL AND r.lastCheckedAt < ?`, new Date(now.getTime() - 3600_000).toISOString())) {
+    await settleRotatedKeys(userId, now);
+  }
+  return { failed };
 }
 
 /** 管理页用：各账号有效 key 数 + 待回读的退役 key 数。 */
