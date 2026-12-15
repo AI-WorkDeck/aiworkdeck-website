@@ -20,7 +20,7 @@ async function run(lang, width) {
     const page = await context.newPage();
     const row = { name, mobileEmulation: width < 500, realDevice: false, entries: [], idleHits: [], errors: [] };
     page.on('pageerror', error => row.errors.push(error.message));
-    const feedback = page.locator('button.fixed.bottom-4.end-4');
+    const feedback = page.locator('button[data-feedback-float]');
     async function clickAtFormerOverlap(button, label) {
         await button.evaluate(el => { const r = el.getBoundingClientRect(); window.scrollBy(0, r.y + r.height / 2 - (innerHeight - 38)); });
         await page.waitForTimeout(100);
@@ -107,8 +107,12 @@ async function run(lang, width) {
                 await dialog.locator('.ide-video-close').click();
                 assert.equal(await page.locator('dialog[open]').count(), 0);
                 // Leave the video area and confirm the existing feedback action still opens locally.
+                // Below 1024 px the floating button is hidden and the same dialog opens from the menu.
                 await page.evaluate(() => window.scrollTo(0, 0));
-                await feedback.click();
+                if (width < 1024) {
+                    await page.locator('[aria-controls="mobile-navigation"]').click();
+                    await page.locator('#mobile-navigation button:has(svg.lucide-message-square-plus)').click();
+                } else await feedback.click();
                 await page.locator('#frw-text').waitFor();
                 await page.keyboard.press('Escape');
                 assert.equal(await page.locator('#frw-text').count(), 0);
