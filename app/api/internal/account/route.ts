@@ -11,7 +11,7 @@ import { mobileProQuote } from '@/lib/mobile-pro';
 import { getDb } from '@/lib/db';
 import { getProProduct } from '@/lib/pro-products';
 import { accountBillingFields, refreshBqtSnapshot } from '@/lib/bqt-account';
-import { listSignInChanges } from '@/lib/sign-in-changes';
+import { listSignInChanges, noteReader, purgeSignInChanges } from '@/lib/sign-in-changes';
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import {
@@ -947,7 +947,13 @@ export async function POST(request: NextRequest) {
     if (action === 'sign-in-changes') {
       const after = Number(body.after ?? 0);
       if (!Number.isSafeInteger(after) || after < 0) return fail(400, 'bad_request');
-      return NextResponse.json(listSignInChanges(after));
+      // reader = which server reads (cloud / case); the position it reads from confirms everything before it
+      if (body.reader !== undefined) {
+        if (typeof body.reader !== 'string' || !/^[a-z0-9-]{1,32}$/.test(body.reader)) return fail(400, 'bad_request');
+        noteReader(body.reader, after);
+        purgeSignInChanges();
+      }
+      return NextResponse.json(listSignInChanges(after, body.reader !== undefined));
     }
     // Shadow report about cloud users that have no account mapping; carries cloud ids only.
     if (action === 'shadow-unmapped') return NextResponse.json(recordShadowUnmapped(body as unknown as {observedAt:string;users:number;bytes:string;sample?:unknown}));

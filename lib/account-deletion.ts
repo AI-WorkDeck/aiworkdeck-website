@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import { getDb, withTransaction } from './db';
 import { getBalanceBreakdown, getRefundableCents, spendCredits } from './credits';
 import { deleteApiKeysByUser } from './api-keys';
+import { recordAccountDeleted } from './sign-in-changes';
 import { deleteSessionsByUser } from './sessions';
 import { markUserDeleted } from './users';
 import { deleteAvatar } from './avatars';
@@ -353,6 +354,8 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
 
       // 凭据真删
       deletedKeys = deleteApiKeysByUser(db, userId);
+      // 让云端与案件库服务器结束这个账户的全部登录；它们确认读过就删（dev-board#2372）
+      recordAccountDeleted(db, userId, now);
 
       // provisioned key：远端已作废，本地落状态并抹掉密文。
       // 行本身留着——orKeyHash 是「这把 key 确实被作废过」的唯一凭据。

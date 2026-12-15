@@ -12,6 +12,10 @@ export async function register() {
         loadPublicTransparency().catch(() => {});
         // 更换平台 AI Key 的收尾（远端停用、最终结算）：没做完就每分钟续做
         const { finishKeyReplacements } = await import('@/lib/openrouter-rotation');
-        setInterval(() => { finishKeyReplacements().catch(() => {}); }, 60_000).unref();
+        const { purgeSignInChanges } = await import('@/lib/sign-in-changes');
+        setInterval(() => {
+            finishKeyReplacements().catch(() => {});
+            try { purgeSignInChanges(); } catch { /* next minute */ }
+        }, 60_000).unref();
     }
 }

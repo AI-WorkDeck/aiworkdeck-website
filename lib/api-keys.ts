@@ -179,7 +179,6 @@ export function deleteApiKeysByUser(db: Database.Database, userId: string): numb
   if (!db.inTransaction) {
     throw new Error('deleteApiKeysByUser 必须在事务内调用（withTransaction 包裹）');
   }
-  db.prepare('DELETE FROM sign_in_change WHERE userId = ?').run(userId);
   return db.prepare('DELETE FROM api_keys WHERE userId = ?').run(userId).changes;
 }
 
