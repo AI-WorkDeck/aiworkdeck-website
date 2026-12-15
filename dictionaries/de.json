@@ -1183,7 +1183,7 @@
     "colDevice": "Gerät",
     "colCreatedAt": "Verbunden am",
     "revoke": "Widerrufen",
-    "revokeConfirm": "Dieses Gerät wird abgemeldet und muss sich erneut anmelden. Bei Smartphones und Office kann das etwa eine Minute dauern. Wenn ein Gerät verloren ging, setzen Sie stattdessen Ihr Passwort zurück: Dadurch werden alle Geräte abgemeldet und Ihr KI-Schlüssel wird ersetzt. Fortfahren?",
+    "revokeConfirm": "Dieses Gerät wird abgemeldet und muss sich erneut anmelden. Ihr KI-Schlüssel wird dadurch nicht ersetzt. Bei Smartphones und Office kann das etwa eine Minute dauern. Wenn ein Gerät verloren ging, setzen Sie stattdessen Ihr Passwort zurück: Dadurch werden alle Geräte abgemeldet und Ihr KI-Schlüssel wird ersetzt. Fortfahren?",
     "noKeys": "Noch keine verbundenen Geräte",
     "unnamedDevice": "Unbenanntes Gerät",
     "loadFailed": "Laden fehlgeschlagen, bitte aktualisieren",

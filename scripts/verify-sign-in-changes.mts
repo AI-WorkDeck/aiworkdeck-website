@@ -24,16 +24,19 @@ const { POST } = await import('../app/api/internal/account/route');
 
 const remote = new Map<string, { limit: number; usage: number; disabled: boolean }>();
 let down = false, refuseDisable = false;
+let onCreate: (() => Promise<void>) | null = null, onRead: (() => Promise<void>) | null = null;
 mgmt.__setFetchForTests((async (input: unknown, init?: RequestInit) => {
   if (down) throw new TypeError('fetch failed');
   const path = String(input).replace('https://openrouter.ai/api/v1', ''), method = init?.method ?? 'GET';
   const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status });
   const body = init?.body ? JSON.parse(String(init.body)) : {};
   if (path === '/keys' && method === 'POST') {
+    if (onCreate) { const f = onCreate; onCreate = null; await f(); }
     const hash = `hash-${remote.size + 1}`;
     remote.set(hash, { limit: body.limit, usage: 0, disabled: false });
     return json({ data: { hash, limit: body.limit }, key: `sk-or-${hash}` });
   }
+  if (method === 'GET' && onRead) { const f = onRead; onRead = null; await f(); }
   const key = remote.get(path.slice('/keys/'.length));
   if (!key) return json({ error: 'not found' }, 404);
   if (method === 'PATCH' && refuseDisable) return json({ error: 'unavailable' }, 500);
@@ -82,8 +85,12 @@ await reset('one');
 const whole = (await changes(single.last)).body;
 assert.equal(whole.changes.length, 1);
 assert.equal(whole.changes[0].all, true);
-assert.deepEqual(whole.changes[0].keys.map((k: { hash: string }) => k.hash), [sha(word)], 'Already removed keys are not repeated');
+assert.deepEqual(whole.changes[0].keys.map((k: { hash: string }) => k.hash).sort(), [sha(phone), sha(word)].sort(), 'Every key ended by then, also ones removed earlier');
 assert.equal((await changes(whole.last)).body.changes.length, 0);
+const again = keys.issueLoginKey(one, 'Office Add-in', true).plaintextKey;
+await reset('one');
+const second = (await changes(whole.last)).body.changes[0];
+assert.deepEqual(second.keys.map((k: { hash: string }) => k.hash), [sha(again)], 'A later change lists only what ended since the previous one');
 
 // 4. The first password of an older account follows the same rule.
 const older = await newUser('older');
@@ -94,7 +101,7 @@ fs.writeFileSync('data/users.json', JSON.stringify(stored));
 const ticket = crypto.randomBytes(32).toString('base64url');
 db.prepare('INSERT INTO password_setup_ticket(tokenHash,userId,account,expiresAt) VALUES(?,?,?,?)').run(sha(ticket), older, 'older@example.test', Date.now() + 60_000);
 await completeSetup({ setupToken: ticket, password: 'another-test-password' });
-const setup = (await changes(whole.last)).body;
+const setup = (await changes(whole.last + 1)).body;
 assert.deepEqual([setup.changes[0].accountId, setup.changes[0].all, setup.changes[0].keys[0].hash], [older, true, sha(olderKey)]);
 
 // 5. A reset replaces the AI key: old one disabled, its last usage charged once, then one new key.
@@ -163,12 +170,14 @@ await idle();
 assert.equal(remote.get(postKey.orKeyHash)!.disabled, true);
 const owed = cloudState(post).billing.debtCents;
 assert.ok(owed > 0);
+assert.ok(cloudState(post).billing.reservedCreditCents < reserved, 'The last usage is taken out of the reservation, not on top of it');
+const reservedAfter = cloudState(post).billing.reservedCreditCents;
 await syncAiQuota(post);
 const postNext = getActiveKeyRow(post)!;
 assert.notEqual(postNext.orKeyHash, postKey.orKeyHash);
 await syncAiQuota(post);
 assert.equal(cloudState(post).billing.debtCents, owed, 'Charged once');
-assert.equal(cloudState(post).billing.reservedCreditCents, reserved);
+assert.equal(cloudState(post).billing.reservedCreditCents, reservedAfter, 'The rest of the reservation moves to the new key');
 assert.equal(remote.get(postKey.orKeyHash)!.disabled, true, 'Never switched on again');
 
 // 10. Deleting an account removes its rows without moving the list backwards.
@@ -177,6 +186,50 @@ withTransaction(d => { keys.deleteApiKeysByUser(d, gone); });
 const left = (await changes()).body;
 assert.ok(!left.changes.some((c: { accountId: string }) => c.accountId === gone));
 assert.equal(left.last, lastBefore);
+
+// 11. One quota lock per process: the timer bundle and the route bundles share it through globalThis.
+const locks = (globalThis as unknown as Record<symbol, { running: Map<string, Promise<unknown>> }>)[Symbol.for('awd.ai-quota.locks')];
+assert.ok(locks?.running instanceof Map, 'The lock lives on globalThis');
+const locked = await newUser('locked');
+fund(locked);
+let release!: () => void;
+locks.running.set(locked, new Promise<void>(r => { release = r; }));
+let synced = false;
+const waiting = syncAiQuota(locked).then(() => { synced = true; });
+await new Promise(r => setTimeout(r, 50));
+assert.equal(synced, false, 'A sync waits for a lock taken in another module instance');
+release();
+await waiting;
+
+// 12. A password change while a new key is being made: that key is never handed out and gets switched off.
+for (const postpaidUser of [false, true]) {
+  const name = postpaidUser ? 'race-post' : 'race';
+  const racer = await newUser(name);
+  if (postpaidUser) {
+    acceptPostpaid(racer, POSTPAID_VERSION);
+    withTransaction(d => registerCreditGrant(d, racer, 'grant', 1000, new Date().toISOString(), new Date(Date.now() + 86_400_000).toISOString()));
+  } else fund(racer);
+  const count: number = remote.size;
+  onCreate = () => reset(name);
+  await assert.rejects(syncAiQuota(racer), /key_superseded/);
+  const made: string = [...remote.keys()][count];
+  assert.equal(getActiveKeyRow(racer), undefined, `${name}: the key made during the change is not in use`);
+  await idle();
+  assert.equal(remote.get(made)!.disabled, true, `${name}: and it is switched off at the provider`);
+  await syncAiQuota(racer);
+  assert.ok(getActiveKeyRow(racer), `${name}: the next sync makes a fresh key`);
+}
+
+// 13. A device removed while its AI-key request waits on the provider gets no key.
+const { POST: aiKey } = await import('../app/api/account/ai-key/route');
+const asker = await newUser('asker');
+fund(asker);
+await syncAiQuota(asker);
+const askerKey = keys.issueLoginKey(asker, 'Office Add-in', true).plaintextKey;
+const ask = () => aiKey(new NextRequest('http://localhost/api/account/ai-key', { method: 'POST', headers: { authorization: `Bearer ${askerKey}` } }));
+assert.equal((await ask()).status, 200);
+onRead = async () => { keys.revokeApiKey(asker, idOf(askerKey)); };
+assert.equal((await ask()).status, 401);
 
 console.log('PASS: change list per device and per account; AI key replaced, settled and retried');
 process.exit(0);

@@ -1183,7 +1183,7 @@
     "colDevice": "Device",
     "colCreatedAt": "Connected at",
     "revoke": "Revoke",
-    "revokeConfirm": "This device will be signed out and must sign in again. Phones and Office can take about a minute. If a device is lost, reset your password instead: that signs out every device and replaces your AI key. Continue?",
+    "revokeConfirm": "This device will be signed out and must sign in again. This does not replace your AI key. Phones and Office can take about a minute. If a device is lost, reset your password instead: that signs out every device and replaces your AI key. Continue?",
     "noKeys": "No connected devices yet",
     "unnamedDevice": "Unnamed device",
     "loadFailed": "Failed to load, please refresh",

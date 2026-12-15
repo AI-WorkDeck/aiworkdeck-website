@@ -1183,7 +1183,7 @@
     "colDevice": "Thiết bị",
     "colCreatedAt": "Đã kết nối lúc",
     "revoke": "Thu hồi",
-    "revokeConfirm": "Thiết bị này sẽ bị đăng xuất và phải đăng nhập lại. Trên điện thoại và Office, việc này có thể mất khoảng một phút. Nếu bị mất thiết bị, hãy đặt lại mật khẩu: mọi thiết bị sẽ bị đăng xuất và khóa AI của bạn được thay mới. Tiếp tục?",
+    "revokeConfirm": "Thiết bị này sẽ bị đăng xuất và phải đăng nhập lại. Việc này không thay khóa AI của bạn. Trên điện thoại và Office, việc này có thể mất khoảng một phút. Nếu bị mất thiết bị, thay vào đó hãy đặt lại mật khẩu: mọi thiết bị sẽ bị đăng xuất và khóa AI của bạn được thay mới. Tiếp tục?",
     "noKeys": "Chưa có thiết bị nào được kết nối",
     "unnamedDevice": "Thiết bị chưa đặt tên",
     "loadFailed": "Tải thất bại, vui lòng làm mới",

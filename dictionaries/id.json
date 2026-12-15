@@ -1183,7 +1183,7 @@
     "colDevice": "Perangkat",
     "colCreatedAt": "Terhubung pada",
     "revoke": "Cabut akses",
-    "revokeConfirm": "Perangkat ini akan dikeluarkan dan harus masuk lagi. Di ponsel dan Office, ini dapat memakan waktu sekitar satu menit. Jika perangkat hilang, atur ulang kata sandi Anda: semua perangkat akan dikeluarkan dan kunci AI Anda diganti. Lanjutkan?",
+    "revokeConfirm": "Perangkat ini akan dikeluarkan dan harus masuk lagi. Kunci AI Anda tidak diganti. Di ponsel dan Office, ini dapat memakan waktu sekitar satu menit. Jika perangkat hilang, sebaiknya atur ulang kata sandi Anda: semua perangkat akan dikeluarkan dan kunci AI Anda diganti. Lanjutkan?",
     "noKeys": "Belum ada perangkat yang terhubung",
     "unnamedDevice": "Perangkat tanpa nama",
     "loadFailed": "Gagal dimuat, silakan segarkan",

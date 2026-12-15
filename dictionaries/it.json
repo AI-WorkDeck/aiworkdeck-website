@@ -1183,7 +1183,7 @@
     "colDevice": "Dispositivo",
     "colCreatedAt": "Connesso il",
     "revoke": "Revoca",
-    "revokeConfirm": "Questo dispositivo verrà disconnesso e dovrà accedere di nuovo. Su telefoni e Office può richiedere circa un minuto. Se hai perso un dispositivo, reimposta invece la password: tutti i dispositivi verranno disconnessi e la tua chiave IA verrà sostituita. Continuare?",
+    "revokeConfirm": "Questo dispositivo verrà disconnesso e dovrà accedere di nuovo. La tua chiave IA non viene sostituita. Su telefoni e Office può richiedere circa un minuto. Se hai perso un dispositivo, reimposta invece la password: tutti i dispositivi verranno disconnessi e la tua chiave IA verrà sostituita. Continuare?",
     "noKeys": "Nessun dispositivo connesso al momento",
     "unnamedDevice": "Dispositivo senza nome",
     "loadFailed": "Caricamento non riuscito, aggiorna la pagina",

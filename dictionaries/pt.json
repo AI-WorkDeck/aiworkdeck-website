@@ -1183,7 +1183,7 @@
     "colDevice": "Dispositivo",
     "colCreatedAt": "Conectado em",
     "revoke": "Revogar",
-    "revokeConfirm": "Este dispositivo será desconectado e precisará entrar novamente. Em celulares e no Office, isso pode levar cerca de um minuto. Se um dispositivo foi perdido, redefina sua senha: todos os dispositivos serão desconectados e sua chave de IA será substituída. Continuar?",
+    "revokeConfirm": "Este dispositivo será desconectado e precisará entrar novamente. Isso não substitui sua chave de IA. Em celulares e no Office, isso pode levar cerca de um minuto. Se um dispositivo foi perdido, em vez disso, redefina sua senha: todos os dispositivos serão desconectados e sua chave de IA será substituída. Continuar?",
     "noKeys": "Nenhum dispositivo conectado ainda",
     "unnamedDevice": "Dispositivo sem nome",
     "loadFailed": "Falha ao carregar, atualize a página",

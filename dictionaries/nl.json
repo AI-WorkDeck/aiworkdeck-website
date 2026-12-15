@@ -1183,7 +1183,7 @@
     "colDevice": "Apparaat",
     "colCreatedAt": "Verbonden op",
     "revoke": "Intrekken",
-    "revokeConfirm": "Dit apparaat wordt afgemeld en moet opnieuw inloggen. Op telefoons en in Office kan dit ongeveer een minuut duren. Als u een apparaat kwijt bent, stel dan uw wachtwoord opnieuw in: alle apparaten worden dan afgemeld en uw AI-sleutel wordt vervangen. Doorgaan?",
+    "revokeConfirm": "Dit apparaat wordt afgemeld en moet opnieuw inloggen. Uw AI-sleutel wordt hierdoor niet vervangen. Op telefoons en in Office kan dit ongeveer een minuut duren. Als u een apparaat kwijt bent, stel dan uw wachtwoord opnieuw in: alle apparaten worden dan afgemeld en uw AI-sleutel wordt vervangen. Doorgaan?",
     "noKeys": "Nog geen verbonden apparaten",
     "unnamedDevice": "Naamloos apparaat",
     "loadFailed": "Laden mislukt, ververs de pagina",

@@ -15,7 +15,7 @@ export interface SignInChange {
   at: string;
   /** true = 全账户；false = 只有 keys 里那一把对应的登录。 */
   all: boolean;
-  /** 涉及的账户 Key：SHA-256 与签发时间，永远不含明文。 */
+  /** 涉及的账户 Key（全账户 = 上一条全账户变更之后、到这一刻为止失效的全部）：SHA-256 与签发时间，永远不含明文。 */
   keys: { hash: string; createdAt: string }[];
 }
 
@@ -27,6 +27,11 @@ export function recordSignInChange(db: Database.Database, userId: string, keyId:
   db.prepare('INSERT INTO sign_in_change (userId, keyId, at) VALUES (?, ?, ?)').run(userId, keyId, at);
 }
 
+/** 该账户最近一次全账户变更的 id，没有为 0。跨异步调用前后比较，就知道中途有没有改过密码。 */
+export function lastFullSignOut(userId: string): number {
+  return (getDb().prepare('SELECT MAX(id) AS id FROM sign_in_change WHERE userId = ? AND keyId IS NULL').get(userId) as { id: number | null }).id ?? 0;
+}
+
 export function listSignInChanges(after: number): { changes: SignInChange[]; last: number } {
   const db = getDb();
   const rows = db.prepare('SELECT * FROM sign_in_change WHERE id > ? ORDER BY id LIMIT ?').all(after, PAGE) as
@@ -34,12 +39,14 @@ export function listSignInChanges(after: number): { changes: SignInChange[]; las
   // 用自增序号而不是 MAX(id)：注销账户会删行，不能让对方误以为清单回退了
   const last = (db.prepare("SELECT seq AS n FROM sqlite_sequence WHERE name = 'sign_in_change'").get() as { n: number } | undefined)?.n ?? 0;
   const one = db.prepare('SELECT keyHash AS hash, createdAt FROM api_keys WHERE id = ? AND userId = ?');
-  const all = db.prepare('SELECT keyHash AS hash, createdAt FROM api_keys WHERE userId = ? AND revokedAt = ?');
+  // 只列上一条全账户变更之后失效的 Key：更早的已由上一条列过，清单不随历史变长
+  const all = db.prepare(`SELECT keyHash AS hash, createdAt FROM api_keys WHERE userId = ? AND revokedAt <= ? AND revokedAt > COALESCE(
+    (SELECT at FROM sign_in_change WHERE userId = ? AND keyId IS NULL AND id < ? ORDER BY id DESC LIMIT 1), '')`);
   return {
     last,
     changes: rows.map((r) => ({
       id: r.id, accountId: r.userId, at: r.at, all: r.keyId == null,
-      keys: (r.keyId == null ? all.all(r.userId, r.at) : one.all(r.keyId, r.userId)) as SignInChange['keys'],
+      keys: (r.keyId == null ? all.all(r.userId, r.at, r.userId, r.id) : one.all(r.keyId, r.userId)) as SignInChange['keys'],
     })),
   };
 }

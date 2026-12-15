@@ -1183,7 +1183,7 @@
     "colDevice": "Dispositivo",
     "colCreatedAt": "Conectado el",
     "revoke": "Revocar",
-    "revokeConfirm": "Se cerrará la sesión de este dispositivo y tendrá que iniciarla de nuevo. En teléfonos y Office puede tardar alrededor de un minuto. Si ha perdido un dispositivo, restablezca su contraseña: así se cierra la sesión en todos los dispositivos y se reemplaza su clave de IA. ¿Continuar?",
+    "revokeConfirm": "Se cerrará la sesión de este dispositivo y tendrá que iniciarla de nuevo. Esto no reemplaza su clave de IA. En teléfonos y Office puede tardar alrededor de un minuto. Si ha perdido un dispositivo, restablezca en su lugar la contraseña: así se cierra la sesión en todos los dispositivos y se reemplaza su clave de IA. ¿Continuar?",
     "noKeys": "Aún no hay dispositivos conectados",
     "unnamedDevice": "Dispositivo sin nombre",
     "loadFailed": "Error al cargar, actualice la página",

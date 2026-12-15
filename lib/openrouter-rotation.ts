@@ -3,6 +3,7 @@ import { getExchangeRateInfo } from './ai-config';
 import { getUserMarginMultiplier } from './circle-firms';
 import { settleUsage, withQuotaLock } from './ai-quota';
 import type { OrKeyRow } from './openrouter-keys';
+import { releaseBudgetKey } from './postpaid-openrouter';
 import * as mgmt from './openrouter-mgmt';
 import { perRequestSettleEnabled, settlePendingGenerationsLocked } from './platform-ai/or-generations';
 
@@ -173,14 +174,13 @@ export async function replacePendingKeysLocked(userId: string): Promise<void> {
     }
     const now = new Date().toISOString();
     withTransaction(db => {
+      // 后付费预算绑定在 key 上：最终用量从预留里扣，剩余预留留给下一把 key
+      const inBudget = releaseBudgetKey(db, userId, row.orKeyHash, usage);
       if (usage != null) {
-        settleUsage(row, usage, getExchangeRateInfo().rate, getUserMarginMultiplier(userId), now);
+        if (!inBudget) settleUsage(row, usage, getExchangeRateInfo().rate, getUserMarginMultiplier(userId), now);
         db.prepare('INSERT OR IGNORE INTO openrouter_rotated_key (keyId, retiredAt, lastCheckedAt, lastUsageUsd, lastChangedAt) VALUES (?, ?, ?, ?, ?)')
           .run(row.id, now, now, usage, now);
       }
-      // 后付费预算绑定在 key 上：预留金额不动，水位归零，下次同步按剩余预留铸新 key
-      db.prepare('UPDATE postpaid_external_budget SET keyHash = NULL, settledUsageUsd = 0, usageBaseUsd = 0, chargedCents = 0 WHERE userId = ? AND keyHash = ?')
-        .run(userId, row.orKeyHash);
       db.prepare('UPDATE openrouter_key_replacement SET doneAt = ? WHERE keyId = ?').run(now, row.id);
     });
   }

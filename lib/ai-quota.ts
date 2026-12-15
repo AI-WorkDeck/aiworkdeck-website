@@ -10,7 +10,9 @@ import {
     encryptKeyMaterial,
     isEncryptionConfigured,
     type OrKeyRow,
+    queueKeyReplacement,
 } from './openrouter-keys';
+import { lastFullSignOut } from './sign-in-changes';
 import * as mgmt from './openrouter-mgmt';
 import { refreshBqtSnapshot } from './bqt-ai';
 import { laggedUsage, perRequestSettleEnabled, settlePendingGenerationsLocked } from './platform-ai/or-generations';
@@ -188,6 +190,7 @@ async function syncAiQuotaOnce(userId: string): Promise<QuotaState> {
         await refreshBqtSnapshot(userId);
         return domesticQuota(userId);
     }
+    const signedOut = lastFullSignOut(userId);
     // 有待更换的 key 就先停用旧的再往下走；停用失败即抛出，按上游故障处理
     await (await import('./openrouter-rotation')).replacePendingKeysLocked(userId);
     // W21-post: settle reported generations first. Never let it block the aggregate backstop below.
@@ -228,12 +231,11 @@ async function syncAiQuotaOnce(userId: string): Promise<QuotaState> {
         // create 路径刻意不重试：runtime key 明文只在创建响应里出现一次，
         // 重试会建出一堆带 limit 的孤儿 key，全计入平台超卖告警却无人可用。
         const created = await mgmt.createKey(`awd-user-${userId}`, limitUsd);
-        getDb()
-            .prepare(
+        const superseded = withTransaction(db => {
+            db.prepare(
                 `INSERT INTO openrouter_keys (userId, orKeyHash, limitUsd, createdAt, encKey, settledUsageUsd, fundingJson, mgmtAccount)
          VALUES (?, ?, ?, ?, ?, 0, ?, ?)`
-            )
-            .run(
+            ).run(
                 userId,
                 created.hash,
                 created.limitUsd,
@@ -242,6 +244,12 @@ async function syncAiQuotaOnce(userId: string): Promise<QuotaState> {
                 JSON.stringify(funding),
                 mgmt.currentMgmtAccount()
             );
+            if (lastFullSignOut(userId) === signedOut) return false;
+            queueKeyReplacement(db, userId, new Date().toISOString());
+            return true;
+        });
+        // 铸 key 途中改了密码：这把不能发出去，下次同步先停用它再铸新的
+        if (superseded) throw new Error('key_superseded');
         const dsUsd = usdFromCents(circleDeepseekCents, exchangeRate, marginMultiplier);
         return {
             ...base,
@@ -303,7 +311,11 @@ async function syncAiQuotaOnce(userId: string): Promise<QuotaState> {
 }
 
 // Serialize reads and settlement for a user: overlapping polls must not charge the same usage twice.
-const quotaSyncs = new Map<string, Promise<QuotaState>>();
+// Kept on globalThis: the timer in instrumentation.ts and the routes are separate bundles with their own module instances.
+interface QuotaLocks { running: Map<string, Promise<QuotaState>>; queued: Map<string, Promise<QuotaState>>; last: Map<string, { state: QuotaState; at: number }> }
+const locksKey = Symbol.for('awd.ai-quota.locks');
+const locks = ((globalThis as unknown as Record<symbol, QuotaLocks | undefined>)[locksKey] ??= { running: new Map(), queued: new Map(), last: new Map() });
+const quotaSyncs = locks.running;
 export function withQuotaLock<T>(userId: string, fn: () => Promise<T>): Promise<T> {
     const previous = quotaSyncs.get(userId);
     const next = (previous ? previous.catch(() => undefined) : Promise.resolve()).then(fn);
@@ -314,7 +326,7 @@ export function withQuotaLock<T>(userId: string, fn: () => Promise<T>): Promise<
 // A sync that is queued but has not started yet will read OpenRouter after every caller that arrives
 // now, so those callers share it instead of each queuing another ~1-2 s sync (desktop reads timed out
 // at 5 s behind gateway resyncs and overlapping polls). At most one running + one queued per user.
-const queuedSyncs = new Map<string, Promise<QuotaState>>();
+const queuedSyncs = locks.queued;
 export function syncAiQuota(userId: string): Promise<QuotaState> {
     const queued = queuedSyncs.get(userId);
     if (queued) return queued;
@@ -329,7 +341,7 @@ export function syncAiQuota(userId: string): Promise<QuotaState> {
 }
 
 // Desktop reads (ai-usage, ai-key) must not wait on OpenRouter (~1 s per key read, more with a PATCH).
-const lastSyncs = new Map<string, { state: QuotaState; at: number }>();
+const lastSyncs = locks.last;
 // maxAgeMs (dev-board#2138): 10 min, was 60 s. Past 60 s every read waited on OpenRouter (~1 s from SG): 40% of
 // intl ai-usage calls took 0.98-1.5 s. The background sync kicked on every read still refreshes the cache.
 const quotaReadDefaults = { maxAgeMs: 10 * 60_000, waitMs: 1_500 };

@@ -1183,7 +1183,7 @@
     "colDevice": "Cihaz",
     "colCreatedAt": "Bağlanma zamanı",
     "revoke": "İptal et",
-    "revokeConfirm": "Bu cihazın oturumu kapatılacak ve yeniden oturum açması gerekecek. Telefonlarda ve Office'te bu yaklaşık bir dakika sürebilir. Bir cihaz kaybolduysa bunun yerine parolanızı sıfırlayın: tüm cihazların oturumu kapatılır ve yapay zekâ anahtarınız değiştirilir. Devam edilsin mi?",
+    "revokeConfirm": "Bu cihazın oturumu kapatılacak ve yeniden oturum açması gerekecek. Bu işlem yapay zekâ anahtarınızı değiştirmez. Telefonlarda ve Office'te bu yaklaşık bir dakika sürebilir. Bir cihaz kaybolduysa bunun yerine parolanızı sıfırlayın: tüm cihazların oturumu kapatılır ve yapay zekâ anahtarınız değiştirilir. Devam edilsin mi?",
     "noKeys": "Henüz bağlı cihaz yok",
     "unnamedDevice": "İsimsiz cihaz",
     "loadFailed": "Yükleme başarısız, lütfen yenileyin",
