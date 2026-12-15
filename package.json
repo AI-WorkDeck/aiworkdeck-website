@@ -102,7 +102,7 @@
     "eslint": "^10",
     "eslint-config-next": "^16.4.6",
     "tailwindcss": "^4",
-    "tsx": "4.20.6",
+    "tsx": "4.23.15",
     "typescript": "^5"
   },
   "overrides": {
