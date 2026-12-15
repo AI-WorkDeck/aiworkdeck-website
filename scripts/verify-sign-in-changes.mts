@@ -47,9 +47,9 @@ mgmt.__setFetchForTests((async (input: unknown, init?: RequestInit) => {
 const db = getDb();
 const sha = (s: string) => crypto.createHash('sha256').update(s).digest('hex');
 const newUser = async (name: string) => (await createUser({ username: name, email: `${name}@example.test`, password: 'test-password-only', displayName: name })).user!.id;
-const changes = async (after: unknown = 0, secret = 'synthetic-internal-secret') => {
+const changes = async (after: unknown = 0, secret = 'synthetic-internal-secret', reader?: string) => {
   const res = await POST(new NextRequest('http://localhost/api/internal/account', {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-internal-secret': secret }, body: JSON.stringify({ action: 'sign-in-changes', after }),
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-internal-secret': secret }, body: JSON.stringify({ action: 'sign-in-changes', after, ...(reader ? { reader } : {}) }),
   }));
   return { status: res.status, body: res.status === 200 ? await res.json() : null };
 };
@@ -180,13 +180,6 @@ assert.equal(cloudState(post).billing.debtCents, owed, 'Charged once');
 assert.equal(cloudState(post).billing.reservedCreditCents, reservedAfter, 'The rest of the reservation moves to the new key');
 assert.equal(remote.get(postKey.orKeyHash)!.disabled, true, 'Never switched on again');
 
-// 10. Deleting an account removes its rows without moving the list backwards.
-const lastBefore = (await changes()).body.last;
-withTransaction(d => { keys.deleteApiKeysByUser(d, gone); });
-const left = (await changes()).body;
-assert.ok(!left.changes.some((c: { accountId: string }) => c.accountId === gone));
-assert.equal(left.last, lastBefore);
-
 // 11. One quota lock per process: the timer bundle and the route bundles share it through globalThis.
 const locks = (globalThis as unknown as Record<symbol, { running: Map<string, Promise<unknown>> }>)[Symbol.for('awd.ai-quota.locks')];
 assert.ok(locks?.running instanceof Map, 'The lock lives on globalThis');
@@ -230,6 +223,57 @@ const ask = () => aiKey(new NextRequest('http://localhost/api/account/ai-key', {
 assert.equal((await ask()).status, 200);
 onRead = async () => { keys.revokeApiKey(asker, idOf(askerKey)); };
 assert.equal((await ask()).status, 401);
+
+// 14. Deleting an account: one row that ends every sign-in, removed once every expected server confirmed it (dev-board#2372).
+const { deleteAccount } = await import('../lib/account-deletion');
+const { purgeSignInChanges } = await import('../lib/sign-in-changes');
+process.env.AWD_SIGN_IN_CHANGE_READERS = 'cloud,case';
+const leaving = async (name: string) => {
+  const u = await newUser(name);
+  keys.issueLoginKey(u, 'Office Add-in', true);
+  keys.revokeApiKey(u, (db.prepare('SELECT id FROM api_keys WHERE userId = ?').get(u) as { id: number }).id);
+  const result = await deleteAccount(u);
+  assert.equal((result as { deleted?: boolean }).deleted ?? true, true, JSON.stringify(result));
+  const all = (await changes(0, undefined, 'probe')).body.changes.filter((c: { accountId: string }) => c.accountId === u);
+  assert.equal(all.length, 1, 'Earlier rows of the account are gone; one deletion row is left');
+  assert.deepEqual([all[0].deleted, all[0].all, all[0].keys], [true, true, []]);
+  assert.match(all[0].at, /T\d\d:00:00\.000Z$/, 'The time is rounded to the hour, so it cannot be matched to the deletion record');
+  assert.ok(Date.parse(all[0].at) >= Date.now() - 60_000);
+  return all[0].id as number;
+};
+const gone1 = await leaving('leaving-1');
+// 'probe' is not an expected reader, so looking does not confirm anything
+const present = async (id: number) => (await changes(id - 1, undefined, 'probe')).body.changes.some((c: { id: number }) => c.id === id);
+const old = (await changes(gone1 - 1)).body;
+assert.ok(!old.changes.some((c: { id: number }) => c.id === gone1), 'A server that sends no reader stops before a deletion row');
+assert.ok(old.last >= gone1, 'and still sees that the list goes on, so it reads it again after its upgrade');
+assert.ok(!(await changes()).body.changes.some((c: { deleted: boolean }) => c.deleted), 'Never a deletion row without a reader');
+const position = (r: string) => (db.prepare('SELECT position FROM sign_in_reader WHERE name = ?').get(r) as { position: number } | undefined)?.position;
+await changes(old.last + 100, undefined, 'case');
+assert.equal(position('case'), undefined, 'A position ahead of the list (restored database) is not taken as a confirmation');
+await changes(gone1, undefined, 'cloud');
+assert.ok(await present(gone1), 'Kept while the case server has not read it');
+const lastBefore = (await changes()).body.last;
+await changes(gone1, undefined, 'case');
+assert.ok(!(await present(gone1)), 'Removed once both servers confirmed');
+assert.equal((await changes()).body.last, lastBefore, 'The list never moves backwards');
+const gone2 = await leaving('leaving-2');
+await changes(gone2, undefined, 'cloud');
+purgeSignInChanges(new Date(Date.now() + 86_400_000));
+assert.ok(await present(gone2), 'One server down: kept for now');
+const warnings: string[] = [];
+const warn = console.warn;
+console.warn = (m: string) => { warnings.push(String(m)); };
+purgeSignInChanges(new Date(Date.now() + 8 * 86_400_000));
+console.warn = warn;
+assert.ok(!(await present(gone2)), 'Removed after the 7-day limit');
+assert.ok(warnings.some(w => w.includes('case')), 'with a warning naming the server that did not confirm');
+const gone3 = await leaving('leaving-3');
+await changes(gone3, undefined, 'case');
+assert.ok(await present(gone3));
+await changes(gone3, undefined, 'cloud');
+assert.ok(!(await present(gone3)), 'A server that catches up later confirms too');
+assert.equal((await changes(0, 'synthetic-internal-secret', 'Bad Name')).status, 400);
 
 console.log('PASS: change list per device and per account; AI key replaced, settled and retried');
 process.exit(0);

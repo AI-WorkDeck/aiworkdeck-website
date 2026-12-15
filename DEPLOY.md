@@ -667,7 +667,7 @@ remote addr 恒是 nginx 自己，判它等于没判），所以这条 404 与�
 官网这边开一条窄口子让云后端代用户解析账号、读余额、下充值单、查单、销号，走
 `POST /api/internal/account`。八个 action：`resolve` / `wx-phone` / `balance` /
 `create-recharge` / `confirm-appstore` / `query` / `delete-account` / `sign-in-changes`
-（`sign-in-changes` 见 doc/password-login.md，`delete-account` 见 §7.6，`confirm-appstore` 与 `create-recharge` 的 iOS 内购分叉见 §7.8）。
+（`sign-in-changes` 见 doc/password-login.md；env `AWD_SIGN_IN_CHANGE_READERS` 列出要确认读过注销行的服务器：国内站 `cloud,case`，国际站 `cloud`，国际站的案件库服务器上线时加上 `case`；名字要与各服务器的 `account.sign-in-changes.reader` 一致，一个名字只给一台服务器用，测试机不要用生产的名字；不配则注销行最多留 7 天。**先升级云端与案件库服务器、再上这一版官网**：不报 reader 的旧版服务器读不到注销行，会停在那里等升级，`delete-account` 见 §7.6，`confirm-appstore` 与 `create-recharge` 的 iOS 内购分叉见 §7.8）。
 同 §7.4，鉴权是共享密钥，不是 Bearer awdk_：
 
 ```bash

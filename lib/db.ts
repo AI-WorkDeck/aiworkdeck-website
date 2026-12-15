@@ -1963,6 +1963,21 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       `);
     },
   },
+  {
+    // 账户注销也进登录变更清单（dev-board#2372）：deleted 行在各服务器确认读过后删除，purgeAfter 是上限；
+    // sign_in_reader 记各服务器读到的位置（它读下一页时带的 after 就是确认）。
+    version: 61,
+    up(d) {
+      const cols = (d.prepare('PRAGMA table_info(sign_in_change)').all() as { name: string }[]).map(c => c.name);
+      if (!cols.includes('deleted')) d.exec('ALTER TABLE sign_in_change ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0');
+      if (!cols.includes('purgeAfter')) d.exec('ALTER TABLE sign_in_change ADD COLUMN purgeAfter TEXT');
+      d.exec(`CREATE TABLE IF NOT EXISTS sign_in_reader (
+          name     TEXT PRIMARY KEY,
+          position INTEGER NOT NULL,
+          seenAt   TEXT NOT NULL
+        );`);
+    },
+  },
 ];
 
 /**
