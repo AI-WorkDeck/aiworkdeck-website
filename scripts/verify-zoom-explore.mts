@@ -4,7 +4,7 @@
 // 锚点缩放时锚点下内容不动；减少动态时无缩放动画。运行：npx tsx --tsconfig tsconfig.json scripts/verify-zoom-explore.mts
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-const { wheelZoom, ownsOneFingerDrag, followPointer, zoomAt, clampView, IDENTITY } = await import('@/components/home/zoom-math');
+const { wheelZoom, ownsOneFingerDrag, followPointer, zoomAt, clampView, IDENTITY, HOVER_DELAY_MS, HOVER_SCALE, HOVER_EASE_MS } = await import('@/components/home/zoom-math');
 
 // 1. plain wheel never zooms (caller must not preventDefault); ctrl+wheel / trackpad pinch does
 for (const deltaY of [-120, -3, 0, 3, 120]) assert.equal(wheelZoom({ ctrlKey: false, deltaY }, 1.9), null, 'plain wheel must scroll the page');
@@ -45,4 +45,10 @@ assert.match(src, /const s2 = wheelZoom\(e, v\.s, maxScale\);\s*if \(s2 === null
 // 7. the frame cancels native image drag (otherwise the browser fires pointercancel and the locked-zoom pan stops after a few px)
 assert.match(src, /onDragStart=\{\(e\) => e\.preventDefault\(\)\}/, 'ZoomFrame must cancel dragstart');
 
-console.log('PASS zoom explore: plain wheel and unzoomed swipe left to the page, frame always covered, anchor zoom, reduced motion, no native image drag');
+// 8. hover zoom is calm: only after the pointer rests, small, eased; passing over never zooms; none under reduced motion
+assert.ok(HOVER_DELAY_MS >= 500 && HOVER_SCALE <= 1.4, 'hover zoom waits and stays small');
+assert.ok(css.includes(`.gx-zoom-layer.is-calm { transition-duration: ${HOVER_EASE_MS / 1000}s; }`), 'CSS ease matches HOVER_EASE_MS');
+assert.match(src, /if \(reduce\.matches \|\| [^\n]*return;\s*clearTimeout\(dwell\);[\s\S]*?dwell = setTimeout\([\s\S]*?HOVER_DELAY_MS\);/, 'hover zoom starts from the dwell timer');
+assert.match(src, /const onLeave = [^\n]*stopDwell\(\)/, 'leaving cancels a pending zoom');
+
+console.log('PASS zoom explore: calm hover, plain wheel and unzoomed swipe left to the page, frame always covered, anchor zoom, reduced motion, no native image drag');

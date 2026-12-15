@@ -7,6 +7,11 @@
 export type View = { s: number; tx: number; ty: number };
 export const IDENTITY: View = { s: 1, tx: 0, ty: 0 };
 export const MAX_SCALE = 3;
+/** 悬停放大（V09，所有者 2026-12-13：太快太大）：指针停稳 600 毫秒后才放大；1.35 倍时左右两栏仍大半可见 */
+export const HOVER_DELAY_MS = 600;
+export const HOVER_SCALE = 1.35;
+/** 与 CSS .gx-zoom-layer.is-calm 的过渡时长一致 */
+export const HOVER_EASE_MS = 900;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
