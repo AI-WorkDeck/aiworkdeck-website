@@ -194,9 +194,10 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
 
     return (
         <header className="fixed inset-x-0 top-0 z-50 border-b border-king-forest/10 bg-white/95 backdrop-blur-xl" data-site-header>
-            <div className="mx-auto flex h-18 max-w-[1440px] items-center gap-3 px-4 md:px-8">
-                <Link href={`/${lang}`} className="flex min-h-11 shrink-0 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest" aria-label={nav.homeAria}>
-                    <img src="/logo.png" alt="AI WorkDeck" className="h-7 w-auto" />
+            {/* 窄屏：菜单键必须在屏内（长语种的「下载」更宽）。先缩间距和标志；360px 以下不放下载键，菜单第一项就是它 */}
+            <div className="mx-auto flex h-18 max-w-[1440px] items-center gap-2 px-4 min-[390px]:gap-3 md:px-8">
+                <Link href={`/${lang}`} className="flex min-h-11 min-w-0 items-center md:shrink-0 gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest" aria-label={nav.homeAria}>
+                    <img src="/logo.png" alt="AI WorkDeck" className="max-h-7 w-auto max-w-full" />
                 </Link>
                 <span className={cn("max-w-20 shrink-0 border-s border-king-forest/15 ps-3 text-xs font-medium text-king-forest min-[360px]:max-w-none", showSupport && "hidden lg:block")}>
                     {communityLabel}
@@ -334,7 +335,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                 </div>
 
                 {showSupport && <button type="button" onClick={openSupport} aria-label={nav.donateAria} title={nav.donateAria} className={cn(linkStyle, 'hidden min-w-11 shrink-0 justify-center gap-2 md:max-xl:inline-flex')}><Heart aria-hidden className="h-4 w-4" /><span className="hidden min-[360px]:inline">{nav.donate}</span></button>}
-                <Button asChild size="sm" className="shrink-0 md:hidden"><Link href={`/${lang}/start`}>{nav.download}</Link></Button>
+                <Button asChild size="sm" className="hidden shrink-0 min-[360px]:inline-flex md:hidden"><Link href={`/${lang}/start`}>{nav.download}</Link></Button>
                 <button ref={mobileToggle} type="button" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest xl:hidden" aria-label={isMobileMenuOpen ? nav.closeNavAria : nav.openNavAria} aria-expanded={isMobileMenuOpen} aria-controls="mobile-navigation" onClick={() => { setIsMobileMenuOpen(!isMobileMenuOpen); setIsLangOpen(false); }}>
                     {isMobileMenuOpen ? <X aria-hidden /> : <Menu aria-hidden />}
                 </button>
