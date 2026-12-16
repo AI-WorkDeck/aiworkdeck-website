@@ -88,7 +88,7 @@
     "sharp": "^0.35.6",
     "source-map-js": "^1.2.1",
     "stripe": "^22.4.0",
-    "tailwind-merge": "^3.7.1"
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
