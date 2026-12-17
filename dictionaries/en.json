@@ -1651,6 +1651,29 @@
         "Apple silicon only; requires macOS 13 or later"
       ]
     },
+    "release0950": {
+      "headline": "Word files that stay the same in Word, a new green look, and clearer AI replies",
+      "items": [
+        "Word files keep their look: a Word file you save in AI WorkDeck looks the same when you open it in Word again. Text size, spacing, fonts and page breaks no longer change on the first save, and the file's editing restrictions and password are kept exactly as they were. Chinese Word files that set no fonts of their own show the way Chinese Windows Word shows them, and on computers without SimSun, Chinese documents set in SimSun, SimHei or Microsoft YaHei no longer run to many more pages than in Word.",
+        "Word editing: in the “Final” view, undoing a delete or a paste across several paragraphs no longer damages the document or freezes the editor. Typing, pasting or deleting over several selected table cells clears them all and puts the new text in the first cell, as Word does. When an edit cannot be applied, whether you or the AI made it, one clear message says so. Word documents no longer open in a grey frame for a moment.",
+        "PowerPoint: after you add a slide, Move Up and Move to Last work on the first click. A new slide gets a proper Title and Content layout, with the title above the text at the template's sizes, and layout names show in your language.",
+        "AI: replies talk about the result, not the AI's internal steps, and the closing note is written in the language of your request. The AI says a document was saved only after the save has actually finished. If the AI service fails before it answers, the reason stays in the chat after you restart the app. With your own OpenRouter key, a single dropped connection no longer leaves document analysis, tags or titles unfinished.",
+        "Components: Settings › Components shows when the PowerPoint, scanned PDF, voice or transcription component is out of date or its update failed, and updates it with one click; the running component switches to the new version without restarting the app. A component that cannot start says so in one plain sentence. On Windows PCs without the Microsoft Visual C++ runtime, these components now start.",
+        "A new look: a green colour scheme in light and dark mode, with secondary text that is easier to read.",
+        "Languages: on a Mac set to Japanese, Korean, Arabic or any other of the 20 supported languages, the app now opens in that language and “Follow system” works. The Grounded Writing panel in the editor follows the app language too.",
+        "Starting and updating: if the app's local service is slow to start, the launch page and the Welcome page's recent files and model list load by themselves once it is ready. App updates move on from a slow download source, a failed background check no longer shows “Update incomplete”, and a leftover installer is cleaned up. On Windows, uninstalling also removes the 600 MB installer copy the app kept.",
+        "Also: when your plan's cloud backup space is full, backup settings say so and how to free space, and the app stops asking the cloud every minute. Conflict check results read in plain words, without internal rule codes.",
+        "Known issue: Tracked changes made in the editor are saved with a time shifted by your time zone offset (for example 8 hours late in Beijing time when viewed in Word); the changed text and the author are correct. Fix planned for 0.95.1.",
+        "Known issue: After deleting at the edge of commented text and then undoing, the comment may no longer cover its original text. The comment itself is kept. A fix comes with the next engine update.",
+        "Known issue: Commented text is not yet highlighted in the document; comment cards show as usual. Highlighting comes with the next engine update.",
+        "Known issue: In dark mode, the Word ruler, Excel row and column headers and the scrollbars still use the old warm brown. They switch to the new colours with the next engine update.",
+        "Known issue: Word documents with editing restrictions (read only, comments only, tracked changes only, filling in forms) open in AI WorkDeck as fully editable, with no warning. The restriction itself is kept when you save. For such files, save a copy first or make changes in Word. Fix planned for 0.95.1.",
+        "Known issue: When the app language is English, the closing note the AI writes in the chat can occasionally come back in Chinese (mostly when it drafts a Chinese document). The document itself is not affected. Fix planned for 0.95.1.",
+        "Known issue: On Windows PCs with SimSun, some Word files without their own styles can show more pages than in Word. The text and formatting are unchanged. We will check and correct this in 0.95.1.",
+        "Known issue: To protect your local data, the app's local service now accepts requests only from AI WorkDeck itself, authorised Office/WPS add-ins and MCP connections. Other local tools (for example a git clone against the local address) are refused. Guidance and a way to authorise them come in 0.95.1.",
+        "0.95.0 on Windows: we tested the installed app by hand on a Windows 11 PC: updating from 0.94.4, editing Word, Excel, PowerPoint and PDF files, and Chinese text display. The automated build and upgrade checks passed. The Word and WPS add-in panels were not tested inside Word or WPS."
+      ]
+    },
     "release0940": {
       "headline": "Instant quit, one-click plugin updates, a more honest AI, and tighter privacy",
       "items": [
