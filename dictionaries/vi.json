@@ -1672,8 +1672,6 @@
         "Sự cố đã biết: trên máy Windows có SimSun, một số tệp Word không có kiểu riêng có thể hiện nhiều trang hơn trong Word. Văn bản và định dạng không thay đổi. Chúng tôi sẽ kiểm tra và chỉnh lại trong 0.95.1.",
         "Sự cố đã biết: để bảo vệ dữ liệu trên máy, dịch vụ cục bộ của ứng dụng nay chỉ nhận yêu cầu từ chính AI WorkDeck, các tiện ích Office/WPS đã được cấp quyền và các kết nối MCP. Các công cụ cục bộ khác (ví dụ git clone tới địa chỉ cục bộ) bị từ chối. Hướng dẫn và cách cấp quyền sẽ có trong 0.95.1.",
         "Sự cố đã biết: ở chế độ xem «Bản sửa đổi trong bong bóng chú thích», hoàn tác việc xóa một vùng chọn trải qua nhiều đoạn và chứa thay đổi của người duyệt khác có thể làm hỏng tài liệu; hãy thực hiện các chỉnh sửa như vậy ở «Đánh dấu nội tuyến».",
-        "Sự cố đã biết: ở chế độ xem «Bản sửa đổi trong bong bóng chú thích», xóa, cắt, gõ đè hoặc dán đè lên vùng chọn có chứa thay đổi xóa của người duyệt khác có thể làm mất thay đổi xóa đó mà không báo, như thể nó đã được chấp nhận. Hãy thực hiện các chỉnh sửa như vậy ở «Đánh dấu nội tuyến».",
-        "Sự cố đã biết: ở chế độ xem «Bản cuối», nếu người duyệt khác đã xóa dấu đoạn của đoạn kế tiếp, nhấn Delete ở cuối đoạn trước có thể đánh dấu cả chữ của đoạn kế tiếp là đã xóa. Chữ biến mất khỏi chế độ xem Bản cuối, và Hoàn tác sẽ khôi phục.",
         "0.95.0 trên Windows: chúng tôi đã kiểm thử thủ công ứng dụng đã cài đặt trên một máy Windows 11: cập nhật từ 0.94.4, chỉnh sửa tệp Word, Excel, PowerPoint và PDF, và hiển thị chữ tiếng Trung. Các bước kiểm tra tự động về bản dựng và nâng cấp đều đạt. Bảng tiện ích Word và WPS chưa được kiểm thử bên trong Word hoặc WPS."
       ]
     },
