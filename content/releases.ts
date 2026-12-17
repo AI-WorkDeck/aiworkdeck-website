@@ -25,10 +25,11 @@ export interface LegacyReleaseNote {
 export type ReleaseNote = LegacyReleaseNote | {
     version: string;
     date: string;
-    contentKey: 'release0750' | 'release0760' | 'release0770' | 'release0870' | 'release0880' | 'release0890' | 'release0900' | 'release0910' | 'release0920' | 'release0930' | 'release0940';
+    contentKey: 'release0750' | 'release0760' | 'release0770' | 'release0870' | 'release0880' | 'release0890' | 'release0900' | 'release0910' | 'release0920' | 'release0930' | 'release0940' | 'release0950';
 };
 
 export const RELEASES: ReleaseNote[] = [
+    { version: '0.95.0', date: '2026-12-18', contentKey: 'release0950' },
     { version: '0.94.4', date: '2026-12-15', contentKey: 'release0940' },
     { version: '0.93.1', date: '2026-12-05', contentKey: 'release0930' },
     { version: '0.92.0', date: '2026-12-01', contentKey: 'release0920' },
