@@ -1671,6 +1671,9 @@
         "Known issue: When the app language is English, the closing note the AI writes in the chat can occasionally come back in Chinese (mostly when it drafts a Chinese document). The document itself is not affected. Fix planned for 0.95.1.",
         "Known issue: On Windows PCs with SimSun, some Word files without their own styles can show more pages than in Word. The text and formatting are unchanged. We will check and correct this in 0.95.1.",
         "Known issue: To protect your local data, the app's local service now accepts requests only from AI WorkDeck itself, authorised Office/WPS add-ins and MCP connections. Other local tools (for example a git clone against the local address) are refused. Guidance and a way to authorise them come in 0.95.1.",
+        "Known issue: in the “Revisions in balloons” view, undoing the deletion of a selection that spans paragraphs and holds another reviewer's tracked changes can damage the document; make such edits in “Inline markup”.",
+        "Known issue: in the “Revisions in balloons” view, deleting, cutting, typing over or pasting over a selection that contains another reviewer's tracked deletion can silently remove that deletion, as if it had been accepted. Make such edits in “Inline markup”.",
+        "Known issue: in the “Final” view, pressing Delete at the end of a paragraph that sits just before a paragraph whose paragraph break another reviewer deleted can also mark the next paragraph's text as deleted. The text disappears from the Final view, and Undo restores it.",
         "0.95.0 on Windows: we tested the installed app by hand on a Windows 11 PC: updating from 0.94.4, editing Word, Excel, PowerPoint and PDF files, and Chinese text display. The automated build and upgrade checks passed. The Word and WPS add-in panels were not tested inside Word or WPS."
       ]
     },
