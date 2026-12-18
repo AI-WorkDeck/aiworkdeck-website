@@ -1189,10 +1189,10 @@ Stripe 对同一笔支付会发多个事件且可乱序可重投，多个分支�
 ```bash
 # .env.local
 AI_REGION_COUNTRY_SOURCE=geoip
-# 可选：AI_REGION_GEOIP_DB=/www/wwwroot/www.workdeck.ai/new/data/geoip/dbip-country-lite.mmdb
+# 可选：AI_REGION_GEOIP_DB=/www/wwwroot/workdeck.ai/app/data/geoip/dbip-country-lite.mmdb
 ```
 
-`pm2 restart aiworkdeck-website --update-env` 生效。不写这一行 = 地区闸不查国家，等同全部拒绝（默认）。
+`pm2 restart workdeck-intl --update-env（新加坡机，站点目录 /www/wwwroot/workdeck.ai/app）` 生效。不写这一行 = 地区闸不查国家，等同全部拒绝（默认）。
 
 首次放库与每月更新（在站点目录执行；脚本会下载本月文件，本月未发布时退回上月，校验能打开、是国家库、
 构建日期在 35 天内，再原子替换并把旧文件留成 `.prev`；失败时旧文件原样保留，退出码 1）：
@@ -1220,6 +1220,37 @@ cron（只挂在新加坡机，DB-IP 每月初发布，每天跑一次：已是�
 
 相关开关：`AI_CLOSED_WEIGHT_FAMILIES`（逗号分隔 anthropic,openai,google，默认全关）。两账号模式的
 `OPENROUTER_REGION_GATED_ACCOUNT` / `OPENROUTER_RETIRED_ONLY_USERS` 见 `doc/openrouter-account-rotation.md`。
+
+**OpenRouter 侧的闭源闸（按密钥、按家族放行）。** 桌面端拿用户子密钥直连 OpenRouter，OpenRouter 上唯一的拦截是工作区的
+model_availability 护栏。一个工作区**只能有一个**默认策略（再建一个默认会静默顶掉旧的），所以布置是：
+
+```bash
+# .env.local（只在新加坡机；三项缺一或格式不对 = 功能关闭，日志写一行）
+OPENROUTER_CLOSED_BLOCK_WORKSPACE_ID=<工作区 uuid>
+OPENROUTER_CLOSED_BLOCK_DEFAULT_POLICY_ID=<合并策略 uuid：同时挡三家，是工作区默认>
+# 按「被挡的家族集合」（排序后逗号连接）列出六个非默认策略
+OPENROUTER_CLOSED_BLOCK_POLICIES={"anthropic":"…","openai":"…","google":"…","anthropic,google":"…","anthropic,openai":"…","google,openai":"…"}
+```
+
+- 规则：被挡集合 B = 本次请求 `aiRegion` 里 `closedWeight` 不为 true 的家族（开关关着的家族也算被挡）。
+  B = 三家 → 密钥回到默认策略下；B = 空 → 密钥退出默认、不挂显式策略；其余 → 密钥挂 `POLICIES[B]` 这一条显式策略。
+- 何时同步：`/api/account/ai-key` 交出密钥前（签发与已有密钥两条路都走，同步做完才交）；桌面端定时读
+  `/api/account/ai-usage` 时在后台同步（不拖慢回包，同一密钥同一判定 10 分钟内不重查）。只管当前账号（`OPENROUTER_PROVISIONING_KEY`）
+  签出的密钥；两账号模式下旧账号的密钥不动。
+- 失败一律从严：放宽的一步失败 → 密钥保持原状（仍至少挡住 B），只写日志；收紧的一步失败、或 B 非空时读不到状态 →
+  这次不交密钥，返回桌面端已认得的临时故障 `502 upstream_failed`。日志只写策略名与错误类别，不写密钥、哈希、IP、国家。
+- **决不对非默认策略发 `assigned:false`**：OpenRouter 取消显式策略会恢复之前的退出状态，原本退出默认的密钥会变成全开。
+  从显式策略回到「全放行」的顺序是：先 `default assigned:true`（清掉显式与退出，全挡），重读，再 `default assigned:false`。
+- 每天的模型清单刷新：9.5 的成本台账 cron（`POST /api/admin/costs/refresh`）顺带跑，结果在其 JSON 的 `closedBlock` 字段。
+  从 OpenRouter 模型目录（`https://openrouter.ai/api/v1/models?output_modalities=all`，与站点已用的同一主机）取出
+  `<家族>/…` 与 `~<家族>/…`（含 `:batch` 之类变体，原样保留），默认策略补齐三家、每个子集策略补齐其家族的并集。
+  **只增不删**，目录为空或取不到就跳过并写日志，绝不发空清单；`is_workspace_default` 按读到的原值写回
+  （读到的状态与预期不符的策略不动、在结果里标 `skipped`）；从不发送 `api_key_hashes` / `opted_out_api_key_hashes`。
+- **警告**：合并策略必须一直是工作区默认，六个子集策略必须一直不是默认。在 OpenRouter 后台把任一子集策略设成默认，
+  会顶掉合并策略，所有未单独处理的密钥立刻失去闸门。
+- 回退：删掉上面三行环境变量，`pm2 restart workdeck-intl --update-env`。站点不再调用护栏接口；已经退出默认或挂了
+  子集策略的密钥保持当时状态，要全部收紧就在 OpenRouter 后台逐个把它们放回默认（或对每把密钥 `default assigned:true`）。
+- 验证：`npm run test:openrouter-closed-block`（假 OpenRouter，按上面的实测语义建模）。
 
 ### 9.5 两站都要挂的 cron
 

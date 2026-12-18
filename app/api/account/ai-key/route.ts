@@ -17,6 +17,7 @@ import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
 import { canCircleUserCallOverseasModel, getUserCircleFirm } from '@/lib/circle-firms';
 import { bqtLinkedLawyer } from '@/lib/bqt-member';
 import { aiRegion } from '@/lib/platform-ai/ai-region';
+import { ensureClosedBlock, noteClosedBlockChecked } from '@/lib/platform-ai/closed-block';
 import { accountOfRow, keyAccountFor, twoAccountMode } from '@/lib/openrouter-account-routing';
 import { queueKeyReplacement } from '@/lib/openrouter-keys';
 import { withQuotaLock } from '@/lib/ai-quota';
@@ -161,6 +162,9 @@ export async function POST(request: NextRequest) {
             }
             if (!(await stillSignedIn())) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
             if (wrongAccount(existing)) throw new Error('key_account_mismatch');
+            // item 302: the key's per-family guardrail must match this request's region before it is handed out
+            if (!(await ensureClosedBlock(existing.orKeyHash, region)).ok) throw new Error('closed_block_unconfirmed');
+            noteClosedBlockChecked(existing.orKeyHash, region);
             return NextResponse.json({ openrouterKey, provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', limitUsd: state.limitUsd, syncedAt, aiRegion: region });
         } catch {
             return NextResponse.json(
@@ -189,6 +193,9 @@ export async function POST(request: NextRequest) {
                 { status: 409 }
             );
         }
+        // item 302: a new key starts under the workspace default block; opt it out per family where this region allows
+        if (!(await ensureClosedBlock(row.orKeyHash, region)).ok) throw new Error('closed_block_unconfirmed');
+        noteClosedBlockChecked(row.orKeyHash, region);
         return NextResponse.json({
             provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1',
             openrouterKey: decryptKeyMaterial(row.encKey),
