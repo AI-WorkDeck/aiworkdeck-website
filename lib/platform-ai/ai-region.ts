@@ -9,12 +9,13 @@
  *   (b) the user's country, as observed by the server, is on that family's supported-country list.
  * CN, HK, MO and an unknown country are never on a list. When unsure, deny.
  *
- * The country comes only from a CDN/proxy country header. The site has no CDN in front of nginx today, so any such
- * header reaching the app could be written by the client. A header is therefore trusted only when the deployment
- * names it in `AI_REGION_COUNTRY_HEADERS` (and the proxy overwrites it on every request). Default: none trusted,
- * so the country is unknown and closed-weight models are denied. Nothing here is stored or logged.
+ * The country comes from the client IP the site already sees (nginx `X-Real-IP`, see lib/client-ip.ts), looked up in
+ * a local IP-to-country database (lib/platform-ai/geoip.ts). It is switched on only by `AI_REGION_COUNTRY_SOURCE=geoip`;
+ * by default no source is used, the country is unknown and closed-weight models are denied. No request header is ever
+ * trusted as a country. Nothing here is stored or logged.
  */
-import { GEO_COUNTRY_HEADERS } from '@/i18n-config';
+import { trustedClientIp } from '@/lib/client-ip';
+import { geoipCountry } from '@/lib/platform-ai/geoip';
 
 type Env = Record<string, string | undefined>;
 
@@ -31,7 +32,7 @@ const list = (codes: string) => codes.split(/[,\s]+/).filter(Boolean);
 /**
  * Supported-country lists, one per family. Source of truth; the desktop backend ships a copy as its offline default
  * (backend application.yml `ai.region.countries`), keep the two in step.
- * UA is left out of all three: each provider supports only part of Ukraine and a country header cannot tell which.
+ * UA is left out of all three: each provider supports only part of Ukraine and a country lookup cannot tell which.
  */
 export const SUPPORTED_COUNTRIES: Record<ClosedFamily, ReadonlySet<string>> = {
     // https://www.anthropic.com/supported-countries (fetched 2026-12-17, page "Effective Nov 12, 2026")
@@ -72,15 +73,10 @@ export function enabledFamilies(env: Env = process.env): Record<ClosedFamily, bo
     return { anthropic: on.has('anthropic'), openai: on.has('openai'), google: on.has('google') };
 }
 
-/** Country from the trusted header only (see the file comment); null when none is configured or present. */
-export function observedCountry(headers: Pick<Headers, 'get'>, env: Env = process.env): string | null {
-    const known = new Set<string>(GEO_COUNTRY_HEADERS);
-    const trusted = list(env.AI_REGION_COUNTRY_HEADERS ?? '').map(s => s.toLowerCase()).filter(h => known.has(h));
-    for (const name of trusted) {
-        const code = headers.get(name)?.trim().toUpperCase();
-        if (code && /^[A-Z]{2}$/.test(code) && code !== 'XX' && code !== 'T1') return code;
-    }
-    return null;
+/** Country of the requester (see the file comment); null when no source is configured or the lookup is unsure. */
+export function observedCountry(headers: Pick<Headers, 'get'>, env: Env = process.env, now = new Date()): string | null {
+    if ((env.AI_REGION_COUNTRY_SOURCE ?? '').trim().toLowerCase() !== 'geoip') return null;
+    return geoipCountry(trustedClientIp({ headers }), env, now);
 }
 
 export function countryAllowed(family: ClosedFamily, country: string | null): boolean {
@@ -97,7 +93,7 @@ export interface AiRegion {
 }
 
 export function aiRegion(headers: Pick<Headers, 'get'>, env: Env = process.env, now = new Date()): AiRegion {
-    const country = observedCountry(headers, env);
+    const country = observedCountry(headers, env, now);
     const enabled = enabledFamilies(env);
     const closedWeight = Object.fromEntries(CLOSED_FAMILIES.map(f => [f, enabled[f] && countryAllowed(f, country)])) as Record<ClosedFamily, boolean>;
     return { country, closedWeight, familiesEnabled: enabled, checkedAt: now.toISOString() };

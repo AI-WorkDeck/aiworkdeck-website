@@ -1,22 +1,31 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
- * Closed-weight model region rule (item 302): policy table + route tests with injected country headers.
+ * Closed-weight model region rule (item 302): policy table + route tests. The country comes from the client IP
+ * (nginx X-Real-IP) looked up in a local mmdb; the tests write a synthetic one (scripts/fixtures/mmdb-country-fixture).
  * Run in an empty directory: npm run test:ai-region
  */
 import fs from 'node:fs';
+import path from 'node:path';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { countryMmdb, FIXTURE_NETWORKS, fixtureIp } from './fixtures/mmdb-country-fixture';
 assert.ok(!fs.existsSync('data') && !fs.existsSync('package.json'), 'Use a fresh temporary cwd');
 Object.assign(process.env, { NEXT_PUBLIC_AWD_SITE: 'intl', AWD_KEY_ENCRYPTION_SECRET: 'synthetic-region-secret' });
-delete process.env.AI_CLOSED_WEIGHT_FAMILIES; delete process.env.AI_REGION_COUNTRY_HEADERS;
-fs.mkdirSync('data', { recursive: true }); fs.writeFileSync('data/users.json', '[]');
+for (const k of ['AI_CLOSED_WEIGHT_FAMILIES', 'AI_REGION_COUNTRY_SOURCE', 'AI_REGION_GEOIP_DB', 'AI_REGION_COUNTRY_HEADERS']) delete process.env[k];
+fs.mkdirSync('data/geoip', { recursive: true }); fs.writeFileSync('data/users.json', '[]');
+const DAY = 86_400_000;
+// the default database path (<cwd>/data/geoip/dbip-country-lite.mmdb), built ten days ago
+fs.writeFileSync('data/geoip/dbip-country-lite.mmdb', countryMmdb(FIXTURE_NETWORKS, new Date(Date.now() - 10 * DAY)));
 
 const R = await import('@/lib/platform-ai/ai-region');
+const G = await import('@/lib/platform-ai/geoip');
 let passed = 0;
 const check = async (name: string, fn: () => unknown) => { await fn(); passed++; console.log('  PASS', name); };
 const h = (o: Record<string, string | undefined>) => new Headers(Object.entries(o).filter((e): e is [string, string] => e[1] !== undefined));
-const ON = { AI_CLOSED_WEIGHT_FAMILIES: 'anthropic,openai,google', AI_REGION_COUNTRY_HEADERS: 'ali-cdn-real-country,cf-ipcountry' };
+/** Request headers as nginx sets them for a client in `country` (see fixtureIp). */
+const at = (country: string): Record<string, string> => ({ 'x-real-ip': fixtureIp(country) });
+const ON = { AI_CLOSED_WEIGHT_FAMILIES: 'anthropic,openai,google', AI_REGION_COUNTRY_SOURCE: 'geoip' };
 
 // ---------------- policy table ----------------
 await check('family detection covers ~ aliases; open-weight ids are not closed-weight', () => {
@@ -31,39 +40,86 @@ await check('family detection covers ~ aliases; open-weight ids are not closed-w
 await check('CN, HK and MO are never on any list, whatever the switch', () => {
     for (const f of R.CLOSED_FAMILIES) for (const c of ['CN', 'HK', 'MO']) {
         assert.equal(R.SUPPORTED_COUNTRIES[f].has(c), false, `${f} ${c}`);
-        assert.equal(R.aiRegion(h({ 'cf-ipcountry': c }), ON).closedWeight[f], false, `${f} ${c}`);
+        const r = R.aiRegion(h(at(c)), ON);
+        assert.equal(r.country, c);
+        assert.equal(r.closedWeight[f], false, `${f} ${c}`);
     }
 });
-await check('switch off (default): a supported country still gets no closed-weight model', () => {
-    const r = R.aiRegion(h({ 'cf-ipcountry': 'US' }), { AI_REGION_COUNTRY_HEADERS: 'cf-ipcountry' });
+await check('switch off (default): a US address still gets no closed-weight model', () => {
+    const r = R.aiRegion(h(at('US')), { AI_REGION_COUNTRY_SOURCE: 'geoip' });
     assert.equal(r.country, 'US');
     assert.deepEqual(r.closedWeight, { anthropic: false, openai: false, google: false });
     assert.deepEqual(r.familiesEnabled, { anthropic: false, openai: false, google: false });
     assert.equal(R.modelAllowed('anthropic/claude-sonnet-5.5', r), false);
     assert.equal(R.modelAllowed('deepseek/deepseek-v4-pro', r), true);
 });
-await check('switch on + supported country allows that family only; unsupported country denied', () => {
-    const us = R.aiRegion(h({ 'cf-ipcountry': 'us' }), { ...ON, AI_CLOSED_WEIGHT_FAMILIES: 'anthropic' });
+await check('switch on + US allows that family only; unsupported country denied', () => {
+    const us = R.aiRegion(h(at('US')), { ...ON, AI_CLOSED_WEIGHT_FAMILIES: 'anthropic' });
     assert.deepEqual(us.closedWeight, { anthropic: true, openai: false, google: false });
     assert.equal(R.modelAllowed('~anthropic/claude-sonnet-latest', us), true);
     assert.equal(R.modelAllowed('openai/gpt-5.6-terra', us), false);
-    const ru = R.aiRegion(h({ 'cf-ipcountry': 'RU' }), ON);
-    assert.deepEqual(ru.closedWeight, { anthropic: false, openai: false, google: false });
+    assert.deepEqual(R.aiRegion(h(at('RU')), ON).closedWeight, { anthropic: false, openai: false, google: false });
     // Google lists VE; Anthropic and OpenAI do not
-    assert.deepEqual(R.aiRegion(h({ 'cf-ipcountry': 'VE' }), ON).closedWeight, { anthropic: false, openai: false, google: true });
+    assert.deepEqual(R.aiRegion(h(at('VE')), ON).closedWeight, { anthropic: false, openai: false, google: true });
 });
-await check('missing / unknown / garbage header denies; UA (partial support) denies', () => {
-    for (const hs of [{}, { 'cf-ipcountry': 'XX' }, { 'cf-ipcountry': 'T1' }, { 'cf-ipcountry': 'USA' }, { 'cf-ipcountry': 'UA' }]) {
+await check('unknown address, no address, non-IP and UA (partial support) deny', () => {
+    for (const hs of [at('XX'), {}, { 'x-real-ip': 'not-an-ip' }, { 'x-real-ip': '2001:db8::1' }, at('UA')]) {
         const r = R.aiRegion(h(hs), ON);
         assert.deepEqual(r.closedWeight, { anthropic: false, openai: false, google: false }, JSON.stringify(hs));
     }
     assert.equal(R.aiRegion(h({}), ON).country, null);
 });
-await check('only headers the deployment names are trusted (default none)', () => {
-    assert.equal(R.observedCountry(h({ 'cf-ipcountry': 'US' }), {}), null);
-    assert.equal(R.observedCountry(h({ 'cf-ipcountry': 'US' }), { AI_REGION_COUNTRY_HEADERS: 'ali-cdn-real-country' }), null);
-    assert.equal(R.observedCountry(h({ 'x-evil': 'US' }), { AI_REGION_COUNTRY_HEADERS: 'x-evil' }), null);
-    assert.equal(R.observedCountry(h({ 'ali-cdn-real-country': 'SG', 'cf-ipcountry': 'US' }), ON), 'SG');
+await check('source off by default; no request header is ever trusted as a country', () => {
+    assert.equal(R.observedCountry(h(at('US')), {}), null);
+    assert.equal(R.observedCountry(h(at('US')), { AI_REGION_COUNTRY_SOURCE: 'header' }), null);
+    for (const name of ['cf-ipcountry', 'x-vercel-ip-country', 'cloudfront-viewer-country', 'ali-cdn-real-country', 'x-geo-country']) {
+        assert.equal(R.observedCountry(h({ [name]: 'US' }), { ...ON, AI_REGION_COUNTRY_HEADERS: name }), null, name);
+        assert.equal(R.observedCountry(h({ ...at('CN'), [name]: 'US' }), { ...ON, AI_REGION_COUNTRY_HEADERS: name }), 'CN', name);
+    }
+    // the client-written first X-Forwarded-For segment is ignored; nginx's X-Real-IP wins
+    assert.equal(R.observedCountry(h({ 'x-forwarded-for': `${fixtureIp('US')}, ${fixtureIp('CN')}` }), ON), 'CN');
+    assert.equal(R.observedCountry(h({ 'x-real-ip': `::ffff:${fixtureIp('US')}` }), ON), 'US');
+});
+await check('fail closed: missing, unreadable or >45-day-old database denies; 36-45 days still used but flagged', () => {
+    const file = (name: string) => path.resolve('data/geoip', name);
+    const env = (name: string) => ({ ...ON, AI_REGION_GEOIP_DB: file(name) });
+    assert.equal(R.aiRegion(h(at('US')), env('nope.mmdb')).country, null);
+    assert.equal(G.geoipStatus(env('nope.mmdb')).state, 'missing');
+    fs.writeFileSync(file('garbage.mmdb'), 'not a database');
+    assert.equal(R.aiRegion(h(at('US')), env('garbage.mmdb')).country, null);
+    fs.writeFileSync(file('old.mmdb'), countryMmdb(FIXTURE_NETWORKS, new Date(Date.now() - 46 * DAY)));
+    const old = R.aiRegion(h(at('US')), env('old.mmdb'));
+    assert.equal(old.country, null);
+    assert.deepEqual(old.closedWeight, { anthropic: false, openai: false, google: false });
+    assert.equal(G.geoipStatus(env('old.mmdb')).state, 'expired');
+    fs.writeFileSync(file('aging.mmdb'), countryMmdb(FIXTURE_NETWORKS, new Date(Date.now() - 40 * DAY)));
+    assert.equal(R.aiRegion(h(at('US')), env('aging.mmdb')).country, 'US');
+    assert.equal(G.geoipStatus(env('aging.mmdb')).state, 'stale');
+    assert.equal(G.geoipStatus(ON).state, 'ok');
+    // the 45-day limit is measured from the database build date, not the file time
+    const now = new Date(Date.now() + 36 * DAY);
+    assert.equal(R.aiRegion(h(at('US')), ON, now).country, null, 'built 10 days ago, checked 46 days after build');
+});
+await check('the IP address is never logged (also on the failure paths)', () => {
+    const lines: string[] = [];
+    const saved = { log: console.log, warn: console.warn, error: console.error, info: console.info, debug: console.debug };
+    for (const k of Object.keys(saved) as (keyof typeof saved)[]) console[k] = (...a: unknown[]) => { lines.push(a.map(String).join(' ')); };
+    try {
+        G.__resetGeoipForTests();
+        const ips = FIXTURE_NETWORKS.map(([, c]) => fixtureIp(c)).concat(fixtureIp('XX'));
+        for (const ip of ips) {
+            R.aiRegion(h({ 'x-real-ip': ip }), ON);
+            R.aiRegion(h({ 'x-real-ip': ip }), { ...ON, AI_REGION_GEOIP_DB: path.resolve('data/geoip/nope.mmdb') });
+            R.aiRegion(h({ 'x-real-ip': ip }), { ...ON, AI_REGION_GEOIP_DB: path.resolve('data/geoip/old.mmdb') });
+            R.aiRegion(h({ 'x-real-ip': ip }), { ...ON, AI_REGION_GEOIP_DB: path.resolve('data/geoip/aging.mmdb') });
+        }
+        assert.ok(lines.length > 0, 'the failure paths do log something about the database');
+        for (const ip of ips) assert.ok(!lines.some(l => l.includes(ip)), `logged ${ip}`);
+        assert.ok(!lines.some(l => /\b(US|CN|HK|JP)\b/.test(l)), 'no country in the log');
+    } finally {
+        Object.assign(console, saved);
+        G.__resetGeoipForTests();
+    }
 });
 
 // ---------------- routes ----------------
@@ -95,21 +151,21 @@ const call = (headers: Record<string, string>) => new NextRequest('http://localh
 const ids = async (headers: Record<string, string>) => (await (await modelsGET(call(headers))).json()).models.map((m: { id: string }) => m.id);
 
 try {
-    await check('/ai/v1/models: switch off hides every closed-weight model, even for a US header', async () => {
-        process.env.AI_REGION_COUNTRY_HEADERS = 'cf-ipcountry';
+    await check('/ai/v1/models: switch off hides every closed-weight model, even for a US address', async () => {
+        process.env.AI_REGION_COUNTRY_SOURCE = 'geoip';
         clearCatalogCache();
-        assert.deepEqual(await ids({ 'cf-ipcountry': 'US' }), ['deepseek/deepseek-v4-pro']);
-        const body = await (await modelsGET(call({ 'cf-ipcountry': 'US' }))).json();
+        assert.deepEqual(await ids(at('US')), ['deepseek/deepseek-v4-pro']);
+        const body = await (await modelsGET(call(at('US')))).json();
         assert.equal(body.aiRegion.country, 'US');
     });
     await check('/ai/v1/models: switch on — US sees the family (incl. ~ alias); HK, CN, no header do not', async () => {
         process.env.AI_CLOSED_WEIGHT_FAMILIES = 'anthropic';
-        assert.deepEqual(await ids({ 'cf-ipcountry': 'US' }), ['deepseek/deepseek-v4-pro', 'anthropic/claude-sonnet-5.5', '~anthropic/claude-sonnet-latest']);
-        for (const hs of [{ 'cf-ipcountry': 'HK' }, { 'cf-ipcountry': 'CN' }, { 'cf-ipcountry': 'MO' }, {}] as Record<string, string>[]) {
+        assert.deepEqual(await ids(at('US')), ['deepseek/deepseek-v4-pro', 'anthropic/claude-sonnet-5.5', '~anthropic/claude-sonnet-latest']);
+        for (const hs of [at('HK'), at('CN'), at('MO'), {}] as Record<string, string>[]) {
             assert.deepEqual(await ids(hs), ['deepseek/deepseek-v4-pro'], JSON.stringify(hs));
         }
-        // a header the deployment does not trust is ignored
-        assert.deepEqual(await ids({ 'x-vercel-ip-country': 'US' }), ['deepseek/deepseek-v4-pro']);
+        // a country header is never trusted
+        assert.deepEqual(await ids({ 'x-vercel-ip-country': 'US', 'cf-ipcountry': 'US' }), ['deepseek/deepseek-v4-pro']);
     });
     await check('intl default model is DeepSeek V4 Pro even when V4 Flash is listed first; the old rule only when Pro is missing', async () => {
         const m = (id: string, tools = true) => ({ id, supportsTools: tools }) as Parameters<typeof intlDefaultModel>[0][number];
@@ -120,7 +176,7 @@ try {
         try {
             catalogue = ['deepseek/deepseek-v4-flash', 'anthropic/claude-sonnet-5.5', 'deepseek/deepseek-v4-pro'];
             clearCatalogCache();
-            for (const hs of [{ 'cf-ipcountry': 'US' }, { 'cf-ipcountry': 'CN' }, {}] as Record<string, string>[]) {
+            for (const hs of [at('US'), at('CN'), {}] as Record<string, string>[]) {
                 assert.equal((await (await modelsGET(call(hs))).json()).defaultModel, 'deepseek/deepseek-v4-pro', JSON.stringify(hs));
             }
             catalogue = ['deepseek/deepseek-v4-flash', 'anthropic/claude-sonnet-5.5'];
@@ -134,7 +190,7 @@ try {
         const chat = (model: string, headers: Record<string, string>) => chatPOST(new Request('http://localhost/api/account/ai/v1/chat/completions', { method: 'POST',
             headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', 'x-request-id': randomUUID(), ...headers },
             body: JSON.stringify({ model, messages: [{ role: 'user', content: 'Hi' }], max_tokens: 10 }) }));
-        for (const [model, hs] of [['openai/gpt-5.6-terra', { 'cf-ipcountry': 'US' }], ['anthropic/claude-sonnet-5.5', { 'cf-ipcountry': 'HK' }], ['anthropic/claude-sonnet-5.5', {}]] as [string, Record<string, string>][]) {
+        for (const [model, hs] of [['openai/gpt-5.6-terra', at('US')], ['anthropic/claude-sonnet-5.5', at('HK')], ['anthropic/claude-sonnet-5.5', {}]] as [string, Record<string, string>][]) {
             const res = await chat(model, hs);
             assert.equal(res.status, 404, `${model} ${JSON.stringify(hs)}`);
             assert.equal((await res.json()).error.code, 'model_unavailable');
@@ -145,7 +201,7 @@ try {
             .run(userId, 'hash-r', 5, new Date().toISOString(), encryptKeyMaterial('sk-or-v1-region'));
         process.env.OPENROUTER_PROVISIONING_KEY = 'mgmt-region';
         mgmt.__setFetchForTests(async () => Response.json({ data: { hash: 'hash-r', limit: 5, usage: 1, disabled: false } }));
-        const res = await aiKeyPOST(new NextRequest('http://localhost/api/account/ai-key', { method: 'POST', body: '{}', headers: { authorization: `Bearer ${awdk}`, 'content-type': 'application/json', 'cf-ipcountry': 'JP' } }));
+        const res = await aiKeyPOST(new NextRequest('http://localhost/api/account/ai-key', { method: 'POST', body: '{}', headers: { authorization: `Bearer ${awdk}`, 'content-type': 'application/json', ...at('JP') } }));
         assert.equal(res.status, 200);
         const body = await res.json();
         assert.deepEqual(Object.keys(body).sort(), ['aiRegion', 'baseUrl', 'limitUsd', 'openrouterKey', 'provider', 'syncedAt']);
@@ -154,7 +210,7 @@ try {
         assert.deepEqual(body.aiRegion.closedWeight, { anthropic: true, openai: false, google: false });
         assert.deepEqual(body.aiRegion.familiesEnabled, { anthropic: true, openai: false, google: false });
         assert.ok(!Number.isNaN(Date.parse(body.aiRegion.checkedAt)));
-        const hk = await (await aiKeyPOST(new NextRequest('http://localhost/api/account/ai-key', { method: 'POST', body: '{}', headers: { authorization: `Bearer ${awdk}`, 'cf-ipcountry': 'HK' } }))).json();
+        const hk = await (await aiKeyPOST(new NextRequest('http://localhost/api/account/ai-key', { method: 'POST', body: '{}', headers: { authorization: `Bearer ${awdk}`, ...at('HK') } }))).json();
         assert.equal(hk.openrouterKey, 'sk-or-v1-region', 'HK users still get the intl key (open-weight models)');
         assert.deepEqual(hk.aiRegion.closedWeight, { anthropic: false, openai: false, google: false });
     });

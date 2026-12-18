@@ -2887,6 +2887,9 @@
     "joinText": "アプリ本体の改良、Skill やプラグインの公開ができます。貢献のマージや作品の公開後、お名前をここに掲載します。",
     "contributeCode": "コードに貢献",
     "submitSkill": "Skill を公開",
-    "submitPlugin": "プラグインを提出"
+    "submitPlugin": "プラグインを提出",
+    "dataCreditsTitle": "データの出典",
+    "ipGeolocationCredit": "IP geolocation by DB-IP",
+    "ipGeolocationLicence": "AI モデルの利用可能地域の判定には、CC BY 4.0 ライセンスの IP to Country Lite データベースを使用しています。"
   }
 }

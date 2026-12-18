@@ -2887,6 +2887,9 @@
     "joinText": "Modifica la aplicación o publica un Skill o plugin. Cuando se integre tu contribución o se publique tu obra, mostraremos tu nombre aquí.",
     "contributeCode": "Contribuir código",
     "submitSkill": "Publicar un Skill",
-    "submitPlugin": "Enviar un plugin"
+    "submitPlugin": "Enviar un plugin",
+    "dataCreditsTitle": "Créditos de datos",
+    "ipGeolocationCredit": "IP geolocation by DB-IP",
+    "ipGeolocationLicence": "La detección del país para los modelos de IA usa la base de datos IP to Country Lite, con licencia CC BY 4.0."
   }
 }

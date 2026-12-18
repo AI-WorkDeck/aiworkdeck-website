@@ -2887,6 +2887,9 @@
     "joinText": "عدّل التطبيق أو انشر Skill أو مكوّنًا إضافيًا. بعد دمج مساهمتك أو نشر عملك، سنعرض اسمك هنا.",
     "contributeCode": "المساهمة بالبرمجة",
     "submitSkill": "نشر Skill",
-    "submitPlugin": "إرسال مكوّن إضافي"
+    "submitPlugin": "إرسال مكوّن إضافي",
+    "dataCreditsTitle": "مصادر البيانات",
+    "ipGeolocationCredit": "IP geolocation by DB-IP",
+    "ipGeolocationLicence": "يستخدم تحديد البلد لنماذج الذكاء الاصطناعي قاعدة بيانات IP to Country Lite المرخّصة بموجب CC BY 4.0."
   }
 }

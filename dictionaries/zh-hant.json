@@ -2887,6 +2887,9 @@
     "joinText": "可以修改應用本身，也可以發佈一個 Skill 或外掛。貢獻被合併或作品發佈後，我們就會在這裡展示你的名字。",
     "contributeCode": "貢獻程式碼",
     "submitSkill": "發佈 Skill",
-    "submitPlugin": "提交外掛"
+    "submitPlugin": "提交外掛",
+    "dataCreditsTitle": "資料來源致謝",
+    "ipGeolocationCredit": "IP geolocation by DB-IP",
+    "ipGeolocationLicence": "AI 模型可用地區的判定使用 IP to Country Lite 資料庫，依 CC BY 4.0 授權使用。"
   }
 }
