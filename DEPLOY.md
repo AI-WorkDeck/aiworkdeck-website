@@ -1189,10 +1189,10 @@ Stripe 对同一笔支付会发多个事件且可乱序可重投，多个分支�
 ```bash
 # .env.local
 AI_REGION_COUNTRY_SOURCE=geoip
-# 可选：AI_REGION_GEOIP_DB=/www/wwwroot/www.workdeck.ai/new/data/geoip/dbip-country-lite.mmdb
+# 可选：AI_REGION_GEOIP_DB=/www/wwwroot/workdeck.ai/app/data/geoip/dbip-country-lite.mmdb
 ```
 
-`pm2 restart aiworkdeck-website --update-env` 生效。不写这一行 = 地区闸不查国家，等同全部拒绝（默认）。
+`pm2 restart workdeck-intl --update-env（新加坡机，站点目录 /www/wwwroot/workdeck.ai/app）` 生效。不写这一行 = 地区闸不查国家，等同全部拒绝（默认）。
 
 首次放库与每月更新（在站点目录执行；脚本会下载本月文件，本月未发布时退回上月，校验能打开、是国家库、
 构建日期在 35 天内，再原子替换并把旧文件留成 `.prev`；失败时旧文件原样保留，退出码 1）：
