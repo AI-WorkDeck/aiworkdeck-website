@@ -1170,6 +1170,29 @@ Stripe Dashboard 里 webhook 端点填 `https://www.workdeck.ai/api/payment/stri
 `payment_intent.succeeded` / `charge.succeeded` 写第二个入账分支——
 Stripe 对同一笔支付会发多个事件且可乱序可重投，多个分支各入账一次就是重复发 Credits。
 
+### 9.4.1 闭源模型的地区闸（item 302，仅国际站）
+
+国际站按访问国家决定闭源权重模型（Anthropic / OpenAI / Google）给不给，国家**只**来自 CDN 写入的国家头，
+官网不存 IP、不存国家。代码默认**一个头都不信任**（`AI_REGION_COUNTRY_HEADERS` 为空 = 所有人都当作国家未知，
+闭源模型一律不给），因为客户端可以自己带一个 `CF-IPCountry` 伪造国家。
+
+定好的信任头是 Cloudflare 的 `CF-IPCountry`。**只有在下面三条都落实并验证之后**，才在 `.env.local` 里写：
+
+```bash
+AI_REGION_COUNTRY_HEADERS=cf-ipcountry
+```
+
+1. Cloudflare 已接管 www.workdeck.ai 的流量（橙云），回源实测带有 `CF-IPCountry`。
+2. nginx 只接受来自 Cloudflare IP 段（https://www.cloudflare.com/ips/ ）的回源；对任何请求都先清掉客户端自带的
+   `CF-IPCountry`，只在来源属于 Cloudflare 段时才把 Cloudflare 给的值转给 Next（例如用 `geo` 判定来源段，
+   不在段内时 `proxy_set_header CF-IPCountry "";`）。
+3. 验证：从非 Cloudflare 地址直连源站、手工带 `CF-IPCountry: US`，`/api/account/ai/v1/models` 返回的
+   `aiRegion.country` 必须是 `null`；经 Cloudflare 访问时是真实国家。
+
+相关开关：`AI_CLOSED_WEIGHT_FAMILIES`（逗号分隔 anthropic,openai,google，默认全关）。两账号模式的
+`OPENROUTER_REGION_GATED_ACCOUNT` / `OPENROUTER_RETIRED_ONLY_USERS` 见 `doc/openrouter-account-rotation.md`；
+信任头未配置时，所有人都按国家未知处理，留在旧账号。
+
 ### 9.5 两站都要挂的 cron
 
 ```cron

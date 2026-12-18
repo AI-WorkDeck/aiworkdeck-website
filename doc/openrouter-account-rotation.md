@@ -42,7 +42,7 @@
 这一模式**不是**上面的整体轮换：新账号只发给能用闭源权重模型的地区，其余用户留在旧账号。
 
 - 开关：`OPENROUTER_REGION_GATED_ACCOUNT=1`，且 `OPENROUTER_PROVISIONING_KEY`（新账号）与 `OPENROUTER_PROVISIONING_KEY_RETIRED`（旧账号）都配置、指纹不同；任一条件不满足即按原来的单账号行为。**不要再跑上面的整体轮换步骤**，否则所有人都会被搬到新账号。
-- 国家来源：`AI_REGION_COUNTRY_HEADERS`（逗号分隔，只认 `lib/platform-ai/ai-region.ts` 里列出的 CDN 头名）。默认一个都不信任：没有 CDN/反代覆盖这些头之前，客户端可以伪造。打开前确认 nginx/CDN 会覆盖（不是透传）该头。
+- 国家来源：`AI_REGION_COUNTRY_HEADERS`，定为 `cf-ipcountry`，默认不信任任何头；何时打开见 DEPLOY.md 9.4.1（Cloudflare 上线并验证、nginx 只信 Cloudflare 段且覆盖客户端自带的头之后）。
 - 闭源家族开关：`AI_CLOSED_WEIGHT_FAMILIES`（anthropic,openai,google，默认全关）。新账号密钥只看国家是否在任一家族的支持表里，与开关无关。
 - 每种情形拿到哪把密钥（`app/api/account/ai-key/route.ts` + `lib/openrouter-account-routing.ts`）：
   - 支持的国家：已有新账号密钥 → 原样返回；持旧账号密钥 → 旧钥排队停用并结算，新账号签一把返回；没有密钥 → 新账号签一把。
