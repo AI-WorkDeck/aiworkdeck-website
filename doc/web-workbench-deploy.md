@@ -23,7 +23,7 @@ npm run build
 
 `build:web` 只构建独立工作台和 vendored 编辑器。根 `build` 仍只构建 Next；`prebuild` 只执行 `web-assert-release.mjs` 门禁，未设置 `AWD_WEB_RELEASE_SHA` 时无操作。不得在 `prebuild` 将线上 `public/web` 边删边重建。`web-workbench/source-manifest.json` 固定来源版本及源码哈希，`asset-manifest.json` 固定引擎、字体、大小和 SHA-256。下载的压缩 wasm/data 保持原字节。任何不匹配均失败；不得降级到 `latest`、外域运行时引擎或忽略校验。离线输入可用 `AWD_EDITOR_ASSETS_DIR`，仍执行同样校验。
 
-CI 用 `release-manifest.json` 记录提交、Node 版本、引擎版本及每个文件的 SHA-256；再打包 `web-workbench.tar.gz` 并生成整体摘要。Actions artifact 名为 `web-workbench-<commit>`，保留 30 天。其定位是本次发布的传输与审查凭证，不承诺永久下载地址。源码及锁文件保留在 Git；已发布完整目录保留在服务器 `.web-releases/<commit>-<archive hash prefix>/`。保留 `LICENSE`、`UPSTREAM.md`、来源清单与依赖版权告示，不将客户文件、账号状态或供应商密钥打进产物。
+CI 用 `release-manifest.json` 记录提交、Node 版本、引擎版本及每个文件的 SHA-256；再打包 `web-workbench.tar.gz` 并生成整体摘要。Actions artifact 名为 `web-workbench-<commit>`，保留 30 天。其定位是本次发布的传输与审查凭证，不承诺永久下载地址。源码及锁文件保留在 Git；已发布完整目录保留在服务器 `.web-releases/<commit>-<archive hash prefix>/`。安装器每次安装成功后清理旧目录：保留 `public/web` 指向的线上版本、`.web-previous` 指向的上一版和按修改时间最新的 3 份，其余删除；只删名字形如 `<commit>-<archive hash prefix>` 的真实目录，不碰 `web-ai-flags/`，清理失败只告警、不影响部署。保留 `LICENSE`、`UPSTREAM.md`、来源清单与依赖版权告示，不将客户文件、账号状态或供应商密钥打进产物。
 
 ## 必须验收的运行条件
 

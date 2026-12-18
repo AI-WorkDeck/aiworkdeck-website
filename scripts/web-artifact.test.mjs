@@ -49,6 +49,7 @@ test('artifact verification rejects corruption and installer preserves old hashe
     assert.equal(await fs.readFile(path.join(root,'public/web/assets/old-aaa.js'),'utf8'),'bundle-old-aaa.js');
     assert.equal(await fs.readFile(path.join(root,'public/web/assets/new-bbb.js'),'utf8'),'bundle-new-bbb.js');
     assert.equal(await fs.realpath(path.join(root,'.web-previous')),oldTarget);
+    assert.doesNotMatch(result.stderr,/WARN/,'prune must run cleanly on a normal install');
     const retry=path.join(root,'retry'); await makeArtifact(retry,'new-bbb.js');
     result=execute('web-install-artifact.mjs',[retry,revision+'-'+'b'.repeat(16),revision],root);
     assert.equal(result.status,0,result.stderr);
