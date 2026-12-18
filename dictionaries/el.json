@@ -2887,6 +2887,9 @@
     "joinText": "Τροποποιήστε την ίδια την εφαρμογή ή δημοσιεύστε ένα Skill ή plugin. Όταν ενσωματωθεί η συνεισφορά σας ή δημοσιευτεί το έργο σας, θα παρουσιάσουμε το όνομά σας εδώ.",
     "contributeCode": "Συνεισφέρετε κώδικα",
     "submitSkill": "Δημοσιεύστε ένα Skill",
-    "submitPlugin": "Υποβάλετε ένα plugin"
+    "submitPlugin": "Υποβάλετε ένα plugin",
+    "dataCreditsTitle": "Πηγές δεδομένων",
+    "ipGeolocationCredit": "IP geolocation by DB-IP",
+    "ipGeolocationLicence": "Ο προσδιορισμός χώρας για τα μοντέλα AI χρησιμοποιεί τη βάση δεδομένων IP to Country Lite, με άδεια CC BY 4.0."
   }
 }

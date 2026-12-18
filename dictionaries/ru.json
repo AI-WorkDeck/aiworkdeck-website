@@ -2887,6 +2887,9 @@
     "joinText": "Изменяйте приложение или публикуйте Skill и плагины. После принятия вклада или публикации работы мы покажем здесь ваше имя.",
     "contributeCode": "Внести вклад в код",
     "submitSkill": "Опубликовать Skill",
-    "submitPlugin": "Отправить плагин"
+    "submitPlugin": "Отправить плагин",
+    "dataCreditsTitle": "Источники данных",
+    "ipGeolocationCredit": "IP geolocation by DB-IP",
+    "ipGeolocationLicence": "Для определения страны для моделей ИИ используется база данных IP to Country Lite под лицензией CC BY 4.0."
   }
 }

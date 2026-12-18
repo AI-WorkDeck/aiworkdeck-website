@@ -2887,6 +2887,9 @@
     "joinText": "คุณสามารถปรับปรุงแอปหรือเผยแพร่ Skill หรือปลั๊กอิน เมื่อการมีส่วนร่วมถูกรวมหรือผลงานเผยแพร่แล้ว เราจะแสดงชื่อของคุณที่นี่",
     "contributeCode": "มีส่วนร่วมด้านโค้ด",
     "submitSkill": "เผยแพร่ Skill",
-    "submitPlugin": "ส่งปลั๊กอิน"
+    "submitPlugin": "ส่งปลั๊กอิน",
+    "dataCreditsTitle": "แหล่งข้อมูล",
+    "ipGeolocationCredit": "IP geolocation by DB-IP",
+    "ipGeolocationLicence": "การระบุประเทศสำหรับโมเดล AI ใช้ฐานข้อมูล IP to Country Lite ภายใต้สัญญาอนุญาต CC BY 4.0"
   }
 }

@@ -2887,6 +2887,9 @@
     "joinText": "Verbessere die App oder veröffentliche einen Skill oder ein Plugin. Nach Übernahme oder Veröffentlichung zeigen wir deinen Namen hier.",
     "contributeCode": "Code beisteuern",
     "submitSkill": "Skill veröffentlichen",
-    "submitPlugin": "Plugin einreichen"
+    "submitPlugin": "Plugin einreichen",
+    "dataCreditsTitle": "Datenquellen",
+    "ipGeolocationCredit": "IP geolocation by DB-IP",
+    "ipGeolocationLicence": "Die Länderzuordnung für KI-Modelle nutzt die Datenbank IP to Country Lite, lizenziert unter CC BY 4.0."
   }
 }

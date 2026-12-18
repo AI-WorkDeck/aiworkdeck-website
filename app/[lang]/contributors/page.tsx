@@ -11,6 +11,7 @@ import { Avatar } from '@/components/user/Avatar';
 import { pageAlternates } from '@/lib/page-metadata';
 import { REPO_URL } from '@/lib/structured-data';
 import { plural } from '@/lib/plural';
+import { siteConfig } from '@/lib/site-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -139,6 +140,20 @@ export default async function ContributorsPage({ params }: { params: Promise<{ l
             </Link>
           </div>
         </section>
+
+        {/* Intl only: the AI model region check looks the country up in DB-IP's free database (CC BY 4.0, item 302). */}
+        {siteConfig.id === 'intl' && (
+          <section aria-labelledby="data-credits" className="mt-10 max-w-3xl text-sm leading-relaxed text-neutral-gray-medium">
+            <h2 id="data-credits" className="text-base font-semibold text-neutral-dark-bg">{t.dataCreditsTitle}</h2>
+            <p className="mt-2">
+              <a href="https://db-ip.com" target="_blank" rel="noopener noreferrer" className="font-medium text-king-forest underline underline-offset-4">
+                {t.ipGeolocationCredit}
+              </a>
+              {' · '}
+              {t.ipGeolocationLicence}
+            </p>
+          </section>
+        )}
       </div>
     </div>
   );

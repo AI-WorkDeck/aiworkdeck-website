@@ -1172,26 +1172,54 @@ Stripe 对同一笔支付会发多个事件且可乱序可重投，多个分支�
 
 ### 9.4.1 闭源模型的地区闸（item 302，仅国际站）
 
-国际站按访问国家决定闭源权重模型（Anthropic / OpenAI / Google）给不给，国家**只**来自 CDN 写入的国家头，
-官网不存 IP、不存国家。代码默认**一个头都不信任**（`AI_REGION_COUNTRY_HEADERS` 为空 = 所有人都当作国家未知，
-闭源模型一律不给），因为客户端可以自己带一个 `CF-IPCountry` 伪造国家。
+国际站按访问者所在国家决定闭源权重模型（Anthropic / OpenAI / Google）给不给。国家由服务器用客户端 IP
+（nginx 设置的 `X-Real-IP`，见 `lib/client-ip.ts`）在**本机**的 IP 库里查出，查询不出服务器、不存 IP、
+不存国家、日志里不写 IP。**不信任任何国家请求头**（`CF-IPCountry` 之类客户端都能伪造）。
 
-定好的信任头是 Cloudflare 的 `CF-IPCountry`。**只有在下面三条都落实并验证之后**，才在 `.env.local` 里写：
+- IP 库：DB-IP「IP to Country Lite」（CC BY 4.0，https://db-ip.com/db/download/ip-to-country-lite ，免账号，每月更新的 mmdb）。
+  署名「IP geolocation by DB-IP」在国际站 `/contributors` 页底部（`siteConfig.id === 'intl'` 时显示）。
+- 读库：`mmdb-lib`（MIT，纯 JS，无依赖）。代码 `lib/platform-ai/geoip.ts`。
+- 位置：仓库与构建之外，默认 `<站点目录>/data/geoip/dbip-country-lite.mmdb`（`data/` 已在 .gitignore），
+  可用 `AI_REGION_GEOIP_DB=<绝对路径>` 改。换文件不用重启（按文件时间与大小自动重新打开）。
+- **失败一律拒绝**：库不存在、读不出、构建日期（mmdb 元数据 `build_epoch`）超过 45 天、IP 不合法或查不到，
+  都按国家未知处理 → 没有闭源模型、走开放权重路径，两账号模式下留在旧账号。
+
+开启（库已就位、`--check` 通过之后）：
 
 ```bash
-AI_REGION_COUNTRY_HEADERS=cf-ipcountry
+# .env.local
+AI_REGION_COUNTRY_SOURCE=geoip
+# 可选：AI_REGION_GEOIP_DB=/www/wwwroot/www.workdeck.ai/new/data/geoip/dbip-country-lite.mmdb
 ```
 
-1. Cloudflare 已接管 www.workdeck.ai 的流量（橙云），回源实测带有 `CF-IPCountry`。
-2. nginx 只接受来自 Cloudflare IP 段（https://www.cloudflare.com/ips/ ）的回源；对任何请求都先清掉客户端自带的
-   `CF-IPCountry`，只在来源属于 Cloudflare 段时才把 Cloudflare 给的值转给 Next（例如用 `geo` 判定来源段，
-   不在段内时 `proxy_set_header CF-IPCountry "";`）。
-3. 验证：从非 Cloudflare 地址直连源站、手工带 `CF-IPCountry: US`，`/api/account/ai/v1/models` 返回的
-   `aiRegion.country` 必须是 `null`；经 Cloudflare 访问时是真实国家。
+`pm2 restart aiworkdeck-website --update-env` 生效。不写这一行 = 地区闸不查国家，等同全部拒绝（默认）。
+
+首次放库与每月更新（在站点目录执行；脚本会下载本月文件，本月未发布时退回上月，校验能打开、是国家库、
+构建日期在 35 天内，再原子替换并把旧文件留成 `.prev`；失败时旧文件原样保留，退出码 1）：
+
+```bash
+cd <站点目录> && node scripts/update-geoip-db.mjs          # 首次 / 手动更新
+cd <站点目录> && node scripts/update-geoip-db.mjs --check  # 查年龄：超过 35 天或缺失退出码 2
+```
+
+cron（只挂在新加坡机，DB-IP 每月初发布，每天跑一次：已是本月的文件就什么也不做）：
+
+```cron
+# GeoIP 库每日检查更新（item 302）
+20 2 * * * cd <站点目录> && /usr/bin/node scripts/update-geoip-db.mjs >> /var/log/awd-geoip-update.log 2>&1
+```
+
+**过期告警**（超过 35 天或缺失）：
+1. 复用 9.5 的成本台账 cron（`POST /api/admin/costs/refresh`，每天 8:30）：`AI_REGION_COUNTRY_SOURCE=geoip` 时
+   它会检查库的年龄，超过 35 天或缺失就用成本预警同一通道（Resend，`AWD_COST_ALERT_EMAIL` / `AWD_MAIL_RESEND_KEY` /
+   `AWD_MAIL_FROM`）给维护者发信，72 小时内不重发；结果也写在该 cron 的 JSON 里，即 `/var/log/awd-cost-refresh.log`
+   的 `geoip` 字段（`alarm: true` 即告警）。没配邮件时只有日志。
+2. 站点进程在库超过 35 天后每天在 `pm2 logs` 里写一行 `[ai-region] GeoIP database is N days old`；超过 45 天
+   该行写明「not used, closed-weight models are denied」。
+3. 更新脚本失败的原因在 `/var/log/awd-geoip-update.log`（只写文件与日期，不写 IP）。
 
 相关开关：`AI_CLOSED_WEIGHT_FAMILIES`（逗号分隔 anthropic,openai,google，默认全关）。两账号模式的
-`OPENROUTER_REGION_GATED_ACCOUNT` / `OPENROUTER_RETIRED_ONLY_USERS` 见 `doc/openrouter-account-rotation.md`；
-信任头未配置时，所有人都按国家未知处理，留在旧账号。
+`OPENROUTER_REGION_GATED_ACCOUNT` / `OPENROUTER_RETIRED_ONLY_USERS` 见 `doc/openrouter-account-rotation.md`。
 
 ### 9.5 两站都要挂的 cron
 

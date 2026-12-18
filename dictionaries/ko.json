@@ -2887,6 +2887,9 @@
     "joinText": "앱 자체를 수정하거나 Skill이나 플러그인을 게시할 수 있습니다. 기여가 병합되거나 작품이 게시되면 이곳에 이름을 표시합니다.",
     "contributeCode": "코드 기여하기",
     "submitSkill": "Skill 게시하기",
-    "submitPlugin": "플러그인 제출하기"
+    "submitPlugin": "플러그인 제출하기",
+    "dataCreditsTitle": "데이터 출처",
+    "ipGeolocationCredit": "IP geolocation by DB-IP",
+    "ipGeolocationLicence": "AI 모델 이용 가능 지역 판단에는 CC BY 4.0 라이선스의 IP to Country Lite 데이터베이스를 사용합니다."
   }
 }

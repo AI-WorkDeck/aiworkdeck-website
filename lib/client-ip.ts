@@ -12,7 +12,7 @@
  *
  * 取法：`X-Real-IP`；没有时取 XFF 最后一段；都没有（本地开发直连）回空串。
  */
-export function trustedClientIp(request: Request): string {
+export function trustedClientIp(request: { headers: Pick<Headers, 'get'> }): string {
     const real = request.headers.get('x-real-ip')?.trim();
     if (real) return real;
     const parts = (request.headers.get('x-forwarded-for') ?? '').split(',').map(p => p.trim()).filter(Boolean);

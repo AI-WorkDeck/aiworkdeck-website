@@ -2889,6 +2889,9 @@
     "joinText": "可以修改应用本身，也可以发布一个 Skill 或插件。贡献被合并或作品发布后，我们就会在这里展示你的名字。",
     "contributeCode": "贡献代码",
     "submitSkill": "发布 Skill",
-    "submitPlugin": "提交插件"
+    "submitPlugin": "提交插件",
+    "dataCreditsTitle": "数据来源致谢",
+    "ipGeolocationCredit": "IP geolocation by DB-IP",
+    "ipGeolocationLicence": "AI 模型可用地区的判定使用 IP to Country Lite 数据库，按 CC BY 4.0 许可使用。"
   }
 }

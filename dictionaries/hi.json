@@ -2887,6 +2887,9 @@
     "joinText": "ऐप में सीधे बदलाव करें या कोई Skill या प्लगइन प्रकाशित करें। आपका योगदान मर्ज होने या आपका कार्य प्रकाशित होने पर हम आपका नाम यहाँ प्रदर्शित करेंगे।",
     "contributeCode": "कोड में योगदान दें",
     "submitSkill": "Skill प्रकाशित करें",
-    "submitPlugin": "प्लगइन सबमिट करें"
+    "submitPlugin": "प्लगइन सबमिट करें",
+    "dataCreditsTitle": "डेटा स्रोत",
+    "ipGeolocationCredit": "IP geolocation by DB-IP",
+    "ipGeolocationLicence": "AI मॉडल के लिए देश की पहचान IP to Country Lite डेटाबेस से की जाती है, जो CC BY 4.0 लाइसेंस के अंतर्गत है।"
   }
 }

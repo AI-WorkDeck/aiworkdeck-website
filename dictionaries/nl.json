@@ -2887,6 +2887,9 @@
     "joinText": "Pas de app aan of publiceer een Skill of plugin. Na samenvoeging of publicatie tonen we je naam hier.",
     "contributeCode": "Draag code bij",
     "submitSkill": "Publiceer een Skill",
-    "submitPlugin": "Dien een plugin in"
+    "submitPlugin": "Dien een plugin in",
+    "dataCreditsTitle": "Gegevensbronnen",
+    "ipGeolocationCredit": "IP geolocation by DB-IP",
+    "ipGeolocationLicence": "De landbepaling voor AI-modellen gebruikt de database IP to Country Lite, gelicentieerd onder CC BY 4.0."
   }
 }

@@ -2887,6 +2887,9 @@
     "joinText": "Uygulamanın kendisini değiştirin veya bir Skill ya da eklenti yayımlayın. Katkınız birleştirildiğinde ya da eseriniz yayımlandığında adınızı burada göstereceğiz.",
     "contributeCode": "Koda katkıda bulunun",
     "submitSkill": "Skill yayımlayın",
-    "submitPlugin": "Eklenti gönderin"
+    "submitPlugin": "Eklenti gönderin",
+    "dataCreditsTitle": "Veri kaynakları",
+    "ipGeolocationCredit": "IP geolocation by DB-IP",
+    "ipGeolocationLicence": "Yapay zekâ modelleri için ülke tespiti, CC BY 4.0 lisanslı IP to Country Lite veritabanını kullanır."
   }
 }

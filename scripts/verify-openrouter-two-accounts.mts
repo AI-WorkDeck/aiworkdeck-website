@@ -8,14 +8,18 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { countryMmdb, FIXTURE_NETWORKS, fixtureIp } from './fixtures/mmdb-country-fixture';
 assert.ok(!fs.existsSync('data') && !fs.existsSync('package.json'), 'Use a fresh temporary cwd');
 Object.assign(process.env, {
     NEXT_PUBLIC_AWD_SITE: 'intl', AWD_KEY_ENCRYPTION_SECRET: 'synthetic-two-accounts',
     OPENROUTER_PROVISIONING_KEY: 'mgmt-NEW-synthetic', OPENROUTER_PROVISIONING_KEY_RETIRED: 'mgmt-OLD-synthetic',
-    AI_REGION_COUNTRY_HEADERS: 'cf-ipcountry', OPENROUTER_REGION_GATED_ACCOUNT: '1',
+    AI_REGION_COUNTRY_SOURCE: 'geoip', OPENROUTER_REGION_GATED_ACCOUNT: '1',
 });
-delete process.env.AI_CLOSED_WEIGHT_FAMILIES;
-fs.mkdirSync('data', { recursive: true }); fs.writeFileSync('data/users.json', '[]');
+delete process.env.AI_CLOSED_WEIGHT_FAMILIES; delete process.env.AI_REGION_GEOIP_DB; delete process.env.AI_REGION_COUNTRY_HEADERS;
+fs.mkdirSync('data/geoip', { recursive: true }); fs.writeFileSync('data/users.json', '[]');
+// synthetic country database at the default path, built a week ago (country comes from nginx's X-Real-IP)
+fs.writeFileSync('data/geoip/dbip-country-lite.mmdb', countryMmdb(FIXTURE_NETWORKS, new Date(Date.now() - 7 * 86_400_000)));
+const at = (country: string): Record<string, string> => ({ 'x-real-ip': fixtureIp(country) });
 
 const { withTransaction, getDb } = await import('@/lib/db');
 const { grantCredits, getBalance } = await import('@/lib/credits');
@@ -79,16 +83,16 @@ const accountOfPlaintext = (k: string) => [...remote.values()].find(r => r.plain
 
 await check('supported country (US) → a key minted on the new account', async () => {
     const u = user();
-    const r = await askKey(u, { 'cf-ipcountry': 'US' });
+    const r = await askKey(u, at('US'));
     assert.equal(r.status, 200);
     assert.equal(accountOfPlaintext(r.body.openrouterKey), 'NEW');
     assert.equal(getActiveKeyRow(u.id)?.mgmtAccount, mgmt.currentMgmtAccount());
 });
 
-await check('CN, HK, MO, unknown and missing header → never a new-account key', async () => {
+await check('CN, HK, MO, unknown and missing address → never a new-account key', async () => {
     const before = created.NEW;
-    for (const headers of [{ 'cf-ipcountry': 'CN' }, { 'cf-ipcountry': 'HK' }, { 'cf-ipcountry': 'MO' }, { 'cf-ipcountry': 'XX' }, {},
-        { 'x-vercel-ip-country': 'US' } /* untrusted header */] as Record<string, string>[]) {
+    for (const headers of [at('CN'), at('HK'), at('MO'), at('XX'), {},
+        { 'cf-ipcountry': 'US', 'x-vercel-ip-country': 'US' } /* country headers are never trusted */] as Record<string, string>[]) {
         const u = user();
         const r = await askKey(u, headers);
         assert.equal(r.status, 200, JSON.stringify(headers));
@@ -97,11 +101,11 @@ await check('CN, HK, MO, unknown and missing header → never a new-account key'
     assert.equal(created.NEW, before, 'no new-account mint');
 });
 
-await check('Beijing QA machine (CN header) asking repeatedly never gets a new-account key', async () => {
+await check('Beijing QA machine (CN address) asking repeatedly never gets a new-account key', async () => {
     const qa = user();
     const before = created.NEW;
     for (let i = 0; i < 3; i++) {
-        const r = await askKey(qa, { 'cf-ipcountry': 'CN' });
+        const r = await askKey(qa, at('CN'));
         assert.equal(accountOfPlaintext(r.body.openrouterKey), 'OLD');
     }
     assert.equal(created.NEW, before);
@@ -111,20 +115,20 @@ await check('eval-ci / QA accounts pinned with OPENROUTER_RETIRED_ONLY_USERS sta
     const ci = user();
     process.env.OPENROUTER_RETIRED_ONLY_USERS = `someone-else,${ci.id}`;
     try {
-        const r = await askKey(ci, { 'cf-ipcountry': 'US' });
+        const r = await askKey(ci, at('US'));
         assert.equal(accountOfPlaintext(r.body.openrouterKey), 'OLD');
     } finally { delete process.env.OPENROUTER_RETIRED_ONLY_USERS; }
 });
 
 await check('a user with a new-account key who shows up from a denied country is not handed it; allowance carries over', async () => {
     const u = user(10_000);
-    const us = await askKey(u, { 'cf-ipcountry': 'US' });
+    const us = await askKey(u, at('US'));
     const newKey = us.body.openrouterKey as string;
     assert.equal(accountOfPlaintext(newKey), 'NEW');
     const newRemote = [...remote.values()].find(r => r.plaintext === newKey)!;
     newRemote.usage = 2.5; // spent on the new account
     const startCredits = getBalance(u.id);
-    const hk = await askKey(u, { 'cf-ipcountry': 'HK' });
+    const hk = await askKey(u, at('HK'));
     assert.equal(hk.status, 200);
     assert.notEqual(hk.body.openrouterKey, newKey, 'the new-account key is not handed out');
     assert.equal(accountOfPlaintext(hk.body.openrouterKey), 'OLD');
@@ -136,7 +140,7 @@ await check('a user with a new-account key who shows up from a denied country is
     assert.ok(Math.abs((newRemote.limit - newRemote.usage) - oldRemote.limit) < 0.02,
         `remaining ${newRemote.limit - newRemote.usage} vs new limit ${oldRemote.limit}`);
     // and back again from the US: a fresh new-account key, the old one disabled
-    const back = await askKey(u, { 'cf-ipcountry': 'US' });
+    const back = await askKey(u, at('US'));
     assert.equal(accountOfPlaintext(back.body.openrouterKey), 'NEW');
     assert.notEqual(back.body.openrouterKey, newKey);
     assert.equal(oldRemote.disabled, true);
@@ -153,7 +157,7 @@ await check('background syncs (account page, reconcile) mint on the old account 
 
 await check('migration dry run: per-user and total before/after, balance conserved, nothing written, no OpenRouter call', async () => {
     const a = user(5_000), b = user(12_345);
-    await askKey(a, { 'cf-ipcountry': 'CN' });
+    await askKey(a, at('CN'));
     await askKey(b, {});
     const calls = { n: 0 };
     mgmt.__setFetchForTests(async () => { calls.n++; throw new Error('dry run must not call OpenRouter'); });

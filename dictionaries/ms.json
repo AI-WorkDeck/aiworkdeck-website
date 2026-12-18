@@ -2887,6 +2887,9 @@
     "joinText": "Ubah suai aplikasi itu sendiri atau terbitkan Skill atau pemalam. Setelah sumbangan anda digabungkan atau karya anda diterbitkan, kami akan memaparkan nama anda di sini.",
     "contributeCode": "Sumbang kod",
     "submitSkill": "Terbitkan Skill",
-    "submitPlugin": "Hantar pemalam"
+    "submitPlugin": "Hantar pemalam",
+    "dataCreditsTitle": "Kredit data",
+    "ipGeolocationCredit": "IP geolocation by DB-IP",
+    "ipGeolocationLicence": "Penentuan negara untuk model AI menggunakan pangkalan data IP to Country Lite, dilesenkan di bawah CC BY 4.0."
   }
 }

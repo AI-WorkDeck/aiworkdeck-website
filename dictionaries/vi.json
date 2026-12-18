@@ -2887,6 +2887,9 @@
     "joinText": "Hãy sửa đổi ứng dụng hoặc xuất bản một Skill hay plugin. Khi đóng góp được hợp nhất hoặc tác phẩm được xuất bản, chúng tôi sẽ giới thiệu tên bạn tại đây.",
     "contributeCode": "Đóng góp mã",
     "submitSkill": "Xuất bản Skill",
-    "submitPlugin": "Gửi plugin"
+    "submitPlugin": "Gửi plugin",
+    "dataCreditsTitle": "Nguồn dữ liệu",
+    "ipGeolocationCredit": "IP geolocation by DB-IP",
+    "ipGeolocationLicence": "Việc xác định quốc gia cho các mô hình AI sử dụng cơ sở dữ liệu IP to Country Lite, theo giấy phép CC BY 4.0."
   }
 }
