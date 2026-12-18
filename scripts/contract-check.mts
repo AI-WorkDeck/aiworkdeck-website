@@ -364,7 +364,8 @@ if ((await import('@/lib/site-config')).SITE_ID === 'intl') {
   const res = await aiKeyPOST(jsonReq('http://localhost/api/account/ai-key', awdk, {}));
   assert.strictEqual(res.status, 200);
   const body = await res.json();
-  assertKeys(body, ['openrouterKey', 'limitUsd', 'provider', 'baseUrl', 'syncedAt'], 'ai-key');
+  assertKeys(body, ['openrouterKey', 'limitUsd', 'provider', 'baseUrl', 'syncedAt', 'aiRegion'], 'ai-key');
+  assertKeys(body.aiRegion, ['country', 'closedWeight', 'familiesEnabled', 'checkedAt'], 'ai-key.aiRegion');
   assertType(body.openrouterKey, 'string', 'ai-key.openrouterKey');
   assertType(body.limitUsd, 'number', 'ai-key.limitUsd');
   assert.strictEqual(body.openrouterKey, 'sk-or-v1-contract-check');

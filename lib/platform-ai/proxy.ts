@@ -10,6 +10,7 @@ import { pickLangText, resolveRequestLocale } from '../api-locale';
 import { canCircleUserCallOverseasModel } from '../circle-firms';
 import { getAiConfig } from '../ai-config';
 import { bqtLinkedLawyer } from '../bqt-member';
+import { aiRegion, modelAllowed } from './ai-region';
 type Obj=Record<string,any>;
 export class AiGatewayError extends Error { constructor(public code:string,public status=400){super(code);} }
 const errors:Record<string,[string,string]>={
@@ -141,7 +142,8 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
   }
   const catalog=await platformModels(fetcher);
   const model=catalog.find(m=>m.id===requestedModelId)||(useDedicatedDeepseek?catalog.find(m=>m.id===(mapToDeepSeekUpstreamModel(requestedModelId)==='deepseek-reasoner'?'deepseek/deepseek-reasoner':'deepseek/deepseek-chat')):undefined);
-  if(!model)throw new AiGatewayError('model_unavailable',404);
+  // intl: the region rule (item 302) also gates the call itself, not only the listing
+  if(!model||!isBailian&&!modelAllowed(model.id,aiRegion(request.headers)))throw new AiGatewayError('model_unavailable',404);
   const input=validateChat({...raw,model:model.id},model);
   const id=request.headers.get('x-request-id')||randomUUID();
   if(!/^[A-Za-z0-9_-]{8,128}$/.test(id))throw new AiGatewayError('invalid_request');

@@ -246,6 +246,7 @@ trialStartedAt, trialEndsAt, region, serverTime`（字段集由 `scripts/verify-
 | openrouterKey | string | provisioned OpenRouter runtime key 明文 |
 | limitUsd | number | 该 key 当前累计额度上限（美元） |
 | syncedAt | string | 2026-12-08 追加（OpenRouter 通道）：`limitUsd` 取自 OpenRouter 的时刻（ISO）。本端点**不走快速读**：已有 key 时仍等待限额同步（失败 502、无额度 409，不先返回旧限额，见下文直连机制一节），所以恒为本次同步时刻；快速读只用于 `GET /api/account/ai-usage` |
+| aiRegion | object | 2026-12-17 追加（国际站，item 302）：`{country, closedWeight:{anthropic,openai,google}, familiesEnabled:{anthropic,openai,google}, checkedAt}`。闭源权重模型族只有在 `familiesEnabled`（服务端开关 `AI_CLOSED_WEIGHT_FAMILIES`，默认全关）为真、且服务端看到的国家在该族支持国家清单上时，`closedWeight` 才为真；CN/HK/MO 与未知国家恒为假。国家只取部署方在 `AI_REGION_COUNTRY_HEADERS` 点名信任的 CDN/代理国家头（默认不信任任何头 → 国家为 null）。不落库、不记日志。桌面端缓存至多 24 小时，每次换 key 时刷新。清单与判据见 `lib/platform-ai/ai-region.ts`。`/api/account/ai/v1/models` 同样按此过滤并回带 `aiRegion`，网关聊天对不允许的模型回 404 `model_unavailable` |
 
 - 幂等：已有未禁用的 key 直接返回同一把，不新建。
 - **409** `{ error: "no_credits" }`：该账户 Credits 余额为空，去官网充值即可（**不再有「分配额度」这一步**）。

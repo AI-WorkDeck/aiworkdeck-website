@@ -1,3 +1,4 @@
+import { accountFingerprintOf, defaultMintAccount, type KeyAccount } from './openrouter-account-routing';
 import { postpaidPolicy, POSTPAID_VERSION } from './postpaid';
 import { platformProvider, bailianConfigured } from './platform-ai/config';
 import { subscriptionSnapshot, captureServiceFunding, type ServiceFunding } from './subscription';
@@ -178,12 +179,28 @@ export function settleUsage(
 }
 
 /**
+ * OpenRouter allowance the next mint would get, in USD (the same formula syncAiQuota uses for a new key). Local only:
+ * no upstream call. Used by the new-account migration dry run (item 302).
+ */
+export function openRouterAllowanceUsd(userId: string): number {
+    const marginMultiplier = getUserMarginMultiplier(userId);
+    const exchangeRate = getExchangeRateInfo().rate;
+    const creditsCents = getSpendableBalance(userId, new Date().toISOString(), captureAiFunding(userId));
+    const circleFirm = getUserCircleFirm(userId);
+    const circleDeepseekCents = circleFirm ? getCircleDeepseekBalanceCents(userId) : 0;
+    const orEligibleCents = circleFirm
+        ? (canCircleUserCallOverseasModel(userId) ? Math.max(0, creditsCents - circleDeepseekCents) : 0)
+        : creditsCents;
+    return usdFromCents(orEligibleCents, exchangeRate, marginMultiplier);
+}
+
+/**
  * 同步该用户的 AI 额度：回抄用量 → 按余额重设 limit。没有 key 且有 Credits 时自动开一把。
  *
  * 幂等且可反复调用；上游失败时不抛错，返回当前已知状态并带 configured/hasKey，
  * 让调用方自己决定降级展示（**不能**把上游故障显示成「你的 Credits 是 0」）。
  */
-async function syncAiQuotaOnce(userId: string): Promise<QuotaState> {
+async function syncAiQuotaOnce(userId: string, mintAccount?: KeyAccount): Promise<QuotaState> {
     if (platformProvider() === 'bailian') {
         const { retireOpenRouter, domesticQuota } = await import('./platform-ai/billing');
         await retireOpenRouter(userId);
@@ -230,7 +247,9 @@ async function syncAiQuotaOnce(userId: string): Promise<QuotaState> {
         if (limitUsd <= 0) return base;
         // create 路径刻意不重试：runtime key 明文只在创建响应里出现一次，
         // 重试会建出一堆带 limit 的孤儿 key，全计入平台超卖告警却无人可用。
-        const created = await mgmt.createKey(`awd-user-${userId}`, limitUsd);
+        // item 302: which OpenRouter account mints this key (the region-checked ai-key request chooses; others default)
+        const mintFp = accountFingerprintOf(mintAccount ?? defaultMintAccount());
+        const created = await mgmt.createKey(`awd-user-${userId}`, limitUsd, mintFp);
         const superseded = withTransaction(db => {
             db.prepare(
                 `INSERT INTO openrouter_keys (userId, orKeyHash, limitUsd, createdAt, encKey, settledUsageUsd, fundingJson, mgmtAccount)
@@ -242,7 +261,7 @@ async function syncAiQuotaOnce(userId: string): Promise<QuotaState> {
                 new Date().toISOString(),
                 encryptKeyMaterial(created.key),
                 JSON.stringify(funding),
-                mgmt.currentMgmtAccount()
+                mintFp
             );
             if (lastFullSignOut(userId) === signedOut) return false;
             queueKeyReplacement(db, userId, new Date().toISOString());
@@ -327,7 +346,15 @@ export function withQuotaLock<T>(userId: string, fn: () => Promise<T>): Promise<
 // now, so those callers share it instead of each queuing another ~1-2 s sync (desktop reads timed out
 // at 5 s behind gateway resyncs and overlapping polls). At most one running + one queued per user.
 const queuedSyncs = locks.queued;
-export function syncAiQuota(userId: string): Promise<QuotaState> {
+export function syncAiQuota(userId: string, opts: { mintAccount?: KeyAccount } = {}): Promise<QuotaState> {
+    if (opts.mintAccount) {
+        // a region-checked mint must not be coalesced into a sync queued without that choice
+        return withQuotaLock(userId, async () => {
+            const state = await syncAiQuotaOnce(userId, opts.mintAccount);
+            lastSyncs.set(userId, { state, at: Date.now() });
+            return state;
+        });
+    }
     const queued = queuedSyncs.get(userId);
     if (queued) return queued;
     const next: Promise<QuotaState> = withQuotaLock(userId, async () => {

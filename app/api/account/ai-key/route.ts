@@ -1,7 +1,7 @@
 import { platformProvider, bailianConfigured, platformBaseUrl, bailianConfig } from '@/lib/platform-ai/config';
 import { issueRuntimeToken } from '@/lib/platform-ai/auth';
 import { retireOpenRouter, domesticQuota } from '@/lib/platform-ai/billing';
-import { platformModels } from '@/lib/platform-ai/catalog';
+import { platformModels, intlDefaultModel } from '@/lib/platform-ai/catalog';
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveKeyUser } from '@/lib/account-auth';
 import { getSessionUser } from '@/lib/sessions';
@@ -16,6 +16,11 @@ import { trialBlockReason } from '@/lib/trial';
 import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
 import { canCircleUserCallOverseasModel, getUserCircleFirm } from '@/lib/circle-firms';
 import { bqtLinkedLawyer } from '@/lib/bqt-member';
+import { aiRegion } from '@/lib/platform-ai/ai-region';
+import { accountOfRow, keyAccountFor, twoAccountMode } from '@/lib/openrouter-account-routing';
+import { queueKeyReplacement } from '@/lib/openrouter-keys';
+import { withQuotaLock } from '@/lib/ai-quota';
+import { withTransaction } from '@/lib/db';
 import { refreshBqtSnapshot } from '@/lib/bqt-ai';
 
 export const dynamic = 'force-dynamic';
@@ -83,9 +88,7 @@ export async function POST(request: NextRequest) {
             const quota = domesticQuota(user.id);
             if (quota.creditsCents <= 0) return NextResponse.json({ error: 'no_credits' }, { status: 409, headers: responseHeaders });
             const models = await platformModels();
-            const defaultModel = models.find(m => m.id.startsWith('deepseek/') && m.supportsTools)?.id
-                ?? models.find(m => m.supportsTools)?.id
-                ?? models[0]?.id;
+            const defaultModel = intlDefaultModel(models);
             return NextResponse.json({
                 provider: 'bailian',
                 apiKey,
@@ -93,6 +96,7 @@ export async function POST(request: NextRequest) {
                 defaultModel,
                 modelCatalogUrl: `${platformBaseUrl()}/models`,
                 limitUsd: quota.limitUsd,
+                aiRegion: aiRegion(request.headers),
             }, { headers: responseHeaders });
         } catch (e) {
             return NextResponse.json({
@@ -116,6 +120,21 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: trialBlock }, { status: 409 });
     }
 
+    // item 302: which OpenRouter account serves this request. A new-account key only for a supported country; a
+    // denied/unknown country gets the old (open-weight) account, never a new-account key it may already hold.
+    const region = aiRegion(request.headers);
+    const keyAccount = keyAccountFor(user.id, region);
+    const twoAccounts = twoAccountMode();
+    const mintOpts = twoAccounts ? { mintAccount: keyAccount } : {};
+    if (twoAccounts) {
+        await withQuotaLock(user.id, async () => {
+            const row = getActiveKeyRow(user.id);
+            // the next sync disables the old key and settles its final usage before minting on the right account
+            if (row && accountOfRow(row) !== keyAccount) withTransaction(db => queueKeyReplacement(db, user.id, new Date().toISOString()));
+        });
+    }
+    const wrongAccount = (row: { mgmtAccount?: string | null } | undefined) => twoAccounts && (!row || accountOfRow(row) !== keyAccount);
+
     const existing = getActiveKeyRow(user.id);
     if (existing?.encKey) {
         let openrouterKey: string;
@@ -131,7 +150,7 @@ export async function POST(request: NextRequest) {
             // Do not hand out an older wallet-funded limit before subscription consent has been applied.
             // Deliberately NOT a fast read (doc/desktop-contract.md: ai-key waits for the limit sync;
             // 502 / 409 / 503, never an older limit). Fast reads are for ai-usage only.
-            const state = await syncAiQuota(user.id);
+            const state = await syncAiQuota(user.id, mintOpts);
             const syncedAt = new Date().toISOString();
             if (!state.configured) return NextResponse.json({ error: 'not_configured' }, { status: 503 });
             if (state.creditsCents <= 0) {
@@ -141,7 +160,8 @@ export async function POST(request: NextRequest) {
                 );
             }
             if (!(await stillSignedIn())) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
-            return NextResponse.json({ openrouterKey, provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', limitUsd: state.limitUsd, syncedAt });
+            if (wrongAccount(existing)) throw new Error('key_account_mismatch');
+            return NextResponse.json({ openrouterKey, provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', limitUsd: state.limitUsd, syncedAt, aiRegion: region });
         } catch {
             return NextResponse.json(
                 { error: 'upstream_failed', message: t('上游暂时不可用，请稍后重试', 'Upstream service is temporarily unavailable. Please try again later.') },
@@ -160,10 +180,10 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-        const state = await syncAiQuota(user.id);
+        const state = await syncAiQuota(user.id, mintOpts);
         if (!(await stillSignedIn())) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
         const row = getActiveKeyRow(user.id);
-        if (!state.hasKey || !row?.encKey) {
+        if (!state.hasKey || !row?.encKey || wrongAccount(row)) {
             return NextResponse.json(
                 { error: 'key_missing', message: t('密钥签发未完成，请稍后重试', 'Key provisioning is incomplete. Please try again later.') },
                 { status: 409 }
@@ -174,6 +194,7 @@ export async function POST(request: NextRequest) {
             openrouterKey: decryptKeyMaterial(row.encKey),
             limitUsd: row.limitUsd,
             syncedAt: new Date().toISOString(),
+            aiRegion: region,
         });
     } catch {
         return NextResponse.json(

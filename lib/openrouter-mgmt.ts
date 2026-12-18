@@ -173,8 +173,9 @@ export interface Credits {
 }
 
 /** 创建 provisioned key（limit 单位：美元 credits）。 */
-export async function createKey(name: string, limitUsd: number): Promise<CreatedKey> {
-  const json = await request('POST', '/keys', { name, limit: limitUsd });
+export async function createKey(name: string, limitUsd: number, account?: string | null): Promise<CreatedKey> {
+  // account = fingerprint of the minting account (item 302: the old account for the open-weight path); omitted = current
+  const json = await request('POST', '/keys', { name, limit: limitUsd }, account ?? undefined);
   const key = json?.key ?? json?.data?.key;
   const hash = json?.data?.hash ?? json?.hash;
   if (typeof key !== 'string' || typeof hash !== 'string') {
