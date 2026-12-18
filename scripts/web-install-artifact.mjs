@@ -53,3 +53,9 @@ const nextLink = path.join(root, 'public/.web-next-' + process.pid);
 await fs.symlink(path.relative(path.dirname(link), release), nextLink);
 await fs.rename(nextLink, link);
 console.log(`Installed ${releaseId}; restart PM2 now. Previous release: ${previous || '(first install)'}`);
+// The install above is complete; pruning old copies must never fail the deploy.
+try {
+  const {pruneWebReleases} = await import('./web-prune-releases.mjs');
+  const {removed} = await pruneWebReleases(root);
+  if (removed.length) console.log(`Pruned ${removed.length} old web release(s)`);
+} catch (error) { console.warn(`WARN: web release prune skipped: ${error.message}`); }

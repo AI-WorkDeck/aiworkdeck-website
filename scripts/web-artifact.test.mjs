@@ -37,6 +37,8 @@ test('artifact verification rejects corruption and installer preserves old hashe
     assert.notEqual(execute('web-artifact.mjs',['verify',first,'f'.repeat(40)]).status,0);
     let result=execute('web-install-artifact.mjs',[first,revision+'-'+'a'.repeat(16),revision],root);
     assert.equal(result.status,0,result.stderr);
+    assert.match(result.stderr,/WARN: web release prune skipped/,'a prune that cannot run must not fail the install');
+    await fs.copyFile(path.join(repo,'scripts/web-prune-releases.mjs'),path.join(root,'scripts/web-prune-releases.mjs'));
     const oldTarget=await fs.realpath(path.join(root,'public/web'));
     const second=path.join(root,'second'); await makeArtifact(second,'new-bbb.js');
     await fs.appendFile(path.join(second,'index.html'),'tamper');
@@ -49,6 +51,7 @@ test('artifact verification rejects corruption and installer preserves old hashe
     assert.equal(await fs.readFile(path.join(root,'public/web/assets/old-aaa.js'),'utf8'),'bundle-old-aaa.js');
     assert.equal(await fs.readFile(path.join(root,'public/web/assets/new-bbb.js'),'utf8'),'bundle-new-bbb.js');
     assert.equal(await fs.realpath(path.join(root,'.web-previous')),oldTarget);
+    assert.doesNotMatch(result.stderr,/WARN/,'prune must run cleanly on a normal install');
     const retry=path.join(root,'retry'); await makeArtifact(retry,'new-bbb.js');
     result=execute('web-install-artifact.mjs',[retry,revision+'-'+'b'.repeat(16),revision],root);
     assert.equal(result.status,0,result.stderr);

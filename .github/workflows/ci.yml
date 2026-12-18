@@ -146,6 +146,7 @@ jobs:
         run: |
           python3 -B scripts/promote-next-artifact.test.py
           node --test scripts/promote-next-artifact.test.mjs
+          node --test scripts/web-prune-releases.test.mjs
 
       - name: Platform AI reconciliation CLI (isolated SQLite and management fixtures)
         run: node --test scripts/platform-ai-reconcile.test.mjs
