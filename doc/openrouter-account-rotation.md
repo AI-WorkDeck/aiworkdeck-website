@@ -36,3 +36,19 @@
 - `retired_key_missing`：未配置 `OPENROUTER_PROVISIONING_KEY_RETIRED`，轮换拒绝执行，不改任何数据。
 - `same_account`：两个 key 是同一账号。
 - 日志 / 错误信息里只会出现账号指纹，不会出现 key 材料。
+
+## 按地区分账号（item 302，#5 账号）
+
+这一模式**不是**上面的整体轮换：新账号只发给能用闭源权重模型的地区，其余用户留在旧账号。
+
+- 开关：`OPENROUTER_REGION_GATED_ACCOUNT=1`，且 `OPENROUTER_PROVISIONING_KEY`（新账号）与 `OPENROUTER_PROVISIONING_KEY_RETIRED`（旧账号）都配置、指纹不同；任一条件不满足即按原来的单账号行为。**不要再跑上面的整体轮换步骤**，否则所有人都会被搬到新账号。
+- 国家来源：`AI_REGION_COUNTRY_HEADERS`（逗号分隔，只认 `lib/platform-ai/ai-region.ts` 里列出的 CDN 头名）。默认一个都不信任：没有 CDN/反代覆盖这些头之前，客户端可以伪造。打开前确认 nginx/CDN 会覆盖（不是透传）该头。
+- 闭源家族开关：`AI_CLOSED_WEIGHT_FAMILIES`（anthropic,openai,google，默认全关）。新账号密钥只看国家是否在任一家族的支持表里，与开关无关。
+- 每种情形拿到哪把密钥（`app/api/account/ai-key/route.ts` + `lib/openrouter-account-routing.ts`）：
+  - 支持的国家：已有新账号密钥 → 原样返回；持旧账号密钥 → 旧钥排队停用并结算，新账号签一把返回；没有密钥 → 新账号签一把。
+  - CN / HK / MO / 未知 / 无可信头：已有旧账号密钥 → 原样返回；没有 → 用旧账号签一把。
+  - 持新账号密钥却从不支持的国家来：新钥排队停用，旧账号签一把返回；新钥绝不下发（账号不符时返回 502/409）。
+  - `OPENROUTER_RETIRED_ONLY_USERS`（逗号分隔的用户 id）：永远旧账号。eval-ci 账号与北京 QA 账号要列在这里。
+  - 后台同步（账户页、对账、购买、网页 AI）在旧账号签发；只有 ai-key 请求按地区改签。
+- 余额搬迁：`scripts/openrouter-migrate-new-account.mts [--users 1,2] [--apply]`，默认只读数据库出计划（不调用 OpenRouter 管理接口、不打印密钥，只打印密钥哈希前 8 位与金额）。剩余额度 = 钱包折算额度，新钥 limit 由 `openRouterAllowanceUsd` 算出，旧钥停用后照常回读迟到用量。dry run 用的是上次结算的用量，不是实时用量。`--apply` 只在协调人确认后运行。
+- 验证：`npm run test:openrouter-two-accounts`（假管理接口按密钥区分两个账号，含 CN 头的北京 QA 场景）。

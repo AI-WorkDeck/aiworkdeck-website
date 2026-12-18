@@ -339,7 +339,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "callout",
-          "text": "**Where AI content actually goes deserves a note.** The direct desktop connection described below does not apply to the Office/WPS add-in, which uses the hosted route set out in this clause. When you use the platform AI channel in the desktop application, your content goes **directly** from your machine to OpenRouter and never passes through our servers — we only issue the quota key and cannot see your conversations. When you use the website's \"AI-assisted Skill drafting\", the brief you type is relayed to OpenRouter by our server. Either way, the content leaves the country you are in."
+          "text": "**Where AI content actually goes deserves a note.** The direct desktop connection described below does not apply to the Office/WPS add-in, which uses the hosted route set out in this clause. When you use the platform AI channel in the desktop application, your content goes **directly** from your machine to OpenRouter and never passes through our servers — we only issue the quota key and cannot see your conversations. When you use the website's \"AI-assisted Skill drafting\", the brief you type is relayed to OpenRouter by our server. Either way, the content leaves the country you are in. जब अंतरराष्ट्रीय साइट आपकी प्लेटफ़ॉर्म AI कुंजी और मॉडल सूची जारी करती है, तो वह हमारे CDN द्वारा दिया गया देश या क्षेत्र कोड पढ़ती है, ताकि तय किया जा सके कि आपके क्षेत्र में कौन-से मॉडल उपलब्ध हैं; इसके लिए कोई IP पता नहीं रखा जाता, और यह कोड केवल आपके डिवाइस पर अधिकतम 24 घंटे के लिए कैश किया जाता है।"
         },
         {
           "type": "p",

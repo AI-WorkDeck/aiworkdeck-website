@@ -244,7 +244,7 @@ const keyRes = await aiKeyPOST(bearerReq(awdk1.plaintextKey, 'http://localhost/a
 assert.strictEqual(keyRes.status, 200);
 const keyBody = await keyRes.json();
 // provider/baseUrl 是百炼迁移后追加的：桌面端按 provider 决定走哪条通道；syncedAt（2026-12-08，追加）= 额度数字的 OpenRouter 读取时刻
-assert.deepStrictEqual(Object.keys(keyBody).sort(), ['baseUrl', 'limitUsd', 'openrouterKey', 'provider', 'syncedAt']);
+assert.deepStrictEqual(Object.keys(keyBody).sort(), ['aiRegion', 'baseUrl', 'limitUsd', 'openrouterKey', 'provider', 'syncedAt']);
 assert.strictEqual(keyBody.provider, 'openrouter');
 assert.strictEqual(keyBody.baseUrl, 'https://openrouter.ai/api/v1');
 const expectLimit0 = usdFromCents(50000, RATE, MARGIN);
