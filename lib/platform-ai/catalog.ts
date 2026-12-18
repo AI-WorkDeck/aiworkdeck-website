@@ -57,6 +57,14 @@ export function parseBailianModel(m: Obj): PlatformModel | null {
 }
 let cache: { source:string; until:number; models:PlatformModel[] } | undefined;
 let pending: Promise<PlatformModel[]> | undefined;
+/** International platform default (GM decision, item 302): DeepSeek V4 Pro; only if it is missing, the previous rule. */
+export const INTL_DEFAULT_MODEL = 'deepseek/deepseek-v4-pro';
+export function intlDefaultModel(models: PlatformModel[]): string | undefined {
+  return models.find(m => m.id === INTL_DEFAULT_MODEL && m.supportsTools)?.id
+    ?? models.find(m => m.id.startsWith('deepseek/') && m.supportsTools)?.id
+    ?? models.find(m => m.supportsTools)?.id
+    ?? models[0]?.id;
+}
 export function clearCatalogCache() { cache=undefined; pending=undefined; }
 export async function platformModels(fetcher: typeof fetch = fetch, includeInternal = false): Promise<PlatformModel[]> {
   const config=bailianConfig(), provider=platformProvider();

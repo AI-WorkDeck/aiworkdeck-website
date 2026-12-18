@@ -1,7 +1,7 @@
 import { platformProvider, bailianConfigured, platformBaseUrl, bailianConfig } from '@/lib/platform-ai/config';
 import { issueRuntimeToken } from '@/lib/platform-ai/auth';
 import { retireOpenRouter, domesticQuota } from '@/lib/platform-ai/billing';
-import { platformModels } from '@/lib/platform-ai/catalog';
+import { platformModels, intlDefaultModel } from '@/lib/platform-ai/catalog';
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveKeyUser } from '@/lib/account-auth';
 import { getSessionUser } from '@/lib/sessions';
@@ -88,9 +88,7 @@ export async function POST(request: NextRequest) {
             const quota = domesticQuota(user.id);
             if (quota.creditsCents <= 0) return NextResponse.json({ error: 'no_credits' }, { status: 409, headers: responseHeaders });
             const models = await platformModels();
-            const defaultModel = models.find(m => m.id.startsWith('deepseek/') && m.supportsTools)?.id
-                ?? models.find(m => m.supportsTools)?.id
-                ?? models[0]?.id;
+            const defaultModel = intlDefaultModel(models);
             return NextResponse.json({
                 provider: 'bailian',
                 apiKey,

@@ -72,7 +72,7 @@ const { grantCredits } = await import('@/lib/credits');
 const { generateApiKey } = await import('@/lib/api-keys');
 const { encryptKeyMaterial } = await import('@/lib/openrouter-keys');
 const mgmt = await import('@/lib/openrouter-mgmt');
-const { clearCatalogCache } = await import('@/lib/platform-ai/catalog');
+const { clearCatalogCache, intlDefaultModel } = await import('@/lib/platform-ai/catalog');
 const { NextRequest } = await import('next/server');
 const { GET: modelsGET } = await import('@/app/api/account/ai/v1/models/route');
 const { POST: aiKeyPOST } = await import('@/app/api/account/ai-key/route');
@@ -88,8 +88,9 @@ const row = (id: string) => ({ id, name: id, context_length: 32000, pricing: { p
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async (url) => {
     assert.equal(String(url), 'https://openrouter.ai/api/v1/models', 'unexpected network');
-    return Response.json({ data: ['deepseek/deepseek-v4-pro', 'anthropic/claude-sonnet-5.5', '~anthropic/claude-sonnet-latest', 'openai/gpt-5.6-terra', 'google/gemini-3.6-flash'].map(row) });
+    return Response.json({ data: catalogue.map(row) });
 };
+let catalogue = ['deepseek/deepseek-v4-pro', 'anthropic/claude-sonnet-5.5', '~anthropic/claude-sonnet-latest', 'openai/gpt-5.6-terra', 'google/gemini-3.6-flash'];
 const call = (headers: Record<string, string>) => new NextRequest('http://localhost/api/account/ai/v1/models', { headers: { authorization: `Bearer ${awdk}`, ...headers } });
 const ids = async (headers: Record<string, string>) => (await (await modelsGET(call(headers))).json()).models.map((m: { id: string }) => m.id);
 
@@ -109,6 +110,23 @@ try {
         }
         // a header the deployment does not trust is ignored
         assert.deepEqual(await ids({ 'x-vercel-ip-country': 'US' }), ['deepseek/deepseek-v4-pro']);
+    });
+    await check('intl default model is DeepSeek V4 Pro even when V4 Flash is listed first; the old rule only when Pro is missing', async () => {
+        const m = (id: string, tools = true) => ({ id, supportsTools: tools }) as Parameters<typeof intlDefaultModel>[0][number];
+        assert.equal(intlDefaultModel([m('deepseek/deepseek-v4-flash'), m('deepseek/deepseek-v4-pro')]), 'deepseek/deepseek-v4-pro');
+        assert.equal(intlDefaultModel([m('moonshotai/kimi-k3'), m('deepseek/deepseek-v4-flash')]), 'deepseek/deepseek-v4-flash');
+        assert.equal(intlDefaultModel([m('deepseek/deepseek-v4-pro', false), m('moonshotai/kimi-k3')]), 'moonshotai/kimi-k3');
+        const saved = catalogue;
+        try {
+            catalogue = ['deepseek/deepseek-v4-flash', 'anthropic/claude-sonnet-5.5', 'deepseek/deepseek-v4-pro'];
+            clearCatalogCache();
+            for (const hs of [{ 'cf-ipcountry': 'US' }, { 'cf-ipcountry': 'CN' }, {}] as Record<string, string>[]) {
+                assert.equal((await (await modelsGET(call(hs))).json()).defaultModel, 'deepseek/deepseek-v4-pro', JSON.stringify(hs));
+            }
+            catalogue = ['deepseek/deepseek-v4-flash', 'anthropic/claude-sonnet-5.5'];
+            clearCatalogCache();
+            assert.equal((await (await modelsGET(call({}))).json()).defaultModel, 'deepseek/deepseek-v4-flash');
+        } finally { catalogue = saved; clearCatalogCache(); }
     });
     await check('gateway chat refuses a closed-weight model the region rule denies (before any upstream call)', async () => {
         process.env.OPENROUTER_API_KEY = 'synthetic-or-key';
