@@ -16,6 +16,7 @@ import { trialBlockReason } from '@/lib/trial';
 import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
 import { canCircleUserCallOverseasModel, getUserCircleFirm } from '@/lib/circle-firms';
 import { bqtLinkedLawyer } from '@/lib/bqt-member';
+import { aiRegion } from '@/lib/platform-ai/ai-region';
 import { refreshBqtSnapshot } from '@/lib/bqt-ai';
 
 export const dynamic = 'force-dynamic';
@@ -93,6 +94,7 @@ export async function POST(request: NextRequest) {
                 defaultModel,
                 modelCatalogUrl: `${platformBaseUrl()}/models`,
                 limitUsd: quota.limitUsd,
+                aiRegion: aiRegion(request.headers),
             }, { headers: responseHeaders });
         } catch (e) {
             return NextResponse.json({
@@ -141,7 +143,7 @@ export async function POST(request: NextRequest) {
                 );
             }
             if (!(await stillSignedIn())) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
-            return NextResponse.json({ openrouterKey, provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', limitUsd: state.limitUsd, syncedAt });
+            return NextResponse.json({ openrouterKey, provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', limitUsd: state.limitUsd, syncedAt, aiRegion: aiRegion(request.headers) });
         } catch {
             return NextResponse.json(
                 { error: 'upstream_failed', message: t('上游暂时不可用，请稍后重试', 'Upstream service is temporarily unavailable. Please try again later.') },
@@ -174,6 +176,7 @@ export async function POST(request: NextRequest) {
             openrouterKey: decryptKeyMaterial(row.encKey),
             limitUsd: row.limitUsd,
             syncedAt: new Date().toISOString(),
+            aiRegion: aiRegion(request.headers),
         });
     } catch {
         return NextResponse.json(
