@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/admin';
 import { listCostAccounts, refreshAutoBalances, maybeSendCostAlert } from '@/lib/cost-ledger';
 import { checkGeoipAlarm } from '@/lib/platform-ai/geoip-alert';
+import { refreshClosedBlockPolicies } from '@/lib/platform-ai/closed-block';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,9 +31,14 @@ export async function POST(request: NextRequest) {
     const geoip = await checkGeoipAlarm().catch((e) => ({
         status: null, alarm: true, mail: { sent: false, reason: `geoip_error:${e instanceof Error ? e.message : String(e)}` },
     }));
+    // item 302: add newly released closed-weight models to the OpenRouter block policies; 'off' unless configured
+    const closedBlock = await refreshClosedBlockPolicies().catch((e) => ({
+        status: 'failed', reason: e instanceof Error ? e.message : String(e),
+    }));
     return NextResponse.json({
         ok: true,
         geoip,
+        closedBlock,
         at: new Date().toISOString(),
         ...refresh,
         alert,

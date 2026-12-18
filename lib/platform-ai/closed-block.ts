@@ -1,0 +1,294 @@
+// SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/**
+ * Per-key, per-family opt-out of the OpenRouter closed-weight block (item 302).
+ *
+ * The desktop calls OpenRouter directly with the user's sub-key, so the only enforcement at OpenRouter is a guardrail.
+ * OpenRouter model_availability semantics per key (verified live by the lead, 2026-12-18):
+ *   - a key has at most ONE explicit policy; assigning another replaces it, and assigning one clears opted_out;
+ *   - the effective policy is the explicit one if present, else the workspace default unless opted_out;
+ *   - unassigning an explicit policy restores the earlier opted_out state (a key that was opted out comes back fully
+ *     OPEN), so this code NEVER sends assigned:false for a non-default policy;
+ *   - PUT default assigned:true clears the explicit policy and the opt-out (full block);
+ *   - opting out of the default (assigned:false) works only while there is no explicit policy (else 409).
+ *
+ * Config (all three or the feature is off: no calls, behaviour as before; a partial or malformed set is also off):
+ *   - `OPENROUTER_CLOSED_BLOCK_DEFAULT_POLICY_ID`: the combined policy, the workspace default, blocks all three families;
+ *   - `OPENROUTER_CLOSED_BLOCK_POLICIES`: JSON keyed by the sorted, comma-joined set of BLOCKED families, all six
+ *     non-empty proper subsets: anthropic, openai, google, "anthropic,google", "anthropic,openai", "google,openai".
+ *     None of them is a workspace default (a workspace has only one).
+ *   - `OPENROUTER_CLOSED_BLOCK_WORKSPACE_ID`.
+ *
+ * Per key, B = families whose region verdict (lib/platform-ai/ai-region.ts `closedWeight`) is not true:
+ *   - B = all three → under the default with no explicit policy and not opted out (PUT default assigned:true);
+ *   - B = empty → opted out with no explicit policy (explicit present: PUT default true, re-read, PUT default false);
+ *   - otherwise → the explicit policy POLICIES[B] (one PUT assigned:true, atomic from any state).
+ * The state is re-read before every PUT and passed as expected_assignment; a 409 gets one re-read and retry per step.
+ *
+ * Fail closed: after the steps the state is read and must block every family in B. A failed step toward more access
+ * leaves the key as it was (still blocking at least B) and is only logged; if B is not fully blocked (a step toward
+ * less access failed, or the state cannot be read while B is non-empty) `ensureClosedBlock` returns ok:false and the
+ * caller must not hand the key out. Logs carry the policy label and the error kind/status only: never a key, key hash,
+ * IP or country.
+ */
+import * as mgmt from '@/lib/openrouter-mgmt';
+import { CLOSED_FAMILIES, type AiRegion, type ClosedFamily } from './ai-region';
+import { getDb } from '@/lib/db';
+
+type Env = Record<string, string | undefined>;
+
+export interface ClosedBlockConfig {
+    workspaceId: string;
+    defaultPolicyId: string;
+    /** sorted comma-joined blocked set → policy id (the six non-empty proper subsets) */
+    policies: Record<string, string>;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const warned = new Set<string>();
+const warnOnce = (msg: string) => { if (!warned.has(msg)) { warned.add(msg); console.warn(msg); } };
+
+/** Canonical key of a family set: sorted, comma-joined. */
+export const setKey = (families: readonly string[]) => [...new Set(families.map(f => f.trim().toLowerCase()))].sort().join(',');
+
+/** The six non-empty proper subsets of the closed families, as setKey strings. */
+export const SUBSET_KEYS: string[] = (() => {
+    const out: string[] = [];
+    for (let mask = 1; mask < (1 << CLOSED_FAMILIES.length) - 1; mask++) out.push(setKey(CLOSED_FAMILIES.filter((_, i) => mask & (1 << i))));
+    return out.sort();
+})();
+
+/** null = feature off. A partial or malformed configuration is also off (and logged once): never guess a policy id. */
+export function closedBlockConfig(env: Env = process.env): ClosedBlockConfig | null {
+    const raw = (env.OPENROUTER_CLOSED_BLOCK_POLICIES ?? '').trim();
+    const workspaceId = (env.OPENROUTER_CLOSED_BLOCK_WORKSPACE_ID ?? '').trim();
+    const defaultPolicyId = (env.OPENROUTER_CLOSED_BLOCK_DEFAULT_POLICY_ID ?? '').trim();
+    if (!raw && !workspaceId && !defaultPolicyId) return null;
+    let parsed: unknown;
+    try { parsed = JSON.parse(raw); } catch { parsed = null; }
+    const policies: Record<string, string> = {};
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+            const key = setKey(k.split(','));
+            if (SUBSET_KEYS.includes(key) && typeof v === 'string' && UUID.test(v)) policies[key] = v;
+        }
+    }
+    const ids = SUBSET_KEYS.map(k => policies[k]);
+    const valid = UUID.test(workspaceId) && UUID.test(defaultPolicyId) && ids.every(Boolean)
+        && new Set([defaultPolicyId, ...ids]).size === SUBSET_KEYS.length + 1;
+    if (!valid) {
+        warnOnce('[closed-block] OPENROUTER_CLOSED_BLOCK_* incomplete or malformed: feature off');
+        return null;
+    }
+    return { workspaceId, defaultPolicyId, policies };
+}
+
+const errInfo = (e: unknown) => e instanceof mgmt.OpenRouterMgmtError ? `${e.kind}${e.status ? ` ${e.status}` : ''}` : 'error';
+const is409 = (e: unknown) => e instanceof mgmt.OpenRouterMgmtError && e.status === 409;
+
+/** Families the key is effectively blocked from. An explicit policy we do not know counts as blocking nothing. */
+export function effectiveBlocked(state: mgmt.PolicyAssignmentState, cfg: ClosedBlockConfig): Set<ClosedFamily> {
+    const explicit = state.policy_ids[0];
+    if (explicit) {
+        if (explicit === cfg.defaultPolicyId) return new Set(CLOSED_FAMILIES);
+        const key = Object.keys(cfg.policies).find(k => cfg.policies[k] === explicit);
+        return new Set((key ? key.split(',') : []) as ClosedFamily[]);
+    }
+    return !state.opted_out && state.workspace_default_policy_ids.includes(cfg.defaultPolicyId) ? new Set(CLOSED_FAMILIES) : new Set();
+}
+
+/** The blocked set B of a region verdict: every family whose verdict is not true (a disabled family is blocked). */
+export function blockedSet(region: AiRegion): ClosedFamily[] {
+    return CLOSED_FAMILIES.filter(f => region.closedWeight[f] !== true);
+}
+
+interface Step { policyId: string; label: string; assign: boolean }
+
+/** Next PUT toward the target for B, or null when the state is already the target. */
+export function nextStep(state: mgmt.PolicyAssignmentState, cfg: ClosedBlockConfig, blocked: readonly ClosedFamily[]): Step | null {
+    const D = cfg.defaultPolicyId;
+    const hasExplicit = state.policy_ids.length > 0;
+    if (blocked.length === CLOSED_FAMILIES.length) {
+        return hasExplicit || state.opted_out ? { policyId: D, label: 'default', assign: true } : null;
+    }
+    if (blocked.length === 0) {
+        if (hasExplicit) return { policyId: D, label: 'default', assign: true }; // never unassign an explicit policy
+        return state.opted_out ? null : { policyId: D, label: 'default', assign: false };
+    }
+    const key = setKey(blocked);
+    const target = cfg.policies[key];
+    return state.policy_ids.length === 1 && state.policy_ids[0] === target ? null : { policyId: target, label: key, assign: true };
+}
+
+export interface ClosedBlockResult {
+    /** false = a family in B is not (or cannot be shown to be) blocked: do not hand the key out. */
+    ok: boolean;
+    status: 'off' | 'other_account' | 'in_sync' | 'changed' | 'failed';
+    calls: number;
+}
+
+/** The block policies live on the current account; a key minted on another (retired) account is not ours to manage. */
+function onCurrentAccount(hash: string): boolean {
+    const current = mgmt.currentMgmtAccount();
+    if (!current) return false;
+    let account: string | null | undefined;
+    try {
+        account = (getDb().prepare('SELECT mgmtAccount FROM openrouter_keys WHERE orKeyHash = ? ORDER BY id DESC LIMIT 1')
+            .get(hash) as { mgmtAccount: string | null } | undefined)?.mgmtAccount;
+    } catch { account = undefined; }
+    // NULL = minted before tagging: the retired account when one is configured, otherwise the only (current) account
+    const fp = account ?? (mgmt.retiredMgmtAccount() ?? current);
+    return fp === current;
+}
+
+/** Bring one key's assignment in line with the region verdict of this request. */
+export async function ensureClosedBlock(hash: string, region: AiRegion, env: Env = process.env): Promise<ClosedBlockResult> {
+    const cfg = closedBlockConfig(env);
+    if (!cfg) return { ok: true, status: 'off', calls: 0 };
+    if (!onCurrentAccount(hash)) return { ok: true, status: 'other_account', calls: 0 };
+    const B = blockedSet(region);
+    let calls = 0;
+    const read = async () => { calls++; return mgmt.getKeyPolicyAssignment(hash, cfg.workspaceId); };
+    const covered = (s: mgmt.PolicyAssignmentState) => { const eb = effectiveBlocked(s, cfg); return B.every(f => eb.has(f)); };
+
+    let state: mgmt.PolicyAssignmentState;
+    try { state = await read(); } catch (e) {
+        console.warn(`[closed-block] assignment read failed (${errInfo(e)})${B.length ? ': key withheld' : ''}`);
+        return { ok: B.length === 0, status: 'failed', calls };
+    }
+    let changed = false, failed = false;
+    // at most two PUTs are ever needed (explicit → default → opted out); four bounds a misbehaving upstream
+    for (let i = 0; i < 4; i++) {
+        const step = nextStep(state, cfg, B);
+        if (!step) break;
+        try {
+            try {
+                calls++;
+                await mgmt.putKeyPolicyAssignment(hash, cfg.workspaceId, step.policyId, step.assign, state);
+            } catch (e) {
+                if (!is409(e)) throw e;
+                // the stored state changed since our read: re-read once and retry this step if it is still needed
+                state = await read();
+                const again = nextStep(state, cfg, B);
+                if (!again) break;
+                calls++;
+                await mgmt.putKeyPolicyAssignment(hash, cfg.workspaceId, again.policyId, again.assign, state);
+            }
+            changed = true;
+            state = await read();
+        } catch (e) {
+            console.warn(`[closed-block] ${step.assign ? 'assign' : 'opt-out of'} ${step.label} failed (${errInfo(e)})`);
+            failed = true;
+            try { state = await read(); } catch { return { ok: B.length === 0, status: 'failed', calls }; }
+            break; // leave the key as it is; the coverage check below decides whether it may be handed out
+        }
+    }
+    if (!covered(state)) {
+        console.warn('[closed-block] key does not block every ineligible family: key withheld');
+        return { ok: false, status: 'failed', calls };
+    }
+    return { ok: true, status: failed ? 'failed' : changed ? 'changed' : 'in_sync', calls };
+}
+
+// ---- background variant for the desktop's periodic ai-usage read: never delays the answer, throttled per key ----
+const THROTTLE_MS = 10 * 60_000;
+const lastKey = Symbol.for('awd.closed-block.last');
+const last = ((globalThis as unknown as Record<symbol, Map<string, { sig: string; at: number }> | undefined>)[lastKey] ??= new Map());
+/** Test only. */
+export function __resetClosedBlockThrottleForTests() { last.clear(); }
+
+/** Record a verified state (ai-key) so the next periodic read within the throttle window does not re-check it. */
+export function noteClosedBlockChecked(hash: string, region: AiRegion) {
+    last.set(hash, { sig: JSON.stringify(region.closedWeight), at: Date.now() });
+}
+
+/** Fire-and-forget sync; returns the promise only so tests can await it (null = skipped). */
+export function syncClosedBlockInBackground(hash: string, region: AiRegion, env: Env = process.env): Promise<ClosedBlockResult> | null {
+    if (!closedBlockConfig(env)) return null;
+    const sig = JSON.stringify(region.closedWeight);
+    const prev = last.get(hash);
+    if (prev && prev.sig === sig && Date.now() - prev.at < THROTTLE_MS) return null;
+    last.set(hash, { sig, at: Date.now() });
+    return ensureClosedBlock(hash, region, env).then(r => {
+        if (r.status === 'failed') last.delete(hash); // retry on the next read
+        return r;
+    }, () => { last.delete(hash); return { ok: false, status: 'failed', calls: 0 } as ClosedBlockResult; });
+}
+
+// ---- daily refresh of the policies' ignored_models from the OpenRouter catalogue (cost-ledger cron) ----
+
+export const OPENROUTER_MODELS_URL = 'https://openrouter.ai/api/v1/models?output_modalities=all';
+
+export interface PolicyRefreshEntry { status: 'updated' | 'unchanged' | 'skipped' | 'failed'; models?: number; added?: number; reason?: string }
+export interface PolicyRefreshResult {
+    status: 'off' | 'done' | 'skipped';
+    reason?: string;
+    /** "default" = the combined policy; the rest keyed by blocked set ("anthropic", "google,openai", …). */
+    policies?: Record<string, PolicyRefreshEntry>;
+}
+
+/** Catalogue ids of a family: `<family>/…` or `~<family>/…`, `:variant` suffixes included, kept exactly as given. */
+export function familyModelIds(ids: readonly string[], family: ClosedFamily): string[] {
+    return [...new Set(ids.filter(id => {
+        const s = id.trim().toLowerCase();
+        return s.startsWith(`${family}/`) || s.startsWith(`~${family}/`);
+    }))].sort();
+}
+
+/**
+ * Add new models to the block policies: all three families to the combined default, each subset policy the union of its
+ * families.
+ * Add-only: the PUT list is the policy's current list plus catalogue ids it lacks, so a short catalogue can never unblock
+ * a model; sent only when something is missing. An empty or failed catalogue fetch is skipped and logged (never an
+ * empty list). is_workspace_default is written exactly as read (never flipped); a subset policy that reads as the
+ * default, or the combined one that reads as not, is left alone and reported. Assignments are never sent.
+ */
+export async function refreshClosedBlockPolicies(fetcher: typeof fetch = fetch, env: Env = process.env): Promise<PolicyRefreshResult> {
+    const cfg = closedBlockConfig(env);
+    if (!cfg) return { status: 'off' };
+    let ids: string[] = [];
+    try {
+        const res = await fetcher(OPENROUTER_MODELS_URL, { signal: AbortSignal.timeout(20_000), cache: 'no-store', redirect: 'error' });
+        if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data?.data)) ids = data.data.map((m: { id?: unknown }) => m?.id).filter((x: unknown): x is string => typeof x === 'string');
+        }
+    } catch { ids = []; }
+    if (!ids.length) {
+        console.warn('[closed-block] model catalogue empty or unavailable: policy refresh skipped');
+        return { status: 'skipped', reason: 'catalogue_unavailable' };
+    }
+    const perFamily = Object.fromEntries(CLOSED_FAMILIES.map(f => [f, familyModelIds(ids, f)])) as Record<ClosedFamily, string[]>;
+    const targets: { label: string; policyId: string; fresh: string[]; isDefault: boolean }[] = [
+        { label: 'default', policyId: cfg.defaultPolicyId, fresh: CLOSED_FAMILIES.flatMap(f => perFamily[f]), isDefault: true },
+        ...SUBSET_KEYS.map(k => ({ label: k, policyId: cfg.policies[k], fresh: (k.split(',') as ClosedFamily[]).flatMap(f => perFamily[f]), isDefault: false })),
+    ];
+    const policies: PolicyRefreshResult['policies'] = {};
+    for (const t of targets) {
+        if (!t.fresh.length) {
+            console.warn(`[closed-block] catalogue has no models for ${t.label}: policy left as is`);
+            policies[t.label] = { status: 'skipped', reason: 'no_family_models' };
+            continue;
+        }
+        try {
+            const policy = await mgmt.getModelAvailabilityPolicy(t.policyId, cfg.workspaceId);
+            if (policy.isWorkspaceDefault !== undefined && policy.isWorkspaceDefault !== t.isDefault) {
+                console.warn(`[closed-block] ${t.label} policy is_workspace_default is ${policy.isWorkspaceDefault}, expected ${t.isDefault}: left as is`);
+                policies[t.label] = { status: 'skipped', reason: 'unexpected_default_status' };
+                continue;
+            }
+            const current = new Set(policy.ignoredModels);
+            const missing = t.fresh.filter(id => !current.has(id));
+            if (!missing.length) { policies[t.label] = { status: 'unchanged', models: current.size }; continue; }
+            const next = [...policy.ignoredModels, ...missing];
+            // keep every other stored config field; drop nulls (the authoring schema takes values, not cleared fields)
+            const config = Object.fromEntries(Object.entries(policy.config).filter(([, v]) => v !== null && v !== undefined));
+            await mgmt.putModelAvailabilityPolicy(t.policyId, cfg.workspaceId, policy.name, { ...config, ignored_models: next }, policy.isWorkspaceDefault);
+            policies[t.label] = { status: 'updated', models: next.length, added: missing.length };
+        } catch (e) {
+            console.warn(`[closed-block] ${t.label} policy refresh failed (${errInfo(e)})`);
+            policies[t.label] = { status: 'failed', reason: errInfo(e) };
+        }
+    }
+    return { status: 'done', policies };
+}

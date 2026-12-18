@@ -227,3 +227,70 @@ export async function getCredits(): Promise<Credits> {
 export async function setPostpaidKeyBudget(hash:string,limit:number,disabled:boolean):Promise<void> {
   await request('PATCH', `/keys/${encodeURIComponent(hash)}`, {limit,disabled}, accountOfHash(hash));
 }
+
+// ---- Guardrail policies (item 302: per-key, per-family opt-out of the closed-weight block, lib/platform-ai/closed-block.ts).
+// Always the current account: the block policies live in its workspace. Callers pass only key hashes, never key material.
+
+export interface PolicyAssignmentState {
+  policy_ids: string[];
+  workspace_default_policy_ids: string[];
+  opted_out: boolean;
+}
+
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+
+/** GET /guardrails/policies/assignments/api-keys/{hash}: the model_availability policies that apply to a key. */
+export async function getKeyPolicyAssignment(hash: string, workspaceId: string): Promise<PolicyAssignmentState> {
+  const q = new URLSearchParams({ policy_type: 'model_availability', workspace_id: workspaceId });
+  const json = await request('GET', `/guardrails/policies/assignments/api-keys/${encodeURIComponent(hash)}?${q}`);
+  const data = json?.data ?? json;
+  if (!data || typeof data !== 'object' || typeof data.opted_out !== 'boolean') {
+    throw new OpenRouterMgmtError('server_error', '查询 key 策略分配响应结构异常');
+  }
+  return { policy_ids: strings(data.policy_ids), workspace_default_policy_ids: strings(data.workspace_default_policy_ids), opted_out: data.opted_out };
+}
+
+/** PUT the same path: assign / unassign one policy. 409 (OpenRouterMgmtError.status) when `expected` is stale. */
+export async function putKeyPolicyAssignment(
+  hash: string, workspaceId: string, policyId: string, assigned: boolean, expected: PolicyAssignmentState
+): Promise<void> {
+  await request('PUT', `/guardrails/policies/assignments/api-keys/${encodeURIComponent(hash)}`, {
+    policy_type: 'model_availability', policy_id: policyId, assigned, workspace_id: workspaceId, expected_assignment: expected,
+  });
+}
+
+export interface ModelAvailabilityPolicy {
+  name: string;
+  config: Record<string, unknown>;
+  ignoredModels: string[];
+  /** As stored; undefined when the response does not say. */
+  isWorkspaceDefault?: boolean;
+}
+
+/** GET /guardrails/policies/model-availability/{id}. */
+export async function getModelAvailabilityPolicy(policyId: string, workspaceId: string): Promise<ModelAvailabilityPolicy> {
+  const q = new URLSearchParams({ workspace_id: workspaceId });
+  const json = await request('GET', `/guardrails/policies/model-availability/${encodeURIComponent(policyId)}?${q}`);
+  const data = json?.data;
+  if (!data || typeof data.name !== 'string' || !data.config || typeof data.config !== 'object') {
+    throw new OpenRouterMgmtError('server_error', '查询模型可用性策略响应结构异常');
+  }
+  return { name: data.name, config: data.config, ignoredModels: strings(data.config.ignored_models),
+    isWorkspaceDefault: typeof data.is_workspace_default === 'boolean' ? data.is_workspace_default : undefined };
+}
+
+/**
+ * PUT /guardrails/policies/model-availability/{id}: replaces name and config. Assignment fields (api_key_hashes,
+ * member_ids, opted_out_api_key_hashes, opted_out_member_ids) are deliberately never sent: per the OpenAPI spec omitting
+ * api_key_hashes + member_ids keeps the stored assignments; the spec does not say what omitting the opt-out lists does,
+ * so they are not sent either. `isWorkspaceDefault` must be the stored value (a workspace has only one default policy:
+ * writing true on another policy silently replaces it); undefined = field omitted (spec: keeps the stored status).
+ */
+export async function putModelAvailabilityPolicy(
+  policyId: string, workspaceId: string, name: string, config: Record<string, unknown>, isWorkspaceDefault?: boolean
+): Promise<void> {
+  await request('PUT', `/guardrails/policies/model-availability/${encodeURIComponent(policyId)}`, {
+    name, config, workspace_id: workspaceId,
+    ...(typeof isWorkspaceDefault === 'boolean' ? { is_workspace_default: isWorkspaceDefault } : {}),
+  });
+}

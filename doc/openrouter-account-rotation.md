@@ -52,3 +52,14 @@
   - 后台同步（账户页、对账、购买、网页 AI）在旧账号签发；只有 ai-key 请求按地区改签。
 - 余额搬迁：`scripts/openrouter-migrate-new-account.mts [--users 1,2] [--apply]`，默认只读数据库出计划（不调用 OpenRouter 管理接口、不打印密钥，只打印密钥哈希前 8 位与金额）。剩余额度 = 钱包折算额度，新钥 limit 由 `openRouterAllowanceUsd` 算出，旧钥停用后照常回读迟到用量。dry run 用的是上次结算的用量，不是实时用量。`--apply` 只在协调人确认后运行。
 - 验证：`npm run test:openrouter-two-accounts`（假管理接口按密钥区分两个账号，含 CN 头的北京 QA 场景）。
+
+## OpenRouter 护栏：按密钥、按家族放行闭源模型（item 302）
+
+账号之外，新账号（当前账号）工作区里还有一道护栏：合并策略（工作区默认，挡三家闭源）加六个按「被挡家族集合」命名的
+非默认子集策略。站点在 `/api/account/ai-key` 交密钥前、以及桌面端定时读 `/api/account/ai-usage` 时（后台、节流），
+按本次请求的地区判定把密钥放到对应位置：全挡 = 默认；全放 = 退出默认；其余 = 挂一条子集策略。
+代码 `lib/platform-ai/closed-block.ts`，环境变量 `OPENROUTER_CLOSED_BLOCK_WORKSPACE_ID` /
+`OPENROUTER_CLOSED_BLOCK_DEFAULT_POLICY_ID` / `OPENROUTER_CLOSED_BLOCK_POLICIES`，三项都不配即关闭、行为与以前相同。
+规则、失败处理、每日清单刷新、回退步骤与「合并策略必须保持默认、子集策略不能设默认」的警告都在 DEPLOY.md 9.4.1。
+只处理当前账号签出的密钥；旧账号（开放权重路径）的密钥不动。
+
