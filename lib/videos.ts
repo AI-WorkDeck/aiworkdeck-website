@@ -72,6 +72,7 @@ export const EPISODES: Episode[] = [
     { id: 'ep-nonlit-09', series: 'nonlit', durationSec: 93, file: 'ep-nonlit-09-20261219-v3', poster: '/images/videos/ep-nonlit-09.png', audioLanguage: 'en', uploadDate: '2026-12-19' },
     { id: 'ep-nonlit-10', series: 'nonlit', durationSec: 98, file: 'ep-nonlit-10-20261219-v3', poster: '/images/videos/ep-nonlit-10.png', audioLanguage: 'en', uploadDate: '2026-12-19' },
     { id: 'ep-nonlit-11', series: 'nonlit', durationSec: 85, file: 'ep-nonlit-11-20261219-v3', poster: '/images/videos/ep-nonlit-11.png', audioLanguage: 'en', uploadDate: '2026-12-19' },
+    { id: 'ep-nonlit-12', series: 'nonlit', durationSec: 149, file: 'ep-nonlit-12-20261219', poster: '/images/videos/ep-nonlit-12.png', audioLanguage: 'en', uploadDate: '2026-12-19' },
     { id: 'ep-team-01', series: 'team', durationSec: 116 },
     { id: 'ep-team-02', series: 'team', durationSec: 76, file: 'ep-team-02-r2' },
     { id: 'ep-team-03', series: 'team', durationSec: 158 },
