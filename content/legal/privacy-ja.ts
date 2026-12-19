@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { LEGAL_ENTITY, PRIVACY_EFFECTIVE_DATE } from '@/lib/legal-entity';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/ja.json';
@@ -21,7 +21,7 @@ const TOKENS: Record<string, string> = {
   E_uscc: E.uscc,
   E_contactEmail: E.contactEmail,
   E_site: E.site,
-  LEGAL_EFFECTIVE_DATE,
+  LEGAL_EFFECTIVE_DATE: PRIVACY_EFFECTIVE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -349,6 +349,10 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**アプリの更新確認。** サイトを選択すると、デスクトップアプリは署名付きの更新マニフェストを定期的にダウンロードし、新しいバージョンがある場合は対応する更新パッケージまたはインストーラーをダウンロードします。ダウンロードしたものはすべて、使用前にアプリに組み込まれた公開鍵とマニフェスト内のハッシュで検証されます。これらのリクエストはファイルを取得するだけで、文書・プロジェクト・アカウントのデータはアップロードしません。接続先のサーバーには、お客様のIPアドレスとリクエストの時刻が伝わります。使用するホスト：当社の更新元 www.aiworkdeck.com（/update/desktop/ パス）と、github.com の GitHub Release ダウンロード（GitHubは配信時に自社のファイルストレージ用ホストへリダイレクトします）。中国サイトはまず当社の更新元に、次にGitHubに接続します。国際サイトはまずGitHubに接続し、**GitHubに接続できない場合（中国本土のネットワークなど）は当社の更新元に切り替えます**。どちらも同じ署名済みファイルです。クリーンビルドはインストーラーに記録された更新元のみを使用し、分離インスタンス（AWD_HOME を設定した場合など）は更新を確認しません。"
+        },
+        {
+          "type": "p",
           "text": "We may also disclose information where the law requires: cooperating with judicial or administrative authorities, where necessary to protect the public interest or someone's vital interests, or where you have made the information public yourself. In a merger, division or transfer of assets we will transfer personal information along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy or seek your consent afresh."
         }
       ]
@@ -366,12 +370,13 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "北京への接続は、すべての推論が中国本土で行われることを意味しません。処理地域は選択したモデルの配置情報に従い、China Elastic Zoneのモデルは中国本土外で処理する場合があります。海外からのサイトアクセスは引き続きシンガポールのキャッシュノードを使用します。",
             "Downloading a desktop installer sends your request to GitHub, Inc. in the United States;",
+            "当社の更新元に接続できない場合、デスクトップアプリは同じ署名済み更新ファイルを米国の GitHub, Inc. から取得します。",
             "Visitors outside mainland China are served by a cache node in Singapore, which fetches from the origin server in Beijing."
           ]
         },
         {
           "type": "callout",
-          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The three cases listed above are the complete set of transfers."
+          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The four cases listed above are the complete set of transfers."
         },
         {
           "type": "callout",
@@ -443,6 +448,10 @@ export const legalDoc: LegalDocument = hydrate({
                 "事務所の管理者（事務所に属さないチームはチームの管理者）がボードをオンにするまで一切受け付けません。オンにするとデスクトップは直近 30 日分まで送信できます。オフにするとデータは非表示になりますが保持されます。チームが存続する間保存します。チームが別の事務所に移るとその履歴も移り、移籍先の本部チームの管理者が閲覧できます。メンバーがアカウントを削除すると、そのデータは直ちに匿名化され、チームには匿名の合計のみが残ります。削除のご依頼も受け付けます",
             ],
           ]
+        },
+        {
+          "type": "p",
+          "text": "**クラウドバックアップ内のプロジェクト履歴。** プロジェクトのバージョン履歴をオフにして履歴を削除した場合、またはプロジェクトを削除した場合、そのプロジェクトの履歴コピーもクラウドバックアップから削除されます（オフライン時は次回接続時に実行）。当社サーバーの暗号化バックアップ内のコピーは28日以内に期限切れとなり消去されます。"
         },
         {
           "type": "p",

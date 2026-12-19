@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/ms.json';
@@ -29,7 +29,7 @@ const TOKENS: Record<string, string> = {
   E_governingLaw_zh: E.governingLaw.zh,
   E_forum_en: E.forum.en,
   E_forum_zh: E.forum.zh,
-  SITE_LEGAL_EFFECTIVE_DATE,
+  SITE_LEGAL_EFFECTIVE_DATE: SITE_PRIVACY_EFFECTIVE_DATE,
   siteConfig_host: siteConfig.host,
   siteConfig_otherSite_host: siteConfig.otherSite.host,
 };
@@ -343,6 +343,10 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**Semakan kemas kini aplikasi.** Setelah tapak dipilih, aplikasi desktop memuat turun secara berkala manifes kemas kini yang ditandatangani dan, apabila terdapat versi yang lebih baharu, pakej kemas kini atau pemasang yang sepadan. Semua yang dimuat turun disahkan dengan kunci awam yang terbina dalam aplikasi dan cincangan dalam manifes sebelum digunakan. Permintaan ini hanya mengambil fail; tiada data dokumen, projek atau akaun dimuat naik, dan pelayan dapat melihat alamat IP anda serta masa permintaan. Hos yang digunakan: sumber kemas kini kami www.aiworkdeck.com (laluan /update/desktop/) dan muat turun GitHub Release di github.com (GitHub mengubah hala ke hos storan failnya sendiri untuk menyampaikan fail). Tapak China mencuba sumber kemas kini kami dahulu, kemudian GitHub; tapak antarabangsa mencuba GitHub dahulu dan, **jika GitHub tidak dapat dicapai (contohnya pada rangkaian di tanah besar China), beralih kepada sumber kemas kini kami**, yang menyampaikan fail bertandatangan yang sama. Binaan bersih (clean build) hanya menggunakan sumber kemas kini yang ditetapkan dalam pemasang, dan tika terpencil (contohnya dengan AWD_HOME ditetapkan) tidak menyemak kemas kini."
+        },
+        {
+          "type": "p",
           "text": "We may also disclose data where the law requires: complying with a binding order from a court or authority with jurisdiction over us, where necessary to protect the vital interests of any person, or where you have made the information public yourself. Where we are legally permitted to tell you about such a request, we will. In a merger, division or transfer of assets we would transfer personal data along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy."
         }
       ]
@@ -384,6 +388,11 @@ export const legalDoc: LegalDocument = hydrate({
               "Necessary for performance; Standard Contractual Clauses in the provider's terms"
             ],
             [
+              "Fail kemas kini aplikasi apabila GitHub tidak dapat dicapai",
+              "Tanah besar China (pelayan kami di Beijing, www.aiworkdeck.com)",
+              "Perlu untuk fungsi kemas kini yang anda gunakan; pelayan hanya melihat alamat IP anda dan masa permintaan"
+            ],
+            [
               "Product feedback you choose to send",
               "Mainland China (our own server)",
               "Your explicit consent, given by sending the feedback (Art. 49(1)(a) GDPR)"
@@ -396,7 +405,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "callout",
-          "text": "**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads are currently served only by GitHub, which cannot be avoided."
+          "text": "**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads from this site are currently served only by GitHub, which cannot be avoided. When GitHub cannot be reached, the desktop app's update files come from our Beijing server www.aiworkdeck.com, which sees only your IP address and the time of the request."
         },
         {
           "type": "p",
@@ -464,6 +473,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "callout",
           "text": "**Mengenai pemadaman.** Anda boleh menutup akaun anda sendiri dari halaman akaun anda. Dalam tempoh 30 hari kami memadamkan profil, kelayakan, cincangan kunci akaun dan data sesi anda, serta menganonimkan segala yang lain yang tidak diliputi oleh peraturan pengekalan di atas. Yang kekal ialah rekod kewangan: baris pesanan dan lejar, diringkaskan kepada pengecam transaksi, jumlah, data cukai dan tarikh yang diperlukan untuk memenuhi undang-undang cukai dan syarikat. Subset tersebut bukan sesuatu yang kami dibenarkan memadamkan atas permintaan, dan tiada penyedia dalam kedudukan ini boleh menjanjikan sebaliknya dengan jujur."
+        },
+        {
+          "type": "p",
+          "text": "**Sejarah projek dalam sandaran awan.** Mematikan sejarah versi sesuatu projek (memadamkan sejarahnya) atau memadamkan projek turut memadamkan salinan sejarah projek itu daripada sandaran awan (jika di luar talian, pada sambungan seterusnya); salinan dalam sandaran pelayan kami yang disulitkan tamat tempoh dalam masa 28 hari."
         },
         {
           "type": "p",

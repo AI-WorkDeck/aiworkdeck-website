@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { LEGAL_ENTITY, PRIVACY_EFFECTIVE_DATE } from '@/lib/legal-entity';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/th.json';
@@ -21,7 +21,7 @@ const TOKENS: Record<string, string> = {
   E_uscc: E.uscc,
   E_contactEmail: E.contactEmail,
   E_site: E.site,
-  LEGAL_EFFECTIVE_DATE,
+  LEGAL_EFFECTIVE_DATE: PRIVACY_EFFECTIVE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -349,6 +349,10 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**การตรวจหาอัปเดตของแอป** เมื่อเลือกเว็บไซต์แล้ว แอปเดสก์ท็อปจะดาวน์โหลดรายการอัปเดต (manifest) ที่มีลายเซ็นเป็นระยะ และเมื่อมีเวอร์ชันใหม่กว่า จะดาวน์โหลดแพ็กเกจอัปเดตหรือตัวติดตั้งที่ตรงกัน ทุกสิ่งที่ดาวน์โหลดจะได้รับการตรวจสอบด้วยกุญแจสาธารณะที่ฝังอยู่ในแอปและค่าแฮชในรายการอัปเดตก่อนใช้งาน คำขอเหล่านี้ใช้ดึงไฟล์เท่านั้น ไม่มีการอัปโหลดข้อมูลเอกสาร โครงการ หรือบัญชี และเซิร์ฟเวอร์จะเห็นที่อยู่ IP ของคุณและเวลาที่ส่งคำขอ โฮสต์ที่ใช้: แหล่งอัปเดตของเรา www.aiworkdeck.com (พาธ /update/desktop/) และการดาวน์โหลด GitHub Release บน github.com (GitHub จะเปลี่ยนเส้นทางไปยังโฮสต์จัดเก็บไฟล์ของตนเพื่อให้ดาวน์โหลด) เว็บไซต์จีนจะลองแหล่งอัปเดตของเราก่อนแล้วจึงลอง GitHub ส่วนเว็บไซต์สากลจะลอง GitHub ก่อน และ**หากเชื่อมต่อ GitHub ไม่ได้ (เช่น ในเครือข่ายจีนแผ่นดินใหญ่) จะเปลี่ยนไปใช้แหล่งอัปเดตของเรา** ซึ่งให้ไฟล์ที่มีลายเซ็นชุดเดียวกัน บิลด์แบบคลีน (clean build) ใช้เฉพาะแหล่งอัปเดตที่ระบุไว้ในตัวติดตั้ง และอินสแตนซ์ที่แยกไว้ (เช่น เมื่อตั้งค่า AWD_HOME) จะไม่ตรวจหาอัปเดต"
+        },
+        {
+          "type": "p",
           "text": "We may also disclose information where the law requires: cooperating with judicial or administrative authorities, where necessary to protect the public interest or someone's vital interests, or where you have made the information public yourself. In a merger, division or transfer of assets we will transfer personal information along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy or seek your consent afresh."
         }
       ]
@@ -366,12 +370,13 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "การเชื่อมต่อปักกิ่งไม่ได้หมายความว่าการอนุมานทั้งหมดเกิดในจีนแผ่นดินใหญ่ พื้นที่ประมวลผลขึ้นกับข้อมูลการติดตั้งโมเดลที่เลือก โมเดล China Elastic Zone อาจประมวลผลนอกจีนแผ่นดินใหญ่ การเข้าถึงเว็บไซต์จากต่างประเทศยังผ่านโหนดแคชสิงคโปร์",
             "Downloading a desktop installer sends your request to GitHub, Inc. in the United States;",
+            "เมื่อเชื่อมต่อแหล่งอัปเดตของเราไม่ได้ แอปเดสก์ท็อปจะดึงไฟล์อัปเดตที่มีลายเซ็นชุดเดียวกันจาก GitHub, Inc. ในสหรัฐอเมริกา",
             "Visitors outside mainland China are served by a cache node in Singapore, which fetches from the origin server in Beijing."
           ]
         },
         {
           "type": "callout",
-          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The three cases listed above are the complete set of transfers."
+          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The four cases listed above are the complete set of transfers."
         },
         {
           "type": "callout",
@@ -443,6 +448,10 @@ export const legalDoc: LegalDocument = hydrate({
                 "จะไม่รับข้อมูลใดจนกว่าผู้ดูแลสำนักงาน (ทีมที่ไม่อยู่ในสำนักงาน: ผู้ดูแลทีม) จะเปิดบอร์ด เมื่อเปิดแล้วเดสก์ท็อปส่งย้อนหลังได้สูงสุด 30 วัน เมื่อปิด ข้อมูลจะถูกซ่อนแต่ยังเก็บไว้ เก็บไว้ตราบที่ทีมยังอยู่ หากทีมย้ายไปสำนักงานอื่น ประวัติจะย้ายตามไป และผู้ดูแลทีมสำนักงานใหญ่ของสำนักงานนั้นจะเห็นได้ เมื่อสมาชิกลบบัญชี ข้อมูลของสมาชิกจะถูกทำให้เป็นนิรนามทันที ทีมจะเหลือเพียงยอดรวมแบบไม่ระบุตัวตน และสามารถติดต่อเราเพื่อขอลบได้",
             ],
           ]
+        },
+        {
+          "type": "p",
+          "text": "**ประวัติโครงการในข้อมูลสำรองบนคลาวด์** เมื่อปิดประวัติเวอร์ชันของโครงการ (ซึ่งจะลบประวัติของโครงการนั้น) หรือลบโครงการ สำเนาประวัติของโครงการนั้นจะถูกลบออกจากข้อมูลสำรองบนคลาวด์ด้วย (หากออฟไลน์อยู่ จะลบเมื่อเชื่อมต่อครั้งถัดไป) ส่วนสำเนาในข้อมูลสำรองที่เข้ารหัสบนเซิร์ฟเวอร์ของเราจะหมดอายุภายใน 28 วัน"
         },
         {
           "type": "p",

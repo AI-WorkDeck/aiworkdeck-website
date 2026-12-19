@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/ko.json';
@@ -29,7 +29,7 @@ const TOKENS: Record<string, string> = {
   E_governingLaw_zh: E.governingLaw.zh,
   E_forum_en: E.forum.en,
   E_forum_zh: E.forum.zh,
-  SITE_LEGAL_EFFECTIVE_DATE,
+  SITE_LEGAL_EFFECTIVE_DATE: SITE_PRIVACY_EFFECTIVE_DATE,
   siteConfig_host: siteConfig.host,
   siteConfig_otherSite_host: siteConfig.otherSite.host,
 };
@@ -343,6 +343,10 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**앱 업데이트 확인.** 사이트를 선택하면 데스크톱 앱은 서명된 업데이트 매니페스트를 주기적으로 다운로드하고, 새 버전이 있으면 해당 업데이트 패키지나 설치 프로그램을 다운로드합니다. 다운로드한 모든 항목은 사용 전에 앱에 내장된 공개 키와 매니페스트의 해시로 검증됩니다. 이 요청은 파일을 가져오기만 하며 문서, 프로젝트, 계정 데이터는 업로드하지 않습니다. 서버는 귀하의 IP 주소와 요청 시각을 확인할 수 있습니다. 사용하는 호스트: 당사 업데이트 소스 www.aiworkdeck.com(/update/desktop/ 경로)과 github.com의 GitHub Release 다운로드(GitHub는 파일 제공을 위해 자체 파일 저장소 호스트로 리디렉션합니다). 중국 사이트는 당사 업데이트 소스에 먼저 연결하고 그다음 GitHub에 연결합니다. 국제 사이트는 GitHub에 먼저 연결하며, **GitHub에 연결할 수 없으면(예: 중국 본토 네트워크) 당사 업데이트 소스로 전환합니다**. 두 곳 모두 동일한 서명 파일을 제공합니다. 클린 빌드는 설치 프로그램에 기록된 업데이트 소스만 사용하며, 격리된 인스턴스(예: AWD_HOME을 설정한 경우)는 업데이트를 확인하지 않습니다."
+        },
+        {
+          "type": "p",
           "text": "We may also disclose data where the law requires: complying with a binding order from a court or authority with jurisdiction over us, where necessary to protect the vital interests of any person, or where you have made the information public yourself. Where we are legally permitted to tell you about such a request, we will. In a merger, division or transfer of assets we would transfer personal data along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy."
         }
       ]
@@ -384,6 +388,11 @@ export const legalDoc: LegalDocument = hydrate({
               "Necessary for performance; Standard Contractual Clauses in the provider's terms"
             ],
             [
+              "GitHub에 연결할 수 없을 때의 앱 업데이트 파일",
+              "중국 본토(당사 베이징 서버 www.aiworkdeck.com)",
+              "귀하가 사용하는 업데이트 기능에 필요합니다. 서버는 귀하의 IP 주소와 요청 시각만 확인합니다"
+            ],
+            [
               "Product feedback you choose to send",
               "Mainland China (our own server)",
               "Your explicit consent, given by sending the feedback (Art. 49(1)(a) GDPR)"
@@ -396,7 +405,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "callout",
-          "text": "**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads are currently served only by GitHub, which cannot be avoided."
+          "text": "**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads from this site are currently served only by GitHub, which cannot be avoided. When GitHub cannot be reached, the desktop app's update files come from our Beijing server www.aiworkdeck.com, which sees only your IP address and the time of the request."
         },
         {
           "type": "p",
@@ -464,6 +473,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "callout",
           "text": "**On deletion.** You can close your account yourself from your account page. Within 30 days we delete your profile, credentials, account key hashes and session data, and we anonymise everything else that is not covered by the retention rule above. What survives is the financial record: order and ledger rows, stripped down to the transaction identifier, amount, tax data and dates needed to satisfy tax and company law. That subset is not something we are allowed to delete on request, and no provider in this position can honestly promise otherwise."
+        },
+        {
+          "type": "p",
+          "text": "**클라우드 백업의 프로젝트 기록.** 프로젝트의 버전 기록을 끄고 기록을 삭제하거나 프로젝트를 삭제하면 해당 프로젝트의 기록 사본도 클라우드 백업에서 삭제됩니다(오프라인인 경우 다음 연결 시 실행). 당사 서버의 암호화된 백업에 있는 사본은 28일 이내에 만료되어 삭제됩니다."
         },
         {
           "type": "p",

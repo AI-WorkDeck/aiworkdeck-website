@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { LEGAL_ENTITY, PRIVACY_EFFECTIVE_DATE } from '@/lib/legal-entity';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/tr.json';
@@ -21,7 +21,7 @@ const TOKENS: Record<string, string> = {
   E_uscc: E.uscc,
   E_contactEmail: E.contactEmail,
   E_site: E.site,
-  LEGAL_EFFECTIVE_DATE,
+  LEGAL_EFFECTIVE_DATE: PRIVACY_EFFECTIVE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -349,6 +349,10 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**Uygulama güncelleme denetimleri.** Bir site seçildikten sonra masaüstü uygulaması düzenli aralıklarla imzalı bir güncelleme manifestosu indirir ve daha yeni bir sürüm varsa ilgili güncelleme paketini veya yükleyiciyi indirir. İndirilen her şey kullanılmadan önce uygulamaya yerleşik ortak anahtarla ve manifestodaki hash değerleriyle doğrulanır. Bu istekler yalnızca dosya alır; hiçbir belge, proje veya hesap verisi yüklenmez ve sunucu IP adresinizi ve istek zamanını görür. Kullanılan sunucular: güncelleme kaynağımız www.aiworkdeck.com (/update/desktop/ yolu) ve github.com üzerindeki GitHub Release indirmeleri (GitHub, dosyayı sunmak için kendi dosya depolama sunucusuna yönlendirir). Çin sitesi önce güncelleme kaynağımızı, ardından GitHub’ı dener; uluslararası site önce GitHub’ı dener ve **GitHub’a ulaşılamazsa (örneğin Çin anakarasındaki bir ağda) güncelleme kaynağımıza geri döner**; bu kaynak aynı imzalı dosyaları sunar. Temiz derlemeler (clean builds) yalnızca yükleyiciye işlenmiş güncelleme kaynağını kullanır; yalıtılmış örnekler (örneğin AWD_HOME ayarlıysa) güncelleme denetlemez."
+        },
+        {
+          "type": "p",
           "text": "We may also disclose information where the law requires: cooperating with judicial or administrative authorities, where necessary to protect the public interest or someone's vital interests, or where you have made the information public yourself. In a merger, division or transfer of assets we will transfer personal information along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy or seek your consent afresh."
         }
       ]
@@ -366,12 +370,13 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "Pekin üzerinden erişim, tüm çıkarımların Çin ana karasında yapıldığı anlamına gelmez. İşleme yeri seçilen modelin dağıtım bilgisine bağlıdır; China Elastic Zone modelleri ana kara dışında işlem yapabilir. Yurt dışından site erişimi Singapur önbellek düğümünü kullanmayı sürdürür.",
             "Downloading a desktop installer sends your request to GitHub, Inc. in the United States;",
+            "Güncelleme kaynağımıza ulaşılamadığında masaüstü uygulaması aynı imzalı güncelleme dosyalarını Amerika Birleşik Devletleri’ndeki GitHub, Inc.’den alır;",
             "Visitors outside mainland China are served by a cache node in Singapore, which fetches from the origin server in Beijing."
           ]
         },
         {
           "type": "callout",
-          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The three cases listed above are the complete set of transfers."
+          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The four cases listed above are the complete set of transfers."
         },
         {
           "type": "callout",
@@ -443,6 +448,10 @@ export const legalDoc: LegalDocument = hydrate({
                 "Bir büro yöneticisi (büroya bağlı olmayan ekipte: ekip yöneticisi) panoyu açana kadar hiçbir şey kabul edilmez; açıldığında masaüstleri son 30 güne kadar gönderebilir. Kapatmak verileri gizler ama saklar. Ekip var olduğu sürece saklanır; başka bir büroya geçen ekip geçmişini de götürür ve o büronun merkez ekip yöneticileri bunu görebilir. Bir üye hesabını sildiğinde verileri hemen anonimleştirilir ve ekipte yalnızca anonim toplamlar kalır; silinmeleri için bizimle de iletişime geçebilirsiniz",
             ],
           ]
+        },
+        {
+          "type": "p",
+          "text": "**Bulut yedeğindeki proje geçmişi.** Bir projenin sürüm geçmişini kapatmak (geçmişini silmek) veya projeyi silmek, o projenin geçmiş kopyalarını da bulut yedeğinden siler (çevrimdışıyken bir sonraki bağlantıda); şifreli sunucu yedeklerimizdeki kopyaların süresi 28 gün içinde dolar."
         },
         {
           "type": "p",

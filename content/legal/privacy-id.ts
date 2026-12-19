@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { LEGAL_ENTITY, PRIVACY_EFFECTIVE_DATE } from '@/lib/legal-entity';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/id.json';
@@ -21,7 +21,7 @@ const TOKENS: Record<string, string> = {
   E_uscc: E.uscc,
   E_contactEmail: E.contactEmail,
   E_site: E.site,
-  LEGAL_EFFECTIVE_DATE,
+  LEGAL_EFFECTIVE_DATE: PRIVACY_EFFECTIVE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -349,6 +349,10 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**Pemeriksaan pembaruan aplikasi.** Setelah situs dipilih, aplikasi desktop secara berkala mengunduh manifes pembaruan yang ditandatangani dan, jika ada versi yang lebih baru, paket pembaruan atau penginstal yang sesuai. Semua yang diunduh diverifikasi dengan kunci publik yang tertanam di aplikasi dan hash di manifes sebelum digunakan. Permintaan ini hanya mengambil berkas; tidak ada data dokumen, proyek, atau akun yang diunggah, dan server melihat alamat IP Anda serta waktu permintaan. Host yang digunakan: sumber pembaruan kami www.aiworkdeck.com (jalur /update/desktop/) dan unduhan GitHub Release di github.com (GitHub mengalihkan ke host penyimpanan berkasnya sendiri untuk menyajikan berkas). Situs Tiongkok mencoba sumber pembaruan kami terlebih dahulu, lalu GitHub; situs internasional mencoba GitHub terlebih dahulu dan, **jika GitHub tidak dapat dijangkau (misalnya di jaringan Tiongkok daratan), beralih ke sumber pembaruan kami**, yang menyajikan berkas bertanda tangan yang sama. Build bersih (clean build) hanya menggunakan sumber pembaruan yang tertanam di penginstal, dan instans terisolasi (misalnya dengan AWD_HOME diatur) tidak memeriksa pembaruan."
+        },
+        {
+          "type": "p",
           "text": "We may also disclose information where the law requires: cooperating with judicial or administrative authorities, where necessary to protect the public interest or someone's vital interests, or where you have made the information public yourself. In a merger, division or transfer of assets we will transfer personal information along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy or seek your consent afresh."
         }
       ]
@@ -366,12 +370,13 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "Akses Beijing tidak berarti seluruh inferensi berlangsung di Tiongkok daratan. Lokasi pemrosesan mengikuti penerapan model yang dipilih; model China Elastic Zone dapat memproses di luar Tiongkok daratan. Akses situs dari luar negeri tetap memakai simpul cache Singapura.",
             "Downloading a desktop installer sends your request to GitHub, Inc. in the United States;",
+            "Jika sumber pembaruan kami tidak dapat dijangkau, aplikasi desktop mengambil berkas pembaruan bertanda tangan yang sama dari GitHub, Inc. di Amerika Serikat;",
             "Visitors outside mainland China are served by a cache node in Singapore, which fetches from the origin server in Beijing."
           ]
         },
         {
           "type": "callout",
-          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The three cases listed above are the complete set of transfers."
+          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The four cases listed above are the complete set of transfers."
         },
         {
           "type": "callout",
@@ -443,6 +448,10 @@ export const legalDoc: LegalDocument = hydrate({
                 "Tidak ada yang diterima sampai admin firma (untuk tim di luar firma: admin tim) mengaktifkan papan; setelah aktif, desktop dapat mengirim hingga 30 hari terakhir. Menonaktifkannya menyembunyikan data tetapi tetap menyimpannya. Disimpan selama tim ada; tim yang pindah ke firma lain membawa riwayatnya, dan admin tim kantor pusat firma tersebut dapat melihatnya. Saat anggota menghapus akunnya, datanya langsung dianonimkan dan tim hanya menyimpan total anonim; Anda juga dapat menghubungi kami untuk menghapusnya",
             ],
           ]
+        },
+        {
+          "type": "p",
+          "text": "**Riwayat proyek di cadangan cloud.** Menonaktifkan riwayat versi suatu proyek (menghapus riwayatnya) atau menghapus proyek juga menghapus salinan riwayat proyek tersebut dari cadangan cloud (jika sedang offline, pada koneksi berikutnya); salinan di cadangan server terenkripsi kami kedaluwarsa dalam 28 hari."
         },
         {
           "type": "p",

@@ -8,7 +8,7 @@
  * **不要在页面里散写公司名。** 要加字段先加在 SiteLegalEntity 上。
  */
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 
 export const LEGAL_ENTITY = {
     /** 登记的中文法定名称 */
@@ -34,3 +34,6 @@ export const LEGAL_ENTITY = {
 
 /** 本站法律文本的生效日期，页面与正文共用 */
 export const LEGAL_EFFECTIVE_DATE = SITE_LEGAL_EFFECTIVE_DATE;
+
+/** 本站隐私政策的生效日期（随隐私政策正文修订单独更新） */
+export const PRIVACY_EFFECTIVE_DATE = SITE_PRIVACY_EFFECTIVE_DATE;

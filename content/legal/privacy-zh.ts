@@ -2,7 +2,7 @@ import dictionary from '@/dictionaries/zh.json';
 import { companyLegalContent } from './company-content';
 const C = companyLegalContent(dictionary.companyEntity, 'zh');
 
-import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { LEGAL_ENTITY, PRIVACY_EFFECTIVE_DATE } from '@/lib/legal-entity';
 import type { LegalDocument } from './types';
 
 const E = LEGAL_ENTITY;
@@ -10,7 +10,7 @@ const E = LEGAL_ENTITY;
 export const privacyZh: LegalDocument = {
     eyebrow: '法律信息',
     title: '隐私政策',
-    effectiveLabel: `生效日期：${LEGAL_EFFECTIVE_DATE} · ${C.revision}`,
+    effectiveLabel: `生效日期：${PRIVACY_EFFECTIVE_DATE} · ${C.revision}`,
     summaryLead: '桌面端的文档、项目和记录保存在本机；只有你主动使用平台 AI、Office/WPS 插件等联网功能时，必要内容才会经我们的服务器发出。我们不将你的内容用于训练模型，也不向第三方出售个人信息。',
     intro: `本政策说明${E.nameZh}在你使用 AI WorkDeck 官方网站与桌面端软件时，如何收集、使用、存储和对外提供个人信息，以及你享有哪些权利。我们建议你完整阅读；如果只想快速了解要点，看下面的「一句话摘要」即可。`,
     highlightsTitle: '一句话摘要',
@@ -303,6 +303,21 @@ export const privacyZh: LegalDocument = {
                 },
                 {
                     type: 'p',
+                    text: "**应用更新检查。** 桌面应用在选定站点后，会定期下载一份签名的更新清单，有新版本时再下载对应的更新包或安装包，下载内容一律用应用内置的公钥验签、按清单校验哈希后才使用。请求只取文件，不上传文档、项目或账户信息；对方服务器会看到你的 IP 地址和请求时间。用到的地址：",
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        "官网更新源 www.aiworkdeck.com（/update/desktop/ 路径）；",
+                        "GitHub Release 下载 github.com（GitHub 会跳转到其文件存储域名提供下载）。",
+                    ],
+                },
+                {
+                    type: 'p',
+                    text: "中国站先连官网更新源，取不到再连 GitHub；国际站先连 GitHub，**连不上 GitHub 时（例如在中国大陆网络下）回落到官网更新源**，两处是同一份签名文件。洁净版只连安装包里标记的自有更新源；隔离实例（设了 AWD_HOME 等）不检查更新。",
+                },
+                {
+                    type: 'p',
                     text: '此外，在下列法定情形下我们可能提供相关信息：依法配合司法机关或行政机关的调查取证；为维护公共利益或他人重大合法权益所必需；你自行公开或已合法公开的信息。发生业务合并、分立或资产转让时，我们会将个人信息一并转移，并在转移前告知你接收方的名称与联系方式；接收方须继续履行本政策的义务，否则我们会要求其重新取得你的同意。',
                 },
             ],
@@ -320,12 +335,13 @@ export const privacyZh: LegalDocument = {
                     items: [
                         "北京接入不代表全部推理在境内。处理地域取决于所选模型的部署说明，部分模型使用中国弹性区，可能在中国境外处理。海外网站访问仍经过新加坡缓存节点。",
                         '你从网站下载桌面端安装包时，请求指向位于美国的 GitHub, Inc.；',
+                        "官网更新源连不上时，桌面应用会改从位于美国的 GitHub, Inc. 获取同一份签名更新文件；",
                         '在中国境外访问本网站时，请求由位于新加坡的缓存节点响应，该节点回源至北京的服务器。',
                     ],
                 },
                 {
                     type: 'callout',
-                    text: '**平台代采的六项服务不出境。** 文字识别、联网搜索、企业工商信息、证券财务数据、法律法规检索、会议录音转写的供应商全部在中国境内（见第六条），这一档下的内容不会离开境内，也不需要就此取得出境的单独同意。上面列出的三项才是全部的出境情形。',
+                    text: '**平台代采的六项服务不出境。** 文字识别、联网搜索、企业工商信息、证券财务数据、法律法规检索、会议录音转写的供应商全部在中国境内（见第六条），这一档下的内容不会离开境内，也不需要就此取得出境的单独同意。上面列出的四项才是全部的出境情形。',
                 },
                 {
                     type: 'callout',
@@ -380,6 +396,10 @@ export const privacyZh: LegalDocument = {
                             '律所管理员（不在律所的团队为本团队管理员）开启看板前一概不接收；开启后桌面端可补传最近 30 天。关闭后数据隐藏但保留。团队存续期间保存；团队转入其他律所时历史随团队带走，新律所总部团队的管理员可以看到。成员注销账户时，其数据立即匿名化，团队只保留不具名的合计；也可联系我们删除',
                         ],
                     ],
+                },
+                {
+                    type: 'p',
+                    text: "**云端备份中的项目历史。** 关闭某个项目的版本记录并删除历史、或删除项目时，该项目的历史副本会从云端备份中一并删除（离线时在下次联网后执行）；服务器加密灾备备份中的副本在 28 天内过期清除。",
                 },
                 {
                     type: 'p',

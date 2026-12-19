@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { LEGAL_ENTITY, PRIVACY_EFFECTIVE_DATE } from '@/lib/legal-entity';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/ms.json';
@@ -21,7 +21,7 @@ const TOKENS: Record<string, string> = {
   E_uscc: E.uscc,
   E_contactEmail: E.contactEmail,
   E_site: E.site,
-  LEGAL_EFFECTIVE_DATE,
+  LEGAL_EFFECTIVE_DATE: PRIVACY_EFFECTIVE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -349,6 +349,10 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**Semakan kemas kini aplikasi.** Setelah tapak dipilih, aplikasi desktop memuat turun secara berkala manifes kemas kini yang ditandatangani dan, apabila terdapat versi yang lebih baharu, pakej kemas kini atau pemasang yang sepadan. Semua yang dimuat turun disahkan dengan kunci awam yang terbina dalam aplikasi dan cincangan dalam manifes sebelum digunakan. Permintaan ini hanya mengambil fail; tiada data dokumen, projek atau akaun dimuat naik, dan pelayan dapat melihat alamat IP anda serta masa permintaan. Hos yang digunakan: sumber kemas kini kami www.aiworkdeck.com (laluan /update/desktop/) dan muat turun GitHub Release di github.com (GitHub mengubah hala ke hos storan failnya sendiri untuk menyampaikan fail). Tapak China mencuba sumber kemas kini kami dahulu, kemudian GitHub; tapak antarabangsa mencuba GitHub dahulu dan, **jika GitHub tidak dapat dicapai (contohnya pada rangkaian di tanah besar China), beralih kepada sumber kemas kini kami**, yang menyampaikan fail bertandatangan yang sama. Binaan bersih (clean build) hanya menggunakan sumber kemas kini yang ditetapkan dalam pemasang, dan tika terpencil (contohnya dengan AWD_HOME ditetapkan) tidak menyemak kemas kini."
+        },
+        {
+          "type": "p",
           "text": "We may also disclose information where the law requires: cooperating with judicial or administrative authorities, where necessary to protect the public interest or someone's vital interests, or where you have made the information public yourself. In a merger, division or transfer of assets we will transfer personal information along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy or seek your consent afresh."
         }
       ]
@@ -366,12 +370,13 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "Akses Beijing tidak bermakna semua inferens berlaku di tanah besar China. Lokasi pemprosesan mengikut penempatan model dipilih; model China Elastic Zone mungkin memproses di luar tanah besar China. Akses laman dari luar negara masih melalui nod cache Singapura.",
             "Downloading a desktop installer sends your request to GitHub, Inc. in the United States;",
+            "Apabila sumber kemas kini kami tidak dapat dicapai, aplikasi desktop mengambil fail kemas kini bertandatangan yang sama daripada GitHub, Inc. di Amerika Syarikat;",
             "Visitors outside mainland China are served by a cache node in Singapore, which fetches from the origin server in Beijing."
           ]
         },
         {
           "type": "callout",
-          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The three cases listed above are the complete set of transfers."
+          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The four cases listed above are the complete set of transfers."
         },
         {
           "type": "callout",
@@ -443,6 +448,10 @@ export const legalDoc: LegalDocument = hydrate({
                 "Tiada apa yang diterima sehingga pentadbir firma (bagi pasukan di luar firma: pentadbir pasukan) menghidupkan papan; selepas itu desktop boleh menghantar sehingga 30 hari terakhir. Mematikannya menyembunyikan data tetapi menyimpannya. Disimpan selagi pasukan wujud; pasukan yang berpindah ke firma lain membawa sejarahnya, dan pentadbir pasukan ibu pejabat firma itu boleh melihatnya. Apabila ahli memadam akaunnya, datanya dinyahnamakan serta-merta dan pasukan hanya menyimpan jumlah tanpa nama; anda juga boleh menghubungi kami untuk memadamnya",
             ],
           ]
+        },
+        {
+          "type": "p",
+          "text": "**Sejarah projek dalam sandaran awan.** Mematikan sejarah versi sesuatu projek (memadamkan sejarahnya) atau memadamkan projek turut memadamkan salinan sejarah projek itu daripada sandaran awan (jika di luar talian, pada sambungan seterusnya); salinan dalam sandaran pelayan kami yang disulitkan tamat tempoh dalam masa 28 hari."
         },
         {
           "type": "p",

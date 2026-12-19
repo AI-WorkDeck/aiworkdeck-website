@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/zh-hant.json';
@@ -29,7 +29,7 @@ const TOKENS: Record<string, string> = {
   E_governingLaw_zh: E.governingLaw.zh,
   E_forum_en: E.forum.en,
   E_forum_zh: E.forum.zh,
-  SITE_LEGAL_EFFECTIVE_DATE,
+  SITE_LEGAL_EFFECTIVE_DATE: SITE_PRIVACY_EFFECTIVE_DATE,
   siteConfig_host: siteConfig.host,
   siteConfig_otherSite_host: siteConfig.otherSite.host,
 };
@@ -343,6 +343,21 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**應用更新檢查。** 桌面應用在選定站點後，會定期下載一份簽名的更新清單，有新版本時再下載對應的更新包或安裝包，下載內容一律用應用內置的公鑰驗籤、按清單校驗哈希後才使用。請求只取檔案，不上傳文件、項目或帳戶資訊；對方伺服器會看到你的 IP 地址和請求時間。用到的地址："
+        },
+        {
+          "type": "ul",
+          "items": [
+            "官網更新源 www.aiworkdeck.com（/update/desktop/ 路徑）；",
+            "GitHub Release 下載 github.com（GitHub 會跳轉到其檔案儲存域名提供下載）。"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "中國站先連官網更新源，取不到再連 GitHub；國際站先連 GitHub，**連不上 GitHub 時（例如在中國大陸網路下）回落到官網更新源**，兩處是同一份簽名檔案。潔淨版只連安裝包裡標記的自有更新源；隔離實例（設了 AWD_HOME 等）不檢查更新。"
+        },
+        {
+          "type": "p",
           "text": "此外，在法律要求時我們可能提供相關資料：遵守對我們有管轄權的法院或機關作出的有約束力的命令；為保護任何人的重大切身利益所必需；或你自行公開的資訊。在法律允許告知你的範圍內，我們會告知你此類請求。發生業務合併、分立或資產轉讓時，我們會將個人資料一併轉移，並在轉移前告知你接收方的名稱與聯繫方式；接收方須繼續履行本政策的義務。"
         }
       ]
@@ -384,6 +399,11 @@ export const legalDoc: LegalDocument = hydrate({
               "履行之必需；該服務商條款中的標準合同條款"
             ],
             [
+              "連不上 GitHub 時的應用更新檔案",
+              "中國內地（我們位於北京的伺服器 www.aiworkdeck.com）",
+              "你使用的更新功能所必需；該伺服器只會看到你的 IP 地址和請求時間"
+            ],
+            [
               "你選擇發送的產品反饋",
               "中國內地（我們自有的伺服器）",
               "你的明示同意，以發送反饋的方式作出（GDPR 第 49(1)(a) 條）"
@@ -396,7 +416,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "callout",
-          "text": "**AI 內容可以留在你所在的區域，甚至留在你自己的機器上。** 桌面端支持不使用平台通道，改配你自己的模型服務商，包括你本國的服務商與完全本地運行的模型；改用自有通道後，AI 相關內容不再經由 OpenRouter。安裝包目前僅由 GitHub 分發，這一項無法避免。"
+          "text": "**AI 內容可以留在你所在的區域，甚至留在你自己的機器上。** 桌面端支持不使用平台通道，改配你自己的模型服務商，包括你本國的服務商與完全本地運行的模型；改用自有通道後，AI 相關內容不再經由 OpenRouter。本站的安裝包下載目前僅由 GitHub 分發，這一項無法避免。連不上 GitHub 時，桌面應用的更新檔案改從我們位於北京的伺服器 www.aiworkdeck.com 獲取，該伺服器只會看到你的 IP 地址和請求時間。"
         },
         {
           "type": "p",
@@ -468,6 +488,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "callout",
           "text": "**關於刪除。** 你可以在帳戶頁自助註銷帳戶。我們在 30 日內刪除你的資料、憑據、帳戶 Key 哈希與會話資料，並對上表留存規則未覆蓋的其餘資料作匿名化處理。留存下來的是財務記錄：訂單與帳本行會被削減到只剩交易標識、金額、稅務資料與日期——滿足稅法與公司法所必需的那一部分。這一子集不是我們可以依請求刪除的，處在這個位置上的任何服務商也都無法誠實地作出相反承諾。"
+        },
+        {
+          "type": "p",
+          "text": "**雲端備份中的項目歷史。** 關閉某個項目的版本記錄並刪除歷史、或刪除項目時，該項目的歷史副本會從雲端備份中一併刪除（離線時在下次聯網後執行）；伺服器加密災備備份中的副本在 28 天內過期清除。"
         },
         {
           "type": "p",

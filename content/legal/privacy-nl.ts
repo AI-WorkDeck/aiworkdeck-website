@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { LEGAL_ENTITY, PRIVACY_EFFECTIVE_DATE } from '@/lib/legal-entity';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/nl.json';
@@ -21,7 +21,7 @@ const TOKENS: Record<string, string> = {
   E_uscc: E.uscc,
   E_contactEmail: E.contactEmail,
   E_site: E.site,
-  LEGAL_EFFECTIVE_DATE,
+  LEGAL_EFFECTIVE_DATE: PRIVACY_EFFECTIVE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -349,6 +349,10 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**Updatecontroles van de app.** Zodra een site is gekozen, downloadt de desktopapp periodiek een ondertekend updatemanifest en, als er een nieuwere versie is, het bijbehorende updatepakket of installatieprogramma. Alles wat wordt gedownload, wordt vóór gebruik gecontroleerd met de openbare sleutel die in de app is ingebouwd en met de hashes in het manifest. Deze verzoeken halen alleen bestanden op; er worden geen document-, project- of accountgegevens geüpload, en de server ziet uw IP-adres en het tijdstip van het verzoek. Gebruikte hosts: onze updatebron www.aiworkdeck.com (het pad /update/desktop/) en GitHub Release-downloads op github.com (GitHub stuurt door naar een eigen host voor bestandsopslag om het bestand te leveren). De China-site probeert eerst onze updatebron en daarna GitHub; de internationale site probeert eerst GitHub en **valt, als GitHub niet bereikbaar is (bijvoorbeeld op een netwerk op het Chinese vasteland), terug op onze updatebron**, die dezelfde ondertekende bestanden levert. Clean builds gebruiken alleen de updatebron die in het installatieprogramma is vastgelegd, en geïsoleerde instanties (bijvoorbeeld met AWD_HOME ingesteld) controleren niet op updates."
+        },
+        {
+          "type": "p",
           "text": "We may also disclose information where the law requires: cooperating with judicial or administrative authorities, where necessary to protect the public interest or someone's vital interests, or where you have made the information public yourself. In a merger, division or transfer of assets we will transfer personal information along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy or seek your consent afresh."
         }
       ]
@@ -366,12 +370,13 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "Toegang via Peking betekent niet dat alle inferentie in het Chinese vasteland plaatsvindt. De implementatiegegevens van het gekozen model zijn bepalend; China Elastic Zone-modellen kunnen gegevens buiten het Chinese vasteland verwerken. Buitenlandse websitebezoeken gebruiken nog steeds een cacheknooppunt in Singapore.",
             "Downloading a desktop installer sends your request to GitHub, Inc. in the United States;",
+            "Als onze updatebron niet bereikbaar is, haalt de desktopapp dezelfde ondertekende updatebestanden op bij GitHub, Inc. in de Verenigde Staten;",
             "Visitors outside mainland China are served by a cache node in Singapore, which fetches from the origin server in Beijing."
           ]
         },
         {
           "type": "callout",
-          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The three cases listed above are the complete set of transfers."
+          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The four cases listed above are the complete set of transfers."
         },
         {
           "type": "callout",
@@ -443,6 +448,10 @@ export const legalDoc: LegalDocument = hydrate({
                 "Er wordt niets aangenomen tot een kantoorbeheerder (voor een team zonder kantoor: een teambeheerder) het bord aanzet; daarna kunnen desktops tot de laatste 30 dagen nasturen. Uitzetten verbergt de gegevens maar bewaart ze. Bewaard zolang het team bestaat; een team dat naar een ander kantoor gaat neemt zijn geschiedenis mee, die de beheerders van het hoofdteam van dat kantoor dan kunnen zien. Verwijdert een lid zijn account, dan worden zijn gegevens direct geanonimiseerd en houdt het team alleen anonieme totalen; u kunt ons ook vragen ze te verwijderen",
             ],
           ]
+        },
+        {
+          "type": "p",
+          "text": "**Projectgeschiedenis in de cloudback-up.** Als u de versiegeschiedenis van een project uitschakelt (en daarmee de geschiedenis verwijdert) of het project verwijdert, worden de geschiedeniskopieën van dat project ook uit de cloudback-up verwijderd (offline: bij de volgende verbinding); kopieën in onze versleutelde serverback-ups verlopen binnen 28 dagen."
         },
         {
           "type": "p",

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/tr.json';
@@ -29,7 +29,7 @@ const TOKENS: Record<string, string> = {
   E_governingLaw_zh: E.governingLaw.zh,
   E_forum_en: E.forum.en,
   E_forum_zh: E.forum.zh,
-  SITE_LEGAL_EFFECTIVE_DATE,
+  SITE_LEGAL_EFFECTIVE_DATE: SITE_PRIVACY_EFFECTIVE_DATE,
   siteConfig_host: siteConfig.host,
   siteConfig_otherSite_host: siteConfig.otherSite.host,
 };
@@ -343,6 +343,10 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**Uygulama güncelleme denetimleri.** Bir site seçildikten sonra masaüstü uygulaması düzenli aralıklarla imzalı bir güncelleme manifestosu indirir ve daha yeni bir sürüm varsa ilgili güncelleme paketini veya yükleyiciyi indirir. İndirilen her şey kullanılmadan önce uygulamaya yerleşik ortak anahtarla ve manifestodaki hash değerleriyle doğrulanır. Bu istekler yalnızca dosya alır; hiçbir belge, proje veya hesap verisi yüklenmez ve sunucu IP adresinizi ve istek zamanını görür. Kullanılan sunucular: güncelleme kaynağımız www.aiworkdeck.com (/update/desktop/ yolu) ve github.com üzerindeki GitHub Release indirmeleri (GitHub, dosyayı sunmak için kendi dosya depolama sunucusuna yönlendirir). Çin sitesi önce güncelleme kaynağımızı, ardından GitHub’ı dener; uluslararası site önce GitHub’ı dener ve **GitHub’a ulaşılamazsa (örneğin Çin anakarasındaki bir ağda) güncelleme kaynağımıza geri döner**; bu kaynak aynı imzalı dosyaları sunar. Temiz derlemeler (clean builds) yalnızca yükleyiciye işlenmiş güncelleme kaynağını kullanır; yalıtılmış örnekler (örneğin AWD_HOME ayarlıysa) güncelleme denetlemez."
+        },
+        {
+          "type": "p",
           "text": "We may also disclose data where the law requires: complying with a binding order from a court or authority with jurisdiction over us, where necessary to protect the vital interests of any person, or where you have made the information public yourself. Where we are legally permitted to tell you about such a request, we will. In a merger, division or transfer of assets we would transfer personal data along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy."
         }
       ]
@@ -384,6 +388,11 @@ export const legalDoc: LegalDocument = hydrate({
               "Necessary for performance; Standard Contractual Clauses in the provider's terms"
             ],
             [
+              "GitHub’a ulaşılamadığında uygulama güncelleme dosyaları",
+              "Çin anakarası (Pekin’deki sunucumuz, www.aiworkdeck.com)",
+              "Kullandığınız güncelleme işlevi için gerekli; sunucu yalnızca IP adresinizi ve istek zamanını görür"
+            ],
+            [
               "Product feedback you choose to send",
               "Mainland China (our own server)",
               "Your explicit consent, given by sending the feedback (Art. 49(1)(a) GDPR)"
@@ -396,7 +405,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "callout",
-          "text": "**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads are currently served only by GitHub, which cannot be avoided."
+          "text": "**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads from this site are currently served only by GitHub, which cannot be avoided. When GitHub cannot be reached, the desktop app's update files come from our Beijing server www.aiworkdeck.com, which sees only your IP address and the time of the request."
         },
         {
           "type": "p",
@@ -464,6 +473,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "callout",
           "text": "**On deletion.** You can close your account yourself from your account page. Within 30 days we delete your profile, credentials, account key hashes and session data, and we anonymise everything else that is not covered by the retention rule above. What survives is the financial record: order and ledger rows, stripped down to the transaction identifier, amount, tax data and dates needed to satisfy tax and company law. That subset is not something we are allowed to delete on request, and no provider in this position can honestly promise otherwise."
+        },
+        {
+          "type": "p",
+          "text": "**Bulut yedeğindeki proje geçmişi.** Bir projenin sürüm geçmişini kapatmak (geçmişini silmek) veya projeyi silmek, o projenin geçmiş kopyalarını da bulut yedeğinden siler (çevrimdışıyken bir sonraki bağlantıda); şifreli sunucu yedeklerimizdeki kopyaların süresi 28 gün içinde dolar."
         },
         {
           "type": "p",

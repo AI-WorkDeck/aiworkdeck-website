@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { LEGAL_ENTITY, PRIVACY_EFFECTIVE_DATE } from '@/lib/legal-entity';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/hi.json';
@@ -21,7 +21,7 @@ const TOKENS: Record<string, string> = {
   E_uscc: E.uscc,
   E_contactEmail: E.contactEmail,
   E_site: E.site,
-  LEGAL_EFFECTIVE_DATE,
+  LEGAL_EFFECTIVE_DATE: PRIVACY_EFFECTIVE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -349,6 +349,10 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**ऐप अपडेट जाँच।** साइट चुनने के बाद डेस्कटॉप ऐप समय-समय पर एक हस्ताक्षरित अपडेट मैनिफ़ेस्ट डाउनलोड करता है और नया संस्करण उपलब्ध होने पर संबंधित अपडेट पैकेज या इंस्टॉलर डाउनलोड करता है। डाउनलोड की गई हर चीज़ उपयोग से पहले ऐप में अंतर्निहित सार्वजनिक कुंजी और मैनिफ़ेस्ट के हैश से सत्यापित की जाती है। ये अनुरोध केवल फ़ाइलें प्राप्त करते हैं; कोई दस्तावेज़, प्रोजेक्ट या खाता डेटा अपलोड नहीं किया जाता, और सर्वर आपका IP पता तथा अनुरोध का समय देखता है। उपयोग किए जाने वाले होस्ट: हमारा अपडेट स्रोत www.aiworkdeck.com (/update/desktop/ पथ) और github.com पर GitHub Release डाउनलोड (फ़ाइल देने के लिए GitHub अपने फ़ाइल-स्टोरेज होस्ट पर रीडायरेक्ट करता है)। चीन साइट पहले हमारे अपडेट स्रोत से और फिर GitHub से जुड़ती है; अंतरराष्ट्रीय साइट पहले GitHub से जुड़ती है और **GitHub तक न पहुँच पाने पर (जैसे मुख्यभूमि चीन के नेटवर्क पर) हमारे अपडेट स्रोत पर लौट आती है**, जहाँ वही हस्ताक्षरित फ़ाइलें उपलब्ध हैं। क्लीन बिल्ड केवल इंस्टॉलर में दर्ज अपडेट स्रोत का उपयोग करते हैं, और अलग-थलग इंस्टेंस (जैसे AWD_HOME सेट होने पर) अपडेट की जाँच नहीं करते।"
+        },
+        {
+          "type": "p",
           "text": "We may also disclose information where the law requires: cooperating with judicial or administrative authorities, where necessary to protect the public interest or someone's vital interests, or where you have made the information public yourself. In a merger, division or transfer of assets we will transfer personal information along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy or seek your consent afresh."
         }
       ]
@@ -366,12 +370,13 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "बीजिंग से प्रवेश का अर्थ यह नहीं कि सभी अनुमान चीन की मुख्यभूमि में होते हैं। प्रसंस्करण स्थान चुने गए मॉडल की तैनाती पर निर्भर है; China Elastic Zone मॉडल मुख्यभूमि के बाहर डेटा संसाधित कर सकते हैं। विदेश से वेबसाइट तक पहुँच अभी भी सिंगापुर कैश नोड का उपयोग करती है।",
             "Downloading a desktop installer sends your request to GitHub, Inc. in the United States;",
+            "जब हमारे अपडेट स्रोत तक नहीं पहुँचा जा सकता, तब डेस्कटॉप ऐप वही हस्ताक्षरित अपडेट फ़ाइलें संयुक्त राज्य अमेरिका स्थित GitHub, Inc. से प्राप्त करता है;",
             "Visitors outside mainland China are served by a cache node in Singapore, which fetches from the origin server in Beijing."
           ]
         },
         {
           "type": "callout",
-          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The three cases listed above are the complete set of transfers."
+          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The four cases listed above are the complete set of transfers."
         },
         {
           "type": "callout",
@@ -443,6 +448,10 @@ export const legalDoc: LegalDocument = hydrate({
                 "जब तक फ़र्म एडमिन (फ़र्म से बाहर की टीम के लिए टीम एडमिन) बोर्ड चालू नहीं करता, कुछ भी स्वीकार नहीं किया जाता; चालू करने पर डेस्कटॉप पिछले 30 दिनों तक का डेटा भेज सकते हैं। बंद करने पर डेटा छिप जाता है पर रखा जाता है। टीम के रहने तक रखा जाता है; दूसरी फ़र्म में जाने वाली टीम अपना इतिहास साथ ले जाती है, जिसे उस फ़र्म की मुख्य टीम के एडमिन देख सकते हैं। कोई सदस्य अपना खाता हटाता है तो उसका डेटा तुरंत गुमनाम कर दिया जाता है और टीम के पास केवल गुमनाम योग रहते हैं; आप हमसे इसे हटाने के लिए भी कह सकते हैं",
             ],
           ]
+        },
+        {
+          "type": "p",
+          "text": "**क्लाउड बैकअप में प्रोजेक्ट इतिहास।** किसी प्रोजेक्ट का संस्करण इतिहास बंद करने (उसका इतिहास हटाने) या प्रोजेक्ट हटाने पर उस प्रोजेक्ट की इतिहास प्रतियाँ भी क्लाउड बैकअप से हटा दी जाती हैं (ऑफ़लाइन होने पर, अगली बार कनेक्ट होने पर); हमारे एन्क्रिप्टेड सर्वर बैकअप में मौजूद प्रतियाँ 28 दिनों के भीतर समाप्त हो जाती हैं।"
         },
         {
           "type": "p",
