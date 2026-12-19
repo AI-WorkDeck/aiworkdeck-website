@@ -264,6 +264,7 @@ function collectRevenue(from: string, to: string): RevenueLine[] {
 const SERVICE_TO_COST_KEY: Record<string, CostKey> = {
     openrouter: 'openrouter',
     aliyun: 'aliyun_ai',
+    'aliyun-gongfu': 'aliyun_ai',
     pkulaw: 'pkulaw',
     qichacha: 'qichacha',
     bocha: 'bocha',

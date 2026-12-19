@@ -45,7 +45,7 @@ interface CostAccountView {
     name: string;
     kind: 'prepaid' | 'subscription';
     currency: CostCurrency;
-    autoSource: 'openrouter' | 'aliyun_bss' | null;
+    autoSource: 'openrouter' | 'aliyun_bss' | 'aliyun_bss_gongfu' | null;
     checkHint: string;
     balanceMinor: number | null;
     balanceAt: string | null;

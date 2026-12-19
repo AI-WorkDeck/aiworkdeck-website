@@ -44,6 +44,9 @@ export interface GatewayVendorConfig {
     /** 账单查询（成本台账拉阿里云账户余额用，RAM 子用户只挂 AliyunBSSReadOnlyAccess） */
     billingAccessKeyId?: string;
     billingAccessKeySecret?: string;
+    /** 第二个大陆站账号（北京公富 1325564230108790）的账单查询凭证，成本台账单列一行余额 */
+    billingGongfuAccessKeyId?: string;
+    billingGongfuAccessKeySecret?: string;
 }
 
 export interface GatewayThresholds {
@@ -145,6 +148,8 @@ export function getVendorConfig(): GatewayVendorConfig {
         // 回落只会把「没配」变成「配了但恒 403」这种更难排查的形态
         billingAccessKeyId: process.env.GW_BILLING_AK_ID || f.billingAccessKeyId || undefined,
         billingAccessKeySecret: process.env.GW_BILLING_AK_SECRET || f.billingAccessKeySecret || undefined,
+        billingGongfuAccessKeyId: process.env.GW_BILLING_GF_AK_ID || f.billingGongfuAccessKeyId || undefined,
+        billingGongfuAccessKeySecret: process.env.GW_BILLING_GF_AK_SECRET || f.billingGongfuAccessKeySecret || undefined,
     };
 }
 
