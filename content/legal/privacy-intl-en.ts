@@ -330,7 +330,7 @@ export const privacyIntlEn: LegalDocument = {
                         [
                             "App update files when GitHub cannot be reached",
                             "Mainland China (our Beijing server, www.aiworkdeck.com)",
-                            "Necessary for performance of the update feature (Art. 49(1)(b) GDPR); the server sees only your IP address and the time of the request",
+                            "Necessary for the update feature you use; the server sees only your IP address and the time of the request",
                         ],
                         [
                             'Product feedback you choose to send',

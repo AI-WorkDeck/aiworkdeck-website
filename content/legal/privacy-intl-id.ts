@@ -390,7 +390,7 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "Berkas pembaruan aplikasi saat GitHub tidak dapat dijangkau",
               "Tiongkok daratan (server kami di Beijing, www.aiworkdeck.com)",
-              "Diperlukan untuk fitur pembaruan (Pasal 49(1)(b) GDPR); server hanya melihat alamat IP Anda dan waktu permintaan"
+              "Diperlukan untuk fitur pembaruan yang Anda gunakan; server hanya melihat alamat IP Anda dan waktu permintaan"
             ],
             [
               "Product feedback you choose to send",

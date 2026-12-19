@@ -390,7 +390,7 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "GitHubに接続できない場合のアプリ更新ファイル",
               "中国本土（当社の北京のサーバー www.aiworkdeck.com）",
-              "更新機能の履行に必要（GDPR第49条1項(b)）。サーバーが把握するのはお客様のIPアドレスとリクエストの時刻のみです"
+              "お客様が利用する更新機能に必要です。サーバーが把握するのはお客様のIPアドレスとリクエストの時刻のみです"
             ],
             [
               "Product feedback you choose to send",

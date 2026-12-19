@@ -339,7 +339,7 @@ export const privacyIntlZh: LegalDocument = {
                         [
                             "连不上 GitHub 时的应用更新文件",
                             "中国内地（我们位于北京的服务器 www.aiworkdeck.com）",
-                            "履行更新功能之必需（GDPR 第 49(1)(b) 条）；该服务器只会看到你的 IP 地址和请求时间",
+                            "你使用的更新功能所必需；该服务器只会看到你的 IP 地址和请求时间",
                         ],
                         [
                             '你选择发送的产品反馈',

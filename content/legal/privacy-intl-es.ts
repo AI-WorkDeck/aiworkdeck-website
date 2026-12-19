@@ -390,7 +390,7 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "Archivos de actualización de la aplicación cuando no se puede acceder a GitHub",
               "China continental (nuestro servidor de Pekín, www.aiworkdeck.com)",
-              "Necesario para la función de actualización (art. 49(1)(b) RGPD); el servidor solo ve su dirección IP y la hora de la solicitud"
+              "Necesario para la función de actualización que usted utiliza; el servidor solo ve su dirección IP y la hora de la solicitud"
             ],
             [
               "Product feedback you choose to send",

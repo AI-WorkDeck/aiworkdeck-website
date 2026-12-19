@@ -390,7 +390,7 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "GitHub’a ulaşılamadığında uygulama güncelleme dosyaları",
               "Çin anakarası (Pekin’deki sunucumuz, www.aiworkdeck.com)",
-              "Güncelleme işlevi için gerekli (GDPR md. 49(1)(b)); sunucu yalnızca IP adresinizi ve istek zamanını görür"
+              "Kullandığınız güncelleme işlevi için gerekli; sunucu yalnızca IP adresinizi ve istek zamanını görür"
             ],
             [
               "Product feedback you choose to send",

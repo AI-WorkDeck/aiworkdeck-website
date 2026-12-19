@@ -390,7 +390,7 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "Tệp cập nhật ứng dụng khi không kết nối được GitHub",
               "Trung Quốc đại lục (máy chủ của chúng tôi tại Bắc Kinh, www.aiworkdeck.com)",
-              "Cần thiết cho chức năng cập nhật (Điều 49(1)(b) GDPR); máy chủ chỉ thấy địa chỉ IP của bạn và thời điểm gửi yêu cầu"
+              "Cần thiết cho chức năng cập nhật mà bạn sử dụng; máy chủ chỉ thấy địa chỉ IP của bạn và thời điểm gửi yêu cầu"
             ],
             [
               "Product feedback you choose to send",

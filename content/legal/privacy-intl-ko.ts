@@ -390,7 +390,7 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "GitHub에 연결할 수 없을 때의 앱 업데이트 파일",
               "중국 본토(당사 베이징 서버 www.aiworkdeck.com)",
-              "업데이트 기능 이행에 필요(GDPR 제49조 제1항(b)). 서버는 귀하의 IP 주소와 요청 시각만 확인합니다"
+              "귀하가 사용하는 업데이트 기능에 필요합니다. 서버는 귀하의 IP 주소와 요청 시각만 확인합니다"
             ],
             [
               "Product feedback you choose to send",

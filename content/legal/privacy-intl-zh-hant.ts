@@ -401,7 +401,7 @@ export const legalDoc: LegalDocument = hydrate({
             [
               "連不上 GitHub 時的應用更新檔案",
               "中國內地（我們位於北京的伺服器 www.aiworkdeck.com）",
-              "履行更新功能之必需（GDPR 第 49(1)(b) 條）；該伺服器只會看到你的 IP 地址和請求時間"
+              "你使用的更新功能所必需；該伺服器只會看到你的 IP 地址和請求時間"
             ],
             [
               "你選擇發送的產品反饋",
