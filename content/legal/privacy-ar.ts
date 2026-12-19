@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { LEGAL_ENTITY, PRIVACY_EFFECTIVE_DATE } from '@/lib/legal-entity';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/ar.json';
@@ -21,7 +21,7 @@ const TOKENS: Record<string, string> = {
   E_uscc: E.uscc,
   E_contactEmail: E.contactEmail,
   E_site: E.site,
-  LEGAL_EFFECTIVE_DATE,
+  LEGAL_EFFECTIVE_DATE: PRIVACY_EFFECTIVE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -349,6 +349,10 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**التحقق من تحديثات التطبيق.** بعد اختيار الموقع، ينزّل تطبيق سطح المكتب بشكل دوري بيان تحديث موقّعًا، وعند توفر إصدار أحدث ينزّل حزمة التحديث أو برنامج التثبيت المطابق. ويُتحقق من كل ما يُنزَّل قبل استخدامه بواسطة المفتاح العام المضمّن في التطبيق وقيم التجزئة الواردة في البيان. تقتصر هذه الطلبات على جلب الملفات؛ فلا تُرفع أي بيانات للمستندات أو المشروعات أو الحساب، ويرى الخادم عنوان IP الخاص بك ووقت الطلب. المضيفات المستخدمة: مصدر التحديثات الخاص بنا www.aiworkdeck.com (المسار /update/desktop/) وتنزيلات GitHub Release على github.com (يعيد GitHub التوجيه إلى مضيف تخزين الملفات الخاص به لتقديم الملف). يحاول الموقع الصيني مصدر التحديثات الخاص بنا أولًا ثم GitHub؛ ويحاول الموقع الدولي GitHub أولًا، **وإذا تعذّر الوصول إلى GitHub (على سبيل المثال على شبكة في البر الرئيسي للصين) يلجأ إلى مصدر التحديثات الخاص بنا**، الذي يقدم الملفات الموقّعة نفسها. تستخدم الإصدارات النظيفة (clean builds) مصدر التحديثات المثبت في برنامج التثبيت فقط، ولا تتحقق النسخ المعزولة (على سبيل المثال عند تعيين AWD_HOME) من التحديثات."
+        },
+        {
+          "type": "p",
           "text": "We may also disclose information where the law requires: cooperating with judicial or administrative authorities, where necessary to protect the public interest or someone's vital interests, or where you have made the information public yourself. In a merger, division or transfer of assets we will transfer personal information along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy or seek your consent afresh."
         }
       ]
@@ -443,6 +447,10 @@ export const legalDoc: LegalDocument = hydrate({
                 "لا يُقبل أي شيء حتى يشغّل مسؤول المكتب (أو مسؤول الفريق للفريق غير التابع لمكتب) اللوحة؛ وعند تشغيلها يمكن لتطبيقات سطح المكتب إرسال ما يصل إلى آخر 30 يومًا. يؤدي إيقافها إلى إخفاء البيانات مع الاحتفاظ بها. تُحفظ طالما بقي الفريق قائمًا؛ والفريق الذي ينتقل إلى مكتب آخر يأخذ سجله معه، ويمكن لمسؤولي الفريق الرئيسي لذلك المكتب رؤيته. عندما يحذف عضو حسابه تُجعل بياناته مجهولة الهوية فورًا ولا يبقى لدى الفريق سوى مجاميع مجهولة؛ ويمكنك أيضًا أن تطلب منا حذفها",
             ],
           ]
+        },
+        {
+          "type": "p",
+          "text": "**سجل المشروعات في النسخ الاحتياطي السحابي.** يؤدي إيقاف سجل الإصدارات لمشروع ما (بحذف سجله) أو حذف المشروع إلى حذف نسخ سجل ذلك المشروع من النسخ الاحتياطي السحابي أيضًا (وعند عدم الاتصال، يتم ذلك عند الاتصال التالي)؛ أما النسخ الموجودة في النسخ الاحتياطية المشفرة على خوادمنا فتنتهي صلاحيتها خلال 28 يومًا."
         },
         {
           "type": "p",

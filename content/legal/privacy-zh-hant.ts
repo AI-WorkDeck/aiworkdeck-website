@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { LEGAL_ENTITY, PRIVACY_EFFECTIVE_DATE } from '@/lib/legal-entity';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/zh-hant.json';
@@ -21,7 +21,7 @@ const TOKENS: Record<string, string> = {
   E_uscc: E.uscc,
   E_contactEmail: E.contactEmail,
   E_site: E.site,
-  LEGAL_EFFECTIVE_DATE,
+  LEGAL_EFFECTIVE_DATE: PRIVACY_EFFECTIVE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -349,6 +349,21 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**應用更新檢查。** 桌面應用在選定站點後，會定期下載一份簽名的更新清單，有新版本時再下載對應的更新包或安裝包，下載內容一律用應用內置的公鑰驗籤、按清單校驗哈希後才使用。請求只取檔案，不上傳文件、項目或帳戶資訊；對方伺服器會看到你的 IP 地址和請求時間。用到的地址："
+        },
+        {
+          "type": "ul",
+          "items": [
+            "官網更新源 www.aiworkdeck.com（/update/desktop/ 路徑）；",
+            "GitHub Release 下載 github.com（GitHub 會跳轉到其檔案儲存域名提供下載）。"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "中國站先連官網更新源，取不到再連 GitHub；國際站先連 GitHub，**連不上 GitHub 時（例如在中國大陸網路下）回落到官網更新源**，兩處是同一份簽名檔案。潔淨版只連安裝包裡標記的自有更新源；隔離實例（設了 AWD_HOME 等）不檢查更新。"
+        },
+        {
+          "type": "p",
           "text": "此外，在下列法定情形下我們可能提供相關資訊：依法配合司法機關或行政機關的調查取證；為維護公共利益或他人重大合法權益所必需；你自行公開或已合法公開的資訊。發生業務合併、分立或資產轉讓時，我們會將個人資料一併轉移，並在轉移前告知你接收方的名稱與聯繫方式；接收方須繼續履行本政策的義務，否則我們會要求其重新取得你的同意。"
         }
       ]
@@ -447,6 +462,10 @@ export const legalDoc: LegalDocument = hydrate({
                 "律所管理員（不在律所的團隊為本團隊管理員）開啟看板前一概不接收；開啟後桌面端可補傳最近 30 天。關閉後資料隱藏但保留。團隊存續期間保存；團隊轉入其他律所時歷史隨團隊帶走，新律所總部團隊的管理員可以看到。成員註銷帳戶時，其資料立即匿名化，團隊只保留不具名的合計；也可聯絡我們刪除",
             ],
           ]
+        },
+        {
+          "type": "p",
+          "text": "**雲端備份中的項目歷史。** 關閉某個項目的版本記錄並刪除歷史、或刪除項目時，該項目的歷史副本會從雲端備份中一併刪除（離線時在下次聯網後執行）；伺服器加密災備備份中的副本在 28 天內過期清除。"
         },
         {
           "type": "p",

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/es.json';
@@ -29,7 +29,7 @@ const TOKENS: Record<string, string> = {
   E_governingLaw_zh: E.governingLaw.zh,
   E_forum_en: E.forum.en,
   E_forum_zh: E.forum.zh,
-  SITE_LEGAL_EFFECTIVE_DATE,
+  SITE_LEGAL_EFFECTIVE_DATE: SITE_PRIVACY_EFFECTIVE_DATE,
   siteConfig_host: siteConfig.host,
   siteConfig_otherSite_host: siteConfig.otherSite.host,
 };
@@ -343,6 +343,10 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**Comprobación de actualizaciones de la aplicación.** Una vez elegido un sitio, la aplicación de escritorio descarga periódicamente un manifiesto de actualización firmado y, cuando hay una versión más reciente, el paquete de actualización o el instalador correspondiente. Todo lo descargado se verifica antes de usarse con la clave pública integrada en la aplicación y con los hashes del manifiesto. Estas solicitudes solo descargan archivos; no se sube ningún dato de documentos, proyectos o cuenta, y el servidor ve su dirección IP y la hora de la solicitud. Hosts utilizados: nuestra fuente de actualizaciones www.aiworkdeck.com (ruta /update/desktop/) y las descargas de GitHub Release en github.com (GitHub redirige a su propio host de almacenamiento de archivos para servir el archivo). El sitio de China prueba primero nuestra fuente de actualizaciones y después GitHub; el sitio internacional prueba primero GitHub y, **si no se puede acceder a GitHub (por ejemplo, desde una red de China continental), recurre a nuestra fuente de actualizaciones**, que sirve los mismos archivos firmados. Las compilaciones limpias (clean builds) usan solo la fuente de actualizaciones grabada en el instalador, y las instancias aisladas (por ejemplo, con AWD_HOME definido) no buscan actualizaciones."
+        },
+        {
+          "type": "p",
           "text": "We may also disclose data where the law requires: complying with a binding order from a court or authority with jurisdiction over us, where necessary to protect the vital interests of any person, or where you have made the information public yourself. Where we are legally permitted to tell you about such a request, we will. In a merger, division or transfer of assets we would transfer personal data along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy."
         }
       ]
@@ -464,6 +468,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "callout",
           "text": "**On deletion.** You can close your account yourself from your account page. Within 30 days we delete your profile, credentials, account key hashes and session data, and we anonymise everything else that is not covered by the retention rule above. What survives is the financial record: order and ledger rows, stripped down to the transaction identifier, amount, tax data and dates needed to satisfy tax and company law. That subset is not something we are allowed to delete on request, and no provider in this position can honestly promise otherwise."
+        },
+        {
+          "type": "p",
+          "text": "**Historial de proyectos en la copia de seguridad en la nube.** Desactivar el historial de versiones de un proyecto (lo que elimina su historial) o eliminar el proyecto también elimina las copias del historial de ese proyecto de la copia de seguridad en la nube (sin conexión, en la siguiente conexión); las copias en nuestras copias de seguridad cifradas del servidor caducan en un plazo de 28 días."
         },
         {
           "type": "p",

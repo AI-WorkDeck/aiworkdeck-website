@@ -2,7 +2,7 @@ import dictionary from '@/dictionaries/en.json';
 import { companyLegalContent } from './company-content';
 const C = companyLegalContent(dictionary.companyEntity, 'en');
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 /**
@@ -20,7 +20,7 @@ const E = siteConfig.legalEntity;
 export const privacyIntlEn: LegalDocument = {
     eyebrow: 'Legal',
     title: 'Privacy Policy',
-    effectiveLabel: `Effective ${SITE_LEGAL_EFFECTIVE_DATE} · ${C.revision}`,
+    effectiveLabel: `Effective ${SITE_PRIVACY_EFFECTIVE_DATE} · ${C.revision}`,
     summaryLead: 'Desktop documents, projects and work history stay on your own machine; content leaves it only when you choose to use online features such as AI or the Office/WPS add-in. We do not use your content to train models and we do not sell personal data.',
     intro: `This policy explains how ${E.nameEn} collects, uses, stores and discloses personal data when you use ${siteConfig.host} and the AI WorkDeck desktop application, and what rights you have. We suggest reading it in full; if you only want the gist, the summary below covers it.`,
     highlightsTitle: 'The short version',
@@ -287,6 +287,10 @@ export const privacyIntlEn: LegalDocument = {
                 },
                 {
                     type: 'p',
+                    text: "**App update checks.** Once a site is chosen, the desktop app periodically downloads a signed update manifest and, when a newer version exists, the matching update package or installer. Everything downloaded is verified against the public key built into the app and the hashes in the manifest before use. These requests only fetch files; no document, project or account data is uploaded, and the server sees your IP address and the time of the request. Hosts used: our update source www.aiworkdeck.com (the /update/desktop/ path) and GitHub Release downloads on github.com (GitHub redirects to its own file-storage host to serve the file). The China site tries our update source first and GitHub second; the international site tries GitHub first and, **if GitHub cannot be reached (for example on a mainland-China network), falls back to our update source**, which serves the same signed files. Clean builds use only the update source stamped into the installer, and isolated instances (for example with AWD_HOME set) do not check for updates.",
+                },
+                {
+                    type: 'p',
                     text: 'We may also disclose data where the law requires: complying with a binding order from a court or authority with jurisdiction over us, where necessary to protect the vital interests of any person, or where you have made the information public yourself. Where we are legally permitted to tell you about such a request, we will. In a merger, division or transfer of assets we would transfer personal data along with the business, telling you the recipient\'s name and contact details beforehand; the recipient must continue to honour this policy.',
                 },
             ],
@@ -386,6 +390,10 @@ export const privacyIntlEn: LegalDocument = {
                 {
                     type: 'callout',
                     text: '**On deletion.** You can close your account yourself from your account page. Within 30 days we delete your profile, credentials, account key hashes and session data, and we anonymise everything else that is not covered by the retention rule above. What survives is the financial record: order and ledger rows, stripped down to the transaction identifier, amount, tax data and dates needed to satisfy tax and company law. That subset is not something we are allowed to delete on request, and no provider in this position can honestly promise otherwise.',
+                },
+                {
+                    type: 'p',
+                    text: "**Project history in cloud backup.** Turning off a project's version history (deleting its history) or deleting the project also deletes that project's history copies from cloud backup (when offline, at the next connection); copies in our encrypted server backups expire within 28 days.",
                 },
                 {
                     type: 'p',

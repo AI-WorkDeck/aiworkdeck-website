@@ -2,7 +2,7 @@ import dictionary from '@/dictionaries/zh.json';
 import { companyLegalContent } from './company-content';
 const C = companyLegalContent(dictionary.companyEntity, 'zh');
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 /**
@@ -18,7 +18,7 @@ const E = siteConfig.legalEntity;
 export const privacyIntlZh: LegalDocument = {
     eyebrow: '法律信息',
     title: '隐私政策',
-    effectiveLabel: `生效日期：${SITE_LEGAL_EFFECTIVE_DATE} · ${C.revision}`,
+    effectiveLabel: `生效日期：${SITE_PRIVACY_EFFECTIVE_DATE} · ${C.revision}`,
     summaryLead: '桌面端的文档、项目和记录保存在你自己的电脑上；只有你主动使用 AI、Office/WPS 插件等联网功能时，内容才会发出。我们不将你的内容用于训练模型，也不出售个人数据。',
     intro: `本政策说明 ${E.nameEn} 在你使用 ${siteConfig.host} 与 AI WorkDeck 桌面端软件时，如何收集、使用、存储和对外提供个人数据，以及你享有哪些权利。我们建议你完整阅读；如果只想快速了解要点，看下面的「一句话摘要」即可。`,
     highlightsTitle: '一句话摘要',
@@ -285,6 +285,21 @@ export const privacyIntlZh: LegalDocument = {
                 },
                 {
                     type: 'p',
+                    text: "**应用更新检查。** 桌面应用在选定站点后，会定期下载一份签名的更新清单，有新版本时再下载对应的更新包或安装包，下载内容一律用应用内置的公钥验签、按清单校验哈希后才使用。请求只取文件，不上传文档、项目或账户信息；对方服务器会看到你的 IP 地址和请求时间。用到的地址：",
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        "官网更新源 www.aiworkdeck.com（/update/desktop/ 路径）；",
+                        "GitHub Release 下载 github.com（GitHub 会跳转到其文件存储域名提供下载）。",
+                    ],
+                },
+                {
+                    type: 'p',
+                    text: "中国站先连官网更新源，取不到再连 GitHub；国际站先连 GitHub，**连不上 GitHub 时（例如在中国大陆网络下）回落到官网更新源**，两处是同一份签名文件。洁净版只连安装包里标记的自有更新源；隔离实例（设了 AWD_HOME 等）不检查更新。",
+                },
+                {
+                    type: 'p',
                     text: '此外，在法律要求时我们可能提供相关数据：遵守对我们有管辖权的法院或机关作出的有约束力的命令；为保护任何人的重大切身利益所必需；或你自行公开的信息。在法律允许告知你的范围内，我们会告知你此类请求。发生业务合并、分立或资产转让时，我们会将个人数据一并转移，并在转移前告知你接收方的名称与联系方式；接收方须继续履行本政策的义务。',
                 },
             ],
@@ -385,6 +400,10 @@ export const privacyIntlZh: LegalDocument = {
                 {
                     type: 'callout',
                     text: '**关于删除。** 你可以在账户页自助注销账户。我们在 30 日内删除你的资料、凭据、账户 Key 哈希与会话数据，并对上表留存规则未覆盖的其余数据作匿名化处理。留存下来的是财务记录：订单与账本行会被削减到只剩交易标识、金额、税务数据与日期——满足税法与公司法所必需的那一部分。这一子集不是我们可以依请求删除的，处在这个位置上的任何服务商也都无法诚实地作出相反承诺。',
+                },
+                {
+                    type: 'p',
+                    text: "**云端备份中的项目历史。** 关闭某个项目的版本记录并删除历史、或删除项目时，该项目的历史副本会从云端备份中一并删除（离线时在下次联网后执行）；服务器加密灾备备份中的副本在 28 天内过期清除。",
                 },
                 {
                     type: 'p',

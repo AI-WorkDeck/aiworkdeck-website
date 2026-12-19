@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/el.json';
@@ -29,7 +29,7 @@ const TOKENS: Record<string, string> = {
   E_governingLaw_zh: E.governingLaw.zh,
   E_forum_en: E.forum.en,
   E_forum_zh: E.forum.zh,
-  SITE_LEGAL_EFFECTIVE_DATE,
+  SITE_LEGAL_EFFECTIVE_DATE: SITE_PRIVACY_EFFECTIVE_DATE,
   siteConfig_host: siteConfig.host,
   siteConfig_otherSite_host: siteConfig.otherSite.host,
 };
@@ -343,6 +343,10 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**Έλεγχοι ενημερώσεων της εφαρμογής.** Μόλις επιλεγεί ιστότοπος, η εφαρμογή υπολογιστή κατεβάζει περιοδικά ένα υπογεγραμμένο μανιφέστο ενημερώσεων και, όταν υπάρχει νεότερη έκδοση, το αντίστοιχο πακέτο ενημέρωσης ή πρόγραμμα εγκατάστασης. Ό,τι κατεβαίνει επαληθεύεται πριν από τη χρήση με το δημόσιο κλειδί που είναι ενσωματωμένο στην εφαρμογή και με τα hash του μανιφέστου. Τα αιτήματα αυτά μόνο ανακτούν αρχεία· δεν αποστέλλονται δεδομένα εγγράφων, έργων ή λογαριασμού, και ο διακομιστής βλέπει τη διεύθυνση IP σας και την ώρα του αιτήματος. Διακομιστές που χρησιμοποιούνται: η πηγή ενημερώσεών μας www.aiworkdeck.com (διαδρομή /update/desktop/) και οι λήψεις GitHub Release στο github.com (το GitHub ανακατευθύνει στον δικό του διακομιστή αποθήκευσης αρχείων για να διαθέσει το αρχείο). Ο ιστότοπος Κίνας δοκιμάζει πρώτα την πηγή ενημερώσεών μας και μετά το GitHub· ο διεθνής ιστότοπος δοκιμάζει πρώτα το GitHub και, **αν το GitHub δεν είναι προσβάσιμο (για παράδειγμα σε δίκτυο της ηπειρωτικής Κίνας), στρέφεται στην πηγή ενημερώσεών μας**, η οποία διαθέτει τα ίδια υπογεγραμμένα αρχεία. Οι καθαρές εκδόσεις (clean builds) χρησιμοποιούν μόνο την πηγή ενημερώσεων που έχει καταχωριστεί στο πρόγραμμα εγκατάστασης, και οι απομονωμένες παρουσίες (για παράδειγμα με ορισμένο το AWD_HOME) δεν ελέγχουν για ενημερώσεις."
+        },
+        {
+          "type": "p",
           "text": "Ενδέχεται επίσης να αποκαλύπτουμε δεδομένα όταν το απαιτεί ο νόμος: για συμμόρφωση με δεσμευτική απόφαση δικαστηρίου ή αρχής με δικαιοδοσία επί ημών, όταν είναι απαραίτητο για την προστασία ζωτικών συμφερόντων οποιουδήποτε προσώπου, ή όταν έχετε κοινοποιήσει сами сами τις πληροφορίες δημόσια. Όταν μας επιτρέπεται νομικά να σας ενημερώσουμε για τέτοιο αίτημα, θα το πράξουμε. Σε περίπτωση συγχώνευσης, διαίρεσης ή μεταβίβασης περιουσιακών στοιχείων, θα μεταβιβάζαμε τα προσωπικά δεδομένα μαζί με την επιχείρηση, ενημερώνοντας εκ των προτέρων για το όνομα και τα στοιχεία επικοινωνίας του παραλήπτη· ο παραλήπτης πρέπει να συνεχίσει να τηρεί την παρούσα πολιτική."
         }
       ]
@@ -464,6 +468,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "callout",
           "text": "**On deletion.** You can close your account yourself from your account page. Within 30 days we delete your profile, credentials, account key hashes and session data, and we anonymise everything else that is not covered by the retention rule above. What survives is the financial record: order and ledger rows, stripped down to the transaction identifier, amount, tax data and dates needed to satisfy tax and company law. That subset is not something we are allowed to delete on request, and no provider in this position can honestly promise otherwise."
+        },
+        {
+          "type": "p",
+          "text": "**Ιστορικό έργων στο αντίγραφο ασφαλείας cloud.** Η απενεργοποίηση του ιστορικού εκδόσεων ενός έργου (με διαγραφή του ιστορικού του) ή η διαγραφή του έργου διαγράφει επίσης τα αντίγραφα ιστορικού του έργου από το αντίγραφο ασφαλείας cloud (εκτός σύνδεσης, στην επόμενη σύνδεση)· τα αντίγραφα στα κρυπτογραφημένα αντίγραφα ασφαλείας των διακομιστών μας λήγουν εντός 28 ημερών."
         },
         {
           "type": "p",

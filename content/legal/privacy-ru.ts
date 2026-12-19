@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { LEGAL_ENTITY, PRIVACY_EFFECTIVE_DATE } from '@/lib/legal-entity';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/ru.json';
@@ -21,7 +21,7 @@ const TOKENS: Record<string, string> = {
   E_uscc: E.uscc,
   E_contactEmail: E.contactEmail,
   E_site: E.site,
-  LEGAL_EFFECTIVE_DATE,
+  LEGAL_EFFECTIVE_DATE: PRIVACY_EFFECTIVE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -349,6 +349,10 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**Проверка обновлений приложения.** После выбора сайта настольное приложение периодически загружает подписанный манифест обновлений, а при наличии новой версии — соответствующий пакет обновления или установщик. Всё загруженное перед использованием проверяется по встроенному в приложение открытому ключу и хешам из манифеста. Эти запросы только получают файлы: данные документов, проектов и учётной записи не передаются, а сервер видит ваш IP-адрес и время запроса. Используемые хосты: наш источник обновлений www.aiworkdeck.com (путь /update/desktop/) и загрузки GitHub Release с github.com (для выдачи файла GitHub перенаправляет на собственный хост файлового хранилища). Китайский сайт сначала обращается к нашему источнику обновлений, затем к GitHub; международный сайт сначала обращается к GitHub и, **если GitHub недоступен (например, в сети материкового Китая), переключается на наш источник обновлений**, где размещены те же подписанные файлы. Чистые сборки (clean builds) используют только источник обновлений, заданный в установщике, а изолированные экземпляры (например, с заданной переменной AWD_HOME) не проверяют обновления."
+        },
+        {
+          "type": "p",
           "text": "We may also disclose information where the law requires: cooperating with judicial or administrative authorities, where necessary to protect the public interest or someone's vital interests, or where you have made the information public yourself. In a merger, division or transfer of assets we will transfer personal information along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy or seek your consent afresh."
         }
       ]
@@ -443,6 +447,10 @@ export const legalDoc: LegalDocument = hydrate({
                 "Ничего не принимается, пока администратор фирмы (для команды вне фирмы — администратор команды) не включит панель; после включения настольные приложения могут отправить данные до 30 последних дней. Выключение скрывает данные, но сохраняет их. Хранятся, пока существует команда; команда, перешедшая в другую фирму, забирает свою историю, и её могут видеть администраторы головной команды этой фирмы. Когда участник удаляет свой аккаунт, его данные сразу обезличиваются, и у команды остаются только анонимные итоги; удалить их можно также по запросу к нам",
             ],
           ]
+        },
+        {
+          "type": "p",
+          "text": "**История проектов в облачной резервной копии.** Если отключить историю версий проекта (удалив его историю) или удалить проект, копии истории этого проекта также удаляются из облачной резервной копии (если устройство не в сети — при следующем подключении); копии в наших зашифрованных серверных резервных копиях хранятся не более 28 дней."
         },
         {
           "type": "p",

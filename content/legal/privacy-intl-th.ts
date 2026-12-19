@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/th.json';
@@ -29,7 +29,7 @@ const TOKENS: Record<string, string> = {
   E_governingLaw_zh: E.governingLaw.zh,
   E_forum_en: E.forum.en,
   E_forum_zh: E.forum.zh,
-  SITE_LEGAL_EFFECTIVE_DATE,
+  SITE_LEGAL_EFFECTIVE_DATE: SITE_PRIVACY_EFFECTIVE_DATE,
   siteConfig_host: siteConfig.host,
   siteConfig_otherSite_host: siteConfig.otherSite.host,
 };
@@ -343,6 +343,10 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**การตรวจหาอัปเดตของแอป** เมื่อเลือกเว็บไซต์แล้ว แอปเดสก์ท็อปจะดาวน์โหลดรายการอัปเดต (manifest) ที่มีลายเซ็นเป็นระยะ และเมื่อมีเวอร์ชันใหม่กว่า จะดาวน์โหลดแพ็กเกจอัปเดตหรือตัวติดตั้งที่ตรงกัน ทุกสิ่งที่ดาวน์โหลดจะได้รับการตรวจสอบด้วยกุญแจสาธารณะที่ฝังอยู่ในแอปและค่าแฮชในรายการอัปเดตก่อนใช้งาน คำขอเหล่านี้ใช้ดึงไฟล์เท่านั้น ไม่มีการอัปโหลดข้อมูลเอกสาร โครงการ หรือบัญชี และเซิร์ฟเวอร์จะเห็นที่อยู่ IP ของคุณและเวลาที่ส่งคำขอ โฮสต์ที่ใช้: แหล่งอัปเดตของเรา www.aiworkdeck.com (พาธ /update/desktop/) และการดาวน์โหลด GitHub Release บน github.com (GitHub จะเปลี่ยนเส้นทางไปยังโฮสต์จัดเก็บไฟล์ของตนเพื่อให้ดาวน์โหลด) เว็บไซต์จีนจะลองแหล่งอัปเดตของเราก่อนแล้วจึงลอง GitHub ส่วนเว็บไซต์สากลจะลอง GitHub ก่อน และ**หากเชื่อมต่อ GitHub ไม่ได้ (เช่น ในเครือข่ายจีนแผ่นดินใหญ่) จะเปลี่ยนไปใช้แหล่งอัปเดตของเรา** ซึ่งให้ไฟล์ที่มีลายเซ็นชุดเดียวกัน บิลด์แบบคลีน (clean build) ใช้เฉพาะแหล่งอัปเดตที่ระบุไว้ในตัวติดตั้ง และอินสแตนซ์ที่แยกไว้ (เช่น เมื่อตั้งค่า AWD_HOME) จะไม่ตรวจหาอัปเดต"
+        },
+        {
+          "type": "p",
           "text": "เราอาจเปิดเผยข้อมูลเมื่อกฎหมายกำหนด: เพื่อปฏิบัติตามคำสั่งที่มีผลผูกพันจากศาลหรือหน่วยงานที่มีอำนาจเหนือเรา เมื่อจำเป็นเพื่อคุ้มครองผลประโยชน์อันสำคัญยิ่งของบุคคลใดๆ หรือเมื่อคุณได้เปิดเผยข้อมูลต่อสาธารณะด้วยตนเอง หากกฎหมายอนุญาตให้เราแจ้งคุณเกี่ยวกับคำขอดังกล่าว เราจะแจ้งให้ทราบ ในกรณีควบรวมกิจการ แบ่งแยก หรือโอนย้ายสินทรัพย์ เราจะโอนข้อมูลส่วนบุคคลไปพร้อมกับธุรกิจ โดยจะแจ้งชื่อและช่องทางติดต่อของผู้รับให้คุณทราบล่วงหน้า และผู้รับต้องปฏิบัติตามนโยบายนี้ต่อไป"
         }
       ]
@@ -464,6 +468,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "callout",
           "text": "**On deletion.** You can close your account yourself from your account page. Within 30 days we delete your profile, credentials, account key hashes and session data, and we anonymise everything else that is not covered by the retention rule above. What survives is the financial record: order and ledger rows, stripped down to the transaction identifier, amount, tax data and dates needed to satisfy tax and company law. That subset is not something we are allowed to delete on request, and no provider in this position can honestly promise otherwise."
+        },
+        {
+          "type": "p",
+          "text": "**ประวัติโครงการในข้อมูลสำรองบนคลาวด์** เมื่อปิดประวัติเวอร์ชันของโครงการ (ซึ่งจะลบประวัติของโครงการนั้น) หรือลบโครงการ สำเนาประวัติของโครงการนั้นจะถูกลบออกจากข้อมูลสำรองบนคลาวด์ด้วย (หากออฟไลน์อยู่ จะลบเมื่อเชื่อมต่อครั้งถัดไป) ส่วนสำเนาในข้อมูลสำรองที่เข้ารหัสบนเซิร์ฟเวอร์ของเราจะหมดอายุภายใน 28 วัน"
         },
         {
           "type": "p",

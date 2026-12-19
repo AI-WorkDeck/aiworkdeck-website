@@ -8,7 +8,7 @@ import { i18n, type Locale } from '@/i18n-config';
 import type { Dictionary } from '@/get-dictionary';
 import {
     SITE_ID, siteConfig, siteConfigOf, isUsHost, publicEntityForHost,
-    INTL_US_LEGAL_ENTITY, US_SITE_ORIGIN, LEGAL_EFFECTIVE_DATE,
+    INTL_US_LEGAL_ENTITY, US_SITE_ORIGIN, LEGAL_EFFECTIVE_DATE, PRIVACY_EFFECTIVE_DATE,
 } from '@/lib/site-config';
 import { companyAboutCopy, CN_REGISTRY_URL, formatIncorporationDate } from '@/content/about/company';
 import { mobilePrivacy } from '@/content/legal/mobile-privacy';
@@ -50,6 +50,8 @@ for (const host of ['www.workdeck.ai', 'www.aiworkdeck.com', 'evil-aiworkdeck.us
 ok('Host matching preserves domain/contact routing without selecting an old company');
 
 assert.deepEqual(LEGAL_EFFECTIVE_DATE, { cn: '2026-08-08', intl: '2026-08-08' });
+// The privacy policy carries its own date since the 2026-12 content revision (item 361); terms keep the original.
+assert.deepEqual(PRIVACY_EFFECTIVE_DATE, { cn: '2026-12-19', intl: '2026-12-19' });
 assert.equal(siteConfigOf('cn').icpFiling, '京ICP备2024096997号-8');
 assert.equal(siteConfigOf('intl').icpFiling, '');
 assert.equal(siteConfigOf('cn').paymentChannel, 'wxpay');
@@ -82,7 +84,7 @@ for (const lang of i18n.locales) {
             const first = JSON.stringify(section.blocks[0]);
             assert.ok(first.includes(nameEn) && first.includes(uscc), `${kind}${region}-${lang}: actual identity is populated`);
             assert.ok(!/Companies Ordinance|香港法例|Hong Kong|香港特别行政区/.test(first));
-            assert.ok(doc.effectiveLabel.includes('2026-08-08') && doc.effectiveLabel.includes('2026-11-16'));
+            assert.ok(doc.effectiveLabel.includes(kind === 'privacy' ? '2026-12-19' : '2026-08-08') && doc.effectiveLabel.includes('2026-11-16'));
             assert.ok(!/\{__T_|\{(?:role|company|number|address|email|site|otherSite|date)\}/.test(text), `${kind}${region}-${lang}: placeholders resolved`);
             if (region && kind === 'privacy') {
                 const cross = doc.sections.find(s => s.id === 'cross-border');

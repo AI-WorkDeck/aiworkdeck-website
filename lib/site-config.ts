@@ -105,6 +105,12 @@ export const LEGAL_EFFECTIVE_DATE: Record<SiteId, string> = {
   intl: '2026-08-08',
 };
 
+/** 隐私政策随正文修订更新生效日期（item 361：云端备份历史删除、应用更新检查）；服务条款仍用 LEGAL_EFFECTIVE_DATE。 */
+export const PRIVACY_EFFECTIVE_DATE: Record<SiteId, string> = {
+  cn: '2026-12-19',
+  intl: '2026-12-19',
+};
+
 /** 公司登记资料由用户于 2026-11-16 提供；英文名称采用用户指定写法。
  * 软件权属与运营主体统一为公富，不代表域名、备案或支付账号迁移手续已完成。
  */
@@ -305,6 +311,7 @@ export function publicEntityForHost(host: string | null | undefined): SitePublic
 
 /** 本站生效日期。 */
 export const SITE_LEGAL_EFFECTIVE_DATE = LEGAL_EFFECTIVE_DATE[SITE_ID];
+export const SITE_PRIVACY_EFFECTIVE_DATE = PRIVACY_EFFECTIVE_DATE[SITE_ID];
 
 /** 金额格式化的唯一出口：`cents` 是**本站币种**的最小单位。 */
 export function formatSiteAmount(cents: number): string {

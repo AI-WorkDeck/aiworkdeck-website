@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { LEGAL_ENTITY, PRIVACY_EFFECTIVE_DATE } from '@/lib/legal-entity';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/vi.json';
@@ -21,7 +21,7 @@ const TOKENS: Record<string, string> = {
   E_uscc: E.uscc,
   E_contactEmail: E.contactEmail,
   E_site: E.site,
-  LEGAL_EFFECTIVE_DATE,
+  LEGAL_EFFECTIVE_DATE: PRIVACY_EFFECTIVE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -349,6 +349,10 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**Kiểm tra cập nhật ứng dụng.** Sau khi chọn trang web, ứng dụng máy tính định kỳ tải xuống một tệp kê khai cập nhật đã ký và, khi có phiên bản mới hơn, tải gói cập nhật hoặc trình cài đặt tương ứng. Mọi nội dung tải xuống đều được xác minh bằng khóa công khai tích hợp trong ứng dụng và mã băm trong tệp kê khai trước khi sử dụng. Các yêu cầu này chỉ tải tệp về; không tải lên bất kỳ dữ liệu tài liệu, dự án hay tài khoản nào, và máy chủ sẽ thấy địa chỉ IP của bạn cùng thời điểm gửi yêu cầu. Máy chủ được sử dụng: nguồn cập nhật của chúng tôi www.aiworkdeck.com (đường dẫn /update/desktop/) và lượt tải GitHub Release trên github.com (GitHub chuyển hướng đến máy chủ lưu trữ tệp của riêng mình để cung cấp tệp). Trang Trung Quốc thử nguồn cập nhật của chúng tôi trước rồi đến GitHub; trang quốc tế thử GitHub trước và **nếu không kết nối được GitHub (ví dụ trên mạng ở Trung Quốc đại lục) sẽ chuyển sang nguồn cập nhật của chúng tôi**, nơi cung cấp cùng các tệp đã ký. Bản dựng sạch (clean build) chỉ dùng nguồn cập nhật được ghi trong trình cài đặt, và các phiên bản chạy tách biệt (ví dụ khi đặt AWD_HOME) không kiểm tra cập nhật."
+        },
+        {
+          "type": "p",
           "text": "We may also disclose information where the law requires: cooperating with judicial or administrative authorities, where necessary to protect the public interest or someone's vital interests, or where you have made the information public yourself. In a merger, division or transfer of assets we will transfer personal information along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy or seek your consent afresh."
         }
       ]
@@ -443,6 +447,10 @@ export const legalDoc: LegalDocument = hydrate({
                 "Không nhận dữ liệu nào cho đến khi quản trị viên hãng (nhóm không thuộc hãng: quản trị viên nhóm) bật bảng; khi bật, máy tính có thể gửi tối đa 30 ngày gần nhất. Tắt sẽ ẩn dữ liệu nhưng vẫn lưu giữ. Lưu trong thời gian nhóm còn tồn tại; nhóm chuyển sang hãng khác sẽ mang theo lịch sử và quản trị viên nhóm trụ sở của hãng đó có thể xem. Khi thành viên xóa tài khoản, dữ liệu của họ được ẩn danh ngay lập tức, nhóm chỉ giữ tổng số ẩn danh; bạn cũng có thể liên hệ chúng tôi để xóa",
             ],
           ]
+        },
+        {
+          "type": "p",
+          "text": "**Lịch sử dự án trong bản sao lưu đám mây.** Khi tắt lịch sử phiên bản của một dự án (xóa lịch sử của dự án) hoặc xóa dự án, các bản sao lịch sử của dự án đó cũng bị xóa khỏi bản sao lưu đám mây (nếu đang ngoại tuyến thì thực hiện ở lần kết nối tiếp theo); các bản sao trong bản sao lưu máy chủ đã mã hóa của chúng tôi hết hạn trong vòng 28 ngày."
         },
         {
           "type": "p",

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { LEGAL_ENTITY, PRIVACY_EFFECTIVE_DATE } from '@/lib/legal-entity';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/fr.json';
@@ -21,7 +21,7 @@ const TOKENS: Record<string, string> = {
   E_uscc: E.uscc,
   E_contactEmail: E.contactEmail,
   E_site: E.site,
-  LEGAL_EFFECTIVE_DATE,
+  LEGAL_EFFECTIVE_DATE: PRIVACY_EFFECTIVE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -349,6 +349,10 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
+          "text": "**Vérification des mises à jour de l'application.** Une fois un site choisi, l'application de bureau télécharge régulièrement un manifeste de mise à jour signé et, lorsqu'une version plus récente existe, le paquet de mise à jour ou le programme d'installation correspondant. Tout ce qui est téléchargé est vérifié avant utilisation avec la clé publique intégrée à l'application et les empreintes indiquées dans le manifeste. Ces requêtes se limitent à récupérer des fichiers ; aucune donnée de document, de projet ou de compte n'est envoyée, et le serveur voit votre adresse IP et l'heure de la requête. Hôtes utilisés : notre source de mises à jour www.aiworkdeck.com (chemin /update/desktop/) et les téléchargements GitHub Release sur github.com (GitHub redirige vers son propre hôte de stockage de fichiers pour servir le fichier). Le site Chine essaie d'abord notre source de mises à jour, puis GitHub ; le site international essaie d'abord GitHub et, **si GitHub est injoignable (par exemple depuis un réseau de Chine continentale), se rabat sur notre source de mises à jour**, qui sert les mêmes fichiers signés. Les clean builds n'utilisent que la source de mises à jour inscrite dans le programme d'installation, et les instances isolées (par exemple avec AWD_HOME défini) ne recherchent pas de mises à jour."
+        },
+        {
+          "type": "p",
           "text": "We may also disclose information where the law requires: cooperating with judicial or administrative authorities, where necessary to protect the public interest or someone's vital interests, or where you have made the information public yourself. In a merger, division or transfer of assets we will transfer personal information along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy or seek your consent afresh."
         }
       ]
@@ -443,6 +447,10 @@ export const legalDoc: LegalDocument = hydrate({
                 "Rien n'est accepté tant qu'un administrateur du cabinet (pour une équipe hors cabinet : un administrateur de l'équipe) n'a pas activé le tableau ; une fois activé, les postes peuvent envoyer jusqu'aux 30 derniers jours. Le désactiver masque les données sans les supprimer. Conservé tant que l'équipe existe ; une équipe qui rejoint un autre cabinet emporte son historique, que les administrateurs de l'équipe principale de ce cabinet peuvent alors voir. Lorsqu'un membre supprime son compte, ses données sont immédiatement anonymisées et l'équipe ne conserve que des totaux anonymes ; vous pouvez aussi nous demander de les supprimer",
             ],
           ]
+        },
+        {
+          "type": "p",
+          "text": "**Historique des projets dans la sauvegarde cloud.** Désactiver l'historique des versions d'un projet (ce qui supprime son historique) ou supprimer le projet supprime également les copies d'historique de ce projet de la sauvegarde cloud (hors connexion, à la prochaine connexion) ; les copies conservées dans nos sauvegardes chiffrées de serveur expirent sous 28 jours."
         },
         {
           "type": "p",
