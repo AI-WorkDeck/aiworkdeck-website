@@ -16,8 +16,14 @@
     "earningsNote": "By earnings tier",
     "installs": "installs",
     "purchases": "purchases",
-    "worksCount": {"one": "{n} work", "other": "{n} works"},
-    "installsCount": {"one": "{n} install", "other": "{n} installs"},
+    "worksCount": {
+      "one": "{n} work",
+      "other": "{n} works"
+    },
+    "installsCount": {
+      "one": "{n} install",
+      "other": "{n} installs"
+    },
     "tiers": {
       "tier100k": "¥100,000+",
       "tier10k": "¥10,000+",
@@ -439,7 +445,10 @@
     "sortPopular": "Popular",
     "submit": "Submit a Skill",
     "empty": "No matching skills yet — be the first to submit one",
-    "downloads": {"one": "install", "other": "installs"},
+    "downloads": {
+      "one": "install",
+      "other": "installs"
+    },
     "by": "by",
     "updated": "Updated",
     "triggers": "Triggers",
@@ -466,14 +475,23 @@
     "allCategories": "All",
     "originNote": "Adapted from an open-source project by",
     "eyebrow": "Skill Plaza · Syncs with desktop",
-    "statSkills": {"one": "skill", "other": "skills"},
-    "statContributors": {"one": "contributor", "other": "contributors"},
+    "statSkills": {
+      "one": "skill",
+      "other": "skills"
+    },
+    "statContributors": {
+      "one": "contributor",
+      "other": "contributors"
+    },
     "syncNote": "Live on desktop right after publishing",
     "featured": "Featured",
     "uncategorized": "General",
     "free": "Free",
     "promptLocked": "This is a paid skill. Purchase it to view the full prompt template.",
-    "statPlugins": {"one": "plugin", "other": "plugins"},
+    "statPlugins": {
+      "one": "plugin",
+      "other": "plugins"
+    },
     "lastPublished": "Last updated",
     "profileEmptyTitle": "This contributor hasn’t published any skills yet",
     "profileEmptyHint": "Their work will show up here once published.",
@@ -491,7 +509,10 @@
     "subtitle": "Skills guide how AI completes a task. Plugins extend desktop features and interfaces. MCP connects external tools and data to AI conversations and tasks.",
     "tabSkills": "Skills",
     "tabPlugins": "Plugins",
-    "statPlugins": {"one": "plugin", "other": "plugins"},
+    "statPlugins": {
+      "one": "plugin",
+      "other": "plugins"
+    },
     "watermark": "AI",
     "skillDescription": "A Skill teaches AI one specific job: contract review, witness prep, citation checks… Publish it and it's live.",
     "pluginDescription": "Plugins add new tools and interfaces to the desktop app. Every version is manually reviewed and signed.",
@@ -517,10 +538,22 @@
     "guide": "Read the Dev Guide",
     "template": "Download Template Project",
     "signed": "Signed",
-    "toolsSuffix": {"one": "tool", "other": "tools"},
-    "installsSuffix": {"one": "install", "other": "installs"},
+    "toolsSuffix": {
+      "one": "tool",
+      "other": "tools"
+    },
+    "installsSuffix": {
+      "one": "install",
+      "other": "installs"
+    },
     "footNote": "Plugins run in the same process as the host app, with the same permissions. Make sure you trust the source before installing — the permission tags above are the author’s own declaration; review cross-checks them, but they are not a runtime restriction.",
-    "detail": {"installTitle": "How to install", "installBody": "In the AI WorkDeck desktop app, open Marketplace and search for “{name}”.", "permissionsTitle": "Permissions", "chinaOnly": "Mainland China accounts only", "chineseOnly": "Chinese only"},
+    "detail": {
+      "installTitle": "How to install",
+      "installBody": "In the AI WorkDeck desktop app, open Marketplace and search for “{name}”.",
+      "permissionsTitle": "Permissions",
+      "chinaOnly": "Mainland China accounts only",
+      "chineseOnly": "Chinese only"
+    },
     "permissions": {
       "file_read": "Read files",
       "file_write": "Write files",
@@ -951,7 +984,10 @@
     },
     "tools": {
       "notice": "Capabilities are a whitelist: anything unchecked here is unavailable to the Skill. Leave out \"Produce documents\" and it cannot deliver a Word file. Three groups are pre-selected to cover most legal work.",
-      "viewTools": {"one": "View the {n} tool", "other": "View the {n} tools"},
+      "viewTools": {
+        "one": "View the {n} tool",
+        "other": "View the {n} tools"
+      },
       "partial": "{n}/{total} selected",
       "summary": "{n} tools selected. Reading documents, listing files and querying memory are always available.",
       "emptyWarning": "Nothing selected: this Skill will only be able to read documents, list files and query memory. Unless that is intentional, select at least \"Read documents\".",
@@ -1651,6 +1687,19 @@
         "Apple silicon only; requires macOS 13 or later"
       ]
     },
+    "release0960": {
+      "headline": "Upgraded document engine with shaded comments, reliable updates from mainland China, and a cleaner AI workspace",
+      "items": [
+        "Document engine r14: macOS and Linux run the 2 GB document engine, while Windows and the web demo run the 1 GB variant. Commented text is now shaded on screen, and comment and bookmark boundaries stay intact when you hide or show tracked changes.",
+        "Document open recovery: a rare hang while opening a file now shows a Reload button; the full fix follows in an engine update.",
+        "International updates from mainland China: international installs now automatically fall back to the mainland update source when GitHub is unreachable.",
+        "macOS stability: fixed a blank window after relaunching for an update and a quit lock if the renderer stops responding.",
+        "Word editing: AI edit undo and redo stay exact alongside other reviewers' tracked changes. Format Painter no longer drops formatting or turns a drag into a click when the engine is busy. The font selector shows and sets the font for the selected text's script, and the right-click menu is no longer cut off under the review panel.",
+        "AI panel and Knowledge Vault: a cleaner AI panel first screen with four common tasks and a contract-review side prompt, a data-room scope card with a full-width check table, a question-box Knowledge Vault home with reviewed and unreviewed labels, and a one-sentence Activity Log notice on first open.",
+        "Office add-in and reliability: fixed the Office add-in returning 409 on the first message in an empty document, improved Word export table column widths and pagination, prevented new projects from reusing an earlier database's folder or memory, and fixed version auto-enable races.",
+        "Known limit (WPS add-in): verified in a headless browser only (shell, install page, and task pane). Real install, add-in registration, sign-in, chat, and AI edits inside WPS on Windows have not been verified yet."
+      ]
+    },
     "release0950": {
       "headline": "Word files that stay the same in Word, a new green look, and clearer AI replies",
       "items": [
@@ -2031,7 +2080,10 @@
     "lead": "9 questions, 60 seconds. Elite Grinder, Courtroom Ace, Iron-Hearted Fixer… answer and get your own shareable result card.",
     "statLine": "{n} legal minds have taken it",
     "start": "Start the test",
-    "remain": {"one": "{n} question left", "other": "{n} questions left"},
+    "remain": {
+      "one": "{n} question left",
+      "other": "{n} questions left"
+    },
     "nickTitle": "What should we call you?",
     "nickHint": "Printed on your result card — feel free to skip",
     "nickPlaceholder": "Nickname (optional)",
@@ -2456,7 +2508,10 @@
         "platforms": "desktop apps",
         "localValue": "Local",
         "local": "files and redaction stay on your machine",
-        "stars": {"one": "GitHub star", "other": "GitHub stars"}
+        "stars": {
+          "one": "GitHub star",
+          "other": "GitHub stars"
+        }
       },
       "zoom": {
         "label": "Product screenshot. Hover to zoom in and move around; use Ctrl and scroll, or pinch, to zoom further. Keyboard: + and − to zoom, arrow keys to move, Esc to reset.",
@@ -2803,7 +2858,10 @@
     "promoTitle": "The film",
     "promoBody": "What AI WorkDeck is, in two minutes.",
     "play": "Play",
-    "episodeCount": {"one": "{count} episode", "other": "{count} episodes"},
+    "episodeCount": {
+      "one": "{count} episode",
+      "other": "{count} episodes"
+    },
     "series": {
       "nonlit": "Transactional practice",
       "start": "Getting started",
@@ -2883,12 +2941,21 @@
     "intro": "AI WorkDeck is built by maintainers and its community. Meet the GitHub users with merged code contributions and the authors who have published Skills or plugins on this site.",
     "codeTitle": "Code contributors",
     "codeIntro": "When your pull request is merged into the main repository, your GitHub username appears here. The list refreshes regularly from public contribution history.",
-    "mergedContributions": {"one": "{count} commit", "other": "{count} commits"},
+    "mergedContributions": {
+      "one": "{count} commit",
+      "other": "{count} commits"
+    },
     "githubProfile": "View GitHub profile",
     "marketplaceTitle": "Skill and plugin authors",
     "marketplaceIntro": "Once your Skill is published or your plugin is approved, your public display name, author profile, and work count appear here automatically.",
-    "skillCount": {"one": "{count} Skill", "other": "{count} Skills"},
-    "pluginCount": {"one": "{count} plugin", "other": "{count} plugins"},
+    "skillCount": {
+      "one": "{count} Skill",
+      "other": "{count} Skills"
+    },
+    "pluginCount": {
+      "one": "{count} plugin",
+      "other": "{count} plugins"
+    },
     "emptyMarketplace": "Authors will appear here when their Skills or plugins are published.",
     "viewProfile": "View author profile",
     "joinTitle": "Build the next contribution",

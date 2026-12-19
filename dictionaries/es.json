@@ -16,8 +16,16 @@
     "earningsNote": "Por nivel de ingresos",
     "installs": "instalaciones",
     "purchases": "compras",
-    "worksCount": {"one": "{n} obra", "many": "{n} obras", "other": "{n} obras"},
-    "installsCount": {"one": "{n} instalación", "many": "{n} instalaciones", "other": "{n} instalaciones"},
+    "worksCount": {
+      "one": "{n} obra",
+      "many": "{n} obras",
+      "other": "{n} obras"
+    },
+    "installsCount": {
+      "one": "{n} instalación",
+      "many": "{n} instalaciones",
+      "other": "{n} instalaciones"
+    },
     "tiers": {
       "tier100k": "¥100.000+",
       "tier10k": "¥10.000+",
@@ -439,7 +447,11 @@
     "sortPopular": "Populares",
     "submit": "Enviar un Skill",
     "empty": "Aún no hay skills que coincidan — sea el primero en enviar uno",
-    "downloads": {"one": "instalación", "many": "instalaciones", "other": "instalaciones"},
+    "downloads": {
+      "one": "instalación",
+      "many": "instalaciones",
+      "other": "instalaciones"
+    },
     "by": "por",
     "updated": "Actualizado",
     "triggers": "Disparadores",
@@ -466,14 +478,26 @@
     "allCategories": "Todo",
     "originNote": "Adaptado de un proyecto de código abierto de",
     "eyebrow": "Plaza de Habilidades · Se sincroniza con el escritorio",
-    "statSkills": {"one": "habilidad", "many": "habilidades", "other": "habilidades"},
-    "statContributors": {"one": "colaborador", "many": "colaboradores", "other": "colaboradores"},
+    "statSkills": {
+      "one": "habilidad",
+      "many": "habilidades",
+      "other": "habilidades"
+    },
+    "statContributors": {
+      "one": "colaborador",
+      "many": "colaboradores",
+      "other": "colaboradores"
+    },
     "syncNote": "Disponible en el escritorio justo después de publicar",
     "featured": "Destacadas",
     "uncategorized": "General",
     "free": "Gratis",
     "promptLocked": "Esta es una habilidad de pago. Adquiérela para ver la plantilla de prompt completa.",
-    "statPlugins": {"one": "plugin", "many": "plugins", "other": "plugins"},
+    "statPlugins": {
+      "one": "plugin",
+      "many": "plugins",
+      "other": "plugins"
+    },
     "lastPublished": "Última actualización",
     "profileEmptyTitle": "Este colaborador aún no ha publicado ninguna habilidad",
     "profileEmptyHint": "Su trabajo aparecerá aquí una vez publicado.",
@@ -491,7 +515,11 @@
     "subtitle": "Los Skills guían el método de trabajo de la IA. Los Plugins amplían las funciones e interfaces del escritorio. MCP conecta herramientas y datos externos a conversaciones y tareas de IA.",
     "tabSkills": "Habilidades",
     "tabPlugins": "Plugins",
-    "statPlugins": {"one": "plugin", "many": "plugins", "other": "plugins"},
+    "statPlugins": {
+      "one": "plugin",
+      "many": "plugins",
+      "other": "plugins"
+    },
     "watermark": "AI",
     "skillDescription": "Un Skill enseña a la IA una tarea concreta: revisión de contratos, preparación de testigos, verificación de citas… Se publica al enviarlo.",
     "pluginDescription": "Los plugins añaden nuevas herramientas e interfaces a la aplicación de escritorio. Cada versión se revisa manualmente y se firma.",
@@ -517,10 +545,24 @@
     "guide": "Leer la guía para desarrolladores",
     "template": "Descargar proyecto de plantilla",
     "signed": "Firmado",
-    "toolsSuffix": {"one": "herramienta", "many": "herramientas", "other": "herramientas"},
-    "installsSuffix": {"one": "instalación", "many": "instalaciones", "other": "instalaciones"},
+    "toolsSuffix": {
+      "one": "herramienta",
+      "many": "herramientas",
+      "other": "herramientas"
+    },
+    "installsSuffix": {
+      "one": "instalación",
+      "many": "instalaciones",
+      "other": "instalaciones"
+    },
     "footNote": "Los plugins se ejecutan en el mismo proceso que la aplicación anfitriona, con los mismos permisos. Asegúrate de confiar en la fuente antes de instalar: las etiquetas de permisos anteriores son una declaración del propio autor; la revisión las verifica, pero no constituyen una restricción en tiempo de ejecución.",
-    "detail": {"installTitle": "Cómo instalarlo", "installBody": "En la aplicación de escritorio de AI WorkDeck, abra el Marketplace y busque «{name}».", "permissionsTitle": "Permisos", "chinaOnly": "Solo cuentas de China continental", "chineseOnly": "Solo en chino"},
+    "detail": {
+      "installTitle": "Cómo instalarlo",
+      "installBody": "En la aplicación de escritorio de AI WorkDeck, abra el Marketplace y busque «{name}».",
+      "permissionsTitle": "Permisos",
+      "chinaOnly": "Solo cuentas de China continental",
+      "chineseOnly": "Solo en chino"
+    },
     "permissions": {
       "file_read": "Leer archivos",
       "file_write": "Escribir archivos",
@@ -951,7 +993,11 @@
     },
     "tools": {
       "notice": "Las capacidades son una lista blanca: todo lo que no esté marcado aquí no estará disponible para la Skill. Si omite «Producir documentos», no podrá entregar un archivo Word. Tres grupos están preseleccionados para cubrir la mayoría del trabajo jurídico.",
-      "viewTools": {"one": "Ver la {n} herramienta", "many": "Ver las {n} herramientas", "other": "Ver las {n} herramientas"},
+      "viewTools": {
+        "one": "Ver la {n} herramienta",
+        "many": "Ver las {n} herramientas",
+        "other": "Ver las {n} herramientas"
+      },
       "partial": "{n}/{total} seleccionados",
       "summary": "{n} herramientas seleccionadas. Leer documentos, listar archivos y consultar la memoria están siempre disponibles.",
       "emptyWarning": "Nada seleccionado: esta Skill solo podrá leer documentos, listar archivos y consultar la memoria. Salvo que sea intencionado, seleccione al menos «Leer documentos».",
@@ -1651,6 +1697,19 @@
         "Solo chip Apple; requiere macOS 13 o posterior"
       ]
     },
+    "release0960": {
+      "headline": "Motor de documentos mejorado con sombreado de comentarios, respaldo de actualizaciones desde China continental y espacio IA más limpio",
+      "items": [
+        "Motor de documentos r14: macOS y Linux usan el motor de 2 GB, mientras Windows y la demo web usan la variante de 1 GB. El texto comentado ahora se sombrea en pantalla y los límites de comentarios y marcadores se conservan al ocultar o mostrar cambios.",
+        "Recuperación al abrir archivos: un bloqueo poco frecuente al abrir un archivo ahora muestra un botón Recargar; la corrección definitiva llegará en una actualización del motor.",
+        "Actualizaciones internacionales desde China continental: las instalaciones internacionales cambian automáticamente a la fuente continental cuando GitHub no está disponible.",
+        "Estabilidad en macOS: corregida una ventana en blanco tras reiniciar por actualización y un bloqueo de cierre cuando el renderizador deja de responder.",
+        "Edición en Word: deshacer y rehacer ediciones de IA junto a cambios de otros revisores ahora es exacto; mejoras en Copiar formato, selector de fuente según escritura y menú contextual.",
+        "Panel de IA y Base de conocimiento: pantalla inicial simplificada con cuatro tareas frecuentes y consulta de postura en revisión contractual, tarjeta de alcance de data-room con tabla ancha, inicio con cuadro de consulta y etiquetas de revisión, y aviso breve del registro de actividad.",
+        "Complemento de Office y fiabilidad: corregido el error 409 en el primer mensaje de un documento vacío, mejorados los anchos de columna y paginación al exportar Word, aislamiento de carpetas en proyectos nuevos y corrección de carreras en activación automática de versiones.",
+        "Limitación conocida (complemento WPS): verificado solo en navegador sin interfaz gráfica (contenedor, página de instalación y panel). Aún no se ha verificado la instalación real, inicio de sesión ni edición con IA dentro de WPS en Windows."
+      ]
+    },
     "release0950": {
       "headline": "Archivos de Word que se quedan igual en Word, un nuevo aspecto verde y respuestas de la IA más claras",
       "items": [
@@ -2031,7 +2090,11 @@
     "lead": "9 preguntas, 60 segundos. Élite Grinder, As del Tribunal, Arreglador de Corazón de Hierro… responde y consigue tu tarjeta de resultados para compartir.",
     "statLine": "{n} mentes jurídicas lo han hecho",
     "start": "Comenzar el test",
-    "remain": {"one": "Queda {n} pregunta", "many": "Quedan {n} preguntas", "other": "Quedan {n} preguntas"},
+    "remain": {
+      "one": "Queda {n} pregunta",
+      "many": "Quedan {n} preguntas",
+      "other": "Quedan {n} preguntas"
+    },
     "nickTitle": "¿Cómo deberíamos llamarte?",
     "nickHint": "Aparecerá impreso en tu tarjeta de resultados — puedes omitirlo",
     "nickPlaceholder": "Apodo (opcional)",
@@ -2456,7 +2519,11 @@
         "platforms": "apps de escritorio",
         "localValue": "Local",
         "local": "archivos y anonimización se quedan en tu equipo",
-        "stars": {"one": "estrella en GitHub", "many": "estrellas en GitHub", "other": "estrellas en GitHub"}
+        "stars": {
+          "one": "estrella en GitHub",
+          "many": "estrellas en GitHub",
+          "other": "estrellas en GitHub"
+        }
       },
       "zoom": {
         "label": "Captura del producto. Pase el ratón por encima para ampliar y recorrerla; Ctrl + rueda o pellizcar para ampliar más. Teclado: + y − para ampliar, flechas para moverse, Esc para volver.",
@@ -2803,7 +2870,11 @@
     "promoTitle": "El vídeo",
     "promoBody": "Qué es AI WorkDeck, en dos minutos.",
     "play": "Reproducir",
-    "episodeCount": {"one": "{count} episodio", "many": "{count} episodios", "other": "{count} episodios"},
+    "episodeCount": {
+      "one": "{count} episodio",
+      "many": "{count} episodios",
+      "other": "{count} episodios"
+    },
     "series": {
       "nonlit": "Práctica jurídica no contenciosa",
       "start": "Primeros pasos",
@@ -2883,12 +2954,24 @@
     "intro": "AI WorkDeck lo crean sus mantenedores y la comunidad. Conoce a quienes han contribuido código y a los autores que publican Skills o plugins en este sitio.",
     "codeTitle": "Colaboradores de código",
     "codeIntro": "Cuando tu pull request se integra en el repositorio principal, tu nombre de usuario de GitHub aparece aquí. La lista se actualiza periódicamente con el historial público.",
-    "mergedContributions": {"one": "{count} commit", "many": "{count} commits", "other": "{count} commits"},
+    "mergedContributions": {
+      "one": "{count} commit",
+      "many": "{count} commits",
+      "other": "{count} commits"
+    },
     "githubProfile": "Ver perfil de GitHub",
     "marketplaceTitle": "Autores de Skills y plugins",
     "marketplaceIntro": "Cuando se publique tu Skill o se apruebe tu plugin, tu nombre público, tu perfil y el número de obras aparecerán aquí automáticamente.",
-    "skillCount": {"one": "{count} Skill", "many": "{count} Skills", "other": "{count} Skills"},
-    "pluginCount": {"one": "{count} plugin", "many": "{count} plugins", "other": "{count} plugins"},
+    "skillCount": {
+      "one": "{count} Skill",
+      "many": "{count} Skills",
+      "other": "{count} Skills"
+    },
+    "pluginCount": {
+      "one": "{count} plugin",
+      "many": "{count} plugins",
+      "other": "{count} plugins"
+    },
     "emptyMarketplace": "Los autores aparecerán aquí cuando publiquen sus Skills o plugins.",
     "viewProfile": "Ver perfil del autor",
     "joinTitle": "Construye la próxima contribución",

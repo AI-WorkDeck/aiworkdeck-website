@@ -16,8 +16,16 @@
     "earningsNote": "Por faixa de ganhos",
     "installs": "instalações",
     "purchases": "compras",
-    "worksCount": {"one": "{n} trabalho", "many": "{n} trabalhos", "other": "{n} trabalhos"},
-    "installsCount": {"one": "{n} instalação", "many": "{n} instalações", "other": "{n} instalações"},
+    "worksCount": {
+      "one": "{n} trabalho",
+      "many": "{n} trabalhos",
+      "other": "{n} trabalhos"
+    },
+    "installsCount": {
+      "one": "{n} instalação",
+      "many": "{n} instalações",
+      "other": "{n} instalações"
+    },
     "tiers": {
       "tier100k": "¥100,000+",
       "tier10k": "¥10,000+",
@@ -439,7 +447,11 @@
     "sortPopular": "Populares",
     "submit": "Enviar um Skill",
     "empty": "Nenhum skill correspondente ainda — seja o primeiro a enviar um",
-    "downloads": {"one": "instalação", "many": "instalações", "other": "instalações"},
+    "downloads": {
+      "one": "instalação",
+      "many": "instalações",
+      "other": "instalações"
+    },
     "by": "by",
     "updated": "Atualizado",
     "triggers": "Gatilhos",
@@ -466,14 +478,26 @@
     "allCategories": "Tudo",
     "originNote": "Adaptado de um projeto de código aberto por",
     "eyebrow": "Skill Plaza · Sincroniza com o desktop",
-    "statSkills": {"one": "habilidade", "many": "habilidades", "other": "habilidades"},
-    "statContributors": {"one": "colaborador", "many": "colaboradores", "other": "colaboradores"},
+    "statSkills": {
+      "one": "habilidade",
+      "many": "habilidades",
+      "other": "habilidades"
+    },
+    "statContributors": {
+      "one": "colaborador",
+      "many": "colaboradores",
+      "other": "colaboradores"
+    },
     "syncNote": "Disponível no desktop logo após a publicação",
     "featured": "Destaques",
     "uncategorized": "Geral",
     "free": "Gratuito",
     "promptLocked": "Esta é uma skill paga. Adquira-a para visualizar o modelo de prompt completo.",
-    "statPlugins": {"one": "plugin", "many": "plugins", "other": "plugins"},
+    "statPlugins": {
+      "one": "plugin",
+      "many": "plugins",
+      "other": "plugins"
+    },
     "lastPublished": "Última atualização",
     "profileEmptyTitle": "Este colaborador ainda não publicou nenhuma skill",
     "profileEmptyHint": "O trabalho dele aparecerá aqui assim que for publicado.",
@@ -491,7 +515,11 @@
     "subtitle": "Skills orientam o método de trabalho da IA. Plugins ampliam os recursos e interfaces do desktop. MCP conecta ferramentas e dados externos às conversas e tarefas de IA.",
     "tabSkills": "Habilidades",
     "tabPlugins": "Plugins",
-    "statPlugins": {"one": "plugin", "many": "plugins", "other": "plugins"},
+    "statPlugins": {
+      "one": "plugin",
+      "many": "plugins",
+      "other": "plugins"
+    },
     "watermark": "IA",
     "skillDescription": "Um Skill ensina a IA a fazer uma tarefa específica: revisão de contratos, preparação de testemunhas, conferência de citações… Enviou, publicou.",
     "pluginDescription": "Os plugins adicionam novas ferramentas e interfaces ao aplicativo de desktop. Cada versão é revisada manualmente e assinada.",
@@ -517,10 +545,24 @@
     "guide": "Ler o Guia do Desenvolvedor",
     "template": "Baixar Projeto Modelo",
     "signed": "Assinado",
-    "toolsSuffix": {"one": "ferramenta", "many": "ferramentas", "other": "ferramentas"},
-    "installsSuffix": {"one": "instalação", "many": "instalações", "other": "instalações"},
+    "toolsSuffix": {
+      "one": "ferramenta",
+      "many": "ferramentas",
+      "other": "ferramentas"
+    },
+    "installsSuffix": {
+      "one": "instalação",
+      "many": "instalações",
+      "other": "instalações"
+    },
     "footNote": "Os plugins são executados no mesmo processo do aplicativo host, com as mesmas permissões. Certifique-se de confiar na fonte antes de instalar — as tags de permissão acima são uma declaração do próprio autor; a revisão as verifica de forma cruzada, mas não constituem uma restrição em tempo de execução.",
-    "detail": {"installTitle": "Como instalar", "installBody": "No aplicativo para desktop do AI WorkDeck, abra o Marketplace e pesquise “{name}”.", "permissionsTitle": "Permissões", "chinaOnly": "Somente contas da China continental", "chineseOnly": "Somente em chinês"},
+    "detail": {
+      "installTitle": "Como instalar",
+      "installBody": "No aplicativo para desktop do AI WorkDeck, abra o Marketplace e pesquise “{name}”.",
+      "permissionsTitle": "Permissões",
+      "chinaOnly": "Somente contas da China continental",
+      "chineseOnly": "Somente em chinês"
+    },
     "permissions": {
       "file_read": "Ler arquivos",
       "file_write": "Escrever arquivos",
@@ -951,7 +993,11 @@
     },
     "tools": {
       "notice": "As capacidades são uma lista branca: tudo o que não estiver marcado aqui ficará indisponível para a Skill. Deixe \"Produzir documentos\" de fora e ela não poderá entregar um arquivo Word. Três grupos vêm pré-selecionados para cobrir a maior parte do trabalho jurídico.",
-      "viewTools": {"one": "Ver a {n} ferramenta", "many": "Ver as {n} ferramentas", "other": "Ver as {n} ferramentas"},
+      "viewTools": {
+        "one": "Ver a {n} ferramenta",
+        "many": "Ver as {n} ferramentas",
+        "other": "Ver as {n} ferramentas"
+      },
       "partial": "{n}/{total} selecionados",
       "summary": "{n} ferramentas selecionadas. Ler documentos, listar arquivos e consultar a memória estão sempre disponíveis.",
       "emptyWarning": "Nada selecionado: esta Skill só poderá ler documentos, listar arquivos e consultar a memória. A menos que seja intencional, selecione ao menos \"Ler documentos\".",
@@ -1651,6 +1697,19 @@
         "Apenas chip Apple; requer macOS 13 ou posterior"
       ]
     },
+    "release0960": {
+      "headline": "Motor de documentos atualizado com sombreamento de comentários, fallback de atualização na China continental e espaço de IA mais limpo",
+      "items": [
+        "Motor de documentos r14: macOS e Linux usam o motor de 2 GB, enquanto Windows e a demo web usam a variante de 1 GB. O texto comentado agora recebe sombreamento na tela e os limites de comentários e marcadores permanecem intactos ao ocultar ou mostrar revisões.",
+        "Recuperação ao abrir arquivos: um travamento raro ao abrir um arquivo agora exibe o botão Recarregar; a correção completa virá em uma atualização do motor.",
+        "Atualizações internacionais na China continental: instalações internacionais recorrem automaticamente à fonte continental quando o GitHub está inacessível.",
+        "Estabilidade no macOS: corrigida uma janela em branco após reiniciar para atualização e o travamento ao encerrar se o renderizador parar de responder.",
+        "Edição no Word: desfazer e refazer edições de IA com alterações controladas de outros revisores agora é exato; correções no Pincel de Formatação, seletor de fonte por escrita e menu de contexto.",
+        "Painel de IA e Base de Conhecimento: tela inicial mais limpa com quatro tarefas comuns e pergunta de posição para revisão de contrato, cartão de escopo da sala de dados com tabela ampla, início com caixa de perguntas e rótulos de revisão, e aviso conciso no registro de atividades.",
+        "Suplemento do Office e confiabilidade: corrigido o erro 409 na primeira mensagem em documento vazio, melhoria de colunas e paginação na exportação Word, isolamento de pastas de novos projetos e correção de disputas na ativação de versões.",
+        "Limitação conhecida (suplemento WPS): verificado apenas em navegador headless (estrutura, página de instalação e painel). Instalação real, login, chat e edição com IA no WPS no Windows ainda não foram verificados."
+      ]
+    },
     "release0950": {
       "headline": "Arquivos do Word que ficam iguais no Word, um novo visual verde e respostas da IA mais claras",
       "items": [
@@ -2031,7 +2090,11 @@
     "lead": "9 perguntas, 60 segundos. Máquina de Elite, Ás do Tribunal, Solucionador de Coração de Ferro… responda e receba seu próprio cartão de resultado compartilhável.",
     "statLine": "{n} mentes jurídicas já fizeram o teste",
     "start": "Iniciar o teste",
-    "remain": {"one": "{n} pergunta restante", "many": "{n} perguntas restantes", "other": "{n} perguntas restantes"},
+    "remain": {
+      "one": "{n} pergunta restante",
+      "many": "{n} perguntas restantes",
+      "other": "{n} perguntas restantes"
+    },
     "nickTitle": "Como devemos te chamar?",
     "nickHint": "Será impresso no seu cartão de resultado — pode pular",
     "nickPlaceholder": "Apelido (opcional)",
@@ -2456,7 +2519,11 @@
         "platforms": "apps para desktop",
         "localValue": "Local",
         "local": "arquivos e anonimização ficam no seu computador",
-        "stars": {"one": "estrela no GitHub", "many": "estrelas no GitHub", "other": "estrelas no GitHub"}
+        "stars": {
+          "one": "estrela no GitHub",
+          "many": "estrelas no GitHub",
+          "other": "estrelas no GitHub"
+        }
       },
       "zoom": {
         "label": "Captura de tela do produto. Passe o mouse por cima para ampliar e explorar; Ctrl + roda ou pinça para ampliar mais. Teclado: + e − para ampliar, setas para mover, Esc para voltar.",
@@ -2803,7 +2870,11 @@
     "promoTitle": "O filme",
     "promoBody": "O que é o AI WorkDeck, em dois minutos.",
     "play": "Reproduzir",
-    "episodeCount": {"one": "{count} episódio", "many": "{count} episódios", "other": "{count} episódios"},
+    "episodeCount": {
+      "one": "{count} episódio",
+      "many": "{count} episódios",
+      "other": "{count} episódios"
+    },
     "series": {
       "nonlit": "Prática jurídica não contenciosa",
       "start": "Primeiros passos",
@@ -2883,12 +2954,24 @@
     "intro": "O AI WorkDeck é criado por mantenedores e pela comunidade. Conheça os colaboradores de código e os autores que publicaram Skills ou plugins neste site.",
     "codeTitle": "Colaboradores de código",
     "codeIntro": "Quando seu pull request for integrado ao repositório principal, seu nome de usuário do GitHub aparecerá aqui. A lista é atualizada regularmente com o histórico público.",
-    "mergedContributions": {"one": "{count} commit", "many": "{count} commits", "other": "{count} commits"},
+    "mergedContributions": {
+      "one": "{count} commit",
+      "many": "{count} commits",
+      "other": "{count} commits"
+    },
     "githubProfile": "Ver perfil no GitHub",
     "marketplaceTitle": "Autores de Skills e plugins",
     "marketplaceIntro": "Quando sua Skill for publicada ou seu plugin for aprovado, seu nome público, perfil e quantidade de obras aparecerão aqui automaticamente.",
-    "skillCount": {"one": "{count} Skill", "many": "{count} Skills", "other": "{count} Skills"},
-    "pluginCount": {"one": "{count} plugin", "many": "{count} plugins", "other": "{count} plugins"},
+    "skillCount": {
+      "one": "{count} Skill",
+      "many": "{count} Skills",
+      "other": "{count} Skills"
+    },
+    "pluginCount": {
+      "one": "{count} plugin",
+      "many": "{count} plugins",
+      "other": "{count} plugins"
+    },
     "emptyMarketplace": "Os autores aparecerão aqui quando suas Skills ou plugins forem publicados.",
     "viewProfile": "Ver perfil do autor",
     "joinTitle": "Crie a próxima contribuição",

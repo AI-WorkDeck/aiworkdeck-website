@@ -520,7 +520,13 @@
     "toolsSuffix": "araç",
     "installsSuffix": "kurulum",
     "footNote": "Eklentiler, ana uygulama ile aynı süreçte ve aynı izinlerle çalışır. Kurulumdan önce kaynağa güvendiğinizden emin olun — yukarıdaki izin etiketleri yazarın kendi beyanıdır; inceleme süreci bunları çapraz kontrol eder, ancak bunlar çalışma zamanı bir kısıtlama değildir.",
-    "detail": {"installTitle": "Nasıl kurulur", "installBody": "AI WorkDeck masaüstü uygulamasında Marketplace’i açın ve “{name}” için arama yapın.", "permissionsTitle": "İzinler", "chinaOnly": "Yalnızca Çin anakarası hesapları", "chineseOnly": "Yalnızca Çince"},
+    "detail": {
+      "installTitle": "Nasıl kurulur",
+      "installBody": "AI WorkDeck masaüstü uygulamasında Marketplace’i açın ve “{name}” için arama yapın.",
+      "permissionsTitle": "İzinler",
+      "chinaOnly": "Yalnızca Çin anakarası hesapları",
+      "chineseOnly": "Yalnızca Çince"
+    },
     "permissions": {
       "file_read": "Dosyaları oku",
       "file_write": "Dosyalara yaz",
@@ -1649,6 +1655,19 @@
         "Süresi dolan giriş düzeltildi; anonimleştirme geri yükleme verileri otomatik kaydedilip bağlanır. Başlangıç ekranından kayıt, Çince giriş ve çevrilmiş başlıklar iyileştirildi.",
         "Electron 45.1.0 ve güvenlik bağımlılıkları güncellendi. Tam masaüstü güncellemesidir; mobil uygulamalar ayrı yayımlanır.",
         "Yalnızca Apple Silicon; macOS 13 veya üstü gerekir"
+      ]
+    },
+    "release0960": {
+      "headline": "Yorum gölgelendirmeli güncellenmiş belge motoru, Çin anakarası güncelleme yedeği ve daha sade AI çalışma alanı",
+      "items": [
+        "Belge motoru r14: macOS ve Linux 2 GB motoru, Windows ve web demosu 1 GB sürümünü kullanır. Yorumlu metin artık ekranda gölgelendirilir; değişiklikleri gizleyip gösterirken yorum ve yer imi sınırları korunur.",
+        "Dosya açma kurtarma: dosya açılırken nadiren oluşan takılmalarda artık Yeniden Yükle düğmesi görünür; kalıcı çözüm bir sonraki motor güncellemesinde gelir.",
+        "Çin anakarasından uluslararası güncellemeler: GitHub'a erişilemediğinde uluslararası kurulumlar otomatik olarak anakara güncelleme kaynağına geçer.",
+        "macOS kararlılığı: güncelleme yeniden başlatmasından sonraki boş pencere ve işleyici yanıt vermediğinde çıkış kilidi düzeltildi.",
+        "Word düzenleme: diğer inceleyicilerin değişiklik izlemeleriyle birlikte AI geri al/yinele işlemleri kesinleşti; Biçim Boyacısı, yazı sistemine göre yazı tipi seçici ve sağ tık menüsü düzeltildi.",
+        "AI paneli ve Bilgi Kasası: dört yaygın görev ve sözleşme inceleme taraf sorusu içeren sade ilk ekran, tam genişlikli kontrol tablolu veri odası kapsam kartı, soru kutulu ve etiketli Bilgi Kasası ana sayfası ve tek cümlelik Etkinlik Günlüğü bildirimi eklendi.",
+        "Office eklentisi ve güvenilirlik: boş belgede ilk mesajda 409 hatası giderildi, Word dışa aktarma tablo genişlikleri ve sayfalama iyileştirildi, yeni proje klasör yalıtımı ve sürüm yarış durumları düzeltildi.",
+        "Bilinen sınırlama (WPS eklentisi): yalnızca başsız tarayıcıda doğrulandı (kabuk, kurulum sayfası ve görev bölmesi). Windows üzerindeki gerçek WPS içinde kurulum, oturum açma, sohbet ve AI düzenlemeleri henüz doğrulanmadı."
       ]
     },
     "release0950": {

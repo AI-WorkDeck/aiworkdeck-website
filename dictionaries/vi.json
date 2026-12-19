@@ -520,7 +520,13 @@
     "toolsSuffix": "công cụ",
     "installsSuffix": "lượt cài đặt",
     "footNote": "Plugin chạy trong cùng tiến trình với ứng dụng chủ, với cùng quyền hạn. Hãy đảm bảo bạn tin tưởng nguồn gốc trước khi cài đặt — các thẻ quyền ở trên là tuyên bố của chính tác giả; khâu duyệt sẽ kiểm tra chéo, nhưng chúng không phải là hạn chế khi chạy.",
-    "detail": {"installTitle": "Cách cài đặt", "installBody": "Trong ứng dụng AI WorkDeck trên máy tính, mở Chợ ứng dụng và tìm “{name}”.", "permissionsTitle": "Quyền", "chinaOnly": "Chỉ dành cho tài khoản Trung Quốc đại lục", "chineseOnly": "Chỉ có tiếng Trung"},
+    "detail": {
+      "installTitle": "Cách cài đặt",
+      "installBody": "Trong ứng dụng AI WorkDeck trên máy tính, mở Chợ ứng dụng và tìm “{name}”.",
+      "permissionsTitle": "Quyền",
+      "chinaOnly": "Chỉ dành cho tài khoản Trung Quốc đại lục",
+      "chineseOnly": "Chỉ có tiếng Trung"
+    },
     "permissions": {
       "file_read": "Đọc tệp",
       "file_write": "Ghi tệp",
@@ -1649,6 +1655,19 @@
         "Sửa trạng thái đăng nhập hết hạn; tự động lưu và liên kết dữ liệu khôi phục ẩn danh. Ghi âm từ trang đầu, nhập tiếng Trung và tiêu đề dịch được cải thiện.",
         "Nâng lên Electron 45.1.0 và cập nhật phụ thuộc bảo mật. Bản cập nhật máy tính đầy đủ; ứng dụng di động phát hành riêng.",
         "Chỉ Apple Silicon; yêu cầu macOS 13 trở lên"
+      ]
+    },
+    "release0960": {
+      "headline": "Nâng cấp lõi tài liệu hỗ trợ tô nền chú thích, nguồn cập nhật dự phòng tại Trung Quốc đại lục và bảng AI gọn gàng hơn",
+      "items": [
+        "Lõi tài liệu r14: macOS và Linux chạy lõi 2 GB, còn Windows và bản web dùng thử chạy bản 1 GB. Văn bản có chú thích nay được tô nền trên màn hình và ranh giới chú thích, dấu trang được giữ nguyên khi ẩn hoặc hiện theo dõi thay đổi.",
+        "Khôi phục khi mở tệp bị treo: trường hợp hiếm khi mở tệp bị treo nay hiển thị nút Tải lại; bản sửa triệt để sẽ có trong bản cập nhật lõi tiếp theo.",
+        "Cập nhật bản quốc tế từ Trung Quốc đại lục: bản cài đặt quốc tế tự động chuyển sang nguồn cập nhật tại đại lục khi không kết nối được GitHub.",
+        "Độ ổn định trên macOS: khắc phục cửa sổ trắng sau khi khởi động lại để cập nhật và lỗi không thể thoát khi trình kết xuất ngừng phản hồi.",
+        "Soạn thảo Word: hoàn tác/làm lại chỉnh sửa AI cùng theo dõi thay đổi của người khác nay chính xác; sửa lỗi cọ định dạng, bộ chọn phông theo hệ chữ và vị trí menu chuột phải.",
+        "Bảng AI và Kho tri thức: màn hình đầu bảng AI gọn hơn với bốn tác vụ phổ biến và bước xác nhận vai trò khi rà soát hợp đồng, thẻ phạm vi phòng dữ liệu kèm bảng kiểm tra toàn chiều rộng, trang chủ Kho tri thức dạng hộp câu hỏi có nhãn đã duyệt và thông báo ngắn cho nhật ký hoạt động.",
+        "Tiện ích Office và độ tin cậy: sửa lỗi 409 ở tin nhắn đầu tiên trên tài liệu trống, cải thiện độ rộng cột và ngắt trang khi xuất Word, cô lập thư mục dự án mới và sửa tranh chấp tự động bật phiên bản.",
+        "Giới hạn đã biết (tiện ích WPS): mới kiểm chứng trên trình duyệt không giao diện (vỏ, trang cài đặt và khung tác vụ). Việc cài đặt, đăng nhập, trò chuyện và chỉnh sửa AI thực tế trong WPS trên Windows chưa được kiểm chứng."
       ]
     },
     "release0950": {

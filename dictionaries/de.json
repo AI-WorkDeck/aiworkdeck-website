@@ -16,8 +16,14 @@
     "earningsNote": "Nach Einnahmen-Stufe",
     "installs": "Installationen",
     "purchases": "Käufe",
-    "worksCount": {"one": "{n} Werk", "other": "{n} Werke"},
-    "installsCount": {"one": "{n} Installation", "other": "{n} Installationen"},
+    "worksCount": {
+      "one": "{n} Werk",
+      "other": "{n} Werke"
+    },
+    "installsCount": {
+      "one": "{n} Installation",
+      "other": "{n} Installationen"
+    },
     "tiers": {
       "tier100k": "¥100,000+",
       "tier10k": "¥10,000+",
@@ -439,7 +445,10 @@
     "sortPopular": "Beliebt",
     "submit": "Skill einreichen",
     "empty": "Noch keine passenden Skills – reichen Sie als Erster einen ein",
-    "downloads": {"one": "Installation", "other": "Installationen"},
+    "downloads": {
+      "one": "Installation",
+      "other": "Installationen"
+    },
     "by": "von",
     "updated": "Aktualisiert",
     "triggers": "Trigger",
@@ -466,14 +475,23 @@
     "allCategories": "Alle",
     "originNote": "Adaptiert aus einem Open-Source-Projekt von",
     "eyebrow": "Skill Plaza · Synchronisiert mit dem Desktop",
-    "statSkills": {"one": "Skill", "other": "Skills"},
-    "statContributors": {"one": "Beitragender", "other": "Beitragende"},
+    "statSkills": {
+      "one": "Skill",
+      "other": "Skills"
+    },
+    "statContributors": {
+      "one": "Beitragender",
+      "other": "Beitragende"
+    },
     "syncNote": "Nach der Veröffentlichung sofort live auf dem Desktop",
     "featured": "Empfohlen",
     "uncategorized": "Allgemein",
     "free": "Kostenlos",
     "promptLocked": "Dies ist ein kostenpflichtiger Skill. Kaufen Sie ihn, um die vollständige Prompt-Vorlage anzuzeigen.",
-    "statPlugins": {"one": "Plugin", "other": "Plugins"},
+    "statPlugins": {
+      "one": "Plugin",
+      "other": "Plugins"
+    },
     "lastPublished": "Zuletzt aktualisiert",
     "profileEmptyTitle": "Dieser Beitragende hat noch keine Skills veröffentlicht",
     "profileEmptyHint": "Dessen Arbeiten erscheinen hier, sobald sie veröffentlicht wurden.",
@@ -491,7 +509,10 @@
     "subtitle": "Skills beschreiben die Arbeitsweise der KI. Plugins erweitern Funktionen und Oberfläche der Desktop-App. MCP verbindet externe Werkzeuge und Daten mit KI-Chats und Aufgaben.",
     "tabSkills": "Fähigkeiten",
     "tabPlugins": "Plugins",
-    "statPlugins": {"one": "Plugin", "other": "Plugins"},
+    "statPlugins": {
+      "one": "Plugin",
+      "other": "Plugins"
+    },
     "watermark": "KI",
     "skillDescription": "Ein Skill bringt der KI eine konkrete Aufgabe bei: Vertragsprüfung, Zeugenvorbereitung, Zitatkontrolle … Einreichen heißt sofort veröffentlicht.",
     "pluginDescription": "Plugins bringen neue Werkzeuge und Oberflächen in die Desktop-App. Jede Version wird manuell geprüft und signiert.",
@@ -517,10 +538,22 @@
     "guide": "Entwicklerhandbuch lesen",
     "template": "Vorlagenprojekt herunterladen",
     "signed": "Signiert",
-    "toolsSuffix": {"one": "Tool", "other": "Tools"},
-    "installsSuffix": {"one": "Installation", "other": "Installationen"},
+    "toolsSuffix": {
+      "one": "Tool",
+      "other": "Tools"
+    },
+    "installsSuffix": {
+      "one": "Installation",
+      "other": "Installationen"
+    },
     "footNote": "Plugins laufen im selben Prozess wie die Host-App und mit denselben Berechtigungen. Stellen Sie sicher, dass Sie der Quelle vertrauen, bevor Sie installieren – die obigen Berechtigungs-Tags sind eine eigene Angabe des Autors; die Überprüfung gleicht sie ab, aber sie sind keine Laufzeitbeschränkung.",
-    "detail": {"installTitle": "Installation", "installBody": "Öffnen Sie in der AI WorkDeck Desktop-App den Marketplace und suchen Sie nach „{name}“.", "permissionsTitle": "Berechtigungen", "chinaOnly": "Nur für Konten in Festlandchina", "chineseOnly": "Nur auf Chinesisch"},
+    "detail": {
+      "installTitle": "Installation",
+      "installBody": "Öffnen Sie in der AI WorkDeck Desktop-App den Marketplace und suchen Sie nach „{name}“.",
+      "permissionsTitle": "Berechtigungen",
+      "chinaOnly": "Nur für Konten in Festlandchina",
+      "chineseOnly": "Nur auf Chinesisch"
+    },
     "permissions": {
       "file_read": "Dateien lesen",
       "file_write": "Dateien schreiben",
@@ -951,7 +984,10 @@
     },
     "tools": {
       "notice": "Fähigkeiten sind eine Whitelist: Alles, was hier nicht markiert ist, ist für die Skill nicht verfügbar. Lassen Sie „Dokumente erstellen“ weg, kann sie keine Word-Datei liefern. Drei Gruppen sind vorausgewählt, um den größten Teil der juristischen Arbeit abzudecken.",
-      "viewTools": {"one": "{n} Tool anzeigen", "other": "{n} Tools anzeigen"},
+      "viewTools": {
+        "one": "{n} Tool anzeigen",
+        "other": "{n} Tools anzeigen"
+      },
       "partial": "{n}/{total} ausgewählt",
       "summary": "{n} Tools ausgewählt. Dokumente lesen, Dateien auflisten und den Speicher abfragen sind immer verfügbar.",
       "emptyWarning": "Nichts ausgewählt: Diese Skill kann nur Dokumente lesen, Dateien auflisten und den Speicher abfragen. Sofern dies nicht beabsichtigt ist, wählen Sie mindestens „Dokumente lesen“.",
@@ -1651,6 +1687,19 @@
         "Nur Apple Silicon; macOS 13 oder neuer erforderlich"
       ]
     },
+    "release0960": {
+      "headline": "Aktualisierte Dokument-Engine mit Kommentar-Schattierung, Update-Fallback für Festlandchina und aufgeräumter KI-Arbeitsbereich",
+      "items": [
+        "Dokument-Engine r14: macOS und Linux nutzen die 2-GB-Engine, Windows und die Web-Demo die 1-GB-Variante. Kommentierter Text wird nun farblich hinterlegt, und Kommentar- sowie Lesezeichengrenzen bleiben beim Ein- und Ausblenden von Änderungen erhalten.",
+        "Wiederherstellung beim Öffnen: Bei einem seltenen Hänger beim Öffnen einer Datei erscheint jetzt eine Schaltfläche „Neu laden“; die vollständige Behebung folgt in einem Engine-Update.",
+        "Internationale Updates aus Festlandchina: Internationale Installationen wechseln automatisch auf die Festland-Updatequelle, wenn GitHub nicht erreichbar ist.",
+        "macOS-Stabilität: Ein leeres Fenster nach dem Update-Neustart sowie eine Beendigungssperre bei abgestürztem Renderer wurden behoben.",
+        "Word-Bearbeitung: Rückgängig/Wiederholen von KI-Änderungen neben fremden Nachverfolgungen ist präzise; Formatübertragung, skriptgerechte Schriftartanzeige und Kontextmenü-Position wurden korrigiert.",
+        "KI-Panel und Wissensdatenbank: Aufgeräumter Startbildschirm mit vier häufigen Aufgaben und Vertragsprüfungs-Abfrage, Datenraum-Übersichtskarte mit breiter Prüftabelle, Fragefeld-Startseite mit Prüfstatus-Markierungen und kurzer Hinweis beim ersten Öffnen des Aktivitätsprotokolls.",
+        "Office-Add-in und Zuverlässigkeit: Fehler 409 bei der ersten Nachricht in einem leeren Dokument behoben, Spaltenbreiten und Seitenumbruch beim Word-Export verbessert sowie Projektordner-Isolierung und Versions-Start-Races korrigiert.",
+        "Bekannte Einschränkung (WPS-Add-in): Nur im Headless-Browser geprüft (Shell, Installationsseite, Aufgabenbereich). Echte Installation, Anmeldung und KI-Bearbeitung in WPS unter Windows wurden noch nicht getestet."
+      ]
+    },
     "release0950": {
       "headline": "Word-Dateien, die in Word gleich bleiben, ein neues grünes Design und klarere KI-Antworten",
       "items": [
@@ -2031,7 +2080,10 @@
     "lead": "9 Fragen, 60 Sekunden. Elite-Stratege, Star vor Gericht, eiserner Problemlöser … antworten Sie und erhalten Sie Ihre eigene teilbare Ergebniskarte.",
     "statLine": "{n} juristische Typen haben ihn bereits gemacht",
     "start": "Test starten",
-    "remain": {"one": "{n} Frage übrig", "other": "{n} Fragen übrig"},
+    "remain": {
+      "one": "{n} Frage übrig",
+      "other": "{n} Fragen übrig"
+    },
     "nickTitle": "Wie sollen wir Sie nennen?",
     "nickHint": "Wird auf Ihrer Ergebniskarte abgedruckt — Sie können es überspringen",
     "nickPlaceholder": "Spitzname (optional)",
@@ -2456,7 +2508,10 @@
         "platforms": "Desktop-Apps",
         "localValue": "Lokal",
         "local": "Dateien und Schwärzung bleiben auf Ihrem Rechner",
-        "stars": {"one": "GitHub-Star", "other": "GitHub-Stars"}
+        "stars": {
+          "one": "GitHub-Star",
+          "other": "GitHub-Stars"
+        }
       },
       "zoom": {
         "label": "Produkt-Screenshot. Mit der Maus darüberfahren zum Vergrößern und Umsehen; mit Strg und Scrollen oder per Zwei-Finger-Geste weiter vergrößern. Tastatur: + und − zum Zoomen, Pfeiltasten zum Bewegen, Esc zum Zurücksetzen.",
@@ -2803,7 +2858,10 @@
     "promoTitle": "Der Film",
     "promoBody": "Was AI WorkDeck ist, in zwei Minuten.",
     "play": "Abspielen",
-    "episodeCount": {"one": "{count} Folge", "other": "{count} Folgen"},
+    "episodeCount": {
+      "one": "{count} Folge",
+      "other": "{count} Folgen"
+    },
     "series": {
       "nonlit": "Außergerichtliche Rechtspraxis",
       "start": "Erste Schritte",
@@ -2883,12 +2941,21 @@
     "intro": "AI WorkDeck wird von Maintainers und der Community entwickelt. Hier stehen GitHub-Nutzer mit übernommenen Codebeiträgen und Autoren veröffentlichter Skills oder Plugins.",
     "codeTitle": "Code-Mitwirkende",
     "codeIntro": "Sobald dein Pull Request im Hauptrepository übernommen wird, erscheint dein GitHub-Benutzername hier. Die Liste wird regelmäßig aus dem öffentlichen Verlauf aktualisiert.",
-    "mergedContributions": {"one": "{count} Commit", "other": "{count} Commits"},
+    "mergedContributions": {
+      "one": "{count} Commit",
+      "other": "{count} Commits"
+    },
     "githubProfile": "GitHub-Profil ansehen",
     "marketplaceTitle": "Autoren von Skills und Plugins",
     "marketplaceIntro": "Nach der Veröffentlichung deines Skills oder der Freigabe deines Plugins erscheinen dein öffentlicher Name, dein Profil und deine Werksanzahl automatisch hier.",
-    "skillCount": {"one": "{count} Skill", "other": "{count} Skills"},
-    "pluginCount": {"one": "{count} Plugin", "other": "{count} Plugins"},
+    "skillCount": {
+      "one": "{count} Skill",
+      "other": "{count} Skills"
+    },
+    "pluginCount": {
+      "one": "{count} Plugin",
+      "other": "{count} Plugins"
+    },
     "emptyMarketplace": "Autoren erscheinen hier, sobald ihre Skills oder Plugins veröffentlicht wurden.",
     "viewProfile": "Autorenprofil ansehen",
     "joinTitle": "Gestalte den nächsten Beitrag",
