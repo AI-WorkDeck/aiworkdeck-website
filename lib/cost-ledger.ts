@@ -33,7 +33,7 @@ import { signedForm } from '@/lib/sms-auth';
 export type CostKind = 'prepaid' | 'subscription';
 /** POINT/CALL 是「点数/次数」型余额：minor 值就是整数个数，没有小数位 */
 export type CostCurrency = 'CNY' | 'USD' | 'POINT' | 'CALL';
-export type AutoSource = 'openrouter' | 'aliyun_bss';
+export type AutoSource = 'openrouter' | 'aliyun_bss' | 'aliyun_bss_gongfu';
 
 export interface CostCatalogEntry {
     service: string;
@@ -65,12 +65,21 @@ export const COST_CATALOG: CostCatalogEntry[] = [
     },
     {
         service: 'aliyun',
-        name: '阿里云大陆站（听悟 / 短信 / OCR / OSS / 服务器续费）',
+        name: '阿里云大陆站·资易（短信 / 服务器续费 / 下载 CDN）',
         kind: 'prepaid',
         currency: 'CNY',
         autoSource: 'aliyun_bss',
+        gatewayServices: [],
+        checkHint: '账户 1376368437491447：短信、ECS 续费、下载桶与 CDN 仍从此余额扣。充值：usercenter2.aliyun.com',
+    },
+    {
+        service: 'aliyun-gongfu',
+        name: '阿里云大陆站·公富（百炼 / 听悟 / OCR / 验证码 / OSS）',
+        kind: 'prepaid',
+        currency: 'CNY',
+        autoSource: 'aliyun_bss_gongfu',
         gatewayServices: ['asr', 'ocr'],
-        checkHint: '账户 1376368437491447，全部大陆站服务从同一余额扣。充值：usercenter2.aliyun.com',
+        checkHint: '账户 1325564230108790（北京公富）：百炼、听悟、OCR、验证码与中转/备份 OSS 从此余额扣。充值：usercenter2.aliyun.com',
     },
     {
         service: 'pkulaw',
@@ -400,6 +409,10 @@ function autoConfigured(entry: CostCatalogEntry): boolean {
         const cfg = getVendorConfig();
         return !!(cfg.billingAccessKeyId && cfg.billingAccessKeySecret);
     }
+    if (entry.autoSource === 'aliyun_bss_gongfu') {
+        const cfg = getVendorConfig();
+        return !!(cfg.billingGongfuAccessKeyId && cfg.billingGongfuAccessKeySecret);
+    }
     return false;
 }
 
@@ -524,10 +537,15 @@ export function gatewayCostDetail(nowMs = Date.now(), days = 7): GatewayCostRow[
 // ---------------------------------------------------------------------------
 
 /** 阿里云 BSS QueryAccountBalance（V1 RPC 签名，与短信同一套配方）。返回：分 */
-async function fetchAliyunBalanceCents(): Promise<number> {
-    const cfg = getVendorConfig();
+async function fetchAliyunBalanceCents(account: 'primary' | 'gongfu' = 'primary'): Promise<number> {
+    const vendor = getVendorConfig();
+    const cfg = account === 'gongfu'
+        ? { billingAccessKeyId: vendor.billingGongfuAccessKeyId, billingAccessKeySecret: vendor.billingGongfuAccessKeySecret }
+        : vendor;
     if (!cfg.billingAccessKeyId || !cfg.billingAccessKeySecret) {
-        throw new Error('未配置账单查询凭证（GW_BILLING_AK_ID / GW_BILLING_AK_SECRET）');
+        throw new Error(account === 'gongfu'
+            ? '未配置账单查询凭证（GW_BILLING_GF_AK_ID / GW_BILLING_GF_AK_SECRET）'
+            : '未配置账单查询凭证（GW_BILLING_AK_ID / GW_BILLING_AK_SECRET）');
     }
     const params: Record<string, string> = {
         Action: 'QueryAccountBalance',
@@ -586,7 +604,7 @@ export async function refreshAutoBalances(nowMs = Date.now()): Promise<RefreshRe
                 balanceMinor = Math.round(credits.remainingUsd * 100);
                 usageMinor = Math.round(credits.totalUsageUsd * 100);
             } else {
-                balanceMinor = await fetchAliyunBalanceCents();
+                balanceMinor = await fetchAliyunBalanceCents(entry.autoSource === 'aliyun_bss_gongfu' ? 'gongfu' : 'primary');
             }
             withTransaction((d) => recordBalance(d, entry.service, balanceMinor, usageMinor, 'auto', nowIso));
             refreshed.push({ service: entry.service, balanceMinor });
