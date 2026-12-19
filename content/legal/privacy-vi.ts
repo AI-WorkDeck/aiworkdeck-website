@@ -370,12 +370,13 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "Truy cập qua Bắc Kinh không có nghĩa mọi suy luận diễn ra tại Trung Quốc đại lục. Nơi xử lý theo thông tin triển khai mô hình đã chọn; mô hình China Elastic Zone có thể xử lý ngoài Trung Quốc đại lục. Truy cập trang từ nước ngoài vẫn qua nút bộ nhớ đệm Singapore.",
             "Downloading a desktop installer sends your request to GitHub, Inc. in the United States;",
+            "Khi không kết nối được nguồn cập nhật của chúng tôi, ứng dụng máy tính sẽ tải các tệp cập nhật đã ký giống hệt từ GitHub, Inc. tại Hoa Kỳ;",
             "Visitors outside mainland China are served by a cache node in Singapore, which fetches from the origin server in Beijing."
           ]
         },
         {
           "type": "callout",
-          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The three cases listed above are the complete set of transfers."
+          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The four cases listed above are the complete set of transfers."
         },
         {
           "type": "callout",

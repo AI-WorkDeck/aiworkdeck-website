@@ -314,12 +314,13 @@ export const privacyEn: LegalDocument = {
                     items: [
                         "Beijing access does not mean all inference occurs in mainland China. Processing follows the selected model's deployment information; China Elastic Zone models may process data outside mainland China. Overseas website access still uses a Singapore cache node.",
                         'Downloading a desktop installer sends your request to GitHub, Inc. in the United States;',
+                        "When our update source cannot be reached, the desktop app fetches the same signed update files from GitHub, Inc. in the United States;",
                         'Visitors outside mainland China are served by a cache node in Singapore, which fetches from the origin server in Beijing.',
                     ],
                 },
                 {
                     type: 'callout',
-                    text: '**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The three cases listed above are the complete set of transfers.',
+                    text: '**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The four cases listed above are the complete set of transfers.',
                 },
                 {
                     type: 'callout',

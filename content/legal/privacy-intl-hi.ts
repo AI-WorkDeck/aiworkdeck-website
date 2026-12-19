@@ -388,6 +388,11 @@ export const legalDoc: LegalDocument = hydrate({
               "Necessary for performance; Standard Contractual Clauses in the provider's terms"
             ],
             [
+              "GitHub तक न पहुँच पाने पर ऐप अपडेट फ़ाइलें",
+              "मुख्यभूमि चीन (बीजिंग में हमारा सर्वर, www.aiworkdeck.com)",
+              "अपडेट सुविधा के लिए आवश्यक (GDPR अनुच्छेद 49(1)(b)); सर्वर केवल आपका IP पता और अनुरोध का समय देखता है"
+            ],
+            [
               "Product feedback you choose to send",
               "Mainland China (our own server)",
               "Your explicit consent, given by sending the feedback (Art. 49(1)(a) GDPR)"
@@ -400,7 +405,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "callout",
-          "text": "**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads are currently served only by GitHub, which cannot be avoided."
+          "text": "**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads from this site are currently served only by GitHub, which cannot be avoided. When GitHub cannot be reached, the desktop app's update files come from our Beijing server www.aiworkdeck.com, which sees only your IP address and the time of the request."
         },
         {
           "type": "p",

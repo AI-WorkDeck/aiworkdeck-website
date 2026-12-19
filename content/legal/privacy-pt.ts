@@ -370,12 +370,13 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "O acesso por Pequim não significa que toda inferência ocorra na China continental. O local segue a implantação do modelo escolhido; modelos China Elastic Zone podem processar dados fora da China continental. O acesso ao site a partir do exterior continua usando um nó de cache em Singapura.",
             "O download do instalador do desktop envia sua solicitação para a GitHub, Inc., nos Estados Unidos;",
+            "Quando nossa fonte de atualizações não está acessível, o aplicativo desktop obtém os mesmos arquivos de atualização assinados da GitHub, Inc., nos Estados Unidos;",
             "Visitantes fora da China continental são atendidos por um nó de cache em Cingapura, que busca do servidor de origem em Pequim."
           ]
         },
         {
           "type": "callout",
-          "text": "**Os seis serviços fornecidos pela plataforma não saem do país.** Os fornecedores por trás do reconhecimento de texto, busca na web, dados de registro de empresas, dados de valores mobiliários e financeiros, busca de legislação e jurisprudência e transcrição de reuniões estão todos dentro da China continental (ver cláusula 6). O conteúdo desse nível nunca sai do território chinês, e nenhum consentimento transfronteiriço separado é exigido para ele. Os três casos listados acima constituem o conjunto completo de transferências."
+          "text": "**Os seis serviços fornecidos pela plataforma não saem do país.** Os fornecedores por trás do reconhecimento de texto, busca na web, dados de registro de empresas, dados de valores mobiliários e financeiros, busca de legislação e jurisprudência e transcrição de reuniões estão todos dentro da China continental (ver cláusula 6). O conteúdo desse nível nunca sai do território chinês, e nenhum consentimento transfronteiriço separado é exigido para ele. Os quatro casos listados acima constituem o conjunto completo de transferências."
         },
         {
           "type": "callout",

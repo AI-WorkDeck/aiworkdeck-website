@@ -370,12 +370,13 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "Akses Beijing tidak berarti seluruh inferensi berlangsung di Tiongkok daratan. Lokasi pemrosesan mengikuti penerapan model yang dipilih; model China Elastic Zone dapat memproses di luar Tiongkok daratan. Akses situs dari luar negeri tetap memakai simpul cache Singapura.",
             "Downloading a desktop installer sends your request to GitHub, Inc. in the United States;",
+            "Jika sumber pembaruan kami tidak dapat dijangkau, aplikasi desktop mengambil berkas pembaruan bertanda tangan yang sama dari GitHub, Inc. di Amerika Serikat;",
             "Visitors outside mainland China are served by a cache node in Singapore, which fetches from the origin server in Beijing."
           ]
         },
         {
           "type": "callout",
-          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The three cases listed above are the complete set of transfers."
+          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The four cases listed above are the complete set of transfers."
         },
         {
           "type": "callout",

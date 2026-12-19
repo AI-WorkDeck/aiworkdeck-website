@@ -370,12 +370,13 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "北京への接続は、すべての推論が中国本土で行われることを意味しません。処理地域は選択したモデルの配置情報に従い、China Elastic Zoneのモデルは中国本土外で処理する場合があります。海外からのサイトアクセスは引き続きシンガポールのキャッシュノードを使用します。",
             "Downloading a desktop installer sends your request to GitHub, Inc. in the United States;",
+            "当社の更新元に接続できない場合、デスクトップアプリは同じ署名済み更新ファイルを米国の GitHub, Inc. から取得します。",
             "Visitors outside mainland China are served by a cache node in Singapore, which fetches from the origin server in Beijing."
           ]
         },
         {
           "type": "callout",
-          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The three cases listed above are the complete set of transfers."
+          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The four cases listed above are the complete set of transfers."
         },
         {
           "type": "callout",

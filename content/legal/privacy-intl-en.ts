@@ -328,6 +328,11 @@ export const privacyIntlEn: LegalDocument = {
                             'Necessary for performance; Standard Contractual Clauses in the provider\'s terms',
                         ],
                         [
+                            "App update files when GitHub cannot be reached",
+                            "Mainland China (our Beijing server, www.aiworkdeck.com)",
+                            "Necessary for performance of the update feature (Art. 49(1)(b) GDPR); the server sees only your IP address and the time of the request",
+                        ],
+                        [
                             'Product feedback you choose to send',
                             'Mainland China (our own server)',
                             'Your explicit consent, given by sending the feedback (Art. 49(1)(a) GDPR)',
@@ -340,7 +345,7 @@ export const privacyIntlEn: LegalDocument = {
                 },
                 {
                     type: 'callout',
-                    text: '**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads are currently served only by GitHub, which cannot be avoided.',
+                    text: '**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads from this site are currently served only by GitHub, which cannot be avoided. When GitHub cannot be reached, the desktop app\'s update files come from our Beijing server www.aiworkdeck.com, which sees only your IP address and the time of the request.',
                 },
                 {
                     type: 'p',

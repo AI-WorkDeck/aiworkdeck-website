@@ -370,12 +370,13 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "Η πρόσβαση μέσω Πεκίνου δεν σημαίνει ότι κάθε συμπερασμός γίνεται στην ηπειρωτική Κίνα. Ο τόπος επεξεργασίας ακολουθεί την ανάπτυξη του επιλεγμένου μοντέλου· μοντέλα China Elastic Zone μπορεί να επεξεργάζονται δεδομένα εκτός ηπειρωτικής Κίνας. Η πρόσβαση στον ιστότοπο από το εξωτερικό συνεχίζει μέσω κόμβου προσωρινής αποθήκευσης στη Σιγκαπούρη.",
             "Η λήψη ενός προγράμματος εγκατάστασης desktop αποστέλλει το αίτημά σας στην GitHub, Inc. στις Ηνωμένες Πολιτείες·",
+            "Όταν η πηγή ενημερώσεών μας δεν είναι προσβάσιμη, η εφαρμογή υπολογιστή λαμβάνει τα ίδια υπογεγραμμένα αρχεία ενημέρωσης από την GitHub, Inc. στις Ηνωμένες Πολιτείες·",
             "Οι επισκέπτες εκτός ηπειρωτικής Κίνας εξυπηρετούνται από κόμβο cache στη Σιγκαπούρη, ο οποίος ανακτά δεδομένα από τον διακομιστή προέλευσης στο Πεκίνο."
           ]
         },
         {
           "type": "callout",
-          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The three cases listed above are the complete set of transfers."
+          "text": "**The six platform-sourced services do not leave the country.** The vendors behind text recognition, web search, company registry data, securities and financial data, statute and case law search and meeting transcription are all inside mainland China (see clause 6). Content in that tier never leaves the mainland, and no separate cross-border consent is required for it. The four cases listed above are the complete set of transfers."
         },
         {
           "type": "callout",
