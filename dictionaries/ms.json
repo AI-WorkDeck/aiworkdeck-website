@@ -520,7 +520,13 @@
     "toolsSuffix": "alatan",
     "installsSuffix": "pemasangan",
     "footNote": "Plugin berjalan dalam proses yang sama dengan aplikasi utama, dengan kebenaran yang sama. Pastikan anda mempercayai sumbernya sebelum memasang — tag kebenaran di atas ialah pengisytiharan penulis sendiri; semakan akan menyemaknya, tetapi ia bukan sekatan masa jalan.",
-    "detail": {"installTitle": "Cara memasang", "installBody": "Dalam aplikasi desktop AI WorkDeck, buka Pasaran dan cari “{name}”.", "permissionsTitle": "Kebenaran", "chinaOnly": "Akaun Tanah Besar China sahaja", "chineseOnly": "Bahasa Cina sahaja"},
+    "detail": {
+      "installTitle": "Cara memasang",
+      "installBody": "Dalam aplikasi desktop AI WorkDeck, buka Pasaran dan cari “{name}”.",
+      "permissionsTitle": "Kebenaran",
+      "chinaOnly": "Akaun Tanah Besar China sahaja",
+      "chineseOnly": "Bahasa Cina sahaja"
+    },
     "permissions": {
       "file_read": "Baca fail",
       "file_write": "Tulis fail",
@@ -1649,6 +1655,19 @@
         "Status log masuk tamat tempoh diperbetul; data pemulihan penyamaran disimpan dan dipaut automatik. Rakaman dari halaman awal, input Cina dan tajuk terjemahan dipertingkat.",
         "Electron 45.1.0 dan kebergantungan keselamatan dikemas kini. Kemas kini desktop penuh; aplikasi mudah alih diterbitkan berasingan.",
         "Apple Silicon sahaja; memerlukan macOS 13 atau lebih baharu"
+      ]
+    },
+    "release0960": {
+      "headline": "Enjin dokumen dinaik taraf dengan lorekan ulasan, sandaran kemas kini dari tanah besar China, dan ruang kerja AI lebih kemas",
+      "items": [
+        "Enjin dokumen r14: macOS dan Linux menggunakan enjin 2 GB, manakala Windows dan demo web menggunakan varian 1 GB. Teks berulas kini berlorek pada skrin dan sempadan ulasan serta penanda buku kekal utuh apabila menyembunyikan atau memaparkan jejak perubahan.",
+        "Pemulihan pembukaan fail: kegendalaan jarang semasa membuka fail kini memaparkan butang Muat Semula; pembetulan penuh menyusul dalam kemas kini enjin.",
+        "Kemas kini antarabangsa dari tanah besar China: pemasangan antarabangsa kini beralih secara automatik ke sumber kemas kini tanah besar apabila GitHub tidak dapat dicapai.",
+        "Kestabilan macOS: membetulkan tetingkap kosong selepas mula semula untuk kemas kini dan sekatan keluar jika pemapar berhenti bertindak balas.",
+        "Suntingan Word: buat asal dan buat semula suntingan AI bersama jejak perubahan penyemak lain kini tepat; pembetulan Format Painter, pemilih fon mengikut skrip, dan menu klik kanan.",
+        "Panel AI dan Bilik Kebal Pengetahuan: skrin pertama panel AI lebih ringkas dengan empat tugasan lazim dan pertanyaan pihak untuk semakan kontrak, kad skop bilik data dengan jadual semakan lebar penuh, laman kotak soalan dengan label semakan, serta notis ringkas log aktiviti.",
+        "Tambahan Office dan kebolehpercayaan: membetulkan ralat 409 pada mesej pertama dalam dokumen kosong, menambah baik lebar lajur dan pemisahan halaman eksport Word, pengasingan folder projek baharu, dan perlumbaan pengaktifan versi.",
+        "Had diketahui (tambahan WPS): disahkan dalam pelayar tanpa kepala sahaja (shell, halaman pemasangan, dan anak tetingkap tugas). Pemasangan sebenar, log masuk, sembang dan suntingan AI dalam WPS pada Windows belum disahkan lagi."
       ]
     },
     "release0950": {

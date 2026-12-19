@@ -16,8 +16,14 @@
     "earningsNote": "Op verdiensteniveau",
     "installs": "installaties",
     "purchases": "aankopen",
-    "worksCount": {"one": "{n} werk", "other": "{n} werken"},
-    "installsCount": {"one": "{n} installatie", "other": "{n} installaties"},
+    "worksCount": {
+      "one": "{n} werk",
+      "other": "{n} werken"
+    },
+    "installsCount": {
+      "one": "{n} installatie",
+      "other": "{n} installaties"
+    },
     "tiers": {
       "tier100k": "¥100,000+",
       "tier10k": "¥10,000+",
@@ -439,7 +445,10 @@
     "sortPopular": "Populair",
     "submit": "Een Skill indienen",
     "empty": "Nog geen overeenkomende skills — wees de eerste die er een indient",
-    "downloads": {"one": "installatie", "other": "installaties"},
+    "downloads": {
+      "one": "installatie",
+      "other": "installaties"
+    },
     "by": "by",
     "updated": "Bijgewerkt",
     "triggers": "Triggers",
@@ -466,14 +475,23 @@
     "allCategories": "Alle",
     "originNote": "Aangepast van een open-sourceproject van",
     "eyebrow": "Skill Plaza · Synchroniseert met desktop",
-    "statSkills": {"one": "vaardigheid", "other": "vaardigheden"},
-    "statContributors": {"one": "bijdrager", "other": "bijdragers"},
+    "statSkills": {
+      "one": "vaardigheid",
+      "other": "vaardigheden"
+    },
+    "statContributors": {
+      "one": "bijdrager",
+      "other": "bijdragers"
+    },
     "syncNote": "Direct na publicatie beschikbaar op desktop",
     "featured": "Uitgelicht",
     "uncategorized": "Algemeen",
     "free": "Gratis",
     "promptLocked": "Dit is een betaalde skill. Koop deze om het volledige promptsjabloon te bekijken.",
-    "statPlugins": {"one": "plugin", "other": "plugins"},
+    "statPlugins": {
+      "one": "plugin",
+      "other": "plugins"
+    },
     "lastPublished": "Laatst bijgewerkt",
     "profileEmptyTitle": "Deze bijdrager heeft nog geen skills gepubliceerd",
     "profileEmptyHint": "Hun werk verschijnt hier zodra het is gepubliceerd.",
@@ -491,7 +509,10 @@
     "subtitle": "Skills sturen de werkwijze van AI. Plugins breiden desktopfuncties en interfaces uit. MCP koppelt externe tools en gegevens aan AI-gesprekken en taken.",
     "tabSkills": "Vaardigheden",
     "tabPlugins": "Plug-ins",
-    "statPlugins": {"one": "plugin", "other": "plugins"},
+    "statPlugins": {
+      "one": "plugin",
+      "other": "plugins"
+    },
     "watermark": "AI",
     "skillDescription": "Een Skill leert de AI één concrete taak: contractreview, getuigenvoorbereiding, citatencontrole… Indienen is meteen live.",
     "pluginDescription": "Plug-ins voegen nieuwe tools en interfaces toe aan de desktop-app. Elke versie wordt handmatig beoordeeld en ondertekend.",
@@ -517,10 +538,22 @@
     "guide": "Lees de ontwikkelaarsgids",
     "template": "Sjabloonproject downloaden",
     "signed": "Ondertekend",
-    "toolsSuffix": {"one": "tool", "other": "tools"},
-    "installsSuffix": {"one": "installatie", "other": "installaties"},
+    "toolsSuffix": {
+      "one": "tool",
+      "other": "tools"
+    },
+    "installsSuffix": {
+      "one": "installatie",
+      "other": "installaties"
+    },
     "footNote": "Plugins draaien in hetzelfde proces als de host-app, met dezelfde rechten. Verzeker je ervan dat je de bron vertrouwt voordat je installeert — de permissielabels hierboven zijn een eigen verklaring van de auteur; de beoordeling controleert ze, maar ze zijn geen beperking tijdens runtime.",
-    "detail": {"installTitle": "Installeren", "installBody": "Open in de desktopapp van AI WorkDeck de Marktplaats en zoek naar ‘{name}’.", "permissionsTitle": "Machtigingen", "chinaOnly": "Alleen accounts op het Chinese vasteland", "chineseOnly": "Alleen in het Chinees"},
+    "detail": {
+      "installTitle": "Installeren",
+      "installBody": "Open in de desktopapp van AI WorkDeck de Marktplaats en zoek naar ‘{name}’.",
+      "permissionsTitle": "Machtigingen",
+      "chinaOnly": "Alleen accounts op het Chinese vasteland",
+      "chineseOnly": "Alleen in het Chinees"
+    },
     "permissions": {
       "file_read": "Bestanden lezen",
       "file_write": "Bestanden schrijven",
@@ -951,7 +984,10 @@
     },
     "tools": {
       "notice": "Mogelijkheden vormen een whitelist: alles wat hier niet is aangevinkt is voor de Skill niet beschikbaar. Laat \"Documenten produceren\" weg en ze kan geen Word-bestand opleveren. Drie groepen zijn vooraf geselecteerd om het meeste juridische werk te dekken.",
-      "viewTools": {"one": "{n} tool bekijken", "other": "{n} tools bekijken"},
+      "viewTools": {
+        "one": "{n} tool bekijken",
+        "other": "{n} tools bekijken"
+      },
       "partial": "{n}/{total} geselecteerd",
       "summary": "{n} tools geselecteerd. Documenten lezen, bestanden weergeven en het geheugen raadplegen zijn altijd beschikbaar.",
       "emptyWarning": "Niets geselecteerd: deze Skill kan alleen documenten lezen, bestanden weergeven en het geheugen raadplegen. Tenzij dit de bedoeling is, selecteer minstens \"Documenten lezen\".",
@@ -1651,6 +1687,19 @@
         "Alleen Apple Silicon; macOS 13 of nieuwer vereist"
       ]
     },
+    "release0960": {
+      "headline": "Vernieuwde documentengine met gearceerde opmerkingen, update-fallback vanuit vasteland China en een overzichtelijkere AI-werkruimte",
+      "items": [
+        "Documentengine r14: macOS en Linux gebruiken de 2 GB-engine, terwijl Windows en de webdemo de 1 GB-variant gebruiken. Tekst met opmerkingen wordt nu gearceerd weergegeven en opmerking- en bladwijzergrenzen blijven intact bij het verbergen of tonen van wijzigingen.",
+        "Herstel bij openen: bij een zeldzame vastloper tijdens het openen van een bestand verschijnt nu de knop Opnieuw laden; de volledige oplossing volgt in een engine-update.",
+        "Internationale updates vanuit vasteland China: internationale installaties schakelen automatisch over op de vasteland-updatebron wanneer GitHub onbereikbaar is.",
+        "macOS-stabiliteit: een leeg venster na herstarten voor een update en een afsluitblokkade bij een vastgelopen renderer zijn opgelost.",
+        "Word-bewerking: ongedaan maken en opnieuw uitvoeren van AI-bewerkingen naast wijzigingen van anderen is nauwkeurig; verbeteringen voor Opmaak kopiëren, schriftbewuste lettertypeselectie en het contextmenu.",
+        "AI-paneel en Kennisbank: overzichtelijker startscherm met vier veelgebruikte taken en partijkeuze bij contractbeoordeling, dataroom-overzichtskaart met brede controletabel, zoekvraag-startscherm met beoordelingslabels en beknopte melding voor het activiteitenlogboek.",
+        "Office-invoegtoepassing en betrouwbaarheid: 409-fout bij het eerste bericht in een leeg document opgelost, betere kolombreedtes en paginering bij Word-export, mapisolatie voor nieuwe projecten en racecondities bij versiebeheer opgelost.",
+        "Bekende beperking (WPS-invoegtoepassing): alleen geverifieerd in een headless browser (shell, installatiepagina en taakvenster). Echte installatie, inloggen, chat en AI-bewerkingen in WPS op Windows zijn nog niet getest."
+      ]
+    },
     "release0950": {
       "headline": "Word-bestanden die in Word hetzelfde blijven, een nieuwe groene look en duidelijkere AI-antwoorden",
       "items": [
@@ -2031,7 +2080,10 @@
     "lead": "9 vragen, 60 seconden. Elite-aanpakker, Ster in de Rechtszaal, IJzersterke Oplosser … beantwoord ze en ontvang je eigen deelbare resultaatkaart.",
     "statLine": "{n} juridische breinen hebben de test al gedaan",
     "start": "Start de test",
-    "remain": {"one": "{n} vraag over", "other": "{n} vragen over"},
+    "remain": {
+      "one": "{n} vraag over",
+      "other": "{n} vragen over"
+    },
     "nickTitle": "Hoe zullen we je noemen?",
     "nickHint": "Wordt op je resultaatkaart afgedrukt — je mag het overslaan",
     "nickPlaceholder": "Bijnaam (optioneel)",
@@ -2456,7 +2508,10 @@
         "platforms": "desktop-apps",
         "localValue": "Lokaal",
         "local": "bestanden en anonimisering blijven op je eigen computer",
-        "stars": {"one": "GitHub-ster", "other": "GitHub-sterren"}
+        "stars": {
+          "one": "GitHub-ster",
+          "other": "GitHub-sterren"
+        }
       },
       "zoom": {
         "label": "Schermafbeelding van het product. Beweeg de muis erover om in te zoomen en rond te kijken; Ctrl + scrollen of knijpen om verder in te zoomen. Toetsenbord: + en − om te zoomen, pijltjestoetsen om te bewegen, Esc om terug te gaan.",
@@ -2803,7 +2858,10 @@
     "promoTitle": "De film",
     "promoBody": "Wat AI WorkDeck is, in twee minuten.",
     "play": "Afspelen",
-    "episodeCount": {"one": "{count} aflevering", "other": "{count} afleveringen"},
+    "episodeCount": {
+      "one": "{count} aflevering",
+      "other": "{count} afleveringen"
+    },
     "series": {
       "nonlit": "Juridische adviespraktijk",
       "start": "Aan de slag",
@@ -2883,12 +2941,21 @@
     "intro": "AI WorkDeck wordt gebouwd door maintainers en de community. Maak kennis met codebijdragers en auteurs die op deze site Skills of plugins publiceren.",
     "codeTitle": "Codebijdragers",
     "codeIntro": "Zodra je pull request in de hoofdrepository is samengevoegd, verschijnt je GitHub-gebruikersnaam hier. De lijst wordt regelmatig bijgewerkt uit de openbare geschiedenis.",
-    "mergedContributions": {"one": "{count} commit", "other": "{count} commits"},
+    "mergedContributions": {
+      "one": "{count} commit",
+      "other": "{count} commits"
+    },
     "githubProfile": "GitHub-profiel bekijken",
     "marketplaceTitle": "Auteurs van Skills en plugins",
     "marketplaceIntro": "Zodra je Skill is gepubliceerd of je plugin is goedgekeurd, verschijnen je openbare naam, profiel en aantal werken hier automatisch.",
-    "skillCount": {"one": "{count} Skill", "other": "{count} Skills"},
-    "pluginCount": {"one": "{count} plugin", "other": "{count} plugins"},
+    "skillCount": {
+      "one": "{count} Skill",
+      "other": "{count} Skills"
+    },
+    "pluginCount": {
+      "one": "{count} plugin",
+      "other": "{count} plugins"
+    },
     "emptyMarketplace": "Auteurs verschijnen hier zodra hun Skills of plugins zijn gepubliceerd.",
     "viewProfile": "Auteursprofiel bekijken",
     "joinTitle": "Bouw aan de volgende bijdrage",

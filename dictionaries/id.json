@@ -520,7 +520,13 @@
     "toolsSuffix": "alat",
     "installsSuffix": "instalasi",
     "footNote": "Plugin berjalan dalam proses yang sama dengan aplikasi utama, dengan izin yang sama. Pastikan Anda memercayai sumbernya sebelum menginstal — tag izin di atas adalah deklarasi penulis sendiri; peninjauan akan memeriksanya ulang, tetapi itu bukan pembatasan saat runtime.",
-    "detail": {"installTitle": "Cara memasang", "installBody": "Di aplikasi desktop AI WorkDeck, buka Marketplace lalu cari “{name}”.", "permissionsTitle": "Izin", "chinaOnly": "Hanya akun Tiongkok daratan", "chineseOnly": "Hanya bahasa Tionghoa"},
+    "detail": {
+      "installTitle": "Cara memasang",
+      "installBody": "Di aplikasi desktop AI WorkDeck, buka Marketplace lalu cari “{name}”.",
+      "permissionsTitle": "Izin",
+      "chinaOnly": "Hanya akun Tiongkok daratan",
+      "chineseOnly": "Hanya bahasa Tionghoa"
+    },
     "permissions": {
       "file_read": "Baca file",
       "file_write": "Tulis file",
@@ -1649,6 +1655,19 @@
         "Status login kedaluwarsa diperbaiki; data pemulihan anonimisasi disimpan dan ditautkan otomatis. Rekaman dari halaman awal, masukan Tionghoa dan judul terjemahan ditingkatkan.",
         "Electron 45.1.0 dan dependensi keamanan diperbarui. Pembaruan desktop penuh; aplikasi seluler dirilis terpisah.",
         "Hanya Apple Silicon; memerlukan macOS 13 atau lebih baru"
+      ]
+    },
+    "release0960": {
+      "headline": "Mesin dokumen r14 dengan sorotan komentar, cadangan pembaruan dari Tiongkok daratan, dan panel AI yang lebih rapi",
+      "items": [
+        "Mesin dokumen r14: macOS dan Linux memakai mesin 2 GB, sedangkan Windows dan demo web memakai varian 1 GB. Teks berkomentar kini diberi bayangan di layar, dan batas komentar serta marka buku tetap utuh saat menyembunyikan atau menampilkan lacak perubahan.",
+        "Pemulihan saat membuka file: jeda langka saat membuka file kini menampilkan tombol Muat Ulang; perbaikan penuh menyusul pada pembaruan mesin.",
+        "Pembaruan internasional dari Tiongkok daratan: instalasi internasional kini otomatis beralih ke sumber pembaruan daratan saat GitHub tidak dapat dijangkau.",
+        "Stabilitas macOS: memperbaiki jendela kosong setelah mulai ulang pembaruan dan kegagalan keluar saat renderer berhenti merespons.",
+        "Pengeditan Word: urung/ulangi suntingan AI bersama lacak perubahan peninjau lain kini akurat; perbaikan Format Painter, pemilih font sesuai aksara, dan posisi menu klik kanan.",
+        "Panel AI dan Brankas Pengetahuan: layar awal panel AI lebih ringkas dengan empat tugas umum dan konfirmasi pihak untuk tinjauan kontrak, kartu cakupan ruang data dengan tabel periksa lebar penuh, beranda kotak pertanyaan dengan label ditinjau, serta pemberitahuan singkat log aktivitas.",
+        "Add-in Office dan keandalan: memperbaiki galat 409 pada pesan pertama di dokumen kosong, meningkatkan lebar kolom dan pemisahan halaman ekspor Word, isolasi folder proyek baru, dan kondisi balapan aktivasi versi.",
+        "Batasan yang diketahui (add-in WPS): baru diverifikasi di peramban headless (shell, halaman pasang, dan panel tugas). Pemasangan nyata, masuk akun, obrolan, dan penyuntingan AI di dalam WPS pada Windows belum diverifikasi."
       ]
     },
     "release0950": {
