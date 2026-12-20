@@ -9,7 +9,7 @@
 #
 # 部署目标是**两台**：同一份代码、两个部署、两份数据（DEPLOY.md §9）。
 #   国内站 www.aiworkdeck.com  北京 8.152.169.44   pm2 aiworkdeck-website
-#   国际站 www.workdeck.ai     新加坡 8.219.94.204  pm2 workdeck-intl
+#   国际站 www.workdeck.ai     新加坡 8.222.164.103  pm2 workdeck-intl
 # 漏掉任何一台都是「上线了一半」。
 
 name: CI 与手动部署
@@ -263,7 +263,7 @@ jobs:
           # 才有意义——用 ssh-keyscan 现取等于每次跑都重新信任一次未知主机。
           cat > ~/.ssh/known_hosts <<'EOF'
           8.152.169.44 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGb3UVXZt2RBAHmh0odOP2sC17iqYW0jUrt6loT68dNM
-          8.219.94.204 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJoEDtAJzNwbVxRmhEr3MsrIdjzAHFjcfROiHkcX0Hx+
+          8.222.164.103 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHyiLXuTPwnN3VY40dWigNeosmBPT1/vShAGFj2mHZWB
           EOF
           chmod 600 ~/.ssh/known_hosts
 
@@ -393,7 +393,7 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           cat > ~/.ssh/known_hosts <<'EOF'
           8.152.169.44 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGb3UVXZt2RBAHmh0odOP2sC17iqYW0jUrt6loT68dNM
-          8.219.94.204 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJoEDtAJzNwbVxRmhEr3MsrIdjzAHFjcfROiHkcX0Hx+
+          8.222.164.103 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHyiLXuTPwnN3VY40dWigNeosmBPT1/vShAGFj2mHZWB
           EOF
           chmod 600 ~/.ssh/known_hosts
 
@@ -408,7 +408,7 @@ jobs:
           [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
           echo "$digest  web-release/web-workbench.tar.gz" | sha256sum -c -
           scp -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes web-release/web-workbench.tar.gz \
-            root@8.219.94.204:/tmp/awd-web-${{ github.sha }}-${{ github.run_id }}.tar.gz
+            root@8.222.164.103:/tmp/awd-web-${{ github.sha }}-${{ github.run_id }}.tar.gz
 
       - name: Prepare reviewed checkout and atomically install Web artifact
         env:
@@ -420,7 +420,7 @@ jobs:
           case "$WEB_AI_ACTION" in preserve|enable|disable) ;; *) echo "Invalid Web AI action"; exit 1 ;; esac
           digest=$(cat web-release/web-workbench.sha256)
           [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.219.94.204 \
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.222.164.103 \
             bash -s -- "$RELEASE_SHA" "$RELEASE_RUN" "$digest" "$WEB_AI_ACTION" <<'REMOTE'
           set -euo pipefail
           cd /www/wwwroot/workdeck.ai/app
@@ -448,7 +448,7 @@ jobs:
           #
           # 它跑约 10 分钟，中途 better-sqlite3 的原生编译会把 SSH 会话挤掉，
           # 所以后台跑 + 落状态文件 + 轮询，而不是把成败押在这条连接活着上。
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.219.94.204 \
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.222.164.103 \
             'export AWD_WEB_RELEASE_SHA=${{ github.sha }}
              test -x /root/deploy-intl.sh || { echo "缺 /root/deploy-intl.sh，见 DEPLOY.md 9.3"; exit 1; }
              rm -f /root/deploy-intl.status /root/deploy-intl.log
@@ -457,14 +457,14 @@ jobs:
 
           for i in $(seq 1 90); do
             sleep 20
-            st=$(ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.219.94.204 \
+            st=$(ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.222.164.103 \
               'cat /root/deploy-intl.status 2>/dev/null' || true)
             if [ -n "$st" ]; then break; fi
             echo "…部署中（第 $((i*20)) 秒）"
           done
 
           echo "===== deploy-intl.log ====="
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.219.94.204 \
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.222.164.103 \
             'tail -40 /root/deploy-intl.log' || true
           [ -n "${st:-}" ] || { echo "部署脚本 30 分钟未结束"; exit 1; }
           [ "$st" = "0" ] || { echo "部署脚本退出码 $st"; exit 1; }
@@ -473,12 +473,12 @@ jobs:
         # deploy-intl.sh 里没有这一步，而国际站同样要有精选 Skill。
         # 不改服务器上那个脚本，在这里单独补一次（幂等）。
         run: |
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.219.94.204 \
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.222.164.103 \
             'cd /www/wwwroot/workdeck.ai/app && npm run seed && AWD_WEB_RELEASE_SHA= pm2 restart workdeck-intl --update-env'
 
       - name: 核对线上确实是这次的提交
         run: |
-          remote=$(ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.219.94.204 \
+          remote=$(ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.222.164.103 \
             'cd /www/wwwroot/workdeck.ai/app && git rev-parse HEAD')
           echo "线上 $remote / 期望 $GITHUB_SHA"
           [ "$remote" = "$GITHUB_SHA" ] || { echo "线上 HEAD 与本次提交不符"; exit 1; }
@@ -489,7 +489,7 @@ jobs:
           # better-sqlite3 的加载探针。这台机最阴的失败模式是：install 与 build 全绿、
           # 页面全部正常（静态页），只有碰库的 API 500，错误只在 pm2 err 日志里。
           # 不主动探一下，自动部署只会让这种静默故障更难发现。
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.219.94.204 \
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.222.164.103 \
             'cd /www/wwwroot/workdeck.ai/app && node -e "const D=require(\"better-sqlite3\"); new D(\":memory:\").exec(\"create table t(a)\"); console.log(\"better-sqlite3 OK\")"'
 
           # GitHub 托管 runner 的出口在美国，会命中 nginx 的美国 IP 分流（dev-board#569）：
@@ -497,7 +497,7 @@ jobs:
           # 因此天天红，而部署本身是成功的。所以两个 Host 分开验：workdeck.ai 接受 200，
           # 或 301 且 Location 落在 aiworkdeck.us；aiworkdeck.us 自己（同一进程）必须 200。
           hdr=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 30 \
-            --resolve www.workdeck.ai:443:8.219.94.204 https://www.workdeck.ai/en)
+            --resolve www.workdeck.ai:443:8.222.164.103 https://www.workdeck.ai/en)
           echo "首页 workdeck.ai $hdr"
           case "$hdr" in
             "200 "*) ;;
@@ -505,20 +505,20 @@ jobs:
             *) echo "workdeck.ai 首页既不是 200 也不是到 .us 的 301"; exit 1 ;;
           esac
           code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 \
-            --resolve www.aiworkdeck.us:443:8.219.94.204 https://www.aiworkdeck.us/en)
+            --resolve www.aiworkdeck.us:443:8.222.164.103 https://www.aiworkdeck.us/en)
           echo "首页 aiworkdeck.us $code"; [ "$code" = "200" ]
 
           # 这条最要紧：桌面端的 JDK HttpClient 默认不跟随重定向，一个 301 会被判成
           # 「预期外状态」→ MALFORMED。geo 分流最容易在这里做错。
           code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -X POST \
             -H 'Content-Type: application/json' -d '{"key":"ci-healthcheck"}' \
-            --resolve www.workdeck.ai:443:8.219.94.204 https://www.workdeck.ai/api/license/verify-key)
+            --resolve www.workdeck.ai:443:8.222.164.103 https://www.workdeck.ai/api/license/verify-key)
           echo "verify-key $code"; [ "$code" = "200" ]
 
       - name: Web artifact and response headers
         run: |
-          bash scripts/web-healthcheck.sh www.workdeck.ai 8.219.94.204 "$GITHUB_SHA"
-          bash scripts/web-healthcheck.sh www.aiworkdeck.us 8.219.94.204 "$GITHUB_SHA"
+          bash scripts/web-healthcheck.sh www.workdeck.ai 8.222.164.103 "$GITHUB_SHA"
+          bash scripts/web-healthcheck.sh www.aiworkdeck.us 8.222.164.103 "$GITHUB_SHA"
 
   notify-failure:
     name: 部署失败告警

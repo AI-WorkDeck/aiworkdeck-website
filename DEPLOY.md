@@ -134,7 +134,7 @@ ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.152.169.44 'export PATH=/r
 
 - **合并 master 不会部署**：取得本次部署授权后，可手动触发工作流，或按上文接管命令执行。
 - 源站是**北京 ECS `8.152.169.44`**（2026-08-05 从张家口轻量机 47.92.111.102 迁来，轻量机已退役）。
-  海外线路走新加坡 `8.219.94.204`，形态是**缓存反代**而非应用副本，回源北京，所以只需部署北京这一台。
+  海外线路走新加坡 `8.222.164.103`，形态是**缓存反代**而非应用副本，回源北京，所以只需部署北京这一台。
   部署后可两台分别直连自检：
   `curl -s --resolve www.aiworkdeck.com:443:8.152.169.44 https://www.aiworkdeck.com/zh | grep -c <新版特征串>`
 - `--update-env`：改过 `.env.local` 时必须加，否则 PM2 继续用旧环境变量启动。
@@ -1023,12 +1023,12 @@ npm run seed
 
 ### 9.2 新加坡机的形态变化
 
-改造前：`8.219.94.204` 是 `www.aiworkdeck.com` 的**缓存反代**（回源北京）+
+改造前：`8.222.164.103` 是 `www.aiworkdeck.com` 的**缓存反代**（回源北京）+
 `workdeck.ai` 的 geo 分流镜像。
 改造后：多跑一个**独立的 Next 进程**承载 workdeck.ai。
 `www.aiworkdeck.com` 的缓存反代职责一字不动。
 
-| | 北京 8.152.169.44 | 新加坡 8.219.94.204 |
+| | 北京 8.152.169.44 | 新加坡 8.222.164.103 |
 |---|---|---|
 | 域名 | www.aiworkdeck.com | www.workdeck.ai |
 | 目录 | `/www/wwwroot/www.aiworkdeck.com/new` | `/www/wwwroot/workdeck.ai/app` |
@@ -1104,20 +1104,20 @@ git checkout -- package-lock.json 2>/dev/null || true
 ### 9.3.1 首次部署命令
 
 ```bash
-ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.219.94.204 'mkdir -p /www/wwwroot/workdeck.ai && cd /www/wwwroot/workdeck.ai && git clone git@github-awdweb:AI-WorkDeck/aiworkdeck-website.git app'
+ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.222.164.103 'mkdir -p /www/wwwroot/workdeck.ai && cd /www/wwwroot/workdeck.ai && git clone git@github-awdweb:AI-WorkDeck/aiworkdeck-website.git app'
 ```
 
 然后写 `.env.local`（见 9.4），再：
 
 ```bash
-ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.219.94.204 'cd /www/wwwroot/workdeck.ai/app && PYTHON=/usr/bin/python3.11 npm install && (cd node_modules/better-sqlite3 && PYTHON=/usr/bin/python3.11 npm run build-release && cp -f build/Release/better_sqlite3.node prebuilds/linux-x64.node) && npm run build && PORT=3000 pm2 start npm --name workdeck-intl -- start && pm2 save'
+ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.222.164.103 'cd /www/wwwroot/workdeck.ai/app && PYTHON=/usr/bin/python3.11 npm install && (cd node_modules/better-sqlite3 && PYTHON=/usr/bin/python3.11 npm run build-release && cp -f build/Release/better_sqlite3.node prebuilds/linux-x64.node) && npm run build && PORT=3000 pm2 start npm --name workdeck-intl -- start && pm2 save'
 ```
 
 **后续更新**（开头必须先还原 package-lock，见坑 4；`npm install` 之后必须重做
 better-sqlite3 那两步，见坑 3）：
 
 ```bash
-ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.219.94.204 'cd /www/wwwroot/workdeck.ai/app && git checkout -- package-lock.json 2>/dev/null; git pull && PYTHON=/usr/bin/python3.11 npm install && (cd node_modules/better-sqlite3 && PYTHON=/usr/bin/python3.11 npm run build-release && cp -f build/Release/better_sqlite3.node prebuilds/linux-x64.node) && bash scripts/deploy-build-swap.sh && pm2 restart workdeck-intl --update-env'
+ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.222.164.103 'cd /www/wwwroot/workdeck.ai/app && git checkout -- package-lock.json 2>/dev/null; git pull && PYTHON=/usr/bin/python3.11 npm install && (cd node_modules/better-sqlite3 && PYTHON=/usr/bin/python3.11 npm run build-release && cp -f build/Release/better_sqlite3.node prebuilds/linux-x64.node) && bash scripts/deploy-build-swap.sh && pm2 restart workdeck-intl --update-env'
 ```
 
 这条一次跑完约 10 分钟，中途 SSH 会话可能被 better-sqlite3 的编译挤掉，
@@ -1284,7 +1284,7 @@ OPENROUTER_CLOSED_BLOCK_POLICIES={"anthropic":"…","openai":"…","google":"…
 ### 9.6 部署后自检
 
 ```bash
-curl -s --resolve www.workdeck.ai:443:8.219.94.204 https://www.workdeck.ai/ -o /dev/null -w '%{http_code} %{redirect_url}\n'
+curl -s --resolve www.workdeck.ai:443:8.222.164.103 https://www.workdeck.ai/ -o /dev/null -w '%{http_code} %{redirect_url}\n'
 ```
 
 必须确认的四条：
@@ -1436,7 +1436,7 @@ scp deploy/nginx/503.html deploy/nginx/503.json root@<host>:/www/wwwroot/awd-mai
 # 国内站：宝塔的 extension 目录，vhost 里已有 include .../extension/www.aiworkdeck.com/*.conf
 scp deploy/nginx/unavailable.conf root@8.152.169.44:/www/server/panel/vhost/nginx/extension/www.aiworkdeck.com/awd-unavailable.conf
 # 国际站：vhost（源本 doc/nginx-workdeck-ai.conf）里 include 这个路径
-scp deploy/nginx/unavailable.conf root@8.219.94.204:/www/server/nginx/conf/awd-unavailable.conf
+scp deploy/nginx/unavailable.conf root@8.222.164.103:/www/server/nginx/conf/awd-unavailable.conf
 # 两台都要
 ssh root@<host> 'nginx -t && nginx -s reload'
 ```
