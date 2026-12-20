@@ -116,8 +116,8 @@ jobs:
             ip=8.152.169.44; app=/www/wwwroot/www.aiworkdeck.com/new; pm2=aiworkdeck-website
             node_bin=/root/.nvm/versions/node/v22.23.2/bin; sqlite_python=; host=www.aiworkdeck.com
           else
-            ip=8.219.94.204; app=/www/wwwroot/workdeck.ai/app; pm2=workdeck-intl
-            node_bin=; sqlite_python=/usr/bin/python3.11; host=www.workdeck.ai
+            ip=8.222.164.103; app=/www/wwwroot/workdeck.ai/app; pm2=workdeck-intl
+            node_bin=; sqlite_python=; host=www.workdeck.ai
           fi
           printf 'APP=%s\nPM2_NAME=%s\nNODE_BIN=%s\nSQLITE_PYTHON=%s\nHOST=%s\nPORT=3000\n' \
             "$app" "$pm2" "$node_bin" "$sqlite_python" "$host" >> promote/release.env
@@ -135,7 +135,7 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
           cat > ~/.ssh/known_hosts <<'EOF'
           8.152.169.44 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGb3UVXZt2RBAHmh0odOP2sC17iqYW0jUrt6loT68dNM
-          8.219.94.204 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJoEDtAJzNwbVxRmhEr3MsrIdjzAHFjcfROiHkcX0Hx+
+          8.222.164.103 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHyiLXuTPwnN3VY40dWigNeosmBPT1/vShAGFj2mHZWB
           EOF
           chmod 600 ~/.ssh/known_hosts
           cat > ~/.ssh/config <<'EOF'
