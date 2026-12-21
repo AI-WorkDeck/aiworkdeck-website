@@ -141,7 +141,7 @@ const CN: SiteConfig = {
   paymentChannel: 'wxpay',
   // 《互联网信息服务管理办法》第十二条：境内服务器面向公众提供服务必须在首页底部标明
   // 现有备案登记待办理主体变更；不得将此备案号视为公富已经取得的登记。
-  icpFiling: '京ICP备2024096997号-8',
+  icpFiling: '京ICP备15041282号-3',
   publicSecurityFiling: '',
   showChineseEntityName: true,
   legalEntity: {

@@ -52,7 +52,7 @@ ok('Host matching preserves domain/contact routing without selecting an old comp
 assert.deepEqual(LEGAL_EFFECTIVE_DATE, { cn: '2026-08-08', intl: '2026-08-08' });
 // The privacy policy carries its own date since the 2026-12 content revision (item 361); terms keep the original.
 assert.deepEqual(PRIVACY_EFFECTIVE_DATE, { cn: '2026-12-19', intl: '2026-12-19' });
-assert.equal(siteConfigOf('cn').icpFiling, '京ICP备2024096997号-8');
+assert.equal(siteConfigOf('cn').icpFiling, '京ICP备15041282号-3');
 assert.equal(siteConfigOf('intl').icpFiling, '');
 assert.equal(siteConfigOf('cn').paymentChannel, 'wxpay');
 assert.equal(siteConfigOf('intl').paymentChannel, 'stripe');
