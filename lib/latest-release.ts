@@ -135,3 +135,20 @@ export async function getLatestRelease(): Promise<LatestRelease | null> {
     }
     return (await fromGithub()) ?? (await fromMirror());
 }
+
+let lastKnownVersion: string | null = null;
+
+/**
+ * 首页「已发布」徽章用的版本号，与下载按钮同源。
+ * 首页不能等外网：最多等 waitMs，超时先用本进程上次拿到的版本；从没拿到过返回 null，
+ * 调用方不显示徽章。不回落到手写的 content/releases.ts——那正是徽章过期的原因。
+ */
+export async function getLatestVersion(waitMs = 800): Promise<string | null> {
+    const lookup = getLatestRelease().then(r => {
+        if (r) lastKnownVersion = r.version;
+    });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([lookup, new Promise(resolve => { timer = setTimeout(resolve, waitMs); })]);
+    clearTimeout(timer);
+    return lastKnownVersion;
+}

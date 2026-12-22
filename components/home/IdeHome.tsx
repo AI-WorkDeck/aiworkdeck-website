@@ -6,6 +6,7 @@ import type { getDictionary } from '@/get-dictionary';
 import { RELEASES } from '@/content/releases';
 import { REPO_URL } from '@/lib/structured-data';
 import { getGithubStars } from '@/lib/github-stars';
+import { getLatestVersion } from '@/lib/latest-release';
 import { plural } from '@/lib/plural';
 import { PRO_INTRO_MONTHS, SAAS_PRICING } from '@/lib/saas-pricing';
 import { siteConfig } from '@/lib/site-config';
@@ -68,12 +69,12 @@ function GithubMark({ size = 16 }: { size?: number }) {
     );
 }
 
-export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
+export async function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
     const t = dict.home.ide;
     const v = dict.videosPage;
     const base = toBaseLocale(lang);
     const stars = getGithubStars();
-    const latest = RELEASES[0];
+    const latestVersion = await getLatestVersion();
     const localeCount = i18n.locales.length;
     const dateFmt = new Intl.DateTimeFormat(LOCALE_META[lang].bcp47, { year: 'numeric', month: 'short', day: 'numeric' });
     const changelog = RELEASES.slice(0, 3).map(r => ({
@@ -98,10 +99,12 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                 <div className="ide-wrap gx-hero-copy">
                     <div className="gx-badges" data-reveal>
                         <span className="gx-glass gx-chip">{t.hero.openSource}</span>
-                        <Link href={`/${lang}/updates`} className="gx-glass gx-chip gx-chip-link" data-shine>
-                            {t.hero.releaseBadge.replace('{version}', latest.version)}
-                            <ArrowRight aria-hidden size={13} className="rtl:-scale-x-100" />
-                        </Link>
+                        {latestVersion && (
+                            <Link href={`/${lang}/updates`} className="gx-glass gx-chip gx-chip-link" data-shine>
+                                {t.hero.releaseBadge.replace('{version}', latestVersion)}
+                                <ArrowRight aria-hidden size={13} className="rtl:-scale-x-100" />
+                            </Link>
+                        )}
                     </div>
                     <h1 className="gx-h1" data-reveal>{t.hero.title}</h1>
                     <p className="gx-tagline" data-reveal>{t.hero.tagline}</p>
@@ -315,7 +318,7 @@ export function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                         <span className="gx-repo-name"><GithubMark size={18} />AI-WorkDeck / aiworkdeck</span>
                         <span className="gx-repo-stats">
                             <span>{t.openSource.license} AGPL-3.0</span>
-                            <span>{t.openSource.latest} v{latest.version}</span>
+                            {latestVersion && <span>{t.openSource.latest} v{latestVersion}</span>}
                         </span>
                         <span className="gx-repo-term" dir="ltr">
                             <span className="gx-repo-term-label">{t.openSource.runFromSource}</span>
