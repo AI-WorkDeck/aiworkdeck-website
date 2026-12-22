@@ -1657,6 +1657,19 @@
         "Yalnızca Apple Silicon; macOS 13 veya üstü gerekir"
       ]
     },
+    "release0970": {
+      "headline": "Bir kez söyleyin, asistan gerisini halletsin; tek tabloda 2.500 dosya inceleyin; belgeler sorunsuz açılsın",
+      "items": [
+        "Bir kez söylemeniz yeterli: yeni bir dosya geldiğinde, önemli bir tarih yaklaştığında ya da her gün veya her hafta ne yapılacağını sohbette anlatın. Sonrasını asistan kendisi yapar. Özgün dosyalarınız hiçbir zaman değiştirilmez. Sonuç yeni bir taslak olarak ya da incelemeniz için Word'de izlenen değişiklikler olarak kaydedilir.",
+        "Tek yerden karar verin: taslaklar ve değişiklik önerileri Mesaj merkezindeki “Kararınızı bekliyor” bölümünde toplanır; buradan kabul eder veya reddedersiniz. Her kalıcı talimatta aylık harcama sınırı ve her çalıştırmanın maliyeti yazar. Bunu telefondan yapmak bir sonraki mobil uygulama sürümüyle mümkün olacak.",
+        "Tablolu İnceleme: bir tablo artık 2.500 dosyaya kadar alıyor. Önce 10 satırla deneyin; dosya eklediğinizde yalnızca yeniler işlenir. Tablonun tamamı hakkında soru sorun, tek cümleyle birçok hücreyi değiştirin, satırları iş arkadaşlarınıza dağıtın ve durum tespiti raporunu tek tıkla Word'e aktarın.",
+        "Sözleşme örnekleri ve yeni beceriler: Bilgi Bankası, yaygın kullanılan İngilizce standart sözleşmeler ve resmî Çin örnek sözleşmeleriyle gelir; bunları çevrimdışı da içe aktarabilirsiniz. Üç yeni beceri alıntıları ve olguları denetler, kapanış listeleri hazırlar ve işlemdeki açık konuları listeler.",
+        "ABD içtihadı: kendi CourtListener erişim anahtarınızı ekleyerek ABD kararlarında arama yapın ve alıntıları denetleyin. Bu özellik varsayılan olarak kapalıdır.",
+        "Dava arşivi: bir işin dosyalarını ve sürüm geçmişini tek bir arşivde toplayın; bir dosyanın değiştirilip değiştirilmediğini istediğiniz zaman denetleyin.",
+        "Daha akıcı düzenleme: belgeler açılırken ara sıra takılmıyor. Word belgeleri sıçrama veya titreme olmadan açılır; Page Up ve Page Down tuşlarıyla kaydırabilirsiniz.",
+        "0.97.1: uzantılar yeni bir güvenlik imzasına geçiyor. Yüklü uzantılarınız çalışmaya devam eder. Yeni imzayla yayımlanan uzantıları yüklemek için önce bu sürüme güncelleyin."
+      ]
+    },
     "release0960": {
       "headline": "Yorum gölgelendirmeli güncellenmiş belge motoru, Çin anakarası güncelleme yedeği ve daha sade AI çalışma alanı",
       "items": [
