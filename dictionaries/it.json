@@ -2849,7 +2849,7 @@
     "providerCn": "Alibaba Cloud Bailian",
     "providerIntl": "OpenRouter",
     "title": "8. Funzioni IA facoltative e segnalazioni",
-    "effective": "In vigore dal 3 novembre 2026",
+    "effective": "In vigore dal 22 dicembre 2026",
     "capture": "Solo attivando l’organizzazione delle acquisizioni o la denominazione automatica, miniature, fotogrammi selezionati, al massimo i primi 30 secondi di audio e testi necessari passano tramite {provider} ai modelli pertinenti. Generano nomi, etichette e campi di archiviazione; la trascrizione può essere usata per l’ulteriore organizzazione. I risultati vengono conservati con l’archiviazione. Senza attivazione, acquisizione e trasferimento seguono il processo sopra descritto.",
     "processing": "L’assistente richiede un abbonamento attivo, l’autorizzazione al backup cloud e un consenso separato. Domande, cronologia necessaria, riepiloghi dei progetti autorizzati e testi originali necessari passano dal nostro cloud a {provider} e al fornitore di inferenza. Le ricerche necessarie possono essere inviate a Qichacha o PKULaw.",
     "retention": "Riepiloghi, domande, risposte e riferimenti sono conservati nel tuo account cloud. Disattivare l’assistente elimina i suoi riepiloghi e le conversazioni, non i file originali. Una nuova conversazione non cancella quelle precedenti. Puoi richiedere la cancellazione tramite il canale per account e dati indicato in questa pagina.",

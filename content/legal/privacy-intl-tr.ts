@@ -346,6 +346,18 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "**Uygulama güncelleme denetimleri.** Bir site seçildikten sonra masaüstü uygulaması düzenli aralıklarla imzalı bir güncelleme manifestosu indirir ve daha yeni bir sürüm varsa ilgili güncelleme paketini veya yükleyiciyi indirir. İndirilen her şey kullanılmadan önce uygulamaya yerleşik ortak anahtarla ve manifestodaki hash değerleriyle doğrulanır. Bu istekler yalnızca dosya alır; hiçbir belge, proje veya hesap verisi yüklenmez ve sunucu IP adresinizi ve istek zamanını görür. Kullanılan sunucular: güncelleme kaynağımız www.aiworkdeck.com (/update/desktop/ yolu) ve github.com üzerindeki GitHub Release indirmeleri (GitHub, dosyayı sunmak için kendi dosya depolama sunucusuna yönlendirir). Çin sitesi önce güncelleme kaynağımızı, ardından GitHub’ı dener; uluslararası site önce GitHub’ı dener ve **GitHub’a ulaşılamazsa (örneğin Çin anakarasındaki bir ağda) güncelleme kaynağımıza geri döner**; bu kaynak aynı imzalı dosyaları sunar. Temiz derlemeler (clean builds) yalnızca yükleyiciye işlenmiş güncelleme kaynağını kullanır; yalıtılmış örnekler (örneğin AWD_HOME ayarlıysa) güncelleme denetlemez."
         },
         {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayInbox,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.assistantContext,
+        },
+        {
           "type": "p",
           "text": "We may also disclose data where the law requires: complying with a binding order from a court or authority with jurisdiction over us, where necessary to protect the vital interests of any person, or where you have made the information public yourself. Where we are legally permitted to tell you about such a request, we will. In a merger, division or transfer of assets we would transfer personal data along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy."
         }

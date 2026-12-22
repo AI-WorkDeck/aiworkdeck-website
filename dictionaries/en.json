@@ -2845,7 +2845,7 @@
     "providerCn": "Alibaba Cloud Bailian",
     "providerIntl": "OpenRouter",
     "title": "8. Optional AI features and content reports",
-    "effective": "Effective 3 November 2026",
+    "effective": "Effective 22 December 2026",
     "capture": "Only after you enable capture organization or automatic naming do image thumbnails, sampled video frames, up to the first 30 seconds of audio and necessary text pass through the configured {provider} route to relevant image, audio or auxiliary model services. They generate filenames, tags and filing fields; audio transcripts may feed further organization. Results are stored with the filing. When disabled, ordinary capture and transfer follow the process above.",
     "processing": "The assistant requires an active subscription, cloud-backup authorization and separate consent. Questions, necessary conversation history, authorized project summaries and necessary source text pass through our cloud to {provider} and the inference provider to generate answers. Necessary search queries may reach Qichacha or PKULaw.",
     "retention": "Summaries, questions, answers and source references are stored in your cloud account. Disabling the assistant deletes summaries and assistant conversations, not original files. Starting a new conversation does not delete old records. You can also request deletion through this page’s account and data deletion channel.",

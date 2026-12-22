@@ -2809,7 +2809,7 @@
     "providerCn": "Alibaba Cloud Bailian",
     "providerIntl": "OpenRouter",
     "title": "8. Tính năng AI tùy chọn và báo cáo nội dung",
-    "effective": "Có hiệu lực từ ngày 3 tháng 11 năm 2026",
+    "effective": "Có hiệu lực từ ngày 22 tháng 12 năm 2026",
     "capture": "Chỉ khi bật sắp xếp nội dung thu thập hoặc đặt tên tự động, ảnh thu nhỏ, khung hình trích xuất, tối đa 30 giây đầu của âm thanh và văn bản cần thiết mới được gửi qua tuyến {provider} đã cấu hình tới các mô hình tương ứng. Mô hình tạo tên tệp, thẻ và trường lưu trữ; bản chép âm thanh có thể dùng cho bước sắp xếp tiếp theo. Kết quả được lưu cùng hồ sơ. Khi tắt, việc thu thập và truyền thông thường vẫn theo quy trình trên.",
     "processing": "Trợ lý yêu cầu gói đăng ký còn hiệu lực, quyền sao lưu đám mây và sự đồng ý riêng. Câu hỏi, lịch sử cần thiết, tóm tắt dự án được phép và văn bản nguồn cần thiết đi qua đám mây của chúng tôi đến {provider} và nhà cung cấp suy luận. Truy vấn cần thiết có thể được gửi đến Qichacha hoặc PKULaw.",
     "retention": "Tóm tắt, câu hỏi, câu trả lời và liên kết nguồn được lưu trong tài khoản đám mây. Tắt trợ lý sẽ xóa tóm tắt và hội thoại của trợ lý, không xóa tệp gốc. Tạo hội thoại mới không xóa bản ghi cũ. Bạn cũng có thể yêu cầu xóa qua kênh xóa tài khoản và dữ liệu trên trang này.",

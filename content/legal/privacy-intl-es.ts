@@ -346,6 +346,18 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "**Comprobación de actualizaciones de la aplicación.** Una vez elegido un sitio, la aplicación de escritorio descarga periódicamente un manifiesto de actualización firmado y, cuando hay una versión más reciente, el paquete de actualización o el instalador correspondiente. Todo lo descargado se verifica antes de usarse con la clave pública integrada en la aplicación y con los hashes del manifiesto. Estas solicitudes solo descargan archivos; no se sube ningún dato de documentos, proyectos o cuenta, y el servidor ve su dirección IP y la hora de la solicitud. Hosts utilizados: nuestra fuente de actualizaciones www.aiworkdeck.com (ruta /update/desktop/) y las descargas de GitHub Release en github.com (GitHub redirige a su propio host de almacenamiento de archivos para servir el archivo). El sitio de China prueba primero nuestra fuente de actualizaciones y después GitHub; el sitio internacional prueba primero GitHub y, **si no se puede acceder a GitHub (por ejemplo, desde una red de China continental), recurre a nuestra fuente de actualizaciones**, que sirve los mismos archivos firmados. Las compilaciones limpias (clean builds) usan solo la fuente de actualizaciones grabada en el instalador, y las instancias aisladas (por ejemplo, con AWD_HOME definido) no buscan actualizaciones."
         },
         {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayInbox,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.assistantContext,
+        },
+        {
           "type": "p",
           "text": "We may also disclose data where the law requires: complying with a binding order from a court or authority with jurisdiction over us, where necessary to protect the vital interests of any person, or where you have made the information public yourself. Where we are legally permitted to tell you about such a request, we will. In a merger, division or transfer of assets we would transfer personal data along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy."
         }

@@ -2857,7 +2857,7 @@
     "providerCn": "Alibaba Cloud Bailian",
     "providerIntl": "OpenRouter",
     "title": "8. Funciones opcionales de IA y denuncias de contenido",
-    "effective": "Vigente desde el 3 de noviembre de 2026",
+    "effective": "Vigente desde el 22 de diciembre de 2026",
     "capture": "Solo al activar la organización de capturas o los nombres automáticos, las miniaturas, fotogramas seleccionados, hasta los primeros 30 segundos de audio y el texto necesario pasan por la ruta configurada de {provider} a los modelos pertinentes. Generan nombres, etiquetas y campos de archivo; la transcripción puede alimentar la organización posterior. Los resultados se guardan con el archivo. Sin activar la opción, la captura y transferencia siguen el proceso anterior.",
     "processing": "El asistente requiere una suscripción activa, autorización de copia en la nube y consentimiento separado. Las preguntas, el historial necesario, los resúmenes de proyectos autorizados y los textos fuente necesarios pasan por nuestra nube a {provider} y al proveedor de inferencia. Las búsquedas necesarias pueden enviarse a Qichacha o PKULaw.",
     "retention": "Los resúmenes, preguntas, respuestas y referencias se guardan en tu cuenta en la nube. Desactivar el asistente elimina sus resúmenes y conversaciones, no los archivos originales. Iniciar otra conversación no borra las anteriores. También puedes solicitar la eliminación mediante el canal de cuentas y datos de esta página.",

@@ -352,6 +352,18 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "**앱 업데이트 확인.** 사이트를 선택하면 데스크톱 앱은 서명된 업데이트 매니페스트를 주기적으로 다운로드하고, 새 버전이 있으면 해당 업데이트 패키지나 설치 프로그램을 다운로드합니다. 다운로드한 모든 항목은 사용 전에 앱에 내장된 공개 키와 매니페스트의 해시로 검증됩니다. 이 요청은 파일을 가져오기만 하며 문서, 프로젝트, 계정 데이터는 업로드하지 않습니다. 서버는 귀하의 IP 주소와 요청 시각을 확인할 수 있습니다. 사용하는 호스트: 당사 업데이트 소스 www.aiworkdeck.com(/update/desktop/ 경로)과 github.com의 GitHub Release 다운로드(GitHub는 파일 제공을 위해 자체 파일 저장소 호스트로 리디렉션합니다). 중국 사이트는 당사 업데이트 소스에 먼저 연결하고 그다음 GitHub에 연결합니다. 국제 사이트는 GitHub에 먼저 연결하며, **GitHub에 연결할 수 없으면(예: 중국 본토 네트워크) 당사 업데이트 소스로 전환합니다**. 두 곳 모두 동일한 서명 파일을 제공합니다. 클린 빌드는 설치 프로그램에 기록된 업데이트 소스만 사용하며, 격리된 인스턴스(예: AWD_HOME을 설정한 경우)는 업데이트를 확인하지 않습니다."
         },
         {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayInbox,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.assistantContext,
+        },
+        {
           "type": "p",
           "text": "We may also disclose information where the law requires: cooperating with judicial or administrative authorities, where necessary to protect the public interest or someone's vital interests, or where you have made the information public yourself. In a merger, division or transfer of assets we will transfer personal information along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy or seek your consent afresh."
         }

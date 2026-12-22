@@ -2845,7 +2845,7 @@
     "providerCn": "Alibaba Cloud Bailian",
     "providerIntl": "OpenRouter",
     "title": "8. Optionele AI-functies en inhoudsmeldingen",
-    "effective": "Van kracht vanaf 3 november 2026",
+    "effective": "Van kracht vanaf 22 december 2026",
     "capture": "Pas na inschakeling van opnameorganisatie of automatische naamgeving gaan miniaturen, geselecteerde videobeelden, maximaal de eerste 30 seconden audio en noodzakelijke tekst via de ingestelde {provider}-route naar passende modellen. Ze maken bestandsnamen, tags en archiefvelden; transcripties kunnen voor verdere ordening worden gebruikt. Resultaten worden bij het archief opgeslagen. Zonder inschakeling blijven opname en overdracht verlopen zoals hierboven beschreven.",
     "processing": "De assistent vereist een actief abonnement, toestemming voor cloudback-ups en afzonderlijke instemming. Vragen, noodzakelijke gespreksgeschiedenis, toegestane projectsamenvattingen en benodigde brontekst gaan via onze cloud naar {provider} en de inferentieprovider. Noodzakelijke zoekopdrachten kunnen naar Qichacha of PKULaw gaan.",
     "retention": "Samenvattingen, vragen, antwoorden en bronverwijzingen worden in uw cloudaccount opgeslagen. Uitschakelen verwijdert samenvattingen en assistentgesprekken, niet de oorspronkelijke bestanden. Een nieuw gesprek verwijdert eerdere gegevens niet. U kunt ook verwijdering aanvragen via het account- en gegevenskanaal op deze pagina.",

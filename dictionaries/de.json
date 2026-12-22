@@ -2845,7 +2845,7 @@
     "providerCn": "Alibaba Cloud Bailian",
     "providerIntl": "OpenRouter",
     "title": "8. Optionale KI-Funktionen und Inhaltsmeldungen",
-    "effective": "Gültig ab 3. November 2026",
+    "effective": "Gültig ab 22. Dezember 2026",
     "capture": "Erst nach Aktivierung der Aufnahmeorganisation oder automatischen Benennung gelangen Bildvorschauen, ausgewählte Videobilder, höchstens die ersten 30 Sekunden einer Tonaufnahme und nötige Texte über den konfigurierten {provider}-Zugang zu passenden Bild-, Audio- oder Hilfsmodellen. Sie erzeugen Dateinamen, Tags und Ablagefelder; Transkripte können weiterverarbeitet werden. Ergebnisse werden mit der Ablage gespeichert. Ohne Aktivierung gelten die oben beschriebenen Aufnahme- und Übertragungsabläufe.",
     "processing": "Der Assistent erfordert ein aktives Abonnement, die Freigabe der Cloud-Sicherung und eine gesonderte Einwilligung. Fragen, nötiger Gesprächsverlauf, freigegebene Projektzusammenfassungen und erforderliche Quelltexte gelangen über unsere Cloud zu {provider} und dem Inferenzanbieter. Notwendige Suchanfragen können an Qichacha oder PKULaw gehen.",
     "retention": "Zusammenfassungen, Fragen, Antworten und Quellenverweise werden in Ihrem Cloud-Konto gespeichert. Das Deaktivieren des Assistenten löscht seine Zusammenfassungen und Gespräche, nicht die Originaldateien. Ein neues Gespräch löscht keine alten Einträge. Löschanträge sind auch über den auf dieser Seite genannten Kanal möglich.",

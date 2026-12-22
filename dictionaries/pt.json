@@ -2857,7 +2857,7 @@
     "providerCn": "Alibaba Cloud Bailian",
     "providerIntl": "OpenRouter",
     "title": "8. Recursos opcionais de IA e denúncias de conteúdo",
-    "effective": "Em vigor desde 3 de novembro de 2026",
+    "effective": "Em vigor desde 22 de dezembro de 2026",
     "capture": "Somente ao ativar a organização de capturas ou a nomeação automática, miniaturas, quadros selecionados de vídeo, até os primeiros 30 segundos de áudio e o texto necessário passam pela rota configurada de {provider} aos modelos pertinentes. Eles geram nomes, etiquetas e campos de arquivo; a transcrição pode auxiliar a organização posterior. Os resultados são guardados com o arquivo. Sem ativação, captura e transferência seguem o processo descrito acima.",
     "processing": "O assistente exige assinatura ativa, autorização de backup na nuvem e consentimento separado. Perguntas, histórico necessário, resumos de projetos autorizados e textos originais necessários passam pela nossa nuvem para {provider} e o provedor de inferência. Consultas de pesquisa necessárias podem ser enviadas ao Qichacha ou PKULaw.",
     "retention": "Resumos, perguntas, respostas e referências ficam na sua conta na nuvem. Desativar o assistente apaga seus resumos e conversas, não os arquivos originais. Iniciar outra conversa não apaga registros anteriores. Você também pode solicitar exclusão pelo canal de contas e dados desta página.",

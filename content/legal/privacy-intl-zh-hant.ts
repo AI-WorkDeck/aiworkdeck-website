@@ -357,6 +357,18 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "中國站先連官網更新源，取不到再連 GitHub；國際站先連 GitHub，**連不上 GitHub 時（例如在中國大陸網路下）回落到官網更新源**，兩處是同一份簽名檔案。潔淨版只連安裝包裡標記的自有更新源；隔離實例（設了 AWD_HOME 等）不檢查更新。"
         },
         {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayInbox,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.assistantContext,
+        },
+        {
           "type": "p",
           "text": "此外，在法律要求時我們可能提供相關資料：遵守對我們有管轄權的法院或機關作出的有約束力的命令；為保護任何人的重大切身利益所必需；或你自行公開的資訊。在法律允許告知你的範圍內，我們會告知你此類請求。發生業務合併、分立或資產轉讓時，我們會將個人資料一併轉移，並在轉移前告知你接收方的名稱與聯繫方式；接收方須繼續履行本政策的義務。"
         }

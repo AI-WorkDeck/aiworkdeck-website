@@ -346,6 +346,18 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "**ऐप अपडेट जाँच।** साइट चुनने के बाद डेस्कटॉप ऐप समय-समय पर एक हस्ताक्षरित अपडेट मैनिफ़ेस्ट डाउनलोड करता है और नया संस्करण उपलब्ध होने पर संबंधित अपडेट पैकेज या इंस्टॉलर डाउनलोड करता है। डाउनलोड की गई हर चीज़ उपयोग से पहले ऐप में अंतर्निहित सार्वजनिक कुंजी और मैनिफ़ेस्ट के हैश से सत्यापित की जाती है। ये अनुरोध केवल फ़ाइलें प्राप्त करते हैं; कोई दस्तावेज़, प्रोजेक्ट या खाता डेटा अपलोड नहीं किया जाता, और सर्वर आपका IP पता तथा अनुरोध का समय देखता है। उपयोग किए जाने वाले होस्ट: हमारा अपडेट स्रोत www.aiworkdeck.com (/update/desktop/ पथ) और github.com पर GitHub Release डाउनलोड (फ़ाइल देने के लिए GitHub अपने फ़ाइल-स्टोरेज होस्ट पर रीडायरेक्ट करता है)। चीन साइट पहले हमारे अपडेट स्रोत से और फिर GitHub से जुड़ती है; अंतरराष्ट्रीय साइट पहले GitHub से जुड़ती है और **GitHub तक न पहुँच पाने पर (जैसे मुख्यभूमि चीन के नेटवर्क पर) हमारे अपडेट स्रोत पर लौट आती है**, जहाँ वही हस्ताक्षरित फ़ाइलें उपलब्ध हैं। क्लीन बिल्ड केवल इंस्टॉलर में दर्ज अपडेट स्रोत का उपयोग करते हैं, और अलग-थलग इंस्टेंस (जैसे AWD_HOME सेट होने पर) अपडेट की जाँच नहीं करते।"
         },
         {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayInbox,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.assistantContext,
+        },
+        {
           "type": "p",
           "text": "We may also disclose data where the law requires: complying with a binding order from a court or authority with jurisdiction over us, where necessary to protect the vital interests of any person, or where you have made the information public yourself. Where we are legally permitted to tell you about such a request, we will. In a merger, division or transfer of assets we would transfer personal data along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy."
         }

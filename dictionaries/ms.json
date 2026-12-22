@@ -2809,7 +2809,7 @@
     "providerCn": "Alibaba Cloud Bailian",
     "providerIntl": "OpenRouter",
     "title": "8. Ciri AI pilihan dan laporan kandungan",
-    "effective": "Berkuat kuasa 3 November 2026",
+    "effective": "Berkuat kuasa 22 Disember 2026",
     "capture": "Hanya selepas anda mengaktifkan penyusunan rakaman atau penamaan automatik, imej kecil, bingkai video terpilih, paling banyak 30 saat pertama audio dan teks yang perlu dihantar melalui laluan {provider} yang ditetapkan kepada model berkaitan. Model menjana nama, tag dan medan arkib; transkrip boleh digunakan dalam penyusunan lanjut. Hasil disimpan bersama arkib. Apabila dimatikan, pengambilan dan pemindahan biasa mengikut proses di atas.",
     "processing": "Pembantu memerlukan langganan aktif, kebenaran sandaran awan dan persetujuan berasingan. Soalan, sejarah yang diperlukan, ringkasan projek yang dibenarkan dan teks sumber yang perlu dihantar melalui awan kami kepada {provider} dan penyedia inferens. Pertanyaan carian yang diperlukan boleh dihantar kepada Qichacha atau PKULaw.",
     "retention": "Ringkasan, soalan, jawapan dan rujukan sumber disimpan dalam akaun awan anda. Menyahaktifkan pembantu memadam ringkasan dan perbualannya, bukan fail asal. Perbualan baharu tidak memadam rekod lama. Pemadaman juga boleh diminta melalui saluran pemadaman akaun dan data pada halaman ini.",

@@ -51,7 +51,7 @@ ok('Host matching preserves domain/contact routing without selecting an old comp
 
 assert.deepEqual(LEGAL_EFFECTIVE_DATE, { cn: '2026-08-08', intl: '2026-08-08' });
 // The privacy policy carries its own date since the 2026-12 content revision (item 361); terms keep the original.
-assert.deepEqual(PRIVACY_EFFECTIVE_DATE, { cn: '2026-12-19', intl: '2026-12-19' });
+assert.deepEqual(PRIVACY_EFFECTIVE_DATE, { cn: '2026-12-22', intl: '2026-12-22' });
 assert.equal(siteConfigOf('cn').icpFiling, '京ICP备15041282号-3');
 assert.equal(siteConfigOf('intl').icpFiling, '');
 assert.equal(siteConfigOf('cn').paymentChannel, 'wxpay');
@@ -84,7 +84,7 @@ for (const lang of i18n.locales) {
             const first = JSON.stringify(section.blocks[0]);
             assert.ok(first.includes(nameEn) && first.includes(uscc), `${kind}${region}-${lang}: actual identity is populated`);
             assert.ok(!/Companies Ordinance|香港法例|Hong Kong|香港特别行政区/.test(first));
-            assert.ok(doc.effectiveLabel.includes(kind === 'privacy' ? '2026-12-19' : '2026-08-08') && doc.effectiveLabel.includes('2026-11-16'));
+            assert.ok(doc.effectiveLabel.includes(kind === 'privacy' ? '2026-12-22' : '2026-08-08') && doc.effectiveLabel.includes('2026-11-16'));
             assert.ok(!/\{__T_|\{(?:role|company|number|address|email|site|otherSite|date)\}/.test(text), `${kind}${region}-${lang}: placeholders resolved`);
             if (region && kind === 'privacy') {
                 const cross = doc.sections.find(s => s.id === 'cross-border');

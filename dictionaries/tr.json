@@ -2809,7 +2809,7 @@
     "providerCn": "Alibaba Cloud Bailian",
     "providerIntl": "OpenRouter",
     "title": "8. İsteğe bağlı AI özellikleri ve içerik bildirimleri",
-    "effective": "3 Kasım 2026 tarihinde yürürlüğe girer",
+    "effective": "22 Aralık 2026 tarihinde yürürlüğe girer",
     "capture": "Yalnızca kayıt düzenleme veya otomatik adlandırmayı açtığınızda küçük resimler, seçili video kareleri, sesin en fazla ilk 30 saniyesi ve gerekli metinler yapılandırılmış {provider} yolu üzerinden ilgili modellere gönderilir. Modeller dosya adı, etiket ve arşiv alanları üretir; ses dökümü sonraki düzenlemede kullanılabilir. Sonuçlar arşivle birlikte saklanır. Kapalıyken normal kayıt ve aktarım yukarıdaki şekilde sürer.",
     "processing": "Asistan için etkin abonelik, bulut yedekleme izni ve ayrı onay gerekir. Sorular, gerekli konuşma geçmişi, izin verilen proje özetleri ve gerekli kaynak metinler bulutumuz üzerinden {provider} ve çıkarım sağlayıcısına gönderilir. Gerekli arama sorguları Qichacha veya PKULaw’a iletilebilir.",
     "retention": "Özetler, sorular, yanıtlar ve kaynak bağlantıları bulut hesabınızda saklanır. Asistanı kapatmak özetlerini ve konuşmalarını siler, özgün dosyaları silmez. Yeni konuşma eski kayıtları silmez. Bu sayfadaki hesap ve veri silme kanalı üzerinden de silme talebinde bulunabilirsiniz.",

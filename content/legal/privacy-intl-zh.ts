@@ -300,6 +300,18 @@ export const privacyIntlZh: LegalDocument = {
                 },
                 {
                     type: 'p',
+                    text: dictionary.mobileAssistantPrivacy.relayInbox,
+                },
+                {
+                    type: 'p',
+                    text: dictionary.mobileAssistantPrivacy.relayAssistants,
+                },
+                {
+                    type: 'p',
+                    text: dictionary.mobileAssistantPrivacy.assistantContext,
+                },
+                {
+                    type: 'p',
                     text: '此外，在法律要求时我们可能提供相关数据：遵守对我们有管辖权的法院或机关作出的有约束力的命令；为保护任何人的重大切身利益所必需；或你自行公开的信息。在法律允许告知你的范围内，我们会告知你此类请求。发生业务合并、分立或资产转让时，我们会将个人数据一并转移，并在转移前告知你接收方的名称与联系方式；接收方须继续履行本政策的义务。',
                 },
             ],

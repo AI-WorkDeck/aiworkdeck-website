@@ -291,6 +291,18 @@ export const privacyIntlEn: LegalDocument = {
                 },
                 {
                     type: 'p',
+                    text: dictionary.mobileAssistantPrivacy.relayInbox,
+                },
+                {
+                    type: 'p',
+                    text: dictionary.mobileAssistantPrivacy.relayAssistants,
+                },
+                {
+                    type: 'p',
+                    text: dictionary.mobileAssistantPrivacy.assistantContext,
+                },
+                {
+                    type: 'p',
                     text: 'We may also disclose data where the law requires: complying with a binding order from a court or authority with jurisdiction over us, where necessary to protect the vital interests of any person, or where you have made the information public yourself. Where we are legally permitted to tell you about such a request, we will. In a merger, division or transfer of assets we would transfer personal data along with the business, telling you the recipient\'s name and contact details beforehand; the recipient must continue to honour this policy.',
                 },
             ],

@@ -352,6 +352,18 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "**Controllo degli aggiornamenti dell'app.** Una volta scelto un sito, l'app desktop scarica periodicamente un manifest di aggiornamento firmato e, quando esiste una versione più recente, il pacchetto di aggiornamento o il programma di installazione corrispondente. Tutto ciò che viene scaricato è verificato, prima dell'uso, con la chiave pubblica integrata nell'app e con gli hash del manifest. Queste richieste si limitano a scaricare file; non viene caricato alcun dato di documenti, progetti o account, e il server vede il tuo indirizzo IP e l'orario della richiesta. Host utilizzati: la nostra fonte di aggiornamento www.aiworkdeck.com (percorso /update/desktop/) e i download di GitHub Release su github.com (GitHub reindirizza al proprio host di archiviazione file per fornire il file). Il sito cinese prova prima la nostra fonte di aggiornamento e poi GitHub; il sito internazionale prova prima GitHub e, **se GitHub non è raggiungibile (ad esempio da una rete della Cina continentale), ripiega sulla nostra fonte di aggiornamento**, che fornisce gli stessi file firmati. Le build pulite (clean build) usano solo la fonte di aggiornamento impressa nel programma di installazione, e le istanze isolate (ad esempio con AWD_HOME impostato) non controllano gli aggiornamenti."
         },
         {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayInbox,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.assistantContext,
+        },
+        {
           "type": "p",
           "text": "Potremmo inoltre divulgare informazioni quando la legge lo richiede: collaborando con autorità giudiziarie o amministrative, quando necessario per proteggere l'interesse pubblico o interessi vitali di una persona, o quando tu stesso abbia reso pubbliche le informazioni. In caso di fusione, scissione o trasferimento di asset, trasferiremo le informazioni personali insieme all'attività, comunicandoti in anticipo nome e recapiti del destinatario; il destinatario dovrà continuare a rispettare questa informativa o richiedere nuovamente il tuo consenso."
         }
