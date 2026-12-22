@@ -1697,6 +1697,19 @@
         "Apenas chip Apple; requer macOS 13 ou posterior"
       ]
     },
+    "release0970": {
+      "headline": "Diga uma vez e o assistente cuida do resto; revise 2.500 arquivos em uma só tabela; abra documentos sem travar",
+      "items": [
+        "Diga uma vez: explique no chat o que o assistente deve fazer quando chegar um arquivo novo, quando uma data importante estiver próxima, ou todo dia ou toda semana. Depois disso, ele faz sozinho. Seus arquivos originais nunca são alterados. O resultado é salvo como um novo rascunho ou como alterações controladas do Word para você revisar.",
+        "Decida em um só lugar: rascunhos e sugestões de alteração ficam em “Aguardando decisão”, na Central de mensagens, onde você aceita ou recusa. Cada instrução permanente mostra o limite de gasto mensal e o custo de cada execução. No celular, isso chega com a próxima versão do aplicativo.",
+        "Tabular review: uma tabela agora aceita até 2.500 arquivos. Teste primeiro com 10 linhas; quando você adiciona arquivos, só os novos são processados. Faça perguntas sobre a tabela inteira, altere várias células com uma frase, distribua linhas entre colegas e exporte um relatório de diligência prévia (due diligence) em Word com um clique.",
+        "Modelos de contrato e novas habilidades: a base de conhecimento já traz contratos padrão em inglês muito usados e modelos oficiais chineses, que você pode importar sem internet. Três novas habilidades conferem citações e fatos, montam listas de fechamento e reúnem as pendências de uma operação.",
+        "Jurisprudência dos EUA: informe seu próprio token de acesso do CourtListener para pesquisar decisões americanas e conferir citações. O recurso vem desativado por padrão.",
+        "Arquivo de casos: reúna os arquivos e o histórico de versões de um caso em um só pacote e confira a qualquer momento se algum arquivo foi alterado.",
+        "Edição mais fluida: os documentos não ficam mais travados de vez em quando ao abrir. Os documentos do Word abrem sem saltos nem piscadas, e você pode rolar com Page Up e Page Down.",
+        "0.97.1: as extensões passarão a usar uma nova assinatura de segurança. As que você já tem continuam funcionando. Para instalar extensões publicadas com a nova assinatura, atualize primeiro para esta versão."
+      ]
+    },
     "release0960": {
       "headline": "Motor de documentos atualizado com sombreamento de comentários, fallback de atualização na China continental e espaço de IA mais limpo",
       "items": [

@@ -1697,6 +1697,19 @@
         "Solo chip Apple; requiere macOS 13 o posterior"
       ]
     },
+    "release0970": {
+      "headline": "Dígalo una vez y el asistente se encarga; revise 2.500 archivos en una sola tabla; abra documentos sin tirones",
+      "items": [
+        "Dígalo una vez: indique en el chat qué debe hacer el asistente cuando llegue un archivo, se acerque una fecha clave, o cada día o cada semana. A partir de ahí lo hace solo. Sus archivos originales nunca se modifican. El resultado se guarda como un borrador nuevo o como cambios controlados de Word para que los revise.",
+        "Decida en un solo lugar: los borradores y las propuestas de cambio le esperan en «Pendiente de decisión», en el Centro de mensajes, donde puede aceptarlos o rechazarlos. Cada instrucción permanente muestra su límite de gasto mensual y el coste de cada ejecución. En el móvil estará disponible con la próxima versión de la aplicación.",
+        "Tabular review: una tabla admite ahora hasta 2.500 archivos. Pruebe primero con 10 filas; al añadir archivos, solo se procesan los nuevos. Haga preguntas sobre toda la tabla, cambie muchas celdas con una frase, asigne filas a sus compañeros y exporte un informe de debida diligencia en Word con un clic.",
+        "Modelos de contrato y nuevas habilidades: la base de conocimiento incluye contratos estándar en inglés de uso habitual y modelos oficiales chinos, que puede importar sin conexión. Tres nuevas habilidades comprueban citas y hechos, preparan listas de cierre y recogen los puntos pendientes de una operación.",
+        "Jurisprudencia de EE. UU.: añada su propio token de acceso de CourtListener para buscar sentencias estadounidenses y comprobar citas. Está desactivado de forma predeterminada.",
+        "Archivo de expedientes: reúna los archivos y el historial de versiones de un expediente en un solo paquete y compruebe en cualquier momento si algún archivo ha sido alterado.",
+        "Edición más fluida: los documentos ya no se quedan bloqueados de vez en cuando al abrirse. Los documentos de Word se abren sin saltos ni parpadeos, y puede desplazarse con Re Pág y Av Pág.",
+        "0.97.1: las extensiones pasarán a usar una nueva firma de seguridad. Las que ya tiene siguen funcionando. Para instalar extensiones publicadas con la nueva firma, actualice primero a esta versión."
+      ]
+    },
     "release0960": {
       "headline": "Motor de documentos mejorado con sombreado de comentarios, respaldo de actualizaciones desde China continental y espacio IA más limpio",
       "items": [

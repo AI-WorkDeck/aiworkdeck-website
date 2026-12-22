@@ -1657,6 +1657,19 @@
         "Hanya Apple Silicon; memerlukan macOS 13 atau lebih baru"
       ]
     },
+    "release0970": {
+      "headline": "Cukup minta sekali, asisten melanjutkan sendiri; tinjau 2.500 berkas dalam satu tabel; dokumen terbuka lebih lancar",
+      "items": [
+        "Cukup minta sekali: sampaikan di obrolan apa yang harus dilakukan saat ada berkas baru, saat tanggal penting mendekat, atau setiap hari atau setiap minggu. Setelah itu asisten mengerjakannya sendiri. Berkas asli Anda tidak pernah diubah. Hasilnya disimpan sebagai draf baru atau sebagai perubahan terlacak di Word untuk Anda tinjau.",
+        "Putuskan di satu tempat: draf dan usulan perubahan menunggu di “Perlu keputusan Anda” di Pusat pesan, tempat Anda menerima atau menolaknya. Setiap instruksi tetap menampilkan batas biaya bulanan dan biaya sekali jalan. Di ponsel, fitur ini hadir pada versi aplikasi seluler berikutnya.",
+        "Tinjauan Tabel: satu tabel kini memuat hingga 2.500 berkas. Coba dulu 10 baris; saat berkas ditambahkan, hanya yang baru yang diproses. Ajukan pertanyaan tentang seluruh tabel, ubah banyak sel dengan satu kalimat, bagikan baris kepada rekan, dan ekspor laporan uji tuntas ke Word dengan satu klik.",
+        "Contoh kontrak dan keahlian baru: basis pengetahuan dilengkapi kontrak standar berbahasa Inggris yang umum dipakai dan contoh kontrak resmi Tiongkok, yang dapat diimpor tanpa internet. Tiga keahlian baru memeriksa kutipan dan fakta, menyusun daftar penutupan transaksi, dan mendata persoalan yang belum selesai.",
+        "Putusan pengadilan AS: masukkan token akses CourtListener milik Anda untuk mencari putusan AS dan memeriksa kutipan. Fitur ini nonaktif secara bawaan.",
+        "Arsip perkara: kemas berkas dan riwayat versi suatu perkara menjadi satu arsip, lalu periksa kapan saja apakah ada berkas yang diubah.",
+        "Penyuntingan lebih lancar: dokumen tidak lagi sesekali macet saat dibuka. Dokumen Word terbuka tanpa melompat atau berkedip, dan Anda dapat menggulir dengan Page Up dan Page Down.",
+        "0.97.1: ekstensi beralih ke tanda tangan keamanan baru. Ekstensi yang sudah terpasang tetap berfungsi. Untuk memasang ekstensi dengan tanda tangan baru, perbarui dulu ke versi ini."
+      ]
+    },
     "release0960": {
       "headline": "Mesin dokumen r14 dengan sorotan komentar, cadangan pembaruan dari Tiongkok daratan, dan panel AI yang lebih rapi",
       "items": [

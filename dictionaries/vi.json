@@ -1657,6 +1657,19 @@
         "Chỉ Apple Silicon; yêu cầu macOS 13 trở lên"
       ]
     },
+    "release0970": {
+      "headline": "Dặn một lần, trợ lý tự làm tiếp; rà soát 2.500 tệp trong một bảng; mở tài liệu mượt hơn",
+      "items": [
+        "Chỉ cần dặn một lần: nói trong cuộc trò chuyện việc cần làm khi có tệp mới, khi sắp đến ngày quan trọng, hoặc hằng ngày, hằng tuần. Sau đó trợ lý tự thực hiện. Tệp gốc của bạn không bao giờ bị thay đổi. Kết quả được lưu thành bản nháp mới hoặc dưới dạng thay đổi được theo dõi trong Word để bạn xem lại.",
+        "Quyết định tại một nơi: bản nháp và đề xuất sửa đổi nằm trong mục “Cần bạn quyết định” ở Trung tâm tin nhắn để bạn chấp nhận hoặc từ chối. Mỗi chỉ thị thường trực đều ghi rõ mức chi tối đa hằng tháng và chi phí mỗi lần chạy. Tính năng này trên điện thoại sẽ có trong phiên bản ứng dụng di động tiếp theo.",
+        "Rà soát dạng bảng: một bảng nay chứa được tới 2.500 tệp. Bạn có thể chạy thử 10 hàng trước; khi thêm tệp, chỉ tệp mới được xử lý. Đặt câu hỏi về toàn bộ bảng, sửa nhiều ô bằng một câu, giao hàng cho đồng nghiệp và xuất báo cáo thẩm định ra Word chỉ với một lần nhấp.",
+        "Mẫu hợp đồng và kỹ năng mới: cơ sở tri thức có sẵn các hợp đồng mẫu tiếng Anh thông dụng và hợp đồng mẫu chính thức của Trung Quốc, nhập được cả khi không có mạng. Ba kỹ năng mới giúp kiểm tra trích dẫn và sự kiện, lập danh sách hoàn tất giao dịch và liệt kê các vấn đề còn tranh luận.",
+        "Án lệ Hoa Kỳ: nhập mã truy cập CourtListener của riêng bạn để tìm án lệ Hoa Kỳ và kiểm tra trích dẫn. Tính năng này mặc định tắt.",
+        "Lưu trữ hồ sơ vụ việc: đóng gói các tệp và lịch sử phiên bản của một vụ việc thành một bản lưu trữ, và kiểm tra bất cứ lúc nào xem tệp có bị thay đổi hay không.",
+        "Chỉnh sửa mượt hơn: tài liệu không còn thỉnh thoảng bị treo khi mở. Tài liệu Word mở ra không bị giật hay nhấp nháy, và bạn có thể cuộn bằng phím Page Up và Page Down.",
+        "0.97.1: tiện ích mở rộng sẽ chuyển sang chữ ký bảo mật mới. Các tiện ích đã cài vẫn dùng bình thường. Để cài tiện ích phát hành với chữ ký mới, hãy cập nhật lên phiên bản này trước."
+      ]
+    },
     "release0960": {
       "headline": "Nâng cấp lõi tài liệu hỗ trợ tô nền chú thích, nguồn cập nhật dự phòng tại Trung Quốc đại lục và bảng AI gọn gàng hơn",
       "items": [

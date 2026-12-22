@@ -1687,6 +1687,19 @@
         "Alleen Apple Silicon; macOS 13 of nieuwer vereist"
       ]
     },
+    "release0970": {
+      "headline": "Eén keer zeggen en de assistent pakt het op; 2.500 bestanden in één tabel beoordelen; documenten openen soepeler",
+      "items": [
+        "Eén keer zeggen is genoeg: vertel de assistent in de chat wat er moet gebeuren als er een nieuw bestand binnenkomt, als een belangrijke datum nadert, of elke dag of week. Daarna doet hij het zelf. Uw originele bestanden worden nooit gewijzigd. Het resultaat wordt bewaard als nieuw concept of als bijgehouden wijzigingen in Word die u kunt beoordelen.",
+        "Beslis op één plek: concepten en wijzigingsvoorstellen staan in het Berichtencentrum onder ‘Ter beslissing’, waar u ze accepteert of afwijst. Bij elke vaste opdracht ziet u de maandelijkse kostenlimiet en de kosten per keer. Op uw telefoon kan dit vanaf de volgende versie van de app.",
+        "Tabular review: één tabel kan nu tot 2.500 bestanden bevatten. Probeer eerst 10 rijen; voegt u bestanden toe, dan worden alleen de nieuwe verwerkt. Stel vragen over de hele tabel, wijzig veel cellen met één zin, verdeel rijen onder collega’s en exporteer met één klik een due-diligencerapport naar Word.",
+        "Modelcontracten en nieuwe vaardigheden: de kennisbank bevat veelgebruikte Engelse standaardcontracten en officiële Chinese modelcontracten, die u ook offline kunt importeren. Drie nieuwe vaardigheden controleren citaten en feiten, maken closing-checklists en zetten openstaande punten van een deal op een rij.",
+        "Amerikaanse rechtspraak: voeg uw eigen CourtListener-toegangstoken toe om Amerikaanse uitspraken te zoeken en citaten te controleren. Dit staat standaard uit.",
+        "Dossierarchief: bundel de bestanden en versiegeschiedenis van een dossier in één archief en controleer op elk moment of een bestand is gewijzigd.",
+        "Soepeler bewerken: documenten blijven bij het openen niet meer af en toe hangen. Word-documenten openen zonder verspringen of flikkeren en u kunt bladeren met Page Up en Page Down.",
+        "0.97.1: extensies krijgen een nieuwe beveiligingshandtekening. Extensies die u al hebt, blijven werken. Werk eerst bij naar deze versie om extensies met de nieuwe handtekening te installeren."
+      ]
+    },
     "release0960": {
       "headline": "Vernieuwde documentengine met gearceerde opmerkingen, update-fallback vanuit vasteland China en een overzichtelijkere AI-werkruimte",
       "items": [

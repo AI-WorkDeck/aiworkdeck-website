@@ -1689,6 +1689,19 @@
         "Solo chip Apple; richiede macOS 13 o successivo"
       ]
     },
+    "release0970": {
+      "headline": "Lo dice una volta e l’assistente se ne occupa; 2.500 file in un’unica tabella; documenti che si aprono senza intoppi",
+      "items": [
+        "Lo dica una volta: spieghi in chat che cosa fare quando arriva un nuovo file, quando si avvicina una data importante, oppure ogni giorno o ogni settimana. Da quel momento l’assistente procede da solo. I file originali non vengono mai modificati. Il risultato viene salvato come nuova bozza o come revisioni di Word da esaminare.",
+        "Decida in un unico posto: bozze e proposte di modifica La attendono in «Da decidere», nel Centro messaggi, dove può accettarle o rifiutarle. Ogni istruzione permanente mostra il limite di spesa mensile e il costo di ogni esecuzione. Sul telefono sarà possibile con la prossima versione dell’app.",
+        "Tabular review: una tabella può ora contenere fino a 2.500 file. Provi prima con 10 righe; quando aggiunge file, vengono elaborati solo quelli nuovi. Può fare domande sull’intera tabella, modificare molte celle con una frase, assegnare righe ai colleghi ed esportare in Word un report di due diligence con un clic.",
+        "Modelli di contratto e nuove competenze: la base di conoscenza include contratti standard in inglese di uso comune e modelli ufficiali cinesi, importabili anche offline. Tre nuove competenze verificano citazioni e fatti, preparano le liste per il closing e raccolgono i punti aperti di un’operazione.",
+        "Giurisprudenza statunitense: inserisca il Suo token di accesso CourtListener per cercare sentenze degli Stati Uniti e verificare le citazioni. La funzione è disattivata per impostazione predefinita.",
+        "Archivio delle pratiche: raccolga i file e la cronologia delle versioni di una pratica in un unico archivio e verifichi in ogni momento se un file è stato alterato.",
+        "Modifica più fluida: i documenti non si bloccano più di tanto in tanto all’apertura. I documenti Word si aprono senza salti né sfarfallii e può scorrere con i tasti Pag su e Pag giù.",
+        "0.97.1: le estensioni passeranno a una nuova firma di sicurezza. Quelle già installate continuano a funzionare. Per installare estensioni pubblicate con la nuova firma, aggiorni prima a questa versione."
+      ]
+    },
     "release0960": {
       "headline": "Motore documenti aggiornato con ombreggiatura commenti, fallback degli aggiornamenti dalla Cina continentale e area IA più ordinata",
       "items": [

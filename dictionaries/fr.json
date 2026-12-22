@@ -1697,6 +1697,19 @@
         "Puce Apple uniquement ; macOS 13 ou ultérieur requis"
       ]
     },
+    "release0970": {
+      "headline": "Dites-le une fois, l’assistant s’en charge ; 2 500 fichiers dans un seul tableau ; des documents qui s’ouvrent sans à-coups",
+      "items": [
+        "Dites-le une fois : indiquez à l’assistant dans le chat ce qu’il doit faire à l’arrivée d’un fichier, à l’approche d’une date clé, ou chaque jour ou chaque semaine. Il s’en charge ensuite seul. Vos fichiers d’origine ne sont jamais modifiés. Le résultat est enregistré comme nouveau brouillon ou proposé en suivi des modifications Word.",
+        "Décidez au même endroit : brouillons et propositions vous attendent sous « À décider » dans le Centre de messages, où vous les acceptez ou les refusez. Chaque instruction permanente affiche son plafond mensuel et le coût de chaque exécution. Sur téléphone, cela arrivera avec la prochaine version de l’application mobile.",
+        "Tabular review : un tableau accepte désormais jusqu’à 2 500 fichiers. Essayez d’abord sur 10 lignes ; lorsque vous ajoutez des fichiers, seuls les nouveaux sont traités. Interrogez tout le tableau, modifiez plusieurs cellules en une phrase, répartissez les lignes entre collègues et exportez un rapport d’audit préalable (due diligence) Word en un clic.",
+        "Modèles de contrats et nouvelles compétences : la base de connaissances contient des contrats types anglais courants et des modèles officiels chinois, à importer même hors ligne. Trois nouvelles compétences vérifient les citations et les faits, préparent les listes de closing et recensent les points à négocier.",
+        "Jurisprudence américaine : ajoutez votre propre jeton d’accès CourtListener pour rechercher des décisions américaines et vérifier des citations. Cette fonction est désactivée par défaut.",
+        "Archives de dossier : réunissez les fichiers et l’historique des versions d’un dossier dans une seule archive, et vérifiez à tout moment si un fichier a été modifié.",
+        "Édition plus fluide : les documents ne restent plus parfois bloqués à l’ouverture. Les documents Word s’ouvrent sans saut ni scintillement, et vous pouvez défiler avec les touches Page précédente et Page suivante.",
+        "0.97.1 : les extensions vont utiliser une nouvelle signature de sécurité. Celles que vous avez déjà continuent de fonctionner. Pour installer des extensions publiées avec la nouvelle signature, mettez d’abord à jour vers cette version."
+      ]
+    },
     "release0960": {
       "headline": "Moteur documentaire amélioré avec surlignage des commentaires, repli des mises à jour depuis la Chine continentale et espace IA épuré",
       "items": [

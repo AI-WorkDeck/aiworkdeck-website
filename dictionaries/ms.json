@@ -1657,6 +1657,19 @@
         "Apple Silicon sahaja; memerlukan macOS 13 atau lebih baharu"
       ]
     },
+    "release0970": {
+      "headline": "Beritahu sekali, pembantu akan teruskan sendiri; semak 2,500 fail dalam satu jadual; dokumen dibuka lebih lancar",
+      "items": [
+        "Beritahu sekali sahaja: nyatakan dalam sembang apa yang perlu dibuat apabila fail baharu tiba, apabila tarikh penting semakin hampir, atau setiap hari atau setiap minggu. Selepas itu pembantu melakukannya sendiri. Fail asal anda tidak sekali-kali diubah. Hasilnya disimpan sebagai draf baharu atau sebagai perubahan terjejak dalam Word untuk anda semak.",
+        "Buat keputusan di satu tempat: draf dan cadangan perubahan menunggu di “Perlu keputusan anda” dalam Pusat mesej, tempat anda menerima atau menolaknya. Setiap arahan tetap menunjukkan had perbelanjaan bulanan dan kos setiap kali dijalankan. Di telefon, ciri ini akan tiba bersama versi aplikasi mudah alih yang seterusnya.",
+        "Semakan Berjadual: satu jadual kini memuatkan sehingga 2,500 fail. Cuba 10 baris dahulu; apabila fail ditambah, hanya yang baharu diproses. Tanya soalan tentang seluruh jadual, ubah banyak sel dengan satu ayat, agihkan baris kepada rakan sekerja, dan eksport laporan usaha wajar ke Word dengan satu klik.",
+        "Contoh kontrak dan kemahiran baharu: pangkalan pengetahuan disertakan kontrak standard bahasa Inggeris yang biasa digunakan dan contoh kontrak rasmi China, yang boleh diimport tanpa internet. Tiga kemahiran baharu menyemak petikan dan fakta, menyediakan senarai penutupan urus niaga, dan menyenaraikan isu yang belum selesai.",
+        "Kes undang-undang AS: masukkan token akses CourtListener anda sendiri untuk mencari kes AS dan menyemak petikan. Ciri ini dimatikan secara lalai.",
+        "Arkib kes: himpunkan fail dan sejarah versi sesuatu kes dalam satu arkib, dan semak pada bila-bila masa sama ada sesuatu fail telah diubah.",
+        "Penyuntingan lebih lancar: dokumen tidak lagi sekali-sekala tersekat semasa dibuka. Dokumen Word dibuka tanpa melompat atau berkelip, dan anda boleh menatal dengan Page Up dan Page Down.",
+        "0.97.1: sambungan akan beralih kepada tandatangan keselamatan baharu. Sambungan yang sudah dipasang terus berfungsi. Untuk memasang sambungan dengan tandatangan baharu, kemas kini kepada versi ini dahulu."
+      ]
+    },
     "release0960": {
       "headline": "Enjin dokumen dinaik taraf dengan lorekan ulasan, sandaran kemas kini dari tanah besar China, dan ruang kerja AI lebih kemas",
       "items": [

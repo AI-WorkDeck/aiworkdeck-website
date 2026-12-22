@@ -1687,6 +1687,19 @@
         "Nur Apple Silicon; macOS 13 oder neuer erforderlich"
       ]
     },
+    "release0970": {
+      "headline": "Einmal sagen, der Assistent bleibt dran; 2.500 Dateien in einer Tabelle prüfen; Dokumente öffnen flüssiger",
+      "items": [
+        "Einmal sagen genügt: Teilen Sie dem Assistenten im Chat mit, was bei einer neuen Datei, vor einem wichtigen Termin oder täglich bzw. wöchentlich zu tun ist. Danach erledigt er es selbstständig. Ihre Originaldateien bleiben unverändert. Ergebnisse werden als neuer Entwurf gespeichert oder als Word-Änderungsvorschläge zur Prüfung vorgelegt.",
+        "An einer Stelle entscheiden: Entwürfe und Änderungsvorschläge liegen in der Nachrichtenzentrale unter „Ihre Entscheidung“ und lassen sich dort annehmen oder ablehnen. Jede Daueranweisung zeigt die monatliche Kostengrenze und die Kosten pro Lauf. Auf dem Smartphone geht das mit der nächsten Version der App.",
+        "Tabular review: Eine Tabelle fasst jetzt bis zu 2.500 Dateien. Testen Sie zuerst 10 Zeilen; kommen Dateien hinzu, werden nur die neuen bearbeitet. Stellen Sie Fragen zur ganzen Tabelle, ändern Sie viele Zellen mit einem Satz, weisen Sie Zeilen zu und exportieren Sie den Due-Diligence-Bericht mit einem Klick nach Word.",
+        "Vertragsmuster und neue Skills: Die Wissensdatenbank enthält gängige englische Standardverträge und offizielle chinesische Musterverträge, die sich auch offline importieren lassen. Drei neue Skills prüfen Zitate und Fakten, erstellen Closing-Checklisten und listen offene Punkte einer Transaktion auf.",
+        "US-Rechtsprechung: Mit Ihrem eigenen CourtListener-Zugriffstoken durchsuchen Sie US-Urteile und prüfen Zitate. Die Funktion ist standardmäßig ausgeschaltet.",
+        "Aktenarchiv: Fassen Sie Dateien und Versionsverlauf einer Akte in einem Archiv zusammen und prüfen Sie jederzeit, ob eine Datei verändert wurde.",
+        "Flüssigeres Bearbeiten: Dokumente bleiben beim Öffnen nicht mehr gelegentlich hängen. Word-Dokumente öffnen sich ohne Springen oder Flackern, und Sie können mit Bild auf und Bild ab blättern.",
+        "0.97.1: Erweiterungen erhalten künftig eine neue Sicherheitssignatur. Bereits installierte Erweiterungen funktionieren weiter. Um Erweiterungen mit der neuen Signatur zu installieren, aktualisieren Sie bitte zuerst auf diese Version."
+      ]
+    },
     "release0960": {
       "headline": "Aktualisierte Dokument-Engine mit Kommentar-Schattierung, Update-Fallback für Festlandchina und aufgeräumter KI-Arbeitsbereich",
       "items": [
