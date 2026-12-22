@@ -17,6 +17,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Menu, X, Heart, CodeXml, ChevronDown, Globe, Check, MessageSquarePlus, Search, Star } from 'lucide-react';
 import { OPEN_FEATURE_REQUEST_EVENT } from '@/components/FeatureRequestWidget';
 import { SupportDialog } from '@/components/SupportDialog';
+import { BrandLockup } from '@/components/layout/BrandLockup';
 import { GithubStarCount } from '@/components/layout/GithubStarCount';
 import { NavAuth } from '@/components/layout/NavAuth';
 import { REPO_URL } from '@/lib/structured-data';
@@ -197,7 +198,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
             {/* 窄屏：菜单键必须在屏内（长语种的「下载」更宽）。先缩间距和标志；360px 以下不放下载键，菜单第一项就是它 */}
             <div className="mx-auto flex h-18 max-w-[1440px] items-center gap-2 px-4 min-[390px]:gap-3 md:px-8">
                 <Link href={`/${lang}`} className="flex min-h-11 min-w-0 items-center md:shrink-0 gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest" aria-label={nav.homeAria}>
-                    <img src="/logo.png" alt="AI WorkDeck" className="max-h-7 w-auto max-w-full" />
+                    <BrandLockup lang={lang} />
                 </Link>
                 <span className={cn("max-w-20 shrink-0 border-s border-king-forest/15 ps-3 text-xs font-medium text-king-forest min-[360px]:max-w-none", showSupport && "hidden lg:block")}>
                     {communityLabel}
