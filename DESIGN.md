@@ -116,6 +116,8 @@
 5. 二级页一律 `size="compact"`，`tall` 只给落地型营销页。顶距 tall `pt-28 md:pt-30`、compact `pt-24 md:pt-26`。
 6. 页头内不要写 `text-white` / `border-white/*`：`.page-hero` 带兜底映射，但各页仍应写墨色类名。
 
+国内站 zh 页面的导航栏和页脚标志下有一行中文产品名（`BrandLockup`，11px 次级文字色，左缘对齐字标）；其他语种和国际站不显示，注册名仍是 AI WorkDeck。
+
 手机端导航栏（<768px）右侧固定「下载」主按钮，捐赠入口收进菜单；导航栏 Star 数由客户端组件读 `/api/github-stars` 补齐，拿不到则隐藏，不显示 0。
 
 ## 视频单集页（2026-11-06）
