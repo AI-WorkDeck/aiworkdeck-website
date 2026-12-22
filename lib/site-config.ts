@@ -112,8 +112,8 @@ export const LEGAL_EFFECTIVE_DATE: Record<SiteId, string> = {
 
 /** 隐私政策随正文修订更新生效日期（item 361：云端备份历史删除、应用更新检查）；服务条款仍用 LEGAL_EFFECTIVE_DATE。 */
 export const PRIVACY_EFFECTIVE_DATE: Record<SiteId, string> = {
-  cn: '2026-12-19',
-  intl: '2026-12-19',
+  cn: '2026-12-22',
+  intl: '2026-12-22',
 };
 
 /** 公司登记资料由用户于 2026-11-16 提供；英文名称采用用户指定写法。

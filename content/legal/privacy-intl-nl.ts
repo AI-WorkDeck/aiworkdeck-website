@@ -346,6 +346,18 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "**Updatecontroles van de app.** Zodra een site is gekozen, downloadt de desktopapp periodiek een ondertekend updatemanifest en, als er een nieuwere versie is, het bijbehorende updatepakket of installatieprogramma. Alles wat wordt gedownload, wordt vóór gebruik gecontroleerd met de openbare sleutel die in de app is ingebouwd en met de hashes in het manifest. Deze verzoeken halen alleen bestanden op; er worden geen document-, project- of accountgegevens geüpload, en de server ziet uw IP-adres en het tijdstip van het verzoek. Gebruikte hosts: onze updatebron www.aiworkdeck.com (het pad /update/desktop/) en GitHub Release-downloads op github.com (GitHub stuurt door naar een eigen host voor bestandsopslag om het bestand te leveren). De China-site probeert eerst onze updatebron en daarna GitHub; de internationale site probeert eerst GitHub en **valt, als GitHub niet bereikbaar is (bijvoorbeeld op een netwerk op het Chinese vasteland), terug op onze updatebron**, die dezelfde ondertekende bestanden levert. Clean builds gebruiken alleen de updatebron die in het installatieprogramma is vastgelegd, en geïsoleerde instanties (bijvoorbeeld met AWD_HOME ingesteld) controleren niet op updates."
         },
         {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayInbox,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.assistantContext,
+        },
+        {
           "type": "p",
           "text": "We may also disclose data where the law requires: complying with a binding order from a court or authority with jurisdiction over us, where necessary to protect the vital interests of any person, or where you have made the information public yourself. Where we are legally permitted to tell you about such a request, we will. In a merger, division or transfer of assets we would transfer personal data along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy."
         }

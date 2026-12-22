@@ -352,6 +352,18 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "**การตรวจหาอัปเดตของแอป** เมื่อเลือกเว็บไซต์แล้ว แอปเดสก์ท็อปจะดาวน์โหลดรายการอัปเดต (manifest) ที่มีลายเซ็นเป็นระยะ และเมื่อมีเวอร์ชันใหม่กว่า จะดาวน์โหลดแพ็กเกจอัปเดตหรือตัวติดตั้งที่ตรงกัน ทุกสิ่งที่ดาวน์โหลดจะได้รับการตรวจสอบด้วยกุญแจสาธารณะที่ฝังอยู่ในแอปและค่าแฮชในรายการอัปเดตก่อนใช้งาน คำขอเหล่านี้ใช้ดึงไฟล์เท่านั้น ไม่มีการอัปโหลดข้อมูลเอกสาร โครงการ หรือบัญชี และเซิร์ฟเวอร์จะเห็นที่อยู่ IP ของคุณและเวลาที่ส่งคำขอ โฮสต์ที่ใช้: แหล่งอัปเดตของเรา www.aiworkdeck.com (พาธ /update/desktop/) และการดาวน์โหลด GitHub Release บน github.com (GitHub จะเปลี่ยนเส้นทางไปยังโฮสต์จัดเก็บไฟล์ของตนเพื่อให้ดาวน์โหลด) เว็บไซต์จีนจะลองแหล่งอัปเดตของเราก่อนแล้วจึงลอง GitHub ส่วนเว็บไซต์สากลจะลอง GitHub ก่อน และ**หากเชื่อมต่อ GitHub ไม่ได้ (เช่น ในเครือข่ายจีนแผ่นดินใหญ่) จะเปลี่ยนไปใช้แหล่งอัปเดตของเรา** ซึ่งให้ไฟล์ที่มีลายเซ็นชุดเดียวกัน บิลด์แบบคลีน (clean build) ใช้เฉพาะแหล่งอัปเดตที่ระบุไว้ในตัวติดตั้ง และอินสแตนซ์ที่แยกไว้ (เช่น เมื่อตั้งค่า AWD_HOME) จะไม่ตรวจหาอัปเดต"
         },
         {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayInbox,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.assistantContext,
+        },
+        {
           "type": "p",
           "text": "We may also disclose information where the law requires: cooperating with judicial or administrative authorities, where necessary to protect the public interest or someone's vital interests, or where you have made the information public yourself. In a merger, division or transfer of assets we will transfer personal information along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy or seek your consent afresh."
         }

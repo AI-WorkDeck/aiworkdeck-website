@@ -352,6 +352,18 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "**Проверка обновлений приложения.** После выбора сайта настольное приложение периодически загружает подписанный манифест обновлений, а при наличии новой версии — соответствующий пакет обновления или установщик. Всё загруженное перед использованием проверяется по встроенному в приложение открытому ключу и хешам из манифеста. Эти запросы только получают файлы: данные документов, проектов и учётной записи не передаются, а сервер видит ваш IP-адрес и время запроса. Используемые хосты: наш источник обновлений www.aiworkdeck.com (путь /update/desktop/) и загрузки GitHub Release с github.com (для выдачи файла GitHub перенаправляет на собственный хост файлового хранилища). Китайский сайт сначала обращается к нашему источнику обновлений, затем к GitHub; международный сайт сначала обращается к GitHub и, **если GitHub недоступен (например, в сети материкового Китая), переключается на наш источник обновлений**, где размещены те же подписанные файлы. Чистые сборки (clean builds) используют только источник обновлений, заданный в установщике, а изолированные экземпляры (например, с заданной переменной AWD_HOME) не проверяют обновления."
         },
         {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayInbox,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.assistantContext,
+        },
+        {
           "type": "p",
           "text": "We may also disclose information where the law requires: cooperating with judicial or administrative authorities, where necessary to protect the public interest or someone's vital interests, or where you have made the information public yourself. In a merger, division or transfer of assets we will transfer personal information along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy or seek your consent afresh."
         }

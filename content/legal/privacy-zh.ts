@@ -318,6 +318,18 @@ export const privacyZh: LegalDocument = {
                 },
                 {
                     type: 'p',
+                    text: dictionary.mobileAssistantPrivacy.relayInbox,
+                },
+                {
+                    type: 'p',
+                    text: dictionary.mobileAssistantPrivacy.relayAssistants,
+                },
+                {
+                    type: 'p',
+                    text: dictionary.mobileAssistantPrivacy.assistantContext,
+                },
+                {
+                    type: 'p',
                     text: '此外，在下列法定情形下我们可能提供相关信息：依法配合司法机关或行政机关的调查取证；为维护公共利益或他人重大合法权益所必需；你自行公开或已合法公开的信息。发生业务合并、分立或资产转让时，我们会将个人信息一并转移，并在转移前告知你接收方的名称与联系方式；接收方须继续履行本政策的义务，否则我们会要求其重新取得你的同意。',
                 },
             ],

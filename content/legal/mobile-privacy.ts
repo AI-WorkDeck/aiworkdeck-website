@@ -75,6 +75,9 @@ export function mobilePrivacy(lang: Locale, dictionary: Dictionary): LegalDocume
                 { type: 'p', text: `文件和账户请求通过 HTTPS 传往你所选区域的服务。${C.mobileHosting} 阿里云提供基础设施与文件存储；适用的短信、邮件服务商为账户验证传送你请求的验证码或账户通知。服务商仅为提供这些服务处理必要信息。` },
                 { type: 'p', text: '收件桌面端必须与你的账户或授权项目对应。我们不公开你的现场资料，不出售个人信息，不将上述手机采集内容用于广告或模型训练；照片、录音与文件访问本身不会触发向 AI 模型提供商发送内容。' },
                 { type: 'p', text: '你在所在地以外选择服务区域时，账户和上传文件会传至该区域。国内、国际服务不是同一数据存储库。我们依适用法律处理必要的跨境手续，并在需要时另行取得同意；法律要求的披露、争议处理或企业重组中的转移将限于必要范围。' },
+                { type: 'p', text: assistant.relayInbox },
+                { type: 'p', text: assistant.relayAssistants },
+                { type: 'p', text: assistant.assistantContext },
             ] },
             { id: 'retention', title: '五、保存期限与删除范围', blocks: [
                 { type: 'table', head: ['信息', '保存与删除'], rows: [
@@ -147,6 +150,9 @@ export function mobilePrivacy(lang: Locale, dictionary: Dictionary): LegalDocume
                 { type: 'p', text: `Files and account requests use HTTPS to reach the region you select. ${C.mobileHosting} Alibaba Cloud provides hosting and file storage. Where used, SMS and email providers deliver verification or account messages you request, processing only the data needed for those services.` },
                 { type: 'p', text: 'Delivery is to a desktop associated with your account or authorised project. We do not publish your captures, sell personal data or use these mobile captures for advertising or model training. Capture and project-file access do not themselves send content to AI model providers.' },
                 { type: 'p', text: 'If you select a service region outside your location, your account requests and uploaded files are transferred there. The two regions are separate data stores. Applicable transfer requirements and any required separate consent still apply. Legally required disclosures, dispute handling and business transfers are limited to necessary information.' },
+                { type: 'p', text: assistant.relayInbox },
+                { type: 'p', text: assistant.relayAssistants },
+                { type: 'p', text: assistant.assistantContext },
             ] },
             { id: 'retention', title: '5. Retention and deletion', blocks: [
                 { type: 'table', head: ['Data', 'Retention and deletion'], rows: [

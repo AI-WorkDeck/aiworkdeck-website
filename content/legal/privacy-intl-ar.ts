@@ -346,6 +346,18 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "**التحقق من تحديثات التطبيق.** بعد اختيار الموقع، ينزّل تطبيق سطح المكتب بشكل دوري بيان تحديث موقّعًا، وعند توفر إصدار أحدث ينزّل حزمة التحديث أو برنامج التثبيت المطابق. ويُتحقق من كل ما يُنزَّل قبل استخدامه بواسطة المفتاح العام المضمّن في التطبيق وقيم التجزئة الواردة في البيان. تقتصر هذه الطلبات على جلب الملفات؛ فلا تُرفع أي بيانات للمستندات أو المشروعات أو الحساب، ويرى الخادم عنوان IP الخاص بك ووقت الطلب. المضيفات المستخدمة: مصدر التحديثات الخاص بنا www.aiworkdeck.com (المسار /update/desktop/) وتنزيلات GitHub Release على github.com (يعيد GitHub التوجيه إلى مضيف تخزين الملفات الخاص به لتقديم الملف). يحاول الموقع الصيني مصدر التحديثات الخاص بنا أولًا ثم GitHub؛ ويحاول الموقع الدولي GitHub أولًا، **وإذا تعذّر الوصول إلى GitHub (على سبيل المثال على شبكة في البر الرئيسي للصين) يلجأ إلى مصدر التحديثات الخاص بنا**، الذي يقدم الملفات الموقّعة نفسها. تستخدم الإصدارات النظيفة (clean builds) مصدر التحديثات المثبت في برنامج التثبيت فقط، ولا تتحقق النسخ المعزولة (على سبيل المثال عند تعيين AWD_HOME) من التحديثات."
         },
         {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayInbox,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+        },
+        {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.assistantContext,
+        },
+        {
           "type": "p",
           "text": "We may also disclose data where the law requires: complying with a binding order from a court or authority with jurisdiction over us, where necessary to protect the vital interests of any person, or where you have made the information public yourself. Where we are legally permitted to tell you about such a request, we will. In a merger, division or transfer of assets we would transfer personal data along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy."
         }
