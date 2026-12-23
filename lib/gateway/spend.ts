@@ -123,9 +123,16 @@ export interface ChargeResult {
  *
  * 余额不足时扣到 0 而不是抛错：服务已经交付了，回滚改变不了「我们已经付给上游」
  * 这个事实，把它变成 500 只会让用户重试、我们再付一次。
+ *
+ * record 与扣款在同一个事务里执行，用来记下「这个编号已完成」和结果：要么都有，要么都没有，
+ * 中途退出或 record 抛错时一分不扣。
  */
-export function chargeAfterSuccess(input: ChargeInput): ChargeResult {
-    if (creditsFor(input.pricing, input.actualUnits) <= 0) return { ledgerId: null, chargedCents: 0, shortfallCents: 0 };
+export function chargeAfterSuccess(input: ChargeInput, record?: (charge: ChargeResult) => void): ChargeResult {
+    if (creditsFor(input.pricing, input.actualUnits) <= 0) {
+        const free: ChargeResult = { ledgerId: null, chargedCents: 0, shortfallCents: 0 };
+        record?.(free);
+        return free;
+    }
 
     const result = withTransaction((d) => {
         const { owedCents, exact, meta } = owedFor(d, input.userId, input.pricing, input.actualUnits);
@@ -162,7 +169,9 @@ export function chargeAfterSuccess(input: ChargeInput): ChargeResult {
                 taskId: input.taskId,
             });
         }
-        return { ledgerId: entry?.id ?? null, chargedCents: takeCents, shortfallCents: owedCents - takeCents, ...(exact !== undefined ? { exactCents: exact } : {}) };
+        const charge: ChargeResult = { ledgerId: entry?.id ?? null, chargedCents: takeCents, shortfallCents: owedCents - takeCents, ...(exact !== undefined ? { exactCents: exact } : {}) };
+        record?.(charge);
+        return charge;
     });
 
     resyncAiQuota(input.userId);
@@ -344,6 +353,23 @@ export function holdMeta(hold: HoldRow): Record<string, unknown> {
 export function findHold(taskId: string, d: Database.Database = getDb()): HoldRow | null {
     const row = d.prepare('SELECT * FROM gateway_hold WHERE taskId = ?').get(taskId) as HoldRow | undefined;
     return row ?? null;
+}
+
+/** 同一个请求编号还占着的那笔预扣（建预扣时把编号写进 meta.requestKey）。重试接手时沿用它，不另占一笔。 */
+export function findHoldByRequest(userId: string, requestKey: string): HoldRow | null {
+    const row = getDb().prepare(`SELECT * FROM gateway_hold WHERE userId = ? AND status = 'held' AND json_valid(meta) AND json_extract(meta, '$.requestKey') = ?`)
+        .get(userId, requestKey) as HoldRow | undefined;
+    return row ?? null;
+}
+
+/** 更新预扣上的状态，并把到期时间从现在重新算起。 */
+export function updateHold(taskId: string, patch: Record<string, unknown>, nowMs = Date.now()): void {
+    withTransaction((d) => {
+        const hold = findHold(taskId, d);
+        if (!hold) return;
+        d.prepare('UPDATE gateway_hold SET meta = ?, holdExpiresAt = ? WHERE taskId = ?')
+            .run(JSON.stringify({ ...holdMeta(hold), ...patch }), new Date(nowMs + getThresholds().holdTtlMinutes * 60_000).toISOString(), taskId);
+    });
 }
 
 export interface OpenHoldInput {

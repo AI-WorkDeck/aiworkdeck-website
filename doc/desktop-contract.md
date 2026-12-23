@@ -458,7 +458,10 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 { "ok": true, "data": { }, "billing": { "service": "search", "op": "web", "units": 1, "unit": "call", "chargedCents": 30 } }
 ```
 
-重复请求（同一 `Idempotency-Key` 且上次已完成）回放原响应，并带响应头 `x-gateway-replay: 1`。
+重复请求（同一 `Idempotency-Key` 且上次已完成）回放原响应，并带响应头 `x-gateway-replay: 1`。余额用完或服务已关闭时也一样回放，只有新的一次才查余额与开关。
+处理超过 15 分钟的请求可能被回收，之后它不能再扣费：同一个键已有结果就回放那份结果；重试正在处理时回 `409 in_flight`；
+都没有时回 `502 upstream_failed`，带 `reason: "attempt_expired"`，没有扣费，可以用同一个键重试。
+语音转写提交用同一个键重试时，沿用原来那笔预扣和任务号，不会另占一笔。
 返回内容（`data`）只保留到重试所需的时间（`lib/gateway/idempotency.ts` 的 `RESPONSE_KEEP_MINUTES`），过后清空，`billing` 一直保留。
 清空后同一个键再来回 `400 bad_request`，带 `reason: "result_expired"`，不重扣、不重调上游；要重做就换新键。
 语音转写与跨设备传输的响应没有 `data`，不受影响。

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
+import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
+import { withTransaction } from '@/lib/db';
 import { findUserById } from '@/lib/users';
 import { getSpendableBalance, InsufficientCreditsError } from '@/lib/credits';
 import { requireEnabledPricing, creditsFor, exactCreditsFor, assertUnitsWithinCap } from '@/lib/gateway/pricing';
@@ -124,22 +126,27 @@ export async function POST(request: NextRequest) {
             const credits = creditsFor(row, units);
 
             // 占键在计价之后、真扣钱之前——前面任何一条拒绝都不该留下一行 in_flight。
-            const claimed = idem.claim(user.id, idempotencyKey, 'transfer', 'charge');
+            const lang = resolveRequestLocale(request);
+            const claimed = idem.claim(user.id, idempotencyKey, 'transfer', 'charge', undefined, lang);
             if (claimed.kind === 'replay') {
                 return NextResponse.json(claimed.response);
             }
 
             const exact = row.exactPrice ? exactCreditsFor(row, units) : undefined;
-            let ledgerId: number, charged = credits, exactCents = exact ? toNumber(exact) : undefined;
             try {
-                const entry = chargeTransfer({ userId: user.id, bytes, credits, exact, refId, idempotencyKey });
-                ledgerId = entry.id;
-                // 精确计价时这一次随手扣走的整分，可能为 0；退款认 ledgerId，不认这个数
-                charged = Number(entry.meta?.billedCents ?? credits);
-                // 找回的旧扣款以它自己记的为准
-                if (entry.meta?.chargeExact) exactCents = Number(entry.meta.chargeExact);
+                // 扣款与记结果同一个事务：结果写不进去、或这一次已经不作数，扣款一起撤销，不靠事后退款
+                const response = withTransaction(() => {
+                    const entry = chargeTransfer({ userId: user.id, bytes, credits, exact, refId, idempotencyKey });
+                    // 精确计价时这一次随手扣走的整分，可能为 0；退款认 ledgerId，不认这个数。找回的旧扣款以它自己记的为准
+                    const exactCents = entry.meta?.chargeExact ? Number(entry.meta.chargeExact) : exact ? toNumber(exact) : undefined;
+                    const done = { ok: true, credits: Number(entry.meta?.billedCents ?? credits), ledgerId: entry.id, ...(exactCents !== undefined ? { exactCents } : {}) };
+                    if (!idem.markDone(user.id, idempotencyKey, claimed.attempt, done, entry.id)) throw new idem.SupersededError();
+                    return done;
+                });
+                idem.clearSomeExpired();
+                return NextResponse.json(response);
             } catch (e) {
-                idem.fail(user.id, idempotencyKey);
+                try { idem.fail(user.id, idempotencyKey, claimed.attempt); } catch { /* 库仍写不进去：留在处理中，由回收任务放开 */ }
                 if (e instanceof InsufficientCreditsError) {
                     return NextResponse.json(
                         {
@@ -150,22 +157,18 @@ export async function POST(request: NextRequest) {
                         { status: 409 }
                     );
                 }
-                throw e;
+                try {
+                    return NextResponse.json(idem.resultInstead(user.id, idempotencyKey, e, lang).response);
+                } catch (reason) {
+                    if (isGatewayError(reason)) throw reason;
+                    // 没扣成。云后端按 UNAVAILABLE 处理，会带同一个编号再来
+                    console.error('[transfer] charge not recorded', reason instanceof Error ? reason.message : 'error');
+                    return NextResponse.json(
+                        { error: 'upstream_failed', message: pickLangText(lang, '记账暂时不可用，请稍后重试', 'Billing is temporarily unavailable. Please try again later') },
+                        { status: 502 }
+                    );
+                }
             }
-
-            const response = { ok: true, credits: charged, ledgerId, ...(exactCents !== undefined ? { exactCents } : {}) };
-            try {
-                idem.complete(user.id, idempotencyKey, response, ledgerId);
-            } catch {
-                // 与网关正路由同款兜底：幂等结果写不进去 = 云后端重试会被再扣一次，
-                // 不如把已扣的钱退回去并让本次失败（云后端按 UNAVAILABLE 处理）。
-                refundTransfer({ userId: user.id, spendLedgerId: ledgerId });
-                return NextResponse.json(
-                    { error: 'upstream_failed', message: '记账暂时不可用，请稍后重试' },
-                    { status: 502 }
-                );
-            }
-            return NextResponse.json(response);
         }
 
         if (action === 'refund') {
