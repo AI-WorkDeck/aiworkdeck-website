@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { randomUUID } from 'crypto';
-import { classifyUpstreamError } from './proxy';
+import { classifyUpstreamError, receiptKeeper } from './proxy';
 import { bailianConfig, platformProvider } from './config';
-import { retireOpenRouter, authorizeCostCny, reserveCostCny, submitted, pending, settleCostCny, release, turnTagFrom } from './billing';
+import { retireOpenRouter, authorizeCostCny, reserveCostCny, submitted, pending, turnTagFrom } from './billing';
 import { trialBlockReason } from '../trial';
 import { bqtLinkedLawyer } from '../bqt-member';
 import { IMAGE_MODEL, imagePrices, maximumImageCost, imageUsageCost } from './images-billing';
@@ -78,17 +78,18 @@ export async function imageCompletion(userId:string,request:Request,raw:Obj,fetc
   await authorizeCostCny(userId,id,maximumImageCost(prices,input.inputCount),IMAGE_MODEL);
   reserveCostCny(userId,id,input.body,IMAGE_MODEL,maximumImageCost(prices,input.inputCount),{...prices,inputCount:input.inputCount},false,turnTagFrom(request));
   submitted(userId,id);
+  const keeper=receiptKeeper(userId,id,usage=>imageUsageCost(prices,usage,input.inputCount));
   let upstream:Response;
   try{upstream=await fetcher(`${new URL(config.baseUrl).origin}/api/v1/services/aigc/multimodal-generation/generation`,{method:'POST',headers:{Authorization:`Bearer ${config.apiKey}`,'Content-Type':'application/json'},body:JSON.stringify(input.body),signal:AbortSignal.timeout(600_000),redirect:'error'});}
   catch{pending(userId,id);throw new Error('upstream_failed');}
-  if(!upstream.ok){const failure=await classifyUpstreamError(upstream);if([400,401,402,403,404,413,422,429].includes(upstream.status))release(userId,id,true);else pending(userId,id);throw failure;}
+  if(!upstream.ok){const failure=await classifyUpstreamError(upstream,keeper.receipt);keeper.reject([400,401,402,403,404,413,422,429].includes(upstream.status));throw failure;}
   let result:Obj;
   try{
     result=JSON.parse((await readLimited(upstream,1_000_000)).toString('utf8'));
+    if(result.usage)keeper.receipt({...result.usage,request_id:result.request_id});
     if(result.code||result.error)throw new Error('usage_pending');
-    const cost=imageUsageCost(prices,result.usage,input.inputCount);
-    if(settleCostCny(userId,id,cost,{...result.usage,request_id:result.request_id}).state!=='settled')throw new Error('usage_pending');
-  }catch{pending(userId,id);throw new Error('usage_pending');}
+    if(keeper.conclude(true).state!=='settled')throw new Error('usage_pending');
+  }catch{keeper.fail();throw new Error('usage_pending');}
   const choices=result.output?.choices,parts=choices?.[0]?.message?.content;
   if(!Array.isArray(choices)||choices.length!==1||!Array.isArray(parts)||parts.length!==1)throw new Error('upstream_failed');
   const url=validatedResultUrl(parts[0]?.image);
