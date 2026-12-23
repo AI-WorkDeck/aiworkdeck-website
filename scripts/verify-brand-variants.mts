@@ -82,6 +82,17 @@ const CASES: Record<string, Case> = {
       }
     }
   } },
+  'one site, admin tools for the other': { base: 'onesite', site: 'cn', async check() {
+    process.env.AWD_ADMIN_TOKEN = 'offline-admin-token-0123456789'; process.env.AWD_ADMIN_RELAY_TOKEN = 'offline-relay-token-0123456789'; process.env.AWD_TRANSPARENCY_SYNC_TOKEN = 'offline-sync-token-0123456789';
+    process.chdir(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-admin-')));
+    const { collectAutoFigures, remoteOrigin } = await import('@/lib/transparency-auto');
+    assert.equal(remoteOrigin(), undefined);
+    assert.equal((await collectAutoFigures('2026H1', { includeRemote: true, skipDownloads: true })).remote.ok, false);
+    const { NextRequest } = await import('next/server');
+    const { relayAdmin } = await import('@/lib/admin-relay');
+    const res = await relayAdmin(new NextRequest('https://www.solodesk.example/api/admin/sites/intl/admin/overview', { headers: { cookie: `awd_admin=${process.env.AWD_ADMIN_TOKEN}` } }), 'intl', ['admin', 'overview']);
+    assert.equal(res.status, 400);
+  } },
   'one site with our marketing pages': { base: 'onesite', site: 'cn', change: marketing, async check() {
     const text = await (await (await import('@/app/llms.txt/route')).GET()).text();
     assert.match(text, /www\.solodesk\.example/); assert.doesNotMatch(text, /Two independent deployments|undefined/);

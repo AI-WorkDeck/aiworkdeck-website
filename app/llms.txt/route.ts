@@ -1,7 +1,7 @@
-import { siteConfig, siteConfigOf } from '@/lib/site-config';
+import { offeredBase, siteConfig, siteConfigOf } from '@/lib/site-config';
 import { listSkills } from '@/lib/skills-store';
 import { LICENSE_URL, REPO_URL } from '@/lib/structured-data';
-import { MARKETING } from '@/lib/features';
+import { MARKETING, OPEN_SOURCE_CARDS } from '@/lib/features';
 import { brandName } from '@/lib/brand';
 import { brandCopy } from '@/lib/brand-copy';
 
@@ -21,6 +21,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
     const o = siteConfig.origin;
+    const en = `${o}/${offeredBase('en')}`;
     const skills = listSkills({ sort: 'popular' });
 
     const name = brandName('en');
@@ -29,11 +30,11 @@ export async function GET() {
 
 ${copy.lead}
 
-- Home: ${o}/en
-- Download: ${o}/en/start
-- Marketplace: ${o}/en/marketplace
-- Privacy policy: ${o}/en/legal/privacy
-- Terms of service: ${o}/en/legal/terms
+- Home: ${en}
+- Download: ${en}/start
+- Marketplace: ${en}/marketplace
+- Privacy policy: ${en}/legal/privacy
+- Terms of service: ${en}/legal/terms
 ` : `# ${name}
 
 ${name} is an open-source, local-first legal AI workspace for lawyers and
@@ -45,7 +46,7 @@ and storage paths, explained in the Community Edition FAQ.
 
 ## Facts
 
-- Open source under the GNU AGPL-3.0 (${LICENSE_URL}). Source: ${REPO_URL}
+- Open source under the GNU AGPL-3.0 (${LICENSE_URL}).${REPO_URL && ` Source: ${REPO_URL}`}
 - Desktop application for Windows and macOS. The document engine is LibreOffice-based.
 - Local-first: files are edited on the user's own machine.
 - Office integration: add-ins for Microsoft Word and (China site) WPS Office.
@@ -59,36 +60,35 @@ and storage paths, explained in the Community Edition FAQ.
   fixed costs are fronted by the project's founder up front, not billed to users; if the
   20% leaves a surplus after channel fees and costs, it is amortized against that
   outlay first, and anything left over is donated to a national charity. No
-  subscription and no per-seat fee. Accounts and usage are published twice a year at
-  ${o}/en/transparency. A commercial license is available for organizations that need
+  subscription and no per-seat fee.${OPEN_SOURCE_CARDS ? ` Accounts and usage are published twice a year at
+  ${en}/transparency.` : ''} A commercial license is available for organizations that need
   to be free of AGPL obligations.
 - Made by a practising lawyer in Beijing, China.
-- Two independent deployments with separate accounts and billing:
+${siteConfig.otherSite ? `- Two independent deployments with separate accounts and billing:
   ${siteConfigOf('cn').host} (China, CNY) and ${siteConfigOf('intl').host} (international, USD).
-
+` : ''}
 ## Key pages
 
-- Home: ${o}/en
-- Get started / download: ${o}/en/start
-- Community Edition FAQ: storage, memory, AI privacy and pricing: ${o}/en/faq
-- Marketplace (Skills): ${o}/en/marketplace
-- Marketplace (plugins): ${o}/en/marketplace/plugins
-- Plugin development guide: ${o}/en/plugins/develop
-- Skill charts: ${o}/en/skills/charts
-- Articles (published write-ups): ${o}/zh/articles
-- Releases and update mechanism: ${o}/en/updates
-- Membership tiers: ${o}/en/membership
-- Community: ${o}/en/community
-- Privacy policy: ${o}/en/legal/privacy
-- Terms of service: ${o}/en/legal/terms
-- Chinese edition of every page above: replace /en/ with /zh/
-
+- Home: ${en}
+- Get started / download: ${en}/start
+- Community Edition FAQ: storage, memory, AI privacy and pricing: ${en}/faq
+- Marketplace (Skills): ${en}/marketplace
+- Marketplace (plugins): ${en}/marketplace/plugins
+- Plugin development guide: ${en}/plugins/develop
+- Skill charts: ${en}/skills/charts
+- Articles (published write-ups): ${o}/${offeredBase('zh')}/articles
+- Releases and update mechanism: ${en}/updates
+- Membership tiers: ${en}/membership
+- Community: ${en}/community
+- Privacy policy: ${en}/legal/privacy
+- Terms of service: ${en}/legal/terms
+${offeredBase('en') === 'en' && offeredBase('zh') === 'zh' ? '- Chinese edition of every page above: replace /en/ with /zh/\n' : ''}
 ## Skills
 
 Skills are packaged prompts that run inside the desktop app on the user's own
 documents. Currently published (${skills.length}):
 
-${skills.map(s => `- ${s.name}: ${o}/en/skills/${s.id}`).join('\n')}
+${skills.map(s => `- ${s.name}: ${en}/skills/${s.id}`).join('\n')}
 `;
 
     return new Response(body, {

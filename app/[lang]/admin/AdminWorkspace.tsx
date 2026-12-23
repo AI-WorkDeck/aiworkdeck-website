@@ -39,8 +39,11 @@ export function AdminWorkspace({ initialTab, initialCircleSite, sitesOnly = fals
     /** 只有站点切换（如使用统计子页），不出包晴天/Circle 标签。 */
     sitesOnly?: boolean;
 }) {
-    const [tab, setTab] = useState(initialTab);
-    const [circleSite, setCircleSite] = useState(initialCircleSite);
+    const oneSite = !siteConfig.otherSite;
+    const tabs = (sitesOnly ? (['cn', 'intl'] as AdminTab[]) : ADMIN_TABS).filter(id => !oneSite || id === SITE_ID || id === 'circle');
+    // The address may name a site that the brand does not have.
+    const [tab, setTab] = useState(tabs.includes(initialTab) ? initialTab : SITE_ID);
+    const [circleSite, setCircleSite] = useState(oneSite ? SITE_ID : initialCircleSite);
     const site: SiteId = tab === 'bqt' ? 'cn' : tab === 'circle' ? circleSite : tab;
     const client = useMemo(() => siteClient(site, copy, lang), [site, copy, lang]);
     function writeUrl(nextTab: AdminTab, nextCircleSite: SiteId) {
@@ -68,12 +71,10 @@ export function AdminWorkspace({ initialTab, initialCircleSite, sitesOnly = fals
         : tab === 'circle'
             ? copy.circleNotice.replace('{site}', copy[site])
             : copy.notice.replace('{site}', copy[site]).replace('{currency}', client.config.currency);
-    const oneSite = !siteConfig.otherSite;
-    const tabs = sitesOnly ? (['cn', 'intl'] as const) : ADMIN_TABS;
     return <>
         <section className="mb-8 rounded-xl border border-neutral-gray-light bg-white/80 p-4" aria-label={copy.manage}>
             <div className="flex flex-wrap gap-2" role="tablist" aria-label={copy.choose}>
-                {tabs.filter(id => !oneSite || id === SITE_ID || id === 'circle').map(id => <button key={id} type="button" role="tab" aria-selected={tab === id}
+                {tabs.map(id => <button key={id} type="button" role="tab" aria-selected={tab === id}
                     className={TAB_CLASS(tab === id)} onClick={() => select(id)}>{copy[id]}</button>)}
             </div>
             {tab === 'circle' && !oneSite && (
