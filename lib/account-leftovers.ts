@@ -238,7 +238,11 @@ export function leftoverFiles(account: ClosedAccount, apply: boolean): LeftoverC
   const { attempt, finish } = collecting();
   attempt(() => { if (apply) withTransaction(() => runFiles(account, true, out)); else runFiles(account, false, out); });
   // 大目录与独立账本不占数据库锁
-  attempt(() => { removeFile(removedDraftsDir(account), apply); });
+  // 挪过来还没删掉的也要数：只剩它时，补清脚本才不会以为没事可做
+  attempt(() => {
+    const waiting = removeFile(removedDraftsDir(account), apply);
+    if (waiting) out.push({ place: 'pack-submissions/.closed/', action: 'delete', rows: waiting });
+  });
   attempt(() => {
     const purchases = sandboxPurchases(account.id, apply);
     if (purchases) out.push({ place: 'appstore-sandbox.sqlite', action: 'delete', rows: purchases });

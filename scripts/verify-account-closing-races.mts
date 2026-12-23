@@ -7,6 +7,8 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { Readable } from 'node:stream';
 
 assert.ok(!fs.existsSync('package.json'), 'Run in an isolated directory');
@@ -102,6 +104,31 @@ await check('草稿：注销时正在受理的那份随后失败，不删别人�
     try { r = await finalizePack(token, { authorId: a }); } finally { fs.createReadStream = open; }
     assert.equal(r.error, 'sha256_mismatch');
     assert.equal(fs.readFileSync(`${dirOf('taken')}/a.tar.gz`, 'utf8'), 'NEW');
+});
+
+await check('草稿：补清脚本第一次删目录失败，再跑时仍列得出来，并真的删掉', async () => {
+    const a = add('draft-past');
+    assert.ok('deletedAt' in await deleteAccount(a));
+    // 以前注销的账户：行已匿名、没有收尾记录，只剩一份草稿。里面有个不可写的子目录，系统会真的拒绝删除
+    writeJson('pack-drafts.json', [...readJson('pack-drafts.json'), { id: 'left-over', version: '1.0.0', authorId: a, createdAt: '2020-01-01T00:00:00.000Z' }]);
+    fs.mkdirSync(`${dirOf('left-over')}/locked`, { recursive: true });
+    fs.writeFileSync(`${dirOf('left-over')}/locked/private.txt`, 'PRIVATE');
+    fs.chmodSync(`${dirOf('left-over')}/locked`, 0o555);
+    const repo = path.join(import.meta.dirname, '..');
+    const run = (...args: string[]) => { const r = spawnSync(path.join(repo, 'node_modules', '.bin', 'tsx'), ['--tsconfig', path.join(repo, 'tsconfig.json'), path.join(repo, 'scripts', 'clean-closed-accounts.mts'), '--site', SITE_ID, ...args], { encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr }; };
+    const locked = () => files('data/pack-submissions').filter(f => f.endsWith('private.txt'));
+    const first = run('--apply');
+    assert.notEqual(first.code, 0, '没删成要报错');
+    assert.equal(locked().length, 1);
+    assert.ok(!readJson('pack-drafts.json').some((d: { id: string }) => d.id === 'left-over'), '清单已经改了，只剩待删目录');
+    fs.chmodSync(`data/pack-submissions/${path.dirname(locked()[0])}`, 0o755);
+    const listed = run();
+    assert.match(listed.out, /pack-submissions\/\.closed\/\s+\S+\s+1\b/, listed.out);
+    assert.equal(locked().length, 1, '只列出时不删');
+    const second = run('--apply');
+    assert.equal(second.code, 0, second.out);
+    assert.deepEqual(locked(), []);
+    assert.match(run().out, /没有需要处理的行/);
 });
 
 // ---- 2. 读不到不等于没有 ----
