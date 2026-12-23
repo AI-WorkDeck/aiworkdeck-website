@@ -2313,7 +2313,7 @@
       },
       "refund": {
         "q": "Apa kebijakan pengembalian dana?",
-        "a": "Pengembalian dana mengikuti perjanjian pembelian. Untuk mengajukannya, kirim email ke hi@aiworkdeck.com."
+        "a": "Pengembalian dana mengikuti perjanjian pembelian. Untuk mengajukannya, kirim email ke {email}."
       },
       "regions": {
         "q": "Situs daratan vs internasional?",

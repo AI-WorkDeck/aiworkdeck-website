@@ -2357,7 +2357,7 @@
       },
       "refund": {
         "q": "Qual é a política de reembolso?",
-        "a": "Os reembolsos seguem o contrato de compra. Para solicitar um, envie um e-mail para hi@aiworkdeck.com."
+        "a": "Os reembolsos seguem o contrato de compra. Para solicitar um, envie um e-mail para {email}."
       },
       "regions": {
         "q": "Site da China continental vs. internacional?",

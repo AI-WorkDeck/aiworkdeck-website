@@ -2313,7 +2313,7 @@
       },
       "refund": {
         "q": "İade politikası nedir?",
-        "a": "İadeler satın alma sözleşmesine göre yapılır. İade talebi için hi@aiworkdeck.com adresine e-posta gönderin."
+        "a": "İadeler satın alma sözleşmesine göre yapılır. İade talebi için {email} adresine e-posta gönderin."
       },
       "regions": {
         "q": "Ana kapsam mı yoksa uluslararası site mi?",

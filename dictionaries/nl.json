@@ -2346,7 +2346,7 @@
       },
       "refund": {
         "q": "Wat is het restitutiebeleid?",
-        "a": "Terugbetalingen volgen de koopovereenkomst. Mail hi@aiworkdeck.com om er een aan te vragen."
+        "a": "Terugbetalingen volgen de koopovereenkomst. Mail {email} om er een aan te vragen."
       },
       "regions": {
         "q": "Mainland versus internationale site?",

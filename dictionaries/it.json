@@ -2349,7 +2349,7 @@
       },
       "refund": {
         "q": "Qual è la politica di rimborso?",
-        "a": "I rimborsi seguono il contratto di acquisto. Per richiederne uno, scrivi a hi@aiworkdeck.com."
+        "a": "I rimborsi seguono il contratto di acquisto. Per richiederne uno, scrivi a {email}."
       },
       "regions": {
         "q": "Sito mainland o internazionale?",

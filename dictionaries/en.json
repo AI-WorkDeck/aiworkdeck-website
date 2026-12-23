@@ -2346,7 +2346,7 @@
       },
       "refund": {
         "q": "What is the refund policy?",
-        "a": "Refunds follow the purchase agreement. To ask for one, email hi@aiworkdeck.com."
+        "a": "Refunds follow the purchase agreement. To ask for one, email {email}."
       },
       "regions": {
         "q": "Mainland vs international site?",

@@ -2346,7 +2346,7 @@
       },
       "refund": {
         "q": "Wie ist die Rückerstattungsrichtlinie?",
-        "a": "Erstattungen richten sich nach dem Kaufvertrag. Für eine Erstattung schreiben Sie an hi@aiworkdeck.com."
+        "a": "Erstattungen richten sich nach dem Kaufvertrag. Für eine Erstattung schreiben Sie an {email}."
       },
       "regions": {
         "q": "Festland- vs. internationale Website?",

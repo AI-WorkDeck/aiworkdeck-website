@@ -2357,7 +2357,7 @@
       },
       "refund": {
         "q": "Quelle est la politique de remboursement ?",
-        "a": "Les remboursements suivent le contrat d'achat. Pour en demander un, écrivez à hi@aiworkdeck.com."
+        "a": "Les remboursements suivent le contrat d'achat. Pour en demander un, écrivez à {email}."
       },
       "regions": {
         "q": "Site continental ou international ?",

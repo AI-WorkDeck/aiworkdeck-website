@@ -2313,7 +2313,7 @@
       },
       "refund": {
         "q": "Apakah polisi bayaran balik?",
-        "a": "Bayaran balik mengikut perjanjian pembelian. Untuk memohon, e-mel hi@aiworkdeck.com."
+        "a": "Bayaran balik mengikut perjanjian pembelian. Untuk memohon, e-mel {email}."
       },
       "regions": {
         "q": "Laman tanah besar vs antarabangsa?",

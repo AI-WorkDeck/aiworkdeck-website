@@ -2313,7 +2313,7 @@
       },
       "refund": {
         "q": "Chính sách hoàn tiền là gì?",
-        "a": "Hoàn tiền theo thỏa thuận mua hàng. Để yêu cầu hoàn tiền, hãy gửi email tới hi@aiworkdeck.com."
+        "a": "Hoàn tiền theo thỏa thuận mua hàng. Để yêu cầu hoàn tiền, hãy gửi email tới {email}."
       },
       "regions": {
         "q": "Trang phiên bản nội địa hay quốc tế?",
