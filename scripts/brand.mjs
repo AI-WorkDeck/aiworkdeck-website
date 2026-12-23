@@ -59,6 +59,8 @@ write('brand.generated.json', {
   name: pick(brand.name, 'full', 'short', 'ascii'),
   // The product name in the languages where it differs.
   names: Object.fromEntries(LOCALES.map((l) => [l.website, brand.name.locales[l.code]?.full]).filter(([, name]) => name && name !== brand.name.full)),
+  // Optional line next to the name in the header, in the languages that have one.
+  secondLines: Object.fromEntries(LOCALES.map((l) => [l.website, brand.name.locales[l.code]?.secondLine]).filter(([, line]) => line)),
   locales: LOCALES.filter((l) => brand.features.locales.includes(l.code)).map((l) => l.website),
   company: pick(brand.company, 'legalName', 'shortName', 'registrationNo', 'registrationLabel', 'registeredAddress', 'incorporatedOn', 'registrationAuthority', 'legalRepresentative'),
   sites: { default: brand.sites.default, cn: site(brand.sites.cn), intl: site(brand.sites.intl) },

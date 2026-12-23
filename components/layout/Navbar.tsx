@@ -20,7 +20,7 @@ import { SupportDialog } from '@/components/SupportDialog';
 import { GithubStarCount } from '@/components/layout/GithubStarCount';
 import { NavAuth } from '@/components/layout/NavAuth';
 import { REPO_URL } from '@/lib/structured-data';
-import { brandName } from '@/lib/brand';
+import { brand, brandName } from '@/lib/brand';
 import { DONATIONS, offeredLinks, OPEN_SOURCE_CARDS } from '@/lib/features';
 
 // Donations use the configured payment channel and do not require an account.
@@ -81,7 +81,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
     const nav = dict.common.nav;
     const pickerLabels = LOCALE_PICKER_LABELS[lang];
     const currentMeta = LOCALE_META[lang];
-    const communityLabel = nav.communityEdition;
+    const besideName = brand.secondLines[lang] ?? nav.communityEdition;
 
     useEffect(() => {
         setCookieMode(readLangCookie());
@@ -222,7 +222,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                     <img src="/brand/logo.png" alt={brandName(lang)} className="max-h-7 w-auto max-w-full" />
                 </Link>
                 <span className={cn("max-w-20 shrink-0 border-s border-king-forest/15 ps-3 text-xs font-medium text-king-forest min-[360px]:max-w-none", showSupport && "hidden lg:block")}>
-                    {communityLabel}
+                    {besideName}
                 </span>
 
                 <nav aria-label={nav.mainNavAria} className="ms-auto hidden items-center gap-1 xl:flex">

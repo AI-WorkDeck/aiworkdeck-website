@@ -30,6 +30,8 @@ export interface Brand {
   name: { full: string; short: string; ascii: string };
   /** The product name in the languages where it differs from name.full; by URL code. */
   names: Record<string, string | undefined>;
+  /** Optional line next to the name in the header; by URL code. */
+  secondLines: Record<string, string | undefined>;
   company: {
     legalName: ZhEn;
     shortName: ZhEn;
