@@ -79,7 +79,7 @@ function carryOf(db: Database.Database, userId: string, payer: AiPayer): Dec {
  * Add one exact charge to the account and return the whole cents due now. The rest is stored.
  * Never more than ceilCents(exact), so a hold or limit that covers the call also covers what is taken.
  * The whole cent is paid by the source of the call that completes it, which is never charged more than its own call
- * rounded up. Remainders of several old keys (>= 1 cent together) therefore drain over the next calls.
+ * rounded up. Remainders of several old keys (>= 1 cent together) drain with later fractional calls.
  */
 export function addAiCharge(db: Database.Database, userId: string, exact: Dec, payer: AiPayer = 'wallet'): number {
   if (!db.inTransaction) throw new Error('addAiCharge must run inside withTransaction');

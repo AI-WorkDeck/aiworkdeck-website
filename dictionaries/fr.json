@@ -918,7 +918,7 @@
       "progressReasoning": "Réflexion approfondie — {chars} caractères de raisonnement, {seconds} s écoulées",
       "modelLabel": "Modèle",
       "deepHint": "Les modèles de réflexion approfondie sont plus lents mais plus minutieux — merci de patienter",
-      "billingCharged": "Cette exécution a coûté environ {amount}, payés avec votre solde",
+      "billingCharged": "Cette exécution a coûté environ {amount}, couverts par votre solde",
       "billingOnHouse": "Cette exécution a coûté {amount} — solde insuffisant, offerte cette fois",
       "billingBalance": "Solde {balance}"
     },
@@ -954,7 +954,7 @@
         "publishHint": "La publication la liste sur la Marketplace."
       },
       "billing": {
-        "charged": "Ce tour a coûté environ {amount}, payés avec votre solde",
+        "charged": "Ce tour a coûté environ {amount}, couverts par votre solde",
         "onHouse": "Ce tour a coûté {amount} — solde insuffisant, offert cette fois"
       },
       "balanceLine": "Solde {balance} · La génération est facturée au coût réel, les crédits d'inscription sont utilisés en premier",
