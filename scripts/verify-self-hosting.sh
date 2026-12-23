@@ -27,7 +27,8 @@ ok http://127.0.0.1:3000/zh/start
 # --- Behind nginx
 sudo apt-get install -y -qq nginx > /dev/null
 block nginx proxy_pass | sed -e 's|# ssl_certificate and ssl_certificate_key|ssl_certificate /tmp/site.crt; ssl_certificate_key /tmp/site.key;|' -e "s|www.example.com|$site $files|" | sudo tee /etc/nginx/sites-enabled/default > /dev/null
-sudo nginx -t && sudo systemctl restart nginx
+sudo nginx -t
+sudo systemctl restart nginx || { sudo journalctl -u nginx --no-pager -n 40; sudo tail -20 /var/log/nginx/error.log; sudo ss -ltnp; exit 1; }
 ok https://$site/zh/start
 [ "$(curl -s -o /dev/null -w '%{http_code}' https://$site/api/internal/x)" = 404 ]
 where=$(curl -s -o /dev/null -w '%{redirect_url}' https://$site/)
