@@ -409,11 +409,7 @@ export async function confirmGooglePlayPurchase(params: {
     return { ok: false, status: 400, error: 'transaction_invalid' };
   }
 
-  const faceValue = googleplayFaceValue(settleCurrency, productId);
-  if (faceValue === null || faceValue !== order.amount) {
-    console.error(`[googleplay confirm] catalog mismatch ${order.outTradeNo}: ${productId} (${settleCurrency})`);
-    return { ok: false, status: 400, error: 'transaction_invalid' };
-  }
+  // The product and its amount were checked against the catalog when the order was made; the order keeps that amount.
 
   const transactionId = googleplayTransactionIdFrom(purchase.orderId, purchaseToken);
   const owner = findOrderByTransactionId('googleplay', transactionId);
@@ -450,7 +446,7 @@ export async function confirmGooglePlayPurchase(params: {
       channel: 'googleplay',
       outTradeNo: order.outTradeNo,
       paid: true,
-      amountMinor: faceValue,
+      amountMinor: order.amount,
       currency: settleCurrency,
       transactionId,
       payerRef: appAccountToken,

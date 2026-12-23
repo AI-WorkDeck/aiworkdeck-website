@@ -157,6 +157,7 @@ export interface PluginSubFulfillResult {
   periodEnd?: string;
 }
 
+/** The price was checked when the order was made; the order keeps it (see fulfillProPayment). */
 export function fulfillPluginSubscription(
   db: Database.Database,
   order: Order,
@@ -168,13 +169,6 @@ export function fulfillPluginSubscription(
   if (!order.userId) throw new Error(`插件订阅订单缺少 userId: ${order.outTradeNo}`);
   const plan = parsePluginSubSku(order.skuId);
   if (!plan) throw new Error(`插件订阅订单 skuId 无法解析: ${order.outTradeNo} ${order.skuId}`);
-  if (order.currency !== 'CNY' && order.currency !== 'USD') {
-    throw new Error(`插件订阅订单币种不受支持: ${order.outTradeNo} ${order.currency}`);
-  }
-  const expectedAmount = plan.prices[order.currency];
-  if (order.amount !== expectedAmount) {
-    throw new Error(`插件订阅订单金额与标价不符: ${order.outTradeNo} ${order.amount} != ${expectedAmount}`);
-  }
 
   const seen = db
     .prepare('SELECT 1 AS x FROM plugin_subscription_payment WHERE outTradeNo = ?')

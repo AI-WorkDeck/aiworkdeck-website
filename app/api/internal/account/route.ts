@@ -673,7 +673,7 @@ const MAX_SIGNED_TRANSACTION_LEN = 32 * 1024;
  * 3. **productId == order.skuId**。防「买 50 的档、拿去结 300 的单」。
  * 4. **transactionId 没被用过**。苹果的收据可以无限次重放（客户端确认成功前
  *    不该 finish，所以重放本来就是正常流程），一张收据只许结一张单。
- * 5. **面值取目录表**，不取苹果 JWS 里的 price/currency（见 appstore-catalog.ts
+ * 5. **金额取订单上的**（建单时按目录表核过），不取苹果 JWS 里的 price/currency（见 appstore-catalog.ts
  *    的币种坑）；苹果实收的那几个字段只落 `orders.providerMeta` 作对账。
  *
  * `outTradeNo` 可省：App 被杀、换设备重装后 `Transaction.unfinished` 里的交易
@@ -736,12 +736,7 @@ async function handleConfirmAppstore(
     return fail(400, 'transaction_invalid');
   }
 
-  // 目录表面值必须与订单金额一致。建单时校过一次，这里再校一次是因为
-  // 档位表可能在建单之后改过——那种情况下宁可人工处理，也不按新价结旧单。
-  if (appstoreFaceValue(productId) !== order.amount) {
-    console.error(`[internal account] 档位面值与订单金额不符 ${order.outTradeNo}: ${productId}`);
-    return fail(400, 'transaction_invalid');
-  }
+  // 不再跟今天的档位表比面值：档位与金额在建单时已核过，订单保持那时的金额；收据只证明买的是这一档。
 
   // 一张收据只许结一张单。已经挂在**别的**单上 → 409。
   const owner = findOrderByTransactionId('appstore', transactionId);

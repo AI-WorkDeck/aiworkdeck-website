@@ -569,6 +569,31 @@ const PAID_TX = nextTransactionId();
 }
 
 // ===========================================================================
+console.log('\n[4b] 付款前改价：订单保持建单时的金额');
+{
+    const { APPSTORE_PRODUCTS } = await import('@/lib/payments/appstore-catalog');
+    const table = APPSTORE_PRODUCTS as Record<string, number>;
+    const accountB = await newAccount();
+    const old = await (await POST(req({ action: 'create-recharge', accountId: accountB, channel: 'appstore', productId: 'credits.cny.50', amountCents: 5000, idempotencyKey: 'k-ios-old-price' }))).json();
+    const receipt = signJws(transactionPayload({ appAccountToken: old.appAccountToken }));
+    const before = getBalance(accountB);
+    table['credits.cny.50'] = 6000;
+    try {
+        const paid = await confirm(accountB, receipt, old.outTradeNo);
+        assert.strictEqual(paid.status, 200);
+        assert.strictEqual(getOrder(old.outTradeNo)!.status, 'paid');
+        assert.strictEqual(getBalance(accountB), before + 5000, '得到的是订单上的额度');
+        assert.strictEqual((await confirm(accountB, receipt, old.outTradeNo)).status, 200);
+        assert.strictEqual(getBalance(accountB), before + 5000, '同一张单只入账一次');
+        const stale = await POST(req({ action: 'create-recharge', accountId: accountB, channel: 'appstore', productId: 'credits.cny.50', amountCents: 5000, idempotencyKey: 'k-ios-stale' }));
+        assert.strictEqual(stale.status, 400);
+    } finally {
+        table['credits.cny.50'] = 5000;
+    }
+    ok('改价前的单照原金额入账一次；改价后按旧价建单被拒');
+}
+
+// ===========================================================================
 console.log('\n[5] 可退现口径 + 不发会员赠送（与微信单对照）');
 // ===========================================================================
 {

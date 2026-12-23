@@ -33,7 +33,7 @@ const users = ['buyer', 'intro', 'forged'].map((name) => ({
   id: crypto.randomUUID(), username: `${name}-user`, email: `${name}@test.local`, passwordHash: 'x:y', displayName: name, createdAt: new Date().toISOString(),
 }));
 fs.writeFileSync(path.join(cwd, 'data', 'users.json'), JSON.stringify(users));
-const [buyer, introUser, forgedUser] = users.map((u) => u.id);
+const [buyer, introUser, earlyBuyer] = users.map((u) => u.id);
 
 const { siteConfig } = await import('@/lib/site-config');
 const pricing = await import('@/lib/saas-pricing');
@@ -271,14 +271,16 @@ try {
     assert.equal(good.body.settled, true);
     ok('199 for a 1999 order, CNY currency, foreign session: 2xx, not settled; exact USD amount settles');
 
-    // An order that bypassed the create route with a CNY price in USD: fulfilment throws, nothing is granted.
-    createOrder({ id: 'INTL-FORGED', outTradeNo: 'INTL-FORGED', description: 'Pro', amount: 14900, status: 'pending', userId: forgedUser,
-      kind: 'subscription', skuId: 'pro_monthly', channel: 'stripe', currency: 'USD', providerRef: 'cs_forged' });
-    const forged = await deliver('INTL-FORGED');
-    assert.equal(forged.status, 500, 'fulfilment failure is a transaction rollback, not a settlement');
-    assert.equal(getOrder('INTL-FORGED')!.status, 'pending');
-    assert.equal(count("SELECT COUNT(*) AS n FROM entitlements WHERE userId = ? AND feature = 'pro'", forgedUser), 0);
-    ok('USD order not at the USD list price: rolled back, no Pro');
+    // The list price changed while the order was open: the customer who pays the amount of the order gets Pro, once.
+    createOrder({ id: 'INTL-OLD-PRICE', outTradeNo: 'INTL-OLD-PRICE', description: 'Pro', amount: 1499, status: 'pending', userId: earlyBuyer,
+      kind: 'subscription', skuId: 'pro_monthly', channel: 'stripe', currency: 'USD', providerRef: 'cs_old_price' });
+    const wrong = await deliver('INTL-OLD-PRICE', { amount_total: 1999 });
+    assert.deepEqual([wrong.status, wrong.body.settled, wrong.body.reason], [200, false, 'amount_mismatch'], "today's price does not pay an order with another amount");
+    for (let i = 0; i < 2; i++) assert.equal((await deliver('INTL-OLD-PRICE')).body.settled, true);
+    assert.equal(getOrder('INTL-OLD-PRICE')!.status, 'paid');
+    assert.equal(count("SELECT COUNT(*) AS n FROM entitlements WHERE userId = ? AND feature = 'pro'", earlyBuyer), 1);
+    assert.equal(count('SELECT COUNT(*) AS n FROM pro_payment WHERE userId = ? AND amountCents = 1499', earlyBuyer), 1);
+    ok('order made before a price change: settles for its own amount, once; the new price is refused');
   }
 
   console.log('\n[4b] one order has one checkout: a retry never loses a payment');

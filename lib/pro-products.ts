@@ -222,6 +222,8 @@ export interface ProFulfillResult {
 
 /**
  * Pro 履约。**必须在事务内调用**（settleOrderPaid 的 withTransaction）。
+ * 不比今天的标价：建单时 validateProPurchase 已核过，订单保持那时的价格；付款金额由 settleFromChannel 跟订单比。
+ * 在这里再比一次，付款前改价的人就会付了钱却拿不到权益。
  * 幂等键 outTradeNo：pro_payment.outTradeNo UNIQUE + 先查后写；
  * billing_event (eventName, outTradeNo) UNIQUE 兜底。
  */
@@ -236,15 +238,6 @@ export function fulfillProPayment(
   if (!order.userId) throw new Error(`Pro 订单缺少 userId: ${order.outTradeNo}`);
   const product = getProProduct(order.skuId);
   if (!product) throw new Error(`Pro 订单 skuId 无法解析: ${order.outTradeNo} ${order.skuId}`);
-  const price = proPriceMinor(product, order.currency);
-  if (price === undefined) {
-    throw new Error(`Pro 订单币种不可售: ${order.outTradeNo} ${order.currency}`);
-  }
-  if (order.amount !== price) {
-    // settleFromChannel 已比过「通道金额 = 订单金额」；这里守「订单金额 = 该币种标价」，
-    // 防止绕过建单口直接落库的异常订单发出权益
-    throw new Error(`Pro 订单金额与标价不符: ${order.outTradeNo} ${order.amount} != ${price}`);
-  }
 
   const seen = db
     .prepare('SELECT 1 AS x FROM pro_payment WHERE outTradeNo = ?')
