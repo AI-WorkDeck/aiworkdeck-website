@@ -10,7 +10,7 @@ import type { ServiceFunding } from '../subscription';
 import type { OrKeyRow } from '../openrouter-keys';
 import * as mgmt from '../openrouter-mgmt';
 import { bailianConfigured, deepseekConfigured, isDeepSeekModelId } from './config';
-import { usageCostCnyExact, type PlatformModel } from './catalog';
+import { hasCacheWrite, usageCostCnyExact, type PlatformModel } from './catalog';
 import { addAiCharge, ceilCents, dec, decString, exactCents, toNumber, type Dec } from '../ai-carry';
 import { CIRCLE_DEEPSEEK_SOURCE_KIND, getUserMarginMultiplier } from '../circle-firms';
 import { bqtLinkedLawyer, bqtMarginMultiplier, enqueueConsume } from '../bqt-member';
@@ -50,8 +50,48 @@ export function retireOpenRouter(userId:string,includeRetired=false):Promise<voi
   });
   retirement.set(userId,next);void next.finally(()=>{if(retirement.get(userId)===next)retirement.delete(userId);}).catch(()=>undefined);return next;
 }
+type Receipt=Record<string,unknown>;
+/** How recovery concludes an open call whose receipt was saved: kept in errorCode, which an open call does not use otherwise. */
+const DELIVERED='receipt_delivered',UNDELIVERED='receipt_undelivered';
+/** Keeps a receipt the moment it arrives, whatever happens to the reply afterwards. `cost` null = it cannot be priced. Never changes state. */
+export function saveReceipt(userId:string,id:string,usage:Receipt,cost:number|Dec|null,delivered:boolean) {
+  const cny=cost===null||typeof cost==='number'?cost:toNumber(cost);
+  getDb().prepare(`UPDATE platform_ai_request SET usageJson=?,costCny=?,costUsd=?/exchangeRate,updatedAt=?,
+    errorCode=CASE WHEN state='submitted' OR errorCode IN ('${DELIVERED}','${UNDELIVERED}') THEN ? ELSE errorCode END WHERE userId=? AND requestId=? AND state NOT IN ('settled','released')`)
+    .run(JSON.stringify(usage),cny,cny,new Date().toISOString(),delivered?DELIVERED:UNDELIVERED,userId,id);
+}
+/** We paid the supplier and the user does not pay: hold returned, receipt kept, entry in the admin log. */
+function absorbCost(userId:string,id:string,reason:'nothing_delivered'|'cache_write_receipt') {
+  return withTransaction(db=>{
+    const row=requestRow(userId,id)!;
+    if(!['submitted','usage_pending'].includes(row.state))return row;
+    if(!bqtFunding(row.fundingJson))refundSpend(db,row.reserveLedgerId,{meta:{service:'platform_ai',phase:'release',requestId:id,reason}});
+    const now=new Date().toISOString();
+    db.prepare("UPDATE platform_ai_request SET state='released',chargedCents=0,errorCode=?,updatedAt=? WHERE userId=? AND requestId=?").run(reason,now,userId,id);
+    db.prepare('INSERT INTO admin_audit(ts,action,detail) VALUES (?,?,?)').run(now,'platform_ai_cost_absorbed',JSON.stringify({userId,requestId:id,model:row.model,reason,costCny:row.costCny,usage:JSON.parse(row.usageJson!)}));
+    return requestRow(userId,id)!;
+  });
+}
+/**
+ * Ends an open call whose receipt arrived. Answer text or a tool call reached the user: charge exactly the receipt.
+ * Nothing did: our cost. A cache write has its own price and should not occur: flagged, not charged.
+ * Safe to repeat: a settled, released or refunded call is never charged again.
+ */
+export function concludeReceipt(userId:string,id:string,usage:Receipt,cost:number|Dec|null,delivered:boolean) {
+  saveReceipt(userId,id,usage,cost,delivered);
+  const row=requestRow(userId,id)!;
+  if(!['submitted','usage_pending'].includes(row.state))return row;
+  if(hasCacheWrite(usage))return absorbCost(userId,id,'cache_write_receipt');
+  if(cost===null){pending(userId,id);return requestRow(userId,id)!;}
+  return delivered?settleCostCny(userId,id,cost,usage):absorbCost(userId,id,'nothing_delivered');
+}
 /** Unknown accepted calls are never assumed free. Refund unresolved usage and retain the incident without blocking users. */
 export function recoverPending(now=new Date().toISOString()) {
+  // The server stopped between receipt and settlement: conclude by the saved receipt. What still stays open is refunded below.
+  const saved=getDb().prepare(`SELECT * FROM platform_ai_request WHERE state IN ('submitted','usage_pending') AND errorCode IN ('${DELIVERED}','${UNDELIVERED}') AND createdAt<?`)
+    .all(new Date(Date.parse(now)-PENDING_RECOVERY_MS).toISOString()) as PlatformRequest[];
+  for(const row of saved)try{concludeReceipt(row.userId,row.requestId,JSON.parse(row.usageJson!),row.costCny,row.errorCode===DELIVERED);}
+  catch(e){console.warn(`[platform-ai] saved receipt not concluded requestId=${row.requestId}: ${e instanceof Error?e.message:'unknown'}`);}
   return withTransaction(db=>{
     const rows=db.prepare("SELECT * FROM platform_ai_request WHERE state IN ('reserved','submitted','usage_pending') AND createdAt<?")
       .all(new Date(Date.parse(now)-PENDING_RECOVERY_MS).toISOString()) as PlatformRequest[];

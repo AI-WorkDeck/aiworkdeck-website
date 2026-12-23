@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { randomUUID } from 'crypto';
-import { platformModels, type PlatformModel } from './catalog';
+import { platformModels, usageCostCnyExact, type PlatformModel } from './catalog';
 import { bailianModelConstraints, bailianConfig, deepseekConfig, deepseekConfigured, isDeepSeekModelId, mapToDeepSeekUpstreamModel, platformProvider } from './config';
-import { retireOpenRouter, reserve, turnTagFrom, authorizeReserve, submitted, pending, settle, release } from './billing';
+import { retireOpenRouter, reserve, turnTagFrom, authorizeReserve, submitted, pending, saveReceipt, concludeReceipt, requestRow, release } from './billing';
 import { trialBlockReason } from '../trial';
 import { InsufficientCreditsError } from '../credits';
 import { pickLangText, resolveRequestLocale } from '../api-locale';
@@ -11,6 +11,7 @@ import { canCircleUserCallOverseasModel } from '../circle-firms';
 import { getAiConfig } from '../ai-config';
 import { bqtLinkedLawyer } from '../bqt-member';
 import { aiRegion, modelAllowed } from './ai-region';
+import { toNumber, type Dec } from '../ai-carry';
 type Obj=Record<string,any>;
 export class AiGatewayError extends Error { constructor(public code:string,public status=400){super(code);} }
 const errors:Record<string,[string,string]>={
@@ -112,6 +113,26 @@ export function validateChat(raw:Obj,model:PlatformModel) {
   if(input>model.maxInputTokens||(!images&&!audio&&input+requested>model.contextLength))throw new AiGatewayError('input_too_large',413);
   return {body,inputTokens:input,outputTokens:requested+thinkingBudget,thinking};
 }
+/** Answer text or a tool call; thinking alone is not an answer. */
+export const hasAnswer=(chunk:Obj)=>!!chunk?.choices?.some?.((c:Obj)=>{const d=c?.delta??c?.message;return typeof d?.content==='string'&&d.content!==''||Array.isArray(d?.tool_calls)&&d.tool_calls.length>0;});
+/** Follows one upstream stream: keeps its receipt from the moment it arrives and remembers whether the user got anything. */
+export function receiptKeeper(userId:string,id:string,priceOf:(usage:Obj)=>Dec) {
+  let usage:Obj|undefined,delivered=false,savedAt=0;
+  const cost=()=>{try{const c=priceOf(usage!);return toNumber(c)<0?null:c;}catch{return null;}};
+  // Some suppliers send a running total with every chunk: at most one write a second, the last one always reaches conclude().
+  const save=(force:boolean)=>{if(!usage||!force&&Date.now()-savedAt<1000)return;savedAt=Date.now();
+    try{saveReceipt(userId,id,usage,cost(),delivered);}catch(e){console.warn(`[platform-ai] receipt not saved yet requestId=${id}: ${e instanceof Error?e.message:'unknown'}`);}};
+  const conclude=(complete:boolean)=>{if(!usage){pending(userId,id);return requestRow(userId,id)!;}return concludeReceipt(userId,id,usage,cost(),complete||delivered);};
+  return {
+    received:()=>!!usage,
+    receipt(value:unknown){if(value&&typeof value==='object'&&!Array.isArray(value)){usage=value as Obj;save(false);}},
+    delivered(){if(!delivered){delivered=true;save(true);}},
+    /** complete = the supplier finished the reply normally, which is charged as before. */
+    conclude,
+    /** For error paths: never throws; a call it cannot conclude stays open for recoverPending(). */
+    fail(){try{conclude(false);}catch(e){console.warn(`[platform-ai] receipt not concluded requestId=${id}: ${e instanceof Error?e.message:'unknown'}`);}},
+  };
+}
 /** Disconnect detaches delivery but continues the bounded upstream read to obtain the receipt. */
 export async function chatCompletion(userId:string,request:Request,fetcher:typeof fetch=fetch):Promise<Response> {
   const isBailian=platformProvider()==='bailian';
@@ -149,8 +170,9 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
   if(!/^[A-Za-z0-9_-]{8,128}$/.test(id))throw new AiGatewayError('invalid_request');
   if(isBailian)await retireOpenRouter(userId);
   await authorizeReserve(userId,id,model,input.inputTokens,input.outputTokens,input.thinking);
-  reserve(userId,id,input.body,model,input.inputTokens,input.outputTokens,input.thinking,turnTagFrom(request));
+  const {createdAt}=reserve(userId,id,input.body,model,input.inputTokens,input.outputTokens,input.thinking,turnTagFrom(request));
   submitted(userId,id);
+  const keeper=receiptKeeper(userId,id,usage=>usageCostCnyExact(model,usage,input.thinking,createdAt));
   const upstreamPayload:Obj={...input.body};
   if(!isBailian) {
     delete upstreamPayload.enable_thinking;
@@ -172,11 +194,12 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
       const reader=upstream.body!.getReader(),chunks:Uint8Array[]=[];let bytes=0;
       try{while(true){const r=await reader.read();if(r.done)break;bytes+=r.value.length;if(bytes>32_000_000)throw new Error('upstream_failed');chunks.push(r.value);}}finally{await reader.cancel().catch(()=>undefined);reader.releaseLock();}
       const result=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      keeper.receipt(result?.usage);
       if(result.error)throw classifySupplierError(200,JSON.stringify(result.error).slice(0,65536).toLowerCase());
       if(!Array.isArray(result.choices))throw new Error('upstream_failed');
-      if(settle(userId,id,result.usage).state!=='settled')throw new Error('usage_pending');
+      if(!['settled','released'].includes(keeper.conclude(true).state))throw new Error('usage_pending');
       return Response.json(result,{headers});
-    } catch(e) {pending(userId,id);throw e instanceof AiGatewayError||e instanceof Error&&e.message==='usage_pending'?e:new AiGatewayError('upstream_failed',502);}
+    } catch(e) {keeper.fail();throw e instanceof AiGatewayError||e instanceof Error&&e.message==='usage_pending'?e:new AiGatewayError('upstream_failed',502);}
   }
   let detached=false;
   const encoder=new TextEncoder();
@@ -185,26 +208,29 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
       const send=(bytes:Uint8Array)=>{if(!detached)try{controller.enqueue(bytes);}catch{detached=true;}};
       const heartbeat=setInterval(()=>send(encoder.encode(': heartbeat\n\n')),10_000);
       void (async()=>{
-        const reader=upstream.body!.getReader(),decoder=new TextDecoder();let buffer='',bytes=0,usage:Obj|undefined,done=false;
-        const consume=(line:string)=>{
-          if(!line.startsWith('data:'))return;
-          const payload=line.slice(5).trim();if(payload==='[DONE]'){done=true;return;}if(!payload)return;
-          const chunk=JSON.parse(payload);if(chunk.error)throw classifySupplierError(200,JSON.stringify(chunk.error).slice(0,65536).toLowerCase());
-          if(chunk.usage)usage=chunk.usage;
+        const reader=upstream.body!.getReader(),decoder=new TextDecoder();let buffer='',bytes=0,done=false,finished=false;
+        /** True when the line carries answer text or a tool call. */
+        const consume=(line:string):boolean=>{
+          if(!line.startsWith('data:'))return false;
+          const payload=line.slice(5).trim();if(payload==='[DONE]'){done=true;return false;}if(!payload)return false;
+          const chunk=JSON.parse(payload);keeper.receipt(chunk.usage);if(chunk.error)throw classifySupplierError(200,JSON.stringify(chunk.error).slice(0,65536).toLowerCase());
+          if(chunk.choices?.some?.((c:Obj)=>c?.finish_reason))finished=true;
+          return hasAnswer(chunk);
         };
         try {
           while(true) {
             const part=await reader.read();if(part.done)break;
             bytes+=part.value.length;if(bytes>32_000_000)throw new Error('upstream_failed');
             buffer+=decoder.decode(part.value,{stream:true});
-            let at;while((at=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,at).replace(/\r$/,'');consume(line);buffer=buffer.slice(at+1);if(!(line.startsWith('data:')&&line.slice(5).trim()==='[DONE]'))send(encoder.encode(line+'\n'));}
+            let at;while((at=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,at).replace(/\r$/,'');const answer=consume(line);buffer=buffer.slice(at+1);if(!(line.startsWith('data:')&&line.slice(5).trim()==='[DONE]'))send(encoder.encode(line+'\n'));if(answer&&!detached)keeper.delivered();}
           }
           buffer+=decoder.decode();if(buffer.trim())consume(buffer.trim());
-          if(!done||!usage)throw new Error('usage_pending');
-          if(settle(userId,id,usage).state!=='settled')throw new Error('usage_pending');
+          // Cut off before the end: conclude by what arrived, and tell the user unless the model had already finished.
+          if(!done&&!finished&&keeper.received())throw new Error('upstream_failed');
+          if(!keeper.received()||!['settled','released'].includes(keeper.conclude(done).state))throw new Error('usage_pending');
           send(encoder.encode('data: [DONE]\n\n'));
         } catch(e) {
-          pending(userId,id);
+          keeper.fail();
           const response=gatewayError(e,request),body=await response.text();
           send(encoder.encode(`data: ${body}\n\ndata: [DONE]\n\n`));
         } finally {

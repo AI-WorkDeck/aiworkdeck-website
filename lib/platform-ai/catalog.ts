@@ -129,6 +129,8 @@ export async function platformModels(fetcher: typeof fetch = fetch, includeInter
   })();
   try{return granted(await pending);}finally{pending=undefined;}
 }
+/** Tokens written to an explicit cache; Bailian reports them under either of the last two names. */
+export const hasCacheWrite=(usage:Obj|undefined)=>['cache_creation_tokens','cache_write_tokens','cache_creation_input_tokens'].some(k=>usage?.prompt_tokens_details?.[k]>0);
 export function usageCostCny(model:PlatformModel, usage:Obj, thinking:boolean, requestedAt?:string):number {
   return toNumber(usageCostCnyExact(model,usage,thinking,requestedAt));
 }
@@ -146,6 +148,6 @@ export function usageCostCnyExact(model:PlatformModel, usage:Obj, thinking:boole
   const cachePrice=thinking?(tier.thinkingCache??tier.cache):tier.cache;
   if(cached>0&&cachePrice===undefined)throw new Error('usage_pending');
   // Explicit cache creation has a separate price and is not enabled by this gateway.
-  if(usage?.prompt_tokens_details?.cache_creation_tokens>0)throw new Error('usage_pending');
+  if(hasCacheWrite(usage))throw new Error('usage_pending');
   return mul(add(mul(prompt-cached,input),mul(cached,cachePrice??input),mul(completion,output)),'0.000001');
 }

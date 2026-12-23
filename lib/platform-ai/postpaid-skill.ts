@@ -3,9 +3,9 @@
 import {randomUUID} from 'crypto';
 import type {UpstreamRequest,UpstreamResult} from '../ai-stream';
 import {platformModels,usageCostCnyExact} from './catalog';
-import {dec,displayCents,mul,toNumber} from '../ai-carry';
-import {validateChat} from './proxy';
-import {authorizeCostCny,reserveCostCny,submitted,pending,release,settleCostCny} from './billing';
+import {dec,displayCents,mul} from '../ai-carry';
+import {hasAnswer,receiptKeeper,validateChat} from './proxy';
+import {authorizeCostCny,reserveCostCny,submitted,pending,release} from './billing';
 import {getBalance} from '../credits';
 import {getExchangeRateInfo} from '../ai-config';
 import {bailianConfig} from './config';
@@ -36,20 +36,21 @@ export async function connectPostpaidSkill(req:UpstreamRequest,international:boo
         const stream=new ReadableStream<Uint8Array>({start(controller){
             const send=(s:string)=>{if(!detached)try{controller.enqueue(encoder.encode(s));}catch{detached=true;}};
             void(async()=>{
-                const reader=response.body!.getReader(),decoder=new TextDecoder();let buffer='',size=0,usage:any,done=false;
+                const reader=response.body!.getReader(),decoder=new TextDecoder();let buffer='',size=0,done=false,finished=false;
+                const keeper=receiptKeeper(userId,id,usage=>international?mul(usage.cost,exchange):usageCostCnyExact(model,usage,false));
+                const conclude=(complete:boolean)=>{const row=keeper.conclude(complete);if(row.state!=='settled'&&row.state!=='released')throw new Error('usage_pending');
+                    bill={costCents:displayCents(dec(row.chargeExact??0)),charged:row.state==='settled',balanceCents:getBalance(userId)};};
                 const consume=(line:string)=>{
-                    if(line.startsWith('data:')){const payload=line.slice(5).trim();if(payload==='[DONE]'){done=true;return;}if(payload){const value=JSON.parse(payload);if(value.error)throw new Error('upstream_failed');if(value.usage)usage=value.usage;}}
-                    send(line+'\n');
+                    let answer=false;
+                    if(line.startsWith('data:')){const payload=line.slice(5).trim();if(payload==='[DONE]'){done=true;return;}if(payload){const value=JSON.parse(payload);keeper.receipt(value.usage);if(value.error)throw new Error('upstream_failed');if(value.choices?.some?.((c:any)=>c?.finish_reason))finished=true;answer=hasAnswer(value);}}
+                    send(line+'\n');if(answer&&!detached)keeper.delivered();
                 };
                 try {
                     while(true){const next=await reader.read();if(next.done)break;size+=next.value.length;if(size>32000000)throw new Error('response_too_large');buffer+=decoder.decode(next.value,{stream:true});let end;while((end=buffer.indexOf('\n'))>=0){consume(buffer.slice(0,end).replace(/\r$/,''));buffer=buffer.slice(end+1);}}
-                    buffer+=decoder.decode();if(buffer.trim())consume(buffer.trim());if(!done||!usage)throw new Error('usage_pending');
-                    const cost=international?mul(usage.cost,exchange):usageCostCnyExact(model,usage,false);
-                    if(toNumber(cost)<0)throw new Error('usage_pending');
-                    const settled=settleCostCny(userId,id,cost,usage);if(settled.state!=='settled')throw new Error('usage_pending');
-                    bill={costCents:displayCents(dec(settled.chargeExact??0)),charged:true,balanceCents:getBalance(userId)};
+                    buffer+=decoder.decode();if(buffer.trim())consume(buffer.trim());if(!done&&!finished&&keeper.received())throw new Error('upstream_failed');
+                    conclude(done);
                     send('data: [DONE]\n\n');
-                }catch{pending(userId,id);send('data: {"error":{"code":"usage_pending"}}\n\ndata: [DONE]\n\n');}
+                }catch{let code='upstream_failed';if(!bill)try{conclude(false);}catch{code='usage_pending';}send(`data: {"error":{"code":"${code}"}}\n\ndata: [DONE]\n\n`);}
                 finally{await reader.cancel().catch(()=>undefined);reader.releaseLock();if(!detached)try{controller.close();}catch{/* disconnected */}}
             })();
         },cancel(){detached=true;}});

@@ -42,7 +42,7 @@ const mockFetch:typeof fetch=async(input,init)=>{
   if(mode==='reject')return Response.json({code:'InvalidParameter'},{status:400});
   if(mode==='unknown')return new Response('',{status:503});
   const inputCount=lastBody.input.messages[0].content.filter((p:any)=>p.image).length;
-  return Response.json({request_id:'provider-synthetic-id',usage:mode==='no-usage'?undefined:{input_image_count:inputCount,input_image_type:'qima_input_2k',output_image_count:1,output_image_type:'qima_output_2k',output_width:2048,output_height:1152},output:{choices:[{message:{content:[{image:mode==='evil-url'?'http://127.0.0.1/private.png':'https://dashscope-a717.oss-accelerate.aliyuncs.com/synthetic.png?Expires=1'}]}}]}});
+  return Response.json({...(mode==='error-usage'?{code:'InternalError'}:{}),request_id:'provider-synthetic-id',usage:mode==='no-usage'?undefined:{input_image_count:inputCount,input_image_type:'qima_input_2k',output_image_count:1,output_image_type:'qima_output_2k',output_width:2048,output_height:1152},output:{choices:[{message:{content:[{image:mode==='evil-url'?'http://127.0.0.1/private.png':'https://dashscope-a717.oss-accelerate.aliyuncs.com/synthetic.png?Expires=1'}]}}]}});
  }
  downloadCalls++;assert.equal(url,'https://dashscope-a717.oss-accelerate.aliyuncs.com/synthetic.png?Expires=1');assert.equal(init?.redirect,'error');assert.equal(new Headers(init?.headers).get('authorization'),null);
  return new Response(new Uint8Array(png),{headers:{'Content-Type':'image/png'}});
@@ -67,6 +67,7 @@ before=getBalance('image-b');await imageCompletion('image-b',request('image-test
 mode='reject';before=getBalance('image-a');await assert.rejects(imageCompletion('image-a',request('image-reject'),body(),mockFetch));assert.equal(before,getBalance('image-a'));assert.equal(requestRow('image-a','image-reject')?.state,'released');
 mode='unknown';before=getBalance('image-a');await assert.rejects(imageCompletion('image-a',request('image-unknown'),body(),mockFetch));assert.equal(before-getBalance('image-a'),22);assert.equal(requestRow('image-a','image-unknown')?.state,'usage_pending');
 mode='no-usage';before=getBalance('image-a');await assert.rejects(imageCompletion('image-a',request('image-nousage'),body(),mockFetch));assert.equal(before-getBalance('image-a'),22);assert.equal(requestRow('image-a','image-nousage')?.state,'usage_pending');
+mode='error-usage';before=getBalance('image-a');await assert.rejects(imageCompletion('image-a',request('image-errusage'),body(),mockFetch));assert.equal(getBalance('image-a'),before,'error with usage: hold returned, nothing charged');{const row=requestRow('image-a','image-errusage')!;assert.equal(row.state,'released');assert.equal(row.errorCode,'nothing_delivered');assert.equal(row.costCny,0.18);assert.equal(JSON.parse(row.usageJson!).output_image_count,1);}
 mode='evil-url';before=getBalance('image-a');const downloadsBefore=downloadCalls;await assert.rejects(imageCompletion('image-a',request('image-evilurl'),body(),mockFetch));assert.equal(before-getBalance('image-a'),22);assert.equal(requestRow('image-a','image-evilurl')?.state,'settled');assert.equal(downloadCalls,downloadsBefore);
 assert(!JSON.stringify(getDb().prepare('SELECT * FROM platform_ai_request').all()).includes('A red rectangle'));
 clearImagePriceCache();
