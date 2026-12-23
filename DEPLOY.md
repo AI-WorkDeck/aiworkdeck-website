@@ -1347,6 +1347,13 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'X-Forwarded-For: 8.8.8.8' \
 ### 9.7 插件 registry：北京是唯一真源，国际站只镜像
 
 插件签名私钥 `AWD_PLUGIN_SIGNING_KEY` **只在北京**（桌面端内置的验签公钥两站共用）。
+
+**私钥放单独文件，不放 .env（item 131，2026-12-23）。** 新密钥一律存成只对服务用户可读的文件
+（北京 `/etc/aiworkdeck/plugin-signing/`，目录 700、文件 600），用 `AWD_PLUGIN_SIGNING_KEY_FILE=<路径>`
+指过去；设置了这个变量就只读文件，读不到就视为未配置，不回退到旧变量。旧的多行
+`AWD_PLUGIN_SIGNING_KEY` 只为过渡保留。多行私钥写在 env 文件里，任何人列一下变量就会整段打出来——
+这把钥匙因此泄露过三次。**查看 env 文件只许用 `awd-env-names <文件>`（只列名字），不许 cat、grep、
+sed、head、tail、awk。**
 国际站没有私钥，`approvePlugin` 会以 `signing_not_configured` 失败——**它不能自己上架插件**，
 只能服务北京已签名的产物。skill registry 不同：skill 是纯文本、从 repo `content/seed`
 构建期 seed，两站天然各有一份；插件是运行时上传+签名的，只有北京有。
