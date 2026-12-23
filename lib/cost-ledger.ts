@@ -7,6 +7,7 @@ import { getCredits, isMgmtConfigured } from '@/lib/openrouter-mgmt';
 import { getVendorConfig } from '@/lib/gateway/config';
 import { findPricing } from '@/lib/gateway/pricing';
 import { signedForm } from '@/lib/sms-auth';
+import { SITE_ID } from '@/lib/site-config';
 
 /**
  * 成本台账（dev-board#219）：外部服务的余额、日耗与「还能撑几天」。
@@ -299,6 +300,8 @@ interface AliyunBilling {
     paygDays: { date: string; minor: number }[];
     /** 开了自动续费的包年包月实例 */
     renewals: { name: string; id: string; endsAt: string }[];
+    /** 没开自动续费的包年包月服务器与磁盘（旧数据没有这一项） */
+    expiries?: { name: string; id: string; endsAt: string }[];
 }
 
 const PAYG_DAYS = 3;
@@ -635,13 +638,53 @@ async function fetchAliyunBalanceCents(account: AliyunAccount): Promise<number> 
     return Math.round(amount * 100);
 }
 
-const RENEWAL_PRODUCT_NAMES: Record<string, string> = {
+const PRODUCT_NAMES: Record<string, string> = {
     ecs: '云服务器 ECS',
     ace_eweb: '轻量应用服务器',
     alimail: '企业邮箱',
 };
 
-/** 最近 3 个完整自然日的按量账单 + 开了自动续费的实例。任一请求失败就整体失败，不拿半份账单推日耗 */
+/** 账单接口只给实例 ID，邮件里要写得出是哪台。表外的实例显示产品名、地域和 ID */
+const INSTANCE_NAMES: Record<string, string> = {
+    '42613050dcd54240a6ddf7696eeb2ad4': 'gongfu-sg-prod',
+    '576409cc9f1341ec9ae4f821c387ad5e': 'wechat-assistants-sg',
+    'i-2zebbz0n0u31jndixttv': 'gongfu-icp-bj',
+    '6acbc0cb86554436aae3e9197d62aa93': 'primary-sg-relay',
+    '2737d2cb8bbd4575a3f1011e16748f55': '新加坡旧机 8.219.94.204',
+    'i-2ze5osyniuy9tm7inqqh': 'launch-advisor（北京 8.152.169.44）',
+    'i-2ze1eu5m5seolwrk97ga': 'apps-misc-bj',
+};
+
+/** 已经有意停掉、等它自然到期的服务器：不提醒。只放确认停用的，写明原因 */
+const EXPIRY_IGNORED = new Set([
+    'i-j6c32yxnkay2xgg5cneb', // 香港中转 awd-cn-relay，2026-12-22 停机，不续
+    'i-2ze5wkc2mmlyec67fol6', // bqt-business-staging，已停机退役，不续
+]);
+
+interface AliyunInstance {
+    ProductCode?: string;
+    InstanceID: string;
+    Region?: string;
+    RenewStatus?: string;
+    EndTime: string;
+}
+
+/** 账户下全部包年包月实例 */
+async function fetchPrepaidInstances(account: AliyunAccount): Promise<AliyunInstance[]> {
+    const all: AliyunInstance[] = [];
+    for (let page = 1; ; page++) {
+        const data = await callBss<{ TotalCount?: number; InstanceList?: AliyunInstance[] }>(
+            account,
+            'QueryAvailableInstances',
+            { SubscriptionType: 'Subscription', PageNum: String(page), PageSize: '100' }
+        );
+        const list = data.InstanceList ?? [];
+        all.push(...list);
+        if (list.length === 0 || all.length >= (data.TotalCount ?? 0)) return all;
+    }
+}
+
+/** 最近 3 个完整自然日的按量账单 + 包年包月实例的到期日。任一请求失败就整体失败，不拿半份账单推日耗 */
 async function fetchAliyunBilling(account: AliyunAccount, nowMs: number): Promise<AliyunBilling> {
     const paygDays: AliyunBilling['paygDays'] = [];
     for (let i = 1; i <= PAYG_DAYS; i++) {
@@ -661,19 +704,21 @@ async function fetchAliyunBilling(account: AliyunAccount, nowMs: number): Promis
             .reduce((sum, x) => sum + (x.PretaxAmount ?? 0), 0);
         paygDays.push({ date, minor: Math.round(amount * 100) });
     }
-    const instances = await callBss<{
-        InstanceList?: { ProductCode?: string; InstanceID: string; Region?: string; RenewStatus?: string; EndTime: string }[];
-    }>(account, 'QueryAvailableInstances', { RenewStatus: 'AutoRenewal', PageSize: '100' });
-    const renewals = (instances.InstanceList ?? [])
-        .filter((x) => x.RenewStatus === 'AutoRenewal')
-        .map((x) => ({
-            name: [RENEWAL_PRODUCT_NAMES[x.ProductCode ?? ''] ?? x.ProductCode ?? '未知产品', x.Region]
-                .filter(Boolean)
-                .join(' '),
-            id: x.InstanceID,
-            endsAt: x.EndTime,
-        }));
-    return { at: new Date(nowMs).toISOString(), paygDays, renewals };
+    const instances = await fetchPrepaidInstances(account);
+    const view = (x: AliyunInstance) => ({
+        name: [INSTANCE_NAMES[x.InstanceID], PRODUCT_NAMES[x.ProductCode ?? ''] ?? x.ProductCode ?? '未知产品', x.Region]
+            .filter(Boolean)
+            .join(' '),
+        id: x.InstanceID,
+        endsAt: x.EndTime,
+    });
+    return {
+        at: new Date(nowMs).toISOString(),
+        paygDays,
+        renewals: instances.filter((x) => x.RenewStatus === 'AutoRenewal').map(view),
+        // 服务器和磁盘都带地域；短信包、企业邮箱、资源包没有，不在提醒范围
+        expiries: instances.filter((x) => x.RenewStatus !== 'AutoRenewal' && x.Region).map(view),
+    };
 }
 
 export interface RefreshResult {
@@ -740,11 +785,6 @@ export async function maybeSendCostAlert(
     const renewing = accounts.filter((a) => a.renewals.length > 0);
     if (alerting.length === 0 && renewing.length === 0) return { sent: false, reason: 'no_alerts' };
 
-    const to = process.env.AWD_COST_ALERT_EMAIL || '';
-    const apiKey = process.env.AWD_MAIL_RESEND_KEY || '';
-    const from = process.env.AWD_MAIL_FROM || '';
-    if (!to || !apiKey || !from) return { sent: false, reason: 'not_configured' };
-
     const d = getDb();
     const services = alerting.map((a) => a.service);
     const renewals = renewing.flatMap((a) => a.renewals.map((r) => r.id));
@@ -787,6 +827,22 @@ export async function maybeSendCostAlert(
         (renewalLines.length > 0 ? `即将自动续费（未计入上面的日耗）：\n\n${renewalLines.join('\n')}\n\n` : '') +
         `明细与手动记账：官网后台「成本台账」页。\n`;
 
+    return mailMaintainer(subject, text, 'cost_alert_emailed', { services, renewals }, nowMs);
+}
+
+/** 发一封给维护者的提醒；发成功才写审计行（去重就靠它），没发出去下次还会再试 */
+async function mailMaintainer(
+    subject: string,
+    text: string,
+    action: string,
+    detail: Record<string, unknown>,
+    nowMs: number
+): Promise<{ sent: boolean; reason: string }> {
+    const to = process.env.AWD_COST_ALERT_EMAIL || '';
+    const apiKey = process.env.AWD_MAIL_RESEND_KEY || '';
+    const from = process.env.AWD_MAIL_FROM || '';
+    if (!to || !apiKey || !from) return { sent: false, reason: 'not_configured' };
+
     const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
@@ -797,12 +853,59 @@ export async function maybeSendCostAlert(
         const body = await res.text().catch(() => '');
         return { sent: false, reason: `send_failed_${res.status}:${body.slice(0, 200)}` };
     }
-    d.prepare('INSERT INTO admin_audit (ts, action, detail) VALUES (?, ?, ?)').run(
+    getDb().prepare('INSERT INTO admin_audit (ts, action, detail) VALUES (?, ?, ?)').run(
         new Date(nowMs).toISOString(),
-        'cost_alert_emailed',
-        JSON.stringify({ to, services, renewals })
+        action,
+        JSON.stringify({ to, ...detail })
     );
     return { sent: true, reason: 'sent' };
+}
+
+/** 到期前第 14 天、第 3 天各提醒一次 */
+const EXPIRY_NOTICE_DAYS = [3, 14];
+
+/**
+ * 没开自动续费的服务器与磁盘快到期时提醒。每个实例在每个提醒点只发一次，不天天发；
+ * 某天 cron 没跑或邮件没发出去，下次补发。同一天要提醒的合在一封里。
+ *
+ * 只由国内站发：两站都跑这个 cron、都能读资易账户，各发一封就重复了；公富账户只有国内站读得到。
+ */
+export async function maybeSendExpiryAlert(
+    nowMs = Date.now(),
+    site = SITE_ID
+): Promise<{ sent: boolean; reason: string }> {
+    if (site !== 'cn') return { sent: false, reason: 'cn_site_only' };
+    const d = getDb();
+    const mailed = new Set(
+        (d.prepare("SELECT detail FROM admin_audit WHERE action = 'cost_expiry_emailed'").all() as { detail: string }[])
+            .flatMap((r) => (JSON.parse(r.detail) as { notices: string[] }).notices)
+    );
+    const due = COST_CATALOG.flatMap((entry) => {
+        // 到期日不会过时：账单接口断了几天，也照最后一次读到的日期提醒（不走 readBilling 的 3 天时效）
+        const json = readRow(d, entry.service)?.billingJson;
+        return ((json && (JSON.parse(json) as AliyunBilling).expiries) || []).flatMap((x) => {
+            const left = (Date.parse(x.endsAt) - nowMs) / DAY_MS;
+            const point = EXPIRY_NOTICE_DAYS.find((days) => left <= days);
+            // 键里带到期日：续费后到期日变了，下一轮照常提醒
+            const notice = `${x.id}|${x.endsAt}|${point}`;
+            if (left < 0 || point === undefined || EXPIRY_IGNORED.has(x.id) || mailed.has(notice)) return [];
+            return [{ ...x, left, notice, account: entry.name }];
+        });
+    }).sort((a, b) => a.left - b.left);
+    if (due.length === 0) return { sent: false, reason: 'no_alerts' };
+
+    const lines = due.map((x) => {
+        const date = new Date(Date.parse(x.endsAt) + 8 * 3_600_000).toISOString().slice(0, 16).replace('T', ' ');
+        return `- ${x.name} ${x.id}：北京时间 ${date} 到期（还有约 ${Math.floor(x.left)} 天），账户「${x.account}」`;
+    });
+    return mailMaintainer(
+        `[AI WorkDeck] ${due.length} 台服务器/磁盘即将到期，没有开自动续费`,
+        `以下包年包月服务器或磁盘不会自动续费，到期就停机。随服务器一起买的磁盘与它同日到期。\n\n${lines.join('\n')}\n\n` +
+            `要继续用，请在到期前到阿里云控制台续费；不再用的可以不管。到期前 14 天和 3 天各提醒一次。\n`,
+        'cost_expiry_emailed',
+        { notices: due.map((x) => x.notice) },
+        nowMs
+    );
 }
 
 // ---------------------------------------------------------------------------
