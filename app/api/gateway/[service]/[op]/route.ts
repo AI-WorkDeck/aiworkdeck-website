@@ -91,34 +91,44 @@ export async function POST(
         return errorResponse(e);
     }
 
+    const lang = resolveRequestLocale(request);
+    const replay = (response: unknown) => NextResponse.json(response, { headers: { 'x-gateway-replay': '1' } });
     // 占键。上面查过之后才完成的同键请求在这里回放，不重调上游、不重扣费。
     let claimed: idem.ClaimResult;
     try {
-        claimed = idem.claim(user.id, idempotencyKey, service, op, undefined, resolveRequestLocale(request));
+        claimed = idem.claim(user.id, idempotencyKey, service, op, undefined, lang);
     } catch (e) {
         return errorResponse(e);
     }
-    if (claimed.kind === 'replay') {
-        return NextResponse.json(claimed.response, { headers: { 'x-gateway-replay': '1' } });
-    }
+    if (claimed.kind === 'replay') return replay(claimed.response);
+    const { attempt } = claimed;
+
+    /** 这一次没成。处理太久时可能已被重试接手并完成：那份结果付过费，直接还给它。 */
+    const failed = (e: unknown) => {
+        try { idem.fail(user.id, idempotencyKey, attempt); } catch { /* 库仍写不进去：这一行留在处理中，由回收任务放开 */ }
+        try {
+            return replay(idem.resultInstead(user.id, idempotencyKey, e, lang).response);
+        } catch (reason) {
+            return errorResponse(reason);
+        }
+    };
 
     const { adapter, run } = resolveOp(service, op);
     const timeoutMs = adapter.timeoutMs ? adapter.timeoutMs(op) : 30_000;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-    let result;
+    let result: Awaited<ReturnType<typeof run>>;
     try {
         result = await run(body, adapterContext(user.id, controller.signal));
     } catch (e) {
-        idem.fail(user.id, idempotencyKey);
-        return errorResponse(e);
+        return failed(e);
     } finally {
         clearTimeout(timer);
     }
 
     // 上游成功。**用真实计量计价**，客户端申报值到此为止不再参与。
-    // 扣款与「已完成 + 结果」同一个事务：中途退出或结果写不进去，就一分不扣，同一个编号可以重来。
+    // 扣款与「已完成 + 结果」同一个事务：中途退出、结果写不进去或这一次已经不作数，就一分不扣，同一个编号可以重来。
     let response: unknown;
     try {
         chargeAfterSuccess({ userId: user.id, pricing, actualUnits: result.units, funding }, (charge) => {
@@ -134,14 +144,11 @@ export async function POST(
                     ...(charge.exactCents !== undefined ? { exactCents: charge.exactCents } : {}),
                 },
             };
-            if (!idem.markDone(user.id, idempotencyKey, response, charge.ledgerId)) {
-                throw new Error('This request was already completed or no longer exists');
-            }
+            if (!idem.markDone(user.id, idempotencyKey, attempt, response, charge.ledgerId)) throw new idem.SupersededError();
         });
     } catch (e) {
         console.error('[gateway] charge not recorded', service, op, e instanceof Error ? e.message : 'error');
-        try { idem.fail(user.id, idempotencyKey); } catch { /* 库仍写不进去：这一行留在处理中，由回收任务放开 */ }
-        return errorResponse(e);
+        return failed(e);
     }
     idem.clearSomeExpired();
 

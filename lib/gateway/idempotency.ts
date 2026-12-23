@@ -22,6 +22,9 @@ import { isMcpErrorBody } from './adapters/types';
  *
  * failed 之所以允许重跑：失败的调用没有扣费，也没有交付，重试是用户想要的行为。
  * done 之所以不许重跑：那一笔已经扣过费了。
+ *
+ * 执行编号（attempt）：每次占用都不一样，就是这一行的 createdAt，同一行上只增不减。
+ * 处理太久被回收、又被重试占用之后，旧的那次手里的编号就失效了：它不能再扣款、记结果，也不能把重试标成失败。
  */
 
 export type GatewayRequestStatus = 'in_flight' | 'done' | 'failed';
@@ -40,8 +43,8 @@ interface RequestRow {
 }
 
 export type ClaimResult =
-    /** 本次请求拿到了执行权，可以去调上游 */
-    | { kind: 'claimed' }
+    /** 本次请求拿到了执行权，可以去调上游。之后扣款、记结果、记失败都要带上 attempt */
+    | { kind: 'claimed'; attempt: string }
     /** 同一个键之前已经完成过，直接回放当时的响应 */
     | { kind: 'replay'; response: unknown };
 
@@ -82,6 +85,9 @@ function savedResponse(row: RequestRow, lang: Locale): unknown {
     return response;
 }
 
+const inFlightError = (idempotencyKey: string, lang: Locale) => new GatewayError('in_flight', pickLangText(lang,
+    '同一次操作的上一个请求仍在处理中，请稍候', 'The previous request for this operation is still being processed. Please wait'), { idempotencyKey });
+
 /**
  * 尝试占用一个幂等键。
  *
@@ -106,22 +112,21 @@ export function claim(
                 return { kind: 'replay' as const, response: savedResponse(existing, lang) };
             }
             if (existing.status === 'in_flight') {
-                throw new GatewayError('in_flight', '同一次操作的上一个请求仍在处理中，请稍候', {
-                    idempotencyKey,
-                });
+                throw inFlightError(idempotencyKey, lang);
             }
-            // failed：允许重跑，把行改回 in_flight
+            // failed：允许重跑，把行改回 in_flight。时间至少比上一次晚 1 毫秒，执行编号才不会重复
+            const attempt = new Date(Math.max(Date.parse(nowIso), Date.parse(existing.createdAt) + 1)).toISOString();
             d.prepare(
                 "UPDATE gateway_request SET status = 'in_flight', service = ?, op = ?, createdAt = ?, completedAt = NULL WHERE id = ?"
-            ).run(service, op, nowIso, existing.id);
-            return { kind: 'claimed' as const };
+            ).run(service, op, attempt, existing.id);
+            return { kind: 'claimed' as const, attempt };
         }
 
         d.prepare(
             `INSERT INTO gateway_request (userId, idempotencyKey, service, op, status, createdAt)
              VALUES (?, ?, ?, ?, 'in_flight', ?)`
         ).run(userId, idempotencyKey, service, op, nowIso);
-        return { kind: 'claimed' as const };
+        return { kind: 'claimed' as const, attempt: nowIso };
     });
 }
 
@@ -131,13 +136,37 @@ export function findCompleted(userId: string, idempotencyKey: string, lang: Loca
     return row?.status === 'done' ? { response: savedResponse(row, lang) } : null;
 }
 
+/** 这一次执行还作数吗：没被回收，也没被重试接手。要和扣款同时成立的，在扣款的事务里查。 */
+export function isCurrent(userId: string, idempotencyKey: string, attempt: string): boolean {
+    const row = findRequest(userId, idempotencyKey);
+    return row?.status === 'in_flight' && row.createdAt === attempt;
+}
+
+/** 这一次执行已经不作数。在扣款的事务里抛出，让扣款一起撤销。 */
+export class SupersededError extends Error {
+    constructor() { super('This attempt was reclaimed or replaced by a retry'); this.name = 'SupersededError'; }
+}
+
 /**
- * 记下「已完成」和结果。要和扣款同时成立的，在扣款的事务里调用（lib/gateway/spend.ts 的 chargeAfterSuccess）。
- * 返回 false = 这个编号已经完成过（前一次被回收后又跑完），这一次不能再算。
+ * 这一次执行没成时，该回什么：同一个编号已有付过费的结果就还给它；否则，不作数的说明现状，其余按真实原因报错。
+ */
+export function resultInstead(userId: string, idempotencyKey: string, error: unknown, lang: Locale): { response: unknown } {
+    const completed = findCompleted(userId, idempotencyKey, lang);
+    if (completed) return completed;
+    if (!(error instanceof SupersededError)) throw error;
+    if (findRequest(userId, idempotencyKey)?.status === 'in_flight') throw inFlightError(idempotencyKey, lang);
+    throw new GatewayError('upstream_failed', pickLangText(lang, '这次处理时间太长，已经作废，没有扣费，请重试',
+        'This request took too long and was cancelled. You were not charged. Please try again'), { reason: 'attempt_expired' });
+}
+
+/**
+ * 记下「已完成」和结果。必须在扣款的事务里调用（通用服务见 lib/gateway/spend.ts 的 chargeAfterSuccess）。
+ * 返回 false = 这一次执行已经不作数，什么都没记，调用方要让扣款一起撤销。
  */
 export function markDone(
     userId: string,
     idempotencyKey: string,
+    attempt: string,
     response: unknown,
     spendLedgerId: number | null,
     nowIso = new Date().toISOString()
@@ -148,21 +177,9 @@ export function markDone(
         d.prepare(
             `UPDATE gateway_request
                 SET status = 'done', responseJson = ?, spendLedgerId = ?, completedAt = ?, keepUntil = ?
-              WHERE userId = ? AND idempotencyKey = ? AND status <> 'done'`
-        ).run(JSON.stringify(response ?? null), spendLedgerId, nowIso, keepUntil, userId, idempotencyKey)
+              WHERE userId = ? AND idempotencyKey = ? AND status = 'in_flight' AND createdAt = ?`
+        ).run(JSON.stringify(response ?? null), spendLedgerId, nowIso, keepUntil, userId, idempotencyKey, attempt)
     ).changes > 0;
-}
-
-/** 记下结果，再顺带清理。扣款不在同一个事务里的入口用它（语音转写、跨设备传输，各有自己的防重扣办法）。 */
-export function complete(
-    userId: string,
-    idempotencyKey: string,
-    response: unknown,
-    spendLedgerId: number | null,
-    nowIso = new Date().toISOString()
-): void {
-    markDone(userId, idempotencyKey, response, spendLedgerId, nowIso);
-    clearSomeExpired(nowIso);
 }
 
 /** 写入后顺带清一点。必须在事务提交之后调用；清理出错只记日志。 */
@@ -230,17 +247,19 @@ export function clearExpiredResponses(nowIso = new Date().toISOString(), limit =
     }));
 }
 
+/** 记失败，同编号可以重跑。这一次执行已经不作数时什么都不改。 */
 export function fail(
     userId: string,
     idempotencyKey: string,
+    attempt: string,
     nowIso = new Date().toISOString()
 ): void {
     withTransaction((d) => {
         d.prepare(
             `UPDATE gateway_request
                 SET status = 'failed', completedAt = ?
-              WHERE userId = ? AND idempotencyKey = ? AND status = 'in_flight'`
-        ).run(nowIso, userId, idempotencyKey);
+              WHERE userId = ? AND idempotencyKey = ? AND status = 'in_flight' AND createdAt = ?`
+        ).run(nowIso, userId, idempotencyKey, attempt);
     });
 }
 

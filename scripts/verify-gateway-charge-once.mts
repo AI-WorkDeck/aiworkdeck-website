@@ -15,10 +15,11 @@ import { fileURLToPath } from 'node:url';
 
 const USER = '11111111-2222-4333-8444-555555555555';
 const mode = process.env.CHARGE_ONCE_MODE;
-Object.assign(process.env, { GW_BOCHA_API_KEY: 'x' });
+Object.assign(process.env, { GW_BOCHA_API_KEY: 'x', AWD_TRANSFER_BILLING_SECRET: 'synthetic' });
 if (!mode) {
     assert.ok(!fs.existsSync('package.json'), 'Run in an isolated directory');
     fs.mkdirSync('data', { recursive: true });
+    fs.writeFileSync('data/gateway-config.json', JSON.stringify({ bochaApiKey: 'x', aliyunAccessKeyId: 'x', aliyunAccessKeySecret: 'x', tingwuAppKey: 'x', ossBucket: 'x', ossEndpoint: 'oss.test' }));
     fs.writeFileSync('data/users.json', JSON.stringify([{ id: USER, username: 'once', email: 'o@once.test.local', displayName: 'O', passwordHash: '', createdAt: new Date().toISOString() }]));
 }
 
@@ -36,7 +37,7 @@ const { NextRequest } = await import('next/server');
 const { getDb, closeDb, withTransaction } = await import('@/lib/db');
 const { grantCredits, getBalance } = await import('@/lib/credits');
 const { generateApiKey } = await import('@/lib/api-keys');
-const { reclaimStaleInFlight } = await import('@/lib/gateway/idempotency');
+const { claim, clearExpiredResponses, reclaimStaleInFlight } = await import('@/lib/gateway/idempotency');
 const { POST: gateway } = await import('@/app/api/gateway/[service]/[op]/route');
 
 const search = async (apiKey: string, idem: string) => {
@@ -176,36 +177,170 @@ await check('并发同编号：一个执行，另一个报处理中，只扣一�
     assert.equal(both.find(r => r.status === 409)!.body.error, 'in_flight');
     assert.equal(getBalance(USER), before - price);
 });
-for (const [name, order] of [['先发的先完成', [1, 2]], ['后发的先完成', [2, 1]]] as const) {
-    await check(`前一次被回收后又完成，与重试交错（${name}）：只扣一次`, async () => {
-        const k = newKey(), before = getBalance(USER), rows = spends();
-        const release = hold();
-        const a = search(apiKey, k); await tick();
-        reclaimNow();
-        const b = search(apiKey, k); await tick();
-        const pending = { 1: a, 2: b };
-        for (const n of order) { release[n](); await pending[n]; }
-        gate = null;
-        assert.equal(getBalance(USER), before - price);
-        assert.equal(spends(), rows + 1);
-        assert.equal((await search(apiKey, k)).replay, '1');
-    });
-}
-gate = null;
-await check('重试的上游失败，不会把已经完成的一次改成可以重跑', async () => {
+const message = (r: { body: { message?: string } }) => { for (const w of ['登录', '未授权', '请先']) assert.ok(!String(r.body.message).includes(w)); };
+const stateOf = (k: string) => (db.prepare('SELECT status FROM gateway_request WHERE idempotencyKey = ?').get(k) as { status: string }).status;
+await check('被回收、没有人重试的旧请求跑完：不能扣款，说明没有扣费；同编号可以重来', async () => {
+    const k = newKey(), before = getBalance(USER), rows = spends();
+    const release = hold();
+    const a = search(apiKey, k); await tick();
+    reclaimNow();
+    release[1]();
+    const old = await a;
+    gate = null;
+    assert.deepEqual([old.status, old.body.error, old.body.reason], [502, 'upstream_failed', 'attempt_expired'], JSON.stringify(old.body));
+    message(old);
+    assert.deepEqual([getBalance(USER), spends(), stateOf(k)], [before, rows, 'failed']);
+    assert.equal((await search(apiKey, k)).status, 200);
+    assert.equal(getBalance(USER), before - price);
+});
+await check('旧请求被回收，重试还在跑时它先回来：它不能扣款，重试照常完成', async () => {
+    const k = newKey(), before = getBalance(USER), rows = spends();
+    const release = hold(), first = calls + 1;
+    const a = search(apiKey, k); await tick();
+    reclaimNow();
+    const b = search(apiKey, k); await tick();
+    release[1]();
+    const old = await a;
+    assert.deepEqual([old.status, old.body.error], [409, 'in_flight'], JSON.stringify(old.body));
+    message(old);
+    assert.deepEqual([getBalance(USER), spends(), stateOf(k)], [before, rows, 'in_flight']);
+    release[2]();
+    const fresh = await b;
+    gate = null;
+    assert.deepEqual([fresh.status, fresh.replay], [200, null]);
+    assert.ok(JSON.stringify(fresh.body).includes(`result-${first + 1}`), '交付并记下的是重试自己的结果');
+    assert.deepEqual([getBalance(USER), spends()], [before - price, rows + 1]);
+    const again = await search(apiKey, k);
+    assert.deepEqual([again.status, again.replay, again.body], [200, '1', fresh.body]);
+});
+for (const fails of [false, true]) await check(`重试先完成，旧请求随后${fails ? '失败' : '也成功'}：把已付费的结果还给它，只扣一次`, async () => {
+    const k = newKey(), before = getBalance(USER), rows = spends();
+    const release = hold(), inner = gate!, first = calls + 1;
+    gate = async n => { await inner(n); if (fails && n === first) throw new Error('upstream down'); };
+    const a = search(apiKey, k); await tick();
+    reclaimNow();
+    const b = search(apiKey, k); await tick();
+    release[2]();
+    const fresh = await b;
+    assert.equal(fresh.status, 200);
+    release[1]();
+    const old = await a;
+    gate = null;
+    assert.deepEqual([old.status, old.replay, old.body], [200, '1', fresh.body]);
+    assert.deepEqual([getBalance(USER), spends(), stateOf(k)], [before - price, rows + 1, 'done']);
+});
+await check('旧请求的上游失败，不会把正在跑的重试标成失败', async () => {
+    const k = newKey(), before = getBalance(USER);
+    const release = hold(), inner = gate!, first = calls + 1;
+    gate = async n => { await inner(n); if (n === first) throw new Error('upstream down'); };
+    const a = search(apiKey, k); await tick();
+    reclaimNow();
+    const b = search(apiKey, k); await tick();
+    release[1]();
+    assert.equal((await a).status, 502);
+    assert.equal(stateOf(k), 'in_flight');
+    const third = await search(apiKey, k);
+    assert.deepEqual([third.status, third.body.error], [409, 'in_flight'], '不能再放第三次进上游');
+    release[2]();
+    assert.equal((await b).status, 200);
+    gate = null;
+    assert.equal(getBalance(USER), before - price);
+});
+await check('旧请求回来时结果已按期清空：说明结果已过期、没有再扣费', async () => {
     const k = newKey(), before = getBalance(USER);
     const release = hold();
     const a = search(apiKey, k); await tick();
     reclaimNow();
-    const inner = gate!;
-    const second = calls + 1;
-    gate = async n => { await inner(n); if (n === second) throw new Error('upstream down'); };
     const b = search(apiKey, k); await tick();
-    release[1](); assert.equal((await a).status, 200);
-    release[2](); assert.notEqual((await b).status, 200);
+    release[2](); await b;
+    clearExpiredResponses(new Date(Date.now() + 3_600_000).toISOString());
+    release[1]();
+    const old = await a;
     gate = null;
-    assert.equal((await search(apiKey, k)).replay, '1');
+    assert.deepEqual([old.status, old.body.reason], [400, 'result_expired']);
     assert.equal(getBalance(USER), before - price);
+});
+await check('同一毫秒里回收再占用，前后两次也不会用到同一个执行编号', () => {
+    const k = newKey(), at = new Date().toISOString(), seen = new Set<string>();
+    for (let i = 0; i < 3; i++) {
+        const c = claim(USER, k, 'search', 'web', at);
+        assert.equal(c.kind, 'claimed');
+        seen.add((c as { attempt: string }).attempt);
+        reclaimNow();
+    }
+    assert.equal(seen.size, 3);
+});
+
+// ---- 语音转写：预扣，另有自己的入口 ----
+const { POST: submit } = await import('@/app/api/gateway/asr/submit/route');
+const { objectKeyPrefix, setAsrUpstream } = await import('@/lib/gateway/asr');
+const audio = `${objectKeyPrefix(USER)}a.mp3`;
+let tasks = 0, taskGate: Record<number, Promise<void>> = {}, sizeGate: Promise<void> | null = null;
+setAsrUpstream({
+    objectSize: async () => { const g = sizeGate; sizeGate = null; if (g) await g; return 1000; },
+    presignGet: async () => 'https://oss.test/a',
+    createTask: async () => { const n = ++tasks; await taskGate[n]; return `up-${n}`; },
+    deleteObject: async () => {},
+} as unknown as Parameters<typeof setAsrUpstream>[0]);
+const transcribe = async (k: string) => {
+    const r = await submit(new NextRequest('http://localhost/api/gateway/asr/submit', { method: 'POST', body: JSON.stringify({ objectKey: audio, durationSec: 600 }), headers: { authorization: `Bearer ${apiKey}`, 'idempotency-key': k, 'accept-language': 'zh-CN' } }));
+    return { status: r.status, body: await r.json() };
+};
+const held = () => (db.prepare("SELECT taskId FROM gateway_hold WHERE userId = ? AND status = 'held'").all(USER) as { taskId: string }[]).map(r => r.taskId);
+const gated = () => { let release = () => {}; const p = new Promise<void>(r => { release = r; }); return { p, release }; };
+const settleAll = () => db.prepare("UPDATE gateway_hold SET status = 'released' WHERE status = 'held'").run();
+for (const first of ['old', 'retry'] as const) await check(`转写：回收后两次都提交了，${first === 'old' ? '旧的' : '重试'}先回来，双方拿到同一个任务或明确的处理中，只留一笔预扣`, async () => {
+    settleAll();
+    const k = newKey(), one = gated(), two = gated(), before = getBalance(USER);
+    taskGate = { [tasks + 1]: one.p, [tasks + 2]: two.p };
+    const a = transcribe(k); await tick();
+    reclaimNow();
+    const b = transcribe(k); await tick();
+    assert.equal(held().length, 2);
+    if (first === 'old') { one.release(); await a; assert.equal(stateOf(k), 'in_flight'); two.release(); } else { two.release(); await b; one.release(); }
+    const [old, fresh] = [await a, await b];
+    assert.equal(fresh.status, 200, JSON.stringify(fresh.body));
+    if (first === 'old') assert.deepEqual([old.status, old.body.error], [409, 'in_flight'], JSON.stringify(old.body));
+    else assert.deepEqual([old.status, old.body], [200, fresh.body]);
+    assert.deepEqual(held(), [fresh.body.taskId], '另一笔预扣已退回');
+    assert.equal(getBalance(USER), before - fresh.body.heldCents);
+    assert.deepEqual((await transcribe(k)).body, fresh.body);
+});
+await check('转写：预扣之前就已被回收的，不再预扣，也不建任务', async () => {
+    settleAll();
+    const k = newKey(), wait = gated(), before = [getBalance(USER), tasks, spends()];
+    taskGate = {};
+    sizeGate = wait.p;
+    const a = transcribe(k); await tick();
+    reclaimNow();
+    wait.release();
+    const old = await a;
+    assert.deepEqual([old.status, old.body.reason], [502, 'attempt_expired'], JSON.stringify(old.body));
+    assert.deepEqual([getBalance(USER), tasks, spends()], before);
+});
+
+// ---- 跨设备传输：内部记账口 ----
+const { POST: transfer } = await import('@/app/api/internal/transfer/route');
+const send = async (k: string) => {
+    const r = await transfer(new NextRequest('http://localhost/api/internal/transfer', { method: 'POST', body: JSON.stringify({ action: 'charge', accountId: USER, bytes: 1024 ** 3, refId: 'ref-1', idempotencyKey: k }), headers: { 'x-internal-secret': 'synthetic' } }));
+    return { status: r.status, body: await r.json() };
+};
+const ledger = () => (db.prepare('SELECT COUNT(*) AS n FROM wallet_ledger').get() as { n: number }).n;
+await check('传输：扣款与记结果之间编号失效或写不进去，扣款一起撤销，不靠事后退款；重试只扣一次', async () => {
+    for (const then of ["UPDATE gateway_request SET status = 'failed' WHERE status = 'in_flight'", "SELECT RAISE(ABORT, 'disk full')"]) {
+        const k = newKey(), before = [getBalance(USER), ledger()];
+        db.exec(`CREATE TEMP TRIGGER lost AFTER INSERT ON wallet_ledger WHEN NEW.kind = 'service_spend' BEGIN ${then}; END`);
+        const bad = await send(k);
+        db.exec('DROP TRIGGER lost');
+        assert.equal(bad.status, 502, JSON.stringify(bad.body));
+        assert.deepEqual([getBalance(USER), ledger()], before);
+        reclaimNow();
+        const good = await send(k);
+        assert.equal(good.status, 200, JSON.stringify(good.body));
+        assert.equal(ledger(), before[1] + 1);
+        assert.deepEqual((await send(k)).body, good.body);
+        assert.equal(getBalance(USER), before[0] - good.body.credits);
+    }
 });
 
 // ---- 4. 结果记不下来 ----

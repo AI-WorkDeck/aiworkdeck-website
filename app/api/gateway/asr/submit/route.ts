@@ -1,6 +1,8 @@
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveKeyUser } from '@/lib/account-auth';
+import { resolveRequestLocale } from '@/lib/api-locale';
+import { withTransaction } from '@/lib/db';
 import { GatewayError, gatewayErrorResponse } from '@/lib/gateway/errors';
 import { requireEnabledPricing, assertUnitsWithinCap } from '@/lib/gateway/pricing';
 import { openHold, releaseHold, attachUpstreamRef } from '@/lib/gateway/spend';
@@ -63,15 +65,17 @@ export async function POST(request: NextRequest) {
         return gatewayErrorResponse(e);
     }
 
+    const lang = resolveRequestLocale(request);
     let claimed: idem.ClaimResult;
     try {
-        claimed = idem.claim(user.id, idempotencyKey, ASR_SERVICE, 'submit');
+        claimed = idem.claim(user.id, idempotencyKey, ASR_SERVICE, 'submit', undefined, lang);
     } catch (e) {
         return gatewayErrorResponse(e);
     }
     if (claimed.kind === 'replay') {
         return NextResponse.json(claimed.response, { headers: { 'x-gateway-replay': '1' } });
     }
+    const { attempt } = claimed;
 
     const taskId = `asr_${crypto.randomUUID().replace(/-/g, '')}`;
     let holdOpened = false;
@@ -90,15 +94,19 @@ export async function POST(request: NextRequest) {
             });
         }
 
-        const held = openHold({
-            userId: user.id,
-            taskId,
-            pricing,
-            estimatedUnits: minutesOf(durationSec),
-            nowMs: Date.now(),
-            // objectKey 必须与 hold 同生：删对象是我们的清理义务，
-            // 靠客户端回传等于「客户端不回来我们就永远不删」，而躺在里面的是客户的会议录音
-            meta: { objectKey },
+        const held = withTransaction(() => {
+            // 已被回收或被重试接手的，不再预扣、不再建任务
+            if (!idem.isCurrent(user.id, idempotencyKey, attempt)) throw new idem.SupersededError();
+            return openHold({
+                userId: user.id,
+                taskId,
+                pricing,
+                estimatedUnits: minutesOf(durationSec),
+                nowMs: Date.now(),
+                // objectKey 必须与 hold 同生：删对象是我们的清理义务，
+                // 靠客户端回传等于「客户端不回来我们就永远不删」，而躺在里面的是客户的会议录音
+                meta: { objectKey },
+            });
         });
         holdOpened = true;
 
@@ -113,11 +121,17 @@ export async function POST(request: NextRequest) {
             unit: pricing.unit,
             pollAfterSec: POLL_THROTTLE_SEC,
         };
-        idem.complete(user.id, idempotencyKey, response, held.holdLedgerId);
+        // 建任务期间被重试接手的：退回这一笔预扣，把重试的那个任务还给它，不交出第二个任务号
+        if (!idem.markDone(user.id, idempotencyKey, attempt, response, held.holdLedgerId)) throw new idem.SupersededError();
+        idem.clearSomeExpired();
         return NextResponse.json(response);
     } catch (e) {
         if (holdOpened) releaseHold(taskId, 'asr_submit_failed');
-        idem.fail(user.id, idempotencyKey);
-        return gatewayErrorResponse(e);
+        idem.fail(user.id, idempotencyKey, attempt);
+        try {
+            return NextResponse.json(idem.resultInstead(user.id, idempotencyKey, e, lang).response, { headers: { 'x-gateway-replay': '1' } });
+        } catch (reason) {
+            return gatewayErrorResponse(reason);
+        }
     }
 }
