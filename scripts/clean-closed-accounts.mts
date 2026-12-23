@@ -32,6 +32,7 @@ const { clearLeftoverRows, countLeftoverRows, leftoverFiles } = await import('@/
 const { canRetireUsernames, isPlaceholderUsername } = await import('@/lib/retired-usernames');
 const { cleanClosedRows, closedRowNeedsCleaning } = await import('@/lib/users');
 const { withTransaction } = await import('@/lib/db');
+const { oldCodes } = await import('@/lib/contact-logs');
 const root = process.cwd();
 const dbFile = path.join(root, 'data', 'awd.db');
 const label = deletedDisplayName();
@@ -66,6 +67,8 @@ for (const u of closed) {
     if (closedRowNeedsCleaning(u, label)) note(u, [{ place: 'users.json', action: 'unlink', rows: 1 }]);
     note(u, [...countLeftoverRows(reader, accountOf(u)), ...leftoverFiles(accountOf(u), false)]);
 }
+// 更早版本留下的过期验证码行：不分账户
+for (const [table, rows] of Object.entries(oldCodes(reader, false))) if (rows) totals.set(['过期验证码', table.padEnd(30), '删除'].join('  '), rows);
 reader.close();
 
 console.log(`已注销账户 ${closed.length} 个。`);
@@ -95,7 +98,7 @@ execFileSync('tar', ['-czf', path.join(backups, `data-${stamp}.tar.gz`), '-C', r
     ...['backups', 'vault-blobs', 'awd.db', 'awd.db-wal', 'awd.db-shm'].map(f => `--exclude=data/${f}`), 'data']);
 console.log(`已备份到 data/backups/（awd-${stamp}.db、data-${stamp}.tar.gz）。`);
 
-withTransaction(db => { for (const u of closed) clearLeftoverRows(db, accountOf(u)); });
+withTransaction(db => { for (const u of closed) clearLeftoverRows(db, accountOf(u)); oldCodes(db, true); });
 // 账户行放在最后：流水里的旧用户名要先换掉，中途失败重跑时还认得出来
 for (const u of closed) leftoverFiles(accountOf(u), true);
 cleanClosedRows(label);

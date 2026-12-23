@@ -322,5 +322,21 @@ await check('到期的发送记录与登录失败记录由每小时任务删除�
     for (const [t, c] of [['sms_send_log', 'phone'], ['mail_send_log', 'email'], ['login_attempt', 'key']]) assert.deepEqual(db.prepare(`SELECT ${c} AS v FROM ${t}`).all(), [{ v: 'new' }], t);
 });
 
+await check('过期没用的验证码行由每小时任务删除；有效的、以及更早版本留下的不动', async () => {
+    const since = Date.parse((one('SELECT appliedAt FROM schema_version WHERE version = 72') as { appliedAt: string }).appliedAt);
+    for (const [t, c] of [['sms_code', 'phone'], ['mail_code', 'email']]) {
+        db.prepare(`DELETE FROM ${t}`).run();
+        for (const [who, at] of [['older', since - 1000], ['expired', since + 1], ['valid', Date.now() + 300_000]] as const) db.prepare(`INSERT INTO ${t}(scene,${c},codeHash,expiresAt) VALUES('login',?,'h',?)`).run(who, at);
+    }
+    await quiet(() => reconcile(new Req('http://localhost/x', { method: 'POST', headers: { cookie: 'awd_admin=synthetic-admin-token' } })));
+    for (const [t, c] of [['sms_code', 'phone'], ['mail_code', 'email']]) assert.deepEqual(db.prepare(`SELECT ${c} AS v FROM ${t} ORDER BY v`).all(), [{ v: 'older' }, { v: 'valid' }], t);
+    const { oldCodes } = await import('@/lib/contact-logs');
+    assert.deepEqual(oldCodes(db, false), { sms_code: 1, mail_code: 1 });
+    assert.deepEqual(oldCodes(db, false), { sms_code: 1, mail_code: 1 }, '只数不删');
+    oldCodes(db, true);
+    assert.deepEqual(oldCodes(db, false), { sms_code: 0, mail_code: 0 });
+    assert.ok(one("SELECT 1 FROM sms_code WHERE phone='valid'"));
+});
+
 console.log(failures.length ? `失败 ${failures.length} 项：\n- ${failures.join('\n- ')}` : `全部通过：${passed} 项`);
 process.exit(failures.length ? 1 : 0);
