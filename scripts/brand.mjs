@@ -92,7 +92,8 @@ const list = (file, wanted) => fs.writeFileSync(path.join(ROOT, 'brand-assets', 
 list('data/articles.json', brand.features.marketingContent === 'default');
 list('data/code-contributors.json', brand.features.openSourceCards);
 
-write('brand-copy.generated.json', pick(brand.copy, 'edition', 'tagline', 'lead', 'sources', 'sourcesCaption', 'valueStatement'));
+// The website's code for zh-Hant is zh-hant.
+write('brand-copy.generated.json', JSON.parse(JSON.stringify(pick(brand.copy, 'edition', 'tagline', 'lead', 'sources', 'sourcesCaption', 'valueStatement')).replaceAll('"zh-Hant":', '"zh-hant":')));
 
 // Legal texts: brand-assets/legal/<site>/<kind>.<language>.json, and the list of what exists.
 const legal = {};

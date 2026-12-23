@@ -66,6 +66,7 @@ jobs:
           npx tsx --tsconfig tsconfig.json scripts/verify-features.mts
           npm run brand
           npx tsx --tsconfig tsconfig.json scripts/verify-features.mts
+          npx tsx --tsconfig tsconfig.json scripts/verify-brand-variants.mts
       - name: 配色闸门
         # 默认品牌的颜色与品牌目录一致。对比度由品牌包的 validate 复算。
         run: node scripts/brand-look.mjs --check

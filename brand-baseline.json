@@ -4,6 +4,8 @@
   "content/seed/skills.json": 1,
   "data/articles.json": 66,
   "data/code-contributors.json": 2,
+  "design/icons/favicon.ico": 1,
+  "design/icons/icon.png": 1,
   "design/og/og-card.html": 2,
   "scripts/__pycache__/next-ci-artifact.cpython-315.pyc": 2,
   "scripts/fixtures/mmdb-country-fixture.ts": 1,

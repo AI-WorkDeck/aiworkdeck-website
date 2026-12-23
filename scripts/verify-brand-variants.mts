@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 interface Case {
-  base: 'acme' | 'onesite'; site: 'cn' | 'intl';
+  base: 'aiworkdeck' | 'acme' | 'onesite'; site: 'cn' | 'intl';
   change?: (brand: Json, dir: string) => void;
   /** Texts of the error that `npm run brand` must stop with. */
   refused?: string[];
@@ -33,6 +33,14 @@ const marketing = (b: Json) => { b.features.marketingContent = 'default'; };
 const urlOf = (site: 'cn' | 'intl') => (site === 'cn' ? 'https://www.acmedesk.example' : 'https://www.acmedesk.test');
 
 const CASES: Record<string, Case> = {
+  'Traditional Chinese tagline of the default brand': { base: 'aiworkdeck', site: 'cn', check: () => taglines({ 'zh-hant': '律師的 IDE', zh: '律师的 IDE', en: 'The IDE for lawyers.' }) },
+  'brand without a Traditional Chinese tagline': { base: 'acme', site: 'cn', change: (_, dir) => {
+    const file = path.join(dir, 'copy.json');
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/,\s*"zh-Hant":\s*"[^"]*"/g, ''));
+  }, async check() {
+    const { brandCopy } = await import('@/lib/brand-copy');
+    await taglines({ 'zh-hant': brandCopy('zh').tagline });
+  } },
   'no filing number': { base: 'onesite', site: 'cn', change: b => { delete b.sites.cn.filing; }, async check() {
     const { siteConfig } = await import('@/lib/site-config');
     assert.equal(siteConfig.icpFiling, ''); assert.equal(siteConfig.publicSecurityFiling, '');
@@ -142,6 +150,17 @@ const CASES: Record<string, Case> = {
     assert.deepEqual({ none, all, right }, { none: 1, all: 1, right: 0 }, 'a site without pages and one with pages the brand leaves out both fail');
   } },
 };
+
+/** What the home page and the footer show. */
+async function taglines(expected: Json) {
+  const { getDictionary } = await import('@/get-dictionary');
+  const { brandCopy } = await import('@/lib/brand-copy');
+  for (const [lang, text] of Object.entries(expected)) {
+    const dict = await getDictionary(lang as Json) as Json;
+    assert.deepEqual([dict.home.ide.hero.title, brandCopy(lang as Json).tagline], [text, text], lang);
+    if (lang === 'zh-hant') assert.ok(dict.common.productTagline.startsWith(text), dict.common.productTagline);
+  }
+}
 
 /** Every address the site hands out starts with a language it offers. */
 async function links(offered: 'zh' | 'en', not: 'zh' | 'en') {
@@ -270,12 +289,13 @@ const env = (extra: Record<string, string>) => { const e: NodeJS.ProcessEnv = { 
 try {
   for (const [name, c] of Object.entries(CASES)) {
     if (wanted.length && !wanted.includes(name)) continue;
-    const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-variant-')), 'brand');
-    fs.cpSync(path.join(KIT, 'fixtures', c.base), dir, { recursive: true });
+    const ours = c.base === 'aiworkdeck';
+    const dir = ours ? path.join(KIT, c.base) : path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-variant-')), 'brand');
+    if (!ours) fs.cpSync(path.join(KIT, 'fixtures', c.base), dir, { recursive: true });
     const file = path.join(dir, 'brand.json');
     const brand = JSON.parse(fs.readFileSync(file, 'utf8'));
     c.change?.(brand, dir);
-    fs.writeFileSync(file, JSON.stringify(brand, null, 2));
+    if (c.change) fs.writeFileSync(file, JSON.stringify(brand, null, 2));
     const extra = env({ AWD_BRAND_DIR: dir, NEXT_PUBLIC_AWD_SITE: c.site });
     const run = (cmd: string, args: string[], e = extra) => { const r = spawnSync(cmd, args, { cwd: ROOT, env: e, encoding: 'utf8' }); return { ok: r.status === 0, text: r.stdout + r.stderr }; };
     const fail = (text: string) => { failed.push(name); console.error(`FAIL  ${name}\n${text.split('\n').filter(l => /Error|error|expected|actual|^[+-] /.test(l)).slice(0, 8).join('\n').slice(0, 1200)}`); };
@@ -289,7 +309,7 @@ try {
     if (!made.ok) { fail(made.text); continue; }
     const r = run(path.join(ROOT, 'node_modules/.bin/tsx'), ['--tsconfig', path.join(ROOT, 'tsconfig.json'), SELF], { ...extra, BRAND_VARIANT: name });
     if (r.ok) console.log(`ok    ${name}`); else fail(r.text);
-    fs.rmSync(path.dirname(dir), { recursive: true, force: true });
+    if (!ours) fs.rmSync(path.dirname(dir), { recursive: true, force: true });
   }
 } finally {
   spawnSync(process.execPath, ['scripts/brand.mjs'], { cwd: ROOT, stdio: 'inherit' });
