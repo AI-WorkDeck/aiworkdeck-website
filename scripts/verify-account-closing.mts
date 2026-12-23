@@ -322,20 +322,24 @@ await check('过期没用的验证码行由每小时任务删除；有效的、�
 await check('AI 出境同意：注销后留作证明，满 3 年由定期清理删除；没满、没注销、登记了先不删的都不动', async () => {
     const { purgeOldConsents } = await import('@/lib/web-ai/consent');
     db.prepare('DELETE FROM web_ai_consent').run();
-    const ids = Object.fromEntries(['consent-now', 'consent-three', 'consent-almost', 'consent-active', 'consent-dispute'].map(n => [n, add(n)]));
+    const ids: Record<string, string> = Object.fromEntries(['consent-now', 'consent-three', 'consent-almost', 'consent-active', 'consent-dispute', 'consent-unclear'].map(n => [n, add(n)]));
+    ids['consent-nobody'] = 'no-such-account';
     for (const id of Object.values(ids)) db.prepare("INSERT INTO web_ai_consent(userId,noticeVersion,consentAt,withdrawnAt) VALUES(?,'2026-10-29','2026-12-01T00:00:00.000Z',NULL)").run(id);
+    // 同意、撤回的时间不影响起算：没注销的同意得再早也不删
+    db.prepare("UPDATE web_ai_consent SET consentAt = '2020-01-01T00:00:00.000Z', withdrawnAt = '2020-02-01T00:00:00.000Z' WHERE userId IN (?, ?)").run(ids['consent-active'], ids['consent-now']);
     const left = () => (db.prepare('SELECT userId FROM web_ai_consent').all() as { userId: string }[]).map(r => Object.keys(ids).find(n => ids[n] === r.userId)).sort();
     const r = await deleteAccount(ids['consent-now'], 'zh');
     assert.ok('deletedAt' in r && r.notes.some(n => /同意记录.*3 年/.test(n)), JSON.stringify(r));
     const plainClose = await deleteAccount(add('consent-none'), 'zh');
     assert.ok('deletedAt' in plainClose && !plainClose.notes.some(n => /同意记录/.test(n)), '没有这项记录的人不提');
-    for (const n of ['consent-three', 'consent-almost', 'consent-dispute']) assert.ok('deletedAt' in await deleteAccount(ids[n]));
+    for (const n of ['consent-three', 'consent-almost', 'consent-dispute', 'consent-unclear']) assert.ok('deletedAt' in await deleteAccount(ids[n]));
     const closedAt = (n: string, at: string) => fs.writeFileSync('data/users.json', JSON.stringify(JSON.parse(fs.readFileSync('data/users.json', 'utf8')).map((u: { id: string }) => u.id === ids[n] ? { ...u, deletedAt: at } : u)));
     const now = new Date('2030-03-01T12:00:00.000Z');
     closedAt('consent-now', '2030-03-01T00:00:00.000Z');
     closedAt('consent-three', '2027-03-01T12:00:00.000Z');
     closedAt('consent-almost', '2027-03-01T12:00:00.001Z');
     closedAt('consent-dispute', '2026-12-24T00:00:00.000Z');
+    closedAt('consent-unclear', '0 not a time');
     const everyone = Object.keys(ids).sort();
     fs.writeFileSync('data/consent-hold.txt', '*\n');
     assert.equal(purgeOldConsents(now), 0);
@@ -349,12 +353,12 @@ await check('AI 出境同意：注销后留作证明，满 3 年由定期清理�
     assert.deepEqual(left(), everyone.filter(n => n !== 'consent-three'));
     fs.rmSync('data/consent-hold.txt');
     assert.equal(purgeOldConsents(now), 1, '名单撤掉后照常删');
-    assert.deepEqual(left(), ['consent-active', 'consent-almost', 'consent-now']);
+    assert.deepEqual(left(), ['consent-active', 'consent-almost', 'consent-nobody', 'consent-now', 'consent-unclear']);
     closedAt('consent-almost', new Date(Date.now() - 4 * 365 * 86_400_000).toISOString());
     const { value: cron } = await quiet(() => reconcile(new Req('http://localhost/x', { method: 'POST', headers: { cookie: 'awd_admin=synthetic-admin-token' } })));
     const body = await cron.json();
     assert.equal(body.oldConsents, 1, '挂在现有的定期清理上');
-    assert.deepEqual(left(), ['consent-active', 'consent-now']);
+    assert.deepEqual(left(), ['consent-active', 'consent-nobody', 'consent-now', 'consent-unclear'], '没有可用注销时间的留着待人工核对');
 });
 
 await check('到期清理不只靠每小时任务：站点进程自己也会清', () => {

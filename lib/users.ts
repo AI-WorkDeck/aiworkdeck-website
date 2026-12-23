@@ -503,9 +503,9 @@ export function mapPublicUsersByIds(ids: Iterable<string>): Map<string, PublicUs
   return result;
 }
 
-/** 在这个时刻或更早注销的账户编号。 */
+/** 在这个时刻或更早注销的账户编号。没有注销时间、或时间看不懂的不算。 */
 export function idsClosedBy(iso: string): string[] {
-  return readUsers().filter(u => u.deletedAt && u.deletedAt <= iso).map(u => u.id);
+  return readUsers().filter(u => u.deletedAt && Date.parse(u.deletedAt) <= Date.parse(iso)).map(u => u.id);
 }
 
 export function findUserByUsername(username: string): User | undefined {

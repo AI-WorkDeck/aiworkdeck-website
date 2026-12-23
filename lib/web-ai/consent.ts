@@ -56,7 +56,7 @@ function heldBack(): Set<string> {
   return new Set(text.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')));
 }
 
-/** 定期清理：删掉注销已满 3 年的同意记录。没注销的账户不动。返回删掉的条数。 */
+/** 定期清理：删掉注销已满 3 年的同意记录，只从账户注销那一刻起算，与同意、撤回的时间无关。没注销的、没有注销时间的都不动。返回删掉的条数。 */
 export function purgeOldConsents(now = new Date()): number {
   const db = getDb();
   if (!db.prepare('SELECT 1 FROM web_ai_consent LIMIT 1').get()) return 0;

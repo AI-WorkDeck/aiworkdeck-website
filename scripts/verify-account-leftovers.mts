@@ -397,6 +397,7 @@ assert.ok(!fs.existsSync('data/backups'), '只列出时不写备份');
 assert.doesNotMatch(r.out, /web_ai_consent\s+(删除|去标识|清空)/);
 const keptConsents = (readJson('users.json') as { id: string; deletedAt?: string }[]).filter(u => u.deletedAt && rows('web_ai_consent', 'userId', u.id)).length;
 assert.ok(keptConsents >= 2);
+assert.doesNotMatch(r.out, /请人工核对/);
 assert.match(r.out, new RegExp(`按规则保留[^\\n]*web_ai_consent[^\\n]*\\b${keptConsents} 行`), r.out);
 ok('补清脚本默认只列出表名、行数、注销日期，不改动、不打印个人信息；同意记录列为按规则保留');
 
