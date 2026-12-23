@@ -711,15 +711,15 @@ console.log('\n[网关] /api/gateway/*');
   assertKeys(pricingBody, ['pricing', 'balanceCents', 'pendingHoldCents', 'billingLine', 'bqtMember'], 'gateway/pricing');
   assert.ok(Array.isArray(pricingBody.pricing) && pricingBody.pricing.length > 0);
   assertKeys(
-    pricingBody.pricing[0],
-    ['service', 'op', 'unit', 'creditsPerUnit', 'maxUnitsPerCall', 'enabled'],
-    'gateway/pricing 条目'
+    pricingBody.pricing.find((r: { service: string }) => r.service === 'search'),
+    ['service', 'op', 'unit', 'creditsPerUnit', 'exactCentsPerUnit', 'maxUnitsPerCall', 'enabled'],
+    'gateway/pricing 条目（精确单价行多 exactCentsPerUnit）'
   );
   assert.ok(
     !JSON.stringify(pricingBody).includes('costCentsPerUnit'),
     'pricing 展示端点不得泄露采购成本'
   );
-  ok('{ pricing: [{ service, op, unit, creditsPerUnit, maxUnitsPerCall, enabled }], balanceCents, pendingHoldCents }');
+  ok('{ pricing: [{ service, op, unit, creditsPerUnit, exactCentsPerUnit?, maxUnitsPerCall, enabled }], balanceCents, pendingHoldCents }');
 
   // 用量与单价刻意是两个端点：单价挂 10 分钟 TTL 缓存，用量花一笔就得变，
   // 合成一个端点两种保鲜要求必然互相迁就。
@@ -979,7 +979,7 @@ console.log('\n[网关] /api/gateway/asr/*');
     ['status', 'taskId', 'transcription', 'autoChapters', 'summarization', 'meetingAssistance', 'billing'],
     'asr/task 完成'
   );
-  assertKeys(doneBody.billing, ['service', 'op', 'units', 'unit', 'chargedCents'], 'asr/task billing');
+  assertKeys(doneBody.billing, ['service', 'op', 'units', 'unit', 'chargedCents', 'exactCents'], 'asr/task billing');
   assert.strictEqual(doneBody.status, 'completed');
   assert.strictEqual(doneBody.billing.units, 10, '计价用听悟返回的真实时长（600000ms = 10 分钟）');
   ok('完成 { status, taskId, transcription, autoChapters, summarization, meetingAssistance, billing:{ service, op, units, unit, chargedCents } }');
@@ -1060,7 +1060,7 @@ console.log('\n[网关] 四家同步服务的响应形状与开关初值');
   assert.strictEqual(ocrRes.status, 200);
   const ocrBody = await ocrRes.json();
   assertKeys(ocrBody, ['ok', 'data', 'billing'], 'gateway 同步入口');
-  assertKeys(ocrBody.billing, ['service', 'op', 'units', 'unit', 'chargedCents'], 'gateway billing');
+  assertKeys(ocrBody.billing, ['service', 'op', 'units', 'unit', 'chargedCents', ...('exactCents' in ocrBody.billing ? ['exactCents'] : [])], 'gateway billing');
   assertKeys(ocrBody.data, ['content', 'raw'], 'ocr/recognize data');
   assert.strictEqual(ocrBody.billing.units, 2, '计价用上游报的页数，不是客户端申报值');
   ok('ocr/recognize → { ok, data:{ content, raw }, billing:{ service, op, units, unit, chargedCents } }');

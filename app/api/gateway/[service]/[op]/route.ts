@@ -126,6 +126,7 @@ export async function POST(
             units: result.units,
             unit: pricing.unit,
             chargedCents: charge.chargedCents,
+            ...(charge.exactCents !== undefined ? { exactCents: charge.exactCents } : {}),
         },
     };
 

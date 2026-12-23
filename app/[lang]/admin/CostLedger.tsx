@@ -100,6 +100,7 @@ interface OpenrouterSettlement {
 interface CostsData {
     accounts: CostAccountView[];
     gatewayDetail: GatewayCostRow[];
+    gatewayCurrency: CostCurrency;
     openrouterSettlement?: OpenrouterSettlement;
     alertMailConfigured: boolean;
     storage: { relay: RelayStorageUsage | null; oss: RelayOssUsage | null };
@@ -638,9 +639,9 @@ export function CostLedger() {
                                         {r.units.toLocaleString('zh-CN')} {r.unit ?? ''}
                                     </td>
                                     <td className={TD_NUM}>
-                                        {r.rawCostCents === null ? '—' : fmtYuan(Math.round(r.rawCostCents))}
+                                        {r.rawCostCents === null ? '—' : fmtMinor(Math.round(r.rawCostCents), data.gatewayCurrency)}
                                     </td>
-                                    <td className={TD_NUM}>{fmtYuan(r.chargedCents)}</td>
+                                    <td className={TD_NUM}>{fmtMinor(r.chargedCents, data.gatewayCurrency)}</td>
                                     <td className={TD_NUM}>
                                         {r.rawCostCents === null ? (
                                             '—'
@@ -652,7 +653,7 @@ export function CostLedger() {
                                                         : 'text-king-forest font-bold'
                                                 }
                                             >
-                                                {fmtYuan(Math.round(r.chargedCents - r.rawCostCents))}
+                                                {fmtMinor(Math.round(r.chargedCents - r.rawCostCents), data.gatewayCurrency)}
                                             </span>
                                         )}
                                     </td>

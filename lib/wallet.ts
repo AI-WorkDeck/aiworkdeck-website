@@ -70,11 +70,13 @@ export function listLedger(
     const db = getDb();
     const limit = Math.min(Math.max(opts.limit ?? 50, 1), 200);
     const offset = Math.max(opts.offset ?? 0, 0);
+    // 不足一分、尚未扣款的调用（recordZeroSpend）只供统计，不进用户流水；订阅额度付的 0 元行 billedCents > 0，照常显示
+    const shown = `userId = ? AND NOT (amountCents = 0 AND COALESCE(json_extract(meta, '$.billedCents'), 1) = 0)`;
     const rows = db
-        .prepare('SELECT * FROM wallet_ledger WHERE userId = ? ORDER BY id DESC LIMIT ? OFFSET ?')
+        .prepare(`SELECT * FROM wallet_ledger WHERE ${shown} ORDER BY id DESC LIMIT ? OFFSET ?`)
         .all(userId, limit, offset) as LedgerRow[];
     const totalRow = db
-        .prepare('SELECT COUNT(*) AS c FROM wallet_ledger WHERE userId = ?')
+        .prepare(`SELECT COUNT(*) AS c FROM wallet_ledger WHERE ${shown}`)
         .get(userId) as { c: number };
     return { entries: rows.map(rowToEntry), total: totalRow.c };
 }

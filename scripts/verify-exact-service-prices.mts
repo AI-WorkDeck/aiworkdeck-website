@@ -1,0 +1,178 @@
+// SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/** Exact unit prices of fixed-price services, the price migration (64) and the web search correction. Synthetic data, no network. */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+assert.ok(!fs.existsSync('package.json') && !fs.existsSync('data'), 'Use a fresh temporary cwd');
+globalThis.fetch = async () => { throw new Error('network is off'); };
+fs.mkdirSync('data');
+process.env.AWD_TRANSFER_BILLING_SECRET = 'synthetic-secret';
+fs.writeFileSync('data/users.json', JSON.stringify([{ id: 'xfer', username: 'xfer', email: 'xfer@example.invalid', passwordHash: 'x:y', displayName: 'x', createdAt: new Date().toISOString() }]));
+const { getDb, withTransaction } = await import('@/lib/db');
+const { grantCredits, getBalance } = await import('@/lib/credits');
+const { listLedger } = await import('@/lib/wallet');
+const { add, sub, dec, decString, mul, addAiCharge, reverseAiCharge, aiCarryAmount } = await import('@/lib/ai-carry');
+const { listPricing, findPricing, upsertPricing, creditsFor, exactUnitPrice } = await import('@/lib/gateway/pricing');
+const { chargeAfterSuccess, refundCharge, openHold, settleHold } = await import('@/lib/gateway/spend');
+const { monthlyUsageByService } = await import('@/lib/gateway/usage');
+const { gatewayCostWindow } = await import('@/lib/cost-ledger');
+const { applyServicePrices, newCost, PRICE_CHANGES } = await import('@/lib/gateway/price-migration');
+const { chargeTransfer, refundTransfer } = await import('@/lib/gateway/spend');
+const { getRefundableCents, InsufficientCreditsError } = await import('@/lib/credits');
+const { SITE_ID } = await import('@/lib/site-config');
+const db = getDb();
+const user = (cents: number) => { const id = randomUUID(); withTransaction(d => grantCredits(d, { userId: id, pool: 'topup', amountCents: cents, ledgerKind: 'recharge' })); return id; };
+const carry = (u: string) => (db.prepare("SELECT carryCents c FROM ai_charge_carry WHERE userId=? AND payer='wallet'").get(u) as { c: string } | undefined)?.c ?? '0';
+const set = (service: string, op: string, cost: number, exactPrice?: boolean) => { const r = findPricing(service, op)!; return upsertPricing({ service, op, unit: r.unit, costCentsPerUnit: cost, marginMultiplier: r.marginMultiplier, maxUnitsPerCall: r.maxUnitsPerCall, enabled: r.enabled, exactPrice }); };
+
+// [1] the migration: every row before and after, guarded, once
+type P = [string, string, number, number, boolean];
+const table = (d = db): P[] => (d.prepare('SELECT service,op,costCentsPerUnit c,creditsPerUnit p,exactPrice e FROM service_pricing ORDER BY service,op').all() as { service: string; op: string; c: number; p: number; e: number }[]).map(r => [r.service, r.op, r.c, r.p, r.e === 1]);
+const OLD: P[] = [['asr', 'transcribe', 2, 3, false], ['ocr', 'recognize', 8.25, 10, false], ['pkulaw', '*', 50, 60, false], ['qichacha', '*', 50, 60, false], ['qichacha', 'eci_info', 100, 120, false], ['search', 'web', 3.6, 5, false], ['transfer', 'relay', 50, 60, false], ['tushare', 'query', 2, 3, false]];
+const NEW: Record<string, P[]> = {
+  cn: OLD.map(r => r[0] === 'search' ? ['search', 'web', 3.6, 5, true] : r[0] === 'asr' ? ['asr', 'transcribe', 1, 2, true] : r[1] === 'eci_info' ? ['qichacha', 'eci_info', 200, 240, true] : r) as P[],
+  intl: [['asr', 'transcribe', 0.14912, 1, true], ['ocr', 'recognize', 3.355204, 5, true], ['pkulaw', '*', 7.45601, 9, true], ['qichacha', '*', 7.45601, 9, true], ['qichacha', 'eci_info', 29.824038, 36, true], ['search', 'web', 0.536833, 1, true], ['transfer', 'relay', 7.45601, 9, true], ['tushare', 'query', 0.3728, 1, true]],
+};
+assert.deepEqual(table(), NEW[SITE_ID]);
+{
+  const { MIGRATIONS, migrate } = await import('@/lib/db'), { default: Database } = await import('better-sqlite3');
+  const old = new Database(':memory:'); migrate(old, MIGRATIONS.filter(m => m.version < 64));
+  assert.deepEqual((old.prepare('SELECT service,op,costCentsPerUnit c,creditsPerUnit p FROM service_pricing ORDER BY service,op').all() as { service: string; op: string; c: number; p: number }[]).map(r => [r.service, r.op, r.c, r.p]), OLD.map(r => r.slice(0, 4)));
+  old.prepare("UPDATE service_pricing SET costCentsPerUnit=4, creditsPerUnit=5 WHERE service='search'").run(); // edited by a person: same price, other cost
+  migrate(old); migrate(old);
+  assert.deepEqual(table(old).find(r => r[0] === 'search'), ['search', 'web', 4, 5, false], 'an edited row is left alone');
+  const log = old.prepare("SELECT detail FROM admin_audit WHERE action='service_pricing_update'").all() as { detail: string }[];
+  assert.equal(log.length, PRICE_CHANGES[SITE_ID].length, 'one log line per row, once'); assert.equal(log.filter(l => JSON.parse(l.detail).skipped).length, 1);
+  const again = table(); applyServicePrices(db, SITE_ID); assert.deepEqual(table().filter(r => r[0] !== 'search'), again.filter(r => r[0] !== 'search'), 'running it again changes no converted row');
+}
+assert.equal(newCost('intl', 200), 29.824038);
+if (SITE_ID === 'intl') { const r = findPricing('search', 'web')!; assert.deepEqual([r.vendorFenPerUnit, r.fxCnyPerUsd, r.fxAsOf], [3.6, 6.706, '2026-12-22']); }
+{ // a row that is off charges whole cents as before; saving other fields keeps the switch and the rate
+  const u = user(100), r = chargeAfterSuccess({ userId: u, pricing: set('search', 'web', 3.6, false), actualUnits: 1 });
+  assert.deepEqual([r.chargedCents, r.exactCents, getBalance(u), carry(u)], [5, undefined, 95, '0']);
+  assert.equal(findPricing('search', 'web')!.fxCnyPerUsd, null, 'a hand-entered cost is no longer a converted one');
+  const o = findPricing('ocr', 'recognize')!; assert.deepEqual([set('ocr', 'recognize', o.costCentsPerUnit).exactPrice, findPricing('ocr', 'recognize')!.fxCnyPerUsd], [o.exactPrice, o.fxCnyPerUsd]);
+}
+{ // what the app is told: never 0, exact when it can be
+  const { GET } = await import('@/app/api/gateway/pricing/route'); const { generateApiKey } = await import('@/lib/api-keys');
+  const key = generateApiKey('xfer').key!.plaintextKey, { NextRequest } = await import('next/server');
+  const body = await (await GET(new NextRequest('https://x.invalid/api/gateway/pricing', { headers: { Authorization: `Bearer ${key}` } }))).json(), asr = body.pricing.find((r: { service: string }) => r.service === 'asr');
+  assert.deepEqual([asr.creditsPerUnit, asr.exactCentsPerUnit], SITE_ID === 'cn' ? [1.2, 1.2] : [1, 0.178944]);
+}
+
+{ // a company record: 2.40 CNY in China, the same price in USD elsewhere
+  const u = user(1000), r = chargeAfterSuccess({ userId: u, pricing: findPricing('qichacha', 'eci_info')!, actualUnits: 1 });
+  assert.deepEqual([r.exactCents, r.chargedCents], SITE_ID === 'cn' ? [240, 240] : [35.7888456, 35]);
+}
+
+// [2] switched on: many calls add up to cost x margin exactly, mixed with AI charges on the same account
+{
+  const u = user(1000), p = set('search', 'web', 3.6, true); assert.equal(exactUnitPrice(p), 4.32); assert.equal(creditsFor(p, 1), 5, 'the balance check still asks for the rounded-up price');
+  let exact = dec(0), taken = 0;
+  for (let i = 0; i < 60; i++) {
+    const r = chargeAfterSuccess({ userId: u, pricing: p, actualUnits: 1 }); assert.equal(r.exactCents, 4.32); assert.ok(r.chargedCents <= 5);
+    exact = add(exact, '4.32'); taken += r.chargedCents;
+    if (i % 7 === 0) { exact = add(exact, '0.37'); taken += withTransaction(d => { const due = addAiCharge(d, u, dec('0.37')); if (due) grantCredits(d, { userId: u, pool: 'topup', amountCents: due, ledgerKind: 'recharge' }); return due; }); }
+    assert.equal(decString(add(taken, carry(u))), decString(exact));
+  }
+}
+// [3] a price below one cent: calls that take nothing are counted, not shown, and never fail
+{
+  const u = user(10), p = set('search', 'web', 0.536833, true); let taken = 0;
+  for (let i = 0; i < 10; i++) taken += chargeAfterSuccess({ userId: u, pricing: p, actualUnits: 1 }).chargedCents;
+  assert.equal(taken, 6); assert.equal(decString(add(taken, carry(u))), decString(mul('0.536833', '1.2', 10)));
+  const use = monthlyUsageByService(u).services.find(s => s.service === 'search')!; assert.deepEqual([use.calls, use.cents], [10, 6]);
+  assert.equal(listLedger(u).entries.filter(e => e.kind === 'service_spend').length, 6); assert.equal(listLedger(u).total, 7);
+  assert.ok(gatewayCostWindow('2020-01-01', null).find(r => r.service === 'search')!.units >= 10);
+}
+// [4] a refund puts back the cent and the fraction, also when nothing was taken yet, and only once
+{
+  const u = user(100), p = set('search', 'web', 3.6, true);
+  chargeAfterSuccess({ userId: u, pricing: p, actualUnits: 1 }); const before = [getBalance(u), carry(u)];
+  const r = chargeAfterSuccess({ userId: u, pricing: p, actualUnits: 1 }); refundCharge(u, r.ledgerId!); refundCharge(u, r.ledgerId!);
+  assert.deepEqual([getBalance(u), carry(u)], before);
+  const s = set('search', 'web', 0.1, true), z = chargeAfterSuccess({ userId: u, pricing: s, actualUnits: 1 }); assert.equal(z.chargedCents, 0); assert.ok(z.ledgerId);
+  const calls = () => monthlyUsageByService(u).services.find(x => x.service === 'search')!.calls, n = calls();
+  refundCharge(u, z.ledgerId!); refundCharge(u, z.ledgerId!); assert.deepEqual([getBalance(u), carry(u)], before); assert.equal(calls(), n - 1, 'a call given back is not counted');
+  // the fraction was already used by a later charge: the account is owed it, and the next charge is smaller
+  withTransaction(d => { addAiCharge(d, u, dec('0.5')); }); // 0.32 + 0.5 = 0.82
+  const v = chargeAfterSuccess({ userId: u, pricing: s, actualUnits: 1 }); // 0.94
+  assert.equal(withTransaction(d => addAiCharge(d, u, dec('0.06'))), 1); assert.equal(carry(u), '0');
+  refundCharge(u, v.ledgerId!); assert.equal(carry(u), '-0.12'); assert.equal(aiCarryAmount(u), 0, 'never shown as negative');
+  assert.equal(withTransaction(d => addAiCharge(d, u, dec('1.1'))), 0); assert.equal(carry(u), '0.98');
+  withTransaction(d => reverseAiCharge(d, u, dec('0.98'), 0)); assert.equal(carry(u), '0');
+}
+// [5] speech: hold on the rounded-up estimate, settle exactly, repeat settles once
+{
+  const u = user(200), p = set('asr', 'transcribe', 1.64, true), taskId = randomUUID();
+  assert.equal(openHold({ userId: u, taskId, pricing: p, estimatedUnits: 40, nowMs: Date.now() }).heldCents, 79);
+  const r = settleHold(taskId, 37.5, p); settleHold(taskId, 37.5, p);
+  assert.deepEqual([r.exactCents, r.chargedCents, getBalance(u), carry(u)], [73.8, 73, 127, '0.8']);
+}
+// [6] a failed debit changes nothing
+{
+  const u = user(100), p = set('search', 'web', 3.6, true);
+  db.exec("CREATE TRIGGER boom BEFORE INSERT ON wallet_ledger WHEN NEW.kind='service_spend' BEGIN SELECT RAISE(ABORT,'boom'); END;");
+  assert.throws(() => chargeAfterSuccess({ userId: u, pricing: p, actualUnits: 1 }), /boom/); db.exec('DROP TRIGGER boom');
+  assert.deepEqual([getBalance(u), carry(u)], [100, '0']);
+}
+// [7] file transfer: quote, charge below one cent, replay, refund, refused when the balance does not cover the whole cent
+{
+  const { POST } = await import('@/app/api/internal/transfer/route'); const { NextRequest } = await import('next/server');
+  const call = async (b: object) => { const r = await POST(new NextRequest('https://x.invalid/api/internal/transfer', { method: 'POST', headers: { 'X-Internal-Secret': 'synthetic-secret', 'Content-Type': 'application/json' }, body: JSON.stringify({ accountId: 'xfer', ...b }) })); return { status: r.status, ...(await r.json()) }; };
+  const p = set('transfer', 'relay', 7.45601, true), MB = 1024 * 1024, x = exactUnitPrice(p) * 5 / 1024; assert.ok(x < 0.05);
+  const idem = () => randomUUID();
+  assert.equal((await call({ action: 'charge', bytes: 5 * MB, idempotencyKey: idem(), refId: 'r0' })).status, 409, 'no balance: refused as before'); assert.equal(carry('xfer'), '0');
+  withTransaction(d => grantCredits(d, { userId: 'xfer', pool: 'topup', amountCents: 50, ledgerKind: 'recharge' }));
+  const q = await call({ action: 'quote', bytes: 5 * MB }); assert.equal(q.credits, 1); assert.ok(Math.abs(q.exactCents - x) < 1e-12);
+  const k = idem(), a = await call({ action: 'charge', bytes: 5 * MB, idempotencyKey: k, refId: 'r1' }), b = await call({ action: 'charge', bytes: 5 * MB, idempotencyKey: k, refId: 'r1' });
+  assert.deepEqual([a.credits, a.ledgerId], [0, b.ledgerId]); assert.ok(a.ledgerId > 0, 'a refund can always name the charge'); const one = carry('xfer');
+  const c = await call({ action: 'charge', bytes: 5 * MB, idempotencyKey: idem(), refId: 'r2' });
+  await call({ action: 'refund', ledgerId: String(c.ledgerId) }); await call({ action: 'refund', ledgerId: String(c.ledgerId) }); assert.equal(carry('xfer'), one);
+  const big = await call({ action: 'charge', bytes: 1024 * MB, idempotencyKey: idem(), refId: 'r3' }); assert.equal(big.credits, 8); assert.equal(getBalance('xfer'), 42);
+  await call({ action: 'refund', ledgerId: big.ledgerId }); await call({ action: 'refund', ledgerId: big.ledgerId }); assert.deepEqual([getBalance('xfer'), carry('xfer')], [50, one]);
+  // the process dies after the charge, before the result is kept: the retry finds the same charge
+  const kk = idem(), first = await call({ action: 'charge', bytes: 1024 * MB, idempotencyKey: kk, refId: 'r4' }), after = [getBalance('xfer'), carry('xfer')];
+  db.prepare("UPDATE gateway_request SET status='failed', responseJson=NULL, spendLedgerId=NULL WHERE idempotencyKey=?").run(kk);
+  const retry = await call({ action: 'charge', bytes: 1024 * MB, idempotencyKey: kk, refId: 'r4' });
+  assert.deepEqual([retry.ledgerId, retry.credits, getBalance('xfer'), carry('xfer')], [first.ledgerId, first.credits, ...after]);
+  // ...but a charge that was given back is not a payment: the same key pays again, small and large
+  for (const bytes of [1024 * MB, 5 * MB]) {
+    const k2 = idem(), forget = () => db.prepare("UPDATE gateway_request SET status='failed', responseJson=NULL, spendLedgerId=NULL WHERE idempotencyKey=?").run(k2);
+    const total = () => decString(sub(getBalance('xfer'), carry('xfer'))), start = total();
+    const p1 = await call({ action: 'charge', bytes, idempotencyKey: k2, refId: 'r5' }), paid = total(); assert.notEqual(paid, start);
+    await call({ action: 'refund', ledgerId: p1.ledgerId }); assert.equal(total(), start); // nothing reset by hand: the refund itself ends the stored answer
+    const p2 = await call({ action: 'charge', bytes, idempotencyKey: k2, refId: 'r5' }); assert.notEqual(p2.ledgerId, p1.ledgerId); assert.equal(total(), paid); forget();
+    const p3 = await call({ action: 'charge', bytes: bytes * 2, idempotencyKey: k2, refId: 'r5' }); assert.deepEqual([p3.ledgerId, p3.exactCents, total()], [p2.ledgerId, p2.exactCents, paid], 'the answer matches the charge on record');
+  }
+  const cost = gatewayCostWindow('2020-01-01', null).find(r => r.service === 'transfer')!; assert.ok(cost.units > 1 && cost.unit === 'gb' && cost.rawCostCents! > 7);
+  assert.throws(() => chargeTransfer({ userId: user(1), bytes: 1, credits: 9, exact: dec('8.9'), refId: 'z' }), InsufficientCreditsError); assert.throws(() => refundTransfer({ userId: 'someone-else', spendLedgerId: big.ledgerId }));
+}
+if (SITE_ID === 'intl') { // costs: US cents next to what users paid, fen for the vendor's bill
+  const r = findPricing('ocr', 'recognize')!, u = user(100); chargeAfterSuccess({ userId: u, pricing: r, actualUnits: 2 });
+  const c = gatewayCostWindow('2020-01-01', null).find(x => x.service === 'ocr')!; assert.ok(Math.abs(c.rawCostCents! - 6.710408) < 1e-9 && Math.abs(c.vendorCostFen! - 45) < 1e-9);
+}
+// [8] the web search correction: dry run, needs approval and the exact price, once, later overcharges only added, not cash
+{
+  const root = new URL('..', import.meta.url).pathname, run = (...a: string[]) => { try { return execFileSync(`${root}node_modules/.bin/tsx`, ['--tsconfig', `${root}tsconfig.json`, `${root}scripts/price-correction-search.mts`, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { return `FAILED ${(e as { stderr: string }).stderr}`; } };
+  if (SITE_ID !== 'intl') assert.match(run('--apply', '--approved', 'x'), /International site only/);
+  else {
+    db.exec("DELETE FROM wallet_ledger WHERE json_extract(meta,'$.service')='search'");
+    const A = user(300), B = user(300), C = user(300), old = set('search', 'web', 3.6, false);
+    for (let i = 0; i < 36; i++) chargeAfterSuccess({ userId: A, pricing: old, actualUnits: 1 });
+    chargeAfterSuccess({ userId: B, pricing: old, actualUnits: 1 }); const back = chargeAfterSuccess({ userId: B, pricing: old, actualUnits: 1 }); refundCharge(B, back.ledgerId!);
+    assert.match(run('--apply', '--approved', 'x'), /not live yet/);
+    chargeAfterSuccess({ userId: C, pricing: set('search', 'web', 0.536833, true), actualUnits: 1 });
+    const before = [A, B, C].map(u => getBalance(u)); const dry = JSON.parse(run()); assert.deepEqual([dry.searches, dry.accountsToCredit, dry.creditUsd], [37, 2, 1.62]); // 180-23.19 -> 157, 5-0.64 -> 5
+    assert.deepEqual([A, B, C].map(u => getBalance(u)), before); assert.match(run('--apply'), /needs --approved/);
+    assert.equal(JSON.parse(run('--apply', '--approved', 'synthetic')).creditUsd, 1.62); assert.equal(JSON.parse(run('--apply', '--approved', 'synthetic')).creditUsd, 0);
+    assert.deepEqual([A, B, C].map(u => getBalance(u)), [before[0] + 157, before[1] + 5, before[2]]);
+    const e = listLedger(A).entries[0]; assert.deepEqual([e.kind, e.amountCents, e.meta?.note], ['adjust', 157, 'Web search price correction']);
+    assert.equal((db.prepare("SELECT expiresAt x FROM credit_lots WHERE userId=? AND sourceKind='price_correction'").get(A) as { x: string | null }).x, null);
+    assert.equal(getRefundableCents(A), before[0], 'the correction is not refundable as cash');
+  }
+}
+console.log(`PASS verify-exact-service-prices (${SITE_ID})`);
+process.exit(0);

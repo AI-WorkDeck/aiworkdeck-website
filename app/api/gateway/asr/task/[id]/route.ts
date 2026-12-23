@@ -117,10 +117,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         const pricing = findPricing(ASR_SERVICE, ASR_OP);
         const actualUnits = actualMinutesFromTranscription(transcription) ?? hold.estimatedUnits;
 
-        let chargedCents = 0;
+        let chargedCents = 0, exactCents: number | undefined;
         if (hold.status === 'held') {
             if (pricing) {
-                chargedCents = settleHold(id, actualUnits, pricing).chargedCents;
+                ({ chargedCents, exactCents } = settleHold(id, actualUnits, pricing));
             } else {
                 // 定价行整个不见了（我们的运维问题）。宁可不收也不能瞎收。
                 releaseHold(id, 'asr_pricing_missing');
@@ -142,6 +142,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
                 units: actualUnits,
                 unit: pricing?.unit ?? 'minute',
                 chargedCents,
+                ...(exactCents !== undefined ? { exactCents } : {}),
             },
         });
     } catch (e) {

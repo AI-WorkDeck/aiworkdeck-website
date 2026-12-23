@@ -1,0 +1,64 @@
+// SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/**
+ * Prices of the fixed-price services applied once by migration 64 (owner's decision of 2026-12-23): vendor price × 1.2,
+ * exact, the fraction carried. A row changes only while it still holds the recorded old value; any other row was edited
+ * by a person and is left alone. Both cases are written to admin_audit. Imports nothing that opens the database.
+ *
+ * International site: its table was a copy of the China table, so fen were charged as US cents. Costs are converted at
+ * one fixed rate, stored on each row and shown in the admin page.
+ */
+import type Database from 'better-sqlite3';
+
+export const INTL_RATE = { cnyPerUsd: 6.706, asOf: '2026-12-22' } as const; // CFETS central parity rate
+
+type Old = [cost: number, margin: number, credits: number];
+interface Change { service: string; op: string; old: Old; /** vendor price per unit in fen */ fen: number; why: string }
+
+// Speech: 0.60 CNY per hour. The bills since the free trial ended show only that line, none for the AI features.
+export const PRICE_CHANGES: Record<'cn' | 'intl', Change[]> = {
+  cn: [
+    { service: 'search', op: 'web', old: [3.6, 1.2, 5], fen: 3.6, why: 'docs.bocha.cn/pricing, 2026-12-23' },
+    { service: 'asr', op: 'transcribe', old: [2, 1.2, 3], fen: 1, why: 'Alibaba Cloud bill, 2026-12: 0.60 CNY per hour' },
+    { service: 'qichacha', op: 'eci_info', old: [100, 1.2, 120], fen: 200, why: 'openapi.qcc.com/dataApi/735, 2026-12-23: 2.00 CNY per call, the same in both packages' },
+  ],
+  intl: [
+    { service: 'search', op: 'web', old: [3.6, 1.2, 5], fen: 3.6, why: 'docs.bocha.cn/pricing, 2026-12-23' },
+    { service: 'asr', op: 'transcribe', old: [2, 1.2, 3], fen: 1, why: 'Alibaba Cloud bill, 2026-12: 0.60 CNY per hour' },
+    { service: 'ocr', op: 'recognize', old: [8.25, 1.2, 10], fen: 22.5, why: 'Alibaba Cloud OCR price page, high tier, 2026-12-23' },
+    { service: 'transfer', op: 'relay', old: [50, 1.2, 60], fen: 50, why: 'Alibaba Cloud OSS outbound traffic by day, bills of 2026-11 and 2026-12' },
+    { service: 'qichacha', op: 'eci_info', old: [100, 1.2, 120], fen: 200, why: 'openapi.qcc.com/dataApi/735, 2026-12-23: 2.00 CNY per call, the same in both packages' },
+    // What we pay is not established: the present China price, converted (its price / 1.2 as the cost).
+    { service: 'qichacha', op: '*', old: [50, 1.2, 60], fen: 50, why: 'present China price 0.60 CNY' },
+    { service: 'pkulaw', op: '*', old: [50, 1.2, 60], fen: 50, why: 'present China price 0.60 CNY' },
+    { service: 'tushare', op: 'query', old: [2, 1.2, 3], fen: 2.5, why: 'present China price 0.03 CNY' },
+  ],
+};
+
+/** The new cost per unit in the site's own minor currency unit (fen, or US cents to 6 decimals). */
+export function newCost(site: 'cn' | 'intl', fen: number): number {
+  return site === 'cn' ? fen : Number((fen / INTL_RATE.cnyPerUsd).toFixed(6));
+}
+
+export function applyServicePrices(d: Database.Database, site: 'cn' | 'intl'): void {
+  const now = new Date().toISOString();
+  const audit = d.prepare('INSERT INTO admin_audit (ts, action, detail) VALUES (?, ?, ?)');
+  for (const c of PRICE_CHANGES[site]) {
+    const row = d.prepare('SELECT costCentsPerUnit, marginMultiplier, creditsPerUnit FROM service_pricing WHERE service = ? AND op = ?')
+      .get(c.service, c.op) as { costCentsPerUnit: number; marginMultiplier: number; creditsPerUnit: number } | undefined;
+    const [cost, margin, credits] = c.old;
+    if (!row || row.costCentsPerUnit !== cost || row.marginMultiplier !== margin || row.creditsPerUnit !== credits) {
+      console.warn(`[pricing] ${c.service}/${c.op} does not hold the recorded value, left unchanged`);
+      audit.run(now, 'service_pricing_update', JSON.stringify({ migration: 64, service: c.service, op: c.op, skipped: true, found: row ?? null, expected: c.old }));
+      continue;
+    }
+    const next = newCost(site, c.fen);
+    // creditsPerUnit: the whole-cent price an older build would charge after a rollback
+    const whole = Math.ceil(Number((next * margin).toFixed(9)));
+    d.prepare(`UPDATE service_pricing SET costCentsPerUnit = ?, creditsPerUnit = ?, exactPrice = 1, vendorFenPerUnit = ?, fxCnyPerUsd = ?, fxAsOf = ?, updatedAt = ?
+                WHERE service = ? AND op = ?`)
+      .run(next, whole, site === 'intl' ? c.fen : null, site === 'intl' ? INTL_RATE.cnyPerUsd : null, site === 'intl' ? INTL_RATE.asOf : null, now, c.service, c.op);
+    audit.run(now, 'service_pricing_update', JSON.stringify({ migration: 64, service: c.service, op: c.op, before: row,
+      after: { costCentsPerUnit: next, marginMultiplier: margin, creditsPerUnit: whole, exactPrice: true }, source: c.why, ...(site === 'intl' ? { rate: INTL_RATE } : {}) }));
+  }
+}
