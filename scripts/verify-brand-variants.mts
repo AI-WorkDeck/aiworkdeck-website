@@ -1,0 +1,282 @@
+// SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/**
+ * Brands that leave something out, or offer fewer languages or sites, than the test brands of the kit. Each case changes
+ * a copy of a test brand, checks it with the kit's validator, runs `npm run brand` on it and reads the real modules.
+ *   npx tsx --tsconfig tsconfig.json scripts/verify-brand-variants.mts [case ...]
+ * It writes lib/*.generated.json for every case and puts the values of your own brand back at the end.
+ */
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+interface Case {
+  base: 'acme' | 'onesite'; site: 'cn' | 'intl';
+  change?: (brand: Json, dir: string) => void;
+  /** Texts of the error that `npm run brand` must stop with. */
+  refused?: string[];
+  check?: () => Promise<void> | void;
+}
+const SELF = fileURLToPath(import.meta.url);
+const ROOT = path.dirname(path.dirname(SELF));
+const KIT = path.join(ROOT, '.brand-kit/brand');
+const chineseOnly = (b: Json) => { b.features.locales = ['zh-CN']; };
+const englishOnly = (b: Json) => { b.features.locales = ['en-US']; };
+const marketing = (b: Json) => { b.features.marketingContent = 'default'; };
+const urlOf = (site: 'cn' | 'intl') => (site === 'cn' ? 'https://www.acmedesk.example' : 'https://www.acmedesk.test');
+
+const CASES: Record<string, Case> = {
+  'no filing number': { base: 'onesite', site: 'cn', change: b => { delete b.sites.cn.filing; }, async check() {
+    const { siteConfig } = await import('@/lib/site-config');
+    assert.equal(siteConfig.icpFiling, ''); assert.equal(siteConfig.publicSecurityFiling, '');
+  } },
+  'updates off': { base: 'onesite', site: 'cn', change: b => { b.update = { enabled: false }; }, async check() {
+    assert.equal((await import('@/lib/brand')).RELEASES_REPO, undefined);
+    assert.ok((await import('@/lib/site-config')).siteConfig.origin);
+  } },
+
+  'international site in Chinese only': { base: 'acme', site: 'intl', change: chineseOnly, check: () => links('zh', 'en') },
+  'mainland site in English only': { base: 'onesite', site: 'cn', change: englishOnly, check: () => links('en', 'zh') },
+
+  'each site has its own downloads': { base: 'acme', site: 'intl', check: () => downloads('https://www.acmedesk.test', 'https://files.acmedesk.test') },
+  'one site shares its downloads': { base: 'acme', site: 'intl', change: b => { delete b.sites.intl.hosts.downloads; }, check: () => downloads('https://www.acmedesk.example', 'https://files.acmedesk.example') },
+  'no downloads': { base: 'onesite', site: 'cn', change: b => { delete b.sites.cn.hosts.downloads; }, check: () => downloads(null, null) },
+  'update files are not pages': { base: 'onesite', site: 'cn', async check() {
+    const go = await middlewareOf();
+    for (const p of ['/update/desktop/manifest.json', '/update/desktop/installers/latest.json']) assert.equal(go(p).location, null, `${p} is not sent to a language`);
+    assert.ok(go('/updates').location, '/updates is a page');
+    const { GET } = await import('@/app/api/download/route');
+    const { NextRequest } = await import('next/server');
+    globalThis.fetch = (async () => new Response('', { status: 404 })) as typeof fetch;
+    const res = await GET(new NextRequest('https://www.solodesk.example/api/download?target=mac'));
+    assert.equal(res.headers.get('location'), 'https://www.solodesk.example/zh/start', 'without an installer the visitor stays on the download page');
+  } },
+
+  'notices of the mainland site': { base: 'acme', site: 'cn', check: () => notices(urlOf('cn')) },
+  'notices of the international site': { base: 'acme', site: 'intl', check: () => notices(urlOf('intl')) },
+
+  'terms not in the main language': { base: 'onesite', site: 'cn', change: (_, dir) => {
+    fs.mkdirSync(path.join(dir, 'legal/cn/en-US'), { recursive: true });
+    fs.renameSync(path.join(dir, 'legal/cn/zh-CN/terms.md'), path.join(dir, 'legal/cn/en-US/terms.md'));
+  }, refused: ['terms', 'legal/cn/zh-CN/terms.md'] },
+  'legal text in another language': { base: 'acme', site: 'intl', async check() {
+    const { loadLegalDoc } = await import('@/content/legal');
+    const { doc } = await loadLegalDoc('terms', 'zh');
+    assert.deepEqual(doc, (await loadLegalDoc('terms', 'en')).doc, 'the English text keeps the English names');
+    assert.doesNotMatch(JSON.stringify(doc), /顶点/);
+  } },
+
+  'one site, admin address of the other': { base: 'onesite', site: 'cn', async check() {
+    const { renderToStaticMarkup } = await react();
+    for (const page of [await import('@/app/[lang]/admin/page'), await import('@/app/[lang]/admin/telemetry/page')]) {
+      for (const adminSite of ['intl', 'bqt', 'circle', 'cn']) {
+        const props = { params: Promise.resolve({ lang: 'en' }), searchParams: Promise.resolve({ adminSite, circleSite: 'intl' }) };
+        assert.ok(renderToStaticMarkup(await (page.default as Json)(props)).length > 100, adminSite);
+      }
+    }
+  } },
+  'one site with our marketing pages': { base: 'onesite', site: 'cn', change: marketing, async check() {
+    const text = await (await (await import('@/app/llms.txt/route')).GET()).text();
+    assert.match(text, /www\.solodesk\.example/); assert.doesNotMatch(text, /Two independent deployments|undefined/);
+  } },
+  'marketing pages in English only': { base: 'onesite', site: 'cn', change: b => { marketing(b); englishOnly(b); }, async check() {
+    const text = await (await (await import('@/app/llms.txt/route')).GET()).text();
+    assert.doesNotMatch(text, /\/zh\b/);
+  } },
+  'marketing pages in Chinese only': { base: 'onesite', site: 'cn', change: b => { marketing(b); chineseOnly(b); }, async check() {
+    const text = await (await (await import('@/app/llms.txt/route')).GET()).text();
+    assert.doesNotMatch(text, /\/en\b/);
+  } },
+
+  'marketing pages without a source address': { base: 'onesite', site: 'cn', change: b => { marketing(b); b.features.openSourceCards = true; delete b.source; }, check: () => sourceLinks('') },
+  'marketing pages without the open source cards': { base: 'onesite', site: 'cn', change: b => { marketing(b); b.features.openSourceCards = false; b.source = { url: 'https://github.com/solo/desk' }; }, check: () => sourceLinks('https://github.com/solo/desk') },
+
+  'second line under the name': { base: 'acme', site: 'cn', check: async () => {
+    assert.match(await header('zh'), /虚构的测试品牌/); assert.doesNotMatch(await header('en'), /虚构的测试品牌/);
+  } },
+  'no second line': { base: 'onesite', site: 'cn', check: async () => { assert.match(await header('zh'), /社区版/); } },
+
+  'browser editor': { base: 'onesite', site: 'cn', async check() {
+    const { WEB_EDITOR } = await import('@/lib/features');
+    assert.equal(WEB_EDITOR, fs.existsSync(path.join(ROOT, 'public/web/index.html')), 'the link follows the build');
+    const values = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib/brand-workbench.generated.json'), 'utf8'));
+    const { offeredLocale } = await import('../web-workbench/src/project-locales.js' as string);
+    assert.deepEqual(values.locales, ['zh', 'en']);
+    const first = (languages: string[], query?: string) => offeredLocale({ languages, query }, values.locales);
+    assert.equal(first(['pt-BR']), 'zh'); assert.equal(first(['pt-BR', 'en-US']), 'en'); assert.equal(first([], 'pt'), 'zh');
+    assert.equal(first(['zh-TW']), 'zh'); assert.equal(offeredLocale({ languages: ['zh-CN'] }, ['en']), 'en');
+  } },
+
+  'page check': { base: 'onesite', site: 'cn', async check() {
+    const { isOffered } = await import('@/lib/features');
+    const { hasLegalDoc } = await import('@/content/legal');
+    const there = (p: string) => isOffered(p) && (p !== '/legal/mobile-privacy' || hasLegalDoc('mobile-privacy'));
+    const run = async (status: (p: string) => number) => {
+      const server = http.createServer((req, res) => { res.statusCode = status(req.url!.replace(/^\/\w+/, '')); res.end('<p>text</p>'); });
+      await new Promise<void>(done => server.listen(0, '127.0.0.1', done));
+      const { spawn } = await import('node:child_process');
+      const child = spawn(path.join(ROOT, 'node_modules/.bin/tsx'), ['--tsconfig', path.join(ROOT, 'tsconfig.json'), path.join(ROOT, 'scripts/verify-brand-pages.mts'), `http://127.0.0.1:${(server.address() as Json).port}`, 'zh'], { cwd: ROOT, stdio: 'ignore' });
+      const code = await new Promise(done => child.on('exit', done));
+      server.close();
+      return code;
+    };
+    const [none, all, right] = [await run(() => 404), await run(() => 200), await run(p => (there(p) ? 200 : 404))];
+    assert.deepEqual({ none, all, right }, { none: 1, all: 1, right: 0 }, 'a site without pages and one with pages the brand leaves out both fail');
+  } },
+};
+
+/** Every address the site hands out starts with a language it offers. */
+async function links(offered: 'zh' | 'en', not: 'zh' | 'en') {
+  const { siteConfig } = await import('@/lib/site-config');
+  const o = siteConfig.origin;
+  const go = await middlewareOf();
+  assert.equal(siteConfig.defaultLocale, offered);
+  assert.equal(go('/start').location, `${o}/${offered}/start`);
+  assert.equal(go(`/${not}/account?checkout=success`).location, `${o}/${offered}/account?checkout=success`, 'an old link in a language that is not offered');
+  assert.equal(go(`/${not}`).location, `${o}/${offered}`);
+  assert.equal(go('/pt/pricing').location, `${o}/${offered}/pricing`);
+  assert.equal(go(`/${offered}/account`).location, null);
+
+  const wrong = new RegExp(`/${not}(?![\\w-])`);
+  const { pageAlternates } = await import('@/lib/page-metadata');
+  const seen: unknown[] = [pageAlternates(offered, '/start'), pageAlternates(offered, '/start', { crossSite: true }), (await import('@/app/sitemap')).default(),
+    (await import('@/lib/plugin-template'))];
+  const { buildPluginTemplate: _, ...__ } = seen[3] as Json; seen[3] = __;
+  assert.doesNotMatch(JSON.stringify(seen), wrong);
+
+  // The buyer comes back from paying.
+  if (siteConfig.paymentChannel === 'stripe') {
+    process.env.STRIPE_SECRET_KEY = 'sk_test_offline'; process.env.STRIPE_WEBHOOK_SECRET = 'whsec_offline';
+    const sent: string[] = [];
+    const Stripe = (await import('stripe')).default as Json;
+    Stripe.prototype._request; const sessions = new Stripe('sk_test_offline').checkout.sessions.constructor.prototype;
+    sessions.create = async (p: Json) => { sent.push(p.success_url, p.cancel_url); return { id: 'cs_1', url: 'https://pay.example' }; };
+    const { stripeAdapter } = await import('@/lib/payments/stripe-adapter');
+    await stripeAdapter.createCharge({ outTradeNo: 'T1', amountMinor: 100, description: 'x', baseUrl: o } as Json);
+    assert.equal(sent.length, 2);
+    for (const url of sent) { assert.ok(url.startsWith(`${o}/${offered}/account?`), url); assert.equal(go(url.slice(o.length)).location, null); }
+  }
+}
+
+async function downloads(index: string | null, files: string | null) {
+  const asked: string[] = [];
+  globalThis.fetch = (async (url: string) => { asked.push(String(url)); return Response.json({ tag: 'v1.2.3', assets: [{ name: 'Desk-1.2.3-arm64.dmg', size: 1048576 }] }); }) as typeof fetch;
+  const release = await (await import('@/lib/latest-release')).getLatestRelease();
+  assert.deepEqual(asked, index ? [`${index}/update/desktop/installers/latest.json`] : []);
+  assert.equal(release?.mac?.url, files ? `${files}/update/desktop/installers/Desk-1.2.3-arm64.dmg` : undefined);
+}
+
+/** Comments and badges are stored on the site where they were made; the other site has no such page. */
+async function notices(origin: string) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'brand-notices-')); process.chdir(dir); fs.mkdirSync('data');
+  const users = ['a', 'b'].map(id => ({ id, username: id, displayName: id, email: `${id}@example.org`, passwordHash: '', createdAt: '2026-01-01' }));
+  fs.writeFileSync('data/users.json', JSON.stringify(users));
+  const mails: string[] = [];
+  process.env.AWD_MAIL_RESEND_KEY = 'offline'; process.env.AWD_MAIL_FROM = 'x@example.org';
+  globalThis.fetch = (async (_: string, init: RequestInit) => { mails.push(String(init.body)); return Response.json({ id: '1' }); }) as typeof fetch;
+  const { badgeMail } = await import('@/lib/badges');
+  const { postUrl } = await import('@/lib/forum');
+  const { profileUrl } = await import('@/lib/profile-comments');
+  const mail = badgeMail({ id: 'cert1', userId: 'a', badgeId: Object.keys((await import('@/lib/badges')).BADGE_DEFS)[0] } as Json);
+  const urls = [postUrl('p1'), profileUrl('a'), ...JSON.stringify(mail).match(/https:\/\/[^\s"\\]+/g)!];
+  assert.ok(urls.length >= 5, String(urls));
+  for (const url of urls) assert.equal(new URL(url).origin, origin, url);
+}
+
+/** Links to the public repository appear only with an address, and the cards only when the brand wants them. */
+async function sourceLinks(repo: string) {
+  const { renderToStaticMarkup, createElement } = await react();
+  const { getDictionary } = await import('@/get-dictionary');
+  const dict = await getDictionary('zh');
+  const { IdeHome, IdeFinal } = await import('@/components/home/IdeHome');
+  const { default: Updates } = await import('@/app/[lang]/updates/page');
+  const { default: Faq } = await import('@/app/[lang]/faq/page');
+  const { default: Community } = await import('@/app/[lang]/community/page');
+  const { CommercialLicensing } = await import('@/components/pricing/CommercialLicensing') as Json;
+  const params = Promise.resolve({ lang: 'zh' });
+  const pages: Record<string, string> = {
+    home: renderToStaticMarkup(createElement(IdeHome as Json, { lang: 'zh', dict, latestVersion: '1.2.3', stars: 5 })) + renderToStaticMarkup(createElement(IdeFinal as Json, { lang: 'zh', dict })),
+    updates: renderToStaticMarkup(await Updates({ params } as Json)),
+    faq: renderToStaticMarkup(await Faq({ params } as Json)),
+    community: renderToStaticMarkup(await Community({ params } as Json)),
+    licensing: renderToStaticMarkup(createElement(CommercialLicensing, { lang: 'zh', dict })),
+  };
+  for (const [name, html] of Object.entries(pages)) {
+    const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map(m => m[1]);
+    assert.ok(hrefs.length, `${name} was rendered`);
+    for (const href of hrefs) assert.ok(/^(https?:\/\/|mailto:|#|\/zh|\/web)/.test(href), `${name}: broken link "${href}"`);
+    if (!repo) assert.doesNotMatch(html, /git clone|GitHub/, `${name}: names the repository`);
+  }
+  assert.ok(!pages.home.includes(repo || 'git clone') && !pages.home.includes(dict.home.ide.hero.star), 'the home page has no repository card or star button');
+}
+
+async function header(lang: 'zh' | 'en') {
+  const { renderToStaticMarkup, createElement } = await react();
+  const { getDictionary } = await import('@/get-dictionary');
+  const { Navbar } = await import('@/components/layout/Navbar') as Json;
+  return renderToStaticMarkup(createElement(Navbar, { lang, dict: await getDictionary(lang), githubStars: null }));
+}
+
+async function middlewareOf() {
+  const { NextRequest } = await import('next/server');
+  const { middleware } = await import('@/middleware');
+  const { siteConfig } = await import('@/lib/site-config');
+  return (p: string) => ({ location: middleware(new NextRequest(`${siteConfig.origin}${p}`))?.headers.get('location') ?? null });
+}
+async function react() {
+  const { createElement } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  return { createElement, renderToStaticMarkup };
+}
+
+function stub(id: string, exports: object) {
+  const file = createRequire(path.join(ROOT, 'package.json')).resolve(id);
+  createRequire(import.meta.url).cache[file] = { id: file, filename: file, loaded: true, exports } as unknown as NodeJS.Module;
+}
+
+const inner = process.env.BRAND_VARIANT;
+if (inner) {
+  stub('server-only', {});
+  const router = { push() {}, replace() {}, refresh() {}, prefetch() {}, back() {}, forward() {} };
+  stub('next/navigation', { useRouter: () => router, usePathname: () => '/zh', useSearchParams: () => new URLSearchParams(), useParams: () => ({}), notFound() { throw new Error('notFound'); }, redirect(to: string) { throw new Error(`redirect ${to}`); } });
+  await CASES[inner].check!();
+  process.exit(0);
+}
+
+const wanted = process.argv.slice(2);
+const failed: string[] = [];
+const env = (extra: Record<string, string>) => { const e: NodeJS.ProcessEnv = { ...process.env, ...extra }; delete e.AWD_BRAND_DRAFT; return e; };
+try {
+  for (const [name, c] of Object.entries(CASES)) {
+    if (wanted.length && !wanted.includes(name)) continue;
+    const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-variant-')), 'brand');
+    fs.cpSync(path.join(KIT, 'fixtures', c.base), dir, { recursive: true });
+    const file = path.join(dir, 'brand.json');
+    const brand = JSON.parse(fs.readFileSync(file, 'utf8'));
+    c.change?.(brand, dir);
+    fs.writeFileSync(file, JSON.stringify(brand, null, 2));
+    const extra = env({ AWD_BRAND_DIR: dir, NEXT_PUBLIC_AWD_SITE: c.site });
+    const run = (cmd: string, args: string[], e = extra) => { const r = spawnSync(cmd, args, { cwd: ROOT, env: e, encoding: 'utf8' }); return { ok: r.status === 0, text: r.stdout + r.stderr }; };
+    const fail = (text: string) => { failed.push(name); console.error(`FAIL  ${name}\n${text.split('\n').filter(l => /Error|error|expected|actual|^[+-] /.test(l)).slice(0, 8).join('\n').slice(0, 1200)}`); };
+    const valid = run(process.execPath, [path.join(KIT, 'tools/validate.mjs'), '--release', dir]);
+    if (valid.ok === !!c.refused) { fail(`Error: the validator ${valid.ok ? 'accepts' : 'refuses'} this brand\n${valid.text}`); continue; }
+    const made = run(process.execPath, ['scripts/brand.mjs']);
+    if (c.refused) {
+      if (made.ok || !c.refused.every(t => made.text.includes(t))) fail(`Error: npm run brand ${made.ok ? 'accepts this brand' : `says: ${made.text}`}`); else console.log(`ok    ${name}`);
+      continue;
+    }
+    if (!made.ok) { fail(made.text); continue; }
+    const r = run(path.join(ROOT, 'node_modules/.bin/tsx'), ['--tsconfig', path.join(ROOT, 'tsconfig.json'), SELF], { ...extra, BRAND_VARIANT: name });
+    if (r.ok) console.log(`ok    ${name}`); else fail(r.text);
+    fs.rmSync(path.dirname(dir), { recursive: true, force: true });
+  }
+} finally {
+  spawnSync(process.execPath, ['scripts/brand.mjs'], { cwd: ROOT, stdio: 'inherit' });
+}
+if (failed.length) { console.error(`${failed.length} case(s) failed`); process.exit(1); }
