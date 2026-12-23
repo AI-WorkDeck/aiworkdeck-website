@@ -26,8 +26,8 @@ export async function GET(request: NextRequest) {
     if (target === 'mac' || target === 'win') {
         const release = await getLatestRelease();
         const asset = target === 'mac' ? release?.mac : release?.win;
-        // 该平台本版没出包或清单拉不到：落 releases 列表页，与 /start 页面的兜底一致
-        return NextResponse.redirect(asset ? signDownloadUrl(asset.url) : RELEASES_PAGE_URL ?? siteConfig.origin, 302);
+        // 该平台本版没出包或清单拉不到：落 releases 列表页，与 /start 页面的兜底一致；品牌没有列表页就回 /start
+        return NextResponse.redirect(asset ? signDownloadUrl(asset.url) : RELEASES_PAGE_URL ?? `${siteConfig.origin}/${siteConfig.defaultLocale}/start`, 302);
     }
 
     if (target === 'android-cn' && SITE_ID === 'cn' && brand.isDefault) {

@@ -68,6 +68,10 @@ server {
 
   client_max_body_size 60m;
   location ^~ /api/internal/ { return 404; }   # only for services on this server
+  location ^~ /update/desktop/ {               # files for the desktop app, never the website; see below
+    alias /srv/desktop-updates/;
+    add_header Cache-Control no-cache;
+  }
   location / {
     proxy_pass http://127.0.0.1:3000;
     proxy_http_version 1.1;
@@ -81,6 +85,49 @@ server {
 }
 ```
 
+## Desktop installers and updates
+
+nginx serves them from a folder, above `/srv/desktop-updates` (on a server set up with `awd-host.sh`:
+`/opt/aiworkdeck/static/update/desktop`). The website has no such files. The folder holds:
+
+| File | Who asks for it |
+|---|---|
+| `manifest.json`, `manifest.json.sig` | installed apps, at `update.manifestUrls` of `brand.json` |
+| `assets/` | installed apps, at the address in the manifest |
+| `installers/latest.json` | the website, for the buttons on the download page; at the address of the site |
+| `installers/*.dmg`, `*.exe` | visitors, at `hosts.downloads` of the site; apps, at the address in the manifest |
+
+If `hosts.downloads` is another server, `installers/` must be on both. Without `hosts.downloads` the download page shows
+no buttons. Without updates set `"update": { "enabled": false }`.
+
+A command in the main repo makes the folder from the finished desktop builds, macOS and Windows:
+
+```bash
+AWD_BRAND_DIR=/path/to/your-brand UPDATE_SIGNING_KEY="$(cat update.pem)" \
+  node desktop/scripts/make-update-feed.mjs build-results 0.98.0-yourbrand.1 feed --first
+```
+
+Leave out `--first` from the second release on. Copy the folder to the server, the lists last, and keep the older files. In the folder `feed`:
+
+```bash
+cp -R assets /srv/desktop-updates/ && mkdir -p /srv/desktop-updates/installers
+find installers -type f ! -name latest.json -exec cp {} /srv/desktop-updates/installers/ \;
+cp installers/latest.json /srv/desktop-updates/installers/ && cp manifest.json* /srv/desktop-updates/
+```
+
+Then ask as the app and a visitor would. Each line must end with 200:
+
+```bash
+curl -sSL -o /dev/null -w '%{url_effective} %{http_code}\n' https://www.example.com/update/desktop/manifest.json
+curl -sSL -o /dev/null -w '%{url_effective} %{http_code}\n' https://www.example.com/update/desktop/manifest.json.sig
+curl -sSL -o /dev/null -w '%{url_effective} %{http_code}\n' https://www.example.com/update/desktop/installers/latest.json
+curl -sSL -o /dev/null -w '%{url_effective} %{http_code}\n' 'https://www.example.com/api/download?target=mac'
+curl -sSL -o /dev/null -w '%{url_effective} %{http_code}\n' 'https://www.example.com/api/download?target=win'
+```
+
+The last two addresses must be those of the installers; the download page means that the website found none. It looks
+again after five minutes at most.
+
 ## Update
 
 ```bash
@@ -90,10 +137,14 @@ bash scripts/deploy-build-swap.sh && pm2 restart website --update-env
 ```
 
 Set `AWD_BRAND_DIR` and `NEXT_PUBLIC_AWD_SITE` as for the first build. The script builds in a separate folder and swaps
-it in when the build has succeeded, so visitors notice nothing until the restart. To go back:
+it in when the build has succeeded, so visitors notice nothing until the restart. If you use the browser editor, build it
+again first, with the commands below. To go back:
 `mv .next .next-bad && mv .next-old .next && pm2 restart website`.
 
 ## The document editor in the browser (`/web`), optional
+
+It is a build of its own, before `npm run build`. The website links to it only if `public/web/` was there when the site
+was built. Repeat all three lines for every update, or visitors keep the old editor:
 
 ```bash
 npm ci --prefix web-workbench
@@ -101,7 +152,7 @@ npm run prepare:assets --prefix web-workbench   # downloads about 120 MB: the ed
 npm run brand && npm run build:web
 ```
 
-It becomes part of `public/web/`. The engine is downloaded from our server and checked against a fixed checksum. Set
+To go without it again, delete `public/web/` and build the site. The engine is downloaded from our server and checked against a fixed checksum. Set
 `AWD_EDITOR_ASSETS_DIR` to a folder with the same files to do without that download.
 
 ## Check your build
@@ -109,11 +160,11 @@ It becomes part of `public/web/`. The engine is downloaded from our server and c
 ```bash
 rm -rf .next/cache
 node .brand-kit/brand/tools/check-output.mjs --brand "$AWD_BRAND_DIR" .next public
-npx tsx scripts/verify-brand-pages.mts http://127.0.0.1:3000 zh en
+npx tsx scripts/verify-brand-pages.mts http://127.0.0.1:3000
 ```
 
 The first command finds names, addresses and logos of AI WorkDeck that are left in your build. The second reads the main
-pages of the running site and finds broken sentences.
+pages of the running site and finds missing pages and broken sentences.
 
 ## Not covered by the brand folder
 
