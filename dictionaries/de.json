@@ -1302,6 +1302,8 @@
     "dangerBlockedTitle": "Dieses Konto kann derzeit nicht per Selbstservice gelöscht werden",
     "dangerBlockedAction": "Schreiben Sie an {email} und wir kümmern uns darum",
     "dangerDoneTitle": "Konto gelöscht",
+    "dangerClosedTitle": "Konto geschlossen",
+    "dangerCleaning": "Ihr Konto ist geschlossen. Die restlichen Daten werden in wenigen Minuten gelöscht. Sie müssen nichts weiter tun.",
     "dangerDoneLead": "Dies wurde durchgeführt:",
     "dangerDoneBtn": "Verstanden",
     "joinedAt": "Beigetreten",

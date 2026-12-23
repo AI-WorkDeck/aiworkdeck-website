@@ -7,7 +7,7 @@ import { getDb, withTransaction } from './db';
 import { SUBSCRIPTION_LIMITS } from './saas-pricing';
 import { appstoreEnv, appstoreAdapter } from './payments/appstore-adapter';
 import { siteConfig } from './site-config';
-import { recordClosedAccountPayment } from './wallet';
+import { closeReview, openReview } from './closed-account-review';
 
 export const APPSTORE_PRO_MONTHLY = 'pro.monthly.cny.149';
 export const APPSTORE_PRO_FEATURE = 'pro.appstore';
@@ -90,7 +90,10 @@ export function applyAppstoreSubscription(tx: JWSTransactionDecodedPayload, expe
         revokedAt=excluded.revokedAt,signedAt=MAX(signedAt,excluded.signedAt)`)
         .run(transactionId, original, userId, startsAt, endsAt, revoked, tx.signedDate);
       if (isClosed) {
-        if (!seen && !revokedAt) recordClosedAccountPayment(d, { channel: 'appstore-subscription', transactionId: transactionId!, originalTransactionId: original!, startsAt, endsAt });
+        // 看这笔钱现在算不算数，不看通知是第几次来：退款又被撤销，钱还是收了
+        const ref = `apple:${transactionId}`;
+        if (revoked) closeReview(d, ref, '苹果已退款');
+        else if (!seen || seen.revokedAt) openReview(d, ref, 'payment', { channel: 'appstore-subscription', transactionId: transactionId!, originalTransactionId: original!, startsAt, endsAt });
         d.prepare('UPDATE subscription_period SET endsAt=MIN(endsAt,?) WHERE outTradeNo=?').run(effectiveEnd, `appstore:${transactionId}`);
       } else
       // Same shared allowance ledger; Apple supplies the calendar-month boundaries. No wallet grant.

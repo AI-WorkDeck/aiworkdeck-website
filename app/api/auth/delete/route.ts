@@ -20,8 +20,8 @@ import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
  * - 400 `{ error: 'confirm_mismatch' }`      用户名与当前账户不符
  * - 409 `{ error: 'has_pending_balance' | 'has_unsettled_earnings' | 'has_pending_allocation', message }`
  * - 503 `{ error: 'ai_key_disable_failed', message }`  远端 AI 通道作废失败，未做任何改动，可重试
- * - 500 `{ error: 'incomplete', message }`  中途失败，账户与会话仍有效，再调一次即可补齐
- * - 200 `{ ok: true, deletedAt, notes: string[] }` 并清 awd_session
+ * - 500 `{ error: 'incomplete', message }`  还没开始就失败，账户与会话原样，再调一次即可
+ * - 200 `{ ok: true, deletedAt, cleaning, notes: string[] }`（cleaning = 账户已关闭，剩余资料由站点进程接着清） 并清 awd_session
  *
  * message 一律面向用户，且**不得含「登录」「未授权」「请先」**——桌面端 api.js
  * 拿这三个子串当掉线信号，会直接清掉本地会话。
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
   try {
     result = await deleteAccount(user.id, lang);
   } catch {
-    // 错误日志在 deleteAccount 里记
+    // 只有还没开始就失败才会到这里，账户原样；错误日志在 deleteAccount 里记
     return NextResponse.json({ error: 'incomplete', message: pickLangText(lang, '还没有注销成功，请再试一次。', 'Your account has not been deleted yet. Please try again.') }, { status: 500 });
   }
 
@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const res = NextResponse.json({ ok: true, deletedAt: result.deletedAt, notes: result.notes });
+  const res = NextResponse.json({ ok: true, deletedAt: result.deletedAt, cleaning: result.cleaning, message: result.message, notes: result.notes });
   res.cookies.delete(SESSION_COOKIE);
   return res;
 }

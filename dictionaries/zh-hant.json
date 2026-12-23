@@ -56,6 +56,8 @@
     "dangerDesc": "註銷後帳戶立即停用，無法恢復。點開會逐條列出後果，確認無誤再繼續。",
     "dangerDialogTitle": "確認註銷帳戶",
     "dangerDoneBtn": "知道了",
+    "dangerClosedTitle": "帳戶已關閉",
+    "dangerCleaning": "帳戶已關閉，剩餘資料正在清理，幾分鐘內完成，不用再操作。",
     "dangerDoneLead": "本次註銷的處理結果：",
     "dangerDoneTitle": "帳戶已註銷",
     "dangerFacts": [

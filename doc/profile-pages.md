@@ -103,7 +103,7 @@ sharp(buffer, { limitInputPixels }) → 居中裁正方形 → 256×256 → webp
 - 徽章证书保留，姓名显示「已注销用户」。
 
 要处理的表与文件都在 `lib/account-leftovers.ts`，新增表时在那里加一行，或在 `scripts/verify-account-leftovers.mts` 登记不用处理的原因。
-用户名在最后一步才换，前面任何一步失败，本人再点一次就能补齐。
+提交的那一刻账户即关闭，剩下的由站点进程接着做完（`lib/account-closing.ts`），不用本人再点。
 
 ### 本轮不做
 

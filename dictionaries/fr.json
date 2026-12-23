@@ -1312,6 +1312,8 @@
     "dangerBlockedTitle": "Ce compte ne peut pas être supprimé en libre-service pour le moment",
     "dangerBlockedAction": "Écrivez à {email} et nous nous en occuperons",
     "dangerDoneTitle": "Compte supprimé",
+    "dangerClosedTitle": "Compte fermé",
+    "dangerCleaning": "Votre compte est fermé. Les données restantes seront supprimées dans quelques minutes. Vous n'avez rien d'autre à faire.",
     "dangerDoneLead": "Voici ce qui a été fait :",
     "dangerDoneBtn": "Compris",
     "joinedAt": "Membre depuis",

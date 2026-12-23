@@ -111,6 +111,7 @@ const NO_ACCOUNT: Record<string, string[]> = {
     '几分钟内过期': ['captcha_challenge'],
     '审计记录不改写': ['admin_audit'],
     '旧用户名的指纹，不连到账户': ['retired_username'],
+    '注销后要人处理的事，只有占位编号与单号': ['closed_account_review'],
 };
 const registered = Object.values(NO_ACCOUNT).flat();
 assert.deepEqual(tables.filter(t => !accountColumns(t).length && !registered.includes(t)), [], '新表没有登记注销时怎么处理');
@@ -122,7 +123,7 @@ function seed(p: Person, skip: string[] = []) {
     const ref: Record<string, unknown> = {};
     for (const t of ledgerFirst) {
         const acc = accountColumns(t);
-        if (!acc.length || skip.includes(t) || t === 'sign_in_change' || t === 'team') continue;
+        if (!acc.length || skip.includes(t) || t === 'sign_in_change' || t === 'team' || t === 'account_closing') continue;
         // circle_firms 是外键目标
         db.prepare("INSERT OR IGNORE INTO circle_firms(code,country,name,suffix,createdAt,updatedAt) VALUES('C1','CN','F','f',?,?)").run(now, now);
         const row: Record<string, unknown> = {};

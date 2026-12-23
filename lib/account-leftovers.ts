@@ -19,8 +19,6 @@ export type LeftoverAction = 'delete' | 'unlink' | 'clear';
 export interface LeftoverCount { place: string; action: LeftoverAction; rows: number }
 export interface ClosedAccount {
   id: string;
-  /** 账户行已经是注销状态（补清脚本）；正在注销的不传。 */
-  closed?: boolean;
   /** 注销占位值（tombstoneUserId）。 */
   tombstone: string;
   /** 作品署名用的占位词（deletedDisplayName）。 */
@@ -44,9 +42,8 @@ const RULES: Rule[] = [
   remove('ai_turn_ledger', 'accountId = @id'),
   // 登录凭据、开发者资料与外部绑定。快照按绑定的外部编号存，要排在绑定行之前；仍被别的账户绑定的不删
   remove('api_keys'),
-  // 正在注销的账户，口令与换用户名同在最后一步删（lib/users.ts markUserDeleted），中途失败时本人还能进来重试
-  remove('password_credential', 'userId = @id AND @closed = 1'),
-  remove('password_setup_ticket', 'userId = @id AND @closed = 1'),
+  remove('password_credential'),
+  remove('password_setup_ticket'),
   remove('developer_profile'),
   remove('developer_review'),
   remove('plugin_submission_token'),
@@ -99,7 +96,7 @@ const RULES: Rule[] = [
 ];
 
 function runRules(db: Database.Database, account: ClosedAccount, apply: boolean): LeftoverCount[] {
-  const params = { id: account.id, tombstone: account.tombstone, phone: account.phone || null, email: account.email || null, username: account.username || null, closed: account.closed ? 1 : 0 };
+  const params = { id: account.id, tombstone: account.tombstone, phone: account.phone || null, email: account.email || null, username: account.username || null };
   const present = new Set((db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map(t => t.name));
   const out: LeftoverCount[] = [];
   for (const r of RULES) {
@@ -178,9 +175,21 @@ function sandboxPurchases(id: string, apply: boolean): number {
 
 type Authored = { authorId?: string; author?: string; id?: string; version?: string };
 
+function removeDraftFiles(id: string) {
+  const drafts = readJson('pack-drafts.json');
+  if (!Array.isArray(drafts)) return;
+  for (const d of drafts as Authored[]) {
+    if (d?.authorId === id && /^[a-z0-9-]+$/.test(d.id ?? '') && /^[\d.]+$/.test(d.version ?? '')) removeFile(dataFile('pack-submissions', d.id!, d.version!), true);
+  }
+}
+
 /** 数出或清掉 data/ 下的文件残留。作品与证书保留，只换署名。清理时持数据库锁，与各处正常写入互斥。 */
 export function leftoverFiles(account: ClosedAccount, apply: boolean): LeftoverCount[] {
-  return apply ? withTransaction(() => runFiles(account, true)) : runFiles(account, false);
+  // 大目录与独立账本不占数据库锁：先删草稿的文件，再在锁里改清单，中途断了重做一遍即可
+  if (apply) removeDraftFiles(account.id);
+  const out = apply ? withTransaction(() => runFiles(account, true)) : runFiles(account, false);
+  const purchases = sandboxPurchases(account.id, apply);
+  return purchases ? [...out, { place: 'appstore-sandbox.sqlite', action: 'delete', rows: purchases }] : out;
 }
 
 function runFiles(account: ClosedAccount, apply: boolean): LeftoverCount[] {
@@ -209,10 +218,7 @@ function runFiles(account: ClosedAccount, apply: boolean): LeftoverCount[] {
   const drafts = readJson('pack-drafts.json');
   if (Array.isArray(drafts)) {
     const mine = (drafts as Authored[]).filter(d => d?.authorId === id);
-    if (mine.length && apply) {
-      for (const d of mine) if (/^[a-z0-9-]+$/.test(d.id ?? '') && /^[\d.]+$/.test(d.version ?? '')) removeFile(dataFile('pack-submissions', d.id!, d.version!), true);
-      writeFile('pack-drafts.json', JSON.stringify(drafts.filter(d => d?.authorId !== id), null, 2));
-    }
+    if (mine.length && apply) writeFile('pack-drafts.json', JSON.stringify(drafts.filter(d => d?.authorId !== id), null, 2));
     add('pack-drafts.json', 'delete', mine.length);
   }
 
@@ -242,6 +248,5 @@ function runFiles(account: ClosedAccount, apply: boolean): LeftoverCount[] {
   }
   if (username) add('cert-scans.jsonl', 'unlink', editLines('cert-scans.jsonl', apply, r => r.username === username ? { ...r, username: 'deleted' } : null));
 
-  add('appstore-sandbox.sqlite', 'delete', sandboxPurchases(id, apply));
   return out;
 }

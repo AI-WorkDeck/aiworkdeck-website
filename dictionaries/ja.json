@@ -1272,6 +1272,8 @@
     "dangerBlockedTitle": "現在、このアカウントはセルフサービスで削除できません",
     "dangerBlockedAction": "{email} にメールにてご連絡ください。対応いたします",
     "dangerDoneTitle": "アカウントが削除されました",
+    "dangerClosedTitle": "アカウントは閉鎖されました",
+    "dangerCleaning": "アカウントは閉鎖されました。残りのデータは数分以内に削除されます。これ以上の操作は必要ありません。",
     "dangerDoneLead": "実行された内容は以下のとおりです：",
     "dangerDoneBtn": "了解しました",
     "joinedAt": "参加日",

@@ -46,6 +46,8 @@ export function DangerZoneSection({ lang, dict }: { lang: Locale; dict: any }) {
     const [error, setError] = useState('');
     /** 非 null 即已注销完成，值是服务端给的处理结果说明 */
     const [notes, setNotes] = useState<string[] | null>(null);
+    /** 账户已关闭，但剩余资料还在清理：标题与说明换一套，不说「已注销」 */
+    const [cleaning, setCleaning] = useState(false);
 
     const facts: string[] = Array.isArray(t.dangerFacts) ? t.dangerFacts : [];
 
@@ -90,10 +92,11 @@ export function DangerZoneSection({ lang, dict }: { lang: Locale; dict: any }) {
             });
             const data = await res.json().catch(() => ({}));
             if (res.ok && data.ok) {
+                setCleaning(data.cleaning === true);
                 setNotes(Array.isArray(data.notes) ? data.notes : []);
                 return;
             }
-            // 没走完（incomplete）不是「不能自助注销」，走下面的 dangerFailed 让用户再试一次
+            // 还没开始就失败（incomplete）不是「不能自助注销」，走下面的 dangerFailed 让用户再试一次
             if (data.message && data.error !== 'incomplete') {
                 setBlocked(data.message);
                 return;
@@ -136,9 +139,10 @@ export function DangerZoneSection({ lang, dict }: { lang: Locale; dict: any }) {
                             <DialogHeader>
                                 <DialogTitle className="font-display flex items-center gap-2 text-neutral-dark-bg">
                                     <CheckCircle2 className="h-5 w-5 text-king-forest" strokeWidth={1.75} />
-                                    {t.dangerDoneTitle}
+                                    {cleaning ? t.dangerClosedTitle : t.dangerDoneTitle}
                                 </DialogTitle>
                             </DialogHeader>
+                            {cleaning && <p className="mt-4 text-sm text-neutral-dark-bg">{t.dangerCleaning}</p>}
                             <p className="mt-4 text-sm text-neutral-gray-medium">{t.dangerDoneLead}</p>
                             <ul className="mt-3 space-y-2">
                                 {notes.map((note, i) => (

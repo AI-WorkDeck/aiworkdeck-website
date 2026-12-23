@@ -2023,10 +2023,23 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
     },
   },
   {
-    // Usernames of closed accounts, as keyed fingerprints only (lib/retired-usernames.ts). No account id, no time;
-    // WITHOUT ROWID so that even the order of insertion is not kept. 65-71 are taken by other open changes.
+    // Closing an account. 65-71 and 73 are used by other changes.
     version: 72,
-    up: d => d.exec('CREATE TABLE IF NOT EXISTS retired_username (fingerprint TEXT PRIMARY KEY) WITHOUT ROWID;'),
+    up: d => d.exec(`
+      -- Usernames of closed accounts, as keyed fingerprints only (lib/retired-usernames.ts). No account id, no time;
+      -- WITHOUT ROWID so that even the order of insertion is not kept.
+      CREATE TABLE IF NOT EXISTS retired_username (fingerprint TEXT PRIMARY KEY) WITHOUT ROWID;
+      -- One row while a closed account is still being cleaned up (lib/account-closing.ts); deleted when done.
+      CREATE TABLE IF NOT EXISTS account_closing (
+        userId TEXT PRIMARY KEY, startedAt TEXT NOT NULL, username TEXT NOT NULL, displayName TEXT NOT NULL,
+        material TEXT, attempts INTEGER NOT NULL DEFAULT 0, lastError TEXT, alertedAt TEXT
+      );
+      -- What happened to a closed account afterwards and needs a person (lib/closed-account-review.ts).
+      CREATE TABLE IF NOT EXISTS closed_account_review (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, ref TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, detail TEXT NOT NULL,
+        createdAt TEXT NOT NULL, mailedAt TEXT, handledAt TEXT, note TEXT
+      );
+    `),
   },
 ];
 

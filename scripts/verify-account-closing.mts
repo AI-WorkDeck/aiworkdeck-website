@@ -49,7 +49,7 @@ const blocked = async (id: string, words: RegExp) => {
     assert.ok(!findUserById(id)!.deletedAt);
 };
 const one = (sql: string, ...a: unknown[]) => db.prepare(sql).get(...a) as Record<string, unknown> | undefined;
-const audits = (no: string) => (db.prepare("SELECT detail FROM admin_audit WHERE action='closed_account_payment'").all() as { detail: string }[]).filter(r => r.detail.includes(no)).length;
+const audits = (no: string) => (db.prepare("SELECT COUNT(*) n FROM closed_account_review WHERE kind='payment' AND ref LIKE ?").get(`%:${no}`) as { n: number }).n;
 const quiet = async <T,>(fn: () => Promise<T> | T) => { const e = console.error; const lines: string[] = []; console.error = (...a) => { lines.push(a.join(' ')); }; try { return { value: await fn(), lines }; } finally { console.error = e; } };
 
 const failures: string[] = [];
@@ -235,26 +235,7 @@ await check('头像、二维码、资料在处理期间账户被注销：不再�
     assert.equal(findUserById(id)!.avatarUpdatedAt, undefined);
 });
 
-// ---- 5. 中途失败可以重来 ----
-for (const broken of ['profile-sections.json', 'start-refs.jsonl', 'users.json']) await check(`中途失败（${broken} 写不进去）：账户仍在、会话仍有效，再来一次就全部清完`, async () => {
-    const name = `retry-${broken.split('.')[0]}`, id = add(name);
-    const { createSession, getUserByToken } = await import('@/lib/sessions');
-    db.prepare("INSERT INTO password_credential(userId,passwordHash,version) VALUES(?,'a:b',3)").run(id);
-    const { token } = createSession(id);
-    writeJson('profile-sections.json', { [id]: { order: [], contact: { email: `${name}@closing.test.local` } } });
-    fs.writeFileSync('data/start-refs.jsonl', JSON.stringify({ ref: `u-${name}` }) + '\n');
-    fs.writeFileSync('data/cert-scans.jsonl', JSON.stringify({ username: name }) + '\n');
-    const rename = fs.renameSync;
-    fs.renameSync = ((f: string, t: string) => { if (String(t).endsWith(broken)) throw new Error('disk full'); return rename(f, t); }) as typeof fs.renameSync;
-    try { await assert.rejects(() => deleteAccount(id), /disk full/); } finally { fs.renameSync = rename; }
-    assert.equal(findUserById(id)?.username, name);
-    assert.equal(getUserByToken(token)?.id, id, '还能用原来的会话重试');
-    await closed(id);
-    assert.equal(findUserByUsername(name), undefined);
-    assert.equal(getUserByToken(token), undefined);
-    for (const f of ['users.json', 'profile-sections.json', 'start-refs.jsonl', 'cert-scans.jsonl']) assert.ok(!fs.readFileSync(`data/${f}`, 'utf8').includes(name), f);
-    assert.equal((await createUser({ username: name, email: `${crypto.randomUUID()}@closing.test.local`, password: 'test-password-only', displayName: 'N' })).error, 'username_taken');
-});
+// ---- 5. 中途失败：见 verify-account-closing-recovery.mts ----
 
 // ---- 6. 没配密钥 ----
 await check('没配密钥：不开始注销，提示稍后再试，记错误日志，数据不动', async () => {
@@ -340,10 +321,11 @@ await check('过期没用的验证码行由每小时任务删除；有效的、�
 
 await check('到期清理不只靠每小时任务：站点进程自己也会清', () => {
     const src = fs.readFileSync(path.join(import.meta.dirname, '..', 'instrumentation.ts'), 'utf8');
+    assert.match(src, /setInterval\([\s\S]*finishClosings\(\)/);
     assert.match(src, /setInterval\([\s\S]*purgeContactLogs\([\s\S]*60_000/);
 });
 
-await check('没走完时：网页接口与手机走的内部接口都记错误日志，界面明确说还没有注销成功', async () => {
+await check('还没开始就失败：网页接口与手机走的内部接口都记错误日志，界面明确说还没有注销成功', async () => {
     const name = 'unfinished', id = add(name);
     const { createSession } = await import('@/lib/sessions');
     const { POST: byWeb } = await import('@/app/api/auth/delete/route'), { POST: byPhone } = await import('@/app/api/internal/account/route');
@@ -351,23 +333,24 @@ await check('没走完时：网页接口与手机走的内部接口都记错误�
     const { token } = createSession(id);
     const web = () => byWeb(new Req('http://localhost/x', { method: 'POST', headers: { cookie: `awd_session=${token}` }, body: JSON.stringify({ confirmUsername: name, lang: 'zh' }) }));
     const phone = () => byPhone(new Req('http://localhost/x', { method: 'POST', headers: { 'x-internal-secret': 'synthetic-billing-secret' }, body: JSON.stringify({ action: 'delete-account', accountId: id }) }));
-    const rename = fs.renameSync;
-    fs.renameSync = ((f: string, t: string) => { if (String(t).endsWith('users.json')) throw new Error('disk full'); return rename(f, t); }) as typeof fs.renameSync;
+    db.exec("CREATE TRIGGER boom BEFORE INSERT ON account_closing BEGIN SELECT RAISE(ABORT,'boom'); END");
     try {
         for (const send of [web, phone]) {
             const { value: r, lines } = await quiet(send);
             assert.ok(r.status >= 500, String(r.status));
             const body = await r.json();
             if (send === web) { assert.equal(body.error, 'incomplete'); assert.match(body.message, /还没有注销成功，请再试一次/); }
-            const line = lines.find(l => l.includes('account closing did not finish'));
-            assert.ok(line && line.includes(id) && line.includes('disk full'), `缺错误日志：${lines.join(' / ')}`);
+            const line = lines.find(l => l.includes('account closing did not start'));
+            assert.ok(line && line.includes(id) && line.includes('SQLITE_CONSTRAINT'), `缺错误日志：${lines.join(' / ')}`);
             for (const personal of [name, findUserById(id)!.email, findUserById(id)!.phone!]) assert.ok(!line!.includes(personal), '日志里只写编号');
         }
-    } finally { fs.renameSync = rename; }
+    } finally { db.exec('DROP TRIGGER boom'); }
+    assert.equal(findUserById(id)!.username, name, '账户原样还在');
     assert.equal((await web()).status, 200);
     const ui = fs.readFileSync(path.join(import.meta.dirname, '..', 'app/[lang]/account/DangerZoneSection.tsx'), 'utf8');
     assert.match(ui, /data\.message && data\.error !== 'incomplete'/, '走各语种词典，不当成「不能自助注销」显示');
     const dict = (l: string) => JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', 'dictionaries', `${l}.json`), 'utf8')).accountPage.dangerFailed as string;
+    assert.match(ui, /cleaning \? t\.dangerClosedTitle/);
     assert.equal(dict('zh'), '还没有注销成功，请再试一次。');
     assert.equal(dict('en'), 'Your account has not been deleted yet. Please try again.');
 });

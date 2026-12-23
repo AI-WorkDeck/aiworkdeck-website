@@ -1312,6 +1312,8 @@
     "dangerBlockedTitle": "Esta conta não pode ser excluída por autoatendimento no momento",
     "dangerBlockedAction": "Envie um e-mail para {email} e nós cuidaremos disso",
     "dangerDoneTitle": "Conta excluída",
+    "dangerClosedTitle": "Conta encerrada",
+    "dangerCleaning": "Sua conta está encerrada. Os dados restantes serão apagados em alguns minutos. Você não precisa fazer mais nada.",
     "dangerDoneLead": "Veja o que foi feito:",
     "dangerDoneBtn": "Entendi",
     "joinedAt": "Entrou em",

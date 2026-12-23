@@ -1272,6 +1272,8 @@
     "dangerBlockedTitle": "Akun ini tidak dapat dihapus secara mandiri untuk saat ini",
     "dangerBlockedAction": "Kirim email ke {email} dan kami akan menanganinya",
     "dangerDoneTitle": "Akun telah dihapus",
+    "dangerClosedTitle": "Akun ditutup",
+    "dangerCleaning": "Akun Anda sudah ditutup. Data yang tersisa akan dihapus dalam beberapa menit. Anda tidak perlu melakukan apa pun lagi.",
     "dangerDoneLead": "Berikut yang telah dilakukan:",
     "dangerDoneBtn": "Mengerti",
     "joinedAt": "Telah bergabung",

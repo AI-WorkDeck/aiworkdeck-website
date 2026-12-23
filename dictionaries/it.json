@@ -1304,6 +1304,8 @@
     "dangerBlockedTitle": "Questo account non può essere eliminato in autonomia al momento",
     "dangerBlockedAction": "Scrivi a {email} e provvederemo noi",
     "dangerDoneTitle": "Account eliminato",
+    "dangerClosedTitle": "Account chiuso",
+    "dangerCleaning": "Il tuo account è chiuso. I dati rimanenti saranno eliminati entro pochi minuti. Non devi fare altro.",
     "dangerDoneLead": "Ecco cosa è stato fatto:",
     "dangerDoneBtn": "Capito",
     "joinedAt": "Iscritto il",

@@ -1272,6 +1272,8 @@
     "dangerBlockedTitle": "Bu hesap şu anda self-servis ile silinemez",
     "dangerBlockedAction": "{email} adresine e-posta gönderin, biz hallederiz",
     "dangerDoneTitle": "Hesap silindi",
+    "dangerClosedTitle": "Hesap kapatıldı",
+    "dangerCleaning": "Hesabınız kapatıldı. Kalan veriler birkaç dakika içinde silinecek. Başka bir şey yapmanız gerekmez.",
     "dangerDoneLead": "Yapılan işlemler şunlardır:",
     "dangerDoneBtn": "Anladım",
     "joinedAt": "Katıldı",

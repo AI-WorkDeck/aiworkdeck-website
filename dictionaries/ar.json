@@ -1335,6 +1335,8 @@
     "dangerBlockedTitle": "لا يمكن حذف هذا الحساب ذاتيًا في الوقت الحالي",
     "dangerBlockedAction": "راسلنا على {email} وسنتولى الأمر",
     "dangerDoneTitle": "تم حذف الحساب",
+    "dangerClosedTitle": "تم إغلاق الحساب",
+    "dangerCleaning": "تم إغلاق حسابك. ستُحذف البيانات المتبقية خلال بضع دقائق، ولا يلزمك فعل أي شيء آخر.",
     "dangerDoneLead": "إليك ما تم تنفيذه:",
     "dangerDoneBtn": "حسنًا",
     "joinedAt": "تاريخ الانضمام",

@@ -74,7 +74,11 @@ function readUsers(): User[] {
   const data = fs.readFileSync(USERS_FILE, 'utf-8');
   const users = JSON.parse(data) as User[];
   const credentials = new Map((getDb().prepare('SELECT userId, passwordHash, version FROM password_credential').all() as {userId: string; passwordHash: string; version: number}[]).map(c => [c.userId, c]));
+  // 正在收尾的注销账户：还没改写 users.json，也一律当已注销返回（lib/account-closing.ts）
+  const closing = new Map((getDb().prepare('SELECT userId, startedAt, username, displayName FROM account_closing').all() as {userId: string; startedAt: string; username: string; displayName: string}[]).map(c => [c.userId, c]));
   return users.map(u => {
+    const x = closing.get(u.id);
+    if (x) return { id: u.id, username: x.username, email: '', passwordHash: '', displayName: x.displayName, createdAt: u.createdAt, deletedAt: x.startedAt };
     const c = credentials.get(u.id);
     return c && !u.deletedAt ? { ...u, passwordHash: c.passwordHash, passwordVersion: c.version } : u;
   });
@@ -96,6 +100,21 @@ function writeUsers(users: User[]) {
 /** 这个编号的账户已注销吗。异步处理完、写文件之前用。 */
 export function isAccountClosed(userId: string): boolean {
   return !!findUserById(userId)?.deletedAt;
+}
+
+/** 落账前的最后一次检查：外部查询、上游调用期间账户可能已注销，不许再写回它的旧编号。 */
+export function assertAccountOpen(userId: string): void {
+  if (isAccountClosed(userId)) throw Object.assign(new Error('account_closed'), { code: 'ACCOUNT_CLOSED' });
+}
+
+/** 这个手机号或邮箱现在有没有账户在用。 */
+export function isContactInUse(value: string): boolean {
+  return readUsers().some(u => !isDeletedUser(u) && (u.phone === value || u.email === value));
+}
+
+/** 把 readUsers 换上去的注销行写进 users.json。 */
+export function saveClosedRows(): void {
+  withTransaction(() => writeUsers(readUsers()));
 }
 
 /** 墓碑行：账户已注销，不参与登录，也不再是可用账户。 */
@@ -500,6 +519,8 @@ export function findUserByUsername(username: string): User | undefined {
  * 会话/Key 解析（lib/sessions.ts、lib/api-keys.ts）。
  *
  * 已是墓碑行返回 false（重复注销不再改写时间戳）。
+ *
+ * 只改账户行与凭据。真正的注销走 lib/account-deletion.ts 的 deleteAccount。
  */
 export function markUserDeleted(userId: string, displayName: string): boolean {
   return withTransaction(db => {
@@ -507,17 +528,10 @@ export function markUserDeleted(userId: string, displayName: string): boolean {
   const index = users.findIndex(u => u.id === userId);
   if (index < 0 || isDeletedUser(users[index])) return false;
   users[index] = anonymousRow(db, users[index], displayName, new Date().toISOString());
+  for (const table of ['password_credential', 'password_setup_ticket', 'developer_profile', 'developer_review', 'plugin_submission_token', 'user_circle_binding', 'bqt_user_binding']) {
+    db.prepare(`DELETE FROM ${table} WHERE userId = ?`).run(userId);
+  }
   writeUsers(users);
-  // Credentials, bindings and developer data are cleared with the other rows (lib/account-leftovers.ts);
-  // repeated here so that a row can never be marked closed while a password still exists for it.
-  db.prepare('DELETE FROM password_credential WHERE userId = ?').run(userId);
-  db.prepare('DELETE FROM password_setup_ticket WHERE userId = ?').run(userId);
-  // Developer contact, review snapshots and submission credentials are private account data.
-  db.prepare('DELETE FROM developer_profile WHERE userId = ?').run(userId);
-  db.prepare('DELETE FROM developer_review WHERE userId = ?').run(userId);
-  db.prepare('DELETE FROM plugin_submission_token WHERE userId = ?').run(userId);
-  db.prepare('DELETE FROM user_circle_binding WHERE userId = ?').run(userId);
-  db.prepare('DELETE FROM bqt_user_binding WHERE userId = ?').run(userId);
   return true;
   });
 }
@@ -544,6 +558,10 @@ export function closedRowNeedsCleaning(user: User, displayName: string): boolean
 
 /** 补清脚本用：把以前注销的账户行改写成现在的样子，注销时间不变。返回改写的行数。 */
 export function cleanClosedRows(displayName: string): number {
+  // 先单独提交旧用户名的指纹，再改写文件：反过来的话，提交失败会让旧名既不在文件里也没登记
+  withTransaction(db => {
+    for (const u of readUsers()) if (u.deletedAt && !isPlaceholderUsername(u.username)) retireUsername(db, u.username);
+  });
   return withTransaction(db => {
     const users = readUsers();
     let changed = 0;

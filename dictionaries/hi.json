@@ -1287,6 +1287,8 @@
     "dangerBlockedTitle": "इस खाते को अभी स्वयं-सेवा के माध्यम से डिलीट नहीं किया जा सकता",
     "dangerBlockedAction": "{email} पर ईमेल करें और हम इसे संभाल लेंगे",
     "dangerDoneTitle": "खाता डिलीट हो गया",
+    "dangerClosedTitle": "खाता बंद हो गया",
+    "dangerCleaning": "आपका खाता बंद हो गया है। बचा हुआ डेटा कुछ ही मिनटों में हटा दिया जाएगा। आपको और कुछ नहीं करना है।",
     "dangerDoneLead": "यह किया गया:",
     "dangerDoneBtn": "समझ गया",
     "joinedAt": "शामिल हुए",

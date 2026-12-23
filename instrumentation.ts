@@ -14,7 +14,10 @@ export async function register() {
         const { finishKeyReplacements } = await import('@/lib/openrouter-rotation');
         const { purgeSignInChanges } = await import('@/lib/sign-in-changes');
         const { purgeContactLogs } = await import('@/lib/contact-logs');
+        const { finishClosings } = await import('@/lib/account-closing');
         setInterval(() => {
+            // 接着做没做完的注销收尾，并发出相关告警
+            finishClosings().catch(() => {});
             finishKeyReplacements().catch(() => {});
             try { purgeSignInChanges(); } catch { /* next minute */ }
             // 到期的发送记录、登录失败记录与过期验证码；不是每个站都挂了每小时的对账任务

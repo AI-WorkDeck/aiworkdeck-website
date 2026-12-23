@@ -1274,6 +1274,8 @@
     "dangerBlockedTitle": "这个账户暂时不能自助注销",
     "dangerBlockedAction": "写信给 {email} 由人工办理",
     "dangerDoneTitle": "账户已注销",
+    "dangerClosedTitle": "账户已关闭",
+    "dangerCleaning": "账户已关闭，剩余资料正在清理，几分钟内完成，不用再操作。",
     "dangerDoneLead": "本次注销的处理结果：",
     "dangerDoneBtn": "知道了",
     "joinedAt": "加入于",

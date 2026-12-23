@@ -1272,6 +1272,8 @@
     "dangerBlockedTitle": "이 계정은 현재 셀프 서비스로 삭제할 수 없습니다",
     "dangerBlockedAction": "{email} 로 이메일을 보내주시면 처리해 드리겠습니다",
     "dangerDoneTitle": "계정이 삭제되었습니다",
+    "dangerClosedTitle": "계정이 폐쇄되었습니다",
+    "dangerCleaning": "계정이 폐쇄되었습니다. 남은 데이터는 몇 분 안에 삭제됩니다. 더 이상 하실 일은 없습니다.",
     "dangerDoneLead": "처리된 내용은 다음과 같습니다:",
     "dangerDoneBtn": "확인",
     "joinedAt": "가입함",

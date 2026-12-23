@@ -1302,6 +1302,8 @@
     "dangerBlockedTitle": "Dit account kan momenteel niet via self-service worden verwijderd",
     "dangerBlockedAction": "E-mail {email} en wij regelen het voor u",
     "dangerDoneTitle": "Account verwijderd",
+    "dangerClosedTitle": "Account gesloten",
+    "dangerCleaning": "Uw account is gesloten. De resterende gegevens worden binnen enkele minuten verwijderd. U hoeft verder niets te doen.",
     "dangerDoneLead": "Dit is er gedaan:",
     "dangerDoneBtn": "Begrepen",
     "joinedAt": "Lid geworden",

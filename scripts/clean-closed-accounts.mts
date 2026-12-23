@@ -41,7 +41,7 @@ const closed = users.filter(u => u.deletedAt);
 /** 旧账户上残留的手机号或邮箱若已被现有账户使用，就不再算它的。 */
 const unlessReused = (key: 'phone' | 'email', value?: string) => value && !users.some(u => !u.deletedAt && u[key] === value) ? value : undefined;
 const accountOf = (u: User): ClosedAccount => ({
-    id: u.id, closed: true, tombstone: tombstoneUserId(u.id), authorLabel: label,
+    id: u.id, tombstone: tombstoneUserId(u.id), authorLabel: label,
     // 旧版注销留下的联系方式（如果有）也按注销当时处理
     phone: unlessReused('phone', u.phone), email: unlessReused('email', u.email), username: isPlaceholderUsername(u.username) ? undefined : u.username,
 });

@@ -1302,6 +1302,8 @@
     "dangerBlockedTitle": "This account cannot be deleted by self-service right now",
     "dangerBlockedAction": "Email {email} and we will handle it",
     "dangerDoneTitle": "Account deleted",
+    "dangerClosedTitle": "Account closed",
+    "dangerCleaning": "Your account is closed. The remaining data is being cleaned up and will be gone in a few minutes. You do not need to do anything else.",
     "dangerDoneLead": "Here is what was done:",
     "dangerDoneBtn": "Got it",
     "joinedAt": "Joined",

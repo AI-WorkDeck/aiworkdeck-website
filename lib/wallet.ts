@@ -1,4 +1,4 @@
-import type Database from 'better-sqlite3';
+import { openReview } from './closed-account-review';
 import { getDb, withTransaction } from './db';
 import { getOrder, markOrderPaid, markOrderRefunded, MarkPaidResult, type Order } from './orders';
 import { fulfillPurchase } from './purchases';
@@ -82,12 +82,6 @@ export function listLedger(
     return { entries: rows.map(rowToEntry), total: totalRow.c };
 }
 
-/** 已注销账户又收到一笔钱：留审计记录和错误日志，等人工退款。 */
-export function recordClosedAccountPayment(db: Database.Database, detail: Record<string, string | number | null>): void {
-    db.prepare('INSERT INTO admin_audit (ts, action, detail) VALUES (?, ?, ?)').run(new Date().toISOString(), 'closed_account_payment', JSON.stringify(detail));
-    console.error('[payment] a closed account was charged, refund by hand:', JSON.stringify(detail));
-}
-
 /**
  * 订单确认支付 + 履约，同一事务原子完成。
  * notify/query 路由一律走这里，不再直接调 markOrderPaid。
@@ -107,10 +101,10 @@ export function settleOrderPaid(
         const result = markOrderPaid(outTradeNo, info);
         if (!result || result.alreadyPaid) return result;
         const order = result.order;
-        // 注销之后才到的付款：只记下交易、转人工退款，不加余额、不发权益。付款人标识也不留，退款认交易号
+        // 注销之后才到的付款：只记下交易、登记给人退款，不加余额、不发权益。付款人标识也不留，退款认交易号
         if (order.userId?.startsWith('deleted:')) {
             db.prepare("UPDATE orders SET payerOpenid = NULL, providerRef = CASE WHEN channel = 'wxvp' THEN NULL ELSE providerRef END WHERE outTradeNo = ?").run(outTradeNo);
-            recordClosedAccountPayment(db, { outTradeNo, channel: order.channel, amountCents: order.amount, currency: order.currency, transactionId: order.transactionId ?? null });
+            openReview(db, `order:${outTradeNo}`, 'payment', { outTradeNo, channel: order.channel, amountCents: order.amount, currency: order.currency, transactionId: order.transactionId ?? null });
             return { ...result, order: getOrder(outTradeNo)! };
         }
         if (order.kind === 'recharge' && order.userId) {

@@ -1312,6 +1312,8 @@
     "dangerBlockedTitle": "Esta cuenta no puede eliminarse por autoservicio en este momento",
     "dangerBlockedAction": "Escribe a {email} y nos encargaremos de ello",
     "dangerDoneTitle": "Cuenta eliminada",
+    "dangerClosedTitle": "Cuenta cerrada",
+    "dangerCleaning": "Tu cuenta está cerrada. Los datos restantes se eliminarán en unos minutos. No tienes que hacer nada más.",
     "dangerDoneLead": "Esto es lo que se ha hecho:",
     "dangerDoneBtn": "Entendido",
     "joinedAt": "Se unió",

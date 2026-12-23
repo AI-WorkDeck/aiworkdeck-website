@@ -1272,6 +1272,8 @@
     "dangerBlockedTitle": "Tài khoản này hiện không thể tự xóa bằng dịch vụ tự động",
     "dangerBlockedAction": "Gửi email tới {email} và chúng tôi sẽ xử lý giúp bạn",
     "dangerDoneTitle": "Đã xóa tài khoản",
+    "dangerClosedTitle": "Tài khoản đã đóng",
+    "dangerCleaning": "Tài khoản của bạn đã được đóng. Dữ liệu còn lại sẽ được xóa trong vài phút. Bạn không cần làm gì thêm.",
     "dangerDoneLead": "Dưới đây là những gì đã được thực hiện:",
     "dangerDoneBtn": "Đã hiểu",
     "joinedAt": "Đã tham gia",

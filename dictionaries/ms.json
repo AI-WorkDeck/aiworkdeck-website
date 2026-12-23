@@ -1272,6 +1272,8 @@
     "dangerBlockedTitle": "Akaun ini tidak boleh dipadam secara layan diri buat masa ini",
     "dangerBlockedAction": "E-mel {email} dan kami akan mengurusnya",
     "dangerDoneTitle": "Akaun telah dipadam",
+    "dangerClosedTitle": "Akaun ditutup",
+    "dangerCleaning": "Akaun anda telah ditutup. Data yang tinggal akan dipadam dalam beberapa minit. Anda tidak perlu berbuat apa-apa lagi.",
     "dangerDoneLead": "Berikut ialah apa yang telah dilakukan:",
     "dangerDoneBtn": "Baik, faham",
     "joinedAt": "Telah menyertai",

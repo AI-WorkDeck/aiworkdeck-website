@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type Database from 'better-sqlite3';
-import { getDb } from './db';
+import { getDb, withTransaction } from './db';
+import { assertAccountOpen } from './users';
 import { postpaidPolicy, POSTPAID_VERSION } from './postpaid';
 import { appstoreRenewalSnapshot } from './appstore-subscription';
 import { bqtProRightsUntil } from './bqt-member';
@@ -67,7 +68,10 @@ export function subscriptionSnapshot(userId: string, now = new Date().toISOStrin
 }
 
 export function setWalletFallback(userId: string, enabled: boolean): void {
-    getDb().prepare('INSERT INTO subscription_preferences(userId,walletFallbackEnabled) VALUES (?,?) ON CONFLICT(userId) DO UPDATE SET walletFallbackEnabled=excluded.walletFallbackEnabled').run(userId, enabled ? 1 : 0);
+    withTransaction(d => {
+        assertAccountOpen(userId);
+        d.prepare('INSERT INTO subscription_preferences(userId,walletFallbackEnabled) VALUES (?,?) ON CONFLICT(userId) DO UPDATE SET walletFallbackEnabled=excluded.walletFallbackEnabled').run(userId, enabled ? 1 : 0);
+    });
 }
 
 /** Funding authorization captured before work starts, and retained across expiry/reset boundaries. */
