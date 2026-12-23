@@ -1256,6 +1256,8 @@
       "Kỹ năng, plugin và tính năng bạn đã mua không thể khôi phục và không được chuyển sang trang web khác.",
       "Số dư nạp thêm sẽ không được hoàn lại khi xóa: trong khi còn số dư có thể hoàn lại, hãy gửi email cho chúng tôi để sắp xếp hoàn tiền trước, sau đó mới xóa. Tín dụng thưởng sẽ mất hiệu lực theo điều khoản.",
       "Bản ghi giao dịch không thể xóa vì luật yêu cầu phải lưu giữ, nhưng chúng sẽ không còn chứa danh tính của bạn.",
+      "Địa chỉ hồ sơ công khai của bạn sẽ không còn hoạt động.",
+      "Tên người dùng của bạn sẽ không thể sử dụng được nữa và không ai khác có thể đăng ký tên này.",
       "Kỹ năng và plugin bạn đã gửi sẽ vẫn còn trong marketplace (được ghi cho \"Người dùng đã xóa\", các mục trả phí sẽ chuyển thành miễn phí); các bản sao đã được phân phối không bị ảnh hưởng."
     ],
     "dangerConfirmHint": "Để xác nhận, hãy nhập tên người dùng của bạn chính xác:",

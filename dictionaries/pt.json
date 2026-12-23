@@ -1296,6 +1296,8 @@
       "Habilidades, plugins e recursos que você comprou não podem ser recuperados e não são transferidos para o outro site.",
       "O saldo recarregado não é reembolsado com a exclusão: enquanto houver saldo reembolsável, envie-nos um e-mail para providenciar o reembolso primeiro e depois exclua. Créditos de recompensa são anulados nos termos estabelecidos.",
       "Os registros de transações não podem ser excluídos, pois a retenção é exigida por lei, mas eles não contêm mais sua identidade.",
+      "O endereço do seu perfil público deixará de funcionar.",
+      "Seu nome de usuário não poderá mais ser usado, e ninguém mais poderá registrá-lo.",
       "As habilidades e plugins que você enviou permanecem no marketplace (creditados como \"Usuário excluído\", e os pagos passam a ser gratuitos); as cópias já distribuídas não são afetadas."
     ],
     "dangerConfirmHint": "Para confirmar, digite seu nome de usuário exatamente:",

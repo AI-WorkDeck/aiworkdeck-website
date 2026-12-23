@@ -1256,6 +1256,8 @@
       "Satın aldığınız Skill, eklenti ve özellikler kurtarılamaz ve diğer siteye aktarılmaz.",
       "Yükleme bakiyesi silinerek iade edilmez: iade edilebilir bakiye kaldığı sürece, önce iadeyi ayarlamak için bize e-posta gönderin, sonra silin. Ödül Credits koşullar gereği geçersiz olur.",
       "İşlem kayıtları, yasal saklama gereklilikleri nedeniyle silinemez, ancak artık kimliğinizi taşımaz.",
+      "Herkese açık profilinizin adresi artık çalışmaz.",
+      "Kullanıcı adınız artık kullanılamaz ve başka kimse tarafından kaydedilemez.",
       "Gönderdiğiniz Skill ve eklentiler pazar yerinde kalır (\"Silinmiş kullanıcı\" adına atfedilir ve ücretli olanlar ücretsize çevrilir); halihazırda dağıtılmış kopyalar etkilenmez."
     ],
     "dangerConfirmHint": "Onaylamak için kullanıcı adınızı tam olarak yazın:",

@@ -86,7 +86,6 @@ const RULES: Rule[] = [
   unlink('postpaid_shadow_meter'),
   // 留存行里的返回内容，以及订单上的付款人 openid（虚拟支付单另存在 providerRef，未付的单还要凭它查单，不动）
   clear('gateway_request', 'responseJson = NULL', 'responseJson IS NOT NULL'),
-  clear('skill_ai_request', 'resultJson = NULL', 'resultJson IS NOT NULL'),
   clear('orders', 'payerOpenid = NULL', 'payerOpenid IS NOT NULL'),
   clear('orders', 'providerRef = NULL', "channel = 'wxvp' AND status <> 'pending' AND providerRef IS NOT NULL"),
 ];

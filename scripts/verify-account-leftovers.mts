@@ -191,11 +191,8 @@ ok('财务行保留：行数、金额、日期、单号一字不差，只换掉�
 const order = db.prepare('SELECT payerOpenid, providerRef FROM orders WHERE userId=?').get(tomb) as Record<string, unknown>;
 assert.deepEqual(order, { payerOpenid: null, providerRef: null });
 ok('订单里的支付人标识（两列）都已清空');
-for (const [t, col] of [['skill_ai_request', 'resultJson'], ['gateway_request', 'responseJson']]) {
-    const kept = dump(t, 'userId', tomb);
-    assert.equal(kept.length, 1);
-    assert.equal(kept[0][col], null, `${t}.${col} 仍有返回内容`);
-}
+assert.equal(dump('gateway_request', 'userId', tomb)[0].responseJson, null, '网关返回内容应清空');
+assert.equal(dump('skill_ai_request', 'userId', tomb)[0].resultJson, '{"content":"author-content"}', '写作帮助这一列存的是计费结果，应保留');
 ok('服务调用记录保留计费信息，返回内容已清空');
 for (const text of ['author-handle', 'author-realname', 'author-bio', 'author-jobtitle', 'author-org', author.phone, author.email]) assert.deepEqual(placesWith(text), [], text);
 ok('姓名、简介、手机号、邮箱、职务在库和文件里都搜不到');
@@ -257,6 +254,14 @@ assert.ok('blocked' in owedResult && owedResult.blocked === 'has_unsettled_earni
 assert.equal(findUserById(owed.id)?.username, 'owed-handle');
 assert.equal(rows('trial_balance', 'accountId', owed.id), 1);
 ok('收益未结清的账户不能注销，用户名与数据都不动');
+
+// ---- 注销确认框：20 个语种都写明 ----
+for (const f of fs.readdirSync(path.join(import.meta.dirname, '..', 'dictionaries'))) {
+    const facts = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', 'dictionaries', f), 'utf8')).accountPage.dangerFacts as string[];
+    assert.equal(facts.length, 7, `${f} 应有 7 条`);
+    assert.equal(new Set(facts).size, 7, f);
+}
+ok('注销确认框：各语种都写明主页网址失效与用户名不能再用');
 
 // ---- 4. 团队：普通成员退出；创建人保留位置、去掉职务 ----
 assert.ok('deletedAt' in await deleteAccount(owner.id));

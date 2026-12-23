@@ -1288,6 +1288,8 @@
       "Le competenze, i plugin e le funzionalità acquistati non possono essere recuperati e non vengono trasferiti all'altro sito.",
       "Il saldo ricaricato non viene rimborsato con l'eliminazione: finché resta saldo rimborsabile, inviaci un'e-mail per organizzare prima il rimborso, poi elimina. I crediti premio vengono annullati secondo i termini.",
       "I record delle transazioni non possono essere eliminati, poiché la conservazione è richiesta per legge, ma non contengono più la tua identità.",
+      "L'indirizzo del tuo profilo pubblico smetterà di funzionare.",
+      "Il tuo nome utente non potrà più essere usato e nessun altro potrà registrarlo.",
       "Le competenze e i plugin che hai inviato restano nel marketplace (accreditati a \"Utente eliminato\", e quelli a pagamento diventano gratuiti); le copie già distribuite non sono interessate."
     ],
     "dangerConfirmHint": "Per confermare, digita il tuo nome utente esattamente:",
