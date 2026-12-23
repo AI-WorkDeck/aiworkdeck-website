@@ -1,3 +1,4 @@
+import { siteConfig } from '@/lib/site-config';
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/admin';
 import {
@@ -20,6 +21,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
         accounts: listCostAccounts(),
         gatewayDetail: gatewayCostDetail(),
+        gatewayCurrency: siteConfig.currency,
         alertMailConfigured: !!(
             process.env.AWD_COST_ALERT_EMAIL &&
             process.env.AWD_MAIL_RESEND_KEY &&

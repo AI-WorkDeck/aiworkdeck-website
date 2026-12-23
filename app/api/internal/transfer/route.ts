@@ -132,10 +132,10 @@ export async function POST(request: NextRequest) {
             const exact = row.exactPrice ? exactCreditsFor(row, units) : undefined;
             let ledgerId: number, charged = credits;
             try {
-                const entry = chargeTransfer({ userId: user.id, bytes, credits, exact, refId });
+                const entry = chargeTransfer({ userId: user.id, bytes, credits, exact, refId, idempotencyKey });
                 ledgerId = entry.id;
                 // 精确计价时这一次随手扣走的整分，可能为 0；退款认 ledgerId，不认这个数
-                if (exact) charged = Number(entry.meta?.billedCents ?? 0);
+                charged = Number(entry.meta?.billedCents ?? credits);
             } catch (e) {
                 idem.fail(user.id, idempotencyKey);
                 if (e instanceof InsufficientCreditsError) {

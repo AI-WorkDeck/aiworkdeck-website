@@ -124,7 +124,7 @@ console.log('\n[2] 造数据：订单 / 遥测 / 快照 / 网关流水');
         `INSERT INTO service_pricing (service, op, unit, costCentsPerUnit, marginMultiplier,
                                       creditsPerUnit, maxUnitsPerCall, enabled, updatedAt)
          VALUES ('qichacha', '*', 'call', 7, 1.2, 9, 10, 1, ?)
-         ON CONFLICT(service, op) DO UPDATE SET costCentsPerUnit = 7, updatedAt = excluded.updatedAt`
+         ON CONFLICT(service, op) DO UPDATE SET costCentsPerUnit = 7, vendorFenPerUnit = NULL, updatedAt = excluded.updatedAt`
     ).run('2026-01-01T00:00:00.000Z');
     const led = db.prepare(
         `INSERT INTO wallet_ledger (userId, ts, kind, amountCents, balanceAfterCents, meta)

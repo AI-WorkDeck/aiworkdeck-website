@@ -319,9 +319,9 @@ function collectCosts(from: string, to: string): CostLine[] {
     const byKey = new Map<CostKey, { cents: number; calls: number }>();
     for (const row of gatewayCostWindow(from, to)) {
         const key = GATEWAY_TO_COST_KEY[row.service];
-        if (!key || row.rawCostCents === null) continue;
+        if (!key || row.vendorCostFen === null) continue;
         const agg = byKey.get(key) ?? { cents: 0, calls: 0 };
-        agg.cents += row.rawCostCents;
+        agg.cents += row.vendorCostFen;
         agg.calls += row.calls;
         byKey.set(key, agg);
     }

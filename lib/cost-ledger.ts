@@ -514,7 +514,10 @@ export interface GatewayCostRow {
     calls: number;
     units: number;
     unit: string | null;
+    /** 本站币种（与 chargedCents 同一口径，可直接相减） */
     rawCostCents: number | null;
+    /** 供应商账单的币种：人民币分。国际站折成美元的行用原价 */
+    vendorCostFen: number | null;
     chargedCents: number;
 }
 
@@ -562,6 +565,7 @@ export function gatewayCostWindow(fromIso: string, toIso: string | null): Gatewa
             units: 0,
             unit: r.unit,
             rawCostCents: 0,
+            vendorCostFen: 0,
             chargedCents: 0,
         };
         agg.calls += r.calls;
@@ -572,6 +576,7 @@ export function gatewayCostWindow(fromIso: string, toIso: string | null): Gatewa
         if (agg.rawCostCents !== null) {
             const pricing = r.service ? findPricing(r.service, r.op ?? '*', d) : null;
             agg.rawCostCents = pricing ? agg.rawCostCents + (r.units ?? 0) * pricing.costCentsPerUnit : null;
+            agg.vendorCostFen = pricing ? (agg.vendorCostFen ?? 0) + (r.units ?? 0) * (pricing.vendorFenPerUnit ?? pricing.costCentsPerUnit) : null;
         }
         byService.set(service, agg);
     }

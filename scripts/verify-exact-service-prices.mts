@@ -89,7 +89,8 @@ if (SITE_ID === 'intl') { const r = findPricing('search', 'web')!; assert.deepEq
   const r = chargeAfterSuccess({ userId: u, pricing: p, actualUnits: 1 }); refundCharge(u, r.ledgerId!); refundCharge(u, r.ledgerId!);
   assert.deepEqual([getBalance(u), carry(u)], before);
   const s = set('search', 'web', 0.1, true), z = chargeAfterSuccess({ userId: u, pricing: s, actualUnits: 1 }); assert.equal(z.chargedCents, 0); assert.ok(z.ledgerId);
-  refundCharge(u, z.ledgerId!); refundCharge(u, z.ledgerId!); assert.deepEqual([getBalance(u), carry(u)], before);
+  const calls = () => monthlyUsageByService(u).services.find(x => x.service === 'search')!.calls, n = calls();
+  refundCharge(u, z.ledgerId!); refundCharge(u, z.ledgerId!); assert.deepEqual([getBalance(u), carry(u)], before); assert.equal(calls(), n - 1, 'a call given back is not counted');
   // the fraction was already used by a later charge: the account is owed it, and the next charge is smaller
   withTransaction(d => { addAiCharge(d, u, dec('0.5')); }); // 0.32 + 0.5 = 0.82
   const v = chargeAfterSuccess({ userId: u, pricing: s, actualUnits: 1 }); // 0.94
@@ -127,7 +128,17 @@ if (SITE_ID === 'intl') { const r = findPricing('search', 'web')!; assert.deepEq
   await call({ action: 'refund', ledgerId: String(c.ledgerId) }); await call({ action: 'refund', ledgerId: String(c.ledgerId) }); assert.equal(carry('xfer'), one);
   const big = await call({ action: 'charge', bytes: 1024 * MB, idempotencyKey: idem(), refId: 'r3' }); assert.equal(big.credits, 8); assert.equal(getBalance('xfer'), 42);
   await call({ action: 'refund', ledgerId: big.ledgerId }); await call({ action: 'refund', ledgerId: big.ledgerId }); assert.deepEqual([getBalance('xfer'), carry('xfer')], [50, one]);
+  // the process dies after the charge, before the result is kept: the retry finds the same charge
+  const kk = idem(), first = await call({ action: 'charge', bytes: 1024 * MB, idempotencyKey: kk, refId: 'r4' }), after = [getBalance('xfer'), carry('xfer')];
+  db.prepare("UPDATE gateway_request SET status='failed', responseJson=NULL, spendLedgerId=NULL WHERE idempotencyKey=?").run(kk);
+  const retry = await call({ action: 'charge', bytes: 1024 * MB, idempotencyKey: kk, refId: 'r4' });
+  assert.deepEqual([retry.ledgerId, retry.credits, getBalance('xfer'), carry('xfer')], [first.ledgerId, first.credits, ...after]);
+  const cost = gatewayCostWindow('2020-01-01', null).find(r => r.service === 'transfer')!; assert.ok(cost.units > 1 && cost.unit === 'gb' && cost.rawCostCents! > 7);
   assert.throws(() => chargeTransfer({ userId: user(1), bytes: 1, credits: 9, exact: dec('8.9'), refId: 'z' }), InsufficientCreditsError); assert.throws(() => refundTransfer({ userId: 'someone-else', spendLedgerId: big.ledgerId }));
+}
+if (SITE_ID === 'intl') { // costs: US cents next to what users paid, fen for the vendor's bill
+  const r = findPricing('ocr', 'recognize')!, u = user(100); chargeAfterSuccess({ userId: u, pricing: r, actualUnits: 2 });
+  const c = gatewayCostWindow('2020-01-01', null).find(x => x.service === 'ocr')!; assert.ok(Math.abs(c.rawCostCents! - 6.710408) < 1e-9 && Math.abs(c.vendorCostFen! - 45) < 1e-9);
 }
 // [8] the web search correction: dry run, needs approval and the exact price, once, later overcharges only added, not cash
 {

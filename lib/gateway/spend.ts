@@ -2,7 +2,7 @@ import { acceptsPostpaid } from '../postpaid';
 import { captureServiceFunding, type ServiceFunding } from '@/lib/subscription';
 import type Database from 'better-sqlite3';
 import { getDb, withTransaction } from '@/lib/db';
-import { getSpendableBalance, InsufficientCreditsError, recordZeroSpend, spendCredits, refundSpend, type LedgerEntry } from '@/lib/credits';
+import { getSpendableBalance, InsufficientCreditsError, recordZeroSpend, rowToEntry, spendCredits, refundSpend, type LedgerEntry } from '@/lib/credits';
 import { addAiCharge, ceilCents, dec, decString, reverseAiCharge, toNumber, type Dec } from '@/lib/ai-carry';
 import { syncAiQuota } from '@/lib/ai-quota';
 import { GatewayError } from './errors';
@@ -177,7 +177,7 @@ function giveBack(d: Database.Database, userId: string, spendLedgerId: number, r
     if (meta.chargeExact && !meta.reversed && !refunded) reverseAiCharge(d, userId, dec(meta.chargeExact), meta.dueCents ?? 0);
     if (row?.amountCents === 0 && meta.billedCents === 0) {
         // 还没扣过钱：没有可退的批次，只把这一次从用量里拿掉
-        d.prepare('UPDATE wallet_ledger SET meta = ? WHERE id = ?').run(JSON.stringify({ ...meta, units: 0, reversed: true }), spendLedgerId);
+        d.prepare('UPDATE wallet_ledger SET meta = ? WHERE id = ?').run(JSON.stringify({ ...meta, units: 0, phase: 'reversed', reversed: true }), spendLedgerId);
         return spendLedgerId;
     }
     return refundSpend(d, spendLedgerId, { ledgerKind: 'adjust', meta: { reason } }).id;
@@ -213,6 +213,8 @@ export interface ChargeTransferInput {
     credits: number;
     /** exactPrice 行：精确应扣额。credits 仍是向上取整的整分，作为余额闸。 */
     exact?: Dec;
+    /** 幂等键：同一个键已经扣过就返回原来那一笔。扣完、还没记下结果时进程退出，重试也不会再扣。 */
+    idempotencyKey?: string;
     /** 云后端的 requestId，写进 meta，退款时用来核对「退的是哪一笔传输」。 */
     refId: string;
     nowIso?: string;
@@ -227,8 +229,17 @@ export function chargeTransfer(input: ChargeTransferInput): LedgerEntry {
         throw new GatewayError('bad_request', '扣费金额必须为正整数（分）', { refId: input.refId });
     }
     const entry = withTransaction((d) => {
+        if (input.idempotencyKey) {
+            const done = d
+                .prepare(`SELECT * FROM wallet_ledger WHERE userId = ? AND kind = 'service_spend' AND json_extract(meta, '$.idempotencyKey') = ? AND json_extract(meta, '$.service') = 'transfer'`)
+                .get(input.userId, input.idempotencyKey) as Parameters<typeof rowToEntry>[0] | undefined;
+            if (done) return rowToEntry(done);
+        }
         let amountCents = input.credits;
-        let meta: Record<string, unknown> = { service: 'transfer', bytes: input.bytes, refId: input.refId };
+        let meta: Record<string, unknown> = {
+            service: 'transfer', op: 'relay', units: input.bytes / 1024 ** 3, unit: 'gb', bytes: input.bytes, refId: input.refId,
+            ...(input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : {}),
+        };
         if (input.exact) {
             // 余额闸与整分计价时一样：盖不住向上取整的整分就拒，尾数也不记
             const available = getSpendableBalance(input.userId);
