@@ -39,7 +39,7 @@ const offered: readonly Locale[] = ALL_LOCALES.filter(l => brand.locales.include
  * `defaultLocale` follows the deployment site (`zh` on CN, `en` on INTL) if the brand has that language.
  */
 export const i18n = {
-    defaultLocale: offered.includes(siteConfig.defaultLocale) ? siteConfig.defaultLocale : offered.includes('zh') ? 'zh' : 'en',
+    defaultLocale: siteConfig.defaultLocale,
     locales: offered,
 } as const;
 
@@ -348,6 +348,9 @@ export const LOCALE_PICKER_LABELS: Record<Locale, LocalePickerLabels> = {
 };
 
 const LOCALE_SET: ReadonlySet<string> = new Set(i18n.locales);
+
+/** A language of the website that this brand does not offer. */
+export const isLocaleNotOffered = (value: string): boolean => (ALL_LOCALES as readonly string[]).includes(value) && !LOCALE_SET.has(value);
 
 export function isLocale(value: unknown): value is Locale {
     return typeof value === 'string' && LOCALE_SET.has(value);

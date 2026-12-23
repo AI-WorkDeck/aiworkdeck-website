@@ -31,7 +31,7 @@ export function organizationJsonLd(): Record<string, unknown> {
         url: siteConfig.origin,
         logo: `${siteConfig.origin}/icon.png`,
         // 实体消歧的关键：裸品牌词 "workdeck" 被多家同名公司占据，
-        // sameAs 是告诉搜索引擎「此 AI WorkDeck 即彼 GitHub 仓库」的唯一办法。
+        // sameAs 是告诉搜索引擎「此品牌即彼 GitHub 仓库」的唯一办法。
         sameAs: [REPO_URL, PRODUCT_HUNT_URL].filter(Boolean),
     };
 }

@@ -66,6 +66,7 @@ jobs:
           npx tsx --tsconfig tsconfig.json scripts/verify-features.mts
           npm run brand
           npx tsx --tsconfig tsconfig.json scripts/verify-features.mts
+          npx tsx --tsconfig tsconfig.json scripts/verify-brand-variants.mts
       - name: 配色闸门
         # 默认品牌的颜色与品牌目录一致。对比度由品牌包的 validate 复算。
         run: node scripts/brand-look.mjs --check
@@ -249,7 +250,7 @@ jobs:
         run: |
           set -e
           REPO="$PWD"
-          for s in verify-last-login verify-skill-help-service verify-contributors verify-mobile-download verify-appstore-sandbox verify-circle-bqt verify-admin-relay contract-check verify-payments verify-plugin-billing verify-plugin-submission-region verify-credits verify-w2 verify-w3 verify-w4 verify-profile verify-gateway verify-sms verify-mail verify-mail-notify-throttle verify-notice-links verify-password-flow verify-legacy-email-migration verify-code-throttle verify-captcha verify-captcha-challenge verify-packs verify-plugin-file-paths verify-plugin-scan verify-security-boundaries verify-web-plugins verify-mobile-billing verify-wxvp verify-wxpay-app verify-wxpay-pubkey verify-wxpay-query verify-mobile-pro verify-appstore verify-googleplay verify-wx-phone verify-team verify-team-usage-deletion verify-firm-audit verify-client-ip verify-ai-region verify-openrouter-two-accounts verify-openrouter-closed-block verify-geoip-update verify-cost-burn verify-skill-submit verify-collab-directory verify-shared-memory verify-vault verify-migrate-gaps verify-us-entity verify-transparency verify-review-account verify-review-access verify-key-self-revoke verify-bridge-key verify-sign-in-changes verify-edition-routing verify-fx-rate verify-pro-subscription verify-pro-purchase-flag verify-intl-pro verify-subscription-allowance verify-trial-api verify-pricing-click-tracking verify-web-ai verify-platform-ai verify-platform-images verify-platform-catalog-intl verify-postpaid-services verify-postpaid-shadow verify-locale-alias-and-membership verify-registry-skills-zh-hant verify-w24-w25 verify-registry-min-host-version verify-registry-en verify-intl-per-request verify-ai-carry verify-exact-service-prices verify-quota-sync-coalesce verify-quota-fast-reads verify-edit-actions-hidden; do
+          for s in verify-last-login verify-skill-help-service verify-contributors verify-mobile-download verify-appstore-sandbox verify-circle-bqt verify-admin-relay contract-check verify-payments verify-plugin-billing verify-publish-plugin verify-plugin-submission-region verify-credits verify-w2 verify-w3 verify-w4 verify-profile verify-gateway verify-sms verify-mail verify-mail-notify-throttle verify-notice-links verify-password-flow verify-legacy-email-migration verify-code-throttle verify-captcha verify-captcha-challenge verify-packs verify-plugin-file-paths verify-plugin-scan verify-security-boundaries verify-web-plugins verify-mobile-billing verify-wxvp verify-wxpay-app verify-wxpay-pubkey verify-wxpay-query verify-mobile-pro verify-appstore verify-googleplay verify-wx-phone verify-team verify-team-usage-deletion verify-firm-audit verify-client-ip verify-ai-region verify-openrouter-two-accounts verify-openrouter-closed-block verify-geoip-update verify-cost-burn verify-skill-submit verify-collab-directory verify-shared-memory verify-vault verify-migrate-gaps verify-us-entity verify-transparency verify-review-account verify-review-access verify-key-self-revoke verify-bridge-key verify-sign-in-changes verify-edition-routing verify-fx-rate verify-pro-subscription verify-pro-purchase-flag verify-intl-pro verify-subscription-allowance verify-trial-api verify-pricing-click-tracking verify-web-ai verify-platform-ai verify-platform-images verify-platform-catalog-intl verify-postpaid-services verify-postpaid-shadow verify-locale-alias-and-membership verify-registry-skills-zh-hant verify-w24-w25 verify-registry-min-host-version verify-registry-en verify-intl-per-request verify-ai-carry verify-exact-service-prices verify-quota-sync-coalesce verify-quota-fast-reads verify-edit-actions-hidden; do
             # 每个脚本都要一个全新空目录：它们在 cwd 下建 data/awd.db，且用固定的
             # outTradeNo。复用目录第二次必报 UNIQUE constraint failed —— 那是脏目录
             # 的假失败，不是代码坏了（DEPLOY.md 记着这个坑）。
@@ -290,16 +291,48 @@ jobs:
           git status --porcelain
           test -z "$(git status --porcelain)"
       - name: Pages have no broken sentence
+        # Runs from a folder with the build output only: nothing may be read from the checkout while the site runs.
         run: |
-          npm start -- -p 3100 > "$RUNNER_TEMP/start.log" 2>&1 &
-          for i in $(seq 40); do curl -sf -o /dev/null http://127.0.0.1:3100/zh/start && break; sleep 1; done
-          node scripts/verify-brand-pages.mjs http://127.0.0.1:3100 zh en || { tail -30 "$RUNNER_TEMP/start.log"; exit 1; }
+          site="$RUNNER_TEMP/site"; mkdir "$site"
+          cp -R .next public package.json next.config.ts "$site"; ln -s "$PWD/node_modules" "$site/node_modules"
+          (cd "$site" && npm start -- -p 3100 > "$RUNNER_TEMP/start.log" 2>&1) &
+          curl -sf -o /dev/null --retry 40 --retry-delay 1 --retry-all-errors http://127.0.0.1:3100/zh/start || { echo 'the site does not answer'; tail -30 "$RUNNER_TEMP/start.log"; exit 1; }
+          npx tsx scripts/verify-brand-pages.mts http://127.0.0.1:3100 zh en || { tail -30 "$RUNNER_TEMP/start.log"; exit 1; }
+          for f in brand/logo.png logo.png brand/og.png og.png icon.png favicon.ico; do curl -sf -o /dev/null "http://127.0.0.1:3100/$f" || { echo "/$f is missing"; exit 1; }; done
+          for p in brand/logo:logo brand/og:og; do curl -s "http://127.0.0.1:3100/${p%%:*}.png" | cmp - "brand-assets/${p##*:}.png"; done
+      - name: Screenshots, to look at
+        run: |
+          mkdir "$RUNNER_TEMP/shots"
+          for page in zh en zh/start en/pricing zh/account en/legal/terms; do
+            google-chrome --headless=new --use-mock-keychain --password-store=basic --hide-scrollbars --window-size=1280,1600 --virtual-time-budget=8000 \
+              --screenshot="$RUNNER_TEMP/shots/${page//\//-}.png" "http://127.0.0.1:3100/$page" 2> /dev/null
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: test-brand-${{ matrix.brand }}-${{ matrix.site }}
+          path: ${{ runner.temp }}/shots
+          retention-days: 3
+      - name: Browser editor
+        if: matrix.brand == 'acme' && matrix.site == 'cn'
+        run: |
+          npm ci --prefix web-workbench
+          npm run prepare:assets --prefix web-workbench
+          npm run build:web
+          node scripts/web-artifact.mjs pack
+          node scripts/web-artifact.mjs verify
+      - name: Nothing of the default brand is left
+        run: |
+          rm -rf .next/cache
+          node .brand-kit/brand/tools/check-output.mjs .next public
+      - name: The commands of docs/self-hosting.md
+        if: matrix.brand == 'onesite'
+        run: bash scripts/verify-self-hosting.sh
 
   deploy-cn:
     name: 部署国内站（北京）
     needs: [check, contracts]
     if: >-
-      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && (inputs.target == 'both' || inputs.target == 'cn')
+      github.repository_owner == 'AI-WorkDeck' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && (inputs.target == 'both' || inputs.target == 'cn')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
@@ -431,7 +464,7 @@ jobs:
     name: 部署国际站（新加坡）
     needs: [check, contracts]
     if: >-
-      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && (inputs.target == 'both' || inputs.target == 'intl')
+      github.repository_owner == 'AI-WorkDeck' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && (inputs.target == 'both' || inputs.target == 'intl')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     concurrency:

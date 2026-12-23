@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { writeLook } from './brand-look.mjs';
+import { workbenchColours, workbenchMark, writeLook } from './brand-look.mjs';
 import { ROOT, ensureBrandKit } from './fetch-brand-kit.mjs';
 import { parseLegal } from './legal-markdown.mjs';
 
@@ -20,9 +20,16 @@ if (process.argv.includes('--keep-in-build')) {
   process.exit(0);
 }
 
-const { LOCALES, assetPath, loadBrand, resolveBrand, tokenValues } = await import(pathToFileURL(path.join(ensureBrandKit(), 'brand/tools/lib/brand.mjs')));
+const { LOCALES, assetPath, loadBrand, lockupPath, resolveBrand, tokenValues } = await import(pathToFileURL(path.join(ensureBrandKit(), 'brand/tools/lib/brand.mjs')));
 const loaded = loadBrand();
 const brand = resolveBrand(loaded);
+
+// Values that brand.json may leave out, but not for a website: the footer and the company page show them.
+const missing = ['registrationNo', 'registrationLabel.zh', 'registrationLabel.en', 'registeredAddress.zh', 'registeredAddress.en']
+  .filter((key) => !key.split('.').reduce((value, part) => value?.[part], brand.company)).map((key) => `company.${key}`);
+const siteWanted = process.env.NEXT_PUBLIC_AWD_SITE === 'intl' ? 'intl' : 'cn';
+if (!brand.sites[siteWanted]?.enabled) missing.push(`sites.${siteWanted} (enabled), or set NEXT_PUBLIC_AWD_SITE to a site the brand has`);
+if (missing.length) throw new Error(`The website needs these values. Add them to ${path.join(loaded.dir, 'brand.json')}:\n  ${missing.join('\n  ')}`);
 
 function write(name, value) {
   const file = path.join(LIB, name);
@@ -44,14 +51,20 @@ write('brand-tokens.generated.json', tokens);
 const site = (s) => s && {
   ...pick(s, 'enabled', 'displayName', 'contactEmail', 'web', 'filing'),
   hosts: pick(s.hosts, 'cloudBackend', 'downloads'),
-  legal: pick(s.legal, 'forum', 'governingLaw', 'termsEffective', 'privacyEffective'),
+  legal: pick(s.legal, 'forum', 'governingLaw', 'termsEffective', 'privacyEffective', 'crossBorderConsent'),
 };
 const { ids } = brand;
+// A language may have its own picture of the logo with the name (assets.logo.locales).
+const logos = LOCALES.filter((l) => brand.features.locales.includes(l.code) && lockupPath(loaded, l.code) !== lockupPath(loaded, 'zz-ZZ')).map((l) => [l.website, lockupPath(loaded, l.code)]);
+const edition = (lang) => { const e = brand.copy.edition; return lang === 'zh-hant' ? e?.['zh-Hant'] || e?.zh : lang === 'zh' ? e?.zh : e?.en; };
 write('brand.generated.json', {
   ...pick(brand, 'id', 'isDefault', 'contact', 'source', 'links'),
   name: pick(brand.name, 'full', 'short', 'ascii'),
   // The product name in the languages where it differs.
   names: Object.fromEntries(LOCALES.map((l) => [l.website, brand.name.locales[l.code]?.full]).filter(([, name]) => name && name !== brand.name.full)),
+  // The words next to the logo in the header: the second line of the name, else the brand's edition. The default brand has
+  // its edition in every language in the dictionaries.
+  besideLogo: Object.fromEntries(LOCALES.map((l) => [l.website, brand.name.locales[l.code]?.secondLine || (loaded.isDefault ? '' : edition(l.website))]).filter(([, line]) => line)),
   locales: LOCALES.filter((l) => brand.features.locales.includes(l.code)).map((l) => l.website),
   company: pick(brand.company, 'legalName', 'shortName', 'registrationNo', 'registrationLabel', 'registeredAddress', 'incorporatedOn', 'registrationAuthority', 'legalRepresentative'),
   sites: { default: brand.sites.default, cn: site(brand.sites.cn), intl: site(brand.sites.intl) },
@@ -60,16 +73,35 @@ write('brand.generated.json', {
     desktop: pick(ids.desktop, 'artifactBaseName'),
     miniprogram: pick(ids.miniprogram, 'appId'),
   },
-  features: pick(brand.features, 'marketingContent', 'donations', 'openSourceCards'),
+  features: pick(brand.features, 'marketingContent', 'donations', 'openSourceCards', 'community', 'chatRoom', 'quiz', 'membershipTiers'),
+  // What the brand sells, per site (pricing.json); without that file nothing.
+  pricing: loaded.pricing ?? {},
   // Colour of the code in the built-in emails.
   mailColour: (loaded.palette.web ?? loaded.palette).logo['mark-deep'],
   sms: pick(brand.messaging.sms, 'signName', 'templateCode'),
+  // The browser editor (/web) is a separate build, docs/self-hosting.md. The default brand always has it.
+  logoLocales: logos.map(([lang]) => lang),
+  upstreamNotice: loaded.isDefault ? '' : brand.upstreamNotice,
+  webEditor: loaded.isDefault || fs.existsSync(path.join(ROOT, 'public/web/index.html')),
   // owner/name of the GitHub repository whose releases carry the installers, read from the update addresses.
-  releasesRepo: brand.update.manifestUrls.default.map((url) => /^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\//.exec(url)?.[1]).find(Boolean),
+  releasesRepo: brand.update.manifestUrls?.default?.map((url) => /^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\//.exec(url)?.[1]).find(Boolean),
 });
-await writeLook(loaded, assetPath);
+await writeLook(loaded, assetPath, logos);
 
-write('brand-copy.generated.json', pick(brand.copy, 'edition', 'tagline', 'lead', 'sources', 'sourcesCaption', 'valueStatement'));
+write('brand-workbench.generated.json', {
+  id: brand.id, isDefault: loaded.isDefault, name: brand.name.full, aiAuthor: ids.documentAiAuthor,
+  locales: LOCALES.filter((l) => brand.features.locales.includes(l.code)).map((l) => l.website),
+  names: Object.fromEntries(LOCALES.map((l) => [l.website, brand.name.locales[l.code]?.full]).filter(([, name]) => name)),
+  ...(loaded.isDefault ? {} : { colours: workbenchColours(loaded.palette), mark: await workbenchMark(loaded, assetPath) }),
+});
+
+// Lists that belong to the default brand's pages. A brand without those pages does not ship them.
+const list = (file, wanted) => fs.writeFileSync(path.join(ROOT, 'brand-assets', path.basename(file)), wanted ? fs.readFileSync(path.join(ROOT, file)) : '[]\n');
+list('data/articles.json', brand.features.marketingContent === 'default');
+list('data/code-contributors.json', brand.features.openSourceCards);
+
+// The website's code for zh-Hant is zh-hant.
+write('brand-copy.generated.json', JSON.parse(JSON.stringify(pick(brand.copy, 'edition', 'tagline', 'lead', 'sources', 'sourcesCaption', 'valueStatement')).replaceAll('"zh-Hant":', '"zh-hant":')));
 
 // Legal texts: brand-assets/legal/<site>/<kind>.<language>.json, and the list of what exists.
 const legal = {};
@@ -83,7 +115,9 @@ for (const siteId of ['cn', 'intl'].filter((id) => brand.sites[id]?.enabled)) {
     fs.writeFileSync(path.join(out, `${kind}.${l.website}.json`), JSON.stringify(parseLegal(fs.readFileSync(file, 'utf8'), file)));
     return true;
   }).map((l) => l.website)]));
-  for (const kind of ['terms', 'privacy']) if (!legal[siteId][kind].length) throw new Error(`The brand has no ${kind} text for its "${siteId}" site. Add ${path.join(texts, siteId === 'cn' ? 'zh-CN' : 'en-US', `${kind}.md`)}`);
+  // The kit's rule (validate.mjs): each site has its terms and privacy text in the site's main language.
+  const main = LOCALES.find((l) => l.code === (siteId === 'cn' ? 'zh-CN' : 'en-US'));
+  for (const kind of ['terms', 'privacy']) if (!legal[siteId][kind].includes(main.website)) throw new Error(`The brand has no ${kind} text in ${main.code} for its "${siteId}" site. Add ${path.join(texts, main.code, `${kind}.md`)}`);
 }
 write('brand-legal.generated.json', legal);
 

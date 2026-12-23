@@ -16,7 +16,10 @@ const status = (path: string) => middleware(new NextRequest(`${siteConfig.origin
 const marketing = ['/articles', '/videos', '/videos/ep-lit-01', '/faq', '/updates', '/workspace', '/deployment'];
 for (const path of marketing) assert.equal(status(path), features.marketingContent === 'default' ? 200 : 404, path);
 for (const path of ['/contributors', '/transparency']) assert.equal(status(path), features.openSourceCards ? 200 : 404, path);
-for (const path of ['', '/start', '/pricing', '/marketplace', '/legal/terms', '/faqs']) assert.equal(status(path), 200, path);
+const sold = brand.pricing[siteConfig.id] ?? {};
+assert.equal(status('/pricing'), sold.pro || sold.topUp || Object.keys(sold.unlocks ?? {}).length ? 200 : 404, '/pricing');
+for (const [path, on] of [['/community', features.community], ['/community/post/1', features.community], ['/community/chat', features.chatRoom], ['/quiz', features.quiz], ['/membership', features.membershipTiers]] as const) assert.equal(status(path), on ? 200 : 404, path);
+for (const path of ['', '/start', '/marketplace', '/legal/terms', '/faqs']) assert.equal(status(path), 200, path);
 assert.equal(DONATIONS, !!features.donations);
 assert.deepEqual(offeredLinks([{ href: '' }, { href: '/en/faq#pricing' }, { href: '/en/start' }, { href: 'https://example.org' }]).map(l => l.href),
   [...(isOffered('/faq') ? ['/en/faq#pricing'] : []), '/en/start', 'https://example.org']);

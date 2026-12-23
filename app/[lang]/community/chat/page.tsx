@@ -1,3 +1,4 @@
+import { COMMUNITY } from '@/lib/features';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
@@ -48,11 +49,11 @@ export default async function ChatPage({
                         </h1>
                         <p className="mt-4 text-[13.5px] leading-7 text-neutral-gray-medium">{t.chat.subtitle}</p>
                     </div>
-                    <Link href={`/${lang}/community`}
+                    {COMMUNITY && <Link href={`/${lang}/community`}
                         className="inline-flex flex-shrink-0 items-center gap-1.5 text-[13px] font-medium text-neutral-gray-medium transition-colors hover:text-king-forest">
                         <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
                         {t.postPage.backToList}
-                    </Link>
+                    </Link>}
                 </div>
 
                 <ChatRoom lang={lang} t={t.chat} viewerId={viewer?.id ?? null} />

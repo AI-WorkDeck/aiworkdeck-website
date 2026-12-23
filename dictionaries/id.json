@@ -723,9 +723,9 @@
     "webTemplateBtn": "Unduh template plugin Web",
     "webDocLink": "Mulai cepat SDK",
     "filePick": "Klik untuk memilih paket plugin (.zip)",
-    "priceLabel": "Harga (CNY)",
-    "priceHint": "0 = gratis; kosongkan untuk mempertahankan harga versi sebelumnya. Maksimal CNY 1999. Entri berbayar: Anda menerima 70% dari nilai penjualan sebagai Credits (tidak dapat ditarik). {terms}",
-    "priceInvalid": "Harga harus 0 (gratis) atau antara 0,01 dan 1999 CNY",
+    "priceLabel": "Harga ([[price.currency]])",
+    "priceHint": "0 = gratis; kosongkan untuk mempertahankan harga versi sebelumnya. Maksimal [[price.currency]] 1999. Entri berbayar: Anda menerima [[share.author]]% dari nilai penjualan sebagai Credits (tidak dapat ditarik). {terms}",
+    "priceInvalid": "Harga harus 0 (gratis) atau antara 0,01 dan 1999 [[price.currency]]",
     "priceUnavailable": "Pengiriman berbayar belum dibuka di situs ini. {terms}",
     "termsLink": "Lihat Ketentuan, bagian 6.",
     "submitFailed": "Pengiriman gagal",
@@ -830,9 +830,9 @@
       "promptPlaceholder": "# Tinjauan Kontrak Kerja\n\nAnda adalah pengacara Tiongkok (PRC) yang berspesialisasi dalam hukum ketenagakerjaan.\n\n## Alur Kerja\n1. Baca dokumen secara menyeluruh;\n2. Periksa klausa demi klausa: masa percobaan, larangan bersaing, sanksi, jam kerja, pemutusan hubungan kerja;\n3. Untuk setiap masalah: kutip teksnya, jelaskan risikonya, berikan rumusan yang siap ditempel;\n4. Buat memo tinjauan dalam format Word.\n\n## Persyaratan\n- Beri peringkat risiko tinggi / sedang / rendah;\n- Verifikasi setiap undang-undang sebelum mengutipnya;\n- Akui bila tidak yakin; jangan pernah mengarang pasal hukum atau rujukan putusan.",
       "output": "Bentuk hasil akhir (opsional)",
       "outputPlaceholder": "mis. Memo tinjauan berisi penilaian keseluruhan, daftar risiko (kutipan / risiko / rumusan yang disarankan), dan rekomendasi lanjutan.",
-      "price": "Harga (CNY)",
+      "price": "Harga ([[price.currency]])",
       "pricePlaceholder": "0",
-      "priceHint": "0 = gratis. Maksimal CNY 1999. Entri berbayar: Anda menerima 70% dari nilai penjualan sebagai Credits (tidak dapat ditarik). {terms}",
+      "priceHint": "0 = gratis. Maksimal [[price.currency]] 1999. Entri berbayar: Anda menerima [[share.author]]% dari nilai penjualan sebagai Credits (tidak dapat ditarik). {terms}",
       "priceUnavailable": "Pengiriman berbayar belum dibuka di situs ini. {terms}",
       "termsLink": "Lihat Ketentuan, bagian 6."
     },
@@ -854,7 +854,7 @@
       "unauthorized": "Silakan masuk terlebih dahulu",
       "generic": "Terjadi kesalahan, silakan coba lagi",
       "invalid_category": "Kategori tidak valid",
-      "invalid_price": "Harga harus 0 (gratis) atau antara CNY 0.01 dan 1999"
+      "invalid_price": "Harga harus 0 (gratis) atau antara [[price.currency]] 0.01 dan 1999"
     },
     "aiAssist": {
       "title": "Biarkan AI menyusun draf skill Anda",
@@ -1207,7 +1207,7 @@
       "feature": "Buka fitur"
     },
     "earningsTitle": "Penghasilan kreator",
-    "earningsHint": "Entri berbayar: Anda menerima 70% dari nilai penjualan sebagai Credits (tidak dapat ditarik). {terms}",
+    "earningsHint": "Entri berbayar: Anda menerima [[share.author]]% dari nilai penjualan sebagai Credits (tidak dapat ditarik). {terms}",
     "earningsHintIntl": "Pengiriman berbayar belum dibuka di situs ini. {terms}",
     "termsLink": "Lihat Ketentuan, bagian 6.",
     "earningsTotal": "Total",
@@ -1498,7 +1498,7 @@
       "fetchedAt": "Diperbarui {time}"
     },
     "rechargeProTip": "Tips: Personal Pro saat ini hanya {intro}/bln (normal {monthly}/bln) dengan {monthlyCredits} Credits/30 hari dan cloud 3GB.",
-    "rechargeProTipCta": "Pilih Personal Pro ¥9.9 saja ->",
+    "rechargeProTipCta": "Pilih Personal Pro [[price.intro]] saja ->",
     "dangerFactOneSite": "Skill, plugin, dan fitur yang sudah Anda beli tidak dapat dipulihkan."
   },
   "purchase": {
@@ -2106,7 +2106,7 @@
   "pricingPage": {
     "eyebrow": "Harga",
     "title": "Harga",
-    "metaDescription": "Bayar sesuai pemakaian, Personal Pro seharga CNY 149 per bulan, atau penerapan khusus. Pro mencakup Kredit berkala, papan klip dan staging tanpa batas, serta penyimpanan awan permanen 3GB.",
+    "metaDescription": "Bayar sesuai pemakaian, Personal Pro seharga CNY [[price.standard]] per bulan, atau penerapan khusus. Pro mencakup Kredit berkala, papan klip dan staging tanpa batas, serta penyimpanan awan permanen 3GB.",
     "heroTitle": "Edisi Komunitas gratis. Pro Pribadi {price} per bulan.",
     "heroSubtitle": "Aplikasi desktop bersumber terbuka dan gratis, file Anda tetap di komputer Anda. Pro menambah Credits per periode, penyimpanan awan 3GB, dan clipboard tanpa batas. Satu pembelian mencakup 30 hari, tanpa perpanjangan otomatis.",
     "why": {
@@ -2293,7 +2293,7 @@
     "marketplaceAuthor": {
       "titleIntl": "Terbitkan skill dan plugin di Marketplace",
       "title": "Jual Skills / plugin di marketplace",
-      "body": "Jual alur kerja berbayar untuk pekerjaan hukum dan dokumen. Entri berbayar: Anda menerima 70% dari nilai penjualan sebagai Credits (tidak dapat ditarik). {terms}",
+      "body": "Jual alur kerja berbayar untuk pekerjaan hukum dan dokumen. Entri berbayar: Anda menerima [[share.author]]% dari nilai penjualan sebagai Credits (tidak dapat ditarik). {terms}",
       "bodyIntl": "Pengiriman berbayar belum dibuka di situs ini. {terms}",
       "termsLink": "Lihat Ketentuan, bagian 6.",
       "ctaTerms": "Ketentuan marketplace",

@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { listPlugins, compareSemver, getPluginDisplay, getPluginMinHostVersion } from '@/lib/plugins-store';
 import { findUserById } from '@/lib/users';
 import { siteConfig } from '@/lib/site-config';
-import { HIDDEN_FROM_STORE } from '@/lib/store-plugins';
+import { HIDDEN_FROM_STORE, OFFICIAL_AUTHOR_ID, OFFICIAL_AUTHOR_NAME } from '@/lib/store-plugins';
+import { brand } from '@/lib/brand';
 import { PLUGIN_CONTENT_ZH } from '@/lib/plugin-en';
 import { resolveKeyUser } from '@/lib/account-auth';
 import { isPrivatePlugin, mayAccessPlugin } from '@/lib/private-plugins';
@@ -36,6 +37,8 @@ export async function GET(request: NextRequest) {
 
   const entries = [...latest.values()].map((p) => {
     const author = findUserById(p.authorId);
+    // Own plugins of a brand carry its name, also those published before; the default brand's stay as they were stored.
+    const stored = !brand.isDefault && p.authorId === OFFICIAL_AUTHOR_ID ? OFFICIAL_AUTHOR_NAME : p.author;
     const zhHant = getPluginDisplay(p, 'zh-hant');
     const enDisplay = getPluginDisplay(p, 'en');
     const en = /[\u4e00-\u9fff]/.test(enDisplay.name + enDisplay.description) ? undefined : enDisplay;
@@ -44,8 +47,8 @@ export async function GET(request: NextRequest) {
       ...(hant ? zhHant : lang === 'en' && en ? en : getPluginDisplay(p)),
       icon: p.icon,
       version: p.version,
-      author: author?.username || p.author,
-      authorDisplayName: author?.displayName || p.author,
+      author: author?.username || stored,
+      authorDisplayName: author?.displayName || stored,
       permissions: p.permissions,
       tools: p.tools,
       size: p.size,

@@ -3,7 +3,9 @@
 
 import 'server-only';
 import type { Locale } from '@/i18n-config';
-import { i18n, isLocale } from '@/i18n-config';
+import { i18n, isLocale, pickLocale } from '@/i18n-config';
+import { brand } from '@/lib/brand';
+import { SITE_PRICING } from '@/lib/saas-pricing';
 import { brandTexts } from '@/lib/brand-text';
 
 const baseDictionaries = {
@@ -61,10 +63,25 @@ export function deepMergeDictionary<T>(base: T, override: unknown): T {
     return (typeof override === typeof base ? override : base) as T;
 }
 
+/** "Pro" with the word for "personal" that a language puts before or after it. */
+const PLAN = /(?:(?:Personal|Personnel|Personale|Persoonlijke?|Pessoal|Kişisel|Личный|προσωπικό|व्यक्तिगत|个人|個人|個人向け|개인) ?)?(?<![A-Za-z])Pro(?![A-Za-z])(?: (?:Pribadi|Peribadi|personal|personale|pessoal|individuel|für Einzelpersonen|الشخصي|ส่วนบุคคล|cá nhân))?/g;
+
+/** Another brand's plan has its own name (pricing.json), and its terms have their own numbering. */
+function ownOffer(dictionary: Dictionary, locale: Locale): Dictionary {
+    if (brand.isDefault) return dictionary;
+    const name = SITE_PRICING.pro && pickLocale(SITE_PRICING.pro.name, locale);
+    const terms = dictionary.common.footer.terms;
+    const walk = (value: unknown, key = ''): unknown =>
+        typeof value === 'string' ? (key === 'termsLink' ? terms : name ? value.replace(PLAN, () => name) : value)
+            : Array.isArray(value) ? value.map(v => walk(v))
+                : isPlainObject(value) ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, k === 'updatesPage' ? v : walk(v, k)])) : value;
+    return walk(dictionary) as Dictionary;
+}
+
 async function build(locale: Locale): Promise<Dictionary> {
     if (locale === 'en') return brandTexts(await baseDictionaries.en(), 'en');
     if (locale === 'zh') return brandTexts(await baseDictionaries.zh(), 'zh') as unknown as Dictionary;
-    const base = await getDictionary(locale === 'zh-hant' ? 'zh' : 'en');
+    const base = await build(locale === 'zh-hant' ? 'zh' : 'en');
     // import() puts every dictionary into the build output. Reading the files from the checkout would let a running
     // server show the texts of a newer commit with older code while a deployment is under way.
     const override: { default: unknown } = await import(`./dictionaries/${locale}.json`);
@@ -83,6 +100,6 @@ const built = new Map<Locale, Promise<Dictionary>>();
 export const getDictionary = (locale: Locale): Promise<Dictionary> => {
     const resolved: Locale = isLocale(locale) ? locale : i18n.defaultLocale;
     let dictionary = built.get(resolved);
-    if (!dictionary) built.set(resolved, (dictionary = build(resolved)));
+    if (!dictionary) built.set(resolved, (dictionary = build(resolved).then(d => ownOffer(d, resolved))));
     return dictionary;
 };

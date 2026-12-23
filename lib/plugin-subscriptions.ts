@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type Database from 'better-sqlite3';
+import { brand } from './brand';
 import { getDb } from './db';
 import { termsOf } from './order-terms';
 import type { Order } from './orders';
@@ -28,7 +29,8 @@ export interface PluginSubscriptionPlanDef {
   savingsNoteEn?: string;
 }
 
-export const PLUGIN_SUBSCRIPTION_PLANS: readonly PluginSubscriptionPlanDef[] = [
+/** AI Firm is an offer of the default brand; no other brand sells it. */
+export const PLUGIN_SUBSCRIPTION_PLANS: readonly PluginSubscriptionPlanDef[] = !brand.isDefault ? [] : [
   {
     pluginId: 'aifirm-partner',
     period: 'monthly',

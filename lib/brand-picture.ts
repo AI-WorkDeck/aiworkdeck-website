@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /** A picture written by scripts/brand-look.mjs. It becomes part of the build output, so a server needs no extra file. */
-export function brandPicture(name: 'logo.png' | 'og.png'): Response {
+export function brandPicture(name: 'logo.png' | 'og.png' | `logo/${string}.png`): Response {
     return new Response(new Uint8Array(fs.readFileSync(path.join(process.cwd(), 'brand-assets', name))), {
         headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=0' },
     });

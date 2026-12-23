@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { buildTemplateZip } from '@/lib/plugin-template';
+import { brand } from '@/lib/brand';
 
 /**
  * 插件模板下载。
@@ -15,7 +16,7 @@ export const dynamic = 'force-dynamic';
 export function GET(request: NextRequest) {
   const web = request.nextUrl.searchParams.get('type') === 'web';
   const zip = buildTemplateZip(web ? 'web' : 'java');
-  const filename = web ? 'aiworkdeck-web-plugin-template.zip' : 'aiworkdeck-plugin-template.zip';
+  const filename = web ? `${brand.id}-web-plugin-template.zip` : `${brand.id}-plugin-template.zip`;
   return new NextResponse(new Uint8Array(zip), {
     headers: {
       'Content-Type': 'application/zip',

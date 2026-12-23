@@ -9,6 +9,7 @@ import { hasEntitlement } from '@/lib/purchases';
 import { getSessionUser } from '@/lib/sessions';
 import { BuyButton } from '@/components/purchase/BuyButton';
 import { formatPrice } from '@/lib/price';
+import { SELLS_ITEMS } from '@/lib/features';
 import { pageAlternates } from '@/lib/page-metadata';
 import { PluginMarketTags } from '@/components/plugins/PluginMarketTags';
 import { plural } from '@/lib/plural';
@@ -51,7 +52,7 @@ export default async function PluginDetailPage({ params }: { params: Promise<{ l
                             <p className="mt-1 font-mono text-xs text-neutral-gray-medium">v{p.version} · {p.author}</p>
                             <PluginMarketTags plugin={p} labels={t.detail} />
                         </div>
-                        {priceCents > 0 && <span className="shrink-0 text-xl font-bold text-king-forest">{formatPrice(priceCents)}</span>}
+                        {SELLS_ITEMS && priceCents > 0 && <span className="shrink-0 text-xl font-bold text-king-forest">{formatPrice(priceCents)}</span>}
                     </header>
                     <p className="mt-6 whitespace-pre-line text-[15px] leading-relaxed text-neutral-gray-dark">{p.description}</p>
                     {p.permissions.length > 0 && (

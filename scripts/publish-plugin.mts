@@ -19,24 +19,37 @@ import path from 'path';
 // 打包成 CJS 跑（adm-zip 是 CJS，ESM 打包下 require 垫片会炸），所以这里用 require。
 declare const require: (m: string) => unknown;
 
-const AUTHOR = { id: 'awd-official', username: 'AI WorkDeck' };
+const { OFFICIAL_AUTHOR_ID, OFFICIAL_AUTHOR_NAME } = require('@/lib/store-plugins') as typeof import('@/lib/store-plugins');
+const AUTHOR = { id: OFFICIAL_AUTHOR_ID, username: OFFICIAL_AUTHOR_NAME };
 
-const args = process.argv.slice(2);
-const zipPath = args.find((a) => !a.startsWith('--'));
-const dryRun = args.includes('--dry-run');
-const priceArg = args.find((a) => a.startsWith('--price-cents='));
-const priceCents = priceArg ? Number(priceArg.split('=')[1]) : 0;
-
-if (!zipPath) {
-  console.error('用法：node publish-plugin.mjs <插件.zip> [--price-cents=N] [--dry-run]');
+function stop(message: string): never {
+  console.error(`${message}\n用法：node publish-plugin.mjs <插件.zip> [--price-cents N] [--dry-run]`);
   process.exit(1);
 }
+
+// 认不出来的参数一律停下：价格或 --dry-run 写错了却照样上架，用户就会按错的价格买
+let zipPath = '';
+let dryRun = false;
+let priceCents: number | undefined; // 不带价格 = 沿用上一版本的价格；0 = 改为免费
+const args = process.argv.slice(2);
+while (args.length) {
+  const arg = args.shift()!;
+  if (arg === '--dry-run') dryRun = true;
+  else if (arg === '--price-cents' || arg.startsWith('--price-cents=')) {
+    const value = arg === '--price-cents' ? args.shift() ?? '' : arg.slice('--price-cents='.length);
+    if (priceCents !== undefined || !/^\d{1,6}$/.test(value)) stop(`价格无效（单位：分的整数，只写一次）：${arg} ${value}`);
+    priceCents = Number(value);
+  } else if (arg.startsWith('-') || zipPath) stop(`不认识的参数：${arg}`);
+  else zipPath = arg;
+}
+if (!zipPath) stop('缺少插件包');
 if (!fs.existsSync(zipPath)) {
   console.error('找不到 zip：' + zipPath);
   process.exit(1);
 }
 
-const { submitPlugin, approvePlugin, getPlugin } = require('@/lib/plugins-store') as typeof import('@/lib/plugins-store');
+const { submitPlugin, approvePlugin, getPlugin, MAX_PLUGIN_PRICE_CENTS } = require('@/lib/plugins-store') as typeof import('@/lib/plugins-store');
+if (priceCents !== undefined && priceCents > MAX_PLUGIN_PRICE_CENTS) stop(`价格超过上限 ${MAX_PLUGIN_PRICE_CENTS} 分`);
 
 const buf = fs.readFileSync(path.resolve(zipPath));
 console.log(`受理 ${path.basename(zipPath)}（${buf.length} 字节），作者 ${AUTHOR.username}`);

@@ -1,3 +1,5 @@
+import { parse as parseYaml } from 'yaml';
+import { SELLS_ITEMS } from '@/lib/features';
 import { publicHttpsUrl, validatePluginPlatformManifest } from './plugin-manifest-platform';
 import { toZhHant } from '@/lib/zh-hant';
 import fs from 'fs';
@@ -75,7 +77,7 @@ export interface PluginEntry {
 }
 
 /** 定价上限：¥1999，与 lib/products.ts 保持一致 */
-export const MAX_PLUGIN_PRICE_CENTS = 199900;
+export const MAX_PLUGIN_PRICE_CENTS = SELLS_ITEMS ? 199900 : 0;
 
 function ensureDirs() {
   fs.mkdirSync(path.join(process.cwd(), 'data'), { recursive: true });
@@ -138,6 +140,7 @@ export type SubmitError =
   | 'manifest_invalid'
   | 'invalid_id'
   | 'invalid_version'
+  | 'invalid_price'
   | 'id_taken'
   | 'version_not_newer'
   | 'jar_missing'
@@ -181,7 +184,7 @@ function pluginDisplayText(value: unknown, fallback: string, files: Map<string, 
 
 /** Resolve display at read time: INTL mirrors CN-signed entries without rewriting them. */
 /**
- * manifest.json `minHostVersion` of this exact version (W39): the oldest AI WorkDeck app that can run it.
+ * manifest.json `minHostVersion` of this exact version (W39): the oldest app that can run it.
  * Undefined when the manifest has none or it is not plain x.y.z, so old entries keep today's behaviour.
  */
 export function getPluginMinHostVersion(entry: PluginEntry): string | undefined {
@@ -304,10 +307,11 @@ export function submitPlugin(
   // 定价缺省继承（PR-W3 审查修复）：新版本漏传价格时沿用上一版本标价，
   // 防止付费插件因脚本/旧表单漏传 priceCents 在审核通过后静默变免费；显式传 0 才是改为免费
   let priceCents = opts?.priceCents;
-  if (priceCents === undefined && existing.length) {
-    const prev = [...existing].sort((a, b) => compareSemver(a.version, b.version)).pop()!;
-    priceCents = prev.priceCents ?? 0;
-  }
+  // 只看上架过的版本：试跑、签名失败或被驳回的版本没有人能买，它的价格不算数。
+  // 从未上架过时，用户投稿沿用上一次提交的价格（表单这样承诺）；官方插件按免费算。
+  const base = [existing.filter((p) => p.status === 'approved'), existing.filter((p) => p.publishedAt), author.id === 'awd-official' ? [] : existing].find((l) => l.length) ?? [];
+  const current = [...base].sort((a, b) => compareSemver(a.version, b.version)).pop()?.priceCents ?? 0;
+  if (priceCents === undefined) priceCents = current;
   let openSource = false;
   try {
     publicHttpsUrl(manifest.homepage);
@@ -315,6 +319,8 @@ export function submitPlugin(
   } catch { /* A public source link is required for unqualified community submissions. */ }
   const requiresDeveloperReview = !opts?.communitySubmission || (priceCents ?? 0) > 0 || !openSource;
   if (requiresDeveloperReview && opts?.communitySubmission && !opts.developerApproved) return { error: 'developer_approval_required' };
+  // Without paid submissions a user's price may stay or go, but not be set or changed (as for skills). The brand sells its own plugins all the same.
+  if (priceCents && priceCents !== current && !siteConfig.allowPaidSubmissions && author.id !== 'awd-official') return { error: 'invalid_price' };
 
   const backendJars = Array.isArray(manifest.backendJars) ? (manifest.backendJars as string[]) : [];
   for (const jarName of backendJars) {
@@ -359,7 +365,10 @@ export function submitPlugin(
   // 全部为空 = 这个包什么都不做，收下来只会浪费审核人力。
   // 声明式内容（模板/画像/皮肤/设置/证据来源声明）算合法载荷。
   if (!backendJars.length && !frontendEntry && !declaredFiles.length && !settingsCount && !evidenceSourceCount && !platformPayload) {
-    return { error: 'no_payload' };
+    // A pack may hold only skills, if every one of them can be loaded.
+    const skills: unknown[] = Array.isArray(manifest.skills) ? manifest.skills : [];
+    const broken = skills.find(dir => !isSkillFolder(dir, files));
+    if (!skills.length || broken !== undefined) return { error: 'no_payload', ...(broken !== undefined ? { detail: `skills: ${String(broken)}` } : {}) };
   }
 
   const permissions = Array.isArray(manifest.permissions) ? (manifest.permissions as string[]) : [];
@@ -419,6 +428,46 @@ export function submitPlugin(
   all.push(entry);
   writePlugins(all);
   return { plugin: entry };
+}
+
+/** A text file of a skill as the desktop app reads it: UTF-8, up to 200 KB. */
+function skillText(files: Map<string, Buffer>, name: string): string | null {
+  const bytes = files.get(name);
+  if (!bytes || bytes.length > 200 * 1024) return null;
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return null; }
+}
+
+/** The desktop app can load this folder. Like the app: skill.yml decides if it is there, else SKILL.md. */
+function isSkillFolder(dir: unknown, files: Map<string, Buffer>): boolean {
+  const folder = typeof dir === 'string' ? dir.replace(/\/$/, '') : '';
+  if (!isSafeEntryPath(folder)) return false;
+  return files.has(`${folder}/skill.yml`) ? isYamlSkill(folder, files) : isMarkdownSkill(skillText(files, `${folder}/SKILL.md`));
+}
+
+/** skill.yml with an id, triggers and a prompt file (docs/SKILL_SPEC.md in the main repo). */
+function isYamlSkill(folder: string, files: Map<string, Buffer>): boolean {
+  const text = skillText(files, `${folder}/skill.yml`);
+  let skill: Record<string, unknown> | null = null;
+  try { skill = text === null ? null : parseYaml(text, { version: '1.1', logLevel: 'error' }); } catch { return false; }
+  if (!skill || typeof skill !== 'object' || Array.isArray(skill)) return false;
+  const filled = (value: unknown) => ['string', 'number'].includes(typeof value) && !!String(value).trim();
+  if (!filled(skill.id) || !Array.isArray(skill.triggers) || !skill.triggers.some(filled)) return false;
+  const prompt = filled(skill.prompt) ? String(skill.prompt) : 'prompt.md';
+  if (!isSafeEntryPath(prompt) || !skillText(files, `${folder}/${prompt}`)?.trim()) return false;
+  // One unreadable optional text makes the app skip the whole skill.
+  return [...files.keys()].every(name => !(name === `${folder}/prompt.en.md` || (name.startsWith(`${folder}/checklists/`) && name.endsWith('.md'))) || skillText(files, name) !== null);
+}
+
+/** SKILL.md with instructions after the optional front matter. */
+function isMarkdownSkill(text: string | null): boolean {
+  if (text === null) return false;
+  const lines = text.split(/\r?\n/);
+  if (/^---[ \t]*$/.test(lines[0])) {
+    const end = lines.findIndex((line, i) => i > 0 && /^(?:---|\.\.\.)[ \t]*$/.test(line));
+    if (end < 0) return false;
+    lines.splice(0, end + 1);
+  }
+  return !!lines.join('\n').trim();
 }
 
 /** zip 条目路径必须是包内相对路径：不含 ..、不是绝对路径、不含盘符或反斜杠 */

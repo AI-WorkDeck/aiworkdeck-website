@@ -40,7 +40,7 @@ function roleVariables(palette) {
 /** The website's further colours. The default brand has values of its own for them in globals.css. */
 function furtherVariables(palette) {
   const { L, D } = roles(palette);
-  const glow = [0.45, 0, 0.65, 0.8, 0.8, 0.2, 0.1, 0];
+  const glow = [0.45, 0, 0.65, 0.8, 0.8, 0.2, 0.1, 0, 0.5, 0.65, 0.45, 0.85, 0.9, 0.65, 0.8, 0.35];
   return {
     '--paper': L.bg, '--ink': L.text, '--ink-body': L['text-2'], '--ink-muted': L['text-2'], '--pine': L.accent, '--pine-deep': L['accent-hover'],
     '--gx-white': '#FFFFFF', '--gx-ink': L.text, '--gx-ti': L['text-2'], '--gx-ti-2': L['text-2'], '--gx-air': L.bg, '--gx-hairline': L.border,
@@ -50,6 +50,17 @@ function furtherVariables(palette) {
     '--gx-open-bg': D.bg, '--gx-open-title': D.text, '--gx-open-text': D.text, '--gx-open-body': D['text-2'], '--gx-open-label': D['text-3'],
     '--gx-open-accent': D['accent-text'], '--gx-open-code': D['accent-text'],
     ...Object.fromEntries(glow.map((t, i) => [`--glow-${i + 1}`, rgb(lighter(L.accent, t)).join(' ')])),
+  };
+}
+
+/** The browser workbench has its own variables (web-workbench/src/tokens.css). */
+export function workbenchColours(palette) {
+  const { L } = roles(palette);
+  return {
+    '--bg': L.bg, '--panel': L.bg, '--panel-elevated': L.surface, '--panel-muted': L['surface-2'], '--panel-hover': L['surface-2'],
+    '--border': L['border-subtle'], '--border-strong': L.border, '--text': L.text, '--text-soft': L['text-2'], '--text-faint': L['text-3'], '--heading': L.text,
+    '--accent': L.accent, '--accent-strong': L['accent-hover'], '--accent-soft': L['accent-soft'], '--success-text': L.accent,
+    '--danger': L.danger, '--danger-text': L['danger-text'], '--danger-surface': L['danger-soft'], '--warning': L['warning-text'], '--warning-surface': L['warning-soft'],
   };
 }
 
@@ -87,12 +98,26 @@ function ico(entries) {
   return Buffer.concat([head, ...entries.map((e) => e.png)]);
 }
 
+/** The mark for the corner of the browser editor, 96 pixels wide, as an address that holds the picture itself. */
+export async function workbenchMark(loaded, assetPath) {
+  const { default: sharp } = await import('sharp');
+  const png = await sharp(assetPath(loaded, 'logo.mark'), { density: 300 }).resize(96, 96, { fit: 'contain', background: '#00000000' }).png().toBuffer();
+  return `data:image/png;base64,${png.toString('base64')}`;
+}
+
+async function logoPicture(from, to) {
+  if (from.endsWith('.png')) return fs.copyFileSync(from, to);
+  const { default: sharp } = await import('sharp');
+  await sharp(from, { density: 300 }).resize({ height: 274 }).png().toFile(to);
+}
+
 async function pictures(loaded, assetPath) {
   const { default: sharp } = await import('sharp');
   const at = (...p) => path.join(ROOT, ...p);
   const need = (key) => {
     const file = assetPath(loaded, key);
-    if (!file || !fs.existsSync(file)) throw new Error(`The brand has no picture for assets.${key} in ${path.join(loaded.dir, 'brand.json')}`);
+    if (!file) throw new Error(`Name a picture as assets.${key} in ${path.join(loaded.dir, 'brand.json')}`);
+    if (!fs.existsSync(file)) throw new Error(`The picture ${file} does not exist. It is named as assets.${key} in brand.json`);
     return file;
   };
   const lockup = need('logo.lockup');
@@ -100,8 +125,7 @@ async function pictures(loaded, assetPath) {
   fs.mkdirSync(at('brand-assets/fonts'), { recursive: true });
   for (const f of loaded.theme.fonts.files ?? []) fs.copyFileSync(path.join(loaded.dir, f.src), at('brand-assets', f.src));
 
-  if (lockup.endsWith('.png')) fs.copyFileSync(lockup, at('brand-assets/logo.png'));
-  else await sharp(lockup, { density: 300 }).resize({ height: 274 }).png().toFile(at('brand-assets/logo.png'));
+  await logoPicture(lockup, at('brand-assets/logo.png'));
 
   const og = assetPath(loaded, 'art.og');
   if (og) fs.copyFileSync(og, at('brand-assets/og.png'));
@@ -121,9 +145,11 @@ async function pictures(loaded, assetPath) {
   fs.writeFileSync(at('app/favicon.ico'), ico(await Promise.all([16, 32, 48, 64].map(async (size) => ({ size, png: await square(size) })))));
 }
 
-export async function writeLook(loaded, assetPath) {
+export async function writeLook(loaded, assetPath, logos) {
   fs.writeFileSync(path.join(ROOT, 'app/brand.generated.css'), css(loaded));
   await pictures(loaded, assetPath);
+  fs.mkdirSync(path.join(ROOT, 'brand-assets/logo'), { recursive: true });
+  for (const [lang, file] of logos) await logoPicture(file, path.join(ROOT, 'brand-assets/logo', `${lang}.png`));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv.includes('--check')) {

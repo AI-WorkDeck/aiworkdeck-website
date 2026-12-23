@@ -106,7 +106,7 @@ console.log('\n[2] 按钮模式');
     const txt = JSON.stringify(d.pricingPage);
     assert.doesNotMatch(txt, /1490|1,490|298|\{yearly\}/, `${lang} 定价页正文不得含年付价 / 省 ¥298`);
     assert.doesNotMatch(d.pricingPage.metaDescription, /1490|298/, `${lang} meta 不得含 1490 / 298`);
-    assert.ok(d.pricingPage.metaDescription.includes('149'), `${lang} meta retains the monthly price`);
+    assert.ok(d.pricingPage.metaDescription.includes('[[price.standard]]'), `${lang} meta retains the monthly price`);
     assert.strictEqual(d.pricingPage.pro.price, lang === 'zh' ? '{monthly} / 月' : '{monthly} / mo');
     assert.strictEqual(d.pricingPage.team.title, lang === 'zh' ? '独立部署' : 'Dedicated deployment');
     assert.ok(d.pricingPage.pro.perk1.includes('{monthlyCredits}') && d.pricingPage.pro.perk1.includes('{weeklyCredits}'));

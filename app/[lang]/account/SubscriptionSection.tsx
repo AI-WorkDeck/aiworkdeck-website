@@ -19,7 +19,7 @@ export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, p
 }) {
     const t = dict.accountPage.subscription;
     const p = dict.pricingPage.pro;
-    const introEligible = introOffer ? introOffer.eligible : true;
+    const introEligible = introOffer ? introOffer.eligible : !!SITE_SAAS_PRICING.proIntroMonthly;
     const remaining = introOffer?.remainingMonths ?? PRO_INTRO_MONTHS;
     const total = introOffer?.totalMonths ?? PRO_INTRO_MONTHS;
     const expiry = entitlement?.expiresAt

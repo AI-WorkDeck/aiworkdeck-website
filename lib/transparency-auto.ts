@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { getDb } from '@/lib/db';
 import { COST_CATALOG, gatewayCostWindow } from '@/lib/cost-ledger';
-import { SITE_ID, siteConfigOf } from '@/lib/site-config';
+import { siteConfig } from '@/lib/site-config';
 import {
     parsePeriod,
     type CostKey,
@@ -426,9 +426,9 @@ function mergeFigures(local: AutoFigures, remote: AutoFigures): AutoFigures {
     return merged;
 }
 
-/** 另一个站的 origin。两站互为对方的「远端」。 */
-export function remoteOrigin(): string {
-    return siteConfigOf(SITE_ID === 'cn' ? 'intl' : 'cn').origin;
+/** 另一个站的 origin。两站互为对方的「远端」；品牌只有一个站时没有。 */
+export function remoteOrigin(): string | undefined {
+    return siteConfig.otherSite?.origin;
 }
 
 export function syncToken(): string | undefined {
@@ -463,7 +463,7 @@ export async function collectAutoFigures(
     opts: CollectOptions = {}
 ): Promise<AutoResult> {
     const local = await collectLocal(period, opts);
-    if (!opts.includeRemote) {
+    if (!opts.includeRemote || !remoteOrigin()) {
         return { local, remote: { ok: false, error: '未请求远端' }, merged: local };
     }
     const remote = await fetchRemote(period);

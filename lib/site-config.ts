@@ -70,7 +70,7 @@ export interface SiteConfig {
   id: SiteId;
   host: string;
   origin: string;
-  /** 默认落地语言。**locales 数组两站都保持 ['en','zh'] 不变**，见 i18n-config.ts。 */
+  /** 默认落地语言；品牌不提供该语言时是另一种。**locales 数组两站都保持 ['en','zh'] 不变**，见 i18n-config.ts。 */
   defaultLocale: 'zh' | 'en';
   /** ISO 4217。`amountCents` 与 `priceCents` 一律是本币种的最小单位。 */
   currency: 'CNY' | 'USD';
@@ -87,7 +87,7 @@ export interface SiteConfig {
   otherSite?: { id: SiteId; origin: string; host: string; labelZh: string; labelEn: string };
   /** Credits → 美元的折算汇率。本币已是美元时为 1。 */
   usdExchangeRate: number;
-  /** 是否接受付费投稿（国际站首期只上免费与官方条目，见设计文档决策 3）。 */
+  /** 是否接受付费投稿（pricing.json；默认品牌的国际站首期只上免费与官方条目，见设计文档决策 3）。 */
   allowPaidSubmissions: boolean;
   /**
    * 本站对应的插件云后端 origin。**Office 插件安装器不是与站点无关的**：
@@ -104,6 +104,9 @@ export interface SiteConfig {
 }
 
 const { company } = brand;
+
+/** Chinese or English for a text or link that exists in these two: the wanted one, or the other if the brand does not offer it. */
+export const offeredBase = (wanted: 'zh' | 'en'): 'zh' | 'en' => (brand.locales.includes(wanted) ? wanted : wanted === 'zh' ? 'en' : 'zh');
 const hostOf = (origin: string) => origin.replace(/^https:\/\//, '');
 const brandSite = (id: SiteId): BrandSite | undefined => (brand.sites[id]?.enabled ? brand.sites[id] : undefined);
 
@@ -133,7 +136,6 @@ const SITE_RULES = {
     showChineseEntityName: true,
     // 与 lib/ai-quota.ts 的既有默认一致（管理后台可覆盖）
     usdExchangeRate: 7.3,
-    allowPaidSubmissions: true,
     offersWpsAddin: true,
   },
   intl: {
@@ -144,7 +146,6 @@ const SITE_RULES = {
     showChineseEntityName: false,
     // 本币已是美元
     usdExchangeRate: 1,
-    allowPaidSubmissions: false,
     offersWpsAddin: false,
   },
 } as const;
@@ -159,10 +160,12 @@ function buildSite(id: SiteId): SiteConfig | undefined {
     host: hostOf(site.web.origin),
     origin: site.web.origin,
     ...SITE_RULES[id],
+    allowPaidSubmissions: !!brand.pricing[id]?.marketplace?.paidSubmissions,
+    defaultLocale: offeredBase(SITE_RULES[id].defaultLocale),
     // 《互联网信息服务管理办法》第十二条：境内服务器面向公众提供服务必须在首页底部标明。
     // 境外站点（.ai 不可备案）的品牌目录里没有备案号，页脚就不渲染。
-    icpFiling: site.filing.icp ?? '',
-    publicSecurityFiling: site.filing.publicSecurity ?? '',
+    icpFiling: site.filing?.icp ?? '',
+    publicSecurityFiling: site.filing?.publicSecurity ?? '',
     legalEntity: {
       ...COMPANY,
       contactEmail: (id === 'intl' ? process.env.NEXT_PUBLIC_AWD_INTL_CONTACT_EMAIL : undefined) ?? site.contactEmail,
@@ -228,8 +231,13 @@ export function siteDomain(id: SiteId): string {
   return hostOf(mailLinkOrigin(id)).replace(/^www\./, '');
 }
 
-/** The site that carries the installers, videos and app packages, and the CDN in front of them. */
-const DOWNLOAD_SITE = [brandSite('cn'), brandSite('intl')].find(s => s?.hosts.downloads) ?? brandSite(SITE_ID)!;
+/**
+ * The site that carries the installers, videos and app packages, and the CDN in front of them: this site if it has
+ * hosts.downloads, else the other one, whose files are then shared. Without either there is nothing to download.
+ */
+const SHARED_DOWNLOADS = [brandSite(SITE_ID), brandSite(SITE_ID === 'cn' ? 'intl' : 'cn')].find(s => s?.hosts.downloads);
+export const HAS_DOWNLOADS = !!SHARED_DOWNLOADS;
+const DOWNLOAD_SITE = SHARED_DOWNLOADS ?? brandSite(SITE_ID)!;
 export const DOWNLOADS_META_ORIGIN = DOWNLOAD_SITE.web.origin;
 export const DOWNLOADS_ORIGIN = DOWNLOAD_SITE.hosts.downloads ?? DOWNLOAD_SITE.web.origin;
 

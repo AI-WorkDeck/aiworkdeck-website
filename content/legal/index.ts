@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
- * Legal texts come from the brand folder (legal/<site>/<language>/*.md; brand/aiworkdeck/legal/README.md in the main
- * repo describes the format). `npm run brand` turns them into JSON files that become part of the build.
+ * Legal texts come from the brand folder (legal/<site>/<language>/*.md; the README in the default brand's legal folder
+ * describes the format). `npm run brand` turns them into JSON files that become part of the build.
  */
 import type { Locale } from '@/i18n-config';
 import available from '@/lib/brand-legal.generated.json';
@@ -49,7 +49,8 @@ export async function loadLegalDoc(kind: LegalDocKind, lang: Locale): Promise<{ 
     const languages = languagesOf(kind);
     const language = [lang, ...(lang === 'zh-hant' ? ['zh'] : []), 'en', 'zh', ...languages].find(l => languages.includes(l));
     const file: { default: LegalDocument } = await import(`@/brand-assets/legal/${SITE_ID}/${kind}.${language}.json`);
-    const doc = brandTexts(file.default, lang);
+    // Names in the language of the text, not of the visitor.
+    const doc = brandTexts(file.default, language!);
     return {
         doc: { ...doc, effectiveLabel: doc.effectiveLabel || (kind === 'terms' ? SITE_LEGAL_EFFECTIVE_DATE : SITE_PRIVACY_EFFECTIVE_DATE) },
         ...(lang === 'zh' || lang === 'en' ? {} : { referenceNotice: LEGAL_REFERENCE_NOTICE[lang] }),

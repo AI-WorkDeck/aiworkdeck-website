@@ -17,6 +17,7 @@ const { createUser } = await import('@/lib/users');
 const { generateApiKey } = await import('@/lib/api-keys');
 const { canonicalPayload } = await import('@/lib/plugin-signing');
 const { submitPlugin, approvePlugin } = await import('@/lib/plugins-store');
+const { siteConfig } = await import('@/lib/site-config');
 const { withTransaction } = await import('@/lib/db');
 const { getBalance, grantCredits } = await import('@/lib/credits');
 const { hasEntitlement } = await import('@/lib/purchases');
@@ -75,7 +76,13 @@ function publish(id: string, priceCents = 100) {
   const zip = new AdmZip();
   zip.addFile('manifest.json', Buffer.from(JSON.stringify({ id, name: id, version: '1.0.0', permissions: [], frontendEntry: 'web/index.html' })));
   zip.addFile('web/index.html', Buffer.from('<!doctype html><title>Billing fixture</title>'));
-  assert.ok(submitPlugin(zip.toBuffer(), users[0], { priceCents }).plugin);
+  // A site without paid submissions gets its priced plugins from the other site.
+  const taken = siteConfig.allowPaidSubmissions || !priceCents;
+  assert.ok(submitPlugin(zip.toBuffer(), users[0], taken ? { priceCents } : undefined).plugin);
+  if (!taken) {
+    assert.equal(submitPlugin(zip.toBuffer(), users[0], { priceCents }).plugin, undefined);
+    fs.writeFileSync('data/plugins.json', JSON.stringify(JSON.parse(fs.readFileSync('data/plugins.json', 'utf8')).map((p: { id: string }) => (p.id === id ? { ...p, priceCents } : p))));
+  }
   assert.equal(approvePlugin(id, '1.0.0').ok, true);
 }
 try {

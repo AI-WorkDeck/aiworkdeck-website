@@ -750,9 +750,9 @@
     "webTemplateBtn": "Web-plugin-template downloaden",
     "webDocLink": "SDK-quickstart",
     "filePick": "Klik om het plugin-pakket (.zip) te kiezen",
-    "priceLabel": "Prijs (CNY)",
-    "priceHint": "0 = gratis; laat leeg om de prijs van de vorige versie te behouden. Maximaal CNY 1999. Betaalde items: u ontvangt 70% van het verkoopbedrag als Credits (niet opneembaar). {terms}",
-    "priceInvalid": "De prijs moet 0 (gratis) zijn of tussen 0,01 en 1999 CNY liggen",
+    "priceLabel": "Prijs ([[price.currency]])",
+    "priceHint": "0 = gratis; laat leeg om de prijs van de vorige versie te behouden. Maximaal [[price.currency]] 1999. Betaalde items: u ontvangt [[share.author]]% van het verkoopbedrag als Credits (niet opneembaar). {terms}",
+    "priceInvalid": "De prijs moet 0 (gratis) zijn of tussen 0,01 en 1999 [[price.currency]] liggen",
     "priceUnavailable": "Betaalde inzendingen zijn op deze site nog niet open. {terms}",
     "termsLink": "Zie de Voorwaarden, sectie 6.",
     "submitFailed": "Inzending mislukt",
@@ -857,9 +857,9 @@
       "promptPlaceholder": "# Beoordeling van arbeidsovereenkomsten\n\nU bent een Chinese jurist, gespecialiseerd in arbeidsrecht.\n\n## Werkwijze\n1. Lees het document volledig door;\n2. Controleer clausule voor clausule: proeftijd, concurrentiebeding, boetes, arbeidstijden, beëindiging;\n3. Noem bij elk probleem: de tekst, het risico en een kant-en-klare formulering;\n4. Maak een Word-beoordelingsmemo.\n\n## Vereisten\n- Classificeer risico's als hoog / gemiddeld / laag;\n- Controleer elke wetsbepaling voordat u deze citeert;\n- Zeg het als u het niet zeker weet; verzin nooit wetten of rechtszaken.",
       "output": "Hoe het eindresultaat eruitziet (optioneel)",
       "outputPlaceholder": "bijv. Een beoordelingsmemo met een algemene beoordeling, een risicolijst (citeer / risico / voorgestelde formulering) en verdere aanbevelingen.",
-      "price": "Prijs (CNY)",
+      "price": "Prijs ([[price.currency]])",
       "pricePlaceholder": "0",
-      "priceHint": "0 = gratis. Maximaal CNY 1999. Betaalde items: u ontvangt 70% van het verkoopbedrag als Credits (niet opneembaar). {terms}",
+      "priceHint": "0 = gratis. Maximaal [[price.currency]] 1999. Betaalde items: u ontvangt [[share.author]]% van het verkoopbedrag als Credits (niet opneembaar). {terms}",
       "priceUnavailable": "Betaalde inzendingen zijn op deze site nog niet open. {terms}",
       "termsLink": "Zie de Voorwaarden, sectie 6."
     },
@@ -881,7 +881,7 @@
       "unauthorized": "Meld u eerst aan",
       "generic": "Er ging iets mis, probeer het opnieuw",
       "invalid_category": "Ongeldige categorie",
-      "invalid_price": "De prijs moet 0 (gratis) zijn of tussen CNY 0,01 en 1999 liggen"
+      "invalid_price": "De prijs moet 0 (gratis) zijn of tussen [[price.currency]] 0,01 en 1999 liggen"
     },
     "aiAssist": {
       "title": "Laat AI jouw skill opstellen",
@@ -1237,7 +1237,7 @@
       "feature": "Functie-ontgrendeling"
     },
     "earningsTitle": "Creator-inkomsten",
-    "earningsHint": "Betaalde items: u ontvangt 70% van het verkoopbedrag als Credits (niet opneembaar). {terms}",
+    "earningsHint": "Betaalde items: u ontvangt [[share.author]]% van het verkoopbedrag als Credits (niet opneembaar). {terms}",
     "earningsHintIntl": "Betaalde inzendingen zijn op deze site nog niet open. {terms}",
     "termsLink": "Zie de Voorwaarden, sectie 6.",
     "earningsTotal": "Totaal",
@@ -1528,7 +1528,7 @@
       "fetchedAt": "Bijgewerkt {time}"
     },
     "rechargeProTip": "Tip: Personal Pro is nu {intro}/mnd (normaal {monthly}/mnd) en bevat {monthlyCredits} Credits per 30 dagen en 3GB cloud.",
-    "rechargeProTipCta": "Kies Personal Pro voor ¥9.9 ->",
+    "rechargeProTipCta": "Kies Personal Pro voor [[price.intro]] ->",
     "dangerFactOneSite": "Vaardigheden, plug-ins en functies die u heeft gekocht, kunnen niet worden hersteld."
   },
   "purchase": {
@@ -2139,7 +2139,7 @@
   "pricingPage": {
     "eyebrow": "Pricing",
     "title": "Prijzen",
-    "metaDescription": "Betaal per gebruik, kies Personal Pro voor CNY 149 per maand, of een dedicated implementatie. Pro omvat periodieke Credits, een onbeperkt klembord en staging, en 3GB blijvende cloudopslag.",
+    "metaDescription": "Betaal per gebruik, kies Personal Pro voor CNY [[price.standard]] per maand, of een dedicated implementatie. Pro omvat periodieke Credits, een onbeperkt klembord en staging, en 3GB blijvende cloudopslag.",
     "heroTitle": "De Community-editie is gratis. Persoonlijke Pro kost {price} per maand.",
     "heroSubtitle": "De desktopapp is open source en gratis, en je bestanden blijven op je eigen computer. Pro voegt Credits per periode, 3 GB cloudopslag en een onbeperkt klembord toe. Eén aankoop geldt voor 30 dagen, zonder automatische verlenging.",
     "why": {
@@ -2326,7 +2326,7 @@
     "marketplaceAuthor": {
       "titleIntl": "Publiceer skills en plugins op de Marktplaats",
       "title": "Verkoop Skills / plugins op de marketplace",
-      "body": "Verkoop betaalde workflows voor juridisch en documentwerk. Betaalde items: u ontvangt 70% van het verkoopbedrag als Credits (niet opneembaar). {terms}",
+      "body": "Verkoop betaalde workflows voor juridisch en documentwerk. Betaalde items: u ontvangt [[share.author]]% van het verkoopbedrag als Credits (niet opneembaar). {terms}",
       "bodyIntl": "Betaalde inzendingen zijn op deze site nog niet open. {terms}",
       "termsLink": "Zie de Voorwaarden, sectie 6.",
       "ctaTerms": "Marktplaatsvoorwaarden",

@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { inboxBase } from '@/lib/feedback-inbox';
 import { sendNotifyMail } from '@/lib/mail-notify';
-import { siteConfig, mailLinkOrigin } from '@/lib/site-config';
+import { siteConfig, mailLinkOrigin, offeredBase } from '@/lib/site-config';
 
 /**
  * 官网「提交需求」表单的服务端逻辑。
@@ -125,8 +125,8 @@ async function notifyByMail(input: FeatureRequestInput, feedbackId: number | nul
   if (!to) return;
 
   const adminLink = feedbackId == null
-    ? `${mailLinkOrigin('cn')}/zh/admin?tab=feedback`
-    : `${mailLinkOrigin('cn')}/zh/admin?tab=feedback&fb=${feedbackId}`;
+    ? `${mailLinkOrigin('cn')}/${offeredBase('zh')}/admin?tab=feedback`
+    : `${mailLinkOrigin('cn')}/${offeredBase('zh')}/admin?tab=feedback&fb=${feedbackId}`;
   const subject = `[官网需求] ${siteConfig.id} 站新提交${feedbackId == null ? '' : ` #${feedbackId}`}`;
   const text =
     `官网需求表单收到一条新提交。\n\n` +
