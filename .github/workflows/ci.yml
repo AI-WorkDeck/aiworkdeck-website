@@ -56,7 +56,7 @@ jobs:
       - name: Brand values (default brand unchanged; the test brand carries none of ours)
         run: |
           set -e
-          for site in cn intl; do NEXT_PUBLIC_AWD_SITE=$site npx tsx --tsconfig tsconfig.json scripts/verify-brand.mts; done
+          node .brand-kit/brand/tools/snapshot.mjs --compare
           AWD_BRAND_DIR="$PWD/.brand-kit/brand/fixtures/acme" npm run brand
           for site in cn intl; do NEXT_PUBLIC_AWD_SITE=$site npx tsx --tsconfig tsconfig.json scripts/verify-brand.mts; done
           npm run brand
