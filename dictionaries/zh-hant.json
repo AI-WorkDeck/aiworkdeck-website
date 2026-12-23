@@ -279,6 +279,7 @@
     "teamFirmLeaveConfirm": "退出後本團隊不再計入全所看板，確定退出？",
     "teamRemoveCodeNote": "移除後，原來的邀請碼會失效，請把新的邀請碼發給還沒加入的人。",
     "teamFirmRemoveCodeNote": "原來的律所邀請碼會失效，請把新的邀請碼發給還沒加入的團隊。",
+    "teamRemoveInvitesNote": "對方發出的、還沒被接受的邀請會一併關閉：{n} 條。",
     "teamRemoveDone": "已移除",
     "teamRemoveDoneDesc": "原來的邀請碼已失效，請使用下面的新邀請碼。",
     "teamFirmNameLabel": "律所名稱",

@@ -1387,6 +1387,7 @@
     "teamFirmLeaveConfirm": "退出后本团队不再计入全所看板，确定退出？",
     "teamRemoveCodeNote": "移除后，原来的邀请码会失效，请把新的邀请码发给还没加入的人。",
     "teamFirmRemoveCodeNote": "原来的律所邀请码会失效，请把新的邀请码发给还没加入的团队。",
+    "teamRemoveInvitesNote": "对方发出的、还没被接受的邀请会一并关闭：{n} 条。",
     "teamRemoveDone": "已移除",
     "teamRemoveDoneDesc": "原来的邀请码已失效，请使用下面的新邀请码。",
     "teamDashboardTitle": "使用看板",

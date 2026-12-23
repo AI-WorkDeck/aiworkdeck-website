@@ -1415,6 +1415,7 @@
     "teamFirmLeaveConfirm": "Dieses Team wird nicht mehr im Kanzlei-Dashboard berücksichtigt. Kanzlei verlassen?",
     "teamRemoveCodeNote": "Der bisherige Einladungscode wird ungültig. Senden Sie den neuen an alle, die noch nicht beigetreten sind.",
     "teamFirmRemoveCodeNote": "Der bisherige Kanzlei-Einladungscode wird ungültig. Senden Sie den neuen an alle Teams, die noch nicht beigetreten sind.",
+    "teamRemoveInvitesNote": "Offene Einladungen dieser Person werden geschlossen: {n}.",
     "teamRemoveDone": "Entfernt",
     "teamRemoveDoneDesc": "Alte Einladungscodes sind nicht mehr gültig. Ab jetzt gilt:",
     "teamDashboardTitle": "Nutzungs-Dashboard",

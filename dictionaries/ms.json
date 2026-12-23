@@ -1385,6 +1385,7 @@
     "teamFirmLeaveConfirm": "Pasukan ini tidak lagi dikira dalam papan pemuka firma. Keluar dari firma?",
     "teamRemoveCodeNote": "Kod jemputan semasa tidak akan berfungsi lagi, jadi hantarkan kod baharu kepada sesiapa yang belum menyertai.",
     "teamFirmRemoveCodeNote": "Kod jemputan firma semasa tidak akan berfungsi lagi, jadi hantarkan kod baharu kepada pasukan yang belum menyertai.",
+    "teamRemoveInvitesNote": "Jemputan belum diterima yang dihantar oleh orang ini akan dibatalkan: {n}.",
     "teamRemoveDone": "Telah dibuang",
     "teamRemoveDoneDesc": "Kod jemputan lama tidak lagi berfungsi. Gunakan kod baharu ini.",
     "teamDashboardTitle": "Papan pemuka penggunaan",

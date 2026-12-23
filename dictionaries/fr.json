@@ -1425,6 +1425,7 @@
     "teamFirmLeaveConfirm": "Cette équipe ne sera plus prise en compte dans le tableau de bord du cabinet. Quitter le cabinet ?",
     "teamRemoveCodeNote": "Le code d'invitation actuel ne fonctionnera plus : envoyez le nouveau aux personnes qui n'ont pas encore rejoint l'équipe.",
     "teamFirmRemoveCodeNote": "Le code d'invitation actuel du cabinet ne fonctionnera plus : envoyez le nouveau aux équipes qui ne l'ont pas encore rejoint.",
+    "teamRemoveInvitesNote": "Les invitations en attente envoyées par cette personne seront annulées : {n}.",
     "teamRemoveDone": "Retrait effectué",
     "teamRemoveDoneDesc": "Les anciens codes d'invitation ne fonctionnent plus. Utilisez désormais :",
     "teamDashboardTitle": "Tableau de bord d'utilisation",

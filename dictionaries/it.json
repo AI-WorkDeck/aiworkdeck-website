@@ -1417,6 +1417,7 @@
     "teamFirmLeaveConfirm": "Questo team non sarà più conteggiato nel pannello dello studio. Uscire dallo studio?",
     "teamRemoveCodeNote": "Il codice di invito attuale non funzionerà più: invia quello nuovo a chi non si è ancora unito.",
     "teamFirmRemoveCodeNote": "Il codice di invito attuale dello studio non funzionerà più: invia quello nuovo ai team che non si sono ancora uniti.",
+    "teamRemoveInvitesNote": "Gli inviti in sospeso inviati da questa persona verranno annullati: {n}.",
     "teamRemoveDone": "Rimozione completata",
     "teamRemoveDoneDesc": "I vecchi codici di invito non funzionano più. D'ora in poi usa:",
     "teamDashboardTitle": "Pannello di utilizzo",

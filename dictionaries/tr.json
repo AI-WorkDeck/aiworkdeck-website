@@ -1385,6 +1385,7 @@
     "teamFirmLeaveConfirm": "Bu ekip artık firma panosunda sayılmayacak. Firmadan ayrılsın mı?",
     "teamRemoveCodeNote": "Mevcut davet kodu geçersiz olacak; yeni kodu henüz katılmamış kişilere gönderin.",
     "teamFirmRemoveCodeNote": "Mevcut firma davet kodu geçersiz olacak; yeni kodu henüz katılmamış ekiplere gönderin.",
+    "teamRemoveInvitesNote": "Bu kişinin gönderdiği bekleyen davetler iptal edilecek: {n}.",
     "teamRemoveDone": "Kaldırıldı",
     "teamRemoveDoneDesc": "Eski davet kodları artık geçerli değil. Bundan sonra şunu kullanın:",
     "teamDashboardTitle": "Kullanım panosu",

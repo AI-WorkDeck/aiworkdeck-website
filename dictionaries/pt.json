@@ -1425,6 +1425,7 @@
     "teamFirmLeaveConfirm": "Esta equipe deixará de ser contabilizada no painel da empresa. Deseja sair da empresa?",
     "teamRemoveCodeNote": "O código de convite atual deixará de funcionar; envie o novo a quem ainda não entrou.",
     "teamFirmRemoveCodeNote": "O código de convite atual da empresa deixará de funcionar; envie o novo às equipes que ainda não entraram.",
+    "teamRemoveInvitesNote": "Os convites pendentes enviados por esta pessoa serão cancelados: {n}.",
     "teamRemoveDone": "Remoção concluída",
     "teamRemoveDoneDesc": "Os códigos de convite antigos não funcionam mais. A partir de agora, use:",
     "teamDashboardTitle": "Painel de uso",

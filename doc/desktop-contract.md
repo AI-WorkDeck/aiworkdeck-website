@@ -667,15 +667,15 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 | POST | `/api/account/team/invites` | OWNER/ADMIN | `{ phone, role }` → `{ invite }`，7 天有效 |
 | DELETE | `/api/account/team/invites/{id}` | OWNER/ADMIN | 撤销（删行）→ `{ ok: true }` |
 | POST | `/api/account/team/invites/{id}/accept` | 被邀请手机号本人（已绑手机号） | → `{ team }` |
-| PATCH | `/api/account/team/members/{accountId}` | OWNER / ADMIN | `{ role?, title? }`（至少一项）→ `{ member, firmJoinCode? }`；总部 ADMIN 降为 MEMBER 时换律所邀请码并带回新码；`title` 见下 |
-| DELETE | `/api/account/team/members/{accountId}` | OWNER/ADMIN 或本人退出 | → `{ ok: true, joinCode?, firmJoinCode? }`：移除他人时换团队邀请码、关闭发给他的未接受邀请并带回新码，移除总部 ADMIN 时律所邀请码一起换；本人退出不换 |
+| PATCH | `/api/account/team/members/{accountId}` | OWNER / ADMIN | `{ role?, title? }`（至少一项）→ `{ member, firmJoinCode? }`；ADMIN 降为 MEMBER 时关闭他发出的未接受邀请，总部 ADMIN 另换律所邀请码并带回新码；`title` 见下 |
+| DELETE | `/api/account/team/members/{accountId}` | OWNER/ADMIN 或本人退出 | → `{ ok: true, joinCode?, firmJoinCode? }`：移除他人时换团队邀请码、关闭发给他的和他发出的未接受邀请并带回新码；移除之前（含同一秒）发的邀请这个账号不能再接受，404 `invite_not_found`，移除总部 ADMIN 时律所邀请码一起换；本人退出不换 |
 | POST | `/api/account/team/usage` | 团队成员 | 日聚合上报 → `{ date, projects }` |
 | GET | `/api/account/team/summary?range=7\|30\|90&scope=team\|firm` | 团队成员 | 见下；`scope` 缺省 `team` |
 | PUT | `/api/account/team/projects/{projectKey}/alias` | OWNER/ADMIN | `{ label }` → `{ ok: true }` |
 
 `team` = `{ id, name, ownerAccountId, shareProjectNames, firmId, createdAt, workloadBoardEnabled }`（`firmId` 未入所为 null；
 `workloadBoardEnabled` 是算好的看板开关：入所 = 律所的开关，未入所 = 本团队的开关，默认 false）；
-`members[]` = `{ accountId, displayName, role, title, joinedAt }`（`title` 职务，未设为 null）；
+`members[]` = `{ accountId, displayName, role, title, joinedAt, openInvites? }`（`title` 职务，未设为 null；`openInvites` = 他发出的未接受邀请数，仅 OWNER/ADMIN 看得到，为 0 时缺字段，移除或降级他时会一并关闭）；
 `invite` / `pendingInvites[]` / `invites[]` = `{ id, teamId, teamName, phone, role, createdAt, expiresAt }`；
 `firm` = `null` 或 `{ id, name, headTeamId, isHead, joinCode?, teams[] }`（`PATCH`/`POST` 回的 `firm` 另带 `workloadBoardEnabled`），
 `teams[]` = `{ id, name, memberCount, isHead }`（总部排在最前）。

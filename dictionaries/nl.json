@@ -1415,6 +1415,7 @@
     "teamFirmLeaveConfirm": "Dit team telt niet langer mee in het kantoordashboard. Kantoor verlaten?",
     "teamRemoveCodeNote": "De huidige uitnodigingscode werkt straks niet meer; stuur de nieuwe naar iedereen die nog niet lid is.",
     "teamFirmRemoveCodeNote": "De huidige uitnodigingscode van het kantoor werkt straks niet meer; stuur de nieuwe naar teams die nog niet zijn toegetreden.",
+    "teamRemoveInvitesNote": "Openstaande uitnodigingen van deze persoon worden gesloten: {n}.",
     "teamRemoveDone": "Verwijderd",
     "teamRemoveDoneDesc": "Oude uitnodigingscodes werken niet meer. Gebruik voortaan:",
     "teamDashboardTitle": "Gebruiksdashboard",

@@ -1385,6 +1385,7 @@
     "teamFirmLeaveConfirm": "このチームはファームのダッシュボードに反映されなくなります。ファームから退出しますか?",
     "teamRemoveCodeNote": "現在の招待コードは無効になります。まだ参加していない人には新しいコードを送ってください。",
     "teamFirmRemoveCodeNote": "現在の事務所招待コードは無効になります。まだ参加していないチームには新しいコードを送ってください。",
+    "teamRemoveInvitesNote": "このメンバーが送った未承諾の招待も無効になります：{n} 件。",
     "teamRemoveDone": "削除しました",
     "teamRemoveDoneDesc": "以前の招待コードは無効になりました。次の新しいコードをお使いください。",
     "teamDashboardTitle": "使用状況ダッシュボード",

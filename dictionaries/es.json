@@ -1425,6 +1425,7 @@
     "teamFirmLeaveConfirm": "Este equipo ya no se contará en el panel del despacho. ¿Salir del despacho?",
     "teamRemoveCodeNote": "El código de invitación actual dejará de funcionar; envíe el nuevo a quienes aún no se hayan unido.",
     "teamFirmRemoveCodeNote": "El código de invitación actual del despacho dejará de funcionar; envíe el nuevo a los equipos que aún no se hayan unido.",
+    "teamRemoveInvitesNote": "Se cancelarán las invitaciones pendientes enviadas por esta persona: {n}.",
     "teamRemoveDone": "Eliminado",
     "teamRemoveDoneDesc": "Los códigos de invitación anteriores ya no funcionan. A partir de ahora, use:",
     "teamDashboardTitle": "Panel de uso",

@@ -1415,6 +1415,7 @@
     "teamFirmLeaveConfirm": "This team will no longer count toward the firm dashboard. Leave the firm?",
     "teamRemoveCodeNote": "The current invite code will stop working, so send the new one to anyone who has not joined yet.",
     "teamFirmRemoveCodeNote": "The current firm invite code will stop working, so send the new one to any team that has not joined yet.",
+    "teamRemoveInvitesNote": "Open invitations sent by this person will be closed: {n}.",
     "teamRemoveDone": "Removed",
     "teamRemoveDoneDesc": "Old invite codes no longer work. From now on, use:",
     "teamDashboardTitle": "Usage dashboard",

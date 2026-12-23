@@ -1385,6 +1385,7 @@
     "teamFirmLeaveConfirm": "Tim ini tidak akan lagi dihitung dalam dasbor firma. Keluar dari firma ini?",
     "teamRemoveCodeNote": "Kode undangan saat ini tidak akan berlaku lagi, jadi kirimkan kode baru kepada orang yang belum bergabung.",
     "teamFirmRemoveCodeNote": "Kode undangan kantor saat ini tidak akan berlaku lagi, jadi kirimkan kode baru kepada tim yang belum bergabung.",
+    "teamRemoveInvitesNote": "Undangan tertunda yang dikirim orang ini akan dibatalkan: {n}.",
     "teamRemoveDone": "Sudah dihapus",
     "teamRemoveDoneDesc": "Kode undangan lama tidak berlaku lagi. Gunakan kode baru ini.",
     "teamDashboardTitle": "Dasbor penggunaan",

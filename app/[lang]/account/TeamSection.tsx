@@ -35,6 +35,8 @@ interface Member {
     displayName: string;
     role: TeamRole;
     joinedAt: string;
+    /** 他发出、还没被接受的邀请数；没有就缺字段 */
+    openInvites?: number;
 }
 
 interface Firm {
@@ -71,6 +73,8 @@ interface Removal {
     name: string;
     /** 这个人看得到律所邀请码（总部团队的 ADMIN），所以律所码也会换 */
     knowsFirmCode?: boolean;
+    /** 他发出的未接受邀请数，会一并关闭 */
+    openInvites?: number;
 }
 
 const inputClass =
@@ -126,7 +130,7 @@ export function TeamSection({
     const [firmRenaming, setFirmRenaming] = useState(false);
     const [firmRenameValue, setFirmRenameValue] = useState('');
     const [copied, setCopied] = useState('');
-    // 会换邀请码的操作（移除成员 / 移出团队 / 总部 ADMIN 降级）的弹窗：先说清码会换，做完就地给出新码
+    // 会换邀请码或关闭邀请的操作（移除成员 / 移出团队 / ADMIN 降级）的弹窗：先说清后果，有新码就地给出
     const [removal, setRemoval] = useState<Removal | null>(null);
     const [newCodes, setNewCodes] = useState<NewCodes | null>(null);
 
@@ -421,9 +425,14 @@ export function TeamSection({
                                     {removal.kind === 'member' && (
                                         <p className="mt-2 text-sm text-neutral-gray-dark">{t.teamRemoveCodeNote}</p>
                                     )}
-                                    {(removal.kind !== 'member' || removal.knowsFirmCode) && (
+                                    {(removal.kind === 'team' || removal.knowsFirmCode) && (
                                         <p className="mt-2 text-sm text-neutral-gray-dark">
                                             {t.teamFirmRemoveCodeNote}
+                                        </p>
+                                    )}
+                                    {!!removal.openInvites && (
+                                        <p className="mt-2 text-sm text-neutral-gray-dark">
+                                            {t.teamRemoveInvitesNote.replace('{n}', String(removal.openInvites))}
                                         </p>
                                     )}
                                     {removal.kind !== 'demote' && (
@@ -582,11 +591,16 @@ export function TeamSection({
                                                     value={m.role}
                                                     disabled={busy}
                                                     onChange={e => {
-                                                        if (e.target.value === 'MEMBER' && knowsFirmCode(m)) {
+                                                        if (
+                                                            e.target.value === 'MEMBER' &&
+                                                            (knowsFirmCode(m) || m.openInvites)
+                                                        ) {
                                                             openRemoval({
                                                                 kind: 'demote',
                                                                 id: m.accountId,
                                                                 name: m.displayName,
+                                                                knowsFirmCode: knowsFirmCode(m),
+                                                                openInvites: m.openInvites,
                                                             });
                                                             return;
                                                         }
@@ -632,6 +646,7 @@ export function TeamSection({
                                                         id: m.accountId,
                                                         name: m.displayName,
                                                         knowsFirmCode: knowsFirmCode(m),
+                                                        openInvites: m.openInvites,
                                                     })}
                                                     className="text-red-600 hover:text-red-700 hover:bg-red-50"
                                                 >
