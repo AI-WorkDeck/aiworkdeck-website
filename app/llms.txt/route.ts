@@ -1,6 +1,9 @@
-import { siteConfig } from '@/lib/site-config';
+import { siteConfig, siteConfigOf } from '@/lib/site-config';
 import { listSkills } from '@/lib/skills-store';
 import { LICENSE_URL, REPO_URL } from '@/lib/structured-data';
+import { MARKETING } from '@/lib/features';
+import { brandName } from '@/lib/brand';
+import { brandCopy } from '@/lib/brand-copy';
 
 /**
  * `/llms.txt`——给大语言模型读的站点说明（llmstxt.org 提案）。
@@ -20,9 +23,20 @@ export async function GET() {
     const o = siteConfig.origin;
     const skills = listSkills({ sort: 'popular' });
 
-    const body = `# AI WorkDeck
+    const name = brandName('en');
+    const copy = brandCopy('en');
+    const body = !MARKETING ? `# ${name}
 
-AI WorkDeck is an open-source, local-first legal AI workspace for lawyers and
+${copy.lead}
+
+- Home: ${o}/en
+- Download: ${o}/en/start
+- Marketplace: ${o}/en/marketplace
+- Privacy policy: ${o}/en/legal/privacy
+- Terms of service: ${o}/en/legal/terms
+` : `# ${name}
+
+${name} is an open-source, local-first legal AI workspace for lawyers and
 document-heavy teams: an Office-grade editor with tracked changes, AI drafting with
 citation checks, Word/WPS add-ins and a plugin marketplace. It is a desktop
 application with companion online services. Desktop files are stored locally by default;
@@ -50,7 +64,7 @@ and storage paths, explained in the Community Edition FAQ.
   to be free of AGPL obligations.
 - Made by a practising lawyer in Beijing, China.
 - Two independent deployments with separate accounts and billing:
-  www.aiworkdeck.com (China, CNY) and www.workdeck.ai (international, USD).
+  ${siteConfigOf('cn').host} (China, CNY) and ${siteConfigOf('intl').host} (international, USD).
 
 ## Key pages
 

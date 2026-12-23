@@ -11,6 +11,7 @@ import { CommercialBrief } from '@/components/pricing/CommercialBrief';
 import { MarketplaceAuthorCta } from '@/components/pricing/MarketplaceAuthorCta';
 import { PricingFaq, type PricingFaqItem } from '@/components/pricing/PricingFaq';
 import { PricingClickTracker } from '@/components/pricing/PricingClickTracker';
+import { isOffered, MARKETING } from '@/lib/features';
 
 /**
  * 独立定价页编排（定稿结构）：
@@ -46,7 +47,7 @@ export function PricingPageView({
         { id: 'storage', q: t.saasFaq.storage.q, a: t.saasFaq.storage.a },
         ...(isIntl ? [] : [{ id: 'trial', q: t.saasFaq.trial.q, a: t.saasFaq.trial.a, legalPending: true }]),
         ...(isIntl ? [] : [{ id: 'seats', q: t.saasFaq.seats.q, a: t.saasFaq.seats.a }]),
-        { id: 'agpl', q: t.saasFaq.agpl.q, a: t.saasFaq.agpl.a, legalPending: true },
+        ...(!MARKETING ? [] : [{ id: 'agpl', q: t.saasFaq.agpl.q, a: t.saasFaq.agpl.a, legalPending: true }]),
         { id: 'refund', q: t.saasFaq.refund.q, a: t.saasFaq.refund.a, legalPending: true },
         ...(siteConfig.otherSite && US_SITE_ORIGIN ? [{ id: 'regions', q: t.saasFaq.regions.q, a: t.saasFaq.regions.a }] : []),
     ];
@@ -70,11 +71,11 @@ export function PricingPageView({
                 </section>
 
                 <div className="mt-10 space-y-6">
-                    <CommercialBrief p={t.commercialBrief} />
-                    <Link href={`/${lang}/deployment`} className="group flex min-h-14 items-center justify-between gap-4 rounded-2xl border border-king-forest/25 bg-king-mint-lightest/65 px-6 py-4.5 text-sm font-semibold text-king-forest transition-all duration-200 hover:-translate-y-0.5 hover:border-king-forest hover:bg-king-mint-lightest hover:shadow-[0_12px_28px_-14px_rgba(32,63,56,0.2)]">
+                    {MARKETING && <CommercialBrief p={t.commercialBrief} />}
+                    {isOffered('/deployment') && <Link href={`/${lang}/deployment`} className="group flex min-h-14 items-center justify-between gap-4 rounded-2xl border border-king-forest/25 bg-king-mint-lightest/65 px-6 py-4.5 text-sm font-semibold text-king-forest transition-all duration-200 hover:-translate-y-0.5 hover:border-king-forest hover:bg-king-mint-lightest hover:shadow-[0_12px_28px_-14px_rgba(32,63,56,0.2)]">
                         <span>{typeof t.deploymentBanner === 'string' ? t.deploymentBanner : t.deploymentBanner?.title}</span>
                         <ArrowUpRight className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-                    </Link>
+                    </Link>}
                     <MarketplaceAuthorCta lang={lang} p={t.marketplaceAuthor} />
                     <div className="pt-4">
                         <PricingFaq title={t.saasFaq.title} items={faqItems} />
@@ -89,7 +90,7 @@ export function PricingPageView({
                         {t.heroAside}
                     </p>
                 )}
-                <p className="mt-3 max-w-3xl text-sm leading-relaxed text-neutral-gray-medium">
+                {isOffered('/faq') && <p className="mt-3 max-w-3xl text-sm leading-relaxed text-neutral-gray-medium">
                     {t.creditsCrossLink.before}{' '}
                     <Link
                         href={`/${lang}/faq#pricing`}
@@ -98,7 +99,7 @@ export function PricingPageView({
                         {t.creditsCrossLink.label}
                         <ArrowUpRight className="h-3.5 w-3.5" />
                     </Link>
-                </p>
+                </p>}
             </div>
         </div>
     );

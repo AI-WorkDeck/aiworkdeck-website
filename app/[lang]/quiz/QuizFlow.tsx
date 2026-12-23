@@ -12,6 +12,7 @@ import {
 } from '@/lib/quiz-data';
 import { PALETTE_SWATCHES } from '../cert/[id]/CertStylePicker';
 import { plural } from '@/lib/plural';
+import { isOffered } from '@/lib/features';
 
 /** 结果卡布局（与 lib/quiz-card.ts QUIZ_CARD_LAYOUTS 同序；词典标签复用 certPage.layouts） */
 const CARD_LAYOUTS = ['seal', 'editorial', 'grand'] as const;
@@ -333,9 +334,9 @@ export function QuizFlow({ lang, t, tStyle, from, loggedIn, username, completes,
                                 {t.bridge.start}
                                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} />
                             </Link>
-                            <Link href={`/${lang}/articles`} className="text-[13px] font-medium text-king-mint hover:underline">
+                            {isOffered('/articles') && <Link href={`/${lang}/articles`} className="text-[13px] font-medium text-king-mint hover:underline">
                                 {t.bridge.articles}
-                            </Link>
+                            </Link>}
                             <Link href={`/${lang}/marketplace`} className="text-[13px] font-medium text-king-mint hover:underline">
                                 {t.bridge.marketplace}
                             </Link>

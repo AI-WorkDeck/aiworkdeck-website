@@ -8,6 +8,8 @@ import { getArticles, pickShortTitle } from '@/lib/articles';
 import { REPO_URL } from '@/lib/structured-data';
 import { communityHomePath } from '@/lib/edition-paths';
 import { brandName } from '@/lib/brand';
+import { MARKETING, offeredLinks } from '@/lib/features';
+import { brandCopy } from '@/lib/brand-copy';
 
 interface FooterProps {
     lang: Locale;
@@ -87,7 +89,7 @@ export async function Footer({ lang, dict }: FooterProps) {
                 { href: `/${lang}/articles`, label: f.allArticles },
             ],
         },
-    ];
+    ].filter(group => MARKETING || group.title !== f.articles).map(group => ({ ...group, links: offeredLinks(group.links) }));
 
     return (
         <footer className="site-footer border-t border-king-gold/60 bg-neutral-gray-pale">
@@ -104,7 +106,7 @@ export async function Footer({ lang, dict }: FooterProps) {
                             <img src="/brand/logo.png" alt={brandName(lang)} className="h-7 w-auto" />
                         </Link>
                         <p className="text-neutral-gray-medium text-sm leading-relaxed">
-                            {dict.common.productTagline}
+                            {MARKETING ? dict.common.productTagline : brandCopy(lang).tagline}
                         </p>
                     </div>
 

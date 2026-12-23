@@ -20,6 +20,7 @@ import { toBaseLocale } from '@/i18n-config';
 import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
 import { SITE_SAAS_PRICING } from '@/lib/saas-pricing';
 import { brandName } from '@/lib/brand';
+import { DONATIONS } from '@/lib/features';
 
 const VALID_KINDS: OrderKind[] = ['recharge', 'purchase', 'support', 'subscription'];
 const ANON_SUPPORT_MAX_CENTS = 50000; // 匿名打赏上限 500 本站货币单位；登录用户打赏不设上限（dev-board#761）
@@ -49,11 +50,11 @@ export async function POST(request: NextRequest) {
     if (!Number.isSafeInteger(amount) || amount <= 0) {
       return NextResponse.json({ error: t('金额必须为正整数（单位分）', 'Amount must be a positive integer (in minor units)') }, { status: 400 });
     }
+    if (!VALID_KINDS.includes(kind) || (kind === 'support' && !DONATIONS)) {
+      return NextResponse.json({ error: t('无效的订单类型', 'Invalid order kind') }, { status: 400 });
+    }
     if (kind === 'support' && siteConfig.paymentChannel === 'stripe' && amount < 100) {
       return NextResponse.json({ error: 'Minimum donation is USD $1.00' }, { status: 400 });
-    }
-    if (!VALID_KINDS.includes(kind)) {
-      return NextResponse.json({ error: t('无效的订单类型', 'Invalid order kind') }, { status: 400 });
     }
     if (typeof description !== 'string' || description.length === 0 || description.length > 127) {
       return NextResponse.json({ error: t('无效的订单描述', 'Invalid order description') }, { status: 400 });

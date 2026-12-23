@@ -10,6 +10,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { writeLook } from './brand-look.mjs';
 import { ROOT, ensureBrandKit } from './fetch-brand-kit.mjs';
+import { parseLegal } from './legal-markdown.mjs';
 
 const LIB = path.join(ROOT, 'lib');
 if (process.argv.includes('--keep-in-build')) {
@@ -59,9 +60,40 @@ write('brand.generated.json', {
     desktop: pick(ids.desktop, 'artifactBaseName'),
     miniprogram: pick(ids.miniprogram, 'appId'),
   },
+  features: pick(brand.features, 'marketingContent', 'donations', 'openSourceCards'),
+  // Colour of the code in the built-in emails.
+  mailColour: (loaded.palette.web ?? loaded.palette).logo['mark-deep'],
   sms: pick(brand.messaging.sms, 'signName', 'templateCode'),
   // owner/name of the GitHub repository whose releases carry the installers, read from the update addresses.
   releasesRepo: brand.update.manifestUrls.default.map((url) => /^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\//.exec(url)?.[1]).find(Boolean),
 });
 await writeLook(loaded, assetPath);
+
+write('brand-copy.generated.json', pick(brand.copy, 'edition', 'tagline', 'lead', 'sources', 'sourcesCaption', 'valueStatement'));
+
+// Legal texts: brand-assets/legal/<site>/<kind>.<language>.json, and the list of what exists.
+const legal = {};
+for (const siteId of ['cn', 'intl'].filter((id) => brand.sites[id]?.enabled)) {
+  const texts = path.join(loaded.dir, brand.sites[siteId].legal.textsDir);
+  const out = path.join(ROOT, 'brand-assets/legal', siteId);
+  fs.mkdirSync(out, { recursive: true });
+  legal[siteId] = Object.fromEntries(['terms', 'privacy', 'mobile-privacy'].map((kind) => [kind, LOCALES.filter((l) => {
+    const file = path.join(texts, l.code, `${kind}.md`);
+    if (!fs.existsSync(file)) return false;
+    fs.writeFileSync(path.join(out, `${kind}.${l.website}.json`), JSON.stringify(parseLegal(fs.readFileSync(file, 'utf8'), file)));
+    return true;
+  }).map((l) => l.website)]));
+  for (const kind of ['terms', 'privacy']) if (!legal[siteId][kind].length) throw new Error(`The brand has no ${kind} text for its "${siteId}" site. Add ${path.join(texts, siteId === 'cn' ? 'zh-CN' : 'en-US', `${kind}.md`)}`);
+}
+write('brand-legal.generated.json', legal);
+
+// Emails the brand brings itself.
+const mailDir = path.join(loaded.dir, brand.messaging.mail.templatesDir ?? 'templates/email');
+const mails = {};
+for (const f of fs.existsSync(mailDir) ? fs.readdirSync(mailDir) : []) {
+  const [, name, code] = /^([\w-]+)\.([a-z]{2}-[A-Z]{2})\.html$/.exec(f) ?? [];
+  const lang = LOCALES.find((l) => l.code === code)?.website;
+  if (lang) (mails[name] ??= {})[lang] = fs.readFileSync(path.join(mailDir, f), 'utf8');
+}
+write('brand-mail.generated.json', mails);
 console.log(`brand: ${brand.id}`);

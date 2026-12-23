@@ -83,9 +83,8 @@ export interface SiteConfig {
   /** 是否在页脚渲染中文法定名称（境外主体没有）。 */
   showChineseEntityName: boolean;
   legalEntity: SiteLegalEntity;
-  /** 另一个站，用于「你要找的可能是这里」的互指引导。品牌只开一个站时为 undefined，
-   * 页面须先判断；类型在法律文本改读品牌目录之后再收紧（那批文件现在都直接取用它）。 */
-  otherSite: { id: SiteId; origin: string; host: string; labelZh: string; labelEn: string };
+  /** 另一个站，用于「你要找的可能是这里」的互指引导。品牌只开一个站时没有。 */
+  otherSite?: { id: SiteId; origin: string; host: string; labelZh: string; labelEn: string };
   /** Credits → 美元的折算汇率。本币已是美元时为 1。 */
   usdExchangeRate: number;
   /** 是否接受付费投稿（国际站首期只上免费与官方条目，见设计文档决策 3）。 */
@@ -170,13 +169,13 @@ function buildSite(id: SiteId): SiteConfig | undefined {
       forum: site.legal.forum,
       governingLaw: site.legal.governingLaw,
     },
-    otherSite: (other && {
+    otherSite: other && {
       id: otherId,
       origin: other.web.origin,
       host: hostOf(other.web.origin),
       labelZh: other.displayName.zh,
       labelEn: other.displayName.en,
-    }) as SiteConfig['otherSite'],
+    },
     addinOrigin: site.hosts.cloudBackend,
   };
 }

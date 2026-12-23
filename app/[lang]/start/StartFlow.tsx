@@ -22,6 +22,7 @@ import { SITE_ID, siteConfig } from '@/lib/site-config';
 import { REPO_URL } from '@/lib/structured-data';
 import { interpolate } from '@/components/ui/interpolate';
 import { brandName } from '@/lib/brand';
+import { isOffered, offeredLinks } from '@/lib/features';
 
 interface ReleaseAsset {
     url: string;
@@ -246,11 +247,11 @@ export function StartFlow({ lang, dict, release, releasesPageUrl }: StartFlowPro
                 <div className="mt-10 border-t border-neutral-gray-light pt-8">
                     <h2 className="mb-4 text-base font-semibold text-neutral-dark-bg">{t.after.title}</h2>
                     <div className="grid gap-3.5 sm:grid-cols-3">
-                        {[
+                        {offeredLinks([
                             { ...t.after.skills, href: `/${lang}/marketplace` },
                             { ...t.after.plugins, href: `/${lang}/marketplace/plugins` },
                             { ...t.after.updates, href: `/${lang}/updates` },
-                        ].map(item => (
+                        ]).map((item: any) => (
                             <Link
                                 key={item.href}
                                 href={item.href}
@@ -409,6 +410,7 @@ function DownloadStep({
                             </span>
                         )}
                         {release?.mac && <span>{t.macNote}</span>}
+                        {REPO_URL && <>
                         <span className="text-neutral-gray-light">·</span>
                         <a
                             href={REPO_URL}
@@ -418,21 +420,24 @@ function DownloadStep({
                         >
                             AGPL-3.0 {t.openSourceRepo}
                         </a>
+                        </>}
+                        {isOffered('/faq') && <>
                         <span className="text-neutral-gray-light">·</span>
                         <Link href={`/${lang}/faq#pricing`} className="font-medium text-king-forest hover:underline">
                             {t.openSourcePricing}
                         </Link>
+                        </>}
                     </div>
                     <div className="flex items-center gap-2.5">
-                        <Link href={`/${lang}/updates`} className="font-semibold text-king-forest hover:underline">
+                        {isOffered('/updates') && <Link href={`/${lang}/updates`} className="font-semibold text-king-forest hover:underline">
                             {t.whatsNew}
-                        </Link>
+                        </Link>}
                         <ChevronDown className="h-3.5 w-3.5 flex-shrink-0 text-neutral-gray-medium transition-transform duration-200 group-open:rotate-180" />
                     </div>
                 </summary>
 
                 <div className="mt-2.5 space-y-2 border-t border-neutral-gray-light/70 pt-2.5 text-[12px] leading-relaxed text-neutral-gray-medium">
-                    <p>
+                    {REPO_URL && isOffered('/faq') && <p>
                         {interpolate(t.openSourceNote, {
                             repo: (
                                 <a
@@ -450,7 +455,7 @@ function DownloadStep({
                                 </Link>
                             ),
                         })}
-                    </p>
+                    </p>}
                     <p>{t.desc}</p>
                     <p className="flex items-start gap-2">
                         <Languages className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-king-forest" strokeWidth={1.75} />

@@ -56,7 +56,7 @@ export function pageAlternates(
     };
 
     const languages: Record<string, string> = {};
-    if (opts.crossSite) {
+    if (opts.crossSite && siteConfig.otherSite) {
         // 沿用双站既有口径：简体中文读者归国内站，其余语种读者归国际站。
         // 这里刻意**不**再加同语种的另一站 URL，避免 Google 拿到互相冲突的同语种声明。
         for (const locale of i18n.locales) {

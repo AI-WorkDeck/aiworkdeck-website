@@ -21,9 +21,10 @@ import { GithubStarCount } from '@/components/layout/GithubStarCount';
 import { NavAuth } from '@/components/layout/NavAuth';
 import { REPO_URL } from '@/lib/structured-data';
 import { brandName } from '@/lib/brand';
+import { DONATIONS, offeredLinks, OPEN_SOURCE_CARDS } from '@/lib/features';
 
 // Donations use the configured payment channel and do not require an account.
-const showSupport = true;
+const showSupport = DONATIONS;
 const linkStyle = 'inline-flex min-h-11 items-center rounded-md px-2 2xl:px-3 text-sm font-medium text-neutral-gray-dark transition-colors hover:text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2';
 
 function setLangCookie(value: string) {
@@ -191,21 +192,21 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
         }
     };
 
-    const navLinks = [
+    const navLinks = offeredLinks([
         { href: `/${lang}/workspace`, label: nav.product },
         { href: `/${lang}/marketplace`, label: nav.marketplace },
         { href: `/${lang}/pricing`, label: nav.pricing },
         { href: `/${lang}/community`, label: nav.community },
         { href: `/${lang}/faq`, label: nav.faq },
-    ];
-    const exploreLinks = [
+    ]);
+    const exploreLinks: { href: string; label: string; external?: boolean }[] = offeredLinks([
         { href: `/${lang}/deployment`, label: nav.deployment },
         { href: `/${lang}/skills/submit`, label: nav.submit },
         { href: `/${lang}/community/chat`, label: nav.chatroom },
         { href: `/${lang}/articles`, label: nav.articles },
         { href: `/${lang}/videos`, label: nav.videos },
         { href: REPO_URL, label: nav.github, external: true },
-    ];
+    ]);
     const openSupport = () => {
         // 手机菜单里的「支持」随菜单一起消失：先把焦点交回菜单键，弹窗关闭时才有处可还
         if (isMobileMenuOpen) mobileToggle.current?.focus();
@@ -347,11 +348,11 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                 <div className="hidden shrink-0 items-center gap-2 md:flex">
                     {/* 开源项目的导航右上放 GitHub 与实时 Star 数（所有者 2026-12-11 恢复；拿不到就只显示「GitHub」）。
                         在线试用仍在首页 Hero 与手机菜单里，这里只留一个主行动。 */}
-                    <a data-source href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={nav.starAria} className="inline-flex h-11 items-center gap-2 rounded-lg border border-king-forest/15 bg-white px-3 text-[13px] font-medium text-neutral-dark-bg transition-colors hover:border-king-forest/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2">
+                    {OPEN_SOURCE_CARDS && REPO_URL && <a data-source href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={nav.starAria} className="inline-flex h-11 items-center gap-2 rounded-lg border border-king-forest/15 bg-white px-3 text-[13px] font-medium text-neutral-dark-bg transition-colors hover:border-king-forest/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2">
                         <Star aria-hidden className="h-3.5 w-3.5" />
                         GitHub
                         <GithubStarCount initial={githubStars} bcp47={currentMeta.bcp47} className="border-s border-king-forest/15 ps-2 font-mono text-[12px] text-king-forest" />
-                    </a>
+                    </a>}
                     <Button asChild size="sm"><Link href={`/${lang}/start`}>{nav.download}</Link></Button>
                 </div>
 
