@@ -2111,7 +2111,7 @@
     },
     "aiAssist": {
       "billingBalance": "餘額 {balance}",
-      "billingCharged": "本輪消耗 {amount}，已從你的餘額抵扣",
+      "billingCharged": "本輪消耗約 {amount}，由你的餘額支付",
       "billingOnHouse": "本輪消耗 {amount}，餘額不足，此次由平台承擔",
       "cancel": "取消",
       "consent": "我瞭解這段說明會發送至境外的 OpenRouter, Inc.（美國）用於生成草稿，並同意此次傳輸。",
@@ -2143,7 +2143,7 @@
     "chat": {
       "balanceLine": "餘額 {balance} · 生成按實際用量計，優先使用註冊贈額",
       "billing": {
-        "charged": "本輪消耗 {amount}，已從你的餘額抵扣",
+        "charged": "本輪消耗約 {amount}，由你的餘額支付",
         "onHouse": "本輪消耗 {amount}，餘額不足，此次由平台承擔"
       },
       "deepThinkingNote": "深度思考中，已推理 {chars} 字 · 用時 {seconds} 秒，可停止後換模型重試",

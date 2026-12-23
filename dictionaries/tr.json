@@ -882,7 +882,7 @@
       "progressReasoning": "Derin düşünme — {chars} akıl yürütme karakteri, {seconds} sn geçti",
       "modelLabel": "Model",
       "deepHint": "Derin düşünen modeller daha yavaş ama daha kapsamlıdır — lütfen sabırlı olun",
-      "billingCharged": "Bu çalıştırma {amount} tutarındaydı, bakiyenizden düşüldü",
+      "billingCharged": "Bu çalıştırma yaklaşık {amount} tuttu, bakiyenizden ödenir",
       "billingOnHouse": "Bu çalıştırma {amount} tutarındaydı — bakiye yetersiz, bu sefer bizden",
       "billingBalance": "Bakiye {balance}"
     },
@@ -918,7 +918,7 @@
         "publishHint": "Yayınlamak, onu Marketplace'te listeler."
       },
       "billing": {
-        "charged": "Bu tur {amount} tuttu, bakiyenizden düşüldü",
+        "charged": "Bu tur yaklaşık {amount} tuttu, bakiyenizden ödenir",
         "onHouse": "Bu tur {amount} tuttu — bakiye yetersiz, bu sefer bizden"
       },
       "balanceLine": "Bakiye {balance} · Oluşturma gerçek maliyete göre ölçülür, önce kayıt kredileri kullanılır",

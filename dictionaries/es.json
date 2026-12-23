@@ -918,7 +918,7 @@
       "progressReasoning": "Pensamiento profundo — {chars} caracteres de razonamiento, {seconds} s transcurridos",
       "modelLabel": "Modelo",
       "deepHint": "Los modelos de razonamiento profundo son más lentos pero más exhaustivos; tenga paciencia",
-      "billingCharged": "Esta ejecución costó {amount}, descontado de su saldo",
+      "billingCharged": "Esta ejecución costó aproximadamente {amount}, a cargo de su saldo",
       "billingOnHouse": "Esta ejecución costó {amount} — saldo insuficiente, esta vez corre de nuestra cuenta",
       "billingBalance": "Saldo {balance}"
     },
@@ -954,7 +954,7 @@
         "publishHint": "Publicarla la muestra en el Marketplace."
       },
       "billing": {
-        "charged": "Este turno costó {amount}, deducido de su saldo",
+        "charged": "Este turno costó aproximadamente {amount}, a cargo de su saldo",
         "onHouse": "Este turno costó {amount} — saldo insuficiente, invita la casa esta vez"
       },
       "balanceLine": "Saldo {balance} · La generación se mide por coste real, los créditos de registro se usan primero",

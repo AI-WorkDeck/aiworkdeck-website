@@ -26,9 +26,10 @@ export function settleBudgetUsage(db:Database.Database,current:Budget,usageUsd:n
     const funding=JSON.parse(current.fundingJson) as ServiceFunding;
     if(cents)spendCredits(db,{userId,amountCents:cents,ledgerKind:'ai_alloc',funding,delivered:true,excludeSourceKinds:[CIRCLE_DEEPSEEK_SOURCE_KIND],meta:{service:'openrouter',phase:'settle',keyHash:current.keyHash,usageFrom:current.settledUsageUsd,usageTo:usageUsd}});
     const left=Math.max(0,current.remainingCents-cents);
+    // usageBaseUsd / chargedCents are read only by builds before migration 63: rebased here so a rollback never recharges the carried fraction.
     // Still-open provider capacity retains its ORIGINAL funding authorization, even across expiry.
     const hold=left?spendCredits(db,{userId,amountCents:left,ledgerKind:'ai_alloc',funding,delivered:true,excludeSourceKinds:[CIRCLE_DEEPSEEK_SOURCE_KIND],meta:{service:'openrouter',phase:'external_reserve'}}):null;
-    db.prepare('UPDATE postpaid_external_budget SET ledgerId=?,remainingCents=?,settledUsageUsd=?,chargedCents=? WHERE userId=?').run(hold?.id??null,left,usageUsd,current.chargedCents+cents,userId);
+    db.prepare('UPDATE postpaid_external_budget SET ledgerId=?,remainingCents=?,settledUsageUsd=?,usageBaseUsd=?,chargedCents=0 WHERE userId=?').run(hold?.id??null,left,usageUsd,usageUsd,userId);
     db.prepare('UPDATE openrouter_keys SET settledUsageUsd=?,usageReadAt=? WHERE userId=? AND orKeyHash=?').run(usageUsd,new Date().toISOString(),userId,current.keyHash);
 }
 /** A replaced key: settle its final usage, then unbind it. The reservation stays and moves to the next key. False = the budget uses another key. */

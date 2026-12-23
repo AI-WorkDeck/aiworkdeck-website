@@ -33,8 +33,8 @@ const PENDING_RECOVERY_MS=15*60_000;
 export function retireOpenRouter(userId:string,includeRetired=false):Promise<void> {
   const prior=retirement.get(userId);
   const next=(prior?prior.catch(()=>undefined):Promise.resolve()).then(async()=>{
-    const rows=getDb().prepare(`SELECT k.*, (SELECT r.lastCheckedAt FROM bailian_retired_key r WHERE r.keyId=k.id) lastCheckedAt FROM openrouter_keys k WHERE k.userId=? AND
-      (k.disabledAt IS NULL OR EXISTS(SELECT 1 FROM bailian_retired_key r WHERE r.keyId=k.id AND (r.lastCheckedAt IS NULL OR ?=1)))`).all(userId,includeRetired?1:0) as (OrKeyRow&{lastCheckedAt:string|null})[];
+    const rows=getDb().prepare(`SELECT k.*, k.disabledAt < (SELECT appliedAt FROM schema_version WHERE version=63) closedBefore FROM openrouter_keys k WHERE k.userId=? AND
+      (k.disabledAt IS NULL OR EXISTS(SELECT 1 FROM bailian_retired_key r WHERE r.keyId=k.id AND (r.lastCheckedAt IS NULL OR ?=1)))`).all(userId,includeRetired?1:0) as (OrKeyRow&{closedBefore:number|null})[];
     for(const row of rows) {
       if(!row.disabledAt) {
         await mgmt.disableKey(row.orKeyHash);
@@ -44,7 +44,7 @@ export function retireOpenRouter(userId:string,includeRetired=false):Promise<voi
         });
       }
       const remote=await mgmt.getKey(row.orKeyHash);
-      settleUsage(row,remote.usageUsd,getExchangeRateInfo().rate,getUserMarginMultiplier(userId),undefined,!!row.lastCheckedAt);
+      settleUsage(row,remote.usageUsd,getExchangeRateInfo().rate,getUserMarginMultiplier(userId),undefined,!!row.closedBefore);
       getDb().prepare('UPDATE bailian_retired_key SET lastCheckedAt=? WHERE keyId=?').run(new Date().toISOString(),row.id);
     }
   });

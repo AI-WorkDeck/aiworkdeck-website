@@ -113,7 +113,7 @@ export function settleUsage(
     // W21-post: when the remote usage was read (taken AFTER the read returns). Every watermark advance records
     // it, so lib/platform-ai/or-generations.ts can tell whether a generation is already inside settledUsageUsd.
     usageReadAt: string = new Date().toISOString(),
-    // Only for keys closed and settled long ago (China site): the small tail the old rule dropped stays dropped.
+    // Only for keys closed before migration 63 (China site): the small tail the old rule dropped stays dropped.
     ignoreSmallTail = false
 ): number {
     return withTransaction(db => {

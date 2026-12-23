@@ -882,7 +882,7 @@
       "progressReasoning": "深い思考 — 推理 {chars} 文字、経過 {seconds} 秒",
       "modelLabel": "モデル",
       "deepHint": "深い思考モデルは遅いですが、より綿密です — しばらくお待ちください",
-      "billingCharged": "今回の実行には {amount} がかかり、残高から差し引かれました",
+      "billingCharged": "今回の実行の費用は約{amount}で、残高から支払われます",
       "billingOnHouse": "今回の実行には {amount} がかかりました — 残高不足のため、今回は無料です",
       "billingBalance": "残高 {balance}"
     },
@@ -918,7 +918,7 @@
         "publishHint": "公開するとマーケットプレイスに掲載されます"
       },
       "billing": {
-        "charged": "このターンの費用は{amount}で、残高から差し引かれます",
+        "charged": "このターンの費用は約{amount}で、残高から支払われます",
         "onHouse": "このターンの費用は{amount} — 残高が不足していますが、今回はサービスで対応します"
       },
       "balanceLine": "残高 {balance} · 生成は実費用に応じて計測され、登録クレジットが優先的に使用されます",

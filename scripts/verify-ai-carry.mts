@@ -162,6 +162,20 @@ console.log('  OK  per-call settlement: concurrent, repeated, failed, refunded, 
   assert.equal(settleUsage(row, 0.1, 1, 1.2), 3); assert.equal(getBalance(u), 0); assert.equal(settleUsage(row, 0.1, 1, 1.2), 0);
   assert.equal((db.prepare("SELECT COUNT(*) n FROM admin_audit WHERE action='ai_usage_shortfall' AND detail LIKE ?").get(`%${u}%`) as { n: number }).n, 1);
 }
+if (process.env.NEXT_PUBLIC_AWD_SITE === 'cn') { // China: closed OpenRouter keys. Late usage counts, except the small tail of keys closed before migration 63
+  const { retireOpenRouter } = await import('@/lib/platform-ai/billing');
+  const { __setFetchForTests } = await import('@/lib/openrouter-mgmt');
+  process.env.OPENROUTER_PROVISIONING_KEY = 'synthetic'; let usage = 0.01;
+  __setFetchForTests((async () => Response.json({ data: { hash: 'x', usage, limit: 1, disabled: true } })) as typeof fetch);
+  for (const closedBefore of [false, true]) {
+    const u = user(1000); usage = 0.01;
+    db.prepare("INSERT INTO openrouter_keys(userId,orKeyHash,limitUsd,createdAt,settledUsageUsd) VALUES (?,?,1,?,0)").run(u, `r-${u}`, new Date().toISOString());
+    await retireOpenRouter(u); const paid = () => Number(decString(add(taken(u), stored(u)))), first = paid(); assert.ok(first > 0);
+    if (closedBefore) db.prepare("UPDATE openrouter_keys SET disabledAt='2026-11-01T00:00:00.000Z' WHERE userId=?").run(u);
+    usage = 0.014; await retireOpenRouter(u, true);
+    assert.equal(paid() > first, !closedBefore);
+  }
+}
 console.log('  OK  cumulative posting');
 
 // ---- [5] Skill drafting: same rule; the platform still pays a run the balance cannot cover ----

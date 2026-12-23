@@ -884,7 +884,7 @@
       "progressReasoning": "正在深度思考，已推理 {chars} 字 · 用时 {seconds} 秒",
       "modelLabel": "模型",
       "deepHint": "深度思考模型更慢但更周全，请耐心等待",
-      "billingCharged": "本轮消耗 {amount}，已从你的余额抵扣",
+      "billingCharged": "本轮消耗约 {amount}，由你的余额支付",
       "billingOnHouse": "本轮消耗 {amount}，余额不足，此次由平台承担",
       "billingBalance": "余额 {balance}"
     },
@@ -920,7 +920,7 @@
         "publishHint": "发布即上架插件市场"
       },
       "billing": {
-        "charged": "本轮消耗 {amount}，已从你的余额抵扣",
+        "charged": "本轮消耗约 {amount}，由你的余额支付",
         "onHouse": "本轮消耗 {amount}，余额不足，此次由平台承担"
       },
       "balanceLine": "余额 {balance} · 生成按实际用量计，优先使用注册赠额",

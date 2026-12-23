@@ -882,7 +882,7 @@
       "progressReasoning": "Suy nghĩ sâu — {chars} ký tự suy luận, đã trôi qua {seconds} giây",
       "modelLabel": "Mô hình",
       "deepHint": "Mô hình suy nghĩ sâu chậm hơn nhưng kỹ lưỡng hơn — vui lòng kiên nhẫn",
-      "billingCharged": "Lần chạy này tốn {amount}, đã được trừ từ số dư của bạn",
+      "billingCharged": "Lần chạy này tốn khoảng {amount}, thanh toán từ số dư của bạn",
       "billingOnHouse": "Lần chạy này tốn {amount} — số dư không đủ, lần này miễn phí cho bạn",
       "billingBalance": "Số dư {balance}"
     },
@@ -918,7 +918,7 @@
         "publishHint": "Việc xuất bản sẽ đưa nó lên Chợ ứng dụng."
       },
       "billing": {
-        "charged": "Lượt này tốn {amount}, được trừ từ số dư của bạn",
+        "charged": "Lượt này tốn khoảng {amount}, thanh toán từ số dư của bạn",
         "onHouse": "Lượt này tốn {amount} — số dư không đủ, lần này chúng tôi mời"
       },
       "balanceLine": "Số dư {balance} · Việc tạo nội dung được tính theo chi phí thực tế, tín dụng đăng ký được dùng trước",

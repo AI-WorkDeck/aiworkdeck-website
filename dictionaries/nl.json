@@ -909,7 +909,7 @@
       "progressReasoning": "Diep nadenken — {chars} redeneringstekens, {seconds} s verstreken",
       "modelLabel": "Model",
       "deepHint": "Modellen met diep nadenken zijn langzamer maar grondiger — heb geduld",
-      "billingCharged": "Deze uitvoering kostte {amount}, afgetrokken van uw saldo",
+      "billingCharged": "Deze uitvoering kostte ongeveer {amount}, betaald uit uw saldo",
       "billingOnHouse": "Deze uitvoering kostte {amount} — saldo onvoldoende, deze keer van het huis",
       "billingBalance": "Saldo {balance}"
     },
@@ -945,7 +945,7 @@
         "publishHint": "Publiceren plaatst deze op de Marktplaats."
       },
       "billing": {
-        "charged": "Deze beurt kostte {amount}, ingehouden van uw saldo",
+        "charged": "Deze beurt kostte ongeveer {amount}, betaald uit uw saldo",
         "onHouse": "Deze beurt kostte {amount} — saldo ontoereikend, deze keer van het huis"
       },
       "balanceLine": "Saldo {balance} · Generatie wordt afgerekend op werkelijke kosten, aanmeldkredieten worden eerst gebruikt",

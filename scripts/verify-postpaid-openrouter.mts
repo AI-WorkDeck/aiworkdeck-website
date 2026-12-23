@@ -31,6 +31,7 @@ assert.equal(cloudState('or').billing.reservedCreditCents,238);
 assert.equal(getSpendableBalance('or'),750);
 usage=0.1001;await syncPostpaidOpenRouter('or');assert.equal(cloudState('or').billing.debtCents,12,'12.012 cents: the fraction is carried');
 for(usage of [0.1002,0.105,0.1083]){await syncPostpaidOpenRouter('or');assert.equal(cloudState('or').billing.debtCents,12,'poll frequency cannot round each delta up');}
+{const b=getDb().prepare('SELECT settledUsageUsd,usageBaseUsd,chargedCents FROM postpaid_external_budget WHERE userId=?').get('or') as any;assert.deepEqual([b.usageBaseUsd,b.chargedCents],[b.settledUsageUsd,0],'an older build starts from here, not from the carried fraction');}
 usage=0.1084;await syncPostpaidOpenRouter('or');assert.equal(cloudState('or').billing.debtCents,13,'13.008 cents');
 const before=cloudState('or');await syncPostpaidOpenRouter('or');assert.equal(cloudState('or').billing.debtCents,before.billing.debtCents);
 fail=true;await assert.rejects(syncPostpaidOpenRouter('or'));fail=false;

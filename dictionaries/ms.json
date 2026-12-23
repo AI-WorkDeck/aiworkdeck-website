@@ -882,7 +882,7 @@
       "progressReasoning": "Fikiran mendalam — {chars} aksara penaakulan, {seconds} saat berlalu",
       "modelLabel": "Model",
       "deepHint": "Model fikiran mendalam lebih perlahan tetapi lebih menyeluruh — sila bersabar",
-      "billingCharged": "Penggunaan ini menelan kos {amount}, ditolak daripada baki anda",
+      "billingCharged": "Penggunaan ini menelan kos kira-kira {amount}, dibayar daripada baki anda",
       "billingOnHouse": "Penggunaan ini menelan kos {amount} — baki tidak mencukupi, kali ini percuma daripada kami",
       "billingBalance": "Baki {balance}"
     },
@@ -918,7 +918,7 @@
         "publishHint": "Penerbitan akan menyenaraikannya di Pasaran."
       },
       "billing": {
-        "charged": "Pusingan ini menelan kos {amount}, ditolak daripada baki anda",
+        "charged": "Pusingan ini menelan kos kira-kira {amount}, dibayar daripada baki anda",
         "onHouse": "Pusingan ini menelan kos {amount} — baki tidak mencukupi, kali ini percuma"
       },
       "balanceLine": "Baki {balance} · Penjanaan dikenakan mengikut kos sebenar, kredit pendaftaran digunakan dahulu",

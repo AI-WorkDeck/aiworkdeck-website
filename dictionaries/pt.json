@@ -918,7 +918,7 @@
       "progressReasoning": "Pensamento profundo — {chars} caracteres de raciocínio, {seconds} s decorridos",
       "modelLabel": "Modelo",
       "deepHint": "Modelos de raciocínio profundo são mais lentos, porém mais completos — tenha paciência",
-      "billingCharged": "Esta execução custou {amount}, deduzido do seu saldo",
+      "billingCharged": "Esta execução custou cerca de {amount}, pagos com o seu saldo",
       "billingOnHouse": "Esta execução custou {amount} — saldo insuficiente, por nossa conta desta vez",
       "billingBalance": "Saldo {balance}"
     },
@@ -954,7 +954,7 @@
         "publishHint": "Publicar a lista no Marketplace."
       },
       "billing": {
-        "charged": "Esta rodada custou {amount}, deduzido do seu saldo",
+        "charged": "Esta rodada custou cerca de {amount}, pagos com o seu saldo",
         "onHouse": "Esta rodada custou {amount} — saldo insuficiente, por conta da casa desta vez"
       },
       "balanceLine": "Saldo {balance} · A geração é cobrada pelo custo real, os créditos de cadastro são usados primeiro",

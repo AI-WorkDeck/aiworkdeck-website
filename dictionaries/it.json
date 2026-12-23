@@ -910,7 +910,7 @@
       "progressReasoning": "Ragionamento approfondito — {chars} caratteri di ragionamento, {seconds} s trascorsi",
       "modelLabel": "Modello",
       "deepHint": "I modelli con ragionamento approfondito sono più lenti ma più accurati — attendere con pazienza",
-      "billingCharged": "Questa esecuzione è costata {amount}, dedotti dal saldo",
+      "billingCharged": "Questa esecuzione è costata circa {amount}, a carico del tuo saldo",
       "billingOnHouse": "Questa esecuzione è costata {amount} — saldo insufficiente, per conto nostro questa volta",
       "billingBalance": "Saldo {balance}"
     },
@@ -946,7 +946,7 @@
         "publishHint": "La pubblicazione la elenca sul Marketplace."
       },
       "billing": {
-        "charged": "Questo turno è costato {amount}, detratto dal tuo saldo",
+        "charged": "Questo turno è costato circa {amount}, a carico del tuo saldo",
         "onHouse": "Questo turno è costato {amount} — saldo insufficiente, offerto dalla casa questa volta"
       },
       "balanceLine": "Saldo {balance} · La generazione è misurata al costo effettivo, i crediti di iscrizione vengono usati per primi",
