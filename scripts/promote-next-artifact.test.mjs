@@ -149,7 +149,7 @@ JS
   sh('git', ['reset', '-q', '--hard', prev], app);   // 沙箱初始化：「服务器」停在上一版
   // 线上现状：旧 .next / 旧依赖 / env / 数据 / 旧 Web 版本
   write(path.join(app, '.next/BUILD_ID'), 'old');
-  write(path.join(app, '.next/brand.generated.json'), 'old-brand');
+  write(path.join(app, '.next/brand/brand.generated.json'), 'old-brand');
   write(path.join(app, '.next/static/chunks/old.js'), 'old-chunk');
   write(path.join(app, 'node_modules/better-sqlite3/index.js'), fakeSqlite('old'));
   write(path.join(app, '.env.local'), 'SECRET=keep\n');
@@ -161,7 +161,7 @@ JS
   // 产物（与 CI promote-next-artifact.py 输出同形）
   const rel = path.join(app, '.promote', 'rel1'), bundle = path.join(root, 'bundle'), web = path.join(root, 'web');
   write(path.join(bundle, '.next/BUILD_ID'), 'new');
-  write(path.join(bundle, '.next/brand.generated.json'), 'new-brand');
+  write(path.join(bundle, '.next/brand/brand.generated.json'), 'new-brand');
   write(path.join(bundle, '.next/static/chunks/new.js'), 'new-chunk');
   for (const name of ['package.json', 'package-lock.json', 'next.config.ts']) write(path.join(bundle, name), files[name]);
   const abi = process.versions.modules;

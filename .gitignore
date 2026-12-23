@@ -90,3 +90,5 @@ secrets/
 /.brand-kit/
 /.brand-kit-*/
 *.generated.json
+/app/brand.generated.css
+/brand-assets/

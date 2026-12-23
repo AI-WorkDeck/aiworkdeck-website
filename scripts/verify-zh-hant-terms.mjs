@@ -10,6 +10,7 @@ const walk = (o, p) => {
   if (typeof o === 'string') { let s = o; for (const a of ALLOWED) s = s.split(a).join(''); for (const w of MAINLAND) if (s.includes(w)) bad.push(`${p}: ${w} in "${o.slice(0, 60)}"`); }
   else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) walk(v, p ? `${p}.${k}` : k);
 };
-walk(JSON.parse(fs.readFileSync('dictionaries/zh-hant.json', 'utf8')), '');
+// The registered company name is quoted as it is.
+walk(JSON.parse(fs.readFileSync('dictionaries/zh-hant.json', 'utf8').replaceAll('北京公富信息技术有限公司', '')), ''); // brand-ok: named in a release note
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 console.log('✓ zh-hant dictionary uses Taiwan terms (W20)');
