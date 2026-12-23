@@ -6,6 +6,7 @@ import { companyAboutCopy, CN_REGISTRY_URL, formatIncorporationDate } from '@/co
 import { getDictionary } from '@/get-dictionary';
 import { PageHero } from '@/components/layout/PageHero';
 import { pageAlternates } from '@/lib/page-metadata';
+import { brandName } from '@/lib/brand';
 
 /** Company registration details shared by all service regions and domain aliases. */
 export async function generateMetadata({
@@ -20,7 +21,7 @@ export async function generateMetadata({
         title: copy.title,
         description: copy.intro.slice(0, 160),
         // 保留既有分站 URL 与 canonical 策略。
-        // canonical 在 .us 上也仍指 workdeck.ai：两个域名是同一份内容的别名，
+        // canonical 在 .us 上也仍指国际站主域名：两个域名是同一份内容的别名，
         // 各自自指等于告诉搜索引擎「这里有两份一模一样的站」。
         alternates: pageAlternates(lang, '/about'),
     };
@@ -69,7 +70,7 @@ export default async function AboutPage({
     const jsonLd = {
         '@context': 'https://schema.org',
         '@type': 'Organization',
-        name: 'AI WorkDeck',
+        name: brandName('en'),
         legalName: entity.nameEn,
         ...(entity.nameZh ? { alternateName: entity.nameZh } : {}),
         url: siteOrigin,

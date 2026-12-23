@@ -1,6 +1,7 @@
 import { SKILL_CATEGORIES } from '@/lib/skill-categories';
 import { TOOL_GROUPS, isKnownTool } from '@/lib/skill-tools';
 import { toBaseLocale } from '@/i18n-config';
+import { brandName } from '@/lib/brand';
 
 /**
  * Skill 草稿生成的共享件：工具目录、JSON 形状约定、提示词、白名单清洗。
@@ -47,7 +48,7 @@ ${toolCatalogForPrompt()}
  * 一句话生成（Tab A）：用户给一两句描述，直接输出完整草稿 JSON。
  */
 export function draftSystemPrompt(lang: string): string {
-  return `你是 AI WorkDeck（法律人的 AI 工作台）Skill 广场的资深 Skill 设计师。用户会用一两句话描述想要的 Skill，你输出一份完整、可直接发布的 Skill 草稿。
+  return `你是 ${brandName('zh')}（法律人的 AI 工作台）Skill 广场的资深 Skill 设计师。用户会用一两句话描述想要的 Skill，你输出一份完整、可直接发布的 Skill 草稿。
 
 一个 Skill = 提示词模板 + 触发词 + 工具白名单 + 输出约定。桌面端在用户输入命中触发词时，把 prompt 注入系统消息。
 
@@ -63,7 +64,7 @@ ${draftJsonSpec()}`;
  */
 export function chatSystemPrompt(lang: string): string {
   const zh = toBaseLocale(lang) === 'zh';
-  return `你是 AI WorkDeck（法律人的 AI 工作台）Skill 广场的资深 Skill 设计师，正在通过对话帮用户从零设计一个 Skill。
+  return `你是 ${brandName('zh')}（法律人的 AI 工作台）Skill 广场的资深 Skill 设计师，正在通过对话帮用户从零设计一个 Skill。
 
 一个 Skill = 提示词模板 + 触发词 + 工具白名单 + 输出约定。桌面端在用户输入命中触发词时，把 prompt 注入系统消息。
 

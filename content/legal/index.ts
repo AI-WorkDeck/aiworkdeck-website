@@ -15,6 +15,7 @@ import { termsZh } from './terms-zh';
 import { termsEn } from './terms-en';
 import { termsIntlZh } from './terms-intl-zh';
 import { termsIntlEn } from './terms-intl-en';
+import { brandTexts } from '@/lib/brand-text';
 
 export type LegalDocKind = 'privacy' | 'terms';
 
@@ -69,7 +70,7 @@ function getBaseLegalDoc(kind: LegalDocKind, base: 'zh' | 'en'): LegalDocument {
  * Lookup chain:
  *   `<doc>-<slug>` (or `<doc>-intl-<slug>` on intl site) -> (`zh-hant` -> `zh`) -> `en`
  */
-export async function loadLegalDoc(
+async function findLegalDoc(
     kind: LegalDocKind,
     lang: Locale
 ): Promise<{ doc: LegalDocument; referenceNotice?: string }> {
@@ -104,4 +105,10 @@ export async function loadLegalDoc(
         doc: getBaseLegalDoc(kind, fallbackBase),
         referenceNotice: LEGAL_REFERENCE_NOTICE[lang],
     };
+}
+
+/** The text of this site and language, with the brand's names filled in. */
+export async function loadLegalDoc(kind: LegalDocKind, lang: Locale): Promise<{ doc: LegalDocument; referenceNotice?: string }> {
+    const found = await findLegalDoc(kind, lang);
+    return { ...found, doc: brandTexts(found.doc, lang) };
 }

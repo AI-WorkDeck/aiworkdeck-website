@@ -19,6 +19,7 @@ import { getDb } from '@/lib/db';
 import { toBaseLocale } from '@/i18n-config';
 import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
 import { SITE_SAAS_PRICING } from '@/lib/saas-pricing';
+import { brandName } from '@/lib/brand';
 
 const VALID_KINDS: OrderKind[] = ['recharge', 'purchase', 'support', 'subscription'];
 const ANON_SUPPORT_MAX_CENTS = 50000; // 匿名打赏上限 500 本站货币单位；登录用户打赏不设上限（dev-board#761）
@@ -36,7 +37,7 @@ export async function POST(request: NextRequest) {
     // 桌面端充值不带 description：缺省文案按类型给，充值不能显示成打赏（dev-board#1951）。
     let description: string = body.description ?? (kind === 'recharge'
       ? t('钱包充值', 'Wallet top-up')
-      : t('支持 AI WorkDeck', 'Support AI WorkDeck'));
+      : t(`支持 ${brandName('zh')}`, `Support ${brandName('en')}`));
     const idempotencyKey: string | null =
       typeof body.idempotencyKey === 'string' &&
       body.idempotencyKey.length > 0 &&

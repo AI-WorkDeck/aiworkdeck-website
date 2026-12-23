@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/sessions';
 import { sendNotifyMail } from '@/lib/mail-notify';
 import { siteConfig } from '@/lib/site-config';
+import { brandName } from '@/lib/brand';
 
 /**
  * 移动端「把下载链接发到我的邮箱」（dev-board#304）。
@@ -27,10 +28,10 @@ export async function POST() {
     const url = `${siteConfig.origin}/${siteConfig.defaultLocale}/start`;
     const ok = await sendNotifyMail({
         to: user.email,
-        subject: 'AI WorkDeck 桌面端下载链接 / Your AI WorkDeck download link',
+        subject: `${brandName('zh')} 桌面端下载链接 / Your ${brandName('en')} download link`,
         text:
-            `在电脑浏览器打开下面的链接，登录后即可下载安装 AI WorkDeck 桌面端：\n${url}\n\n` +
-            `Open the link below in your desktop browser and sign in to download AI WorkDeck:\n${url}\n`,
+            `在电脑浏览器打开下面的链接，登录后即可下载安装 ${brandName('zh')} 桌面端：\n${url}\n\n` +
+            `Open the link below in your desktop browser and sign in to download ${brandName('en')}:\n${url}\n`,
     });
     if (ok) lastSent.set(user.id, Date.now());
     return NextResponse.json({ ok });

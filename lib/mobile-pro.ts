@@ -5,7 +5,7 @@ import { siteConfig } from './site-config';
 import { wxpayAppAdapter } from './payments/wxpay-app-adapter';
 
 /**
- * Personal Pro on the Android mainland app (com.aiworkdeck.mobile.cn), paid with WeChat APP pay (POLISH M3, plan C).
+ * Personal Pro on the Android mainland app, paid with WeChat APP pay (POLISH M3, plan C).
  *
  * The same one-time product as the website (lib/pro-products.ts: ¥149 / 30 days, first 3 months ¥9.9), the same order
  * kind ('subscription') and the same fulfilment (settleOrderPaid → fulfillProPayment); only the channel is wxpay-app.

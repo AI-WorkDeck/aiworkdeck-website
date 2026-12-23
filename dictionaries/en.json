@@ -61,7 +61,7 @@
       "paper": "Paper",
       "plum": "Plum"
     },
-    "eyebrow": "AI WorkDeck Creator Certificate",
+    "eyebrow": "[[brand]] Creator Certificate",
     "title": "Creator Certificate",
     "awardedTo": "Awarded to {name}",
     "download": "Download certificate",
@@ -69,7 +69,7 @@
     "viewProfile": "View creator profile"
   },
   "common": {
-    "productName": "AI WorkDeck",
+    "productName": "[[brand]]",
     "productTagline": "The lawyer's IDE: case files, drafting and AI in one window.",
     "webWorkbench": {
       "download": "Download desktop app"
@@ -79,12 +79,12 @@
       "close": "”"
     },
     "seo": {
-      "homeTitle": "AI WorkDeck — Legal AI Workspace & IDE for Lawyers (Windows / macOS)",
-      "homeDescription": "AI WorkDeck is an open-source, local-first legal AI workspace for lawyers and document-heavy teams: an Office-grade editor with tracked changes, AI drafting with citation checks, Word/WPS add-ins and a plugin marketplace."
+      "homeTitle": "[[brand]] — Legal AI Workspace & IDE for Lawyers (Windows / macOS)",
+      "homeDescription": "[[brand]] is an open-source, local-first legal AI workspace for lawyers and document-heavy teams: an Office-grade editor with tracked changes, AI drafting with citation checks, Word/WPS add-ins and a plugin marketplace."
     },
     "nav": {
       "videos": "Videos",
-      "starAria": "Star AI WorkDeck on GitHub",
+      "starAria": "Star [[brand]] on GitHub",
       "product": "Product",
       "articles": "Articles",
       "pricing": "Pricing",
@@ -102,7 +102,7 @@
       "communityEdition": "Community Edition",
       "faq": "FAQ",
       "deployment": "Deployment",
-      "homeAria": "AI WorkDeck home",
+      "homeAria": "[[brand]] home",
       "mainNavAria": "Main navigation",
       "explore": "Explore",
       "closeNavAria": "Close navigation menu",
@@ -112,7 +112,7 @@
       "signInAccount": "Sign in to your account"
     },
     "hero": {
-      "title": "AI WorkDeck",
+      "title": "[[brand]]",
       "subtitle": "The AI workspace for lawyers and document professionals.",
       "lead": "Write, read, research, file. All in one deck.",
       "description": "Document editing, AI drafting, citation checking and a plugin ecosystem — gathered onto a single desk. Local-first: your files never leave the machine.",
@@ -233,11 +233,11 @@
       "oem": {
         "title": "OEM & Redistribution License",
         "price": "From {price} / year",
-        "desc": "Embed the AI WorkDeck core in your product and serve your own customers",
+        "desc": "Embed the [[brand]] core in your product and serve your own customers",
         "perk1": "Redistribution rights for legal-tech companies and integrators",
         "perk2": "Minimum annual fee plus a share of related revenue, structure discussed individually",
         "perk3": "No AGPL obligations for your end customers",
-        "perk4": "Optional branding and certification program (\"Powered by AI WorkDeck\")",
+        "perk4": "Optional branding and certification program (\"Powered by [[brand]]\")",
         "cta": "Contact Sales",
         "mailSubject": "OEM License Inquiry"
       },
@@ -270,7 +270,7 @@
       },
       "founding": {
         "title": "Founding Customer Program",
-        "body": "The first 3 commercial-license customers get 50% off the first year plus priority input on the product roadmap; in return, AI WorkDeck may name your organization and use your case study on our website and materials. Remaining slots are as posted on this page.",
+        "body": "The first 3 commercial-license customers get 50% off the first year plus priority input on the product roadmap; in return, [[brand]] may name your organization and use your case study on our website and materials. Remaining slots are as posted on this page.",
         "cta": "Become a Founding Customer",
         "mailSubject": "Founding Customer Program"
       },
@@ -301,7 +301,7 @@
       "terms": "Terms of Service",
       "privacy": "Privacy Policy",
       "more": "More",
-      "copyright": "© {year} AI WorkDeck. All rights reserved.",
+      "copyright": "© {year} [[brand]]. All rights reserved.",
       "updates": "Updates",
       "featureRequest": "Request a feature",
       "start": "Get started",
@@ -338,7 +338,7 @@
   },
   "articlesPage": {
     "title": "How we use it on real cases: WeChat write-ups",
-    "metaDescription": "Product walkthroughs and notes AI WorkDeck publishes on WeChat: litigation, due diligence and other real-matter desktop workflows.",
+    "metaDescription": "Product walkthroughs and notes [[brand]] publishes on WeChat: litigation, due diligence and other real-matter desktop workflows.",
     "eyebrow": "ARTICLES · WECHAT",
     "subtitle": "Product walkthroughs and notes we publish on our WeChat Official Account.",
     "readOnWechat": "Read on WeChat",
@@ -346,9 +346,9 @@
   },
   "skillsPage": {
     "detailMetaTitle": "{name} — Legal AI Skill",
-    "detailMetaSuffix": "A ready-to-run Skill for lawyers inside AI WorkDeck, the open-source legal AI workspace for Windows and macOS.",
+    "detailMetaSuffix": "A ready-to-run Skill for lawyers inside [[brand]], the open-source legal AI workspace for Windows and macOS.",
     "profileMetaTitle": "{name} · Contributor",
-    "profileMetaDescription": "Skills, plugins and community posts published by {name} on AI WorkDeck — the open-source legal AI workspace for lawyers and document-heavy teams.",
+    "profileMetaDescription": "Skills, plugins and community posts published by {name} on [[brand]] — the open-source legal AI workspace for lawyers and document-heavy teams.",
     "comments": {
       "title": "Discussion",
       "placeholder": "Be kind. Threaded replies supported. Comments show your public identity.",
@@ -373,8 +373,8 @@
       }
     },
     "founderChip": "Founding Contributor No.{n}",
-    "heroCta": "Use AI WorkDeck with them",
-    "ctaBannerTitle": "Start using AI WorkDeck with {name}",
+    "heroCta": "Use [[brand]] with them",
+    "ctaBannerTitle": "Start using [[brand]] with {name}",
     "ctaBannerDesc": "The AI-native workdesk for legal and document-heavy work. Documents never leave your machine.",
     "resume": {
       "heroEduHint": "Add education in “Edit profile” to display schools and degrees here",
@@ -430,7 +430,7 @@
       "contactPublicNote": "Contact details are shown publicly on your profile so visitors can reach you. Leave blank to hide."
     },
     "badgesTitle": "Honours",
-    "certBannerTitle": "This certificate belongs to an AI WorkDeck Skill creator.",
+    "certBannerTitle": "This certificate belongs to an [[brand]] Skill creator.",
     "certBannerDesc": "Browse their works — you can turn your own expertise into a Skill too.",
     "certBannerCta": "Publish my Skill",
     "certBannerQuiz": "Or find out which legal mind you are",
@@ -458,7 +458,7 @@
     "copied": "Copied",
     "installTitle": "Install on desktop",
     "installSteps": [
-      "Open AI WorkDeck desktop and go to Plugin Marketplace",
+      "Open [[brand]] desktop and go to Plugin Marketplace",
       "Search for this skill by name",
       "Click Install, then type a trigger keyword in chat to activate"
     ],
@@ -519,12 +519,12 @@
   },
   "pluginsPage": {
     "title": "Plugins",
-    "metaDescription": "Signed plugins for AI WorkDeck: Word and WPS add-ins, OCR, transcription and due-diligence tools, each version reviewed and signed before lawyers install it.",
-    "intro": "Plugins bring new tools and interfaces to AI WorkDeck. Unlike Skills, plugins contain executable code, so every version is manually reviewed and signed by the platform, and the client verifies the signature on install.",
+    "metaDescription": "Signed plugins for [[brand]]: Word and WPS add-ins, OCR, transcription and due-diligence tools, each version reviewed and signed before lawyers install it.",
+    "intro": "Plugins bring new tools and interfaces to [[brand]]. Unlike Skills, plugins contain executable code, so every version is manually reviewed and signed by the platform, and the client verifies the signature on install.",
     "develop": "Develop a Plugin",
     "submit": "Submit a Plugin",
     "officialTitle": "Official Plugins",
-    "officialTag": "Built and signed by AI WorkDeck",
+    "officialTag": "Built and signed by [[brand]]",
     "officialIntro": "Plugins we build and maintain. Most ship with the desktop app and live in the left sidebar; all of them update automatically through the Marketplace. Third-party plugins can reach the same depth.",
     "featureTitle": "Feature Unlocks",
     "featureTag": "Buy once, valid on your account for good",
@@ -547,7 +547,7 @@
     "footNote": "Plugins run in the same process as the host app, with the same permissions. Make sure you trust the source before installing — the permission tags above are the author’s own declaration; review cross-checks them, but they are not a runtime restriction.",
     "detail": {
       "installTitle": "How to install",
-      "installBody": "In the AI WorkDeck desktop app, open Marketplace and search for “{name}”.",
+      "installBody": "In the [[brand]] desktop app, open Marketplace and search for “{name}”.",
       "permissionsTitle": "Permissions",
       "chinaOnly": "Mainland China accounts only",
       "chineseOnly": "Chinese only"
@@ -569,10 +569,10 @@
   },
   "developPage": {
     "metaTitle": "Plugin Development Guide",
-    "metaDescription": "How to build a plugin for AI WorkDeck: from a minimal working example to publishing.",
+    "metaDescription": "How to build a plugin for [[brand]]: from a minimal working example to publishing.",
     "eyebrow": "Plugin Development",
     "title": "Write a plugin",
-    "intro": "Plugins add new tools to AI WorkDeck so the AI can call your code from a conversation. This guide starts with a minimal working example and ends with submitting for review.",
+    "intro": "Plugins add new tools to [[brand]] so the AI can call your code from a conversation. This guide starts with a minimal working example and ends with submitting for review.",
     "downloadTemplate": "Download template project",
     "goSubmit": "Go submit a plugin",
     "copy": "Copy",
@@ -619,7 +619,7 @@
     "s2P7": "Note the zip contains the files themselves — don’t nest an extra directory. Unzipping should reveal manifest.json directly, not a folder.",
     "s3Title": "Try it on your own machine before submitting",
     "s3P1a": "No need to wait for review. Copy the entire ",
-    "s3P1b": " directory into your local plugin folder and restart AI WorkDeck:",
+    "s3P1b": " directory into your local plugin folder and restart [[brand]]:",
     "s3P2": "Your plugin should appear under Plugin Marketplace → Installed. Enable it, then ask something in a conversation that should use your tool and see whether the AI calls it. If it doesn’t, the @Tool description most likely fails to explain when to use it.",
     "s4Title": "What each manifest.json field means",
     "s4ThField": "Field",
@@ -708,7 +708,7 @@
     "s8P3": "Errors arrive as rejected promises with err.code: permission_denied when the manifest does not declare what the call needs, unknown_method when the host does not recognize it. files.read caps text at 5 MB (truncated becomes true), and storage caps each plugin at 64 KB total.",
     "s8ThemeTitle": "Theme channel (v2.6)",
     "s8ThemeLead": "The handshake context now carries theme ('light'|'dark') and themeTokens (a table of --awd-* CSS variables); the host also pushes { type: 'theme', theme, tokens } on every later switch. The SDK applies it automatically — setting data-theme, toggling the awd-theme-light/awd-theme-dark class, and writing each token as a CSS custom property — so plugin CSS can just use var(--awd-surface) with zero JS. For script-driven behavior, use awd.theme.get() to read the current value and awd.theme.onChange(cb) to subscribe. The host simulator has a light/dark toggle button in its header, so you can test both themes without installing the desktop app.",
-    "s8SimLead": "The template also ships a host simulator, dev/host-simulator.html: it impersonates the desktop host, performs the handshake, serves every method with fake data, and logs each bridge message. Run a local static server and you can develop in a browser without installing AI WorkDeck.",
+    "s8SimLead": "The template also ships a host simulator, dev/host-simulator.html: it impersonates the desktop host, performs the handshake, serves every method with fake data, and logs each bridge message. Run a local static server and you can develop in a browser without installing [[brand]].",
     "s8SimNote": "Opening it directly over file:// usually shows a blank frame — browsers refuse to load sandboxed child documents from file://. The server must not rewrite URLs either: npx serve enables clean URLs by default, redirecting /web/index.html to /web so the relative SDK reference 404s.",
     "s8Download": "Download Web plugin template",
     "ctaTitle": "Ready to go",
@@ -723,7 +723,7 @@
     "loginRequired": "Sign in to submit a plugin",
     "goLogin": "Sign in",
     "title": "Submit a plugin",
-    "intro": "Plugins add tools and standalone panels to AI WorkDeck. Every version goes through human review and a static scan; approved packages are signed by the platform and verified by the desktop app on install.",
+    "intro": "Plugins add tools and standalone panels to [[brand]]. Every version goes through human review and a static scan; approved packages are signed by the platform and verified by the desktop app on install.",
     "warnTitle": "Plugins are executable code — review is far stricter than for Skills.",
     "warnBodyA": "A plugin runs in the same process as the desktop host with equal privileges, so every version is reviewed by hand. Make sure the manifest’s ",
     "warnBodyB": " honestly reflects what the code actually does — we run a static scan and cross-check it against the declaration; mismatches are rejected outright.",
@@ -782,6 +782,7 @@
     "developerNoticeLink": "Developer center",
     "attributionNotice": "When your plugin is approved, your public display name and author profile will appear on its marketplace page and in the contributor directory.",
     "submissionRegionNotice": "The international site only mirrors reviewed plugins and does not accept local submissions. Submit through the China site; accounts are separate, so sign in when prompted.",
+    "submissionNotOffered": "This site shows reviewed plugins and does not accept submissions.",
     "submissionRegionLink": "Submit on the China site"
   },
   "packSubmitPage": {
@@ -1034,7 +1035,7 @@
       "invalid_code": "Incorrect or expired code",
       "sms_not_configured": "SMS is unavailable on this site right now, please retry shortly",
       "sms_not_supported_on_site": "This site does not support mobile numbers, please use email",
-      "phone_binding_required": "This account has no linked mobile number and the deadline has passed. Please email hi@aiworkdeck.com",
+      "phone_binding_required": "This account has no linked mobile number and the deadline has passed. Please email [[support.main]]",
       "register_use_phone": "Please create an account with a mobile number and SMS code",
       "mail_send_failed": "Email delivery failed. Please retry shortly.",
       "mail_not_configured": "Email codes are unavailable on this site right now, please sign in with your password",
@@ -1336,7 +1337,7 @@
     },
     "groupTeam": "Team",
     "teamTitle": "My Team",
-    "teamNoTeamDesc": "Set up a team to work alongside colleagues and see how the team uses AI WorkDeck here. Teams can also join a firm, where the head team sees firm-wide numbers.",
+    "teamNoTeamDesc": "Set up a team to work alongside colleagues and see how the team uses [[brand]] here. Teams can also join a firm, where the head team sees firm-wide numbers.",
     "teamPhoneRequiredHint": "Bind a phone number before you can create or join a team",
     "teamEmailRequiredHint": "Add an email address before you can create or join a team",
     "teamCreateTitle": "Create a team",
@@ -1488,11 +1489,11 @@
     "developerCenterDesc": "Free open-source work needs no verification. Apply as a verified developer to price plugins or packs and see your earnings in Credits.",
     "developerCenterCta": "Open developer center",
     "siteNotice": {
-      "summaryCn": "You're on the mainland China site (aiworkdeck.com). Accounts and balances here are separate from the international site (workdeck.ai).",
-      "summaryIntl": "You're on the international site. Accounts and balances here are separate from the mainland China site (aiworkdeck.com).",
+      "summaryCn": "You're on the mainland China site ([[web.cn]]). Accounts and balances here are separate from the international site ([[web.intl]]).",
+      "summaryIntl": "You're on the international site. Accounts and balances here are separate from the mainland China site ([[web.cn]]).",
       "ariaLabel": "Site notice",
       "detailsToggle": "Details",
-      "detail1": "The international site (workdeck.ai) and US site (aiworkdeck.us) share one overseas account and balance system. The mainland China site (aiworkdeck.com) runs on a separate account system and database.",
+      "detail1": "The international site ([[web.intl]]) and US site ([[web.us]]) share one overseas account and balance system. The mainland China site ([[web.cn]]) runs on a separate account system and database.",
       "detail2": "Connect the desktop app to the site where you registered and topped up. Switching the website language does not move your account, balance or local projects."
     },
     "circleFirmBadge": "Circle Alliance Firm",
@@ -1527,7 +1528,8 @@
       "fetchedAt": "Updated {time}"
     },
     "rechargeProTip": "Tip: Personal Pro is {intro}/mo right now (regularly {monthly}/mo) and includes {monthlyCredits} Credits per 30 days, 3GB cloud storage, and unlimited clipboard.",
-    "rechargeProTipCta": "Get Personal Pro for ¥9.9 instead ->"
+    "rechargeProTipCta": "Get Personal Pro for ¥9.9 instead ->",
+    "dangerFactOneSite": "Skills, plugins and features you have bought cannot be recovered."
   },
   "purchase": {
     "buy": "Buy",
@@ -1560,7 +1562,7 @@
     "confirmationPending": "Payment has not been confirmed yet. If you have paid, check again; please do not pay twice.",
     "canceled": "Checkout was canceled. No donation has been confirmed.",
     "recheck": "Check payment again",
-    "title": "Support AI WorkDeck",
+    "title": "Support [[brand]]",
     "titleSuccess": "Thank you for your support!",
     "motto": "Your support keeps us improving",
     "amountLabel": "Amount",
@@ -1570,7 +1572,7 @@
       "USD": "USD"
     },
     "invalidAmount": "Enter at least {min}, with up to two decimal places",
-    "orderDescription": "Support AI WorkDeck",
+    "orderDescription": "Support [[brand]]",
     "creating": "Creating order…",
     "submit": "Support now",
     "scanTitle": "Scan with WeChat to pay",
@@ -1590,7 +1592,7 @@
   "featureRequestPage": {
     "floatLabel": "Request a feature",
     "title": "Request a Feature",
-    "subtitle": "Tell us what you want AI WorkDeck to do for you",
+    "subtitle": "Tell us what you want [[brand]] to do for you",
     "intro": "Describe a problem you want the product to solve or a feature you wish existed. Every submission goes straight into our triage queue and is read by the maintainers; if you leave contact details, we will reach out when it is adopted or needs clarification.",
     "fields": {
       "text": "What do you need? (required)",
@@ -1602,7 +1604,7 @@
     "submit": "Submit",
     "submitting": "Submitting…",
     "successTitle": "Request received",
-    "successBody": "It is now in our triage queue and will be read by the maintainers. Thank you for helping make AI WorkDeck better.",
+    "successBody": "It is now in our triage queue and will be read by the maintainers. Thank you for helping make [[brand]] better.",
     "submitAnother": "Submit another",
     "privacyNote": "See how submissions are handled in our",
     "privacyLink": "privacy policy",
@@ -1616,13 +1618,13 @@
   },
   "updatesPage": {
     "title": "Versioning & Updates",
-    "metaDescription": "Release notes for the AI WorkDeck desktop app: what each version changes for legal drafting, plugins and add-ins, and how minor and major updates reach lawyers.",
+    "metaDescription": "Release notes for the [[brand]] desktop app: what each version changes for legal drafting, plugins and add-ins, and how minor and major updates reach lawyers.",
     "eyebrow": "Releases",
     "heroLatest": "Latest: v{version} · released {date}",
     "subtitle": "Minor versions update in-app; major versions ship as full installers",
     "scheme": {
       "title": "Version numbering",
-      "body": "AI WorkDeck versions read 0.X.Y: the second digit X is the major version, the third digit Y is the minor version. The two update differently.",
+      "body": "[[brand]] versions read 0.X.Y: the second digit X is the major version, the third digit Y is the minor version. The two update differently.",
       "majorHint": "X changes = major release (e.g. 0.11 to 0.12): download the full installer from this site and install over the old version.",
       "minorHint": "Y changes = minor release (e.g. 0.11.1 to 0.11.2): applied automatically inside the app - no installer download needed."
     },
@@ -1652,7 +1654,7 @@
     "release0870": {
       "headline": "Unified operator and legal information",
       "items": [
-        "AI WorkDeck’s operator and copyright holder is BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED.",
+        "[[brand]]’s operator and copyright holder is [[company]].",
         "About, copyright and legal information across the desktop app, website and Office/WPS add-ins now identify the same company.",
         "This release uses a new full installer. After installation, the About page shows the updated company information."
       ]
@@ -1717,7 +1719,7 @@
     "release0950": {
       "headline": "Word files that stay the same in Word, a new green look, and clearer AI replies",
       "items": [
-        "Word files keep their look: a Word file you save in AI WorkDeck looks the same when you open it in Word again. Text size, spacing and fonts no longer change on the first save, and the file's editing restrictions and password are kept exactly as they were. Chinese Word files that set no fonts of their own show the way Chinese Windows Word shows them, and on computers without SimSun, Chinese documents set in SimSun, SimHei or Microsoft YaHei no longer run to many more pages than in Word.",
+        "Word files keep their look: a Word file you save in [[brand]] looks the same when you open it in Word again. Text size, spacing and fonts no longer change on the first save, and the file's editing restrictions and password are kept exactly as they were. Chinese Word files that set no fonts of their own show the way Chinese Windows Word shows them, and on computers without SimSun, Chinese documents set in SimSun, SimHei or Microsoft YaHei no longer run to many more pages than in Word.",
         "Word editing: in the “Final” view, undoing a delete or a paste across several paragraphs no longer damages the document or freezes the editor. Typing, pasting or deleting over several selected table cells clears them all and puts the new text in the first cell, as Word does. When an edit cannot be applied, whether you or the AI made it, one clear message says so. Word documents no longer open in a grey frame for a moment.",
         "PowerPoint: after you add a slide, Move Up and Move to Last work on the first click. A new slide gets a proper Title and Content layout, with the title above the text at the template's sizes, and layout names show in your language.",
         "AI: replies talk about the result, not the AI's internal steps, and the closing note is written in the language of your request. The AI says a document was saved only after the save has actually finished. If the AI service fails before it answers, the reason stays in the chat after you restart the app. With your own OpenRouter key, a single dropped connection no longer leaves document analysis, tags or titles unfinished.",
@@ -1732,10 +1734,10 @@
         "Known issue: After deleting at the edge of commented text and then undoing, the comment may no longer cover its original text. The comment itself is kept. A fix comes with the next engine update.",
         "Known issue: Commented text is not yet highlighted in the document; comment cards show as usual. Highlighting comes with the next engine update.",
         "Known issue: In dark mode, the Word ruler, Excel row and column headers and the scrollbars still use the old warm brown. They switch to the new colours with the next engine update.",
-        "Known issue: Word documents with editing restrictions (read only, comments only, tracked changes only, filling in forms) open in AI WorkDeck as fully editable, with no warning. The restriction itself is kept when you save. For such files, save a copy first or make changes in Word. Fix planned for a later update.",
+        "Known issue: Word documents with editing restrictions (read only, comments only, tracked changes only, filling in forms) open in [[brand]] as fully editable, with no warning. The restriction itself is kept when you save. For such files, save a copy first or make changes in Word. Fix planned for a later update.",
         "Known issue: When the app language is English, the closing note the AI writes in the chat can occasionally come back in Chinese (mostly when it drafts a Chinese document). The document itself is not affected. Fix planned for 0.96.0.",
         "Known issue: On Windows PCs with SimSun, some Word files without their own styles can show more pages than in Word. The text and formatting are unchanged. We will check and correct this in a later update.",
-        "Known issue: To protect your local data, the app's local service now accepts requests only from AI WorkDeck itself, authorised Office/WPS add-ins and MCP connections. Other local tools (for example a git clone against the local address) are refused. Guidance and a way to authorise them will come in a later update.",
+        "Known issue: To protect your local data, the app's local service now accepts requests only from [[brand]] itself, authorised Office/WPS add-ins and MCP connections. Other local tools (for example a git clone against the local address) are refused. Guidance and a way to authorise them will come in a later update.",
         "Known issue: in the “Revisions in balloons” view, undoing the deletion of a selection that spans paragraphs and holds another reviewer's tracked changes can damage the document; make such edits in “Inline markup”.",
         "0.95.0 on Windows: we tested the installed app by hand on a Windows 11 PC: updating from 0.94.4, editing Word, Excel, PowerPoint and PDF files, and Chinese text display. The automated build and upgrade checks passed. The Word and WPS add-in panels were not tested inside Word or WPS."
       ]
@@ -1785,7 +1787,7 @@
         "Signature pages in bulk: ask the AI to fill one template for every signatory and every document. 10 shareholders × 10 documents gives 100 signature pages in one go, each with the right signature block for an individual, a company or a partnership. You get one combined file with each page starting on a new sheet, or one file per page; if a detail is missing or a file name is invalid, nothing is generated and each problem is listed.",
         "Recordings and meetings: turn on \"Auto-transcribe recordings into interview records\" in a project's meeting recording panel, and new recordings (audio sent from your phone and recordings finished on the computer) are transcribed and drafted into \"Interview Record-title.docx\" in the recordings folder. You are told the costs before it starts (platform transcription deducts Credits by recording length; drafting the record uses AI credits), and anything that doesn't finish is reported in the message center. With auto-sync on, Tencent Meeting minutes are archived in the background even with the panel closed, and action items from the smart minutes become project tasks. Requires the Voice plugin 1.0.10 and the Tencent Meeting plugin 1.1.5.",
         "Activity Log is on by default: time spent in files and web pages is logged per project, ready to import as time entries at month end, and the log stays on this computer. The first time you open a project, you are told once how to turn it off: click Activity Log on the top bar (in the ⋯ menu on narrow windows). If you had turned it off before, it stays off after the update.",
-        "Also: a submission made offline is shown as waiting everywhere on the case page and goes through by itself once you're back online; a case library run by your firm takes large files and recordings without asking for AI WorkDeck cloud backup; the project group assistant can read the case files every group member may read, and lists the ones it read at the end of its reply (once our servers are updated); when you're signed in, the model menu no longer asks you to sign in, and offers Retry if loading fails; an update check that fails on the network retries within minutes; in non-Chinese interfaces the Marketplace shows English names for skills and plugins, and a plugin version this app is too old for tells you to update the app first; and the local service starts faster on Windows and Mac."
+        "Also: a submission made offline is shown as waiting everywhere on the case page and goes through by itself once you're back online; a case library run by your firm takes large files and recordings without asking for [[brand]] cloud backup; the project group assistant can read the case files every group member may read, and lists the ones it read at the end of its reply (once our servers are updated); when you're signed in, the model menu no longer asks you to sign in, and offers Retry if loading fails; an update check that fails on the network retries within minutes; in non-Chinese interfaces the Marketplace shows English names for skills and plugins, and a plugin version this app is too old for tells you to update the app first; and the local service starts faster on Windows and Mac."
       ]
     },
     "release0910": {
@@ -1807,7 +1809,7 @@
         "A start-up screen with a progress bar appears about half a second after you open the app. Progress is estimated from how long this computer took to start last time, so you no longer wait at a blank screen for local services.",
         "Comparing versions of a long contract with large rewritten passages is about 10 times faster: a 4,000-paragraph document with half of it rewritten now takes about 1.3 seconds instead of about 15, with exactly the same result.",
         "The Traditional Chinese interface now uses Taiwan vocabulary, including the official plugins.",
-        "On the international site (workdeck.ai), sign-in and Settings no longer show the mainland-China separate consent for cross-border personal data, and the email-only site no longer asks for a phone number. The mainland-China site is unchanged."
+        "On the international site ([[web.intl]]), sign-in and Settings no longer show the mainland-China separate consent for cross-border personal data, and the email-only site no longer asks for a phone number. The mainland-China site is unchanged."
       ]
     },
     "release0890": {
@@ -1824,7 +1826,7 @@
         "Settings now links to a public directory recognizing app, Skill and plugin contributors.",
         "Plugin network connections and quick-action replies are more reliable.",
         "Opening nested folders with files not yet downloaded from iCloud no longer hangs during version initialization; the initial version is created once the files are available locally.",
-        "Plugins that work across projects can now open and edit Word files in the project you have open, in AI WorkDeck's own editor.",
+        "Plugins that work across projects can now open and edit Word files in the project you have open, in [[brand]]'s own editor.",
         "Listed prices for GLM-5.2 and Kimi K3.1 Pro now match the provider's current rates."
       ]
     }
@@ -1844,18 +1846,18 @@
       "details": "Version {version} · {size} MB",
       "checksum": "View file checksum",
       "desktopHint": "On a computer?",
-      "desktopLink": "Download AI WorkDeck for Windows or macOS →"
+      "desktopLink": "Download [[brand]] for Windows or macOS →"
     },
     "mobile": {
       "loggedOutHint": "Verify your phone number or email and create a password, then sign in to the desktop or mobile app with an account from the same region.",
-      "wxTitle": "Open the AI WorkDeck mini program",
+      "wxTitle": "Open the [[brand]] mini program",
       "wxDesc": "Open registration from the mini program, verify your phone number and create a password. Then sign in with your phone and password, and send photos or voice notes to your desktop projects.",
       "wxButton": "Open mini program",
       "wxOpening": "Opening the mini program",
       "wxFailed": "Couldn't open the mini program. Verify your contact details and create a password below.",
       "wxOr": "Or verify your contact and create a password below",
       "readyTitle": "Account ready",
-      "readyDesc": "AI WorkDeck installs on your computer. Open the address below in your desktop browser and sign in to download.",
+      "readyDesc": "[[brand]] installs on your computer. Open the address below in your desktop browser and sign in to download.",
       "desktopStep": "Open on your desktop browser",
       "copyLink": "Copy download link",
       "copied": "Copied",
@@ -1868,11 +1870,11 @@
     },
     "eyebrow": "Get started",
     "title": "Get started in two steps",
-    "lead": "AI WorkDeck runs on your own computer, and your documents stay there unless you ask the AI to work on them. After installing, sign in from inside the app. New here? You can create your account in the same dialog.",
-    "mobileSubtitle": "Create your account here, then install AI WorkDeck on your computer to get started.",
+    "lead": "[[brand]] runs on your own computer, and your documents stay there unless you ask the AI to work on them. After installing, sign in from inside the app. New here? You can create your account in the same dialog.",
+    "mobileSubtitle": "Create your account here, then install [[brand]] on your computer to get started.",
     "siteChoice": {
       "title": "First, pick the right site",
-      "desc": "AI WorkDeck has two separate account systems: mainland China (aiworkdeck.com) and international (workdeck.ai and aiworkdeck.us). The software is identical, but accounts, Credits and purchases are not shared between them, and an account can't be moved later.",
+      "desc": "[[brand]] has two separate account systems: mainland China ([[web.cn]]) and international ([[web.intl]] and [[web.us]]). The software is identical, but accounts, Credits and purchases are not shared between them, and an account can't be moved later.",
       "ariaLabel": "Region and accounts",
       "editionPrefix": "Community Edition",
       "regionIntl": "International",
@@ -1881,7 +1883,7 @@
       "whichSiteQuestion": "Which site should I use?",
       "cnSiteDesc": "Mainland China; CNY and WeChat Pay.",
       "intlSiteDesc": "International users outside the US; USD and card payments.",
-      "usSiteDesc": "US users; shares international accounts, balances and purchases with workdeck.ai.",
+      "usSiteDesc": "US users; shares international accounts, balances and purchases with [[web.intl]].",
       "domainLoginNote": "Browser sign-in is stored separately on each international domain. Switching domains may require signing in again.",
       "continueSetupMainland": "Continue setup on the Mainland China site",
       "continueSetupIntl": "Continue setup on the International site",
@@ -1927,7 +1929,7 @@
         "openSourcePricing": "pricing page",
         "bilingualNote": "One installer covers every interface language. After installing, switch under Settings › Language; the interface, document editor and AI replies all follow. There is no separate English download.",
         "addinTitle": "Office / WPS add-in (optional)",
-        "addinDesc": "To use AI WorkDeck inside Word, Excel, or PowerPoint, install the task pane add-in: download the installer, run it, and restart Office — an \"Open AI WorkDeck\" button appears on the Home tab. For WPS Office there is nothing to download: open the one-click install page, click Install, and restart WPS (Writer, Spreadsheets, and Presentation on Windows and Linux). It connects to the official cloud by default (sign in with your phone number or email), or point it at your local desktop application or a firm server in the add-in settings.",
+        "addinDesc": "To use [[brand]] inside Word, Excel, or PowerPoint, install the task pane add-in: download the installer, run it, and restart Office — an \"Open [[brand]]\" button appears on the Home tab. For WPS Office there is nothing to download: open the one-click install page, click Install, and restart WPS (Writer, Spreadsheets, and Presentation on Windows and Linux). It connects to the official cloud by default (sign in with your phone number or email), or point it at your local desktop application or a firm server in the add-in settings.",
         "addinMac": "macOS installer (.dmg)",
         "addinWin": "Windows installer (.exe)",
         "addinWps": "WPS one-click install",
@@ -1935,8 +1937,8 @@
       },
       "login": {
         "title": "Open the desktop app and sign in",
-        "descPhone": "Open AI WorkDeck and the sign-in screen appears first. Sign in with your phone number and password. New here? Choose “No password yet? Set one up”, verify your number and set a password.",
-        "descEmail": "Open AI WorkDeck and the sign-in screen appears first. Sign in with your email and password. New here? Choose “No password yet? Set one up”, verify your email and set a password.",
+        "descPhone": "Open [[brand]] and the sign-in screen appears first. Sign in with your phone number and password. New here? Choose “No password yet? Set one up”, verify your number and set a password.",
+        "descEmail": "Open [[brand]] and the sign-in screen appears first. Sign in with your email and password. New here? Choose “No password yet? Set one up”, verify your email and set a password.",
         "mockSubtitle": "The AI workbench for legal professionals",
         "phonePlaceholder": "Phone number",
         "emailPlaceholder": "Email address",
@@ -1963,7 +1965,7 @@
   },
   "membership": {
     "metaTitle": "Membership Tiers",
-    "metaDescription": "AI WorkDeck membership tiers follow the legal career ladder: top-ups and usage earn growth points that unlock larger credit bonuses and perks for lawyers.",
+    "metaDescription": "[[brand]] membership tiers follow the legal career ladder: top-ups and usage earn growth points that unlock larger credit bonuses and perks for lawyers.",
     "eyebrow": "Membership",
     "title": "Top up more, use more, and higher tiers earn bigger bonuses.",
     "subtitle": "Top up 1 {unit} = 10 growth points; spend 1 {unit} = 5 growth points. Across seven tiers, each has a badge and the top-up bonus rises with the tier.",
@@ -1996,7 +1998,7 @@
   "communityPage": {
     "eyebrow": "Community",
     "title": "Community",
-    "metaDescription": "AI WorkDeck community for legal professionals: blogs, discussions and a chatroom.",
+    "metaDescription": "[[brand]] community for legal professionals: blogs, discussions and a chatroom.",
     "heroTitle": "Talk with other lawyers about using AI on real cases.",
     "heroSubtitle": "Long posts, discussions and a chatroom, all started by practitioners.",
     "githubCta": "GitHub Discussions ↗",
@@ -2061,7 +2063,7 @@
     },
     "chat": {
       "title": "Chatroom",
-      "metaDescription": "The AI WorkDeck chatroom: one live room where lawyers and legal-tech builders talk drafting, plugins and Skills. Sign in to join the conversation.",
+      "metaDescription": "The [[brand]] chatroom: one live room where lawyers and legal-tech builders talk drafting, plugins and Skills. Sign in to join the conversation.",
       "subtitle": "One room for the whole site. Only the latest 500 messages are kept — words drift away.",
       "placeholder": "Say something…",
       "send": "Send",
@@ -2107,7 +2109,7 @@
     "retake": "Take it again",
     "savedToProfile": "Saved to your profile",
     "viewProfile": "View your profile",
-    "saveCta": "Create an AI WorkDeck account to keep this on your profile",
+    "saveCta": "Create an [[brand]] account to keep this on your profile",
     "saveCtaBtn": "Sign up & save",
     "disclaimer": "For fun only — not a psychological assessment. Answers are scored in your browser and never uploaded.",
     "wechatGate": {
@@ -2125,7 +2127,7 @@
     "unlockLine": "You are No.{n} nationwide to unlock this persona",
     "hotLine": "Most unlocked so far: ",
     "bridge": {
-      "eyebrow": "AI WorkDeck · The AI workbench for legal minds",
+      "eyebrow": "[[brand]] · The AI workbench for legal minds",
       "start": "Get started",
       "articles": "Read the write-ups",
       "marketplace": "Skill marketplace"
@@ -2251,7 +2253,7 @@
       "agplCan": "use it for research or personal work, and self-host or redistribute it under the AGPL-3.0 (including publishing the corresponding source).",
       "agplNeedLabel": "Typical cases that need a commercial license: ",
       "agplNeed": "offering WorkDeck or derivatives as a closed-source product/SaaS; providing network services without meeting AGPL network-interaction disclosure; shipping proprietary same-process plugins/customizations for closed commercial delivery; needing trademarks, certification marks, or official Certified endorsement.",
-      "agplFootnote": "Non-exhaustive list; details in repo legal/ (including COMMERCIAL-LICENSE). Questions: hi@aiworkdeck.com.",
+      "agplFootnote": "Non-exhaustive list; details in repo legal/ (including COMMERCIAL-LICENSE). Questions: [[support.main]].",
       "agplLegalLink": "View COMMERCIAL-LICENSE",
       "ctaSecondary": "Top up and unlock"
     },
@@ -2310,16 +2312,16 @@
       "perk4": "Agree commercial licensing and customization separately",
       "ctaPrimary": "Book a demo",
       "ctaSecondary": "Email us",
-      "demoSubject": "Book an AI WorkDeck firm/enterprise demo",
-      "consultSubject": "Inquire about AI WorkDeck Team / enterprise",
+      "demoSubject": "Book an [[brand]] firm/enterprise demo",
+      "consultSubject": "Inquire about [[brand]] Team / enterprise",
       "leadNote": "Email us to scope your deployment and receive a quote."
     },
     "commercialBrief": {
       "title": "Commercial licensing & certification",
       "body": "Beyond AGPL, if you need closed-source delivery, proprietary plugins, SaaS operation, or official certification marks, talk to us about commercial licensing and Certified programs (deployment, plugin, and partner tracks).",
       "disclaimer": "This page does not grant trademarks or certification; Certified / trademark use requires a written agreement.",
-      "cta": "Email hi@aiworkdeck.com",
-      "mailSubject": "Inquire about AI WorkDeck commercial licensing / Certified"
+      "cta": "Email [[support.main]]",
+      "mailSubject": "Inquire about [[brand]] commercial licensing / Certified"
     },
     "marketplaceAuthor": {
       "title": "Sell skills and plugins in the Marketplace",
@@ -2342,15 +2344,15 @@
       },
       "agpl": {
         "q": "How does AGPL differ from a commercial license?",
-        "a": "AGPL-3.0 allows research, personal use, and self-host/redistribution under open-source obligations. The cases above and on the cards are non-exhaustive; whether you need a commercial license depends on your deployment and distribution, per repo legal/ (including COMMERCIAL-LICENSE). Questions: hi@aiworkdeck.com."
+        "a": "AGPL-3.0 allows research, personal use, and self-host/redistribution under open-source obligations. The cases above and on the cards are non-exhaustive; whether you need a commercial license depends on your deployment and distribution, per repo legal/ (including COMMERCIAL-LICENSE). Questions: [[support.main]]."
       },
       "refund": {
         "q": "What is the refund policy?",
-        "a": "Refunds follow the purchase agreement. To ask for one, email hi@aiworkdeck.com."
+        "a": "Refunds follow the purchase agreement. To ask for one, email [[support.main]]."
       },
       "regions": {
         "q": "Mainland vs international site?",
-        "a": "If you're in mainland China, use aiworkdeck.com (CNY, WeChat Pay and VAT invoices). Everyone else uses workdeck.ai, or aiworkdeck.us in the US. The software is the same on all of them."
+        "a": "If you're in mainland China, use [[web.cn]] (CNY, WeChat Pay and VAT invoices). Everyone else uses [[web.intl]], or [[web.us]] in the US. The software is the same on all of them."
       },
       "allowance": {
         "q": "How do allowance and wallet balance differ?",
@@ -2372,7 +2374,7 @@
       "cta": "Open deployment planner"
     },
     "heroSubtitleIntro": "Free open-source desktop workspace with local files. Get Personal Pro for {intro}/mo for your first {months} months (regularly {standard}/mo), including Credits, 3GB cloud storage, and unlimited clipboard. 30-day one-time pass, no auto-renewal.",
-    "metaDescriptionIntl": "AI WorkDeck is free and open source. Pay as you go for AI from a USD wallet, or self-host and use your own models. Dedicated deployments for firms are quoted individually."
+    "metaDescriptionIntl": "[[brand]] is free and open source. Pay as you go for AI from a USD wallet, or self-host and use your own models. Dedicated deployments for firms are quoted individually."
   },
   "notFoundPage": {
     "code": "404",
@@ -2384,7 +2386,7 @@
   "transparencyPage": {
     "eyebrow": "Transparency",
     "title": "Open Accounts",
-    "metaDescription": "AI WorkDeck publishes its accounts and usage every six months: revenue, payment-channel fees, third-party service costs, the founder’s up-front outlay and where the surplus is donated, with receipts, on the website and on GitHub.",
+    "metaDescription": "[[brand]] publishes its accounts and usage every six months: revenue, payment-channel fees, third-party service costs, the founder’s up-front outlay and where the surplus is donated, with receipts, on the website and on GitHub.",
     "heroTitle": "Revenue, costs and donations, published every six months.",
     "heroSubtitle": "After channel fees and third-party costs, what remains first amortizes the servers and domains the founder paid for up front; anything left goes to a national charity. Original receipts are published on the website and on GitHub.",
     "githubCta": "See the receipts on GitHub",
@@ -2495,7 +2497,7 @@
         "openSource": "Open source · AGPLv3",
         "title": "The IDE for lawyers.",
         "tagline": "Clear the clutter. Get back to the law.",
-        "lead": "Programmers have long worked in an IDE: files, editing, search, version history and AI in one window. AI WorkDeck gives lawyers the same, organized by matter, with every answer sourced and every change on the record.",
+        "lead": "Programmers have long worked in an IDE: files, editing, search, version history and AI in one window. [[brand]] gives lawyers the same, organized by matter, with every answer sourced and every change on the record.",
         "star": "Star on GitHub",
         "meta": "Free community edition · Windows / macOS · {count} interface languages",
         "watch": "Watch the film",
@@ -2503,8 +2505,8 @@
         "zoneCase": "Case files",
         "zoneDoc": "Documents",
         "zoneAi": "AI",
-        "imageAlt": "The real AI WorkDeck interface: case files on the left, a draft complaint in the middle, the AI assistant on the right (fictional demo matter)",
-        "videoAria": "AI WorkDeck film",
+        "imageAlt": "The real [[brand]] interface: case files on the left, a draft complaint in the middle, the AI assistant on the right (fictional demo matter)",
+        "videoAria": "[[brand]] film",
         "videoLoading": "Loading video…",
         "videoError": "The video can't play right now — the connection may be slow or the link expired.",
         "videoRetry": "Try again",
@@ -2539,7 +2541,7 @@
           "Paste the materials in, one by one",
           "Copy the answers back out, piece by piece"
         ],
-        "ideTitle": "AI WorkDeck",
+        "ideTitle": "[[brand]]",
         "idePoints": [
           "The context lives with the matter",
           "AI reads the file and edits the documents",
@@ -2554,7 +2556,7 @@
           {
             "title": "AI edits the document itself",
             "body": "No more copy and paste: the AI reads the case file and writes straight into the real Word document. Every edit is a tracked change you accept or reject, and every conclusion links back to its source.",
-            "alt": "AI WorkDeck: the AI's findings on the case file next to the document being revised"
+            "alt": "[[brand]]: the AI's findings on the case file next to the document being revised"
           },
           {
             "title": "The field and the office, connected",
@@ -2676,17 +2678,17 @@
   },
   "workspacePage": {
     "metaTitle": "Project workspace & left-side tools",
-    "metaDescription": "Explore AI WorkDeck’s project files, search, redaction, plugins, Skills, clipboard and favorites through real desktop captures.",
+    "metaDescription": "Explore [[brand]]’s project files, search, redaction, plugins, Skills, clipboard and favorites through real desktop captures.",
     "backToHome": "Back to home",
-    "eyebrow": "AI WorkDeck / THE LEFT SIDE",
+    "eyebrow": "[[brand]] / THE LEFT SIDE",
     "title": "Your project, close at hand.",
     "subtitle": "Explorer, project overview, file search, redaction, plugins and Skills. Every image is a real desktop screenshot; the matter is fictional.",
     "closeLead": "Bring your sources, editor and AI together.",
-    "closeCta": "Get started with AI WorkDeck",
+    "closeCta": "Get started with [[brand]]",
     "navAria": "Left-side tools",
     "navNote": "Every image is captured from the actual app.",
     "viewCaptureAria": "View {label} capture",
-    "captureAlt": "Actual AI WorkDeck left panel: {label}",
+    "captureAlt": "Actual [[brand]] left panel: {label}",
     "captionDefault": "Desktop capture · Click to enlarge",
     "captionOverview": "Desktop detail · Click to enlarge",
     "visitMarketplace": "Visit Marketplace",
@@ -2790,6 +2792,7 @@
     "networkError": "Cannot connect to this site. Check your network and try again.",
     "retry": "Retry connection",
     "loginHint": "Enter the admin password for this login entry. After signing in, you can switch between the China and international sites.",
+    "loginHintOneSite": "Enter the admin password.",
     "priceRange": "Price must be between 0.01 and 1999 {unit}.",
     "giftRange": "Value must be between 0.01 and 10000 {unit}.",
     "conversion": "AI credit conversion: USD credit = amount in {currency} / exchange rate / margin multiplier, rounded down to 2 decimal places.",
@@ -2834,8 +2837,8 @@
   },
   "mobileAssistantPrivacy": {
     "security": "Network traffic uses HTTPS, and production access is limited to necessary personnel. No system is completely secure; we handle and notify personal-data incidents as applicable law requires.",
-    "mobileTitle": "AI WorkDeck Mobile Privacy Policy",
-    "mobileIntro": "This notice explains how {operator} handles personal data in AI WorkDeck for iOS, Android, HarmonyOS and the WeChat mini program, including accounts, capture, project files, cloud transfer and optional AI. Files transfer to your selected project; desktop local storage does not mean mobile files are never uploaded.",
+    "mobileTitle": "[[brand]] Mobile Privacy Policy",
+    "mobileIntro": "This notice explains how {operator} handles personal data in [[brand]] for iOS, Android, HarmonyOS and the WeChat mini program, including accounts, capture, project files, cloud transfer and optional AI. Files transfer to your selected project; desktop local storage does not mean mobile files are never uploaded.",
     "platformDifferences": "The device-permission and local-record details below describe Android. iOS and HarmonyOS can also keep permitted capture coordinates in local records; upload forms do not separately send coordinates or manifests, but original media may retain its own location metadata. The WeChat mini program does not call location APIs. Saving a system-album copy defaults to on in iOS and off in HarmonyOS and WeChat, subject to each app’s settings. iOS background recording uses system audio capabilities and Live Activities, rather than Android persistent notifications. Personal calendars and reminders on these clients do not read or write the system calendar.",
     "androidPermissionsTitle": "3. Android permissions and background activity",
     "androidRecordsLabel": "Android local capture records",
@@ -2848,7 +2851,7 @@
     "processing": "The assistant requires an active subscription, cloud-backup authorization and separate consent. Questions, necessary conversation history, authorized project summaries and necessary source text pass through our cloud to {provider} and the inference provider to generate answers. Necessary search queries may reach Qichacha or PKULaw.",
     "retention": "Summaries, questions, answers and source references are stored in your cloud account. Disabling the assistant deletes summaries and assistant conversations, not original files. Starting a new conversation does not delete old records. You can also request deletion through this page’s account and data deletion channel.",
     "report": "Content reports contain text you choose to submit and necessary account, platform, conversation and handling records. They support investigation and, where automated triage is enabled, may be processed by configured AI services. This reporting entry does not automatically attach full chats, project files or runtime logs.",
-    "relayInbox": "**Mobile standing-instruction inbox (live in-memory relay, no cloud storage).** When you view or act on standing-instruction entries from mobile, requests pass in memory through our existing add-in cloud backend (addin.aiworkdeck.com / addin.workdeck.ai) to your online desktop, which returns the report summary and applies your decision locally; nothing is persisted to cloud DB, disk, or logs.",
+    "relayInbox": "**Mobile standing-instruction inbox (live in-memory relay, no cloud storage).** When you view or act on standing-instruction entries from mobile, requests pass in memory through our existing add-in cloud backend ([[web.backends]]) to your online desktop, which returns the report summary and applies your decision locally; nothing is persisted to cloud DB, disk, or logs.",
     "relayAssistants": "**Talking to assistants and viewing standing instructions from mobile (live relay, no cloud storage).** When you view your assistants and the status of standing instructions on your phone, or chat with an assistant, what you say, the assistant's answers, and the names, content, matter names, progress and spend of assistants and standing instructions, as well as the name of the file being worked on, are relayed live through our cloud between your phone and your computer that is currently online. The conversation is handled by your computer and saved on it; the cloud only relays it in memory and does not write it to a database, store it on disk, or record its content. When your computer is offline, your phone only shows that it is offline.",
     "assistantContext": "An assistant's profile and memories are saved only on your computer. When you chat with that assistant, or it carries out a standing instruction, they are sent as context to the AI model you have chosen."
   },
@@ -2864,13 +2867,13 @@
     "next": "Next",
     "moreInSeries": "More in {series}",
     "metaTitle": "Video guides",
-    "metaDescription": "Two-minute AI WorkDeck video guides with the real interface and fictional cases: getting started, litigation, teamwork and extensions.",
+    "metaDescription": "Two-minute [[brand]] video guides with the real interface and fictional cases: getting started, litigation, teamwork and extensions.",
     "eyebrow": "Video guides",
     "title": "Two minutes, one task.",
     "lead": "Each episode answers one concrete question. Footage comes from the real installed app; all matters, people and companies are fictional.",
     "langNote": "Guides are currently narrated and subtitled in Chinese.",
     "promoTitle": "The film",
-    "promoBody": "What AI WorkDeck is, in two minutes.",
+    "promoBody": "What [[brand]] is, in two minutes.",
     "play": "Play",
     "episodeCount": {
       "one": "{count} episode",
@@ -2921,8 +2924,8 @@
   "companyEntity": {
     "about": {
       "eyebrow": "About",
-      "title": "The company behind AI WorkDeck",
-      "intro": "AI WorkDeck is an open-source AI workspace operated by {company}.",
+      "title": "The company behind [[brand]]",
+      "intro": "[[brand]] is an open-source AI workspace operated by {company}.",
       "companyTitle": "Company details",
       "labels": {
         "nameEn": "English name",
@@ -2949,11 +2952,11 @@
     "mobileHostingIntl": "International service uses servers and object storage in Singapore."
   },
   "contributorsPage": {
-    "metaTitle": "Contributors | AI WorkDeck",
-    "metaDescription": "Recognizing everyone who builds AI WorkDeck through code, Skills, and plugins.",
+    "metaTitle": "Contributors | [[brand]]",
+    "metaDescription": "Recognizing everyone who builds [[brand]] through code, Skills, and plugins.",
     "eyebrow": "Community · Contributors",
     "title": "Every contribution deserves a name",
-    "intro": "AI WorkDeck is built by maintainers and its community. Meet the GitHub users with merged code contributions and the authors who have published Skills or plugins on this site.",
+    "intro": "[[brand]] is built by maintainers and its community. Meet the GitHub users with merged code contributions and the authors who have published Skills or plugins on this site.",
     "codeTitle": "Code contributors",
     "codeIntro": "When your pull request is merged into the main repository, your GitHub username appears here. The list refreshes regularly from public contribution history.",
     "mergedContributions": {

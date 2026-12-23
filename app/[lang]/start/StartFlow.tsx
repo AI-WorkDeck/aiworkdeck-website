@@ -21,6 +21,7 @@ import { Reveal } from '@/components/motion/Reveal';
 import { SITE_ID, siteConfig } from '@/lib/site-config';
 import { REPO_URL } from '@/lib/structured-data';
 import { interpolate } from '@/components/ui/interpolate';
+import { brandName } from '@/lib/brand';
 
 interface ReleaseAsset {
     url: string;
@@ -562,10 +563,10 @@ function LoginStep({ lang, t, auth }: { lang: Locale; t: any; auth: any }) {
                     <span className="h-2.5 w-2.5 rounded-full bg-neutral-gray-light" />
                     <span className="h-2.5 w-2.5 rounded-full bg-neutral-gray-light" />
                     <span className="h-2.5 w-2.5 rounded-full bg-neutral-gray-light" />
-                    <span className="ml-2 font-mono text-[10px] text-neutral-gray-medium">AI WorkDeck Desktop</span>
+                    <span className="ml-2 font-mono text-[10px] text-neutral-gray-medium">{brandName(lang)} Desktop</span>
                 </div>
                 <div className="px-5 py-5 text-center">
-                    <p className="text-base font-bold text-neutral-dark-bg">AI WorkDeck</p>
+                    <p className="text-base font-bold text-neutral-dark-bg">{brandName(lang)}</p>
                     <p className="mt-0.5 text-[11.5px] text-neutral-gray-medium">{t.mockSubtitle}</p>
                     {/* Same fields as the desktop sign-in: account + password, and the first-time link */}
                     <div className="mt-4 rounded-lg border border-neutral-gray-light bg-neutral-gray-pale px-3 py-2 text-left">

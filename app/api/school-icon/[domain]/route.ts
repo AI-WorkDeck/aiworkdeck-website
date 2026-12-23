@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp';
 import { listSchools } from '@/lib/schools';
+import { brand } from '@/lib/brand';
 
 /**
  * 校徽代理（dev-board#307）：直链各校 favicon 命中率太低（2026-08-31 抽查国内高校
@@ -36,7 +37,7 @@ async function fetchCapped(url: string): Promise<{ buf: Buffer; contentType: str
         const res = await fetch(url, {
             redirect: 'follow',
             signal: AbortSignal.timeout(5000),
-            headers: { 'User-Agent': 'Mozilla/5.0 (AIWorkDeck school icon fetcher)' },
+            headers: { 'User-Agent': `Mozilla/5.0 (${brand.name.ascii} school icon fetcher)` },
         });
         if (!res.ok) return null;
         const buf = Buffer.from(await res.arrayBuffer());
@@ -78,7 +79,7 @@ async function acquireIcon(domain: string): Promise<{ file: string; contentType:
         const page = await fetch(origin, {
             redirect: 'follow',
             signal: AbortSignal.timeout(5000),
-            headers: { 'User-Agent': 'Mozilla/5.0 (AIWorkDeck school icon fetcher)' },
+            headers: { 'User-Agent': `Mozilla/5.0 (${brand.name.ascii} school icon fetcher)` },
         }).catch(() => null);
         if (page?.ok && hostAllowed(page.url, domain)) {
             const html = (await page.text().catch(() => '')).slice(0, 200_000);

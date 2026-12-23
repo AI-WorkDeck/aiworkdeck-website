@@ -9,7 +9,7 @@ import { CountUp } from '@/components/motion/CountUp';
 import { pageAlternates } from '@/lib/page-metadata';
 import { REPO_URL } from '@/lib/structured-data';
 import { loadPublicTransparency, type PublicReport } from '@/lib/transparency-public';
-import { SITE_ID } from '@/lib/site-config';
+import { SITE_ID, siteConfig } from '@/lib/site-config';
 import { cn } from '@/lib/utils';
 import { localizeReportNote, parsePeriod, type Money, type Num } from '@/lib/transparency';
 
@@ -417,7 +417,7 @@ export default async function TransparencyPage({
                     </Reveal>
                     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                         <Reveal>
-                            <LiveTile label={t.live.users} value={live.usersTotal} note={t.live.usersNote} />
+                            <LiveTile label={t.live.users} value={live.usersTotal} note={siteConfig.otherSite && t.live.usersNote} />
                         </Reveal>
                         <Reveal delay={60}>
                             <LiveTile label={t.live.installs} value={live.installsTotal} note={t.live.installsNote} />

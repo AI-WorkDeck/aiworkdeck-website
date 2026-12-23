@@ -55,7 +55,7 @@
       "paper": "Giấy",
       "plum": "Mận"
     },
-    "eyebrow": "Chứng nhận Nhà sáng tạo AI WorkDeck",
+    "eyebrow": "Chứng nhận Nhà sáng tạo [[brand]]",
     "title": "Chứng nhận Nhà sáng tạo",
     "awardedTo": "Trao tặng cho {name}",
     "download": "Tải xuống chứng nhận",
@@ -63,7 +63,7 @@
     "viewProfile": "Xem hồ sơ nhà sáng tạo"
   },
   "common": {
-    "productName": "AI WorkDeck",
+    "productName": "[[brand]]",
     "productTagline": "IDE dành cho luật sư: hồ sơ vụ việc, soạn thảo và AI trong một cửa sổ.",
     "webWorkbench": {
       "download": "Tải xuống ứng dụng desktop"
@@ -73,12 +73,12 @@
       "close": "”"
     },
     "seo": {
-      "homeTitle": "AI WorkDeck — Không gian làm việc AI pháp lý & IDE dành cho luật sư (Windows / macOS)",
-      "homeDescription": "AI WorkDeck là không gian làm việc AI pháp lý mã nguồn mở, ưu tiên cục bộ, dành cho luật sư và các đội ngũ làm việc nhiều với tài liệu: trình chỉnh sửa tầm cỡ Office với theo dõi thay đổi, soạn thảo bằng AI kèm kiểm tra trích dẫn, tiện ích bổ sung Word/WPS và marketplace plugin."
+      "homeTitle": "[[brand]] — Không gian làm việc AI pháp lý & IDE dành cho luật sư (Windows / macOS)",
+      "homeDescription": "[[brand]] là không gian làm việc AI pháp lý mã nguồn mở, ưu tiên cục bộ, dành cho luật sư và các đội ngũ làm việc nhiều với tài liệu: trình chỉnh sửa tầm cỡ Office với theo dõi thay đổi, soạn thảo bằng AI kèm kiểm tra trích dẫn, tiện ích bổ sung Word/WPS và marketplace plugin."
     },
     "nav": {
       "videos": "Video",
-      "starAria": "Gắn Star cho AI WorkDeck trên GitHub",
+      "starAria": "Gắn Star cho [[brand]] trên GitHub",
       "product": "Sản phẩm",
       "articles": "Bài viết",
       "pricing": "Bảng giá",
@@ -96,7 +96,7 @@
       "communityEdition": "Bản Cộng đồng",
       "faq": "Câu hỏi thường gặp",
       "deployment": "Triển khai",
-      "homeAria": "Trang chủ AI WorkDeck",
+      "homeAria": "Trang chủ [[brand]]",
       "mainNavAria": "Điều hướng chính",
       "explore": "Khám phá",
       "closeNavAria": "Đóng menu điều hướng",
@@ -106,7 +106,7 @@
       "signInAccount": "Đăng nhập vào tài khoản của bạn"
     },
     "hero": {
-      "title": "AI WorkDeck",
+      "title": "[[brand]]",
       "subtitle": "Không gian làm việc AI dành cho luật sư và chuyên gia tài liệu.",
       "lead": "Soạn thảo, đọc, nghiên cứu, nộp hồ sơ. Tất cả trong một bộ.",
       "description": "Chỉnh sửa tài liệu, soạn thảo bằng AI, kiểm tra trích dẫn và hệ sinh thái plugin — tập trung trên một mặt bàn. Local-first: tệp của bạn không bao giờ rời khỏi máy.",
@@ -227,11 +227,11 @@
       "oem": {
         "title": "Giấy phép OEM & Phân phối lại",
         "price": "Từ {price} / năm",
-        "desc": "Tích hợp lõi AI WorkDeck vào sản phẩm của bạn và phục vụ khách hàng của riêng bạn",
+        "desc": "Tích hợp lõi [[brand]] vào sản phẩm của bạn và phục vụ khách hàng của riêng bạn",
         "perk1": "Quyền phân phối lại cho công ty legal-tech và nhà tích hợp",
         "perk2": "Phí hàng năm tối thiểu plus phần chia doanh thu liên quan, cấu trúc thảo luận riêng lẻ",
         "perk3": "Không có nghĩa vụ AGPL đối với khách hàng cuối của bạn",
-        "perk4": "Chương trình xây dựng thương hiệu và chứng nhận tùy chọn (\"Powered by AI WorkDeck\")",
+        "perk4": "Chương trình xây dựng thương hiệu và chứng nhận tùy chọn (\"Powered by [[brand]]\")",
         "cta": "Liên hệ bộ phận kinh doanh",
         "mailSubject": "Yêu cầu thông tin giấy phép OEM"
       },
@@ -264,7 +264,7 @@
       },
       "founding": {
         "title": "Chương trình Khách hàng Sáng lập",
-        "body": "3 khách hàng giấy phép thương mại đầu tiên được giảm 50% năm đầu tiên cùng quyền ưu tiên đóng góp ý kiến về lộ trình sản phẩm; đổi lại, AI WorkDeck có thể nêu tên tổ chức của bạn và sử dụng nghiên cứu trường hợp của bạn trên trang web và tài liệu của chúng tôi. Số suất còn lại như hiển thị trên trang này.",
+        "body": "3 khách hàng giấy phép thương mại đầu tiên được giảm 50% năm đầu tiên cùng quyền ưu tiên đóng góp ý kiến về lộ trình sản phẩm; đổi lại, [[brand]] có thể nêu tên tổ chức của bạn và sử dụng nghiên cứu trường hợp của bạn trên trang web và tài liệu của chúng tôi. Số suất còn lại như hiển thị trên trang này.",
         "cta": "Trở thành Khách hàng Sáng lập",
         "mailSubject": "Chương trình Khách hàng Sáng lập"
       },
@@ -295,7 +295,7 @@
       "terms": "Điều khoản Dịch vụ",
       "privacy": "Chính sách Bảo mật",
       "more": "Thêm",
-      "copyright": "© {year} AI WorkDeck. Mọi quyền được bảo lưu.",
+      "copyright": "© {year} [[brand]]. Mọi quyền được bảo lưu.",
       "updates": "Cập nhật",
       "featureRequest": "Đề xuất tính năng",
       "start": "Bắt đầu",
@@ -332,7 +332,7 @@
   },
   "articlesPage": {
     "title": "Chúng tôi dùng nó vào vụ việc thế nào: bài viết trên WeChat",
-    "metaDescription": "Hướng dẫn sản phẩm và ghi chú mà AI WorkDeck đăng trên WeChat: kiện tụng, thẩm định và các quy trình làm việc trên máy tính cho vụ việc thực tế khác.",
+    "metaDescription": "Hướng dẫn sản phẩm và ghi chú mà [[brand]] đăng trên WeChat: kiện tụng, thẩm định và các quy trình làm việc trên máy tính cho vụ việc thực tế khác.",
     "eyebrow": "BÀI VIẾT · WECHAT",
     "subtitle": "Các bài hướng dẫn sản phẩm và ghi chú chúng tôi đăng trên Kênh WeChat chính thức.",
     "readOnWechat": "Đọc trên WeChat",
@@ -340,9 +340,9 @@
   },
   "skillsPage": {
     "detailMetaTitle": "{name} — Kỹ năng AI pháp lý",
-    "detailMetaSuffix": "Skill sẵn sàng sử dụng dành cho luật sư trong AI WorkDeck — không gian làm việc AI pháp lý mã nguồn mở cho Windows và macOS.",
+    "detailMetaSuffix": "Skill sẵn sàng sử dụng dành cho luật sư trong [[brand]] — không gian làm việc AI pháp lý mã nguồn mở cho Windows và macOS.",
     "profileMetaTitle": "{name} · Cộng tác viên",
-    "profileMetaDescription": "Các Skill, plugin và bài đăng cộng đồng do {name} đăng trên AI WorkDeck — không gian làm việc AI pháp lý mã nguồn mở dành cho luật sư và các đội thường xử lý tài liệu.",
+    "profileMetaDescription": "Các Skill, plugin và bài đăng cộng đồng do {name} đăng trên [[brand]] — không gian làm việc AI pháp lý mã nguồn mở dành cho luật sư và các đội thường xử lý tài liệu.",
     "comments": {
       "title": "Thảo luận",
       "placeholder": "Hãy lịch sự. Hỗ trợ trả lời theo luồng. Bình luận hiển thị danh tính công khai của bạn.",
@@ -367,8 +367,8 @@
       }
     },
     "founderChip": "Cộng sự sáng lập số {n}",
-    "heroCta": "Sử dụng AI WorkDeck cùng họ",
-    "ctaBannerTitle": "Bắt đầu sử dụng AI WorkDeck cùng {name}",
+    "heroCta": "Sử dụng [[brand]] cùng họ",
+    "ctaBannerTitle": "Bắt đầu sử dụng [[brand]] cùng {name}",
     "ctaBannerDesc": "Bàn làm việc AI dành cho công việc pháp lý và tài liệu chuyên sâu. Tài liệu không bao giờ rời khỏi máy của bạn.",
     "resume": {
       "heroEduHint": "Thêm học vấn trong “Chỉnh sửa hồ sơ” để hiển thị trường và bằng cấp tại đây",
@@ -424,7 +424,7 @@
       "contactPublicNote": "Thông tin liên hệ được hiển thị công khai trên hồ sơ của bạn để khách truy cập có thể liên hệ. Để trống nếu muốn ẩn."
     },
     "badgesTitle": "Danh hiệu",
-    "certBannerTitle": "Chứng chỉ này thuộc về người tạo Skill trên AI WorkDeck.",
+    "certBannerTitle": "Chứng chỉ này thuộc về người tạo Skill trên [[brand]].",
     "certBannerDesc": "Khám phá các tác phẩm của họ — bạn cũng có thể biến chuyên môn của mình thành một Skill.",
     "certBannerCta": "Xuất bản Skill của tôi",
     "certBannerQuiz": "Hoặc khám phá xem bạn là kiểu tư duy pháp lý nào",
@@ -449,7 +449,7 @@
     "copied": "Đã sao chép",
     "installTitle": "Cài đặt trên máy tính",
     "installSteps": [
-      "Mở AI WorkDeck trên máy tính và truy cập Plugin Marketplace",
+      "Mở [[brand]] trên máy tính và truy cập Plugin Marketplace",
       "Tìm kỹ năng này theo tên",
       "Nhấn Cài đặt, sau đó nhập từ khóa trigger trong khung chat để kích hoạt"
     ],
@@ -498,12 +498,12 @@
   },
   "pluginsPage": {
     "title": "Plugin",
-    "metaDescription": "Plugin đã ký cho AI WorkDeck: tiện ích thêm cho Word và WPS, OCR, chuyển giọng nói thành văn bản và công cụ thẩm định tư cách; mỗi phiên bản đều được kiểm duyệt và ký trước khi luật sư cài đặt.",
-    "intro": "Plugin mang đến công cụ và giao diện mới cho AI WorkDeck. Khác với Skill, plugin chứa mã thực thi, nên mọi phiên bản đều được nền tảng kiểm duyệt và ký thủ công, và ứng dụng khách xác minh chữ ký khi cài đặt.",
+    "metaDescription": "Plugin đã ký cho [[brand]]: tiện ích thêm cho Word và WPS, OCR, chuyển giọng nói thành văn bản và công cụ thẩm định tư cách; mỗi phiên bản đều được kiểm duyệt và ký trước khi luật sư cài đặt.",
+    "intro": "Plugin mang đến công cụ và giao diện mới cho [[brand]]. Khác với Skill, plugin chứa mã thực thi, nên mọi phiên bản đều được nền tảng kiểm duyệt và ký thủ công, và ứng dụng khách xác minh chữ ký khi cài đặt.",
     "develop": "Phát triển Plugin",
     "submit": "Gửi Plugin",
     "officialTitle": "Plugin chính thức",
-    "officialTag": "Do AI WorkDeck xây dựng và ký số",
+    "officialTag": "Do [[brand]] xây dựng và ký số",
     "officialIntro": "Các plugin do chúng tôi xây dựng và duy trì. Phần lớn đi kèm ứng dụng desktop và nằm ở thanh bên trái; tất cả đều tự động cập nhật qua Chợ ứng dụng. Plugin của bên thứ ba cũng có thể đạt độ sâu tương tự.",
     "featureTitle": "Mở khóa tính năng",
     "featureTag": "Mua một lần, hợp lệ vĩnh viễn trên tài khoản của bạn",
@@ -520,7 +520,7 @@
     "footNote": "Plugin chạy trong cùng tiến trình với ứng dụng chủ, với cùng quyền hạn. Hãy đảm bảo bạn tin tưởng nguồn gốc trước khi cài đặt — các thẻ quyền ở trên là tuyên bố của chính tác giả; khâu duyệt sẽ kiểm tra chéo, nhưng chúng không phải là hạn chế khi chạy.",
     "detail": {
       "installTitle": "Cách cài đặt",
-      "installBody": "Trong ứng dụng AI WorkDeck trên máy tính, mở Chợ ứng dụng và tìm “{name}”.",
+      "installBody": "Trong ứng dụng [[brand]] trên máy tính, mở Chợ ứng dụng và tìm “{name}”.",
       "permissionsTitle": "Quyền",
       "chinaOnly": "Chỉ dành cho tài khoản Trung Quốc đại lục",
       "chineseOnly": "Chỉ có tiếng Trung"
@@ -542,10 +542,10 @@
   },
   "developPage": {
     "metaTitle": "Hướng dẫn phát triển Plugin",
-    "metaDescription": "Cách xây dựng plugin cho AI WorkDeck: từ ví dụ tối thiểu hoạt động được đến việc xuất bản.",
+    "metaDescription": "Cách xây dựng plugin cho [[brand]]: từ ví dụ tối thiểu hoạt động được đến việc xuất bản.",
     "eyebrow": "Phát triển Plugin",
     "title": "Viết plugin",
-    "intro": "Plugin thêm công cụ mới vào AI WorkDeck để AI có thể gọi mã của bạn từ cuộc trò chuyện. Hướng dẫn này bắt đầu với một ví dụ tối thiểu hoạt động được và kết thúc bằng việc nộp để xem xét.",
+    "intro": "Plugin thêm công cụ mới vào [[brand]] để AI có thể gọi mã của bạn từ cuộc trò chuyện. Hướng dẫn này bắt đầu với một ví dụ tối thiểu hoạt động được và kết thúc bằng việc nộp để xem xét.",
     "downloadTemplate": "Tải xuống dự án mẫu",
     "goSubmit": "Nộp plugin",
     "copy": "Sao chép",
@@ -592,7 +592,7 @@
     "s2P7": "Lưu ý rằng zip phải chứa chính các tệp — đừng lồng thêm một thư mục. Khi giải nén phải thấy manifest.json ngay, chứ không phải một thư mục.",
     "s3Title": "Hãy thử trên máy của bạn trước khi gửi",
     "s3P1a": "Không cần chờ phê duyệt. Sao chép toàn bộ thư mục ",
-    "s3P1b": " vào thư mục plugin cục bộ của bạn và khởi động lại AI WorkDeck:",
+    "s3P1b": " vào thư mục plugin cục bộ của bạn và khởi động lại [[brand]]:",
     "s3P2": "Plugin của bạn sẽ xuất hiện trong Chợ Plugin → Đã cài đặt. Bật nó lên, rồi hỏi điều gì đó trong cuộc trò chuyện mà lẽ ra phải dùng công cụ của bạn và xem AI có gọi nó không. Nếu không, phần mô tả @Tool nhiều khả năng không giải thích được khi nào sử dụng nó.",
     "s4Title": "Ý nghĩa của từng trường trong manifest.json",
     "s4ThField": "Trường",
@@ -681,7 +681,7 @@
     "s8P3": "Lỗi được trả về dưới dạng promise bị từ chối kèm err.code: permission_denied khi manifest không khai báo quyền mà lời gọi cần, và unknown_method khi host không nhận diện được. files.read giới hạn văn bản ở 5 MB (bị cắt ngắn thì truncated thành true), còn storage giới hạn mỗi plugin tổng cộng 64 KB.",
     "s8ThemeTitle": "Kênh giao diện (v2.6)",
     "s8ThemeLead": "Bối cảnh bắt tay hiện mang theme ('light'|'dark') và themeTokens (bảng biến CSS --awd-*); host cũng đẩy { type: 'theme', theme, tokens } ở mọi lần chuyển đổi sau đó. SDK tự động áp dụng — đặt data-theme, bật/tắt lớp awd-theme-light/awd-theme-dark, và ghi từng token thành CSS custom property — nên CSS của plugin chỉ cần dùng var(--awd-surface) mà không cần JS. Với hành vi điều khiển bằng script, dùng awd.theme.get() để đọc giá trị hiện tại và awd.theme.onChange(cb) để đăng ký theo dõi. Trình mô phỏng host có nút chuyển light/dark trên đầu trang, nên bạn có thể kiểm tra cả hai giao diện mà không cần cài ứng dụng desktop.",
-    "s8SimLead": "Mẫu còn kèm theo trình mô phỏng host, dev/host-simulator.html: nó giả làm host desktop, thực hiện bắt tay, trả lời mọi phương thức bằng dữ liệu giả, và ghi lại từng thông điệp cầu nối. Chỉ cần chạy một máy chủ tĩnh cục bộ, bạn có thể phát triển ngay trên trình duyệt mà không cần cài AI WorkDeck.",
+    "s8SimLead": "Mẫu còn kèm theo trình mô phỏng host, dev/host-simulator.html: nó giả làm host desktop, thực hiện bắt tay, trả lời mọi phương thức bằng dữ liệu giả, và ghi lại từng thông điệp cầu nối. Chỉ cần chạy một máy chủ tĩnh cục bộ, bạn có thể phát triển ngay trên trình duyệt mà không cần cài [[brand]].",
     "s8SimNote": "Mở trực tiếp qua file:// thường chỉ hiển thị khung trống — trình duyệt từ chối tải tài liệu con sandbox từ file://. Máy chủ cũng không được viết lại URL: npx serve bật clean URL theo mặc định, chuyển hướng /web/index.html sang /web khiến tham chiếu SDK tương đối bị lỗi 404.",
     "s8Download": "Tải xuống mẫu plugin Web",
     "ctaTitle": "Sẵn sàng sử dụng",
@@ -696,7 +696,7 @@
     "loginRequired": "Đăng nhập để gửi plugin",
     "goLogin": "Đăng nhập",
     "title": "Gửi plugin",
-    "intro": "Plugin thêm công cụ và panel độc lập vào AI WorkDeck. Mỗi phiên bản đều được con người xem xét và quét tĩnh; các gói được phê duyệt sẽ được nền tảng ký số và ứng dụng desktop xác minh khi cài đặt.",
+    "intro": "Plugin thêm công cụ và panel độc lập vào [[brand]]. Mỗi phiên bản đều được con người xem xét và quét tĩnh; các gói được phê duyệt sẽ được nền tảng ký số và ứng dụng desktop xác minh khi cài đặt.",
     "warnTitle": "Plugin là mã thực thi — việc xem xét nghiêm ngặt hơn nhiều so với Skill.",
     "warnBodyA": "Plugin chạy trong cùng tiến trình với host desktop với quyền ngang nhau, nên mỗi phiên bản đều được xem xét thủ công. Hãy đảm bảo tệp manifest ",
     "warnBodyB": " trung thực phản ánh những gì mã thực sự làm — chúng tôi chạy quét tĩnh và đối chiếu với phần khai báo; nếu không khớp sẽ bị từ chối ngay lập tức.",
@@ -755,6 +755,7 @@
     "developerNoticeLink": "Trung tâm nhà phát triển",
     "attributionNotice": "Khi plugin của bạn được phê duyệt, tên hiển thị công khai và hồ sơ tác giả sẽ xuất hiện trên trang marketplace và trong danh bạ người đóng góp.",
     "submissionRegionNotice": "Trang quốc tế chỉ phản chiếu plugin đã rà soát và không nhận gửi tại chỗ. Hãy gửi qua trang Trung Quốc; tài khoản độc lập, vui lòng đăng nhập khi được nhắc.",
+    "submissionNotOffered": "Trang này hiển thị các plugin đã được duyệt và không nhận bài gửi.",
     "submissionRegionLink": "Gửi trên trang Trung Quốc"
   },
   "packSubmitPage": {
@@ -1004,7 +1005,7 @@
       "invalid_code": "Mã không chính xác hoặc đã hết hạn",
       "sms_not_configured": "SMS hiện không khả dụng trên trang này, vui lòng thử lại sau",
       "sms_not_supported_on_site": "Trang này không hỗ trợ số điện thoại di động, vui lòng sử dụng email",
-      "phone_binding_required": "Tài khoản này không có số điện thoại di động được liên kết và đã quá hạn. Vui lòng gửi email đến hi@aiworkdeck.com",
+      "phone_binding_required": "Tài khoản này không có số điện thoại di động được liên kết và đã quá hạn. Vui lòng gửi email đến [[support.main]]",
       "register_use_phone": "Vui lòng tạo tài khoản bằng số điện thoại di động và mã SMS",
       "mail_send_failed": "Gửi email thất bại. Vui lòng thử lại sau.",
       "mail_not_configured": "Mã email hiện không khả dụng trên trang này, vui lòng đăng nhập bằng mật khẩu của bạn",
@@ -1306,7 +1307,7 @@
     },
     "groupTeam": "Nhóm",
     "teamTitle": "Nhóm của tôi",
-    "teamNoTeamDesc": "Thiết lập nhóm tại đây để làm việc cùng đồng nghiệp và xem nhóm của bạn sử dụng AI WorkDeck như thế nào. Nhóm cũng có thể tham gia một công ty, trong đó nhóm trưởng sẽ xem số liệu của toàn công ty.",
+    "teamNoTeamDesc": "Thiết lập nhóm tại đây để làm việc cùng đồng nghiệp và xem nhóm của bạn sử dụng [[brand]] như thế nào. Nhóm cũng có thể tham gia một công ty, trong đó nhóm trưởng sẽ xem số liệu của toàn công ty.",
     "teamPhoneRequiredHint": "Vui lòng liên kết số điện thoại trước khi có thể tạo hoặc tham gia nhóm",
     "teamEmailRequiredHint": "Vui lòng thêm địa chỉ email trước khi có thể tạo hoặc tham gia nhóm",
     "teamCreateTitle": "Tạo nhóm",
@@ -1458,11 +1459,11 @@
     "developerCenterDesc": "Công việc mã nguồn mở miễn phí không cần xác minh. Đăng ký làm nhà phát triển đã xác minh để định giá plugin hoặc gói và xem thu nhập của bạn bằng Credits.",
     "developerCenterCta": "Mở trung tâm nhà phát triển",
     "siteNotice": {
-      "summaryCn": "Bạn đang dùng trang Trung Quốc đại lục (aiworkdeck.com). Tài khoản và số dư ở đây tách biệt với trang quốc tế (workdeck.ai).",
-      "summaryIntl": "Bạn đang dùng trang quốc tế. Tài khoản và số dư ở đây tách biệt với trang Trung Quốc đại lục (aiworkdeck.com).",
+      "summaryCn": "Bạn đang dùng trang Trung Quốc đại lục ([[web.cn]]). Tài khoản và số dư ở đây tách biệt với trang quốc tế ([[web.intl]]).",
+      "summaryIntl": "Bạn đang dùng trang quốc tế. Tài khoản và số dư ở đây tách biệt với trang Trung Quốc đại lục ([[web.cn]]).",
       "ariaLabel": "Thông báo trang web",
       "detailsToggle": "Chi tiết",
-      "detail1": "Trang web quốc tế (workdeck.ai) và trang web Mỹ (aiworkdeck.us) dùng chung một hệ thống tài khoản và số dư hải ngoại. Trang web Trung Quốc đại lục (aiworkdeck.com) vận hành trên hệ thống tài khoản và cơ sở dữ liệu riêng biệt.",
+      "detail1": "Trang web quốc tế ([[web.intl]]) và trang web Mỹ ([[web.us]]) dùng chung một hệ thống tài khoản và số dư hải ngoại. Trang web Trung Quốc đại lục ([[web.cn]]) vận hành trên hệ thống tài khoản và cơ sở dữ liệu riêng biệt.",
       "detail2": "Kết nối ứng dụng desktop với trang web nơi bạn đăng ký và nạp tiền. Việc đổi ngôn ngữ trang web không làm thay đổi tài khoản, số dư hay dự án cục bộ của bạn."
     },
     "circleFirmBadge": "Hãng luật Circle Alliance",
@@ -1497,7 +1498,8 @@
       "fetchedAt": "Cập nhật {time}"
     },
     "rechargeProTip": "Mẹo: Personal Pro hiện chỉ {intro}/tháng (giá gốc {monthly}/tháng), có {monthlyCredits} Credits/30 ngày và 3GB đám mây.",
-    "rechargeProTipCta": "Chọn Personal Pro với ¥9.9 ->"
+    "rechargeProTipCta": "Chọn Personal Pro với ¥9.9 ->",
+    "dangerFactOneSite": "Kỹ năng, plugin và tính năng bạn đã mua không thể khôi phục."
   },
   "purchase": {
     "buy": "Mua",
@@ -1530,7 +1532,7 @@
     "confirmationPending": "Thanh toán chưa được xác nhận. Nếu bạn đã thanh toán, hãy kiểm tra lại; vui lòng không thanh toán hai lần.",
     "canceled": "Phiên thanh toán đã bị hủy. Không có khoản ủng hộ nào được xác nhận.",
     "recheck": "Kiểm tra lại thanh toán",
-    "title": "Ủng hộ AI WorkDeck",
+    "title": "Ủng hộ [[brand]]",
     "titleSuccess": "Cảm ơn sự ủng hộ của bạn!",
     "motto": "Sự ủng hộ của bạn giúp chúng tôi không ngừng cải tiến",
     "amountLabel": "Số tiền",
@@ -1540,7 +1542,7 @@
       "USD": "Đô la Mỹ (USD)"
     },
     "invalidAmount": "Nhập ít nhất {min}, tối đa hai chữ số thập phân",
-    "orderDescription": "Ủng hộ AI WorkDeck",
+    "orderDescription": "Ủng hộ [[brand]]",
     "creating": "Đang tạo đơn hàng…",
     "submit": "Ủng hộ ngay",
     "scanTitle": "Quét bằng WeChat để thanh toán",
@@ -1560,7 +1562,7 @@
   "featureRequestPage": {
     "floatLabel": "Đề xuất tính năng",
     "title": "Đề xuất tính năng",
-    "subtitle": "Hãy cho chúng tôi biết bạn muốn AI WorkDeck làm gì cho bạn",
+    "subtitle": "Hãy cho chúng tôi biết bạn muốn [[brand]] làm gì cho bạn",
     "intro": "Hãy mô tả vấn đề bạn muốn sản phẩm giải quyết hoặc tính năng bạn mong muốn. Mỗi đóng góp sẽ được đưa thẳng vào hàng chờ phân loại và được người duy trì đọc; nếu bạn để lại thông tin liên hệ, chúng tôi sẽ liên hệ khi đề xuất được chấp nhận hoặc cần làm rõ.",
     "fields": {
       "text": "Bạn cần gì? (bắt buộc)",
@@ -1572,7 +1574,7 @@
     "submit": "Gửi",
     "submitting": "Đang gửi…",
     "successTitle": "Đã nhận đề xuất",
-    "successBody": "Đề xuất đã vào hàng chờ phân loại và sẽ được người duy trì đọc. Cảm ơn bạn đã góp phần làm AI WorkDeck tốt hơn.",
+    "successBody": "Đề xuất đã vào hàng chờ phân loại và sẽ được người duy trì đọc. Cảm ơn bạn đã góp phần làm [[brand]] tốt hơn.",
     "submitAnother": "Gửi đề xuất khác",
     "privacyNote": "Xem cách xử lý các đề xuất trong",
     "privacyLink": "chính sách bảo mật",
@@ -1586,13 +1588,13 @@
   },
   "updatesPage": {
     "title": "Phiên bản & Cập nhật",
-    "metaDescription": "Ghi chú phát hành của ứng dụng desktop AI WorkDeck: từng phiên bản thay đổi gì cho soạn thảo văn bản pháp lý, plugin và add-in, và cách các bản cập nhật nhỏ và lớn đến với luật sư.",
+    "metaDescription": "Ghi chú phát hành của ứng dụng desktop [[brand]]: từng phiên bản thay đổi gì cho soạn thảo văn bản pháp lý, plugin và add-in, và cách các bản cập nhật nhỏ và lớn đến với luật sư.",
     "eyebrow": "Bản phát hành",
     "heroLatest": "Mới nhất: v{version} · phát hành {date}",
     "subtitle": "Bản phiên bản nhỏ cập nhật ngay trong ứng dụng; bản phiên bản lớn được phát hành dưới dạng bộ cài đầy đủ",
     "scheme": {
       "title": "Cách đánh số phiên bản",
-      "body": "Phiên bản AI WorkDeck có dạng 0.X.Y: chữ số thứ hai X là phiên bản lớn, chữ số thứ ba Y là phiên bản nhỏ. Hai loại này cập nhật theo cách khác nhau.",
+      "body": "Phiên bản [[brand]] có dạng 0.X.Y: chữ số thứ hai X là phiên bản lớn, chữ số thứ ba Y là phiên bản nhỏ. Hai loại này cập nhật theo cách khác nhau.",
       "majorHint": "X thay đổi = bản phát hành lớn (ví dụ 0.11 lên 0.12): tải bộ cài đầy đủ từ trang này và cài đè lên phiên bản cũ.",
       "minorHint": "Y thay đổi = bản phát hành nhỏ (ví dụ 0.11.1 lên 0.11.2): được áp dụng tự động ngay trong ứng dụng — không cần tải bộ cài."
     },
@@ -1622,7 +1624,7 @@
     "release0870": {
       "headline": "Thống nhất đơn vị vận hành và thông tin pháp lý",
       "items": [
-        "Đơn vị vận hành và chủ sở hữu bản quyền AI WorkDeck là BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED.",
+        "Đơn vị vận hành và chủ sở hữu bản quyền [[brand]] là [[company]].",
         "Thông tin Giới thiệu, bản quyền và pháp lý trong ứng dụng máy tính, trang web và phần bổ trợ Office/WPS hiện cùng ghi nhận một công ty.",
         "Bản cập nhật này được cung cấp qua bộ cài đặt đầy đủ mới. Sau khi cài đặt, trang Giới thiệu hiển thị thông tin công ty đã cập nhật."
       ]
@@ -1687,7 +1689,7 @@
     "release0950": {
       "headline": "Tệp Word giữ nguyên khi mở lại trong Word, giao diện xanh lá mới và câu trả lời của AI rõ ràng hơn",
       "items": [
-        "Tệp Word giữ nguyên diện mạo: tệp Word bạn lưu trong AI WorkDeck trông giống hệt khi mở lại trong Word. Cỡ chữ, khoảng cách và phông chữ không còn thay đổi ở lần lưu đầu tiên, còn giới hạn chỉnh sửa và mật khẩu của tệp được giữ nguyên. Tệp Word tiếng Trung không tự đặt phông chữ sẽ hiển thị như Word trên Windows tiếng Trung. Trên máy không có SimSun, tài liệu tiếng Trung dùng SimSun, SimHei hoặc Microsoft YaHei không còn dài ra nhiều trang hơn so với trong Word.",
+        "Tệp Word giữ nguyên diện mạo: tệp Word bạn lưu trong [[brand]] trông giống hệt khi mở lại trong Word. Cỡ chữ, khoảng cách và phông chữ không còn thay đổi ở lần lưu đầu tiên, còn giới hạn chỉnh sửa và mật khẩu của tệp được giữ nguyên. Tệp Word tiếng Trung không tự đặt phông chữ sẽ hiển thị như Word trên Windows tiếng Trung. Trên máy không có SimSun, tài liệu tiếng Trung dùng SimSun, SimHei hoặc Microsoft YaHei không còn dài ra nhiều trang hơn so với trong Word.",
         "Chỉnh sửa Word: ở chế độ xem «Bản cuối», hoàn tác thao tác xóa hoặc dán trải qua nhiều đoạn không còn làm hỏng tài liệu hay làm treo trình soạn thảo. Khi gõ, dán hoặc xóa trên nhiều ô bảng đã chọn, tất cả các ô được xóa sạch và nội dung mới nằm ở ô đầu tiên, giống như trong Word. Khi một chỉnh sửa không áp dụng được, dù do bạn hay do AI thực hiện, sẽ có một thông báo rõ ràng. Tài liệu Word cũng không còn thoáng hiện khung màu xám khi mở.",
         "PowerPoint: sau khi thêm trang chiếu, «Chuyển lên trên» và «Chuyển xuống cuối» hoạt động ngay ở lần nhấp đầu tiên. Trang chiếu mới có bố cục «Tiêu đề và Nội dung» đúng chuẩn, với tiêu đề nằm trên phần văn bản theo cỡ chữ của mẫu, và tên bố cục hiển thị bằng ngôn ngữ của bạn.",
         "AI: câu trả lời nói về kết quả, không nói về các bước nội bộ của AI, và lời kết được viết bằng ngôn ngữ trong yêu cầu của bạn. AI chỉ báo đã lưu tài liệu sau khi việc lưu thực sự hoàn tất. Nếu dịch vụ AI gặp lỗi trước khi trả lời, lý do vẫn còn trong cuộc trò chuyện sau khi bạn khởi động lại ứng dụng. Khi dùng khóa OpenRouter của riêng bạn, một lần mất kết nối không còn làm phần phân tích tài liệu, thẻ hay tiêu đề bị bỏ dở.",
@@ -1702,10 +1704,10 @@
         "Sự cố đã biết: sau khi xóa ở mép đoạn chữ có chú thích rồi hoàn tác, chú thích có thể không còn phủ đúng đoạn chữ ban đầu. Bản thân chú thích vẫn còn. Bản sửa sẽ đến cùng bản cập nhật engine tiếp theo.",
         "Sự cố đã biết: đoạn chữ có chú thích chưa được tô sáng trong tài liệu; thẻ chú thích vẫn hiển thị như thường. Việc tô sáng sẽ đến cùng bản cập nhật engine tiếp theo.",
         "Sự cố đã biết: ở chế độ tối, thước kẻ của Word, tiêu đề hàng và cột của Excel cùng các thanh cuộn vẫn dùng màu nâu ấm cũ. Chúng sẽ chuyển sang màu mới cùng bản cập nhật engine tiếp theo.",
-        "Sự cố đã biết: tài liệu Word có giới hạn chỉnh sửa (chỉ đọc, chỉ chú thích, chỉ theo dõi thay đổi, chỉ điền biểu mẫu) được mở trong AI WorkDeck ở trạng thái chỉnh sửa hoàn toàn, không có cảnh báo. Giới hạn đó vẫn được giữ khi bạn lưu. Với những tệp này, hãy lưu một bản sao trước hoặc chỉnh sửa trong Word. Dự kiến sửa trong một bản cập nhật sau.",
+        "Sự cố đã biết: tài liệu Word có giới hạn chỉnh sửa (chỉ đọc, chỉ chú thích, chỉ theo dõi thay đổi, chỉ điền biểu mẫu) được mở trong [[brand]] ở trạng thái chỉnh sửa hoàn toàn, không có cảnh báo. Giới hạn đó vẫn được giữ khi bạn lưu. Với những tệp này, hãy lưu một bản sao trước hoặc chỉnh sửa trong Word. Dự kiến sửa trong một bản cập nhật sau.",
         "Sự cố đã biết: khi ngôn ngữ ứng dụng là tiếng Anh, lời kết AI viết trong cuộc trò chuyện đôi khi có thể trả về bằng tiếng Trung (chủ yếu khi AI soạn tài liệu tiếng Trung). Bản thân tài liệu không bị ảnh hưởng. Dự kiến sửa trong 0.96.0.",
         "Sự cố đã biết: trên máy Windows có SimSun, một số tệp Word không có kiểu riêng có thể hiện nhiều trang hơn trong Word. Văn bản và định dạng không thay đổi. Chúng tôi sẽ kiểm tra và chỉnh lại trong một bản cập nhật sau.",
-        "Sự cố đã biết: để bảo vệ dữ liệu trên máy, dịch vụ cục bộ của ứng dụng nay chỉ nhận yêu cầu từ chính AI WorkDeck, các tiện ích Office/WPS đã được cấp quyền và các kết nối MCP. Các công cụ cục bộ khác (ví dụ git clone tới địa chỉ cục bộ) bị từ chối. Hướng dẫn và cách cấp quyền sẽ có trong một bản cập nhật sau.",
+        "Sự cố đã biết: để bảo vệ dữ liệu trên máy, dịch vụ cục bộ của ứng dụng nay chỉ nhận yêu cầu từ chính [[brand]], các tiện ích Office/WPS đã được cấp quyền và các kết nối MCP. Các công cụ cục bộ khác (ví dụ git clone tới địa chỉ cục bộ) bị từ chối. Hướng dẫn và cách cấp quyền sẽ có trong một bản cập nhật sau.",
         "Sự cố đã biết: ở chế độ xem «Bản sửa đổi trong bong bóng chú thích», hoàn tác việc xóa một vùng chọn trải qua nhiều đoạn và chứa thay đổi của người duyệt khác có thể làm hỏng tài liệu; hãy thực hiện các chỉnh sửa như vậy ở «Đánh dấu nội tuyến».",
         "0.95.0 trên Windows: chúng tôi đã kiểm thử thủ công ứng dụng đã cài đặt trên một máy Windows 11: cập nhật từ 0.94.4, chỉnh sửa tệp Word, Excel, PowerPoint và PDF, và hiển thị chữ tiếng Trung. Các bước kiểm tra tự động về bản dựng và nâng cấp đều đạt. Bảng tiện ích Word và WPS chưa được kiểm thử bên trong Word hoặc WPS."
       ]
@@ -1755,7 +1757,7 @@
         "Trang chữ ký hàng loạt: yêu cầu AI dùng một mẫu để tạo trang chữ ký cho từng người ký và từng văn bản. 10 cổ đông × 10 văn bản cho ra 100 trang chữ ký trong một lần, mỗi trang có khối chữ ký phù hợp với cá nhân, công ty hoặc công ty hợp danh. Có thể gộp thành một tệp (mỗi trang bắt đầu ở trang mới) hoặc mỗi trang một tệp; nếu thiếu thông tin hoặc tên tệp không hợp lệ, cả lô sẽ không được tạo và từng nguyên nhân được liệt kê.",
         "Ghi âm và cuộc họp: bật \"Tự động chép lời bản ghi âm và tạo biên bản lấy lời khai\" trong bảng ghi âm cuộc họp của dự án, các bản ghi âm mới (âm thanh gửi từ điện thoại và bản ghi âm kết thúc trên máy tính) sẽ được tự động chép lời và soạn thành \"Biên bản lấy lời khai-tiêu đề.docx\" trong thư mục ghi âm. Chi phí được thông báo trước khi bật (chép lời trên nền tảng trừ Credits theo thời lượng; soạn biên bản dùng hạn mức AI), và việc chưa hoàn tất sẽ được báo trong trung tâm tin nhắn. Khi bật đồng bộ tự động, biên bản Tencent Meeting được lưu trữ ở chế độ nền kể cả khi đã đóng bảng, và các việc cần làm trong biên bản thông minh trở thành công việc của dự án. Cần plugin Giọng nói 1.0.10 và plugin Tencent Meeting 1.1.5.",
         "Nhật ký hoạt động bật theo mặc định: thời gian mở tệp và trang web được ghi theo từng dự án, cuối tháng có thể nhập thẳng thành giờ làm việc, và nhật ký chỉ lưu trên máy tính này. Lần đầu vào một dự án, bạn sẽ được nhắc một lần cách tắt: nhấp nút \"Nhật ký hoạt động\" trên thanh trên cùng (trong menu \"⋯\" khi cửa sổ hẹp). Nếu trước đây bạn đã tắt, sau khi cập nhật vẫn giữ nguyên trạng thái tắt.",
-        "Cải tiến khác: nộp bản thảo khi mất mạng sẽ hiển thị là đang chờ ở mọi chỗ trên trang hồ sơ và tự nộp khi có mạng trở lại; kho hồ sơ do văn phòng tự vận hành nhận tệp lớn và bản ghi âm mà không yêu cầu bật sao lưu đám mây AI WorkDeck; trợ lý nhóm dự án có thể đọc các tệp hồ sơ mà mọi thành viên trong nhóm đều được xem, và liệt kê các tệp đã đọc ở cuối câu trả lời (có hiệu lực sau khi máy chủ của chúng tôi cập nhật); khi đã đăng nhập, menu mô hình không còn nhắc đăng nhập và có nút \"Thử lại\" khi tải thất bại; kiểm tra cập nhật thất bại do mạng sẽ tự thử lại trong vài phút; ở giao diện không phải tiếng Trung, Marketplace hiển thị tên tiếng Anh của kỹ năng và plugin, và phiên bản plugin mà ứng dụng hiện tại không cài được sẽ nhắc cập nhật ứng dụng trước; dịch vụ cục bộ khởi động nhanh hơn trên Windows và Mac."
+        "Cải tiến khác: nộp bản thảo khi mất mạng sẽ hiển thị là đang chờ ở mọi chỗ trên trang hồ sơ và tự nộp khi có mạng trở lại; kho hồ sơ do văn phòng tự vận hành nhận tệp lớn và bản ghi âm mà không yêu cầu bật sao lưu đám mây [[brand]]; trợ lý nhóm dự án có thể đọc các tệp hồ sơ mà mọi thành viên trong nhóm đều được xem, và liệt kê các tệp đã đọc ở cuối câu trả lời (có hiệu lực sau khi máy chủ của chúng tôi cập nhật); khi đã đăng nhập, menu mô hình không còn nhắc đăng nhập và có nút \"Thử lại\" khi tải thất bại; kiểm tra cập nhật thất bại do mạng sẽ tự thử lại trong vài phút; ở giao diện không phải tiếng Trung, Marketplace hiển thị tên tiếng Anh của kỹ năng và plugin, và phiên bản plugin mà ứng dụng hiện tại không cài được sẽ nhắc cập nhật ứng dụng trước; dịch vụ cục bộ khởi động nhanh hơn trên Windows và Mac."
       ]
     },
     "release0910": {
@@ -1777,7 +1779,7 @@
         "Khoảng nửa giây sau khi mở ứng dụng, màn hình khởi động kèm thanh tiến trình sẽ xuất hiện. Tiến trình được ước tính dựa trên thời gian máy tính này khởi động lần trước, nên bạn không còn phải chờ trước màn hình trống cho đến khi các dịch vụ cục bộ khởi động.",
         "So sánh các phiên bản của hợp đồng dài có nhiều đoạn được viết lại nay nhanh hơn khoảng 10 lần: tài liệu 4.000 đoạn được viết lại một nửa giờ mất khoảng 1,3 giây thay vì khoảng 15 giây, với kết quả hoàn toàn giống nhau.",
         "Giao diện tiếng Trung phồn thể nay dùng từ vựng Đài Loan, kể cả các plugin chính thức.",
-        "Trên trang quốc tế (workdeck.ai), đăng nhập và Cài đặt không còn hiển thị sự đồng ý riêng của Trung Quốc đại lục về chuyển dữ liệu cá nhân ra nước ngoài, và trang chỉ dùng email không còn yêu cầu số điện thoại. Trang dành cho Trung Quốc đại lục không thay đổi."
+        "Trên trang quốc tế ([[web.intl]]), đăng nhập và Cài đặt không còn hiển thị sự đồng ý riêng của Trung Quốc đại lục về chuyển dữ liệu cá nhân ra nước ngoài, và trang chỉ dùng email không còn yêu cầu số điện thoại. Trang dành cho Trung Quốc đại lục không thay đổi."
       ]
     },
     "release0890": {
@@ -1794,7 +1796,7 @@
         "Cài đặt hiện có liên kết đến danh bạ công khai ghi nhận những người đóng góp cho ứng dụng, Skill và plugin.",
         "Kết nối mạng của plugin và phản hồi thao tác nhanh đã trở nên đáng tin cậy hơn.",
         "Mở thư mục lồng nhau chứa tệp chưa được tải xuống từ iCloud không còn bị treo khi khởi tạo phiên bản; phiên bản đầu tiên được tạo sau khi tệp có sẵn trên máy.",
-        "Các plugin hoạt động xuyên suốt nhiều dự án nay có thể mở và chỉnh sửa tệp Word trong dự án bạn đang mở, ngay trong trình soạn thảo riêng của AI WorkDeck.",
+        "Các plugin hoạt động xuyên suốt nhiều dự án nay có thể mở và chỉnh sửa tệp Word trong dự án bạn đang mở, ngay trong trình soạn thảo riêng của [[brand]].",
         "Giá niêm yết của GLM-5.2 và Kimi K3.1 Pro nay đã được cập nhật cho khớp với mức giá hiện hành của nhà cung cấp."
       ]
     }
@@ -1818,14 +1820,14 @@
     },
     "mobile": {
       "loggedOutHint": "Xác minh số điện thoại hoặc email và tạo mật khẩu, rồi đăng nhập ứng dụng máy tính hoặc di động bằng tài khoản cùng khu vực.",
-      "wxTitle": "Mở chương trình mini AI WorkDeck",
+      "wxTitle": "Mở chương trình mini [[brand]]",
       "wxDesc": "Mở trang đăng ký từ chương trình mini, xác minh số điện thoại và tạo mật khẩu. Sau đó đăng nhập bằng số điện thoại và mật khẩu, và gửi ảnh hoặc ghi chú âm thanh đến các dự án trên máy tính của bạn.",
       "wxButton": "Mở chương trình mini",
       "wxOpening": "Đang mở chương trình mini",
       "wxFailed": "Không thể mở chương trình mini. Hãy xác minh thông tin liên hệ và tạo mật khẩu bên dưới.",
       "wxOr": "Hoặc xác minh thông tin liên hệ và tạo mật khẩu bên dưới",
       "readyTitle": "Tài khoản đã sẵn sàng",
-      "readyDesc": "AI WorkDeck cài đặt trên máy tính của bạn. Mở địa chỉ bên dưới trong trình duyệt máy tính và đăng nhập để tải xuống.",
+      "readyDesc": "[[brand]] cài đặt trên máy tính của bạn. Mở địa chỉ bên dưới trong trình duyệt máy tính và đăng nhập để tải xuống.",
       "desktopStep": "Mở trong trình duyệt máy tính của bạn",
       "copyLink": "Sao chép liên kết tải xuống",
       "copied": "Đã sao chép",
@@ -1837,12 +1839,12 @@
       "browseCta": "Thư viện kỹ năng"
     },
     "eyebrow": "Bắt đầu",
-    "title": "Hai bước để bắt đầu với AI WorkDeck",
-    "lead": "AI WorkDeck chạy trên chính máy tính của bạn, và tài liệu của bạn ở lại đó trừ khi bạn yêu cầu AI xử lý chúng. Sau khi cài đặt, hãy đăng nhập ngay trong ứng dụng. Người dùng mới? Bạn có thể tạo tài khoản ngay trong cùng hộp thoại.",
-    "mobileSubtitle": "Tạo tài khoản tại đây, sau đó cài đặt AI WorkDeck trên máy tính của bạn để bắt đầu.",
+    "title": "Hai bước để bắt đầu với [[brand]]",
+    "lead": "[[brand]] chạy trên chính máy tính của bạn, và tài liệu của bạn ở lại đó trừ khi bạn yêu cầu AI xử lý chúng. Sau khi cài đặt, hãy đăng nhập ngay trong ứng dụng. Người dùng mới? Bạn có thể tạo tài khoản ngay trong cùng hộp thoại.",
+    "mobileSubtitle": "Tạo tài khoản tại đây, sau đó cài đặt [[brand]] trên máy tính của bạn để bắt đầu.",
     "siteChoice": {
       "title": "Trước tiên, chọn đúng trang web",
-      "desc": "AI WorkDeck vận hành hai trang web. Phần mềm giống hệt nhau; nhưng hệ thống tài khoản thì không. Đăng ký, số dư Credits và các giao dịch mua không bao giờ được chia sẻ. Bạn đăng nhập trên trang web nào thì tài khoản của bạn nằm ở đó, và không thể di chuyển sau này.",
+      "desc": "[[brand]] vận hành hai trang web. Phần mềm giống hệt nhau; nhưng hệ thống tài khoản thì không. Đăng ký, số dư Credits và các giao dịch mua không bao giờ được chia sẻ. Bạn đăng nhập trên trang web nào thì tài khoản của bạn nằm ở đó, và không thể di chuyển sau này.",
       "ariaLabel": "Khu vực và tài khoản",
       "editionPrefix": "Bản Cộng đồng",
       "regionIntl": "Quốc tế",
@@ -1851,7 +1853,7 @@
       "whichSiteQuestion": "Trong ba trang web, tôi nên dùng trang nào?",
       "cnSiteDesc": "Người dùng Trung Quốc đại lục; CNY và WeChat Pay.",
       "intlSiteDesc": "Người dùng quốc tế ngoài Hoa Kỳ; USD và thanh toán bằng thẻ.",
-      "usSiteDesc": "Người dùng Hoa Kỳ; dùng chung tài khoản, số dư và giao dịch mua quốc tế với workdeck.ai.",
+      "usSiteDesc": "Người dùng Hoa Kỳ; dùng chung tài khoản, số dư và giao dịch mua quốc tế với [[web.intl]].",
       "domainLoginNote": "Đăng nhập qua trình duyệt được lưu riêng trên từng tên miền quốc tế. Chuyển đổi tên miền có thể yêu cầu đăng nhập lại.",
       "continueSetupMainland": "Tiếp tục thiết lập trên trang Trung Quốc đại lục",
       "continueSetupIntl": "Tiếp tục thiết lập trên trang Quốc tế",
@@ -1897,7 +1899,7 @@
         "openSourcePricing": "trang bảng giá",
         "bilingualNote": "Một bộ cài bao gồm tất cả ngôn ngữ giao diện. Sau khi cài đặt, hãy chuyển đổi trong Cài đặt › Ngôn ngữ; giao diện, trình soạn thảo tài liệu và phản hồi AI đều sẽ thay đổi theo. Không có bản tải xuống tiếng Anh riêng biệt.",
         "addinTitle": "Tiện ích bổ sung Office / WPS (tùy chọn)",
-        "addinDesc": "Để sử dụng AI WorkDeck trong Word, Excel hoặc PowerPoint, hãy cài đặt tiện ích khung tác vụ: tải bộ cài xuống, chạy nó và khởi động lại Office — nút \"Open AI WorkDeck\" sẽ xuất hiện trên tab Home. Với WPS Office, bạn không cần tải gì cả: mở trang cài đặt một lần nhấp, nhấp vào Install và khởi động lại WPS (Writer, Spreadsheets và Presentation trên Windows và Linux). Theo mặc định, nó kết nối với đám mây chính thức (đăng nhập bằng số điện thoại hoặc email của bạn), hoặc bạn có thể trỏ nó đến ứng dụng máy tính cục bộ của mình hoặc máy chủ của công ty trong cài đặt tiện ích.",
+        "addinDesc": "Để sử dụng [[brand]] trong Word, Excel hoặc PowerPoint, hãy cài đặt tiện ích khung tác vụ: tải bộ cài xuống, chạy nó và khởi động lại Office — nút \"Open [[brand]]\" sẽ xuất hiện trên tab Home. Với WPS Office, bạn không cần tải gì cả: mở trang cài đặt một lần nhấp, nhấp vào Install và khởi động lại WPS (Writer, Spreadsheets và Presentation trên Windows và Linux). Theo mặc định, nó kết nối với đám mây chính thức (đăng nhập bằng số điện thoại hoặc email của bạn), hoặc bạn có thể trỏ nó đến ứng dụng máy tính cục bộ của mình hoặc máy chủ của công ty trong cài đặt tiện ích.",
         "addinMac": "Bộ cài macOS (.dmg)",
         "addinWin": "Bộ cài Windows (.exe)",
         "addinWps": "Cài đặt WPS một lần nhấp",
@@ -1905,8 +1907,8 @@
       },
       "login": {
         "title": "Mở ứng dụng máy tính và đăng nhập",
-        "descPhone": "Mở AI WorkDeck — màn hình đăng nhập là thứ đầu tiên bạn thấy. Đăng nhập bằng số điện thoại và mật khẩu. Người dùng mới? Chọn “Chưa có mật khẩu? Đặt mật khẩu”, xác minh số điện thoại và đặt mật khẩu.",
-        "descEmail": "Mở AI WorkDeck — màn hình đăng nhập là thứ đầu tiên bạn thấy. Đăng nhập bằng email và mật khẩu. Người dùng mới? Chọn “Chưa có mật khẩu? Đặt mật khẩu”, xác minh email và đặt mật khẩu.",
+        "descPhone": "Mở [[brand]] — màn hình đăng nhập là thứ đầu tiên bạn thấy. Đăng nhập bằng số điện thoại và mật khẩu. Người dùng mới? Chọn “Chưa có mật khẩu? Đặt mật khẩu”, xác minh số điện thoại và đặt mật khẩu.",
+        "descEmail": "Mở [[brand]] — màn hình đăng nhập là thứ đầu tiên bạn thấy. Đăng nhập bằng email và mật khẩu. Người dùng mới? Chọn “Chưa có mật khẩu? Đặt mật khẩu”, xác minh email và đặt mật khẩu.",
         "mockSubtitle": "Bàn làm việc AI dành cho chuyên gia pháp lý",
         "phonePlaceholder": "Số điện thoại",
         "emailPlaceholder": "Địa chỉ email",
@@ -1933,7 +1935,7 @@
   },
   "membership": {
     "metaTitle": "Cấp thành viên",
-    "metaDescription": "Các cấp thành viên AI WorkDeck bám theo thang bậc sự nghiệp pháp lý: nạp tiền và sử dụng sẽ tích điểm tăng trưởng, mở khóa thưởng tín dụng lớn hơn và các đặc quyền cho luật sư.",
+    "metaDescription": "Các cấp thành viên [[brand]] bám theo thang bậc sự nghiệp pháp lý: nạp tiền và sử dụng sẽ tích điểm tăng trưởng, mở khóa thưởng tín dụng lớn hơn và các đặc quyền cho luật sư.",
     "eyebrow": "Gói thành viên",
     "title": "Nạp nhiều, dùng nhiều, cấp càng cao thưởng càng lớn.",
     "subtitle": "Nạp 1 {unit} = 10 điểm tăng trưởng; chi tiêu 1 {unit} = 5 điểm tăng trưởng. Bảy cấp bậc, mỗi cấp có huy hiệu và mức thưởng nạp tăng theo cấp.",
@@ -1966,7 +1968,7 @@
   "communityPage": {
     "eyebrow": "Cộng đồng",
     "title": "Cộng đồng",
-    "metaDescription": "Cộng đồng AI WorkDeck dành cho các chuyên gia pháp lý: blog, thảo luận và phòng chat.",
+    "metaDescription": "Cộng đồng [[brand]] dành cho các chuyên gia pháp lý: blog, thảo luận và phòng chat.",
     "heroTitle": "Trò chuyện với các luật sư khác về cách dùng AI để xử lý vụ việc.",
     "heroSubtitle": "Bài dài, thảo luận và phòng chat, tất cả đều do người hành nghề khởi xướng.",
     "githubCta": "GitHub Discussions ↗",
@@ -2031,7 +2033,7 @@
     },
     "chat": {
       "title": "Phòng chat",
-      "metaDescription": "Phòng chat của AI WorkDeck: một không gian trực tuyến nơi các luật sư và những người xây dựng legal-tech trao đổi về soạn thảo văn bản, plugin và Skill. Đăng nhập để tham gia trò chuyện.",
+      "metaDescription": "Phòng chat của [[brand]]: một không gian trực tuyến nơi các luật sư và những người xây dựng legal-tech trao đổi về soạn thảo văn bản, plugin và Skill. Đăng nhập để tham gia trò chuyện.",
       "subtitle": "Một phòng duy nhất cho cả trang web. Chỉ giữ lại 500 tin nhắn mới nhất — lời nói sẽ dần trôi qua.",
       "placeholder": "Nói gì đi…",
       "send": "Gửi",
@@ -2074,7 +2076,7 @@
     "retake": "Làm lại",
     "savedToProfile": "Đã lưu vào hồ sơ của bạn",
     "viewProfile": "Xem hồ sơ của bạn",
-    "saveCta": "Tạo tài khoản AI WorkDeck để lưu kết quả này vào hồ sơ của bạn",
+    "saveCta": "Tạo tài khoản [[brand]] để lưu kết quả này vào hồ sơ của bạn",
     "saveCtaBtn": "Đăng ký & lưu",
     "disclaimer": "Chỉ mang tính giải trí — không phải đánh giá tâm lý. Câu trả lời được chấm điểm ngay trên trình duyệt của bạn và không bao giờ được tải lên.",
     "wechatGate": {
@@ -2092,7 +2094,7 @@
     "unlockLine": "Bạn là người thứ {n} trên toàn quốc mở khóa chân dung này",
     "hotLine": "Được mở khóa nhiều nhất cho đến nay: ",
     "bridge": {
-      "eyebrow": "AI WorkDeck · Bàn làm việc AI dành cho chuyên gia pháp lý",
+      "eyebrow": "[[brand]] · Bàn làm việc AI dành cho chuyên gia pháp lý",
       "start": "Bắt đầu",
       "articles": "Đọc bài viết",
       "marketplace": "Chợ kỹ năng"
@@ -2218,7 +2220,7 @@
       "agplCan": "nghiên cứu, sử dụng cá nhân, và tự lưu trữ/phân phối lại theo các nghĩa vụ của AGPL-3.0 (bao gồm việc công bố mã nguồn tương ứng).",
       "agplNeedLabel": "Các trường hợp điển hình cần giấy phép thương mại: ",
       "agplNeed": "cung cấp WorkDeck hoặc sản phẩm phái sinh dưới dạng sản phẩm mã nguồn đóng/SaaS; cung cấp dịch vụ mạng mà không đáp ứng nghĩa vụ công bố tương tác mạng của AGPL; phát hành plugin/tùy chỉnh độc quyền cùng tiến trình cho giao thương mã nguồn đóng; cần nhãn hiệu, nhãn chứng nhận hoặc xác nhận Certified chính thức.",
-      "agplFootnote": "Danh sách chưa đầy đủ; chi tiết trong thư mục legal/ của repo (bao gồm COMMERCIAL-LICENSE). Câu hỏi: hi@aiworkdeck.com.",
+      "agplFootnote": "Danh sách chưa đầy đủ; chi tiết trong thư mục legal/ của repo (bao gồm COMMERCIAL-LICENSE). Câu hỏi: [[support.main]].",
       "agplLegalLink": "Xem COMMERCIAL-LICENSE",
       "ctaSecondary": "Nạp và mở khóa"
     },
@@ -2277,16 +2279,16 @@
       "perk4": "Thỏa thuận cấp phép thương mại và tùy biến riêng",
       "ctaPrimary": "Đặt lịch demo",
       "ctaSecondary": "Gửi email cho chúng tôi",
-      "demoSubject": "Đặt lịch demo AI WorkDeck cho công ty/doanh nghiệp",
-      "consultSubject": "Tư vấn về AI WorkDeck Team / doanh nghiệp",
+      "demoSubject": "Đặt lịch demo [[brand]] cho công ty/doanh nghiệp",
+      "consultSubject": "Tư vấn về [[brand]] Team / doanh nghiệp",
       "leadNote": "Gửi email cho chúng tôi để xác định phạm vi triển khai và nhận báo giá."
     },
     "commercialBrief": {
       "title": "Cấp phép thương mại & chứng nhận",
       "body": "Ngoài AGPL, nếu bạn cần giao hàng dạng mã nguồn đóng, plugin độc quyền, vận hành SaaS, hoặc nhãn chứng nhận chính thức, hãy trao đổi với chúng tôi về cấp phép thương mại và các chương trình Certified (hướng triển khai, plugin và đối tác).",
       "disclaimer": "Trang này không cấp nhãn hiệu hay chứng nhận; việc sử dụng Certified / nhãn hiệu yêu cầu thỏa thuận bằng văn bản.",
-      "cta": "Gửi email tới hi@aiworkdeck.com",
-      "mailSubject": "Tư vấn về cấp phép thương mại / Certified của AI WorkDeck"
+      "cta": "Gửi email tới [[support.main]]",
+      "mailSubject": "Tư vấn về cấp phép thương mại / Certified của [[brand]]"
     },
     "marketplaceAuthor": {
       "titleIntl": "Đăng skill và plugin trên Chợ ứng dụng",
@@ -2309,15 +2311,15 @@
       },
       "agpl": {
         "q": "AGPL khác gì so với giấy phép thương mại?",
-        "a": "AGPL-3.0 cho phép nghiên cứu, sử dụng cá nhân, và tự triển khai/phân phối lại với điều kiện tuân thủ nghĩa vụ mã nguồn mở. Các trường hợp nêu trên và trên các thẻ chỉ mang tính minh họa; việc bạn có cần giấy phép thương mại hay không phụ thuộc vào cách triển khai và phân phối của bạn, theo thư mục legal/ của kho mã (bao gồm COMMERCIAL-LICENSE). Thắc mắc: hi@aiworkdeck.com."
+        "a": "AGPL-3.0 cho phép nghiên cứu, sử dụng cá nhân, và tự triển khai/phân phối lại với điều kiện tuân thủ nghĩa vụ mã nguồn mở. Các trường hợp nêu trên và trên các thẻ chỉ mang tính minh họa; việc bạn có cần giấy phép thương mại hay không phụ thuộc vào cách triển khai và phân phối của bạn, theo thư mục legal/ của kho mã (bao gồm COMMERCIAL-LICENSE). Thắc mắc: [[support.main]]."
       },
       "refund": {
         "q": "Chính sách hoàn tiền là gì?",
-        "a": "Hoàn tiền theo thỏa thuận mua hàng. Để yêu cầu hoàn tiền, hãy gửi email tới hi@aiworkdeck.com."
+        "a": "Hoàn tiền theo thỏa thuận mua hàng. Để yêu cầu hoàn tiền, hãy gửi email tới [[support.main]]."
       },
       "regions": {
         "q": "Trang phiên bản nội địa hay quốc tế?",
-        "a": "Người dùng tại Trung Quốc đại lục nên dùng aiworkdeck.com, nơi xử lý thanh toán và hóa đơn. Người dùng ở nơi khác có thể dùng workdeck.ai. Sản phẩm giống nhau trên cả hai trang."
+        "a": "Người dùng tại Trung Quốc đại lục nên dùng [[web.cn]], nơi xử lý thanh toán và hóa đơn. Người dùng ở nơi khác có thể dùng [[web.intl]]. Sản phẩm giống nhau trên cả hai trang."
       },
       "allowance": {
         "q": "Hạn mức và số dư ví khác nhau như thế nào?",
@@ -2339,7 +2341,7 @@
       "cta": "Mở công cụ lập kế hoạch triển khai"
     },
     "heroSubtitleIntro": "Không gian làm việc máy tính mã nguồn mở miễn phí. Personal Pro chỉ {intro}/tháng trong {months} tháng đầu (giá gốc {standard}/tháng), gồm Credits, 3GB lưu trữ đám mây và khay nhớ tạm không giới hạn cho 30 ngày.",
-    "metaDescriptionIntl": "AI WorkDeck miễn phí và mã nguồn mở. Trả tiền AI theo mức dùng từ ví USD, hoặc tự lưu trữ và dùng mô hình của riêng bạn. Triển khai riêng cho hãng luật được báo giá riêng."
+    "metaDescriptionIntl": "[[brand]] miễn phí và mã nguồn mở. Trả tiền AI theo mức dùng từ ví USD, hoặc tự lưu trữ và dùng mô hình của riêng bạn. Triển khai riêng cho hãng luật được báo giá riêng."
   },
   "notFoundPage": {
     "code": "404",
@@ -2351,7 +2353,7 @@
   "transparencyPage": {
     "eyebrow": "Minh bạch",
     "title": "Công khai tài khoản",
-    "metaDescription": "AI WorkDeck công khai tài khoản và dữ liệu sử dụng sáu tháng một lần: doanh thu, phí kênh thanh toán, chi phí dịch vụ bên thứ ba, khoản chi trước của nhà sáng lập và nơi phần dôi dư được quyên góp, kèm hóa đơn chứng từ, trên trang web và GitHub.",
+    "metaDescription": "[[brand]] công khai tài khoản và dữ liệu sử dụng sáu tháng một lần: doanh thu, phí kênh thanh toán, chi phí dịch vụ bên thứ ba, khoản chi trước của nhà sáng lập và nơi phần dôi dư được quyên góp, kèm hóa đơn chứng từ, trên trang web và GitHub.",
     "heroTitle": "Doanh thu, chi phí và khoản quyên góp, công khai sáu tháng một lần.",
     "heroSubtitle": "Sau khi trừ phí kênh thanh toán và chi phí bên thứ ba, phần còn lại trước hết dùng để khấu hao máy chủ và tên miền do người sáng lập ứng trước; nếu còn dư thì quyên góp cho tổ chức từ thiện cấp quốc gia. Chứng từ gốc được đăng đồng thời trên website và GitHub.",
     "githubCta": "Xem chứng từ trên GitHub",
@@ -2462,7 +2464,7 @@
         "openSource": "Mã nguồn mở · AGPLv3",
         "title": "IDE dành cho luật sư.",
         "tagline": "Gạt bỏ bộn bề. Trở về với nghề luật.",
-        "lead": "Lập trình viên từ lâu đã có IDE: tệp, soạn thảo, tìm kiếm, phiên bản và AI trong cùng một cửa sổ. AI WorkDeck mang hạ tầng đó đến cho luật sư — sắp xếp theo vụ việc, mọi câu trả lời đều có nguồn, mọi thay đổi đều được ghi lại.",
+        "lead": "Lập trình viên từ lâu đã có IDE: tệp, soạn thảo, tìm kiếm, phiên bản và AI trong cùng một cửa sổ. [[brand]] mang hạ tầng đó đến cho luật sư — sắp xếp theo vụ việc, mọi câu trả lời đều có nguồn, mọi thay đổi đều được ghi lại.",
         "star": "Gắn Star trên GitHub",
         "meta": "Bản cộng đồng miễn phí · Windows / macOS · {count} ngôn ngữ giao diện",
         "watch": "Xem phim giới thiệu",
@@ -2470,8 +2472,8 @@
         "zoneCase": "Hồ sơ vụ việc",
         "zoneDoc": "Văn bản",
         "zoneAi": "AI",
-        "imageAlt": "Giao diện thật của AI WorkDeck: hồ sơ vụ việc bên trái, bản nháp đơn khởi kiện ở giữa, trợ lý AI bên phải (vụ việc minh họa hư cấu)",
-        "videoAria": "Phim giới thiệu AI WorkDeck",
+        "imageAlt": "Giao diện thật của [[brand]]: hồ sơ vụ việc bên trái, bản nháp đơn khởi kiện ở giữa, trợ lý AI bên phải (vụ việc minh họa hư cấu)",
+        "videoAria": "Phim giới thiệu [[brand]]",
         "videoLoading": "Đang tải video…",
         "videoError": "Hiện chưa phát được video — mạng có thể chậm hoặc liên kết đã hết hạn.",
         "videoRetry": "Thử lại",
@@ -2503,7 +2505,7 @@
           "Dán tài liệu vào từng cái một",
           "Sao chép câu trả lời ra từng đoạn"
         ],
-        "ideTitle": "AI WorkDeck",
+        "ideTitle": "[[brand]]",
         "idePoints": [
           "Ngữ cảnh luôn đi cùng vụ việc",
           "AI đọc hồ sơ và sửa văn bản trực tiếp",
@@ -2518,7 +2520,7 @@
           {
             "title": "AI sửa thẳng vào văn bản",
             "body": "Không còn sao chép, dán qua lại: AI đọc hồ sơ vụ việc và viết thẳng vào tài liệu Word thật. Mỗi chỉnh sửa là một thay đổi được theo dõi để bạn chấp nhận hoặc từ chối, và mỗi kết luận đều dẫn về nguồn.",
-            "alt": "AI WorkDeck: kết quả rà soát hồ sơ vụ việc của AI bên cạnh văn bản đang được sửa"
+            "alt": "[[brand]]: kết quả rà soát hồ sơ vụ việc của AI bên cạnh văn bản đang được sửa"
           },
           {
             "title": "Hiện trường và văn phòng, liền mạch",
@@ -2640,17 +2642,17 @@
   },
   "workspacePage": {
     "metaTitle": "Không gian làm việc dự án & công cụ bên trái",
-    "metaDescription": "Khám phá tệp dự án, tìm kiếm, ẩn thông tin, plugin, Skills, clipboard và mục yêu thích của AI WorkDeck qua các ảnh chụp màn hình thực tế.",
+    "metaDescription": "Khám phá tệp dự án, tìm kiếm, ẩn thông tin, plugin, Skills, clipboard và mục yêu thích của [[brand]] qua các ảnh chụp màn hình thực tế.",
     "backToHome": "Về trang chủ",
-    "eyebrow": "AI WorkDeck / PHÍA BÊN TRÁI",
+    "eyebrow": "[[brand]] / PHÍA BÊN TRÁI",
     "title": "Dự án của bạn, trong tầm tay.",
     "subtitle": "Trình khám phá, tổng quan dự án, tìm kiếm tệp, che dữ liệu nhạy cảm trong tệp, plugin và Skill. Mọi hình đều là ảnh chụp màn hình thật của ứng dụng; hồ sơ vụ việc là hư cấu.",
     "closeLead": "Kết hợp nguồn tài liệu, trình soạn thảo và AI của bạn.",
-    "closeCta": "Bắt đầu với AI WorkDeck",
+    "closeCta": "Bắt đầu với [[brand]]",
     "navAria": "Công cụ bên trái",
     "navNote": "Mọi hình ảnh đều được chụp từ ứng dụng thực tế.",
     "viewCaptureAria": "Xem ảnh chụp {label}",
-    "captureAlt": "Bảng bên trái thực tế của AI WorkDeck: {label}",
+    "captureAlt": "Bảng bên trái thực tế của [[brand]]: {label}",
     "captionDefault": "Ảnh chụp màn hình nền · Nhấp để phóng to",
     "captionOverview": "Chi tiết màn hình nền · Nhấp để phóng to",
     "visitMarketplace": "Truy cập Marketplace",
@@ -2754,6 +2756,7 @@
     "networkError": "Không thể kết nối. Hãy kiểm tra mạng và thử lại.",
     "retry": "Thử kết nối lại",
     "loginHint": "Nhập mật khẩu quản trị của trang đăng nhập này. Sau khi đăng nhập, bạn có thể chuyển giữa trang Trung Quốc và trang quốc tế.",
+    "loginHintOneSite": "Nhập mật khẩu quản trị.",
     "priceRange": "Giá phải từ 0.01 đến 1999 {unit}.",
     "giftRange": "Mệnh giá phải từ 0.01 đến 10000 {unit}.",
     "conversion": "Quy đổi tín dụng AI: tín dụng USD = số tiền bằng {currency} / tỷ giá / hệ số biên lợi nhuận, làm tròn xuống 2 chữ số thập phân.",
@@ -2798,8 +2801,8 @@
   },
   "mobileAssistantPrivacy": {
     "security": "Lưu lượng mạng dùng HTTPS và quyền truy cập môi trường vận hành chỉ dành cho nhân sự cần thiết. Không hệ thống nào an toàn tuyệt đối; chúng tôi xử lý và thông báo sự cố dữ liệu cá nhân theo luật áp dụng.",
-    "mobileTitle": "Chính sách quyền riêng tư di động AI WorkDeck",
-    "mobileIntro": "Thông báo này giải thích cách {operator} xử lý dữ liệu cá nhân trong AI WorkDeck cho iOS, Android, HarmonyOS và chương trình nhỏ WeChat: tài khoản, thu thập tư liệu, tệp dự án, truyền đám mây và AI tùy chọn. Tệp được gửi đến dự án bạn chọn; lưu cục bộ trên máy tính không có nghĩa tệp di động không được tải lên.",
+    "mobileTitle": "Chính sách quyền riêng tư di động [[brand]]",
+    "mobileIntro": "Thông báo này giải thích cách {operator} xử lý dữ liệu cá nhân trong [[brand]] cho iOS, Android, HarmonyOS và chương trình nhỏ WeChat: tài khoản, thu thập tư liệu, tệp dự án, truyền đám mây và AI tùy chọn. Tệp được gửi đến dự án bạn chọn; lưu cục bộ trên máy tính không có nghĩa tệp di động không được tải lên.",
     "platformDifferences": "Chi tiết quyền thiết bị và hồ sơ cục bộ dưới đây áp dụng cho Android. iOS và HarmonyOS cũng có thể lưu tọa độ thu thập đã được cho phép tại máy; biểu mẫu tải lên không gửi riêng tọa độ hay bản kê, nhưng tư liệu gốc có thể giữ siêu dữ liệu vị trí của chính nó. Chương trình nhỏ WeChat không gọi API vị trí. Sao chép vào album hệ thống mặc định bật trên iOS, tắt trên HarmonyOS và WeChat, theo cài đặt từng ứng dụng. Ghi âm nền iOS dùng âm thanh hệ thống và Hoạt động trực tiếp, không phải thông báo thường trực Android. Lịch cá nhân và lời nhắc của các ứng dụng này không đọc hay ghi lịch hệ thống.",
     "androidPermissionsTitle": "3. Quyền Android và hoạt động nền",
     "androidRecordsLabel": "Hồ sơ thu thập cục bộ Android",
@@ -2812,7 +2815,7 @@
     "processing": "Trợ lý yêu cầu gói đăng ký còn hiệu lực, quyền sao lưu đám mây và sự đồng ý riêng. Câu hỏi, lịch sử cần thiết, tóm tắt dự án được phép và văn bản nguồn cần thiết đi qua đám mây của chúng tôi đến {provider} và nhà cung cấp suy luận. Truy vấn cần thiết có thể được gửi đến Qichacha hoặc PKULaw.",
     "retention": "Tóm tắt, câu hỏi, câu trả lời và liên kết nguồn được lưu trong tài khoản đám mây. Tắt trợ lý sẽ xóa tóm tắt và hội thoại của trợ lý, không xóa tệp gốc. Tạo hội thoại mới không xóa bản ghi cũ. Bạn cũng có thể yêu cầu xóa qua kênh xóa tài khoản và dữ liệu trên trang này.",
     "report": "Báo cáo nội dung gồm phần mô tả bạn chủ động gửi và thông tin tài khoản, nền tảng, hội thoại, xử lý cần thiết. Báo cáo phục vụ việc xem xét và có thể được dịch vụ AI đã cấu hình xử lý khi bật phân loại tự động. Tính năng này không tự đính kèm toàn bộ hội thoại, tệp dự án hay nhật ký chạy.",
-    "relayInbox": "**Hộp thư chỉ thị thường trực trên di động (chuyển tiếp trực tiếp chỉ trong bộ nhớ, không lưu trên đám mây).** Khi bạn xem hoặc xử lý các mục chỉ thị thường trực từ di động, yêu cầu được chuyển tiếp trong bộ nhớ qua backend đám mây tiện ích bổ sung hiện có của chúng tôi (addin.aiworkdeck.com / addin.workdeck.ai) đến máy tính để bàn đang trực tuyến của bạn; máy này trả về bản tóm tắt báo cáo và áp dụng quyết định của bạn tại chỗ; không có gì được lưu vào cơ sở dữ liệu đám mây, trên đĩa hoặc trong nhật ký.",
+    "relayInbox": "**Hộp thư chỉ thị thường trực trên di động (chuyển tiếp trực tiếp chỉ trong bộ nhớ, không lưu trên đám mây).** Khi bạn xem hoặc xử lý các mục chỉ thị thường trực từ di động, yêu cầu được chuyển tiếp trong bộ nhớ qua backend đám mây tiện ích bổ sung hiện có của chúng tôi ([[web.backends]]) đến máy tính để bàn đang trực tuyến của bạn; máy này trả về bản tóm tắt báo cáo và áp dụng quyết định của bạn tại chỗ; không có gì được lưu vào cơ sở dữ liệu đám mây, trên đĩa hoặc trong nhật ký.",
     "relayAssistants": "**Trò chuyện với trợ lý và xem chỉ thị thường trực trên di động (chuyển tiếp trực tiếp, không lưu trên đám mây).** Khi bạn xem các trợ lý và trạng thái của chỉ thị thường trực trên điện thoại, hoặc trò chuyện với một trợ lý, những gì bạn nói, câu trả lời của trợ lý, cùng tên, nội dung, tên vụ việc, tiến độ và chi phí của trợ lý và chỉ thị thường trực, cũng như tên tệp đang được xử lý, được chuyển tiếp trực tiếp qua đám mây của chúng tôi giữa điện thoại của bạn và máy tính của bạn đang trực tuyến. Cuộc trò chuyện được máy tính của bạn xử lý và lưu trên đó; đám mây chỉ chuyển tiếp trong bộ nhớ và không ghi vào cơ sở dữ liệu, không lưu trên đĩa, không ghi nhật ký nội dung. Khi máy tính của bạn ngoại tuyến, điện thoại chỉ hiển thị rằng máy ngoại tuyến.",
     "assistantContext": "Hồ sơ và bộ nhớ của trợ lý chỉ được lưu trên máy tính của bạn. Khi bạn trò chuyện với trợ lý đó, hoặc khi trợ lý thực hiện một chỉ thị thường trực, chúng được gửi làm ngữ cảnh đến mô hình AI mà bạn đã chọn."
   },
@@ -2828,13 +2831,13 @@
     "next": "Tập sau",
     "moreInSeries": "Thêm trong {series}",
     "metaTitle": "Video hướng dẫn",
-    "metaDescription": "Video hướng dẫn AI WorkDeck dài hai phút với giao diện thật và vụ việc hư cấu: bắt đầu, tố tụng, làm việc nhóm và tiện ích mở rộng.",
+    "metaDescription": "Video hướng dẫn [[brand]] dài hai phút với giao diện thật và vụ việc hư cấu: bắt đầu, tố tụng, làm việc nhóm và tiện ích mở rộng.",
     "eyebrow": "Video hướng dẫn",
     "title": "Hai phút, một việc.",
     "lead": "Mỗi tập trả lời một câu hỏi cụ thể. Hình ảnh lấy từ ứng dụng thật đã cài đặt; mọi vụ việc, nhân vật và công ty đều là hư cấu.",
     "langNote": "Hiện tại video được thuyết minh và có phụ đề tiếng Trung.",
     "promoTitle": "Phim giới thiệu",
-    "promoBody": "AI WorkDeck là gì, trong hai phút.",
+    "promoBody": "[[brand]] là gì, trong hai phút.",
     "play": "Phát",
     "episodeCount": "{count} tập",
     "series": {
@@ -2882,8 +2885,8 @@
   "companyEntity": {
     "about": {
       "eyebrow": "Giới thiệu",
-      "title": "Công ty vận hành AI WorkDeck",
-      "intro": "AI WorkDeck là không gian làm việc AI mã nguồn mở do {company} vận hành.",
+      "title": "Công ty vận hành [[brand]]",
+      "intro": "[[brand]] là không gian làm việc AI mã nguồn mở do {company} vận hành.",
       "companyTitle": "Thông tin công ty",
       "labels": {
         "nameEn": "Tên tiếng Anh",
@@ -2910,11 +2913,11 @@
     "mobileHostingIntl": "Máy chủ và kho lưu trữ đối tượng của dịch vụ quốc tế nằm tại Singapore."
   },
   "contributorsPage": {
-    "metaTitle": "Người đóng góp | AI WorkDeck",
-    "metaDescription": "Ghi nhận những người xây dựng AI WorkDeck thông qua mã, Skill và plugin.",
+    "metaTitle": "Người đóng góp | [[brand]]",
+    "metaDescription": "Ghi nhận những người xây dựng [[brand]] thông qua mã, Skill và plugin.",
     "eyebrow": "Cộng đồng · Người đóng góp",
     "title": "Mọi đóng góp đều xứng đáng có tên",
-    "intro": "AI WorkDeck được xây dựng bởi những người bảo trì và cộng đồng. Hãy gặp gỡ người dùng GitHub có đóng góp mã đã được hợp nhất và các tác giả đã xuất bản Skill hoặc plugin trên trang này.",
+    "intro": "[[brand]] được xây dựng bởi những người bảo trì và cộng đồng. Hãy gặp gỡ người dùng GitHub có đóng góp mã đã được hợp nhất và các tác giả đã xuất bản Skill hoặc plugin trên trang này.",
     "codeTitle": "Người đóng góp mã",
     "codeIntro": "Khi pull request của bạn được hợp nhất vào kho chính, tên người dùng GitHub của bạn sẽ xuất hiện ở đây.",
     "mergedContributions": "{count} commit",

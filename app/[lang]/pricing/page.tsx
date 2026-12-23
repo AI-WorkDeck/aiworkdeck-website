@@ -6,7 +6,7 @@ import { PricingPageView } from '@/components/pricing/PricingPageView';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { faqPageJsonLd } from '@/lib/structured-data';
 import { PRO_INTRO_MONTHS, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
-import { SITE_ID } from '@/lib/site-config';
+import { SITE_ID, siteConfig, US_SITE_ORIGIN } from '@/lib/site-config';
 
 /**
  * 独立订阅定价页（定稿 v2）。
@@ -48,7 +48,7 @@ export default async function PricingPage({
         ...(intl ? [] : [{ q: t.saasFaq.seats.q, a: t.saasFaq.seats.a }]),
         { q: t.saasFaq.agpl.q, a: t.saasFaq.agpl.a },
         { q: t.saasFaq.refund.q, a: t.saasFaq.refund.a },
-        { q: t.saasFaq.regions.q, a: t.saasFaq.regions.a },
+        ...(siteConfig.otherSite && US_SITE_ORIGIN ? [{ q: t.saasFaq.regions.q, a: t.saasFaq.regions.a }] : []),
     ];
 
     return (

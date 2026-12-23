@@ -52,7 +52,7 @@
         {
           "id": "training",
           "q": "Tài liệu vụ việc của tôi có bị dùng để huấn luyện mô hình không?",
-          "a": "Không. AI WorkDeck sử dụng các mô hình AI có sẵn, và chúng tôi không bao giờ dùng tài liệu của bạn để huấn luyện mô hình. “Bộ nhớ” chỉ là một ghi chú có thể đọc và chỉnh sửa về các ưu tiên, dữ kiện vụ việc và kinh nghiệm làm việc của bạn, được cung cấp cho mô hình làm tài liệu tham khảo ở lần sau. Bản thân mô hình không thay đổi.\n\nTrên trang dành cho Trung Quốc đại lục, các yêu cầu AI của nền tảng đi qua máy chủ AI WorkDeck đến Alibaba Cloud Model Studio (Bailian); trên các trang quốc tế, AI của nền tảng sử dụng OpenRouter. Mỗi dịch vụ xử lý yêu cầu theo chính sách quyền riêng tư của mình và các điều khoản về khu vực xử lý riêng cho từng mô hình. Đối với tài liệu có tính nhạy cảm cao, bạn có thể chuyển sang mô hình cục bộ hoặc cân nhắc tự lưu trữ.",
+          "a": "Không. [[brand]] sử dụng các mô hình AI có sẵn, và chúng tôi không bao giờ dùng tài liệu của bạn để huấn luyện mô hình. “Bộ nhớ” chỉ là một ghi chú có thể đọc và chỉnh sửa về các ưu tiên, dữ kiện vụ việc và kinh nghiệm làm việc của bạn, được cung cấp cho mô hình làm tài liệu tham khảo ở lần sau. Bản thân mô hình không thay đổi.\n\nTrên trang dành cho Trung Quốc đại lục, các yêu cầu AI của nền tảng đi qua máy chủ [[brand]] đến Alibaba Cloud Model Studio (Bailian); trên các trang quốc tế, AI của nền tảng sử dụng OpenRouter. Mỗi dịch vụ xử lý yêu cầu theo chính sách quyền riêng tư của mình và các điều khoản về khu vực xử lý riêng cho từng mô hình. Đối với tài liệu có tính nhạy cảm cao, bạn có thể chuyển sang mô hình cục bộ hoặc cân nhắc tự lưu trữ.",
           "href": "/en/legal/privacy",
           "linkLabel": "Thông tin về quyền riêng tư và dịch vụ mô hình"
         },
@@ -123,7 +123,7 @@
         {
           "id": "regions",
           "q": "Trang Trung Quốc đại lục, trang quốc tế và trang Hoa Kỳ có dùng chung tài khoản và dữ liệu không?",
-          "a": "Trang Trung Quốc đại lục, aiworkdeck.com, vận hành tách biệt với các trang ở nước ngoài; tài khoản và dữ liệu trực tuyến không được dùng chung. workdeck.ai và aiworkdeck.us là cùng một hệ thống ở nước ngoài và dùng chung dữ liệu người dùng.\n\nHãy kết nối ứng dụng desktop với trang mà bạn đã đăng ký và nạp tiền. Việc đổi ngôn ngữ trang web không chuyển tài khoản, số dư hoặc các dự án cục bộ của bạn.",
+          "a": "Trang Trung Quốc đại lục, [[web.cn]], vận hành tách biệt với các trang ở nước ngoài; tài khoản và dữ liệu trực tuyến không được dùng chung. [[web.intl]] và [[web.us]] là cùng một hệ thống ở nước ngoài và dùng chung dữ liệu người dùng.\n\nHãy kết nối ứng dụng desktop với trang mà bạn đã đăng ký và nạp tiền. Việc đổi ngôn ngữ trang web không chuyển tài khoản, số dư hoặc các dự án cục bộ của bạn.",
           "href": "/en/start",
           "linkLabel": "Cài đặt và chọn khu vực"
         }

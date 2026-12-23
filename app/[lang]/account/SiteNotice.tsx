@@ -1,6 +1,6 @@
 import { ArrowUpRight, ChevronDown, Globe } from 'lucide-react';
 import { Locale, toBaseLocale } from '@/i18n-config';
-import { siteConfig, crossSiteUrl, SITE_ID } from '@/lib/site-config';
+import { siteConfig, crossSiteUrl, SITE_ID, US_SITE_ORIGIN } from '@/lib/site-config';
 import type { getDictionary } from '@/get-dictionary';
 
 /**
@@ -35,7 +35,8 @@ export async function SiteNotice({ lang, dict }: { lang: Locale; dict: Awaited<R
                         </span>
                     </summary>
                     <div className="mt-2 space-y-3 border-t border-king-forest/10 pt-3">
-                        <p>{sn.detail1}</p>
+                        {/* names all three domains */}
+                        {US_SITE_ORIGIN && <p>{sn.detail1}</p>}
                         <p>{sn.detail2}</p>
                         <a href={crossSiteUrl(other.id, `/${lang}/account`)} className="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-king-forest hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest">
                             {(t.siteNoticeLink ?? '').replaceAll('{other}', otherName)}

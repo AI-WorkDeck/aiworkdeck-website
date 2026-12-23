@@ -55,7 +55,7 @@
       "paper": "Kâğıt",
       "plum": "Mürdüm"
     },
-    "eyebrow": "AI WorkDeck Oluşturucu Sertifikası",
+    "eyebrow": "[[brand]] Oluşturucu Sertifikası",
     "title": "Oluşturucu Sertifikası",
     "awardedTo": "{name} kişisine verildi",
     "download": "Sertifikayı indir",
@@ -63,7 +63,7 @@
     "viewProfile": "Oluşturucu profilini görüntüle"
   },
   "common": {
-    "productName": "AI WorkDeck",
+    "productName": "[[brand]]",
     "productTagline": "Avukatın IDE'si: dosyalar, belge hazırlama ve yapay zekâ tek pencerede.",
     "webWorkbench": {
       "download": "Masaüstü uygulamasını indir"
@@ -73,12 +73,12 @@
       "close": "”"
     },
     "seo": {
-      "homeTitle": "AI WorkDeck — Avukatlar için Yasal Yapay Zekâ Çalışma Alanı ve IDE (Windows / macOS)",
-      "homeDescription": "AI WorkDeck, avukatlar ve belge yoğun ekipler için açık kaynaklı, yerel öncelikli bir yasal yapay zekâ çalışma alanıdır: değişiklik izleme özellikli Office düzeyinde bir düzenleyici, atıf kontrolüyle yapay zekâ destekli taslak hazırlama, Word/WPS eklentileri ve bir eklenti pazar yeri."
+      "homeTitle": "[[brand]] — Avukatlar için Yasal Yapay Zekâ Çalışma Alanı ve IDE (Windows / macOS)",
+      "homeDescription": "[[brand]], avukatlar ve belge yoğun ekipler için açık kaynaklı, yerel öncelikli bir yasal yapay zekâ çalışma alanıdır: değişiklik izleme özellikli Office düzeyinde bir düzenleyici, atıf kontrolüyle yapay zekâ destekli taslak hazırlama, Word/WPS eklentileri ve bir eklenti pazar yeri."
     },
     "nav": {
       "videos": "Videolar",
-      "starAria": "GitHub'da AI WorkDeck'e Star verin",
+      "starAria": "GitHub'da [[brand:dat]] Star verin",
       "product": "Ürün",
       "articles": "Makaleler",
       "pricing": "Fiyatlandırma",
@@ -96,7 +96,7 @@
       "communityEdition": "Topluluk Sürümü",
       "faq": "SSS",
       "deployment": "Dağıtım",
-      "homeAria": "AI WorkDeck ana sayfası",
+      "homeAria": "[[brand]] ana sayfası",
       "mainNavAria": "Ana gezinme",
       "explore": "Keşfet",
       "closeNavAria": "Gezinme menüsünü kapat",
@@ -106,7 +106,7 @@
       "signInAccount": "Hesabınıza giriş yapın"
     },
     "hero": {
-      "title": "AI WorkDeck",
+      "title": "[[brand]]",
       "subtitle": "Avukatlar ve belge profesyonelleri için yapay zekâ çalışma alanı.",
       "lead": "Yazın, okuyun, araştırın, dosyalayın. Hepsi tek bir masada.",
       "description": "Belge düzenleme, yapay zekâ destekli taslak hazırlama, atıf kontrolü ve bir eklenti ekosistemi — hepsi tek bir masada toplandı. Yerel öncelikli: dosyalarınız asla makineden ayrılmaz.",
@@ -227,11 +227,11 @@
       "oem": {
         "title": "OEM ve Yeniden Dağıtım Lisansı",
         "price": "{price} / yıldan itibaren",
-        "desc": "AI WorkDeck çekirdeğini ürününüze gömün ve kendi müşterilerinize hizmet verin",
+        "desc": "[[brand]] çekirdeğini ürününüze gömün ve kendi müşterilerinize hizmet verin",
         "perk1": "Legal-tech şirketleri ve entegratörler için yeniden dağıtım hakları",
         "perk2": "Yıllık asgari ücret plus ilgili gelirden pay, yapı bireysel olarak görüşülür",
         "perk3": "Son kullanıcılarınız için AGPL yükümlülüğü yoktur",
-        "perk4": "İsteğe bağlı marka ve sertifika programı (\"Powered by AI WorkDeck\")",
+        "perk4": "İsteğe bağlı marka ve sertifika programı (\"Powered by [[brand]]\")",
         "cta": "Satışlarla İletişime Geçin",
         "mailSubject": "OEM Lisans Talebi"
       },
@@ -264,7 +264,7 @@
       },
       "founding": {
         "title": "Kurucu Müşteri Programı",
-        "body": "İlk 3 ticari lisans müşterisi ilk yılda %50 indirim ve ürün yol haritasına öncelikli katılım hakkı kazanır; karşılığında AI WorkDeck kurumunuzun adını belirtebilir ve vaka çalışmanızı web sitemizde ve materyallerimizde kullanabilir. Kalan kontenjanlar bu sayfada göründüğü gibidir.",
+        "body": "İlk 3 ticari lisans müşterisi ilk yılda %50 indirim ve ürün yol haritasına öncelikli katılım hakkı kazanır; karşılığında [[brand]] kurumunuzun adını belirtebilir ve vaka çalışmanızı web sitemizde ve materyallerimizde kullanabilir. Kalan kontenjanlar bu sayfada göründüğü gibidir.",
         "cta": "Kurucu Müşteri Olun",
         "mailSubject": "Kurucu Müşteri Programı"
       },
@@ -295,7 +295,7 @@
       "terms": "Hizmet Şartları",
       "privacy": "Gizlilik Politikası",
       "more": "Daha Fazla",
-      "copyright": "© {year} AI WorkDeck. Tüm hakları saklıdır.",
+      "copyright": "© {year} [[brand]]. Tüm hakları saklıdır.",
       "updates": "Güncellemeler",
       "featureRequest": "Özellik talep et",
       "start": "Başlayın",
@@ -332,7 +332,7 @@
   },
   "articlesPage": {
     "title": "Davalarda nasıl kullanıyoruz: WeChat yazıları",
-    "metaDescription": "AI WorkDeck'in WeChat'te yayımladığı ürün tanıtımları ve notlar: dava süreçleri, due diligence ve diğer gerçek dosya masaüstü iş akışları.",
+    "metaDescription": "[[brand:gen]] WeChat'te yayımladığı ürün tanıtımları ve notlar: dava süreçleri, due diligence ve diğer gerçek dosya masaüstü iş akışları.",
     "eyebrow": "MAKALELER · WECHAT",
     "subtitle": "WeChat Resmi Hesabımızda yayımladığımız ürün tanıtımları ve notlar.",
     "readOnWechat": "WeChat'te oku",
@@ -340,9 +340,9 @@
   },
   "skillsPage": {
     "detailMetaTitle": "{name} — Hukuki Yapay Zeka Yeteneği",
-    "detailMetaSuffix": "Windows ve macOS için açık kaynak hukuki yapay zeka çalışma alanı AI WorkDeck içinde avukatlar için hazır çalıştırılabilir bir Yetenek.",
+    "detailMetaSuffix": "Windows ve macOS için açık kaynak hukuki yapay zeka çalışma alanı [[brand]] içinde avukatlar için hazır çalıştırılabilir bir Yetenek.",
     "profileMetaTitle": "{name} · Katkıda Bulunan",
-    "profileMetaDescription": "{name} tarafından AI WorkDeck üzerinde yayınlanan yetenekler, eklentiler ve topluluk gönderileri — avukatlar ve belge ağırlıklı ekipler için açık kaynak hukuki yapay zeka çalışma alanı.",
+    "profileMetaDescription": "{name} tarafından [[brand]] üzerinde yayınlanan yetenekler, eklentiler ve topluluk gönderileri — avukatlar ve belge ağırlıklı ekipler için açık kaynak hukuki yapay zeka çalışma alanı.",
     "comments": {
       "title": "Tartışma",
       "placeholder": "Nazik olun. Dallanmış yanıtlar desteklenir. Yorumlar herkese açık kimliğinizi gösterir.",
@@ -367,8 +367,8 @@
       }
     },
     "founderChip": "Kurucu Katkıcı No.{n}",
-    "heroCta": "AI WorkDeck'i onlarla kullanın",
-    "ctaBannerTitle": "{name} ile AI WorkDeck kullanmaya başlayın",
+    "heroCta": "[[brand:acc]] onlarla kullanın",
+    "ctaBannerTitle": "{name} ile [[brand]] kullanmaya başlayın",
     "ctaBannerDesc": "Hukuk ve yoğun belge işleri için yapay zekâ destekli çalışma masası. Belgeleriniz asla bilgisayarınızdan ayrılmaz.",
     "resume": {
       "heroEduHint": "Okulları ve dereceleri burada görüntülemek için \"Profili düzenle\" bölümüne eğitim bilgisi ekleyin",
@@ -424,7 +424,7 @@
       "contactPublicNote": "İletişim bilgileri, ziyaretçilerin size ulaşabilmesi için profilinizde herkese açık olarak gösterilir. Gizlemek için boş bırakın."
     },
     "badgesTitle": "Ödüller",
-    "certBannerTitle": "Bu sertifika bir AI WorkDeck Yetenek oluşturucusuna aittir.",
+    "certBannerTitle": "Bu sertifika bir [[brand]] Yetenek oluşturucusuna aittir.",
     "certBannerDesc": "Çalışmalarına göz atın — kendi uzmanlığınızı da bir Yeteneğe dönüştürebilirsiniz.",
     "certBannerCta": "Yeteneğimi Yayınla",
     "certBannerQuiz": "Veya hangi hukuk zihni olduğunuzu öğrenin",
@@ -449,7 +449,7 @@
     "copied": "Kopyalandı",
     "installTitle": "Masaüstüne yükle",
     "installSteps": [
-      "AI WorkDeck masaüstü uygulamasını açın ve Eklenti Pazar Yeri'ne gidin",
+      "[[brand]] masaüstü uygulamasını açın ve Eklenti Pazar Yeri'ne gidin",
       "Bu beceriyi adıyla arayın",
       "Yükle'ye tıklayın, ardından sohbette bir tetikleyici kelime yazarak etkinleştirin"
     ],
@@ -498,12 +498,12 @@
   },
   "pluginsPage": {
     "title": "Eklentiler",
-    "metaDescription": "AI WorkDeck için imzalı eklentiler: Word ve WPS eklentileri, OCR, transkripsiyon ve due-diligence araçları; her sürüm avukatlar yüklemeden önce incelenir ve imzalanır.",
-    "intro": "Eklentiler AI WorkDeck'e yeni araçlar ve arayüzler getirir. Becerilerin aksine eklentiler çalıştırılabilir kod içerir; bu nedenle her sürüm platform tarafından manuel olarak incelenir ve imzalanır, istemci de kurulum sırasında imzayı doğrular.",
+    "metaDescription": "[[brand]] için imzalı eklentiler: Word ve WPS eklentileri, OCR, transkripsiyon ve due-diligence araçları; her sürüm avukatlar yüklemeden önce incelenir ve imzalanır.",
+    "intro": "Eklentiler [[brand:dat]] yeni araçlar ve arayüzler getirir. Becerilerin aksine eklentiler çalıştırılabilir kod içerir; bu nedenle her sürüm platform tarafından manuel olarak incelenir ve imzalanır, istemci de kurulum sırasında imzayı doğrular.",
     "develop": "Eklenti Geliştir",
     "submit": "Eklenti Gönder",
     "officialTitle": "Resmi Eklentiler",
-    "officialTag": "AI WorkDeck tarafından geliştirildi ve imzalandı",
+    "officialTag": "[[brand]] tarafından geliştirildi ve imzalandı",
     "officialIntro": "Kendi geliştirdiğimiz ve bakımını yaptığımız eklentiler. Çoğu masaüstü uygulamasıyla birlikte gelir ve sol kenar çubuğunda yer alır; hepsi Marketplace üzerinden otomatik güncellenir. Üçüncü taraf eklentiler de aynı derinliğe ulaşabilir.",
     "featureTitle": "Özellik Açmalar",
     "featureTag": "Bir kez satın alın, hesabınızda süresiz geçerli olsun",
@@ -520,7 +520,7 @@
     "footNote": "Eklentiler, ana uygulama ile aynı süreçte ve aynı izinlerle çalışır. Kurulumdan önce kaynağa güvendiğinizden emin olun — yukarıdaki izin etiketleri yazarın kendi beyanıdır; inceleme süreci bunları çapraz kontrol eder, ancak bunlar çalışma zamanı bir kısıtlama değildir.",
     "detail": {
       "installTitle": "Nasıl kurulur",
-      "installBody": "AI WorkDeck masaüstü uygulamasında Marketplace’i açın ve “{name}” için arama yapın.",
+      "installBody": "[[brand]] masaüstü uygulamasında Marketplace’i açın ve “{name}” için arama yapın.",
       "permissionsTitle": "İzinler",
       "chinaOnly": "Yalnızca Çin anakarası hesapları",
       "chineseOnly": "Yalnızca Çince"
@@ -542,10 +542,10 @@
   },
   "developPage": {
     "metaTitle": "Eklenti Geliştirme Kılavuzu",
-    "metaDescription": "AI WorkDeck için eklenti nasıl oluşturulur: minimal bir çalışan örnekten yayınlamaya kadar.",
+    "metaDescription": "[[brand]] için eklenti nasıl oluşturulur: minimal bir çalışan örnekten yayınlamaya kadar.",
     "eyebrow": "Plugin Development",
     "title": "Eklenti yazın",
-    "intro": "Eklentiler, yapay zekanın kodunuzu bir sohbet içinden çağırabilmesi için AI WorkDeck'e yeni araçlar ekler. Bu kılavuz minimal bir çalışan örnekle başlar ve inceleme için göndermeyle biter.",
+    "intro": "Eklentiler, yapay zekanın kodunuzu bir sohbet içinden çağırabilmesi için [[brand:dat]] yeni araçlar ekler. Bu kılavuz minimal bir çalışan örnekle başlar ve inceleme için göndermeyle biter.",
     "downloadTemplate": "Şablon projeyi indir",
     "goSubmit": "Eklenti gönder",
     "copy": "Kopyala",
@@ -592,7 +592,7 @@
     "s2P7": "Zip dosyasının dosyaların kendilerini içerdiğine dikkat edin — fazladan bir klasör içine yerleştirmeyin. Açtığınızda manifest.json doğrudan görünmeli, bir klasör içinde olmamalıdır.",
     "s3Title": "Göndermeden önce kendi bilgisayarınızda deneyin",
     "s3P1a": "İncelemeyi beklemenize gerek yok. Tüm ",
-    "s3P1b": " dizinini yerel eklenti klasörünüze kopyalayın ve AI WorkDeck'i yeniden başlatın:",
+    "s3P1b": " dizinini yerel eklenti klasörünüze kopyalayın ve [[brand:acc]] yeniden başlatın:",
     "s3P2": "Eklentiniz, Plugin Marketplace → Installed bölümünde görünmelidir. Etkinleştirin, ardından aracınızı kullanması gereken bir konuşmada bir şey sorun ve yapay zekanın onu çağırıp çağırmadığına bakın. Çağırmıyorsa, büyük olasılıkla @Tool açıklaması ne zaman kullanılacağını yeterince açıklamıyordur.",
     "s4Title": "manifest.json alanlarının her birinin anlamı",
     "s4ThField": "Alan",
@@ -681,7 +681,7 @@
     "s8P3": "Hatalar, reddedilmiş promise'ler olarak err.code ile gelir: çağrının ihtiyacı manifest'te bildirilmemişse permission_denied, ana uygulama çağrıyı tanımıyorsa unknown_method. files.read metni 5 MB ile sınırlar (kesilirse truncated true olur), storage ise her eklentiyi toplam 64 KB ile sınırlar.",
     "s8ThemeTitle": "Tema kanalı (v2.6)",
     "s8ThemeLead": "El sıkışma bağlamı artık theme ('light'|'dark') ve themeTokens (--awd-* CSS değişkenlerinden oluşan bir tablo) içeriyor; ana uygulama ayrıca sonraki her geçişte { type: 'theme', theme, tokens } gönderiyor. SDK bunu otomatik uygular — data-theme ayarlar, awd-theme-light/awd-theme-dark sınıfını açıp kapatır ve her belirteci CSS custom property olarak yazar — böylece eklenti CSS'i hiç JS kullanmadan yalnızca var(--awd-surface) kullanabilir. Betikle yönlendirilen davranış için geçerli değeri okumak amacıyla awd.theme.get(), abone olmak için awd.theme.onChange(cb) kullanın. Ana uygulama simülatörünün başlığında açık/koyu tema düğmesi vardır; böylece masaüstü uygulamasını yüklemeden her iki temayı da test edebilirsiniz.",
-    "s8SimLead": "Şablon ayrıca bir ana uygulama simülatörü içerir: dev/host-simulator.html. Masaüstü ana uygulamasını taklit eder, el sıkışmayı gerçekleştirir, her metoda sahte veriyle yanıt verir ve her köprü mesajını günlüğe kaydeder. Yerel bir statik sunucu çalıştırın ve AI WorkDeck'i yüklemeden tarayıcıda geliştirme yapabilirsiniz.",
+    "s8SimLead": "Şablon ayrıca bir ana uygulama simülatörü içerir: dev/host-simulator.html. Masaüstü ana uygulamasını taklit eder, el sıkışmayı gerçekleştirir, her metoda sahte veriyle yanıt verir ve her köprü mesajını günlüğe kaydeder. Yerel bir statik sunucu çalıştırın ve [[brand:acc]] yüklemeden tarayıcıda geliştirme yapabilirsiniz.",
     "s8SimNote": "Doğrudan file:// üzerinden açarsanız genellikle boş bir çerçeve görünür — tarayıcılar sandboxed alt belgeleri file:// üzerinden yüklemeyi reddeder. Sunucunun URL'leri yeniden yazmaması da gerekir: npx serve varsayılan olarak temiz URL'leri etkinleştirir ve /web/index.html'i /web'e yönlendirir, bu da göreceli SDK referansının 404 vermesine yol açar.",
     "s8Download": "Web eklenti şablonunu indirin",
     "ctaTitle": "Başlamaya hazır",
@@ -696,7 +696,7 @@
     "loginRequired": "Eklenti göndermek için oturum açın",
     "goLogin": "Giriş yap",
     "title": "Eklenti gönder",
-    "intro": "Eklentiler, AI WorkDeck'e araçlar ve bağımsız paneller ekler. Her sürüm insan incelemesinden ve statik taramadan geçer; onaylanan paketler platform tarafından imzalanır ve kurulum sırasında masaüstü uygulaması tarafından doğrulanır.",
+    "intro": "Eklentiler, [[brand:dat]] araçlar ve bağımsız paneller ekler. Her sürüm insan incelemesinden ve statik taramadan geçer; onaylanan paketler platform tarafından imzalanır ve kurulum sırasında masaüstü uygulaması tarafından doğrulanır.",
     "warnTitle": "Eklentiler çalıştırılabilir koddur — inceleme, Skills'e göre çok daha katıdır.",
     "warnBodyA": "Bir eklenti, masaüstü ana uygulamasıyla aynı işlemde ve eşit yetkilerle çalışır, bu yüzden her sürüm elle incelenir. Manifestteki ",
     "warnBodyB": " alanının, kodun gerçekte yaptığını dürüstçe yansıttığından emin olun — statik bir tarama yapıp bunu beyanla karşılaştırıyoruz; uyuşmazlıklar derhal reddedilir.",
@@ -755,6 +755,7 @@
     "developerNoticeLink": "Geliştirici merkezi",
     "attributionNotice": "Eklentiniz onaylandığında herkese açık görünen adınız ve yazar profiliniz, marketplace sayfasında ve katkıda bulunanlar dizininde gösterilir.",
     "submissionRegionNotice": "Uluslararası site yalnızca incelenmiş eklentileri yansıtır ve yerel gönderim kabul etmez. Çin sitesinden gönder; hesaplar ayrıdır, istendiğinde oturum aç.",
+    "submissionNotOffered": "Bu site incelenmiş eklentileri gösterir ve gönderim kabul etmez.",
     "submissionRegionLink": "Çin sitesinden gönder"
   },
   "packSubmitPage": {
@@ -1004,7 +1005,7 @@
       "invalid_code": "Kod hatalı veya süresi dolmuş",
       "sms_not_configured": "SMS şu anda bu sitede kullanılamıyor, lütfen kısa süre sonra tekrar deneyin",
       "sms_not_supported_on_site": "Bu site cep telefonu numaralarını desteklemiyor, lütfen e-posta kullanın",
-      "phone_binding_required": "Bu hesaba bağlı bir cep telefonu numarası yok ve süre dolmuştur. Lütfen hi@aiworkdeck.com adresine e-posta gönderin",
+      "phone_binding_required": "Bu hesaba bağlı bir cep telefonu numarası yok ve süre dolmuştur. Lütfen [[support.main]] adresine e-posta gönderin",
       "register_use_phone": "Lütfen cep telefonu numarası ve SMS kodu ile bir hesap oluşturun",
       "mail_send_failed": "E-posta gönderimi başarısız oldu. Lütfen kısa süre sonra tekrar deneyin.",
       "mail_not_configured": "E-posta kodları şu anda bu sitede kullanılamıyor, lütfen şifrenizle giriş yapın",
@@ -1306,7 +1307,7 @@
     },
     "groupTeam": "Ekip",
     "teamTitle": "Ekibim",
-    "teamNoTeamDesc": "Meslektaşlarınızla birlikte çalışmak ve ekibin AI WorkDeck'i nasıl kullandığını burada görmek için bir ekip kurun. Ekipler ayrıca bir firmaya katılabilir; ana ekip firma genelindeki rakamları görür.",
+    "teamNoTeamDesc": "Meslektaşlarınızla birlikte çalışmak ve ekibin [[brand:acc]] nasıl kullandığını burada görmek için bir ekip kurun. Ekipler ayrıca bir firmaya katılabilir; ana ekip firma genelindeki rakamları görür.",
     "teamPhoneRequiredHint": "Ekip oluşturmak veya ekibe katılmak için önce telefon numaranızı bağlayın",
     "teamEmailRequiredHint": "Ekip oluşturmak veya ekibe katılmak için önce bir e-posta adresi ekleyin",
     "teamCreateTitle": "Takım oluştur",
@@ -1458,11 +1459,11 @@
     "developerCenterDesc": "Ücretsiz açık kaynak çalışma doğrulama gerektirmez. Eklentileri veya paketleri fiyatlandırmak ve kazancınızı Credits olarak görmek için doğrulanmış geliştirici olarak başvurun.",
     "developerCenterCta": "Geliştirici merkezini aç",
     "siteNotice": {
-      "summaryCn": "Çin anakarası sitesindesiniz (aiworkdeck.com). Buradaki hesaplar ve bakiyeler uluslararası siteden (workdeck.ai) ayrıdır.",
-      "summaryIntl": "Uluslararası sitedesiniz. Buradaki hesaplar ve bakiyeler Çin anakarası sitesinden (aiworkdeck.com) ayrıdır.",
+      "summaryCn": "Çin anakarası sitesindesiniz ([[web.cn]]). Buradaki hesaplar ve bakiyeler uluslararası siteden ([[web.intl]]) ayrıdır.",
+      "summaryIntl": "Uluslararası sitedesiniz. Buradaki hesaplar ve bakiyeler Çin anakarası sitesinden ([[web.cn]]) ayrıdır.",
       "ariaLabel": "Site bildirimi",
       "detailsToggle": "Ayrıntılar",
-      "detail1": "Uluslararası site (workdeck.ai) ve ABD sitesi (aiworkdeck.us) tek bir yurtdışı hesap ve bakiye sistemini paylaşır. Ana Çin sitesi (aiworkdeck.com) ayrı bir hesap sistemi ve veritabanı üzerinde çalışır.",
+      "detail1": "Uluslararası site ([[web.intl]]) ve ABD sitesi ([[web.us]]) tek bir yurtdışı hesap ve bakiye sistemini paylaşır. Ana Çin sitesi ([[web.cn]]) ayrı bir hesap sistemi ve veritabanı üzerinde çalışır.",
       "detail2": "Masaüstü uygulamasını kayıt olduğunuz ve bakiye yüklediğiniz siteye bağlayın. Web sitesi dilini değiştirmek hesabınızı, bakiyenizi veya yerel projelerinizi taşımaz."
     },
     "circleFirmBadge": "Circle Alliance Hukuk Bürosu",
@@ -1497,7 +1498,8 @@
       "fetchedAt": "{time} güncellendi"
     },
     "rechargeProTip": "İpucu: Personal Pro şu an ayda {intro} (normal {monthly}/ay) olup 30 günde {monthlyCredits} Credits ve 3GB bulut içerir.",
-    "rechargeProTipCta": "¥9.9 ile Personal Pro Al ->"
+    "rechargeProTipCta": "¥9.9 ile Personal Pro Al ->",
+    "dangerFactOneSite": "Satın aldığınız Skill, eklenti ve özellikler kurtarılamaz."
   },
   "purchase": {
     "buy": "Satın al",
@@ -1530,7 +1532,7 @@
     "confirmationPending": "Ödeme henüz onaylanmadı. Ödediyseniz tekrar kontrol edin; lütfen iki kez ödemeyin.",
     "canceled": "Ödeme iptal edildi. Hiçbir bağış onaylanmadı.",
     "recheck": "Ödemeyi tekrar kontrol et",
-    "title": "AI WorkDeck'i destekleyin",
+    "title": "[[brand:acc]] destekleyin",
     "titleSuccess": "Desteğiniz için teşekkürler!",
     "motto": "Desteğiniz bizi geliştirmeye devam ettiriyor",
     "amountLabel": "Tutar",
@@ -1540,7 +1542,7 @@
       "USD": "USD"
     },
     "invalidAmount": "En az {min} girin, en fazla iki ondalık basamaklı",
-    "orderDescription": "AI WorkDeck'i destekleyin",
+    "orderDescription": "[[brand:acc]] destekleyin",
     "creating": "Sipariş oluşturuluyor…",
     "submit": "Hemen destekle",
     "scanTitle": "Ödemek için WeChat ile okutun",
@@ -1560,7 +1562,7 @@
   "featureRequestPage": {
     "floatLabel": "Özellik talebi",
     "title": "Özellik Talebi",
-    "subtitle": "AI WorkDeck'in sizin için ne yapmasını istediğinizi bize anlatın",
+    "subtitle": "[[brand:gen]] sizin için ne yapmasını istediğinizi bize anlatın",
     "intro": "Ürünün çözmesini istediğiniz bir sorunu veya var olmasını dilediğiniz bir özelliği tanımlayın. Her gönderim doğrudan değerlendirme kuyruğumuza girer ve sürdürücüler tarafından okunur; iletişim bilgilerini bırakırsanız, talep benimsendiğinde veya açıklama gerektiğinde sizinle iletişime geçeriz.",
     "fields": {
       "text": "Neye ihtiyacınız var? (zorunlu)",
@@ -1572,7 +1574,7 @@
     "submit": "Gönder",
     "submitting": "Gönderiliyor…",
     "successTitle": "Talep alındı",
-    "successBody": "Şimdi önceliklendirme kuyruğunda ve bakımcılar tarafından okunacak. AI WorkDeck'i daha iyi hale getirmemize yardım ettiğiniz için teşekkürler.",
+    "successBody": "Şimdi önceliklendirme kuyruğunda ve bakımcılar tarafından okunacak. [[brand:acc]] daha iyi hale getirmemize yardım ettiğiniz için teşekkürler.",
     "submitAnother": "Bir tane daha gönder",
     "privacyNote": "Gönderimlerin nasıl işlendiğini öğrenmek için",
     "privacyLink": "gizlilik politikamıza bakın",
@@ -1586,13 +1588,13 @@
   },
   "updatesPage": {
     "title": "Sürümleme ve Güncellemeler",
-    "metaDescription": "AI WorkDeck masaüstü uygulamasının sürüm notları: her sürümün hukuki metin yazımı, eklentiler ve eklentiler (add-in) için hangi değişiklikleri getirdiği ve küçük ile büyük güncellemelerin avukatlara nasıl ulaştığı.",
+    "metaDescription": "[[brand]] masaüstü uygulamasının sürüm notları: her sürümün hukuki metin yazımı, eklentiler ve eklentiler (add-in) için hangi değişiklikleri getirdiği ve küçük ile büyük güncellemelerin avukatlara nasıl ulaştığı.",
     "eyebrow": "Sürümler",
     "heroLatest": "En son sürüm: v{version} · {date} tarihinde yayınlandı",
     "subtitle": "Küçük sürümler uygulama içinde güncellenir; büyük sürümler tam kurulum dosyası olarak sunulur",
     "scheme": {
       "title": "Sürüm numaralandırması",
-      "body": "AI WorkDeck sürümleri 0.X.Y biçiminde okunur: ikinci hane X büyük sürümü, üçüncü hane Y küçük sürümü belirtir. İkisi farklı şekilde güncellenir.",
+      "body": "[[brand]] sürümleri 0.X.Y biçiminde okunur: ikinci hane X büyük sürümü, üçüncü hane Y küçük sürümü belirtir. İkisi farklı şekilde güncellenir.",
       "majorHint": "X değişir = büyük sürüm (örn. 0.11'den 0.12'ye): tam kurulum dosyasını bu siteden indirin ve eski sürümün üzerine kurun.",
       "minorHint": "Y değişir = küçük sürüm (örn. 0.11.1'den 0.11.2'ye): uygulama içinde otomatik olarak uygulanır - kurulum dosyası indirmeye gerek yoktur."
     },
@@ -1622,7 +1624,7 @@
     "release0870": {
       "headline": "İşletmeci ve yasal bilgilerin birleştirilmesi",
       "items": [
-        "AI WorkDeck'in işletmecisi ve telif hakkı sahibi BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED şirketidir.",
+        "[[brand:gen]] işletmecisi ve telif hakkı sahibi [[company]] şirketidir.",
         "Masaüstü uygulaması, web sitesi ve Office/WPS eklentilerindeki Hakkında, telif hakkı ve yasal bilgiler artık aynı şirketi belirtir.",
         "Bu güncelleme yeni bir tam kurulum paketiyle sunulur. Kurulumdan sonra Hakkında sayfasında güncel şirket bilgileri görüntülenir."
       ]
@@ -1687,7 +1689,7 @@
     "release0950": {
       "headline": "Word'de aynı kalan Word dosyaları, yeni yeşil görünüm ve daha anlaşılır yapay zekâ yanıtları",
       "items": [
-        "Word dosyaları görünümünü korur: AI WorkDeck'te kaydettiğiniz bir Word dosyası, Word'de yeniden açtığınızda aynı görünür. Metin boyutu, aralıklar ve yazı tipleri ilk kayıtta artık değişmez; dosyanın düzenleme kısıtlamaları ve parolası da olduğu gibi korunur. Kendi yazı tiplerini belirtmeyen Çince Word dosyaları, Çince Windows'taki Word'ün gösterdiği gibi görünür. SimSun yüklü olmayan bilgisayarlarda, SimSun, SimHei veya Microsoft YaHei ile yazılmış Çince belgeler artık Word'dekinden çok daha fazla sayfaya yayılmaz.",
+        "Word dosyaları görünümünü korur: [[brand:loc]] kaydettiğiniz bir Word dosyası, Word'de yeniden açtığınızda aynı görünür. Metin boyutu, aralıklar ve yazı tipleri ilk kayıtta artık değişmez; dosyanın düzenleme kısıtlamaları ve parolası da olduğu gibi korunur. Kendi yazı tiplerini belirtmeyen Çince Word dosyaları, Çince Windows'taki Word'ün gösterdiği gibi görünür. SimSun yüklü olmayan bilgisayarlarda, SimSun, SimHei veya Microsoft YaHei ile yazılmış Çince belgeler artık Word'dekinden çok daha fazla sayfaya yayılmaz.",
         "Word düzenleme: «Son Hali» görünümünde, birden çok paragrafa yayılan bir silme veya yapıştırma işlemini geri almak artık belgeyi bozmaz ve düzenleyiciyi dondurmaz. Seçili birkaç tablo hücresinin üzerine yazdığınızda, yapıştırdığınızda veya sildiğinizde hücrelerin hepsi temizlenir ve yeni metin, Word'deki gibi ilk hücreye girer. Bir değişiklik uygulanamadığında, onu siz yapmış da olsanız yapay zekâ yapmış da olsa, bunu tek bir açık mesaj söyler. Word belgeleri artık bir an gri çerçeve içinde açılmaz.",
         "PowerPoint: slayt ekledikten sonra «Yukarı Taşı» ve «En Sona Taşı» ilk tıklamada çalışır. Yeni slayt, başlığı metnin üstünde ve boyutları şablondaki gibi olan düzgün bir «Başlık ve İçerik» düzeni alır; düzen adları da kendi dilinizde görünür.",
         "Yapay zekâ: yanıtlar yapay zekânın iç adımlarını değil sonucu anlatır ve kapanış notu isteğinizin dilinde yazılır. Yapay zekâ, bir belgenin kaydedildiğini ancak kayıt gerçekten bittikten sonra söyler. Yapay zekâ hizmeti yanıt vermeden önce hata verirse, neden uygulamayı yeniden başlattıktan sonra da sohbette kalır. Kendi OpenRouter anahtarınızla, tek bir bağlantı kopması artık belge analizini, etiketleri veya başlıkları yarım bırakmaz.",
@@ -1702,10 +1704,10 @@
         "Bilinen sorun: yorum eklenmiş metnin kenarında silme yapıp ardından geri alırsanız, yorum artık özgün metnini kapsamayabilir. Yorumun kendisi korunur. Düzeltme, motorun bir sonraki güncellemesiyle gelir.",
         "Bilinen sorun: yorumlu metin belgede henüz vurgulanmıyor; yorum kartları her zamanki gibi görünür. Vurgulama, motorun bir sonraki güncellemesiyle gelir.",
         "Bilinen sorun: koyu modda Word cetveli, Excel satır ve sütun başlıkları ile kaydırma çubukları hâlâ eski sıcak kahverengiyi kullanıyor. Motorun bir sonraki güncellemesiyle yeni renklere geçecekler.",
-        "Bilinen sorun: düzenleme kısıtlaması olan Word belgeleri (salt okunur, yalnızca yorum, yalnızca değişiklik izleme, form doldurma) AI WorkDeck'te uyarı verilmeden tamamen düzenlenebilir olarak açılır. Kaydettiğinizde kısıtlamanın kendisi korunur. Böyle dosyalarda önce bir kopya kaydedin veya değişiklikleri Word'de yapın. Düzeltme sonraki bir güncelleme için planlandı.",
+        "Bilinen sorun: düzenleme kısıtlaması olan Word belgeleri (salt okunur, yalnızca yorum, yalnızca değişiklik izleme, form doldurma) [[brand:loc]] uyarı verilmeden tamamen düzenlenebilir olarak açılır. Kaydettiğinizde kısıtlamanın kendisi korunur. Böyle dosyalarda önce bir kopya kaydedin veya değişiklikleri Word'de yapın. Düzeltme sonraki bir güncelleme için planlandı.",
         "Bilinen sorun: uygulama dili İngilizce olduğunda, yapay zekânın sohbette yazdığı kapanış notu ara sıra Çince gelebilir (çoğunlukla Çince bir belge hazırlarken). Belgenin kendisi etkilenmez. Düzeltme 0.96.0 için planlandı.",
         "Bilinen sorun: SimSun yüklü Windows bilgisayarlarda, kendi stilleri olmayan bazı Word dosyaları Word'dekinden daha fazla sayfa gösterebilir. Metin ve biçimlendirme değişmez. Bunu sonraki bir güncellemede inceleyip düzelteceğiz.",
-        "Bilinen sorun: yerel verilerinizi korumak için uygulamanın yerel hizmeti artık yalnızca AI WorkDeck'in kendisinden, yetkilendirilmiş Office/WPS eklentilerinden ve MCP bağlantılarından gelen istekleri kabul eder. Diğer yerel araçlar (örneğin yerel adrese yapılan bir git clone) reddedilir. Yönergeler ve bunları yetkilendirme yolu sonraki bir güncellemede gelecek.",
+        "Bilinen sorun: yerel verilerinizi korumak için uygulamanın yerel hizmeti artık yalnızca [[brand:gen]] kendisinden, yetkilendirilmiş Office/WPS eklentilerinden ve MCP bağlantılarından gelen istekleri kabul eder. Diğer yerel araçlar (örneğin yerel adrese yapılan bir git clone) reddedilir. Yönergeler ve bunları yetkilendirme yolu sonraki bir güncellemede gelecek.",
         "Bilinen sorun: «Balonlarda değişiklikler» görünümünde, birden çok paragrafa yayılan ve başka bir gözden geçirenin değişikliklerini içeren bir seçimi silip geri almak belgeyi bozabilir; bu tür düzenlemeleri «Satır içi işaretleme» görünümünde yapın.",
         "Windows'ta 0.95.0: kurulu uygulamayı bir Windows 11 bilgisayarda elle test ettik: 0.94.4'ten güncelleme, Word, Excel, PowerPoint ve PDF dosyalarını düzenleme ve Çince metin görüntüleme. Otomatik derleme ve yükseltme denetimleri geçti. Word ve WPS eklenti panelleri, Word veya WPS içinde test edilmedi."
       ]
@@ -1755,7 +1757,7 @@
         "Toplu imza sayfaları: yapay zekâdan tek bir şablonu her imzacı ve her belge için doldurmasını isteyin. 10 ortak × 10 belge tek seferde 100 imza sayfası eder; her biri gerçek kişi, şirket veya şahıs şirketi için doğru imza bloğunu taşır. Her sayfanın yeni bir sayfada başladığı tek bir dosya ya da sayfa başına bir dosya alabilirsiniz; bir bilgi eksikse veya dosya adı geçersizse hiçbir şey oluşturulmaz ve her sorun tek tek listelenir.",
         "Kayıtlar ve toplantılar: bir projenin toplantı kaydı panelinde \"Kayıtları otomatik yazıya dök ve ifade tutanağı oluştur\" seçeneğini açın; yeni kayıtlar (telefondan gönderilen ses ve bilgisayarda bitirilen kayıtlar) yazıya dökülür ve kayıt klasörüne \"İfade Tutanağı-başlık.docx\" olarak hazırlanır. Açmadan önce maliyet bildirilir (platform transkripsiyonu kayıt süresine göre Credits düşer; tutanağı hazırlamak yapay zekâ kredisi kullanır) ve tamamlanamayanlar mesaj merkezinde bildirilir. Otomatik eşitleme açıkken Tencent Meeting tutanakları panel kapalı olsa da arka planda arşivlenir ve akıllı tutanaklardaki yapılacaklar proje görevine dönüşür. Ses eklentisi 1.0.10 ve Tencent Meeting eklentisi 1.1.5 gerekir.",
         "Etkinlik Günlüğü varsayılan olarak açık: dosyalarda ve web sayfalarında geçen süre proje bazında kaydedilir, ay sonunda doğrudan çalışma süresi olarak içe aktarılabilir ve kayıt bu bilgisayarda kalır. Bir projeye ilk girdiğinizde nasıl kapatacağınız bir kez gösterilir: üst çubuktaki Etkinlik Günlüğü düğmesine tıklayın (dar pencerelerde ⋯ menüsünde). Daha önce kapattıysanız, güncellemeden sonra da kapalı kalır.",
-        "Ayrıca: çevrimdışıyken yapılan bir teslim dava sayfasının her yerinde beklemede olarak gösterilir ve yeniden bağlandığınızda kendiliğinden gönderilir; büronuzun işlettiği bir dava kitaplığı, AI WorkDeck bulut yedeklemesi istemeden büyük dosyaları ve kayıtları kabul eder; proje grubu asistanı, grubun her üyesinin okuyabildiği dava dosyalarını okuyabilir ve yanıtının sonunda hangilerini okuduğunu belirtir (sunucularımız güncellendikten sonra); oturum açtığınızda model menüsü artık oturum açmanızı istemez ve yükleme başarısız olursa Yeniden dene sunar; ağ nedeniyle başarısız olan bir güncelleme denetimi birkaç dakika içinde yinelenir; Çince olmayan arayüzlerde Marketplace beceri ve eklentilerin İngilizce adlarını gösterir, bu uygulama sürümünün kuramayacağı bir eklenti sürümü önce uygulamayı güncellemenizi söyler; ve yerel hizmet Windows ve Mac'te daha hızlı başlar."
+        "Ayrıca: çevrimdışıyken yapılan bir teslim dava sayfasının her yerinde beklemede olarak gösterilir ve yeniden bağlandığınızda kendiliğinden gönderilir; büronuzun işlettiği bir dava kitaplığı, [[brand]] bulut yedeklemesi istemeden büyük dosyaları ve kayıtları kabul eder; proje grubu asistanı, grubun her üyesinin okuyabildiği dava dosyalarını okuyabilir ve yanıtının sonunda hangilerini okuduğunu belirtir (sunucularımız güncellendikten sonra); oturum açtığınızda model menüsü artık oturum açmanızı istemez ve yükleme başarısız olursa Yeniden dene sunar; ağ nedeniyle başarısız olan bir güncelleme denetimi birkaç dakika içinde yinelenir; Çince olmayan arayüzlerde Marketplace beceri ve eklentilerin İngilizce adlarını gösterir, bu uygulama sürümünün kuramayacağı bir eklenti sürümü önce uygulamayı güncellemenizi söyler; ve yerel hizmet Windows ve Mac'te daha hızlı başlar."
       ]
     },
     "release0910": {
@@ -1777,7 +1779,7 @@
         "Uygulamayı açtıktan yaklaşık yarım saniye sonra ilerleme çubuklu bir başlangıç ekranı görünür. İlerleme, bu bilgisayarın son seferki başlama süresine göre tahmin edilir; böylece yerel hizmetler başlayana kadar boş bir ekranda beklemezsiniz.",
         "Büyük bölümleri yeniden yazılmış uzun bir sözleşmenin sürüm karşılaştırması yaklaşık 10 kat daha hızlı: yarısı yeniden yazılmış 4.000 paragraflık bir belge artık yaklaşık 15 saniye yerine yaklaşık 1,3 saniye sürüyor ve sonuç tamamen aynı.",
         "Geleneksel Çince arayüz artık Tayvan terimlerini kullanıyor; resmî eklentiler de buna dahil.",
-        "Uluslararası sitede (workdeck.ai) oturum açma ve Ayarlar artık kişisel verilerin yurt dışına aktarımına ilişkin Çin anakarasına özgü ayrı onayı göstermiyor, yalnızca e-postaya dayalı site de artık telefon numarası istemiyor. Çin anakarası sitesi değişmedi."
+        "Uluslararası sitede ([[web.intl]]) oturum açma ve Ayarlar artık kişisel verilerin yurt dışına aktarımına ilişkin Çin anakarasına özgü ayrı onayı göstermiyor, yalnızca e-postaya dayalı site de artık telefon numarası istemiyor. Çin anakarası sitesi değişmedi."
       ]
     },
     "release0890": {
@@ -1794,7 +1796,7 @@
         "Ayarlar artık uygulama, Skill ve eklenti katkıcılarını tanıyan herkese açık bir dizine bağlantı içeriyor.",
         "Eklenti ağ bağlantıları ve hızlı işlem yanıtları artık daha güvenilir.",
         "iCloud'dan henüz indirilmemiş dosyalar içeren iç içe klasörleri açmak, sürüm başlatma sırasında artık takılmıyor; dosyalar yerel olarak kullanılabilir olduğunda ilk sürüm oluşturulur.",
-        "Projeler arası çalışan eklentiler artık, açık olan projedeki Word dosyalarını AI WorkDeck'in kendi düzenleyicisinde açıp düzenleyebilir.",
+        "Projeler arası çalışan eklentiler artık, açık olan projedeki Word dosyalarını [[brand:gen]] kendi düzenleyicisinde açıp düzenleyebilir.",
         "GLM-5.2 ve Kimi K3.1 Pro için listelenen fiyatlar artık sağlayıcının güncel fiyatlarıyla uyumludur."
       ]
     }
@@ -1818,14 +1820,14 @@
     },
     "mobile": {
       "loggedOutHint": "Telefon numaranızı veya e-postanızı doğrulayıp parola oluşturun, ardından aynı bölgedeki hesapla masaüstü veya mobil uygulamada oturum açın.",
-      "wxTitle": "AI WorkDeck mini programını aç",
+      "wxTitle": "[[brand]] mini programını aç",
       "wxDesc": "Mini program üzerinden kaydı açın, telefon numaranızı doğrulayın ve bir şifre oluşturun. Ardından telefonunuz ve şifrenizle oturum açın ve masaüstü projelerinize fotoğraf veya sesli not gönderin.",
       "wxButton": "Mini programı aç",
       "wxOpening": "Mini program açılıyor",
       "wxFailed": "Mini program açılamadı. İletişim bilgilerinizi doğrulayın ve aşağıda bir şifre oluşturun.",
       "wxOr": "Veya aşağıda iletişim bilgilerinizi doğrulayın ve bir şifre oluşturun",
       "readyTitle": "Hesap hazır",
-      "readyDesc": "AI WorkDeck bilgisayarınıza kurulur. Aşağıdaki adresi masaüstü tarayıcınızda açın ve indirmek için oturum açın.",
+      "readyDesc": "[[brand]] bilgisayarınıza kurulur. Aşağıdaki adresi masaüstü tarayıcınızda açın ve indirmek için oturum açın.",
       "desktopStep": "Masaüstü tarayıcınızda aç",
       "copyLink": "İndirme bağlantısını kopyala",
       "copied": "Kopyalandı",
@@ -1837,12 +1839,12 @@
       "browseCta": "Beceri galerisi"
     },
     "eyebrow": "Başlayın",
-    "title": "AI WorkDeck ile başlamak için iki adım",
-    "lead": "AI WorkDeck kendi bilgisayarınızda çalışır ve yapay zekadan üzerinde çalışmasını istemediğiniz sürece belgeleriniz orada kalır. Kurulumdan sonra uygulamanın içinden oturum açın. Yeni misiniz? Hesabınızı aynı pencerede oluşturabilirsiniz.",
-    "mobileSubtitle": "Hesabınızı burada oluşturun, ardından AI WorkDeck'i bilgisayarınıza kurup kullanmaya başlayın.",
+    "title": "[[brand]] ile başlamak için iki adım",
+    "lead": "[[brand]] kendi bilgisayarınızda çalışır ve yapay zekadan üzerinde çalışmasını istemediğiniz sürece belgeleriniz orada kalır. Kurulumdan sonra uygulamanın içinden oturum açın. Yeni misiniz? Hesabınızı aynı pencerede oluşturabilirsiniz.",
+    "mobileSubtitle": "Hesabınızı burada oluşturun, ardından [[brand:acc]] bilgisayarınıza kurup kullanmaya başlayın.",
     "siteChoice": {
       "title": "Önce doğru siteyi seçin",
-      "desc": "AI WorkDeck iki site işletmektedir. Yazılım aynıdır; hesap sistemleri aynı değildir. Kayıt, Kredi bakiyesi ve satın alımlar asla paylaşılmaz. Oturum açtığınız site, hesabınızın bulunduğu yerdir ve daha sonra taşınamaz.",
+      "desc": "[[brand]] iki site işletmektedir. Yazılım aynıdır; hesap sistemleri aynı değildir. Kayıt, Kredi bakiyesi ve satın alımlar asla paylaşılmaz. Oturum açtığınız site, hesabınızın bulunduğu yerdir ve daha sonra taşınamaz.",
       "ariaLabel": "Bölge ve hesaplar",
       "editionPrefix": "Topluluk Sürümü",
       "regionIntl": "Uluslararası",
@@ -1851,7 +1853,7 @@
       "whichSiteQuestion": "Üç siteden hangisini kullanmalıyım?",
       "cnSiteDesc": "Çin Ana Karası; CNY ve WeChat Pay.",
       "intlSiteDesc": "ABD dışındaki uluslararası kullanıcılar; USD ve kart ödemeleri.",
-      "usSiteDesc": "ABD kullanıcıları; uluslararası hesapları, bakiyeleri ve satın alımları workdeck.ai ile paylaşır.",
+      "usSiteDesc": "ABD kullanıcıları; uluslararası hesapları, bakiyeleri ve satın alımları [[web.intl]] ile paylaşır.",
       "domainLoginNote": "Tarayıcı oturumu her uluslararası etki alanında ayrı ayrı saklanır. Etki alanı değiştirmek yeniden oturum açmayı gerektirebilir.",
       "continueSetupMainland": "Çin Ana Karası sitesinde kurulumu sürdür",
       "continueSetupIntl": "Uluslararası sitede kurulumu sürdür",
@@ -1897,7 +1899,7 @@
         "openSourcePricing": "fiyatlandırma sayfası",
         "bilingualNote": "Tek yükleyici tüm arayüz dillerini içerir. Yüklemeden sonra Ayarlar › Dil bölümünden değiştirin; arayüz, belge düzenleyici ve yapay zeka yanıtları da buna uyar. Ayrı bir İngilizce indirme yoktur.",
         "addinTitle": "Office / WPS eklentisi (isteğe bağlı)",
-        "addinDesc": "AI WorkDeck'i Word, Excel veya PowerPoint içinde kullanmak için görev bölmesi eklentisini kurun: yükleyiciyi indirin, çalıştırın ve Office'i yeniden başlatın — Giriş sekmesinde bir \"AI WorkDeck'i Aç\" düğmesi görünür. WPS Office için indirilecek bir şey yoktur: tek tıkla kurulum sayfasını açın, Yükle'ye tıklayın ve WPS'yi yeniden başlatın (Windows ve Linux'ta Writer, Spreadsheets ve Presentation). Varsayılan olarak resmi buluta bağlanır (telefon numaranız veya e-postanızla oturum açın) ya da eklenti ayarlarında yerel masaüstü uygulamanızı veya bir firma sunucusunu işaret edin.",
+        "addinDesc": "[[brand:acc]] Word, Excel veya PowerPoint içinde kullanmak için görev bölmesi eklentisini kurun: yükleyiciyi indirin, çalıştırın ve Office'i yeniden başlatın — Giriş sekmesinde bir \"[[brand:acc]] Aç\" düğmesi görünür. WPS Office için indirilecek bir şey yoktur: tek tıkla kurulum sayfasını açın, Yükle'ye tıklayın ve WPS'yi yeniden başlatın (Windows ve Linux'ta Writer, Spreadsheets ve Presentation). Varsayılan olarak resmi buluta bağlanır (telefon numaranız veya e-postanızla oturum açın) ya da eklenti ayarlarında yerel masaüstü uygulamanızı veya bir firma sunucusunu işaret edin.",
         "addinMac": "macOS yükleyicisi (.dmg)",
         "addinWin": "Windows yükleyicisi (.exe)",
         "addinWps": "WPS tek tıkla kurulum",
@@ -1905,8 +1907,8 @@
       },
       "login": {
         "title": "Masaüstü uygulamasını açın ve oturum açın",
-        "descPhone": "AI WorkDeck'i açın — ilk göreceğiniz şey oturum açma ekranıdır. Telefon numaranız ve şifrenizle oturum açın. Yeni misiniz? “Henüz şifreniz yok mu? Şifre belirleyin” seçeneğini seçin, numaranızı doğrulayın ve bir şifre belirleyin.",
-        "descEmail": "AI WorkDeck'i açın — ilk göreceğiniz şey oturum açma ekranıdır. E-postanız ve şifrenizle oturum açın. Yeni misiniz? “Henüz şifreniz yok mu? Şifre belirleyin” seçeneğini seçin, e-postanızı doğrulayın ve bir şifre belirleyin.",
+        "descPhone": "[[brand:acc]] açın — ilk göreceğiniz şey oturum açma ekranıdır. Telefon numaranız ve şifrenizle oturum açın. Yeni misiniz? “Henüz şifreniz yok mu? Şifre belirleyin” seçeneğini seçin, numaranızı doğrulayın ve bir şifre belirleyin.",
+        "descEmail": "[[brand:acc]] açın — ilk göreceğiniz şey oturum açma ekranıdır. E-postanız ve şifrenizle oturum açın. Yeni misiniz? “Henüz şifreniz yok mu? Şifre belirleyin” seçeneğini seçin, e-postanızı doğrulayın ve bir şifre belirleyin.",
         "mockSubtitle": "Hukuk profesyonelleri için yapay zeka çalışma tezgahı",
         "phonePlaceholder": "Telefon numarası",
         "emailPlaceholder": "E-posta adresi",
@@ -1933,7 +1935,7 @@
   },
   "membership": {
     "metaTitle": "Üyelik Kademeleri",
-    "metaDescription": "AI WorkDeck üyelik kademeleri hukuk kariyer basamaklarını takip eder: yüklemeler ve kullanım, avukatlar için daha büyük kredi bonusları ve ayrıcalıklar açan büyüme puanları kazandırır.",
+    "metaDescription": "[[brand]] üyelik kademeleri hukuk kariyer basamaklarını takip eder: yüklemeler ve kullanım, avukatlar için daha büyük kredi bonusları ve ayrıcalıklar açan büyüme puanları kazandırır.",
     "eyebrow": "Üyelik",
     "title": "Ne kadar yükler ve kullanırsanız, kademe yükselir, bonus büyür.",
     "subtitle": "1 {unit} yükleme = 10 büyüme puanı; 1 {unit} harcama = 5 büyüme puanı. Yedi kademenin her birinin rozeti vardır ve yükleme bonusu kademeyle birlikte artar.",
@@ -1966,7 +1968,7 @@
   "communityPage": {
     "eyebrow": "Community",
     "title": "Topluluk",
-    "metaDescription": "Hukuk profesyonelleri için AI WorkDeck topluluğu: bloglar, tartışmalar ve sohbet odası.",
+    "metaDescription": "Hukuk profesyonelleri için [[brand]] topluluğu: bloglar, tartışmalar ve sohbet odası.",
     "heroTitle": "Diğer avukatlarla davalarda yapay zekâyı nasıl kullandığınızı konuşun.",
     "heroSubtitle": "Uzun yazılar, tartışmalar ve sohbet odası; hepsi uygulayıcılar tarafından başlatılır.",
     "githubCta": "GitHub Discussions ↗",
@@ -2031,7 +2033,7 @@
     },
     "chat": {
       "title": "Sohbet odası",
-      "metaDescription": "AI WorkDeck sohbet odası: hukukçuların ve legal-tech geliştiricilerinin belge hazırlama, eklentiler ve Skills üzerine konuştuğu tek bir canlı oda. Sohbete katılmak için giriş yapın.",
+      "metaDescription": "[[brand]] sohbet odası: hukukçuların ve legal-tech geliştiricilerinin belge hazırlama, eklentiler ve Skills üzerine konuştuğu tek bir canlı oda. Sohbete katılmak için giriş yapın.",
       "subtitle": "Tüm site için tek bir oda. Yalnızca son 500 mesaj saklanır — kelimeler zamanla kaybolur.",
       "placeholder": "Bir şey yazın…",
       "send": "Gönder",
@@ -2074,7 +2076,7 @@
     "retake": "Tekrarla",
     "savedToProfile": "Profilinize kaydedildi",
     "viewProfile": "Profilinizi görüntüleyin",
-    "saveCta": "Bunu profilinizde saklamak için bir AI WorkDeck hesabı oluşturun",
+    "saveCta": "Bunu profilinizde saklamak için bir [[brand]] hesabı oluşturun",
     "saveCtaBtn": "Kaydol ve kaydet",
     "disclaimer": "Yalnızca eğlence amaçlıdır — psikolojik bir değerlendirme değildir. Cevaplar tarayıcınızda puanlanır ve asla yüklenmez.",
     "wechatGate": {
@@ -2092,7 +2094,7 @@
     "unlockLine": "Bu kişiliğin kilidini açan ülke genelindeki No.{n} kişisisiniz",
     "hotLine": "Şu ana kadar en çok kilidi açılan: ",
     "bridge": {
-      "eyebrow": "AI WorkDeck · Hukuk profesyonelleri için AI çalışma tezgahı",
+      "eyebrow": "[[brand]] · Hukuk profesyonelleri için AI çalışma tezgahı",
       "start": "Başlayın",
       "articles": "Yazıları okuyun",
       "marketplace": "Beceri pazarı"
@@ -2218,7 +2220,7 @@
       "agplCan": "araştırma, kişisel kullanım ve AGPL-3.0 yükümlülükleri altında kendi sunucunuzda barındırma/yeniden dağıtma (ilgili kaynak kodunun açıklanması dahil).",
       "agplNeedLabel": "Ticari lisans gerektiren tipik durumlar: ",
       "agplNeed": "WorkDeck veya türevlerini kapalı kaynaklı ürün/SaaS olarak sunmak; AGPL ağ etkileşimi açıklama gerekliliklerini karşılamadan ağ hizmetleri sağlamak; kapalı ticari teslimat için tescilli aynı süreç eklentileri/özelleştirmeleri göndermek; ticari markalar, sertifika markaları veya resmi Certified onayı gerektirmek.",
-      "agplFootnote": "Liste kapsamlı değildir; ayrıntılar repodaki legal/ klasöründedir (COMMERCIAL-LICENSE dahil). Sorular: hi@aiworkdeck.com.",
+      "agplFootnote": "Liste kapsamlı değildir; ayrıntılar repodaki legal/ klasöründedir (COMMERCIAL-LICENSE dahil). Sorular: [[support.main]].",
       "agplLegalLink": "COMMERCIAL-LICENSE belgesini görüntüle",
       "ctaSecondary": "Bakiye yükle ve kilidi aç"
     },
@@ -2277,16 +2279,16 @@
       "perk4": "Ticari lisanslama ve özelleştirme ayrı olarak karara bağlanır",
       "ctaPrimary": "Demo talep edin",
       "ctaSecondary": "Bize e-posta gönderin",
-      "demoSubject": "AI WorkDeck firma/kurumsal demo için randevu alın",
-      "consultSubject": "AI WorkDeck Team / kurumsal sürüm hakkında bilgi alın",
+      "demoSubject": "[[brand]] firma/kurumsal demo için randevu alın",
+      "consultSubject": "[[brand]] Team / kurumsal sürüm hakkında bilgi alın",
       "leadNote": "Dağıtımınızı planlamak ve teklif almak için bize e-posta gönderin."
     },
     "commercialBrief": {
       "title": "Ticari lisanslama ve sertifikasyon",
       "body": "AGPL'nin ötesinde, kapalı kaynak teslimat, tescilli eklentiler, SaaS işletimi veya resmi sertifikasyon işaretleri gerekiyorsa, ticari lisanslama ve Certified programları (dağıtım, eklenti ve iş ortağı alanları) hakkında bizimle görüşün.",
       "disclaimer": "Bu sayfa ticari marka veya sertifikasyon hakkı vermez; Certified / ticari marka kullanımı yazılı bir sözleşme gerektirir.",
-      "cta": "hi@aiworkdeck.com adresine e-posta gönderin",
-      "mailSubject": "AI WorkDeck ticari lisans / Certified hakkında bilgi alın"
+      "cta": "[[support.main]] adresine e-posta gönderin",
+      "mailSubject": "[[brand]] ticari lisans / Certified hakkında bilgi alın"
     },
     "marketplaceAuthor": {
       "titleIntl": "Skill'leri ve eklentileri Marketplace'te yayımlayın",
@@ -2309,15 +2311,15 @@
       },
       "agpl": {
         "q": "AGPL ticari lisanstan nasıl farklıdır?",
-        "a": "AGPL-3.0, açık kaynak yükümlülükleri kapsamında araştırma, kişisel kullanım ve kendi kendine barındırma/yeniden dağıtıma izin verir. Yukarıdaki örnekler kapsamlı değildir; ticari lisans gerekip gerekmediği dağıtım ve yayımınıza bağlıdır, repo legal/ bölümüne göre (COMMERCIAL-LICENSE dahil). Sorular: hi@aiworkdeck.com."
+        "a": "AGPL-3.0, açık kaynak yükümlülükleri kapsamında araştırma, kişisel kullanım ve kendi kendine barındırma/yeniden dağıtıma izin verir. Yukarıdaki örnekler kapsamlı değildir; ticari lisans gerekip gerekmediği dağıtım ve yayımınıza bağlıdır, repo legal/ bölümüne göre (COMMERCIAL-LICENSE dahil). Sorular: [[support.main]]."
       },
       "refund": {
         "q": "İade politikası nedir?",
-        "a": "İadeler satın alma sözleşmesine göre yapılır. İade talebi için hi@aiworkdeck.com adresine e-posta gönderin."
+        "a": "İadeler satın alma sözleşmesine göre yapılır. İade talebi için [[support.main]] adresine e-posta gönderin."
       },
       "regions": {
         "q": "Ana kapsam mı yoksa uluslararası site mi?",
-        "a": "Çin anakarasındaki kullanıcılar, ödemelerin ve faturaların yürütüldüğü aiworkdeck.com'u kullanmalıdır. Diğer herkes workdeck.ai'yi kullanabilir. Ürün her iki sitede de aynıdır."
+        "a": "Çin anakarasındaki kullanıcılar, ödemelerin ve faturaların yürütüldüğü [[web.cn]]'u kullanmalıdır. Diğer herkes [[web.intl]]'yi kullanabilir. Ürün her iki sitede de aynıdır."
       },
       "allowance": {
         "q": "Hak ile cüzdan bakiyesi arasındaki fark nedir?",
@@ -2339,7 +2341,7 @@
       "cta": "Dağıtım planlayıcısını aç"
     },
     "heroSubtitleIntro": "Ücretsiz açık kaynak masaüstü çalışma alanı. Personal Pro ilk {months} ay {intro}/ay (normal {standard}/ay); Credits, 3GB bulut alanı ve sınırsız pano içerir. 30 günlük tek seferlik satın alım.",
-    "metaDescriptionIntl": "AI WorkDeck ücretsiz ve açık kaynaklıdır. Yapay zeka için bir USD cüzdanından kullandıkça ödeyin ya da kendiniz barındırıp kendi modellerinizi kullanın. Hukuk bürolarına özel kurulumlar ayrıca fiyatlandırılır."
+    "metaDescriptionIntl": "[[brand]] ücretsiz ve açık kaynaklıdır. Yapay zeka için bir USD cüzdanından kullandıkça ödeyin ya da kendiniz barındırıp kendi modellerinizi kullanın. Hukuk bürolarına özel kurulumlar ayrıca fiyatlandırılır."
   },
   "notFoundPage": {
     "code": "404",
@@ -2351,7 +2353,7 @@
   "transparencyPage": {
     "eyebrow": "Transparency",
     "title": "Hesap Açma",
-    "metaDescription": "AI WorkDeck, hesaplarını ve kullanım verilerini her altı ayda bir yayımlar: gelirler, ödeme kanalı ücretleri, üçüncü taraf servis maliyetleri, kurucunun ön ödemeleri ve artanın nereye bağışlandığı — makbuzlarıyla birlikte web sitesinde ve GitHub'da.",
+    "metaDescription": "[[brand]], hesaplarını ve kullanım verilerini her altı ayda bir yayımlar: gelirler, ödeme kanalı ücretleri, üçüncü taraf servis maliyetleri, kurucunun ön ödemeleri ve artanın nereye bağışlandığı — makbuzlarıyla birlikte web sitesinde ve GitHub'da.",
     "heroTitle": "Gelir, maliyet ve bağışlar her altı ayda bir yayımlanır.",
     "heroSubtitle": "Kanal ücretleri ve üçüncü taraf maliyetleri düşüldükten sonra kalan tutar önce kurucunun peşin ödediği sunucu ve alan adı giderlerine mahsup edilir; artan kısmın tamamı ulusal ölçekli bir hayır kurumuna bağışlanır. Belgelerin aslı web sitesinde ve GitHub’da yayımlanır.",
     "githubCta": "Belgeleri GitHub’da gör",
@@ -2462,7 +2464,7 @@
         "openSource": "Açık kaynak · AGPLv3",
         "title": "Avukatların IDE'si.",
         "tagline": "Karmaşayı bırakın. Hukuka dönün.",
-        "lead": "Programcıların uzun zamandır bir IDE'si var: dosyalar, düzenleme, arama, sürümler ve AI tek pencerede. AI WorkDeck bu altyapıyı avukatlara getiriyor — dosya bazında düzen, her yanıtın kaynağı belli, her değişiklik kayıt altında.",
+        "lead": "Programcıların uzun zamandır bir IDE'si var: dosyalar, düzenleme, arama, sürümler ve AI tek pencerede. [[brand]] bu altyapıyı avukatlara getiriyor — dosya bazında düzen, her yanıtın kaynağı belli, her değişiklik kayıt altında.",
         "star": "GitHub'da Star verin",
         "meta": "Ücretsiz topluluk sürümü · Windows / macOS · {count} arayüz dili",
         "watch": "Tanıtım filmini izleyin",
@@ -2470,8 +2472,8 @@
         "zoneCase": "Dava dosyası",
         "zoneDoc": "Belgeler",
         "zoneAi": "AI",
-        "imageAlt": "AI WorkDeck'in gerçek arayüzü: solda dava dosyası, ortada dava dilekçesi taslağı, sağda AI asistanı (kurgusal demo dosyası)",
-        "videoAria": "AI WorkDeck tanıtım filmi",
+        "imageAlt": "[[brand:gen]] gerçek arayüzü: solda dava dosyası, ortada dava dilekçesi taslağı, sağda AI asistanı (kurgusal demo dosyası)",
+        "videoAria": "[[brand]] tanıtım filmi",
         "videoLoading": "Video yükleniyor…",
         "videoError": "Video şu anda oynatılamıyor; bağlantı yavaş olabilir ya da bağlantının süresi dolmuş olabilir.",
         "videoRetry": "Tekrar dene",
@@ -2503,7 +2505,7 @@
           "Belgeleri tek tek yapıştırmak",
           "Yanıtları parça parça geri kopyalamak"
         ],
-        "ideTitle": "AI WorkDeck",
+        "ideTitle": "[[brand]]",
         "idePoints": [
           "Bağlam dosyayla birlikte yaşar",
           "AI dosyayı okur, belgeleri düzenler",
@@ -2518,7 +2520,7 @@
           {
             "title": "AI belgeyi doğrudan düzenler",
             "body": "Kopyala-yapıştır devri bitti: AI dava dosyasını okur ve doğrudan gerçek Word belgesine yazar. Her düzenleme, kabul veya reddedebileceğiniz izlenen bir değişikliktir ve her sonuç kaynağına bağlanır.",
-            "alt": "AI WorkDeck: AI'ın dava dosyasına ilişkin tespitleri, revize edilen belgenin yanında"
+            "alt": "[[brand]]: AI'ın dava dosyasına ilişkin tespitleri, revize edilen belgenin yanında"
           },
           {
             "title": "Saha ve ofis, birbirine bağlı",
@@ -2640,17 +2642,17 @@
   },
   "workspacePage": {
     "metaTitle": "Proje çalışma alanı ve sol taraftaki araçlar",
-    "metaDescription": "AI WorkDeck'in proje dosyalarını, arama, karartma, eklentiler, Skills, pano ve sık kullanılanları gerçek masaüstü ekran görüntüleriyle keşfedin.",
+    "metaDescription": "[[brand:gen]] proje dosyalarını, arama, karartma, eklentiler, Skills, pano ve sık kullanılanları gerçek masaüstü ekran görüntüleriyle keşfedin.",
     "backToHome": "Ana sayfaya dön",
-    "eyebrow": "AI WorkDeck / SOL TARAF",
+    "eyebrow": "[[brand]] / SOL TARAF",
     "title": "Projeniz her zaman elinizin altında.",
     "subtitle": "Gezgin, proje özeti, dosya arama, dosya maskeleme, eklentiler ve Skill'ler. Her görsel gerçek istemci ekran görüntüsüdür; dosya kurgusaldır.",
     "closeLead": "Kaynaklarınızı, düzenleyicinizi ve yapay zekayı bir araya getirin.",
-    "closeCta": "AI WorkDeck ile başlayın",
+    "closeCta": "[[brand]] ile başlayın",
     "navAria": "Sol taraftaki araçlar",
     "navNote": "Her görsel uygulamanın kendisinden alınmıştır.",
     "viewCaptureAria": "{label} ekran görüntüsünü görüntüle",
-    "captureAlt": "AI WorkDeck'in gerçek sol paneli: {label}",
+    "captureAlt": "[[brand:gen]] gerçek sol paneli: {label}",
     "captionDefault": "Masaüstü ekran görüntüsü · Büyütmek için tıklayın",
     "captionOverview": "Masaüstü detayı · Büyütmek için tıklayın",
     "visitMarketplace": "Marketplace'i ziyaret edin",
@@ -2754,6 +2756,7 @@
     "networkError": "Bağlanılamıyor. Ağınızı kontrol edip tekrar deneyin.",
     "retry": "Yeniden bağlan",
     "loginHint": "Bu giriş sayfasının yönetici parolasını girin. Giriş yaptıktan sonra Çin sitesi ile uluslararası site arasında geçiş yapabilirsiniz.",
+    "loginHintOneSite": "Yönetici parolasını girin.",
     "priceRange": "Fiyat 0.01 ile 1999 {unit} arasında olmalıdır.",
     "giftRange": "Değer 0.01 ile 10000 {unit} arasında olmalıdır.",
     "conversion": "AI kredisi dönüşümü: USD kredisi = {currency} cinsinden tutar / döviz kuru / marj çarpanı; 2 ondalık basamağa aşağı yuvarlanır.",
@@ -2798,8 +2801,8 @@
   },
   "mobileAssistantPrivacy": {
     "security": "Ağ trafiği HTTPS kullanır ve üretim erişimi gerekli personelle sınırlıdır. Hiçbir sistem tamamen güvenli değildir; kişisel veri olaylarını geçerli hukuka göre ele alır ve bildiririz.",
-    "mobileTitle": "AI WorkDeck Mobil Gizlilik Politikası",
-    "mobileIntro": "Bu bildirim, {operator} tarafından iOS, Android, HarmonyOS için AI WorkDeck ve WeChat mini programında hesaplar, çekimler, proje dosyaları, bulut aktarımı ve isteğe bağlı AI kapsamındaki kişisel verilerin nasıl işlendiğini açıklar. Dosyalar seçtiğiniz projeye aktarılır; masaüstünde yerel depolama, mobil dosyaların hiç yüklenmediği anlamına gelmez.",
+    "mobileTitle": "[[brand]] Mobil Gizlilik Politikası",
+    "mobileIntro": "Bu bildirim, {operator} tarafından iOS, Android, HarmonyOS için [[brand]] ve WeChat mini programında hesaplar, çekimler, proje dosyaları, bulut aktarımı ve isteğe bağlı AI kapsamındaki kişisel verilerin nasıl işlendiğini açıklar. Dosyalar seçtiğiniz projeye aktarılır; masaüstünde yerel depolama, mobil dosyaların hiç yüklenmediği anlamına gelmez.",
     "platformDifferences": "Aşağıdaki cihaz izni ve yerel kayıt ayrıntıları Android içindir. iOS ve HarmonyOS da izin verilen çekim koordinatlarını yerel kayıtlarda tutabilir; yükleme formları koordinat veya manifestoyu ayrıca göndermez, ancak özgün medya kendi konum meta verilerini koruyabilir. WeChat mini programı konum API’lerini çağırmaz. Sistem albümü kopyası iOS’ta varsayılan açık, HarmonyOS ve WeChat’te kapalıdır; uygulama ayarlarından seçilir. iOS arka plan kaydı, Android’in kalıcı bildirimleri yerine sistem sesi ve Canlı Etkinlikleri kullanır. Bu istemcilerin kişisel takvimleri ve hatırlatıcıları sistem takvimini okumaz veya değiştirmez.",
     "androidPermissionsTitle": "3. Android izinleri ve arka plan etkinliği",
     "androidRecordsLabel": "Android yerel çekim kayıtları",
@@ -2812,7 +2815,7 @@
     "processing": "Asistan için etkin abonelik, bulut yedekleme izni ve ayrı onay gerekir. Sorular, gerekli konuşma geçmişi, izin verilen proje özetleri ve gerekli kaynak metinler bulutumuz üzerinden {provider} ve çıkarım sağlayıcısına gönderilir. Gerekli arama sorguları Qichacha veya PKULaw’a iletilebilir.",
     "retention": "Özetler, sorular, yanıtlar ve kaynak bağlantıları bulut hesabınızda saklanır. Asistanı kapatmak özetlerini ve konuşmalarını siler, özgün dosyaları silmez. Yeni konuşma eski kayıtları silmez. Bu sayfadaki hesap ve veri silme kanalı üzerinden de silme talebinde bulunabilirsiniz.",
     "report": "İçerik bildirimleri, gönüllü gönderdiğiniz metni ve gerekli hesap, platform, konuşma ve işlem kayıtlarını içerir. İncelemeyi destekler ve otomatik sınıflandırma açıksa yapılandırılmış AI hizmetlerince işlenebilir. Bu bildirim alanı tam sohbetleri, proje dosyalarını veya çalışma günlüklerini otomatik eklemez.",
-    "relayInbox": "**Mobil kalıcı talimat gelen kutusu (bellekte canlı aktarım, bulutta depolama yok).** Mobilden kalıcı talimat girdilerini görüntülediğinizde veya bunlar üzerinde işlem yaptığınızda, istekler mevcut eklenti bulut arka uç sistemimiz (addin.aiworkdeck.com / addin.workdeck.ai) üzerinden yalnızca bellekte geçerek çevrimiçi masaüstü uygulamanıza iletilir; masaüstü uygulaması rapor özetini döndürür ve kararınızı yerel olarak uygular; bulut veritabanına, diske veya günlüklere hiçbir şey kaydedilmez.",
+    "relayInbox": "**Mobil kalıcı talimat gelen kutusu (bellekte canlı aktarım, bulutta depolama yok).** Mobilden kalıcı talimat girdilerini görüntülediğinizde veya bunlar üzerinde işlem yaptığınızda, istekler mevcut eklenti bulut arka uç sistemimiz ([[web.backends]]) üzerinden yalnızca bellekte geçerek çevrimiçi masaüstü uygulamanıza iletilir; masaüstü uygulaması rapor özetini döndürür ve kararınızı yerel olarak uygular; bulut veritabanına, diske veya günlüklere hiçbir şey kaydedilmez.",
     "relayAssistants": "**Mobilde asistanlarla konuşma ve kalıcı talimatları görüntüleme (canlı aktarım, bulutta depolama yok).** Telefonunuzda asistanlarınızı ve kalıcı talimatların durumunu görüntülediğinizde veya bir asistanla sohbet ettiğinizde, söyledikleriniz, asistanın yanıtları, asistanların ve kalıcı talimatların adları, içeriği, ilgili davaların adları, ilerleme durumu ve harcamaları ile üzerinde çalışılan dosyanın adı, bulutumuz üzerinden telefonunuz ile şu anda çevrimiçi olan bilgisayarınız arasında canlı olarak aktarılır. Sohbet bilgisayarınız tarafından işlenir ve bilgisayarınızda saklanır; bulut onu yalnızca bellekte aktarır, bir veritabanına yazmaz, diskte saklamaz ve içeriğini kaydetmez. Bilgisayarınız çevrimdışı olduğunda telefonunuz yalnızca çevrimdışı olduğunu gösterir.",
     "assistantContext": "Bir asistanın profili ve anıları yalnızca bilgisayarınızda saklanır. O asistanla sohbet ettiğinizde veya asistan bir kalıcı talimatı yürüttüğünde, bunlar bağlam olarak sizin seçtiğiniz AI modeline gönderilir."
   },
@@ -2828,13 +2831,13 @@
     "next": "Sonraki",
     "moreInSeries": "{series} serisinden diğerleri",
     "metaTitle": "Video rehberler",
-    "metaDescription": "Gerçek arayüz ve kurgusal davalarla iki dakikalık AI WorkDeck video rehberleri: başlangıç, dava pratiği, ekip çalışması ve uzantılar.",
+    "metaDescription": "Gerçek arayüz ve kurgusal davalarla iki dakikalık [[brand]] video rehberleri: başlangıç, dava pratiği, ekip çalışması ve uzantılar.",
     "eyebrow": "Video rehberler",
     "title": "İki dakika, bir iş.",
     "lead": "Her bölüm somut bir soruyu yanıtlar. Görüntüler gerçekten kurulu uygulamadan alınmıştır; tüm dosyalar, kişiler ve şirketler kurgusaldır.",
     "langNote": "Rehberler şimdilik Çince seslendirme ve altyazılıdır.",
     "promoTitle": "Tanıtım filmi",
-    "promoBody": "AI WorkDeck nedir, iki dakikada.",
+    "promoBody": "[[brand]] nedir, iki dakikada.",
     "play": "Oynat",
     "episodeCount": "{count} bölüm",
     "series": {
@@ -2882,8 +2885,8 @@
   "companyEntity": {
     "about": {
       "eyebrow": "Hakkımızda",
-      "title": "AI WorkDeck işletmecisi",
-      "intro": "AI WorkDeck, {company} tarafından işletilen açık kaynaklı bir yapay zekâ çalışma alanıdır.",
+      "title": "[[brand]] işletmecisi",
+      "intro": "[[brand]], {company} tarafından işletilen açık kaynaklı bir yapay zekâ çalışma alanıdır.",
       "companyTitle": "Şirket bilgileri",
       "labels": {
         "nameEn": "İngilizce ad",
@@ -2910,11 +2913,11 @@
     "mobileHostingIntl": "Uluslararası hizmetin sunucuları ve nesne depolaması Singapur’dadır."
   },
   "contributorsPage": {
-    "metaTitle": "Katkıda bulunanlar | AI WorkDeck",
-    "metaDescription": "Kod, Skill ve eklentilerle AI WorkDeck'i geliştiren herkesi takdir ediyoruz.",
+    "metaTitle": "Katkıda bulunanlar | [[brand]]",
+    "metaDescription": "Kod, Skill ve eklentilerle [[brand:acc]] geliştiren herkesi takdir ediyoruz.",
     "eyebrow": "Topluluk · Katkıda bulunanlar",
     "title": "Her katkı bir adı hak eder",
-    "intro": "AI WorkDeck, maintainers ve topluluk tarafından geliştirilir. Birleştirilmiş kod katkıları olan GitHub kullanıcılarıyla ve bu sitede Skill veya eklenti yayımlayan yazarlarla tanışın.",
+    "intro": "[[brand]], maintainers ve topluluk tarafından geliştirilir. Birleştirilmiş kod katkıları olan GitHub kullanıcılarıyla ve bu sitede Skill veya eklenti yayımlayan yazarlarla tanışın.",
     "codeTitle": "Kod katkıcıları",
     "codeIntro": "Pull request’iniz ana depoya birleştirildiğinde GitHub kullanıcı adınız burada görünür.",
     "mergedContributions": "{count} commit",

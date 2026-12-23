@@ -3,8 +3,9 @@ import { notFound } from 'next/navigation';
 import '../../globals.css';
 import '../../website-design.css';
 import { NOINDEX } from '@/lib/page-metadata';
+import { brandName } from '@/lib/brand';
 
-export const metadata: Metadata = { title: 'AI WorkDeck Mobile Account', robots: NOINDEX };
+export const metadata: Metadata = { title: `${brandName('en')} Mobile Account`, robots: NOINDEX };
 
 /** A closed mobile handoff: no website navigation, wallet or purchase links. */
 export default async function MobileAccountLayout({ children, params }: {

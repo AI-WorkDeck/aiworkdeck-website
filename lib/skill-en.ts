@@ -1,5 +1,6 @@
 import { toBaseLocale, type Locale } from '@/i18n-config';
 import { toZhHant } from '@/lib/zh-hant';
+import { brandName } from '@/lib/brand';
 
 /**
  * 精选 Skill 的英文展示文案（PR 官网中英混杂修复）。
@@ -292,7 +293,7 @@ const CURATOR_EN: Record<string, string> = {
   'litigation-bench': 'Litigation Bench',
   'research-atelier': 'Research Atelier',
   'legal-ops': 'Legal Ops',
-  aiworkdeck: 'AI WorkDeck Official',
+  aiworkdeck: `${brandName('en')} Official`,
 };
 
 /**

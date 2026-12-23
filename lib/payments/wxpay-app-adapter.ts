@@ -9,7 +9,7 @@ import {
 import { wxpayAdapter } from './wxpay-adapter';
 
 /**
- * 微信支付 APP 支付适配器（安卓 com.aiworkdeck.mobile.cn，dev-board#428）。
+ * 微信支付 APP 支付适配器（大陆版安卓，dev-board#428）。
  *
  * 与 Native 共用商户号、商户私钥、APIv3 key 与回调验签；只是下单接口与 appid
  * （开放平台移动应用 AppID，`WXPAY_APP_APPID`）不同。回调验签解密与回查直接复用

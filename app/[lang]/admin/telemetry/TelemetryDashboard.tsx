@@ -8,6 +8,7 @@ import { ArrowLeft, Download, RefreshCw, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Eyebrow, MetricTile, Notice, Panel, Skeleton } from '../ui';
 import { AreaChart, HBarChart, RetentionTable } from './Charts';
+import { brandName } from '@/lib/brand';
 
 /** 管理后台使用统计看板（维护者专用，固定中文，不走 i18n 词典）。 */
 
@@ -153,7 +154,7 @@ export function TelemetryDashboard() {
       {/* 页头：与 /admin 同一套眉标 + 衬线标题 */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <Eyebrow>AI WorkDeck Console</Eyebrow>
+          <Eyebrow>{brandName('en')} Console</Eyebrow>
           <h1 className="font-display text-4xl font-semibold text-neutral-dark-bg mt-3">使用统计</h1>
           <p className="text-neutral-gray-medium mt-2">桌面端匿名遥测汇总（installId 口径，不关联账户）</p>
         </div>

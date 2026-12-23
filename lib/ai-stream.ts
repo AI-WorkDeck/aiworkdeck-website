@@ -2,6 +2,7 @@ import { postpaidPolicy,POSTPAID_VERSION } from './postpaid';
 import { platformProvider } from './platform-ai/config';
 import { connectBailianSkill } from './platform-ai/skill';
 import type { AiUsageSettleResult } from './ai-usage';
+import { brandHeaderName } from '@/lib/brand';
 /**
  * 官网 AI 生成的流式 Harness（对齐桌面端 harness 的四件套：重试 / 心跳 / 看门狗 / 错误显性化）。
  *
@@ -85,7 +86,7 @@ export async function connectOpenRouter(req: UpstreamRequest, logTag: string): P
         Authorization: `Bearer ${req.apiKey}`,
         'Content-Type': 'application/json',
         'HTTP-Referer': req.origin,
-        'X-Title': 'AI WorkDeck Skill Plaza',
+        'X-Title': `${brandHeaderName} Skill Plaza`,
       },
       body,
       signal: ac.signal,

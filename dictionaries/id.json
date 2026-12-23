@@ -55,7 +55,7 @@
       "paper": "Kertas",
       "plum": "Plum"
     },
-    "eyebrow": "Sertifikat Kreator AI WorkDeck",
+    "eyebrow": "Sertifikat Kreator [[brand]]",
     "title": "Sertifikat Kreator",
     "awardedTo": "Dianugerahkan kepada {name}",
     "download": "Unduh sertifikat",
@@ -63,7 +63,7 @@
     "viewProfile": "Lihat profil kreator"
   },
   "common": {
-    "productName": "AI WorkDeck",
+    "productName": "[[brand]]",
     "productTagline": "IDE untuk pengacara: berkas perkara, penyusunan dokumen, dan AI dalam satu jendela.",
     "webWorkbench": {
       "download": "Unduh aplikasi desktop"
@@ -73,12 +73,12 @@
       "close": "”"
     },
     "seo": {
-      "homeTitle": "AI WorkDeck — Ruang Kerja AI Hukum & IDE untuk Pengacara (Windows / macOS)",
-      "homeDescription": "AI WorkDeck adalah ruang kerja AI hukum open-source dan local-first untuk pengacara serta tim yang banyak bekerja dengan dokumen: editor setara Office dengan tracked changes, penyusunan draf AI dengan pemeriksaan sitasi, add-in Word/WPS, dan marketplace plugin."
+      "homeTitle": "[[brand]] — Ruang Kerja AI Hukum & IDE untuk Pengacara (Windows / macOS)",
+      "homeDescription": "[[brand]] adalah ruang kerja AI hukum open-source dan local-first untuk pengacara serta tim yang banyak bekerja dengan dokumen: editor setara Office dengan tracked changes, penyusunan draf AI dengan pemeriksaan sitasi, add-in Word/WPS, dan marketplace plugin."
     },
     "nav": {
       "videos": "Video",
-      "starAria": "Beri Star untuk AI WorkDeck di GitHub",
+      "starAria": "Beri Star untuk [[brand]] di GitHub",
       "product": "Produk",
       "articles": "Artikel",
       "pricing": "Harga",
@@ -96,7 +96,7 @@
       "communityEdition": "Edisi Komunitas",
       "faq": "FAQ",
       "deployment": "Penerapan",
-      "homeAria": "Beranda AI WorkDeck",
+      "homeAria": "Beranda [[brand]]",
       "mainNavAria": "Navigasi utama",
       "explore": "Jelajahi",
       "closeNavAria": "Tutup menu navigasi",
@@ -106,7 +106,7 @@
       "signInAccount": "Masuk ke akun Anda"
     },
     "hero": {
-      "title": "AI WorkDeck",
+      "title": "[[brand]]",
       "subtitle": "Ruang kerja AI untuk pengacara dan profesional dokumen.",
       "lead": "Menulis, membaca, meneliti, mengarsipkan. Semua dalam satu dek.",
       "description": "Penyuntingan dokumen, penyusunan draf AI, pemeriksaan sitasi, dan ekosistem plugin — terkumpul di satu meja. Local-first: berkas Anda tidak pernah meninggalkan mesin.",
@@ -227,11 +227,11 @@
       "oem": {
         "title": "Lisensi OEM & Redistribusi",
         "price": "Mulai dari {price} / tahun",
-        "desc": "Sematkan inti AI WorkDeck dalam produk Anda dan layani pelanggan Anda sendiri",
+        "desc": "Sematkan inti [[brand]] dalam produk Anda dan layani pelanggan Anda sendiri",
         "perk1": "Hak redistribusi untuk perusahaan legal-tech dan integrator",
         "perk2": "Biaya tahunan minimum plus bagian dari pendapatan terkait, struktur dibahas secara individual",
         "perk3": "Tidak ada kewajiban AGPL untuk pelanggan akhir Anda",
-        "perk4": "Program pencitraan merek dan sertifikasi opsional (\"Powered by AI WorkDeck\")",
+        "perk4": "Program pencitraan merek dan sertifikasi opsional (\"Powered by [[brand]]\")",
         "cta": "Hubungi Sales",
         "mailSubject": "Pertanyaan Lisensi OEM"
       },
@@ -264,7 +264,7 @@
       },
       "founding": {
         "title": "Program Pelanggan Pendiri",
-        "body": "3 pelanggan lisensi komersial pertama mendapatkan diskon 50% untuk tahun pertama plus prioritas masukan tentang peta jalan produk; sebagai gantinya, AI WorkDeck dapat menyebut nama organisasi Anda dan menggunakan studi kasus Anda di situs web dan materi kami. Slot tersisa seperti yang tercantum di halaman ini.",
+        "body": "3 pelanggan lisensi komersial pertama mendapatkan diskon 50% untuk tahun pertama plus prioritas masukan tentang peta jalan produk; sebagai gantinya, [[brand]] dapat menyebut nama organisasi Anda dan menggunakan studi kasus Anda di situs web dan materi kami. Slot tersisa seperti yang tercantum di halaman ini.",
         "cta": "Jadi Pelanggan Pendiri",
         "mailSubject": "Program Pelanggan Pendiri"
       },
@@ -295,7 +295,7 @@
       "terms": "Ketentuan Layanan",
       "privacy": "Kebijakan Privasi",
       "more": "Lainnya",
-      "copyright": "© {year} AI WorkDeck. Hak cipta dilindungi.",
+      "copyright": "© {year} [[brand]]. Hak cipta dilindungi.",
       "updates": "Pembaruan",
       "featureRequest": "Ajukan permintaan fitur",
       "start": "Mulai sekarang",
@@ -332,7 +332,7 @@
   },
   "articlesPage": {
     "title": "Cara kami memakainya di perkara nyata: catatan dari WeChat",
-    "metaDescription": "Panduan produk dan catatan yang AI WorkDeck terbitkan di WeChat: litigasi, due diligence, dan alur kerja desktop lainnya untuk pekerjaan nyata.",
+    "metaDescription": "Panduan produk dan catatan yang [[brand]] terbitkan di WeChat: litigasi, due diligence, dan alur kerja desktop lainnya untuk pekerjaan nyata.",
     "eyebrow": "ARTIKEL · WECHAT",
     "subtitle": "Panduan produk dan catatan yang kami terbitkan di Official Account WeChat kami.",
     "readOnWechat": "Baca di WeChat",
@@ -340,9 +340,9 @@
   },
   "skillsPage": {
     "detailMetaTitle": "{name} — Skill AI Hukum",
-    "detailMetaSuffix": "Skill siap pakai untuk pengacara di dalam AI WorkDeck, ruang kerja AI hukum open-source untuk Windows dan macOS.",
+    "detailMetaSuffix": "Skill siap pakai untuk pengacara di dalam [[brand]], ruang kerja AI hukum open-source untuk Windows dan macOS.",
     "profileMetaTitle": "{name} · Kontributor",
-    "profileMetaDescription": "Skill, plugin, dan tulisan komunitas yang diterbitkan oleh {name} di AI WorkDeck — ruang kerja AI hukum open-source untuk pengacara dan tim yang menangani banyak dokumen.",
+    "profileMetaDescription": "Skill, plugin, dan tulisan komunitas yang diterbitkan oleh {name} di [[brand]] — ruang kerja AI hukum open-source untuk pengacara dan tim yang menangani banyak dokumen.",
     "comments": {
       "title": "Diskusi",
       "placeholder": "Bersikaplah santun. Balasan berutas didukung. Komentar menampilkan identitas publik Anda.",
@@ -367,8 +367,8 @@
       }
     },
     "founderChip": "Kontributor Pendiri No.{n}",
-    "heroCta": "Gunakan AI WorkDeck bersama mereka",
-    "ctaBannerTitle": "Mulai menggunakan AI WorkDeck bersama {name}",
+    "heroCta": "Gunakan [[brand]] bersama mereka",
+    "ctaBannerTitle": "Mulai menggunakan [[brand]] bersama {name}",
     "ctaBannerDesc": "Meja kerja berbasis AI untuk pekerjaan hukum dan pekerjaan berbasis dokumen. Dokumen tidak pernah keluar dari mesin Anda.",
     "resume": {
       "heroEduHint": "Tambahkan pendidikan di \"Edit profil\" untuk menampilkan sekolah dan gelar di sini",
@@ -424,7 +424,7 @@
       "contactPublicNote": "Detail kontak ditampilkan secara publik di profil Anda agar pengunjung dapat menghubungi Anda. Biarkan kosong untuk menyembunyikan."
     },
     "badgesTitle": "Penghargaan",
-    "certBannerTitle": "Sertifikat ini milik kreator Skill AI WorkDeck.",
+    "certBannerTitle": "Sertifikat ini milik kreator Skill [[brand]].",
     "certBannerDesc": "Jelajahi karya mereka — Anda juga bisa mengubah keahlian Anda menjadi Skill.",
     "certBannerCta": "Publikasikan Skill saya",
     "certBannerQuiz": "Atau temukan tipe pikiran hukum Anda",
@@ -449,7 +449,7 @@
     "copied": "Tersalin",
     "installTitle": "Pasang di desktop",
     "installSteps": [
-      "Buka AI WorkDeck desktop dan buka Plugin Marketplace",
+      "Buka [[brand]] desktop dan buka Plugin Marketplace",
       "Cari skill ini berdasarkan nama",
       "Klik Pasang, lalu ketik kata kunci pemicu di chat untuk mengaktifkan"
     ],
@@ -498,12 +498,12 @@
   },
   "pluginsPage": {
     "title": "Plugin",
-    "metaDescription": "Plugin bertanda tangan untuk AI WorkDeck: add-in Word dan WPS, OCR, transkripsi, dan alat due-diligence; setiap versi ditinjau dan ditandatangani sebelum pengacara memasangnya.",
-    "intro": "Plugin menghadirkan alat dan antarmuka baru ke AI WorkDeck. Berbeda dengan Skill, plugin berisi kode yang dapat dieksekusi, sehingga setiap versi ditinjau dan ditandatangani secara manual oleh platform, dan klien memverifikasi tanda tangan saat instalasi.",
+    "metaDescription": "Plugin bertanda tangan untuk [[brand]]: add-in Word dan WPS, OCR, transkripsi, dan alat due-diligence; setiap versi ditinjau dan ditandatangani sebelum pengacara memasangnya.",
+    "intro": "Plugin menghadirkan alat dan antarmuka baru ke [[brand]]. Berbeda dengan Skill, plugin berisi kode yang dapat dieksekusi, sehingga setiap versi ditinjau dan ditandatangani secara manual oleh platform, dan klien memverifikasi tanda tangan saat instalasi.",
     "develop": "Kembangkan Plugin",
     "submit": "Kirim Plugin",
     "officialTitle": "Plugin Resmi",
-    "officialTag": "Dibuat dan ditandatangani oleh AI WorkDeck",
+    "officialTag": "Dibuat dan ditandatangani oleh [[brand]]",
     "officialIntro": "Plugin yang kami buat dan kelola. Sebagian besar disertakan bersama aplikasi desktop dan berada di bilah sisi kiri; semuanya diperbarui otomatis melalui Marketplace. Plugin pihak ketiga dapat mencapai kedalaman yang sama.",
     "featureTitle": "Buka Kunci Fitur",
     "featureTag": "Beli sekali, berlaku selamanya di akun Anda",
@@ -520,7 +520,7 @@
     "footNote": "Plugin berjalan dalam proses yang sama dengan aplikasi utama, dengan izin yang sama. Pastikan Anda memercayai sumbernya sebelum menginstal — tag izin di atas adalah deklarasi penulis sendiri; peninjauan akan memeriksanya ulang, tetapi itu bukan pembatasan saat runtime.",
     "detail": {
       "installTitle": "Cara memasang",
-      "installBody": "Di aplikasi desktop AI WorkDeck, buka Marketplace lalu cari “{name}”.",
+      "installBody": "Di aplikasi desktop [[brand]], buka Marketplace lalu cari “{name}”.",
       "permissionsTitle": "Izin",
       "chinaOnly": "Hanya akun Tiongkok daratan",
       "chineseOnly": "Hanya bahasa Tionghoa"
@@ -542,10 +542,10 @@
   },
   "developPage": {
     "metaTitle": "Panduan Pengembangan Plugin",
-    "metaDescription": "Cara membangun plugin untuk AI WorkDeck: dari contoh minimal yang berfungsi hingga publikasi.",
+    "metaDescription": "Cara membangun plugin untuk [[brand]]: dari contoh minimal yang berfungsi hingga publikasi.",
     "eyebrow": "Pengembangan Plugin",
     "title": "Menulis plugin",
-    "intro": "Plugin menambahkan alat baru ke AI WorkDeck sehingga AI dapat memanggil kode Anda dari percakapan. Panduan ini dimulai dengan contoh minimal yang berfungsi dan diakhiri dengan pengajuan untuk ditinjau.",
+    "intro": "Plugin menambahkan alat baru ke [[brand]] sehingga AI dapat memanggil kode Anda dari percakapan. Panduan ini dimulai dengan contoh minimal yang berfungsi dan diakhiri dengan pengajuan untuk ditinjau.",
     "downloadTemplate": "Unduh proyek templat",
     "goSubmit": "Kirimkan plugin",
     "copy": "Salin",
@@ -592,7 +592,7 @@
     "s2P7": "Perhatikan bahwa zip berisi berkas itu sendiri — jangan menyarangkan direktori tambahan. Mengekstrak zip harus menampilkan manifest.json langsung, bukan folder.",
     "s3Title": "Cobalah di komputer Anda sendiri sebelum mengirimkan",
     "s3P1a": "Tidak perlu menunggu peninjauan. Salin seluruh ",
-    "s3P1b": " direktori ke folder plugin lokal Anda dan mulai ulang AI WorkDeck:",
+    "s3P1b": " direktori ke folder plugin lokal Anda dan mulai ulang [[brand]]:",
     "s3P2": "Plugin Anda akan muncul di Pasar Plugin → Terpasang. Aktifkan, lalu ajukan sesuatu dalam percakapan yang seharusnya menggunakan alat Anda dan lihat apakah AI memanggilnya. Jika tidak, deskripsi @Tool kemungkinan besar gagal menjelaskan kapan menggunakannya.",
     "s4Title": "Arti setiap bidang manifest.json",
     "s4ThField": "Bidang",
@@ -681,7 +681,7 @@
     "s8P3": "Kesalahan datang sebagai promise yang ditolak dengan err.code: permission_denied ketika manifest tidak mendeklarasikan izin yang dibutuhkan panggilan, dan unknown_method ketika host tidak mengenalinya. files.read membatasi teks hingga 5 MB (truncated menjadi true), dan storage membatasi setiap plugin hingga total 64 KB.",
     "s8ThemeTitle": "Kanal tema (v2.6)",
     "s8ThemeLead": "Konteks handshake kini membawa theme ('light'|'dark') dan themeTokens (tabel variabel CSS --awd-*); host juga mengirim { type: 'theme', theme, tokens } pada setiap pergantian berikutnya. SDK menerapkannya secara otomatis — mengatur data-theme, mengganti kelas awd-theme-light/awd-theme-dark, dan menulis setiap token sebagai CSS custom property — sehingga CSS plugin cukup memakai var(--awd-surface) tanpa JS sama sekali. Untuk perilaku yang digerakkan skrip, gunakan awd.theme.get() untuk membaca nilai saat ini dan awd.theme.onChange(cb) untuk berlangganan. Simulator host memiliki tombol light/dark di headernya, jadi Anda dapat menguji kedua tema tanpa memasang aplikasi desktop.",
-    "s8SimLead": "Template juga menyertakan simulator host, dev/host-simulator.html: ia menyamar sebagai host desktop, melakukan handshake, menjawab setiap metode dengan data palsu, dan mencatat setiap pesan bridge. Cukup jalankan server statis lokal dan Anda bisa mengembangkan di browser tanpa memasang AI WorkDeck.",
+    "s8SimLead": "Template juga menyertakan simulator host, dev/host-simulator.html: ia menyamar sebagai host desktop, melakukan handshake, menjawab setiap metode dengan data palsu, dan mencatat setiap pesan bridge. Cukup jalankan server statis lokal dan Anda bisa mengembangkan di browser tanpa memasang [[brand]].",
     "s8SimNote": "Membukanya langsung melalui file:// biasanya hanya menampilkan bingkai kosong — browser menolak memuat dokumen anak ter-sandbox dari file://. Server juga tidak boleh menulis ulang URL: npx serve mengaktifkan clean URL secara bawaan, mengalihkan /web/index.html ke /web sehingga referensi SDK relatif menghasilkan 404.",
     "s8Download": "Unduh template plugin Web",
     "ctaTitle": "Siap digunakan",
@@ -696,7 +696,7 @@
     "loginRequired": "Masuk untuk mengirim plugin",
     "goLogin": "Masuk",
     "title": "Kirim plugin",
-    "intro": "Plugin menambahkan alat dan panel mandiri ke AI WorkDeck. Setiap versi melewati tinjauan manusia dan pemindaian statis; paket yang disetujui ditandatangani oleh platform dan diverifikasi oleh aplikasi desktop saat instalasi.",
+    "intro": "Plugin menambahkan alat dan panel mandiri ke [[brand]]. Setiap versi melewati tinjauan manusia dan pemindaian statis; paket yang disetujui ditandatangani oleh platform dan diverifikasi oleh aplikasi desktop saat instalasi.",
     "warnTitle": "Plugin adalah kode yang dapat dieksekusi — peninjauannya jauh lebih ketat daripada Skill.",
     "warnBodyA": "Plugin berjalan dalam proses yang sama dengan host desktop dengan hak istimewa yang setara, sehingga setiap versi ditinjau secara manual. Pastikan manifest ",
     "warnBodyB": " mencerminkan secara jujur apa yang sebenarnya dilakukan kode — kami menjalankan pemindaian statis dan mencocokkannya dengan deklarasi; ketidaksesuaian akan langsung ditolak.",
@@ -755,6 +755,7 @@
     "developerNoticeLink": "Pusat pengembang",
     "attributionNotice": "Saat plugin Anda disetujui, nama tampilan publik dan profil penulis Anda akan muncul di halaman marketplace dan direktori kontributor.",
     "submissionRegionNotice": "Situs internasional hanya mencerminkan plugin yang telah ditinjau dan tidak menerima pengiriman lokal. Kirim melalui situs Tiongkok; akun terpisah, jadi masuk saat diminta.",
+    "submissionNotOffered": "Situs ini menampilkan plugin yang sudah ditinjau dan tidak menerima kiriman.",
     "submissionRegionLink": "Kirim di situs Tiongkok"
   },
   "packSubmitPage": {
@@ -1004,7 +1005,7 @@
       "invalid_code": "Kode tidak valid atau sudah kedaluwarsa",
       "sms_not_configured": "SMS tidak tersedia di situs ini untuk saat ini, silakan coba lagi nanti",
       "sms_not_supported_on_site": "Situs ini tidak mendukung nomor ponsel, silakan gunakan email",
-      "phone_binding_required": "Akun ini tidak memiliki nomor ponsel yang terhubung dan batas waktu telah berlalu. Silakan kirim email ke hi@aiworkdeck.com",
+      "phone_binding_required": "Akun ini tidak memiliki nomor ponsel yang terhubung dan batas waktu telah berlalu. Silakan kirim email ke [[support.main]]",
       "register_use_phone": "Silakan buat akun dengan nomor ponsel dan kode SMS",
       "mail_send_failed": "Pengiriman email gagal. Silakan coba lagi nanti.",
       "mail_not_configured": "Kode email tidak tersedia di situs ini untuk saat ini, silakan masuk dengan kata sandi Anda",
@@ -1306,7 +1307,7 @@
     },
     "groupTeam": "Tim",
     "teamTitle": "Tim Saya",
-    "teamNoTeamDesc": "Siapkan tim di sini untuk bekerja bersama kolega dan melihat bagaimana tim menggunakan AI WorkDeck. Tim juga dapat bergabung dengan firma, di mana tim utama dapat melihat angka seluruh firma.",
+    "teamNoTeamDesc": "Siapkan tim di sini untuk bekerja bersama kolega dan melihat bagaimana tim menggunakan [[brand]]. Tim juga dapat bergabung dengan firma, di mana tim utama dapat melihat angka seluruh firma.",
     "teamPhoneRequiredHint": "Ikat nomor telepon sebelum Anda dapat membuat atau bergabung dengan tim",
     "teamEmailRequiredHint": "Tambahkan alamat email sebelum Anda dapat membuat atau bergabung dengan tim",
     "teamCreateTitle": "Buat tim",
@@ -1458,11 +1459,11 @@
     "developerCenterDesc": "Karya open-source gratis tidak perlu verifikasi. Ajukan diri sebagai pengembang terverifikasi untuk menetapkan harga plugin atau pack dan melihat pendapatan Anda dalam Credits.",
     "developerCenterCta": "Buka pusat pengembang",
     "siteNotice": {
-      "summaryCn": "Anda berada di situs Tiongkok daratan (aiworkdeck.com). Akun dan saldo di sini terpisah dari situs internasional (workdeck.ai).",
-      "summaryIntl": "Anda berada di situs internasional. Akun dan saldo di sini terpisah dari situs Tiongkok daratan (aiworkdeck.com).",
+      "summaryCn": "Anda berada di situs Tiongkok daratan ([[web.cn]]). Akun dan saldo di sini terpisah dari situs internasional ([[web.intl]]).",
+      "summaryIntl": "Anda berada di situs internasional. Akun dan saldo di sini terpisah dari situs Tiongkok daratan ([[web.cn]]).",
       "ariaLabel": "Pengumuman situs",
       "detailsToggle": "Detail",
-      "detail1": "Situs internasional (workdeck.ai) dan situs AS (aiworkdeck.us) berbagi satu sistem akun dan saldo luar negeri. Situs Tiongkok daratan (aiworkdeck.com) berjalan pada sistem akun dan basis data yang terpisah.",
+      "detail1": "Situs internasional ([[web.intl]]) dan situs AS ([[web.us]]) berbagi satu sistem akun dan saldo luar negeri. Situs Tiongkok daratan ([[web.cn]]) berjalan pada sistem akun dan basis data yang terpisah.",
       "detail2": "Hubungkan aplikasi desktop ke situs tempat Anda mendaftar dan melakukan top-up. Mengubah bahasa situs web tidak akan memindahkan akun, saldo, atau proyek lokal Anda."
     },
     "circleFirmBadge": "Firma Hukum Circle Alliance",
@@ -1497,7 +1498,8 @@
       "fetchedAt": "Diperbarui {time}"
     },
     "rechargeProTip": "Tips: Personal Pro saat ini hanya {intro}/bln (normal {monthly}/bln) dengan {monthlyCredits} Credits/30 hari dan cloud 3GB.",
-    "rechargeProTipCta": "Pilih Personal Pro ¥9.9 saja ->"
+    "rechargeProTipCta": "Pilih Personal Pro ¥9.9 saja ->",
+    "dangerFactOneSite": "Skill, plugin, dan fitur yang sudah Anda beli tidak dapat dipulihkan."
   },
   "purchase": {
     "buy": "Beli",
@@ -1530,7 +1532,7 @@
     "confirmationPending": "Pembayaran belum dikonfirmasi. Jika Anda telah membayar, periksa kembali; mohon jangan membayar dua kali.",
     "canceled": "Pembayaran dibatalkan. Tidak ada donasi yang terkonfirmasi.",
     "recheck": "Periksa pembayaran lagi",
-    "title": "Dukung AI WorkDeck",
+    "title": "Dukung [[brand]]",
     "titleSuccess": "Terima kasih atas dukungan Anda!",
     "motto": "Dukungan Anda membuat kami terus berkembang",
     "amountLabel": "Jumlah",
@@ -1540,7 +1542,7 @@
       "USD": "USD"
     },
     "invalidAmount": "Masukkan minimal {min}, dengan maksimal dua angka desimal",
-    "orderDescription": "Dukung AI WorkDeck",
+    "orderDescription": "Dukung [[brand]]",
     "creating": "Membuat pesanan…",
     "submit": "Dukung sekarang",
     "scanTitle": "Pindai dengan WeChat untuk membayar",
@@ -1560,7 +1562,7 @@
   "featureRequestPage": {
     "floatLabel": "Ajukan permintaan fitur",
     "title": "Ajukan Fitur",
-    "subtitle": "Beri tahu kami apa yang Anda ingin AI WorkDeck lakukan untuk Anda",
+    "subtitle": "Beri tahu kami apa yang Anda ingin [[brand]] lakukan untuk Anda",
     "intro": "Jelaskan masalah yang Anda ingin diselesaikan produk atau fitur yang Anda harapkan ada. Setiap kiriman langsung masuk ke antrean triase kami dan dibaca oleh para pemelihara; jika Anda meninggalkan kontak, kami akan menghubungi Anda saat ide tersebut diadopsi atau memerlukan klarifikasi.",
     "fields": {
       "text": "Apa yang Anda butuhkan? (wajib)",
@@ -1572,7 +1574,7 @@
     "submit": "Kirim",
     "submitting": "Mengirim…",
     "successTitle": "Permintaan diterima",
-    "successBody": "Sekarang berada di antrean peninjauan kami dan akan dibaca oleh pengelola. Terima kasih telah membantu membuat AI WorkDeck lebih baik.",
+    "successBody": "Sekarang berada di antrean peninjauan kami dan akan dibaca oleh pengelola. Terima kasih telah membantu membuat [[brand]] lebih baik.",
     "submitAnother": "Kirim lainnya",
     "privacyNote": "Lihat bagaimana kiriman ditangani di",
     "privacyLink": "kebijakan privasi",
@@ -1586,13 +1588,13 @@
   },
   "updatesPage": {
     "title": "Versi & Pembaruan",
-    "metaDescription": "Catatan rilis untuk aplikasi desktop AI WorkDeck: apa yang berubah di setiap versi untuk penyusunan dokumen hukum, plugin dan add-in, serta bagaimana pembaruan minor dan mayor sampai ke para pengacara.",
+    "metaDescription": "Catatan rilis untuk aplikasi desktop [[brand]]: apa yang berubah di setiap versi untuk penyusunan dokumen hukum, plugin dan add-in, serta bagaimana pembaruan minor dan mayor sampai ke para pengacara.",
     "eyebrow": "Rilis",
     "heroLatest": "Terbaru: v{version} · dirilis {date}",
     "subtitle": "Versi minor diperbarui di dalam aplikasi; versi mayor dikirim sebagai penginstal lengkap",
     "scheme": {
       "title": "Penomoran versi",
-      "body": "Versi AI WorkDeck ditulis 0.X.Y: angka kedua X adalah versi mayor, angka ketiga Y adalah versi minor. Keduanya diperbarui dengan cara yang berbeda.",
+      "body": "Versi [[brand]] ditulis 0.X.Y: angka kedua X adalah versi mayor, angka ketiga Y adalah versi minor. Keduanya diperbarui dengan cara yang berbeda.",
       "majorHint": "X berubah = rilis mayor (mis. 0.11 ke 0.12): unduh penginstal lengkap dari situs ini dan instal di atas versi lama.",
       "minorHint": "Y berubah = rilis minor (mis. 0.11.1 ke 0.11.2): diterapkan otomatis di dalam aplikasi - tanpa perlu mengunduh penginstal."
     },
@@ -1622,7 +1624,7 @@
     "release0870": {
       "headline": "Penyelarasan operator dan informasi hukum",
       "items": [
-        "Operator dan pemegang hak cipta AI WorkDeck adalah BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED.",
+        "Operator dan pemegang hak cipta [[brand]] adalah [[company]].",
         "Informasi Tentang, hak cipta, dan hukum pada aplikasi desktop, situs web, serta add-in Office/WPS kini mencantumkan perusahaan yang sama.",
         "Pembaruan ini menggunakan penginstal lengkap yang baru. Setelah pemasangan, halaman Tentang menampilkan informasi perusahaan yang diperbarui."
       ]
@@ -1687,7 +1689,7 @@
     "release0950": {
       "headline": "Berkas Word yang tetap sama di Word, tampilan hijau baru, dan jawaban AI yang lebih jelas",
       "items": [
-        "Berkas Word mempertahankan tampilannya: berkas Word yang Anda simpan di AI WorkDeck terlihat sama saat dibuka lagi di Word. Ukuran teks, spasi, dan font tidak lagi berubah pada penyimpanan pertama, dan pembatasan pengeditan serta kata sandi berkas tetap persis seperti semula. Berkas Word berbahasa Tionghoa yang tidak menetapkan font sendiri ditampilkan seperti Word di Windows berbahasa Tionghoa. Di komputer tanpa SimSun, dokumen Tionghoa yang memakai SimSun, SimHei, atau Microsoft YaHei tidak lagi membengkak menjadi jauh lebih banyak halaman daripada di Word.",
+        "Berkas Word mempertahankan tampilannya: berkas Word yang Anda simpan di [[brand]] terlihat sama saat dibuka lagi di Word. Ukuran teks, spasi, dan font tidak lagi berubah pada penyimpanan pertama, dan pembatasan pengeditan serta kata sandi berkas tetap persis seperti semula. Berkas Word berbahasa Tionghoa yang tidak menetapkan font sendiri ditampilkan seperti Word di Windows berbahasa Tionghoa. Di komputer tanpa SimSun, dokumen Tionghoa yang memakai SimSun, SimHei, atau Microsoft YaHei tidak lagi membengkak menjadi jauh lebih banyak halaman daripada di Word.",
         "Pengeditan Word: di tampilan «Akhir», membatalkan penghapusan atau penempelan yang melintasi beberapa paragraf tidak lagi merusak dokumen atau membuat editor macet. Mengetik, menempel, atau menghapus pada beberapa sel tabel yang dipilih akan mengosongkan semuanya dan menaruh teks baru di sel pertama, seperti di Word. Jika suatu perubahan tidak dapat diterapkan, baik Anda maupun AI yang membuatnya, satu pesan yang jelas akan menyampaikannya. Dokumen Word tidak lagi sesaat terbuka dalam bingkai abu-abu.",
         "PowerPoint: setelah Anda menambah slide, «Pindah ke Atas» dan «Pindah ke Terakhir» berfungsi pada klik pertama. Slide baru mendapat tata letak «Judul dan Konten» yang benar, dengan judul di atas teks dalam ukuran template, dan nama tata letak tampil dalam bahasa Anda.",
         "AI: jawaban membahas hasilnya, bukan langkah internal AI, dan catatan penutup ditulis dalam bahasa permintaan Anda. AI baru menyatakan dokumen tersimpan setelah penyimpanan benar-benar selesai. Jika layanan AI gagal sebelum menjawab, alasannya tetap ada di obrolan setelah aplikasi dimulai ulang. Dengan kunci OpenRouter milik Anda sendiri, satu koneksi yang terputus tidak lagi membuat analisis dokumen, tag, atau judul menggantung tak selesai.",
@@ -1702,10 +1704,10 @@
         "Masalah yang diketahui: setelah menghapus di tepi teks yang diberi komentar lalu membatalkannya, komentar mungkin tidak lagi menutupi teks aslinya. Komentarnya sendiri tetap tersimpan. Perbaikan hadir bersama pembaruan mesin berikutnya.",
         "Masalah yang diketahui: teks berkomentar belum disorot di dokumen; kartu komentar tampil seperti biasa. Penyorotan hadir bersama pembaruan mesin berikutnya.",
         "Masalah yang diketahui: di mode gelap, penggaris Word, header baris dan kolom Excel, serta bilah gulir masih memakai cokelat hangat yang lama. Semuanya beralih ke warna baru dengan pembaruan mesin berikutnya.",
-        "Masalah yang diketahui: dokumen Word dengan pembatasan pengeditan (hanya baca, hanya komentar, hanya perubahan terlacak, pengisian formulir) terbuka di AI WorkDeck sebagai sepenuhnya dapat diedit, tanpa peringatan. Pembatasannya sendiri tetap terjaga saat Anda menyimpan. Untuk berkas seperti itu, simpan salinan dulu atau ubah di Word. Perbaikan direncanakan di pembaruan mendatang.",
+        "Masalah yang diketahui: dokumen Word dengan pembatasan pengeditan (hanya baca, hanya komentar, hanya perubahan terlacak, pengisian formulir) terbuka di [[brand]] sebagai sepenuhnya dapat diedit, tanpa peringatan. Pembatasannya sendiri tetap terjaga saat Anda menyimpan. Untuk berkas seperti itu, simpan salinan dulu atau ubah di Word. Perbaikan direncanakan di pembaruan mendatang.",
         "Masalah yang diketahui: saat bahasa aplikasi adalah Inggris, catatan penutup yang ditulis AI di obrolan sesekali bisa muncul dalam bahasa Tionghoa (terutama saat AI menyusun dokumen berbahasa Tionghoa). Dokumennya sendiri tidak terpengaruh. Perbaikan direncanakan di 0.96.0.",
         "Masalah yang diketahui: di PC Windows yang memiliki SimSun, sebagian berkas Word tanpa gaya sendiri dapat menampilkan lebih banyak halaman daripada di Word. Teks dan pemformatan tidak berubah. Kami akan memeriksa dan memperbaikinya di pembaruan mendatang.",
-        "Masalah yang diketahui: untuk melindungi data lokal Anda, layanan lokal aplikasi kini hanya menerima permintaan dari AI WorkDeck sendiri, add-in Office/WPS yang diotorisasi, dan koneksi MCP. Alat lokal lain (misalnya git clone ke alamat lokal) ditolak. Panduan dan cara mengotorisasinya hadir di pembaruan mendatang.",
+        "Masalah yang diketahui: untuk melindungi data lokal Anda, layanan lokal aplikasi kini hanya menerima permintaan dari [[brand]] sendiri, add-in Office/WPS yang diotorisasi, dan koneksi MCP. Alat lokal lain (misalnya git clone ke alamat lokal) ditolak. Panduan dan cara mengotorisasinya hadir di pembaruan mendatang.",
         "Masalah yang diketahui: di tampilan «Revisi dalam balon», membatalkan penghapusan pilihan yang melintasi beberapa paragraf dan berisi perubahan peninjau lain dapat merusak dokumen; lakukan suntingan seperti itu di «Markup sebaris».",
         "0.95.0 di Windows: kami menguji aplikasi terpasang secara manual di PC Windows 11: memperbarui dari 0.94.4, mengedit berkas Word, Excel, PowerPoint, dan PDF, serta tampilan teks Tionghoa. Pemeriksaan build dan peningkatan otomatis lulus. Panel add-in Word dan WPS tidak diuji di dalam Word atau WPS."
       ]
@@ -1755,7 +1757,7 @@
         "Halaman tanda tangan secara massal: minta AI mengisi satu templat untuk setiap penanda tangan dan setiap dokumen. 10 pemegang saham × 10 dokumen menghasilkan 100 halaman tanda tangan sekaligus, masing-masing dengan blok tanda tangan yang tepat untuk perorangan, perusahaan, atau persekutuan. Hasilnya bisa berupa satu file gabungan dengan setiap halaman dimulai di lembar baru, atau satu file per halaman; jika ada data yang kurang atau nama file tidak valid, tidak ada yang dibuat dan setiap masalah dicantumkan.",
         "Rekaman dan rapat: aktifkan \"Transkripsikan rekaman otomatis menjadi berita acara wawancara\" di panel rekaman rapat suatu proyek, dan rekaman baru (audio yang dikirim dari ponsel dan rekaman yang diselesaikan di komputer) ditranskripsikan lalu disusun menjadi \"Berita Acara Wawancara-judul.docx\" di folder rekaman. Biaya diberitahukan sebelum dimulai (transkripsi platform memotong Credits sesuai durasi rekaman; penyusunan berita acara memakai kredit AI), dan yang tidak selesai dilaporkan di pusat pesan. Dengan sinkronisasi otomatis aktif, notula Tencent Meeting diarsipkan di latar belakang meski panel tertutup, dan butir tindak lanjut dari notula pintar menjadi tugas proyek. Memerlukan plugin Suara 1.0.10 dan plugin Tencent Meeting 1.1.5.",
         "Log Aktivitas aktif secara bawaan: waktu yang dihabiskan di file dan halaman web dicatat per proyek, siap diimpor sebagai catatan jam kerja di akhir bulan, dan catatannya tetap di komputer ini. Saat pertama kali membuka proyek, Anda diberi tahu sekali cara mematikannya: klik Log Aktivitas di bilah atas (di menu ⋯ pada jendela yang sempit). Jika sebelumnya Anda sudah mematikannya, setelah pembaruan tetap mati.",
-        "Lainnya: penyerahan yang dibuat saat offline ditampilkan sebagai menunggu di seluruh halaman perkara dan terkirim sendiri begitu Anda kembali online; pustaka perkara yang dikelola kantor Anda sendiri menerima file besar dan rekaman tanpa meminta cadangan cloud AI WorkDeck; asisten grup proyek dapat membaca file perkara yang boleh dibaca setiap anggota grup dan mencantumkan file yang dibacanya di akhir balasan (setelah server kami diperbarui); saat Anda sudah masuk, menu model tidak lagi meminta Anda masuk dan menawarkan Coba Lagi jika gagal dimuat; pemeriksaan pembaruan yang gagal karena jaringan dicoba ulang dalam beberapa menit; di antarmuka selain bahasa Tionghoa, Marketplace menampilkan nama bahasa Inggris untuk keterampilan dan plugin, dan versi plugin yang tidak dapat dipasang di versi aplikasi ini meminta Anda memperbarui aplikasi lebih dulu; serta layanan lokal mulai lebih cepat di Windows dan Mac."
+        "Lainnya: penyerahan yang dibuat saat offline ditampilkan sebagai menunggu di seluruh halaman perkara dan terkirim sendiri begitu Anda kembali online; pustaka perkara yang dikelola kantor Anda sendiri menerima file besar dan rekaman tanpa meminta cadangan cloud [[brand]]; asisten grup proyek dapat membaca file perkara yang boleh dibaca setiap anggota grup dan mencantumkan file yang dibacanya di akhir balasan (setelah server kami diperbarui); saat Anda sudah masuk, menu model tidak lagi meminta Anda masuk dan menawarkan Coba Lagi jika gagal dimuat; pemeriksaan pembaruan yang gagal karena jaringan dicoba ulang dalam beberapa menit; di antarmuka selain bahasa Tionghoa, Marketplace menampilkan nama bahasa Inggris untuk keterampilan dan plugin, dan versi plugin yang tidak dapat dipasang di versi aplikasi ini meminta Anda memperbarui aplikasi lebih dulu; serta layanan lokal mulai lebih cepat di Windows dan Mac."
       ]
     },
     "release0910": {
@@ -1777,7 +1779,7 @@
         "Layar awal dengan bilah progres muncul sekitar setengah detik setelah aplikasi dibuka. Progres diperkirakan dari lama komputer ini memulai aplikasi terakhir kali, sehingga Anda tidak lagi menunggu di layar kosong sampai layanan lokal berjalan.",
         "Membandingkan versi kontrak panjang dengan bagian besar yang ditulis ulang kini sekitar 10 kali lebih cepat: dokumen 4.000 paragraf dengan separuhnya ditulis ulang sekarang memerlukan sekitar 1,3 detik, bukan sekitar 15 detik, dengan hasil yang persis sama.",
         "Antarmuka bahasa Tionghoa Tradisional kini memakai kosakata Taiwan, termasuk pada plugin resmi.",
-        "Di situs internasional (workdeck.ai), proses masuk dan Pengaturan tidak lagi menampilkan persetujuan terpisah dari Tiongkok daratan untuk transfer data pribadi lintas batas, dan situs khusus email tidak lagi meminta nomor telepon. Situs Tiongkok daratan tidak berubah."
+        "Di situs internasional ([[web.intl]]), proses masuk dan Pengaturan tidak lagi menampilkan persetujuan terpisah dari Tiongkok daratan untuk transfer data pribadi lintas batas, dan situs khusus email tidak lagi meminta nomor telepon. Situs Tiongkok daratan tidak berubah."
       ]
     },
     "release0890": {
@@ -1794,7 +1796,7 @@
         "Pengaturan kini memiliki tautan ke direktori publik yang mengakui kontributor aplikasi, Skill, dan plugin.",
         "Koneksi jaringan plugin dan balasan tindakan cepat kini lebih andal.",
         "Membuka folder bersarang dengan file yang belum diunduh dari iCloud tidak lagi macet saat inisialisasi versi; versi awal dibuat setelah file tersedia di perangkat.",
-        "Plugin yang bekerja lintas proyek kini dapat membuka dan mengedit file Word di proyek yang sedang Anda buka, menggunakan editor bawaan AI WorkDeck.",
+        "Plugin yang bekerja lintas proyek kini dapat membuka dan mengedit file Word di proyek yang sedang Anda buka, menggunakan editor bawaan [[brand]].",
         "Harga yang tercantum untuk GLM-5.2 dan Kimi K3.1 Pro kini telah disesuaikan dengan tarif terbaru dari penyedia layanan."
       ]
     }
@@ -1818,14 +1820,14 @@
     },
     "mobile": {
       "loggedOutHint": "Verifikasi nomor telepon atau email dan buat kata sandi, lalu masuk ke aplikasi desktop atau seluler dengan akun dari wilayah yang sama.",
-      "wxTitle": "Buka program mini AI WorkDeck",
+      "wxTitle": "Buka program mini [[brand]]",
       "wxDesc": "Buka pendaftaran dari program mini, verifikasi nomor telepon Anda dan buat kata sandi. Lalu masuk dengan telepon dan kata sandi Anda, dan kirim foto atau catatan suara ke proyek desktop Anda.",
       "wxButton": "Buka program mini",
       "wxOpening": "Membuka program mini",
       "wxFailed": "Tidak dapat membuka program mini. Verifikasi kontak Anda dan buat kata sandi di bawah ini.",
       "wxOr": "Atau verifikasi kontak Anda dan buat kata sandi di bawah ini",
       "readyTitle": "Akun siap",
-      "readyDesc": "AI WorkDeck terinstal di komputer Anda. Buka alamat di bawah ini di peramban desktop Anda dan masuk untuk mengunduh.",
+      "readyDesc": "[[brand]] terinstal di komputer Anda. Buka alamat di bawah ini di peramban desktop Anda dan masuk untuk mengunduh.",
       "desktopStep": "Buka di peramban desktop Anda",
       "copyLink": "Salin tautan unduhan",
       "copied": "Tersalin",
@@ -1837,12 +1839,12 @@
       "browseCta": "Galeri Skill"
     },
     "eyebrow": "Mulai sekarang",
-    "title": "Dua langkah untuk memulai dengan AI WorkDeck",
-    "lead": "AI WorkDeck berjalan di komputer Anda sendiri, dan dokumen Anda tetap di sana kecuali Anda meminta AI untuk mengerjakannya. Setelah menginstal, masuk langsung di dalam aplikasi. Pengguna baru? Anda dapat membuat akun di dialog yang sama.",
-    "mobileSubtitle": "Buat akun Anda di sini, lalu instal AI WorkDeck di komputer Anda untuk memulai.",
+    "title": "Dua langkah untuk memulai dengan [[brand]]",
+    "lead": "[[brand]] berjalan di komputer Anda sendiri, dan dokumen Anda tetap di sana kecuali Anda meminta AI untuk mengerjakannya. Setelah menginstal, masuk langsung di dalam aplikasi. Pengguna baru? Anda dapat membuat akun di dialog yang sama.",
+    "mobileSubtitle": "Buat akun Anda di sini, lalu instal [[brand]] di komputer Anda untuk memulai.",
     "siteChoice": {
       "title": "Pertama, pilih situs yang tepat",
-      "desc": "AI WorkDeck menjalankan dua situs. Perangkat lunaknya identik; sistem akunnya tidak. Pendaftaran, saldo Kredit, dan pembelian tidak pernah dibagikan. Situs tempat Anda masuk adalah tempat akun Anda berada, dan tidak dapat dipindahkan nanti.",
+      "desc": "[[brand]] menjalankan dua situs. Perangkat lunaknya identik; sistem akunnya tidak. Pendaftaran, saldo Kredit, dan pembelian tidak pernah dibagikan. Situs tempat Anda masuk adalah tempat akun Anda berada, dan tidak dapat dipindahkan nanti.",
       "ariaLabel": "Wilayah dan akun",
       "editionPrefix": "Edisi Komunitas",
       "regionIntl": "Internasional",
@@ -1851,7 +1853,7 @@
       "whichSiteQuestion": "Dari ketiga situs tersebut, mana yang harus saya gunakan?",
       "cnSiteDesc": "Pengguna Tiongkok Daratan; CNY dan WeChat Pay.",
       "intlSiteDesc": "Pengguna internasional di luar AS; USD dan pembayaran dengan kartu.",
-      "usSiteDesc": "Pengguna AS; berbagi akun, saldo, dan pembelian internasional dengan workdeck.ai.",
+      "usSiteDesc": "Pengguna AS; berbagi akun, saldo, dan pembelian internasional dengan [[web.intl]].",
       "domainLoginNote": "Masuk melalui peramban disimpan terpisah di setiap domain internasional. Berganti domain mungkin mengharuskan Anda masuk kembali.",
       "continueSetupMainland": "Lanjutkan penyiapan di situs Tiongkok Daratan",
       "continueSetupIntl": "Lanjutkan penyiapan di situs Internasional",
@@ -1897,7 +1899,7 @@
         "openSourcePricing": "halaman harga",
         "bilingualNote": "Satu installer mencakup semua bahasa antarmuka. Setelah memasang, Anda dapat beralih bahasa melalui Pengaturan › Bahasa; antarmuka, editor dokumen, dan balasan AI semuanya akan mengikuti. Tidak ada unduhan terpisah untuk bahasa Inggris.",
         "addinTitle": "Add-in Office / WPS (opsional)",
-        "addinDesc": "Untuk menggunakan AI WorkDeck di dalam Word, Excel, atau PowerPoint, pasang add-in task pane: unduh installer, jalankan, lalu restart Office — tombol \"Buka AI WorkDeck\" akan muncul di tab Beranda. Untuk WPS Office, tidak perlu mengunduh apa pun: buka halaman instalasi satu klik, klik Instal, lalu restart WPS (Writer, Spreadsheets, dan Presentation di Windows dan Linux). Secara bawaan, add-in terhubung ke cloud resmi (masuk dengan nomor telepon atau email Anda), atau Anda dapat mengarahkannya ke aplikasi desktop lokal atau server firma Anda di pengaturan add-in.",
+        "addinDesc": "Untuk menggunakan [[brand]] di dalam Word, Excel, atau PowerPoint, pasang add-in task pane: unduh installer, jalankan, lalu restart Office — tombol \"Buka [[brand]]\" akan muncul di tab Beranda. Untuk WPS Office, tidak perlu mengunduh apa pun: buka halaman instalasi satu klik, klik Instal, lalu restart WPS (Writer, Spreadsheets, dan Presentation di Windows dan Linux). Secara bawaan, add-in terhubung ke cloud resmi (masuk dengan nomor telepon atau email Anda), atau Anda dapat mengarahkannya ke aplikasi desktop lokal atau server firma Anda di pengaturan add-in.",
         "addinMac": "Installer macOS (.dmg)",
         "addinWin": "Installer Windows (.exe)",
         "addinWps": "Instalasi satu klik WPS",
@@ -1905,8 +1907,8 @@
       },
       "login": {
         "title": "Buka aplikasi desktop dan masuk",
-        "descPhone": "Buka AI WorkDeck — layar masuk adalah hal pertama yang Anda lihat. Masuk dengan nomor telepon dan kata sandi Anda. Pengguna baru? Pilih “Belum punya kata sandi? Buat sekarang”, verifikasi nomor Anda, lalu buat kata sandi.",
-        "descEmail": "Buka AI WorkDeck — layar masuk adalah hal pertama yang Anda lihat. Masuk dengan email dan kata sandi Anda. Pengguna baru? Pilih “Belum punya kata sandi? Buat sekarang”, verifikasi email Anda, lalu buat kata sandi.",
+        "descPhone": "Buka [[brand]] — layar masuk adalah hal pertama yang Anda lihat. Masuk dengan nomor telepon dan kata sandi Anda. Pengguna baru? Pilih “Belum punya kata sandi? Buat sekarang”, verifikasi nomor Anda, lalu buat kata sandi.",
+        "descEmail": "Buka [[brand]] — layar masuk adalah hal pertama yang Anda lihat. Masuk dengan email dan kata sandi Anda. Pengguna baru? Pilih “Belum punya kata sandi? Buat sekarang”, verifikasi email Anda, lalu buat kata sandi.",
         "mockSubtitle": "Meja kerja AI untuk para profesional hukum",
         "phonePlaceholder": "Nomor telepon",
         "emailPlaceholder": "Alamat email",
@@ -1933,7 +1935,7 @@
   },
   "membership": {
     "metaTitle": "Tingkat Keanggotaan",
-    "metaDescription": "Tingkat keanggotaan AI WorkDeck mengikuti jenjang karier hukum: top-up dan penggunaan menghasilkan poin pertumbuhan yang membuka bonus kredit lebih besar serta berbagai keuntungan bagi pengacara.",
+    "metaDescription": "Tingkat keanggotaan [[brand]] mengikuti jenjang karier hukum: top-up dan penggunaan menghasilkan poin pertumbuhan yang membuka bonus kredit lebih besar serta berbagai keuntungan bagi pengacara.",
     "eyebrow": "Keanggotaan",
     "title": "Makin banyak top-up dan pemakaian, makin tinggi tingkat dan bonusnya.",
     "subtitle": "Top-up 1 {unit} = 10 poin pertumbuhan; belanja 1 {unit} = 5 poin pertumbuhan. Tujuh tingkatan, masing-masing punya lencana, dan bonus top-up naik seiring tingkat.",
@@ -1966,7 +1968,7 @@
   "communityPage": {
     "eyebrow": "Komunitas",
     "title": "Komunitas",
-    "metaDescription": "Komunitas AI WorkDeck untuk profesional hukum: blog, diskusi, dan ruang obrolan.",
+    "metaDescription": "Komunitas [[brand]] untuk profesional hukum: blog, diskusi, dan ruang obrolan.",
     "heroTitle": "Ngobrol dengan pengacara lain soal memakai AI untuk menangani perkara.",
     "heroSubtitle": "Tulisan panjang, diskusi, dan ruang obrolan, semuanya dimulai oleh praktisi.",
     "githubCta": "GitHub Discussions ↗",
@@ -2031,7 +2033,7 @@
     },
     "chat": {
       "title": "Ruang obrolan",
-      "metaDescription": "Ruang obrolan AI WorkDeck: satu ruang langsung tempat para pengacara dan pengembang legal-tech membahas drafting, plugin, dan Skill. Masuk untuk ikut berdiskusi.",
+      "metaDescription": "Ruang obrolan [[brand]]: satu ruang langsung tempat para pengacara dan pengembang legal-tech membahas drafting, plugin, dan Skill. Masuk untuk ikut berdiskusi.",
       "subtitle": "Satu ruang untuk seluruh situs. Hanya 500 pesan terakhir yang disimpan — kata-kata akan menghilang.",
       "placeholder": "Tulis sesuatu…",
       "send": "Kirim",
@@ -2074,7 +2076,7 @@
     "retake": "Ikuti lagi",
     "savedToProfile": "Tersimpan di profilmu",
     "viewProfile": "Lihat profilmu",
-    "saveCta": "Buat akun AI WorkDeck untuk menyimpan ini di profilmu",
+    "saveCta": "Buat akun [[brand]] untuk menyimpan ini di profilmu",
     "saveCtaBtn": "Daftar & simpan",
     "disclaimer": "Hanya untuk hiburan — bukan penilaian psikologis. Jawaban dinilai di browser kamu dan tidak pernah diunggah.",
     "wechatGate": {
@@ -2092,7 +2094,7 @@
     "unlockLine": "Kamu adalah orang No.{n} secara nasional yang membuka persona ini",
     "hotLine": "Paling banyak dibuka sejauh ini: ",
     "bridge": {
-      "eyebrow": "AI WorkDeck · Ruang kerja AI untuk para legal mind",
+      "eyebrow": "[[brand]] · Ruang kerja AI untuk para legal mind",
       "start": "Mulai sekarang",
       "articles": "Baca tulisannya",
       "marketplace": "Marketplace skill"
@@ -2218,7 +2220,7 @@
       "agplCan": "penelitian, penggunaan pribadi, dan self-host/distribusi ulang dengan kewajiban AGPL-3.0 (termasuk pengungkapan kode sumber yang sesuai).",
       "agplNeedLabel": "Kasus tipikal yang memerlukan lisensi komersial: ",
       "agplNeed": "menawarkan WorkDeck atau turunannya sebagai produk/SaaS closed-source; menyediakan layanan jaringan tanpa memenuhi pengungkapan interaksi jaringan AGPL; merilis plugin/kustomisasi proprietary dalam proses yang sama untuk pengiriman komersial closed-source; membutuhkan merek dagang, tanda sertifikasi, atau dukungan resmi Certified.",
-      "agplFootnote": "Daftar ini tidak lengkap; detail ada di repo legal/ (termasuk COMMERCIAL-LICENSE). Pertanyaan: hi@aiworkdeck.com.",
+      "agplFootnote": "Daftar ini tidak lengkap; detail ada di repo legal/ (termasuk COMMERCIAL-LICENSE). Pertanyaan: [[support.main]].",
       "agplLegalLink": "Lihat COMMERCIAL-LICENSE",
       "ctaSecondary": "Isi ulang dan buka"
     },
@@ -2277,16 +2279,16 @@
       "perk4": "Sepakati lisensi komersial dan kustomisasi secara terpisah",
       "ctaPrimary": "Jadwalkan demo",
       "ctaSecondary": "Email kami",
-      "demoSubject": "Jadwalkan demo AI WorkDeck untuk firma/perusahaan",
-      "consultSubject": "Tanyakan tentang AI WorkDeck Team / perusahaan",
+      "demoSubject": "Jadwalkan demo [[brand]] untuk firma/perusahaan",
+      "consultSubject": "Tanyakan tentang [[brand]] Team / perusahaan",
       "leadNote": "Email kami untuk menentukan cakupan deployment Anda dan menerima penawaran."
     },
     "commercialBrief": {
       "title": "Lisensi komersial & sertifikasi",
       "body": "Melampaui AGPL, jika Anda membutuhkan pengiriman closed-source, plugin proprieter, operasi SaaS, atau merek sertifikasi resmi, bicaralah dengan kami tentang lisensi komersial dan program Certified (jalur deployment, plugin, dan partner).",
       "disclaimer": "Halaman ini tidak memberikan merek dagang atau sertifikasi; penggunaan Certified / merek dagang memerlukan perjanjian tertulis.",
-      "cta": "Kirim email ke hi@aiworkdeck.com",
-      "mailSubject": "Tanyakan tentang lisensi komersial / Certified AI WorkDeck"
+      "cta": "Kirim email ke [[support.main]]",
+      "mailSubject": "Tanyakan tentang lisensi komersial / Certified [[brand]]"
     },
     "marketplaceAuthor": {
       "titleIntl": "Terbitkan skill dan plugin di Marketplace",
@@ -2309,15 +2311,15 @@
       },
       "agpl": {
         "q": "Apa perbedaan AGPL dengan lisensi komersial?",
-        "a": "AGPL-3.0 mengizinkan penelitian, penggunaan pribadi, serta self-host/redistribusi dengan kewajiban open-source. Contoh-contoh di atas dan pada kartu tidaklah lengkap; apakah Anda memerlukan lisensi komersial bergantung pada penerapan dan distribusi Anda, sesuai repo legal/ (termasuk COMMERCIAL-LICENSE). Pertanyaan: hi@aiworkdeck.com."
+        "a": "AGPL-3.0 mengizinkan penelitian, penggunaan pribadi, serta self-host/redistribusi dengan kewajiban open-source. Contoh-contoh di atas dan pada kartu tidaklah lengkap; apakah Anda memerlukan lisensi komersial bergantung pada penerapan dan distribusi Anda, sesuai repo legal/ (termasuk COMMERCIAL-LICENSE). Pertanyaan: [[support.main]]."
       },
       "refund": {
         "q": "Apa kebijakan pengembalian dana?",
-        "a": "Pengembalian dana mengikuti perjanjian pembelian. Untuk mengajukannya, kirim email ke hi@aiworkdeck.com."
+        "a": "Pengembalian dana mengikuti perjanjian pembelian. Untuk mengajukannya, kirim email ke [[support.main]]."
       },
       "regions": {
         "q": "Situs daratan vs internasional?",
-        "a": "Pengguna di Tiongkok daratan sebaiknya memakai aiworkdeck.com, tempat pembayaran dan faktur diurus. Pengguna lainnya dapat memakai workdeck.ai. Produknya sama di kedua situs."
+        "a": "Pengguna di Tiongkok daratan sebaiknya memakai [[web.cn]], tempat pembayaran dan faktur diurus. Pengguna lainnya dapat memakai [[web.intl]]. Produknya sama di kedua situs."
       },
       "allowance": {
         "q": "Apa perbedaan antara jatah (allowance) dan saldo dompet?",
@@ -2339,7 +2341,7 @@
       "cta": "Buka perencana penerapan"
     },
     "heroSubtitleIntro": "Aplikasi desktop sumber terbuka gratis. Personal Pro cukup {intro}/bln selama {months} bulan pertama (normal {standard}/bln) termasuk Credits, penyimpanan cloud 3GB, dan papan klip tanpa batas untuk 30 hari.",
-    "metaDescriptionIntl": "AI WorkDeck gratis dan sumber terbuka. Bayar AI sesuai pemakaian dari dompet USD, atau hosting sendiri dan gunakan model Anda sendiri. Penerapan khusus untuk firma ditawarkan secara terpisah."
+    "metaDescriptionIntl": "[[brand]] gratis dan sumber terbuka. Bayar AI sesuai pemakaian dari dompet USD, atau hosting sendiri dan gunakan model Anda sendiri. Penerapan khusus untuk firma ditawarkan secara terpisah."
   },
   "notFoundPage": {
     "code": "404",
@@ -2351,7 +2353,7 @@
   "transparencyPage": {
     "eyebrow": "Transparansi",
     "title": "Pembukaan Laporan Keuangan",
-    "metaDescription": "AI WorkDeck menerbitkan laporan keuangan dan penggunaannya setiap enam bulan: pendapatan, biaya saluran pembayaran, biaya layanan pihak ketiga, pengeluaran awal pendiri, serta ke mana surplus disumbangkan, lengkap dengan bukti, di situs web dan di GitHub.",
+    "metaDescription": "[[brand]] menerbitkan laporan keuangan dan penggunaannya setiap enam bulan: pendapatan, biaya saluran pembayaran, biaya layanan pihak ketiga, pengeluaran awal pendiri, serta ke mana surplus disumbangkan, lengkap dengan bukti, di situs web dan di GitHub.",
     "heroTitle": "Pendapatan, biaya, dan donasi, diumumkan setiap enam bulan.",
     "heroSubtitle": "Setelah dikurangi biaya kanal dan biaya pihak ketiga, sisanya pertama-tama dipakai untuk mengamortisasi server dan domain yang dibayar di muka oleh pendiri; sisa berikutnya disumbangkan ke lembaga amal nasional. Bukti asli diterbitkan di situs web dan GitHub.",
     "githubCta": "Lihat bukti di GitHub",
@@ -2462,7 +2464,7 @@
         "openSource": "Sumber terbuka · AGPLv3",
         "title": "IDE untuk advokat.",
         "tagline": "Singkirkan kerumitan. Kembali ke hukum.",
-        "lead": "Programmer sudah lama punya IDE: berkas, penyuntingan, pencarian, versi, dan AI dalam satu jendela. AI WorkDeck menghadirkan infrastruktur itu untuk advokat — tersusun per perkara, setiap jawapan bersumber, setiap perubahan tercatat.",
+        "lead": "Programmer sudah lama punya IDE: berkas, penyuntingan, pencarian, versi, dan AI dalam satu jendela. [[brand]] menghadirkan infrastruktur itu untuk advokat — tersusun per perkara, setiap jawapan bersumber, setiap perubahan tercatat.",
         "star": "Beri Star di GitHub",
         "meta": "Edisi komunitas gratis · Windows / macOS · {count} bahasa antarmuka",
         "watch": "Tonton film",
@@ -2470,8 +2472,8 @@
         "zoneCase": "Berkas perkara",
         "zoneDoc": "Dokumen",
         "zoneAi": "AI",
-        "imageAlt": "Antarmuka asli AI WorkDeck: berkas perkara di kiri, draf gugatan di tengah, asisten AI di kanan (perkara demo fiktif)",
-        "videoAria": "Film AI WorkDeck",
+        "imageAlt": "Antarmuka asli [[brand]]: berkas perkara di kiri, draf gugatan di tengah, asisten AI di kanan (perkara demo fiktif)",
+        "videoAria": "Film [[brand]]",
         "videoLoading": "Memuat video…",
         "videoError": "Video belum bisa diputar — koneksi mungkin lambat atau tautan sudah kedaluwarsa.",
         "videoRetry": "Coba lagi",
@@ -2503,7 +2505,7 @@
           "Tempel materi satu per satu",
           "Salin jawaban keluar sepotong demi sepotong"
         ],
-        "ideTitle": "AI WorkDeck",
+        "ideTitle": "[[brand]]",
         "idePoints": [
           "Konteks melekat pada perkara",
           "AI membaca berkas dan menyunting dokumen",
@@ -2518,7 +2520,7 @@
           {
             "title": "AI menyunting dokumennya langsung",
             "body": "Tak perlu lagi salin-tempel: AI membaca berkas perkara dan menulis langsung di dokumen Word yang sebenarnya. Setiap suntingan tercatat sebagai perubahan terlacak yang Anda terima atau tolak, dan setiap kesimpulan tertaut ke sumbernya.",
-            "alt": "AI WorkDeck: temuan AI atas berkas perkara di samping dokumen yang sedang direvisi"
+            "alt": "[[brand]]: temuan AI atas berkas perkara di samping dokumen yang sedang direvisi"
           },
           {
             "title": "Lapangan dan kantor, terhubung",
@@ -2640,17 +2642,17 @@
   },
   "workspacePage": {
     "metaTitle": "Ruang kerja proyek & alat sisi kiri",
-    "metaDescription": "Jelajahi berkas proyek, pencarian, redaksi, plugin, Skill, clipboard, dan favorit AI WorkDeck melalui tangkapan layar desktop yang sesungguhnya.",
+    "metaDescription": "Jelajahi berkas proyek, pencarian, redaksi, plugin, Skill, clipboard, dan favorit [[brand]] melalui tangkapan layar desktop yang sesungguhnya.",
     "backToHome": "Kembali ke beranda",
-    "eyebrow": "AI WorkDeck / SISI KIRI",
+    "eyebrow": "[[brand]] / SISI KIRI",
     "title": "Proyek Anda, selalu dalam genggaman.",
     "subtitle": "Penjelajah, ikhtisar proyek, pencarian file, penyamaran file, plugin, dan Skill. Setiap gambar adalah tangkapan layar klien asli; berkas perkara bersifat fiktif.",
     "closeLead": "Satukan sumber, editor, dan AI Anda.",
-    "closeCta": "Mulai dengan AI WorkDeck",
+    "closeCta": "Mulai dengan [[brand]]",
     "navAria": "Alat sisi kiri",
     "navNote": "Setiap gambar diambil dari aplikasi yang sebenarnya.",
     "viewCaptureAria": "Lihat tangkapan layar {label}",
-    "captureAlt": "Panel kiri AI WorkDeck sesungguhnya: {label}",
+    "captureAlt": "Panel kiri [[brand]] sesungguhnya: {label}",
     "captionDefault": "Tangkapan layar desktop · Klik untuk memperbesar",
     "captionOverview": "Detail desktop · Klik untuk memperbesar",
     "visitMarketplace": "Kunjungi Marketplace",
@@ -2754,6 +2756,7 @@
     "networkError": "Tidak dapat terhubung. Periksa jaringan Anda dan coba lagi.",
     "retry": "Coba hubungkan lagi",
     "loginHint": "Masukkan kata sandi admin untuk halaman masuk ini. Setelah masuk, Anda dapat beralih antara situs Tiongkok dan internasional.",
+    "loginHintOneSite": "Masukkan kata sandi admin.",
     "priceRange": "Harga harus antara 0.01 dan 1999 {unit}.",
     "giftRange": "Nilai harus antara 0.01 dan 10000 {unit}.",
     "conversion": "Konversi kredit AI: kredit USD = jumlah dalam {currency} / kurs / pengali margin, dibulatkan ke bawah hingga 2 desimal.",
@@ -2798,8 +2801,8 @@
   },
   "mobileAssistantPrivacy": {
     "security": "Lalu lintas jaringan memakai HTTPS dan akses produksi dibatasi pada personel yang diperlukan. Tidak ada sistem yang sepenuhnya aman; kami menangani dan memberitahukan insiden data pribadi sesuai hukum yang berlaku.",
-    "mobileTitle": "Kebijakan Privasi Seluler AI WorkDeck",
-    "mobileIntro": "Pemberitahuan ini menjelaskan cara {operator} memproses data pribadi di AI WorkDeck untuk iOS, Android, HarmonyOS dan program mini WeChat: akun, pengambilan media, berkas proyek, transfer cloud dan AI opsional. Berkas dikirim ke proyek pilihan Anda; penyimpanan lokal desktop tidak berarti berkas seluler tidak pernah diunggah.",
+    "mobileTitle": "Kebijakan Privasi Seluler [[brand]]",
+    "mobileIntro": "Pemberitahuan ini menjelaskan cara {operator} memproses data pribadi di [[brand]] untuk iOS, Android, HarmonyOS dan program mini WeChat: akun, pengambilan media, berkas proyek, transfer cloud dan AI opsional. Berkas dikirim ke proyek pilihan Anda; penyimpanan lokal desktop tidak berarti berkas seluler tidak pernah diunggah.",
     "platformDifferences": "Rincian izin perangkat dan catatan lokal di bawah berlaku untuk Android. iOS dan HarmonyOS juga dapat menyimpan koordinat pengambilan yang diizinkan secara lokal; formulir unggah tidak mengirim koordinat atau manifes secara terpisah, tetapi media asli dapat menyimpan metadata lokasinya sendiri. Program mini WeChat tidak memanggil API lokasi. Salinan album sistem aktif secara default di iOS dan nonaktif di HarmonyOS dan WeChat, sesuai pengaturan tiap aplikasi. Rekaman latar iOS memakai audio sistem dan Aktivitas Langsung, bukan notifikasi persisten Android. Kalender pribadi dan pengingat klien ini tidak membaca atau menulis kalender sistem.",
     "androidPermissionsTitle": "3. Izin Android dan aktivitas latar",
     "androidRecordsLabel": "Catatan pengambilan lokal Android",
@@ -2812,7 +2815,7 @@
     "processing": "Asisten memerlukan langganan aktif, izin pencadangan cloud, dan persetujuan terpisah. Pertanyaan, riwayat yang diperlukan, ringkasan proyek berizin, dan teks sumber yang diperlukan diteruskan melalui cloud kami ke {provider} dan penyedia inferensi. Kueri pencarian yang diperlukan dapat dikirim ke Qichacha atau PKULaw.",
     "retention": "Ringkasan, pertanyaan, jawaban, dan referensi sumber disimpan di akun cloud Anda. Menonaktifkan asisten menghapus ringkasan dan percakapannya, bukan berkas asli. Percakapan baru tidak menghapus catatan lama. Penghapusan juga dapat diminta melalui saluran penghapusan akun dan data pada halaman ini.",
     "report": "Laporan konten berisi teks yang Anda kirim secara sukarela serta catatan akun, platform, percakapan, dan penanganan yang diperlukan. Laporan mendukung pemeriksaan dan dapat diproses oleh layanan AI yang dikonfigurasi jika triase otomatis diaktifkan. Fitur ini tidak otomatis melampirkan percakapan lengkap, berkas proyek, atau log runtime.",
-    "relayInbox": "**Kotak masuk instruksi tetap di ponsel (relai langsung hanya di memori, tanpa penyimpanan cloud).** Saat Anda melihat atau menindaklanjuti entri instruksi tetap dari ponsel, permintaan diteruskan di memori melalui backend cloud add-in kami yang sudah ada (addin.aiworkdeck.com / addin.workdeck.ai) ke desktop Anda yang sedang online, yang mengembalikan ringkasan laporan dan menerapkan keputusan Anda secara lokal; tidak ada yang disimpan di basis data cloud, di disk, atau di log.",
+    "relayInbox": "**Kotak masuk instruksi tetap di ponsel (relai langsung hanya di memori, tanpa penyimpanan cloud).** Saat Anda melihat atau menindaklanjuti entri instruksi tetap dari ponsel, permintaan diteruskan di memori melalui backend cloud add-in kami yang sudah ada ([[web.backends]]) ke desktop Anda yang sedang online, yang mengembalikan ringkasan laporan dan menerapkan keputusan Anda secara lokal; tidak ada yang disimpan di basis data cloud, di disk, atau di log.",
     "relayAssistants": "**Berbicara dengan asisten dan melihat instruksi tetap dari ponsel (relai langsung, tanpa penyimpanan cloud).** Saat Anda melihat asisten dan status instruksi tetap di ponsel, atau mengobrol dengan asisten, apa yang Anda ucapkan, jawaban asisten, serta nama, isi, nama perkara, kemajuan, dan biaya asisten dan instruksi tetap, beserta nama berkas yang sedang dikerjakan, diteruskan secara langsung melalui cloud kami antara ponsel Anda dan komputer Anda yang sedang online. Percakapan diproses oleh komputer Anda dan disimpan di sana; cloud hanya meneruskannya di memori dan tidak menuliskannya ke basis data, tidak menyimpannya di disk, serta tidak mencatat isinya. Saat komputer Anda offline, ponsel Anda hanya menampilkan bahwa komputer sedang offline.",
     "assistantContext": "Profil dan memori asisten hanya disimpan di komputer Anda. Saat Anda mengobrol dengan asisten tersebut, atau saat asisten menjalankan instruksi tetap, keduanya dikirim sebagai konteks ke model AI yang Anda pilih."
   },
@@ -2828,13 +2831,13 @@
     "next": "Berikutnya",
     "moreInSeries": "Lainnya di {series}",
     "metaTitle": "Panduan video",
-    "metaDescription": "Panduan video AI WorkDeck dua menit dengan antarmuka asli dan perkara fiktif: memulai, litigasi, kerja tim, dan ekstensi.",
+    "metaDescription": "Panduan video [[brand]] dua menit dengan antarmuka asli dan perkara fiktif: memulai, litigasi, kerja tim, dan ekstensi.",
     "eyebrow": "Panduan video",
     "title": "Dua menit, satu tugas.",
     "lead": "Setiap episode menjawab satu pertanyaan konkret. Rekaman diambil dari aplikasi asli yang terpasang; semua perkara, orang, dan perusahaan bersifat fiktif.",
     "langNote": "Saat ini panduan dinarasikan dan diberi subtitel dalam bahasa Mandarin.",
     "promoTitle": "Film",
-    "promoBody": "Apa itu AI WorkDeck, dalam dua menit.",
+    "promoBody": "Apa itu [[brand]], dalam dua menit.",
     "play": "Putar",
     "episodeCount": "{count} episode",
     "series": {
@@ -2882,8 +2885,8 @@
   "companyEntity": {
     "about": {
       "eyebrow": "Tentang",
-      "title": "Perusahaan pengelola AI WorkDeck",
-      "intro": "AI WorkDeck adalah ruang kerja AI sumber terbuka yang dioperasikan oleh {company}.",
+      "title": "Perusahaan pengelola [[brand]]",
+      "intro": "[[brand]] adalah ruang kerja AI sumber terbuka yang dioperasikan oleh {company}.",
       "companyTitle": "Informasi perusahaan",
       "labels": {
         "nameEn": "Nama bahasa Inggris",
@@ -2910,11 +2913,11 @@
     "mobileHostingIntl": "Server dan penyimpanan objek layanan internasional berada di Singapura."
   },
   "contributorsPage": {
-    "metaTitle": "Kontributor | AI WorkDeck",
-    "metaDescription": "Menghargai semua orang yang membangun AI WorkDeck melalui kode, Skill, dan plugin.",
+    "metaTitle": "Kontributor | [[brand]]",
+    "metaDescription": "Menghargai semua orang yang membangun [[brand]] melalui kode, Skill, dan plugin.",
     "eyebrow": "Komunitas · Kontributor",
     "title": "Setiap kontribusi layak memiliki nama",
-    "intro": "AI WorkDeck dibangun oleh pengelola dan komunitas. Kenali pengguna GitHub dengan kontribusi kode yang telah digabungkan serta penulis yang menerbitkan Skill atau plugin di situs ini.",
+    "intro": "[[brand]] dibangun oleh pengelola dan komunitas. Kenali pengguna GitHub dengan kontribusi kode yang telah digabungkan serta penulis yang menerbitkan Skill atau plugin di situs ini.",
     "codeTitle": "Kontributor kode",
     "codeIntro": "Saat pull request Anda digabungkan ke repositori utama, nama pengguna GitHub Anda akan muncul di sini.",
     "mergedContributions": "{count} commit",

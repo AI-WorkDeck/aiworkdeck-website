@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Fetched and generated (npm run brand):
+    ".brand-kit/**",
   ]),
 ]);
 
