@@ -108,7 +108,10 @@ AWD_BRAND_DIR=/path/to/your-brand UPDATE_SIGNING_KEY="$(cat update.pem)" \
   node desktop/scripts/make-update-feed.mjs build-results 0.98.0-yourbrand.1 feed --first
 ```
 
-Leave out `--first` from the second release on. Copy the folder to the server, the lists last, and keep the older files. In the folder `feed`:
+`build-results` holds everything that the builds of both platforms wrote, also `build-mac-arm64.json` and
+`build-win-x64.json`; both builds must come from the same commit, brand and version. If the command refuses a change that
+an installed app cannot take over, such as new colours of the desktop window, raise the second number of the version. Leave
+out `--first` from the second release on. Copy the folder to the server, the lists last, and keep the older files. In the folder `feed`:
 
 ```bash
 mkdir -p /srv/desktop-updates/assets /srv/desktop-updates/installers
