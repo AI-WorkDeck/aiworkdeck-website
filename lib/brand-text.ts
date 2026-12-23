@@ -30,6 +30,12 @@ export function brandText(text: string, lang: string): string {
 /** A text that names a site the brand does not have would read "the international site ()". */
 const namesMissingSite = (text: string): boolean =>
   [...text.matchAll(/\[\[(web\.(?:cn|intl|us))\]\]/g)].some(([, key]) => !tokenValue(key, 'en'));
+/** One text in every language: { zh, en, ... }. */
+const isText = (value: unknown): value is Record<string, string> =>
+  value !== null && typeof value === 'object' && 'zh' in value && 'en' in value && Object.values(value).every(v => typeof v === 'string');
+/** An entry of a list that is such a text, in one language or in all. */
+const leftOut = (entry: unknown): boolean =>
+  typeof entry === 'string' ? namesMissingSite(entry) : isText(entry) && Object.values(entry).some(namesMissingSite);
 
 /**
  * The same for every string in nested objects and arrays. In a map by language ({ zh, en, ... }) each entry uses its
@@ -37,7 +43,7 @@ const namesMissingSite = (text: string): boolean =>
  */
 export function brandTexts<T>(value: T, lang: string): T {
   if (typeof value === 'string') return brandText(value, lang) as T;
-  if (Array.isArray(value)) return value.filter(v => !(typeof v === 'string' && namesMissingSite(v))).map(v => brandTexts(v, lang)) as T;
+  if (Array.isArray(value)) return value.filter(v => !leftOut(v)).map(v => brandTexts(v, lang)) as T;
   if (value !== null && typeof value === 'object') {
     const languages = 'zh' in value && 'en' in value ? own : {};
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, brandTexts(v, k in languages ? k : lang)])) as T;

@@ -25,6 +25,7 @@ const broken = (text: string) => BROKEN.some(([re]) => re.test(text));
 for (const text of ['the international site ().', '国际站（）与美国站（）共用', 'international (example.test and ).', 'Everyone else uses , or  in the US.', '使用 [[brand]] 时']) assert.ok(broken(text), text);
 for (const text of ['call awd.ui.openWorkspace() first', 'opens .txt and .md files', 'conditions and, where enabled, records', 'proceed collectively.  If you', 'PowerPoint (or their WPS equivalents)']) assert.ok(!broken(text), text);
 let failed = 0; let read = 0;
+const links = new Map<string, string>(); // address without language: the first page that links to it
 for (const lang of langs.length ? langs : generated.locales.filter(l => l === 'zh' || l === 'en')) {
   for (const page of PAGES) {
     const url = `${base}/${lang}${page}`;
@@ -35,7 +36,9 @@ for (const lang of langs.length ? langs : generated.locales.filter(l => l === 'z
     }
     if (!res.ok) { failed += 1; console.error(`FAIL  ${lang}${page}: HTTP ${res.status}`); continue; }
     read += 1;
-    const html = (await res.text()).replace(/<(script|style|pre|code)\b[\s\S]*?<\/\1\s*>/gi, '\n');
+    const source = await res.text();
+    for (const [, href] of source.matchAll(/<a\b[^>]*?\shref="(\/(?!\/|web\/|api\/)[^"?#]*)/g)) if (!links.has(href)) links.set(href, `${lang}${page}`);
+    const html = source.replace(/<(script|style|pre|code)\b[\s\S]*?<\/\1\s*>/gi, '\n');
     // One text node at a time: a gap between two elements is layout, not a broken sentence.
     for (const node of html.split(/<[^>]*>/)) {
       const text = node.replace(/&#x27;|&quot;/g, "'").replace(/&amp;/g, '&').replace(/\s*\n\s*/g, ' ').trim();
@@ -43,5 +46,11 @@ for (const lang of langs.length ? langs : generated.locales.filter(l => l === 'z
     }
   }
 }
-console.log(`${read} pages read, ${failed} problem(s)`);
+// Links inside the site lead to pages that exist.
+for (const [href, from] of links) {
+  const res = await fetch(base + href, { redirect: 'follow' });
+  await res.arrayBuffer();
+  if (!res.ok) { failed += 1; console.error(`FAIL  ${from}: links to ${href}: HTTP ${res.status}`); }
+}
+console.log(`${read} pages read, ${links.size} links followed, ${failed} problem(s)`);
 process.exit(failed ? 1 : 0);

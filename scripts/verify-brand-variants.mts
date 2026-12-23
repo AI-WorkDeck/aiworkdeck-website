@@ -117,6 +117,22 @@ const CASES: Record<string, Case> = {
   'marketing pages without a source address': { base: 'onesite', site: 'cn', change: b => { marketing(b); b.features.openSourceCards = true; delete b.source; }, check: () => sourceLinks('') },
   'marketing pages without the open source cards': { base: 'onesite', site: 'cn', change: b => { marketing(b); b.features.openSourceCards = false; b.source = { url: 'https://github.com/solo/desk' }; }, check: () => sourceLinks('https://github.com/solo/desk') },
 
+  'one site, our marketing pages, no open source cards': { base: 'onesite', site: 'cn', change: marketing, check: allPages },
+  'first copy of the desktop files': { base: 'onesite', site: 'cn', check() {
+    // The copy commands of the guide, into a folder that does not exist yet; its parent, /srv, always does.
+    const work = fs.mkdtempSync(path.join(os.tmpdir(), 'brand-feed-')); fs.mkdirSync(path.join(work, 'server'));
+    for (const f of ['manifest.json', 'manifest.json.sig', 'assets/patch.tar.gz', 'installers/latest.json', 'installers/Desk.dmg']) {
+      fs.mkdirSync(path.dirname(path.join(work, 'feed', f)), { recursive: true }); fs.writeFileSync(path.join(work, 'feed', f), f);
+    }
+    const guide = fs.readFileSync(path.join(ROOT, 'docs/self-hosting.md'), 'utf8');
+    const commands = [...guide.matchAll(/```bash\n([\s\S]*?)```/g)].map(m => m[1]).find(b => b.includes('cp -R assets'))!;
+    const tree = (dir: string) => (fs.readdirSync(dir, { recursive: true, withFileTypes: true }) as fs.Dirent[]).filter(f => f.isFile()).map(f => path.relative(dir, path.join(f.parentPath, f.name))).sort();
+    for (const time of ['first', 'second']) {
+      const r = spawnSync('bash', ['-euo', 'pipefail', '-c', commands.replaceAll('/srv/desktop-updates', path.join(work, 'server/desktop-updates'))], { cwd: path.join(work, 'feed'), encoding: 'utf8' });
+      assert.equal(r.status, 0, r.stderr);
+      assert.deepEqual(tree(path.join(work, 'server/desktop-updates')), tree(path.join(work, 'feed')), `${time} copy`);
+    }
+  } },
   'second line under the name': { base: 'acme', site: 'cn', check: async () => {
     assert.match(await header('zh'), /虚构的测试品牌/); assert.doesNotMatch(await header('en'), /虚构的测试品牌/);
   } },
@@ -241,6 +257,44 @@ async function sourceLinks(repo: string) {
   }
 }
 
+/** Serves the real pages from their modules and runs the page check of the guide on them, links included. */
+async function allPages() {
+  const { prerender } = await import('react-dom/static');
+  const { NextRequest } = await import('next/server');
+  const { middleware } = await import('@/middleware');
+  process.chdir(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-pages-')));
+  globalThis.fetch = (async () => new Response('', { status: 404 })) as typeof fetch;
+  /** The page module for an address, by the folders under app/[lang]. */
+  const find = (rest: string[], dir = path.join(ROOT, 'app/[lang]'), params: Json = {}): { file: string; params: Json } | null => {
+    if (!rest.length) return fs.existsSync(path.join(dir, 'page.tsx')) ? { file: path.join(dir, 'page.tsx'), params } : null;
+    const [first, ...more] = rest;
+    if (fs.existsSync(path.join(dir, first))) return find(more, path.join(dir, first), params);
+    const slot = fs.readdirSync(dir).find(d => /^\[\w+\]$/.test(d));
+    return slot ? find(more, path.join(dir, slot), { ...params, [slot.slice(1, -1)]: decodeURIComponent(first) }) : null;
+  };
+  const server = http.createServer((req, res) => {
+    void (async () => {
+      const { pathname } = new URL(req.url!, 'http://x');
+      if (path.extname(pathname) && fs.existsSync(path.join(ROOT, 'public', pathname))) { res.end(); return; }
+      const [, lang, ...rest] = pathname.split('/');
+      const page = middleware(new NextRequest(`https://www.solodesk.example${pathname}`))?.headers.get('x-middleware-rewrite') ? null : find(rest);
+      if (!page) { res.statusCode = 404; res.end(); return; }
+      const { default: Page } = await import(page.file);
+      // The page's own function first: it says notFound() or redirect() by throwing.
+      const { prelude } = await prerender(await Page({ params: Promise.resolve({ lang, ...page.params }), searchParams: Promise.resolve({}) }));
+      res.end(await new Response(prelude).text());
+    })().catch((e: Error) => { res.statusCode = e.message === 'notFound' ? 404 : e.message.startsWith('redirect ') ? 200 : 500; if (res.statusCode === 500) console.error(`Error: ${req.url}: ${e.message}`); res.end(); });
+  });
+  await new Promise<void>(done => server.listen(0, '127.0.0.1', done));
+  const { spawn } = await import('node:child_process');
+  const child = spawn(path.join(ROOT, 'node_modules/.bin/tsx'), ['--tsconfig', path.join(ROOT, 'tsconfig.json'), path.join(ROOT, 'scripts/verify-brand-pages.mts'), `http://127.0.0.1:${(server.address() as Json).port}`], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+  let out = '';
+  for (const s of [child.stdout, child.stderr]) s.on('data', d => { out += d; });
+  const code = await new Promise(done => child.on('exit', done));
+  server.close();
+  assert.equal(code, 0, out.split('\n').filter(l => /FAIL|problem/.test(l)).slice(0, 12).join('\n'));
+}
+
 async function header(lang: 'zh' | 'en') {
   const { renderToStaticMarkup, createElement } = await react();
   const { getDictionary } = await import('@/get-dictionary');
@@ -298,7 +352,7 @@ try {
     if (c.change) fs.writeFileSync(file, JSON.stringify(brand, null, 2));
     const extra = env({ AWD_BRAND_DIR: dir, NEXT_PUBLIC_AWD_SITE: c.site });
     const run = (cmd: string, args: string[], e = extra) => { const r = spawnSync(cmd, args, { cwd: ROOT, env: e, encoding: 'utf8' }); return { ok: r.status === 0, text: r.stdout + r.stderr }; };
-    const fail = (text: string) => { failed.push(name); console.error(`FAIL  ${name}\n${text.split('\n').filter(l => /Error|error|expected|actual|^[+-] /.test(l)).slice(0, 8).join('\n').slice(0, 1200)}`); };
+    const fail = (text: string) => { failed.push(name); console.error(`FAIL  ${name}\n${text.split('\n').filter(l => /Error|error|expected|actual|FAIL|^[+-] /.test(l)).slice(0, 14).join('\n').slice(0, 2400)}`); };
     const valid = run(process.execPath, [path.join(KIT, 'tools/validate.mjs'), '--release', dir]);
     if (valid.ok === !!c.refused) { fail(`Error: the validator ${valid.ok ? 'accepts' : 'refuses'} this brand\n${valid.text}`); continue; }
     const made = run(process.execPath, ['scripts/brand.mjs']);

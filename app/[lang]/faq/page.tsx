@@ -5,6 +5,7 @@ import { Locale, toBaseLocale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import { PageHero } from '@/components/layout/PageHero';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { isOffered } from '@/lib/features';
 import { faqPageJsonLd, REPO_URL } from '@/lib/structured-data';
 import { pageAlternates } from '@/lib/page-metadata';
 import { siteConfig, SITE_ID } from '@/lib/site-config';
@@ -55,7 +56,7 @@ function pricingFaqItems(t: PricingDict, lang: Locale): FaqEntry[] {
         { id: 'topup', q: f.topup.q, a: siteConfig.paymentChannel === 'stripe' ? f.topup.aStripe : f.topup.aWxpay },
         { id: 'negotiate', ...f.negotiate },
         { id: 'self-build', ...f.selfHost },
-        { id: 'accounts', q: f.transparency.q, a: f.transparency.a, linkLabel: f.transparency.linkLabel, href: `/${lang}/transparency` },
+        ...(isOffered('/transparency') ? [{ id: 'accounts', q: f.transparency.q, a: f.transparency.a, linkLabel: f.transparency.linkLabel, href: `/${lang}/transparency` }] : []),
         {
             id: 'vendor-prices',
             q: f.vendors.q,
@@ -123,7 +124,7 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: Loca
                                 </p>
                             </div>
                         )}
-                        <p><Link href={`/${lang}/transparency`} className={answerLink}>{pricing.why.transparencyLine}<ArrowUpRight aria-hidden="true" className="h-4 w-4" /></Link></p>
+                        {isOffered('/transparency') && <p><Link href={`/${lang}/transparency`} className={answerLink}>{pricing.why.transparencyLine}<ArrowUpRight aria-hidden="true" className="h-4 w-4" /></Link></p>}
                     </>
                 ),
             };
