@@ -232,8 +232,13 @@ export function siteDomain(id: SiteId): string {
   return hostOf(mailLinkOrigin(id)).replace(/^www\./, '');
 }
 
-/** The site that carries the installers, videos and app packages, and the CDN in front of them. */
-const DOWNLOAD_SITE = [brandSite('cn'), brandSite('intl')].find(s => s?.hosts.downloads) ?? brandSite(SITE_ID)!;
+/**
+ * The site that carries the installers, videos and app packages, and the CDN in front of them: this site if it has
+ * hosts.downloads, else the other one, whose files are then shared. Without either there is nothing to download.
+ */
+const SHARED_DOWNLOADS = [brandSite(SITE_ID), brandSite(SITE_ID === 'cn' ? 'intl' : 'cn')].find(s => s?.hosts.downloads);
+export const HAS_DOWNLOADS = !!SHARED_DOWNLOADS;
+const DOWNLOAD_SITE = SHARED_DOWNLOADS ?? brandSite(SITE_ID)!;
 export const DOWNLOADS_META_ORIGIN = DOWNLOAD_SITE.web.origin;
 export const DOWNLOADS_ORIGIN = DOWNLOAD_SITE.hosts.downloads ?? DOWNLOAD_SITE.web.origin;
 

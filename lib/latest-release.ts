@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { RELEASES_REPO } from './brand';
-import { DOWNLOADS_META_ORIGIN, DOWNLOADS_ORIGIN, SITE_ID } from './site-config';
+import { DOWNLOADS_META_ORIGIN, DOWNLOADS_ORIGIN, HAS_DOWNLOADS, SITE_ID } from './site-config';
 
 /**
  * 最新桌面端安装包解析。
@@ -107,6 +107,7 @@ async function fromGithub(): Promise<LatestRelease | null> {
 }
 
 async function fromMirror(): Promise<LatestRelease | null> {
+    if (!HAS_DOWNLOADS) return null;
     try {
         const res = await fetch(`${MIRROR_META_BASE}/latest.json`, {
             signal: AbortSignal.timeout(4000),
