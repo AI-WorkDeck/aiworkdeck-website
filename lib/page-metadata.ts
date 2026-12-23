@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { i18n, LOCALE_META, type Locale } from '@/i18n-config';
-import { siteConfig, siteConfigOf } from '@/lib/site-config';
+import { offeredBase, siteConfig, siteConfigOf } from '@/lib/site-config';
 
 /**
  * 页面级 canonical 与 hreflang。
@@ -63,7 +63,7 @@ export function pageAlternates(
             const origin = locale === 'zh' ? siteConfigOf('cn').origin : siteConfigOf('intl').origin;
             languages[LOCALE_META[locale].bcp47] = `${origin}/${locale}${path}`;
         }
-        languages['x-default'] = `${siteConfigOf('intl').origin}/en${path}`;
+        languages['x-default'] = `${siteConfigOf('intl').origin}/${offeredBase('en')}${path}`;
     } else {
         // 只在本站内互指：所有 20 个语种 URL 确实是同一份内容的语种版本
         for (const locale of i18n.locales) {

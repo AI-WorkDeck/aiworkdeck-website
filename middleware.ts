@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 import {
     extractGeoCountry,
     i18n,
+    isLocaleNotOffered,
     LANG_COOKIE,
     matchCountryToLocale,
     matchLanguageTagToLocale,
@@ -180,6 +181,12 @@ export function middleware(request: NextRequest) {
             const url = request.nextUrl.clone();
             url.pathname = `/${alias}${rest.length ? `/${rest.join('/')}` : ''}`;
             return NextResponse.redirect(url, 308);
+        }
+        // Old or foreign links to a language the brand does not offer. Not permanent: it may offer it later.
+        if (isLocaleNotOffered(first)) {
+            const url = request.nextUrl.clone();
+            url.pathname = `/${[resolveRequestLocale(request), ...rest].join('/')}`;
+            return NextResponse.redirect(url);
         }
     }
 

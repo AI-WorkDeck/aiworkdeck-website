@@ -70,7 +70,7 @@ export interface SiteConfig {
   id: SiteId;
   host: string;
   origin: string;
-  /** 默认落地语言。**locales 数组两站都保持 ['en','zh'] 不变**，见 i18n-config.ts。 */
+  /** 默认落地语言；品牌不提供该语言时是另一种。**locales 数组两站都保持 ['en','zh'] 不变**，见 i18n-config.ts。 */
   defaultLocale: 'zh' | 'en';
   /** ISO 4217。`amountCents` 与 `priceCents` 一律是本币种的最小单位。 */
   currency: 'CNY' | 'USD';
@@ -104,6 +104,9 @@ export interface SiteConfig {
 }
 
 const { company } = brand;
+
+/** Chinese or English for a text or link that exists in these two: the wanted one, or the other if the brand does not offer it. */
+export const offeredBase = (wanted: 'zh' | 'en'): 'zh' | 'en' => (brand.locales.includes(wanted) ? wanted : wanted === 'zh' ? 'en' : 'zh');
 const hostOf = (origin: string) => origin.replace(/^https:\/\//, '');
 const brandSite = (id: SiteId): BrandSite | undefined => (brand.sites[id]?.enabled ? brand.sites[id] : undefined);
 
@@ -159,6 +162,7 @@ function buildSite(id: SiteId): SiteConfig | undefined {
     host: hostOf(site.web.origin),
     origin: site.web.origin,
     ...SITE_RULES[id],
+    defaultLocale: offeredBase(SITE_RULES[id].defaultLocale),
     // 《互联网信息服务管理办法》第十二条：境内服务器面向公众提供服务必须在首页底部标明。
     // 境外站点（.ai 不可备案）的品牌目录里没有备案号，页脚就不渲染。
     icpFiling: site.filing?.icp ?? '',

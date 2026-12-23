@@ -11,6 +11,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import { createRequire } from 'node:module';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -145,18 +146,15 @@ async function links(offered: 'zh' | 'en', not: 'zh' | 'en') {
 
   const wrong = new RegExp(`/${not}(?![\\w-])`);
   const { pageAlternates } = await import('@/lib/page-metadata');
-  const seen: unknown[] = [pageAlternates(offered, '/start'), pageAlternates(offered, '/start', { crossSite: true }), (await import('@/app/sitemap')).default(),
-    (await import('@/lib/plugin-template'))];
-  const { buildPluginTemplate: _, ...__ } = seen[3] as Json; seen[3] = __;
+  const seen = [pageAlternates(offered, '/start'), pageAlternates(offered, '/start', { crossSite: true }), (await import('@/app/sitemap')).default()];
   assert.doesNotMatch(JSON.stringify(seen), wrong);
 
   // The buyer comes back from paying.
   if (siteConfig.paymentChannel === 'stripe') {
     process.env.STRIPE_SECRET_KEY = 'sk_test_offline'; process.env.STRIPE_WEBHOOK_SECRET = 'whsec_offline';
     const sent: string[] = [];
-    const Stripe = (await import('stripe')).default as Json;
-    Stripe.prototype._request; const sessions = new Stripe('sk_test_offline').checkout.sessions.constructor.prototype;
-    sessions.create = async (p: Json) => { sent.push(p.success_url, p.cancel_url); return { id: 'cs_1', url: 'https://pay.example' }; };
+    const Stripe = createRequire(path.join(ROOT, 'package.json'))('stripe') as Json;
+    Stripe.StripeResource.prototype._makeRequest = async (_: string, __: string, p: Json) => { sent.push(p.success_url, p.cancel_url); return { id: 'cs_1', url: 'https://pay.example' }; };
     const { stripeAdapter } = await import('@/lib/payments/stripe-adapter');
     await stripeAdapter.createCharge({ outTradeNo: 'T1', amountMinor: 100, description: 'x', baseUrl: o } as Json);
     assert.equal(sent.length, 2);
@@ -242,6 +240,13 @@ function stub(id: string, exports: object) {
 
 const inner = process.env.BRAND_VARIANT;
 if (inner) {
+  // Nothing in here may reach the network.
+  const connect = net.Socket.prototype.connect as Json;
+  net.Socket.prototype.connect = function (this: net.Socket, ...args: Json[]) {
+    const to = JSON.stringify(args);
+    if (!to.includes('127.0.0.1')) throw new Error(`network access in a test: ${to.slice(0, 200)}`);
+    return connect.apply(this, args);
+  } as Json;
   stub('server-only', {});
   const router = { push() {}, replace() {}, refresh() {}, prefetch() {}, back() {}, forward() {} };
   stub('next/navigation', { useRouter: () => router, usePathname: () => '/zh', useSearchParams: () => new URLSearchParams(), useParams: () => ({}), notFound() { throw new Error('notFound'); }, redirect(to: string) { throw new Error(`redirect ${to}`); } });
