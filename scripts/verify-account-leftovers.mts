@@ -166,6 +166,11 @@ const createTeam = (p: Person) => {
 createTeam(owner);
 db.prepare("INSERT INTO team_invite(id,teamId,phone,role,createdBy,createdAt,expiresAt) VALUES('to-author','t',?,'MEMBER','someone',?,?)").run(author.phone, now, now);
 
+// 别人买了这位作者的作品：订单上记着建单时的条款，里面有作者编号（lib/order-terms.ts）
+for (const p of [author, oldAuthor, active]) db.prepare("INSERT INTO orders(id,outTradeNo,kind,userId,amountCents,currency,description,channel,status,createdAt,terms) VALUES(?,?,'purchase','some-buyer',100,?,'S','wechat','pending',?,?)")
+    .run(`sold-${p.tag}`, `sold-${p.tag}`, SITE === 'intl' ? 'USD' : 'CNY', now, JSON.stringify({ brand: 'aiworkdeck', site: SITE, product: 'skill', authorId: p.id, authorPercent: 70 }));
+const soldTerms = (p: Person) => JSON.parse((db.prepare('SELECT terms FROM orders WHERE id=?').get(`sold-${p.tag}`) as { terms: string }).terms);
+
 const rows = (t: string, col: string, id: string) => (db.prepare(`SELECT COUNT(*) n FROM ${t} WHERE "${col}"=?`).get(id) as { n: number }).n;
 /** 仍挂着原账户编号的 表.列。 */
 const stillLinked = (id: string) => tables.flatMap(t => accountColumns(t).filter(c => rows(t, c, id) > 0).map(c => `${t}.${c}`)).sort();
@@ -206,6 +211,10 @@ assert.ok('deletedAt' in await deleteAccount(author.id));
 const linked = stillLinked(author.id);
 assert.deepEqual(linked, KEPT, `注销后只应剩公开内容与通知行，实际：${linked.join(', ')}`);
 ok('有订单账户：每张带账户编号的表都已处理');
+assert.deepEqual(placesWith(author.id).filter(t => !/\.json/.test(t) && !KEPT.some(k => k.startsWith(`${t}.`))), [], '编号也不能留在别的列的内容里');
+assert.deepEqual(soldTerms(author), { brand: 'aiworkdeck', site: SITE, product: 'skill', authorId: tombstoneUserId(author.id), authorPercent: 70 });
+assert.equal(soldTerms(active).authorId, active.id);
+ok('别人订单的条款里，作者编号换成占位编号，其余不变');
 const tomb = tombstoneUserId(author.id);
 assert.equal(money([tomb]), moneyBefore);
 ok('财务行保留：行数、金额、日期、单号一字不差，只换掉账户编号');
@@ -399,6 +408,7 @@ assert.deepEqual(stillLinked(oldPlain.id), []);
 assert.deepEqual(stillLinked(oldAuthor.id), KEPT.filter(c => c !== 'sign_in_change.userId'));
 assert.equal(money([oldAuthor.id, tombstoneUserId(oldAuthor.id)]), oldMoney);
 assert.equal((await signUp('pastwriter-handle')).error, 'username_taken');
+assert.equal(soldTerms(oldAuthor).authorId, tombstoneUserId(oldAuthor.id));
 for (const text of ['pastwriter-handle', 'pastquiet-handle', 'pastwriter-realname', 'pastwriter-jobtitle', 'pastwriter-org', 'pastquiet-realname']) assert.deepEqual(placesWith(text), [], text);
 assert.equal(sandboxRows(oldAuthor.id), 0);
 assert.equal(wholeState(active.id), activeBefore);

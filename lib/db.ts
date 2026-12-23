@@ -2023,6 +2023,17 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
     },
   },
   {
+    // What was sold, written down when the order or the App Store subscription is made (lib/order-terms.ts). JSON;
+    // NULL = from before this column. Additive: older code ignores these columns.
+    version: 65,
+    up(d) {
+      for (const [table, column] of [['orders', 'terms'], ['appstore_subscription_account', 'offers'], ['appstore_subscription', 'terms']]) {
+        const cols = (d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map(c => c.name);
+        if (!cols.includes(column)) d.exec(`ALTER TABLE ${table} ADD COLUMN ${column} TEXT`);
+      }
+    },
+  },
+  {
     // Closing an account. 65-71 and 73 are used by other changes.
     version: 72,
     up: d => d.exec(`
@@ -2059,14 +2070,16 @@ export function migrate(d: Database.Database, migrations = MIGRATIONS) {
   const applied = new Set((d.prepare('SELECT version FROM schema_version').all() as { version: number }[]).map(r => r.version));
   for (const m of [...migrations].sort((a, b) => a.version - b.version)) {
     if (applied.has(m.version)) continue;
+    // Another process may be migrating the same file: wait for its write lock, then look again. One of them runs it.
     const run = d.transaction(() => {
+      if (d.prepare('SELECT 1 FROM schema_version WHERE version = ?').get(m.version)) return;
       m.up(d);
       d.prepare('INSERT INTO schema_version (version, appliedAt) VALUES (?, ?)').run(
         m.version,
         new Date().toISOString()
       );
     });
-    run();
+    run.immediate();
   }
 }
 
@@ -2076,13 +2089,19 @@ export function getDb(): Database.Database {
   if (!fs.existsSync(dataDir)) {
     fs.mkdirSync(dataDir, { recursive: true });
   }
-  const d = new Database(DB_FILE);
+  db = openDb(DB_FILE);
+  return db;
+}
+
+/** Opens and migrates a database file. Exported for scripts/verify-migrate-gaps.mts. */
+export function openDb(file: string): Database.Database {
+  const d = new Database(file);
+  d.pragma('busy_timeout = 60000'); // a migration of another process may take longer than ordinary writes
   d.pragma('journal_mode = WAL');
   d.pragma('foreign_keys = ON');
-  d.pragma('busy_timeout = 5000');
   migrate(d);
-  db = d;
-  return db;
+  d.pragma('busy_timeout = 5000');
+  return d;
 }
 
 /**

@@ -46,6 +46,8 @@ export interface CreateChargeInput {
 export type CreateChargeResult =
   | { channel: 'wxpay'; present: 'qrcode'; codeUrl: string; qrCode: string }
   | { channel: 'stripe'; present: 'redirect'; redirectUrl: string; providerRef: string }
+  /** The order's checkout is over: paid (settle it), or a slow payment is on its way. Never open another one. */
+  | { channel: 'stripe'; present: 'finished'; settlement: ChannelSettlement }
   | {
       channel: 'wxvp';
       present: 'virtual';

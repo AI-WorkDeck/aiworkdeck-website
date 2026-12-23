@@ -570,6 +570,40 @@ const PAID_TX = nextTransactionId();
 }
 
 // ===========================================================================
+console.log('\n[4b] 付款前改价：订单保持建单时的金额');
+{
+    const { APPSTORE_PRODUCTS } = await import('@/lib/payments/appstore-catalog');
+    const table = APPSTORE_PRODUCTS as Record<string, number>;
+    const accountB = await newAccount();
+    const old = await (await POST(req({ action: 'create-recharge', accountId: accountB, channel: 'appstore', productId: 'credits.cny.50', amountCents: 5000, idempotencyKey: 'k-ios-old-price' }))).json();
+    const receipt = signJws(transactionPayload({ appAccountToken: old.appAccountToken }));
+    const before = getBalance(accountB);
+    table['credits.cny.50'] = 6000;
+    try {
+        const paid = await confirm(accountB, receipt, old.outTradeNo);
+        assert.strictEqual(paid.status, 200);
+        assert.strictEqual(getOrder(old.outTradeNo)!.status, 'paid');
+        assert.strictEqual(getBalance(accountB), before + 5000, '得到的是订单上的额度');
+        assert.strictEqual((await confirm(accountB, receipt, old.outTradeNo)).status, 200);
+        assert.strictEqual(getBalance(accountB), before + 5000, '同一张单只入账一次');
+        const open = { action: 'create-recharge', accountId: accountB, channel: 'appstore', productId: 'credits.cny.100', amountCents: 10000, idempotencyKey: 'k-ios-replay' };
+        const opened = await (await POST(req(open))).json();
+        delete table['credits.cny.100'];
+        const replayed = await POST(req(open));
+        assert.strictEqual(replayed.status, 200, 'App 被杀后要拿回原来那张单，档位下架也一样');
+        assert.strictEqual((await replayed.json()).appAccountToken, opened.appAccountToken);
+        assert.strictEqual((await confirm(accountB, signJws(transactionPayload({ appAccountToken: opened.appAccountToken, productId: 'credits.cny.100' })), opened.outTradeNo)).status, 200, '下架后付的款照样入账');
+        table['credits.cny.100'] = 10000;
+        assert.strictEqual(getBalance(accountB), before + 15000);
+        const stale = await POST(req({ action: 'create-recharge', accountId: accountB, channel: 'appstore', productId: 'credits.cny.50', amountCents: 5000, idempotencyKey: 'k-ios-stale' }));
+        assert.strictEqual(stale.status, 400);
+    } finally {
+        table['credits.cny.50'] = 5000;
+    }
+    ok('改价前的单照原金额入账一次；改价后按旧价建单被拒');
+}
+
+// ===========================================================================
 console.log('\n[5] 可退现口径 + 不发会员赠送（与微信单对照）');
 // ===========================================================================
 {
@@ -807,6 +841,29 @@ console.log(`\nApple 内购充值全绿：${passed} 项`);
         assert.equal(periods[0].endsAt, new Date(firstEnd).toISOString());
         assert.equal(getBalance(account), startingBalance, 'subscription never creates refundable cash');
         assert.equal(subscriptionSnapshot(account, new Date(firstStart + 1).toISOString()).availableCents, 20000);
+        // A subscription is judged by what was offered to the account, not by what is on sale today.
+        {
+            const early = await newAccount();
+            const offer = await (await POST(req({ action: 'prepare-appstore-subscription', accountId: early }))).json();
+            const terms = JSON.parse((getDb().prepare('SELECT offers FROM appstore_subscription_account WHERE userId=?').get(early) as { offers: string }).offers)[APPSTORE_PRO_MONTHLY];
+            assert.deepEqual([terms.brand, terms.site, terms.shopProductId, terms.credits], ['aiworkdeck', 'cn', APPSTORE_PRO_MONTHLY, { monthlyCents: 74500, weeklyCents: 20000 }]);
+            const setOffer = (change: object) => getDb().prepare('UPDATE appstore_subscription_account SET offers=? WHERE userId=?')
+                .run(JSON.stringify({ 'pro.monthly.early': { ...terms, shopProductId: 'pro.monthly.early', credits: { monthlyCents: 5000, weeklyCents: 1500 }, ...change } }), early);
+            const id = nextTransactionId();
+            const bought = { ...transactionPayload({ transactionId: id, productId: 'pro.monthly.early', appAccountToken: offer.appAccountToken }), type: 'Auto-Renewable Subscription', purchaseDate: firstStart, expiresDate: firstEnd };
+            assert.equal((await confirmSub(bought, early)).status, 409, 'a product that was never offered');
+            for (const foreign of [{ brand: 'acme' }, { site: 'intl' }]) { setOffer(foreign); assert.equal((await confirmSub(bought, early)).status, 409, 'offered by another brand or site'); }
+            assert.equal((getDb().prepare('SELECT COUNT(*) n FROM subscription_period WHERE userId=?').get(early) as { n: number }).n, 0);
+            setOffer({});
+            assert.equal((await confirmSub(bought, early)).status, 200, 'the product has left the shop, the purchase counts');
+            getDb().prepare('UPDATE appstore_subscription_account SET offers=NULL WHERE userId=?').run(early);
+            const renewed = { ...bought, transactionId: nextTransactionId(), originalTransactionId: id, purchaseDate: firstEnd, expiresDate: Date.UTC(2026, 2, 31) };
+            const note = await notify.POST(notifyReq({ signedPayload: signJws(notificationPayload('DID_RENEW', signJws(renewed))) }));
+            assert.equal(note.status, 200);
+            const got = getDb().prepare('SELECT monthlyCents,weeklyCents FROM subscription_period WHERE userId=?').all(early);
+            assert.deepEqual(got.map((x: any) => [x.monthlyCents, x.weeklyCents]), [[5000, 1500], [5000, 1500]], 'purchase and renewal give the credits that were sold');
+            ok('subscription: purchase and renewal follow the terms it was sold with, also after the product left the shop');
+        }
         const other = await newAccount();
         assert.equal((await confirmSub(tx, other)).status, 409);
         assert.equal((await confirmSub({ ...tx, environment: 'Sandbox' })).status, 400);

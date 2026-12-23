@@ -91,7 +91,8 @@ export interface SkillInput {
 /** 定价上限：¥1999，与 lib/products.ts 保持一致 */
 export const MAX_SKILL_PRICE_CENTS = 199900;
 
-export function validateSkillInput(input: SkillInput): string | undefined {
+/** `current`: the price the skill has now. On a site without paid submissions it may stay, but not be set or changed. */
+export function validateSkillInput(input: SkillInput, current = 0): string | undefined {
   if (!SKILL_ID_RE.test(input.id)) return 'invalid_id';
   if (!input.name?.trim() || input.name.trim().length > 60) return 'invalid_name';
   if (!input.description?.trim() || input.description.trim().length > 200) return 'invalid_description';
@@ -109,6 +110,7 @@ export function validateSkillInput(input: SkillInput): string | undefined {
   ) {
     return 'invalid_price';
   }
+  if (input.priceCents && input.priceCents !== current && !siteConfig.allowPaidSubmissions) return 'invalid_price';
   return undefined;
 }
 
@@ -204,9 +206,9 @@ export function createSkill(input: SkillInput, authorId: string): { skill?: Skil
 
 export function updateSkill(id: string, input: SkillInput, authorId: string): { skill?: SkillEntry; error?: string } {
   return withTransaction(() => {
-  const error = validateSkillInput({ ...input, id });
-  if (error) return { error };
   const skills = readSkills();
+  const error = validateSkillInput({ ...input, id }, skills.find(s => s.id === id)?.priceCents);
+  if (error) return { error };
   const index = skills.findIndex(s => s.id === id);
   if (index === -1) return { error: 'not_found' };
   if (skills[index].authorId !== authorId) return { error: 'forbidden' };

@@ -78,6 +78,8 @@ const RULES: Rule[] = [
     'postpaid_export', 'postpaid_external_budget', 'postpaid_payment_review', 'ai_allocations', 'web_ai_request', 'skill_ai_request',
     'platform_ai_request', 'web_ai_agent_run'].map(table => unlink(table)),
   unlink('purchases', 'creatorUserId'),
+  // 买家订单里记的成交条款带着作者编号（lib/order-terms.ts）。按文字替换：一行坏数据不能拦住所有人注销
+  { table: 'orders', action: 'unlink', where: 'instr(terms, @id) > 0', set: 'terms = replace(terms, @id, @tombstone)' },
   unlink('creator_earnings', 'creatorUserId'),
   unlink('gift_codes', 'redeemedByUserId'),
   remove('ai_charge_carry'),

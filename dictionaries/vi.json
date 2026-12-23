@@ -2743,6 +2743,8 @@
     }
   },
   "adminSites": {
+    "priorityReview": "Cần xem xét trước",
+    "reviewOverdue": "Quá 30 ngày",
     "lastLoginAt": "Đăng nhập gần nhất",
     "lastLoginUnknown": "Chưa ghi nhận",
     "lastLoginHint": "Đăng nhập thành công vào trang web hoặc ứng dụng; không thể khôi phục các lần đăng nhập trước chưa được ghi nhận.",

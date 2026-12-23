@@ -19,7 +19,7 @@ const { siteConfig } = await import('@/lib/site-config');
 const { getDb } = await import('@/lib/db');
 const { hasEntitlement } = await import('@/lib/purchases');
 const { getPaymentAdapter, settleFromChannel } = await import('@/lib/payments');
-const { getOrder } = await import('@/lib/orders');
+const { createOrder, getOrder } = await import('@/lib/orders');
 const createRoute = await import('@/app/api/payment/create/route');
 const queryRoute = await import('@/app/api/payment/query/route');
 const entitlementRoute = await import('@/app/api/account/entitlements/route');
@@ -220,6 +220,18 @@ try {
   const paymentCount = (getDb().prepare('SELECT COUNT(*) AS n FROM plugin_subscription_payment WHERE userId = ?').get(user.id) as { n: number }).n;
   assert.equal(paymentCount, 2);
   ok('renewal extends active expiresAt by 90 days and duplicate settlement is idempotent');
+
+  // 8. An order keeps the price it was created with: the list price changed before the customer paid.
+  const buyer = crypto.randomUUID();
+  createOrder({ id: 'OLD-PASS', outTradeNo: 'OLD-PASS', description: 'pass', amount: monthly.amountCents - 100, status: 'pending', userId: buyer, kind: 'subscription', skuId: monthly.skuId, channel: adapter.id, currency: adapter.currency });
+  const pay = (amountMinor: number) => settleFromChannel({ outTradeNo: 'OLD-PASS', paid: true, channel: adapter.id, currency: adapter.currency, amountMinor, transactionId: 'fixture-old' });
+  for (const wrong of [monthly.amountCents, 1]) assert.deepEqual(pay(wrong), { ok: false, reason: 'amount_mismatch' });
+  assert.equal(hasEntitlement(buyer, 'plugin:aifirm-partner'), false);
+  assert.deepEqual(pay(monthly.amountCents - 100), { ok: true, alreadyPaid: false });
+  assert.deepEqual(pay(monthly.amountCents - 100), { ok: true, alreadyPaid: true });
+  assert.equal(hasEntitlement(buyer, 'plugin:aifirm-partner'), true);
+  assert.equal((getDb().prepare('SELECT COUNT(*) AS n FROM plugin_subscription_payment WHERE userId = ?').get(buyer) as { n: number }).n, 1);
+  ok('a pass ordered before a price change is given once, for the amount of the order');
 
   console.log(`Plugin subscription checks passed: ${checks} (${siteConfig.id}/${adapter.id}/${siteConfig.currency})`);
 } finally {

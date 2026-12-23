@@ -1,5 +1,6 @@
 import Stripe from 'stripe';
-import { getOrder } from '../orders';
+import { getOrder, updateOrder } from '../orders';
+import { reportPayment } from './report';
 import { siteConfig } from '../site-config';
 import {
   ChannelSettlement,
@@ -59,6 +60,43 @@ function returnUrl(baseUrl: string, outTradeNo: string, result: 'success' | 'can
   return `${baseUrl}/${siteConfig.defaultLocale}${path}?${q.toString()}`;
 }
 
+async function openSession(input: CreateChargeInput, idempotencyKey: string): Promise<Stripe.Checkout.Session> {
+  return client().checkout.sessions.create({
+    mode: 'payment',
+    // 两处都写 outTradeNo：client_reference_id 是 Checkout 的一等公民（后台可搜），
+    // metadata 是兜底——两者任一能取到就够，webhook 里按此顺序回读。
+    client_reference_id: input.outTradeNo,
+    metadata: { outTradeNo: input.outTradeNo, app: APP_TAG },
+    line_items: [
+      {
+        quantity: 1,
+        price_data: {
+          currency: 'usd',
+          unit_amount: input.amountMinor,
+          product_data: { name: input.description },
+        },
+      },
+    ],
+    success_url: returnUrl(input.baseUrl, input.outTradeNo, 'success'),
+    cancel_url: returnUrl(input.baseUrl, input.outTradeNo, 'cancel'),
+  }, { idempotencyKey });
+}
+
+/** null: this Stripe account does not know it, so nobody can pay it here. */
+async function findSession(id: string): Promise<Stripe.Checkout.Session | null> {
+  try {
+    return await client().checkout.sessions.retrieve(id);
+  } catch (error) {
+    if ((error as { code?: string }).code === 'resource_missing') return null;
+    throw error;
+  }
+}
+
+function redirectTo(session: Stripe.Checkout.Session): CreateChargeResult {
+  if (!session.url) throw new Error('Stripe 未返回 Checkout 跳转地址');
+  return { channel: 'stripe', present: 'redirect', redirectUrl: session.url, providerRef: session.id };
+}
+
 export const stripeAdapter: PaymentChannelAdapter = {
   id: 'stripe',
   currency: 'USD',
@@ -67,37 +105,26 @@ export const stripeAdapter: PaymentChannelAdapter = {
     return Boolean(secretKey() && webhookSecret());
   },
 
+  /**
+   * One order has one checkout that can be paid. A retry gets the same one back; another is made only when the first has
+   * expired. Requests at the same time send the same idempotency key, so Stripe makes one checkout for all of them.
+   */
   async createCharge(input: CreateChargeInput): Promise<CreateChargeResult> {
-    const session = await client().checkout.sessions.create({
-      mode: 'payment',
-      // 两处都写 outTradeNo：client_reference_id 是 Checkout 的一等公民（后台可搜），
-      // metadata 是兜底——两者任一能取到就够，webhook 里按此顺序回读。
-      client_reference_id: input.outTradeNo,
-      metadata: { outTradeNo: input.outTradeNo, app: APP_TAG },
-      line_items: [
-        {
-          quantity: 1,
-          price_data: {
-            currency: 'usd',
-            unit_amount: input.amountMinor,
-            product_data: { name: input.description },
-          },
-        },
-      ],
-      success_url: returnUrl(input.baseUrl, input.outTradeNo, 'success'),
-      cancel_url: returnUrl(input.baseUrl, input.outTradeNo, 'cancel'),
-    });
-
-    if (!session.url) {
-      throw new Error('Stripe 未返回 Checkout 跳转地址');
+    for (let attempt = 0; ; attempt++) {
+      const previous = getOrder(input.outTradeNo)?.providerRef ?? null;
+      const known = previous ? await findSession(previous) : null;
+      if (known?.status === 'complete') return { channel: 'stripe', present: 'finished', settlement: toSettlement(input.outTradeNo, known) };
+      if (known?.status === 'open') return redirectTo(known);
+      try {
+        const session = await openSession(input, `${input.outTradeNo}:${previous ?? 'first'}`);
+        updateOrder(input.outTradeNo, { providerRef: session.id });
+        return redirectTo(session);
+      } catch (error) {
+        // Another request, with other return addresses, is making this checkout: wait until it is stored and take it.
+        if (!(error instanceof Stripe.errors.StripeIdempotencyError) || attempt >= 10) throw error;
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
     }
-
-    return {
-      channel: 'stripe',
-      present: 'redirect',
-      redirectUrl: session.url,
-      providerRef: session.id,
-    };
   },
 
   async parseWebhook(headers: Headers, rawBody: string): Promise<ChannelSettlement | null> {
@@ -139,7 +166,8 @@ export const stripeAdapter: PaymentChannelAdapter = {
     // the payer can reach Checkout). A different session naming our order number is never ours to settle.
     const order = getOrder(outTradeNo);
     if (order && order.providerRef !== session.id) {
-      console.warn(`[stripe] ${event.type} session ${session.id} does not match order ${outTradeNo}; ignored`);
+      // Paid under our name all the same: an old checkout of this order, or a second payment. A person has to look at it.
+      reportPayment('stripe_payment_not_matched', { outTradeNo, session: session.id, payment: toSettlement(outTradeNo, session).transactionId, amountMinor: session.amount_total, currency: session.currency });
       return null;
     }
 

@@ -2743,6 +2743,8 @@
     }
   },
   "adminSites": {
+    "priorityReview": "Öncelikli inceleme",
+    "reviewOverdue": "30 günü aştı",
     "lastLoginAt": "Son giriş",
     "lastLoginUnknown": "Kayıt yok",
     "lastLoginHint": "Web sitesine veya istemciye başarılı giriş; önceki kaydedilmemiş girişler kurtarılamaz.",

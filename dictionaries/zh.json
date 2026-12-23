@@ -2745,6 +2745,8 @@
     }
   },
   "adminSites": {
+    "priorityReview": "需优先复核",
+    "reviewOverdue": "已超过 30 天",
     "lastLoginAt": "最后登录时间",
     "lastLoginUnknown": "暂无记录",
     "lastLoginHint": "记录官网或客户端成功登录的时间；历史未记录的登录无法还原。",

@@ -2791,6 +2791,8 @@
     }
   },
   "adminSites": {
+    "priorityReview": "À examiner en priorité",
+    "reviewOverdue": "Plus de 30 jours",
     "lastLoginAt": "Dernière connexion",
     "lastLoginUnknown": "Non enregistrée",
     "lastLoginHint": "Connexion réussie au site ou au client ; les connexions antérieures non enregistrées ne peuvent pas être reconstituées.",
