@@ -338,5 +338,10 @@ await check('过期没用的验证码行由每小时任务删除；有效的、�
     assert.ok(one("SELECT 1 FROM sms_code WHERE phone='valid'"));
 });
 
+await check('到期清理不只靠每小时任务：站点进程自己也会清', () => {
+    const src = fs.readFileSync(path.join(import.meta.dirname, '..', 'instrumentation.ts'), 'utf8');
+    assert.match(src, /setInterval\([\s\S]*purgeContactLogs\([\s\S]*60_000/);
+});
+
 console.log(failures.length ? `失败 ${failures.length} 项：\n- ${failures.join('\n- ')}` : `全部通过：${passed} 项`);
 process.exit(failures.length ? 1 : 0);
