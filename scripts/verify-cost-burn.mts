@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
  * Item 322: the cost ledger's Aliyun "days left" uses recent pay-as-you-go bills, not one-off orders;
- * auto-renewals are named separately; an account can have a fixed balance floor.
+ * auto-renewals are named separately; an account can have a fixed balance floor; prepaid servers and
+ * disks without auto-renewal are named 14 and 3 days before they end.
  * Aliyun and the mail service are both faked; nothing leaves this process. Run in an empty directory.
  */
 import fs from 'node:fs';
@@ -51,18 +52,22 @@ globalThis.fetch = (async (url: string | URL, init?: RequestInit) => {
             assert.equal(q.get('Granularity'), 'DAILY');
             assert.equal(q.get('BillingCycle'), q.get('BillingDate')!.slice(0, 7));
             return ok({ Items: { Item: acc.bills[q.get('BillingDate')!] ?? [] } });
-        case 'QueryAvailableInstances': return ok({ InstanceList: acc.instances });
+        case 'QueryAvailableInstances': {
+            assert.equal(q.get('SubscriptionType'), 'Subscription');
+            const size = Number(q.get('PageSize')), from = (Number(q.get('PageNum')) - 1) * size;
+            return ok({ TotalCount: acc.instances.length, InstanceList: acc.instances.slice(from, from + size) });
+        }
         default: throw new Error(`unexpected action ${q.get('Action')}`);
     }
 }) as typeof fetch;
 
 const { getDb } = await import('@/lib/db');
-const { listCostAccounts, refreshAutoBalances, maybeSendCostAlert } = await import('@/lib/cost-ledger');
+const { listCostAccounts, refreshAutoBalances, maybeSendCostAlert, maybeSendExpiryAlert } = await import('@/lib/cost-ledger');
 const NOW = Date.parse('2026-12-23T00:30:00Z'); // the daily 08:30 BJ run
 const HOUR = 3_600_000;
 const view = (service: string, now = NOW) => listCostAccounts(now).find((a) => a.service === service)!;
 function reset(primary: Account, gongfu = quiet()) {
-    getDb().exec("DELETE FROM cost_snapshot; DELETE FROM cost_account; DELETE FROM admin_audit WHERE action = 'cost_alert_emailed'");
+    getDb().exec("DELETE FROM cost_snapshot; DELETE FROM cost_account; DELETE FROM admin_audit WHERE action IN ('cost_alert_emailed', 'cost_expiry_emailed')");
     accounts = { 'fake-primary': primary, 'fake-gongfu': gongfu };
     billsDown = false;
     mails.length = 0;
@@ -148,6 +153,84 @@ await check('throttle: same account stays quiet for 72 h, a newly alerting accou
     // mails written before this change have no "renewals" in the audit row
     getDb().prepare("UPDATE admin_audit SET detail = ? WHERE action = 'cost_alert_emailed'").run('{"to":"x","services":["aliyun","aliyun-gongfu"]}');
     assert.equal(await send(NOW + 27 * HOUR), 'throttled');
+});
+
+/** Real prepaid items of both accounts, read from the billing API on 2026-12-23. */
+const manual = (ProductCode: string, InstanceID: string, Region: string | undefined, EndTime: string): Instance =>
+    ({ ProductCode, InstanceID, Region, RenewStatus: 'ManualRenewal', EndTime });
+const SG_PROD = '42613050dcd54240a6ddf7696eeb2ad4';
+const ziyi = (): Account => ({ ...quiet(), instances: [
+    { ProductCode: 'alimail', InstanceID: 'S201603155547862', RenewStatus: 'AutoRenewal', EndTime: '2027-03-15T16:00:00Z' },
+    manual('dysms', 'newdysmsbag1-cn-7xh48054303', undefined, '2027-01-20T16:00:00Z'),
+    manual('ecs', 'i-j6c32yxnkay2xgg5cneb', 'cn-hongkong', '2027-01-13T16:00:00Z'),
+    manual('ace_eweb', '6acbc0cb86554436aae3e9197d62aa93', 'ap-southeast-1', '2027-01-20T16:00:00Z'),
+    manual('ecs', 'i-2ze5osyniuy9tm7inqqh', 'cn-beijing', '2028-01-28T16:00:00Z'),
+] });
+const gongfu = (sgProdEnds = '2027-01-20T16:00:00Z'): Account => ({ ...quiet(), instances: [
+    manual('ace_eweb', SG_PROD, 'ap-southeast-1', sgProdEnds),
+    manual('ace_eweb', '576409cc9f1341ec9ae4f821c387ad5e', 'ap-southeast-1', '2027-01-22T16:00:00Z'),
+] });
+/** Runs the daily 08:30 BJ job for each day and returns the days a mail went out. */
+async function daily(from: string, to: string) {
+    const out: { day: string; subject: string; text: string }[] = [];
+    for (let t = Date.parse(`${from}T00:30:00Z`); t <= Date.parse(`${to}T00:30:00Z`); t += 24 * HOUR) {
+        await refreshAutoBalances(t);
+        mails.length = 0;
+        await maybeSendExpiryAlert(t);
+        assert.ok(mails.length <= 1);
+        if (mails[0]) out.push({ day: new Date(t).toISOString().slice(0, 10), ...mails[0] });
+    }
+    return out;
+}
+
+await check('expiry: gongfu-sg-prod is named with its end date 14 and 3 days before, one mail per date on both accounts', async () => {
+    reset(ziyi(), gongfu());
+    const sent = await daily('2026-12-23', '2027-01-25');
+    // ends 01-21 (sg-prod + Ziyi relay) and 01-23 (assistants), Beijing time
+    assert.deepEqual(sent.map((m) => m.day), ['2027-01-07', '2027-01-09', '2027-01-18', '2027-01-20']);
+    assert.match(sent[0].text, /gongfu-sg-prod 轻量应用服务器 ap-southeast-1 42613050dcd54240a6ddf7696eeb2ad4：北京时间 2027-01-21 00:00 到期（还有约 13 天）[^\n]*公富/);
+    assert.match(sent[0].text, /primary-sg-relay[^\n]*资易/);
+    assert.doesNotMatch(sent[0].text, /wechat-assistants-sg/);
+    assert.match(sent[1].text, /wechat-assistants-sg/);
+    assert.match(sent[2].text, /gongfu-sg-prod[^\n]*还有约 2 天/);
+    const all = sent.map((m) => m.text).join();
+    assert.doesNotMatch(all, /i-j6c32yxnkay2xgg5cneb/, 'Hong Kong relay was stopped on purpose');
+    assert.doesNotMatch(all, /newdysmsbag1|S201603155547862|i-2ze5osyniuy9tm7inqqh/);
+});
+
+await check('expiry: a failed mail is retried the next day; a renewed server warns again next time', async () => {
+    reset(quiet(), gongfu());
+    const now = Date.parse('2027-01-07T00:30:00Z');
+    await refreshAutoBalances(now);
+    const key = process.env.AWD_MAIL_RESEND_KEY;
+    delete process.env.AWD_MAIL_RESEND_KEY;
+    assert.equal((await maybeSendExpiryAlert(now)).reason, 'not_configured');
+    process.env.AWD_MAIL_RESEND_KEY = key;
+    assert.equal((await maybeSendExpiryAlert(now + 24 * HOUR)).reason, 'sent');
+    assert.equal((await maybeSendExpiryAlert(now + 25 * HOUR)).reason, 'no_alerts');
+    accounts['fake-gongfu'] = gongfu('2027-02-20T16:00:00Z');
+    const sent = (await daily('2027-01-08', '2027-02-08')).filter((m) => m.text.includes(SG_PROD));
+    assert.deepEqual(sent.map((m) => m.day), ['2027-02-07']);
+});
+
+await check('expiry: still warns when the billing API has been down for weeks; only the mainland site mails', async () => {
+    reset(quiet(), gongfu());
+    await refreshAutoBalances(NOW);
+    billsDown = true;
+    const later = Date.parse('2027-01-07T00:30:00Z');
+    await refreshAutoBalances(later);
+    assert.equal((await maybeSendExpiryAlert(later, 'intl')).reason, 'cn_site_only');
+    assert.equal(mails.length, 0);
+    assert.equal((await maybeSendExpiryAlert(later)).reason, 'sent');
+    assert.match(mails[0].text, /gongfu-sg-prod/);
+});
+
+await check('expiry: first seen 2 days before the end gives one mail, and more than 100 items are all read', async () => {
+    const many = Array.from({ length: 120 }, (_, i) => manual('ecs', `i-far-${i}`, 'cn-beijing', '2028-01-01T16:00:00Z'));
+    reset({ ...quiet(), instances: [...many, manual('yundisk', 'd-late', 'cn-beijing', '2026-12-25T16:00:00Z')] });
+    const sent = await daily('2026-12-23', '2026-12-27');
+    assert.deepEqual(sent.map((m) => m.day), ['2026-12-23']);
+    assert.match(sent[0].text, /yundisk cn-beijing d-late/);
 });
 
 console.log(`PASS ${passed} cost-burn checks; Aliyun and mail are faked`);
