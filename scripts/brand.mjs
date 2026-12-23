@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { workbenchColours, writeLook } from './brand-look.mjs';
+import { workbenchColours, workbenchMark, writeLook } from './brand-look.mjs';
 import { ROOT, ensureBrandKit } from './fetch-brand-kit.mjs';
 import { parseLegal } from './legal-markdown.mjs';
 
@@ -54,13 +54,15 @@ const site = (s) => s && {
   legal: pick(s.legal, 'forum', 'governingLaw', 'termsEffective', 'privacyEffective'),
 };
 const { ids } = brand;
+const edition = (lang) => { const e = brand.copy.edition; return lang === 'zh-hant' ? e?.['zh-Hant'] || e?.zh : lang === 'zh' ? e?.zh : e?.en; };
 write('brand.generated.json', {
   ...pick(brand, 'id', 'isDefault', 'contact', 'source', 'links'),
   name: pick(brand.name, 'full', 'short', 'ascii'),
   // The product name in the languages where it differs.
   names: Object.fromEntries(LOCALES.map((l) => [l.website, brand.name.locales[l.code]?.full]).filter(([, name]) => name && name !== brand.name.full)),
-  // Optional line next to the name in the header, in the languages that have one.
-  secondLines: Object.fromEntries(LOCALES.map((l) => [l.website, brand.name.locales[l.code]?.secondLine]).filter(([, line]) => line)),
+  // The words next to the logo in the header: the second line of the name, else the brand's edition. The default brand has
+  // its edition in every language in the dictionaries.
+  besideLogo: Object.fromEntries(LOCALES.map((l) => [l.website, brand.name.locales[l.code]?.secondLine || (loaded.isDefault ? '' : edition(l.website))]).filter(([, line]) => line)),
   locales: LOCALES.filter((l) => brand.features.locales.includes(l.code)).map((l) => l.website),
   company: pick(brand.company, 'legalName', 'shortName', 'registrationNo', 'registrationLabel', 'registeredAddress', 'incorporatedOn', 'registrationAuthority', 'legalRepresentative'),
   sites: { default: brand.sites.default, cn: site(brand.sites.cn), intl: site(brand.sites.intl) },
@@ -84,7 +86,7 @@ write('brand-workbench.generated.json', {
   id: brand.id, isDefault: loaded.isDefault, name: brand.name.full, aiAuthor: ids.documentAiAuthor,
   locales: LOCALES.filter((l) => brand.features.locales.includes(l.code)).map((l) => l.website),
   names: Object.fromEntries(LOCALES.map((l) => [l.website, brand.name.locales[l.code]?.full]).filter(([, name]) => name)),
-  ...(loaded.isDefault ? {} : { colours: workbenchColours(loaded.palette) }),
+  ...(loaded.isDefault ? {} : { colours: workbenchColours(loaded.palette), mark: await workbenchMark(loaded, assetPath) }),
 });
 
 // Lists that belong to the default brand's pages. A brand without those pages does not ship them.

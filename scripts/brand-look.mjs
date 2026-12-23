@@ -98,6 +98,13 @@ function ico(entries) {
   return Buffer.concat([head, ...entries.map((e) => e.png)]);
 }
 
+/** The mark for the corner of the browser editor, 96 pixels wide, as an address that holds the picture itself. */
+export async function workbenchMark(loaded, assetPath) {
+  const { default: sharp } = await import('sharp');
+  const png = await sharp(assetPath(loaded, 'logo.mark'), { density: 300 }).resize(96, 96, { fit: 'contain', background: '#00000000' }).png().toBuffer();
+  return `data:image/png;base64,${png.toString('base64')}`;
+}
+
 async function pictures(loaded, assetPath) {
   const { default: sharp } = await import('sharp');
   const at = (...p) => path.join(ROOT, ...p);

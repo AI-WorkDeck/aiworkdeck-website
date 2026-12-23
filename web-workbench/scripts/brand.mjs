@@ -16,7 +16,7 @@ export const brandEditor=(code,brand)=>brand.aiAuthor===UPSTREAM_AUTHOR?code:cod
 /** Vite: gives src/main.js its values and puts another brand's colours after its own. */
 export const brandPlugin=(brand)=>({name:'web-brand',enforce:'pre',
  resolveId:id=>id==='virtual:brand'?'\0brand':undefined,
- load:id=>id==='\0brand'?`export default ${JSON.stringify({name:brand.name,names:brand.names,locales:brand.locales})}`:undefined,
+ load:id=>id==='\0brand'?`export default ${JSON.stringify({name:brand.name,names:brand.names,locales:brand.locales,mark:brand.mark})}`:undefined,
  transform(code,id){if(/web-workbench\/src\/style\.css$/.test(id)&&brand.colours)return code+`\n:root{${Object.entries(brand.colours).map(([k,v])=>`${k}:${v}`).join(';')}}\n`;if(/vendor\/core\/.*\.js$/.test(id))return brandEditor(code,brand);
   // Names of the browser database and of the account folders in it.
   if(!brand.isDefault&&/web-workbench\/src\/(storage|account-scope)\.js$/.test(id))return code.replaceAll(/ai-?workdeck/g,brand.id)},

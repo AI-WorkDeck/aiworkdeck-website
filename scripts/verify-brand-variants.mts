@@ -15,11 +15,14 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { Locale } from '@/i18n-config';
 
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 interface Case {
   base: 'aiworkdeck' | 'acme' | 'onesite'; site: 'cn' | 'intl';
   change?: (brand: Json, dir: string) => void;
+  /** Not ready for release: the validator asks for more. The build still has to cope with it. */
+  draft?: boolean;
   /** Texts of the error that `npm run brand` must stop with. */
   refused?: string[];
   check?: () => Promise<void> | void;
@@ -136,7 +139,25 @@ const CASES: Record<string, Case> = {
   'second line under the name': { base: 'acme', site: 'cn', check: async () => {
     assert.match(await header('zh'), /虚构的测试品牌/); assert.doesNotMatch(await header('en'), /虚构的测试品牌/);
   } },
-  'no second line': { base: 'onesite', site: 'cn', check: async () => { assert.match(await header('zh'), /社区版/); } },
+  'edition when there is no second line': { base: 'onesite', site: 'cn', check: async () => {
+    assert.equal(besideLogo(await header('zh')), '单站版'); assert.equal(besideLogo(await header('en')), 'One-site Edition');
+  } },
+  'edition in the languages without a second line': { base: 'acme', site: 'cn', check: async () => {
+    assert.equal(besideLogo(await header('zh')), '虚构的测试品牌'); assert.equal(besideLogo(await header('en')), 'Test Edition');
+  } },
+  'neither second line nor edition': { base: 'onesite', site: 'cn', draft: true, change: (_, dir) => {
+    const file = path.join(dir, 'copy.json'); const copy = JSON.parse(fs.readFileSync(file, 'utf8'));
+    delete copy.copy.edition; fs.writeFileSync(file, JSON.stringify(copy));
+  }, check: async () => { for (const lang of ['zh', 'en'] as const) assert.equal(besideLogo(await header(lang)), null); } },
+  'header of the default brand': { base: 'aiworkdeck', site: 'cn', check: async () => {
+    const { getDictionary } = await import('@/get-dictionary');
+    const { i18n } = await import('@/i18n-config');
+    for (const lang of i18n.locales) assert.equal(besideLogo(await header(lang)), (await getDictionary(lang)).common.nav.communityEdition, lang);
+    assert.equal(besideLogo(await header('zh')), '社区版');
+  } },
+  'logo mark in the browser editor (acme)': { base: 'acme', site: 'cn', check: () => editorMark(true) },
+  'logo mark in the browser editor (onesite)': { base: 'onesite', site: 'cn', check: () => editorMark(true) },
+  'letter in the browser editor of the default brand': { base: 'aiworkdeck', site: 'cn', check: () => editorMark(false) },
 
   'browser editor': { base: 'onesite', site: 'cn', async check() {
     const { WEB_EDITOR } = await import('@/lib/features');
@@ -295,7 +316,25 @@ async function allPages() {
   assert.equal(code, 0, out.split('\n').filter(l => /FAIL|problem/.test(l)).slice(0, 12).join('\n'));
 }
 
-async function header(lang: 'zh' | 'en') {
+/** What the corner of the browser editor shows, from the values its build gets. */
+async function editorMark(picture: boolean) {
+  const { brandPlugin, readBrand } = await import('../web-workbench/scripts/brand.mjs' as string);
+  const values = JSON.parse(brandPlugin(await readBrand(path.join(ROOT, 'web-workbench'))).load('\0brand').replace('export default ', ''));
+  const { brandMark } = await import('../web-workbench/src/brand-mark.js' as string);
+  const html: string = brandMark(values);
+  if (!picture) { assert.equal(html, '<span class="brand-mark">W<span>·</span></span>'); return; }
+  const png = Buffer.from(/^<img [^>]*src="data:image\/png;base64,([^"]+)"/.exec(html)![1], 'base64');
+  const sharp = (await import('sharp')).default;
+  const expected = await sharp(path.join(process.env.AWD_BRAND_DIR!, 'logo/mark.png')).resize(96, 96).raw().ensureAlpha().toBuffer();
+  const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  assert.deepEqual([info.width, info.height], [96, 96]);
+  assert.ok(data.every((v, i) => Math.abs(v - expected[i]) <= 2), 'the picture is the mark of the brand');
+}
+
+/** The words next to the logo in the header, or null. */
+const besideLogo = (html: string) => /<img src="\/brand\/logo\.png"[^>]*><\/a><span [^>]*>([^<]*)<\/span>/.exec(html)?.[1] ?? null;
+
+async function header(lang: Locale) {
   const { renderToStaticMarkup, createElement } = await react();
   const { getDictionary } = await import('@/get-dictionary');
   const { Navbar } = await import('@/components/layout/Navbar') as Json;
@@ -354,7 +393,7 @@ try {
     const run = (cmd: string, args: string[], e = extra) => { const r = spawnSync(cmd, args, { cwd: ROOT, env: e, encoding: 'utf8' }); return { ok: r.status === 0, text: r.stdout + r.stderr }; };
     const fail = (text: string) => { failed.push(name); console.error(`FAIL  ${name}\n${text.split('\n').filter(l => /Error|error|expected|actual|FAIL|^[+-] /.test(l)).slice(0, 14).join('\n').slice(0, 2400)}`); };
     const valid = run(process.execPath, [path.join(KIT, 'tools/validate.mjs'), '--release', dir]);
-    if (valid.ok === !!c.refused) { fail(`Error: the validator ${valid.ok ? 'accepts' : 'refuses'} this brand\n${valid.text}`); continue; }
+    if (!c.draft && valid.ok === !!c.refused) { fail(`Error: the validator ${valid.ok ? 'accepts' : 'refuses'} this brand\n${valid.text}`); continue; }
     const made = run(process.execPath, ['scripts/brand.mjs']);
     if (c.refused) {
       if (made.ok || !c.refused.every(t => made.text.includes(t))) fail(`Error: npm run brand ${made.ok ? 'accepts this brand' : `says: ${made.text}`}`); else console.log(`ok    ${name}`);

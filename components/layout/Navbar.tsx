@@ -81,7 +81,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
     const nav = dict.common.nav;
     const pickerLabels = LOCALE_PICKER_LABELS[lang];
     const currentMeta = LOCALE_META[lang];
-    const besideName = brand.secondLines[lang] ?? nav.communityEdition;
+    const besideLogo = brand.besideLogo[lang] ?? (brand.isDefault ? nav.communityEdition : null);
 
     useEffect(() => {
         setCookieMode(readLangCookie());
@@ -221,9 +221,9 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                 <Link href={`/${lang}`} className="flex min-h-11 min-w-0 items-center md:shrink-0 gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest" aria-label={nav.homeAria}>
                     <img src="/brand/logo.png" alt={brandName(lang)} className="max-h-7 w-auto max-w-full" />
                 </Link>
-                <span className={cn("max-w-20 shrink-0 border-s border-king-forest/15 ps-3 text-xs font-medium text-king-forest min-[360px]:max-w-none", showSupport && "hidden lg:block")}>
-                    {besideName}
-                </span>
+                {besideLogo && <span className={cn("max-w-20 shrink-0 border-s border-king-forest/15 ps-3 text-xs font-medium text-king-forest min-[360px]:max-w-none", showSupport && "hidden lg:block")}>
+                    {besideLogo}
+                </span>}
 
                 <nav aria-label={nav.mainNavAria} className="ms-auto hidden items-center gap-1 xl:flex">
                     {navLinks.map(link => (
