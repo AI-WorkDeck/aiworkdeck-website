@@ -25,8 +25,10 @@ import { signedForm } from '@/lib/sms-auth';
  *
  * 1. 手动指定（burnOverrideMinorPerDay）——维护者说了算。
  * 2. OpenRouter 的累计用量差（快照存 total_usage，两点相减除以天数）——上游权威计量。
- * 3. 余额快照的降幅和（相邻快照间只累计下降，充值造成的上升不冲抵消耗）。
- * 4. 网关流水推算（wallet_ledger 里 7 天的 units × 采购成本单价）——只覆盖经网关的部分，
+ * 3. 阿里云按量账单（最近 3 个完整自然日）——包年包月、升配补差这类一次性订单不算日耗，
+ *    到期自动续费另行点名提醒。余额降幅分不清「天天花」和「买了一台服务器」，所以排在它后面。
+ * 4. 余额快照的降幅和（相邻快照间只累计下降，充值造成的上升不冲抵消耗）。
+ * 5. 网关流水推算（wallet_ledger 里 7 天的 units × 采购成本单价）——只覆盖经网关的部分，
  *    国际站的同名消耗、以及不走网关的开销（短信、服务器续费）都不在里面，所以排最后。
  */
 
@@ -43,6 +45,8 @@ export interface CostCatalogEntry {
     autoSource: AutoSource | null;
     /** wallet_ledger 里映射到这个账户的网关 service 键（用于流水推算日耗） */
     gatewayServices: string[];
+    /** 余额底线（minor）：余额到这个数或更低就预警，不管日耗推算还能撑几天 */
+    balanceFloorMinor?: number;
     /** 去哪查真实余额 / 去哪充值，给维护者看的一句话 */
     checkHint: string;
 }
@@ -79,6 +83,8 @@ export const COST_CATALOG: CostCatalogEntry[] = [
         currency: 'CNY',
         autoSource: 'aliyun_bss_gongfu',
         gatewayServices: ['asr', 'ocr'],
+        // 新服务器按流量计费，账户一欠费就断网
+        balanceFloorMinor: 30_000,
         checkHint: '账户 1325564230108790（北京公富）：百炼、听悟、OCR、验证码与中转/备份 OSS 从此余额扣。充值：usercenter2.aliyun.com',
     },
     {
@@ -157,6 +163,7 @@ interface AccountRow {
     burnOverrideMinorPerDay: number | null;
     alertDays: number;
     note: string | null;
+    billingJson: string | null;
     updatedAt: string;
 }
 
@@ -169,6 +176,7 @@ const EMPTY_ROW: Omit<AccountRow, 'service' | 'updatedAt'> = {
     burnOverrideMinorPerDay: null,
     alertDays: 14,
     note: null,
+    billingJson: null,
 };
 
 function readRow(d: Database.Database, service: string): AccountRow | null {
@@ -275,7 +283,7 @@ export function updateCostAccount(input: UpdateCostAccountInput): void {
 // 日耗推算
 // ---------------------------------------------------------------------------
 
-export type BurnBasis = 'override' | 'usage' | 'snapshots' | 'gateway';
+export type BurnBasis = 'override' | 'usage' | 'payg' | 'snapshots' | 'gateway';
 
 interface BurnEstimate {
     minorPerDay: number;
@@ -283,6 +291,32 @@ interface BurnEstimate {
 }
 
 const DAY_MS = 86_400_000;
+
+/** cost_account.billingJson 的形状：最近一次从阿里云 BSS 拉到的账单事实 */
+interface AliyunBilling {
+    at: string;
+    /** 最近几个完整自然日（北京时间）的按量付费金额，由近到远，单位分 */
+    paygDays: { date: string; minor: number }[];
+    /** 开了自动续费的包年包月实例 */
+    renewals: { name: string; id: string; endsAt: string }[];
+}
+
+const PAYG_DAYS = 3;
+/** 账单超过 3 天没刷新成功就不再采信，退回余额降幅推算 */
+const BILLING_MAX_AGE_MS = 3 * DAY_MS;
+
+function readBilling(row: AccountRow | null, nowMs: number): AliyunBilling | null {
+    if (!row?.billingJson) return null;
+    const billing = JSON.parse(row.billingJson) as AliyunBilling;
+    return nowMs - Date.parse(billing.at) <= BILLING_MAX_AGE_MS ? billing : null;
+}
+
+/** 近几日均值与最近一日取大者：用量突然上涨时按新的速度报，不被前两天摊薄 */
+function paygBurn(billing: AliyunBilling | null): number | null {
+    const days = billing?.paygDays ?? [];
+    if (days.length === 0) return null;
+    return Math.max(days[0].minor, days.reduce((sum, d) => sum + d.minor, 0) / days.length);
+}
 
 /**
  * 从快照时间线推日耗。区间口径 30 天、至少两条快照且跨度过半天——
@@ -373,6 +407,8 @@ function estimateBurn(
     if (entry.autoSource === 'openrouter' && usageBurn !== null) {
         return { minorPerDay: usageBurn, basis: 'usage' };
     }
+    const payg = paygBurn(readBilling(row, nowMs));
+    if (payg !== null) return { minorPerDay: payg, basis: 'payg' };
     if (balanceBurn !== null) return { minorPerDay: balanceBurn, basis: 'snapshots' };
     const fromGateway = gatewayBurn(d, entry, nowMs);
     if (fromGateway !== null) return { minorPerDay: fromGateway, basis: 'gateway' };
@@ -398,6 +434,10 @@ export interface CostAccountView extends CostCatalogEntry {
     /** 预付：余额 / 日耗；订阅：距到期日的天数。null = 缺数据算不出 */
     daysLeft: number | null;
     alerting: boolean;
+    /** 余额到了 balanceFloorMinor 或更低 */
+    belowFloor: boolean;
+    /** 预警窗口（alertDays）内将自动续费、或到期后仍未续上的实例；续费从本账户余额扣 */
+    renewals: { name: string; id: string; endsAt: string }[];
     /** 自动取数是否已配好（openrouter：Management Key；aliyun：账单子用户 AK） */
     autoConfigured: boolean;
     snapshots: SnapshotView[];
@@ -432,6 +472,8 @@ export function listCostAccounts(nowMs = Date.now()): CostAccountView[] {
         }
 
         const alertDays = row?.alertDays ?? EMPTY_ROW.alertDays;
+        const belowFloor =
+            entry.balanceFloorMinor !== undefined && balanceMinor !== null && balanceMinor <= entry.balanceFloorMinor;
         const snapshots = d
             .prepare(
                 'SELECT ts, balanceMinor, usageMinor, source FROM cost_snapshot WHERE service = ? ORDER BY ts DESC LIMIT 12'
@@ -451,7 +493,11 @@ export function listCostAccounts(nowMs = Date.now()): CostAccountView[] {
             burnMinorPerDay: burn?.minorPerDay ?? null,
             burnBasis: burn?.basis ?? null,
             daysLeft,
-            alerting: daysLeft !== null && daysLeft <= alertDays,
+            alerting: belowFloor || (daysLeft !== null && daysLeft <= alertDays),
+            belowFloor,
+            renewals: (readBilling(row, nowMs)?.renewals ?? []).filter(
+                (r) => Date.parse(r.endsAt) - nowMs <= alertDays * DAY_MS
+            ),
             autoConfigured: autoConfigured(entry),
             snapshots,
         };
@@ -536,8 +582,10 @@ export function gatewayCostDetail(nowMs = Date.now(), days = 7): GatewayCostRow[
 // 自动取数
 // ---------------------------------------------------------------------------
 
-/** 阿里云 BSS QueryAccountBalance（V1 RPC 签名，与短信同一套配方）。返回：分 */
-async function fetchAliyunBalanceCents(account: 'primary' | 'gongfu' = 'primary'): Promise<number> {
+type AliyunAccount = 'primary' | 'gongfu';
+
+/** 阿里云 BSS 只读接口（V1 RPC 签名，与短信同一套配方）。返回 Data */
+async function callBss<T>(account: AliyunAccount, action: string, query: Record<string, string> = {}): Promise<T> {
     const vendor = getVendorConfig();
     const cfg = account === 'gongfu'
         ? { billingAccessKeyId: vendor.billingGongfuAccessKeyId, billingAccessKeySecret: vendor.billingGongfuAccessKeySecret }
@@ -548,7 +596,8 @@ async function fetchAliyunBalanceCents(account: 'primary' | 'gongfu' = 'primary'
             : '未配置账单查询凭证（GW_BILLING_AK_ID / GW_BILLING_AK_SECRET）');
     }
     const params: Record<string, string> = {
-        Action: 'QueryAccountBalance',
+        ...query,
+        Action: action,
         Version: '2017-12-14',
         Format: 'JSON',
         AccessKeyId: cfg.billingAccessKeyId,
@@ -566,18 +615,65 @@ async function fetchAliyunBalanceCents(account: 'primary' | 'gongfu' = 'primary'
     const json = (await res.json().catch(() => null)) as {
         Code?: string;
         Message?: string;
-        Data?: { AvailableAmount?: string; Currency?: string };
+        Data?: T;
     } | null;
-    // BSS 的成功信封是 Code:"200"；失败时 Code 是错误码字符串（HTTP 状态也非 200）
-    if (!res.ok || !json || json.Code !== '200') {
-        throw new Error(`QueryAccountBalance 失败：${json?.Code ?? res.status} ${json?.Message ?? ''}`.trim());
+    // BSS 的成功信封：余额接口是 Code:"200"，账单与实例接口是 Code:"Success"；失败时 Code 是错误码字符串（HTTP 状态也非 200）
+    if (!res.ok || !json || (json.Code !== '200' && json.Code !== 'Success') || !json.Data) {
+        throw new Error(`${action} 失败：${json?.Code ?? res.status} ${json?.Message ?? ''}`.trim());
     }
+    return json.Data;
+}
+
+/** 可用余额。返回：分 */
+async function fetchAliyunBalanceCents(account: AliyunAccount): Promise<number> {
+    const data = await callBss<{ AvailableAmount?: string }>(account, 'QueryAccountBalance');
     // 金额是字符串且可能带千分位逗号（"1,234.56"）
-    const amount = Number(String(json.Data?.AvailableAmount ?? '').replace(/,/g, ''));
+    const amount = Number(String(data.AvailableAmount ?? '').replace(/,/g, ''));
     if (!Number.isFinite(amount)) {
-        throw new Error(`QueryAccountBalance 返回的金额无法解析：${json.Data?.AvailableAmount ?? '(空)'}`);
+        throw new Error(`QueryAccountBalance 返回的金额无法解析：${data.AvailableAmount ?? '(空)'}`);
     }
     return Math.round(amount * 100);
+}
+
+const RENEWAL_PRODUCT_NAMES: Record<string, string> = {
+    ecs: '云服务器 ECS',
+    ace_eweb: '轻量应用服务器',
+    alimail: '企业邮箱',
+};
+
+/** 最近 3 个完整自然日的按量账单 + 开了自动续费的实例。任一请求失败就整体失败，不拿半份账单推日耗 */
+async function fetchAliyunBilling(account: AliyunAccount, nowMs: number): Promise<AliyunBilling> {
+    const paygDays: AliyunBilling['paygDays'] = [];
+    for (let i = 1; i <= PAYG_DAYS; i++) {
+        // 账单日按北京时间切
+        const date = new Date(nowMs + 8 * 3_600_000 - i * DAY_MS).toISOString().slice(0, 10);
+        const bill = await callBss<{
+            Items?: { Item?: { SubscriptionType?: string; PretaxAmount?: number }[] };
+        }>(account, 'QueryAccountBill', {
+            BillingCycle: date.slice(0, 7),
+            BillingDate: date,
+            Granularity: 'DAILY',
+            IsGroupByProduct: 'true',
+            PageSize: '300',
+        });
+        const amount = (bill.Items?.Item ?? [])
+            .filter((x) => x.SubscriptionType === 'PayAsYouGo')
+            .reduce((sum, x) => sum + (x.PretaxAmount ?? 0), 0);
+        paygDays.push({ date, minor: Math.round(amount * 100) });
+    }
+    const instances = await callBss<{
+        InstanceList?: { ProductCode?: string; InstanceID: string; Region?: string; RenewStatus?: string; EndTime: string }[];
+    }>(account, 'QueryAvailableInstances', { RenewStatus: 'AutoRenewal', PageSize: '100' });
+    const renewals = (instances.InstanceList ?? [])
+        .filter((x) => x.RenewStatus === 'AutoRenewal')
+        .map((x) => ({
+            name: [RENEWAL_PRODUCT_NAMES[x.ProductCode ?? ''] ?? x.ProductCode ?? '未知产品', x.Region]
+                .filter(Boolean)
+                .join(' '),
+            id: x.InstanceID,
+            endsAt: x.EndTime,
+        }));
+    return { at: new Date(nowMs).toISOString(), paygDays, renewals };
 }
 
 export interface RefreshResult {
@@ -608,6 +704,11 @@ export async function refreshAutoBalances(nowMs = Date.now()): Promise<RefreshRe
             }
             withTransaction((d) => recordBalance(d, entry.service, balanceMinor, usageMinor, 'auto', nowIso));
             refreshed.push({ service: entry.service, balanceMinor });
+            if (entry.autoSource !== 'openrouter') {
+                const billing = await fetchAliyunBilling(entry.autoSource === 'aliyun_bss_gongfu' ? 'gongfu' : 'primary', nowMs);
+                getDb().prepare('UPDATE cost_account SET billingJson = ? WHERE service = ?')
+                    .run(JSON.stringify(billing), entry.service);
+            }
         } catch (e) {
             errors.push({ service: entry.service, message: e instanceof Error ? e.message : String(e) });
         }
@@ -621,19 +722,23 @@ export async function refreshAutoBalances(nowMs = Date.now()): Promise<RefreshRe
 
 const ALERT_THROTTLE_MS = 72 * 3_600_000;
 
+const yuan = (minor: number | null | undefined) => (minor == null ? '未知' : `¥${(minor / 100).toFixed(2)}`);
+
 /**
  * 有账户跌破阈值时给维护者发一封提醒（Resend，与邮箱验证码同通道）。
  *
  * 未配 AWD_COST_ALERT_EMAIL 或本站没有 Resend 密钥就静默跳过——预警的主战场是
  * cron + 邮件，但后台页上的红色行不依赖这里，邮件只是「没人开后台也能知道」的兜底。
- * 72 小时内不重发：余额见底后每天一封只会被当垃圾邮件屏蔽，反而错过真正的变化。
+ * 同一项 72 小时内不重发：余额见底后每天一封只会被当垃圾邮件屏蔽，反而错过真正的变化。
+ * 但新冒出来的一项不受别家刚发过的那封压制，立刻发。
  */
 export async function maybeSendCostAlert(
     accounts: CostAccountView[],
     nowMs = Date.now()
 ): Promise<{ sent: boolean; reason: string }> {
     const alerting = accounts.filter((a) => a.alerting);
-    if (alerting.length === 0) return { sent: false, reason: 'no_alerts' };
+    const renewing = accounts.filter((a) => a.renewals.length > 0);
+    if (alerting.length === 0 && renewing.length === 0) return { sent: false, reason: 'no_alerts' };
 
     const to = process.env.AWD_COST_ALERT_EMAIL || '';
     const apiKey = process.env.AWD_MAIL_RESEND_KEY || '';
@@ -641,22 +746,45 @@ export async function maybeSendCostAlert(
     if (!to || !apiKey || !from) return { sent: false, reason: 'not_configured' };
 
     const d = getDb();
-    const last = d
-        .prepare("SELECT ts FROM admin_audit WHERE action = 'cost_alert_emailed' ORDER BY ts DESC LIMIT 1")
-        .get() as { ts: string } | undefined;
-    if (last && nowMs - Date.parse(last.ts) < ALERT_THROTTLE_MS) {
-        return { sent: false, reason: 'throttled' };
-    }
+    const services = alerting.map((a) => a.service);
+    const renewals = renewing.flatMap((a) => a.renewals.map((r) => r.id));
+    const recent = d
+        .prepare("SELECT detail FROM admin_audit WHERE action = 'cost_alert_emailed' AND ts > ?")
+        .all(new Date(nowMs - ALERT_THROTTLE_MS).toISOString()) as { detail: string }[];
+    const mailed = new Set(
+        recent.flatMap((r) => {
+            const detail = JSON.parse(r.detail) as { services?: string[]; renewals?: string[] };
+            return [...(detail.services ?? []), ...(detail.renewals ?? [])];
+        })
+    );
+    if ([...services, ...renewals].every((id) => mailed.has(id))) return { sent: false, reason: 'throttled' };
 
     const lines = alerting.map((a) => {
         const days = a.daysLeft === null ? '?' : String(Math.max(0, Math.floor(a.daysLeft)));
         const what = a.kind === 'subscription' ? '距到期' : '按当前日耗预计可用';
+        if (a.belowFloor) {
+            const estimate = a.daysLeft === null ? '' : `，${what}约 ${days} 天`;
+            return `- ${a.name}：余额 ${yuan(a.balanceMinor)}，已到底线 ${yuan(a.balanceFloorMinor)} 或更低${estimate}。${a.checkHint}`;
+        }
         return `- ${a.name}：${what}约 ${days} 天（阈值 ${a.alertDays} 天）。${a.checkHint}`;
     });
-    const subject = `[AI WorkDeck] 外部服务余额预警：${alerting.length} 项需要充值/续费`;
+    const renewalLines = renewing.flatMap((a) =>
+        a.renewals.map((r) => {
+            const left = (Date.parse(r.endsAt) - nowMs) / DAY_MS;
+            const date = new Date(Date.parse(r.endsAt) + 8 * 3_600_000).toISOString().slice(0, 10);
+            const when = left < 0 ? `已于 ${date} 到期仍未续上` : `${date} 到期（约 ${Math.floor(left)} 天后），将自动续费`;
+            return `- ${r.name} ${r.id}：${when}，从「${a.name}」余额扣（现有 ${yuan(a.balanceMinor)}）`;
+        })
+    );
+    const subject =
+        alerting.length > 0
+            ? `[AI WorkDeck] 外部服务余额预警：${alerting.length} 项需要充值/续费`
+            : `[AI WorkDeck] 即将自动续费：${renewalLines.length} 项，请确认余额够扣`;
     const text =
-        `以下外部服务即将见底或到期，请尽快充值/续费，避免用户侧服务中断：\n\n` +
-        `${lines.join('\n')}\n\n` +
+        (lines.length > 0
+            ? `以下外部服务即将见底或到期，请尽快充值/续费，避免用户侧服务中断：\n\n${lines.join('\n')}\n\n`
+            : '') +
+        (renewalLines.length > 0 ? `即将自动续费（未计入上面的日耗）：\n\n${renewalLines.join('\n')}\n\n` : '') +
         `明细与手动记账：官网后台「成本台账」页。\n`;
 
     const res = await fetch('https://api.resend.com/emails', {
@@ -672,7 +800,7 @@ export async function maybeSendCostAlert(
     d.prepare('INSERT INTO admin_audit (ts, action, detail) VALUES (?, ?, ?)').run(
         new Date(nowMs).toISOString(),
         'cost_alert_emailed',
-        JSON.stringify({ to, services: alerting.map((a) => a.service) })
+        JSON.stringify({ to, services, renewals })
     );
     return { sent: true, reason: 'sent' };
 }

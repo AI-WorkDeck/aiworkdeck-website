@@ -31,7 +31,7 @@ import {
  */
 
 type CostCurrency = 'CNY' | 'USD' | 'POINT' | 'CALL';
-type BurnBasis = 'override' | 'usage' | 'snapshots' | 'gateway';
+type BurnBasis = 'override' | 'usage' | 'payg' | 'snapshots' | 'gateway';
 
 interface SnapshotView {
     ts: string;
@@ -59,6 +59,7 @@ interface CostAccountView {
     burnBasis: BurnBasis | null;
     daysLeft: number | null;
     alerting: boolean;
+    renewals: { name: string; id: string; endsAt: string }[];
     autoConfigured: boolean;
     snapshots: SnapshotView[];
 }
@@ -114,6 +115,7 @@ const CUR: Record<CostCurrency, { prefix: string; suffix: string; decimals: numb
 const BASIS_LABEL: Record<BurnBasis, string> = {
     override: '手动指定',
     usage: '上游用量',
+    payg: '近期按量账单',
     snapshots: '余额回推',
     gateway: '流水推算',
 };
@@ -297,7 +299,7 @@ export function CostLedger() {
 
             <Panel
                 title="外部服务账户"
-                description="日耗为估算值，口径按行内标注（手动指定 / 上游用量 / 余额回推 / 流水推算）。流水推算只覆盖经网关的调用，短信、服务器续费等开销以余额回推为准。"
+                description="日耗为估算值，口径按行内标注（手动指定 / 上游用量 / 近期按量账单 / 余额回推 / 流水推算）。阿里云只按近期按量账单算日耗，一次性订单不计入，即将自动续费的实例单独列出。"
                 actions={
                     <Button size="sm" variant="outline" onClick={refresh} disabled={busy}>
                         <RefreshCw className={`size-3.5 ${busy ? 'animate-spin' : ''}`} />
@@ -339,6 +341,11 @@ export function CostLedger() {
                                                     ? ` · 手动记于 ${fmtDate(a.balanceAt)}`
                                                     : ''}
                                             </span>
+                                            {a.renewals.map((r) => (
+                                                <span key={r.id} className="block text-[11px] text-red-600 mt-0.5">
+                                                    {fmtDate(r.endsAt)} 自动续费：{r.name} {r.id}
+                                                </span>
+                                            ))}
                                         </td>
                                         <td className={TD_NUM}>
                                             {a.kind === 'subscription' ? (

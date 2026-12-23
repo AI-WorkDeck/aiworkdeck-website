@@ -1978,6 +1978,15 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
         );`);
     },
   },
+  {
+    // 成本台账：最近一次拉到的阿里云按量日账单与自动续费清单（JSON，见 lib/cost-ledger.ts 的 AliyunBilling）
+    version: 62,
+    up(d) {
+      if (!(d.prepare('PRAGMA table_info(cost_account)').all() as { name: string }[]).some(c => c.name === 'billingJson')) {
+        d.exec('ALTER TABLE cost_account ADD COLUMN billingJson TEXT');
+      }
+    },
+  },
 ];
 
 /**
