@@ -16,7 +16,7 @@ import {streamChat} from './chat.js';
 import {runDocumentAgent} from './agent-runner.js';
 import {countLiteralMatches,validateProposal} from './proposal.js';
 
-const requestedLocale=initialLocale({query:new URLSearchParams(location.search).get('lang'),cookie:document.cookie,languages:navigator.languages});
+const requestedLocale=initialLocale({query:new URLSearchParams(location.search).get('lang'),cookie:document.cookie,languages:navigator.languages,offered:brand.locales});
 const projectText=projectLocales[requestedLocale];
 const language=requestedLocale==='zh'||requestedLocale==='zh-hant'?'zh':'en';
 const en=language==='en';

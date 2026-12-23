@@ -5,7 +5,7 @@ import { i18n, LOCALE_META, pickLocale, toBaseLocale, type Locale } from '@/i18n
 import type { getDictionary } from '@/get-dictionary';
 import { RELEASES } from '@/content/releases';
 import { REPO_URL } from '@/lib/structured-data';
-import { OPEN_SOURCE_CARDS } from '@/lib/features';
+import { OPEN_SOURCE_CARDS, WEB_EDITOR } from '@/lib/features';
 import { getGithubStars } from '@/lib/github-stars';
 import { getLatestVersion } from '@/lib/latest-release';
 import { plural } from '@/lib/plural';
@@ -132,7 +132,7 @@ export async function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                     </div>
                     <div className="gx-sublinks" data-reveal>
                         {/* W35: the no-install web version, for locked-down work computers. Plain link: no engine prefetch on the home page. */}
-                        <a href={`/web/?lang=${lang}`} className="gx-link">{dict.startPage.webFallback.link}</a>
+                        {WEB_EDITOR && <a href={`/web/?lang=${lang}`} className="gx-link">{dict.startPage.webFallback.link}</a>}
                         {(siteConfig.paymentChannel === 'wxpay' || signupGrantDisplay(lang)) && (() => {
                             const grant = signupGrantDisplay(lang);
                             const grantLine = grant && dict.common?.grant ? signupGrantLine(grant, dict.common.grant) : null;

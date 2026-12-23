@@ -73,6 +73,8 @@ write('brand.generated.json', {
   // Colour of the code in the built-in emails.
   mailColour: (loaded.palette.web ?? loaded.palette).logo['mark-deep'],
   sms: pick(brand.messaging.sms, 'signName', 'templateCode'),
+  // The browser editor (/web) is a separate build, docs/self-hosting.md. The default brand always has it.
+  webEditor: loaded.isDefault || fs.existsSync(path.join(ROOT, 'public/web/index.html')),
   // owner/name of the GitHub repository whose releases carry the installers, read from the update addresses.
   releasesRepo: brand.update.manifestUrls?.default?.map((url) => /^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\//.exec(url)?.[1]).find(Boolean),
 });
@@ -80,6 +82,7 @@ await writeLook(loaded, assetPath);
 
 write('brand-workbench.generated.json', {
   id: brand.id, isDefault: loaded.isDefault, name: brand.name.full, aiAuthor: ids.documentAiAuthor,
+  locales: LOCALES.filter((l) => brand.features.locales.includes(l.code)).map((l) => l.website),
   names: Object.fromEntries(LOCALES.map((l) => [l.website, brand.name.locales[l.code]?.full]).filter(([, name]) => name)),
   ...(loaded.isDefault ? {} : { colours: workbenchColours(loaded.palette) }),
 });

@@ -118,11 +118,11 @@ const CASES: Record<string, Case> = {
     const { WEB_EDITOR } = await import('@/lib/features');
     assert.equal(WEB_EDITOR, fs.existsSync(path.join(ROOT, 'public/web/index.html')), 'the link follows the build');
     const values = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib/brand-workbench.generated.json'), 'utf8'));
-    const { offeredLocale } = await import('../web-workbench/src/project-locales.js' as string);
+    const { initialLocale } = await import('../web-workbench/src/project-locales.js' as string);
     assert.deepEqual(values.locales, ['zh', 'en']);
-    const first = (languages: string[], query?: string) => offeredLocale({ languages, query }, values.locales);
+    const first = (languages: string[], query?: string) => initialLocale({ languages, query, offered: values.locales });
     assert.equal(first(['pt-BR']), 'zh'); assert.equal(first(['pt-BR', 'en-US']), 'en'); assert.equal(first([], 'pt'), 'zh');
-    assert.equal(first(['zh-TW']), 'zh'); assert.equal(offeredLocale({ languages: ['zh-CN'] }, ['en']), 'en');
+    assert.equal(first(['zh-TW']), 'zh'); assert.equal(initialLocale({ languages: ['zh-CN'], offered: ['en'] }), 'en');
   } },
 
   'page check': { base: 'onesite', site: 'cn', async check() {
@@ -218,6 +218,7 @@ async function sourceLinks(repo: string) {
     for (const href of hrefs) assert.ok(/^(https:\/\/|mailto:|#|\/zh|\/web|\/api\/)/.test(href), `${name}: broken link "${href}"`);
     if (!repo) assert.doesNotMatch(hrefs.join('\n'), /github\.com/, `${name}: names the repository`);
     if (name === 'home') assert.ok(!html.includes('git clone') && !html.includes(dict.home.ide.hero.star), 'the home page has no repository card or star button');
+    if (name === 'home' || name === 'start') assert.equal(html.includes('href="/web/'), fs.existsSync(path.join(ROOT, 'public/web/index.html')), `${name}: link to the browser editor`);
   }
 }
 

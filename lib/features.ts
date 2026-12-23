@@ -9,6 +9,9 @@ export const DONATIONS = !!brand.features.donations;
 /** Star count, repository card, contributors and published accounts; they need the address of the repository. */
 export const OPEN_SOURCE_CARDS = !!(brand.features.openSourceCards && REPO_URL);
 
+/** The document editor in the browser was built (/web). */
+export const WEB_EDITOR = brand.webEditor;
+
 const LEFT_OUT = [
   ...(MARKETING ? [] : ['/articles', '/videos', '/faq', '/updates', '/workspace', '/deployment']),
   ...(OPEN_SOURCE_CARDS ? [] : ['/contributors', '/transparency']),

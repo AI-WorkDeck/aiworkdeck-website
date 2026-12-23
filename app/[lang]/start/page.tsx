@@ -18,6 +18,7 @@ import { MobileStart } from './MobileStart';
 import { MobileAppSection } from './MobileAppSection';
 import { pageAlternates } from '@/lib/page-metadata';
 import { WebVersionLink } from '@/components/WebVersionLink';
+import { WEB_EDITOR } from '@/lib/features';
 
 /** The cn site serves a 503 maintenance page during the ICP transfer (POLISH W33). Set to false when it reopens. */
 const CN_SITE_IN_ICP_MAINTENANCE = true;
@@ -123,7 +124,7 @@ export default async function StartPage({
                 {!isMobile && mobileApp}
 
                 {/* 网页版：只在下载页作为「装不了软件」时的次要选项，并如实标出代价 */}
-                {!isMobile && (
+                {!isMobile && WEB_EDITOR && (
                     <p className="mt-8 mb-16 text-[13.5px] leading-relaxed text-neutral-gray-medium">
                         {t.webFallback.text}{' '}
                         <WebVersionLink href={`/web/?lang=${lang}`} className="font-semibold text-king-forest underline decoration-king-gold underline-offset-4 hover:decoration-king-forest">{t.webFallback.link}</WebVersionLink>

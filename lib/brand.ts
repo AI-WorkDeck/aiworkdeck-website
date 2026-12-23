@@ -56,6 +56,7 @@ export interface Brand {
   releasesRepo?: string;
   features: { marketingContent?: 'default' | 'none'; donations?: boolean; openSourceCards?: boolean };
   mailColour: string;
+  webEditor: boolean;
   /** URL codes of the languages the brand offers. */
   locales: string[];
 }
