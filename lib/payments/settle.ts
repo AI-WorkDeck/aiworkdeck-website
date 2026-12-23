@@ -2,7 +2,7 @@ import {endPaymentReview} from '../postpaid';
 import { getOrder } from '../orders';
 import { settleOrderPaid } from '../wallet';
 import { soldHere, termsOf } from '../order-terms';
-import { getDb } from '../db';
+import { reportPayment } from './report';
 import { ChannelSettlement } from './types';
 
 /**
@@ -60,7 +60,7 @@ export function settleFromChannel(s: ChannelSettlement): SettleResult {
 
   const terms = termsOf(order);
   if (!soldHere(terms)) {
-    reportSoldElsewhere(JSON.stringify({ outTradeNo: order.outTradeNo, brand: terms.brand, site: terms.site, amountCents: order.amount, currency: order.currency, channel: order.channel }));
+    reportPayment('paid_order_sold_elsewhere', { outTradeNo: order.outTradeNo, brand: terms.brand, site: terms.site, amountCents: order.amount, currency: order.currency, channel: order.channel });
     return { ok: false, reason: 'sold_elsewhere' };
   }
 
@@ -73,13 +73,6 @@ export function settleFromChannel(s: ChannelSettlement): SettleResult {
 
   if(order.userId)endPaymentReview(order.userId,s.outTradeNo);
   return { ok: true, alreadyPaid: result.alreadyPaid };
-}
-
-/** A payment for another brand or site: for the owner to refund or pass on. One entry, however often the channel calls. */
-function reportSoldElsewhere(detail: string) {
-  const db = getDb();
-  if (db.prepare("SELECT 1 FROM admin_audit WHERE action = 'paid_order_sold_elsewhere' AND detail = ?").get(detail)) return;
-  db.prepare("INSERT INTO admin_audit (ts, action, detail) VALUES (?, 'paid_order_sold_elsewhere', ?)").run(new Date().toISOString(), detail);
 }
 
 /** 结算失败原因的日志文案（面向运维，不对外返回）。 */

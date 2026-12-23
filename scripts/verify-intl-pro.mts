@@ -323,6 +323,37 @@ try {
     assert.equal((await deliver(a.outTradeNo)).body.settled, true); assert.equal(passes(a.outTradeNo), 1);
     ok('checkout already paid -> settled once; payment on its way -> no new checkout');
 
+    // The phone apps' top-up goes through its own route.
+    process.env.AWD_MOBILE_BILLING_SECRET = 'verify-mobile-secret-0123456789';
+    const { POST: internal } = await import('@/app/api/internal/account/route');
+    const topUp = async () => {
+      const res = await workAsyncStorage.run({ forceStatic: true }, () => internal(new NextRequest('http://127.0.0.1/api/internal/account', { method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-internal-secret': process.env.AWD_MOBILE_BILLING_SECRET! }, body: JSON.stringify({ action: 'create-recharge', accountId: buyer, amountCents: 1000, idempotencyKey: 'app-1' }) })));
+      return { status: res.status, ...(await res.json()) } as { status: number; outTradeNo: string; redirectUrl?: string; error?: string };
+    };
+    const app = await topUp();
+    assert.equal(app.status, 200);
+    assert.equal((await topUp()).redirectUrl, app.redirectUrl);
+    const appRef = remote.get(getOrder(app.outTradeNo)!.providerRef!)!;
+    Object.assign(appRef, { status: 'complete', url: null });
+    assert.deepEqual([(await topUp()).error, getOrder(app.outTradeNo)!.status], ['payment_processing', 'pending']);
+    appRef.payment_status = 'paid';
+    assert.deepEqual([(await topUp()).error, getOrder(app.outTradeNo)!.status], ['order_already_paid', 'paid']);
+    assert.equal(count("SELECT COUNT(*) AS n FROM wallet_ledger WHERE refOrderId = ? AND kind = 'recharge'", app.outTradeNo), 1);
+    ok('phone app top-up: the same checkout; already paid -> settled once');
+
+    // The price list changes between the order and the retry (the case of the review): same checkout, and its payment counts.
+    const early = await open('retry-price'); const earlyRef = getOrder(early.outTradeNo)!.providerRef!; const soFar = sessions.length;
+    const monthly = pro.PRO_PRODUCTS.find((p) => p.skuId === 'pro_monthly') as { priceCentsUsd?: number };
+    monthly.priceCentsUsd = 2200;
+    try {
+      assert.deepEqual([(await open('retry-price')).redirectUrl, sessions.length], [early.redirectUrl, soFar]);
+      assert.equal((await ask('new-order-old-price')).status, 400, 'a new order takes the new price');
+      assert.equal((await deliver(early.outTradeNo, { id: earlyRef }, 'checkout.session.async_payment_succeeded')).body.settled, true);
+      assert.deepEqual([passes(early.outTradeNo), audit(early.outTradeNo)], [1, 0]);
+    } finally { monthly.priceCentsUsd = 1999; }
+    ok('retry after a price change -> the same checkout; its late payment gives Pro');
+
     // Only a checkout that nobody can pay any more is replaced.
     const old = await open('retry-3'); const oldRef = getOrder(old.outTradeNo)!.providerRef!;
     Object.assign(remote.get(oldRef)!, { status: 'expired', url: null });
