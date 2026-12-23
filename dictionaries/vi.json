@@ -194,7 +194,6 @@
     },
     "pricing": {
       "title": "Giá đơn giản, minh bạch",
-      "eyebrow": "Bảng giá",
       "subtitle": "Chọn trả theo mức dùng, gói đăng ký cá nhân hoặc triển khai riêng.",
       "community": {
         "title": "Bản Cộng đồng",
@@ -324,9 +323,8 @@
       "submitCta": "Gửi Skill"
     },
     "articlesPreview": {
-      "eyebrow": "BÀI VIẾT",
       "title": "Xem ứng dụng trong vụ việc thực tế",
-      "desc": "Chúng tôi viết hướng dẫn sản phẩm và ghi chú trên Tài khoản chính thức WeChat. Mỗi thẻ sẽ mở bài viết đầy đủ trên WeChat.",
+      "desc": "Chúng tôi viết hướng dẫn sản phẩm và ghi chú trên Tài khoản chính thức WeChat.",
       "readOnWechat": "Đọc trên WeChat",
       "browseAll": "Tất cả bài viết"
     },
@@ -336,7 +334,7 @@
     "title": "Chúng tôi dùng nó vào vụ việc thế nào: bài viết trên WeChat",
     "metaDescription": "Hướng dẫn sản phẩm và ghi chú mà AI WorkDeck đăng trên WeChat: kiện tụng, thẩm định và các quy trình làm việc trên máy tính cho vụ việc thực tế khác.",
     "eyebrow": "BÀI VIẾT · WECHAT",
-    "subtitle": "Các bài hướng dẫn sản phẩm và ghi chú chúng tôi đăng trên Kênh WeChat chính thức. Mỗi bài sẽ mở trong WeChat.",
+    "subtitle": "Các bài hướng dẫn sản phẩm và ghi chú chúng tôi đăng trên Kênh WeChat chính thức.",
     "readOnWechat": "Đọc trên WeChat",
     "sourceNote": "Các bài viết được đăng trên Kênh WeChat chính thức của chúng tôi."
   },
@@ -1563,7 +1561,7 @@
     "subtitle": "Hãy cho chúng tôi biết bạn muốn AI WorkDeck làm gì cho bạn",
     "intro": "Hãy mô tả vấn đề bạn muốn sản phẩm giải quyết hoặc tính năng bạn mong muốn. Mỗi đóng góp sẽ được đưa thẳng vào hàng chờ phân loại và được người duy trì đọc; nếu bạn để lại thông tin liên hệ, chúng tôi sẽ liên hệ khi đề xuất được chấp nhận hoặc cần làm rõ.",
     "fields": {
-      "text": "Bạn cần gì?",
+      "text": "Bạn cần gì? (bắt buộc)",
       "textPlaceholder": "Ví dụ: Tôi muốn việc rà soát hợp đồng tuân theo checklist của công ty từng mục một… Tình huống càng cụ thể, việc ưu tiên càng dễ dàng.",
       "contact": "Liên hệ (không bắt buộc)",
       "contactPlaceholder": "Email / điện thoại / WeChat",
@@ -1580,7 +1578,8 @@
       "invalid": "Mô tả quá ngắn hoặc không hợp lệ. Vui lòng mở rộng nội dung và thử lại.",
       "rate_limited": "Quá nhiều đề xuất. Vui lòng thử lại sau một giờ.",
       "quota": "Bạn đã đạt giới hạn gửi trong ngày. Vui lòng quay lại vào ngày mai.",
-      "server": "Gửi thất bại. Vui lòng thử lại sau."
+      "server": "Gửi thất bại. Vui lòng thử lại sau.",
+      "missing": "Vui lòng mô tả nhu cầu của bạn, ít nhất 5 ký tự."
     }
   },
   "updatesPage": {
@@ -2001,7 +2000,6 @@
       "deleteConfirm": "Xóa sẽ khiến bài đăng này biến mất vĩnh viễn với mọi người. Tiếp tục?"
     },
     "composer": {
-      "eyebrow": "New post",
       "title": "Bài đăng mới",
       "typeLabel": "Loại",
       "typeThread": "Thảo luận",
@@ -2030,7 +2028,6 @@
       }
     },
     "chat": {
-      "eyebrow": "Phòng chat",
       "title": "Phòng chat",
       "metaDescription": "Phòng chat của AI WorkDeck: một không gian trực tuyến nơi các luật sư và những người xây dựng legal-tech trao đổi về soạn thảo văn bản, plugin và Skill. Đăng nhập để tham gia trò chuyện.",
       "subtitle": "Một phòng duy nhất cho cả trang web. Chỉ giữ lại 500 tin nhắn mới nhất — lời nói sẽ dần trôi qua.",
@@ -2221,7 +2218,6 @@
       "agplNeed": "cung cấp WorkDeck hoặc sản phẩm phái sinh dưới dạng sản phẩm mã nguồn đóng/SaaS; cung cấp dịch vụ mạng mà không đáp ứng nghĩa vụ công bố tương tác mạng của AGPL; phát hành plugin/tùy chỉnh độc quyền cùng tiến trình cho giao thương mã nguồn đóng; cần nhãn hiệu, nhãn chứng nhận hoặc xác nhận Certified chính thức.",
       "agplFootnote": "Danh sách chưa đầy đủ; chi tiết trong thư mục legal/ của repo (bao gồm COMMERCIAL-LICENSE). Câu hỏi: hi@aiworkdeck.com.",
       "agplLegalLink": "Xem COMMERCIAL-LICENSE",
-      "ctaPrimary": "Tải xuống miễn phí",
       "ctaSecondary": "Nạp và mở khóa"
     },
     "pro": {
@@ -2284,7 +2280,6 @@
       "leadNote": "Gửi email cho chúng tôi để xác định phạm vi triển khai và nhận báo giá."
     },
     "commercialBrief": {
-      "eyebrow": "Licensing",
       "title": "Cấp phép thương mại & chứng nhận",
       "body": "Ngoài AGPL, nếu bạn cần giao hàng dạng mã nguồn đóng, plugin độc quyền, vận hành SaaS, hoặc nhãn chứng nhận chính thức, hãy trao đổi với chúng tôi về cấp phép thương mại và các chương trình Certified (hướng triển khai, plugin và đối tác).",
       "disclaimer": "Trang này không cấp nhãn hiệu hay chứng nhận; việc sử dụng Certified / nhãn hiệu yêu cầu thỏa thuận bằng văn bản.",
@@ -2466,7 +2461,6 @@
         "title": "IDE dành cho luật sư.",
         "tagline": "Gạt bỏ bộn bề. Trở về với nghề luật.",
         "lead": "Lập trình viên từ lâu đã có IDE: tệp, soạn thảo, tìm kiếm, phiên bản và AI trong cùng một cửa sổ. AI WorkDeck mang hạ tầng đó đến cho luật sư — sắp xếp theo vụ việc, mọi câu trả lời đều có nguồn, mọi thay đổi đều được ghi lại.",
-        "download": "Tải bản desktop",
         "star": "Gắn Star trên GitHub",
         "meta": "Bản cộng đồng miễn phí · Windows / macOS · {count} ngôn ngữ giao diện",
         "watch": "Xem phim giới thiệu",
@@ -2492,7 +2486,10 @@
       },
       "zoom": {
         "label": "Ảnh chụp màn hình sản phẩm. Di chuột lên để phóng to và xem quanh; Ctrl + cuộn hoặc chụm hai ngón để phóng to thêm. Bàn phím: + và − để thu phóng, phím mũi tên để di chuyển, Esc để trở lại.",
-        "hint": "Kéo để xem · nhấp để thả"
+        "hint": "Kéo để xem · nhấp để thả",
+        "labelTouch": "Ảnh chụp màn hình sản phẩm. Chạm Phóng to để xem chi tiết, rồi kéo bằng một ngón, hoặc chụm hai ngón.",
+        "zoomIn": "Phóng to",
+        "zoomOut": "Thu nhỏ"
       },
       "why": {
         "eyebrow": "Vì sao là IDE",
@@ -2559,7 +2556,6 @@
       "final": {
         "line1": "Trả thời gian về cho chuyên môn.",
         "line2": "Đưa công việc về một nơi.",
-        "download": "Tải miễn phí",
         "star": "Gắn Star trên GitHub"
       }
     }

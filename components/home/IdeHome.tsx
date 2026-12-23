@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image, { getImageProps } from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Check, Minus, Star } from 'lucide-react';
 import { i18n, LOCALE_META, pickLocale, toBaseLocale, type Locale } from '@/i18n-config';
@@ -17,7 +17,7 @@ import {
     FEATURED_EPISODE_IDS,
     PROMO_DURATION_SEC,
     formatDuration,
-    posterSrc,
+    posterThumbSrc,
     promoVideoId,
     videoSrc,
     episodePath,
@@ -56,6 +56,9 @@ export function heroImageFor(lang: Locale): { src: string; w: number; h: number 
     return { src: `/images/hero-workspace-${lang}-native.png`, w: 2698, h: 1662 };
 }
 
+/** 手机首屏：AI 面板的局部放大图（整张截图缩到手机宽度，字读不出） */
+const HERO_PHONE = { w: 722, h: 902 };
+
 export function videoCopyFor(dict: Dict): VideoPosterCopy {
     const h = dict.home.ide.hero;
     return { closeLabel: h.closeVideo, loading: h.videoLoading, error: h.videoError, retry: h.videoRetry };
@@ -86,6 +89,10 @@ export async function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
     const pillarImages = PILLAR_IMAGES[base];
     const heroImage = heroImageFor(lang);
     const videoCopy = videoCopyFor(dict);
+    const heroCommon = { alt: t.hero.imageAlt, loading: 'eager', fetchPriority: 'high' } as const;
+    const { props: heroWide } = getImageProps({ ...heroCommon, src: heroImage.src, width: heroImage.w, height: heroImage.h, sizes: '(min-width: 1320px) 1240px, 100vw' });
+    const { props: heroPhone } = getImageProps({ ...heroCommon, src: `/images/home/hero-phone-${lang}.webp`, width: HERO_PHONE.w, height: HERO_PHONE.h, sizes: '100vw' });
+    const zoomCopy = { label: t.zoom.label, labelTouch: t.zoom.labelTouch, zoomIn: t.zoom.zoomIn, zoomOut: t.zoom.zoomOut };
 
     return (
         <div className="ide-home gx">
@@ -100,9 +107,11 @@ export async function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                     <div className="gx-badges" data-reveal>
                         <span className="gx-glass gx-chip">{t.hero.openSource}</span>
                         {latestVersion && (
-                            <Link href={`/${lang}/updates`} className="gx-glass gx-chip gx-chip-link" data-shine>
-                                {t.hero.releaseBadge.replace('{version}', latestVersion)}
-                                <ArrowRight aria-hidden size={13} className="rtl:-scale-x-100" />
+                            <Link href={`/${lang}/updates`} className="gx-chip-link">
+                                <span className="gx-glass gx-chip" data-shine>
+                                    {t.hero.releaseBadge.replace('{version}', latestVersion)}
+                                    <ArrowRight aria-hidden size={13} className="rtl:-scale-x-100" />
+                                </span>
                             </Link>
                         )}
                     </div>
@@ -111,7 +120,7 @@ export async function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                     <p className="gx-lead" data-reveal>{t.hero.lead}</p>
                     <div className="gx-ctas" data-reveal>
                         <Link href={`/${lang}/start`} className="gx-btn gx-btn-primary" data-shine>
-                            {t.hero.download}
+                            {dict.common.webWorkbench.download}
                             <ArrowRight aria-hidden size={16} className="rtl:-scale-x-100" />
                         </Link>
                         <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="gx-btn gx-glass" data-shine>
@@ -154,16 +163,11 @@ export async function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                                 videoLabel={t.hero.videoAria}
                                 copy={videoCopy}
                             >
-                                <ZoomFrame hiResSrc={heroImage.src} label={t.zoom.label}>
-                                    <Image
-                                        src={heroImage.src}
-                                        alt={t.hero.imageAlt}
-                                        width={heroImage.w}
-                                        height={heroImage.h}
-                                        priority
-                                        sizes="(min-width: 1320px) 1240px, 100vw"
-                                        className="ide-window-img"
-                                    />
+                                <ZoomFrame hiResSrc={heroImage.src} copy={zoomCopy}>
+                                    <picture>
+                                        <source media="(max-width: 760px)" srcSet={heroPhone.srcSet} sizes={heroPhone.sizes} width={HERO_PHONE.w} height={HERO_PHONE.h} />
+                                        <img {...heroWide} className="ide-window-img" />
+                                    </picture>
                                 </ZoomFrame>
                             </VideoPoster>
                         </div>
@@ -206,7 +210,7 @@ export async function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                             <div className="gx-tour-frame">
                                 <div className="gx-tour-view">
                                     {/* eslint-disable-next-line @next/next/no-img-element -- 同一张首屏图，已由上方 Next Image 预加载；这里要整图做位移缩放 */}
-                                    <ZoomFrame label={t.zoom.label} hint={t.zoom.hint} lockable maxScale={2.5}>
+                                    <ZoomFrame copy={zoomCopy} hint={t.zoom.hint} lockable maxScale={2.5}>
                                         <img src={heroImage.src} alt="" width={heroImage.w} height={heroImage.h} className="gx-tour-img" loading="lazy" decoding="async" />
                                     </ZoomFrame>
                                 </div>
@@ -285,8 +289,8 @@ export async function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                                     variant="card"
                                     className="ide-episode-media"
                                 >
-                                    {/* eslint-disable-next-line @next/next/no-img-element -- 封面经 /api/video 302 到 CDN 签名链接，Next Image 优化器拿不到 */}
-                                    <img src={posterSrc(ep.id)} alt="" loading="lazy" width={1280} height={720} />
+                                    {/* eslint-disable-next-line @next/next/no-img-element -- 已是压好的小图 */}
+                                    <img src={posterThumbSrc(ep.id)} alt="" loading="lazy" width={800} height={450} />
                                 </VideoPoster>
                                 <p className="gx-episode-meta">{v.series[ep.series]} · {formatDuration(ep.durationSec)}</p>
                                 {/* Native navigation preserves this card position even after refreshing the episode. */}
@@ -363,7 +367,7 @@ export function IdeFinal({ lang, dict }: { lang: Locale; dict: Dict }) {
                 <div className="gx-final" data-reveal="zoom">
                     <h2 className="gx-final-title">{t.line1}<br /><em>{t.line2}</em></h2>
                     <div className="gx-ctas">
-                        <Link href={`/${lang}/start`} className="gx-btn gx-btn-primary" data-shine>{t.download}<ArrowRight aria-hidden size={16} className="rtl:-scale-x-100" /></Link>
+                        <Link href={`/${lang}/start`} className="gx-btn gx-btn-primary" data-shine>{dict.common.webWorkbench.download}<ArrowRight aria-hidden size={16} className="rtl:-scale-x-100" /></Link>
                         <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="gx-btn gx-glass" data-shine><Star aria-hidden size={16} />{t.star}</a>
                     </div>
                 </div>

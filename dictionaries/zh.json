@@ -194,7 +194,6 @@
     },
     "pricing": {
       "title": "简单透明的定价",
-      "eyebrow": "Pricing",
       "subtitle": "按需充值、个人订阅或独立部署，选择适合你的工作方式。",
       "community": {
         "title": "社区版",
@@ -324,9 +323,8 @@
       "submitCta": "创建并提交我的 Skill"
     },
     "articlesPreview": {
-      "eyebrow": "ARTICLES · 实录",
       "title": "看看它在真实案子里怎么用",
-      "desc": "我们在公众号写产品实录与思考。点开卡片，在微信公众号阅读全文。",
+      "desc": "我们在公众号写产品实录与思考。",
       "readOnWechat": "在公众号阅读",
       "browseAll": "全部文章"
     },
@@ -336,7 +334,7 @@
     "title": "我们怎么用它办案：公众号实录",
     "metaDescription": "AI WorkDeck 在公众号发布的产品实录与思考：诉讼、尽调等真实场景的桌面端使用记录。",
     "eyebrow": "文章 · 公众号",
-    "subtitle": "我们在公众号写的产品实录与思考。点开在微信公众号阅读。",
+    "subtitle": "我们在公众号写的产品实录与思考。",
     "readOnWechat": "在公众号阅读",
     "sourceNote": "文章发布于我们的微信公众号。"
   },
@@ -1565,7 +1563,7 @@
     "subtitle": "告诉我们你希望 AI WorkDeck 帮你做什么",
     "intro": "写下你在工作中希望产品解决的问题或想要的功能。每一条提交都会直接进入我们的分诊队列，由维护团队逐条阅读；留下联系方式的话，被采纳或需要进一步了解时我们会联系你。",
     "fields": {
-      "text": "需求描述",
+      "text": "需求描述（必填）",
       "textPlaceholder": "例如：希望合同审查能按我们所里的审查清单逐条出具意见……场景越具体，越容易被排上日程。",
       "contact": "联系方式（选填）",
       "contactPlaceholder": "邮箱 / 手机号 / 微信号",
@@ -1582,7 +1580,8 @@
       "invalid": "内容过短或格式有误，请补充后再试。",
       "rate_limited": "提交太频繁了，请一小时后再试。",
       "quota": "今日提交已达上限，请明天再来。",
-      "server": "提交失败，请稍后重试。"
+      "server": "提交失败，请稍后重试。",
+      "missing": "请写下你的需求，至少 5 个字。"
     }
   },
   "updatesPage": {
@@ -2003,7 +2002,6 @@
       "deleteConfirm": "删除后帖子对所有人不可见且不可恢复，确定？"
     },
     "composer": {
-      "eyebrow": "New post",
       "title": "发布新帖",
       "typeLabel": "类型",
       "typeThread": "讨论帖",
@@ -2032,7 +2030,6 @@
       }
     },
     "chat": {
-      "eyebrow": "Chatroom",
       "title": "聊天室",
       "metaDescription": "AI WorkDeck 聊天室：全站同一间房，律师与法律科技同好实时聊起草、插件与 Skill。登录即可发言，消息只保留最近 500 条。",
       "subtitle": "全站同一间房，聊什么都行。消息只保留最近 500 条，说过就随风。",
@@ -2060,7 +2057,7 @@
   "quizPage": {
     "metaTitle": "法人格 · 测测你是哪种法律人",
     "metaDesc": "9 道题 60 秒，测出你是哪种法律人：红圈卷王、庭辩战神、背锅位大心脏……生成专属结果卡。仅供娱乐。",
-    "eyebrow": "法人格 · Legal Persona",
+    "eyebrow": "法人格",
     "title": "测测你是哪种法律人",
     "lead": "9 道题，60 秒。红圈卷王、庭辩战神、背锅位大心脏……答完生成你的专属结果卡，保存下来就能分享。",
     "statLine": "已有 {n} 位法律人测过",
@@ -2223,7 +2220,6 @@
       "agplNeed": "将 WorkDeck 或其衍生作为闭源产品/SaaS 对外提供；在不遵守 AGPL 网络交互披露义务的前提下提供网络服务；开发需保持专有的同进程插件/二次开发并用于商业闭源交付；需要商标、认证标识或官方「Certified」背书。",
       "agplFootnote": "以上为不完全列举；细节以仓库 legal/（含 COMMERCIAL-LICENSE）为准；有疑义请邮件 hi@aiworkdeck.com。",
       "agplLegalLink": "查看 COMMERCIAL-LICENSE",
-      "ctaPrimary": "免费下载",
       "ctaSecondary": "充值与解锁"
     },
     "pro": {
@@ -2286,7 +2282,6 @@
       "leadNote": "邮件沟通部署范围后提供报价。"
     },
     "commercialBrief": {
-      "eyebrow": "Licensing",
       "title": "商业授权与认证",
       "body": "在 AGPL 之外，若你需要闭源交付、专有插件、SaaS 运营或官方认证标识，请洽谈商业授权与 Certified 计划（部署认证、插件认证、伙伴计划等）。",
       "disclaimer": "本页不构成商标或认证授予；Certified / 商标使用以书面协议为准。",
@@ -2468,7 +2463,6 @@
         "title": "律师的 IDE",
         "tagline": "卸下纷扰，回归专业。",
         "lead": "程序员早就有了自己的 IDE：文件、编辑、检索、版本、AI，都在一个窗口里。AI WorkDeck 把这套基础设施带给律师——以案为单位，答案标着出处，全程留痕。",
-        "download": "下载桌面版",
         "star": "在 GitHub 点 Star",
         "meta": "社区版免费 · Windows / macOS · {count} 种界面语言",
         "watch": "观看宣传片",
@@ -2494,7 +2488,10 @@
       },
       "zoom": {
         "label": "产品界面截图。鼠标悬停即放大，移动鼠标查看各处；按住 Ctrl 滚动或双指捏合可继续放大。键盘：+ / − 缩放，方向键移动，Esc 复原。",
-        "hint": "拖动查看 · 再点一下松开"
+        "hint": "拖动查看 · 再点一下松开",
+        "labelTouch": "产品界面截图。点「放大」看细节，放大后单指拖动，也可以双指缩放。",
+        "zoomIn": "放大",
+        "zoomOut": "还原"
       },
       "why": {
         "eyebrow": "为什么是 IDE",
@@ -2561,7 +2558,6 @@
       "final": {
         "line1": "把时间，还给专业。",
         "line2": "让工作，回到一处。",
-        "download": "免费下载",
         "star": "在 GitHub 点 Star"
       }
     }

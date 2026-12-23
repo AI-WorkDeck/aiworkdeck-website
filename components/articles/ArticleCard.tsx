@@ -19,9 +19,10 @@ interface ArticleCardProps {
 export function ArticleCard({ lang, article, readLabel, size = 'default' }: ArticleCardProps) {
     const title = pickTitle(article, lang);
     const summary = pickSummary(article, lang);
+    const titleId = `article-${article.slug}`;
 
     return (
-        <a href={article.url} target="_blank" rel="noopener noreferrer" className="group block h-full">
+        <a href={article.url} target="_blank" rel="noopener noreferrer" aria-labelledby={titleId} className="group block h-full">
             <article className="relative h-full flex flex-col overflow-hidden rounded-xl border border-neutral-gray-light/90 bg-white/65 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-king-forest/25 hover:shadow-[0_18px_40px_-18px_rgba(18,58,38,0.25)]">
                 <span className="absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-king-forest/60 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
@@ -40,7 +41,7 @@ export function ArticleCard({ lang, article, readLabel, size = 'default' }: Arti
                     <p className="mb-3 font-mono text-[12px] tabular-nums text-neutral-gray-medium">
                         {article.publishedAt}
                     </p>
-                    <h3 className="text-lg font-semibold leading-snug text-neutral-dark-bg transition-colors group-hover:text-king-forest">
+                    <h3 id={titleId} className="text-lg font-semibold leading-snug text-neutral-dark-bg transition-colors group-hover:text-king-forest">
                         {title}
                     </h3>
                     <p className="mb-6 mt-4 flex-1 text-sm leading-7 text-neutral-gray-medium line-clamp-3">

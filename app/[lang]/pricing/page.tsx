@@ -54,7 +54,7 @@ export default async function PricingPage({
     return (
         <>
             <JsonLd data={faqPageJsonLd(faqLd)} />
-            <PricingPageView lang={lang} t={t} grantLabels={dict.common?.grant} />
+            <PricingPageView lang={lang} t={t} download={dict.common.webWorkbench.download} grantLabels={dict.common?.grant} />
         </>
     );
 }

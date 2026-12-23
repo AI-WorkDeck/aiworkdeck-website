@@ -202,7 +202,6 @@
     },
     "pricing": {
       "title": "Tarification simple et transparente",
-      "eyebrow": "Tarifs",
       "subtitle": "Choisissez le paiement à l'usage, un abonnement personnel ou un déploiement dédié.",
       "community": {
         "title": "Édition Communauté",
@@ -332,9 +331,8 @@
       "submitCta": "Proposer un skill"
     },
     "articlesPreview": {
-      "eyebrow": "ARTICLES",
       "title": "Voyez-le en action sur de vrais dossiers",
-      "desc": "Nous publions des présentations produit et des notes sur notre compte officiel WeChat. Chaque carte ouvre l'article complet sur WeChat.",
+      "desc": "Nous publions des présentations produit et des notes sur notre compte officiel WeChat.",
       "readOnWechat": "Lire sur WeChat",
       "browseAll": "Tous les articles"
     },
@@ -344,7 +342,7 @@
     "title": "Comment nous l'utilisons sur nos dossiers : récits WeChat",
     "metaDescription": "Présentations produit et notes publiées par AI WorkDeck sur WeChat : contentieux, due diligence et autres flux de travail bureau sur de vrais dossiers.",
     "eyebrow": "ARTICLES · WECHAT",
-    "subtitle": "Présentations produit et notes que nous publions sur notre compte officiel WeChat. Chaque article s'ouvre sur WeChat.",
+    "subtitle": "Présentations produit et notes que nous publions sur notre compte officiel WeChat.",
     "readOnWechat": "Lire sur WeChat",
     "sourceNote": "Les articles sont publiés sur notre compte officiel WeChat."
   },
@@ -1603,7 +1601,7 @@
     "subtitle": "Dites-nous ce que vous voulez qu'AI WorkDeck fasse pour vous",
     "intro": "Décrivez un problème que le produit devrait résoudre ou une fonctionnalité que vous aimeriez voir exister. Chaque soumission va directement dans notre file de triage et est lue par les mainteneurs ; si vous laissez vos coordonnées, nous vous contacterons lorsqu'elle sera adoptée ou nécessitera des précisions.",
     "fields": {
-      "text": "De quoi avez-vous besoin ?",
+      "text": "De quoi avez-vous besoin ? (obligatoire)",
       "textPlaceholder": "ex. Je voudrais que la revue de contrats suive la liste de contrôle de mon cabinet point par point… Plus le scénario est concret, plus il est facile de le prioriser.",
       "contact": "Contact (facultatif)",
       "contactPlaceholder": "E-mail / téléphone / WeChat",
@@ -1620,7 +1618,8 @@
       "invalid": "La description est trop courte ou mal formée. Veuillez la développer et réessayer.",
       "rate_limited": "Trop de soumissions. Veuillez réessayer dans une heure.",
       "quota": "Vous avez atteint la limite de soumissions du jour. Revenez demain.",
-      "server": "Échec de la soumission. Veuillez réessayer plus tard."
+      "server": "Échec de la soumission. Veuillez réessayer plus tard.",
+      "missing": "Décrivez votre besoin en 5 caractères au moins."
     }
   },
   "updatesPage": {
@@ -2041,7 +2040,6 @@
       "deleteConfirm": "La suppression rend cette publication invisible pour tout le monde, définitivement. Continuer ?"
     },
     "composer": {
-      "eyebrow": "New post",
       "title": "Nouvelle publication",
       "typeLabel": "Type",
       "typeThread": "Discussion",
@@ -2070,7 +2068,6 @@
       }
     },
     "chat": {
-      "eyebrow": "Salon de discussion",
       "title": "Salon de discussion",
       "metaDescription": "Le salon de discussion AI WorkDeck : un salon en direct où les avocats et les créateurs de legaltech échangent sur la rédaction, les plugins et les Skills. Connectez-vous pour participer à la conversation.",
       "subtitle": "Un salon unique pour tout le site. Seuls les 500 derniers messages sont conservés — les paroles s'envolent.",
@@ -2265,7 +2262,6 @@
       "agplNeed": "proposer WorkDeck ou ses dérivés comme produit/SaaS à source fermée ; fournir des services réseau sans respecter les obligations de divulgation des interactions réseau de l'AGPL ; distribuer des plugins/extensions propriétaires s'exécutant dans le même processus pour une diffusion commerciale fermée ; avoir besoin des marques, marques de certification ou de l'endossement officiel Certified.",
       "agplFootnote": "Liste non exhaustive ; détails dans legal/ du dépôt (y compris COMMERCIAL-LICENSE). Questions : hi@aiworkdeck.com.",
       "agplLegalLink": "Voir COMMERCIAL-LICENSE",
-      "ctaPrimary": "Télécharger gratuitement",
       "ctaSecondary": "Recharger et débloquer"
     },
     "pro": {
@@ -2328,7 +2324,6 @@
       "leadNote": "Écrivez-nous pour définir le périmètre de votre déploiement et recevoir un devis."
     },
     "commercialBrief": {
-      "eyebrow": "Licences",
       "title": "Licence commerciale et certification",
       "body": "Au-delà de l'AGPL, si vous avez besoin d'une livraison closed-source, de plugins propriétaires, d'une exploitation SaaS ou de marques de certification officielles, contactez-nous au sujet de la licence commerciale et des programmes Certified (parcours déploiement, plugin et partenaire).",
       "disclaimer": "Cette page n'accorde ni marques ni certification ; l'utilisation de Certified / des marques nécessite un accord écrit.",
@@ -2510,7 +2505,6 @@
         "title": "L’IDE des avocats.",
         "tagline": "Moins de dispersion. Plus de droit.",
         "lead": "Les développeurs ont depuis longtemps leur IDE : fichiers, édition, recherche, versions et AI dans une seule fenêtre. AI WorkDeck apporte cette infrastructure aux avocats — organisée par dossier, chaque réponse sourcée, chaque modification tracée.",
-        "download": "Télécharger pour ordinateur",
         "star": "Star sur GitHub",
         "meta": "Édition communautaire gratuite · Windows / macOS · {count} langues d'interface",
         "watch": "Voir le film",
@@ -2540,7 +2534,10 @@
       },
       "zoom": {
         "label": "Capture d'écran du produit. Survolez pour zoomer et explorer ; Ctrl + molette ou pincement pour zoomer davantage. Clavier : + et − pour zoomer, flèches pour se déplacer, Échap pour revenir.",
-        "hint": "Faites glisser pour explorer · cliquez pour relâcher"
+        "hint": "Faites glisser pour explorer · cliquez pour relâcher",
+        "labelTouch": "Capture d'écran du produit. Touchez Agrandir pour voir les détails, puis faites glisser avec un doigt, ou pincez.",
+        "zoomIn": "Agrandir",
+        "zoomOut": "Réduire"
       },
       "why": {
         "eyebrow": "Pourquoi un IDE",
@@ -2607,7 +2604,6 @@
       "final": {
         "line1": "Rendez votre temps au métier.",
         "line2": "Réunissez le travail en un seul lieu.",
-        "download": "Télécharger gratuitement",
         "star": "Star sur GitHub"
       }
     }

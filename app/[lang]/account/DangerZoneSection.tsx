@@ -126,7 +126,7 @@ export function DangerZoneSection({ lang, dict }: { lang: Locale; dict: any }) {
             </div>
 
             <Dialog open={open} onOpenChange={handleOpenChange}>
-                <DialogContent className="mx-4 max-h-[85vh] overflow-y-auto">
+                <DialogContent closeLabel={t.close} className="mx-4 max-h-[85vh] overflow-y-auto">
                     {notes ? (
                         <>
                             <DialogHeader>

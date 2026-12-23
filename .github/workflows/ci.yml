@@ -97,6 +97,8 @@ jobs:
         run: NODE_OPTIONS=--conditions=react-server npx tsx --tsconfig tsconfig.json scripts/verify-github-stars.mts
       - name: Homepage zoom never traps the wheel or a one-finger swipe
         run: npx tsx --tsconfig tsconfig.json scripts/verify-zoom-explore.mts
+      - name: Home page covers, phone hero crops and header glass floor
+        run: npx tsx --tsconfig tsconfig.json scripts/verify-home-interface.mts
       - name: Plugin store lists each plugin once
         run: npm run test:store-plugins
       - name: Private plugins reach only allowlisted accounts; per-plugin assertion keys

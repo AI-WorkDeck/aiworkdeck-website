@@ -14,10 +14,6 @@ export function CommercialBrief({ p }: { /** dict.pricingPage.commercialBrief */
         <section className="rounded-2xl border border-neutral-gray-light bg-white px-6 py-7 shadow-[0_8px_28px_-16px_rgba(22,42,33,0.1)] md:px-9 md:py-8">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
                 <div className="min-w-0 flex-1">
-                    <p className="mb-2 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-king-forest/75">
-                        <span aria-hidden className="h-px w-4 bg-king-forest/45" />
-                        {p.eyebrow}
-                    </p>
                     <h2 className="text-xl font-semibold tracking-tight text-neutral-dark-bg md:text-2xl">
                         {p.title}
                     </h2>

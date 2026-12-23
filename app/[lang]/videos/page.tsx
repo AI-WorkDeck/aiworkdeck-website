@@ -9,7 +9,7 @@ import {
     EPISODE_SERIES,
     PROMO_DURATION_SEC,
     formatDuration,
-    posterSrc,
+    posterThumbSrc,
     promoVideoId,
     videoSrc,
     episodePath,
@@ -74,8 +74,8 @@ export default async function VideosPage({ params }: { params: Promise<{ lang: L
                                     return (
                                         <li key={ep.id}>
                                             <VideoPoster src={videoSrc(ep.id)} label={`${t.play} · ${title}`} duration={formatDuration(ep.durationSec)} videoLabel={title} copy={videoCopy} variant="card" className="ide-episode-media">
-                                                {/* eslint-disable-next-line @next/next/no-img-element -- 封面经 /api/video 302 到 CDN 签名链接 */}
-                                                <img src={posterSrc(ep.id)} alt="" loading="lazy" width={1280} height={720} />
+                                                {/* eslint-disable-next-line @next/next/no-img-element -- 已是压好的小图 */}
+                                                <img src={posterThumbSrc(ep.id)} alt="" loading="lazy" width={800} height={450} />
                                             </VideoPoster>
                                             <p className="ide-episode-meta">{t.series[series]} {ep.id.slice(-2)} · {formatDuration(ep.durationSec)}</p>
                                             <p className="ide-episode-title"><Link href={episodePath(lang, ep.id)}>{title}</Link></p>

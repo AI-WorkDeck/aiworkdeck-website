@@ -202,7 +202,6 @@
     },
     "pricing": {
       "title": "Prezzi semplici e trasparenti",
-      "eyebrow": "Pricing",
       "subtitle": "Scegli il pagamento a consumo, un abbonamento personale o una distribuzione dedicata.",
       "community": {
         "title": "Edizione Community",
@@ -332,9 +331,8 @@
       "submitCta": "Invia una competenza"
     },
     "articlesPreview": {
-      "eyebrow": "ARTICOLI",
       "title": "Vediamolo su casi reali",
-      "desc": "Pubblichiamo guide al prodotto e appunti sul nostro Account Ufficiale WeChat. Ogni scheda apre l'articolo completo su WeChat.",
+      "desc": "Pubblichiamo guide al prodotto e appunti sul nostro Account Ufficiale WeChat.",
       "readOnWechat": "Leggi su WeChat",
       "browseAll": "Tutti gli articoli"
     },
@@ -344,7 +342,7 @@
     "title": "Come lo usiamo nelle pratiche: articoli da WeChat",
     "metaDescription": "Guide al prodotto e appunti che AI WorkDeck pubblica su WeChat: contenzioso, due diligence e altri flussi di lavoro desktop su casi reali.",
     "eyebrow": "ARTICOLI · WECHAT",
-    "subtitle": "Guide al prodotto e appunti che pubblichiamo sul nostro Account Ufficiale WeChat. Ogni articolo si apre su WeChat.",
+    "subtitle": "Guide al prodotto e appunti che pubblichiamo sul nostro Account Ufficiale WeChat.",
     "readOnWechat": "Leggi su WeChat",
     "sourceNote": "Gli articoli vengono pubblicati sul nostro account ufficiale WeChat."
   },
@@ -1595,7 +1593,7 @@
     "subtitle": "Dicci cosa vuoi che AI WorkDeck faccia per te",
     "intro": "Descrivi un problema che vuoi che il prodotto risolva o una funzionalità che vorresti esistesse. Ogni invio entra direttamente nella nostra coda di triage e viene letto dai manutentori; se lasci i tuoi contatti, ti contatteremo quando verrà adottata o avrà bisogno di chiarimenti.",
     "fields": {
-      "text": "Di cosa hai bisogno?",
+      "text": "Di cosa hai bisogno? (obbligatorio)",
       "textPlaceholder": "es. Voglio che la revisione dei contratti segua la checklist del mio studio punto per punto… Più lo scenario è concreto, più è facile dare priorità.",
       "contact": "Contatto (facoltativo)",
       "contactPlaceholder": "E-mail / telefono / WeChat",
@@ -1612,7 +1610,8 @@
       "invalid": "La descrizione è troppo breve o non valida. Ampliala e riprova.",
       "rate_limited": "Troppe invii. Riprova tra un'ora.",
       "quota": "Hai raggiunto il limite di invii di oggi. Torna domani.",
-      "server": "Invio non riuscito. Riprova più tardi."
+      "server": "Invio non riuscito. Riprova più tardi.",
+      "missing": "Descrivi ciò di cui hai bisogno con almeno 5 caratteri."
     }
   },
   "updatesPage": {
@@ -2033,7 +2032,6 @@
       "deleteConfirm": "L'eliminazione renderà questo post invisibile a tutti, in modo permanente. Continuare?"
     },
     "composer": {
-      "eyebrow": "New post",
       "title": "Nuovo post",
       "typeLabel": "Tipo",
       "typeThread": "Discussione",
@@ -2062,7 +2060,6 @@
       }
     },
     "chat": {
-      "eyebrow": "Chatroom",
       "title": "Chat",
       "metaDescription": "La chatroom di AI WorkDeck: una stanza live dove avvocati e sviluppatori di legal-tech parlano di redazione documentale, plugin e Skills. Accedi per unirti alla conversazione.",
       "subtitle": "Una sola stanza per tutto il sito. Vengono conservati solo gli ultimi 500 messaggi: le parole svaniscono.",
@@ -2257,7 +2254,6 @@
       "agplNeed": "offrire WorkDeck o prodotti derivati come prodotto/SaaS closed-source; fornire servizi di rete senza rispettare la divulgazione AGPL per l'interazione di rete; distribuire plug-in proprietari nello stesso processo o personalizzazioni per consegne commerciali chiuse; necessità di marchi, marchi di certificazione o endorsement ufficiale Certified.",
       "agplFootnote": "Elenco non esaustivo; dettagli in repo legal/ (incluso COMMERCIAL-LICENSE). Domande: hi@aiworkdeck.com.",
       "agplLegalLink": "Visualizza COMMERCIAL-LICENSE",
-      "ctaPrimary": "Scarica gratis",
       "ctaSecondary": "Ricarica e sblocca"
     },
     "pro": {
@@ -2320,7 +2316,6 @@
       "leadNote": "Scrivici un'email per definire il tuo deployment e ricevere un preventivo."
     },
     "commercialBrief": {
-      "eyebrow": "Licensing",
       "title": "Licenze commerciali e certificazioni",
       "body": "Oltre ad AGPL, se necessiti di distribuzione closed-source, plugin proprietari, funzionamento SaaS o marchi di certificazione ufficiali, contattaci per le licenze commerciali e i programmi Certified (percorsi deployment, plugin e partner).",
       "disclaimer": "Questa pagina non concede marchi né certificazioni; l'uso di Certified / marchi richiede un accordo scritto.",
@@ -2502,7 +2497,6 @@
         "title": "L'IDE per gli avvocati.",
         "tagline": "Meno dispersione. Più diritto.",
         "lead": "I programmatori hanno da tempo il loro IDE: file, modifica, ricerca, versioni e AI in un'unica finestra. AI WorkDeck porta questa infrastruttura agli avvocati: organizzata per pratica, ogni risposta con la sua fonte, ogni modifica tracciata.",
-        "download": "Scarica per desktop",
         "star": "Metti una Star su GitHub",
         "meta": "Edizione community gratuita · Windows / macOS · {count} lingue dell'interfaccia",
         "watch": "Guarda il video",
@@ -2532,7 +2526,10 @@
       },
       "zoom": {
         "label": "Schermata del prodotto. Passate il mouse sopra per ingrandire ed esplorare; Ctrl + rotella o pizzico per ingrandire ancora. Tastiera: + e − per lo zoom, frecce per spostarsi, Esc per tornare.",
-        "hint": "Trascinate per esplorare · clic per rilasciare"
+        "hint": "Trascinate per esplorare · clic per rilasciare",
+        "labelTouch": "Schermata del prodotto. Toccate Ingrandisci per i dettagli, poi trascinate con un dito o pizzicate.",
+        "zoomIn": "Ingrandisci",
+        "zoomOut": "Riduci"
       },
       "why": {
         "eyebrow": "Perché un IDE",
@@ -2599,7 +2596,6 @@
       "final": {
         "line1": "Restituisci il tuo tempo alla professione.",
         "line2": "Riunisci il lavoro in un solo posto.",
-        "download": "Scarica gratis",
         "star": "Metti una Star su GitHub"
       }
     }

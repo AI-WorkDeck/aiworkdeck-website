@@ -115,7 +115,7 @@ export function ProfileDialog({ open, onOpenChange, dict, user }: ProfileDialogP
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-md">
+            <DialogContent closeLabel={t.close} className="max-w-md">
                 <DialogHeader>
                     <DialogTitle>{t.profileTitle}</DialogTitle>
                 </DialogHeader>

@@ -19,11 +19,14 @@ import { PricingClickTracker } from '@/components/pricing/PricingClickTracker';
 export function PricingPageView({
     lang,
     t,
+    download,
     grantLabels,
 }: {
     lang: Locale;
     /** dict.pricingPage */
     t: any;
+    /** 全站统一的下载按钮文字 */
+    download: string;
     grantLabels?: any;
 }) {
     // Personal Pro is sold on both sites (CNY via WeChat Pay, USD via Stripe Checkout) at the site's prices.
@@ -61,7 +64,7 @@ export function PricingPageView({
 
             <div className="container mx-auto max-w-6xl px-4 md:px-8">
                 <section className="mt-9 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3" aria-label={t.cardsAria}>
-                    <div className="order-2 flex lg:order-1 [&>*]:w-full"><OpenSourceCard lang={lang} p={t.openSource} grantLabels={grantLabels} /></div>
+                    <div className="order-2 flex lg:order-1 [&>*]:w-full"><OpenSourceCard lang={lang} p={t.openSource} download={download} grantLabels={grantLabels} /></div>
                     <div className="order-1 flex lg:order-2 [&>*]:w-full"><ProCard lang={lang} p={t.pro} /></div>
                     <div className="order-3 flex [&>*]:w-full"><TeamCard lang={lang} p={t.team} /></div>
                 </section>

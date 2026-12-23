@@ -64,7 +64,7 @@ export function ContactFormDialog({ triggerChild }: { triggerChild: React.ReactN
             <DialogTrigger asChild>
                 {triggerChild}
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent closeLabel="Close" className="sm:max-w-[425px]">
                 <DialogHeader>
                     <DialogTitle>Contact Sales</DialogTitle>
                     <DialogDescription>

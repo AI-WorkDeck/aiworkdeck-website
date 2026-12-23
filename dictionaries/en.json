@@ -200,7 +200,6 @@
     },
     "pricing": {
       "title": "Simple, Transparent Pricing",
-      "eyebrow": "Pricing",
       "subtitle": "Choose pay as you go, a personal subscription or a dedicated deployment.",
       "community": {
         "title": "Community Edition",
@@ -330,9 +329,8 @@
       "submitCta": "Submit a skill"
     },
     "articlesPreview": {
-      "eyebrow": "ARTICLES",
       "title": "See it on real matters",
-      "desc": "We write product walkthroughs and notes on our WeChat Official Account. Each card opens the full article on WeChat.",
+      "desc": "We write product walkthroughs and notes on our WeChat Official Account.",
       "readOnWechat": "Read on WeChat",
       "browseAll": "All articles"
     },
@@ -342,7 +340,7 @@
     "title": "How we use it on real cases: WeChat write-ups",
     "metaDescription": "Product walkthroughs and notes AI WorkDeck publishes on WeChat: litigation, due diligence and other real-matter desktop workflows.",
     "eyebrow": "ARTICLES · WECHAT",
-    "subtitle": "Product walkthroughs and notes we publish on our WeChat Official Account. Each opens on WeChat.",
+    "subtitle": "Product walkthroughs and notes we publish on our WeChat Official Account.",
     "readOnWechat": "Read on WeChat",
     "sourceNote": "Articles are published on our WeChat Official Account."
   },
@@ -1593,7 +1591,7 @@
     "subtitle": "Tell us what you want AI WorkDeck to do for you",
     "intro": "Describe a problem you want the product to solve or a feature you wish existed. Every submission goes straight into our triage queue and is read by the maintainers; if you leave contact details, we will reach out when it is adopted or needs clarification.",
     "fields": {
-      "text": "What do you need?",
+      "text": "What do you need? (required)",
       "textPlaceholder": "e.g. I want contract review to follow my firm’s own checklist item by item… The more concrete the scenario, the easier it is to prioritize.",
       "contact": "Contact (optional)",
       "contactPlaceholder": "Email / phone / WeChat",
@@ -1610,7 +1608,8 @@
       "invalid": "The description is too short or malformed. Please expand it and try again.",
       "rate_limited": "Too many submissions. Please try again in an hour.",
       "quota": "You have reached today’s submission limit. Please come back tomorrow.",
-      "server": "Submission failed. Please try again later."
+      "server": "Submission failed. Please try again later.",
+      "missing": "Please describe what you need, in at least 5 characters."
     }
   },
   "updatesPage": {
@@ -2031,7 +2030,6 @@
       "deleteConfirm": "Deleting makes this post invisible to everyone, permanently. Continue?"
     },
     "composer": {
-      "eyebrow": "New post",
       "title": "New post",
       "typeLabel": "Type",
       "typeThread": "Discussion",
@@ -2060,7 +2058,6 @@
       }
     },
     "chat": {
-      "eyebrow": "Chatroom",
       "title": "Chatroom",
       "metaDescription": "The AI WorkDeck chatroom: one live room where lawyers and legal-tech builders talk drafting, plugins and Skills. Sign in to join the conversation.",
       "subtitle": "One room for the whole site. Only the latest 500 messages are kept — words drift away.",
@@ -2254,7 +2251,6 @@
       "agplNeed": "offering WorkDeck or derivatives as a closed-source product/SaaS; providing network services without meeting AGPL network-interaction disclosure; shipping proprietary same-process plugins/customizations for closed commercial delivery; needing trademarks, certification marks, or official Certified endorsement.",
       "agplFootnote": "Non-exhaustive list; details in repo legal/ (including COMMERCIAL-LICENSE). Questions: hi@aiworkdeck.com.",
       "agplLegalLink": "View COMMERCIAL-LICENSE",
-      "ctaPrimary": "Download free",
       "ctaSecondary": "Top up and unlock"
     },
     "pro": {
@@ -2317,7 +2313,6 @@
       "leadNote": "Email us to scope your deployment and receive a quote."
     },
     "commercialBrief": {
-      "eyebrow": "Licensing",
       "title": "Commercial licensing & certification",
       "body": "Beyond AGPL, if you need closed-source delivery, proprietary plugins, SaaS operation, or official certification marks, talk to us about commercial licensing and Certified programs (deployment, plugin, and partner tracks).",
       "disclaimer": "This page does not grant trademarks or certification; Certified / trademark use requires a written agreement.",
@@ -2499,7 +2494,6 @@
         "title": "The IDE for lawyers.",
         "tagline": "Clear the clutter. Get back to the law.",
         "lead": "Programmers have long worked in an IDE: files, editing, search, version history and AI in one window. AI WorkDeck gives lawyers the same, organized by matter, with every answer sourced and every change on the record.",
-        "download": "Download for desktop",
         "star": "Star on GitHub",
         "meta": "Free community edition · Windows / macOS · {count} interface languages",
         "watch": "Watch the film",
@@ -2528,7 +2522,10 @@
       },
       "zoom": {
         "label": "Product screenshot. Hover to zoom in and move around; use Ctrl and scroll, or pinch, to zoom further. Keyboard: + and − to zoom, arrow keys to move, Esc to reset.",
-        "hint": "Drag to explore · click to let go"
+        "hint": "Drag to explore · click to let go",
+        "labelTouch": "Product screenshot. Tap Zoom in for detail, then drag with one finger, or pinch.",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out"
       },
       "why": {
         "eyebrow": "Why an IDE",
@@ -2595,7 +2592,6 @@
       "final": {
         "line1": "Spend your time on the law.",
         "line2": "Keep the work in one place.",
-        "download": "Download free",
         "star": "Star on GitHub"
       }
     }
