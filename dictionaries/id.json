@@ -2738,6 +2738,8 @@
     }
   },
   "adminSites": {
+    "priorityReview": "Perlu ditinjau lebih dulu",
+    "reviewOverdue": "Lebih dari 30 hari",
     "lastLoginAt": "Login terakhir",
     "lastLoginUnknown": "Tidak tercatat",
     "lastLoginHint": "Login berhasil ke situs atau klien; login sebelumnya yang tidak tercatat tidak dapat dipulihkan.",
