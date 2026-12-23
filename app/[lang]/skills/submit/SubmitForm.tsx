@@ -506,7 +506,7 @@ export function SubmitForm({ lang, dict, initial }: SubmitFormProps) {
                                 className="mt-0.5 h-4 w-4 flex-shrink-0 accent-king-mint"
                             />
                             <span className="text-[13px] leading-relaxed text-king-mint-lightest/85">
-                                {t.aiAssist.consent}{' '}
+                                {siteConfig.id === 'cn' ? t.aiAssist.consentMainland : t.aiAssist.consent}{' '}
                                 <Link
                                     href={`/${lang}/legal/privacy#cross-border`}
                                     target="_blank"
