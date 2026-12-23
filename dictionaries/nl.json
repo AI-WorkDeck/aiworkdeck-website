@@ -1290,6 +1290,7 @@
       "Uw gebruikersnaam kan niet meer worden gebruikt en ook niemand anders kan deze registreren.",
       "Skills en plugins die u heeft ingediend blijven in de marketplace (vermeld onder \"Verwijderde gebruiker\", en betaalde worden gratis); reeds verspreide kopieën worden niet beïnvloed."
     ],
+    "dangerAppleRenew": "Het verwijderen van uw account beëindigt geen automatisch verlengde Apple-abonnementen. Zeg deze eerst op in de abonnementsinstellingen van Apple.",
     "dangerConfirmHint": "Typ ter bevestiging uw gebruikersnaam exact over:",
     "dangerConfirmPlaceholder": "Typ uw gebruikersnaam",
     "dangerCancel": "Annuleren",

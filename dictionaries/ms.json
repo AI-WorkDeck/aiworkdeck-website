@@ -1260,6 +1260,7 @@
       "Nama pengguna anda tidak boleh digunakan lagi, dan orang lain juga tidak boleh mendaftarkannya.",
       "Kemahiran dan pemalam yang anda hantar kekal di marketplace (dikreditkan kepada \"Pengguna yang dipadam\", dan yang berbayar ditukar kepada percuma); salinan yang telah diedarkan tidak terjejas."
     ],
+    "dangerAppleRenew": "Memadam akaun tidak membatalkan langganan Apple yang diperbaharui secara automatik. Batalkan dahulu dalam tetapan langganan Apple.",
     "dangerConfirmHint": "Untuk pengesahan, taip nama pengguna anda dengan tepat:",
     "dangerConfirmPlaceholder": "Taip nama pengguna anda",
     "dangerCancel": "Batal",

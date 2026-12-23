@@ -102,7 +102,8 @@ sharp(buffer, { limitInputPixels }) → 居中裁正方形 → 256×256 → webp
 - 本人发过的帖子、评论、聊天保留，作者显示「已注销用户」且不可点击。正文里别人提到的旧用户名不改。
 - 徽章证书保留，姓名显示「已注销用户」。
 
-要处理的表与文件都在 `lib/account-leftovers.ts`，新增带账户编号的表时在那里加一行。
+要处理的表与文件都在 `lib/account-leftovers.ts`，新增表时在那里加一行，或在 `scripts/verify-account-leftovers.mts` 登记不用处理的原因。
+用户名在最后一步才换，前面任何一步失败，本人再点一次就能补齐。
 
 ### 本轮不做
 

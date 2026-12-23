@@ -114,6 +114,8 @@ export interface PaymentChannelAdapter {
   parseWebhook(headers: Headers, rawBody: string): Promise<ChannelSettlement | null>;
   /** 主动回查。查不到（或本通道无从回查）返回 null。 */
   queryCharge(outTradeNo: string): Promise<ChannelSettlement | null>;
+  /** 关掉一张没付的单，之后不能再付。已付或关不了时抛错。通道没有这个能力就不实现。 */
+  cancelCharge?(outTradeNo: string): Promise<void>;
 }
 
 /**

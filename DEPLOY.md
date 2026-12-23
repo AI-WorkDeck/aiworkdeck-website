@@ -1284,14 +1284,27 @@ OPENROUTER_CLOSED_BLOCK_POLICIES={"anthropic":"…","openai":"…","google":"…
 
 ### 9.5.1 补清以前注销的账户（手动，一次）
 
-注销本身已经一次处理完。这个脚本只用来补清更早注销、还留有行的账户。先部署新版本，再从站点目录运行：
+注销本身已经一次处理完。这个脚本只用来补清更早注销、还留有行的账户。先部署新版本，再从站点目录运行（node v22，跑法同 backup-db.mjs）：
 
 ```bash
-npx tsx --tsconfig tsconfig.json scripts/clean-closed-accounts.mts           # 只列出，不改动
-npx tsx --tsconfig tsconfig.json scripts/clean-closed-accounts.mts --apply   # 先备份再执行
+npx tsx --tsconfig tsconfig.json scripts/clean-closed-accounts.mts --site intl           # 只列出，不改动
+npx tsx --tsconfig tsconfig.json scripts/clean-closed-accounts.mts --site intl --apply   # 先备份再执行
 ```
 
-`--apply` 需要与站点进程相同的 `AWD_KEY_ENCRYPTION_SECRET`，没有就拒绝执行。跑法同 backup-db.mjs，必须用 v22 的 node。可重复跑，不要挂 cron。
+- `--site` 必填，国内站写 `cn`、国际站写 `intl`。脚本从站点目录的 `.env.local` 读取站点与密钥；与 `--site`
+  不符、库里有另一站的数据、缺 `AWD_KEY_ENCRYPTION_SECRET`，都在备份之前退出，什么都不写。
+- 执行时先 `pm2 stop` 站点，跑完再启动：数据库快照与文件包是先后两步，停写时两者才是同一时刻。
+- 备份是 `data/backups/` 下的 `awd-<时间>.db` 与 `data-<时间>.tar.gz`，仅本用户可读，含个人信息。它们跟每日备份同名，
+  由 `backup-db.mjs` 与 `backup-data.mjs` 按份数（各 14 份）轮换。运行前后都要确认这两条 cron 真的在跑；停了就不会有人删。
+  不含 `vault-blobs/`（脚本不碰它），不是整站灾备。
+- 可重复跑，不要挂 cron。
+
+注销依赖 `AWD_KEY_ENCRYPTION_SECRET`：没配时注销会提示稍后再试并记错误日志。换掉这把密钥，已登记的旧用户名就认不出来了。
+
+**回退：** 回到没有这项改动的版本后，注册不再检查已登记的旧用户名，注销账户的旧用户名会重新可以注册。数据库结构不受影响。
+
+**已注销账户又收到付款：** 日志里搜 `a closed account was charged`，或查 `admin_audit` 里 `action = 'closed_account_payment'` 的行。
+钱没有入账到任何账户，按里面的交易号到支付方人工退款。`channel` 是 `appstore-subscription` 的是苹果续订，只有本人能向 Apple 申请退款和取消。
 
 ### 9.6 部署后自检
 
@@ -1373,6 +1386,8 @@ sed、head、tail、awk。**
 镜像脚本 `scripts/sync-plugins-from-bj.sh`（新加坡机上放 `/root/`，§9.5 cron 每小时跑）：
 用 `sg_to_bj` 密钥从北京 rsync `data/plugin-files/` + `data/plugins.json`（先字节后清单，
 清单原子替换），本站 `/api/registry/plugins` 现读 fs 直出、无需 pm2 restart。
+
+`publish-plugin` 打包时要加 `--external:better-sqlite3`，并在站点目录里用 node v22 运行：它写清单时与站点进程共用数据库锁。
 
 **发新插件的完整动作 = 北京 `publish-plugin` 上架 + 等国际站 cron 同步（或手动跑一次镜像脚本）。**
 只在北京上架、不同步 = 国际站装不到（dev-board#136 就是这么漏的）。国际站的

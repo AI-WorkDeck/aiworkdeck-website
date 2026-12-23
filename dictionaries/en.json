@@ -1290,6 +1290,7 @@
       "Your username can no longer be used, and nobody else can register it.",
       "Skills and plugins you submitted stay in the marketplace (credited to \"Deleted user\", and paid ones switched to free); copies already distributed are unaffected."
     ],
+    "dangerAppleRenew": "Deleting your account does not cancel Apple auto-renewing subscriptions. Cancel them in Apple subscription settings first.",
     "dangerConfirmHint": "To confirm, type your username exactly:",
     "dangerConfirmPlaceholder": "Type your username",
     "dangerCancel": "Cancel",

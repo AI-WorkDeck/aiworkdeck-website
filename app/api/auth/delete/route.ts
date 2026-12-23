@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getUserByToken, SESSION_COOKIE } from '@/lib/sessions';
 import { deleteAccount } from '@/lib/account-deletion';
-import { resolveRequestLocale } from '@/lib/api-locale';
+import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
 
 /**
  * 自助注销账户。
@@ -20,6 +20,7 @@ import { resolveRequestLocale } from '@/lib/api-locale';
  * - 400 `{ error: 'confirm_mismatch' }`      用户名与当前账户不符
  * - 409 `{ error: 'has_pending_balance' | 'has_unsettled_earnings' | 'has_pending_allocation', message }`
  * - 503 `{ error: 'ai_key_disable_failed', message }`  远端 AI 通道作废失败，未做任何改动，可重试
+ * - 500 `{ error: 'incomplete', message }`  中途失败，账户与会话仍有效，再调一次即可补齐
  * - 200 `{ ok: true, deletedAt, notes: string[] }` 并清 awd_session
  *
  * message 一律面向用户，且**不得含「登录」「未授权」「请先」**——桌面端 api.js
@@ -48,7 +49,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'confirm_mismatch' }, { status: 400 });
   }
 
-  const result = await deleteAccount(user.id, lang);
+  let result;
+  try {
+    result = await deleteAccount(user.id, lang);
+  } catch (e) {
+    console.error('[account] closing did not finish:', user.id, e instanceof Error ? e.message : e);
+    return NextResponse.json({ error: 'incomplete', message: pickLangText(lang, '注销没有全部完成，再点一次即可继续。', 'Account deletion did not finish. Try again to complete it.') }, { status: 500 });
+  }
 
   if ('blocked' in result) {
     return NextResponse.json({ error: result.blocked, message: result.message }, { status: 409 });

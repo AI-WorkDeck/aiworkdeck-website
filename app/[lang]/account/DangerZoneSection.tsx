@@ -37,6 +37,8 @@ export function DangerZoneSection({ lang, dict }: { lang: Locale; dict: any }) {
 
     const [open, setOpen] = useState(false);
     const [username, setUsername] = useState('');
+    /** 名下还有自动续费的苹果订阅：注销前要先提醒去 Apple 取消 */
+    const [appleRenew, setAppleRenew] = useState(false);
     const [typed, setTyped] = useState('');
     const [busy, setBusy] = useState(false);
     /** 需人工介入的那一类失败（409/503），文案由服务端出 */
@@ -61,6 +63,7 @@ export function DangerZoneSection({ lang, dict }: { lang: Locale; dict: any }) {
             const res = await fetch('/api/auth/me');
             const data = await res.json();
             setUsername(data.user?.username ?? '');
+            setAppleRenew(data.user?.appleAutoRenew === true);
         } catch {
             setUsername('');
         }
@@ -172,6 +175,11 @@ export function DangerZoneSection({ lang, dict }: { lang: Locale; dict: any }) {
                                     </li>
                                 ))}
                             </ul>
+                            {appleRenew && (
+                                <p className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-[13px] leading-relaxed text-neutral-gray-dark">
+                                    {t.dangerAppleRenew}
+                                </p>
+                            )}
 
                             <div className="mt-6">
                                 <p className="text-sm text-neutral-gray-dark">{t.dangerConfirmHint}</p>

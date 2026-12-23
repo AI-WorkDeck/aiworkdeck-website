@@ -1260,6 +1260,7 @@
       "Nama pengguna Anda tidak dapat digunakan lagi, dan orang lain juga tidak dapat mendaftarkannya.",
       "Skill dan plugin yang Anda kirimkan tetap ada di marketplace (dicatat atas nama \"Pengguna yang dihapus\", dan yang berbayar diubah menjadi gratis); salinan yang sudah didistribusikan tidak terpengaruh."
     ],
+    "dangerAppleRenew": "Menghapus akun tidak membatalkan langganan Apple yang diperpanjang otomatis. Batalkan dahulu di pengaturan langganan Apple.",
     "dangerConfirmHint": "Untuk konfirmasi, ketik nama pengguna Anda dengan tepat:",
     "dangerConfirmPlaceholder": "Ketik nama pengguna Anda",
     "dangerCancel": "Batal",

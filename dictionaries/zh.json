@@ -1262,6 +1262,7 @@
       "原用户名不能再使用，其他人也不能注册。",
       "你提交的 Skill 与插件仍留在市场（作者显示为「已注销用户」，付费的改为免费），已分发的副本不受影响。"
     ],
+    "dangerAppleRenew": "注销账户不会取消 Apple 自动续费订阅，请先在 Apple 订阅管理中取消。",
     "dangerConfirmHint": "确认无误，请逐字输入你的用户名：",
     "dangerConfirmPlaceholder": "输入用户名",
     "dangerCancel": "取消",

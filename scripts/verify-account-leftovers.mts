@@ -83,12 +83,14 @@ const tables = (db.prepare("SELECT name FROM sqlite_master WHERE type='table' AN
 type Col = { name: string; type: string; notnull: number; pk: number };
 const columns = (t: string) => db.prepare(`PRAGMA table_info(${t})`).all() as Col[];
 const accountColumns = (t: string) => columns(t).map(c => c.name).filter(c => ACCOUNT_COLUMNS.includes(c) && !ADMIN_COLUMNS.has(`${t}.${c}`));
+const SITE = process.env.NEXT_PUBLIC_AWD_SITE || 'cn';
 const FIXED: Record<string, Record<string, unknown>> = {
     ai_allocations: { status: 'done' }, web_ai_request: { state: 'settled' }, platform_ai_request: { state: 'settled' }, skill_ai_request: { state: 'settled' },
-    ai_charge_carry: { payer: 'wallet' }, credit_lots: { pool: 'reward', remainingCents: 0 }, orders: { status: 'paid', kind: 'recharge', channel: 'wxvp', currency: 'CNY' },
+    ai_charge_carry: { payer: 'wallet' }, credit_lots: { pool: 'reward', remainingCents: 0 }, orders: { status: 'paid', kind: 'recharge', channel: 'wxvp', currency: SITE === 'intl' ? 'USD' : 'CNY' },
     purchases: { itemType: 'skill' }, wallet_ledger: { kind: 'recharge', balanceAfterCents: 0, meta: '{}' }, forum_posts: { type: 'blog', hiddenAt: null, deletedAt: null },
     forum_comments: { parentId: null, deletedAt: null }, team_member: { role: 'MEMBER' }, or_generation: { state: 'settled' },
-    gateway_hold: { status: 'settled' }, gateway_request: { status: 'done' }, bqt_consume: { state: 'succeeded' }, trial_balance: { status: 'active' },
+    gateway_hold: { status: 'settled' }, gateway_request: { status: 'done' }, bqt_consume: { state: 'succeeded' }, trial_balance: { status: 'active', region: SITE },
+    postpaid_debt: { outstandingCents: 0 }, postpaid_cleanup_claim: { state: 'complete' },
 };
 /** 列的取值约束从建表语句里读，取第一个允许值。 */
 function allowed(t: string, col: string): unknown {
@@ -96,6 +98,24 @@ function allowed(t: string, col: string): unknown {
     const first = sql.match(new RegExp(`CHECK\\s*\\(\\s*${col}\\s+IN\\s*\\(\\s*('[^']*'|\\d+)`, 'i'))?.[1];
     return first === undefined ? undefined : first.startsWith("'") ? first.slice(1, -1) : Number(first);
 }
+/**
+ * 没有账户编号列的表，逐张看过。新表要么有上面认得的编号列（会自动放样本检查），要么在这里登记原因，
+ * 否则测试失败——列名换个叫法（如 subjectId）也躲不过去。
+ */
+const NO_ACCOUNT: Record<string, string[]> = {
+    '配置、统计与系统表': ['schema_version', 'service_pricing', 'circle_firms', 'cost_account', 'cost_snapshot', 'sign_in_reader', 'bqt_settings', 'bqt_settings_audit',
+        'telemetry_event', 'telemetry_rollup', 'transparency_report', 'transparency_receipt', 'postpaid_shadow_unmapped'],
+    '挂在别的行上，那一行已处理': ['bailian_retired_key', 'openrouter_rotated_key', 'openrouter_key_replacement', 'or_usage_snapshot', 'subscription_usage', 'postpaid_repayment', 'postpaid_repayment_reversal'],
+    '团队与团队知识库，属于团队': ['firm', 'team_project_alias', 'vault', 'vault_file', 'vault_content', 'vault_legacy_import', 'vault_legacy_path'],
+    '按手机号、邮箱、外部编号清理': ['sms_code', 'mail_code', 'sms_send_log', 'mail_send_log', 'login_attempt', 'bqt_entitlement_snapshot'],
+    '几分钟内过期': ['captcha_challenge'],
+    '审计记录不改写': ['admin_audit'],
+    '旧用户名的指纹，不连到账户': ['retired_username'],
+};
+const registered = Object.values(NO_ACCOUNT).flat();
+assert.deepEqual(tables.filter(t => !accountColumns(t).length && !registered.includes(t)), [], '新表没有登记注销时怎么处理');
+assert.deepEqual(registered.filter(t => !tables.includes(t) || accountColumns(t).length), [], '登记表里有多余的名字');
+
 let n = 0;
 function seed(p: Person, skip: string[] = []) {
     const ledgerFirst = ['wallet_ledger', 'credit_lots', 'postpaid_case', 'openrouter_keys', ...tables].filter((t, i, a) => a.indexOf(t) === i);
@@ -338,7 +358,7 @@ ok('其他账户的数据一行未动');
 const repo = path.join(import.meta.dirname, '..');
 const run = (...args: string[]) => runWith(process.env, ...args);
 const runWith = (env: NodeJS.ProcessEnv, ...args: string[]) => {
-    const r = spawnSync(path.join(repo, 'node_modules', '.bin', 'tsx'), ['--tsconfig', path.join(repo, 'tsconfig.json'), path.join(repo, 'scripts', 'clean-closed-accounts.mts'), ...args], { encoding: 'utf8', env });
+    const r = spawnSync(path.join(repo, 'node_modules', '.bin', 'tsx'), ['--tsconfig', path.join(repo, 'tsconfig.json'), path.join(repo, 'scripts', 'clean-closed-accounts.mts'), '--site', SITE, ...args], { encoding: 'utf8', env });
     return { code: r.status, out: r.stdout + r.stderr };
 };
 const closed = [oldAuthor, oldPlain];

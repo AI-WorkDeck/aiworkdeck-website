@@ -1300,6 +1300,7 @@
       "Seu nome de usuário não poderá mais ser usado, e ninguém mais poderá registrá-lo.",
       "As habilidades e plugins que você enviou permanecem no marketplace (creditados como \"Usuário excluído\", e os pagos passam a ser gratuitos); as cópias já distribuídas não são afetadas."
     ],
+    "dangerAppleRenew": "Excluir a conta não cancela assinaturas Apple com renovação automática. Cancele-as primeiro nos ajustes de assinaturas Apple.",
     "dangerConfirmHint": "Para confirmar, digite seu nome de usuário exatamente:",
     "dangerConfirmPlaceholder": "Digite seu nome de usuário",
     "dangerCancel": "Cancelar",

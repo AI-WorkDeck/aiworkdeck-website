@@ -2,6 +2,10 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { getDb, withTransaction } from './db';
+import { canRetireUsernames } from './retired-usernames';
+import { cancelPendingCharges } from './payments/cancel-pending';
+import { appstoreRenewalSnapshot } from './appstore-subscription';
+import { reclaimStaleInFlight } from './gateway/idempotency';
 import { getBalanceBreakdown, getRefundableCents, spendCredits } from './credits';
 import { deleteApiKeysByUser } from './api-keys';
 import { recordAccountDeleted } from './sign-in-changes';
@@ -81,6 +85,12 @@ export function tombstoneUserId(userId: string): string {
   return 'deleted:' + crypto.createHash('sha256').update(userId, 'utf-8').digest('hex').slice(0, 16);
 }
 
+/** 名下还有会自动续费的苹果订阅吗。注销前后都要提醒：只有本人能在 Apple 那边取消。 */
+export function appleAutoRenews(...userIds: string[]): boolean {
+  const now = new Date().toISOString();
+  return userIds.some(id => { const s = appstoreRenewalSnapshot(id); return !!s && s.enabled !== false && s.expiresAt > now; });
+}
+
 /** 把一个账户的团队工作量行改挂到墓碑上（供 scripts/anonymise-deleted-team-usage.mts 补跑；注销走 lib/account-leftovers.ts）。 */
 export function anonymiseTeamUsage(db: ReturnType<typeof getDb>, userId: string, tombstone = tombstoneUserId(userId)): number {
   const daily = db.prepare('UPDATE team_usage_daily SET accountId = ? WHERE accountId = ?').run(tombstone, userId).changes;
@@ -98,7 +108,7 @@ export interface DeletionBlocked {
   message: string;
 }
 
-/** 远端 AI 通道没作废成功。不是闸门，是「现在不能安全地删」。 */
+/** 远端 AI 通道没作废成功，或服务器缺必需的密钥。不是闸门，是「现在不能安全地删」，什么都没动，可以重试。 */
 export interface DeletionKeyDisableFailed {
   keyDisableFailed: true;
   message: string;
@@ -110,6 +120,9 @@ export interface DeletionDone {
 }
 
 export type DeleteAccountResult = DeletionDone | DeletionBlocked | DeletionKeyDisableFailed;
+
+/** 与 /api/admin/ai/reconcile 判定「卡死」的时长、按次计价放弃查价的时长一致。 */
+const STALE_WORK_MS = 15 * 60_000;
 
 class BlockedError extends Error {
   constructor(public readonly detail: DeletionBlocked) {
@@ -176,6 +189,44 @@ export function findDeletionBlocker(userId: string, lang: Locale = siteConfig.de
       message: L(
         `有一笔 AI 额度分配或 Web AI 请求尚未结算，暂不能自助注销。稍后再试，或发邮件至 ${email}。`,
         `An AI quota allocation or Web AI request is still pending settlement, so self-service deletion is unavailable. Try again later, or email ${email}.`,
+        lang
+      ),
+    };
+  }
+
+  // 平台服务的调用、按次计价的 AI 用量：正在处理的结果要记在原账户上。两者都超过 STALE_WORK_MS 就不会再有结果，不再拦
+  const since = new Date(Date.now() - STALE_WORK_MS).toISOString();
+  const working = db.prepare(`SELECT EXISTS(SELECT 1 FROM gateway_request WHERE userId = @userId AND status = 'in_flight' AND createdAt >= @since)
+    OR EXISTS(SELECT 1 FROM or_generation WHERE userId = @userId AND state = 'pending' AND reportedAt >= @since) AS busy`).get({ userId, since }) as { busy: number };
+  if (working.busy) {
+    return {
+      blocked: 'has_pending_allocation',
+      message: L(
+        '有一次服务调用还在处理，暂不能自助注销。等处理完再试，最长 15 分钟。',
+        'A service call is still being processed, so self-service deletion is unavailable. Try again once it has finished, within 15 minutes.',
+        lang
+      ),
+    };
+  }
+
+  // 后付费欠款（含占用中的额度）还清前要能找到人；还没做完的云端清理要按原账户收尾
+  const debt = db.prepare('SELECT COALESCE(SUM(outstandingCents), 0) AS cents FROM postpaid_debt WHERE userId = ? AND reversed = 0').get(userId) as { cents: number };
+  if (debt.cents > 0) {
+    return {
+      blocked: 'has_pending_allocation',
+      message: L(
+        `账户还有 ${formatSiteAmount(debt.cents)} 后付费用量没有结清，暂不能自助注销。充值结清后再来，或发邮件至 ${email}。`,
+        `Your account has ${formatSiteAmount(debt.cents)} of unpaid postpaid usage, so self-service deletion is unavailable. Top up to settle it and try again, or email ${email}.`,
+        lang
+      ),
+    };
+  }
+  if (db.prepare("SELECT 1 FROM postpaid_cleanup_claim WHERE userId = ? AND state NOT IN ('complete', 'cancelled')").get(userId)) {
+    return {
+      blocked: 'has_pending_allocation',
+      message: L(
+        `云端文件的清理还没有完成，暂不能自助注销。稍后再试，或发邮件至 ${email}。`,
+        `The clean-up of your cloud files has not finished, so self-service deletion is unavailable. Try again later, or email ${email}.`,
         lang
       ),
     };
@@ -297,18 +348,30 @@ function purgeFailedSubmissions(userId: string): number {
  * 过期未结算的预扣先当场退回，然后按顺序执行（**一个事务不够**，better-sqlite3 的 withTransaction 是同步的，里面不能 await）：
  *   1. 前置闸门（只读）
  *   2. `await mgmt.disableKey(...)` —— 事务外的远端调用
- *   3. withTransaction：SQLite 侧全部删除 / 墓碑化
- *   4. 文件侧：users.json、sessions.json、failed-submissions.jsonl、投稿改价
+ *   3. 取消还能取消的待付订单（远端，尽力而为；取消不了又付了款的，lib/wallet.ts 转人工）
+ *   4. withTransaction：SQLite 侧全部删除 / 墓碑化
+ *   5. 文件侧：资料、草稿、署名快照、投稿改价
+ *   6. **最后**才改 users.json：换用户名、删口令、标记已注销
  *
- * 第 3 步之后的任何一步失败，账户在 SQLite 侧已墓碑化而 users.json 还在——
- * 用户仍能登录但财务记录已与他脱钩。两种存储没有共同事务，这个缝隙消不掉，
- * 只能把最不可逆的（远端 key 作废）放最前、把可重放的（文件侧）放最后。
+ * 两种存储没有共同事务，所以靠「可以重来」：前面每一步重复执行都没有副作用，而第 6 步之前账户与会话
+ * 都还有效、旧用户名还在，中途失败时本人再点一次就从头补齐。
  */
 export async function deleteAccount(userId: string, lang: Locale = siteConfig.defaultLocale): Promise<DeleteAccountResult> {
+  const email = siteConfig.legalEntity.contactEmail;
+  if (!canRetireUsernames()) {
+    console.error('[account] AWD_KEY_ENCRYPTION_SECRET is not set: account closing is unavailable');
+    return {
+      keyDisableFailed: true,
+      message: L(`注销暂时不可用，你的账户没有任何改动。稍后再试，或发邮件至 ${email}。`,
+        `Account deletion is temporarily unavailable and nothing was changed. Try again later, or email ${email}.`, lang),
+    };
+  }
+
   // --- 0. 过期未结算的预扣当场退回，不等定时任务。先删中转音频再释放，顺序同 /api/admin/ai/reconcile ---
   const startedAt = new Date().toISOString();
   await sweepExpiredAsrObjects(startedAt, userId);
   reclaimExpiredHolds(startedAt, userId);
+  reclaimStaleInFlight(new Date(Date.now() - STALE_WORK_MS).toISOString(), userId);
 
   // --- 1. 前置闸门 ---
   const blocker = findDeletionBlocker(userId, lang);
@@ -325,7 +388,6 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
       OR id IN (SELECT keyId FROM openrouter_key_replacement WHERE doneAt IS NULL))`)
     .all(userId) as { id: number; orKeyHash: string }[];
 
-  const email = siteConfig.legalEntity.contactEmail;
   const keyFailure: DeletionKeyDisableFailed = {
     keyDisableFailed: true,
     message: L(
@@ -349,14 +411,17 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
     }
   }
 
-  // --- 3. SQLite 侧 ---
+  // --- 3. 待付订单 ---
+  await cancelPendingCharges(userId);
+
+  // --- 4. SQLite 侧 ---
   const now = new Date().toISOString();
   const tombstone = tombstoneUserId(userId);
   const user = findUserById(userId);
   const account: ClosedAccount = {
     id: userId, tombstone, authorLabel: deletedDisplayName(),
     // 已注销的账户行里是匿名代号，不是旧用户名
-    ...(user && !isDeletedUser(user) ? { phone: user.phone, email: user.email, username: user.username } : {}),
+    ...(user && !isDeletedUser(user) ? { phone: user.phone, email: user.emailVerifiedAt ? user.email : undefined, username: user.username } : {}),
   };
   let clearedRewardCents = 0;
   let deletedKeys = 0;
@@ -419,16 +484,24 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
     throw e;
   }
 
-  // --- 4. 文件侧 ---
-  // users.json 先改：它是「这个账户没了」的权威标记，getUserByToken 与
-  // findUserByApiKey 都以它为准，即便下面几步炸了也已经进不来。
+  const stillRenewing = appleAutoRenews(userId, tombstone);
+
+  // --- 5. 文件侧 ---
+  const { purgedDrafts, skills, plugins } = withTransaction(() => {
+    const files = {
+      purgedDrafts: purgeFailedSubmissions(userId),
+      skills: unpricePaidSubmissions(SKILLS_FILE, userId),
+      plugins: unpricePaidSubmissions(PLUGINS_FILE, userId),
+    };
+    // 头像、二维码、资料页、测试结果、草稿与署名快照
+    leftoverFiles(account, true);
+    return files;
+  });
+
+  // --- 6. 账户行 ---
+  // 「这个账户没了」的权威标记，getUserByToken 与 findUserByApiKey 都以它为准；旧用户名也到这里才换掉。
   markUserDeleted(userId, deletedDisplayName());
   deleteSessionsByUser(userId);
-  const purgedDrafts = purgeFailedSubmissions(userId);
-  // 头像、二维码、资料页、测试结果、草稿与署名快照
-  leftoverFiles(account, true);
-  const skills = unpricePaidSubmissions(SKILLS_FILE, userId);
-  const plugins = unpricePaidSubmissions(PLUGINS_FILE, userId);
 
   // --- 结果 ---
   const notes: string[] = [];
@@ -437,6 +510,15 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
       L(
         `奖励 Credits ${formatSiteAmount(clearedRewardCents)} 已按条款作废（奖励部分不退还）。`,
         `${formatSiteAmount(clearedRewardCents)} of reward Credits has been voided, as reward Credits are non-refundable under the terms.`,
+        lang
+      )
+    );
+  }
+  if (stillRenewing) {
+    notes.push(
+      L(
+        '注销不会取消 Apple 的自动续费，请到 Apple 订阅管理中取消，否则 Apple 会继续扣款。',
+        'Deleting your account does not cancel Apple auto-renewal. Cancel it in Apple subscription settings, or Apple will keep charging you.',
         lang
       )
     );

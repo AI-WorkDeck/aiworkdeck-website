@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
+import { withTransaction } from './db';
 
 /**
  * 注销时要处理的行和文件。注销（lib/account-deletion.ts）与补清脚本
@@ -18,12 +19,15 @@ export type LeftoverAction = 'delete' | 'unlink' | 'clear';
 export interface LeftoverCount { place: string; action: LeftoverAction; rows: number }
 export interface ClosedAccount {
   id: string;
+  /** 账户行已经是注销状态（补清脚本）；正在注销的不传。 */
+  closed?: boolean;
   /** 注销占位值（tombstoneUserId）。 */
   tombstone: string;
   /** 作品署名用的占位词（deletedDisplayName）。 */
   authorLabel: string;
   /** 只有注销当时还知道；以前注销的账户没有。 */
   phone?: string;
+  /** 只传验证过的邮箱：没验证过的可能是别人的地址。 */
   email?: string;
   /** 还没换成匿名代号的旧用户名。 */
   username?: string;
@@ -40,8 +44,9 @@ const RULES: Rule[] = [
   remove('ai_turn_ledger', 'accountId = @id'),
   // 登录凭据、开发者资料与外部绑定。快照按绑定的外部编号存，要排在绑定行之前；仍被别的账户绑定的不删
   remove('api_keys'),
-  remove('password_credential'),
-  remove('password_setup_ticket'),
+  // 正在注销的账户，口令与换用户名同在最后一步删（lib/users.ts markUserDeleted），中途失败时本人还能进来重试
+  remove('password_credential', 'userId = @id AND @closed = 1'),
+  remove('password_setup_ticket', 'userId = @id AND @closed = 1'),
   remove('developer_profile'),
   remove('developer_review'),
   remove('plugin_submission_token'),
@@ -53,6 +58,9 @@ const RULES: Rule[] = [
   remove('user_circle_binding'),
   remove('sms_code', 'phone = @phone'),
   remove('mail_code', 'email = @email'),
+  remove('sms_send_log', 'phone = @phone'),
+  remove('mail_send_log', 'email = @email'),
+  remove('login_attempt', "scope = 'account' AND key IN (@phone, @email, @username)"),
   // 写作帮助的对话
   remove('skill_chat_sessions'),
   // 团队：普通成员退出；创建人的位置保留（团队没有转让），只去掉职务
@@ -91,7 +99,7 @@ const RULES: Rule[] = [
 ];
 
 function runRules(db: Database.Database, account: ClosedAccount, apply: boolean): LeftoverCount[] {
-  const params = { id: account.id, tombstone: account.tombstone, phone: account.phone || null, email: account.email || null };
+  const params = { id: account.id, tombstone: account.tombstone, phone: account.phone || null, email: account.email || null, username: account.username || null, closed: account.closed ? 1 : 0 };
   const present = new Set((db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map(t => t.name));
   const out: LeftoverCount[] = [];
   for (const r of RULES) {
@@ -170,8 +178,12 @@ function sandboxPurchases(id: string, apply: boolean): number {
 
 type Authored = { authorId?: string; author?: string; id?: string; version?: string };
 
-/** 数出或清掉 data/ 下的文件残留。作品与证书保留，只换署名。 */
+/** 数出或清掉 data/ 下的文件残留。作品与证书保留，只换署名。清理时持数据库锁，与各处正常写入互斥。 */
 export function leftoverFiles(account: ClosedAccount, apply: boolean): LeftoverCount[] {
+  return apply ? withTransaction(() => runFiles(account, true)) : runFiles(account, false);
+}
+
+function runFiles(account: ClosedAccount, apply: boolean): LeftoverCount[] {
   const { id, username, authorLabel } = account;
   // 编号要拼进文件路径
   if (!/^[A-Za-z0-9-]{1,64}$/.test(id)) throw new Error('invalid account id');

@@ -5,7 +5,7 @@ import { getSkill } from './skills-store';
 import { localizeSkill } from './skill-en';
 import { getPlugin } from './plugins-store';
 import { getFeatureProduct } from './products';
-import { findUserById } from './users';
+import { findUserById, isAccountClosed } from './users';
 // 直接依赖 credits 而不是 wallet：wallet 会 import 本模块的 fulfillPurchase，绕道即成环
 import { grantCredits, spendCredits, getBalance, InsufficientCreditsError } from './credits';
 import { createOrder } from './orders';
@@ -200,6 +200,9 @@ export function fulfillPurchase(db: Database.Database, order: Order): void {
   let creatorUserId: string | null = null;
   if (parsed.itemType === 'skill') creatorUserId = getSkill(parsed.itemId)?.authorId ?? null;
   else if (parsed.itemType === 'plugin') creatorUserId = getPlugin(parsed.itemId)?.authorId ?? null;
+
+  // 作者已注销：不再记分成，全额归平台
+  if (creatorUserId && isAccountClosed(creatorUserId)) creatorUserId = null;
 
   // 并发重复购买守卫（PR-W3 审查修复）：already_owned 只在下单时校验，
   // 同一 SKU 可能同时挂多个 pending 订单且都被支付。权益已存在时这笔是重复付款：

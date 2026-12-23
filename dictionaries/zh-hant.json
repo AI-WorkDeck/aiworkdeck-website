@@ -49,6 +49,7 @@
     "dangerButton": "註銷帳戶",
     "dangerCancel": "取消",
     "dangerConfirmBtn": "永久註銷帳戶",
+    "dangerAppleRenew": "註銷帳戶不會取消 Apple 自動續費訂閱，請先在 Apple 訂閱管理中取消。",
     "dangerConfirmHint": "確認無誤，請逐字輸入你的使用者名稱：",
     "dangerConfirmPlaceholder": "輸入使用者名稱",
     "dangerDeleting": "正在註銷…",

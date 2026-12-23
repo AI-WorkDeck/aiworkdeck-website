@@ -5,6 +5,7 @@ import { reconcileStalePending } from '@/lib/ai-alloc';
 import { reclaimExpiredHolds } from '@/lib/gateway/spend';
 import { reclaimStaleInFlight } from '@/lib/gateway/idempotency';
 import { sweepExpiredAsrObjects } from '@/lib/gateway/asr';
+import { purgeContactLogs } from '@/lib/contact-logs';
 import { retryPendingConsumes } from '@/lib/bqt-member';
 
 export const dynamic = 'force-dynamic';
@@ -51,6 +52,9 @@ export async function POST(request: NextRequest) {
         new Date(Date.now() - STALE_IN_FLIGHT_MS).toISOString()
     );
 
+    // 到期的发送记录与登录失败记录
+    const contactLogs = purgeContactLogs();
+
     const quotas = await reconcileAllQuotas();
     // 包晴天积分发件箱补发：超时/无响应/SYSTEM_BUSY 的扣减用原单号原积分重发（挂在这条既有 cron 上）。
     const bqtRetried = await retryPendingConsumes().catch(e => { console.error('[bqt] retryPendingConsumes failed', e instanceof Error ? e.message : e); return -1; });
@@ -63,6 +67,7 @@ export async function POST(request: NextRequest) {
             reclaimedRequests: stale.reclaimed,
             deletedAudioObjects: objects.deleted,
         },
+        contactLogs,
         at: new Date().toISOString(),
     });
 }

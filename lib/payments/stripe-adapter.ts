@@ -155,6 +155,12 @@ export const stripeAdapter: PaymentChannelAdapter = {
     const session = await client().checkout.sessions.retrieve(order.providerRef);
     return toSettlement(outTradeNo, session);
   },
+
+  async cancelCharge(outTradeNo: string): Promise<void> {
+    const ref = getOrder(outTradeNo)?.providerRef;
+    if (!ref) throw new Error('no checkout session');
+    await client().checkout.sessions.expire(ref);
+  },
 };
 
 function toSettlement(outTradeNo: string, session: Stripe.Checkout.Session): ChannelSettlement {

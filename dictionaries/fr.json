@@ -1300,6 +1300,7 @@
       "Votre nom d'utilisateur ne pourra plus être utilisé, et personne d'autre ne pourra l'enregistrer.",
       "Les compétences et plugins que vous avez soumis restent sur la place de marché (attribués à « Utilisateur supprimé », et les payants deviennent gratuits) ; les copies déjà distribuées ne sont pas affectées."
     ],
+    "dangerAppleRenew": "La suppression du compte ne résilie pas les abonnements Apple à renouvellement automatique. Résiliez-les d’abord dans les réglages Apple.",
     "dangerConfirmHint": "Pour confirmer, saisissez votre nom d'utilisateur exactement :",
     "dangerConfirmPlaceholder": "Saisissez votre nom d'utilisateur",
     "dangerCancel": "Annuler",

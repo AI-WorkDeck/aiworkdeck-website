@@ -1260,6 +1260,7 @@
       "Tên người dùng của bạn sẽ không thể sử dụng được nữa và không ai khác có thể đăng ký tên này.",
       "Kỹ năng và plugin bạn đã gửi sẽ vẫn còn trong marketplace (được ghi cho \"Người dùng đã xóa\", các mục trả phí sẽ chuyển thành miễn phí); các bản sao đã được phân phối không bị ảnh hưởng."
     ],
+    "dangerAppleRenew": "Xóa tài khoản không hủy đăng ký Apple tự động gia hạn. Hãy hủy trước trong cài đặt đăng ký Apple.",
     "dangerConfirmHint": "Để xác nhận, hãy nhập tên người dùng của bạn chính xác:",
     "dangerConfirmPlaceholder": "Nhập tên người dùng của bạn",
     "dangerCancel": "Hủy",

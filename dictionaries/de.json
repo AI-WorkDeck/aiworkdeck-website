@@ -1290,6 +1290,7 @@
       "Ihr Benutzername kann nicht mehr verwendet und auch von niemand anderem registriert werden.",
       "Eingereichte Skills und Plugins bleiben im Marketplace (gutgeschrieben an „Gelöschter Benutzer“, kostenpflichtige werden kostenlos); bereits verteilte Kopien sind nicht betroffen."
     ],
+    "dangerAppleRenew": "Das Löschen des Kontos kündigt keine automatisch verlängerten Apple-Abonnements. Kündigen Sie diese zuerst in den Apple-Abonnementeinstellungen.",
     "dangerConfirmHint": "Zur Bestätigung geben Sie Ihren Benutzernamen genau ein:",
     "dangerConfirmPlaceholder": "Geben Sie Ihren Benutzernamen ein",
     "dangerCancel": "Abbrechen",

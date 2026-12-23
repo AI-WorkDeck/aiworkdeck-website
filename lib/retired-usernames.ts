@@ -22,13 +22,10 @@ function fingerprint(username: string): string | null {
   return crypto.createHmac('sha256', secret).update(`retired-username-v1:${SITE_ID}:${username.trim().toLowerCase()}`).digest('hex');
 }
 
-/** 与账户行的改写放在同一个事务里。没配密钥时不留指纹：注销照常完成，只是旧名不再受保护。 */
+/** 与账户行的改写放在同一个事务里。没配密钥就抛错：宁可不换名，也不把旧名放出去。 */
 export function retireUsername(db: Database.Database, username: string): void {
   const value = fingerprint(username);
-  if (!value) {
-    console.warn('[account] AWD_KEY_ENCRYPTION_SECRET is not set: the username of a closed account is not reserved');
-    return;
-  }
+  if (!value) throw new Error('AWD_KEY_ENCRYPTION_SECRET is not set: a closed account\'s username cannot be reserved');
   db.prepare('INSERT OR IGNORE INTO retired_username (fingerprint) VALUES (?)').run(value);
 }
 
