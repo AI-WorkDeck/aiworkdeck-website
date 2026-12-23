@@ -407,7 +407,8 @@ function notifyPostComment(post: ForumPost, comment: ForumComment, parent: Forum
     if (parent) recipients.add(parent.authorUserId);
     recipients.delete(comment.authorUserId);
 
-    const url = `https://www.aiworkdeck.com/zh/community/post/${post.id}`;
+    // 帖子只存在发信的这个站，另一个站打不开
+    const url = `${siteConfig.origin}/${siteConfig.defaultLocale}/community/post/${post.id}`;
     for (const userId of recipients) {
         if (!shouldNotify(userId)) continue;
         const user = findUserById(userId);
