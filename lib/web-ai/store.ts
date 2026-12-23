@@ -7,6 +7,7 @@ import { getDb, withTransaction } from '@/lib/db';
 import { spendCredits, refundSpend, InsufficientCreditsError } from '@/lib/credits';
 import { addAiCharge, ceilCents, decString, exactCents } from '@/lib/ai-carry';
 import { captureServiceFunding, type ServiceFunding } from '@/lib/subscription';
+import { requireConsent } from './consent';
 import { WebError, WEB_MODEL, PRICE_CAP, reserveUsdFor, type WebInput, type WebPrice } from './contract';
 export interface WebRequestRow {
   userId: string; requestId: string; payloadHash: string; state: 'reserved' | 'submitted' | 'usage_pending' | 'settled' | 'released' | 'refunded_pending';
@@ -51,13 +52,14 @@ export function reserveRequest(userId: string, input: WebInput, exchangeRate: nu
   if (!Number.isSafeInteger(reserveCents) || reserveCents < 1 || reserveCents > 10000) throw new WebError('ai_unavailable', 503);
   if (input.mode === 'agent' && (!input.agentBudget || input.agentBudget.currency !== siteConfig.currency || reserveCents > input.agentBudget.perGenerationMaxChargeCents || (input.agentStep === 0 && reserveCents !== input.agentBudget.perGenerationMaxChargeCents))) throw new WebError('price_changed', 409);
   return withTransaction(db => {
+    requireConsent(userId);
     const prior = getRequest(userId, input.requestId);
     if (prior) throw new WebError(prior.payloadHash === hash ? 'request_exists' : 'request_conflict', 409);
     const globalActive = db.prepare("SELECT COUNT(*) n FROM web_ai_request WHERE state IN ('reserved','submitted','usage_pending')").get() as { n:number };
     if (globalActive.n >= 8) throw new WebError('busy',429);
     if (db.prepare("SELECT 1 FROM web_ai_request WHERE userId=? AND state IN ('reserved','submitted','usage_pending')").get(userId)) throw new WebError('busy', 409);
     const minute = new Date(Date.parse(now) - 60_000).toISOString(), day = now.slice(0, 10);
-    const counts = db.prepare('SELECT SUM(createdAt >= ?) minute, COUNT(*) day FROM web_ai_request WHERE userId=? AND createdAt>=?').get(minute, userId, day) as { minute: number; day: number };
+    const counts = db.prepare('SELECT SUM(createdAt >= ?) minute, COUNT(*) day FROM web_ai_request WHERE userId=? AND createdAt>=? AND COALESCE(errorCode,\'\')<>\'consent_required\'').get(minute, userId, day) as { minute: number; day: number };
     const minuteLimit = input.mode === 'agent' ? 24 : 6, dayLimit = input.mode === 'agent' ? 160 : 80;
     if (counts.minute >= minuteLimit || counts.day >= dayLimit) throw new WebError('rate_limited', 429);
     reserveAgentStep(db,userId,input,reserveCents,now);

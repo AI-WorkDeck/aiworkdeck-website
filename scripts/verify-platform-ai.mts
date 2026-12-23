@@ -206,11 +206,48 @@ await check('paid settlement freezes FX, margin, original subscription period an
   const used=db.prepare('SELECT SUM(amountCents) n FROM subscription_usage WHERE periodId=? AND weekStart=?').get(period,JSON.parse(row.fundingJson).weekStart) as any;assert.equal(used.n,1);
   fs.writeFileSync('data/ai-config.json',JSON.stringify({exchangeRateMode:'manual',exchangeRate:10,marginMultiplier:1}));
 });
+const {giveConsent,withdrawConsent,consentState,NOTICE_VERSION}=await import('@/lib/web-ai/consent');
+await check('China web client: nothing is sent, reserved or charged before the separate consent; withdrawing works at once (dev-board#2650)',async()=>{
+  const {createSession,SESSION_COOKIE}=await import('@/lib/sessions');const {POST:webChat}=await import('@/app/api/web/chat/route');const {POST:give,DELETE:withdraw}=await import('@/app/api/web/consent/route');const {GET:capabilities}=await import('@/app/api/web/capabilities/route');const {getDb}=await import('@/lib/db');const {responseStream}=await import('@/lib/web-ai/service');const {reserveRequest,getRequest,releaseRequest}=await import('@/lib/web-ai/store');const db=getDb();
+  fs.writeFileSync('authorized.json',JSON.stringify({workspaceId:'ws-test',models:[model.id,'qwen3.8-flash']}));fs.writeFileSync('available.json',JSON.stringify({workspaceId:'ws-test',models:[model.id,'qwen3.8-flash']}));
+  const originalFetch=globalThis.fetch;let sent=0;globalThis.fetch=async(resource,init)=>{if(String(resource).includes('/api/v1/models'))return Response.json({success:true,output:{total:2,models:[rawModel,{...rawModel,model:'qwen3.8-flash'}]}});sent++;return originalFetch(resource,init);};clearCatalogCache();
+  process.env.WEB_AI_ENABLED='1';const b=user(),other=user();
+  const call=(who:{id:string},path:string,method:string,body?:unknown,origin='https://www.aiworkdeck.com')=>new NextRequest(`https://www.aiworkdeck.com/api/web/${path}?lang=zh`,{method,headers:{'Content-Type':'application/json',Origin:origin,Cookie:`${SESSION_COOKIE}=${createSession(who.id).token}`},...(body?{body:JSON.stringify(body)}:{})});
+  const chat=(who:{id:string})=>webChat(call(who,'chat','POST',{requestId:randomUUID(),language:'zh',mode:'chat',message:'Hi',history:[],document:{id:randomUUID(),version:1,name:'test.docx',text:'test'}}));
+  const reserved=(who:{id:string})=>(db.prepare('SELECT COUNT(*) n FROM web_ai_request WHERE userId=?').get(who.id) as any).n;
+  const refused=async(who:{id:string})=>{const before=reserved(who),r=await chat(who);assert.equal(r.status,403);const e=(await r.json()).error;assert.equal(e.code,'consent_required');assert.match(e.message,/单独同意/);assert.equal(reserved(who),before);};
+  try{
+    await refused(b);assert.equal(sent,0);
+    const cap=await (await capabilities(call(b,'capabilities','GET'))).json();
+    assert.equal(cap.consent.required,true);assert.equal(cap.aiEnabled,false);assert.equal(cap.agentEnabled,false);assert.equal(cap.reason,'consent_required');assert.equal(cap.agentReason,'consent_required');
+    assert.equal((await give(call(b,'consent','POST',undefined,'https://evil.example'))).status,403);assert.equal(consentState(b.id)?.required,true);
+    const given=await (await give(call(b,'consent','POST'))).json();assert.equal(given.consent.required,false);
+    const row=db.prepare('SELECT * FROM web_ai_consent WHERE userId=?').get(b.id) as any;assert.equal(row.noticeVersion,NOTICE_VERSION);assert.ok(Date.parse(row.consentAt));assert.equal(row.withdrawnAt,null);
+    giveConsent(b.id,'2030-01-01T00:00:00.000Z');assert.equal(consentState(b.id)?.consentAt,row.consentAt);
+    providerReply=async()=>new Response('data: {"id":"web-consent","choices":[{"delta":{"content":"Hi"},"finish_reason":"stop"}],"usage":{"prompt_tokens":100,"completion_tokens":10}}\n\ndata: [DONE]\n\n');
+    const ok=await chat(b);assert.equal(ok.status,200);assert.ok((await ok.text()).includes('Hi'));assert.equal(sent,1);
+    await refused(other);
+    assert.equal((await (await withdraw(call(b,'consent','DELETE'))).json()).consent.required,true);await refused(b);assert.equal(sent,1);
+    assert.ok((db.prepare('SELECT withdrawnAt FROM web_ai_consent WHERE userId=?').get(b.id) as any).withdrawnAt);
+    // Withdrawn while the price lookup of an already reserved request is on its way: nothing leaves, the money goes back, no limit is used up.
+    const body=(requestId:string)=>({requestId,language:'zh' as const,mode:'chat' as const,message:'Hi',history:[],document:{id:randomUUID(),version:1,name:'test.docx',text:'test'}});
+    const lateId=randomUUID(),lateBody=body(lateId);giveConsent(b.id);reserveRequest(b.id,lateBody,10,1);
+    clearCatalogCache();const lookup=globalThis.fetch;let looked=0;
+    globalThis.fetch=async(resource,init)=>{if(String(resource).includes('/api/v1/models')){looked++;withdrawConsent(b.id);}return lookup(resource,init);};
+    const late=await new Response(responseStream(b.id,lateBody,'k')).text();globalThis.fetch=lookup;
+    assert.equal(looked,1);assert.ok(late.includes('consent_required'),late);assert.equal(getRequest(b.id,lateId)?.state,'released');assert.equal(getRequest(b.id,lateId)?.chargedCents,0);assert.equal(sent,1);
+    assert.throws(()=>reserveRequest(b.id,body(randomUUID()),1,1),/consent_required/);
+    giveConsent(b.id);for(let i=0;i<4;i++){const id=randomUUID();reserveRequest(b.id,body(id),1,1);releaseRequest(b.id,id,'consent_required');}
+    const after=randomUUID();reserveRequest(b.id,body(after),1,1);releaseRequest(b.id,after,'test');
+    withdrawConsent(b.id);
+    db.prepare("UPDATE web_ai_consent SET noticeVersion='2026-01-01',withdrawnAt=NULL WHERE userId=?").run(b.id);await refused(b);
+  }finally{globalThis.fetch=originalFetch;clearCatalogCache();}
+});
 await check('domestic Web chat uses Bailian and its original prepaid ledger',async()=>{
   const {createSession,SESSION_COOKIE}=await import('@/lib/sessions');const {POST:webChat}=await import('@/app/api/web/chat/route');const {getRequest}=await import('@/lib/web-ai/store');
   fs.writeFileSync('authorized.json',JSON.stringify({workspaceId:'ws-test',models:[model.id,'qwen3.8-flash']}));fs.writeFileSync('available.json',JSON.stringify({workspaceId:'ws-test',models:[model.id,'qwen3.8-flash']}));
   const originalCatalogFetch=globalThis.fetch;globalThis.fetch=async(resource,init)=>String(resource).includes('/api/v1/models')?Response.json({success:true,output:{total:2,models:[rawModel,{...rawModel,model:'qwen3.8-flash'}]}}):originalCatalogFetch(resource,init);clearCatalogCache();
-  process.env.WEB_AI_ENABLED='1';const b=user(),id=randomUUID();providerReply=async()=>new Response('data: {"id":"web-native","choices":[{"delta":{"content":"Hi"},"finish_reason":"stop"}],"usage":{"prompt_tokens":100,"completion_tokens":10}}\n\ndata: [DONE]\n\n');
+  process.env.WEB_AI_ENABLED='1';const b=user(),id=randomUUID();giveConsent(b.id);providerReply=async()=>new Response('data: {"id":"web-native","choices":[{"delta":{"content":"Hi"},"finish_reason":"stop"}],"usage":{"prompt_tokens":100,"completion_tokens":10}}\n\ndata: [DONE]\n\n');
   const request=new NextRequest('https://www.aiworkdeck.com/api/web/chat',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://www.aiworkdeck.com',Cookie:`${SESSION_COOKIE}=${createSession(b.id).token}`},body:JSON.stringify({requestId:id,language:'en',mode:'chat',message:'Hi',history:[],document:{id:randomUUID(),version:1,name:'test.docx',text:'test'}})});
   const response=await webChat(request);assert.equal(response.status,200);const text=await response.text();assert.ok(text.includes('Hi'));assert.equal(getRequest(b.id,id)?.state,'settled');assert.equal(lastBody.model,'qwen3.8-flash');assert.equal(lastBody.provider,undefined);globalThis.fetch=originalCatalogFetch;clearCatalogCache();
 });
@@ -223,6 +260,7 @@ await check('recorded Qwen tool-call streams (empty id on continuation chunks) r
   try{for(const [label,edits] of [['single-clause',1],['three-issues',3]] as const){
     const fixture=recorded.cases.find((c:any)=>c.label===label);assert.ok(fixture.sse.includes('"id":""'),'fixture keeps the supplier quirk');
     const b=user(),id=randomUUID(),body:any={requestId:id,language:'zh',mode:'agent',message:fixture.instruction,history:[],document:fixture.document,agentStep:0,agentHistory:[],agentContext:fixture.agentContext};
+    giveConsent(b.id);
     // The hold is priced at the model's dearest catalog tier (3/6 CNY per million here), not the generic USD cap,
     // and still covers the largest request the route accepts together with the full max_tokens it sends.
     const {reservePrice}=await import('@/lib/web-ai/provider');const {LIMITS:webLimits}=await import('@/lib/web-ai/contract');const {AGENT_LIMITS}=await import('@/web-workbench/src/agent-contract.js');

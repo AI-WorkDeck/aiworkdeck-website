@@ -2022,6 +2022,16 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       applyServicePrices(d, SITE_ID);
     },
   },
+  {
+    // Web client: separate consent to possible processing outside mainland China (dev-board#2650), one row per account.
+    // 65, 68 and 70 are taken by other open changes; the runner applies any missing number, so a gap is harmless.
+    version: 71,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS web_ai_consent (
+        userId TEXT PRIMARY KEY, noticeVersion TEXT NOT NULL, consentAt TEXT NOT NULL, withdrawnAt TEXT
+      );
+    `),
+  },
 ];
 
 /**
