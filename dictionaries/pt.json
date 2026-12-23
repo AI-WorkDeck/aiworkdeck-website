@@ -2335,7 +2335,7 @@
       "title": "Licenciamento comercial e certificação",
       "body": "Além da AGPL, se você precisa de entrega em código fechado, plugins proprietários, operação como SaaS ou marcas oficiais de certificação, fale conosco sobre licenciamento comercial e programas Certified (trilhas de implantação, plugin e parceria).",
       "disclaimer": "Esta página não concede marcas registradas nem certificação; o uso de Certified / marca registrada requer um acordo por escrito.",
-      "cta": "Envie um e-mail para hi@aiworkdeck.com",
+      "cta": "Envie um e-mail para {email}",
       "mailSubject": "Consultar sobre licenciamento comercial do AI WorkDeck / Certified"
     },
     "marketplaceAuthor": {
@@ -2363,7 +2363,7 @@
       },
       "refund": {
         "q": "Qual é a política de reembolso?",
-        "a": "Os reembolsos seguem o contrato de compra. Para solicitar um, envie um e-mail para hi@aiworkdeck.com."
+        "a": "Os reembolsos seguem o contrato de compra. Para solicitar um, envie um e-mail para {email}."
       },
       "regions": {
         "q": "Site da China continental vs. internacional?",

@@ -2291,7 +2291,7 @@
       "title": "Cấp phép thương mại & chứng nhận",
       "body": "Ngoài AGPL, nếu bạn cần giao hàng dạng mã nguồn đóng, plugin độc quyền, vận hành SaaS, hoặc nhãn chứng nhận chính thức, hãy trao đổi với chúng tôi về cấp phép thương mại và các chương trình Certified (hướng triển khai, plugin và đối tác).",
       "disclaimer": "Trang này không cấp nhãn hiệu hay chứng nhận; việc sử dụng Certified / nhãn hiệu yêu cầu thỏa thuận bằng văn bản.",
-      "cta": "Gửi email tới hi@aiworkdeck.com",
+      "cta": "Gửi email tới {email}",
       "mailSubject": "Tư vấn về cấp phép thương mại / Certified của AI WorkDeck"
     },
     "marketplaceAuthor": {
@@ -2319,7 +2319,7 @@
       },
       "refund": {
         "q": "Chính sách hoàn tiền là gì?",
-        "a": "Hoàn tiền theo thỏa thuận mua hàng. Để yêu cầu hoàn tiền, hãy gửi email tới hi@aiworkdeck.com."
+        "a": "Hoàn tiền theo thỏa thuận mua hàng. Để yêu cầu hoàn tiền, hãy gửi email tới {email}."
       },
       "regions": {
         "q": "Trang phiên bản nội địa hay quốc tế?",

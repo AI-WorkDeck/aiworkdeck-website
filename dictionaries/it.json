@@ -2327,7 +2327,7 @@
       "title": "Licenze commerciali e certificazioni",
       "body": "Oltre ad AGPL, se necessiti di distribuzione closed-source, plugin proprietari, funzionamento SaaS o marchi di certificazione ufficiali, contattaci per le licenze commerciali e i programmi Certified (percorsi deployment, plugin e partner).",
       "disclaimer": "Questa pagina non concede marchi né certificazioni; l'uso di Certified / marchi richiede un accordo scritto.",
-      "cta": "Scrivi a hi@aiworkdeck.com",
+      "cta": "Scrivi a {email}",
       "mailSubject": "Richiedi informazioni su licenze commerciali AI WorkDeck / Certified"
     },
     "marketplaceAuthor": {
@@ -2355,7 +2355,7 @@
       },
       "refund": {
         "q": "Qual è la politica di rimborso?",
-        "a": "I rimborsi seguono il contratto di acquisto. Per richiederne uno, scrivi a hi@aiworkdeck.com."
+        "a": "I rimborsi seguono il contratto di acquisto. Per richiederne uno, scrivi a {email}."
       },
       "regions": {
         "q": "Sito mainland o internazionale?",

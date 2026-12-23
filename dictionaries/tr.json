@@ -2291,7 +2291,7 @@
       "title": "Ticari lisanslama ve sertifikasyon",
       "body": "AGPL'nin ötesinde, kapalı kaynak teslimat, tescilli eklentiler, SaaS işletimi veya resmi sertifikasyon işaretleri gerekiyorsa, ticari lisanslama ve Certified programları (dağıtım, eklenti ve iş ortağı alanları) hakkında bizimle görüşün.",
       "disclaimer": "Bu sayfa ticari marka veya sertifikasyon hakkı vermez; Certified / ticari marka kullanımı yazılı bir sözleşme gerektirir.",
-      "cta": "hi@aiworkdeck.com adresine e-posta gönderin",
+      "cta": "{email} adresine e-posta gönderin",
       "mailSubject": "AI WorkDeck ticari lisans / Certified hakkında bilgi alın"
     },
     "marketplaceAuthor": {
@@ -2319,7 +2319,7 @@
       },
       "refund": {
         "q": "İade politikası nedir?",
-        "a": "İadeler satın alma sözleşmesine göre yapılır. İade talebi için hi@aiworkdeck.com adresine e-posta gönderin."
+        "a": "İadeler satın alma sözleşmesine göre yapılır. İade talebi için {email} adresine e-posta gönderin."
       },
       "regions": {
         "q": "Ana kapsam mı yoksa uluslararası site mi?",
