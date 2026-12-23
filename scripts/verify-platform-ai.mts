@@ -207,6 +207,21 @@ await check('paid settlement freezes FX, margin, original subscription period an
   fs.writeFileSync('data/ai-config.json',JSON.stringify({exchangeRateMode:'manual',exchangeRate:10,marginMultiplier:1}));
 });
 const {giveConsent,withdrawConsent,consentState,NOTICE_VERSION}=await import('@/lib/web-ai/consent');
+await check('processing place: only models listed in the server file count as mainland; the web client asks for no consent while its model is listed (dev-board#2650)',async()=>{
+  const {bailianMainlandModels}=await import('@/lib/platform-ai/config');const u=user();
+  const file=(extra:object)=>fs.writeFileSync('available.json',JSON.stringify({workspaceId:'ws-test',models:[model.id],...extra}));
+  fs.writeFileSync('authorized.json',JSON.stringify({workspaceId:'ws-test',models:[model.id]}));
+  const saved=globalThis.fetch;globalThis.fetch=async()=>Response.json({success:true,output:{total:1,models:[rawModel]}});clearCatalogCache();
+  const listed=async()=>(await (await modelsFor(u)).json()).mainlandModels;
+  try{
+    file({});assert.deepEqual(await listed(),[]);assert.equal(consentState(u.id)?.required,true);
+    for(const broken of ['qwen3.8-flash',null,{a:1}]){file({mainlandModels:broken});assert.deepEqual(await listed(),[]);}
+    file({mainlandModels:[model.id,'qwen3.8-flash',7]});assert.deepEqual(await listed(),[model.id,'qwen3.8-flash']);
+    assert.equal(consentState(u.id),null);
+    file({mainlandModels:[model.id]});assert.equal(consentState(u.id)?.required,true,'corrected without a restart');
+    fs.writeFileSync('available.json','{');assert.equal(bailianMainlandModels().size,0);
+  }finally{file({});globalThis.fetch=saved;clearCatalogCache();}
+});
 await check('China web client: nothing is sent, reserved or charged before the separate consent; withdrawing works at once (dev-board#2650)',async()=>{
   const {createSession,SESSION_COOKIE}=await import('@/lib/sessions');const {POST:webChat}=await import('@/app/api/web/chat/route');const {POST:give,DELETE:withdraw}=await import('@/app/api/web/consent/route');const {GET:capabilities}=await import('@/app/api/web/capabilities/route');const {getDb}=await import('@/lib/db');const {responseStream}=await import('@/lib/web-ai/service');const {reserveRequest,getRequest,releaseRequest}=await import('@/lib/web-ai/store');const db=getDb();
   fs.writeFileSync('authorized.json',JSON.stringify({workspaceId:'ws-test',models:[model.id,'qwen3.8-flash']}));fs.writeFileSync('available.json',JSON.stringify({workspaceId:'ws-test',models:[model.id,'qwen3.8-flash']}));

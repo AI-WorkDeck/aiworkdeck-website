@@ -79,6 +79,19 @@ function readModelSnapshot(variable: string): Set<string> {
   } catch { throw new Error('catalog_unavailable'); }
 }
 
+/**
+ * Models whose inference the supplier has confirmed to stay in mainland China (dev-board#2650). Kept in the same
+ * deployment file as the availability snapshot (`mainlandModels`), so a change is corrected without a release.
+ * Covers every platform model, also those outside the menu (background, dictation, images). A model that is not
+ * listed, or a file without a readable list, means "may leave mainland China".
+ */
+export function bailianMainlandModels(): Set<string> {
+  try {
+    const list=JSON.parse(readFileSync(process.env.BAILIAN_AVAILABLE_MODELS_FILE || '', 'utf8')).mainlandModels;
+    return new Set(Array.isArray(list)?list.filter((id: unknown): id is string=>typeof id==='string'):[]);
+  } catch { return new Set(); }
+}
+
 /** Only deployment-verified compatibility constraints; never accept caller-supplied overrides. */
 export function bailianModelConstraints(id:string): { thinking?:true; temperature?:number } {
   try {

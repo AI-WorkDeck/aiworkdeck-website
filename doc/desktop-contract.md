@@ -903,6 +903,10 @@ AI 继续桌面直连 OpenRouter：官网按可用额度设置子 key 累计 lim
 
 上游未开通、权限、限流、参数及服务异常返回安全的对应文案；HTTP 200 内错误也分类。流内失败的用量仍保留待核对。
 
+### 模型处理地点（dev-board#2650，2026-12-23）
+
+`GET /api/account/ai/v1/models` 在国内站多带一个 `mainlandModels: string[]`：供应商已书面确认只在中国内地推理的模型 ID，包括不在菜单里的后台、听写与图像模型。它来自 BAILIAN_AVAILABLE_MODELS_FILE 里的 `mainlandModels`，改文件即生效，不用发版；未确认的一律不写。客户端规则：不在名单里、没有这个字段、名单为空，都按「可能离开中国内地」处理；名单为空时界面不显示任何处理地点。国际站不带这个字段。
+
 ### 国内精简模型名单（#1667，2026-11-03）
 
 用户要求仅保留五个系列的最新主力，DeepSeek分Pro/Flash两档。聊天候选固定为 qwen3.8-max、deepseek-v4-pro-0813、deepseek-v4.1-flash-1017、kimi/kimi-k3.1-pro、glm-5.3、MiniMax/MiniMax-M3.1-Flash，默认Qwen Max。仍与授权、实测可用、价格和能力目录取交集；未验证或供应商停用则隐藏，不用旧版本补位。新版本必须审阅名单、实际调用和用量回执后才纳入，不能按字符串排序自动选latest。百炼未提供DeepSeek V4.1 Pro，不得给V4 Pro贴4.1标签。此限制仅国内聊天模型；图片/语音专属功能及国际站保持原契约。本次仅合并，不部署。
