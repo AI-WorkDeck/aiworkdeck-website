@@ -49,7 +49,8 @@ export async function loadLegalDoc(kind: LegalDocKind, lang: Locale): Promise<{ 
     const languages = languagesOf(kind);
     const language = [lang, ...(lang === 'zh-hant' ? ['zh'] : []), 'en', 'zh', ...languages].find(l => languages.includes(l));
     const file: { default: LegalDocument } = await import(`@/brand-assets/legal/${SITE_ID}/${kind}.${language}.json`);
-    const doc = brandTexts(file.default, lang);
+    // Names in the language of the text, not of the visitor.
+    const doc = brandTexts(file.default, language!);
     return {
         doc: { ...doc, effectiveLabel: doc.effectiveLabel || (kind === 'terms' ? SITE_LEGAL_EFFECTIVE_DATE : SITE_PRIVACY_EFFECTIVE_DATE) },
         ...(lang === 'zh' || lang === 'en' ? {} : { referenceNotice: LEGAL_REFERENCE_NOTICE[lang] }),

@@ -101,7 +101,9 @@ for (const siteId of ['cn', 'intl'].filter((id) => brand.sites[id]?.enabled)) {
     fs.writeFileSync(path.join(out, `${kind}.${l.website}.json`), JSON.stringify(parseLegal(fs.readFileSync(file, 'utf8'), file)));
     return true;
   }).map((l) => l.website)]));
-  for (const kind of ['terms', 'privacy']) if (!legal[siteId][kind].length) throw new Error(`The brand has no ${kind} text for its "${siteId}" site. Add ${path.join(texts, siteId === 'cn' ? 'zh-CN' : 'en-US', `${kind}.md`)}`);
+  // The kit's rule (validate.mjs): each site has its terms and privacy text in the site's main language.
+  const main = LOCALES.find((l) => l.code === (siteId === 'cn' ? 'zh-CN' : 'en-US'));
+  for (const kind of ['terms', 'privacy']) if (!legal[siteId][kind].includes(main.website)) throw new Error(`The brand has no ${kind} text in ${main.code} for its "${siteId}" site. Add ${path.join(texts, main.code, `${kind}.md`)}`);
 }
 write('brand-legal.generated.json', legal);
 
