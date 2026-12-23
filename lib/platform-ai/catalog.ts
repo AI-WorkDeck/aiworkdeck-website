@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { add, mul, toNumber, type Dec } from '../ai-carry';
-import { BAILIAN_CHAT_MODELS, bailianConfig, bailianAuthorizedModels, bailianAvailableModels, deepseekConfig, deepseekConfigured, platformProvider } from './config';
+import { BAILIAN_CHAT_MODELS, BAILIAN_CHOICE_ONLY, bailianConfig, bailianAuthorizedModels, bailianAvailableModels, deepseekConfig, deepseekConfigured, platformProvider } from './config';
 export interface PriceTier { min: number; max: number; input: number; output: number; cache?: number; thinkingInput?: number; thinkingOutput?: number; thinkingCache?: number }
 export interface PlatformModel {
   id: string; name: string; contextLength: number; maxInputTokens: number; maxOutputTokens: number;
@@ -65,6 +65,13 @@ export function intlDefaultModel(models: PlatformModel[]): string | undefined {
     ?? models.find(m => m.id.startsWith('deepseek/') && m.supportsTools)?.id
     ?? models.find(m => m.supportsTools)?.id
     ?? models[0]?.id;
+}
+/** Mainland default: the preferred model, else the first other tool model that is not choice-only (the supplier decides the order). */
+export function domesticDefaultModel(models: PlatformModel[], preferred: string): string {
+  const id = models.find(m => m.id === preferred && m.supportsTools)?.id
+    ?? models.find(m => m.supportsTools && !BAILIAN_CHOICE_ONLY.has(m.id))?.id;
+  if (!id) throw new Error('catalog_unavailable');
+  return id;
 }
 export function clearCatalogCache() { cache=undefined; pending=undefined; }
 export async function platformModels(fetcher: typeof fetch = fetch, includeInternal = false): Promise<PlatformModel[]> {

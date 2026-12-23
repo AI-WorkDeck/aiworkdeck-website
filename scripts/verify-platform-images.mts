@@ -54,6 +54,19 @@ assert.throws(()=>parseImagePrices({...model,prices:[]}));assert.throws(()=>imag
 for(const invalid of [{...body(),image_config:{aspect_ratio:'16:9',image_size:'4K'}},body(4),{...body(),tools:[{type:'web_search'}]}])assert.throws(()=>validateImageChat(invalid));
 const external:any=body(1);external.messages[1].content[0]={type:'image_url',image_url:{url:'https://example.com/private.png'}};assert.throws(()=>validateImageChat(external));
 for(const url of ['https://example.com/x.png','http://dashscope-a717.oss-accelerate.aliyuncs.com/x.png','https://dashscope-a717.oss-accelerate.aliyuncs.com.evil.invalid/x.png','https://user:pass@dashscope-a717.oss-accelerate.aliyuncs.com/x.png'])assert.throws(()=>validatedResultUrl(url));
+// Hosts Aliyun documents for Qwen image results: https://help.aliyun.com/zh/model-studio/qwen-image-api (FAQ and samples), read 2026-12-23
+const documented=[...'a717 66f3 7c2c 2522 c72b 0484 7e0f 5859 5496 35f9 31d9 7f1f cc75 64e9'.split(' ').map(x=>`dashscope-${x}.oss-accelerate.aliyuncs.com`),
+  'dashscope-result-sz.oss-cn-shenzhen.aliyuncs.com','dashscope-result-bj.oss-cn-beijing.aliyuncs.com','dashscope-result-hz.oss-cn-hangzhou.aliyuncs.com','dashscope-result-sh.oss-cn-shanghai.aliyuncs.com','dashscope-result-wlcb.oss-cn-wulanchabu.aliyuncs.com'];
+const warnings:string[]=[],warn=console.warn;console.warn=(...a:unknown[])=>{warnings.push(a.join(' '));};
+try {
+  for(const host of documented)assert.equal(validatedResultUrl(`https://${host}/x.png?Expires=1`),`https://${host}/x.png?Expires=1`);
+  assert.equal(warnings.length,0);
+  for(const host of documented)for(const url of [`http://${host}/x.png`,`https://${host}:8443/x.png`,`https://user:pass@${host}/x.png`,`https://${host}.evil.invalid/x.png`,`https://evil-${host}/x.png`,`https://evil.invalid/${host}/x.png`])assert.throws(()=>validatedResultUrl(url),/upstream_failed/,url);
+  for(const host of ['dashscope-ffff.oss-accelerate.aliyuncs.com','dashscope-a717.oss-cn-beijing.aliyuncs.com','dashscope-a717.oss-accelerate.aliyuncs.com.','dashscope-a717.oss-accelerate-aliyuncs.com','dashscope-a717.oss-cn-beijing-internal.aliyuncs.com','someone-else.oss-accelerate.aliyuncs.com','aliyuncs.com',
+    '127.0.0.1','2130706433','localhost','10.0.0.1','172.16.0.1','192.168.1.1','169.254.169.254','100.100.100.200','[::1]','[::ffff:127.0.0.1]','[fd00::1]','0.0.0.0'])assert.throws(()=>validatedResultUrl(`https://${host}/x.png`),/upstream_failed/,host);
+  warnings.length=0;assert.throws(()=>validatedResultUrl('https://dashscope-ffff.oss-accelerate.aliyuncs.com/secret-path.png?Expires=1&Signature=secret'));
+  assert.deepEqual(warnings,['[platform-images] result host not on the list: dashscope-ffff.oss-accelerate.aliyuncs.com'],'the host name only, never the link');
+} finally {console.warn=warn;}
 await Promise.all(Array.from({length:8},()=>imagePrices(mockFetch)));assert.equal(catalogCalls,1);
 let before=getBalance('image-a');let response=await imageCompletion('image-a',request('image-test-01'),body(),mockFetch);let result=await response.json();
 assert.equal(before-getBalance('image-a'),21);assert.equal(requestRow('image-a','image-test-01')?.state,'settled');

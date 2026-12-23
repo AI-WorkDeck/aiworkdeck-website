@@ -47,10 +47,12 @@ assert.equal(before.kpi.activeMinutes, 180);
 assert.ok(before.members.some(m => m.accountId === 'member' && m.activeMinutes === 90));
 
 // 1. Self-service deletion anonymises immediately.
+getDb().prepare('INSERT INTO team_removal (teamId, accountId, removedAt) VALUES (?, ?, ?)').run('former-team', 'member', new Date().toISOString());
 const result = await deleteAccount('member');
 assert.ok('deletedAt' in result, JSON.stringify(result));
 assert.deepEqual(rowsOf('member'), { daily: 0, projects: 0 }, 'No workload row carries the deleted account id');
 assert.deepEqual(rowsOf(tombstoneUserId('member')), { daily: 1, projects: 1 }, 'Rows are kept under the tombstone');
+assert.equal((getDb().prepare('SELECT COUNT(*) n FROM team_removal').get() as { n: number }).n, 0, 'The record of an earlier removal goes with the account');
 ok('deleteAccount moves the member\'s daily and per-project rows to the tombstone at once');
 
 const after = summarizeTeam('owner', 7);

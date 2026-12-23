@@ -24,7 +24,7 @@ export function CommercialBrief({ p }: { /** dict.pricingPage.commercialBrief */
                 </div>
                 <a href={href} className="inline-flex shrink-0" data-analytics="pricing_commercial_mail">
                     <Button className="gap-2 bg-king-forest font-bold text-white shadow-sm hover:bg-king-forest-darker">
-                        <Mail className="h-4 w-4" /> {p.cta}
+                        <Mail className="h-4 w-4" /> {p.cta.replace('{email}', email)}
                     </Button>
                 </a>
             </div>

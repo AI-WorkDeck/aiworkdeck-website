@@ -6,7 +6,7 @@ import { MailError, normalizeEmail } from './mail-auth';
 import { emailIsAccount } from './mail-policy';
 import { siteConfig } from './site-config';
 import { normalizePhone, SmsError } from './sms-auth';
-import { findUserByEmail, findUserByPhone, mapDisplayNamesByIds, User } from './users';
+import { findUserByEmail, findUserById, findUserByPhone, mapDisplayNamesByIds, User } from './users';
 import { emitFirmAudit, type FirmAuditAction, type FirmAuditDetail } from './firm-audit';
 
 /**
@@ -325,7 +325,7 @@ export function listPendingInvites(teamId: string, now = new Date()): TeamInvite
  * 不是 `WHERE phone = ? OR email = ?`——那样写会让一个恰好等于别人邮箱的
  * 手机号串（不可能，但库里两列都不受站点约束）跨站命中，而且走不上索引。
  */
-function listInvitesForIdentity(identity: string, now = new Date()): TeamInvite[] {
+function listInvitesForIdentity(identity: string, accountId: string, now = new Date()): TeamInvite[] {
     const rows = getDb()
         .prepare(
             `SELECT * FROM team_invite
@@ -333,7 +333,41 @@ function listInvitesForIdentity(identity: string, now = new Date()): TeamInvite[
               ORDER BY createdAt DESC`
         )
         .all(identity, now.toISOString()) as InviteRow[];
-    return rows.map(rowToInvite);
+    return rows.filter(r => !shutOut(r, accountId)).map(rowToInvite);
+}
+
+/**
+ * 这条邀请是不是在这个账号被移出该团队（或从 ADMIN 降级）**之前**发的——是就不能再接受。
+ * 按账号判而不是按手机号：号码可以换走再换回来，而我们不存旧号码。
+ * 同一秒算之前：拿不准时宁可让管理者重发一次。
+ */
+function shutOut(invite: InviteRow, accountId: string): boolean {
+    const row = getDb()
+        .prepare('SELECT removedAt FROM team_removal WHERE teamId = ? AND accountId = ?')
+        .get(invite.teamId, accountId) as { removedAt: string } | undefined;
+    return !!row && invite.createdAt.slice(0, 19) <= row.removedAt.slice(0, 19);
+}
+
+/** 关闭本队发给这个标识（cn 手机号 / intl 邮箱）的未接受邀请。 */
+function closeInvitesTo(teamId: string, user: User | undefined): void {
+    const identity = user ? accountIdentity(user) : null;
+    if (!identity) return;
+    getDb()
+        .prepare(`DELETE FROM team_invite WHERE teamId = ? AND ${identityColumn()} = ? AND acceptedAt IS NULL`)
+        .run(teamId, identity);
+}
+
+/** 移除成员 / ADMIN 降级时：先前发给他的、他发出去的邀请一律作废。必须在移除的同一事务里调用。 */
+function closeInvitesOf(teamId: string, accountId: string): void {
+    const d = getDb();
+    const now = Date.now();
+    closeInvitesTo(teamId, findUserById(accountId));
+    d.prepare('DELETE FROM team_invite WHERE teamId = ? AND createdBy = ? AND acceptedAt IS NULL')
+        .run(teamId, accountId);
+    d.prepare('DELETE FROM team_removal WHERE removedAt < ?')
+        .run(new Date(now - INVITE_TTL_MS - 60_000).toISOString());
+    d.prepare('INSERT OR REPLACE INTO team_removal (teamId, accountId, removedAt) VALUES (?, ?, ?)')
+        .run(teamId, accountId, new Date(now).toISOString());
 }
 
 /* ------------------------------------------------------------------ *
@@ -509,6 +543,10 @@ export function updateTeam(
  * 加入后角色一律 MEMBER——码是公开传播的，凭一个码就能当管理员的团队没法要。
  * 账号本体缺失 403 `phone_required` / `email_required`（见 `requireIdentity`），
  * 且这道闸排在最前——没有本体连码存不存在都不该告诉。
+ *
+ * 判断与写入在同一个写事务里（本文件凡是「先查资格再写」的都如此）：两个进程同时服务时，
+ * 查完到写入之间码可能已经换了、人可能已经被移除。
+ * 加入后先前发给他的定向邀请随之关闭：留着的话，他日后被移除，换个账号绑上这个号还能凭它进来。
  */
 export function joinByCode(user: User, rawCode: unknown): Team {
     requireIdentity(user);
@@ -516,18 +554,17 @@ export function joinByCode(user: User, rawCode: unknown): Team {
     if (!code) throw new TeamError(404, 'bad_code');
     // 顺序有意：先判「我已经有队了」再判码对不对。反过来的话，已经在队里的人
     // 拿一堆码来试，能靠 404/409 的差别把哪些码有效摸出来。
-    if (getMembership(user.id)) throw new TeamError(409, 'already_in_team');
-    const row = getDb().prepare('SELECT * FROM team WHERE joinCode = ?').get(code) as
-        | TeamRow
-        | undefined;
-    if (!row) throw new TeamError(404, 'bad_code');
-    const now = new Date().toISOString();
-    getDb()
-        .prepare(
+    const row = withTransaction(d => {
+        if (getMembership(user.id)) throw new TeamError(409, 'already_in_team');
+        const team = d.prepare('SELECT * FROM team WHERE joinCode = ?').get(code) as TeamRow | undefined;
+        if (!team) throw new TeamError(404, 'bad_code');
+        d.prepare(
             `INSERT INTO team_member (teamId, accountId, role, joinedAt, invitedBy)
              VALUES (?, ?, 'MEMBER', ?, NULL)`
-        )
-        .run(row.id, user.id, now);
+        ).run(team.id, user.id, new Date().toISOString());
+        closeInvitesTo(team.id, user);
+        return team;
+    });
     auditFirm(row.firmId, 'FIRM_MEMBER_JOINED', user.id, { type: 'ACCOUNT', id: user.id },
         { via: 'team_code', teamId: row.id, teamName: row.name, role: 'MEMBER' });
     return rowToTeam(row);
@@ -538,9 +575,13 @@ export function joinByCode(user: User, rawCode: unknown): Team {
  * 所以不做新旧并存的过渡期：过渡期里旧码仍然能进人，等于没重置。
  */
 export function regenerateJoinCode(accountId: string): string {
-    const me = requireManager(accountId);
+    return withTransaction(() => replaceTeamJoinCode(requireManager(accountId).teamId));
+}
+
+/** 换掉团队邀请码并返回新码，旧码立即失效。权限由调用方先判。 */
+function replaceTeamJoinCode(teamId: string): string {
     const code = generateUniqueJoinCode(teamCodeTaken);
-    getDb().prepare('UPDATE team SET joinCode = ? WHERE id = ?').run(code, me.teamId);
+    getDb().prepare('UPDATE team SET joinCode = ? WHERE id = ?').run(code, teamId);
     return code;
 }
 
@@ -558,6 +599,8 @@ export interface MemberView {
     role: TeamRole;
     title: string | null;
     joinedAt: string;
+    /** 他发出、还没被接受的邀请数；只给 OWNER/ADMIN，没有就缺字段。移除或降级他时这些会一并关闭。 */
+    openInvites?: number;
 }
 
 export interface InviteView {
@@ -693,18 +736,21 @@ export function getMyTeamView(user: User, lang: Locale = siteConfig.defaultLocal
     const me = getMembership(user.id);
     if (!me) {
         const identity = accountIdentity(user);
-        const invites = identity ? listInvitesForIdentity(identity) : [];
+        const invites = identity ? listInvitesForIdentity(identity, user.id) : [];
         return { team: null, invites: toInviteViews(invites) };
     }
     const team = getTeam(me.teamId);
     if (!team) throw new TeamError(404, 'no_team');
+    const pending = me.role === 'MEMBER' ? [] : listPendingInvites(me.teamId);
     const view: MyTeamView = {
         team: toTeamView(team),
         myAccountId: user.id,
         myRole: me.role,
-        members: toMemberViews(listMembers(me.teamId), lang),
-        pendingInvites:
-            me.role === 'MEMBER' ? [] : toInviteViews(listPendingInvites(me.teamId)),
+        members: toMemberViews(listMembers(me.teamId), lang).map(m => {
+            const openInvites = pending.filter(i => i.createdBy === m.accountId).length;
+            return openInvites ? { ...m, openInvites } : m;
+        }),
+        pendingInvites: toInviteViews(pending),
         firm: team.firmId ? toFirmView(team.firmId, me.teamId, me.role) : null,
     };
     // 邀请码只给管理者，而且是**缺字段**而不是 null：客户端拿 `joinCode` 的有无
@@ -741,7 +787,7 @@ export function createInvite(
     rawIdentity: unknown,
     rawRole: unknown
 ): TeamInvite {
-    const me = requireManager(accountId);
+    requireManager(accountId);
     const role = asInviteRole(rawRole);
     const raw = typeof rawIdentity === 'string' ? rawIdentity : '';
 
@@ -769,22 +815,22 @@ export function createInvite(
         holder = findUserByPhone(phone);
     }
     // 这个标识已经是某个队的人（含本队）：先退队再邀请，别造出一个永远接受不了的邀请
-    if (holder && getMembership(holder.id)) throw new TeamError(409, 'already_in_team');
-
-    const now = new Date();
-    const invite: TeamInvite = {
-        id: crypto.randomUUID(),
-        teamId: me.teamId,
-        phone,
-        email,
-        role,
-        createdBy: accountId,
-        createdAt: now.toISOString(),
-        expiresAt: new Date(now.getTime() + INVITE_TTL_MS).toISOString(),
-    };
     const col = identityColumn();
     const identity = (email ?? phone) as string;
-    withTransaction(d => {
+    return withTransaction(d => {
+        const me = requireManager(accountId);
+        if (holder && getMembership(holder.id)) throw new TeamError(409, 'already_in_team');
+        const now = new Date();
+        const invite: TeamInvite = {
+            id: crypto.randomUUID(),
+            teamId: me.teamId,
+            phone,
+            email,
+            role,
+            createdBy: accountId,
+            createdAt: now.toISOString(),
+            expiresAt: new Date(now.getTime() + INVITE_TTL_MS).toISOString(),
+        };
         d.prepare(
             `DELETE FROM team_invite WHERE teamId = ? AND ${col} = ? AND acceptedAt IS NULL`
         ).run(me.teamId, identity);
@@ -801,8 +847,8 @@ export function createInvite(
             invite.createdAt,
             invite.expiresAt
         );
+        return invite;
     });
-    return invite;
 }
 
 /** 撤销邀请 = 删行（设计稿 §4 的 team_invite 没有撤销时点字段，不自作主张加）。 */
@@ -824,26 +870,27 @@ export function revokeInvite(accountId: string, inviteId: string): void {
  * 没有账号本体的账号连比对都无从比起，单独给 403 `phone_required` / `email_required`
  * （见 `requireIdentity`），与「对不上」的 403 `forbidden` 区分开——
  * 前者是「先去把本体补上」，后者是「这不是你」。
+ * 移除（或降级）之前发的邀请，对那个账号等于不存在（见 `shutOut`）。
  */
 export function acceptInvite(user: User, inviteId: string): Team {
-    const row = getDb().prepare('SELECT * FROM team_invite WHERE id = ?').get(inviteId) as
-        | InviteRow
-        | undefined;
-    if (!row) throw new TeamError(404, 'invite_not_found');
-    if (row.acceptedAt) throw new TeamError(409, 'invite_accepted');
-    requireIdentity(user);
-    // accountIdentity 已经保证非 null（requireIdentity 刚放行），比对的两边
-    // 都是规范化后的值：intl 侧写入走 normalizeEmail，读取侧 trim + 小写。
-    if (accountIdentity(user) !== (emailIsAccount() ? row.email : row.phone)) {
-        throw new TeamError(403, 'forbidden');
-    }
-    if (row.expiresAt <= new Date().toISOString()) throw new TeamError(409, 'invite_expired');
-    if (getMembership(user.id)) throw new TeamError(409, 'already_in_team');
-    const team = getTeam(row.teamId);
-    if (!team) throw new TeamError(404, 'team_not_found');
-
-    const now = new Date().toISOString();
-    withTransaction(d => {
+    const { team, row } = withTransaction(d => {
+        const row = d.prepare('SELECT * FROM team_invite WHERE id = ?').get(inviteId) as
+            | InviteRow
+            | undefined;
+        if (!row) throw new TeamError(404, 'invite_not_found');
+        if (row.acceptedAt) throw new TeamError(409, 'invite_accepted');
+        requireIdentity(user);
+        // accountIdentity 已经保证非 null（requireIdentity 刚放行），比对的两边
+        // 都是规范化后的值：intl 侧写入走 normalizeEmail，读取侧 trim + 小写。
+        if (accountIdentity(user) !== (emailIsAccount() ? row.email : row.phone)) {
+            throw new TeamError(403, 'forbidden');
+        }
+        if (shutOut(row, user.id)) throw new TeamError(404, 'invite_not_found');
+        const now = new Date().toISOString();
+        if (row.expiresAt <= now) throw new TeamError(409, 'invite_expired');
+        if (getMembership(user.id)) throw new TeamError(409, 'already_in_team');
+        const team = getTeam(row.teamId);
+        if (!team) throw new TeamError(404, 'team_not_found');
         d.prepare(
             `INSERT INTO team_member (teamId, accountId, role, joinedAt, invitedBy)
              VALUES (?, ?, ?, ?, ?)`
@@ -851,6 +898,7 @@ export function acceptInvite(user: User, inviteId: string): Team {
         d.prepare(
             'UPDATE team_invite SET acceptedAt = ?, acceptedAccountId = ? WHERE id = ?'
         ).run(now, user.id, inviteId);
+        return { team, row };
     });
     auditFirm(team.firmId, 'FIRM_MEMBER_JOINED', user.id, { type: 'ACCOUNT', id: user.id },
         { via: 'invite', teamId: team.id, teamName: team.name, role: row.role, firmAdmin: isFirmAdminRole(team, row.role) });
@@ -869,6 +917,22 @@ function requireTeammate(teamId: string, accountId: string): TeamMember {
     return rowToMember(row);
 }
 
+/** 换掉律所邀请码并返回新码，旧码立即失效。权限由调用方先判。 */
+function replaceFirmJoinCode(firmId: string): string {
+    const code = generateUniqueJoinCode(firmCodeTaken);
+    getDb().prepare('UPDATE firm SET joinCode = ? WHERE id = ?').run(code, firmId);
+    return code;
+}
+
+/** 总部团队的 OWNER/ADMIN 看得到律所邀请码；这样的人被移除或降为 MEMBER 时要换码的律所，否则 null。 */
+function firmWhoseCodeIsKnown(team: Team | null, role: TeamRole): Firm | null {
+    return team?.firmId && isFirmAdminRole(team, role) ? getFirm(team.firmId) : null;
+}
+
+function auditFirmCode(firm: Firm, actorId: string): void {
+    auditFirm(firm.id, 'FIRM_JOIN_CODE_REGENERATED', actorId, { type: 'FIRM', id: firm.id, label: firm.name });
+}
+
 /**
  * 改角色（设计稿 §6）：
  * - OWNER 可以改任何**非 OWNER** 成员（OWNER 自己不能被降级，转让所有权本期不做）；
@@ -877,27 +941,36 @@ function requireTeammate(teamId: string, accountId: string): TeamMember {
  *
  * 于是 ADMIN 能把 MEMBER 提成 ADMIN，却不能再把他降回来——这是有意的：
  * 招人可以放权，收权只有 OWNER 说了算。
+ *
+ * 总部团队的 ADMIN 降为 MEMBER 时同一事务里换律所邀请码并带回新码：他看过旧码，
+ * 等以后再移除他时他已是 MEMBER，就不会再换了。任何团队的 ADMIN 被降级，他发出的未接受邀请都一并关闭。
  */
 export function changeMemberRole(
     actorAccountId: string,
     targetAccountId: string,
     rawRole: unknown
-): TeamMember {
-    const actor = requireManager(actorAccountId);
+): { member: TeamMember; firmJoinCode?: string } {
     const role = asInviteRole(rawRole);
-    const target = requireTeammate(actor.teamId, targetAccountId);
-    if (target.role === 'OWNER') throw new TeamError(403, 'forbidden');
-    if (actor.role === 'ADMIN' && target.role !== 'MEMBER') throw new TeamError(403, 'forbidden');
-    getDb()
-        .prepare('UPDATE team_member SET role = ? WHERE teamId = ? AND accountId = ?')
-        .run(role, actor.teamId, targetAccountId);
-    if (role !== target.role) {
+    const { actor, target, team, codeFirm, firmJoinCode } = withTransaction(d => {
+        const actor = requireManager(actorAccountId);
+        const target = requireTeammate(actor.teamId, targetAccountId);
+        if (target.role === 'OWNER') throw new TeamError(403, 'forbidden');
+        if (actor.role === 'ADMIN' && target.role !== 'MEMBER') throw new TeamError(403, 'forbidden');
         const team = getTeam(actor.teamId);
+        const demoted = role === 'MEMBER' && target.role === 'ADMIN';
+        const codeFirm = demoted ? firmWhoseCodeIsKnown(team, target.role) : null;
+        d.prepare('UPDATE team_member SET role = ? WHERE teamId = ? AND accountId = ?')
+            .run(role, actor.teamId, targetAccountId);
+        if (demoted) closeInvitesOf(actor.teamId, targetAccountId);
+        return { actor, target, team, codeFirm, firmJoinCode: codeFirm ? replaceFirmJoinCode(codeFirm.id) : undefined };
+    });
+    if (role !== target.role) {
         auditFirm(team?.firmId, 'FIRM_ROLE_CHANGED', actorAccountId, { type: 'ACCOUNT', id: targetAccountId },
             { fromRole: target.role, toRole: role, teamId: actor.teamId, teamName: team?.name ?? null,
               firmAdmin: isFirmAdminRole(team, role) });
     }
-    return { ...target, role };
+    if (codeFirm) auditFirmCode(codeFirm, actorAccountId);
+    return { member: { ...target, role }, firmJoinCode };
 }
 
 /**
@@ -929,30 +1002,48 @@ export function changeMemberTitle(
  * 移除成员，或本人退出（同一个端点，设计稿 §6）。
  * **OWNER 不能退出**：队里没有 OWNER 之后没人能改设置、没人能移除成员，
  * 这个队就永久卡死了。要走人先转让所有权（本期没有这条路，所以只能解散——也没有）。
+ *
+ * **移除他人时同一事务里换团队邀请码、关掉发给他的和他发出的未接受邀请**，返回新码：被移除的人知道旧码
+ * （或手里还有一条先前没用上的定向邀请），不关掉就能立刻自己加回来。被移除的是总部团队的 ADMIN 时
+ * 律所邀请码也一起换：他看过，能另建一个队凭旧码并回本所。本人退出什么都不换，返回空对象。
  */
-export function removeMember(actorAccountId: string, targetAccountId: string): void {
-    const actor = requireMembership(actorAccountId);
-    const target = requireTeammate(actor.teamId, targetAccountId);
-    if (actorAccountId === targetAccountId) {
-        if (actor.role === 'OWNER') throw new TeamError(403, 'owner_cannot_leave');
-    } else {
-        if (actor.role === 'MEMBER') throw new TeamError(403, 'forbidden');
-        if (target.role === 'OWNER') throw new TeamError(403, 'forbidden');
-        if (actor.role === 'ADMIN' && target.role !== 'MEMBER') {
-            throw new TeamError(403, 'forbidden');
-        }
-    }
+export function removeMember(
+    actorAccountId: string,
+    targetAccountId: string
+): { joinCode?: string; firmJoinCode?: string } {
     // 使用数据留在库里：退队的人那几天的工作量仍然是团队当期的产出，
     // 抹掉会让历史 KPI 无声变小。summary 只按 teamId 聚合，不 JOIN team_member。
     const targetName = auditName(targetAccountId);
-    getDb()
-        .prepare('DELETE FROM team_member WHERE teamId = ? AND accountId = ?')
-        .run(actor.teamId, targetAccountId);
-    const team = getTeam(actor.teamId);
     const self = actorAccountId === targetAccountId;
+    const { actor, target, team, codeFirm, newCodes } = withTransaction(d => {
+        const actor = requireMembership(actorAccountId);
+        const target = requireTeammate(actor.teamId, targetAccountId);
+        if (self) {
+            if (actor.role === 'OWNER') throw new TeamError(403, 'owner_cannot_leave');
+        } else {
+            if (actor.role === 'MEMBER') throw new TeamError(403, 'forbidden');
+            if (target.role === 'OWNER') throw new TeamError(403, 'forbidden');
+            if (actor.role === 'ADMIN' && target.role !== 'MEMBER') {
+                throw new TeamError(403, 'forbidden');
+            }
+        }
+        const team = getTeam(actor.teamId);
+        const codeFirm = self ? null : firmWhoseCodeIsKnown(team, target.role);
+        const newCodes: { joinCode?: string; firmJoinCode?: string } = {};
+        d.prepare('DELETE FROM team_member WHERE teamId = ? AND accountId = ?')
+            .run(actor.teamId, targetAccountId);
+        if (!self) {
+            closeInvitesOf(actor.teamId, targetAccountId);
+            newCodes.joinCode = replaceTeamJoinCode(actor.teamId);
+            if (codeFirm) newCodes.firmJoinCode = replaceFirmJoinCode(codeFirm.id);
+        }
+        return { actor, target, team, codeFirm, newCodes };
+    });
     auditFirm(team?.firmId, self ? 'FIRM_MEMBER_LEFT' : 'FIRM_MEMBER_REMOVED', actorAccountId,
         { type: 'ACCOUNT', id: targetAccountId, label: targetName },
         { role: target.role, teamId: actor.teamId, teamName: team?.name ?? null });
+    if (codeFirm) auditFirmCode(codeFirm, actorAccountId);
+    return newCodes;
 }
 
 /* ------------------------------------------------------------------ *
@@ -1007,17 +1098,18 @@ export function createFirm(accountId: string, rawName: unknown): Firm {
  * 与 `joinByCode` 同样的顺序：先判「我已经在所里了」再判码，免得靠错误码差别摸码。
  */
 export function joinFirmByCode(accountId: string, rawCode: unknown): Firm {
-    const me = requireOwner(accountId);
-    const team = getTeam(me.teamId);
-    if (!team) throw new TeamError(404, 'no_team');
-    if (team.firmId) throw new TeamError(409, 'already_in_firm');
-    const code = normalizeJoinCode(rawCode);
-    if (!code) throw new TeamError(404, 'bad_code');
-    const row = getDb().prepare('SELECT * FROM firm WHERE joinCode = ?').get(code) as
-        | FirmRow
-        | undefined;
-    if (!row) throw new TeamError(404, 'bad_code');
-    getDb().prepare('UPDATE team SET firmId = ? WHERE id = ?').run(row.id, me.teamId);
+    const { team, row } = withTransaction(d => {
+        const me = requireOwner(accountId);
+        const team = getTeam(me.teamId);
+        if (!team) throw new TeamError(404, 'no_team');
+        if (team.firmId) throw new TeamError(409, 'already_in_firm');
+        const code = normalizeJoinCode(rawCode);
+        if (!code) throw new TeamError(404, 'bad_code');
+        const row = d.prepare('SELECT * FROM firm WHERE joinCode = ?').get(code) as FirmRow | undefined;
+        if (!row) throw new TeamError(404, 'bad_code');
+        d.prepare('UPDATE team SET firmId = ? WHERE id = ?').run(row.id, me.teamId);
+        return { team, row };
+    });
     auditFirm(row.id, 'FIRM_TEAM_JOINED', accountId, { type: 'TEAM', id: team.id, label: team.name },
         { memberCount: listMembers(team.id).length });
     return rowToFirm(row);
@@ -1055,10 +1147,11 @@ export function updateFirm(
 
 /** 重置律所邀请码（总部 OWNER/ADMIN）。旧码立即失效，理由同团队邀请码。 */
 export function regenerateFirmJoinCode(accountId: string): string {
-    const { firm } = requireFirmManager(accountId);
-    const code = generateUniqueJoinCode(firmCodeTaken);
-    getDb().prepare('UPDATE firm SET joinCode = ? WHERE id = ?').run(code, firm.id);
-    auditFirm(firm.id, 'FIRM_JOIN_CODE_REGENERATED', accountId, { type: 'FIRM', id: firm.id, label: firm.name });
+    const { firm, code } = withTransaction(() => {
+        const { firm } = requireFirmManager(accountId);
+        return { firm, code: replaceFirmJoinCode(firm.id) };
+    });
+    auditFirmCode(firm, accountId);
     return code;
 }
 
@@ -1072,25 +1165,32 @@ export function regenerateFirmJoinCode(accountId: string): string {
  *
  * 退出只改 `team.firmId`，使用数据一行不动：那些天的产出仍然发生过，
  * 抹掉会让律所的历史 KPI 无声变小（与 `removeMember` 同一口径）。
+ *
+ * 总部移除时同一事务里换律所邀请码并返回新码（理由同 `removeMember`）；自行退出不换码。
  */
-export function removeTeamFromFirm(accountId: string, teamId: string): void {
-    const me = requireMembership(accountId);
-    const myTeam = getTeam(me.teamId);
-    if (!myTeam?.firmId) throw new TeamError(404, 'no_firm');
-    const firm = getFirm(myTeam.firmId);
-    if (!firm) throw new TeamError(404, 'no_firm');
+export function removeTeamFromFirm(accountId: string, teamId: string): string | undefined {
+    const { firm, target, isSelfLeave, newCode } = withTransaction(d => {
+        const me = requireMembership(accountId);
+        const myTeam = getTeam(me.teamId);
+        if (!myTeam?.firmId) throw new TeamError(404, 'no_firm');
+        const firm = getFirm(myTeam.firmId);
+        if (!firm) throw new TeamError(404, 'no_firm');
 
-    const target = getTeam(teamId);
-    if (!target || target.firmId !== firm.id) throw new TeamError(404, 'team_not_found');
-    if (target.id === firm.headTeamId) throw new TeamError(403, 'head_cannot_leave');
+        const target = getTeam(teamId);
+        if (!target || target.firmId !== firm.id) throw new TeamError(404, 'team_not_found');
+        if (target.id === firm.headTeamId) throw new TeamError(403, 'head_cannot_leave');
 
-    const isSelfLeave = target.id === me.teamId && me.role === 'OWNER';
-    const isFirmManager = firm.headTeamId === me.teamId && me.role !== 'MEMBER';
-    if (!isSelfLeave && !isFirmManager) throw new TeamError(403, 'forbidden');
+        const isSelfLeave = target.id === me.teamId && me.role === 'OWNER';
+        const isFirmManager = firm.headTeamId === me.teamId && me.role !== 'MEMBER';
+        if (!isSelfLeave && !isFirmManager) throw new TeamError(403, 'forbidden');
 
-    getDb().prepare('UPDATE team SET firmId = NULL WHERE id = ?').run(teamId);
+        d.prepare('UPDATE team SET firmId = NULL WHERE id = ?').run(teamId);
+        return { firm, target, isSelfLeave, newCode: isSelfLeave ? undefined : replaceFirmJoinCode(firm.id) };
+    });
     auditFirm(firm.id, isSelfLeave ? 'FIRM_TEAM_LEFT' : 'FIRM_TEAM_REMOVED', accountId,
         { type: 'TEAM', id: target.id, label: target.name }, { memberCount: listMembers(target.id).length });
+    if (newCode) auditFirmCode(firm, accountId);
+    return newCode;
 }
 
 /* ------------------------------------------------------------------ *

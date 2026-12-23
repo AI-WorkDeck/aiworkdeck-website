@@ -1415,6 +1415,11 @@
     "teamFirmRemoveTeamConfirm": "Questo team non sarà più conteggiato nel pannello dello studio. Rimuoverlo?",
     "teamFirmLeave": "Esci dallo studio",
     "teamFirmLeaveConfirm": "Questo team non sarà più conteggiato nel pannello dello studio. Uscire dallo studio?",
+    "teamRemoveCodeNote": "Il codice di invito attuale non funzionerà più: invia quello nuovo a chi non si è ancora unito.",
+    "teamFirmRemoveCodeNote": "Il codice di invito attuale dello studio non funzionerà più: invia quello nuovo ai team che non si sono ancora uniti.",
+    "teamRemoveInvitesNote": "Gli inviti in sospeso inviati da questa persona verranno annullati: {n}.",
+    "teamRemoveDone": "Rimozione completata",
+    "teamRemoveDoneDesc": "I vecchi codici di invito non funzionano più. D'ora in poi usa:",
     "teamDashboardTitle": "Pannello di utilizzo",
     "teamRange7": "7 giorni",
     "teamRange30": "30 giorni",
@@ -1445,7 +1450,8 @@
     "teamMinutesOnly": "{m} min",
     "teamActionFailed": "Si è verificato un errore, riprova",
     "teamErrors": {
-      "bad_code": "Questo codice di invito è errato o scaduto. Verificalo e riprova.",
+      "bad_code": "Questo codice di invito è errato o non è più valido. Verificalo o chiedi il nuovo codice.",
+      "invite_not_found": "Questo invito non è più valido. Chiedi a un amministratore del team di invitarti di nuovo.",
       "already_in_team": "Fai già parte di un team: lascialo prima di unirti a un altro.",
       "forbidden": "Non hai il permesso di farlo.",
       "owner_cannot_leave": "Il proprietario di un team non può lasciarlo. Prima trasferisci la responsabilità del team.",
@@ -2321,7 +2327,7 @@
       "title": "Licenze commerciali e certificazioni",
       "body": "Oltre ad AGPL, se necessiti di distribuzione closed-source, plugin proprietari, funzionamento SaaS o marchi di certificazione ufficiali, contattaci per le licenze commerciali e i programmi Certified (percorsi deployment, plugin e partner).",
       "disclaimer": "Questa pagina non concede marchi né certificazioni; l'uso di Certified / marchi richiede un accordo scritto.",
-      "cta": "Scrivi a hi@aiworkdeck.com",
+      "cta": "Scrivi a {email}",
       "mailSubject": "Richiedi informazioni su licenze commerciali AI WorkDeck / Certified"
     },
     "marketplaceAuthor": {
@@ -2349,7 +2355,7 @@
       },
       "refund": {
         "q": "Qual è la politica di rimborso?",
-        "a": "I rimborsi seguono il contratto di acquisto. Per richiederne uno, scrivi a hi@aiworkdeck.com."
+        "a": "I rimborsi seguono il contratto di acquisto. Per richiederne uno, scrivi a {email}."
       },
       "regions": {
         "q": "Sito mainland o internazionale?",
@@ -2865,6 +2871,32 @@
   "videosPage": {
     "nonlitLangNote": "Narrazione in inglese con sottotitoli cinesi incorporati nel video.",
     "episodeEyebrow": "{series} · Episodio {n}",
+    "searchPlaceholder": "Che cosa vuole fare? Es. trascrivere una registrazione",
+    "searchEmpty": "Nessun video trovato. Provi con altre parole.",
+    "searchClear": "Cancella",
+    "searchWords": {
+      "ep-start-01": "installare autorizzazioni accesso account microfono",
+      "ep-start-03": "layout impostazioni pannelli",
+      "ep-start-04": "feedback errore assistenza contatto",
+      "ep-lit-01": "telefono cellulare sincronizzare foto caricare",
+      "ep-lit-02": "OCR riconoscimento testo immagine",
+      "ep-lit-03": "registrare audio trascrivere trascrizione riunione",
+      "ep-lit-04": "collegamento allegato fonte citazione",
+      "ep-lit-05": "cronologia linea del tempo grafico",
+      "ep-lit-06": "azienda società legge ricerca",
+      "ep-lit-07": "browser web internet",
+      "ep-lit-08": "appunti copiare incollare",
+      "ep-lit-09": "oscurare anonimizzare privacy nascondere",
+      "ep-lit-10": "versione storico ripristinare annullare",
+      "ep-lit-11": "convertire esportare Word in PDF",
+      "ep-nonlit-08": "revisioni accettare rifiutare contratto",
+      "ep-nonlit-12": "verifica blocco tabella",
+      "ep-team-01": "calendario agenda carico di lavoro",
+      "ep-team-02": "registro attività ore fatturazione tempo",
+      "ep-team-03": "portale cliente caricare richiedere documenti",
+      "ep-ext-01": "marketplace installare estensione",
+      "ep-ext-02": "verbale riunione trascrizione Tencent Meeting"
+    },
     "backToAll": "Tutti i video",
     "prev": "Precedente",
     "next": "Successivo",
