@@ -1258,7 +1258,8 @@
       "Rekod transaksi tidak boleh dipadam kerana penyimpanan diwajibkan oleh undang-undang, tetapi rekod tersebut tidak lagi mengandungi identiti anda.",
       "Alamat profil awam anda tidak akan berfungsi lagi.",
       "Nama pengguna anda tidak boleh digunakan lagi, dan orang lain juga tidak boleh mendaftarkannya.",
-      "Kemahiran dan pemalam yang anda hantar kekal di marketplace (dikreditkan kepada \"Pengguna yang dipadam\", dan yang berbayar ditukar kepada percuma); salinan yang telah diedarkan tidak terjejas."
+      "Kemahiran dan pemalam yang anda hantar kekal di marketplace (dikreditkan kepada \"Pengguna yang dipadam\", dan yang berbayar ditukar kepada percuma); salinan yang telah diedarkan tidak terjejas.",
+      "Jika ada orang lain yang menyertai projek milik anda, lantik dahulu seorang Pentadbir Kes bagi setiap projek dalam aplikasi. Selepas memadamkan akaun, anda tidak lagi dapat mengurus projek-projek ini; ahli projek yang lain boleh menghubungi kami supaya pentadbir baharu dilantik."
     ],
     "dangerAppleRenew": "Memadam akaun tidak membatalkan langganan Apple yang diperbaharui secara automatik. Batalkan dahulu dalam tetapan langganan Apple.",
     "dangerConfirmHint": "Untuk pengesahan, taip nama pengguna anda dengan tepat:",

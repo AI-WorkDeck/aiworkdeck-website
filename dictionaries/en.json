@@ -1288,7 +1288,8 @@
       "Transaction records cannot be deleted, as retention is required by law, but they no longer carry your identity.",
       "The address of your public profile stops working.",
       "Your username can no longer be used, and nobody else can register it.",
-      "Skills and plugins you submitted stay in the marketplace (credited to \"Deleted user\", and paid ones switched to free); copies already distributed are unaffected."
+      "Skills and plugins you submitted stay in the marketplace (credited to \"Deleted user\", and paid ones switched to free); copies already distributed are unaffected.",
+      "If other people work in projects you own, please first name a matter manager for each project in the app. After you close your account you can no longer manage these projects; other project members can contact us to have a new manager appointed."
     ],
     "dangerAppleRenew": "Deleting your account does not cancel Apple auto-renewing subscriptions. Cancel them in Apple subscription settings first.",
     "dangerConfirmHint": "To confirm, type your username exactly:",

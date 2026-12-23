@@ -1288,7 +1288,8 @@
       "Transaktionsaufzeichnungen können nicht gelöscht werden, da die Aufbewahrung gesetzlich vorgeschrieben ist, aber sie tragen nicht mehr Ihre Identität.",
       "Die Adresse Ihres öffentlichen Profils funktioniert nicht mehr.",
       "Ihr Benutzername kann nicht mehr verwendet und auch von niemand anderem registriert werden.",
-      "Eingereichte Skills und Plugins bleiben im Marketplace (gutgeschrieben an „Gelöschter Benutzer“, kostenpflichtige werden kostenlos); bereits verteilte Kopien sind nicht betroffen."
+      "Eingereichte Skills und Plugins bleiben im Marketplace (gutgeschrieben an „Gelöschter Benutzer“, kostenpflichtige werden kostenlos); bereits verteilte Kopien sind nicht betroffen.",
+      "Wenn andere Personen an Projekten mitarbeiten, deren Eigentümer Sie sind, bestimmen Sie bitte zuerst in der App für jedes Projekt einen Falladministrator. Nach dem Löschen Ihres Kontos können Sie diese Projekte nicht mehr verwalten; andere Projektmitglieder können sich an uns wenden, um einen neuen Administrator bestimmen zu lassen."
     ],
     "dangerAppleRenew": "Das Löschen des Kontos kündigt keine automatisch verlängerten Apple-Abonnements. Kündigen Sie diese zuerst in den Apple-Abonnementeinstellungen.",
     "dangerConfirmHint": "Zur Bestätigung geben Sie Ihren Benutzernamen genau ein:",

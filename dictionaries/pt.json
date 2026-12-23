@@ -1298,7 +1298,8 @@
       "Os registros de transações não podem ser excluídos, pois a retenção é exigida por lei, mas eles não contêm mais sua identidade.",
       "O endereço do seu perfil público deixará de funcionar.",
       "Seu nome de usuário não poderá mais ser usado, e ninguém mais poderá registrá-lo.",
-      "As habilidades e plugins que você enviou permanecem no marketplace (creditados como \"Usuário excluído\", e os pagos passam a ser gratuitos); as cópias já distribuídas não são afetadas."
+      "As habilidades e plugins que você enviou permanecem no marketplace (creditados como \"Usuário excluído\", e os pagos passam a ser gratuitos); as cópias já distribuídas não são afetadas.",
+      "Se outras pessoas participam de projetos dos quais você é proprietário, primeiro designe no aplicativo um administrador do caso para cada projeto. Depois de excluir sua conta, você não poderá mais gerenciar esses projetos; os outros membros poderão entrar em contato conosco para que um novo administrador seja designado."
     ],
     "dangerAppleRenew": "Excluir a conta não cancela assinaturas Apple com renovação automática. Cancele-as primeiro nos ajustes de assinaturas Apple.",
     "dangerConfirmHint": "Para confirmar, digite seu nome de usuário exatamente:",

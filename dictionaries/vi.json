@@ -1258,7 +1258,8 @@
       "Bản ghi giao dịch không thể xóa vì luật yêu cầu phải lưu giữ, nhưng chúng sẽ không còn chứa danh tính của bạn.",
       "Địa chỉ hồ sơ công khai của bạn sẽ không còn hoạt động.",
       "Tên người dùng của bạn sẽ không thể sử dụng được nữa và không ai khác có thể đăng ký tên này.",
-      "Kỹ năng và plugin bạn đã gửi sẽ vẫn còn trong marketplace (được ghi cho \"Người dùng đã xóa\", các mục trả phí sẽ chuyển thành miễn phí); các bản sao đã được phân phối không bị ảnh hưởng."
+      "Kỹ năng và plugin bạn đã gửi sẽ vẫn còn trong marketplace (được ghi cho \"Người dùng đã xóa\", các mục trả phí sẽ chuyển thành miễn phí); các bản sao đã được phân phối không bị ảnh hưởng.",
+      "Nếu có người khác tham gia các dự án do bạn sở hữu, trước tiên hãy chỉ định trong ứng dụng một quản trị vụ việc cho mỗi dự án. Sau khi xóa tài khoản, bạn sẽ không thể quản lý các dự án này nữa; các thành viên khác có thể liên hệ với chúng tôi để chỉ định người quản trị mới."
     ],
     "dangerAppleRenew": "Xóa tài khoản không hủy đăng ký Apple tự động gia hạn. Hãy hủy trước trong cài đặt đăng ký Apple.",
     "dangerConfirmHint": "Để xác nhận, hãy nhập tên người dùng của bạn chính xác:",

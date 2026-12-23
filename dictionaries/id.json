@@ -1258,7 +1258,8 @@
       "Catatan transaksi tidak dapat dihapus karena penyimpanannya diwajibkan oleh hukum, tetapi catatan tersebut tidak lagi memuat identitas Anda.",
       "Alamat profil publik Anda tidak akan berfungsi lagi.",
       "Nama pengguna Anda tidak dapat digunakan lagi, dan orang lain juga tidak dapat mendaftarkannya.",
-      "Skill dan plugin yang Anda kirimkan tetap ada di marketplace (dicatat atas nama \"Pengguna yang dihapus\", dan yang berbayar diubah menjadi gratis); salinan yang sudah didistribusikan tidak terpengaruh."
+      "Skill dan plugin yang Anda kirimkan tetap ada di marketplace (dicatat atas nama \"Pengguna yang dihapus\", dan yang berbayar diubah menjadi gratis); salinan yang sudah didistribusikan tidak terpengaruh.",
+      "Jika ada orang lain yang ikut dalam proyek milik Anda, tunjuk dahulu seorang Admin Kasus untuk setiap proyek di aplikasi. Setelah menghapus akun, Anda tidak dapat lagi mengelola proyek-proyek ini; anggota proyek lainnya dapat menghubungi kami agar admin baru ditunjuk."
     ],
     "dangerAppleRenew": "Menghapus akun tidak membatalkan langganan Apple yang diperpanjang otomatis. Batalkan dahulu di pengaturan langganan Apple.",
     "dangerConfirmHint": "Untuk konfirmasi, ketik nama pengguna Anda dengan tepat:",

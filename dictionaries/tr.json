@@ -1258,7 +1258,8 @@
       "İşlem kayıtları, yasal saklama gereklilikleri nedeniyle silinemez, ancak artık kimliğinizi taşımaz.",
       "Herkese açık profilinizin adresi artık çalışmaz.",
       "Kullanıcı adınız artık kullanılamaz ve başka kimse tarafından kaydedilemez.",
-      "Gönderdiğiniz Skill ve eklentiler pazar yerinde kalır (\"Silinmiş kullanıcı\" adına atfedilir ve ücretli olanlar ücretsize çevrilir); halihazırda dağıtılmış kopyalar etkilenmez."
+      "Gönderdiğiniz Skill ve eklentiler pazar yerinde kalır (\"Silinmiş kullanıcı\" adına atfedilir ve ücretli olanlar ücretsize çevrilir); halihazırda dağıtılmış kopyalar etkilenmez.",
+      "Sahibi olduğunuz projelerde başka kişiler de çalışıyorsa, lütfen önce uygulamada her proje için bir vaka yöneticisi belirleyin. Hesabınızı sildikten sonra bu projeleri artık yönetemezsiniz; diğer proje üyeleri yeni bir yönetici atanması için bizimle iletişime geçebilir."
     ],
     "dangerAppleRenew": "Hesabınızı silmek Apple otomatik yenilenen aboneliklerini iptal etmez. Önce Apple abonelik ayarlarından iptal edin.",
     "dangerConfirmHint": "Onaylamak için kullanıcı adınızı tam olarak yazın:",

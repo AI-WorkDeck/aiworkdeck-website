@@ -328,10 +328,10 @@ ok('退回的充值款不会随注销消失');
 // ---- 注销确认框：20 个语种都写明 ----
 for (const f of fs.readdirSync(path.join(import.meta.dirname, '..', 'dictionaries'))) {
     const facts = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', 'dictionaries', f), 'utf8')).accountPage.dangerFacts as string[];
-    assert.equal(facts.length, 7, `${f} 应有 7 条`);
-    assert.equal(new Set(facts).size, 7, f);
+    assert.equal(facts.length, 8, `${f} 应有 8 条`);
+    assert.equal(new Set(facts).size, 8, f);
 }
-ok('注销确认框：各语种都写明主页网址失效与用户名不能再用');
+ok('注销确认框：各语种都写明主页网址失效、用户名不能再用与先指定案件管理员');
 
 // ---- 4. 团队：普通成员退出；创建人保留位置、去掉职务 ----
 assert.ok('deletedAt' in await deleteAccount(owner.id));
