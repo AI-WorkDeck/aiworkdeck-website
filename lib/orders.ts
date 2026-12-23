@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { getDb, withTransaction } from './db';
 import { siteConfig } from './site-config';
+import { currentTerms, type OrderTerms } from './order-terms';
 
 /**
  * 订单存取（PR-W0 起走 SQLite，见 lib/db.ts）。
@@ -45,6 +46,8 @@ export interface Order {
   refundedAt?: string;
   /** 通道侧对账字段（Apple 实收 price/currency/storefront 等）的 JSON 原文。 */
   providerMeta?: string;
+  /** 建单时卖的是什么（lib/order-terms.ts）；这一列之前的老单没有。 */
+  terms?: OrderTerms;
 }
 
 interface OrderRow {
@@ -66,6 +69,7 @@ interface OrderRow {
   payerOpenid: string | null;
   refundedAt: string | null;
   providerMeta: string | null;
+  terms: string | null;
 }
 
 function rowToOrder(row: OrderRow): Order {
@@ -88,6 +92,7 @@ function rowToOrder(row: OrderRow): Order {
     payerOpenid: row.payerOpenid ?? undefined,
     refundedAt: row.refundedAt ?? undefined,
     providerMeta: row.providerMeta ?? undefined,
+    terms: row.terms ? JSON.parse(row.terms) as OrderTerms : undefined,
   };
 }
 
@@ -108,6 +113,8 @@ export interface CreateOrderInput {
   currency?: string;
   providerRef?: string | null;
   idempotencyKey?: string | null;
+  /** 应用商店（或小程序）里的商品号 */
+  shopProductId?: string;
 }
 
 export function createOrder(order: CreateOrderInput): Order {
@@ -116,10 +123,10 @@ export function createOrder(order: CreateOrderInput): Order {
   db.prepare(
     `INSERT INTO orders
        (id, outTradeNo, userId, kind, skuId, description, amountCents, status,
-        channel, currency, providerRef, idempotencyKey, createdAt)
+        channel, currency, providerRef, idempotencyKey, createdAt, terms)
      VALUES
        (@id, @outTradeNo, @userId, @kind, @skuId, @description, @amountCents, @status,
-        @channel, @currency, @providerRef, @idempotencyKey, @createdAt)`
+        @channel, @currency, @providerRef, @idempotencyKey, @createdAt, @terms)`
   ).run({
     id: order.id,
     outTradeNo: order.outTradeNo,
@@ -134,6 +141,7 @@ export function createOrder(order: CreateOrderInput): Order {
     providerRef: order.providerRef ?? null,
     idempotencyKey: order.idempotencyKey ?? null,
     createdAt,
+    terms: JSON.stringify(currentTerms({ kind: order.kind ?? 'support', skuId: order.skuId, shopProductId: order.shopProductId })),
   });
   return getOrder(order.outTradeNo)!;
 }

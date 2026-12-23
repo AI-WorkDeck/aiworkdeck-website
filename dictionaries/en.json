@@ -2774,6 +2774,8 @@
     }
   },
   "adminSites": {
+    "priorityReview": "Priority review",
+    "reviewOverdue": "Over 30 days",
     "lastLoginAt": "Last login",
     "lastLoginUnknown": "Not recorded",
     "lastLoginHint": "Successful website or client login; earlier unrecorded logins cannot be recovered.",
