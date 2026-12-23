@@ -9,7 +9,16 @@ import { bqtLinkedLawyer } from '../bqt-member';
 import { IMAGE_MODEL, imagePrices, maximumImageCost, imageUsageCost } from './images-billing';
 type Obj=Record<string,any>;
 const MAX_IMAGE_BYTES=10*1024*1024;
-const RESULT_HOSTS=new Set(['dashscope-result-sz.oss-cn-shenzhen.aliyuncs.com','dashscope-a717.oss-accelerate.aliyuncs.com']);
+/**
+ * Exact storage hosts Aliyun documents for Qwen image results (read 2026-12-23), never a wildcard: anyone can own a bucket on aliyuncs.com.
+ * The FAQ of https://help.aliyun.com/zh/model-studio/qwen-image-api lists the 14 buckets and says they may change at any time; the regional
+ * hosts are in the samples there and on /qwen-image-edit-api. A host that is missing here shows up in the log as "result host not on the list".
+ */
+const RESULT_HOSTS=new Set([
+  ...['a717','66f3','7c2c','2522','c72b','0484','7e0f','5859','5496','35f9','31d9','7f1f','cc75','64e9'].map(id=>`dashscope-${id}.oss-accelerate.aliyuncs.com`),
+  'dashscope-result-sz.oss-cn-shenzhen.aliyuncs.com','dashscope-result-bj.oss-cn-beijing.aliyuncs.com','dashscope-result-hz.oss-cn-hangzhou.aliyuncs.com',
+  'dashscope-result-sh.oss-cn-shanghai.aliyuncs.com','dashscope-result-wlcb.oss-cn-wulanchabu.aliyuncs.com',
+]);
 export function validateImageChat(raw:Obj) {
   const allowed=new Set(['model','messages','modalities','image_config','stream']);
   if(!raw||raw.model!==IMAGE_MODEL||Object.keys(raw).some(k=>!allowed.has(k))||raw.stream===true||raw.stream!==undefined&&raw.stream!==false
@@ -44,7 +53,9 @@ export function validateImageChat(raw:Obj) {
 export function validatedResultUrl(raw:unknown):string {
   if(typeof raw!=='string')throw new Error('upstream_failed');
   let url:URL;try{url=new URL(raw);}catch{throw new Error('upstream_failed');}
-  if(url.protocol!=='https:'||url.username||url.password||url.port||url.hash||!RESULT_HOSTS.has(url.hostname))throw new Error('upstream_failed');
+  // The host name only: the link itself carries a signature.
+  if(!RESULT_HOSTS.has(url.hostname)){console.warn(`[platform-images] result host not on the list: ${url.hostname.slice(0,253)}`);throw new Error('upstream_failed');}
+  if(url.protocol!=='https:'||url.username||url.password||url.port||url.hash)throw new Error('upstream_failed');
   return url.toString();
 }
 async function readLimited(response:Response,max:number):Promise<Buffer> {
