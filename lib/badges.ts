@@ -6,6 +6,7 @@ import path from 'path';
 import { listSkills } from './skills-store';
 import { findUserById } from './users';
 import { sendNotifyMail } from './mail-notify';
+import { siteConfig } from './site-config';
 
 /**
  * Skill 创作者徽章体系（dev-board#300）。
@@ -157,16 +158,17 @@ function notifyAward(award: BadgeAward) {
     if (!user?.email) return;
     const def = BADGE_DEFS[award.badgeId];
     const seq = award.seq ? `（No.${award.seq}）` : '';
+    // 证书只存在发信的这个站，中英文链接都指向本站
     void sendNotifyMail({
         to: user.email,
         subject: `你获得了「${def.nameZh}」徽章 / You earned the "${def.nameEn}" badge`,
         text:
             `你在 AI WorkDeck Skill 广场获得了新徽章：${def.nameZh}${seq}——${def.descZh}。\n` +
             `专属证书已生成，可在个人主页查看、下载并分享：\n` +
-            `https://www.aiworkdeck.com/zh/cert/${award.id}\n\n` +
+            `${siteConfig.origin}/zh/cert/${award.id}\n\n` +
             `You earned a new badge on the AI WorkDeck Skill community: ${def.nameEn}${seq ? ` (No.${award.seq})` : ''} — ${def.descEn}.\n` +
             `Your certificate is ready to view, download and share:\n` +
-            `https://workdeck.ai/en/cert/${award.id}\n`,
+            `${siteConfig.origin}/en/cert/${award.id}\n`,
     });
 }
 
