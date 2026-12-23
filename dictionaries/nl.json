@@ -61,7 +61,7 @@
       "paper": "Papier",
       "plum": "Pruim"
     },
-    "eyebrow": "AI WorkDeck Creator-certificaat",
+    "eyebrow": "[[brand]] Creator-certificaat",
     "title": "Creator-certificaat",
     "awardedTo": "Toegekend aan {name}",
     "download": "Certificaat downloaden",
@@ -69,7 +69,7 @@
     "viewProfile": "Creator-profiel bekijken"
   },
   "common": {
-    "productName": "AI WorkDeck",
+    "productName": "[[brand]]",
     "productTagline": "De IDE voor advocaten: dossiers, opstellen en AI in één venster.",
     "webWorkbench": {
       "download": "Desktopapp downloaden"
@@ -79,12 +79,12 @@
       "close": "”"
     },
     "seo": {
-      "homeTitle": "AI WorkDeck — Legale AI-werkruimte & IDE voor advocaten (Windows / macOS)",
-      "homeDescription": "AI WorkDeck is een open-source, lokaal-gerichte AI-werkruimte voor advocaten en documentintensieve teams: een Office-waardige editor met wijzigingen bijhouden, AI-opstellen met bronvermeldingscontrole, Word/WPS-add-ins en een pluginmarkt."
+      "homeTitle": "[[brand]] — Legale AI-werkruimte & IDE voor advocaten (Windows / macOS)",
+      "homeDescription": "[[brand]] is een open-source, lokaal-gerichte AI-werkruimte voor advocaten en documentintensieve teams: een Office-waardige editor met wijzigingen bijhouden, AI-opstellen met bronvermeldingscontrole, Word/WPS-add-ins en een pluginmarkt."
     },
     "nav": {
       "videos": "Video's",
-      "starAria": "Geef AI WorkDeck een Star op GitHub",
+      "starAria": "Geef [[brand]] een Star op GitHub",
       "product": "Product",
       "articles": "Artikelen",
       "pricing": "Prijzen",
@@ -102,7 +102,7 @@
       "communityEdition": "Community-editie",
       "faq": "Veelgestelde vragen",
       "deployment": "Implementatie",
-      "homeAria": "AI WorkDeck startpagina",
+      "homeAria": "[[brand]] startpagina",
       "mainNavAria": "Hoofdnavigatie",
       "explore": "Verkennen",
       "closeNavAria": "Navigatiemenu sluiten",
@@ -112,7 +112,7 @@
       "signInAccount": "Meld u aan bij uw account"
     },
     "hero": {
-      "title": "AI WorkDeck",
+      "title": "[[brand]]",
       "subtitle": "De AI-werkruimte voor advocaten en documentprofessionals.",
       "lead": "Schrijven, lezen, onderzoeken, archiveren. Alles op één deck.",
       "description": "Documentbewerking, AI-opstellen, bronvermeldingscontrole en een plugin-ecosysteem — verzameld op één bureau. Lokaal-gericht: uw bestanden verlaten nooit de machine.",
@@ -233,11 +233,11 @@
       "oem": {
         "title": "OEM- & redistributielicentie",
         "price": "Vanaf {price} / jaar",
-        "desc": "Integreer de AI WorkDeck-kern in uw product en bedien uw eigen klanten",
+        "desc": "Integreer de [[brand]]-kern in uw product en bedien uw eigen klanten",
         "perk1": "Redistributierechten voor legal-tech bedrijven en integratoren",
         "perk2": "Minimale jaarlijkse bijdrage plus een aandeel in de gerelateerde omzet, structuur wordt individueel besproken",
         "perk3": "Geen AGPL-verplichtingen voor uw eindklanten",
-        "perk4": "Optioneel merk- en certificeringsprogramma (\"Powered by AI WorkDeck\")",
+        "perk4": "Optioneel merk- en certificeringsprogramma (\"Powered by [[brand]]\")",
         "cta": "Contact opnemen met sales",
         "mailSubject": "OEM-licentie-aanvraag"
       },
@@ -270,7 +270,7 @@
       },
       "founding": {
         "title": "Oprichtingsklantenprogramma",
-        "body": "De eerste 3 klanten met een commerciële licentie krijgen 50% korting op het eerste jaar plus prioritaire input op de productroadmap; in ruil daarvoor mag AI WorkDeck uw organisatie bij naam noemen en uw case study gebruiken op onze website en materialen. Resterende plaatsen zijn zoals vermeld op deze pagina.",
+        "body": "De eerste 3 klanten met een commerciële licentie krijgen 50% korting op het eerste jaar plus prioritaire input op de productroadmap; in ruil daarvoor mag [[brand]] uw organisatie bij naam noemen en uw case study gebruiken op onze website en materialen. Resterende plaatsen zijn zoals vermeld op deze pagina.",
         "cta": "Wordt oprichtingsklant",
         "mailSubject": "Oprichtingsklantenprogramma"
       },
@@ -301,7 +301,7 @@
       "terms": "Servicevoorwaarden",
       "privacy": "Privacybeleid",
       "more": "Meer",
-      "copyright": "© {year} AI WorkDeck. Alle rechten voorbehouden.",
+      "copyright": "© {year} [[brand]]. Alle rechten voorbehouden.",
       "updates": "Updates",
       "featureRequest": "Functie aanvragen",
       "start": "Aan de slag",
@@ -338,7 +338,7 @@
   },
   "articlesPage": {
     "title": "Zo gebruiken we het bij zaken: verhalen uit WeChat",
-    "metaDescription": "Productuitwerkingen en notities die AI WorkDeck publiceert op WeChat: procesvoering, due diligence en andere bureaubladworkflows uit de praktijk.",
+    "metaDescription": "Productuitwerkingen en notities die [[brand]] publiceert op WeChat: procesvoering, due diligence en andere bureaubladworkflows uit de praktijk.",
     "eyebrow": "ARTIKELEN · WECHAT",
     "subtitle": "Productuitwerkingen en notities die we publiceren op ons WeChat-officiële account.",
     "readOnWechat": "Lezen op WeChat",
@@ -346,9 +346,9 @@
   },
   "skillsPage": {
     "detailMetaTitle": "{name} — Juridische AI-skill",
-    "detailMetaSuffix": "Een direct inzetbare skill voor advocaten binnen AI WorkDeck, de open-source juridische AI-werkruimte voor Windows en macOS.",
+    "detailMetaSuffix": "Een direct inzetbare skill voor advocaten binnen [[brand]], de open-source juridische AI-werkruimte voor Windows en macOS.",
     "profileMetaTitle": "{name} · Bijdrager",
-    "profileMetaDescription": "Skills, plugins en communityberichten gepubliceerd door {name} op AI WorkDeck — de open-source juridische AI-werkruimte voor advocaten en documentintensieve teams.",
+    "profileMetaDescription": "Skills, plugins en communityberichten gepubliceerd door {name} op [[brand]] — de open-source juridische AI-werkruimte voor advocaten en documentintensieve teams.",
     "comments": {
       "title": "Discussie",
       "placeholder": "Wees vriendelijk. Antwoorden in threads worden ondersteund. Bij reacties wordt je openbare identiteit getoond.",
@@ -373,8 +373,8 @@
       }
     },
     "founderChip": "Oprichter-bijdrager nr. {n}",
-    "heroCta": "Gebruik AI WorkDeck met hen",
-    "ctaBannerTitle": "Begin AI WorkDeck te gebruiken met {name}",
+    "heroCta": "Gebruik [[brand]] met hen",
+    "ctaBannerTitle": "Begin [[brand]] te gebruiken met {name}",
     "ctaBannerDesc": "De AI-native werkplek voor juridisch en documentintensief werk. Documenten verlaten uw machine nooit.",
     "resume": {
       "heroEduHint": "Voeg opleiding toe in “Profiel bewerken” om scholen en diploma's hier te tonen",
@@ -430,7 +430,7 @@
       "contactPublicNote": "Contactgegevens worden openbaar op je profiel getoond zodat bezoekers contact met je kunnen opnemen. Laat leeg om te verbergen."
     },
     "badgesTitle": "Onderscheidingen",
-    "certBannerTitle": "Dit certificaat behoort toe aan een AI WorkDeck Skill-maker.",
+    "certBannerTitle": "Dit certificaat behoort toe aan een [[brand]] Skill-maker.",
     "certBannerDesc": "Bekijk hun werk — ook jij kunt jouw eigen expertise omzetten in een Skill.",
     "certBannerCta": "Mijn Skill publiceren",
     "certBannerQuiz": "Of ontdek welke juridische geest jij bent",
@@ -458,7 +458,7 @@
     "copied": "Gekopieerd",
     "installTitle": "Installeren op desktop",
     "installSteps": [
-      "Open AI WorkDeck desktop en ga naar Plugin Marketplace",
+      "Open [[brand]] desktop en ga naar Plugin Marketplace",
       "Zoek deze skill op naam",
       "Klik op Installeren en typ een triggerwoord in de chat om te activeren"
     ],
@@ -519,12 +519,12 @@
   },
   "pluginsPage": {
     "title": "Plug-ins",
-    "metaDescription": "Ondertekende plugins voor AI WorkDeck: Word- en WPS-add-ins, OCR, transcriptie en due-diligence-tools; elke versie wordt beoordeeld en ondertekend voordat advocaten deze installeren.",
-    "intro": "Plugins brengen nieuwe tools en interfaces naar AI WorkDeck. In tegenstelling tot Skills bevatten plugins uitvoerbare code, dus elke versie wordt handmatig beoordeeld en door het platform ondertekend, en de client verifieert de handtekening bij installatie.",
+    "metaDescription": "Ondertekende plugins voor [[brand]]: Word- en WPS-add-ins, OCR, transcriptie en due-diligence-tools; elke versie wordt beoordeeld en ondertekend voordat advocaten deze installeren.",
+    "intro": "Plugins brengen nieuwe tools en interfaces naar [[brand]]. In tegenstelling tot Skills bevatten plugins uitvoerbare code, dus elke versie wordt handmatig beoordeeld en door het platform ondertekend, en de client verifieert de handtekening bij installatie.",
     "develop": "Ontwikkel een plugin",
     "submit": "Dien een plugin in",
     "officialTitle": "Officiële plugins",
-    "officialTag": "Ontwikkeld en ondertekend door AI WorkDeck",
+    "officialTag": "Ontwikkeld en ondertekend door [[brand]]",
     "officialIntro": "Plugins die we zelf bouwen en onderhouden. De meeste worden meegeleverd met de desktop-app en staan in de linkerzijbalk; alle plugins worden automatisch bijgewerkt via de Marktplaats. Plugins van derden kunnen even diepgaand zijn.",
     "featureTitle": "Feature-unlocks",
     "featureTag": "Eén keer kopen, permanent geldig op je account",
@@ -547,7 +547,7 @@
     "footNote": "Plugins draaien in hetzelfde proces als de host-app, met dezelfde rechten. Verzeker je ervan dat je de bron vertrouwt voordat je installeert — de permissielabels hierboven zijn een eigen verklaring van de auteur; de beoordeling controleert ze, maar ze zijn geen beperking tijdens runtime.",
     "detail": {
       "installTitle": "Installeren",
-      "installBody": "Open in de desktopapp van AI WorkDeck de Marktplaats en zoek naar ‘{name}’.",
+      "installBody": "Open in de desktopapp van [[brand]] de Marktplaats en zoek naar ‘{name}’.",
       "permissionsTitle": "Machtigingen",
       "chinaOnly": "Alleen accounts op het Chinese vasteland",
       "chineseOnly": "Alleen in het Chinees"
@@ -569,10 +569,10 @@
   },
   "developPage": {
     "metaTitle": "Handleiding voor plugin-ontwikkeling",
-    "metaDescription": "Hoe bouw je een plugin voor AI WorkDeck: van een minimaal werkend voorbeeld tot publicatie.",
+    "metaDescription": "Hoe bouw je een plugin voor [[brand]]: van een minimaal werkend voorbeeld tot publicatie.",
     "eyebrow": "Plug-in-ontwikkeling",
     "title": "Een plugin schrijven",
-    "intro": "Plugins voegen nieuwe tools toe aan AI WorkDeck, zodat de AI uw code vanuit een gesprek kan aanroepen. Deze handleiding begint met een minimaal werkend voorbeeld en eindigt met het indienen ter beoordeling.",
+    "intro": "Plugins voegen nieuwe tools toe aan [[brand]], zodat de AI uw code vanuit een gesprek kan aanroepen. Deze handleiding begint met een minimaal werkend voorbeeld en eindigt met het indienen ter beoordeling.",
     "downloadTemplate": "Sjabloonproject downloaden",
     "goSubmit": "Dien een plugin in",
     "copy": "Kopiëren",
@@ -619,7 +619,7 @@
     "s2P7": "Let op: de zip bevat de bestanden zelf — nest geen extra map. Bij uitpakken moet manifest.json direct zichtbaar zijn, niet een map.",
     "s3Title": "Probeer het op uw eigen machine voordat u het indient",
     "s3P1a": "U hoeft niet op beoordeling te wachten. Kopieer de volledige ",
-    "s3P1b": "-map naar uw lokale pluginmap en herstart AI WorkDeck:",
+    "s3P1b": "-map naar uw lokale pluginmap en herstart [[brand]]:",
     "s3P2": "Uw plugin zou moeten verschijnen onder Plugin-marktplaats → Geïnstalleerd. Schakel deze in, stel vervolgens een vraag in een gesprek waarbij uw tool gebruikt zou moeten worden en kijk of de AI deze aanroept. Zo niet, dan legt de @Tool-beschrijving waarschijnlijk niet uit wanneer deze te gebruiken.",
     "s4Title": "Wat elk veld van manifest.json betekent",
     "s4ThField": "Veld",
@@ -708,7 +708,7 @@
     "s8P3": "Fouten komen als afgewezen promises met err.code: permission_denied wanneer het manifest niet declareert wat de aanroep nodig heeft, unknown_method wanneer de host deze niet herkent. files.read beperkt tekst tot 5 MB (truncated wordt true), en storage beperkt elke plug-in tot in totaal 64 KB.",
     "s8ThemeTitle": "Themakanaal (v2.6)",
     "s8ThemeLead": "De handshake-context bevat nu theme ('light'|'dark') en themeTokens (een tabel met --awd-* CSS-variabelen); de host pusht ook { type: 'theme', theme, tokens } bij elke latere wisseling. De SDK past het automatisch toe — stelt data-theme in, schakelt de klasse awd-theme-light/awd-theme-dark om en schrijft elk token als een CSS-custom-property — zodat plug-in-CSS gewoon var(--awd-surface) kan gebruiken zonder enige JS. Voor scriptgestuurd gedrag gebruikt u awd.theme.get() om de huidige waarde te lezen en awd.theme.onChange(cb) om u te abonneren. De hostsimulator heeft een licht/donker-knop in de kop, zodat u beide thema's kunt testen zonder de desktop-app te installeren.",
-    "s8SimLead": "De template bevat ook een hostsimulator, dev/host-simulator.html: hij doet zich voor als de desktophost, voert de handshake uit, beantwoordt elke methode met nepgegevens en logt elk bridgebericht. Start een lokale statische server en u kunt in de browser ontwikkelen zonder AI WorkDeck te installeren.",
+    "s8SimLead": "De template bevat ook een hostsimulator, dev/host-simulator.html: hij doet zich voor als de desktophost, voert de handshake uit, beantwoordt elke methode met nepgegevens en logt elk bridgebericht. Start een lokale statische server en u kunt in de browser ontwikkelen zonder [[brand]] te installeren.",
     "s8SimNote": "Het direct via file:// openen toont meestal een leeg frame — browsers weigeren sandboxed dochterdocumenten vanaf file:// te laden. De server mag URL's ook niet herschrijven: npx serve schakelt standaard schone URL's in en leidt /web/index.html om naar /web, waardoor de relatieve SDK-verwijzing een 404 oplevert.",
     "s8Download": "Web-plugin-template downloaden",
     "ctaTitle": "Klaar om te verzenden",
@@ -723,7 +723,7 @@
     "loginRequired": "Log in om een plugin in te dienen",
     "goLogin": "Inloggen",
     "title": "Plugin indienen",
-    "intro": "Plugins voegen tools en zelfstandige panelen toe aan AI WorkDeck. Elke versie wordt handmatig beoordeeld en statisch gescand; goedgekeurde pakketten worden door het platform ondertekend en bij installatie door de desktop-app geverifieerd.",
+    "intro": "Plugins voegen tools en zelfstandige panelen toe aan [[brand]]. Elke versie wordt handmatig beoordeeld en statisch gescand; goedgekeurde pakketten worden door het platform ondertekend en bij installatie door de desktop-app geverifieerd.",
     "warnTitle": "Plugins zijn uitvoerbare code — de beoordeling is veel strenger dan bij Skills.",
     "warnBodyA": "Een plugin draait in hetzelfde proces als de desktop-host met gelijke rechten, daarom wordt elke versie handmatig beoordeeld. Zorg ervoor dat de ",
     "warnBodyB": " in het manifest eerlijk weergeeft wat de code daadwerkelijk doet — we voeren een statische scan uit en kruisen deze af met de declaratie; afwijkingen worden ronduit afgewezen.",
@@ -782,6 +782,7 @@
     "developerNoticeLink": "Ontwikkelaarscentrum",
     "attributionNotice": "Wanneer je plugin wordt goedgekeurd, verschijnen je openbare weergavenaam en auteursprofiel op de marketplacepagina en in de bijdragersgids.",
     "submissionRegionNotice": "De internationale site spiegelt alleen beoordeelde plugins en accepteert geen lokale inzendingen. Dien in via de Chinese site; accounts zijn gescheiden, dus log in wanneer gevraagd.",
+    "submissionNotOffered": "Deze website toont beoordeelde plug-ins en neemt geen inzendingen aan.",
     "submissionRegionLink": "Indienen via de Chinese site"
   },
   "packSubmitPage": {
@@ -902,7 +903,7 @@
         "ai_cancelled": "Generatie geannuleerd."
       },
       "consent": "Ik begrijp dat deze brief naar OpenRouter, Inc. (Verenigde Staten) wordt verzonden om het concept te genereren, en ik geef toestemming voor die overdracht.",
-      "consentMainland": "Ik begrijp dat deze brief via de Chinese server van AI WorkDeck naar het toegangspunt in Peking van Alibaba Cloud Model Studio wordt verzonden en door de aanbieder van het gekozen model wordt verwerkt om het concept te genereren. De implementatiegegevens van het gekozen model zijn bepalend; sommige modellen kunnen gegevens buiten het Chinese vasteland verwerken. Ik geef toestemming voor die overdracht.",
+      "consentMainland": "Ik begrijp dat deze brief via de Chinese server van [[brand]] naar het toegangspunt in Peking van Alibaba Cloud Model Studio wordt verzonden en door de aanbieder van het gekozen model wordt verwerkt om het concept te genereren. De implementatiegegevens van het gekozen model zijn bepalend; sommige modellen kunnen gegevens buiten het Chinese vasteland verwerken. Ik geef toestemming voor die overdracht.",
       "consentLink": "Privacybeleid · grensoverschrijdende overdrachten",
       "progress": "Genereren — {chars} tekens tot nu toe, {seconds} s verstreken",
       "cancel": "Annuleren",
@@ -1034,7 +1035,7 @@
       "invalid_code": "Onjuiste of verlopen code",
       "sms_not_configured": "Sms is momenteel niet beschikbaar op deze site, probeer het binnenkort opnieuw",
       "sms_not_supported_on_site": "Deze site ondersteunt geen mobiele nummers, gebruik uw e-mailadres",
-      "phone_binding_required": "Dit account heeft geen gekoppeld mobiel nummer en de termijn is verstreken. Stuur een e-mail naar hi@aiworkdeck.com",
+      "phone_binding_required": "Dit account heeft geen gekoppeld mobiel nummer en de termijn is verstreken. Stuur een e-mail naar [[support.main]]",
       "register_use_phone": "Maak een account aan met een mobiel nummer en een sms-code",
       "mail_send_failed": "E-mailverzending mislukt. Probeer het binnenkort opnieuw.",
       "mail_not_configured": "E-mailcodes zijn momenteel niet beschikbaar op deze site, log in met uw wachtwoord",
@@ -1336,7 +1337,7 @@
     },
     "groupTeam": "Team",
     "teamTitle": "Mijn team",
-    "teamNoTeamDesc": "Stel hier een team in om samen met collega's te werken en te zien hoe het team AI WorkDeck gebruikt. Teams kunnen ook aansluiten bij een kantoor, waarbij het hoofdteam cijfers voor het hele kantoor ziet.",
+    "teamNoTeamDesc": "Stel hier een team in om samen met collega's te werken en te zien hoe het team [[brand]] gebruikt. Teams kunnen ook aansluiten bij een kantoor, waarbij het hoofdteam cijfers voor het hele kantoor ziet.",
     "teamPhoneRequiredHint": "Koppel een telefoonnummer voordat je een team kunt aanmaken of eraan kunt deelnemen",
     "teamEmailRequiredHint": "Voeg een e-mailadres toe voordat je een team kunt aanmaken of eraan kunt deelnemen",
     "teamCreateTitle": "Team aanmaken",
@@ -1488,11 +1489,11 @@
     "developerCenterDesc": "Gratis open-source werk vereist geen verificatie. Meld je aan als geverifieerde ontwikkelaar om plugins of Packs te prijzen en je inkomsten in Credits te bekijken.",
     "developerCenterCta": "Open ontwikkelaarscentrum",
     "siteNotice": {
-      "summaryCn": "Je bent op de site voor het Chinese vasteland (aiworkdeck.com). Accounts en tegoeden hier staan los van de internationale site (workdeck.ai).",
-      "summaryIntl": "Je bent op de internationale site. Accounts en tegoeden hier staan los van de site voor het Chinese vasteland (aiworkdeck.com).",
+      "summaryCn": "Je bent op de site voor het Chinese vasteland ([[web.cn]]). Accounts en tegoeden hier staan los van de internationale site ([[web.intl]]).",
+      "summaryIntl": "Je bent op de internationale site. Accounts en tegoeden hier staan los van de site voor het Chinese vasteland ([[web.cn]]).",
       "ariaLabel": "Melding van de site",
       "detailsToggle": "Details",
-      "detail1": "De internationale site (workdeck.ai) en de Amerikaanse site (aiworkdeck.us) delen één overseas-account- en saldossysteem. De mainland China-site (aiworkdeck.com) draait op een apart accountsysteem en database.",
+      "detail1": "De internationale site ([[web.intl]]) en de Amerikaanse site ([[web.us]]) delen één overseas-account- en saldossysteem. De mainland China-site ([[web.cn]]) draait op een apart accountsysteem en database.",
       "detail2": "Verbind de desktop-app met de site waar je je hebt geregistreerd en opgewaardeerd. Het wisselen van de websitetaal verplaatst je account, saldo of lokale projecten niet."
     },
     "circleFirmBadge": "Circle Alliance-advocatenkantoor",
@@ -1527,7 +1528,8 @@
       "fetchedAt": "Bijgewerkt {time}"
     },
     "rechargeProTip": "Tip: Personal Pro is nu {intro}/mnd (normaal {monthly}/mnd) en bevat {monthlyCredits} Credits per 30 dagen en 3GB cloud.",
-    "rechargeProTipCta": "Kies Personal Pro voor ¥9.9 ->"
+    "rechargeProTipCta": "Kies Personal Pro voor ¥9.9 ->",
+    "dangerFactOneSite": "Vaardigheden, plug-ins en functies die u heeft gekocht, kunnen niet worden hersteld."
   },
   "purchase": {
     "buy": "Kopen",
@@ -1560,7 +1562,7 @@
     "confirmationPending": "De betaling is nog niet bevestigd. Als je hebt betaald, controleer dan opnieuw; betaal niet twee keer.",
     "canceled": "De checkout is geannuleerd. Er is geen donatie bevestigd.",
     "recheck": "Betaling opnieuw controleren",
-    "title": "Steun AI WorkDeck",
+    "title": "Steun [[brand]]",
     "titleSuccess": "Bedankt voor je steun!",
     "motto": "Jouw steun houdt ons scherp",
     "amountLabel": "Bedrag",
@@ -1570,7 +1572,7 @@
       "USD": "USD"
     },
     "invalidAmount": "Voer minimaal {min} in, met maximaal twee decimalen",
-    "orderDescription": "Steun AI WorkDeck",
+    "orderDescription": "Steun [[brand]]",
     "creating": "Order wordt aangemaakt…",
     "submit": "Steun ons nu",
     "scanTitle": "Scan met WeChat om te betalen",
@@ -1590,7 +1592,7 @@
   "featureRequestPage": {
     "floatLabel": "Functie aanvragen",
     "title": "Functie aanvragen",
-    "subtitle": "Vertel ons wat u wilt dat AI WorkDeck voor u doet",
+    "subtitle": "Vertel ons wat u wilt dat [[brand]] voor u doet",
     "intro": "Beschrijf een probleem dat het product moet oplossen of een functie die volgens u zou moeten bestaan. Elke inzending gaat direct naar onze triage-wachtrij en wordt door de beheerders gelezen; als u contactgegevens achterlaat, nemen we contact op zodra deze wordt overgenomen of verduidelijking nodig heeft.",
     "fields": {
       "text": "Wat heeft u nodig? (verplicht)",
@@ -1602,7 +1604,7 @@
     "submit": "Verzenden",
     "submitting": "Indienen…",
     "successTitle": "Aanvraag ontvangen",
-    "successBody": "Deze staat nu in onze triage-wachtrij en wordt door de beheerders gelezen. Bedankt voor uw hulp om AI WorkDeck beter te maken.",
+    "successBody": "Deze staat nu in onze triage-wachtrij en wordt door de beheerders gelezen. Bedankt voor uw hulp om [[brand]] beter te maken.",
     "submitAnother": "Nog een indienen",
     "privacyNote": "Zie hoe inzendingen worden behandeld in ons",
     "privacyLink": "privacybeleid",
@@ -1616,13 +1618,13 @@
   },
   "updatesPage": {
     "title": "Versiebeheer & updates",
-    "metaDescription": "Releaseopmerkingen voor de AI WorkDeck desktop-app: wat elke versie verandert voor juridisch opstellen, plugins en add-ins, en hoe kleine en grote updates advocaten bereiken.",
+    "metaDescription": "Releaseopmerkingen voor de [[brand]] desktop-app: wat elke versie verandert voor juridisch opstellen, plugins en add-ins, en hoe kleine en grote updates advocaten bereiken.",
     "eyebrow": "Versies",
     "heroLatest": "Nieuwste versie: v{version} · uitgebracht op {date}",
     "subtitle": "Kleine versies worden in de app bijgewerkt; grote versies worden als volledige installatieprogramma's uitgebracht",
     "scheme": {
       "title": "Versienummering",
-      "body": "AI WorkDeck-versies lezen als 0.X.Y: het tweede cijfer X is de hoofdversie, het derde cijfer Y is de subversie. De twee worden verschillend bijgewerkt.",
+      "body": "[[brand]]-versies lezen als 0.X.Y: het tweede cijfer X is de hoofdversie, het derde cijfer Y is de subversie. De twee worden verschillend bijgewerkt.",
       "majorHint": "X verandert = hoofdrelease (bijv. 0.11 naar 0.12): download het volledige installatieprogramma van deze site en installeer het over de oude versie.",
       "minorHint": "Y verandert = subrelease (bijv. 0.11.1 naar 0.11.2): wordt automatisch binnen de app toegepast - geen download van een installatieprogramma nodig."
     },
@@ -1652,7 +1654,7 @@
     "release0870": {
       "headline": "Eenduidige bedrijfs- en juridische informatie",
       "items": [
-        "De exploitant en auteursrechthebbende van AI WorkDeck is BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED.",
+        "De exploitant en auteursrechthebbende van [[brand]] is [[company]].",
         "De informatie onder Over, auteursrechten en juridische informatie in de desktopapp, op de website en in de Office/WPS-invoegtoepassingen vermeldt nu hetzelfde bedrijf.",
         "Deze update wordt geleverd met een nieuw volledig installatieprogramma. Na installatie toont de pagina Over de bijgewerkte bedrijfsgegevens."
       ]
@@ -1717,7 +1719,7 @@
     "release0950": {
       "headline": "Word-bestanden die in Word hetzelfde blijven, een nieuwe groene look en duidelijkere AI-antwoorden",
       "items": [
-        "Word-bestanden behouden hun uiterlijk: een Word-bestand dat u in AI WorkDeck bewaart, ziet er hetzelfde uit als u het opnieuw in Word opent. Tekstgrootte, spaties en lettertypen veranderen niet meer bij de eerste keer bewaren, en de bewerkingsbeperkingen en het wachtwoord van het bestand blijven precies zoals ze waren. Chinese Word-bestanden die geen eigen lettertypen instellen, worden getoond zoals Word op Chinese Windows ze toont. Op computers zonder SimSun worden Chinese documenten in SimSun, SimHei of Microsoft YaHei niet meer veel pagina's langer dan in Word.",
+        "Word-bestanden behouden hun uiterlijk: een Word-bestand dat u in [[brand]] bewaart, ziet er hetzelfde uit als u het opnieuw in Word opent. Tekstgrootte, spaties en lettertypen veranderen niet meer bij de eerste keer bewaren, en de bewerkingsbeperkingen en het wachtwoord van het bestand blijven precies zoals ze waren. Chinese Word-bestanden die geen eigen lettertypen instellen, worden getoond zoals Word op Chinese Windows ze toont. Op computers zonder SimSun worden Chinese documenten in SimSun, SimHei of Microsoft YaHei niet meer veel pagina's langer dan in Word.",
         "Bewerken in Word: in de weergave 'Definitief' beschadigt het ongedaan maken van een verwijdering of plakactie over meerdere alinea's het document niet meer en loopt de editor niet meer vast. Als u typt, plakt of verwijdert over meerdere geselecteerde tabelcellen, worden ze allemaal leeggemaakt en komt de nieuwe tekst in de eerste cel, zoals in Word. Als een wijziging niet kan worden toegepast, of die nu van u of van de AI komt, zegt één duidelijke melding dat. Word-documenten openen niet meer even in een grijs kader.",
         "PowerPoint: nadat u een dia hebt toegevoegd, werken 'Omhoog verplaatsen' en 'Naar laatste verplaatsen' bij de eerste klik. Een nieuwe dia krijgt een goede indeling 'Titel en object', met de titel boven de tekst in de formaten van de sjabloon, en de namen van de indelingen verschijnen in uw taal.",
         "AI: antwoorden gaan over het resultaat, niet over de interne stappen van de AI, en de afsluitende opmerking is geschreven in de taal van uw verzoek. De AI zegt pas dat een document is bewaard als het bewaren echt klaar is. Als de AI-service uitvalt voordat hij antwoordt, blijft de reden in de chat staan, ook nadat u de app opnieuw hebt gestart. Met uw eigen OpenRouter-sleutel laat één verbroken verbinding documentanalyse, labels of titels niet meer half af.",
@@ -1732,10 +1734,10 @@
         "Bekend probleem: als u aan de rand van tekst met een opmerking iets verwijdert en dat daarna ongedaan maakt, kan de opmerking de oorspronkelijke tekst niet meer omvatten. De opmerking zelf blijft bewaard. Een oplossing komt met de volgende update van de engine.",
         "Bekend probleem: tekst met een opmerking wordt in het document nog niet gemarkeerd; de opmerkingenkaarten worden zoals gewoonlijk getoond. De markering komt met de volgende update van de engine.",
         "Bekend probleem: in donkere modus gebruiken de liniaal van Word, de rij- en kolomkoppen van Excel en de schuifbalken nog het oude warme bruin. Ze schakelen over naar de nieuwe kleuren met de volgende update van de engine.",
-        "Bekend probleem: Word-documenten met bewerkingsbeperkingen (alleen-lezen, alleen opmerkingen, alleen bijgehouden wijzigingen, formulieren invullen) openen in AI WorkDeck als volledig bewerkbaar, zonder waarschuwing. De beperking zelf blijft behouden als u bewaart. Bewaar bij zulke bestanden eerst een kopie of maak de wijzigingen in Word. Oplossing gepland voor een latere update.",
+        "Bekend probleem: Word-documenten met bewerkingsbeperkingen (alleen-lezen, alleen opmerkingen, alleen bijgehouden wijzigingen, formulieren invullen) openen in [[brand]] als volledig bewerkbaar, zonder waarschuwing. De beperking zelf blijft behouden als u bewaart. Bewaar bij zulke bestanden eerst een kopie of maak de wijzigingen in Word. Oplossing gepland voor een latere update.",
         "Bekend probleem: als de taal van de app Engels is, kan de afsluitende opmerking die de AI in de chat schrijft soms in het Chinees terugkomen (vooral als de AI een Chinees document opstelt). Het document zelf wordt niet beïnvloed. Oplossing gepland voor 0.96.0.",
         "Bekend probleem: op Windows-pc's met SimSun kunnen sommige Word-bestanden zonder eigen stijlen meer pagina's tonen dan in Word. De tekst en de opmaak blijven ongewijzigd. We controleren dit en corrigeren het in een latere update.",
-        "Bekend probleem: om uw lokale gegevens te beschermen accepteert de lokale service van de app nu alleen verzoeken van AI WorkDeck zelf, van geautoriseerde Office-/WPS-invoegtoepassingen en van MCP-verbindingen. Andere lokale hulpmiddelen (bijvoorbeeld een git clone naar het lokale adres) worden geweigerd. Uitleg en een manier om ze te autoriseren komen met een latere update.",
+        "Bekend probleem: om uw lokale gegevens te beschermen accepteert de lokale service van de app nu alleen verzoeken van [[brand]] zelf, van geautoriseerde Office-/WPS-invoegtoepassingen en van MCP-verbindingen. Andere lokale hulpmiddelen (bijvoorbeeld een git clone naar het lokale adres) worden geweigerd. Uitleg en een manier om ze te autoriseren komen met een latere update.",
         "Bekend probleem: in 'Revisies in ballonnen' kan het ongedaan maken van het verwijderen van een selectie over meerdere alinea's met wijzigingen van een andere revisor het document beschadigen; doe zulke bewerkingen in 'Inline-opmaak'.",
         "0.95.0 op Windows: we hebben de geïnstalleerde app handmatig getest op een Windows 11-pc: bijwerken vanaf 0.94.4, bewerken van Word-, Excel-, PowerPoint- en PDF-bestanden en weergave van Chinese tekst. De geautomatiseerde controles van build en upgrade zijn geslaagd. De paneeltjes van de Word- en WPS-invoegtoepassingen zijn niet getest in Word of WPS."
       ]
@@ -1785,7 +1787,7 @@
         "Handtekeningpagina's in bulk: laat de AI één sjabloon invullen voor elke ondertekenaar en elk document. 10 aandeelhouders × 10 documenten levert in één keer 100 handtekeningpagina's op, elk met het juiste ondertekeningsblok voor een natuurlijke persoon, een vennootschap of een personenvennootschap. U krijgt één gecombineerd bestand waarin elke pagina op een nieuw vel begint, of één bestand per pagina; ontbreekt er een gegeven of is een bestandsnaam ongeldig, dan wordt niets gemaakt en wordt elk probleem vermeld.",
         "Opnames en vergaderingen: zet \"Opnames automatisch transcriberen tot verhoorverslag\" aan in het vergaderopnamepaneel van een project, en nieuwe opnames (audio vanaf uw telefoon en opnames die op de computer zijn beëindigd) worden getranscribeerd en uitgewerkt tot \"Verhoorverslag-titel.docx\" in de opnamemap. U hoort vooraf wat het kost (transcriptie via het platform kost Credits naar opnameduur; het verslag opstellen verbruikt AI-tegoed), en wat niet lukt, wordt gemeld in het berichtencentrum. Met automatische synchronisatie aan worden Tencent Meeting-notulen op de achtergrond gearchiveerd, ook als het paneel dicht is, en actiepunten uit de slimme notulen worden projecttaken. Vereist de plug-in Spraak 1.0.10 en de plug-in Tencent Meeting 1.1.5.",
         "Activiteitenlog staat standaard aan: de tijd in bestanden en webpagina's wordt per project vastgelegd, klaar om aan het eind van de maand als tijdregistratie te importeren, en het log blijft op deze computer. De eerste keer dat u een project opent, krijgt u één keer te zien hoe u het uitzet: klik op Activiteitenlog in de bovenbalk (in het menu ⋯ bij smalle vensters). Had u het eerder uitgezet, dan blijft het na de update uit.",
-        "Verder: een inzending die offline is gedaan, staat overal op de zaakpagina als wachtend en gaat vanzelf door zodra u weer online bent; een zaakbibliotheek die uw kantoor zelf beheert, neemt grote bestanden en opnames aan zonder om AI WorkDeck-cloudback-up te vragen; de assistent van de projectgroep kan de dossierbestanden lezen die elk groepslid mag lezen, en noemt aan het eind van zijn antwoord welke hij heeft gelezen (zodra onze servers zijn bijgewerkt); als u bent aangemeld, vraagt het modelmenu niet meer om aan te melden en biedt het Opnieuw proberen als laden mislukt; een updatecontrole die op het netwerk mislukt, wordt binnen enkele minuten herhaald; in niet-Chinese interfaces toont de Marketplace Engelse namen voor skills en plug-ins, en een plug-inversie waarvoor deze app te oud is, vraagt u eerst de app bij te werken; en de lokale service start sneller op Windows en Mac."
+        "Verder: een inzending die offline is gedaan, staat overal op de zaakpagina als wachtend en gaat vanzelf door zodra u weer online bent; een zaakbibliotheek die uw kantoor zelf beheert, neemt grote bestanden en opnames aan zonder om [[brand]]-cloudback-up te vragen; de assistent van de projectgroep kan de dossierbestanden lezen die elk groepslid mag lezen, en noemt aan het eind van zijn antwoord welke hij heeft gelezen (zodra onze servers zijn bijgewerkt); als u bent aangemeld, vraagt het modelmenu niet meer om aan te melden en biedt het Opnieuw proberen als laden mislukt; een updatecontrole die op het netwerk mislukt, wordt binnen enkele minuten herhaald; in niet-Chinese interfaces toont de Marketplace Engelse namen voor skills en plug-ins, en een plug-inversie waarvoor deze app te oud is, vraagt u eerst de app bij te werken; en de lokale service start sneller op Windows en Mac."
       ]
     },
     "release0910": {
@@ -1807,7 +1809,7 @@
         "Ongeveer een halve seconde nadat u de app opent, verschijnt een startscherm met een voortgangsbalk. De voortgang wordt geschat op basis van hoe lang deze computer de vorige keer over het opstarten deed, zodat u niet meer naar een leeg scherm hoeft te kijken tot de lokale services zijn gestart.",
         "Het vergelijken van versies van een lang contract met grote herschreven passages is ongeveer 10 keer sneller: een document van 4.000 alinea’s waarvan de helft is herschreven duurt nu ongeveer 1,3 seconde in plaats van ongeveer 15, met precies hetzelfde resultaat.",
         "De interface in traditioneel Chinees gebruikt nu Taiwanese terminologie, ook bij de officiële plugins.",
-        "Op de internationale site (workdeck.ai) tonen inloggen en Instellingen niet langer de aparte toestemming van het Chinese vasteland voor grensoverschrijdende doorgifte van persoonsgegevens, en de site die alleen e-mail gebruikt vraagt niet langer om een telefoonnummer. De site voor het Chinese vasteland is ongewijzigd."
+        "Op de internationale site ([[web.intl]]) tonen inloggen en Instellingen niet langer de aparte toestemming van het Chinese vasteland voor grensoverschrijdende doorgifte van persoonsgegevens, en de site die alleen e-mail gebruikt vraagt niet langer om een telefoonnummer. De site voor het Chinese vasteland is ongewijzigd."
       ]
     },
     "release0890": {
@@ -1824,7 +1826,7 @@
         "Instellingen bevat nu een link naar een openbare gids die bijdragers aan de app, Skills en plugins erkent.",
         "Netwerkverbindingen van plugins en reacties op snelle acties zijn betrouwbaarder.",
         "Het openen van geneste mappen met bestanden die nog niet uit iCloud zijn gedownload, loopt niet meer vast tijdens het initialiseren van de versie; de eerste versie wordt gemaakt zodra de bestanden lokaal beschikbaar zijn.",
-        "Plugins die projectoverstijgend werken, kunnen nu Word-bestanden openen en bewerken in het project dat u open hebt staan, in de eigen editor van AI WorkDeck.",
+        "Plugins die projectoverstijgend werken, kunnen nu Word-bestanden openen en bewerken in het project dat u open hebt staan, in de eigen editor van [[brand]].",
         "De vermelde prijzen voor GLM-5.2 en Kimi K3.1 Pro komen nu overeen met de actuele tarieven van de aanbieder."
       ]
     }
@@ -1848,14 +1850,14 @@
     },
     "mobile": {
       "loggedOutHint": "Verifieer uw telefoonnummer of e-mail en maak een wachtwoord aan. Meld u daarna aan bij de desktop- of mobiele app met een account uit dezelfde regio.",
-      "wxTitle": "Open het AI WorkDeck-miniprogramma",
+      "wxTitle": "Open het [[brand]]-miniprogramma",
       "wxDesc": "Open de registratie vanuit het miniprogramma, verifieer je telefoonnummer en maak een wachtwoord aan. Meld je daarna aan met je telefoon en wachtwoord en stuur foto's of spraaknotities naar je desktopprojecten.",
       "wxButton": "Miniprogramma openen",
       "wxOpening": "Miniprogramma wordt geopend",
       "wxFailed": "Kon het miniprogramma niet openen. Verifieer hieronder je contactgegevens en maak een wachtwoord aan.",
       "wxOr": "Of verifieer hieronder je contactgegevens en maak een wachtwoord aan",
       "readyTitle": "Account gereed",
-      "readyDesc": "AI WorkDeck is op je computer geïnstalleerd. Open het onderstaande adres in je desktopbrowser en meld je aan om te downloaden.",
+      "readyDesc": "[[brand]] is op je computer geïnstalleerd. Open het onderstaande adres in je desktopbrowser en meld je aan om te downloaden.",
       "desktopStep": "Openen in je desktopbrowser",
       "copyLink": "Downloadlink kopiëren",
       "copied": "Gekopieerd",
@@ -1867,12 +1869,12 @@
       "browseCta": "Vaardighedengalerij"
     },
     "eyebrow": "Aan de slag",
-    "title": "Twee stappen om met AI WorkDeck te beginnen",
-    "lead": "AI WorkDeck draait op uw eigen computer, en uw documenten blijven daar, tenzij u de AI vraagt ermee aan de slag te gaan. Meld u na de installatie rechtstreeks in de app aan. Nieuw hier? U kunt uw account in hetzelfde venster aanmaken.",
-    "mobileSubtitle": "Maak hier je account aan en installeer vervolgens AI WorkDeck op je computer om te beginnen.",
+    "title": "Twee stappen om met [[brand]] te beginnen",
+    "lead": "[[brand]] draait op uw eigen computer, en uw documenten blijven daar, tenzij u de AI vraagt ermee aan de slag te gaan. Meld u na de installatie rechtstreeks in de app aan. Nieuw hier? U kunt uw account in hetzelfde venster aanmaken.",
+    "mobileSubtitle": "Maak hier je account aan en installeer vervolgens [[brand]] op je computer om te beginnen.",
     "siteChoice": {
       "title": "Kies eerst de juiste site",
-      "desc": "AI WorkDeck beheert twee sites. De software is identiek; de accountsystemen niet. Registratie, Credits-saldo en aankopen worden nooit gedeeld. Op welke site je je ook aanmeldt, daar woont je account en het kan later niet worden verplaatst.",
+      "desc": "[[brand]] beheert twee sites. De software is identiek; de accountsystemen niet. Registratie, Credits-saldo en aankopen worden nooit gedeeld. Op welke site je je ook aanmeldt, daar woont je account en het kan later niet worden verplaatst.",
       "ariaLabel": "Regio en accounts",
       "editionPrefix": "Community-editie",
       "regionIntl": "Internationaal",
@@ -1881,7 +1883,7 @@
       "whichSiteQuestion": "Welke van de drie sites moet ik gebruiken?",
       "cnSiteDesc": "Vasteland China; CNY en WeChat Pay.",
       "intlSiteDesc": "Internationale gebruikers buiten de VS; USD en kaartbetalingen.",
-      "usSiteDesc": "Gebruikers in de VS; deelt internationale accounts, saldi's en aankopen met workdeck.ai.",
+      "usSiteDesc": "Gebruikers in de VS; deelt internationale accounts, saldi's en aankopen met [[web.intl]].",
       "domainLoginNote": "Browseraanmelding wordt op elk internationaal domein apart opgeslagen. Bij het wisselen van domein moet u zich mogelijk opnieuw aanmelden.",
       "continueSetupMainland": "Setup voortzetten op de site voor vasteland-China",
       "continueSetupIntl": "Setup voortzetten op de internationale site",
@@ -1927,7 +1929,7 @@
         "openSourcePricing": "prijspagina",
         "bilingualNote": "Eén installatiebestand bevat alle interfacetalen. Na installatie kunt u wisselen onder Instellingen › Taal; de interface, documenteditor en AI-antwoorden volgen allemaal. Er is geen aparte Engelse download.",
         "addinTitle": "Office / WPS-invoegtoepassing (optioneel)",
-        "addinDesc": "Om AI WorkDeck in Word, Excel of PowerPoint te gebruiken, installeert u de taakvenster-invoegtoepassing: download het installatiebestand, voer het uit en start Office opnieuw — er verschijnt een knop \"Open AI WorkDeck\" op het tabblad Start. Voor WPS Office hoeft u niets te downloaden: open de pagina voor installatie met één klik, klik op Installeren en start WPS opnieuw (Writer, Spreadsheets en Presentation op Windows en Linux). Het maakt standaard verbinding met de officiële cloud (meld u aan met uw telefoonnummer of e-mailadres), of wijs het in de instellingen van de invoegtoepassing naar uw lokale desktopapplicatie of een server van uw kantoor.",
+        "addinDesc": "Om [[brand]] in Word, Excel of PowerPoint te gebruiken, installeert u de taakvenster-invoegtoepassing: download het installatiebestand, voer het uit en start Office opnieuw — er verschijnt een knop \"Open [[brand]]\" op het tabblad Start. Voor WPS Office hoeft u niets te downloaden: open de pagina voor installatie met één klik, klik op Installeren en start WPS opnieuw (Writer, Spreadsheets en Presentation op Windows en Linux). Het maakt standaard verbinding met de officiële cloud (meld u aan met uw telefoonnummer of e-mailadres), of wijs het in de instellingen van de invoegtoepassing naar uw lokale desktopapplicatie of een server van uw kantoor.",
         "addinMac": "macOS-installatiebestand (.dmg)",
         "addinWin": "Windows-installatiebestand (.exe)",
         "addinWps": "WPS-installatie met één klik",
@@ -1935,8 +1937,8 @@
       },
       "login": {
         "title": "Open de desktopapp en meld u aan",
-        "descPhone": "Open AI WorkDeck — het aanmeldscherm is het eerste wat u ziet. Meld u aan met uw telefoonnummer en wachtwoord. Nieuw hier? Kies ‘Nog geen wachtwoord? Stel er een in’, verifieer uw nummer en stel een wachtwoord in.",
-        "descEmail": "Open AI WorkDeck — het aanmeldscherm is het eerste wat u ziet. Meld u aan met uw e-mailadres en wachtwoord. Nieuw hier? Kies ‘Nog geen wachtwoord? Stel er een in’, verifieer uw e-mailadres en stel een wachtwoord in.",
+        "descPhone": "Open [[brand]] — het aanmeldscherm is het eerste wat u ziet. Meld u aan met uw telefoonnummer en wachtwoord. Nieuw hier? Kies ‘Nog geen wachtwoord? Stel er een in’, verifieer uw nummer en stel een wachtwoord in.",
+        "descEmail": "Open [[brand]] — het aanmeldscherm is het eerste wat u ziet. Meld u aan met uw e-mailadres en wachtwoord. Nieuw hier? Kies ‘Nog geen wachtwoord? Stel er een in’, verifieer uw e-mailadres en stel een wachtwoord in.",
         "mockSubtitle": "De AI-werkbank voor juridische professionals",
         "phonePlaceholder": "Telefoonnummer",
         "emailPlaceholder": "E-mailadres",
@@ -1963,7 +1965,7 @@
   },
   "membership": {
     "metaTitle": "Lidmaatschapsniveaus",
-    "metaDescription": "De AI WorkDeck-lidmaatschapsniveaus volgen de juridische careergarderobe: tegoeden en gebruik leveren groeipunten op die grotere Creditbonussen en voordelen voor advocaten ontgrendelen.",
+    "metaDescription": "De [[brand]]-lidmaatschapsniveaus volgen de juridische careergarderobe: tegoeden en gebruik leveren groeipunten op die grotere Creditbonussen en voordelen voor advocaten ontgrendelen.",
     "eyebrow": "Lidmaatschap",
     "title": "Hoe meer je opwaardeert en gebruikt, hoe hoger je niveau en hoe groter je bonus.",
     "subtitle": "1 {unit} opwaarderen = 10 groeipunten; 1 {unit} uitgeven = 5 groeipunten. Zeven niveaus, elk met een badge, en de opwaardeerbonus stijgt met het niveau.",
@@ -1996,7 +1998,7 @@
   "communityPage": {
     "eyebrow": "Community",
     "title": "Community",
-    "metaDescription": "AI WorkDeck-community voor juridische professionals: blogs, discussies en een chatroom.",
+    "metaDescription": "[[brand]]-community voor juridische professionals: blogs, discussies en een chatroom.",
     "heroTitle": "Praat met andere advocaten over AI inzetten bij zaken.",
     "heroSubtitle": "Lange berichten, discussies en een chatroom, allemaal gestart door praktijkjuristen.",
     "githubCta": "GitHub Discussions ↗",
@@ -2061,7 +2063,7 @@
     },
     "chat": {
       "title": "Chatruimte",
-      "metaDescription": "De AI WorkDeck-chatruimte: één live ruimte waar juristen en legal-tech-bouwers praten over opstellen, plugins en Skills. Log in om mee te discussiëren.",
+      "metaDescription": "De [[brand]]-chatruimte: één live ruimte waar juristen en legal-tech-bouwers praten over opstellen, plugins en Skills. Log in om mee te discussiëren.",
       "subtitle": "Eén ruimte voor de hele site. Alleen de laatste 500 berichten worden bewaard — woorden vervliegen.",
       "placeholder": "Zeg iets…",
       "send": "Versturen",
@@ -2107,7 +2109,7 @@
     "retake": "Opnieuw doen",
     "savedToProfile": "Opgeslagen in uw profiel",
     "viewProfile": "Bekijk uw profiel",
-    "saveCta": "Maak een AI WorkDeck-account aan om dit in uw profiel te bewaren",
+    "saveCta": "Maak een [[brand]]-account aan om dit in uw profiel te bewaren",
     "saveCtaBtn": "Registreer & sla op",
     "disclaimer": "Alleen voor de leuk — geen psychologische beoordeling. Antwoorden worden in uw browser gescoord en nooit geüpload.",
     "wechatGate": {
@@ -2125,7 +2127,7 @@
     "unlockLine": "U bent landelijk persoon nr. {n} die dit profiel ontgrendelt",
     "hotLine": "Meest ontgrendeld tot nu toe: ",
     "bridge": {
-      "eyebrow": "AI WorkDeck · De AI-werkbank voor juridische geesten",
+      "eyebrow": "[[brand]] · De AI-werkbank voor juridische geesten",
       "start": "Aan de slag",
       "articles": "Artikelen lezen",
       "marketplace": "Skills-marktplaats"
@@ -2251,7 +2253,7 @@
       "agplCan": "onderzoek, persoonlijk gebruik, en zelf hosten/herdistribueren onder de AGPL-3.0-verplichtingen (inclusief openbaarmaking van de bijbehorende broncode).",
       "agplNeedLabel": "Typische gevallen die een commerciële licentie vereisen: ",
       "agplNeed": "WorkDeck of afgeleiden aanbieden als closed-source product/SaaS; netwerkdiensten leveren zonder te voldoen aan de openbaarmakingsverplichting van de AGPL voor netwerkinteractie; propriëtaire plugins/aanpassingen binnen hetzelfde proces leveren voor gesloten zakelijke distributie; handelsmerken, certificeringsmerken of officiële Certified-goedkeuring nodig hebben.",
-      "agplFootnote": "Niet-uitputtende lijst; details in legal/ in de repo (inclusief COMMERCIAL-LICENSE). Vragen: hi@aiworkdeck.com.",
+      "agplFootnote": "Niet-uitputtende lijst; details in legal/ in de repo (inclusief COMMERCIAL-LICENSE). Vragen: [[support.main]].",
       "agplLegalLink": "Bekijk COMMERCIAL-LICENSE",
       "ctaSecondary": "Opwaarderen en ontgrendelen"
     },
@@ -2310,16 +2312,16 @@
       "perk4": "Sluit commerciële licenties en maatwerk apart af",
       "ctaPrimary": "Plan een demo",
       "ctaSecondary": "Mail ons",
-      "demoSubject": "Plan een AI WorkDeck kantoor-/enterprise-demo",
-      "consultSubject": "Vraag informatie aan over AI WorkDeck Team / enterprise",
+      "demoSubject": "Plan een [[brand]] kantoor-/enterprise-demo",
+      "consultSubject": "Vraag informatie aan over [[brand]] Team / enterprise",
       "leadNote": "Mail ons om je implementatie te definiëren en een offerte te ontvangen."
     },
     "commercialBrief": {
       "title": "Commerciële licenties & certificering",
       "body": "Naast AGPL: heb je closed-source levering, propriëtaire plugins, SaaS-exploitatie of officiële certificeringskeurmerken nodig, neem dan contact met ons op over commerciële licenties en Certified-programma's (trajecten voor implementatie, plugins en partners).",
       "disclaimer": "Deze pagina verleent geen handelsmerken of certificering; gebruik van Certified / handelsmerken vereist een schriftelijke overeenkomst.",
-      "cta": "Mail naar hi@aiworkdeck.com",
-      "mailSubject": "Vraag informatie aan over AI WorkDeck commerciële licenties / Certified"
+      "cta": "Mail naar [[support.main]]",
+      "mailSubject": "Vraag informatie aan over [[brand]] commerciële licenties / Certified"
     },
     "marketplaceAuthor": {
       "titleIntl": "Publiceer skills en plugins op de Marktplaats",
@@ -2342,15 +2344,15 @@
       },
       "agpl": {
         "q": "Wat is het verschil tussen AGPL en een commerciële licentie?",
-        "a": "AGPL-3.0 staat onderzoek, persoonlijk gebruik en self-hosting/herdistributie toe onder open-sourceverplichtingen. De hierboven en op de kaarten genoemde gevallen zijn niet uitputtend; of u een commerciële licentie nodig heeft, hangt af van uw implementatie en distributie, volgens de repo legal/ (inclusief COMMERCIAL-LICENSE). Vragen: hi@aiworkdeck.com."
+        "a": "AGPL-3.0 staat onderzoek, persoonlijk gebruik en self-hosting/herdistributie toe onder open-sourceverplichtingen. De hierboven en op de kaarten genoemde gevallen zijn niet uitputtend; of u een commerciële licentie nodig heeft, hangt af van uw implementatie en distributie, volgens de repo legal/ (inclusief COMMERCIAL-LICENSE). Vragen: [[support.main]]."
       },
       "refund": {
         "q": "Wat is het restitutiebeleid?",
-        "a": "Terugbetalingen volgen de koopovereenkomst. Mail hi@aiworkdeck.com om er een aan te vragen."
+        "a": "Terugbetalingen volgen de koopovereenkomst. Mail [[support.main]] om er een aan te vragen."
       },
       "regions": {
         "q": "Mainland versus internationale site?",
-        "a": "Gebruikers in het Chinese vasteland gebruiken aiworkdeck.com, waar betalingen en facturen worden afgehandeld. Alle anderen kunnen workdeck.ai gebruiken. Het product is op beide sites hetzelfde."
+        "a": "Gebruikers in het Chinese vasteland gebruiken [[web.cn]], waar betalingen en facturen worden afgehandeld. Alle anderen kunnen [[web.intl]] gebruiken. Het product is op beide sites hetzelfde."
       },
       "allowance": {
         "q": "Wat is het verschil tussen toelage en portemonneesaldo?",
@@ -2372,7 +2374,7 @@
       "cta": "Implementatieplanner openen"
     },
     "heroSubtitleIntro": "Gratis open-source desktopwerkplek. Personal Pro kost de eerste {months} maanden {intro}/mnd (normaal {standard}/mnd) incl. Credits, 3GB cloudopslag en onbeperkt klembord – eenmalige pas voor 30 dagen.",
-    "metaDescriptionIntl": "AI WorkDeck is gratis en open source. Betaal voor AI naar gebruik vanuit een USD-tegoed, of host zelf en gebruik uw eigen modellen. Eigen installaties voor kantoren krijgen een aparte offerte."
+    "metaDescriptionIntl": "[[brand]] is gratis en open source. Betaal voor AI naar gebruik vanuit een USD-tegoed, of host zelf en gebruik uw eigen modellen. Eigen installaties voor kantoren krijgen een aparte offerte."
   },
   "notFoundPage": {
     "code": "404",
@@ -2384,7 +2386,7 @@
   "transparencyPage": {
     "eyebrow": "Transparency",
     "title": "Open boeken",
-    "metaDescription": "AI WorkDeck publiceert elke zes maanden zijn cijfers en gebruik: inkomsten, kosten van betaalkanalen, kosten van externe diensten, de voorschotten van de oprichter en waar het overschot wordt gedoneerd, met bonnen, op de website en op GitHub.",
+    "metaDescription": "[[brand]] publiceert elke zes maanden zijn cijfers en gebruik: inkomsten, kosten van betaalkanalen, kosten van externe diensten, de voorschotten van de oprichter en waar het overschot wordt gedoneerd, met bonnen, op de website en op GitHub.",
     "heroTitle": "Inkomsten, kosten en donaties, elke zes maanden gepubliceerd.",
     "heroSubtitle": "Na aftrek van kanaalkosten en kosten van derden dekt het restant eerst de servers en domeinen die de oprichter voorfinancierde; wat daarna overblijft gaat naar een landelijke goededoelenorganisatie. De originele bewijsstukken worden op de website en op GitHub gepubliceerd.",
     "githubCta": "Bekijk de bewijsstukken op GitHub",
@@ -2495,7 +2497,7 @@
         "openSource": "Open source · AGPLv3",
         "title": "De IDE voor advocaten.",
         "tagline": "Minder ruis. Meer recht.",
-        "lead": "Programmeurs hebben al lang hun IDE: bestanden, bewerken, zoeken, versies en AI in één venster. AI WorkDeck brengt die infrastructuur naar advocaten — geordend per zaak, elk antwoord met bron, elke wijziging vastgelegd.",
+        "lead": "Programmeurs hebben al lang hun IDE: bestanden, bewerken, zoeken, versies en AI in één venster. [[brand]] brengt die infrastructuur naar advocaten — geordend per zaak, elk antwoord met bron, elke wijziging vastgelegd.",
         "star": "Geef een Star op GitHub",
         "meta": "Gratis community-editie · Windows / macOS · {count} interfacetalen",
         "watch": "Bekijk de film",
@@ -2503,8 +2505,8 @@
         "zoneCase": "Dossier",
         "zoneDoc": "Stukken",
         "zoneAi": "AI",
-        "imageAlt": "De echte interface van AI WorkDeck: links het dossier, in het midden een concept-dagvaarding, rechts de AI-assistent (fictieve demozaak)",
-        "videoAria": "Film over AI WorkDeck",
+        "imageAlt": "De echte interface van [[brand]]: links het dossier, in het midden een concept-dagvaarding, rechts de AI-assistent (fictieve demozaak)",
+        "videoAria": "Film over [[brand]]",
         "videoLoading": "Video laden…",
         "videoError": "De video kan nu niet worden afgespeeld — de verbinding is mogelijk traag of de link is verlopen.",
         "videoRetry": "Opnieuw proberen",
@@ -2539,7 +2541,7 @@
           "Stukken één voor één plakken",
           "Antwoorden stukje voor stukje terugkopiëren"
         ],
-        "ideTitle": "AI WorkDeck",
+        "ideTitle": "[[brand]]",
         "idePoints": [
           "De context leeft in de zaak",
           "AI leest het dossier en bewerkt de stukken",
@@ -2554,7 +2556,7 @@
           {
             "title": "AI bewerkt het document zelf",
             "body": "Geen kopiëren en plakken meer: AI leest het dossier en schrijft direct in het echte Word-document. Elke bewerking is een bijgehouden wijziging die je accepteert of weigert, en elke conclusie verwijst naar de bron.",
-            "alt": "AI WorkDeck: de bevindingen van AI over het dossier naast het stuk dat wordt herzien"
+            "alt": "[[brand]]: de bevindingen van AI over het dossier naast het stuk dat wordt herzien"
           },
           {
             "title": "Locatie en kantoor, verbonden",
@@ -2676,17 +2678,17 @@
   },
   "workspacePage": {
     "metaTitle": "Projectwerkruimte & linkerwerkbalk",
-    "metaDescription": "Verken de projectbestanden, zoekfunctie, redactie, plug-ins, Skills, klembord en favorieten van AI WorkDeck via echte desktopopnames.",
+    "metaDescription": "Verken de projectbestanden, zoekfunctie, redactie, plug-ins, Skills, klembord en favorieten van [[brand]] via echte desktopopnames.",
     "backToHome": "Terug naar start",
-    "eyebrow": "AI WorkDeck / DE LINKERKANT",
+    "eyebrow": "[[brand]] / DE LINKERKANT",
     "title": "Uw project, altijd binnen handbereik.",
     "subtitle": "Verkenner, projectoverzicht, bestanden zoeken, anonimiseren, plug-ins en Skills. Elke afbeelding is een echte schermafbeelding van de client; het dossier is fictief.",
     "closeLead": "Breng uw bronnen, editor en AI samen.",
-    "closeCta": "Aan de slag met AI WorkDeck",
+    "closeCta": "Aan de slag met [[brand]]",
     "navAria": "Linkerwerkbalk",
     "navNote": "Elke afbeelding is vastgelegd vanuit de echte app.",
     "viewCaptureAria": "Opname van {label} bekijken",
-    "captureAlt": "Echte linkerpaneel van AI WorkDeck: {label}",
+    "captureAlt": "Echte linkerpaneel van [[brand]]: {label}",
     "captionDefault": "Desktopopname · Klik om te vergroten",
     "captionOverview": "Desktopdetail · Klik om te vergroten",
     "visitMarketplace": "Bezoek de Marketplace",
@@ -2790,6 +2792,7 @@
     "networkError": "Verbinding mislukt. Controleer uw netwerk en probeer het opnieuw.",
     "retry": "Opnieuw verbinden",
     "loginHint": "Voer het beheerderswachtwoord van deze inlogpagina in. Daarna kunt u wisselen tussen de Chinese en internationale website.",
+    "loginHintOneSite": "Voer het beheerderswachtwoord in.",
     "priceRange": "De prijs moet tussen 0.01 en 1999 {unit} liggen.",
     "giftRange": "De waarde moet tussen 0.01 en 10000 {unit} liggen.",
     "conversion": "Omrekening AI-tegoed: USD-tegoed = bedrag in {currency} / wisselkoers / margemultiplier, naar beneden afgerond op 2 decimalen.",
@@ -2834,8 +2837,8 @@
   },
   "mobileAssistantPrivacy": {
     "security": "Netwerkverkeer gebruikt HTTPS en productietoegang is beperkt tot noodzakelijk personeel. Geen systeem is volledig veilig; wij behandelen en melden incidenten met persoonsgegevens volgens de toepasselijke wetgeving.",
-    "mobileTitle": "AI WorkDeck privacybeleid voor mobiel",
-    "mobileIntro": "Deze verklaring beschrijft hoe {operator} persoonsgegevens verwerkt in AI WorkDeck voor iOS, Android, HarmonyOS en het WeChat-miniprogramma: accounts, opnamen, projectbestanden, cloudoverdracht en optionele AI. Bestanden gaan naar het gekozen project; lokale desktopopslag betekent niet dat mobiele bestanden nooit worden geüpload.",
+    "mobileTitle": "[[brand]] privacybeleid voor mobiel",
+    "mobileIntro": "Deze verklaring beschrijft hoe {operator} persoonsgegevens verwerkt in [[brand]] voor iOS, Android, HarmonyOS en het WeChat-miniprogramma: accounts, opnamen, projectbestanden, cloudoverdracht en optionele AI. Bestanden gaan naar het gekozen project; lokale desktopopslag betekent niet dat mobiele bestanden nooit worden geüpload.",
     "platformDifferences": "De onderstaande details over machtigingen en lokale registraties betreffen Android. iOS en HarmonyOS kunnen toegestane opnamecoördinaten ook lokaal bewaren; uploadformulieren verzenden coördinaten of manifesten niet afzonderlijk, maar oorspronkelijke media kunnen eigen locatiemetadata bevatten. Het WeChat-miniprogramma gebruikt geen locatie-API’s. Een kopie in het systeemalbum staat standaard aan op iOS en uit op HarmonyOS en WeChat, afhankelijk van de appinstellingen. Achtergrondopnamen op iOS gebruiken systeemaudio en liveactiviteiten, geen permanente Android-meldingen. Persoonlijke agenda’s en herinneringen van deze clients lezen of wijzigen de systeemagenda niet.",
     "androidPermissionsTitle": "3. Android-machtigingen en achtergrondactiviteit",
     "androidRecordsLabel": "Lokale Android-registraties",
@@ -2848,7 +2851,7 @@
     "processing": "De assistent vereist een actief abonnement, toestemming voor cloudback-ups en afzonderlijke instemming. Vragen, noodzakelijke gespreksgeschiedenis, toegestane projectsamenvattingen en benodigde brontekst gaan via onze cloud naar {provider} en de inferentieprovider. Noodzakelijke zoekopdrachten kunnen naar Qichacha of PKULaw gaan.",
     "retention": "Samenvattingen, vragen, antwoorden en bronverwijzingen worden in uw cloudaccount opgeslagen. Uitschakelen verwijdert samenvattingen en assistentgesprekken, niet de oorspronkelijke bestanden. Een nieuw gesprek verwijdert eerdere gegevens niet. U kunt ook verwijdering aanvragen via het account- en gegevenskanaal op deze pagina.",
     "report": "Inhoudsmeldingen bevatten uw vrijwillige beschrijving en noodzakelijke account-, platform-, gespreks- en verwerkingsgegevens. Ze ondersteunen onderzoek en kunnen bij ingeschakelde automatische triage door ingestelde AI-diensten worden verwerkt. Volledige chats, projectbestanden of uitvoerlogboeken worden niet automatisch bijgevoegd.",
-    "relayInbox": "**Mobiele inbox voor vaste opdrachten (live doorgifte uitsluitend in het geheugen, geen cloudopslag).** Wanneer u vanaf een mobiel apparaat vermeldingen van vaste opdrachten bekijkt of daarop handelt, lopen de verzoeken in het geheugen via onze bestaande cloudbackend voor de invoegtoepassing (addin.aiworkdeck.com / addin.workdeck.ai) naar uw online desktop, die de samenvatting van het rapport teruggeeft en uw beslissing lokaal toepast; er wordt niets bewaard in de clouddatabase, op schijf of in logboeken.",
+    "relayInbox": "**Mobiele inbox voor vaste opdrachten (live doorgifte uitsluitend in het geheugen, geen cloudopslag).** Wanneer u vanaf een mobiel apparaat vermeldingen van vaste opdrachten bekijkt of daarop handelt, lopen de verzoeken in het geheugen via onze bestaande cloudbackend voor de invoegtoepassing ([[web.backends]]) naar uw online desktop, die de samenvatting van het rapport teruggeeft en uw beslissing lokaal toepast; er wordt niets bewaard in de clouddatabase, op schijf of in logboeken.",
     "relayAssistants": "**Met assistenten praten en vaste opdrachten bekijken vanaf mobiel (live doorgifte, geen cloudopslag).** Wanneer u op uw telefoon uw assistenten en de status van vaste opdrachten bekijkt, of met een assistent chat, worden wat u zegt, de antwoorden van de assistent, de namen, inhoud, dossiernamen, voortgang en kosten van assistenten en vaste opdrachten, en de naam van het bestand waaraan wordt gewerkt, via onze cloud live doorgegeven tussen uw telefoon en uw computer die op dat moment online is. Het gesprek wordt door uw computer verwerkt en op die computer opgeslagen; de cloud geeft het alleen in het geheugen door en schrijft het niet naar een database, slaat het niet op schijf op en legt de inhoud niet vast. Wanneer uw computer offline is, toont uw telefoon alleen dat deze offline is.",
     "assistantContext": "Het profiel en de herinneringen van een assistent worden alleen op uw computer opgeslagen. Wanneer u met die assistent chat, of wanneer deze een vaste opdracht uitvoert, worden ze als context verstuurd naar het AI-model dat u hebt gekozen."
   },
@@ -2864,13 +2867,13 @@
     "next": "Volgende",
     "moreInSeries": "Meer uit {series}",
     "metaTitle": "Videogidsen",
-    "metaDescription": "Videogidsen van twee minuten over AI WorkDeck, met de echte interface en fictieve zaken: aan de slag, procespraktijk, samenwerken en uitbreidingen.",
+    "metaDescription": "Videogidsen van twee minuten over [[brand]], met de echte interface en fictieve zaken: aan de slag, procespraktijk, samenwerken en uitbreidingen.",
     "eyebrow": "Videogidsen",
     "title": "Twee minuten, één taak.",
     "lead": "Elke aflevering beantwoordt één concrete vraag. De beelden komen uit de echt geïnstalleerde app; alle zaken, personen en bedrijven zijn fictief.",
     "langNote": "De gidsen zijn voorlopig ingesproken en ondertiteld in het Chinees.",
     "promoTitle": "De film",
-    "promoBody": "Wat AI WorkDeck is, in twee minuten.",
+    "promoBody": "Wat [[brand]] is, in twee minuten.",
     "play": "Afspelen",
     "episodeCount": {
       "one": "{count} aflevering",
@@ -2921,8 +2924,8 @@
   "companyEntity": {
     "about": {
       "eyebrow": "Over ons",
-      "title": "Het bedrijf achter AI WorkDeck",
-      "intro": "AI WorkDeck is een opensource AI-werkruimte die wordt beheerd door {company}.",
+      "title": "Het bedrijf achter [[brand]]",
+      "intro": "[[brand]] is een opensource AI-werkruimte die wordt beheerd door {company}.",
       "companyTitle": "Bedrijfsgegevens",
       "labels": {
         "nameEn": "Engelse naam",
@@ -2949,11 +2952,11 @@
     "mobileHostingIntl": "De servers en objectopslag van de internationale dienst bevinden zich in Singapore."
   },
   "contributorsPage": {
-    "metaTitle": "Bijdragers | AI WorkDeck",
-    "metaDescription": "Waardering voor iedereen die AI WorkDeck bouwt met code, Skills en plugins.",
+    "metaTitle": "Bijdragers | [[brand]]",
+    "metaDescription": "Waardering voor iedereen die [[brand]] bouwt met code, Skills en plugins.",
     "eyebrow": "Community · Bijdragers",
     "title": "Elke bijdrage verdient een naam",
-    "intro": "AI WorkDeck wordt gebouwd door maintainers en de community. Maak kennis met codebijdragers en auteurs die op deze site Skills of plugins publiceren.",
+    "intro": "[[brand]] wordt gebouwd door maintainers en de community. Maak kennis met codebijdragers en auteurs die op deze site Skills of plugins publiceren.",
     "codeTitle": "Codebijdragers",
     "codeIntro": "Zodra je pull request in de hoofdrepository is samengevoegd, verschijnt je GitHub-gebruikersnaam hier. De lijst wordt regelmatig bijgewerkt uit de openbare geschiedenis.",
     "mergedContributions": {

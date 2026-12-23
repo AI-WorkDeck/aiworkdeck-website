@@ -200,10 +200,10 @@
     "revokeConfirm": "吊銷後這台裝置會登出，需要重新登入。這不會更換 AI Key。手機和 Office 可能需要約一分鐘生效。如果裝置遺失，請改用重設密碼：所有裝置都會登出，AI Key 也會更換。確定吊銷？",
     "rewardPortion": "其中 {amount} 為分成/贈送",
     "siteNotice": {
-      "summaryCn": "你正在使用中國大陸站（aiworkdeck.com）。這裡的帳號和餘額與國際站（workdeck.ai）互不相通。",
-      "summaryIntl": "你正在使用國際站。這裡的帳號和餘額與中國大陸站（aiworkdeck.com）互不相通。",
+      "summaryCn": "你正在使用中國大陸站（[[web.cn]]）。這裡的帳號和餘額與國際站（[[web.intl]]）互不相通。",
+      "summaryIntl": "你正在使用國際站。這裡的帳號和餘額與中國大陸站（[[web.cn]]）互不相通。",
       "ariaLabel": "站點說明",
-      "detail1": "國際站（workdeck.ai）與美國站（aiworkdeck.us）共用同一套境外帳號與餘額；中國大陸站（aiworkdeck.com）使用獨立的帳號體系與資料庫，兩邊互不相通。",
+      "detail1": "國際站（[[web.intl]]）與美國站（[[web.us]]）共用同一套境外帳號與餘額；中國大陸站（[[web.cn]]）使用獨立的帳號體系與資料庫，兩邊互不相通。",
       "detail2": "桌面端請連接你註冊並充值的那個站點；切換網站語言不會遷移帳號、餘額或本機專案。",
       "detailsToggle": "詳情"
     },
@@ -383,11 +383,12 @@
       "fetchedAt": "更新於 {time}"
     },
     "rechargeProTip": "小提示：目前個人 Pro 首月僅 {intro}（原價 {monthly}/月），即享每 30 天 {monthlyCredits} Credits、3GB 雲空間及不限量剪貼簿，比單純儲值更划算。",
-    "rechargeProTipCta": "改為 ¥9.9 開通個人 Pro →"
+    "rechargeProTipCta": "改為 ¥9.9 開通個人 Pro →",
+    "dangerFactOneSite": "已購的 Skill、外掛與功能無法再取回。"
   },
   "articlesPage": {
     "eyebrow": "文章 · 公眾號",
-    "metaDescription": "AI WorkDeck 在公眾號發布的產品實錄與思考：訴訟、盡職調查等真實場景的桌面端使用紀錄。",
+    "metaDescription": "[[brand]] 在公眾號發布的產品實錄與思考：訴訟、盡職調查等真實場景的桌面端使用紀錄。",
     "readOnWechat": "在公眾號閱讀",
     "sourceNote": "文章發布於我們的微信公眾號。",
     "subtitle": "我們在公眾號寫的產品實錄與思考。",
@@ -456,7 +457,7 @@
       "not_found": "帳戶不存在",
       "password_login_required": "此帳號已設定密碼，請返回密碼登入；忘記密碼請使用重置入口。",
       "password_mismatch": "兩次密碼不一致。",
-      "phone_binding_required": "該帳戶尚未綁定手機號碼，已超過綁定期限。請郵件聯絡 hi@aiworkdeck.com 處理",
+      "phone_binding_required": "該帳戶尚未綁定手機號碼，已超過綁定期限。請郵件聯絡 [[support.main]] 處理",
       "phone_password_required": "請先驗證手機號碼、建立密碼並登入，再驗證原電子郵件。",
       "phone_taken": "該手機號碼已綁定其他帳戶",
       "register_use_email": "請用電子郵件 + 驗證碼建立帳戶",
@@ -539,7 +540,7 @@
     "awardedTo": "授予 {name}",
     "chooseStyle": "選擇樣式",
     "download": "下載證書圖片",
-    "eyebrow": "AI WorkDeck 創作者證書",
+    "eyebrow": "[[brand]] 創作者證書",
     "layoutLabel": "版面",
     "layouts": {
       "bold": "撞色",
@@ -641,7 +642,7 @@
       "articles": "文章",
       "charts": "Skill 排行榜",
       "communityEdition": "社區版",
-      "copyright": "© {year} AI WorkDeck. 保留所有權利。",
+      "copyright": "© {year} [[brand]]. 保留所有權利。",
       "deployment": "本地部署與預算",
       "developerCenter": "開發者中心",
       "ecosystem": "Skill 生態",
@@ -724,7 +725,7 @@
         "suffix": "條 Skill"
       },
       "subtitle": "律師與文件工作者的 AI 一站式工作台",
-      "title": "AI WorkDeck",
+      "title": "[[brand]]",
       "watermark": "萬卷歸一",
       "window": {
         "file": "盡職調查報告_星輝科技.docx",
@@ -733,7 +734,7 @@
     },
     "nav": {
       "videos": "影片教學",
-      "starAria": "在 GitHub 上為 AI WorkDeck 按 Star",
+      "starAria": "在 GitHub 上為 [[brand]] 按 Star",
       "articles": "文章",
       "chatroom": "聊天室",
       "closeNavAria": "關閉導航選單",
@@ -746,7 +747,7 @@
       "explore": "探索",
       "faq": "常見問題",
       "github": "GitHub",
-      "homeAria": "AI WorkDeck 首頁",
+      "homeAria": "[[brand]] 首頁",
       "mainNavAria": "主導航",
       "marketplace": "外掛市集",
       "mobileNavAria": "移動導航",
@@ -778,7 +779,7 @@
         "text": "所有價格為公開標準價，對任何客戶一致。商業授權詳情請見 GitHub 儲存庫 {license}；開源使用遵循 AGPLv3，詳見 {faq}。"
       },
       "founding": {
-        "body": "前 3 家商業授權客戶，首年 5 折，並獲得產品路線圖優先建議權；作為對等條件，允許 AI WorkDeck 在官網與材料中使用貴機構名稱與案例。名額剩餘以本頁公示為準。",
+        "body": "前 3 家商業授權客戶，首年 5 折，並獲得產品路線圖優先建議權；作為對等條件，允許 [[brand]] 在官網與材料中使用貴機構名稱與案例。名額剩餘以本頁公示為準。",
         "cta": "成為創始客戶",
         "mailSubject": "創始客戶計畫",
         "title": "創始客戶計畫"
@@ -797,12 +798,12 @@
       },
       "oem": {
         "cta": "聯絡銷售",
-        "desc": "將 AI WorkDeck 內核嵌入你的產品，服務你的客戶",
+        "desc": "將 [[brand]] 內核嵌入你的產品，服務你的客戶",
         "mailSubject": "OEM 授權諮詢",
         "perk1": "面向法律科技公司與整合商的再分發權利",
         "perk2": "保底年費 + 相關收入分成，結構面談",
         "perk3": "終端客戶無 AGPL 義務",
-        "perk4": "品牌與認證計畫（\"Powered by AI WorkDeck\"）可選",
+        "perk4": "品牌與認證計畫（\"Powered by [[brand]]\"）可選",
         "price": "{price} / 年 起",
         "title": "OEM · 再分發授權"
       },
@@ -842,15 +843,15 @@
       },
       "title": "簡單透明的定價"
     },
-    "productName": "AI WorkDeck",
+    "productName": "[[brand]]",
     "productTagline": "律師的 IDE：卷宗、文書、AI，在同一個視窗。",
     "quotes": {
       "close": "」",
       "open": "「"
     },
     "seo": {
-      "homeDescription": "AI WorkDeck 是開源、本地優先的律師 AI 工作台：帶修訂留痕的文件編輯器、可核驗引用的 AI 起草、Word/WPS 外掛與 技能市集，文件不出本機。",
-      "homeTitle": "AI WorkDeck——律師的 AI 法律文書工作台（Windows / macOS 桌面端）"
+      "homeDescription": "[[brand]] 是開源、本地優先的律師 AI 工作台：帶修訂留痕的文件編輯器、可核驗引用的 AI 起草、Word/WPS 外掛與 技能市集，文件不出本機。",
+      "homeTitle": "[[brand]]——律師的 AI 法律文書工作台（Windows / macOS 桌面端）"
     },
     "skillsSpotlight": {
       "badge": "社區共建 · 桌面端一鍵安裝",
@@ -883,7 +884,7 @@
       },
       "loginCta": "去登入",
       "loginHint": "登入後即可發言。",
-      "metaDescription": "AI WorkDeck 聊天室：全站同一間房，律師與法律科技同好即時聊起草、外掛與 Skill。登入即可發言，訊息只保留最近 500 條。",
+      "metaDescription": "[[brand]] 聊天室：全站同一間房，律師與法律科技同好即時聊起草、外掛與 Skill。登入即可發言，訊息只保留最近 500 條。",
       "placeholder": "說點什麼……",
       "send": "傳送",
       "subtitle": "全站同一間房，聊什麼都行。訊息只保留最近 500 條，說過就隨風。",
@@ -927,7 +928,7 @@
     "githubCta": "GitHub Discussions ↗",
     "heroTitle": "和其他律師聊怎麼用 AI 辦案。",
     "lastActive": "最近活動",
-    "metaDescription": "AI WorkDeck 法律人社區：博客、主題討論與聊天室。",
+    "metaDescription": "[[brand]] 法律人社區：博客、主題討論與聊天室。",
     "newPostCta": "發帖",
     "pageNext": "下一頁",
     "pagePrev": "上一頁",
@@ -1049,8 +1050,8 @@
     "downloadTemplate": "下載模板工程",
     "eyebrow": "外掛開發",
     "goSubmit": "去提交外掛",
-    "intro": "外掛給 AI WorkDeck 增加新的工具，讓 AI 在對話裡能調用你寫的程式碼。下面這份指南從一個能跑通的最小例子開始，到提交上架為止。",
-    "metaDescription": "如何為 AI WorkDeck 開發一個外掛：從最小示例到提交上架。",
+    "intro": "外掛給 [[brand]] 增加新的工具，讓 AI 在對話裡能調用你寫的程式碼。下面這份指南從一個能跑通的最小例子開始，到提交上架為止。",
+    "metaDescription": "如何為 [[brand]] 開發一個外掛：從最小示例到提交上架。",
     "metaTitle": "外掛開發指南",
     "pluginLabel": "外掛",
     "s1Lead": "這兩個東西經常被搞混，選錯會白做很多工作。區別只有一句話：",
@@ -1092,7 +1093,7 @@
     "s2P7": "注意 zip 裡是文件本身，不要多套一層目錄——解壓出來應該直接看到 manifest.json，而不是一個文件夾。",
     "s2Title": "五分鐘跑通第一個外掛",
     "s3P1a": "不用等審核。把 ",
-    "s3P1b": " 整個目錄複製到本機的外掛目錄，重啟 AI WorkDeck 就能看到：",
+    "s3P1b": " 整個目錄複製到本機的外掛目錄，重啟 [[brand]] 就能看到：",
     "s3P2": "在「外掛市集 → 已安裝」裡應該出現你的外掛。啟用後，在對話中提一個會用到你工具的問題，看 AI 是否調用了它。沒調用的話，八成是 @Tool 的描述沒寫清楚使用時機。",
     "s3Title": "提交前先在自己機器上試",
     "s4Rows": [
@@ -1176,7 +1177,7 @@
     "s8P2Strong": "權限在這裡是真的。",
     "s8P3": "錯誤以 rejected Promise 拋出，err.code 是錯誤碼：權限不足 permission_denied，宿主不認得的方法 unknown_method。files.read 文字上限 5 MB（超出時 truncated 為 true），storage 每個外掛總量上限 64 KB。",
     "s8SdkLead": "範本裡的 web/awd-plugin-sdk.js 封裝了這座橋。握手完成前不要呼叫任何方法：",
-    "s8SimLead": "範本還帶一個宿主模擬器 dev/host-simulator.html：它假扮桌面端完成握手、用假資料實現全部方法、逐條列印橋訊息。起個本地靜態服務就能在瀏覽器裡開發除錯，不需要安裝 AI WorkDeck。",
+    "s8SimLead": "範本還帶一個宿主模擬器 dev/host-simulator.html：它假扮桌面端完成握手、用假資料實現全部方法、逐條列印橋訊息。起個本地靜態服務就能在瀏覽器裡開發除錯，不需要安裝 [[brand]]。",
     "s8SimNote": "直接雙擊開啟（file://）多半是空白：瀏覽器不給 file:// 下的 sandbox iframe 載入子頁面。靜態服務也不能改寫 URL——npx serve 預設的 clean URLs 會把 /web/index.html 重新導向到 /web，頁面裡相對引用的 SDK 隨之 404。",
     "s8ThemeLead": "握手的 context 帶 theme（'light'|'dark'）與 themeTokens（一份 --awd-* CSS 變數表）；此後主題切換，宿主還會推送 { type: 'theme', theme, tokens }。SDK 收到即自動掛 data-theme、awd-theme-light/awd-theme-dark class，把 tokens 逐個寫成 CSS 自訂屬性——外掛 CSS 直接用 var(--awd-surface) 這類語意 token 即可跟著主題走，零 JS。需要腳本聯動的場景用 awd.theme.get() 讀目前值、awd.theme.onChange(cb) 訂閱切換。宿主模擬器右上角有「切換到深色／淺色」按鈕，不裝桌面端也能調兩個主題。",
     "s8ThemeTitle": "主題頻道（v2.6）",
@@ -1210,8 +1211,8 @@
     "submit": "提交",
     "submitAnother": "再提一條",
     "submitting": "提交中…",
-    "subtitle": "告訴我們你希望 AI WorkDeck 幫你做什麼",
-    "successBody": "它已進入我們的分診隊列，維護團隊會逐條閱讀。感謝你幫助 AI WorkDeck 變得更好。",
+    "subtitle": "告訴我們你希望 [[brand]] 幫你做什麼",
+    "successBody": "它已進入我們的分診隊列，維護團隊會逐條閱讀。感謝你幫助 [[brand]] 變得更好。",
     "successTitle": "已收到你的需求",
     "title": "提交需求"
   },
@@ -1222,7 +1223,7 @@
         "openSource": "開源 · AGPLv3",
         "title": "律師的 IDE",
         "tagline": "卸下紛擾，回歸專業。",
-        "lead": "程式設計師早就有了自己的 IDE：檔案、編輯、檢索、版本、AI，都在一個視窗裡。AI WorkDeck 把這套基礎設施帶給律師——以案件為單位，答案標明出處，全程留痕。",
+        "lead": "程式設計師早就有了自己的 IDE：檔案、編輯、檢索、版本、AI，都在一個視窗裡。[[brand]] 把這套基礎設施帶給律師——以案件為單位，答案標明出處，全程留痕。",
         "star": "在 GitHub 按 Star",
         "meta": "社群版免費 · Windows / macOS · {count} 種介面語言",
         "watch": "觀看形象影片",
@@ -1230,8 +1231,8 @@
         "zoneCase": "卷宗",
         "zoneDoc": "書狀",
         "zoneAi": "AI",
-        "imageAlt": "AI WorkDeck 實際介面：左側是案件卷宗，中間是正在編輯的起訴狀，右側是 AI 助理（虛構案件示範）",
-        "videoAria": "AI WorkDeck 形象影片",
+        "imageAlt": "[[brand]] 實際介面：左側是案件卷宗，中間是正在編輯的起訴狀，右側是 AI 助理（虛構案件示範）",
+        "videoAria": "[[brand]] 形象影片",
         "videoLoading": "正在載入影片…",
         "videoError": "影片暫時無法播放，可能是網路較慢或連結已過期。",
         "videoRetry": "重試",
@@ -1263,7 +1264,7 @@
           "資料一份份貼進去",
           "答案再一段段複製回來"
         ],
-        "ideTitle": "AI WorkDeck",
+        "ideTitle": "[[brand]]",
         "idePoints": [
           "案件在哪，脈絡就在哪",
           "AI 直接讀卷宗、改書狀",
@@ -1278,7 +1279,7 @@
           {
             "title": "AI 直接改書狀",
             "body": "不用來回複製貼上：AI 讀完卷宗，直接在真實的 Word 檔案裡落筆，每處改動都留下修訂痕跡，由你逐條接受或拒絕；結論標著出處，點一下就能核對原文。",
-            "alt": "AI WorkDeck 工作台：AI 讀完卷宗給出查核結論，旁邊就是正在修改的書狀"
+            "alt": "[[brand]] 工作台：AI 讀完卷宗給出查核結論，旁邊就是正在修改的書狀"
           },
           {
             "title": "現場和辦公室連成一片",
@@ -1357,7 +1358,7 @@
     "eyebrow": "會員體系",
     "footerNote": "充值贈送以 Credits 批次形式入帳，自入帳起 24 個月內有效，不可提現或退款。",
     "generalBenefitNote": "所有等級均可展示等級徽章；等級越高，充值贈送比例越高。",
-    "metaDescription": "AI WorkDeck 會員等級按律師職業階梯設計：充值與使用累積成長值，逐級解鎖更高贈送比例與專屬權益，供律師與法律團隊按需選擇。",
+    "metaDescription": "[[brand]] 會員等級按律師職業階梯設計：充值與使用累積成長值，逐級解鎖更高贈送比例與專屬權益，供律師與法律團隊按需選擇。",
     "metaTitle": "會員等級",
     "subtitle": "充值 1 {unit} = 10 成長值，消費 1 {unit} = 5 成長值；七檔等級，各檔有徽章，充值贈送隨等級提高。",
     "tableTitle": "七檔等級",
@@ -1428,7 +1429,7 @@
     "footNote": "外掛與宿主同進程運行，擁有與應用相同的權限。安裝前請確認來源可信——上方的權限標籤是作者的自述，審核會交叉核對，但不構成運行時限制。",
     "detail": {
       "installTitle": "如何安裝",
-      "installBody": "在 AI WorkDeck 桌面版開啟「外掛市集」，搜尋「{name}」即可安裝。",
+      "installBody": "在 [[brand]] 桌面版開啟「外掛市集」，搜尋「{name}」即可安裝。",
       "permissionsTitle": "權限",
       "chinaOnly": "僅限中國大陸帳號",
       "chineseOnly": "僅中文"
@@ -1436,10 +1437,10 @@
     "guide": "看開發指南",
     "howToDevelop": "如何開發",
     "installsSuffix": "次安裝",
-    "intro": "外掛為 AI WorkDeck 帶來新的工具與界面。與 Skill 不同，外掛包含可執行程式碼，因此每個版本都經過人工審核並由平台簽名，客戶端安裝時驗簽。",
-    "metaDescription": "AI WorkDeck 外掛市集：Word/WPS 載入項、OCR、轉寫、盡職調查等擴展，逐版本人工審核並簽名，律師裝進桌面端即可用於法律實務。",
+    "intro": "外掛為 [[brand]] 帶來新的工具與界面。與 Skill 不同，外掛包含可執行程式碼，因此每個版本都經過人工審核並由平台簽名，客戶端安裝時驗簽。",
+    "metaDescription": "[[brand]] 外掛市集：Word/WPS 載入項、OCR、轉寫、盡職調查等擴展，逐版本人工審核並簽名，律師裝進桌面端即可用於法律實務。",
     "officialIntro": "我們自己開發和維護的外掛。大多數隨桌面版一起發佈、常駐左欄，全部經外掛市集自動更新。第三方外掛能達到的深度與它們相同。",
-    "officialTag": "由 AI WorkDeck 開發並簽署",
+    "officialTag": "由 [[brand]] 開發並簽署",
     "officialTitle": "官方外掛",
     "permissions": {
       "editor": "編輯器",
@@ -1475,7 +1476,7 @@
     "formatIntroStrong": "直接是外掛目錄的內容",
     "formatTitle": "提交包格式",
     "goLogin": "去登入",
-    "intro": "外掛可以為 AI WorkDeck 增加工具與獨立介面。每個版本都會經過人工審核與靜態掃描，通過後由平台簽名分發，桌面端安裝時驗簽。",
+    "intro": "外掛可以為 [[brand]] 增加工具與獨立介面。每個版本都會經過人工審核與靜態掃描，通過後由平台簽名分發，桌面端安裝時驗簽。",
     "loginRequired": "提交外掛需要先登入",
     "mineEmpty": "還沒有提交過外掛",
     "mineTitle": "我的提交",
@@ -1524,15 +1525,16 @@
     "webTitle": "Web 外掛：不寫 Java 也能做介面",
     "attributionNotice": "外掛審核上架後，你的公開顯示名稱與作者主頁將展示在市集作品頁和貢獻者名錄中。",
     "submissionRegionNotice": "國際站只展示已審核外掛，不在本地接收投稿，以避免鏡像覆蓋。請前往國內站提交；兩站帳號獨立，按頁面提示登入。",
+    "submissionNotOffered": "本站只展示已審核的外掛，不接收投稿。",
     "submissionRegionLink": "前往國內站提交"
   },
   "pricingPage": {
     "cardsAria": "訂閱檔位",
     "commercialBrief": {
       "body": "在 AGPL 之外，若你需要閉源交付、專有外掛、SaaS 運營或官方認證標識，請洽談商業授權與 Certified 計劃（部署認證、外掛認證、夥伴計劃等）。",
-      "cta": "郵件諮詢 hi@aiworkdeck.com",
+      "cta": "郵件諮詢 [[support.main]]",
       "disclaimer": "本頁不構成商標或認證授予；Certified / 商標使用以書面協議為準。",
-      "mailSubject": "諮詢 AI WorkDeck 商業授權 / Certified",
+      "mailSubject": "諮詢 [[brand]] 商業授權 / Certified",
       "title": "商業授權與認證"
     },
     "creditsCrossLink": {
@@ -1593,7 +1595,7 @@
     "openSource": {
       "agplCan": "研究、個人使用、按 AGPL-3.0 義務自託管與再分發（含相應源程式碼披露義務）。",
       "agplCanLabel": "可以：",
-      "agplFootnote": "以上為不完全列舉；細節以倉庫 legal/（含 COMMERCIAL-LICENSE）為準；有疑義請郵件 hi@aiworkdeck.com。",
+      "agplFootnote": "以上為不完全列舉；細節以倉庫 legal/（含 COMMERCIAL-LICENSE）為準；有疑義請郵件 [[support.main]]。",
       "agplLegalLink": "查看 COMMERCIAL-LICENSE",
       "agplNeed": "將 WorkDeck 或其衍生作為閉源產品/SaaS 對外提供；在不遵守 AGPL 網路交互披露義務的前提下提供網路服務；開發需保持專有的同進程外掛/二次開發並用於商業閉源交付；需要商標、認證標識或官方「Certified」背書。",
       "agplNeedLabel": "需要商業授權的典型情形：",
@@ -1653,7 +1655,7 @@
     },
     "saasFaq": {
       "agpl": {
-        "a": "AGPL-3.0 允許研究、個人使用與履行開源義務下的自託管/再分發。上文與卡片中的情形為不完全列舉，是否需要商業授權取決於具體部署與分發方式，以倉庫 legal/（含 COMMERCIAL-LICENSE）為準。有疑義請郵件 hi@aiworkdeck.com。",
+        "a": "AGPL-3.0 允許研究、個人使用與履行開源義務下的自託管/再分發。上文與卡片中的情形為不完全列舉，是否需要商業授權取決於具體部署與分發方式，以倉庫 legal/（含 COMMERCIAL-LICENSE）為準。有疑義請郵件 [[support.main]]。",
         "q": "AGPL 與商業授權有何區別？"
       },
       "allowance": {
@@ -1661,11 +1663,11 @@
         "q": "訂閱額度與充值餘額有什麼區別？"
       },
       "refund": {
-        "a": "退款依購買協議辦理。如需退款，請寄信至 hi@aiworkdeck.com。",
+        "a": "退款依購買協議辦理。如需退款，請寄信至 [[support.main]]。",
         "q": "退款政策？"
       },
       "regions": {
-        "a": "中國大陸使用者請使用 aiworkdeck.com，付款和發票皆在大陸站辦理。其他地區使用者可使用 workdeck.ai。兩個網站的產品功能相同。",
+        "a": "中國大陸使用者請使用 [[web.cn]]，付款和發票皆在大陸站辦理。其他地區使用者可使用 [[web.intl]]。兩個網站的產品功能相同。",
         "q": "大陸站與國際站如何選？"
       },
       "seats": {
@@ -1689,10 +1691,10 @@
     "subscriptionCrossLinkLabel": "三檔方案：按需使用 / 個人 Pro / 獨立部署",
     "team": {
       "billingNote": "根據部署規模、資料管理要求與整合範圍約定服務方案。",
-      "consultSubject": "諮詢 AI WorkDeck Team / 企業方案",
+      "consultSubject": "諮詢 [[brand]] Team / 企業方案",
       "ctaPrimary": "預約演示",
       "ctaSecondary": "郵件諮詢",
-      "demoSubject": "預約 AI WorkDeck 律所/企業演示",
+      "demoSubject": "預約 [[brand]] 律所/企業演示",
       "headline": "按需求報價",
       "leadNote": "郵件溝通部署範圍後提供報價。",
       "perk1": "自主選擇部署環境與資料存儲",
@@ -1764,7 +1766,7 @@
       "transparencyLine": "每半年在 GitHub 與官網公佈一次帳目與使用情況"
     },
     "heroSubtitleIntro": "桌面軟體開源免費、檔案在本機。個人 Pro 前 {months} 個月享 {intro}/月體驗價（原價 {standard}/月），含週期 Credits、3GB 雲空間與不限量剪貼簿，一次買 30 天，不自動扣款。",
-    "metaDescriptionIntl": "AI WorkDeck 免費開源。AI 從美元錢包依用量付費，也可自行部署、使用自己的模型。事務所專屬部署另行報價。"
+    "metaDescriptionIntl": "[[brand]] 免費開源。AI 從美元錢包依用量付費，也可自行部署、使用自己的模型。事務所專屬部署另行報價。"
   },
   "purchase": {
     "amountLabel": "金額",
@@ -1787,7 +1789,7 @@
   "quizPage": {
     "bridge": {
       "articles": "產品實錄",
-      "eyebrow": "AI WorkDeck · 法律人的 AI 工作台",
+      "eyebrow": "[[brand]] · 法律人的 AI 工作台",
       "marketplace": "技能市集",
       "start": "開始使用"
     },
@@ -1810,7 +1812,7 @@
     "remain": "還剩 {n} 題",
     "resultEyebrow": "你的法人格是",
     "retake": "重新測一次",
-    "saveCta": "註冊 AI WorkDeck，把結果存到你的個人主頁",
+    "saveCta": "註冊 [[brand]]，把結果存到你的個人主頁",
     "saveCtaBtn": "註冊並保存",
     "savedToProfile": "結果已存到你的個人主頁",
     "shareBtn": "分享 / 保存圖片",
@@ -1840,7 +1842,7 @@
     "certBannerCta": "發布我的 Skill",
     "certBannerDesc": "看看他的作品——你也可以把自己的經驗做成 Skill 發佈。",
     "certBannerQuiz": "順便測測你是哪種法律人",
-    "certBannerTitle": "這份證書來自一位 AI WorkDeck Skill 創作者。",
+    "certBannerTitle": "這份證書來自一位 [[brand]] Skill 創作者。",
     "chartsLink": "榜單",
     "detailEyebrow": "Skill",
     "comments": {
@@ -1870,9 +1872,9 @@
     "copied": "已複製",
     "copyPrompt": "複製 Prompt",
     "ctaBannerDesc": "面向法律與文件密集型工作的 AI 原生工作台，文件不出本機",
-    "ctaBannerTitle": "點擊立刻與{name}一起使用 AI WorkDeck",
+    "ctaBannerTitle": "點擊立刻與{name}一起使用 [[brand]]",
     "detailBack": "返回市集",
-    "detailMetaSuffix": "AI WorkDeck 市集上的法律 AI Skill，律師可一鍵裝入桌面端，在本機文件上直接執行。",
+    "detailMetaSuffix": "[[brand]] 市集上的法律 AI Skill，律師可一鍵裝入桌面端，在本機文件上直接執行。",
     "detailMetaTitle": "{name}——法律 AI Skill",
     "downloads": "次安裝",
     "edit": "編輯",
@@ -1881,11 +1883,11 @@
     "featured": "精選",
     "founderChip": "創始貢獻者 No.{n}",
     "free": "免費",
-    "heroCta": "與 TA 一起使用 AI WorkDeck",
+    "heroCta": "與 TA 一起使用 [[brand]]",
     "installNote": "也可以手動安裝：把 skill.yml 與 prompt.md 放入後端工作目錄 skills/{id}/ 後重掃。",
     "desktopInstallHint": "在桌面端：外掛市集 → 搜尋{name} → 安裝",
     "installSteps": [
-      "打開 AI WorkDeck 桌面端，進入「外掛市集」",
+      "打開 [[brand]] 桌面端，進入「外掛市集」",
       "在搜尋框輸入本 Skill 的名稱",
       "點擊「安裝」，對話中輸入觸發詞即可啟用"
     ],
@@ -1901,7 +1903,7 @@
     "profileEmptyOwnHint": "把在實務裡打磨過的提示詞整理成 Skill，別人就能一鍵裝進自己的工作台。",
     "profileEmptyOwnTitle": "你還沒有公開作品",
     "profileEmptyTitle": "這位貢獻者還沒有公開發佈的 Skill",
-    "profileMetaDescription": "{name} 在 AI WorkDeck 發布的 Skill、外掛與社區貼文。AI WorkDeck 是面向律師與文件工作者的開源法律 AI 工作台。",
+    "profileMetaDescription": "{name} 在 [[brand]] 發布的 Skill、外掛與社區貼文。[[brand]] 是面向律師與文件工作者的開源法律 AI 工作台。",
     "profileMetaTitle": "{name} · 貢獻者",
     "prompt": "Prompt 模板",
     "promptLocked": "這是付費 Skill，購買後可查看完整 Prompt 模板。",
@@ -2007,7 +2009,7 @@
       }
     },
     "eyebrow": "開始使用",
-    "lead": "AI WorkDeck 是裝在你自己電腦上的桌面軟體，文件不出本機。下載安裝後，直接在軟體裡登入即可開始使用——首次登入會自動建立帳戶。",
+    "lead": "[[brand]] 是裝在你自己電腦上的桌面軟體，文件不出本機。下載安裝後，直接在軟體裡登入即可開始使用——首次登入會自動建立帳戶。",
     "mobile": {
       "browseCta": "技能市集",
       "browseHint": "回到電腦之前，可以先逛逛",
@@ -2019,14 +2021,14 @@
       "emailSending": "發送中",
       "emailSent": "已發送，請查收",
       "loggedOutHint": "先驗證手機號碼或電子郵件並建立密碼，再使用同一區域的帳戶登入電腦或手機應用程式。",
-      "readyDesc": "AI WorkDeck 桌面端需要在電腦上安裝。回到電腦打開下面的地址並登入，即可下載。",
+      "readyDesc": "[[brand]] 桌面端需要在電腦上安裝。回到電腦打開下面的地址並登入，即可下載。",
       "readyTitle": "帳戶已就緒",
       "wxButton": "打開小程序",
       "wxDesc": "在小程序中進入註冊頁面，驗證手機號後建立密碼。之後使用手機號和密碼登入，還能拍照、錄音直傳電腦上的專案。",
       "wxFailed": "沒能打開小程序，可在下方驗證身份並建立密碼。",
       "wxOpening": "正在打開小程序",
       "wxOr": "或者在下方驗證身份並建立密碼",
-      "wxTitle": "打開 AI WorkDeck 小程序"
+      "wxTitle": "打開 [[brand]] 小程序"
     },
     "mobileSubtitle": "先在手機上建立帳戶，再回到電腦安裝並開始使用。",
     "progress": "第 {current} 步 / 共 {total} 步",
@@ -2042,7 +2044,7 @@
         "USD": "美元（USD）"
       },
       "currency": "幣種",
-      "desc": "AI WorkDeck 有兩個站，軟體同一套，帳戶體系各自獨立：註冊、Credits 餘額與已購權益都不互通。在哪個站登入，帳戶就建在哪個站，事後無法搬遷。",
+      "desc": "[[brand]] 有兩個站，軟體同一套，帳戶體系各自獨立：註冊、Credits 餘額與已購權益都不互通。在哪個站登入，帳戶就建在哪個站，事後無法搬遷。",
       "domainLoginNote": "兩個國際域名的瀏覽器登入狀態分別保留，切換域名時可能需要再次登入。",
       "editionPrefix": "社區版",
       "intlSiteDesc": "美國以外的國際使用者；美元與銀行卡支付。",
@@ -2061,13 +2063,13 @@
       "regionMainland": "中國大陸站",
       "switch": "前往 {site}",
       "title": "先確認你該用哪個站",
-      "usSiteDesc": "美國使用者；與 workdeck.ai 共用國際帳戶、餘額和購買記錄。",
+      "usSiteDesc": "美國使用者；與 [[web.intl]] 共用國際帳戶、餘額和購買記錄。",
       "whichSiteQuestion": "三個域名，如何選擇？",
       "youAreHere": "你正在這裡"
     },
     "steps": {
       "download": {
-        "addinDesc": "想在 Word / Excel / PowerPoint 裡直接用 AI WorkDeck，裝任務窗格外掛即可：下載安裝器雙擊運行，重啟 Office 後「開始」選項卡會出現「打開 AI WorkDeck」。用 WPS Office 的話不用下載安裝器——打開「WPS 一鍵安裝頁」點「安裝」，重啟 WPS 即可（支持文字/表格/演示，Windows 與 Linux 版 WPS）。預設連官方雲，手機號碼或電子郵件登入就能用；也可在外掛設定裡改連本機桌面端或律所伺服器。",
+        "addinDesc": "想在 Word / Excel / PowerPoint 裡直接用 [[brand]]，裝任務窗格外掛即可：下載安裝器雙擊運行，重啟 Office 後「開始」選項卡會出現「打開 [[brand]]」。用 WPS Office 的話不用下載安裝器——打開「WPS 一鍵安裝頁」點「安裝」，重啟 WPS 即可（支持文字/表格/演示，Windows 與 Linux 版 WPS）。預設連官方雲，手機號碼或電子郵件登入就能用；也可在外掛設定裡改連本機桌面端或律所伺服器。",
         "addinMac": "macOS 安裝器（.dmg）",
         "addinNote": "macOS 安裝器已由 Apple 公證，系統詢問「訪問其他 App 的資料」時請點「允許」；Windows 安裝器出現 SmartScreen 提示時選「仍要運行」；WPS 安裝頁需要本機已裝 WPS，瀏覽器詢問是否打開 WPS Office 時請允許。",
         "addinTitle": "Office / WPS 外掛（選裝）",
@@ -2095,8 +2097,8 @@
       "login": {
         "accountLink": "前往帳戶頁",
         "button": "登入",
-        "descEmail": "安裝完成後開啟 AI WorkDeck，第一個畫面就是登入頁。用電子郵件和密碼登入；第一次使用，點「還沒有密碼？設定密碼」，驗證電子郵件後設定密碼即可。",
-        "descPhone": "安裝完成後開啟 AI WorkDeck，第一個畫面就是登入頁。用手機號碼和密碼登入；第一次使用，點「還沒有密碼？設定密碼」，驗證手機號碼後設定密碼即可。",
+        "descEmail": "安裝完成後開啟 [[brand]]，第一個畫面就是登入頁。用電子郵件和密碼登入；第一次使用，點「還沒有密碼？設定密碼」，驗證電子郵件後設定密碼即可。",
+        "descPhone": "安裝完成後開啟 [[brand]]，第一個畫面就是登入頁。用手機號碼和密碼登入；第一次使用，點「還沒有密碼？設定密碼」，驗證手機號碼後設定密碼即可。",
         "emailPlaceholder": "電子郵件地址",
         "mockSubtitle": "面向法律工作者的 AI 工作台",
         "note": "登入後 Credits 餘額、已購內容與 Skill 自動同步。同一帳戶最多同時連接 3 臺裝置，可在官網帳戶頁查看或斷開。",
@@ -2104,7 +2106,7 @@
         "title": "打開桌面端，登入"
       }
     },
-    "title": "兩步，把 AI WorkDeck 用起來"
+    "title": "兩步，把 [[brand]] 用起來"
   },
   "submitPage": {
     "advanced": {
@@ -2116,7 +2118,7 @@
       "billingOnHouse": "本輪消耗 {amount}，餘額不足，此次由平台承擔",
       "cancel": "取消",
       "consent": "我瞭解這段說明會發送至境外的 OpenRouter, Inc.（美國）用於生成草稿，並同意此次傳輸。",
-      "consentMainland": "我瞭解這段說明會經 AI WorkDeck 中國伺服器傳送至阿里雲百煉北京接入點，再由所選模型的實際供應商處理，用於生成草稿；處理地區取決於所選模型的部署說明，部分模型可能在中國境外處理。我同意此次傳輸。",
+      "consentMainland": "我瞭解這段說明會經 [[brand]] 中國伺服器傳送至阿里雲百煉北京接入點，再由所選模型的實際供應商處理，用於生成草稿；處理地區取決於所選模型的部署說明，部分模型可能在中國境外處理。我同意此次傳輸。",
       "consentLink": "隱私政策·個人資料出境",
       "deepHint": "深度思考模型更慢但更周全，請耐心等待",
       "done": "草稿已填入下方表單，請檢查並按需修改後發佈。",
@@ -2300,7 +2302,7 @@
     "networkError": "網路錯誤",
     "openCheckout": "打開收銀臺 · 銀行卡支付",
     "orderAmountPrefix": "訂單金額：",
-    "orderDescription": "支持 AI WorkDeck",
+    "orderDescription": "支持 [[brand]]",
     "orderUnavailable": "未找到這筆捐贈。請檢查返回連結，或回到發起支付的裝置查看。",
     "payError": "支付遇到問題",
     "paySuccess": "支付成功！",
@@ -2315,7 +2317,7 @@
     "submit": "立即支持",
     "thanks": "感謝您的支持，我們會繼續努力！",
     "timeout": "支付超時，請重新發起支付",
-    "title": "支持 AI WorkDeck",
+    "title": "支持 [[brand]]",
     "titleSuccess": "感謝您的支持！",
     "waitingPayment": "等待支付確認"
   },
@@ -2347,7 +2349,7 @@
       "users": "註冊使用者",
       "usersNote": "國內站與國際站帳號合計。"
     },
-    "metaDescription": "AI WorkDeck 每半年公佈一次帳目與使用情況：收入、支付通道費、第三方服務成本、發起人前期墊付開銷與捐贈去向，憑證原件一並公開，官網與 GitHub 同步發佈。",
+    "metaDescription": "[[brand]] 每半年公佈一次帳目與使用情況：收入、支付通道費、第三方服務成本、發起人前期墊付開銷與捐贈去向，憑證原件一並公開，官網與 GitHub 同步發佈。",
     "reports": {
       "channels": {
         "appstore": "App Store 內購",
@@ -2439,7 +2441,7 @@
       "title": "大版本更新（完整安裝包）"
     },
     "mechanicsTitle": "更新機制說明",
-    "metaDescription": "AI WorkDeck 桌面端版本與更新說明：每一版為法律起草、外掛與載入項帶來的改動，以及小版本應用內補丁、大版本全量安裝包的更新方式。",
+    "metaDescription": "[[brand]] 桌面端版本與更新說明：每一版為法律起草、外掛與載入項帶來的改動，以及小版本應用內補丁、大版本全量安裝包的更新方式。",
     "minor": {
       "body": "軟體在後台自動下載僅包含變化部分的補丁（通常不足 10MB），完成後提示「重啟後生效」。補丁經數字簽名與哈希校驗，來源可信、內容完整；更新失敗會自動回退到上一版本，不影響正常使用。也可在軟體的「設定 - 軟體更新」中手動檢查。",
       "title": "小版本更新（應用內補丁）"
@@ -2451,7 +2453,7 @@
     "releasesHint": "每個版本的具體變更請見",
     "releasesLink": "發佈記錄",
     "scheme": {
-      "body": "AI WorkDeck 的版本號形如 0.X.Y：第二位 X 是大版本，第三位 Y 是小版本。兩類版本的更新方式不同。",
+      "body": "[[brand]] 的版本號形如 0.X.Y：第二位 X 是大版本，第三位 Y 是小版本。兩類版本的更新方式不同。",
       "majorHint": "X 變化 = 大版本（如 0.11 升 0.12）：需從官網下載完整安裝包覆蓋安裝。",
       "minorHint": "Y 變化 = 小版本（如 0.11.1 升 0.11.2）：應用內自動完成，無需重新下載安裝包。",
       "title": "版本號規則"
@@ -2461,7 +2463,7 @@
     "release0870": {
       "headline": "營運主體與法律資訊統一更新",
       "items": [
-        "AI WorkDeck 的營運與著作權主體統一為北京公富信息技术有限公司。",
+        "[[brand]] 的營運與著作權主體統一為北京公富信息技术有限公司。",
         "桌面版、官網及 Office/WPS 外掛中的關於、著作權和法律資訊統一採用同一主體。",
         "本次透過新版完整安裝套件更新，安裝後可在關於頁面查看更新後的主體資訊。"
       ]
@@ -2526,7 +2528,7 @@
     "release0950": {
       "headline": "Word 檔案存回後在 Word 中保持原樣、全新綠色配色、AI 回覆更清楚",
       "items": [
-        "Word 檔案保持原樣：在 AI WorkDeck 中儲存的 Word 檔案，再用 Word 開啟時與原來一致。首次儲存後字級、間距和字型不再變化，檔案的「限制編輯」設定和密碼原樣保留。沒有自帶字型設定的中文 Word 檔案，依中文版 Windows Word 的樣子顯示；在沒有宋體的電腦上，使用宋體、黑體或微軟雅黑的中文文件，頁數不再比 Word 多出許多。",
+        "Word 檔案保持原樣：在 [[brand]] 中儲存的 Word 檔案，再用 Word 開啟時與原來一致。首次儲存後字級、間距和字型不再變化，檔案的「限制編輯」設定和密碼原樣保留。沒有自帶字型設定的中文 Word 檔案，依中文版 Windows Word 的樣子顯示；在沒有宋體的電腦上，使用宋體、黑體或微軟雅黑的中文文件，頁數不再比 Word 多出許多。",
         "Word 編輯：在「最終稿」檢視中復原跨多個段落的刪除或貼上，不再損壞文件或使編輯器停止回應。選取多個表格儲存格後輸入、貼上或刪除，所有選取的儲存格都會清空，新內容放進第一個儲存格，與 Word 一致。修改無法生效時，無論是你還是 AI 做的修改，都會給出一則清楚的提示。開啟 Word 文件時不再短暫出現灰色邊框。",
         "PowerPoint：新增投影片後，「上移本頁」和「移至末頁」第一次點按就生效。新投影片使用正規的「標題及內容」版面配置，標題在內文上方，字級與範本一致；版面配置名稱依介面語言顯示。",
         "AI：回覆只講結果，不再敘述內部步驟；收尾說明使用你提問時的語言。只有儲存確實完成後，AI 才會說文件已儲存。如果 AI 服務在回答之前出錯，重新啟動應用程式後聊天裡仍保留出錯原因。使用自己的 OpenRouter 金鑰時，一次連線中斷不再讓文件分析、標籤或標題半途而止。",
@@ -2541,10 +2543,10 @@
         "已知問題：在註解所涵蓋文字的邊緣刪除後再復原，註解可能不再涵蓋原來的文字；註解內容不會遺失，將在下一個引擎版本修正。",
         "已知問題：文件中被加註的文字暫時沒有底色標示，註解卡片照常顯示；將在下一個引擎版本加入。",
         "已知問題：深色模式下，Word 尺規、Excel 欄列標題和捲軸暫時仍是舊的暖棕色，將隨下一個引擎版本換成新配色。",
-        "已知問題：設定了「限制編輯」的 Word 文件（唯讀、只允許註解、只允許修訂、只允許填寫表單），在 AI WorkDeck 中開啟後仍可直接編輯，不會提示；儲存後限制本身照原樣保留。處理這類檔案，請先另存一份副本，或在 Word 中修改。將在後續版本修正。",
+        "已知問題：設定了「限制編輯」的 Word 文件（唯讀、只允許註解、只允許修訂、只允許填寫表單），在 [[brand]] 中開啟後仍可直接編輯，不會提示；儲存後限制本身照原樣保留。處理這類檔案，請先另存一份副本，或在 Word 中修改。將在後續版本修正。",
         "已知問題：介面語言為英文時，AI 在聊天裡寫的收尾說明偶爾會是中文（多見於起草中文文書時）；文件內容不受影響。將在 0.96.0 修正。",
         "已知問題：在裝有宋體的 Windows 電腦上，部分沒有自帶樣式的 Word 檔案顯示的頁數可能比 Word 多；文字和格式本身不變。將在後續版本核對修正。",
-        "已知問題：為保護本機資料，本機後台現在只接受 AI WorkDeck 本身、已授權的 Office/WPS 外掛和 MCP 連線的請求；其他本機工具（例如直接對本機位址執行 git clone）會被拒絕。將在後續版本提供說明與授權方式。",
+        "已知問題：為保護本機資料，本機後台現在只接受 [[brand]] 本身、已授權的 Office/WPS 外掛和 MCP 連線的請求；其他本機工具（例如直接對本機位址執行 git clone）會被拒絕。將在後續版本提供說明與授權方式。",
         "已知問題：在「批註框中顯示修訂」檢視中，刪除一段跨段落且含其他審閱人修訂的選取範圍後再復原，可能損壞文件；這類編輯請在「正文內顯示修訂」檢視中進行。",
         "0.95.0 Windows 版：我們在一台 Windows 11 電腦上對安裝版做了人工測試，包括從 0.94.4 更新、編輯 Word、Excel、PowerPoint 和 PDF 檔案、中文顯示；自動化建置和升級檢查均已通過。Word 和 WPS 外掛在 Word 與 WPS 中的面板未測試。"
       ]
@@ -2594,7 +2596,7 @@
         "批次簽字頁：讓 AI 用一份範本為每位簽署人、每份檔案產生簽字頁，例如 10 位股東 × 10 份檔案，一次產生 100 張；自然人、公司、合夥企業各用對應的落款。可以合成一個檔案（每張另起一頁），也可以每張單獨成檔；有資訊缺漏或檔名不合規時，整批不產生，並逐條列出原因。",
         "錄音與會議：在專案的會議錄音面板開啟「錄音自動轉寫並產生筆錄」後，手機傳回的現場錄音和在電腦上結束的錄音會自動轉寫，並整理成「訪談筆錄-標題.docx」存入錄音資料夾；開啟前會說明費用（平台轉寫按錄音時長扣 Credits，產生筆錄消耗 AI 額度），未完成時在訊息中心提醒。騰訊會議開啟自動同步後，面板關閉時也會在背景歸檔會議紀要，智慧紀要裡的待辦自動建為專案事項。需要「語音」外掛 1.0.10 和「騰訊會議」外掛 1.1.5。",
         "工作記錄預設開啟：開啟檔案和網頁的時長按專案自動記錄，月底可直接匯入工時，記錄只儲存在本機。第一次進入專案時會提示一次如何關閉：點頂欄的「工作記錄」按鈕（視窗較窄時在「⋯」選單裡）。之前主動關閉過的，升級後保持關閉。",
-        "其他改進：斷網時交稿，案卷頁各處都會說明連網後自動交稿，連網後自動交出；律所自建的案件庫接收大檔案和錄音，不再要求開通 AI WorkDeck 雲端備份；專案群組助手可以讀取群組裡每個人都有權檢視的案卷檔案，並在回覆末尾列出讀了哪些（伺服器完成更新後生效）；已登入時模型選單不再提示登入，載入失敗時提供「重試」；檢查更新遇到網路故障，幾分鐘內自動重試；非中文介面的外掛市集顯示技能和外掛的英文名稱，目前版本裝不了的外掛新版本會提示先更新應用程式；Windows 和 Mac 上本機服務啟動更快。"
+        "其他改進：斷網時交稿，案卷頁各處都會說明連網後自動交稿，連網後自動交出；律所自建的案件庫接收大檔案和錄音，不再要求開通 [[brand]] 雲端備份；專案群組助手可以讀取群組裡每個人都有權檢視的案卷檔案，並在回覆末尾列出讀了哪些（伺服器完成更新後生效）；已登入時模型選單不再提示登入，載入失敗時提供「重試」；檢查更新遇到網路故障，幾分鐘內自動重試；非中文介面的外掛市集顯示技能和外掛的英文名稱，目前版本裝不了的外掛新版本會提示先更新應用程式；Windows 和 Mac 上本機服務啟動更快。"
       ]
     },
     "release0910": {
@@ -2616,7 +2618,7 @@
         "開啟應用程式約半秒就會出現含進度列的啟動畫面，進度依這臺電腦上次啟動所花的時間估算，不必再面對空白畫面等待本機服務啟動。",
         "大段改寫的長篇契約進行版本比對，速度快了約 10 倍：4,000 段的文件改寫一半，原本約需 15 秒，現在約 1.3 秒，結果與先前完全相同。",
         "繁體中文介面改用臺灣用語，例如登入、帳戶、外掛、專案、文件、契約、儲存，官方外掛也一併更新。",
-        "國際站（workdeck.ai）的登入與設定不再出現中國大陸個人資料出境的單獨同意，僅以電子郵件註冊的網站也不再要求填寫手機號碼；中國大陸站臺維持不變。"
+        "國際站（[[web.intl]]）的登入與設定不再出現中國大陸個人資料出境的單獨同意，僅以電子郵件註冊的網站也不再要求填寫手機號碼；中國大陸站臺維持不變。"
       ]
     },
     "release0890": {
@@ -2633,7 +2635,7 @@
         "設定頁新增貢獻者名錄入口，公開展示應用、Skill 與外掛貢獻者。",
         "改進外掛網路連線和快捷操作回覆的可靠性。",
         "開啟含 iCloud 未下載檔案的巢狀資料夾時，不再因版本初始化而卡住；檔案下載到本機後會自動建立初始版本。",
-        "可跨專案使用的外掛程式，現在能在您目前開啟的專案中，透過 AI WorkDeck 內建的編輯器開啟並編輯 Word 檔案。",
+        "可跨專案使用的外掛程式，現在能在您目前開啟的專案中，透過 [[brand]] 內建的編輯器開啟並編輯 Word 檔案。",
         "GLM-5.2 與 Kimi K3.1 Pro 的標示價格，現已與服務供應商目前的費率一致。"
       ]
     }
@@ -2642,11 +2644,11 @@
     "backToHome": "回到首頁",
     "captionDefault": "桌面端實拍 · 點擊放大",
     "captionOverview": "桌面端實拍 · 點擊放大",
-    "captureAlt": "AI WorkDeck 真實左側面板：{label}",
-    "closeCta": "開始使用 AI WorkDeck",
+    "captureAlt": "[[brand]] 真實左側面板：{label}",
+    "closeCta": "開始使用 [[brand]]",
     "closeLead": "把資料、編輯和 AI，放回同一張工作台。",
     "eyebrow": "產品 · 左側功能",
-    "metaDescription": "通過真實客戶端截圖，瞭解 AI WorkDeck 的資源管理器、專案概覽、搜尋、文件脫敏、外掛、Skill、剪貼板與收藏夾。",
+    "metaDescription": "通過真實客戶端截圖，瞭解 [[brand]] 的資源管理器、專案概覽、搜尋、文件脫敏、外掛、Skill、剪貼板與收藏夾。",
     "metaTitle": "左側工具與專案工作區",
     "navAria": "左側功能",
     "navNote": "每張圖片都來自真實客戶端。",
@@ -2754,6 +2756,7 @@
     "networkError": "此網站暫時無法連線，請檢查網路後重試。",
     "retry": "重試連線",
     "loginHint": "輸入目前登入入口的管理密碼，登入後可切換中國大陸站與國際站。",
+    "loginHintOneSite": "輸入管理密碼。",
     "priceRange": "價格須介於 0.01 至 1999 {unit}之間",
     "giftRange": "面額須介於 0.01 至 10000 {unit}之間",
     "conversion": "AI 額度換算公式：美元額度 = {currency}金額 / 匯率 / 毛利乘數，小數點後保留 2 位並向下取整。",
@@ -2798,8 +2801,8 @@
   },
   "mobileAssistantPrivacy": {
     "security": "網路傳輸使用 HTTPS，正式環境存取限於必要人員。沒有系統能保證絕對安全；發生影響個人資訊的安全事件時，我們依適用法律處理和通知。",
-    "mobileTitle": "AI WorkDeck 行動端隱私政策",
-    "mobileIntro": "本政策說明 {operator} 如何處理 AI WorkDeck iOS、Android、鴻蒙使用者端及微信小程式的帳戶、現場採集、專案檔案、雲端傳輸和可選 AI 功能中的個人資訊。檔案會按你選擇的專案傳輸；桌面端本機儲存的說明不代表手機檔案不會上傳。",
+    "mobileTitle": "[[brand]] 行動端隱私政策",
+    "mobileIntro": "本政策說明 {operator} 如何處理 [[brand]] iOS、Android、鴻蒙使用者端及微信小程式的帳戶、現場採集、專案檔案、雲端傳輸和可選 AI 功能中的個人資訊。檔案會按你選擇的專案傳輸；桌面端本機儲存的說明不代表手機檔案不會上傳。",
     "platformDifferences": "下文裝置權限與本機歸檔的具體說明以 Android 為對象。iOS 和鴻蒙也可將獲準讀取的採集座標儲存在本機歸檔記錄中；上傳表單不另傳座標或歸檔清單，但上傳原媒體可能包含檔案本身的位置中繼資料。微信小程式不呼叫定位介面。系統相簿副本在 iOS 預設開啟，在鴻蒙和微信小程式預設關閉，可依各端設定選擇。iOS 背景錄音使用系統音訊能力及即時動態，不等同於 Android 的持續通知。各端個人行事曆與提醒不讀寫系統行事曆。",
     "androidPermissionsTitle": "三、Android 裝置權限與背景活動",
     "androidRecordsLabel": "Android 本機歸檔記錄",
@@ -2812,7 +2815,7 @@
     "processing": "個人助理需有效訂閱、雲端備份授權及另行同意。你的提問、必要對話紀錄、已授權專案摘要和必要原文會經雲端傳送至 {provider} 及實際推論服務商產生回答；需要檢索時，必要查詢內容會傳送至企查查或北大法寶。",
     "retention": "摘要、問題、回答和來源關聯儲存在你的雲端帳戶。關閉個人助理會刪除摘要及助理對話，不刪除原始檔案；新增對話不會刪除舊紀錄。你也可透過本頁的帳戶與資料刪除管道提出刪除請求。",
     "report": "內容檢舉由你主動填寫，用於支援處理，並儲存必要帳戶、平台、對話識別及處理紀錄。啟用自動分類時，必要說明可能交由已設定的 AI 服務處理。此檢舉入口不會自動附帶完整聊天、專案檔案或執行日誌。",
-    "relayInbox": "**手機查看與處理交辦回報（即時轉發，不落庫）。** 你在手機端查看待處理交辦或點擊接受、忽略時，請求經既有的外掛雲後端（addin.aiworkdeck.com / addin.workdeck.ai）向你當前在線的桌面端即時轉發；桌面端返回回報摘要（標題、做了什麼、需要你決定什麼、助理說明、草稿檔名、費用與時間）並本地執行你的決定，雲端僅在記憶體中中轉，不寫入資料庫、不存磁碟、不記正文日誌；桌面端離線時僅提示未在線。",
+    "relayInbox": "**手機查看與處理交辦回報（即時轉發，不落庫）。** 你在手機端查看待處理交辦或點擊接受、忽略時，請求經既有的外掛雲後端（[[web.backends]]）向你當前在線的桌面端即時轉發；桌面端返回回報摘要（標題、做了什麼、需要你決定什麼、助理說明、草稿檔名、費用與時間）並本地執行你的決定，雲端僅在記憶體中中轉，不寫入資料庫、不存磁碟、不記正文日誌；桌面端離線時僅提示未在線。",
     "relayAssistants": "**手機與助理對話、查看交辦（即時轉發，不落庫）。** 你在手機端查看助理列表與交辦狀態，或與某個助理對話時，你發的話、助理的回答，以及助理與交辦的名稱、內容、所屬案件名稱、進展、花費和正在處理的檔名，經我們的雲端在你的手機與你當前在線的電腦之間即時轉發；對話由電腦處理並保存在電腦本機，雲端只在記憶體中中轉，不寫入資料庫、不存磁碟、不記錄內容；電腦不在線時手機上只提示未在線。",
     "assistantContext": "助理的設定與記憶只保存在你的電腦上；與該助理對話或它執行交辦時，會作為上下文發給你選用的 AI 模型。"
   },
@@ -2828,13 +2831,13 @@
     "next": "下一集",
     "moreInSeries": "{series}的其他集",
     "metaTitle": "影片教學",
-    "metaDescription": "AI WorkDeck 操作影片：每集約兩分鐘，真實介面、虛構案件，涵蓋入門、訴訟實戰、團隊協作與擴充功能。",
+    "metaDescription": "[[brand]] 操作影片：每集約兩分鐘，真實介面、虛構案件，涵蓋入門、訴訟實戰、團隊協作與擴充功能。",
     "eyebrow": "影片教學",
     "title": "兩分鐘，學會一件事。",
     "lead": "每集講清楚一個具體問題。畫面來自實際安裝版本，案件、人物、公司均為虛構。",
     "langNote": "教學目前為中文配音與字幕。",
     "promoTitle": "形象影片",
-    "promoBody": "兩分鐘看懂 AI WorkDeck 是什麼。",
+    "promoBody": "兩分鐘看懂 [[brand]] 是什麼。",
     "play": "播放",
     "episodeCount": "{count} 集",
     "series": {
@@ -2882,8 +2885,8 @@
   "companyEntity": {
     "about": {
       "eyebrow": "關於我們",
-      "title": "AI WorkDeck 的營運主體",
-      "intro": "AI WorkDeck 是由{company}營運的開源 AI 工作台。",
+      "title": "[[brand]] 的營運主體",
+      "intro": "[[brand]] 是由{company}營運的開源 AI 工作台。",
       "companyTitle": "主體資料",
       "labels": {
         "nameEn": "英文名稱",
@@ -2910,11 +2913,11 @@
     "mobileHostingIntl": "國際區伺服器和物件儲存位於新加坡。"
   },
   "contributorsPage": {
-    "metaTitle": "貢獻者｜AI WorkDeck",
-    "metaDescription": "感謝透過程式碼、Skill 和外掛建設 AI WorkDeck 的每一位貢獻者。",
+    "metaTitle": "貢獻者｜[[brand]]",
+    "metaDescription": "感謝透過程式碼、Skill 和外掛建設 [[brand]] 的每一位貢獻者。",
     "eyebrow": "社群 · 貢獻者",
     "title": "讓每一份貢獻被看見",
-    "intro": "AI WorkDeck 由維護者與社群共同建設。這裡列出已有合併程式碼貢獻的 GitHub 使用者，以及在本站發佈 Skill 或外掛的作者。",
+    "intro": "[[brand]] 由維護者與社群共同建設。這裡列出已有合併程式碼貢獻的 GitHub 使用者，以及在本站發佈 Skill 或外掛的作者。",
     "codeTitle": "程式碼貢獻者",
     "codeIntro": "當你的 Pull Request 合併進主倉後，你的 GitHub 使用者名稱會出現在這裡。名單定期從公開貢獻記錄更新。",
     "mergedContributions": "{count} 次程式碼貢獻",

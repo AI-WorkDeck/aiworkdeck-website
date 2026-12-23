@@ -3,7 +3,7 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import type { Dictionary } from '@/get-dictionary';
 import { LOCALE_META, type Locale } from '@/i18n-config';
-import { SITE_ID, siteConfigOf, type SiteId } from '@/lib/site-config';
+import { SITE_ID, siteConfigOf, type SiteId, siteConfig } from '@/lib/site-config';
 import { BqtAdmin } from './BqtAdmin';
 import { CircleAdmin } from './CircleAdmin';
 
@@ -68,13 +68,15 @@ export function AdminWorkspace({ initialTab, initialCircleSite, sitesOnly = fals
         : tab === 'circle'
             ? copy.circleNotice.replace('{site}', copy[site])
             : copy.notice.replace('{site}', copy[site]).replace('{currency}', client.config.currency);
+    const oneSite = !siteConfig.otherSite;
+    const tabs = sitesOnly ? (['cn', 'intl'] as const) : ADMIN_TABS;
     return <>
         <section className="mb-8 rounded-xl border border-neutral-gray-light bg-white/80 p-4" aria-label={copy.manage}>
             <div className="flex flex-wrap gap-2" role="tablist" aria-label={copy.choose}>
-                {(sitesOnly ? (['cn', 'intl'] as const) : ADMIN_TABS).map(id => <button key={id} type="button" role="tab" aria-selected={tab === id}
+                {tabs.filter(id => !oneSite || id === SITE_ID || id === 'circle').map(id => <button key={id} type="button" role="tab" aria-selected={tab === id}
                     className={TAB_CLASS(tab === id)} onClick={() => select(id)}>{copy[id]}</button>)}
             </div>
-            {tab === 'circle' && (
+            {tab === 'circle' && !oneSite && (
                 <div className="mt-3 flex flex-wrap items-center gap-2" role="radiogroup" aria-label={copy.circleSite}>
                     <span className="text-xs font-medium tracking-[0.14em] uppercase text-neutral-gray-medium me-1">{copy.circleSite}</span>
                     {(['cn', 'intl'] as const).map(id => <button key={id} type="button" role="radio" aria-checked={circleSite === id}
@@ -82,7 +84,7 @@ export function AdminWorkspace({ initialTab, initialCircleSite, sitesOnly = fals
                         onClick={() => selectCircleSite(id)}>{copy[id]}</button>)}
                 </div>
             )}
-            <p className="mt-3 text-sm text-neutral-gray-medium">{notice}</p>
+            {(!oneSite || tab === SITE_ID) && <p className="mt-3 text-sm text-neutral-gray-medium">{notice}</p>}
         </section>
         <AdminSite.Provider key={`${tab}:${site}`} value={client}>
             {tab === 'bqt' ? <BqtAdmin onNeedLogin={goLogin} /> : tab === 'circle' ? <CircleAdmin onNeedLogin={goLogin} /> : children}

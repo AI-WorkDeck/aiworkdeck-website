@@ -6,6 +6,7 @@ import { getExchangeRateInfo } from '../ai-config';
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { LIMITS, PRICE_CAP, WEB_MODEL, WebError, messagesFor, validateAgentCall, type AgentToolCall, type WebInput, type WebPrice } from './contract';
 import { AGENT_LIMITS, AGENT_TOOLS } from '../../web-workbench/src/agent-contract.js';
+import { brandHeaderName } from '@/lib/brand';
 const API = 'https://openrouter.ai/api/v1';
 /** Dependency injection exists only for isolated tests; never selected by request/env URL. */
 export interface ProviderHooks { onId(id: string): void; onDelta(text: string): void }
@@ -33,7 +34,7 @@ export async function streamCompletion(apiKey: string, input: WebInput, hooks: P
   const domestic=platformProvider()==='bailian';
   const model=domestic?(await platformModels(fetcher,true)).find(m=>m.id===WEB_MODEL):undefined;
   if(domestic&&(!model||model.priceTiers.some(t=>t.input>PRICE_CAP.prompt*exchangeRate||t.output>PRICE_CAP.completion*exchangeRate)))throw new ProviderRejected(400);
-  let response = await fetcher(`${domestic?bailianConfig().baseUrl:API}/chat/completions`, { method:'POST',headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json','X-OpenRouter-Title':'AI WorkDeck Web'},
+  let response = await fetcher(`${domestic?bailianConfig().baseUrl:API}/chat/completions`, { method:'POST',headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json','X-OpenRouter-Title':`${brandHeaderName} Web`},
     signal:AbortSignal.timeout(LIMITS.timeoutMs), body:JSON.stringify({model:WEB_MODEL,messages:messagesFor(input),max_tokens:maxTokens,temperature:0.3,stream:true,stream_options:{include_usage:true},...(domestic?{enable_thinking:false}:{provider:{max_price:PRICE_CAP,allow_fallbacks:true,require_parameters:true,data_collection:'deny'}}),...(input.mode==='rewrite'?{response_format:{type:'json_object'}}:{}),...(input.mode==='agent'?{tools:AGENT_TOOLS,tool_choice:input.agentStep===3?'none':'auto'}:{})}) });
   // Only definitive request rejection is known to be unbilled. 5xx/408/connection loss are uncertain.
   if ([400,401,402,403,404,413,422,429].includes(response.status)) { await response.body?.cancel(); throw new ProviderRejected(response.status); }

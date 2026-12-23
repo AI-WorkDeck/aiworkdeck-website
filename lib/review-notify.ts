@@ -19,6 +19,7 @@
 import { siteConfig } from './site-config';
 import { sendNotifyMail } from './mail-notify';
 import { findUserById } from './users';
+import { brandName } from '@/lib/brand';
 
 export type ReviewKind = 'plugin' | 'pack';
 export type ReviewAction = 'approve' | 'reject' | 'revoke';
@@ -62,7 +63,7 @@ function submitUrl(lang: 'zh' | 'en'): string {
 
 function subjectOf(n: ReviewNotice): string {
     const label = n.version === '*' ? n.id : `${n.id} ${n.version}`;
-    return `[AI WorkDeck] ${label} 审核结果 / review result`;
+    return `[${brandName('en')}] ${label} 审核结果 / review result`;
 }
 
 function bodyOf(n: ReviewNotice): string {

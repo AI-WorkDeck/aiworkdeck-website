@@ -24,10 +24,17 @@ export function brandText(text: string, lang: string): string {
   return text.includes('[[') ? text.replace(TOKEN, (_, key: string) => tokenValue(key, lang)) : text;
 }
 
-/** The same for every string in nested objects and arrays. In a map by language ({ zh, en, ... }) each entry uses its own. */
+/** A text that names a site the brand does not have would read "the international site ()". */
+const namesMissingSite = (text: string): boolean =>
+  [...text.matchAll(/\[\[(web\.(?:cn|intl|us))\]\]/g)].some(([, key]) => !tokenValue(key, 'en'));
+
+/**
+ * The same for every string in nested objects and arrays. In a map by language ({ zh, en, ... }) each entry uses its
+ * own; a list entry that names a missing site is left out.
+ */
 export function brandTexts<T>(value: T, lang: string): T {
   if (typeof value === 'string') return brandText(value, lang) as T;
-  if (Array.isArray(value)) return value.map(v => brandTexts(v, lang)) as T;
+  if (Array.isArray(value)) return value.filter(v => !(typeof v === 'string' && namesMissingSite(v))).map(v => brandTexts(v, lang)) as T;
   if (value !== null && typeof value === 'object') {
     const languages = 'zh' in value && 'en' in value ? own : {};
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, brandTexts(v, k in languages ? k : lang)])) as T;

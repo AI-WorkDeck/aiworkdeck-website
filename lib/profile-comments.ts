@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import { findUserById, isDeletedUser } from './users';
 import { sendNotifyMail } from './mail-notify';
 import { siteConfig } from './site-config';
+import { brandName } from '@/lib/brand';
 
 /**
  * 作者主页评论系统（dev-board#306）。Reddit 式多层级：一条评论可回复另一条评论
@@ -174,8 +175,8 @@ function notifyComment(comment: ProfileComment, parent: ProfileComment | undefin
 
         const isOwnerNotice = userId === comment.profileUserId;
         const subject = isOwnerNotice
-            ? '[AI WorkDeck] 你的主页有新评论 / New comment on your profile'
-            : '[AI WorkDeck] 有人回复了你的评论 / Someone replied to your comment';
+            ? `[${brandName('zh')}] 你的主页有新评论 / New comment on your profile`
+            : `[${brandName('zh')}] 有人回复了你的评论 / Someone replied to your comment`;
         const text =
             `${isOwnerNotice ? '你的主页收到一条新评论' : '你的评论收到一条新回复'}：\n${comment.content}\n\n` +
             `查看：${profileUrl(username)}\n\n---\n\n` +

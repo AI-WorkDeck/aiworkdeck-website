@@ -18,6 +18,7 @@ import { siteConfig } from '@/lib/site-config';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { organizationJsonLd, webSiteJsonLd } from '@/lib/structured-data';
 import { getGithubStars } from '@/lib/github-stars';
+import { brandName } from '@/lib/brand';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-interface' });
 // 首页「纸与墨」展示字体（官网升级/01-诊断与方案.md）：西文 Instrument Serif，
@@ -37,10 +38,10 @@ export async function generateMetadata({
   return {
     // 裸品牌名做 title 是零区分度的（"workdeck" 已被西班牙 Workdeck Solutions SL
     // 等实体占据）。default 换成带品类词的首页标题，template 让子页自报的短标题
-    // 统一挂上品牌后缀——各页因此**不再自己拼 " · AI WorkDeck"**，拼了就是双重后缀。
+    // 统一挂上品牌后缀——各页因此**不再自己拼品牌后缀**，拼了就是双重后缀。
     title: {
       default: seo.homeTitle,
-      template: '%s · AI WorkDeck',
+      template: `%s · ${brandName(resolvedLang)}`,
     },
     // productTagline 是产品口号（还留给各处 UI 用），不是给搜索引擎的自述：
     // 它一个品类词都没有。这里改用 seo.homeDescription。
@@ -53,7 +54,7 @@ export async function generateMetadata({
     // 留空让 Next 按各页自己解析出的 title / description 回填。
     openGraph: {
       type: 'website',
-      siteName: 'AI WorkDeck',
+      siteName: brandName(resolvedLang),
       locale: LOCALE_META[resolvedLang].ogLocale,
       images: ['/og.png'],
     },
@@ -125,7 +126,7 @@ export default async function RootLayout({
   return (
     <html lang={meta.bcp47} dir={meta.dir} className="scroll-smooth">
       <body className={`site-shell ${inter.className} ${inter.variable} ${displaySerif.variable} ${displaySerifCjk.variable}`}>
-        {/* 实体锚点：全站每页都发，告诉搜索引擎与 AI「AI WorkDeck 是谁、官网是哪个」。
+        {/* 实体锚点：全站每页都发，告诉搜索引擎与 AI「我们是谁、官网是哪个」。
             页面级的 SoftwareApplication / Skill 节点由各页自己补。 */}
         <JsonLd data={organizationJsonLd()} />
         <JsonLd data={webSiteJsonLd(lang)} />

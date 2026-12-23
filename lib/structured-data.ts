@@ -1,5 +1,5 @@
 import { LOCALE_META, type Locale } from '@/i18n-config';
-import { brand, REPO_URL } from '@/lib/brand';
+import { brand, REPO_URL, brandName } from '@/lib/brand';
 import { siteConfig } from '@/lib/site-config';
 
 /**
@@ -27,7 +27,7 @@ export function organizationJsonLd(): Record<string, unknown> {
         '@context': 'https://schema.org',
         '@type': 'Organization',
         '@id': ORG_ID,
-        name: 'AI WorkDeck',
+        name: brandName('en'),
         url: siteConfig.origin,
         logo: `${siteConfig.origin}/icon.png`,
         // 实体消歧的关键：裸品牌词 "workdeck" 被多家同名公司占据，
@@ -41,7 +41,7 @@ export function webSiteJsonLd(lang: Locale): Record<string, unknown> {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
         '@id': SITE_ID_URL,
-        name: 'AI WorkDeck',
+        name: brandName('en'),
         url: `${siteConfig.origin}/${lang}`,
         inLanguage: LOCALE_META[lang].bcp47,
         publisher: { '@id': ORG_ID },
@@ -91,7 +91,7 @@ export function skillJsonLd(
         softwareVersion: opts.version,
         applicationCategory: 'BusinessApplication',
         applicationSubCategory: 'Legal AI Skill',
-        applicationSuite: 'AI WorkDeck',
+        applicationSuite: brandName('en'),
         operatingSystem: 'Windows, macOS',
         url: `${siteConfig.origin}/${lang}/skills/${opts.id}`,
         isPartOf: { '@id': SITE_ID_URL },

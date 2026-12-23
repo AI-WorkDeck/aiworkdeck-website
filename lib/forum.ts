@@ -5,6 +5,7 @@ import { findUserById, isDeletedUser } from './users';
 import { deletedDisplayName } from './account-deletion';
 import { siteConfig } from './site-config';
 import { sendNotifyMail } from './mail-notify';
+import { brandName } from '@/lib/brand';
 
 /**
  * 社区论坛数据层（dev-board#310/#316）。
@@ -416,8 +417,8 @@ function notifyPostComment(post: ForumPost, comment: ForumComment, parent: Forum
 
         const isAuthorNotice = userId === post.authorUserId;
         const subject = isAuthorNotice
-            ? '[AI WorkDeck] 你的帖子有新评论 / New comment on your post'
-            : '[AI WorkDeck] 有人回复了你的评论 / Someone replied to your comment';
+            ? `[${brandName('zh')}] 你的帖子有新评论 / New comment on your post`
+            : `[${brandName('zh')}] 有人回复了你的评论 / Someone replied to your comment`;
         const text =
             `${isAuthorNotice ? `你的帖子「${post.title}」收到一条新评论` : '你的评论收到一条新回复'}：\n${comment.content}\n\n` +
             `查看：${url}\n\n---\n\n` +

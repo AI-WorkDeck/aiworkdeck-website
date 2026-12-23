@@ -50,6 +50,8 @@ import {
     TR,
     type Tone,
 } from './ui';
+import { brandName } from '@/lib/brand';
+import { siteConfig } from '@/lib/site-config';
 
 /** 管理后台为维护者专用，不走 i18n 词典，界面固定中文。 */
 
@@ -734,7 +736,7 @@ export function AdminPanel({ bailianManaged }: { bailianManaged: string }) {
                         维护者登录
                     </h1>
                     <p className="text-sm leading-relaxed text-neutral-gray-medium mt-2 mb-6">
-                        {copy.loginHint}
+                        {siteConfig.otherSite ? copy.loginHint : copy.loginHintOneSite}
                     </p>
                     <form onSubmit={handleLogin} className="flex flex-col gap-3">
                         <Input
@@ -771,7 +773,7 @@ export function AdminPanel({ bailianManaged }: { bailianManaged: string }) {
             {/* 页头 */}
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <Eyebrow>AI WorkDeck Console</Eyebrow>
+                    <Eyebrow>{brandName('en')} Console</Eyebrow>
                     <h1 className="font-display text-4xl font-semibold text-neutral-dark-bg mt-3">站点后台</h1>
                     <p className="text-neutral-gray-medium mt-2">内容运营 · 商业化结算 · AI 与定价配置</p>
                 </div>

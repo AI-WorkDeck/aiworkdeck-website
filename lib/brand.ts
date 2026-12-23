@@ -43,6 +43,7 @@ export interface Brand {
   contact: { supportEmail: string };
   sites: { default: 'cn' | 'intl'; cn?: BrandSite; intl?: BrandSite };
   ids: {
+    dataDirName: string;
     desktop: { artifactBaseName: string };
     android?: { applicationIdIntl?: string; applicationIdCn?: string };
     miniprogram?: { appId?: string };
@@ -68,3 +69,6 @@ export const RELEASES_REPO: string | undefined = brand.releasesRepo;
 
 /** The product name in a language. */
 export const brandName = (lang: string): string => brand.names[lang] ?? brand.name.full;
+
+/** The product name for HTTP headers, which take ASCII only. */
+export const brandHeaderName = /^[\x20-\x7e]+$/.test(brand.name.full) ? brand.name.full : brand.name.ascii;

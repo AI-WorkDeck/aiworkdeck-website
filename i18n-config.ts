@@ -1,41 +1,47 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { brand } from '@/lib/brand';
 import { siteConfig } from '@/lib/site-config';
 
 export type BaseLocale = 'zh' | 'en';
 
+/** 20 supported website URL locale slugs (dev-board#1477 cross-surface contract). */
+const ALL_LOCALES = [
+    'zh',
+    'zh-hant',
+    'en',
+    'ja',
+    'ko',
+    'th',
+    'ms',
+    'id',
+    'vi',
+    'fr',
+    'de',
+    'es',
+    'pt',
+    'it',
+    'ru',
+    'el',
+    'tr',
+    'nl',
+    'hi',
+    'ar',
+] as const;
+
+export type Locale = (typeof ALL_LOCALES)[number];
+
+const offered: readonly Locale[] = ALL_LOCALES.filter(l => brand.locales.includes(l));
+
 /**
- * 20 supported website URL locale slugs (dev-board#1477 cross-surface contract).
- * `defaultLocale` follows the deployment site (`zh` on CN, `en` on INTL).
+ * `locales` are the languages the brand offers (features.locales; the default brand offers all 20).
+ * `defaultLocale` follows the deployment site (`zh` on CN, `en` on INTL) if the brand has that language.
  */
 export const i18n = {
-    defaultLocale: siteConfig.defaultLocale,
-    locales: [
-        'zh',
-        'zh-hant',
-        'en',
-        'ja',
-        'ko',
-        'th',
-        'ms',
-        'id',
-        'vi',
-        'fr',
-        'de',
-        'es',
-        'pt',
-        'it',
-        'ru',
-        'el',
-        'tr',
-        'nl',
-        'hi',
-        'ar',
-    ],
+    defaultLocale: offered.includes(siteConfig.defaultLocale) ? siteConfig.defaultLocale : offered.includes('zh') ? 'zh' : 'en',
+    locales: offered,
 } as const;
-
-export type Locale = (typeof i18n)['locales'][number];
 
 export interface LocaleMeta {
     nativeName: string;
@@ -372,6 +378,11 @@ export function pickLocale<T>(
     );
 }
 
+/** The first of these languages that the brand offers. */
+function offeredOr(...wanted: Locale[]): Locale | null {
+    return wanted.find(isLocale) ?? null;
+}
+
 /**
  * Normalizes a language tag (URL slug, BCP-47 tag, or Accept-Language token) to a supported `Locale`,
  * or `null` if unmatched.
@@ -400,19 +411,19 @@ export function matchLanguageTagToLocale(input: unknown): Locale | null {
         clean.startsWith('zh-hk-') ||
         clean.startsWith('zh-mo-')
     ) {
-        return 'zh-hant';
+        return offeredOr('zh-hant', 'zh');
     }
 
     if (clean === 'zh' || clean.startsWith('zh-')) {
-        return 'zh';
+        return offeredOr('zh', 'zh-hant');
     }
 
     if (clean === 'pt' || clean.startsWith('pt-')) {
-        return 'pt';
+        return offeredOr('pt');
     }
 
     if (clean === 'in' || clean.startsWith('in-')) {
-        return 'id';
+        return offeredOr('id');
     }
 
     const primary = clean.split('-')[0];
@@ -537,7 +548,8 @@ export function matchCountryToLocale(countryCode: unknown): Locale | null {
     if (typeof countryCode !== 'string') return null;
     const code = countryCode.trim().toUpperCase();
     if (!/^[A-Z]{2}$/.test(code) || code === 'XX' || code === 'T1') return null;
-    return COUNTRY_TO_LOCALE[code] ?? null;
+    const locale = COUNTRY_TO_LOCALE[code];
+    return isLocale(locale) ? locale : null;
 }
 
 /**

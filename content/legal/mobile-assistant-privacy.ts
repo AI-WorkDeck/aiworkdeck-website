@@ -19,8 +19,9 @@ import d16 from '@/dictionaries/ar.json';
 import d17 from '@/dictionaries/el.json';
 import d18 from '@/dictionaries/tr.json';
 import d19 from '@/dictionaries/th.json';
+import { brandTexts } from '@/lib/brand-text';
 
-export const mobileAssistantPrivacy = {
+export const mobileAssistantPrivacy = brandTexts({
   'zh': d0.mobileAssistantPrivacy,
   'zh-hant': d1.mobileAssistantPrivacy,
   'en': d2.mobileAssistantPrivacy,
@@ -41,4 +42,4 @@ export const mobileAssistantPrivacy = {
   'el': d17.mobileAssistantPrivacy,
   'tr': d18.mobileAssistantPrivacy,
   'th': d19.mobileAssistantPrivacy,
-} satisfies Record<Locale, typeof d2.mobileAssistantPrivacy>;
+} satisfies Record<Locale, typeof d2.mobileAssistantPrivacy>, 'en');

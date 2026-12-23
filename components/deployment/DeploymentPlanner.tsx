@@ -8,6 +8,7 @@ import { DEFAULT_CONFIG, estimateDeployment, type DeploymentConfig } from '@/lib
 import type { Locale } from '@/i18n-config';
 import { budgetLabels, modelChecks, modelNames, options, personnel, pick, plannerCopy, requirements, type Copy } from './content';
 import styles from './deployment.module.css';
+import { brandName } from '@/lib/brand';
 
 const money = (value: number) => `¥${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
 const resources = ['4 vCPU / 8 GB', '8 vCPU / 16 GB', '16 vCPU / 32 GB'];
@@ -79,7 +80,7 @@ export function DeploymentPlanner({ lang }: { lang: Locale }) {
     function exportChecklist() {
         const lineText = (lines: typeof budget.lines) => lines.map(l => `- ${copy(budgetLabels[l.key])}: ${amount(l.amount)} ${period(l.period)}`).join('\n');
         const report = [
-            `# AI WorkDeck · ${copy(plannerCopy.reportTitle)}`,
+            `# ${brandName(lang)} · ${copy(plannerCopy.reportTitle)}`,
             `${copy(plannerCopy.reportRevision)}: 2026-10-13`,
             copy(plannerCopy.reportDisclaimer),
             `## ${copy(plannerCopy.reportConfig)}`,

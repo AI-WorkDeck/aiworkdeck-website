@@ -137,7 +137,7 @@ await check('Gongfu floor: 300.01 no alert, 300.00 alert, unknown balance no ale
     assert.equal(view('aliyun-gongfu').alerting, true);
     assert.equal(view('aliyun').alerting, false, 'no floor on the other account');
     await maybeSendCostAlert(listCostAccounts(NOW), NOW);
-    assert.match(mails[0].text, /公富[^\n]*余额 ¥300\.00，已到底线 ¥300\.00/);
+    assert.match(mails[0].text, /公富[^\n]*余额 ¥300\.00，已到底线 ¥300\.00/); // brand-ok: test of the default brand
 });
 
 await check('throttle: same account stays quiet for 72 h, a newly alerting account gets through', async () => {

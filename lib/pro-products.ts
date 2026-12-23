@@ -3,6 +3,7 @@ import { PRO_INTRO_MONTHS, SAAS_PRICE_CENTS_USD, SAAS_PRICE_FEN, SITE_PRO_PRICE_
 import type { Order } from './orders';
 import { provisionSubscriptionPeriods } from './subscription';
 import { termsOf } from './order-terms';
+import { brandName } from '@/lib/brand';
 
 /**
  * 个人 Pro 商品（微信 Native 一次性购买，非自动续费）。
@@ -46,8 +47,8 @@ export const PRO_PRODUCTS: readonly ProProduct[] = [
   {
     skuId: 'pro_monthly_intro',
     plan: 'monthly',
-    name: 'AI WorkDeck 个人 Pro（首 3 个月特惠）',
-    nameEn: 'AI WorkDeck Pro (first 3 months intro)',
+    name: `${brandName('zh')} 个人 Pro（首 3 个月特惠）`,
+    nameEn: `${brandName('en')} Pro (first 3 months intro)`,
     priceCents: SAAS_PRICE_FEN.proIntroMonthly,
     priceCentsUsd: SAAS_PRICE_CENTS_USD.proIntroMonthly,
     days: 30,
@@ -55,8 +56,8 @@ export const PRO_PRODUCTS: readonly ProProduct[] = [
   {
     skuId: 'pro_monthly',
     plan: 'monthly',
-    name: 'AI WorkDeck 个人 Pro（月付）',
-    nameEn: 'AI WorkDeck Pro (monthly)',
+    name: `${brandName('zh')} 个人 Pro（月付）`,
+    nameEn: `${brandName('en')} Pro (monthly)`,
     priceCents: SAAS_PRICE_FEN.proMonthly,
     priceCentsUsd: SAAS_PRICE_CENTS_USD.proMonthly,
     days: 30,
@@ -64,8 +65,8 @@ export const PRO_PRODUCTS: readonly ProProduct[] = [
   {
     skuId: 'pro_yearly',
     plan: 'yearly',
-    name: 'AI WorkDeck 个人 Pro（年付）',
-    nameEn: 'AI WorkDeck Pro (yearly)',
+    name: `${brandName('zh')} 个人 Pro（年付）`,
+    nameEn: `${brandName('en')} Pro (yearly)`,
     priceCents: SAAS_PRICE_FEN.proYearly,
     days: 365,
   },
@@ -79,8 +80,8 @@ export const PRO_PRODUCTS: readonly ProProduct[] = [
 export const PRO_TEST_PRODUCT: ProProduct = {
   skuId: 'pro_test',
   plan: 'monthly',
-  name: 'AI WorkDeck 个人 Pro（支付测试，1 天）',
-  nameEn: 'AI WorkDeck Pro (payment test, 1 day)',
+  name: `${brandName('zh')} 个人 Pro（支付测试，1 天）`,
+  nameEn: `${brandName('en')} Pro (payment test, 1 day)`,
   priceCents: 1,
   days: 1,
 };

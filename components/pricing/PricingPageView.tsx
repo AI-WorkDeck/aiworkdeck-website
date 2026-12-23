@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { PRO_INTRO_MONTHS, SITE_SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
-import { SITE_ID } from '@/lib/site-config';
+import { SITE_ID, siteConfig, US_SITE_ORIGIN } from '@/lib/site-config';
 import { ArrowUpRight } from 'lucide-react';
 import { Locale } from '@/i18n-config';
 import { PageHero } from '@/components/layout/PageHero';
@@ -48,7 +48,7 @@ export function PricingPageView({
         ...(isIntl ? [] : [{ id: 'seats', q: t.saasFaq.seats.q, a: t.saasFaq.seats.a }]),
         { id: 'agpl', q: t.saasFaq.agpl.q, a: t.saasFaq.agpl.a, legalPending: true },
         { id: 'refund', q: t.saasFaq.refund.q, a: t.saasFaq.refund.a, legalPending: true },
-        { id: 'regions', q: t.saasFaq.regions.q, a: t.saasFaq.regions.a },
+        ...(siteConfig.otherSite && US_SITE_ORIGIN ? [{ id: 'regions', q: t.saasFaq.regions.q, a: t.saasFaq.regions.a }] : []),
     ];
 
     return (
