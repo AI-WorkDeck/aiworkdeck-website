@@ -29,6 +29,7 @@ export {
 import {
   CODE_TTL_MS, RESEND_COOLDOWN_MS, MAX_ATTEMPTS, MAX_PER_PHONE_PER_DAY, DAY_WINDOW_MS,
 } from './sms-constants';
+import { brand, SUPPORT_EMAIL } from '@/lib/brand';
 
 const ENDPOINT = 'https://dysmsapi.aliyuncs.com/';
 const API_VERSION = '2017-05-25';
@@ -106,8 +107,8 @@ interface SmsConfig {
 function smsConfig(): SmsConfig | null {
   const accessKeyId = process.env.AWD_SMS_ACCESS_KEY_ID || '';
   const accessKeySecret = process.env.AWD_SMS_ACCESS_KEY_SECRET || '';
-  const signName = process.env.AWD_SMS_SIGN_NAME || '';
-  const templateCode = process.env.AWD_SMS_TEMPLATE_CODE || '';
+  const signName = process.env.AWD_SMS_SIGN_NAME || brand.sms?.signName || '';
+  const templateCode = process.env.AWD_SMS_TEMPLATE_CODE || brand.sms?.templateCode || '';
   if (!accessKeyId || !accessKeySecret || !signName || !templateCode) return null;
   return { accessKeyId, accessKeySecret, signName, templateCode };
 }
@@ -228,8 +229,8 @@ function checkSendAllowed(scene: string, phone: string, now: number, lang: Local
     throw new SmsError(
       pickLangText(
         lang,
-        '该号码今日获取验证码次数已达上限，请明天再试或邮件联系 hi@aiworkdeck.com',
-        'Daily verification code limit reached for this number. Please try again tomorrow or email hi@aiworkdeck.com'
+        `该号码今日获取验证码次数已达上限，请明天再试或邮件联系 ${SUPPORT_EMAIL}`,
+        `Daily verification code limit reached for this number. Please try again tomorrow or email ${SUPPORT_EMAIL}`
       )
     );
   }

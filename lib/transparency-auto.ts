@@ -13,6 +13,7 @@ import {
     type RevenueLine,
     type TransparencyReportData,
 } from '@/lib/transparency';
+import { RELEASES_REPO } from '@/lib/brand';
 
 /**
  * 账目公开的自动取数（dev-board#611 / #612）。
@@ -143,7 +144,7 @@ function countInstalls(from: string, to: string, nowMs: number): { total: number
 // 安装包下载量（GitHub Releases）
 // ---------------------------------------------------------------------------
 
-const RELEASES_API = 'https://api.github.com/repos/AI-WorkDeck/aiworkdeck/releases';
+const RELEASES_API = `https://api.github.com/repos/${RELEASES_REPO}/releases`;
 const INSTALLER_EXT = ['.dmg', '.exe', '.zip', '.appimage', '.msi', '.pkg'];
 
 /**
@@ -154,6 +155,7 @@ const INSTALLER_EXT = ['.dmg', '.exe', '.zip', '.appimage', '.msi', '.pkg'];
  * 这里挂一小时 revalidate；拉不到回 null，宁可不显示也不猜。
  */
 async function fetchDownloadCount(): Promise<number | null> {
+    if (!RELEASES_REPO) return null;
     try {
         let total = 0;
         // 最多翻 10 页（1000 个 release），够用到下个十年

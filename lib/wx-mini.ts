@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { brand } from './brand';
 import { SITE_ID } from './site-config';
 
 /**
@@ -13,7 +14,7 @@ import { SITE_ID } from './site-config';
  */
 
 /** 拍照/录音伴侣小程序（微信公众平台，企业认证主体）。appid 是公开标识，非密。 */
-export const WX_MINI_APPID = 'wx67b9a7d0449be0b4';
+export const WX_MINI_APPID = brand.ids.miniprogram?.appId ?? '';
 
 /** 小程序引流落地页（伴生仓 miniprogram/pages/start/start）。 */
 export const WX_MINI_START_PAGE = 'pages/start/start';

@@ -36,6 +36,10 @@ function hashPassword(password) {
   return `${salt}:${hash}`;
 }
 
+// The brand's mainland domain (lib/site-config.ts siteDomain); app/api/admin/overview leaves these accounts out by it.
+const { sites } = JSON.parse(fs.readFileSync(path.join(root, 'lib', 'brand.generated.json'), 'utf-8'));
+const domain = new URL((sites.cn?.enabled ? sites.cn : sites.intl).web.origin).host.replace(/^www\./, '');
+
 const profiles = readJson(path.join(seedDir, 'profiles.json'), []);
 const seedSkills = readJson(path.join(seedDir, 'skills.json'), []);
 
@@ -50,7 +54,7 @@ for (const p of profiles) {
   users.push({
     id: crypto.randomUUID(),
     username: p.username,
-    email: `${p.username}@seed.aiworkdeck.com`,
+    email: `${p.username}@seed.${domain}`,
     passwordHash: hashPassword(crypto.randomBytes(24).toString('hex')),
     displayName: p.displayName,
     bio: p.bio,

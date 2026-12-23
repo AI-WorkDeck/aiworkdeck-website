@@ -2,10 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'server-only';
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import type { Locale } from '@/i18n-config';
 import { i18n, isLocale } from '@/i18n-config';
+import { brandTexts } from '@/lib/brand-text';
 
 const baseDictionaries = {
     en: () => import('@/dictionaries/en.json').then((module) => module.default),
@@ -62,40 +61,28 @@ export function deepMergeDictionary<T>(base: T, override: unknown): T {
     return (typeof override === typeof base ? override : base) as T;
 }
 
-async function loadLocaleOverride(locale: Locale): Promise<Record<string, unknown> | null> {
-    const filePath = path.join(process.cwd(), 'dictionaries', `${locale}.json`);
-    try {
-        const raw = await fs.readFile(filePath, 'utf8');
-        const parsed = JSON.parse(raw);
-        return isPlainObject(parsed) ? parsed : null;
-    } catch {
-        return null;
-    }
+async function build(locale: Locale): Promise<Dictionary> {
+    if (locale === 'en') return brandTexts(await baseDictionaries.en(), 'en');
+    if (locale === 'zh') return brandTexts(await baseDictionaries.zh(), 'zh') as unknown as Dictionary;
+    const base = await getDictionary(locale === 'zh-hant' ? 'zh' : 'en');
+    // import() puts every dictionary into the build output. Reading the files from the checkout would let a running
+    // server show the texts of a newer commit with older code while a deployment is under way.
+    const override: { default: unknown } = await import(`./dictionaries/${locale}.json`);
+    return deepMergeDictionary(base, brandTexts(override.default, locale));
 }
 
+/** Dictionaries cannot change while the server runs, so each is built once, when its language is first asked for. */
+const built = new Map<Locale, Promise<Dictionary>>();
+
 /**
- * Loads the dictionary for any of the 20 supported locales.
- * - `zh` and `en` load their canonical JSON bundles directly.
- * - `zh-hant` deep-merges `dictionaries/zh-hant.json` (when present) over `zh.json`.
- * - All other locales deep-merge `dictionaries/<slug>.json` (when present) over `en.json`.
+ * Loads the dictionary for any of the 20 supported locales, with the brand's names filled in.
+ * - `zh-hant` deep-merges `dictionaries/zh-hant.json` over `zh.json`.
+ * - All other locales deep-merge `dictionaries/<slug>.json` over `en.json`.
  * - Unknown locale strings fall back to `i18n.defaultLocale`.
  */
-export const getDictionary = async (locale: Locale): Promise<Dictionary> => {
+export const getDictionary = (locale: Locale): Promise<Dictionary> => {
     const resolved: Locale = isLocale(locale) ? locale : i18n.defaultLocale;
-    if (resolved === 'en') {
-        return baseDictionaries.en();
-    }
-    if (resolved === 'zh') {
-        return baseDictionaries.zh() as unknown as Promise<Dictionary>;
-    }
-
-    const base =
-        resolved === 'zh-hant'
-            ? ((await baseDictionaries.zh()) as unknown as Dictionary)
-            : await baseDictionaries.en();
-    const override = await loadLocaleOverride(resolved);
-    if (!override) {
-        return base;
-    }
-    return deepMergeDictionary(base, override);
+    let dictionary = built.get(resolved);
+    if (!dictionary) built.set(resolved, (dictionary = build(resolved)));
+    return dictionary;
 };

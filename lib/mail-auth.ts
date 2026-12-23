@@ -33,6 +33,7 @@ import {
   MAIL_CODE_TTL_MS, MAIL_RESEND_COOLDOWN_MS, MAIL_MAX_ATTEMPTS,
   MAIL_MAX_PER_ADDRESS_PER_DAY, MAIL_DAY_WINDOW_MS,
 } from './mail-constants';
+import { SUPPORT_EMAIL } from '@/lib/brand';
 
 const ENDPOINT = 'https://api.resend.com/emails';
 
@@ -182,7 +183,7 @@ function checkSendAllowed(scene: string, email: string, now: number): void {
     .prepare('SELECT COUNT(*) AS n FROM mail_send_log WHERE scene = ? AND email = ? AND sentAt > ?')
     .get(scene, email, now - MAIL_DAY_WINDOW_MS) as { n: number };
   if (dayCount.n >= MAIL_MAX_PER_ADDRESS_PER_DAY) {
-    throw new MailError('Daily code limit reached for this address, please try tomorrow or email hi@aiworkdeck.com');
+    throw new MailError(`Daily code limit reached for this address, please try tomorrow or email ${SUPPORT_EMAIL}`);
   }
 }
 

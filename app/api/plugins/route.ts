@@ -5,7 +5,7 @@ import { getDeveloper } from '@/lib/developers';
 import { withTransaction } from '@/lib/db';
 import { listPlugins, submitPlugin, LIMITS, MAX_PLUGIN_PRICE_CENTS, type SubmitError } from '@/lib/plugins-store';
 import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
-import { SITE_ID } from '@/lib/site-config';
+import { SITE_ID, mailLinkOrigin } from '@/lib/site-config';
 
 export const dynamic = 'force-dynamic';
 // 插件包最大 20MB，默认 body 上限不够
@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
   if (SITE_ID !== 'cn') {
     return NextResponse.json({
       error: 'submission_region_unavailable',
-      message: pickLangText(lang, '请前往国内站 www.aiworkdeck.com 提交插件。国际站只镜像已审核插件，不接收本地投稿。', 'Submit plugins through www.aiworkdeck.com. The international site mirrors reviewed plugins and does not accept local submissions.'),
+      message: pickLangText(lang, `请前往国内站 ${new URL(mailLinkOrigin('cn')).host} 提交插件。国际站只镜像已审核插件，不接收本地投稿。`, `Submit plugins through ${new URL(mailLinkOrigin('cn')).host}. The international site mirrors reviewed plugins and does not accept local submissions.`),
     }, { status: 409 });
   }
   let buffer: Buffer;

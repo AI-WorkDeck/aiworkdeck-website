@@ -25,6 +25,7 @@ import { getDb } from './db';
 import type { Locale } from '@/i18n-config';
 import { siteConfig } from './site-config';
 import { pickLangText } from './api-locale';
+import { SUPPORT_EMAIL } from '@/lib/brand';
 
 /** 单 IP 在短窗口内最多发几条。正常用户改个号重试也就两三条。 */
 export const MAX_PER_IP_PER_WINDOW = 5;
@@ -91,8 +92,8 @@ export function assertCodeSendAllowed(
     throw new CodeSendBlocked(
       pickLangText(
         lang,
-        '验证码服务繁忙，请稍后再试或邮件联系 hi@aiworkdeck.com',
-        'Verification codes are temporarily unavailable, please try again later or email hi@aiworkdeck.com'
+        `验证码服务繁忙，请稍后再试或邮件联系 ${SUPPORT_EMAIL}`,
+        `Verification codes are temporarily unavailable, please try again later or email ${SUPPORT_EMAIL}`
       )
     );
   }
@@ -112,8 +113,8 @@ export function assertCodeSendAllowed(
     throw new CodeSendBlocked(
       pickLangText(
         lang,
-        '当前网络今日获取验证码次数已达上限，请明天再试或邮件联系 hi@aiworkdeck.com',
-        'Daily verification code limit reached for this network, please try tomorrow or email hi@aiworkdeck.com'
+        `当前网络今日获取验证码次数已达上限，请明天再试或邮件联系 ${SUPPORT_EMAIL}`,
+        `Daily verification code limit reached for this network, please try tomorrow or email ${SUPPORT_EMAIL}`
       )
     );
   }

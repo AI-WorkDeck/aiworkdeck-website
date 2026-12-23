@@ -12,9 +12,9 @@ import { generateApiKey, revokeApiKey } from '@/lib/api-keys';
 import { getActiveKeyRow } from '@/lib/openrouter-keys';
 import { syncAiQuota } from '@/lib/ai-quota';
 import { getKey } from '@/lib/openrouter-mgmt';
-import { SITE_ID } from '@/lib/site-config';
+import { SITE_ID, siteDomain } from '@/lib/site-config';
 
-export const REVIEW_IDENTITY = 'app@aiworkdeck.com';
+export const REVIEW_IDENTITY = `app@${siteDomain('cn')}`;
 const DAY = 86400000;
 const GRANTED = 'complimentary_review_granted';
 const REVOKING = 'complimentary_review_revoking';

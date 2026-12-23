@@ -6,7 +6,7 @@ import { listSkills } from '@/lib/skills-store';
 import { findUserById, type User } from '@/lib/users';
 import { getAiConfig, getExchangeRateAdminView, maskKey } from '@/lib/ai-config';
 import { platformProvider } from '@/lib/platform-ai/config';
-import { SITE_ID } from '@/lib/site-config';
+import { SITE_ID, siteDomain } from '@/lib/site-config';
 import { listDevelopers } from '@/lib/developers';
 import { listPlugins } from '@/lib/plugins-store';
 import { listPacks } from '@/lib/packs-store';
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
   // 用户列表（含 email 与完整手机号，仅管理后台可见——admin 有口令闸，维护者
   // 2026-08-30 明确要求手机号不脱敏展示，dev-board#295）
   // 只列真实可联系的用户，计数同口径（dev-board#652）：境内站要有手机号、国际站要有邮箱；
-  // scripts/seed.mjs 的种子账号（@seed.aiworkdeck.com）是系统用户，注销墓碑行也不算。
+  // scripts/seed.mjs 的种子账号（@seed.<国内站域名>）是系统用户，注销墓碑行也不算。
   let users: { username: string; displayName: string; email: string; phone: string; createdAt: string; lastLoginAt: string | null; lastActiveAt: string | null }[] = [];
   try {
     // 最后活跃 = 桌面端 Key 最近使用 / 平台模型调用 / 钱包流水 三者取最晚。
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
     );
     const raw: User[] = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'users.json'), 'utf-8'));
     users = raw
-      .filter(u => !u.deletedAt && !(u.email ?? '').endsWith('@seed.aiworkdeck.com'))
+      .filter(u => !u.deletedAt && !(u.email ?? '').endsWith(`@seed.${siteDomain('cn')}`))
       .filter(u => (SITE_ID === 'cn' ? !!u.phone : !!u.email))
       .map(u => ({
       username: u.username,
