@@ -148,15 +148,29 @@ export function withoutContent(responseJson: string): string {
     return JSON.stringify({ ...rest, contentCleared: true, ...(failed ? { upstreamError: true } : {}) });
 }
 
+/**
+ * 清空时把旧内容在库文件里也覆盖掉：默认只是把那块空间标成空闲，原文还在文件里，直到被新数据写到。
+ * 只在清理这一下打开，别的写入不受影响。必须包在事务外面。
+ */
+export function overwritingOldContent<T>(fn: () => T): T {
+    const d = getDb();
+    d.pragma('secure_delete = ON');
+    try {
+        return fn();
+    } finally {
+        d.pragma('secure_delete = OFF');
+    }
+}
+
 /** 清掉已过保留时间的返回内容。每小时的对账任务调用，每次写入也顺带清一点。 */
 export function clearExpiredResponses(nowIso = new Date().toISOString(), limit = 5000): { cleared: number } {
-    return withTransaction((d) => {
+    return overwritingOldContent(() => withTransaction((d) => {
         const rows = d.prepare('SELECT id, responseJson FROM gateway_request WHERE keepUntil <= ? LIMIT ?').all(nowIso, limit) as
             { id: number; responseJson: string | null }[];
         const update = d.prepare('UPDATE gateway_request SET responseJson = ?, keepUntil = NULL WHERE id = ?');
         for (const r of rows) update.run(r.responseJson && withoutContent(r.responseJson), r.id);
         return { cleared: rows.length };
-    });
+    }));
 }
 
 export function fail(

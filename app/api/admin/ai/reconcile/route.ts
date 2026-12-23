@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/admin';
+import { getDb } from '@/lib/db';
 import { reconcileAllQuotas } from '@/lib/ai-quota';
 import { reconcileStalePending } from '@/lib/ai-alloc';
 import { reclaimExpiredHolds } from '@/lib/gateway/spend';
@@ -53,6 +54,8 @@ export async function POST(request: NextRequest) {
 
     // 返回内容只留到重试所需的时间
     const responses = clearExpiredResponses();
+    // 写前日志里也有这些内容，并回主文件后截断
+    if (responses.cleared) getDb().pragma('wal_checkpoint(TRUNCATE)');
 
     const quotas = await reconcileAllQuotas();
     // 包晴天积分发件箱补发：超时/无响应/SYSTEM_BUSY 的扣减用原单号原积分重发（挂在这条既有 cron 上）。

@@ -10,8 +10,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
-import { withTransaction } from '@/lib/db';
-import { withoutContent } from '@/lib/gateway/idempotency';
+import { getDb, withTransaction } from '@/lib/db';
+import { overwritingOldContent, withoutContent } from '@/lib/gateway/idempotency';
 
 const args = process.argv.slice(2);
 if (args.some(a => a !== '--apply') || args.length > 1) {
@@ -48,13 +48,15 @@ console.log(`已备份到 ${backup}。`);
 // 分批：单行可能很大（文字识别），一次全读进内存、长时间占着写锁都不合适
 let cleared = 0;
 for (;;) {
-    const n = withTransaction(db => {
+    const n = overwritingOldContent(() => withTransaction(db => {
         const rows = db.prepare(`SELECT id, responseJson FROM gateway_request WHERE ${OLD} LIMIT 100`).all() as { id: number; responseJson: string }[];
         const update = db.prepare('UPDATE gateway_request SET responseJson = ? WHERE id = ?');
         for (const r of rows) update.run(withoutContent(r.responseJson), r.id);
         return rows.length;
-    });
+    }));
     if (n === 0) break;
     cleared += n;
 }
+// 日志文件里也有旧内容：并回主文件并截断。站点正在读写时可能做不完，不影响结果，之后会被新的写入覆盖
+getDb().pragma('wal_checkpoint(TRUNCATE)');
 console.log(`处理完成，共 ${cleared} 行。`);

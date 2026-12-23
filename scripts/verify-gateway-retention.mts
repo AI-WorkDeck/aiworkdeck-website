@@ -158,8 +158,27 @@ assert.deepEqual([scans, getBalance(userId)], [scansBefore, balanceBefore]);
 assert.ok(paid < afterScan);
 ok('文字识别：重试时间内原样回放，之后内容清空、计费保留；过期重试不重扣、不重调上游');
 
+// ---- 清空后库文件里也搜不到原文 ----
+/** 把 WAL 并回主文件再读，看磁盘上还有没有这些字。 */
+const onDisk = (text: string) => {
+    db.pragma('wal_checkpoint(TRUNCATE)');
+    return ['data/awd.db', 'data/awd.db-wal'].some(f => fs.existsSync(f) && fs.readFileSync(f).includes(text));
+};
+const MARK = `mark-${crypto.randomUUID()}`;
+setOcrUpstream({ recognize: async () => ({ content: MARK, raw: MARK.repeat(3000), pages: null }) });
+const o2 = newKey();
+await scan(o2);
+assert.ok(onDisk(MARK), '清空前应能搜到，否则下面的检查没有意义');
+later(60 * MIN);
+await cron();
+assert.equal(JSON.parse(String(row(o2).responseJson)).data, undefined);
+assert.ok(!onDisk(MARK), '清空后库文件的空闲区里仍有原文');
+assert.equal(db.pragma('secure_delete', { simple: true }), 0, '只在清理时打开，不影响别的写入');
+ok('日常清空后，库文件里搜不到原文');
+
 // ---- 5. 上游报错却扣了费的对账表，清空后结果不变 ----
-const errorBody = JSON.stringify({ jsonrpc: '2.0', id: 1, result: { isError: true, content: [{ type: 'text', text: SECRET }] } });
+const OLD_MARK = `old-${crypto.randomUUID()}`;
+const errorBody = JSON.stringify({ jsonrpc: '2.0', id: 1, result: { isError: true, content: [{ type: 'text', text: SECRET + OLD_MARK.repeat(2000) }] } });
 const ledger = db.prepare('SELECT MAX(id) AS id FROM wallet_ledger').get() as { id: number };
 db.prepare("INSERT INTO gateway_request(userId,idempotencyKey,service,op,status,responseJson,spendLedgerId,createdAt,completedAt) VALUES(?,'old-error-1','pkulaw','get_article','done',?,?,?,?)")
     .run(userId, JSON.stringify({ ok: true, data: { raw: errorBody }, billing: { units: 1 } }), ledger.id, '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z');
@@ -188,6 +207,7 @@ const run = (...args: string[]) => {
 };
 const state = () => JSON.stringify(['gateway_request', 'wallet_ledger'].map(t => db.prepare(`SELECT * FROM ${t}`).all()));
 const untouched = state();
+assert.ok(onDisk(OLD_MARK));
 let r = run();
 assert.equal(r.code, 0, r.out);
 assert.equal(state(), untouched);
@@ -206,6 +226,7 @@ const copy = new Database(`data/backups/${backup}`, { readonly: true });
 assert.ok(JSON.stringify(copy.prepare("SELECT * FROM gateway_request WHERE idempotencyKey='old-error-1'").get()).includes(SECRET));
 copy.close();
 assert.ok(!String(row('old-error-1').responseJson).includes(SECRET));
+assert.ok(!onDisk(OLD_MARK), '脚本清完后库文件里仍有原文');
 assert.equal(JSON.stringify(failedChargeReport('pkulaw')), report);
 ok('加 --apply：先备份再清；对账表的结果与清空前一致');
 const settled = state();

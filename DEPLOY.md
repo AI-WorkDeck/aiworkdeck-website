@@ -1290,7 +1290,8 @@ OPENROUTER_CLOSED_BLOCK_POLICIES={"anthropic":"…","openai":"…","google":"…
 
 这组接口一律带 `Cache-Control: private, no-store`。nginx 里不要用 `proxy_ignore_headers Cache-Control` 覆盖它。
 
-上线前留下的行都不会自动清，只由脚本手动清（node v22，先部署新版本）。磁盘剩余空间要大于 `data/awd.db`，因为会先整库备份：
+上线前留下的行都不会自动清，只由脚本手动清（node v22，先部署新版本）。磁盘剩余空间要大于 `data/awd.db`，因为会先整库备份。
+清空时旧内容在库文件里会被覆盖，不用停站做 VACUUM。备份里仍有旧内容：清理前的这份和已有的每日备份，随 14 份轮换到期删除：
 
 ```bash
 npx tsx --tsconfig tsconfig.json scripts/clean-gateway-responses.mts           # 只列出数量
