@@ -100,7 +100,8 @@ nginx serves them from a folder, above `/srv/desktop-updates` (on a server set u
 If `hosts.downloads` is another server, `installers/` must be on both. Without `hosts.downloads` the download page shows
 no buttons. Without updates set `"update": { "enabled": false }`.
 
-A command in the main repo makes the folder from the finished desktop builds, macOS and Windows:
+A command in the main repo makes the folder from the finished desktop builds, macOS and Windows. Use a clone of that repo
+at the commit named in `brand-kit.lock`, or newer:
 
 ```bash
 AWD_BRAND_DIR=/path/to/your-brand UPDATE_SIGNING_KEY="$(cat update.pem)" \
@@ -110,7 +111,8 @@ AWD_BRAND_DIR=/path/to/your-brand UPDATE_SIGNING_KEY="$(cat update.pem)" \
 Leave out `--first` from the second release on. Copy the folder to the server, the lists last, and keep the older files. In the folder `feed`:
 
 ```bash
-cp -R assets /srv/desktop-updates/ && mkdir -p /srv/desktop-updates/installers
+mkdir -p /srv/desktop-updates/assets /srv/desktop-updates/installers
+cp -R assets/. /srv/desktop-updates/assets/
 find installers -type f ! -name latest.json -exec cp {} /srv/desktop-updates/installers/ \;
 cp installers/latest.json /srv/desktop-updates/installers/ && cp manifest.json* /srv/desktop-updates/
 ```
@@ -125,7 +127,13 @@ curl -sSL -o /dev/null -w '%{url_effective} %{http_code}\n' 'https://www.example
 curl -sSL -o /dev/null -w '%{url_effective} %{http_code}\n' 'https://www.example.com/api/download?target=win'
 ```
 
-The last two addresses must be those of the installers; the download page means that the website found none. It looks
+Every file that the manifest names must answer too:
+
+```bash
+curl -sS https://www.example.com/update/desktop/manifest.json | grep -oE 'https://[^"]+' | xargs -n1 curl -sSL -o /dev/null -w '%{url_effective} %{http_code}\n'
+```
+
+Of the first five, the last two addresses must be those of the installers; the download page means that the website found none. It looks
 again after five minutes at most.
 
 ## Update

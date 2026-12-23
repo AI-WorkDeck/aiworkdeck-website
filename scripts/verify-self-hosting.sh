@@ -35,10 +35,11 @@ where=$(curl -s -o /dev/null -w '%{redirect_url}' https://$site/)
 [[ "$where" == https://$site/* ]] || { echo "the first page redirects to $where" >&2; exit 1; }
 
 # --- Desktop installers and updates, with the check of the document: the addresses an app and a visitor use
-feed=$(mktemp -d); mkdir -p "$feed"/{assets,installers}; sudo install -d -o "$USER" /srv/desktop-updates
-for f in manifest.json manifest.json.sig assets/patch-frontend-h5-1.0.0.tar.gz installers/Solo-Desk-1.0.0-arm64.dmg installers/Solo-Desk.Setup.1.0.0.exe; do echo "stand-in $f" > "$feed/$f"; done
+feed=$(mktemp -d); mkdir -p "$feed"/{assets,installers}; sudo chown "$USER" /srv; [ ! -e /srv/desktop-updates ]
+for f in manifest.json.sig assets/patch-frontend-h5-1.0.0.tar.gz installers/Solo-Desk-1.0.0-arm64.dmg installers/Solo-Desk.Setup.1.0.0.exe; do echo "stand-in $f" > "$feed/$f"; done
+echo "{\"patches\":{\"frontend-h5\":{\"urls\":[\"https://$site/update/desktop/assets/patch-frontend-h5-1.0.0.tar.gz\"]}}}" > "$feed/manifest.json"
 echo '{"tag":"v1.0.0","assets":[{"name":"Solo-Desk-1.0.0-arm64.dmg","size":1048576},{"name":"Solo-Desk.Setup.1.0.0.exe","size":1048576}]}' > "$feed/installers/latest.json"
-block bash "cp -R assets" > /tmp/copy.sh; (cd "$feed" && bash -euo pipefail /tmp/copy.sh)
+block bash "cp -R assets/." > /tmp/copy.sh; (cd "$feed" && bash -euo pipefail /tmp/copy.sh)
 block bash "target=mac" | sed "s|www.example.com|$site|" > /tmp/ask.sh; [ "$(grep -c curl /tmp/ask.sh)" = 5 ]
 bash -euo pipefail /tmp/ask.sh | tee /tmp/answers.txt
 diff /tmp/answers.txt - <<EOF
@@ -48,7 +49,9 @@ https://$site/update/desktop/installers/latest.json 200
 https://$files/update/desktop/installers/Solo-Desk-1.0.0-arm64.dmg 200
 https://$files/update/desktop/installers/Solo-Desk.Setup.1.0.0.exe 200
 EOF
-[ "$(curl -s https://$site/update/desktop/manifest.json)" = "stand-in manifest.json" ]
+block bash "xargs" | sed "s|www.example.com|$site|" > /tmp/patches.sh
+[ "$(bash -euo pipefail /tmp/patches.sh)" = "https://$site/update/desktop/assets/patch-frontend-h5-1.0.0.tar.gz 200" ]
+curl -s https://$site/update/desktop/manifest.json | cmp - "$feed/manifest.json"
 [ "$(curl -s -o /dev/null -w '%{http_code}' https://$site/update/desktop/none.json)" = 404 ]
 page=$(curl -s https://$site/zh/start); [[ "$page" == *v1.0.0* ]] || { echo "the download page does not offer the installers" >&2; exit 1; }
 
