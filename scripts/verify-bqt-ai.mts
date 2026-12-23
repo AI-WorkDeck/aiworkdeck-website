@@ -231,6 +231,17 @@ await check('non-DeepSeek models are paid from the wallet at the wallet margin (
   withTransaction(d => grantCredits(d, { userId: lawyer.id, pool: 'topup', amountCents: 50, ledgerKind: 'recharge' }));
 });
 
+await check('a linked lawyer never gets qwen4-max as the default: their DeepSeek ID is not a Bailian model, and Bailian lists qwen4-max first', async () => {
+  const { GET: modelsRoute } = await import('@/app/api/account/ai/v1/models/route');
+  const { clearCatalogCache } = await import('@/lib/platform-ai/catalog');
+  const ids = ['qwen4-max', 'qwen3.8-max', 'deepseek-v4.1-flash-1017'], saved = globalThis.fetch;
+  const snapshot = (models: string[]) => { for (const f of ['authorized.json', 'available.json']) fs.writeFileSync(f, JSON.stringify({ workspaceId: 'ws-test', models })); clearCatalogCache(); };
+  snapshot(ids);
+  globalThis.fetch = async () => Response.json({ success: true, output: { total: 3, models: ids.map(model => ({ ...rawModel, model })) } });
+  try { assert.equal((await (await modelsRoute(callRequest(lawyerToken))).json()).defaultModel, 'qwen3.8-max'); }
+  finally { globalThis.fetch = saved; snapshot(['deepseek-v4.1-flash-1017']); }
+});
+
 await check('tunnel off: the lawyer is back on the original wallet path', async () => {
   assert.ok(m.updateBqtSettings({ tunnelEnabled: false }, 'test').ok);
   assert.equal(m.bqtLinkedLawyer(lawyer.id), null);

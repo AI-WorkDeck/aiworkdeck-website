@@ -45,6 +45,7 @@ import { toBaseLocale, type Locale } from '@/i18n-config';
  * | 广场投稿（skills/plugins） | 保留，付费的改免费 | 「下架后 90 日内删除；已分发的副本不受影响」 |
  * | 试用额度、资料页、对话、团队席位、其余计费流水等 | 见 lib/account-leftovers.ts | 与补清脚本共用一份清单 |
  * | users.json 的 username | 换成匿名代号 | 旧名只留指纹，见 lib/retired-usernames.ts |
+ * | team_removal | 真删 | 只为挡住移除前发出的邀请，注销后无用 |
  * | team_usage_daily / team_project_daily | accountId → 墓碑 | 隐私政策「注销后 30 日内删除或匿名化」；团队看板只剩不具名合计（dev-board#1913） |
  *
  * ## 墓碑值为什么必须是稳定确定值

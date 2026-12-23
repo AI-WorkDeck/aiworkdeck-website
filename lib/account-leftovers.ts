@@ -65,6 +65,7 @@ const RULES: Rule[] = [
   remove('team_member', "accountId = @id AND role <> 'OWNER'"),
   { table: 'team_member', action: 'clear', set: 'title = NULL', where: 'accountId = @id AND title IS NOT NULL' },
   unlink('team_member', 'invitedBy'),
+  remove('team_removal', 'accountId = @id'),
   remove('team_invite', 'acceptedAccountId = @id OR (acceptedAt IS NULL AND (phone = @phone OR email = @email))'),
   unlink('team_invite', 'createdBy'),
   unlink('team_usage_daily', 'accountId'),

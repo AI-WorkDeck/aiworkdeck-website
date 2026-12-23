@@ -663,19 +663,19 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 | POST | `/api/account/team/firm/join` | 团队 OWNER 且本队未入所 | `{ code }` → `{ firm }`，团队并入律所 |
 | PATCH | `/api/account/team/firm` | 总部 OWNER/ADMIN | `{ name?, workloadBoardEnabled? }` → `{ firm }` |
 | POST | `/api/account/team/firm/join-code/regenerate` | 总部 OWNER/ADMIN | → `{ joinCode }` |
-| DELETE | `/api/account/team/firm/teams/{teamId}` | 总部 OWNER/ADMIN，或该团队 OWNER 自退 | → `{ ok: true }`；**总部团队不可退出** |
+| DELETE | `/api/account/team/firm/teams/{teamId}` | 总部 OWNER/ADMIN，或该团队 OWNER 自退 | → `{ ok: true, firmJoinCode? }`：总部移除时换律所邀请码并带回新码，自退不换；**总部团队不可退出** |
 | POST | `/api/account/team/invites` | OWNER/ADMIN | `{ phone, role }` → `{ invite }`，7 天有效 |
 | DELETE | `/api/account/team/invites/{id}` | OWNER/ADMIN | 撤销（删行）→ `{ ok: true }` |
 | POST | `/api/account/team/invites/{id}/accept` | 被邀请手机号本人（已绑手机号） | → `{ team }` |
-| PATCH | `/api/account/team/members/{accountId}` | OWNER / ADMIN | `{ role?, title? }`（至少一项）→ `{ member }`；`title` 见下 |
-| DELETE | `/api/account/team/members/{accountId}` | OWNER/ADMIN 或本人退出 | → `{ ok: true }` |
+| PATCH | `/api/account/team/members/{accountId}` | OWNER / ADMIN | `{ role?, title? }`（至少一项）→ `{ member, firmJoinCode? }`；ADMIN 降为 MEMBER 时关闭他发出的未接受邀请，总部 ADMIN 另换律所邀请码并带回新码；`title` 见下 |
+| DELETE | `/api/account/team/members/{accountId}` | OWNER/ADMIN 或本人退出 | → `{ ok: true, joinCode?, firmJoinCode? }`：移除他人时换团队邀请码、关闭发给他的和他发出的未接受邀请并带回新码；移除之前（含同一秒）发的邀请这个账号不能再接受，404 `invite_not_found`，移除总部 ADMIN 时律所邀请码一起换；本人退出不换 |
 | POST | `/api/account/team/usage` | 团队成员 | 日聚合上报 → `{ date, projects }` |
 | GET | `/api/account/team/summary?range=7\|30\|90&scope=team\|firm` | 团队成员 | 见下；`scope` 缺省 `team` |
 | PUT | `/api/account/team/projects/{projectKey}/alias` | OWNER/ADMIN | `{ label }` → `{ ok: true }` |
 
 `team` = `{ id, name, ownerAccountId, shareProjectNames, firmId, createdAt, workloadBoardEnabled }`（`firmId` 未入所为 null；
 `workloadBoardEnabled` 是算好的看板开关：入所 = 律所的开关，未入所 = 本团队的开关，默认 false）；
-`members[]` = `{ accountId, displayName, role, title, joinedAt }`（`title` 职务，未设为 null）；
+`members[]` = `{ accountId, displayName, role, title, joinedAt, openInvites? }`（`title` 职务，未设为 null；`openInvites` = 他发出的未接受邀请数，仅 OWNER/ADMIN 看得到，为 0 时缺字段，移除或降级他时会一并关闭）；
 `invite` / `pendingInvites[]` / `invites[]` = `{ id, teamId, teamName, phone, role, createdAt, expiresAt }`；
 `firm` = `null` 或 `{ id, name, headTeamId, isHead, joinCode?, teams[] }`（`PATCH`/`POST` 回的 `firm` 另带 `workloadBoardEnabled`），
 `teams[]` = `{ id, name, memberCount, isHead }`（总部排在最前）。
@@ -906,3 +906,5 @@ AI 继续桌面直连 OpenRouter：官网按可用额度设置子 key 累计 lim
 ### 国内精简模型名单（#1667，2026-11-03）
 
 用户要求仅保留五个系列的最新主力，DeepSeek分Pro/Flash两档。聊天候选固定为 qwen3.8-max、deepseek-v4-pro-0813、deepseek-v4.1-flash-1017、kimi/kimi-k3.1-pro、glm-5.3、MiniMax/MiniMax-M3.1-Flash，默认Qwen Max。仍与授权、实测可用、价格和能力目录取交集；未验证或供应商停用则隐藏，不用旧版本补位。新版本必须审阅名单、实际调用和用量回执后才纳入，不能按字符串排序自动选latest。百炼未提供DeepSeek V4.1 Pro，不得给V4 Pro贴4.1标签。此限制仅国内聊天模型；图片/语音专属功能及国际站保持原契约。本次仅合并，不部署。
+
+2026-12-23：候选增加 `qwen4-max`（只作可选项）。默认模型、自动档和自动补全的两路审读模型不变。`GET /api/account/ai/v1/models` 的模型行可带 `note`（提示键，目前只有 `long_files`），文案由客户端按自己的语言显示；不认识的键忽略，旧客户端不受影响。显式缓存的两种标记（`cache_control`、`prompt_cache_breakpoint`）一律拒绝。推理地点：百炼上架条目写「服务部署范围：中国内地」，但北京地域总规则写 2026-10-13 起上线的模型默认使用中国弹性区；未取得书面确认前，不承诺仅在境内推理。

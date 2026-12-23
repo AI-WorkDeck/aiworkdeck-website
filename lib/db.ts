@@ -2034,6 +2034,20 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
     },
   },
   {
+    // 谁在什么时候被移出团队（或从 ADMIN 降级）：在那之前发出的邀请，这个账号不能再接受（lib/team.ts 的 shutOut）。
+    // 只记账号不记手机号；行只留到邀请的有效期（7 天）为止。纯新增：旧代码不认识这张表，照常运行。
+    // 66、67 留给别的 PR，可能晚于本条上线：migrate 按「没登记过的都跑」，后到的小号照样会跑。
+    version: 68,
+    up(d) {
+      d.exec(`CREATE TABLE IF NOT EXISTS team_removal (
+          teamId    TEXT NOT NULL,
+          accountId TEXT NOT NULL,
+          removedAt TEXT NOT NULL,
+          PRIMARY KEY (teamId, accountId)
+        );`);
+    },
+  },
+  {
     // Closing an account. 65-71 and 73 are used by other changes.
     version: 72,
     up: d => d.exec(`

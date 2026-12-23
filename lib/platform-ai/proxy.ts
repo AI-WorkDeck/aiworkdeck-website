@@ -66,6 +66,8 @@ export async function readChatBody(request:Request):Promise<Obj> {
   finally{await reader.cancel().catch(()=>undefined);reader.releaseLock();}
   try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw new AiGatewayError('invalid_request');}
 }
+/** Both explicit-cache markers Bailian accepts; Qwen4 and Kimi K3 take the second one. */
+const cacheMarked=(value:Obj|undefined)=>!!(value?.cache_control||value?.prompt_cache_breakpoint);
 export function validateChat(raw:Obj,model:PlatformModel) {
   if(!raw||Array.isArray(raw)||!Array.isArray(raw.messages)||!raw.messages.length||raw.messages.length>1000)throw new AiGatewayError('invalid_request');
   const allowed=new Set(['model','messages','tools','tool_choice','temperature','top_p','stop','response_format','seed','max_tokens','max_completion_tokens','stream','stream_options','frequency_penalty','presence_penalty','parallel_tool_calls','enable_thinking','thinking_budget','reasoning_effort']);
@@ -85,13 +87,13 @@ export function validateChat(raw:Obj,model:PlatformModel) {
         part.input_audio={...value,data:`data:audio/${value.format};base64,${value.data}`};
         audio=true;
       } else if(part?.type!=='text'||typeof part.text!=='string')throw new AiGatewayError('invalid_request');
-      if(part.cache_control)throw new AiGatewayError('invalid_request');
+      if(cacheMarked(part))throw new AiGatewayError('invalid_request');
     }
     else if(message.content!==null&&message.content!==undefined&&typeof message.content!=='string')throw new AiGatewayError('invalid_request');
-    if(message.cache_control)throw new AiGatewayError('invalid_request');
+    if(cacheMarked(message))throw new AiGatewayError('invalid_request');
   }
   if(audio&&Buffer.byteLength(JSON.stringify(raw),'utf8')>8_500_000)throw new AiGatewayError('input_too_large',413);
-  if(raw.tools?.some((tool:Obj)=>tool?.type!=='function'||tool.cache_control||!tool.function||typeof tool.function.name!=='string'))throw new AiGatewayError('invalid_request');
+  if(raw.tools?.some((tool:Obj)=>tool?.type!=='function'||cacheMarked(tool)||cacheMarked(tool.function)||!tool.function||typeof tool.function.name!=='string'))throw new AiGatewayError('invalid_request');
   const requested=raw.max_completion_tokens??raw.max_tokens??Math.min(8192,model.maxOutputTokens);
   if(!Number.isSafeInteger(requested)||requested<1||requested>model.maxOutputTokens)throw new AiGatewayError('invalid_request');
   if(raw.enable_thinking!==undefined&&typeof raw.enable_thinking!=='boolean')throw new AiGatewayError('invalid_request');
