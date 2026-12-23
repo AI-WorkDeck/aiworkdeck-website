@@ -1,6 +1,6 @@
 /* 首页「纸与墨」（官网升级 2026-11，方向 A）。
  * 玉脂白纸面 + 深松墨 + 茶金细线；展示字体：西文 Instrument Serif、中文 Noto Serif SC。
- * 只作用于 .ide-home，不影响其他页面；颜色取自 design/tokens/awd-palette.json 的东方清雅色系。
+ * 只作用于 .ide-home，不影响其他页面；颜色取自 globals.css。
  * 对比度：正文 var(--ink-body) / 纸面 ≈ 7:1；辅助 var(--ink-muted) ≈ 4.8:1；茶金文字用加深的 var(--king-gold-text) ≈ 5.2:1。 */
 
 .ide-home {

@@ -64,9 +64,8 @@ jobs:
           NEXT_PUBLIC_AWD_SITE=cn npx tsx --tsconfig tsconfig.json scripts/verify-brand.mts
           npm run brand
       - name: 配色闸门
-        # 色源指纹 + 令牌区段与色源逐字节一致 + 对比度复算，见 scripts/check-palette.mjs。
-        # 纯 node，不依赖构建产物，所以放在 typecheck 前面先亮红。
-        run: node scripts/check-palette.mjs
+        # 默认品牌的颜色与品牌目录一致。对比度由品牌包的 validate 复算。
+        run: node scripts/brand-look.mjs --check
       - name: Raw colour ratchet (X30)
         run: node scripts/check-raw-colors.mjs
       - name: Typography (serif only for display, no template fonts; W18)

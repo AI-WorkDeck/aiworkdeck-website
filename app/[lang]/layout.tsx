@@ -7,6 +7,7 @@ import '../workspace-tour.css';
 import '../ide-home.css';
 import '../glass-home.css';
 import '../glass-site.css';
+import '../brand.generated.css'; // last: another brand's values win
 import { i18n, isLocale, LOCALE_META, type Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import { Suspense } from 'react';
@@ -46,7 +47,7 @@ export async function generateMetadata({
     // productTagline 是产品口号（还留给各处 UI 用），不是给搜索引擎的自述：
     // 它一个品类词都没有。这里改用 seo.homeDescription。
     description: seo.homeDescription,
-    // 社交与 IM 分享卡片。图是静态 public/og.png（源文件 design/og/og-card.html，渲染后入库）——
+    // 社交与 IM 分享卡片。图来自品牌目录 art/og.png（默认品牌的源文件是 design/og/og-card.html），由 app/brand/og.png 提供——
     // 生产机 1.8G 内存，不用 ImageResponse 每次请求现渲染。
     //
     // 这里刻意**不写** title / description / url：布局层的 openGraph 对象会被子页整体继承
@@ -56,11 +57,11 @@ export async function generateMetadata({
       type: 'website',
       siteName: brandName(resolvedLang),
       locale: LOCALE_META[resolvedLang].ogLocale,
-      images: ['/og.png'],
+      images: ['/brand/og.png'],
     },
     twitter: {
       card: 'summary_large_image',
-      images: ['/og.png'],
+      images: ['/brand/og.png'],
     },
     // 双站：两站内容高度相似但**不是**互为镜像（不同缔约主体、不同币种、不同适用法）。
     // 所以用 hreflang 互指、canonical 指向自己，而不是把国际站 canonical 到国内站——

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import '../../globals.css';
 import '../../website-design.css';
+import '../../brand.generated.css';
 import { NOINDEX } from '@/lib/page-metadata';
 import { brandName } from '@/lib/brand';
 

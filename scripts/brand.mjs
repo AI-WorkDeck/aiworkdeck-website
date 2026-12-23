@@ -1,12 +1,14 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// npm run brand: writes the values of the brand being built to lib/brand.generated.json (ignored; read by lib/brand.ts).
+// npm run brand: writes the values of the brand being built to lib/*.generated.json (ignored; read by lib/brand.ts) and
+// its colours, fonts and pictures (scripts/brand-look.mjs).
 // The brand is AWD_BRAND_DIR, or the default brand of the kit. Runs before dev, build and typecheck.
 // After a build, --keep-in-build puts a copy next to the build output: the server gets that output from CI, builds
 // nothing itself, and its maintenance scripts import lib/ (scripts/promote-next-artifact.sh copies the file back).
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { writeLook } from './brand-look.mjs';
 import { ROOT, ensureBrandKit } from './fetch-brand-kit.mjs';
 
 const LIB = path.join(ROOT, 'lib');
@@ -17,7 +19,7 @@ if (process.argv.includes('--keep-in-build')) {
   process.exit(0);
 }
 
-const { LOCALES, loadBrand, resolveBrand, tokenValues } = await import(pathToFileURL(path.join(ensureBrandKit(), 'brand/tools/lib/brand.mjs')));
+const { LOCALES, assetPath, loadBrand, resolveBrand, tokenValues } = await import(pathToFileURL(path.join(ensureBrandKit(), 'brand/tools/lib/brand.mjs')));
 const loaded = loadBrand();
 const brand = resolveBrand(loaded);
 
@@ -61,4 +63,5 @@ write('brand.generated.json', {
   // owner/name of the GitHub repository whose releases carry the installers, read from the update addresses.
   releasesRepo: brand.update.manifestUrls.default.map((url) => /^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\//.exec(url)?.[1]).find(Boolean),
 });
+await writeLook(loaded, assetPath);
 console.log(`brand: ${brand.id}`);

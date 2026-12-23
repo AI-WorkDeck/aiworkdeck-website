@@ -365,8 +365,6 @@ const WEB_HOST_SIMULATOR_HTML = `<!DOCTYPE html>
   var frame = document.getElementById('plugin');
   var logEl = document.getElementById('log');
 
-  // AWD-TOKENS:BEGIN plugin-theme-tokens
-  // 此段由 scripts/generate-tokens.mjs 生成，勿手改。改色改 design/tokens/awd-palette.json
   // 主题（v2.6）：token 表与桌面端同源，切换按钮拿它们 postMessage 给插件。
   var THEMES = {
     light: {
@@ -424,7 +422,6 @@ const WEB_HOST_SIMULATOR_HTML = `<!DOCTYPE html>
       '--awd-info-soft': 'rgba(60, 90, 115, 0.18)'
     }
   };
-  // AWD-TOKENS:END plugin-theme-tokens
   var currentTheme = 'light';
 
   // ---- 假上下文：桌面端握手时下发的东西。theme/themeTokens 跟着切换按钮走 ----

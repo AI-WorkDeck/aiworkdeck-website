@@ -36,7 +36,7 @@
 | `app/glass-home.css` | 首页（`.gx`）与收尾区（`.gx-final-wrap`） |
 | `app/ide-home.css` | 视频播放器、视频列表 |
 
-`design/tokens/awd-palette.json` 由官网、桌面、手机共用，官网不单独改它。
+默认品牌的颜色写在 `globals.css`，与品牌目录 `palette.json` 的 `web` 一致（`node scripts/brand-look.mjs --check`）；其他品牌由 `scripts/brand-look.mjs` 生成 `app/brand.generated.css`。
 
 ## 颜色与对比
 
