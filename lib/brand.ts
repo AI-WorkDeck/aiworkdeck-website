@@ -20,7 +20,7 @@ export interface BrandSite {
     altHosts?: { origin: string; aliases?: string[]; contactEmail?: string }[];
   };
   hosts: { cloudBackend: string; downloads?: string; feedbackIngest?: string };
-  filing: { icp?: string; publicSecurity?: string };
+  filing?: { icp?: string; publicSecurity?: string };
   legal: { forum: ZhEn; governingLaw: ZhEn; termsEffective: string; privacyEffective: string };
 }
 

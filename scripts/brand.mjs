@@ -72,7 +72,7 @@ write('brand.generated.json', {
   mailColour: (loaded.palette.web ?? loaded.palette).logo['mark-deep'],
   sms: pick(brand.messaging.sms, 'signName', 'templateCode'),
   // owner/name of the GitHub repository whose releases carry the installers, read from the update addresses.
-  releasesRepo: brand.update.manifestUrls.default.map((url) => /^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\//.exec(url)?.[1]).find(Boolean),
+  releasesRepo: brand.update.manifestUrls?.default?.map((url) => /^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\//.exec(url)?.[1]).find(Boolean),
 });
 await writeLook(loaded, assetPath);
 

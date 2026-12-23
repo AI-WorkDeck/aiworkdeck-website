@@ -161,8 +161,8 @@ function buildSite(id: SiteId): SiteConfig | undefined {
     ...SITE_RULES[id],
     // 《互联网信息服务管理办法》第十二条：境内服务器面向公众提供服务必须在首页底部标明。
     // 境外站点（.ai 不可备案）的品牌目录里没有备案号，页脚就不渲染。
-    icpFiling: site.filing.icp ?? '',
-    publicSecurityFiling: site.filing.publicSecurity ?? '',
+    icpFiling: site.filing?.icp ?? '',
+    publicSecurityFiling: site.filing?.publicSecurity ?? '',
     legalEntity: {
       ...COMPANY,
       contactEmail: (id === 'intl' ? process.env.NEXT_PUBLIC_AWD_INTL_CONTACT_EMAIL : undefined) ?? site.contactEmail,
