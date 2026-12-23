@@ -32,8 +32,8 @@ type P = [string, string, number, number, boolean];
 const table = (d = db): P[] => (d.prepare('SELECT service,op,costCentsPerUnit c,creditsPerUnit p,exactPrice e FROM service_pricing ORDER BY service,op').all() as { service: string; op: string; c: number; p: number; e: number }[]).map(r => [r.service, r.op, r.c, r.p, r.e === 1]);
 const OLD: P[] = [['asr', 'transcribe', 2, 3, false], ['ocr', 'recognize', 8.25, 10, false], ['pkulaw', '*', 50, 60, false], ['qichacha', '*', 50, 60, false], ['qichacha', 'eci_info', 100, 120, false], ['search', 'web', 3.6, 5, false], ['transfer', 'relay', 50, 60, false], ['tushare', 'query', 2, 3, false]];
 const NEW: Record<string, P[]> = {
-  cn: OLD.map(r => r[0] === 'search' ? ['search', 'web', 3.6, 5, true] : r[0] === 'asr' ? ['asr', 'transcribe', 1, 2, true] : r) as P[],
-  intl: [['asr', 'transcribe', 0.14912, 1, true], ['ocr', 'recognize', 3.355204, 5, true], ['pkulaw', '*', 7.45601, 9, true], ['qichacha', '*', 7.45601, 9, true], ['qichacha', 'eci_info', 14.912019, 18, true], ['search', 'web', 0.536833, 1, true], ['transfer', 'relay', 7.45601, 9, true], ['tushare', 'query', 0.3728, 1, true]],
+  cn: OLD.map(r => r[0] === 'search' ? ['search', 'web', 3.6, 5, true] : r[0] === 'asr' ? ['asr', 'transcribe', 1, 2, true] : r[1] === 'eci_info' ? ['qichacha', 'eci_info', 200, 240, true] : r) as P[],
+  intl: [['asr', 'transcribe', 0.14912, 1, true], ['ocr', 'recognize', 3.355204, 5, true], ['pkulaw', '*', 7.45601, 9, true], ['qichacha', '*', 7.45601, 9, true], ['qichacha', 'eci_info', 29.824038, 36, true], ['search', 'web', 0.536833, 1, true], ['transfer', 'relay', 7.45601, 9, true], ['tushare', 'query', 0.3728, 1, true]],
 };
 assert.deepEqual(table(), NEW[SITE_ID]);
 {
@@ -60,6 +60,11 @@ if (SITE_ID === 'intl') { const r = findPricing('search', 'web')!; assert.deepEq
   const key = generateApiKey('xfer').key!.plaintextKey, { NextRequest } = await import('next/server');
   const body = await (await GET(new NextRequest('https://x.invalid/api/gateway/pricing', { headers: { Authorization: `Bearer ${key}` } }))).json(), asr = body.pricing.find((r: { service: string }) => r.service === 'asr');
   assert.deepEqual([asr.creditsPerUnit, asr.exactCentsPerUnit], SITE_ID === 'cn' ? [1.2, 1.2] : [1, 0.178944]);
+}
+
+{ // a company record: 2.40 CNY in China, the same price in USD elsewhere
+  const u = user(1000), r = chargeAfterSuccess({ userId: u, pricing: findPricing('qichacha', 'eci_info')!, actualUnits: 1 });
+  assert.deepEqual([r.exactCents, r.chargedCents], SITE_ID === 'cn' ? [240, 240] : [35.7888456, 35]);
 }
 
 // [2] switched on: many calls add up to cost x margin exactly, mixed with AI charges on the same account

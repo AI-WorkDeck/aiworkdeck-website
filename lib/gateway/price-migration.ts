@@ -20,14 +20,15 @@ export const PRICE_CHANGES: Record<'cn' | 'intl', Change[]> = {
   cn: [
     { service: 'search', op: 'web', old: [3.6, 1.2, 5], fen: 3.6, why: 'docs.bocha.cn/pricing, 2026-12-23' },
     { service: 'asr', op: 'transcribe', old: [2, 1.2, 3], fen: 1, why: 'Alibaba Cloud bill, 2026-12: 0.60 CNY per hour' },
+    { service: 'qichacha', op: 'eci_info', old: [100, 1.2, 120], fen: 200, why: 'openapi.qcc.com/dataApi/735, 2026-12-23: 2.00 CNY per call, the same in both packages' },
   ],
   intl: [
     { service: 'search', op: 'web', old: [3.6, 1.2, 5], fen: 3.6, why: 'docs.bocha.cn/pricing, 2026-12-23' },
     { service: 'asr', op: 'transcribe', old: [2, 1.2, 3], fen: 1, why: 'Alibaba Cloud bill, 2026-12: 0.60 CNY per hour' },
     { service: 'ocr', op: 'recognize', old: [8.25, 1.2, 10], fen: 22.5, why: 'Alibaba Cloud OCR price page, high tier, 2026-12-23' },
     { service: 'transfer', op: 'relay', old: [50, 1.2, 60], fen: 50, why: 'Alibaba Cloud OSS outbound traffic by day, bills of 2026-11 and 2026-12' },
+    { service: 'qichacha', op: 'eci_info', old: [100, 1.2, 120], fen: 200, why: 'openapi.qcc.com/dataApi/735, 2026-12-23: 2.00 CNY per call, the same in both packages' },
     // What we pay is not established: the present China price, converted (its price / 1.2 as the cost).
-    { service: 'qichacha', op: 'eci_info', old: [100, 1.2, 120], fen: 100, why: 'present China price 1.20 CNY' },
     { service: 'qichacha', op: '*', old: [50, 1.2, 60], fen: 50, why: 'present China price 0.60 CNY' },
     { service: 'pkulaw', op: '*', old: [50, 1.2, 60], fen: 50, why: 'present China price 0.60 CNY' },
     { service: 'tushare', op: 'query', old: [2, 1.2, 3], fen: 2.5, why: 'present China price 0.03 CNY' },
