@@ -237,6 +237,25 @@ trialStartedAt, trialEndsAt, region, serverTime`（字段集由 `scripts/verify-
 `POST /api/account/ai-key` 返回 **409** `{"error":"trial_exhausted"}` / `{"error":"trial_expired"}`。
 有 Credits（如注册赠额）的账户照常放行，按 Credits 计费。
 
+### POST /api/account/ai-consent（Bearer awdk_）
+
+桌面端把「AI 内容可能在境外处理」的每一次同意、每一次撤回各发一条，官网只增不改地存下来作为证明。
+只作证明：不影响 Web 客户端自己的同意，官网也不拿它判断桌面端能不能用 AI。
+
+请求只能有这五项，都是字符串；多一项就 400，保证不会存进别的信息：
+
+| 字段 | 说明 |
+|---|---|
+| id | 随机 UUID（小写），每次回答生成一次；重发用同一个 |
+| answer | `yes` 同意；`no` 撤回，或被问到时没有同意 |
+| answeredAt | 用户作出回答的时间，UTC ISO（`…Z`）。重发、补记都填原来的时间 |
+| noticeVersion | 当时那版告知，`YYYY-MM-DD` |
+| kind | `live` 当时就发出；`retry` 当时没发成、后来重发；`backfill` 升级前只存在本机的记录，升级后补记 |
+
+- **200** `{ recorded, duplicate }`：新存一条 `true/false`；同一条重发 `false/true`；国际站不存，`false/false`。
+- **400** `invalid_body`、**409** `id_conflict`（编号已被另一条记录使用）：重发也不会成功，桌面端不再重试。
+- **401** Key 无效；**429** `too_many`（一个账户 24 小时内 200 条）；5xx、断网：保留在本机，以后重发。
+
 ### POST /api/account/ai-key（Bearer 或 Cookie）
 
 请求体为空。响应 **200**：

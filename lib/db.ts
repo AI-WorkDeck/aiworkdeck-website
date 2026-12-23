@@ -2076,6 +2076,29 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       );
     `),
   },
+  {
+    // Consent to possible AI processing outside mainland China: one row per answer instead of one per account, because
+    // the history is the proof (dev-board#2650). Rows are added and, three years after closing, deleted; never changed.
+    version: 74,
+    up: d => d.exec(`
+      CREATE TABLE web_ai_consent_history (
+        id            TEXT PRIMARY KEY,                                     -- random per record, only to recognise a repeated send; never referred to elsewhere
+        userId        TEXT NOT NULL,
+        answer        TEXT NOT NULL CHECK (answer IN ('yes', 'no')),        -- no: withdrawn, or not agreed when asked
+        answeredAt    TEXT NOT NULL,
+        receivedAt    TEXT NOT NULL,
+        noticeVersion TEXT NOT NULL,
+        source        TEXT NOT NULL CHECK (source IN ('web', 'desktop')),
+        kind          TEXT NOT NULL CHECK (kind IN ('live', 'retry', 'backfill'))
+      );
+      INSERT INTO web_ai_consent_history SELECT lower(hex(randomblob(16))), userId, 'yes', consentAt, consentAt, noticeVersion, 'web', 'live' FROM web_ai_consent;
+      INSERT INTO web_ai_consent_history SELECT lower(hex(randomblob(16))), userId, 'no', withdrawnAt, withdrawnAt, noticeVersion, 'web', 'live' FROM web_ai_consent WHERE withdrawnAt IS NOT NULL;
+      DROP TABLE web_ai_consent;
+      ALTER TABLE web_ai_consent_history RENAME TO web_ai_consent;
+      CREATE INDEX idx_web_ai_consent_user ON web_ai_consent(userId, source);
+      CREATE TRIGGER web_ai_consent_fixed BEFORE UPDATE ON web_ai_consent BEGIN SELECT RAISE(ABORT, 'consent records are never changed'); END;
+    `),
+  },
 ];
 
 /**

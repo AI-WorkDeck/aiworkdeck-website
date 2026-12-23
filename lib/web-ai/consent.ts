@@ -1,24 +1,31 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
- * Separate consent to possible processing outside mainland China for the web client (dev-board#2650), per account.
- * China site only. A consent given in the desktop app or in the Office add-in does not count here.
+ * Separate consent to possible processing outside mainland China (dev-board#2650), per account. China site only.
+ * Every answer is a row of its own in web_ai_consent and is never changed; the last one from the web client counts here.
+ * The desktop app sends its answers as proof only: a consent given there, or in the Office add-in, does not count here.
  */
 import fs from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { getDb, withTransaction } from '@/lib/db';
 import { SITE_ID } from '@/lib/site-config';
-import { idsClosedBy } from '@/lib/users';
+import { idsClosedBy, isAccountClosed } from '@/lib/users';
 import { WebError } from './contract';
 
 /** Same version and same published text as the app's sign-in window (CrossBorderConsentService.NOTICE_VERSION). */
 export const NOTICE_VERSION = '2026-10-29';
 const applies = () => SITE_ID === 'cn';
 
+type Answer = { answer: 'yes' | 'no'; answeredAt: string; noticeVersion: string };
+/** rowid, not the time: a clock that was set back must not bring an older answer to the front. */
+const lastAnswer = (userId: string) => getDb().prepare("SELECT answer,answeredAt,noticeVersion FROM web_ai_consent WHERE userId=? AND source='web' ORDER BY rowid DESC LIMIT 1").get(userId) as Answer | undefined;
+const add = (userId: string, answer: Answer['answer'], noticeVersion: string, now: string) => getDb().prepare("INSERT INTO web_ai_consent(id,userId,answer,answeredAt,receivedAt,noticeVersion,source,kind) VALUES (?,?,?,?,?,?,'web','live')").run(randomUUID(), userId, answer, now, now, noticeVersion);
+
 /** When the valid consent was given; null when there is none, it was withdrawn, or it was for another notice. */
 function givenAt(userId: string): string | null {
-  const row = getDb().prepare('SELECT consentAt FROM web_ai_consent WHERE userId=? AND noticeVersion=? AND withdrawnAt IS NULL').get(userId, NOTICE_VERSION) as { consentAt: string } | undefined;
-  return row?.consentAt ?? null;
+  const last = lastAnswer(userId);
+  return last?.answer === 'yes' && last.noticeVersion === NOTICE_VERSION ? last.answeredAt : null;
 }
 /** null on a site that does not ask. */
 export function consentState(userId: string) {
@@ -31,12 +38,43 @@ export function requireConsent(userId: string) {
 }
 /** A second click keeps the first date. */
 export function giveConsent(userId: string, now = new Date().toISOString()) {
-  if (!applies() || givenAt(userId)) return;
-  getDb().prepare(`INSERT INTO web_ai_consent(userId,noticeVersion,consentAt) VALUES (?,?,?)
-    ON CONFLICT(userId) DO UPDATE SET noticeVersion=excluded.noticeVersion,consentAt=excluded.consentAt,withdrawnAt=NULL`).run(userId, NOTICE_VERSION, now);
+  if (!applies()) return;
+  withTransaction(() => { if (!givenAt(userId)) add(userId, 'yes', NOTICE_VERSION, now); });
 }
+/** Recorded with the notice version that the consent was for. */
 export function withdrawConsent(userId: string, now = new Date().toISOString()) {
-  getDb().prepare('UPDATE web_ai_consent SET withdrawnAt=? WHERE userId=? AND withdrawnAt IS NULL').run(now, userId);
+  withTransaction(() => { const last = lastAnswer(userId); if (last?.answer === 'yes') add(userId, 'no', last.noticeVersion, now); });
+}
+
+/** What the desktop app sends about one answer given there; anything else in the request is refused, so nothing more can be stored. */
+export type DesktopAnswer = Answer & { id: string; kind: 'live' | 'retry' | 'backfill' };
+const FIELDS = ['answer', 'answeredAt', 'id', 'kind', 'noticeVersion'];
+export function parseDesktopAnswer(body: unknown): DesktopAnswer | null {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  const b = body as Record<string, unknown>;
+  if (Object.keys(b).sort().join() !== FIELDS.join() || !FIELDS.every(f => typeof b[f] === 'string')) return null;
+  const v = b as Record<string, string>;
+  const time = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z$/.test(v.answeredAt) ? Date.parse(v.answeredAt) : NaN;
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v.id) || !['yes', 'no'].includes(v.answer) || !['live', 'retry', 'backfill'].includes(v.kind)
+    || !/^\d{4}-\d{2}-\d{2}$/.test(v.noticeVersion) || Number.isNaN(time)) return null;
+  // The computer's clock may be wrong; the time is kept as sent, and receivedAt shows ours.
+  return { ...v, answeredAt: new Date(time).toISOString() } as DesktopAnswer;
+}
+const PER_DAY = 200;
+/** The same record sent again is stored once. Never touches what counts for the web client. */
+export function recordDesktopAnswer(userId: string, a: DesktopAnswer, now = new Date().toISOString()): 'recorded' | 'duplicate' | 'not_applicable' | 'conflict' | 'too_many' | 'closed' {
+  if (!applies()) return 'not_applicable';
+  return withTransaction(() => {
+    // Nothing is added to an account that was closed while the request was on its way, as with a request that comes later.
+    if (isAccountClosed(userId)) return 'closed';
+    const db = getDb();
+    const same = db.prepare('SELECT userId,answer,answeredAt,noticeVersion,source FROM web_ai_consent WHERE id=?').get(a.id) as (Answer & { userId: string; source: string }) | undefined;
+    if (same) return same.userId === userId && same.source === 'desktop' && same.answer === a.answer && same.answeredAt === a.answeredAt && same.noticeVersion === a.noticeVersion ? 'duplicate' : 'conflict';
+    const { n } = db.prepare("SELECT COUNT(*) n FROM web_ai_consent WHERE userId=? AND source='desktop' AND receivedAt>?").get(userId, new Date(Date.parse(now) - 86_400_000).toISOString()) as { n: number };
+    if (n >= PER_DAY) return 'too_many';
+    db.prepare("INSERT INTO web_ai_consent(id,userId,answer,answeredAt,receivedAt,noticeVersion,source,kind) VALUES (?,?,?,?,?,?,'desktop',?)").run(a.id, userId, a.answer, a.answeredAt, now, a.noticeVersion, a.kind);
+    return 'recorded';
+  });
 }
 
 /** 注销之后，同意记录再留多久作为证明。 */

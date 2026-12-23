@@ -222,13 +222,14 @@ await check('China web client: nothing is sent, reserved or charged before the s
     assert.equal(cap.consent.required,true);assert.equal(cap.aiEnabled,false);assert.equal(cap.agentEnabled,false);assert.equal(cap.reason,'consent_required');assert.equal(cap.agentReason,'consent_required');
     assert.equal((await give(call(b,'consent','POST',undefined,'https://evil.example'))).status,403);assert.equal(consentState(b.id)?.required,true);
     const given=await (await give(call(b,'consent','POST'))).json();assert.equal(given.consent.required,false);
-    const row=db.prepare('SELECT * FROM web_ai_consent WHERE userId=?').get(b.id) as any;assert.equal(row.noticeVersion,NOTICE_VERSION);assert.ok(Date.parse(row.consentAt));assert.equal(row.withdrawnAt,null);
-    giveConsent(b.id,'2030-01-01T00:00:00.000Z');assert.equal(consentState(b.id)?.consentAt,row.consentAt);
+    const history=()=>db.prepare('SELECT * FROM web_ai_consent WHERE userId=? ORDER BY rowid').all(b.id) as any[];const [row]=history();assert.equal(row.noticeVersion,NOTICE_VERSION);assert.ok(Date.parse(row.answeredAt));assert.equal(row.answer,'yes');assert.equal(row.source,'web');
+    giveConsent(b.id,'2030-01-01T00:00:00.000Z');assert.equal(consentState(b.id)?.consentAt,row.answeredAt);assert.equal(history().length,1);
     providerReply=async()=>new Response('data: {"id":"web-consent","choices":[{"delta":{"content":"Hi"},"finish_reason":"stop"}],"usage":{"prompt_tokens":100,"completion_tokens":10}}\n\ndata: [DONE]\n\n');
     const ok=await chat(b);assert.equal(ok.status,200);assert.ok((await ok.text()).includes('Hi'));assert.equal(sent,1);
     await refused(other);
     assert.equal((await (await withdraw(call(b,'consent','DELETE'))).json()).consent.required,true);await refused(b);assert.equal(sent,1);
-    assert.ok((db.prepare('SELECT withdrawnAt FROM web_ai_consent WHERE userId=?').get(b.id) as any).withdrawnAt);
+    withdrawConsent(b.id);assert.deepEqual(history().map(r=>r.answer),['yes','no']);assert.deepEqual(history()[0],row);
+    assert.throws(()=>db.prepare("UPDATE web_ai_consent SET answer='yes' WHERE userId=?").run(b.id),/never changed/);
     // Withdrawn while the price lookup of an already reserved request is on its way: nothing leaves, the money goes back, no limit is used up.
     const body=(requestId:string)=>({requestId,language:'zh' as const,mode:'chat' as const,message:'Hi',history:[],document:{id:randomUUID(),version:1,name:'test.docx',text:'test'}});
     const lateId=randomUUID(),lateBody=body(lateId);giveConsent(b.id);reserveRequest(b.id,lateBody,10,1);
@@ -240,7 +241,7 @@ await check('China web client: nothing is sent, reserved or charged before the s
     giveConsent(b.id);for(let i=0;i<4;i++){const id=randomUUID();reserveRequest(b.id,body(id),1,1);releaseRequest(b.id,id,'consent_required');}
     const after=randomUUID();reserveRequest(b.id,body(after),1,1);releaseRequest(b.id,after,'test');
     withdrawConsent(b.id);
-    db.prepare("UPDATE web_ai_consent SET noticeVersion='2026-01-01',withdrawnAt=NULL WHERE userId=?").run(b.id);await refused(b);
+    db.prepare("INSERT INTO web_ai_consent(id,userId,answer,answeredAt,receivedAt,noticeVersion,source,kind) VALUES (?,?,'yes',?,?,'2026-01-01','web','live')").run(randomUUID(),b.id,new Date().toISOString(),new Date().toISOString());await refused(b);
   }finally{globalThis.fetch=originalFetch;clearCatalogCache();}
 });
 await check('domestic Web chat uses Bailian and its original prepaid ledger',async()=>{
