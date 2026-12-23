@@ -49,7 +49,7 @@ export interface Palette {
 // 导出给法人格结果卡复用（dev-board#329 维护者拍板：分享卡与证书同权，可选配色样式）
 /* ---- 东方清雅换代（dev-board#731）：12 套压到同一套台阶上，但不同质化 ----
  *
- * 色源是 design/tokens/awd-palette.json。默认 forest 直接用令牌值搭起来：
+ * 色值在下面写定。默认 forest 直接用令牌值搭起来：
  * 深墨竹青三段渐变（jadeWhite 族之外的品牌深档）+ 竹月青 metal #89A8A0（base.bamboo）
  * + 浅茶金 accent #D7C5A1（base.teaGold）+ 玉脂白 ink #F1EFE7（base.jadeWhite）。
  * paper 那套的 bg 三段直接就是中性令牌 #FCFBF7 / #F1EFE7 / #E4E0D4，metal 用

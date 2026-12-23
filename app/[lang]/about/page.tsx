@@ -74,7 +74,7 @@ export default async function AboutPage({
         legalName: entity.nameEn,
         ...(entity.nameZh ? { alternateName: entity.nameZh } : {}),
         url: siteOrigin,
-        logo: `${siteOrigin}/logo.png`,
+        logo: `${siteOrigin}/brand/logo.png`,
         email: entity.contactEmail,
         ...(entity.incorporatedOn ? { foundingDate: entity.incorporatedOn } : {}),
         identifier: {

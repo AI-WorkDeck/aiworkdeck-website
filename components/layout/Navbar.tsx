@@ -218,7 +218,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
             {/* 窄屏：菜单键必须在屏内（长语种的「下载」更宽）。先缩间距和标志；360px 以下不放下载键，菜单第一项就是它 */}
             <div className="mx-auto flex h-18 max-w-[1440px] items-center gap-2 px-4 min-[390px]:gap-3 md:px-8">
                 <Link href={`/${lang}`} className="flex min-h-11 min-w-0 items-center md:shrink-0 gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest" aria-label={nav.homeAria}>
-                    <img src="/logo.png" alt={brandName(lang)} className="max-h-7 w-auto max-w-full" />
+                    <img src="/brand/logo.png" alt={brandName(lang)} className="max-h-7 w-auto max-w-full" />
                 </Link>
                 <span className={cn("max-w-20 shrink-0 border-s border-king-forest/15 ps-3 text-xs font-medium text-king-forest min-[360px]:max-w-none", showSupport && "hidden lg:block")}>
                     {communityLabel}
@@ -240,7 +240,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                         {isExploreOpen && (
                             <div id="explore-navigation" className="absolute end-0 top-full mt-2 w-56 rounded-xl border border-king-forest/10 bg-white p-2 shadow-lg shadow-king-forest/5">
                                 {exploreLinks.map(link => (
-                                    <Link key={link.href} href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined} className={cn(linkStyle, 'w-full gap-2 px-3 hover:bg-neutral-gray-pale')} onClick={closeMenus}>
+                                    <Link key={link.href} href={link.href} data-source={link.external ? '' : undefined} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined} className={cn(linkStyle, 'w-full gap-2 px-3 hover:bg-neutral-gray-pale')} onClick={closeMenus}>
                                         {link.external && <CodeXml aria-hidden className="h-4 w-4" />}{link.label}
                                     </Link>
                                 ))}
@@ -347,7 +347,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                 <div className="hidden shrink-0 items-center gap-2 md:flex">
                     {/* 开源项目的导航右上放 GitHub 与实时 Star 数（所有者 2026-12-11 恢复；拿不到就只显示「GitHub」）。
                         在线试用仍在首页 Hero 与手机菜单里，这里只留一个主行动。 */}
-                    <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={nav.starAria} className="inline-flex h-11 items-center gap-2 rounded-lg border border-king-forest/15 bg-white px-3 text-[13px] font-medium text-neutral-dark-bg transition-colors hover:border-king-forest/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2">
+                    <a data-source href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={nav.starAria} className="inline-flex h-11 items-center gap-2 rounded-lg border border-king-forest/15 bg-white px-3 text-[13px] font-medium text-neutral-dark-bg transition-colors hover:border-king-forest/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2">
                         <Star aria-hidden className="h-3.5 w-3.5" />
                         GitHub
                         <GithubStarCount initial={githubStars} bcp47={currentMeta.bcp47} className="border-s border-king-forest/15 ps-2 font-mono text-[12px] text-king-forest" />
@@ -373,7 +373,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                     {/* 先把焦点交回菜单键，弹窗关闭时才有处可还；后台页没有这个弹窗 */}
                     {!pathname?.includes('/admin') && <button type="button" onClick={() => { mobileToggle.current?.focus(); closeMenus(); window.dispatchEvent(new Event(OPEN_FEATURE_REQUEST_EVENT)); }} className={cn(linkStyle, 'flex w-full gap-2 px-2 lg:hidden')}><MessageSquarePlus aria-hidden className="h-4 w-4" />{dict.featureRequestPage.floatLabel}</button>}
                     <div className="my-2 border-t border-king-forest/10 pt-2">
-                        {exploreLinks.map(link => <Link key={link.href} href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined} onClick={closeMenus} className={cn(linkStyle, 'flex w-full px-2')}>{link.label}</Link>)}
+                        {exploreLinks.map(link => <Link key={link.href} href={link.href} data-source={link.external ? '' : undefined} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined} onClick={closeMenus} className={cn(linkStyle, 'flex w-full px-2')}>{link.label}</Link>)}
                     </div>
                     <div className="border-t border-king-forest/10 pt-2">
                         <button
