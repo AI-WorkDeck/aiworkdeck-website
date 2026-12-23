@@ -1987,6 +1987,23 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       }
     },
   },
+  {
+    // AI charges at exactly cost × margin (lib/ai-carry.ts). ai_charge_carry: what is left below one cent, per account
+    // and payer, as an exact decimal string of cents. chargeExact: one call's exact charge in cents (NULL = settled
+    // before this version, when chargedCents was the call's own rounded-up charge). Additive: older code ignores both.
+    version: 63,
+    up(d) {
+      d.exec(`CREATE TABLE IF NOT EXISTS ai_charge_carry (
+        userId TEXT NOT NULL, payer TEXT NOT NULL CHECK (payer IN ('wallet','bqt')),
+        carryCents TEXT NOT NULL, updatedAt TEXT NOT NULL, PRIMARY KEY (userId, payer)
+      );`);
+      for (const table of ['platform_ai_request', 'web_ai_request']) {
+        if (!(d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).some(c => c.name === 'chargeExact')) {
+          d.exec(`ALTER TABLE ${table} ADD COLUMN chargeExact TEXT`);
+        }
+      }
+    },
+  },
 ];
 
 /**

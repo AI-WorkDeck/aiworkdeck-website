@@ -882,7 +882,7 @@
       "progressReasoning": "Fikiran mendalam — {chars} aksara penaakulan, {seconds} saat berlalu",
       "modelLabel": "Model",
       "deepHint": "Model fikiran mendalam lebih perlahan tetapi lebih menyeluruh — sila bersabar",
-      "billingCharged": "Penggunaan ini menelan kos {amount}, ditolak daripada baki anda",
+      "billingCharged": "Penggunaan ini menelan kos kira-kira {amount}, ditanggung oleh baki anda",
       "billingOnHouse": "Penggunaan ini menelan kos {amount} — baki tidak mencukupi, kali ini percuma daripada kami",
       "billingBalance": "Baki {balance}"
     },
@@ -918,7 +918,7 @@
         "publishHint": "Penerbitan akan menyenaraikannya di Pasaran."
       },
       "billing": {
-        "charged": "Pusingan ini menelan kos {amount}, ditolak daripada baki anda",
+        "charged": "Pusingan ini menelan kos kira-kira {amount}, ditanggung oleh baki anda",
         "onHouse": "Pusingan ini menelan kos {amount} — baki tidak mencukupi, kali ini percuma"
       },
       "balanceLine": "Baki {balance} · Penjanaan dikenakan mengikut kos sebenar, kredit pendaftaran digunakan dahulu",
@@ -1140,7 +1140,7 @@
     "recharge": "Tambah nilai",
     "ledgerTitle": "Transaksi",
     "ledgerEmpty": "Tiada transaksi lagi",
-    "aiCarryLine": "Caj AI yang kecil dijumlahkan dan ditolak daripada baki anda dalam sen penuh. Belum ditolak: {amount}.",
+    "aiCarryLine": "Caj AI yang kecil dijumlahkan dan ditolak daripada baki anda dalam gandaan {unit}. Belum ditolak: {amount}.",
     "colTime": "Masa",
     "colKind": "Jenis",
     "colAmount": "Jumlah",

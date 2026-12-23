@@ -882,7 +882,7 @@
       "progressReasoning": "Pemikiran mendalam — {chars} karakter penalaran, {seconds} detik berlalu",
       "modelLabel": "Model",
       "deepHint": "Model berpikir mendalam lebih lambat tetapi lebih menyeluruh — mohon bersabar",
-      "billingCharged": "Penggunaan ini menelan biaya {amount}, dipotong dari saldo Anda",
+      "billingCharged": "Penggunaan ini menelan biaya sekitar {amount}, ditanggung saldo Anda",
       "billingOnHouse": "Penggunaan ini menelan biaya {amount} — saldo tidak cukup, kali ini gratis dari kami",
       "billingBalance": "Saldo {balance}"
     },
@@ -918,7 +918,7 @@
         "publishHint": "Penerbitan akan mencantumkannya di Marketplace."
       },
       "billing": {
-        "charged": "Giliran ini berbiaya {amount}, dipotong dari saldo Anda",
+        "charged": "Giliran ini berbiaya sekitar {amount}, ditanggung saldo Anda",
         "onHouse": "Giliran ini berbiaya {amount} — saldo tidak cukup, kali ini kami yang traktir"
       },
       "balanceLine": "Saldo {balance} · Pembuatan dihitung sesuai biaya aktual, kredit pendaftaran digunakan lebih dulu",
@@ -1140,7 +1140,7 @@
     "recharge": "Isi saldo",
     "ledgerTitle": "Transaksi",
     "ledgerEmpty": "Belum ada transaksi",
-    "aiCarryLine": "Biaya AI kecil dijumlahkan dan dipotong dari saldo Anda dalam sen utuh. Belum dipotong: {amount}.",
+    "aiCarryLine": "Biaya AI kecil dijumlahkan dan dipotong dari saldo Anda per kelipatan {unit}. Belum dipotong: {amount}.",
     "colTime": "Waktu",
     "colKind": "Jenis",
     "colAmount": "Jumlah",

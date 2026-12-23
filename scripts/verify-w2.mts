@@ -53,7 +53,7 @@ const mgmt = await import('@/lib/openrouter-mgmt');
   throw new Error('verify-w2: fx offline');
 });
 const { reconcileStalePending } = await import('@/lib/ai-alloc');
-const { syncAiQuota, reconcileAllQuotas, usdFromCents, centsFromUsd } = await import('@/lib/ai-quota');
+const { syncAiQuota, reconcileAllQuotas, usdFromCents } = await import('@/lib/ai-quota');
 // This suite pins settlement semantics read by read: make ai-usage / ai-key wait for their sync as before.
 // The ~1.5 s desktop read budget itself is covered by verify-quota-fast-reads.
 (await import('@/lib/ai-quota')).__setQuotaReadDefaultsForTests({ maxAgeMs: 0, waitMs: 60_000 });
@@ -182,15 +182,13 @@ tampered[3] = Buffer.from('tampered-payload').toString('base64');
 assert.throws(() => decryptKeyMaterial(tampered.join(':')), '篡改密文必须解密失败');
 ok('加解密往返成功，密文不含明文，篡改即失败');
 
-// ---------- 4. 折算：进向下、出向上（刻意不对称，成本不能少收） ----------
+// ---------- 4. 折算：入账向下取整 ----------
 console.log('\n[4] 折算方向');
 assert.strictEqual(usdFromCents(2000, 7.3, 1.2), 2.28);   // 20 元 → 2.2831 → 2.28
 assert.strictEqual(usdFromCents(876, 7.3, 1.2), 1.0);     // 整除边界
 assert.strictEqual(usdFromCents(877, 7.3, 1.2), 1.0);     // 1.0011 不向上
 assert.strictEqual(usdFromCents(1, 7.3, 1.2), 0);
-assert.strictEqual(centsFromUsd(1, 7.3, 1.2), 876);       // 1 美元用量 → 876 分
-assert.strictEqual(centsFromUsd(0.001, 7.3, 1.2), 1);     // 极小用量向上取整到 1 分，不白送
-ok('入账折算向下取整、用量折算向上取整');
+ok('入账折算向下取整（用量扣费见 verify-ai-carry）');
 
 // ---------- 12. 遗留 pending 对账（旧模型残留） ----------
 console.log('\n[12] 遗留 pending 对账');
@@ -272,7 +270,9 @@ ok('首次同步：建立用量水位，不扣钱');
 orKeys.get(row0.orKeyHash)!.usage = 2.0;
 const before7 = getBalance(userId);
 const usage2 = await (await aiUsageGET(bearerReq(awdk1.plaintextKey, 'http://localhost/api/account/ai-usage'))).json();
-const owed = centsFromUsd(2.0, RATE, MARGIN);
+// whole cents of an exact charge; the rest is carried (lib/ai-carry.ts)
+const wholeCents = (usd: number, rate: number, margin: number) => Math.floor(usd * rate * margin * 100 + 1e-6);
+const owed = wholeCents(2.0, RATE, MARGIN);
 assert.strictEqual(getBalance(userId), before7 - owed, '新增用量按实际消耗扣 Credits');
 assert.strictEqual(usage2.creditsCents, before7 - owed);
 assert.strictEqual(usage2.usageUsd, 2.0);

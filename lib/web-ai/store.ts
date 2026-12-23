@@ -5,12 +5,13 @@ import { siteConfig } from '@/lib/site-config';
 import { createHash } from 'crypto';
 import { getDb, withTransaction } from '@/lib/db';
 import { spendCredits, refundSpend, InsufficientCreditsError } from '@/lib/credits';
+import { addAiCharge, ceilCents, decString, exactCents } from '@/lib/ai-carry';
 import { captureServiceFunding, type ServiceFunding } from '@/lib/subscription';
 import { WebError, WEB_MODEL, PRICE_CAP, reserveUsdFor, type WebInput, type WebPrice } from './contract';
 export interface WebRequestRow {
   userId: string; requestId: string; payloadHash: string; state: 'reserved' | 'submitted' | 'usage_pending' | 'settled' | 'released' | 'refunded_pending';
   model: string; reserveCents: number; reserveLedgerId: number; fundingJson: string; exchangeRate: number; margin: number;
-  createdAt: string; updatedAt: string; generationId: string | null; costUsd: number | null; chargedCents: number | null; chargeLedgerId: number | null; errorCode: string | null;
+  createdAt: string; updatedAt: string; generationId: string | null; costUsd: number | null; chargedCents: number | null; chargeLedgerId: number | null; chargeExact?: string | null; errorCode: string | null;
 }
 
 interface AgentRunRow {
@@ -100,27 +101,27 @@ export function settleRequest(userId: string, requestId: string, costUsd: number
     const row = getRequest(userId,requestId)!;
     if (row.state === 'settled') return row;
     if (!['submitted','usage_pending'].includes(row.state)) throw new Error('Request has not been submitted');
-    const cents = Math.ceil(costUsd * row.exchangeRate * row.margin * 100);
+    const exact = exactCents(costUsd, row.exchangeRate, row.margin);
     // Provider price/token cap violation is NOT permission to bill above the displayed ceiling.
-    if (cents > row.reserveCents) {
+    if (ceilCents(exact) > row.reserveCents) {
       db.prepare('UPDATE web_ai_request SET costUsd=? WHERE userId=? AND requestId=?').run(costUsd,userId,requestId);
       markPending(userId,requestId,'cost_cap_exceeded'); return getRequest(userId,requestId)!;
     }
     const settledAt = new Date().toISOString();
     refundSpend(db,row.reserveLedgerId,{ meta: { service: 'web_ai',phase: 'unreserve',requestId } });
-    const charge = waive ? 0 : cents;
+    const charge = waive ? 0 : addAiCharge(db, userId, exact);
     const ledger = charge > 0 ? spendCredits(db,{ userId,amountCents:charge,funding:JSON.parse(row.fundingJson) as ServiceFunding,ledgerKind:'service_spend',
       // Re-debit at original authorization time, including lots that expired during generation.
       // Transaction contains both operations; other spends never see the released funds.
       nowIso:row.createdAt,meta:{service:'web_ai',phase:'settle',requestId,model:row.model,costUsd,exchangeRate:row.exchangeRate,margin:row.margin,settledAt} }) : null;
-    db.prepare("UPDATE web_ai_request SET state='settled',costUsd=?,chargedCents=?,chargeLedgerId=?,errorCode=NULL,updatedAt=? WHERE userId=? AND requestId=?").run(costUsd,charge,ledger?.id ?? null,settledAt,userId,requestId);
+    db.prepare("UPDATE web_ai_request SET state='settled',costUsd=?,chargedCents=?,chargeExact=?,chargeLedgerId=?,errorCode=NULL,updatedAt=? WHERE userId=? AND requestId=?").run(costUsd,charge,waive ? '0' : decString(exact),ledger?.id ?? null,settledAt,userId,requestId);
     return getRequest(userId,requestId)!;
   });
 }
 export function receipt(row: WebRequestRow) {
   return { requestId:row.requestId,state:row.state,model:row.model,reservedCents:row.reserveCents,
     ...(row.costUsd!==null ? {costUsd:row.costUsd} : {}),
-    ...(row.state==='settled' ? {chargedCents:row.chargedCents,ledgerId:row.chargeLedgerId} : {}),
+    ...(row.state==='settled' ? {chargedCents:row.chargedCents,...(row.chargeExact!=null ? {chargeExact:Number(row.chargeExact)} : {}),ledgerId:row.chargeLedgerId} : {}),
     ...(['released','refunded_pending'].includes(row.state) ? {chargedCents:0} : {}), ...(row.errorCode ? {errorCode:row.errorCode} : {}),updatedAt:row.updatedAt };
 }
 

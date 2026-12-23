@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {randomUUID} from 'crypto';
 import type {UpstreamRequest,UpstreamResult} from '../ai-stream';
-import {platformModels,usageCostCny} from './catalog';
+import {platformModels,usageCostCnyExact} from './catalog';
+import {dec,displayCents,mul,toNumber} from '../ai-carry';
 import {validateChat} from './proxy';
 import {authorizeCostCny,reserveCostCny,submitted,pending,release,settleCostCny} from './billing';
 import {getBalance} from '../credits';
@@ -43,10 +44,10 @@ export async function connectPostpaidSkill(req:UpstreamRequest,international:boo
                 try {
                     while(true){const next=await reader.read();if(next.done)break;size+=next.value.length;if(size>32000000)throw new Error('response_too_large');buffer+=decoder.decode(next.value,{stream:true});let end;while((end=buffer.indexOf('\n'))>=0){consume(buffer.slice(0,end).replace(/\r$/,''));buffer=buffer.slice(end+1);}}
                     buffer+=decoder.decode();if(buffer.trim())consume(buffer.trim());if(!done||!usage)throw new Error('usage_pending');
-                    const cost=international?usage.cost*exchange:usageCostCny(model,usage,false);
-                    if(!Number.isFinite(cost)||cost<0)throw new Error('usage_pending');
+                    const cost=international?mul(usage.cost,exchange):usageCostCnyExact(model,usage,false);
+                    if(toNumber(cost)<0)throw new Error('usage_pending');
                     const settled=settleCostCny(userId,id,cost,usage);if(settled.state!=='settled')throw new Error('usage_pending');
-                    bill={costCents:settled.chargedCents??0,charged:true,balanceCents:getBalance(userId)};
+                    bill={costCents:displayCents(dec(settled.chargeExact??0)),charged:true,balanceCents:getBalance(userId)};
                     send('data: [DONE]\n\n');
                 }catch{pending(userId,id);send('data: {"error":{"code":"usage_pending"}}\n\ndata: [DONE]\n\n');}
                 finally{await reader.cancel().catch(()=>undefined);reader.releaseLock();if(!detached)try{controller.close();}catch{/* disconnected */}}

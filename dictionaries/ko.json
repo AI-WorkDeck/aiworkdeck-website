@@ -882,7 +882,7 @@
       "progressReasoning": "심층 사고 — 추론 {chars}자, {seconds}초 경과",
       "modelLabel": "모델",
       "deepHint": "심층 사고 모델은 느리지만 더 철저합니다 — 잠시만 기다려 주세요",
-      "billingCharged": "이번 실행 비용은 {amount}이며 잔액에서 차감되었습니다",
+      "billingCharged": "이번 실행 비용은 약 {amount}이며 잔액으로 결제됩니다",
       "billingOnHouse": "이번 실행 비용은 {amount}입니다 — 잔액이 부족하여 이번에는 무료로 제공됩니다",
       "billingBalance": "잔액 {balance}"
     },
@@ -918,7 +918,7 @@
         "publishHint": "게시하면 마켓플레이스에 등록됩니다"
       },
       "billing": {
-        "charged": "이번 턴 비용은 {amount}이며 잔액에서 차감됩니다",
+        "charged": "이번 턴 비용은 약 {amount}이며 잔액으로 결제됩니다",
         "onHouse": "이번 턴 비용은 {amount} — 잔액이 부족하지만, 이번에는 무료로 제공합니다"
       },
       "balanceLine": "잔액 {balance} · 생성은 실제 비용 기준으로 과금되며, 가입 크레딧이 먼저 사용됩니다",
@@ -1140,7 +1140,7 @@
     "recharge": "충전",
     "ledgerTitle": "거래 내역",
     "ledgerEmpty": "아직 거래 내역이 없습니다",
-    "aiCarryLine": "소액의 AI 요금은 합산되어 잔액에서 1센트 단위로 차감됩니다. 아직 차감되지 않은 금액: {amount}",
+    "aiCarryLine": "소액의 AI 요금은 합산되어 잔액에서 {unit} 단위로 차감됩니다. 아직 차감되지 않은 금액: {amount}",
     "colTime": "시간",
     "colKind": "유형",
     "colAmount": "금액",

@@ -348,7 +348,8 @@ try {
   await check('Deletion tombstones settled/released/refunded Web receipts and retains accounting links and incident audit', async () => {
     const a=user(),before=providerCalls;
     withTransaction(d=>grantCredits(d,{userId:a.id,pool:'reward',amountCents:100,ledgerKind:'gift'}));
-    const first=input();reserveRequest(a.id,first,1,1);markSubmitted(a.id,first.requestId);settleRequest(a.id,first.requestId,0.01);
+    const first=input();reserveRequest(a.id,first,1,1);markSubmitted(a.id,first.requestId);settleRequest(a.id,first.requestId,0.0105);
+    assert.equal((db.prepare('SELECT COUNT(*) n FROM ai_charge_carry WHERE userId=?').get(a.id) as {n:number}).n,1);
     const second=input();reserveRequest(a.id,second,1,1);releaseRequest(a.id,second.requestId,'synthetic-release');
     const third=input(),reserved=reserveRequest(a.id,third,1,1);markSubmitted(a.id,third.requestId);
     refundUnverified(a.id,third.requestId,new Date(Date.parse(reserved.createdAt)+RECONCILIATION_DEADLINE_MS+1).toISOString());
@@ -357,6 +358,7 @@ try {
       assert.equal(findDeletionBlocker(a.id),null);
       const result=await deleteAccount(a.id);assert.ok('deletedAt' in result);assert.equal(getUserByToken(a.token),undefined);
       assert.equal((db.prepare('SELECT COUNT(*) n FROM web_ai_request WHERE userId=?').get(a.id) as {n:number}).n,0);
+      assert.equal((db.prepare('SELECT COUNT(*) n FROM ai_charge_carry WHERE userId IN (?,?)').get(a.id,tombstone) as {n:number}).n,0,'the waiting fraction goes with the account');
       for(const row of rows){
         assert.deepEqual(getRequest(tombstone,row.requestId),{...row,userId:tombstone});
         for(const id of [row.reserveLedgerId,row.chargeLedgerId].filter(v=>v!==null))assert.equal((db.prepare('SELECT userId FROM wallet_ledger WHERE id=?').get(id) as {userId:string}).userId,tombstone);
@@ -393,7 +395,7 @@ try {
     try {
       assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as {v:number}).v, 37);
       closeDb(); db = getDb();
-      assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as {v:number}).v, 62);
+      assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as {v:number}).v, 63);
       assert.deepEqual(db.prepare('SELECT * FROM web_ai_request ORDER BY userId,requestId').all(), requests);
       assert.deepEqual(db.prepare('SELECT COUNT(*) n FROM wallet_ledger').get(), ledgers);
       for (const table of laterTables) {

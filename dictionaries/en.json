@@ -909,7 +909,7 @@
       "progressReasoning": "Deep thinking — {chars} reasoning characters, {seconds}s elapsed",
       "modelLabel": "Model",
       "deepHint": "Deep-thinking models are slower but more thorough — please be patient",
-      "billingCharged": "This run cost {amount}, deducted from your balance",
+      "billingCharged": "This run cost about {amount}, covered by your balance",
       "billingOnHouse": "This run cost {amount} — balance insufficient, on the house this time",
       "billingBalance": "Balance {balance}"
     },
@@ -945,7 +945,7 @@
         "publishHint": "Publishing lists it on the Marketplace."
       },
       "billing": {
-        "charged": "This turn cost {amount}, deducted from your balance",
+        "charged": "This turn cost about {amount}, covered by your balance",
         "onHouse": "This turn cost {amount} — balance insufficient, on the house this time"
       },
       "balanceLine": "Balance {balance} · Generation is metered at actual cost, sign-up credits are used first",
@@ -1170,7 +1170,7 @@
     "recharge": "Top up",
     "ledgerTitle": "Transactions",
     "ledgerEmpty": "No transactions yet",
-    "aiCarryLine": "Small AI charges are added up and taken from your balance in whole cents. Not yet deducted: {amount}.",
+    "aiCarryLine": "Small AI charges are added up and taken from your balance in steps of {unit}. Not yet deducted: {amount}.",
     "colTime": "Time",
     "colKind": "Type",
     "colAmount": "Amount",

@@ -10,7 +10,8 @@ import type { ServiceFunding } from '../subscription';
 import type { OrKeyRow } from '../openrouter-keys';
 import * as mgmt from '../openrouter-mgmt';
 import { bailianConfigured, deepseekConfigured, isDeepSeekModelId } from './config';
-import { usageCostCny, type PlatformModel } from './catalog';
+import { usageCostCnyExact, type PlatformModel } from './catalog';
+import { addAiCharge, ceilCents, dec, decString, exactCents, toNumber, type Dec } from '../ai-carry';
 import { CIRCLE_DEEPSEEK_SOURCE_KIND, getUserMarginMultiplier } from '../circle-firms';
 import { bqtLinkedLawyer, bqtMarginMultiplier, enqueueConsume } from '../bqt-member';
 import { isBqtEligibleModel, bqtAiCreditsCents, bqtAuthorize, bqtFunding, bqtFundingJson, bqtHasActiveRequest, bqtReserveLedgerId, bqtTakeApproval, dispatchBqtConsume } from '../bqt-ai';
@@ -18,7 +19,7 @@ export interface PlatformRequest {
   userId:string; requestId:string; payloadHash:string; state:string; model:string;
   reserveCents:number; reserveLedgerId:number; fundingJson:string; priceJson:string; thinking:number;
   exchangeRate:number; margin:number; createdAt:string; updatedAt:string; costCny:number|null; costUsd:number|null;
-  chargedCents:number|null; usageJson:string|null; errorCode:string|null; turnTag?:string|null; settleLedgerId?:number|null;
+  chargedCents:number|null; usageJson:string|null; errorCode:string|null; turnTag?:string|null; settleLedgerId?:number|null; chargeExact?:string|null;
 }
 export const requestRow=(userId:string,id:string)=>getDb().prepare('SELECT * FROM platform_ai_request WHERE userId=? AND requestId=?').get(userId,id) as PlatformRequest|undefined;
 /** Q24: `X-AWD-Turn` is a 32-hex opaque hash from the desktop. Anything else is ignored, never rejected. */
@@ -32,8 +33,8 @@ const PENDING_RECOVERY_MS=15*60_000;
 export function retireOpenRouter(userId:string,includeRetired=false):Promise<void> {
   const prior=retirement.get(userId);
   const next=(prior?prior.catch(()=>undefined):Promise.resolve()).then(async()=>{
-    const rows=getDb().prepare(`SELECT k.* FROM openrouter_keys k WHERE k.userId=? AND
-      (k.disabledAt IS NULL OR EXISTS(SELECT 1 FROM bailian_retired_key r WHERE r.keyId=k.id AND (r.lastCheckedAt IS NULL OR ?=1)))`).all(userId,includeRetired?1:0) as OrKeyRow[];
+    const rows=getDb().prepare(`SELECT k.*, k.disabledAt < (SELECT appliedAt FROM schema_version WHERE version=63) closedBefore FROM openrouter_keys k WHERE k.userId=? AND
+      (k.disabledAt IS NULL OR EXISTS(SELECT 1 FROM bailian_retired_key r WHERE r.keyId=k.id AND (r.lastCheckedAt IS NULL OR ?=1)))`).all(userId,includeRetired?1:0) as (OrKeyRow&{closedBefore:number|null})[];
     for(const row of rows) {
       if(!row.disabledAt) {
         await mgmt.disableKey(row.orKeyHash);
@@ -43,7 +44,7 @@ export function retireOpenRouter(userId:string,includeRetired=false):Promise<voi
         });
       }
       const remote=await mgmt.getKey(row.orKeyHash);
-      settleUsage(row,remote.usageUsd,getExchangeRateInfo().rate,getUserMarginMultiplier(userId));
+      settleUsage(row,remote.usageUsd,getExchangeRateInfo().rate,getUserMarginMultiplier(userId),undefined,!!row.closedBefore);
       getDb().prepare('UPDATE bailian_retired_key SET lastCheckedAt=? WHERE keyId=?').run(new Date().toISOString(),row.id);
     }
   });
@@ -140,33 +141,37 @@ export function release(userId:string,id:string,definitiveRejection=false) {
 }
 export function settle(userId:string,id:string,usage:Record<string,unknown>) {
   const row=requestRow(userId,id)!;
-  const cost=usageCostCny(JSON.parse(row.priceJson),usage,!!row.thinking,row.createdAt);
+  const cost=usageCostCnyExact(JSON.parse(row.priceJson),usage,!!row.thinking,row.createdAt);
   return settleCostCny(userId,id,cost,usage);
 }
-export function settleCostCny(userId:string,id:string,cost:number,usage:Record<string,unknown>) {
+/** Charges exactly cost × margin: whole cents now, the rest carried on the account (lib/ai-carry.ts). */
+export function settleCostCny(userId:string,id:string,exactCost:number|Dec,usage:Record<string,unknown>) {
+  const cost=typeof exactCost==='number'?exactCost:toNumber(exactCost);
   if(!Number.isFinite(cost)||cost<0)throw new Error('usage_pending');
   let requestNo:string|undefined;
   const settled=withTransaction(db=>{
     const row=requestRow(userId,id)!;
     if(row.state==='settled')return row;
     if(!['submitted','usage_pending'].includes(row.state))throw new Error('uncertain_request');
-    const cents=Math.ceil(cost*row.margin*100);
+    const exact=exactCents(dec(exactCost),row.margin), cap=ceilCents(exact);
     db.prepare('UPDATE platform_ai_request SET usageJson=?,costCny=?,costUsd=? WHERE userId=? AND requestId=?').run(JSON.stringify(usage),cost,cost/row.exchangeRate,userId,id);
     const bqt=bqtFunding(row.fundingJson);
     if(bqt) {
       // Never bill points beyond the preflighted ceiling; same incident path as wallet rows.
-      if(cents>row.reserveCents){pending(userId,id,'cost_cap_exceeded');return requestRow(userId,id)!;}
+      if(cap>row.reserveCents){pending(userId,id,'cost_cap_exceeded');return requestRow(userId,id)!;}
+      const cents=addAiCharge(db,userId,exact,'bqt');
       // requestId is client-chosen and only unique per user, so the BQT refId includes the user.
       if(cents>0)requestNo=enqueueConsume(db,{userId,lawyerId:bqt.lawyerId,cents,service:'platform_ai',refId:`${userId}:${id}`}).requestNo;
-      db.prepare("UPDATE platform_ai_request SET state='settled',chargedCents=?,errorCode=NULL,updatedAt=? WHERE userId=? AND requestId=?").run(cents,new Date().toISOString(),userId,id);
+      db.prepare("UPDATE platform_ai_request SET state='settled',chargedCents=?,chargeExact=?,errorCode=NULL,updatedAt=? WHERE userId=? AND requestId=?").run(cents,decString(exact),new Date().toISOString(),userId,id);
       return requestRow(userId,id)!;
     }
-    if(cents>row.reserveCents&&!acceptsPostpaid(userId,JSON.parse(row.fundingJson) as ServiceFunding)){pending(userId,id,'cost_cap_exceeded');return requestRow(userId,id)!;}
+    if(cap>row.reserveCents&&!acceptsPostpaid(userId,JSON.parse(row.fundingJson) as ServiceFunding)){pending(userId,id,'cost_cap_exceeded');return requestRow(userId,id)!;}
     refundSpend(db,row.reserveLedgerId,{meta:{service:'platform_ai',phase:'unreserve',requestId:id}});
+    const cents=addAiCharge(db,userId,exact);
     const excludeSourceKinds=isDeepSeekModelId(row.model)?undefined:[CIRCLE_DEEPSEEK_SOURCE_KIND];
     const spend=cents>0?spendCredits(db,{userId,amountCents:cents,funding:JSON.parse(row.fundingJson) as ServiceFunding,delivered:true,ledgerKind:'ai_alloc',nowIso:row.createdAt,excludeSourceKinds,
       meta:{service:'platform_ai',provider:'bailian',phase:'settle',requestId:id,model:row.model,costCny:cost,exchangeRate:row.exchangeRate,margin:row.margin}}):null;
-    db.prepare("UPDATE platform_ai_request SET state='settled',chargedCents=?,settleLedgerId=?,errorCode=NULL,updatedAt=? WHERE userId=? AND requestId=?").run(cents,spend?.id??null,new Date().toISOString(),userId,id);
+    db.prepare("UPDATE platform_ai_request SET state='settled',chargedCents=?,chargeExact=?,settleLedgerId=?,errorCode=NULL,updatedAt=? WHERE userId=? AND requestId=?").run(cents,decString(exact),spend?.id??null,new Date().toISOString(),userId,id);
     return requestRow(userId,id)!;
   });
   dispatchBqtConsume(requestNo);

@@ -909,7 +909,7 @@
       "progressReasoning": "Tiefes Nachdenken — {chars} Reasoning-Zeichen, {seconds} s vergangen",
       "modelLabel": "Modell",
       "deepHint": "Modelle mit vertieftem Nachdenken sind langsamer, aber gründlicher — bitte haben Sie Geduld",
-      "billingCharged": "Dieser Durchlauf hat {amount} gekostet, von Ihrem Guthaben abgezogen",
+      "billingCharged": "Dieser Durchlauf hat etwa {amount} gekostet, gedeckt durch Ihr Guthaben",
       "billingOnHouse": "Dieser Durchlauf hat {amount} gekostet — Guthaben unzureichend, diesmal auf Kosten des Hauses",
       "billingBalance": "Guthaben {balance}"
     },
@@ -945,7 +945,7 @@
         "publishHint": "Durch die Veröffentlichung wird sie im Marketplace gelistet."
       },
       "billing": {
-        "charged": "Dieser Durchgang kostete {amount} und wurde von Ihrem Guthaben abgezogen",
+        "charged": "Dieser Durchgang kostete etwa {amount}, gedeckt durch Ihr Guthaben",
         "onHouse": "Dieser Durchgang kostete {amount} — Guthaben unzureichend, diesmal auf Kosten des Hauses"
       },
       "balanceLine": "Guthaben {balance} · Die Generierung wird nach tatsächlichen Kosten abgerechnet, Anmelde-Guthaben wird zuerst verwendet",
@@ -1170,7 +1170,7 @@
     "recharge": "Aufladen",
     "ledgerTitle": "Transaktionen",
     "ledgerEmpty": "Noch keine Transaktionen",
-    "aiCarryLine": "Kleine KI-Gebühren werden zusammengerechnet und in ganzen Cent von Ihrem Guthaben abgebucht. Noch nicht abgebucht: {amount}.",
+    "aiCarryLine": "Kleine KI-Gebühren werden zusammengerechnet und in Schritten von {unit} von Ihrem Guthaben abgebucht. Noch nicht abgebucht: {amount}.",
     "colTime": "Zeit",
     "colKind": "Typ",
     "colAmount": "Betrag",
