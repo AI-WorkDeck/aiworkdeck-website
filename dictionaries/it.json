@@ -751,9 +751,9 @@
     "webTemplateBtn": "Scarica il template per plugin Web",
     "webDocLink": "Guida rapida all'SDK",
     "filePick": "Fai clic per scegliere il pacchetto del plugin (.zip)",
-    "priceLabel": "Prezzo (CNY)",
-    "priceHint": "0 = gratuito; lascia vuoto per mantenere il prezzo della versione precedente. Fino a CNY 1999. Voci a pagamento: ricevi il [[share.author]]% dell’importo della vendita in Credits (non prelevabili). {terms}",
-    "priceInvalid": "Il prezzo deve essere 0 (gratuito) o compreso tra 0,01 e 1999 CNY",
+    "priceLabel": "Prezzo ([[price.currency]])",
+    "priceHint": "0 = gratuito; lascia vuoto per mantenere il prezzo della versione precedente. Fino a [[price.currency]] 1999. Voci a pagamento: ricevi il [[share.author]]% dell’importo della vendita in Credits (non prelevabili). {terms}",
+    "priceInvalid": "Il prezzo deve essere 0 (gratuito) o compreso tra 0,01 e 1999 [[price.currency]]",
     "priceUnavailable": "Gli invii a pagamento non sono ancora aperti su questo sito. {terms}",
     "termsLink": "Vedi i Termini, sezione 6.",
     "submitFailed": "Invio non riuscito",
@@ -858,9 +858,9 @@
       "promptPlaceholder": "# Revisione del contratto di lavoro\n\nSei un avvocato della RPC specializzato in diritto del lavoro.\n\n## Flusso di lavoro\n1. Leggi il documento per intero;\n2. Verifica clausola per clausola: periodo di prova, patto di non concorrenza, penali, orario di lavoro, recesso;\n3. Per ogni problema: cita il testo, spiega il rischio, fornisci una formulazione pronta da incollare;\n4. Redigi una nota di revisione in Word.\n\n## Requisiti\n- Classifica i rischi in alto / medio / basso;\n- Verifica ogni norma prima di citarla;\n- Dichiara quando non sei sicuro; non inventare mai leggi o riferimenti giurisprudenziali.",
       "output": "Com'è fatto il deliverable (facoltativo)",
       "outputPlaceholder": "ad es. Un memo di revisione con una valutazione complessiva, un elenco dei rischi (citazione / rischio / formulazione suggerita) e ulteriori raccomandazioni.",
-      "price": "Prezzo (CNY)",
+      "price": "Prezzo ([[price.currency]])",
       "pricePlaceholder": "0",
-      "priceHint": "0 = gratuito. Fino a CNY 1999. Voci a pagamento: ricevi il [[share.author]]% dell’importo della vendita in Credits (non prelevabili). {terms}",
+      "priceHint": "0 = gratuito. Fino a [[price.currency]] 1999. Voci a pagamento: ricevi il [[share.author]]% dell’importo della vendita in Credits (non prelevabili). {terms}",
       "priceUnavailable": "Gli invii a pagamento non sono ancora aperti su questo sito. {terms}",
       "termsLink": "Vedi i Termini, sezione 6."
     },
@@ -882,7 +882,7 @@
       "unauthorized": "Accedi prima di continuare",
       "generic": "Si è verificato un errore, riprova",
       "invalid_category": "Categoria non valida",
-      "invalid_price": "Il prezzo deve essere 0 (gratuito) o tra 0,01 e 1999 CNY"
+      "invalid_price": "Il prezzo deve essere 0 (gratuito) o tra 0,01 e 1999 [[price.currency]]"
     },
     "aiAssist": {
       "title": "Lascia che l'IA rediga la tua skill",

@@ -723,9 +723,9 @@
     "webTemplateBtn": "Tải xuống mẫu plugin Web",
     "webDocLink": "Bắt đầu nhanh với SDK",
     "filePick": "Nhấp để chọn gói plugin (.zip)",
-    "priceLabel": "Giá (CNY)",
-    "priceHint": "0 = miễn phí; để trống để giữ giá của phiên bản trước. Tối đa CNY 1999. Mục trả phí: bạn nhận [[share.author]]% giá trị bán dưới dạng Credits (không thể rút). {terms}",
-    "priceInvalid": "Giá phải là 0 (miễn phí) hoặc từ 0,01 đến 1999 CNY",
+    "priceLabel": "Giá ([[price.currency]])",
+    "priceHint": "0 = miễn phí; để trống để giữ giá của phiên bản trước. Tối đa [[price.currency]] 1999. Mục trả phí: bạn nhận [[share.author]]% giá trị bán dưới dạng Credits (không thể rút). {terms}",
+    "priceInvalid": "Giá phải là 0 (miễn phí) hoặc từ 0,01 đến 1999 [[price.currency]]",
     "priceUnavailable": "Trang này chưa mở nhận nội dung trả phí. {terms}",
     "termsLink": "Xem Điều khoản, mục 6.",
     "submitFailed": "Gửi không thành công",
@@ -830,9 +830,9 @@
       "promptPlaceholder": "# Rà soát hợp đồng lao động\n\nBạn là luật sư Trung Quốc chuyên về luật lao động.\n\n## Quy trình\n1. Đọc toàn bộ tài liệu;\n2. Kiểm tra từng điều khoản: thử việc, cạnh tranh không lường trước, phạt vi phạm, giờ làm việc, chấm dứt hợp đồng;\n3. Với mỗi vấn đề: trích dẫn nội dung, giải thích rủi ro, đưa ra văn bản mẫu có thể dùng ngay;\n4. Tạo biên bản rà soát dưới dạng Word.\n\n## Yêu cầu\n- Phân loại rủi ro cao / trung bình / thấp;\n- Kiểm tra kỹ mọi quy định trước khi trích dẫn;\n- Nói rõ khi không chắc chắn; không bao giờ bịa dẫn chiếu luật án lệ hoặc văn bản pháp luật.",
       "output": "Sản phẩm đầu ra trông như thế nào (tùy chọn)",
       "outputPlaceholder": "VD: Biên bản rà soát với đánh giá tổng thể, danh sách rủi ro (trích dẫn / rủi ro / cách viết đề xuất), và các khuyến nghị bổ sung.",
-      "price": "Giá (CNY)",
+      "price": "Giá ([[price.currency]])",
       "pricePlaceholder": "0",
-      "priceHint": "0 = miễn phí. Tối đa CNY 1999. Mục trả phí: bạn nhận [[share.author]]% giá trị bán dưới dạng Credits (không thể rút). {terms}",
+      "priceHint": "0 = miễn phí. Tối đa [[price.currency]] 1999. Mục trả phí: bạn nhận [[share.author]]% giá trị bán dưới dạng Credits (không thể rút). {terms}",
       "priceUnavailable": "Trang này chưa mở nhận nội dung trả phí. {terms}",
       "termsLink": "Xem Điều khoản, mục 6."
     },
@@ -854,7 +854,7 @@
       "unauthorized": "Vui lòng đăng nhập trước",
       "generic": "Đã xảy ra lỗi, vui lòng thử lại",
       "invalid_category": "Danh mục không hợp lệ",
-      "invalid_price": "Giá phải bằng 0 (miễn phí) hoặc từ CNY 0.01 đến 1999"
+      "invalid_price": "Giá phải bằng 0 (miễn phí) hoặc từ [[price.currency]] 0.01 đến 1999"
     },
     "aiAssist": {
       "title": "Để AI soạn thảo skill cho bạn",

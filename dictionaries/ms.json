@@ -723,9 +723,9 @@
     "webTemplateBtn": "Muat turun templat plugin Web",
     "webDocLink": "Mula pantas SDK",
     "filePick": "Klik untuk memilih pakej plugin (.zip)",
-    "priceLabel": "Harga (CNY)",
-    "priceHint": "0 = percuma; biarkan kosong untuk mengekalkan harga versi sebelumnya. Sehingga CNY 1999. Entri berbayar: anda menerima [[share.author]]% daripada nilai jualan sebagai Credits (tidak boleh dikeluarkan). {terms}",
-    "priceInvalid": "Harga mesti 0 (percuma) atau antara 0.01 hingga 1999 CNY",
+    "priceLabel": "Harga ([[price.currency]])",
+    "priceHint": "0 = percuma; biarkan kosong untuk mengekalkan harga versi sebelumnya. Sehingga [[price.currency]] 1999. Entri berbayar: anda menerima [[share.author]]% daripada nilai jualan sebagai Credits (tidak boleh dikeluarkan). {terms}",
+    "priceInvalid": "Harga mesti 0 (percuma) atau antara 0.01 hingga 1999 [[price.currency]]",
     "priceUnavailable": "Penyerahan berbayar belum dibuka di laman ini. {terms}",
     "termsLink": "Lihat Terma, seksyen 6.",
     "submitFailed": "Penghantaran gagal",
@@ -830,9 +830,9 @@
       "promptPlaceholder": "# Semakan Kontrak Pekerjaan\n\nAnda seorang peguam PRC yang pakar dalam undang-undang buruh.\n\n## Aliran Kerja\n1. Baca dokumen dengan sepenuhnya;\n2. Periksa klausa demi klausa: percubaan, sekaran tidak bersaing, penalti, waktu kerja, penamatan;\n3. Untuk setiap isu: petik teks, terangkan risiko, berikan ayat sedia tampal;\n4. Hasilkan memorandum semakan Word.\n\n## Keperluan\n- Kedudukkan risiko sebagai tinggi / sederhana / rendah;\n- Sahkan setiap undang-undang sebelum memetiknya;\n- Nyatakan apabila tidak pasti; jangan sesekali reka undang-undang atau rujukan kes.",
       "output": "Bentuk hasil akhir (pilihan)",
       "outputPlaceholder": "cth. Memorandum semakan dengan penilaian keseluruhan, senarai risiko (petikan / risiko / pindaan dicadangkan), dan cadangan lanjut.",
-      "price": "Harga (CNY)",
+      "price": "Harga ([[price.currency]])",
       "pricePlaceholder": "0",
-      "priceHint": "0 = percuma. Sehingga CNY 1999. Entri berbayar: anda menerima [[share.author]]% daripada nilai jualan sebagai Credits (tidak boleh dikeluarkan). {terms}",
+      "priceHint": "0 = percuma. Sehingga [[price.currency]] 1999. Entri berbayar: anda menerima [[share.author]]% daripada nilai jualan sebagai Credits (tidak boleh dikeluarkan). {terms}",
       "priceUnavailable": "Penyerahan berbayar belum dibuka di laman ini. {terms}",
       "termsLink": "Lihat Terma, seksyen 6."
     },
@@ -854,7 +854,7 @@
       "unauthorized": "Sila log masuk terlebih dahulu",
       "generic": "Sesuatu telah berlaku, sila cuba semula",
       "invalid_category": "Kategori tidak sah",
-      "invalid_price": "Harga mesti 0 (percuma) atau antara CNY 0.01 dan 1999"
+      "invalid_price": "Harga mesti 0 (percuma) atau antara [[price.currency]] 0.01 dan 1999"
     },
     "aiAssist": {
       "title": "Biar AI draf Skill anda",

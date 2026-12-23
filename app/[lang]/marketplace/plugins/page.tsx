@@ -11,6 +11,7 @@ import { Reveal } from '@/components/motion/Reveal';
 import { Button } from '@/components/ui/button';
 import { BuyButton } from '@/components/purchase/BuyButton';
 import { formatPrice } from '@/lib/price';
+import { SELLS_ITEMS } from '@/lib/features';
 import { MarketplaceHero } from '../MarketplaceHero';
 import { PluginMarketTags } from '@/components/plugins/PluginMarketTags';
 import { pageAlternates } from '@/lib/page-metadata';
@@ -83,7 +84,7 @@ export default async function MarketplacePluginsPage({ params }: { params: Promi
                         </p>
                         <PluginMarketTags plugin={p} labels={t.detail} />
                     </div>
-                    {(p.priceCents ?? 0) > 0 && (
+                    {SELLS_ITEMS && (p.priceCents ?? 0) > 0 && (
                         <span className="shrink-0 text-lg font-bold text-king-forest">
                             {formatPrice(p.priceCents!)}
                         </span>
@@ -220,6 +221,7 @@ export default async function MarketplacePluginsPage({ params }: { params: Promi
 
                 {/* 功能解锁 SKU（PR-W3）：桌面端本地小功能的一次性解锁，购买后写入账户权益，
                     桌面端连接账户（awdk_ Key）即生效。 */}
+                {featureProducts.length > 0 && <>
                 <Reveal delay={200}>
                     <div className="mt-14">
                         <SectionHead title={t.featureTitle} tag={t.featureTag} />
@@ -260,6 +262,7 @@ export default async function MarketplacePluginsPage({ params }: { params: Promi
                         </Reveal>
                     ))}
                 </div>
+                </>}
 
                 <Reveal delay={260}>
                     <p className="mt-12 text-center text-xs leading-relaxed text-neutral-gray-medium">

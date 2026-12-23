@@ -723,9 +723,9 @@
     "webTemplateBtn": "Unduh template plugin Web",
     "webDocLink": "Mulai cepat SDK",
     "filePick": "Klik untuk memilih paket plugin (.zip)",
-    "priceLabel": "Harga (CNY)",
-    "priceHint": "0 = gratis; kosongkan untuk mempertahankan harga versi sebelumnya. Maksimal CNY 1999. Entri berbayar: Anda menerima [[share.author]]% dari nilai penjualan sebagai Credits (tidak dapat ditarik). {terms}",
-    "priceInvalid": "Harga harus 0 (gratis) atau antara 0,01 dan 1999 CNY",
+    "priceLabel": "Harga ([[price.currency]])",
+    "priceHint": "0 = gratis; kosongkan untuk mempertahankan harga versi sebelumnya. Maksimal [[price.currency]] 1999. Entri berbayar: Anda menerima [[share.author]]% dari nilai penjualan sebagai Credits (tidak dapat ditarik). {terms}",
+    "priceInvalid": "Harga harus 0 (gratis) atau antara 0,01 dan 1999 [[price.currency]]",
     "priceUnavailable": "Pengiriman berbayar belum dibuka di situs ini. {terms}",
     "termsLink": "Lihat Ketentuan, bagian 6.",
     "submitFailed": "Pengiriman gagal",
@@ -830,9 +830,9 @@
       "promptPlaceholder": "# Tinjauan Kontrak Kerja\n\nAnda adalah pengacara Tiongkok (PRC) yang berspesialisasi dalam hukum ketenagakerjaan.\n\n## Alur Kerja\n1. Baca dokumen secara menyeluruh;\n2. Periksa klausa demi klausa: masa percobaan, larangan bersaing, sanksi, jam kerja, pemutusan hubungan kerja;\n3. Untuk setiap masalah: kutip teksnya, jelaskan risikonya, berikan rumusan yang siap ditempel;\n4. Buat memo tinjauan dalam format Word.\n\n## Persyaratan\n- Beri peringkat risiko tinggi / sedang / rendah;\n- Verifikasi setiap undang-undang sebelum mengutipnya;\n- Akui bila tidak yakin; jangan pernah mengarang pasal hukum atau rujukan putusan.",
       "output": "Bentuk hasil akhir (opsional)",
       "outputPlaceholder": "mis. Memo tinjauan berisi penilaian keseluruhan, daftar risiko (kutipan / risiko / rumusan yang disarankan), dan rekomendasi lanjutan.",
-      "price": "Harga (CNY)",
+      "price": "Harga ([[price.currency]])",
       "pricePlaceholder": "0",
-      "priceHint": "0 = gratis. Maksimal CNY 1999. Entri berbayar: Anda menerima [[share.author]]% dari nilai penjualan sebagai Credits (tidak dapat ditarik). {terms}",
+      "priceHint": "0 = gratis. Maksimal [[price.currency]] 1999. Entri berbayar: Anda menerima [[share.author]]% dari nilai penjualan sebagai Credits (tidak dapat ditarik). {terms}",
       "priceUnavailable": "Pengiriman berbayar belum dibuka di situs ini. {terms}",
       "termsLink": "Lihat Ketentuan, bagian 6."
     },
@@ -854,7 +854,7 @@
       "unauthorized": "Silakan masuk terlebih dahulu",
       "generic": "Terjadi kesalahan, silakan coba lagi",
       "invalid_category": "Kategori tidak valid",
-      "invalid_price": "Harga harus 0 (gratis) atau antara CNY 0.01 dan 1999"
+      "invalid_price": "Harga harus 0 (gratis) atau antara [[price.currency]] 0.01 dan 1999"
     },
     "aiAssist": {
       "title": "Biarkan AI menyusun draf skill Anda",

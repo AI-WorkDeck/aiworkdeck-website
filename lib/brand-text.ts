@@ -20,8 +20,16 @@ const PRICES: Values = { 'price.intro': SAAS_PRICING.proIntroMonthly, 'price.sta
 const TOKEN = /\[\[([a-z]+(?:\.[a-z]+)?(?::[a-z]+)?)\]\]/g;
 
 /** The value of one token. An inflected form falls back to the plain name in a language the brand does not offer. */
+/** What prices of skills are given in. A site that takes no paid submissions does not show these texts. */
+function priceCurrency(lang: string): Values {
+  const chinese = lang === 'zh' || lang === 'zh-hant';
+  if (siteConfig.currency === 'USD' && siteConfig.allowPaidSubmissions) return { 'price.currency': chinese ? '美元' : 'USD' };
+  // Arabic writes the yuan as a word, in two forms.
+  return { 'price.currency': chinese ? '元' : 'CNY', 'price.currency:word': 'يوان صيني', 'price.currency:acc': 'يوانًا صينيًا' };
+}
+
 function tokenValue(key: string, lang: string): string {
-  const table: Values = { ...common, ...(own[lang] ?? own.en), ...DEPLOYED, ...PRICES };
+  const table: Values = { ...common, ...(own[lang] ?? own.en), ...DEPLOYED, ...PRICES, ...priceCurrency(lang) };
   const value = table[key] ?? table[key.split(':')[0]];
   if (value === undefined) throw new Error(`Unknown brand token [[${key}]]`);
   return value;

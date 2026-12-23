@@ -2,6 +2,7 @@ import type Database from 'better-sqlite3';
 import { getProIntroQuote, PRO_TEST_PRODUCT } from './pro-products';
 import { isProPurchaseEnabled } from './pro-purchase-flag';
 import { siteConfig } from './site-config';
+import { brand } from './brand';
 import { wxpayAppAdapter } from './payments/wxpay-app-adapter';
 
 /**
@@ -24,7 +25,7 @@ export function mobileWxpayProEnabled(env: Record<string, string | undefined> = 
 export const MOBILE_WXPAY_PRO_TEST_ACCOUNTS = 'MOBILE_WXPAY_PRO_TEST_ACCOUNTS';
 
 export function isProPaymentTester(userId: string | null, env: Record<string, string | undefined> = process.env): boolean {
-  if (!userId) return false;
+  if (!userId || !brand.isDefault) return false; // a test of the default brand's own payments, no product of another brand
   return (env[MOBILE_WXPAY_PRO_TEST_ACCOUNTS] ?? '').split(',').map((s) => s.trim()).filter(Boolean).includes(userId);
 }
 

@@ -150,13 +150,18 @@ amounts are in the smallest unit: fen on `cn`, US cents on `intl`.
 | `unlocks` | `clipboard.unlimited` and `stage.unlimited`, each bought once |
 | `marketplace` | skills and plugins with a price; `authorPercent` goes to the author as credits, `paidSubmissions` lets users offer them |
 
-The plan contains 3 GB of cloud space; that is fixed in the code. Do not change a price while orders are open: a customer who
-pays an order with the old price gets an error, and you have to help them by hand.
+The plan contains 3 GB of cloud space; that is fixed in the code. The file decides about new
+orders only: whoever pays an order that was made before you changed or removed a price gets what was ordered.
 
 These sections are off until you switch them on in `features` of `brand.json`: `community` (forum), `chatRoom`,
 `quiz` (the personality test 法人格测试), `membershipTiers` (tiers by spending; they add credits to a top-up).
-`crossBorderConsent` of the `intl` site decides whether the website asks before a text goes to OpenRouter in the USA. The
-`cn` site uses Bailian in Beijing and does not ask.
+`crossBorderConsent` of a site decides whether the website asks before a text for the writing help of skills is sent to an AI
+model; without the key it asks. The sentence names the service: on `intl` OpenRouter in the USA, on `cn` Bailian, which is
+reached in Beijing, though some of its models may run outside mainland China.
+
+Users offer skills on every site with `paidSubmissions`; they offer plugins only on a `cn` site. Prices are in the currency
+of the site. An order of another brand or of your other site, for example in a copied database, is not given out here: it is
+reported once in the table `admin_audit` as `paid_order_sold_elsewhere`, and you refund it or pass it on.
 
 ## Keep it running
 

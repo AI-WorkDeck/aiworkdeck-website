@@ -750,9 +750,9 @@
     "webTemplateBtn": "Download Web plugin template",
     "webDocLink": "SDK quick start",
     "filePick": "Click to choose the plugin package (.zip)",
-    "priceLabel": "Price (CNY)",
-    "priceHint": "0 = free; leave blank to keep the previous version’s price. Up to CNY 1999. Paid entries: you receive [[share.author]]% of the sale as Credits (not withdrawable). {terms}",
-    "priceInvalid": "Price must be 0 (free) or between 0.01 and 1999 CNY",
+    "priceLabel": "Price ([[price.currency]])",
+    "priceHint": "0 = free; leave blank to keep the previous version’s price. Up to [[price.currency]] 1999. Paid entries: you receive [[share.author]]% of the sale as Credits (not withdrawable). {terms}",
+    "priceInvalid": "Price must be 0 (free) or between 0.01 and 1999 [[price.currency]]",
     "priceUnavailable": "Paid submissions aren’t open on this site yet. {terms}",
     "termsLink": "See the Terms, section 6.",
     "submitFailed": "Submission failed",
@@ -857,9 +857,9 @@
       "promptPlaceholder": "# Employment Contract Review\n\nYou are a PRC lawyer specialising in labour law.\n\n## Workflow\n1. Read the document in full;\n2. Check clause by clause: probation, non-compete, penalties, working hours, termination;\n3. For each issue: quote the text, explain the risk, give ready-to-paste wording;\n4. Produce a Word review memo.\n\n## Requirements\n- Grade risks high / medium / low;\n- Verify every statute before citing it;\n- Say so when unsure; never invent law or case references.",
       "output": "What the deliverable looks like (optional)",
       "outputPlaceholder": "e.g. A review memo with an overall assessment, a risk list (quote / risk / suggested wording), and further recommendations.",
-      "price": "Price (CNY)",
+      "price": "Price ([[price.currency]])",
       "pricePlaceholder": "0",
-      "priceHint": "0 = free. Up to CNY 1999. Paid entries: you receive [[share.author]]% of the sale as Credits (not withdrawable). {terms}",
+      "priceHint": "0 = free. Up to [[price.currency]] 1999. Paid entries: you receive [[share.author]]% of the sale as Credits (not withdrawable). {terms}",
       "priceUnavailable": "Paid submissions aren’t open on this site yet. {terms}",
       "termsLink": "See the Terms, section 6."
     },
@@ -881,7 +881,7 @@
       "unauthorized": "Please sign in first",
       "generic": "Something went wrong, please retry",
       "invalid_category": "Invalid category",
-      "invalid_price": "Price must be 0 (free) or between CNY 0.01 and 1999"
+      "invalid_price": "Price must be 0 (free) or between [[price.currency]] 0.01 and 1999"
     },
     "aiAssist": {
       "title": "Let AI draft your skill",

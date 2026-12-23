@@ -24,6 +24,7 @@ export function PricingPageView({
     t,
     download,
     grantLabels,
+    shop,
 }: {
     lang: Locale;
     /** dict.pricingPage */
@@ -31,6 +32,7 @@ export function PricingPageView({
     /** 全站统一的下载按钮文字 */
     download: string;
     grantLabels?: any;
+    shop: { topUp: string; unlocks: string };
 }) {
     // Personal Pro is sold on both sites (CNY via WeChat Pay, USD via Stripe Checkout) at the site's prices.
     // FAQ entries whose copy is mainland-specific (WeChat intro wording, CNY allowance, trial, seats) stay mainland-only;
@@ -69,7 +71,7 @@ export function PricingPageView({
 
             <div className="container mx-auto max-w-6xl px-4 md:px-8">
                 <section className="mt-9 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3" aria-label={t.cardsAria}>
-                    {(SELLS_TOP_UP || SELLS_UNLOCKS) && <div className="order-2 flex lg:order-1 [&>*]:w-full"><OpenSourceCard lang={lang} p={t.openSource} download={download} grantLabels={grantLabels} /></div>}
+                    {(SELLS_TOP_UP || SELLS_UNLOCKS) && <div className="order-2 flex lg:order-1 [&>*]:w-full"><OpenSourceCard lang={lang} p={t.openSource} download={download} grantLabels={grantLabels} shop={shop} /></div>}
                     {SELLS_PRO && <div className="order-1 flex lg:order-2 [&>*]:w-full"><ProCard lang={lang} p={t.pro} /></div>}
                     {/* Our own offer: installation for law firms */}
                     {brand.isDefault && <div className="order-3 flex [&>*]:w-full"><TeamCard lang={lang} p={t.team} /></div>}

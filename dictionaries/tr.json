@@ -723,9 +723,9 @@
     "webTemplateBtn": "Web eklenti şablonunu indirin",
     "webDocLink": "SDK hızlı başlangıç",
     "filePick": "Eklenti paketini (.zip) seçmek için tıklayın",
-    "priceLabel": "Fiyat (CNY)",
-    "priceHint": "0 = ücretsiz; önceki sürümün fiyatını korumak için boş bırakın. En fazla CNY 1999. Ücretli öğeler: satış tutarının %[[share.author]]’ini Credits olarak alırsınız (çekilemez). {terms}",
-    "priceInvalid": "Fiyat 0 (ücretsiz) olmalı ya da 0,01 ile 1999 CNY arasında olmalıdır",
+    "priceLabel": "Fiyat ([[price.currency]])",
+    "priceHint": "0 = ücretsiz; önceki sürümün fiyatını korumak için boş bırakın. En fazla [[price.currency]] 1999. Ücretli öğeler: satış tutarının %[[share.author]]’ini Credits olarak alırsınız (çekilemez). {terms}",
+    "priceInvalid": "Fiyat 0 (ücretsiz) olmalı ya da 0,01 ile 1999 [[price.currency]] arasında olmalıdır",
     "priceUnavailable": "Bu sitede ücretli gönderimler henüz açık değil. {terms}",
     "termsLink": "Koşullar, bölüm 6’ya bakın.",
     "submitFailed": "Gönderim başarısız oldu",
@@ -830,9 +830,9 @@
       "promptPlaceholder": "# İş Sözleşmesi İncelemesi\n\nİş hukukunda uzmanlaşmış bir Çin Halk Cumhuriyeti avukatsınız.\n\n## İş Akışı\n1. Belgeyi baştan sona okuyun;\n2. Madde madde kontrol edin: deneme süresi, rekabet yasağı, cezalar, çalışma saatleri, fesih;\n3. Her sorun için: metni alıntılayın, riski açıklayın, yapıştırmaya hazır ifade verin;\n4. Word formatında bir inceleme notu hazırlayın.\n\n## Gereksinimler\n- Riskleri yüksek / orta / düşük olarak derecelendirin;\n- Atıf yapmadan önce her yasal hükmü doğrulayın;\n- Emin olmadığınızda bunu söyleyin; asla yasa veya içtihat referansı uydurmayın.",
       "output": "Teslim edilecek çıktı nasıl görünüyor (isteğe bağlı)",
       "outputPlaceholder": "örn. Genel bir değerlendirme, risk listesi (alıntı / risk / önerilen ifade) ve ek öneriler içeren bir inceleme notu.",
-      "price": "Fiyat (CNY)",
+      "price": "Fiyat ([[price.currency]])",
       "pricePlaceholder": "0",
-      "priceHint": "0 = ücretsiz. En fazla CNY 1999. Ücretli öğeler: satış tutarının %[[share.author]]’ini Credits olarak alırsınız (çekilemez). {terms}",
+      "priceHint": "0 = ücretsiz. En fazla [[price.currency]] 1999. Ücretli öğeler: satış tutarının %[[share.author]]’ini Credits olarak alırsınız (çekilemez). {terms}",
       "priceUnavailable": "Bu sitede ücretli gönderimler henüz açık değil. {terms}",
       "termsLink": "Koşullar, bölüm 6’ya bakın."
     },
@@ -854,7 +854,7 @@
       "unauthorized": "Lütfen önce oturum açın",
       "generic": "Bir şeyler ters gitti, lütfen tekrar deneyin",
       "invalid_category": "Geçersiz kategori",
-      "invalid_price": "Fiyat 0 (ücretsiz) veya 0,01 ile 1999 CNY arasında olmalıdır"
+      "invalid_price": "Fiyat 0 (ücretsiz) veya 0,01 ile 1999 [[price.currency]] arasında olmalıdır"
     },
     "aiAssist": {
       "title": "Yapay zekâ sizin için beceriyi taslak haline getirsine",

@@ -723,9 +723,9 @@
     "webTemplateBtn": "Webプラグインテンプレートをダウンロード",
     "webDocLink": "SDKクイックスタート",
     "filePick": "クリックしてプラグインパッケージ(.zip)を選択",
-    "priceLabel": "価格(CNY)",
-    "priceHint": "0 = 無料。空欄のままにすると前バージョンの価格が維持されます。最高 CNY 1999。有料の項目が売れると、売上金額の[[share.author]]%をCredits（出金不可）として受け取ります。{terms}",
-    "priceInvalid": "価格は0(無料)または0.01~1999 CNYの範囲で指定してください",
+    "priceLabel": "価格([[price.currency]])",
+    "priceHint": "0 = 無料。空欄のままにすると前バージョンの価格が維持されます。最高 [[price.currency]] 1999。有料の項目が売れると、売上金額の[[share.author]]%をCredits（出金不可）として受け取ります。{terms}",
+    "priceInvalid": "価格は0(無料)または0.01~1999 [[price.currency]]の範囲で指定してください",
     "priceUnavailable": "このサイトでは有料の投稿をまだ受け付けていません。{terms}",
     "termsLink": "利用規約第6条をご覧ください。",
     "submitFailed": "送信に失敗しました",
@@ -830,9 +830,9 @@
       "promptPlaceholder": "# 雇用契約書レビュー\n\nあなたは労働法を専門とする中国（PRC）の弁護士です。\n\n## ワークフロー\n1. ドキュメントを全文読む；\n2. 条項ごとに確認する：試用期間、競業避止、違約金、勤務時間、契約解除；\n3. 各問題について：該当箇所を引用し、リスクを説明し、貼り付けてすぐ使える文言を提示する；\n4. Word形式のレビューメモを作成する。\n\n## 要件\n- リスクを高 / 中 / 低で格付けする；\n- 法令は引用前に必ず確認する；\n- 確信が持てない場合はその旨を伝え、法令や判例を決してでっち上げない。",
       "output": "成果物のイメージ（任意）",
       "outputPlaceholder": "例: 総合評価、リスク一覧（引用 / リスク / 提案文言）、追加の推奨事項を含むレビューメモ。",
-      "price": "価格(CNY)",
+      "price": "価格([[price.currency]])",
       "pricePlaceholder": "0",
-      "priceHint": "0 = 無料。最高 CNY 1999。有料の項目が売れると、売上金額の[[share.author]]%をCredits（出金不可）として受け取ります。{terms}",
+      "priceHint": "0 = 無料。最高 [[price.currency]] 1999。有料の項目が売れると、売上金額の[[share.author]]%をCredits（出金不可）として受け取ります。{terms}",
       "priceUnavailable": "このサイトでは有料の投稿をまだ受け付けていません。{terms}",
       "termsLink": "利用規約第6条をご覧ください。"
     },
@@ -854,7 +854,7 @@
       "unauthorized": "先にサインインしてください",
       "generic": "エラーが発生しました。もう一度お試しください",
       "invalid_category": "カテゴリが無効です",
-      "invalid_price": "価格は0（無料）またはCNY 0.01〜1999の範囲である必要があります"
+      "invalid_price": "価格は0（無料）または[[price.currency]] 0.01〜1999の範囲である必要があります"
     },
     "aiAssist": {
       "title": "AIにスキルの下書きを作成させる",

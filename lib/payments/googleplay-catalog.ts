@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { brand } from '@/lib/brand';
+import { SHOP_PRODUCT_ID } from './appstore-catalog';
 
 /**
  * Google Play Billing 消耗型商品目录与站点面值权威表。
@@ -20,7 +21,7 @@ export const GOOGLEPLAY_CATALOG: Record<string, Readonly<Record<string, number>>
  * 或未收录档位返回 null。
  */
 export function googleplayFaceValue(currency: string, productId: string): number | null {
-  if (!Object.prototype.hasOwnProperty.call(GOOGLEPLAY_CATALOG, currency)) return null;
+  if (!SHOP_PRODUCT_ID.test(productId) || !Object.prototype.hasOwnProperty.call(GOOGLEPLAY_CATALOG, currency)) return null;
   const table = GOOGLEPLAY_CATALOG[currency];
   if (!Object.prototype.hasOwnProperty.call(table, productId)) return null;
   return table[productId];

@@ -759,9 +759,9 @@
     "webTemplateBtn": "Baixar modelo de plugin web",
     "webDocLink": "Início rápido do SDK",
     "filePick": "Clique para escolher o pacote do plugin (.zip)",
-    "priceLabel": "Preço (CNY)",
-    "priceHint": "0 = gratuito; deixe em branco para manter o preço da versão anterior. Até CNY 1999. Itens pagos: você recebe [[share.author]]% do valor da venda em Credits (não sacáveis). {terms}",
-    "priceInvalid": "O preço deve ser 0 (grátis) ou estar entre 0,01 e 1999 CNY",
+    "priceLabel": "Preço ([[price.currency]])",
+    "priceHint": "0 = gratuito; deixe em branco para manter o preço da versão anterior. Até [[price.currency]] 1999. Itens pagos: você recebe [[share.author]]% do valor da venda em Credits (não sacáveis). {terms}",
+    "priceInvalid": "O preço deve ser 0 (grátis) ou estar entre 0,01 e 1999 [[price.currency]]",
     "priceUnavailable": "Envios pagos ainda não estão abertos neste site. {terms}",
     "termsLink": "Consulte os Termos, seção 6.",
     "submitFailed": "Falha no envio",
@@ -866,9 +866,9 @@
       "promptPlaceholder": "# Revisão de contrato de trabalho\n\nVocê é um advogado da RPC especializado em direito do trabalho.\n\n## Fluxo de trabalho\n1. Leia o documento por completo;\n2. Verifique cláusula por cláusula: período de experiência, não concorrência, penalidades, jornada de trabalho, rescisão;\n3. Para cada problema: cite o texto, explique o risco, ofereça uma redação pronta para colar;\n4. Produza um memorando de revisão em Word.\n\n## Requisitos\n- Classifique os riscos em alto / médio / baixo;\n- Verifique cada lei antes de citá-la;\n- Diga quando não tiver certeza; nunca invente leis ou referências jurisprudenciais.",
       "output": "Como será o entregável (opcional)",
       "outputPlaceholder": "ex.: Um memorando de revisão com uma avaliação geral, uma lista de riscos (citação / risco / redação sugerida) e recomendações adicionais.",
-      "price": "Preço (CNY)",
+      "price": "Preço ([[price.currency]])",
       "pricePlaceholder": "0",
-      "priceHint": "0 = gratuito. Até CNY 1999. Itens pagos: você recebe [[share.author]]% do valor da venda em Credits (não sacáveis). {terms}",
+      "priceHint": "0 = gratuito. Até [[price.currency]] 1999. Itens pagos: você recebe [[share.author]]% do valor da venda em Credits (não sacáveis). {terms}",
       "priceUnavailable": "Envios pagos ainda não estão abertos neste site. {terms}",
       "termsLink": "Consulte os Termos, seção 6."
     },
@@ -890,7 +890,7 @@
       "unauthorized": "Faça login primeiro",
       "generic": "Algo deu errado, tente novamente",
       "invalid_category": "Categoria inválida",
-      "invalid_price": "O preço deve ser 0 (gratuito) ou entre 0,01 e 1999 CNY"
+      "invalid_price": "O preço deve ser 0 (gratuito) ou entre 0,01 e 1999 [[price.currency]]"
     },
     "aiAssist": {
       "title": "Deixe a IA redigir sua skill",

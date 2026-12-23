@@ -27,7 +27,7 @@ export async function generateMetadata({
     const intl = SITE_ID === 'intl';
     if (!brand.isDefault) {
         const hero = offerHero(t, lang);
-        return { title: hero.title, description: hero.subtitle, alternates: pageAlternates(lang, '/pricing', { crossSite: true }) };
+        return { title: hero.title, description: hero.subtitle || undefined, alternates: pageAlternates(lang, '/pricing', { crossSite: true }) };
     }
     return {
         title: t.heroTitle.replace('{price}', SITE_SAAS_PRICING.proIntroMonthly),
@@ -62,7 +62,7 @@ export default async function PricingPage({
     return (
         <>
             <JsonLd data={faqPageJsonLd(faqLd)} />
-            <PricingPageView lang={lang} t={t} download={dict.common.webWorkbench.download} grantLabels={dict.common?.grant} />
+            <PricingPageView lang={lang} t={t} download={dict.common.webWorkbench.download} grantLabels={dict.common?.grant} shop={{ topUp: dict.accountPage.recharge, unlocks: dict.pluginsPage.featureTitle }} />
         </>
     );
 }

@@ -723,9 +723,9 @@
     "webTemplateBtn": "웹 플러그인 템플릿 다운로드",
     "webDocLink": "SDK 빠른 시작",
     "filePick": "클릭하여 플러그인 패키지(.zip) 선택",
-    "priceLabel": "가격(CNY)",
-    "priceHint": "0 = 무료. 비워 두면 이전 버전의 가격이 유지됩니다. 최대 CNY 1999. 유료 항목이 판매되면 판매 금액의 [[share.author]]%를 Credits(출금 불가)로 받습니다. {terms}",
-    "priceInvalid": "가격은 0(무료) 또는 0.01~1999 CNY 사이여야 합니다",
+    "priceLabel": "가격([[price.currency]])",
+    "priceHint": "0 = 무료. 비워 두면 이전 버전의 가격이 유지됩니다. 최대 [[price.currency]] 1999. 유료 항목이 판매되면 판매 금액의 [[share.author]]%를 Credits(출금 불가)로 받습니다. {terms}",
+    "priceInvalid": "가격은 0(무료) 또는 0.01~1999 [[price.currency]] 사이여야 합니다",
     "priceUnavailable": "이 사이트에서는 아직 유료 제출을 받지 않습니다. {terms}",
     "termsLink": "이용약관 제6조를 참조하세요.",
     "submitFailed": "제출 실패",
@@ -830,9 +830,9 @@
       "promptPlaceholder": "# 근로계약서 검토\n\n당신은 노동법을 전문으로 하는 중국(PRC) 변호사입니다.\n\n## 워크플로\n1. 문서를 전부 읽는다;\n2. 조항별로 확인한다: 수습 기간, 경업 금지, 위약금, 근로 시간, 계약 해지;\n3. 각 문제마다: 해당 문구를 인용하고, 위험을 설명하고, 바로 붙여넣을 수 있는 표현을 제시한다;\n4. Word 검토 메모를 작성한다.\n\n## 요구 사항\n- 위험을 높음 / 중간 / 낮음으로 등급화한다;\n- 법령은 인용하기 전에 반드시 확인한다;\n- 확신이 없으면 그렇게 말하고, 법령이나 판례를 절대 지어내지 않는다.",
       "output": "결과물 형태 (선택 사항)",
       "outputPlaceholder": "예: 전체 평가, 위험 목록(인용 / 위험 / 제안 문구), 추가 권고 사항이 포함된 검토 메모.",
-      "price": "가격(CNY)",
+      "price": "가격([[price.currency]])",
       "pricePlaceholder": "0",
-      "priceHint": "0 = 무료. 최대 CNY 1999. 유료 항목이 판매되면 판매 금액의 [[share.author]]%를 Credits(출금 불가)로 받습니다. {terms}",
+      "priceHint": "0 = 무료. 최대 [[price.currency]] 1999. 유료 항목이 판매되면 판매 금액의 [[share.author]]%를 Credits(출금 불가)로 받습니다. {terms}",
       "priceUnavailable": "이 사이트에서는 아직 유료 제출을 받지 않습니다. {terms}",
       "termsLink": "이용약관 제6조를 참조하세요."
     },
@@ -854,7 +854,7 @@
       "unauthorized": "먼저 로그인해 주세요",
       "generic": "문제가 발생했습니다. 다시 시도해 주세요",
       "invalid_category": "잘못된 카테고리입니다",
-      "invalid_price": "가격은 0(무료) 또는 CNY 0.01~1999 사이여야 합니다"
+      "invalid_price": "가격은 0(무료) 또는 [[price.currency]] 0.01~1999 사이여야 합니다"
     },
     "aiAssist": {
       "title": "AI로 스킬 초안 작성하기",

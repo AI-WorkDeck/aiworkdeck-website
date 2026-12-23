@@ -1,6 +1,9 @@
 import type { CurrencyCode } from './types';
 import { brand } from '@/lib/brand';
 
+/** The kit's rule for product ids in the App Store and Google Play. For new orders; a paid order is recovered whatever its id. */
+export const SHOP_PRODUCT_ID = /^[a-z0-9][a-z0-9_.]{0,39}$/;
+
 /**
  * Apple 内购的**权威价格表**（dev-board#426，设计
  * `2026-09-04-mobile-recharge-design.md` §4.2）。
@@ -42,7 +45,7 @@ export const APPSTORE_CURRENCY: CurrencyCode = 'CNY';
  * 这类原型键会取到函数，绕开档位表。
  */
 export function appstoreFaceValue(productId: string): number | undefined {
-  return Object.prototype.hasOwnProperty.call(APPSTORE_PRODUCTS, productId)
+  return SHOP_PRODUCT_ID.test(productId) && Object.prototype.hasOwnProperty.call(APPSTORE_PRODUCTS, productId)
     ? APPSTORE_PRODUCTS[productId]
     : undefined;
 }

@@ -16,6 +16,7 @@ import { CopyButton } from '@/components/skills/CopyButton';
 import { hasEntitlement } from '@/lib/purchases';
 import { BuyButton } from '@/components/purchase/BuyButton';
 import { formatPrice } from '@/lib/price';
+import { SELLS_ITEMS } from '@/lib/features';
 import { pageAlternates } from '@/lib/page-metadata';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { PageHero } from '@/components/layout/PageHero';
@@ -118,7 +119,7 @@ export default async function SkillDetailPage({
                                     </span>
                                 )}
                                 {/* 价格签走品牌色系（amber 在本站语义是警告/待审），与元数据签区分权重 */}
-                                <span
+                                {(SELLS_ITEMS || !priceCents) && <span
                                     className={
                                         priceCents > 0
                                             ? 'px-2 py-0.5 text-xs font-bold rounded-md bg-king-mint-lightest text-king-forest border border-king-mint-lighter/50'
@@ -126,7 +127,7 @@ export default async function SkillDetailPage({
                                     }
                                 >
                                     {priceCents > 0 ? formatPrice(priceCents) : t.free}
-                                </span>
+                                </span>}
                             </div>
                             <div className="flex items-center gap-4 mt-3 text-sm text-neutral-gray-medium flex-wrap">
                                 {author && (
@@ -231,7 +232,7 @@ export default async function SkillDetailPage({
                             ) : (
                                 <div className="p-10 flex flex-col items-center text-center gap-3">
                                     <Lock className="w-7 h-7 text-neutral-gray-medium/70" strokeWidth={1.5} />
-                                    <p className="text-sm text-neutral-gray-medium">{t.promptLocked}</p>
+                                    {SELLS_ITEMS && <p className="text-sm text-neutral-gray-medium">{t.promptLocked}</p>}
                                     {/* 购买意愿产生在撞锁点，行动点必须跟到这里（头卡的 BuyButton 已滚出视口） */}
                                     {priceCents > 0 && !isAuthor && (
                                         <div className="mt-2">

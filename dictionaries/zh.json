@@ -725,9 +725,9 @@
     "webTemplateBtn": "下载 Web 插件模板",
     "webDocLink": "SDK 快速上手",
     "filePick": "点击选择插件包（.zip）",
-    "priceLabel": "价格（元）",
-    "priceHint": "0 为免费，留空沿用上一版本的价格，最高 1999 元。付费条目成交后，你按成交金额的 [[share.author]]% 获得 Credits（不可提现）。{terms}",
-    "priceInvalid": "价格需为 0（免费）或 0.01 到 1999 元",
+    "priceLabel": "价格（[[price.currency]]）",
+    "priceHint": "0 为免费，留空沿用上一版本的价格，最高 1999 [[price.currency]]。付费条目成交后，你按成交金额的 [[share.author]]% 获得 Credits（不可提现）。{terms}",
+    "priceInvalid": "价格需为 0（免费）或 0.01 到 1999 [[price.currency]]",
     "priceUnavailable": "本站尚未开放付费投稿。{terms}",
     "termsLink": "详见服务条款第六条。",
     "submitFailed": "提交失败",
@@ -832,9 +832,9 @@
       "promptPlaceholder": "# 劳动合同审查\n\n你是一名擅长劳动法的中国执业律师。\n\n## 工作流程\n1. 读取文档，通读全文；\n2. 逐条排查：试用期、竞业限制、违约金、加班与工时、解除条件；\n3. 每个问题给出：原文摘录 → 风险说明 → 可直接替换的修改建议；\n4. 生成 Word 审查意见。\n\n## 要求\n- 风险分高/中/低三级；\n- 引用法条前先查法规核实；\n- 不确定就说明，不得编造法条或判例。",
       "output": "成果长什么样（选填）",
       "outputPlaceholder": "如：输出《审查意见》，分总体评价、风险清单（原文 / 风险 / 修改建议）、补充建议三部分。",
-      "price": "价格（元）",
+      "price": "价格（[[price.currency]]）",
       "pricePlaceholder": "0",
-      "priceHint": "0 为免费，最高 1999 元。付费条目成交后，你按成交金额的 [[share.author]]% 获得 Credits（不可提现）。{terms}",
+      "priceHint": "0 为免费，最高 1999 [[price.currency]]。付费条目成交后，你按成交金额的 [[share.author]]% 获得 Credits（不可提现）。{terms}",
       "priceUnavailable": "本站尚未开放付费投稿。{terms}",
       "termsLink": "详见服务条款第六条。"
     },
@@ -856,7 +856,7 @@
       "unauthorized": "请先登录",
       "generic": "提交失败，请稍后再试",
       "invalid_category": "分类不合法",
-      "invalid_price": "价格需为 0（免费）或 0.01 到 1999 元"
+      "invalid_price": "价格需为 0（免费）或 0.01 到 1999 [[price.currency]]"
     },
     "aiAssist": {
       "title": "AI 帮你写 Skill",

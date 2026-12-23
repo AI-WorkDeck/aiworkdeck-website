@@ -759,9 +759,9 @@
     "webTemplateBtn": "Télécharger le modèle de plugin Web",
     "webDocLink": "Démarrage rapide avec le SDK",
     "filePick": "Cliquez pour choisir le paquet du plugin (.zip)",
-    "priceLabel": "Prix (CNY)",
-    "priceHint": "0 = gratuit ; laissez vide pour conserver le prix de la version précédente. Jusqu’à 1999 CNY. Entrées payantes : vous recevez [[share.author]] % du montant de la vente en Credits (non retirables). {terms}",
-    "priceInvalid": "Le prix doit être 0 (gratuit) ou compris entre 0,01 et 1999 CNY",
+    "priceLabel": "Prix ([[price.currency]])",
+    "priceHint": "0 = gratuit ; laissez vide pour conserver le prix de la version précédente. Jusqu’à 1999 [[price.currency]]. Entrées payantes : vous recevez [[share.author]] % du montant de la vente en Credits (non retirables). {terms}",
+    "priceInvalid": "Le prix doit être 0 (gratuit) ou compris entre 0,01 et 1999 [[price.currency]]",
     "priceUnavailable": "Les soumissions payantes ne sont pas encore ouvertes sur ce site. {terms}",
     "termsLink": "Voir les Conditions, section 6.",
     "submitFailed": "Échec de la soumission",
@@ -866,9 +866,9 @@
       "promptPlaceholder": "# Analyse de contrat de travail\n\nVous êtes un avocat chinois spécialisé en droit du travail.\n\n## Déroulement\n1. Lisez le document en entier ;\n2. Vérifiez clause par clause : période d'essai, non-concurrence, pénalités, horaires de travail, rupture du contrat ;\n3. Pour chaque problème : citez le texte, expliquez le risque, proposez une formulation prête à copier ;\n4. Produisez un mémo de révision Word.\n\n## Exigences\n- Classez les risques en élevé / moyen / faible ;\n- Vérifiez chaque texte de loi avant de le citer ;\n- Dites-le en cas de doute ; n'inventez jamais de loi ni de jurisprudence.",
       "output": "À quoi ressemble le livrable (facultatif)",
       "outputPlaceholder": "ex. Un mémo de revue avec une évaluation globale, une liste des risques (citation / risque / formulation suggérée) et des recommandations complémentaires.",
-      "price": "Prix (CNY)",
+      "price": "Prix ([[price.currency]])",
       "pricePlaceholder": "0",
-      "priceHint": "0 = gratuit. Jusqu’à 1999 CNY. Entrées payantes : vous recevez [[share.author]] % du montant de la vente en Credits (non retirables). {terms}",
+      "priceHint": "0 = gratuit. Jusqu’à 1999 [[price.currency]]. Entrées payantes : vous recevez [[share.author]] % du montant de la vente en Credits (non retirables). {terms}",
       "priceUnavailable": "Les soumissions payantes ne sont pas encore ouvertes sur ce site. {terms}",
       "termsLink": "Voir les Conditions, section 6."
     },
@@ -890,7 +890,7 @@
       "unauthorized": "Veuillez d'abord vous connecter",
       "generic": "Une erreur est survenue, veuillez réessayer",
       "invalid_category": "Catégorie invalide",
-      "invalid_price": "Le prix doit être 0 (gratuit) ou entre 0,01 et 1999 CNY"
+      "invalid_price": "Le prix doit être 0 (gratuit) ou entre 0,01 et 1999 [[price.currency]]"
     },
     "aiAssist": {
       "title": "Laissez l'IA rédiger votre skill",

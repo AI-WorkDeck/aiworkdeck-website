@@ -17,7 +17,7 @@ const marketing = ['/articles', '/videos', '/videos/ep-lit-01', '/faq', '/update
 for (const path of marketing) assert.equal(status(path), features.marketingContent === 'default' ? 200 : 404, path);
 for (const path of ['/contributors', '/transparency']) assert.equal(status(path), features.openSourceCards ? 200 : 404, path);
 const sold = brand.pricing[siteConfig.id] ?? {};
-assert.equal(status('/pricing'), sold.pro || sold.topUp || sold.unlocks ? 200 : 404, '/pricing');
+assert.equal(status('/pricing'), sold.pro || sold.topUp || Object.keys(sold.unlocks ?? {}).length ? 200 : 404, '/pricing');
 for (const [path, on] of [['/community', features.community], ['/community/post/1', features.community], ['/community/chat', features.chatRoom], ['/quiz', features.quiz], ['/membership', features.membershipTiers]] as const) assert.equal(status(path), on ? 200 : 404, path);
 for (const path of ['', '/start', '/marketplace', '/legal/terms', '/faqs']) assert.equal(status(path), 200, path);
 assert.equal(DONATIONS, !!features.donations);

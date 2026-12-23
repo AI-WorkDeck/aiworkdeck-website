@@ -12,7 +12,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, CheckCircle, XCircle, Info } from 'lucide-react';
 import { siteConfig, formatSiteAmount } from '@/lib/site-config';
-import { SAAS_PRICING, SITE_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
+import { SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
+import { amountMinor, amountText, TOP_UP_AMOUNTS, TOP_UP_DEFAULT } from '@/lib/top-up';
+import { SELLS_TOP_UP } from '@/lib/features';
 
 /**
  * 钱包充值。两站两种支付形态，同一个订单接口：
@@ -23,11 +25,9 @@ import { SAAS_PRICING, SITE_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pric
  * 回跳后仍然只认 /api/payment/query 的结论——那条路径背后是通道回查 + 验签。
  */
 
-/** 快捷档位（本币单位），来自品牌目录的 pricing.json；预选中间一档。 */
-const PRESET_UNITS: number[] = (SITE_PRICING.topUp?.amounts ?? []).map(minor => minor / 100);
 /** 单笔上限，与服务端 ORDER_MAX_CENTS（1,000,000 个最小单位）保持同一个数。 */
 const MAX_UNITS = 10000;
-const DEFAULT_UNITS = String(PRESET_UNITS[Math.floor(PRESET_UNITS.length / 2)] ?? '');
+const DEFAULT_UNITS = amountText(TOP_UP_DEFAULT);
 /** 回跳落地后的确认窗口：webhook 与回跳并行，落地那一刻可能还没入账。 */
 const RETURN_CONFIRM_TRIES = 10;
 const SCAN_CONFIRM_TRIES = 60;
@@ -174,8 +174,8 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
     }, [returnOrder]);
 
     const handleCreateOrder = async () => {
-        const unitsNum = Number(units);
-        if (!Number.isInteger(unitsNum) || unitsNum <= 0 || unitsNum > MAX_UNITS) {
+        const minor = amountMinor(units);
+        if (minor === null || minor > MAX_UNITS * 100) {
             setErrorMsg(
                 t.rechargeInvalid.replace('{max}', String(MAX_UNITS)).replace('{currency}', siteConfig.currency)
             );
@@ -189,7 +189,7 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    amount: unitsNum * 100,
+                    amount: minor,
                     kind: 'recharge',
                     description: t.rechargeOrderDesc || t.rechargeTitle,
                     idempotencyKey: crypto.randomUUID(),
@@ -247,7 +247,7 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
                     </DialogTitle>
                 </DialogHeader>
 
-                {status === 'idle' && (
+                {status === 'idle' && SELLS_TOP_UP && (
                     <div className="space-y-6 py-4">
                         <p className="text-center text-sm text-neutral-gray-medium">
                             {isRedirectChannel ? t.rechargeHintRedirect : t.rechargeHint}
@@ -276,15 +276,15 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
                         )}
 
                         <div className="flex flex-wrap gap-2 justify-center">
-                            {PRESET_UNITS.map(preset => (
+                            {TOP_UP_AMOUNTS.map(amountText).map((preset, i) => (
                                 <Button
                                     key={preset}
-                                    variant={units === String(preset) ? 'default' : 'outline'}
+                                    variant={units === preset ? 'default' : 'outline'}
                                     size="sm"
-                                    onClick={() => setUnits(String(preset))}
-                                    className={units === String(preset) ? 'bg-king-forest' : ''}
+                                    onClick={() => setUnits(preset)}
+                                    className={units === preset ? 'bg-king-forest' : ''}
                                 >
-                                    {formatSiteAmount(preset * 100)}
+                                    {formatSiteAmount(TOP_UP_AMOUNTS[i])}
                                 </Button>
                             ))}
                         </div>
@@ -298,7 +298,7 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
                                 type="number"
                                 min="1"
                                 max={MAX_UNITS}
-                                step="1"
+                                step={TOP_UP_AMOUNTS.some(minor => minor % 100) ? '0.01' : '1'}
                                 value={units}
                                 onChange={e => setUnits(e.target.value)}
                                 placeholder={t.customPlaceholder.replace('{max}', String(MAX_UNITS))}
@@ -344,7 +344,7 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
                         <div className="text-center">
                             <p className="text-lg font-medium mb-2">{t.rechargeScan}</p>
                             <p className="text-sm text-neutral-gray-medium">
-                                {t.rechargeAmountLabel}: {formatSiteAmount(Number(units) * 100)}
+                                {t.rechargeAmountLabel}: {formatSiteAmount(amountMinor(units) ?? 0)}
                             </p>
                         </div>
                         <div className="flex justify-center">
@@ -385,9 +385,9 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
                             <p className="text-sm text-neutral-gray-medium mt-2">{errorMsg}</p>
                         </div>
                         <div className="flex flex-wrap gap-2 justify-center">
-                            <Button variant="outline" onClick={() => { setStatus('idle'); setErrorMsg(''); }}>
+                            {SELLS_TOP_UP && <Button variant="outline" onClick={() => { setStatus('idle'); setErrorMsg(''); }}>
                                 {t.retryInput}
-                            </Button>
+                            </Button>}
                             <Button onClick={handleClose} className="bg-king-forest hover:bg-king-forest/90">
                                 {t.close}
                             </Button>

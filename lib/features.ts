@@ -14,11 +14,8 @@ export const OPEN_SOURCE_CARDS = !!(brand.features.openSourceCards && REPO_URL);
 /** The document editor in the browser was built (/web). */
 export const WEB_EDITOR = brand.webEditor;
 
-/**
- * Ask before a text goes to OpenRouter in the USA: on the international site, if the brand wants that
- * (crossBorderConsent). The mainland site uses Bailian in Beijing. The default brand asks on both sites, as before.
- */
-export const ASKS_CROSS_BORDER = brand.isDefault || (SITE_ID === 'intl' && !!brand.sites.intl?.legal.crossBorderConsent);
+/** Ask before a text goes to a model that may run abroad (crossBorderConsent, on unless it is switched off). The default brand asks on both sites. */
+export const ASKS_CROSS_BORDER = brand.isDefault || (brand.sites[SITE_ID]?.legal.crossBorderConsent ?? true);
 
 export const COMMUNITY = !!brand.features.community;
 export const CHAT_ROOM = !!brand.features.chatRoom;

@@ -186,9 +186,11 @@ const CASES: Record<string, Case> = {
   'own prices, international site': { base: 'acme', site: 'intl', check: () => ownPrices({ price: '$', plan: ['顶点专业包', 'Acme Plus'] }) },
   'nothing for sale': { base: 'onesite', site: 'cn', check: nothingForSale },
   'top-up only': { base: 'onesite', site: 'cn', change: (_, dir) => fs.writeFileSync(path.join(dir, 'pricing.json'), JSON.stringify({ cn: { topUp: { amounts: [3000] } } })), async check() {
-    const html = await render('pricing', 'zh');
+    const user = await signedIn();
+    const html = await render('pricing', 'zh', user);
+    none(html, /解锁/, 'pricing page');
     assert.match(html, /¥100\.00 = 100 Credits/); assert.doesNotMatch(html, /Pro(?![a-z])|undefined|剪贴板与暂存区可单独解锁/);
-    const account = await render('account', 'zh', await signedIn());
+    const account = await render('account', 'zh', user);
     assert.match(account, />充值</); assert.doesNotMatch(account, /id="subscription"/);
   } },
   'our own sections are off': { base: 'onesite', site: 'cn', async check() {
@@ -222,8 +224,46 @@ const CASES: Record<string, Case> = {
     assert.doesNotMatch(await render('community', 'zh'), /\/community\/chat/);
   } },
   'texts of the international site go abroad': { base: 'acme', site: 'intl', change: b => { b.sites.intl.legal.crossBorderConsent = true; }, check: () => asksCrossBorder(true) },
+  'nothing said about abroad means ask': { base: 'acme', site: 'intl', change: b => { delete b.sites.intl.legal.crossBorderConsent; }, check: () => asksCrossBorder(true) },
   'the international site does not ask': { base: 'acme', site: 'intl', check: () => asksCrossBorder(false) },
-  'the mainland site uses Bailian': { base: 'onesite', site: 'cn', change: b => { b.sites.cn.legal.crossBorderConsent = true; }, check: () => asksCrossBorder(false) },
+  'the mainland site asks too': { base: 'onesite', site: 'cn', change: b => { b.sites.cn.legal.crossBorderConsent = true; }, check: () => asksCrossBorder(true) },
+  'the mainland site does not ask': { base: 'onesite', site: 'cn', change: b => { b.sites.cn.legal.crossBorderConsent = false; }, check: () => asksCrossBorder(false) },
+  'amounts to the cent (cn)': { base: 'acme', site: 'cn', check: () => exactAmounts({ intro: '¥12', monthly: '¥88', offered: [['10.50', 1050, '¥10.50'], ['70', 7000, '¥70.00']], first: 7000 }) },
+  'amounts to the cent (intl)': { base: 'acme', site: 'intl', check: () => exactAmounts({ intro: '', monthly: '$13', offered: [['1.99', 199, '$1.99'], ['16', 1600, '$16.00'], ['44', 4400, '$44.00']], first: 1600 }) },
+  'orders in a copied store (no prices)': { base: 'onesite', site: 'cn', check: copiedOrders },
+  'orders in a copied store (own prices)': { base: 'acme', site: 'cn', check: copiedOrders },
+  'an order outlives the price list': { base: 'acme', site: 'cn', change: (_, dir) => fs.rmSync(path.join(dir, 'pricing.json')), check: outlivesPrices },
+  'a price per skill in dollars': { base: 'acme', site: 'intl', change: (_, dir) => editPrices(dir, p => { p.intl.marketplace.paidSubmissions = true; }), async check() {
+    const { getDictionary } = await import('@/get-dictionary');
+    const { i18n } = await import('@/i18n-config');
+    for (const lang of i18n.locales) {
+      const d = await getDictionary(lang) as Json;
+      for (const text of [d.submitPage.fields.price, d.submitPage.fields.priceHint, d.submitPage.errors.invalid_price]) { assert.match(text, /USD|美元/, `${lang}: ${text}`); none(text, /CNY|人民币|يوان|(?<!美)元/, lang); }
+    }
+    const { createSkill } = await import('@/lib/skills-store');
+    await signedIn(); assert.equal(createSkill(paidSkill, 'u1').error, undefined);
+  } },
+  'no paid submissions on a site that sells skills': { base: 'acme', site: 'intl', async check() {
+    await signedIn();
+    const { createSkill, updateSkill } = await import('@/lib/skills-store');
+    assert.equal(createSkill(paidSkill, 'u1').error, 'invalid_price');
+    assert.ok(createSkill({ ...paidSkill, priceCents: 0 }, 'u1').skill);
+    assert.equal(updateSkill('paid', paidSkill, 'u1').error, 'invalid_price');
+  } },
+  'paid items when nothing is for sale': { base: 'onesite', site: 'cn', async check() {
+    const user = await signedIn();
+    fs.writeFileSync('data/skills.json', JSON.stringify([{ ...paidSkill, version: '1.0.0', authorId: 'someone', downloads: 0, createdAt: '2026-01-01', updatedAt: '2026-01-01', pricingModel: 'once' }]));
+    const html = await render('skills/[id]', 'zh', user, { id: 'paid' });
+    none(html, /¥|购买|免费</, 'skill page'); none(html, /secret prompt/, 'the content stays closed');
+    const { GET } = await import('@/app/api/account/membership/route');
+    const { NextRequest } = await import('next/server');
+    assert.equal((await GET(new NextRequest('https://www.solodesk.example/api/account/membership'))).status, 404, 'no tiers, no bonus to advertise');
+  } },
+  'unlocks only': { base: 'onesite', site: 'cn', change: (_, dir) => fs.writeFileSync(path.join(dir, 'pricing.json'), JSON.stringify({ cn: { unlocks: { 'clipboard.unlimited': 900 } } })), async check() {
+    const html = await render('pricing', 'zh', await signedIn());
+    none(html, /充值|暂存区|{topup}|undefined/, 'pricing page'); assert.match(html, /\/zh\/marketplace\/plugins/);
+    assert.match(await render('marketplace/plugins', 'zh'), /¥9\.00/);
+  } },
   'the default brand asks on its international site too': { base: 'aiworkdeck', site: 'intl', check: () => asksCrossBorder(true) },
   'logo of a language': { base: 'acme', site: 'cn', async check() {
     const { GET } = await import('@/app/brand/logo/[file]/route');
@@ -435,13 +475,13 @@ function none(text: string, what: RegExp, where: string) {
 }
 
 /** A page as the server makes it, on empty data. */
-async function render(page: string, lang: Locale, user?: string) {
+async function render(page: string, lang: Locale, user?: string, params: object = {}) {
   const { prerender } = await import('react-dom/static');
   if (!process.cwd().startsWith(fs.realpathSync(os.tmpdir()))) process.chdir(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-page-')));
   cookie.value = user;
   globalThis.fetch = (async () => new Response('', { status: 404 })) as typeof fetch;
   const { default: Page } = await import(path.join(ROOT, 'app/[lang]', page, 'page.tsx'));
-  const { prelude } = await prerender(await Page({ params: Promise.resolve({ lang }), searchParams: Promise.resolve({}) }));
+  const { prelude } = await prerender(await Page({ params: Promise.resolve({ lang, ...params }), searchParams: Promise.resolve({}) }));
   return (await new Response(prelude).text()).replace(/<!-- -->/g, '').replace(/&#x27;/g, "'");
 }
 
@@ -509,7 +549,7 @@ async function nothingForSale() {
     const { getDictionary } = await import('@/get-dictionary');
     const t = (await getDictionary(lang) as Json).accountPage;
     assert.ok(html.includes(t.walletTitle), `${lang}: the balance stays`);
-    for (const word of [t.recharge, t.purchasesTitle, t.developerCenterDesc]) assert.ok(!html.includes(`>${word}<`), `${lang}: ${word}`);
+    for (const word of [t.recharge, t.purchasesTitle, t.developerCenterDesc, (await getDictionary(lang)).pluginsPage.featureTitle]) assert.ok(!html.includes(`>${word}<`), `${lang}: ${word}`);
   }
   for (const body of [{ kind: 'recharge', amount: 5000 }, { kind: 'subscription', skuId: 'pro_monthly', amount: 14900 }, { kind: 'subscription', skuId: 'pro_monthly_intro', amount: 990 },
     { kind: 'purchase', skuId: 'feature:clipboard.unlimited', amount: 1990 }, { kind: 'subscription', skuId: 'plugin_sub:aifirm-partner:monthly', amount: 19900 }]) {
@@ -523,11 +563,82 @@ async function nothingForSale() {
   assert.equal((await import('@/lib/mobile-pro')).mobileProQuote(getDb(), 'u1', { MOBILE_WXPAY_PRO_ENABLED: 'true' }).available, false);
 }
 
+const paidSkill = { id: 'paid', name: 'paid', description: 'paid skill', triggers: ['paid'], allowedTools: [], output: 'text', prompt: 'secret prompt'.repeat(20), priceCents: 1000 } as Json;
+function editPrices(dir: string, change: (p: Json) => void) { const f = path.join(dir, 'pricing.json'); const p = JSON.parse(fs.readFileSync(f, 'utf8')); change(p); fs.writeFileSync(f, JSON.stringify(p)); }
+
+/** Written out by hand, not made with the code that is tested. */
+async function exactAmounts({ intro, monthly, offered, first }: { intro: string; monthly: string; offered: [string, number, string][]; first: number }) {
+  const { SITE_SAAS_PRICING } = await import('@/lib/saas-pricing');
+  assert.deepEqual([SITE_SAAS_PRICING.proIntroMonthly, SITE_SAAS_PRICING.proMonthly], [intro, monthly]);
+  const { amountMinor, amountText, TOP_UP_AMOUNTS, TOP_UP_DEFAULT } = await import('@/lib/top-up');
+  const { formatSiteAmount } = await import('@/lib/site-config');
+  assert.deepEqual(TOP_UP_AMOUNTS.map(minor => [amountText(minor), amountMinor(amountText(minor)), formatSiteAmount(minor)]), offered);
+  assert.equal(TOP_UP_DEFAULT, first);
+  assert.deepEqual(['25', '25.00', '25.5', '0', '-3', '1e3', '', '7.777', '٣'].map(amountMinor), [2500, 2500, null, null, null, null, null, null, null]);
+  const user = await signedIn();
+  for (const [, minor] of offered) assert.equal((await order(user, { kind: 'recharge', amount: minor, lang: 'en' })).status, 503, 'the server takes the offered amount');
+}
+
+/** Pays an order as the payment service would. */
+async function payOrder(id: string, amountMinor: number) {
+  const { settleFromChannel } = await import('@/lib/payments');
+  return settleFromChannel({ outTradeNo: id, paid: true, amountMinor, currency: 'CNY', channel: 'wxpay', transactionId: `tx-${id}` } as Json);
+}
+async function newOrder(id: string, kind: Json, skuId: string | null, amount: number, terms?: object | null) {
+  const { createOrder } = await import('@/lib/orders');
+  const { getDb } = await import('@/lib/db');
+  createOrder({ id, outTradeNo: id, description: id, amount, status: 'pending', userId: 'u1', kind, skuId, channel: 'wxpay', currency: 'CNY' });
+  if (terms !== undefined) getDb().prepare('UPDATE orders SET terms = ? WHERE id = ?').run(terms && JSON.stringify(terms), id);
+}
+const rows = async (sql: string) => ((await import('@/lib/db')).getDb().prepare(`SELECT COUNT(*) AS n FROM ${sql}`).get() as Json).n as number;
+
+/** Orders of AI WorkDeck, old ones without a record and new ones with it, are reported and not given out by another brand. */
+async function copiedOrders() {
+  await signedIn();
+  const { getDb } = await import('@/lib/db'); getDb();
+  const theirs = { brand: 'aiworkdeck', site: 'cn', days: 30, plan: 'monthly', credits: { monthlyCents: 74500, weeklyCents: 20000 }, authorPercent: 70 };
+  const sold: [string, string, string | null, number, string][] = [['topup', 'recharge', null, 1000, 'top-up'], ['unlock', 'purchase', 'feature:clipboard.unlimited', 600, 'feature'], ['skill', 'purchase', 'skill:paid', 1000, 'skill'],
+    ['month', 'subscription', 'pro_monthly', 14900, 'pro'], ['year', 'purchase', 'pro:yearly', 149000, 'pro']];
+  for (const [id, kind, sku, amount, product] of sold) for (const [suffix, terms] of [['-old', null], ['-new', { ...theirs, product }]] as const) {
+    await newOrder(id + suffix, kind, sku, amount, terms);
+    for (let i = 0; i < 2; i++) assert.deepEqual(await payOrder(id + suffix, amount), { ok: false, reason: 'sold_elsewhere' }, id + suffix);
+  }
+  assert.deepEqual([await rows('wallet_ledger'), await rows('entitlements'), await rows('pro_payment'), await rows('purchases'), await rows("orders WHERE status = 'paid'")], [0, 0, 0, 0, 0]);
+  assert.equal(await rows("admin_audit WHERE action = 'paid_order_sold_elsewhere'"), 10, 'each is reported once');
+  const { mobileProQuote } = await import('@/lib/mobile-pro');
+  const test = { MOBILE_WXPAY_PRO_TEST_ACCOUNTS: 'u1', WXPAY_APP_APPID: 'x', WXPAY_MCHID: 'x', WXPAY_APIV3_KEY: 'x', WXPAY_SERIAL_NO: 'x', WXPAY_PRIVATE_KEY_PATH: 'x' };
+  Object.assign(process.env, test);
+  assert.equal(mobileProQuote(getDb(), 'u1', { ...process.env, ...test }).available, false, "no payment test of AI WorkDeck");
+  const { appstoreFaceValue } = await import('@/lib/payments/appstore-catalog');
+  const { googleplayFaceValue } = await import('@/lib/payments/googleplay-catalog');
+  const { brand } = await import('@/lib/brand');
+  const long = 'a'.repeat(41);
+  for (const shop of Object.values(brand.pricing.cn?.topUp?.products ?? {})) shop![long] = 700;
+  assert.deepEqual([appstoreFaceValue(long), googleplayFaceValue('CNY', long)], [undefined, null], 'one rule for product ids of new orders');
+}
+
+/** An order of this brand from before a change of prices, or from when it still sold something. */
+async function outlivesPrices() {
+  await signedIn();
+  fs.writeFileSync('data/skills.json', JSON.stringify([{ ...paidSkill, authorId: 'u1' }]));
+  const { getDb } = await import('@/lib/db'); getDb();
+  await newOrder('early', 'subscription', 'pro_monthly', 8700, { brand: 'acme', site: 'cn', product: 'pro', plan: 'monthly', days: 30, credits: { monthlyCents: 32000, weeklyCents: 10000 } });
+  await newOrder('early-skill', 'purchase', 'skill:paid', 1000, { brand: 'acme', site: 'cn', product: 'skill', authorId: 'u1', authorPercent: 55 });
+  assert.deepEqual(await payOrder('early', 8800), { ok: false, reason: 'amount_mismatch' });
+  for (const [id, amount] of [['early', 8700], ['early-skill', 1000]] as const) { assert.deepEqual(await payOrder(id, amount), { ok: true, alreadyPaid: false }); assert.deepEqual(await payOrder(id, amount), { ok: true, alreadyPaid: true }); }
+  const row = (sql: string) => getDb().prepare(sql).get() as Json;
+  const period = row('SELECT * FROM subscription_period');
+  assert.deepEqual([period.monthlyCents, period.weeklyCents, await rows('pro_payment')], [32000, 10000, 1]);
+  const share = row("SELECT * FROM wallet_ledger WHERE kind = 'earning'");
+  assert.deepEqual([share.amountCents, JSON.parse(share.meta).sharePercent], [550, 55], 'the record names the share that was paid');
+}
+
 async function asksCrossBorder(asks: boolean) {
   const { getDictionary } = await import('@/get-dictionary');
   const { siteConfig } = await import('@/lib/site-config');
   const html = await render('skills/submit', siteConfig.defaultLocale, await signedIn());
-  const { consent } = (await getDictionary(siteConfig.defaultLocale) as Json).submitPage.aiAssist;
+  const { consent: abroad, consentMainland } = (await getDictionary(siteConfig.defaultLocale) as Json).submitPage.aiAssist;
+  const consent = siteConfig.id === 'cn' ? consentMainland : abroad;
   assert.equal(html.includes(consent), asks);
 }
 
@@ -601,8 +712,8 @@ try {
     const fail = (text: string) => { failed.push(name); console.error(`FAIL  ${name}\n${text.split('\n').filter(l => /Error|error|expected|actual|FAIL|^[+-] /.test(l)).slice(0, 14).join('\n').slice(0, 2400)}`); };
     const valid = run(process.execPath, [path.join(KIT, 'tools/validate.mjs'), '--release', dir]);
     // The pictures of the test brand onesite are the kit's placeholders.
-    const problems = valid.text.split('\n').filter(l => l.startsWith('FAIL') && !l.includes('is still the placeholder picture'));
-    valid.ok ||= !problems.length;
+    const problems = valid.text.split('\n').filter(l => l.startsWith('FAIL'));
+    valid.ok ||= c.base === 'onesite' && problems.length > 0 && problems.every(l => l.includes('is still the placeholder picture'));
     if (!c.draft && valid.ok === !!c.refused) { fail(`Error: the validator ${valid.ok ? 'accepts' : 'refuses'} this brand\n${valid.text}`); continue; }
     const made = run(process.execPath, ['scripts/brand.mjs']);
     if (c.refused) {

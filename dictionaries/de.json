@@ -750,9 +750,9 @@
     "webTemplateBtn": "Web-Plugin-Vorlage herunterladen",
     "webDocLink": "SDK-Schnellstart",
     "filePick": "Klicken Sie, um das Plugin-Paket (.zip) auszuwählen",
-    "priceLabel": "Preis (CNY)",
-    "priceHint": "0 = kostenlos; leer lassen, um den Preis der vorherigen Version beizubehalten. Bis zu CNY 1999. Kostenpflichtige Einträge: Sie erhalten [[share.author]] % des Verkaufspreises als Credits (nicht auszahlbar). {terms}",
-    "priceInvalid": "Der Preis muss 0 (kostenlos) oder zwischen 0,01 und 1999 CNY liegen",
+    "priceLabel": "Preis ([[price.currency]])",
+    "priceHint": "0 = kostenlos; leer lassen, um den Preis der vorherigen Version beizubehalten. Bis zu [[price.currency]] 1999. Kostenpflichtige Einträge: Sie erhalten [[share.author]] % des Verkaufspreises als Credits (nicht auszahlbar). {terms}",
+    "priceInvalid": "Der Preis muss 0 (kostenlos) oder zwischen 0,01 und 1999 [[price.currency]] liegen",
     "priceUnavailable": "Kostenpflichtige Einreichungen sind auf dieser Website noch nicht geöffnet. {terms}",
     "termsLink": "Siehe Nutzungsbedingungen, Abschnitt 6.",
     "submitFailed": "Einreichung fehlgeschlagen",
@@ -857,9 +857,9 @@
       "promptPlaceholder": "# Prüfung von Arbeitsverträgen\n\nSie sind ein in China zugelassener Anwalt, spezialisiert auf Arbeitsrecht.\n\n## Arbeitsablauf\n1. Lesen Sie das Dokument vollständig;\n2. Prüfen Sie Klausel für Klausel: Probezeit, Wettbewerbsverbot, Vertragsstrafen, Arbeitszeiten, Kündigung;\n3. Nennen Sie bei jedem Problem: das Zitat, das Risiko, eine sofort einsetzbare Formulierung;\n4. Erstellen Sie ein Word-Prüfprotokoll.\n\n## Anforderungen\n- Einstufen der Risiken in hoch / mittel / gering;\n- Jede Gesetzesstelle vor dem Zitieren überprüfen;\n- Bei Unsicherheit es sagen; niemals Gesetze oder Urteile erfinden.",
       "output": "Wie das Ergebnis aussehen soll (optional)",
       "outputPlaceholder": "z. B. Ein Review-Memo mit einer Gesamtbewertung, einer Risikoliste (Zitat / Risiko / Formulierungsvorschlag) und weiteren Empfehlungen.",
-      "price": "Preis (CNY)",
+      "price": "Preis ([[price.currency]])",
       "pricePlaceholder": "0",
-      "priceHint": "0 = kostenlos. Bis zu CNY 1999. Kostenpflichtige Einträge: Sie erhalten [[share.author]] % des Verkaufspreises als Credits (nicht auszahlbar). {terms}",
+      "priceHint": "0 = kostenlos. Bis zu [[price.currency]] 1999. Kostenpflichtige Einträge: Sie erhalten [[share.author]] % des Verkaufspreises als Credits (nicht auszahlbar). {terms}",
       "priceUnavailable": "Kostenpflichtige Einreichungen sind auf dieser Website noch nicht geöffnet. {terms}",
       "termsLink": "Siehe Nutzungsbedingungen, Abschnitt 6."
     },
@@ -881,7 +881,7 @@
       "unauthorized": "Bitte melden Sie sich zuerst an",
       "generic": "Etwas ist schiefgelaufen, bitte versuchen Sie es erneut",
       "invalid_category": "Ungültige Kategorie",
-      "invalid_price": "Der Preis muss 0 (kostenlos) oder zwischen CNY 0,01 und 1999 liegen"
+      "invalid_price": "Der Preis muss 0 (kostenlos) oder zwischen [[price.currency]] 0,01 und 1999 liegen"
     },
     "aiAssist": {
       "title": "Lassen Sie die KI Ihr Skill entwerfen",
