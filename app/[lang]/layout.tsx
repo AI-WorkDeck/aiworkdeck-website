@@ -130,8 +130,8 @@ export default async function RootLayout({
         <JsonLd data={organizationJsonLd()} />
         <JsonLd data={webSiteJsonLd(lang)} />
         <div className="flex min-h-screen flex-col">
-          <Navbar lang={lang} dict={dict} githubStars={githubStars} />
           <a href="#main-content" className="skip-link">{dict.common.skipToContent}</a>
+          <Navbar lang={lang} dict={dict} githubStars={githubStars} />
           <main id="main-content" className="flex-1">
             {children}
           </main>
@@ -141,7 +141,7 @@ export default async function RootLayout({
         {/* 全站悬浮「提交需求」按钮（admin 下组件自行隐藏）。
             Suspense 是 useSearchParams 的硬要求：不包会让整棵静态页树退回 CSR。 */}
         <Suspense fallback={null}>
-          <FeatureRequestWidget lang={lang} t={dict.featureRequestPage} />
+          <FeatureRequestWidget lang={lang} t={dict.featureRequestPage} closeLabel={dict.supportDialog.close} />
         </Suspense>
       </body>
     </html>

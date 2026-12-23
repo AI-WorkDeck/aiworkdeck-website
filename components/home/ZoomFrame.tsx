@@ -2,22 +2,34 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { ZoomIn, ZoomOut } from 'lucide-react';
 import { HOVER_DELAY_MS, HOVER_EASE_MS, HOVER_SCALE, IDENTITY, MAX_SCALE, clampView, followPointer, ownsOneFingerDrag, wheelZoom, zoomAt, type View } from './zoom-math';
 
 /**
  * 首页产品截图「放大探索」（所有者 2026-12-11）。
  * - 鼠标：指针停稳 HOVER_DELAY_MS 后才缓缓放大到 HOVER_SCALE 并随指针平移，路过不放大（V09）；减少动态时悬停不放大；ctrl+滚轮 / 触控板捏合放大到 3 倍；移出或 Esc 复原。普通滚轮不拦。
  * - lockable（导览图）：单击锁定放大到 lockScale，拖动平移，再单击或 Esc 解锁。首屏图单击仍是播放影片，不做锁定。
- * - 触屏：双指捏合缩放、已放大时单指拖动、双击放大/复原；未放大时单指交还页面滚动。
+ * - 触屏：左下角「放大 / 还原」按钮，双指捏合缩放、已放大时单指拖动、双击放大/复原；未放大时单指交还页面滚动。
  * - 键盘：聚焦后 + / − 缩放，方向键平移，Esc 或 0 复原。
  * - 清晰：首次交互才加载原图（hiResSrc，3200×2000），首屏加载不变。
  * - 减少动态：无过渡动画（CSS），功能照常。
  */
-export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, lockScale = 1.6, maxScale = MAX_SCALE, className }: {
+const neverChanges = () => () => {};
+
+export interface ZoomFrameCopy {
+    /** 鼠标与键盘的操作说明 */
+    label: string;
+    /** 触屏的操作说明 */
+    labelTouch: string;
+    zoomIn: string;
+    zoomOut: string;
+}
+
+export function ZoomFrame({ children, hiResSrc, copy, hint, lockable = false, lockScale = 1.6, maxScale = MAX_SCALE, className }: {
     children: ReactNode;
     hiResSrc?: string;
-    label: string;
+    copy: ZoomFrameCopy;
     hint?: string;
     lockable?: boolean;
     lockScale?: number;
@@ -29,6 +41,8 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, l
     const [hiRes, setHiRes] = useState(false);
     const [locked, setLocked] = useState(false);
     const [zoomed, setZoomed] = useState(false);
+    const touch = useSyncExternalStore(neverChanges, () => window.matchMedia('(hover: none)').matches, () => false);
+    const toggleRef = useRef<() => void>(() => {});
 
     useEffect(() => {
         const el = ref.current;
@@ -54,7 +68,8 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, l
             el.dataset.zoomed = String(z);
             setZoomed(z);
         };
-        const wake = () => setHiRes(true);
+        // 手机上底图是局部放大图，整张原图对不上，也不必下载
+        const wake = () => { if (window.matchMedia('(min-width: 761px)').matches) setHiRes(true); };
         const stopDwell = () => { clearTimeout(dwell); dwell = undefined; };
         const reset = () => { isLocked = false; setLocked(false); stopDwell(); hoverS = HOVER_SCALE; apply(IDENTITY); };
         const local = (cx: number, cy: number) => { const r = size(); return { x: cx - r.left, y: cy - r.top, w: r.width, h: r.height }; };
@@ -90,12 +105,12 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, l
         };
         const onLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse' && !isLocked) { stopDwell(); hoverS = HOVER_SCALE; apply(IDENTITY); } };
         const onDown = (e: PointerEvent) => {
-            if (e.pointerType !== 'mouse' || !lockable || e.button !== 0) return;
+            if (e.pointerType !== 'mouse' || !lockable || e.button !== 0 || onButton(e)) return;
             moved = false;
             if (isLocked) { drag = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); }
         };
         const onUp = (e: PointerEvent) => {
-            if (e.pointerType !== 'mouse' || !lockable || e.button !== 0) return;
+            if (e.pointerType !== 'mouse' || !lockable || e.button !== 0 || onButton(e)) return;
             const wasDrag = drag && moved;
             drag = null;
             if (wasDrag) return;
@@ -123,6 +138,7 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, l
         const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
         const mid = (t: TouchList) => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
         const onTouchStart = (e: TouchEvent) => {
+            if (onButton(e)) return;
             if (e.touches.length === 2) { wake(); pinch = { d: dist(e.touches), s: v.s }; pan = null; e.preventDefault(); return; }
             if (e.touches.length === 1) {
                 const t = e.touches[0];
@@ -147,6 +163,7 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, l
             // 未放大的单指滑动：什么也不做，页面照常滚动
         };
         const onTouchEnd = (e: TouchEvent) => {
+            if (onButton(e)) return;
             if (e.touches.length < 2) pinch = null;
             if (e.touches.length === 0) {
                 const now = Date.now();
@@ -160,6 +177,14 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, l
                 pan = null;
             }
         };
+
+        toggleRef.current = () => {
+            if (v.s > 1.001) { reset(); return; }
+            wake();
+            const r = size();
+            apply(zoomAt(v, 2, r.width / 2, r.height / 2, r.width, r.height, maxScale));
+        };
+        const onButton = (e: Event) => (e.target as Element).closest('.gx-zoom-toggle') !== null;
 
         // ── 键盘 ──
         const onKey = (e: KeyboardEvent) => {
@@ -175,7 +200,7 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, l
             }
             if (n) { e.preventDefault(); wake(); isLocked = n.s > 1.001; apply(n); }
         };
-        const onBlur = () => { if (!el.matches(':hover')) reset(); };
+        const onBlur = (e: FocusEvent) => { if (!el.contains(e.relatedTarget as Node | null) && !el.matches(':hover')) reset(); };
 
         el.addEventListener('pointerenter', onEnter);
         el.addEventListener('pointermove', onMove);
@@ -213,7 +238,7 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, l
             className={`gx-zoom${lockable ? ' is-lockable' : ''}${locked ? ' is-locked' : ''}${className ? ` ${className}` : ''}`}
             tabIndex={0}
             role="group"
-            aria-label={label}
+            aria-label={touch ? copy.labelTouch : copy.label}
             data-zoom
             data-zoomed="false"
             // 截图是 <img>：不拦的话浏览器会开始原生拖图并发 pointercancel，拖动平移走一下就停
@@ -224,6 +249,10 @@ export function ZoomFrame({ children, hiResSrc, label, hint, lockable = false, l
                 {/* eslint-disable-next-line @next/next/no-img-element -- 原图按需加载，叠在原位，放大时文字清晰 */}
                 {hiResSrc && hiRes && <img src={hiResSrc} alt="" aria-hidden className="gx-zoom-hires" decoding="async" />}
             </div>
+            <button type="button" className="gx-zoom-toggle gx-glass" onClick={() => toggleRef.current()}>
+                {zoomed ? <ZoomOut aria-hidden size={18} /> : <ZoomIn aria-hidden size={18} />}
+                <span className="sr-only">{zoomed ? copy.zoomOut : copy.zoomIn}</span>
+            </button>
             {hint && locked && zoomed && <span className="gx-zoom-hint gx-glass" aria-hidden>{hint}</span>}
         </div>
     );

@@ -262,7 +262,7 @@ function ProCheckoutModal({
             </Button>
 
             <Dialog open={open} onOpenChange={(v) => (v ? setOpen(true) : handleClose())}>
-                <DialogContent className="sm:max-w-md">
+                <DialogContent closeLabel={labels.close} className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle className="font-semibold text-center text-xl">
                             {step === 'pending' ? labels.scan : labels.choosePlan}

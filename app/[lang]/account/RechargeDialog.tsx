@@ -234,7 +234,7 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
 
     return (
         <Dialog open={open} onOpenChange={handleClose}>
-            <DialogContent className="sm:max-w-md">
+            <DialogContent closeLabel={t.close} className="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle className="font-semibold text-center text-xl">
                         {/* 回跳落地时这个对话框是「支付结果」而不是「钱包充值」：

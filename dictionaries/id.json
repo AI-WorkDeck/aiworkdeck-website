@@ -194,7 +194,6 @@
     },
     "pricing": {
       "title": "Harga yang Sederhana dan Transparan",
-      "eyebrow": "Harga",
       "subtitle": "Pilih bayar sesuai pemakaian, langganan pribadi, atau penerapan khusus.",
       "community": {
         "title": "Edisi Komunitas",
@@ -324,9 +323,8 @@
       "submitCta": "Kirim skill"
     },
     "articlesPreview": {
-      "eyebrow": "ARTIKEL",
       "title": "Lihat pada pekerjaan nyata",
-      "desc": "Kami menulis panduan produk dan catatan di Official Account WeChat kami. Setiap kartu membuka artikel lengkap di WeChat.",
+      "desc": "Kami menulis panduan produk dan catatan di Official Account WeChat kami.",
       "readOnWechat": "Baca di WeChat",
       "browseAll": "Semua artikel"
     },
@@ -336,7 +334,7 @@
     "title": "Cara kami memakainya di perkara nyata: catatan dari WeChat",
     "metaDescription": "Panduan produk dan catatan yang AI WorkDeck terbitkan di WeChat: litigasi, due diligence, dan alur kerja desktop lainnya untuk pekerjaan nyata.",
     "eyebrow": "ARTIKEL · WECHAT",
-    "subtitle": "Panduan produk dan catatan yang kami terbitkan di Official Account WeChat kami. Masing-masing terbuka di WeChat.",
+    "subtitle": "Panduan produk dan catatan yang kami terbitkan di Official Account WeChat kami.",
     "readOnWechat": "Baca di WeChat",
     "sourceNote": "Artikel diterbitkan di Official Account WeChat kami."
   },
@@ -1563,7 +1561,7 @@
     "subtitle": "Beri tahu kami apa yang Anda ingin AI WorkDeck lakukan untuk Anda",
     "intro": "Jelaskan masalah yang Anda ingin diselesaikan produk atau fitur yang Anda harapkan ada. Setiap kiriman langsung masuk ke antrean triase kami dan dibaca oleh para pemelihara; jika Anda meninggalkan kontak, kami akan menghubungi Anda saat ide tersebut diadopsi atau memerlukan klarifikasi.",
     "fields": {
-      "text": "Apa yang Anda butuhkan?",
+      "text": "Apa yang Anda butuhkan? (wajib)",
       "textPlaceholder": "mis. Saya ingin peninjauan kontrak mengikuti checklist kantor saya satu per satu… Semakin konkret skenarionya, semakin mudah diprioritaskan.",
       "contact": "Kontak (opsional)",
       "contactPlaceholder": "Email / telepon / WeChat",
@@ -1580,7 +1578,8 @@
       "invalid": "Deskripsi terlalu pendek atau tidak valid. Perluas deskripsi dan coba lagi.",
       "rate_limited": "Terlalu banyak kiriman. Coba lagi dalam satu jam.",
       "quota": "Anda telah mencapai batas pengiriman hari ini. Silakan kembali besok.",
-      "server": "Pengiriman gagal. Silakan coba lagi nanti."
+      "server": "Pengiriman gagal. Silakan coba lagi nanti.",
+      "missing": "Jelaskan kebutuhan Anda, minimal 5 karakter."
     }
   },
   "updatesPage": {
@@ -2001,7 +2000,6 @@
       "deleteConfirm": "Penghapusan membuat postingan ini tidak terlihat oleh semua orang secara permanen. Lanjutkan?"
     },
     "composer": {
-      "eyebrow": "Postingan baru",
       "title": "Postingan baru",
       "typeLabel": "Jenis",
       "typeThread": "Diskusi",
@@ -2030,7 +2028,6 @@
       }
     },
     "chat": {
-      "eyebrow": "Ruang obrolan",
       "title": "Ruang obrolan",
       "metaDescription": "Ruang obrolan AI WorkDeck: satu ruang langsung tempat para pengacara dan pengembang legal-tech membahas drafting, plugin, dan Skill. Masuk untuk ikut berdiskusi.",
       "subtitle": "Satu ruang untuk seluruh situs. Hanya 500 pesan terakhir yang disimpan — kata-kata akan menghilang.",
@@ -2221,7 +2218,6 @@
       "agplNeed": "menawarkan WorkDeck atau turunannya sebagai produk/SaaS closed-source; menyediakan layanan jaringan tanpa memenuhi pengungkapan interaksi jaringan AGPL; merilis plugin/kustomisasi proprietary dalam proses yang sama untuk pengiriman komersial closed-source; membutuhkan merek dagang, tanda sertifikasi, atau dukungan resmi Certified.",
       "agplFootnote": "Daftar ini tidak lengkap; detail ada di repo legal/ (termasuk COMMERCIAL-LICENSE). Pertanyaan: hi@aiworkdeck.com.",
       "agplLegalLink": "Lihat COMMERCIAL-LICENSE",
-      "ctaPrimary": "Unduh gratis",
       "ctaSecondary": "Isi ulang dan buka"
     },
     "pro": {
@@ -2284,7 +2280,6 @@
       "leadNote": "Email kami untuk menentukan cakupan deployment Anda dan menerima penawaran."
     },
     "commercialBrief": {
-      "eyebrow": "Licensing",
       "title": "Lisensi komersial & sertifikasi",
       "body": "Melampaui AGPL, jika Anda membutuhkan pengiriman closed-source, plugin proprieter, operasi SaaS, atau merek sertifikasi resmi, bicaralah dengan kami tentang lisensi komersial dan program Certified (jalur deployment, plugin, dan partner).",
       "disclaimer": "Halaman ini tidak memberikan merek dagang atau sertifikasi; penggunaan Certified / merek dagang memerlukan perjanjian tertulis.",
@@ -2466,7 +2461,6 @@
         "title": "IDE untuk advokat.",
         "tagline": "Singkirkan kerumitan. Kembali ke hukum.",
         "lead": "Programmer sudah lama punya IDE: berkas, penyuntingan, pencarian, versi, dan AI dalam satu jendela. AI WorkDeck menghadirkan infrastruktur itu untuk advokat — tersusun per perkara, setiap jawapan bersumber, setiap perubahan tercatat.",
-        "download": "Unduh untuk desktop",
         "star": "Beri Star di GitHub",
         "meta": "Edisi komunitas gratis · Windows / macOS · {count} bahasa antarmuka",
         "watch": "Tonton film",
@@ -2492,7 +2486,10 @@
       },
       "zoom": {
         "label": "Tangkapan layar produk. Arahkan mouse untuk memperbesar dan menjelajah; Ctrl + gulir atau cubit untuk memperbesar lagi. Keyboard: + dan − untuk zoom, tombol panah untuk bergeser, Esc untuk kembali.",
-        "hint": "Seret untuk menjelajah · klik untuk melepas"
+        "hint": "Seret untuk menjelajah · klik untuk melepas",
+        "labelTouch": "Tangkapan layar produk. Ketuk Perbesar untuk melihat detail, lalu geser dengan satu jari, atau cubit.",
+        "zoomIn": "Perbesar",
+        "zoomOut": "Perkecil"
       },
       "why": {
         "eyebrow": "Mengapa IDE",
@@ -2559,7 +2556,6 @@
       "final": {
         "line1": "Kembalikan waktu Anda untuk profesi.",
         "line2": "Satukan pekerjaan di satu tempat.",
-        "download": "Unduh gratis",
         "star": "Beri Star di GitHub"
       }
     }

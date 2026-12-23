@@ -13,6 +13,7 @@ import {
     findEpisode,
     formatDuration,
     posterSrc,
+    posterThumbSrc,
     seriesEpisodes,
     videoSrc,
 } from '@/lib/videos';
@@ -117,7 +118,7 @@ export default async function EpisodePage({ params }: { params: Params }) {
                                     <Link href={episodePath(lang, e.id)} className="ide-episode-link">
                                         <span className="ide-episode-media ide-episode-thumb">
                                             {/* eslint-disable-next-line @next/next/no-img-element -- 同上 */}
-                                            <img src={posterSrc(e.id)} alt="" loading="lazy" width={1280} height={720} />
+                                            <img src={posterThumbSrc(e.id)} alt="" loading="lazy" width={800} height={450} />
                                         </span>
                                         <span className="ide-episode-meta">{t.episodeEyebrow.replace('{series}', t.series[e.series]).replace('{n}', String(episodeNumber(e)))} · {formatDuration(e.durationSec)}</span>
                                         <span className="ide-episode-title">{title(e)}</span>

@@ -46,7 +46,7 @@ const DialogTrigger = ({ children, asChild }: { children: React.ReactNode, asChi
     return <button onClick={() => setOpen(true)}>{children}</button>
 }
 
-const DialogContent = ({ children, className }: { children: React.ReactNode, className?: string }) => {
+const DialogContent = ({ children, className, closeLabel }: { children: React.ReactNode, className?: string, /** Name of the corner close button, in the page language */ closeLabel: string }) => {
     const { open, setOpen } = React.useContext(DialogContext)
     const [mounted, setMounted] = React.useState(false)
     const contentRef = React.useRef<HTMLDivElement>(null)
@@ -125,11 +125,11 @@ const DialogContent = ({ children, className }: { children: React.ReactNode, cla
                 {children}
                 <button
                     type="button"
-                    className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-white transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-king-forest/20 focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-neutral-gray-light data-[state=open]:text-neutral-gray-dark"
+                    className="absolute end-1.5 top-1.5 inline-flex h-11 w-11 items-center justify-center rounded-full text-neutral-gray-dark opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest"
                     onClick={() => setOpen(false)}
                 >
-                    <X className="h-4 w-4" />
-                    <span className="sr-only">Close</span>
+                    <X aria-hidden className="h-4 w-4" />
+                    <span className="sr-only">{closeLabel}</span>
                 </button>
             </div>
         </div>,

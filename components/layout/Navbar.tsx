@@ -154,6 +154,24 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
         };
     }, [isMobileMenuOpen, isExploreOpen, isLangOpen]);
 
+    // 手机菜单打开时，菜单以外的内容不可聚焦；点到外面、或窗口变宽到不再有这个菜单时关闭它
+    useEffect(() => {
+        if (!isMobileMenuOpen) return;
+        const header = mobileToggle.current?.closest('header');
+        const outside = document.querySelectorAll<HTMLElement>('.skip-link, #main-content, .site-footer, [data-feedback-float]');
+        const wide = window.matchMedia('(min-width: 1280px)');
+        const close = () => setIsMobileMenuOpen(false);
+        const onPointerDown = (event: PointerEvent) => { if (!header?.contains(event.target as Node)) close(); };
+        outside.forEach(el => { el.inert = true; });
+        wide.addEventListener('change', close);
+        document.addEventListener('pointerdown', onPointerDown);
+        return () => {
+            outside.forEach(el => { el.inert = false; });
+            wide.removeEventListener('change', close);
+            document.removeEventListener('pointerdown', onPointerDown);
+        };
+    }, [isMobileMenuOpen]);
+
     // 两个下拉菜单的 onBlur 只在 relatedTarget 存在且落在菜单外时关闭：Safari/WebKit 点击按钮不给焦点，
     // relatedTarget 为 null，若照样关闭，菜单会在 click 之前消失、选项永远点不中（2026-11-06 线上语言切换失灵）。
     // 鼠标/触摸点到菜单外由上面的 pointerdown 监听关闭。
@@ -188,6 +206,8 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
         { href: REPO_URL, label: nav.github, external: true },
     ];
     const openSupport = () => {
+        // 手机菜单里的「支持」随菜单一起消失：先把焦点交回菜单键，弹窗关闭时才有处可还
+        if (isMobileMenuOpen) mobileToggle.current?.focus();
         closeMenus();
         setIsSupportOpen(true);
     };
@@ -271,7 +291,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                                         }}
                                         placeholder={pickerLabels.searchPlaceholder}
                                         aria-label={pickerLabels.searchPlaceholder}
-                                        className="h-9 w-full rounded-lg border border-king-forest/15 bg-neutral-gray-pale/50 ps-8 pe-2.5 text-xs text-neutral-dark-bg placeholder:text-neutral-gray-medium focus:border-king-forest focus:bg-white focus:outline-none"
+                                        className="h-11 w-full rounded-lg border border-king-forest/15 bg-neutral-gray-pale/50 ps-8 pe-2.5 text-xs text-neutral-dark-bg placeholder:text-neutral-gray-medium focus:border-king-forest focus:bg-white focus:outline-none"
                                     />
                                 </div>
                                 <div className="max-h-72 overflow-y-auto">
@@ -281,7 +301,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                                         role="option"
                                         aria-selected={cookieMode === 'system'}
                                         onClick={() => selectLocale('system')}
-                                        className="flex min-h-9 w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs font-medium text-neutral-gray-dark transition-colors hover:bg-neutral-gray-pale focus-visible:bg-neutral-gray-pale focus-visible:outline-none"
+                                        className="flex min-h-11 w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs font-medium text-neutral-gray-dark transition-colors hover:bg-neutral-gray-pale focus-visible:bg-neutral-gray-pale focus-visible:outline-none"
                                     >
                                         <span>{pickerLabels.followSystem}</span>
                                         {cookieMode === 'system' && <Check aria-hidden className="h-3.5 w-3.5 shrink-0 text-king-forest" />}
@@ -306,7 +326,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                                                     dir={meta.dir}
                                                     onClick={() => selectLocale(code)}
                                                     className={cn(
-                                                        'flex min-h-9 w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs transition-colors hover:bg-neutral-gray-pale focus-visible:bg-neutral-gray-pale focus-visible:outline-none',
+                                                        'flex min-h-11 w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs transition-colors hover:bg-neutral-gray-pale focus-visible:bg-neutral-gray-pale focus-visible:outline-none',
                                                         isCurrent ? 'font-semibold text-king-forest' : 'text-neutral-gray-dark'
                                                     )}
                                                 >
@@ -326,7 +346,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                 <div className="hidden shrink-0 items-center gap-2 md:flex">
                     {/* 开源项目的导航右上放 GitHub 与实时 Star 数（所有者 2026-12-11 恢复；拿不到就只显示「GitHub」）。
                         在线试用仍在首页 Hero 与手机菜单里，这里只留一个主行动。 */}
-                    <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={nav.starAria} className="inline-flex h-9 items-center gap-2 rounded-lg border border-king-forest/15 bg-white px-3 text-[13px] font-medium text-neutral-dark-bg transition-colors hover:border-king-forest/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2">
+                    <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={nav.starAria} className="inline-flex h-11 items-center gap-2 rounded-lg border border-king-forest/15 bg-white px-3 text-[13px] font-medium text-neutral-dark-bg transition-colors hover:border-king-forest/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2">
                         <Star aria-hidden className="h-3.5 w-3.5" />
                         GitHub
                         <GithubStarCount initial={githubStars} bcp47={currentMeta.bcp47} className="border-s border-king-forest/15 ps-2 font-mono text-[12px] text-king-forest" />
@@ -378,14 +398,14 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                                         onChange={e => setLangQuery(e.target.value)}
                                         placeholder={pickerLabels.searchPlaceholder}
                                         aria-label={pickerLabels.searchPlaceholder}
-                                        className="h-9 w-full rounded-lg border border-king-forest/15 bg-white ps-8 pe-2.5 text-xs text-neutral-dark-bg placeholder:text-neutral-gray-medium focus:border-king-forest focus:outline-none"
+                                        className="h-11 w-full rounded-lg border border-king-forest/15 bg-white ps-8 pe-2.5 text-xs text-neutral-dark-bg placeholder:text-neutral-gray-medium focus:border-king-forest focus:outline-none"
                                     />
                                 </div>
                                 <div className="grid max-h-60 grid-cols-1 gap-0.5 overflow-y-auto min-[420px]:grid-cols-2">
                                     <button
                                         type="button"
                                         onClick={() => selectLocale('system')}
-                                        className="flex min-h-9 items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs font-medium text-neutral-gray-dark transition-colors hover:bg-white min-[420px]:col-span-2"
+                                        className="flex min-h-11 items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs font-medium text-neutral-gray-dark transition-colors hover:bg-white min-[420px]:col-span-2"
                                     >
                                         <span>{pickerLabels.followSystem}</span>
                                         {cookieMode === 'system' && <Check aria-hidden className="h-3.5 w-3.5 shrink-0 text-king-forest" />}
@@ -401,7 +421,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                                                 dir={meta.dir}
                                                 onClick={() => selectLocale(code)}
                                                 className={cn(
-                                                    'flex min-h-9 items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs transition-colors hover:bg-white',
+                                                    'flex min-h-11 items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs transition-colors hover:bg-white',
                                                     isCurrent ? 'font-semibold text-king-forest' : 'text-neutral-gray-dark'
                                                 )}
                                             >

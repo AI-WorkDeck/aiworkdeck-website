@@ -43,10 +43,6 @@ export default async function ChatPage({
             <div className="container mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 md:px-8">
                 <div className="mb-5 flex items-end justify-between gap-4">
                     <div>
-                        <p className="mb-3 flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-king-forest">
-                            <span className="h-px w-8 bg-king-forest/40" />
-                            {t.chat.eyebrow}
-                        </p>
                         <h1 className="font-display text-3xl font-black tracking-tight text-neutral-dark-bg">
                             {t.chat.title}
                         </h1>

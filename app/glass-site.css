@@ -20,7 +20,9 @@
 
 /* ── 导航：玻璃条，内容从下面滑过 ── */
 .site-shell [data-site-header] {
-  background: linear-gradient(180deg, rgba(250, 252, 251, 0.62), rgba(246, 249, 248, 0.42));
+  /* 不透明度的下限由深色内容从下面滑过时的文字对比决定（≥ 4.5:1），别再调低 */
+  background: linear-gradient(180deg, rgba(250, 252, 251, 0.82), rgba(246, 249, 248, 0.74));
+  --neutral-gray-dark: var(--gx-ink); --color-neutral-gray-dark: var(--gx-ink);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
   backdrop-filter: blur(22px) saturate(180%);
   border-bottom: 0;
@@ -91,6 +93,9 @@
 
 /* ── 滚动出场（SiteMotion）：首屏之下的 section 进入视口时弹起 ── */
 .gs-pre { opacity: 0; transform: translateY(28px); }
+/* 键盘先到时直接显示，不让焦点落在看不见的控件上 */
+.gs-pre:focus-within { opacity: 1; transform: none; }
+.gs-reveal:focus-within { opacity: 1 !important; transform: none !important; }
 .gs-pre.gs-in { opacity: 1; transform: none; transition: opacity 0.8s ease-out, transform 1s var(--gs-spring); }
 
 .site-shell { --gs-spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.9%, 1); }

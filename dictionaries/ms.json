@@ -194,7 +194,6 @@
     },
     "pricing": {
       "title": "Harga yang Ringkas dan Telus",
-      "eyebrow": "Harga",
       "subtitle": "Pilih bayar sewaktu guna, langganan peribadi atau pelaksanaan khusus.",
       "community": {
         "title": "Edisi Komuniti",
@@ -324,9 +323,8 @@
       "submitCta": "Hantar Skill"
     },
     "articlesPreview": {
-      "eyebrow": "ARTIKEL",
       "title": "Lihat penggunaannya dalam perkara sebenar",
-      "desc": "Kami menulis panduan produk dan nota di Akaun Rasmi WeChat kami. Setiap kad membuka artikel penuh di WeChat.",
+      "desc": "Kami menulis panduan produk dan nota di Akaun Rasmi WeChat kami.",
       "readOnWechat": "Baca di WeChat",
       "browseAll": "Semua artikel"
     },
@@ -336,7 +334,7 @@
     "title": "Cara kami menggunakannya dalam kes: catatan WeChat",
     "metaDescription": "Panduan produk dan nota yang diterbitkan AI WorkDeck di WeChat: litigasi, usaha wajar dan aliran kerja desktop untuk perkara sebenar yang lain.",
     "eyebrow": "ARTIKEL · WECHAT",
-    "subtitle": "Tinjauan produk dan nota yang kami terbitkan di Akaun Rasmi WeChat kami. Setiap satu akan dibuka dalam WeChat.",
+    "subtitle": "Tinjauan produk dan nota yang kami terbitkan di Akaun Rasmi WeChat kami.",
     "readOnWechat": "Baca di WeChat",
     "sourceNote": "Artikel diterbitkan di Akaun Rasmi WeChat kami."
   },
@@ -1563,7 +1561,7 @@
     "subtitle": "Beritahu kami apa yang anda mahu AI WorkDeck lakukan untuk anda",
     "intro": "Terangkan masalah yang anda mahu produk selesaikan atau ciri yang anda harapkan wujud. Setiap cadangan terus masuk ke barisan tapisan kami dan dibaca oleh penyelenggara; jika anda tinggalkan maklumat kontak, kami akan menghubungi anda apabila ia diterima pakai atau memerlukan penjelasan.",
     "fields": {
-      "text": "Apa yang anda perlukan?",
+      "text": "Apa yang anda perlukan? (wajib)",
       "textPlaceholder": "cth. Saya mahu semakan kontrak mengikut senarai semak firma saya satu demi satu… Semakin konkrit senario, semakin mudah untuk diberi keutamaan.",
       "contact": "Kontak (pilihan)",
       "contactPlaceholder": "E-mel / telefon / WeChat",
@@ -1580,7 +1578,8 @@
       "invalid": "Penerangan terlalu pendek atau tidak sah. Sila kembangkan dan cuba lagi.",
       "rate_limited": "Terlalu banyak penyerahan. Sila cuba lagi dalam satu jam.",
       "quota": "Anda telah mencapai had penyerahan hari ini. Sila kembali esok.",
-      "server": "Penyerahan gagal. Sila cuba lagi kemudian."
+      "server": "Penyerahan gagal. Sila cuba lagi kemudian.",
+      "missing": "Sila terangkan keperluan anda, sekurang-kurangnya 5 aksara."
     }
   },
   "updatesPage": {
@@ -2001,7 +2000,6 @@
       "deleteConfirm": "Pemadaman menjadikan hantaran ini tidak kelihatan kepada semua orang, secara kekal. Teruskan?"
     },
     "composer": {
-      "eyebrow": "Hantaran baharu",
       "title": "Hantaran baharu",
       "typeLabel": "Jenis",
       "typeThread": "Perbincangan",
@@ -2030,7 +2028,6 @@
       }
     },
     "chat": {
-      "eyebrow": "Bilik Sembang",
       "title": "Bilik Sembang",
       "metaDescription": "Bilik sembang AI WorkDeck: satu bilik langsung di mana peguam dan pembina teknologi undang-undang membincangkan draf, plugin dan Skill. Log masuk untuk menyertai perbualan.",
       "subtitle": "Satu bilik untuk seluruh tapak. Hanya 500 mesej terkini disimpan — perkataan hilang ditarik masa.",
@@ -2221,7 +2218,6 @@
       "agplNeed": "menawarkan WorkDeck atau terbitannya sebagai produk sumber tertutup/SaaS; menyediakan perkhidmatan rangkaian tanpa memenuhi pendedahan interaksi rangkaian AGPL; menghantar pemalam/penyesuaian proses sama milik eksklusif untuk penghantaran komersial tertutup; memerlukan tanda dagang, tanda pensijilan, atau sokongan rasmi Certified.",
       "agplFootnote": "Senarai tidak menyeluruh; butiran dalam legal/ repo (termasuk COMMERCIAL-LICENSE). Soalan: hi@aiworkdeck.com.",
       "agplLegalLink": "Lihat COMMERCIAL-LICENSE",
-      "ctaPrimary": "Muat turun percuma",
       "ctaSecondary": "Tambah nilai dan buka kunci"
     },
     "pro": {
@@ -2284,7 +2280,6 @@
       "leadNote": "E-mel kami untuk menentukan skop pelaksanaan anda dan menerima sebut harga."
     },
     "commercialBrief": {
-      "eyebrow": "Pelesenan",
       "title": "Pelesenan komersial & pensijilan",
       "body": "Melebihi AGPL, jika anda memerlukan penyampaian sumber tertutup, plugin proprietari, operasi SaaS, atau tanda pensijilan rasmi, hubungi kami mengenai pelesenan komersial dan program Certified (laluan pelaksanaan, plugin dan rakan kongsi).",
       "disclaimer": "Halaman ini tidak memberikan cap dagang atau pensijilan; penggunaan Certified / cap dagang memerlukan perjanjian bertulis.",
@@ -2466,7 +2461,6 @@
         "title": "IDE untuk peguam.",
         "tagline": "Ketepikan kekusutan. Kembali kepada undang-undang.",
         "lead": "Pengaturcara sudah lama ada IDE sendiri: fail, penyuntingan, carian, versi dan AI dalam satu tetingkap. AI WorkDeck membawa infrastruktur ini kepada peguam — disusun mengikut perkara, setiap jawapan bersumber, setiap perubahan direkodkan.",
-        "download": "Muat turun untuk desktop",
         "star": "Beri Star di GitHub",
         "meta": "Edisi komuniti percuma · Windows / macOS · {count} bahasa antara muka",
         "watch": "Tonton filem",
@@ -2492,7 +2486,10 @@
       },
       "zoom": {
         "label": "Tangkapan skrin produk. Halakan tetikus untuk mengezum dan meninjau; Ctrl + tatal atau cubit untuk mengezum lagi. Papan kekunci: + dan − untuk zum, kekunci anak panah untuk bergerak, Esc untuk kembali.",
-        "hint": "Seret untuk meninjau · klik untuk melepaskan"
+        "hint": "Seret untuk meninjau · klik untuk melepaskan",
+        "labelTouch": "Tangkapan skrin produk. Ketik Zum masuk untuk butiran, kemudian seret dengan satu jari, atau cubit.",
+        "zoomIn": "Zum masuk",
+        "zoomOut": "Zum keluar"
       },
       "why": {
         "eyebrow": "Mengapa IDE",
@@ -2559,7 +2556,6 @@
       "final": {
         "line1": "Kembalikan masa anda kepada amalan.",
         "line2": "Himpunkan kerja di satu tempat.",
-        "download": "Muat turun percuma",
         "star": "Beri Star di GitHub"
       }
     }

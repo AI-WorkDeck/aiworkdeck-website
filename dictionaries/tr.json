@@ -194,7 +194,6 @@
     },
     "pricing": {
       "title": "Basit ve Şeffaf Fiyatlandırma",
-      "eyebrow": "Pricing",
       "subtitle": "Kullandıkça öde, kişisel abonelik veya özel kurulum arasından seçim yapın.",
       "community": {
         "title": "Topluluk Sürümü",
@@ -324,9 +323,8 @@
       "submitCta": "Beceri gönder"
     },
     "articlesPreview": {
-      "eyebrow": "MAKALELER",
       "title": "Gerçek dosyalarda görün",
-      "desc": "Ürün tanıtımlarını ve notlarını WeChat Resmi Hesabımızda paylaşıyoruz. Her kart, WeChat'teki tam makaleyi açar.",
+      "desc": "Ürün tanıtımlarını ve notlarını WeChat Resmi Hesabımızda paylaşıyoruz.",
       "readOnWechat": "WeChat'te oku",
       "browseAll": "Tüm makaleler"
     },
@@ -336,7 +334,7 @@
     "title": "Davalarda nasıl kullanıyoruz: WeChat yazıları",
     "metaDescription": "AI WorkDeck'in WeChat'te yayımladığı ürün tanıtımları ve notlar: dava süreçleri, due diligence ve diğer gerçek dosya masaüstü iş akışları.",
     "eyebrow": "MAKALELER · WECHAT",
-    "subtitle": "WeChat Resmi Hesabımızda yayımladığımız ürün tanıtımları ve notlar. Her biri WeChat'te açılır.",
+    "subtitle": "WeChat Resmi Hesabımızda yayımladığımız ürün tanıtımları ve notlar.",
     "readOnWechat": "WeChat'te oku",
     "sourceNote": "Makaleler WeChat Resmi Hesabımızda yayımlanır."
   },
@@ -1563,7 +1561,7 @@
     "subtitle": "AI WorkDeck'in sizin için ne yapmasını istediğinizi bize anlatın",
     "intro": "Ürünün çözmesini istediğiniz bir sorunu veya var olmasını dilediğiniz bir özelliği tanımlayın. Her gönderim doğrudan değerlendirme kuyruğumuza girer ve sürdürücüler tarafından okunur; iletişim bilgilerini bırakırsanız, talep benimsendiğinde veya açıklama gerektiğinde sizinle iletişime geçeriz.",
     "fields": {
-      "text": "Neye ihtiyacınız var?",
+      "text": "Neye ihtiyacınız var? (zorunlu)",
       "textPlaceholder": "örn. Sözden geçirmenin firmamın kendi kontrol listesindeki maddeleri tek tek takip etmesini istiyorum… Senaryo ne kadar somutsa önceliklendirme o kadar kolay olur.",
       "contact": "İletişim (isteğe bağlı)",
       "contactPlaceholder": "E-posta / telefon / WeChat",
@@ -1580,7 +1578,8 @@
       "invalid": "Açıklama çok kısa veya hatalı. Lütfen genişletip tekrar deneyin.",
       "rate_limited": "Çok fazla gönderim yapıldı. Lütfen bir saat sonra tekrar deneyin.",
       "quota": "Günlük gönderim sınırınıza ulaştınız. Lütfen yarın tekrar gelin.",
-      "server": "Gönderim başarısız oldu. Lütfen daha sonra tekrar deneyin."
+      "server": "Gönderim başarısız oldu. Lütfen daha sonra tekrar deneyin.",
+      "missing": "Lütfen ihtiyacınızı en az 5 karakterle açıklayın."
     }
   },
   "updatesPage": {
@@ -2001,7 +2000,6 @@
       "deleteConfirm": "Silmek bu gönderiyi herkes için kalıcı olarak görünmez yapar. Devam edilsin mi?"
     },
     "composer": {
-      "eyebrow": "New post",
       "title": "Yeni gönderi",
       "typeLabel": "Tür",
       "typeThread": "Tartışma",
@@ -2030,7 +2028,6 @@
       }
     },
     "chat": {
-      "eyebrow": "Chatroom",
       "title": "Sohbet odası",
       "metaDescription": "AI WorkDeck sohbet odası: hukukçuların ve legal-tech geliştiricilerinin belge hazırlama, eklentiler ve Skills üzerine konuştuğu tek bir canlı oda. Sohbete katılmak için giriş yapın.",
       "subtitle": "Tüm site için tek bir oda. Yalnızca son 500 mesaj saklanır — kelimeler zamanla kaybolur.",
@@ -2221,7 +2218,6 @@
       "agplNeed": "WorkDeck veya türevlerini kapalı kaynaklı ürün/SaaS olarak sunmak; AGPL ağ etkileşimi açıklama gerekliliklerini karşılamadan ağ hizmetleri sağlamak; kapalı ticari teslimat için tescilli aynı süreç eklentileri/özelleştirmeleri göndermek; ticari markalar, sertifika markaları veya resmi Certified onayı gerektirmek.",
       "agplFootnote": "Liste kapsamlı değildir; ayrıntılar repodaki legal/ klasöründedir (COMMERCIAL-LICENSE dahil). Sorular: hi@aiworkdeck.com.",
       "agplLegalLink": "COMMERCIAL-LICENSE belgesini görüntüle",
-      "ctaPrimary": "Ücretsiz indir",
       "ctaSecondary": "Bakiye yükle ve kilidi aç"
     },
     "pro": {
@@ -2284,7 +2280,6 @@
       "leadNote": "Dağıtımınızı planlamak ve teklif almak için bize e-posta gönderin."
     },
     "commercialBrief": {
-      "eyebrow": "Licensing",
       "title": "Ticari lisanslama ve sertifikasyon",
       "body": "AGPL'nin ötesinde, kapalı kaynak teslimat, tescilli eklentiler, SaaS işletimi veya resmi sertifikasyon işaretleri gerekiyorsa, ticari lisanslama ve Certified programları (dağıtım, eklenti ve iş ortağı alanları) hakkında bizimle görüşün.",
       "disclaimer": "Bu sayfa ticari marka veya sertifikasyon hakkı vermez; Certified / ticari marka kullanımı yazılı bir sözleşme gerektirir.",
@@ -2466,7 +2461,6 @@
         "title": "Avukatların IDE'si.",
         "tagline": "Karmaşayı bırakın. Hukuka dönün.",
         "lead": "Programcıların uzun zamandır bir IDE'si var: dosyalar, düzenleme, arama, sürümler ve AI tek pencerede. AI WorkDeck bu altyapıyı avukatlara getiriyor — dosya bazında düzen, her yanıtın kaynağı belli, her değişiklik kayıt altında.",
-        "download": "Masaüstü için indir",
         "star": "GitHub'da Star verin",
         "meta": "Ücretsiz topluluk sürümü · Windows / macOS · {count} arayüz dili",
         "watch": "Tanıtım filmini izleyin",
@@ -2492,7 +2486,10 @@
       },
       "zoom": {
         "label": "Ürün ekran görüntüsü. Yakınlaştırmak ve gezinmek için fareyi üzerine getirin; daha fazla yakınlaştırmak için Ctrl ile kaydırın veya iki parmakla açın. Klavye: yakınlaştırmak için + ve −, hareket için ok tuşları, geri dönmek için Esc.",
-        "hint": "Keşfetmek için sürükleyin · bırakmak için tıklayın"
+        "hint": "Keşfetmek için sürükleyin · bırakmak için tıklayın",
+        "labelTouch": "Ürün ekran görüntüsü. Ayrıntılar için Yakınlaştır’a dokunun, sonra tek parmakla sürükleyin veya iki parmakla yakınlaştırın.",
+        "zoomIn": "Yakınlaştır",
+        "zoomOut": "Uzaklaştır"
       },
       "why": {
         "eyebrow": "Neden IDE",
@@ -2559,7 +2556,6 @@
       "final": {
         "line1": "Zamanınızı mesleğinize geri verin.",
         "line2": "İşinizi tek bir yerde toplayın.",
-        "download": "Ücretsiz indirin",
         "star": "GitHub'da Star verin"
       }
     }

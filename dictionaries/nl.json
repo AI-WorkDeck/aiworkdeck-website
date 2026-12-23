@@ -200,7 +200,6 @@
     },
     "pricing": {
       "title": "Eenvoudige, transparante prijzen",
-      "eyebrow": "Pricing",
       "subtitle": "Kies betalen per gebruik, een persoonlijk abonnement of een dedicated implementatie.",
       "community": {
         "title": "Community-editie",
@@ -330,9 +329,8 @@
       "submitCta": "Skill indienen"
     },
     "articlesPreview": {
-      "eyebrow": "ARTIKELEN",
       "title": "Bekijk het in de praktijk",
-      "desc": "We schrijven productuitwerkingen en notities op ons WeChat-officiële account. Elke kaart opent het volledige artikel op WeChat.",
+      "desc": "We schrijven productuitwerkingen en notities op ons WeChat-officiële account.",
       "readOnWechat": "Lezen op WeChat",
       "browseAll": "Alle artikelen"
     },
@@ -342,7 +340,7 @@
     "title": "Zo gebruiken we het bij zaken: verhalen uit WeChat",
     "metaDescription": "Productuitwerkingen en notities die AI WorkDeck publiceert op WeChat: procesvoering, due diligence en andere bureaubladworkflows uit de praktijk.",
     "eyebrow": "ARTIKELEN · WECHAT",
-    "subtitle": "Productuitwerkingen en notities die we publiceren op ons WeChat-officiële account. Elk artikel opent op WeChat.",
+    "subtitle": "Productuitwerkingen en notities die we publiceren op ons WeChat-officiële account.",
     "readOnWechat": "Lezen op WeChat",
     "sourceNote": "Artikelen worden gepubliceerd op ons WeChat-officiële account."
   },
@@ -1593,7 +1591,7 @@
     "subtitle": "Vertel ons wat u wilt dat AI WorkDeck voor u doet",
     "intro": "Beschrijf een probleem dat het product moet oplossen of een functie die volgens u zou moeten bestaan. Elke inzending gaat direct naar onze triage-wachtrij en wordt door de beheerders gelezen; als u contactgegevens achterlaat, nemen we contact op zodra deze wordt overgenomen of verduidelijking nodig heeft.",
     "fields": {
-      "text": "Wat heeft u nodig?",
+      "text": "Wat heeft u nodig? (verplicht)",
       "textPlaceholder": "bijv. Ik wil dat contractbeoordeling de checklist van mijn kantoor punt voor punt volgt… Hoe concreter het scenario, hoe makkelijker het te prioriteren is.",
       "contact": "Contact (optioneel)",
       "contactPlaceholder": "E-mail / telefoon / WeChat",
@@ -1610,7 +1608,8 @@
       "invalid": "De beschrijving is te kort of onjuist geformatteerd. Breid deze uit en probeer het opnieuw.",
       "rate_limited": "Te veel inzendingen. Probeer het over een uur opnieuw.",
       "quota": "U heeft het dagelijkse limiet voor inzendingen bereikt. Kom morgen terug.",
-      "server": "Inzending mislukt. Probeer het later opnieuw."
+      "server": "Inzending mislukt. Probeer het later opnieuw.",
+      "missing": "Beschrijf wat u nodig heeft in minimaal 5 tekens."
     }
   },
   "updatesPage": {
@@ -2031,7 +2030,6 @@
       "deleteConfirm": "Verwijderen maakt dit bericht permanent onzichtbaar voor iedereen. Doorgaan?"
     },
     "composer": {
-      "eyebrow": "Nieuw bericht",
       "title": "Nieuw bericht",
       "typeLabel": "Type",
       "typeThread": "Discussie",
@@ -2060,7 +2058,6 @@
       }
     },
     "chat": {
-      "eyebrow": "Chatroom",
       "title": "Chatruimte",
       "metaDescription": "De AI WorkDeck-chatruimte: één live ruimte waar juristen en legal-tech-bouwers praten over opstellen, plugins en Skills. Log in om mee te discussiëren.",
       "subtitle": "Eén ruimte voor de hele site. Alleen de laatste 500 berichten worden bewaard — woorden vervliegen.",
@@ -2254,7 +2251,6 @@
       "agplNeed": "WorkDeck of afgeleiden aanbieden als closed-source product/SaaS; netwerkdiensten leveren zonder te voldoen aan de openbaarmakingsverplichting van de AGPL voor netwerkinteractie; propriëtaire plugins/aanpassingen binnen hetzelfde proces leveren voor gesloten zakelijke distributie; handelsmerken, certificeringsmerken of officiële Certified-goedkeuring nodig hebben.",
       "agplFootnote": "Niet-uitputtende lijst; details in legal/ in de repo (inclusief COMMERCIAL-LICENSE). Vragen: hi@aiworkdeck.com.",
       "agplLegalLink": "Bekijk COMMERCIAL-LICENSE",
-      "ctaPrimary": "Gratis downloaden",
       "ctaSecondary": "Opwaarderen en ontgrendelen"
     },
     "pro": {
@@ -2317,7 +2313,6 @@
       "leadNote": "Mail ons om je implementatie te definiëren en een offerte te ontvangen."
     },
     "commercialBrief": {
-      "eyebrow": "Licensing",
       "title": "Commerciële licenties & certificering",
       "body": "Naast AGPL: heb je closed-source levering, propriëtaire plugins, SaaS-exploitatie of officiële certificeringskeurmerken nodig, neem dan contact met ons op over commerciële licenties en Certified-programma's (trajecten voor implementatie, plugins en partners).",
       "disclaimer": "Deze pagina verleent geen handelsmerken of certificering; gebruik van Certified / handelsmerken vereist een schriftelijke overeenkomst.",
@@ -2499,7 +2494,6 @@
         "title": "De IDE voor advocaten.",
         "tagline": "Minder ruis. Meer recht.",
         "lead": "Programmeurs hebben al lang hun IDE: bestanden, bewerken, zoeken, versies en AI in één venster. AI WorkDeck brengt die infrastructuur naar advocaten — geordend per zaak, elk antwoord met bron, elke wijziging vastgelegd.",
-        "download": "Download voor desktop",
         "star": "Geef een Star op GitHub",
         "meta": "Gratis community-editie · Windows / macOS · {count} interfacetalen",
         "watch": "Bekijk de film",
@@ -2528,7 +2522,10 @@
       },
       "zoom": {
         "label": "Schermafbeelding van het product. Beweeg de muis erover om in te zoomen en rond te kijken; Ctrl + scrollen of knijpen om verder in te zoomen. Toetsenbord: + en − om te zoomen, pijltjestoetsen om te bewegen, Esc om terug te gaan.",
-        "hint": "Sleep om te verkennen · klik om los te laten"
+        "hint": "Sleep om te verkennen · klik om los te laten",
+        "labelTouch": "Schermafbeelding van het product. Tik op Inzoomen voor details en sleep met één vinger, of knijp met twee vingers.",
+        "zoomIn": "Inzoomen",
+        "zoomOut": "Uitzoomen"
       },
       "why": {
         "eyebrow": "Waarom een IDE",
@@ -2595,7 +2592,6 @@
       "final": {
         "line1": "Geef je tijd terug aan het vak.",
         "line2": "Breng het werk samen op één plek.",
-        "download": "Gratis downloaden",
         "star": "Geef een Star op GitHub"
       }
     }

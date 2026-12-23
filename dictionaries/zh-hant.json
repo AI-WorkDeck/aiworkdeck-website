@@ -389,7 +389,7 @@
     "metaDescription": "AI WorkDeck 在公眾號發布的產品實錄與思考：訴訟、盡職調查等真實場景的桌面端使用紀錄。",
     "readOnWechat": "在公眾號閱讀",
     "sourceNote": "文章發布於我們的微信公眾號。",
-    "subtitle": "我們在公眾號寫的產品實錄與思考。點開在微信公眾號閱讀。",
+    "subtitle": "我們在公眾號寫的產品實錄與思考。",
     "title": "我們怎麼用它辦案：公眾號實錄"
   },
   "authPage": {
@@ -600,8 +600,7 @@
   "common": {
     "articlesPreview": {
       "browseAll": "全部文章",
-      "desc": "我們在公眾號寫產品實錄與思考。點開卡片，在微信公眾號閱讀全文。",
-      "eyebrow": "ARTICLES · 實錄",
+      "desc": "我們在公眾號寫產品實錄與思考。",
       "readOnWechat": "在公眾號閱讀",
       "title": "看看它在真實案子裡怎麼用"
     },
@@ -772,7 +771,6 @@
         "price": "免費",
         "title": "社區版"
       },
-      "eyebrow": "Pricing",
       "footnote": {
         "faqLabel": "Licensing FAQ",
         "licenseLabel": "legal/COMMERCIAL-LICENSE.md",
@@ -882,7 +880,6 @@
         "too_long": "單條最長 500 字",
         "unauthorized": "會話已過期，請重新進入頁面"
       },
-      "eyebrow": "Chatroom",
       "loginCta": "去登入",
       "loginHint": "登入後即可發言。",
       "metaDescription": "AI WorkDeck 聊天室：全站同一間房，律師與法律科技同好即時聊起草、外掛與 Skill。登入即可發言，訊息只保留最近 500 條。",
@@ -906,7 +903,6 @@
         "too_long": "正文超出長度上限",
         "unauthorized": "會話已過期，請重新進入頁面"
       },
-      "eyebrow": "New post",
       "loginCta": "去登入",
       "loginHint": "登入後即可發帖。",
       "submit": "發佈",
@@ -1196,13 +1192,14 @@
       "invalid": "內容過短或格式有誤，請補充後再試。",
       "quota": "今日提交已達上限，請明天再來。",
       "rate_limited": "提交太頻繁了，請一小時後再試。",
-      "server": "提交失敗，請稍後重試。"
+      "server": "提交失敗，請稍後重試。",
+      "missing": "請寫下你的需求，至少 5 個字。"
     },
     "fields": {
       "contact": "聯絡方式（選填）",
       "contactHint": "僅用於就這條需求與你聯絡，不會用於任何營銷用途。",
       "contactPlaceholder": "電子郵件 / 手機號 / 微信號",
-      "text": "需求描述",
+      "text": "需求描述（必填）",
       "textPlaceholder": "例如：希望合同審查能按我們所裡的審查清單逐條出具意見……場景越具體，越容易被排上日程。"
     },
     "floatLabel": "提交需求",
@@ -1225,7 +1222,6 @@
         "title": "律師的 IDE",
         "tagline": "卸下紛擾，回歸專業。",
         "lead": "程式設計師早就有了自己的 IDE：檔案、編輯、檢索、版本、AI，都在一個視窗裡。AI WorkDeck 把這套基礎設施帶給律師——以案件為單位，答案標明出處，全程留痕。",
-        "download": "下載桌面版",
         "star": "在 GitHub 按 Star",
         "meta": "社群版免費 · Windows / macOS · {count} 種介面語言",
         "watch": "觀看形象影片",
@@ -1251,7 +1247,10 @@
       },
       "zoom": {
         "label": "產品介面截圖。滑鼠停留即放大，移動滑鼠查看各處；按住 Ctrl 捲動或雙指縮放可繼續放大。鍵盤：+ / − 縮放，方向鍵移動，Esc 復原。",
-        "hint": "拖曳查看 · 再點一下放開"
+        "hint": "拖曳查看 · 再點一下放開",
+        "labelTouch": "產品介面截圖。點「放大」看細節，放大後單指拖曳，也可以雙指縮放。",
+        "zoomIn": "放大",
+        "zoomOut": "還原"
       },
       "why": {
         "eyebrow": "為什麼是 IDE",
@@ -1318,7 +1317,6 @@
       "final": {
         "line1": "把時間，還給專業。",
         "line2": "讓工作，回到一處。",
-        "download": "免費下載",
         "star": "在 GitHub 按 Star"
       }
     }
@@ -1533,7 +1531,6 @@
       "body": "在 AGPL 之外，若你需要閉源交付、專有外掛、SaaS 運營或官方認證標識，請洽談商業授權與 Certified 計劃（部署認證、外掛認證、夥伴計劃等）。",
       "cta": "郵件諮詢 hi@aiworkdeck.com",
       "disclaimer": "本頁不構成商標或認證授予；Certified / 商標使用以書面協議為準。",
-      "eyebrow": "Licensing",
       "mailSubject": "諮詢 AI WorkDeck 商業授權 / Certified",
       "title": "商業授權與認證"
     },
@@ -1600,7 +1597,6 @@
       "agplNeed": "將 WorkDeck 或其衍生作為閉源產品/SaaS 對外提供；在不遵守 AGPL 網路交互披露義務的前提下提供網路服務；開發需保持專有的同進程外掛/二次開發並用於商業閉源交付；需要商標、認證標識或官方「Certified」背書。",
       "agplNeedLabel": "需要商業授權的典型情形：",
       "agplTitle": "AGPL 邊界（不完全列舉）",
-      "ctaPrimary": "免費下載",
       "ctaSecondary": "充值與解鎖",
       "desc": "隨用隨充，需要哪項再解鎖。",
       "perk1": "本地專案、文件編輯與資料整理",
@@ -1796,7 +1792,7 @@
     },
     "disclaimer": "僅供娛樂，非心理學測評。答案只在你的瀏覽器裡計分，不會上傳。",
     "download": "下載結果卡",
-    "eyebrow": "法人格 · Legal Persona",
+    "eyebrow": "法人格",
     "generate": "生成我的結果卡",
     "hiddenChip": "？？？隱藏款",
     "hotLine": "當前解鎖最多：",

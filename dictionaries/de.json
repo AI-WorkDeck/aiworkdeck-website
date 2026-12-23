@@ -200,7 +200,6 @@
     },
     "pricing": {
       "title": "Einfache, transparente Preise",
-      "eyebrow": "Pricing",
       "subtitle": "Wählen Sie nutzungsbasierte Zahlung, ein persönliches Abo oder eine dedizierte Bereitstellung.",
       "community": {
         "title": "Community Edition",
@@ -330,9 +329,8 @@
       "submitCta": "Skill einreichen"
     },
     "articlesPreview": {
-      "eyebrow": "ARTIKEL",
       "title": "In echten Mandaten erleben",
-      "desc": "Wir veröffentlichen Produktvorstellungen und Notizen auf unserem offiziellen WeChat-Konto. Jede Karte öffnet den vollständigen Artikel auf WeChat.",
+      "desc": "Wir veröffentlichen Produktvorstellungen und Notizen auf unserem offiziellen WeChat-Konto.",
       "readOnWechat": "Auf WeChat lesen",
       "browseAll": "Alle Artikel"
     },
@@ -342,7 +340,7 @@
     "title": "So setzen wir es in Mandaten ein: Beiträge aus WeChat",
     "metaDescription": "Produktvorstellungen und Notizen, die AI WorkDeck auf WeChat veröffentlicht: Rechtsstreitigkeiten, Due Diligence und weitere Desktop-Workflows aus der Praxis.",
     "eyebrow": "ARTIKEL · WECHAT",
-    "subtitle": "Produktvorstellungen und Notizen, die wir auf unserem offiziellen WeChat-Konto veröffentlichen. Jeder Artikel öffnet sich auf WeChat.",
+    "subtitle": "Produktvorstellungen und Notizen, die wir auf unserem offiziellen WeChat-Konto veröffentlichen.",
     "readOnWechat": "Auf WeChat lesen",
     "sourceNote": "Artikel werden auf unserem offiziellen WeChat-Konto veröffentlicht."
   },
@@ -1593,7 +1591,7 @@
     "subtitle": "Teilen Sie uns mit, was AI WorkDeck für Sie tun soll",
     "intro": "Beschreiben Sie ein Problem, das das Produkt lösen soll, oder eine Funktion, die Sie sich wünschen. Jede Eingabe geht direkt in unsere Prüfungsliste und wird von den Verantwortlichen gelesen; wenn Sie Kontaktdaten hinterlassen, melden wir uns, wenn der Vorschlag umgesetzt wird oder Klärung nötig ist.",
     "fields": {
-      "text": "Was benötigen Sie?",
+      "text": "Was benötigen Sie? (erforderlich)",
       "textPlaceholder": "z. B. Ich möchte, dass die Vertragsprüfung meine eigene Checkliste der Kanzlei Punkt für Punkt durchgeht … Je konkreter das Szenario, desto leichter lässt es sich priorisieren.",
       "contact": "Kontakt (optional)",
       "contactPlaceholder": "E-Mail / Telefon / WeChat",
@@ -1610,7 +1608,8 @@
       "invalid": "Die Beschreibung ist zu kurz oder fehlerhaft. Bitte ergänzen Sie sie und versuchen Sie es erneut.",
       "rate_limited": "Zu viele Eingaben. Bitte versuchen Sie es in einer Stunde erneut.",
       "quota": "Sie haben das heutige Limit für Eingaben erreicht. Bitte kommen Sie morgen wieder.",
-      "server": "Übermittlung fehlgeschlagen. Bitte versuchen Sie es später erneut."
+      "server": "Übermittlung fehlgeschlagen. Bitte versuchen Sie es später erneut.",
+      "missing": "Bitte beschreiben Sie Ihren Bedarf mit mindestens 5 Zeichen."
     }
   },
   "updatesPage": {
@@ -2031,7 +2030,6 @@
       "deleteConfirm": "Durch das Löschen wird dieser Beitrag dauerhaft für alle unsichtbar. Fortfahren?"
     },
     "composer": {
-      "eyebrow": "New post",
       "title": "Neuer Beitrag",
       "typeLabel": "Typ",
       "typeThread": "Diskussion",
@@ -2060,7 +2058,6 @@
       }
     },
     "chat": {
-      "eyebrow": "Chatroom",
       "title": "Chatraum",
       "metaDescription": "Der AI WorkDeck-Chatraum: ein Live-Raum, in dem Juristen und Legal-Tech-Entwickler über Entwürfe, Plugins und Skills sprechen. Melde dich an, um an der Unterhaltung teilzunehmen.",
       "subtitle": "Ein Raum für die gesamte Website. Nur die letzten 500 Nachrichten werden aufbewahrt — Worte verklingen.",
@@ -2254,7 +2251,6 @@
       "agplNeed": "Angebot von WorkDeck oder Ableitungen als Closed-Source-Produkt/SaaS; Bereitstellung von Netzwerkdiensten ohne Erfüllung der AGPL-Offenlegungspflichten zur Netzwerkinteraktion; Auslieferung proprietärer Plugins/Anpassungen im selben Prozess für eine geschlossene kommerzielle Lieferung; Bedarf an Marken, Zertifizierungszeichen oder offizieller Certified-Unterstützung.",
       "agplFootnote": "Nicht abschließende Liste; Details im Repository unter legal/ (einschließlich COMMERCIAL-LICENSE). Fragen: hi@aiworkdeck.com.",
       "agplLegalLink": "COMMERCIAL-LICENSE ansehen",
-      "ctaPrimary": "Kostenlos herunterladen",
       "ctaSecondary": "Aufladen und freischalten"
     },
     "pro": {
@@ -2317,7 +2313,6 @@
       "leadNote": "Schreiben Sie uns, um Ihren Einsatz zu planen und ein Angebot zu erhalten."
     },
     "commercialBrief": {
-      "eyebrow": "Licensing",
       "title": "Kommerzielle Lizenzen & Zertifizierung",
       "body": "Über AGPL hinaus: Wenn Sie geschlossene Quellcode-Auslieferung, proprietäre Plugins, SaaS-Betrieb oder offizielle Zertifizierungszeichen benötigen, sprechen Sie mit uns über kommerzielle Lizenzen und Certified-Programme (Deployment-, Plugin- und Partner-Tracks).",
       "disclaimer": "Diese Seite gewährt keine Markenrechte oder Zertifizierungen; die Nutzung von Certified / Marken erfordert eine schriftliche Vereinbarung.",
@@ -2499,7 +2494,6 @@
         "title": "Die IDE für Anwälte.",
         "tagline": "Weniger Kleinkram. Mehr Recht.",
         "lead": "Programmierer haben längst ihre IDE: Dateien, Bearbeitung, Suche, Versionen und AI in einem Fenster. AI WorkDeck bringt diese Infrastruktur zu Anwältinnen und Anwälten — nach Mandat geordnet, jede Antwort mit Quelle, jede Änderung dokumentiert.",
-        "download": "Für den Desktop herunterladen",
         "star": "Star auf GitHub",
         "meta": "Kostenlose Community-Edition · Windows / macOS · {count} Oberflächensprachen",
         "watch": "Film ansehen",
@@ -2528,7 +2522,10 @@
       },
       "zoom": {
         "label": "Produkt-Screenshot. Mit der Maus darüberfahren zum Vergrößern und Umsehen; mit Strg und Scrollen oder per Zwei-Finger-Geste weiter vergrößern. Tastatur: + und − zum Zoomen, Pfeiltasten zum Bewegen, Esc zum Zurücksetzen.",
-        "hint": "Ziehen zum Erkunden · Klicken zum Lösen"
+        "hint": "Ziehen zum Erkunden · Klicken zum Lösen",
+        "labelTouch": "Produkt-Screenshot. Für Details auf Vergrößern tippen, dann mit einem Finger verschieben oder mit zwei Fingern zoomen.",
+        "zoomIn": "Vergrößern",
+        "zoomOut": "Verkleinern"
       },
       "why": {
         "eyebrow": "Warum eine IDE",
@@ -2595,7 +2592,6 @@
       "final": {
         "line1": "Geben Sie Ihre Zeit der Kanzleiarbeit zurück.",
         "line2": "Bringen Sie die Arbeit an einen Ort.",
-        "download": "Kostenlos herunterladen",
         "star": "Star auf GitHub"
       }
     }
