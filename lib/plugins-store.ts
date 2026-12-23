@@ -360,7 +360,10 @@ export function submitPlugin(
   // 全部为空 = 这个包什么都不做，收下来只会浪费审核人力。
   // 声明式内容（模板/画像/皮肤/设置/证据来源声明）算合法载荷。
   if (!backendJars.length && !frontendEntry && !declaredFiles.length && !settingsCount && !evidenceSourceCount && !platformPayload) {
-    return { error: 'no_payload' };
+    // A pack may hold only skills, if every one of them can be loaded.
+    const skills: unknown[] = Array.isArray(manifest.skills) ? manifest.skills : [];
+    const broken = skills.find(dir => !isSkillFolder(dir, files));
+    if (!skills.length || broken !== undefined) return { error: 'no_payload', ...(broken !== undefined ? { detail: `skills: ${String(broken)}` } : {}) };
   }
 
   const permissions = Array.isArray(manifest.permissions) ? (manifest.permissions as string[]) : [];
@@ -420,6 +423,22 @@ export function submitPlugin(
   all.push(entry);
   writePlugins(all);
   return { plugin: entry };
+}
+
+/** The desktop app takes SKILL.md up to 200 KB, UTF-8, with instructions after the optional front matter. */
+function isSkillFolder(dir: unknown, files: Map<string, Buffer>): boolean {
+  const folder = typeof dir === 'string' ? dir.replace(/\/$/, '') : '';
+  const bytes = isSafeEntryPath(folder) ? files.get(`${folder}/SKILL.md`) : undefined;
+  if (!bytes || bytes.length > 200 * 1024) return false;
+  let text: string;
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return false; }
+  const lines = text.split(/\r?\n/);
+  if (/^---[ \t]*$/.test(lines[0])) {
+    const end = lines.findIndex((line, i) => i > 0 && /^(?:---|\.\.\.)[ \t]*$/.test(line));
+    if (end < 0) return false;
+    lines.splice(0, end + 1);
+  }
+  return !!lines.join('\n').trim();
 }
 
 /** zip 条目路径必须是包内相对路径：不含 ..、不是绝对路径、不含盘符或反斜杠 */
