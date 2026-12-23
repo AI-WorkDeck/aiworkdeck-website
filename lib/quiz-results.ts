@@ -2,6 +2,8 @@ import 'server-only';
 
 import fs from 'fs';
 import path from 'path';
+import { withTransaction } from './db';
+import { isAccountClosed } from './users';
 
 /**
  * 「法人格」测试结果与埋点（dev-board#329）。
@@ -34,12 +36,15 @@ export function getQuizResult(userId: string): QuizResult | undefined {
 }
 
 export function saveQuizResult(userId: string, typeId: string, dims: [number, number, number]) {
+    return withTransaction(() => {
+    if (isAccountClosed(userId)) return;
     const all = readResults().filter(r => r.userId !== userId);
     all.push({ userId, typeId, dims, at: new Date().toISOString() });
     const tmp = `${RESULTS_FILE}.tmp`;
     fs.mkdirSync(path.dirname(RESULTS_FILE), { recursive: true });
     fs.writeFileSync(tmp, JSON.stringify(all, null, 1));
     fs.renameSync(tmp, RESULTS_FILE);
+    });
 }
 
 export const QUIZ_EVENTS = ['visit', 'start', 'complete', 'download', 'share'] as const;

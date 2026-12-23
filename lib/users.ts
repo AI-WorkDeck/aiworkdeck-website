@@ -93,6 +93,11 @@ function writeUsers(users: User[]) {
   fs.renameSync(tmp, USERS_FILE);
 }
 
+/** 这个编号的账户已注销吗。异步处理完、写文件之前用。 */
+export function isAccountClosed(userId: string): boolean {
+  return !!findUserById(userId)?.deletedAt;
+}
+
 /** 墓碑行：账户已注销，不参与登录，也不再是可用账户。 */
 export function isDeletedUser(user: User): boolean {
   return !!user.deletedAt;
@@ -224,7 +229,7 @@ export function setAvatarStamp(userId: string, stamp: string | null): boolean {
   return withTransaction(() => {
   const users = readUsers();
   const user = users.find(u => u.id === userId);
-  if (!user) return false;
+  if (!user || isDeletedUser(user)) return false;
   if (stamp) user.avatarUpdatedAt = stamp;
   else delete user.avatarUpdatedAt;
   writeUsers(users);

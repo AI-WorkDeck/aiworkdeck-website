@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { Readable } from 'stream';
 import { once } from 'events';
+import { withTransaction } from './db';
 import { hashFile, inspectTarGz, TAR_LIMITS, type TarInspection } from './pack-scan';
 import { compareSemver } from './plugins-store';
 import { signBytes } from './plugin-signing';
@@ -391,6 +392,7 @@ export function createPackDraft(
     author: { id: string; username: string },
     opts?: { note?: string }
 ): { draft?: DraftView; error?: PackError; detail?: string } {
+    return withTransaction(() => {
     const note = String(opts?.note ?? '').trim();
     if (note.length > PACK_LIMITS.noteChars) return { error: 'note_too_long' };
 
@@ -449,6 +451,7 @@ export function createPackDraft(
             totalSize: draft.files.reduce((sum, f) => sum + f.size, 0),
         },
     };
+    });
 }
 
 function findDraft(token: string): { draft?: PackDraft; error?: PackError } {
@@ -459,15 +462,19 @@ function findDraft(token: string): { draft?: PackDraft; error?: PackError } {
 }
 
 function saveDraft(updated: PackDraft) {
+    return withTransaction(() => {
     const drafts = readDrafts();
     const index = drafts.findIndex((d) => d.token === updated.token);
     if (index === -1) return;
     drafts[index] = updated;
     writeDrafts(drafts);
+    });
 }
 
 function dropDraft(token: string) {
+    return withTransaction(() => {
     writeDrafts(readDrafts().filter((d) => d.token !== token));
+    });
 }
 
 /* ---------- 第二步：流式收文件 ---------- */
@@ -628,11 +635,13 @@ export async function finalizePack(
         updatedAt: now,
     };
 
-    const all = readPacks();
-    all.push(entry);
-    writePacks(all);
-    dropDraft(token);
-    return { pack: entry };
+    return withTransaction(() => {
+        // 校验期间草稿可能已被清掉（重新提交、账户注销）
+        if (findDraft(token).error) return { error: 'draft_not_found' as const };
+        writePacks([...readPacks(), entry]);
+        dropDraft(token);
+        return { pack: entry };
+    });
 }
 
 /* ---------- 审核 ---------- */
@@ -670,6 +679,7 @@ export function finalManifestBytes(manifest: PackManifestDraft, publishedAt: str
  * scripts/publish-pack-outbox.sh 在服务器上执行（§8.3）。
  */
 export function approvePack(id: string, version: string): { ok: boolean; reason?: string } {
+    return withTransaction(() => {
     const all = readPacks();
     const entry = all.find((p) => p.id === id && p.version === version);
     if (!entry) return { ok: false, reason: 'not_found' };
@@ -703,9 +713,11 @@ export function approvePack(id: string, version: string): { ok: boolean; reason?
     entry.updatedAt = publishedAt;
     writePacks(all);
     return { ok: true };
+    });
 }
 
 export function rejectPack(id: string, version: string, note: string): boolean {
+    return withTransaction(() => {
     const all = readPacks();
     const entry = all.find((p) => p.id === id && p.version === version);
     if (!entry) return false;
@@ -717,6 +729,7 @@ export function rejectPack(id: string, version: string, note: string): boolean {
     entry.signature = undefined;
     writePacks(all);
     return true;
+    });
 }
 
 /**
@@ -724,6 +737,7 @@ export function rejectPack(id: string, version: string, note: string): boolean {
  * 只改状态与封禁表——镜像上的删档与指针回退是服务器侧动作（§8.4）。
  */
 export function revokePack(id: string, version: string, reason: string): boolean {
+    return withTransaction(() => {
     const all = readPacks();
     const targets = version === '*' ? all.filter((p) => p.id === id) : all.filter((p) => p.id === id && p.version === version);
     if (!targets.length) return false;
@@ -739,4 +753,5 @@ export function revokePack(id: string, version: string, reason: string): boolean
     }
     writePacks(all);
     return true;
+    });
 }
