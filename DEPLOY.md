@@ -1282,6 +1282,16 @@ OPENROUTER_CLOSED_BLOCK_POLICIES={"anthropic":"…","openai":"…","google":"…
 以及服务器上 `/usr/bin/node` 是 v20，跑碰 `better-sqlite3` 的脚本会**段错误**，
 而端点跑在 PM2 的 node 里天然没这个问题。
 
+### 9.5.2 网关返回内容与过期验证码
+
+返回内容完成 15 分钟后清空，由每次调用顺带清，`/api/admin/ai/reconcile`（每小时）兜底；过期验证码在发码时和同一任务里删。
+上线前留下的行不会自动处理，手动清一次（node v22，先部署新版本）：
+
+```bash
+npx tsx --tsconfig tsconfig.json scripts/clean-gateway-responses.mts           # 只列出数量
+npx tsx --tsconfig tsconfig.json scripts/clean-gateway-responses.mts --apply   # 先备份再执行
+```
+
 ### 9.6 部署后自检
 
 ```bash

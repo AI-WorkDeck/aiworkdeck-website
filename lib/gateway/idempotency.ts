@@ -1,5 +1,6 @@
 import { getDb, withTransaction } from '@/lib/db';
 import { GatewayError } from './errors';
+import { isMcpErrorBody } from './adapters/types';
 
 /**
  * 幂等去重。
@@ -41,6 +42,12 @@ export type ClaimResult =
     /** 同一个键之前已经完成过，直接回放当时的响应 */
     | { kind: 'replay'; response: unknown };
 
+/**
+ * 返回内容（响应里的 `data`）留多久。它只为同一次操作的重试服务：桌面端网络失败时立刻带同一个键重试一次，
+ * 单次最长等 60 秒，键不落盘。计费信息（`billing`、扣费流水号）一直保留；语音转写与跨设备传输的响应没有 `data`，不受影响。
+ */
+export const RESPONSE_KEEP_MS = 15 * 60_000;
+
 /** 幂等键的格式约束：足够长以避免碰撞，足够短以免被当成注入向量。 */
 const KEY_PATTERN = /^[A-Za-z0-9_-]{8,128}$/;
 
@@ -74,10 +81,12 @@ export function claim(
 
         if (existing) {
             if (existing.status === 'done') {
-                return {
-                    kind: 'replay' as const,
-                    response: existing.responseJson ? JSON.parse(existing.responseJson) : null,
-                };
+                const response = existing.responseJson ? JSON.parse(existing.responseJson) : null;
+                // 已经扣过费，不能当成新请求重跑
+                if (response?.contentCleared) {
+                    throw new GatewayError('bad_request', '这次操作早已完成，结果已过保留时间，重新发起一次即可');
+                }
+                return { kind: 'replay' as const, response };
             }
             if (existing.status === 'in_flight') {
                 throw new GatewayError('in_flight', '同一次操作的上一个请求仍在处理中，请稍候', {
@@ -106,12 +115,41 @@ export function complete(
     spendLedgerId: number | null,
     nowIso = new Date().toISOString()
 ): void {
+    const hasContent = !!response && typeof response === 'object' && 'data' in response;
+    const keepUntil = hasContent ? new Date(Date.parse(nowIso) + RESPONSE_KEEP_MS).toISOString() : null;
     withTransaction((d) => {
         d.prepare(
             `UPDATE gateway_request
-                SET status = 'done', responseJson = ?, spendLedgerId = ?, completedAt = ?
+                SET status = 'done', responseJson = ?, spendLedgerId = ?, completedAt = ?, keepUntil = ?
               WHERE userId = ? AND idempotencyKey = ?`
-        ).run(JSON.stringify(response ?? null), spendLedgerId, nowIso, userId, idempotencyKey);
+        ).run(JSON.stringify(response ?? null), spendLedgerId, nowIso, keepUntil, userId, idempotencyKey);
+    });
+    try {
+        clearExpiredResponses(nowIso, 50);
+    } catch (e) {
+        // 这一笔已经记好，顺带清理失败不能让调用方以为没记上而退款；下次写入或对账任务会再清
+        console.error('[gateway] clearing expired responses failed', e instanceof Error ? e.message : e);
+    }
+}
+
+/**
+ * 去掉响应里的返回内容，留下计费信息。上游报错却扣了费的对账（lib/gateway/failed-charges.ts）原先要读正文，
+ * 这里先记下判定结果。
+ */
+export function withoutContent(responseJson: string): string {
+    const { data, ...rest } = JSON.parse(responseJson) as { data?: { raw?: unknown } | null };
+    const failed = typeof data?.raw === 'string' && isMcpErrorBody(data.raw);
+    return JSON.stringify({ ...rest, contentCleared: true, ...(failed ? { upstreamError: true } : {}) });
+}
+
+/** 清掉已过保留时间的返回内容。每小时的对账任务调用，每次写入也顺带清一点。 */
+export function clearExpiredResponses(nowIso = new Date().toISOString(), limit = 5000): { cleared: number } {
+    return withTransaction((d) => {
+        const rows = d.prepare('SELECT id, responseJson FROM gateway_request WHERE keepUntil <= ? LIMIT ?').all(nowIso, limit) as
+            { id: number; responseJson: string | null }[];
+        const update = d.prepare('UPDATE gateway_request SET responseJson = ?, keepUntil = NULL WHERE id = ?');
+        for (const r of rows) update.run(r.responseJson && withoutContent(r.responseJson), r.id);
+        return { cleared: rows.length };
     });
 }
 

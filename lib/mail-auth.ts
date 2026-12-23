@@ -21,6 +21,7 @@
  * 给用户的只区分两类：「这个地址不对」与「我们这边发不出去」。
  */
 import crypto from 'crypto';
+import { purgeExpiredCodes } from './expired-codes';
 import { getDb, withTransaction } from './db';
 import { assertCodeSendAllowed } from './code-send-guard';
 import { isReviewIdentity, reviewCodeAccepts } from './review-account';
@@ -219,6 +220,7 @@ export async function sendCode(scene: string, rawEmail: string, ip: string = '')
     .run(scene, email, now, ip || null);
   // 顺手清理过期记录，避免日志表无限增长
   db.prepare('DELETE FROM mail_send_log WHERE sentAt < ?').run(now - MAIL_DAY_WINDOW_MS);
+  purgeExpiredCodes(now);
 }
 
 /**

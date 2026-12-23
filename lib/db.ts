@@ -2022,6 +2022,16 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       applyServicePrices(d, SITE_ID);
     },
   },
+  {
+    // When the returned content of a gateway call is cleared (lib/gateway/idempotency.ts). NULL = nothing to clear, or a
+    // row from before this column: those are only cleared by hand. 65-72 are used by other open changes.
+    version: 73,
+    up(d) {
+      const cols = (d.prepare('PRAGMA table_info(gateway_request)').all() as { name: string }[]).map(c => c.name);
+      if (!cols.includes('keepUntil')) d.exec('ALTER TABLE gateway_request ADD COLUMN keepUntil TEXT');
+      d.exec('CREATE INDEX IF NOT EXISTS idx_gr_keep ON gateway_request (keepUntil) WHERE keepUntil IS NOT NULL');
+    },
+  },
 ];
 
 /**
