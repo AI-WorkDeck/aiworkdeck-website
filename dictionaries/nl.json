@@ -902,6 +902,7 @@
         "ai_cancelled": "Generatie geannuleerd."
       },
       "consent": "Ik begrijp dat deze brief naar OpenRouter, Inc. (Verenigde Staten) wordt verzonden om het concept te genereren, en ik geef toestemming voor die overdracht.",
+      "consentMainland": "Ik begrijp dat deze brief via de Chinese server van AI WorkDeck naar het toegangspunt in Peking van Alibaba Cloud Model Studio wordt verzonden en door de aanbieder van het gekozen model wordt verwerkt om het concept te genereren. De implementatiegegevens van het gekozen model zijn bepalend; sommige modellen kunnen gegevens buiten het Chinese vasteland verwerken. Ik geef toestemming voor die overdracht.",
       "consentLink": "Privacybeleid · grensoverschrijdende overdrachten",
       "progress": "Genereren — {chars} tekens tot nu toe, {seconds} s verstreken",
       "cancel": "Annuleren",
