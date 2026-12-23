@@ -360,8 +360,8 @@ await check('没走完时：网页接口与手机走的内部接口都记错误�
             const body = await r.json();
             if (send === web) { assert.equal(body.error, 'incomplete'); assert.match(body.message, /还没有注销成功，请再试一次/); }
             const line = lines.find(l => l.includes('account closing did not finish'));
-            assert.ok(line?.includes(id) && line.includes('disk full'), `缺错误日志：${lines.join(' / ')}`);
-            for (const personal of [name, findUserById(id)!.email, findUserById(id)!.phone!]) assert.ok(!line.includes(personal), '日志里只写编号');
+            assert.ok(line && line.includes(id) && line.includes('disk full'), `缺错误日志：${lines.join(' / ')}`);
+            for (const personal of [name, findUserById(id)!.email, findUserById(id)!.phone!]) assert.ok(!line!.includes(personal), '日志里只写编号');
         }
     } finally { fs.renameSync = rename; }
     assert.equal((await web()).status, 200);
