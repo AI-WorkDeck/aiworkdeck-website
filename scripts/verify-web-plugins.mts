@@ -108,6 +108,27 @@ const SDK_JS = 'window.awd = { ready: function () { return Promise.resolve({}); 
     assert.ok(!pack(['s'], { 's/SKILL.md': '# No front matter\n\nDo it.' }).error, '没有 front matter 也能用');
     ok('只含 Skill 的包受理为待审核，文件进哈希表');
 
+    // 文档里的写法：skill.yml + prompt.md
+    const YML = '# comment\nid: lease-review\nname: 租约审查\ntriggers:\n  - 租约\n  - lease\noutput: |\n  A list.\n';
+    const documented = pack(['skill'], { 'skill/skill.yml': YML, 'skill/prompt.md': '# 审查租约', 'skill/prompt.en.md': '# Review', 'skill/checklists/ja.md': 'x' });
+    assert.ok(!documented.error, `skill.yml + prompt.md 应受理，实际 ${documented.error} ${documented.detail}`);
+    assert.strictEqual(documented.plugin!.status, 'pending');
+    assert.ok(!pack(['a', 'b'], { 'a/SKILL.md': SKILL, 'b/skill.yml': 'id: b\ntriggers: [b]\nprompt: texts/own.md\n', 'b/texts/own.md': 'Do it.' }).error, '两种写法可以并存；prompt 可以另起名字');
+    ok('skill.yml + prompt.md 的包受理为待审核');
+    const yml = (text: string | Buffer, files: Record<string, string | Buffer> = { 'skill/prompt.md': 'Do it.' }) => pack(['skill'], { 'skill/skill.yml': text, ...files });
+    const brokenYml: [string, ReturnType<typeof yml>][] = [
+        ['没有 prompt.md', yml(YML, {})], ['prompt.md 是空的', yml(YML, { 'skill/prompt.md': ' \n' })], ['prompt.md 不是 UTF-8', yml(YML, { 'skill/prompt.md': Buffer.from([0x41, 0xff]) })],
+        ['prompt.md 太大', yml(YML, { 'skill/prompt.md': 'x'.repeat(200 * 1024 + 1) })], ['英文 prompt 不是 UTF-8', yml(YML, { 'skill/prompt.md': 'x', 'skill/prompt.en.md': Buffer.from([0xff]) })],
+        ['清单不是 UTF-8', yml(YML, { 'skill/prompt.md': 'x', 'skill/checklists/a.md': Buffer.from([0xff]) })],
+        ['没有 id', yml('triggers: [a]')], ['id 是空的', yml('id: " "\ntriggers: [a]')], ['没有 triggers', yml('id: a')], ['triggers 是空的', yml('id: a\ntriggers: []')], ['triggers 只有空格', yml('id: a\ntriggers: [" "]')],
+        ['不是 YAML', yml('id: [a\ntriggers: {')], ['不是映射', yml('- id: a')], ['空文件', yml('')], ['不是 UTF-8', yml(Buffer.from([0x69, 0x64, 0x3a, 0xff]))], ['太大', yml(YML + '#'.repeat(200 * 1024))],
+        ['prompt 指到包外', yml('id: a\ntriggers: [a]\nprompt: ../../prompt.md', { 'prompt.md': 'x' })], ['prompt 指到别的目录', yml('id: a\ntriggers: [a]\nprompt: ../prompt.md', { 'prompt.md': 'x' })],
+        ['坏的 skill.yml 不能靠 SKILL.md 过关', yml('id: a', { 'skill/SKILL.md': SKILL, 'skill/prompt.md': 'x' })],
+        ['别名炸弹', yml('a: &a [x,x,x,x,x,x,x,x,x]\nb: &b [*a,*a,*a,*a,*a,*a,*a,*a,*a]\nc: &c [*b,*b,*b,*b,*b,*b,*b,*b,*b]\nd: &d [*c,*c,*c,*c,*c,*c,*c,*c,*c]\nid: a\ntriggers: [a]')],
+    ];
+    for (const [why, res] of brokenYml) assert.strictEqual(res.error, 'no_payload', why);
+    ok(`坏的 skill.yml 仍拒收（${brokenYml.length} 种）`);
+
     const other = { 'lease/SKILL.md': SKILL };
     const refused: [string, unknown, Record<string, string | Buffer>][] = [
         ['没有列表', undefined, other], ['空列表', [], other], ['不是列表', 'lease', other], ['对象', { lease: true }, other],

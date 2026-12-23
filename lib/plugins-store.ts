@@ -1,3 +1,4 @@
+import { parse as parseYaml } from 'yaml';
 import { SELLS_ITEMS } from '@/lib/features';
 import { publicHttpsUrl, validatePluginPlatformManifest } from './plugin-manifest-platform';
 import { toZhHant } from '@/lib/zh-hant';
@@ -425,13 +426,37 @@ export function submitPlugin(
   return { plugin: entry };
 }
 
-/** The desktop app takes SKILL.md up to 200 KB, UTF-8, with instructions after the optional front matter. */
+/** A text file of a skill as the desktop app reads it: UTF-8, up to 200 KB. */
+function skillText(files: Map<string, Buffer>, name: string): string | null {
+  const bytes = files.get(name);
+  if (!bytes || bytes.length > 200 * 1024) return null;
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return null; }
+}
+
+/** The desktop app can load this folder. Like the app: skill.yml decides if it is there, else SKILL.md. */
 function isSkillFolder(dir: unknown, files: Map<string, Buffer>): boolean {
   const folder = typeof dir === 'string' ? dir.replace(/\/$/, '') : '';
-  const bytes = isSafeEntryPath(folder) ? files.get(`${folder}/SKILL.md`) : undefined;
-  if (!bytes || bytes.length > 200 * 1024) return false;
-  let text: string;
-  try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return false; }
+  if (!isSafeEntryPath(folder)) return false;
+  return files.has(`${folder}/skill.yml`) ? isYamlSkill(folder, files) : isMarkdownSkill(skillText(files, `${folder}/SKILL.md`));
+}
+
+/** skill.yml with an id, triggers and a prompt file (docs/SKILL_SPEC.md in the main repo). */
+function isYamlSkill(folder: string, files: Map<string, Buffer>): boolean {
+  const text = skillText(files, `${folder}/skill.yml`);
+  let skill: Record<string, unknown> | null = null;
+  try { skill = text === null ? null : parseYaml(text, { version: '1.1', logLevel: 'error' }); } catch { return false; }
+  if (!skill || typeof skill !== 'object' || Array.isArray(skill)) return false;
+  const filled = (value: unknown) => ['string', 'number'].includes(typeof value) && !!String(value).trim();
+  if (!filled(skill.id) || !Array.isArray(skill.triggers) || !skill.triggers.some(filled)) return false;
+  const prompt = filled(skill.prompt) ? String(skill.prompt) : 'prompt.md';
+  if (!isSafeEntryPath(prompt) || !skillText(files, `${folder}/${prompt}`)?.trim()) return false;
+  // One unreadable optional text makes the app skip the whole skill.
+  return [...files.keys()].every(name => !(name === `${folder}/prompt.en.md` || (name.startsWith(`${folder}/checklists/`) && name.endsWith('.md'))) || skillText(files, name) !== null);
+}
+
+/** SKILL.md with instructions after the optional front matter. */
+function isMarkdownSkill(text: string | null): boolean {
+  if (text === null) return false;
   const lines = text.split(/\r?\n/);
   if (/^---[ \t]*$/.test(lines[0])) {
     const end = lines.findIndex((line, i) => i > 0 && /^(?:---|\.\.\.)[ \t]*$/.test(line));
