@@ -407,19 +407,23 @@ async function handleCreateRecharge(
 
   let productId = '';
   let wxCode = '';
+  // 重放同一张单时不看今天的档位表：App 被杀后要拿回原来那张单，哪怕档位已改价或下架。
+  const existing = findOrderByIdempotencyKey(userId, idempotencyKey);
+  const replay = !!existing && existing.kind === 'recharge' && existing.amount === amountCents &&
+    (existing.terms?.shopProductId ?? existing.skuId ?? '') === (typeof body.productId === 'string' && (isNativeIap || isWxvp) ? body.productId : '');
   if (isAppstore) {
     // Apple 内购的档位表在 `lib/payments/appstore-catalog.ts`（官网是价格权威，
     // ASC 上的商品与手机端契约是另外两份拷贝）。校验口径与 wxvp 那支逐条相同：
     // 档位必须存在、金额必须严格相等，绝不按请求体给的金额建单。
     productId = typeof body.productId === 'string' ? body.productId : '';
     const expected = appstoreFaceValue(productId);
-    if (expected === undefined || expected !== amountCents) {
+    if (!replay && (expected === undefined || expected !== amountCents)) {
       return fail(400, 'product_mismatch');
     }
   } else if (isGooglePlay) {
     productId = typeof body.productId === 'string' ? body.productId : '';
     const expected = googleplayFaceValue(siteConfig.currency, productId);
-    if (expected === null || expected !== amountCents) {
+    if (!replay && (expected === null || expected !== amountCents)) {
       return fail(400, 'product_mismatch');
     }
   } else if (isWxvp) {
@@ -431,7 +435,7 @@ async function handleCreateRecharge(
       : undefined;
     // 档位与金额必须严格相等。**官网是价格权威**：小程序旧版本上的过期档位、
     // 或被改过的请求，都在这里被拦下，绝不按请求体给的金额建单。
-    if (expected === undefined || expected !== amountCents) {
+    if (!replay && (expected === undefined || expected !== amountCents)) {
       return fail(400, 'product_mismatch');
     }
     wxCode = typeof body.wxCode === 'string' ? body.wxCode.trim() : '';
@@ -448,7 +452,6 @@ async function handleCreateRecharge(
           ? wxpayAppAdapter
           : getPaymentAdapter();
 
-  const existing = findOrderByIdempotencyKey(userId, idempotencyKey);
   if (existing) {
     // 已付的单没有二维码可给了，回放一张过期的收款码只会让用户再付一次。
     // 带上 outTradeNo：App 被杀后重放时它可能没存下单号，靠这个才能转去 query。
@@ -506,6 +509,7 @@ async function handleCreateRecharge(
       currency: adapter.currency,
       // 内购单把 productId 落进 skuId：确认时要拿它跟回执里的 productId 对。
       ...(isNativeIap ? { skuId: productId } : {}),
+      ...(productId ? { shopProductId: productId } : {}),
       idempotencyKey,
     });
   }

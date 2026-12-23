@@ -333,7 +333,8 @@ export type ConfirmGooglePlayResult =
         | 'settlement_mismatch';
     };
 
-const PRODUCT_ID_RE = /^[a-z0-9_.]{1,64}$/;
+/** For recovery: whatever an order may hold. New orders take their product from the catalog. */
+const PRODUCT_ID_RE = /^[a-z0-9_.]{1,150}$/;
 
 /**
  * Google Play 消耗型内购核验 + 入账 + 消费（单点复用，供 `confirm-googleplay` 与 RTDN 共用）。

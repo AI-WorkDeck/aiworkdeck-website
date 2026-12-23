@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type Database from 'better-sqlite3';
 import { getDb } from './db';
+import { termsOf } from './order-terms';
 import type { Order } from './orders';
 import { addDays } from './pro-products';
 import { siteConfig } from './site-config';
@@ -167,8 +168,8 @@ export function fulfillPluginSubscription(
     throw new Error('fulfillPluginSubscription 必须在事务内调用（withTransaction 包裹）');
   }
   if (!order.userId) throw new Error(`插件订阅订单缺少 userId: ${order.outTradeNo}`);
-  const plan = parsePluginSubSku(order.skuId);
-  if (!plan) throw new Error(`插件订阅订单 skuId 无法解析: ${order.outTradeNo} ${order.skuId}`);
+  const { pluginId, plan, days } = termsOf(order);
+  if (!pluginId || !plan || !days) throw new Error(`插件订阅订单没有周期: ${order.outTradeNo} ${order.skuId}`);
 
   const seen = db
     .prepare('SELECT 1 AS x FROM plugin_subscription_payment WHERE outTradeNo = ?')
@@ -176,19 +177,19 @@ export function fulfillPluginSubscription(
   if (seen) return { duplicate: true };
 
   const userId = order.userId;
-  const feature = `plugin:${plan.pluginId}`;
+  const feature = `plugin:${pluginId}`;
   const current = db
     .prepare('SELECT expiresAt FROM entitlements WHERE userId = ? AND feature = ?')
     .get(userId, feature) as { expiresAt: string | null } | undefined;
   const permanent = !!current && current.expiresAt === null;
   const periodStart = current?.expiresAt && current.expiresAt > now ? current.expiresAt : now;
-  const periodEnd = addDays(periodStart, plan.days);
+  const periodEnd = addDays(periodStart, days);
 
   db.prepare(
     `INSERT INTO plugin_subscription_payment
        (outTradeNo, userId, pluginId, skuId, planPeriod, days, amountCents, currency, periodStart, periodEnd, createdAt)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  ).run(order.outTradeNo, userId, plan.pluginId, plan.skuId, plan.period, plan.days, order.amount, order.currency, periodStart, periodEnd, now);
+  ).run(order.outTradeNo, userId, pluginId, order.skuId, plan, days, order.amount, order.currency, periodStart, periodEnd, now);
 
   if (!permanent) {
     db.prepare(

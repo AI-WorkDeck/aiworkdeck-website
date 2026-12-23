@@ -2,6 +2,7 @@ import type Database from 'better-sqlite3';
 import { PRO_INTRO_MONTHS, SAAS_PRICE_CENTS_USD, SAAS_PRICE_FEN, SITE_PRO_PRICE_MINOR } from './saas-pricing';
 import type { Order } from './orders';
 import { provisionSubscriptionPeriods } from './subscription';
+import { termsOf } from './order-terms';
 
 /**
  * 个人 Pro 商品（微信 Native 一次性购买，非自动续费）。
@@ -236,8 +237,9 @@ export function fulfillProPayment(
     throw new Error('fulfillProPayment 必须在事务内调用（withTransaction 包裹）');
   }
   if (!order.userId) throw new Error(`Pro 订单缺少 userId: ${order.outTradeNo}`);
-  const product = getProProduct(order.skuId);
-  if (!product) throw new Error(`Pro 订单 skuId 无法解析: ${order.outTradeNo} ${order.skuId}`);
+  // 发什么只看订单上记的：商品后来改价、改内容或下架都不影响已下的单。
+  const { plan, days } = termsOf(order);
+  if (!plan || !days) throw new Error(`Pro 订单没有周期: ${order.outTradeNo} ${order.skuId}`);
 
   const seen = db
     .prepare('SELECT 1 AS x FROM pro_payment WHERE outTradeNo = ?')
@@ -259,12 +261,12 @@ export function fulfillProPayment(
     .get(userId, PRO_ENTITLEMENT_FEATURE) as { expiresAt: string | null } | undefined;
   const permanent = !!current && current.expiresAt === null;
   const periodStart = current?.expiresAt && current.expiresAt > now ? current.expiresAt : now;
-  const periodEnd = addDays(periodStart, product.days);
+  const periodEnd = addDays(periodStart, days);
 
   db.prepare(
     `INSERT INTO pro_payment (outTradeNo, userId, plan, amountCents, periodStart, periodEnd, createdAt)
      VALUES (?, ?, ?, ?, ?, ?, ?)`
-  ).run(order.outTradeNo, userId, product.plan, order.amount, periodStart, periodEnd, now);
+  ).run(order.outTradeNo, userId, plan, order.amount, periodStart, periodEnd, now);
 
   if (!permanent) {
     db.prepare(
@@ -277,9 +279,9 @@ export function fulfillProPayment(
   }
 
   const attrs = JSON.stringify({
-    plan: product.plan,
-    sku_id: product.skuId,
-    skuId: product.skuId,
+    plan,
+    sku_id: LEGACY_PRO_SKU[order.skuId!] ?? order.skuId,
+    skuId: LEGACY_PRO_SKU[order.skuId!] ?? order.skuId,
     seats: 1,
     amount_cents: order.amount,
     amountCents: order.amount,

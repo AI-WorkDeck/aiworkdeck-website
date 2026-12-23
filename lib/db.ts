@@ -2022,6 +2022,17 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       applyServicePrices(d, SITE_ID);
     },
   },
+  {
+    // What was sold, written down when the order or the App Store subscription is made (lib/order-terms.ts). JSON;
+    // NULL = from before this column. Additive: older code ignores these columns.
+    version: 65,
+    up(d) {
+      for (const [table, column] of [['orders', 'terms'], ['appstore_subscription_account', 'offers'], ['appstore_subscription', 'terms']]) {
+        const cols = (d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map(c => c.name);
+        if (!cols.includes(column)) d.exec(`ALTER TABLE ${table} ADD COLUMN ${column} TEXT`);
+      }
+    },
+  },
 ];
 
 /**
