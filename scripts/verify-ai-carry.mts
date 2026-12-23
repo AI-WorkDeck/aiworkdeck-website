@@ -45,7 +45,7 @@ function holds(u: string, exact: ReturnType<typeof dec>, why: string) {
 }
 let seed = 20261223; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
 
-assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as { v: number }).v, 68);
+assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as { v: number }).v, 71);
 assert.equal(getBalance('old'), 99, 'migration moves no money');
 assert.equal(turnCost('old', 'a'.repeat(32)).cents, 1, 'a turn settled by the old code still shows what it was charged');
 assert.ok(Math.abs(aiCarryAmount('old') - 0.0146) < 1e-12, 'the account page keeps showing the remainder of old keys');
@@ -195,6 +195,7 @@ console.log('  OK  Skill drafting');
   const store = await import('@/lib/web-ai/store');
   const { getExchangeRateInfo } = await import('@/lib/ai-config');
   const u = user(500), rate = getExchangeRateInfo().rate; let exact = dec(0);
+  (await import('@/lib/web-ai/consent')).giveConsent(u);
   for (let i = 0; i < 30; i++) {
     const requestId = randomUUID(), costUsd = Number((rnd() * 0.0009).toFixed(8));
     const input = { requestId, mode: 'chat', language: 'en', message: 'x', history: [], document: { id: 'd', name: 'd', version: 1, text: 'x' } } as unknown as Parameters<typeof store.reserveRequest>[1];

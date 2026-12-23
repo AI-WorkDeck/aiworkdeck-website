@@ -386,6 +386,7 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
       db.prepare('UPDATE skill_ai_request SET userId = ? WHERE userId = ?').run(tombstone, userId);
       db.prepare('UPDATE platform_ai_request SET userId = ? WHERE userId = ?').run(tombstone, userId);
       db.prepare('DELETE FROM ai_charge_carry WHERE userId = ?').run(userId);
+      db.prepare('DELETE FROM web_ai_consent WHERE userId = ?').run(userId);
       db.prepare('UPDATE openrouter_keys SET carryMicros = 0 WHERE userId = ?').run(tombstone);
       db.prepare('UPDATE web_ai_agent_run SET userId = ? WHERE userId = ?').run(tombstone, userId);
       // 团队工作量（dev-board#1913）：成员身份当场抹掉，团队/律所合计照常计入但不再能归到这个人。
