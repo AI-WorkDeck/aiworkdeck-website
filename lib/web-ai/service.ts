@@ -45,11 +45,12 @@ export function responseStream(userId:string,input:WebInput,apiKey:string) {
         try {
           send('start',{requestId:input.requestId});
           try {await syncExistingQuota(userId,true);}catch{releaseRequest(userId,input.requestId,'quota_sync_failed');throw new WebError('quota_sync_failed',503);}
-          // The quota sync above can wait on the network; the consent may be withdrawn meanwhile.
-          try {requireConsent(userId);}catch(e){releaseRequest(userId,input.requestId,'consent_required');throw e;}
-          markSubmitted(userId,input.requestId);
           let generationId:string|undefined;
-          const result=await streamCompletion(apiKey,input,{onId:id=>{if(!generationId){generationId=id;rememberGeneration(userId,input.requestId,id);}else if(id!==generationId)throw new WebError('upstream_failed',502);},onDelta:text=>{if(input.mode==='chat')send('delta',{text});}},fetch,getRequest(userId,input.requestId)!.exchangeRate);
+          const result=await streamCompletion(apiKey,input,{onSubmit:()=>{
+            // Quota sync and price lookup can wait on the network; the consent may have been withdrawn meanwhile.
+            try {requireConsent(userId);}catch(e){releaseRequest(userId,input.requestId,'consent_required');throw e;}
+            markSubmitted(userId,input.requestId);
+          },onId:id=>{if(!generationId){generationId=id;rememberGeneration(userId,input.requestId,id);}else if(id!==generationId)throw new WebError('upstream_failed',502);},onDelta:text=>{if(input.mode==='chat')send('delta',{text});}},fetch,getRequest(userId,input.requestId)!.exchangeRate);
           let cost=result.cost;
           if(cost===undefined && generationId){const verified=await generationCost(apiKey,generationId);if(verified!==null)cost=verified;}
           let row:WebRequestRow;
@@ -75,6 +76,7 @@ export function responseStream(userId:string,input:WebInput,apiKey:string) {
             console.warn('[web-ai] provider_rejected',{status:e.status,requestId:input.requestId});
             releaseRequest(userId,input.requestId,'upstream_failed',true);send('usage',{...receipt(getRequest(userId,input.requestId)!),currency:siteConfig.currency});}
           else if(row.state==='submitted')markPending(userId,input.requestId);
+          else if(row.state==='reserved')releaseRequest(userId,input.requestId,'upstream_failed'); // Preparation failed, nothing was sent.
           const code=e instanceof WebError?e.code:'upstream_failed';
           send('error',errorBody(code,input.language).error);
         } finally {

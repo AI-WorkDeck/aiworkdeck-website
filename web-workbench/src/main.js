@@ -7,6 +7,7 @@ import {progressView} from './boot-progress-view.js';
 import {openWorkspace,TEMPORARY_PROJECT_ID,GUEST_SCOPE,adoptLegacyDatabase,listScopes,deleteScope} from './storage.js';
 import {resolveScope,exportScopeZip,countScopeFiles,mayLeaveScope} from './account-scope.js';
 import {projectLocales,initialLocale} from './project-locales.js';
+import {consentLocales} from './consent-locales.js';
 import {EditorSession} from './editor.js';
 import {fontCategoriesForFile,ALL_FONT_CATEGORIES} from './font-needs.js';
 import {docxPreview} from './docx-preview.js';
@@ -16,7 +17,7 @@ import {runDocumentAgent} from './agent-runner.js';
 import {countLiteralMatches,validateProposal} from './proposal.js';
 
 const requestedLocale=initialLocale({query:new URLSearchParams(location.search).get('lang'),cookie:document.cookie,languages:navigator.languages});
-const projectText=projectLocales[requestedLocale];
+const projectText=projectLocales[requestedLocale],consentText=consentLocales[requestedLocale];
 const language=requestedLocale==='zh'||requestedLocale==='zh-hant'?'zh':'en';
 const en=language==='en';
 const t=(zh,english)=>en?english:zh;
@@ -278,19 +279,22 @@ const money=(cents,currency)=>Number.isFinite(cents)&&typeof currency==='string'
 // chargeExact: this call's own charge in cents, with fractions; chargedCents is what was deducted with it (whole cents, may be 0)
 const chargeCents=r=>Number.isFinite(r.chargeExact)?r.chargeExact:r.chargedCents;
 const chargeMoney=(cents,currency)=>cents>0&&cents<0.5&&typeof currency==='string'?`${currency} <0.01`:money(cents,currency);
-const reasonText=code=>({unauthorized:t('登录后使用 AI；编辑和下载无需登录。','Sign in for AI. Editing and download work without sign-in.'),consent_required:t('同意后即可使用 AI。','Agree above to use AI.'),no_credits:t('可用额度不足。请在账户页查看 Credits / Pro。','Insufficient funds. Check Credits / Pro in your account.'),busy:t('已有请求处理中或待结算，请先查看状态。','A request is processing or awaiting settlement. Check its status.'),ai_unavailable:t('AI 暂未启用。编辑和下载可继续。','AI is unavailable. Editing and download remain available.')})[code]||t('AI 状态暂不可用，请刷新状态后重试。','AI status unavailable. Refresh its status to try again.');
-// Same published text as the desktop app's sign-in window (onboarding.unlock.crossBorder*Domestic).
-let consentNoticeOpen=false,consentFailed=false;
+const reasonText=code=>({unauthorized:t('登录后使用 AI；编辑和下载无需登录。','Sign in for AI. Editing and download work without sign-in.'),consent_required:consentText.title,no_credits:t('可用额度不足。请在账户页查看 Credits / Pro。','Insufficient funds. Check Credits / Pro in your account.'),busy:t('已有请求处理中或待结算，请先查看状态。','A request is processing or awaiting settlement. Check its status.'),ai_unavailable:t('AI 暂未启用。编辑和下载可继续。','AI is unavailable. Editing and download remain available.')})[code]||t('AI 状态暂不可用，请刷新状态后重试。','AI status unavailable. Refresh its status to try again.');
 function renderConsent(){
- const consent=state.capabilities?.consent,box=$('#consent-card');box.hidden=!consent?.required;
- if(box.hidden){consentNoticeOpen=false;box.innerHTML='';return}
- box.innerHTML=`<strong>${t('使用平台 AI 前，请确认一项数据处理同意','Please confirm one data-processing consent before using platform AI')}</strong><p>${t('单独同意：送入 AI 的内容可能涉及境外处理','Separate consent: content submitted to AI may involve processing outside mainland China')}</p>${consentNoticeOpen?`<p class="consent-notice">${t('国内站通过 AI WorkDeck 服务器接入阿里云百炼。提交给 AI 的文本与相关文件片段用于模型推理和计费；视所选模型，可能涉及境外处理。你可以在设置中撤回同意，撤回后平台 AI 通道停用。','The China site connects to Alibaba Cloud Bailian through AI WorkDeck servers. Text and file excerpts submitted to AI are used for inference and billing; depending on the selected model, this may involve processing outside mainland China. You can withdraw consent in Settings, which disables the platform AI channel.')}</p>`:''}<div class="consent-actions"><button type="button" class="consent-accept" data-action="consent-accept">${t('同意并继续','Agree and continue')}</button><button type="button" class="consent-link" data-action="consent-notice" aria-expanded="${consentNoticeOpen}">${consentNoticeOpen?t('收起告知','Hide notice'):t('查看告知','View notice')}</button></div>${consentFailed?`<p class="consent-error" role="alert">${t('没有记上，请再点一次','Could not save that. Please try again.')}</p>`:''}`;
+ const consent=state.capabilities?.consent,box=$('#consent-card'),shown=consent?.required?'open':'';box.hidden=!shown;
+ if(box.dataset.shown===shown)return; // Redrawing would take the focus away from the buttons.
+ box.dataset.shown=shown;
+ box.innerHTML=!shown?'':`<strong>${esc(consentText.title)}</strong><p>${esc(consentText.label)}</p><p class="consent-notice" hidden>${esc(consentText.notice)}</p><div class="consent-actions"><button type="button" class="consent-accept" data-action="consent-accept">${esc(consentText.accept)}</button><button type="button" class="consent-link" data-action="consent-notice" aria-expanded="false">${esc(consentText.view)}</button></div><p class="consent-error" role="alert"></p>`;
+}
+function toggleConsentNotice(){
+ const box=$('#consent-card'),notice=box.querySelector('.consent-notice'),link=box.querySelector('.consent-link');
+ notice.hidden=!notice.hidden;link.textContent=notice.hidden?consentText.view:consentText.hide;link.setAttribute('aria-expanded',String(!notice.hidden));
 }
 async function changeConsent(method){
- consentFailed=false;
+ const error=$('#consent-card .consent-error');if(error)error.textContent='';
  try{const r=await fetch('/api/web/consent?lang='+language,{method,credentials:'same-origin'});if(!r.ok)throw Error('CONSENT_NOT_SAVED')}
- catch(e){if(method==='DELETE')throw Error(t('没有记上，请再点一次','Could not save that. Please try again.'));consentFailed=true;renderConsent();return}
- await refreshCapabilities();
+ catch(e){if(method==='DELETE')throw Error(consentText.failed);if(error)error.textContent=consentText.failed;return}
+ await refreshCapabilities();(method==='POST'?$('#chat-input'):$('#consent-card .consent-link'))?.focus();
 }
 function renderCapabilities(){
  renderConsent();
@@ -298,7 +302,8 @@ function renderCapabilities(){
  const reason=mode==='agent'?c?.agentReason:c?.reason;
  const price=mode==='agent'?t('直接修改最多4轮；本次合计最高预留 ','Edit mode uses up to 4 calls; maximum total reservation: ')+money(c?.agent?.maxRunChargeCents,c?.currency):t('单次最高预留 ','Maximum reservation per request: ')+money(c?.maxChargeCents,c?.currency);
  const upgradeLink=!enabled&&reason==='no_credits'?`<a href="/${language}/pricing?checkout=pro" target="_blank" rel="noopener noreferrer">${t('开通个人 Pro（首3月 ¥9.9/月）','Upgrade Pro')}</a>`:'';
- box.innerHTML=`<span>${esc(enabled?t('发送即同意按实际用量计费；','Sending authorizes usage billing; ')+price:reasonText(reason))}</span> ${upgradeLink}${!c?.authenticated?`<a href="${esc($('#account-link').getAttribute('href'))}" target="_blank" rel="noopener noreferrer">${t('登录','Sign in')}</a>`:''}<button type="button" data-action="refresh-ai">${t('刷新状态','Refresh status')}</button>${c?.activeRequest?`<button type="button" data-action="check-active">${t('查看未决请求','Check pending request')}</button>`:''}${c?.consent?.consentAt?`<button type="button" data-action="consent-withdraw" title="${esc(t('可能涉及境外处理的单独同意','Consent to possible processing outside mainland China')+' · '+new Date(c.consent.consentAt).toLocaleString(en?'en-US':'zh-CN'))}">${t('撤回同意','Withdraw consent')}</button>`:''}`;
+ box.hidden=reason==='consent_required';
+ box.innerHTML=`<span>${esc(enabled?t('发送即同意按实际用量计费；','Sending authorizes usage billing; ')+price:reasonText(reason))}</span> ${upgradeLink}${!c?.authenticated?`<a href="${esc($('#account-link').getAttribute('href'))}" target="_blank" rel="noopener noreferrer">${t('登录','Sign in')}</a>`:''}<button type="button" data-action="refresh-ai">${t('刷新状态','Refresh status')}</button>${c?.activeRequest?`<button type="button" data-action="check-active">${t('查看未决请求','Check pending request')}</button>`:''}${c?.consent?.consentAt?`<button type="button" data-action="consent-withdraw" title="${esc(consentText.noticeTitle+' · '+new Date(c.consent.consentAt).toLocaleString(en?'en-US':'zh-CN'))}">${esc(consentText.withdraw)}</button>`:''}`;
  $('#send-button').disabled=!enabled||!!state.previewing;
 }
 async function refreshCapabilities(){
@@ -370,6 +375,11 @@ function agentFailure(record){
  };
  return known[code]||(['no_credits','busy','unauthorized','ai_unavailable','consent_required'].includes(code)?reasonText(code):t('本轮未完成。请先检查操作记录、文档和费用；不会自动重试。','This run did not finish. Check the operation log, document and billing first; it will not retry automatically.'));
 }
+// Refused for a missing consent before anything ran: the typed text goes back to the box, no message stays behind.
+function keepDraft(message,reply){
+ const at=state.messages.indexOf(reply);if(at>0)state.messages.splice(at-1,2);
+ if(!$('#chat-input').value.trim())$('#chat-input').value=message;
+}
 async function sendAgent(message){
  if(state.aiRunning||state.busy||importing||historyBusy||!message.trim())return;
  if(!state.capabilities?.agentEnabled){await refreshCapabilities();if(!state.capabilities?.agentEnabled){toast(reasonText(state.capabilities?.agentReason));return}}
@@ -387,6 +397,7 @@ async function sendAgent(message){
    execute:(...args)=>state.session.executeAgentTool(...args),refreshContext:(id,opts)=>state.session.agentContext(id,opts),
    onUpdate:async record=>{reply.agent=structuredClone(record);reply.content=record.text;await saveMessages();renderMessages()}
   });
+  if(record.error?.code==='consent_required'&&record.requests.length<=1&&!record.steps.length){keepDraft(message,reply);reply=null;return}
   reply.agent=record;reply.error=agentFailure(record);reply.auth=record.error?.status===401;
   if(record.steps.some(s=>s.editCount>0&&s.result?.saved)&&!record.steps.some(s=>s.status==='unknown'||s.result?.verification==='unknown'))restorableAgentRun=record.runId;
  }catch(e){if(reply)reply.error=errorText(e);else fail(e)}
@@ -430,12 +441,14 @@ async function sendChat(message){
    if(event==='done'&&data.requestId!==requestId)throw Error('INVALID_AI_RESPONSE');
    renderMessages();
   }});
- }catch(e){delete reply.proposal;reply.error=e.name==='AbortError'?t('已停止，未应用修改。','Stopped. No changes were applied.'):errorText(e);reply.auth=e.status===401||/auth|unauth|login/i.test(e.code||'')}
- finally{reply.pending=false;state.aiRunning=false;state.controller=null;renderMessages();await saveMessages().catch(fail);if(!reply.receipt)await checkReceipt(requestId).catch(fail);await refreshCapabilities()}
+ }catch(e){
+  if(e.code==='consent_required'){keepDraft(message,reply);state.aiRunning=false;state.controller=null;renderMessages();await saveMessages().catch(fail);await refreshCapabilities();return}
+  delete reply.proposal;reply.error=e.name==='AbortError'?t('已停止，未应用修改。','Stopped. No changes were applied.'):errorText(e);reply.auth=e.status===401||/auth|unauth|login/i.test(e.code||'')}
+ finally{if(!state.messages.includes(reply))return;reply.pending=false;state.aiRunning=false;state.controller=null;renderMessages();await saveMessages().catch(fail);if(!reply.receipt)await checkReceipt(requestId).catch(fail);await refreshCapabilities()}
 }
 async function applySuggestion(index){const m=state.messages[index];if(!m?.proposal||m.copiedHistory||m.applied||m.pending||state.busy)return;await state.session.apply(m.proposal,m.selectionText);m.applied=true;clearSelection();renderMessages();await saveMessages();toast(t('修订已应用并保存，可在文档中核对。','Tracked change applied and saved. Review it in the document.'))}
 const actions={
- 'consent-accept':()=>changeConsent('POST'),'consent-withdraw':()=>changeConsent('DELETE'),'consent-notice':()=>{consentNoticeOpen=!consentNoticeOpen;renderConsent()},'refresh-ai':refreshCapabilities,'check-active':checkActiveRequest,
+ 'consent-accept':()=>changeConsent('POST'),'consent-withdraw':()=>changeConsent('DELETE'),'consent-notice':toggleConsentNotice,'refresh-ai':refreshCapabilities,'check-active':checkActiveRequest,
  'copy-project':copyProject,'new-project':newProject,'new-file':newFile,import:()=>$('#file-input').click(),'project-menu':projectMenu,download,save:()=>state.session.save(),undo:()=>state.session.command('undo',{steps:1}),redo:()=>state.session.command('redo',{steps:1}),bold:()=>state.session.command('ui_command',{name:'bold'}),italic:()=>state.session.command('ui_command',{name:'italic'}),underline:()=>state.session.command('ui_command',{name:'underline'}),'capture-selection':captureSelection,'clear-selection':clearSelection,'mode-chat':()=>setMode('chat'),'mode-agent':()=>setMode('agent'),'stop-ai':()=>{state.controller?.abort();if(activeAgentRun)state.session.endAgent(activeAgentRun)},reload:()=>location.reload(),
  'toggle-files':()=>document.body.classList.toggle('files-hidden'),'toggle-ai':()=>document.body.classList.toggle('ai-hidden'),
  'clear-chat':()=>conversationAction('new'),history:()=>{$('#conversation-history').hidden=!$('#conversation-history').hidden;renderHistory()},
@@ -448,7 +461,7 @@ document.addEventListener('click',e=>{
  const task=target.dataset.conversation?()=>conversationAction('switch',target.dataset.conversation):target.dataset.renameConversation?()=>conversationAction('rename',target.dataset.renameConversation):target.dataset.deleteConversation?()=>conversationAction('delete',target.dataset.deleteConversation):target.dataset.restoreAgent?()=>restoreAgent(target.dataset.restoreAgent):target.dataset.checkRequest?()=>checkReceipt(target.dataset.checkRequest):target.dataset.file?()=>openFile(target.dataset.file):target.dataset.close?()=>closeFile(target.dataset.close):target.dataset.fileMenu?()=>fileMenu(target.dataset.fileMenu):target.dataset.apply!==undefined?()=>applySuggestion(Number(target.dataset.apply)):target.dataset.prompt?()=>{$('#chat-input').value=target.dataset.prompt;$('#chat-input').focus()}:actions[target.dataset.action];
  if((state.previewing||state.booting)&&target.dataset.action==='import'&&!importing){$('#file-input').click();return}
  if(state.previewing){if(['download','preview-download'].includes(target.dataset.action)){downloadFile(preview.file.name,preview.file.bytes);return}if(target.getAttribute('aria-disabled')==='true'||target.id==='send-button'){blockedToast();return}}
- if(task){if(historyBusy){toast(t('正在保存对话，请稍候。','Saving conversation. Please wait.'));return}if(importing&&!['cancel-import','toggle-files','toggle-ai'].includes(target.dataset.action)){toast(t('正在导入文件，请稍候。','Importing files. Please wait.'));return}if(activeAgentRun&&!target.dataset.checkRequest&&!['stop-ai','toggle-files','toggle-ai','refresh-ai','check-active'].includes(target.dataset.action)){toast(t('AI 正在操作当前文档，请先停止。','AI is working on this document. Stop it before another operation.'));return}if(state.booting&&target.dataset.action!=='reload')return;if(state.busy&&!['stop-ai','toggle-files','toggle-ai','reload'].includes(target.dataset.action))return;Promise.resolve().then(task).catch(fail)}
+ if(task){if(historyBusy){toast(t('正在保存对话，请稍候。','Saving conversation. Please wait.'));return}if(importing&&!['cancel-import','toggle-files','toggle-ai'].includes(target.dataset.action)){toast(t('正在导入文件，请稍候。','Importing files. Please wait.'));return}if(activeAgentRun&&!target.dataset.checkRequest&&!['stop-ai','toggle-files','toggle-ai','refresh-ai','check-active','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action)){toast(t('AI 正在操作当前文档，请先停止。','AI is working on this document. Stop it before another operation.'));return}if(state.booting&&target.dataset.action!=='reload')return;if(state.busy&&!['stop-ai','toggle-files','toggle-ai','reload','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action))return;Promise.resolve().then(task).catch(fail)}
 });
 $('#tabs').addEventListener('mousedown',e=>{if(e.button===1&&e.target.closest('.tab'))e.preventDefault()});
 $('#tabs').addEventListener('auxclick',e=>{
