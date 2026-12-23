@@ -61,6 +61,8 @@ const RULES: Rule[] = [
   remove('login_attempt', "scope = 'account' AND key IN (@phone, @email, @username)"),
   // 写作帮助的对话
   remove('skill_chat_sessions'),
+  // 国内网页端的 AI 出境同意
+  remove('web_ai_consent'),
   // 团队：普通成员退出；创建人的位置保留（团队没有转让），只去掉职务
   remove('team_member', "accountId = @id AND role <> 'OWNER'"),
   { table: 'team_member', action: 'clear', set: 'title = NULL', where: 'accountId = @id AND title IS NOT NULL' },
