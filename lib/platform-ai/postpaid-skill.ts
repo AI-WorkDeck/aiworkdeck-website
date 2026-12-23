@@ -4,8 +4,8 @@ import {randomUUID} from 'crypto';
 import type {UpstreamRequest,UpstreamResult} from '../ai-stream';
 import {platformModels,usageCostCnyExact} from './catalog';
 import {dec,displayCents,mul} from '../ai-carry';
-import {hasAnswer,receiptKeeper,validateChat} from './proxy';
-import {authorizeCostCny,reserveCostCny,submitted,pending,release} from './billing';
+import {classifyUpstreamError,hasAnswer,receiptKeeper,validateChat} from './proxy';
+import {authorizeCostCny,reserveCostCny,submitted,pending} from './billing';
 import {getBalance} from '../credits';
 import {getExchangeRateInfo} from '../ai-config';
 import {bailianConfig} from './config';
@@ -24,33 +24,34 @@ export async function connectPostpaidSkill(req:UpstreamRequest,international:boo
         await authorizeCostCny(userId,id,maxCostCny,model.id);
         reserveCostCny(userId,id,body,model.id,maxCostCny,{model,exchange,international});
         submitted(userId,id);
+        const keeper=receiptKeeper(userId,id,usage=>international?mul(usage.cost,exchange):usageCostCnyExact(model,usage,false));
         const config=bailianConfig();
         let response:Response;
         try{response=await fetch(international?'https://openrouter.ai/api/v1/chat/completions':`${config.baseUrl}/chat/completions`,{
             method:'POST',headers:{Authorization:`Bearer ${international?req.apiKey:config.apiKey}`,'Content-Type':'application/json'},
             body:JSON.stringify({...body,...(international?{usage:{include:true}}:{})}),signal:AbortSignal.timeout(req.timeoutMs),redirect:'error'});}
         catch(e){pending(userId,id);throw e;}
-        if(!response.ok||!response.body){await response.body?.cancel();if([400,401,402,403,404,413,422,429].includes(response.status))release(userId,id,true);else pending(userId,id);return {ok:false,error:response.status===429?'ai_busy':'ai_upstream_error'};}
+        if(!response.ok||!response.body){await classifyUpstreamError(response,keeper.receipt);keeper.reject([400,401,402,403,404,413,422,429].includes(response.status));return {ok:false,error:response.status===429?'ai_busy':'ai_upstream_error'};}
         let detached=false,bill:AiUsageSettleResult|undefined;
         const encoder=new TextEncoder();
         const stream=new ReadableStream<Uint8Array>({start(controller){
             const send=(s:string)=>{if(!detached)try{controller.enqueue(encoder.encode(s));}catch{detached=true;}};
             void(async()=>{
                 const reader=response.body!.getReader(),decoder=new TextDecoder();let buffer='',size=0,done=false,finished=false;
-                const keeper=receiptKeeper(userId,id,usage=>international?mul(usage.cost,exchange):usageCostCnyExact(model,usage,false));
                 const conclude=(complete:boolean)=>{const row=keeper.conclude(complete);if(row.state!=='settled'&&row.state!=='released')throw new Error('usage_pending');
                     bill={costCents:displayCents(dec(row.chargeExact??0)),charged:row.state==='settled',balanceCents:getBalance(userId)};};
+                const closeEvent=()=>{if(keeper.eventOpen()){send('\n');keeper.sent('',false,!detached);}};
                 const consume=(line:string)=>{
                     let answer=false;
-                    if(line.startsWith('data:')){const payload=line.slice(5).trim();if(payload==='[DONE]'){done=true;return;}if(payload){const value=JSON.parse(payload);keeper.receipt(value.usage);if(value.error)throw new Error('upstream_failed');if(value.choices?.some?.((c:any)=>c?.finish_reason))finished=true;answer=hasAnswer(value);}}
-                    send(line+'\n');if(answer&&!detached)keeper.delivered();
+                    if(line.startsWith('data:')){const payload=line.slice(5).trim();if(payload==='[DONE]'){done=true;return;}if(payload){const value=JSON.parse(payload);answer=hasAnswer(value);keeper.receipt(value.usage,answer);if(value.error)throw new Error('upstream_failed');if(value.choices?.some?.((c:any)=>c?.finish_reason))finished=true;}}
+                    send(line+'\n');keeper.sent(line,answer,!detached);
                 };
                 try {
                     while(true){const next=await reader.read();if(next.done)break;size+=next.value.length;if(size>32000000)throw new Error('response_too_large');buffer+=decoder.decode(next.value,{stream:true});let end;while((end=buffer.indexOf('\n'))>=0){consume(buffer.slice(0,end).replace(/\r$/,''));buffer=buffer.slice(end+1);}}
-                    buffer+=decoder.decode();if(buffer.trim())consume(buffer.trim());if(!done&&!finished&&keeper.received())throw new Error('upstream_failed');
-                    conclude(done);
+                    buffer+=decoder.decode();if(buffer.trim())consume(buffer.trim());closeEvent();if(!done&&!finished&&keeper.received())throw new Error('upstream_failed');
+                    conclude((done||finished)&&!detached);
                     send('data: [DONE]\n\n');
-                }catch{let code='upstream_failed';if(!bill)try{conclude(false);}catch{code='usage_pending';}send(`data: {"error":{"code":"${code}"}}\n\ndata: [DONE]\n\n`);}
+                }catch{closeEvent();let code='upstream_failed';if(!bill)try{conclude(false);}catch{code='usage_pending';}send(`data: {"error":{"code":"${code}"}}\n\ndata: [DONE]\n\n`);}
                 finally{await reader.cancel().catch(()=>undefined);reader.releaseLock();if(!detached)try{controller.close();}catch{/* disconnected */}}
             })();
         },cancel(){detached=true;}});

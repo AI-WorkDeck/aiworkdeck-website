@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { randomUUID } from 'crypto';
-import { platformModels, usageCostCnyExact, type PlatformModel } from './catalog';
+import { hasCacheWrite, platformModels, usageCostCnyExact, type PlatformModel } from './catalog';
 import { bailianModelConstraints, bailianConfig, deepseekConfig, deepseekConfigured, isDeepSeekModelId, mapToDeepSeekUpstreamModel, platformProvider } from './config';
 import { retireOpenRouter, reserve, turnTagFrom, authorizeReserve, submitted, pending, saveReceipt, concludeReceipt, requestRow, release } from './billing';
 import { trialBlockReason } from '../trial';
@@ -36,14 +36,14 @@ export function gatewayError(error:unknown,request:Request) {
   return Response.json({error:{code,type:code,message:pickLangText(resolveRequestLocale(request),zh,en)}},{status,headers:{'Cache-Control':'no-store'}});
 }
 /** Only classify bounded supplier errors; never return their raw text or credentials. */
-export async function classifyUpstreamError(response:Response):Promise<AiGatewayError> {
+export async function classifyUpstreamError(response:Response,onUsage?:(usage:unknown)=>void):Promise<AiGatewayError> {
   let detail='';
   const reader=response.body?.getReader();
   if(reader) {
     try {
       const chunks:Uint8Array[]=[];let bytes=0;
       while(true){const part=await reader.read();if(part.done)break;bytes+=part.value.length;if(bytes>65536)break;chunks.push(part.value);}
-      if(bytes<=65536){const value=JSON.parse(Buffer.concat(chunks).toString('utf8'));const error=value.error||value;detail=[error.code,error.type,error.message].filter(v=>typeof v==='string').join(' ').toLowerCase();}
+      if(bytes<=65536){const value=JSON.parse(Buffer.concat(chunks).toString('utf8'));onUsage?.(value.usage);const error=value.error||value;detail=[error.code,error.type,error.message].filter(v=>typeof v==='string').join(' ').toLowerCase();}
     } catch { /* Unknown or malformed responses retain the safe generic classification. */ }
     finally { await reader.cancel().catch(()=>undefined);reader.releaseLock(); }
   }
@@ -117,17 +117,30 @@ export function validateChat(raw:Obj,model:PlatformModel) {
 export const hasAnswer=(chunk:Obj)=>!!chunk?.choices?.some?.((c:Obj)=>{const d=c?.delta??c?.message;return typeof d?.content==='string'&&d.content!==''||Array.isArray(d?.tool_calls)&&d.tool_calls.length>0;});
 /** Follows one upstream stream: keeps its receipt from the moment it arrives and remembers whether the user got anything. */
 export function receiptKeeper(userId:string,id:string,priceOf:(usage:Obj)=>Dec) {
-  let usage:Obj|undefined,delivered=false,savedAt=0;
+  let usage:Obj|undefined,delivered=false,savedAt=0,answerOpen=false,eventOpen=false;
   const cost=()=>{try{const c=priceOf(usage!);return toNumber(c)<0?null:c;}catch{return null;}};
-  // Some suppliers send a running total with every chunk: at most one write a second, the last one always reaches conclude().
+  // A receipt that comes without text is saved at once. Some suppliers also send a running total with every piece of text: those are saved
+  // at most once a second, so a server that stops in that second leaves a total up to one second old.
   const save=(force:boolean)=>{if(!usage||!force&&Date.now()-savedAt<1000)return;savedAt=Date.now();
     try{saveReceipt(userId,id,usage,cost(),delivered);}catch(e){console.warn(`[platform-ai] receipt not saved yet requestId=${id}: ${e instanceof Error?e.message:'unknown'}`);}};
   const conclude=(complete:boolean)=>{if(!usage){pending(userId,id);return requestRow(userId,id)!;}return concludeReceipt(userId,id,usage,cost(),complete||delivered);};
   return {
     received:()=>!!usage,
-    receipt(value:unknown){if(value&&typeof value==='object'&&!Array.isArray(value)){usage=value as Obj;save(false);}},
-    delivered(){if(!delivered){delivered=true;save(true);}},
-    /** complete = the supplier finished the reply normally, which is charged as before. */
+    receipt(value:unknown,withText=false){if(value&&typeof value==='object'&&!Array.isArray(value)){usage=value as Obj;save(!withText);}},
+    /** Call for every line passed on. An answer has reached the user once the blank line that ends its event has been sent. */
+    sent(line:string,answer:boolean,attached:boolean){
+      if(line){eventOpen=true;answerOpen||=answer;return;}
+      if(answerOpen&&attached&&!delivered){delivered=true;save(true);}
+      eventOpen=answerOpen=false;
+    },
+    eventOpen:()=>eventOpen,
+    /** The supplier answered with an HTTP error. A receipt with a cost is our cost; everything else is handled as before. */
+    reject(definitive:boolean){
+      const c=usage&&cost();
+      if(usage&&(hasCacheWrite(usage)||c&&toNumber(c)>0))conclude(false);
+      else{save(true);if(definitive)release(userId,id,true);else pending(userId,id);}
+    },
+    /** complete = the supplier finished the reply normally and the user was still there: charged as before, also without text. */
     conclude,
     /** For error paths: never throws; a call it cannot conclude stays open for recoverPending(). */
     fail(){try{conclude(false);}catch(e){console.warn(`[platform-ai] receipt not concluded requestId=${id}: ${e instanceof Error?e.message:'unknown'}`);}},
@@ -184,8 +197,8 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
     upstream=await fetcher(`${upstreamBaseUrl}/chat/completions`,{method:'POST',headers:{Authorization:`Bearer ${upstreamApiKey}`,'Content-Type':'application/json'},body:JSON.stringify(upstreamPayload),signal:AbortSignal.timeout(600_000),redirect:'error'});
   } catch {pending(userId,id);throw new AiGatewayError('upstream_failed',502);}
   if(!upstream.ok||!upstream.body) {
-    const failure=await classifyUpstreamError(upstream);
-    if([400,401,402,403,404,413,422,429].includes(upstream.status))release(userId,id,true);else pending(userId,id);
+    const failure=await classifyUpstreamError(upstream,keeper.receipt);
+    keeper.reject([400,401,402,403,404,413,422,429].includes(upstream.status));
     throw failure;
   }
   const headers={'Cache-Control':'no-store, no-transform','X-AWD-Request-Id':id};
@@ -197,7 +210,7 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
       keeper.receipt(result?.usage);
       if(result.error)throw classifySupplierError(200,JSON.stringify(result.error).slice(0,65536).toLowerCase());
       if(!Array.isArray(result.choices))throw new Error('upstream_failed');
-      if(!['settled','released'].includes(keeper.conclude(true).state))throw new Error('usage_pending');
+      if(!['settled','released'].includes(keeper.conclude(!request.signal.aborted).state))throw new Error('usage_pending');
       return Response.json(result,{headers});
     } catch(e) {keeper.fail();throw e instanceof AiGatewayError||e instanceof Error&&e.message==='usage_pending'?e:new AiGatewayError('upstream_failed',502);}
   }
@@ -210,27 +223,29 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
       void (async()=>{
         const reader=upstream.body!.getReader(),decoder=new TextDecoder();let buffer='',bytes=0,done=false,finished=false;
         /** True when the line carries answer text or a tool call. */
+        /** The upstream may stop inside an event: end it, or whatever follows would be read as part of it. */
+        const closeEvent=()=>{if(keeper.eventOpen()){send(encoder.encode('\n'));keeper.sent('',false,!detached);}};
         const consume=(line:string):boolean=>{
           if(!line.startsWith('data:'))return false;
           const payload=line.slice(5).trim();if(payload==='[DONE]'){done=true;return false;}if(!payload)return false;
-          const chunk=JSON.parse(payload);keeper.receipt(chunk.usage);if(chunk.error)throw classifySupplierError(200,JSON.stringify(chunk.error).slice(0,65536).toLowerCase());
+          const chunk=JSON.parse(payload),answer=hasAnswer(chunk);keeper.receipt(chunk.usage,answer);if(chunk.error)throw classifySupplierError(200,JSON.stringify(chunk.error).slice(0,65536).toLowerCase());
           if(chunk.choices?.some?.((c:Obj)=>c?.finish_reason))finished=true;
-          return hasAnswer(chunk);
+          return answer;
         };
         try {
           while(true) {
             const part=await reader.read();if(part.done)break;
             bytes+=part.value.length;if(bytes>32_000_000)throw new Error('upstream_failed');
             buffer+=decoder.decode(part.value,{stream:true});
-            let at;while((at=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,at).replace(/\r$/,'');const answer=consume(line);buffer=buffer.slice(at+1);if(!(line.startsWith('data:')&&line.slice(5).trim()==='[DONE]'))send(encoder.encode(line+'\n'));if(answer&&!detached)keeper.delivered();}
+            let at;while((at=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,at).replace(/\r$/,'');const answer=consume(line);buffer=buffer.slice(at+1);if(!(line.startsWith('data:')&&line.slice(5).trim()==='[DONE]')){send(encoder.encode(line+'\n'));keeper.sent(line,answer,!detached);}}
           }
-          buffer+=decoder.decode();if(buffer.trim())consume(buffer.trim());
+          buffer+=decoder.decode();if(buffer.trim())consume(buffer.trim());closeEvent();
           // Cut off before the end: conclude by what arrived, and tell the user unless the model had already finished.
           if(!done&&!finished&&keeper.received())throw new Error('upstream_failed');
-          if(!keeper.received()||!['settled','released'].includes(keeper.conclude(done).state))throw new Error('usage_pending');
+          if(!keeper.received()||!['settled','released'].includes(keeper.conclude((done||finished)&&!detached).state))throw new Error('usage_pending');
           send(encoder.encode('data: [DONE]\n\n'));
         } catch(e) {
-          keeper.fail();
+          closeEvent();keeper.fail();
           const response=gatewayError(e,request),body=await response.text();
           send(encoder.encode(`data: ${body}\n\ndata: [DONE]\n\n`));
         } finally {
