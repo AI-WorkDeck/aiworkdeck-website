@@ -391,7 +391,8 @@ function gatewayBurn(d: Database.Database, entry: CostCatalogEntry, nowMs: numbe
             total += units;
         } else {
             const pricing = findPricing(r.service, r.op ?? '*', d);
-            if (pricing) total += units * pricing.costCentsPerUnit;
+            // 国际站折成美元的行：供应商账户仍按人民币走
+            if (pricing) total += units * (pricing.vendorFenPerUnit ?? pricing.costCentsPerUnit);
         }
     }
     return total / 7;

@@ -427,6 +427,15 @@ export function spendCredits(db: Database.Database, input: SpendInput): LedgerEn
 }
 
 /**
+ * A delivered call whose cost is still below one cent: a zero-amount row, so units, cost and reports stay complete.
+ * No money moves. listLedger does not show it.
+ */
+export function recordZeroSpend(db: Database.Database, userId: string, meta: Record<string, unknown>, nowIso = new Date().toISOString()): LedgerEntry {
+    assertTx(db);
+    return writeLedger(db, { userId, kind: 'service_spend', amountCents: 0, nowIso, meta: { ...meta, billedCents: 0 } });
+}
+
+/**
  * 按原批次退回一次扣减。传入当初 spendCredits 返回的流水行 id。
  *
  * 必须原批次原额退：若退成一笔新的 topup，创作者只要「分配 AI 额度后失败」
@@ -547,6 +556,8 @@ export function expireCredits(
  */
 export const APPSTORE_SOURCE_KIND = 'appstore';
 export const GOOGLEPLAY_SOURCE_KIND = 'googleplay';
+/** 多收更正（scripts/price-correction-search.mts）：不过期；更正的是赠额里多扣的钱，所以不可退现。 */
+export const PRICE_CORRECTION_SOURCE_KIND = 'price_correction';
 
 /**
  * 某用户可退现的部分（topup 批次，**扣掉 Apple / Google Play 商店内购那些**）。注销退款用。
@@ -563,9 +574,9 @@ export function getRefundableCents(userId: string, nowIso = new Date().toISOStri
                 AND pool = 'topup'
                 AND remainingCents > 0
                 AND (expiresAt IS NULL OR expiresAt > ?)
-                AND sourceKind NOT IN (?, ?)`
+                AND sourceKind NOT IN (?, ?, ?)`
         )
-        .get(userId, nowIso, APPSTORE_SOURCE_KIND, GOOGLEPLAY_SOURCE_KIND) as { total: number };
+        .get(userId, nowIso, APPSTORE_SOURCE_KIND, GOOGLEPLAY_SOURCE_KIND, PRICE_CORRECTION_SOURCE_KIND) as { total: number };
     return row.total;
 }
 

@@ -47,6 +47,7 @@ export async function GET(request: NextRequest) {
       id: e.id,
       ts: e.ts,
       kind: e.kind,
+      ...(e.meta?.reason === 'price_correction' ? { note: 'searchPriceCorrection' as const } : {}),
       amountCents: e.amountCents,
       balanceAfterCents: e.balanceAfterCents,
       subscriptionCents: e.meta?.subscriptionCents ?? 0,

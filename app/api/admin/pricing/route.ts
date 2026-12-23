@@ -76,6 +76,7 @@ export async function POST(request: NextRequest) {
     if (!Number.isFinite(margin) || margin <= 0) return badRequest('marginMultiplier');
     if (!Number.isInteger(maxUnits) || maxUnits <= 0) return badRequest('maxUnitsPerCall');
     if (typeof body.enabled !== 'boolean') return badRequest('enabled');
+    if (body.exactPrice !== undefined && typeof body.exactPrice !== 'boolean') return badRequest('exactPrice');
 
     // unit 不给改：它是「这项服务按什么计量」，由 adapter 从上游响应里取哪个值决定，
     // 后台改成别的只会让单价与实际计量对不上号。
@@ -87,6 +88,7 @@ export async function POST(request: NextRequest) {
         marginMultiplier: margin,
         maxUnitsPerCall: maxUnits,
         enabled: body.enabled,
+        exactPrice: body.exactPrice as boolean | undefined,
     });
 
     // 调价直接改变每一次调用扣多少钱，必须留痕：出现「这个月毛利怎么塌了」的时候，
@@ -104,6 +106,7 @@ export async function POST(request: NextRequest) {
                     creditsPerUnit: current.creditsPerUnit,
                     maxUnitsPerCall: current.maxUnitsPerCall,
                     enabled: current.enabled,
+                    exactPrice: current.exactPrice,
                 },
                 after: {
                     costCentsPerUnit: row.costCentsPerUnit,
@@ -111,6 +114,7 @@ export async function POST(request: NextRequest) {
                     creditsPerUnit: row.creditsPerUnit,
                     maxUnitsPerCall: row.maxUnitsPerCall,
                     enabled: row.enabled,
+                    exactPrice: row.exactPrice,
                 },
             })
         );

@@ -86,7 +86,7 @@ export function addAiCharge(db: Database.Database, userId: string, exact: Dec, p
   if (exact.n < ZERO) throw new Error('negative AI charge');
   if (exact.n === ZERO) return 0;
   const total = add(carryOf(db, userId, payer), exact);
-  const due = Math.min(Number(floor(total)), ceilCents(exact));
+  const due = Math.max(0, Math.min(Number(floor(total)), ceilCents(exact)));
   db.prepare(`INSERT INTO ai_charge_carry(userId,payer,carryCents,updatedAt) VALUES (?,?,?,?)
     ON CONFLICT(userId,payer) DO UPDATE SET carryCents=excluded.carryCents, updatedAt=excluded.updatedAt`)
     .run(userId, payer, decString(sub(total, due)), new Date().toISOString());
@@ -94,9 +94,22 @@ export function addAiCharge(db: Database.Database, userId: string, exact: Dec, p
   return due;
 }
 
+/**
+ * Undo one addAiCharge after the `due` cents it returned are given back: the remainder becomes what it was without that
+ * charge. If later charges already used it up, it goes below zero and the next charges are that much smaller.
+ */
+export function reverseAiCharge(db: Database.Database, userId: string, exact: Dec, due: number, payer: AiPayer = 'wallet'): void {
+  if (!db.inTransaction) throw new Error('reverseAiCharge must run inside withTransaction');
+  const total = sub(add(carryOf(db, userId, payer), due), exact);
+  db.prepare(`INSERT INTO ai_charge_carry(userId,payer,carryCents,updatedAt) VALUES (?,?,?,?)
+    ON CONFLICT(userId,payer) DO UPDATE SET carryCents=excluded.carryCents, updatedAt=excluded.updatedAt`)
+    .run(userId, payer, decString(total), new Date().toISOString());
+  if (payer === 'wallet') db.prepare('UPDATE openrouter_keys SET carryMicros=0 WHERE userId=? AND carryMicros<>0').run(userId);
+}
+
 /** Account page: AI charges not yet deducted from Credits, in the site currency (major unit). */
 export function aiCarryAmount(userId: string): number {
-  return toNumber(mul(carryOf(getDb(), userId, 'wallet'), '0.01'));
+  return Math.max(0, toNumber(mul(carryOf(getDb(), userId, 'wallet'), '0.01')));
 }
 /** Admin: the same, for all accounts. */
 export function totalAiCarryAmount(): number {

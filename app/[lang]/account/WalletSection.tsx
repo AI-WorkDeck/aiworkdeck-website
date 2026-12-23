@@ -15,6 +15,7 @@ interface LedgerEntry {
     id: number;
     ts: string;
     kind: 'recharge' | 'ai_alloc' | 'purchase' | 'earning' | 'adjust';
+    note?: 'searchPriceCorrection';
     amountCents: number;
     balanceAfterCents: number;
     subscriptionCents?: number;
@@ -374,7 +375,7 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
                                             {new Date(entry.ts).toLocaleString(dateLocale)}
                                         </td>
                                         <td className="py-2.5 pr-4 text-neutral-gray-dark">
-                                            {t.kinds[entry.kind] ?? entry.kind}
+                                            {entry.note ? t[entry.note] : t.kinds[entry.kind] ?? entry.kind}
                                             {!!entry.subscriptionCents && <span className="block text-xs text-neutral-gray-medium">{t.subscriptionAllowanceEntryLabel}: {credits(entry.subscriptionCents)} Credits</span>}
                                         </td>
                                         <td

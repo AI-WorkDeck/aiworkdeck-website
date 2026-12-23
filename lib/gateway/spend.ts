@@ -2,10 +2,11 @@ import { acceptsPostpaid } from '../postpaid';
 import { captureServiceFunding, type ServiceFunding } from '@/lib/subscription';
 import type Database from 'better-sqlite3';
 import { getDb, withTransaction } from '@/lib/db';
-import { getSpendableBalance, spendCredits, refundSpend, type LedgerEntry } from '@/lib/credits';
+import { getSpendableBalance, InsufficientCreditsError, recordZeroSpend, spendCredits, refundSpend, type LedgerEntry } from '@/lib/credits';
+import { addAiCharge, ceilCents, dec, decString, reverseAiCharge, toNumber, type Dec } from '@/lib/ai-carry';
 import { syncAiQuota } from '@/lib/ai-quota';
 import { GatewayError } from './errors';
-import { creditsFor, type PricingRow } from './pricing';
+import { creditsFor, exactCreditsFor, type PricingRow } from './pricing';
 import { getThresholds } from './config';
 
 /**
@@ -42,6 +43,16 @@ import { getThresholds } from './config';
 /** 扣费/退款之后把 AI 上限拉回与余额一致。失败不影响已完成的记账。 */
 function resyncAiQuota(userId: string): void {
     void syncAiQuota(userId).catch(() => undefined);
+}
+
+/**
+ * 这次该扣的整分。exactPrice 行按精确单价计：尾数留在账户上，与平台 AI 共用同一个累计（lib/ai-carry.ts），
+ * 必须与扣款同事务。meta 里的 chargeExact / dueCents 是退回时还原尾数的依据。
+ */
+function owedFor(d: Database.Database, userId: string, pricing: PricingRow, units: number) {
+    if (!pricing.exactPrice) return { owedCents: creditsFor(pricing, units), exact: undefined, meta: {} };
+    const exact = exactCreditsFor(pricing, units), owedCents = addAiCharge(d, userId, exact);
+    return { owedCents, exact: toNumber(exact), meta: { chargeExact: decString(exact), dueCents: owedCents } };
 }
 
 /** 写一条平台超支审计。**扣不满时平台自己吃掉差额，但必须留痕。** */
@@ -103,6 +114,8 @@ export interface ChargeResult {
     ledgerId: number | null;
     chargedCents: number;
     shortfallCents: number;
+    /** exactPrice 行：这一次的精确应扣额（分，带小数）；chargedCents 是随它扣走的整分，可能为 0。 */
+    exactCents?: number;
 }
 
 /**
@@ -112,13 +125,21 @@ export interface ChargeResult {
  * 这个事实，把它变成 500 只会让用户重试、我们再付一次。
  */
 export function chargeAfterSuccess(input: ChargeInput): ChargeResult {
-    const owedCents = creditsFor(input.pricing, input.actualUnits);
-    if (owedCents <= 0) return { ledgerId: null, chargedCents: 0, shortfallCents: 0 };
+    if (creditsFor(input.pricing, input.actualUnits) <= 0) return { ledgerId: null, chargedCents: 0, shortfallCents: 0 };
 
     const result = withTransaction((d) => {
+        const { owedCents, exact, meta } = owedFor(d, input.userId, input.pricing, input.actualUnits);
         const available = getSpendableBalance(input.userId, new Date().toISOString(), input.funding);
         const takeCents = acceptsPostpaid(input.userId,input.funding) ? owedCents : Math.min(owedCents, available);
         let entry: LedgerEntry | null = null;
+        const spendMeta = {
+            service: input.pricing.service,
+            op: input.pricing.op,
+            units: input.actualUnits,
+            unit: input.pricing.unit,
+            ...(input.taskId ? { taskId: input.taskId } : {}),
+            ...meta,
+        };
         if (takeCents > 0) {
             entry = spendCredits(d, {
                 userId: input.userId,
@@ -126,14 +147,10 @@ export function chargeAfterSuccess(input: ChargeInput): ChargeResult {
                 funding: input.funding,
                 delivered: true,
                 ledgerKind: 'service_spend',
-                meta: {
-                    service: input.pricing.service,
-                    op: input.pricing.op,
-                    units: input.actualUnits,
-                    unit: input.pricing.unit,
-                    ...(input.taskId ? { taskId: input.taskId } : {}),
-                },
+                meta: spendMeta,
             });
+        } else if (exact !== undefined) {
+            entry = recordZeroSpend(d, input.userId, spendMeta);
         }
         if (takeCents < owedCents) {
             writeShortfall(d, {
@@ -145,21 +162,30 @@ export function chargeAfterSuccess(input: ChargeInput): ChargeResult {
                 taskId: input.taskId,
             });
         }
-        return { ledgerId: entry?.id ?? null, chargedCents: takeCents, shortfallCents: owedCents - takeCents };
+        return { ledgerId: entry?.id ?? null, chargedCents: takeCents, shortfallCents: owedCents - takeCents, ...(exact !== undefined ? { exactCents: exact } : {}) };
     });
 
     resyncAiQuota(input.userId);
     return result;
 }
 
+/** 退回一笔：整分按原批次退，精确单价的尾数同时还原。重复调用不会再退。返回退款流水（没扣过钱的返回原行）的 id。 */
+function giveBack(d: Database.Database, userId: string, spendLedgerId: number, reason: string): number {
+    const row = d.prepare('SELECT amountCents, meta FROM wallet_ledger WHERE id = ? AND userId = ?').get(spendLedgerId, userId) as { amountCents: number; meta: string | null } | undefined;
+    const meta = row?.meta ? JSON.parse(row.meta) as { chargeExact?: string; dueCents?: number; billedCents?: number; reversed?: boolean } : {};
+    const refunded = d.prepare("SELECT 1 FROM wallet_ledger WHERE json_extract(meta, '$.refundOf') = ?").get(spendLedgerId);
+    if (meta.chargeExact && !meta.reversed && !refunded) reverseAiCharge(d, userId, dec(meta.chargeExact), meta.dueCents ?? 0);
+    if (row?.amountCents === 0 && meta.billedCents === 0) {
+        // 还没扣过钱：没有可退的批次，只把这一次从用量里拿掉
+        d.prepare('UPDATE wallet_ledger SET meta = ? WHERE id = ?').run(JSON.stringify({ ...meta, units: 0, reversed: true }), spendLedgerId);
+        return spendLedgerId;
+    }
+    return refundSpend(d, spendLedgerId, { ledgerKind: 'adjust', meta: { reason } }).id;
+}
+
 /** 上游失败后原批次原额退回。**绝不「再发一笔」**——那会把 reward 洗成可退现的 topup。 */
 export function refundCharge(userId: string, spendLedgerId: number): void {
-    withTransaction((d) => {
-        refundSpend(d, spendLedgerId, {
-            ledgerKind: 'adjust',
-            meta: { reason: 'gateway_upstream_failed' },
-        });
-    });
+    withTransaction((d) => giveBack(d, userId, spendLedgerId, 'gateway_upstream_failed'));
     resyncAiQuota(userId);
 }
 
@@ -185,6 +211,8 @@ export interface ChargeTransferInput {
     bytes: number;
     /** 本次要扣的 Credits（分），路由层已按 transfer/relay 定价算好。 */
     credits: number;
+    /** exactPrice 行：精确应扣额。credits 仍是向上取整的整分，作为余额闸。 */
+    exact?: Dec;
     /** 云后端的 requestId，写进 meta，退款时用来核对「退的是哪一笔传输」。 */
     refId: string;
     nowIso?: string;
@@ -198,15 +226,19 @@ export function chargeTransfer(input: ChargeTransferInput): LedgerEntry {
     if (!Number.isInteger(input.credits) || input.credits <= 0) {
         throw new GatewayError('bad_request', '扣费金额必须为正整数（分）', { refId: input.refId });
     }
-    const entry = withTransaction((d) =>
-        spendCredits(d, {
-            userId: input.userId,
-            amountCents: input.credits,
-            ledgerKind: 'service_spend',
-            meta: { service: 'transfer', bytes: input.bytes, refId: input.refId },
-            nowIso: input.nowIso,
-        })
-    );
+    const entry = withTransaction((d) => {
+        let amountCents = input.credits;
+        let meta: Record<string, unknown> = { service: 'transfer', bytes: input.bytes, refId: input.refId };
+        if (input.exact) {
+            // 余额闸与整分计价时一样：盖不住向上取整的整分就拒，尾数也不记
+            const available = getSpendableBalance(input.userId);
+            if (available < ceilCents(input.exact)) throw new InsufficientCreditsError(available, ceilCents(input.exact));
+            amountCents = addAiCharge(d, input.userId, input.exact);
+            meta = { ...meta, chargeExact: decString(input.exact), dueCents: amountCents };
+            if (amountCents === 0) return recordZeroSpend(d, input.userId, meta, input.nowIso);
+        }
+        return spendCredits(d, { userId: input.userId, amountCents, ledgerKind: 'service_spend', meta, nowIso: input.nowIso });
+    });
 
     resyncAiQuota(input.userId);
     return entry;
@@ -238,8 +270,8 @@ export interface RefundTransferResult {
 export function refundTransfer(input: RefundTransferInput): RefundTransferResult {
     const result = withTransaction((d) => {
         const original = d
-            .prepare('SELECT userId FROM wallet_ledger WHERE id = ?')
-            .get(input.spendLedgerId) as { userId: string } | undefined;
+            .prepare('SELECT userId, meta FROM wallet_ledger WHERE id = ?')
+            .get(input.spendLedgerId) as { userId: string; meta: string | null } | undefined;
         if (!original || original.userId !== input.userId) {
             throw new GatewayError('bad_request', `找不到属于该账户的流水行：${input.spendLedgerId}`);
         }
@@ -251,11 +283,8 @@ export function refundTransfer(input: RefundTransferInput): RefundTransferResult
             return { refunded: false, ledgerId: already.id };
         }
 
-        const entry = refundSpend(d, input.spendLedgerId, {
-            ledgerKind: 'adjust',
-            meta: { reason: 'transfer_refund' },
-        });
-        return { refunded: true, ledgerId: entry.id };
+        if (original.meta && JSON.parse(original.meta).reversed) return { refunded: false, ledgerId: input.spendLedgerId };
+        return { refunded: true, ledgerId: giveBack(d, input.userId, input.spendLedgerId, 'transfer_refund') };
     });
 
     resyncAiQuota(input.userId);
@@ -391,6 +420,7 @@ export function touchHoldPoll(taskId: string, nowIso = new Date().toISOString())
 export interface SettleResult {
     chargedCents: number;
     shortfallCents: number;
+    exactCents?: number;
 }
 
 /**
@@ -418,9 +448,18 @@ export function settleHold(taskId: string, actualUnits: number, pricing: Pricing
             meta: { phase: 'hold_release', taskId },
         });
 
-        const owedCents = creditsFor(pricing, actualUnits);
+        const { owedCents, exact, meta } = owedFor(d, hold.userId, pricing, actualUnits);
         const available = getSpendableBalance(hold.userId, new Date().toISOString(), funding);
         const takeCents = acceptsPostpaid(hold.userId,funding) ? owedCents : Math.min(owedCents, available);
+        const spendMeta = {
+            service: hold.service,
+            op: hold.op,
+            phase: 'settle',
+            taskId,
+            units: actualUnits,
+            unit: pricing.unit,
+            ...meta,
+        };
         if (takeCents > 0) {
             spendCredits(d, {
                 userId: hold.userId,
@@ -428,15 +467,10 @@ export function settleHold(taskId: string, actualUnits: number, pricing: Pricing
                 funding,
                 delivered: true,
                 ledgerKind: 'service_spend',
-                meta: {
-                    service: hold.service,
-                    op: hold.op,
-                    phase: 'settle',
-                    taskId,
-                    units: actualUnits,
-                    unit: pricing.unit,
-                },
+                meta: spendMeta,
             });
+        } else if (exact !== undefined) {
+            recordZeroSpend(d, hold.userId, spendMeta);
         }
         if (takeCents < owedCents) {
             writeShortfall(d, {
@@ -453,7 +487,7 @@ export function settleHold(taskId: string, actualUnits: number, pricing: Pricing
             "UPDATE gateway_hold SET status = 'settled', settledAt = ? WHERE taskId = ?"
         ).run(new Date().toISOString(), taskId);
 
-        return { chargedCents: takeCents, shortfallCents: owedCents - takeCents };
+        return { chargedCents: takeCents, shortfallCents: owedCents - takeCents, ...(exact !== undefined ? { exactCents: exact } : {}) };
     });
 
     const hold = findHold(taskId);

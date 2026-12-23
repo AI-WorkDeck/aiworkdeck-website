@@ -426,7 +426,7 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| pricing | array | 每项 `{ service, op, unit, creditsPerUnit, maxUnitsPerCall, enabled }` |
+| pricing | array | 每项 `{ service, op, unit, creditsPerUnit, exactCentsPerUnit?, maxUnitsPerCall, enabled }`。`exactCentsPerUnit` 只在精确单价的行出现：单价（分，带小数），不足一分的累计后再扣；这时 `creditsPerUnit` 可能带小数，最小为 1 |
 | balanceCents | number | 当前余额（分） |
 | pendingHoldCents | number | 正被未结算的长任务占用的金额（分）。账户页要能解释这笔钱去哪了 |
 

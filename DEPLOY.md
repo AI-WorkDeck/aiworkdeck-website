@@ -572,7 +572,8 @@ AUTH_REVIEW_ACCOUNT_CODE=246813
 可改采购成本 / 加价率 / 单次上限 / 开放开关，页面上直接显示派生出来的单价与毛利率，
 保存即生效（下一次调用就按新价扣），并写一条 `admin_audit` 留痕。
 
-单价的派生是 `creditsPerUnit = ceil(costCentsPerUnit × marginMultiplier)`，
+「取整」列选「精确累计」的行按 `costCentsPerUnit × marginMultiplier` 精确计，不足一分的留在账户上累计；
+其余行单价的派生是 `creditsPerUnit = ceil(costCentsPerUnit × marginMultiplier)`，
 **向上取整**不是四舍五入——成本 2 分 × 1.2 = 2.4，四舍五入回 2 分就是零毛利。
 代价是低价项的实际毛利率高于名义加价率，以后台那一列的真实数字为准。
 

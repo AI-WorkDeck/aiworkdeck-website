@@ -59,6 +59,7 @@ fs.writeFileSync(
 const { getDb, withTransaction } = await import('@/lib/db');
 const { grantCredits, getBalance } = await import('@/lib/credits');
 const { generateApiKey } = await import('@/lib/api-keys');
+const { PRICE_CHANGES } = await import('@/lib/gateway/price-migration');
 const pricing = await import('@/lib/gateway/pricing');
 const spend = await import('@/lib/gateway/spend');
 const idem = await import('@/lib/gateway/idempotency');
@@ -1275,6 +1276,11 @@ console.log('\n[28] 计价一律按上游真实计量，客户端申报值不参
 // ===========================================================================
 {
     fund(100_000);
+    // 往下验的是整分计价：两站都放回迁移 64 之前的单价（精确价见 verify-exact-service-prices）
+    for (const c of PRICE_CHANGES.intl.filter(x => x.service !== 'search' && x.service !== 'asr')) {
+        const r = pricing.findPricing(c.service, c.op)!;
+        pricing.upsertPricing({ ...r, costCentsPerUnit: c.old[0], exactPrice: false });
+    }
 
     // OCR：客户端什么计量都没申报，按上游报的页数计价（8.25 分成本 × 1.2 = 10 分/页）
     ocrPages = 3;
