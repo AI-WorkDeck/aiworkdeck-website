@@ -1268,7 +1268,7 @@
     "dangerDeleting": "Đang xóa…",
     "dangerMismatch": "Không khớp. Hãy nhập tên người dùng hiển thị ở trên, chính xác từng ký tự.",
     "dangerUnauthorized": "Phiên của bạn đã hết hạn. Hãy làm mới trang, đăng nhập lại và thử lại.",
-    "dangerFailed": "Xóa không thành công. Không có gì thay đổi — vui lòng thử lại sau.",
+    "dangerFailed": "Tài khoản của bạn vẫn chưa được xóa. Vui lòng thử lại.",
     "dangerBlockedTitle": "Tài khoản này hiện không thể tự xóa bằng dịch vụ tự động",
     "dangerBlockedAction": "Gửi email tới {email} và chúng tôi sẽ xử lý giúp bạn",
     "dangerDoneTitle": "Đã xóa tài khoản",

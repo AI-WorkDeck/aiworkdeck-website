@@ -1270,7 +1270,7 @@
     "dangerDeleting": "正在注销…",
     "dangerMismatch": "用户名不一致，请与上面显示的用户名逐字相同。",
     "dangerUnauthorized": "会话已失效，刷新页面重新登录后再试。",
-    "dangerFailed": "注销未能完成，账户没有任何改动，请稍后重试。",
+    "dangerFailed": "还没有注销成功，请再试一次。",
     "dangerBlockedTitle": "这个账户暂时不能自助注销",
     "dangerBlockedAction": "写信给 {email} 由人工办理",
     "dangerDoneTitle": "账户已注销",

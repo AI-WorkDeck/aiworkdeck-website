@@ -1308,7 +1308,7 @@
     "dangerDeleting": "Excluindo…",
     "dangerMismatch": "Isso não corresponde. Digite o nome de usuário exibido acima, caractere por caractere.",
     "dangerUnauthorized": "Sua sessão expirou. Atualize a página, entre novamente e tente de novo.",
-    "dangerFailed": "A exclusão não foi concluída. Nada foi alterado — tente novamente mais tarde.",
+    "dangerFailed": "Sua conta ainda não foi excluída. Tente novamente.",
     "dangerBlockedTitle": "Esta conta não pode ser excluída por autoatendimento no momento",
     "dangerBlockedAction": "Envie um e-mail para {email} e nós cuidaremos disso",
     "dangerDoneTitle": "Conta excluída",

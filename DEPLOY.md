@@ -1303,6 +1303,8 @@ npx tsx --tsconfig tsconfig.json scripts/clean-closed-accounts.mts --site intl -
 
 **回退：** 回到没有这项改动的版本后，注册不再检查已登记的旧用户名，注销账户的旧用户名会重新可以注册。数据库结构不受影响。
 
+**注销没走完：** 日志里搜 `account closing did not finish`，后面是账户编号和原因。账户还在，界面已请本人再试一次；一直没再试的，按编号联系本人。
+
 **已注销账户又收到付款：** 日志里搜 `a closed account was charged`，或查 `admin_audit` 里 `action = 'closed_account_payment'` 的行。
 钱没有入账到任何账户，按里面的交易号到支付方人工退款。`channel` 是 `appstore-subscription` 的是苹果续订，只有本人能向 Apple 申请退款和取消。
 

@@ -1308,7 +1308,7 @@
     "dangerDeleting": "Suppression…",
     "dangerMismatch": "Cela ne correspond pas. Saisissez le nom d'utilisateur affiché ci-dessus, caractère par caractère.",
     "dangerUnauthorized": "Votre session a expiré. Actualisez la page, reconnectez-vous et réessayez.",
-    "dangerFailed": "La suppression n'a pas abouti. Rien n'a été modifié — veuillez réessayer plus tard.",
+    "dangerFailed": "Votre compte n'a pas encore été supprimé. Veuillez réessayer.",
     "dangerBlockedTitle": "Ce compte ne peut pas être supprimé en libre-service pour le moment",
     "dangerBlockedAction": "Écrivez à {email} et nous nous en occuperons",
     "dangerDoneTitle": "Compte supprimé",

@@ -1298,7 +1298,7 @@
     "dangerDeleting": "Verwijderen…",
     "dangerMismatch": "Dat klopt niet. Typ de hierboven getoonde gebruikersnaam teken voor teken over.",
     "dangerUnauthorized": "Uw sessie is verlopen. Ververs de pagina, log opnieuw in en probeer het opnieuw.",
-    "dangerFailed": "De verwijdering is niet gelukt. Er is niets gewijzigd — probeer het later opnieuw.",
+    "dangerFailed": "Uw account is nog niet verwijderd. Probeer het opnieuw.",
     "dangerBlockedTitle": "Dit account kan momenteel niet via self-service worden verwijderd",
     "dangerBlockedAction": "E-mail {email} en wij regelen het voor u",
     "dangerDoneTitle": "Account verwijderd",

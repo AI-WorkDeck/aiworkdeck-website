@@ -357,6 +357,16 @@ function purgeFailedSubmissions(userId: string): number {
  * 都还有效、旧用户名还在，中途失败时本人再点一次就从头补齐。
  */
 export async function deleteAccount(userId: string, lang: Locale = siteConfig.defaultLocale): Promise<DeleteAccountResult> {
+  try {
+    return await closeAccount(userId, lang);
+  } catch (e) {
+    // 网页与手机两个入口都经过这里。只记编号，运维据此跟进；账户仍在，本人再点一次就补齐
+    console.error(`[account] account closing did not finish, account ${userId}:`, e instanceof Error ? e.message : e);
+    throw e;
+  }
+}
+
+async function closeAccount(userId: string, lang: Locale): Promise<DeleteAccountResult> {
   const email = siteConfig.legalEntity.contactEmail;
   if (!canRetireUsernames()) {
     console.error('[account] AWD_KEY_ENCRYPTION_SECRET is not set: account closing is unavailable');

@@ -52,9 +52,9 @@ export async function POST(request: NextRequest) {
   let result;
   try {
     result = await deleteAccount(user.id, lang);
-  } catch (e) {
-    console.error('[account] closing did not finish:', user.id, e instanceof Error ? e.message : e);
-    return NextResponse.json({ error: 'incomplete', message: pickLangText(lang, '注销没有全部完成，再点一次即可继续。', 'Account deletion did not finish. Try again to complete it.') }, { status: 500 });
+  } catch {
+    // 错误日志在 deleteAccount 里记
+    return NextResponse.json({ error: 'incomplete', message: pickLangText(lang, '还没有注销成功，请再试一次。', 'Your account has not been deleted yet. Please try again.') }, { status: 500 });
   }
 
   if ('blocked' in result) {

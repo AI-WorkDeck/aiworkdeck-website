@@ -1268,7 +1268,7 @@
     "dangerDeleting": "削除中…",
     "dangerMismatch": "一致しません。上記に表示されたユーザー名を一字一句そのまま入力してください。",
     "dangerUnauthorized": "セッションの有効期限が切れました。ページを更新して再度サインインし、もう一度お試しください。",
-    "dangerFailed": "削除は実行されませんでした。変更は一切ありません。しばらくしてからもう一度お試しください。",
+    "dangerFailed": "アカウントはまだ削除されていません。もう一度お試しください。",
     "dangerBlockedTitle": "現在、このアカウントはセルフサービスで削除できません",
     "dangerBlockedAction": "{email} にメールにてご連絡ください。対応いたします",
     "dangerDoneTitle": "アカウントが削除されました",

@@ -1268,7 +1268,7 @@
     "dangerDeleting": "삭제 중…",
     "dangerMismatch": "일치하지 않습니다. 위에 표시된 사용자 이름을 한 글자씩 정확히 입력하세요.",
     "dangerUnauthorized": "세션이 만료되었습니다. 페이지를 새로고침하고 다시 로그인한 후 재시도하세요.",
-    "dangerFailed": "삭제가 완료되지 않았습니다. 아무것도 변경되지 않았습니다 — 나중에 다시 시도해 주세요.",
+    "dangerFailed": "계정이 아직 삭제되지 않았습니다. 다시 시도해 주세요.",
     "dangerBlockedTitle": "이 계정은 현재 셀프 서비스로 삭제할 수 없습니다",
     "dangerBlockedAction": "{email} 로 이메일을 보내주시면 처리해 드리겠습니다",
     "dangerDoneTitle": "계정이 삭제되었습니다",

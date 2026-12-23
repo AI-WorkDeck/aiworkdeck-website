@@ -93,7 +93,8 @@ export function DangerZoneSection({ lang, dict }: { lang: Locale; dict: any }) {
                 setNotes(Array.isArray(data.notes) ? data.notes : []);
                 return;
             }
-            if (data.message) {
+            // 没走完（incomplete）不是「不能自助注销」，走下面的 dangerFailed 让用户再试一次
+            if (data.message && data.error !== 'incomplete') {
                 setBlocked(data.message);
                 return;
             }

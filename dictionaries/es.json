@@ -1308,7 +1308,7 @@
     "dangerDeleting": "Eliminando…",
     "dangerMismatch": "No coincide. Escribe el nombre de usuario mostrado arriba, carácter por carácter.",
     "dangerUnauthorized": "Tu sesión ha expirado. Actualiza la página, inicia sesión de nuevo y reintenta.",
-    "dangerFailed": "La eliminación no se completó. No se cambió nada; inténtalo de nuevo más tarde.",
+    "dangerFailed": "Tu cuenta aún no se ha eliminado. Inténtalo de nuevo.",
     "dangerBlockedTitle": "Esta cuenta no puede eliminarse por autoservicio en este momento",
     "dangerBlockedAction": "Escribe a {email} y nos encargaremos de ello",
     "dangerDoneTitle": "Cuenta eliminada",

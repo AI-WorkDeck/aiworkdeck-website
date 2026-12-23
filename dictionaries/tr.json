@@ -1268,7 +1268,7 @@
     "dangerDeleting": "Siliniyor…",
     "dangerMismatch": "Eşleşmiyor. Yukarıda gösterilen kullanıcı adını harfi harfine yazın.",
     "dangerUnauthorized": "Oturumunuzun süresi doldu. Sayfayı yenileyin, tekrar oturum açın ve yeniden deneyin.",
-    "dangerFailed": "Silme işlemi gerçekleşmedi. Hiçbir şey değişmedi — lütfen daha sonra tekrar deneyin.",
+    "dangerFailed": "Hesabınız henüz silinmedi. Lütfen tekrar deneyin.",
     "dangerBlockedTitle": "Bu hesap şu anda self-servis ile silinemez",
     "dangerBlockedAction": "{email} adresine e-posta gönderin, biz hallederiz",
     "dangerDoneTitle": "Hesap silindi",

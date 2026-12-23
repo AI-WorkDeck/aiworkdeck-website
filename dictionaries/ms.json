@@ -1268,7 +1268,7 @@
     "dangerDeleting": "Memadam…",
     "dangerMismatch": "Tidak sepadan. Taip nama pengguna yang ditunjukkan di atas, aksara demi aksara.",
     "dangerUnauthorized": "Sesi anda telah tamat. Muat semula halaman, log masuk semula dan cuba lagi.",
-    "dangerFailed": "Pemadaman tidak berjaya. Tiada apa-apa yang berubah — sila cuba lagi nanti.",
+    "dangerFailed": "Akaun anda belum dipadam. Sila cuba lagi.",
     "dangerBlockedTitle": "Akaun ini tidak boleh dipadam secara layan diri buat masa ini",
     "dangerBlockedAction": "E-mel {email} dan kami akan mengurusnya",
     "dangerDoneTitle": "Akaun telah dipadam",

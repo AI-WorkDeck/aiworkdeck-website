@@ -343,5 +343,34 @@ await check('到期清理不只靠每小时任务：站点进程自己也会清'
     assert.match(src, /setInterval\([\s\S]*purgeContactLogs\([\s\S]*60_000/);
 });
 
+await check('没走完时：网页接口与手机走的内部接口都记错误日志，界面明确说还没有注销成功', async () => {
+    const name = 'unfinished', id = add(name);
+    const { createSession } = await import('@/lib/sessions');
+    const { POST: byWeb } = await import('@/app/api/auth/delete/route'), { POST: byPhone } = await import('@/app/api/internal/account/route');
+    process.env.AWD_MOBILE_BILLING_SECRET = 'synthetic-billing-secret';
+    const { token } = createSession(id);
+    const web = () => byWeb(new Req('http://localhost/x', { method: 'POST', headers: { cookie: `awd_session=${token}` }, body: JSON.stringify({ confirmUsername: name, lang: 'zh' }) }));
+    const phone = () => byPhone(new Req('http://localhost/x', { method: 'POST', headers: { 'x-internal-secret': 'synthetic-billing-secret' }, body: JSON.stringify({ action: 'delete-account', accountId: id }) }));
+    const rename = fs.renameSync;
+    fs.renameSync = ((f: string, t: string) => { if (String(t).endsWith('users.json')) throw new Error('disk full'); return rename(f, t); }) as typeof fs.renameSync;
+    try {
+        for (const send of [web, phone]) {
+            const { value: r, lines } = await quiet(send);
+            assert.ok(r.status >= 500, String(r.status));
+            const body = await r.json();
+            if (send === web) { assert.equal(body.error, 'incomplete'); assert.match(body.message, /还没有注销成功，请再试一次/); }
+            const line = lines.find(l => l.includes('account closing did not finish'));
+            assert.ok(line?.includes(id) && line.includes('disk full'), `缺错误日志：${lines.join(' / ')}`);
+            for (const personal of [name, findUserById(id)!.email, findUserById(id)!.phone!]) assert.ok(!line.includes(personal), '日志里只写编号');
+        }
+    } finally { fs.renameSync = rename; }
+    assert.equal((await web()).status, 200);
+    const ui = fs.readFileSync(path.join(import.meta.dirname, '..', 'app/[lang]/account/DangerZoneSection.tsx'), 'utf8');
+    assert.match(ui, /data\.message && data\.error !== 'incomplete'/, '走各语种词典，不当成「不能自助注销」显示');
+    const dict = (l: string) => JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', 'dictionaries', `${l}.json`), 'utf8')).accountPage.dangerFailed as string;
+    assert.equal(dict('zh'), '还没有注销成功，请再试一次。');
+    assert.equal(dict('en'), 'Your account has not been deleted yet. Please try again.');
+});
+
 console.log(failures.length ? `失败 ${failures.length} 项：\n- ${failures.join('\n- ')}` : `全部通过：${passed} 项`);
 process.exit(failures.length ? 1 : 0);

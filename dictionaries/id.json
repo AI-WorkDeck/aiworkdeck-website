@@ -1268,7 +1268,7 @@
     "dangerDeleting": "Menghapus…",
     "dangerMismatch": "Tidak cocok. Ketik nama pengguna yang ditampilkan di atas, karakter demi karakter.",
     "dangerUnauthorized": "Sesi Anda telah berakhir. Muat ulang halaman, masuk kembali, lalu coba lagi.",
-    "dangerFailed": "Penghapusan tidak berhasil. Tidak ada yang berubah — silakan coba lagi nanti.",
+    "dangerFailed": "Akun Anda belum dihapus. Silakan coba lagi.",
     "dangerBlockedTitle": "Akun ini tidak dapat dihapus secara mandiri untuk saat ini",
     "dangerBlockedAction": "Kirim email ke {email} dan kami akan menanganinya",
     "dangerDoneTitle": "Akun telah dihapus",

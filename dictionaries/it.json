@@ -1300,7 +1300,7 @@
     "dangerDeleting": "Eliminazione…",
     "dangerMismatch": "Non corrisponde. Digita il nome utente mostrato sopra, carattere per carattere.",
     "dangerUnauthorized": "La tua sessione è scaduta. Aggiorna la pagina, accedi di nuovo e riprova.",
-    "dangerFailed": "L'eliminazione non è andata a buon fine. Non è stato modificato nulla: riprova più tardi.",
+    "dangerFailed": "Il tuo account non è stato ancora eliminato. Riprova.",
     "dangerBlockedTitle": "Questo account non può essere eliminato in autonomia al momento",
     "dangerBlockedAction": "Scrivi a {email} e provvederemo noi",
     "dangerDoneTitle": "Account eliminato",
