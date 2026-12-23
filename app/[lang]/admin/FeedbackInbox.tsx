@@ -40,6 +40,9 @@ interface FeedbackBrief {
     prUrl: string | null;
     lastError: string | null;
     createdAt: string | null;
+    /** 两个标记都由收件箱给出，较早的版本没有，缺了按假处理。排序也由收件箱决定，这里不重排。 */
+    priorityReview?: boolean;
+    reviewOverdue?: boolean;
 }
 
 interface Attachment {
@@ -219,6 +222,7 @@ export function FeedbackInbox({ focusId }: { focusId?: number }) {
                                             <td className={`${TD} font-mono tabular-nums`}>{fb.id}</td>
                                             <td className={TD}>
                                                 <StatusDot tone={st.tone}>{st.label}</StatusDot>
+                                                <ReviewMarks fb={fb} />
                                             </td>
                                             <td className={TD}>{fb.kind === 'IDEA' ? '建议' : '报障'}</td>
                                             <td className={`${TD} whitespace-nowrap`}>{shortTime(fb.createdAt)}</td>
@@ -243,10 +247,26 @@ export function FeedbackInbox({ focusId }: { focusId?: number }) {
             {/* 深链目标不在列表窗口内（老反馈超出最近 100 条）时，详情单独渲染 */}
             {openId !== null && items !== null && !items.some(i => i.id === openId) && (
                 <div className="rounded-xl border border-neutral-gray-light/70 bg-white p-5">
+                    {detail && <ReviewMarks fb={detail} />}
                     <DetailBlock detail={detail} error={detailError} />
                 </div>
             )}
         </div>
+    );
+}
+
+function ReviewMarks({ fb }: { fb: FeedbackBrief }) {
+    const { copy } = useAdminSite();
+    const marks = [fb.priorityReview === true && copy.priorityReview, fb.reviewOverdue === true && copy.reviewOverdue].filter(Boolean);
+    if (marks.length === 0) return null;
+    return (
+        <span className="mt-1 flex gap-1">
+            {marks.map(m => (
+                <span key={String(m)} className="whitespace-nowrap rounded-full border border-king-forest/30 px-1.5 py-px text-[11px] text-king-forest">
+                    {m}
+                </span>
+            ))}
+        </span>
     );
 }
 

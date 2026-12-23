@@ -5,7 +5,8 @@ import { getSkill } from './skills-store';
 import { localizeSkill } from './skill-en';
 import { getPlugin } from './plugins-store';
 import { getFeatureProduct } from './products';
-import { findUserById } from './users';
+import { findUserById, isDeletedUser } from './users';
+import { AUTHOR_PERCENT, termsOf } from './order-terms';
 // 直接依赖 credits 而不是 wallet：wallet 会 import 本模块的 fulfillPurchase，绕道即成环
 import { grantCredits, spendCredits, getBalance, InsufficientCreditsError } from './credits';
 import { createOrder } from './orders';
@@ -126,15 +127,16 @@ export function validatePurchaseSku(
 }
 
 /**
- * 七三分成：创作者 70% 向下取整（分），余数归平台，两者之和恒等于总价。
+ * 分成：创作者按百分比（默认 70%）向下取整（分），余数归平台，两者之和恒等于总价。
  * 全程整数运算，无浮点误差。feature 类无创作者 → 平台 100%。
  */
 export function computeSplit(
   amountCents: number,
-  hasCreator: boolean
+  hasCreator: boolean,
+  authorPercent: number = AUTHOR_PERCENT
 ): { creatorShareCents: number; platformShareCents: number } {
   if (!hasCreator) return { creatorShareCents: 0, platformShareCents: amountCents };
-  const creatorShareCents = Math.floor((amountCents * 7) / 10);
+  const creatorShareCents = Math.floor((amountCents * authorPercent) / 100);
   return { creatorShareCents, platformShareCents: amountCents - creatorShareCents };
 }
 
@@ -196,10 +198,10 @@ export function fulfillPurchase(db: Database.Database, order: Order): void {
   const parsed = order.skuId ? parseSkuId(order.skuId) : null;
   if (!parsed) throw new Error(`purchase 订单 skuId 无法解析: ${order.outTradeNo} ${order.skuId}`);
 
-  // 创作者按履约时点解析（条目可能已被下架/删除，此时分成无从谈起，全额归平台）
-  let creatorUserId: string | null = null;
-  if (parsed.itemType === 'skill') creatorUserId = getSkill(parsed.itemId)?.authorId ?? null;
-  else if (parsed.itemType === 'plugin') creatorUserId = getPlugin(parsed.itemId)?.authorId ?? null;
+  // 创作者与分成比例按订单上记的（建单后条目可能已下架）；账户已注销时分成无从谈起，全额归平台
+  const { authorId, authorPercent = AUTHOR_PERCENT } = termsOf(order);
+  const author = authorId ? findUserById(authorId) : undefined;
+  const creatorUserId = author && !isDeletedUser(author) ? author.id : null;
 
   // 并发重复购买守卫（PR-W3 审查修复）：already_owned 只在下单时校验，
   // 同一 SKU 可能同时挂多个 pending 订单且都被支付。权益已存在时这笔是重复付款：
@@ -210,7 +212,7 @@ export function fulfillPurchase(db: Database.Database, order: Order): void {
 
   const { creatorShareCents, platformShareCents } = duplicate
     ? { creatorShareCents: 0, platformShareCents: order.amount }
-    : computeSplit(order.amount, !!creatorUserId);
+    : computeSplit(order.amount, !!creatorUserId, authorPercent);
   const now = new Date().toISOString();
 
   const result = db
@@ -251,7 +253,7 @@ export function fulfillPurchase(db: Database.Database, order: Order): void {
         itemType: parsed.itemType,
         itemId: parsed.itemId,
         priceCents: order.amount,
-        sharePercent: 70,
+        sharePercent: authorPercent,
       },
       nowIso: now,
     });
