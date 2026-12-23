@@ -18,7 +18,7 @@ export async function register() {
             finishKeyReplacements().catch(() => {});
             try { purgeSignInChanges(); } catch { /* next minute */ }
             // 网关返回内容过了重试时间就清，每小时的对账任务兜底
-            try { clearExpiredResponses(undefined, 200); } catch { /* next minute */ }
+            try { clearExpiredResponses(); } catch { /* next minute */ }
         }, 60_000).unref();
     }
 }

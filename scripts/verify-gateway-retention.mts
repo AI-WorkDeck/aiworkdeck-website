@@ -54,7 +54,7 @@ const key = generateApiKey(userId).key!.plaintextKey;
 const MIN = 60_000;
 const newKey = () => `retry-${crypto.randomUUID()}`;
 const call = async (service: string, op: string, body: unknown, idem: string) => {
-    const r = await gateway(new NextRequest(`http://localhost/api/gateway/${service}/${op}`, { method: 'POST', body: JSON.stringify(body), headers: { authorization: `Bearer ${key}`, 'idempotency-key': idem } }),
+    const r = await gateway(new NextRequest(`http://localhost/api/gateway/${service}/${op}`, { method: 'POST', body: JSON.stringify(body), headers: { authorization: `Bearer ${key}`, 'idempotency-key': idem, 'accept-language': 'zh-CN' } }),
         { params: Promise.resolve({ service, op }) });
     return { status: r.status, replay: r.headers.get('x-gateway-replay'), body: await r.json() };
 };
@@ -97,6 +97,11 @@ assert.equal(late.body.ok, undefined);
 for (const w of ['登录', '未授权', '请先']) assert.ok(!late.body.message.includes(w));
 assert.equal(calls, 1);
 assert.equal(getBalance(userId), balance);
+const inEnglish = await gateway(new NextRequest('http://localhost/api/gateway/search/web', { method: 'POST', body: JSON.stringify({ query: 'q' }), headers: { authorization: `Bearer ${key}`, 'idempotency-key': k1, 'accept-language': 'en-US' } }), { params: Promise.resolve({ service: 'search', op: 'web' }) });
+const en = await inEnglish.json();
+assert.deepEqual([inEnglish.status, en.error, en.reason], [400, 'bad_request', 'result_expired']);
+assert.match(en.message, new RegExp(`^This result has expired\\. Please start again\\..*${RESPONSE_KEEP_MINUTES} minutes`));
+assert.doesNotMatch(en.message, /[\u4e00-\u9fff]/);
 ok('清空后同一个键再来：报错，不重扣、不重调上游');
 
 // ---- 4. 没有定时任务：下一次写入顺带清 ----
@@ -142,7 +147,8 @@ const paid = getBalance(userId);
 later(47 * MIN);
 await scan(newKey());
 const waiting = () => (db.prepare("SELECT COUNT(*) n FROM gateway_request WHERE service='ocr' AND keepUntil < ?").get(new Date().toISOString()) as { n: number }).n;
-assert.equal(waiting(), 12, '一次写入最多顺带清 50 行（含一行联网搜索），不拖慢这次调用');
+const left = waiting();
+assert.ok(left > 12 && left < 62, `顺带清理有清、但先碰到 2 MB 上限就停，剩 ${left} 行`);
 await cron();
 assert.equal(waiting(), 0, '剩下的由每小时任务清完');
 for (const k of [o1, ...others]) {
@@ -158,23 +164,65 @@ assert.deepEqual([scans, getBalance(userId)], [scansBefore, balanceBefore]);
 assert.ok(paid < afterScan);
 ok('文字识别：重试时间内原样回放，之后内容清空、计费保留；过期重试不重扣、不重调上游');
 
-// ---- 清空后库文件里也搜不到原文 ----
-/** 把 WAL 并回主文件再读，看磁盘上还有没有这些字。 */
-const onDisk = (text: string) => {
-    db.pragma('wal_checkpoint(TRUNCATE)');
-    return ['data/awd.db', 'data/awd.db-wal'].some(f => fs.existsSync(f) && fs.readFileSync(f).includes(text));
-};
+// ---- 清空后：查询立刻查不到；库文件里的残留由每晚的备份脚本覆盖掉 ----
+/** 直接读磁盘上的文件，不替被测代码做任何事。 */
+const onDisk = (text: string) => ['data/awd.db', 'data/awd.db-wal'].some(f => fs.existsSync(f) && fs.readFileSync(f).includes(text));
+// 与服务器上同样的位置关系：scripts/ 与 data/ 同级
+fs.mkdirSync('scripts');
+fs.copyFileSync(path.join(import.meta.dirname, 'backup-db.mjs'), 'scripts/backup-db.mjs');
+fs.symlinkSync(path.join(import.meta.dirname, '..', 'node_modules'), 'node_modules');
+const nightly = () => { const r = spawnSync(process.execPath, ['scripts/backup-db.mjs'], { encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr }; };
 const MARK = `mark-${crypto.randomUUID()}`;
 setOcrUpstream({ recognize: async () => ({ content: MARK, raw: MARK.repeat(3000), pages: null }) });
 const o2 = newKey();
 await scan(o2);
-assert.ok(onDisk(MARK), '清空前应能搜到，否则下面的检查没有意义');
+assert.equal(nightly().code, 0); // 让原文先落进主文件，再清
+assert.ok(fs.readFileSync('data/awd.db').includes(MARK), '清空前应能搜到，否则下面的检查没有意义');
 later(60 * MIN);
-await cron();
+const { clearExpiredResponses } = await import('@/lib/gateway/idempotency');
+for (const before of [0, 1]) {
+    db.pragma(`secure_delete = ${before}`);
+    clearExpiredResponses();
+    assert.equal(db.pragma('secure_delete', { simple: true }), before, '用完恢复成原来的值');
+}
+db.pragma('secure_delete = 0');
 assert.equal(JSON.parse(String(row(o2).responseJson)).data, undefined);
-assert.ok(!onDisk(MARK), '清空后库文件的空闲区里仍有原文');
-assert.equal(db.pragma('secure_delete', { simple: true }), 0, '只在清理时打开，不影响别的写入');
-ok('日常清空后，库文件里搜不到原文');
+assert.ok(onDisk(MARK), '这时文件里还有残留，要靠下面这一步');
+const reader = new Database('data/awd.db', { readonly: true });
+reader.exec('BEGIN'); reader.prepare('SELECT COUNT(*) FROM gateway_request').get();
+await scan(newKey()); // 读快照之后又有写入，这时截断不了
+const busy = nightly();
+assert.notEqual(busy.code, 0, '一直忙就要报错，不能当成做完');
+assert.match(busy.out, /已备份到/);
+assert.match(busy.out, /残留.*没有清掉/);
+reader.exec('COMMIT'); reader.close();
+const night = nightly();
+assert.equal(night.code, 0, night.out);
+later(120 * MIN); await cron(); assert.equal(nightly().code, 0);
+assert.ok(!onDisk(MARK), '备份脚本跑完后库文件里仍有原文');
+ok('清空后立刻查不到；备份脚本跑完，库文件里搜不到原文；遇忙会重试并报错');
+for (const f of ['app/api/admin/ai/reconcile/route.ts', 'lib/gateway/idempotency.ts', 'instrumentation.ts']) assert.doesNotMatch(source(f), /wal_checkpoint/, `${f} 不能在站点进程里做 checkpoint`);
+fs.rmSync('data/backups', { recursive: true });
+
+// ---- 坏行与批次上限 ----
+const put = (key: string, json: string) => db.prepare("INSERT INTO gateway_request(userId,idempotencyKey,service,op,status,responseJson,createdAt,completedAt,keepUntil) VALUES(?,?,'ocr','recognize','done',?,'2020','2020','2020-01-01T00:00:00.000Z')").run(userId, key, json);
+put('bad-null', 'null'); put('bad-json', '{broken'); put('good-row', JSON.stringify({ ok: true, data: { content: 'x' }, billing: { units: 1 } }));
+const realError = console.error; const errors: string[] = []; console.error = (...a) => { errors.push(a.join(' ')); };
+const swept = await cron();
+console.error = realError;
+assert.ok(swept.ok && 'quotas' in swept, '坏行不能连累后面的对账');
+assert.equal(JSON.parse(String(row('good-row').responseJson)).contentCleared, true);
+assert.equal(errors.filter(e => /could not clear/.test(e)).length, 2);
+assert.ok(!errors.join().includes('{broken'), '日志里不写内容');
+errors.length = 0; console.error = (...a) => { errors.push(a.join(' ')); };
+await cron(); console.error = realError;
+assert.deepEqual(errors.filter(e => /could not clear/.test(e)), [], '坏行只报一次，不反复占名额');
+for (let i = 0; i < 6; i++) put(`big-${i}`, JSON.stringify({ ok: true, data: { raw: 'z'.repeat(3_000_000) }, billing: {} }));
+assert.equal(clearExpiredResponses(undefined, 200).cleared, 2, '每批正文合计不超过 8 MB');
+assert.equal(clearExpiredResponses(undefined, 200, 1).cleared, 1, '单行再大也至少清一行');
+await cron();
+assert.equal((db.prepare("SELECT COUNT(*) n FROM gateway_request WHERE keepUntil < '2021'").get() as { n: number }).n, 0);
+ok('坏行跳过并记一次错误，不连累别的行和对账；每批按字节封顶');
 
 // ---- 5. 上游报错却扣了费的对账表，清空后结果不变 ----
 const OLD_MARK = `old-${crypto.randomUUID()}`;
@@ -226,7 +274,9 @@ const copy = new Database(`data/backups/${backup}`, { readonly: true });
 assert.ok(JSON.stringify(copy.prepare("SELECT * FROM gateway_request WHERE idempotencyKey='old-error-1'").get()).includes(SECRET));
 copy.close();
 assert.ok(!String(row('old-error-1').responseJson).includes(SECRET));
-assert.ok(!onDisk(OLD_MARK), '脚本清完后库文件里仍有原文');
+assert.equal(nightly().code, 0);
+assert.ok(!onDisk(OLD_MARK), '当晚备份脚本跑完后库文件里仍有原文');
+fs.readdirSync('data/backups').filter(f => f !== backup).forEach(f => fs.rmSync(`data/backups/${f}`));
 assert.equal(JSON.stringify(failedChargeReport('pkulaw')), report);
 ok('加 --apply：先备份再清；对账表的结果与清空前一致');
 const settled = state();

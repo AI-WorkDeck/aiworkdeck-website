@@ -1,4 +1,7 @@
 import { getDb, withTransaction } from '@/lib/db';
+import { pickLangText } from '@/lib/api-locale';
+import type { Locale } from '@/i18n-config';
+import { siteConfig } from '@/lib/site-config';
 import { GatewayError } from './errors';
 import { isMcpErrorBody } from './adapters/types';
 
@@ -77,7 +80,8 @@ export function claim(
     idempotencyKey: string,
     service: string,
     op: string,
-    nowIso = new Date().toISOString()
+    nowIso = new Date().toISOString(),
+    lang: Locale = siteConfig.defaultLocale
 ): ClaimResult {
     return withTransaction((d) => {
         const existing = d
@@ -89,7 +93,9 @@ export function claim(
                 const response = existing.responseJson ? JSON.parse(existing.responseJson) : null;
                 // 已经扣过费，不能重跑，也不能回一份空结果。旧桌面版只原样显示 bad_request 的文案，换新错误码它们会显示成故障
                 if (response?.contentCleared) {
-                    throw new GatewayError('bad_request', `结果已过期，请重新发起。同一次操作的结果只保留 ${RESPONSE_KEEP_MINUTES} 分钟，这次没有再扣费`,
+                    throw new GatewayError('bad_request', pickLangText(lang,
+                        `结果已过期，请重新发起。同一次操作的结果只保留 ${RESPONSE_KEEP_MINUTES} 分钟，这次没有再扣费`,
+                        `This result has expired. Please start again. Results are kept for ${RESPONSE_KEEP_MINUTES} minutes only, and you were not charged again`),
                         { reason: 'result_expired' });
                 }
                 return { kind: 'replay' as const, response };
@@ -131,7 +137,7 @@ export function complete(
         ).run(JSON.stringify(response ?? null), spendLedgerId, nowIso, keepUntil, userId, idempotencyKey);
     });
     try {
-        clearExpiredResponses(nowIso, 50);
+        clearExpiredResponses(nowIso, 50, 2_000_000);
     } catch (e) {
         // 这一笔已经记好，顺带清理失败不能让调用方以为没记上而退款；下次写入或对账任务会再清
         console.error('[gateway] clearing expired responses failed', e instanceof Error ? e.message : e);
@@ -149,27 +155,47 @@ export function withoutContent(responseJson: string): string {
 }
 
 /**
- * 清空时把旧内容在库文件里也覆盖掉：默认只是把那块空间标成空闲，原文还在文件里，直到被新数据写到。
- * 只在清理这一下打开，别的写入不受影响。必须包在事务外面。
+ * 清空时把旧内容覆盖成零，而不是只把那块空间标成空闲。覆盖先写进写前日志，由每晚的备份脚本
+ * （scripts/backup-db.mjs）并回主文件；站点进程里不做，那一步是同步的，遇到读事务会卡住所有请求。
+ * 只在清理这一下打开，用完恢复原值。必须包在事务外面。
  */
 export function overwritingOldContent<T>(fn: () => T): T {
     const d = getDb();
+    const before = d.pragma('secure_delete', { simple: true });
     d.pragma('secure_delete = ON');
     try {
         return fn();
     } finally {
-        d.pragma('secure_delete = OFF');
+        d.pragma(`secure_delete = ${before}`);
     }
 }
 
-/** 清掉已过保留时间的返回内容。每小时的对账任务调用，每次写入也顺带清一点。 */
-export function clearExpiredResponses(nowIso = new Date().toISOString(), limit = 5000): { cleared: number } {
+/**
+ * 清掉已过保留时间的返回内容，一次一批：行数与正文总字节都封顶（至少一行），不长时间占着写锁。
+ * 站点进程每分钟调用，每次写入顺带清一点，每小时的对账任务兜底。
+ */
+export function clearExpiredResponses(nowIso = new Date().toISOString(), limit = 200, maxBytes = 8_000_000): { cleared: number } {
     return overwritingOldContent(() => withTransaction((d) => {
-        const rows = d.prepare('SELECT id, responseJson FROM gateway_request WHERE keepUntil <= ? LIMIT ?').all(nowIso, limit) as
-            { id: number; responseJson: string | null }[];
+        const due = d.prepare('SELECT id, octet_length(responseJson) AS bytes FROM gateway_request WHERE keepUntil <= ? ORDER BY keepUntil LIMIT ?').all(nowIso, limit) as
+            { id: number; bytes: number | null }[];
+        const read = d.prepare('SELECT responseJson FROM gateway_request WHERE id = ?');
         const update = d.prepare('UPDATE gateway_request SET responseJson = ?, keepUntil = NULL WHERE id = ?');
-        for (const r of rows) update.run(r.responseJson && withoutContent(r.responseJson), r.id);
-        return { cleared: rows.length };
+        const skip = d.prepare('UPDATE gateway_request SET keepUntil = NULL WHERE id = ?');
+        let cleared = 0, bytes = 0;
+        for (const r of due) {
+            bytes += r.bytes ?? 0;
+            if (cleared > 0 && bytes > maxBytes) break;
+            const { responseJson } = read.get(r.id) as { responseJson: string | null };
+            try {
+                update.run(responseJson && withoutContent(responseJson), r.id);
+            } catch (e) {
+                // 看不懂的行不再排队，免得每次都卡在它上面；留给人看。日志里不写内容
+                skip.run(r.id);
+                console.error(`[gateway] could not clear the response of request ${r.id}:`, e instanceof Error ? e.name : 'error');
+            }
+            cleared++;
+        }
+        return { cleared };
     }));
 }
 

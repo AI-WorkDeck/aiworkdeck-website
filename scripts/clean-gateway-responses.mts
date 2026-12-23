@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
-import { getDb, withTransaction } from '@/lib/db';
+import { withTransaction } from '@/lib/db';
 import { overwritingOldContent, withoutContent } from '@/lib/gateway/idempotency';
 
 const args = process.argv.slice(2);
@@ -57,6 +57,4 @@ for (;;) {
     if (n === 0) break;
     cleared += n;
 }
-// 日志文件里也有旧内容：并回主文件并截断。站点正在读写时可能做不完，不影响结果，之后会被新的写入覆盖
-getDb().pragma('wal_checkpoint(TRUNCATE)');
-console.log(`处理完成，共 ${cleared} 行。`);
+console.log(`处理完成，共 ${cleared} 行。库文件里的残留由今晚的备份脚本清掉；想现在就清，运行 node scripts/backup-db.mjs。`);

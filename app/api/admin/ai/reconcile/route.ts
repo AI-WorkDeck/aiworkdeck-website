@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/admin';
-import { getDb } from '@/lib/db';
 import { reconcileAllQuotas } from '@/lib/ai-quota';
 import { reconcileStalePending } from '@/lib/ai-alloc';
 import { reclaimExpiredHolds } from '@/lib/gateway/spend';
@@ -52,10 +51,17 @@ export async function POST(request: NextRequest) {
         new Date(Date.now() - STALE_IN_FLIGHT_MS).toISOString()
     );
 
-    // 返回内容只留到重试所需的时间
-    const responses = clearExpiredResponses();
-    // 写前日志里也有这些内容，并回主文件后截断
-    if (responses.cleared) getDb().pragma('wal_checkpoint(TRUNCATE)');
+    // 返回内容只留到重试所需的时间。平时站点进程每分钟就清完了，这里兜底；清理出错不影响下面的对账
+    let clearedResponses = 0;
+    try {
+        for (let batch = 0; batch < 25; batch++) {
+            const { cleared } = clearExpiredResponses();
+            if (cleared === 0) break;
+            clearedResponses += cleared;
+        }
+    } catch (e) {
+        console.error('[gateway] clearing expired responses failed', e instanceof Error ? e.message : e);
+    }
 
     const quotas = await reconcileAllQuotas();
     // 包晴天积分发件箱补发：超时/无响应/SYSTEM_BUSY 的扣减用原单号原积分重发（挂在这条既有 cron 上）。
@@ -68,7 +74,7 @@ export async function POST(request: NextRequest) {
             releasedHolds: holds.released,
             reclaimedRequests: stale.reclaimed,
             deletedAudioObjects: objects.deleted,
-            clearedResponses: responses.cleared,
+            clearedResponses,
         },
         at: new Date().toISOString(),
     });
