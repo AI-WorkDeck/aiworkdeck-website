@@ -304,9 +304,11 @@ export function submitPlugin(
   // 定价缺省继承（PR-W3 审查修复）：新版本漏传价格时沿用上一版本标价，
   // 防止付费插件因脚本/旧表单漏传 priceCents 在审核通过后静默变免费；显式传 0 才是改为免费
   let priceCents = opts?.priceCents;
-  if (priceCents === undefined && existing.length) {
-    const prev = [...existing].sort((a, b) => compareSemver(a.version, b.version)).pop()!;
-    priceCents = prev.priceCents ?? 0;
+  // 只看上架过的版本：试跑、签名失败或被驳回的版本没有人能买，它的价格不算数。
+  // 从未上架过时，用户投稿沿用上一次提交的价格（表单这样承诺）；官方插件按免费算。
+  if (priceCents === undefined) {
+    const base = [existing.filter((p) => p.status === 'approved'), existing.filter((p) => p.publishedAt), author.id === 'awd-official' ? [] : existing].find((l) => l.length) ?? [];
+    priceCents = [...base].sort((a, b) => compareSemver(a.version, b.version)).pop()?.priceCents ?? 0;
   }
   let openSource = false;
   try {
