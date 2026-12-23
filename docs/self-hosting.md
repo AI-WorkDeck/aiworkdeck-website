@@ -109,7 +109,7 @@ It becomes part of `public/web/`. The engine is downloaded from our server and c
 ```bash
 rm -rf .next/cache
 node .brand-kit/brand/tools/check-output.mjs --brand "$AWD_BRAND_DIR" .next public
-node scripts/verify-brand-pages.mjs http://127.0.0.1:3000 zh en
+npx tsx scripts/verify-brand-pages.mts http://127.0.0.1:3000 zh en
 ```
 
 The first command finds names, addresses and logos of AI WorkDeck that are left in your build. The second reads the main

@@ -295,8 +295,8 @@ jobs:
           site="$RUNNER_TEMP/site"; mkdir "$site"
           cp -R .next public package.json next.config.ts "$site"; ln -s "$PWD/node_modules" "$site/node_modules"
           (cd "$site" && npm start -- -p 3100 > "$RUNNER_TEMP/start.log" 2>&1) &
-          for i in $(seq 40); do curl -sf -o /dev/null http://127.0.0.1:3100/zh/start && break; sleep 1; done
-          node scripts/verify-brand-pages.mjs http://127.0.0.1:3100 zh en || { tail -30 "$RUNNER_TEMP/start.log"; exit 1; }
+          curl -sf -o /dev/null --retry 40 --retry-delay 1 --retry-all-errors http://127.0.0.1:3100/zh/start || { echo 'the site does not answer'; tail -30 "$RUNNER_TEMP/start.log"; exit 1; }
+          npx tsx scripts/verify-brand-pages.mts http://127.0.0.1:3100 zh en || { tail -30 "$RUNNER_TEMP/start.log"; exit 1; }
           for f in brand/logo.png logo.png brand/og.png og.png icon.png favicon.ico; do curl -sf -o /dev/null "http://127.0.0.1:3100/$f" || { echo "/$f is missing"; exit 1; }; done
           for p in brand/logo:logo brand/og:og; do curl -s "http://127.0.0.1:3100/${p%%:*}.png" | cmp - "brand-assets/${p##*:}.png"; done
       - name: Screenshots, to look at
