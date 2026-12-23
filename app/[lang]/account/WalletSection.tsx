@@ -348,7 +348,7 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
             <h3 className="text-sm font-semibold text-neutral-gray-dark mb-3">{t.ledgerTitle}</h3>
             {typeof data?.aiCarryAmount === 'number' && (
                 <p className="text-xs text-neutral-gray-medium mb-3">
-                    {t.aiCarryLine.replaceAll('{unit}', formatSiteAmount(1)).replace('{amount}', data.aiCarryAmount.toLocaleString(dateLocale, { style: 'currency', currency: siteConfig.currency, minimumFractionDigits: 4, maximumFractionDigits: 4 }))}
+                    {t.aiCarryLine.replaceAll('{unit}', formatSiteAmount(1)).replace('{amount}', data.aiCarryAmount.toLocaleString(dateLocale, { style: 'currency', currency: siteConfig.currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: 4, maximumFractionDigits: 4 }))}
                 </p>
             )}
             {error ? (
