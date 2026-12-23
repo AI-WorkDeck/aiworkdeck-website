@@ -170,6 +170,9 @@ function notifyAward(award: BadgeAward) {
             `You earned a new badge on the ${brandName('en')} Skill community: ${def.nameEn}${seq ? ` (No.${award.seq})` : ''} — ${def.descEn}.\n` +
             `Your certificate is ready to view, download and share:\n` +
             `${siteConfig.origin}/en/cert/${award.id}\n`,
+        template: { name: 'badge-awarded', vars: siteConfig.defaultLocale === 'zh'
+            ? { badge: def.nameZh, description: def.descZh, url: `${siteConfig.origin}/zh/cert/${award.id}` }
+            : { badge: def.nameEn, description: def.descEn, url: `${siteConfig.origin}/en/cert/${award.id}` } },
     });
 }
 

@@ -348,25 +348,14 @@ for (const slug of presentDictFiles) {
     }
 }
 
-// 3b: Zero Han characters in non-CJK content/legal/*-<slug>.ts files (outside comments)
-const nonCjkLegalFiles = walkFiles('content/legal', (p) => {
-    if (!p.endsWith('.ts')) return false;
-    const base = path.posix.basename(p, '.ts');
-    if (base === 'types' || base === 'index') return false;
-    const matchedLocale = ALL_LOCALES.find((loc) => base.endsWith(`-${loc}`));
-    if (!matchedLocale) return false;
-    return !HAN_ALLOWED_LOCALES.has(matchedLocale);
-});
+// 3b: No Han characters in the brand's legal texts of the other languages, apart from the company's registered name
+const { legalName } = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib/brand.generated.json'), 'utf8')).company;
+const nonCjkLegalFiles = walkFiles('brand-assets/legal', (p) => !HAN_ALLOWED_LOCALES.has(path.posix.basename(p, '.json').split('.')[1]));
 
 for (const relFile of nonCjkLegalFiles) {
-    const raw = fs.readFileSync(path.join(ROOT, relFile), 'utf8');
-    const clean = stripComments(raw);
-    const lines = clean.split('\n');
-    lines.forEach((line, idx) => {
-        if (CJK_RE.test(line)) {
-            errors.push(`[legal-cjk] ${relFile}:${idx + 1}: ${line.trim()}`);
-        }
-    });
+    const text = fs.readFileSync(path.join(ROOT, relFile), 'utf8').replaceAll(legalName.zh, '');
+    const hit = /.{0,40}\p{Script=Han}.{0,40}/u.exec(text);
+    if (hit) errors.push(`[legal-cjk] ${relFile}: ${hit[0]}`);
 }
 
 // 4: Zero unapproved CJK in app/[lang]/**/*.tsx and components/**/*.tsx

@@ -42,6 +42,8 @@ for (const lang of i18n.locales) {
   assert.doesNotMatch(JSON.stringify(texts), /\[\[(brand|company|web|support|source)/, `${lang}: a token was not replaced`);
   clean(texts);
 }
+const { hasLegalDoc, loadLegalDoc } = await import('@/content/legal');
+for (const kind of ['terms', 'privacy', 'mobile-privacy'] as const) if (hasLegalDoc(kind)) for (const lang of i18n.locales) clean(await loadLegalDoc(kind, lang));
 clean(RELEASES);
 assert.equal(m.isUsHost('www.aiworkdeck.us'), false, 'the default brand\'s US domain means nothing here'); // brand-ok: must be unknown
 assert.equal(!!m.siteConfig.otherSite, !!(brand.sites.cn?.enabled && brand.sites.intl?.enabled));

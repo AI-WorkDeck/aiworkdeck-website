@@ -424,6 +424,8 @@ function notifyPostComment(post: ForumPost, comment: ForumComment, parent: Forum
             `查看：${url}\n\n---\n\n` +
             `${isAuthorNotice ? `Your post "${post.title}" received a new comment` : 'Someone replied to your comment'}:\n${comment.content}\n\n` +
             `View: ${url}\n`;
-        void sendNotifyMail({ to: user.email, subject, text });
+        void sendNotifyMail({ to: user.email, subject, text, template: isAuthorNotice
+            ? { name: 'new-comment', vars: { title: post.title, comment: comment.content, url } }
+            : { name: 'new-reply', vars: { comment: comment.content, url } } });
     }
 }

@@ -11,8 +11,7 @@ import {
     INTL_US_LEGAL_ENTITY, US_SITE_ORIGIN, SITE_LEGAL_EFFECTIVE_DATE, SITE_PRIVACY_EFFECTIVE_DATE,
 } from '@/lib/site-config';
 import { companyAboutCopy, CN_REGISTRY_URL, formatIncorporationDate } from '@/content/about/company';
-import { mobilePrivacy } from '@/content/legal/mobile-privacy';
-import type { LegalDocument } from '@/content/legal/types';
+import { loadLegalDoc } from '@/content/legal';
 
 const nameZh = '北京公富信息技术有限公司';
 const nameEn = 'BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED';
@@ -70,12 +69,10 @@ for (const lang of i18n.locales) {
     assert.ok(!/\{company\}/.test(about.intro));
     assert.ok(formatIncorporationDate('2015-06-16', lang).length > 0);
 
-    for (const region of ['', '-intl']) {
-        for (const kind of ['terms', 'privacy']) {
-            const module = await import(new URL(`../content/legal/${kind}${region}-${lang}.ts`, import.meta.url).href);
-            const doc = Object.values(module).find((value): value is LegalDocument =>
-                typeof value === 'object' && value !== null && 'sections' in value && 'intro' in value
-            );
+    {
+        const region = SITE_ID === 'intl' ? '-intl' : '';
+        for (const kind of ['terms', 'privacy'] as const) {
+            const { doc } = await loadLegalDoc(kind, lang);
             assert.ok(doc, `${kind}${region}-${lang}: document exists`);
             const text = JSON.stringify(doc);
             assert.ok(!oldEntity.test(text), `${kind}${region}-${lang}: no old entity identifiers`);
@@ -94,7 +91,7 @@ for (const lang of i18n.locales) {
             legalCount++;
         }
     }
-    const mobile = JSON.stringify(mobilePrivacy(lang as Locale, dictionary));
+    const mobile = JSON.stringify((await loadLegalDoc('mobile-privacy', lang)).doc);
     assert.ok(mobile.includes(nameEn) && mobile.includes(uscc));
     assert.ok(!oldEntity.test(mobile));
     assert.ok(!/operated from Hong Kong|香港主体运营/.test(mobile));

@@ -10,6 +10,7 @@ import {
 import Negotiator from 'negotiator';
 import { SITE_ID } from '@/lib/site-config';
 import { isWishPath, WISH_URL } from '@/lib/wish-link';
+import { isOffered } from '@/lib/features';
 
 export function resolveRequestLocale(request: NextRequest): string {
     const cookieLang = request.cookies.get(LANG_COOKIE)?.value;
@@ -157,6 +158,12 @@ export function middleware(request: NextRequest) {
 
     if (LOCALE_FREE_PAGES.some(p => pathname === p || pathname.startsWith(`${p}/`))) {
         return NextResponse.next();
+    }
+
+    // Pages the brand leaves out (lib/features.ts): show the site's own 404 page.
+    const [, first = '', ...tail] = pathname.split('/');
+    if ((i18n.locales as readonly string[]).includes(first) && !isOffered(`/${tail.join('/')}`)) {
+        return NextResponse.rewrite(new URL(`/${first}/not-offered`, request.url));
     }
 
     // Check if there is any supported locale in the pathname

@@ -182,6 +182,8 @@ function notifyComment(comment: ProfileComment, parent: ProfileComment | undefin
             `查看：${profileUrl(username)}\n\n---\n\n` +
             `${isOwnerNotice ? 'Your profile received a new comment' : 'Someone replied to your comment'}:\n${comment.content}\n\n` +
             `View: ${profileUrl(username)}\n`;
-        void sendNotifyMail({ to: user.email, subject, text });
+        void sendNotifyMail({ to: user.email, subject, text, template: isOwnerNotice
+            ? { name: 'new-comment', vars: { title: username, comment: comment.content, url: profileUrl(username) } }
+            : { name: 'new-reply', vars: { comment: comment.content, url: profileUrl(username) } } });
     }
 }

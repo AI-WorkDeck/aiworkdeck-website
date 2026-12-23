@@ -4,17 +4,20 @@
  * Texts name the brand with tokens ([[brand]], [[company]], [[web.cn]], ... see brand/README.md in the main repo).
  * They are replaced here, once, before a text reaches a page or a mail; never in text a user typed.
  */
-import { SITE_ID } from '@/lib/site-config';
+import { SITE_ID, siteConfig } from '@/lib/site-config';
 import generated from './brand-tokens.generated.json';
 
 type Values = Record<string, string>;
 const { common, own } = (generated as unknown as Record<string, { common: Values; own: Record<string, Values> }>)[SITE_ID];
 
+/** A private or staging deployment may have its own address and contact (lib/site-config.ts). */
+const DEPLOYED: Values = { 'support.email': siteConfig.legalEntity.contactEmail, 'web.origin': siteConfig.origin, 'web.host': siteConfig.host };
+
 const TOKEN = /\[\[([a-z]+(?:\.[a-z]+)?(?::[a-z]+)?)\]\]/g;
 
 /** The value of one token. An inflected form falls back to the plain name in a language the brand does not offer. */
 function tokenValue(key: string, lang: string): string {
-  const table = { ...common, ...(own[lang] ?? own.en) };
+  const table: Values = { ...common, ...(own[lang] ?? own.en), ...DEPLOYED };
   const value = table[key] ?? table[key.split(':')[0]];
   if (value === undefined) throw new Error(`Unknown brand token [[${key}]]`);
   return value;

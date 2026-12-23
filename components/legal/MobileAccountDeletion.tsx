@@ -2,6 +2,7 @@ import { type Locale } from '@/i18n-config';
 import { PageHero } from '@/components/layout/PageHero';
 import { crossSiteUrl, siteConfig } from '@/lib/site-config';
 import { mobileDeletionCopy } from '@/content/legal/mobile-account-deletion';
+import { hasLegalDoc } from '@/content/legal';
 
 export function MobileAccountDeletion({ lang, mobileOnly = false }: { lang: Locale; mobileOnly?: boolean }) {
     const copy = mobileDeletionCopy(lang);
@@ -31,10 +32,10 @@ export function MobileAccountDeletion({ lang, mobileOnly = false }: { lang: Loca
                 </ul>
             </section>
             <section className="space-y-3">
-                <h2 className="text-xl font-semibold">{copy.regionTitle}</h2>
-                <p>{copy.regionBody}</p>
+                {siteConfig.otherSite && <h2 className="text-xl font-semibold">{copy.regionTitle}</h2>}
+                {siteConfig.otherSite && <p>{copy.regionBody}</p>}
                 <div className="flex flex-wrap gap-5 text-king-forest underline">
-                    <a href={mobileOnly ? `/mobile-account/${lang}/privacy` : `/${lang}/legal/mobile-privacy`}>{copy.mobilePrivacyLink}</a>
+                    {hasLegalDoc('mobile-privacy') && <a href={mobileOnly ? `/mobile-account/${lang}/privacy` : `/${lang}/legal/mobile-privacy`}>{copy.mobilePrivacyLink}</a>}
                     <a href={mobileOnly ? `/mobile-account/${lang}/privacy?scope=general` : `/${lang}/legal/privacy`}>{copy.generalPrivacyLink}</a>
                     {siteConfig.otherSite && <a href={crossSiteUrl(siteConfig.otherSite.id, mobileOnly ? `/mobile-account/${lang}/deletion` : `/${lang}/legal/mobile-account-deletion`)}>{copy.otherRegionLink}</a>}
                 </div>

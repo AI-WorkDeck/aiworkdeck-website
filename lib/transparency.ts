@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { getDb, withTransaction } from '@/lib/db';
-import { siteConfigOf } from '@/lib/site-config';
+import { siteConfigOf, mailLinkOrigin } from '@/lib/site-config';
 import { brandName } from '@/lib/brand';
 
 /**
@@ -526,7 +526,7 @@ export function renderReportMarkdown(period: string): string {
     const data = report.data;
     const summary = summarizeReport(data);
     const receipts = listReceipts(range.period);
-    const origin = siteConfigOf('cn').origin;
+    const origin = mailLinkOrigin('cn');
 
     const lines: string[] = [];
     lines.push(`# ${brandName('zh')} 账目公开 · ${range.label}`);

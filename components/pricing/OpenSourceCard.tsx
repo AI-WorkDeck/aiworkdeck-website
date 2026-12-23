@@ -8,6 +8,7 @@ import { LICENSE_URL } from '@/lib/structured-data';
 import { COMMERCIAL_LICENSE_URL } from '@/lib/saas-pricing';
 import { formatSiteAmount } from '@/lib/site-config';
 import { signupGrantDisplay, signupGrantLine } from '@/lib/signup-grant-display';
+import { REPO_URL } from '@/lib/brand';
 
 /** 按需使用方案：本地免费起步、充值和功能解锁，保留开源许可入口。 */
 export function OpenSourceCard({ lang, p, download, grantLabels }: { lang: Locale; /** dict.pricingPage.openSource */ p: any; download: string; grantLabels?: any }) {
@@ -24,10 +25,10 @@ export function OpenSourceCard({ lang, p, download, grantLabels }: { lang: Local
             </CardHeader>
             <CardContent className="flex-1 space-y-5 pt-6">
                 <PerkList perks={[p.perk1, p.perk2.replace('{topup}', formatSiteAmount(10000)), p.perk3, p.perk4]} />
-                <p className="border-t border-neutral-gray-light/60 pt-4 text-xs leading-relaxed text-neutral-gray-medium">
+                {REPO_URL && <p className="border-t border-neutral-gray-light/60 pt-4 text-xs leading-relaxed text-neutral-gray-medium">
                     <a href={LICENSE_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-king-forest hover:underline">AGPL-3.0</a>
                     {' · '}<a href={COMMERCIAL_LICENSE_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-king-forest hover:underline">{p.agplLegalLink}</a>
-                </p>
+                </p>}
             </CardContent>
             <CardFooter className="flex flex-col gap-2.5 pt-2">
                 <Link href={`/${lang}/start`} className="w-full">

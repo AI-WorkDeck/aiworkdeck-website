@@ -52,6 +52,8 @@ export interface Brand {
   source?: { url: string };
   links?: Record<string, string | undefined>;
   releasesRepo?: string;
+  features: { marketingContent?: 'default' | 'none'; donations?: boolean; openSourceCards?: boolean };
+  mailColour: string;
   /** URL codes of the languages the brand offers. */
   locales: string[];
 }

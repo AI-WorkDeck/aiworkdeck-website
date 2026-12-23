@@ -20,6 +20,8 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { organizationJsonLd, webSiteJsonLd } from '@/lib/structured-data';
 import { getGithubStars } from '@/lib/github-stars';
 import { brandName } from '@/lib/brand';
+import { MARKETING } from '@/lib/features';
+import { brandCopy } from '@/lib/brand-copy';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-interface' });
 // 首页「纸与墨」展示字体（官网升级/01-诊断与方案.md）：西文 Instrument Serif，
@@ -35,7 +37,8 @@ export async function generateMetadata({
   const { lang } = await params;
   const resolvedLang: Locale = isLocale(lang) ? lang : i18n.defaultLocale;
   const dict = await getDictionary(resolvedLang);
-  const seo = dict.common.seo;
+  const own = brandCopy(resolvedLang);
+  const seo = MARKETING ? dict.common.seo : { homeTitle: `${brandName(resolvedLang)} · ${own.tagline}`, homeDescription: own.lead };
   return {
     // 裸品牌名做 title 是零区分度的（"workdeck" 已被西班牙 Workdeck Solutions SL
     // 等实体占据）。default 换成带品类词的首页标题，template 让子页自报的短标题
