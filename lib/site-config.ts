@@ -25,7 +25,11 @@
  * **改了这个变量必须重新 build，`pm2 restart --update-env` 不够。**
  *
  * 设计文档：桌面仓 `docs/superpowers/specs/2026-08-08-dual-site-architecture.md`
+ *
+ * 名称、公司、域名、备案号、争议解决等品牌值全部来自品牌目录（`lib/brand.ts`），这里只留站点规则。
  */
+
+import { brand, type BrandSite } from '@/lib/brand';
 
 export type SiteId = 'cn' | 'intl';
 
@@ -54,8 +58,8 @@ export interface SiteLegalEntity {
    */
   incorporatedOn?: string;
   /** 登记机关与法定代表人，依据用户提供的公司登记资料。 */
-  registrationAuthority: { zh: string; en: string };
-  legalRepresentative: { zh: string; en: string };
+  registrationAuthority?: { zh: string; en: string };
+  legalRepresentative?: { zh: string; en: string };
   /** 争议解决机构与规则，法律文本正文引用。 */
   forum: { zh: string; en: string };
   /** 适用法。 */
@@ -79,7 +83,8 @@ export interface SiteConfig {
   /** 是否在页脚渲染中文法定名称（境外主体没有）。 */
   showChineseEntityName: boolean;
   legalEntity: SiteLegalEntity;
-  /** 另一个站，用于「你要找的可能是这里」的互指引导。 */
+  /** 另一个站，用于「你要找的可能是这里」的互指引导。品牌只开一个站时为 undefined，
+   * 页面须先判断；类型在法律文本改读品牌目录之后再收紧（那批文件现在都直接取用它）。 */
   otherSite: { id: SiteId; origin: string; host: string; labelZh: string; labelEn: string };
   /** Credits → 美元的折算汇率。本币已是美元时为 1。 */
   usdExchangeRate: number;
@@ -99,115 +104,87 @@ export interface SiteConfig {
   offersWpsAddin: boolean;
 }
 
-/** 保留原条款生效日期；2026-11-16 主体资料修订不倒造新的签署或生效日期。 */
-export const LEGAL_EFFECTIVE_DATE: Record<SiteId, string> = {
-  cn: '2026-08-08',
-  intl: '2026-08-08',
+const { company } = brand;
+const hostOf = (origin: string) => origin.replace(/^https:\/\//, '');
+const brandSite = (id: SiteId): BrandSite | undefined => (brand.sites[id]?.enabled ? brand.sites[id] : undefined);
+
+/** 公司登记资料，两站相同。 */
+const COMPANY = {
+  nameZh: company.legalName.zh,
+  nameEn: company.legalName.en,
+  registrationNo: company.registrationNo,
+  registrationLabel: {
+    zh: company.registrationLabel.zh,
+    ...(company.registrationLabel['zh-Hant'] ? { 'zh-hant': company.registrationLabel['zh-Hant'] } : {}),
+    en: company.registrationLabel.en,
+  },
+  registeredAddress: company.registeredAddress,
+  incorporatedOn: company.incorporatedOn,
+  registrationAuthority: company.registrationAuthority,
+  legalRepresentative: company.legalRepresentative,
 };
 
-/** 隐私政策随正文修订更新生效日期（item 361：云端备份历史删除、应用更新检查）；服务条款仍用 LEGAL_EFFECTIVE_DATE。 */
-export const PRIVACY_EFFECTIVE_DATE: Record<SiteId, string> = {
-  cn: '2026-12-22',
-  intl: '2026-12-22',
-};
+/** 两站的规则差异；与品牌无关。 */
+const SITE_RULES = {
+  cn: {
+    defaultLocale: 'zh',
+    currency: 'CNY',
+    currencySymbol: '¥',
+    paymentChannel: 'wxpay',
+    showChineseEntityName: true,
+    // 与 lib/ai-quota.ts 的既有默认一致（管理后台可覆盖）
+    usdExchangeRate: 7.3,
+    allowPaidSubmissions: true,
+    offersWpsAddin: true,
+  },
+  intl: {
+    defaultLocale: 'en',
+    currency: 'USD',
+    currencySymbol: '$',
+    paymentChannel: 'stripe',
+    showChineseEntityName: false,
+    // 本币已是美元
+    usdExchangeRate: 1,
+    allowPaidSubmissions: false,
+    offersWpsAddin: false,
+  },
+} as const;
 
-/** 公司登记资料由用户于 2026-11-16 提供；英文名称采用用户指定写法。
- * 软件权属与运营主体统一为公富，不代表域名、备案或支付账号迁移手续已完成。
- */
-const GONGFU_ENTITY = {
-  nameZh: '北京公富信息技术有限公司',
-  nameEn: 'BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED',
-  registrationNo: '911101053483482356',
-  registrationLabel: { zh: '统一社会信用代码', 'zh-hant': '統一社會信用代碼', en: 'Unified Social Credit Code' },
-  registeredAddress: {
-    zh: '北京市朝阳区东三环中路1号1幢1单元15层1501内15单元',
-    en: 'Unit 15 within Room 1501, Floor 15, Unit 1, Building 1, No. 1 East Third Ring Middle Road, Chaoyang District, Beijing, China',
-  },
-  incorporatedOn: '2015-06-16',
-  registrationAuthority: {
-    zh: '北京市朝阳区市场监督管理局',
-    en: 'Beijing Chaoyang District Administration for Market Regulation',
-  },
-  legalRepresentative: { zh: '李楠', en: 'Li Nan' },
-};
-
-const CN: SiteConfig = {
-  id: 'cn',
-  host: 'www.aiworkdeck.com',
-  origin: 'https://www.aiworkdeck.com',
-  defaultLocale: 'zh',
-  currency: 'CNY',
-  currencySymbol: '¥',
-  paymentChannel: 'wxpay',
-  // 《互联网信息服务管理办法》第十二条：境内服务器面向公众提供服务必须在首页底部标明
-  // 现有备案登记待办理主体变更；不得将此备案号视为公富已经取得的登记。
-  icpFiling: '京ICP备15041282号-3',
-  publicSecurityFiling: '',
-  showChineseEntityName: true,
-  legalEntity: {
-    ...GONGFU_ENTITY,
-    contactEmail: 'hi@aiworkdeck.com',
-    forum: { zh: '北京仲裁委员会', en: 'Beijing Arbitration Commission' },
-    governingLaw: { zh: '中华人民共和国内地法律', en: 'the laws of mainland China' },
-  },
-  otherSite: {
-    id: 'intl',
-    origin: 'https://www.workdeck.ai',
-    host: 'www.workdeck.ai',
-    labelZh: 'AI WorkDeck 国际站',
-    labelEn: 'AI WorkDeck International',
-  },
-  // 与 lib/ai-quota.ts 的既有默认一致（管理后台可覆盖）
-  usdExchangeRate: 7.3,
-  allowPaidSubmissions: true,
-  addinOrigin: 'https://addin.aiworkdeck.com',
-  offersWpsAddin: true,
-};
-
-/** 国际站采用同一运营主体，保留原有币种、支付、联系邮箱及争议解决约定。
- * 账户实名、支付收款与域名登记的迁移须分别办理，不由展示信息替换完成。
- */
-const INTL: SiteConfig = {
-  id: 'intl',
-  host: 'www.workdeck.ai',
-  origin: 'https://www.workdeck.ai',
-  defaultLocale: 'en',
-  currency: 'USD',
-  currencySymbol: '$',
-  paymentChannel: 'stripe',
-  // .ai 不在工信部可备案顶级域名单里，服务器也在境外——渲染备案号属虚假标注
-  icpFiling: '',
-  publicSecurityFiling: '',
-  showChineseEntityName: false,
-  legalEntity: {
-    ...GONGFU_ENTITY,
-    contactEmail: process.env.NEXT_PUBLIC_AWD_INTL_CONTACT_EMAIL ?? 'hi@workdeck.ai',
-    forum: {
-      zh: '香港国际仲裁中心（HKIAC）',
-      en: 'the Hong Kong International Arbitration Centre (HKIAC)',
+function buildSite(id: SiteId): SiteConfig | undefined {
+  const site = brandSite(id);
+  if (!site) return undefined;
+  const otherId: SiteId = id === 'cn' ? 'intl' : 'cn';
+  const other = brandSite(otherId);
+  return {
+    id,
+    host: hostOf(site.web.origin),
+    origin: site.web.origin,
+    ...SITE_RULES[id],
+    // 《互联网信息服务管理办法》第十二条：境内服务器面向公众提供服务必须在首页底部标明。
+    // 境外站点（.ai 不可备案）的品牌目录里没有备案号，页脚就不渲染。
+    icpFiling: site.filing.icp ?? '',
+    publicSecurityFiling: site.filing.publicSecurity ?? '',
+    legalEntity: {
+      ...COMPANY,
+      contactEmail: (id === 'intl' ? process.env.NEXT_PUBLIC_AWD_INTL_CONTACT_EMAIL : undefined) ?? site.contactEmail,
+      forum: site.legal.forum,
+      governingLaw: site.legal.governingLaw,
     },
-    governingLaw: { zh: '中华人民共和国香港特别行政区法律', en: 'the laws of Hong Kong SAR' },
-  },
-  otherSite: {
-    id: 'cn',
-    origin: 'https://www.aiworkdeck.com',
-    host: 'www.aiworkdeck.com',
-    labelZh: 'AI WorkDeck 国内站',
-    labelEn: 'AI WorkDeck China',
-  },
-  // 本币已是美元
-  usdExchangeRate: 1,
-  allowPaidSubmissions: false,
-  addinOrigin: 'https://addin.workdeck.ai',
-  offersWpsAddin: false,
-};
-
-const ALL: Record<SiteId, SiteConfig> = { cn: CN, intl: INTL };
-
-/** 断言用：在 siteConfig 导出之前就要能取到配置。 */
-function siteConfigOfInternal(id: SiteId): SiteConfig {
-  return ALL[id];
+    otherSite: (other && {
+      id: otherId,
+      origin: other.web.origin,
+      host: hostOf(other.web.origin),
+      labelZh: other.displayName.zh,
+      labelEn: other.displayName.en,
+    }) as SiteConfig['otherSite'],
+    addinOrigin: site.hosts.cloudBackend,
+  };
 }
+
+const ALL: Record<SiteId, SiteConfig | undefined> = { cn: buildSite('cn'), intl: buildSite('intl') };
+
+const OWN = ALL[SITE_ID];
+if (!OWN) throw new Error(`Brand "${brand.id}" has no enabled "${SITE_ID}" site (NEXT_PUBLIC_AWD_SITE).`);
 
 /**
  * Private and staging deployments serve this site under their own origins instead of production's
@@ -228,30 +205,35 @@ function parseOriginOverride(name: string, raw: string | undefined): string | un
 }
 
 export const siteConfig: SiteConfig = {
-  ...ALL[SITE_ID],
+  ...OWN,
   ...(ORIGIN_OVERRIDE ? { origin: ORIGIN_OVERRIDE, host: new URL(ORIGIN_OVERRIDE).host } : {}),
   ...(ADDIN_ORIGIN_OVERRIDE ? { addinOrigin: ADDIN_ORIGIN_OVERRIDE } : {}),
 };
 
 /** Public same-site mutation origins; aliases share the existing Web AI CSRF policy. */
-export const siteOrigins: readonly string[] = ORIGIN_OVERRIDE ? [ORIGIN_OVERRIDE] : SITE_ID === 'cn'
-  ? ['https://www.aiworkdeck.com', 'https://aiworkdeck.com']
-  : ['https://www.workdeck.ai', 'https://workdeck.ai', 'https://www.aiworkdeck.us', 'https://aiworkdeck.us'];
+export const siteOrigins: readonly string[] = ORIGIN_OVERRIDE ? [ORIGIN_OVERRIDE] : [
+  siteConfig.origin,
+  ...(brandSite(SITE_ID)?.web.aliases ?? []),
+  ...(brandSite(SITE_ID)?.web.altHosts ?? []).flatMap(h => [h.origin, ...(h.aliases ?? [])]),
+];
 
 export function siteConfigOf(id: SiteId): SiteConfig {
-  return id === SITE_ID ? siteConfig : ALL[id];
+  const site = id === SITE_ID ? siteConfig : ALL[id];
+  if (!site) throw new Error(`Brand "${brand.id}" has no "${id}" site.`);
+  return site;
 }
 
 /** 页脚与公司页的资料不包含分站适用法和争议解决机构。 */
 export type SitePublicEntity = Omit<SiteLegalEntity, 'forum' | 'governingLaw'>;
 
-/** 美国域名仍由国际站进程承载；域名登记手续另行办理。 */
-export const US_SITE_ORIGIN = 'https://www.aiworkdeck.us';
+/** 国际站进程另外承载的域名（默认品牌是美国域名）；没有时为 undefined。 */
+const US_HOST = brandSite('intl')?.web.altHosts?.[0];
+export const US_SITE_ORIGIN = US_HOST?.origin;
 
 /** 保留美国域名联系邮箱；主体与其他站点一致。兼容现有 Host 路由导出名。 */
 export const INTL_US_LEGAL_ENTITY: SitePublicEntity = {
-  ...GONGFU_ENTITY,
-  contactEmail: 'legal@aiworkdeck.us',
+  ...COMPANY,
+  contactEmail: US_HOST?.contactEmail ?? siteConfig.legalEntity.contactEmail,
 };
 
 /** 归一化 Host 头：小写、去端口、去末尾点。IPv6 字面量（`[::1]:3000`）也能正确剥端口。 */
@@ -264,20 +246,22 @@ function normalizeHost(host: string | null | undefined): string {
 }
 
 /**
- * 该 Host 是不是 aiworkdeck.us（含任意子域）。**只看域名，不看站点**——
+ * 该 Host 是不是美国域名（含任意子域）。**只看域名，不看站点**——
  * 站点这一层的判断在 `publicEntityForHost` 里，别在这里提前拦，否则调用方
  * 想单独测「域名匹配」都没得测。
  */
 export function isUsHost(host: string | null | undefined): boolean {
+  if (!US_HOST) return false;
   const h = normalizeHost(host);
-  return h === 'aiworkdeck.us' || h.endsWith('.aiworkdeck.us');
+  const domain = hostOf(US_HOST.origin).replace(/^www\./, '');
+  return h === domain || h.endsWith(`.${domain}`);
 }
 
 /**
  * 本次请求对外展示的主体。纯函数，Host 进、主体出，没有 IO——
  * 读 Host 头的那一层在 `lib/request-entity.ts`。
  *
- * 国内站构建即使收到 aiworkdeck.us 的 Host 也返回本站主体：那种情况只可能是
+ * 国内站构建即使收到美国域名的 Host 也返回本站主体：那种情况只可能是
  * 配错的反代，应保留当前站点的联系邮箱。
  */
 export function publicEntityForHost(host: string | null | undefined): SitePublicEntity {
@@ -294,7 +278,7 @@ export function publicEntityForHost(host: string | null | undefined): SitePublic
  * 地址同样必填——远程销售必须提供地理地址，只给邮箱不合规。
  */
 {
-  const e = siteConfigOfInternal(SITE_ID).legalEntity;
+  const e = OWN.legalEntity;
   const missing = [
     !e.nameEn && 'nameEn',
     !e.registrationNo && 'registrationNo',
@@ -310,8 +294,8 @@ export function publicEntityForHost(host: string | null | undefined): SitePublic
 }
 
 /** 本站生效日期。 */
-export const SITE_LEGAL_EFFECTIVE_DATE = LEGAL_EFFECTIVE_DATE[SITE_ID];
-export const SITE_PRIVACY_EFFECTIVE_DATE = PRIVACY_EFFECTIVE_DATE[SITE_ID];
+export const SITE_LEGAL_EFFECTIVE_DATE = brandSite(SITE_ID)!.legal.termsEffective;
+export const SITE_PRIVACY_EFFECTIVE_DATE = brandSite(SITE_ID)!.legal.privacyEffective;
 
 /** 金额格式化的唯一出口：`cents` 是**本站币种**的最小单位。 */
 export function formatSiteAmount(cents: number): string {
@@ -326,7 +310,7 @@ export function formatSiteAmount(cents: number): string {
  * 不带这个参数的话，境内用户点「去国际站」会被原地弹回来，链接变成死循环。
  * 参数由 nginx 放行一次、由 middleware 固化成 cookie，之后就不再需要它。
  */
-export function crossSiteUrl(target: SiteId = siteConfig.otherSite.id, path = '/'): string {
+export function crossSiteUrl(target: SiteId, path = '/'): string {
   const base = siteConfigOf(target).origin;
   const sep = path.includes('?') ? '&' : '?';
   return `${base}${path}${sep}site=${target}`;

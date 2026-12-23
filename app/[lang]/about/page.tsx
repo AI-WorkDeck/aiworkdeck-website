@@ -35,7 +35,7 @@ export default async function AboutPage({
     const { entity, isUs } = await publicEntityForRequest();
     const copy = companyAboutCopy(await getDictionary(lang), lang, entity);
     const registryUrl = CN_REGISTRY_URL;
-    const siteOrigin = isUs ? US_SITE_ORIGIN : siteConfig.origin;
+    const siteOrigin = (isUs && US_SITE_ORIGIN) || siteConfig.origin;
 
     const facts: Array<{ label: string; value: string; href?: string }> = [
         { label: copy.labels.nameEn, value: entity.nameEn },
@@ -50,9 +50,9 @@ export default async function AboutPage({
             value: formatIncorporationDate(entity.incorporatedOn, lang),
         });
     }
+    if (entity.registrationAuthority) facts.push({ label: copy.registrationAuthority, value: pickLocale(entity.registrationAuthority, lang) });
+    if (entity.legalRepresentative) facts.push({ label: copy.legalRepresentative, value: pickLocale(entity.legalRepresentative, lang) });
     facts.push(
-        { label: copy.registrationAuthority, value: pickLocale(entity.registrationAuthority, lang) },
-        { label: copy.legalRepresentative, value: pickLocale(entity.legalRepresentative, lang) },
         { label: copy.labels.registeredOffice, value: pickLocale(entity.registeredAddress, lang) },
         { label: copy.labels.website, value: siteOrigin, href: siteOrigin },
         { label: copy.labels.contact, value: entity.contactEmail, href: `mailto:${entity.contactEmail}` }
