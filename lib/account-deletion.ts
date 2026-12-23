@@ -6,8 +6,8 @@ import { getBalanceBreakdown, getRefundableCents, spendCredits } from './credits
 import { deleteApiKeysByUser } from './api-keys';
 import { recordAccountDeleted } from './sign-in-changes';
 import { deleteSessionsByUser } from './sessions';
-import { markUserDeleted } from './users';
-import { deleteAvatar } from './avatars';
+import { findUserById, isDeletedUser, markUserDeleted } from './users';
+import { clearLeftoverRows, leftoverFiles, type ClosedAccount } from './account-leftovers';
 import * as mgmt from './openrouter-mgmt';
 import { siteConfig, formatSiteAmount } from './site-config';
 import { toBaseLocale, type Locale } from '@/i18n-config';
@@ -39,6 +39,8 @@ import { toBaseLocale, type Locale } from '@/i18n-config';
  * | admin_audit.detail | **原样不动** | 审计记录不许改写 |
  * | telemetry_* | **什么都不做** | 两张表根本没有 userId 列，去删等于承认存在关联 |
  * | 广场投稿（skills/plugins） | 保留，付费的改免费 | 「下架后 90 日内删除；已分发的副本不受影响」 |
+ * | 试用额度、资料页、对话、团队席位、其余计费流水等 | 见 lib/account-leftovers.ts | 与补清脚本共用一份清单 |
+ * | users.json 的 username | 换成匿名代号 | 旧名只留指纹，见 lib/retired-usernames.ts |
  * | team_usage_daily / team_project_daily | accountId → 墓碑 | 隐私政策「注销后 30 日内删除或匿名化」；团队看板只剩不具名合计（dev-board#1913） |
  *
  * ## 墓碑值为什么必须是稳定确定值
@@ -77,7 +79,7 @@ export function tombstoneUserId(userId: string): string {
   return 'deleted:' + crypto.createHash('sha256').update(userId, 'utf-8').digest('hex').slice(0, 16);
 }
 
-/** 把一个账户的团队工作量行改挂到墓碑上（注销时调用；也供 scripts/anonymise-deleted-team-usage.mts 补跑）。 */
+/** 把一个账户的团队工作量行改挂到墓碑上（供 scripts/anonymise-deleted-team-usage.mts 补跑；注销走 lib/account-leftovers.ts）。 */
 export function anonymiseTeamUsage(db: ReturnType<typeof getDb>, userId: string, tombstone = tombstoneUserId(userId)): number {
   const daily = db.prepare('UPDATE team_usage_daily SET accountId = ? WHERE accountId = ?').run(tombstone, userId).changes;
   const projects = db.prepare('UPDATE team_project_daily SET accountId = ? WHERE accountId = ?').run(tombstone, userId).changes;
@@ -327,6 +329,12 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
   // --- 3. SQLite 侧 ---
   const now = new Date().toISOString();
   const tombstone = tombstoneUserId(userId);
+  const user = findUserById(userId);
+  const account: ClosedAccount = {
+    id: userId, tombstone, authorLabel: deletedDisplayName(),
+    // 已注销的账户行里是匿名代号，不是旧用户名
+    ...(user && !isDeletedUser(user) ? { phone: user.phone, email: user.email, username: user.username } : {}),
+  };
   let clearedRewardCents = 0;
   let deletedKeys = 0;
 
@@ -364,32 +372,10 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
         'UPDATE openrouter_keys SET disabledAt = COALESCE(disabledAt, ?), encKey = NULL, userId = ? WHERE userId = ?'
       ).run(now, tombstone, userId);
 
-      // 墓碑化。**必须一次全换**：任何一张漏掉的表都能把 userId 重新接回其余记录，
-      // 半套墓碑等于没有墓碑。
-      db.prepare('UPDATE orders SET userId = ?, payerOpenid = NULL WHERE userId = ?').run(tombstone, userId);
-      db.prepare('UPDATE wallet_ledger SET userId = ? WHERE userId = ?').run(tombstone, userId);
-      db.prepare('UPDATE credit_lots SET userId = ? WHERE userId = ?').run(tombstone, userId);
-      db.prepare('UPDATE purchases SET userId = ? WHERE userId = ?').run(tombstone, userId);
-      db.prepare('UPDATE purchases SET creatorUserId = ? WHERE creatorUserId = ?').run(tombstone, userId);
-      db.prepare('UPDATE entitlements SET userId = ? WHERE userId = ?').run(tombstone, userId);
-      for (const table of ['appstore_subscription_account', 'appstore_subscription', 'appstore_subscription_transaction',
-        'pro_payment', 'subscription_period', 'subscription_preferences',
-        'postpaid_policy','postpaid_grant','postpaid_debt','postpaid_case','postpaid_cleanup_claim',
-        'postpaid_meter','postpaid_usage','postpaid_egress','postpaid_export','postpaid_external_budget','postpaid_payment_review']) {
-        db.prepare(`UPDATE ${table} SET userId=? WHERE userId=?`).run(tombstone, userId);
-      }
-      db.prepare('UPDATE creator_earnings SET creatorUserId = ? WHERE creatorUserId = ?').run(tombstone, userId);
-      db.prepare('UPDATE gift_codes SET redeemedByUserId = ? WHERE redeemedByUserId = ?').run(tombstone, userId);
-      db.prepare('UPDATE ai_allocations SET userId = ? WHERE userId = ?').run(tombstone, userId);
-      db.prepare('UPDATE web_ai_request SET userId = ? WHERE userId = ?').run(tombstone, userId);
-      db.prepare('UPDATE skill_ai_request SET userId = ? WHERE userId = ?').run(tombstone, userId);
-      db.prepare('UPDATE platform_ai_request SET userId = ? WHERE userId = ?').run(tombstone, userId);
-      db.prepare('DELETE FROM ai_charge_carry WHERE userId = ?').run(userId);
+      // 其余带账户编号的表。**必须一次全换**：任何一张漏掉的表都能把 userId 重新接回其余记录，
+      // 半套墓碑等于没有墓碑。清单在 lib/account-leftovers.ts，补清脚本共用同一份。
+      clearLeftoverRows(db, account);
       db.prepare('UPDATE openrouter_keys SET carryMicros = 0 WHERE userId = ?').run(tombstone);
-      db.prepare('UPDATE web_ai_agent_run SET userId = ? WHERE userId = ?').run(tombstone, userId);
-      // 团队工作量（dev-board#1913）：成员身份当场抹掉，团队/律所合计照常计入但不再能归到这个人。
-      // 墓碑确定且一人一值，(accountId, date[, projectKey]) 主键不会撞。
-      anonymiseTeamUsage(db, userId, tombstone);
 
       // 注销本身留痕：往后有人看到 orders 里挂着 `deleted:xxxx` 才查得到这是什么、
       // 什么时候发生的。只记墓碑值，不记原 userId——记了就等于再造一张对照表。
@@ -414,11 +400,10 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
   // users.json 先改：它是「这个账户没了」的权威标记，getUserByToken 与
   // findUserByApiKey 都以它为准，即便下面几步炸了也已经进不来。
   markUserDeleted(userId, deletedDisplayName());
-  // markUserDeleted 只抹了 users.json 里的戳，人像文件要单独删——留着就是一张
-  // 仍能被 /api/avatar/<id> 读出来的人脸照片。
-  deleteAvatar(userId);
   deleteSessionsByUser(userId);
   const purgedDrafts = purgeFailedSubmissions(userId);
+  // 头像、二维码、资料页、测试结果、草稿与署名快照
+  leftoverFiles(account, true);
   const skills = unpricePaidSubmissions(SKILLS_FILE, userId);
   const plugins = unpricePaidSubmissions(PLUGINS_FILE, userId);
 

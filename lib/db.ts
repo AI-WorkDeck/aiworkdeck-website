@@ -2022,6 +2022,12 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       applyServicePrices(d, SITE_ID);
     },
   },
+  {
+    // Usernames of closed accounts, as keyed fingerprints only (lib/retired-usernames.ts). No account id, no time;
+    // WITHOUT ROWID so that even the order of insertion is not kept. 65-71 are taken by other open changes.
+    version: 72,
+    up: d => d.exec('CREATE TABLE IF NOT EXISTS retired_username (fingerprint TEXT PRIMARY KEY) WITHOUT ROWID;'),
+  },
 ];
 
 /**

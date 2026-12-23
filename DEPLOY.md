@@ -1282,6 +1282,17 @@ OPENROUTER_CLOSED_BLOCK_POLICIES={"anthropic":"…","openai":"…","google":"…
 以及服务器上 `/usr/bin/node` 是 v20，跑碰 `better-sqlite3` 的脚本会**段错误**，
 而端点跑在 PM2 的 node 里天然没这个问题。
 
+### 9.5.1 补清以前注销的账户（手动，一次）
+
+注销本身已经一次处理完。这个脚本只用来补清更早注销、还留有行的账户。先部署新版本，再从站点目录运行：
+
+```bash
+npx tsx --tsconfig tsconfig.json scripts/clean-closed-accounts.mts           # 只列出，不改动
+npx tsx --tsconfig tsconfig.json scripts/clean-closed-accounts.mts --apply   # 先备份再执行
+```
+
+`--apply` 需要与站点进程相同的 `AWD_KEY_ENCRYPTION_SECRET`，没有就拒绝执行。跑法同 backup-db.mjs，必须用 v22 的 node。可重复跑，不要挂 cron。
+
 ### 9.6 部署后自检
 
 ```bash
