@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type Database from 'better-sqlite3';
 import { getDb } from './db';
+import type { OrderTerms } from './order-terms';
 import { postpaidPolicy, POSTPAID_VERSION } from './postpaid';
 import { appstoreRenewalSnapshot } from './appstore-subscription';
 import { bqtProRightsUntil } from './bqt-member';
@@ -35,14 +36,16 @@ export interface SubscriptionSnapshot {
 
 /** Also repairs already-paid Pro orders. Unique payment/cycle makes retries and renewal safe. */
 export function provisionSubscriptionPeriods(d: Database.Database, userId: string): void {
-    const payments = d.prepare('SELECT outTradeNo, plan, periodStart, periodEnd FROM pro_payment WHERE userId = ?').all(userId) as { outTradeNo: string; plan: string; periodStart: string; periodEnd: string }[];
+    const payments = d.prepare('SELECT p.outTradeNo, p.plan, p.periodStart, p.periodEnd, o.terms FROM pro_payment p LEFT JOIN orders o ON o.outTradeNo = p.outTradeNo WHERE p.userId = ?').all(userId) as { outTradeNo: string; terms: string | null; plan: string; periodStart: string; periodEnd: string }[];
     const insert = d.prepare('INSERT OR IGNORE INTO subscription_period (userId, outTradeNo, cycle, startsAt, endsAt, monthlyCents, weeklyCents) VALUES (?, ?, ?, ?, ?, ?, ?)');
     for (const p of payments) {
+        // The credits that were sold with this order; older orders have no record of them.
+        const credits = (p.terms && (JSON.parse(p.terms) as OrderTerms).credits) || SUBSCRIPTION_LIMITS;
         const cycles = p.plan === 'yearly' ? 12 : 1;
         for (let cycle = 0; cycle < cycles; cycle++) {
             const start = new Date(Date.parse(p.periodStart) + cycle * 30 * DAY).toISOString();
             const end = cycle === cycles - 1 ? p.periodEnd : new Date(Date.parse(start) + 30 * DAY).toISOString();
-            insert.run(userId, p.outTradeNo, cycle, start, end, SUBSCRIPTION_LIMITS.monthlyCents, SUBSCRIPTION_LIMITS.weeklyCents);
+            insert.run(userId, p.outTradeNo, cycle, start, end, credits.monthlyCents, credits.weeklyCents);
         }
     }
 }

@@ -9,11 +9,11 @@ import {
 } from '@/lib/orders';
 import { getSessionUser } from '@/lib/sessions';
 import { resolveKeyUser } from '@/lib/account-auth';
-import { validatePurchaseSku } from '@/lib/purchases';
+import { hasEntitlement, parseSkuId, validatePurchaseSku } from '@/lib/purchases';
 import { getProIntroQuote, isProSku, validateProPurchase } from '@/lib/pro-products';
 import { isPluginSubSku, validatePluginSubPurchase } from '@/lib/plugin-subscriptions';
 import { checkProPurchaseGate, normalizeLegacyProSku } from '@/lib/pro-purchase-flag';
-import { getPaymentAdapter } from '@/lib/payments';
+import { getPaymentAdapter, settleFromChannel } from '@/lib/payments';
 import { siteConfig } from '@/lib/site-config';
 import { getDb } from '@/lib/db';
 import { toBaseLocale } from '@/i18n-config';
@@ -92,10 +92,22 @@ export async function POST(request: NextRequest) {
     // #228 旧 pro:monthly（kind=purchase）归一为 subscription / pro_monthly，切换期旧页面不挂
     ({ kind, skuId } = normalizeLegacyProSku(kind, skuId) as { kind: OrderKind; skuId: unknown });
 
+    // 幂等：同一用户同一 idempotencyKey 返回既有订单，不重复下单
+    const existing = idempotencyKey
+      ? findOrderByIdempotencyKey(user?.id ?? null, idempotencyKey)
+      : undefined;
+    const applePro = kind === 'subscription' && !isPluginSubSku(skuId) &&
+      !!getDb().prepare("SELECT 1 FROM entitlements WHERE userId=? AND feature='pro.appstore' AND expiresAt>?").get(user!.id, new Date().toISOString());
+    // 同一张待付单重放时不看今天的标价：标价只管新单，已下的单保持建单时的价格。已经有了的东西仍走下面的检查，不让人再付一次。
+    const owned = applePro || (kind === 'purchase' && typeof skuId === 'string' && hasEntitlement(user!.id, parseSkuId(skuId)?.feature ?? ''));
+    const replay = existing?.status === 'pending' && !owned && existing.amount === amount && existing.kind === kind && !!existing.skuId && existing.skuId === skuId;
+
     // subscription：插件周期通行证（双站直购）或个人 Pro（大陆微信 / 国际 Stripe Checkout，一次性 30 天）。
     // purchase：skuId 语义校验（skill:<id> / plugin:<id> / feature:<key>），
     // 金额必须等于当前标价；重复购买同一 SKU 直接 409。
-    if (kind === 'subscription') {
+    if (replay) {
+      description = existing.description;
+    } else if (kind === 'subscription') {
       if (isPluginSubSku(skuId)) {
         const checked = validatePluginSubPurchase(skuId, amount, siteConfig.currency);
         if ('error' in checked) {
@@ -122,8 +134,6 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: messages[checked.error] }, { status: 400 });
         }
         // Only prevent new overlapping sales; paid callbacks still fulfill their original order.
-        const applePro = getDb().prepare("SELECT 1 FROM entitlements WHERE userId=? AND feature='pro.appstore' AND expiresAt>?")
-          .get(user!.id, new Date().toISOString());
         if (applePro) {
           return NextResponse.json({ code: 'appstore_subscription_active', error: t(
             '你已有有效的 Apple Pro 订阅，请在 Apple 订阅设置中管理，当前无需重复购买。',
@@ -158,10 +168,6 @@ export async function POST(request: NextRequest) {
       description = (toBaseLocale(lang) === 'en' ? `Purchase ${checked.sku.itemNameEn || checked.sku.itemName}` : `购买 ${checked.sku.itemName}`).slice(0, 127);
     }
 
-    // 幂等：同一用户同一 idempotencyKey 返回既有订单，不重复下单
-    const existing = idempotencyKey
-      ? findOrderByIdempotencyKey(user?.id ?? null, idempotencyKey)
-      : undefined;
     if (existing) {
       if (existing.status === 'paid') {
         return NextResponse.json({
@@ -223,6 +229,14 @@ export async function POST(request: NextRequest) {
     const charge = await adapter.createCharge({ outTradeNo, description, amountMinor: amount, baseUrl });
 
     // 判别联合逼着每种形态各自显式展开，不用「哪个字段非空」反推
+    if (charge.channel === 'stripe' && charge.present === 'finished') {
+      // 这张单的收银台已经付过了：到账就在这里结算，还在途中就等它，绝不再开一个让人付第二次
+      if (charge.settlement.paid && settleFromChannel(charge.settlement).ok) {
+        return NextResponse.json({ success: true, outTradeNo, amount, status: 'paid' });
+      }
+      return NextResponse.json({ code: 'payment_processing', error: t('这笔付款已提交，正在确认到账，请稍后在账户页查看，不要重复付款。', 'This payment was submitted and is being confirmed. Please check your account page later and do not pay again.') }, { status: 409 });
+    }
+
     if (charge.channel === 'stripe') {
       // Session id 落库：Stripe 无法按 client_reference_id 反查 Session，
       // 回查（queryCharge）只能靠这个引用

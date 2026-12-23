@@ -28,6 +28,7 @@ fs.writeFileSync(
 
 const { generateApiKey } = await import('@/lib/api-keys');
 const { NextRequest } = await import('next/server');
+const { siteConfig } = await import('@/lib/site-config');
 const skillsRoute = await import('@/app/api/skills/route');
 const skillIdRoute = await import('@/app/api/skills/[id]/route');
 
@@ -103,7 +104,18 @@ const draft = {
         jreq(`/api/skills/${draft.id}`, 'PUT', { ...draft, priceCents: 990, icon: '§' }, authorKey),
         p(draft.id)
     );
-    assert.strictEqual(priced.status, 200);
+    if (!siteConfig.allowPaidSubmissions) {
+        // 本站不收付费投稿：接口与表单同一口径。已有的标价可以沿用，不能新设或改动。
+        assert.strictEqual(priced.status, 400);
+        assert.strictEqual((await priced.json()).error, 'invalid_price');
+        const fresh = await skillsRoute.POST(jreq('/api/skills', 'POST', { ...draft, id: 'paid-on-a-free-site', priceCents: 990 }, authorKey));
+        assert.strictEqual(fresh.status, 400);
+        const file = path.join(cwd, 'data', 'skills.json');
+        fs.writeFileSync(file, JSON.stringify(JSON.parse(fs.readFileSync(file, 'utf8')).map((s: { id: string }) => (s.id === draft.id ? { ...s, priceCents: 990, icon: '§' } : s))));
+        const changed = await skillIdRoute.PUT(jreq(`/api/skills/${draft.id}`, 'PUT', { ...draft, priceCents: 991 }, authorKey), p(draft.id));
+        assert.strictEqual(changed.status, 400);
+        ok('本站不收付费投稿：新设或改动价格 → 400 invalid_price');
+    } else assert.strictEqual(priced.status, 200);
     const { category, ...desktopBody } = { ...draft, description: '桌面端再次发布' };
     void category;
     const again = await skillIdRoute.PUT(jreq(`/api/skills/${draft.id}`, 'PUT', desktopBody, authorKey), p(draft.id));

@@ -2738,6 +2738,8 @@
     }
   },
   "adminSites": {
+    "priorityReview": "優先して確認",
+    "reviewOverdue": "30日超過",
     "lastLoginAt": "最終ログイン",
     "lastLoginUnknown": "記録なし",
     "lastLoginHint": "ウェブサイトまたはクライアントへのログイン成功時刻。未記録の過去のログインは復元できません。",
