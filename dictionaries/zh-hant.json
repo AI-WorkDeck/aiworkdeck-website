@@ -253,7 +253,8 @@
     "teamEmailRequiredHint": "先綁定電子郵件才能建立或加入團隊",
     "teamErrors": {
       "already_in_team": "你已經在一個團隊裡了，需要先退出目前團隊",
-      "bad_code": "邀請碼不正確或已失效，請核對後重試",
+      "bad_code": "邀請碼不正確或已失效，請核對，或向對方索取新的邀請碼",
+      "invite_not_found": "這條邀請已失效，請聯絡團隊管理員重新邀請",
       "bad_email": "信箱格式不正確，請核對後重試",
       "bad_name": "名稱不能為空，也不要太長",
       "bad_phone": "手機號碼格式不正確，請核對後重試",
@@ -276,6 +277,11 @@
     "teamFirmJoinTitle": "輸入律所邀請碼併入",
     "teamFirmLeave": "退出律所",
     "teamFirmLeaveConfirm": "退出後本團隊不再計入全所看板，確定退出？",
+    "teamRemoveCodeNote": "移除後，原來的邀請碼會失效，請把新的邀請碼發給還沒加入的人。",
+    "teamFirmRemoveCodeNote": "原來的律所邀請碼會失效，請把新的邀請碼發給還沒加入的團隊。",
+    "teamRemoveInvitesNote": "對方發出的、還沒被接受的邀請會一併關閉：{n} 條。",
+    "teamRemoveDone": "已移除",
+    "teamRemoveDoneDesc": "原來的邀請碼已失效，請使用下面的新邀請碼。",
     "teamFirmNameLabel": "律所名稱",
     "teamFirmNamePlaceholder": "律所名稱",
     "teamFirmNoneMemberHint": "本團隊還沒有加入律所。需要建立律所或併入律所時，請聯絡團隊所有者。",
@@ -1530,7 +1536,7 @@
     "cardsAria": "訂閱檔位",
     "commercialBrief": {
       "body": "在 AGPL 之外，若你需要閉源交付、專有外掛、SaaS 運營或官方認證標識，請洽談商業授權與 Certified 計劃（部署認證、外掛認證、夥伴計劃等）。",
-      "cta": "郵件諮詢 hi@aiworkdeck.com",
+      "cta": "郵件諮詢 {email}",
       "disclaimer": "本頁不構成商標或認證授予；Certified / 商標使用以書面協議為準。",
       "mailSubject": "諮詢 AI WorkDeck 商業授權 / Certified",
       "title": "商業授權與認證"
@@ -1661,7 +1667,7 @@
         "q": "訂閱額度與充值餘額有什麼區別？"
       },
       "refund": {
-        "a": "退款依購買協議辦理。如需退款，請寄信至 hi@aiworkdeck.com。",
+        "a": "退款依購買協議辦理。如需退款，請寄信至 {email}。",
         "q": "退款政策？"
       },
       "regions": {
@@ -2825,6 +2831,32 @@
   "videosPage": {
     "nonlitLangNote": "英文旁白，畫面已含中文字幕。",
     "episodeEyebrow": "{series} · 第 {n} 集",
+    "searchPlaceholder": "想做什麼？例如：錄音轉文字",
+    "searchEmpty": "沒有找到相關影片，換個說法試試。",
+    "searchClear": "清除",
+    "searchWords": {
+      "ep-start-01": "安裝 權限 登入 註冊 麥克風",
+      "ep-start-03": "版面 設定 面板",
+      "ep-start-04": "回饋 錯誤 聯絡 客服",
+      "ep-lit-01": "手機 同步 拍照 傳到電腦",
+      "ep-lit-02": "辨識 圖片轉文字 OCR",
+      "ep-lit-03": "錄音 轉寫 聽寫 會議 筆錄",
+      "ep-lit-04": "底稿 關聯 連結 引用",
+      "ep-lit-05": "時間線 大事記 圖表",
+      "ep-lit-06": "企業 公司 法規 法律 檢索",
+      "ep-lit-07": "瀏覽器 網頁 上網",
+      "ep-lit-08": "剪貼簿 貼上",
+      "ep-lit-09": "去識別化 隱私 隱藏 遮蔽",
+      "ep-lit-10": "版本 歷史 復原 還原 退回",
+      "ep-lit-11": "轉換 匯出 Word 轉 PDF",
+      "ep-nonlit-08": "修訂 審閱 接受 拒絕 契約",
+      "ep-nonlit-12": "盡職調查 批次",
+      "ep-team-01": "行事曆 日程 工作量",
+      "ep-team-02": "工作記錄 計時 帳單",
+      "ep-team-03": "收集資料 上傳 客戶入口",
+      "ep-ext-01": "外掛市集 安裝 技能",
+      "ep-ext-02": "會議記錄 錄音 轉寫"
+    },
     "backToAll": "全部影片",
     "prev": "上一集",
     "next": "下一集",

@@ -1383,6 +1383,11 @@
     "teamFirmRemoveTeamConfirm": "Tim ini tidak akan lagi dihitung dalam dasbor firma. Hapus tim ini?",
     "teamFirmLeave": "Keluar dari firma",
     "teamFirmLeaveConfirm": "Tim ini tidak akan lagi dihitung dalam dasbor firma. Keluar dari firma ini?",
+    "teamRemoveCodeNote": "Kode undangan saat ini tidak akan berlaku lagi, jadi kirimkan kode baru kepada orang yang belum bergabung.",
+    "teamFirmRemoveCodeNote": "Kode undangan kantor saat ini tidak akan berlaku lagi, jadi kirimkan kode baru kepada tim yang belum bergabung.",
+    "teamRemoveInvitesNote": "Undangan tertunda yang dikirim orang ini akan dibatalkan: {n}.",
+    "teamRemoveDone": "Sudah dihapus",
+    "teamRemoveDoneDesc": "Kode undangan lama tidak berlaku lagi. Gunakan kode baru ini.",
     "teamDashboardTitle": "Dasbor penggunaan",
     "teamRange7": "7 hari",
     "teamRange30": "30 hari",
@@ -1413,7 +1418,8 @@
     "teamMinutesOnly": "{m} mnt",
     "teamActionFailed": "Terjadi kesalahan, silakan coba lagi",
     "teamErrors": {
-      "bad_code": "Kode undangan salah atau telah kedaluwarsa. Silakan periksa dan coba lagi.",
+      "bad_code": "Kode undangan salah atau tidak berlaku lagi. Periksa kodenya atau minta kode yang baru.",
+      "invite_not_found": "Undangan ini tidak berlaku lagi. Minta admin tim untuk mengundang Anda kembali.",
       "already_in_team": "Anda sudah berada dalam sebuah tim — keluar dulu sebelum bergabung dengan tim lain.",
       "forbidden": "Anda tidak memiliki izin untuk melakukan itu.",
       "owner_cannot_leave": "Pemilik tim tidak dapat keluar dari tim. Serahkan tim terlebih dahulu.",
@@ -2285,7 +2291,7 @@
       "title": "Lisensi komersial & sertifikasi",
       "body": "Melampaui AGPL, jika Anda membutuhkan pengiriman closed-source, plugin proprieter, operasi SaaS, atau merek sertifikasi resmi, bicaralah dengan kami tentang lisensi komersial dan program Certified (jalur deployment, plugin, dan partner).",
       "disclaimer": "Halaman ini tidak memberikan merek dagang atau sertifikasi; penggunaan Certified / merek dagang memerlukan perjanjian tertulis.",
-      "cta": "Kirim email ke hi@aiworkdeck.com",
+      "cta": "Kirim email ke {email}",
       "mailSubject": "Tanyakan tentang lisensi komersial / Certified AI WorkDeck"
     },
     "marketplaceAuthor": {
@@ -2313,7 +2319,7 @@
       },
       "refund": {
         "q": "Apa kebijakan pengembalian dana?",
-        "a": "Pengembalian dana mengikuti perjanjian pembelian. Untuk mengajukannya, kirim email ke hi@aiworkdeck.com."
+        "a": "Pengembalian dana mengikuti perjanjian pembelian. Untuk mengajukannya, kirim email ke {email}."
       },
       "regions": {
         "q": "Situs daratan vs internasional?",
@@ -2825,6 +2831,32 @@
   "videosPage": {
     "nonlitLangNote": "Narasi bahasa Inggris dengan takarir bahasa Mandarin yang menyatu dalam video.",
     "episodeEyebrow": "{series} · Episode {n}",
+    "searchPlaceholder": "Apa yang ingin Anda lakukan? Mis. transkripsi rekaman",
+    "searchEmpty": "Video tidak ditemukan. Coba kata lain.",
+    "searchClear": "Hapus",
+    "searchWords": {
+      "ep-start-01": "instal pasang izin masuk daftar mikrofon",
+      "ep-start-03": "tata letak pengaturan panel",
+      "ep-start-04": "masukan kesalahan bantuan kontak",
+      "ep-lit-01": "ponsel HP sinkronisasi foto unggah",
+      "ep-lit-02": "OCR pengenalan teks gambar",
+      "ep-lit-03": "rekam rekaman transkripsi audio rapat",
+      "ep-lit-04": "tautan dokumen pendukung kutipan",
+      "ep-lit-05": "kronologi bagan garis waktu",
+      "ep-lit-06": "perusahaan hukum undang-undang pencarian",
+      "ep-lit-07": "peramban browser web internet",
+      "ep-lit-08": "papan klip salin tempel",
+      "ep-lit-09": "samarkan anonim privasi",
+      "ep-lit-10": "versi riwayat pulihkan urungkan",
+      "ep-lit-11": "konversi ekspor Word ke PDF",
+      "ep-nonlit-08": "lacak perubahan tinjau terima tolak kontrak",
+      "ep-nonlit-12": "uji tuntas massal tabel",
+      "ep-team-01": "kalender jadwal beban kerja",
+      "ep-team-02": "catatan kerja jam tagihan waktu",
+      "ep-team-03": "portal klien unggah kumpulkan dokumen",
+      "ep-ext-01": "marketplace instal",
+      "ep-ext-02": "notulen rapat transkripsi Tencent Meeting"
+    },
     "backToAll": "Semua video",
     "prev": "Sebelumnya",
     "next": "Berikutnya",

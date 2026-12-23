@@ -1775,6 +1775,8 @@ better-sqlite3并核ABI；此目标原位检查不能证明CI捆绑native与SG�
 
 2026-11-03补充：#1667进一步将国内聊天菜单收窄为config.ts中的六个明确候选，默认qwen3.8-max；BAILIAN_DEFAULT_MODEL不再扩展菜单或改回已移除旧型号。可用快照不等于菜单，最终仍取候选/授权/实测/可计价交集。六项均已完成真实普通回复、流式工具调用与结算验证；MiniMax文本服务已开通，应用输出上限8192已实测。DeepSeek按请求开始时的北京时间峰谷价格结算，预留采用峰值。Web固定内部Flash模型不进入可选菜单。本次用户明确只合并、不部署，旧生产状态保持。
 
+2026-12-23补充：候选增加 `qwen4-max`。公富生产空间是默认业务空间，不能按模型限制授权，`qwen4-max` 已可推理；上线时只需把该 ID 加进 BAILIAN_AUTHORIZED_MODELS_FILE 与 BAILIAN_AVAILABLE_MODELS_FILE 两份快照（先备份，其余条目与 constraints 不动，无须重启），部署后用一次真实提问核对。撤下只需从可用快照删除该 ID。
+
 ## 门控 Next 产物上线（promote-next-artifact.yml，#1648 后续）
 
 **用途**：把 `next-build-artifact.yml` 已构建、已验包的产物推上**一个**站点。服务器上

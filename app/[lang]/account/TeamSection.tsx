@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Locale, LOCALE_META } from '@/i18n-config';
 import { emailIsAccount } from '@/lib/mail-policy';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Building2, Users } from 'lucide-react';
 import { TeamDashboard, roleLabel, type TeamRole } from './TeamDashboard';
 
@@ -34,6 +35,8 @@ interface Member {
     displayName: string;
     role: TeamRole;
     joinedAt: string;
+    /** 他发出、还没被接受的邀请数；没有就缺字段 */
+    openInvites?: number;
 }
 
 interface Firm {
@@ -56,6 +59,22 @@ interface TeamState {
     /** 仅 OWNER/ADMIN 拿得到 */
     joinCode?: string;
     firm?: Firm | null;
+}
+
+/** 服务端换了邀请码时，响应里带回的新码。 */
+interface NewCodes {
+    joinCode?: string;
+    firmJoinCode?: string;
+}
+
+interface Removal {
+    kind: 'member' | 'team' | 'demote';
+    id: string;
+    name: string;
+    /** 这个人看得到律所邀请码（总部团队的 ADMIN），所以律所码也会换 */
+    knowsFirmCode?: boolean;
+    /** 他发出的未接受邀请数，会一并关闭 */
+    openInvites?: number;
 }
 
 const inputClass =
@@ -111,6 +130,9 @@ export function TeamSection({
     const [firmRenaming, setFirmRenaming] = useState(false);
     const [firmRenameValue, setFirmRenameValue] = useState('');
     const [copied, setCopied] = useState('');
+    // 会换邀请码或关闭邀请的操作（移除成员 / 移出团队 / ADMIN 降级）的弹窗：先说清后果，有新码就地给出
+    const [removal, setRemoval] = useState<Removal | null>(null);
+    const [newCodes, setNewCodes] = useState<NewCodes | null>(null);
 
     const load = useCallback(async () => {
         try {
@@ -129,7 +151,7 @@ export function TeamSection({
 
     /** 所有写操作走这里：统一置忙、错误码翻译、成功后重拉团队与看板。 */
     const run = useCallback(
-        async (path: string, init: RequestInit): Promise<boolean> => {
+        async (path: string, init: RequestInit): Promise<NewCodes | false> => {
             setBusy(true);
             setMsg('');
             try {
@@ -141,7 +163,7 @@ export function TeamSection({
                 }
                 await load();
                 setRefreshKey(k => k + 1);
-                return true;
+                return data;
             } catch {
                 setMsg(t.teamActionFailed);
                 return false;
@@ -171,6 +193,24 @@ export function TeamSection({
         [run]
     );
     const del = useCallback((path: string) => run(path, { method: 'DELETE' }), [run]);
+
+    const openRemoval = (next: Removal) => {
+        setMsg('');
+        setNewCodes(null);
+        setRemoval(next);
+    };
+    const confirmRemoval = async () => {
+        if (!removal) return;
+        const done =
+            removal.kind === 'team'
+                ? await del(`/api/account/team/firm/teams/${removal.id}`)
+                : removal.kind === 'member'
+                  ? await del(`/api/account/team/members/${removal.id}`)
+                  : await patch(`/api/account/team/members/${removal.id}`, { role: 'MEMBER' });
+        if (!done) return;
+        if (done.joinCode || done.firmJoinCode) setNewCodes(done);
+        else setRemoval(null);
+    };
 
     const copy = async (value: string, key: string) => {
         try {
@@ -320,9 +360,110 @@ export function TeamSection({
     // ── 有团队 ────────────────────────────────────────────────────────
     const members = state.members ?? [];
     const pendingInvites = state.pendingInvites ?? [];
+    const knowsFirmCode = (m: Member) => !!firm?.isHead && m.role === 'ADMIN';
+    const removalAction =
+        removal?.kind === 'member' ? t.teamRemove : removal?.kind === 'team' ? t.teamFirmRemoveTeam : t.teamSave;
 
     return (
         <>
+            <Dialog
+                open={!!removal}
+                onOpenChange={next => {
+                    if (next || busy) return;
+                    setMsg('');
+                    setRemoval(null);
+                }}
+            >
+                <DialogContent closeLabel={t.close}>
+                    {removal && (
+                        <>
+                            <DialogHeader className="pe-8 text-start sm:text-start">
+                                <DialogTitle className="text-neutral-dark-bg">
+                                    {removal.kind === 'demote'
+                                        ? t.teamColRole
+                                        : newCodes
+                                          ? t.teamRemoveDone
+                                          : removalAction}
+                                </DialogTitle>
+                            </DialogHeader>
+                            <p className="mt-4 text-sm font-bold text-neutral-dark-bg [overflow-wrap:anywhere]">
+                                {removal.name}
+                                {removal.kind === 'demote' && ` · ${t.teamRoleMember}`}
+                            </p>
+                            {newCodes ? (
+                                <div role="status">
+                                    <p className="mt-2 text-sm text-neutral-gray-dark">{t.teamRemoveDoneDesc}</p>
+                                    {[
+                                        { label: t.teamJoinCodeTitle, code: newCodes.joinCode },
+                                        { label: t.teamFirmJoinCodeTitle, code: newCodes.firmJoinCode },
+                                    ].map(
+                                        ({ label, code }) =>
+                                            code && (
+                                                <div key={code} className="mt-4">
+                                                    <p className="text-xs text-neutral-gray-medium">{label}</p>
+                                                    <div className="mt-1 flex flex-wrap items-center gap-3">
+                                                        <span
+                                                            dir="ltr"
+                                                            className="font-mono text-2xl font-bold tracking-[0.24em] text-king-forest"
+                                                        >
+                                                            {code}
+                                                        </span>
+                                                        <Button
+                                                            size="sm"
+                                                            variant="outline"
+                                                            onClick={() => copy(code, code)}
+                                                        >
+                                                            {copied === code ? t.copied : t.copy}
+                                                        </Button>
+                                                    </div>
+                                                </div>
+                                            )
+                                    )}
+                                </div>
+                            ) : (
+                                <>
+                                    {removal.kind === 'member' && (
+                                        <p className="mt-2 text-sm text-neutral-gray-dark">{t.teamRemoveCodeNote}</p>
+                                    )}
+                                    {(removal.kind === 'team' || removal.knowsFirmCode) && (
+                                        <p className="mt-2 text-sm text-neutral-gray-dark">
+                                            {t.teamFirmRemoveCodeNote}
+                                        </p>
+                                    )}
+                                    {!!removal.openInvites && (
+                                        <p className="mt-2 text-sm text-neutral-gray-dark">
+                                            {t.teamRemoveInvitesNote.replace('{n}', String(removal.openInvites))}
+                                        </p>
+                                    )}
+                                    {removal.kind !== 'demote' && (
+                                        <p className="mt-2 text-sm text-neutral-gray-dark">
+                                            {removal.kind === 'member'
+                                                ? t.teamRemoveConfirm
+                                                : t.teamFirmRemoveTeamConfirm}
+                                        </p>
+                                    )}
+                                    {msg && <p role="alert" className="mt-3 text-sm text-red-600">{msg}</p>}
+                                </>
+                            )}
+                            <DialogFooter className="mt-6 gap-2 sm:space-x-0">
+                                <Button variant="outline" disabled={busy} onClick={() => setRemoval(null)}>
+                                    {newCodes ? t.close : t.teamCancel}
+                                </Button>
+                                {!newCodes && (
+                                    <Button
+                                        variant={removal.kind === 'demote' ? 'default' : 'destructive'}
+                                        disabled={busy}
+                                        onClick={confirmRemoval}
+                                    >
+                                        {removalAction}
+                                    </Button>
+                                )}
+                            </DialogFooter>
+                        </>
+                    )}
+                </DialogContent>
+            </Dialog>
+
             <div className={cardClass}>
                 <div className="flex flex-col md:flex-row md:items-center gap-4 mb-6">
                     <div className="flex items-center gap-3 flex-1">
@@ -449,12 +590,25 @@ export function TeamSection({
                                                 <select
                                                     value={m.role}
                                                     disabled={busy}
-                                                    onChange={e =>
+                                                    onChange={e => {
+                                                        if (
+                                                            e.target.value === 'MEMBER' &&
+                                                            (knowsFirmCode(m) || m.openInvites)
+                                                        ) {
+                                                            openRemoval({
+                                                                kind: 'demote',
+                                                                id: m.accountId,
+                                                                name: m.displayName,
+                                                                knowsFirmCode: knowsFirmCode(m),
+                                                                openInvites: m.openInvites,
+                                                            });
+                                                            return;
+                                                        }
                                                         patch(
                                                             `/api/account/team/members/${m.accountId}`,
                                                             { role: e.target.value }
-                                                        )
-                                                    }
+                                                        );
+                                                    }}
                                                     className={`${inputClass} py-0`}
                                                 >
                                                     <option value="ADMIN">{t.teamRoleAdmin}</option>
@@ -487,10 +641,13 @@ export function TeamSection({
                                                     size="sm"
                                                     variant="ghost"
                                                     disabled={busy}
-                                                    onClick={() => {
-                                                        if (!window.confirm(t.teamRemoveConfirm)) return;
-                                                        del(`/api/account/team/members/${m.accountId}`);
-                                                    }}
+                                                    onClick={() => openRemoval({
+                                                        kind: 'member',
+                                                        id: m.accountId,
+                                                        name: m.displayName,
+                                                        knowsFirmCode: knowsFirmCode(m),
+                                                        openInvites: m.openInvites,
+                                                    })}
                                                     className="text-red-600 hover:text-red-700 hover:bg-red-50"
                                                 >
                                                     {t.teamRemove}
@@ -798,11 +955,7 @@ export function TeamSection({
                                                         size="sm"
                                                         variant="ghost"
                                                         disabled={busy}
-                                                        onClick={() => {
-                                                            if (!window.confirm(t.teamFirmRemoveTeamConfirm))
-                                                                return;
-                                                            del(`/api/account/team/firm/teams/${ft.id}`);
-                                                        }}
+                                                        onClick={() => openRemoval({ kind: 'team', id: ft.id, name: ft.name })}
                                                         className="text-red-600 hover:text-red-700 hover:bg-red-50"
                                                     >
                                                         {t.teamFirmRemoveTeam}
