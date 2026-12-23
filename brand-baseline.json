@@ -10,7 +10,7 @@
   "scripts/__pycache__/next-ci-artifact.cpython-315.pyc": 2,
   "scripts/fixtures/mmdb-country-fixture.ts": 1,
   "scripts/next-ci-artifact.py": 4,
-  "scripts/publish-plugin.mts": 2,
+  "scripts/publish-plugin.mts": 1,
   "scripts/sync-plugins-from-bj.sh": 2,
   "web-workbench/asset-manifest.json": 4,
   "web-workbench/scripts/asset-representations.mjs": 1,

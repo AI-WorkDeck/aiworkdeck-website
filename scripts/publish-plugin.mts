@@ -19,13 +19,15 @@ import path from 'path';
 // 打包成 CJS 跑（adm-zip 是 CJS，ESM 打包下 require 垫片会炸），所以这里用 require。
 declare const require: (m: string) => unknown;
 
-const AUTHOR = { id: 'awd-official', username: 'AI WorkDeck' };
+const { OFFICIAL_AUTHOR_ID, OFFICIAL_AUTHOR_NAME } = require('@/lib/store-plugins') as typeof import('@/lib/store-plugins');
+const AUTHOR = { id: OFFICIAL_AUTHOR_ID, username: OFFICIAL_AUTHOR_NAME };
 
 const args = process.argv.slice(2);
 const zipPath = args.find((a) => !a.startsWith('--'));
 const dryRun = args.includes('--dry-run');
 const priceArg = args.find((a) => a.startsWith('--price-cents='));
-const priceCents = priceArg ? Number(priceArg.split('=')[1]) : 0;
+// 不带价格 = 沿用上一版本的价格；改为免费要写 --price-cents=0
+const priceCents = priceArg ? Number(priceArg.split('=')[1]) : undefined;
 
 if (!zipPath) {
   console.error('用法：node publish-plugin.mjs <插件.zip> [--price-cents=N] [--dry-run]');

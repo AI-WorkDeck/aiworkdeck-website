@@ -252,6 +252,9 @@ const CASES: Record<string, Case> = {
     assert.ok(createSkill({ ...paidSkill, priceCents: 0 }, 'u1').skill);
     assert.equal(updateSkill('paid', paidSkill, 'u1').error, 'invalid_price');
   } },
+  'own plugins carry the name of the brand': { base: 'acme', site: 'cn', check: ownPlugins },
+  'own plugins with a price, without paid submissions': { base: 'acme', site: 'cn', change: (_, dir) => editPrices(dir, p => { p.cn.marketplace.paidSubmissions = false; }), check: ownPlugins },
+  'own plugins of the default brand': { base: 'aiworkdeck', site: 'cn', check: ownPlugins },
   'one order has one Stripe checkout': { base: 'acme', site: 'intl', check: oneCheckout },
   'plugins without paid submissions': { base: 'acme', site: 'cn', change: (_, dir) => editPrices(dir, p => { p.cn.marketplace.paidSubmissions = false; }), check: () => pluginPrices(false) },
   'plugins with paid submissions': { base: 'acme', site: 'cn', check: () => pluginPrices(true) },
@@ -703,6 +706,41 @@ async function repeatedOrders() {
     const ours = !!(o.terms ?? brand.isDefault) && (!o.terms || (o.terms.brand === brand.id && o.terms.site === siteConfig.id));
     assert.deepEqual([paid(), paid()], ours ? [{ ok: true, alreadyPaid: false }, { ok: true, alreadyPaid: true }] : Array(2).fill({ ok: false, reason: 'sold_elsewhere' }), `${o.kind} ${id}`);
   }
+}
+
+/** Publishes with the script of the maintainers and reads the list that the desktop app gets. */
+async function ownPlugins() {
+  const crypto = await import('node:crypto');
+  const { brand } = await import('@/lib/brand');
+  const AdmZip = createRequire(path.join(ROOT, 'package.json'))('adm-zip') as Json;
+  const key = crypto.generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }) as string;
+  // The script runs as one bundled file.
+  const built = spawnSync(path.join(ROOT, 'node_modules/.bin/esbuild'), [path.join(ROOT, 'scripts/publish-plugin.mts'), '--bundle', '--platform=node', '--format=cjs', `--tsconfig=${path.join(ROOT, 'tsconfig.json')}`, `--outfile=${path.resolve('publish.cjs')}`, '--log-level=error'], { encoding: 'utf8' });
+  assert.equal(built.status, 0, `Error: ${built.stderr}`);
+  const publish = (version: string, ...args: string[]) => {
+    const zip = new AdmZip();
+    zip.addFile('manifest.json', Buffer.from(JSON.stringify({ id: 'own', name: 'own', version, permissions: [], frontendEntry: 'web/index.html' })));
+    zip.addFile('web/index.html', Buffer.from('<!doctype html><title>x</title>'));
+    zip.writeZip('own.zip');
+    const r = spawnSync(process.execPath, ['publish.cjs', 'own.zip', ...args], { encoding: 'utf8', env: { ...process.env, BRAND_VARIANT: '', AWD_PLUGIN_SIGNING_KEY: key } });
+    assert.equal(r.status, 0, `Error: ${r.stdout}${r.stderr}`);
+    return r.stdout;
+  };
+  const listed = async () => {
+    const { GET } = await import('@/app/api/registry/plugins/route');
+    const { NextRequest } = await import('next/server');
+    const [p] = await (await GET(new NextRequest('https://www.example.org/api/registry/plugins'))).json() as Json[];
+    return [p.version, p.author, p.authorDisplayName, p.priceCents];
+  };
+  const name = brand.isDefault ? 'AI WorkDeck' : brand.names.en ?? brand.name.full;
+  assert.ok(publish('1.0.0', '--price-cents=500').includes(name));
+  assert.deepEqual(await listed(), ['1.0.0', name, name, 500]);
+  publish('1.1.0');
+  assert.deepEqual(await listed(), ['1.1.0', name, name, 500], 'an update without a price keeps the old one');
+  // Published before the brand had its own name here; AI WorkDeck's old entries stay as they are.
+  fs.writeFileSync('data/plugins.json', fs.readFileSync('data/plugins.json', 'utf8').replaceAll(`"author": "${name}"`, '"author": "AI WorkDeck old"'));
+  const old = brand.isDefault ? 'AI WorkDeck old' : name;
+  assert.deepEqual(await listed(), ['1.1.0', old, old, 500]);
 }
 
 /** The cases of verify-intl-pro.mts [4b] for another brand, at its prices: a retry never loses a payment and never asks for a second one. */

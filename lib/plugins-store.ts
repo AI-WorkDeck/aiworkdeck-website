@@ -309,8 +309,6 @@ export function submitPlugin(
   let priceCents = opts?.priceCents;
   const current = [...existing].sort((a, b) => compareSemver(a.version, b.version)).pop()?.priceCents ?? 0;
   if (priceCents === undefined && existing.length) priceCents = current;
-  // Without paid submissions a price may stay or go, but not be set or changed (as for skills).
-  if (priceCents && priceCents !== current && !siteConfig.allowPaidSubmissions) return { error: 'invalid_price' };
   let openSource = false;
   try {
     publicHttpsUrl(manifest.homepage);
@@ -318,6 +316,8 @@ export function submitPlugin(
   } catch { /* A public source link is required for unqualified community submissions. */ }
   const requiresDeveloperReview = !opts?.communitySubmission || (priceCents ?? 0) > 0 || !openSource;
   if (requiresDeveloperReview && opts?.communitySubmission && !opts.developerApproved) return { error: 'developer_approval_required' };
+  // Without paid submissions a user's price may stay or go, but not be set or changed (as for skills). The brand sells its own plugins all the same.
+  if (priceCents && priceCents !== current && !siteConfig.allowPaidSubmissions && author.id !== 'awd-official') return { error: 'invalid_price' };
 
   const backendJars = Array.isArray(manifest.backendJars) ? (manifest.backendJars as string[]) : [];
   for (const jarName of backendJars) {
