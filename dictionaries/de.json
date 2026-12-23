@@ -2780,6 +2780,8 @@
     }
   },
   "adminSites": {
+    "priorityReview": "Vorrangig prüfen",
+    "reviewOverdue": "Seit über 30 Tagen offen",
     "lastLoginAt": "Letzte Anmeldung",
     "lastLoginUnknown": "Nicht erfasst",
     "lastLoginHint": "Erfolgreiche Anmeldung auf der Website oder im Client; frühere nicht erfasste Anmeldungen sind nicht rekonstruierbar.",

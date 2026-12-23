@@ -2744,6 +2744,8 @@
     }
   },
   "adminSites": {
+    "priorityReview": "Perlu semakan keutamaan",
+    "reviewOverdue": "Lebih 30 hari",
     "lastLoginAt": "Log masuk terakhir",
     "lastLoginUnknown": "Tiada rekod",
     "lastLoginHint": "Log masuk berjaya ke laman web atau klien; log masuk terdahulu yang tidak direkodkan tidak dapat dipulihkan.",
