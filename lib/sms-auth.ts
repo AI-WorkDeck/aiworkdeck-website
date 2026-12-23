@@ -17,7 +17,6 @@
  */
 import crypto from 'crypto';
 import type { Locale } from '@/i18n-config';
-import { purgeExpiredCodes } from './expired-codes';
 import { getDb, withTransaction } from './db';
 import { assertCodeSendAllowed } from './code-send-guard';
 import { isReviewIdentity, reviewCodeAccepts } from './review-account';
@@ -269,7 +268,6 @@ export async function sendCode(scene: string, rawPhone: string, ip: string = '',
     .run(scene, phone, now, ip || null);
   // 顺手清理过期记录，避免日志表无限增长
   db.prepare('DELETE FROM sms_send_log WHERE sentAt < ?').run(now - DAY_WINDOW_MS);
-  purgeExpiredCodes(now);
 }
 
 /**

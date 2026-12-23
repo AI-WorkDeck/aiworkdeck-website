@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
- * 网关返回内容只保留到重试所需的时间（lib/gateway/idempotency.ts），过期没用的验证码行定期删除
- * （lib/expired-codes.ts），以及对更早留下的行的手动清理脚本。合成数据，不联网，必须在空目录里跑。
+ * 网关返回内容只保留到重试所需的时间（lib/gateway/idempotency.ts），以及对更早留下的行的手动清理脚本。
+ * 文字识别与联网搜索各走一遍真实入口。合成数据，不联网，必须在空目录里跑。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,7 +13,7 @@ import Database from 'better-sqlite3';
 
 assert.ok(!fs.existsSync('package.json'), 'Run in an isolated directory');
 fs.mkdirSync('data', { recursive: true });
-Object.assign(process.env, { GW_BOCHA_API_KEY: 'x', AWD_ADMIN_TOKEN: 'admin-test-token', AWD_TRANSFER_BILLING_SECRET: 'transfer-test' });
+Object.assign(process.env, { GW_BOCHA_API_KEY: 'x', GW_OCR_AK_ID: 'x', GW_OCR_AK_SECRET: 'x', AWD_ADMIN_TOKEN: 'admin-test-token', AWD_TRANSFER_BILLING_SECRET: 'transfer-test' });
 const userId = crypto.randomUUID();
 fs.writeFileSync('data/users.json', JSON.stringify([{ id: userId, username: 'retention', email: 'r@retention.test.local', displayName: 'R', passwordHash: '', createdAt: new Date().toISOString() }]));
 
@@ -40,6 +40,8 @@ const { NextRequest } = await import('next/server');
 const { getDb, withTransaction } = await import('@/lib/db');
 const { grantCredits, getBalance } = await import('@/lib/credits');
 const { generateApiKey } = await import('@/lib/api-keys');
+const { RESPONSE_KEEP_MINUTES } = await import('@/lib/gateway/idempotency');
+const { setOcrUpstream } = await import('@/lib/gateway/adapters/ocr');
 const { failedChargeReport } = await import('@/lib/gateway/failed-charges');
 const { POST: gateway } = await import('@/app/api/gateway/[service]/[op]/route');
 const { POST: reconcile } = await import('@/app/api/admin/ai/reconcile/route');
@@ -66,7 +68,7 @@ const k1 = newKey();
 const first = await search(k1);
 assert.equal(first.status, 200, JSON.stringify(first.body));
 const balance = getBalance(userId);
-later(10 * MIN);
+later(2 * MIN);
 await cron();
 const again = await search(k1);
 assert.equal(again.replay, '1');
@@ -76,7 +78,7 @@ ok('重试时间内：同一个键回放原结果，上游只调一次');
 
 // ---- 2. 过了时间：定时任务清空内容，计费信息保留 ----
 const before = row(k1);
-later(16 * MIN);
+later(4 * MIN);
 await cron();
 assert.ok(!holds(SECRET), '返回内容应已清空');
 const after = row(k1);
@@ -87,7 +89,11 @@ ok('过了时间：定时任务清空内容，计费信息、扣费流水号和�
 // ---- 3. 清空后同一个键再来：明确报错，不重扣、不重调上游 ----
 const late = await search(k1);
 assert.equal(late.status, 400);
-assert.equal(late.body.error, 'bad_request');
+assert.equal(late.body.error, 'bad_request', '旧桌面版只会原样显示这个码的文案');
+assert.equal(late.body.reason, 'result_expired');
+assert.match(late.body.message, new RegExp(`^结果已过期，请重新发起。.*保留 ${RESPONSE_KEEP_MINUTES} 分钟`));
+assert.equal(late.body.data, undefined);
+assert.equal(late.body.ok, undefined);
 for (const w of ['登录', '未授权', '请先']) assert.ok(!late.body.message.includes(w));
 assert.equal(calls, 1);
 assert.equal(getBalance(userId), balance);
@@ -104,6 +110,53 @@ await search(k3);
 assert.equal(JSON.parse(String(row(k2).responseJson)).data, undefined, '下次写入时应顺带清掉过期内容');
 assert.ok(JSON.parse(String(row(k3).responseJson)).data, '刚写入的不受影响');
 ok('没有定时任务时，下一次调用顺带清掉过期内容');
+
+const source = (f: string) => fs.readFileSync(path.join(import.meta.dirname, '..', f), 'utf8');
+assert.match(source('instrumentation.ts'), /setInterval\([\s\S]*clearExpiredResponses\([\s\S]*60_000/);
+const { default: nextConfig } = await import('@/next.config');
+const gatewayHeaders = (await nextConfig.headers!()).find(h => h.source === '/api/gateway/:path*');
+assert.deepEqual(gatewayHeaders?.headers, [{ key: 'Cache-Control', value: 'private, no-store' }]);
+ok('站点进程每分钟清一次；这组接口的回应不许任何代理缓存');
+
+// ---- 文字识别：行数最多、单行最大 ----
+let scans = 0;
+const page = JSON.stringify({ content: SECRET, blocks: Array.from({ length: 2000 }, (_, i) => ({ i, text: SECRET, points: [1, 2, 3, 4] })) });
+setOcrUpstream({ recognize: async () => { scans++; return { content: SECRET, raw: page, pages: null }; } });
+const scan = (idem: string) => call('ocr', 'recognize', { imageBase64: Buffer.from('img').toString('base64'), layout: true }, idem);
+// 别的账户拿同一个键来，取不到
+const otherId = crypto.randomUUID();
+fs.writeFileSync('data/users.json', JSON.stringify([...JSON.parse(fs.readFileSync('data/users.json', 'utf8')), { id: otherId, username: 'other', email: 'o@retention.test.local', displayName: 'O', passwordHash: '', createdAt: new Date().toISOString() }]));
+const { claim } = await import('@/lib/gateway/idempotency');
+const o1 = newKey();
+const scanned = await scan(o1);
+assert.equal(scanned.status, 200, JSON.stringify(scanned.body).slice(0, 300));
+assert.ok(scanned.body.data.raw.length > 100_000);
+const afterScan = getBalance(userId);
+assert.deepEqual(claim(otherId, o1, 'ocr', 'recognize'), { kind: 'claimed' }, '键按账户隔离');
+db.prepare('DELETE FROM gateway_request WHERE userId = ?').run(otherId);
+later(42 * MIN);
+assert.deepEqual((await scan(o1)).body, scanned.body, '重试时间内原样回放，含坐标和表格');
+const others = Array.from({ length: 60 }, newKey);
+for (const k of others) await scan(k);
+const paid = getBalance(userId);
+later(47 * MIN);
+await scan(newKey());
+const waiting = () => (db.prepare("SELECT COUNT(*) n FROM gateway_request WHERE service='ocr' AND keepUntil < ?").get(new Date().toISOString()) as { n: number }).n;
+assert.equal(waiting(), 12, '一次写入最多顺带清 50 行（含一行联网搜索），不拖慢这次调用');
+await cron();
+assert.equal(waiting(), 0, '剩下的由每小时任务清完');
+for (const k of [o1, ...others]) {
+    const r = JSON.parse(String(row(k).responseJson));
+    assert.equal(r.data, undefined);
+    assert.equal(r.billing.service, 'ocr');
+    assert.ok(row(k).spendLedgerId || r.billing.chargedCents === 0);
+}
+const scansBefore = scans, balanceBefore = getBalance(userId);
+const lateScan = await scan(o1);
+assert.deepEqual([lateScan.status, lateScan.body.reason, lateScan.body.data], [400, 'result_expired', undefined]);
+assert.deepEqual([scans, getBalance(userId)], [scansBefore, balanceBefore]);
+assert.ok(paid < afterScan);
+ok('文字识别：重试时间内原样回放，之后内容清空、计费保留；过期重试不重扣、不重调上游');
 
 // ---- 5. 上游报错却扣了费的对账表，清空后结果不变 ----
 const errorBody = JSON.stringify({ jsonrpc: '2.0', id: 1, result: { isError: true, content: [{ type: 'text', text: SECRET }] } });
@@ -124,37 +177,22 @@ ok('跨设备传输的扣费结果不含内容，两天后重试仍回放原结�
 
 // ---- 7. 更早留下的行：自动清理不碰，只由脚本处理 ----
 assert.ok(row('old-error-1').responseJson?.toString().includes(SECRET), '以前留下的不自动清');
-const migrated = Date.parse((db.prepare('SELECT appliedAt FROM schema_version ORDER BY version DESC LIMIT 1').get() as { appliedAt: string }).appliedAt);
-for (const [t, c] of [['sms_code', 'phone'], ['mail_code', 'email']]) {
-    const add = db.prepare(`INSERT INTO ${t}(scene,${c},codeHash,expiresAt) VALUES('login',?,'h',?)`);
-    add.run('13900001111-old', migrated - 1000);
-    add.run('13900001111-expired', migrated + 1000);
-    add.run('13900001111-valid', Date.now() + 5 * MIN);
-}
-const codes = (t: string, c: string) => (db.prepare(`SELECT ${c} AS v FROM ${t} ORDER BY ${c}`).all() as { v: string }[]).map(r => r.v.split('-')[1]);
 await cron();
-for (const [t, c] of [['sms_code', 'phone'], ['mail_code', 'email']]) assert.deepEqual(codes(t, c), ['old', 'valid'], t);
-ok('过期没用的验证码行由定时任务删除，有效的和更早留下的不动');
-
-db.prepare("INSERT INTO mail_code(scene,email,codeHash,expiresAt) VALUES('login','x-expired','h',?)").run(migrated + 1000);
-db.prepare("INSERT INTO sms_code(scene,phone,codeHash,expiresAt) VALUES('login','x-expired','h',?)").run(migrated + 1000);
-const { purgeExpiredCodes } = await import('@/lib/expired-codes');
-for (const f of ['lib/sms-auth.ts', 'lib/mail-auth.ts']) assert.match(fs.readFileSync(path.join(import.meta.dirname, '..', f), 'utf8'), /purgeExpiredCodes\(/, `${f} 发码时应顺带清理`);
-assert.equal(purgeExpiredCodes(), 2);
+assert.ok(row('old-error-1').responseJson?.toString().includes(SECRET));
+ok('上线前留下的行，每小时任务和顺带清理都不碰');
 
 const repo = path.join(import.meta.dirname, '..');
 const run = (...args: string[]) => {
     const r = spawnSync(path.join(repo, 'node_modules', '.bin', 'tsx'), ['--tsconfig', path.join(repo, 'tsconfig.json'), path.join(repo, 'scripts', 'clean-gateway-responses.mts'), ...args], { encoding: 'utf8' });
     return { code: r.status, out: r.stdout + r.stderr };
 };
-const state = () => JSON.stringify(['gateway_request', 'sms_code', 'mail_code', 'wallet_ledger'].map(t => db.prepare(`SELECT * FROM ${t}`).all()));
+const state = () => JSON.stringify(['gateway_request', 'wallet_ledger'].map(t => db.prepare(`SELECT * FROM ${t}`).all()));
 const untouched = state();
 let r = run();
 assert.equal(r.code, 0, r.out);
 assert.equal(state(), untouched);
 assert.match(r.out, /gateway_request\s+pkulaw\s+2026-01\s+1\b/);
-assert.match(r.out, /sms_code\s.*\b1\b/);
-for (const s of [SECRET, userId, '13900001111', 'old-error-1']) assert.ok(!r.out.includes(s), s);
+for (const s of [SECRET, userId, 'old-error-1']) assert.ok(!r.out.includes(s), s);
 assert.ok(!fs.existsSync('data/backups'));
 assert.equal(run('--aply').code, 2);
 assert.equal(state(), untouched);
@@ -168,7 +206,6 @@ const copy = new Database(`data/backups/${backup}`, { readonly: true });
 assert.ok(JSON.stringify(copy.prepare("SELECT * FROM gateway_request WHERE idempotencyKey='old-error-1'").get()).includes(SECRET));
 copy.close();
 assert.ok(!String(row('old-error-1').responseJson).includes(SECRET));
-for (const [t, c] of [['sms_code', 'phone'], ['mail_code', 'email']]) assert.deepEqual(codes(t, c), ['valid']);
 assert.equal(JSON.stringify(failedChargeReport('pkulaw')), report);
 ok('加 --apply：先备份再清；对账表的结果与清空前一致');
 const settled = state();

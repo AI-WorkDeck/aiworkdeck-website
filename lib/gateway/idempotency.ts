@@ -43,10 +43,15 @@ export type ClaimResult =
     | { kind: 'replay'; response: unknown };
 
 /**
- * 返回内容（响应里的 `data`）留多久。它只为同一次操作的重试服务：桌面端网络失败时立刻带同一个键重试一次，
- * 单次最长等 60 秒，键不落盘。计费信息（`billing`、扣费流水号）一直保留；语音转写与跨设备传输的响应没有 `data`，不受影响。
+ * 返回内容（响应里的 `data`）留多久，从完成时算。它只为同一次操作的重试服务。
+ *
+ * 依据：桌面端各版本都是网络失败时立刻带同一个键再试一次，两次各自最长等 60 秒（所有服务里最长的一档，
+ * 文字识别、法规检索），键只在内存里。所以从第一次发出起 120 秒后，已经没有客户端在等这份结果，再加 1 分钟余量。
+ * 哪个服务的客户端改成等得更久，这里要跟着改。对外文案从这个数生成，不要另写。
+ *
+ * 语音转写与跨设备传输的响应没有 `data`，不受影响：转写结果每次都现向上游取，传输只有计费信息。
  */
-export const RESPONSE_KEEP_MS = 15 * 60_000;
+export const RESPONSE_KEEP_MINUTES = 3;
 
 /** 幂等键的格式约束：足够长以避免碰撞，足够短以免被当成注入向量。 */
 const KEY_PATTERN = /^[A-Za-z0-9_-]{8,128}$/;
@@ -82,9 +87,10 @@ export function claim(
         if (existing) {
             if (existing.status === 'done') {
                 const response = existing.responseJson ? JSON.parse(existing.responseJson) : null;
-                // 已经扣过费，不能当成新请求重跑
+                // 已经扣过费，不能重跑，也不能回一份空结果。旧桌面版只原样显示 bad_request 的文案，换新错误码它们会显示成故障
                 if (response?.contentCleared) {
-                    throw new GatewayError('bad_request', '这次操作早已完成，结果已过保留时间，重新发起一次即可');
+                    throw new GatewayError('bad_request', `结果已过期，请重新发起。同一次操作的结果只保留 ${RESPONSE_KEEP_MINUTES} 分钟，这次没有再扣费`,
+                        { reason: 'result_expired' });
                 }
                 return { kind: 'replay' as const, response };
             }
@@ -116,7 +122,7 @@ export function complete(
     nowIso = new Date().toISOString()
 ): void {
     const hasContent = !!response && typeof response === 'object' && 'data' in response;
-    const keepUntil = hasContent ? new Date(Date.parse(nowIso) + RESPONSE_KEEP_MS).toISOString() : null;
+    const keepUntil = hasContent ? new Date(Date.parse(nowIso) + RESPONSE_KEEP_MINUTES * 60_000).toISOString() : null;
     withTransaction((d) => {
         d.prepare(
             `UPDATE gateway_request

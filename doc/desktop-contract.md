@@ -459,8 +459,9 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 ```
 
 重复请求（同一 `Idempotency-Key` 且上次已完成）回放原响应，并带响应头 `x-gateway-replay: 1`。
-返回内容（`data`）只保留到重试所需的时间：完成后 15 分钟起清空，`billing` 一直保留。清空后同一个键再来回
-`400 bad_request`，不重扣、不重调上游；要重做就换新键。语音转写与跨设备传输的响应没有 `data`，不受影响。
+返回内容（`data`）只保留到重试所需的时间（`lib/gateway/idempotency.ts` 的 `RESPONSE_KEEP_MINUTES`），过后清空，`billing` 一直保留。
+清空后同一个键再来回 `400 bad_request`，带 `reason: "result_expired"`，不重扣、不重调上游；要重做就换新键。
+语音转写与跨设备传输的响应没有 `data`，不受影响。
 
 失败 `{ error, message }`：
 

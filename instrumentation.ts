@@ -13,9 +13,12 @@ export async function register() {
         // 更换平台 AI Key 的收尾（远端停用、最终结算）：没做完就每分钟续做
         const { finishKeyReplacements } = await import('@/lib/openrouter-rotation');
         const { purgeSignInChanges } = await import('@/lib/sign-in-changes');
+        const { clearExpiredResponses } = await import('@/lib/gateway/idempotency');
         setInterval(() => {
             finishKeyReplacements().catch(() => {});
             try { purgeSignInChanges(); } catch { /* next minute */ }
+            // 网关返回内容过了重试时间就清，每小时的对账任务兜底
+            try { clearExpiredResponses(undefined, 200); } catch { /* next minute */ }
         }, 60_000).unref();
     }
 }

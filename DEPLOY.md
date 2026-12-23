@@ -1282,10 +1282,15 @@ OPENROUTER_CLOSED_BLOCK_POLICIES={"anthropic":"…","openai":"…","google":"…
 以及服务器上 `/usr/bin/node` 是 v20，跑碰 `better-sqlite3` 的脚本会**段错误**，
 而端点跑在 PM2 的 node 里天然没这个问题。
 
-### 9.5.2 网关返回内容与过期验证码
+### 9.5.2 网关返回内容
 
-返回内容完成 15 分钟后清空，由每次调用顺带清，`/api/admin/ai/reconcile`（每小时）兜底；过期验证码在发码时和同一任务里删。
-上线前留下的行不会自动处理，手动清一次（node v22，先部署新版本）：
+返回内容只保留到重试所需的时间（`RESPONSE_KEEP_MINUTES`），过后只留计费信息。三处触发：站点进程每分钟清一次
+（`instrumentation.ts`，不靠 cron）、每次网关调用顺带清最多 50 行、`/api/admin/ai/reconcile`（每小时）兜底。
+**cron 停了不影响**；站点进程停着的时候不清，重新启动后一分钟内补上。任务的返回里 `gateway.clearedResponses` 是本次清掉的行数。
+
+这组接口一律带 `Cache-Control: private, no-store`。nginx 里不要用 `proxy_ignore_headers Cache-Control` 覆盖它。
+
+上线前留下的行都不会自动清，只由脚本手动清（node v22，先部署新版本）。磁盘剩余空间要大于 `data/awd.db`，因为会先整库备份：
 
 ```bash
 npx tsx --tsconfig tsconfig.json scripts/clean-gateway-responses.mts           # 只列出数量

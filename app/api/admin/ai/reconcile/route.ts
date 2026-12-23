@@ -5,7 +5,6 @@ import { reconcileStalePending } from '@/lib/ai-alloc';
 import { reclaimExpiredHolds } from '@/lib/gateway/spend';
 import { clearExpiredResponses, reclaimStaleInFlight } from '@/lib/gateway/idempotency';
 import { sweepExpiredAsrObjects } from '@/lib/gateway/asr';
-import { purgeExpiredCodes } from '@/lib/expired-codes';
 import { retryPendingConsumes } from '@/lib/bqt-member';
 
 export const dynamic = 'force-dynamic';
@@ -52,9 +51,8 @@ export async function POST(request: NextRequest) {
         new Date(Date.now() - STALE_IN_FLIGHT_MS).toISOString()
     );
 
-    // 只留到重试所需时间的内容，以及过期没用的验证码
+    // 返回内容只留到重试所需的时间
     const responses = clearExpiredResponses();
-    const expiredCodes = purgeExpiredCodes();
 
     const quotas = await reconcileAllQuotas();
     // 包晴天积分发件箱补发：超时/无响应/SYSTEM_BUSY 的扣减用原单号原积分重发（挂在这条既有 cron 上）。
@@ -69,7 +67,6 @@ export async function POST(request: NextRequest) {
             deletedAudioObjects: objects.deleted,
             clearedResponses: responses.cleared,
         },
-        expiredCodes,
         at: new Date().toISOString(),
     });
 }
