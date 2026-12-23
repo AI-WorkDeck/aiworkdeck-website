@@ -143,7 +143,7 @@ if (SITE_ID === 'intl') { const r = findPricing('search', 'web')!; assert.deepEq
     const k2 = idem(), forget = () => db.prepare("UPDATE gateway_request SET status='failed', responseJson=NULL, spendLedgerId=NULL WHERE idempotencyKey=?").run(k2);
     const total = () => decString(sub(getBalance('xfer'), carry('xfer'))), start = total();
     const p1 = await call({ action: 'charge', bytes, idempotencyKey: k2, refId: 'r5' }), paid = total(); assert.notEqual(paid, start);
-    await call({ action: 'refund', ledgerId: p1.ledgerId }); assert.equal(total(), start); forget();
+    await call({ action: 'refund', ledgerId: p1.ledgerId }); assert.equal(total(), start); // nothing reset by hand: the refund itself ends the stored answer
     const p2 = await call({ action: 'charge', bytes, idempotencyKey: k2, refId: 'r5' }); assert.notEqual(p2.ledgerId, p1.ledgerId); assert.equal(total(), paid); forget();
     const p3 = await call({ action: 'charge', bytes: bytes * 2, idempotencyKey: k2, refId: 'r5' }); assert.deepEqual([p3.ledgerId, p3.exactCents, total()], [p2.ledgerId, p2.exactCents, paid], 'the answer matches the charge on record');
   }

@@ -297,6 +297,9 @@ export function refundTransfer(input: RefundTransferInput): RefundTransferResult
         }
 
         if (original.meta && JSON.parse(original.meta).reversed) return { refunded: false, ledgerId: input.spendLedgerId };
+        // 退过的扣费不再是有效结果：同一个幂等键再来要重新扣，不能回放那次成功
+        d.prepare("UPDATE gateway_request SET status = 'failed', responseJson = NULL WHERE userId = ? AND service = 'transfer' AND spendLedgerId = ?")
+            .run(input.userId, input.spendLedgerId);
         return { refunded: true, ledgerId: giveBack(d, input.userId, input.spendLedgerId, 'transfer_refund') };
     });
 
