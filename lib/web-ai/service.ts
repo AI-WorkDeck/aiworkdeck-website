@@ -9,6 +9,7 @@ import { getUserMarginMultiplier } from '@/lib/circle-firms';
 import { getSpendableBalance } from '@/lib/credits';
 import { errorBody, parseProposal, WebError, type WebInput } from './contract';
 import { getRequest, markSubmitted, rememberGeneration, markPending, releaseRequest, settleRequest, receipt, refundUnverified, RECONCILIATION_DEADLINE_MS, type WebRequestRow } from './store';
+import { requireConsent } from './consent';
 import { generationCost, ProviderRejected, streamCompletion } from './provider';
 import { siteConfig } from '@/lib/site-config';
 /** Don't provision a new desktop key just for web. Existing desktop limits must shrink before spending. */
@@ -44,6 +45,8 @@ export function responseStream(userId:string,input:WebInput,apiKey:string) {
         try {
           send('start',{requestId:input.requestId});
           try {await syncExistingQuota(userId,true);}catch{releaseRequest(userId,input.requestId,'quota_sync_failed');throw new WebError('quota_sync_failed',503);}
+          // The quota sync above can wait on the network; the consent may be withdrawn meanwhile.
+          try {requireConsent(userId);}catch(e){releaseRequest(userId,input.requestId,'consent_required');throw e;}
           markSubmitted(userId,input.requestId);
           let generationId:string|undefined;
           const result=await streamCompletion(apiKey,input,{onId:id=>{if(!generationId){generationId=id;rememberGeneration(userId,input.requestId,id);}else if(id!==generationId)throw new WebError('upstream_failed',502);},onDelta:text=>{if(input.mode==='chat')send('delta',{text});}},fetch,getRequest(userId,input.requestId)!.exchangeRate);
