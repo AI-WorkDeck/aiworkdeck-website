@@ -35,6 +35,9 @@ const englishOnly = (b: Json) => { b.features.locales = ['en-US']; };
 const marketing = (b: Json) => { b.features.marketingContent = 'default'; };
 const urlOf = (site: 'cn' | 'intl') => (site === 'cn' ? 'https://www.acmedesk.example' : 'https://www.acmedesk.test');
 
+/** The session that the pages see. */
+const cookie: { value?: string } = {};
+
 const CASES: Record<string, Case> = {
   'Traditional Chinese tagline of the default brand': { base: 'aiworkdeck', site: 'cn', check: () => taglines({ 'zh-hant': '律師的 IDE', zh: '律师的 IDE', en: 'The IDE for lawyers.' }) },
   'brand without a Traditional Chinese tagline': { base: 'acme', site: 'cn', change: (_, dir) => {
@@ -158,6 +161,100 @@ const CASES: Record<string, Case> = {
   'logo mark in the browser editor (acme)': { base: 'acme', site: 'cn', check: () => editorMark(true) },
   'logo mark in the browser editor (onesite)': { base: 'onesite', site: 'cn', check: () => editorMark(true) },
   'letter in the browser editor of the default brand': { base: 'aiworkdeck', site: 'cn', check: () => editorMark(false) },
+
+  'prices of the default brand': { base: 'aiworkdeck', site: 'cn', async check() {
+    // What AI WorkDeck sells is a file now; these are its prices from before.
+    const p = await import('@/lib/saas-pricing');
+    assert.deepEqual([p.SAAS_PRICING.proIntroMonthly, p.SAAS_PRICING.proMonthly, p.SAAS_PRICING_USD.proIntroMonthly, p.SAAS_PRICING_USD.proMonthly], ['¥9.9', '¥149', '$1.99', '$19.99']);
+    assert.deepEqual([p.SAAS_PRICE_FEN.proIntroMonthly, p.SAAS_PRICE_FEN.proMonthly, p.SAAS_PRICE_CENTS_USD.proIntroMonthly, p.SAAS_PRICE_CENTS_USD.proMonthly], [990, 14900, 199, 1999]);
+    assert.deepEqual([p.SUBSCRIPTION_LIMITS_CNY.monthlyCents, p.SUBSCRIPTION_LIMITS_CNY.weeklyCents, p.SUBSCRIPTION_LIMITS_USD.monthlyCents, p.SUBSCRIPTION_LIMITS_USD.weeklyCents], [74500, 20000, 10000, 2700]);
+    const { APPSTORE_PRODUCTS } = await import('@/lib/payments/appstore-catalog');
+    const { GOOGLEPLAY_CATALOG } = await import('@/lib/payments/googleplay-catalog');
+    const cny = { 'credits.cny.50': 5000, 'credits.cny.100': 10000, 'credits.cny.300': 30000 };
+    assert.deepEqual({ ...APPSTORE_PRODUCTS }, cny); assert.deepEqual(GOOGLEPLAY_CATALOG, { CNY: cny, USD: { 'credits.usd.10': 1000, 'credits.usd.20': 2000, 'credits.usd.50': 5000 } });
+    assert.equal((await import('@/lib/appstore-subscription')).APPSTORE_PRO_MONTHLY, 'pro.monthly.cny.149');
+    const { brand } = await import('@/lib/brand');
+    assert.deepEqual(brand.pricing.cn!.topUp!.products!.wxvp, { credits_cny_10: 1000, credits_cny_50: 5000, credits_cny_100: 10000 });
+    assert.deepEqual([brand.pricing.cn!.topUp!.amounts, brand.pricing.intl!.topUp!.amounts], [[5000, 10000, 30000], [1000, 2000, 5000]]);
+    assert.deepEqual([brand.pricing.cn!.marketplace, brand.pricing.intl!.marketplace], [{ authorPercent: 70, paidSubmissions: true }, { authorPercent: 70, paidSubmissions: false }]);
+    process.chdir(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-prices-')));
+    assert.deepEqual((await import('@/lib/products')).listFeatureProducts().map(f => f.priceCents), [1990, 1990]);
+    const { computeSplit } = await import('@/lib/purchases');
+    for (let cents = 0; cents <= 199900; cents += 1) assert.equal(computeSplit(cents, true).creatorShareCents, Math.floor((cents * 7) / 10));
+  } },
+  'own prices, mainland site': { base: 'acme', site: 'cn', check: () => ownPrices({ price: '¥', plan: ['顶点专业包', 'Acme Plus'] }) },
+  'own prices, international site': { base: 'acme', site: 'intl', check: () => ownPrices({ price: '$', plan: ['顶点专业包', 'Acme Plus'] }) },
+  'nothing for sale': { base: 'onesite', site: 'cn', check: nothingForSale },
+  'top-up only': { base: 'onesite', site: 'cn', change: (_, dir) => fs.writeFileSync(path.join(dir, 'pricing.json'), JSON.stringify({ cn: { topUp: { amounts: [3000] } } })), async check() {
+    const html = await render('pricing', 'zh');
+    assert.match(html, /¥100\.00 = 100 Credits/); assert.doesNotMatch(html, /Pro(?![a-z])|undefined|剪贴板与暂存区可单独解锁/);
+    const account = await render('account', 'zh', await signedIn());
+    assert.match(account, />充值</); assert.doesNotMatch(account, /id="subscription"/);
+  } },
+  'our own sections are off': { base: 'onesite', site: 'cn', async check() {
+    const { middleware } = await import('@/middleware');
+    const { NextRequest } = await import('next/server');
+    const status = (p: string) => { const r = middleware(new NextRequest(`https://www.solodesk.example${p}`)); return r?.headers.get('x-middleware-rewrite') ? 404 : r?.status; };
+    for (const p of ['/quiz', '/membership', '/community', '/community/chat', '/community/new', '/community/post/1', '/pricing', '/pricing/pro/success']) assert.equal(status(`/zh${p}`), 404, p);
+    for (const p of ['/api/quiz/save', '/api/community/posts', '/api/community/chat', '/api/community/chat/stream']) assert.equal(status(p), 404, p);
+    process.chdir(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-sections-')));
+    assert.doesNotMatch(JSON.stringify((await import('@/app/sitemap')).default()), /quiz|membership|community|pricing/);
+    const { brand } = await import('@/lib/brand');
+    const { pickLocale } = await import('@/i18n-config');
+    for (const lang of ['zh', 'en'] as const) {
+      const html = `${await header(lang)}${await footer(lang)}`;
+      assert.doesNotMatch(html, /\/(quiz|membership|community|pricing)\b|法人格|会员等级|聊天室|社区版|Community Edition/);
+      assert.ok(html.includes(`© ${new Date().getFullYear()} ${pickLocale(brand.company.legalName, lang)}`) && !/贡献者|contributors/i.test(html.slice(html.indexOf('©'))), 'the copyright names the company only');
+      none(await render('start', lang), /社区版|Community Edition/, `${lang}: download page`);
+      assert.ok((await render('about', lang)).includes('Based on AI WorkDeck.'), 'the line about the original project');
+      assert.ok(html.includes(lang === 'zh' ? '单站版' : 'One-site Edition'), 'the edition stands in the footer');
+    }
+  } },
+  'our own sections switched on': { base: 'onesite', site: 'cn', change: b => { Object.assign(b.features, { quiz: true, membershipTiers: true, chatRoom: true, community: true }); }, async check() {
+    const { isOffered } = await import('@/lib/features');
+    for (const p of ['/quiz', '/membership', '/community', '/community/chat', '/community/post/1']) assert.ok(isOffered(p), p);
+    assert.match(await footer('zh'), /\/zh\/quiz/);
+    assert.match(await render('community', 'zh'), /\/zh\/community\/chat/);
+  } },
+  'community without the chat room': { base: 'onesite', site: 'cn', change: b => { b.features.community = true; }, async check() {
+    const { isOffered } = await import('@/lib/features');
+    assert.ok(isOffered('/community')); assert.ok(!isOffered('/community/chat'));
+    assert.doesNotMatch(await render('community', 'zh'), /\/community\/chat/);
+  } },
+  'texts of the international site go abroad': { base: 'acme', site: 'intl', change: b => { b.sites.intl.legal.crossBorderConsent = true; }, check: () => asksCrossBorder(true) },
+  'the international site does not ask': { base: 'acme', site: 'intl', check: () => asksCrossBorder(false) },
+  'the mainland site uses Bailian': { base: 'onesite', site: 'cn', change: b => { b.sites.cn.legal.crossBorderConsent = true; }, check: () => asksCrossBorder(false) },
+  'the default brand asks on its international site too': { base: 'aiworkdeck', site: 'intl', check: () => asksCrossBorder(true) },
+  'logo of a language': { base: 'acme', site: 'cn', async check() {
+    const { GET } = await import('@/app/brand/logo/[file]/route');
+    const get = async (file: string) => { const r = await GET(new Request('https://x.example'), { params: Promise.resolve({ file }) }); return r.ok ? Buffer.from(await r.arrayBuffer()) : null; };
+    const own = fs.readFileSync(path.join(process.env.AWD_BRAND_DIR!, 'logo/lockup-en.png'));
+    assert.ok((await get('en.png'))!.equals(own)); assert.equal(await get('zh.png'), null); assert.equal(await get('../logo.png'), null);
+    for (const part of [header, footer]) {
+      assert.match(await part('en'), /src="\/brand\/logo\/en\.png"/); assert.match(await part('zh'), /src="\/brand\/logo\.png"/);
+    }
+  } },
+  'every setting is in the guide': { base: 'aiworkdeck', site: 'cn', check() {
+    const guide = fs.readFileSync(path.join(ROOT, 'docs/self-hosting.md'), 'utf8');
+    const names = new Set<string>();
+    const read = (file: string) => { for (const [, a, b] of fs.readFileSync(file, 'utf8').matchAll(/\benv(?:\.|\[')([A-Z][A-Z0-9_]{4,})|'((?:AWD|GW|WXPAY|WXVP|WX|PRO|MOBILE|AUTH|APPSTORE|GOOGLEPLAY|STRIPE|OPENROUTER|BAILIAN|DASHSCOPE)_[A-Z0-9_]{4,})'/g)) names.add(a ?? b); };
+    for (const dir of ['app', 'lib', 'components']) for (const f of fs.readdirSync(path.join(ROOT, dir), { recursive: true }) as string[]) if (/\.tsx?$/.test(f)) read(path.join(ROOT, dir, f));
+    for (const f of ['middleware.ts', 'i18n-config.ts']) read(path.join(ROOT, f));
+    // Set by Node and Next, or a name inside a text for plugin authors.
+    for (const f of ['NODE_ENV', 'NEXT_PHASE', 'NEXT_RUNTIME', 'NEXT_PUBLIC_X', 'AWD_PLUGIN_TOKEN', 'AWD_PLUGIN_SESSION_COOKIE', 'AWD_SESSION_ID']) names.delete(f);
+    assert.ok(names.size > 120);
+    assert.deepEqual([...names].filter(n => !guide.includes(`\`${n}\``)), []);
+    assert.doesNotMatch(guide, /DEPLOY\.md[^.]*(describes|section)/);
+  } },
+  'lights behind the first screen': { base: 'onesite', site: 'cn', async check() {
+    const own = fs.readFileSync(path.join(ROOT, 'app/brand.generated.css'), 'utf8');
+    for (const file of ['app/glass-home.css', 'app/glass-site.css']) {
+      const css = fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\/\*[^]*?\*\//g, '');
+      for (const [, name] of css.matchAll(/var\((--glow-\d+)\)/g)) assert.ok(own.includes(`${name}: `), `${name} of ${file} is the brand's`);
+      // White, black and grey light and shade are the same for every brand.
+      for (const [rule, r, g, b] of css.matchAll(/radial-gradient\([^;]*?rgba\((\d+), (\d+), (\d+)/g)) assert.ok(Math.max(+r, +g, +b) - Math.min(+r, +g, +b) <= 8, `${file}: a colour of ours in ${rule.slice(-60)}`);
+    }
+  } },
 
   'browser editor': { base: 'onesite', site: 'cn', async check() {
     const { WEB_EDITOR } = await import('@/lib/features');
@@ -331,8 +428,118 @@ async function editorMark(picture: boolean) {
   assert.ok(data.every((v, i) => Math.abs(v - expected[i]) <= 2), 'the picture is the mark of the brand');
 }
 
+/** The text has nothing of this; says where it stands if it does. */
+function none(text: string, what: RegExp, where: string) {
+  const found = [...text.matchAll(new RegExp(what.source, 'g'))].map(m => text.slice(Math.max(0, m.index - 50), m.index + 50));
+  if (found.length) throw new Error(`${where}: ${found.slice(0, 5).join(' | ')}`);
+}
+
+/** A page as the server makes it, on empty data. */
+async function render(page: string, lang: Locale, user?: string) {
+  const { prerender } = await import('react-dom/static');
+  if (!process.cwd().startsWith(fs.realpathSync(os.tmpdir()))) process.chdir(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-page-')));
+  cookie.value = user;
+  globalThis.fetch = (async () => new Response('', { status: 404 })) as typeof fetch;
+  const { default: Page } = await import(path.join(ROOT, 'app/[lang]', page, 'page.tsx'));
+  const { prelude } = await prerender(await Page({ params: Promise.resolve({ lang }), searchParams: Promise.resolve({}) }));
+  return (await new Response(prelude).text()).replace(/<!-- -->/g, '').replace(/&#x27;/g, "'");
+}
+
+/** The session of a new account in an empty data folder. */
+async function signedIn() {
+  process.chdir(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-account-'))); fs.mkdirSync('data');
+  process.env.AWD_KEY_ENCRYPTION_SECRET = 'offline-secret'; process.env.GW_SIGNUP_GRANT_CENTS = '0';
+  fs.writeFileSync('data/users.json', JSON.stringify([{ id: 'u1', username: 'u1', displayName: 'u1', email: 'u1@example.org', phone: '13900000000', passwordHash: 'x:y', createdAt: '2026-01-01' }]));
+  return (await import('@/lib/sessions')).createSession('u1').token;
+}
+
+async function order(user: string, body: object) {
+  const { NextRequest } = await import('next/server');
+  const { POST } = await import('@/app/api/payment/create/route');
+  cookie.value = user;
+  const res = await POST(new NextRequest('https://www.example.org/api/payment/create', { method: 'POST', body: JSON.stringify(body) }));
+  return { status: res.status, ...(await res.json()) as Json };
+}
+
+/** Every price, share and plan name on the pages is the brand's; an order with another amount is refused. */
+async function ownPrices({ price, plan }: { price: string; plan: [string, string] }) {
+  const { i18n, pickLocale } = await import('@/i18n-config');
+  const { getDictionary } = await import('@/get-dictionary');
+  const { SITE_PRICING, priceLabel } = await import('@/lib/saas-pricing');
+  const { brandCopy } = await import('@/lib/brand-copy');
+  const pro = SITE_PRICING.pro!;
+  assert.deepEqual([pro.name.zh, pro.name.en], plan);
+  const user = await signedIn();
+  for (const lang of i18n.locales) {
+    const dict = await getDictionary(lang) as Json;
+    const name = pickLocale(pro.name, lang);
+    const texts = JSON.stringify({ ...dict, updatesPage: null });
+    none(texts, /(?<![A-Za-z])Pro(?![A-Za-z])/, `${lang}: the plan has the brand's name`);
+    const html = await render('pricing', lang, user) + await render('account', lang, user) + await render('marketplace/plugins', lang, user) + await render('start', lang, user);
+    const text = html.replace(/<(script|style)\b[^]*?<\/\1>/g, '').replace(/<[^>]*>/g, ' ');
+    assert.ok(text.includes(name), `${lang}: names the plan`);
+    assert.ok(text.includes(priceLabel(price, pro.monthly)), `${lang}: ${priceLabel(price, pro.monthly)}`);
+    if (pro.intro) assert.ok(text.includes(priceLabel(price, pro.intro)), `${lang}: ${priceLabel(price, pro.intro)}`);
+    assert.ok(text.includes(brandCopy(lang).edition), `${lang}: the edition`);
+    none(text, /[¥$](?:9\.90?|149|1490|1\.99|19\.99|19\.90)(?!\d)|745|社区版|社群版|Community Edition|undefined|NaN|\{\w+\}/, lang);
+    if (SITE_PRICING.marketplace?.paidSubmissions) assert.ok(text.includes(String(SITE_PRICING.marketplace.authorPercent)) && !/(?<!\d)70 ?%|%70/.test(text), `${lang}: the author's share`);
+    if (!pro.intro) assert.ok(!html.includes('line-through'), `${lang}: no struck price without an intro price`);
+  }
+  if (SITE_PRICING.marketplace) assert.equal((await import('@/lib/purchases')).computeSplit(999, true).creatorShareCents, Math.floor(999 * SITE_PRICING.marketplace.authorPercent / 100));
+
+  const sku = pro.intro ? 'pro_monthly_intro' : 'pro_monthly';
+  const amount = pro.intro ?? pro.monthly;
+  // 503: everything is right, but no payment account is set up in this test.
+  assert.equal((await order(user, { kind: 'subscription', skuId: sku, amount, lang: 'en' })).status, 503);
+  assert.equal((await order(user, { kind: 'subscription', skuId: 'pro_monthly', amount: pro.monthly, lang: 'en' })).status, 503);
+  for (const wrong of [990, 14900, 199, 1999]) assert.equal((await order(user, { kind: 'subscription', skuId: 'pro_monthly', amount: wrong, lang: 'en' })).status, 400);
+  if (!pro.intro) assert.equal((await order(user, { kind: 'subscription', skuId: 'pro_monthly_intro', amount: 199, lang: 'en' })).status, 400);
+  assert.equal((await order(user, { kind: 'recharge', amount: 1500, lang: 'en' })).status, 503);
+  const { PRO_PRODUCTS } = await import('@/lib/pro-products');
+  assert.ok(PRO_PRODUCTS.every(p => p.name.includes(plan[0]) && p.nameEn.includes(plan[1])), 'the order names the plan');
+}
+
+/** Without pricing.json there is nothing to buy: not on a page, not in an answer of the server. */
+async function nothingForSale() {
+  const { i18n } = await import('@/i18n-config');
+  const user = await signedIn();
+  for (const lang of i18n.locales) {
+    const html = await render('account', lang, user) + await render('marketplace/plugins', lang, user) + await render('marketplace', lang, user) + await render('skills/submit', lang, user) + await render('plugins/submit', lang, user);
+    none(html, /id="subscription"|\/pricing|[¥$]\d*[1-9]|(?<![A-Za-z])Pro(?![A-Za-z])|70 ?%|%70|#marketplace/, lang);
+    const { getDictionary } = await import('@/get-dictionary');
+    const t = (await getDictionary(lang) as Json).accountPage;
+    assert.ok(html.includes(t.walletTitle), `${lang}: the balance stays`);
+    for (const word of [t.recharge, t.purchasesTitle, t.developerCenterDesc]) assert.ok(!html.includes(`>${word}<`), `${lang}: ${word}`);
+  }
+  for (const body of [{ kind: 'recharge', amount: 5000 }, { kind: 'subscription', skuId: 'pro_monthly', amount: 14900 }, { kind: 'subscription', skuId: 'pro_monthly_intro', amount: 990 },
+    { kind: 'purchase', skuId: 'feature:clipboard.unlimited', amount: 1990 }, { kind: 'subscription', skuId: 'plugin_sub:aifirm-partner:monthly', amount: 19900 }]) {
+    const res = await order(user, { ...body, lang: 'en' });
+    assert.ok([400, 403].includes(res.status), `${JSON.stringify(body)}: ${res.status}`);
+  }
+  const { getDb } = await import('@/lib/db');
+  assert.equal((getDb().prepare('SELECT COUNT(*) AS n FROM orders').get() as Json).n, 0);
+  const { createSkill } = await import('@/lib/skills-store');
+  assert.equal(createSkill({ id: 'paid', name: 'paid', description: 'paid skill', triggers: ['paid'], allowedTools: [], output: 'text', prompt: 'x'.repeat(200), priceCents: 100 } as Json, 'u1').error, 'invalid_price');
+  assert.equal((await import('@/lib/mobile-pro')).mobileProQuote(getDb(), 'u1', { MOBILE_WXPAY_PRO_ENABLED: 'true' }).available, false);
+}
+
+async function asksCrossBorder(asks: boolean) {
+  const { getDictionary } = await import('@/get-dictionary');
+  const { siteConfig } = await import('@/lib/site-config');
+  const html = await render('skills/submit', siteConfig.defaultLocale, await signedIn());
+  const { consent } = (await getDictionary(siteConfig.defaultLocale) as Json).submitPage.aiAssist;
+  assert.equal(html.includes(consent), asks);
+}
+
+async function footer(lang: Locale) {
+  const { renderToStaticMarkup } = await react();
+  const { getDictionary } = await import('@/get-dictionary');
+  const { Footer } = await import('@/components/layout/Footer');
+  return renderToStaticMarkup(await Footer({ lang, dict: await getDictionary(lang) }));
+}
+
 /** The words next to the logo in the header, or null. */
-const besideLogo = (html: string) => /<img src="\/brand\/logo\.png"[^>]*><\/a><span [^>]*>([^<]*)<\/span>/.exec(html)?.[1] ?? null;
+const besideLogo = (html: string) => /<img src="\/brand\/logo(?:\/en)?\.png"[^>]*><\/a><span [^>]*>([^<]*)<\/span>/.exec(html)?.[1] ?? null;
 
 async function header(lang: Locale) {
   const { renderToStaticMarkup, createElement } = await react();
@@ -370,7 +577,7 @@ if (inner) {
   stub('server-only', {});
   createRequire(import.meta.url).extensions['.css'] = (m: Json) => { m.exports = {}; };
   const router = { push() {}, replace() {}, refresh() {}, prefetch() {}, back() {}, forward() {} };
-  stub('next/headers', { headers: async () => new Headers(), cookies: async () => ({ get: () => undefined }) });
+  stub('next/headers', { headers: async () => new Headers(), cookies: async () => ({ get: (name: string) => (cookie.value && name === 'awd_session' ? { value: cookie.value } : undefined) }) });
   stub('next/navigation', { useRouter: () => router, usePathname: () => '/zh', useSelectedLayoutSegment: () => null, useSearchParams: () => new URLSearchParams(), useParams: () => ({}), notFound() { throw new Error('notFound'); }, redirect(to: string) { throw new Error(`redirect ${to}`); } });
   await CASES[inner].check!();
   process.exit(0);
@@ -393,6 +600,9 @@ try {
     const run = (cmd: string, args: string[], e = extra) => { const r = spawnSync(cmd, args, { cwd: ROOT, env: e, encoding: 'utf8' }); return { ok: r.status === 0, text: r.stdout + r.stderr }; };
     const fail = (text: string) => { failed.push(name); console.error(`FAIL  ${name}\n${text.split('\n').filter(l => /Error|error|expected|actual|FAIL|^[+-] /.test(l)).slice(0, 14).join('\n').slice(0, 2400)}`); };
     const valid = run(process.execPath, [path.join(KIT, 'tools/validate.mjs'), '--release', dir]);
+    // The pictures of the test brand onesite are the kit's placeholders.
+    const problems = valid.text.split('\n').filter(l => l.startsWith('FAIL') && !l.includes('is still the placeholder picture'));
+    valid.ok ||= !problems.length;
     if (!c.draft && valid.ok === !!c.refused) { fail(`Error: the validator ${valid.ok ? 'accepts' : 'refuses'} this brand\n${valid.text}`); continue; }
     const made = run(process.execPath, ['scripts/brand.mjs']);
     if (c.refused) {

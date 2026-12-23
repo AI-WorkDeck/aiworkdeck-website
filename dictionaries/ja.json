@@ -724,7 +724,7 @@
     "webDocLink": "SDKクイックスタート",
     "filePick": "クリックしてプラグインパッケージ(.zip)を選択",
     "priceLabel": "価格(CNY)",
-    "priceHint": "0 = 無料。空欄のままにすると前バージョンの価格が維持されます。最高 CNY 1999。有料の項目が売れると、売上金額の70%をCredits（出金不可）として受け取ります。{terms}",
+    "priceHint": "0 = 無料。空欄のままにすると前バージョンの価格が維持されます。最高 CNY 1999。有料の項目が売れると、売上金額の[[share.author]]%をCredits（出金不可）として受け取ります。{terms}",
     "priceInvalid": "価格は0(無料)または0.01~1999 CNYの範囲で指定してください",
     "priceUnavailable": "このサイトでは有料の投稿をまだ受け付けていません。{terms}",
     "termsLink": "利用規約第6条をご覧ください。",
@@ -832,7 +832,7 @@
       "outputPlaceholder": "例: 総合評価、リスク一覧（引用 / リスク / 提案文言）、追加の推奨事項を含むレビューメモ。",
       "price": "価格(CNY)",
       "pricePlaceholder": "0",
-      "priceHint": "0 = 無料。最高 CNY 1999。有料の項目が売れると、売上金額の70%をCredits（出金不可）として受け取ります。{terms}",
+      "priceHint": "0 = 無料。最高 CNY 1999。有料の項目が売れると、売上金額の[[share.author]]%をCredits（出金不可）として受け取ります。{terms}",
       "priceUnavailable": "このサイトでは有料の投稿をまだ受け付けていません。{terms}",
       "termsLink": "利用規約第6条をご覧ください。"
     },
@@ -1207,7 +1207,7 @@
       "feature": "機能解除"
     },
     "earningsTitle": "クリエイター収益",
-    "earningsHint": "有料の項目が売れると、売上金額の70%をCredits（出金不可）として受け取ります。{terms}",
+    "earningsHint": "有料の項目が売れると、売上金額の[[share.author]]%をCredits（出金不可）として受け取ります。{terms}",
     "earningsHintIntl": "このサイトでは有料の投稿をまだ受け付けていません。{terms}",
     "termsLink": "利用規約第6条をご覧ください。",
     "earningsTotal": "合計",
@@ -1498,7 +1498,7 @@
       "fetchedAt": "{time} 更新"
     },
     "rechargeProTip": "ヒント：Personal Pro は今だけ初月 {intro}（通常 {monthly}/月）で、30日 {monthlyCredits} Credits と 3GB クラウドが付きます。",
-    "rechargeProTipCta": "¥9.9 で Personal Pro を開始 →",
+    "rechargeProTipCta": "[[price.intro]] で Personal Pro を開始 →",
     "dangerFactOneSite": "購入済みのSkill、プラグイン、機能は復元できません。"
   },
   "purchase": {
@@ -2106,7 +2106,7 @@
   "pricingPage": {
     "eyebrow": "料金",
     "title": "料金",
-    "metaDescription": "従量課金、月額CNY 149のPersonal Pro、または専用デプロイメントからお選びいただけます。Proプランには定期的なクレジット付与、無制限のクリップボードとステージング、3GBの永続クラウドストレージが含まれます。",
+    "metaDescription": "従量課金、月額CNY [[price.standard]]のPersonal Pro、または専用デプロイメントからお選びいただけます。Proプランには定期的なクレジット付与、無制限のクリップボードとステージング、3GBの永続クラウドストレージが含まれます。",
     "heroTitle": "コミュニティ版は無料。個人向け Pro は月額 {price}。",
     "heroSubtitle": "デスクトップ版はオープンソースで無料、ファイルは手元のパソコンに保存されます。Pro では期間ごとの Credits、3GB のクラウド容量、無制限のクリップボードが加わります。1回の購入で30日間、自動更新はありません。",
     "why": {
@@ -2293,7 +2293,7 @@
     "marketplaceAuthor": {
       "titleIntl": "マーケットプレイスでスキルとプラグインを公開",
       "title": "マーケットプレイスでスキル / プラグインを販売",
-      "body": "法務・ドキュメント業務向けの有料ワークフローを販売できます。有料の項目が売れると、売上金額の70%をCredits（出金不可）として受け取ります。{terms}",
+      "body": "法務・ドキュメント業務向けの有料ワークフローを販売できます。有料の項目が売れると、売上金額の[[share.author]]%をCredits（出金不可）として受け取ります。{terms}",
       "bodyIntl": "このサイトでは有料の投稿をまだ受け付けていません。{terms}",
       "termsLink": "利用規約第6条をご覧ください。",
       "ctaTerms": "マーケットプレイス規約",

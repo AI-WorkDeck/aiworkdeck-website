@@ -6,14 +6,15 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { JWSTransactionDecodedPayload, JWSRenewalInfoDecodedPayload } from '@apple/app-store-server-library';
+import { brand } from '@/lib/brand';
 
-const PRODUCT = 'pro.monthly.cny.149';
+const PRODUCT = brand.pricing.cn?.pro?.products?.appstore ?? '';
 export class SandboxSubscriptionRejected extends Error {
   constructor(public readonly code: string) { super(code); }
 }
 const reject = (code: string): never => { throw new SandboxSubscriptionRejected(code); };
 export function sandboxAllowed(userId: string): boolean {
-  return !!userId && !userId.startsWith('deleted:') &&
+  return !!PRODUCT && !!userId && !userId.startsWith('deleted:') &&
     (process.env.APPSTORE_SANDBOX_ACCOUNT_IDS || '').split(',').map(s => s.trim()).filter(Boolean).includes(userId);
 }
 function allowed(userId: string) { if (!sandboxAllowed(userId)) reject('sandbox_account_not_allowed'); }

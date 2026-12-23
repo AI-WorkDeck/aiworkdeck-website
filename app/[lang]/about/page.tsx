@@ -6,7 +6,7 @@ import { companyAboutCopy, CN_REGISTRY_URL, formatIncorporationDate } from '@/co
 import { getDictionary } from '@/get-dictionary';
 import { PageHero } from '@/components/layout/PageHero';
 import { pageAlternates } from '@/lib/page-metadata';
-import { brandName } from '@/lib/brand';
+import { brand, brandName } from '@/lib/brand';
 
 /** Company registration details shared by all service regions and domain aliases. */
 export async function generateMetadata({
@@ -62,8 +62,7 @@ export default async function AboutPage({
     const postalAddress = {
         '@type': 'PostalAddress',
         streetAddress: entity.registeredAddress.en,
-        addressLocality: 'Beijing',
-        addressCountry: 'CN',
+        ...(brand.isDefault ? { addressLocality: 'Beijing', addressCountry: 'CN' } : {}),
     };
 
     // 机器可读的同一组事实：核验方的自动化流程读 schema.org 比读版面可靠
@@ -145,6 +144,8 @@ export default async function AboutPage({
                         </p>
                     </div>
                 </section>
+
+                {brand.upstreamNotice && <p className="mt-14 text-[13px] leading-relaxed text-neutral-gray-medium" lang="en">{brand.upstreamNotice}</p>}
             </div>
         </div>
     );

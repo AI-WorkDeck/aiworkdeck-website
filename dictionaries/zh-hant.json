@@ -74,7 +74,7 @@
     "developerCenterTitle": "外掛與 Skill 開發者中心",
     "devicesGuide": "在桌面端或 Office 外掛登入後會自動出現在這裡。吊銷即斷開該裝置，需要重新登入。手機 App 的登入也顯示為 Office 外掛。",
     "devicesTitle": "已連接的裝置",
-    "earningsHint": "付費條目成交後，你按成交金額的 70% 獲得 Credits（不可提現）。{terms}",
+    "earningsHint": "付費條目成交後，你按成交金額的 [[share.author]]% 獲得 Credits（不可提現）。{terms}",
     "earningsHintIntl": "本站尚未開放付費投稿。{terms}",
     "termsLink": "詳見服務條款第六條。",
     "earningsPending": "待結算",
@@ -383,7 +383,7 @@
       "fetchedAt": "更新於 {time}"
     },
     "rechargeProTip": "小提示：目前個人 Pro 首月僅 {intro}（原價 {monthly}/月），即享每 30 天 {monthlyCredits} Credits、3GB 雲空間及不限量剪貼簿，比單純儲值更划算。",
-    "rechargeProTipCta": "改為 ¥9.9 開通個人 Pro →",
+    "rechargeProTipCta": "改為 [[price.intro]] 開通個人 Pro →",
     "dangerFactOneSite": "已購的 Skill、外掛與功能無法再取回。"
   },
   "articlesPage": {
@@ -1484,7 +1484,7 @@
     "okMsg": "已收到 {id} v{version}，進入人工審核佇列。",
     "pageLead": "外掛與資源包都含可執行載荷：逐版本人工審核，通過後由平台簽章分發。",
     "pageTitle": "提交外掛與資源包",
-    "priceHint": "0 為免費，留空沿用上一版本的價格，最高 1999 元。付費條目成交後，你按成交金額的 70% 獲得 Credits（不可提現）。{terms}",
+    "priceHint": "0 為免費，留空沿用上一版本的價格，最高 1999 元。付費條目成交後，你按成交金額的 [[share.author]]% 獲得 Credits（不可提現）。{terms}",
     "priceInvalid": "價格需為 0（免費）或 0.01 到 1999 元",
     "priceLabel": "價格（元）",
     "priceUnavailable": "本站尚未開放付費投稿。{terms}",
@@ -1584,14 +1584,14 @@
     "heroTitle": "社群版免費，個人 Pro {price} / 月。",
     "marketplaceAuthor": {
       "titleIntl": "在外掛市集發佈技能與外掛",
-      "body": "為律師與文書情境上架付費工作流程。付費條目成交後，你按成交金額的 70% 獲得 Credits（不可提現）。{terms}",
+      "body": "為律師與文書情境上架付費工作流程。付費條目成交後，你按成交金額的 [[share.author]]% 獲得 Credits（不可提現）。{terms}",
       "bodyIntl": "本站尚未開放付費投稿。{terms}",
       "termsLink": "詳見服務條款第六條。",
       "ctaSubmit": "投稿與上架指南",
       "ctaTerms": "瞭解市集條款",
       "title": "在市集出售技能 / 外掛"
     },
-    "metaDescription": "按需充值、個人 Pro 149 元/月、獨立部署。Pro 含週期 Credits、不限量剪貼板與暫存區、3GB 持久雲空間。",
+    "metaDescription": "按需充值、個人 Pro [[price.standard]] 元/月、獨立部署。Pro 含週期 Credits、不限量剪貼板與暫存區、3GB 持久雲空間。",
     "openSource": {
       "agplCan": "研究、個人使用、按 AGPL-3.0 義務自託管與再分發（含相應源程式碼披露義務）。",
       "agplCanLabel": "可以：",
@@ -1649,7 +1649,7 @@
       "price": "{monthly} / 月",
       "title": "個人 Pro",
       "trial": "一次購買，享用 30 天；不自動扣款。",
-      "introBadge": "首 3 月 ¥9.9 / 月",
+      "introBadge": "首 3 月 [[price.intro]] / 月",
       "introNote": "前 {months} 個月僅 {intro}/月（第 4 個月起恢復 {standard}/月，一次性購買不自動扣款）",
       "ctaIntro": "立即 {price} 開通 Pro"
     },
@@ -2223,7 +2223,7 @@
       "output": "成果長什麼樣（選填）",
       "outputPlaceholder": "如：輸出《審查意見》，分總體評價、風險清單（原文 / 風險 / 修改建議）、補充建議三部分。",
       "price": "價格（元）",
-      "priceHint": "0 為免費，最高 1999 元。付費條目成交後，你按成交金額的 70% 獲得 Credits（不可提現）。{terms}",
+      "priceHint": "0 為免費，最高 1999 元。付費條目成交後，你按成交金額的 [[share.author]]% 獲得 Credits（不可提現）。{terms}",
       "pricePlaceholder": "0",
       "priceUnavailable": "本站尚未開放付費投稿。{terms}",
       "termsLink": "詳見服務條款第六條。",

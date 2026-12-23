@@ -33,19 +33,130 @@ Two sites (`cn` and `intl`) are two builds in two copies of the repo, each with 
 
 ## Settings
 
-Put them into `.env.local` in the repo folder. Git ignores this file; it holds your secrets. Lines that start with
-`NEXT_PUBLIC_` are read while building, the others when the server starts.
+Put them into `.env.local` in the repo folder, one `NAME=value` per line. Git ignores this file; it holds your secrets.
+If you set the server up with `awd-host.sh`, that script writes the file from `host.env`; put further lines into
+`/etc/aiworkdeck/website-extra.env`. Settings that start with `NEXT_PUBLIC_` are read while building, so build again after
+a change; for the others a restart is enough.
 
-| Setting | For |
+This table is complete. `DEPLOY.md` is the log of our own servers; you do not need it.
+
+### Every site
+
+| Setting | Needed? | Without it | How to get it |
+|---|---|---|---|
+| `NEXT_PUBLIC_AWD_SITE` | required | the build makes the `cn` site | `cn` or `intl` |
+| `AWD_ADMIN_TOKEN` | required | `/zh/admin` is closed | `openssl rand -hex 24`; at least 16 characters |
+| `AWD_KEY_ENCRYPTION_SECRET` | required | no AI and no stored keys | `openssl rand -hex 32`; never change it later, and keep a copy |
+| `GW_SIGNUP_GRANT_CENTS` | **decide** | **every new account gets 1990, that is ¥19.90 (`cn`) or $19.90 (`intl`), and you pay the AI provider for it** | your choice, in fen or US cents; `0` gives nothing |
+| `GW_SIGNUP_GRANT_START_AT`, `GW_SIGNUP_GRANT_END_AT` | optional | the gift has no start or end | a time such as `2027-01-31T23:59:59+08:00` |
+| `NEXT_PUBLIC_AWD_ORIGIN_OVERRIDE`, `NEXT_PUBLIC_AWD_ADDIN_ORIGIN_OVERRIDE`, `NEXT_PUBLIC_AWD_INTL_CONTACT_EMAIL` | optional | the addresses of `brand.json` | only for a test server with another address |
+| `NEXT_PUBLIC_BASE_URL` | optional | the address of the site | only if payment answers must go to another address |
+| `AWD_CODE_SEND_DAILY_CAP` | optional | at most 2000 sign-in codes a day | raise it when you grow |
+
+If nobody can buy credits on your site, the gift is all a new user has: with `0` they cannot use AI until you give them a
+gift code in `/zh/admin`.
+
+### Sign-in
+
+| Setting | Needed? | Without it | How to get it |
+|---|---|---|---|
+| `AWD_SMS_ACCESS_KEY_ID`, `AWD_SMS_ACCESS_KEY_SECRET` | `cn`: required | nobody new can sign up | Aliyun: a RAM user with the right `AliyunDysmsFullAccess` |
+| `AWD_SMS_SIGN_NAME`, `AWD_SMS_TEMPLATE_CODE` | `cn`: required, here or as `messaging.sms` in `brand.json` | the same | Aliyun SMS: a signature and a template for codes; the variable in the template is `${code}` |
+| `AWD_MAIL_RESEND_KEY`, `AWD_MAIL_FROM` | `intl`: required; `cn`: optional | `intl`: no code by email, people sign up with a password only and their address is not checked; no notices by email | resend.com: an API key, and a domain that Resend shows as verified; `Name <no-reply@send.example.com>` |
+| `NEXT_PUBLIC_AWD_ALIYUN_CAPTCHA_SCENE_ID`, `NEXT_PUBLIC_AWD_ALIYUN_CAPTCHA_PREFIX`, `AWD_ALIYUN_CAPTCHA_ACCESS_KEY_ID`, `AWD_ALIYUN_CAPTCHA_ACCESS_KEY_SECRET` | `cn`: strongly advised, all four | no human check. Programs can ask for codes and you pay for each SMS; only the limits per address and per day protect you | Aliyun Captcha 2.0: the scene from the list of scenes, the prefix from the card with the basic data of the instance on the overview page, and a RAM user with the right to use the captcha |
+| `NEXT_PUBLIC_AWD_TURNSTILE_SITE_KEY`, `AWD_TURNSTILE_SECRET` | `intl`: strongly advised, both | the same, with emails | Cloudflare Turnstile: add your domain; site key and secret key |
+| `NEXT_PUBLIC_AUTH_PHONE_BINDING_DEADLINE` | leave out | nothing for a new site | for old accounts without a phone number |
+| `AUTH_REVIEW_ACCOUNT_IDENTITY`, `AUTH_REVIEW_ACCOUNT_CODE` | optional | no fixed code | an address and six digits for the people who check your app for a store; empty them afterwards |
+
+### AI
+
+| Setting | Needed? | Without it | How to get it |
+|---|---|---|---|
+| `DASHSCOPE_API_KEY`, `BAILIAN_WORKSPACE_ID` | `cn`: required for AI | no AI | Aliyun Bailian: an API key and the number of the workspace |
+| `BAILIAN_AUTHORIZED_MODELS_FILE`, `BAILIAN_AVAILABLE_MODELS_FILE` | `cn`: required for AI | the list of models is empty | two files you write, they may be the same: `{"workspaceId":"<number>","models":["qwen3.8-max","qwen3.8-flash"]}`. Name only models that are open in the workspace |
+| `BAILIAN_BASE_URL` | optional | the address of the workspace | only `https://dashscope.aliyuncs.com/compatible-mode/v1` or `https://<workspace>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` |
+| `OPENROUTER_API_KEY`, `OPENROUTER_PROVISIONING_KEY` | `intl`: required for AI | no AI | openrouter.ai: an API key for the website and a management key, from which every user gets a key with a limit |
+| `OPENROUTER_MODEL`, `WEB_AI_MODEL` | optional | a model we chose | the id of a model |
+| `WEB_AI_ENABLED` | optional | no AI in the browser editor | `1` |
+| `OPENROUTER_API_BASE` | optional | openrouter.ai | only for tests |
+| `AWD_DEEPSEEK_API_KEY`, `AWD_DEEPSEEK_BASE_URL`, `AWD_DEEPSEEK_DEFAULT_MODEL` | leave out | nothing | an experiment; with a key the list of models stays empty on `intl` |
+| `AI_REGION_COUNTRY_SOURCE`, `AI_REGION_GEOIP_DB`, `AI_CLOSED_WEIGHT_FAMILIES`, `INTL_PER_REQUEST_SETTLE`, `OPENROUTER_REGION_GATED_ACCOUNT`, `OPENROUTER_RETIRED_ONLY_USERS`, `OPENROUTER_PROVISIONING_KEY_RETIRED`, `OPENROUTER_CLOSED_BLOCK_WORKSPACE_ID`, `OPENROUTER_CLOSED_BLOCK_POLICIES`, `OPENROUTER_CLOSED_BLOCK_DEFAULT_POLICY_ID` | leave out | every user sees every model | for a change of our OpenRouter account and rules per country |
+
+### Payment
+
+Needed only if you have a `pricing.json`. Without these settings the prices are shown, but an order ends with an error.
+
+| Setting | Needed? | Without it | How to get it |
+|---|---|---|---|
+| `WXPAY_APPID`, `WXPAY_MCHID`, `WXPAY_APIV3_KEY`, `WXPAY_SERIAL_NO`, `WXPAY_PRIVATE_KEY_PATH` | `cn`: to sell | nobody can pay | WeChat Pay merchant platform: app id, merchant number, API v3 key, number and key file of the API certificate |
+| `WXPAY_PUBLIC_KEY_ID`, `WXPAY_PUBLIC_KEY_PATH` | `cn`: for merchants since 2024 | such a merchant's payments are not confirmed: the money comes, the order stays open | the same place, API security, WeChat Pay public key |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | `intl`: to sell | nobody can pay | Stripe: secret key; webhook to `https://<your site>/api/payment/stripe/webhook` for `checkout.session.completed` and `checkout.session.async_payment_succeeded` |
+| `PRO_PURCHASE_ENABLED` | optional | the plan is on sale | `false` stops the sale at once |
+| `WXPAY_APP_APPID`, `MOBILE_WXPAY_PRO_ENABLED`, `MOBILE_WXPAY_PRO_TEST_ACCOUNTS` | only for payment in your Android app | the app sells nothing by WeChat Pay | WeChat Open Platform: a mobile app, joined to the merchant |
+| `APPSTORE_BUNDLE_ID`, `APPSTORE_APP_APPLE_ID`, `APPSTORE_ENV`, `APPSTORE_SUBSCRIPTIONS_ENABLED`, `APPSTORE_SANDBOX_ACCOUNT_IDS` | only for your iOS app | the app sells nothing | App Store Connect; the product ids stand in `pricing.json` |
+| `GOOGLEPLAY_PACKAGE_NAME`, `GOOGLEPLAY_SERVICE_ACCOUNT_JSON`, `AWD_GOOGLEPLAY_RTDN_TOKEN` | only for Google Play | the app sells nothing | Google Play Console: a service account; the token is a random text of yours in the address of the notices |
+| `WX_MINI_APP_SECRET`, `WX_MINI_ENV`, `WX_START_MINIAPP`, `WXVP_OFFER_ID`, `WXVP_APP_KEY`, `WXVP_APP_KEY_SANDBOX`, `WXVP_ENV`, `WXVP_PUSH_TOKEN` | only for your WeChat mini program | no sign-in by WeChat number and no payment there | WeChat mini program platform: app secret, and virtual payment |
+| `AWD_POSTPAID_ENABLED`, `AWD_POSTPAID_CLEANUP_ENABLED`, `AWD_POSTPAID_RECONCILIATION_ENABLED`, `AWD_POSTPAID_SHADOW_ENABLED` | leave out | no paid cloud space beyond the plan | its prices are fixed in our code and are not yours |
+
+### Services beside the website
+
+| Setting | Needed? | Without it | How to get it |
+|---|---|---|---|
+| `AWD_PLUGIN_SIGNING_KEY_FILE` or `AWD_PLUGIN_SIGNING_KEY` | required for skills and plugins | no plugin can be approved | the private key to `trust.registryKeys` of `brand.json`: a file, or its text |
+| `AWD_MOBILE_BILLING_SECRET`, `AWD_TRANSFER_BILLING_SECRET`, `AWD_COLLAB_DIRECTORY_SECRET`, `AWD_SHARED_MEMORY_SECRET` | required with the cloud backend | the phone apps, file transfer, invitations by name or shared memory do not work | `openssl rand -hex 32` for each, all different; the same value in the settings of the backend |
+| `AWD_SIGN_IN_CHANGE_READERS` | required with the cloud backend | a deleted account may stay on the backend | `cloud`, or `cloud,case` with a case library |
+| `AWD_FIRM_AUDIT_URL`, `AWD_FIRM_AUDIT_SECRET` | with a case library | it gets no record of changes in law firms | its internal address, and a secret as above |
+| `AWD_FEEDBACK_INBOX_BASE`, `AWD_FEEDBACK_INBOX_TOKEN` | optional | `/zh/admin` shows no feedback | the cloud backend; its `FEEDBACK_OPTIMIZER_TOKEN` |
+| `AWD_FEATURE_REQUEST_NOTIFY_TO`, `AWD_COST_ALERT_EMAIL` | optional | no email about wishes, or about costs | your address; needs Resend |
+| `PLUGIN_ALLOWED_ORIGINS` | optional | the Office add-in from another address cannot ask the website | the addresses, with commas |
+| `AWD_REVALIDATE_TOKEN` | optional | a new version appears on the download page after five minutes | a random text, for a call after a release |
+| `AWD_DL_AUTH_KEY` | optional | download links without a signature | only if your CDN asks for signed addresses |
+| `AWD_VAULT_BLOB_DIR`, `AWD_VAULT_QUOTA_BYTES` | optional | team files are in `data/vault-blobs/`, with the usual limit | a folder, a number |
+
+### Paid sources of data
+
+Each is optional. Without it the service answers "not available", and users can enter a key of their own. After you add
+one, switch it on and set its price in `/zh/admin`.
+
+| Setting | Service |
 |---|---|
-| `AWD_ADMIN_TOKEN` | password of `/zh/admin`, at least 16 random characters |
-| `AWD_KEY_ENCRYPTION_SECRET` | encrypts stored keys; never change it later |
-| `AWD_SMS_ACCESS_KEY_ID`, `AWD_SMS_ACCESS_KEY_SECRET` | sign-in by phone; signature and template come from `brand.json` |
-| `AWD_MAIL_RESEND_KEY`, `AWD_MAIL_FROM` | sign-in by email and notices |
-| `WXPAY_*` or `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | payments |
+| `GW_BOCHA_API_KEY` | web search, Bocha |
+| `GW_ALIYUN_AK_ID`, `GW_ALIYUN_AK_SECRET`, `GW_TINGWU_APP_KEY`, `GW_TINGWU_REGION`, `GW_OSS_BUCKET`, `GW_OSS_ENDPOINT` | speech to text, Aliyun Tingwu, with a private OSS bucket. Let the bucket delete `asr/` after one day |
+| `GW_OCR_AK_ID`, `GW_OCR_AK_SECRET`, `GW_OCR_ENDPOINT`, `GW_OCR_REGION_ID` | reading text in pictures, Aliyun OCR |
+| `GW_QICHACHA_KEY`, `GW_QICHACHA_SECRET`, `GW_QICHACHA_MCP_TOKEN` | companies, Qichacha |
+| `GW_PKULAW_TOKEN` | laws and cases, PKULaw |
+| `GW_TUSHARE_TOKEN` | financial data, Tushare |
+| `GW_HOLD_THRESHOLD_CENTS`, `GW_HOLD_TTL_MINUTES` | from which amount a call is reserved first, and for how long; leave them out |
 
-Without a setting the feature is off; the site still runs. `DEPLOY.md` describes all settings, with the values of our own
-servers as examples.
+### Only for our own servers
+
+Leave these out: `AWD_ADMIN_RELAY_TOKEN`, `AWD_TRANSPARENCY_SYNC_TOKEN` (two sites of one brand that share an admin page),
+`GW_BILLING_AK_ID`, `GW_BILLING_AK_SECRET`, `GW_BILLING_GF_AK_ID`, `GW_BILLING_GF_AK_SECRET`, `AWD_RELAY_DATA_DIR`,
+`AWD_RELAY_OSS_AK_ID`, `AWD_RELAY_OSS_AK_SECRET`, `AWD_RELAY_OSS_BUCKET`, `AWD_RELAY_OSS_ENDPOINT` (what our servers cost),
+`PRIVATE_PLUGIN_ACCESS`, `AWD_BQT_SCAN_ENABLED`, `AWD_BQT_SCAN_AK`, `AWD_BQT_SCAN_SK`, `AWD_BQT_SCAN_SOURCE`,
+`AWD_BQT_MEMBER_APP_ID`, `AWD_BQT_MEMBER_APP_SECRET`, `AWD_BQT_MEMBER_BASE_URL`, `AWD_BQT_MEMBER_VERSION`,
+`AWD_BQT_MONTHLY_QINGTIAN_COINS`, `AWD_CENTS_PER_QINGTIAN_COIN` (our partners). `scripts/` sets `AWD_BUILD_DIST_DIR`.
+
+## Prices and optional sections
+
+Without a file `pricing.json` in your brand folder nothing is for sale: no pricing page, no plan, no top-up, no paid skills,
+and the server refuses such orders. With the file, each part you write is sold and each part you leave out is not. All
+amounts are in the smallest unit: fen on `cn`, US cents on `intl`.
+
+| Part of a site | What it sells |
+|---|---|
+| `pro` | one plan for 30 days, with `name`, `monthly`, `credits` and perhaps `intro`, the price of each of the first three months |
+| `topUp` | credits; `amounts` are the buttons, and people can enter another amount |
+| `unlocks` | `clipboard.unlimited` and `stage.unlimited`, each bought once |
+| `marketplace` | skills and plugins with a price; `authorPercent` goes to the author as credits, `paidSubmissions` lets users offer them |
+
+The plan contains 3 GB of cloud space; that is fixed in the code. Do not change a price while orders are open: a customer who
+pays an order with the old price gets an error, and you have to help them by hand.
+
+These sections are off until you switch them on in `features` of `brand.json`: `community` (forum), `chatRoom`,
+`quiz` (the personality test 法人格测试), `membershipTiers` (tiers by spending; they add credits to a top-up).
+`crossBorderConsent` of the `intl` site decides whether the website asks before a text goes to OpenRouter in the USA. The
+`cn` site uses Bailian in Beijing and does not ask.
 
 ## Keep it running
 
@@ -179,5 +290,5 @@ pages of the running site and finds missing pages and broken sentences.
 
 ## Not covered by the brand folder
 
-- Prices are in `lib/saas-pricing.ts`, `lib/pricing.ts` and `lib/pro-products.ts` and are the same for every brand.
+- The website is always light; `features.darkMode` is for the apps.
 - `public/images/` holds product pictures of AI WorkDeck. With `marketingContent: "none"` no page shows them.

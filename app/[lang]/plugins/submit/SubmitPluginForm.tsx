@@ -1,5 +1,6 @@
 'use client';
 
+import { SELLS_ITEMS } from '@/lib/features';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Clock, Download, FileArchive, RefreshCw, Upload, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -204,7 +205,7 @@ export function SubmitPluginForm({ lang, t, developerApproved }: { lang: string;
                             {interpolate(t.priceHint, { terms: <a href={`/${lang}/legal/terms#marketplace`} className="underline underline-offset-2">{t.termsLink}</a> })}
                         </p>
                     </div>
-                ) : !paidAllowed ? (
+                ) : !paidAllowed && SELLS_ITEMS ? (
                     // 说明放在原本填价格的位置：别让人打完包上传了才发现不支持收费
                     <p className="mt-4 rounded-lg border border-neutral-gray-light bg-neutral-gray-pale px-4 py-3 text-sm leading-relaxed text-neutral-gray-dark">
                         {interpolate(t.priceUnavailable, { terms: <a href={`/${lang}/legal/terms#marketplace`} className="underline underline-offset-2">{t.termsLink}</a> })}

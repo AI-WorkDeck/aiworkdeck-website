@@ -217,7 +217,7 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: Loca
                         <h2 className="text-xl font-semibold tracking-tight text-neutral-dark-bg md:text-2xl">{t.pricingTitle}</h2>
                     </div>
                     <p className="mb-6 max-w-3xl text-sm leading-7 text-neutral-gray-medium">{dict.communityFaq.pricingIntro}</p>
-                    <p className="mb-6 max-w-3xl text-sm leading-7 text-neutral-gray-medium">
+                    {isOffered('/pricing') && <p className="mb-6 max-w-3xl text-sm leading-7 text-neutral-gray-medium">
                         <Link
                             href={`/${lang}/pricing`}
                             className="inline-flex min-h-11 items-center gap-1.5 font-medium text-king-forest underline underline-offset-4"
@@ -225,15 +225,15 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: Loca
                             {dict.pricingPage.subscriptionCrossLinkLabel}
                             <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
                         </Link>
-                    </p>
+                    </p>}
                     <FaqList items={pricingItems} />
                     <div id="prices" className="mt-10 scroll-mt-24 rounded-2xl border border-neutral-gray-light bg-white px-6 py-8">
                         <h3 className="mb-3 text-lg font-semibold text-neutral-dark-bg">{dict.pricingPage.faqPricesBriefTitle}</h3>
                         <p className="max-w-3xl text-sm leading-7 text-neutral-gray-medium">{dict.pricingPage.faqPricesBriefBody}</p>
                         <div className="mt-4 flex flex-wrap gap-4 text-sm">
-                            <Link href={`/${lang}/pricing`} className="font-medium text-king-forest underline underline-offset-4">
+                            {isOffered('/pricing') && <Link href={`/${lang}/pricing`} className="font-medium text-king-forest underline underline-offset-4">
                                 {dict.pricingPage.subscriptionCrossLinkLabel}
-                            </Link>
+                            </Link>}
                             <a
                                 href={`mailto:${siteConfig.legalEntity.contactEmail}?subject=${encodeURIComponent(dict.pricingPage.commercialBrief.mailSubject)}`}
                                 className="font-medium text-king-forest underline underline-offset-4"

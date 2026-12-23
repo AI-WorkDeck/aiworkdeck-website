@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { SELLS_BOTH_UNLOCKS } from '@/lib/features';
 import { formatPrice } from '@/lib/price';
 import { PRO_INTRO_MONTHS, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
 import { proCheckoutMode } from '@/lib/pro-purchase-flag';
@@ -96,6 +97,10 @@ export function ProCheckout({
     return <ProCheckoutModal lang={lang} ctaLabel={ctaLabel} labels={labels} introOffer={introOffer} />;
 }
 
+/** The intro price while the account may still have it and the brand has one. */
+const firstSku = (offer?: ProIntroOfferState): ProSkuId =>
+    (offer ? offer.eligible : SITE_PRO_PRICE_MINOR.proIntroMonthly !== undefined) ? 'pro_monthly_intro' : 'pro_monthly';
+
 function ProCheckoutModal({
     lang,
     ctaLabel,
@@ -111,7 +116,7 @@ function ProCheckoutModal({
     const [open, setOpen] = useState(false);
     const [step, setStep] = useState<Step>('creating');
     const [activeSku, setActiveSku] = useState<ProSkuId>(
-        introOffer && !introOffer.eligible ? 'pro_monthly' : 'pro_monthly_intro'
+        firstSku(introOffer)
     );
     const [qrCode, setQrCode] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
@@ -127,7 +132,7 @@ function ProCheckoutModal({
     useEffect(() => stopPolling, []);
 
     const skuAmount = (sku: ProSkuId) =>
-        sku === 'pro_monthly_intro' ? SITE_PRO_PRICE_MINOR.proIntroMonthly : SITE_PRO_PRICE_MINOR.proMonthly;
+        (sku === 'pro_monthly_intro' ? SITE_PRO_PRICE_MINOR.proIntroMonthly : SITE_PRO_PRICE_MINOR.proMonthly) ?? 0;
 
     const successUrl = (orderNo: string) =>
         `/${lang}/pricing/pro/success?order=${encodeURIComponent(orderNo)}`;
@@ -182,7 +187,7 @@ function ProCheckoutModal({
         setStep('creating');
         setErrorMsg('');
         setQrCode('');
-        const targetSku: ProSkuId = initialSku ?? (introOffer && !introOffer.eligible ? 'pro_monthly' : 'pro_monthly_intro');
+        const targetSku: ProSkuId = initialSku ?? firstSku(introOffer);
         try {
             let result = await requestOrder(targetSku);
             if (result.redirected) return;
@@ -247,7 +252,7 @@ function ProCheckoutModal({
 
     const currentAmount = skuAmount(activeSku);
     const isIntroActive = activeSku === 'pro_monthly_intro';
-    const valueLine = labels.valueSummary
+    const valueLine = SELLS_BOTH_UNLOCKS && labels.valueSummary
         ?.replace('{monthlyCredits}', String(SUBSCRIPTION_LIMITS.monthlyCents / 100))
         .replace('{weeklyCredits}', String(SUBSCRIPTION_LIMITS.weeklyCents / 100));
     const introLine = labels.introSummary
@@ -290,7 +295,7 @@ function ProCheckoutModal({
                                     <span className="text-lg font-bold text-king-forest">{formatPrice(currentAmount)}</span>
                                     {isIntroActive && (
                                         <span className="ms-2 text-xs text-neutral-gray-medium line-through">
-                                            {formatPrice(SITE_PRO_PRICE_MINOR.proMonthly)}
+                                            {formatPrice(SITE_PRO_PRICE_MINOR.proMonthly ?? 0)}
                                         </span>
                                     )}
                                 </p>

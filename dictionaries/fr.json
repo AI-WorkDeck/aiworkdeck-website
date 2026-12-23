@@ -760,7 +760,7 @@
     "webDocLink": "Démarrage rapide avec le SDK",
     "filePick": "Cliquez pour choisir le paquet du plugin (.zip)",
     "priceLabel": "Prix (CNY)",
-    "priceHint": "0 = gratuit ; laissez vide pour conserver le prix de la version précédente. Jusqu’à 1999 CNY. Entrées payantes : vous recevez 70 % du montant de la vente en Credits (non retirables). {terms}",
+    "priceHint": "0 = gratuit ; laissez vide pour conserver le prix de la version précédente. Jusqu’à 1999 CNY. Entrées payantes : vous recevez [[share.author]] % du montant de la vente en Credits (non retirables). {terms}",
     "priceInvalid": "Le prix doit être 0 (gratuit) ou compris entre 0,01 et 1999 CNY",
     "priceUnavailable": "Les soumissions payantes ne sont pas encore ouvertes sur ce site. {terms}",
     "termsLink": "Voir les Conditions, section 6.",
@@ -868,7 +868,7 @@
       "outputPlaceholder": "ex. Un mémo de revue avec une évaluation globale, une liste des risques (citation / risque / formulation suggérée) et des recommandations complémentaires.",
       "price": "Prix (CNY)",
       "pricePlaceholder": "0",
-      "priceHint": "0 = gratuit. Jusqu’à 1999 CNY. Entrées payantes : vous recevez 70 % du montant de la vente en Credits (non retirables). {terms}",
+      "priceHint": "0 = gratuit. Jusqu’à 1999 CNY. Entrées payantes : vous recevez [[share.author]] % du montant de la vente en Credits (non retirables). {terms}",
       "priceUnavailable": "Les soumissions payantes ne sont pas encore ouvertes sur ce site. {terms}",
       "termsLink": "Voir les Conditions, section 6."
     },
@@ -1247,7 +1247,7 @@
       "feature": "Déblocage de fonctionnalité"
     },
     "earningsTitle": "Revenus des créateurs",
-    "earningsHint": "Entrées payantes : vous recevez 70 % du montant de la vente en Credits (non retirables). {terms}",
+    "earningsHint": "Entrées payantes : vous recevez [[share.author]] % du montant de la vente en Credits (non retirables). {terms}",
     "earningsHintIntl": "Les soumissions payantes ne sont pas encore ouvertes sur ce site. {terms}",
     "termsLink": "Voir les Conditions, section 6.",
     "earningsTotal": "Total",
@@ -1538,7 +1538,7 @@
       "fetchedAt": "Mis à jour {time}"
     },
     "rechargeProTip": "Astuce : Personal Pro est à {intro}/mois actuellement (au lieu de {monthly}/mois) avec {monthlyCredits} Credits/30 jours et 3 Go cloud.",
-    "rechargeProTipCta": "Choisir Personal Pro à ¥9.9 ->",
+    "rechargeProTipCta": "Choisir Personal Pro à [[price.intro]] ->",
     "dangerFactOneSite": "Les compétences, plugins et fonctionnalités que vous avez achetés ne peuvent pas être récupérés."
   },
   "purchase": {
@@ -2150,7 +2150,7 @@
   "pricingPage": {
     "eyebrow": "Tarifs",
     "title": "Tarifs",
-    "metaDescription": "Payez à l'usage, Personal Pro à 149 CNY par mois, ou optez pour un déploiement dédié. L'offre Pro inclut des Crédits périodiques, un presse-papiers et un espace de test illimités, et 3 Go de stockage cloud persistant.",
+    "metaDescription": "Payez à l'usage, Personal Pro à [[price.standard]] CNY par mois, ou optez pour un déploiement dédié. L'offre Pro inclut des Crédits périodiques, un presse-papiers et un espace de test illimités, et 3 Go de stockage cloud persistant.",
     "heroTitle": "L'édition communautaire est gratuite. Pro individuel : {price} par mois.",
     "heroSubtitle": "L'application de bureau est open source et gratuite, et vos fichiers restent sur votre machine. Pro ajoute des Credits par période, 3 Go de stockage cloud et un presse-papiers illimité. Un seul achat couvre 30 jours, sans renouvellement automatique.",
     "why": {
@@ -2337,7 +2337,7 @@
     "marketplaceAuthor": {
       "titleIntl": "Publiez des skills et des plugins sur la Marketplace",
       "title": "Vendez des Skills / plugins sur la marketplace",
-      "body": "Vendez des workflows payants pour le travail juridique et documentaire. Entrées payantes : vous recevez 70 % du montant de la vente en Credits (non retirables). {terms}",
+      "body": "Vendez des workflows payants pour le travail juridique et documentaire. Entrées payantes : vous recevez [[share.author]] % du montant de la vente en Credits (non retirables). {terms}",
       "bodyIntl": "Les soumissions payantes ne sont pas encore ouvertes sur ce site. {terms}",
       "termsLink": "Voir les Conditions, section 6.",
       "ctaTerms": "Conditions de la marketplace",

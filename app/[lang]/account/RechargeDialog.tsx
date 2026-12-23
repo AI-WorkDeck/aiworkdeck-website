@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, CheckCircle, XCircle, Info } from 'lucide-react';
 import { siteConfig, formatSiteAmount } from '@/lib/site-config';
-import { SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
+import { SAAS_PRICING, SITE_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
 
 /**
  * 钱包充值。两站两种支付形态，同一个订单接口：
@@ -23,11 +23,11 @@ import { SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
  * 回跳后仍然只认 /api/payment/query 的结论——那条路径背后是通道回查 + 验签。
  */
 
-/** 快捷档位（本币整数单位）。美元档不按汇率折算人民币档，各取本地习惯的心理价位。 */
-const PRESET_UNITS: number[] = siteConfig.currency === 'USD' ? [10, 20, 50] : [50, 100, 300];
+/** 快捷档位（本币单位），来自品牌目录的 pricing.json；预选中间一档。 */
+const PRESET_UNITS: number[] = (SITE_PRICING.topUp?.amounts ?? []).map(minor => minor / 100);
 /** 单笔上限，与服务端 ORDER_MAX_CENTS（1,000,000 个最小单位）保持同一个数。 */
 const MAX_UNITS = 10000;
-const DEFAULT_UNITS = siteConfig.currency === 'USD' ? '20' : '100';
+const DEFAULT_UNITS = String(PRESET_UNITS[Math.floor(PRESET_UNITS.length / 2)] ?? '');
 /** 回跳落地后的确认窗口：webhook 与回跳并行，落地那一刻可能还没入账。 */
 const RETURN_CONFIRM_TRIES = 10;
 const SCAN_CONFIRM_TRIES = 60;
@@ -253,7 +253,7 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
                             {isRedirectChannel ? t.rechargeHintRedirect : t.rechargeHint}
                         </p>
 
-                        {!isRedirectChannel && t.rechargeProTip && (
+                        {!isRedirectChannel && t.rechargeProTip && SAAS_PRICING.proIntroMonthly && (
                             <div className="rounded-lg border border-king-forest/25 bg-king-mint-lightest/50 p-3.5 text-xs leading-relaxed text-neutral-dark-bg">
                                 <p className="font-medium text-king-forest">
                                     {t.rechargeProTip

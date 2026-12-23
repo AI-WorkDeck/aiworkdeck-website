@@ -5,6 +5,7 @@
  * They are replaced here, once, before a text reaches a page or a mail; never in text a user typed.
  */
 import { SITE_ID, siteConfig } from '@/lib/site-config';
+import { SITE_PRICING, SAAS_PRICING } from '@/lib/saas-pricing';
 import generated from './brand-tokens.generated.json';
 
 type Values = Record<string, string>;
@@ -13,11 +14,14 @@ const { common, own } = (generated as unknown as Record<string, { common: Values
 /** A private or staging deployment may have its own address and contact (lib/site-config.ts). */
 const DEPLOYED: Values = { 'support.email': siteConfig.legalEntity.contactEmail, 'web.origin': siteConfig.origin, 'web.host': siteConfig.host };
 
+/** Prices inside texts. The two texts with a plan price are shown on the mainland site only, so they are in yuan. */
+const PRICES: Values = { 'price.intro': SAAS_PRICING.proIntroMonthly, 'price.standard': SAAS_PRICING.proMonthly.slice(1), 'share.author': String(SITE_PRICING.marketplace?.authorPercent ?? '') };
+
 const TOKEN = /\[\[([a-z]+(?:\.[a-z]+)?(?::[a-z]+)?)\]\]/g;
 
 /** The value of one token. An inflected form falls back to the plain name in a language the brand does not offer. */
 function tokenValue(key: string, lang: string): string {
-  const table: Values = { ...common, ...(own[lang] ?? own.en), ...DEPLOYED };
+  const table: Values = { ...common, ...(own[lang] ?? own.en), ...DEPLOYED, ...PRICES };
   const value = table[key] ?? table[key.split(':')[0]];
   if (value === undefined) throw new Error(`Unknown brand token [[${key}]]`);
   return value;

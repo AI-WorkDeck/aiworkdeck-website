@@ -23,9 +23,9 @@
 .gx-air {
   position: absolute; inset: 0 0 auto; height: 1500px; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(55% 42% at 10% 0%, rgba(210, 228, 244, 0.95), transparent 72%),
+    radial-gradient(55% 42% at 10% 0%, rgb(var(--glow-12) / 0.95), transparent 72%),
     radial-gradient(48% 40% at 92% 4%, rgb(var(--glow-4) / 0.95), transparent 72%),
-    radial-gradient(60% 45% at 50% 62%, rgba(241, 236, 228, 0.7), transparent 72%),
+    radial-gradient(60% 45% at 50% 62%, rgb(var(--glow-13) / 0.7), transparent 72%),
     linear-gradient(180deg, transparent 70%, var(--gx-air));
 }
 body:has(.gx) { background: var(--gx-air); }
@@ -34,11 +34,11 @@ body:has(.gx) { background: var(--gx-air); }
  * 只用 transform 动画（合成层）；离开首屏即暂停（.is-paused），减少动态时静止。 */
 .gx-aurora { position: absolute; inset: 0 0 auto; height: 1100px; z-index: -1; overflow: hidden; pointer-events: none; }
 .gx-aurora i { position: absolute; border-radius: 50%; will-change: transform; animation: gx-drift 26s ease-in-out infinite alternate; }
-.gx-aurora i:nth-child(1) { width: 900px; height: 620px; left: -12%; top: -280px; background: radial-gradient(closest-side, rgba(120, 196, 236, 0.55), transparent); }
+.gx-aurora i:nth-child(1) { width: 900px; height: 620px; left: -12%; top: -280px; background: radial-gradient(closest-side, rgb(var(--glow-9) / 0.55), transparent); }
 .gx-aurora i:nth-child(2) { width: 980px; height: 640px; right: -14%; top: -300px; background: radial-gradient(closest-side, rgb(var(--glow-1) / 0.6), transparent); animation-duration: 31s; animation-delay: -9s; }
 .gx-aurora i:nth-child(3) { width: 760px; height: 520px; left: 30%; top: -340px; background: radial-gradient(closest-side, rgb(var(--glow-2) / 0.42), transparent); animation-duration: 23s; animation-delay: -4s; }
-.gx-aurora i:nth-child(4) { width: 820px; height: 560px; left: 8%; top: 380px; background: radial-gradient(closest-side, rgba(246, 196, 160, 0.68), transparent); animation-duration: 34s; animation-delay: -14s; }
-.gx-aurora i:nth-child(5) { width: 860px; height: 580px; right: 2%; top: 300px; background: radial-gradient(closest-side, rgba(110, 200, 220, 0.6), transparent); animation-duration: 28s; animation-delay: -20s; }
+.gx-aurora i:nth-child(4) { width: 820px; height: 560px; left: 8%; top: 380px; background: radial-gradient(closest-side, rgb(var(--glow-10) / 0.68), transparent); animation-duration: 34s; animation-delay: -14s; }
+.gx-aurora i:nth-child(5) { width: 860px; height: 580px; right: 2%; top: 300px; background: radial-gradient(closest-side, rgb(var(--glow-11) / 0.6), transparent); animation-duration: 28s; animation-delay: -20s; }
 @keyframes gx-drift {
   0% { transform: translate3d(0, 0, 0) scale(1); }
   50% { transform: translate3d(6%, 5%, 0) scale(1.08); }
@@ -318,7 +318,7 @@ body:has(.gx) [data-site-header] a[data-source] {
   position: absolute; inset: -20% -10%; pointer-events: none;
   background:
     radial-gradient(40% 50% at 78% 40%, rgb(var(--glow-6) / 0.55), transparent 70%),
-    radial-gradient(30% 40% at 62% 80%, rgba(95, 143, 176, 0.35), transparent 70%),
+    radial-gradient(30% 40% at 62% 80%, rgb(var(--glow-16) / 0.35), transparent 70%),
     radial-gradient(35% 45% at 12% 10%, rgb(var(--glow-8) / 0.4), transparent 70%);
 }
 .gx-open .gx-h2 { color: var(--gx-open-title); }

@@ -1,3 +1,5 @@
+import { brand } from '@/lib/brand';
+import { brandCopy } from '@/lib/brand-copy';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import fs from 'fs';
@@ -95,7 +97,7 @@ export default async function StartPage({
             <div className="container mx-auto px-4 md:px-8 max-w-4xl pt-7 md:pt-8">
 
                 {/* 先确认该用哪个站，再走两步——精简为单行状态条，把首屏焦点彻底让给下载主按钮 */}
-                <SiteChoice t={t.siteChoice} currentHost={currentHost} setupPath={setupPath} />
+                <SiteChoice t={t.siteChoice} edition={brand.isDefault ? t.siteChoice.editionPrefix : brandCopy(lang).edition} currentHost={currentHost} setupPath={setupPath} />
 
                 {isMobile && mobileApp}
 
@@ -136,7 +138,7 @@ export default async function StartPage({
 }
 
 /** Region and edition are separate choices; switching region keeps the setup destination. */
-function SiteChoice({ t, currentHost, setupPath }: { t: Awaited<ReturnType<typeof getDictionary>>['startPage']['siteChoice']; currentHost: string; setupPath: string }) {
+function SiteChoice({ t, edition, currentHost, setupPath }: { t: Awaited<ReturnType<typeof getDictionary>>['startPage']['siteChoice']; edition: string; currentHost: string; setupPath: string }) {
     const intl = SITE_ID === 'intl';
     const other = siteConfig.otherSite;
     if (!other) return null; // a brand with one site has no choice to offer
@@ -149,7 +151,7 @@ function SiteChoice({ t, currentHost, setupPath }: { t: Awaited<ReturnType<typeo
                             <Globe className="h-3.5 w-3.5" strokeWidth={1.75} />
                         </span>
                         <span className="font-semibold text-neutral-dark-bg">
-                            {t.editionPrefix} · {intl ? t.regionIntl : t.regionMainland}
+                            {edition} · {intl ? t.regionIntl : t.regionMainland}
                         </span>
                         <span className="rounded-md border border-neutral-gray-light/80 bg-neutral-gray-pale px-2 py-0.5 font-mono text-[11px] text-neutral-gray-medium">
                             {currentHost}

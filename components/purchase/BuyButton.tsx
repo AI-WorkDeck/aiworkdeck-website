@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, CheckCircle, XCircle, BadgeCheck } from 'lucide-react';
 import { formatPrice } from '@/lib/price';
 import { siteConfig } from '@/lib/site-config';
+import { SELLS_ITEMS, SELLS_UNLOCKS } from '@/lib/features';
 
 /**
  * 付费条目购买入口（PR-W3）。与充值对话框同一套订单接口（kind=purchase + skuId），
@@ -96,6 +97,8 @@ export function BuyButton({
             </span>
         );
     }
+
+    if (skuId.startsWith('feature:') ? !SELLS_UNLOCKS : !SELLS_ITEMS) return null;
 
     if (!loggedIn) {
         return (

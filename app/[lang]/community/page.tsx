@@ -1,3 +1,4 @@
+import { CHAT_ROOM } from '@/lib/features';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { MessageSquare, MessagesSquare, Pin, Plus } from 'lucide-react';
@@ -86,11 +87,11 @@ export default async function CommunityPage({
                         <Plus className="h-4 w-4" strokeWidth={2} />
                         {t.newPostCta}
                     </Link>
-                    <Link href={`/${lang}/community/chat`}
+                    {CHAT_ROOM && <Link href={`/${lang}/community/chat`}
                         className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-neutral-gray-light bg-neutral-white px-4 text-[13.5px] font-medium text-pine transition-colors hover:border-king-gold-line hover:bg-white">
                         <MessagesSquare className="h-4 w-4" strokeWidth={1.75} />
                         {t.chatroomCta}
-                    </Link>
+                    </Link>}
                     {REPO_URL && <a href={`${REPO_URL}/discussions`} target="_blank" rel="noopener noreferrer"
                         className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-neutral-gray-light bg-neutral-white px-4 text-[13.5px] font-medium text-pine transition-colors hover:border-king-gold-line hover:bg-white">
                         {t.githubCta}

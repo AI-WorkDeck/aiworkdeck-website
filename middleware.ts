@@ -135,6 +135,10 @@ function handleSiteOptIn(request: NextRequest) {
 export function middleware(request: NextRequest) {
     const pathname = request.nextUrl.pathname;
 
+    // A part the brand leaves out has no API either.
+    if (/^\/api\/(community|quiz)\//.test(pathname) && !isOffered(pathname.slice(4))) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+    if (pathname.startsWith('/api/quiz/')) return NextResponse.next();
+
     // Relay verifies the serving deployment before displaying any remote admin data.
     // 裸 /api/transparency 也要在这里放行：matcher 的 /api/transparency/:path* 会匹配它，漏掉就会被下面的
     // locale 重定向 307 到 /zh/api/transparency，国际站就永远读不到国内站的报表。
@@ -223,6 +227,7 @@ export const config = {
         '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|llms.txt|og.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4|webm)$).*)',
         '/api/admin/:path*',
         '/api/community/:path*',
+        '/api/quiz/:path*',
         '/api/transparency/:path*',
         // Vault attachments (up to 50 MiB) bypass middleware: Next buffers proxied bodies and truncates them at 10 MB.
         // No CORS is lost: the plugin CORS here only allows GET/POST, and the upload is a PUT from the desktop backend.

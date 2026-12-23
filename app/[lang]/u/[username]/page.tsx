@@ -1,3 +1,4 @@
+import { COMMUNITY, QUIZ } from '@/lib/features';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -176,10 +177,10 @@ export default async function ContributorPage({
                             <Link href={`/${lang}/skills/submit`} className="font-bold text-king-mint hover:underline">
                                 {t.certBannerCta}
                             </Link>
-                            <span className="text-white/30">·</span>
+                            {QUIZ && <><span className="text-white/30">·</span>
                             <Link href={`/${lang}/quiz?from=cert`} className="font-bold text-king-mint hover:underline">
                                 {t.certBannerQuiz}
-                            </Link>
+                            </Link></>}
                         </p>
                     )}
 
@@ -360,7 +361,7 @@ export default async function ContributorPage({
                         )}
 
                         {/* 社区帖子（dev-board#318）：TA 发起的博客与讨论，落点社区详情页 */}
-                        {communityPosts.length > 0 && (
+                        {COMMUNITY && communityPosts.length > 0 && (
                             <section className="mt-14">
                                 <SectionRule title={tc.profileSection.title} />
                                 <ul className="flex flex-col divide-y divide-neutral-gray-light/70 overflow-hidden rounded-xl border border-neutral-gray-light bg-white">
@@ -442,7 +443,7 @@ export default async function ContributorPage({
                                     </div>
                                 )}
 
-                                {quizType && (
+                                {QUIZ && quizType && (
                                     <div>
                                         <SectionRule title={tq.profileTitle} />
                                         <div className="overflow-hidden rounded-xl border border-neutral-gray-light bg-king-forest-darker text-white">

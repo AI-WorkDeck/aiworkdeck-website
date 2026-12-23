@@ -1,7 +1,7 @@
 import { offeredBase, siteConfig, siteConfigOf } from '@/lib/site-config';
 import { listSkills } from '@/lib/skills-store';
 import { LICENSE_URL, REPO_URL } from '@/lib/structured-data';
-import { MARKETING, OPEN_SOURCE_CARDS } from '@/lib/features';
+import { COMMUNITY, MEMBERSHIP_TIERS, MARKETING, OPEN_SOURCE_CARDS } from '@/lib/features';
 import { brandName } from '@/lib/brand';
 import { brandCopy } from '@/lib/brand-copy';
 
@@ -78,9 +78,7 @@ ${siteConfig.otherSite ? `- Two independent deployments with separate accounts a
 - Skill charts: ${en}/skills/charts
 - Articles (published write-ups): ${o}/${offeredBase('zh')}/articles
 - Releases and update mechanism: ${en}/updates
-- Membership tiers: ${en}/membership
-- Community: ${en}/community
-- Privacy policy: ${en}/legal/privacy
+${MEMBERSHIP_TIERS ? `- Membership tiers: ${en}/membership\n` : ''}${COMMUNITY ? `- Community: ${en}/community\n` : ''}- Privacy policy: ${en}/legal/privacy
 - Terms of service: ${en}/legal/terms
 ${offeredBase('en') === 'en' && offeredBase('zh') === 'zh' ? '- Chinese edition of every page above: replace /en/ with /zh/\n' : ''}
 ## Skills

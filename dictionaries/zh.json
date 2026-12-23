@@ -726,7 +726,7 @@
     "webDocLink": "SDK 快速上手",
     "filePick": "点击选择插件包（.zip）",
     "priceLabel": "价格（元）",
-    "priceHint": "0 为免费，留空沿用上一版本的价格，最高 1999 元。付费条目成交后，你按成交金额的 70% 获得 Credits（不可提现）。{terms}",
+    "priceHint": "0 为免费，留空沿用上一版本的价格，最高 1999 元。付费条目成交后，你按成交金额的 [[share.author]]% 获得 Credits（不可提现）。{terms}",
     "priceInvalid": "价格需为 0（免费）或 0.01 到 1999 元",
     "priceUnavailable": "本站尚未开放付费投稿。{terms}",
     "termsLink": "详见服务条款第六条。",
@@ -834,7 +834,7 @@
       "outputPlaceholder": "如：输出《审查意见》，分总体评价、风险清单（原文 / 风险 / 修改建议）、补充建议三部分。",
       "price": "价格（元）",
       "pricePlaceholder": "0",
-      "priceHint": "0 为免费，最高 1999 元。付费条目成交后，你按成交金额的 70% 获得 Credits（不可提现）。{terms}",
+      "priceHint": "0 为免费，最高 1999 元。付费条目成交后，你按成交金额的 [[share.author]]% 获得 Credits（不可提现）。{terms}",
       "priceUnavailable": "本站尚未开放付费投稿。{terms}",
       "termsLink": "详见服务条款第六条。"
     },
@@ -1209,7 +1209,7 @@
       "feature": "功能解锁"
     },
     "earningsTitle": "创作者收益",
-    "earningsHint": "付费条目成交后，你按成交金额的 70% 获得 Credits（不可提现）。{terms}",
+    "earningsHint": "付费条目成交后，你按成交金额的 [[share.author]]% 获得 Credits（不可提现）。{terms}",
     "earningsHintIntl": "本站尚未开放付费投稿。{terms}",
     "termsLink": "详见服务条款第六条。",
     "earningsTotal": "累计",
@@ -1500,7 +1500,7 @@
       "fetchedAt": "更新于 {time}"
     },
     "rechargeProTip": "小贴士：当前个人 Pro 首月仅 {intro}（原价 {monthly}/月），即享每 30 天 {monthlyCredits} Credits、3GB 云空间及不限量剪贴板，比单充更划算。",
-    "rechargeProTipCta": "改为 ¥9.9 开通个人 Pro →",
+    "rechargeProTipCta": "改为 [[price.intro]] 开通个人 Pro →",
     "dangerFactOneSite": "已购的 Skill、插件与功能无法再取回。"
   },
   "purchase": {
@@ -2108,7 +2108,7 @@
   "pricingPage": {
     "eyebrow": "定价",
     "title": "定价",
-    "metaDescription": "按需充值、个人 Pro 149 元/月、独立部署。Pro 含周期 Credits、不限量剪贴板与暂存区、3GB 持久云空间。",
+    "metaDescription": "按需充值、个人 Pro [[price.standard]] 元/月、独立部署。Pro 含周期 Credits、不限量剪贴板与暂存区、3GB 持久云空间。",
     "heroTitle": "社区版免费，个人 Pro {price} / 月。",
     "heroSubtitle": "桌面软件开源免费、文件在本机。Pro 加周期 Credits、3GB 云空间和不限量剪贴板，一次买 30 天，不自动扣款。",
     "why": {
@@ -2266,7 +2266,7 @@
         "introSummary": "体验价限前 {months} 个月每月 {intro}（原价 {standard}/月），第 4 个月起恢复正价，不自动扣款。",
         "valueSummary": "含 {monthlyCredits} Credits / 30 天（每周可用 {weeklyCredits}）+ 3GB 云备份 + 不限量剪贴板与暂存区"
       },
-      "introBadge": "首 3 月 ¥9.9 / 月",
+      "introBadge": "首 3 月 [[price.intro]] / 月",
       "introNote": "前 {months} 个月仅 {intro}/月（第 4 个月起恢复 {standard}/月，一次性购买不自动扣款）",
       "ctaIntro": "立即 {price} 开通 Pro"
     },
@@ -2295,7 +2295,7 @@
     "marketplaceAuthor": {
       "title": "在市场出售 Skill / 插件",
       "titleIntl": "在插件市场发布技能与插件",
-      "body": "为律师与文书场景上架付费工作流。付费条目成交后，你按成交金额的 70% 获得 Credits（不可提现）。{terms}",
+      "body": "为律师与文书场景上架付费工作流。付费条目成交后，你按成交金额的 [[share.author]]% 获得 Credits（不可提现）。{terms}",
       "bodyIntl": "本站尚未开放付费投稿。{terms}",
       "termsLink": "详见服务条款第六条。",
       "ctaTerms": "了解市场条款",

@@ -136,7 +136,7 @@ export async function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                         {(siteConfig.paymentChannel === 'wxpay' || signupGrantDisplay(lang)) && (() => {
                             const grant = signupGrantDisplay(lang);
                             const grantLine = grant && dict.common?.grant ? signupGrantLine(grant, dict.common.grant) : null;
-                            if (siteConfig.paymentChannel === 'wxpay' && t.hero.introOffer) {
+                            if (siteConfig.paymentChannel === 'wxpay' && t.hero.introOffer && SAAS_PRICING.proIntroMonthly) {
                                 return (
                                     <Link href={`/${lang}/pricing?checkout=pro`} className="gx-link gx-link-quiet">
                                         {t.hero.introOffer

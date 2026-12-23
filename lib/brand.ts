@@ -21,7 +21,16 @@ export interface BrandSite {
   };
   hosts: { cloudBackend: string; downloads?: string; feedbackIngest?: string };
   filing?: { icp?: string; publicSecurity?: string };
-  legal: { forum: ZhEn; governingLaw: ZhEn; termsEffective: string; privacyEffective: string };
+  legal: { forum: ZhEn; governingLaw: ZhEn; termsEffective: string; privacyEffective: string; crossBorderConsent?: boolean };
+}
+
+/** What a site sells (pricing.json). Amounts in the smallest unit of the site's currency; a missing part is not sold. */
+export interface SitePricing {
+  /** One plan, bought for 30 days. `intro` is the price of each of the first three months. */
+  pro?: { name: ZhEn; monthly: number; intro?: number; credits: { monthly: number; weekly: number }; products?: { appstore?: string } };
+  topUp?: { amounts: number[]; products?: Record<string, Record<string, number> | undefined> };
+  unlocks?: Record<string, number | undefined>;
+  marketplace?: { authorPercent: number; paidSubmissions: boolean };
 }
 
 export interface Brand {
@@ -54,9 +63,17 @@ export interface Brand {
   source?: { url: string };
   links?: Record<string, string | undefined>;
   releasesRepo?: string;
-  features: { marketingContent?: 'default' | 'none'; donations?: boolean; openSourceCards?: boolean };
+  features: {
+    marketingContent?: 'default' | 'none'; donations?: boolean; openSourceCards?: boolean;
+    community?: boolean; chatRoom?: boolean; quiz?: boolean; membershipTiers?: boolean;
+  };
+  pricing: { cn?: SitePricing; intl?: SitePricing };
   mailColour: string;
   webEditor: boolean;
+  /** URL codes of the languages with a logo of their own. */
+  logoLocales: string[];
+  /** The line about the original project that every other brand shows; empty in the default brand. */
+  upstreamNotice: string;
   /** URL codes of the languages the brand offers. */
   locales: string[];
 }
@@ -74,6 +91,9 @@ export const RELEASES_REPO: string | undefined = brand.releasesRepo;
 
 /** The product name in a language. */
 export const brandName = (lang: string): string => brand.names[lang] ?? brand.name.full;
+
+/** The logo with the name, in a language. */
+export const logoOf = (lang: string): string => (brand.logoLocales.includes(lang) ? `/brand/logo/${lang}.png` : '/brand/logo.png');
 
 /** The product name for HTTP headers, which take ASCII only. */
 export const brandHeaderName = /^[\x20-\x7e]+$/.test(brand.name.full) ? brand.name.full : brand.name.ascii;

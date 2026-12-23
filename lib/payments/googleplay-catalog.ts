@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { brand } from '@/lib/brand';
 
 /**
  * Google Play Billing 消耗型商品目录与站点面值权威表。
@@ -10,16 +11,8 @@
  */
 
 export const GOOGLEPLAY_CATALOG: Record<string, Readonly<Record<string, number>>> = {
-  USD: {
-    'credits.usd.10': 1000,
-    'credits.usd.20': 2000,
-    'credits.usd.50': 5000,
-  },
-  CNY: {
-    'credits.cny.50': 5000,
-    'credits.cny.100': 10000,
-    'credits.cny.300': 30000,
-  },
+  USD: brand.pricing.intl?.topUp?.products?.googleplay ?? {},
+  CNY: brand.pricing.cn?.topUp?.products?.googleplay ?? {},
 };
 
 /**

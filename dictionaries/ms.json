@@ -724,7 +724,7 @@
     "webDocLink": "Mula pantas SDK",
     "filePick": "Klik untuk memilih pakej plugin (.zip)",
     "priceLabel": "Harga (CNY)",
-    "priceHint": "0 = percuma; biarkan kosong untuk mengekalkan harga versi sebelumnya. Sehingga CNY 1999. Entri berbayar: anda menerima 70% daripada nilai jualan sebagai Credits (tidak boleh dikeluarkan). {terms}",
+    "priceHint": "0 = percuma; biarkan kosong untuk mengekalkan harga versi sebelumnya. Sehingga CNY 1999. Entri berbayar: anda menerima [[share.author]]% daripada nilai jualan sebagai Credits (tidak boleh dikeluarkan). {terms}",
     "priceInvalid": "Harga mesti 0 (percuma) atau antara 0.01 hingga 1999 CNY",
     "priceUnavailable": "Penyerahan berbayar belum dibuka di laman ini. {terms}",
     "termsLink": "Lihat Terma, seksyen 6.",
@@ -832,7 +832,7 @@
       "outputPlaceholder": "cth. Memorandum semakan dengan penilaian keseluruhan, senarai risiko (petikan / risiko / pindaan dicadangkan), dan cadangan lanjut.",
       "price": "Harga (CNY)",
       "pricePlaceholder": "0",
-      "priceHint": "0 = percuma. Sehingga CNY 1999. Entri berbayar: anda menerima 70% daripada nilai jualan sebagai Credits (tidak boleh dikeluarkan). {terms}",
+      "priceHint": "0 = percuma. Sehingga CNY 1999. Entri berbayar: anda menerima [[share.author]]% daripada nilai jualan sebagai Credits (tidak boleh dikeluarkan). {terms}",
       "priceUnavailable": "Penyerahan berbayar belum dibuka di laman ini. {terms}",
       "termsLink": "Lihat Terma, seksyen 6."
     },
@@ -1207,7 +1207,7 @@
       "feature": "Buka ciri"
     },
     "earningsTitle": "Pendapatan pencipta",
-    "earningsHint": "Entri berbayar: anda menerima 70% daripada nilai jualan sebagai Credits (tidak boleh dikeluarkan). {terms}",
+    "earningsHint": "Entri berbayar: anda menerima [[share.author]]% daripada nilai jualan sebagai Credits (tidak boleh dikeluarkan). {terms}",
     "earningsHintIntl": "Penyerahan berbayar belum dibuka di laman ini. {terms}",
     "termsLink": "Lihat Terma, seksyen 6.",
     "earningsTotal": "Jumlah",
@@ -1498,7 +1498,7 @@
       "fetchedAt": "Dikemas kini {time}"
     },
     "rechargeProTip": "Tip: Personal Pro kini {intro}/bln (biasa {monthly}/bln) termasuk {monthlyCredits} Credits setiap 30 hari dan storan awan 3GB.",
-    "rechargeProTipCta": "Dapatkan Personal Pro dengan ¥9.9 ->",
+    "rechargeProTipCta": "Dapatkan Personal Pro dengan [[price.intro]] ->",
     "dangerFactOneSite": "Kemahiran, pemalam dan ciri yang anda beli tidak boleh dipulihkan."
   },
   "purchase": {
@@ -2106,7 +2106,7 @@
   "pricingPage": {
     "eyebrow": "Harga",
     "title": "Harga",
-    "metaDescription": "Bayar mengikut penggunaan, Personal Pro pada CNY 149 sebulan, atau penyebaran khusus. Pro merangkumi Credits berkala, papan keratan dan staging tanpa had, serta 3GB storan awan kekal.",
+    "metaDescription": "Bayar mengikut penggunaan, Personal Pro pada CNY [[price.standard]] sebulan, atau penyebaran khusus. Pro merangkumi Credits berkala, papan keratan dan staging tanpa had, serta 3GB storan awan kekal.",
     "heroTitle": "Edisi Komuniti percuma. Pro Peribadi {price} sebulan.",
     "heroSubtitle": "Aplikasi desktop ialah sumber terbuka dan percuma, fail anda kekal pada mesin anda. Pro menambah Credits berkala, storan awan 3GB dan papan klip tanpa had. Satu pembelian meliputi 30 hari, tiada pembaharuan automatik.",
     "why": {
@@ -2293,7 +2293,7 @@
     "marketplaceAuthor": {
       "titleIntl": "Terbitkan skill dan plugin di Pasaran",
       "title": "Jual Skill / plugin di marketplace",
-      "body": "Jual aliran kerja berbayar untuk kerja undang-undang dan dokumen. Entri berbayar: anda menerima 70% daripada nilai jualan sebagai Credits (tidak boleh dikeluarkan). {terms}",
+      "body": "Jual aliran kerja berbayar untuk kerja undang-undang dan dokumen. Entri berbayar: anda menerima [[share.author]]% daripada nilai jualan sebagai Credits (tidak boleh dikeluarkan). {terms}",
       "bodyIntl": "Penyerahan berbayar belum dibuka di laman ini. {terms}",
       "termsLink": "Lihat Terma, seksyen 6.",
       "ctaTerms": "Terma marketplace",

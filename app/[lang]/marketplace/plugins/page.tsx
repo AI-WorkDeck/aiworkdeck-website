@@ -54,7 +54,7 @@ export default async function MarketplacePluginsPage({ params }: { params: Promi
     const en = toBaseLocale(lang) === 'en';
     const me = await getSessionUser();
     // 包晴天律师（积分通道开着）：购买按钮改为扣包晴天积分
-    const featureProducts = listFeatureProducts().map(p => ({
+    const featureProducts = listFeatureProducts().filter(p => p.priceCents > 0).map(p => ({
         ...p,
         owned: !!me && hasEntitlement(me.id, p.key),
     }));

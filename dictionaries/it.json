@@ -752,7 +752,7 @@
     "webDocLink": "Guida rapida all'SDK",
     "filePick": "Fai clic per scegliere il pacchetto del plugin (.zip)",
     "priceLabel": "Prezzo (CNY)",
-    "priceHint": "0 = gratuito; lascia vuoto per mantenere il prezzo della versione precedente. Fino a CNY 1999. Voci a pagamento: ricevi il 70% dell’importo della vendita in Credits (non prelevabili). {terms}",
+    "priceHint": "0 = gratuito; lascia vuoto per mantenere il prezzo della versione precedente. Fino a CNY 1999. Voci a pagamento: ricevi il [[share.author]]% dell’importo della vendita in Credits (non prelevabili). {terms}",
     "priceInvalid": "Il prezzo deve essere 0 (gratuito) o compreso tra 0,01 e 1999 CNY",
     "priceUnavailable": "Gli invii a pagamento non sono ancora aperti su questo sito. {terms}",
     "termsLink": "Vedi i Termini, sezione 6.",
@@ -860,7 +860,7 @@
       "outputPlaceholder": "ad es. Un memo di revisione con una valutazione complessiva, un elenco dei rischi (citazione / rischio / formulazione suggerita) e ulteriori raccomandazioni.",
       "price": "Prezzo (CNY)",
       "pricePlaceholder": "0",
-      "priceHint": "0 = gratuito. Fino a CNY 1999. Voci a pagamento: ricevi il 70% dell’importo della vendita in Credits (non prelevabili). {terms}",
+      "priceHint": "0 = gratuito. Fino a CNY 1999. Voci a pagamento: ricevi il [[share.author]]% dell’importo della vendita in Credits (non prelevabili). {terms}",
       "priceUnavailable": "Gli invii a pagamento non sono ancora aperti su questo sito. {terms}",
       "termsLink": "Vedi i Termini, sezione 6."
     },
@@ -1239,7 +1239,7 @@
       "feature": "Sblocco funzionalità"
     },
     "earningsTitle": "Guadagni dei creator",
-    "earningsHint": "Voci a pagamento: ricevi il 70% dell’importo della vendita in Credits (non prelevabili). {terms}",
+    "earningsHint": "Voci a pagamento: ricevi il [[share.author]]% dell’importo della vendita in Credits (non prelevabili). {terms}",
     "earningsHintIntl": "Gli invii a pagamento non sono ancora aperti su questo sito. {terms}",
     "termsLink": "Vedi i Termini, sezione 6.",
     "earningsTotal": "Totale",
@@ -1530,7 +1530,7 @@
       "fetchedAt": "Aggiornato {time}"
     },
     "rechargeProTip": "Consiglio: Personal Pro ora costa {intro}/mese (anziché {monthly}/mese) e include {monthlyCredits} Credits ogni 30 giorni e 3 GB cloud.",
-    "rechargeProTipCta": "Attiva Personal Pro a ¥9.9 ->",
+    "rechargeProTipCta": "Attiva Personal Pro a [[price.intro]] ->",
     "dangerFactOneSite": "Le competenze, i plugin e le funzionalità acquistati non possono essere recuperati."
   },
   "purchase": {
@@ -2142,7 +2142,7 @@
   "pricingPage": {
     "eyebrow": "Pricing",
     "title": "Prezzi",
-    "metaDescription": "Pagamento a consumo, Personal Pro a 149 CNY al mese oppure una distribuzione dedicata. Pro include Crediti periodici, appunti e area di staging illimitati e 3 GB di archiviazione cloud persistente.",
+    "metaDescription": "Pagamento a consumo, Personal Pro a [[price.standard]] CNY al mese oppure una distribuzione dedicata. Pro include Crediti periodici, appunti e area di staging illimitati e 3 GB di archiviazione cloud persistente.",
     "heroTitle": "L'edizione Community è gratuita. Pro personale costa {price} al mese.",
     "heroSubtitle": "L'app desktop è open source e gratuita, e i tuoi file restano sul tuo computer. Pro aggiunge Credits periodici, 3 GB di cloud e appunti illimitati. Un unico acquisto copre 30 giorni, senza rinnovo automatico.",
     "why": {
@@ -2329,7 +2329,7 @@
     "marketplaceAuthor": {
       "titleIntl": "Pubblica skill e plugin nel Marketplace",
       "title": "Vendi Skill / plugin sul marketplace",
-      "body": "Vendi flussi di lavoro a pagamento per il lavoro legale e documentale. Voci a pagamento: ricevi il 70% dell’importo della vendita in Credits (non prelevabili). {terms}",
+      "body": "Vendi flussi di lavoro a pagamento per il lavoro legale e documentale. Voci a pagamento: ricevi il [[share.author]]% dell’importo della vendita in Credits (non prelevabili). {terms}",
       "bodyIntl": "Gli invii a pagamento non sono ancora aperti su questo sito. {terms}",
       "termsLink": "Vedi i Termini, sezione 6.",
       "ctaTerms": "Termini del marketplace",

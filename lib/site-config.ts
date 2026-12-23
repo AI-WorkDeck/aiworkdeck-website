@@ -87,7 +87,7 @@ export interface SiteConfig {
   otherSite?: { id: SiteId; origin: string; host: string; labelZh: string; labelEn: string };
   /** Credits → 美元的折算汇率。本币已是美元时为 1。 */
   usdExchangeRate: number;
-  /** 是否接受付费投稿（国际站首期只上免费与官方条目，见设计文档决策 3）。 */
+  /** 是否接受付费投稿（pricing.json；默认品牌的国际站首期只上免费与官方条目，见设计文档决策 3）。 */
   allowPaidSubmissions: boolean;
   /**
    * 本站对应的插件云后端 origin。**Office 插件安装器不是与站点无关的**：
@@ -136,7 +136,6 @@ const SITE_RULES = {
     showChineseEntityName: true,
     // 与 lib/ai-quota.ts 的既有默认一致（管理后台可覆盖）
     usdExchangeRate: 7.3,
-    allowPaidSubmissions: true,
     offersWpsAddin: true,
   },
   intl: {
@@ -147,7 +146,6 @@ const SITE_RULES = {
     showChineseEntityName: false,
     // 本币已是美元
     usdExchangeRate: 1,
-    allowPaidSubmissions: false,
     offersWpsAddin: false,
   },
 } as const;
@@ -162,6 +160,7 @@ function buildSite(id: SiteId): SiteConfig | undefined {
     host: hostOf(site.web.origin),
     origin: site.web.origin,
     ...SITE_RULES[id],
+    allowPaidSubmissions: !!brand.pricing[id]?.marketplace?.paidSubmissions,
     defaultLocale: offeredBase(SITE_RULES[id].defaultLocale),
     // 《互联网信息服务管理办法》第十二条：境内服务器面向公众提供服务必须在首页底部标明。
     // 境外站点（.ai 不可备案）的品牌目录里没有备案号，页脚就不渲染。

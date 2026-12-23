@@ -760,7 +760,7 @@
     "webDocLink": "Inicio rápido del SDK",
     "filePick": "Haga clic para elegir el paquete del plugin (.zip)",
     "priceLabel": "Precio (CNY)",
-    "priceHint": "0 = gratis; déjalo vacío para mantener el precio de la versión anterior. Hasta 1999 CNY. Entradas de pago: recibes el 70 % del importe de la venta en Credits (no retirables). {terms}",
+    "priceHint": "0 = gratis; déjalo vacío para mantener el precio de la versión anterior. Hasta 1999 CNY. Entradas de pago: recibes el [[share.author]] % del importe de la venta en Credits (no retirables). {terms}",
     "priceInvalid": "El precio debe ser 0 (gratis) o estar entre 0,01 y 1999 CNY",
     "priceUnavailable": "Este sitio aún no acepta envíos de pago. {terms}",
     "termsLink": "Consulta los Términos, sección 6.",
@@ -868,7 +868,7 @@
       "outputPlaceholder": "p. ej. Un memorándum de revisión con una valoración general, una lista de riesgos (cita / riesgo / redacción sugerida) y recomendaciones adicionales.",
       "price": "Precio (CNY)",
       "pricePlaceholder": "0",
-      "priceHint": "0 = gratis. Hasta 1999 CNY. Entradas de pago: recibes el 70 % del importe de la venta en Credits (no retirables). {terms}",
+      "priceHint": "0 = gratis. Hasta 1999 CNY. Entradas de pago: recibes el [[share.author]] % del importe de la venta en Credits (no retirables). {terms}",
       "priceUnavailable": "Este sitio aún no acepta envíos de pago. {terms}",
       "termsLink": "Consulta los Términos, sección 6."
     },
@@ -1247,7 +1247,7 @@
       "feature": "Desbloqueo de función"
     },
     "earningsTitle": "Ingresos de creadores",
-    "earningsHint": "Entradas de pago: recibes el 70 % del importe de la venta en Credits (no retirables). {terms}",
+    "earningsHint": "Entradas de pago: recibes el [[share.author]] % del importe de la venta en Credits (no retirables). {terms}",
     "earningsHintIntl": "Este sitio aún no acepta envíos de pago. {terms}",
     "termsLink": "Consulta los Términos, sección 6.",
     "earningsTotal": "Total",
@@ -1538,7 +1538,7 @@
       "fetchedAt": "Actualizado {time}"
     },
     "rechargeProTip": "Consejo: Personal Pro cuesta ahora {intro}/mes (normal {monthly}/mes) e incluye {monthlyCredits} Credits cada 30 días y 3 GB en la nube.",
-    "rechargeProTipCta": "Activar Personal Pro por ¥9.9 ->",
+    "rechargeProTipCta": "Activar Personal Pro por [[price.intro]] ->",
     "dangerFactOneSite": "Las habilidades, plugins y funciones que hayas comprado no se pueden recuperar."
   },
   "purchase": {
@@ -2150,7 +2150,7 @@
   "pricingPage": {
     "eyebrow": "Precios",
     "title": "Precios",
-    "metaDescription": "Pago por uso, Personal Pro por 149 CNY al mes, o una implementación dedicada. Pro incluye Credits periódicos, portapapeles y staging ilimitados, y 3 GB de almacenamiento persistente en la nube.",
+    "metaDescription": "Pago por uso, Personal Pro por [[price.standard]] CNY al mes, o una implementación dedicada. Pro incluye Credits periódicos, portapapeles y staging ilimitados, y 3 GB de almacenamiento persistente en la nube.",
     "heroTitle": "La edición comunitaria es gratuita. Pro personal cuesta {price} al mes.",
     "heroSubtitle": "La aplicación de escritorio es de código abierto y gratuita, y tus archivos se quedan en tu equipo. Pro añade Credits por periodo, 3 GB de nube y un portapapeles ilimitado. Una compra cubre 30 días, sin renovación automática.",
     "why": {
@@ -2337,7 +2337,7 @@
     "marketplaceAuthor": {
       "titleIntl": "Publica skills y plugins en el Marketplace",
       "title": "Venda Skills / plugins en el marketplace",
-      "body": "Vende flujos de trabajo de pago para trabajo jurídico y documental. Entradas de pago: recibes el 70 % del importe de la venta en Credits (no retirables). {terms}",
+      "body": "Vende flujos de trabajo de pago para trabajo jurídico y documental. Entradas de pago: recibes el [[share.author]] % del importe de la venta en Credits (no retirables). {terms}",
       "bodyIntl": "Este sitio aún no acepta envíos de pago. {terms}",
       "termsLink": "Consulta los Términos, sección 6.",
       "ctaTerms": "Términos del marketplace",

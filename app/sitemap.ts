@@ -103,7 +103,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
 
     // 只列公开可见的帖子：listPosts 默认已排除软删与隐藏帖，limit 给大一点兜住增长
-    for (const post of listPosts({ limit: 1000 }).posts) {
+    if (isOffered('/community')) for (const post of listPosts({ limit: 1000 }).posts) {
         for (const lang of i18n.locales) {
             items.push(
                 entry(`/community/post/${post.id}`, lang, {

@@ -7,7 +7,10 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { faqPageJsonLd } from '@/lib/structured-data';
 import { PRO_INTRO_MONTHS, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
 import { SITE_ID, siteConfig, US_SITE_ORIGIN } from '@/lib/site-config';
+import { brand } from '@/lib/brand';
 import { MARKETING } from '@/lib/features';
+import { offerHero } from '@/components/pricing/offer';
+import { SITE_PRICING } from '@/lib/saas-pricing';
 
 /**
  * 独立订阅定价页（定稿 v2）。
@@ -22,6 +25,10 @@ export async function generateMetadata({
     const dict = await getDictionary(lang);
     const t = dict.pricingPage;
     const intl = SITE_ID === 'intl';
+    if (!brand.isDefault) {
+        const hero = offerHero(t, lang);
+        return { title: hero.title, description: hero.subtitle, alternates: pageAlternates(lang, '/pricing', { crossSite: true }) };
+    }
     return {
         title: t.heroTitle.replace('{price}', SITE_SAAS_PRICING.proIntroMonthly),
         description: intl ? t.metaDescriptionIntl : t.metaDescription,
@@ -44,9 +51,9 @@ export default async function PricingPage({
 
     const intl = SITE_ID === 'intl';
     const faqLd = [
-        ...(t.saasFaq.intro && !intl ? [{ q: formatIntro(t.saasFaq.intro.q), a: formatIntro(t.saasFaq.intro.a) }] : []),
-        ...(intl ? [] : [{ q: t.saasFaq.trial.q, a: t.saasFaq.trial.a }]),
-        ...(intl ? [] : [{ q: t.saasFaq.seats.q, a: t.saasFaq.seats.a }]),
+        ...(t.saasFaq.intro && !intl && SITE_PRICING.pro?.intro !== undefined ? [{ q: formatIntro(t.saasFaq.intro.q), a: formatIntro(t.saasFaq.intro.a) }] : []),
+        ...(intl || !SITE_PRICING.pro ? [] : [{ q: t.saasFaq.trial.q, a: t.saasFaq.trial.a }]),
+        ...(intl || !brand.isDefault ? [] : [{ q: t.saasFaq.seats.q, a: t.saasFaq.seats.a }]),
         ...(MARKETING ? [{ q: t.saasFaq.agpl.q, a: t.saasFaq.agpl.a }] : []),
         { q: t.saasFaq.refund.q, a: t.saasFaq.refund.a },
         ...(siteConfig.otherSite && US_SITE_ORIGIN ? [{ q: t.saasFaq.regions.q, a: t.saasFaq.regions.a }] : []),

@@ -724,7 +724,7 @@
     "webDocLink": "SDK hızlı başlangıç",
     "filePick": "Eklenti paketini (.zip) seçmek için tıklayın",
     "priceLabel": "Fiyat (CNY)",
-    "priceHint": "0 = ücretsiz; önceki sürümün fiyatını korumak için boş bırakın. En fazla CNY 1999. Ücretli öğeler: satış tutarının %70’ini Credits olarak alırsınız (çekilemez). {terms}",
+    "priceHint": "0 = ücretsiz; önceki sürümün fiyatını korumak için boş bırakın. En fazla CNY 1999. Ücretli öğeler: satış tutarının %[[share.author]]’ini Credits olarak alırsınız (çekilemez). {terms}",
     "priceInvalid": "Fiyat 0 (ücretsiz) olmalı ya da 0,01 ile 1999 CNY arasında olmalıdır",
     "priceUnavailable": "Bu sitede ücretli gönderimler henüz açık değil. {terms}",
     "termsLink": "Koşullar, bölüm 6’ya bakın.",
@@ -832,7 +832,7 @@
       "outputPlaceholder": "örn. Genel bir değerlendirme, risk listesi (alıntı / risk / önerilen ifade) ve ek öneriler içeren bir inceleme notu.",
       "price": "Fiyat (CNY)",
       "pricePlaceholder": "0",
-      "priceHint": "0 = ücretsiz. En fazla CNY 1999. Ücretli öğeler: satış tutarının %70’ini Credits olarak alırsınız (çekilemez). {terms}",
+      "priceHint": "0 = ücretsiz. En fazla CNY 1999. Ücretli öğeler: satış tutarının %[[share.author]]’ini Credits olarak alırsınız (çekilemez). {terms}",
       "priceUnavailable": "Bu sitede ücretli gönderimler henüz açık değil. {terms}",
       "termsLink": "Koşullar, bölüm 6’ya bakın."
     },
@@ -1207,7 +1207,7 @@
       "feature": "Özellik kilidi açma"
     },
     "earningsTitle": "Yaratıcı kazançları",
-    "earningsHint": "Ücretli öğeler: satış tutarının %70’ini Credits olarak alırsınız (çekilemez). {terms}",
+    "earningsHint": "Ücretli öğeler: satış tutarının %[[share.author]]’ini Credits olarak alırsınız (çekilemez). {terms}",
     "earningsHintIntl": "Bu sitede ücretli gönderimler henüz açık değil. {terms}",
     "termsLink": "Koşullar, bölüm 6’ya bakın.",
     "earningsTotal": "Toplam",
@@ -1498,7 +1498,7 @@
       "fetchedAt": "{time} güncellendi"
     },
     "rechargeProTip": "İpucu: Personal Pro şu an ayda {intro} (normal {monthly}/ay) olup 30 günde {monthlyCredits} Credits ve 3GB bulut içerir.",
-    "rechargeProTipCta": "¥9.9 ile Personal Pro Al ->",
+    "rechargeProTipCta": "[[price.intro]] ile Personal Pro Al ->",
     "dangerFactOneSite": "Satın aldığınız Skill, eklenti ve özellikler kurtarılamaz."
   },
   "purchase": {
@@ -2106,7 +2106,7 @@
   "pricingPage": {
     "eyebrow": "Pricing",
     "title": "Fiyatlandırma",
-    "metaDescription": "Kullandıkça öde, aylık 149 CNY karşılığında Personal Pro veya özel bir dağıtım. Pro, dönemsel Credits, sınırsız pano ve staging ile 3 GB kalıcı bulut depolama alanı içerir.",
+    "metaDescription": "Kullandıkça öde, aylık [[price.standard]] CNY karşılığında Personal Pro veya özel bir dağıtım. Pro, dönemsel Credits, sınırsız pano ve staging ile 3 GB kalıcı bulut depolama alanı içerir.",
     "heroTitle": "Topluluk Sürümü ücretsiz. Kişisel Pro ayda {price}.",
     "heroSubtitle": "Masaüstü uygulaması açık kaynaklı ve ücretsizdir; dosyalarınız bilgisayarınızda kalır. Pro, dönemlik Credits, 3 GB bulut alanı ve sınırsız pano ekler. Tek satın alma 30 gün geçerlidir, otomatik yenileme yoktur.",
     "why": {
@@ -2293,7 +2293,7 @@
     "marketplaceAuthor": {
       "titleIntl": "Skill'leri ve eklentileri Marketplace'te yayımlayın",
       "title": "Marketplace'te Skills / eklenti satın",
-      "body": "Hukuk ve belge işleri için ücretli iş akışları satın. Ücretli öğeler: satış tutarının %70’ini Credits olarak alırsınız (çekilemez). {terms}",
+      "body": "Hukuk ve belge işleri için ücretli iş akışları satın. Ücretli öğeler: satış tutarının %[[share.author]]’ini Credits olarak alırsınız (çekilemez). {terms}",
       "bodyIntl": "Bu sitede ücretli gönderimler henüz açık değil. {terms}",
       "termsLink": "Koşullar, bölüm 6’ya bakın.",
       "ctaTerms": "Marketplace şartları",

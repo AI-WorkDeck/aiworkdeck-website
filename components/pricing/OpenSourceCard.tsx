@@ -8,7 +8,8 @@ import { LICENSE_URL } from '@/lib/structured-data';
 import { COMMERCIAL_LICENSE_URL } from '@/lib/saas-pricing';
 import { formatSiteAmount } from '@/lib/site-config';
 import { signupGrantDisplay, signupGrantLine } from '@/lib/signup-grant-display';
-import { REPO_URL } from '@/lib/brand';
+import { brand, REPO_URL } from '@/lib/brand';
+import { SELLS_BOTH_UNLOCKS, SELLS_TOP_UP } from '@/lib/features';
 
 /** 按需使用方案：本地免费起步、充值和功能解锁，保留开源许可入口。 */
 export function OpenSourceCard({ lang, p, download, grantLabels }: { lang: Locale; /** dict.pricingPage.openSource */ p: any; download: string; grantLabels?: any }) {
@@ -24,10 +25,10 @@ export function OpenSourceCard({ lang, p, download, grantLabels }: { lang: Local
                 {grantLine && <p className="mt-2 text-xs font-medium text-king-forest">{grantLine}</p>}
             </CardHeader>
             <CardContent className="flex-1 space-y-5 pt-6">
-                <PerkList perks={[p.perk1, p.perk2.replace('{topup}', formatSiteAmount(10000)), p.perk3, p.perk4]} />
+                <PerkList perks={[p.perk1, ...(SELLS_TOP_UP ? [p.perk2.replace('{topup}', formatSiteAmount(10000))] : []), ...(SELLS_BOTH_UNLOCKS ? [p.perk3] : []), p.perk4]} />
                 {REPO_URL && <p className="border-t border-neutral-gray-light/60 pt-4 text-xs leading-relaxed text-neutral-gray-medium">
                     <a href={LICENSE_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-king-forest hover:underline">AGPL-3.0</a>
-                    {' · '}<a href={COMMERCIAL_LICENSE_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-king-forest hover:underline">{p.agplLegalLink}</a>
+                    {brand.isDefault && <>{' · '}<a href={COMMERCIAL_LICENSE_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-king-forest hover:underline">{p.agplLegalLink}</a></>}
                 </p>}
             </CardContent>
             <CardFooter className="flex flex-col gap-2.5 pt-2">

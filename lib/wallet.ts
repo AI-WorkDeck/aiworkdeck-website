@@ -15,6 +15,7 @@ import {
     type LedgerKind,
 } from './credits';
 import { computeGrowth, tierFor } from './membership';
+import { MEMBERSHIP_TIERS } from './features';
 import { bqtProRightsUntil } from './bqt-member';
 
 /**
@@ -128,7 +129,7 @@ export function settleOrderPaid(
             });
             // **商店内购单不发会员充值赠送**（设计 §4.3）：应用商店渠道抽成 15%~30%，
             // 而 Credits 综合毛利仅 15%~25%；再叠会员赠送会把净利打成负数。
-            if (iapSourceKind) return result;
+            if (iapSourceKind || !MEMBERSHIP_TIERS) return result;
             // 会员充值赠送：按**含本笔后**的成长值定档（上面的 recharge 流水已落库）。
             // 赠送必须是 reward 批次（24 个月有效期、不可退现）——做成 topup 会被
             // 「退未消耗余额」变相提现。ledgerKind 复用既有 'gift'，不扩 kind 枚举；

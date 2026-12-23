@@ -724,7 +724,7 @@
     "webDocLink": "Bắt đầu nhanh với SDK",
     "filePick": "Nhấp để chọn gói plugin (.zip)",
     "priceLabel": "Giá (CNY)",
-    "priceHint": "0 = miễn phí; để trống để giữ giá của phiên bản trước. Tối đa CNY 1999. Mục trả phí: bạn nhận 70% giá trị bán dưới dạng Credits (không thể rút). {terms}",
+    "priceHint": "0 = miễn phí; để trống để giữ giá của phiên bản trước. Tối đa CNY 1999. Mục trả phí: bạn nhận [[share.author]]% giá trị bán dưới dạng Credits (không thể rút). {terms}",
     "priceInvalid": "Giá phải là 0 (miễn phí) hoặc từ 0,01 đến 1999 CNY",
     "priceUnavailable": "Trang này chưa mở nhận nội dung trả phí. {terms}",
     "termsLink": "Xem Điều khoản, mục 6.",
@@ -832,7 +832,7 @@
       "outputPlaceholder": "VD: Biên bản rà soát với đánh giá tổng thể, danh sách rủi ro (trích dẫn / rủi ro / cách viết đề xuất), và các khuyến nghị bổ sung.",
       "price": "Giá (CNY)",
       "pricePlaceholder": "0",
-      "priceHint": "0 = miễn phí. Tối đa CNY 1999. Mục trả phí: bạn nhận 70% giá trị bán dưới dạng Credits (không thể rút). {terms}",
+      "priceHint": "0 = miễn phí. Tối đa CNY 1999. Mục trả phí: bạn nhận [[share.author]]% giá trị bán dưới dạng Credits (không thể rút). {terms}",
       "priceUnavailable": "Trang này chưa mở nhận nội dung trả phí. {terms}",
       "termsLink": "Xem Điều khoản, mục 6."
     },
@@ -1207,7 +1207,7 @@
       "feature": "Mở khóa tính năng"
     },
     "earningsTitle": "Thu nhập của nhà sáng tạo",
-    "earningsHint": "Mục trả phí: bạn nhận 70% giá trị bán dưới dạng Credits (không thể rút). {terms}",
+    "earningsHint": "Mục trả phí: bạn nhận [[share.author]]% giá trị bán dưới dạng Credits (không thể rút). {terms}",
     "earningsHintIntl": "Trang này chưa mở nhận nội dung trả phí. {terms}",
     "termsLink": "Xem Điều khoản, mục 6.",
     "earningsTotal": "Tổng cộng",
@@ -1498,7 +1498,7 @@
       "fetchedAt": "Cập nhật {time}"
     },
     "rechargeProTip": "Mẹo: Personal Pro hiện chỉ {intro}/tháng (giá gốc {monthly}/tháng), có {monthlyCredits} Credits/30 ngày và 3GB đám mây.",
-    "rechargeProTipCta": "Chọn Personal Pro với ¥9.9 ->",
+    "rechargeProTipCta": "Chọn Personal Pro với [[price.intro]] ->",
     "dangerFactOneSite": "Kỹ năng, plugin và tính năng bạn đã mua không thể khôi phục."
   },
   "purchase": {
@@ -2106,7 +2106,7 @@
   "pricingPage": {
     "eyebrow": "Bảng giá",
     "title": "Bảng giá",
-    "metaDescription": "Trả phí theo mức dùng, Personal Pro với giá 149 NDT mỗi tháng, hoặc triển khai chuyên dụng. Gói Pro bao gồm Credit định kỳ, clipboard và staging không giới hạn, cùng 3GB lưu trữ đám mây vĩnh viễn.",
+    "metaDescription": "Trả phí theo mức dùng, Personal Pro với giá [[price.standard]] NDT mỗi tháng, hoặc triển khai chuyên dụng. Gói Pro bao gồm Credit định kỳ, clipboard và staging không giới hạn, cùng 3GB lưu trữ đám mây vĩnh viễn.",
     "heroTitle": "Bản Cộng đồng miễn phí. Pro cá nhân {price}/tháng.",
     "heroSubtitle": "Ứng dụng máy tính là mã nguồn mở và miễn phí, tệp của bạn nằm trên máy bạn. Pro bổ sung Credits theo chu kỳ, 3GB dung lượng đám mây và clipboard không giới hạn. Một lần mua áp dụng trong 30 ngày, không tự động gia hạn.",
     "why": {
@@ -2293,7 +2293,7 @@
     "marketplaceAuthor": {
       "titleIntl": "Đăng skill và plugin trên Chợ ứng dụng",
       "title": "Bán Skills / plugin trên marketplace",
-      "body": "Bán quy trình trả phí cho công việc pháp lý và tài liệu. Mục trả phí: bạn nhận 70% giá trị bán dưới dạng Credits (không thể rút). {terms}",
+      "body": "Bán quy trình trả phí cho công việc pháp lý và tài liệu. Mục trả phí: bạn nhận [[share.author]]% giá trị bán dưới dạng Credits (không thể rút). {terms}",
       "bodyIntl": "Trang này chưa mở nhận nội dung trả phí. {terms}",
       "termsLink": "Xem Điều khoản, mục 6.",
       "ctaTerms": "Điều khoản marketplace",

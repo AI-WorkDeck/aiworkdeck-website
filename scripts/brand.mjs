@@ -20,7 +20,7 @@ if (process.argv.includes('--keep-in-build')) {
   process.exit(0);
 }
 
-const { LOCALES, assetPath, loadBrand, resolveBrand, tokenValues } = await import(pathToFileURL(path.join(ensureBrandKit(), 'brand/tools/lib/brand.mjs')));
+const { LOCALES, assetPath, loadBrand, lockupPath, resolveBrand, tokenValues } = await import(pathToFileURL(path.join(ensureBrandKit(), 'brand/tools/lib/brand.mjs')));
 const loaded = loadBrand();
 const brand = resolveBrand(loaded);
 
@@ -51,9 +51,11 @@ write('brand-tokens.generated.json', tokens);
 const site = (s) => s && {
   ...pick(s, 'enabled', 'displayName', 'contactEmail', 'web', 'filing'),
   hosts: pick(s.hosts, 'cloudBackend', 'downloads'),
-  legal: pick(s.legal, 'forum', 'governingLaw', 'termsEffective', 'privacyEffective'),
+  legal: pick(s.legal, 'forum', 'governingLaw', 'termsEffective', 'privacyEffective', 'crossBorderConsent'),
 };
 const { ids } = brand;
+// A language may have its own picture of the logo with the name (assets.logo.locales).
+const logos = LOCALES.filter((l) => brand.features.locales.includes(l.code) && lockupPath(loaded, l.code) !== lockupPath(loaded, 'zz-ZZ')).map((l) => [l.website, lockupPath(loaded, l.code)]);
 const edition = (lang) => { const e = brand.copy.edition; return lang === 'zh-hant' ? e?.['zh-Hant'] || e?.zh : lang === 'zh' ? e?.zh : e?.en; };
 write('brand.generated.json', {
   ...pick(brand, 'id', 'isDefault', 'contact', 'source', 'links'),
@@ -71,16 +73,20 @@ write('brand.generated.json', {
     desktop: pick(ids.desktop, 'artifactBaseName'),
     miniprogram: pick(ids.miniprogram, 'appId'),
   },
-  features: pick(brand.features, 'marketingContent', 'donations', 'openSourceCards'),
+  features: pick(brand.features, 'marketingContent', 'donations', 'openSourceCards', 'community', 'chatRoom', 'quiz', 'membershipTiers'),
+  // What the brand sells, per site (pricing.json); without that file nothing.
+  pricing: loaded.pricing ?? {},
   // Colour of the code in the built-in emails.
   mailColour: (loaded.palette.web ?? loaded.palette).logo['mark-deep'],
   sms: pick(brand.messaging.sms, 'signName', 'templateCode'),
   // The browser editor (/web) is a separate build, docs/self-hosting.md. The default brand always has it.
+  logoLocales: logos.map(([lang]) => lang),
+  upstreamNotice: loaded.isDefault ? '' : brand.upstreamNotice,
   webEditor: loaded.isDefault || fs.existsSync(path.join(ROOT, 'public/web/index.html')),
   // owner/name of the GitHub repository whose releases carry the installers, read from the update addresses.
   releasesRepo: brand.update.manifestUrls?.default?.map((url) => /^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\//.exec(url)?.[1]).find(Boolean),
 });
-await writeLook(loaded, assetPath);
+await writeLook(loaded, assetPath, logos);
 
 write('brand-workbench.generated.json', {
   id: brand.id, isDefault: loaded.isDefault, name: brand.name.full, aiAuthor: ids.documentAiAuthor,

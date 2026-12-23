@@ -1,3 +1,4 @@
+import { SELLS_ITEMS } from '@/lib/features';
 import { publicHttpsUrl, validatePluginPlatformManifest } from './plugin-manifest-platform';
 import { toZhHant } from '@/lib/zh-hant';
 import fs from 'fs';
@@ -75,7 +76,7 @@ export interface PluginEntry {
 }
 
 /** 定价上限：¥1999，与 lib/products.ts 保持一致 */
-export const MAX_PLUGIN_PRICE_CENTS = 199900;
+export const MAX_PLUGIN_PRICE_CENTS = SELLS_ITEMS ? 199900 : 0;
 
 function ensureDirs() {
   fs.mkdirSync(path.join(process.cwd(), 'data'), { recursive: true });

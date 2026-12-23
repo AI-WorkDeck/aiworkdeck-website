@@ -751,7 +751,7 @@
     "webDocLink": "SDK quick start",
     "filePick": "Click to choose the plugin package (.zip)",
     "priceLabel": "Price (CNY)",
-    "priceHint": "0 = free; leave blank to keep the previous version’s price. Up to CNY 1999. Paid entries: you receive 70% of the sale as Credits (not withdrawable). {terms}",
+    "priceHint": "0 = free; leave blank to keep the previous version’s price. Up to CNY 1999. Paid entries: you receive [[share.author]]% of the sale as Credits (not withdrawable). {terms}",
     "priceInvalid": "Price must be 0 (free) or between 0.01 and 1999 CNY",
     "priceUnavailable": "Paid submissions aren’t open on this site yet. {terms}",
     "termsLink": "See the Terms, section 6.",
@@ -859,7 +859,7 @@
       "outputPlaceholder": "e.g. A review memo with an overall assessment, a risk list (quote / risk / suggested wording), and further recommendations.",
       "price": "Price (CNY)",
       "pricePlaceholder": "0",
-      "priceHint": "0 = free. Up to CNY 1999. Paid entries: you receive 70% of the sale as Credits (not withdrawable). {terms}",
+      "priceHint": "0 = free. Up to CNY 1999. Paid entries: you receive [[share.author]]% of the sale as Credits (not withdrawable). {terms}",
       "priceUnavailable": "Paid submissions aren’t open on this site yet. {terms}",
       "termsLink": "See the Terms, section 6."
     },
@@ -1237,7 +1237,7 @@
       "feature": "Feature unlock"
     },
     "earningsTitle": "Creator earnings",
-    "earningsHint": "Paid entries: you receive 70% of the sale as Credits (not withdrawable). {terms}",
+    "earningsHint": "Paid entries: you receive [[share.author]]% of the sale as Credits (not withdrawable). {terms}",
     "earningsHintIntl": "Paid submissions aren’t open on this site yet. {terms}",
     "termsLink": "See the Terms, section 6.",
     "earningsTotal": "Total",
@@ -1528,7 +1528,7 @@
       "fetchedAt": "Updated {time}"
     },
     "rechargeProTip": "Tip: Personal Pro is {intro}/mo right now (regularly {monthly}/mo) and includes {monthlyCredits} Credits per 30 days, 3GB cloud storage, and unlimited clipboard.",
-    "rechargeProTipCta": "Get Personal Pro for ¥9.9 instead ->",
+    "rechargeProTipCta": "Get Personal Pro for [[price.intro]] instead ->",
     "dangerFactOneSite": "Skills, plugins and features you have bought cannot be recovered."
   },
   "purchase": {
@@ -2139,7 +2139,7 @@
   "pricingPage": {
     "eyebrow": "Pricing",
     "title": "Pricing",
-    "metaDescription": "Pay as you go, Personal Pro at CNY 149 per month, or a dedicated deployment. Pro includes periodic Credits, unlimited clipboard and staging, and 3GB persistent cloud storage.",
+    "metaDescription": "Pay as you go, Personal Pro at CNY [[price.standard]] per month, or a dedicated deployment. Pro includes periodic Credits, unlimited clipboard and staging, and 3GB persistent cloud storage.",
     "heroTitle": "Community Edition is free. Personal Pro is {price} a month.",
     "heroSubtitle": "The desktop app is open source and free, and your files stay on your machine. Pro adds periodic Credits, 3GB of cloud storage and an unlimited clipboard; one purchase covers 30 days, with no automatic renewal.",
     "why": {
@@ -2326,7 +2326,7 @@
     "marketplaceAuthor": {
       "title": "Sell skills and plugins in the Marketplace",
       "titleIntl": "Publish skills and plugins in the Marketplace",
-      "body": "Sell paid workflows for legal and document work. Paid entries: you receive 70% of the sale as Credits (not withdrawable). {terms}",
+      "body": "Sell paid workflows for legal and document work. Paid entries: you receive [[share.author]]% of the sale as Credits (not withdrawable). {terms}",
       "bodyIntl": "Paid submissions aren’t open on this site yet. {terms}",
       "termsLink": "See the Terms, section 6.",
       "ctaTerms": "Marketplace terms",
