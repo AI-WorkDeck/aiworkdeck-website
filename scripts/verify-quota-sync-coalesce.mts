@@ -26,7 +26,7 @@ fs.writeFileSync(path.join(cwd, 'data', 'users.json'), JSON.stringify([
 
 const mgmt = await import('@/lib/openrouter-mgmt');
 (await import('@/lib/fx-rate')).__setFxFetchForTests(async () => { throw new Error('fx offline'); });
-const { syncAiQuota, centsFromUsd } = await import('@/lib/ai-quota');
+const { syncAiQuota } = await import('@/lib/ai-quota');
 const { getBalance, grantCredits } = await import('@/lib/wallet');
 const { withTransaction } = await import('@/lib/db');
 const RATE = (await import('@/lib/ai-config')).getExchangeRateInfo().rate;
@@ -85,6 +85,8 @@ for (const s of await Promise.all(late)) assert.strictEqual(s.usageUsd, 2, 'late
 assert.strictEqual(gets, 2, 'one running + one shared trailing sync');
 
 // 3) Money: usage 0 -> 2 USD charged exactly once despite 10 overlapping calls.
-const owed = centsFromUsd(2, RATE, MARGIN);
+// whole cents of an exact charge; the rest is carried (lib/ai-carry.ts)
+const wholeCents = (usd: number, rate: number, margin: number) => Math.floor(usd * rate * margin * 100 + 1e-6);
+const owed = wholeCents(2, RATE, MARGIN);
 assert.strictEqual(bal0 - getBalance(userId), owed, `charged once: expected ${owed} cents`);
 console.log('verify-quota-sync-coalesce: OK');

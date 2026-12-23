@@ -1140,7 +1140,7 @@
     "recharge": "Nạp tiền",
     "ledgerTitle": "Giao dịch",
     "ledgerEmpty": "Chưa có giao dịch nào",
-    "aiCarryLine": "Các khoản phí AI nhỏ được cộng dồn và trừ vào số dư của bạn theo từng xu tròn. Chưa trừ: {amount}.",
+    "aiCarryLine": "Các khoản phí AI nhỏ được cộng dồn và trừ vào số dư của bạn theo từng bước {unit}. Chưa trừ: {amount}.",
     "colTime": "Thời gian",
     "colKind": "Loại",
     "colAmount": "Số tiền",

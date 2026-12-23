@@ -15,6 +15,7 @@ import {
 } from './openrouter-keys';
 import { lastFullSignOut } from './sign-in-changes';
 import * as mgmt from './openrouter-mgmt';
+import { addAiCharge, exactCents, sub, toNumber } from './ai-carry';
 import { refreshBqtSnapshot } from './bqt-ai';
 import { laggedUsage, perRequestSettleEnabled, settlePendingGenerationsLocked } from './platform-ai/or-generations';
 
@@ -92,17 +93,12 @@ export function usdFromCents(cents: number, exchangeRate: number, marginMultipli
     return usdCents / 100;
 }
 
-/** 美元用量 → 人民币分。向上取整，成本不能少收（与上一函数刻意不对称）。 */
-export function centsFromUsd(usd: number, exchangeRate: number, marginMultiplier: number): number {
-    return Math.ceil(usd * exchangeRate * marginMultiplier * 100);
-}
-
 function round2(n: number): number {
     return Math.round(n * 100) / 100;
 }
 
 /**
- * 把远端新增用量回抄成 Credits 扣减。
+ * 把远端新增用量回抄成 Credits 扣减。按「成本 × 毛利」精确计，只扣整分，不足一分的留在账户上累计（lib/ai-carry.ts）。
  * 余额不足时只扣到 0 并记 audit——绝不把余额扣成负数。
  *
  * 汇率由调用方传入：即时汇率会在后台刷新（dev-board#853），同一次同步里回抄与重设 limit
@@ -116,7 +112,9 @@ export function settleUsage(
     marginMultiplier: number,
     // W21-post: when the remote usage was read (taken AFTER the read returns). Every watermark advance records
     // it, so lib/platform-ai/or-generations.ts can tell whether a generation is already inside settledUsageUsd.
-    usageReadAt: string = new Date().toISOString()
+    usageReadAt: string = new Date().toISOString(),
+    // Only for keys closed and settled long ago (China site): the small tail the old rule dropped stays dropped.
+    ignoreSmallTail = false
 ): number {
     return withTransaction(db => {
     row = db.prepare('SELECT * FROM openrouter_keys WHERE id=?').get(row.id) as OrKeyRow;
@@ -130,13 +128,12 @@ export function settleUsage(
         return 0;
     }
 
-    const deltaUsd = remoteUsageUsd - row.settledUsageUsd;
-    if (deltaUsd <= USD_EPSILON) return 0;
-
-    const owedCents = centsFromUsd(deltaUsd, exchangeRate, marginMultiplier);
-    if (owedCents <= 0) return 0;
+    const delta = sub(remoteUsageUsd, row.settledUsageUsd);
+    const deltaUsd = toNumber(delta);
+    if (deltaUsd <= (ignoreSmallTail ? USD_EPSILON : 0)) return 0;
 
     return withTransaction(db => {
+        const owedCents = addAiCharge(db, row.userId, exactCents(delta, exchangeRate, marginMultiplier));
         const funding: ServiceFunding = row.fundingJson ? JSON.parse(row.fundingJson) : captureServiceFunding(row.userId);
         const circleDeepseekCents = getCircleDeepseekBalanceCents(row.userId);
         const rawAvailable = getSpendableBalance(row.userId, new Date().toISOString(), funding);

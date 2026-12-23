@@ -1170,7 +1170,7 @@
     "recharge": "Opwaarderen",
     "ledgerTitle": "Transacties",
     "ledgerEmpty": "Nog geen transacties",
-    "aiCarryLine": "Kleine AI-kosten worden opgeteld en in hele centen van uw saldo afgeschreven. Nog niet afgeschreven: {amount}.",
+    "aiCarryLine": "Kleine AI-kosten worden opgeteld en in stappen van {unit} van uw saldo afgeschreven. Nog niet afgeschreven: {amount}.",
     "colTime": "Tijd",
     "colKind": "Type",
     "colAmount": "Bedrag",

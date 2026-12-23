@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { add, mul, toNumber, type Dec } from '../ai-carry';
 import { BAILIAN_CHAT_MODELS, bailianConfig, bailianAuthorizedModels, bailianAvailableModels, deepseekConfig, deepseekConfigured, platformProvider } from './config';
 export interface PriceTier { min: number; max: number; input: number; output: number; cache?: number; thinkingInput?: number; thinkingOutput?: number; thinkingCache?: number }
 export interface PlatformModel {
@@ -128,7 +129,10 @@ export async function platformModels(fetcher: typeof fetch = fetch, includeInter
   })();
   try{return granted(await pending);}finally{pending=undefined;}
 }
-export function usageCostCny(model:PlatformModel, usage:Obj, thinking:boolean, requestedAt:string = new Date().toISOString()):number {
+export function usageCostCny(model:PlatformModel, usage:Obj, thinking:boolean, requestedAt?:string):number {
+  return toNumber(usageCostCnyExact(model,usage,thinking,requestedAt));
+}
+export function usageCostCnyExact(model:PlatformModel, usage:Obj, thinking:boolean, requestedAt:string = new Date().toISOString()):Dec {
   const prompt=usage?.prompt_tokens,completion=usage?.completion_tokens;
   const cached=usage?.prompt_tokens_details?.cached_tokens ?? usage?.prompt_cache_hit_tokens ?? 0;
   if(!Number.isSafeInteger(prompt)||prompt<0||!Number.isSafeInteger(completion)||completion<0||!Number.isSafeInteger(cached)||cached<0||cached>prompt)throw new Error('usage_pending');
@@ -143,5 +147,5 @@ export function usageCostCny(model:PlatformModel, usage:Obj, thinking:boolean, r
   if(cached>0&&cachePrice===undefined)throw new Error('usage_pending');
   // Explicit cache creation has a separate price and is not enabled by this gateway.
   if(usage?.prompt_tokens_details?.cache_creation_tokens>0)throw new Error('usage_pending');
-  return ((prompt-cached)*input+cached*(cachePrice??input)+completion*output)/1e6;
+  return mul(add(mul(prompt-cached,input),mul(cached,cachePrice??input),mul(completion,output)),'0.000001');
 }

@@ -6,7 +6,7 @@ import { Locale, LOCALE_META } from '@/i18n-config';
 import { Button } from '@/components/ui/button';
 import { Wallet } from 'lucide-react';
 import { RechargeDialog } from './RechargeDialog';
-import { formatSiteAmount } from '@/lib/site-config';
+import { formatSiteAmount, siteConfig } from '@/lib/site-config';
 import type { SubscriptionSnapshot } from '@/lib/subscription';
 
 const PAGE_SIZE = 10;
@@ -31,7 +31,7 @@ interface WalletData {
         nextExpiry: { at: string; amountCents: number } | null;
     };
     /** W21-post: sub-cent AI charges carried until they reach a cent (intl, per-request settlement on) */
-    aiCarryUsd?: number;
+    aiCarryAmount?: number;
     circleFirm?: {
         code: string;
         country: string;
@@ -346,9 +346,9 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
             </div>
 
             <h3 className="text-sm font-semibold text-neutral-gray-dark mb-3">{t.ledgerTitle}</h3>
-            {typeof data?.aiCarryUsd === 'number' && (
+            {typeof data?.aiCarryAmount === 'number' && (
                 <p className="text-xs text-neutral-gray-medium mb-3">
-                    {t.aiCarryLine.replace('{amount}', data.aiCarryUsd.toLocaleString(dateLocale, { style: 'currency', currency: 'USD', minimumFractionDigits: 4, maximumFractionDigits: 4 }))}
+                    {t.aiCarryLine.replaceAll('{unit}', formatSiteAmount(1)).replace('{amount}', data.aiCarryAmount.toLocaleString(dateLocale, { style: 'currency', currency: siteConfig.currency, minimumFractionDigits: 4, maximumFractionDigits: 4 }))}
                 </p>
             )}
             {error ? (

@@ -12,7 +12,7 @@
  *   - A later generation is charged here and W += its cost, so the next aggregate delta excludes it.
  *   - Guard (OpenRouter lets any key of the workspace read any id): new per-request claims may never exceed the key's
  *     unbilled usage (remote usage − W). Ids failing it are `rejected` and stay on the backstop.
- * Sub-cent charges accumulate in openrouter_keys.carryMicros and are deducted once they reach a cent.
+ * Both routes add their exact charge to the account's remainder (lib/ai-carry.ts) and deduct whole cents only.
  * Postpaid accounts keep their own budget path: their ids are recorded as `covered` (display only) in this phase.
  */
 import { getDb, withTransaction } from '../db';
@@ -24,6 +24,7 @@ import { captureServiceFunding, type ServiceFunding } from '../subscription';
 import { CIRCLE_DEEPSEEK_SOURCE_KIND, getCircleDeepseekBalanceCents, getUserMarginMultiplier } from '../circle-firms';
 import { decryptKeyMaterial, getActiveKeyRow, type OrKeyRow } from '../openrouter-keys';
 import * as mgmt from '../openrouter-mgmt';
+import { add, addAiCharge, exactCents, sub, toNumber, totalAiCarryAmount } from '../ai-carry';
 import { postpaidPolicy, POSTPAID_VERSION } from '../postpaid';
 
 export const GEN_ID = /^gen-[A-Za-z0-9_-]{1,128}$/;
@@ -41,7 +42,7 @@ export function perRequestSettleEnabled(env: Record<string, string | undefined> 
   return SITE_ID === 'intl' && platformProvider() === 'openrouter' && env.INTL_PER_REQUEST_SETTLE === '1';
 }
 
-type KeyRow = OrKeyRow & { carryMicros: number; usageReadAt: string | null };
+type KeyRow = OrKeyRow & { usageReadAt: string | null };
 
 let backstopLagMs = 10 * 60_000;
 /** Tests only. */
@@ -98,6 +99,7 @@ async function lookup(runtimeKey: string, id: string): Promise<{ costUsd: number
   return { costUsd, createdAt: createdAt.toISOString() };
 }
 
+/** Per-call price for display (turn footer). The wallet is charged from the watermark, not from this. */
 const micros = (costUsd: number, fx: number, margin: number) => Math.ceil(costUsd * margin * fx * 1e6 - 1e-6);
 
 /** Caller must hold withQuotaLock(userId) (lib/ai-quota.ts). Safe to call with nothing pending. */
@@ -145,9 +147,9 @@ export async function settlePendingGenerationsLocked(userId: string): Promise<{ 
       }
       if (!charge.length) return;
       const priced = charge.map(g => ({ g, m: micros(g.costUsd, fx, margin) }));
-      const totalUsd = charge.reduce((s, g) => s + g.costUsd, 0);
-      const carry = (k.carryMicros ?? 0) + priced.reduce((s, p) => s + p.m, 0);
-      const cents = Math.floor(carry / 10_000);
+      // Charge exactly what the watermark moves by: then every cent of usage is charged once, whichever route takes it.
+      const settledUsd = toNumber(add(k.settledUsageUsd!, ...charge.map(g => g.costUsd)));
+      const cents = addAiCharge(tx, userId, exactCents(sub(settledUsd, k.settledUsageUsd!), fx, margin));
       let ledgerId: number | null = null;
       if (cents > 0) {
         const funding: ServiceFunding = k.fundingJson ? JSON.parse(k.fundingJson) : captureServiceFunding(userId);
@@ -159,7 +161,7 @@ export async function settlePendingGenerationsLocked(userId: string): Promise<{ 
         if (take < cents) tx.prepare('INSERT INTO admin_audit (ts, action, detail) VALUES (?, ?, ?)').run(new Date().toISOString(), 'ai_usage_shortfall',
           JSON.stringify({ userId, owedCents: cents, takenCents: take, shortfallCents: cents - take, phase: 'per_request' }));
       }
-      tx.prepare('UPDATE openrouter_keys SET settledUsageUsd = settledUsageUsd + ?, carryMicros = ? WHERE id=?').run(totalUsd, carry - cents * 10_000, keyId);
+      tx.prepare('UPDATE openrouter_keys SET settledUsageUsd = ? WHERE id=?').run(settledUsd, keyId);
       for (const p of priced) finalize(p.g, 'settled', p.g.costUsd, p.g.createdAtProvider, p.m, tx, ledgerId);
       out.settled += charge.length;
     });
@@ -213,12 +215,6 @@ export function perRequestSettlementSummary(days = 7, nowMs = Date.now()) {
     enabled: perRequestSettleEnabled(), days,
     byState,
     ledgerCents: { perRequest: cents("json_extract(meta,'$.phase')='per_request'"), backstop: cents("json_extract(meta,'$.aiUsageUsd') IS NOT NULL") },
-    carryUsd: ((db.prepare('SELECT COALESCE(SUM(carryMicros),0) m FROM openrouter_keys').get() as { m: number }).m) / 1e6,
+    carryUsd: totalAiCarryAmount(),
   };
-}
-
-/** Wallet carry line (W21-post): sub-cent AI charges not yet deducted for this user; null when per-request is off. */
-export function aiCarryUsd(userId: string): number | null {
-  if (!perRequestSettleEnabled()) return null;
-  return ((getDb().prepare('SELECT COALESCE(SUM(carryMicros),0) m FROM openrouter_keys WHERE userId=?').get(userId) as { m: number }).m) / 1e6;
 }

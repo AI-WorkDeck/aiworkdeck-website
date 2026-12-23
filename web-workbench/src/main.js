@@ -275,6 +275,9 @@ function renderMessages(){
  for(const node of document.querySelectorAll('.document-toolbar button,.document-toolbar select'))node.disabled=!!activeAgentRun;
 }
 const money=(cents,currency)=>Number.isFinite(cents)&&typeof currency==='string'?`${currency} ${(cents/100).toFixed(2)}`:t('金额待核对','Amount unverified');
+// chargeExact: this call's own charge in cents, with fractions; chargedCents is what was deducted with it (whole cents, may be 0)
+const chargeCents=r=>Number.isFinite(r.chargeExact)?r.chargeExact:r.chargedCents;
+const chargeMoney=(cents,currency)=>cents>0&&cents<0.5&&typeof currency==='string'?`${currency} <0.01`:money(cents,currency);
 const reasonText=code=>({unauthorized:t('登录后使用 AI；编辑和下载无需登录。','Sign in for AI. Editing and download work without sign-in.'),no_credits:t('可用额度不足。请在账户页查看 Credits / Pro。','Insufficient funds. Check Credits / Pro in your account.'),busy:t('已有请求处理中或待结算，请先查看状态。','A request is processing or awaiting settlement. Check its status.'),ai_unavailable:t('AI 暂未启用。编辑和下载可继续。','AI is unavailable. Editing and download remain available.')})[code]||t('AI 状态暂不可用，请刷新状态后重试。','AI status unavailable. Refresh its status to try again.');
 function renderCapabilities(){
  const c=state.capabilities,box=$('#ai-account-status'),enabled=mode==='agent'?c?.agentEnabled:c?.aiEnabled;
@@ -293,7 +296,7 @@ function receiptHTML(m){
  if(!m.requestId)return '';const r=m.receipt;
  const names={reserved:t('已预留，等待处理','Reserved; waiting'),submitted:t('处理中，费用待核对','Processing; charge unverified'),usage_pending:t('用量待核对；15 分钟后可刷新结算状态','Usage pending; refresh status after 15 minutes'),settled:t('已结算','Settled'),released:t('预留已释放','Reservation released'),refunded_pending:t('预留已退回，可继续发起新请求','Reservation refunded; new requests remain available')};
  const status=r?names[r.state]||t('状态待核对','Status unverified'):t('费用状态待核对','Billing status unverified');
- const amount=r&&Number.isFinite(r.chargedCents)?money(r.chargedCents,r.currency):t('金额待核对','Amount unverified');
+ const amount=r&&Number.isFinite(r.chargedCents)?chargeMoney(chargeCents(r),r.currency):t('金额待核对','Amount unverified');
  return `<div class="request-receipt" data-receipt="${esc(m.requestId)}"><span>${esc(status)} · ${esc(amount)}</span>${r&&Number.isFinite(r.reservedCents)?`<small>${t('预留','Reserved')}: ${esc(money(r.reservedCents,r.currency))}</small>`:''}<small>${t('请求','Request')}: ${esc(m.requestId)}</small><button type="button" data-check-request="${esc(m.requestId)}">${t('刷新费用状态','Refresh billing status')}</button>${m.receiptError?`<small>${esc(m.receiptError)}</small>`:''}</div>`;
 }
 async function checkReceipt(id){
@@ -331,7 +334,7 @@ function agentHTML(m){
  const statuses={executing:t('执行中','Working'),verified:t('回读通过','Readback verified'),failed:t('未完成','Incomplete'),unknown:t('结果待核对，请检查文档','Outcome unknown; check document'),not_started:t('未执行','Not started')};
  const settled=run.requests.filter(r=>r.receipt?.state==='settled'&&Number.isSafeInteger(r.receipt.chargedCents));
  const currencies=new Set(settled.map(r=>r.receipt.currency));
- const known=currencies.size===1?money(settled.reduce((sum,r)=>sum+r.receipt.chargedCents,0),settled[0].receipt.currency):t('金额待核对','Amount unverified');
+ const known=currencies.size===1?chargeMoney(settled.reduce((sum,r)=>sum+chargeCents(r.receipt),0),settled[0].receipt.currency):t('金额待核对','Amount unverified');
  const unknown=run.requests.some(r=>!['settled','released'].includes(r.receipt?.state));
  return `<section class="agent-record" aria-label="${t('文档操作记录','Document operation log')}"><strong>${esc(labels[run.status]||labels.interrupted)}</strong>${run.steps.length?`<ol>${run.steps.map(step=>`<li><span>${esc(tools[step.tool]||step.tool)}${step.editCount?` · ${step.editCount} ${t('项','edits')}`:''}</span><small>${esc(statuses[step.status]||statuses.unknown)}${step.result?.saved?` · ${t('已保存','Saved')}`:''}${step.result?.partial?` · ${t('仅部分完成','Partially completed')}`:''}</small></li>`).join('')}</ol>`:`<p>${m.pending?t('正在读取文档并生成操作…','Reading the document and planning changes…'):t('未执行文档操作。','No document tool was executed.')}</p>`}${restorableAgentRun===run.runId&&!m.pending&&!m.restored&&!m.copiedHistory?`<button type="button" class="secondary-button" data-restore-agent="${esc(run.runId)}">${t('撤销本轮文档改动','Undo this run’s document changes')}</button><small>${t('仅当文档此后未被修改时可恢复；不退回已使用额度。','Available only while the document has not changed since this run; does not refund AI usage.')}</small>`:''}${m.restored?`<p>${t('已恢复本轮开始前的文档并保存。','Document restored to its state before this run and saved.')}</p>`:''}${run.requests.length?`<details class="agent-billing"><summary>${t('费用','Billing')} · ${settled.length?t('已核实合计 ','Verified total ')+esc(known):t('尚无已结算费用','No settled charges yet')}${unknown?' · '+t('部分费用待核对','Some charges unverified'):''}</summary>${run.requests.map(receiptHTML).join('')}</details>`:''}</section>`;
 }

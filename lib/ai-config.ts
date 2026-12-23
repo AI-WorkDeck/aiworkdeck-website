@@ -9,7 +9,7 @@ import { getLiveFxRate, readFxCache, siteUsesLiveFx, type FxRejected, type FxSna
  * data/ai-config.json 含密钥，必须保持 gitignore。
  *
  * PR-W2 追加：AI 额度折算参数（汇率 exchangeRate、毛利乘数 marginMultiplier），
- * 折算公式见 lib/ai-quota.ts usdFromCents / centsFromUsd。
+ * 入账折算见 lib/ai-quota.ts usdFromCents，用量扣费见 lib/ai-carry.ts。
  * dev-board#853：汇率改为「手动 / 即时 / 默认」三级裁决，见 getExchangeRateInfo。
  */
 const AI_CONFIG_FILE = path.join(process.cwd(), 'data', 'ai-config.json');
