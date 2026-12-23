@@ -32,6 +32,7 @@ const ROOT = path.dirname(path.dirname(SELF));
 const KIT = path.join(ROOT, '.brand-kit/brand');
 const chineseOnly = (b: Json) => { b.features.locales = ['zh-CN']; };
 const englishOnly = (b: Json) => { b.features.locales = ['en-US']; };
+const unknownBrand = (b: Json, dir: string) => { b.id = 'unknown'; fs.rmSync(path.join(dir, 'pricing.json')); };
 const marketing = (b: Json) => { b.features.marketingContent = 'default'; };
 const urlOf = (site: 'cn' | 'intl') => (site === 'cn' ? 'https://www.acmedesk.example' : 'https://www.acmedesk.test');
 
@@ -230,6 +231,14 @@ const CASES: Record<string, Case> = {
   'orders in a copied store (no prices)': { base: 'onesite', site: 'cn', check: copiedOrders },
   'orders in a copied store (own prices)': { base: 'acme', site: 'cn', check: copiedOrders },
   'an order from elsewhere is not offered again (no prices)': { base: 'onesite', site: 'cn', check: repeatedOrders },
+  // Orders without a record name no brand. A brand may choose any id that the schema allows, also this one.
+  'a brand with the id "unknown" (repeated orders)': { base: 'acme', site: 'cn', change: unknownBrand, check: repeatedOrders },
+  'a brand with the id "unknown" (copied store)': { base: 'acme', site: 'cn', change: unknownBrand, check: copiedOrders },
+  'old orders name no possible brand': { base: 'acme', site: 'cn', async check() {
+    const { SOLD_BEFORE_TERMS } = await import('@/lib/order-terms');
+    const { pattern } = JSON.parse(fs.readFileSync(path.join(KIT, 'schema/brand-schema.json'), 'utf8')).properties.id;
+    assert.ok(new RegExp(pattern).test('acme')); assert.ok(!new RegExp(pattern).test(SOLD_BEFORE_TERMS.brand), SOLD_BEFORE_TERMS.brand);
+  } },
   'an order from elsewhere is not offered again (own prices)': { base: 'acme', site: 'cn', check: repeatedOrders },
   'an order from elsewhere is not offered again (dollars)': { base: 'acme', site: 'intl', check: repeatedOrders },
   'an order from elsewhere is not offered again (default brand, cn)': { base: 'aiworkdeck', site: 'cn', check: repeatedOrders },
