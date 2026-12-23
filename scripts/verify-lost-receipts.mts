@@ -8,6 +8,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 assert.ok(!fs.existsSync('data')&&!fs.existsSync('package.json'),'Use a fresh temporary cwd');
 const IMAGE='qwen-image-3.0',MODEL='qwen3.8-max';
 for(const f of ['authorized.json','available.json'])fs.writeFileSync(f,JSON.stringify({workspaceId:'ws-test',models:[MODEL,IMAGE]}));
@@ -82,35 +84,54 @@ await check('the user left before a reply in one piece was ready: our cost',asyn
 await check('a finished reply without text stays charged, with and without [DONE]',async(u,id)=>{
   const finish={choices:[{delta:{},finish_reason:'stop'}]};await run(u,id,stream(finish,receipt,DONE));settledOnce(u,id);
   const v=user(),other=randomUUID();await run(v,other,stream(finish,receipt));settledOnce(v,other);});
-await check('the connection breaks inside an event: the event is closed first, so the answer and the error both arrive',async(u,id)=>{
-  let sent=0;const parts=[frames(receipt)+`data: ${JSON.stringify(text)}\n`];
-  const r=await run(u,id,()=>new Response(new ReadableStream({pull(c){if(sent<parts.length)c.enqueue(new TextEncoder().encode(parts[sent++]));else c.error(new Error('connection_lost'));}})));
-  settledOnce(u,id);const events=r.body.split('\n\n').filter(e=>e.trim()&&!e.startsWith(':'));
-  for(const e of events){const data=e.split('\n').filter(l=>l.startsWith('data:'));assert.equal(data.length,1,'one data line per event: '+e);if(!data[0].includes('[DONE]'))JSON.parse(data[0].slice(5));}});
 for(const status of [500,503,400,429])for(const streamed of [true,false])
   await check(`HTTP ${status} with usage, ${streamed?'stream':'one piece'}: our cost`,async(u,id)=>{const r=await run(u,id,()=>Response.json({...failure,usage},{status}),streamed);assert.ok(r.status>=400);ourCost(u,id);});
 await check('HTTP errors without a priced receipt behave as before',async(u,id)=>{
   await run(u,id,()=>Response.json(failure,{status:400}));assert.equal(requestRow(u.id,id)!.state,'released');assert.equal(getBalance(u.id),10000);assert.equal(audit(id).length,0);
   for(const none of [{prompt_tokens:0,completion_tokens:0},{prompt_tokens:'x'}]){const n=randomUUID();await run(u,n,()=>Response.json({...failure,usage:none},{status:400}));assert.equal(requestRow(u.id,n)!.state,'released');assert.equal(getBalance(u.id),10000);assert.equal(audit(n).length,0);}
   const five=randomUUID();await run(u,five,()=>Response.json(failure,{status:500}));assert.equal(requestRow(u.id,five)!.state,'usage_pending');age(five);recoverPending();assert.equal(getBalance(u.id),10000);});
-/** Runs `between` right after recovery has read its list of old calls, as a second server process could. */
-const during=(between:()=>void,fn:()=>void)=>{const db=getDb(),prepare=db.prepare;let done=false;
-  (db as any).prepare=function(sql:string){const st=prepare.call(db,sql);if(done||!/^SELECT[^]*createdAt<\?/.test(sql))return st;
-    return new Proxy(st,{get:(t,k)=>k==='all'?(...a:unknown[])=>{const rows=(t as any).all(...a);if(!done){done=true;between();}return rows;}:typeof (t as any)[k]==='function'?(t as any)[k].bind(t):(t as any)[k]});};
-  try{fn();}finally{(db as any).prepare=prepare;}assert.ok(done,'the interleaving happened');};
+// Recovery against a second server process with its own connection to the same database file.
+const CHILD=`
+const fs=require('node:fs'),say=t=>fs.writeSync(1,t+'\\n'),hear=()=>fs.readSync(0,Buffer.alloc(1),0,1);
+(async()=>{const {getDb}=await import('@/lib/db'),billing=await import('@/lib/platform-ai/billing'),[job,userId,id]=process.argv.slice(-3),db=getDb();
+  if(job==='recover'){ // stops after it has read its list of old calls, until it is told to go on
+    const prepare=db.prepare;let first=true;db.prepare=function(sql){const st=prepare.call(db,sql);if(!first||!/^SELECT[^]*createdAt<\\?/.test(sql))return st;
+      return new Proxy(st,{get:(t,k)=>k==='all'?(...a)=>{const rows=t.all(...a);if(first){first=false;say('listed');hear();}return rows;}:typeof t[k]==='function'?t[k].bind(t):t[k]});};
+    billing.recoverPending();say('done');
+  }else{ // saves receipts in a transaction it keeps open until it is told to commit
+    db.exec('BEGIN IMMEDIATE');for(const [usage,cost,delivered] of JSON.parse(process.env.RECEIPTS))billing.saveReceipt(userId,id,usage,cost,delivered);say('written');hear();db.exec('COMMIT');say('done');
+  }
+  db.close();})().catch(e=>{say('failed '+e.message);process.exit(1);});`;
+function other(job:'recover'|'save',u:User,id:string,receipts:unknown[]=[]) {
+  const child=spawn(process.execPath,[...process.execArgv,'-e',CHILD,'--',job,u.id,id],{env:{...process.env,TSX_TSCONFIG_PATH:fileURLToPath(new URL('../tsconfig.json',import.meta.url)),RECEIPTS:JSON.stringify(receipts)},stdio:['pipe','pipe','inherit']});
+  let out='';child.stdout.on('data',d=>{out+=d;});
+  const said=async(word:string)=>{for(let i=0;i<2000&&!out.includes(word);i++){assert.ok(!out.includes('failed'),out);await new Promise(r=>setTimeout(r,5));}assert.ok(out.includes(word),`${job}: ${word}`);};
+  return {said,go:()=>child.stdin.write('x'),has:(word:string)=>out.includes(word)};
+}
 const openCall=async(u:User,id:string)=>{let end!:()=>void;const wait=new Promise<void>(r=>end=r);reply=()=>new Response(new ReadableStream({async start(c){await wait;c.close();}}));const response=await send(u,id);age(id);return async()=>{end();await response.text();};};
-await check('a receipt that arrives while recovery runs is charged, not refunded',async(u,id)=>{
-  const end=await openCall(u,id);during(()=>saveReceipt(u.id,id,usage,0.016,true),()=>recoverPending());settledOnce(u,id);await end();settledOnce(u,id);});
-await check('recovery uses the newest receipt and never forgets that text was delivered',async(u,id)=>{
-  const end=await openCall(u,id);saveReceipt(u.id,id,{prompt_tokens:10,completion_tokens:1},0.00013,false);
-  during(()=>{saveReceipt(u.id,id,{prompt_tokens:900,completion_tokens:100},0.012,true);saveReceipt(u.id,id,usage,0.016,false);},()=>recoverPending());settledOnce(u,id);await end();settledOnce(u,id);});
+const older=[{prompt_tokens:10,completion_tokens:1},0.00013,false],newest=[usage,0.016,true];
+await check('two processes: the receipt is saved after recovery has read its list: charged once, not refunded',async(u,id)=>{
+  const end=await openCall(u,id),recovery=other('recover',u,id);await recovery.said('listed');
+  const server=other('save',u,id,[newest]);await server.said('written');server.go();await server.said('done');
+  recovery.go();await recovery.said('done');settledOnce(u,id);await end();settledOnce(u,id);});
+await check('two processes: recovery wants the lock while the receipt is being written: it waits and then charges once',async(u,id)=>{
+  const end=await openCall(u,id),recovery=other('recover',u,id);await recovery.said('listed');
+  const server=other('save',u,id,[newest]);await server.said('written');recovery.go();await new Promise(r=>setTimeout(r,300));
+  assert.ok(!recovery.has('done'),'recovery is waiting for the lock');assert.equal(requestRow(u.id,id)!.state,'submitted');
+  server.go();await server.said('done');await recovery.said('done');settledOnce(u,id);await end();settledOnce(u,id);});
+await check('two processes: recovery has seen an older receipt without delivery: the newer one and its delivery win',async(u,id)=>{
+  const end=await openCall(u,id);saveReceipt(u.id,id,older[0] as object as Record<string,unknown>,0.00013,false);
+  const recovery=other('recover',u,id);await recovery.said('listed');
+  // the last save forgets the delivery on purpose: the mark must not go back
+  const server=other('save',u,id,[[older[0],0.00013,true],[usage,0.016,false]]);await server.said('written');server.go();await server.said('done');
+  recovery.go();await recovery.said('done');settledOnce(u,id);await end();settledOnce(u,id);});
 await check('a receipt above the hold: not charged beyond it, kept, refunded by recovery, as before',async(u,id)=>{
   const huge={prompt_tokens:900000,completion_tokens:10000};await run(u,id,stream(text,{choices:[],usage:huge},DONE));
   let row=requestRow(u.id,id)!;assert.equal(row.state,'usage_pending');assert.equal(row.errorCode,'cost_cap_exceeded');assert.deepEqual(JSON.parse(row.usageJson!),huge);
   age(id);recoverPending();row=requestRow(u.id,id)!;assert.equal(row.state,'refunded_pending');assert.equal(getBalance(u.id),10000);assert.equal(audit(id).length,0);assert.equal(row.costCny,9.3);});
-await check('a running total is saved at once when it comes without text',async(u,id)=>{
+await check('the last receipt is saved at once, also within a second of a running total and together with text',async(u,id)=>{
   let end!:()=>void;const wait=new Promise<void>(r=>end=r);
-  reply=()=>new Response(new ReadableStream({async start(c){c.enqueue(new TextEncoder().encode(frames({...text,usage:{prompt_tokens:1000,completion_tokens:1}},receipt)));await wait;c.close();}}));
+  reply=()=>new Response(new ReadableStream({async start(c){c.enqueue(new TextEncoder().encode(frames({...text,usage:{prompt_tokens:1000,completion_tokens:1}},{choices:[{delta:{content:'!'},finish_reason:'stop'}],usage})));await wait;c.close();}}));
   const response=await send(u,id),reader=response.body!.getReader();let seen='';while(!seen.includes('"completion_tokens":200'))seen+=new TextDecoder().decode((await reader.read()).value);
   assert.deepEqual(JSON.parse(requestRow(u.id,id)!.usageJson!),usage);end();while(!(await reader.read()).done);settledOnce(u,id);});
 await check('reply in one piece with error and usage: our cost, error returned',async(u,id)=>{const r=await run(u,id,()=>Response.json({...failure,usage}),false);assert.equal(r.status,502);ourCost(u,id);});

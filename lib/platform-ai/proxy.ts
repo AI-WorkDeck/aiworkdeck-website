@@ -117,23 +117,17 @@ export function validateChat(raw:Obj,model:PlatformModel) {
 export const hasAnswer=(chunk:Obj)=>!!chunk?.choices?.some?.((c:Obj)=>{const d=c?.delta??c?.message;return typeof d?.content==='string'&&d.content!==''||Array.isArray(d?.tool_calls)&&d.tool_calls.length>0;});
 /** Follows one upstream stream: keeps its receipt from the moment it arrives and remembers whether the user got anything. */
 export function receiptKeeper(userId:string,id:string,priceOf:(usage:Obj)=>Dec) {
-  let usage:Obj|undefined,delivered=false,savedAt=0,answerOpen=false,eventOpen=false;
+  let usage:Obj|undefined,delivered=false,savedAt=0;
   const cost=()=>{try{const c=priceOf(usage!);return toNumber(c)<0?null:c;}catch{return null;}};
-  // A receipt that comes without text is saved at once. Some suppliers also send a running total with every piece of text: those are saved
-  // at most once a second, so a server that stops in that second leaves a total up to one second old.
+  // The last receipt (no text with it, or the model has finished) is saved at once. Some suppliers also send a running total with every
+  // piece of text: those are saved at most once a second.
   const save=(force:boolean)=>{if(!usage||!force&&Date.now()-savedAt<1000)return;savedAt=Date.now();
     try{saveReceipt(userId,id,usage,cost(),delivered);}catch(e){console.warn(`[platform-ai] receipt not saved yet requestId=${id}: ${e instanceof Error?e.message:'unknown'}`);}};
   const conclude=(complete:boolean)=>{if(!usage){pending(userId,id);return requestRow(userId,id)!;}return concludeReceipt(userId,id,usage,cost(),complete||delivered);};
   return {
     received:()=>!!usage,
-    receipt(value:unknown,withText=false){if(value&&typeof value==='object'&&!Array.isArray(value)){usage=value as Obj;save(!withText);}},
-    /** Call for every line passed on. An answer has reached the user once the blank line that ends its event has been sent. */
-    sent(line:string,answer:boolean,attached:boolean){
-      if(line){eventOpen=true;answerOpen||=answer;return;}
-      if(answerOpen&&attached&&!delivered){delivered=true;save(true);}
-      eventOpen=answerOpen=false;
-    },
-    eventOpen:()=>eventOpen,
+    receipt(value:unknown,running=false){if(value&&typeof value==='object'&&!Array.isArray(value)){usage=value as Obj;save(!running);}},
+    delivered(){if(!delivered){delivered=true;save(true);}},
     /** The supplier answered with an HTTP error. A receipt with a cost is our cost; everything else is handled as before. */
     reject(definitive:boolean){
       const c=usage&&cost();
@@ -223,13 +217,11 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
       void (async()=>{
         const reader=upstream.body!.getReader(),decoder=new TextDecoder();let buffer='',bytes=0,done=false,finished=false;
         /** True when the line carries answer text or a tool call. */
-        /** The upstream may stop inside an event: end it, or whatever follows would be read as part of it. */
-        const closeEvent=()=>{if(keeper.eventOpen()){send(encoder.encode('\n'));keeper.sent('',false,!detached);}};
         const consume=(line:string):boolean=>{
           if(!line.startsWith('data:'))return false;
           const payload=line.slice(5).trim();if(payload==='[DONE]'){done=true;return false;}if(!payload)return false;
-          const chunk=JSON.parse(payload),answer=hasAnswer(chunk);keeper.receipt(chunk.usage,answer);if(chunk.error)throw classifySupplierError(200,JSON.stringify(chunk.error).slice(0,65536).toLowerCase());
-          if(chunk.choices?.some?.((c:Obj)=>c?.finish_reason))finished=true;
+          const chunk=JSON.parse(payload),answer=hasAnswer(chunk),last=!!chunk.choices?.some?.((c:Obj)=>c?.finish_reason);keeper.receipt(chunk.usage,answer&&!last);if(chunk.error)throw classifySupplierError(200,JSON.stringify(chunk.error).slice(0,65536).toLowerCase());
+          if(last)finished=true;
           return answer;
         };
         try {
@@ -237,15 +229,15 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
             const part=await reader.read();if(part.done)break;
             bytes+=part.value.length;if(bytes>32_000_000)throw new Error('upstream_failed');
             buffer+=decoder.decode(part.value,{stream:true});
-            let at;while((at=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,at).replace(/\r$/,'');const answer=consume(line);buffer=buffer.slice(at+1);if(!(line.startsWith('data:')&&line.slice(5).trim()==='[DONE]')){send(encoder.encode(line+'\n'));keeper.sent(line,answer,!detached);}}
+            let at;while((at=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,at).replace(/\r$/,'');const answer=consume(line);buffer=buffer.slice(at+1);if(!(line.startsWith('data:')&&line.slice(5).trim()==='[DONE]'))send(encoder.encode(line+'\n'));if(answer&&!detached)keeper.delivered();}
           }
-          buffer+=decoder.decode();if(buffer.trim())consume(buffer.trim());closeEvent();
+          buffer+=decoder.decode();if(buffer.trim())consume(buffer.trim());
           // Cut off before the end: conclude by what arrived, and tell the user unless the model had already finished.
           if(!done&&!finished&&keeper.received())throw new Error('upstream_failed');
           if(!keeper.received()||!['settled','released'].includes(keeper.conclude((done||finished)&&!detached).state))throw new Error('usage_pending');
           send(encoder.encode('data: [DONE]\n\n'));
         } catch(e) {
-          closeEvent();keeper.fail();
+          keeper.fail();
           const response=gatewayError(e,request),body=await response.text();
           send(encoder.encode(`data: ${body}\n\ndata: [DONE]\n\n`));
         } finally {

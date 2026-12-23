@@ -58,7 +58,7 @@ const DELIVERED='receipt_delivered',UNDELIVERED='receipt_undelivered',OPEN=['sub
 export function saveReceipt(userId:string,id:string,usage:Receipt,cost:number|Dec|null,delivered:boolean) {
   const cny=cost===null||typeof cost==='number'?cost:toNumber(cost);
   getDb().prepare(`UPDATE platform_ai_request SET usageJson=?,costCny=?,costUsd=?/exchangeRate,updatedAt=?,
-    errorCode=CASE WHEN errorCode='${DELIVERED}' THEN errorCode WHEN state='submitted' OR errorCode IN ('${UNDELIVERED}','usage_pending') THEN ? ELSE errorCode END WHERE userId=? AND requestId=? AND state NOT IN ('settled','released')`)
+    errorCode=CASE WHEN errorCode='${DELIVERED}' THEN errorCode WHEN state='submitted' OR errorCode='${UNDELIVERED}' THEN ? ELSE errorCode END WHERE userId=? AND requestId=? AND state NOT IN ('settled','released')`)
     .run(JSON.stringify(usage),cny,cny,new Date().toISOString(),delivered?DELIVERED:UNDELIVERED,userId,id);
 }
 /** We paid the supplier and the user does not pay: hold returned, receipt kept, entry in the admin log. */
@@ -181,8 +181,7 @@ export function submitted(userId:string,id:string) {
   if(!getDb().prepare("UPDATE platform_ai_request SET state='submitted',updatedAt=? WHERE userId=? AND requestId=? AND state='reserved'").run(new Date().toISOString(),userId,id).changes)throw new Error('request_already_submitted');
 }
 export function pending(userId:string,id:string,code='usage_pending') {
-  // A saved receipt keeps its marker, so recovery still finds it; only a more specific code replaces it.
-  getDb().prepare(`UPDATE platform_ai_request SET state='usage_pending',errorCode=CASE WHEN ?='usage_pending' AND errorCode IN ('${DELIVERED}','${UNDELIVERED}') THEN errorCode ELSE ? END,updatedAt=? WHERE userId=? AND requestId=? AND state='submitted'`).run(code,code,new Date().toISOString(),userId,id);
+  getDb().prepare("UPDATE platform_ai_request SET state='usage_pending',errorCode=?,updatedAt=? WHERE userId=? AND requestId=? AND state='submitted'").run(code,new Date().toISOString(),userId,id);
 }
 export function release(userId:string,id:string,definitiveRejection=false) {
   withTransaction(db=>{
