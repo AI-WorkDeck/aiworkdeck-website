@@ -118,11 +118,34 @@ const originalRequest = proto._makeRequest;
 type SessionParams = { mode: string; client_reference_id: string; metadata: Record<string, string>; success_url: string; cancel_url: string;
   line_items: { quantity: number; price_data: { currency: string; unit_amount: number } }[] };
 const sessions: SessionParams[] = [];
-proto._makeRequest = async (method: unknown, endpoint: unknown, params: unknown) => {
+type Remote = { id: string; url: string | null; status: string; payment_status: string; client_reference_id: string; amount_total: number; currency: string; payment_intent: string };
+/** What Stripe knows. It gives the same answer to the same idempotency key, and refuses the key with other parameters. */
+const remote = new Map<string, Remote>();
+const byKey = new Map<string, { params: string; id: string }>();
+let stripeDown = false;
+proto._makeRequest = async (method: unknown, endpoint: unknown, params: unknown, options: unknown) => {
+  await new Promise((r) => setTimeout(r, 5));
+  if (stripeDown) throw new Error('fixture: Stripe cannot be reached');
+  if (method === 'GET') {
+    const found = remote.get(String(endpoint).split('/').pop()!);
+    if (!found) throw Object.assign(new Error('No such checkout.session'), { code: 'resource_missing', statusCode: 404 });
+    return { ...found };
+  }
   assert.equal(method, 'POST');
   assert.equal(endpoint, '/v1/checkout/sessions');
-  sessions.push(params as SessionParams);
-  return { id: `cs_test_${sessions.length}`, url: `https://checkout.stripe.com/c/test_${sessions.length}` };
+  const p = params as SessionParams;
+  const key = (options as { idempotencyKey?: string } | undefined)?.idempotencyKey;
+  const known = key ? byKey.get(key) : undefined;
+  if (known) {
+    if (known.params !== JSON.stringify(p)) throw new Stripe.errors.StripeIdempotencyError({ message: 'Keys for idempotent requests can only be used with the same parameters' });
+    return { ...remote.get(known.id)! };
+  }
+  sessions.push(p);
+  const id = `cs_test_${sessions.length}`;
+  remote.set(id, { id, url: `https://checkout.stripe.com/c/test_${sessions.length}`, status: 'open', payment_status: 'unpaid', client_reference_id: p.client_reference_id,
+    amount_total: p.line_items[0].price_data.unit_amount, currency: 'usd', payment_intent: `pi_${id}` });
+  if (key) byKey.set(key, { params: JSON.stringify(p), id });
+  return { ...remote.get(id)! };
 };
 const { POST: stripeWebhook } = await import('@/app/api/payment/stripe/webhook/route');
 const deliver = async (outTradeNo: string, overrides: Record<string, unknown> = {}, type = 'checkout.session.completed') => {
@@ -256,6 +279,62 @@ try {
     assert.equal(getOrder('INTL-FORGED')!.status, 'pending');
     assert.equal(count("SELECT COUNT(*) AS n FROM entitlements WHERE userId = ? AND feature = 'pro'", forgedUser), 0);
     ok('USD order not at the USD list price: rolled back, no Pro');
+  }
+
+  console.log('\n[4b] one order has one checkout: a retry never loses a payment');
+  {
+    const audit = (no: string) => count("SELECT COUNT(*) AS n FROM admin_audit WHERE action = 'stripe_payment_not_matched' AND json_extract(detail, '$.outTradeNo') = ?", no);
+    const passes = (no: string) => count('SELECT COUNT(*) AS n FROM pro_payment WHERE outTradeNo = ?', no);
+    const ask = (key: string, host?: string) => create(auth, { amount: 1999, kind: 'subscription', skuId: 'pro_monthly', idempotencyKey: key }, host);
+    const open = async (key: string) => (await (await ask(key)).json()) as { outTradeNo: string; redirectUrl: string };
+
+    const first = await open('retry-1');
+    const paidWith = getOrder(first.outTradeNo)!.providerRef!;
+    const made = sessions.length;
+    const again = await open('retry-1');
+    assert.deepEqual([again.outTradeNo, again.redirectUrl, sessions.length], [first.outTradeNo, first.redirectUrl, made], 'the retry gives the same checkout');
+    const late = await deliver(first.outTradeNo, { id: paidWith }, 'checkout.session.async_payment_succeeded');
+    assert.deepEqual([late.body.settled, getOrder(first.outTradeNo)!.status, passes(first.outTradeNo)], [true, 'paid', 1], 'a late payment of the first checkout counts');
+    ok('retry -> the same checkout; its late payment gives Pro');
+
+    const [a, b, c] = await Promise.all([open('retry-2'), open('retry-2'), ask('retry-2', 'www.workdeck.ai').then((r: Response) => r.json())]);
+    assert.equal(sessions.length, made + 1, 'requests at the same time make one checkout');
+    assert.deepEqual([b.redirectUrl, c.redirectUrl], [a.redirectUrl, a.redirectUrl]);
+    ok('requests at the same time, also from the other domain -> one checkout');
+
+    // The answer of Stripe got lost before it was stored.
+    db.prepare('UPDATE orders SET providerRef = NULL WHERE outTradeNo = ?').run(a.outTradeNo);
+    assert.equal((await open('retry-2')).redirectUrl, a.redirectUrl); assert.equal(sessions.length, made + 1);
+    stripeDown = true;
+    assert.equal((await ask('retry-2')).status, 500, 'no second checkout while the first cannot be read');
+    stripeDown = false;
+    ok('lost answer or no connection -> no second checkout');
+
+    // Paid, but our webhook has not come yet: the retry settles it instead of asking for more money.
+    const ref = getOrder(a.outTradeNo)!.providerRef!;
+    Object.assign(remote.get(ref)!, { status: 'complete', url: null });
+    const waiting = await ask('retry-2');
+    assert.deepEqual([waiting.status, (await waiting.json()).code, getOrder(a.outTradeNo)!.status], [409, 'payment_processing', 'pending'], 'a bank transfer on its way');
+    Object.assign(remote.get(ref)!, { payment_status: 'paid' });
+    const settled = await (await ask('retry-2')).json();
+    assert.deepEqual([settled.success, settled.status, passes(a.outTradeNo), sessions.length], [true, 'paid', 1, made + 1]);
+    assert.equal((await deliver(a.outTradeNo)).body.settled, true); assert.equal(passes(a.outTradeNo), 1);
+    ok('checkout already paid -> settled once; payment on its way -> no new checkout');
+
+    // Only a checkout that nobody can pay any more is replaced.
+    const old = await open('retry-3'); const oldRef = getOrder(old.outTradeNo)!.providerRef!;
+    Object.assign(remote.get(oldRef)!, { status: 'expired', url: null });
+    const fresh = await open('retry-3');
+    assert.notEqual(fresh.redirectUrl, old.redirectUrl); assert.equal(fresh.outTradeNo, old.outTradeNo);
+    // A paid checkout that is not the one of the order, from before this fix: not given out, reported for a person to see.
+    for (let i = 0; i < 2; i++) assert.equal((await deliver(old.outTradeNo, { id: oldRef, payment_intent: 'pi_other' })).body.settled, undefined);
+    assert.deepEqual([getOrder(old.outTradeNo)!.status, passes(old.outTradeNo), audit(old.outTradeNo)], ['pending', 0, 1]);
+    assert.equal((await deliver(old.outTradeNo)).body.settled, true);
+    await deliver(old.outTradeNo, { id: 'cs_second', payment_intent: 'pi_second' });
+    assert.deepEqual([passes(old.outTradeNo), audit(old.outTradeNo)], [1, 2], 'a second payment is reported for a refund');
+    await deliver(old.outTradeNo, { id: 'cs_foreign', metadata: { app: 'another-product' } });
+    assert.equal(audit(old.outTradeNo), 2, "another product's checkout is none of our business");
+    ok('expired -> a new checkout; other or second payments are reported once, not given out');
   }
 
   console.log('\n[5] intro offer limited to 3 monthly passes, then $19.99');

@@ -13,7 +13,7 @@ import { validatePurchaseSku } from '@/lib/purchases';
 import { getProIntroQuote, isProSku, validateProPurchase } from '@/lib/pro-products';
 import { isPluginSubSku, validatePluginSubPurchase } from '@/lib/plugin-subscriptions';
 import { checkProPurchaseGate, normalizeLegacyProSku } from '@/lib/pro-purchase-flag';
-import { getPaymentAdapter } from '@/lib/payments';
+import { getPaymentAdapter, settleFromChannel } from '@/lib/payments';
 import { siteConfig } from '@/lib/site-config';
 import { getDb } from '@/lib/db';
 import { toBaseLocale } from '@/i18n-config';
@@ -223,6 +223,14 @@ export async function POST(request: NextRequest) {
     const charge = await adapter.createCharge({ outTradeNo, description, amountMinor: amount, baseUrl });
 
     // 判别联合逼着每种形态各自显式展开，不用「哪个字段非空」反推
+    if (charge.channel === 'stripe' && charge.present === 'finished') {
+      // 这张单的收银台已经付过了：到账就在这里结算，还在途中就等它，绝不再开一个让人付第二次
+      if (charge.settlement.paid && settleFromChannel(charge.settlement).ok) {
+        return NextResponse.json({ success: true, outTradeNo, amount, status: 'paid' });
+      }
+      return NextResponse.json({ code: 'payment_processing', error: t('这笔付款已提交，正在确认到账，请稍后在账户页查看，不要重复付款。', 'This payment was submitted and is being confirmed. Please check your account page later and do not pay again.') }, { status: 409 });
+    }
+
     if (charge.channel === 'stripe') {
       // Session id 落库：Stripe 无法按 client_reference_id 反查 Session，
       // 回查（queryCharge）只能靠这个引用

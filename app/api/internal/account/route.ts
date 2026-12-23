@@ -559,6 +559,12 @@ async function handleCreateRecharge(
     });
   }
 
+  if (charge.channel === 'stripe' && charge.present === 'finished') {
+    // 已付过的收银台：到账就结算，在途就等，绝不再开一个
+    const paid = charge.settlement.paid && settleFromChannel(charge.settlement).ok;
+    return fail(409, paid ? 'order_already_paid' : 'payment_processing', { outTradeNo });
+  }
+
   if (charge.channel === 'stripe') {
     // Session id 落库：Stripe 无法按 client_reference_id 反查 Session，
     // 回查（queryCharge）只能靠这个引用
