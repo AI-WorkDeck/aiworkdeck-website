@@ -355,6 +355,23 @@ export function findHold(taskId: string, d: Database.Database = getDb()): HoldRo
     return row ?? null;
 }
 
+/** 同一个请求编号还占着的那笔预扣（建预扣时把编号写进 meta.requestKey）。重试接手时沿用它，不另占一笔。 */
+export function findHoldByRequest(userId: string, requestKey: string): HoldRow | null {
+    const row = getDb().prepare(`SELECT * FROM gateway_hold WHERE userId = ? AND status = 'held' AND json_valid(meta) AND json_extract(meta, '$.requestKey') = ?`)
+        .get(userId, requestKey) as HoldRow | undefined;
+    return row ?? null;
+}
+
+/** 更新预扣上的状态，并把到期时间从现在重新算起。 */
+export function updateHold(taskId: string, patch: Record<string, unknown>, nowMs = Date.now()): void {
+    withTransaction((d) => {
+        const hold = findHold(taskId, d);
+        if (!hold) return;
+        d.prepare('UPDATE gateway_hold SET meta = ?, holdExpiresAt = ? WHERE taskId = ?')
+            .run(JSON.stringify({ ...holdMeta(hold), ...patch }), new Date(nowMs + getThresholds().holdTtlMinutes * 60_000).toISOString(), taskId);
+    });
+}
+
 export interface OpenHoldInput {
     userId: string;
     taskId: string;

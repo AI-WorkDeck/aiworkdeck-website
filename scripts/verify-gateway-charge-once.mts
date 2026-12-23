@@ -12,6 +12,7 @@ import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import Database from 'better-sqlite3';
 
 const USER = '11111111-2222-4333-8444-555555555555';
 const mode = process.env.CHARGE_ONCE_MODE;
@@ -49,6 +50,23 @@ const reclaimNow = () => reclaimStaleInFlight(new Date(Date.now() + 1000).toISOS
 const spends = () => (getDb().prepare("SELECT COUNT(*) AS n FROM wallet_ledger WHERE kind = 'service_spend'").get() as { n: number }).n;
 const KEY = 'crash-and-retry-0001';
 
+// ---- 语音转写的上游桩：taskGate 按次序放行 ----
+const { POST: submit } = await import('@/app/api/gateway/asr/submit/route');
+const { objectKeyPrefix, setAsrUpstream } = await import('@/lib/gateway/asr');
+const audio = `${objectKeyPrefix(USER)}a.mp3`;
+let tasks = 0, taskGate: Record<number, Promise<void>> = {}, sizeGate: Promise<void> | null = null;
+let onSubmit: { presignGet?: () => Promise<string>; createTask?: () => Promise<string> } = {};
+setAsrUpstream({
+    objectSize: async () => { const g = sizeGate; sizeGate = null; if (g) await g; return 1000; },
+    presignGet: async () => onSubmit.presignGet?.() ?? 'https://oss.test/a',
+    createTask: async () => { const n = ++tasks; if (onSubmit.createTask) return onSubmit.createTask(); await taskGate[n]; return `up-${n}`; },
+    deleteObject: async () => {},
+} as unknown as Parameters<typeof setAsrUpstream>[0]);
+const transcribe = async (k: string, key: string = apiKey) => {
+    const r = await submit(new NextRequest('http://localhost/api/gateway/asr/submit', { method: 'POST', body: JSON.stringify({ objectKey: audio, durationSec: 600 }), headers: { authorization: `Bearer ${key}`, 'idempotency-key': k, 'accept-language': 'zh-CN' } }));
+    return { status: r.status, body: await r.json() };
+};
+
 // ---- 子进程：跑一次真实入口，在第 CHARGE_ONCE_AT 次写入之前退出；或者在断过的库上回收并重试 ----
 if (mode === 'crash') {
     const at = Number(process.env.CHARGE_ONCE_AT);
@@ -69,6 +87,18 @@ if (mode === 'retry') {
     const r = await search(process.env.CHARGE_ONCE_KEY!, KEY);
     const row = getDb().prepare('SELECT status, spendLedgerId FROM gateway_request WHERE idempotencyKey = ?').get(KEY);
     fs.writeFileSync('outcome.json', JSON.stringify({ status: r.status, hasData: !!r.body.data, balance: getBalance(USER), carry: getDb().prepare('SELECT payer, carryCents FROM ai_charge_carry WHERE userId = ?').get(USER), spends: spends(), row }));
+    process.exit(0);
+}
+
+if (mode?.startsWith('asr-crash')) {
+    const kill = () => { process.kill(process.pid, 'SIGKILL'); return new Promise<string>(() => {}); };
+    onSubmit = mode === 'asr-crash-before' ? { presignGet: kill } : { createTask: kill };
+    await transcribe(KEY, process.env.CHARGE_ONCE_KEY!);
+    process.exit(0);
+}
+if (mode === 'asr-retry') {
+    reclaimNow();
+    fs.writeFileSync('outcome.json', JSON.stringify(await transcribe(KEY, process.env.CHARGE_ONCE_KEY!)));
     process.exit(0);
 }
 
@@ -272,42 +302,88 @@ await check('同一毫秒里回收再占用，前后两次也不会用到同一�
 });
 
 // ---- 语音转写：预扣，另有自己的入口 ----
-const { POST: submit } = await import('@/app/api/gateway/asr/submit/route');
-const { objectKeyPrefix, setAsrUpstream } = await import('@/lib/gateway/asr');
-const audio = `${objectKeyPrefix(USER)}a.mp3`;
-let tasks = 0, taskGate: Record<number, Promise<void>> = {}, sizeGate: Promise<void> | null = null;
-setAsrUpstream({
-    objectSize: async () => { const g = sizeGate; sizeGate = null; if (g) await g; return 1000; },
-    presignGet: async () => 'https://oss.test/a',
-    createTask: async () => { const n = ++tasks; await taskGate[n]; return `up-${n}`; },
-    deleteObject: async () => {},
-} as unknown as Parameters<typeof setAsrUpstream>[0]);
-const transcribe = async (k: string) => {
-    const r = await submit(new NextRequest('http://localhost/api/gateway/asr/submit', { method: 'POST', body: JSON.stringify({ objectKey: audio, durationSec: 600 }), headers: { authorization: `Bearer ${apiKey}`, 'idempotency-key': k, 'accept-language': 'zh-CN' } }));
-    return { status: r.status, body: await r.json() };
-};
 const held = () => (db.prepare("SELECT taskId FROM gateway_hold WHERE userId = ? AND status = 'held'").all(USER) as { taskId: string }[]).map(r => r.taskId);
 const gated = () => { let release = () => {}; const p = new Promise<void>(r => { release = r; }); return { p, release }; };
 const settleAll = () => db.prepare("UPDATE gateway_hold SET status = 'released' WHERE status = 'held'").run();
-for (const first of ['old', 'retry'] as const) await check(`转写：回收后两次都提交了，${first === 'old' ? '旧的' : '重试'}先回来，双方拿到同一个任务或明确的处理中，只留一笔预扣`, async () => {
-    settleAll();
-    const k = newKey(), one = gated(), two = gated(), before = getBalance(USER);
+const COST = 40;
+/** 每一步都查：有效预扣几笔、余额多少。 */
+const now = (holds: number, balance: number, step: string) => assert.deepEqual([held().length, getBalance(USER)], [holds, balance], step);
+for (const first of ['old', 'retry'] as const) await check(`转写：余额刚够一次，回收后重试沿用同一笔预扣，${first === 'old' ? '旧的' : '重试'}先回来，全程只有一笔`, async () => {
+    settleAll(); setBalance(COST);
+    const k = newKey(), one = gated(), two = gated(), from = tasks;
     taskGate = { [tasks + 1]: one.p, [tasks + 2]: two.p };
+    const a = transcribe(k); await tick();
+    now(1, 0, '旧的已预扣'); const [task] = held();
+    reclaimNow();
+    now(1, 0, '回收之后');
+    const b = transcribe(k); await tick();
+    now(1, 0, '重试已接手'); assert.deepEqual(held(), [task]);
+    if (first === 'old') { one.release(); await a; } else { two.release(); await b; }
+    now(1, 0, '先回来的那次之后'); assert.deepEqual(held(), [task]);
+    if (first === 'old') two.release(); else one.release();
+    const [old, fresh] = [await a, await b];
+    now(1, 0, '都回来之后');
+    assert.deepEqual([fresh.status, fresh.body.taskId, fresh.body.heldCents], [200, task, COST], JSON.stringify(fresh.body));
+    if (first === 'old') assert.deepEqual([old.status, old.body.error], [409, 'in_flight'], JSON.stringify(old.body));
+    else assert.deepEqual([old.status, old.body], [200, fresh.body]);
+    const ref = (db.prepare('SELECT upstreamRef FROM gateway_hold WHERE taskId = ?').get(task) as { upstreamRef: string }).upstreamRef;
+    assert.equal(ref, `up-${from + 2}`, '记下的是重试建的那个任务，旧的回来不改它');
+    assert.deepEqual((await transcribe(k)).body, fresh.body);
+    assert.equal(tasks, from + 2, '再来一次只回放');
+});
+await check('转写：重试还没回来，旧的失败了，不能退掉已被接手的预扣', async () => {
+    settleAll(); setBalance(COST);
+    const k = newKey(), one = gated(), two = gated();
+    taskGate = { [tasks + 1]: one.p.then(() => { throw new Error('upstream down'); }), [tasks + 2]: two.p };
     const a = transcribe(k); await tick();
     reclaimNow();
     const b = transcribe(k); await tick();
-    assert.equal(held().length, 2);
-    if (first === 'old') { one.release(); await a; assert.equal(stateOf(k), 'in_flight'); two.release(); } else { two.release(); await b; one.release(); }
-    const [old, fresh] = [await a, await b];
-    assert.equal(fresh.status, 200, JSON.stringify(fresh.body));
-    if (first === 'old') assert.deepEqual([old.status, old.body.error], [409, 'in_flight'], JSON.stringify(old.body));
-    else assert.deepEqual([old.status, old.body], [200, fresh.body]);
-    assert.deepEqual(held(), [fresh.body.taskId], '另一笔预扣已退回');
-    assert.equal(getBalance(USER), before - fresh.body.heldCents);
-    assert.deepEqual((await transcribe(k)).body, fresh.body);
+    one.release();
+    assert.equal((await a).status, 502);
+    now(1, 0, '旧的失败之后');
+    two.release();
+    assert.equal((await b).status, 200);
+    now(1, 0, '重试完成之后');
+});
+await check('转写：回收后没人重试，旧的回来就退回自己的预扣；同编号再来照常', async () => {
+    settleAll(); setBalance(COST);
+    const k = newKey(), one = gated();
+    taskGate = { [tasks + 1]: one.p };
+    const a = transcribe(k); await tick();
+    reclaimNow();
+    one.release();
+    const old = await a;
+    assert.deepEqual([old.status, old.body.reason], [502, 'attempt_expired'], JSON.stringify(old.body));
+    now(0, COST, '已退回');
+    assert.equal((await transcribe(k)).status, 200);
+    now(1, 0, '重来之后');
+});
+await check('转写：上游已受理但没收到响应，当场退回预扣；同编号重试只占一笔，上游多建一次', async () => {
+    settleAll(); setBalance(COST);
+    const k = newKey(), from = tasks;
+    taskGate = { [tasks + 1]: Promise.reject(new Error('socket hang up')) };
+    taskGate[tasks + 1].catch(() => {});
+    assert.equal((await transcribe(k)).status, 502);
+    now(0, COST, '没收到响应之后');
+    assert.equal((await transcribe(k)).status, 200);
+    now(1, 0, '重试之后');
+    assert.equal(tasks, from + 2);
+});
+await check('转写：接手之后重试自己失败，退回这一笔，不留悬着的预扣', async () => {
+    settleAll(); setBalance(COST);
+    const k = newKey(), one = gated();
+    taskGate = { [tasks + 1]: one.p, [tasks + 2]: Promise.reject(new Error('upstream down')) };
+    taskGate[tasks + 2].catch(() => {});
+    const a = transcribe(k); await tick();
+    reclaimNow();
+    assert.equal((await transcribe(k)).status, 502);
+    now(0, COST, '重试失败之后');
+    one.release();
+    assert.equal((await a).status, 502);
+    now(0, COST, '旧的回来之后，不会退两次');
 });
 await check('转写：预扣之前就已被回收的，不再预扣，也不建任务', async () => {
-    settleAll();
+    settleAll(); setBalance(10_000);
     const k = newKey(), wait = gated(), before = [getBalance(USER), tasks, spends()];
     taskGate = {};
     sizeGate = wait.p;
@@ -317,6 +393,31 @@ await check('转写：预扣之前就已被回收的，不再预扣，也不建�
     const old = await a;
     assert.deepEqual([old.status, old.body.reason], [502, 'attempt_expired'], JSON.stringify(old.body));
     assert.deepEqual([getBalance(USER), tasks, spends()], before);
+});
+await check('转写：两个不同的编号互不影响，各占各的', async () => {
+    settleAll(); setBalance(COST * 2);
+    assert.equal((await transcribe(newKey())).status, 200);
+    now(1, COST, '第一个');
+    assert.equal((await transcribe(newKey())).status, 200);
+    now(2, 0, '第二个');
+    settleAll(); setBalance(10_000);
+});
+// 旧进程没返回就退出：真实子进程，SIGKILL
+for (const at of ['before', 'after']) await check(`转写：旧进程在${at === 'before' ? '发出建任务请求之前' : '上游受理之后'}退出，重试沿用同一笔预扣`, async () => {
+    const dir = copy(`asr-${at}`), seed = new Database(path.join(dir, 'data', 'awd.db'));
+    seed.prepare('UPDATE credit_lots SET remainingCents = ? WHERE userId = ?').run(COST, USER);
+    seed.prepare("UPDATE service_pricing SET exactPrice = 0, creditsPerUnit = 4 WHERE service = 'asr'").run();
+    seed.close();
+    const crash = await child(dir, { CHARGE_ONCE_MODE: `asr-crash-${at}` });
+    assert.equal(crash.signal, 'SIGKILL', crash.err);
+    const state = () => { const d = new Database(path.join(dir, 'data', 'awd.db')); try { return { holds: d.prepare("SELECT taskId FROM gateway_hold WHERE status = 'held'").all() as { taskId: string }[], left: (d.prepare('SELECT SUM(remainingCents) AS n FROM credit_lots WHERE userId = ?').get(USER) as { n: number }).n }; } finally { d.close(); } };
+    const before = state();
+    assert.deepEqual([before.holds.length, before.left], [1, 0]);
+    const retry = await child(dir, { CHARGE_ONCE_MODE: 'asr-retry' });
+    assert.equal(retry.code, 0, retry.err);
+    const got = JSON.parse(fs.readFileSync(path.join(dir, 'outcome.json'), 'utf8'));
+    assert.deepEqual([got.status, got.body.taskId], [200, before.holds[0].taskId], JSON.stringify(got));
+    assert.deepEqual(state(), before, '还是那一笔预扣，余额没有再动');
 });
 
 // ---- 跨设备传输：内部记账口 ----

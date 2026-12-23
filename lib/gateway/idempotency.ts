@@ -142,6 +142,11 @@ export function isCurrent(userId: string, idempotencyKey: string, attempt: strin
     return row?.status === 'in_flight' && row.createdAt === attempt;
 }
 
+/** 这一次之后还没有别的执行接手（自己可能已被回收）。只有这时才能退掉这个编号占着的预扣。 */
+export function isLatest(userId: string, idempotencyKey: string, attempt: string): boolean {
+    return findRequest(userId, idempotencyKey)?.createdAt === attempt;
+}
+
 /** 这一次执行已经不作数。在扣款的事务里抛出，让扣款一起撤销。 */
 export class SupersededError extends Error {
     constructor() { super('This attempt was reclaimed or replaced by a retry'); this.name = 'SupersededError'; }
