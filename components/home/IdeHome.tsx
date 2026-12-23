@@ -198,7 +198,7 @@ export async function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                     <h2 className="gx-h2" data-reveal>{t.why.title}</h2>
                     <p className="gx-body" data-reveal>{t.why.body}</p>
                 </div>
-                <div className="gx-tour" data-tour data-step="0">
+                <div className="gx-tour" data-tour data-step="0" data-native={heroImage.src.endsWith('-native.png') || undefined}>
                     <div className="gx-tour-sticky">
                         <div className="gx-tour-inner">
                             <div className="gx-seg gx-glass" role="group" aria-label={t.why.ideTitle}>
