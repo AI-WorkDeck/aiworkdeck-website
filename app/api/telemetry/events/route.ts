@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { trustedClientIp } from '@/lib/client-ip';
 import {
   allowTelemetryRequest,
+  DISCARD_TELEMETRY,
   EVENT_WHITELIST,
   EventWrite,
   insertEvents,
@@ -22,6 +23,7 @@ function clientIp(request: NextRequest): string {
  * eventName 必须在白名单内；白名单外或结构不完整的单条静默丢弃，不整包报错。
  */
 export async function POST(request: NextRequest) {
+  if (DISCARD_TELEMETRY) return NextResponse.json({ ok: true, accepted: 0 });
   if (!allowTelemetryRequest(clientIp(request))) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
   }

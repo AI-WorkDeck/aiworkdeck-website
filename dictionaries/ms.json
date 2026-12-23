@@ -2376,7 +2376,8 @@
       "activeNote": "Pemasangan yang melaporkan telemetri dalam 30 hari terakhir.",
       "downloads": "Muat turun pemasang",
       "downloadsNote": "Jumlah muat turun semua aset pemasang di GitHub Releases.",
-      "asOf": "Setakat {time}"
+      "asOf": "Setakat {time}",
+      "usageStatsStopped": "Laman antarabangsa tidak lagi menerima statistik penggunaan desktop."
     },
     "reports": {
       "eyebrow": "Separuh tahunan",
