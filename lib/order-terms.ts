@@ -64,3 +64,7 @@ export function termsOf(order: Order): OrderTerms {
 
 /** false: another brand or site sold it, for example when a database was copied. It is reported and never given out here. */
 export const soldHere = (terms: Pick<OrderTerms, 'brand' | 'site'>): boolean => terms.brand === brand.id && terms.site === SITE_ID;
+
+/** Ask before a payment is offered again for an order that exists: settlement would refuse the money of any other. */
+export const payableHere = (order: Order, by: { id: string; currency: string }): boolean =>
+  soldHere(termsOf(order)) && order.channel === by.id && order.currency === by.currency;

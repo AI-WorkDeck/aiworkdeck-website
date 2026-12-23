@@ -140,6 +140,7 @@ export type SubmitError =
   | 'manifest_invalid'
   | 'invalid_id'
   | 'invalid_version'
+  | 'invalid_price'
   | 'id_taken'
   | 'version_not_newer'
   | 'jar_missing'
@@ -306,10 +307,10 @@ export function submitPlugin(
   // 定价缺省继承（PR-W3 审查修复）：新版本漏传价格时沿用上一版本标价，
   // 防止付费插件因脚本/旧表单漏传 priceCents 在审核通过后静默变免费；显式传 0 才是改为免费
   let priceCents = opts?.priceCents;
-  if (priceCents === undefined && existing.length) {
-    const prev = [...existing].sort((a, b) => compareSemver(a.version, b.version)).pop()!;
-    priceCents = prev.priceCents ?? 0;
-  }
+  const current = [...existing].sort((a, b) => compareSemver(a.version, b.version)).pop()?.priceCents ?? 0;
+  if (priceCents === undefined && existing.length) priceCents = current;
+  // Without paid submissions a price may stay or go, but not be set or changed (as for skills).
+  if (priceCents && priceCents !== current && !siteConfig.allowPaidSubmissions) return { error: 'invalid_price' };
   let openSource = false;
   try {
     publicHttpsUrl(manifest.homepage);

@@ -4,7 +4,7 @@
  * Brands that leave something out, or offer fewer languages or sites, than the test brands of the kit. Each case changes
  * a copy of a test brand, checks it with the kit's validator, runs `npm run brand` on it and reads the real modules.
  *   npx tsx --tsconfig tsconfig.json scripts/verify-brand-variants.mts [case ...]
- * It writes lib/*.generated.json for every case and puts the values of your own brand back at the end.
+ * It works in a copy of the site, and every case has an empty folder of its own for data: your files stay as they are.
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -98,7 +98,6 @@ const CASES: Record<string, Case> = {
   } },
   'one site, admin tools for the other': { base: 'onesite', site: 'cn', async check() {
     process.env.AWD_ADMIN_TOKEN = 'offline-admin-token-0123456789'; process.env.AWD_ADMIN_RELAY_TOKEN = 'offline-relay-token-0123456789'; process.env.AWD_TRANSPARENCY_SYNC_TOKEN = 'offline-sync-token-0123456789';
-    process.chdir(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-admin-')));
     const { collectAutoFigures, remoteOrigin } = await import('@/lib/transparency-auto');
     assert.equal(remoteOrigin(), undefined);
     assert.equal((await collectAutoFigures('2026H1', { includeRemote: true, skipDownloads: true })).remote.ok, false);
@@ -177,7 +176,6 @@ const CASES: Record<string, Case> = {
     assert.deepEqual(brand.pricing.cn!.topUp!.products!.wxvp, { credits_cny_10: 1000, credits_cny_50: 5000, credits_cny_100: 10000 });
     assert.deepEqual([brand.pricing.cn!.topUp!.amounts, brand.pricing.intl!.topUp!.amounts], [[5000, 10000, 30000], [1000, 2000, 5000]]);
     assert.deepEqual([brand.pricing.cn!.marketplace, brand.pricing.intl!.marketplace], [{ authorPercent: 70, paidSubmissions: true }, { authorPercent: 70, paidSubmissions: false }]);
-    process.chdir(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-prices-')));
     assert.deepEqual((await import('@/lib/products')).listFeatureProducts().map(f => f.priceCents), [1990, 1990]);
     const { computeSplit } = await import('@/lib/purchases');
     for (let cents = 0; cents <= 199900; cents += 1) assert.equal(computeSplit(cents, true).creatorShareCents, Math.floor((cents * 7) / 10));
@@ -199,7 +197,6 @@ const CASES: Record<string, Case> = {
     const status = (p: string) => { const r = middleware(new NextRequest(`https://www.solodesk.example${p}`)); return r?.headers.get('x-middleware-rewrite') ? 404 : r?.status; };
     for (const p of ['/quiz', '/membership', '/community', '/community/chat', '/community/new', '/community/post/1', '/pricing', '/pricing/pro/success']) assert.equal(status(`/zh${p}`), 404, p);
     for (const p of ['/api/quiz/save', '/api/community/posts', '/api/community/chat', '/api/community/chat/stream']) assert.equal(status(p), 404, p);
-    process.chdir(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-sections-')));
     assert.doesNotMatch(JSON.stringify((await import('@/app/sitemap')).default()), /quiz|membership|community|pricing/);
     const { brand } = await import('@/lib/brand');
     const { pickLocale } = await import('@/i18n-config');
@@ -232,6 +229,11 @@ const CASES: Record<string, Case> = {
   'amounts to the cent (intl)': { base: 'acme', site: 'intl', check: () => exactAmounts({ intro: '', monthly: '$13', offered: [['1.99', 199, '$1.99'], ['16', 1600, '$16.00'], ['44', 4400, '$44.00']], first: 1600 }) },
   'orders in a copied store (no prices)': { base: 'onesite', site: 'cn', check: copiedOrders },
   'orders in a copied store (own prices)': { base: 'acme', site: 'cn', check: copiedOrders },
+  'an order from elsewhere is not offered again (no prices)': { base: 'onesite', site: 'cn', check: repeatedOrders },
+  'an order from elsewhere is not offered again (own prices)': { base: 'acme', site: 'cn', check: repeatedOrders },
+  'an order from elsewhere is not offered again (dollars)': { base: 'acme', site: 'intl', check: repeatedOrders },
+  'an order from elsewhere is not offered again (default brand, cn)': { base: 'aiworkdeck', site: 'cn', check: repeatedOrders },
+  'an order from elsewhere is not offered again (default brand, intl)': { base: 'aiworkdeck', site: 'intl', check: repeatedOrders },
   'an order outlives the price list': { base: 'acme', site: 'cn', change: (_, dir) => fs.rmSync(path.join(dir, 'pricing.json')), check: outlivesPrices },
   'a price per skill in dollars': { base: 'acme', site: 'intl', change: (_, dir) => editPrices(dir, p => { p.intl.marketplace.paidSubmissions = true; }), async check() {
     const { getDictionary } = await import('@/get-dictionary');
@@ -250,6 +252,9 @@ const CASES: Record<string, Case> = {
     assert.ok(createSkill({ ...paidSkill, priceCents: 0 }, 'u1').skill);
     assert.equal(updateSkill('paid', paidSkill, 'u1').error, 'invalid_price');
   } },
+  'one order has one Stripe checkout': { base: 'acme', site: 'intl', check: oneCheckout },
+  'plugins without paid submissions': { base: 'acme', site: 'cn', change: (_, dir) => editPrices(dir, p => { p.cn.marketplace.paidSubmissions = false; }), check: () => pluginPrices(false) },
+  'plugins with paid submissions': { base: 'acme', site: 'cn', check: () => pluginPrices(true) },
   'paid items when nothing is for sale': { base: 'onesite', site: 'cn', async check() {
     const user = await signedIn();
     fs.writeFileSync('data/skills.json', JSON.stringify([{ ...paidSkill, version: '1.0.0', authorId: 'someone', downloads: 0, createdAt: '2026-01-01', updatedAt: '2026-01-01', pricingModel: 'once' }]));
@@ -376,7 +381,6 @@ async function downloads(index: string | null, files: string | null) {
 
 /** Comments and badges are stored on the site where they were made; the other site has no such page. */
 async function notices(origin: string) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'brand-notices-')); process.chdir(dir); fs.mkdirSync('data');
   const users = ['a', 'b'].map(id => ({ id, username: id, displayName: id, email: `${id}@example.org`, passwordHash: '', createdAt: '2026-01-01' }));
   fs.writeFileSync('data/users.json', JSON.stringify(users));
   const mails: string[] = [];
@@ -397,7 +401,6 @@ async function sourceLinks(repo: string) {
   const { prerender } = await import('react-dom/static');
   const { getDictionary } = await import('@/get-dictionary');
   const dict = await getDictionary('zh');
-  process.chdir(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-pages-')));
   globalThis.fetch = (async () => Response.json({ tag: 'v1.2.3', assets: [{ name: 'Desk-1.2.3-arm64.dmg', size: 1048576 }] })) as typeof fetch;
   const pages = {
     home: await import('@/app/[lang]/page'), updates: await import('@/app/[lang]/updates/page'), faq: await import('@/app/[lang]/faq/page'),
@@ -420,7 +423,6 @@ async function allPages() {
   const { prerender } = await import('react-dom/static');
   const { NextRequest } = await import('next/server');
   const { middleware } = await import('@/middleware');
-  process.chdir(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-pages-')));
   globalThis.fetch = (async () => new Response('', { status: 404 })) as typeof fetch;
   /** The page module for an address, by the folders under app/[lang]. */
   const find = (rest: string[], dir = path.join(ROOT, 'app/[lang]'), params: Json = {}): { file: string; params: Json } | null => {
@@ -477,7 +479,6 @@ function none(text: string, what: RegExp, where: string) {
 /** A page as the server makes it, on empty data. */
 async function render(page: string, lang: Locale, user?: string, params: object = {}) {
   const { prerender } = await import('react-dom/static');
-  if (!process.cwd().startsWith(fs.realpathSync(os.tmpdir()))) process.chdir(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-page-')));
   cookie.value = user;
   globalThis.fetch = (async () => new Response('', { status: 404 })) as typeof fetch;
   const { default: Page } = await import(path.join(ROOT, 'app/[lang]', page, 'page.tsx'));
@@ -485,9 +486,8 @@ async function render(page: string, lang: Locale, user?: string, params: object 
   return (await new Response(prelude).text()).replace(/<!-- -->/g, '').replace(/&#x27;/g, "'");
 }
 
-/** The session of a new account in an empty data folder. */
+/** The session of a new account in the data folder of this case. */
 async function signedIn() {
-  process.chdir(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-account-'))); fs.mkdirSync('data');
   process.env.AWD_KEY_ENCRYPTION_SECRET = 'offline-secret'; process.env.GW_SIGNUP_GRANT_CENTS = '0';
   fs.writeFileSync('data/users.json', JSON.stringify([{ id: 'u1', username: 'u1', displayName: 'u1', email: 'u1@example.org', phone: '13900000000', passwordHash: 'x:y', createdAt: '2026-01-01' }]));
   return (await import('@/lib/sessions')).createSession('u1').token;
@@ -617,6 +617,200 @@ async function copiedOrders() {
   assert.deepEqual([appstoreFaceValue(long), googleplayFaceValue('CNY', long)], [undefined, null], 'one rule for product ids of new orders');
 }
 
+/**
+ * The same request again, for an order that exists: payment is offered only for an order that this brand sold on this
+ * site, in this currency and through this channel. What was paid under the terms of the order still counts.
+ */
+async function repeatedOrders() {
+  const user = await signedIn();
+  const { getDb } = await import('@/lib/db');
+  const { getOrder } = await import('@/lib/orders');
+  const pay = await import('@/lib/payments');
+  const { brand } = await import('@/lib/brand');
+  const { siteConfig } = await import('@/lib/site-config');
+  const { SELLS_TOP_UP, SELLS_PRO } = await import('@/lib/features');
+  const { NextRequest } = await import('next/server');
+  const { POST } = await import('@/app/api/internal/account/route');
+  const main = pay.getPaymentAdapter();
+  const cn = siteConfig.id === 'cn';
+  const offered: string[] = [];
+  for (const adapter of [main, pay.wxpayAppAdapter, pay.wxvpAdapter, pay.appstoreAdapter, pay.googleplayAdapter]) {
+    adapter.isConfigured = () => true;
+    adapter.createCharge = async ({ outTradeNo }: Json) => {
+      offered.push(outTradeNo);
+      return { channel: adapter.id, present: adapter.id === 'stripe' ? 'redirect' : 'qrcode', redirectUrl: 'https://pay.example', codeUrl: 'x', qrCode: 'x', providerRef: 'ref', appAccountToken: 'ref', appPay: {} } as Json;
+    };
+  }
+  Object.assign(process.env, { AWD_MOBILE_BILLING_SECRET: 'offline', MOBILE_WXPAY_PRO_ENABLED: 'true', PRO_PURCHASE_ENABLED: 'true' });
+  const phone = async (body: object) => {
+    const res = await POST(new NextRequest('https://www.example.org/api/internal/account', { method: 'POST', headers: { 'x-internal-secret': 'offline' }, body: JSON.stringify({ accountId: 'u1', ...body }) }));
+    return { status: res.status, ...(await res.json()) as Json };
+  };
+
+  const quote = (await import('@/lib/mobile-pro')).mobileProQuote(getDb(), 'u1') as Json;
+  assert.equal(quote.available, cn && !!brand.pricing.cn?.pro);
+  // kind, SKU, amount, channel, product in the shop, and the request a customer repeats
+  type Way = { name: string; kind: string; sku: string | null; amount: number; channel: string; product?: string; again: (key: string) => Promise<Json> };
+  const ways: Way[] = [
+    ...[['purchase', 'feature:clipboard.unlimited', 700], ['subscription', 'pro_monthly', 8700], ['subscription', 'plugin_sub:aifirm-partner:monthly', 900], ['recharge', null, 1234]].map(([kind, sku, amount]) => ({
+      name: `website ${kind} ${sku}`, kind, sku, amount, channel: main.id, again: (key: string) => order(user, { kind, amount, lang: 'en', idempotencyKey: key, ...(sku ? { skuId: sku } : {}) }) } as Way)),
+    { name: 'phone, website channel', kind: 'recharge', sku: null, amount: 1234, channel: main.id, again: key => phone({ action: 'create-recharge', amountCents: 1234, idempotencyKey: key }) },
+    ...(cn ? ['appstore', 'googleplay'] : ['googleplay']).map(channel => ({ name: `phone, ${channel}`, kind: 'recharge', sku: 'credits.old', amount: 1234, channel, product: 'credits.old', again: (key: string) => phone({ action: 'create-recharge', amountCents: 1234, idempotencyKey: key, channel, productId: 'credits.old' }) })),
+    ...(cn ? [{ name: 'phone, mini program', kind: 'recharge', sku: null, amount: 1234, channel: 'wxvp', product: 'credits_old', again: (key: string) => phone({ action: 'create-recharge', amountCents: 1234, idempotencyKey: key, channel: 'wxvp', productId: 'credits_old', wxCode: 'x' }) },
+      { name: 'phone, WeChat app', kind: 'recharge', sku: null, amount: 1234, channel: 'wxpay-app', again: (key: string) => phone({ action: 'create-recharge', amountCents: 1234, idempotencyKey: key, channel: 'wxpay-app' }) }] : []),
+    ...(quote.available ? [{ name: 'phone, Pro', kind: 'subscription', sku: quote.skuId, amount: quote.amountCents, channel: 'wxpay-app', again: (key: string) => phone({ action: 'create-pro', skuId: quote.skuId, amountCents: quote.amountCents, idempotencyKey: key }) }] : []),
+  ];
+  let n = 0;
+  const make = async (way: Way, change: Json = {}) => {
+    const id = `again-${++n}`;
+    await newOrder(id, way.kind, way.sku, way.amount);
+    const terms = change.terms === null ? null : JSON.stringify({ ...getOrder(id)!.terms, ...(way.product ? { shopProductId: way.product } : {}), ...change.terms });
+    // providerRef: the shop orders have been handed to the shop once already.
+    getDb().prepare('UPDATE orders SET description = ?, terms = ?, idempotencyKey = ?, channel = ?, currency = ?, providerRef = ? WHERE id = ?')
+      .run('Wallet top-up', terms, `key-${id}`, change.channel ?? way.channel, change.currency ?? siteConfig.currency, ['appstore', 'googleplay'].includes(way.channel) ? `token-${id}` : null, id);
+    return id;
+  };
+  const terms = (id: string) => getOrder(id)!.terms;
+  const elsewhere: Record<string, Json> = {
+    'another brand': { terms: { brand: brand.isDefault ? 'acme' : 'aiworkdeck' } }, 'the other site': { terms: { site: cn ? 'intl' : 'cn' } },
+    'another currency': { currency: cn ? 'USD' : 'CNY' }, 'another channel': { channel: 'elsewhere' },
+    ...(brand.isDefault ? {} : { 'before the record': { terms: null } }),
+  };
+  for (const way of ways) for (const [what, change] of Object.entries(elsewhere)) {
+    const id = await make(way, change);
+    const before = JSON.stringify(getOrder(id));
+    const res = await way.again(`key-${id}`);
+    assert.ok([400, 403, 409, 503].includes(res.status) && !('qrCode' in res) && !('redirectUrl' in res) && !('appAccountToken' in res), `${way.name}, ${what}: ${JSON.stringify(res)}`);
+    // Refused for what it is, not by chance: only a brand that sells nothing says no before it looks at the order.
+    if (way.kind === 'recharge' ? SELLS_TOP_UP && terms(id) : SELLS_PRO || way.sku !== 'pro_monthly') assert.equal(res.status, 409, `${way.name}, ${what}: ${JSON.stringify(res)}`);
+    assert.deepEqual(offered, [], `${way.name}, ${what}: no payment is started`);
+    assert.equal(JSON.stringify(getOrder(id)), before, 'the order stays as it is');
+  }
+  // Our own orders go on, at the price and for the product of their day. AI WorkDeck's orders from before the record too.
+  for (const way of ways) for (const change of brand.isDefault && !way.product ? [{}, { terms: null }] : [{}]) {
+    if (way.kind === 'recharge' ? !SELLS_TOP_UP : way.sku === 'pro_monthly' && !SELLS_PRO) continue;
+    const id = await make(way, change);
+    const res = await way.again(`key-${id}`);
+    assert.equal(res.status, 200, `${way.name}: ${JSON.stringify(res)}`); assert.equal(res.outTradeNo, id);
+    if (res.present === 'native') assert.equal(res.appAccountToken, `token-${id}`); else assert.deepEqual(offered.splice(0), [id], way.name);
+  }
+  assert.equal(await rows("orders WHERE id NOT LIKE 'again-%'"), 0, 'no second order');
+  // The payment service calls about each of them: ours count once, under their terms; the others are for a person.
+  const { settleFromChannel } = pay;
+  for (const { id } of getDb().prepare("SELECT id FROM orders WHERE channel <> 'elsewhere'").all() as Json[]) {
+    const o = getOrder(id)!;
+    const paid = () => settleFromChannel({ outTradeNo: id, paid: true, amountMinor: o.amount, currency: o.currency, channel: o.channel, transactionId: `tx-${id}` } as Json);
+    const ours = !!(o.terms ?? brand.isDefault) && (!o.terms || (o.terms.brand === brand.id && o.terms.site === siteConfig.id));
+    assert.deepEqual([paid(), paid()], ours ? [{ ok: true, alreadyPaid: false }, { ok: true, alreadyPaid: true }] : Array(2).fill({ ok: false, reason: 'sold_elsewhere' }), `${o.kind} ${id}`);
+  }
+}
+
+/** The cases of verify-intl-pro.mts [4b] for another brand, at its prices: a retry never loses a payment and never asks for a second one. */
+async function oneCheckout() {
+  const user = await signedIn();
+  Object.assign(process.env, { STRIPE_SECRET_KEY: 'sk_test_offline', STRIPE_WEBHOOK_SECRET: 'whsec_offline', AWD_MOBILE_BILLING_SECRET: 'offline', PRO_PURCHASE_ENABLED: 'true' });
+  const Stripe = createRequire(path.join(ROOT, 'package.json'))('stripe') as Json;
+  const remote = new Map<string, Json>(); const byKey = new Map<string, Json>();
+  let down = false;
+  Stripe.StripeResource.prototype._makeRequest = async (method: string, endpoint: string, p: Json, options: Json) => {
+    await new Promise(done => setTimeout(done, 5));
+    if (down) throw new Error('fixture: no connection');
+    if (method === 'GET') { const found = remote.get(endpoint.split('/').pop()!); if (!found) throw Object.assign(new Error('none'), { code: 'resource_missing' }); return { ...found }; }
+    const key = options?.idempotencyKey ?? `none-${remote.size}`; const known = byKey.get(key);
+    if (known && known.params !== JSON.stringify(p)) throw new Stripe.errors.StripeIdempotencyError({ message: 'other parameters' });
+    if (known) return { ...remote.get(known.id) };
+    const id = `cs_${remote.size + 1}`;
+    remote.set(id, { id, url: `https://pay.example/${id}`, status: 'open', payment_status: 'unpaid', client_reference_id: p.client_reference_id, metadata: p.metadata, amount_total: p.line_items[0].price_data.unit_amount, currency: 'usd', payment_intent: `pi_${id}` });
+    byKey.set(key, { params: JSON.stringify(p), id });
+    return { ...remote.get(id) };
+  };
+  const { NextRequest } = await import('next/server');
+  const { getOrder } = await import('@/lib/orders');
+  const { getDb } = await import('@/lib/db');
+  const webhook = (await import('@/app/api/payment/stripe/webhook/route')).POST;
+  const internal = (await import('@/app/api/internal/account/route')).POST;
+  const paid = async (id: string, extra: object = {}) => {
+    const payload = JSON.stringify({ id: `evt_${id}`, type: 'checkout.session.async_payment_succeeded', data: { object: { ...remote.get(id), payment_status: 'paid', ...extra } } });
+    const res = await webhook(new NextRequest('https://www.acmedesk.test/api/payment/stripe/webhook', { method: 'POST', headers: { 'stripe-signature': Stripe.webhooks.generateTestHeaderString({ payload, secret: 'whsec_offline' }) }, body: payload }));
+    assert.equal(res.status, 200); return (await res.json() as Json).settled;
+  };
+  const ask = (key: string, amount = 1300) => order(user, { kind: 'subscription', skuId: 'pro_monthly', amount, lang: 'en', idempotencyKey: key });
+  const topUp = async () => { const res = await internal(new NextRequest('http://127.0.0.1/api/internal/account', { method: 'POST', headers: { 'x-internal-secret': 'offline' }, body: JSON.stringify({ action: 'create-recharge', accountId: 'u1', amountCents: 1600, idempotencyKey: 'app' }) })); return { status: res.status, ...(await res.json()) as Json }; };
+  const passes = (no: string) => rows(`pro_payment WHERE outTradeNo = '${no}'`);
+  const reported = () => rows("admin_audit WHERE action = 'stripe_payment_not_matched'");
+  const monthly = (await import('@/lib/pro-products')).PRO_PRODUCTS.find(p => p.skuId === 'pro_monthly') as Json;
+
+  // The case of the review: the price goes up between the order and the retry, and the first checkout is paid late.
+  const first = await ask('price'); assert.equal(first.status, 200, JSON.stringify(first));
+  assert.equal(remote.get('cs_1').metadata.app, 'acme', 'the payment carries the name of the brand');
+  monthly.priceCentsUsd = 2200;
+  assert.deepEqual([(await ask('price')).redirectUrl, remote.size], [first.redirectUrl, 1], 'the same checkout');
+  assert.equal((await ask('new')).status, 400); assert.equal((await ask('new', 2200)).status, 200, 'a new order takes the new price');
+  assert.deepEqual([await paid('cs_1'), await paid('cs_1'), getOrder(first.outTradeNo)!.status, await passes(first.outTradeNo), await reported()], [true, true, 'paid', 1, 0]);
+  monthly.priceCentsUsd = 1300;
+
+  const made = remote.size;
+  const [a, b] = await Promise.all([ask('twice'), ask('twice')]);
+  assert.deepEqual([b.redirectUrl, remote.size], [a.redirectUrl, made + 1], 'at the same time');
+  getDb().prepare('UPDATE orders SET providerRef = NULL WHERE outTradeNo = ?').run(a.outTradeNo);
+  assert.deepEqual([(await ask('twice')).redirectUrl, remote.size], [a.redirectUrl, made + 1], 'the answer got lost');
+  down = true; assert.equal((await ask('twice')).status, 500); down = false;
+  const ref = getOrder(a.outTradeNo)!.providerRef!;
+  Object.assign(remote.get(ref), { status: 'complete', url: null });
+  assert.deepEqual([(await ask('twice')).code, getOrder(a.outTradeNo)!.status], ['payment_processing', 'pending']);
+  remote.get(ref).payment_status = 'paid';
+  assert.deepEqual([(await ask('twice')).status, getOrder(a.outTradeNo)!.status, await passes(a.outTradeNo), remote.size], ['paid', 'paid', 1, made + 1]);
+
+  const app = await topUp(); assert.equal(app.status, 200);
+  assert.equal((await topUp()).redirectUrl, app.redirectUrl);
+  Object.assign(remote.get(getOrder(app.outTradeNo)!.providerRef!), { status: 'complete', url: null, payment_status: 'paid' });
+  assert.deepEqual([(await topUp()).error, getOrder(app.outTradeNo)!.status], ['order_already_paid', 'paid']);
+  assert.equal(await rows(`wallet_ledger WHERE refOrderId = '${app.outTradeNo}' AND kind = 'recharge'`), 1);
+
+  const old = await ask('expired'); const oldRef = getOrder(old.outTradeNo)!.providerRef!;
+  Object.assign(remote.get(oldRef), { status: 'expired', url: null });
+  assert.notEqual((await ask('expired')).redirectUrl, old.redirectUrl);
+  assert.deepEqual([await paid(oldRef), await paid(oldRef), await reported()], [undefined, undefined, 1], 'not the checkout of the order: reported once');
+  assert.equal(await paid(getOrder(old.outTradeNo)!.providerRef!), true); await paid(oldRef);
+  assert.deepEqual([await reported(), await passes(old.outTradeNo)], [1, 1]);
+  await paid('cs_1', { id: 'cs_theirs', metadata: { app: 'aiworkdeck', outTradeNo: old.outTradeNo } });
+  assert.equal(await reported(), 1, "AI WorkDeck's checkouts on a shared Stripe account are not ours");
+}
+
+/** With paid submissions switched off an author can keep a price or drop it, but not set or change one. */
+async function pluginPrices(allowed: boolean) {
+  const user = await signedIn();
+  const { getDb } = await import('@/lib/db');
+  const { getPlugin } = await import('@/lib/plugins-store');
+  const { NextRequest } = await import('next/server');
+  const { POST } = await import('@/app/api/plugins/route');
+  const AdmZip = createRequire(path.join(ROOT, 'package.json'))('adm-zip') as Json;
+  getDb().prepare("INSERT INTO developer_profile (userId, data, status, version, createdAt, updatedAt) VALUES ('u1', ?, 'approved', 1, '2026-01-01', '2026-01-01')").run(JSON.stringify({ permissions: [] }));
+  const send = async (id: string, version: string, price?: string) => {
+    const zip = new AdmZip();
+    zip.addFile('manifest.json', Buffer.from(JSON.stringify({ id, name: id, version, permissions: [], homepage: 'https://example.org/source', frontendEntry: 'web/index.html' })));
+    zip.addFile('web/index.html', Buffer.from('<!doctype html><title>x</title>'));
+    const form = new FormData();
+    form.append('file', new File([new Uint8Array(zip.toBuffer())], 'plugin.zip')); form.append('lang', 'en');
+    if (price !== undefined) form.append('priceCents', price);
+    const res = await POST(new NextRequest('https://www.example.org/api/plugins', { method: 'POST', headers: { Cookie: `awd_session=${user}` }, body: form }));
+    return { status: res.status, ...(await res.json()) as Json };
+  };
+  const priceOf = (id: string, version: string) => getPlugin(id, version)?.priceCents;
+  // It had a price when the switch went off.
+  assert.equal((await send('priced', '1.0.0', '0')).status, 200);
+  const list = JSON.parse(fs.readFileSync('data/plugins.json', 'utf8')); list[0].priceCents = 123; fs.writeFileSync('data/plugins.json', JSON.stringify(list));
+  assert.equal((await send('priced', '1.1.0')).status, 200); assert.equal(priceOf('priced', '1.1.0'), 123, 'an update without a price keeps the old one');
+  assert.equal((await send('priced', '1.2.0', '123')).status, 200); assert.equal(priceOf('priced', '1.2.0'), 123, 'the same price may be sent again');
+  for (const [id, version, price] of [['new', '1.0.0', '123'], ['priced', '1.3.0', '124'], ['priced', '1.4.0', '1']]) {
+    const res = await send(id, version, price);
+    if (allowed) { assert.equal(res.status, 200, JSON.stringify(res)); assert.equal(priceOf(id, version), Number(price)); continue; }
+    assert.deepEqual([res.status, res.error], [400, 'invalid_price'], `${id} ${version}`); assert.match(res.message, /does not take/);
+    assert.equal(getPlugin(id, version), undefined, 'nothing is stored'); assert.ok(!fs.existsSync(`data/plugin-files/${id}/${version}`));
+  }
+  assert.equal((await send('priced', '2.0.0', '0')).status, 200); assert.equal(priceOf('priced', '2.0.0'), undefined, 'a price can always be dropped');
+}
+
 /** An order of this brand from before a change of prices, or from when it still sold something. */
 async function outlivesPrices() {
   await signedIn();
@@ -678,6 +872,11 @@ function stub(id: string, exports: object) {
 
 const inner = process.env.BRAND_VARIANT;
 if (inner) {
+  // Many modules keep the path of the data folder from the moment they are imported: go there before any of them.
+  const own = fs.mkdtempSync(path.join(os.tmpdir(), 'brand-case-'));
+  fs.mkdirSync(path.join(own, 'data'));
+  for (const dir of ['brand-assets', 'lib']) fs.symlinkSync(path.join(ROOT, dir), path.join(own, dir)); // read by the pages
+  process.chdir(own);
   // Nothing in here may reach the network.
   const connect = net.Socket.prototype.connect as Json;
   net.Socket.prototype.connect = function (this: net.Socket, ...args: Json[]) {
@@ -695,37 +894,50 @@ if (inner) {
 }
 
 const wanted = process.argv.slice(2);
+if (!process.env.BRAND_VARIANT_COPY) {
+  const work = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'brand-variants-'));
+  const site = path.join(work, 'site'); const tmp = path.join(work, 'tmp'); fs.mkdirSync(tmp);
+  const linked = ['node_modules', 'public'];
+  fs.cpSync(ROOT, site, { recursive: true, mode: fs.constants.COPYFILE_FICLONE, filter: from => {
+    const [top, ...rest] = path.relative(ROOT, from).split(path.sep);
+    if (top === 'data') return !rest.length || ['articles.json', 'code-contributors.json'].includes(rest[0]); // read by scripts/brand.mjs
+    return !linked.includes(top) && top !== '.git' && !top.startsWith('.next') && !rest.includes('node_modules');
+  } });
+  for (const dir of linked) fs.symlinkSync(path.join(ROOT, dir), path.join(site, dir));
+  const lists = JSON.stringify(fs.readdirSync(path.join(site, 'data')));
+  const r = spawnSync(process.execPath, [...process.execArgv, path.join(site, 'scripts', path.basename(SELF)), ...wanted], { cwd: site, stdio: 'inherit', env: { ...process.env, BRAND_VARIANT_COPY: '1', TMPDIR: tmp } });
+  const after = JSON.stringify(fs.readdirSync(path.join(site, 'data')));
+  fs.rmSync(work, { recursive: true, force: true });
+  assert.equal(after, lists, 'a case wrote into the data folder of the site');
+  process.exit(r.status ?? 1);
+}
 const failed: string[] = [];
 const env = (extra: Record<string, string>) => { const e: NodeJS.ProcessEnv = { ...process.env, ...extra }; delete e.AWD_BRAND_DRAFT; return e; };
-try {
-  for (const [name, c] of Object.entries(CASES)) {
-    if (wanted.length && !wanted.includes(name)) continue;
-    const ours = c.base === 'aiworkdeck';
-    const dir = ours ? path.join(KIT, c.base) : path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-variant-')), 'brand');
-    if (!ours) fs.cpSync(path.join(KIT, 'fixtures', c.base), dir, { recursive: true });
-    const file = path.join(dir, 'brand.json');
-    const brand = JSON.parse(fs.readFileSync(file, 'utf8'));
-    c.change?.(brand, dir);
-    if (c.change) fs.writeFileSync(file, JSON.stringify(brand, null, 2));
-    const extra = env({ AWD_BRAND_DIR: dir, NEXT_PUBLIC_AWD_SITE: c.site });
-    const run = (cmd: string, args: string[], e = extra) => { const r = spawnSync(cmd, args, { cwd: ROOT, env: e, encoding: 'utf8' }); return { ok: r.status === 0, text: r.stdout + r.stderr }; };
-    const fail = (text: string) => { failed.push(name); console.error(`FAIL  ${name}\n${text.split('\n').filter(l => /Error|error|expected|actual|FAIL|^[+-] /.test(l)).slice(0, 14).join('\n').slice(0, 2400)}`); };
-    const valid = run(process.execPath, [path.join(KIT, 'tools/validate.mjs'), '--release', dir]);
-    // The pictures of the test brand onesite are the kit's placeholders.
-    const problems = valid.text.split('\n').filter(l => l.startsWith('FAIL'));
-    valid.ok ||= c.base === 'onesite' && problems.length > 0 && problems.every(l => l.includes('is still the placeholder picture'));
-    if (!c.draft && valid.ok === !!c.refused) { fail(`Error: the validator ${valid.ok ? 'accepts' : 'refuses'} this brand\n${valid.text}`); continue; }
-    const made = run(process.execPath, ['scripts/brand.mjs']);
-    if (c.refused) {
-      if (made.ok || !c.refused.every(t => made.text.includes(t))) fail(`Error: npm run brand ${made.ok ? 'accepts this brand' : `says: ${made.text}`}`); else console.log(`ok    ${name}`);
-      continue;
-    }
-    if (!made.ok) { fail(made.text); continue; }
-    const r = run(path.join(ROOT, 'node_modules/.bin/tsx'), ['--tsconfig', path.join(ROOT, 'tsconfig.json'), SELF], { ...extra, BRAND_VARIANT: name });
-    if (r.ok) console.log(`ok    ${name}`); else fail(r.text);
-    if (!ours) fs.rmSync(path.dirname(dir), { recursive: true, force: true });
+for (const [name, c] of Object.entries(CASES)) {
+  if (wanted.length && !wanted.includes(name)) continue;
+  const ours = c.base === 'aiworkdeck';
+  const dir = ours ? path.join(KIT, c.base) : path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-variant-')), 'brand');
+  if (!ours) fs.cpSync(path.join(KIT, 'fixtures', c.base), dir, { recursive: true });
+  const file = path.join(dir, 'brand.json');
+  const brand = JSON.parse(fs.readFileSync(file, 'utf8'));
+  c.change?.(brand, dir);
+  if (c.change) fs.writeFileSync(file, JSON.stringify(brand, null, 2));
+  const extra = env({ AWD_BRAND_DIR: dir, NEXT_PUBLIC_AWD_SITE: c.site });
+  const run = (cmd: string, args: string[], e = extra) => { const r = spawnSync(cmd, args, { cwd: ROOT, env: e, encoding: 'utf8' }); return { ok: r.status === 0, text: r.stdout + r.stderr }; };
+  const fail = (text: string) => { failed.push(name); console.error(`FAIL  ${name}\n${text.split('\n').filter(l => /Error|error|expected|actual|FAIL|^[+-] /.test(l)).slice(0, 14).join('\n').slice(0, 2400)}`); };
+  const valid = run(process.execPath, [path.join(KIT, 'tools/validate.mjs'), '--release', dir]);
+  // The pictures of the test brand onesite are the kit's placeholders.
+  const problems = valid.text.split('\n').filter(l => l.startsWith('FAIL'));
+  valid.ok ||= c.base === 'onesite' && problems.length > 0 && problems.every(l => l.includes('is still the placeholder picture'));
+  if (!c.draft && valid.ok === !!c.refused) { fail(`Error: the validator ${valid.ok ? 'accepts' : 'refuses'} this brand\n${valid.text}`); continue; }
+  const made = run(process.execPath, ['scripts/brand.mjs']);
+  if (c.refused) {
+    if (made.ok || !c.refused.every(t => made.text.includes(t))) fail(`Error: npm run brand ${made.ok ? 'accepts this brand' : `says: ${made.text}`}`); else console.log(`ok    ${name}`);
+    continue;
   }
-} finally {
-  spawnSync(process.execPath, ['scripts/brand.mjs'], { cwd: ROOT, stdio: 'inherit' });
+  if (!made.ok) { fail(made.text); continue; }
+  const r = run(path.join(ROOT, 'node_modules/.bin/tsx'), ['--tsconfig', path.join(ROOT, 'tsconfig.json'), SELF], { ...extra, BRAND_VARIANT: name });
+  if (r.ok) console.log(`ok    ${name}`); else fail(r.text);
+  if (!ours) fs.rmSync(path.dirname(dir), { recursive: true, force: true });
 }
 if (failed.length) { console.error(`${failed.length} case(s) failed`); process.exit(1); }

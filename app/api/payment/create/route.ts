@@ -14,6 +14,7 @@ import { getProIntroQuote, isProSku, validateProPurchase } from '@/lib/pro-produ
 import { isPluginSubSku, validatePluginSubPurchase } from '@/lib/plugin-subscriptions';
 import { checkProPurchaseGate, normalizeLegacyProSku } from '@/lib/pro-purchase-flag';
 import { getPaymentAdapter, settleFromChannel } from '@/lib/payments';
+import { payableHere } from '@/lib/order-terms';
 import { siteConfig, brandOrigins } from '@/lib/site-config';
 import { getDb } from '@/lib/db';
 import { toBaseLocale } from '@/i18n-config';
@@ -98,6 +99,12 @@ export async function POST(request: NextRequest) {
     const existing = idempotencyKey
       ? findOrderByIdempotencyKey(user?.id ?? null, idempotencyKey)
       : undefined;
+    // 通道是部署级常量（siteConfig.paymentChannel），不按请求来源判定
+    const adapter = getPaymentAdapter();
+    // 别的品牌、站点、币种或通道的单（例如整库复制过来的）收了钱也不会履约，所以连付款都不提供
+    if (existing && existing.status !== 'paid' && !payableHere(existing, adapter)) {
+      return NextResponse.json({ code: 'order_sold_elsewhere', error: t('这张订单不是在本站下的，无法在这里付款，请联系我们。', 'This order was not placed on this site and cannot be paid here. Please contact us.') }, { status: 409 });
+    }
     const applePro = kind === 'subscription' && !isPluginSubSku(skuId) &&
       !!getDb().prepare("SELECT 1 FROM entitlements WHERE userId=? AND feature='pro.appstore' AND expiresAt>?").get(user!.id, new Date().toISOString());
     // 同一张待付单重放时不看今天的标价：标价只管新单，已下的单保持建单时的价格。已经有了的东西仍走下面的检查，不让人再付一次。
@@ -194,8 +201,6 @@ export async function POST(request: NextRequest) {
 
     const outTradeNo = existing?.outTradeNo ?? generateOrderNo(kind.toUpperCase());
 
-    // 通道是部署级常量（siteConfig.paymentChannel），不按请求来源判定
-    const adapter = getPaymentAdapter();
     if (!adapter.isConfigured()) {
       console.error(`[payment] 支付通道 ${adapter.id} 密钥不全，无法建单`);
       return NextResponse.json({ error: t('支付通道暂不可用，请稍后重试', 'Payment channel is temporarily unavailable. Please try again later.') }, { status: 503 });
