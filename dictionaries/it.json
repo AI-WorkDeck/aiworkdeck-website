@@ -904,7 +904,7 @@
         "ai_cancelled": "Generazione annullata."
       },
       "consent": "Comprendo che questo brief sarà inviato a OpenRouter, Inc. (Stati Uniti) per generare la bozza, e acconsento a tale trasferimento.",
-      "consentMainland": "Comprendo che questo brief sarà inviato, tramite il server cinese di AI WorkDeck, al punto di accesso di Pechino di Alibaba Cloud Model Studio e trattato dal fornitore del modello scelto per generare la bozza. Vale il luogo di distribuzione del modello scelto; alcuni modelli possono trattare dati fuori dalla Cina continentale. Acconsento a tale trasferimento.",
+      "consentMainland": "Comprendo che questo brief sarà inviato, tramite il server cinese di [[brand]], al punto di accesso di Pechino di Alibaba Cloud Model Studio e trattato dal fornitore del modello scelto per generare la bozza. Vale il luogo di distribuzione del modello scelto; alcuni modelli possono trattare dati fuori dalla Cina continentale. Acconsento a tale trasferimento.",
       "consentLink": "Informativa sulla privacy · trasferimenti transfrontalieri",
       "progress": "Generazione — {chars} caratteri finora, {seconds} s trascorsi",
       "cancel": "Annulla",

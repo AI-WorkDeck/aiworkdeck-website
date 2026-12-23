@@ -903,7 +903,7 @@
         "ai_cancelled": "Generation canceled."
       },
       "consent": "I understand this brief will be sent to OpenRouter, Inc. (United States) to generate the draft, and I consent to that transfer.",
-      "consentMainland": "I understand this brief will be sent through AI WorkDeck's China server to Alibaba Cloud Model Studio's Beijing endpoint, and processed by the actual provider of the selected model to generate the draft. Processing follows the selected model's deployment information; some models may process data outside mainland China. I consent to that transfer.",
+      "consentMainland": "I understand this brief will be sent through [[brand]]'s China server to Alibaba Cloud Model Studio's Beijing endpoint, and processed by the actual provider of the selected model to generate the draft. Processing follows the selected model's deployment information; some models may process data outside mainland China. I consent to that transfer.",
       "consentLink": "Privacy Policy · cross-border transfers",
       "progress": "Generating — {chars} characters so far, {seconds}s elapsed",
       "cancel": "Cancel",

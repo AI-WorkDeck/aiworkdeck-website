@@ -14,7 +14,7 @@ import { SUBSCRIPTION_LIMITS } from './saas-pricing';
 import { SITE_ID, type SiteId } from './site-config';
 
 /** The brand whose orders this server settles. */
-export const ORDER_BRAND = 'aiworkdeck';
+export const ORDER_BRAND = 'aiworkdeck'; // brand-ok: becomes the brand of the build together with pricing.json (C6)
 /** The author's share of a paid skill or plugin, in percent. */
 export const AUTHOR_PERCENT = 70;
 
@@ -55,7 +55,7 @@ export function currentTerms({ kind, skuId, shopProductId }: { kind: OrderKind; 
   return { ...base, product: type === 'feature' ? 'feature' : 'unknown' };
 }
 
-/** Orders from before this record are AI WorkDeck's, sold on the site whose database holds them. */
+/** Orders from before this record are the default brand's, sold on the site whose database holds them. */
 export function termsOf(order: Order): OrderTerms {
   return order.terms ?? currentTerms({ kind: order.kind, skuId: order.skuId });
 }

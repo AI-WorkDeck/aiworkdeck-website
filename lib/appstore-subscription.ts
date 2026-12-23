@@ -31,7 +31,7 @@ function subscriptionTerms(d: Database.Database, productId: string | undefined, 
   if (sold?.productId === productId && sold.terms) return JSON.parse(sold.terms);
   const account = d.prepare('SELECT offers FROM appstore_subscription_account WHERE appAccountToken=?').get(token?.toLowerCase()) as { offers: string | null } | undefined;
   const offer = account?.offers ? (JSON.parse(account.offers) as Record<string, OrderTerms>)[productId] : undefined;
-  // Accounts and subscriptions from before this record: AI WorkDeck sold one product.
+  // Accounts and subscriptions from before this record: the default brand sold one product.
   return offer ?? (productId === LEGACY_PRODUCT ? currentTerms({ kind: 'subscription', skuId: 'pro_monthly', shopProductId: LEGACY_PRODUCT }) : null);
 }
 

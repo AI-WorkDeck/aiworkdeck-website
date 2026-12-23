@@ -876,7 +876,7 @@
         "ai_cancelled": "Oluşturma iptal edildi."
       },
       "consent": "Bu özetin taslağı oluşturmak için OpenRouter, Inc.'e (ABD) gönderileceğini anlıyor ve bu aktarıma onay veriyorum.",
-      "consentMainland": "Bu özetin, taslağı oluşturmak için AI WorkDeck’in Çin sunucusu üzerinden Alibaba Cloud Model Studio’nun Pekin erişim noktasına gönderileceğini ve seçilen modelin sağlayıcısı tarafından işleneceğini anlıyorum. İşleme yeri seçilen modelin dağıtım bilgisine bağlıdır; bazı modeller verileri Çin ana karası dışında işleyebilir. Bu aktarıma onay veriyorum.",
+      "consentMainland": "Bu özetin, taslağı oluşturmak için [[brand]]’in Çin sunucusu üzerinden Alibaba Cloud Model Studio’nun Pekin erişim noktasına gönderileceğini ve seçilen modelin sağlayıcısı tarafından işleneceğini anlıyorum. İşleme yeri seçilen modelin dağıtım bilgisine bağlıdır; bazı modeller verileri Çin ana karası dışında işleyebilir. Bu aktarıma onay veriyorum.",
       "consentLink": "Gizlilik Politikası · sınır ötesi veri aktarımları",
       "progress": "Oluşturuluyor — şu ana kadar {chars} karakter, {seconds} sn geçti",
       "cancel": "İptal",

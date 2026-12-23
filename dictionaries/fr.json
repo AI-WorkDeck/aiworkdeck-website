@@ -912,7 +912,7 @@
         "ai_cancelled": "Génération annulée."
       },
       "consent": "Je comprends que ce brief sera envoyé à OpenRouter, Inc. (États-Unis) pour générer le brouillon, et j'accepte ce transfert.",
-      "consentMainland": "Je comprends que ce brief sera envoyé, via le serveur chinois d’AI WorkDeck, au point d’accès de Pékin d’Alibaba Cloud Model Studio, puis traité par le fournisseur du modèle choisi pour générer le brouillon. Le lieu de traitement dépend du déploiement du modèle choisi ; certains modèles peuvent traiter les données hors de Chine continentale. J’accepte ce transfert.",
+      "consentMainland": "Je comprends que ce brief sera envoyé, via le serveur chinois d’[[brand]], au point d’accès de Pékin d’Alibaba Cloud Model Studio, puis traité par le fournisseur du modèle choisi pour générer le brouillon. Le lieu de traitement dépend du déploiement du modèle choisi ; certains modèles peuvent traiter les données hors de Chine continentale. J’accepte ce transfert.",
       "consentLink": "Politique de confidentialité · transferts transfrontaliers",
       "progress": "Génération — {chars} caractères à ce jour, {seconds} s écoulées",
       "cancel": "Annuler",
