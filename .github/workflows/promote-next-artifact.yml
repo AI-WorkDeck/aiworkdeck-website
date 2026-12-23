@@ -113,7 +113,7 @@ jobs:
           grep -qx "SHA=$SOURCE_SHA" promote/release.env && grep -qx "SITE=$SITE" promote/release.env
           # 站点表只此一处（DEPLOY.md §0 / §9.3.1）
           if [ "$SITE" = cn ]; then
-            ip=8.152.169.44; app=/www/wwwroot/www.aiworkdeck.com/new; pm2=aiworkdeck-website
+            ip=39.97.39.231; app=/www/wwwroot/www.aiworkdeck.com/new; pm2=aiworkdeck-website
             node_bin=/root/.nvm/versions/node/v22.23.2/bin; sqlite_python=; host=www.aiworkdeck.com
           else
             ip=8.222.164.103; app=/www/wwwroot/workdeck.ai/app; pm2=workdeck-intl
@@ -134,7 +134,7 @@ jobs:
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
           cat > ~/.ssh/known_hosts <<'EOF'
-          8.152.169.44 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGb3UVXZt2RBAHmh0odOP2sC17iqYW0jUrt6loT68dNM
+          39.97.39.231 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB3//orvONYpBBkcc93VVfTxuQNArHqnB9PVfqcoFex6
           8.222.164.103 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHyiLXuTPwnN3VY40dWigNeosmBPT1/vShAGFj2mHZWB
           EOF
           chmod 600 ~/.ssh/known_hosts

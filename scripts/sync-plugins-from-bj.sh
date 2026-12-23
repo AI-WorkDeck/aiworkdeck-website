@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# 国际站（新加坡 8.222.164.103）从国内站（北京 8.152.169.44）镜像插件 registry。
+# 国际站（新加坡 8.222.164.103）从国内站（北京 39.97.39.231）镜像插件 registry。
 #
 # 为什么必须镜像而不是各签各的：插件签名私钥（AWD_PLUGIN_SIGNING_KEY）**只在北京**，
 # 桌面端内置的验签公钥两站共用（见记忆 dual-site-architecture「不分的」）。国际站没有
@@ -26,7 +26,7 @@
 
 set -euo pipefail
 
-BJ_HOST="${BJ_HOST:-8.152.169.44}"
+BJ_HOST="${BJ_HOST:-39.97.39.231}"
 BJ_KEY="${BJ_KEY:-$HOME/.ssh/sg_to_bj}"
 BJ_DATA="${BJ_DATA:-/www/wwwroot/www.aiworkdeck.com/new/data}"
 APP_DATA="${APP_DATA:-/www/wwwroot/workdeck.ai/app/data}"

@@ -105,7 +105,7 @@ SITE=cn; for s in contract-check verify-payments verify-credits verify-profile; 
 一条命令完成部署：
 
 ```bash
-ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.152.169.44 'export PATH=/root/.nvm/versions/node/v22.23.2/bin:$PATH && cd /www/wwwroot/www.aiworkdeck.com/new && git checkout -- package-lock.json && git pull && npm install && bash scripts/deploy-build-swap.sh && pm2 restart aiworkdeck-website --update-env'
+ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@39.97.39.231 'export PATH=/root/.nvm/versions/node/v22.23.2/bin:$PATH && cd /www/wwwroot/www.aiworkdeck.com/new && git checkout -- package-lock.json && git pull && npm install && bash scripts/deploy-build-swap.sh && pm2 restart aiworkdeck-website --update-env'
 ```
 
 **那个 `export PATH` 不是可选的（2026-08-08 踩到）。** 这台机上：
@@ -133,10 +133,10 @@ ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.152.169.44 'export PATH=/r
 `M package-lock.json`（服务器上 `npm install` 带出来的），不清掉 `git pull` 会直接中止。
 
 - **合并 master 不会部署**：取得本次部署授权后，可手动触发工作流，或按上文接管命令执行。
-- 源站是**北京 ECS `8.152.169.44`**（2026-08-05 从张家口轻量机 47.92.111.102 迁来，轻量机已退役）。
+- 源站是**北京 ECS `39.97.39.231`**（公富账号；item 322 自资易 `8.152.169.44` 迁来，旧机在切换后至少 14 天内把请求转发到新机，不要再往旧机部署）。
   海外线路走新加坡 `8.222.164.103`，形态是**缓存反代**而非应用副本，回源北京，所以只需部署北京这一台。
   部署后可两台分别直连自检：
-  `curl -s --resolve www.aiworkdeck.com:443:8.152.169.44 https://www.aiworkdeck.com/zh | grep -c <新版特征串>`
+  `curl -s --resolve www.aiworkdeck.com:443:39.97.39.231 https://www.aiworkdeck.com/zh | grep -c <新版特征串>`
 - `--update-env`：改过 `.env.local` 时必须加，否则 PM2 继续用旧环境变量启动。
 - 命令用 `&&` 串联，**任一步失败后面都不会执行**。若 build 挂了，PM2 里的老进程会继续
   读已被覆盖成残缺的 `.next`，表现为站点返回 200 但样式全裸。所以看到 build 报错
@@ -1028,7 +1028,7 @@ npm run seed
 改造后：多跑一个**独立的 Next 进程**承载 workdeck.ai。
 `www.aiworkdeck.com` 的缓存反代职责一字不动。
 
-| | 北京 8.152.169.44 | 新加坡 8.222.164.103 |
+| | 北京 39.97.39.231 | 新加坡 8.222.164.103 |
 |---|---|---|
 | 域名 | www.aiworkdeck.com | www.workdeck.ai |
 | 目录 | `/www/wwwroot/www.aiworkdeck.com/new` | `/www/wwwroot/workdeck.ai/app` |
@@ -1411,7 +1411,7 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'X-Forwarded-For: 8.8.8.8' \
 构建是好的但代码有问题时，不用等重新构建：
 
 ```bash
-ssh -i ~/.ssh/id_ed25519 root@8.152.169.44 'cd /www/wwwroot/www.aiworkdeck.com/new && mv .next .next-bad && mv .next-old .next && pm2 restart aiworkdeck-website --update-env'
+ssh -i ~/.ssh/id_ed25519 root@39.97.39.231 'cd /www/wwwroot/www.aiworkdeck.com/new && mv .next .next-bad && mv .next-old .next && pm2 restart aiworkdeck-website --update-env'
 ```
 
 ### `AWD_BUILD_DIST_DIR` 只能行内赋值
@@ -1434,7 +1434,7 @@ ssh -i ~/.ssh/id_ed25519 root@8.152.169.44 'cd /www/wwwroot/www.aiworkdeck.com/n
 # 页面与 JSON（两台同路径）
 scp deploy/nginx/503.html deploy/nginx/503.json root@<host>:/www/wwwroot/awd-maintenance/
 # 国内站：宝塔的 extension 目录，vhost 里已有 include .../extension/www.aiworkdeck.com/*.conf
-scp deploy/nginx/unavailable.conf root@8.152.169.44:/www/server/panel/vhost/nginx/extension/www.aiworkdeck.com/awd-unavailable.conf
+scp deploy/nginx/unavailable.conf root@39.97.39.231:/www/server/panel/vhost/nginx/extension/www.aiworkdeck.com/awd-unavailable.conf
 # 国际站：vhost（源本 doc/nginx-workdeck-ai.conf）里 include 这个路径
 scp deploy/nginx/unavailable.conf root@8.222.164.103:/www/server/nginx/conf/awd-unavailable.conf
 # 两台都要
