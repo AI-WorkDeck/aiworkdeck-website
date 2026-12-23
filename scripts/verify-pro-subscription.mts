@@ -4,6 +4,7 @@
  * 守的不变式：
  *   - 价格只来自 lib/saas-pricing.ts（分 = 展示价 × 100）
  *   - 结算走 settleFromChannel：权益顺延 + subscription_paid (+ 账户首笔 first_payment) + 有 trial 行才 converted（无行 skip）同事务
+ *   - 订单保持建单时的价格：标价在付款前改了，按订单金额付款的人照样得到权益；付款金额只跟订单比
  *   - 按 outTradeNo 幂等：重复回调 / 重复履约零写入
  *   - 过期的限时权益不出现在 listEntitlements / hasEntitlement 里，永久权益不受影响
  *
@@ -73,16 +74,23 @@ console.log('\n[2] 下单校验');
 }
 
 if (siteConfig.currency !== 'CNY') {
-  // 国际站（USD / Stripe）按美元标价履约；CNY 金额的 pro_ 订单（绕过建单口落库）履约抛错回滚。
+  // 国际站（USD / Stripe）：订单按建单时的美元金额履约，标价后来改了也一样；付错金额不履约。
   // 完整的国际站链路（建单 → Stripe → webhook → 额度）见 scripts/verify-intl-pro.mts。
-  console.log('\n[3] 美元站：Pro 只按美元标价履约');
-  createOrder({ id: 'PRO-INTL', outTradeNo: 'PRO-INTL', description: 'Pro', amount: 14900, status: 'pending', userId, kind: 'subscription', skuId: 'pro_monthly', channel: siteConfig.paymentChannel, currency: siteConfig.currency });
-  assert.throws(() => settleFromChannel({ outTradeNo: 'PRO-INTL', paid: true, amountMinor: 14900, currency: siteConfig.currency, channel: siteConfig.paymentChannel, transactionId: 'tx' } as any));
+  console.log('\n[3] 美元站：Pro 按订单金额履约');
+  createOrder({ id: 'PRO-INTL', outTradeNo: 'PRO-INTL', description: 'Pro', amount: 1499, status: 'pending', userId, kind: 'subscription', skuId: 'pro_monthly', channel: siteConfig.paymentChannel, currency: siteConfig.currency });
+  const payIntl = (amountMinor: number, currency = 'USD') => settleFromChannel({ outTradeNo: 'PRO-INTL', paid: true, amountMinor, currency, channel: siteConfig.paymentChannel, transactionId: 'tx' } as any);
+  // 1499 是改价前的价格；今天的标价、别的金额、别的币种都不能结这张单。
+  for (const wrong of [1999, 199, 1]) assert.deepStrictEqual(payIntl(wrong), { ok: false, reason: 'amount_mismatch' });
+  assert.deepStrictEqual(payIntl(1499, 'CNY'), { ok: false, reason: 'currency_mismatch' });
   assert.strictEqual(getOrder('PRO-INTL')!.status, 'pending');
+  assert.ok(!hasEntitlement(userId, 'pro'));
+  assert.deepStrictEqual(payIntl(1499), { ok: true, alreadyPaid: false });
+  assert.deepStrictEqual(payIntl(1499), { ok: true, alreadyPaid: true });
+  assert.strictEqual(count(`SELECT COUNT(*) AS n FROM pro_payment WHERE outTradeNo = 'PRO-INTL' AND amountCents = 1499`), 1);
   createOrder({ id: 'PRO-INTL-USD', outTradeNo: 'PRO-INTL-USD', description: 'Pro', amount: 1999, status: 'pending', userId, kind: 'subscription', skuId: 'pro_monthly', channel: siteConfig.paymentChannel, currency: siteConfig.currency });
   assert.deepStrictEqual(settleFromChannel({ outTradeNo: 'PRO-INTL-USD', paid: true, amountMinor: 1999, currency: siteConfig.currency, channel: siteConfig.paymentChannel, transactionId: 'tx2' }), { ok: true, alreadyPaid: false });
   assert.ok(hasEntitlement(userId, 'pro'));
-  ok(`${siteConfig.currency} 站：14900 的 Pro 单履约抛错保持 pending；1999 美分按月付履约`);
+  ok(`${siteConfig.currency} 站：改价前的 1499 美分订单照常履约一次，付错金额或币种保持 pending；1999 美分按月付履约`);
   console.log(`\n全部通过：${checked} 项`);
   process.exit(0);
 }
@@ -176,12 +184,34 @@ console.log('\n[6] 拒绝路径无副作用');
   assert.strictEqual(count(`SELECT COUNT(*) AS n FROM pro_payment WHERE outTradeNo = 'PRO-BAD-AMT'`), 0);
   ok('通道金额不符 → 拒绝、订单 pending、无履约');
 
-  // 绕过建单口、以错误金额落库的订单：履约抛错 → 整个事务回滚
-  mkOrder('PRO-FORGED', 'pro_yearly', 100);
-  assert.throws(() => settle('PRO-FORGED', 100));
-  assert.strictEqual(getOrder('PRO-FORGED')!.status, 'pending', '履约失败必须回滚 paid');
-  assert.strictEqual(count(`SELECT COUNT(*) AS n FROM billing_event WHERE outTradeNo = 'PRO-FORGED'`), 0);
-  ok('订单金额 ≠ 标价 → 履约抛错，事务回滚');
+  // 履约抛错（订单没有账户）→ 整个事务回滚
+  mkOrder('PRO-NO-ACCOUNT', 'pro_monthly', 14900);
+  db.prepare(`UPDATE orders SET userId = NULL WHERE outTradeNo = 'PRO-NO-ACCOUNT'`).run();
+  assert.throws(() => settle('PRO-NO-ACCOUNT', 14900));
+  assert.strictEqual(getOrder('PRO-NO-ACCOUNT')!.status, 'pending', '履约失败必须回滚 paid');
+  assert.strictEqual(count(`SELECT COUNT(*) AS n FROM billing_event WHERE outTradeNo = 'PRO-NO-ACCOUNT'`), 0);
+  ok('履约抛错 → 事务回滚');
+}
+
+console.log('\n[6b] 付款前改价：订单保持建单时的价格（微信扫码与安卓 APP 支付）');
+for (const channel of ['wxpay', 'wxpay-app']) {
+  const buyer = crypto.randomUUID();
+  const id = `PRO-OLD-PRICE-${channel}`;
+  // 建单时月付还是 9900 分，付款前标价改成了今天的 14900 分。
+  createOrder({ id, outTradeNo: id, description: 'Pro', amount: 9900, status: 'pending', userId: buyer, kind: 'subscription', skuId: 'pro_monthly', channel, currency: 'CNY' });
+  const pay = (amountMinor: number) => settleFromChannel({ outTradeNo: id, paid: true, amountMinor, currency: 'CNY', channel, transactionId: `tx-${id}` } as any);
+  for (const wrong of [14900, 990, 1]) assert.deepStrictEqual(pay(wrong), { ok: false, reason: 'amount_mismatch' });
+  assert.strictEqual(getOrder(id)!.status, 'pending');
+  assert.ok(!hasEntitlement(buyer, 'pro'), '付错金额不发权益');
+  assert.deepStrictEqual(pay(9900), { ok: true, alreadyPaid: false });
+  const until = () => (db.prepare(`SELECT expiresAt FROM entitlements WHERE userId = ? AND feature = 'pro'`).get(buyer) as any).expiresAt;
+  const first = until();
+  const days = (Date.parse(first) - Date.now()) / 86400000;
+  assert.ok(days > 29.5 && days < 30.5, `应得 30 天，实际 ${days} 天`);
+  assert.deepStrictEqual(pay(9900), { ok: true, alreadyPaid: true });
+  assert.strictEqual(until(), first, '同一张单不能用两次');
+  assert.strictEqual(count('SELECT COUNT(*) AS n FROM pro_payment WHERE userId = ? AND amountCents = 9900', buyer), 1);
+  ok(`${channel}：按订单金额付款 → 得到 30 天，只算一次；付错金额拒绝`);
 }
 
 console.log('\n[7] 过期限时权益不再生效，永久权益不受影响');
