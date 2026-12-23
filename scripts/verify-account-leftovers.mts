@@ -255,6 +255,55 @@ assert.equal(findUserById(owed.id)?.username, 'owed-handle');
 assert.equal(rows('trial_balance', 'accountId', owed.id), 1);
 ok('收益未结清的账户不能注销，用户名与数据都不动');
 
+// ---- 还没结算的预扣：先不能注销；过期的当场退回，不会一直挡着 ----
+const busy = person('busy', 8), other = person('other', 0);
+writeJson('users.json', [...readJson('users.json'), userRow(busy), userRow(other)]);
+const { withTransaction } = await import('@/lib/db');
+const { grantCredits, getBalance } = await import('@/lib/credits');
+const { openHold, findHold } = await import('@/lib/gateway/spend');
+const { findPricing } = await import('@/lib/gateway/pricing');
+const { setAsrUpstream } = await import('@/lib/gateway/asr');
+for (const [k, v] of Object.entries({ GW_ALIYUN_AK_ID: 'x', GW_ALIYUN_AK_SECRET: 'x', GW_TINGWU_APP_KEY: 'x', GW_OSS_BUCKET: 'x', GW_OSS_ENDPOINT: 'x' })) process.env[k] = v;
+const removed: string[] = [];
+setAsrUpstream({ deleteObject: async (k: string) => { removed.push(k); } } as unknown as Parameters<typeof setAsrUpstream>[0]);
+withTransaction(d => grantCredits(d, { userId: busy.id, pool: 'reward', amountCents: 100_000, ledgerKind: 'gift', sourceKind: 'test' }));
+const pricing = { ...findPricing('asr', 'transcribe')!, creditsPerUnit: 10, exactPrice: false };
+const hold = (taskId: string, userId: string) => openHold({ userId, taskId, pricing, estimatedUnits: 10, nowMs: Date.now(), meta: { objectKey: `asr/${taskId}` } });
+hold('task-busy', busy.id);
+withTransaction(d => grantCredits(d, { userId: other.id, pool: 'reward', amountCents: 100_000, ledgerKind: 'gift', sourceKind: 'test' }));
+hold('task-other', other.id);
+const setExpiry = (task: string, ms: number) => db.prepare('UPDATE gateway_hold SET holdExpiresAt=? WHERE taskId=?').run(new Date(Date.now() + ms).toISOString(), task);
+setExpiry('task-other', -60_000);
+const waiting = await deleteAccount(busy.id, 'zh');
+assert.ok('blocked' in waiting && waiting.blocked === 'has_pending_allocation', JSON.stringify(waiting));
+assert.match(waiting.message, /处理完.*再试/);
+assert.match(waiting.message, /4 小时/);
+for (const word of ['登录', '未授权', '请先']) assert.ok(!waiting.message.includes(word));
+const waitingEn = await deleteAccount(busy.id, 'en');
+assert.ok('blocked' in waitingEn && /try again/i.test(waitingEn.message) && !/[\u4e00-\u9fff]/.test(waitingEn.message));
+assert.equal(findHold('task-busy')?.status, 'held');
+assert.equal(findUserById(busy.id)?.username, 'busy-handle');
+ok('预扣没结算：暂时不能注销，提示处理完再试和最长等待时间，数据不动');
+setExpiry('task-busy', -60_000);
+const balanceHeld = getBalance(busy.id);
+assert.ok('deletedAt' in await deleteAccount(busy.id));
+assert.equal(findHold('task-busy')?.status, 'released', '过期预扣不等定时任务，注销时当场退回');
+assert.deepEqual(removed, ['asr/task-busy'], '先删中转音频，且不碰别人的');
+assert.equal(findHold('task-other')?.status, 'held', '别人的过期预扣不归这次注销处理');
+assert.ok(balanceHeld < 100_000);
+const busyLedger = db.prepare("SELECT kind, amountCents FROM wallet_ledger WHERE userId=? ORDER BY id DESC LIMIT 2").all(tombstoneUserId(busy.id)) as { kind: string; amountCents: number }[];
+assert.equal(busyLedger[0].kind, 'expire');
+assert.equal(busyLedger[0].amountCents, -100_000, '退回后按原规则作废奖励余额');
+ok('过期预扣在注销时退回，不会让人一直注销不了');
+const paid = person('paid', 9);
+writeJson('users.json', [...readJson('users.json'), userRow(paid)]);
+withTransaction(d => grantCredits(d, { userId: paid.id, pool: 'topup', amountCents: 100, ledgerKind: 'recharge', sourceKind: 'test' }));
+hold('task-paid', paid.id);
+setExpiry('task-paid', -60_000);
+const owedBack = await deleteAccount(paid.id);
+assert.ok('blocked' in owedBack && owedBack.blocked === 'has_pending_balance', '退回的是充值款时，仍按可退余额的规则拦住');
+ok('退回的充值款不会随注销消失');
+
 // ---- 注销确认框：20 个语种都写明 ----
 for (const f of fs.readdirSync(path.join(import.meta.dirname, '..', 'dictionaries'))) {
     const facts = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', 'dictionaries', f), 'utf8')).accountPage.dangerFacts as string[];

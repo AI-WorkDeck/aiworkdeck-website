@@ -8,6 +8,8 @@ import { recordAccountDeleted } from './sign-in-changes';
 import { deleteSessionsByUser } from './sessions';
 import { findUserById, isDeletedUser, markUserDeleted } from './users';
 import { clearLeftoverRows, leftoverFiles, type ClosedAccount } from './account-leftovers';
+import { reclaimExpiredHolds } from './gateway/spend';
+import { sweepExpiredAsrObjects } from './gateway/asr';
 import * as mgmt from './openrouter-mgmt';
 import { siteConfig, formatSiteAmount } from './site-config';
 import { toBaseLocale, type Locale } from '@/i18n-config';
@@ -121,7 +123,7 @@ class BlockedError extends Error {
 // ---------------------------------------------------------------------------
 
 /**
- * 三条硬闸门。任一命中就不许自助注销——这些都是「平台与用户之间钱还没算清」的状态，
+ * 硬闸门。任一命中就不许自助注销——这些都是「平台与用户之间钱还没算清」的状态，
  * 删掉账户就没人能再把它算清了。返回 null 表示可以走。
  *
  * 纯只读，且**在事务内会被再跑一遍**：闸门到写入之间可能有一笔支付回调落地。
@@ -174,6 +176,22 @@ export function findDeletionBlocker(userId: string, lang: Locale = siteConfig.de
       message: L(
         `有一笔 AI 额度分配或 Web AI 请求尚未结算，暂不能自助注销。稍后再试，或发邮件至 ${email}。`,
         `An AI quota allocation or Web AI request is still pending settlement, so self-service deletion is unavailable. Try again later, or email ${email}.`,
+        lang
+      ),
+    };
+  }
+
+  // 录音转写这类任务先预扣、完成后按实际用量结算，退回的可能是充值款。每笔预扣建立时就定了到期时间，
+  // 到期的由 deleteAccount 当场退回，所以这一条最多拦到到期为止。
+  const hold = db.prepare("SELECT MAX(holdExpiresAt) AS until FROM gateway_hold WHERE userId = ? AND status = 'held'")
+    .get(userId) as { until: string | null };
+  if (hold.until) {
+    const hours = Math.max(1, Math.ceil((Date.parse(hold.until) - Date.now()) / 3_600_000));
+    return {
+      blocked: 'has_pending_allocation',
+      message: L(
+        `有一项任务（如录音转写）还在处理，费用尚未结算，暂不能自助注销。等处理完再试，最长约 ${hours} 小时；或发邮件至 ${email}。`,
+        `A task such as audio transcription is still being processed and its charge is not settled yet, so self-service deletion is unavailable. Try again once it has finished, within about ${hours} hour(s), or email ${email}.`,
         lang
       ),
     };
@@ -276,7 +294,7 @@ function purgeFailedSubmissions(userId: string): number {
 /**
  * 执行注销。调用方负责鉴权、用户名二次确认与清 cookie。
  *
- * 执行顺序（**一个事务不够**，better-sqlite3 的 withTransaction 是同步的，里面不能 await）：
+ * 过期未结算的预扣先当场退回，然后按顺序执行（**一个事务不够**，better-sqlite3 的 withTransaction 是同步的，里面不能 await）：
  *   1. 前置闸门（只读）
  *   2. `await mgmt.disableKey(...)` —— 事务外的远端调用
  *   3. withTransaction：SQLite 侧全部删除 / 墓碑化
@@ -287,6 +305,11 @@ function purgeFailedSubmissions(userId: string): number {
  * 只能把最不可逆的（远端 key 作废）放最前、把可重放的（文件侧）放最后。
  */
 export async function deleteAccount(userId: string, lang: Locale = siteConfig.defaultLocale): Promise<DeleteAccountResult> {
+  // --- 0. 过期未结算的预扣当场退回，不等定时任务。先删中转音频再释放，顺序同 /api/admin/ai/reconcile ---
+  const startedAt = new Date().toISOString();
+  await sweepExpiredAsrObjects(startedAt, userId);
+  reclaimExpiredHolds(startedAt, userId);
+
   // --- 1. 前置闸门 ---
   const blocker = findDeletionBlocker(userId, lang);
   if (blocker) return blocker;
