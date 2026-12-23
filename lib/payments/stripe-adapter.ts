@@ -167,7 +167,7 @@ export const stripeAdapter: PaymentChannelAdapter = {
     const order = getOrder(outTradeNo);
     if (order && order.providerRef !== session.id) {
       // Paid under our name all the same: an old checkout of this order, or a second payment. A person has to look at it.
-      reportPayment('stripe_payment_not_matched', { outTradeNo, order: order.status, session: session.id, payment: toSettlement(outTradeNo, session).transactionId, amountMinor: session.amount_total, currency: session.currency });
+      reportPayment('stripe_payment_not_matched', { outTradeNo, session: session.id, payment: toSettlement(outTradeNo, session).transactionId, amountMinor: session.amount_total, currency: session.currency });
       return null;
     }
 

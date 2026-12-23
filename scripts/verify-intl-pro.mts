@@ -363,6 +363,8 @@ try {
     for (let i = 0; i < 2; i++) assert.equal((await deliver(old.outTradeNo, { id: oldRef, payment_intent: 'pi_other' })).body.settled, undefined);
     assert.deepEqual([getOrder(old.outTradeNo)!.status, passes(old.outTradeNo), audit(old.outTradeNo)], ['pending', 0, 1]);
     assert.equal((await deliver(old.outTradeNo)).body.settled, true);
+    await deliver(old.outTradeNo, { id: oldRef, payment_intent: 'pi_other' });
+    assert.equal(audit(old.outTradeNo), 1, 'the same payment again, now that the order is paid: still one entry');
     await deliver(old.outTradeNo, { id: 'cs_second', payment_intent: 'pi_second' });
     assert.deepEqual([passes(old.outTradeNo), audit(old.outTradeNo)], [1, 2], 'a second payment is reported for a refund');
     await deliver(old.outTradeNo, { id: 'cs_foreign', metadata: { app: 'another-product' } });
