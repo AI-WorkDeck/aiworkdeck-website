@@ -663,12 +663,12 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 | POST | `/api/account/team/firm/join` | 团队 OWNER 且本队未入所 | `{ code }` → `{ firm }`，团队并入律所 |
 | PATCH | `/api/account/team/firm` | 总部 OWNER/ADMIN | `{ name?, workloadBoardEnabled? }` → `{ firm }` |
 | POST | `/api/account/team/firm/join-code/regenerate` | 总部 OWNER/ADMIN | → `{ joinCode }` |
-| DELETE | `/api/account/team/firm/teams/{teamId}` | 总部 OWNER/ADMIN，或该团队 OWNER 自退 | → `{ ok: true }`；**总部团队不可退出** |
+| DELETE | `/api/account/team/firm/teams/{teamId}` | 总部 OWNER/ADMIN，或该团队 OWNER 自退 | → `{ ok: true, firmJoinCode? }`：总部移除时换律所邀请码并带回新码，自退不换；**总部团队不可退出** |
 | POST | `/api/account/team/invites` | OWNER/ADMIN | `{ phone, role }` → `{ invite }`，7 天有效 |
 | DELETE | `/api/account/team/invites/{id}` | OWNER/ADMIN | 撤销（删行）→ `{ ok: true }` |
 | POST | `/api/account/team/invites/{id}/accept` | 被邀请手机号本人（已绑手机号） | → `{ team }` |
-| PATCH | `/api/account/team/members/{accountId}` | OWNER / ADMIN | `{ role?, title? }`（至少一项）→ `{ member }`；`title` 见下 |
-| DELETE | `/api/account/team/members/{accountId}` | OWNER/ADMIN 或本人退出 | → `{ ok: true }` |
+| PATCH | `/api/account/team/members/{accountId}` | OWNER / ADMIN | `{ role?, title? }`（至少一项）→ `{ member, firmJoinCode? }`；总部 ADMIN 降为 MEMBER 时换律所邀请码并带回新码；`title` 见下 |
+| DELETE | `/api/account/team/members/{accountId}` | OWNER/ADMIN 或本人退出 | → `{ ok: true, joinCode?, firmJoinCode? }`：移除他人时换团队邀请码、关闭发给他的未接受邀请并带回新码，移除总部 ADMIN 时律所邀请码一起换；本人退出不换 |
 | POST | `/api/account/team/usage` | 团队成员 | 日聚合上报 → `{ date, projects }` |
 | GET | `/api/account/team/summary?range=7\|30\|90&scope=team\|firm` | 团队成员 | 见下；`scope` 缺省 `team` |
 | PUT | `/api/account/team/projects/{projectKey}/alias` | OWNER/ADMIN | `{ label }` → `{ ok: true }` |
