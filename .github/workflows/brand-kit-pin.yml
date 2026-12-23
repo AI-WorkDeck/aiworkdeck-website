@@ -1,16 +1,16 @@
 # SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# The same file as in aiworkdeck-mobile.
-# Once a week: opens a pull request when brand-kit.lock is older than the latest release of the main repo.
-# Needs the repo setting "Allow GitHub Actions to create and approve pull requests". Off in forks.
+# The same file as in aiworkdeck-mobile, except for the checks in the text of the issue.
+# Once a week: keeps one issue open while brand-kit.lock is older than the latest release of the main repo.
+# It changes no code: it pushes no branch and opens no pull request. Off in forks.
 name: brand-kit-pin
 on:
   schedule:
     - cron: "17 3 * * 1"
   workflow_dispatch:
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  issues: write
 concurrency:
   group: brand-kit-pin
 jobs:
@@ -20,34 +20,37 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       MAIN_REPO: AI-WorkDeck/aiworkdeck
-      BRANCH: brand/kit-pin
+      TITLE: "Brand kit: move brand-kit.lock to the latest release"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Compare the pin with the latest release
+      - name: Compare the pin with the latest release and keep one issue about it
         run: |
           tag=$(gh api "repos/$MAIN_REPO/releases/latest" --jq .tag_name)
           new=$(gh api "repos/$MAIN_REPO/commits/$tag" --jq .sha)
           old=$(jq -r .commit brand-kit.lock)
-          # "ahead": the release holds newer commits than the pin. "diverged": the pin is a commit from before a squash merge.
+          # "ahead": the release holds newer commits than the pin. "diverged": the pin is not part of the release's history.
           state=$(gh api "repos/$MAIN_REPO/compare/$old...$new" --jq .status)
-          echo "pin $old, release $tag $new: $state"
-          if [ "$state" != ahead ] && [ "$state" != diverged ]; then exit 0; fi
-          gh api "repos/$MAIN_REPO/contents/brand/schema/brand-schema.json?ref=$new" --silent || { echo "::notice::$tag has no brand folder yet"; exit 0; }
-          jq --arg commit "$new" '.commit = $commit' brand-kit.lock > lock.new && mv lock.new brand-kit.lock
-          { echo "TAG=$tag"; echo "OLD=$old"; echo "NEW=$new"; } >> "$GITHUB_ENV"
-      - name: Open or update the pull request
-        if: env.NEW != ''
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -C "$BRANCH"
-          git commit -m "chore(brand): brand kit at $TAG" brand-kit.lock
-          git push --force origin "$BRANCH"
-          body="Moves brand-kit.lock to the commit of $TAG. Changes: https://github.com/$MAIN_REPO/compare/$OLD...$NEW
-
-          GitHub starts no checks for a pull request opened by a workflow: close and reopen it once, then merge when they are green."
-          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
-            gh pr edit "$BRANCH" --title "chore(brand): brand kit at $TAG" --body "$body"
-          else
-            gh pr create --head "$BRANCH" --title "chore(brand): brand kit at $TAG" --body "$body"
+          issue=$(gh issue list --state open --app github-actions --limit 100 --json number,title --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")
+          echo "pin $old, release $tag $new: $state, open issue: ${issue:-none}"
+          if [ "$state" != ahead ] && [ "$state" != diverged ]; then
+            if [ -n "$issue" ]; then gh issue close "$issue" --comment "brand-kit.lock is up to date with $tag."; fi
+            exit 0
           fi
+          gh api "repos/$MAIN_REPO/contents/brand/schema/brand-schema.json?ref=$new" --silent || { echo "::notice::$tag has no brand folder yet"; exit 0; }
+          cat > body.md <<BODY
+          \`brand-kit.lock\` is at \`$old\`. The latest release $tag is \`$new\`.
+
+          Read [what changed]($GITHUB_SERVER_URL/$MAIN_REPO/compare/$old...$new) in \`brand/\`, above all \`brand/CHANGELOG.md\`. Then, on a new branch:
+
+          \`\`\`bash
+          jq '.commit = "$new"' brand-kit.lock > lock.new && mv lock.new brand-kit.lock
+          npm ci && npm run typecheck
+          node .brand-kit/brand/tools/snapshot.mjs --compare
+          node .brand-kit/brand/tools/check-source.mjs
+          npx tsx --tsconfig tsconfig.json scripts/verify-brand-variants.mts
+          \`\`\`
+
+          Open a pull request with the result; its checks compare the default brand with the recorded one.
+          BODY
+          if [ "$state" = diverged ]; then printf '\n**The pin is not part of the history of %s.** Check that nothing is lost before you move it.\n' "$tag" >> body.md; fi
+          if [ -n "$issue" ]; then gh issue edit "$issue" --body-file body.md; else gh issue create --title "$TITLE" --body-file body.md; fi
