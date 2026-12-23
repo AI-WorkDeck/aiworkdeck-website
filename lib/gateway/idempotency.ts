@@ -69,6 +69,19 @@ export function assertValidKey(key: string | null | undefined): string {
     return key;
 }
 
+/** 已完成的那一次当时的响应。内容已清空就报「结果已过期」。 */
+function savedResponse(row: RequestRow, lang: Locale): unknown {
+    const response = row.responseJson ? JSON.parse(row.responseJson) : null;
+    // 已经扣过费，不能重跑，也不能回一份空结果。旧桌面版只原样显示 bad_request 的文案，换新错误码它们会显示成故障
+    if (response?.contentCleared) {
+        throw new GatewayError('bad_request', pickLangText(lang,
+            `结果已过期，请重新发起。同一次操作的结果只保留 ${RESPONSE_KEEP_MINUTES} 分钟，这次没有再扣费`,
+            `This result has expired. Please start again. Results are kept for ${RESPONSE_KEEP_MINUTES} minutes only, and you were not charged again`),
+            { reason: 'result_expired' });
+    }
+    return response;
+}
+
 /**
  * 尝试占用一个幂等键。
  *
@@ -90,15 +103,7 @@ export function claim(
 
         if (existing) {
             if (existing.status === 'done') {
-                const response = existing.responseJson ? JSON.parse(existing.responseJson) : null;
-                // 已经扣过费，不能重跑，也不能回一份空结果。旧桌面版只原样显示 bad_request 的文案，换新错误码它们会显示成故障
-                if (response?.contentCleared) {
-                    throw new GatewayError('bad_request', pickLangText(lang,
-                        `结果已过期，请重新发起。同一次操作的结果只保留 ${RESPONSE_KEEP_MINUTES} 分钟，这次没有再扣费`,
-                        `This result has expired. Please start again. Results are kept for ${RESPONSE_KEEP_MINUTES} minutes only, and you were not charged again`),
-                        { reason: 'result_expired' });
-                }
-                return { kind: 'replay' as const, response };
+                return { kind: 'replay' as const, response: savedResponse(existing, lang) };
             }
             if (existing.status === 'in_flight') {
                 throw new GatewayError('in_flight', '同一次操作的上一个请求仍在处理中，请稍候', {
@@ -120,6 +125,35 @@ export function claim(
     });
 }
 
+/** 同一个编号之前已经完成过，就返回当时的响应；没有就返回 null，由调用方按新的一次处理。只读，不占编号。 */
+export function findCompleted(userId: string, idempotencyKey: string, lang: Locale = siteConfig.defaultLocale): { response: unknown } | null {
+    const row = findRequest(userId, idempotencyKey);
+    return row?.status === 'done' ? { response: savedResponse(row, lang) } : null;
+}
+
+/**
+ * 记下「已完成」和结果。要和扣款同时成立的，在扣款的事务里调用（lib/gateway/spend.ts 的 chargeAfterSuccess）。
+ * 返回 false = 这个编号已经完成过（前一次被回收后又跑完），这一次不能再算。
+ */
+export function markDone(
+    userId: string,
+    idempotencyKey: string,
+    response: unknown,
+    spendLedgerId: number | null,
+    nowIso = new Date().toISOString()
+): boolean {
+    const hasContent = !!response && typeof response === 'object' && 'data' in response;
+    const keepUntil = hasContent ? new Date(Date.parse(nowIso) + RESPONSE_KEEP_MINUTES * 60_000).toISOString() : null;
+    return withTransaction((d) =>
+        d.prepare(
+            `UPDATE gateway_request
+                SET status = 'done', responseJson = ?, spendLedgerId = ?, completedAt = ?, keepUntil = ?
+              WHERE userId = ? AND idempotencyKey = ? AND status <> 'done'`
+        ).run(JSON.stringify(response ?? null), spendLedgerId, nowIso, keepUntil, userId, idempotencyKey)
+    ).changes > 0;
+}
+
+/** 记下结果，再顺带清理。扣款不在同一个事务里的入口用它（语音转写、跨设备传输，各有自己的防重扣办法）。 */
 export function complete(
     userId: string,
     idempotencyKey: string,
@@ -127,15 +161,12 @@ export function complete(
     spendLedgerId: number | null,
     nowIso = new Date().toISOString()
 ): void {
-    const hasContent = !!response && typeof response === 'object' && 'data' in response;
-    const keepUntil = hasContent ? new Date(Date.parse(nowIso) + RESPONSE_KEEP_MINUTES * 60_000).toISOString() : null;
-    withTransaction((d) => {
-        d.prepare(
-            `UPDATE gateway_request
-                SET status = 'done', responseJson = ?, spendLedgerId = ?, completedAt = ?, keepUntil = ?
-              WHERE userId = ? AND idempotencyKey = ?`
-        ).run(JSON.stringify(response ?? null), spendLedgerId, nowIso, keepUntil, userId, idempotencyKey);
-    });
+    markDone(userId, idempotencyKey, response, spendLedgerId, nowIso);
+    clearSomeExpired(nowIso);
+}
+
+/** 写入后顺带清一点。必须在事务提交之后调用；清理出错只记日志。 */
+export function clearSomeExpired(nowIso = new Date().toISOString()): void {
     try {
         clearExpiredResponses(nowIso, 50, 2_000_000);
     } catch (e) {
@@ -208,7 +239,7 @@ export function fail(
         d.prepare(
             `UPDATE gateway_request
                 SET status = 'failed', completedAt = ?
-              WHERE userId = ? AND idempotencyKey = ?`
+              WHERE userId = ? AND idempotencyKey = ? AND status = 'in_flight'`
         ).run(nowIso, userId, idempotencyKey);
     });
 }

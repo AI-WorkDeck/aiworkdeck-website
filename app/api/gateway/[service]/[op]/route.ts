@@ -4,7 +4,7 @@ import { resolveRequestLocale } from '@/lib/api-locale';
 import { resolveKeyUser } from '@/lib/account-auth';
 import { gatewayErrorResponse as errorResponse } from '@/lib/gateway/errors';
 import { requireEnabledPricing, creditsFor, assertUnitsWithinCap } from '@/lib/gateway/pricing';
-import { assertBalanceFor, chargeAfterSuccess, refundCharge } from '@/lib/gateway/spend';
+import { assertBalanceFor, chargeAfterSuccess } from '@/lib/gateway/spend';
 import { resolveOp, adapterContext } from '@/lib/gateway/adapters';
 import * as idem from '@/lib/gateway/idempotency';
 
@@ -18,15 +18,16 @@ export const dynamic = 'force-dynamic';
  *  1. 鉴权（Bearer awdk_）—— 唯一一处允许回 401 的地方，那是真的凭据问题
  *  2. 幂等键校验 —— 缺就 400，不给「先跑一次再说」的机会
  *  3. 请求体大小闸 —— 大对象不进 Next.js 进程（语音走 OSS 直传，见 asr 路由）
+ *     同一个键已经完成过的，在这里就回放：那一笔已付过费，不受后面余额与开关的影响
  *  4. 定价与开关 —— 不存在=not_configured（我们漏建行），关着=service_disabled（产品未开放）
  *  5. 申报计量的上限校验 —— 超限直接拒，不放行了再兜底
  *  6. 余额只读预检 —— 让用户在我们向上游付费之前就被拦住
  *  7. 占幂等键 —— 到这一步才占，前面任何一条拒绝都不该留下一行 in_flight
  *  8. 调上游
  *  9. **按上游返回的真实计量**扣费（客户端申报值到此为止只影响 5、6 两步）
- * 10. 记幂等结果
+ * 10. 记幂等结果，与第 9 步同一个事务
  *
- * 上游失败一律不扣费；已扣费后写幂等失败则退款（第 10 步之后才算完整交付）。
+ * 上游失败一律不扣费；幂等结果写不进去，扣费一起撤销。
  */
 
 /** 请求体上限。语音这类大对象走 OSS 直传，不经过这个进程。 */
@@ -74,6 +75,12 @@ export async function POST(
         }
         body = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
 
+        // 已经付过费的那一次先认出来，直接回放；余额和开关只管新的一次
+        const completed = idem.findCompleted(user.id, idempotencyKey, resolveRequestLocale(request));
+        if (completed) {
+            return NextResponse.json(completed.response, { headers: { 'x-gateway-replay': '1' } });
+        }
+
         const { adapter } = resolveOp(service, op);
         pricing = requireEnabledPricing(service, op);
 
@@ -84,7 +91,7 @@ export async function POST(
         return errorResponse(e);
     }
 
-    // 占键。已完成的同键请求在这里直接回放，不重调上游、不重扣费。
+    // 占键。上面查过之后才完成的同键请求在这里回放，不重调上游、不重扣费。
     let claimed: idem.ClaimResult;
     try {
         claimed = idem.claim(user.id, idempotencyKey, service, op, undefined, resolveRequestLocale(request));
@@ -111,37 +118,32 @@ export async function POST(
     }
 
     // 上游成功。**用真实计量计价**，客户端申报值到此为止不再参与。
-    const charge = chargeAfterSuccess({
-        userId: user.id,
-        pricing,
-        actualUnits: result.units,
-        funding,
-    });
-
-    const response = {
-        ok: true,
-        data: result.data,
-        billing: {
-            service,
-            op,
-            units: result.units,
-            unit: pricing.unit,
-            chargedCents: charge.chargedCents,
-            ...(charge.exactCents !== undefined ? { exactCents: charge.exactCents } : {}),
-        },
-    };
-
+    // 扣款与「已完成 + 结果」同一个事务：中途退出或结果写不进去，就一分不扣，同一个编号可以重来。
+    let response: unknown;
     try {
-        idem.complete(user.id, idempotencyKey, response, charge.ledgerId);
-    } catch {
-        // 幂等结果写不进去 = 这一笔无法被后续重试识别，用户重试会被再扣一次。
-        // 与其留下这个隐患，不如把已扣的钱退回去并让本次调用失败。
-        if (charge.ledgerId !== null) refundCharge(user.id, charge.ledgerId);
-        return NextResponse.json(
-            { error: 'upstream_failed', message: '服务暂时不可用，请稍后重试' },
-            { status: 502 }
-        );
+        chargeAfterSuccess({ userId: user.id, pricing, actualUnits: result.units, funding }, (charge) => {
+            response = {
+                ok: true,
+                data: result.data,
+                billing: {
+                    service,
+                    op,
+                    units: result.units,
+                    unit: pricing.unit,
+                    chargedCents: charge.chargedCents,
+                    ...(charge.exactCents !== undefined ? { exactCents: charge.exactCents } : {}),
+                },
+            };
+            if (!idem.markDone(user.id, idempotencyKey, response, charge.ledgerId)) {
+                throw new Error('This request was already completed or no longer exists');
+            }
+        });
+    } catch (e) {
+        console.error('[gateway] charge not recorded', service, op, e instanceof Error ? e.message : 'error');
+        try { idem.fail(user.id, idempotencyKey); } catch { /* 库仍写不进去：这一行留在处理中，由回收任务放开 */ }
+        return errorResponse(e);
     }
+    idem.clearSomeExpired();
 
     return NextResponse.json(response);
 }
