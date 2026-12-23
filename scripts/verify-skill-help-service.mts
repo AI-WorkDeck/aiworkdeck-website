@@ -75,7 +75,7 @@ const { SubmitForm } = await import('@/app/[lang]/skills/submit/SubmitForm');
 for (const lang of i18n.locales) {
     const dict = await getDictionary(lang);
     const html = renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: {} as never }, createElement(SubmitForm, { lang, dict } as never)));
-    const sentences = [...html.matchAll(/<label\b[^>]*>(?:(?!<\/label>)[^])*?<a [^>]*href="[^"]*\/legal\/privacy#cross-border"/g)].map(m => m[0].replace(/<[^>]*>/g, ''));
+    const sentences = [...html.matchAll(/<label\b[^>]*>(?:(?!<\/label>)[^])*?<a [^>]*href="[^"]*\/legal\/privacy#cross-border"/g)].map(m => m[0]);
     assert.equal(sentences.length, 2, `${lang}: one sentence for the draft and one for the chat`);
     for (const sentence of sentences) for (const service of SERVICES) assert.equal(service.name.test(sentence), service === used[0], `${lang}: ${sentence}`);
 }
