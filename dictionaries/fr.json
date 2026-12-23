@@ -1423,6 +1423,11 @@
     "teamFirmRemoveTeamConfirm": "Cette équipe ne sera plus prise en compte dans le tableau de bord du cabinet. La retirer ?",
     "teamFirmLeave": "Quitter le cabinet",
     "teamFirmLeaveConfirm": "Cette équipe ne sera plus prise en compte dans le tableau de bord du cabinet. Quitter le cabinet ?",
+    "teamRemoveCodeNote": "Le code d'invitation actuel ne fonctionnera plus : envoyez le nouveau aux personnes qui n'ont pas encore rejoint l'équipe.",
+    "teamFirmRemoveCodeNote": "Le code d'invitation actuel du cabinet ne fonctionnera plus : envoyez le nouveau aux équipes qui ne l'ont pas encore rejoint.",
+    "teamRemoveInvitesNote": "Les invitations en attente envoyées par cette personne seront annulées : {n}.",
+    "teamRemoveDone": "Retrait effectué",
+    "teamRemoveDoneDesc": "Les anciens codes d'invitation ne fonctionnent plus. Utilisez désormais :",
     "teamDashboardTitle": "Tableau de bord d'utilisation",
     "teamRange7": "7 jours",
     "teamRange30": "30 jours",
@@ -1453,7 +1458,8 @@
     "teamMinutesOnly": "{m} min",
     "teamActionFailed": "Une erreur est survenue, veuillez réessayer",
     "teamErrors": {
-      "bad_code": "Ce code d'invitation est incorrect ou a expiré. Veuillez vérifier et réessayer.",
+      "bad_code": "Ce code d'invitation est incorrect ou n'est plus valable. Vérifiez-le ou demandez le nouveau code.",
+      "invite_not_found": "Cette invitation n'est plus valable. Demandez à un administrateur de l'équipe de vous inviter à nouveau.",
       "already_in_team": "Vous faites déjà partie d'une équipe — quittez-la avant d'en rejoindre une autre.",
       "forbidden": "Vous n'êtes pas autorisé à faire cela.",
       "owner_cannot_leave": "Le propriétaire d'une équipe ne peut pas la quitter. Transmettez d'abord la responsabilité de l'équipe.",
@@ -2329,7 +2335,7 @@
       "title": "Licence commerciale et certification",
       "body": "Au-delà de l'AGPL, si vous avez besoin d'une livraison closed-source, de plugins propriétaires, d'une exploitation SaaS ou de marques de certification officielles, contactez-nous au sujet de la licence commerciale et des programmes Certified (parcours déploiement, plugin et partenaire).",
       "disclaimer": "Cette page n'accorde ni marques ni certification ; l'utilisation de Certified / des marques nécessite un accord écrit.",
-      "cta": "Écrivez à hi@aiworkdeck.com",
+      "cta": "Écrivez à {email}",
       "mailSubject": "Renseignements sur les licences commerciales / Certified d'AI WorkDeck"
     },
     "marketplaceAuthor": {
@@ -2357,7 +2363,7 @@
       },
       "refund": {
         "q": "Quelle est la politique de remboursement ?",
-        "a": "Les remboursements suivent le contrat d'achat. Pour en demander un, écrivez à hi@aiworkdeck.com."
+        "a": "Les remboursements suivent le contrat d'achat. Pour en demander un, écrivez à {email}."
       },
       "regions": {
         "q": "Site continental ou international ?",
@@ -2873,6 +2879,32 @@
   "videosPage": {
     "nonlitLangNote": "Narration en anglais avec sous-titres chinois intégrés à la vidéo.",
     "episodeEyebrow": "{series} · Épisode {n}",
+    "searchPlaceholder": "Que voulez-vous faire ? Ex. transcrire un enregistrement",
+    "searchEmpty": "Aucune vidéo trouvée. Essayez d'autres mots.",
+    "searchClear": "Effacer",
+    "searchWords": {
+      "ep-start-01": "installer autorisations connexion compte microphone",
+      "ep-start-03": "disposition réglages panneaux",
+      "ep-start-04": "commentaire bug erreur assistance contact",
+      "ep-lit-01": "téléphone mobile synchroniser photo envoyer",
+      "ep-lit-02": "OCR reconnaissance image en texte",
+      "ep-lit-03": "enregistrer audio transcrire transcription réunion",
+      "ep-lit-04": "lien pièce source citation",
+      "ep-lit-05": "chronologie frise graphique",
+      "ep-lit-06": "entreprise société loi recherche",
+      "ep-lit-07": "navigateur web internet",
+      "ep-lit-08": "presse-papiers copier coller",
+      "ep-lit-09": "caviarder anonymiser confidentialité masquer",
+      "ep-lit-10": "version historique restaurer annuler",
+      "ep-lit-11": "convertir exporter Word en PDF",
+      "ep-nonlit-08": "suivi des modifications révision accepter refuser contrat",
+      "ep-nonlit-12": "audit lot tableau",
+      "ep-team-01": "calendrier agenda charge de travail",
+      "ep-team-02": "journal de travail heures facturation temps",
+      "ep-team-03": "portail client envoyer demander documents",
+      "ep-ext-01": "marketplace installer extension",
+      "ep-ext-02": "compte rendu réunion transcription Tencent Meeting"
+    },
     "backToAll": "Toutes les vidéos",
     "prev": "Précédent",
     "next": "Suivant",

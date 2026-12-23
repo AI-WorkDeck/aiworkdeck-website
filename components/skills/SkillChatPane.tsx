@@ -208,7 +208,7 @@ export function SkillChatPane({
       const res = await fetch('/api/ai/skill-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ conversationId: activeId || undefined, message: text, model, lang }),
+        body: JSON.stringify({ conversationId: activeId || undefined, message: text, model, lang, crossBorderConsent: crossBorderOk }),
         signal: ac.signal,
       });
       if (!res.ok || !res.headers.get('content-type')?.includes('text/event-stream')) {

@@ -1383,6 +1383,11 @@
     "teamFirmRemoveTeamConfirm": "Bu ekip artık firma panosunda sayılmayacak. Kaldırılsın mı?",
     "teamFirmLeave": "Firmadan ayrıl",
     "teamFirmLeaveConfirm": "Bu ekip artık firma panosunda sayılmayacak. Firmadan ayrılsın mı?",
+    "teamRemoveCodeNote": "Mevcut davet kodu geçersiz olacak; yeni kodu henüz katılmamış kişilere gönderin.",
+    "teamFirmRemoveCodeNote": "Mevcut firma davet kodu geçersiz olacak; yeni kodu henüz katılmamış ekiplere gönderin.",
+    "teamRemoveInvitesNote": "Bu kişinin gönderdiği bekleyen davetler iptal edilecek: {n}.",
+    "teamRemoveDone": "Kaldırıldı",
+    "teamRemoveDoneDesc": "Eski davet kodları artık geçerli değil. Bundan sonra şunu kullanın:",
     "teamDashboardTitle": "Kullanım panosu",
     "teamRange7": "7 gün",
     "teamRange30": "30 gün",
@@ -1413,7 +1418,8 @@
     "teamMinutesOnly": "{m} dk",
     "teamActionFailed": "Bir şeyler ters gitti, lütfen tekrar deneyin",
     "teamErrors": {
-      "bad_code": "Bu davet kodu hatalı veya süresi dolmuş. Lütfen kontrol edip tekrar deneyin.",
+      "bad_code": "Bu davet kodu hatalı veya artık geçerli değil. Kodu kontrol edin ya da yeni kodu isteyin.",
+      "invite_not_found": "Bu davet artık geçerli değil. Bir ekip yöneticisinden sizi yeniden davet etmesini isteyin.",
       "already_in_team": "Zaten bir ekiptesiniz — başka bir ekibe katılmadan önce ayrılın.",
       "forbidden": "Bunu yapma izniniz yok.",
       "owner_cannot_leave": "Bir ekip sahibi ekipten ayrılamaz. Önce ekibi devredin.",
@@ -2285,7 +2291,7 @@
       "title": "Ticari lisanslama ve sertifikasyon",
       "body": "AGPL'nin ötesinde, kapalı kaynak teslimat, tescilli eklentiler, SaaS işletimi veya resmi sertifikasyon işaretleri gerekiyorsa, ticari lisanslama ve Certified programları (dağıtım, eklenti ve iş ortağı alanları) hakkında bizimle görüşün.",
       "disclaimer": "Bu sayfa ticari marka veya sertifikasyon hakkı vermez; Certified / ticari marka kullanımı yazılı bir sözleşme gerektirir.",
-      "cta": "hi@aiworkdeck.com adresine e-posta gönderin",
+      "cta": "{email} adresine e-posta gönderin",
       "mailSubject": "AI WorkDeck ticari lisans / Certified hakkında bilgi alın"
     },
     "marketplaceAuthor": {
@@ -2313,7 +2319,7 @@
       },
       "refund": {
         "q": "İade politikası nedir?",
-        "a": "İadeler satın alma sözleşmesine göre yapılır. İade talebi için hi@aiworkdeck.com adresine e-posta gönderin."
+        "a": "İadeler satın alma sözleşmesine göre yapılır. İade talebi için {email} adresine e-posta gönderin."
       },
       "regions": {
         "q": "Ana kapsam mı yoksa uluslararası site mi?",
@@ -2825,6 +2831,32 @@
   "videosPage": {
     "nonlitLangNote": "İngilizce anlatım ve videoya gömülü Çince altyazılar.",
     "episodeEyebrow": "{series} · Bölüm {n}",
+    "searchPlaceholder": "Ne yapmak istiyorsunuz? Örn. kaydı yazıya dökmek",
+    "searchEmpty": "Video bulunamadı. Başka sözcükler deneyin.",
+    "searchClear": "Temizle",
+    "searchWords": {
+      "ep-start-01": "kurulum izinler giriş hesap mikrofon",
+      "ep-start-03": "düzen ayarlar paneller",
+      "ep-start-04": "geri bildirim hata destek iletişim",
+      "ep-lit-01": "telefon mobil eşitleme fotoğraf yükleme",
+      "ep-lit-02": "OCR metin tanıma görüntü",
+      "ep-lit-03": "ses kaydı yazıya dökme deşifre toplantı",
+      "ep-lit-04": "bağlantı ek kaynak alıntı",
+      "ep-lit-05": "kronoloji zaman çizelgesi grafik",
+      "ep-lit-06": "şirket hukuk mevzuat arama",
+      "ep-lit-07": "tarayıcı web internet",
+      "ep-lit-08": "pano kopyala yapıştır",
+      "ep-lit-09": "karartma anonimleştirme gizlilik",
+      "ep-lit-10": "sürüm geçmiş geri yükleme geri alma",
+      "ep-lit-11": "dönüştürme dışa aktarma Word PDF",
+      "ep-nonlit-08": "değişiklik izleme inceleme kabul ret sözleşme",
+      "ep-nonlit-12": "durum tespiti toplu tablo",
+      "ep-team-01": "takvim program iş yükü",
+      "ep-team-02": "çalışma kaydı saat fatura süre",
+      "ep-team-03": "müvekkil portalı yükleme belge isteme",
+      "ep-ext-01": "pazar yeri kurulum uzantı",
+      "ep-ext-02": "tutanak toplantı yazıya dökme Tencent Meeting"
+    },
     "backToAll": "Tüm videolar",
     "prev": "Önceki",
     "next": "Sonraki",

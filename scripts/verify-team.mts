@@ -1564,4 +1564,230 @@ console.log('\n[15] 总部移除子团队');
     ok('总部 OWNER/ADMIN 可把子团队移出律所');
 }
 
+// ===========================================================================
+console.log('\n[16] 移除之后旧邀请码作废');
+// ===========================================================================
+{
+    const person = (phone: string, email: string) => {
+        const user = MAIL_SITE ? findOrCreateByEmail(email).user : findOrCreateByPhone(phone).user;
+        return { id: user.id, key: generateApiKey(user.id).key!.plaintextKey, ident: MAIL_SITE ? email : phone };
+    };
+    const view = async (key: string) =>
+        read(await teamRoute.GET(req('/api/account/team', key)), 200, 'GET /team');
+    const join = (key: string, code: string) =>
+        joinRoute.POST(jreq('/api/account/team/join', key, 'POST', { code }));
+    const joinFirm = (key: string, code: string) =>
+        firmJoinRoute.POST(jreq('/api/account/team/firm/join', key, 'POST', { code }));
+    const invite = async (to: string, role: string) =>
+        (await read(
+            await invitesRoute.POST(jreq('/api/account/team/invites', keys.owner, 'POST', { ...identBody(to), role })),
+            200,
+            '发邀请'
+        )).invite.id as string;
+    const accept = (key: string, id: string) =>
+        acceptRoute.POST(jreq(`/api/account/team/invites/${id}/accept`, key, 'POST', {}), p({ id }));
+    const setRole = async (target: string, role: string) =>
+        read(
+            await memberRoute.PATCH(
+                jreq(`/api/account/team/members/${target}`, keys.owner, 'PATCH', { role }),
+                p({ accountId: target })
+            ),
+            200,
+            `改成 ${role}`
+        );
+
+    const x = person('13800000101', 'tm-x@test.local');
+    const y = person('13800000102', 'tm-y@test.local');
+    const oldCode = (await view(keys.owner)).joinCode;
+    const others = (await view(keys.owner)).members.map((m: any) => m.accountId).sort();
+
+    // x 先收到定向邀请，却是凭码进来的：那条邀请一直开着
+    const xInvite = await invite(x.ident, 'ADMIN');
+    const yInvite = await invite(y.ident, 'MEMBER');
+    await read(await join(x.key, oldCode), 200, 'x 凭码加入');
+    const removed = await read(await del(keys.owner, x.id), 200, '移除 x');
+    await expectErr(await join(x.key, oldCode), 404, 'bad_code', '被移除的人拿旧码');
+    ok('被移除的成员拿旧码再加入 → 404 bad_code');
+
+    await expectErr(await accept(x.key, xInvite), 404, 'invite_not_found', '被移除的人拿旧邀请');
+    assert.deepStrictEqual((await view(x.key)).invites, [], '他也看不到那条邀请了');
+    ok('发给他的未接受邀请一并关闭 → 404 invite_not_found');
+
+    const ownerView = await view(keys.owner);
+    assert.strictEqual(removed.joinCode, ownerView.joinCode, '响应里带回的就是现行的码');
+    assert.notStrictEqual(removed.joinCode, oldCode);
+    assert.strictEqual(removed.firmJoinCode, undefined, '普通成员看不到律所码，律所码不换');
+    assert.deepStrictEqual(ownerView.members.map((m: any) => m.accountId).sort(), others, '其他人都还在');
+    ok('移除带回新码，其他成员不受影响');
+
+    await read(await accept(y.key, yInvite), 200, '别人的邀请照常可用');
+    ok('发给别人的邀请不受影响');
+
+    await read(await join(x.key, removed.joinCode), 200, 'x 凭新码回来');
+    ok('管理者把新码给他 → 可以再加入');
+
+    const left = await read(await del(y.key, y.id), 200, 'y 自己退出');
+    assert.strictEqual(left.joinCode, undefined);
+    assert.strictEqual((await view(keys.owner)).joinCode, removed.joinCode, '本人退出不换码');
+    ok('本人退出 → 码不变');
+
+    // —— 律所码 ——
+    const firmCodeNow = async () => (await view(keys.owner)).firm.joinCode as string;
+    let firmOld = await firmCodeNow();
+    await read(await joinFirm(keys.nophone, firmOld), 200, '子团队并入');
+    const headTeams = (await view(keys.owner)).firm.teams.length;
+    await read(await leaveFirm(keys.nophone, subTeamId), 200, '子团队自退');
+    assert.strictEqual(await firmCodeNow(), firmOld);
+    ok('子团队自行退出律所 → 律所码不变');
+
+    await read(await joinFirm(keys.nophone, firmOld), 200, '子团队再并入');
+    const out = await read(await leaveFirm(keys.owner, subTeamId), 200, '总部移出子团队');
+    await expectErr(await joinFirm(keys.nophone, firmOld), 404, 'bad_code', '被移出的团队拿旧码');
+    assert.strictEqual(out.firmJoinCode, await firmCodeNow());
+    await read(await joinFirm(keys.nophone, out.firmJoinCode), 200, '凭新码回来');
+    assert.strictEqual((await view(keys.owner)).firm.teams.length, headTeams);
+    ok('总部移出子团队 → 旧律所码作废，新码可用');
+
+    // 总部的 ADMIN 看得到律所码
+    await setRole(x.id, 'ADMIN');
+    firmOld = (await view(x.key)).firm.joinCode;
+    assert.ok(firmOld, '总部 ADMIN 看得到律所码');
+    const gone = await read(await del(keys.owner, x.id), 200, '移除总部 ADMIN');
+    await read(await teamRoute.POST(jreq('/api/account/team', x.key, 'POST', { name: '另起的队' })), 200, 'x 另建一队');
+    await expectErr(await joinFirm(x.key, firmOld), 404, 'bad_code', '前总部 ADMIN 拿旧律所码');
+    assert.strictEqual(gone.firmJoinCode, await firmCodeNow());
+    ok('移除总部 ADMIN → 律所码一起换，另建团队也并不回来');
+
+    await read(await join(y.key, gone.joinCode), 200, 'y 加入');
+    const up = await setRole(y.id, 'ADMIN');
+    assert.strictEqual(up.firmJoinCode, undefined, '升为 ADMIN 不换码');
+    firmOld = await firmCodeNow();
+    const down = await setRole(y.id, 'MEMBER');
+    assert.strictEqual(down.member.role, 'MEMBER');
+    assert.notStrictEqual(down.firmJoinCode, firmOld);
+    assert.strictEqual(down.firmJoinCode, await firmCodeNow());
+    assert.strictEqual((await view(keys.owner)).joinCode, gone.joinCode, '人还在队里，团队码不换');
+    ok('总部 ADMIN 降为 MEMBER → 换律所码，团队码不变');
+}
+
+// ===========================================================================
+console.log('\n[17] 移除之前的邀请，与被移除 / 降级的 ADMIN 发出的邀请');
+// ===========================================================================
+{
+    let n = 0;
+    const freshIdent = () => (MAIL_SITE ? `tm-r${++n}@test.local` : `138000002${String(++n).padStart(2, '0')}`);
+    const person = () => {
+        const ident = freshIdent();
+        const user = MAIL_SITE ? findOrCreateByEmail(ident).user : findOrCreateByPhone(ident).user;
+        return { id: user.id, key: generateApiKey(user.id).key!.plaintextKey, ident };
+    };
+    /** 换号。国际站没有自助换邮箱的入口，直接改存量数据，让同一条规则两站都验到。 */
+    const rebind = (id: string, ident: string) => {
+        if (!MAIL_SITE) return assert.deepStrictEqual(bindPhone(id, ident), {});
+        const file = path.join(cwd, 'data', 'users.json');
+        const users = JSON.parse(fs.readFileSync(file, 'utf8'));
+        users.find((u: any) => u.id === id).email = ident;
+        fs.writeFileSync(file, JSON.stringify(users));
+    };
+    const view = async (key: string) =>
+        read(await teamRoute.GET(req('/api/account/team', key)), 200, 'GET /team');
+    const join = async (key: string) =>
+        read(
+            await joinRoute.POST(jreq('/api/account/team/join', key, 'POST', { code: (await view(keys.owner)).joinCode })),
+            200,
+            '凭码加入'
+        );
+    const invite = async (by: string, to: string, role = 'ADMIN') =>
+        (await read(
+            await invitesRoute.POST(jreq('/api/account/team/invites', by, 'POST', { ...identBody(to), role })),
+            200,
+            '发邀请'
+        )).invite.id as string;
+    const accept = (key: string, id: string) =>
+        acceptRoute.POST(jreq(`/api/account/team/invites/${id}/accept`, key, 'POST', {}), p({ id }));
+    const setRole = async (target: string, role: string) =>
+        read(
+            await memberRoute.PATCH(
+                jreq(`/api/account/team/members/${target}`, keys.owner, 'PATCH', { role }),
+                p({ accountId: target })
+            ),
+            200,
+            `改成 ${role}`
+        );
+    const pendingIds = async () => (await view(keys.owner)).pendingInvites.map((i: any) => i.id);
+
+    // 号码 A 收到邀请 → 先换到 B 再凭码加入 → 被移除 → 换回 A
+    const x = person();
+    const early = await invite(keys.owner, x.ident);
+    rebind(x.id, freshIdent());
+    await join(x.key);
+    await read(await del(keys.owner, x.id), 200, '移除 x');
+    rebind(x.id, x.ident);
+    assert.deepStrictEqual((await view(x.key)).invites, [], '移除前的邀请不再列给他');
+    await expectErr(await accept(x.key, early), 404, 'invite_not_found', '换回旧号接受移除前的邀请');
+    ok('发到旧号码的邀请：被移除的人换回旧号也接受不了');
+
+    // 移除之后重新邀请：同一秒算移除之前，晚一秒就有效
+    const again = await invite(keys.owner, x.ident, 'MEMBER');
+    const removedAt = Date.parse(
+        (getDb().prepare('SELECT removedAt AS t FROM team_removal WHERE accountId = ?').get(x.id) as { t: string }).t
+    );
+    const stamp = (ms: number) =>
+        getDb().prepare('UPDATE team_invite SET createdAt = ? WHERE id = ?').run(new Date(ms).toISOString(), again);
+    stamp(Math.floor(removedAt / 1000) * 1000 + 999);
+    await expectErr(await accept(x.key, again), 404, 'invite_not_found', '同一秒');
+    stamp(Math.floor(removedAt / 1000) * 1000 + 1000);
+    assert.strictEqual((await view(x.key)).invites.length, 1);
+    await read(await accept(x.key, again), 200, '移除后的新邀请');
+    ok('移除之后的新邀请照常可用（同一秒内的算移除之前）');
+
+    // 凭码加入后换号、被移除，再用空出来的旧号注册第二个账号
+    const y = person();
+    const forOldNumber = await invite(keys.owner, y.ident);
+    await join(y.key);
+    assert.ok(!(await pendingIds()).includes(forOldNumber), '凭码加入后，先前发给他的邀请随之关闭');
+    rebind(y.id, freshIdent());
+    await read(await del(keys.owner, y.id), 200, '移除 y');
+    const second = MAIL_SITE ? findOrCreateByEmail(y.ident).user : findOrCreateByPhone(y.ident).user;
+    assert.notStrictEqual(second.id, y.id);
+    await expectErr(await accept(generateApiKey(second.id).key!.plaintextKey, forOldNumber), 404, 'invite_not_found', '第二个账号');
+    ok('凭码加入会关闭先前的邀请：旧号上的第二个账号也进不来');
+
+    // ADMIN 发出的邀请：移除与降级都关，别人发的不动
+    for (const how of ['移除', '降级'] as const) {
+        const boss = person();
+        await join(boss.key);
+        await setRole(boss.id, 'ADMIN');
+        const [a, b, c] = [person(), person(), person()];
+        const sent = [await invite(boss.key, a.ident), await invite(boss.key, b.ident, 'MEMBER')];
+        const other = await invite(keys.owner, c.ident, 'MEMBER');
+        const row = (v: any) => v.members.find((m: any) => m.accountId === boss.id);
+        assert.strictEqual(row(await view(keys.owner)).openInvites, 2, '弹窗要报的数');
+        assert.strictEqual(row(await view(x.key)).openInvites, undefined, 'MEMBER 看不到');
+        if (how === '移除') await read(await del(keys.owner, boss.id), 200, how);
+        else {
+            await setRole(boss.id, 'MEMBER');
+            assert.strictEqual(row(await view(keys.owner)).openInvites, undefined, '没有就缺字段');
+        }
+        await expectErr(await accept(a.key, sent[0]), 404, 'invite_not_found', `${how}后 a`);
+        await expectErr(await accept(b.key, sent[1]), 404, 'invite_not_found', `${how}后 b`);
+        const left = await pendingIds();
+        assert.ok(left.includes(other) && !left.some((id: string) => sent.includes(id)));
+        await read(await accept(c.key, other), 200, 'OWNER 发的邀请照常可用');
+        ok(`${how} ADMIN → 他发出的邀请一并关闭，别人发的不受影响`);
+    }
+
+    // 降级之前收到的 ADMIN 邀请，降级后自己退出也用不回来
+    const z = person();
+    const zInvite = await invite(keys.owner, z.ident);
+    rebind(z.id, freshIdent());
+    await join(z.key);
+    await setRole(z.id, 'ADMIN');
+    await setRole(z.id, 'MEMBER');
+    await read(await del(z.key, z.id), 200, 'z 自己退出');
+    rebind(z.id, z.ident);
+    await expectErr(await accept(z.key, zInvite), 404, 'invite_not_found', '降级前的邀请');
+    ok('降级之前的 ADMIN 邀请不能用来恢复 ADMIN');
+}
+
 console.log(`\n全部通过：${passed} 项`);
