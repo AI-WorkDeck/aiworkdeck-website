@@ -76,11 +76,6 @@ export interface SiteConfig {
   /** 页脚是否渲染 ICP 备案信息。判据是**服务器与域名的备案主体**，不是页面语种。 */
   icpFiling: string;
   publicSecurityFiling: string;
-  /**
-   * 中文产品名，只在国内站 zh 页面作 AI WorkDeck 标志下的第二行；注册名仍是 AI WorkDeck。
-   * 真源是 aiworkdeck 仓 design/copy/brand-copy.json 的 productNameZh。空串不渲染。
-   */
-  productNameZh: string;
   /** 是否在页脚渲染中文法定名称（境外主体没有）。 */
   showChineseEntityName: boolean;
   legalEntity: SiteLegalEntity;
@@ -148,7 +143,6 @@ const CN: SiteConfig = {
   // 现有备案登记待办理主体变更；不得将此备案号视为公富已经取得的登记。
   icpFiling: '京ICP备15041282号-3',
   publicSecurityFiling: '',
-  productNameZh: '包晴天AI律师工作台',
   showChineseEntityName: true,
   legalEntity: {
     ...GONGFU_ENTITY,
@@ -184,7 +178,6 @@ const INTL: SiteConfig = {
   // .ai 不在工信部可备案顶级域名单里，服务器也在境外——渲染备案号属虚假标注
   icpFiling: '',
   publicSecurityFiling: '',
-  productNameZh: '',
   showChineseEntityName: false,
   legalEntity: {
     ...GONGFU_ENTITY,
