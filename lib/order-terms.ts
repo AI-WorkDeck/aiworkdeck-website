@@ -17,8 +17,8 @@ import { AUTHOR_PERCENT } from './features';
 
 /** The author's share of a paid skill or plugin, in percent (pricing.json). */
 export { AUTHOR_PERCENT };
-/** Orders and subscriptions without a record of their terms were sold by the default brand. */
-export const SOLD_BEFORE_TERMS = { brand: 'aiworkdeck' }; // brand-ok: the seller of orders from before this record
+/** Orders and subscriptions without a record of their terms were sold by the default brand; any other brand did not sell them. */
+export const SOLD_BEFORE_TERMS = { brand: brand.isDefault ? brand.id : 'unknown' };
 
 export interface OrderTerms {
   brand: string;
