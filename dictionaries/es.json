@@ -2787,6 +2787,7 @@
   },
   "adminSites": {
     "priorityReview": "Revisión prioritaria",
+    "reviewOverdue": "Más de 30 días",
     "lastLoginAt": "Último inicio de sesión",
     "lastLoginUnknown": "Sin registro",
     "lastLoginHint": "Inicio de sesión correcto en la web o el cliente; los accesos anteriores no registrados no pueden recuperarse.",

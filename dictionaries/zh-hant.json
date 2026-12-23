@@ -2739,6 +2739,7 @@
   },
   "adminSites": {
     "priorityReview": "需優先複核",
+    "reviewOverdue": "已超過 30 天",
     "lastLoginAt": "最後登入時間",
     "lastLoginUnknown": "暫無紀錄",
     "lastLoginHint": "記錄官網或使用者端成功登入的時間；歷史未記錄的登入無法還原。",

@@ -2775,6 +2775,7 @@
   },
   "adminSites": {
     "priorityReview": "Met voorrang beoordelen",
+    "reviewOverdue": "Langer dan 30 dagen",
     "lastLoginAt": "Laatste aanmelding",
     "lastLoginUnknown": "Niet vastgelegd",
     "lastLoginHint": "Geslaagde aanmelding op de website of in de client; eerdere niet vastgelegde aanmeldingen kunnen niet worden hersteld.",

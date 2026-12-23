@@ -2739,6 +2739,7 @@
   },
   "adminSites": {
     "priorityReview": "우선 검토 필요",
+    "reviewOverdue": "30일 초과",
     "lastLoginAt": "마지막 로그인",
     "lastLoginUnknown": "기록 없음",
     "lastLoginHint": "웹사이트 또는 클라이언트 로그인 성공 시간입니다. 기록되지 않은 이전 로그인은 복원할 수 없습니다.",
