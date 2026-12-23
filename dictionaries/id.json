@@ -2285,7 +2285,7 @@
       "title": "Lisensi komersial & sertifikasi",
       "body": "Melampaui AGPL, jika Anda membutuhkan pengiriman closed-source, plugin proprieter, operasi SaaS, atau merek sertifikasi resmi, bicaralah dengan kami tentang lisensi komersial dan program Certified (jalur deployment, plugin, dan partner).",
       "disclaimer": "Halaman ini tidak memberikan merek dagang atau sertifikasi; penggunaan Certified / merek dagang memerlukan perjanjian tertulis.",
-      "cta": "Kirim email ke hi@aiworkdeck.com",
+      "cta": "Kirim email ke {email}",
       "mailSubject": "Tanyakan tentang lisensi komersial / Certified AI WorkDeck"
     },
     "marketplaceAuthor": {

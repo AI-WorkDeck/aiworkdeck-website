@@ -2329,7 +2329,7 @@
       "title": "Licence commerciale et certification",
       "body": "Au-delà de l'AGPL, si vous avez besoin d'une livraison closed-source, de plugins propriétaires, d'une exploitation SaaS ou de marques de certification officielles, contactez-nous au sujet de la licence commerciale et des programmes Certified (parcours déploiement, plugin et partenaire).",
       "disclaimer": "Cette page n'accorde ni marques ni certification ; l'utilisation de Certified / des marques nécessite un accord écrit.",
-      "cta": "Écrivez à hi@aiworkdeck.com",
+      "cta": "Écrivez à {email}",
       "mailSubject": "Renseignements sur les licences commerciales / Certified d'AI WorkDeck"
     },
     "marketplaceAuthor": {

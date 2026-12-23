@@ -1530,7 +1530,7 @@
     "cardsAria": "訂閱檔位",
     "commercialBrief": {
       "body": "在 AGPL 之外，若你需要閉源交付、專有外掛、SaaS 運營或官方認證標識，請洽談商業授權與 Certified 計劃（部署認證、外掛認證、夥伴計劃等）。",
-      "cta": "郵件諮詢 hi@aiworkdeck.com",
+      "cta": "郵件諮詢 {email}",
       "disclaimer": "本頁不構成商標或認證授予；Certified / 商標使用以書面協議為準。",
       "mailSubject": "諮詢 AI WorkDeck 商業授權 / Certified",
       "title": "商業授權與認證"

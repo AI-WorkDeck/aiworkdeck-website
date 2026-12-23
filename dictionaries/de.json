@@ -2318,7 +2318,7 @@
       "title": "Kommerzielle Lizenzen & Zertifizierung",
       "body": "Über AGPL hinaus: Wenn Sie geschlossene Quellcode-Auslieferung, proprietäre Plugins, SaaS-Betrieb oder offizielle Zertifizierungszeichen benötigen, sprechen Sie mit uns über kommerzielle Lizenzen und Certified-Programme (Deployment-, Plugin- und Partner-Tracks).",
       "disclaimer": "Diese Seite gewährt keine Markenrechte oder Zertifizierungen; die Nutzung von Certified / Marken erfordert eine schriftliche Vereinbarung.",
-      "cta": "E-Mail an hi@aiworkdeck.com",
+      "cta": "E-Mail an {email}",
       "mailSubject": "Anfrage zu AI WorkDeck kommerzieller Lizenz / Certified"
     },
     "marketplaceAuthor": {

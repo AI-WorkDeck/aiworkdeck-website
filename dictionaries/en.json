@@ -2318,7 +2318,7 @@
       "title": "Commercial licensing & certification",
       "body": "Beyond AGPL, if you need closed-source delivery, proprietary plugins, SaaS operation, or official certification marks, talk to us about commercial licensing and Certified programs (deployment, plugin, and partner tracks).",
       "disclaimer": "This page does not grant trademarks or certification; Certified / trademark use requires a written agreement.",
-      "cta": "Email hi@aiworkdeck.com",
+      "cta": "Email {email}",
       "mailSubject": "Inquire about AI WorkDeck commercial licensing / Certified"
     },
     "marketplaceAuthor": {

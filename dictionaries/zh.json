@@ -2287,7 +2287,7 @@
       "title": "商业授权与认证",
       "body": "在 AGPL 之外，若你需要闭源交付、专有插件、SaaS 运营或官方认证标识，请洽谈商业授权与 Certified 计划（部署认证、插件认证、伙伴计划等）。",
       "disclaimer": "本页不构成商标或认证授予；Certified / 商标使用以书面协议为准。",
-      "cta": "邮件咨询 hi@aiworkdeck.com",
+      "cta": "邮件咨询 {email}",
       "mailSubject": "咨询 AI WorkDeck 商业授权 / Certified"
     },
     "marketplaceAuthor": {

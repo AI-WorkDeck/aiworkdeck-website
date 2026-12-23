@@ -2318,7 +2318,7 @@
       "title": "Commerciële licenties & certificering",
       "body": "Naast AGPL: heb je closed-source levering, propriëtaire plugins, SaaS-exploitatie of officiële certificeringskeurmerken nodig, neem dan contact met ons op over commerciële licenties en Certified-programma's (trajecten voor implementatie, plugins en partners).",
       "disclaimer": "Deze pagina verleent geen handelsmerken of certificering; gebruik van Certified / handelsmerken vereist een schriftelijke overeenkomst.",
-      "cta": "Mail naar hi@aiworkdeck.com",
+      "cta": "Mail naar {email}",
       "mailSubject": "Vraag informatie aan over AI WorkDeck commerciële licenties / Certified"
     },
     "marketplaceAuthor": {
