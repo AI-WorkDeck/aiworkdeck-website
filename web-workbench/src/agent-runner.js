@@ -47,6 +47,11 @@ function toolEvent(data,requestId,document,step){
 /** One browser-owned run; each generation keeps the existing independent paid receipt.
  * Persist onUpdate before execution. Neither SSE replay nor reload resumes an unknown write.
  */
+// Refused for a missing consent before anything was reserved (HTTP 403): there is no receipt and never will be, so it is no
+// open charge. Earlier calls of the run, and a refusal after the reservation, keep theirs.
+function dropRefusedRequest(record){
+ if(record.error.code==='consent_required'&&record.error.status===403&&!record.requests.at(-1)?.receipt)record.requests.pop();
+}
 export async function runDocumentAgent({initial,instruction,language,history=[],capabilities,signal,execute,refreshContext,onUpdate=async()=>{},stream=streamChat,uuid=()=>crypto.randomUUID(),maxRetries=2,retryDelayMs=50}){
  const {budget,runMaxChargeCents}=quote(capabilities),deadline=Date.now()+AGENT_LIMITS.runTimeoutMs;
  const record={runId:initial.runId,fileId:initial.document.id,status:'running',requests:[],steps:[],text:'',error:null,chargeStatus:'pending',currency:budget.currency};
@@ -150,7 +155,7 @@ export async function runDocumentAgent({initial,instruction,language,history=[],
    agentHistory.push(assistant,{role:'tool',tool_call_id:call.id,content:JSON.stringify(result)});
    context=await refreshContext(activeRunId);
   }
- }catch(e){record.status=e.name==='AbortError'?'stopped':'failed';record.error={code:e.code||e.message,name:e.name,status:e.status};summarizeCharges(record,budget.currency);}
+ }catch(e){record.status=e.name==='AbortError'?'stopped':'failed';record.error={code:e.code||e.message,name:e.name,status:e.status};dropRefusedRequest(record);summarizeCharges(record,budget.currency);}
  await onUpdate(record);
  return record;
 }
