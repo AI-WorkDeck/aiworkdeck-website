@@ -1,4 +1,5 @@
 import { platformModels } from './platform-ai/catalog';
+import { bailianConfig, platformProvider } from './platform-ai/config';
 import { getAiConfig } from '@/lib/ai-config';
 
 /** Skill menu: domestic models follow workspace grants and the live Bailian price catalog.
@@ -25,12 +26,13 @@ export async function listAiModels(): Promise<AiModelOption[]> {
 
 /**
  * 默认模型：后台配置（ai-config.json 的 model）优先，但必须在菜单内；
- * 不在菜单（配错/已下线/历史遗留）就落回菜单第一位，绝不把请求发给菜单外的模型。
+ * 不在菜单（配错/已下线/历史遗留）就落回平台默认模型（国内），再落回菜单第一位（目录顺序由供应商决定），绝不把请求发给菜单外的模型。
  */
 export async function defaultAiModel(): Promise<AiModelOption> {
   const models = await listAiModels();
   const configured = getAiConfig().model;
-  return models.find(m => m.id === configured) || models[0];
+  const fallback = platformProvider() === 'bailian' ? bailianConfig().defaultModel : undefined;
+  return models.find(m => m.id === configured) || models.find(m => m.id === fallback) || models[0];
 }
 
 /** 校验用户点选的模型；非法值一律折回默认，不给前端拼 id 直通任意模型的口子。 */

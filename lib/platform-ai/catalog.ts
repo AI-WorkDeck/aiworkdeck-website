@@ -145,7 +145,7 @@ export function usageCostCnyExact(model:PlatformModel, usage:Obj, thinking:boole
   const input=thinking?(tier.thinkingInput??tier.input):tier.input, output=thinking?(tier.thinkingOutput??tier.output):tier.output;
   const cachePrice=thinking?(tier.thinkingCache??tier.cache):tier.cache;
   if(cached>0&&cachePrice===undefined)throw new Error('usage_pending');
-  // Explicit cache creation has a separate price and is not enabled by this gateway.
-  if(usage?.prompt_tokens_details?.cache_creation_tokens>0)throw new Error('usage_pending');
+  // Explicit cache creation has a separate price and is not enabled by this gateway. Bailian reports it under either of the last two names.
+  if(['cache_creation_tokens','cache_write_tokens','cache_creation_input_tokens'].some(k=>usage?.prompt_tokens_details?.[k]>0))throw new Error('usage_pending');
   return mul(add(mul(prompt-cached,input),mul(cached,cachePrice??input),mul(completion,output)),'0.000001');
 }

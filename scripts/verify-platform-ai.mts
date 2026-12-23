@@ -56,16 +56,16 @@ await check('verified thinking-only constraints apply before billing reservation
 });
 await check('curated catalog excludes usable historical models and never substitutes unavailable selections',async()=>{
   const savedFetch=globalThis.fetch;
-  const ids=['qwen3.8-max','deepseek-v4-pro-0813','deepseek-v4.1-flash-1017','kimi/kimi-k3.1-pro','glm-5.3','MiniMax/MiniMax-M3.1-Flash','qwen3.8-flash','kimi-k3','MiniMax-M2.5'];
+  const ids=['qwen3.8-max','qwen4-max','deepseek-v4-pro-0813','deepseek-v4.1-flash-1017','kimi/kimi-k3.1-pro','glm-5.3','MiniMax/MiniMax-M3.1-Flash','qwen3.8-flash','kimi-k3','MiniMax-M2.5'];
   fs.writeFileSync('authorized.json',JSON.stringify({workspaceId:'ws-test',models:ids}));
   fs.writeFileSync('available.json',JSON.stringify({workspaceId:'ws-test',models:ids}));
   globalThis.fetch=async()=>Response.json({success:true,output:{total:ids.length,models:ids.map(id=>({...rawModel,model:id}))}});
   clearCatalogCache();
   const [internal,menu]=await Promise.all([platformModels(globalThis.fetch,true),platformModels()]);
-  assert.deepEqual(internal.map(m=>m.id),ids.slice(0,7));assert.deepEqual(menu.map(m=>m.id),ids.slice(0,6));
-  assert.deepEqual((await platformModels()).map(m=>m.id),ids.slice(0,6));
+  assert.deepEqual(internal.map(m=>m.id),ids.slice(0,8));assert.deepEqual(menu.map(m=>m.id),ids.slice(0,7));
+  assert.deepEqual((await platformModels()).map(m=>m.id),ids.slice(0,7));
   fs.writeFileSync('available.json',JSON.stringify({workspaceId:'ws-test',models:ids.filter(id=>id!=='glm-5.3')}));
-  assert.deepEqual((await platformModels()).map(m=>m.id),ids.slice(0,6).filter(id=>id!=='glm-5.3'));
+  assert.deepEqual((await platformModels()).map(m=>m.id),ids.slice(0,7).filter(id=>id!=='glm-5.3'));
   fs.writeFileSync('authorized.json',JSON.stringify({workspaceId:'ws-test',models:[model.id]}));
   fs.writeFileSync('available.json',JSON.stringify({workspaceId:'ws-test',models:[model.id]}));
   globalThis.fetch=savedFetch;clearCatalogCache();
@@ -78,6 +78,37 @@ await check('DeepSeek peak/offpeak pricing observes Beijing boundaries and refus
 });
 await check('MiniMax missing supplier output limit uses verified application cap',()=>{assert.equal(parseBailianModel({...rawModel,model:'MiniMax/MiniMax-M3.1-Flash',model_info:{...rawModel.model_info,max_output_tokens:null}})?.maxOutputTokens,8192);assert.equal(parseBailianModel({...rawModel,model_info:{...rawModel.model_info,max_output_tokens:null}}),null);});
 await check('decimal price tier boundaries and cache discount',()=>{assert.equal(usageCostCny(model,{prompt_tokens:32000,completion_tokens:0},false),0.032);assert.equal(usageCostCny(model,{prompt_tokens:32001,completion_tokens:0},false),0.096003);assert.equal(usageCostCny(model,{prompt_tokens:100,completion_tokens:10,prompt_tokens_details:{cached_tokens:50}},false),0.000075);assert.throws(()=>usageCostCny(model,{prompt_tokens:100,completion_tokens:10,prompt_tokens_details:{cached_tokens:101}},false));});
+// Prices as the live Bailian catalogue returned them on 2026-12-23, including the rows that must not price a normal call.
+const qwen4Raw={...rawModel,model:'qwen4-max',name:'Qwen4-Max',prices:[{range_name:'Default',prices:[price('input_token',10),price('output_token',30),price('input_token_cache',0.5),price('input_token_batch',5),price('output_token_batch',15),price('input_token_cache_creation_5m',12.5),price('input_token_cache_creation_1h',20),price('input_token_cache_read',0.5)]}]};
+await check('qwen4-max is a menu choice only: priced from the catalogue, never the default, thinking off unless asked',async()=>{
+  const savedFetch=globalThis.fetch,ids=['qwen4-max','qwen3.8-max'];
+  for(const f of ['authorized.json','available.json'])fs.writeFileSync(f,JSON.stringify({workspaceId:'ws-test',models:ids}));
+  // The supplier lists qwen4-max first; no default may follow catalogue order.
+  globalThis.fetch=async()=>Response.json({success:true,output:{total:2,models:[qwen4Raw,{...rawModel,name:'Qwen3.8-Max'}]}});clearCatalogCache();
+  const {GET:modelsRoute}=await import('@/app/api/account/ai/v1/models/route');
+  const u=user(),body=await (await modelsRoute(callRequest(issueRuntimeToken(u.id,accountRequest(u)),{}))).json();
+  assert.equal(body.defaultModel,'qwen3.8-max');
+  assert.deepEqual(body.models.map((m:any)=>[m.id,m.name,m.note]),[['qwen4-max','Qwen4-Max','long_files'],['qwen3.8-max','Qwen3.8-Max',undefined]]);
+  const {defaultAiModel}=await import('@/lib/ai-models');assert.equal((await defaultAiModel()).id,'qwen3.8-max');
+  const q4=parseBailianModel(qwen4Raw)!,q38=model,ask=(m:typeof q4,extra={})=>validateChat({model:m.id,messages:[{role:'user',content:'x'}],...extra},m).body;
+  assert.equal(ask(q4).enable_thinking,false);assert.equal(ask(q38).enable_thinking,false);assert.equal(ask(q4,{enable_thinking:true}).enable_thinking,true);
+  // 100k prompt tokens of which 60k are cache hits, 1k output: 0.4 + 0.03 + 0.03
+  assert.equal(usageCostCny(q4,{prompt_tokens:100000,completion_tokens:1000,prompt_tokens_details:{cached_tokens:60000}},false),0.46);
+  fs.writeFileSync('authorized.json',JSON.stringify({workspaceId:'ws-test',models:[model.id]}));fs.writeFileSync('available.json',JSON.stringify({workspaceId:'ws-test',models:[model.id]}));
+  globalThis.fetch=savedFetch;clearCatalogCache();
+});
+await check('explicit cache cannot enter through either marker and a cache write is never billed as plain input',()=>{
+  for(const mark of [{cache_control:{type:'ephemeral'}},{prompt_cache_breakpoint:{mode:'explicit'}}]){
+    const text={type:'text',text:'x'},tool={type:'function',function:{name:'f'}};
+    for(const raw of [{messages:[{role:'user',content:[{...text,...mark}]}]},{messages:[{role:'user',content:'x',...mark}]},{messages:[{role:'user',content:'x'}],tools:[{...tool,...mark}]},{messages:[{role:'user',content:'x'}],tools:[{...tool,function:{name:'f',...mark}}]}])
+      assert.throws(()=>validateChat({model:model.id,...raw},model),/invalid_request/,JSON.stringify(raw));
+  }
+  assert.throws(()=>validateChat({model:model.id,messages:[{role:'user',content:'x'}],prompt_cache_options:{mode:'implicit'}},model),/invalid_request/);
+  for(const field of ['cache_creation_tokens','cache_write_tokens','cache_creation_input_tokens']){
+    assert.throws(()=>usageCostCny(model,{prompt_tokens:100,completion_tokens:1,prompt_tokens_details:{[field]:50}},false),/usage_pending/,field);
+    assert.ok(usageCostCny(model,{prompt_tokens:100,completion_tokens:1,prompt_tokens_details:{[field]:0}},false)>0);
+  }
+});
 await check('unpriced, unsupported units and batch-only models fail closed',()=>{assert.equal(parseBailianModel({...rawModel,prices:[]}),null);assert.equal(parseBailianModel({...rawModel,prices:[{range_name:'Default',prices:[{...price('input_token',1),time_band:'batch'},price('output_token',2)]}]}),null);assert.equal(parseBailianModel({...rawModel,prices:[{range_name:'unknown',prices:[price('input_token',1),price('output_token',2)]}]}),null);});
 const a=user(),token=issueRuntimeToken(a.id,accountRequest(a));
 await check('AI runtime token is stable, signed, account-key-bound and scoped',()=>{assert.equal(issueRuntimeToken(a.id,accountRequest(a)),token);assert.equal(resolveRuntimeUser(callRequest(token,{}))?.id,a.id);assert.equal(resolveRuntimeUser(callRequest(token+'x',{})),null);assert.equal(resolveRuntimeUser(callRequest(a.key,{})),null);});
