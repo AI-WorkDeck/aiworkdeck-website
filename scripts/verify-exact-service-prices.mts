@@ -13,7 +13,7 @@ fs.writeFileSync('data/users.json', JSON.stringify([{ id: 'xfer', username: 'xfe
 const { getDb, withTransaction } = await import('@/lib/db');
 const { grantCredits, getBalance } = await import('@/lib/credits');
 const { listLedger } = await import('@/lib/wallet');
-const { add, dec, decString, mul, addAiCharge, reverseAiCharge, aiCarryAmount } = await import('@/lib/ai-carry');
+const { add, sub, dec, decString, mul, addAiCharge, reverseAiCharge, aiCarryAmount } = await import('@/lib/ai-carry');
 const { listPricing, findPricing, upsertPricing, creditsFor, exactUnitPrice } = await import('@/lib/gateway/pricing');
 const { chargeAfterSuccess, refundCharge, openHold, settleHold } = await import('@/lib/gateway/spend');
 const { monthlyUsageByService } = await import('@/lib/gateway/usage');
@@ -138,6 +138,15 @@ if (SITE_ID === 'intl') { const r = findPricing('search', 'web')!; assert.deepEq
   db.prepare("UPDATE gateway_request SET status='failed', responseJson=NULL, spendLedgerId=NULL WHERE idempotencyKey=?").run(kk);
   const retry = await call({ action: 'charge', bytes: 1024 * MB, idempotencyKey: kk, refId: 'r4' });
   assert.deepEqual([retry.ledgerId, retry.credits, getBalance('xfer'), carry('xfer')], [first.ledgerId, first.credits, ...after]);
+  // ...but a charge that was given back is not a payment: the same key pays again, small and large
+  for (const bytes of [1024 * MB, 5 * MB]) {
+    const k2 = idem(), forget = () => db.prepare("UPDATE gateway_request SET status='failed', responseJson=NULL, spendLedgerId=NULL WHERE idempotencyKey=?").run(k2);
+    const total = () => decString(sub(getBalance('xfer'), carry('xfer'))), start = total();
+    const p1 = await call({ action: 'charge', bytes, idempotencyKey: k2, refId: 'r5' }), paid = total(); assert.notEqual(paid, start);
+    await call({ action: 'refund', ledgerId: p1.ledgerId }); assert.equal(total(), start); forget();
+    const p2 = await call({ action: 'charge', bytes, idempotencyKey: k2, refId: 'r5' }); assert.notEqual(p2.ledgerId, p1.ledgerId); assert.equal(total(), paid); forget();
+    const p3 = await call({ action: 'charge', bytes: bytes * 2, idempotencyKey: k2, refId: 'r5' }); assert.deepEqual([p3.ledgerId, p3.exactCents, total()], [p2.ledgerId, p2.exactCents, paid], 'the answer matches the charge on record');
+  }
   const cost = gatewayCostWindow('2020-01-01', null).find(r => r.service === 'transfer')!; assert.ok(cost.units > 1 && cost.unit === 'gb' && cost.rawCostCents! > 7);
   assert.throws(() => chargeTransfer({ userId: user(1), bytes: 1, credits: 9, exact: dec('8.9'), refId: 'z' }), InsufficientCreditsError); assert.throws(() => refundTransfer({ userId: 'someone-else', spendLedgerId: big.ledgerId }));
 }

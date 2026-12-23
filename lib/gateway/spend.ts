@@ -213,7 +213,7 @@ export interface ChargeTransferInput {
     credits: number;
     /** exactPrice 行：精确应扣额。credits 仍是向上取整的整分，作为余额闸。 */
     exact?: Dec;
-    /** 幂等键：同一个键已经扣过就返回原来那一笔。扣完、还没记下结果时进程退出，重试也不会再扣。 */
+    /** 幂等键：同一个键已经扣过、且没退过，就返回原来那一笔。扣完、还没记下结果时进程退出，重试也不会再扣；退过的要重新扣。 */
     idempotencyKey?: string;
     /** 云后端的 requestId，写进 meta，退款时用来核对「退的是哪一笔传输」。 */
     refId: string;
@@ -231,7 +231,9 @@ export function chargeTransfer(input: ChargeTransferInput): LedgerEntry {
     const entry = withTransaction((d) => {
         if (input.idempotencyKey) {
             const done = d
-                .prepare(`SELECT * FROM wallet_ledger WHERE userId = ? AND kind = 'service_spend' AND json_extract(meta, '$.idempotencyKey') = ? AND json_extract(meta, '$.service') = 'transfer'`)
+                .prepare(`SELECT * FROM wallet_ledger l WHERE userId = ? AND kind = 'service_spend' AND json_extract(meta, '$.idempotencyKey') = ? AND json_extract(meta, '$.service') = 'transfer'
+                    AND json_extract(meta, '$.reversed') IS NULL
+                    AND NOT EXISTS (SELECT 1 FROM wallet_ledger r WHERE json_extract(r.meta, '$.refundOf') = l.id)`)
                 .get(input.userId, input.idempotencyKey) as Parameters<typeof rowToEntry>[0] | undefined;
             if (done) return rowToEntry(done);
         }
