@@ -5,6 +5,7 @@ import { i18n, LOCALE_META, pickLocale, toBaseLocale, type Locale } from '@/i18n
 import type { getDictionary } from '@/get-dictionary';
 import { RELEASES } from '@/content/releases';
 import { REPO_URL } from '@/lib/structured-data';
+import { OPEN_SOURCE_CARDS } from '@/lib/features';
 import { getGithubStars } from '@/lib/github-stars';
 import { getLatestVersion } from '@/lib/latest-release';
 import { plural } from '@/lib/plural';
@@ -123,11 +124,11 @@ export async function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                             {dict.common.webWorkbench.download}
                             <ArrowRight aria-hidden size={16} className="rtl:-scale-x-100" />
                         </Link>
-                        <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="gx-btn gx-glass" data-shine>
+                        {OPEN_SOURCE_CARDS && <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="gx-btn gx-glass" data-shine>
                             <GithubMark />
                             {t.hero.star}
                             {stars !== null && stars > 0 && <span className="ide-btn-count">{stars.toLocaleString(LOCALE_META[lang].bcp47)}</span>}
-                        </a>
+                        </a>}
                     </div>
                     <div className="gx-sublinks" data-reveal>
                         {/* W35: the no-install web version, for locked-down work computers. Plain link: no engine prefetch on the home page. */}
@@ -302,7 +303,7 @@ export async function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
             </section>
 
             {/* ── 开源（深色舞台，玻璃仓库卡浮在光晕上） ── */}
-            <section className="gx-section gx-open">
+            {OPEN_SOURCE_CARDS && <section className="gx-section gx-open">
                 <div className="gx-open-glow" aria-hidden />
                 <div className="ide-wrap gx-open-grid">
                     <div data-reveal>
@@ -330,7 +331,7 @@ export async function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                         </span>
                     </a>
                 </div>
-            </section>
+            </section>}
 
             {/* ── 更新日志 ── */}
             <section className="gx-section gx-changelog">
@@ -368,7 +369,7 @@ export function IdeFinal({ lang, dict }: { lang: Locale; dict: Dict }) {
                     <h2 className="gx-final-title">{t.line1}<br /><em>{t.line2}</em></h2>
                     <div className="gx-ctas">
                         <Link href={`/${lang}/start`} className="gx-btn gx-btn-primary" data-shine>{dict.common.webWorkbench.download}<ArrowRight aria-hidden size={16} className="rtl:-scale-x-100" /></Link>
-                        <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="gx-btn gx-glass" data-shine><Star aria-hidden size={16} />{t.star}</a>
+                        {OPEN_SOURCE_CARDS && <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="gx-btn gx-glass" data-shine><Star aria-hidden size={16} />{t.star}</a>}
                     </div>
                 </div>
             </div>

@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /** Which parts of the website the brand offers (features in brand.json). */
-import { brand } from '@/lib/brand';
+import { brand, REPO_URL } from '@/lib/brand';
 
 /** Pages written for the default brand: its articles, videos, questions, release notes, product tour and price planner. */
 export const MARKETING = brand.features.marketingContent === 'default';
 export const DONATIONS = !!brand.features.donations;
-/** Star count, contributors and published accounts. */
-export const OPEN_SOURCE_CARDS = !!brand.features.openSourceCards;
+/** Star count, repository card, contributors and published accounts; they need the address of the repository. */
+export const OPEN_SOURCE_CARDS = !!(brand.features.openSourceCards && REPO_URL);
 
 const LEFT_OUT = [
   ...(MARKETING ? [] : ['/articles', '/videos', '/faq', '/updates', '/workspace', '/deployment']),

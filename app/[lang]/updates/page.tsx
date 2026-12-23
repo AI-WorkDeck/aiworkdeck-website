@@ -66,13 +66,13 @@ export default async function UpdatesPage({
                         <Download className="h-4 w-4" strokeWidth={2} />
                         {dict.common.nav.download}
                     </Link>
-                    <Link
+                    {REPO_URL && <Link
                         href={`${REPO_URL}/releases`}
                         target="_blank"
                         className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-neutral-gray-light bg-neutral-white px-4 text-sm font-medium text-pine transition-colors hover:border-king-gold-line hover:bg-white"
                     >
                         {t.releasesLink} ↗
-                    </Link>
+                    </Link>}
                 </div>
             </PageHero>
 
@@ -168,7 +168,7 @@ export default async function UpdatesPage({
                     )}
                 </div>
 
-                <p className="mt-6 text-xs text-neutral-gray-medium">
+                {REPO_URL && <p className="mt-6 text-xs text-neutral-gray-medium">
                     {t.releasesHint}{' '}
                     <Link
                         href={`${REPO_URL}/releases`}
@@ -177,7 +177,7 @@ export default async function UpdatesPage({
                     >
                         {t.releasesLink}
                     </Link>
-                </p>
+                </p>}
 
                 {/* 更新机制说明：版本号规则 + 四个机制块 */}
                 <div className="mt-14">

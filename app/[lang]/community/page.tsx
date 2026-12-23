@@ -91,10 +91,10 @@ export default async function CommunityPage({
                         <MessagesSquare className="h-4 w-4" strokeWidth={1.75} />
                         {t.chatroomCta}
                     </Link>
-                    <a href={`${REPO_URL}/discussions`} target="_blank" rel="noopener noreferrer"
+                    {REPO_URL && <a href={`${REPO_URL}/discussions`} target="_blank" rel="noopener noreferrer"
                         className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-neutral-gray-light bg-neutral-white px-4 text-[13.5px] font-medium text-pine transition-colors hover:border-king-gold-line hover:bg-white">
                         {t.githubCta}
-                    </a>
+                    </a>}
                 </div>
             </PageHero>
             <div className="container mx-auto px-4 md:px-8 max-w-5xl pt-10">

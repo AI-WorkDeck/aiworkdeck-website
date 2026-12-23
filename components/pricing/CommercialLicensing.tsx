@@ -135,7 +135,7 @@ export function CommercialLicensing({ p, leading }: {
             {/* 页脚小字。居中不走 <p> 的 mx-auto：用户浏览器里有扩展会覆盖 p 标签的
                 margin（dev-board#342，/membership 那次同一特征），父级 text-align +
                 inline-block 的居中不吃这一套，正常浏览器下渲染完全一致。 */}
-            <div className="mt-8 text-center">
+            {REPO_URL && <div className="mt-8 text-center">
                 <p className="inline-block max-w-4xl text-center text-xs leading-relaxed text-neutral-gray-medium">
                     {interpolate(p.footnote.text, {
                         license: (
@@ -160,7 +160,7 @@ export function CommercialLicensing({ p, leading }: {
                         ),
                     })}
                 </p>
-            </div>
+            </div>}
         </>
     );
 }

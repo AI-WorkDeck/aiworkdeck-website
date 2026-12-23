@@ -111,7 +111,7 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: Loca
                                 {step.body}
                             </p>
                         ))}
-                        <p><a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={answerLink}>{pricing.why.repoCta}<ArrowUpRight aria-hidden="true" className="h-4 w-4" /></a></p>
+                        {REPO_URL && <p><a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={answerLink}>{pricing.why.repoCta}<ArrowUpRight aria-hidden="true" className="h-4 w-4" /></a></p>}
                         {/* 赠额限时：活动没开或已过窗口时整块不渲染 */}
                         {grantLine && (
                             <div className="flex items-start gap-3 rounded-xl border border-king-forest/20 bg-king-mint-lightest/60 px-4 py-3">
@@ -180,7 +180,7 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: Loca
                 <p className="mt-4 max-w-3xl text-[13px] leading-relaxed text-ink-muted">{dict.communityFaq.scope}</p>
                 <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm">
                     <Link href={`/${lang}/legal/privacy`} className="inline-flex min-h-11 items-center text-king-forest underline underline-offset-4">{t.privacy}</Link>
-                    <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-king-forest underline underline-offset-4">{pricing.why.repoCta}<ArrowUpRight aria-hidden="true" className="h-4 w-4" /></a>
+                    {REPO_URL && <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-king-forest underline underline-offset-4">{pricing.why.repoCta}<ArrowUpRight aria-hidden="true" className="h-4 w-4" /></a>}
                 </div>
             </PageHero>
             <div className="container mx-auto max-w-5xl px-4 pt-4 md:px-8">

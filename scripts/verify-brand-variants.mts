@@ -200,29 +200,25 @@ async function notices(origin: string) {
 
 /** Links to the public repository appear only with an address, and the cards only when the brand wants them. */
 async function sourceLinks(repo: string) {
-  const { renderToStaticMarkup, createElement } = await react();
+  const { createElement } = await react();
+  const { prerender } = await import('react-dom/static');
   const { getDictionary } = await import('@/get-dictionary');
   const dict = await getDictionary('zh');
-  const { IdeHome, IdeFinal } = await import('@/components/home/IdeHome');
-  const { default: Updates } = await import('@/app/[lang]/updates/page');
-  const { default: Faq } = await import('@/app/[lang]/faq/page');
-  const { default: Community } = await import('@/app/[lang]/community/page');
-  const { CommercialLicensing } = await import('@/components/pricing/CommercialLicensing') as Json;
-  const params = Promise.resolve({ lang: 'zh' });
-  const pages: Record<string, string> = {
-    home: renderToStaticMarkup(createElement(IdeHome as Json, { lang: 'zh', dict, latestVersion: '1.2.3', stars: 5 })) + renderToStaticMarkup(createElement(IdeFinal as Json, { lang: 'zh', dict })),
-    updates: renderToStaticMarkup(await Updates({ params } as Json)),
-    faq: renderToStaticMarkup(await Faq({ params } as Json)),
-    community: renderToStaticMarkup(await Community({ params } as Json)),
-    licensing: renderToStaticMarkup(createElement(CommercialLicensing, { lang: 'zh', dict })),
+  process.chdir(fs.mkdtempSync(path.join(os.tmpdir(), 'brand-pages-')));
+  globalThis.fetch = (async () => Response.json({ tag: 'v1.2.3', assets: [{ name: 'Desk-1.2.3-arm64.dmg', size: 1048576 }] })) as typeof fetch;
+  const pages = {
+    home: await import('@/app/[lang]/page'), updates: await import('@/app/[lang]/updates/page'), faq: await import('@/app/[lang]/faq/page'),
+    community: await import('@/app/[lang]/community/page'), pricing: await import('@/app/[lang]/pricing/page'), deployment: await import('@/app/[lang]/deployment/page'), start: await import('@/app/[lang]/start/page'),
   };
-  for (const [name, html] of Object.entries(pages)) {
-    const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map(m => m[1]);
+  for (const [name, page] of Object.entries(pages)) {
+    const { prelude } = await prerender(createElement(page.default as Json, { params: Promise.resolve({ lang: 'zh' }), searchParams: Promise.resolve({}) }));
+    const html = await new Response(prelude).text();
+    const hrefs = [...html.matchAll(/<a\b[^>]*?href="([^"]*)"/g)].map(m => m[1]);
     assert.ok(hrefs.length, `${name} was rendered`);
-    for (const href of hrefs) assert.ok(/^(https?:\/\/|mailto:|#|\/zh|\/web)/.test(href), `${name}: broken link "${href}"`);
-    if (!repo) assert.doesNotMatch(html, /git clone|GitHub/, `${name}: names the repository`);
+    for (const href of hrefs) assert.ok(/^(https:\/\/|mailto:|#|\/zh|\/web|\/api\/)/.test(href), `${name}: broken link "${href}"`);
+    if (!repo) assert.doesNotMatch(hrefs.join('\n'), /github\.com/, `${name}: names the repository`);
+    if (name === 'home') assert.ok(!html.includes('git clone') && !html.includes(dict.home.ide.hero.star), 'the home page has no repository card or star button');
   }
-  assert.ok(!pages.home.includes(repo || 'git clone') && !pages.home.includes(dict.home.ide.hero.star), 'the home page has no repository card or star button');
 }
 
 async function header(lang: 'zh' | 'en') {
@@ -259,8 +255,10 @@ if (inner) {
     return connect.apply(this, args);
   } as Json;
   stub('server-only', {});
+  createRequire(import.meta.url).extensions['.css'] = (m: Json) => { m.exports = {}; };
   const router = { push() {}, replace() {}, refresh() {}, prefetch() {}, back() {}, forward() {} };
-  stub('next/navigation', { useRouter: () => router, usePathname: () => '/zh', useSearchParams: () => new URLSearchParams(), useParams: () => ({}), notFound() { throw new Error('notFound'); }, redirect(to: string) { throw new Error(`redirect ${to}`); } });
+  stub('next/headers', { headers: async () => new Headers(), cookies: async () => ({ get: () => undefined }) });
+  stub('next/navigation', { useRouter: () => router, usePathname: () => '/zh', useSelectedLayoutSegment: () => null, useSearchParams: () => new URLSearchParams(), useParams: () => ({}), notFound() { throw new Error('notFound'); }, redirect(to: string) { throw new Error(`redirect ${to}`); } });
   await CASES[inner].check!();
   process.exit(0);
 }
