@@ -195,6 +195,7 @@ console.log('  OK  Skill drafting');
   const store = await import('@/lib/web-ai/store');
   const { getExchangeRateInfo } = await import('@/lib/ai-config');
   const u = user(500), rate = getExchangeRateInfo().rate; let exact = dec(0);
+  (await import('@/lib/web-ai/consent')).giveConsent(u);
   for (let i = 0; i < 30; i++) {
     const requestId = randomUUID(), costUsd = Number((rnd() * 0.0009).toFixed(8));
     const input = { requestId, mode: 'chat', language: 'en', message: 'x', history: [], document: { id: 'd', name: 'd', version: 1, text: 'x' } } as unknown as Parameters<typeof store.reserveRequest>[1];
