@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { BrandLockup } from '@/components/layout/BrandLockup';
 import { Button } from '@/components/ui/button';
 import { pickLocale, toBaseLocale, type Locale } from '@/i18n-config';
 import type { getDictionary } from '@/get-dictionary';
@@ -101,7 +100,7 @@ export async function Footer({ lang, dict }: FooterProps) {
                     {/* Brand / Logo Section (Left) */}
                     <div className="lg:w-48 flex flex-col gap-4 shrink-0">
                         <Link href={`/${lang}`} className="flex min-h-11 items-center">
-                            <BrandLockup lang={lang} />
+                            <img src="/logo.png" alt="AI WorkDeck" className="h-7 w-auto" />
                         </Link>
                         <p className="text-neutral-gray-medium text-sm leading-relaxed">
                             {dict.common.productTagline}
