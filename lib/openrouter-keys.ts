@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import type Database from 'better-sqlite3';
 import { getDb } from './db';
+import { findUserById } from './users';
 
 /**
  * provisioned OpenRouter key 的存储与加密（PR-W2）。
@@ -82,4 +83,16 @@ export function getActiveKeyRow(userId: string): OrKeyRow | undefined {
 export function queueKeyReplacement(db: Database.Database, userId: string, at: string): void {
   db.prepare('INSERT OR IGNORE INTO openrouter_key_replacement (keyId, requestedAt) SELECT id, ? FROM openrouter_keys WHERE userId = ? AND disabledAt IS NULL').run(at, userId);
   db.prepare('UPDATE openrouter_keys SET disabledAt = ? WHERE userId = ? AND disabledAt IS NULL').run(at, userId);
+}
+
+/**
+ * 签发返回时账户已经注销：这把 Key 不能交出去，还要去远端停掉。与 Key 落库同一个事务里调用。
+ * 收尾可能早已做完，所以重新登记一次收尾（lib/account-closing.ts 每分钟续做，停掉为止）；账户行上的内容不变。
+ * 返回 true = 账户已注销。
+ */
+export function holdForClosedAccount(db: Database.Database, userId: string): boolean {
+  const user = findUserById(userId);
+  if (!user?.deletedAt) return false;
+  db.prepare('INSERT OR IGNORE INTO account_closing (userId, startedAt, username, displayName) VALUES (?, ?, ?, ?)').run(userId, user.deletedAt, user.username, user.displayName);
+  return true;
 }

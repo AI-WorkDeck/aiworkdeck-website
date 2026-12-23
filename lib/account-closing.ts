@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type Database from 'better-sqlite3';
 import { getDb, withTransaction } from './db';
-import { clearLeftoverRows, leftoverFiles, type ClosedAccount } from './account-leftovers';
+import { clearLeftoverRows, leftoverFiles, readDataList, type ClosedAccount } from './account-leftovers';
 import { cancelPendingCharges } from './payments/cancel-pending';
 import { deleteSessionsByUser } from './sessions';
 import { isContactInUse, saveClosedRows } from './users';
@@ -38,13 +38,8 @@ export function openClosing(db: Database.Database, input: { userId: string; star
 function unpriceSubmissions(name: string, userId: string): { total: number; unpriced: number } {
   const file = path.join(process.cwd(), 'data', name);
   return withTransaction(() => {
-    let list: { authorId?: string; priceCents?: number }[];
-    try {
-      list = JSON.parse(fs.readFileSync(file, 'utf-8'));
-    } catch {
-      return { total: 0, unpriced: 0 };
-    }
-    const mine = Array.isArray(list) ? list.filter(e => e?.authorId === userId) : [];
+    const list = readDataList<{ authorId?: string; priceCents?: number }>(name) ?? [];
+    const mine = list.filter(e => e?.authorId === userId);
     const paid = mine.filter(e => (e.priceCents ?? 0) > 0);
     for (const e of paid) delete e.priceCents;
     if (paid.length) {
@@ -55,13 +50,24 @@ function unpriceSubmissions(name: string, userId: string): { total: number; unpr
   });
 }
 
-/** 停掉还挂在原账户上的 AI Key：注销那一刻正好在签发的。停用成功才改挂占位编号、抹掉密文。 */
+/**
+ * 停掉还挂在原账户上的 AI Key：注销前后才签发的（之后才签发的，由 openrouter-keys.ts 的 holdForClosedAccount 重新登记收尾）。
+ * 远端确认停用后，才改挂占位编号、抹掉密文、结掉更换队列里的那一行。
+ */
 async function disableLateKeys(userId: string, tombstone: string): Promise<void> {
   const keys = getDb().prepare('SELECT id, orKeyHash FROM openrouter_keys WHERE userId = ?').all(userId) as { id: number; orKeyHash: string }[];
   for (const key of keys) {
     await disableRemoteKey(key.orKeyHash);
-    getDb().prepare('UPDATE openrouter_keys SET userId = ?, encKey = NULL, disabledAt = COALESCE(disabledAt, ?) WHERE id = ?').run(tombstone, new Date().toISOString(), key.id);
+    retireStoppedKey(getDb(), key.id, tombstone, new Date().toISOString());
   }
+}
+
+/** 只用于远端已确认停用的 Key。本地的 disabledAt 不算数：那只表示不再发给客户端。 */
+export function retireStoppedKey(db: Database.Database, keyId: number, tombstone: string, at: string): void {
+  db.transaction(() => {
+    db.prepare('UPDATE openrouter_keys SET userId = ?, encKey = NULL, disabledAt = COALESCE(disabledAt, ?) WHERE id = ?').run(tombstone, at, keyId);
+    db.prepare('UPDATE openrouter_key_replacement SET doneAt = COALESCE(doneAt, ?) WHERE keyId = ?').run(at, keyId);
+  })();
 }
 
 /** 远端停用一把 Key。404 = 远端已经没有，等同于已停用。 */
@@ -109,11 +115,9 @@ async function runSteps(userId: string, tombstone: string, authorLabel: string, 
 
   await step('rows', () => withTransaction(d => clearLeftoverRows(d, account)));
   await step('files', () => { result.purgedDrafts = leftoverFiles(account, true).find(c => c.place === 'failed-submissions.jsonl')?.rows ?? 0; });
-  await step('submissions', () => {
-    for (const f of ['skills.json', 'plugins.json']) {
-      const r = unpriceSubmissions(f, userId);
-      result.submissions = { total: result.submissions.total + r.total, unpriced: result.submissions.unpriced + r.unpriced };
-    }
+  for (const f of ['skills.json', 'plugins.json']) await step('submissions', () => {
+    const r = unpriceSubmissions(f, userId);
+    result.submissions = { total: result.submissions.total + r.total, unpriced: result.submissions.unpriced + r.unpriced };
   });
   await step('users', () => saveClosedRows());
   await step('sessions', () => deleteSessionsByUser(userId));
@@ -123,7 +127,11 @@ async function runSteps(userId: string, tombstone: string, authorLabel: string, 
     // 关不了的多半是已经付了或已过期：试一小时就算，之后付款到了会转人工
     if (await cancelPendingCharges(tombstone) > 0 && Date.now() - Date.parse(row.startedAt) < ORDER_RETRY_MS) throw Object.assign(new Error('orders'), { code: 'NOT_CANCELLED' });
   });
-  if (!failed.length) await step('finish', () => db.prepare('DELETE FROM account_closing WHERE userId = ?').run(userId));
+  if (!failed.length) await step('finish', () => {
+    // 等上一步的这段时间里又有 Key 落库，就留着这一行，下一轮去停
+    const { changes } = db.prepare('DELETE FROM account_closing WHERE userId = ? AND NOT EXISTS (SELECT 1 FROM openrouter_keys WHERE userId = account_closing.userId)').run(userId);
+    if (!changes && db.prepare('SELECT 1 FROM openrouter_keys WHERE userId = ?').get(userId)) throw Object.assign(new Error('late key'), { code: 'LATE_KEY' });
+  });
 
   if (failed.length) {
     result.done = false;

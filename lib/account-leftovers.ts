@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
@@ -122,11 +123,42 @@ export function clearLeftoverRows(db: Database.Database, account: ClosedAccount)
 
 const dataFile = (...parts: string[]) => path.join(process.cwd(), 'data', ...parts);
 
-function readJson(name: string): unknown {
+const isMissing = (e: unknown) => (e as { code?: string })?.code === 'ENOENT';
+/** 错误里只写文件名与错误类别：底层的解析错误会带文件内容。 */
+const unreadable = (name: string, code: string) => Object.assign(new Error(`data/${name} could not be read (${code})`), { code: `${name}:${code}` });
+
+/** 没有这个文件返回 null。其余读不到的情况都抛错：读不到不等于没有，不能当成已经清完。 */
+function readText(name: string): string | null {
   try {
-    return JSON.parse(fs.readFileSync(dataFile(name), 'utf-8'));
+    return fs.readFileSync(dataFile(name), 'utf-8');
+  } catch (e) {
+    if (isMissing(e)) return null;
+    throw unreadable(name, (e as { code?: string })?.code ?? 'READ_FAILED');
+  }
+}
+
+/** 内容看不懂、或不是预期的形状，同样抛错，文件原样留给人看。 */
+function readJson(name: string, shape: 'list' | 'map'): unknown {
+  const text = readText(name);
+  if (text === null) return null;
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
   } catch {
-    return null; // 没有这个文件，或内容看不懂：不由注销流程替它做判断
+    throw unreadable(name, 'BAD_CONTENT');
+  }
+  if (shape === 'list' ? !Array.isArray(value) : !value || typeof value !== 'object' || Array.isArray(value)) throw unreadable(name, 'BAD_CONTENT');
+  return value;
+}
+export const readDataList = <T>(name: string) => readJson(name, 'list') as T[] | null;
+
+function exists(file: string): boolean {
+  try {
+    fs.lstatSync(file);
+    return true;
+  } catch (e) {
+    if (isMissing(e)) return false;
+    throw e;
   }
 }
 
@@ -136,33 +168,41 @@ function writeFile(name: string, content: string) {
   fs.renameSync(`${file}.tmp`, file);
 }
 
-/** 按行处理 jsonl：返回 null 表示这一行不动，'drop' 表示删掉。看不懂的行原样保留。 */
-function editLines(name: string, apply: boolean, edit: (record: Record<string, unknown>) => Record<string, unknown> | 'drop' | null): number {
-  if (!fs.existsSync(dataFile(name))) return 0;
-  let changed = 0;
-  const lines = fs.readFileSync(dataFile(name), 'utf-8').split('\n').flatMap(line => {
+/**
+ * 按行处理 jsonl：返回 null 表示这一行不动，'drop' 表示删掉。看不懂的行原样保留；
+ * 里面写着这个账户的（mine 里任一个词），做完其余的行再抛错，留给人看。
+ */
+function editLines(name: string, apply: boolean, mine: string[], edit: (record: Record<string, unknown>) => Record<string, unknown> | 'drop' | null): number {
+  const text = readText(name);
+  if (text === null) return 0;
+  let changed = 0, stuck = false;
+  const lines = text.split('\n').flatMap(line => {
+    let record: Record<string, unknown>;
     try {
-      const next = edit(JSON.parse(line));
-      if (!next) return line;
-      changed += 1;
-      return next === 'drop' ? [] : JSON.stringify(next);
+      record = JSON.parse(line);
     } catch {
+      stuck ||= mine.some(m => line.includes(m));
       return line;
     }
+    const next = record && typeof record === 'object' ? edit(record) : null;
+    if (!next) return line;
+    changed += 1;
+    return next === 'drop' ? [] : JSON.stringify(next);
   });
   if (changed && apply) writeFile(name, lines.join('\n'));
+  if (stuck) throw unreadable(name, 'BAD_CONTENT');
   return changed;
 }
 
 function removeFile(file: string, apply: boolean): number {
-  if (!fs.existsSync(file)) return 0;
+  if (!exists(file)) return 0;
   if (apply) fs.rmSync(file, { recursive: true, force: true });
   return 1;
 }
 
 /** 测试购买的独立账本（lib/appstore-sandbox-subscription.ts），多数服务器上没有这个文件。 */
 function sandboxPurchases(id: string, apply: boolean): number {
-  if (!fs.existsSync(dataFile('appstore-sandbox.sqlite'))) return 0;
+  if (!exists(dataFile('appstore-sandbox.sqlite'))) return 0;
   const db = new Database(dataFile('appstore-sandbox.sqlite'), { readonly: !apply, timeout: 5000 });
   try {
     return db.transaction(() => ['receipt', 'subscription', 'retired_token', 'account'].reduce((n, t) => n + (apply
@@ -175,78 +215,100 @@ function sandboxPurchases(id: string, apply: boolean): number {
 
 type Authored = { authorId?: string; author?: string; id?: string; version?: string };
 
-function removeDraftFiles(id: string) {
-  const drafts = readJson('pack-drafts.json');
-  if (!Array.isArray(drafts)) return;
-  for (const d of drafts as Authored[]) {
-    if (d?.authorId === id && /^[a-z0-9-]+$/.test(d.id ?? '') && /^[\d.]+$/.test(d.version ?? '')) removeFile(dataFile('pack-submissions', d.id!, d.version!), true);
-  }
+/** 这个账户待删的草稿目录都先挪到这里。别的账户的文件不会进来，所以不占数据库锁也能整个删掉；没删完，下一轮照样找得到。 */
+const removedDraftsDir = (account: ClosedAccount) => dataFile('pack-submissions', '.closed', account.tombstone.replace(/[^a-z0-9]/g, '-'));
+
+/** 逐个文件做，一个出错不耽误别的，最后把第一个错误抛出去。 */
+function collecting() {
+  const errors: unknown[] = [];
+  return {
+    attempt: (run: () => void) => { try { run(); } catch (e) { errors.push(e); } },
+    finish: () => { if (errors.length) throw errors[0]; },
+  };
 }
 
-/** 数出或清掉 data/ 下的文件残留。作品与证书保留，只换署名。清理时持数据库锁，与各处正常写入互斥。 */
+/**
+ * 数出或清掉 data/ 下的文件残留。作品与证书保留，只换署名。清理时持数据库锁，与各处正常写入互斥。
+ * 有文件读不到或看不懂时，处理完其余的再抛错。
+ */
 export function leftoverFiles(account: ClosedAccount, apply: boolean): LeftoverCount[] {
-  // 大目录与独立账本不占数据库锁：先删草稿的文件，再在锁里改清单，中途断了重做一遍即可
-  if (apply) removeDraftFiles(account.id);
-  const out = apply ? withTransaction(() => runFiles(account, true)) : runFiles(account, false);
-  const purchases = sandboxPurchases(account.id, apply);
-  return purchases ? [...out, { place: 'appstore-sandbox.sqlite', action: 'delete', rows: purchases }] : out;
+  // 编号要拼进文件路径
+  if (!/^[A-Za-z0-9-]{1,64}$/.test(account.id)) throw new Error('invalid account id');
+  const out: LeftoverCount[] = [];
+  const { attempt, finish } = collecting();
+  attempt(() => { if (apply) withTransaction(() => runFiles(account, true, out)); else runFiles(account, false, out); });
+  // 大目录与独立账本不占数据库锁
+  attempt(() => { removeFile(removedDraftsDir(account), apply); });
+  attempt(() => {
+    const purchases = sandboxPurchases(account.id, apply);
+    if (purchases) out.push({ place: 'appstore-sandbox.sqlite', action: 'delete', rows: purchases });
+  });
+  finish();
+  return out;
 }
 
-function runFiles(account: ClosedAccount, apply: boolean): LeftoverCount[] {
+function runFiles(account: ClosedAccount, apply: boolean, out: LeftoverCount[]): void {
   const { id, username, authorLabel } = account;
-  // 编号要拼进文件路径
-  if (!/^[A-Za-z0-9-]{1,64}$/.test(id)) throw new Error('invalid account id');
-  const out: LeftoverCount[] = [];
   const add = (place: string, action: LeftoverAction, rows: number) => { if (rows > 0) out.push({ place, action, rows }); };
+  const { attempt, finish } = collecting();
 
-  const sections = readJson('profile-sections.json') as Record<string, unknown> | null;
-  if (sections && Object.hasOwn(sections, id)) {
+  attempt(() => {
+    const sections = readJson('profile-sections.json', 'map') as Record<string, unknown> | null;
+    if (!sections || !Object.hasOwn(sections, id)) return;
     delete sections[id];
     if (apply) writeFile('profile-sections.json', JSON.stringify(sections, null, 1));
     add('profile-sections.json', 'delete', 1);
-  }
-  add('profile-qr/', 'delete', removeFile(dataFile('profile-qr', `${id}.webp`), apply));
-  add('avatars/', 'delete', removeFile(dataFile('avatars', `${id}.webp`), apply));
+  });
+  for (const dir of ['profile-qr', 'avatars']) attempt(() => add(`${dir}/`, 'delete', removeFile(dataFile(dir, `${id}.webp`), apply)));
 
-  const quiz = readJson('quiz-results.json');
-  if (Array.isArray(quiz)) {
+  attempt(() => {
+    const quiz = readDataList<{ userId?: string }>('quiz-results.json') ?? [];
     const kept = quiz.filter(r => r?.userId !== id);
     if (kept.length < quiz.length && apply) writeFile('quiz-results.json', JSON.stringify(kept, null, 1));
     add('quiz-results.json', 'delete', quiz.length - kept.length);
-  }
+  });
 
-  const drafts = readJson('pack-drafts.json');
-  if (Array.isArray(drafts)) {
-    const mine = (drafts as Authored[]).filter(d => d?.authorId === id);
-    if (mine.length && apply) writeFile('pack-drafts.json', JSON.stringify(drafts.filter(d => d?.authorId !== id), null, 2));
+  attempt(() => {
+    const drafts = readDataList<Authored>('pack-drafts.json') ?? [];
+    const mine = drafts.filter(d => d?.authorId === id);
+    if (mine.length && apply) {
+      // 归属以锁里刚读到的清单为准，目录当场改名挪走：编号让出去以后，同一路径下的就是别人的文件了
+      for (const d of mine) {
+        if (!/^[a-z0-9-]+$/.test(d.id ?? '') || !/^[\d.]+$/.test(d.version ?? '')) continue;
+        const dir = dataFile('pack-submissions', d.id!, d.version!);
+        if (!exists(dir)) continue;
+        fs.mkdirSync(removedDraftsDir(account), { recursive: true });
+        fs.renameSync(dir, path.join(removedDraftsDir(account), crypto.randomBytes(6).toString('hex')));
+      }
+      writeFile('pack-drafts.json', JSON.stringify(drafts.filter(d => d?.authorId !== id), null, 2));
+    }
     add('pack-drafts.json', 'delete', mine.length);
-  }
+  });
 
-  for (const name of ['plugins.json', 'packs.json']) {
-    const list = readJson(name);
-    if (!Array.isArray(list)) continue;
-    const mine = (list as Authored[]).filter(p => p?.authorId === id && p.author !== authorLabel);
+  for (const name of ['plugins.json', 'packs.json']) attempt(() => {
+    const list = readDataList<Authored>(name) ?? [];
+    const mine = list.filter(p => p?.authorId === id && p.author !== authorLabel);
     for (const p of mine) p.author = authorLabel;
     if (mine.length && apply) writeFile(name, JSON.stringify(list, null, 2));
     add(name, 'unlink', mine.length);
-  }
+  });
 
   // 未通过校验的投稿留底，含投稿正文
-  add('failed-submissions.jsonl', 'delete', editLines('failed-submissions.jsonl', apply, r => r.userId === id ? 'drop' : null));
+  attempt(() => add('failed-submissions.jsonl', 'delete', editLines('failed-submissions.jsonl', apply, [id], r => r.userId === id ? 'drop' : null)));
 
   // 统计流水：保留次数，去掉账户编号与主页来源里的旧用户名
   const named = username ? `u-${username}` : null;
   for (const name of ['wx-phone.jsonl', 'start-refs.jsonl']) {
-    add(name, 'unlink', editLines(name, apply, r => {
+    attempt(() => add(name, 'unlink', editLines(name, apply, [id, ...(named ? [`"${named}"`] : [])], r => {
       const byId = r.userId === id, byRef = named !== null && r.ref === named;
       if (!byId && !byRef) return null;
       const next = { ...r };
       if (byId) delete next.userId;
       if (byRef) next.ref = 'u-deleted';
       return next;
-    }));
+    })));
   }
-  if (username) add('cert-scans.jsonl', 'unlink', editLines('cert-scans.jsonl', apply, r => r.username === username ? { ...r, username: 'deleted' } : null));
+  if (username) attempt(() => add('cert-scans.jsonl', 'unlink', editLines('cert-scans.jsonl', apply, [`"${username}"`], r => r.username === username ? { ...r, username: 'deleted' } : null)));
 
-  return out;
+  finish();
 }

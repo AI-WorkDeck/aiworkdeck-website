@@ -1,7 +1,7 @@
 import { tombstoneUserId } from './tombstone';
 import { getDb, withTransaction } from './db';
 import { canRetireUsernames } from './retired-usernames';
-import { disableRemoteKey, finishClosing, openClosing } from './account-closing';
+import { disableRemoteKey, finishClosing, openClosing, retireStoppedKey } from './account-closing';
 import { appstoreRenewalSnapshot } from './appstore-subscription';
 import { reclaimStaleInFlight } from './gateway/idempotency';
 import { getBalanceBreakdown, getRefundableCents, spendCredits } from './credits';
@@ -361,13 +361,11 @@ async function closeAccount(userId: string, lang: Locale): Promise<DeleteAccount
 
       // provisioned key：远端已作废，本地落状态并抹掉密文。
       // 行本身留着——orKeyHash 是「这把 key 确实被作废过」的唯一凭据。
-      db.prepare('UPDATE openrouter_key_replacement SET doneAt = COALESCE(doneAt, ?) WHERE keyId IN (SELECT id FROM openrouter_keys WHERE userId = ?)').run(now, userId);
-      // 只改上面确认停用过的；这中间新签发的留在原编号上，由收尾去停
+      // 只改远端确认停用过的：上面刚停的，和以前就停好的。这中间新签发的、或只在本地排队等更换的，留在原编号上由收尾去停
       const confirmed = new Set(activeKeys.map(k => k.id));
-      for (const k of db.prepare('SELECT id, disabledAt FROM openrouter_keys WHERE userId = ?').all(userId) as { id: number; disabledAt: string | null }[]) {
-        if (!k.disabledAt && !confirmed.has(k.id)) continue;
-        db.prepare('UPDATE openrouter_keys SET disabledAt = COALESCE(disabledAt, ?), encKey = NULL, userId = ? WHERE id = ?').run(now, tombstone, k.id);
-      }
+      const keys = db.prepare(`SELECT id, disabledAt IS NOT NULL AND NOT EXISTS (SELECT 1 FROM openrouter_key_replacement q WHERE q.keyId = k.id AND q.doneAt IS NULL) AS stopped
+        FROM openrouter_keys k WHERE userId = ?`).all(userId) as { id: number; stopped: number }[];
+      for (const k of keys) if (k.stopped || confirmed.has(k.id)) retireStoppedKey(db, k.id, tombstone, now);
 
       // 其余带账户编号的表。**必须一次全换**：任何一张漏掉的表都能把 userId 重新接回其余记录，
       // 半套墓碑等于没有墓碑。清单在 lib/account-leftovers.ts，补清脚本共用同一份。

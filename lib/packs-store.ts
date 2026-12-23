@@ -588,8 +588,12 @@ export async function finalizePack(
 
     const dir = submissionDir(draft.id, draft.version);
     const abort = (error: PackError, detail?: string) => {
-        fs.rmSync(dir, { recursive: true, force: true });
-        dropDraft(token);
+        discarding((discard) => withTransaction(() => {
+            // 校验期间草稿已被清掉（账户注销、过期后被接手），这个路径下就可能是别人的文件了
+            if (!readDrafts().some((d) => d.token === token)) return;
+            discard(dir);
+            dropDraft(token);
+        }));
         return { error, detail };
     };
 
