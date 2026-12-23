@@ -718,4 +718,41 @@ console.log('\n[6] RTDN Pub/Sub Webhook（鉴权 / testNotification / 自动结�
   ok('RTDN 鉴权 404 / testNotification / 自动结算幂等 / voidedpurchases 交叉核验与追回');
 }
 
+// ===========================================================================
+console.log('\n[7] 付款前改价：订单保持建单时的金额');
+// ===========================================================================
+{
+  const { GOOGLEPLAY_CATALOG } = await import('@/lib/payments/googleplay-catalog');
+  const table = GOOGLEPLAY_CATALOG[siteConfig.currency] as Record<string, number>;
+  const created = await (await POST(req({ action: 'create-recharge', accountId: accountB, channel: 'googleplay', productId: SKU_SMALL, amountCents: AMT_SMALL, idempotencyKey: 'k-gp-old-price' }))).json();
+  const token = 'tok-old-price';
+  mockPurchases.set(token, { orderId: 'GPA.7777-0000-0000-00001', purchaseState: 0, consumptionState: 0, acknowledgementState: 0, obfuscatedExternalAccountId: created.appAccountToken, regionCode: 'JP', purchaseTimeMillis: String(Date.now()), consumedCount: 0 });
+  const before = getBalance(accountB);
+  table[SKU_SMALL] = AMT_SMALL + 500;
+  try {
+    const confirm = () => POST(req({ action: 'confirm-googleplay', accountId: accountB, outTradeNo: created.outTradeNo, productId: SKU_SMALL, purchaseToken: token }));
+    const res = await confirm();
+    assert.strictEqual(res.status, 200);
+    assert.deepStrictEqual(await res.json(), { status: 'paid', paid: true, amountCents: AMT_SMALL });
+    assert.strictEqual(getBalance(accountB), before + AMT_SMALL, '得到的是订单上的额度');
+    assert.strictEqual((await confirm()).status, 200);
+    assert.strictEqual(getBalance(accountB), before + AMT_SMALL, '同一张单只入账一次');
+    // 新单只认新价
+    const stale = await POST(req({ action: 'create-recharge', accountId: accountB, channel: 'googleplay', productId: SKU_SMALL, amountCents: AMT_SMALL, idempotencyKey: 'k-gp-stale' }));
+    assert.strictEqual(stale.status, 400);
+  } finally {
+    table[SKU_SMALL] = AMT_SMALL;
+  }
+  // 建单时合法的商品号，后来哪怕规则收紧、档位下架，付了款也要能入账
+  const longId = 'credits.' + 'x'.repeat(80);
+  table[longId] = 700;
+  const long = await (await POST(req({ action: 'create-recharge', accountId: accountB, channel: 'googleplay', productId: longId, amountCents: 700, idempotencyKey: 'k-gp-long' }))).json();
+  delete table[longId];
+  mockPurchases.set('tok-long', { orderId: 'GPA.8888-0000-0000-00001', purchaseState: 0, consumptionState: 0, acknowledgementState: 0, obfuscatedExternalAccountId: long.appAccountToken, regionCode: 'JP', purchaseTimeMillis: String(Date.now()), consumedCount: 0 });
+  const longPaid = await POST(req({ action: 'confirm-googleplay', accountId: accountB, outTradeNo: long.outTradeNo, productId: longId, purchaseToken: 'tok-long' }));
+  assert.strictEqual(longPaid.status, 200, '能建单的商品号一定能确认');
+  assert.strictEqual(getBalance(accountB), before + AMT_SMALL + 700);
+  ok('改价前的单照原金额入账一次；改价后按旧价建单被拒');
+}
+
 console.log(`\nGoogle Play Billing 验证全绿 (${siteConfig.id})：${passed} 项`);

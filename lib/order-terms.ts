@@ -1,0 +1,64 @@
+// SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/**
+ * What an order sold, written down when it is made. The price list decides about new orders only: settlement, renewal
+ * and recovery read this record, so a customer who pays gets what was ordered, whatever has changed since. Amount,
+ * currency, channel and SKU are columns of the order itself.
+ */
+import type { Order, OrderKind } from './orders';
+import { getProProduct, isProSku, isProTestSku, isLegacyProSku } from './pro-products';
+import { parsePluginSubSku } from './plugin-subscriptions';
+import { getSkill } from './skills-store';
+import { getPlugin } from './plugins-store';
+import { SUBSCRIPTION_LIMITS } from './saas-pricing';
+import { SITE_ID, type SiteId } from './site-config';
+
+/** The brand whose orders this server settles. */
+export const ORDER_BRAND = 'aiworkdeck';
+/** The author's share of a paid skill or plugin, in percent. */
+export const AUTHOR_PERCENT = 70;
+
+export interface OrderTerms {
+  brand: string;
+  site: SiteId;
+  product: 'pro' | 'plugin-pass' | 'top-up' | 'skill' | 'plugin' | 'feature' | 'support' | 'unknown';
+  /** Pro and plugin passes */
+  plan?: string;
+  days?: number;
+  pluginId?: string;
+  /** Pro: the credits of one period, in minor units */
+  credits?: { monthlyCents: number; weeklyCents: number };
+  /** Skills and plugins */
+  authorId?: string;
+  authorPercent?: number;
+  /** The product in the app shop */
+  shopProductId?: string;
+}
+
+/** The terms of an order made now, from today's price list. */
+export function currentTerms({ kind, skuId, shopProductId }: { kind: OrderKind; skuId?: string | null; shopProductId?: string }): OrderTerms {
+  const base = { brand: ORDER_BRAND, site: SITE_ID, ...(shopProductId ? { shopProductId } : {}) };
+  if (kind === 'support') return { ...base, product: 'support' };
+  if (kind === 'recharge') return { ...base, product: 'top-up' };
+  if ((kind === 'subscription' && (isProSku(skuId) || isProTestSku(skuId))) || (kind === 'purchase' && isLegacyProSku(skuId))) {
+    const product = getProProduct(skuId)!;
+    const { monthlyCents, weeklyCents } = SUBSCRIPTION_LIMITS;
+    return { ...base, product: 'pro', plan: product.plan, days: product.days, credits: { monthlyCents, weeklyCents } };
+  }
+  const pass = kind === 'subscription' ? parsePluginSubSku(skuId) : null;
+  if (pass) return { ...base, product: 'plugin-pass', pluginId: pass.pluginId, plan: pass.period, days: pass.days };
+  const [type, id] = kind === 'purchase' && skuId ? [skuId.split(':', 1)[0], skuId.slice(skuId.indexOf(':') + 1)] : [];
+  if (type === 'skill' || type === 'plugin') {
+    const authorId = (type === 'skill' ? getSkill(id!) : getPlugin(id!))?.authorId;
+    return { ...base, product: type, ...(authorId ? { authorId } : {}), authorPercent: AUTHOR_PERCENT };
+  }
+  return { ...base, product: type === 'feature' ? 'feature' : 'unknown' };
+}
+
+/** Orders from before this record are AI WorkDeck's, sold on the site whose database holds them. */
+export function termsOf(order: Order): OrderTerms {
+  return order.terms ?? currentTerms({ kind: order.kind, skuId: order.skuId });
+}
+
+/** false: another brand or site sold it, for example when a database was copied. It is reported and never given out here. */
+export const soldHere = ({ brand, site }: Pick<OrderTerms, 'brand' | 'site'>): boolean => brand === ORDER_BRAND && site === SITE_ID;
