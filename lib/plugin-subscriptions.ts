@@ -5,7 +5,7 @@ import { getDb } from './db';
 import { termsOf } from './order-terms';
 import type { Order } from './orders';
 import { addDays } from './pro-products';
-import { siteConfig } from './site-config';
+import { siteConfig, siteDomain } from './site-config';
 import { findUserById } from './users';
 
 /**
@@ -226,7 +226,7 @@ export async function issuePluginAssertion(
   const exp = nowSec + ASSERTION_TTL_SECONDS;
   const payload = {
     v: 1,
-    iss: siteConfig.id === 'cn' ? 'aiworkdeck.com' : 'workdeck.ai',
+    iss: siteDomain(siteConfig.id),
     sub,
     displayName,
     pluginId,

@@ -37,7 +37,7 @@ interface StartFlowProps {
     lang: Locale;
     dict: any;
     release: ReleaseInfo | null;
-    releasesPageUrl: string;
+    releasesPageUrl?: string;
 }
 
 /** 「已装好」是用户自述，本地记一笔，免得刷新后又被拽回第一步 */
@@ -286,7 +286,7 @@ function DownloadStep({
     lang: Locale;
     t: any;
     release: ReleaseInfo | null;
-    releasesPageUrl: string;
+    releasesPageUrl?: string;
     installed: boolean;
     onMarkInstalled: (v: boolean) => void;
     onDownload: (target: string) => void;
@@ -370,7 +370,7 @@ function DownloadStep({
                         );
                     })}
                 </div>
-            ) : (
+            ) : releasesPageUrl && (
                 <a href={releasesPageUrl} target="_blank" rel="noopener noreferrer">
                     <Button variant="default" size="lg" className="gap-2 bg-king-forest font-bold text-white hover:bg-king-forest-darker">
                         <Download className="h-4 w-4" strokeWidth={2} />
@@ -387,14 +387,14 @@ function DownloadStep({
                         platform: release.mac ? t.win : t.mac,
                         version: release.version,
                     })}{' '}
-                    <a
+                    {releasesPageUrl && <a
                         href={releasesPageUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-medium text-king-forest hover:underline"
                     >
                         {t.allReleases}
-                    </a>
+                    </a>}
                 </p>
             )}
 

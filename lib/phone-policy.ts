@@ -3,7 +3,7 @@
  *
  * 口径是维护者定的**硬期限，不搞长期并行**：
  * - 期限前：密码登录仍开，但登录后 `phone` 为空要强制绑定，绑完才能继续用。
- * - 期限后：未绑定的账号一律拒绝登录，文案指向 hi@aiworkdeck.com。
+ * - 期限后：未绑定的账号一律拒绝登录，文案指向 SUPPORT_EMAIL。
  *
  * 期限是配置项不是硬编码：要延期改环境变量即可，不用发版。
  * 与桌面仓的 `auth.phone-binding-deadline` 同默认值，两边别漂。
@@ -19,7 +19,7 @@ import { SITE_ID } from './site-config';
 export const DEFAULT_BINDING_DEADLINE = '2026-09-30';
 
 /** 人工通道。被锁在门外的用户只能看到这一个出口，改之前先确认有人值守。 */
-export const SUPPORT_EMAIL = 'hi@aiworkdeck.com';
+export { SUPPORT_EMAIL } from './brand';
 
 /** 本站是否以手机号为账号本体。只有大陆站是。 */
 export function phoneIsAccount(): boolean {

@@ -211,11 +211,28 @@ export const siteConfig: SiteConfig = {
 };
 
 /** Public same-site mutation origins; aliases share the existing Web AI CSRF policy. */
-export const siteOrigins: readonly string[] = ORIGIN_OVERRIDE ? [ORIGIN_OVERRIDE] : [
-  siteConfig.origin,
-  ...(brandSite(SITE_ID)?.web.aliases ?? []),
-  ...(brandSite(SITE_ID)?.web.altHosts ?? []).flatMap(h => [h.origin, ...(h.aliases ?? [])]),
-];
+export const siteOrigins: readonly string[] = ORIGIN_OVERRIDE ? [ORIGIN_OVERRIDE] : brandOrigins(SITE_ID);
+
+/** Every origin the brand gives a site: its own, the aliases and the further domains. */
+export function brandOrigins(id: SiteId): string[] {
+  const web = brandSite(id)?.web;
+  return web ? [web.origin, ...(web.aliases ?? []), ...(web.altHosts ?? []).flatMap(h => [h.origin, ...(h.aliases ?? [])])] : [];
+}
+
+/** Origin of a site for links in mails that go out from either site; the brand's only site when it has just one. */
+export function mailLinkOrigin(id: SiteId): string {
+  return (ALL[id] ?? OWN)!.origin;
+}
+
+/** A site's bare domain, without www; the only site's when the brand has just one. */
+export function siteDomain(id: SiteId): string {
+  return hostOf(mailLinkOrigin(id)).replace(/^www\./, '');
+}
+
+/** The site that carries the installers, videos and app packages, and the CDN in front of them. */
+const DOWNLOAD_SITE = [brandSite('cn'), brandSite('intl')].find(s => s?.hosts.downloads) ?? brandSite(SITE_ID)!;
+export const DOWNLOADS_META_ORIGIN = DOWNLOAD_SITE.web.origin;
+export const DOWNLOADS_ORIGIN = DOWNLOAD_SITE.hosts.downloads ?? DOWNLOAD_SITE.web.origin;
 
 export function siteConfigOf(id: SiteId): SiteConfig {
   const site = id === SITE_ID ? siteConfig : ALL[id];

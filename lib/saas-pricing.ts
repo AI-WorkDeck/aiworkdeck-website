@@ -9,6 +9,7 @@
  * 不在本页首屏渲染。
  */
 import { siteConfig } from './site-config';
+import { REPO_URL } from './brand';
 
 export const PRO_INTRO_MONTHS = 3 as const;
 
@@ -65,8 +66,7 @@ export const SITE_SAAS_PRICING: { proIntroMonthly: string; proMonthly: string } 
 export const SITE_PRO_PRICE_MINOR: { proIntroMonthly: number; proMonthly: number } = IS_USD_SITE ? SAAS_PRICE_CENTS_USD : SAAS_PRICE_FEN;
 
 /** 商业授权说明 */
-export const COMMERCIAL_LICENSE_URL =
-    'https://github.com/AI-WorkDeck/aiworkdeck/blob/master/legal/COMMERCIAL-LICENSE.md';
+export const COMMERCIAL_LICENSE_URL = `${REPO_URL}/blob/master/legal/COMMERCIAL-LICENSE.md`;
 
 /** Pro retail-value allowance; snapshotted per paid period, never wallet cash. Amounts are in the site currency's cents. */
 export const SUBSCRIPTION_LIMITS_CNY = { monthlyCents: 74500, weeklyCents: 20000, cloudStorageBytes: 3 * 1024 ** 3, relayBytes: 200 * 1024 ** 2 } as const;

@@ -14,7 +14,7 @@ import { getProIntroQuote, isProSku, validateProPurchase } from '@/lib/pro-produ
 import { isPluginSubSku, validatePluginSubPurchase } from '@/lib/plugin-subscriptions';
 import { checkProPurchaseGate, normalizeLegacyProSku } from '@/lib/pro-purchase-flag';
 import { getPaymentAdapter, settleFromChannel } from '@/lib/payments';
-import { siteConfig } from '@/lib/site-config';
+import { siteConfig, brandOrigins } from '@/lib/site-config';
 import { getDb } from '@/lib/db';
 import { toBaseLocale } from '@/i18n-config';
 import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
@@ -222,7 +222,7 @@ export async function POST(request: NextRequest) {
     // Pro / 插件周期通行证同理：付完要回到建单时的账户页，才能确认订单、看到权益。
     if ((kind === 'support' || kind === 'subscription') && adapter.id === 'stripe') {
       const host = request.headers.get('host')?.toLowerCase();
-      if (host && ['workdeck.ai', 'www.workdeck.ai', 'aiworkdeck.us', 'www.aiworkdeck.us'].includes(host)) {
+      if (host && brandOrigins('intl').includes(`https://${host}`)) {
         baseUrl = `https://${host}`;
       }
     }

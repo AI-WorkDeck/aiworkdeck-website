@@ -5,6 +5,7 @@ import { listSkills, type SkillEntry } from './skills-store';
 import { listPlugins, type PluginEntry } from './plugins-store';
 import { isPrivatePlugin } from './private-plugins';
 import { mapPublicUsersByIds, type PublicUser } from './users';
+import { REPO_URL } from '@/lib/brand';
 
 export interface CodeContributor {
   login: string;
@@ -50,8 +51,9 @@ let codeCache = { data: CODE_CONTRIBUTOR_SNAPSHOT, at: 0, ttl: 0 };
 let codeRefresh: Promise<void> | null = null;
 
 async function refreshCodeContributors(): Promise<void> {
+  if (!REPO_URL) return;
   try {
-    const response = await fetch('https://api.github.com/repos/AI-WorkDeck/aiworkdeck/contributors?per_page=100', {
+    const response = await fetch(`${REPO_URL.replace('https://github.com/', 'https://api.github.com/repos/')}/contributors?per_page=100`, {
       headers: { Accept: 'application/vnd.github+json' },
       cache: 'no-store',
       signal: AbortSignal.timeout(5000),

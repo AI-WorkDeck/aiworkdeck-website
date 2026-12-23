@@ -171,7 +171,7 @@ export default async function UpdatesPage({
                 <p className="mt-6 text-xs text-neutral-gray-medium">
                     {t.releasesHint}{' '}
                     <Link
-                        href="https://github.com/AI-WorkDeck/aiworkdeck/releases"
+                        href={`${REPO_URL}/releases`}
                         target="_blank"
                         className="font-semibold text-king-forest hover:underline"
                     >

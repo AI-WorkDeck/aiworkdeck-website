@@ -1,3 +1,5 @@
+import { mailLinkOrigin } from '@/lib/site-config';
+
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -79,5 +81,5 @@ python3 -m http.server 8000
 # Do not paste credentials into source or an Agent prompt.
 node scripts/plugin-dev.mjs install --endpoint http://127.0.0.1:PORT --project-id PROJECT_ID --folder-id FOLDER_ID
 # Explicit marketplace submission only; provide AWD_PLUGIN_TOKEN locally.
-node scripts/plugin-dev.mjs submit . --endpoint https://www.aiworkdeck.com/api/plugins --price-cents 0
-node scripts/plugin-dev.mjs submissions --endpoint https://www.aiworkdeck.com/api/plugins`;
+node scripts/plugin-dev.mjs submit . --endpoint ${mailLinkOrigin('cn')}/api/plugins --price-cents 0
+node scripts/plugin-dev.mjs submissions --endpoint ${mailLinkOrigin('cn')}/api/plugins`;

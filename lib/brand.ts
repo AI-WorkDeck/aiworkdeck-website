@@ -19,7 +19,7 @@ export interface BrandSite {
     /** Further domains served by the same process, each with its own contact address. */
     altHosts?: { origin: string; aliases?: string[]; contactEmail?: string }[];
   };
-  hosts: { cloudBackend: string };
+  hosts: { cloudBackend: string; downloads?: string; feedbackIngest?: string };
   filing: { icp?: string; publicSecurity?: string };
   legal: { forum: ZhEn; governingLaw: ZhEn; termsEffective: string; privacyEffective: string };
 }
@@ -28,8 +28,11 @@ export interface Brand {
   id: string;
   isDefault: boolean;
   name: { full: string; short: string; ascii: string };
+  /** The product name in the languages where it differs from name.full; by URL code. */
+  names: Record<string, string | undefined>;
   company: {
     legalName: ZhEn;
+    shortName: ZhEn;
     registrationNo: string;
     registrationLabel: ZhEn;
     registeredAddress: ZhEn;
@@ -39,6 +42,29 @@ export interface Brand {
   };
   contact: { supportEmail: string };
   sites: { default: 'cn' | 'intl'; cn?: BrandSite; intl?: BrandSite };
+  ids: {
+    desktop: { artifactBaseName: string };
+    android?: { applicationIdIntl?: string; applicationIdCn?: string };
+    miniprogram?: { appId?: string };
+  };
+  sms?: { signName?: string; templateCode?: string };
+  source?: { url: string };
+  links?: Record<string, string | undefined>;
+  releasesRepo?: string;
+  /** URL codes of the languages the brand offers. */
+  locales: string[];
 }
 
 export const brand = generated as unknown as Brand;
+
+/** Where users write for help, on every site. */
+export const SUPPORT_EMAIL = brand.contact.supportEmail;
+
+/** The public source repository; empty when the brand names none, and then nothing links to it. */
+export const REPO_URL = brand.source?.url ?? '';
+
+/** owner/name of the GitHub repository whose releases carry the installers; undefined when there is none. */
+export const RELEASES_REPO: string | undefined = brand.releasesRepo;
+
+/** The product name in a language. */
+export const brandName = (lang: string): string => brand.names[lang] ?? brand.name.full;

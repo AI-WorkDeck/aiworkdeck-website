@@ -1,0 +1,36 @@
+// SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/**
+ * Texts name the brand with tokens ([[brand]], [[company]], [[web.cn]], ... see brand/README.md in the main repo).
+ * They are replaced here, once, before a text reaches a page or a mail; never in text a user typed.
+ */
+import { SITE_ID } from '@/lib/site-config';
+import generated from './brand-tokens.generated.json';
+
+type Values = Record<string, string>;
+const { common, own } = (generated as unknown as Record<string, { common: Values; own: Record<string, Values> }>)[SITE_ID];
+
+const TOKEN = /\[\[([a-z]+(?:\.[a-z]+)?(?::[a-z]+)?)\]\]/g;
+
+/** The value of one token. An inflected form falls back to the plain name in a language the brand does not offer. */
+function tokenValue(key: string, lang: string): string {
+  const table = { ...common, ...(own[lang] ?? own.en) };
+  const value = table[key] ?? table[key.split(':')[0]];
+  if (value === undefined) throw new Error(`Unknown brand token [[${key}]]`);
+  return value;
+}
+
+export function brandText(text: string, lang: string): string {
+  return text.includes('[[') ? text.replace(TOKEN, (_, key: string) => tokenValue(key, lang)) : text;
+}
+
+/** The same for every string in nested objects and arrays. In a map by language ({ zh, en, ... }) each entry uses its own. */
+export function brandTexts<T>(value: T, lang: string): T {
+  if (typeof value === 'string') return brandText(value, lang) as T;
+  if (Array.isArray(value)) return value.map(v => brandTexts(v, lang)) as T;
+  if (value !== null && typeof value === 'object') {
+    const languages = 'zh' in value && 'en' in value ? own : {};
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, brandTexts(v, k in languages ? k : lang)])) as T;
+  }
+  return value;
+}
