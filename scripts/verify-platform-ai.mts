@@ -80,22 +80,59 @@ await check('MiniMax missing supplier output limit uses verified application cap
 await check('decimal price tier boundaries and cache discount',()=>{assert.equal(usageCostCny(model,{prompt_tokens:32000,completion_tokens:0},false),0.032);assert.equal(usageCostCny(model,{prompt_tokens:32001,completion_tokens:0},false),0.096003);assert.equal(usageCostCny(model,{prompt_tokens:100,completion_tokens:10,prompt_tokens_details:{cached_tokens:50}},false),0.000075);assert.throws(()=>usageCostCny(model,{prompt_tokens:100,completion_tokens:10,prompt_tokens_details:{cached_tokens:101}},false));});
 // Prices as the live Bailian catalogue returned them on 2026-12-23, including the rows that must not price a normal call.
 const qwen4Raw={...rawModel,model:'qwen4-max',name:'Qwen4-Max',prices:[{range_name:'Default',prices:[price('input_token',10),price('output_token',30),price('input_token_cache',0.5),price('input_token_batch',5),price('output_token_batch',15),price('input_token_cache_creation_5m',12.5),price('input_token_cache_creation_1h',20),price('input_token_cache_read',0.5)]}]};
-await check('qwen4-max is a menu choice only: priced from the catalogue, never the default, thinking off unless asked',async()=>{
-  const savedFetch=globalThis.fetch,ids=['qwen4-max','qwen3.8-max'];
-  for(const f of ['authorized.json','available.json'])fs.writeFileSync(f,JSON.stringify({workspaceId:'ws-test',models:ids}));
-  // The supplier lists qwen4-max first; no default may follow catalogue order.
-  globalThis.fetch=async()=>Response.json({success:true,output:{total:2,models:[qwen4Raw,{...rawModel,name:'Qwen3.8-Max'}]}});clearCatalogCache();
-  const {GET:modelsRoute}=await import('@/app/api/account/ai/v1/models/route');
-  const u=user(),body=await (await modelsRoute(callRequest(issueRuntimeToken(u.id,accountRequest(u)),{}))).json();
-  assert.equal(body.defaultModel,'qwen3.8-max');
+const q4Snapshot=(ids:string[])=>{for(const f of ['authorized.json','available.json'])fs.writeFileSync(f,JSON.stringify({workspaceId:'ws-test',models:ids}));};
+/** The supplier lists qwen4-max first, so a default that follows catalogue order would pick it. */
+async function withQwen4(ids:string[],fn:()=>Promise<void>,reply?:(body:any)=>Response) {
+  const savedFetch=globalThis.fetch,all=[qwen4Raw,{...rawModel,name:'Qwen3.8-Max'},{...rawModel,model:'glm-5.3',name:'GLM-5.3'}];
+  q4Snapshot(ids);clearCatalogCache();
+  globalThis.fetch=async(resource,init)=>String(resource).includes('/api/v1/models')?Response.json({success:true,output:{total:all.length,models:all}}):reply!(JSON.parse(String(init?.body)));
+  try{await fn();}finally{q4Snapshot([model.id]);globalThis.fetch=savedFetch;clearCatalogCache();}
+}
+const modelsFor=async(u:ReturnType<typeof user>)=>{const {GET}=await import('@/app/api/account/ai/v1/models/route');return GET(callRequest(issueRuntimeToken(u.id,accountRequest(u)),{}));};
+await check('qwen4-max is listed with its price and hint, thinking off unless asked',()=>withQwen4(['qwen4-max','qwen3.8-max'],async()=>{
+  const body=await (await modelsFor(user())).json();
   assert.deepEqual(body.models.map((m:any)=>[m.id,m.name,m.note]),[['qwen4-max','Qwen4-Max','long_files'],['qwen3.8-max','Qwen3.8-Max',undefined]]);
-  const {defaultAiModel}=await import('@/lib/ai-models');assert.equal((await defaultAiModel()).id,'qwen3.8-max');
-  const q4=parseBailianModel(qwen4Raw)!,q38=model,ask=(m:typeof q4,extra={})=>validateChat({model:m.id,messages:[{role:'user',content:'x'}],...extra},m).body;
-  assert.equal(ask(q4).enable_thinking,false);assert.equal(ask(q38).enable_thinking,false);assert.equal(ask(q4,{enable_thinking:true}).enable_thinking,true);
-  // 100k prompt tokens of which 60k are cache hits, 1k output: 0.4 + 0.03 + 0.03
-  assert.equal(usageCostCny(q4,{prompt_tokens:100000,completion_tokens:1000,prompt_tokens_details:{cached_tokens:60000}},false),0.46);
-  fs.writeFileSync('authorized.json',JSON.stringify({workspaceId:'ws-test',models:[model.id]}));fs.writeFileSync('available.json',JSON.stringify({workspaceId:'ws-test',models:[model.id]}));
-  globalThis.fetch=savedFetch;clearCatalogCache();
+  const q4=parseBailianModel(qwen4Raw)!,ask=(m:typeof q4,extra={})=>validateChat({model:m.id,messages:[{role:'user',content:'x'}],...extra},m).body;
+  assert.equal(ask(q4).enable_thinking,false);assert.equal(ask(model).enable_thinking,false);assert.equal(ask(q4,{enable_thinking:true}).enable_thinking,true);
+}));
+await check('no mainland default is ever qwen4-max: normal, qwen3.8-max gone, qwen4-max alone',async()=>{
+  const {defaultAiModel}=await import('@/lib/ai-models');
+  const defaults=async(u=user())=>[(await (await modelsFor(u)).json()).defaultModel,(await (await keyRoute(accountRequest(u))).json()).defaultModel,(await defaultAiModel()).id];
+  await withQwen4(['qwen4-max','qwen3.8-max','glm-5.3'],async()=>{
+    assert.deepEqual(await defaults(),['qwen3.8-max','qwen3.8-max','qwen3.8-max']);
+  });
+  await withQwen4(['qwen4-max','glm-5.3'],async()=>assert.deepEqual(await defaults(),['glm-5.3','glm-5.3','glm-5.3']));
+  await withQwen4(['qwen4-max'],async()=>{
+    const u=user();assert.equal((await modelsFor(u)).status,503);assert.equal((await keyRoute(accountRequest(u))).status,503);await assert.rejects(defaultAiModel(),/catalog_unavailable/);
+  });
+});
+await check('a qwen4-max chat is charged cost x 1.2 through the route, cache hits at their own price, fraction carried',async()=>{
+  fs.writeFileSync('data/ai-config.json',JSON.stringify({exchangeRateMode:'manual',exchangeRate:10,marginMultiplier:1.2}));
+  const usage={prompt_tokens:100000,completion_tokens:1000,prompt_tokens_details:{cached_tokens:60000}};
+  try{await withQwen4(['qwen4-max','qwen3.8-max'],async()=>{
+    const u=user(),tok=issueRuntimeToken(u.id,accountRequest(u)),before=getBalance(u.id);
+    for(const [stream,charged,carry] of [[false,55,'0.2'],[true,55,'0.4']] as const){
+      const id=randomUUID(),response=await chat(callRequest(tok,{model:'qwen4-max',messages:[{role:'user',content:'x'.repeat(100000)}],max_tokens:1000,stream},id));
+      assert.equal(response.status,200);assert.ok((await response.text()).includes('OK'));
+      const row=requestRow(u.id,id)!;assert.equal(row.state,'settled');assert.equal(row.model,'qwen4-max');assert.deepEqual(JSON.parse(row.usageJson!),usage);
+      assert.equal(row.costCny,0.46);assert.equal(row.chargeExact,'55.2');assert.equal(row.chargedCents,charged);
+      assert.equal((getDb().prepare("SELECT carryCents c FROM ai_charge_carry WHERE userId=? AND payer='wallet'").get(u.id) as any).c,carry);
+    }
+    assert.equal(getBalance(u.id),before-110);
+  },body=>body.stream?new Response(`data: {"choices":[{"delta":{"content":"OK"}}]}\n\ndata: ${JSON.stringify({choices:[],usage})}\n\ndata: [DONE]\n\n`):Response.json({choices:[{message:{role:'assistant',content:'OK'}}],usage}));}
+  finally{fs.writeFileSync('data/ai-config.json',JSON.stringify({exchangeRateMode:'manual',exchangeRate:10,marginMultiplier:1}));}
+});
+await check('taking qwen4-max out of the available snapshot hides it and refuses new calls at once, cached catalogue included',async()=>{
+  let calls=0;
+  await withQwen4(['qwen4-max','qwen3.8-max'],async()=>{
+    const u=user(),tok=issueRuntimeToken(u.id,accountRequest(u)),ask=(id=randomUUID())=>chat(callRequest(tok,{model:'qwen4-max',messages:[{role:'user',content:'Hi'}],max_tokens:10},id));
+    assert.equal((await ask()).status,200);assert.equal(calls,1);
+    fs.writeFileSync('available.json',JSON.stringify({workspaceId:'ws-test',models:['qwen3.8-max']}));
+    assert.deepEqual((await (await modelsFor(u)).json()).models.map((m:any)=>m.id),['qwen3.8-max']);
+    const before=getBalance(u.id),id=randomUUID(),refused=await ask(id);
+    assert.equal(refused.status,404);assert.equal((await refused.json()).error.code,'model_unavailable');
+    assert.equal(calls,1);assert.equal(requestRow(u.id,id),undefined);assert.equal(getBalance(u.id),before);
+  },()=>{calls++;return Response.json({choices:[{message:{role:'assistant',content:'OK'}}],usage:{prompt_tokens:10,completion_tokens:1}});});
 });
 await check('explicit cache cannot enter through either marker and a cache write is never billed as plain input',()=>{
   for(const mark of [{cache_control:{type:'ephemeral'}},{prompt_cache_breakpoint:{mode:'explicit'}}]){

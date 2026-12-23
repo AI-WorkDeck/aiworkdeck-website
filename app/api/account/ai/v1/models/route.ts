@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { resolveRuntimeUser } from '@/lib/platform-ai/auth';
 import { resolveKeyUser } from '@/lib/account-auth';
-import { platformModels, intlDefaultModel } from '@/lib/platform-ai/catalog';
+import { platformModels, intlDefaultModel, domesticDefaultModel } from '@/lib/platform-ai/catalog';
 import { platformProvider, bailianConfig, deepseekConfig, BAILIAN_MODEL_NOTES } from '@/lib/platform-ai/config';
 import { bqtLinkedLawyer } from '@/lib/bqt-member';
 import { AiGatewayError, gatewayError } from '@/lib/platform-ai/proxy';
@@ -20,7 +20,7 @@ export async function GET(request:Request) {
     const models=(await platformModels()).filter(m=>!region||modelAllowed(m.id,region));
     // intl (non-包晴天) uses the same default as /ai-key: DeepSeek V4 Pro, else the previous fallback
     const preferred=bqt?deepseekConfig().defaultModel:bailianConfig().defaultModel;
-    const defaultModel=!bqt&&platformProvider()!=='bailian'?intlDefaultModel(models)
+    const defaultModel=platformProvider()==='bailian'?domesticDefaultModel(models,preferred):!bqt?intlDefaultModel(models)
       :models.find(m=>m.id===preferred&&m.supportsTools)?.id??models.find(m=>m.supportsTools)?.id;
     return Response.json({defaultModel,provider:platformProvider(),currency:platformProvider()==='bailian'?'CNY':'USD',marginMultiplier:getUserMarginMultiplier(user.id),
       models:region?models:models.map(m=>BAILIAN_MODEL_NOTES[m.id]?{...m,note:BAILIAN_MODEL_NOTES[m.id]}:m),...(region?{aiRegion:region}:{})},{headers:{'Cache-Control':'no-store'}});

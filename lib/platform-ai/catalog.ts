@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { add, mul, toNumber, type Dec } from '../ai-carry';
-import { BAILIAN_CHAT_MODELS, bailianConfig, bailianAuthorizedModels, bailianAvailableModels, deepseekConfig, deepseekConfigured, platformProvider } from './config';
+import { BAILIAN_CHAT_MODELS, BAILIAN_CHOICE_ONLY, bailianConfig, bailianAuthorizedModels, bailianAvailableModels, deepseekConfig, deepseekConfigured, platformProvider } from './config';
 export interface PriceTier { min: number; max: number; input: number; output: number; cache?: number; thinkingInput?: number; thinkingOutput?: number; thinkingCache?: number }
 export interface PlatformModel {
   id: string; name: string; contextLength: number; maxInputTokens: number; maxOutputTokens: number;
@@ -66,6 +66,13 @@ export function intlDefaultModel(models: PlatformModel[]): string | undefined {
     ?? models.find(m => m.supportsTools)?.id
     ?? models[0]?.id;
 }
+/** Mainland default: the preferred model, else the first other tool model that is not choice-only (the supplier decides the order). */
+export function domesticDefaultModel(models: PlatformModel[], preferred: string): string {
+  const id = models.find(m => m.id === preferred && m.supportsTools)?.id
+    ?? models.find(m => m.supportsTools && !BAILIAN_CHOICE_ONLY.has(m.id))?.id;
+  if (!id) throw new Error('catalog_unavailable');
+  return id;
+}
 export function clearCatalogCache() { cache=undefined; pending=undefined; }
 export async function platformModels(fetcher: typeof fetch = fetch, includeInternal = false): Promise<PlatformModel[]> {
   const config=bailianConfig(), provider=platformProvider();
@@ -129,6 +136,8 @@ export async function platformModels(fetcher: typeof fetch = fetch, includeInter
   })();
   try{return granted(await pending);}finally{pending=undefined;}
 }
+/** Tokens written to an explicit cache; Bailian reports them under either of the last two names. */
+export const hasCacheWrite=(usage:Obj|undefined)=>['cache_creation_tokens','cache_write_tokens','cache_creation_input_tokens'].some(k=>usage?.prompt_tokens_details?.[k]>0);
 export function usageCostCny(model:PlatformModel, usage:Obj, thinking:boolean, requestedAt?:string):number {
   return toNumber(usageCostCnyExact(model,usage,thinking,requestedAt));
 }
@@ -145,7 +154,7 @@ export function usageCostCnyExact(model:PlatformModel, usage:Obj, thinking:boole
   const input=thinking?(tier.thinkingInput??tier.input):tier.input, output=thinking?(tier.thinkingOutput??tier.output):tier.output;
   const cachePrice=thinking?(tier.thinkingCache??tier.cache):tier.cache;
   if(cached>0&&cachePrice===undefined)throw new Error('usage_pending');
-  // Explicit cache creation has a separate price and is not enabled by this gateway. Bailian reports it under either of the last two names.
-  if(['cache_creation_tokens','cache_write_tokens','cache_creation_input_tokens'].some(k=>usage?.prompt_tokens_details?.[k]>0))throw new Error('usage_pending');
+  // Explicit cache creation has a separate price and is not enabled by this gateway.
+  if(hasCacheWrite(usage))throw new Error('usage_pending');
   return mul(add(mul(prompt-cached,input),mul(cached,cachePrice??input),mul(completion,output)),'0.000001');
 }
