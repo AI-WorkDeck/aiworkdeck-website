@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
-/** Exact unit prices of fixed-price services, the price migrations (64, 65) and the web search correction. Synthetic data, no network. */
+/** Exact unit prices of fixed-price services, the price migrations (64, 66) and the web search correction. Synthetic data, no network. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -46,15 +46,15 @@ assert.deepEqual(table(), NEW[SITE_ID]);
   const log = old.prepare("SELECT detail FROM admin_audit WHERE action='service_pricing_update'").all() as { detail: string }[];
   assert.equal(log.length, PRICE_CHANGES[SITE_ID].length + 1, 'one log line per row, once, and one for the speech correction'); assert.equal(log.filter(l => JSON.parse(l.detail).skipped).length, 1);
   const again = table(); applyServicePrices(db, SITE_ID); assert.deepEqual(table().filter(r => r[0] !== 'search'), again.filter(r => r[0] !== 'search'), 'running it again changes no converted row');
-  // 65: only what 64 wrote is corrected; a speech row edited in between stays, and that is logged
-  const live = new Database(':memory:'); migrate(live, MIGRATIONS.filter(m => m.version < 65));
+  // 66: only what 64 wrote is corrected; a speech row edited in between stays, and that is logged
+  const live = new Database(':memory:'); migrate(live, MIGRATIONS.filter(m => m.version < 66));
   const speech = () => table(live).find(r => r[0] === 'asr')!, others = table(live).filter(r => r[0] !== 'asr');
   assert.deepEqual(speech(), SITE_ID === 'cn' ? ['asr', 'transcribe', 1, 2, true] : ['asr', 'transcribe', 0.14912, 1, true]);
   const edited = new Database(live.serialize()); edited.prepare("UPDATE service_pricing SET costCentsPerUnit=1.5 WHERE service='asr'").run(); migrate(edited);
   assert.equal(table(edited).find(r => r[0] === 'asr')![2], 1.5);
-  const last = JSON.parse((edited.prepare('SELECT detail FROM admin_audit ORDER BY id DESC').get() as { detail: string }).detail); assert.deepEqual([last.migration, last.skipped], [65, true]);
+  const last = JSON.parse((edited.prepare('SELECT detail FROM admin_audit ORDER BY id DESC').get() as { detail: string }).detail); assert.deepEqual([last.migration, last.skipped], [66, true]);
   migrate(live); assert.deepEqual(speech(), NEW[SITE_ID].find(r => r[0] === 'asr')); assert.deepEqual(table(live).filter(r => r[0] !== 'asr'), others);
-  applyServicePrices(live, SITE_ID, SPEECH_CORRECTION[SITE_ID], 65); assert.deepEqual(speech(), NEW[SITE_ID].find(r => r[0] === 'asr'));
+  applyServicePrices(live, SITE_ID, SPEECH_CORRECTION[SITE_ID], 66); assert.deepEqual(speech(), NEW[SITE_ID].find(r => r[0] === 'asr'));
 }
 assert.equal(newCost('intl', 200), 29.824038);
 if (SITE_ID === 'intl') { const r = findPricing('search', 'web')!; assert.deepEqual([r.vendorFenPerUnit, r.fxCnyPerUsd, r.fxAsOf], [3.6, 6.706, '2026-12-22']); }

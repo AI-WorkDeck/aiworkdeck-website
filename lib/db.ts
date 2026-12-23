@@ -2024,8 +2024,8 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
   },
   {
     // Speech: the cost in migration 64 left out the AI features, which are billed separately.
-    version: 65,
-    up: (d) => applyServicePrices(d, SITE_ID, SPEECH_CORRECTION[SITE_ID], 65),
+    version: 66,
+    up: (d) => applyServicePrices(d, SITE_ID, SPEECH_CORRECTION[SITE_ID], 66),
   },
 ];
 

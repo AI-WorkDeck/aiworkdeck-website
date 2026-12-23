@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
- * Prices of the fixed-price services applied once by migration 64, speech again by 65 (owner's decision of 2026-12-23): vendor price × 1.2,
+ * Prices of the fixed-price services applied once by migration 64, speech again by 66 (owner's decision of 2026-12-23): vendor price × 1.2,
  * exact, the fraction carried. A row changes only while it still holds the recorded old value; any other row was edited
  * by a person and is left alone. Both cases are written to admin_audit. Imports nothing that opens the database.
  *
@@ -38,7 +38,7 @@ export const PRICE_CHANGES: Record<'cn' | 'intl', Change[]> = {
 const SPEECH_SOURCE = 'help.aliyun.com/zh/tingwu/pricing-and-billing-rules: 0.60 CNY per hour + 6 AI features at 0.064 CNY per hour';
 
 /**
- * Migration 65. Alibaba Cloud bills every AI feature of a recording as its own line, 0.064 CNY per hour each, besides the
+ * Migration 66. Alibaba Cloud bills every AI feature of a recording as its own line, 0.064 CNY per hour each, besides the
  * 0.60 CNY per hour of the transcription. We switch on six (buildCreateTaskRequest in asr.ts): 0.984 CNY per hour,
  * 1.64 fen per minute. Changes the row only while it holds what migration 64 wrote.
  */
