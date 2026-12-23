@@ -2495,7 +2495,7 @@
       "hero": {
         "releaseBadge": "v{version} is out",
         "openSource": "Open source · AGPLv3",
-        "title": "The IDE for lawyers.",
+        "title": "[[brand.tagline]]",
         "tagline": "Clear the clutter. Get back to the law.",
         "lead": "Programmers have long worked in an IDE: files, editing, search, version history and AI in one window. [[brand]] gives lawyers the same, organized by matter, with every answer sourced and every change on the record.",
         "star": "Star on GitHub",

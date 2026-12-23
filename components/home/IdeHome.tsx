@@ -29,8 +29,8 @@ import { GlassMotion } from '@/components/home/GlassMotion';
 type Dict = Awaited<ReturnType<typeof getDictionary>>;
 
 /**
- * 首页「律师的 IDE」（官网升级 2026-11，方向 A「纸与墨」，用户批准）。
- * 定位与文案对齐整体介绍视频 T99：律师的 IDE → 对话框是命令行 → 以案为单位 / 答案有出处 / 全程留痕。
+ * 首页（官网升级 2026-11，方向 A「纸与墨」，用户批准）。
+ * 定位与文案对齐整体介绍视频 T99：对话框是命令行 → 以案为单位 / 答案有出处 / 全程留痕。
  * 设计与取舍见 DESIGN.md「首页 · 纸与墨」与 /Users/Shared/claude-work/官网升级/01-诊断与方案.md。
  */
 
@@ -319,14 +319,14 @@ export async function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                         </div>
                     </div>
                     <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="gx-repo gx-glass-dark" data-shine data-reveal="zoom">
-                        <span className="gx-repo-name"><GithubMark size={18} />AI-WorkDeck / aiworkdeck</span>
+                        <span className="gx-repo-name"><GithubMark size={18} />{REPO_URL.replace('https://github.com/', '').replace('/', ' / ')}</span>
                         <span className="gx-repo-stats">
                             <span>{t.openSource.license} AGPL-3.0</span>
                             {latestVersion && <span>{t.openSource.latest} v{latestVersion}</span>}
                         </span>
                         <span className="gx-repo-term" dir="ltr">
                             <span className="gx-repo-term-label">{t.openSource.runFromSource}</span>
-                            <code>$ git clone https://github.com/AI-WorkDeck/aiworkdeck</code>
+                            <code>$ git clone {REPO_URL}</code>
                         </span>
                     </a>
                 </div>

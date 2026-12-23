@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import 'server-only';
+import codeContributors from '@/brand-assets/code-contributors.json';
 import { listSkills, type SkillEntry } from './skills-store';
 import { listPlugins, type PluginEntry } from './plugins-store';
 import { isPrivatePlugin } from './private-plugins';
@@ -19,14 +20,8 @@ export interface MarketplaceContributor {
   plugins: string[];
 }
 
-const CODE_CONTRIBUTOR_SNAPSHOT: CodeContributor[] = [
-  { login: 'zeweihan', url: 'https://github.com/zeweihan', contributions: 1739 },
-  { login: 'AIWorkDeckAdmin', url: 'https://github.com/AIWorkDeckAdmin', contributions: 643 },
-  { login: 'yuumizz', url: 'https://github.com/yuumizz', contributions: 34 },
-  { login: '1152405245hwc-coder', url: 'https://github.com/1152405245hwc-coder', contributions: 1 },
-  { login: '311miaowa', url: 'https://github.com/311miaowa', contributions: 1 },
-  { login: 'Samix2026', url: 'https://github.com/Samix2026', contributions: 1 },
-];
+/** Known contributors, shown until GitHub has answered: data/code-contributors.json. */
+const CODE_CONTRIBUTOR_SNAPSHOT: CodeContributor[] = codeContributors;
 
 export function normalizeCodeContributors(value: unknown): CodeContributor[] {
   if (!Array.isArray(value)) return [];

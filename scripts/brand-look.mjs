@@ -53,6 +53,17 @@ function furtherVariables(palette) {
   };
 }
 
+/** The browser workbench has its own variables (web-workbench/src/tokens.css). */
+export function workbenchColours(palette) {
+  const { L } = roles(palette);
+  return {
+    '--bg': L.bg, '--panel': L.bg, '--panel-elevated': L.surface, '--panel-muted': L['surface-2'], '--panel-hover': L['surface-2'],
+    '--border': L['border-subtle'], '--border-strong': L.border, '--text': L.text, '--text-soft': L['text-2'], '--text-faint': L['text-3'], '--heading': L.text,
+    '--accent': L.accent, '--accent-strong': L['accent-hover'], '--accent-soft': L['accent-soft'], '--success-text': L.accent,
+    '--danger': L.danger, '--danger-text': L['danger-text'], '--danger-surface': L['danger-soft'], '--warning': L['warning-text'], '--warning-surface': L['warning-soft'],
+  };
+}
+
 function css({ isDefault, palette, theme }) {
   if (isDefault) return '';
   const { fonts, gradients = {} } = theme;
@@ -92,7 +103,8 @@ async function pictures(loaded, assetPath) {
   const at = (...p) => path.join(ROOT, ...p);
   const need = (key) => {
     const file = assetPath(loaded, key);
-    if (!file || !fs.existsSync(file)) throw new Error(`The brand has no picture for assets.${key} in ${path.join(loaded.dir, 'brand.json')}`);
+    if (!file) throw new Error(`Name a picture as assets.${key} in ${path.join(loaded.dir, 'brand.json')}`);
+    if (!fs.existsSync(file)) throw new Error(`The picture ${file} does not exist. It is named as assets.${key} in brand.json`);
     return file;
   };
   const lockup = need('logo.lockup');

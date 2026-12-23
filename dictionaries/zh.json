@@ -64,7 +64,7 @@
   },
   "common": {
     "productName": "[[brand]]",
-    "productTagline": "律师的 IDE：卷宗、文书、AI，在一个窗口。",
+    "productTagline": "[[brand.tagline]]：卷宗、文书、AI，在一个窗口。",
     "webWorkbench": {
       "download": "下载桌面版"
     },
@@ -2464,7 +2464,7 @@
       "hero": {
         "releaseBadge": "v{version} 已发布",
         "openSource": "开源 · AGPLv3",
-        "title": "律师的 IDE",
+        "title": "[[brand.tagline]]",
         "tagline": "卸下纷扰，回归专业。",
         "lead": "程序员早就有了自己的 IDE：文件、编辑、检索、版本、AI，都在一个窗口里。[[brand]] 把这套基础设施带给律师——以案为单位，答案标着出处，全程留痕。",
         "star": "在 GitHub 点 Star",

@@ -401,7 +401,7 @@ function DownloadStep({
             )}
 
             {/* 版本、开源协议与多语言说明合流为单行规格条，详细说明收进折叠抽屉 */}
-            <details className="group mt-3.5 rounded-xl border border-neutral-gray-light/85 bg-neutral-gray-pale/60 px-4 py-2.5">
+            {(release || REPO_URL || isOffered('/faq') || isOffered('/updates')) && <details className="group mt-3.5 rounded-xl border border-neutral-gray-light/85 bg-neutral-gray-pale/60 px-4 py-2.5">
                 <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[12px] text-neutral-gray-medium [&::-webkit-details-marker]:hidden">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         {release && (
@@ -462,7 +462,7 @@ function DownloadStep({
                         <span>{t.bilingualNote}</span>
                     </p>
                 </div>
-            </details>
+            </details>}
 
             {/* Office / WPS 插件（选装）：单行横条摆放下载按钮，长文说明收进折叠抽屉 */}
             <details className="group mt-3 rounded-xl border border-neutral-gray-light/90 bg-white px-4 py-3">

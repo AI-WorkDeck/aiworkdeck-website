@@ -8,7 +8,7 @@ import { NextResponse } from 'next/server';
  * 在用户眼里会落成同一句话，而正确的下一步完全不同。
  *
  * 桌面端既有的 AccountException.Kind 把 5xx 一律归 NETWORK，文案是
- * 「无法连接 AI WorkDeck 服务器，请检查网络后重试」——把我们的故障说成
+ * 「无法连接服务器，请检查网络后重试」——把我们的故障说成
  * 用户的网络问题，用户会去重启路由器。
  *
  * **文案红线**：message 不许含「登录」「未授权」「请先」三个子串。

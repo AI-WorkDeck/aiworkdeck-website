@@ -8,7 +8,7 @@ import { DEFAULT_CONFIG, estimateDeployment, type DeploymentConfig } from '@/lib
 import type { Locale } from '@/i18n-config';
 import { budgetLabels, modelChecks, modelNames, options, personnel, pick, plannerCopy, requirements, type Copy } from './content';
 import styles from './deployment.module.css';
-import { brandName } from '@/lib/brand';
+import { brandName, REPO_URL, brand } from '@/lib/brand';
 
 const money = (value: number) => `¥${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
 const resources = ['4 vCPU / 8 GB', '8 vCPU / 16 GB', '16 vCPU / 32 GB'];
@@ -115,7 +115,7 @@ export function DeploymentPlanner({ lang }: { lang: Locale }) {
             copy(plannerCopy.scopeOfferReportBody),
         ].join('\n\n');
         const url = URL.createObjectURL(new Blob([report], { type: 'text/markdown;charset=utf-8' }));
-        const a = document.createElement('a'); a.href = url; a.download = `aiworkdeck-deployment-${lang}.md`; a.click();
+        const a = document.createElement('a'); a.href = url; a.download = `${brand.id}-deployment-${lang}.md`; a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000); setExported(true);
     }
 
@@ -218,7 +218,7 @@ export function DeploymentPlanner({ lang }: { lang: Locale }) {
                 <span className={styles.eyebrow}>PEOPLE &amp; DELIVERY</span><h2>{copy(plannerCopy.deliveryHeading)}</h2>
                 <div className={styles.tableWrap}><table><caption className="sr-only">{copy(plannerCopy.staffingTableCaption)}</caption><thead><tr><th>{copy(plannerCopy.thRole)}</th><th>{copy(plannerCopy.thCustomerResp)}</th><th>{copy(plannerCopy.thDeliverable)}</th></tr></thead><tbody>{personnel.map(p => <tr key={p.role[0]}><th scope="row">{copy(p.role)}</th><td>{copy(p.customer)}</td><td>{copy(p.delivery)}</td></tr>)}</tbody></table></div>
                 <div className={styles.offer}><div><h3>{copy(plannerCopy.offerHeading)}</h3><p>{copy(plannerCopy.offerNote1)}</p><p>{copy(plannerCopy.offerNote2)}</p></div><div className={styles.tableWrap}><table><thead><tr><th>{copy(plannerCopy.thUsers)}</th><th>{copy(plannerCopy.thLicenseYear)}</th><th>{copy(plannerCopy.thSetupOnce)}</th></tr></thead><tbody>{DEPLOYMENT_PRICING.tiers.map(r => <tr key={r.maxUsers}><th scope="row">≤ {r.maxUsers}</th><td>{money(r.licenseYear)}</td><td>{money(r.setup)}</td></tr>)}</tbody></table></div></div>
-                <div className={styles.scope}><p><strong>{copy(plannerCopy.standardIncludesPrefix)}</strong>{copy(plannerCopy.standardIncludesBody)}</p><p>{copy(plannerCopy.specialistScopeBefore)} <strong>{money(DEPLOYMENT_PRICING.personDay)} {copy(plannerCopy.personDayUnit)}</strong> {copy(plannerCopy.specialistScopeAfter)}</p><p>{copy(plannerCopy.agplScopeBefore)} <a href="https://github.com/AI-WorkDeck/aiworkdeck/blob/master/legal/COMMERCIAL-LICENSE.md">{copy(plannerCopy.commercialLicenseLink)}</a>{copy(plannerCopy.sentenceEnd)}</p></div>
+                <div className={styles.scope}><p><strong>{copy(plannerCopy.standardIncludesPrefix)}</strong>{copy(plannerCopy.standardIncludesBody)}</p><p>{copy(plannerCopy.specialistScopeBefore)} <strong>{money(DEPLOYMENT_PRICING.personDay)} {copy(plannerCopy.personDayUnit)}</strong> {copy(plannerCopy.specialistScopeAfter)}</p><p>{copy(plannerCopy.agplScopeBefore)} <a href={`${REPO_URL}/blob/master/legal/COMMERCIAL-LICENSE.md`}>{copy(plannerCopy.commercialLicenseLink)}</a>{copy(plannerCopy.sentenceEnd)}</p></div>
             </section>
             <p className={styles.footnote}>{copy(plannerCopy.footnote)}</p>
         </div>

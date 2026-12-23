@@ -844,7 +844,7 @@
       "title": "簡單透明的定價"
     },
     "productName": "[[brand]]",
-    "productTagline": "律師的 IDE：卷宗、文書、AI，在同一個視窗。",
+    "productTagline": "[[brand.tagline]]：卷宗、文書、AI，在同一個視窗。",
     "quotes": {
       "close": "」",
       "open": "「"
@@ -1221,7 +1221,7 @@
       "hero": {
         "releaseBadge": "v{version} 已發布",
         "openSource": "開源 · AGPLv3",
-        "title": "律師的 IDE",
+        "title": "[[brand.tagline]]",
         "tagline": "卸下紛擾，回歸專業。",
         "lead": "程式設計師早就有了自己的 IDE：檔案、編輯、檢索、版本、AI，都在一個視窗裡。[[brand]] 把這套基礎設施帶給律師——以案件為單位，答案標明出處，全程留痕。",
         "star": "在 GitHub 按 Star",
@@ -2463,7 +2463,7 @@
     "release0870": {
       "headline": "營運主體與法律資訊統一更新",
       "items": [
-        "[[brand]] 的營運與著作權主體統一為北京公富信息技术有限公司。",
+        "[[brand]] 的營運與著作權主體統一為[[company]]。",
         "桌面版、官網及 Office/WPS 外掛中的關於、著作權和法律資訊統一採用同一主體。",
         "本次透過新版完整安裝套件更新，安裝後可在關於頁面查看更新後的主體資訊。"
       ]

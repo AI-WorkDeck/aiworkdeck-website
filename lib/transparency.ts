@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { getDb, withTransaction } from '@/lib/db';
-import { siteConfigOf, mailLinkOrigin } from '@/lib/site-config';
+import { mailLinkOrigin } from '@/lib/site-config';
 import { brandName } from '@/lib/brand';
 
 /**

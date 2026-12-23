@@ -68,7 +68,7 @@ const AWD_ACCOUNT_ALLOWED_HOSTS = new Set([`ai-firm.${siteDomain('cn')}`, `aifir
  * (host PluginService.KNOWN_PERMISSIONS + SDK schema). Change both repos together.
  */
 export const PLUGIN_PERMISSIONS = ['file_read', 'file_write', 'network', 'editor', 'ai', 'im', 'notifications', 'lawfirm', 'speech', 'tasks', 'clipboard',
-  // Host 0.86.0 (aiworkdeck #1565): read-only summary of the caller's own work log; older hosts warn and ignore it.
+  // Host 0.86.0 (desktop repo #1565): read-only summary of the caller's own work log; older hosts warn and ignore it.
   'worklog_read'] as const;
 const PERMISSIONS: readonly string[] = PLUGIN_PERMISSIONS;
 

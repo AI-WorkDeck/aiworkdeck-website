@@ -290,16 +290,48 @@ jobs:
           git status --porcelain
           test -z "$(git status --porcelain)"
       - name: Pages have no broken sentence
+        # Runs from a folder with the build output only: nothing may be read from the checkout while the site runs.
         run: |
-          npm start -- -p 3100 > "$RUNNER_TEMP/start.log" 2>&1 &
+          site="$RUNNER_TEMP/site"; mkdir "$site"
+          cp -R .next public package.json next.config.ts "$site"; ln -s "$PWD/node_modules" "$site/node_modules"
+          (cd "$site" && npm start -- -p 3100 > "$RUNNER_TEMP/start.log" 2>&1) &
           for i in $(seq 40); do curl -sf -o /dev/null http://127.0.0.1:3100/zh/start && break; sleep 1; done
           node scripts/verify-brand-pages.mjs http://127.0.0.1:3100 zh en || { tail -30 "$RUNNER_TEMP/start.log"; exit 1; }
+          for f in brand/logo.png logo.png brand/og.png og.png icon.png favicon.ico; do curl -sf -o /dev/null "http://127.0.0.1:3100/$f" || { echo "/$f is missing"; exit 1; }; done
+          for p in brand/logo:logo brand/og:og; do curl -s "http://127.0.0.1:3100/${p%%:*}.png" | cmp - "brand-assets/${p##*:}.png"; done
+      - name: Screenshots, to look at
+        run: |
+          mkdir "$RUNNER_TEMP/shots"
+          for page in zh en zh/start en/pricing zh/account en/legal/terms; do
+            google-chrome --headless=new --use-mock-keychain --password-store=basic --hide-scrollbars --window-size=1280,1600 --virtual-time-budget=8000 \
+              --screenshot="$RUNNER_TEMP/shots/${page//\//-}.png" "http://127.0.0.1:3100/$page" 2> /dev/null
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: test-brand-${{ matrix.brand }}-${{ matrix.site }}
+          path: ${{ runner.temp }}/shots
+          retention-days: 3
+      - name: Browser editor
+        if: matrix.brand == 'acme' && matrix.site == 'cn'
+        run: |
+          npm ci --prefix web-workbench
+          npm run prepare:assets --prefix web-workbench
+          npm run build:web
+          node scripts/web-artifact.mjs pack
+          node scripts/web-artifact.mjs verify
+      - name: Nothing of the default brand is left
+        run: |
+          rm -rf .next/cache
+          node .brand-kit/brand/tools/check-output.mjs .next public
+      - name: The commands of docs/self-hosting.md
+        if: matrix.brand == 'onesite'
+        run: bash scripts/verify-self-hosting.sh
 
   deploy-cn:
     name: 部署国内站（北京）
     needs: [check, contracts]
     if: >-
-      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && (inputs.target == 'both' || inputs.target == 'cn')
+      github.repository_owner == 'AI-WorkDeck' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && (inputs.target == 'both' || inputs.target == 'cn')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
@@ -431,7 +463,7 @@ jobs:
     name: 部署国际站（新加坡）
     needs: [check, contracts]
     if: >-
-      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && (inputs.target == 'both' || inputs.target == 'intl')
+      github.repository_owner == 'AI-WorkDeck' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && (inputs.target == 'both' || inputs.target == 'intl')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     concurrency:

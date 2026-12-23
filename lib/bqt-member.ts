@@ -11,7 +11,7 @@
  *   - 失败的扣减挂在用户身上（outstanding），未处理前拦新的花费，后台可放弃或换新单号重扣。
  *
  * 通道关闭（后台开关 / 环境变量缺失 / 未设比例）时 bqtLinkedLawyer 返回 null，包晴天律师走原有本站钱包。
- * 鉴权见《对 AI WorkDeck · 律师会员权益查询与积分扣减》：EXT_SITE 签名，签名不含 URL/Query/Body。
+ * 鉴权见《对接文档 · 律师会员权益查询与积分扣减》：EXT_SITE 签名，签名不含 URL/Query/Body。
  */
 
 import crypto from 'crypto';

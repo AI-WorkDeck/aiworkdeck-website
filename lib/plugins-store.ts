@@ -181,7 +181,7 @@ function pluginDisplayText(value: unknown, fallback: string, files: Map<string, 
 
 /** Resolve display at read time: INTL mirrors CN-signed entries without rewriting them. */
 /**
- * manifest.json `minHostVersion` of this exact version (W39): the oldest AI WorkDeck app that can run it.
+ * manifest.json `minHostVersion` of this exact version (W39): the oldest app that can run it.
  * Undefined when the manifest has none or it is not plain x.y.z, so old entries keep today's behaviour.
  */
 export function getPluginMinHostVersion(entry: PluginEntry): string | undefined {

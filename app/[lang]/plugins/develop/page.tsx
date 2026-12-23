@@ -9,6 +9,7 @@ import { PageHero } from '@/components/layout/PageHero';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/skills/CopyButton';
 import { pageAlternates } from '@/lib/page-metadata';
+import { brand } from '@/lib/brand';
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }) {
     const { lang } = await params;
@@ -163,7 +164,7 @@ cd dist && zip -r ../my-plugin-1.0.0.zip . && cd ..`}</Code>
                         {t.s3P1b}
                     </p>
                     <Code copyLabel={t.copy} copiedLabel={t.copied}>{`# macOS / Linux
-~/.aiworkdeck/plugins/my-plugin/`}</Code>
+~/${brand.ids.dataDirName}/plugins/my-plugin/`}</Code>
                     <p>
                         {t.s3P2}
                     </p>

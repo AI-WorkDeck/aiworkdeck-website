@@ -49,4 +49,4 @@ Names, company, addresses and filing numbers come from a brand folder, not from 
 before `dev`, `build` and `typecheck`) fetches `brand/` of the main repo at the commit in `brand-kit.lock` into
 `.brand-kit/` and writes `lib/brand.generated.json`; both are ignored. To build another brand, set `AWD_BRAND_DIR` to
 the absolute path of its folder. After `npm ci`, run `npm run brand` once before starting a `scripts/*.mts` file.
-See `brand/README.md` in the main repo.
+See `brand/README.md` in the main repo, and `docs/self-hosting.md` to run the site under your own brand.

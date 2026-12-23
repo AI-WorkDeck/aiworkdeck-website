@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { writeLook } from './brand-look.mjs';
+import { workbenchColours, writeLook } from './brand-look.mjs';
 import { ROOT, ensureBrandKit } from './fetch-brand-kit.mjs';
 import { parseLegal } from './legal-markdown.mjs';
 
@@ -23,6 +23,13 @@ if (process.argv.includes('--keep-in-build')) {
 const { LOCALES, assetPath, loadBrand, resolveBrand, tokenValues } = await import(pathToFileURL(path.join(ensureBrandKit(), 'brand/tools/lib/brand.mjs')));
 const loaded = loadBrand();
 const brand = resolveBrand(loaded);
+
+// Values that brand.json may leave out, but not for a website: the footer and the company page show them.
+const missing = ['registrationNo', 'registrationLabel.zh', 'registrationLabel.en', 'registeredAddress.zh', 'registeredAddress.en']
+  .filter((key) => !key.split('.').reduce((value, part) => value?.[part], brand.company)).map((key) => `company.${key}`);
+const siteWanted = process.env.NEXT_PUBLIC_AWD_SITE === 'intl' ? 'intl' : 'cn';
+if (!brand.sites[siteWanted]?.enabled) missing.push(`sites.${siteWanted} (enabled), or set NEXT_PUBLIC_AWD_SITE to a site the brand has`);
+if (missing.length) throw new Error(`The website needs these values. Add them to ${path.join(loaded.dir, 'brand.json')}:\n  ${missing.join('\n  ')}`);
 
 function write(name, value) {
   const file = path.join(LIB, name);
@@ -68,6 +75,17 @@ write('brand.generated.json', {
   releasesRepo: brand.update.manifestUrls.default.map((url) => /^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\//.exec(url)?.[1]).find(Boolean),
 });
 await writeLook(loaded, assetPath);
+
+write('brand-workbench.generated.json', {
+  id: brand.id, isDefault: loaded.isDefault, name: brand.name.full, aiAuthor: ids.documentAiAuthor,
+  names: Object.fromEntries(LOCALES.map((l) => [l.website, brand.name.locales[l.code]?.full]).filter(([, name]) => name)),
+  ...(loaded.isDefault ? {} : { colours: workbenchColours(loaded.palette) }),
+});
+
+// Lists that belong to the default brand's pages. A brand without those pages does not ship them.
+const list = (file, wanted) => fs.writeFileSync(path.join(ROOT, 'brand-assets', path.basename(file)), wanted ? fs.readFileSync(path.join(ROOT, file)) : '[]\n');
+list('data/articles.json', brand.features.marketingContent === 'default');
+list('data/code-contributors.json', brand.features.openSourceCards);
 
 write('brand-copy.generated.json', pick(brand.copy, 'edition', 'tagline', 'lead', 'sources', 'sourcesCaption', 'valueStatement'));
 

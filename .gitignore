@@ -62,6 +62,7 @@ Archive.zip
 # 注：放行必须搭配把 /data/ 改成 /data/*——git 不允许「重新收录」被已忽略的
 # 父目录本身排除掉的文件，只有排除模式停在目录内容一层，子项的 negation 才生效。
 !/data/articles.json
+!/data/code-contributors.json
 
 # payment secrets（never commit）
 # 商户私钥 / 平台公钥一律只经环境变量指向的路径读取（WXPAY_PRIVATE_KEY_PATH /
