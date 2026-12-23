@@ -95,6 +95,7 @@
 - 手机首屏用 AI 面板的局部放大图 `public/images/home/hero-phone-<语言>.webp`（722×902 左右）。换首屏截图时一起换。
 - 视频列表封面用 `public/images/videos/thumbs/<集>.webp`（800×450，约 20 KB）。换封面时一起换。
 - 视频点了才加载，不自动播放。整张封面都能点。文件经 `/api/video` 现签 CDN 链接。
+- 视频页可搜索（`lib/video-search.ts`）：加一集时，在 20 个字典的 `videosPage.searchWords` 里写几个用户会用、片名里没有的词。应用按集号直达单集页，集号不改不删。
 - 每集有单独页面 `/[lang]/videos/[id]`，带 `VideoObject` 数据，收入 sitemap。
 
 ## 动效
