@@ -269,6 +269,7 @@ console.log('\n[6] 支持订单不会充值，Stripe 回跳和异步到账');
   const originalRequest = proto._makeRequest;
   let checkout: any;
   proto._makeRequest = async (method: string, endpoint: string, params: unknown) => {
+    if (method === 'GET') throw Object.assign(new Error('No such checkout.session'), { code: 'resource_missing' });
     assert.strictEqual(method, 'POST');
     assert.strictEqual(endpoint, '/v1/checkout/sessions');
     checkout = params;
