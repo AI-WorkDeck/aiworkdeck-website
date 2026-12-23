@@ -41,7 +41,7 @@ assert.ok(full.prepare("SELECT 1 FROM sqlite_master WHERE name = 'vault_legacy_p
 // Real case (dev-board#1890 / #1895): the vault (58) deployed before the team-board opt-in (57).
 const shipped = new Database(':memory:');
 migrate(shipped);
-shipped.exec(`DELETE FROM schema_version WHERE version IN (57, 59, 60, 61, 62, 63, 64);
+shipped.exec(`DELETE FROM schema_version WHERE version IN (57, 59, 60, 61, 62, 63, 64, 65);
     ALTER TABLE firm DROP COLUMN workload_board_enabled; ALTER TABLE team DROP COLUMN workload_board_enabled;`);
 assert.equal((shipped.prepare('SELECT MAX(version) v FROM schema_version').get() as { v: number }).v, 58);
 migrate(shipped);
