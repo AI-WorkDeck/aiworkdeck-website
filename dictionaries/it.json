@@ -2778,6 +2778,7 @@
     }
   },
   "adminSites": {
+    "priorityReview": "Verifica prioritaria",
     "lastLoginAt": "Ultimo accesso",
     "lastLoginUnknown": "Non registrato",
     "lastLoginHint": "Accesso riuscito al sito o al client; gli accessi precedenti non registrati non possono essere recuperati.",

@@ -40,6 +40,8 @@ interface FeedbackBrief {
     prUrl: string | null;
     lastError: string | null;
     createdAt: string | null;
+    /** 系统发起、还没结案的复核单。收件箱较早的版本没有这个字段。排序由收件箱决定，这里不重排。 */
+    priorityReview?: boolean;
 }
 
 interface Attachment {
@@ -90,7 +92,7 @@ function triageLines(d: FeedbackDetail): string[] {
 }
 
 export function FeedbackInbox({ focusId }: { focusId?: number }) {
-    const { fetch } = useAdminSite();
+    const { fetch, copy } = useAdminSite();
     const [items, setItems] = useState<FeedbackBrief[] | null>(null);
     const [configured, setConfigured] = useState(true);
     const [error, setError] = useState('');
@@ -219,6 +221,11 @@ export function FeedbackInbox({ focusId }: { focusId?: number }) {
                                             <td className={`${TD} font-mono tabular-nums`}>{fb.id}</td>
                                             <td className={TD}>
                                                 <StatusDot tone={st.tone}>{st.label}</StatusDot>
+                                                {fb.priorityReview === true && (
+                                                    <span className="mt-1 block w-fit whitespace-nowrap rounded-full border border-king-forest/30 px-1.5 py-px text-[11px] text-king-forest">
+                                                        {copy.priorityReview}
+                                                    </span>
+                                                )}
                                             </td>
                                             <td className={TD}>{fb.kind === 'IDEA' ? '建议' : '报障'}</td>
                                             <td className={`${TD} whitespace-nowrap`}>{shortTime(fb.createdAt)}</td>

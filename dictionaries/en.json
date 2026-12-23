@@ -2774,6 +2774,7 @@
     }
   },
   "adminSites": {
+    "priorityReview": "Priority review",
     "lastLoginAt": "Last login",
     "lastLoginUnknown": "Not recorded",
     "lastLoginHint": "Successful website or client login; earlier unrecorded logins cannot be recovered.",

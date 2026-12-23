@@ -2774,6 +2774,7 @@
     }
   },
   "adminSites": {
+    "priorityReview": "Met voorrang beoordelen",
     "lastLoginAt": "Laatste aanmelding",
     "lastLoginUnknown": "Niet vastgelegd",
     "lastLoginHint": "Geslaagde aanmelding op de website of in de client; eerdere niet vastgelegde aanmeldingen kunnen niet worden hersteld.",
