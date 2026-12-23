@@ -67,11 +67,15 @@ for (const u of closed) {
     if (closedRowNeedsCleaning(u, label)) note(u, [{ place: 'users.json', action: 'unlink', rows: 1 }]);
     note(u, [...countLeftoverRows(reader, accountOf(u)), ...leftoverFiles(accountOf(u), false)]);
 }
+// AI 出境同意留作证明，不处理；没有这张表的库（还没升级到那个版本）就是 0
+const kept = reader.prepare("SELECT 1 FROM sqlite_master WHERE name = 'web_ai_consent'").get()
+    ? closed.reduce((n, u) => n + (reader.prepare('SELECT COUNT(*) AS n FROM web_ai_consent WHERE userId = ?').get(u.id) as { n: number }).n, 0) : 0;
 // 更早版本留下的过期验证码行：不分账户
 for (const [table, rows] of Object.entries(oldCodes(reader, false))) if (rows) totals.set(['过期验证码', table.padEnd(30), '删除'].join('  '), rows);
 reader.close();
 
 console.log(`已注销账户 ${closed.length} 个。`);
+if (kept) console.log(`按规则保留、不处理：web_ai_consent（AI 出境同意）${kept} 行，注销满 3 年由定期清理删除。`);
 if (totals.size === 0) {
     console.log('没有需要处理的行。');
     process.exit(0);

@@ -319,10 +319,49 @@ await check('过期没用的验证码行由每小时任务删除；有效的、�
     assert.ok(one("SELECT 1 FROM sms_code WHERE phone='valid'"));
 });
 
+await check('AI 出境同意：注销后留作证明，满 3 年由定期清理删除；没满、没注销、登记了先不删的都不动', async () => {
+    const { purgeOldConsents } = await import('@/lib/web-ai/consent');
+    db.prepare('DELETE FROM web_ai_consent').run();
+    const ids = Object.fromEntries(['consent-now', 'consent-three', 'consent-almost', 'consent-active', 'consent-dispute'].map(n => [n, add(n)]));
+    for (const id of Object.values(ids)) db.prepare("INSERT INTO web_ai_consent(userId,noticeVersion,consentAt,withdrawnAt) VALUES(?,'2026-10-29','2026-12-01T00:00:00.000Z',NULL)").run(id);
+    const left = () => (db.prepare('SELECT userId FROM web_ai_consent').all() as { userId: string }[]).map(r => Object.keys(ids).find(n => ids[n] === r.userId)).sort();
+    const r = await deleteAccount(ids['consent-now'], 'zh');
+    assert.ok('deletedAt' in r && r.notes.some(n => /同意记录.*3 年/.test(n)), JSON.stringify(r));
+    const plainClose = await deleteAccount(add('consent-none'), 'zh');
+    assert.ok('deletedAt' in plainClose && !plainClose.notes.some(n => /同意记录/.test(n)), '没有这项记录的人不提');
+    for (const n of ['consent-three', 'consent-almost', 'consent-dispute']) assert.ok('deletedAt' in await deleteAccount(ids[n]));
+    const closedAt = (n: string, at: string) => fs.writeFileSync('data/users.json', JSON.stringify(JSON.parse(fs.readFileSync('data/users.json', 'utf8')).map((u: { id: string }) => u.id === ids[n] ? { ...u, deletedAt: at } : u)));
+    const now = new Date('2030-03-01T12:00:00.000Z');
+    closedAt('consent-now', '2030-03-01T00:00:00.000Z');
+    closedAt('consent-three', '2027-03-01T12:00:00.000Z');
+    closedAt('consent-almost', '2027-03-01T12:00:00.001Z');
+    closedAt('consent-dispute', '2026-12-24T00:00:00.000Z');
+    const everyone = Object.keys(ids).sort();
+    fs.writeFileSync('data/consent-hold.txt', '*\n');
+    assert.equal(purgeOldConsents(now), 0);
+    assert.deepEqual(left(), everyone, '写 * 就全部先不删');
+    fs.rmSync('data/consent-hold.txt'); fs.mkdirSync('data/consent-hold.txt');
+    assert.throws(() => purgeOldConsents(now));
+    assert.deepEqual(left(), everyone, '名单读不到就不删');
+    fs.rmdirSync('data/consent-hold.txt');
+    fs.writeFileSync('data/consent-hold.txt', `# 投诉处理中\n${ids['consent-dispute']}\n`);
+    assert.equal(purgeOldConsents(now), 1);
+    assert.deepEqual(left(), everyone.filter(n => n !== 'consent-three'));
+    fs.rmSync('data/consent-hold.txt');
+    assert.equal(purgeOldConsents(now), 1, '名单撤掉后照常删');
+    assert.deepEqual(left(), ['consent-active', 'consent-almost', 'consent-now']);
+    closedAt('consent-almost', new Date(Date.now() - 4 * 365 * 86_400_000).toISOString());
+    const { value: cron } = await quiet(() => reconcile(new Req('http://localhost/x', { method: 'POST', headers: { cookie: 'awd_admin=synthetic-admin-token' } })));
+    const body = await cron.json();
+    assert.equal(body.oldConsents, 1, '挂在现有的定期清理上');
+    assert.deepEqual(left(), ['consent-active', 'consent-now']);
+});
+
 await check('到期清理不只靠每小时任务：站点进程自己也会清', () => {
     const src = fs.readFileSync(path.join(import.meta.dirname, '..', 'instrumentation.ts'), 'utf8');
     assert.match(src, /setInterval\([\s\S]*finishClosings\(\)/);
     assert.match(src, /setInterval\([\s\S]*purgeContactLogs\([\s\S]*60_000/);
+    assert.match(src, /setInterval\([\s\S]*purgeOldConsents\([\s\S]*60_000/);
 });
 
 await check('还没开始就失败：网页接口与手机走的内部接口都记错误日志，界面明确说还没有注销成功', async () => {

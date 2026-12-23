@@ -6,6 +6,7 @@ import { reclaimExpiredHolds } from '@/lib/gateway/spend';
 import { reclaimStaleInFlight } from '@/lib/gateway/idempotency';
 import { sweepExpiredAsrObjects } from '@/lib/gateway/asr';
 import { purgeContactLogs } from '@/lib/contact-logs';
+import { purgeOldConsents } from '@/lib/web-ai/consent';
 import { retryPendingConsumes } from '@/lib/bqt-member';
 
 export const dynamic = 'force-dynamic';
@@ -54,6 +55,9 @@ export async function POST(request: NextRequest) {
 
     // 到期的发送记录与登录失败记录
     const contactLogs = purgeContactLogs();
+    // 注销满 3 年的 AI 出境同意记录。先不删的名单读不到时不删，也不影响下面的对账
+    let oldConsents = 0;
+    try { oldConsents = purgeOldConsents(); } catch (e) { console.error('[consent] clean-up skipped:', (e as { code?: string })?.code ?? 'error'); }
 
     const quotas = await reconcileAllQuotas();
     // 包晴天积分发件箱补发：超时/无响应/SYSTEM_BUSY 的扣减用原单号原积分重发（挂在这条既有 cron 上）。
@@ -68,6 +72,7 @@ export async function POST(request: NextRequest) {
             deletedAudioObjects: objects.deleted,
         },
         contactLogs,
+        oldConsents,
         at: new Date().toISOString(),
     });
 }

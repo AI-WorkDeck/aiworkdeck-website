@@ -1,6 +1,7 @@
 import { tombstoneUserId } from './tombstone';
 import { getDb, withTransaction } from './db';
 import { canRetireUsernames } from './retired-usernames';
+import { CONSENT_KEEP_YEARS } from './web-ai/consent';
 import { disableRemoteKey, finishClosing, openClosing, retireStoppedKey } from './account-closing';
 import { appstoreRenewalSnapshot } from './appstore-subscription';
 import { reclaimStaleInFlight } from './gateway/idempotency';
@@ -45,6 +46,7 @@ import { toBaseLocale, type Locale } from '@/i18n-config';
  * | 广场投稿（skills/plugins） | 保留，付费的改免费 | 「下架后 90 日内删除；已分发的副本不受影响」 |
  * | 试用额度、资料页、对话、团队席位、其余计费流水等 | 见 lib/account-leftovers.ts | 与补清脚本共用一份清单 |
  * | users.json 的 username | 换成匿名代号 | 旧名只留指纹，见 lib/retired-usernames.ts |
+ * | web_ai_consent | 原样保留，满 3 年由定期清理删除 | AI 出境同意的证明 |
  * | team_removal | 真删 | 只为挡住移除前发出的邀请，注销后无用 |
  * | team_usage_daily / team_project_daily | accountId → 墓碑 | 隐私政策「注销后 30 日内删除或匿名化」；团队看板只剩不具名合计（dev-board#1913） |
  *
@@ -330,6 +332,7 @@ async function closeAccount(userId: string, lang: Locale): Promise<DeleteAccount
   };
   // 提交之后不再读库：那时出错会被误报成没有注销
   const stillRenewing = appleAutoRenews(userId);
+  const keepsConsent = !!getDb().prepare('SELECT 1 FROM web_ai_consent WHERE userId = ?').get(userId);
   let clearedRewardCents = 0;
   let deletedKeys = 0;
 
@@ -471,6 +474,13 @@ async function closeAccount(userId: string, lang: Locale): Promise<DeleteAccount
     );
   }
   if (finished.done) notes.push(L('账户信息已删除或匿名化。', 'Your account information has been deleted or anonymised.', lang));
+  if (keepsConsent) {
+    notes.push(L(
+      `AI 内容可能涉及境外处理的同意记录会保留 ${CONSENT_KEEP_YEARS} 年作为证明，之后删除。`,
+      `The record of your consent to possible processing outside mainland China is kept for ${CONSENT_KEEP_YEARS} years as proof, then deleted.`,
+      lang
+    ));
+  }
   const message = finished.done ? undefined
     : L('账户已关闭，剩余资料正在清理，几分钟内完成，不用再操作。', 'Your account is closed. The remaining data is being cleaned up and will be gone in a few minutes. You do not need to do anything else.', lang);
   notes.push(

@@ -174,9 +174,9 @@ const soldTerms = (p: Person) => JSON.parse((db.prepare('SELECT terms FROM order
 const rows = (t: string, col: string, id: string) => (db.prepare(`SELECT COUNT(*) n FROM ${t} WHERE "${col}"=?`).get(id) as { n: number }).n;
 /** 仍挂着原账户编号的 表.列。 */
 const stillLinked = (id: string) => tables.flatMap(t => accountColumns(t).filter(c => rows(t, c, id) > 0).map(c => `${t}.${c}`)).sort();
-/** 公开内容、团队知识库的作者、团队创建人：编号保留，姓名由 users.json 的占位行显示；登出通知按期自行删除。 */
+/** 公开内容、团队知识库的作者、团队创建人：编号保留，姓名由 users.json 的占位行显示；登出通知按期自行删除；AI 出境同意留作证明，满 3 年删除。 */
 const KEPT = ['chat_messages.userId', 'forum_comments.authorUserId', 'forum_posts.authorUserId', 'shared_memory_document.updatedBy',
-    'sign_in_change.userId', 'vault_lock.lockedBy', 'vault_revision.authorId'];
+    'sign_in_change.userId', 'vault_lock.lockedBy', 'vault_revision.authorId', 'web_ai_consent.userId'];
 const dump = (t: string, where: string, id: string) => db.prepare(`SELECT * FROM ${t} WHERE ${where}=? ORDER BY rowid`).all(id) as Record<string, unknown>[];
 const wholeState = (id: string) => JSON.stringify(tables.flatMap(t => accountColumns(t).map(c => [t, c, dump(t, `"${c}"`, id)])));
 /** 库和 data/ 下全部文件里还有没有这些字（备份目录除外）。 */
@@ -207,6 +207,8 @@ ok('无订单账户：试用额度与计次全部删除');
 
 // ---- 2. 有订单、投过稿、每张表都有数据的账户 ----
 const moneyBefore = money([author.id]);
+const consentBefore = dump('web_ai_consent', 'userId', author.id);
+assert.equal(consentBefore.length, 1);
 assert.ok('deletedAt' in await deleteAccount(author.id));
 const linked = stillLinked(author.id);
 assert.deepEqual(linked, KEPT, `注销后只应剩公开内容与通知行，实际：${linked.join(', ')}`);
@@ -215,6 +217,12 @@ assert.deepEqual(placesWith(author.id).filter(t => !/\.json/.test(t) && !KEPT.so
 assert.deepEqual(soldTerms(author), { brand: 'aiworkdeck', site: SITE, product: 'skill', authorId: tombstoneUserId(author.id), authorPercent: 70 });
 assert.equal(soldTerms(active).authorId, active.id);
 ok('别人订单的条款里，作者编号换成占位编号，其余不变');
+assert.deepEqual(dump('web_ai_consent', 'userId', author.id), consentBefore);
+assert.deepEqual(columns('web_ai_consent').map(c => c.name).sort(), ['consentAt', 'noticeVersion', 'userId', 'withdrawnAt'], '只留编号、同意时间、告知版本、撤回时间');
+const keptRow = (readJson('users.json') as Record<string, unknown>[]).find(u => u.id === author.id)!;
+assert.deepEqual(Object.entries(keptRow).filter(([, v]) => v !== '').map(([k]) => k).sort(), ['createdAt', 'deletedAt', 'displayName', 'id', 'username']);
+assert.match(String(keptRow.username), /^deleted-/);
+ok('AI 出境同意记录原样保留，账户行里没有能认出人的资料');
 const tomb = tombstoneUserId(author.id);
 assert.equal(money([tomb]), moneyBefore);
 ok('财务行保留：行数、金额、日期、单号一字不差，只换掉账户编号');
@@ -337,10 +345,11 @@ ok('退回的充值款不会随注销消失');
 // ---- 注销确认框：20 个语种都写明 ----
 for (const f of fs.readdirSync(path.join(import.meta.dirname, '..', 'dictionaries'))) {
     const facts = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', 'dictionaries', f), 'utf8')).accountPage.dangerFacts as string[];
-    assert.equal(facts.length, 7, `${f} 应有 7 条`);
-    assert.equal(new Set(facts).size, 7, f);
+    assert.equal(facts.length, 8, `${f} 应有 8 条`);
+    assert.equal(new Set(facts).size, 8, f);
+    assert.equal(facts.filter(x => /(?:3|٣|三)/.test(x)).length, 1, `${f} 写明同意记录保留 3 年`);
 }
-ok('注销确认框：各语种都写明主页网址失效与用户名不能再用');
+ok('注销确认框：各语种都写明主页网址失效、用户名不能再用与同意记录保留 3 年');
 
 // ---- 4. 团队：普通成员退出；创建人保留位置、去掉职务 ----
 assert.ok('deletedAt' in await deleteAccount(owner.id));
@@ -385,7 +394,11 @@ assert.equal(again(), before, '默认只列出，不改动');
 assert.match(r.out, /2026-01-02\s+trial_balance\s+\S+\s+2\b/, r.out);
 for (const p of everyone) for (const secret of [p.id, p.phone, p.email, `${p.tag}-`, p.lawyer]) assert.ok(!r.out.includes(secret), `输出里出现了 ${secret}`);
 assert.ok(!fs.existsSync('data/backups'), '只列出时不写备份');
-ok('补清脚本默认只列出表名、行数、注销日期，不改动、不打印个人信息');
+assert.doesNotMatch(r.out, /web_ai_consent\s+(删除|去标识|清空)/);
+const keptConsents = (readJson('users.json') as { id: string; deletedAt?: string }[]).filter(u => u.deletedAt && rows('web_ai_consent', 'userId', u.id)).length;
+assert.ok(keptConsents >= 2);
+assert.match(r.out, new RegExp(`按规则保留[^\\n]*web_ai_consent[^\\n]*\\b${keptConsents} 行`), r.out);
+ok('补清脚本默认只列出表名、行数、注销日期，不改动、不打印个人信息；同意记录列为按规则保留');
 
 assert.equal(run('--aply').code, 2);
 assert.equal(again(), before);
@@ -413,7 +426,8 @@ for (const text of ['pastwriter-handle', 'pastquiet-handle', 'pastwriter-realnam
 assert.equal(sandboxRows(oldAuthor.id), 0);
 assert.equal(wholeState(active.id), activeBefore);
 assert.equal(activeFiles(), activeFilesBefore);
-ok('补清结果与注销当时处理一致；财务行与其他账户不变');
+assert.equal(dump('web_ai_consent', 'userId', oldAuthor.id).length, 1);
+ok('补清结果与注销当时处理一致；财务行与其他账户不变；同意记录仍在');
 
 const done = again();
 r = run();

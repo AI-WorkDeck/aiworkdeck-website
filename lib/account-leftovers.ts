@@ -14,6 +14,7 @@ import { withTransaction } from './db';
  * - unlink：业务或财务记录，保留，只把账户编号换成注销占位值；金额、日期、单号不动
  * - clear：保留的行里不需要留的内容或支付人标识，置空
  *
+ * 不在清单里、按规则保留的：web_ai_consent（AI 出境同意的证明，注销满 3 年由 lib/web-ai/consent.ts 删除）。
  * 新增带账户编号的表时在这里加一行；漏了，scripts/verify-account-leftovers.mts 会报出表名。
  */
 export type LeftoverAction = 'delete' | 'unlink' | 'clear';
@@ -61,8 +62,6 @@ const RULES: Rule[] = [
   remove('login_attempt', "scope = 'account' AND key IN (@phone, @email, @username)"),
   // 写作帮助的对话
   remove('skill_chat_sessions'),
-  // 国内网页端的 AI 出境同意
-  remove('web_ai_consent'),
   // 团队：普通成员退出；创建人的位置保留（团队没有转让），只去掉职务
   remove('team_member', "accountId = @id AND role <> 'OWNER'"),
   { table: 'team_member', action: 'clear', set: 'title = NULL', where: 'accountId = @id AND title IS NOT NULL' },

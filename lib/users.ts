@@ -503,6 +503,11 @@ export function mapPublicUsersByIds(ids: Iterable<string>): Map<string, PublicUs
   return result;
 }
 
+/** 在这个时刻或更早注销的账户编号。 */
+export function idsClosedBy(iso: string): string[] {
+  return readUsers().filter(u => u.deletedAt && u.deletedAt <= iso).map(u => u.id);
+}
+
 export function findUserByUsername(username: string): User | undefined {
   const key = username.trim().toLowerCase();
   return readUsers().find(u => u.username === key);
