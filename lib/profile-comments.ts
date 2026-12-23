@@ -3,7 +3,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { findUserById, isDeletedUser } from './users';
 import { sendNotifyMail } from './mail-notify';
-import { siteConfig } from './site-config';
+import { siteConfig } from '@/lib/site-config';
 import { brandName } from '@/lib/brand';
 
 /**
@@ -152,8 +152,9 @@ function shouldNotify(userId: string): boolean {
     return true;
 }
 
-function profileUrl(username: string): string {
-    return `${siteConfig.origin}/${siteConfig.defaultLocale}/u/${username}`; // 账号两站独立
+/** Accounts, and so profiles, belong to one site. */
+export function profileUrl(username: string): string {
+    return `${siteConfig.origin}/${siteConfig.defaultLocale}/u/${username}`;
 }
 
 /**

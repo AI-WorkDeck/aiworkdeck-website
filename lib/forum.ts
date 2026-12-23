@@ -402,14 +402,18 @@ function shouldNotify(userId: string): boolean {
     return true;
 }
 
+/** A post exists only on the site where it was written. */
+export function postUrl(id: string): string {
+    return `${siteConfig.origin}/${siteConfig.defaultLocale}/community/post/${id}`;
+}
+
 /** 顶层评论通知帖子作者；回复通知被回复者（两者不同则都通知）。自评/自回复不发。 */
 function notifyPostComment(post: ForumPost, comment: ForumComment, parent: ForumComment | undefined) {
     const recipients = new Set<string>([post.authorUserId]);
     if (parent) recipients.add(parent.authorUserId);
     recipients.delete(comment.authorUserId);
 
-    // 帖子只存在发信的这个站，另一个站打不开
-    const url = `${siteConfig.origin}/${siteConfig.defaultLocale}/community/post/${post.id}`;
+    const url = postUrl(post.id);
     for (const userId of recipients) {
         if (!shouldNotify(userId)) continue;
         const user = findUserById(userId);
