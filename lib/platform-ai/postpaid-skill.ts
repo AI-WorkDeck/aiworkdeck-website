@@ -9,6 +9,7 @@ import {authorizeCostCny,reserveCostCny,submitted,pending} from './billing';
 import {getBalance} from '../credits';
 import {getExchangeRateInfo} from '../ai-config';
 import {bailianConfig} from './config';
+import {zeroRetentionMaxPrice,zeroRetentionRouting} from './zero-retention';
 import type {AiUsageSettleResult} from '../ai-usage';
 /** Paid Skill calls share the same bounded reservation and receipt lifecycle as workspace AI. */
 export async function connectPostpaidSkill(req:UpstreamRequest,international:boolean):Promise<UpstreamResult> {
@@ -19,7 +20,9 @@ export async function connectPostpaidSkill(req:UpstreamRequest,international:boo
         if(!model)throw new Error('model_unavailable');
         const {body,inputTokens,outputTokens}=validateChat({model:req.model,messages:req.messages,max_tokens:req.maxTokens,temperature:req.temperature,stream:true,enable_thinking:false},model);
         const exchange=international?getExchangeRateInfo().rate:1;
-        const inputPrice=Math.max(...model.priceTiers.map(t=>t.input)),outputPrice=Math.max(...model.priceTiers.map(t=>t.output));
+        // 国际站只走不留存的供应方，单价可能高于菜单价：按可能用到的最高价预留，否则结算时会超出预留
+        const routing=international?await zeroRetentionRouting(model.id):undefined,dearest=international?await zeroRetentionMaxPrice(model.id):null;
+        const inputPrice=Math.max(...model.priceTiers.map(t=>t.input),dearest?.prompt??0),outputPrice=Math.max(...model.priceTiers.map(t=>t.output),dearest?.completion??0);
         const maxCostCny=(inputTokens*inputPrice+outputTokens*outputPrice)/1e6*exchange;
         await authorizeCostCny(userId,id,maxCostCny,model.id);
         reserveCostCny(userId,id,body,model.id,maxCostCny,{model,exchange,international});
@@ -29,7 +32,7 @@ export async function connectPostpaidSkill(req:UpstreamRequest,international:boo
         let response:Response;
         try{response=await fetch(international?'https://openrouter.ai/api/v1/chat/completions':`${config.baseUrl}/chat/completions`,{
             method:'POST',headers:{Authorization:`Bearer ${international?req.apiKey:config.apiKey}`,'Content-Type':'application/json'},
-            body:JSON.stringify({...body,...(international?{usage:{include:true}}:{})}),signal:AbortSignal.timeout(req.timeoutMs),redirect:'error'});}
+            body:JSON.stringify({...body,...(international?{usage:{include:true},provider:routing}:{})}),signal:AbortSignal.timeout(req.timeoutMs),redirect:'error'});}
         catch(e){pending(userId,id);throw e;}
         if(!response.ok||!response.body){await classifyUpstreamError(response,keeper.receipt);keeper.reject([400,401,402,403,404,413,422,429].includes(response.status));return {ok:false,error:response.status===429?'ai_busy':'ai_upstream_error'};}
         let detached=false,bill:AiUsageSettleResult|undefined;

@@ -1,4 +1,5 @@
 import { platformModels } from '@/lib/platform-ai/catalog';
+import { zeroRetentionRouting } from '@/lib/platform-ai/zero-retention';
 import { platformProvider, bailianConfig, bailianConfigured } from '@/lib/platform-ai/config';
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/admin';
@@ -177,7 +178,7 @@ export async function POST(request: NextRequest) {
         model,
         messages: [{ role: 'user', content: 'Reply with the single word: ok' }],
         max_tokens: 10,
-        ...(platformProvider() === 'bailian' ? { enable_thinking:false } : {}),
+        ...(platformProvider() === 'bailian' ? { enable_thinking:false } : { provider: await zeroRetentionRouting(model) }),
       }),
       signal: AbortSignal.timeout(30_000),
     });

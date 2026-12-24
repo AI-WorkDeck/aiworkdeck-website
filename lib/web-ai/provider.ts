@@ -1,5 +1,6 @@
 import { platformProvider, bailianConfig } from '../platform-ai/config';
 import { platformModels } from '../platform-ai/catalog';
+import { zeroRetentionRouting } from '../platform-ai/zero-retention';
 import { withBailianCost } from '../platform-ai/usage-stream';
 import { getExchangeRateInfo } from '../ai-config';
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
@@ -34,9 +35,10 @@ export async function streamCompletion(apiKey: string, input: WebInput, hooks: P
   const domestic=platformProvider()==='bailian';
   const model=domestic?(await platformModels(fetcher,true)).find(m=>m.id===WEB_MODEL):undefined;
   if(domestic&&(!model||model.priceTiers.some(t=>t.input>PRICE_CAP.prompt*exchangeRate||t.output>PRICE_CAP.completion*exchangeRate)))throw new ProviderRejected(400);
+  const routing=domestic?undefined:await zeroRetentionRouting(WEB_MODEL);
   hooks.onSubmit?.();
   let response = await fetcher(`${domestic?bailianConfig().baseUrl:API}/chat/completions`, { method:'POST',headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json','X-OpenRouter-Title':'AI WorkDeck Web'},
-    signal:AbortSignal.timeout(LIMITS.timeoutMs), body:JSON.stringify({model:WEB_MODEL,messages:messagesFor(input),max_tokens:maxTokens,temperature:0.3,stream:true,stream_options:{include_usage:true},...(domestic?{enable_thinking:false}:{provider:{max_price:PRICE_CAP,allow_fallbacks:true,require_parameters:true,data_collection:'deny'}}),...(input.mode==='rewrite'?{response_format:{type:'json_object'}}:{}),...(input.mode==='agent'?{tools:AGENT_TOOLS,tool_choice:input.agentStep===3?'none':'auto'}:{})}) });
+    signal:AbortSignal.timeout(LIMITS.timeoutMs), body:JSON.stringify({model:WEB_MODEL,messages:messagesFor(input),max_tokens:maxTokens,temperature:0.3,stream:true,stream_options:{include_usage:true},...(domestic?{enable_thinking:false}:{provider:{...routing,max_price:PRICE_CAP,allow_fallbacks:true,require_parameters:true}}),...(input.mode==='rewrite'?{response_format:{type:'json_object'}}:{}),...(input.mode==='agent'?{tools:AGENT_TOOLS,tool_choice:input.agentStep===3?'none':'auto'}:{})}) });
   // Only definitive request rejection is known to be unbilled. 5xx/408/connection loss are uncertain.
   if ([400,401,402,403,404,413,422,429].includes(response.status)) { await response.body?.cancel(); throw new ProviderRejected(response.status); }
   if (!response.ok || !response.body) { await response.body?.cancel(); throw new WebError('upstream_failed',502); }
