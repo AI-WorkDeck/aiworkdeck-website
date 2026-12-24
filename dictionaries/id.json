@@ -1536,7 +1536,8 @@
     "signedOutDesc": "Masukkan email yang Anda pakai saat mendaftar. Setelah dikonfirmasi dengan kode, Anda bisa mengirim tanpa masuk.",
     "backToSignIn": "Kembali ke halaman masuk",
     "tooLong": "Keterangan maksimal {n} karakter. Harap persingkat teksnya.",
-    "tooManyToday": "Batas permintaan hari ini sudah tercapai. Coba lagi besok."
+    "tooManyToday": "Batas permintaan hari ini sudah tercapai. Coba lagi besok.",
+    "codeCooldown": "Tunggu satu menit, lalu coba lagi."
   },
   "purchase": {
     "buy": "Beli",

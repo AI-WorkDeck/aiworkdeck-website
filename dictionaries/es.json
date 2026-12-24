@@ -1576,7 +1576,8 @@
     "signedOutDesc": "Escriba el correo con el que se registró. Cuando lo confirme con un código, podrá enviar la solicitud sin iniciar sesión.",
     "backToSignIn": "Volver al inicio de sesión",
     "tooLong": "Los detalles pueden tener hasta {n} caracteres. Acorte el texto.",
-    "tooManyToday": "Ha alcanzado el límite de solicitudes de hoy. Inténtelo de nuevo mañana."
+    "tooManyToday": "Ha alcanzado el límite de solicitudes de hoy. Inténtelo de nuevo mañana.",
+    "codeCooldown": "Espere un minuto e inténtelo de nuevo."
   },
   "purchase": {
     "buy": "Comprar",

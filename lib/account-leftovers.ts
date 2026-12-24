@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
-import { CLEARED_REQUEST, CLOSED_SENDER } from './account-request-policy';
+import { CLEARED_REQUEST, CLOSED_SENDER, THROTTLE_PREFIX } from './account-request-policy';
 import { withTransaction } from './db';
 
 /**
@@ -31,6 +31,8 @@ export interface ClosedAccount {
   phone?: string;
   /** 只传验证过的邮箱：没验证过的可能是别人的地址。 */
   email?: string;
+  /** 账户上的邮箱，不管验证过没有。只用来清用户请求（lib/account-requests.ts）；不传就用 email。 */
+  address?: string;
   /** 还没换成匿名代号的旧用户名。 */
   username?: string;
 }
@@ -61,7 +63,7 @@ const RULES: Rule[] = [
   remove('mail_code', 'email = @email'),
   remove('sms_send_log', 'phone = @phone'),
   remove('mail_send_log', 'email = @email'),
-  remove('login_attempt', "scope = 'account' AND key IN (@phone, @email, @username)"),
+  remove('login_attempt', `scope = 'account' AND key IN (@phone, @email, @username, '${THROTTLE_PREFIX}' || @address)`),
   // 写作帮助的对话
   remove('skill_chat_sessions'),
   // 团队：普通成员退出；创建人的位置保留（团队没有转让），只去掉职务
@@ -102,12 +104,12 @@ const RULES: Rule[] = [
   clear('orders', 'providerRef = NULL', "channel = 'wxvp' AND status <> 'pending' AND providerRef IS NOT NULL"),
   // 用户请求：已办结的只留编号、类型、日期和状态。没办结的留到办结，那时由 lib/account-requests.ts 同样清掉（联系邮箱在注销时由它的 keepReplyAddress 抄进去）；
   // 其中按邮箱提交的先记下账户已注销，因为邮箱以后对不上账户了
-  { table: 'account_request', action: 'unlink', where: "status = 'done' AND (userId = @id OR (email = @email AND emailVerified = 1))", set: CLEARED_REQUEST },
-  { table: 'account_request', action: 'unlink', where: "status <> 'done' AND userId IS NULL AND email = @email", set: `userId = '${CLOSED_SENDER}'` },
+  { table: 'account_request', action: 'unlink', where: "status = 'done' AND (userId = @id OR email = @address)", set: CLEARED_REQUEST },
+  { table: 'account_request', action: 'unlink', where: "status <> 'done' AND userId IS NULL AND email = @address", set: `userId = '${CLOSED_SENDER}'` },
 ];
 
 function runRules(db: Database.Database, account: ClosedAccount, apply: boolean): LeftoverCount[] {
-  const params = { id: account.id, tombstone: account.tombstone, phone: account.phone || null, email: account.email || null, username: account.username || null };
+  const params = { id: account.id, tombstone: account.tombstone, phone: account.phone || null, email: account.email || null, address: account.address || account.email || null, username: account.username || null };
   const present = new Set((db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map(t => t.name));
   const out: LeftoverCount[] = [];
   for (const r of RULES) {

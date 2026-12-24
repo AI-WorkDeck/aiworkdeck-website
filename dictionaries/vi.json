@@ -1536,7 +1536,8 @@
     "signedOutDesc": "Nhập email bạn đã dùng để đăng ký. Sau khi xác nhận bằng mã, bạn có thể gửi mà không cần đăng nhập.",
     "backToSignIn": "Quay lại đăng nhập",
     "tooLong": "Mô tả tối đa {n} ký tự. Vui lòng rút ngắn.",
-    "tooManyToday": "Bạn đã đạt giới hạn yêu cầu trong hôm nay. Vui lòng thử lại vào ngày mai."
+    "tooManyToday": "Bạn đã đạt giới hạn yêu cầu trong hôm nay. Vui lòng thử lại vào ngày mai.",
+    "codeCooldown": "Vui lòng chờ một phút rồi thử lại."
   },
   "purchase": {
     "buy": "Mua",

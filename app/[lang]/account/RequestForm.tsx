@@ -32,6 +32,7 @@ export function RequestForm({ lang, dict, byEmail }: {
         ...a.errors,
         details_too_long: t.tooLong.replace('{n}', String(DETAILS_MAX)),
         too_many_today: t.tooManyToday,
+        code_cooldown: t.codeCooldown,
     };
     const router = useRouter();
     const [kind, setKind] = useState<RequestKind>('refund');
@@ -57,7 +58,7 @@ export function RequestForm({ lang, dict, byEmail }: {
     async function post(url: string, body: object) {
         const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const data = await readApiJson(response);
-        if (!response.ok) throw new Error((data?.error === 'code_send_failed' && data.message) || errors[data?.error] || a.errors.generic);
+        if (!response.ok) throw new Error(errors[data?.error] || a.errors.generic);
         return data;
     }
     async function run(what: typeof busy, work: () => Promise<void>) {

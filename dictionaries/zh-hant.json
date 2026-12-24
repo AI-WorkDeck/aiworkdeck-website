@@ -422,7 +422,8 @@
     "signedOutDesc": "填寫註冊時使用的電子郵件，以驗證碼確認後即可提交，不需要登入。",
     "backToSignIn": "返回登入",
     "tooLong": "說明最多 {n} 字，請縮短一些。",
-    "tooManyToday": "今天提交的申請已達上限，請明天再試。"
+    "tooManyToday": "今天提交的申請已達上限，請明天再試。",
+    "codeCooldown": "請稍等一分鐘再試。"
   },
   "articlesPage": {
     "eyebrow": "文章 · 公眾號",

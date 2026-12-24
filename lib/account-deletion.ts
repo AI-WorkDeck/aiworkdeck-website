@@ -329,7 +329,7 @@ async function closeAccount(userId: string, lang: Locale): Promise<DeleteAccount
   const account: ClosedAccount = {
     id: userId, tombstone, authorLabel: deletedDisplayName(),
     // 已注销的账户行里是匿名代号，不是旧用户名
-    ...(user && !isDeletedUser(user) ? { phone: user.phone, email: user.emailVerifiedAt ? user.email : undefined, username: user.username } : {}),
+    ...(user && !isDeletedUser(user) ? { phone: user.phone, email: user.emailVerifiedAt ? user.email : undefined, address: user.email, username: user.username } : {}),
   };
   // 提交之后不再读库：那时出错会被误报成没有注销
   const stillRenewing = appleAutoRenews(userId);

@@ -1566,7 +1566,8 @@
     "signedOutDesc": "Enter the email you registered with. Once you confirm it with a code, you can submit without signing in.",
     "backToSignIn": "Back to sign-in",
     "tooLong": "Details can be up to {n} characters. Please shorten the text.",
-    "tooManyToday": "You have reached today's limit for requests. Please try again tomorrow."
+    "tooManyToday": "You have reached today's limit for requests. Please try again tomorrow.",
+    "codeCooldown": "Please wait a minute and try again."
   },
   "purchase": {
     "buy": "Buy",

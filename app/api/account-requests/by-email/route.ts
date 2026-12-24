@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { NextRequest, NextResponse } from 'next/server';
 import { accountRequestsEnabled } from '@/lib/account-request-policy';
-import { AccountRequestError, parseRequest, readBody, requestError, SCENE_ACCOUNT_REQUEST, senderForEmail, submitRequest } from '@/lib/account-requests';
+import { AccountRequestError, parseRequest, readBody, requestError, SCENE_ACCOUNT_REQUEST, senderForEmail, submitRequest, throttleKey } from '@/lib/account-requests';
 import { clientIp, loginAllowed, recordLoginFailure } from '@/lib/login-throttle';
 import { normalizeEmail, verifyCode } from '@/lib/mail-auth';
 import { emailIsAccount } from '@/lib/mail-policy';
@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
     const input = parseRequest(body); // before the code, which works only once
     let email: string;
     try { email = normalizeEmail(typeof body.email === 'string' ? body.email : ''); } catch { throw new AccountRequestError('invalid_email'); }
-    const bucket = `account-request:${email}`;
+    const bucket = throttleKey(email);
     const ip = clientIp(request);
     if (!loginAllowed(bucket, ip)) throw new AccountRequestError('too_many_attempts', 429);
     try { verifyCode(SCENE_ACCOUNT_REQUEST, email, typeof body.code === 'string' ? body.code : ''); }

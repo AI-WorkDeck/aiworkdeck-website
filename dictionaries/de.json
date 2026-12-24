@@ -1566,7 +1566,8 @@
     "signedOutDesc": "Geben Sie die E-Mail-Adresse ein, mit der Sie sich registriert haben. Nach der Bestätigung per Code können Sie die Anfrage ohne Anmeldung senden.",
     "backToSignIn": "Zurück zur Anmeldung",
     "tooLong": "Die Beschreibung darf höchstens {n} Zeichen lang sein. Bitte kürzen Sie den Text.",
-    "tooManyToday": "Sie haben das heutige Limit für Anfragen erreicht. Bitte versuchen Sie es morgen erneut."
+    "tooManyToday": "Sie haben das heutige Limit für Anfragen erreicht. Bitte versuchen Sie es morgen erneut.",
+    "codeCooldown": "Bitte warten Sie eine Minute und versuchen Sie es erneut."
   },
   "purchase": {
     "buy": "Kaufen",

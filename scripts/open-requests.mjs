@@ -9,10 +9,14 @@ import Database from 'better-sqlite3';
 
 try {
   const db = new Database(path.join(process.cwd(), 'data', 'awd.db'), { readonly: true, fileMustExist: true, timeout: 5000 });
-  const { n, first } = db.prepare("SELECT COUNT(*) AS n, MIN(createdAt) AS first FROM account_request WHERE status <> 'done'").get();
+  const rows = db.prepare("SELECT createdAt FROM account_request WHERE status <> 'done'").pluck().all();
   db.close();
-  const day = first && new Date(first).toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
-  console.log(n ? `未办结 ${n} 件，最早一件提交于 ${day}。` : '未办结 0 件。');
+  const times = rows.filter(t => /^\d{4}-\d{2}-\d{2}T/.test(t)).map(t => Date.parse(t)).filter(t => !Number.isNaN(t));
+  const unknown = rows.length - times.length;
+  const day = () => new Date(Math.min(...times)).toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
+  if (!rows.length) console.log('未办结 0 件。');
+  else if (!times.length) console.log(`未办结 ${rows.length} 件，提交日期未知。`);
+  else console.log(`未办结 ${rows.length} 件，最早一件提交于 ${day()}${unknown ? `，另有 ${unknown} 件日期未知` : ''}。`);
 } catch (e) {
   console.error(`读不到用户请求：${e.code ?? e.message}`);
   process.exit(1);

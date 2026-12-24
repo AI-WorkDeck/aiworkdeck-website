@@ -1538,7 +1538,8 @@
     "signedOutDesc": "填写注册时用的邮箱，用验证码确认后即可提交，不需要登录。",
     "backToSignIn": "返回登录",
     "tooLong": "说明最多 {n} 字，请删短一些。",
-    "tooManyToday": "今天提交的请求已达上限，请明天再试。"
+    "tooManyToday": "今天提交的请求已达上限，请明天再试。",
+    "codeCooldown": "请稍等一分钟再试。"
   },
   "purchase": {
     "buy": "购买",

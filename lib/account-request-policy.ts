@@ -19,6 +19,9 @@ export function accountRequestsEnabled(env: Record<string, string | undefined> =
   return SITE_ID === 'intl';
 }
 
+/** Under this key wrong codes are counted (lib/login-throttle.ts), apart from sign-in. */
+export const THROTTLE_PREFIX = 'account-request:';
+
 /** Stands in the account column once the account is closed. One word for everybody, so it leads to nobody. */
 export const CLOSED_SENDER = 'closed';
 /** What a completed request of a closed account loses: only number, type, dates and status remain. */

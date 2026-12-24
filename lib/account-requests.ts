@@ -5,10 +5,11 @@ import type Database from 'better-sqlite3';
 import { NextResponse } from 'next/server';
 import { getDb, withTransaction } from './db';
 import { closingTime, findUserByAccount, findUserByEmail, findUsersByIds, isDeletedUser, type User } from './users';
-import { CLEARED_REQUEST, DETAILS_MAX, REQUEST_KINDS, REQUEST_STATUSES, type OwnRequest, type RequestKind, type RequestStatus } from './account-request-policy';
+import { CLEARED_REQUEST, DETAILS_MAX, REQUEST_KINDS, REQUEST_STATUSES, THROTTLE_PREFIX, type OwnRequest, type RequestKind, type RequestStatus } from './account-request-policy';
 
 /** Refund, data export and other personal-data requests made on the website (table account_request). */
 export const SCENE_ACCOUNT_REQUEST = 'account_request';
+export const throttleKey = (email: string) => THROTTLE_PREFIX + email;
 export const NOTE_MAX = 2000;
 /** Per account or address within 24 hours. */
 export const MAX_PER_DAY = 10;

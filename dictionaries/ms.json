@@ -1536,7 +1536,8 @@
     "signedOutDesc": "Masukkan e-mel yang anda gunakan semasa mendaftar. Selepas mengesahkannya dengan kod, anda boleh menghantar tanpa log masuk.",
     "backToSignIn": "Kembali ke log masuk",
     "tooLong": "Butiran boleh mengandungi sehingga {n} aksara. Sila pendekkan teks.",
-    "tooManyToday": "Anda telah mencapai had permintaan hari ini. Sila cuba lagi esok."
+    "tooManyToday": "Anda telah mencapai had permintaan hari ini. Sila cuba lagi esok.",
+    "codeCooldown": "Sila tunggu seminit dan cuba lagi."
   },
   "purchase": {
     "buy": "Beli",

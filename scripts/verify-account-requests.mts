@@ -28,6 +28,7 @@ const { createUser, findOrCreateByEmail, findOrCreateByPhone } = await import('@
 const { createSession } = await import('@/lib/sessions');
 const { deleteAccount, tombstoneUserId } = await import('@/lib/account-deletion');
 const requests = await import('@/lib/account-requests');
+const { recordLoginFailure } = await import('@/lib/login-throttle');
 const { DETAILS_MAX, accountRequestsEnabled } = await import('@/lib/account-request-policy');
 const submit = (await import('@/app/api/account-requests/route')).POST;
 const sendCode = (await import('@/app/api/account-requests/send-code/route')).POST;
@@ -190,7 +191,13 @@ if (intl) {
     assert.deepEqual(sent, ['alice@example.invalid', 'nobody@example.invalid']);
     const cool = [await call(sendCode, { email: 'alice@example.invalid' }, { ip: '192.0.2.23' }), await call(sendCode, { email: 'nobody@example.invalid' }, { ip: '192.0.2.24' })];
     assert.deepEqual(cool[0], cool[1]);
-    assert.equal(cool[0].data.error, 'code_send_failed');
+    assert.deepEqual(cool[0], { status: 429, data: { error: 'code_cooldown' } });
+    const mailWorks = globalThis.fetch;
+    for (const status of [422, 429, 500]) {
+        globalThis.fetch = (async () => new Response('{}', { status })) as typeof fetch;
+        assert.deepEqual(await call(sendCode, { email: `fails${status}@example.invalid` }, { ip: '192.0.2.26' }), { status: 400, data: { error: 'code_send_failed' } }, 'no text from the mail service or the server');
+    }
+    globalThis.fetch = mailWorks;
     assert.equal((await call(sendCode, { email: 'not-an-address' })).data.error, 'invalid_email');
     assert.equal(sent.length, 2);
     for (let i = 0; i < 5; i++) assert.equal((await call(sendCode, { email: `many${i}@example.invalid` }, { ip: '192.0.2.25' })).status, 200);
@@ -287,6 +294,35 @@ for (const id of openIds) {
 for (const id of others) assert.deepEqual(rowOf(id), beforeClosing[id]);
 ok('closing: an open request stays until it is completed, then it is cleared the same way; other people are not touched');
 
+// A wrong code leaves a failure count under the address; closing removes that too, confirmed address or not.
+const failures = (email: string) => count('login_attempt WHERE key LIKE ?', `%${email}`);
+const leaving = [findOrCreateByEmail('gone@example.invalid').user, (await person('req-gone', 'gone-too@example.invalid')).user];
+for (const u of [...leaving, bob.user]) recordLoginFailure(requests.throttleKey(u.email), '');
+for (const u of leaving) { assert.equal(failures(u.email), 1); assert.ok('deletedAt' in await deleteAccount(u.id)); assert.equal(failures(u.email), 0, u.email); }
+assert.equal(failures(bob.user.email), 1);
+ok('closing: the failure count of the request form goes too');
+
+// Sent by code from the address of an account that never confirmed it: cleared with that account all the same.
+const frank = await person('req-frank', 'frank@example.invalid');
+const byFrank = [send({ email: 'frank@example.invalid' }, 'refund'), send({ email: 'frank@example.invalid' }, 'export')];
+const stranger = send({ email: 'no-account@example.invalid' }, 'refund');
+for (const id of [byFrank[0], stranger]) await patch(id, { status: 'done', note: 'dana note' });
+await patch(byFrank[1], { status: 'processing', note: 'dana note' });
+const strangerBefore = rowOf(stranger);
+for (const id of byFrank) beforeClosing[id] = rowOf(id);
+assert.ok('deletedAt' in await deleteAccount(frank.user.id));
+const clean = (id: string) => {
+    const { kind, createdAt } = beforeClosing[id], { doneAt, ...rest } = rowOf(id);
+    assert.ok(doneAt);
+    assert.deepEqual(rest, { id, userId: 'closed', email: null, emailVerified: 0, kind, details: null, status: 'done', note: null, createdAt });
+};
+clean(byFrank[0]);
+assert.deepEqual(rowOf(byFrank[1]), { ...beforeClosing[byFrank[1]], userId: 'closed' });
+await patch(byFrank[1], { status: 'done' });
+clean(byFrank[1]);
+assert.deepEqual(rowOf(stranger), strangerBefore, 'a request from an address without an account keeps its three years');
+ok('closing: requests from the same address are cleared whether or not the account confirmed it');
+
 // An address the account never confirmed is copied too, marked as such, and is nobody else's request.
 const erin = await person('req-erin', 'erin@example.invalid');
 const noMail = findOrCreateByPhone('13800007399').user;
@@ -353,6 +389,14 @@ db.prepare("UPDATE account_request SET userId='secret-account', details='secret 
 db.prepare("INSERT INTO account_request(id,email,kind,createdAt) VALUES('secret-id','secret@example.invalid','refund','2026-12-29T00:00:00.000Z')").run();
 const stateBefore = JSON.stringify(db.prepare('SELECT * FROM account_request').all());
 assert.deepEqual(daily(), { code: 0, out: '未办结 2 件，最早一件提交于 2026-12-28。\n', err: '' }, 'date in Beijing time, nothing else printed');
+for (const bad of ['', '1', '2026-13-45T00:00:00.000Z']) {
+    db.prepare("UPDATE account_request SET createdAt=? WHERE id='open'").run(bad);
+    assert.deepEqual(daily(), { code: 0, out: '未办结 2 件，最早一件提交于 2026-12-29，另有 1 件日期未知。\n', err: '' }, bad);
+}
+db.exec("UPDATE account_request SET status='done' WHERE id='secret-id'; UPDATE account_request SET createdAt='bad' WHERE id='open'");
+assert.deepEqual(daily(), { code: 0, out: '未办结 1 件，提交日期未知。\n', err: '' });
+db.exec("UPDATE account_request SET status='received' WHERE id='secret-id'");
+db.exec("UPDATE account_request SET createdAt='2026-12-27T17:00:00.000Z' WHERE id='open'");
 assert.equal(JSON.stringify(db.prepare('SELECT * FROM account_request').all()), stateBefore);
 db.exec("UPDATE account_request SET status='done'");
 assert.deepEqual(daily(), { code: 0, out: '未办结 0 件。\n', err: '' });

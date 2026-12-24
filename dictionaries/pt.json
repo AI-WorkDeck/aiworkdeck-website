@@ -1576,7 +1576,8 @@
     "signedOutDesc": "Digite o e-mail usado no cadastro. Depois de confirmá-lo com um código, você pode enviar sem entrar na conta.",
     "backToSignIn": "Voltar ao login",
     "tooLong": "Os detalhes podem ter até {n} caracteres. Encurte o texto.",
-    "tooManyToday": "Você atingiu o limite de solicitações de hoje. Tente novamente amanhã."
+    "tooManyToday": "Você atingiu o limite de solicitações de hoje. Tente novamente amanhã.",
+    "codeCooldown": "Aguarde um minuto e tente novamente."
   },
   "purchase": {
     "buy": "Comprar",

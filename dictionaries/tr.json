@@ -1536,7 +1536,8 @@
     "signedOutDesc": "Kayıt olurken kullandığınız e-postayı girin. Kodla doğruladıktan sonra oturum açmadan gönderebilirsiniz.",
     "backToSignIn": "Oturum açmaya dön",
     "tooLong": "Açıklama en fazla {n} karakter olabilir. Lütfen metni kısaltın.",
-    "tooManyToday": "Bugünkü talep sınırına ulaştınız. Lütfen yarın tekrar deneyin."
+    "tooManyToday": "Bugünkü talep sınırına ulaştınız. Lütfen yarın tekrar deneyin.",
+    "codeCooldown": "Lütfen bir dakika bekleyip tekrar deneyin."
   },
   "purchase": {
     "buy": "Satın al",

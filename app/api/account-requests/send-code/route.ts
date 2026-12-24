@@ -6,7 +6,7 @@ import { AccountRequestError, readBody, requestError, SCENE_ACCOUNT_REQUEST } fr
 import { CaptchaRejected, verifyCaptcha } from '@/lib/captcha';
 import { CodeSendBlocked } from '@/lib/code-send-guard';
 import { clientIp } from '@/lib/login-throttle';
-import { MailError, mailEnabled, normalizeEmail, sendCode } from '@/lib/mail-auth';
+import { MailCooldownError, MailError, mailEnabled, normalizeEmail, sendCode } from '@/lib/mail-auth';
 import { emailIsAccount } from '@/lib/mail-policy';
 
 /** Code for someone who cannot sign in. Sent to any address, so the answer never tells whether an account exists. */
@@ -24,7 +24,9 @@ export async function POST(request: NextRequest) {
   } catch (e) {
     if (e instanceof CaptchaRejected) return NextResponse.json({ error: 'captcha_failed' }, { status: 403 });
     if (e instanceof CodeSendBlocked) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
-    if (e instanceof MailError) return NextResponse.json({ error: 'code_send_failed', message: e.message }, { status: 400 });
+    // The page has these in its own language; the text of the error is English only.
+    if (e instanceof MailCooldownError) return NextResponse.json({ error: 'code_cooldown' }, { status: 429 });
+    if (e instanceof MailError) return NextResponse.json({ error: 'code_send_failed' }, { status: 400 });
     return requestError(e);
   }
 }

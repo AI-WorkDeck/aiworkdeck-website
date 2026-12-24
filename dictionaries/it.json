@@ -1568,7 +1568,8 @@
     "signedOutDesc": "Inserisca l’email usata per la registrazione. Dopo averla confermata con un codice, può inviare la richiesta senza accedere.",
     "backToSignIn": "Torna all’accesso",
     "tooLong": "I dettagli possono avere al massimo {n} caratteri. Accorci il testo.",
-    "tooManyToday": "Ha raggiunto il limite di richieste per oggi. Riprovi domani."
+    "tooManyToday": "Ha raggiunto il limite di richieste per oggi. Riprovi domani.",
+    "codeCooldown": "Attenda un minuto e riprovi."
   },
   "purchase": {
     "buy": "Acquista",
