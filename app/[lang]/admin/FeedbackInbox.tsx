@@ -35,7 +35,7 @@ interface FeedbackBrief {
     page: string | null;
     appVersion: string | null;
     platform: string | null;
-    status: 'NEW' | 'PR_OPENED' | 'EMAILED' | 'SKIPPED' | 'FAILED';
+    status: 'NEW' | 'HELD' | 'PR_OPENED' | 'EMAILED' | 'SKIPPED' | 'FAILED' | 'RESOLVED';
     triageVerdict: string | null;
     prUrl: string | null;
     lastError: string | null;
@@ -61,17 +61,36 @@ interface FeedbackDetail extends FeedbackBrief {
 
 const STATUS: Record<FeedbackBrief['status'], { label: string; tone: Tone }> = {
     NEW: { label: '待处理', tone: 'warn' },
-    PR_OPENED: { label: '已开 PR', tone: 'ok' },
-    EMAILED: { label: '已发邮件', tone: 'ok' },
-    SKIPPED: { label: '已跳过', tone: 'muted' },
+    HELD: { label: '疑似重复', tone: 'muted' },
+    PR_OPENED: { label: '在修', tone: 'ok' },
+    EMAILED: { label: '已转给维护者', tone: 'ok' },
+    SKIPPED: { label: '不用处理', tone: 'muted' },
     FAILED: { label: '处理失败', tone: 'danger' },
+    RESOLVED: { label: '已处理', tone: 'ok' },
 };
 
-const FILTERS: Array<{ key: string; label: string }> = [
-    { key: '', label: '全部' },
-    { key: 'NEW', label: '待处理' },
-    { key: 'FAILED', label: '处理失败' },
+/** 默认只看要人处理的：待处理与处理失败。同一段话灌进来很多次的收在「疑似重复」里。 */
+const OPEN = 'open';
+const FILTERS: Array<{ key: string; label: string; statuses: string[] }> = [
+    { key: OPEN, label: '要处理', statuses: ['NEW', 'FAILED'] },
+    { key: 'EMAILED', label: '已转给维护者', statuses: ['EMAILED'] },
+    { key: 'HELD', label: '疑似重复', statuses: ['HELD'] },
+    { key: '', label: '全部', statuses: [''] },
 ];
+
+type Row = FeedbackBrief & { same: number };
+
+/** 一字不差的几条并成一行，标出条数；开发测试版自己发的不算用户反馈。 */
+function groupSame(items: FeedbackBrief[]): Row[] {
+    const rows = new Map<string, Row>();
+    for (const fb of items) {
+        if (fb.appVersion === 'dev') continue;
+        const key = fb.text?.trim() || `#${fb.id}`;
+        const row = rows.get(key);
+        if (row) row.same++; else rows.set(key, { ...fb, same: 1 });
+    }
+    return [...rows.values()];
+}
 
 function shortTime(t: string | null): string {
     return t ? t.replace('T', ' ').slice(0, 16) : '';
@@ -94,30 +113,37 @@ function triageLines(d: FeedbackDetail): string[] {
 
 export function FeedbackInbox({ focusId }: { focusId?: number }) {
     const { fetch } = useAdminSite();
-    const [items, setItems] = useState<FeedbackBrief[] | null>(null);
+    const [items, setItems] = useState<Row[] | null>(null);
     const [configured, setConfigured] = useState(true);
     const [error, setError] = useState('');
-    const [filter, setFilter] = useState('');
+    const [filter, setFilter] = useState(OPEN);
     const [openId, setOpenId] = useState<number | null>(null);
     const [detail, setDetail] = useState<FeedbackDetail | null>(null);
     const [detailError, setDetailError] = useState('');
+    const seq = useRef(0);
     const focusRef = useRef<HTMLTableRowElement | null>(null);
     // 深链只定位一次：之后维护者自由点别的行，不再被拽回去
     const focusConsumed = useRef(false);
 
-    const load = useCallback(async (status: string) => {
+    const load = useCallback(async (key: string) => {
+        const mine = ++seq.current;
         setItems(null);
         setError('');
-        const res = await fetch(`/api/admin/feedback${status ? `?status=${status}` : ''}`);
-        if (!res.ok) {
-            const body = await res.json().catch(() => null);
+        try {
+            const pages = await Promise.all(FILTERS.find(f => f.key === key)!.statuses.map(async status => {
+                const res = await fetch(`/api/admin/feedback${status ? `?status=${status}` : ''}`);
+                if (!res.ok) throw new Error();
+                return res.json();
+            }));
+            if (mine !== seq.current) return;
+            setConfigured(pages.every(p => p.configured !== false));
+            const all = pages.flatMap(p => p.items ?? []) as FeedbackBrief[];
+            setItems(key === '' ? all.map(fb => ({ ...fb, same: 1 })) : groupSame(all));
+        } catch {
+            if (mine !== seq.current) return;
             setItems([]);
-            setError(body?.detail || '收件箱暂时读不到，稍后重试');
-            return;
+            setError('反馈暂时读不到，稍后重试');
         }
-        const body = await res.json();
-        setConfigured(body.configured !== false);
-        setItems(body.items ?? []);
     }, []);
 
     const openDetail = useCallback(async (id: number) => {
@@ -149,8 +175,7 @@ export function FeedbackInbox({ focusId }: { focusId?: number }) {
     if (!configured) {
         return (
             <Notice tone="warn">
-                未配置收件箱取件密钥（AWD_FEEDBACK_INBOX_TOKEN）。在两台官网实例的环境变量里填入
-                云端收件箱的 FEEDBACK_OPTIMIZER_TOKEN 后重启即可。
+                这个站还没有连上反馈收件箱。请让负责服务器的同事填上取件密钥（AWD_FEEDBACK_INBOX_TOKEN）。
             </Notice>
         );
     }
@@ -158,7 +183,7 @@ export function FeedbackInbox({ focusId }: { focusId?: number }) {
     return (
         <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-x-5">
                     {FILTERS.map(f => (
                         <button
                             key={f.key}
@@ -167,10 +192,10 @@ export function FeedbackInbox({ focusId }: { focusId?: number }) {
                                 setOpenId(null);
                                 setDetail(null);
                             }}
-                            className={`rounded-full px-3 py-1 text-xs transition-colors ${
+                            className={`h-11 whitespace-nowrap text-sm transition-colors ${
                                 filter === f.key
-                                    ? 'bg-king-forest text-white'
-                                    : 'bg-white/70 text-neutral-gray-medium hover:text-neutral-gray-dark'
+                                    ? 'font-semibold text-king-forest'
+                                    : 'text-neutral-gray-medium hover:text-ink'
                             }`}
                         >
                             {f.label}
@@ -193,7 +218,7 @@ export function FeedbackInbox({ focusId }: { focusId?: number }) {
             {items === null ? (
                 <TableSkeleton rows={5} cols={5} />
             ) : items.length === 0 && openId === null ? (
-                <EmptyState icon={Inbox} title="没有反馈" hint="这个筛选档下还没有用户反馈。" />
+                <EmptyState icon={Inbox} title={filter === OPEN ? '没有要处理的反馈' : '没有反馈'} />
             ) : (
                 <TableShell>
                     <Thead>
@@ -228,7 +253,8 @@ export function FeedbackInbox({ focusId }: { focusId?: number }) {
                                             <td className={`${TD} whitespace-nowrap`}>{shortTime(fb.createdAt)}</td>
                                             <td className={TD}>{fb.username}</td>
                                             <td className={`${TD} max-w-[22rem]`}>
-                                                <span className="line-clamp-1">{snippet}</span>
+                                                <span className="line-clamp-2">{snippet}</span>
+                                                {fb.same > 1 && <span className="text-xs text-neutral-gray-medium">同样的内容共 {fb.same} 条</span>}
                                             </td>
                                         </>
                                     }

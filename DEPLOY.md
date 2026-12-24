@@ -1547,10 +1547,14 @@ OpenRouter 桌面直连保留既有子key机制：按可用金额设limit，并�
 
 ### 维护者后台双站切换（dev-board#1596）
 
-`/zh/admin` 与 `/zh/admin/telemetry` 顶部可选择国内站/国际站，选项保存在当前页面
-`adminSite=cn|intl` 参数中。登录只校验入口站的 `AWD_ADMIN_TOKEN`；所有远端管理请求
+`/zh/admin` 的概览把两站相加（另一站经转发接口只取汇总数），其余页面右上角选择国内站/国际站，
+选项保存在 `adminSite=cn|intl` 参数中。登录只校验入口站的 `AWD_ADMIN_TOKEN`；所有远端管理请求
 （含社区管理、反馈附件、账本票据和 CSV/资源包下载）由入口站服务器受限转发。
 两站数据库、用户登录、账务及币种保持分离，不做数据合库或同步。
+
+首屏数字的口径只在 `lib/admin-metrics.ts`，取数在 `lib/admin-summary.ts`。「内部 / 测试」账号不计入：
+公司域名邮箱、种子账号、配置里的商店审核账号和 `dev` 版本的电脑自动认定，其余在「用户」页标记，
+或部署后在站点目录运行 `scripts/mark-internal.mts`（先不加 `--apply` 看个数）。
 
 启用前需先将本版本部署到两站，以提供 `X-AWD-Admin-Site` 响应标识。仅需要国内入口时，
 只在北京官网原有 `.env.local` 新增 `AWD_ADMIN_RELAY_TOKEN`，值对应国际站现有

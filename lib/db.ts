@@ -2057,6 +2057,19 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       );
     `),
   },
+  // 「内部 / 测试」标记，见 lib/account-marks.ts。只存 id 与真假，不存姓名、原因等文字。
+  {
+    version: 77,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS internal_mark (
+        kind TEXT NOT NULL CHECK (kind IN ('account','install')),
+        id TEXT NOT NULL,
+        internal INTEGER NOT NULL CHECK (internal IN (0,1)),
+        markedAt TEXT NOT NULL,
+        PRIMARY KEY (kind, id)
+      );
+    `),
+  },
 ];
 
 /**

@@ -26,9 +26,10 @@ export function inboxConfigured(): boolean {
 }
 
 /** 带取件密钥打收件箱。凭据只在这里出现，不进 URL、不到浏览器。 */
-export function inboxFetch(path: string): Promise<Response> {
+export function inboxFetch(path: string, signal?: AbortSignal): Promise<Response> {
   return fetch(`${inboxBase()}${path}`, {
     headers: { 'X-Optimizer-Token': inboxToken() },
     cache: 'no-store',
+    signal,
   });
 }

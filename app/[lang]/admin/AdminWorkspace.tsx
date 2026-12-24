@@ -1,91 +1,220 @@
 'use client';
 
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { ChevronDown, LogOut } from 'lucide-react';
 import type { Dictionary } from '@/get-dictionary';
 import { LOCALE_META, type Locale } from '@/i18n-config';
 import { SITE_ID, siteConfigOf, type SiteId } from '@/lib/site-config';
 import { BqtAdmin } from './BqtAdmin';
+import { ChargesPanel } from './ChargesPanel';
 import { CircleAdmin } from './CircleAdmin';
+import { CommunityModeration } from './CommunityModeration';
+import { CostLedger } from './CostLedger';
+import { DeveloperReview } from './DeveloperReview';
+import { FeedbackInbox } from './FeedbackInbox';
+import { Login } from './Login';
+import { MENU, type Tab } from './nav';
+import { Overview } from './Overview';
+import { PackReview } from './PackReview';
+import { PluginReview } from './PluginReview';
+import { QuizGrowth } from './QuizGrowth';
+import { AiSection } from './sections/AiSection';
+import { CommerceSection } from './sections/CommerceSection';
+import { EarningsSection } from './sections/EarningsSection';
+import { FailedSection } from './sections/FailedSection';
+import { GiftSection } from './sections/GiftSection';
+import { InstallsSection } from './sections/InstallsSection';
+import { PricingSection } from './sections/PricingSection';
+import { SkillsSection } from './sections/SkillsSection';
+import { UsersSection } from './sections/UsersSection';
+import { TelemetryDashboard } from './telemetry/TelemetryDashboard';
+import { T } from './text';
+import { Transparency } from './Transparency';
+import { SectionHeader, Skeleton } from './ui';
+import { readView, type Scope, type View } from './view';
 
-/** 顶部标签：前两个是站点切换；包晴天固定管国内站；Circle 律所两站各有一份，自带站点选择。 */
-export type AdminTab = SiteId | 'bqt' | 'circle';
-export const ADMIN_TABS: AdminTab[] = ['cn', 'intl', 'bqt', 'circle'];
-
-function siteClient(site: SiteId, copy: Dictionary['adminSites'], lang: Locale) {
+export function siteClient(site: SiteId, copy: Dictionary['adminSites'], lang: Locale, needLogin: () => void) {
     const config = siteConfigOf(site);
-    const url = (path: string) => {
-        if (path === '/api/admin/login' || site === SITE_ID) return path;
-        return `/api/admin/sites/${site}/${path.slice('/api/'.length)}`;
-    };
+    const url = (path: string) => site === SITE_ID ? path : `/api/admin/sites/${site}/${path.slice('/api/'.length)}`;
     return {
-        site, config, url, copy, locale: LOCALE_META[lang].bcp47,
+        site, config, url, copy, needLogin, locale: LOCALE_META[lang].bcp47,
         fetch: (path: string, init?: RequestInit) => window.fetch(url(path), { ...init, cache: 'no-store' }),
-        pageUrl: (path: string) => `${path}?adminSite=${site}`,
+        /** 后台内的链接，带上站点。 */
+        adminUrl: (tab: Tab, target: SiteId = site) => `/${lang}/admin?tab=${tab}&adminSite=${target}`,
         publicUrl: (path: string) => `${config.origin}${path}${path.includes('?') ? '&' : '?'}site=${site}`,
     };
 }
-const AdminSite = createContext<ReturnType<typeof siteClient> | null>(null);
+export type SiteClient = ReturnType<typeof siteClient>;
+const AdminSite = createContext<SiteClient | null>(null);
 export function useAdminSite() {
     const value = useContext(AdminSite);
     if (!value) throw new Error('AdminWorkspace required');
     return value;
 }
 
-const TAB_CLASS = (active: boolean) =>
-    `rounded-lg px-5 py-2 text-sm font-semibold ${active ? 'bg-king-forest text-white' : 'text-neutral-gray-dark hover:bg-neutral-gray-pale'}`;
+export function AdminWorkspace({ initial, copy, lang }: { initial: View; copy: Dictionary['adminSites']; lang: Locale }) {
+    const [view, setView] = useState(initial);
+    const [authed, setAuthed] = useState<'checking' | 'yes' | 'no' | 'offline'>('checking');
+    const [menuOpen, setMenuOpen] = useState(false);
+    const needLogin = useCallback(() => setAuthed('no'), []);
+    const clients = useMemo(() => ({
+        cn: siteClient('cn', copy, lang, needLogin), intl: siteClient('intl', copy, lang, needLogin),
+    }), [copy, lang, needLogin]);
 
-export function AdminWorkspace({ initialTab, initialCircleSite, sitesOnly = false, copy, lang, children }: {
-    initialTab: AdminTab; initialCircleSite: SiteId; copy: Dictionary['adminSites']; lang: Locale; children: ReactNode;
-    /** 只有站点切换（如使用统计子页），不出包晴天/Circle 标签。 */
-    sitesOnly?: boolean;
-}) {
-    const [tab, setTab] = useState(initialTab);
-    const [circleSite, setCircleSite] = useState(initialCircleSite);
-    const site: SiteId = tab === 'bqt' ? 'cn' : tab === 'circle' ? circleSite : tab;
-    const client = useMemo(() => siteClient(site, copy, lang), [site, copy, lang]);
-    function writeUrl(nextTab: AdminTab, nextCircleSite: SiteId) {
+    const check = useCallback(async () => {
+        try {
+            const res = await clients[SITE_ID].fetch('/api/admin/charges');
+            setAuthed(res.status === 401 ? 'no' : res.ok ? 'yes' : 'offline');
+        } catch {
+            setAuthed('offline');
+        }
+    }, [clients]);
+    useEffect(() => { check(); }, [check]);
+    useEffect(() => {
+        const back = () => setView(readView(new URLSearchParams(window.location.search)));
+        window.addEventListener('popstate', back);
+        return () => window.removeEventListener('popstate', back);
+    }, []);
+
+    function go(tab: Tab, scope: Scope = view.scope) {
         const url = new URL(window.location.href);
-        url.searchParams.set('adminSite', nextTab);
-        if (nextTab === 'circle') url.searchParams.set('circleSite', nextCircleSite);
-        else url.searchParams.delete('circleSite');
-        window.history.replaceState(null, '', url);
+        url.search = '';
+        if (tab !== 'overview') url.searchParams.set('tab', tab);
+        if (scope !== 'all') url.searchParams.set('adminSite', scope);
+        window.history.pushState(null, '', url);
+        setView({ tab, scope });
+        setMenuOpen(false);
+        window.scrollTo({ top: 0 });
     }
-    function select(next: AdminTab) {
-        if (next === tab) return;
-        // Every mounted panel keeps its own target. Old responses cannot fill the new site's forms.
-        setTab(next);
-        writeUrl(next, circleSite);
-    }
-    function selectCircleSite(next: SiteId) {
-        if (next === circleSite) return;
-        setCircleSite(next);
-        writeUrl(tab, next);
-    }
-    // 新标签页拿到 401 时回到本机站点标签登录（口令 cookie 按当前域名生效）。
-    const goLogin = () => select(SITE_ID);
-    const notice = tab === 'bqt'
-        ? copy.bqtNotice
-        : tab === 'circle'
-            ? copy.circleNotice.replace('{site}', copy[site])
-            : copy.notice.replace('{site}', copy[site]).replace('{currency}', client.config.currency);
-    return <>
-        <section className="mb-8 rounded-xl border border-neutral-gray-light bg-white/80 p-4" aria-label={copy.manage}>
-            <div className="flex flex-wrap gap-2" role="tablist" aria-label={copy.choose}>
-                {(sitesOnly ? (['cn', 'intl'] as const) : ADMIN_TABS).map(id => <button key={id} type="button" role="tab" aria-selected={tab === id}
-                    className={TAB_CLASS(tab === id)} onClick={() => select(id)}>{copy[id]}</button>)}
-            </div>
-            {tab === 'circle' && (
-                <div className="mt-3 flex flex-wrap items-center gap-2" role="radiogroup" aria-label={copy.circleSite}>
-                    <span className="text-xs font-medium tracking-[0.14em] uppercase text-neutral-gray-medium me-1">{copy.circleSite}</span>
-                    {(['cn', 'intl'] as const).map(id => <button key={id} type="button" role="radio" aria-checked={circleSite === id}
-                        className={`rounded-md border px-3 py-1 text-xs font-medium ${circleSite === id ? 'border-king-forest bg-king-forest/10 text-king-forest' : 'border-neutral-gray-light text-neutral-gray-dark hover:bg-neutral-gray-pale'}`}
-                        onClick={() => selectCircleSite(id)}>{copy[id]}</button>)}
+
+    if (authed === 'checking') return <div className="mx-auto max-w-sm pt-20"><Skeleton className="h-48 w-full" /></div>;
+    if (authed !== 'yes') return <Login offline={authed === 'offline'} onDone={check} />;
+
+    const { tab } = view;
+    const group = MENU.find(g => g.tabs.some(t => t.key === tab))!;
+    // 包晴天只在国内站运行；除概览外，其余页面一次只看一个站
+    const site: SiteId = tab === 'bqt' ? 'cn' : view.scope === 'all' ? SITE_ID : view.scope;
+    const scopes: Scope[] = tab === 'overview' ? ['all', 'cn', 'intl'] : tab === 'bqt' ? [] : ['cn', 'intl'];
+
+    return (
+        <div dir="ltr" className="lg:grid lg:grid-cols-[9rem_minmax(0,1fr)] lg:gap-12">
+            <nav aria-label={T.menu} className="mb-6 lg:sticky lg:top-28 lg:mb-0 lg:self-start">
+                <button
+                    type="button"
+                    aria-expanded={menuOpen}
+                    onClick={() => setMenuOpen(!menuOpen)}
+                    className="flex h-11 w-full items-center justify-between border-b border-neutral-gray-light text-base font-semibold text-ink lg:hidden"
+                >
+                    {group.label}
+                    <ChevronDown className={`h-5 w-5 text-neutral-gray-medium transition-transform ${menuOpen ? 'rotate-180' : ''}`} strokeWidth={1.75} />
+                </button>
+                <ul className={`${menuOpen ? 'block' : 'hidden'} border-b border-neutral-gray-light py-2 lg:block lg:border-0 lg:py-0`}>
+                    {MENU.map(g => (
+                        <li key={g.label}>
+                            <button
+                                type="button"
+                                aria-current={g === group ? 'page' : undefined}
+                                onClick={() => go(g.tabs[0].key)}
+                                className={`flex h-11 w-full items-center text-start text-[15px] transition-colors lg:h-10 ${
+                                    g === group ? 'font-semibold text-king-forest' : 'text-neutral-gray-dark hover:text-king-forest'
+                                }`}
+                            >
+                                {g.label}
+                            </button>
+                        </li>
+                    ))}
+                    <li className="mt-2 border-t border-neutral-gray-light/70 pt-2">
+                        <button
+                            type="button"
+                            onClick={async () => {
+                                await window.fetch('/api/admin/login', { method: 'DELETE' });
+                                needLogin();
+                            }}
+                            className="flex h-11 w-full items-center gap-2 text-sm text-neutral-gray-medium hover:text-ink lg:h-10"
+                        >
+                            <LogOut className="h-4 w-4" strokeWidth={1.75} />{T.logout}
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+
+            <div className="min-w-0">
+                <div className="mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+                    {group.tabs.length > 1 ? (
+                        <div className="-mx-1 flex max-w-full gap-5 overflow-x-auto px-1">
+                            {group.tabs.map(t => (
+                                <button
+                                    key={t.key}
+                                    type="button"
+                                    aria-current={t.key === tab ? 'page' : undefined}
+                                    onClick={() => go(t.key)}
+                                    className={`h-11 whitespace-nowrap border-b-2 text-sm transition-colors ${
+                                        t.key === tab ? 'border-king-forest font-semibold text-king-forest' : 'border-transparent text-neutral-gray-medium hover:text-ink'
+                                    }`}
+                                >
+                                    {t.label}
+                                </button>
+                            ))}
+                        </div>
+                    ) : <h1 className="sr-only text-2xl font-semibold text-ink lg:not-sr-only">{group.label}</h1>}
+                    {scopes.length > 0 && (
+                        <div role="group" aria-label={copy.choose} className="flex rounded-full bg-neutral-gray-light/50 p-1">
+                            {scopes.map(s => {
+                                const active = tab === 'overview' ? view.scope === s : site === s;
+                                return (
+                                    <button
+                                        key={s}
+                                        type="button"
+                                        aria-pressed={active}
+                                        onClick={() => go(tab, s)}
+                                        className={`h-9 rounded-full px-4 text-sm transition-colors ${active ? 'bg-white font-semibold text-ink shadow-sm' : 'text-neutral-gray-dark hover:text-ink'}`}
+                                    >
+                                        {T.scopes[s]}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    )}
                 </div>
-            )}
-            <p className="mt-3 text-sm text-neutral-gray-medium">{notice}</p>
-        </section>
-        <AdminSite.Provider key={`${tab}:${site}`} value={client}>
-            {tab === 'bqt' ? <BqtAdmin onNeedLogin={goLogin} /> : tab === 'circle' ? <CircleAdmin onNeedLogin={goLogin} /> : children}
-        </AdminSite.Provider>
-    </>;
+                {tab === 'overview' ? (
+                    <Overview scope={view.scope} clients={clients} open={go} />
+                ) : (
+                    <AdminSite.Provider key={`${tab}:${site}`} value={clients[site]}>
+                        <div className="flex flex-col gap-6"><Page tab={tab} feedbackId={view.feedbackId} /></div>
+                    </AdminSite.Provider>
+                )}
+            </div>
+        </div>
+    );
+}
+
+function Titled({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+    return <><SectionHeader title={title} description={description} />{children}</>;
+}
+
+function Page({ tab, feedbackId }: { tab: Tab; feedbackId?: number }) {
+    const { needLogin } = useAdminSite();
+    switch (tab) {
+        case 'users': return <UsersSection />;
+        case 'telemetry': return <TelemetryDashboard />;
+        case 'installs': return <InstallsSection />;
+        case 'growth': return <Titled title="法律人格测试" description="「测测你是哪种法律人」的参与、类型分布与来源，按北京时间。"><QuizGrowth /></Titled>;
+        case 'costs': return <Titled title="成本和余额" description="外部服务还剩多少、每天用多少、还能用几天。"><ChargesPanel /><CostLedger /></Titled>;
+        case 'commerce': return <CommerceSection />;
+        case 'earnings': return <EarningsSection />;
+        case 'gift': return <GiftSection />;
+        case 'transparency': return <Titled title="账目公开" description="每半年公布一次账目与使用情况。先「自动取数」，再补渠道费、前期垫付与捐赠，上传凭证后发布，最后导出 Markdown 贴到仓库。"><Transparency /></Titled>;
+        case 'feedback': return <FeedbackInbox focusId={feedbackId} />;
+        case 'plugins': return <Titled title="插件审核" description="插件和桌面端有同样的权限，每个版本都要单独看过再通过。"><PluginReview /></Titled>;
+        case 'developers': return <DeveloperReview />;
+        case 'packs': return <Titled title="资源包审核" description="资源包里是会在用户电脑上运行的程序。通过后还要在服务器上推送镜像。"><PackReview /></Titled>;
+        case 'skills': return <SkillsSection />;
+        case 'community': return <Titled title="社区" description="帖子的置顶、精选、隐藏和删除，用户举报，以及聊天室发言。"><CommunityModeration /></Titled>;
+        case 'failed': return <FailedSection />;
+        case 'ai': return <AiSection />;
+        case 'pricing': return <PricingSection />;
+        case 'bqt': return <BqtAdmin onNeedLogin={needLogin} />;
+        case 'circle': return <CircleAdmin onNeedLogin={needLogin} />;
+        default: return null;
+    }
 }

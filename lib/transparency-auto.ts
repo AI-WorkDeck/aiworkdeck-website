@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { installMarks } from './account-marks';
 import { getDb } from '@/lib/db';
 import { COST_CATALOG, gatewayCostWindow } from '@/lib/cost-ledger';
 import { SITE_ID, siteConfigOf } from '@/lib/site-config';
@@ -118,24 +119,19 @@ function countUsers(from: string, to: string): { total: number; fresh: number } 
 function countInstalls(from: string, to: string, nowMs: number): { total: number; active: number } {
     const d = getDb();
     const toDate = beijingDate(to);
-    const total = (
-        d
-            .prepare('SELECT COUNT(DISTINCT installId) AS n FROM telemetry_rollup WHERE date < ?')
-            .get(toDate) as { n: number }
-    ).n;
+    // 我们自己的电脑和自动测试不算用户（lib/account-marks.ts）
+    const marks = installMarks();
+    const count = (rows: unknown[]) => (rows as { id: string }[]).filter(r => !marks.get(r.id)?.internal).length;
+    const total = count(d.prepare('SELECT DISTINCT installId AS id FROM telemetry_rollup WHERE date < ?').all(toDate));
 
     // 活跃窗口取「期末前 30 天」；期次还没走完时期末就是现在——否则半年报的活跃数
     // 会在期中永远显示 0（未来 30 天当然没有数据）。
     const endMs = Math.min(Date.parse(to), nowMs);
     const activeFromDate = beijingDate(new Date(endMs - 30 * 86400_000).toISOString());
     const activeToDate = beijingDate(new Date(endMs).toISOString());
-    const active = (
-        d
-            .prepare(
-                'SELECT COUNT(DISTINCT installId) AS n FROM telemetry_rollup WHERE date >= ? AND date <= ?'
-            )
-            .get(activeFromDate, activeToDate) as { n: number }
-    ).n;
+    const active = count(
+        d.prepare('SELECT DISTINCT installId AS id FROM telemetry_rollup WHERE date >= ? AND date <= ?').all(activeFromDate, activeToDate)
+    );
     return { total, active };
 }
 

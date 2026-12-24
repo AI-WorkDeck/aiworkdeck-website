@@ -8,24 +8,12 @@ import type { ComponentType, ReactNode } from 'react';
  * 所有后台页面一律从这里取件，不要在页面里各写各的灰阶与圆角。
  */
 
-/** 眉标：细线 + 全大写小字，全站统一的区块引子 */
-export function Eyebrow({ children }: { children: ReactNode }) {
-    return (
-        <span className="inline-flex items-center gap-2.5 text-[11px] font-medium tracking-[0.22em] uppercase text-neutral-gray-medium">
-            <span className="w-8 h-px bg-king-forest/40" />
-            {children}
-        </span>
-    );
-}
-
-/** 区块标题：每个后台分区的开场（眉标 + 衬线标题 + 说明 + 右侧操作） */
+/** 区块标题：每个后台分区的开场（标题 + 说明 + 右侧操作） */
 export function SectionHeader({
-    eyebrow,
     title,
     description,
     actions,
 }: {
-    eyebrow: string;
     title: string;
     description?: ReactNode;
     actions?: ReactNode;
@@ -33,8 +21,7 @@ export function SectionHeader({
     return (
         <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
-                <Eyebrow>{eyebrow}</Eyebrow>
-                <h2 className="text-2xl font-semibold text-neutral-dark-bg mt-2.5">{title}</h2>
+                <h2 className="text-2xl font-semibold text-neutral-dark-bg">{title}</h2>
                 {description && (
                     <p className="text-sm leading-relaxed text-neutral-gray-medium mt-1.5 max-w-2xl">{description}</p>
                 )}

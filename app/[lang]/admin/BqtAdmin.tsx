@@ -208,7 +208,6 @@ export function BqtAdmin({ onNeedLogin }: { onNeedLogin: () => void }) {
     return (
         <div className="flex flex-col gap-8">
             <SectionHeader
-                eyebrow="计费线 · 包晴天"
                 title="包晴天律师积分通道"
                 description="扫码绑定的包晴天律师使用平台 AI 时，按比例扣包晴天积分而不是本站钱包。通道关闭时律师回到本站钱包计费。"
                 actions={
