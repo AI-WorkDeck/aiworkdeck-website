@@ -370,8 +370,30 @@ AWD_MAIL_FROM="AI WorkDeck <no-reply@send.workdeck.ai>"
 （口令登录不受影响，存量用户仍能进来，影响面是新注册）。
 **注入密钥之前先确认发信域名在 Resend 里是 verified。**
 
-**大陆站不要配这一组**：那边账号本体是手机号，端点存在但会明确回
-「本站不使用邮箱验证码」。
+**大陆站不用这一组**，发信走 7.2a；配了也不会用。
+
+### 7.2a 大陆站发信（阿里云邮件推送）
+
+大陆站的所有邮件（重置密码与旧邮箱绑定的验证码、评论与审核通知、徽章、下载链接、「提交需求」提醒、余额与到期告警）
+都走阿里云邮件推送，**不走 Resend**。通道只由站点决定（`lib/mail-transport.ts`），不看哪一套设置在：
+大陆站就算还留着 `AWD_MAIL_RESEND_KEY`，也不会用它。服务器固定是 `smtpdm.aliyun.com:465`（TLS），写在代码里，不是设置。
+
+三项缺一项就是「邮件未配置」：验证码接口回 `mail_not_configured`，通知与告警不发，后台「成本台账」会提示。
+
+```bash
+AWD_MAIL_SMTP_USERNAME=<控制台里建好的发信地址>
+AWD_MAIL_SMTP_PASSWORD=<该发信地址的 SMTP 密码>
+AWD_MAIL_SMTP_FROM="AI WorkDeck <与上面相同的发信地址>"   # 尖括号里必须与 USERNAME 相同，否则会被拒
+```
+
+- **先配好这三项再部署这个版本**，否则部署后大陆站一封邮件都发不出去（不会退回 Resend）。
+- `AWD_MAIL_FROM` 与 `AWD_MAIL_RESEND_KEY` 官网不再读，但服务器上的巡检脚本可能还在读，确认它们也换掉之前不要删、也不要改值。
+- 收件人 `AWD_COST_ALERT_EMAIL`、`AWD_FEATURE_REQUEST_NOTIFY_TO` 不变。
+- 部署后的检查：后台「成本台账」不再提示未配置；用一个已绑定邮箱的验收账号点一次「忘记密码」，确认收到信、发件地址正确。
+- 发不出去时日志里是 `[mail] not sent: kind=… via=directmail reason=… status=… code=…`，不含收件人和内容。
+  `rejected` + `EAUTH` 是账号或密码不对；`rejected` 其他多半是发信地址与账号不一致，或内容被拒；
+  `bad_address` 是对方不收这个地址；`busy` 是太快或超出配额；`unreachable` 是连不上（检查 465 出口）。
+- 回退到旧版本会重新走 Resend。
 
 ### 7.3 人机验证（两站都要，供应商不同）
 
@@ -1212,8 +1234,8 @@ cron（只挂在新加坡机，DB-IP 每月初发布，每天跑一次：已是�
 
 **过期告警**（超过 35 天或缺失）：
 1. 复用 9.5 的成本台账 cron（`POST /api/admin/costs/refresh`，每天 8:30）：`AI_REGION_COUNTRY_SOURCE=geoip` 时
-   它会检查库的年龄，超过 35 天或缺失就用成本预警同一通道（Resend，`AWD_COST_ALERT_EMAIL` / `AWD_MAIL_RESEND_KEY` /
-   `AWD_MAIL_FROM`）给维护者发信，72 小时内不重发；结果也写在该 cron 的 JSON 里，即 `/var/log/awd-cost-refresh.log`
+   它会检查库的年龄，超过 35 天或缺失就用成本预警同一通道（收件人 `AWD_COST_ALERT_EMAIL`，发信设置见 7.2 与 7.2a）
+   给维护者发信，72 小时内不重发；结果也写在该 cron 的 JSON 里，即 `/var/log/awd-cost-refresh.log`
    的 `geoip` 字段（`alarm: true` 即告警）。没配邮件时只有日志。
 2. 站点进程在库超过 35 天后每天在 `pm2 logs` 里写一行 `[ai-region] GeoIP database is N days old`；超过 45 天
    该行写明「not used, closed-weight models are denied」。

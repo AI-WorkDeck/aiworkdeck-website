@@ -16,7 +16,7 @@ import { siteConfig } from '@/lib/site-config';
  *
  * 环境变量：
  * - AWD_FEATURE_REQUEST_NOTIFY_TO  通知邮件收件人（优化者/维护者邮箱）；不配则跳过邮件
- * - AWD_MAIL_RESEND_KEY / AWD_MAIL_FROM  发信凭据，与邮箱验证码同一套
+ * - 发信设置与邮箱验证码同一套，见 lib/mail-transport.ts
  * - AWD_FEEDBACK_INBOX_BASE  收件箱地址（复用 lib/feedback-inbox.ts 的读取，默认生产地址）
  */
 

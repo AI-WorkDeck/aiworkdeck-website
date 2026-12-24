@@ -63,6 +63,6 @@ Repeat for `intl`. The script uses synthetic accounts, intercepted delivery and 
 - 绑定保留 website ID、phone、密码 hash/version，写入规范化 email 和 emailVerifiedAt。邮箱已属另一活跃官网 ID（含未验证记录）返回 `409 email_conflict`；本账号已有不同已验证邮箱返回 `409 verified_email_conflict`，不自动合并或换绑。无会话 401；无手机号/密码 403。
 - 用户 JSON 的同步读改写函数均使用同一 SQLite immediate 锁，防止并发 profile/avatar/create/delete 写回旧快照丢失绑定。验证码消费与绑定在锁内完成；JSON 文件与 SQLite 不是跨存储崩溃原子事务，因此进程在文件写入后、SQLite提交前异常退出时需重新验证，不能声称具有分布式事务保证。
 
-国内邮件需 `AWD_MAIL_RESEND_KEY`、`AWD_MAIL_FROM`。2026-10-15 主任务只读核实 CN 主机 `.env.local` 两项非空；未读取或复制内容，未验证运行时加载或真实投递。部署前仍需用隔离验收账号完成真实验证码收发和旧邮箱数据复用验收。
+国内邮件走阿里云邮件推送，需要 `AWD_MAIL_SMTP_USERNAME`、`AWD_MAIL_SMTP_PASSWORD`、`AWD_MAIL_SMTP_FROM`（DEPLOY.md 7.2a）。部署前仍需用隔离验收账号完成真实验证码收发和旧邮箱数据复用验收。
 
 `verify-legacy-email-migration.mts` 在独立临时目录使用合成用户/会话、种入测试验证码及内存拦截的 CAPTCHA/邮件响应，覆盖 CN/INTL 站点隔离、认证、用途、冲突、稳定身份、两进程争绑、profile/create 并发写和注销；不表示真实邮件交付已验收。
