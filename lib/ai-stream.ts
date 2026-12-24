@@ -2,6 +2,7 @@ import { postpaidPolicy,POSTPAID_VERSION } from './postpaid';
 import { platformProvider } from './platform-ai/config';
 import { connectBailianSkill } from './platform-ai/skill';
 import type { AiUsageSettleResult } from './ai-usage';
+import { errorKind } from './error-kind';
 /**
  * 官网 AI 生成的流式 Harness（对齐桌面端 harness 的四件套：重试 / 心跳 / 看门狗 / 错误显性化）。
  *
@@ -16,6 +17,7 @@ import type { AiUsageSettleResult } from './ai-usage';
  *   构思期报 reasoning 字数——「no output yet 挂 66 秒」的观感问题即源于只数正文。
  * - **错误必落日志**：此前 ai_bad_output / 流中断不打日志，pm2 里一条不留，
  *   排障只能翻 nginx。现在所有失败路径都带 logTag 落 console.error。
+ *   日志只写长度、错误类型与错误码，提问、回答、标题、正文都不进日志。
  *
  * 事件协议（两条路由一致）：
  *   {type:'progress', phase:'thinking'|'writing', chars, elapsedMs}
@@ -101,13 +103,13 @@ export async function connectOpenRouter(req: UpstreamRequest, logTag: string): P
       return { ok: false, error: 'ai_upstream_error' };
     }
     // 网络层失败（北京出口偶发 TCP 超时）：退避 1s 重试一次
-    console.error(`[${logTag}] upstream connect failed, retrying once`, e);
+    console.error(`[${logTag}] upstream connect failed, retrying once`, errorKind(e));
     await new Promise(r => setTimeout(r, RETRY_DELAY_MS));
     try {
       res = await attempt();
     } catch (e2) {
       clearTimeout(timer);
-      console.error(`[${logTag}] upstream connect failed after retry`, e2);
+      console.error(`[${logTag}] upstream connect failed after retry`, errorKind(e2));
       return { ok: false, error: 'ai_upstream_error' };
     }
   }
@@ -115,7 +117,10 @@ export async function connectOpenRouter(req: UpstreamRequest, logTag: string): P
   if (!res.ok || !res.body) {
     clearTimeout(timer);
     const detail = await res.text().catch(() => '');
-    console.error(`[${logTag}] openrouter error`, res.status, detail.slice(0, 500));
+    // 报错正文可能回显提问，只记长度和错误码
+    let code: unknown;
+    try { code = JSON.parse(detail)?.error?.code; } catch { /* 不是 JSON */ }
+    console.error(`[${logTag}] openrouter error`, res.status, { bodyChars: detail.length, code: /^[\w.-]{1,64}$/.test(String(code ?? '')) ? code : undefined });
     return {
       ok: false,
       error: res.status === 429 ? 'ai_busy' : 'ai_upstream_error',
@@ -275,7 +280,7 @@ export function relayOpenRouterStream(opts: RelayOptions): ReadableStream<Uint8A
         }
       } catch (e) {
         // 看门狗 abort 也走到这里；completed 保持 false
-        console.error(`[${opts.logTag}] stream read failed`, e);
+        console.error(`[${opts.logTag}] stream read failed`, errorKind(e));
       } finally {
         clearInterval(heartbeat);
         clearInterval(watchdog);
@@ -291,7 +296,7 @@ export function relayOpenRouterStream(opts: RelayOptions): ReadableStream<Uint8A
       try {
         await opts.finalize({ content, reasoning, usage, completed, send });
       } catch (e) {
-        console.error(`[${opts.logTag}] finalize failed`, e);
+        console.error(`[${opts.logTag}] finalize failed`, errorKind(e));
         send({ type: 'error', error: e instanceof Error&&e.message==='usage_pending'?'ai_usage_pending':'ai_upstream_error' });
       }
       closed = true;

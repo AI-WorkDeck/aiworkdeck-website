@@ -3,6 +3,7 @@ import path from 'path';
 import { SKILL_ID_RE } from './skill-id';
 import { isSkillCategory } from './skill-categories';
 import { siteConfig } from '@/lib/site-config';
+import { errorKind } from './error-kind';
 
 export { SKILL_ID_RE };
 
@@ -60,7 +61,7 @@ function readSkills(): SkillEntry[] {
   } catch (e) {
     // 数据文件损坏（如写入中途被打断）：降级返回空集合而不是让整站 500，
     // 但必须打出明确日志——这不是合法的空结果，是故障。
-    console.error('[skills-store] skills.json 解析失败，降级为空集合:', e);
+    console.error('[skills-store] skills.json 解析失败，降级为空集合:', errorKind(e));
     return [];
   }
 }
