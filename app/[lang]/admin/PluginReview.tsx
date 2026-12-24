@@ -199,8 +199,8 @@ export function PluginReview({ onReviewed }: { onReviewed?: () => Promise<void> 
             )}
             {!signingConfigured && !mirror && (
                 <Notice tone="danger">
-                    服务器未配置 <code className="font-mono">AWD_PLUGIN_SIGNING_KEY</code>，无法签名上架。
-                    请先生成 Ed25519 密钥对并写入环境变量，公钥同步到桌面端配置。
+                    这台服务器缺少签名密钥（AWD_PLUGIN_SIGNING_KEY），现在不能通过插件。
+                    请技术同事处理。
                 </Notice>
             )}
             <p role="status" aria-live="polite" className="sr-only">{loading ? '正在读取审核队列' : msg}</p>
@@ -259,7 +259,7 @@ export function PluginReview({ onReviewed }: { onReviewed?: () => Promise<void> 
                                     {p.description || '（无描述）'}
                                 </p>
                                 <p className="mt-1.5 text-xs text-neutral-gray-medium/90">
-                                    作者 {p.author}（{p.authorId}）· {p.requiresDeveloperReview === false ? '免费开源社区投稿' : `资格 ${p.developerStatus}`} · {formatSize(p.size)} · {p.scan.classCount} 个 class ·{' '}
+                                    作者 {p.author}（{p.authorId}）· {p.requiresDeveloperReview === false ? '免费开源社区投稿' : `资格 ${p.developerStatus}`} · {formatSize(p.size)} · {p.scan.classCount} 个程序文件 ·{' '}
                                     {new Date(p.submittedAt).toLocaleString('zh-CN')}
                                 </p>
                                 {p.homepage && <a href={p.homepage} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-block text-xs text-king-forest underline underline-offset-2">公开源码地址</a>}

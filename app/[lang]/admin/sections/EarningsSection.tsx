@@ -51,7 +51,7 @@ export function EarningsSection() {
         }
         if (
             !window.confirm(
-                `确认给「${displayName}」补发 ${fmtYuan(pendingCents)} 的 Credits（reward 批次）并标记已结算？\n说明：${note}`
+                `确认给「${displayName}」补发 ${fmtYuan(pendingCents)} 的 Credits并标记已结算？\n说明：${note}`
             )
         ) {
             return;
@@ -79,7 +79,7 @@ export function EarningsSection() {
         <>
             <SectionHeader
                 title="收益结算"
-                description="分成已改为即时入账：成交时按 70% 直接发为创作者的 Credits（reward 批次，不可提现、24 个月有效），无需人工打款。下表为对账视图；若因历史遗留出现「待结算」，「补结算」会一次性把该创作者的欠账补发成 Credits 并写入 admin_audit。"
+                description="卖出后，作者马上得到 70% 的 Credits，不能提现，24 个月有效，不用人工打款。下面只用来对账；万一有以前没发的，会显示「待结算」，可以在这里补发，操作会留记录。"
             />
             {settleMsg && <Notice>{settleMsg}</Notice>}
             {!commerce ? (
@@ -120,7 +120,7 @@ export function EarningsSection() {
                                                 [e.creatorUserId]: ev.target.value,
                                             }))
                                         }
-                                        placeholder="结算说明（转账凭证）"
+                                        placeholder="为什么要补发"
                                         className="w-56 bg-white text-neutral-gray-dark"
                                     />
                                     <Button
@@ -130,7 +130,7 @@ export function EarningsSection() {
                                         disabled={busy === `settle-${e.creatorUserId}`}
                                         className="font-bold"
                                     >
-                                        标记已结算
+                                        补发
                                     </Button>
                                 </div>
                             )}

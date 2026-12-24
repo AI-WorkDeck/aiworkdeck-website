@@ -101,9 +101,9 @@ interface Paged<T> { total: number; page: number; pageSize: number; rows: T[] }
 
 const ERRORS: Record<string, string> = {
     ratio_required: '请先设置并保存「积分比例」再开启通道。',
-    env_missing: '服务器缺少 AWD_BQT_MEMBER_BASE_URL / APP_ID / APP_SECRET 环境变量，无法开启通道。',
+    env_missing: '服务器上的连接信息不全，开不了。请技术同事补上下面标红的几项。',
     invalid_cents_per_point: '积分比例需大于 0、不超过 100000，最多 4 位小数。',
-    invalid_margin: '毛利乘数需在 1 到 10 之间（留空 = 跟随全站）。',
+    invalid_margin: '加价倍数需在 1 到 10 之间（留空 = 跟随全站）。',
     invalid_tunnel_enabled: '通道开关取值无效。',
     invalid_grant_pro_rights: 'Pro 权益开关取值无效。',
     empty_patch: '没有需要保存的改动。',
@@ -117,7 +117,7 @@ const ERRORS: Record<string, string> = {
 const FIELD_LABEL: Record<string, string> = {
     tunnelEnabled: '通道开关',
     centsPerPoint: '积分比例（分/积分）',
-    marginMultiplier: '包晴天线毛利乘数',
+    marginMultiplier: '加价倍数',
     grantProRights: '有效会员享 Pro 权益',
 };
 
@@ -292,11 +292,11 @@ function SettingsView({ data, onSaved, explain, fmtTime, fmtYuan }: { data: Over
     const ratioOk = ratio.trim() !== '' && Number.isFinite(ppy) && ppy > 0;
     const cpp = ratioOk ? 100 / ppy : 0;
     const marginNum = margin.trim() === '' ? data.globalMargin : Number(margin);
-    const inactiveReason = !settings.tunnelEnabled ? '后台开关未开' : !settings.centsPerPoint ? '未设积分比例' : !connection.envComplete ? '环境变量不全' : '';
+    const inactiveReason = !settings.tunnelEnabled ? '后台开关未开' : !settings.centsPerPoint ? '未设积分比例' : !connection.envComplete ? '连接信息不全' : '';
 
     return (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <Panel title="通道开关" description="通道实际生效需同时满足：后台开关开、积分比例已设、服务器环境变量齐全。">
+            <Panel title="通道开关" description="要生效，三样都要有：开关打开、设好积分比例、服务器上的连接信息齐全。">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex flex-col gap-1.5 text-sm">
                         <StatusDot tone={settings.tunnelEnabled ? 'ok' : 'muted'}>后台开关：{settings.tunnelEnabled ? '已开' : '已关'}</StatusDot>
@@ -310,23 +310,23 @@ function SettingsView({ data, onSaved, explain, fmtTime, fmtYuan }: { data: Over
                 {msg && <div className="mt-4"><Notice tone={msg.tone}>{msg.text}</Notice></div>}
             </Panel>
 
-            <Panel title="连接状态" description="环境变量只在服务器配置，后台只显示是否配置，不显示密钥。">
+            <Panel title="连接状态" description="这几项由技术同事在服务器上设置，这里只显示有没有设好。">
                 <ConfigStatus ok={!!connection.baseUrl} label="接口地址" detail={<span className="font-mono" dir="ltr">{connection.baseUrl ?? 'AWD_BQT_MEMBER_BASE_URL'}</span>} />
                 <ConfigStatus ok={!!connection.appIdMasked} label="App ID" detail={<span className="font-mono" dir="ltr">{connection.appIdMasked ?? 'AWD_BQT_MEMBER_APP_ID'}</span>} />
-                <ConfigStatus ok={connection.secretConfigured} label="App Secret" detail="AWD_BQT_MEMBER_APP_SECRET（不回显）" />
+                <ConfigStatus ok={connection.secretConfigured} label="App Secret" detail={connection.secretConfigured ? '已设置，不显示' : 'AWD_BQT_MEMBER_APP_SECRET'} />
                 <LookupBox explain={explain} fmtTime={fmtTime} />
             </Panel>
 
             <Panel title="计费设置" description="积分比例只影响之后登记的扣减；已登记的扣减按登记时的积分发送（包晴天要求重发原积分）。" className="xl:col-span-2">
                 <form onSubmit={saveSettings} className="grid gap-6 md:grid-cols-3">
-                    <Field label="积分比例：1 元 = N 积分" suffix="centsPerPoint = 100 / N" hint="按律师在包晴天买积分的价格定，例如 1 元 = 3 积分。最多 4 位小数。">
+                    <Field label="积分比例：1 元 = N 积分" hint="按律师在包晴天买积分的价格定，例如 1 元 = 3 积分。最多 4 位小数。">
                         <Input value={ratio} onChange={e => setRatio(e.target.value)} inputMode="decimal" placeholder="例如 3" className="bg-white" />
                     </Field>
-                    <Field label="包晴天线毛利乘数" suffix="marginMultiplier"
+                    <Field label="加价倍数"
                         hint={`留空 = 跟随全站（当前 ×${data.globalMargin}）。生效值 ×${data.effectiveMargin}。1.0 = 按成本、不加价。`}>
                         <Input value={margin} onChange={e => setMargin(e.target.value)} inputMode="decimal" placeholder={`跟随全站 ×${data.globalMargin}`} className="bg-white" />
                     </Field>
-                    <Field label="有效会员享 Pro 权益" suffix="grantProRights" hint="会员 ACTIVE 且开通 AI 工作台时，按会员到期日给 Pro 权益。">
+                    <Field label="有效会员享 Pro 权益" hint="会员有效并且开通了 AI 工作台时，Pro 权益给到会员到期那天。">
                         <label className="flex h-10 items-center gap-2 text-sm text-neutral-gray-dark">
                             <input type="checkbox" checked={grantPro} onChange={e => setGrantPro(e.target.checked)} className="h-4 w-4 accent-king-forest" />
                             {grantPro ? '享有' : '不享有'}
@@ -339,7 +339,7 @@ function SettingsView({ data, onSaved, explain, fmtTime, fmtYuan }: { data: Over
                                     <p>1 元 = {ppy} 积分（1 积分 = {fmtYuan(cpp)}）；一次 {fmtYuan(50)} 的调用扣 <b className="font-mono">{pointsFor(50, cpp)}</b> 积分。</p>
                                     {Number.isFinite(marginNum) && marginNum >= 1 && (
                                         <p className="mt-1 text-neutral-gray-medium">
-                                            上游成本 {fmtYuan(50)} × 毛利 {marginNum} = 售价 {fmtYuan(Math.ceil(50 * marginNum))}，扣 {pointsFor(Math.ceil(50 * marginNum), cpp)} 积分。扣分向上取整到 0.01 积分。
+                                            进价 {fmtYuan(50)} × {marginNum} = 售价 {fmtYuan(Math.ceil(50 * marginNum))}，扣 {pointsFor(Math.ceil(50 * marginNum), cpp)} 积分。扣分向上取整到 0.01 积分。
                                         </p>
                                     )}
                                 </>

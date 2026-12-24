@@ -10,7 +10,7 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { getDb } from './db';
+import { getDb, withTransaction } from './db';
 import { isReviewIdentity } from './review-account';
 import { REVIEW_IDENTITY } from './review-access';
 import { siteConfigOf } from './site-config';
@@ -89,6 +89,27 @@ export function markTargetExists(kind: MarkKind, id: string): boolean {
   return kind === 'account'
     ? allAccounts().some(u => u.id === id)
     : !!getDb().prepare('SELECT 1 FROM telemetry_rollup WHERE installId = ? LIMIT 1').get(id);
+}
+
+export const GROUP_NAME_MAX = 20;
+
+/** 账号 → 分组名。分组仍是真实用户，照常计入；首页漏斗可以选择不算某一组。 */
+export function accountGroups(): Map<string, string> {
+  return new Map((getDb().prepare('SELECT userId, name FROM account_group').all() as { userId: string; name: string }[]).map(r => [r.userId, r.name]));
+}
+
+/** 把几个账号放进一个组；name 为空则移出分组。不存在的账号整批拒绝。 */
+export function setGroup(ids: string[], name: string, nowIso = new Date().toISOString()): boolean {
+  const known = new Set(allAccounts().filter(u => !u.deletedAt).map(u => u.id));
+  if (ids.some(id => !known.has(id))) return false;
+  withTransaction(db => {
+    for (const id of ids) {
+      if (!name) db.prepare('DELETE FROM account_group WHERE userId = ?').run(id);
+      else db.prepare(`INSERT INTO account_group (userId, name, updatedAt) VALUES (?, ?, ?)
+        ON CONFLICT (userId) DO UPDATE SET name = excluded.name, updatedAt = excluded.updatedAt`).run(id, name, nowIso);
+    }
+  });
+  return true;
 }
 
 /**

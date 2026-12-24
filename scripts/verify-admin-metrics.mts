@@ -230,6 +230,25 @@ assert.equal(withRequests.todo.find(t => t.kind === 'requests')!.count, 1);
   fs.writeFileSync('data/users.json', JSON.stringify(file));
 }
 
+// ---- 分组：照常计入，漏斗可以不算某一组 ----
+{
+  const { POST } = await import('@/app/api/admin/groups/route');
+  const post = (body: unknown, authed = true) => POST(new NextRequest('https://console.example/api/admin/groups', { method: 'POST', headers: authed ? { cookie: `awd_admin=${process.env.AWD_ADMIN_TOKEN}` } : {}, body: JSON.stringify(body) }));
+  assert.equal((await post({ ids: ['lawyer1'], name: '培训' }, false)).status, 401);
+  assert.equal((await post({ ids: ['lawyer1', 'nobody'], name: '培训' })).status, 404);
+  assert.equal((await siteSummary(false, NOW)).groups.length, 0, '有一个不存在就整批不改');
+  assert.equal((await post({ ids: ['lawyer1'], name: 'x'.repeat(21) })).status, 400);
+  assert.equal((await post({ ids: ['lawyer1'], name: ' 培训 ' })).status, 200);
+  const g = await siteSummary(false, NOW);
+  assert.equal(g.funnel.now.registered, 1, '分组不影响总数');
+  assert.deepEqual(g.groups.map(x => [x.name, x.funnel.now.registered]), [['培训', 1]]);
+  assert.equal(m.without(g.funnel, g.groups[0].funnel).now.registered, 0);
+  const both = m.combine([g, { ...g, site: SITE_ID === 'cn' ? 'intl' : 'cn' }])!;
+  assert.equal(both.groups[0].funnel.now.registered, 2);
+  assert.equal((await post({ ids: ['lawyer1'], name: '' })).status, 200);
+  assert.equal((await siteSummary(false, NOW)).groups.length, 0);
+}
+
 // ---- 插件同步只在国际站有意义 ----
 if (SITE_ID === 'intl') {
   assert.equal(pluginSync()!.late, true, '没有目录文件 = 从未同步');

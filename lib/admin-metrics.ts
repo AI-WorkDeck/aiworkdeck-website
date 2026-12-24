@@ -139,6 +139,14 @@ export function balanceOf(m: Money): number {
   return m.incomeCents - m.refundCents - m.aiCostCents - m.serviceCostCents;
 }
 
+type Funnels = { now: Funnel; before: Funnel };
+/** 去掉某一组人之后的漏斗：组内的人单独算过一遍，逐项减掉。 */
+export function without(total: Funnels, group: Funnels): Funnels {
+  const step = (a: Step, b: Step): Step => ({ done: a.done - b.done, due: a.due - b.due, waiting: a.waiting - b.waiting });
+  const one = (a: Funnel, b: Funnel): Funnel => ({ ...a, registered: a.registered - b.registered, firstUse: step(a.firstUse, b.firstUse), secondWeek: step(a.secondWeek, b.secondWeek) });
+  return { now: one(total.now, group.now), before: one(total.before, group.before) };
+}
+
 export type TodoKind = 'plugins' | 'developers' | 'packs' | 'reports' | 'feedback' | 'requests' | 'charges' | 'balance' | 'failures' | 'pluginSync';
 export interface Todo { kind: TodoKind; count: number; names?: string[] }
 
@@ -152,6 +160,8 @@ export interface SiteSummary {
   /** 本周在用的人里，像是我们自己但还没有人确认的。 */
   unsure: number;
   funnel: { now: Funnel; before: Funnel };
+  /** 每个分组自己的漏斗，只有近 60 天注册过人的组。 */
+  groups: { name: string; funnel: { now: Funnel; before: Funnel } }[];
   uses: UseCount[];
   money: Money;
   todo: Todo[];
@@ -165,6 +175,7 @@ export interface Combined {
   computedAt: string;
   weeks: WeekPoint[];
   funnel: { now: Funnel; before: Funnel };
+  groups: SiteSummary['groups'];
   uses: UseCount[];
 }
 
@@ -188,6 +199,11 @@ export function combine(sites: SiteSummary[]): Combined | null {
       now: rest.reduce((sum, s) => addFunnel(sum, s.funnel.now), first.funnel.now),
       before: rest.reduce((sum, s) => addFunnel(sum, s.funnel.before), first.funnel.before),
     },
+    // 两站同名的组算同一组
+    groups: [...new Set(sites.flatMap(s => s.groups.map(g => g.name)))].map(name => {
+      const [g, ...more] = sites.flatMap(s => s.groups.filter(x => x.name === name).map(x => x.funnel));
+      return { name, funnel: more.reduce((a, b) => ({ now: addFunnel(a.now, b.now), before: addFunnel(a.before, b.before) }), g) };
+    }),
     uses: first.uses
       .map(u => ({ use: u.use, people: sites.reduce((n, s) => n + (s.uses.find(x => x.use === u.use)?.people ?? 0), 0) }))
       .sort(byPeople),
