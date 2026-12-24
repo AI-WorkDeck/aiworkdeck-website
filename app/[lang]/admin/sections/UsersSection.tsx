@@ -63,7 +63,7 @@ export function UsersSection() {
     const count = (s: Show) => data.users.filter(u => s === 'check' ? u.suggested : s === 'internal' ? u.internal : s === 'real' ? !u.internal : true).length;
     const heading = (key: SortKey, label: string, right = false, def?: string) => (
         <th className={right ? TH_RIGHT : TH} aria-sort={sort.key === key ? (sort.down ? 'descending' : 'ascending') : 'none'}>
-            <button type="button" className="inline-flex min-h-8 items-center gap-1 hover:text-ink" title={def} onClick={() => setSort({ key, down: sort.key === key ? !sort.down : true })}>
+            <button type="button" className="inline-flex min-h-8 whitespace-nowrap items-center gap-1 hover:text-ink" title={def} onClick={() => setSort({ key, down: sort.key === key ? !sort.down : true })}>
                 {label}
                 {sort.key === key && (sort.down ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
             </button>

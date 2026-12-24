@@ -223,12 +223,12 @@ export function FeedbackInbox({ focusId }: { focusId?: number }) {
                 <TableShell>
                     <Thead>
                         <tr>
-                            <th className={TH}>#</th>
+                            <th className={TH}>内容</th>
+                            <th className={TH}>编号</th>
                             <th className={TH}>状态</th>
                             <th className={TH}>类型</th>
                             <th className={TH}>时间</th>
                             <th className={TH}>用户</th>
-                            <th className={TH}>内容</th>
                         </tr>
                     </Thead>
                     <tbody>
@@ -244,18 +244,18 @@ export function FeedbackInbox({ focusId }: { focusId?: number }) {
                                     onClick={() => (isOpen ? setOpenId(null) : openDetail(fb.id))}
                                     cells={
                                         <>
+                                            <td className={`${TD} min-w-[13rem] max-w-[22rem] text-ink`}>
+                                                <span className="line-clamp-2">{snippet}</span>
+                                                {fb.same > 1 && <span className="text-xs text-neutral-gray-medium">同样的内容共 {fb.same} 条</span>}
+                                            </td>
                                             <td className={`${TD} font-mono tabular-nums`}>{fb.id}</td>
                                             <td className={TD}>
                                                 <StatusDot tone={st.tone}>{st.label}</StatusDot>
                                                 <ReviewMarks fb={fb} />
                                             </td>
-                                            <td className={TD}>{fb.kind === 'IDEA' ? '建议' : '报障'}</td>
+                                            <td className={`${TD} whitespace-nowrap`}>{fb.kind === 'IDEA' ? '建议' : '报障'}</td>
                                             <td className={`${TD} whitespace-nowrap`}>{shortTime(fb.createdAt)}</td>
                                             <td className={TD}>{fb.username}</td>
-                                            <td className={`${TD} max-w-[22rem]`}>
-                                                <span className="line-clamp-2">{snippet}</span>
-                                                {fb.same > 1 && <span className="text-xs text-neutral-gray-medium">同样的内容共 {fb.same} 条</span>}
-                                            </td>
                                         </>
                                     }
                                     expanded={
