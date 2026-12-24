@@ -1413,6 +1413,11 @@
     "teamFirmRemoveTeamConfirm": "Dit team telt niet langer mee in het kantoordashboard. Verwijderen?",
     "teamFirmLeave": "Kantoor verlaten",
     "teamFirmLeaveConfirm": "Dit team telt niet langer mee in het kantoordashboard. Kantoor verlaten?",
+    "teamRemoveCodeNote": "De huidige uitnodigingscode werkt straks niet meer; stuur de nieuwe naar iedereen die nog niet lid is.",
+    "teamFirmRemoveCodeNote": "De huidige uitnodigingscode van het kantoor werkt straks niet meer; stuur de nieuwe naar teams die nog niet zijn toegetreden.",
+    "teamRemoveInvitesNote": "Openstaande uitnodigingen van deze persoon worden gesloten: {n}.",
+    "teamRemoveDone": "Verwijderd",
+    "teamRemoveDoneDesc": "Oude uitnodigingscodes werken niet meer. Gebruik voortaan:",
     "teamDashboardTitle": "Gebruiksdashboard",
     "teamRange7": "7 dagen",
     "teamRange30": "30 dagen",
@@ -1443,7 +1448,8 @@
     "teamMinutesOnly": "{m} min",
     "teamActionFailed": "Er is iets misgegaan, probeer het opnieuw",
     "teamErrors": {
-      "bad_code": "Die uitnodigingscode is onjuist of verlopen. Controleer de code en probeer het opnieuw.",
+      "bad_code": "Die uitnodigingscode is onjuist of niet meer geldig. Controleer de code of vraag om de nieuwe.",
+      "invite_not_found": "Deze uitnodiging is niet meer geldig. Vraag een teambeheerder om u opnieuw uit te nodigen.",
       "already_in_team": "U zit al in een team — verlaat het voordat u aan een ander deelneemt.",
       "forbidden": "U heeft geen toestemming om dat te doen.",
       "owner_cannot_leave": "Een teameigenaar kan het team niet verlaten. Draag eerst het team over.",
@@ -2318,7 +2324,7 @@
       "title": "Commerciële licenties & certificering",
       "body": "Naast AGPL: heb je closed-source levering, propriëtaire plugins, SaaS-exploitatie of officiële certificeringskeurmerken nodig, neem dan contact met ons op over commerciële licenties en Certified-programma's (trajecten voor implementatie, plugins en partners).",
       "disclaimer": "Deze pagina verleent geen handelsmerken of certificering; gebruik van Certified / handelsmerken vereist een schriftelijke overeenkomst.",
-      "cta": "Mail naar hi@aiworkdeck.com",
+      "cta": "Mail naar {email}",
       "mailSubject": "Vraag informatie aan over AI WorkDeck commerciële licenties / Certified"
     },
     "marketplaceAuthor": {
@@ -2346,7 +2352,7 @@
       },
       "refund": {
         "q": "Wat is het restitutiebeleid?",
-        "a": "Terugbetalingen volgen de koopovereenkomst. Mail hi@aiworkdeck.com om er een aan te vragen."
+        "a": "Terugbetalingen volgen de koopovereenkomst. Mail {email} om er een aan te vragen."
       },
       "regions": {
         "q": "Mainland versus internationale site?",
@@ -2774,6 +2780,8 @@
     }
   },
   "adminSites": {
+    "priorityReview": "Met voorrang beoordelen",
+    "reviewOverdue": "Langer dan 30 dagen",
     "lastLoginAt": "Laatste aanmelding",
     "lastLoginUnknown": "Niet vastgelegd",
     "lastLoginHint": "Geslaagde aanmelding op de website of in de client; eerdere niet vastgelegde aanmeldingen kunnen niet worden hersteld.",
@@ -2859,6 +2867,32 @@
   "videosPage": {
     "nonlitLangNote": "Engelse gesproken tekst met Chinese ondertitels in het videobeeld.",
     "episodeEyebrow": "{series} · Aflevering {n}",
+    "searchPlaceholder": "Wat wilt u doen? Bijv. een opname uitschrijven",
+    "searchEmpty": "Geen video gevonden. Probeer andere woorden.",
+    "searchClear": "Wissen",
+    "searchWords": {
+      "ep-start-01": "installeren machtigingen inloggen account microfoon",
+      "ep-start-03": "indeling instellingen panelen",
+      "ep-start-04": "feedback fout ondersteuning contact",
+      "ep-lit-01": "telefoon mobiel synchroniseren foto uploaden",
+      "ep-lit-02": "OCR tekstherkenning afbeelding",
+      "ep-lit-03": "opnemen audio transcriberen uitschrijven vergadering",
+      "ep-lit-04": "koppeling bijlage bron citaat",
+      "ep-lit-05": "chronologie tijdlijn grafiek",
+      "ep-lit-06": "bedrijf wet zoeken",
+      "ep-lit-07": "browser web internet",
+      "ep-lit-08": "klembord kopiëren plakken",
+      "ep-lit-09": "weglakken anonimiseren privacy verbergen",
+      "ep-lit-10": "versie geschiedenis herstellen ongedaan maken",
+      "ep-lit-11": "converteren exporteren Word naar PDF",
+      "ep-nonlit-08": "wijzigingen bijhouden controleren accepteren weigeren contract",
+      "ep-nonlit-12": "onderzoek bulk tabel",
+      "ep-team-01": "agenda planning werkdruk",
+      "ep-team-02": "werklogboek uren facturering tijd",
+      "ep-team-03": "cliëntportaal uploaden documenten opvragen",
+      "ep-ext-01": "marktplaats installeren extensie",
+      "ep-ext-02": "notulen vergadering transcriptie Tencent Meeting"
+    },
     "backToAll": "Alle video's",
     "prev": "Vorige",
     "next": "Volgende",

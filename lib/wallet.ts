@@ -1,8 +1,9 @@
 import { getDb, withTransaction } from './db';
 import { getOrder, markOrderPaid, markOrderRefunded, MarkPaidResult, type Order } from './orders';
 import { fulfillPurchase } from './purchases';
-import { fulfillProPayment, isLegacyProSku, isProSku, isProTestSku } from './pro-products';
-import { fulfillPluginSubscription, isPluginSubSku } from './plugin-subscriptions';
+import { fulfillProPayment } from './pro-products';
+import { termsOf } from './order-terms';
+import { fulfillPluginSubscription } from './plugin-subscriptions';
 import {
     APPSTORE_SOURCE_KIND,
     GOOGLEPLAY_SOURCE_KIND,
@@ -100,6 +101,7 @@ export function settleOrderPaid(
         const result = markOrderPaid(outTradeNo, info);
         if (!result || result.alreadyPaid) return result;
         const order = result.order;
+        const terms = termsOf(order);
         if (order.kind === 'recharge' && order.userId) {
             // Apple 内购的到账要打上可区分的 sourceKind：它不计入可退现
             // （`getRefundableCents`），堵掉「用 Apple 付款、向平台要 100% 原路退现」
@@ -145,15 +147,11 @@ export function settleOrderPaid(
                     meta: { refOrderId: order.id, permille, membershipBonus: true },
                 });
             }
-        } else if (
-            (order.kind === 'subscription' && (isProSku(order.skuId) || isProTestSku(order.skuId))) ||
-            // #228（e31e951）旧单：kind='purchase' + pro:monthly / pro:yearly。切换前已建的 pending 单
-            // 付款后回调必须照常履约（含年付）；建单侧的年付/开关拦截不作用于这里。
-            (order.kind === 'purchase' && isLegacyProSku(order.skuId))
-        ) {
-            // 个人 Pro：权益顺延 + subscription_paid (+ first_payment) + 试用转付费，同一事务、按 outTradeNo 幂等
+        } else if (terms.product === 'pro') {
+            // 个人 Pro：权益顺延 + subscription_paid (+ first_payment) + 试用转付费，同一事务、按 outTradeNo 幂等。
+            // 含 #228（e31e951）旧单：kind='purchase' + pro:monthly / pro:yearly，建单侧的年付/开关拦截不作用于这里。
             fulfillProPayment(db, order);
-        } else if (order.kind === 'subscription' && isPluginSubSku(order.skuId)) {
+        } else if (terms.product === 'plugin-pass') {
             fulfillPluginSubscription(db, order);
         } else if (order.kind === 'purchase') {
             fulfillPurchase(db, order);

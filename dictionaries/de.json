@@ -1413,6 +1413,11 @@
     "teamFirmRemoveTeamConfirm": "Dieses Team wird nicht mehr im Kanzlei-Dashboard berücksichtigt. Entfernen?",
     "teamFirmLeave": "Kanzlei verlassen",
     "teamFirmLeaveConfirm": "Dieses Team wird nicht mehr im Kanzlei-Dashboard berücksichtigt. Kanzlei verlassen?",
+    "teamRemoveCodeNote": "Der bisherige Einladungscode wird ungültig. Senden Sie den neuen an alle, die noch nicht beigetreten sind.",
+    "teamFirmRemoveCodeNote": "Der bisherige Kanzlei-Einladungscode wird ungültig. Senden Sie den neuen an alle Teams, die noch nicht beigetreten sind.",
+    "teamRemoveInvitesNote": "Offene Einladungen dieser Person werden geschlossen: {n}.",
+    "teamRemoveDone": "Entfernt",
+    "teamRemoveDoneDesc": "Alte Einladungscodes sind nicht mehr gültig. Ab jetzt gilt:",
     "teamDashboardTitle": "Nutzungs-Dashboard",
     "teamRange7": "7 Tage",
     "teamRange30": "30 Tage",
@@ -1443,7 +1448,8 @@
     "teamMinutesOnly": "{m} Min.",
     "teamActionFailed": "Etwas ist schiefgelaufen, bitte versuchen Sie es erneut",
     "teamErrors": {
-      "bad_code": "Dieser Einladungscode ist falsch oder abgelaufen. Bitte überprüfen Sie ihn und versuchen Sie es erneut.",
+      "bad_code": "Dieser Einladungscode ist falsch oder nicht mehr gültig. Prüfen Sie ihn oder fragen Sie nach dem neuen Code.",
+      "invite_not_found": "Diese Einladung ist nicht mehr gültig. Bitten Sie einen Team-Administrator, Sie erneut einzuladen.",
       "already_in_team": "Sie sind bereits in einem Team — verlassen Sie es, bevor Sie einem anderen beitreten.",
       "forbidden": "Sie sind nicht berechtigt, das zu tun.",
       "owner_cannot_leave": "Ein Teambesitzer kann das Team nicht verlassen. Übertragen Sie zuerst die Verantwortung für das Team.",
@@ -2318,7 +2324,7 @@
       "title": "Kommerzielle Lizenzen & Zertifizierung",
       "body": "Über AGPL hinaus: Wenn Sie geschlossene Quellcode-Auslieferung, proprietäre Plugins, SaaS-Betrieb oder offizielle Zertifizierungszeichen benötigen, sprechen Sie mit uns über kommerzielle Lizenzen und Certified-Programme (Deployment-, Plugin- und Partner-Tracks).",
       "disclaimer": "Diese Seite gewährt keine Markenrechte oder Zertifizierungen; die Nutzung von Certified / Marken erfordert eine schriftliche Vereinbarung.",
-      "cta": "E-Mail an hi@aiworkdeck.com",
+      "cta": "E-Mail an {email}",
       "mailSubject": "Anfrage zu AI WorkDeck kommerzieller Lizenz / Certified"
     },
     "marketplaceAuthor": {
@@ -2346,7 +2352,7 @@
       },
       "refund": {
         "q": "Wie ist die Rückerstattungsrichtlinie?",
-        "a": "Erstattungen richten sich nach dem Kaufvertrag. Für eine Erstattung schreiben Sie an hi@aiworkdeck.com."
+        "a": "Erstattungen richten sich nach dem Kaufvertrag. Für eine Erstattung schreiben Sie an {email}."
       },
       "regions": {
         "q": "Festland- vs. internationale Website?",
@@ -2774,6 +2780,8 @@
     }
   },
   "adminSites": {
+    "priorityReview": "Vorrangig prüfen",
+    "reviewOverdue": "Seit über 30 Tagen offen",
     "lastLoginAt": "Letzte Anmeldung",
     "lastLoginUnknown": "Nicht erfasst",
     "lastLoginHint": "Erfolgreiche Anmeldung auf der Website oder im Client; frühere nicht erfasste Anmeldungen sind nicht rekonstruierbar.",
@@ -2859,6 +2867,32 @@
   "videosPage": {
     "nonlitLangNote": "Englischer Kommentar mit eingebrannten chinesischen Untertiteln.",
     "episodeEyebrow": "{series} · Folge {n}",
+    "searchPlaceholder": "Was möchten Sie tun? Z. B. Aufnahme transkribieren",
+    "searchEmpty": "Kein Video gefunden. Versuchen Sie andere Wörter.",
+    "searchClear": "Löschen",
+    "searchWords": {
+      "ep-start-01": "installieren Berechtigungen anmelden Konto Mikrofon",
+      "ep-start-03": "Layout Einstellungen Bereiche",
+      "ep-start-04": "Feedback Fehler Support Kontakt",
+      "ep-lit-01": "Handy Smartphone synchronisieren Foto hochladen",
+      "ep-lit-02": "OCR Texterkennung Bild",
+      "ep-lit-03": "aufnehmen Audio transkribieren Transkript Besprechung",
+      "ep-lit-04": "verknüpfen Anlage Quelle Beleg",
+      "ep-lit-05": "Chronologie Zeitleiste Diagramm",
+      "ep-lit-06": "Unternehmen Firma Recht Suche",
+      "ep-lit-07": "Browser Web Internet",
+      "ep-lit-08": "Zwischenablage kopieren einfügen",
+      "ep-lit-09": "schwärzen anonymisieren Datenschutz",
+      "ep-lit-10": "Version Verlauf wiederherstellen rückgängig",
+      "ep-lit-11": "umwandeln exportieren Word in PDF",
+      "ep-nonlit-08": "Änderungen nachverfolgen Überprüfung annehmen ablehnen Vertrag",
+      "ep-nonlit-12": "Prüfung Stapel Tabelle",
+      "ep-team-01": "Kalender Termine Auslastung",
+      "ep-team-02": "Arbeitsprotokoll Stunden Abrechnung Zeiterfassung",
+      "ep-team-03": "Mandantenportal hochladen Unterlagen anfordern",
+      "ep-ext-01": "Marktplatz installieren Erweiterung",
+      "ep-ext-02": "Protokoll Besprechung Transkript Tencent Meeting"
+    },
     "backToAll": "Alle Videos",
     "prev": "Vorherige",
     "next": "Nächste",

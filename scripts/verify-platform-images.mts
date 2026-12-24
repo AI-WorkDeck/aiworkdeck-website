@@ -40,9 +40,10 @@ const mockFetch:typeof fetch=async(input,init)=>{
   generationCalls++;lastBody=JSON.parse(String(init?.body));
   assert.equal(lastBody.model,'qwen-image-3.0');assert.equal(lastBody.parameters.size,'2048*1152');assert.equal(lastBody.parameters.n,1);
   if(mode==='reject')return Response.json({code:'InvalidParameter'},{status:400});
+  if(mode==='http-usage')return Response.json({code:'InternalError',usage:{input_image_count:0,input_image_type:'qima_input_2k',output_image_count:1,output_image_type:'qima_output_2k',output_width:2048,output_height:1152}},{status:500});
   if(mode==='unknown')return new Response('',{status:503});
   const inputCount=lastBody.input.messages[0].content.filter((p:any)=>p.image).length;
-  return Response.json({request_id:'provider-synthetic-id',usage:mode==='no-usage'?undefined:{input_image_count:inputCount,input_image_type:'qima_input_2k',output_image_count:1,output_image_type:'qima_output_2k',output_width:2048,output_height:1152},output:{choices:[{message:{content:[{image:mode==='evil-url'?'http://127.0.0.1/private.png':'https://dashscope-a717.oss-accelerate.aliyuncs.com/synthetic.png?Expires=1'}]}}]}});
+  return Response.json({...(mode==='error-usage'?{code:'InternalError'}:{}),request_id:'provider-synthetic-id',usage:mode==='no-usage'?undefined:{input_image_count:inputCount,input_image_type:'qima_input_2k',output_image_count:1,output_image_type:'qima_output_2k',output_width:2048,output_height:1152},output:{choices:[{message:{content:[{image:mode==='evil-url'?'http://127.0.0.1/private.png':'https://dashscope-a717.oss-accelerate.aliyuncs.com/synthetic.png?Expires=1'}]}}]}});
  }
  downloadCalls++;assert.equal(url,'https://dashscope-a717.oss-accelerate.aliyuncs.com/synthetic.png?Expires=1');assert.equal(init?.redirect,'error');assert.equal(new Headers(init?.headers).get('authorization'),null);
  return new Response(new Uint8Array(png),{headers:{'Content-Type':'image/png'}});
@@ -53,6 +54,19 @@ assert.throws(()=>parseImagePrices({...model,prices:[]}));assert.throws(()=>imag
 for(const invalid of [{...body(),image_config:{aspect_ratio:'16:9',image_size:'4K'}},body(4),{...body(),tools:[{type:'web_search'}]}])assert.throws(()=>validateImageChat(invalid));
 const external:any=body(1);external.messages[1].content[0]={type:'image_url',image_url:{url:'https://example.com/private.png'}};assert.throws(()=>validateImageChat(external));
 for(const url of ['https://example.com/x.png','http://dashscope-a717.oss-accelerate.aliyuncs.com/x.png','https://dashscope-a717.oss-accelerate.aliyuncs.com.evil.invalid/x.png','https://user:pass@dashscope-a717.oss-accelerate.aliyuncs.com/x.png'])assert.throws(()=>validatedResultUrl(url));
+// Hosts Aliyun documents for Qwen image results: https://help.aliyun.com/zh/model-studio/qwen-image-api (FAQ and samples), read 2026-12-23
+const documented=[...'a717 66f3 7c2c 2522 c72b 0484 7e0f 5859 5496 35f9 31d9 7f1f cc75 64e9'.split(' ').map(x=>`dashscope-${x}.oss-accelerate.aliyuncs.com`),
+  'dashscope-result-sz.oss-cn-shenzhen.aliyuncs.com','dashscope-result-bj.oss-cn-beijing.aliyuncs.com','dashscope-result-hz.oss-cn-hangzhou.aliyuncs.com','dashscope-result-sh.oss-cn-shanghai.aliyuncs.com','dashscope-result-wlcb.oss-cn-wulanchabu.aliyuncs.com'];
+const warnings:string[]=[],warn=console.warn;console.warn=(...a:unknown[])=>{warnings.push(a.join(' '));};
+try {
+  for(const host of documented)assert.equal(validatedResultUrl(`https://${host}/x.png?Expires=1`),`https://${host}/x.png?Expires=1`);
+  assert.equal(warnings.length,0);
+  for(const host of documented)for(const url of [`http://${host}/x.png`,`https://${host}:8443/x.png`,`https://user:pass@${host}/x.png`,`https://${host}.evil.invalid/x.png`,`https://evil-${host}/x.png`,`https://evil.invalid/${host}/x.png`])assert.throws(()=>validatedResultUrl(url),/upstream_failed/,url);
+  for(const host of ['dashscope-ffff.oss-accelerate.aliyuncs.com','dashscope-a717.oss-cn-beijing.aliyuncs.com','dashscope-a717.oss-accelerate.aliyuncs.com.','dashscope-a717.oss-accelerate-aliyuncs.com','dashscope-a717.oss-cn-beijing-internal.aliyuncs.com','someone-else.oss-accelerate.aliyuncs.com','aliyuncs.com',
+    '127.0.0.1','2130706433','localhost','10.0.0.1','172.16.0.1','192.168.1.1','169.254.169.254','100.100.100.200','[::1]','[::ffff:127.0.0.1]','[fd00::1]','0.0.0.0'])assert.throws(()=>validatedResultUrl(`https://${host}/x.png`),/upstream_failed/,host);
+  warnings.length=0;assert.throws(()=>validatedResultUrl('https://dashscope-ffff.oss-accelerate.aliyuncs.com/secret-path.png?Expires=1&Signature=secret'));
+  assert.deepEqual(warnings,['[platform-images] result host not on the list: dashscope-ffff.oss-accelerate.aliyuncs.com'],'the host name only, never the link');
+} finally {console.warn=warn;}
 await Promise.all(Array.from({length:8},()=>imagePrices(mockFetch)));assert.equal(catalogCalls,1);
 let before=getBalance('image-a');let response=await imageCompletion('image-a',request('image-test-01'),body(),mockFetch);let result=await response.json();
 assert.equal(before-getBalance('image-a'),21);assert.equal(requestRow('image-a','image-test-01')?.state,'settled');
@@ -67,6 +81,8 @@ before=getBalance('image-b');await imageCompletion('image-b',request('image-test
 mode='reject';before=getBalance('image-a');await assert.rejects(imageCompletion('image-a',request('image-reject'),body(),mockFetch));assert.equal(before,getBalance('image-a'));assert.equal(requestRow('image-a','image-reject')?.state,'released');
 mode='unknown';before=getBalance('image-a');await assert.rejects(imageCompletion('image-a',request('image-unknown'),body(),mockFetch));assert.equal(before-getBalance('image-a'),22);assert.equal(requestRow('image-a','image-unknown')?.state,'usage_pending');
 mode='no-usage';before=getBalance('image-a');await assert.rejects(imageCompletion('image-a',request('image-nousage'),body(),mockFetch));assert.equal(before-getBalance('image-a'),22);assert.equal(requestRow('image-a','image-nousage')?.state,'usage_pending');
+mode='error-usage';before=getBalance('image-a');await assert.rejects(imageCompletion('image-a',request('image-errusage'),body(),mockFetch));assert.equal(getBalance('image-a'),before,'error with usage: hold returned, nothing charged');{const row=requestRow('image-a','image-errusage')!;assert.equal(row.state,'released');assert.equal(row.errorCode,'nothing_delivered');assert.equal(row.costCny,0.18);assert.equal(JSON.parse(row.usageJson!).output_image_count,1);}
+mode='http-usage';before=getBalance('image-a');await assert.rejects(imageCompletion('image-a',request('image-httpusage'),body(),mockFetch));assert.equal(getBalance('image-a'),before);assert.equal(requestRow('image-a','image-httpusage')?.errorCode,'nothing_delivered');assert.equal(requestRow('image-a','image-httpusage')?.costCny,0.18);
 mode='evil-url';before=getBalance('image-a');const downloadsBefore=downloadCalls;await assert.rejects(imageCompletion('image-a',request('image-evilurl'),body(),mockFetch));assert.equal(before-getBalance('image-a'),22);assert.equal(requestRow('image-a','image-evilurl')?.state,'settled');assert.equal(downloadCalls,downloadsBefore);
 assert(!JSON.stringify(getDb().prepare('SELECT * FROM platform_ai_request').all()).includes('A red rectangle'));
 clearImagePriceCache();

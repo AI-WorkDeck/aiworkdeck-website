@@ -103,9 +103,10 @@ team.regenerateFirmJoinCode(ids.owner);
 team.removeTeamFromFirm(ids.owner, subTeam.id);
 ev = await drain();
 assert.deepEqual(ev.map(e => [e.payload.action, e.payload.targetLabel]), [
-    ['FIRM_TEAM_JOINED', '分所'], ['FIRM_JOIN_CODE_REGENERATED', '甲律所'], ['FIRM_TEAM_REMOVED', '分所']]);
+    ['FIRM_TEAM_JOINED', '分所'], ['FIRM_JOIN_CODE_REGENERATED', '甲律所'], ['FIRM_TEAM_REMOVED', '分所'],
+    ['FIRM_JOIN_CODE_REGENERATED', '甲律所']]);
 assert.ok(ev.every(e => e.payload.firmId === firm.id));
-ok('团队并入 / 重置律所码 / 移出团队 → 各一条');
+ok('团队并入 / 重置律所码 / 移出团队 → 各一条，移出时换码另记一条');
 
 team.updateFirm(ids.owner, { workloadBoardEnabled: true });
 team.updateFirm(ids.owner, { workloadBoardEnabled: true });   // 同值重复提交：不留痕
@@ -182,7 +183,9 @@ assert.equal((await patch('MEMBER', { 'x-forwarded-for': '6.6.6.6, 198.51.100.9'
 ev = await drain();
 assert.deepEqual(ev.map(e => [e.payload.action, e.payload.sourceIp, e.payload.userAgent]), [
     ['FIRM_ROLE_CHANGED', '198.51.100.4', 'Mozilla/5.0 (Firm IT)'],
-    ['FIRM_ROLE_CHANGED', '198.51.100.9', 'desktop/0.85']]);
+    ['FIRM_ROLE_CHANGED', '198.51.100.9', 'desktop/0.85'],
+    // 总部 ADMIN 降级：律所码一起换
+    ['FIRM_JOIN_CODE_REGENERATED', '198.51.100.9', 'desktop/0.85']]);
 ok('团队路由上报带操作人的来源 IP（X-Real-IP 优先，否则 XFF 最后一段，伪造的第一段不用）与 UA');
 
 // ---------- 4. 真 HTTP：重试、幂等键、放弃、不阻塞 ----------

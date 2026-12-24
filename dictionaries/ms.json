@@ -1383,6 +1383,11 @@
     "teamFirmRemoveTeamConfirm": "Pasukan ini tidak lagi dikira dalam papan pemuka firma. Buang pasukan ini?",
     "teamFirmLeave": "Keluar dari firma",
     "teamFirmLeaveConfirm": "Pasukan ini tidak lagi dikira dalam papan pemuka firma. Keluar dari firma?",
+    "teamRemoveCodeNote": "Kod jemputan semasa tidak akan berfungsi lagi, jadi hantarkan kod baharu kepada sesiapa yang belum menyertai.",
+    "teamFirmRemoveCodeNote": "Kod jemputan firma semasa tidak akan berfungsi lagi, jadi hantarkan kod baharu kepada pasukan yang belum menyertai.",
+    "teamRemoveInvitesNote": "Jemputan belum diterima yang dihantar oleh orang ini akan dibatalkan: {n}.",
+    "teamRemoveDone": "Telah dibuang",
+    "teamRemoveDoneDesc": "Kod jemputan lama tidak lagi berfungsi. Gunakan kod baharu ini.",
     "teamDashboardTitle": "Papan pemuka penggunaan",
     "teamRange7": "7 hari",
     "teamRange30": "30 hari",
@@ -1413,7 +1418,8 @@
     "teamMinutesOnly": "{m} min",
     "teamActionFailed": "Sesuatu telah berlaku, sila cuba lagi",
     "teamErrors": {
-      "bad_code": "Kod jemputan itu salah atau telah tamat tempoh. Sila semak dan cuba lagi.",
+      "bad_code": "Kod jemputan itu salah atau tidak lagi sah. Semak kod itu atau minta kod baharu.",
+      "invite_not_found": "Jemputan ini tidak lagi sah. Minta pentadbir pasukan menjemput anda semula.",
       "already_in_team": "Anda sudah berada dalam satu pasukan — keluar dahulu sebelum menyertai pasukan lain.",
       "forbidden": "Anda tidak mempunyai kebenaran untuk melakukan itu.",
       "owner_cannot_leave": "Pemilik pasukan tidak boleh keluar dari pasukan. Serahkan pasukan tersebut terlebih dahulu.",
@@ -2285,7 +2291,7 @@
       "title": "Pelesenan komersial & pensijilan",
       "body": "Melebihi AGPL, jika anda memerlukan penyampaian sumber tertutup, plugin proprietari, operasi SaaS, atau tanda pensijilan rasmi, hubungi kami mengenai pelesenan komersial dan program Certified (laluan pelaksanaan, plugin dan rakan kongsi).",
       "disclaimer": "Halaman ini tidak memberikan cap dagang atau pensijilan; penggunaan Certified / cap dagang memerlukan perjanjian bertulis.",
-      "cta": "E-mel hi@aiworkdeck.com",
+      "cta": "E-mel {email}",
       "mailSubject": "Pertanyaan mengenai pelesenan komersial / Certified AI WorkDeck"
     },
     "marketplaceAuthor": {
@@ -2313,7 +2319,7 @@
       },
       "refund": {
         "q": "Apakah polisi bayaran balik?",
-        "a": "Bayaran balik mengikut perjanjian pembelian. Untuk memohon, e-mel hi@aiworkdeck.com."
+        "a": "Bayaran balik mengikut perjanjian pembelian. Untuk memohon, e-mel {email}."
       },
       "regions": {
         "q": "Laman tanah besar vs antarabangsa?",
@@ -2738,6 +2744,8 @@
     }
   },
   "adminSites": {
+    "priorityReview": "Perlu semakan keutamaan",
+    "reviewOverdue": "Lebih 30 hari",
     "lastLoginAt": "Log masuk terakhir",
     "lastLoginUnknown": "Tiada rekod",
     "lastLoginHint": "Log masuk berjaya ke laman web atau klien; log masuk terdahulu yang tidak direkodkan tidak dapat dipulihkan.",
@@ -2823,6 +2831,32 @@
   "videosPage": {
     "nonlitLangNote": "Narasi bahasa Inggeris dengan sari kata bahasa Cina terbenam dalam video.",
     "episodeEyebrow": "{series} · Episod {n}",
+    "searchPlaceholder": "Apa yang anda mahu lakukan? Cth. transkripsi rakaman",
+    "searchEmpty": "Tiada video ditemui. Cuba perkataan lain.",
+    "searchClear": "Kosongkan",
+    "searchWords": {
+      "ep-start-01": "pasang kebenaran log masuk daftar mikrofon",
+      "ep-start-03": "susun atur tetapan panel",
+      "ep-start-04": "maklum balas ralat sokongan hubungi",
+      "ep-lit-01": "telefon mudah alih segerak foto muat naik",
+      "ep-lit-02": "OCR pengecaman teks imej",
+      "ep-lit-03": "rakam rakaman transkripsi audio mesyuarat",
+      "ep-lit-04": "pautan dokumen sokongan petikan",
+      "ep-lit-05": "kronologi carta garis masa",
+      "ep-lit-06": "syarikat undang-undang carian",
+      "ep-lit-07": "pelayar web internet",
+      "ep-lit-08": "papan klip salin tampal",
+      "ep-lit-09": "sunting sembunyi privasi tanpa nama",
+      "ep-lit-10": "versi sejarah pulih buat asal",
+      "ep-lit-11": "tukar eksport Word ke PDF",
+      "ep-nonlit-08": "jejak perubahan semakan terima tolak kontrak",
+      "ep-nonlit-12": "usaha wajar pukal jadual",
+      "ep-team-01": "kalendar jadual beban kerja",
+      "ep-team-02": "log kerja jam bil masa",
+      "ep-team-03": "portal klien muat naik kumpul dokumen",
+      "ep-ext-01": "pasaran pasang",
+      "ep-ext-02": "minit mesyuarat transkripsi Tencent Meeting"
+    },
     "backToAll": "Semua video",
     "prev": "Sebelumnya",
     "next": "Seterusnya",

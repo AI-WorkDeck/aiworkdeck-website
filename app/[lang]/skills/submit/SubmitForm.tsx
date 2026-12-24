@@ -268,7 +268,7 @@ export function SubmitForm({ lang, dict, initial }: SubmitFormProps) {
             const res = await fetch('/api/ai/skill-draft', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ brief: brief.trim(), lang, model: aiModel || undefined }),
+                body: JSON.stringify({ brief: brief.trim(), lang, model: aiModel || undefined, crossBorderConsent: crossBorderOk }),
                 signal: ac.signal,
             });
             // 前置校验失败（未登录/限流/上游拒绝）仍是 JSON，成功才是事件流

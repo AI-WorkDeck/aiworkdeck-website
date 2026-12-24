@@ -306,7 +306,7 @@ await check('Skill HTTP locks a conversation before the upstream handshake and b
   const b=user(),session=createChatSession({userId:b.id,model:model.id,lang:'en',title:'test'}),cookie=`${SESSION_COOKIE}=${createSession(b.id).token}`;let finish!:()=>void,entered!:()=>void;
   const wait=new Promise<void>(r=>finish=r),started=new Promise<void>(r=>entered=r);
   providerReply=async()=>{entered();await wait;return new Response('data: {"choices":[{"delta":{"content":"Hi"}}],"usage":{"prompt_tokens":100,"completion_tokens":10}}\n\ndata: [DONE]\n\n');};
-  const req=()=>new NextRequest('https://www.aiworkdeck.com/api/ai/skill-chat',{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify({message:'Hi',conversationId:session.id,lang:'en',model:model.id})});
+  const req=()=>new NextRequest('https://www.aiworkdeck.com/api/ai/skill-chat',{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify({message:'Hi',conversationId:session.id,lang:'en',model:model.id,crossBorderConsent:true})});
   const first=skillChat(req());await started;const second=await skillChat(req());assert.equal(second.status,409);assert.equal((await second.json()).error,'chat_busy');finish();const response=await first;assert.equal(response.status,200);const text=await response.text();assert.match(text,/"type":"billing"/);assert.equal(getBalance(b.id),10000);
 });
 await check('Skill unknown receipt is explicitly pending, never displayed as free, and does not block the next call',async()=>{

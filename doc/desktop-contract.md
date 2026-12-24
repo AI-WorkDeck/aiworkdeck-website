@@ -663,19 +663,19 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 | POST | `/api/account/team/firm/join` | 团队 OWNER 且本队未入所 | `{ code }` → `{ firm }`，团队并入律所 |
 | PATCH | `/api/account/team/firm` | 总部 OWNER/ADMIN | `{ name?, workloadBoardEnabled? }` → `{ firm }` |
 | POST | `/api/account/team/firm/join-code/regenerate` | 总部 OWNER/ADMIN | → `{ joinCode }` |
-| DELETE | `/api/account/team/firm/teams/{teamId}` | 总部 OWNER/ADMIN，或该团队 OWNER 自退 | → `{ ok: true }`；**总部团队不可退出** |
+| DELETE | `/api/account/team/firm/teams/{teamId}` | 总部 OWNER/ADMIN，或该团队 OWNER 自退 | → `{ ok: true, firmJoinCode? }`：总部移除时换律所邀请码并带回新码，自退不换；**总部团队不可退出** |
 | POST | `/api/account/team/invites` | OWNER/ADMIN | `{ phone, role }` → `{ invite }`，7 天有效 |
 | DELETE | `/api/account/team/invites/{id}` | OWNER/ADMIN | 撤销（删行）→ `{ ok: true }` |
 | POST | `/api/account/team/invites/{id}/accept` | 被邀请手机号本人（已绑手机号） | → `{ team }` |
-| PATCH | `/api/account/team/members/{accountId}` | OWNER / ADMIN | `{ role?, title? }`（至少一项）→ `{ member }`；`title` 见下 |
-| DELETE | `/api/account/team/members/{accountId}` | OWNER/ADMIN 或本人退出 | → `{ ok: true }` |
+| PATCH | `/api/account/team/members/{accountId}` | OWNER / ADMIN | `{ role?, title? }`（至少一项）→ `{ member, firmJoinCode? }`；ADMIN 降为 MEMBER 时关闭他发出的未接受邀请，总部 ADMIN 另换律所邀请码并带回新码；`title` 见下 |
+| DELETE | `/api/account/team/members/{accountId}` | OWNER/ADMIN 或本人退出 | → `{ ok: true, joinCode?, firmJoinCode? }`：移除他人时换团队邀请码、关闭发给他的和他发出的未接受邀请并带回新码；移除之前（含同一秒）发的邀请这个账号不能再接受，404 `invite_not_found`，移除总部 ADMIN 时律所邀请码一起换；本人退出不换 |
 | POST | `/api/account/team/usage` | 团队成员 | 日聚合上报 → `{ date, projects }` |
 | GET | `/api/account/team/summary?range=7\|30\|90&scope=team\|firm` | 团队成员 | 见下；`scope` 缺省 `team` |
 | PUT | `/api/account/team/projects/{projectKey}/alias` | OWNER/ADMIN | `{ label }` → `{ ok: true }` |
 
 `team` = `{ id, name, ownerAccountId, shareProjectNames, firmId, createdAt, workloadBoardEnabled }`（`firmId` 未入所为 null；
 `workloadBoardEnabled` 是算好的看板开关：入所 = 律所的开关，未入所 = 本团队的开关，默认 false）；
-`members[]` = `{ accountId, displayName, role, title, joinedAt }`（`title` 职务，未设为 null）；
+`members[]` = `{ accountId, displayName, role, title, joinedAt, openInvites? }`（`title` 职务，未设为 null；`openInvites` = 他发出的未接受邀请数，仅 OWNER/ADMIN 看得到，为 0 时缺字段，移除或降级他时会一并关闭）；
 `invite` / `pendingInvites[]` / `invites[]` = `{ id, teamId, teamName, phone, role, createdAt, expiresAt }`；
 `firm` = `null` 或 `{ id, name, headTeamId, isHead, joinCode?, teams[] }`（`PATCH`/`POST` 回的 `firm` 另带 `workloadBoardEnabled`），
 `teams[]` = `{ id, name, memberCount, isHead }`（总部排在最前）。
@@ -901,7 +901,7 @@ AI 继续桌面直连 OpenRouter：官网按可用额度设置子 key 累计 lim
 
 国内目录取工作空间推理授权与实测可用快照的交集。部署必须提供 BAILIAN_AVAILABLE_MODELS_FILE，格式为 {workspaceId, models, checkedAt, constraints?}；缺失或工作空间不符时拒绝展示。constraints 按模型 ID 记录实测的 {thinking:true, temperature?:1}，在预留计费前规范化请求，计价仍使用原模型，禁止把第三方直供 ID 静默替换为阿里托管 ID。新增模型须先验证普通/流式请求、支持的工具调用及用量回执，再原子更新快照；授权同步不能替代核验。图像模型单独验证。
 
-上游未开通、权限、限流、参数及服务异常返回安全的对应文案；HTTP 200 内错误也分类。流内失败的用量仍保留待核对。
+上游未开通、权限、限流、参数及服务异常返回安全的对应文案；HTTP 200 内错误也分类。流内失败但已收到用量回执的，按回执了结：已送达正文或工具调用的照扣一次，什么都没送达的不扣；没有回执的仍保留待核对。流在中途断开且已有回执时，错误码为 `upstream_failed`。
 
 ### 模型处理地点（dev-board#2650，2026-12-23）
 

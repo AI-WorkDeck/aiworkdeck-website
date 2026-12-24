@@ -52,7 +52,11 @@ const routes = {
 };
 for (const user of ['ordinary', 'postpaid']) for (const [name, { post, body }] of Object.entries(routes)) {
     const before = asked.length;
-    const res = await post(new NextRequest(`https://www.example.org/api/ai/skill-${name}`, { method: 'POST', body: JSON.stringify(body), headers: { cookie: `${SESSION_COOKIE}=${createSession(user).token}` } }));
+    const refused = await post(new NextRequest(`https://www.example.org/api/ai/skill-${name}`, { method: 'POST', body: JSON.stringify(body), headers: { cookie: `${SESSION_COOKIE}=${createSession(user).token}` } }));
+    assert.equal(refused.status, 403, `${user} ${name}: refused without the consent`);
+    assert.equal((await refused.json()).error, 'consent_required');
+    assert.equal(asked.length, before, `${user} ${name}: nothing sent without the consent`);
+    const res = await post(new NextRequest(`https://www.example.org/api/ai/skill-${name}`, { method: 'POST', body: JSON.stringify({ ...body, crossBorderConsent: true }), headers: { cookie: `${SESSION_COOKIE}=${createSession(user).token}` } }));
     const text = await res.text();
     assert.equal(res.status, 200, `${user} ${name}: ${text.slice(0, 200)}`);
     assert.equal(asked.length, before + 1, `${user} ${name}: one request`);
