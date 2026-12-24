@@ -28,7 +28,7 @@ const serverOnly = require.resolve('server-only');
 require.cache[serverOnly] = { id: serverOnly, filename: serverOnly, loaded: true, exports: {} } as NodeJS.Module;
 
 const asked: string[] = [];
-let body: { provider?: unknown } = {};
+let body: { provider?: unknown; service_tier?: unknown } = {};
 const price = (type: string, value: number) => ({ type, price: value, price_unit: '每百万tokens' });
 globalThis.fetch = (async (to: string | URL, init?: RequestInit) => {
     const url = new URL(String(to));
@@ -66,6 +66,7 @@ for (const user of ['ordinary', 'postpaid']) for (const [name, { post, body: sen
     assert.equal(res.status, 200, `${user} ${name}: ${text.slice(0, 200)}`);
     assert.equal(asked.length, before + 1, `${user} ${name}: one request`);
     assert.deepEqual(body.provider, PROVIDER, `${user} ${name}`);
+    assert.equal(body.service_tier, cn ? undefined : 'default', `${user} ${name}`);
 }
 /** Hosts, and the name that people read. */
 const SERVICES = [

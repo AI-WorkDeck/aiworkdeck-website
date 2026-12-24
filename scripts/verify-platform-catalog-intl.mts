@@ -21,20 +21,20 @@ const {clearCatalogCache,platformModels}=await import('@/lib/platform-ai/catalog
 const {clearZeroRetentionCache,zeroRetentionRouting,zeroRetentionMaxPrice}=await import('@/lib/platform-ai/zero-retention');
 const reset=()=>{clearCatalogCache();clearZeroRetentionCache();};
 const IGNORE=['DeepSeek','Moonshot AI','Alibaba','Baidu','SiliconFlow','StreamLake'];
-menu=['a/none','a/only-excluded','a/only-safety','a/mixed','a/good','deepseek/deepseek-v4-pro','x-ai/grok-4.3','a/two-prices','a/priority-only'].map(id=>model(id));
+menu=['a/none','a/only-excluded','a/only-safety','a/mixed','a/good','deepseek/deepseek-v4-pro','x-ai/grok-4.3','a/two-prices','a/priority-only','a/flex-only'].map(id=>model(id));
 hosts=[host('a/only-excluded','Alibaba'),host('a/only-excluded','SiliconFlow'),host('a/only-safety','Google',true,'0.000001','google-vertex'),
   host('a/mixed','Google',true,'0.000001','google-vertex'),host('a/mixed','Parasail',false,'0.000002'),host('a/mixed','Together',false,'0.000005'),host('a/good','Parasail'),
   host('deepseek/deepseek-v4-pro','Relace'),host('deepseek/deepseek-v4-pro','DeepInfra',false,'0.0000013'),host('x-ai/grok-4.3','Elsewhere'),
-  host('a/two-prices','xAI',false,'0.000002','xai'),host('a/two-prices','xAI',false,'0.000004','xai','priority'),host('a/priority-only','Parasail',false,'0.000001','parasail','ultrafast')];
+  host('a/two-prices','xAI',false,'0.000002','xai'),host('a/two-prices','xAI',false,'0.000004','xai','priority'),host('a/priority-only','Parasail',false,'0.000001','parasail','ultrafast'),host('a/flex-only','Parasail',false,'0.000001','parasail','flex'),host('a/good','Together',false,'0.000009','together','flex')];
 reset();
 assert.deepEqual((await listAiModels()).map(m=>m.id),['a/only-safety','a/mixed','a/good','deepseek/deepseek-v4-pro','a/two-prices']);
 assert.equal((await defaultAiModel()).id,'deepseek/deepseek-v4-pro','a configured model without such a provider falls back to the platform default');
 for(const id of ['a/none','a/only-excluded','x-ai/grok-4.3'])assert.equal((await resolveAiModel(id)).id,'deepseek/deepseek-v4-pro',id);
-assert.deepEqual(await zeroRetentionRouting('a/good'),{provider:{zdr:true,data_collection:'deny',ignore:IGNORE,max_price:{prompt:1,completion:3}}});
-assert.deepEqual(await zeroRetentionRouting('deepseek/deepseek-v4-pro'),{provider:{zdr:true,data_collection:'deny',only:['DeepInfra','Azure'],ignore:IGNORE,max_price:{prompt:1.3,completion:3}}});
+assert.deepEqual(await zeroRetentionRouting('a/good'),{provider:{zdr:true,data_collection:'deny',ignore:IGNORE,max_price:{prompt:1,completion:3}},service_tier:'default'},'always the standard tier by name');
+assert.deepEqual(await zeroRetentionRouting('deepseek/deepseek-v4-pro'),{provider:{zdr:true,data_collection:'deny',only:['DeepInfra','Azure'],ignore:IGNORE,max_price:{prompt:1.3,completion:3}},service_tier:'default'});
 // One provider, two prices: the priority tier costs twice as much and must not be used, not even when the standard one is down.
 assert.deepEqual((await zeroRetentionRouting('a/two-prices')).provider.max_price,{prompt:2,completion:3});
-assert.ok(!(await listAiModels()).some(m=>m.id==='a/priority-only'),'a model that only the priority tier serves is not offered');
+assert.ok(!(await listAiModels()).some(m=>['a/priority-only','a/flex-only'].includes(m.id)),'a model without a standard tier is not offered: the request asks for that tier');
 assert.deepEqual(await zeroRetentionMaxPrice('a/mixed'),{prompt:5,completion:3},'the dearest provider that may be used');
 assert.equal(listCalls,2,'the list is kept for a few minutes');
 
@@ -65,7 +65,7 @@ for(const stream of [false,true])for(const details of [undefined,{cache_write_to
     const id=`relay-${++n}-charged`;usage={prompt_tokens:1000,completion_tokens:8000,total_tokens:9000,cost,...(details?{prompt_tokens_details:details}:{})};
     const answered=await relay('a/two-prices',{stream,max_tokens:8000},id),body=await answered.text(),row=settled(id);
     assert.equal(answered.status,200,body);assert.doesNotMatch(body,/"error"/);
-    assert.deepEqual([relayed.model,relayed.provider,relayed.service_tier,relayed.usage],['a/two-prices',{zdr:true,data_collection:'deny',ignore:IGNORE,max_price:{prompt:2,completion:3}},undefined,{include:true}]);
+    assert.deepEqual([relayed.model,relayed.provider,relayed.service_tier,relayed.usage],['a/two-prices',{zdr:true,data_collection:'deny',ignore:IGNORE,max_price:{prompt:2,completion:3}},'default',{include:true}]);
     assert.deepEqual([row.state,row.errorCode,row.chargeExact,row.costUsd],['settled',null,String(exact),cost],id);
     assert.ok(row.reserveCents>=4,`the hold (${row.reserveCents}) covers the dearest provider`);
     const total=Number((carry+exact).toFixed(6)),due=Math.floor(total);carry=total-due;balance-=due;
@@ -126,6 +126,6 @@ recoverPending();recoverPending();assert.deepEqual([settled('stopped-request').s
 menu=earlier;listUp=false;reset();
 const warn=console.warn;console.warn=()=>{};
 assert.deepEqual((await listAiModels()).map(m=>m.id),['deepseek/deepseek-v4-pro','x-ai/grok-4.3']);
-assert.deepEqual(await zeroRetentionRouting('a/good'),{provider:{zdr:true,data_collection:'deny',ignore:IGNORE},service_tier:'default'},'no known price: the standard tier is asked for by name');
+assert.deepEqual(await zeroRetentionRouting('a/good'),{provider:{zdr:true,data_collection:'deny',ignore:IGNORE},service_tier:'default'},'no known price: still only the standard tier');
 console.warn=warn;
 console.log('PASS: international Skill catalog follows supplier text capabilities and actual prices; configured/fallback defaults are catalog-bound; only models with a zero-retention provider are offered');

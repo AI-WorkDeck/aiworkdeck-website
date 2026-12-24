@@ -7,7 +7,8 @@
  * 「不留存」以 OpenRouter 自己的 `zdr` 开关为准，与桌面、云端同一标准。它按账户设置还可能包含「安全留存」的供应方
  * （为防滥用可能留存请求）；要更严的话三处一起改。
  * 同一家供应方常有几档价：标准、低优先级（便宜）、优先处理（常常贵一倍）。OpenRouter 默认可能分到优先处理档，所以带上
- * `max_price`，上限是标准档最高的价：标准档都走不到就报错，不会悄悄按贵的收。
+ * `max_price`（上限是标准档最高的价），并一律用 `service_tier: default` 指定标准档：标准档都走不到就报错，不会悄悄按贵的收。
+ * 没有标准档的模型因此发不出去，也不放进菜单。
  * 没有不留存供应方的模型不放进菜单（lib/ai-models.ts）：发出去只会报错，也不能为了能用就放宽。
  * 国内站不走这里。
  */
@@ -45,7 +46,7 @@ function parse(data: unknown): Map<string, Entry> {
     const provider = e?.provider_name, id = e?.model_id, prompt = perMillion(e?.pricing?.prompt), completion = perMillion(e?.pricing?.completion);
     if (typeof id !== 'string' || typeof provider !== 'string' || !(prompt >= 0) || !(completion >= 0)) continue;
     if (has(IGNORE, provider) || (ONLY[id] && !has(ONLY[id], provider))) continue;
-    if (e.service_tier === 'priority' || e.service_tier === 'ultrafast') continue;
+    if (e.service_tier && e.service_tier !== 'default' && e.service_tier !== 'standard') continue;
     const known = models.get(id);
     models.set(id, { prompt: Math.max(prompt, known?.prompt ?? 0), completion: Math.max(completion, known?.completion ?? 0) });
     const extra = added.get(id) ?? { overrides: [], perCall: 0 };
@@ -82,13 +83,14 @@ export async function zeroRetentionFilter(): Promise<(modelId: string) => boolea
 }
 
 /**
- * 请求体里的路由部分，展开到顶层。名单取不到、不知道标准价时，改为指定只用标准档（`service_tier`），同样不会走贵的。
+ * 请求体里的路由部分，展开到顶层。一律只用标准档；名单取不到时没有价格上限，仍有这一条。
+ * 网页版 AI 只取 `provider`：它带 `require_parameters`，而供应方都没有声明支持 `service_tier`，带上可能一家都选不中；它有自己更低的价格上限。
  */
 export async function zeroRetentionRouting(modelId: string) {
   const max = (await endpoints())?.get(modelId);
   return {
     provider: { zdr: true, data_collection: 'deny', ...(ONLY[modelId] ? { only: ONLY[modelId] } : {}), ignore: IGNORE, ...(max ? { max_price: max } : {}) },
-    ...(max ? {} : { service_tier: 'default' }),
+    service_tier: 'default',
   };
 }
 
