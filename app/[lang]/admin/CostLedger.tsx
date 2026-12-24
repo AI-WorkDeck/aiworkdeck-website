@@ -118,7 +118,7 @@ const BASIS_LABEL: Record<BurnBasis, string> = {
     usage: '上游用量',
     payg: '近期按量账单',
     snapshots: '余额回推',
-    gateway: '流水推算',
+    gateway: '按我们的用量估算',
 };
 
 function fmtMinor(minor: number, currency: CostCurrency): string {
@@ -281,26 +281,25 @@ export function CostLedger() {
         <>
             {alerting.length > 0 && (
                 <Notice tone="danger">
-                    {alerting.length} 项即将见底或到期：
-                    {alerting.map((a) => a.name).join('、')}。尽快充值/续费，避免用户侧服务中断。
+                    {alerting.length} 项快用完或快到期：
+                    {alerting.map((a) => a.name).join('、')}。请尽快充值或续费，否则用户会用不了。
                 </Notice>
             )}
             {needInit.length > 0 && (
                 <Notice tone="warn">
-                    以下账户还没有初始余额，推不出可用天数：
-                    {needInit.map((a) => a.name).join('、')}。到对应控制台抄一次当前余额，点行内「记账」填入即可。
+                    这几项还没有填余额，算不出还能用几天：
+                    {needInit.map((a) => a.name).join('、')}。到各自的网站看一下余额，点「记账」填进来。
                 </Notice>
             )}
             {!data.alertMailConfigured && (
                 <Notice tone="info">
-                    预警邮件未配置（需要 AWD_COST_ALERT_EMAIL + Resend 密钥）。当前只有打开本页才能看到红色预警，
-                    建议在服务器 .env.local 配上，由每日 cron 兜底提醒。
+                    余额不足时还不会发邮件，只有打开后台才看得到。请技术同事在服务器上设置收件地址（AWD_COST_ALERT_EMAIL）和发信密钥。
                 </Notice>
             )}
 
             <Panel
                 title="外部服务账户"
-                description="日耗为估算值，口径按行内标注（手动指定 / 上游用量 / 近期按量账单 / 余额回推 / 流水推算）。阿里云只按近期按量账单算日耗，一次性订单不计入，即将自动续费的实例单独列出。"
+                description="每天用多少是估算的，每行下面写着怎么估的。阿里云只看最近的按量账单，一次性订单不算；快要自动续费的单独列出。"
                 actions={
                     <Button size="sm" variant="outline" onClick={refresh} disabled={busy}>
                         <RefreshCw className={`size-3.5 ${busy ? 'animate-spin' : ''}`} />
