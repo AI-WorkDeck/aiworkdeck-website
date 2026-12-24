@@ -4,7 +4,10 @@
  * 国际站：发给 OpenRouter 的请求只用不留存内容的供应方。写法与供应方名单和主仓云端一致
  * （backend 的 application.yml `platform.intl`、PlatformIntlProperties），那边改了这里要跟着改。
  *
- * OpenRouter 的 `zdr: true` 默认还包含「安全留存」的供应方：它们为防滥用可能留存任何一次请求。这里也排除掉。
+ * 「不留存」以 OpenRouter 自己的 `zdr` 开关为准，与桌面、云端同一标准。它按账户设置还可能包含「安全留存」的供应方
+ * （为防滥用可能留存请求）；要更严的话三处一起改。
+ * 同一家供应方常有几档价：标准、低优先级（便宜）、优先处理（常常贵一倍）。OpenRouter 默认可能分到优先处理档，所以带上
+ * `max_price`，上限是标准档最高的价：标准档都走不到就报错，不会悄悄按贵的收。
  * 没有不留存供应方的模型不放进菜单（lib/ai-models.ts）：发出去只会报错，也不能为了能用就放宽。
  * 国内站不走这里。
  */
@@ -21,29 +24,27 @@ const ONLY: Record<string, string[]> = {
   'deepseek/deepseek-v4-flash': ['DeepInfra', 'Azure'],
 };
 
-/** prompt / completion：可能用到的供应方里最高的价，美元每百万 token。 */
-interface Entry { prompt: number; completion: number; avoid: string[] }
+/** prompt / completion：可能用到的供应方里标准档最高的价，美元每百万 token。 */
+interface Entry { prompt: number; completion: number }
 let cache: { until: number; models: Map<string, Entry> } | undefined;
 let pending: Promise<Map<string, Entry> | undefined> | undefined;
 export function clearZeroRetentionCache() { cache = undefined; pending = undefined; }
 
 const has = (names: string[], name: string) => names.some(n => n.toLowerCase() === name.toLowerCase());
 
+/** 去掉浮点误差：上限差一丝低于标价，那家供应方就会被挡掉。 */
+const perMillion = (price: unknown) => Number((Number(price) * 1e6).toPrecision(12));
+
 function parse(data: unknown): Map<string, Entry> {
   const models = new Map<string, Entry>(), rows = (data as { data?: unknown })?.data;
   if (!Array.isArray(rows)) return models;
-  const byModel = new Map<string, { provider: string; slug: string; prompt: number; completion: number; safety: boolean }[]>();
   for (const e of rows) {
-    const provider = e?.provider_name, id = e?.model_id, prompt = Number(e?.pricing?.prompt) * 1e6, completion = Number(e?.pricing?.completion) * 1e6;
+    const provider = e?.provider_name, id = e?.model_id, prompt = perMillion(e?.pricing?.prompt), completion = perMillion(e?.pricing?.completion);
     if (typeof id !== 'string' || typeof provider !== 'string' || !(prompt >= 0) || !(completion >= 0)) continue;
     if (has(IGNORE, provider) || (ONLY[id] && !has(ONLY[id], provider))) continue;
-    const list = byModel.get(id) ?? []; byModel.set(id, list);
-    // 没写明是不是安全留存的，按「是」处理
-    list.push({ provider, slug: String(e.tag ?? provider).split('/')[0], prompt, completion, safety: e.safety_retention !== false });
-  }
-  for (const [id, list] of byModel) {
-    const avoid = [...new Set(list.filter(e => e.safety).map(e => e.slug))], usable = list.filter(e => !avoid.includes(e.slug));
-    if (usable.length) models.set(id, { avoid, prompt: Math.max(...usable.map(e => e.prompt)), completion: Math.max(...usable.map(e => e.completion)) });
+    if (e.service_tier === 'priority' || e.service_tier === 'ultrafast') continue;
+    const known = models.get(id);
+    models.set(id, { prompt: Math.max(prompt, known?.prompt ?? 0), completion: Math.max(completion, known?.completion ?? 0) });
   }
   return models;
 }
@@ -69,14 +70,19 @@ export async function zeroRetentionFilter(): Promise<(modelId: string) => boolea
   return id => models ? models.has(id) : id in ONLY;
 }
 
-/** 请求体里的 `provider`。名单取不到也照样带硬性限制，不放宽。 */
-export async function zeroRetentionRouting(modelId: string): Promise<{ zdr: true; data_collection: 'deny'; only?: string[]; ignore: string[] }> {
-  const avoid = (await endpoints())?.get(modelId)?.avoid ?? [];
-  return { zdr: true, data_collection: 'deny', ...(ONLY[modelId] ? { only: ONLY[modelId] } : {}), ignore: [...IGNORE, ...avoid] };
+/**
+ * 请求体里的路由部分，展开到顶层。名单取不到、不知道标准价时，改为指定只用标准档（`service_tier`），同样不会走贵的。
+ */
+export async function zeroRetentionRouting(modelId: string) {
+  const max = (await endpoints())?.get(modelId);
+  return {
+    provider: { zdr: true, data_collection: 'deny', ...(ONLY[modelId] ? { only: ONLY[modelId] } : {}), ignore: IGNORE, ...(max ? { max_price: max } : {}) },
+    ...(max ? {} : { service_tier: 'default' }),
+  };
 }
 
 /** 预留额度用的最高单价；不知道就返回 null，由调用方按菜单价处理。 */
 export async function zeroRetentionMaxPrice(modelId: string): Promise<{ prompt: number; completion: number } | null> {
   const e = (await endpoints())?.get(modelId);
-  return e ? { prompt: e.prompt, completion: e.completion } : null;
+  return e ?? null;
 }

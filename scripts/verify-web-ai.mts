@@ -181,7 +181,7 @@ try {
     const result = await streamCompletion('synthetic-web-test-key', b, { onDelta: t => { observed += t; }, onId: v => { id = v; } });
     assert.equal(result.complete, true); assert.equal(result.text, '你好🙂 fragment'); assert.equal(observed, result.text); assert.equal(id, 'gen-synthetic');
     assert.equal(lastProviderBody.model, WEB_MODEL); assert.equal(lastProviderBody.max_tokens, LIMITS.outputTokens);
-    assert.deepEqual(lastProviderBody.provider, { zdr: true, data_collection: 'deny', ignore: ['DeepSeek', 'Moonshot AI', 'Alibaba', 'Baidu', 'SiliconFlow', 'StreamLake'], max_price: PRICE_CAP, allow_fallbacks: true, require_parameters: true });
+    assert.deepEqual(lastProviderBody.provider, { zdr: true, data_collection: 'deny', ignore: ['DeepSeek', 'Moonshot AI', 'Alibaba', 'Baidu', 'SiliconFlow', 'StreamLake'], max_price: { prompt: 0.1, completion: 0.4, request: 0 }, allow_fallbacks: true, require_parameters: true });
     assert.equal(lastProviderBody.tools, undefined);
     assert.equal(lastProviderBody.models, undefined, 'Provider fallback must not introduce model fallback');
     assert.equal(lastProviderBody.route, undefined, 'No alternate model router');

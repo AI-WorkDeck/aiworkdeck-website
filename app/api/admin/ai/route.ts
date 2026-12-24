@@ -178,7 +178,7 @@ export async function POST(request: NextRequest) {
         model,
         messages: [{ role: 'user', content: 'Reply with the single word: ok' }],
         max_tokens: 10,
-        ...(platformProvider() === 'bailian' ? { enable_thinking:false } : { provider: await zeroRetentionRouting(model) }),
+        ...(platformProvider() === 'bailian' ? { enable_thinking:false } : await zeroRetentionRouting(model)),
       }),
       signal: AbortSignal.timeout(30_000),
     });

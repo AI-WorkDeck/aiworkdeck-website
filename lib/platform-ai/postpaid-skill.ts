@@ -32,7 +32,7 @@ export async function connectPostpaidSkill(req:UpstreamRequest,international:boo
         let response:Response;
         try{response=await fetch(international?'https://openrouter.ai/api/v1/chat/completions':`${config.baseUrl}/chat/completions`,{
             method:'POST',headers:{Authorization:`Bearer ${international?req.apiKey:config.apiKey}`,'Content-Type':'application/json'},
-            body:JSON.stringify({...body,...(international?{usage:{include:true},provider:routing}:{})}),signal:AbortSignal.timeout(req.timeoutMs),redirect:'error'});}
+            body:JSON.stringify({...body,...(international?{usage:{include:true},...routing}:{})}),signal:AbortSignal.timeout(req.timeoutMs),redirect:'error'});}
         catch(e){pending(userId,id);throw e;}
         if(!response.ok||!response.body){await classifyUpstreamError(response,keeper.receipt);keeper.reject([400,401,402,403,404,413,422,429].includes(response.status));return {ok:false,error:response.status===429?'ai_busy':'ai_upstream_error'};}
         let detached=false,bill:AiUsageSettleResult|undefined;

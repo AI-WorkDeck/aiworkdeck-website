@@ -75,7 +75,7 @@ export async function connectOpenRouter(req: UpstreamRequest, logTag: string): P
     stream: true,
     // 最后一块随流带回真实成本，明面记账靠它
     usage: { include: true },
-    provider: await zeroRetentionRouting(req.model),
+    ...(await zeroRetentionRouting(req.model)),
   });
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), req.timeoutMs);

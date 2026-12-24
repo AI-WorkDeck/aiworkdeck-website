@@ -54,7 +54,7 @@ const routes = {
     chat: { post: (await import('@/app/api/ai/skill-chat/route')).POST, body: { message: 'review a lease', lang: 'zh' } },
 };
 /** Overseas, every request keeps to providers that keep nothing; the mainland service has no such field. */
-const PROVIDER = cn ? undefined : { zdr: true, data_collection: 'deny', only: ['DeepInfra', 'Azure'], ignore: ['DeepSeek', 'Moonshot AI', 'Alibaba', 'Baidu', 'SiliconFlow', 'StreamLake'] };
+const PROVIDER = cn ? undefined : { zdr: true, data_collection: 'deny', only: ['DeepInfra', 'Azure'], ignore: ['DeepSeek', 'Moonshot AI', 'Alibaba', 'Baidu', 'SiliconFlow', 'StreamLake'], max_price: { prompt: 1, completion: 2 } };
 for (const user of ['ordinary', 'postpaid']) for (const [name, { post, body: sent }] of Object.entries(routes)) {
     const before = asked.length;
     const refused = await post(new NextRequest(`https://www.example.org/api/ai/skill-${name}`, { method: 'POST', body: JSON.stringify(sent), headers: { cookie: `${SESSION_COOKIE}=${createSession(user).token}` } }));
