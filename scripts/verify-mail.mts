@@ -232,6 +232,23 @@ console.log('--- 发信通道 ---');
   assert.match(service.mails[since].text, /\b\d{6}\b/);
   ok('验证码、通知、告警、审核结果都从这一个入口发出');
 
+  // 验证码邮件的文字：国内站一律中文；国际站中文用户中文，其他语言英文
+  const { legacyEmailScene } = await import('@/lib/legacy-email-migration');
+  for (const [scene, zh, en] of [[SCENE_PASSWORD_RESET, '重置密码', 'to reset your password'], [legacyEmailScene('someone'), '验证邮箱', 'to verify your email address'], [SCENE_SIGNIN, '登录或注册', 'to sign in or create your account']] as const) {
+    for (const lang of ['zh', 'en', 'ja'] as const) {
+      await sendCode(scene, `text-${lang}-${scene.replace(/\W/g, '')}@example.test`, '', lang);
+      const m = service.mails.at(-1)!, code = m.text.match(/\b\d{6}\b/)![0], all = `${m.subject}\n${m.text}\n${m.html}`, chinese = cn || lang === 'zh';
+      assert.ok(m.subject.includes(code) && m.subject.includes(chinese ? zh : en), m.subject);
+      for (const part of [m.text, m.html]) {
+        assert.ok(part.includes(code) && part.includes(chinese ? zh : en), part);
+        assert.match(part, chinese ? /15 分钟内有效/ : /expires in 15 minutes/);
+        assert.match(part, chinese ? /如果不是你本人操作，不用理会这封邮件/ : /If you did not request this, you can safely ignore this email/);
+      }
+      if (!chinese) assert.doesNotMatch(all, /[一-鿿]/); else assert.doesNotMatch(m.text, /expires|request/);
+    }
+  }
+  ok('验证码邮件：标题和正文写清用途、15 分钟内有效、不是本人操作可以不理；国内站中文，国际站按用户语言');
+
   // 失败：给得出原因，日志里没有收件人、内容和对方的原话
   const markers = [ECHO, 'reader-marker', 'subject-marker', 'body-marker', 'code-marker', 'refused-', '@example.test'];
   const clean = (label: string) => { const all = lines.join('\n'); assert.match(all, new RegExp(`\\[mail\\] not sent: kind=\\w+ via=${cn ? 'directmail' : 'resend'} reason=`), label); for (const m of markers) assert.ok(!all.includes(m), `${label}: ${m} in ${all}`); };

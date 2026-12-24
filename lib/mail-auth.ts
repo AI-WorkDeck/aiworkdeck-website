@@ -80,27 +80,36 @@ export function mailEnabled(): boolean {
   return mailConfigured();
 }
 
-/** 验证码邮件正文。纯文本 + 极简 HTML，不引模板系统。 */
-function codeMessage(code: string, ttlMinutes: number, scene: string): { subject: string; text: string; html: string } {
-  const purpose = scene === SCENE_PASSWORD_RESET ? 'password reset' : 'account verification';
-  const subject = `${code} is your AI WorkDeck ${purpose} code`;
-  const text =
-    `Your AI WorkDeck ${purpose} code is ${code}.\n\n` +
-    `It expires in ${ttlMinutes} minutes and can only be used once.\n` +
-    `If you did not request this, you can safely ignore this email.\n`;
-  const html =
-    // 邮件客户端剥 CSS 变量与深色模式自动反色两条硬约束：颜色内联写死十六进制，
-    // 保持白底深字（浅茶金/竹月青这类浅底浅字组合在被反色的客户端里会失去对比度）。
-    `<p>Your AI WorkDeck ${purpose} code is:</p>` +
-    `<p style="font-size:28px;font-weight:700;letter-spacing:4px;margin:16px 0;color:#2E5A50">${code}</p>` +
-    `<p>It expires in ${ttlMinutes} minutes and can only be used once.</p>` +
-    `<p style="color:#6B675C;font-size:13px">If you did not request this, you can safely ignore this email.</p>`;
-  return { subject, text, html };
+/**
+ * 验证码邮件的标题与正文：写清用途、有效期、不是本人操作可以不理。纯文本 + 极简 HTML，不引模板系统。
+ * 国内站一律中文；国际站按用户的语言，没有对应译文的用英文。
+ */
+function codeMessage(code: string, ttlMinutes: number, scene: string, userLang: Locale): { subject: string; text: string; html: string } {
+  const lang: Locale = siteConfig.id === 'cn' ? 'zh' : userLang;
+  const t = (zh: string, en: string) => pickLangText(lang, zh, en);
+  const purpose = scene === SCENE_SIGNIN ? t('登录或注册', 'to sign in or create your account')
+    : scene === SCENE_PASSWORD_RESET ? t('重置密码', 'to reset your password')
+    : t('验证邮箱', 'to verify your email address');
+  const subject = t(`AI WorkDeck 验证码 ${code}，用于${purpose}`, `${code} is your AI WorkDeck code ${purpose}`);
+  const lead = t(`你正在 AI WorkDeck ${purpose}，验证码是：`, `Use this code ${purpose} on AI WorkDeck:`);
+  const life = t(`${ttlMinutes} 分钟内有效，只能用一次。请不要把验证码告诉别人。`, `It expires in ${ttlMinutes} minutes and can only be used once. Do not share it with anyone.`);
+  const ignore = t('如果不是你本人操作，不用理会这封邮件。', 'If you did not request this, you can safely ignore this email.');
+  return {
+    subject,
+    text: `${lead}\n\n${code}\n\n${life}\n${ignore}\n`,
+    html:
+      // 邮件客户端剥 CSS 变量与深色模式自动反色两条硬约束：颜色内联写死十六进制，
+      // 保持白底深字（浅茶金/竹月青这类浅底浅字组合在被反色的客户端里会失去对比度）。
+      `<p>${lead}</p>` +
+      `<p style="font-size:28px;font-weight:700;letter-spacing:4px;margin:16px 0;color:#2E5A50">${code}</p>` +
+      `<p>${life}</p>` +
+      `<p style="color:#6B675C;font-size:13px">${ignore}</p>`,
+  };
 }
 
 /** 发一封验证码邮件。失败抛 {@link MailError}，文案已脱敏；具体原因只在日志里（lib/mail-transport.ts）。 */
 async function sendMail(email: string, code: string, scene: string, lang: Locale): Promise<void> {
-  const result = await deliver({ kind: 'code', to: email, ...codeMessage(code, Math.round(MAIL_CODE_TTL_MS / 60_000), scene) });
+  const result = await deliver({ kind: 'code', to: email, ...codeMessage(code, Math.round(MAIL_CODE_TTL_MS / 60_000), scene, lang) });
   if (result.ok) return;
   // 「地址不对」与「太快了」用户自己能处理，其余一律通用文案
   throw new MailError(
