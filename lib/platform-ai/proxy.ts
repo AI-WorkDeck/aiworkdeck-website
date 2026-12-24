@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { randomUUID } from 'crypto';
+import { zeroRetentionRouting } from './zero-retention';
 import { hasCacheWrite, platformModels, usageCostCnyExact, type PlatformModel } from './catalog';
 import { bailianModelConstraints, bailianConfig, deepseekConfig, deepseekConfigured, isDeepSeekModelId, mapToDeepSeekUpstreamModel, platformProvider } from './config';
 import { retireOpenRouter, reserve, turnTagFrom, authorizeReserve, submitted, pending, saveReceipt, concludeReceipt, requestRow, release } from './billing';
@@ -175,6 +176,8 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
   // intl: the region rule (item 302) also gates the call itself, not only the listing
   if(!model||!isBailian&&!modelAllowed(model.id,aiRegion(request.headers)))throw new AiGatewayError('model_unavailable',404);
   const input=validateChat({...raw,model:model.id},model);
+  // 国际站：只走不留存的供应方，不走更贵的优先处理档。先取好，预留额度之后不再等网络
+  const routing=!isBailian&&!useDedicatedDeepseek?await zeroRetentionRouting(model.id):undefined;
   const id=request.headers.get('x-request-id')||randomUUID();
   if(!/^[A-Za-z0-9_-]{8,128}$/.test(id))throw new AiGatewayError('invalid_request');
   if(isBailian)await retireOpenRouter(userId);
@@ -187,6 +190,7 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
     delete upstreamPayload.enable_thinking;
     delete upstreamPayload.thinking_budget;
     if(useDedicatedDeepseek)upstreamPayload.model=mapToDeepSeekUpstreamModel(model.id);
+    else Object.assign(upstreamPayload,routing);
   }
   let upstream:Response;
   try {

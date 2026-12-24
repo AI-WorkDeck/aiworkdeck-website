@@ -17,7 +17,7 @@ assert.equal((await defaultAiModel()).id,'new-provider/new-model');assert.equal(
 process.env.OPENROUTER_MODEL='removed-model';assert.equal((await defaultAiModel()).id,'new-provider/new-model');
 
 // Only models with a provider that keeps nothing are offered, by the provider rules of the main repository.
-const {clearCatalogCache}=await import('@/lib/platform-ai/catalog');
+const {clearCatalogCache,platformModels}=await import('@/lib/platform-ai/catalog');
 const {clearZeroRetentionCache,zeroRetentionRouting,zeroRetentionMaxPrice}=await import('@/lib/platform-ai/zero-retention');
 const reset=()=>{clearCatalogCache();clearZeroRetentionCache();};
 const IGNORE=['DeepSeek','Moonshot AI','Alibaba','Baidu','SiliconFlow','StreamLake'];
@@ -37,6 +37,24 @@ assert.deepEqual((await zeroRetentionRouting('a/two-prices')).provider.max_price
 assert.ok(!(await listAiModels()).some(m=>m.id==='a/priority-only'),'a model that only the priority tier serves is not offered');
 assert.deepEqual(await zeroRetentionMaxPrice('a/mixed'),{prompt:5,completion:3},'the dearest provider that may be used');
 assert.equal(listCalls,2,'the list is kept for a few minutes');
+
+// The AI relay carries the same limits, which the caller cannot set, and settles as before.
+const {chatCompletion}=await import('@/lib/platform-ai/proxy');
+const {withTransaction,getDb}=await import('@/lib/db');
+const {grantCredits}=await import('@/lib/credits');
+fs.mkdirSync('data',{recursive:true});fs.writeFileSync('data/users.json',JSON.stringify([{id:'relay',username:'relay',email:'relay@example.test',displayName:'R',passwordHash:'',createdAt:'2026-01-01'}]));
+process.env.OPENROUTER_API_KEY='synthetic';
+withTransaction(d=>grantCredits(d,{userId:'relay',pool:'topup',amountCents:10000,ledgerKind:'recharge'}));
+let relayed:Record<string,unknown>={};
+const upstream=(async(url:string|URL|Request,init?:RequestInit)=>{assert.equal(String(url),'https://openrouter.ai/api/v1/chat/completions');relayed=JSON.parse(String(init?.body));
+  return Response.json({choices:[{message:{content:'ok'},finish_reason:'stop'}],usage:{prompt_tokens:1000,completion_tokens:1000,total_tokens:2000,cost:0.004}});}) as typeof fetch;
+const relay=(model:string,extra:object={})=>chatCompletion('relay',new Request('https://www.workdeck.ai/api/account/ai/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model,messages:[{role:'user',content:'hi'}],max_tokens:1000,stream:false,...extra})}),upstream);
+await platformModels();
+for(const extra of [{provider:{zdr:false}},{service_tier:'priority'}])await assert.rejects(relay('a/two-prices',extra),/invalid_request/);
+const answered=await relay('a/two-prices');
+assert.equal(answered.status,200,await answered.clone().text());
+assert.deepEqual([relayed.model,relayed.provider,relayed.service_tier],['a/two-prices',{zdr:true,data_collection:'deny',ignore:IGNORE,max_price:{prompt:2,completion:3}},undefined]);
+assert.equal((getDb().prepare("SELECT state FROM platform_ai_request WHERE userId='relay'").get() as {state:string}).state,'settled');
 
 // The list cannot be read: nothing is loosened. Only models whose providers are fixed in the code are offered.
 listUp=false;reset();
