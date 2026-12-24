@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { getDb } from '@/lib/db';
 import { COST_CATALOG, gatewayCostWindow } from '@/lib/cost-ledger';
-import { SITE_ID, siteConfigOf } from '@/lib/site-config';
+import { siteConfig } from '@/lib/site-config';
 import {
     parsePeriod,
     type CostKey,
@@ -13,6 +13,7 @@ import {
     type RevenueLine,
     type TransparencyReportData,
 } from '@/lib/transparency';
+import { RELEASES_REPO } from '@/lib/brand';
 
 /**
  * 账目公开的自动取数（dev-board#611 / #612）。
@@ -143,7 +144,7 @@ function countInstalls(from: string, to: string, nowMs: number): { total: number
 // 安装包下载量（GitHub Releases）
 // ---------------------------------------------------------------------------
 
-const RELEASES_API = 'https://api.github.com/repos/AI-WorkDeck/aiworkdeck/releases';
+const RELEASES_API = `https://api.github.com/repos/${RELEASES_REPO}/releases`;
 const INSTALLER_EXT = ['.dmg', '.exe', '.zip', '.appimage', '.msi', '.pkg'];
 
 /**
@@ -154,6 +155,7 @@ const INSTALLER_EXT = ['.dmg', '.exe', '.zip', '.appimage', '.msi', '.pkg'];
  * 这里挂一小时 revalidate；拉不到回 null，宁可不显示也不猜。
  */
 async function fetchDownloadCount(): Promise<number | null> {
+    if (!RELEASES_REPO) return null;
     try {
         let total = 0;
         // 最多翻 10 页（1000 个 release），够用到下个十年
@@ -424,9 +426,9 @@ function mergeFigures(local: AutoFigures, remote: AutoFigures): AutoFigures {
     return merged;
 }
 
-/** 另一个站的 origin。两站互为对方的「远端」。 */
-export function remoteOrigin(): string {
-    return siteConfigOf(SITE_ID === 'cn' ? 'intl' : 'cn').origin;
+/** 另一个站的 origin。两站互为对方的「远端」；品牌只有一个站时没有。 */
+export function remoteOrigin(): string | undefined {
+    return siteConfig.otherSite?.origin;
 }
 
 export function syncToken(): string | undefined {
@@ -461,7 +463,7 @@ export async function collectAutoFigures(
     opts: CollectOptions = {}
 ): Promise<AutoResult> {
     const local = await collectLocal(period, opts);
-    if (!opts.includeRemote) {
+    if (!opts.includeRemote || !remoteOrigin()) {
         return { local, remote: { ok: false, error: '未请求远端' }, merged: local };
     }
     const remote = await fetchRemote(period);

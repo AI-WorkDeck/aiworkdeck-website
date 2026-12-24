@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ADMIN_COOKIE, isAdminRequest } from './admin';
-import { SITE_ID, siteConfigOf, siteOrigins, type SiteId } from './site-config';
+import { SITE_ID, siteConfig, siteOrigins } from './site-config';
 
 // Explicit route/method allowlist: neither login nor another relay can be reached.
 const ROUTES: Array<[RegExp, string[]]> = [
@@ -38,7 +38,7 @@ function failure(error: string, status: number) {
 
 export async function relayAdmin(request: NextRequest, site: string, parts: string[]) {
   if (!isAdminRequest(request)) return failure('unauthorized', 401);
-  if ((site !== 'cn' && site !== 'intl') || site === SITE_ID || !allowedRelayPath(parts, request.method)) {
+  if ((site !== 'cn' && site !== 'intl') || site === SITE_ID || !siteConfig.otherSite || !allowedRelayPath(parts, request.method)) {
     return failure('invalid_target', 400);
   }
   const origin = request.headers.get('origin');
@@ -49,7 +49,7 @@ export async function relayAdmin(request: NextRequest, site: string, parts: stri
   }
   const token = process.env.AWD_ADMIN_RELAY_TOKEN?.trim();
   if (!token || token.length < 16) return failure('relay_not_configured', 503);
-  const target = new URL(`/api/${parts.join('/')}`, siteConfigOf(site as SiteId).origin);
+  const target = new URL(`/api/${parts.join('/')}`, siteConfig.otherSite.origin);
   target.search = request.nextUrl.search;
   target.searchParams.set('site', site);
   const headers = new Headers({ Cookie: `${ADMIN_COOKIE}=${encodeURIComponent(token)}; awd_site=${site}` });

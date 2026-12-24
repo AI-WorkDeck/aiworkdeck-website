@@ -45,7 +45,8 @@ export function DangerZoneSection({ lang, dict }: { lang: Locale; dict: any }) {
     /** 非 null 即已注销完成，值是服务端给的处理结果说明 */
     const [notes, setNotes] = useState<string[] | null>(null);
 
-    const facts: string[] = Array.isArray(t.dangerFacts) ? t.dangerFacts : [];
+    const facts: string[] = (Array.isArray(t.dangerFacts) ? t.dangerFacts : [])
+        .map((fact: string, i: number) => (i === 1 && !siteConfig.otherSite ? t.dangerFactOneSite : fact));
 
     const leave = () => window.location.assign(`/${lang}`);
 

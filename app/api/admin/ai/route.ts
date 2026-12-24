@@ -16,6 +16,7 @@ import { getCredits, isMgmtConfigured } from '@/lib/openrouter-mgmt';
 import { isEncryptionConfigured } from '@/lib/openrouter-keys';
 import { accountOverview } from '@/lib/openrouter-rotation';
 import { siteConfig } from '@/lib/site-config';
+import { brandHeaderName } from '@/lib/brand';
 
 export const dynamic = 'force-dynamic';
 
@@ -171,7 +172,7 @@ export async function POST(request: NextRequest) {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
         'HTTP-Referer': siteConfig.origin,
-        'X-Title': 'AI WorkDeck Skill Plaza',
+        'X-Title': `${brandHeaderName} Skill Plaza`,
       },
       body: JSON.stringify({
         model,

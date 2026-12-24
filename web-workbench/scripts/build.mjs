@@ -9,8 +9,10 @@ import {createHash} from 'node:crypto';
 import {encodeFontRepresentations,mapFontRequests,mapFontFetching,mapFontSelection} from './asset-representations.mjs';
 import {mapRuntimeTransport} from './runtime-transform.mjs';
 import {resourceSizes} from './progress-sizes.mjs';
+import {brandEditor,brandPlugin,readBrand} from './brand.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const out=path.resolve(root,'../public/web');
+const brand=await readBrand(root);
 const source=JSON.parse(await fs.readFile(path.join(root,'source-manifest.json'),'utf8'));
 for(const [name,hash] of Object.entries(source.files)){
  const bytes=await fs.readFile(path.join(root,'vendor/core',name));
@@ -20,16 +22,20 @@ const assetDir=path.join(root,'.cache/editor-assets');
 try{await fs.access(path.join(assetDir,'lowa/soffice.wasm'))}catch{throw Error('Editor assets missing. Run npm run prepare:assets in web-workbench first.')}
 const assets=JSON.parse(await fs.readFile(path.join(root,'asset-manifest.json'),'utf8'));
 const sizes=await resourceSizes(assetDir,assets);
-await build({configFile:false,root,base:'/web/',build:{outDir:out,emptyOutDir:true,target:'es2022'}});
-await build({configFile:false,root:path.join(root,'vendor/core/frontend/src/zetaoffice'),base:'./',plugins:[{name:'web-editor-transport',transform(code,id){if(id===path.join(root,'vendor/core/frontend/src/zetaoffice/editor-main.js'))return `import {configureBootProgress} from ${JSON.stringify(path.join(root,'src/load-progress.js'))};\nconfigureBootProgress(${JSON.stringify(sizes)});\n`+mapFontSelection(mapFontRequests(code));if(id===path.join(root,'vendor/core/frontend/src/composables/zetaOfficeBoot.js'))return mapRuntimeTransport(mapFontFetching(code,path.join(root,'src/font-transport.js')),path.join(root,'src/runtime-transport.js'))}}],build:{outDir:path.join(out,'editor'),emptyOutDir:true,target:'esnext',rollupOptions:{input:path.join(root,'vendor/core/frontend/src/zetaoffice/editor.html')}}});
+await build({configFile:false,root,base:'/web/',plugins:[brandPlugin(brand)],build:{outDir:out,emptyOutDir:true,target:'es2022'}});
+await build({configFile:false,root:path.join(root,'vendor/core/frontend/src/zetaoffice'),base:'./',plugins:[brandPlugin(brand),{name:'web-editor-transport',transform(code,id){if(id===path.join(root,'vendor/core/frontend/src/zetaoffice/editor-main.js'))return `import {configureBootProgress} from ${JSON.stringify(path.join(root,'src/load-progress.js'))};\nconfigureBootProgress(${JSON.stringify(sizes)});\n`+mapFontSelection(mapFontRequests(code));if(id===path.join(root,'vendor/core/frontend/src/composables/zetaOfficeBoot.js'))return mapRuntimeTransport(mapFontFetching(code,path.join(root,'src/font-transport.js')),path.join(root,'src/runtime-transport.js'))}}],build:{outDir:path.join(out,'editor'),emptyOutDir:true,target:'esnext',rollupOptions:{input:path.join(root,'vendor/core/frontend/src/zetaoffice/editor.html')}}});
 await fs.cp(assetDir,path.join(out,'editor'),{recursive:true});
+const thread=path.join(out,'editor','office_thread.js');
+await fs.writeFile(thread,brandEditor(await fs.readFile(thread,'utf8'),brand));
 // The shared editor asks for desktop system fonts at ./sysfonts/enabled.json; the web has none, so answer with an empty list instead of a 404.
 await fs.mkdir(path.join(out,'editor','sysfonts'),{recursive:true});await fs.writeFile(path.join(out,'editor','sysfonts','enabled.json'),'{"fonts":[]}\n');
 await encodeFontRepresentations(out,assets);
 await fs.copyFile(path.join(root,'UPSTREAM.md'),path.join(out,'UPSTREAM.md'));
 await fs.copyFile(path.join(root,'vendor/core/LICENSE'),path.join(out,'LICENSE'));
 await fs.copyFile(path.join(root,'source-manifest.json'),path.join(out,'source-manifest.json'));
-await fs.copyFile(path.join(root,'asset-manifest.json'),path.join(out,'asset-manifest.json'));
+// Where the engine was fetched from matters while building only; another brand does not publish our address.
+if(brand.isDefault)await fs.copyFile(path.join(root,'asset-manifest.json'),path.join(out,'asset-manifest.json'));
+else await fs.writeFile(path.join(out,'asset-manifest.json'),JSON.stringify({...assets,files:Object.fromEntries(Object.entries(assets.files).map(([name,{url,...entry}])=>[name,entry]))},null,2)+'\n');
 await fs.cp(path.join(root,'licenses'),path.join(out,'licenses'),{recursive:true});
 // Explicit allowlist: never archive the private website, credentials or generated data.
 const archive=new JSZip();
@@ -40,6 +46,7 @@ async function addSource(relative){
  archive.file('web-workbench/'+relative.replaceAll(path.sep,'/'),await fs.readFile(file),{date:new Date('2026-01-01T00:00:00Z')});
 }
 for(const entry of ['src','vendor','scripts','tests','licenses','index.html','package.json','package-lock.json','source-manifest.json','asset-manifest.json','README.md','UPSTREAM.md'])await addSource(entry);
+archive.file('web-workbench/brand.json',JSON.stringify(brand,null,1)+'\n',{date:new Date('2026-01-01T00:00:00Z')});
 const sourceZip=await archive.generateAsync({type:'nodebuffer',compression:'DEFLATE'});
 await fs.writeFile(path.join(out,'source.zip'),sourceZip);
 await fs.writeFile(path.join(out,'source.zip.sha256'),createHash('sha256').update(sourceZip).digest('hex')+'  source.zip\n');

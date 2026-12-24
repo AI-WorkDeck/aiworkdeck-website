@@ -1,7 +1,7 @@
 import { type Locale } from '@/i18n-config';
 import { LegalDoc } from '@/components/legal/LegalDoc';
 import { loadLegalDoc } from '@/content/legal';
-import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy';
+import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy-links';
 
 export default async function MobileTermsPage({ params }: { params: Promise<{ lang: Locale }> }) {
     const { lang } = await params;

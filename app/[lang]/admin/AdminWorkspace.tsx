@@ -3,7 +3,7 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import type { Dictionary } from '@/get-dictionary';
 import { LOCALE_META, type Locale } from '@/i18n-config';
-import { SITE_ID, siteConfigOf, type SiteId } from '@/lib/site-config';
+import { SITE_ID, siteConfigOf, type SiteId, siteConfig } from '@/lib/site-config';
 import { BqtAdmin } from './BqtAdmin';
 import { CircleAdmin } from './CircleAdmin';
 
@@ -39,8 +39,11 @@ export function AdminWorkspace({ initialTab, initialCircleSite, sitesOnly = fals
     /** 只有站点切换（如使用统计子页），不出包晴天/Circle 标签。 */
     sitesOnly?: boolean;
 }) {
-    const [tab, setTab] = useState(initialTab);
-    const [circleSite, setCircleSite] = useState(initialCircleSite);
+    const oneSite = !siteConfig.otherSite;
+    const tabs = (sitesOnly ? (['cn', 'intl'] as AdminTab[]) : ADMIN_TABS).filter(id => !oneSite || id === SITE_ID || id === 'circle');
+    // The address may name a site that the brand does not have.
+    const [tab, setTab] = useState(tabs.includes(initialTab) ? initialTab : SITE_ID);
+    const [circleSite, setCircleSite] = useState(oneSite ? SITE_ID : initialCircleSite);
     const site: SiteId = tab === 'bqt' ? 'cn' : tab === 'circle' ? circleSite : tab;
     const client = useMemo(() => siteClient(site, copy, lang), [site, copy, lang]);
     function writeUrl(nextTab: AdminTab, nextCircleSite: SiteId) {
@@ -71,10 +74,10 @@ export function AdminWorkspace({ initialTab, initialCircleSite, sitesOnly = fals
     return <>
         <section className="mb-8 rounded-xl border border-neutral-gray-light bg-white/80 p-4" aria-label={copy.manage}>
             <div className="flex flex-wrap gap-2" role="tablist" aria-label={copy.choose}>
-                {(sitesOnly ? (['cn', 'intl'] as const) : ADMIN_TABS).map(id => <button key={id} type="button" role="tab" aria-selected={tab === id}
+                {tabs.map(id => <button key={id} type="button" role="tab" aria-selected={tab === id}
                     className={TAB_CLASS(tab === id)} onClick={() => select(id)}>{copy[id]}</button>)}
             </div>
-            {tab === 'circle' && (
+            {tab === 'circle' && !oneSite && (
                 <div className="mt-3 flex flex-wrap items-center gap-2" role="radiogroup" aria-label={copy.circleSite}>
                     <span className="text-xs font-medium tracking-[0.14em] uppercase text-neutral-gray-medium me-1">{copy.circleSite}</span>
                     {(['cn', 'intl'] as const).map(id => <button key={id} type="button" role="radio" aria-checked={circleSite === id}
@@ -82,7 +85,7 @@ export function AdminWorkspace({ initialTab, initialCircleSite, sitesOnly = fals
                         onClick={() => selectCircleSite(id)}>{copy[id]}</button>)}
                 </div>
             )}
-            <p className="mt-3 text-sm text-neutral-gray-medium">{notice}</p>
+            {(!oneSite || tab === SITE_ID) && <p className="mt-3 text-sm text-neutral-gray-medium">{notice}</p>}
         </section>
         <AdminSite.Provider key={`${tab}:${site}`} value={client}>
             {tab === 'bqt' ? <BqtAdmin onNeedLogin={goLogin} /> : tab === 'circle' ? <CircleAdmin onNeedLogin={goLogin} /> : children}

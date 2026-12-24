@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { Locale } from '@/i18n-config';
 import { LegalDoc } from '@/components/legal/LegalDoc';
-import { loadLegalDoc } from '@/content/legal';
-import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy';
+import { hasLegalDoc, loadLegalDoc } from '@/content/legal';
+import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy-links';
 import { pageAlternates } from '@/lib/page-metadata';
 
 /**
@@ -37,7 +37,7 @@ export default async function PrivacyPage({
     const links = mobilePrivacyLinks(lang);
     return <LegalDoc doc={doc} referenceNotice={referenceNotice} relatedResources={
         <nav aria-label={links.related} className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-king-forest">
-            <a className="underline" href={`/${lang}/legal/mobile-privacy`}>{links.mobile}</a>
+            {hasLegalDoc('mobile-privacy') && <a className="underline" href={`/${lang}/legal/mobile-privacy`}>{links.mobile}</a>}
             <a className="underline" href={`/${lang}/legal/mobile-account-deletion`}>{links.deletion}</a>
         </nav>
     } />;

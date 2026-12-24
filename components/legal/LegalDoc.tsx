@@ -107,7 +107,7 @@ export function LegalDoc({ doc, referenceNotice, relatedResources }: { doc: Lega
                 {!doc.summaryLead && <p className="max-w-3xl text-[15px] leading-[1.95] text-neutral-gray-dark">{doc.intro}</p>}
 
                 {/* 重点提示：格式条款的提示义务落在这里，位置必须在正文之前 */}
-                <section className="mt-10 max-w-3xl rounded-xl border border-king-forest/25 bg-white p-6 md:p-8">
+                {doc.highlights.length > 0 && <section className="mt-10 max-w-3xl rounded-xl border border-king-forest/25 bg-white p-6 md:p-8">
                     <h2 className="mb-5 text-lg font-semibold text-neutral-dark-bg">
                         {doc.highlightsTitle}
                     </h2>
@@ -123,16 +123,16 @@ export function LegalDoc({ doc, referenceNotice, relatedResources }: { doc: Lega
                             </li>
                         ))}
                     </ul>
-                </section>
+                </section>}
 
                 <div className="mt-12 flex flex-col gap-10 lg:flex-row lg:gap-14">
                     {/* 目录：宽屏常驻左栏，窄屏折到正文之上 */}
-                    <nav className="lg:sticky lg:top-28 lg:h-fit lg:w-60 lg:flex-shrink-0">
+                    {doc.sections.some(s => s.title) && <nav className="lg:sticky lg:top-28 lg:h-fit lg:w-60 lg:flex-shrink-0">
                         <p className="mb-4 text-[11px] uppercase tracking-[0.2em] text-neutral-gray-medium">
                             {doc.tocTitle}
                         </p>
                         <ol className="flex flex-col gap-2.5 border-s border-neutral-gray-light ps-4">
-                            {doc.sections.map(s => (
+                            {doc.sections.filter(s => s.title).map(s => (
                                 <li key={s.id}>
                                     <a
                                         href={`#${s.id}`}
@@ -143,7 +143,7 @@ export function LegalDoc({ doc, referenceNotice, relatedResources }: { doc: Lega
                                 </li>
                             ))}
                         </ol>
-                    </nav>
+                    </nav>}
 
                     <article className="min-w-0 max-w-3xl flex-1">
                         {doc.sections.map(section => (
@@ -152,9 +152,9 @@ export function LegalDoc({ doc, referenceNotice, relatedResources }: { doc: Lega
                                 id={section.id}
                                 className="mb-12 scroll-mt-28 border-t border-neutral-gray-light pt-8 first:border-t-0 first:pt-0"
                             >
-                                <h2 className="mb-5 text-2xl font-semibold tracking-tight text-neutral-dark-bg">
+                                {section.title && <h2 className="mb-5 text-2xl font-semibold tracking-tight text-neutral-dark-bg">
                                     {section.title}
-                                </h2>
+                                </h2>}
                                 <div className="flex flex-col gap-5">
                                     {section.blocks.map((block, i) => (
                                         <Block key={i} block={block} />

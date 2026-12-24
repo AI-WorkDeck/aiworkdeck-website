@@ -7,6 +7,7 @@ import { SITE_ID } from '@/lib/site-config';
 import { resolveAppLink } from '@/lib/mobile-stores';
 import { PageHero } from '@/components/layout/PageHero';
 import { MobileAppSection } from '../start/MobileAppSection';
+import { brandName } from '@/lib/brand';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +28,7 @@ export default async function GetAppPage({ params }: { params: Promise<{ lang: L
     const onComputer = !/iPhone|iPad|Android|Mobile/i.test(ua);
     return (
         <div className="min-h-screen bg-neutral-gray-pale pb-24">
-            <PageHero eyebrow="AI WorkDeck" title={t.title} size="compact" width="4xl" />
+            <PageHero eyebrow={brandName(lang)} title={t.title} size="compact" width="4xl" />
             <div className="container mx-auto px-4 md:px-8 max-w-4xl pt-7 md:pt-8">
                 {wechatBlocked && (
                     <p className="mb-5 rounded-xl border border-neutral-gray-light bg-white p-4 text-sm text-neutral-gray-dark">{t.wechatHint}</p>

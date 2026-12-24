@@ -42,3 +42,11 @@ Merging does not deploy. Production goes through the CI-built artifact and the g
 ## License
 
 [AGPL-3.0-or-later](LICENSE). Copyright 2026 北京公富信息技术有限公司 (BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED) and AI WorkDeck contributors.
+
+## Brand
+
+Names, company, addresses and filing numbers come from a brand folder, not from this repo. `npm run brand` (it runs
+before `dev`, `build` and `typecheck`) fetches `brand/` of the main repo at the commit in `brand-kit.lock` into
+`.brand-kit/` and writes `lib/brand.generated.json`; both are ignored. To build another brand, set `AWD_BRAND_DIR` to
+the absolute path of its folder. After `npm ci`, run `npm run brand` once before starting a `scripts/*.mts` file.
+See `brand/README.md` in the main repo, and `docs/self-hosting.md` to run the site under your own brand.

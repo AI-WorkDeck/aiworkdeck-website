@@ -9,7 +9,7 @@ import {
 /**
  * 按请求的 Host 取对外展示的主体（页脚 + 公司页）。
  *
- * 国际站进程同时服务 www.workdeck.ai 与 www.aiworkdeck.us 两个域名（同一个
+ * 国际站进程同时服务 主域名与美国域名（同一个
  * 127.0.0.1:3000，nginx 两个 vhost），构建期的 `SITE_ID` 分不出它们，只能按请求分。
  * 为什么可以这么做：全站 116 个页面本来就是 `force-dynamic`，读一次 Host 头
  * 不增加渲染成本；剩下几个 SSG 页（about / legal / membership）里，只有 about

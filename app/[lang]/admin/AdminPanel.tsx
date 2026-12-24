@@ -1,5 +1,6 @@
 'use client';
 
+import { AUTHOR_PERCENT } from '@/lib/features';
 import { useAdminSite } from './AdminWorkspace';
 
 import { useCallback, useEffect, useState } from 'react';
@@ -50,6 +51,8 @@ import {
     TR,
     type Tone,
 } from './ui';
+import { brandName } from '@/lib/brand';
+import { siteConfig } from '@/lib/site-config';
 
 /** 管理后台为维护者专用，不走 i18n 词典，界面固定中文。 */
 
@@ -734,7 +737,7 @@ export function AdminPanel({ bailianManaged }: { bailianManaged: string }) {
                         维护者登录
                     </h1>
                     <p className="text-sm leading-relaxed text-neutral-gray-medium mt-2 mb-6">
-                        {copy.loginHint}
+                        {siteConfig.otherSite ? copy.loginHint : copy.loginHintOneSite}
                     </p>
                     <form onSubmit={handleLogin} className="flex flex-col gap-3">
                         <Input
@@ -771,7 +774,7 @@ export function AdminPanel({ bailianManaged }: { bailianManaged: string }) {
             {/* 页头 */}
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <Eyebrow>AI WorkDeck Console</Eyebrow>
+                    <Eyebrow>{brandName('en')} Console</Eyebrow>
                     <h1 className="font-display text-4xl font-semibold text-neutral-dark-bg mt-3">站点后台</h1>
                     <p className="text-neutral-gray-medium mt-2">内容运营 · 商业化结算 · AI 与定价配置</p>
                 </div>
@@ -1363,7 +1366,7 @@ export function AdminPanel({ bailianManaged }: { bailianManaged: string }) {
                             <SectionHeader
                                 eyebrow="商业化"
                                 title="商品与购买"
-                                description="最近 50 笔成交流水，含创作者与平台的七三分成拆账。"
+                                description={`最近 50 笔成交流水，含创作者与平台的${AUTHOR_PERCENT === 70 ? '七三' : ''}分成拆账。`}
                             />
                             <Panel padded={false}>
                                 {!commerce ? (
@@ -1430,7 +1433,7 @@ export function AdminPanel({ bailianManaged }: { bailianManaged: string }) {
                             <SectionHeader
                                 eyebrow="商业化"
                                 title="收益结算"
-                                description="分成已改为即时入账：成交时按 70% 直接发为创作者的 Credits（reward 批次，不可提现、24 个月有效），无需人工打款。下表为对账视图；若因历史遗留出现「待结算」，「补结算」会一次性把该创作者的欠账补发成 Credits 并写入 admin_audit。"
+                                description={`分成已改为即时入账：成交时按 ${AUTHOR_PERCENT}% 直接发为创作者的 Credits（reward 批次，不可提现、24 个月有效），无需人工打款。下表为对账视图；若因历史遗留出现「待结算」，「补结算」会一次性把该创作者的欠账补发成 Credits 并写入 admin_audit。`}
                             />
                             {settleMsg && <Notice>{settleMsg}</Notice>}
                             {!commerce ? (

@@ -1,9 +1,9 @@
-import articlesData from '@/data/articles.json';
+import articlesData from '@/brand-assets/articles.json';
 import { toBaseLocale, type Locale } from '@/i18n-config';
 
 /**
  * 公众号（微信 Official Account）文章清单，替代此前的录屏 Showcase（dev-board#507）。
- * 手工维护于 data/articles.json，新文章发布后在数组头部加一条，newest first。
+ * 手工维护于 data/articles.json（`npm run brand` 把它放进 brand-assets/，不带文章的品牌得到空清单），新文章发布后在数组头部加一条，newest first。
  */
 export interface Article {
     slug: string;

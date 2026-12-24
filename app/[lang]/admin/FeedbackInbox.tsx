@@ -19,7 +19,7 @@ import {
 } from './ui';
 
 /**
- * 用户反馈收件箱（dev-board#152）。数据在云端收件箱（addin.aiworkdeck.com），
+ * 用户反馈收件箱（dev-board#152）。数据在云端收件箱（lib/feedback-inbox.ts），
  * 经 /api/admin/feedback/* 服务端代理取回——取件密钥不进浏览器；
  * 截图与语音以代理路由为 src 内嵌显示/播放（同源 admin cookie 即鉴权）。
  *

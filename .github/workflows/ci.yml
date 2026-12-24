@@ -51,10 +51,25 @@ jobs:
           node-version: '22.23.2'
           cache: npm
       - run: npm ci
+      - name: Brand kit and brand values (brand-kit.lock)
+        run: npm run brand
+      - name: Brand values (default brand unchanged; the test brands carry none of ours)
+        run: |
+          set -e
+          node .brand-kit/brand/tools/snapshot.mjs --compare
+          node .brand-kit/brand/tools/check-source.mjs
+          AWD_BRAND_DIR="$PWD/.brand-kit/brand/fixtures/acme" npm run brand
+          for site in cn intl; do NEXT_PUBLIC_AWD_SITE=$site npx tsx --tsconfig tsconfig.json scripts/verify-brand.mts; done
+          npx tsx --tsconfig tsconfig.json scripts/verify-features.mts
+          AWD_BRAND_DIR="$PWD/.brand-kit/brand/fixtures/onesite" npm run brand
+          NEXT_PUBLIC_AWD_SITE=cn npx tsx --tsconfig tsconfig.json scripts/verify-brand.mts
+          npx tsx --tsconfig tsconfig.json scripts/verify-features.mts
+          npm run brand
+          npx tsx --tsconfig tsconfig.json scripts/verify-features.mts
+          npx tsx --tsconfig tsconfig.json scripts/verify-brand-variants.mts
       - name: 配色闸门
-        # 色源指纹 + 令牌区段与色源逐字节一致 + 对比度复算，见 scripts/check-palette.mjs。
-        # 纯 node，不依赖构建产物，所以放在 typecheck 前面先亮红。
-        run: node scripts/check-palette.mjs
+        # 默认品牌的颜色与品牌目录一致。对比度由品牌包的 validate 复算。
+        run: node scripts/brand-look.mjs --check
       - name: Raw colour ratchet (X30)
         run: node scripts/check-raw-colors.mjs
       - name: Typography (serif only for display, no template fonts; W18)
@@ -223,6 +238,8 @@ jobs:
           node-version: '22.23.2'
           cache: npm
       - run: npm ci
+      - name: Brand kit and brand values (brand-kit.lock)
+        run: npm run brand
       - name: Orders keep the terms they were sold with
         env:
           NEXT_PUBLIC_AWD_SITE: ${{ matrix.site }}
@@ -252,11 +269,76 @@ jobs:
           NEXT_PUBLIC_AWD_SITE: ${{ matrix.site }}
         run: npm run test:telemetry-discard
 
+  # Builds the website for the two made-up brands of the kit, the way another operator would.
+  test-brands:
+    name: Test brand (${{ matrix.brand }}, ${{ matrix.site }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { brand: acme, site: cn }
+          - { brand: acme, site: intl }
+          - { brand: onesite, site: cn }
+    env:
+      NEXT_PUBLIC_AWD_SITE: ${{ matrix.site }}
+      AWD_BRAND_DIR: ${{ github.workspace }}/.brand-kit/brand/fixtures/${{ matrix.brand }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.23.2'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: No tracked file changed
+        run: |
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+      - name: Pages have no broken sentence
+        # Runs from a folder with the build output only: nothing may be read from the checkout while the site runs.
+        run: |
+          site="$RUNNER_TEMP/site"; mkdir "$site"
+          cp -R .next public package.json next.config.ts "$site"; ln -s "$PWD/node_modules" "$site/node_modules"
+          (cd "$site" && npm start -- -p 3100 > "$RUNNER_TEMP/start.log" 2>&1) &
+          curl -sf -o /dev/null --retry 40 --retry-delay 1 --retry-all-errors http://127.0.0.1:3100/zh/start || { echo 'the site does not answer'; tail -30 "$RUNNER_TEMP/start.log"; exit 1; }
+          npx tsx scripts/verify-brand-pages.mts http://127.0.0.1:3100 zh en || { tail -30 "$RUNNER_TEMP/start.log"; exit 1; }
+          for f in brand/logo.png logo.png brand/og.png og.png icon.png favicon.ico; do curl -sf -o /dev/null "http://127.0.0.1:3100/$f" || { echo "/$f is missing"; exit 1; }; done
+          for p in brand/logo:logo brand/og:og; do curl -s "http://127.0.0.1:3100/${p%%:*}.png" | cmp - "brand-assets/${p##*:}.png"; done
+      - name: Screenshots, to look at
+        run: |
+          mkdir "$RUNNER_TEMP/shots"
+          for page in zh en zh/start en/pricing zh/account en/legal/terms; do
+            google-chrome --headless=new --use-mock-keychain --password-store=basic --hide-scrollbars --window-size=1280,1600 --virtual-time-budget=8000 \
+              --screenshot="$RUNNER_TEMP/shots/${page//\//-}.png" "http://127.0.0.1:3100/$page" 2> /dev/null
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: test-brand-${{ matrix.brand }}-${{ matrix.site }}
+          path: ${{ runner.temp }}/shots
+          retention-days: 3
+      - name: Browser editor
+        if: matrix.brand == 'acme' && matrix.site == 'cn'
+        run: |
+          npm ci --prefix web-workbench
+          npm run prepare:assets --prefix web-workbench
+          npm run build:web
+          node scripts/web-artifact.mjs pack
+          node scripts/web-artifact.mjs verify
+      - name: Nothing of the default brand is left
+        run: |
+          rm -rf .next/cache
+          node .brand-kit/brand/tools/check-output.mjs .next public
+      - name: The commands of docs/self-hosting.md
+        if: matrix.brand == 'onesite'
+        run: bash scripts/verify-self-hosting.sh
+
   deploy-cn:
     name: 部署国内站（北京）
     needs: [check, contracts]
     if: >-
-      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && (inputs.target == 'both' || inputs.target == 'cn')
+      github.repository_owner == 'AI-WorkDeck' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && (inputs.target == 'both' || inputs.target == 'cn')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
@@ -388,7 +470,7 @@ jobs:
     name: 部署国际站（新加坡）
     needs: [check, contracts]
     if: >-
-      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && (inputs.target == 'both' || inputs.target == 'intl')
+      github.repository_owner == 'AI-WorkDeck' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && (inputs.target == 'both' || inputs.target == 'intl')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     concurrency:

@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Locale } from '@/i18n-config';
+import { DOWNLOADS_META_ORIGIN } from '@/lib/site-config';
 
 /**
  * 官网视频目录：宣传片（多语种配音）与操作教程（中文）。
  *
- * 文件托管在 OSS 桶 awd-downloads 的 videos/ 前缀，经 CDN dl.aiworkdeck.com 分发。
+ * 文件托管在 OSS 桶 awd-downloads 的 videos/ 前缀，经 CDN（hosts.downloads）分发。
  * CDN 开了 type A URL 鉴权（签名 1 小时有效），所以页面里**不直接写 CDN 链接**，
  * 而是写 /api/video?id=…：点播放时才由服务端签名并 302，标签页开再久也不会拿到过期链接。
  * 源片与转码脚本见 /Users/Shared/claude-work/官网升级/（tools/encode.sh）。
@@ -14,9 +15,9 @@ import type { Locale } from '@/i18n-config';
  * 标题、简介等文案在字典 videosPage.episodes.<id>，这里只放与语言无关的事实。
  */
 
-// 2026-11-28 stopgap: dl.aiworkdeck.com certificate expired; served from a copy on the Beijing mirror until
-// the renewal, then restore 'https://dl.aiworkdeck.com/videos'.
-export const VIDEO_CDN_BASE = 'https://www.aiworkdeck.com/update/desktop/extra/videos';
+// 2026-11-28 stopgap: the CDN certificate expired; served from a copy on the Beijing mirror until
+// the renewal, then restore `${DOWNLOADS_ORIGIN}/videos`.
+export const VIDEO_CDN_BASE = `${DOWNLOADS_META_ORIGIN}/update/desktop/extra/videos`;
 
 /** 宣传片有配音的语种；其余语种回落英文版 */
 const PROMO_LOCALES = ['zh', 'en', 'de', 'es', 'fr', 'ja', 'ms', 'ar'] as const;

@@ -38,6 +38,8 @@ concurrency:
 jobs:
   verify:
     name: Verify artifact (no secrets)
+    # Our own servers only; a fork deploys with docs/self-hosting.md.
+    if: github.repository_owner == 'AI-WorkDeck'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:

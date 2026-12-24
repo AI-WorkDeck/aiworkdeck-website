@@ -6,10 +6,12 @@ import type { JWSTransactionDecodedPayload, JWSRenewalInfoDecodedPayload } from 
 import { getDb, withTransaction } from './db';
 import { appstoreEnv, appstoreAdapter } from './payments/appstore-adapter';
 import { siteConfig } from './site-config';
-import { currentTerms, soldHere, type OrderTerms } from './order-terms';
+import { brand } from './brand';
+import { currentTerms, soldHere, SOLD_BEFORE_TERMS, type OrderTerms } from './order-terms';
 
 const LEGACY_PRODUCT = 'pro.monthly.cny.149';
-export const APPSTORE_PRO_MONTHLY = LEGACY_PRODUCT;
+/** The plan's product id in the App Store (pricing.json); empty = not sold there. */
+export const APPSTORE_PRO_MONTHLY = brand.pricing.cn?.pro?.products?.appstore ?? '';
 export const APPSTORE_PRO_FEATURE = 'pro.appstore';
 export class SubscriptionRejected extends Error {
   constructor(public readonly code: string) { super(code); }
@@ -18,6 +20,7 @@ const reject = (code: string): never => { throw new SubscriptionRejected(code); 
 
 /** What the account is being offered now, kept with it: a purchase or renewal that arrives later is judged by this. */
 function noteOffer(d: Database.Database, userId: string) {
+  if (!APPSTORE_PRO_MONTHLY) return;
   const row = d.prepare('SELECT offers FROM appstore_subscription_account WHERE userId=?').get(userId) as { offers: string | null };
   const terms = { ...currentTerms({ kind: 'subscription', skuId: 'pro_monthly', shopProductId: APPSTORE_PRO_MONTHLY }) };
   d.prepare('UPDATE appstore_subscription_account SET offers=? WHERE userId=?')
@@ -31,8 +34,8 @@ function subscriptionTerms(d: Database.Database, productId: string | undefined, 
   if (sold?.productId === productId && sold.terms) return JSON.parse(sold.terms);
   const account = d.prepare('SELECT offers FROM appstore_subscription_account WHERE appAccountToken=?').get(token?.toLowerCase()) as { offers: string | null } | undefined;
   const offer = account?.offers ? (JSON.parse(account.offers) as Record<string, OrderTerms>)[productId] : undefined;
-  // Accounts and subscriptions from before this record: AI WorkDeck sold one product.
-  return offer ?? (productId === LEGACY_PRODUCT ? currentTerms({ kind: 'subscription', skuId: 'pro_monthly', shopProductId: LEGACY_PRODUCT }) : null);
+  // Accounts and subscriptions from before this record: the default brand sold one product.
+  return offer ?? (productId === LEGACY_PRODUCT ? { ...currentTerms({ kind: 'subscription', skuId: 'pro_monthly', shopProductId: LEGACY_PRODUCT }), ...SOLD_BEFORE_TERMS } : null);
 }
 
 /** true for a subscription product that was ever sold to this account, whatever is on sale today. */
@@ -41,7 +44,7 @@ export function isSoldSubscription(tx: JWSTransactionDecodedPayload): boolean {
 }
 
 export function appstoreSubscriptionCapability() {
-  return { available: process.env.APPSTORE_SUBSCRIPTIONS_ENABLED === 'true'
+  return { available: !!APPSTORE_PRO_MONTHLY && process.env.APPSTORE_SUBSCRIPTIONS_ENABLED === 'true'
     && siteConfig.currency === 'CNY' && appstoreAdapter.isConfigured(), productId: APPSTORE_PRO_MONTHLY };
 }
 

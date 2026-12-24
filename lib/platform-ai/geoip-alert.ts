@@ -10,6 +10,7 @@
  */
 import { getDb } from '@/lib/db';
 import { geoipStatus, GEOIP_ALARM_AGE_DAYS, GEOIP_MAX_AGE_DAYS, type GeoipStatus } from '@/lib/platform-ai/geoip';
+import { brandName } from '@/lib/brand';
 
 type Env = Record<string, string | undefined>;
 
@@ -40,7 +41,7 @@ export async function checkGeoipAlarm(env: Env = process.env, nowMs = Date.now()
     const effect = status.state === 'stale'
         ? `超过 ${GEOIP_MAX_AGE_DAYS} 天后将停用，届时所有人都看不到闭源模型。`
         : '当前已停用：所有人都看不到闭源模型（Anthropic / OpenAI / Google）。';
-    const subject = `[AI WorkDeck] 国际站 GeoIP 数据库需要更新（超过 ${GEOIP_ALARM_AGE_DAYS} 天）`;
+    const subject = `[${brandName('zh')}] 国际站 GeoIP 数据库需要更新（超过 ${GEOIP_ALARM_AGE_DAYS} 天）`;
     const text = `${what}\n${effect}\n\n处理：在站点目录运行 node scripts/update-geoip-db.mjs，并检查每月更新的 cron（DEPLOY.md 9.4.1）。\n`;
     const res = await send('https://api.resend.com/emails', {
         method: 'POST',

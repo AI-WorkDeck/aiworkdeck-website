@@ -16,6 +16,8 @@ import faq_ru from '@/content/faq/ru.json';
 import faq_th from '@/content/faq/th.json';
 import faq_tr from '@/content/faq/tr.json';
 import faq_vi from '@/content/faq/vi.json';
+import { brandTexts } from '@/lib/brand-text';
+import { siteConfig, US_SITE_ORIGIN } from '@/lib/site-config';
 
 
 interface Question {
@@ -69,7 +71,7 @@ const zh: FaqContent = {
             { id: 'backup', q: '换电脑、卸载软件或注销账号前，要备份什么？', a: '资料在你自己电脑上，备份也由你掌握：迁移或卸载前，先把项目文件、聊天数据和个人／项目记忆复制一份。只在新电脑上重新登录，旧电脑上的内容不会自动回来。\n\n删除本机文件、云端共享内容、网站账号和外部同步副本是各自独立的操作。手机中转不能当备份用。给我们发诊断日志前，也请先看一眼里面有没有案件内容。' },
         ] },
         { id: 'memory', title: '模型训练与 AI 记忆', items: [
-            { id: 'training', q: '会拿我的案件材料训练模型吗？', a: '不会。AI WorkDeck 调用的是现成的大模型，我们不会拿你的材料训练模型。所谓「记忆」，只是把你的偏好、案件事实和工作经验整理成一份能查看、能修改的文字笔记，下次干活时交给模型参考，模型本身不会因此改变。\n\n国内版平台模型请求经 AI WorkDeck 服务器转发至阿里云百炼；国际版使用 OpenRouter。模型服务商按各自的隐私政策处理请求，具体处理地域以所选模型的服务说明为准。对保密要求特别高的材料，可以改用本地模型，或者考虑所内部署。', href: '/zh/legal/privacy', linkLabel: '查看隐私政策与模型服务说明' },
+            { id: 'training', q: '会拿我的案件材料训练模型吗？', a: '不会。[[brand]] 调用的是现成的大模型，我们不会拿你的材料训练模型。所谓「记忆」，只是把你的偏好、案件事实和工作经验整理成一份能查看、能修改的文字笔记，下次干活时交给模型参考，模型本身不会因此改变。\n\n国内版平台模型请求经 [[brand]] 服务器转发至阿里云百炼；国际版使用 OpenRouter。模型服务商按各自的隐私政策处理请求，具体处理地域以所选模型的服务说明为准。对保密要求特别高的材料，可以改用本地模型，或者考虑所内部署。', href: '/zh/legal/privacy', linkLabel: '查看隐私政策与模型服务说明' },
             { id: 'memory-location', q: '记忆存在哪里？个人、项目、团队的记忆有什么不同？', a: '个人记忆和项目记忆存在你电脑上的本地数据库里，随时可以查看、修改和删除；开启 Git 同步后，也会同步到你自己配置的仓库。\n\n团队记忆和律所记忆是给大家共用的，所以存在官网服务器上，只有对应组织的成员能读。团队记忆由团队管理员管理，律所记忆只有总部团队的管理者能写入。往共享记忆里写东西之前，想一想是否适合让这个范围里的每个人看到。' },
             { id: 'memory-review', q: '模型记错了我的习惯，或者把某个案子的做法当成了通用规则，怎么办？', a: '找到那条记忆，改掉或删掉就行。只适用于某一个案子的内容放在项目记忆里，不要写进团队或律所记忆。记忆只是给模型的参考，模型仍可能理解偏差，重要的事实和规则用之前核对一下。' },
         ] },
@@ -84,7 +86,7 @@ const zh: FaqContent = {
             { id: 'citations', q: 'AI 给出的法条、判例和引文，可以直接用吗？', a: '不建议直接用。请回到原始来源核对：法域、发布时间和是否有效、条文版本、案号、审理法院，以及引文是否真的支持结论。模型可能编出不存在的来源，也可能把真实的来源用错。\n\nAI 的输出适合当研究素材和初稿，事实认定、法律适用和最终交付，还是要由办案律师把关。' },
             { id: 'documents', q: '识别扫描件、总结长文、改合同时，要重点核对什么？', a: '逐项核对姓名、金额、日期、否定词、条款编号、附件和跨页表格。识别和总结可能漏掉细节，模型看到的也未必是文件全文。\n\n保留原件，对比修改前后的差异；涉及权利义务的改动、引文和结论要人工确认，不要用摘要代替原始证据。' },
             { id: 'tools', q: '用 Skill、插件和联网工具前，要注意什么？', a: '先弄清它会读哪些文件、连哪些服务、能做哪些操作。第三方工具按它自己的规则处理数据；文件或网页里也可能藏着误导模型的指令。\n\n只给可信的工具必要的权限，重要的写入、删除或对外提交，执行前后都看一眼。排查问题时，不要把客户材料、密钥或密码发到公开社区。' },
-            { id: 'regions', q: '国内站、国际站和美国站的账号与数据互通吗？', a: '国内站 aiworkdeck.com 和境外站点是两套独立的系统，账号和在线数据不互通。workdeck.ai 和 aiworkdeck.us 属于同一个境外体系，数据互通。\n\n桌面端要连接你注册和充值的那个站点。切换网站语言不会迁移账号、余额或本机项目。', href: '/zh/start', linkLabel: '查看安装与区域选择' },
+            { id: 'regions', q: '国内站、国际站和美国站的账号与数据互通吗？', a: '国内站 [[web.cn]] 和境外站点是两套独立的系统，账号和在线数据不互通。[[web.intl]] 和 [[web.us]] 属于同一个境外体系，数据互通。\n\n桌面端要连接你注册和充值的那个站点。切换网站语言不会迁移账号、余额或本机项目。', href: '/zh/start', linkLabel: '查看安装与区域选择' },
         ] },
     ],
 };
@@ -114,7 +116,7 @@ const zhHant: FaqContent = {
             { id: 'backup', q: '換電腦、卸載軟體或註銷帳號前，要備份什麼？', a: '資料在你自己電腦上，備份也由你掌握：遷移或卸載前，先把項目文件、聊天資料和個人／項目記憶複製一份。只在新電腦上重新登入，舊電腦上的內容不會自動回來。\n\n刪除本機文件、雲端共享內容、網站帳號和外部同步副本是各自獨立的操作。手機中轉不能當備份用。給我們發診斷日誌前，也請先看一眼裡面有沒有案件內容。' },
         ] },
         { id: 'memory', title: '模型訓練與 AI 記憶', items: [
-            { id: 'training', q: '會拿我的案件材料訓練模型嗎？', a: '不會。AI WorkDeck 調用的是現成的大模型，我們不會拿你的材料訓練模型。所謂「記憶」，只是把你的偏好、案件事實和工作經驗整理成一份能查看、能修改的文字筆記，下次幹活時交給模型參考，模型本身不會因此改變。\n\n國內版平台模型請求經 AI WorkDeck 伺服器轉發至阿里雲百鍊；國際版使用 OpenRouter。模型服務商按各自的隱私權政策處理請求，具體處理地域以所選模型的服務說明為準。對保密要求特別高的材料，可以改用本地模型，或者考慮所內部署。', href: '/zh-hant/legal/privacy', linkLabel: '查看隱私權政策與模型服務說明' },
+            { id: 'training', q: '會拿我的案件材料訓練模型嗎？', a: '不會。[[brand]] 調用的是現成的大模型，我們不會拿你的材料訓練模型。所謂「記憶」，只是把你的偏好、案件事實和工作經驗整理成一份能查看、能修改的文字筆記，下次幹活時交給模型參考，模型本身不會因此改變。\n\n國內版平台模型請求經 [[brand]] 伺服器轉發至阿里雲百鍊；國際版使用 OpenRouter。模型服務商按各自的隱私權政策處理請求，具體處理地域以所選模型的服務說明為準。對保密要求特別高的材料，可以改用本地模型，或者考慮所內部署。', href: '/zh-hant/legal/privacy', linkLabel: '查看隱私權政策與模型服務說明' },
             { id: 'memory-location', q: '記憶存在哪裡？個人、項目、團隊的記憶有什麼不同？', a: '個人記憶和項目記憶存在你電腦上的本地資料庫裡，隨時可以查看、修改和刪除；開啟 Git 同步後，也會同步到你自己配置的倉庫。\n\n團隊記憶和律所記憶是給大家共用的，所以存在官網伺服器上，只有對應組織的成員能讀。團隊記憶由團隊管理員管理，律所記憶只有總部團隊的管理者能寫入。往共享記憶裡寫東西之前，想一想是否適合讓這個範圍裡的每個人看到。' },
             { id: 'memory-review', q: '模型記錯了我的習慣，或者把某個案子的做法當成了通用規則，怎麼辦？', a: '找到那條記憶，改掉或刪掉就行。只適用於某一個案子的內容放在項目記憶裡，不要寫進團隊或律所記憶。記憶只是給模型的參考，模型仍可能理解偏差，重要的事實和規則用之前核對一下。' },
         ] },
@@ -129,7 +131,7 @@ const zhHant: FaqContent = {
             { id: 'citations', q: 'AI 給出的法條、判例和引文，可以直接用嗎？', a: '不建議直接用。請回到原始來源核對：法域、發佈時間和是否有效、條文版本、案號、審理法院，以及引文是否真的支持結論。模型可能編出不存在的來源，也可能把真實的來源用錯。\n\nAI 的輸出適合當研究素材和初稿，事實認定、法律適用和最終交付，還是要由辦案律師把關。' },
             { id: 'documents', q: '識別掃描件、總結長文、改合同時，要重點核對什麼？', a: '逐項核對姓名、金額、日期、否定詞、條款編號、附件和跨頁表格。識別和總結可能漏掉細節，模型看到的也未必是文件全文。\n\n保留原件，對比修改前後的差異；涉及權利義務的改動、引文和結論要人工確認，不要用摘要代替原始證據。' },
             { id: 'tools', q: '用 Skill、外掛和聯網工具前，要注意什麼？', a: '先弄清它會讀哪些文件、連哪些服務、能做哪些操作。第三方工具按它自己的規則處理資料；文件或網頁裡也可能藏著誤導模型的指令。\n\n只給可信的工具必要的權限，重要的寫入、刪除或對外提交，執行前後都看一眼。排查問題時，不要把客戶材料、密鑰或密碼發到公開社區。' },
-            { id: 'regions', q: '國內站、國際站和美國站的帳號與資料互通嗎？', a: '國內站 aiworkdeck.com 和境外站點是兩套獨立的系統，帳號和在線資料不互通。workdeck.ai 和 aiworkdeck.us 屬於同一個境外體系，資料互通。\n\n桌面端要連接你註冊和充值的那個站點。切換網站語言不會遷移帳號、餘額或本機項目。', href: '/zh-hant/start', linkLabel: '查看安裝與區域選擇' },
+            { id: 'regions', q: '國內站、國際站和美國站的帳號與資料互通嗎？', a: '國內站 [[web.cn]] 和境外站點是兩套獨立的系統，帳號和在線資料不互通。[[web.intl]] 和 [[web.us]] 屬於同一個境外體系，資料互通。\n\n桌面端要連接你註冊和充值的那個站點。切換網站語言不會遷移帳號、餘額或本機項目。', href: '/zh-hant/start', linkLabel: '查看安裝與區域選擇' },
         ] },
     ],
 };
@@ -158,7 +160,7 @@ const en: FaqContent = {
             { id: 'backup', q: 'What should I back up before switching computers, uninstalling or closing my account?', a: 'Because your work lives on your computer, you’re in control of the backup. Before moving or uninstalling, copy your project files, conversation data and personal and project memory. Signing in on a new computer won’t bring back what was on the old one.\n\nDeleting local files, shared cloud content, your website account and external sync copies are separate steps. The phone relay isn’t a backup. Please check diagnostic logs for case content before sending them to us.' },
         ] },
         { id: 'memory', title: 'Model training and AI memory', items: [
-            { id: 'training', q: 'Will my case material be used to train a model?', a: 'No. AI WorkDeck uses existing AI models, and we never train models on your material. “Memory” is simply a readable, editable note of your preferences, case facts and working experience that is handed to the model as reference next time. The model itself doesn’t change.\n\nOn the mainland China site, platform AI requests pass through AI WorkDeck servers to Alibaba Cloud Model Studio (Bailian); on the international sites, platform AI uses OpenRouter. Each service handles requests under its own privacy policy and model-specific processing-region terms. For highly sensitive material, you can switch to a local model or consider self-hosting.', href: '/en/legal/privacy', linkLabel: 'Privacy and model service information' },
+            { id: 'training', q: 'Will my case material be used to train a model?', a: 'No. [[brand]] uses existing AI models, and we never train models on your material. “Memory” is simply a readable, editable note of your preferences, case facts and working experience that is handed to the model as reference next time. The model itself doesn’t change.\n\nOn the mainland China site, platform AI requests pass through [[brand]] servers to Alibaba Cloud Model Studio (Bailian); on the international sites, platform AI uses OpenRouter. Each service handles requests under its own privacy policy and model-specific processing-region terms. For highly sensitive material, you can switch to a local model or consider self-hosting.', href: '/en/legal/privacy', linkLabel: 'Privacy and model service information' },
             { id: 'memory-location', q: 'Where is memory stored, and how do personal, project and team memory differ?', a: 'Personal and project memory is kept in a local database on your computer, where you can view, edit or delete it at any time. If you turn on Git sync, it is also synced to the repository you set up.\n\nTeam and firm memory is shared, so it lives on our server and only members of that organization can read it. Team admins manage team memory, and only managers in the head-office team can write to firm memory. Before adding something to shared memory, make sure it’s right for everyone who can see it.' },
             { id: 'memory-review', q: 'What if the model remembers something wrong, or treats one case as a general rule?', a: 'Find that memory and edit or delete it. Keep anything specific to one case in project memory rather than team or firm memory. Memory is only a reference for the model and it can still misread it, so double-check key facts and rules before relying on them.' },
         ] },
@@ -173,7 +175,7 @@ const en: FaqContent = {
             { id: 'citations', q: 'Can I use statutes, cases and quotations from the AI as they are?', a: 'Not without checking. Go back to the original source and confirm the jurisdiction, publication and effective dates, the version, case number, court, and whether the quotation really supports the conclusion. Models can invent sources or misapply real ones.\n\nTreat AI output as research material and first drafts. Findings of fact, legal analysis and the final work product still need the lawyer handling the matter to sign off.' },
             { id: 'documents', q: 'What should I check closely in OCR, long summaries and contract edits?', a: 'Check names, amounts, dates, negations, clause numbers, attachments and tables that span pages. Recognition and summaries can miss details, and the model may not have seen the whole document.\n\nKeep the original and compare versions. Review any change that affects rights or obligations, along with quotations and conclusions, by hand; a summary is no substitute for the underlying evidence.' },
             { id: 'tools', q: 'What should I check before using a Skill, plugin or online tool?', a: 'Find out which files it reads, which services it contacts and what it can do. Third-party tools handle data under their own rules, and documents or web pages can contain hidden instructions that mislead a model.\n\nGive trusted tools only the access they need, and look over important writes, deletions or outside submissions before and after they run. Never post client material, keys or passwords in the public community when asking for help.' },
-            { id: 'regions', q: 'Do the mainland, international and US sites share accounts and data?', a: 'The mainland site, aiworkdeck.com, runs separately from the overseas sites; accounts and online data aren’t shared. workdeck.ai and aiworkdeck.us are the same overseas system and share user data.\n\nConnect the desktop app to the site where you registered and topped up. Switching the website language doesn’t move your account, balance or local projects.', href: '/en/start', linkLabel: 'Installation and region selection' },
+            { id: 'regions', q: 'Do the mainland, international and US sites share accounts and data?', a: 'The mainland site, [[web.cn]], runs separately from the overseas sites; accounts and online data aren’t shared. [[web.intl]] and [[web.us]] are the same overseas system and share user data.\n\nConnect the desktop app to the site where you registered and topped up. Switching the website language doesn’t move your account, balance or local projects.', href: '/en/start', linkLabel: 'Installation and region selection' },
         ] },
     ],
 };
@@ -200,13 +202,13 @@ const TRANSLATED: Partial<Record<Locale, FaqContent>> = {
 };
 
 export function communityFaq(lang: Locale): FaqContent {
-    const content = lang === 'zh-hant' ? zhHant : toBaseLocale(lang) === 'zh' ? zh : TRANSLATED[lang] ?? en;
+    const content = brandTexts(lang === 'zh-hant' ? zhHant : toBaseLocale(lang) === 'zh' ? zh : TRANSLATED[lang] ?? en, lang);
     // zh, zh-hant, en and 17 translations; a locale without one falls back to en. Links stay in the visitor's language.
     return {
         ...content,
         sections: content.sections.map(section => ({
             ...section,
-            items: section.items.map(item => (item.href ? { ...item, href: item.href.replace(/^\/(zh|en)(?=\/|$)/, `/${lang}`) } : item)),
+            items: section.items.filter(item => item.id !== 'regions' || (siteConfig.otherSite && US_SITE_ORIGIN)).map(item => (item.href ? { ...item, href: item.href.replace(/^\/(zh|en)(?=\/|$)/, `/${lang}`) } : item)),
         })),
     };
 }

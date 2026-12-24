@@ -1,6 +1,6 @@
 import { ArrowUpRight, ChevronDown, Globe } from 'lucide-react';
 import { Locale, toBaseLocale } from '@/i18n-config';
-import { siteConfig, crossSiteUrl, SITE_ID } from '@/lib/site-config';
+import { siteConfig, crossSiteUrl, SITE_ID, US_SITE_ORIGIN } from '@/lib/site-config';
 import type { getDictionary } from '@/get-dictionary';
 
 /**
@@ -15,9 +15,11 @@ import type { getDictionary } from '@/get-dictionary';
  * 撞了级别只会把真正要做的事（拿一把账户 Key）往下挤。
  */
 export async function SiteNotice({ lang, dict }: { lang: Locale; dict: Awaited<ReturnType<typeof getDictionary>> }) {
+    const other = siteConfig.otherSite;
+    if (!other) return null; // a brand with one site has nothing to tell apart
     const t = dict.authPage;
     const zh = toBaseLocale(lang) === 'zh';
-    const otherName = zh ? siteConfig.otherSite.labelZh : siteConfig.otherSite.labelEn;
+    const otherName = zh ? other.labelZh : other.labelEn;
     const sn = dict.accountPage.siteNotice;
 
     return (
@@ -33,9 +35,10 @@ export async function SiteNotice({ lang, dict }: { lang: Locale; dict: Awaited<R
                         </span>
                     </summary>
                     <div className="mt-2 space-y-3 border-t border-king-forest/10 pt-3">
-                        <p>{sn.detail1}</p>
+                        {/* names all three domains */}
+                        {US_SITE_ORIGIN && <p>{sn.detail1}</p>}
                         <p>{sn.detail2}</p>
-                        <a href={crossSiteUrl(siteConfig.otherSite.id, `/${lang}/account`)} className="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-king-forest hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest">
+                        <a href={crossSiteUrl(other.id, `/${lang}/account`)} className="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-king-forest hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest">
                             {(t.siteNoticeLink ?? '').replaceAll('{other}', otherName)}
                             <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden />
                         </a>

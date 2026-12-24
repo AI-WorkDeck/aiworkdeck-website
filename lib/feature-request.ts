@@ -3,12 +3,12 @@ import fs from 'fs';
 import path from 'path';
 import { inboxBase } from '@/lib/feedback-inbox';
 import { sendNotifyMail } from '@/lib/mail-notify';
-import { siteConfig } from '@/lib/site-config';
+import { siteConfig, mailLinkOrigin, offeredBase } from '@/lib/site-config';
 
 /**
  * 官网「提交需求」表单的服务端逻辑。
  *
- * 不自建一套需求库：提交直接投进云端反馈收件箱（addin.aiworkdeck.com 的
+ * 不自建一套需求库：提交直接投进云端反馈收件箱（lib/feedback-inbox.ts 的
  * `POST /api/feedback/ingest`，公网开放、配额闸门，与桌面端反馈浮窗同一条管道），
  * 由此自动获得三样东西——优化者每日取件分诊、官网后台「用户反馈」分区可见、
  * 处理回执落在同一条记录上。表单只额外做两件事：给优化者发一封即时通知邮件
@@ -125,8 +125,8 @@ async function notifyByMail(input: FeatureRequestInput, feedbackId: number | nul
   if (!to) return;
 
   const adminLink = feedbackId == null
-    ? 'https://www.aiworkdeck.com/zh/admin?tab=feedback'
-    : `https://www.aiworkdeck.com/zh/admin?tab=feedback&fb=${feedbackId}`;
+    ? `${mailLinkOrigin('cn')}/${offeredBase('zh')}/admin?tab=feedback`
+    : `${mailLinkOrigin('cn')}/${offeredBase('zh')}/admin?tab=feedback&fb=${feedbackId}`;
   const subject = `[官网需求] ${siteConfig.id} 站新提交${feedbackId == null ? '' : ` #${feedbackId}`}`;
   const text =
     `官网需求表单收到一条新提交。\n\n` +

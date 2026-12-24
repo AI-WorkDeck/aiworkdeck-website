@@ -6,6 +6,7 @@ import { BADGE_DEFS, FOUNDER_LIMIT, type BadgeAward } from './badges';
 import { findUserById } from './users';
 import { getSkill } from './skills-store';
 import { siteConfig } from './site-config';
+import { brandName } from '@/lib/brand';
 
 /**
  * 徽章证书出图（dev-board#300/#309）：SVG 模板 → sharp(librsvg) → PNG，零新增依赖。
@@ -48,7 +49,7 @@ export interface Palette {
 // 导出给法人格结果卡复用（dev-board#329 维护者拍板：分享卡与证书同权，可选配色样式）
 /* ---- 东方清雅换代（dev-board#731）：12 套压到同一套台阶上，但不同质化 ----
  *
- * 色源是 design/tokens/awd-palette.json。默认 forest 直接用令牌值搭起来：
+ * 色值在下面写定。默认 forest 直接用令牌值搭起来：
  * 深墨竹青三段渐变（jadeWhite 族之外的品牌深档）+ 竹月青 metal #89A8A0（base.bamboo）
  * + 浅茶金 accent #D7C5A1（base.teaGold）+ 玉脂白 ink #F1EFE7（base.jadeWhite）。
  * paper 那套的 bg 三段直接就是中性令牌 #FCFBF7 / #F1EFE7 / #E4E0D4，metal 用
@@ -264,7 +265,7 @@ function layoutSeal(m: CertModel, p: Palette): string {
   <rect x="44" y="44" width="${W - 88}" height="${H - 88}" fill="none" stroke="${p.metal}" stroke-opacity="0.4" stroke-width="2"/>
   <rect x="56" y="56" width="${W - 112}" height="${H - 112}" fill="none" stroke="${p.ink}" stroke-opacity="0.12" stroke-width="1"/>
 
-  <text x="540" y="188" text-anchor="middle" font-family="${SERIF}" font-weight="700" font-size="54" fill="${p.ink}">AI WorkDeck</text>
+  <text x="540" y="188" text-anchor="middle" font-family="${SERIF}" font-weight="700" font-size="54" fill="${p.ink}">${esc(brandName('en'))}</text>
   <text x="540" y="238" text-anchor="middle" font-family="${SANS}" font-size="22" letter-spacing="10" fill="${p.sub}">SKILL COMMUNITY</text>
   <rect x="390" y="268" width="300" height="2" fill="url(#rule)"/>
 
@@ -292,7 +293,7 @@ function layoutEditorial(m: CertModel, p: Palette): string {
   <rect x="72" y="72" width="936" height="1296" fill="none" stroke="${p.ink}" stroke-opacity="0.14" stroke-width="1"/>
   <rect x="72" y="72" width="6" height="1296" fill="${p.metal}"/>
 
-  <text x="130" y="190" font-family="${SANS}" font-size="22" letter-spacing="10" fill="${p.sub}">AI WORKDECK · SKILL COMMUNITY</text>
+  <text x="130" y="190" font-family="${SANS}" font-size="22" letter-spacing="10" fill="${p.sub}">${esc(brandName('en').toUpperCase())} · SKILL COMMUNITY</text>
   <rect x="130" y="220" width="120" height="3" fill="${p.metal}"/>
 
   <text x="130" y="330" font-family="${SANS}" font-size="26" letter-spacing="8" fill="${p.sub}">${esc(m.grantLabel)}</text>
@@ -323,7 +324,7 @@ function layoutTicket(m: CertModel, p: Palette): string {
   <circle cx="60" cy="${tearY}" r="18" fill="${p.bg[1]}" stroke="${p.metal}" stroke-opacity="0.4" stroke-width="2"/>
   <circle cx="1020" cy="${tearY}" r="18" fill="${p.bg[1]}" stroke="${p.metal}" stroke-opacity="0.4" stroke-width="2"/>
 
-  <text x="540" y="200" text-anchor="middle" font-family="${SERIF}" font-weight="700" font-size="50" fill="${p.ink}">AI WorkDeck</text>
+  <text x="540" y="200" text-anchor="middle" font-family="${SERIF}" font-weight="700" font-size="50" fill="${p.ink}">${esc(brandName('en'))}</text>
   <text x="540" y="248" text-anchor="middle" font-family="${SANS}" font-size="20" letter-spacing="9" fill="${p.sub}">SKILL COMMUNITY</text>
 
   <text x="540" y="380" text-anchor="middle" font-family="${SANS}" font-size="26" letter-spacing="8" fill="${p.sub}">${esc(m.grantLabel)}</text>
@@ -358,7 +359,7 @@ function layoutGrand(m: CertModel, p: Palette): string {
   <!-- 旋转条带交给英文 -->
   <g transform="rotate(-7 540 300)">
     <rect x="180" y="272" width="720" height="52" fill="${p.accent}" fill-opacity="0.14"/>
-    <text x="540" y="308" text-anchor="middle" font-family="${SANS}" font-size="26" letter-spacing="10" fill="${p.metal}">AI WORKDECK · SKILL COMMUNITY</text>
+    <text x="540" y="308" text-anchor="middle" font-family="${SANS}" font-size="26" letter-spacing="10" fill="${p.metal}">${esc(brandName('en').toUpperCase())} · SKILL COMMUNITY</text>
   </g>
 
   <text x="540" y="470" text-anchor="middle" font-family="${SANS}" font-size="28" letter-spacing="10" fill="${p.sub}">${esc(m.grantLabel)}</text>
@@ -388,7 +389,7 @@ function layoutSticker(m: CertModel, p: Palette): string {
   <!-- 头标贴纸 -->
   <g transform="rotate(-3 250 170)">
     <rect x="90" y="128" width="330" height="84" rx="42" fill="${p.accent}" fill-opacity="${p.light ? 0.16 : 0.2}" stroke="${p.metal}" stroke-width="2"/>
-    <text x="255" y="182" text-anchor="middle" font-family="${SERIF}" font-weight="700" font-size="34" fill="${p.ink}">AI WorkDeck</text>
+    <text x="255" y="182" text-anchor="middle" font-family="${SERIF}" font-weight="700" font-size="34" fill="${p.ink}">${esc(brandName('en'))}</text>
   </g>
   <g transform="rotate(2 790 210)">
     <rect x="600" y="170" width="380" height="64" rx="32" fill="none" stroke="${p.ink}" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="8 8"/>
@@ -426,7 +427,7 @@ function layoutBold(m: CertModel, p: Palette): string {
   <!-- 顶块：accent 色底 + 成就名顶格 -->
   ${shadow(80, 96, 920, 300)}
   <rect x="80" y="96" width="920" height="300" fill="${p.accent}" stroke="${p.ink}" stroke-width="5"/>
-  <text x="120" y="196" font-family="${SANS}" font-weight="700" font-size="26" letter-spacing="8" fill="${p.bg[0]}">AI WORKDECK / SKILL COMMUNITY</text>
+  <text x="120" y="196" font-family="${SANS}" font-weight="700" font-size="26" letter-spacing="8" fill="${p.bg[0]}">${esc(brandName('en').toUpperCase())} / SKILL COMMUNITY</text>
   <text x="120" y="330" font-family="${SERIF}" font-weight="900" font-size="${Math.min(m.badgeSize + 10, 116)}" fill="${p.bg[0]}">${esc(m.badgeName)}</text>
 
   <!-- 中块：姓名 -->

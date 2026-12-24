@@ -6,7 +6,8 @@ import path from 'path';
 import { listSkills } from './skills-store';
 import { findUserById } from './users';
 import { sendNotifyMail } from './mail-notify';
-import { siteConfig } from './site-config';
+import { offeredBase, siteConfig } from '@/lib/site-config';
+import { brandName, brand } from '@/lib/brand';
 
 /**
  * Skill 创作者徽章体系（dev-board#300）。
@@ -52,8 +53,8 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
     founder: {
         id: 'founder', tier: 'founding',
         nameZh: '创始贡献者', nameEn: 'Founding Contributor',
-        descZh: `AI WorkDeck Skill 广场最早的 ${FOUNDER_LIMIT} 位创作者之一`,
-        descEn: `One of the first ${FOUNDER_LIMIT} creators of the AI WorkDeck Skill community`,
+        descZh: `${brandName('zh')} Skill 广场最早的 ${FOUNDER_LIMIT} 位创作者之一`,
+        descEn: `One of the first ${FOUNDER_LIMIT} creators of the ${brandName('en')} Skill community`,
     },
     'first-skill': {
         id: 'first-skill', tier: 'milestone',
@@ -155,21 +156,27 @@ function newAward(partial: Omit<BadgeAward, 'id' | 'awardedAt'>): BadgeAward {
 /** 解锁邮件（尽力而为，失败不影响发放；mail-notify 未配置时静默跳过） */
 function notifyAward(award: BadgeAward) {
     const user = findUserById(award.userId);
-    if (!user?.email) return;
+    if (user?.email) void sendNotifyMail({ to: user.email, ...badgeMail(award) });
+}
+
+export function badgeMail(award: BadgeAward) {
     const def = BADGE_DEFS[award.badgeId];
     const seq = award.seq ? `（No.${award.seq}）` : '';
-    // 证书只存在发信的这个站，中英文链接都指向本站
-    void sendNotifyMail({
-        to: user.email,
+    // The certificate is stored on the site that awarded it.
+    const certUrl = (lang: 'zh' | 'en') => `${siteConfig.origin}/${offeredBase(lang)}/cert/${award.id}`;
+    return {
         subject: `你获得了「${def.nameZh}」徽章 / You earned the "${def.nameEn}" badge`,
         text:
-            `你在 AI WorkDeck Skill 广场获得了新徽章：${def.nameZh}${seq}——${def.descZh}。\n` +
+            `你在 ${brandName('zh')} Skill 广场获得了新徽章：${def.nameZh}${seq}——${def.descZh}。\n` +
             `专属证书已生成，可在个人主页查看、下载并分享：\n` +
-            `${siteConfig.origin}/zh/cert/${award.id}\n\n` +
-            `You earned a new badge on the AI WorkDeck Skill community: ${def.nameEn}${seq ? ` (No.${award.seq})` : ''} — ${def.descEn}.\n` +
+            `${certUrl('zh')}\n\n` +
+            `You earned a new badge on the ${brandName('en')} Skill community: ${def.nameEn}${seq ? ` (No.${award.seq})` : ''} — ${def.descEn}.\n` +
             `Your certificate is ready to view, download and share:\n` +
-            `${siteConfig.origin}/en/cert/${award.id}\n`,
-    });
+            `${certUrl('en')}\n`,
+        template: { name: 'badge-awarded' as const, vars: siteConfig.defaultLocale === 'zh'
+            ? { badge: def.nameZh, description: def.descZh, url: certUrl('zh') }
+            : { badge: def.nameEn, description: def.descEn, url: certUrl('en') } },
+    };
 }
 
 /**

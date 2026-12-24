@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { REPO_URL } from './brand';
+
 /**
  * 许愿短链 /wish（2026-11-16 金杜 AI 元力营「法律人的第一个 GitHub PR」课堂带练用）。
  *
@@ -24,11 +26,12 @@ const WISH_TEMPLATE = [
 ].join("\n");
 
 export const WISH_URL =
-  "https://github.com/AI-WorkDeck/aiworkdeck/new/master/community/wishes" +
+  `${REPO_URL}/new/master/community/wishes` +
   `?filename=${encodeURIComponent("你的GitHub用户名.md")}&value=${encodeURIComponent(WISH_TEMPLATE)}`;
 
 /** /wish 或任一语种前缀下的 /<lang>/wish（容忍尾斜杠）。 */
 export function isWishPath(pathname: string, locales: readonly string[]): boolean {
+  if (!REPO_URL) return false;
   const p = pathname.endsWith("/") && pathname.length > 1 ? pathname.slice(0, -1) : pathname;
   return p === "/wish" || locales.some((l) => p === `/${l}/wish`);
 }

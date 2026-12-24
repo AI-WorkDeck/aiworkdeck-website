@@ -52,7 +52,7 @@
         {
           "id": "training",
           "q": "Wordt mijn dossiermateriaal gebruikt om een model te trainen?",
-          "a": "Nee. AI WorkDeck maakt gebruik van bestaande AI-modellen, en wij trainen nooit modellen op uw materiaal. ‘Geheugen’ is niets meer dan een leesbare, bewerkbare notitie van uw voorkeuren, dossierfeiten en werkervaring die de volgende keer als referentie aan het model wordt meegegeven. Het model zelf verandert niet.\n\nOp de site voor het Chinese vasteland lopen AI-verzoeken van het platform via de servers van AI WorkDeck naar Alibaba Cloud Model Studio (Bailian); op de internationale sites gebruikt de platform-AI OpenRouter. Elke dienst verwerkt verzoeken volgens zijn eigen privacybeleid en de modelspecifieke voorwaarden voor de verwerkingsregio. Voor zeer gevoelig materiaal kunt u overstappen op een lokaal model of zelf hosten overwegen.",
+          "a": "Nee. [[brand]] maakt gebruik van bestaande AI-modellen, en wij trainen nooit modellen op uw materiaal. ‘Geheugen’ is niets meer dan een leesbare, bewerkbare notitie van uw voorkeuren, dossierfeiten en werkervaring die de volgende keer als referentie aan het model wordt meegegeven. Het model zelf verandert niet.\n\nOp de site voor het Chinese vasteland lopen AI-verzoeken van het platform via de servers van [[brand]] naar Alibaba Cloud Model Studio (Bailian); op de internationale sites gebruikt de platform-AI OpenRouter. Elke dienst verwerkt verzoeken volgens zijn eigen privacybeleid en de modelspecifieke voorwaarden voor de verwerkingsregio. Voor zeer gevoelig materiaal kunt u overstappen op een lokaal model of zelf hosten overwegen.",
           "href": "/en/legal/privacy",
           "linkLabel": "Informatie over privacy en modeldiensten"
         },
@@ -123,7 +123,7 @@
         {
           "id": "regions",
           "q": "Delen de sites voor het Chinese vasteland, internationaal en de VS accounts en gegevens?",
-          "a": "De site voor het Chinese vasteland, aiworkdeck.com, staat los van de internationale sites; accounts en onlinegegevens worden niet gedeeld. workdeck.ai en aiworkdeck.us vormen hetzelfde internationale systeem en delen gebruikersgegevens.\n\nVerbind de desktopapp met de site waarop u zich heeft geregistreerd en tegoed heeft opgewaardeerd. Het wijzigen van de taal van de website verplaatst uw account, saldo of lokale projecten niet.",
+          "a": "De site voor het Chinese vasteland, [[web.cn]], staat los van de internationale sites; accounts en onlinegegevens worden niet gedeeld. [[web.intl]] en [[web.us]] vormen hetzelfde internationale systeem en delen gebruikersgegevens.\n\nVerbind de desktopapp met de site waarop u zich heeft geregistreerd en tegoed heeft opgewaardeerd. Het wijzigen van de taal van de website verplaatst uw account, saldo of lokale projecten niet.",
           "href": "/en/start",
           "linkLabel": "Installatie en regiokeuze"
         }

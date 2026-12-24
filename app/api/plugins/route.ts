@@ -5,7 +5,7 @@ import { getDeveloper } from '@/lib/developers';
 import { withTransaction } from '@/lib/db';
 import { listPlugins, submitPlugin, LIMITS, MAX_PLUGIN_PRICE_CENTS, type SubmitError } from '@/lib/plugins-store';
 import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
-import { SITE_ID } from '@/lib/site-config';
+import { SITE_ID, mailLinkOrigin, siteConfig } from '@/lib/site-config';
 
 export const dynamic = 'force-dynamic';
 // 插件包最大 20MB，默认 body 上限不够
@@ -25,10 +25,11 @@ const ERROR_MESSAGES: Record<SubmitError, string> = {
   invalid_id: 'manifest.id 非法：需为 2-50 位小写字母、数字或连字符',
   invalid_version: 'manifest.version 需为语义化版本，如 1.0.0',
   id_taken: '该插件 id 已被其他作者占用',
+  invalid_price: '本站不接受付费插件；已有价格的插件可以保留原价或改为免费',
   version_not_newer: '版本号必须高于已提交的最高版本',
   jar_missing: 'backendJars 声明的 JAR 不在包内',
   frontend_entry_invalid: 'manifest.frontendEntry 必须是包内 web/ 目录下的相对路径（推荐 web/index.html）',
-  no_payload: '插件没有任何载荷——至少要有后端 JAR、web/ 界面，或声明式内容（contributes.templates/styleProfiles、settings、evidenceSources，规范 v2.9）',
+  no_payload: '插件没有任何载荷——至少要有后端 JAR、web/ 界面、manifest.skills 列出的 Skill（每个目录都有可用的 skill.yml + prompt.md 或 SKILL.md），或声明式内容（contributes.templates/styleProfiles、settings、evidenceSources，规范 v2.9）',
   contributed_file_missing: 'contributes 声明的模板/画像/皮肤文件不在包内或路径非法',
 };
 
@@ -46,10 +47,11 @@ const ERROR_MESSAGES_EN: Record<SubmitError, string> = {
   invalid_id: 'manifest.id is invalid: must be 2–50 lowercase letters, digits, or hyphens',
   invalid_version: 'manifest.version must be a semantic version such as 1.0.0',
   id_taken: 'This plugin id is already taken by another author',
+  invalid_price: 'This site does not take plugins with a price. A plugin that has one can keep it or become free.',
   version_not_newer: 'Version must be higher than the latest submitted version',
   jar_missing: 'JAR declared in backendJars is missing from the archive',
   frontend_entry_invalid: 'manifest.frontendEntry must be a relative path under web/ inside the archive (recommended: web/index.html)',
-  no_payload: 'Plugin has no payload — include at least a backend JAR, a web/ UI, or declarative contributions (contributes.templates/styleProfiles/themes, settings, evidenceSources; spec v2.9)',
+  no_payload: 'Plugin has no payload — include at least a backend JAR, a web/ UI, skills listed in manifest.skills (each folder with a usable skill.yml and prompt.md, or SKILL.md), or declarative contributions (contributes.templates/styleProfiles/themes, settings, evidenceSources; spec v2.9)',
   contributed_file_missing: 'Template or style profile or theme file declared in contributes is missing from the archive or has an invalid path',
 };
 
@@ -73,7 +75,7 @@ export async function POST(request: NextRequest) {
   if (SITE_ID !== 'cn') {
     return NextResponse.json({
       error: 'submission_region_unavailable',
-      message: pickLangText(lang, '请前往国内站 www.aiworkdeck.com 提交插件。国际站只镜像已审核插件，不接收本地投稿。', 'Submit plugins through www.aiworkdeck.com. The international site mirrors reviewed plugins and does not accept local submissions.'),
+      message: !siteConfig.otherSite ? pickLangText(lang, '本站只展示已审核的插件，不接收投稿。', 'This site shows reviewed plugins and does not accept submissions.') : pickLangText(lang, `请前往国内站 ${new URL(mailLinkOrigin('cn')).host} 提交插件。国际站只镜像已审核插件，不接收本地投稿。`, `Submit plugins through ${new URL(mailLinkOrigin('cn')).host}. The international site mirrors reviewed plugins and does not accept local submissions.`),
     }, { status: 409 });
   }
   let buffer: Buffer;

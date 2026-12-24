@@ -34,7 +34,7 @@ concurrency:
 jobs:
   validate:
     # Only the reviewed workflow on master can access the existing deployment key.
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
+    if: github.repository_owner == 'AI-WorkDeck' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

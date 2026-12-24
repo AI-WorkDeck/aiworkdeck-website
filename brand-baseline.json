@@ -1,0 +1,24 @@
+{
+ "_note": "Values of the default brand still written into source, per file. Only check-source.mjs --lower changes this file; delete it when it is empty.",
+ "files": {
+  "content/seed/skills.json": 1,
+  "data/articles.json": 66,
+  "data/code-contributors.json": 2,
+  "design/icons/favicon.ico": 1,
+  "design/icons/icon.png": 1,
+  "design/og/og-card.html": 2,
+  "scripts/__pycache__/next-ci-artifact.cpython-315.pyc": 2,
+  "scripts/fixtures/mmdb-country-fixture.ts": 1,
+  "scripts/next-ci-artifact.py": 4,
+  "scripts/publish-plugin.mts": 1,
+  "scripts/sync-plugins-from-bj.sh": 2,
+  "web-workbench/asset-manifest.json": 4,
+  "web-workbench/scripts/asset-representations.mjs": 1,
+  "web-workbench/source-manifest.json": 1,
+  "web-workbench/src/storage.js": 1,
+  "web-workbench/vendor/core/frontend/src/composables/zetaOfficeReviewHover.js": 1,
+  "web-workbench/vendor/core/frontend/src/utils/insightMatch.js": 2,
+  "web-workbench/vendor/core/frontend/src/utils/reviewGrouping.js": 2,
+  "web-workbench/vendor/core/frontend/src/zetaoffice/public/office_thread.js": 9
+ }
+}

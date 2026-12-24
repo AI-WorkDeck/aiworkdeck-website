@@ -631,7 +631,7 @@ console.log('\n[7] POST /api/account/redeem');
     assert.ok(c.origin.startsWith('https://'), `${id} origin 必须是 https`);
     assert.ok(['CNY', 'USD'].includes(c.currency), `${id} 币种取值非法`);
     assert.ok(['wxpay', 'stripe'].includes(c.paymentChannel), `${id} 支付通道取值非法`);
-    assert.ok(c.otherSite.id !== id, `${id} 的 otherSite 不能指向自己`);
+    assert.ok(c.otherSite!.id !== id, `${id} 的 otherSite 不能指向自己`);
   }
   ok('两站配置结构完整，互指对方');
 

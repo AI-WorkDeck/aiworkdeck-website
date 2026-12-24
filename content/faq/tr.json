@@ -52,7 +52,7 @@
         {
           "id": "training",
           "q": "Dava materyallerim bir modeli eğitmek için kullanılacak mı?",
-          "a": "Hayır. AI WorkDeck mevcut yapay zeka modellerini kullanır ve materyallerinizle hiçbir zaman model eğitmeyiz. “Bellek”, tercihlerinizin, dava olgularının ve çalışma deneyiminizin okunabilir ve düzenlenebilir bir notundan ibarettir ve bir sonraki seferde modele referans olarak verilir. Modelin kendisi değişmez.\n\nÇin anakarası sitesinde platform yapay zeka istekleri AI WorkDeck sunucuları üzerinden Alibaba Cloud Model Studio (Bailian) hizmetine iletilir; uluslararası sitelerde platform yapay zekası OpenRouter kullanır. Her hizmet, istekleri kendi gizlilik politikasına ve modele özgü işleme bölgesi koşullarına göre işler. Son derece hassas materyaller için yerel bir modele geçebilir veya kendi sunucunuzda barındırmayı değerlendirebilirsiniz.",
+          "a": "Hayır. [[brand]] mevcut yapay zeka modellerini kullanır ve materyallerinizle hiçbir zaman model eğitmeyiz. “Bellek”, tercihlerinizin, dava olgularının ve çalışma deneyiminizin okunabilir ve düzenlenebilir bir notundan ibarettir ve bir sonraki seferde modele referans olarak verilir. Modelin kendisi değişmez.\n\nÇin anakarası sitesinde platform yapay zeka istekleri [[brand]] sunucuları üzerinden Alibaba Cloud Model Studio (Bailian) hizmetine iletilir; uluslararası sitelerde platform yapay zekası OpenRouter kullanır. Her hizmet, istekleri kendi gizlilik politikasına ve modele özgü işleme bölgesi koşullarına göre işler. Son derece hassas materyaller için yerel bir modele geçebilir veya kendi sunucunuzda barındırmayı değerlendirebilirsiniz.",
           "href": "/en/legal/privacy",
           "linkLabel": "Gizlilik ve model hizmeti bilgileri"
         },
@@ -123,7 +123,7 @@
         {
           "id": "regions",
           "q": "Çin anakarası, uluslararası ve ABD siteleri hesapları ve verileri paylaşır mı?",
-          "a": "Çin anakarası sitesi aiworkdeck.com, yurt dışı sitelerinden ayrı olarak işletilir; hesaplar ve çevrimiçi veriler paylaşılmaz. workdeck.ai ve aiworkdeck.us aynı yurt dışı sistemidir ve kullanıcı verilerini paylaşır.\n\nMasaüstü uygulamasını kaydolduğunuz ve bakiye yüklediğiniz siteye bağlayın. Web sitesinin dilini değiştirmek hesabınızı, bakiyenizi veya yerel projelerinizi taşımaz.",
+          "a": "Çin anakarası sitesi [[web.cn]], yurt dışı sitelerinden ayrı olarak işletilir; hesaplar ve çevrimiçi veriler paylaşılmaz. [[web.intl]] ve [[web.us]] aynı yurt dışı sistemidir ve kullanıcı verilerini paylaşır.\n\nMasaüstü uygulamasını kaydolduğunuz ve bakiye yüklediğiniz siteye bağlayın. Web sitesinin dilini değiştirmek hesabınızı, bakiyenizi veya yerel projelerinizi taşımaz.",
           "href": "/en/start",
           "linkLabel": "Kurulum ve bölge seçimi"
         }

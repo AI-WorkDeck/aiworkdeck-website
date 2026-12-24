@@ -1,4 +1,5 @@
 import { LOCALE_META, type Locale } from '@/i18n-config';
+import { brand, REPO_URL, brandName } from '@/lib/brand';
 import { siteConfig } from '@/lib/site-config';
 
 /**
@@ -12,8 +13,8 @@ import { siteConfig } from '@/lib/site-config';
  */
 
 /** 仓库与发布位置：站内已在 Hero / Pricing / updates 里以可见链接出现过。 */
-export const REPO_URL = 'https://github.com/AI-WorkDeck/aiworkdeck';
-export const PRODUCT_HUNT_URL = 'https://www.producthunt.com/posts/ai-workdeck';
+export { REPO_URL };
+export const PRODUCT_HUNT_URL = brand.links?.productHunt;
 /** AGPLv3：定价区与 README 都以可见文本写着「AGPLv3 开源」。 */
 export const LICENSE_URL = 'https://www.gnu.org/licenses/agpl-3.0.html';
 
@@ -26,12 +27,12 @@ export function organizationJsonLd(): Record<string, unknown> {
         '@context': 'https://schema.org',
         '@type': 'Organization',
         '@id': ORG_ID,
-        name: 'AI WorkDeck',
+        name: brandName('en'),
         url: siteConfig.origin,
         logo: `${siteConfig.origin}/icon.png`,
         // 实体消歧的关键：裸品牌词 "workdeck" 被多家同名公司占据，
-        // sameAs 是告诉搜索引擎「此 AI WorkDeck 即彼 GitHub 仓库」的唯一办法。
-        sameAs: [REPO_URL, PRODUCT_HUNT_URL],
+        // sameAs 是告诉搜索引擎「此品牌即彼 GitHub 仓库」的唯一办法。
+        sameAs: [REPO_URL, PRODUCT_HUNT_URL].filter(Boolean),
     };
 }
 
@@ -40,7 +41,7 @@ export function webSiteJsonLd(lang: Locale): Record<string, unknown> {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
         '@id': SITE_ID_URL,
-        name: 'AI WorkDeck',
+        name: brandName('en'),
         url: `${siteConfig.origin}/${lang}`,
         inLanguage: LOCALE_META[lang].bcp47,
         publisher: { '@id': ORG_ID },
@@ -66,7 +67,7 @@ export function softwareApplicationJsonLd(
         url: `${siteConfig.origin}/${lang}`,
         downloadUrl: `${siteConfig.origin}/${lang}/start`,
         license: LICENSE_URL,
-        softwareHelp: REPO_URL,
+        ...(REPO_URL ? { softwareHelp: REPO_URL } : {}),
         inLanguage: LOCALE_META[lang].bcp47,
         offers: {
             '@type': 'Offer',
@@ -90,7 +91,7 @@ export function skillJsonLd(
         softwareVersion: opts.version,
         applicationCategory: 'BusinessApplication',
         applicationSubCategory: 'Legal AI Skill',
-        applicationSuite: 'AI WorkDeck',
+        applicationSuite: brandName('en'),
         operatingSystem: 'Windows, macOS',
         url: `${siteConfig.origin}/${lang}/skills/${opts.id}`,
         isPartOf: { '@id': SITE_ID_URL },

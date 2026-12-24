@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import { i18n, pickLocale, type BaseLocale, type Locale } from '@/i18n-config';
+import { brandName } from '@/lib/brand';
 
 export interface NotFoundCopy {
     code: string;
@@ -31,7 +32,7 @@ export function NotFoundContent({
         : i18n.defaultLocale;
     const t = pickLocale(copy, lang);
     // not-found.tsx can't read params, so the tab title is set here instead of the home page's title.
-    useEffect(() => { document.title = `${t.title} · AI WorkDeck`; }, [t.title]);
+    useEffect(() => { document.title = `${t.title} · ${brandName(lang)}`; }, [t.title, lang]);
 
     return (
         <div className="flex min-h-[60vh] items-center justify-center bg-neutral-gray-pale px-4 py-24">

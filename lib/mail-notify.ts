@@ -19,6 +19,8 @@
  * CI 合并即部署而密钥要人上服务器写，「代码已到、密钥未到」是必然的中间态。
  */
 
+import { brandMail, type MailTemplate } from '@/lib/mail-template';
+
 const ENDPOINT = 'https://api.resend.com/emails';
 
 /**
@@ -63,12 +65,14 @@ export interface NotifyMail {
     subject: string;
     /** 纯文本正文。刻意不做 HTML 模板：通知信的信息量撑不起一套模板系统。 */
     text: string;
+    /** 品牌自带这封邮件的模板时用模板，否则用上面的正文。 */
+    template?: MailTemplate;
 }
 
 /**
  * 发一封通知邮件。成功返回 true；未配置、没有收件地址、被拒或网络故障都返回 false。
  */
-export async function sendNotifyMail({ to, subject, text }: NotifyMail): Promise<boolean> {
+export async function sendNotifyMail({ to, subject, text, template }: NotifyMail): Promise<boolean> {
     const address = (to || '').trim();
     if (!address) return false;
 
@@ -85,7 +89,7 @@ export async function sendNotifyMail({ to, subject, text }: NotifyMail): Promise
                     Authorization: `Bearer ${cfg.apiKey}`,
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ from: cfg.from, to: [address], subject, text }),
+                body: JSON.stringify({ from: cfg.from, to: [address], subject, text, ...(template && brandMail(template)) }),
                 signal: AbortSignal.timeout(10_000),
             });
             if (res.status !== 429 || attempt >= MAX_ATTEMPTS) break;

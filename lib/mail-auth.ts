@@ -33,6 +33,8 @@ import {
   MAIL_CODE_TTL_MS, MAIL_RESEND_COOLDOWN_MS, MAIL_MAX_ATTEMPTS,
   MAIL_MAX_PER_ADDRESS_PER_DAY, MAIL_DAY_WINDOW_MS,
 } from './mail-constants';
+import { SUPPORT_EMAIL, brandName, brand } from '@/lib/brand';
+import { brandMail } from '@/lib/mail-template';
 
 const ENDPOINT = 'https://api.resend.com/emails';
 
@@ -99,19 +101,20 @@ export function mailEnabled(): boolean {
 /** 验证码邮件正文。纯文本 + 极简 HTML，不引模板系统。 */
 function codeMessage(code: string, ttlMinutes: number, scene: string): { subject: string; text: string; html: string } {
   const purpose = scene === SCENE_PASSWORD_RESET ? 'password reset' : 'account verification';
-  const subject = `${code} is your AI WorkDeck ${purpose} code`;
+  const subject = `${code} is your ${brandName('en')} ${purpose} code`;
   const text =
-    `Your AI WorkDeck ${purpose} code is ${code}.\n\n` +
+    `Your ${brandName('en')} ${purpose} code is ${code}.\n\n` +
     `It expires in ${ttlMinutes} minutes and can only be used once.\n` +
     `If you did not request this, you can safely ignore this email.\n`;
   const html =
     // 邮件客户端剥 CSS 变量与深色模式自动反色两条硬约束：颜色内联写死十六进制，
     // 保持白底深字（浅茶金/竹月青这类浅底浅字组合在被反色的客户端里会失去对比度）。
-    `<p>Your AI WorkDeck ${purpose} code is:</p>` +
-    `<p style="font-size:28px;font-weight:700;letter-spacing:4px;margin:16px 0;color:#2E5A50">${code}</p>` +
+    `<p>Your ${brandName('en')} ${purpose} code is:</p>` +
+    `<p style="font-size:28px;font-weight:700;letter-spacing:4px;margin:16px 0;color:${brand.mailColour}">${code}</p>` +
     `<p>It expires in ${ttlMinutes} minutes and can only be used once.</p>` +
     `<p style="color:#6B675C;font-size:13px">If you did not request this, you can safely ignore this email.</p>`;
-  return { subject, text, html };
+  const own = brandMail({ name: scene === SCENE_PASSWORD_RESET ? 'password-reset-code' : 'sign-in-code', vars: { code, minutes: String(ttlMinutes) } });
+  return { subject, text, html, ...own };
 }
 
 /** 发一封验证码邮件。失败抛 {@link MailError}，文案已脱敏。 */
@@ -182,7 +185,7 @@ function checkSendAllowed(scene: string, email: string, now: number): void {
     .prepare('SELECT COUNT(*) AS n FROM mail_send_log WHERE scene = ? AND email = ? AND sentAt > ?')
     .get(scene, email, now - MAIL_DAY_WINDOW_MS) as { n: number };
   if (dayCount.n >= MAIL_MAX_PER_ADDRESS_PER_DAY) {
-    throw new MailError('Daily code limit reached for this address, please try tomorrow or email hi@aiworkdeck.com');
+    throw new MailError(`Daily code limit reached for this address, please try tomorrow or email ${SUPPORT_EMAIL}`);
   }
 }
 

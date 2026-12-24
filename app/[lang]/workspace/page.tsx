@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
+import { brand, brandName } from '@/lib/brand';
 import { pageAlternates } from '@/lib/page-metadata';
 import { WorkspaceTools } from '@/components/sections/WorkspaceTools';
 
@@ -20,7 +21,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ lang
   return <div className="workspace-tools-page"><div className="edition-container">
     <header className="tools-page-heading">
       <Link href={`/${lang}`} className="tools-back"><ArrowLeft size={14} />{t.backToHome}</Link>
-      <p className="workspace-eyebrow">{t.eyebrow}</p>
+      <p className="workspace-eyebrow">{t.eyebrow.replace(brandName(lang), brandName(lang).toUpperCase())}</p>
       <h1 className="font-display">{t.title}</h1>
       <p>{t.subtitle}</p>
     </header>

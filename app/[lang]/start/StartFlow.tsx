@@ -21,6 +21,8 @@ import { Reveal } from '@/components/motion/Reveal';
 import { SITE_ID, siteConfig } from '@/lib/site-config';
 import { REPO_URL } from '@/lib/structured-data';
 import { interpolate } from '@/components/ui/interpolate';
+import { brandName } from '@/lib/brand';
+import { isOffered, offeredLinks } from '@/lib/features';
 
 interface ReleaseAsset {
     url: string;
@@ -37,7 +39,7 @@ interface StartFlowProps {
     lang: Locale;
     dict: any;
     release: ReleaseInfo | null;
-    releasesPageUrl: string;
+    releasesPageUrl?: string;
 }
 
 /** 「已装好」是用户自述，本地记一笔，免得刷新后又被拽回第一步 */
@@ -245,11 +247,11 @@ export function StartFlow({ lang, dict, release, releasesPageUrl }: StartFlowPro
                 <div className="mt-10 border-t border-neutral-gray-light pt-8">
                     <h2 className="mb-4 text-base font-semibold text-neutral-dark-bg">{t.after.title}</h2>
                     <div className="grid gap-3.5 sm:grid-cols-3">
-                        {[
+                        {offeredLinks([
                             { ...t.after.skills, href: `/${lang}/marketplace` },
                             { ...t.after.plugins, href: `/${lang}/marketplace/plugins` },
                             { ...t.after.updates, href: `/${lang}/updates` },
-                        ].map(item => (
+                        ]).map((item: any) => (
                             <Link
                                 key={item.href}
                                 href={item.href}
@@ -286,7 +288,7 @@ function DownloadStep({
     lang: Locale;
     t: any;
     release: ReleaseInfo | null;
-    releasesPageUrl: string;
+    releasesPageUrl?: string;
     installed: boolean;
     onMarkInstalled: (v: boolean) => void;
     onDownload: (target: string) => void;
@@ -370,7 +372,7 @@ function DownloadStep({
                         );
                     })}
                 </div>
-            ) : (
+            ) : releasesPageUrl && (
                 <a href={releasesPageUrl} target="_blank" rel="noopener noreferrer">
                     <Button variant="default" size="lg" className="gap-2 bg-king-forest font-bold text-white hover:bg-king-forest-darker">
                         <Download className="h-4 w-4" strokeWidth={2} />
@@ -387,19 +389,19 @@ function DownloadStep({
                         platform: release.mac ? t.win : t.mac,
                         version: release.version,
                     })}{' '}
-                    <a
+                    {releasesPageUrl && <a
                         href={releasesPageUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-medium text-king-forest hover:underline"
                     >
                         {t.allReleases}
-                    </a>
+                    </a>}
                 </p>
             )}
 
             {/* 版本、开源协议与多语言说明合流为单行规格条，详细说明收进折叠抽屉 */}
-            <details className="group mt-3.5 rounded-xl border border-neutral-gray-light/85 bg-neutral-gray-pale/60 px-4 py-2.5">
+            {(release || REPO_URL || isOffered('/faq') || isOffered('/updates')) && <details className="group mt-3.5 rounded-xl border border-neutral-gray-light/85 bg-neutral-gray-pale/60 px-4 py-2.5">
                 <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[12px] text-neutral-gray-medium [&::-webkit-details-marker]:hidden">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         {release && (
@@ -408,6 +410,7 @@ function DownloadStep({
                             </span>
                         )}
                         {release?.mac && <span>{t.macNote}</span>}
+                        {REPO_URL && <>
                         <span className="text-neutral-gray-light">·</span>
                         <a
                             href={REPO_URL}
@@ -417,21 +420,24 @@ function DownloadStep({
                         >
                             AGPL-3.0 {t.openSourceRepo}
                         </a>
+                        </>}
+                        {isOffered('/faq') && <>
                         <span className="text-neutral-gray-light">·</span>
                         <Link href={`/${lang}/faq#pricing`} className="font-medium text-king-forest hover:underline">
                             {t.openSourcePricing}
                         </Link>
+                        </>}
                     </div>
                     <div className="flex items-center gap-2.5">
-                        <Link href={`/${lang}/updates`} className="font-semibold text-king-forest hover:underline">
+                        {isOffered('/updates') && <Link href={`/${lang}/updates`} className="font-semibold text-king-forest hover:underline">
                             {t.whatsNew}
-                        </Link>
+                        </Link>}
                         <ChevronDown className="h-3.5 w-3.5 flex-shrink-0 text-neutral-gray-medium transition-transform duration-200 group-open:rotate-180" />
                     </div>
                 </summary>
 
                 <div className="mt-2.5 space-y-2 border-t border-neutral-gray-light/70 pt-2.5 text-[12px] leading-relaxed text-neutral-gray-medium">
-                    <p>
+                    {REPO_URL && isOffered('/faq') && <p>
                         {interpolate(t.openSourceNote, {
                             repo: (
                                 <a
@@ -449,14 +455,14 @@ function DownloadStep({
                                 </Link>
                             ),
                         })}
-                    </p>
+                    </p>}
                     <p>{t.desc}</p>
                     <p className="flex items-start gap-2">
                         <Languages className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-king-forest" strokeWidth={1.75} />
                         <span>{t.bilingualNote}</span>
                     </p>
                 </div>
-            </details>
+            </details>}
 
             {/* Office / WPS 插件（选装）：单行横条摆放下载按钮，长文说明收进折叠抽屉 */}
             <details className="group mt-3 rounded-xl border border-neutral-gray-light/90 bg-white px-4 py-3">
@@ -562,10 +568,10 @@ function LoginStep({ lang, t, auth }: { lang: Locale; t: any; auth: any }) {
                     <span className="h-2.5 w-2.5 rounded-full bg-neutral-gray-light" />
                     <span className="h-2.5 w-2.5 rounded-full bg-neutral-gray-light" />
                     <span className="h-2.5 w-2.5 rounded-full bg-neutral-gray-light" />
-                    <span className="ml-2 font-mono text-[10px] text-neutral-gray-medium">AI WorkDeck Desktop</span>
+                    <span className="ml-2 font-mono text-[10px] text-neutral-gray-medium">{brandName(lang)} Desktop</span>
                 </div>
                 <div className="px-5 py-5 text-center">
-                    <p className="text-base font-bold text-neutral-dark-bg">AI WorkDeck</p>
+                    <p className="text-base font-bold text-neutral-dark-bg">{brandName(lang)}</p>
                     <p className="mt-0.5 text-[11.5px] text-neutral-gray-medium">{t.mockSubtitle}</p>
                     {/* Same fields as the desktop sign-in: account + password, and the first-time link */}
                     <div className="mt-4 rounded-lg border border-neutral-gray-light bg-neutral-gray-pale px-3 py-2 text-left">

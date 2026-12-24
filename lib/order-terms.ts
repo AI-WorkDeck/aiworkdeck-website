@@ -12,11 +12,13 @@ import { getSkill } from './skills-store';
 import { getPlugin } from './plugins-store';
 import { SUBSCRIPTION_LIMITS } from './saas-pricing';
 import { SITE_ID, type SiteId } from './site-config';
+import { brand } from './brand';
+import { AUTHOR_PERCENT } from './features';
 
-/** The brand whose orders this server settles. */
-export const ORDER_BRAND = 'aiworkdeck';
-/** The author's share of a paid skill or plugin, in percent. */
-export const AUTHOR_PERCENT = 70;
+/** The author's share of a paid skill or plugin, in percent (pricing.json). */
+export { AUTHOR_PERCENT };
+/** Orders and subscriptions without a record of their terms were sold by the default brand; any other brand did not sell them. */
+export const SOLD_BEFORE_TERMS = { brand: brand.isDefault ? brand.id : '(not recorded)' }; // no brand can have this id: the schema allows a-z, 0-9 and "-"
 
 export interface OrderTerms {
   brand: string;
@@ -37,7 +39,7 @@ export interface OrderTerms {
 
 /** The terms of an order made now, from today's price list. */
 export function currentTerms({ kind, skuId, shopProductId }: { kind: OrderKind; skuId?: string | null; shopProductId?: string }): OrderTerms {
-  const base = { brand: ORDER_BRAND, site: SITE_ID, ...(shopProductId ? { shopProductId } : {}) };
+  const base = { brand: brand.id, site: SITE_ID, ...(shopProductId ? { shopProductId } : {}) };
   if (kind === 'support') return { ...base, product: 'support' };
   if (kind === 'recharge') return { ...base, product: 'top-up' };
   if ((kind === 'subscription' && (isProSku(skuId) || isProTestSku(skuId))) || (kind === 'purchase' && isLegacyProSku(skuId))) {
@@ -55,10 +57,14 @@ export function currentTerms({ kind, skuId, shopProductId }: { kind: OrderKind; 
   return { ...base, product: type === 'feature' ? 'feature' : 'unknown' };
 }
 
-/** Orders from before this record are AI WorkDeck's, sold on the site whose database holds them. */
+/** Orders from before this record are the default brand's, sold on the site whose database holds them. */
 export function termsOf(order: Order): OrderTerms {
-  return order.terms ?? currentTerms({ kind: order.kind, skuId: order.skuId });
+  return order.terms ?? { ...currentTerms({ kind: order.kind, skuId: order.skuId }), ...SOLD_BEFORE_TERMS };
 }
 
 /** false: another brand or site sold it, for example when a database was copied. It is reported and never given out here. */
-export const soldHere = ({ brand, site }: Pick<OrderTerms, 'brand' | 'site'>): boolean => brand === ORDER_BRAND && site === SITE_ID;
+export const soldHere = (terms: Pick<OrderTerms, 'brand' | 'site'>): boolean => terms.brand === brand.id && terms.site === SITE_ID;
+
+/** Ask before a payment is offered again for an order that exists: settlement would refuse the money of any other. */
+export const payableHere = (order: Order, by: { id: string; currency: string }): boolean =>
+  soldHere(termsOf(order)) && order.channel === by.id && order.currency === by.currency;

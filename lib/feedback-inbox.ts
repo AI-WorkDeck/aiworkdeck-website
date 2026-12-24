@@ -1,5 +1,5 @@
 /**
- * 云端反馈收件箱（addin.aiworkdeck.com，桌面端仓 checkba_cloud 的 backend.jar）的服务端代理配置。
+ * 云端反馈收件箱（品牌国内站的 hosts.cloudBackend，桌面端仓 checkba_cloud 的 backend.jar）的服务端代理配置。
  *
  * 后台「用户反馈」分区不直连收件箱：凭据是收件箱的优化者取件密钥
  * （与维护者机器上优化者用的是同一把，FEEDBACK_OPTIMIZER_TOKEN），只能留在服务端；
@@ -7,10 +7,12 @@
  *
  * 环境变量（两台官网实例都要配）：
  * - AWD_FEEDBACK_INBOX_TOKEN  取件密钥（值同收件箱 env 的 FEEDBACK_OPTIMIZER_TOKEN）
- * - AWD_FEEDBACK_INBOX_BASE   收件箱地址，默认 https://addin.aiworkdeck.com
+ * - AWD_FEEDBACK_INBOX_BASE   收件箱地址，默认取品牌目录
  */
 
-const DEFAULT_BASE = 'https://addin.aiworkdeck.com';
+import { brand } from './brand';
+
+const DEFAULT_BASE = (brand.sites.cn?.enabled ? brand.sites.cn : brand.sites.intl)?.hosts.cloudBackend ?? '';
 
 export function inboxBase(): string {
   return (process.env.AWD_FEEDBACK_INBOX_BASE || DEFAULT_BASE).trim().replace(/\/$/, '');

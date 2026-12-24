@@ -7,6 +7,9 @@ import { publicEntityForRequest } from '@/lib/request-entity';
 import { getArticles, pickShortTitle } from '@/lib/articles';
 import { REPO_URL } from '@/lib/structured-data';
 import { communityHomePath } from '@/lib/edition-paths';
+import { brand, brandName, logoOf } from '@/lib/brand';
+import { MARKETING, offeredLinks } from '@/lib/features';
+import { brandCopy } from '@/lib/brand-copy';
 
 interface FooterProps {
     lang: Locale;
@@ -14,8 +17,8 @@ interface FooterProps {
 }
 
 export async function Footer({ lang, dict }: FooterProps) {
-    // 国际站的页脚主体按请求的 Host 取：同一个进程同时服务 workdeck.ai 与
-    // aiworkdeck.us，后者保留美国域名联系资料（见 lib/request-entity.ts）。
+    // 国际站的页脚主体按请求的 Host 取：同一个进程同时服务国际站主域名与
+    // 美国域名，后者保留美国域名联系资料（见 lib/request-entity.ts）。
     //
     // **国内站不读 Host 头**，虽然 publicEntityForHost 在 cn 构建下必然返回本站主体。
     // 原因是代价不在取值上：只要渲染期真的调了 `headers()`，整棵 `[lang]` 路由树就
@@ -37,7 +40,7 @@ export async function Footer({ lang, dict }: FooterProps) {
                 { href: `/${lang}/start`, label: dict.common.webWorkbench.download, highlight: true },
                 { href: `/${lang}/workspace`, label: f.features },
                 { href: `/${lang}/videos`, label: f.videos },
-                { href: communityHomePath(lang), label: f.communityEdition },
+                { href: communityHomePath(lang), label: brand.isDefault ? f.communityEdition : brandCopy(lang).edition },
                 { href: `/${lang}/pricing`, label: f.pricing },
                 { href: `/${lang}/deployment`, label: f.deployment },
                 { href: `/${lang}/faq`, label: f.faq },
@@ -86,7 +89,7 @@ export async function Footer({ lang, dict }: FooterProps) {
                 { href: `/${lang}/articles`, label: f.allArticles },
             ],
         },
-    ];
+    ].filter(group => MARKETING || group.title !== f.articles).map(group => ({ ...group, links: offeredLinks(group.links).filter(link => link.label) })).filter(group => group.links.length > 0);
 
     return (
         <footer className="site-footer border-t border-king-gold/60 bg-neutral-gray-pale">
@@ -100,10 +103,10 @@ export async function Footer({ lang, dict }: FooterProps) {
                     {/* Brand / Logo Section (Left) */}
                     <div className="lg:w-48 flex flex-col gap-4 shrink-0">
                         <Link href={`/${lang}`} className="flex min-h-11 items-center">
-                            <img src="/logo.png" alt="AI WorkDeck" className="h-7 w-auto" />
+                            <img src={logoOf(lang)} alt={brandName(lang)} className="h-7 w-auto" />
                         </Link>
                         <p className="text-neutral-gray-medium text-sm leading-relaxed">
-                            {dict.common.productTagline}
+                            {MARKETING ? dict.common.productTagline : brandCopy(lang).tagline}
                         </p>
                     </div>
 
@@ -142,10 +145,10 @@ export async function Footer({ lang, dict }: FooterProps) {
                         （《互联网信息服务管理办法》第十二条）。
                         判据是**服务器与域名的备案主体**，不是页面语种——所以 gate 是站点而不是 lang：
                         国内站的 /en 页面照样渲染备案号，国际站的 /zh 页面一个字都不能有
-                        （workdeck.ai 是 .ai 域名 + 境外服务器，不可备案，标了就是虚假标注）。 */}
+                        （国际站是 .ai 域名 + 境外服务器，不可备案，标了就是虚假标注）。 */}
                     <div className="flex flex-col items-start gap-1.5 leading-relaxed lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-4 lg:gap-y-0">
                         <p className="text-neutral-gray-medium">
-                            {dict.common.footer.copyright.replace('{year}', new Date().getFullYear().toString())}
+                            {brand.isDefault ? dict.common.footer.copyright.replace('{year}', new Date().getFullYear().toString()) : `© ${new Date().getFullYear()} ${pickLocale(brand.company.legalName, lang)}`}
                         </p>
                         {/* 国际站同时展示中文法定名称、英文名称与统一社会信用代码。 */}
                         {siteConfig.id === 'intl' ? (
