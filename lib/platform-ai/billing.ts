@@ -75,7 +75,7 @@ function concludeSaved(db:Database.Database,userId:string,id:string,cost?:number
   // Above the hold the call stays open for recovery to refund, as before.
   if(!OPEN.includes(row.state)||!row.usageJson||row.errorCode==='cost_cap_exceeded')return {row};
   const usage=JSON.parse(row.usageJson) as Receipt,price=cost===undefined?row.costCny:cost;
-  if(hasCacheWrite(usage))absorbCost(db,row,'cache_write_receipt');
+  if(price===null&&hasCacheWrite(usage))absorbCost(db,row,'cache_write_receipt');
   else if(price===null)pending(userId,id);
   else if(row.errorCode===DELIVERED)return settleIn(db,userId,id,price,usage);
   else absorbCost(db,row,'nothing_delivered');
@@ -83,7 +83,7 @@ function concludeSaved(db:Database.Database,userId:string,id:string,cost?:number
 }
 /**
  * Ends an open call whose receipt arrived. Answer text or a tool call reached the user: charge exactly the receipt.
- * Nothing did: our cost. A cache write has its own price and should not occur: flagged, not charged.
+ * Nothing did: our cost. A cache write has its own price: charged when the supplier reports the cost (OpenRouter), otherwise flagged, not charged.
  * Safe to repeat: a settled, released or refunded call is never charged again.
  */
 export function concludeReceipt(userId:string,id:string,usage:Receipt,cost:number|Dec|null,delivered:boolean) {

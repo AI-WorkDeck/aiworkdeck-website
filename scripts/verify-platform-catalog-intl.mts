@@ -38,23 +38,47 @@ assert.ok(!(await listAiModels()).some(m=>m.id==='a/priority-only'),'a model tha
 assert.deepEqual(await zeroRetentionMaxPrice('a/mixed'),{prompt:5,completion:3},'the dearest provider that may be used');
 assert.equal(listCalls,2,'the list is kept for a few minutes');
 
-// The AI relay carries the same limits, which the caller cannot set, and settles as before.
+// The AI relay carries the same limits, which the caller cannot set. It charges what OpenRouter reports, not the menu price.
+fs.mkdirSync('data',{recursive:true});fs.writeFileSync('data/users.json',JSON.stringify([{id:'relay',username:'relay',email:'relay@example.test',displayName:'R',passwordHash:'',createdAt:'2026-01-01'}]));
+fs.writeFileSync('data/ai-config.json',JSON.stringify({marginMultiplier:1.2}));
 const {chatCompletion}=await import('@/lib/platform-ai/proxy');
 const {withTransaction,getDb}=await import('@/lib/db');
-const {grantCredits}=await import('@/lib/credits');
-fs.mkdirSync('data',{recursive:true});fs.writeFileSync('data/users.json',JSON.stringify([{id:'relay',username:'relay',email:'relay@example.test',displayName:'R',passwordHash:'',createdAt:'2026-01-01'}]));
+const {grantCredits,getBalance}=await import('@/lib/credits');
 process.env.OPENROUTER_API_KEY='synthetic';
 withTransaction(d=>grantCredits(d,{userId:'relay',pool:'topup',amountCents:10000,ledgerKind:'recharge'}));
-let relayed:Record<string,unknown>={};
+let relayed:Record<string,unknown>={},usage:Record<string,unknown>={};
 const upstream=(async(url:string|URL|Request,init?:RequestInit)=>{assert.equal(String(url),'https://openrouter.ai/api/v1/chat/completions');relayed=JSON.parse(String(init?.body));
-  return Response.json({choices:[{message:{content:'ok'},finish_reason:'stop'}],usage:{prompt_tokens:1000,completion_tokens:1000,total_tokens:2000,cost:0.004}});}) as typeof fetch;
-const relay=(model:string,extra:object={})=>chatCompletion('relay',new Request('https://www.workdeck.ai/api/account/ai/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model,messages:[{role:'user',content:'hi'}],max_tokens:1000,stream:false,...extra})}),upstream);
+  return relayed.stream?new Response([{choices:[{delta:{content:'ok'}}]},{choices:[{delta:{},finish_reason:'stop'}],usage}].map(f=>`data: ${JSON.stringify(f)}\n\n`).join('')+'data: [DONE]\n\n',{headers:{'Content-Type':'text/event-stream'}})
+    :Response.json({choices:[{message:{content:'ok'},finish_reason:'stop'}],usage});}) as typeof fetch;
+const relay=(model:string,extra:object={},id='relay-refused')=>chatCompletion('relay',new Request('https://www.workdeck.ai/api/account/ai/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','x-request-id':id},body:JSON.stringify({model,messages:[{role:'user',content:'hi'}],max_tokens:1000,stream:false,...extra})}),upstream);
+const settled=(id:string)=>getDb().prepare('SELECT state,errorCode,reserveCents,chargedCents,chargeExact,costCny,costUsd FROM platform_ai_request WHERE requestId=?').get(id) as {state:string;errorCode:string|null;reserveCents:number;chargedCents:number;chargeExact:string;costCny:number;costUsd:number};
 await platformModels();
-for(const extra of [{provider:{zdr:false}},{service_tier:'priority'}])await assert.rejects(relay('a/two-prices',extra),/invalid_request/);
-const answered=await relay('a/two-prices');
-assert.equal(answered.status,200,await answered.clone().text());
-assert.deepEqual([relayed.model,relayed.provider,relayed.service_tier],['a/two-prices',{zdr:true,data_collection:'deny',ignore:IGNORE,max_price:{prompt:2,completion:3}},undefined]);
-assert.equal((getDb().prepare("SELECT state FROM platform_ai_request WHERE userId='relay'").get() as {state:string}).state,'settled');
+for(const extra of [{provider:{zdr:false}},{service_tier:'priority'},{usage:{include:false}}])await assert.rejects(relay('a/two-prices',extra),/invalid_request/);
+let balance=10000,carry=0,n=0;
+for(const stream of [false,true])for(const details of [undefined,{cache_write_tokens:900}]){
+  // The dearest provider allowed: 1,000 tokens at $2 and 8,000 at $3 a million, $0.026 x 1.2 = 3.12 cents. The menu says $1 and $2, 2.04 cents.
+  // The second round costs $0.0205, 2.46 cents: the fractions are carried.
+  for(const [cost,exact] of [[0.026,3.12],[0.0205,2.46]]){
+    const id=`relay-${++n}-charged`;usage={prompt_tokens:1000,completion_tokens:8000,total_tokens:9000,cost,...(details?{prompt_tokens_details:details}:{})};
+    const answered=await relay('a/two-prices',{stream,max_tokens:8000},id),body=await answered.text(),row=settled(id);
+    assert.equal(answered.status,200,body);assert.doesNotMatch(body,/"error"/);
+    assert.deepEqual([relayed.model,relayed.provider,relayed.service_tier,relayed.usage],['a/two-prices',{zdr:true,data_collection:'deny',ignore:IGNORE,max_price:{prompt:2,completion:3}},undefined,{include:true}]);
+    assert.deepEqual([row.state,row.errorCode,row.chargeExact,row.costUsd],['settled',null,String(exact),cost],id);
+    assert.ok(row.reserveCents>=4,`the hold (${row.reserveCents}) covers the dearest provider`);
+    const total=Number((carry+exact).toFixed(6)),due=Math.floor(total);carry=total-due;balance-=due;
+    assert.equal(row.chargedCents,due,id);assert.equal(getBalance('relay'),balance);
+  }
+}
+// A receipt without a cost cannot be priced: not charged at the menu price, left open for recovery.
+usage={prompt_tokens:1000,completion_tokens:1000,total_tokens:2000};
+await assert.rejects(relay('a/two-prices',{},'relay-no-cost'),/usage_pending/);assert.equal(settled('relay-no-cost').state,'usage_pending');
+// Its own model list offers only what it can serve.
+const {GET:relayModels}=await import('@/app/api/account/ai/v1/models/route');
+const {generateApiKey}=await import('@/lib/api-keys');
+const key=generateApiKey('relay').key!.plaintextKey;
+const listed=async()=>{const res=await relayModels(new Request('https://www.workdeck.ai/api/account/ai/v1/models',{headers:{authorization:`Bearer ${key}`}}));return await res.json() as {defaultModel:string;models:{id:string}[]};};
+assert.deepEqual((await listed()).models.map(m=>m.id),['a/only-safety','a/mixed','a/good','deepseek/deepseek-v4-pro','a/two-prices']);
+assert.equal((await listed()).defaultModel,'deepseek/deepseek-v4-pro');
 
 // The list cannot be read: nothing is loosened. Only models whose providers are fixed in the code are offered.
 listUp=false;reset();
