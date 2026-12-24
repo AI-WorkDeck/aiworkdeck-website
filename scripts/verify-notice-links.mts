@@ -10,13 +10,8 @@ const req = createRequire(import.meta.url);
 const serverOnly = req.resolve('server-only');
 req.cache[serverOnly] = { id: serverOnly, filename: serverOnly, loaded: true, exports: {} } as unknown as NodeJS.Module;
 
-process.env.AWD_MAIL_RESEND_KEY = 're_test_fixture';
-process.env.AWD_MAIL_FROM = 'AI WorkDeck <no-reply@example.test>';
-const mails: string[] = [];
-globalThis.fetch = (async (_: unknown, init: RequestInit) => {
-  mails.push(JSON.parse(String(init.body)).text);
-  return new Response('{"id":"x"}', { status: 200 });
-}) as typeof fetch;
+const { fakeMail } = await import('./fake-mail.mjs');
+const { mails, leaks } = await fakeMail();
 
 const { siteConfig } = await import('@/lib/site-config');
 const { createUser } = await import('@/lib/users');
@@ -44,11 +39,12 @@ assert.ok(awards.length && listAwards(author.id).length === awards.length);
 
 for (let i = 0; i < 50 && mails.length < 2 + awards.length; i += 1) await new Promise(done => setTimeout(done, 100));
 assert.equal(mails.length, 2 + awards.length, 'one mail for each comment and badge');
-const links = mails.flatMap(text => text.match(/https:\/\/\S+/g) ?? []);
+const links = mails.flatMap(m => m.text.match(/https:\/\/\S+/g) ?? []);
 const { origin, defaultLocale } = siteConfig;
 const expected = new Set([
   `${origin}/${defaultLocale}/community/post/${post.id}`, `${origin}/${defaultLocale}/u/${author.username}`,
   ...awards.flatMap(a => [`${origin}/zh/cert/${a.id}`, `${origin}/en/cert/${a.id}`]),
 ]);
 assert.deepEqual(new Set(links), expected);
+assert.deepEqual(leaks, []);
 console.log(`PASS ${siteConfig.id}: ${links.length} links in ${mails.length} mails lead to ${origin}`);

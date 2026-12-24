@@ -74,19 +74,20 @@ for (const user of [noPhone,noPassword]) {
 }
 ok('only current website cookie with phone and password can begin migration');
 // Sender and CAPTCHA are synthetic; no external request is sent.
-Object.assign(process.env,{AWD_MAIL_RESEND_KEY:'synthetic',AWD_MAIL_FROM:'synthetic@example.invalid',NEXT_PUBLIC_AWD_ALIYUN_CAPTCHA_SCENE_ID:'synthetic',NEXT_PUBLIC_AWD_ALIYUN_CAPTCHA_PREFIX:'synthetic',AWD_ALIYUN_CAPTCHA_ACCESS_KEY_ID:'synthetic',AWD_ALIYUN_CAPTCHA_ACCESS_KEY_SECRET:'synthetic'});
-let deliveries=0;
+Object.assign(process.env,{NEXT_PUBLIC_AWD_ALIYUN_CAPTCHA_SCENE_ID:'synthetic',NEXT_PUBLIC_AWD_ALIYUN_CAPTCHA_PREFIX:'synthetic',AWD_ALIYUN_CAPTCHA_ACCESS_KEY_ID:'synthetic',AWD_ALIYUN_CAPTCHA_ACCESS_KEY_SECRET:'synthetic'});
+const { fakeMail } = await import('./fake-mail.mjs');
 globalThis.fetch=(async (url: any) => {
   if(String(url).includes('captcha.')) return new Response(JSON.stringify({Success:true,Result:{VerifyResult:true}}));
-  deliveries++; return new Response(JSON.stringify({id:'synthetic'}));
+  throw new Error('unexpected request');
 }) as typeof fetch;
+const mailService = await fakeMail();
 assert.equal((await call(send,{email:'send@example.invalid'},first.token)).response.status,403);
-assert.equal(deliveries,0);
+assert.equal(mailService.mails.length,0);
 assert.equal((await call(send,{email:'send@example.invalid',captchaToken:'synthetic'},first.token)).response.status,200);
-assert.equal(deliveries,1);
+assert.equal(mailService.mails.length,1);
 assert.ok(db.prepare('SELECT 1 FROM mail_code WHERE scene=? AND email=?').get(migration.legacyEmailScene(first.user.id),'send@example.invalid'));
 assert.equal((await call(send,{email:'send@example.invalid',captchaToken:'synthetic'},first.token)).response.status,400);
-assert.equal(deliveries,1);
+assert.equal(mailService.mails.length,1);
 ok('send requires configured CAPTCHA, uses account-specific purpose and enforces cooldown');
 const email = 'legacy@example.invalid';
 for (const scene of ['signin','password_reset',migration.legacyEmailScene(noPassword.id)]) {

@@ -15,7 +15,7 @@ Object.assign(process.env, {
     NEXT_PUBLIC_AWD_SITE: 'cn',
     GW_BILLING_AK_ID: 'fake-primary', GW_BILLING_AK_SECRET: 'x',
     GW_BILLING_GF_AK_ID: 'fake-gongfu', GW_BILLING_GF_AK_SECRET: 'x',
-    AWD_COST_ALERT_EMAIL: 'ops@test.local', AWD_MAIL_RESEND_KEY: 'synthetic', AWD_MAIL_FROM: 'noreply@test.local',
+    AWD_COST_ALERT_EMAIL: 'ops@test.local',
 });
 fs.mkdirSync('data'); fs.writeFileSync('data/users.json', '[]');
 
@@ -34,12 +34,7 @@ const realBills = () => ({
 const quiet = (): Account => ({ balance: '1,000.00', bills: {}, instances: [] });
 let accounts: Record<string, Account>;
 let billsDown = false;
-const mails: { subject: string; text: string }[] = [];
 globalThis.fetch = (async (url: string | URL, init?: RequestInit) => {
-    if (String(url) === 'https://api.resend.com/emails') {
-        mails.push(JSON.parse(String(init?.body)));
-        return new Response('{}');
-    }
     assert.equal(String(url), 'https://business.aliyuncs.com/', `unexpected request ${url}`);
     const q = new URLSearchParams(String(init?.body));
     const acc = accounts[q.get('AccessKeyId')!];
@@ -60,6 +55,8 @@ globalThis.fetch = (async (url: string | URL, init?: RequestInit) => {
         default: throw new Error(`unexpected action ${q.get('Action')}`);
     }
 }) as typeof fetch;
+const { fakeMail, MAIL_SECRET } = await import('./fake-mail.mjs');
+const { mails, leaks } = await fakeMail();
 
 const { getDb } = await import('@/lib/db');
 const { listCostAccounts, refreshAutoBalances, maybeSendCostAlert, maybeSendExpiryAlert } = await import('@/lib/cost-ledger');
@@ -202,10 +199,10 @@ await check('expiry: a failed mail is retried the next day; a renewed server war
     reset(quiet(), gongfu());
     const now = Date.parse('2027-01-07T00:30:00Z');
     await refreshAutoBalances(now);
-    const key = process.env.AWD_MAIL_RESEND_KEY;
-    delete process.env.AWD_MAIL_RESEND_KEY;
+    const key = process.env[MAIL_SECRET];
+    delete process.env[MAIL_SECRET];
     assert.equal((await maybeSendExpiryAlert(now)).reason, 'not_configured');
-    process.env.AWD_MAIL_RESEND_KEY = key;
+    process.env[MAIL_SECRET] = key;
     assert.equal((await maybeSendExpiryAlert(now + 24 * HOUR)).reason, 'sent');
     assert.equal((await maybeSendExpiryAlert(now + 25 * HOUR)).reason, 'no_alerts');
     accounts['fake-gongfu'] = gongfu('2027-02-20T16:00:00Z');

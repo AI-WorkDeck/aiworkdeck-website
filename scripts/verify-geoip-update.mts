@@ -90,39 +90,36 @@ await check('without --force, an installed file built this month is left alone (
 // ---------------- alarm (daily cost-ledger cron) ----------------
 const { checkGeoipAlarm } = await import('@/lib/platform-ai/geoip-alert');
 const { getDb } = await import('@/lib/db');
-const sent: { subject: string; text: string }[] = [];
-const fakeSend = (async (_url: string, init?: RequestInit) => {
-    sent.push(JSON.parse(String(init?.body)));
-    return new Response('{}', { status: 200 });
-}) as typeof fetch;
+const { fakeMail, MAIL_ENV } = await import('./fake-mail.mjs');
+const { mails: sent } = await fakeMail();
 const env = (o: Record<string, string>) => ({ AI_REGION_GEOIP_DB: db, ...o });
-const MAIL = { AWD_COST_ALERT_EMAIL: 'ops@test.local', AWD_MAIL_RESEND_KEY: 'synthetic-resend', AWD_MAIL_FROM: 'noreply@test.local' };
+const MAIL = { AWD_COST_ALERT_EMAIL: 'ops@test.local', ...MAIL_ENV };
 
 await check('alarm: off unless AI_REGION_COUNTRY_SOURCE=geoip; fresh database raises nothing', async () => {
     fs.writeFileSync(db, countryMmdb(FIXTURE_NETWORKS, built(36)));
-    assert.equal((await checkGeoipAlarm(env(MAIL), NOW.getTime(), fakeSend)).alarm, false);
+    assert.equal((await checkGeoipAlarm(env(MAIL), NOW.getTime())).alarm, false);
     fs.writeFileSync(db, countryMmdb(FIXTURE_NETWORKS, built(10)));
-    const ok = await checkGeoipAlarm(env({ ...MAIL, AI_REGION_COUNTRY_SOURCE: 'geoip' }), NOW.getTime(), fakeSend);
+    const ok = await checkGeoipAlarm(env({ ...MAIL, AI_REGION_COUNTRY_SOURCE: 'geoip' }), NOW.getTime());
     assert.equal(ok.alarm, false);
     assert.equal(sent.length, 0);
 });
 await check('alarm: >35 days mails the maintainer once per 72 h; missing file also alarms', async () => {
     fs.writeFileSync(db, countryMmdb(FIXTURE_NETWORKS, built(38)));
     const on = env({ ...MAIL, AI_REGION_COUNTRY_SOURCE: 'geoip' });
-    const a = await checkGeoipAlarm(on, NOW.getTime(), fakeSend);
+    const a = await checkGeoipAlarm(on, NOW.getTime());
     assert.equal(a.alarm, true);
     assert.equal(a.status?.state, 'stale');
     assert.equal(a.mail.sent, true);
     assert.match(sent[0].text, /38 天/);
-    const b = await checkGeoipAlarm(on, NOW.getTime() + 3_600_000, fakeSend);
+    const b = await checkGeoipAlarm(on, NOW.getTime() + 3_600_000);
     assert.equal(b.mail.reason, 'throttled');
     assert.equal(sent.length, 1);
     fs.rmSync(db);
-    const c = await checkGeoipAlarm({ ...on }, NOW.getTime() + 73 * 3_600_000, fakeSend);
+    const c = await checkGeoipAlarm({ ...on }, NOW.getTime() + 73 * 3_600_000);
     assert.equal(c.status?.state, 'missing');
     assert.equal(c.mail.sent, true);
     assert.equal((getDb().prepare("SELECT COUNT(*) n FROM admin_audit WHERE action='geoip_alert_emailed'").get() as { n: number }).n, 2);
-    const noMail = await checkGeoipAlarm(env({ AI_REGION_COUNTRY_SOURCE: 'geoip' }), NOW.getTime(), fakeSend);
+    const noMail = await checkGeoipAlarm(env({ AI_REGION_COUNTRY_SOURCE: 'geoip' }), NOW.getTime());
     assert.equal(noMail.alarm, true);
     assert.equal(noMail.mail.reason, 'not_configured');
 });

@@ -3,6 +3,7 @@ import { requireLegacyEmailUser, validateLegacyEmail, legacyEmailScene, legacyEm
 import { sendCode, mailEnabled, MailError } from '@/lib/mail-auth';
 import { verifyCaptcha, CaptchaRejected } from '@/lib/captcha';
 import { clientIp } from '@/lib/login-throttle';
+import { resolveRequestLocale } from '@/lib/api-locale';
 import { CodeSendBlocked } from '@/lib/code-send-guard';
 
 export async function POST(request: NextRequest) {
@@ -16,7 +17,7 @@ export async function POST(request: NextRequest) {
     // CAPTCHA is asynchronous: the session may have expired or been revoked in the meantime.
     const current = requireLegacyEmailUser(request);
     validateLegacyEmail(current, email);
-    await sendCode(legacyEmailScene(current.id), email, clientIp(request));
+    await sendCode(legacyEmailScene(current.id), email, clientIp(request), resolveRequestLocale(request, body?.lang));
     return NextResponse.json({ ok: true });
   } catch (e) {
     if (e instanceof CaptchaRejected) return NextResponse.json({ error: 'captcha_failed' }, { status: 403 });

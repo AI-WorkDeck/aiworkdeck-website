@@ -8,6 +8,7 @@ import { getVendorConfig } from '@/lib/gateway/config';
 import { findPricing } from '@/lib/gateway/pricing';
 import { signedForm } from '@/lib/sms-auth';
 import { SITE_ID } from '@/lib/site-config';
+import { deliver } from './mail-transport';
 
 /**
  * 成本台账（dev-board#219）：外部服务的余额、日耗与「还能撑几天」。
@@ -837,7 +838,7 @@ export async function maybeSendCostAlert(
 }
 
 /** 发一封给维护者的提醒；发成功才写审计行（去重就靠它），没发出去下次还会再试 */
-async function mailMaintainer(
+export async function mailMaintainer(
     subject: string,
     text: string,
     action: string,
@@ -845,20 +846,10 @@ async function mailMaintainer(
     nowMs: number
 ): Promise<{ sent: boolean; reason: string }> {
     const to = process.env.AWD_COST_ALERT_EMAIL || '';
-    const apiKey = process.env.AWD_MAIL_RESEND_KEY || '';
-    const from = process.env.AWD_MAIL_FROM || '';
-    if (!to || !apiKey || !from) return { sent: false, reason: 'not_configured' };
+    if (!to) return { sent: false, reason: 'not_configured' };
 
-    const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from, to: [to], subject, text }),
-        signal: AbortSignal.timeout(10_000),
-    });
-    if (res.status < 200 || res.status >= 300) {
-        const body = await res.text().catch(() => '');
-        return { sent: false, reason: `send_failed_${res.status}:${body.slice(0, 200)}` };
-    }
+    const result = await deliver({ kind: 'alert', to, subject, text });
+    if (!result.ok) return { sent: false, reason: result.reason === 'not_configured' ? 'not_configured' : `send_failed_${result.status ?? result.reason}` };
     getDb().prepare('INSERT INTO admin_audit (ts, action, detail) VALUES (?, ?, ?)').run(
         new Date(nowMs).toISOString(),
         action,

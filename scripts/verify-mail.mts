@@ -180,4 +180,124 @@ console.log('--- exchange-key 的凭据形状 ---');
   ok('exchange-key 接受 {email, code}（否则 intl 验证码账号连不上桌面端）');
 }
 
+// ---------- 6. 发信通道：国内站只走阿里云，国际站只走 Resend ----------
+console.log('--- 发信通道 ---');
+{
+  const { fakeMail, MAIL_ENV, MAIL_SECRET, ECHO, cn } = await import('./fake-mail.mjs');
+  const { deliver, mailConfigured, setSmtpTargetForTests } = await import('@/lib/mail-transport');
+  const { sendCode, SCENE_PASSWORD_RESET } = await import('@/lib/mail-auth');
+  const { sendNotifyMail, notifyMailEnabled } = await import('@/lib/mail-notify');
+  const { mailMaintainer } = await import('@/lib/cost-ledger');
+  const { notifySubmissionReviewed } = await import('@/lib/review-notify');
+  const service = await fakeMail();
+  const lines: string[] = [], real = { warn: console.warn, error: console.error, log: console.log };
+  const quiet = async <T,>(run: () => Promise<T>): Promise<T> => { lines.length = 0; console.warn = console.error = console.log = (...x: unknown[]) => { lines.push(x.map(String).join(' ')); }; try { return await run(); } finally { Object.assign(console, real); } };
+  const message = { kind: 'notice', to: 'reader-marker@example.test', subject: '主题：审核结果 subject-marker', text: '第一行 body-marker\n.以点开头的一行\n最后一行', html: '<p>正文 body-marker</p>' };
+
+  // 每一项设置缺了都是「未配置」；另一条通道的设置再齐也不算数
+  const own = cn ? ['AWD_MAIL_SMTP_USERNAME', 'AWD_MAIL_SMTP_PASSWORD', 'AWD_MAIL_SMTP_FROM'] : ['AWD_MAIL_RESEND_KEY', 'AWD_MAIL_FROM'];
+  assert.ok(mailConfigured() && mailEnabled() && notifyMailEnabled());
+  for (const key of own) {
+    const kept = process.env[key]; delete process.env[key];
+    assert.deepStrictEqual([mailConfigured(), mailEnabled(), notifyMailEnabled()], [false, false, false], key);
+    assert.deepStrictEqual(await deliver(message), { ok: false, reason: 'not_configured' });
+    assert.strictEqual(await sendNotifyMail(message), false);
+    assert.strictEqual((await mailMaintainer('s', 't', 'x', {}, Date.now())).reason, 'not_configured');
+    process.env[key] = kept;
+  }
+  const other = cn ? { AWD_MAIL_RESEND_KEY: 'x', AWD_MAIL_FROM: 'a@b.c' } : { AWD_MAIL_SMTP_USERNAME: 'a@b.c', AWD_MAIL_SMTP_PASSWORD: 'x', AWD_MAIL_SMTP_FROM: 'a@b.c' };
+  assert.strictEqual(mailConfigured(other), false);
+  assert.deepStrictEqual(await deliver(message, other), { ok: false, reason: 'not_configured' });
+  assert.deepStrictEqual([service.mails.length, service.attempts.length, service.leaks], [0, 0, []]);
+  ok(cn ? '国内站：阿里云没配齐就是未配置，Resend 的设置齐全也不会用' : '国际站：Resend 没配齐就是未配置，阿里云的设置齐全也不会用');
+
+  // 真发到假服务器，中文、HTML、点开头的行都原样到达
+  assert.deepStrictEqual(await deliver(message), { ok: true });
+  const got = service.mails.at(-1)!;
+  assert.deepStrictEqual([got.to, got.subject, got.text, got.html], [[message.to], message.subject, message.text, message.html]);
+  assert.ok(got.from.includes(cn ? 'noreply@smtp.test.local' : 'no-reply@resend.test.local'), got.from);
+  await deliver({ ...message, subject: 'one\r\nBcc: other@example.test', html: undefined });
+  assert.deepStrictEqual(service.mails.at(-1)!.to, [message.to], '主题里的换行不能多加收件人');
+  ok('主题、正文、HTML、发件地址都正确到达');
+
+  // 各类信都走这一个入口
+  const since = service.mails.length;
+  process.env.AWD_COST_ALERT_EMAIL = 'ops@example.test';
+  await sendCode(SCENE_PASSWORD_RESET, 'code-marker@example.test', '', 'zh');
+  assert.ok(await sendNotifyMail({ to: 'notice@example.test', subject: 's', text: 't' }));
+  assert.strictEqual((await mailMaintainer('告警', '内容', 'test_alert', {}, Date.now())).sent, true);
+  const author = users.findOrCreateByEmail('author@example.test').user;
+  assert.ok(await notifySubmissionReviewed({ kind: 'plugin', id: 'p', version: '1.0.0', action: 'approve', authorId: author.id }));
+  assert.deepStrictEqual(service.mails.slice(since).map(m => m.to[0]), ['code-marker@example.test', 'notice@example.test', 'ops@example.test', 'author@example.test']);
+  assert.match(service.mails[since].text, /\b\d{6}\b/);
+  ok('验证码、通知、告警、审核结果都从这一个入口发出');
+
+  // 验证码邮件的文字：国内站一律中文；国际站中文用户中文，其他语言英文
+  const { legacyEmailScene } = await import('@/lib/legacy-email-migration');
+  for (const [scene, zh, en] of [[SCENE_PASSWORD_RESET, '重置密码', 'to reset your password'], [legacyEmailScene('someone'), '验证邮箱', 'to verify your email address'], [SCENE_SIGNIN, '登录或注册', 'to sign in or create your account']] as const) {
+    for (const lang of ['zh', 'en', 'ja'] as const) {
+      await sendCode(scene, `text-${lang}-${scene.replace(/\W/g, '')}@example.test`, '', lang);
+      const m = service.mails.at(-1)!, code = m.text.match(/\b\d{6}\b/)![0], all = `${m.subject}\n${m.text}\n${m.html}`, chinese = cn || lang === 'zh';
+      assert.ok(m.subject.includes(code) && m.subject.includes(chinese ? zh : en), m.subject);
+      for (const part of [m.text, m.html]) {
+        assert.ok(part.includes(code) && part.includes(chinese ? zh : en), part);
+        assert.match(part, chinese ? /15 分钟内有效/ : /expires in 15 minutes/);
+        assert.match(part, chinese ? /如果不是你本人操作，不用理会这封邮件/ : /If you did not request this, you can safely ignore this email/);
+      }
+      if (!chinese) assert.doesNotMatch(all, /[一-鿿]/); else assert.doesNotMatch(m.text, /expires|request/);
+    }
+  }
+  ok('验证码邮件：标题和正文写清用途、15 分钟内有效、不是本人操作可以不理；国内站中文，国际站按用户语言');
+
+  // 失败：给得出原因，日志里没有收件人、内容和对方的原话
+  const markers = [ECHO, 'reader-marker', 'subject-marker', 'body-marker', 'code-marker', 'refused-', '@example.test'];
+  const clean = (label: string) => { const all = lines.join('\n'); assert.match(all, new RegExp(`\\[mail\\] not sent: kind=\\w+ via=${cn ? 'directmail' : 'resend'} reason=`), label); for (const m of markers) assert.ok(!all.includes(m), `${label}: ${m} in ${all}`); };
+  for (const [reply, reason, zh, en] of [
+    ['to', 'bad_address', '这个邮箱地址收不了信，请检查后再试', 'That email address was rejected, please check it and try again'],
+    ['busy', 'busy', '发送太频繁，请稍后再试', 'Too many requests, please try again shortly'],
+    ['no', 'rejected', '验证码没有发出去，请稍后再试', 'Could not send the code, please try again shortly'],
+    ['down', 'unreachable', '验证码没有发出去，请稍后再试', 'Could not send the code, please try again shortly'],
+  ] as const) {
+    service.replies.push(reply);
+    const result = await quiet(() => deliver(message));
+    assert.ok(!result.ok && result.reason === reason, `${reply}: ${JSON.stringify(result)}`);
+    clean(reply);
+    for (const [lang, wanted] of [['zh', zh], ['en', en]] as const) {
+      service.replies.push(reply);
+      const email = `refused-${reply}-${lang}@example.test`;
+      await quiet(() => assert.rejects(sendCode(SCENE_PASSWORD_RESET, email, '', lang), (e: unknown) => e instanceof MailError && e.message === wanted));
+      clean(`${reply} ${lang}`);
+      assert.strictEqual(getDb().prepare('SELECT 1 FROM mail_code WHERE email = ?').get(email), undefined, '没发出去就不留验证码');
+      assert.strictEqual(getDb().prepare('SELECT 1 FROM mail_send_log WHERE email = ?').get(email), undefined, '没发出去就不占次数，可以马上重试');
+    }
+  }
+  ok('发不出去时：用户看到中英文的明确提示，日志只有原因和错误码');
+
+  if (cn) {
+    const kept = process.env[MAIL_SECRET]; process.env[MAIL_SECRET] = 'wrong';
+    const denied = await quiet(() => deliver(message));
+    assert.deepStrictEqual(denied, { ok: false, reason: 'rejected', status: 535 });
+    clean('wrong password'); process.env[MAIL_SECRET] = kept;
+    setSmtpTargetForTests({ host: '127.0.0.1', port: 1, ca: '' });
+    assert.strictEqual((await quiet(() => deliver(message)) as { reason: string }).reason, 'unreachable');
+    ok('口令错误、连不上：报失败，不改走别的通道');
+  }
+
+  // 源码里别处不许直接连发信服务，也不许自己判断配没配
+  const repo = new URL('..', import.meta.url).pathname, bad: string[] = [];
+  const walk = (dir: string) => { for (const e of fs.readdirSync(path.join(repo, dir), { withFileTypes: true })) {
+    const f = path.join(dir, e.name);
+    if (e.isDirectory()) walk(f);
+    else if (/\.(ts|tsx|mts|js)$/.test(e.name) && f !== 'lib/mail-transport.ts' && /resend\.com|nodemailer|smtpdm|AWD_MAIL_(RESEND|SMTP|FROM)/.test(fs.readFileSync(path.join(repo, f), 'utf8'))) bad.push(f);
+  } };
+  for (const d of ['lib', 'app', 'components']) walk(d);
+  assert.deepStrictEqual(bad, []);
+  assert.match(fs.readFileSync(path.join(repo, 'lib/mail-transport.ts'), 'utf8'), /host: 'smtpdm\.aliyun\.com', port: 465/);
+  ok('只有 lib/mail-transport.ts 知道怎么连发信服务');
+
+  assert.deepStrictEqual(service.leaks, [], '国内站一封都不能发往 Resend');
+  for (const key of Object.keys(MAIL_ENV)) delete process.env[key];
+  service.stop();
+}
+
 console.log(`\n全部通过：${passed} 项`);

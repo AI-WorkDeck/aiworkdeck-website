@@ -8,22 +8,20 @@
  *
  * ## 形状照抄 `lib/sms-auth.ts`，刻意不发明新范式
  * 规范化 → 站点/配置闸 → 冷却与当日配额 → 先发再落库 → 核销即删。逐条对应。
- * 差异只有通道本身（Resend HTTP API 而不是阿里云 RPC）与 TTL（见 mail-constants）。
- *
- * ## 刻意不引 SDK、也不走 SMTP
- * Resend 的发信就是一个 POST + Bearer，`fetch` 足够；引 SDK 只是为了这一个调用。
- * 不走 SMTP 是因为 Next.js 的 serverless-ish 运行模型下长连接握手（TLS + AUTH）
- * 比一次 HTTP 慢得多，且失败模式（超时卡住）更难给用户一句可行动的话。
- * 桌面仓 Java 那边走 SMTP 是另一回事——它是常驻进程，连接可以复用。
+ * 差异只有通道本身（lib/mail-transport.ts，按站点选）与 TTL（见 mail-constants）。
  *
  * ## 失败文案
- * Resend 返回的原始 message **只进日志不外露**（含发信域名与内部错误码）。
+ * 发信服务返回的原始文字**不外露，也不进日志**（可能带收件人），日志只记错误类型与错误码。
  * 给用户的只区分两类：「这个地址不对」与「我们这边发不出去」。
  */
 import crypto from 'crypto';
 import { getDb, withTransaction } from './db';
 import { assertCodeSendAllowed } from './code-send-guard';
 import { isReviewIdentity, reviewCodeAccepts } from './review-account';
+import { deliver, mailConfigured } from './mail-transport';
+import { pickLangText } from './api-locale';
+import { siteConfig } from './site-config';
+import type { Locale } from '@/i18n-config';
 
 // 策略常量在 lib/mail-constants.ts（客户端组件也要读，不能走这条含 better-sqlite3 的链）
 export {
@@ -33,8 +31,6 @@ import {
   MAIL_CODE_TTL_MS, MAIL_RESEND_COOLDOWN_MS, MAIL_MAX_ATTEMPTS,
   MAIL_MAX_PER_ADDRESS_PER_DAY, MAIL_DAY_WINDOW_MS,
 } from './mail-constants';
-
-const ENDPOINT = 'https://api.resend.com/emails';
 
 export const SCENE_SIGNIN = 'signin';
 export const SCENE_PASSWORD_RESET = 'password_reset';
@@ -70,18 +66,6 @@ export function maskEmail(email: string): string {
   return `${head}${'*'.repeat(Math.max(local.length - 1, 1))}@${email.slice(at + 1)}`;
 }
 
-interface MailConfig {
-  apiKey: string;
-  from: string;
-}
-
-function mailConfig(): MailConfig | null {
-  const apiKey = process.env.AWD_MAIL_RESEND_KEY || '';
-  const from = process.env.AWD_MAIL_FROM || '';
-  if (!apiKey || !from) return null;
-  return { apiKey, from };
-}
-
 /**
  * 本站是否具备发信能力。
  *
@@ -93,61 +77,47 @@ function mailConfig(): MailConfig | null {
  * 都必须与它同时成立，否则那个中间态下就是两条路都堵死。
  */
 export function mailEnabled(): boolean {
-  return mailConfig() !== null;
+  return mailConfigured();
 }
 
-/** 验证码邮件正文。纯文本 + 极简 HTML，不引模板系统。 */
-function codeMessage(code: string, ttlMinutes: number, scene: string): { subject: string; text: string; html: string } {
-  const purpose = scene === SCENE_PASSWORD_RESET ? 'password reset' : 'account verification';
-  const subject = `${code} is your AI WorkDeck ${purpose} code`;
-  const text =
-    `Your AI WorkDeck ${purpose} code is ${code}.\n\n` +
-    `It expires in ${ttlMinutes} minutes and can only be used once.\n` +
-    `If you did not request this, you can safely ignore this email.\n`;
-  const html =
-    // 邮件客户端剥 CSS 变量与深色模式自动反色两条硬约束：颜色内联写死十六进制，
-    // 保持白底深字（浅茶金/竹月青这类浅底浅字组合在被反色的客户端里会失去对比度）。
-    `<p>Your AI WorkDeck ${purpose} code is:</p>` +
-    `<p style="font-size:28px;font-weight:700;letter-spacing:4px;margin:16px 0;color:#2E5A50">${code}</p>` +
-    `<p>It expires in ${ttlMinutes} minutes and can only be used once.</p>` +
-    `<p style="color:#6B675C;font-size:13px">If you did not request this, you can safely ignore this email.</p>`;
-  return { subject, text, html };
+/**
+ * 验证码邮件的标题与正文：写清用途、有效期、不是本人操作可以不理。纯文本 + 极简 HTML，不引模板系统。
+ * 国内站一律中文；国际站按用户的语言，没有对应译文的用英文。
+ */
+function codeMessage(code: string, ttlMinutes: number, scene: string, userLang: Locale): { subject: string; text: string; html: string } {
+  const lang: Locale = siteConfig.id === 'cn' ? 'zh' : userLang;
+  const t = (zh: string, en: string) => pickLangText(lang, zh, en);
+  const purpose = scene === SCENE_SIGNIN ? t('登录或注册', 'to sign in or create your account')
+    : scene === SCENE_PASSWORD_RESET ? t('重置密码', 'to reset your password')
+    : t('验证邮箱', 'to verify your email address');
+  const subject = t(`AI WorkDeck 验证码 ${code}，用于${purpose}`, `${code} is your AI WorkDeck code ${purpose}`);
+  const lead = t(`你正在 AI WorkDeck ${purpose}，验证码是：`, `Use this code ${purpose} on AI WorkDeck:`);
+  const life = t(`${ttlMinutes} 分钟内有效，只能用一次。请不要把验证码告诉别人。`, `It expires in ${ttlMinutes} minutes and can only be used once. Do not share it with anyone.`);
+  const ignore = t('如果不是你本人操作，不用理会这封邮件。', 'If you did not request this, you can safely ignore this email.');
+  return {
+    subject,
+    text: `${lead}\n\n${code}\n\n${life}\n${ignore}\n`,
+    html:
+      // 邮件客户端剥 CSS 变量与深色模式自动反色两条硬约束：颜色内联写死十六进制，
+      // 保持白底深字（浅茶金/竹月青这类浅底浅字组合在被反色的客户端里会失去对比度）。
+      `<p>${lead}</p>` +
+      `<p style="font-size:28px;font-weight:700;letter-spacing:4px;margin:16px 0;color:#2E5A50">${code}</p>` +
+      `<p>${life}</p>` +
+      `<p style="color:#6B675C;font-size:13px">${ignore}</p>`,
+  };
 }
 
-/** 发一封验证码邮件。失败抛 {@link MailError}，文案已脱敏。 */
-async function sendMail(email: string, code: string, scene: string): Promise<void> {
-  const cfg = mailConfig();
-  if (!cfg) throw new MailError('Email sign-in is not enabled on this site');
-
-  const { subject, text, html } = codeMessage(code, Math.round(MAIL_CODE_TTL_MS / 60_000), scene);
-
-  let status: number;
-  let body: string;
-  try {
-    const res = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${cfg.apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ from: cfg.from, to: [email], subject, text, html }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    status = res.status;
-    body = await res.text();
-  } catch (e) {
-    console.warn('[mail] 网关不可达:', e instanceof Error ? e.message : e);
-    throw new MailError('Could not send the code, please try again shortly');
-  }
-
-  if (status >= 200 && status < 300) return;
-
-  console.warn('[mail] 发送被拒: status=%s body=%s', status, body.slice(0, 300));
-  // 422 是 Resend 对收件地址本身的拒绝（无效地址/被压制），这一类要让用户知道是地址的问题；
-  // 429 是我们这边打太快。其余一律通用文案，原始 message 不外露。
-  if (status === 422) throw new MailError('That email address was rejected, please check it and try again');
-  if (status === 429) throw new MailError('Too many requests, please try again shortly');
-  throw new MailError('Could not send the code, please try again shortly');
+/** 发一封验证码邮件。失败抛 {@link MailError}，文案已脱敏；具体原因只在日志里（lib/mail-transport.ts）。 */
+async function sendMail(email: string, code: string, scene: string, lang: Locale): Promise<void> {
+  const result = await deliver({ kind: 'code', to: email, ...codeMessage(code, Math.round(MAIL_CODE_TTL_MS / 60_000), scene, lang) });
+  if (result.ok) return;
+  // 「地址不对」与「太快了」用户自己能处理，其余一律通用文案
+  throw new MailError(
+    result.reason === 'not_configured' ? pickLangText(lang, '本站暂未启用邮箱验证码', 'Email codes are not enabled on this site')
+      : result.reason === 'bad_address' ? pickLangText(lang, '这个邮箱地址收不了信，请检查后再试', 'That email address was rejected, please check it and try again')
+      : result.reason === 'busy' ? pickLangText(lang, '发送太频繁，请稍后再试', 'Too many requests, please try again shortly')
+      : pickLangText(lang, '验证码没有发出去，请稍后再试', 'Could not send the code, please try again shortly')
+  );
 }
 
 // ---------- 验证码存储 ----------
@@ -169,20 +139,20 @@ function newCode(): string {
 }
 
 /** 冷却与当日配额检查。发之前调用，发不出去就不该占用配额。 */
-function checkSendAllowed(scene: string, email: string, now: number): void {
+function checkSendAllowed(scene: string, email: string, now: number, lang: Locale): void {
   const db = getDb();
   const last = db
     .prepare('SELECT sentAt FROM mail_send_log WHERE scene = ? AND email = ? ORDER BY sentAt DESC LIMIT 1')
     .get(scene, email) as { sentAt: number } | undefined;
   if (last && now - last.sentAt < MAIL_RESEND_COOLDOWN_MS) {
     const wait = Math.ceil((MAIL_RESEND_COOLDOWN_MS - (now - last.sentAt)) / 1000);
-    throw new MailError(`Too many requests, you can ask for a new code in ${wait}s`);
+    throw new MailError(pickLangText(lang, `请求太频繁，${wait} 秒后可以重新获取`, `Too many requests, you can ask for a new code in ${wait}s`));
   }
   const dayCount = db
     .prepare('SELECT COUNT(*) AS n FROM mail_send_log WHERE scene = ? AND email = ? AND sentAt > ?')
     .get(scene, email, now - MAIL_DAY_WINDOW_MS) as { n: number };
   if (dayCount.n >= MAIL_MAX_PER_ADDRESS_PER_DAY) {
-    throw new MailError('Daily code limit reached for this address, please try tomorrow or email hi@aiworkdeck.com');
+    throw new MailError(pickLangText(lang, '这个邮箱今天获取验证码的次数已到上限，请明天再试，或邮件联系 hi@aiworkdeck.com', 'Daily code limit reached for this address, please try tomorrow or email hi@aiworkdeck.com'));
   }
 }
 
@@ -193,7 +163,7 @@ function checkSendAllowed(scene: string, email: string, now: number): void {
  * 「该邮箱是否注册过」的枚举面。代价是任何地址都能触发一封信，靠上面的冷却与当日
  * 配额兜住。是否新用户只在 `verify` 成功后才透露。
  */
-export async function sendCode(scene: string, rawEmail: string, ip: string = ''): Promise<void> {
+export async function sendCode(scene: string, rawEmail: string, ip: string = '', lang: Locale = siteConfig.defaultLocale): Promise<void> {
   const email = normalizeEmail(rawEmail);
   // 审核账号（lib/review-account.ts）：它的码是固定的，没有「发一枚新码」这回事。
   // 早退在限流之前——落一条 mail_send_log 就会让审核员被冷却/日配额挡住，
@@ -201,12 +171,12 @@ export async function sendCode(scene: string, rawEmail: string, ip: string = '')
   if (scene === SCENE_SIGNIN && isReviewIdentity(email)) return;
   const now = Date.now();
   // 同短信：先按 IP 与全局判，再按地址判。换地址绕不过前者。
-  assertCodeSendAllowed(ip, now);
-  checkSendAllowed(scene, email, now);
+  assertCodeSendAllowed(ip, now, lang);
+  checkSendAllowed(scene, email, now, lang);
 
   const code = newCode();
   // 先发再落库：发失败就不该产生一条可用的码，也不该占冷却
-  await sendMail(email, code, scene);
+  await sendMail(email, code, scene, lang);
 
   const db = getDb();
   db.prepare(
