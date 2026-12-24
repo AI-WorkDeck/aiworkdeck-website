@@ -170,7 +170,7 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
     const orKey=getAiConfig().apiKey;if(!orKey)throw new AiGatewayError('not_configured',503);
     upstreamBaseUrl='https://openrouter.ai/api/v1';upstreamApiKey=orKey;
   }
-  const catalog=await platformModels(fetcher);
+  const catalog=await platformModels(fetcher,true);
   const model=catalog.find(m=>m.id===requestedModelId)||(useDedicatedDeepseek?catalog.find(m=>m.id===(mapToDeepSeekUpstreamModel(requestedModelId)==='deepseek-reasoner'?'deepseek/deepseek-reasoner':'deepseek/deepseek-chat')):undefined);
   // intl: the region rule (item 302) also gates the call itself, not only the listing
   if(!model||!isBailian&&!modelAllowed(model.id,aiRegion(request.headers)))throw new AiGatewayError('model_unavailable',404);

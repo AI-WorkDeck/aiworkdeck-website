@@ -2421,7 +2421,8 @@
       "activeNote": "Installs that reported telemetry in the last 30 days.",
       "downloads": "Installer downloads",
       "downloadsNote": "Total downloads across all installer assets on GitHub Releases.",
-      "asOf": "As of {time}"
+      "asOf": "As of {time}",
+      "usageStatsStopped": "The international site no longer receives desktop usage statistics."
     },
     "reports": {
       "eyebrow": "Semi-annual",

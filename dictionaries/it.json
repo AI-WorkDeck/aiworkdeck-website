@@ -2424,7 +2424,8 @@
       "activeNote": "Installazioni che hanno riportato telemetria negli ultimi 30 giorni.",
       "downloads": "Download del programma di installazione",
       "downloadsNote": "Download totali di tutti i file di installazione su GitHub Releases.",
-      "asOf": "Dati al {time}"
+      "asOf": "Dati al {time}",
+      "usageStatsStopped": "Il sito internazionale non riceve più statistiche di utilizzo dell’applicazione desktop."
     },
     "reports": {
       "eyebrow": "Semestrale",

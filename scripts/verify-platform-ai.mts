@@ -157,6 +157,28 @@ await check('untrusted cost/provider controls and builtin tools rejected',()=>{a
 await check('non-stream request charges once from trusted usage',async()=>{const id=randomUUID(),before=getBalance(a.id),body={model:model.id,messages:[{role:'user',content:'Hello'}],max_tokens:100,stream:false};const response=await chat(callRequest(token,body,id));assert.equal(response.status,200);assert.equal((await response.json()).choices[0].message.content,'OK');assert.equal(requestRow(a.id,id)?.state,'settled');assert.equal(getBalance(a.id),before);assert.equal(requestRow(a.id,id)?.chargedCents,0);assert.ok(Number(requestRow(a.id,id)?.chargeExact)>0,'below one fen: carried, not rounded up');const n=providerCalls;const repeat=await chat(callRequest(token,body,id));assert.equal(repeat.status,409);assert.equal(providerCalls,n);});
 await check('stream DONE is held until settlement, including no-space frames',async()=>{providerReply=async()=>new Response('data:{"id":"s","choices":[{"delta":{"content":"OK"}}]}\n\ndata:{"id":"s","choices":[],"usage":{"prompt_tokens":100,"completion_tokens":10}}\n\ndata:[DONE]\n\n',{headers:{'Content-Type':'text/event-stream'}});const id=randomUUID();const response=await chat(callRequest(token,{model:model.id,messages:[{role:'user',content:'Hi'}],stream:true,max_tokens:100},id));const text=await response.text();assert.ok(text.includes('OK'));assert.equal((text.match(/\[DONE\]/g)||[]).length,1);assert.equal(requestRow(a.id,id)?.state,'settled');});
 await check('definitive rejection refunds exactly, network uncertainty stays pending',async()=>{const before=getBalance(a.id);providerReply=async()=>new Response('{}',{status:429});const id=randomUUID();assert.equal((await chat(callRequest(token,{model:model.id,messages:[{role:'user',content:'Hi'}],max_tokens:100},id))).status,429);assert.equal(requestRow(a.id,id)?.state,'released');assert.equal(getBalance(a.id),before);providerReply=async()=>{throw new Error('connection_lost');};const id2=randomUUID();assert.equal((await chat(callRequest(token,{model:model.id,messages:[{role:'user',content:'Hi'}],max_tokens:100},id2))).status,502);assert.equal(requestRow(a.id,id2)?.state,'usage_pending');assert.ok(getBalance(a.id)<before);});
+await check('helper models: served and charged by the gateway, described apart, never in the menu or the default; without a grant they are refused',async()=>{
+  const flash={...rawModel,model:'qwen3.8-flash',name:'Flash',prices:[{range_name:'Default',prices:[price('input_token',0.8),price('output_token',2.7),price('input_token_cache',0.1)]}]};
+  const omni={...rawModel,model:'qwen3.8-omni-flash',name:'Omni',capabilities:['Multimodal-Omni'],inference_metadata:{request_modality:['Text','Image','Audio'],response_modality:['Text']},prices:[{range_name:'Default',prices:[price('omni_input_token',0.8),price('omni_output_token',2.7),price('omni_input_token_cache',0.1)]}]};
+  const grant=(models:string[])=>{for(const f of ['authorized.json','available.json'])fs.writeFileSync(f,JSON.stringify({workspaceId:'ws-test',models}));};
+  const saved=globalThis.fetch,sent:any[]=[];
+  globalThis.fetch=async(resource,init)=>{if(String(resource).includes('/api/v1/models'))return Response.json({success:true,output:{total:3,models:[flash,omni,rawModel]}});sent.push(JSON.parse(String(init!.body)));return Response.json({id:'x',choices:[{message:{role:'assistant',content:'OK'}}],usage:{prompt_tokens:1000,completion_tokens:100}});};clearCatalogCache();
+  fs.writeFileSync('data/ai-config.json',JSON.stringify({exchangeRateMode:'manual',exchangeRate:10,marginMultiplier:1.2}));
+  try{
+    grant([model.id,'qwen3.8-flash','qwen3.8-omni-flash']);const u=user(),tok=issueRuntimeToken(u.id,accountRequest(u));
+    const audio=[{role:'user',content:[{type:'input_audio',input_audio:{format:'wav',data:'UklGRg=='}},{type:'text',text:'x'}]}],image=[{role:'user',content:[{type:'image_url',image_url:{url:'data:image/png;base64,AAAA'}}]}];
+    for(const [id,messages] of [['qwen3.8-flash',image],['qwen3.8-omni-flash',audio]] as const){
+      const rid=randomUUID(),r=await chat(callRequest(tok,{model:id,messages,max_tokens:100,enable_thinking:false},rid));assert.equal(r.status,200,id);assert.equal(sent.at(-1).model,id);
+      const row=requestRow(u.id,rid)!;assert.equal(row.state,'settled');assert.equal(Number(row.costCny).toFixed(6),'0.001070');assert.equal(row.margin,1.2);
+    }
+    const list=await (await modelsFor(u)).json();
+    assert.deepEqual(list.models.map((m:any)=>m.id),[model.id]);assert.equal(list.defaultModel,model.id);
+    assert.deepEqual(list.helperModels.map((m:any)=>[m.id,m.supportsVision,m.supportsAudio]),[['qwen3.8-flash',true,false],['qwen3.8-omni-flash',true,true]]);
+    grant([model.id]);for(const id of ['qwen3.8-flash','qwen3.8-omni-flash'])assert.equal((await chat(callRequest(tok,{model:id,messages:[{role:'user',content:'x'}]}))).status,404,id);
+    grant(['qwen3.8-flash']);assert.equal((await modelsFor(u)).status,503,'helpers alone are no menu');
+    assert.equal(sent.length,2);
+  }finally{globalThis.fetch=saved;grant([model.id]);fs.writeFileSync('data/ai-config.json',JSON.stringify({exchangeRateMode:'manual',exchangeRate:10,marginMultiplier:1}));clearCatalogCache();}
+});
 await check('activation rejection is localized and releases the reservation',async()=>{
   const b=user(),tok=issueRuntimeToken(b.id,accountRequest(b)),id=randomUUID(),before=getBalance(b.id);
   providerReply=async()=>Response.json({error:{code:'InvalidParameter',message:'product is not activated private-provider-detail'}},{status:400});

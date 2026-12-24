@@ -2357,7 +2357,8 @@
       "installsNote": "匿名遙測口徑。遙測可關閉、滾動保留 24 個月，此數為下限。",
       "title": "當前使用情況",
       "users": "註冊使用者",
-      "usersNote": "國內站與國際站帳號合計。"
+      "usersNote": "國內站與國際站帳號合計。",
+      "usageStatsStopped": "國際站不再接收桌面端的使用統計。"
     },
     "metaDescription": "AI WorkDeck 每半年公佈一次帳目與使用情況：收入、支付通道費、第三方服務成本、發起人前期墊付開銷與捐贈去向，憑證原件一並公開，官網與 GitHub 同步發佈。",
     "reports": {

@@ -1,5 +1,9 @@
 import { getDb, withTransaction } from '@/lib/db';
+import { pickLangText } from '@/lib/api-locale';
+import type { Locale } from '@/i18n-config';
+import { siteConfig } from '@/lib/site-config';
 import { GatewayError } from './errors';
+import { isMcpErrorBody } from './adapters/types';
 
 /**
  * 幂等去重。
@@ -41,6 +45,17 @@ export type ClaimResult =
     /** 同一个键之前已经完成过，直接回放当时的响应 */
     | { kind: 'replay'; response: unknown };
 
+/**
+ * 返回内容（响应里的 `data`）留多久，从完成时算。它只为同一次操作的重试服务。
+ *
+ * 依据：桌面端各版本都是网络失败时立刻带同一个键再试一次，两次各自最长等 60 秒（所有服务里最长的一档，
+ * 文字识别、法规检索），键只在内存里。所以从第一次发出起 120 秒后，已经没有客户端在等这份结果，再加 1 分钟余量。
+ * 哪个服务的客户端改成等得更久，这里要跟着改。对外文案从这个数生成，不要另写。
+ *
+ * 语音转写与跨设备传输的响应没有 `data`，不受影响：转写结果每次都现向上游取，传输只有计费信息。
+ */
+export const RESPONSE_KEEP_MINUTES = 3;
+
 /** 幂等键的格式约束：足够长以避免碰撞，足够短以免被当成注入向量。 */
 const KEY_PATTERN = /^[A-Za-z0-9_-]{8,128}$/;
 
@@ -65,7 +80,8 @@ export function claim(
     idempotencyKey: string,
     service: string,
     op: string,
-    nowIso = new Date().toISOString()
+    nowIso = new Date().toISOString(),
+    lang: Locale = siteConfig.defaultLocale
 ): ClaimResult {
     return withTransaction((d) => {
         const existing = d
@@ -74,10 +90,15 @@ export function claim(
 
         if (existing) {
             if (existing.status === 'done') {
-                return {
-                    kind: 'replay' as const,
-                    response: existing.responseJson ? JSON.parse(existing.responseJson) : null,
-                };
+                const response = existing.responseJson ? JSON.parse(existing.responseJson) : null;
+                // 已经扣过费，不能重跑，也不能回一份空结果。旧桌面版只原样显示 bad_request 的文案，换新错误码它们会显示成故障
+                if (response?.contentCleared) {
+                    throw new GatewayError('bad_request', pickLangText(lang,
+                        `结果已过期，请重新发起。同一次操作的结果只保留 ${RESPONSE_KEEP_MINUTES} 分钟，这次没有再扣费`,
+                        `This result has expired. Please start again. Results are kept for ${RESPONSE_KEEP_MINUTES} minutes only, and you were not charged again`),
+                        { reason: 'result_expired' });
+                }
+                return { kind: 'replay' as const, response };
             }
             if (existing.status === 'in_flight') {
                 throw new GatewayError('in_flight', '同一次操作的上一个请求仍在处理中，请稍候', {
@@ -106,13 +127,76 @@ export function complete(
     spendLedgerId: number | null,
     nowIso = new Date().toISOString()
 ): void {
+    const hasContent = !!response && typeof response === 'object' && 'data' in response;
+    const keepUntil = hasContent ? new Date(Date.parse(nowIso) + RESPONSE_KEEP_MINUTES * 60_000).toISOString() : null;
     withTransaction((d) => {
         d.prepare(
             `UPDATE gateway_request
-                SET status = 'done', responseJson = ?, spendLedgerId = ?, completedAt = ?
+                SET status = 'done', responseJson = ?, spendLedgerId = ?, completedAt = ?, keepUntil = ?
               WHERE userId = ? AND idempotencyKey = ?`
-        ).run(JSON.stringify(response ?? null), spendLedgerId, nowIso, userId, idempotencyKey);
+        ).run(JSON.stringify(response ?? null), spendLedgerId, nowIso, keepUntil, userId, idempotencyKey);
     });
+    try {
+        clearExpiredResponses(nowIso, 50, 2_000_000);
+    } catch (e) {
+        // 这一笔已经记好，顺带清理失败不能让调用方以为没记上而退款；下次写入或对账任务会再清
+        console.error('[gateway] clearing expired responses failed', e instanceof Error ? e.message : e);
+    }
+}
+
+/**
+ * 去掉响应里的返回内容，留下计费信息。上游报错却扣了费的对账（lib/gateway/failed-charges.ts）原先要读正文，
+ * 这里先记下判定结果。
+ */
+export function withoutContent(responseJson: string): string {
+    const { data, ...rest } = JSON.parse(responseJson) as { data?: { raw?: unknown } | null };
+    const failed = typeof data?.raw === 'string' && isMcpErrorBody(data.raw);
+    return JSON.stringify({ ...rest, contentCleared: true, ...(failed ? { upstreamError: true } : {}) });
+}
+
+/**
+ * 清空时把旧内容覆盖成零，而不是只把那块空间标成空闲。覆盖先写进写前日志，由每晚的备份脚本
+ * （scripts/backup-db.mjs）并回主文件；站点进程里不做，那一步是同步的，遇到读事务会卡住所有请求。
+ * 只在清理这一下打开，用完恢复原值。必须包在事务外面。
+ */
+export function overwritingOldContent<T>(fn: () => T): T {
+    const d = getDb();
+    const before = d.pragma('secure_delete', { simple: true });
+    d.pragma('secure_delete = ON');
+    try {
+        return fn();
+    } finally {
+        d.pragma(`secure_delete = ${before}`);
+    }
+}
+
+/**
+ * 清掉已过保留时间的返回内容，一次一批：行数与正文总字节都封顶（至少一行），不长时间占着写锁。
+ * 站点进程每分钟调用，每次写入顺带清一点，每小时的对账任务兜底。
+ */
+export function clearExpiredResponses(nowIso = new Date().toISOString(), limit = 200, maxBytes = 8_000_000): { cleared: number } {
+    return overwritingOldContent(() => withTransaction((d) => {
+        const due = d.prepare('SELECT id, octet_length(responseJson) AS bytes FROM gateway_request WHERE keepUntil <= ? ORDER BY keepUntil LIMIT ?').all(nowIso, limit) as
+            { id: number; bytes: number | null }[];
+        const read = d.prepare('SELECT responseJson FROM gateway_request WHERE id = ?');
+        const update = d.prepare('UPDATE gateway_request SET responseJson = ?, keepUntil = NULL WHERE id = ?');
+        const skip = d.prepare('UPDATE gateway_request SET keepUntil = NULL WHERE id = ?');
+        let cleared = 0, bytes = 0;
+        for (const r of due) {
+            bytes += r.bytes ?? 0;
+            if (cleared > 0 && bytes > maxBytes) break;
+            const { responseJson } = read.get(r.id) as { responseJson: string | null };
+            try {
+                update.run(responseJson && withoutContent(responseJson), r.id);
+            } catch (e) {
+                // 看不懂的行不再排队，免得每次都卡在它上面；留给人看。日志里不写内容
+                skip.run(r.id);
+                console.error(`[gateway] could not clear the response of request ${r.id}:`, e instanceof Error ? e.name : 'error');
+            }
+            cleared++;
+        }
+        return { cleared };
+    }));
 }
 
 export function fail(

@@ -48,3 +48,21 @@ for (const old of backups.slice(KEEP)) {
   fs.unlinkSync(path.join(backupDir, old));
   console.log(`已清理旧备份 ${old}`);
 }
+
+// 站点清空过期内容时会把旧内容覆盖成零，但先写在写前日志里；这里并回主文件并截断日志，
+// 库文件里才真正搜不到。独立进程做，不占站点的请求线程。每次最多等半秒（等的时候站点写不了），忙就隔一会儿再试。
+const live = new Database(dbFile, { timeout: 500 });
+let done = false;
+try {
+  for (let i = 0; i < 8 && !done; i++) {
+    if (i > 0) await new Promise((r) => setTimeout(r, 1000));
+    done = live.pragma('wal_checkpoint(TRUNCATE)')[0].busy === 0;
+  }
+} finally {
+  live.close();
+}
+if (!done) {
+  console.error('备份已完成，但数据库一直忙，已清空内容在库文件里的残留这次没有清掉。稍后手动再跑一次本脚本。');
+  process.exit(1);
+}
+console.log('已清空内容在库文件里的残留已清掉');

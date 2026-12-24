@@ -2388,7 +2388,8 @@
       "activeNote": "過去30日間にテレメトリを報告したインストールです。",
       "downloads": "インストーラーのダウンロード数",
       "downloadsNote": "GitHub Releases 上のすべてのインストーラーアセットの合計ダウンロード数です。",
-      "asOf": "{time} 時点"
+      "asOf": "{time} 時点",
+      "usageStatsStopped": "国際版サイトは、デスクトップの利用統計を受け取らなくなりました。"
     },
     "reports": {
       "eyebrow": "半期ごと",
