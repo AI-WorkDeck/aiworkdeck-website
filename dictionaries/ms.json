@@ -1261,6 +1261,8 @@
       "Nama pengguna anda tidak boleh digunakan lagi, dan orang lain juga tidak boleh mendaftarkannya.",
       "Kemahiran dan pemalam yang anda hantar kekal di marketplace (dikreditkan kepada \"Pengguna yang dipadam\", dan yang berbayar ditukar kepada percuma); salinan yang telah diedarkan tidak terjejas."
     ],
+    "dangerOpenRequest": "Anda masih mempunyai permintaan yang belum selesai. Kami akan menyimpannya sehingga selesai dan membalas anda melalui e-mel. Selepas selesai, kami hanya menyimpan nombor permintaan, jenis, tarikh dan status, dan memadamnya 3 tahun selepas permintaan selesai.",
+    "dangerOpenRequestNoEmail": "Anda masih mempunyai permintaan yang belum selesai. Kami akan menyimpannya sehingga selesai. Selepas selesai, kami hanya menyimpan nombor permintaan, jenis, tarikh dan status, dan memadamnya 3 tahun selepas permintaan selesai.",
     "dangerAppleRenew": "Memadam akaun tidak membatalkan langganan Apple yang diperbaharui secara automatik. Batalkan dahulu dalam tetapan langganan Apple.",
     "dangerConfirmHint": "Untuk pengesahan, taip nama pengguna anda dengan tepat:",
     "dangerConfirmPlaceholder": "Taip nama pengguna anda",

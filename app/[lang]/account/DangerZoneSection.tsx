@@ -11,6 +11,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { ClosingFacts } from './ClosingFacts';
 import { siteConfig } from '@/lib/site-config';
 import { CheckCircle2, Loader2, Mail, TriangleAlert } from 'lucide-react';
 
@@ -31,7 +32,7 @@ import { CheckCircle2, Loader2, Mail, TriangleAlert } from 'lucide-react';
  * 所以标题与「写信给谁」这两句必须走本页词典——真正可执行的那部分，
  * 任何语种下都读得懂。
  */
-export function DangerZoneSection({ lang, dict }: { lang: Locale; dict: any }) {
+export function DangerZoneSection({ lang, dict, openRequest }: { lang: Locale; dict: any; openRequest: string }) {
     const t = dict.accountPage;
     const email = siteConfig.legalEntity.contactEmail;
 
@@ -170,16 +171,7 @@ export function DangerZoneSection({ lang, dict }: { lang: Locale; dict: any }) {
                             </DialogHeader>
 
                             <p className="mt-4 text-sm text-neutral-gray-dark">{t.dangerLead}</p>
-                            <ul className="mt-3 space-y-2">
-                                {facts.map((fact, i) => (
-                                    <li
-                                        key={i}
-                                        className="border-l-2 border-red-200 pl-3 text-[13px] leading-relaxed text-neutral-gray-medium"
-                                    >
-                                        {fact}
-                                    </li>
-                                ))}
-                            </ul>
+                            <ClosingFacts facts={facts} openRequest={openRequest} />
                             {appleRenew && (
                                 <p className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-[13px] leading-relaxed text-neutral-gray-dark">
                                     {t.dangerAppleRenew}

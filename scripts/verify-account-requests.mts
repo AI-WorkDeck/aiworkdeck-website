@@ -24,7 +24,7 @@ fs.writeFileSync('data/users.json', '[]');
 
 const { NextRequest } = await import('next/server');
 const { getDb } = await import('@/lib/db');
-const { createUser, findOrCreateByEmail } = await import('@/lib/users');
+const { createUser, findOrCreateByEmail, findOrCreateByPhone } = await import('@/lib/users');
 const { createSession } = await import('@/lib/sessions');
 const { deleteAccount, tombstoneUserId } = await import('@/lib/account-deletion');
 const requests = await import('@/lib/account-requests');
@@ -109,7 +109,7 @@ const row = db.prepare('SELECT * FROM account_request').get() as Record<string, 
 assert.equal(row.userId, alice.user.id, 'the account comes from the session, not from the body');
 assert.equal(row.email, null);
 assert.equal(row.details, 'synthetic reason');
-assert.deepEqual(Object.keys(row).sort(), ['createdAt', 'details', 'doneAt', 'email', 'id', 'kind', 'note', 'status', 'userId'], 'no address of the visitor in the table');
+assert.deepEqual(Object.keys(row).sort(), ['createdAt', 'details', 'doneAt', 'email', 'emailVerified', 'id', 'kind', 'note', 'status', 'userId'], 'no address of the visitor in the table');
 ok('signed-in submission, input checks, only the agreed fields');
 
 // An account created before terms and email checks existed, with its cloud features frozen.
@@ -263,7 +263,7 @@ function assertBare(id: string) {
     const { kind, createdAt } = beforeClosing[id];
     const { doneAt, ...rest } = rowOf(id);
     assert.ok(doneAt);
-    assert.deepEqual(rest, { id, userId: 'closed', email: null, kind, details: null, status: 'done', note: null, createdAt });
+    assert.deepEqual(rest, { id, userId: 'closed', email: null, emailVerified: 0, kind, details: null, status: 'done', note: null, createdAt });
     const records = auditOf(id);
     assert.ok(records.length >= 2);
     for (const word of personal) assert.ok(!JSON.stringify([rowOf(id), records]).includes(word), `${id} still contains ${word}`);
@@ -272,7 +272,7 @@ function assertBare(id: string) {
 assert.ok('deletedAt' in await deleteAccount(dana.id));
 doneIds.forEach(assertBare);
 ok('closing: a completed request keeps only number, type, dates and status, also in the records of the console');
-assert.deepEqual(rowOf(openIds[0]), beforeClosing[openIds[0]]);
+assert.deepEqual(rowOf(openIds[0]), { ...beforeClosing[openIds[0]], email: 'dana@example.invalid', emailVerified: 1 }, 'the address of the account is copied in for the answer');
 assert.deepEqual(rowOf(openIds[1]), { ...beforeClosing[openIds[1]], userId: 'closed' }, 'the address stays, it is needed for the answer');
 for (const id of others) assert.deepEqual(rowOf(id), beforeClosing[id]);
 const openAfter = (await call(adminList, null, { admin: ADMIN, method: 'GET' })).data.requests.filter((r: { id: string }) => [...openIds, ...doneIds].includes(r.id));
@@ -286,6 +286,45 @@ for (const id of openIds) {
 }
 for (const id of others) assert.deepEqual(rowOf(id), beforeClosing[id]);
 ok('closing: an open request stays until it is completed, then it is cleared the same way; other people are not touched');
+
+// An address the account never confirmed is copied too, marked as such, and is nobody else's request.
+const erin = await person('req-erin', 'erin@example.invalid');
+const noMail = findOrCreateByPhone('13800007399').user;
+const [erinOpen, noMailOpen] = [send({ userId: erin.user.id }, 'export'), send({ userId: noMail.id }, 'export')];
+const noMailBefore = rowOf(noMailOpen);
+const lines = { dangerOpenRequest: 'by email', dangerOpenRequestNoEmail: 'no email' };
+assert.deepEqual([erin.user, noMail].map(u => requests.openRequestNotice(u, lines)), ['by email', 'no email']);
+for (const u of [erin.user, noMail]) assert.ok('deletedAt' in await deleteAccount(u.id));
+assert.deepEqual([rowOf(erinOpen).email, rowOf(erinOpen).emailVerified, rowOf(erinOpen).userId], ['erin@example.invalid', 0, erin.user.id]);
+assert.deepEqual(rowOf(noMailOpen), noMailBefore, 'an account without an address: nothing to copy');
+const shown = (await call(one(erinOpen).GET, null, { admin: ADMIN, method: 'GET' })).data;
+assert.deepEqual([shown.email, shown.emailVerified, shown.account], ['erin@example.invalid', 0, 'closed']);
+const newOwner = findOrCreateByEmail('erin@example.invalid').user;
+assert.deepEqual(requests.listOwnRequests(newOwner), []);
+assert.equal(requests.openRequestNotice(newOwner, lines), '');
+assert.equal(requests.openRequestNotice({ ...alice.user, id: 'nobody', email: '' }, lines), '');
+assert.notEqual(send({ email: 'erin@example.invalid' }, 'export'), erinOpen);
+await patch(erinOpen, { status: 'done' });
+assert.deepEqual([rowOf(erinOpen).email, rowOf(erinOpen).emailVerified, rowOf(erinOpen).userId, rowOf(erinOpen).details], [null, 0, 'closed', null]);
+ok('closing: the address goes into open requests, marked when it was never confirmed, and is cleared on completion');
+
+// The closing dialog says so only to people with an open request.
+{
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { ClosingFacts } = await import('@/app/[lang]/account/ClosingFacts');
+    const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dictionaries');
+    for (const f of fs.readdirSync(dir)) {
+        const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).accountPage;
+        const html = (line: string) => renderToStaticMarkup(createElement(ClosingFacts, { facts: ['fact'], openRequest: line }));
+        assert.equal(html('').split('<li').length, 2, f);
+        for (const line of [t.dangerOpenRequest, t.dangerOpenRequestNoEmail]) { assert.ok(line.includes('3'), f); assert.equal(html(line).split('<li').length, 3, f); }
+        assert.ok(t.dangerOpenRequest.length > t.dangerOpenRequestNoEmail.length, f);
+    }
+    const page = fs.readFileSync(path.join(dir, '..', 'app/[lang]/account/page.tsx'), 'utf8');
+    assert.match(page, /<DangerZoneSection[^>]*openRequest=\{openRequestNotice\(user, ta\)\}/);
+    ok('the closing dialog has the extra line only with an open request, in every language');
+}
 
 // ---- Keeping time ----
 const { keepYears } = requests;

@@ -1301,6 +1301,8 @@
       "Votre nom d'utilisateur ne pourra plus être utilisé, et personne d'autre ne pourra l'enregistrer.",
       "Les compétences et plugins que vous avez soumis restent sur la place de marché (attribués à « Utilisateur supprimé », et les payants deviennent gratuits) ; les copies déjà distribuées ne sont pas affectées."
     ],
+    "dangerOpenRequest": "Vous avez encore une demande en cours. Nous la conserverons jusqu’à sa clôture et vous répondrons par e-mail. Après la clôture, nous ne conservons que le numéro, le type, les dates et le statut de la demande, et nous les supprimons 3 ans après la clôture.",
+    "dangerOpenRequestNoEmail": "Vous avez encore une demande en cours. Nous la conserverons jusqu’à sa clôture. Après la clôture, nous ne conservons que le numéro, le type, les dates et le statut de la demande, et nous les supprimons 3 ans après la clôture.",
     "dangerAppleRenew": "La suppression du compte ne résilie pas les abonnements Apple à renouvellement automatique. Résiliez-les d’abord dans les réglages Apple.",
     "dangerConfirmHint": "Pour confirmer, saisissez votre nom d'utilisateur exactement :",
     "dangerConfirmPlaceholder": "Saisissez votre nom d'utilisateur",

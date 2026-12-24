@@ -100,9 +100,9 @@ const RULES: Rule[] = [
   clear('gateway_request', 'responseJson = NULL', 'responseJson IS NOT NULL'),
   clear('orders', 'payerOpenid = NULL', 'payerOpenid IS NOT NULL'),
   clear('orders', 'providerRef = NULL', "channel = 'wxvp' AND status <> 'pending' AND providerRef IS NOT NULL"),
-  // 用户请求：已办结的只留编号、类型、日期和状态。没办结的留到办结，那时由 lib/account-requests.ts 同样清掉；
+  // 用户请求：已办结的只留编号、类型、日期和状态。没办结的留到办结，那时由 lib/account-requests.ts 同样清掉（联系邮箱在注销时由它的 keepReplyAddress 抄进去）；
   // 其中按邮箱提交的先记下账户已注销，因为邮箱以后对不上账户了
-  { table: 'account_request', action: 'unlink', where: "status = 'done' AND (userId = @id OR email = @email)", set: CLEARED_REQUEST },
+  { table: 'account_request', action: 'unlink', where: "status = 'done' AND (userId = @id OR (email = @email AND emailVerified = 1))", set: CLEARED_REQUEST },
   { table: 'account_request', action: 'unlink', where: "status <> 'done' AND userId IS NULL AND email = @email", set: `userId = '${CLOSED_SENDER}'` },
 ];
 

@@ -1301,6 +1301,8 @@
       "Seu nome de usuário não poderá mais ser usado, e ninguém mais poderá registrá-lo.",
       "As habilidades e plugins que você enviou permanecem no marketplace (creditados como \"Usuário excluído\", e os pagos passam a ser gratuitos); as cópias já distribuídas não são afetadas."
     ],
+    "dangerOpenRequest": "Você ainda tem uma solicitação em aberto. Vamos mantê-la até a conclusão e responder a você por e-mail. Depois da conclusão, mantemos apenas o número, o tipo, as datas e o status da solicitação e os excluímos 3 anos após a conclusão.",
+    "dangerOpenRequestNoEmail": "Você ainda tem uma solicitação em aberto. Vamos mantê-la até a conclusão. Depois da conclusão, mantemos apenas o número, o tipo, as datas e o status da solicitação e os excluímos 3 anos após a conclusão.",
     "dangerAppleRenew": "Excluir a conta não cancela assinaturas Apple com renovação automática. Cancele-as primeiro nos ajustes de assinaturas Apple.",
     "dangerConfirmHint": "Para confirmar, digite seu nome de usuário exatamente:",
     "dangerConfirmPlaceholder": "Digite seu nome de usuário",

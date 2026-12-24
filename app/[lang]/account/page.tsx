@@ -42,7 +42,7 @@ import { NOINDEX } from '@/lib/page-metadata';
 import { refreshBqtSnapshot } from '@/lib/bqt-account';
 import { bqtProRightsUntil } from '@/lib/bqt-member';
 import { accountRequestsEnabled } from '@/lib/account-request-policy';
-import { listOwnRequests } from '@/lib/account-requests';
+import { listOwnRequests, openRequestNotice } from '@/lib/account-requests';
 
 export const dynamic = 'force-dynamic';
 
@@ -240,7 +240,7 @@ export default async function AccountPage({
                 <GroupHeading>{ta.groupSecurity}</GroupHeading>
                 {accountRequestsEnabled() && <RequestSection lang={lang} dict={dict} requests={listOwnRequests(user)} />}
                 <div id="delete-account" className="scroll-mt-28">
-                    <DangerZoneSection lang={lang} dict={dict} />
+                    <DangerZoneSection lang={lang} dict={dict} openRequest={openRequestNotice(user, ta)} />
                 </div>
             </div>
         </div>

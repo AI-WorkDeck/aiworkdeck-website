@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import crypto from 'node:crypto';
+import type Database from 'better-sqlite3';
 import { NextResponse } from 'next/server';
 import { getDb, withTransaction } from './db';
 import { closingTime, findUserByAccount, findUserByEmail, findUsersByIds, isDeletedUser, type User } from './users';
@@ -14,7 +15,7 @@ export const MAX_PER_DAY = 10;
 const LIST_LIMIT = 500;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-interface Row extends OwnRequest { userId: string | null; email: string | null; details: string | null; note: string | null; doneAt: string | null }
+interface Row extends OwnRequest { userId: string | null; email: string | null; emailVerified: 0 | 1; details: string | null; note: string | null; doneAt: string | null }
 export type Sender = { userId: string } | { email: string };
 
 export class AccountRequestError extends Error {
@@ -51,26 +52,40 @@ const publicView = ({ id, kind, status, createdAt }: OwnRequest): OwnRequest => 
 
 /** The same request sent twice while the first is still open keeps its number. */
 export function submitRequest(sender: Sender, input: { kind: RequestKind; details: string | null }): OwnRequest {
-  const [column, value] = 'userId' in sender ? ['userId', sender.userId] : ['email', sender.email];
+  const [mine, value] = 'userId' in sender ? ['userId = ?', sender.userId] : ['email = ? AND emailVerified = 1', sender.email];
   return withTransaction(db => {
-    const open = db.prepare(`SELECT * FROM account_request WHERE ${column} = ? AND kind = ? AND details IS ? AND status <> 'done' LIMIT 1`)
+    const open = db.prepare(`SELECT * FROM account_request WHERE ${mine} AND kind = ? AND details IS ? AND status <> 'done' LIMIT 1`)
       .get(value, input.kind, input.details) as Row | undefined;
     if (open) return publicView(open);
     const now = Date.now();
-    const { n } = db.prepare(`SELECT COUNT(*) AS n FROM account_request WHERE ${column} = ? AND createdAt > ?`)
+    const { n } = db.prepare(`SELECT COUNT(*) AS n FROM account_request WHERE ${mine} AND createdAt > ?`)
       .get(value, new Date(now - DAY_MS).toISOString()) as { n: number };
     if (n >= MAX_PER_DAY) throw new AccountRequestError('too_many_today', 429);
     const created: OwnRequest = { id: newId(), kind: input.kind, status: 'received', createdAt: new Date(now).toISOString() };
-    db.prepare(`INSERT INTO account_request (id, ${column}, kind, details, status, createdAt) VALUES (?, ?, ?, ?, ?, ?)`)
-      .run(created.id, value, created.kind, input.details, created.status, created.createdAt);
+    const [userId, email] = 'userId' in sender ? [sender.userId, null] : [null, sender.email];
+    db.prepare('INSERT INTO account_request (id, userId, email, emailVerified, kind, details, status, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(created.id, userId, email, email ? 1 : 0, created.kind, input.details, created.status, created.createdAt);
     return created;
   });
 }
 
 /** Requests sent by email code are included only when this account has proven that address. */
 export function listOwnRequests(user: User): OwnRequest[] {
-  return getDb().prepare('SELECT id, kind, status, createdAt FROM account_request WHERE userId = ? OR email = ? ORDER BY createdAt DESC, rowid DESC')
+  return getDb().prepare('SELECT id, kind, status, createdAt FROM account_request WHERE userId = ? OR (email = ? AND emailVerified = 1) ORDER BY createdAt DESC, rowid DESC')
     .all(user.id, user.emailVerifiedAt && user.email ? user.email : null) as OwnRequest[];
+}
+
+/** The line in the closing dialog; empty without an open request. An account without an address is not promised an email. */
+export function openRequestNotice(user: User, t: { dangerOpenRequest: string; dangerOpenRequestNoEmail: string }): string {
+  if (!listOwnRequests(user).some(r => r.status !== 'done')) return '';
+  return user.email ? t.dangerOpenRequest : t.dangerOpenRequestNoEmail;
+}
+
+/** Called while an account closes: its address goes into its open requests, so that they can be handled and answered. Cleared on completion. */
+export function keepReplyAddress(db: Database.Database, user: User): void {
+  if (!user.email) return;
+  db.prepare("UPDATE account_request SET email = ?, emailVerified = ? WHERE userId = ? AND email IS NULL AND status <> 'done'")
+    .run(user.email, user.emailVerifiedAt ? 1 : 0, user.id);
 }
 
 // ---- Admin ----

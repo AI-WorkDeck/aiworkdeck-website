@@ -20,7 +20,7 @@ import { EmptyState, Field, MetricTile, Notice, Panel, StatusDot, TableShell, Ta
 interface ListRow extends OwnRequest { userId: string | null; account: 'open' | 'closed' | 'none'; registeredAt: string | null; termsVersion: string | null }
 interface List { enabled: boolean; counts: Record<RequestStatus, number>; requests: ListRow[] }
 interface Detail extends ListRow {
-    email: string | null; details: string | null; note: string | null; doneAt: string | null; sameEmailAccount: { userId: string; registeredAt: string; termsVersion: string | null } | null;
+    email: string | null; emailVerified: 0 | 1; details: string | null; note: string | null; doneAt: string | null; sameEmailAccount: { userId: string; registeredAt: string; termsVersion: string | null } | null;
     log: { at: string; action: string; from?: RequestStatus; to?: RequestStatus; noteChanged?: boolean }[];
 }
 
@@ -105,7 +105,7 @@ export function AccountRequests() {
                                             {!detail ? <TableSkeleton rows={2} cols={2} /> : (
                                                 <div className="flex max-w-3xl flex-col gap-5 text-sm text-neutral-gray-dark">
                                                     {detail.account === 'closed' && <Notice>账户已注销。{detail.status === 'done' ? '只保留编号、类型、日期和状态，再写备注也不会保存。' : '办结时会清掉账户编号、邮箱、说明和备注，要用的内容请先处理完。'}</Notice>}
-                                                    {detail.email && <p>验证过的邮箱：<span className="font-mono">{detail.email}</span></p>}
+                                                    {detail.email && <p>{detail.emailVerified ? '验证过的邮箱' : '账户上的邮箱（没有验证过，回复前先核对是不是本人）'}：<span className="font-mono">{detail.email}</span></p>}
                                                     {detail.sameEmailAccount && <p>有一个账户用这个邮箱注册，但没验证过：<span className="font-mono text-xs">{detail.sameEmailAccount.userId}</span>
                                                         <br />注册日期 {day(detail.sameEmailAccount.registeredAt)}，已同意的条款版本：{detail.sameEmailAccount.termsVersion ?? '无'}</p>}
                                                     <Field label="说明"><p className="whitespace-pre-wrap break-words">{detail.details ?? '没有填写'}</p></Field>

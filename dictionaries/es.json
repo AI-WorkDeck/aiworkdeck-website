@@ -1301,6 +1301,8 @@
       "Tu nombre de usuario ya no se podrá usar y nadie más podrá registrarlo.",
       "Las habilidades y plugins que hayas enviado permanecen en el marketplace (acreditados a «Usuario eliminado», y los de pago pasan a ser gratuitos); las copias ya distribuidas no se ven afectadas."
     ],
+    "dangerOpenRequest": "Todavía tiene una solicitud abierta. La conservaremos hasta que se cierre y le responderemos por correo electrónico. Una vez cerrada, solo conservamos el número, el tipo, las fechas y el estado de la solicitud, y los eliminamos 3 años después del cierre.",
+    "dangerOpenRequestNoEmail": "Todavía tiene una solicitud abierta. La conservaremos hasta que se cierre. Una vez cerrada, solo conservamos el número, el tipo, las fechas y el estado de la solicitud, y los eliminamos 3 años después del cierre.",
     "dangerAppleRenew": "Eliminar la cuenta no cancela las suscripciones de Apple con renovación automática. Cancélalas primero en los ajustes de suscripciones de Apple.",
     "dangerConfirmHint": "Para confirmar, escribe tu nombre de usuario exactamente:",
     "dangerConfirmPlaceholder": "Escribe tu nombre de usuario",

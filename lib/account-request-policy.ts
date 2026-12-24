@@ -22,4 +22,4 @@ export function accountRequestsEnabled(env: Record<string, string | undefined> =
 /** Stands in the account column once the account is closed. One word for everybody, so it leads to nobody. */
 export const CLOSED_SENDER = 'closed';
 /** What a completed request of a closed account loses: only number, type, dates and status remain. */
-export const CLEARED_REQUEST = `userId = '${CLOSED_SENDER}', email = NULL, details = NULL, note = NULL`;
+export const CLEARED_REQUEST = `userId = '${CLOSED_SENDER}', email = NULL, emailVerified = 0, details = NULL, note = NULL`;

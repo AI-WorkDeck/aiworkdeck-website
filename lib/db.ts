@@ -2109,6 +2109,7 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
         id        TEXT PRIMARY KEY,
         userId    TEXT,
         email     TEXT,
+        emailVerified INTEGER NOT NULL DEFAULT 0, -- 0 with an address: copied from an account that never confirmed it
         kind      TEXT NOT NULL CHECK (kind IN ('refund','export','other')),
         details   TEXT,
         status    TEXT NOT NULL DEFAULT 'received' CHECK (status IN ('received','processing','done')),

@@ -9,6 +9,7 @@ import { getBalanceBreakdown, getRefundableCents, spendCredits } from './credits
 import { deleteApiKeysByUser } from './api-keys';
 import { recordAccountDeleted } from './sign-in-changes';
 import { findUserById, isDeletedUser } from './users';
+import { keepReplyAddress } from './account-requests';
 import { clearLeftoverRows, type ClosedAccount } from './account-leftovers';
 import { isPlaceholderUsername, placeholderUsername, retireUsername } from './retired-usernames';
 import { reclaimExpiredHolds } from './gateway/spend';
@@ -373,6 +374,7 @@ async function closeAccount(userId: string, lang: Locale): Promise<DeleteAccount
 
       // 其余带账户编号的表。**必须一次全换**：任何一张漏掉的表都能把 userId 重新接回其余记录，
       // 半套墓碑等于没有墓碑。清单在 lib/account-leftovers.ts，补清脚本共用同一份。
+      if (user && !isDeletedUser(user)) keepReplyAddress(db, user);
       clearLeftoverRows(db, account);
       db.prepare('UPDATE openrouter_keys SET carryMicros = 0 WHERE userId = ?').run(tombstone);
 
