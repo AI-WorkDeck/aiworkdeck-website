@@ -2415,7 +2415,8 @@
       "activeNote": "Installationen, die in den letzten 30 Tagen Telemetriedaten gemeldet haben.",
       "downloads": "Installer-Downloads",
       "downloadsNote": "Gesamte Downloads aller Installer-Dateien auf GitHub Releases.",
-      "asOf": "Stand: {time}"
+      "asOf": "Stand: {time}",
+      "usageStatsStopped": "Die internationale Website erhält keine Nutzungsstatistiken der Desktop-Anwendung mehr."
     },
     "reports": {
       "eyebrow": "Halbjährlich",

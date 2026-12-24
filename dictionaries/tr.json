@@ -2382,7 +2382,8 @@
       "activeNote": "Son 30 günde telemetri bildiren kurulumlar.",
       "downloads": "Kurulum dosyası indirmeleri",
       "downloadsNote": "GitHub Releases'taki tüm kurulum dosyalarının toplam indirme sayısı.",
-      "asOf": "{time} itibarıyla"
+      "asOf": "{time} itibarıyla",
+      "usageStatsStopped": "Uluslararası site artık masaüstü kullanım istatistiklerini almamaktadır."
     },
     "reports": {
       "eyebrow": "Alt aylık",
