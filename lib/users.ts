@@ -106,37 +106,64 @@ const scryptAsync = promisify((...args: Parameters<typeof crypto.scrypt>) => cry
   keylen: number
 ) => Promise<Buffer>;
 
-/** 口令哈希很费时间，而且占用全站共用的线程池：同时只算这么多个，其余排队；队满就请对方稍后再试。 */
+/** 口令哈希很费时间，而且占用全站共用的线程池：同时只算这么多个，其余排队；队满就请对方稍后再试。
+ * 一个账号、一个地址各自最多占几个位置（含正在算的），免得一方把队伍占满。 */
 export const MAX_PASSWORD_CHECKS = 2;
 export const MAX_PASSWORD_QUEUE = 100;
+export const MAX_PLACES_PER_ACCOUNT = 2;
+export const MAX_PLACES_PER_ADDRESS = 10;
+/** 谁在排队。account 是填写的账号；address 用归并后的地址（ipBucket），没有就不限。 */
+export interface PasswordCheckFor { account?: string; address?: string }
 export class PasswordCheckBusy extends Error {}
 // 挂在 globalThis 上：构建后各接口可能各有一份本模块，计数要全进程共用
-const checks = ((globalThis as { __awdPasswordChecks?: { running: number; queue: (() => void)[] } }).__awdPasswordChecks ??= { running: 0, queue: [] });
-async function derive(password: string, salt: string): Promise<Buffer> {
-  if (checks.running < MAX_PASSWORD_CHECKS) checks.running++;
+interface PasswordChecks { running: number; queue: (() => void)[]; places: Map<string, number> }
+const checks: PasswordChecks = ((globalThis as { __awdPasswordChecks?: PasswordChecks }).__awdPasswordChecks ??= { running: 0, queue: [], places: new Map() });
+async function derive(password: string, salt: string, by: PasswordCheckFor = {}): Promise<Buffer> {
+  const { places } = checks;
+  const mine = ([['account', by.account, MAX_PLACES_PER_ACCOUNT], ['address', by.address, MAX_PLACES_PER_ADDRESS]] as const)
+    .flatMap(([kind, who, max]) => (who ? [{ key: `${kind}:${who}`, max }] : []));
+  if (mine.some(m => (places.get(m.key) ?? 0) >= m.max)) throw new PasswordCheckBusy('Too many password checks for one account or address');
+  const wait = checks.running >= MAX_PASSWORD_CHECKS;
+  if (!wait) checks.running++;
   else if (checks.queue.length >= MAX_PASSWORD_QUEUE) throw new PasswordCheckBusy('Too many password checks at once');
-  else await new Promise<void>(resolve => checks.queue.push(resolve)); // 轮到时直接接手前一个的位置
+  for (const m of mine) places.set(m.key, (places.get(m.key) ?? 0) + 1);
+  if (wait) await new Promise<void>(resolve => checks.queue.push(resolve)); // 轮到时直接接手前一个的位置
   try {
     return await scryptAsync(password, salt, 64);
   } finally {
+    for (const m of mine) {
+      const left = (places.get(m.key) ?? 1) - 1;
+      if (left > 0) places.set(m.key, left); else places.delete(m.key);
+    }
     const next = checks.queue.shift();
     if (next) next();
     else checks.running--;
   }
 }
 
-export async function hashPassword(password: string): Promise<string> {
+export async function hashPassword(password: string, by?: PasswordCheckFor): Promise<string> {
   const salt = crypto.randomBytes(16).toString('hex');
-  const hash = (await derive(password, salt)).toString('hex');
+  const hash = (await derive(password, salt, by)).toString('hex');
   return `${salt}:${hash}`;
 }
 
-export async function verifyPassword(password: string, stored: string): Promise<boolean> {
+export async function verifyPassword(password: string, stored: string, by?: PasswordCheckFor): Promise<boolean> {
   const [salt, hash] = stored.split(':');
   if (!salt || !hash) return false;
-  const candidate = await derive(password, salt);
+  const candidate = await derive(password, salt, by);
   const expected = Buffer.from(hash, 'hex');
   return candidate.length === expected.length && crypto.timingSafeEqual(candidate, expected);
+}
+
+/** 没有这个账号、或账号没设口令时拿来比的哈希，没有口令对得上。 */
+const NO_PASSWORD = `${'0'.repeat(32)}:${'0'.repeat(128)}`;
+/**
+ * 登录时核对口令。账号不存在、没设口令的也照样算一次、占同样的位置，快慢和「太忙」的答复都看不出差别。
+ * 位置按填写的账号算，不按账户编号：否则同一个人的用户名和邮箱会互相影响，看得出是同一个人。
+ */
+export async function verifySignIn(user: User | undefined, password: string, account: string, address: string): Promise<boolean> {
+  const right = await verifyPassword(password, user?.passwordHash || NO_PASSWORD, { account: normalizeLoginAccount(account), address });
+  return right && !!user?.passwordHash;
 }
 
 export const USERNAME_RE = /^[a-z0-9][a-z0-9-]{2,29}$/;

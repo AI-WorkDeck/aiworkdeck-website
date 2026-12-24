@@ -26,7 +26,10 @@ export const MAX_IP_FAILURES = 30;
 /** 统计与锁定窗口。 */
 export const WINDOW_MS = 15 * 60 * 1000;
 
-export type ThrottleScope = 'account' | 'ip';
+/** 同一账户在窗口内登录成功的次数。平常用不到；成功会退回占的那次，没有这一条就等于不限。 */
+export const MAX_SIGN_INS = 20;
+
+export type ThrottleScope = 'account' | 'ip' | 'signin';
 
 function countFailures(scope: ThrottleScope, key: string, now: number): number {
   const row = getDb()
@@ -74,6 +77,15 @@ export function clearLoginFailures(account: string): void {
  */
 export function clientIp(request: Request): string {
   return trustedClientIp(request);
+}
+
+/** 用口令登录成功后调用。只记账户编号和时间，不记地址。 */
+export function recordSignIn(userId: string): void {
+  getDb().prepare('INSERT INTO login_attempt (scope, key, failedAt) VALUES (?, ?, ?)').run('signin', userId, Date.now());
+}
+/** 排队核对口令之前调用。 */
+export function signInAllowed(userId: string): boolean {
+  return countFailures('signin', userId, Date.now()) < MAX_SIGN_INS;
 }
 
 export interface Attempt {

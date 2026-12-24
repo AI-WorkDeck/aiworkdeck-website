@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
   const { ip } = codeSource(request, body?.phone || body?.email);
   const attempt = reserveAttempt(account, ip);
   if (!attempt) return NextResponse.json({ error: 'too_many_attempts' }, { status: 429 });
-  try { await resetPassword(body ?? {}); attempt.succeed(); return NextResponse.json({ ok: true }); }
+  try { await resetPassword(body ?? {}, ip); attempt.succeed(); return NextResponse.json({ ok: true }); }
   catch (e) {
     if (e instanceof PasswordCheckBusy) attempt.release(); else attempt.fail();
     return passwordError(e);

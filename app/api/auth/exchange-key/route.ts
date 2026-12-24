@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyFirstContact, passwordError, reviewLoginUser } from '@/lib/password-flow';
 import { withTransaction } from '@/lib/db';
 import { findUserById, type User } from '@/lib/users';
-import { findUserByAccount, verifyPassword, PasswordCheckBusy } from '@/lib/users';
+import { findUserByAccount, verifySignIn, PasswordCheckBusy } from '@/lib/users';
 import { countActiveKeys, issueLoginKey } from '@/lib/api-keys';
 import { gateForUser, SUPPORT_EMAIL } from '@/lib/phone-policy';
-import { reserveAttempt } from '@/lib/login-throttle';
+import { reserveAttempt, recordSignIn, signInAllowed } from '@/lib/login-throttle';
 import { bindCircleFirm } from '@/lib/circle-firms';
-import { codeSource } from '@/lib/relay-source';
+import { codeSource, ipBucket } from '@/lib/relay-source';
 import { auditLoginKey, auditWebsiteLoginFailure } from '@/lib/firm-audit-account';
 
 /** Password login issues the existing account key. First-contact OTP only grants a setup ticket. */
@@ -47,9 +47,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'too_many_attempts' }, { status: 429 });
     }
     const found = findUserByAccount(account);
+    if (found && !signInAllowed(found.id)) {
+      attempt.release();
+      return NextResponse.json({ error: 'too_many_attempts' }, { status: 429 });
+    }
     let right: boolean;
     try {
-      right = !!found && await verifyPassword(password, found.passwordHash);
+      right = await verifySignIn(found, password, account, ipBucket(ip));
     } catch (e) {
       attempt.release();
       if (e instanceof PasswordCheckBusy) return NextResponse.json({ error: 'service_unavailable' }, { status: 503 });
@@ -62,6 +66,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'invalid_credentials' }, { status: 401 });
     }
     attempt.succeed();
+    recordSignIn(found.id);
     user = found;
   } else {
     return NextResponse.json({ error: 'missing_fields' }, { status: 400 });
