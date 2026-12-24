@@ -25,6 +25,8 @@ import { getDb } from './db';
 import type { Locale } from '@/i18n-config';
 import { siteConfig } from './site-config';
 import { pickLangText } from './api-locale';
+import { WINDOW_MS as LOGIN_WINDOW_MS } from './login-throttle';
+import { ipBucket, relayedSince, relaySendCap, type CodeSource } from './relay-source';
 
 /** 单 IP 在短窗口内最多发几条。正常用户改个号重试也就两三条。 */
 export const MAX_PER_IP_PER_WINDOW = 5;
@@ -74,20 +76,34 @@ function countAllChannels(since: number, ip?: string): number {
  * 发送之前调用。被挡住时抛 {@link CodeSendBlocked}，文案对用户是可行动的、
  * 但**不透露具体阈值**（说了等于告诉脚本作者贴着线跑）。
  *
- * `ip` 为空串时（拿不到来源）**只走全局熔断**，不做 IP 维度判断——
+ * `from` 是来源地址，或 lib/relay-source.ts 核对过的来源；IPv6 按 /64 计。地址为空串时（拿不到来源）**只走全局熔断**，不做 IP 维度判断——
  * 把所有拿不到 IP 的请求算进同一个桶会让它们互相拖累，第一个正常用户就把桶占满了。
  */
 export function assertCodeSendAllowed(
-  ip: string,
+  from: string | CodeSource,
   now: number = Date.now(),
   lang: Locale = siteConfig.defaultLocale
 ): void {
+  const { ip: address, relayed } = typeof from === 'string' ? { ip: from, relayed: false } : from;
+  const ip = ipBucket(address);
   const cap = globalDailyCap();
   if (cap > 0 && countAllChannels(now - DAY_MS) >= cap) {
     console.error(
       '[code-send-guard] 全局熔断触发：24 小时内验证码发送量已达上限 %d。' +
       '这通常意味着正在被刷；确认是正常增长的话调大 AWD_CODE_SEND_DAILY_CAP。', cap
     );
+    throw new CodeSendBlocked(
+      pickLangText(
+        lang,
+        '验证码服务繁忙，请稍后再试或邮件联系 hi@aiworkdeck.com',
+        'Verification codes are temporarily unavailable, please try again later or email hi@aiworkdeck.com'
+      )
+    );
+  }
+
+  // 云端转发的另有合计上限：按用户地址分开计数之后，云端自己出问题时要有个封顶
+  if (relayed && relayedSince(now - IP_WINDOW_MS) >= relaySendCap()) {
+    console.error('[code-send-guard] 云端转发的验证码 10 分钟内已达上限 %d；确认是正常增长的话调大 AWD_RELAY_SEND_CAP。', relaySendCap());
     throw new CodeSendBlocked(
       pickLangText(
         lang,
@@ -117,4 +133,20 @@ export function assertCodeSendAllowed(
       )
     );
   }
+}
+
+/** 图形验证只用来核对一次、算 10 分钟内要了几张，与 lib/captcha-challenge.ts 的 WINDOW 一致。 */
+const CHALLENGE_MS = 10 * 60 * 1000;
+
+/**
+ * 删掉到期的发码记录、登录失败记录、图形验证和用过的签名，里面有网络地址。站点进程每分钟调用（instrumentation.ts）：
+ * 原来只在下一次发码或输错时顺带删，没人触发就一直留着。
+ */
+export function purgeCodeSendRecords(now: number = Date.now()): number {
+  const db = getDb();
+  return db.prepare('DELETE FROM sms_send_log WHERE sentAt <= ?').run(now - DAY_MS).changes
+    + db.prepare('DELETE FROM mail_send_log WHERE sentAt <= ?').run(now - DAY_MS).changes
+    + db.prepare('DELETE FROM login_attempt WHERE failedAt <= ?').run(now - LOGIN_WINDOW_MS).changes
+    + db.prepare('DELETE FROM captcha_challenge WHERE createdAt <= ?').run(now - CHALLENGE_MS).changes
+    + db.prepare('DELETE FROM relay_signature WHERE expiresAt <= ?').run(now).changes;
 }

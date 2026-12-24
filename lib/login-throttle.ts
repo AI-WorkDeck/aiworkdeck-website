@@ -17,6 +17,7 @@
 import { getDb, withTransaction } from './db';
 import { normalizeLoginAccount } from './users';
 import { trustedClientIp } from './client-ip';
+import { ipBucket } from './relay-source';
 
 /** 同一账号在窗口内允许的失败次数。 */
 export const MAX_ACCOUNT_FAILURES = 10;
@@ -25,7 +26,10 @@ export const MAX_IP_FAILURES = 30;
 /** 统计与锁定窗口。 */
 export const WINDOW_MS = 15 * 60 * 1000;
 
-export type ThrottleScope = 'account' | 'ip';
+/** 同一账户在窗口内登录成功的次数。平常用不到；成功会退回占的那次，没有这一条就等于不限。 */
+export const MAX_SIGN_INS = 20;
+
+export type ThrottleScope = 'account' | 'ip' | 'signin';
 
 function countFailures(scope: ThrottleScope, key: string, now: number): number {
   const row = getDb()
@@ -38,7 +42,8 @@ function countFailures(scope: ThrottleScope, key: string, now: number): number {
  * 尝试之前调用。已被锁定则返回 false（调用方回 429，**不要**顺带透露账号是否存在）。
  * 账号为空串时只查 IP——不能让空账号把所有请求都算到同一个桶里。
  */
-export function loginAllowed(account: string, ip: string): boolean {
+export function loginAllowed(account: string, address: string): boolean {
+  const ip = ipBucket(address); // IPv6 按 /64 计，换尾号不算新来源
   const now = Date.now();
   const acc = normalizeLoginAccount(account);
   if (acc && countFailures('account', acc, now) >= MAX_ACCOUNT_FAILURES) return false;
@@ -47,7 +52,8 @@ export function loginAllowed(account: string, ip: string): boolean {
 }
 
 /** 口令错时调用。 */
-export function recordLoginFailure(account: string, ip: string): void {
+export function recordLoginFailure(account: string, address: string): void {
+  const ip = ipBucket(address);
   const now = Date.now();
   const db = getDb();
   const acc = normalizeLoginAccount(account);
@@ -71,6 +77,15 @@ export function clearLoginFailures(account: string): void {
  */
 export function clientIp(request: Request): string {
   return trustedClientIp(request);
+}
+
+/** 用口令登录成功后调用。只记账户编号和时间，不记地址。 */
+export function recordSignIn(userId: string): void {
+  getDb().prepare('INSERT INTO login_attempt (scope, key, failedAt) VALUES (?, ?, ?)').run('signin', userId, Date.now());
+}
+/** 排队核对口令之前调用。 */
+export function signInAllowed(userId: string): boolean {
+  return countFailures('signin', userId, Date.now()) < MAX_SIGN_INS;
 }
 
 export interface Attempt {
@@ -99,7 +114,7 @@ export function reserveAttempt(account: string, ip: string): Attempt | null {
   if (!reserved) return null;
   // 行号可能在别处清空后被重新使用，所以连同时间和对象一起比
   const giveBack = () => getDb().prepare('DELETE FROM login_attempt WHERE rowid > ? AND rowid <= ? AND failedAt BETWEEN ? AND ? AND key IN (?, ?)')
-    .run(...reserved, now, now + 1000, normalizeLoginAccount(account), ip);
+    .run(...reserved, now, now + 1000, normalizeLoginAccount(account), ipBucket(ip));
   return {
     succeed: () => withTransaction(() => { giveBack(); clearLoginFailures(account); }),
     // 占着的行可能已被同一账号的一次成功清掉，所以重新记

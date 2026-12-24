@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { findUserByAccount, findUserById, verifyPassword, PasswordCheckBusy } from '@/lib/users';
+import { findUserByAccount, findUserById, verifySignIn, PasswordCheckBusy } from '@/lib/users';
 import { createSession, sessionCookieOptions, SESSION_COOKIE } from '@/lib/sessions';
 import { gateForUser, SUPPORT_EMAIL } from '@/lib/phone-policy';
-import { reserveAttempt, clientIp } from '@/lib/login-throttle';
+import { reserveAttempt, recordSignIn, signInAllowed, clientIp } from '@/lib/login-throttle';
+import { ipBucket } from '@/lib/relay-source';
 import { grantTrialSafely } from '@/lib/trial';
 import { withTransaction } from '@/lib/db';
 import { bindCircleFirm } from '@/lib/circle-firms';
@@ -20,7 +21,8 @@ export async function POST(request: NextRequest) {
 
     // 这条此前没有任何防爆破。只护住 exchange-key 而把这里晾着，
     // 等于攻击者换个 URL 就绕过去了。
-    const attempt = reserveAttempt(account, clientIp(request));
+    const ip = clientIp(request);
+    const attempt = reserveAttempt(account, ip);
     if (!attempt) {
       return NextResponse.json({ error: 'too_many_attempts' }, { status: 429 });
     }
@@ -28,9 +30,13 @@ export async function POST(request: NextRequest) {
     // passwordHash 为空串的是手机号注册的账号，它没有口令。verifyPassword 对空串
     // 会因为拆不出 salt:hash 返回 false，这里不额外分支——但也**不能**因此给出
     // 「该账号只能用手机号登录」之类的提示，那等于确认了号码的存在。
+    if (user && !signInAllowed(user.id)) {
+      attempt.release();
+      return NextResponse.json({ error: 'too_many_attempts' }, { status: 429 });
+    }
     let right: boolean;
     try {
-      right = !!user && await verifyPassword(password, user.passwordHash);
+      right = await verifySignIn(user, password, account, ipBucket(ip));
     } catch (e) {
       attempt.release();
       if (e instanceof PasswordCheckBusy) return NextResponse.json({ error: 'service_unavailable' }, { status: 503 });
@@ -42,6 +48,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'invalid_credentials' }, { status: 401 });
     }
     attempt.succeed();
+    recordSignIn(user.id);
 
     // 大陆站补绑期：期限内放行但要前端立刻弹强制绑定；期限后未绑号直接拒登。
     // 拒登发生在**建会话之前**——先建会话再拒等于给了一个能用的凭据。
