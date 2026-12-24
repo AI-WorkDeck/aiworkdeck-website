@@ -107,7 +107,7 @@ export const T = {
         checkHint: '这些看起来像我们自己的账号。确认之前仍按真实用户统计。',
         none: '没有符合的账号',
         name: '用户', contact: '联系方式', reveal: '点开看完整的',
-        lastLogin: '最后登录', unknown: '没有记录',
+        lastLogin: (at: string | null) => at ? `最后登录 ${at}` : '没有登录记录',
         lastWork: '最后使用', lastWorkDef: '最后一次真正用它干活的日期，只登录不算',
         activeDays: (days: number) => `近 ${days} 天用了几天`,
         cost: 'AI 成本', costDef: (days: number) => `近 ${days} 天 AI 和服务的采购价`,

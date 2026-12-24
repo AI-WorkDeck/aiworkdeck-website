@@ -95,7 +95,6 @@ export function UsersSection() {
                             {heading('activeDays', U.activeDays(data.days), true)}
                             {heading('costCents', U.cost, true, U.costDef(data.days))}
                             {heading('registeredAt', U.registered)}
-                            <th className={`${TH} whitespace-nowrap`}>{U.lastLogin}</th>
                             <th className={TH_RIGHT}>{U.kind}</th>
                         </tr>
                     </thead>
@@ -105,7 +104,7 @@ export function UsersSection() {
                             const reason = u.auto ? U.auto[u.auto] : u.suggested ? U.suggested[u.suggested] : '';
                             return (
                                 <tr key={u.id} className={TR}>
-                                    <td className={TD}><span className="font-medium text-ink">{u.displayName}</span><span className="block text-xs text-neutral-gray-medium">{u.username}</span></td>
+                                    <td className={TD}><span className="font-medium text-ink">{u.displayName}</span><span className="block whitespace-nowrap text-xs text-neutral-gray-medium">{u.username}</span></td>
                                     <td className={`${TD} whitespace-nowrap`}>
                                         {!u.phone && !u.email ? '—' : c
                                             ? [c.phone, c.email].filter(Boolean).map(v => <span key={v} className="block select-all">{v}</span>)
@@ -114,8 +113,7 @@ export function UsersSection() {
                                     <td className={`${TD} whitespace-nowrap`}>{u.lastWorkDay ? day(u.lastWorkDay) : <span className="text-neutral-gray-medium">{U.never}</span>}</td>
                                     <td className={TD_NUM}>{u.activeDays}</td>
                                     <td className={TD_NUM}>{money.format(u.costCents / 100)}</td>
-                                    <td className={`${TD} whitespace-nowrap`}>{day(u.registeredAt)}</td>
-                                    <td className={`${TD} whitespace-nowrap`}>{u.lastLoginAt ? day(u.lastLoginAt) : <span className="text-neutral-gray-medium">{U.unknown}</span>}</td>
+                                    <td className={`${TD} whitespace-nowrap`}>{day(u.registeredAt)}<span className="block text-xs text-neutral-gray-medium">{U.lastLogin(u.lastLoginAt && day(u.lastLoginAt))}</span></td>
                                     <td className={`${TD} text-right`}>
                                         {reason && <span className="me-3 text-xs text-neutral-gray-medium">{reason}</span>}
                                         {u.suggested && <Button variant="ghost" size="sm" disabled={busy === u.id} onClick={() => mark(u, false)}>{U.isReal}</Button>}
