@@ -37,7 +37,7 @@ const person = async (name: string) => { const { user } = await createUser({ use
 const rows = (id: string) => getDb().prepare('SELECT * FROM web_ai_consent WHERE userId=? ORDER BY rowid').all(id) as Row[];
 const a = await person('first'), b = await person('second');
 const send = async (body: unknown, key: string | null = a.key) => { const r = await POST(new NextRequest('http://localhost/api/account/ai-consent', { method: 'POST', headers: key ? { authorization: `Bearer ${key}` } : {}, body: typeof body === 'string' ? body : JSON.stringify(body) })); return [r.status, await r.json()]; };
-const answer = (o: object = {}) => ({ id: randomUUID(), answer: 'yes', answeredAt: '2026-11-01T08:00:00.123456789Z', noticeVersion: '2026-10-29', kind: 'backfill', ...o });
+const answer = (o: object = {}) => ({ id: randomUUID(), answer: 'yes', answeredAt: '2026-11-01T08:00:00.123Z', noticeVersion: '2026-10-29', kind: 'backfill', ...o });
 
 if (intl) {
     assert.deepEqual(await send(answer()), [200, { recorded: false, duplicate: false }]);
@@ -65,14 +65,14 @@ assert.equal(rows(b.id).length, 1);
 assert.deepEqual({ ...stored, receivedAt: '' }, { id: first.id, userId: b.id, answer: 'yes', answeredAt: '2026-11-01T08:00:00.123Z', receivedAt: '', noticeVersion: '2026-10-29', source: 'desktop', kind: 'backfill' });
 assert.ok(Date.parse(stored.receivedAt) >= before, 'received time is ours');
 assert.equal(consentState(b.id)?.required, true, 'a consent given in the desktop app does not count on the web');
-giveConsent(b.id); await send(answer({ answer: 'no', kind: 'live', answeredAt: '2030-01-01T00:00:00Z' }), b.key);
+giveConsent(b.id); await send(answer({ answer: 'no', kind: 'live', answeredAt: '2030-01-01T00:00:00.000Z' }), b.key);
 assert.equal(consentState(b.id)?.required, false, 'nor does a withdrawal there');
 assert.deepEqual(await send({ ...first, answer: 'no' }, b.key), [409, { error: 'id_conflict' }]);
 assert.deepEqual(await send(first), [409, { error: 'id_conflict' }], 'another account');
 assert.deepEqual(await send({ ...answer(), id: rows(b.id).find(r => r.source === 'web')!.id }, b.key), [409, { error: 'id_conflict' }]);
 assert.equal((await send(answer(), null))[0], 401);
 const n = rows(a.id).length;
-for (const bad of ['{', '[]', 'null', { ...answer(), ip: '1.2.3.4' }, { ...answer(), computer: 'x' }, answer({ id: 'MAC-01' }), answer({ answer: 'maybe' }), answer({ kind: 'fresh' }), answer({ answeredAt: 'yesterday' }), answer({ answeredAt: '2026-13-01T00:00:00Z' }), answer({ noticeVersion: 'v1' }), answer({ answer: true })])
+for (const bad of ['{', '[]', 'null', { ...answer(), ip: '1.2.3.4' }, { ...answer(), computer: 'x' }, answer({ id: 'MAC-01' }), answer({ answer: 'maybe' }), answer({ kind: 'fresh' }), answer({ answeredAt: 'yesterday' }), answer({ answeredAt: '2026-13-01T00:00:00.000Z' }), answer({ answeredAt: '2026-02-30T00:00:00.000Z' }), answer({ answeredAt: '2026-11-01T08:00:00.123456Z' }), answer({ noticeVersion: 'v1' }), answer({ noticeVersion: '2026-99-99' }), answer({ answer: true })])
     assert.deepEqual(await send(bad), [400, { error: 'invalid_body' }], JSON.stringify(bad));
 assert.equal(rows(a.id).length, n);
 for (let i = 0; i < 200; i++) assert.equal((await send(answer()))[0], 200);

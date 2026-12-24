@@ -350,11 +350,22 @@ await check('AI 出境同意：注销后留作证明，满 3 年由定期清理�
     assert.throws(() => purgeOldConsents(now));
     assert.deepEqual(left(), everyone, '名单读不到就不删');
     fs.rmdirSync('data/consent-hold.txt');
-    fs.writeFileSync('data/consent-hold.txt', `# 投诉处理中\n${ids['consent-dispute']}\n`);
+    for (const text of [`${ids['consent-dispute']}, ${ids['consent-three']}`, `${ids['consent-dispute']} 投诉处理中`, '＊']) {
+        fs.writeFileSync('data/consent-hold.txt', text);
+        assert.throws(() => purgeOldConsents(now), /not an account id/);
+        assert.deepEqual(left(), everyone, '有一行看不懂就不删');
+    }
+    fs.writeFileSync('data/consent-hold.txt', `\uFEFF# 投诉处理中\r${ids['consent-dispute'].toUpperCase()} # 2026-12 投诉\r\n`);
     assert.equal(purgeOldConsents(now), 2, '一个账户的每一次回答都删');
     assert.deepEqual(left(), everyone.filter(n => n !== 'consent-three'));
     fs.rmSync('data/consent-hold.txt');
     assert.equal(purgeOldConsents(now), 1, '名单撤掉后照常删');
+    // 闰年：从注销时间往后数三年
+    closedAt('consent-almost', '2029-03-01T10:00:00.000Z');
+    assert.equal(purgeOldConsents(new Date('2032-02-29T23:59:59.999Z')), 0);
+    closedAt('consent-almost', '2028-02-29T10:00:00.000Z');
+    assert.equal(purgeOldConsents(new Date('2031-02-28T23:59:59.999Z')), 0);
+    for (const odd of ['0', '1', '待核对 1', '2020-01-01', '']) { closedAt('consent-unclear', odd); assert.equal(purgeOldConsents(new Date('2031-01-01T00:00:00.000Z')), 0, `看不懂的注销时间：${odd}`); }
     assert.deepEqual(left(), ['consent-active', 'consent-almost', 'consent-nobody', 'consent-now', 'consent-unclear']);
     closedAt('consent-almost', new Date(Date.now() - 4 * 365 * 86_400_000).toISOString());
     const { value: cron } = await quiet(() => reconcile(new Req('http://localhost/x', { method: 'POST', headers: { cookie: 'awd_admin=synthetic-admin-token' } })));

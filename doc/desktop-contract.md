@@ -248,7 +248,7 @@ trialStartedAt, trialEndsAt, region, serverTime`（字段集由 `scripts/verify-
 |---|---|
 | id | 随机 UUID（小写），每次回答生成一次；重发用同一个 |
 | answer | `yes` 同意；`no` 撤回，或被问到时没有同意 |
-| answeredAt | 用户作出回答的时间，UTC ISO（`…Z`）。重发、补记都填原来的时间 |
+| answeredAt | 用户作出回答的时间，UTC，固定写到毫秒（`2026-12-28T01:02:03.004Z`）。重发、补记都填原来的时间 |
 | noticeVersion | 当时那版告知，`YYYY-MM-DD` |
 | kind | `live` 当时就发出；`retry` 当时没发成、后来重发；`backfill` 升级前只存在本机的记录，升级后补记 |
 
@@ -920,7 +920,7 @@ AI 继续桌面直连 OpenRouter：官网按可用额度设置子 key 累计 lim
 
 国内目录取工作空间推理授权与实测可用快照的交集。部署必须提供 BAILIAN_AVAILABLE_MODELS_FILE，格式为 {workspaceId, models, checkedAt, constraints?}；缺失或工作空间不符时拒绝展示。constraints 按模型 ID 记录实测的 {thinking:true, temperature?:1}，在预留计费前规范化请求，计价仍使用原模型，禁止把第三方直供 ID 静默替换为阿里托管 ID。新增模型须先验证普通/流式请求、支持的工具调用及用量回执，再原子更新快照；授权同步不能替代核验。图像模型单独验证。
 
-上游未开通、权限、限流、参数及服务异常返回安全的对应文案；HTTP 200 内错误也分类。流内失败的用量仍保留待核对。
+上游未开通、权限、限流、参数及服务异常返回安全的对应文案；HTTP 200 内错误也分类。流内失败但已收到用量回执的，按回执了结：已送达正文或工具调用的照扣一次，什么都没送达的不扣；没有回执的仍保留待核对。流在中途断开且已有回执时，错误码为 `upstream_failed`。
 
 ### 国内精简模型名单（#1667，2026-11-03）
 

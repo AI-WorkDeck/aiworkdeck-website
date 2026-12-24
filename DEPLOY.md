@@ -1308,7 +1308,7 @@ npx tsx --tsconfig tsconfig.json scripts/clean-closed-accounts.mts --site intl -
 **AI 出境同意记录（`web_ai_consent`）不删。** 注销和补清脚本都原样留着，作为当时取得同意的证明。每次同意、每次撤回各一行，只增不改（库里有触发器拦着）：
 账户编号、回答（`yes` 同意 / `no` 撤回或没有同意）、回答时间、收到时间、告知版本、来自 Web 还是桌面端、当时发出 / 后来重发 / 升级后补记，外加一个随机编号用来认出重发。
 查一个账户的全部记录：`SELECT answeredAt, answer, noticeVersion, source, kind, receivedAt FROM web_ai_consent WHERE userId = '…' ORDER BY answeredAt;`
-从账户注销那一刻起算，满 3 年由站点进程自动删；没注销的一直留着。找不到账户或没有注销时间的不删，补清脚本会列出行数，请人工核对。有投诉、监管问询或争议的，把账户编号写进 `data/consent-hold.txt`（一行一个，`#` 开头是说明），处理完再拿掉；
+从账户注销那一刻起算，满 3 年由站点进程自动删；没注销的一直留着。找不到账户、没有注销时间或时间看不懂的不删，补清脚本会列出行数，请人工核对。有投诉、监管问询或争议的，把账户编号写进 `data/consent-hold.txt`（一行一个，`#` 之后是说明），处理完再拿掉。有一行看不懂时这一轮什么都不删；
 不知道是哪个账户时写一行 `*`，全部先不删。这个文件读不到时也不删，日志里是 `[consent] clean-up skipped`。
 注销后系统里已经没有手机号、邮箱和旧用户名，只能凭对方提供的账户编号来对。
 
@@ -1737,7 +1737,7 @@ NEXT_PUBLIC_AWD_SITE=cn "$task_review_root/node_modules/.bin/tsx" --tsconfig "$t
 
 验证范围：上述顺序与恢复边界基于 `ai-key`、额度同步和 `retireOpenRouter` 的源码契约核查，不是生产迁移完成的证明。实际部署、退役/结清、隔离付费验收和旧手机重新登录恢复的已验/未验范围，应分别记录在当次发布回执；没有真实回执不得标为已验证。
 
-运维工具必须在目标站原 cwd 和环境运行（不输出供应商凭据）：`list` 查看未决记录，`reconcile` 回收超时预占并复查旧 Key；已发上游但 15 分钟没有可核实回执的请求原路退款并记 `refunded_pending`，未核实成本由平台承担，不阻断任何新平台 AI 请求，禁止把未知用量认作零。维护者核实供应商账单后，用 `close-refunded-incident USER_ID REQUEST_ID INCIDENT_REFERENCE` 留审计引用关闭记录；此动作不追扣已退款用户。旧 Web AI 同样保留独立退款和审计机制，但不因对账异常暂停新请求。
+运维工具必须在目标站原 cwd 和环境运行（不输出供应商凭据）：`list` 查看未决记录，`reconcile` 回收超时预占并复查旧 Key；已收到回执的请求按回执了结：用户已收到正文或工具调用的照回执扣一次，什么都没收到的不扣、退回预扣，记 `released`（`errorCode=nothing_delivered`，成本留在 `costCny`，并写 `admin_audit` 的 `platform_ai_cost_absorbed`）；带显式缓存写入的回执同样不扣，记 `cache_write_receipt`；上游以 HTTP 错误返回但带有计费回执的，也按「什么都没收到」处理。两种例外照旧：成本超出预扣上限的（`cost_cap_exceeded`）和退款之后才到的回执，都只留档，不补扣；已发上游但 15 分钟没有可核实回执的请求原路退款并记 `refunded_pending`，未核实成本由平台承担，不阻断任何新平台 AI 请求，禁止把未知用量认作零。维护者核实供应商账单后，用 `close-refunded-incident USER_ID REQUEST_ID INCIDENT_REFERENCE` 留审计引用关闭记录；此动作不追扣已退款用户。旧 Web AI 同样保留独立退款和审计机制，但不因对账异常暂停新请求。
 
 北京接入点不等于所有模型均只在中国大陆推理；数据处理范围按百炼各模型当前服务说明，不对用户承诺全模型境内或零留存。
 

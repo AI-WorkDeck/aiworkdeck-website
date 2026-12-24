@@ -10,7 +10,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { getDb, withTransaction } from '@/lib/db';
 import { SITE_ID } from '@/lib/site-config';
-import { idsClosedBy, isAccountClosed } from '@/lib/users';
+import { idsClosedForYears, isAccountClosed } from '@/lib/users';
 import { WebError } from './contract';
 
 /** Same version and same published text as the app's sign-in window (CrossBorderConsentService.NOTICE_VERSION). */
@@ -54,11 +54,12 @@ export function parseDesktopAnswer(body: unknown): DesktopAnswer | null {
   const b = body as Record<string, unknown>;
   if (Object.keys(b).sort().join() !== FIELDS.join() || !FIELDS.every(f => typeof b[f] === 'string')) return null;
   const v = b as Record<string, string>;
-  const time = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z$/.test(v.answeredAt) ? Date.parse(v.answeredAt) : NaN;
+  // Written back the same way, or it is not a real date: Date turns February 30 into March 2
+  const real = (iso: string) => { const d = new Date(iso); return !Number.isNaN(d.getTime()) && d.toISOString() === iso; };
   if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v.id) || !['yes', 'no'].includes(v.answer) || !['live', 'retry', 'backfill'].includes(v.kind)
-    || !/^\d{4}-\d{2}-\d{2}$/.test(v.noticeVersion) || Number.isNaN(time)) return null;
+    || !real(v.answeredAt) || !real(`${v.noticeVersion}T00:00:00.000Z`)) return null;
   // The computer's clock may be wrong; the time is kept as sent, and receivedAt shows ours.
-  return { ...v, answeredAt: new Date(time).toISOString() } as DesktopAnswer;
+  return v as DesktopAnswer;
 }
 const PER_DAY = 200;
 /** The same record sent again is stored once. Never touches what counts for the web client. */
@@ -81,8 +82,8 @@ export function recordDesktopAnswer(userId: string, a: DesktopAnswer, now = new 
 export const CONSENT_KEEP_YEARS = 3;
 
 /**
- * 先不删的账户编号：有投诉、监管问询或争议时，写进 data/consent-hold.txt，一行一个，`#` 开头是说明，`*` 是全部先不删。
- * 没有这个文件就是没有；读不到就抛错，这一轮什么都不删。
+ * 先不删的账户编号：有投诉、监管问询或争议时，写进 data/consent-hold.txt，一行一个，`#` 之后是说明，`*` 是全部先不删。
+ * 没有这个文件就是没有；读不到、或有一行看不懂，就抛错，这一轮什么都不删。
  */
 function heldBack(): Set<string> {
   let text = '';
@@ -91,7 +92,10 @@ function heldBack(): Set<string> {
   } catch (e) {
     if ((e as { code?: string }).code !== 'ENOENT') throw e;
   }
-  return new Set(text.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')));
+  const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/).map(l => l.replace(/#.*/, '').trim().toLowerCase()).filter(Boolean);
+  // One id per line: a comma, a full-width sign or a note without # must not silently leave an account unprotected
+  if (lines.some(l => l !== '*' && !/^[a-z0-9_-]+$/.test(l))) throw Object.assign(new Error('data/consent-hold.txt has a line that is not an account id'), { code: 'CONSENT_HOLD_UNREADABLE' });
+  return new Set(lines);
 }
 
 /** 定期清理：删掉注销已满 3 年的同意记录，只从账户注销那一刻起算，与同意、撤回的时间无关。没注销的、没有注销时间的都不动。返回删掉的条数。 */
@@ -100,9 +104,7 @@ export function purgeOldConsents(now = new Date()): number {
   if (!db.prepare('SELECT 1 FROM web_ai_consent LIMIT 1').get()) return 0;
   const held = heldBack();
   if (held.has('*')) return 0;
-  const cutoff = new Date(now);
-  cutoff.setUTCFullYear(cutoff.getUTCFullYear() - CONSENT_KEEP_YEARS);
-  const due = idsClosedBy(cutoff.toISOString()).filter(id => !held.has(id));
+  const due = idsClosedForYears(CONSENT_KEEP_YEARS, now).filter(id => !held.has(id.toLowerCase()));
   if (!due.length) return 0;
   const remove = db.prepare('DELETE FROM web_ai_consent WHERE userId = ?');
   return withTransaction(() => due.reduce((n, id) => n + remove.run(id).changes, 0));

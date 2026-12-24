@@ -503,9 +503,20 @@ export function mapPublicUsersByIds(ids: Iterable<string>): Map<string, PublicUs
   return result;
 }
 
-/** 在这个时刻或更早注销的账户编号。没有注销时间、或时间看不懂的不算。 */
-export function idsClosedBy(iso: string): string[] {
-  return readUsers().filter(u => u.deletedAt && Date.parse(u.deletedAt) <= Date.parse(iso)).map(u => u.id);
+/** 程序写下的注销时间；手工改过、看不懂的（`Date.parse` 会把 "1" 当成 2001 年）一律为 null。 */
+export function closingTime(deletedAt: string | undefined): Date | null {
+  const at = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(deletedAt ?? '') ? new Date(deletedAt!) : null;
+  return at && !Number.isNaN(at.getTime()) && at.toISOString() === deletedAt ? at : null;
+}
+
+/** 注销已满这么多年的账户编号，从注销时间往后数，2 月 29 日注销的到 3 月 1 日才满。没有注销时间、或时间看不懂的不算。 */
+export function idsClosedForYears(years: number, now: Date): string[] {
+  return readUsers().filter(u => {
+    const due = closingTime(u.deletedAt);
+    if (!due) return false;
+    due.setUTCFullYear(due.getUTCFullYear() + years);
+    return due <= now;
+  }).map(u => u.id);
 }
 
 export function findUserByUsername(username: string): User | undefined {
