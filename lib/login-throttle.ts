@@ -8,10 +8,13 @@
  * 顺手也接到 `/api/auth/login` 上：那条此前同样没有任何防爆破，只是返回 Cookie
  * 而不是 Key。只护住新端点、把旧端点晾着，等于攻击者换个 URL 就绕过去了。
  *
+ * **先占一次，再核对**（{@link reserveAttempt}）：核对成功就退回，失败就留作一次失败。查和记在同一个事务里，
+ * 同时到的请求也按次数算。进程中途停了，占着的那次随统计窗口自然过期。
+ *
  * **只记失败**：成功即清零，正常用户永远碰不到这条闸。
  * 手机号密码登录同样走这里；首次验证码自带 5 次作废 + 60 秒冷却 + 单号日配额。
  */
-import { getDb } from './db';
+import { getDb, withTransaction } from './db';
 import { normalizeLoginAccount } from './users';
 import { trustedClientIp } from './client-ip';
 import { ipBucket } from './relay-source';
@@ -71,4 +74,39 @@ export function clearLoginFailures(account: string): void {
  */
 export function clientIp(request: Request): string {
   return trustedClientIp(request);
+}
+
+export interface Attempt {
+  /** 核对成功：退回这一次，并清掉该账号之前的失败记录。 */
+  succeed(): void;
+  /** 核对不对：这一次留下，时间记为现在。 */
+  fail(): void;
+  /** 没有核对成（例如太忙）：只退回这一次。 */
+  release(): void;
+}
+
+/**
+ * 核对口令或验证码**之前**调用，占一次。次数已满返回 null（调用方回 429）。
+ * 拿到之后必须调用三个方法之一；没来得及调用的，按一次失败算到窗口结束。
+ */
+export function reserveAttempt(account: string, ip: string): Attempt | null {
+  const now = Date.now();
+  const last = () => (getDb().prepare('SELECT COALESCE(MAX(rowid), 0) AS id FROM login_attempt').get() as { id: number }).id;
+  const reserved = withTransaction(() => {
+    if (!loginAllowed(account, ip)) return null;
+    getDb().prepare('DELETE FROM login_attempt WHERE failedAt < ?').run(now - WINDOW_MS);
+    const before = last();
+    recordLoginFailure(account, ip);
+    return [before, last()] as const;
+  });
+  if (!reserved) return null;
+  // 行号可能在别处清空后被重新使用，所以连同时间和对象一起比
+  const giveBack = () => getDb().prepare('DELETE FROM login_attempt WHERE rowid > ? AND rowid <= ? AND failedAt BETWEEN ? AND ? AND key IN (?, ?)')
+    .run(...reserved, now, now + 1000, normalizeLoginAccount(account), ipBucket(ip));
+  return {
+    succeed: () => withTransaction(() => { giveBack(); clearLoginFailures(account); }),
+    // 占着的行可能已被同一账号的一次成功清掉，所以重新记
+    fail: () => withTransaction(() => { giveBack(); recordLoginFailure(account, ip); }),
+    release: () => { giveBack(); },
+  };
 }
