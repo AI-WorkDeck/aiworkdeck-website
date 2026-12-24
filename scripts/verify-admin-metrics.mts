@@ -217,6 +217,19 @@ assert.equal(withRequests.todo.find(t => t.kind === 'requests')!.count, 1);
   assert.deepEqual(recentFailures(NOW), [{ name: 'ai', failed: 1, total: 1 }], '测试账号的失败不列');
 }
 
+// ---- 在用的人里还没确认的 ----
+{
+  const file = JSON.parse(fs.readFileSync('data/users.json', 'utf8'));
+  file.find((u: { id: string }) => u.id === 'kept-real').username = 'demo'; // 有人确认过是真实用户：不再问
+  file.find((u: { id: string }) => u.id === 'lawyer1').username = 'qa-one';
+  fs.writeFileSync('data/users.json', JSON.stringify(file));
+  assert.equal((await siteSummary(false, NOW)).unsure, 1);
+  setMark('account', 'lawyer1', false);
+  assert.equal((await siteSummary(false, NOW)).unsure, 0);
+  file.find((u: { id: string }) => u.id === 'lawyer1').username = 'lawyer1';
+  fs.writeFileSync('data/users.json', JSON.stringify(file));
+}
+
 // ---- 插件同步只在国际站有意义 ----
 if (SITE_ID === 'intl') {
   assert.equal(pluginSync()!.late, true, '没有目录文件 = 从未同步');

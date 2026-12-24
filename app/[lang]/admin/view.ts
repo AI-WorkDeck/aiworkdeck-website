@@ -3,7 +3,7 @@ import { isTab, type Tab } from './nav';
 
 /** 概览可以两站一起看；其余页面一次只看一个站。 */
 export type Scope = 'all' | SiteId;
-export interface View { tab: Tab; scope: Scope; feedbackId?: number }
+export interface View { tab: Tab; scope: Scope; feedbackId?: number; toCheck?: boolean }
 
 /** 旧链接照常可用：?adminSite=bqt、?adminSite=circle&circleSite=intl、?tab=feedback&fb=12。 */
 export function readView(params: URLSearchParams): View {
@@ -17,6 +17,7 @@ export function readView(params: URLSearchParams): View {
     return {
         tab: isTab(tab) ? tab : 'overview',
         scope: isSite(site) ? site : 'all',
+        toCheck: params.get('show') === 'check',
         feedbackId: fb && /^\d+$/.test(fb) ? Number(fb) : undefined,
     };
 }

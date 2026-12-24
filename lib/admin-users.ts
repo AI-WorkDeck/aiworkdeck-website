@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /** 后台「用户」页：账号列表带真实使用情况。手机号与邮箱只给打码的，点开某一个时再单独取。 */
-import { accountMarks, allAccounts, installMarks, type AutoReason } from './account-marks';
+import { accountMarks, allAccounts, installMarks, suggestedAccounts, type AutoReason, type Suggestion } from './account-marks';
 import { addDays, beijingDay, beijingMidnight, isWork } from './admin-metrics';
 import { costRows, readWork } from './admin-summary';
 import { getDb } from './db';
@@ -21,7 +21,7 @@ export interface AdminUser {
   costCents: number;
   internal: boolean; auto: AutoReason | null;
   /** 看起来像我们自己的账号，等人确认 */
-  suggested: 'name' | 'sharedDevice' | null;
+  suggested: Suggestion | null;
 }
 
 export function maskEmail(email: string): string {
@@ -31,8 +31,6 @@ export function maskEmail(email: string): string {
 export function maskPhone(phone: string): string {
   return phone ? `${phone.slice(0, 3)}****${phone.slice(-4)}` : '';
 }
-
-const TEST_NAME = /(^|[^a-z])(qa|test|demo|probe|smoke|e2e)([^a-z]|$)|测试|审核|演示/i;
 
 export function listAdminUsers(nowMs = Date.now()): { currency: string; days: number; users: AdminUser[] } {
   const all = allAccounts();
@@ -49,10 +47,7 @@ export function listAdminUsers(nowMs = Date.now()): { currency: string; days: nu
   }
   const cost = new Map<string, number>();
   for (const r of costRows(beijingMidnight(from))) cost.set(r.userId, (cost.get(r.userId) ?? 0) + r.cents);
-  // 同一台电脑登录过三个以上账号，多半是我们自己的测试机
-  const shared = new Set((getDb().prepare(`SELECT DISTINCT userId FROM api_keys WHERE label IN (
-    SELECT label FROM api_keys WHERE label LIKE '% (Mac)' OR label LIKE '% (Windows)' GROUP BY label HAVING COUNT(DISTINCT userId) >= 3)`)
-    .all() as { userId: string }[]).map(r => r.userId));
+  const suggested = suggestedAccounts(all, marks);
 
   return {
     currency: siteConfig.currency,
@@ -65,9 +60,7 @@ export function listAdminUsers(nowMs = Date.now()): { currency: string; days: nu
         registeredAt: u.createdAt, lastLoginAt: u.lastLoginAt ?? null,
         lastWorkDay: last.get(u.id) ?? null, activeDays: days.get(u.id)?.size ?? 0, costCents: cost.get(u.id) ?? 0,
         internal: mark.internal, auto: mark.auto,
-        suggested: mark.internal || mark.decided ? null
-          : TEST_NAME.test(u.username) || TEST_NAME.test(u.displayName) ? 'name'
-            : shared.has(u.id) ? 'sharedDevice' : null,
+        suggested: suggested.get(u.id) ?? null,
       };
     }),
   };

@@ -69,6 +69,11 @@ export function weekly(work: Work[], today: string): WeekPoint[] {
   });
 }
 
+/** 最近一周在用的人。 */
+export function activeThisWeek(work: Work[], today: string): Set<string> {
+  return new Set(work.filter(w => isWork(w.use) && w.day >= addDays(today, -7) && w.day < today).map(w => w.who));
+}
+
 /**
  * 注册 → 7 天内第一次用起来 → 第二周还回来。
  * 第二周 = 第一次用起来之后的第 8 到 14 天。没到期的人单独计数，不当作流失。
@@ -144,6 +149,8 @@ export interface SiteSummary {
   includeMarked: boolean;
   marked: { accounts: number; installs: number };
   weeks: WeekPoint[];
+  /** 本周在用的人里，像是我们自己但还没有人确认的。 */
+  unsure: number;
   funnel: { now: Funnel; before: Funnel };
   uses: UseCount[];
   money: Money;

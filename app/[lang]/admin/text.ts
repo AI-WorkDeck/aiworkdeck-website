@@ -25,6 +25,8 @@ export const T = {
     same: '和前一周一样',
     range: (from: string, to: string) => `${from} 至 ${to}`,
     computed: (at: string) => `${at} 计算`,
+    unsure: (n: number) => `其中 ${n} 个待确认`,
+    unsureOf: (site: string, n: number) => `其中${site} ${n} 个待确认`,
     trend: '近 12 周',
     trendTable: '用表格看',
     trendHide: '收起表格',

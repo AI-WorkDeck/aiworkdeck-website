@@ -24,9 +24,10 @@ const day = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`
 const clock = (iso: string) => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 const percent = (a: number, b: number) => `${Math.round((a / b) * 100)}%`;
 
+type Open = (tab: Tab, scope?: Scope, toCheck?: boolean) => void;
 type Loaded = Partial<Record<SiteId, SiteSummary>>;
 
-export function Overview({ scope, clients, open }: { scope: Scope; clients: Record<SiteId, SiteClient>; open: (tab: Tab, scope?: Scope) => void }) {
+export function Overview({ scope, clients, open }: { scope: Scope; clients: Record<SiteId, SiteClient>; open: Open }) {
     const [marked, setMarked] = useState(false);
     const [data, setData] = useState<Loaded | null>(null);
     const [failed, setFailed] = useState<SiteId[]>([]);
@@ -73,7 +74,7 @@ export function Overview({ scope, clients, open }: { scope: Scope; clients: Reco
             {notices.length > 0 && <div className="flex flex-col gap-3">{notices}</div>}
             {sum ? (
                 <div className="grid gap-x-14 gap-y-12 xl:grid-cols-[minmax(0,1fr)_17rem]">
-                    <NorthStar weeks={sum.weeks} sites={sites} note={note!} />
+                    <NorthStar weeks={sum.weeks} sites={sites} note={note!} open={open} />
                     <TodoList sites={sites} open={open} showSite={scope === 'all'} />
                 </div>
             ) : <Notice>{T.daysApart}</Notice>}
@@ -122,13 +123,14 @@ function Heading({ children, aside }: { children: ReactNode; aside?: string }) {
     );
 }
 
-function NorthStar({ weeks, sites, note }: { weeks: SiteSummary['weeks']; sites: SiteSummary[]; note: string }) {
+function NorthStar({ weeks, sites, note, open }: { weeks: SiteSummary['weeks']; sites: SiteSummary[]; note: string; open: Open }) {
     const [table, setTable] = useState(false);
     const now = weeks[weeks.length - 1];
     const delta = now.people - weeks[weeks.length - 2].people;
     const bySite = (i: number, key: 'people' | 'regular') => sites.length > 1
         ? T.split(sites.map(s => `${T.scopes[s.site]} ${s.weeks[i][key]}`)) : '';
     const last = weeks.length - 1;
+    const unsure = sites.filter(s => s.unsure > 0);
     return (
         <section>
             <div className="flex flex-wrap items-end gap-x-16 gap-y-8">
@@ -145,7 +147,16 @@ function NorthStar({ weeks, sites, note }: { weeks: SiteSummary['weeks']; sites:
                     <p className="mt-1 min-h-5 text-sm tabular-nums text-neutral-gray-medium">{bySite(last, 'regular')}</p>
                 </div>
             </div>
-            <div className="mt-10">
+            {unsure.length > 0 && (
+                <p className="mt-2 flex flex-wrap gap-x-5">
+                    {unsure.map(s => (
+                        <button key={s.site} type="button" onClick={() => open('users', s.site, true)} className="min-h-11 text-sm text-king-forest underline-offset-4 hover:underline">
+                            {unsure.length > 1 ? T.unsureOf(T.scopes[s.site], s.unsure) : T.unsure(s.unsure)}
+                        </button>
+                    ))}
+                </p>
+            )}
+            <div className="mt-8">
                 <TrendLine
                     title={`${T.northStar}，${T.trend}`}
                     points={weeks.map((w, i) => ({
@@ -173,7 +184,7 @@ function NorthStar({ weeks, sites, note }: { weeks: SiteSummary['weeks']; sites:
     );
 }
 
-function TodoList({ sites, open, showSite }: { sites: SiteSummary[]; open: (tab: Tab, scope?: Scope) => void; showSite: boolean }) {
+function TodoList({ sites, open, showSite }: { sites: SiteSummary[]; open: Open; showSite: boolean }) {
     const items = todoList(sites);
     const noFeedback = sites.filter(s => s.feedback === null).map(s => T.sites[s.site]);
     return (

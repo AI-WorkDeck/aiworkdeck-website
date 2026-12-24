@@ -17,11 +17,11 @@ type Show = 'real' | 'internal' | 'check' | 'all';
 const PAGE = 50;
 const U = T.users;
 
-export function UsersSection() {
+export function UsersSection({ toCheck = false }: { toCheck?: boolean }) {
     const { fetch } = useAdminSite();
     const { data, error, reload } = useAdminData<{ currency: string; days: number; users: AdminUser[] }>('/api/admin/users');
     const [query, setQuery] = useState('');
-    const [show, setShow] = useState<Show>('real');
+    const [show, setShow] = useState<Show>(toCheck ? 'check' : 'real');
     const [sort, setSort] = useState<{ key: SortKey; down: boolean }>({ key: 'lastWorkDay', down: true });
     const [limit, setLimit] = useState(PAGE);
     const [contacts, setContacts] = useState<Record<string, { email: string; phone: string }>>({});

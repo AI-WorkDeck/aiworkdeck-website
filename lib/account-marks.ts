@@ -50,6 +50,25 @@ export function accountMarks(users: User[] = allAccounts()): Map<string, Mark> {
   }));
 }
 
+export type Suggestion = 'name' | 'sharedDevice';
+const TEST_NAME = /(^|[^a-z])(qa|test|demo|probe|smoke|e2e)([^a-z]|$)|测试|审核|演示/i;
+
+/** 看起来像我们自己的账号，还没有人确认。确认之前照样算真实用户。 */
+export function suggestedAccounts(users: User[], marks: Map<string, Mark>): Map<string, Suggestion> {
+  // 同一台电脑登录过三个以上账号，多半是我们自己的测试机
+  const shared = new Set((getDb().prepare(`SELECT DISTINCT userId FROM api_keys WHERE label IN (
+    SELECT label FROM api_keys WHERE label LIKE '% (Mac)' OR label LIKE '% (Windows)' GROUP BY label HAVING COUNT(DISTINCT userId) >= 3)`)
+    .all() as { userId: string }[]).map(r => r.userId));
+  const out = new Map<string, Suggestion>();
+  for (const u of users) {
+    const mark = marks.get(u.id);
+    if (u.deletedAt || !mark || mark.internal || mark.decided) continue;
+    if (TEST_NAME.test(u.username) || TEST_NAME.test(u.displayName)) out.set(u.id, 'name');
+    else if (shared.has(u.id)) out.set(u.id, 'sharedDevice');
+  }
+  return out;
+}
+
 export function installMarks(): Map<string, Mark> {
   const manual = manualMarks('install');
   const rows = getDb().prepare("SELECT installId AS id, MAX(CASE WHEN appVersion = 'dev' THEN 1 ELSE 0 END) AS dev FROM telemetry_rollup GROUP BY installId")

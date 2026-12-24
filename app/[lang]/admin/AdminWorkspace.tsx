@@ -76,13 +76,14 @@ export function AdminWorkspace({ initial, copy, lang }: { initial: View; copy: D
         return () => window.removeEventListener('popstate', back);
     }, []);
 
-    function go(tab: Tab, scope: Scope = view.scope) {
+    function go(tab: Tab, scope: Scope = view.scope, toCheck = false) {
         const url = new URL(window.location.href);
         url.search = '';
         if (tab !== 'overview') url.searchParams.set('tab', tab);
         if (scope !== 'all') url.searchParams.set('adminSite', scope);
+        if (toCheck) url.searchParams.set('show', 'check');
         window.history.pushState(null, '', url);
-        setView({ tab, scope });
+        setView({ tab, scope, toCheck });
         setMenuOpen(false);
         window.scrollTo({ top: 0 });
     }
@@ -180,7 +181,7 @@ export function AdminWorkspace({ initial, copy, lang }: { initial: View; copy: D
                     <Overview scope={view.scope} clients={clients} open={go} />
                 ) : (
                     <AdminSite.Provider key={`${tab}:${site}`} value={clients[site]}>
-                        <div className="flex flex-col gap-6"><Page tab={tab} feedbackId={view.feedbackId} /></div>
+                        <div className="flex flex-col gap-6"><Page tab={tab} feedbackId={view.feedbackId} toCheck={view.toCheck} /></div>
                     </AdminSite.Provider>
                 )}
             </div>
@@ -192,10 +193,10 @@ function Titled({ title, description, children }: { title: string; description?:
     return <><SectionHeader title={title} description={description} />{children}</>;
 }
 
-function Page({ tab, feedbackId }: { tab: Tab; feedbackId?: number }) {
+function Page({ tab, feedbackId, toCheck }: { tab: Tab; feedbackId?: number; toCheck?: boolean }) {
     const { needLogin } = useAdminSite();
     switch (tab) {
-        case 'users': return <UsersSection />;
+        case 'users': return <UsersSection toCheck={toCheck} />;
         case 'telemetry': return <TelemetryDashboard />;
         case 'installs': return <InstallsSection />;
         case 'growth': return <Titled title="法律人格测试" description="「测测你是哪种法律人」的参与、类型分布与来源，按北京时间。"><QuizGrowth /></Titled>;
