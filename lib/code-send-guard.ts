@@ -25,6 +25,7 @@ import { getDb } from './db';
 import type { Locale } from '@/i18n-config';
 import { siteConfig } from './site-config';
 import { pickLangText } from './api-locale';
+import { WINDOW_MS as LOGIN_WINDOW_MS } from './login-throttle';
 import { ipBucket, relayedSince, relaySendCap, type CodeSource } from './relay-source';
 
 /** 单 IP 在短窗口内最多发几条。正常用户改个号重试也就两三条。 */
@@ -138,13 +139,14 @@ export function assertCodeSendAllowed(
 const CHALLENGE_MS = 10 * 60 * 1000;
 
 /**
- * 删掉到期的发码记录、图形验证和用过的签名，里面有网络地址。站点进程每分钟调用（instrumentation.ts）：
- * 原来只在下一次发码时顺带删，没人再发就一直留着。
+ * 删掉到期的发码记录、登录失败记录、图形验证和用过的签名，里面有网络地址。站点进程每分钟调用（instrumentation.ts）：
+ * 原来只在下一次发码或输错时顺带删，没人触发就一直留着。
  */
 export function purgeCodeSendRecords(now: number = Date.now()): number {
   const db = getDb();
   return db.prepare('DELETE FROM sms_send_log WHERE sentAt <= ?').run(now - DAY_MS).changes
     + db.prepare('DELETE FROM mail_send_log WHERE sentAt <= ?').run(now - DAY_MS).changes
+    + db.prepare('DELETE FROM login_attempt WHERE failedAt <= ?').run(now - LOGIN_WINDOW_MS).changes
     + db.prepare('DELETE FROM captcha_challenge WHERE createdAt <= ?').run(now - CHALLENGE_MS).changes
     + db.prepare('DELETE FROM relay_signature WHERE expiresAt <= ?').run(now).changes;
 }

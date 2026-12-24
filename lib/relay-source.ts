@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
- * 云端替用户要验证码时，从签过名的请求头里取用户的真实地址（格式见 doc/relay-client-ip.md，云端照它写）。
+ * 云端替用户要验证码、登录、重设密码时，从签过名的请求头里取用户的真实地址（格式见 doc/relay-client-ip.md，云端照它写）。
  *
  * 来源在 AWD_RELAY_SOURCE_IPS 里、并且签名通过，才信；否则当作没有这两个头，照旧按来源地址限次，响应里不说明。
  * 两个环境变量缺一个就是关闭。
@@ -16,7 +16,7 @@ export const RELAY_SIG_HEADER = 'X-AWD-Relay-Sig';
 export const RELAY_SIG_WINDOW_MS = 60_000;
 const MIN_SECRET_LENGTH = 32;
 
-/** 一次发码请求来自谁。relayed：地址由云端代报并已核对，另受云端的总上限约束。 */
+/** 一次请求来自谁，用于限次。relayed：地址由云端代报并已核对；发码另受云端的总上限约束。 */
 export interface CodeSource { ip: string; relayed: boolean }
 
 /** IPv6 的 16 个字节里取前几段；写法不同（压缩、大小写、尾部写成 IPv4）的同一地址得到同一结果。 */
@@ -61,7 +61,7 @@ function firstUse(signature: string, now: number): boolean {
   });
 }
 
-/** account：请求体里 phone 或 email 的原值。每个请求只调用一次，签名用过就作废。 */
+/** account：请求体里那个账号字段的原值，取哪个见 doc/relay-client-ip.md。每个请求只调用一次，签名用过就作废。 */
 export function codeSource(request: Request, account: unknown, now = Date.now()): CodeSource {
   const source: CodeSource = { ip: trustedClientIp(request), relayed: false };
   const secret = process.env.AWD_RELAY_SECRET ?? '';

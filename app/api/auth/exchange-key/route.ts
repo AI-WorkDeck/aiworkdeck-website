@@ -5,8 +5,9 @@ import { findUserById, type User } from '@/lib/users';
 import { findUserByAccount, verifyPassword } from '@/lib/users';
 import { countActiveKeys, issueLoginKey } from '@/lib/api-keys';
 import { gateForUser, SUPPORT_EMAIL } from '@/lib/phone-policy';
-import { loginAllowed, recordLoginFailure, clearLoginFailures, clientIp } from '@/lib/login-throttle';
+import { loginAllowed, recordLoginFailure, clearLoginFailures } from '@/lib/login-throttle';
 import { bindCircleFirm } from '@/lib/circle-firms';
+import { codeSource } from '@/lib/relay-source';
 import { auditLoginKey, auditWebsiteLoginFailure } from '@/lib/firm-audit-account';
 
 /** Password login issues the existing account key. First-contact OTP only grants a setup ticket. */
@@ -39,7 +40,8 @@ export async function POST(request: NextRequest) {
   } else if (account && password && password.length <= 72) {
     // 匿名端点 + 验对就发 Key = 无限次数的口令试探口，必须计次。
     // 手机号那条不走这里：验证码自带 5 次作废 + 冷却 + 日配额。
-    const ip = clientIp(request);
+    // 云端替手机与 Office 用户转交时，按用户的真实地址计，不让一个人输错连累所有人
+    const { ip } = codeSource(request, phone || email || account);
     if (!loginAllowed(account, ip)) {
       return NextResponse.json({ error: 'too_many_attempts' }, { status: 429 });
     }

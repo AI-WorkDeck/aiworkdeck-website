@@ -14,6 +14,7 @@
 import { getDb } from './db';
 import { normalizeLoginAccount } from './users';
 import { trustedClientIp } from './client-ip';
+import { ipBucket } from './relay-source';
 
 /** 同一账号在窗口内允许的失败次数。 */
 export const MAX_ACCOUNT_FAILURES = 10;
@@ -35,7 +36,8 @@ function countFailures(scope: ThrottleScope, key: string, now: number): number {
  * 尝试之前调用。已被锁定则返回 false（调用方回 429，**不要**顺带透露账号是否存在）。
  * 账号为空串时只查 IP——不能让空账号把所有请求都算到同一个桶里。
  */
-export function loginAllowed(account: string, ip: string): boolean {
+export function loginAllowed(account: string, address: string): boolean {
+  const ip = ipBucket(address); // IPv6 按 /64 计，换尾号不算新来源
   const now = Date.now();
   const acc = normalizeLoginAccount(account);
   if (acc && countFailures('account', acc, now) >= MAX_ACCOUNT_FAILURES) return false;
@@ -44,7 +46,8 @@ export function loginAllowed(account: string, ip: string): boolean {
 }
 
 /** 口令错时调用。 */
-export function recordLoginFailure(account: string, ip: string): void {
+export function recordLoginFailure(account: string, address: string): void {
+  const ip = ipBucket(address);
   const now = Date.now();
   const db = getDb();
   const acc = normalizeLoginAccount(account);

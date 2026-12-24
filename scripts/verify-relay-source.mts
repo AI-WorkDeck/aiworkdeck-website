@@ -33,11 +33,13 @@ const warnings: string[] = [];
 console.warn = (...a: unknown[]) => { warnings.push(a.join(' ')); };
 
 const SEND = phoneSite ? '/api/auth/sms-login/send-code' : '/api/auth/mail-login/send-code';
-const RESET = '/api/auth/password/reset/send-code', CHALLENGE = '/api/auth/captcha-challenge';
+const RESET = '/api/auth/password/reset/send-code', CHALLENGE = '/api/auth/captcha-challenge', EXCHANGE = '/api/auth/exchange-key', RESET_DONE = '/api/auth/password/reset';
 type Handler = (r: InstanceType<typeof NextRequest>) => Promise<Response>;
 const routes: Record<string, Handler> = {
     [SEND]: (phoneSite ? await import('@/app/api/auth/sms-login/send-code/route') : await import('@/app/api/auth/mail-login/send-code/route')).POST as Handler,
     [RESET]: (await import('@/app/api/auth/password/reset/send-code/route')).POST as Handler,
+    [EXCHANGE]: (await import('@/app/api/auth/exchange-key/route')).POST as Handler,
+    [RESET_DONE]: (await import('@/app/api/auth/password/reset/route')).POST as Handler,
     [CHALLENGE]: (await import('@/app/api/auth/captcha-challenge/route')).POST as Handler,
 };
 let n = 0;
@@ -55,13 +57,13 @@ async function call(p: string, account: string, headers: Record<string, string>,
 const TABLE = phoneSite ? 'sms_send_log' : 'mail_send_log';
 const last = () => db.prepare(`SELECT ip, relayed FROM ${TABLE} ORDER BY rowid DESC LIMIT 1`).get();
 const total = () => (db.prepare(`SELECT COUNT(*) AS n FROM ${TABLE}`).get() as { n: number }).n;
-const clear = () => { db.exec('DELETE FROM sms_send_log; DELETE FROM mail_send_log; DELETE FROM captcha_challenge; DELETE FROM relay_signature'); delivered = 0; warnings.length = 0; };
+const clear = () => { db.exec('DELETE FROM sms_send_log; DELETE FROM mail_send_log; DELETE FROM captcha_challenge; DELETE FROM relay_signature; DELETE FROM login_attempt; DELETE FROM sms_code; DELETE FROM mail_code'); delivered = 0; warnings.length = 0; };
 
 // ---- The published examples ----
 const doc = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'doc', 'relay-client-ip.md'), 'utf8');
 const secretInDoc = /密钥 `([^`]+)`/.exec(doc)![1];
 const examples = [...doc.matchAll(/时间戳 {2}(\d+)\n地址 {4}(\S+)\n路径 {4}(\S+)\n账号 {4}'([^']*)'[^\n]*\nX-AWD-Relay-Sig: v1:(\d+):([0-9a-f]+)/g)];
-assert.equal(examples.length, 2);
+assert.equal(examples.length, 3);
 for (const [, ts, ip, p, account, ts2, sig] of examples) {
     assert.equal(ts, ts2);
     assert.equal(relaySignature(secretInDoc, ts, ip, p, account), sig);
@@ -217,22 +219,96 @@ db.prepare('UPDATE captcha_challenge SET answerHash = ? WHERE id = ?').run(crypt
 assert.equal(consumeChallenge(`local:${other.data.id}:ABC234`, { account: a, purpose: 'login' }, CLOUD), false);
 ok('password reset and the picture check use the same address');
 
+// ---- Signing in and resetting a password ----
+const { createUser } = await import('@/lib/users');
+const { MAX_IP_FAILURES, MAX_ACCOUNT_FAILURES } = await import('@/lib/login-throttle');
+const PASSWORD = 'Synthetic password';
+for (const name of ['relay-anna', 'relay-ben']) assert.ok((await createUser({ username: name, email: `${name}@example.invalid`, password: PASSWORD, displayName: name })).user);
+// The mainland site wants a phone number on every account.
+fs.writeFileSync('data/users.json', JSON.stringify(JSON.parse(fs.readFileSync('data/users.json', 'utf8')).map((u: object, i: number) => ({ ...u, phone: `1370000000${i}` }))));
+/** exchange-key with a password; the body has only `account`, as the backend sends it. */
+async function signIn(account: string, password: string, ip: string | null, { from = CLOUD, headers = undefined as Record<string, string> | undefined } = {}) {
+    const res = await routes[EXCHANGE](new NextRequest(`http://localhost${EXCHANGE}`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': from,
+        ...(headers ?? (ip ? sign(ip, account, { path: EXCHANGE }) : {})) }, body: JSON.stringify({ account, password, deviceName: 'Office Add-in', bridge: true }) }));
+    return { status: res.status, data: await res.json() };
+}
+const failedKeys = () => (db.prepare("SELECT DISTINCT key FROM login_attempt WHERE scope='ip' ORDER BY key").all() as { key: string }[]).map(r => r.key);
+clear();
+for (let i = 0; i < MAX_IP_FAILURES; i++) assert.equal((await signIn(`nobody-${i}`, 'wrong password', '203.0.113.66')).status, 401);
+assert.deepEqual(failedKeys(), ['203.0.113.66']);
+const locked = await signIn('relay-anna', PASSWORD, '203.0.113.66');
+assert.deepEqual([locked.status, locked.data.error], [429, 'too_many_attempts']);
+assert.equal((await signIn('relay-anna', PASSWORD, null, { from: '203.0.113.66' })).status, 429, 'the same person directly on the website shares the count');
+const fine = await signIn('relay-ben', PASSWORD, '203.0.113.67');
+assert.equal(fine.status, 200); assert.ok(fine.data.key);
+ok('30 wrong passwords lock that user only, everybody else behind the backend signs in');
+
+clear();
+for (let i = 0; i < MAX_ACCOUNT_FAILURES; i++) assert.equal((await signIn('relay-anna', 'wrong password', `203.0.113.${i + 1}`)).status, 401);
+assert.equal((await signIn('relay-anna', PASSWORD, '203.0.113.200')).status, 429, 'ten failures for one account, from whatever addresses');
+assert.equal((await signIn('relay-ben', PASSWORD, '203.0.113.1')).status, 200);
+ok('the limit of one account is unchanged');
+
+clear();
+const wrongAnswer = await signIn('nobody', 'wrong password', null);
+for (const bad of [{ 'X-AWD-Relay-Client-IP': '203.0.113.9' }, sign('203.0.113.9', 'nobody', { path: EXCHANGE, secret: 'wrong'.repeat(9) }), sign('203.0.113.9', 'somebody-else', { path: EXCHANGE }), sign('203.0.113.9', 'nobody', { path: RESET_DONE }),
+    sign('203.0.113.9', 'nobody', { path: EXCHANGE, ts: String(Date.now() - 61_000) }), sign('203.0.113', 'nobody', { path: EXCHANGE })]) {
+    db.exec('DELETE FROM login_attempt');
+    assert.deepEqual(await signIn('nobody', 'wrong password', null, { headers: bad }), wrongAnswer);
+    assert.deepEqual(failedKeys(), [CLOUD]);
+}
+db.exec('DELETE FROM login_attempt');
+const once = sign('203.0.113.9', 'nobody', { path: EXCHANGE });
+await signIn('nobody', 'wrong password', null, { headers: once }); assert.deepEqual(failedKeys(), ['203.0.113.9']);
+await signIn('nobody', 'wrong password', null, { headers: once }); assert.deepEqual(failedKeys(), [CLOUD, '203.0.113.9'].sort());
+db.exec('DELETE FROM login_attempt');
+await signIn('nobody', 'wrong password', '203.0.113.9', { from: '198.51.100.8' }); assert.deepEqual(failedKeys(), ['198.51.100.8']);
+ok('bad, old, reused or foreign signatures: counted under the source, same answer');
+
+clear();
+for (let i = 0; i < MAX_IP_FAILURES; i++) await signIn(`nobody-${i}`, 'wrong password', `2001:db8:9:9::${i + 1}`);
+assert.equal((await signIn('relay-ben', PASSWORD, '2001:db8:9:9:ffff::1')).status, 429);
+assert.equal((await signIn('relay-ben', PASSWORD, '2001:db8:9:a::1')).status, 200);
+ok('IPv6 by /64 here too');
+
+// A wrong code is not counted by address, with or without the headers; it cannot lock anybody else.
+clear();
+for (let i = 0; i < MAX_IP_FAILURES + 1; i++) { const c = contact(); assert.equal((await call(EXCHANGE, c, sign('203.0.113.70', c, { path: EXCHANGE }), { more: { code: '000000' } })).status, 401); }
+assert.deepEqual(failedKeys(), []);
+assert.equal((await signIn('relay-ben', PASSWORD, '203.0.113.70')).status, 200);
+ok('wrong codes at sign-in lock nobody');
+
+clear();
+for (let i = 0; i < MAX_IP_FAILURES; i++) { const c = contact(); assert.equal((await call(RESET_DONE, c, sign('203.0.113.80', c, { path: RESET_DONE }), { more: { code: '000000', password: 'New synthetic password' } })).status, 401); }
+assert.deepEqual(failedKeys(), ['203.0.113.80']);
+a = contact();
+assert.equal((await call(RESET_DONE, a, sign('203.0.113.80', a, { path: RESET_DONE }), { more: { code: '000000', password: 'New synthetic password' } })).status, 429);
+a = contact();
+assert.equal((await call(RESET_DONE, a, sign('203.0.113.81', a, { path: RESET_DONE }), { more: { code: '000000', password: 'New synthetic password' } })).status, 401);
+ok('resetting a password counts each user as well');
+
 // ---- Where the address goes, and how long it stays ----
 clear();
 const USER = '203.0.113.123';
 a = contact();
 await call(CHALLENGE, a, sign(USER, a, { path: CHALLENGE }), { more: { purpose: 'login' } });
 await call(SEND, a, sign(USER, a));
+await signIn('nobody', 'wrong password', USER);
+await signIn('relay-ben', PASSWORD, USER);
 const holding = () => (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[]).map(t => t.name)
     .filter(t => JSON.stringify(db.prepare(`SELECT * FROM ${t}`).all()).includes(USER)).sort();
-assert.deepEqual(holding(), ['captcha_challenge', TABLE].sort(), 'nowhere else in the database');
+assert.deepEqual(holding(), ['captcha_challenge', 'login_attempt', TABLE].sort(), 'nowhere else in the database');
 for (const f of fs.readdirSync('data')) if (!f.startsWith('awd.db')) assert.ok(!fs.readFileSync(`data/${f}`, 'utf8').includes(USER), f);
 assert.ok(!warnings.join().includes(USER));
+const { auditClientIp } = await import('@/lib/firm-audit');
+assert.equal(auditClientIp(new Request('http://localhost/', { headers: { 'x-real-ip': CLOUD, ...sign(USER, 'x') } })), CLOUD, 'the audit of a law firm gets the source as before');
 const start = Date.now();
 purgeCodeSendRecords(start + 60_000);
-assert.equal(holding().length, 2);
+assert.equal(holding().length, 3);
 purgeCodeSendRecords(start + 10 * 60_000 + 1000);
-assert.deepEqual(holding(), [TABLE], 'the picture check goes after ten minutes');
+assert.deepEqual(holding(), ['login_attempt', TABLE].sort(), 'the picture check goes after ten minutes');
+purgeCodeSendRecords(start + 15 * 60_000 + 5000);
+assert.deepEqual(holding(), [TABLE], 'failed sign-ins after fifteen');
 purgeCodeSendRecords(start + DAY_MS - 5000);
 assert.deepEqual(holding(), [TABLE]);
 purgeCodeSendRecords(start + DAY_MS + 1000);

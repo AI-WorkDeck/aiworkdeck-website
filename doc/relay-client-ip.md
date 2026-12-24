@@ -3,12 +3,13 @@
 
 # 云端转发时带上用户的真实地址
 
-云端替用户向官网要验证码时，官网看到的是云端的地址。带上下面两个请求头，官网就按用户的真实地址限次。
+云端替用户向官网要验证码、登录、重设密码时，官网看到的是云端的地址，所有用户合在一起计次。带上下面两个请求头，官网就按用户的真实地址计：
+要验证码的次数、输错密码的次数、重设密码时填错的次数。同一账号、号码或邮箱的限次不变。
 实现在 `lib/relay-source.ts`，测试在 `scripts/verify-relay-source.mts`。环境变量见 DEPLOY.md「云端转发的用户地址」。
 
 ## 哪些请求要带
 
-四个接口都要带，缺一个都不行：图形验证要求发图和核对来自同一个地址。
+六个接口都要带：
 
 | 路径（POST） | 账号取自请求体的 |
 |---|---|
@@ -16,6 +17,14 @@
 | `/api/auth/mail-login/send-code` | `email` |
 | `/api/auth/password/reset/send-code` | `phone`；没有或为空时取 `email` |
 | `/api/auth/captcha-challenge` | `phone`；没有或为空时取 `email` |
+| `/api/auth/exchange-key` | `phone`；没有或为空时取 `email`；再没有取 `account` |
+| `/api/auth/password/reset` | `phone`；没有或为空时取 `email` |
+
+- 图形验证和发码要一起带：官网要求发图和核对来自同一个地址，只带一个会通不过。
+- `exchange-key` 用密码登录时账号是 `account`，用验证码登录时是 `phone` 或 `email`。验证码登录官网目前不按地址计错误次数（每个验证码错 5 次作废），
+  带了不会用到，云端不必区分，一律带上。
+- 密码、验证码不参与签名。
+- `/api/auth/password/setup` 不按地址计次，不用带。
 
 ## 请求头
 
@@ -56,7 +65,7 @@ awd-relay-v1
 
 ## 样例
 
-密钥 `example-secret-for-documentation-only-0001`，两组都用它：
+密钥 `example-secret-for-documentation-only-0001`，三组都用它：
 
 ```
 时间戳  1798761600000
@@ -72,6 +81,14 @@ X-AWD-Relay-Sig: v1:1798761600000:53995806f135b3ba5423b202f17da0061bfe2b6b9b3572
 路径    /api/auth/mail-login/send-code
 账号    ' User+Tag@Example.com'（引号不算）
 X-AWD-Relay-Sig: v1:1798761600000:f694f43c4a384d7b5bba36b9271d5e234ca02bb03d7acad15c8ef06549027a77
+```
+
+```
+时间戳  1798761600000
+地址    203.0.113.9
+路径    /api/auth/exchange-key
+账号    'zhang-san'（引号不算）
+X-AWD-Relay-Sig: v1:1798761600000:bc2dbb69a114e9f9dbba64259235a262ea3b65c1a3fbc0a63e85888da9ad22e8
 ```
 
 第二组的账号开头有一个空格，用来核对没有改写原值。

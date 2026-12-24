@@ -17,7 +17,7 @@ export async function register() {
         setInterval(() => {
             finishKeyReplacements().catch(() => {});
             try { purgeSignInChanges(); } catch { /* next minute */ }
-            // 发码记录里的网络地址满 24 小时就删，不等下一次发码
+            // 发码记录满 24 小时、登录失败记录满 15 分钟就删（里面有网络地址），不等下一次触发
             try { purgeCodeSendRecords(); } catch (e) { console.error('[code-send-guard] clean-up skipped:', (e as { code?: string })?.code ?? 'error'); }
         }, 60_000).unref();
     }
