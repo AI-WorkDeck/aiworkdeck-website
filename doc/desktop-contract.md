@@ -247,7 +247,7 @@ trialStartedAt, trialEndsAt, region, serverTime`（字段集由 `scripts/verify-
 | 字段 | 说明 |
 |---|---|
 | id | 随机 UUID（小写），每次回答生成一次；重发用同一个 |
-| answer | `yes` 同意；`no` 撤回，或被问到时没有同意 |
+| answer | `yes` 同意；`no` 撤回。从来没有同意过、被问到时选「不」的，桌面端不发：没有可证明的同意，注销告知里也只写了同意与撤回 |
 | answeredAt | 用户作出回答的时间，UTC，固定写到毫秒（`2026-12-28T01:02:03.004Z`）。重发、补记都填原来的时间 |
 | noticeVersion | 当时那版告知，`YYYY-MM-DD` |
 | kind | `live` 第一次发送；`retry` 之前发过、没有收到回复，重发；`backfill` 升级前只存在本机的记录，升级后补记（重发也不变） |

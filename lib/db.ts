@@ -2084,7 +2084,7 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       CREATE TABLE web_ai_consent_history (
         id            TEXT PRIMARY KEY,                                     -- random per record, only to recognise a repeated send; never referred to elsewhere
         userId        TEXT NOT NULL,
-        answer        TEXT NOT NULL CHECK (answer IN ('yes', 'no')),        -- no: withdrawn, or not agreed when asked
+        answer        TEXT NOT NULL CHECK (answer IN ('yes', 'no')),        -- no: withdrawn
         answeredAt    TEXT NOT NULL,
         receivedAt    TEXT NOT NULL,
         noticeVersion TEXT NOT NULL,
