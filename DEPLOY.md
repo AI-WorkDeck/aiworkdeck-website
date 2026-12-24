@@ -374,7 +374,7 @@ AWD_MAIL_FROM="AI WorkDeck <no-reply@send.workdeck.ai>"
 
 ### 7.2a 大陆站发信（阿里云邮件推送）
 
-大陆站的所有邮件（重置密码与旧邮箱绑定的验证码、评论与审核通知、徽章、下载链接、「提交需求」提醒、余额与到期告警）
+大陆站的所有邮件（绑定原邮箱的验证码、评论与审核通知、徽章、下载链接、「提交需求」提醒、余额与到期告警）
 都走阿里云邮件推送，**不走 Resend**。通道只由站点决定（`lib/mail-transport.ts`），不看哪一套设置在：
 大陆站就算还留着 `AWD_MAIL_RESEND_KEY`，也不会用它。服务器固定是 `smtpdm.aliyun.com:465`（TLS），写在代码里，不是设置。
 
@@ -389,10 +389,13 @@ AWD_MAIL_SMTP_FROM="AI WorkDeck <与上面相同的发信地址>"   # 尖括号�
 - **先配好这三项再部署这个版本**，否则部署后大陆站一封邮件都发不出去（不会退回 Resend）。
 - `AWD_MAIL_FROM` 与 `AWD_MAIL_RESEND_KEY` 官网不再读，但服务器上的巡检脚本可能还在读，确认它们也换掉之前不要删、也不要改值。
 - 收件人 `AWD_COST_ALERT_EMAIL`、`AWD_FEATURE_REQUEST_NOTIFY_TO` 不变。
-- 部署后的检查：后台「成本台账」不再提示未配置；用一个已绑定邮箱的验收账号点一次「忘记密码」，确认收到信、发件地址正确。
+- 部署后的检查：后台「成本台账」不再提示未配置；用一个设了密码、还没绑过邮箱的手机号验收账号登录，
+  打开 `/zh/account?legacyEmail=1`（绑定原邮箱），填邮箱点「获取验证码」，确认收到信、发件地址正确。
+  不要用「忘记密码」来验：大陆站那里只发短信，不发邮件。
 - 发不出去时日志里是 `[mail] not sent: kind=… via=directmail reason=… status=… code=…`，不含收件人和内容。
-  `rejected` + `EAUTH` 是账号或密码不对；`rejected` 其他多半是发信地址与账号不一致，或内容被拒；
-  `bad_address` 是对方不收这个地址；`busy` 是太快或超出配额；`unreachable` 是连不上（检查 465 出口）。
+  `rejected` + `EAUTH` 是账号或密码不对；**`busy` + `status=436` 是发信地址与账号不一致**，检查 `AWD_MAIL_SMTP_FROM`；
+  **`rejected` + `status=552` 是额度用完**；`rejected` 其他多半是内容被拒；`busy` 其他是发得太快或对方暂时不收；
+  `bad_address` 是对方不收这个地址；`unreachable` 是连不上（检查 465 出口），或 `AWD_MAIL_SMTP_FROM` 里没写邮箱地址。
 - 回退到旧版本会重新走 Resend。
 
 ### 7.3 人机验证（两站都要，供应商不同）
