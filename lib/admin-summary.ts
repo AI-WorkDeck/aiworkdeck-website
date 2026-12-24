@@ -9,7 +9,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { tombstoneUserId } from './account-deletion';
-import { accountMarks, allAccounts, installMarks, suggestedAccounts } from './account-marks';
+import { accountGroups, accountMarks, allAccounts, installMarks, suggestedAccounts } from './account-marks';
 import {
   activeThisWeek, addDays, beijingDay, beijingMidnight, failingMoreThanUsual, funnels, uses, weekly, WEEKS,
   type Member, type Money, type SiteSummary, type Todo, type Use, type Work,
@@ -233,6 +233,9 @@ export async function siteSummary(includeMarked: boolean, nowMs = Date.now()): P
   const work = readWork(beijingMidnight(addDays(today, -7 * WEEKS))).filter(w => include(w.who));
   const members: Member[] = users.filter(u => !u.deletedAt && include(u.id)).map(u => ({ id: u.id, registered: beijingDay(u.createdAt) }));
   const suggested = suggestedAccounts(users, marks);
+  const inGroup = accountGroups();
+  const groups = [...new Set(inGroup.values())].map(name => ({ name, funnel: funnels(members.filter(m => inGroup.get(m.id) === name), work, today) }))
+    .filter(g => g.funnel.now.registered + g.funnel.before.registered > 0);
   const requestsAvailable = hasTable('account_request');
   return {
     site: SITE_ID,
@@ -246,6 +249,7 @@ export async function siteSummary(includeMarked: boolean, nowMs = Date.now()): P
     weeks: weekly(work, today),
     unsure: [...activeThisWeek(work, today)].filter(id => suggested.has(id)).length,
     funnel: funnels(members, work, today),
+    groups,
     uses: uses(work, today),
     money: readMoney(today.slice(0, 7), internal, includeMarked),
     todo: readTodo(nowMs, include, requestsAvailable),

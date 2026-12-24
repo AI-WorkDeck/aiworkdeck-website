@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /** 后台「用户」页：账号列表带真实使用情况。手机号与邮箱只给打码的，点开某一个时再单独取。 */
-import { accountMarks, allAccounts, installMarks, suggestedAccounts, type AutoReason, type Suggestion } from './account-marks';
+import { accountGroups, accountMarks, allAccounts, installMarks, suggestedAccounts, type AutoReason, type Suggestion } from './account-marks';
 import { addDays, beijingDay, beijingMidnight, isWork } from './admin-metrics';
 import { costRows, readWork } from './admin-summary';
 import { getDb } from './db';
@@ -19,6 +19,7 @@ export interface AdminUser {
   lastWorkDay: string | null;
   activeDays: number;
   costCents: number;
+  group: string | null;
   internal: boolean; auto: AutoReason | null;
   /** 看起来像我们自己的账号，等人确认 */
   suggested: Suggestion | null;
@@ -48,6 +49,7 @@ export function listAdminUsers(nowMs = Date.now()): { currency: string; days: nu
   const cost = new Map<string, number>();
   for (const r of costRows(beijingMidnight(from))) cost.set(r.userId, (cost.get(r.userId) ?? 0) + r.cents);
   const suggested = suggestedAccounts(all, marks);
+  const groups = accountGroups();
 
   return {
     currency: siteConfig.currency,
@@ -59,6 +61,7 @@ export function listAdminUsers(nowMs = Date.now()): { currency: string; days: nu
         email: maskEmail(u.email ?? ''), phone: maskPhone(u.phone ?? ''),
         registeredAt: u.createdAt, lastLoginAt: u.lastLoginAt ?? null,
         lastWorkDay: last.get(u.id) ?? null, activeDays: days.get(u.id)?.size ?? 0, costCents: cost.get(u.id) ?? 0,
+        group: groups.get(u.id) ?? null,
         internal: mark.internal, auto: mark.auto,
         suggested: suggested.get(u.id) ?? null,
       };

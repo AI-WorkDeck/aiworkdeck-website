@@ -2070,6 +2070,17 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       );
     `),
   },
+  // 账号分组（例如「培训」），见 lib/account-marks.ts。一个账号最多在一个组里。
+  {
+    version: 78,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS account_group (
+        userId TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        updatedAt TEXT NOT NULL
+      );
+    `),
+  },
 ];
 
 /**

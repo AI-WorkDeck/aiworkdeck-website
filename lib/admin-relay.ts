@@ -9,7 +9,7 @@ const ROUTES: Array<[RegExp, string[]]> = [
   [/^admin\/summary$/, ['GET']],
   [/^admin\/(users|installs|charges)$/, ['GET']],
   [/^admin\/users\/[\w-]+$/, ['GET']],
-  [/^admin\/marks$/, ['POST']],
+  [/^admin\/(marks|groups)$/, ['POST']],
   [/^admin\/ai$/, ['GET', 'PUT', 'POST']],
   [/^admin\/costs$/, ['GET', 'PUT']],
   [/^admin\/(commerce|pricing|community|developers)$/, ['GET', 'POST']],

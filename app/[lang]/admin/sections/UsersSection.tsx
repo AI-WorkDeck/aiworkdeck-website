@@ -23,6 +23,9 @@ export function UsersSection({ toCheck = false }: { toCheck?: boolean }) {
     const [query, setQuery] = useState('');
     const [show, setShow] = useState<Show>(toCheck ? 'check' : 'real');
     const [sort, setSort] = useState<{ key: SortKey; down: boolean }>({ key: 'lastWorkDay', down: true });
+    const [picked, setPicked] = useState<Set<string>>(new Set());
+    const [group, setGroup] = useState('');
+    const [groupFilter, setGroupFilter] = useState('');
     const [limit, setLimit] = useState(PAGE);
     const [contacts, setContacts] = useState<Record<string, { email: string; phone: string }>>({});
     const [busy, setBusy] = useState('');
@@ -33,12 +36,13 @@ export function UsersSection({ toCheck = false }: { toCheck?: boolean }) {
         const value = (u: AdminUser) => u[sort.key] ?? '';
         return (data?.users ?? [])
             .filter(u => show === 'all' || (show === 'check' ? u.suggested : show === 'internal' ? u.internal : !u.internal))
+            .filter(u => !groupFilter || u.group === groupFilter)
             .filter(u => !q || [u.username, u.displayName, u.email, u.phone].some(v => v.toLowerCase().includes(q)))
             .sort((a, b) => {
                 const [x, y] = [value(a), value(b)];
                 return (x === y ? (a.registeredAt < b.registeredAt ? 1 : -1) : x < y ? 1 : -1) * (sort.down ? 1 : -1);
             });
-    }, [data, query, show, sort]);
+    }, [data, query, show, sort, groupFilter]);
 
     if (!data) return <LoadState error={error} onRetry={reload} />;
 
@@ -51,6 +55,18 @@ export function UsersSection({ toCheck = false }: { toCheck?: boolean }) {
         if (ok) await reload(); else setFailed(U.markFailed);
         setBusy('');
     };
+    const applyGroup = async (name: string) => {
+        setBusy('group');
+        setFailed('');
+        const ok = await fetch('/api/admin/groups', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: [...picked], name }),
+        }).then(r => r.ok, () => false);
+        if (ok) { await reload(); setPicked(new Set()); setGroup(''); } else setFailed(U.groupFailed);
+        setBusy('');
+    };
+    const groups = [...new Set(data.users.flatMap(u => u.group ?? []))].sort();
+    const shown = rows.slice(0, limit);
+    const allPicked = shown.length > 0 && shown.every(u => picked.has(u.id));
     const reveal = async (u: AdminUser) => {
         setFailed('');
         const res = await fetch(`/api/admin/users/${u.id}`).catch(() => null);
@@ -76,19 +92,37 @@ export function UsersSection({ toCheck = false }: { toCheck?: boolean }) {
                 <Input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={U.search} aria-label={U.search} className="w-full bg-white sm:w-72" />
                 <div role="group" aria-label={U.show} className="flex flex-wrap gap-x-5">
                     {(['real', 'check', 'internal', 'all'] as const).map(s => (s !== 'check' || count('check') > 0) && (
-                        <button key={s} type="button" aria-pressed={show === s} onClick={() => { setShow(s); setLimit(PAGE); }}
+                        <button key={s} type="button" aria-pressed={show === s} onClick={() => { setShow(s); setLimit(PAGE); setPicked(new Set()); }}
                             className={`h-11 text-sm ${show === s ? 'font-semibold text-king-forest' : 'text-neutral-gray-medium hover:text-ink'}`}>
                             {U.filters[s]} <span className="tabular-nums">{count(s)}</span>
                         </button>
                     ))}
                 </div>
             </div>
+            {groups.length > 0 && (
+                <select value={groupFilter} onChange={e => { setGroupFilter(e.target.value); setPicked(new Set()); }} aria-label={U.allGroups} className="h-10 self-start rounded-lg border border-neutral-gray-light bg-white px-3 text-sm text-neutral-gray-dark">
+                    <option value="">{U.allGroups}</option>
+                    {groups.map(g => <option key={g} value={g}>{g}</option>)}
+                </select>
+            )}
+            {picked.size > 0 && (
+                <form onSubmit={e => { e.preventDefault(); if (group.trim()) applyGroup(group.trim()); }} className="sticky top-20 z-10 flex flex-wrap items-center gap-3 rounded-lg border border-neutral-gray-light bg-white px-4 py-3">
+                    <span className="text-sm font-medium tabular-nums text-ink">{U.selected(picked.size)}</span>
+                    <Input value={group} onChange={e => setGroup(e.target.value)} maxLength={20} list="account-groups" placeholder={U.groupName} aria-label={U.groupName} className="w-48 bg-white" />
+                    <datalist id="account-groups">{groups.map(g => <option key={g} value={g} />)}</datalist>
+                    <Button type="submit" size="sm" disabled={busy === 'group' || !group.trim()}>{U.join}</Button>
+                    <Button type="button" size="sm" variant="outline" disabled={busy === 'group'} onClick={() => applyGroup('')}>{U.leave}</Button>
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setPicked(new Set())}>{U.clear}</Button>
+                </form>
+            )}
             {show === 'check' && <p className="text-sm text-neutral-gray-dark">{U.checkHint}</p>}
             {failed && <Notice tone="danger">{failed}</Notice>}
             {rows.length === 0 ? <EmptyState icon={Users} title={U.none} /> : (
                 <TableShell>
                     <thead>
                         <tr>
+                            <th className={`${TH} w-10 !pe-0`}><input type="checkbox" aria-label={U.selectAll} className="h-4 w-4 accent-king-forest" checked={allPicked}
+                                onChange={() => setPicked(allPicked ? new Set() : new Set(shown.map(u => u.id)))} /></th>
                             <th className={TH}>{U.name}</th>
                             <th className={TH}>{U.contact}</th>
                             {heading('lastWorkDay', U.lastWork, false, U.lastWorkDef)}
@@ -99,12 +133,14 @@ export function UsersSection({ toCheck = false }: { toCheck?: boolean }) {
                         </tr>
                     </thead>
                     <tbody>
-                        {rows.slice(0, limit).map(u => {
+                        {shown.map(u => {
                             const c = contacts[u.id];
                             const reason = u.auto ? U.auto[u.auto] : u.suggested ? U.suggested[u.suggested] : '';
                             return (
                                 <tr key={u.id} className={TR}>
-                                    <td className={TD}><span className="font-medium text-ink">{u.displayName}</span><span className="block whitespace-nowrap text-xs text-neutral-gray-medium">{u.username}</span></td>
+                                    <td className={`${TD} w-10 !pe-0`}><input type="checkbox" aria-label={U.select(u.displayName)} className="h-4 w-4 accent-king-forest" checked={picked.has(u.id)}
+                                        onChange={() => setPicked(prev => { const next = new Set(prev); if (!next.delete(u.id)) next.add(u.id); return next; })} /></td>
+                                    <td className={TD}><span className="font-medium text-ink">{u.displayName}</span><span className="block whitespace-nowrap text-xs text-neutral-gray-medium">{u.username}{u.group && ` · ${u.group}`}</span></td>
                                     <td className={`${TD} whitespace-nowrap`}>
                                         {!u.phone && !u.email ? '—' : c
                                             ? [c.phone, c.email].filter(Boolean).map(v => <span key={v} className="block select-all">{v}</span>)
