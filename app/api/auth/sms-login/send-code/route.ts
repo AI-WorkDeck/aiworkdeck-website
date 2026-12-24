@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
   try {
     const source = codeSource(request, phone);
     // 人机验证在**发送之前**：没过就不该产生任何外发调用，也不该占配额
-    await verifyCaptcha(captchaToken, source.ip, { account: normalizePhone(phone, lang), purpose: 'login' });
+    await verifyCaptcha(captchaToken, source, { account: normalizePhone(phone, lang), purpose: 'login' });
     // 已设密码的也照发、回同一句：该用密码登录这件事，核对通过后由 verify 告知（password_login_required）
     await sendCode(SCENE_SIGNIN, phone, source, lang);
     return NextResponse.json({ ok: true });

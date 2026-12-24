@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
     const contact = contactFrom(body ?? {});
     if (contact.kind === 'phone' ? !smsEnabled() : !mailEnabled()) return NextResponse.json({ error: contact.kind === 'phone' ? 'sms_not_configured' : 'mail_not_configured' }, { status: 503 });
     const source = codeSource(request, body.phone || body.email);
-    await verifyCaptcha(typeof body.captchaToken === 'string' ? body.captchaToken : '', source.ip, { account: contact.account, purpose: 'reset' });
+    await verifyCaptcha(typeof body.captchaToken === 'string' ? body.captchaToken : '', source, { account: contact.account, purpose: 'reset' });
     // Same response and delivery for existing/unknown identities; reset never creates an account.
     if (contact.kind === 'phone') await sendSms(SCENE_PASSWORD_RESET, contact.account, source, lang);
     else await sendMail(SCENE_PASSWORD_RESET, contact.account, source);

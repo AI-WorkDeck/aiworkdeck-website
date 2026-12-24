@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
   try {
     const source = codeSource(request, email);
     // 人机验证在**发送之前**：没过就不该产生任何外发调用，也不该占配额
-    await verifyCaptcha(captchaToken, source.ip, { account: normalizeEmail(email), purpose: 'login' });
+    await verifyCaptcha(captchaToken, source, { account: normalizeEmail(email), purpose: 'login' });
     await sendCode(SCENE_SIGNIN, email, source);
     return NextResponse.json({ ok: true });
   } catch (e) {

@@ -133,3 +133,18 @@ export function assertCodeSendAllowed(
     );
   }
 }
+
+/** 图形验证只用来核对一次、算 10 分钟内要了几张，与 lib/captcha-challenge.ts 的 WINDOW 一致。 */
+const CHALLENGE_MS = 10 * 60 * 1000;
+
+/**
+ * 删掉到期的发码记录、图形验证和用过的签名，里面有网络地址。站点进程每分钟调用（instrumentation.ts）：
+ * 原来只在下一次发码时顺带删，没人再发就一直留着。
+ */
+export function purgeCodeSendRecords(now: number = Date.now()): number {
+  const db = getDb();
+  return db.prepare('DELETE FROM sms_send_log WHERE sentAt <= ?').run(now - DAY_MS).changes
+    + db.prepare('DELETE FROM mail_send_log WHERE sentAt <= ?').run(now - DAY_MS).changes
+    + db.prepare('DELETE FROM captcha_challenge WHERE createdAt <= ?').run(now - CHALLENGE_MS).changes
+    + db.prepare('DELETE FROM relay_signature WHERE expiresAt <= ?').run(now).changes;
+}

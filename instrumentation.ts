@@ -13,9 +13,12 @@ export async function register() {
         // 更换平台 AI Key 的收尾（远端停用、最终结算）：没做完就每分钟续做
         const { finishKeyReplacements } = await import('@/lib/openrouter-rotation');
         const { purgeSignInChanges } = await import('@/lib/sign-in-changes');
+        const { purgeCodeSendRecords } = await import('@/lib/code-send-guard');
         setInterval(() => {
             finishKeyReplacements().catch(() => {});
             try { purgeSignInChanges(); } catch { /* next minute */ }
+            // 发码记录里的网络地址满 24 小时就删，不等下一次发码
+            try { purgeCodeSendRecords(); } catch (e) { console.error('[code-send-guard] clean-up skipped:', (e as { code?: string })?.code ?? 'error'); }
         }, 60_000).unref();
     }
 }

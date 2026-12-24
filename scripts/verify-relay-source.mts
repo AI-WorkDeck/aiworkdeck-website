@@ -23,7 +23,7 @@ delete process.env.AWD_RELAY_SEND_CAP;
 const { NextRequest } = await import('next/server');
 const { getDb } = await import('@/lib/db');
 const { ipBucket, relaySendCap, relaySignature, codeSource } = await import('@/lib/relay-source');
-const { MAX_PER_IP_PER_WINDOW, MAX_PER_IP_PER_DAY, IP_WINDOW_MS } = await import('@/lib/code-send-guard');
+const { MAX_PER_IP_PER_WINDOW, MAX_PER_IP_PER_DAY, IP_WINDOW_MS, DAY_MS, purgeCodeSendRecords } = await import('@/lib/code-send-guard');
 const db = getDb();
 let passed = 0;
 const ok = (m: string) => { passed++; console.log('  ok -', m); };
@@ -216,5 +216,42 @@ const other = await call(CHALLENGE, a, sign('203.0.113.9', a, { path: CHALLENGE 
 db.prepare('UPDATE captcha_challenge SET answerHash = ? WHERE id = ?').run(crypto.createHash('sha256').update(`${other.data.id}:ABC234`).digest('hex'), other.data.id);
 assert.equal(consumeChallenge(`local:${other.data.id}:ABC234`, { account: a, purpose: 'login' }, CLOUD), false);
 ok('password reset and the picture check use the same address');
+
+// ---- Where the address goes, and how long it stays ----
+clear();
+const USER = '203.0.113.123';
+a = contact();
+await call(CHALLENGE, a, sign(USER, a, { path: CHALLENGE }), { more: { purpose: 'login' } });
+await call(SEND, a, sign(USER, a));
+const holding = () => (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[]).map(t => t.name)
+    .filter(t => JSON.stringify(db.prepare(`SELECT * FROM ${t}`).all()).includes(USER)).sort();
+assert.deepEqual(holding(), ['captcha_challenge', TABLE].sort(), 'nowhere else in the database');
+for (const f of fs.readdirSync('data')) if (!f.startsWith('awd.db')) assert.ok(!fs.readFileSync(`data/${f}`, 'utf8').includes(USER), f);
+assert.ok(!warnings.join().includes(USER));
+const start = Date.now();
+purgeCodeSendRecords(start + 60_000);
+assert.equal(holding().length, 2);
+purgeCodeSendRecords(start + 10 * 60_000 + 1000);
+assert.deepEqual(holding(), [TABLE], 'the picture check goes after ten minutes');
+purgeCodeSendRecords(start + DAY_MS - 5000);
+assert.deepEqual(holding(), [TABLE]);
+purgeCodeSendRecords(start + DAY_MS + 1000);
+assert.deepEqual(holding(), [], 'gone after 24 hours without anybody asking for a code');
+assert.equal((db.prepare('SELECT COUNT(*) AS n FROM relay_signature').get() as { n: number }).n, 0);
+assert.match(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'instrumentation.ts'), 'utf8'), /setInterval\(\(\) => \{[\s\S]*purgeCodeSendRecords\(\)[\s\S]*\}, 60_000\)/);
+ok('the address is kept only for the limits and removed after 24 hours by the clock');
+
+if (!phoneSite) {
+    Object.assign(process.env, { NEXT_PUBLIC_AWD_TURNSTILE_SITE_KEY: 'synthetic', AWD_TURNSTILE_SECRET: 'synthetic' });
+    const { verifyCaptcha, captchaEnabled } = await import('@/lib/captcha');
+    assert.ok(captchaEnabled());
+    const bodies: string[] = [];
+    globalThis.fetch = (async (_u: unknown, init?: RequestInit) => { bodies.push(String(init?.body)); return new Response(JSON.stringify({ success: true })); }) as typeof fetch;
+    await verifyCaptcha('token', { ip: USER, relayed: true });
+    await verifyCaptcha('token', { ip: '203.0.113.5', relayed: false });
+    assert.ok(!bodies[0].includes('remoteip') && !bodies[0].includes(USER));
+    assert.ok(bodies[1].includes('remoteip=203.0.113.5'));
+    ok('an address passed on by the backend is not given to the captcha service');
+}
 
 console.log(`PASS ${phoneSite ? 'cn' : 'intl'}: ${passed} relay groups`);
