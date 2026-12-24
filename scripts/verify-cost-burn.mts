@@ -126,18 +126,18 @@ await check('billing API down: balance is still recorded, the error is reported,
     assert.equal(view('aliyun').burnBasis, 'snapshots');
 });
 
-await check('Gongfu floor: 300.01 no alert, 300.00 alert, unknown balance no alert; the mail states both amounts', async () => {
-    reset(quiet(), { ...quiet(), balance: '300.01' });
+await check('Gongfu floor: 500.01 no alert, 500.00 alert, unknown balance no alert; the mail states both amounts', async () => {
+    reset(quiet(), { ...quiet(), balance: '500.01' });
     await refreshAutoBalances(NOW);
     assert.equal(view('aliyun-gongfu').alerting, false);
     assert.equal((await maybeSendCostAlert(listCostAccounts(NOW), NOW)).reason, 'no_alerts');
-    reset(quiet(), { ...quiet(), balance: '300.00' });
+    reset(quiet(), { ...quiet(), balance: '500.00' });
     assert.equal(view('aliyun-gongfu').alerting, false, 'unknown balance');
     await refreshAutoBalances(NOW);
     assert.equal(view('aliyun-gongfu').alerting, true);
     assert.equal(view('aliyun').alerting, false, 'no floor on the other account');
     await maybeSendCostAlert(listCostAccounts(NOW), NOW);
-    assert.match(mails[0].text, /公富[^\n]*余额 ¥300\.00，已到底线 ¥300\.00/);
+    assert.match(mails[0].text, /公富[^\n]*余额 ¥500\.00，已到底线 ¥500\.00/);
 });
 
 await check('throttle: same account stays quiet for 72 h, a newly alerting account gets through', async () => {
