@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
+import { CLEARED_REQUEST, CLOSED_SENDER } from './account-request-policy';
 import { withTransaction } from './db';
 
 /**
@@ -14,7 +15,8 @@ import { withTransaction } from './db';
  * - unlink：业务或财务记录，保留，只把账户编号换成注销占位值；金额、日期、单号不动
  * - clear：保留的行里不需要留的内容或支付人标识，置空
  *
- * 不在清单里、按规则保留的：web_ai_consent（AI 出境同意的证明，注销满 3 年由 lib/web-ai/consent.ts 删除）。
+ * 不在清单里、按规则保留的：web_ai_consent（AI 出境同意的证明，注销满 3 年由 lib/web-ai/consent.ts 删除）；
+ * 没办结的 account_request（办结时清）。
  * 新增带账户编号的表时在这里加一行；漏了，scripts/verify-account-leftovers.mts 会报出表名。
  */
 export type LeftoverAction = 'delete' | 'unlink' | 'clear';
@@ -98,6 +100,10 @@ const RULES: Rule[] = [
   clear('gateway_request', 'responseJson = NULL', 'responseJson IS NOT NULL'),
   clear('orders', 'payerOpenid = NULL', 'payerOpenid IS NOT NULL'),
   clear('orders', 'providerRef = NULL', "channel = 'wxvp' AND status <> 'pending' AND providerRef IS NOT NULL"),
+  // 用户请求：已办结的只留编号、类型、日期和状态。没办结的留到办结，那时由 lib/account-requests.ts 同样清掉；
+  // 其中按邮箱提交的先记下账户已注销，因为邮箱以后对不上账户了
+  { table: 'account_request', action: 'unlink', where: "status = 'done' AND (userId = @id OR email = @email)", set: CLEARED_REQUEST },
+  { table: 'account_request', action: 'unlink', where: "status <> 'done' AND userId IS NULL AND email = @email", set: `userId = '${CLOSED_SENDER}'` },
 ];
 
 function runRules(db: Database.Database, account: ClosedAccount, apply: boolean): LeftoverCount[] {

@@ -174,8 +174,8 @@ const soldTerms = (p: Person) => JSON.parse((db.prepare('SELECT terms FROM order
 const rows = (t: string, col: string, id: string) => (db.prepare(`SELECT COUNT(*) n FROM ${t} WHERE "${col}"=?`).get(id) as { n: number }).n;
 /** 仍挂着原账户编号的 表.列。 */
 const stillLinked = (id: string) => tables.flatMap(t => accountColumns(t).filter(c => rows(t, c, id) > 0).map(c => `${t}.${c}`)).sort();
-/** 公开内容、团队知识库的作者、团队创建人：编号保留，姓名由 users.json 的占位行显示；登出通知按期自行删除；AI 出境同意留作证明，满 3 年删除。 */
-const KEPT = ['chat_messages.userId', 'forum_comments.authorUserId', 'forum_posts.authorUserId', 'shared_memory_document.updatedBy',
+/** 公开内容、团队知识库的作者、团队创建人：编号保留，姓名由 users.json 的占位行显示；登出通知按期自行删除；AI 出境同意留作证明，满 3 年删除；没办结的用户请求留到办结（scripts/verify-account-requests.mts）。 */
+const KEPT = ['account_request.userId', 'chat_messages.userId', 'forum_comments.authorUserId', 'forum_posts.authorUserId', 'shared_memory_document.updatedBy',
     'sign_in_change.userId', 'vault_lock.lockedBy', 'vault_revision.authorId', 'web_ai_consent.userId'];
 const dump = (t: string, where: string, id: string) => db.prepare(`SELECT * FROM ${t} WHERE ${where}=? ORDER BY rowid`).all(id) as Record<string, unknown>[];
 const wholeState = (id: string) => JSON.stringify(tables.flatMap(t => accountColumns(t).map(c => [t, c, dump(t, `"${c}"`, id)])));

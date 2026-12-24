@@ -33,6 +33,7 @@ import { TeamSection } from './TeamSection';
 import { PurchasesSection } from './PurchasesSection';
 import { SiteNotice } from './SiteNotice';
 import { DangerZoneSection } from './DangerZoneSection';
+import { RequestSection } from './RequestSection';
 import { BindPhoneGate } from './BindPhoneGate';
 import { gateForUser, bindingDeadlineLabel } from '@/lib/phone-policy';
 import { codeChannelReady } from '@/lib/login-channel';
@@ -40,6 +41,8 @@ import { captchaClientConfig } from '@/lib/captcha';
 import { NOINDEX } from '@/lib/page-metadata';
 import { refreshBqtSnapshot } from '@/lib/bqt-account';
 import { bqtProRightsUntil } from '@/lib/bqt-member';
+import { accountRequestsEnabled } from '@/lib/account-request-policy';
+import { listOwnRequests } from '@/lib/account-requests';
 
 export const dynamic = 'force-dynamic';
 
@@ -106,6 +109,13 @@ export default async function AccountPage({
                             {t.newHereLink}
                         </Link>
                     </p>
+                    {accountRequestsEnabled() && emailIsAccount() && (
+                        <p className="mt-3 text-center text-sm">
+                            <Link href={`/${lang}/account/request`} className="font-medium text-king-forest hover:underline">
+                                {dict.accountRequest.signedOutLink}
+                            </Link>
+                        </p>
+                    )}
                 </div>
             </div>
         );
@@ -228,7 +238,10 @@ export default async function AccountPage({
 
                 {/* 注销账户：不可逆，按惯例压在最底部 */}
                 <GroupHeading>{ta.groupSecurity}</GroupHeading>
-                <DangerZoneSection lang={lang} dict={dict} />
+                {accountRequestsEnabled() && <RequestSection lang={lang} dict={dict} requests={listOwnRequests(user)} />}
+                <div id="delete-account" className="scroll-mt-28">
+                    <DangerZoneSection lang={lang} dict={dict} />
+                </div>
             </div>
         </div>
     );

@@ -519,6 +519,12 @@ export function idsClosedForYears(years: number, now: Date): string[] {
   }).map(u => u.id);
 }
 
+/** 一次读出多个账户，列表用；注销的也在内。 */
+export function findUsersByIds(ids: Iterable<string>): Map<string, User> {
+  const wanted = new Set(ids);
+  return new Map(readUsers().filter(u => wanted.has(u.id)).map(u => [u.id, u]));
+}
+
 export function findUserByUsername(username: string): User | undefined {
   const key = username.trim().toLowerCase();
   return readUsers().find(u => u.username === key);

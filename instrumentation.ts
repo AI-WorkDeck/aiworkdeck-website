@@ -16,6 +16,7 @@ export async function register() {
         const { purgeContactLogs } = await import('@/lib/contact-logs');
         const { purgeOldConsents } = await import('@/lib/web-ai/consent');
         const { finishClosings } = await import('@/lib/account-closing');
+        const { purgeFinishedRequests } = await import('@/lib/account-requests');
         setInterval(() => {
             // 接着做没做完的注销收尾，并发出相关告警
             finishClosings().catch(() => {});
@@ -25,6 +26,7 @@ export async function register() {
             try { purgeContactLogs(); } catch { /* next minute */ }
             // 注销满 3 年的 AI 出境同意记录
             try { purgeOldConsents(); } catch (e) { console.error('[consent] clean-up skipped:', (e as { code?: string })?.code ?? 'error'); }
+            try { purgeFinishedRequests(); } catch { /* next minute */ }
         }, 60_000).unref();
     }
 }
