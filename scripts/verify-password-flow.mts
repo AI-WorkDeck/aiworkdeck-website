@@ -88,10 +88,25 @@ ok('password accounts cannot use OTP as a routine login');
 Object.assign(process.env, { AWD_SMS_ACCESS_KEY_ID: 'synthetic', AWD_SMS_ACCESS_KEY_SECRET: 'synthetic', AWD_SMS_SIGN_NAME: 'synthetic', AWD_SMS_TEMPLATE_CODE: 'synthetic', AWD_MAIL_RESEND_KEY: 'synthetic', AWD_MAIL_FROM: 'test@example.invalid' });
 let deliveries = 0;
 globalThis.fetch = (async () => { deliveries++; return new Response(JSON.stringify({ Code: 'OK' }), { status: 200 }); }) as typeof fetch;
-const existingSend = await call(send, contact); assert.equal(existingSend.response.status, 409); assert.equal(deliveries, 0);
+const existingSend = await call(send, contact), unknownSend = await call(send, phone ? { phone: '13800007199' } : { email: 'nobody@example.invalid' });
+assert.deepEqual([existingSend.response.status, existingSend.data], [unknownSend.response.status, unknownSend.data]);
+assert.equal(existingSend.response.status, 200); assert.equal(deliveries, 2); deliveries = 0;
+ok('asking for a code answers the same with and without an account');
+// Only someone who holds the code learns that the account has a password, and nothing about the account changes.
+db.prepare("INSERT OR IGNORE INTO circle_firms(code,country,name,suffix,createdAt,updatedAt) VALUES('TESTFIRM','CN','F','f',?,?)").run('2026-01-01', '2026-01-01');
+const bound = () => (db.prepare('SELECT COUNT(*) AS n FROM user_circle_binding').get() as { n: number }).n;
+for (const handler of [verify, exchange]) {
+  seed();
+  const guess = await call(handler, { ...contact, code: '000000' }), stranger = await call(handler, { ...(phone ? { phone: '13800007198' } : { email: 'nobody2@example.invalid' }), code: '000000' });
+  assert.deepEqual([guess.response.status, guess.data], [stranger.response.status, stranger.data]);
+  const proven = await call(handler, { ...contact, code: '123456', inviteCode: 'TESTFIRM' });
+  assert.equal(proven.response.status, 409); assert.equal(proven.data.error, 'password_login_required'); assert.equal(proven.response.headers.get('set-cookie'), null);
+  assert.equal(bound(), 0);
+}
+ok('the password hint comes only after the code is confirmed');
 assert.equal((await call(sendReset, contact)).response.status, 200); assert.equal(deliveries, 1);
 assert.equal((await call(sendReset, contact)).response.status, 400); assert.equal(deliveries, 1);
-ok('daily OTP send blocked, reset uses delivery service with cooldown');
+ok('reset uses delivery service with cooldown');
 const session = sessions.createSession(originalId); assert.ok(sessions.getUserByToken(session.token));
 seed('signin', '222222');
 assert.equal((await call(reset, { ...contact, code: '222222', password: 'New synthetic password' })).response.status, 401);

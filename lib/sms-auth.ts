@@ -250,12 +250,21 @@ export async function sendCode(scene: string, rawPhone: string, ip: string = '',
   if (scene === SCENE_SIGNIN && isReviewIdentity(phone)) return;
   const now = Date.now();
   // 先按 IP 与全局判，再按号码判：换号绕不过前者，而后者才是「这个号别再发了」
-  assertCodeSendAllowed(ip, now, lang);
-  checkSendAllowed(scene, phone, now, lang);
+  // 查和记在同一个事务里、发之前就记：否则同一瞬间的多个请求都查到「还没发过」，全部放行
+  const reserved = withTransaction(db => {
+    assertCodeSendAllowed(ip, now, lang);
+    checkSendAllowed(scene, phone, now, lang);
+    return db.prepare('INSERT INTO sms_send_log (scene, phone, sentAt, ip) VALUES (?, ?, ?, ?)').run(scene, phone, now, ip || null).lastInsertRowid;
+  });
 
   const code = newCode();
-  // 先发再落库：发失败就不该产生一条可用的码，也不该占冷却
-  await sendSms(phone, code, lang);
+  // 发失败就不该产生一条可用的码，也不该占冷却：把刚记的那一条退回
+  try {
+    await sendSms(phone, code, lang);
+  } catch (e) {
+    getDb().prepare('DELETE FROM sms_send_log WHERE rowid = ? AND phone = ? AND sentAt = ?').run(reserved, phone, now);
+    throw e;
+  }
 
   const db = getDb();
   db.prepare(
@@ -264,8 +273,6 @@ export async function sendCode(scene: string, rawPhone: string, ip: string = '',
      ON CONFLICT(scene, phone) DO UPDATE SET
        codeHash = excluded.codeHash, expiresAt = excluded.expiresAt, attempts = 0`
   ).run(scene, phone, hashCode(phone, code), now + CODE_TTL_MS);
-  db.prepare('INSERT INTO sms_send_log (scene, phone, sentAt, ip) VALUES (?, ?, ?, ?)')
-    .run(scene, phone, now, ip || null);
   // 顺手清理过期记录，避免日志表无限增长
   db.prepare('DELETE FROM sms_send_log WHERE sentAt < ?').run(now - DAY_WINDOW_MS);
 }

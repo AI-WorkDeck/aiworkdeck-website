@@ -176,6 +176,7 @@ export function AuthForms({ lang, dict, next, startRef = '', legacyEmail = false
                     ...(mode === 'register' && referral ? { ref: referral } : {}),
                     ...(trimmedInvite ? { inviteCode: trimmedInvite } : {}),
                 });
+                if (data?.error === 'password_login_required') { changeMode('password'); setAccount(contact); fail(data); return; }
                 if (!response.ok) { fail(data); return; }
                 if (mode === 'review' && data.user) { if (mobileHandoff) setMobileComplete(true); else window.location.assign(targetAfterAuth(data)); return; }
                 if (!data.passwordSetupRequired || !data.setupToken || !data.account) { setError(t.errors.generic); return; }

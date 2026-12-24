@@ -1,4 +1,3 @@
-import { findUserByAccount } from '@/lib/users';
 import { NextRequest, NextResponse } from 'next/server';
 import { normalizeEmail, sendCode, mailEnabled, MailError, SCENE_SIGNIN } from '@/lib/mail-auth';
 import { emailIsAccount } from '@/lib/mail-policy';
@@ -12,8 +11,8 @@ import { verifyCaptcha, CaptchaRejected } from '@/lib/captcha';
  * 信封走**官网自己的约定**（HTTP 状态码 + `{ error }`），不抄桌面仓 Java 那套
  * `{ code: 0|1 }`——`app/api/auth/*` 全是前者，一个目录里混两套信封才是真的坑。
  *
- * **对未注册的地址也发**：注册与登录合一，所以不存在「该邮箱是否注册过」的枚举面。
- * 是否新用户只在 verify 成功后才透露。
+ * **对谁都发、都回同一句**：没注册的、已设密码的也一样，不能让人试出谁有账户。
+ * 是否新用户、是不是该用密码登录（`password_login_required`），只在 verify 核对通过后才透露。
  */
 export async function POST(request: NextRequest) {
   if (!emailIsAccount()) {
@@ -38,7 +37,6 @@ export async function POST(request: NextRequest) {
   try {
     // 人机验证在**发送之前**：没过就不该产生任何外发调用，也不该占配额
     await verifyCaptcha(captchaToken, clientIp(request), { account: normalizeEmail(email), purpose: 'login' });
-    if (findUserByAccount(normalizeEmail(email))?.passwordHash) return NextResponse.json({ error: 'password_login_required' }, { status: 409 });
     await sendCode(SCENE_SIGNIN, email, clientIp(request));
     return NextResponse.json({ ok: true });
   } catch (e) {
