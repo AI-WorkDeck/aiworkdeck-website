@@ -81,9 +81,32 @@ for (const [name, route] of [['login', login], ['exchange-key', exchange]] as co
 
 // ---- Someone signs in while wrong passwords are being checked ----
 clear();
-const mixed = await Promise.all(Array.from({ length: MANY }, (_, i) => call(login, { account: 'try-anna', password: i === 2 ? PASSWORD : 'wrong' }, `10.3.${i >> 8}.${i & 255}`)));
-assert.ok((tally(mixed)[401] ?? 0) <= 2 * MAX_ACCOUNT_FAILURES);
-assert.ok((db.prepare("SELECT COUNT(*) AS n FROM login_attempt WHERE scope='account'").get() as { n: number }).n >= tally(mixed)[401] - 2, 'failures that end after the sign-in still count');
+{
+    // The test decides the order, not the speed of the machine: no check ends before every request is there,
+    // the right password ends first, the wrong ones after it.
+    const scrypt = crypto.scrypt;
+    const held: { right: boolean; go: () => void }[] = [];
+    let open = false;
+    crypto.scrypt = ((...a: unknown[]) => {
+        const go = () => (scrypt as (...x: unknown[]) => void)(...a);
+        if (open) go(); else held.push({ right: a[0] === PASSWORD, go });
+    }) as unknown as typeof crypto.scrypt;
+    const until = async (done: () => boolean) => { while (!done()) await new Promise(r => setTimeout(r, 5)); };
+    const right = call(login, { account: 'try-anna', password: PASSWORD }, '10.3.9.9');
+    await until(() => held.length === 1);
+    let refused = 0;
+    const wrong = Array.from({ length: MANY - 1 }, (_, i) => call(login, { account: 'try-anna', password: 'wrong' }, `10.3.${i >> 8}.${i & 255}`).then(r => { if (r.status !== 401) refused++; return r; }));
+    await until(() => refused >= MANY - MAX_ACCOUNT_FAILURES);
+    held.splice(held.findIndex(h => h.right), 1)[0].go();
+    assert.equal((await right).status, 200);
+    open = true;
+    held.forEach(h => h.go());
+    const others = tally(await Promise.all(wrong));
+    crypto.scrypt = scrypt;
+    assert.ok(others[401] >= 1 && 1 + others[401] <= MAX_ACCOUNT_FAILURES, `${1 + others[401]} checked`);
+    assert.equal(others[401] + (others[429] ?? 0), MANY - 1, 'all others are refused');
+    assert.equal((db.prepare("SELECT COUNT(*) AS n FROM login_attempt WHERE scope='account'").get() as { n: number }).n, others[401], 'failures that end after the sign-in still count');
+}
 ok('a sign-in does not erase the attempts of others that are still being checked');
 
 // ---- Several processes ----
