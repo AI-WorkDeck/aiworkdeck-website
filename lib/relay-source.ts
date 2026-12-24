@@ -61,16 +61,22 @@ function firstUse(signature: string, now: number): boolean {
   });
 }
 
+let sourceLoggedAt = 0;
 /** account：请求体里那个账号字段的原值，取哪个见 doc/relay-client-ip.md。每个请求只调用一次，签名用过就作废。 */
 export function codeSource(request: Request, account: unknown, now = Date.now()): CodeSource {
   const source: CodeSource = { ip: trustedClientIp(request), relayed: false };
   const secret = process.env.AWD_RELAY_SECRET ?? '';
   const allowed = (process.env.AWD_RELAY_SOURCE_IPS ?? '').split(',').map(s => s.trim()).filter(Boolean);
-  if (secret.length < MIN_SECRET_LENGTH || !allowed.some(a => sameAddress(source.ip, a))) return source;
+  if (secret.length < MIN_SECRET_LENGTH || !allowed.length) return source;
 
   const ip = request.headers.get(RELAY_IP_HEADER) ?? '';
   const header = request.headers.get(RELAY_SIG_HEADER) ?? '';
   if (!ip && !header) return source;
+  if (!allowed.some(a => sameAddress(source.ip, a))) {
+    // 名单填错时联调要看得出来；谁都能带这两个头来，所以每分钟最多记一条
+    if (Math.abs(now - sourceLoggedAt) >= 60_000) { sourceLoggedAt = now; console.warn('[relay] ignored: source'); }
+    return source;
+  }
   // 只给运维看，不带地址和账号
   const ignore = (reason: string) => { console.warn(`[relay] ignored: ${reason}`); return source; };
   const match = /^v1:(\d{13}):([0-9a-f]{64})$/.exec(header);

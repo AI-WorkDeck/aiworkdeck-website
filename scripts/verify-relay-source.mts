@@ -131,7 +131,7 @@ for (const from of ['198.51.100.8', '203.0.113.200']) {
     assert.deepEqual(await call(SEND, a, sign('203.0.113.9', a), { from }), normal);
     assert.deepEqual(last(), { ip: from, relayed: 0 });
 }
-assert.deepEqual(warnings, []);
+assert.deepEqual(warnings, ['[relay] ignored: source'], 'logged once a minute at most, anybody can send these headers');
 a = contact();
 await call(SEND, a, { ...sign('203.0.113.9', a), 'x-forwarded-for': `${CLOUD}, 203.0.113.77` }, { from: '203.0.113.77' });
 assert.deepEqual(last(), { ip: '203.0.113.77', relayed: 0 });
