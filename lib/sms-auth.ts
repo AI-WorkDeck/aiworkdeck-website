@@ -19,6 +19,7 @@ import crypto from 'crypto';
 import type { Locale } from '@/i18n-config';
 import { getDb, withTransaction } from './db';
 import { assertCodeSendAllowed } from './code-send-guard';
+import { ipBucket, type CodeSource } from './relay-source';
 import { isReviewIdentity, reviewCodeAccepts } from './review-account';
 import { pickLangText } from './api-locale';
 
@@ -242,7 +243,7 @@ function checkSendAllowed(scene: string, phone: string, now: number, lang: Local
  * 「该号是否注册过」的枚举面。代价是任何号码都能触发一条短信，靠上面的冷却与当日
  * 配额兜住。是否新用户只在 `verify` 成功后才透露。
  */
-export async function sendCode(scene: string, rawPhone: string, ip: string = '', lang: Locale = 'zh'): Promise<void> {
+export async function sendCode(scene: string, rawPhone: string, from: string | CodeSource = '', lang: Locale = 'zh'): Promise<void> {
   const phone = normalizePhone(rawPhone, lang);
   // 审核账号（lib/review-account.ts）：固定码没有「发一枚新码」这回事。早退在限流之前，
   // 否则审核员会被冷却/日配额挡住，而那正是这条旁路要消除的「需要开发者介入」。
@@ -250,11 +251,12 @@ export async function sendCode(scene: string, rawPhone: string, ip: string = '',
   if (scene === SCENE_SIGNIN && isReviewIdentity(phone)) return;
   const now = Date.now();
   // 先按 IP 与全局判，再按号码判：换号绕不过前者，而后者才是「这个号别再发了」
+  const source = typeof from === 'string' ? { ip: from, relayed: false } : from;
   // 查和记在同一个事务里、发之前就记：否则同一瞬间的多个请求都查到「还没发过」，全部放行
   const reserved = withTransaction(db => {
-    assertCodeSendAllowed(ip, now, lang);
+    assertCodeSendAllowed(from, now, lang);
     checkSendAllowed(scene, phone, now, lang);
-    return db.prepare('INSERT INTO sms_send_log (scene, phone, sentAt, ip) VALUES (?, ?, ?, ?)').run(scene, phone, now, ip || null).lastInsertRowid;
+    return db.prepare('INSERT INTO sms_send_log (scene, phone, sentAt, ip, relayed) VALUES (?, ?, ?, ?, ?)').run(scene, phone, now, ipBucket(source.ip) || null, source.relayed ? 1 : 0).lastInsertRowid;
   });
 
   const code = newCode();

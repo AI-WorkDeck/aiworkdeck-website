@@ -2057,6 +2057,19 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       );
     `),
   },
+  {
+    // Code requests that our own backend passes on for a user (lib/relay-source.ts). relayed: counts towards the
+    // backend's own limit. relay_signature: signatures already used, for two minutes. 72 to 75 are taken by other open changes.
+    version: 76,
+    up(d) {
+      for (const table of ['sms_send_log', 'mail_send_log']) {
+        if (!(d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).some(c => c.name === 'relayed')) {
+          d.exec(`ALTER TABLE ${table} ADD COLUMN relayed INTEGER NOT NULL DEFAULT 0`);
+        }
+      }
+      d.exec('CREATE TABLE IF NOT EXISTS relay_signature (signature TEXT PRIMARY KEY, expiresAt INTEGER NOT NULL)');
+    },
+  },
 ];
 
 /**

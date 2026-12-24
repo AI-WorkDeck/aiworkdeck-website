@@ -23,6 +23,7 @@
 import crypto from 'crypto';
 import { getDb, withTransaction } from './db';
 import { assertCodeSendAllowed } from './code-send-guard';
+import { ipBucket, type CodeSource } from './relay-source';
 import { isReviewIdentity, reviewCodeAccepts } from './review-account';
 
 // 策略常量在 lib/mail-constants.ts（客户端组件也要读，不能走这条含 better-sqlite3 的链）
@@ -193,7 +194,7 @@ function checkSendAllowed(scene: string, email: string, now: number): void {
  * 「该邮箱是否注册过」的枚举面。代价是任何地址都能触发一封信，靠上面的冷却与当日
  * 配额兜住。是否新用户只在 `verify` 成功后才透露。
  */
-export async function sendCode(scene: string, rawEmail: string, ip: string = ''): Promise<void> {
+export async function sendCode(scene: string, rawEmail: string, from: string | CodeSource = ''): Promise<void> {
   const email = normalizeEmail(rawEmail);
   // 审核账号（lib/review-account.ts）：它的码是固定的，没有「发一枚新码」这回事。
   // 早退在限流之前——落一条 mail_send_log 就会让审核员被冷却/日配额挡住，
@@ -201,11 +202,12 @@ export async function sendCode(scene: string, rawEmail: string, ip: string = '')
   if (scene === SCENE_SIGNIN && isReviewIdentity(email)) return;
   const now = Date.now();
   // 同短信：先按 IP 与全局判，再按地址判。换地址绕不过前者。
+  const source = typeof from === 'string' ? { ip: from, relayed: false } : from;
   // 查和记在同一个事务里、发之前就记：否则同一瞬间的多个请求都查到「还没发过」，全部放行
   const reserved = withTransaction(db => {
-    assertCodeSendAllowed(ip, now);
+    assertCodeSendAllowed(from, now);
     checkSendAllowed(scene, email, now);
-    return db.prepare('INSERT INTO mail_send_log (scene, email, sentAt, ip) VALUES (?, ?, ?, ?)').run(scene, email, now, ip || null).lastInsertRowid;
+    return db.prepare('INSERT INTO mail_send_log (scene, email, sentAt, ip, relayed) VALUES (?, ?, ?, ?, ?)').run(scene, email, now, ipBucket(source.ip) || null, source.relayed ? 1 : 0).lastInsertRowid;
   });
 
   const code = newCode();

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { normalizeEmail, sendCode, mailEnabled, MailError, SCENE_SIGNIN } from '@/lib/mail-auth';
 import { emailIsAccount } from '@/lib/mail-policy';
-import { clientIp } from '@/lib/login-throttle';
+import { codeSource } from '@/lib/relay-source';
 import { CodeSendBlocked } from '@/lib/code-send-guard';
 import { verifyCaptcha, CaptchaRejected } from '@/lib/captcha';
 
@@ -35,9 +35,10 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const source = codeSource(request, email);
     // 人机验证在**发送之前**：没过就不该产生任何外发调用，也不该占配额
-    await verifyCaptcha(captchaToken, clientIp(request), { account: normalizeEmail(email), purpose: 'login' });
-    await sendCode(SCENE_SIGNIN, email, clientIp(request));
+    await verifyCaptcha(captchaToken, source.ip, { account: normalizeEmail(email), purpose: 'login' });
+    await sendCode(SCENE_SIGNIN, email, source);
     return NextResponse.json({ ok: true });
   } catch (e) {
     // 三类失败三个码，客户端处置不同：403 你没过人机验证 / 429 你太快了 / 400 你填的东西不对
