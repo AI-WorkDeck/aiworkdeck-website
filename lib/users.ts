@@ -100,22 +100,41 @@ export function isDeletedUser(user: User): boolean {
 
 // scrypt 的异步回调版：耗时挪到 libuv 线程池，避免 scryptSync 那样整段占满事件循环
 // （高并发登录时会拖慢全站，包括纯静态页面渲染）。哈希格式不变：<saltHex>:<hashHex>。
-const scryptAsync = promisify(crypto.scrypt) as (
+const scryptAsync = promisify((...args: Parameters<typeof crypto.scrypt>) => crypto.scrypt(...args)) as unknown as (
   password: string,
   salt: string,
   keylen: number
 ) => Promise<Buffer>;
 
+/** 口令哈希很费时间，而且占用全站共用的线程池：同时只算这么多个，其余排队；队满就请对方稍后再试。 */
+export const MAX_PASSWORD_CHECKS = 2;
+export const MAX_PASSWORD_QUEUE = 100;
+export class PasswordCheckBusy extends Error {}
+// 挂在 globalThis 上：构建后各接口可能各有一份本模块，计数要全进程共用
+const checks = ((globalThis as { __awdPasswordChecks?: { running: number; queue: (() => void)[] } }).__awdPasswordChecks ??= { running: 0, queue: [] });
+async function derive(password: string, salt: string): Promise<Buffer> {
+  if (checks.running < MAX_PASSWORD_CHECKS) checks.running++;
+  else if (checks.queue.length >= MAX_PASSWORD_QUEUE) throw new PasswordCheckBusy('Too many password checks at once');
+  else await new Promise<void>(resolve => checks.queue.push(resolve)); // 轮到时直接接手前一个的位置
+  try {
+    return await scryptAsync(password, salt, 64);
+  } finally {
+    const next = checks.queue.shift();
+    if (next) next();
+    else checks.running--;
+  }
+}
+
 export async function hashPassword(password: string): Promise<string> {
   const salt = crypto.randomBytes(16).toString('hex');
-  const hash = (await scryptAsync(password, salt, 64)).toString('hex');
+  const hash = (await derive(password, salt)).toString('hex');
   return `${salt}:${hash}`;
 }
 
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
   const [salt, hash] = stored.split(':');
   if (!salt || !hash) return false;
-  const candidate = await scryptAsync(password, salt, 64);
+  const candidate = await derive(password, salt);
   const expected = Buffer.from(hash, 'hex');
   return candidate.length === expected.length && crypto.timingSafeEqual(candidate, expected);
 }

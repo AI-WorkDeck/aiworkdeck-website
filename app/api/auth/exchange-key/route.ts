@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyFirstContact, passwordError, reviewLoginUser } from '@/lib/password-flow';
 import { withTransaction } from '@/lib/db';
 import { findUserById, type User } from '@/lib/users';
-import { findUserByAccount, verifyPassword } from '@/lib/users';
+import { findUserByAccount, verifyPassword, PasswordCheckBusy } from '@/lib/users';
 import { countActiveKeys, issueLoginKey } from '@/lib/api-keys';
 import { gateForUser, SUPPORT_EMAIL } from '@/lib/phone-policy';
-import { loginAllowed, recordLoginFailure, clearLoginFailures, clientIp } from '@/lib/login-throttle';
+import { reserveAttempt, clientIp } from '@/lib/login-throttle';
 import { bindCircleFirm } from '@/lib/circle-firms';
 import { auditLoginKey, auditWebsiteLoginFailure } from '@/lib/firm-audit-account';
 
@@ -39,18 +39,26 @@ export async function POST(request: NextRequest) {
   } else if (account && password && password.length <= 72) {
     // 匿名端点 + 验对就发 Key = 无限次数的口令试探口，必须计次。
     // 手机号那条不走这里：验证码自带 5 次作废 + 冷却 + 日配额。
-    const ip = clientIp(request);
-    if (!loginAllowed(account, ip)) {
+    const attempt = reserveAttempt(account, clientIp(request));
+    if (!attempt) {
       return NextResponse.json({ error: 'too_many_attempts' }, { status: 429 });
     }
     const found = findUserByAccount(account);
-    if (!found || !(await verifyPassword(password, found.passwordHash))) {
-      recordLoginFailure(account, ip);
+    let right: boolean;
+    try {
+      right = !!found && await verifyPassword(password, found.passwordHash);
+    } catch (e) {
+      attempt.release();
+      if (e instanceof PasswordCheckBusy) return NextResponse.json({ error: 'service_unavailable' }, { status: 503 });
+      throw e;
+    }
+    if (!found || !right) {
+      attempt.fail();
       auditWebsiteLoginFailure(found, 'exchange_key', request);
       // 与账号不存在同一个响应，不透露账号是否存在
       return NextResponse.json({ error: 'invalid_credentials' }, { status: 401 });
     }
-    clearLoginFailures(account);
+    attempt.succeed();
     user = found;
   } else {
     return NextResponse.json({ error: 'missing_fields' }, { status: 400 });
