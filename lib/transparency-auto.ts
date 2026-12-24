@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { installMarks } from './account-marks';
+import { accountMarks, installMarks } from './account-marks';
 import { getDb } from '@/lib/db';
 import { COST_CATALOG, gatewayCostWindow } from '@/lib/cost-ledger';
 import { SITE_ID, siteConfigOf } from '@/lib/site-config';
@@ -83,6 +83,7 @@ function emptyFigures(): AutoFigures {
 // ---------------------------------------------------------------------------
 
 interface StoredUser {
+    id: string;
     createdAt?: string;
     deletedAt?: string;
 }
@@ -106,8 +107,9 @@ function beijingDate(iso: string): string {
 function countUsers(from: string, to: string): { total: number; fresh: number } {
     let total = 0;
     let fresh = 0;
+    const marks = accountMarks();
     for (const u of readUsersFile()) {
-        if (u.deletedAt) continue;
+        if (u.deletedAt || marks.get(u.id)?.internal) continue;
         const createdAt = u.createdAt;
         if (!createdAt || createdAt >= to) continue;
         total += 1;

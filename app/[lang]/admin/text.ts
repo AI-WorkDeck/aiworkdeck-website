@@ -44,7 +44,7 @@ export const T = {
         failures: n => `24 小时内 ${n} 次请求失败，比平时多`,
         pluginSync: () => '插件超过两小时没有同步',
     } satisfies Record<TodoKind, (n: number, names: string[]) => string>,
-    feedbackDown: '反馈暂时读不到',
+    feedbackDown: (sites: string[]) => `${sites.join('和')}的反馈暂时读不到`,
     requestsMissing: '退款和数据请求暂无数据：网站上的提交入口还没上线',
 
     funnel: '新用户走到哪一步',
@@ -86,13 +86,14 @@ export const T = {
         firstUse: '注册当天起 7 天内第一次干了活的人。注册还不满 7 天的单独列出。',
         secondWeek: '第一次用起来之后，在第 8 到 14 天又干了活的人。还没到第 14 天的单独列出。',
         uses: '近 30 个完整自然日里，每样东西有多少人用成过。同一个人用多次只算一次。AI 对话和改稿在记录里分不开，所以合在一起。',
-        income: '本月 1 日起实际收到的钱，减去本月退款。苹果和谷歌的收入没有扣除它们的抽成。用余额买东西不重复计算。',
-        cost: '本月 1 日起 AI 模型和代购服务的采购价。不含服务器、短信和支付手续费。我们自己和测试账号用掉的也是真花的钱，所以算在内。',
+        income: '本月 1 日起实际收到的钱，减去苹果和谷歌的退款。微信和 Stripe 的退款系统里没有记录，没有减。苹果和谷歌的抽成也没有减。用余额买东西不重复计算。',
+        cost: '本月 1 日起 AI 模型和代购服务的采购价。不含服务器、短信和支付手续费；用户余额用完后多出来的零头没有记录。我们自己和测试账号用掉的也是真花的钱，所以算在内。',
         balance: '收入减去成本。',
     },
 
     charges: {
         stuck: (n: number, at: string) => `有 ${n} 笔 AI 扣费没有结清，最早的是 ${at}。系统每小时会再试一次，也可以现在就试。`,
+        manual: (n: number) => `有 ${n} 笔 AI 用量自动结不清，用户没有被多扣。请让技术同事核对。`,
         settle: '现在再试一次',
         settling: '正在结算…',
         failures: '最近 24 小时失败的请求：',
@@ -106,6 +107,7 @@ export const T = {
         checkHint: '这些看起来像我们自己的账号。确认之前仍按真实用户统计。',
         none: '没有符合的账号',
         name: '用户', contact: '联系方式', reveal: '点开看完整的',
+        lastLogin: '最后登录', unknown: '没有记录',
         lastWork: '最后使用', lastWorkDef: '最后一次真正用它干活的日期，只登录不算',
         activeDays: (days: number) => `近 ${days} 天用了几天`,
         cost: 'AI 成本', costDef: (days: number) => `近 ${days} 天 AI 和服务的采购价`,

@@ -89,6 +89,7 @@ fs.writeFileSync('data/users.json', JSON.stringify([
   user('kept-real', '2026-10-01T00:00:00Z', { email: `partner@${ownDomain}` }), // 自动认定，被人工改回
   user('reviewer', '2026-10-01T00:00:00Z', { email: 'store-review@test.local' }),
   user('seeded', '2026-10-01T00:00:00Z', { email: 'x@seed.example' }),
+  user('closed-test', '2026-10-01T00:00:00Z', { deletedAt: '2026-12-20T00:00:00Z' }),
   user('closed', '2026-12-05T00:00:00Z', { deletedAt: '2026-12-20T00:00:00Z' }),
 ]));
 const { getDb } = await import('@/lib/db');
@@ -135,11 +136,20 @@ report(PC(3), '2026-12-19', 'dev');
 
 setMark('account', 'colleague', true);
 setMark('account', 'kept-real', false);
+setMark('account', 'closed-test', true);
 const marks = accountMarks();
-assert.deepEqual([...marks].filter(([, x]) => x.internal).map(([id]) => id).sort(), ['colleague', 'mailbox', 'reviewer', 'seeded']);
+assert.deepEqual([...marks].filter(([, x]) => x.internal).map(([id]) => id).sort(), ['closed-test', 'colleague', 'mailbox', 'reviewer', 'seeded']);
 assert.equal(marks.get('reviewer')!.auto, 'review');
 assert.equal(marks.get('kept-real')!.decided, true);
 assert.equal([...installMarks().values()].filter(x => x.internal).length, 2);
+
+// 复核发现的几种情形
+db.prepare("INSERT INTO gateway_hold (taskId,userId,service,op,holdLedgerId,estimatedUnits,status,createdAt,holdExpiresAt) VALUES ('h1','lawyer2','asr','transcribe',1,1,'released','2026-12-08T03:00:00Z','x')").run();
+gateway('lawyer2', '2026-12-08T03:00:00Z', 'asr'); // 提交成功、转写失败：不算在用
+db.prepare("INSERT INTO ai_turn_ledger (accountId,turnId,outcome,billable,reason,createdAt) VALUES ('lawyer2','t1','completed',0,'no_assistant_result','2026-12-09T03:00:00Z')").run();
+const { tombstoneUserId } = await import('@/lib/account-deletion');
+order(tombstoneUserId('closed-test'), 5500, '2026-12-05T00:00:00Z'); // 测试账号注销后，钱不能回到收入里
+order(tombstoneUserId('closed'), 100, '2026-12-05T00:00:00Z'); // 真实用户注销前付的仍是收入
 
 const feedback = (status: string) => ({
   NEW: [{ id: 1, text: 'same', appVersion: '1' }, { id: 2, text: 'same ', appVersion: '1' }, { id: 3, text: null, appVersion: '1' }, { id: 4, text: 'x', appVersion: 'dev' }],
@@ -161,12 +171,14 @@ assert.equal(s.weeks[8].people + s.weeks[9].people, 1, 'lawyer2 的文字识别'
 assert.equal(s.funnel.now.registered, 1, '已注销的不算；北京时间 12-02 注册');
 assert.equal(s.uses.find(u => u.use === 'transfer')!.people, 1);
 assert.equal(s.uses.find(u => u.use === 'law')!.people, 0, '失败的检索不算');
-assert.equal(s.money.incomeCents, 1000);
+assert.equal(s.money.incomeCents, 1000 + 100);
+assert.equal(s.uses.find(u => u.use === 'asr')!.people, 0, '转写失败不算用成');
+assert.equal(s.weeks[10].people, 0);
 assert.equal(s.money.refundCents, 300);
 // 8 笔 × 1 元 + 逐次 2 + 汇总 5；covered 的 5 不重复。自己人用掉 3 笔
 assert.equal(Math.round(s.money.aiCostCents), 800 + 200 + 500);
 assert.equal(Math.round(s.money.internalCostCents), 300);
-assert.equal(m.balanceOf(s.money), 1000 - 300 - 1500);
+assert.equal(m.balanceOf(s.money), 1100 - 300 - 1500);
 assert.equal(s.feedback!.open, 3, '同一段话只算一条，源码构建的不算');
 assert.equal(s.requestsAvailable, false, '表还没有时不报错，也不说成 0');
 const text = JSON.stringify(s);
@@ -174,7 +186,7 @@ for (const secret of ['lawyer1', 'colleague', 'test.local', '139']) assert.ok(!t
 
 const all = await siteSummary(true, NOW);
 assert.equal(all.weeks[11].people, 5, '打开开关后把标记的也算上');
-assert.equal(all.money.incomeCents, 1000 + 9900);
+assert.equal(all.money.incomeCents, 1100 + 9900 + 5500);
 
 inboxDown = true;
 assert.equal((await siteSummary(false, NOW)).feedback, null, '收件箱读不到要说读不到');
@@ -190,6 +202,19 @@ assert.equal(withRequests.todo.find(t => t.kind === 'requests')!.count, 1);
   assert.deepEqual(findOwnAccounts({ devices: ['our-mac%'], phoneMasks: [] }), ['lawyer2'], '标过的不重复返回');
   assert.deepEqual(findOwnAccounts({ devices: [], phoneMasks: ['139****0001'] }), ['lawyer1']);
   assert.deepEqual(findOwnAccounts({ devices: [], phoneMasks: ['139****0002'] }), []);
+}
+
+// ---- 没结清的扣费与失败明细 ----
+{
+  const { stuckCharges, recentFailures } = await import('@/lib/admin-summary');
+  platform('lawyer1', '2026-12-23T20:00:00Z', 'usage_pending', null);
+  platform('lawyer1', '2026-12-23T20:00:00Z', 'refunded_pending', null);
+  platform('lawyer1', '2026-12-24T01:30:00Z', 'usage_pending', null); // 不到一小时
+  platform('colleague', '2026-12-24T01:00:00Z', 'released', null);
+  platform('lawyer1', '2026-12-24T01:00:00Z', 'released', null);
+  const stuck = stuckCharges(NOW);
+  assert.deepEqual([stuck.retry, stuck.manual], [1, 1]);
+  assert.deepEqual(recentFailures(NOW), [{ name: 'ai', failed: 1, total: 1 }], '测试账号的失败不列');
 }
 
 // ---- 插件同步只在国际站有意义 ----

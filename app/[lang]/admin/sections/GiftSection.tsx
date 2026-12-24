@@ -5,6 +5,7 @@ import { Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAdminSite } from '../AdminWorkspace';
+import { LoadState } from '../LoadState';
 import { EmptyState, Field, Notice, Panel, SectionHeader, Skeleton, StatusDot, TableShell, TableSkeleton, Thead, TD, TH, TH_RIGHT, TR, type Tone } from '../ui';
 
 interface GiftCodeView {
@@ -34,8 +35,9 @@ const GIFT_STATUS: Record<GiftCodeView['status'], { tone: Tone; label: string }>
 };
 
 export function GiftSection() {
-    const { fetch, config, copy, locale } = useAdminSite();
+    const { fetch, config, copy, locale, needLogin } = useAdminSite();
     const fmtYuan = (cents: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: config.currency }).format(cents / 100);
+    const [loadError, setLoadError] = useState('');
     const [busy, setBusy] = useState('');
     const [gift, setGift] = useState<GiftData | null>(null);
     const [giftKind, setGiftKind] = useState<'recharge' | 'entitlement'>('recharge');
@@ -47,11 +49,10 @@ export function GiftSection() {
     const [giftBatch, setGiftBatch] = useState<string[]>([]);
 
     const loadGift = useCallback(async () => {
-        const res = await fetch('/api/admin/gift-codes');
-        if (!res.ok) {
-            setGift(null);
-            return;
-        }
+        setLoadError('');
+        const res = await fetch('/api/admin/gift-codes').catch(() => null);
+        if (res?.status === 401) return needLogin();
+        if (!res?.ok) return setLoadError(!res ? copy.networkError : res.status === 503 ? copy.notConnected : copy.unavailable);
         const d: GiftData = await res.json();
         setGift(d);
         setGiftFeature(prev => prev || d.features[0]?.key || '');
@@ -166,6 +167,8 @@ export function GiftSection() {
             setBusy('');
         }
     };
+
+    if (loadError && !gift) return <LoadState error={loadError} onRetry={loadGift} />;
 
     return (
         <>

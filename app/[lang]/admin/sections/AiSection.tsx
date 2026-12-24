@@ -78,7 +78,7 @@ interface CommerceData {
 
 export function AiSection() {
     const bailianManaged = useAdminSite().copy.bailianManaged;
-    const { fetch, config, copy, locale } = useAdminSite();
+    const { fetch, config, copy, locale, needLogin } = useAdminSite();
     const fmtYuan = (cents: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: config.currency }).format(cents / 100);
     const [loadError, setLoadError] = useState('');
     const [data, setData] = useState<Overview | null>(null);
@@ -109,10 +109,7 @@ export function AiSection() {
         setLoadError('');
         try {
             const res = await fetch('/api/admin/overview');
-            if (res.status === 401) {
-                setData(null);
-                return;
-            }
+            if (res.status === 401) return needLogin();
             if (!res.ok) {
                 setData(null);
                 setLoadError(res.status === 503 ? copy.notConnected : copy.unavailable);

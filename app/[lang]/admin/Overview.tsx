@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChevronRight, RefreshCw } from 'lucide-react';
 import {
     balanceOf, combine, SMALL_GROUP, todoList,
@@ -32,7 +32,10 @@ export function Overview({ scope, clients, open }: { scope: Scope; clients: Reco
     const [failed, setFailed] = useState<SiteId[]>([]);
     const [busy, setBusy] = useState(false);
 
+    const seq = useRef(0);
+
     const load = useCallback(async (includeMarked: boolean) => {
+        const mine = ++seq.current;
         setBusy(true);
         const next: Loaded = {};
         const down: SiteId[] = [];
@@ -46,6 +49,8 @@ export function Overview({ scope, clients, open }: { scope: Scope; clients: Reco
                 down.push(site);
             }
         }));
+        // 连点开关时，晚到的旧结果不能盖掉新的
+        if (mine !== seq.current) return;
         setData(next);
         setFailed(down);
         setBusy(false);
@@ -170,7 +175,7 @@ function NorthStar({ weeks, sites, note }: { weeks: SiteSummary['weeks']; sites:
 
 function TodoList({ sites, open, showSite }: { sites: SiteSummary[]; open: (tab: Tab, scope?: Scope) => void; showSite: boolean }) {
     const items = todoList(sites);
-    const noFeedback = sites.every(s => s.feedback === null);
+    const noFeedback = sites.filter(s => s.feedback === null).map(s => T.sites[s.site]);
     return (
         <section>
             <Heading>{T.todo}</Heading>
@@ -188,9 +193,9 @@ function TodoList({ sites, open, showSite }: { sites: SiteSummary[]; open: (tab:
                     </li>
                 ))}
             </ul>
-            {(noFeedback || sites.some(s => !s.requestsAvailable)) && (
+            {(noFeedback.length > 0 || sites.some(s => !s.requestsAvailable)) && (
                 <p className="mt-3 text-xs leading-relaxed text-neutral-gray-medium">
-                    {[noFeedback && T.feedbackDown, sites.some(s => !s.requestsAvailable) && T.requestsMissing].filter(Boolean).join('。')}。
+                    {[noFeedback.length > 0 && T.feedbackDown(noFeedback), sites.some(s => !s.requestsAvailable) && T.requestsMissing].filter(Boolean).join('。')}。
                 </p>
             )}
         </section>

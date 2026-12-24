@@ -95,6 +95,7 @@ export function UsersSection() {
                             {heading('activeDays', U.activeDays(data.days), true)}
                             {heading('costCents', U.cost, true, U.costDef(data.days))}
                             {heading('registeredAt', U.registered)}
+                            <th className={`${TH} whitespace-nowrap`}>{U.lastLogin}</th>
                             <th className={TH_RIGHT}>{U.kind}</th>
                         </tr>
                     </thead>
@@ -114,6 +115,7 @@ export function UsersSection() {
                                     <td className={TD_NUM}>{u.activeDays}</td>
                                     <td className={TD_NUM}>{money.format(u.costCents / 100)}</td>
                                     <td className={`${TD} whitespace-nowrap`}>{day(u.registeredAt)}</td>
+                                    <td className={`${TD} whitespace-nowrap`}>{u.lastLoginAt ? day(u.lastLoginAt) : <span className="text-neutral-gray-medium">{U.unknown}</span>}</td>
                                     <td className={`${TD} text-right`}>
                                         {reason && <span className="me-3 text-xs text-neutral-gray-medium">{reason}</span>}
                                         {u.suggested && <Button variant="ghost" size="sm" disabled={busy === u.id} onClick={() => mark(u, false)}>{U.isReal}</Button>}

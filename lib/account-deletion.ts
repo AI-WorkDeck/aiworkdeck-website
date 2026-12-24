@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { accountMarks, setMark } from './account-marks';
 import path from 'path';
 import crypto from 'crypto';
 import { getDb, withTransaction } from './db';
@@ -364,6 +365,9 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
       db.prepare(
         'UPDATE openrouter_keys SET disabledAt = COALESCE(disabledAt, ?), encKey = NULL, userId = ? WHERE userId = ?'
       ).run(now, tombstone, userId);
+
+      // 自动认定靠邮箱，注销会清空邮箱：先把「内部 / 测试」记下来，免得测试账号的钱回到统计里
+      if (accountMarks().get(userId)?.internal) setMark('account', userId, true, now);
 
       // 墓碑化。**必须一次全换**：任何一张漏掉的表都能把 userId 重新接回其余记录，
       // 半套墓碑等于没有墓碑。

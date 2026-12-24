@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAdminSite } from '../AdminWorkspace';
+import { LoadState } from '../LoadState';
 import { ConfigStatus, Notice, Panel, SectionHeader, StatusDot, TableShell, TableSkeleton, Thead, TD, TD_NUM, TH, TH_RIGHT, TR } from '../ui';
 
 interface PricingRowView {
@@ -71,19 +72,19 @@ function grossMarginRate(cost: number, credits: number): number | null {
 }
 
 export function PricingSection() {
-    const { fetch, config, locale } = useAdminSite();
+    const { fetch, config, copy, locale, needLogin } = useAdminSite();
     const fmtYuan = (cents: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: config.currency }).format(cents / 100);
+    const [loadError, setLoadError] = useState('');
     const [busy, setBusy] = useState('');
     const [pricing, setPricing] = useState<PricingData | null>(null);
     const [pricingDrafts, setPricingDrafts] = useState<Record<string, PricingDraft>>({});
     const [pricingMsg, setPricingMsg] = useState('');
 
     const loadPricing = useCallback(async () => {
-        const res = await fetch('/api/admin/pricing');
-        if (!res.ok) {
-            setPricing(null);
-            return;
-        }
+        setLoadError('');
+        const res = await fetch('/api/admin/pricing').catch(() => null);
+        if (res?.status === 401) return needLogin();
+        if (!res?.ok) return setLoadError(!res ? copy.networkError : res.status === 503 ? copy.notConnected : copy.unavailable);
         const d: PricingData = await res.json();
         setPricing(d);
         setPricingDrafts(
@@ -153,6 +154,8 @@ export function PricingSection() {
         setPricingMsg(`${id} 已保存：${derivedCredits(d.row.costCentsPerUnit, d.row.marginMultiplier, d.row.exactPrice)} 分/${UNIT_LABEL[d.row.unit] ?? d.row.unit}`);
         loadPricing();
     };
+
+    if (loadError && !pricing) return <LoadState error={loadError} onRetry={loadPricing} />;
 
     return (
         <>

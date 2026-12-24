@@ -41,7 +41,7 @@ export function SkillsSection() {
         <>
             <SectionHeader
                 title="Skill 管理"
-                description="广场在架的全部 Skill。精选会进广场首屏推荐位；下架只从广场移除，已安装的桌面端不受影响。"
+                description={`共 ${data.skills.length} 个，累计安装 ${data.skills.reduce((n, s) => n + s.downloads, 0)} 次。精选会进广场首屏推荐位；下架只从广场移除，已安装的桌面端不受影响。`}
             />
             <Panel padded={false}>
                 {data.skills.length === 0 ? (

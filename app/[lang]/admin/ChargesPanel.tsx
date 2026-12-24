@@ -8,7 +8,8 @@ import { Notice } from './ui';
 import { useAdminData } from './useAdminData';
 
 interface Charges {
-    count: number;
+    retry: number;
+    manual: number;
     oldestAt: string | null;
     failures: { name: string; failed: number; total: number }[];
 }
@@ -29,9 +30,10 @@ export function ChargesPanel() {
     const failures = data.failures.filter(f => f.failed > 0);
     return (
         <>
-            {data.count > 0 && (
+            {data.manual > 0 && <Notice tone="warn">{T.charges.manual(data.manual)}</Notice>}
+            {data.retry > 0 && (
                 <Notice tone="warn">
-                    <p>{T.charges.stuck(data.count, new Date(data.oldestAt!).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }))}</p>
+                    <p>{T.charges.stuck(data.retry, new Date(data.oldestAt!).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }))}</p>
                     <Button variant="outline" size="sm" className="mt-3" disabled={state === 'busy'} onClick={settle}>{state === 'busy' ? T.charges.settling : T.charges.settle}</Button>
                     {state === 'failed' && <p role="alert" className="mt-2">{copy.unavailable}</p>}
                 </Notice>
