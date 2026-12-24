@@ -64,7 +64,8 @@ export function parseDesktopAnswer(body: unknown): DesktopAnswer | null {
 const PER_DAY = 200;
 /** The same record sent again is stored once. Never touches what counts for the web client. */
 export function recordDesktopAnswer(userId: string, a: DesktopAnswer, now = new Date().toISOString()): 'recorded' | 'duplicate' | 'not_applicable' | 'conflict' | 'too_many' | 'closed' {
-  if (!applies()) return 'not_applicable';
+  // The site alone decides: whether the web client asks at the moment says nothing about an answer given in the desktop app
+  if (SITE_ID !== 'cn') return 'not_applicable';
   return withTransaction(() => {
     // Nothing is added to an account that was closed while the request was on its way, as with a request that comes later.
     if (isAccountClosed(userId)) return 'closed';

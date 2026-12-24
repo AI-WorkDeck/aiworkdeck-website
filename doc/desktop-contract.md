@@ -250,7 +250,7 @@ trialStartedAt, trialEndsAt, region, serverTime`（字段集由 `scripts/verify-
 | answer | `yes` 同意；`no` 撤回，或被问到时没有同意 |
 | answeredAt | 用户作出回答的时间，UTC，固定写到毫秒（`2026-12-28T01:02:03.004Z`）。重发、补记都填原来的时间 |
 | noticeVersion | 当时那版告知，`YYYY-MM-DD` |
-| kind | `live` 当时就发出；`retry` 当时没发成、后来重发；`backfill` 升级前只存在本机的记录，升级后补记 |
+| kind | `live` 第一次发送；`retry` 之前发过、没有收到回复，重发；`backfill` 升级前只存在本机的记录，升级后补记（重发也不变） |
 
 - **200** `{ recorded, duplicate }`：新存一条 `true/false`；同一条重发 `false/true`；国际站不存，`false/false`。
 - **400** `invalid_body`、**409** `id_conflict`（编号已被另一条记录使用）：重发也不会成功，桌面端不再重试。
