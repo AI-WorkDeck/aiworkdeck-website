@@ -1,15 +1,16 @@
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { getDb, withTransaction } from './db';
-import { findUserById, findUserByAccount, findUserByPhone, findOrCreateByPhone, findOrCreateByEmail, hashPassword, isDeletedUser, type User } from './users';
+import { findUserById, findUserByAccount, findUserByPhone, findOrCreateByPhone, findOrCreateByEmail, hashPassword, isDeletedUser, PasswordCheckBusy, type User } from './users';
 import { phoneIsAccount } from './phone-policy';
 import { emailIsAccount } from './mail-policy';
 import { verifyCode as verifySms, SCENE_SIGNIN, SCENE_PASSWORD_RESET, normalizePhone, SmsError } from './sms-auth';
 import { verifyCode as verifyMail, normalizeEmail, MailError } from './mail-auth';
 import { grantSignupBonus } from './signup-grant';
-import { reviewCodeAccepts } from './review-account';
+import { isReviewIdentity, reviewCodeAccepts } from './review-account';
 import { logVerifiedSignupReferral } from './signup-referral';
 import { bindCircleFirm, validateCircleFirmCode } from './circle-firms';
+import { reserveAttempt } from './login-throttle';
 import { signOutAllDevices } from './api-keys';
 import { finishKeyReplacements } from './openrouter-rotation';
 
@@ -20,6 +21,7 @@ export class PasswordFlowError extends Error {
 }
 export function passwordError(error: unknown) {
   if (error instanceof PasswordFlowError) return NextResponse.json({ error: error.code }, { status: error.status });
+  if (error instanceof PasswordCheckBusy) return NextResponse.json({ error: 'service_unavailable' }, { status: 503 });
   if (error instanceof SmsError || error instanceof MailError) return NextResponse.json({ error: 'invalid_code' }, { status: 401 });
   return NextResponse.json({ error: 'internal_error' }, { status: 500 });
 }
@@ -53,7 +55,12 @@ export function setupForVerifiedUser(user: User, account: string) {
  * Never call this from setup/reset/bind. Ordinary delivered OTP does not enable it. */
 export function reviewLoginUser(body: Record<string, unknown>): User | null {
   const contact = contactFrom(body);
-  if (!reviewCodeAccepts(contact.account, typeof body.code === 'string' ? body.code : '')) return null;
+  if (!isReviewIdentity(contact.account)) return null;
+  // The code stays the same, so it has the limit of a password. Counted apart from password sign-in, and by account only.
+  const attempt = reserveAttempt(`review:${contact.account}`, '');
+  if (!attempt) throw new PasswordFlowError('too_many_attempts', 429);
+  if (!reviewCodeAccepts(contact.account, typeof body.code === 'string' ? body.code : '')) { attempt.fail(); return null; }
+  attempt.succeed();
   const found = contact.kind === 'phone' ? findOrCreateByPhone(contact.account) : findOrCreateByEmail(contact.account);
   if (found.created) { try { grantSignupBonus(found.user.id); } catch { /* retain review account provisioning */ } }
   return found.user;

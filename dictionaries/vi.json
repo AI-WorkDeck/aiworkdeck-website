@@ -2382,7 +2382,8 @@
       "activeNote": "Số lượt cài đặt đã báo cáo telemetry trong 30 ngày qua.",
       "downloads": "Lượt tải trình cài đặt",
       "downloadsNote": "Tổng số lượt tải tất cả tài nguyên trình cài đặt trên GitHub Releases.",
-      "asOf": "Tính đến {time}"
+      "asOf": "Tính đến {time}",
+      "usageStatsStopped": "Trang quốc tế không còn nhận thống kê sử dụng từ ứng dụng máy tính."
     },
     "reports": {
       "eyebrow": "Nửa năm một lần",
