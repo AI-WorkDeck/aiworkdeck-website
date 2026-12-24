@@ -3,7 +3,7 @@
 import { resolveRuntimeUser } from '@/lib/platform-ai/auth';
 import { resolveKeyUser } from '@/lib/account-auth';
 import { platformModels, intlDefaultModel, domesticDefaultModel } from '@/lib/platform-ai/catalog';
-import { platformProvider, bailianConfig, deepseekConfig, BAILIAN_MODEL_NOTES } from '@/lib/platform-ai/config';
+import { platformProvider, bailianConfig, deepseekConfig, BAILIAN_MODEL_NOTES, BAILIAN_HELPER_MODELS } from '@/lib/platform-ai/config';
 import { bqtLinkedLawyer } from '@/lib/bqt-member';
 import { AiGatewayError, gatewayError } from '@/lib/platform-ai/proxy';
 import { getUserMarginMultiplier } from '@/lib/circle-firms';
@@ -17,12 +17,14 @@ export async function GET(request:Request) {
     const bqt=!!bqtLinkedLawyer(user.id);
     // intl: closed-weight families only where the region rule allows them (item 302); cn unchanged
     const region=platformProvider()==='bailian'?null:aiRegion(request.headers);
-    const models=(await platformModels()).filter(m=>!region||modelAllowed(m.id,region));
+    const all=await platformModels(fetch,true),helper=(m:{id:string})=>!region&&BAILIAN_HELPER_MODELS.some(id=>id===m.id);
+    const models=all.filter(m=>!helper(m)&&(!region||modelAllowed(m.id,region)));
+    if(!models.length)throw new Error('catalog_unavailable');
     // intl (non-包晴天) uses the same default as /ai-key: DeepSeek V4 Pro, else the previous fallback
     const preferred=bqt?deepseekConfig().defaultModel:bailianConfig().defaultModel;
     const defaultModel=platformProvider()==='bailian'?domesticDefaultModel(models,preferred):!bqt?intlDefaultModel(models)
       :models.find(m=>m.id===preferred&&m.supportsTools)?.id??models.find(m=>m.supportsTools)?.id;
     return Response.json({defaultModel,provider:platformProvider(),currency:platformProvider()==='bailian'?'CNY':'USD',marginMultiplier:getUserMarginMultiplier(user.id),
-      models:region?models:models.map(m=>BAILIAN_MODEL_NOTES[m.id]?{...m,note:BAILIAN_MODEL_NOTES[m.id]}:m),...(region?{aiRegion:region}:{})},{headers:{'Cache-Control':'no-store'}});
+      models:region?models:models.map(m=>BAILIAN_MODEL_NOTES[m.id]?{...m,note:BAILIAN_MODEL_NOTES[m.id]}:m),...(region?{aiRegion:region}:{helperModels:all.filter(helper)})},{headers:{'Cache-Control':'no-store'}});
   }catch(e){return gatewayError(e,request);}
 }
