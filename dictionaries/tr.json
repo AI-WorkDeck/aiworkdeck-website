@@ -973,7 +973,7 @@
   },
   "authPage": {
     "loginTitle": "Giriş yap",
-    "registerTitle": "Kaydet",
+    "registerTitle": "Hesap oluştur",
     "loginTab": "Giriş yap",
     "registerTab": "Kaydet",
     "account": "Kullanıcı adı veya e-posta",
@@ -2968,5 +2968,18 @@
     "dataCreditsTitle": "Veri kaynakları",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Yapay zekâ modelleri için ülke tespiti, CC BY 4.0 lisanslı IP to Country Lite veritabanını kullanır."
+  },
+  "accountReady": {
+    "title": "Hesabınız hazır",
+    "signedInAs": "Hesap: {account}",
+    "downloadMac": "Mac için indir",
+    "downloadWin": "Windows için indir",
+    "downloadOther": "Masaüstü uygulamasını indir",
+    "downloading": "İndiriliyor",
+    "downloadingNext": "Kurulum bitince uygulamayı açın ve bu hesapla oturum açın.",
+    "web": "Hemen tarayıcıda başlayın",
+    "webNote": "Kurulum gerekmez. İlk açılışta yaklaşık 100 MB indirilir.",
+    "account": "Hesabıma git",
+    "mobile": "Bilgisayarınızda {url} adresini açın, masaüstü uygulamasını indirin ve bu hesapla oturum açın."
   }
 }

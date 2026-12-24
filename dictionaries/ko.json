@@ -973,7 +973,7 @@
   },
   "authPage": {
     "loginTitle": "로그인",
-    "registerTitle": "등록",
+    "registerTitle": "계정 만들기",
     "loginTab": "로그인",
     "registerTab": "등록",
     "account": "사용자 이름 또는 이메일",
@@ -2968,5 +2968,18 @@
     "dataCreditsTitle": "데이터 출처",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "AI 모델 이용 가능 지역 판단에는 CC BY 4.0 라이선스의 IP to Country Lite 데이터베이스를 사용합니다."
+  },
+  "accountReady": {
+    "title": "계정이 준비되었습니다",
+    "signedInAs": "계정: {account}",
+    "downloadMac": "Mac용 다운로드",
+    "downloadWin": "Windows용 다운로드",
+    "downloadOther": "데스크톱 앱 다운로드",
+    "downloading": "다운로드 중",
+    "downloadingNext": "설치가 끝나면 앱을 열고 이 계정으로 로그인하세요.",
+    "web": "지금 브라우저에서 시작하기",
+    "webNote": "설치가 필요 없습니다. 처음 열 때 약 100MB를 내려받습니다.",
+    "account": "내 계정으로 가기",
+    "mobile": "컴퓨터에서 {url}을 열어 데스크톱 앱을 내려받고 이 계정으로 로그인하세요."
   }
 }

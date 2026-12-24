@@ -975,7 +975,7 @@
   },
   "authPage": {
     "loginTitle": "登录",
-    "registerTitle": "注册",
+    "registerTitle": "注册账户",
     "loginTab": "登录",
     "registerTab": "注册",
     "account": "用户名或邮箱",
@@ -2970,5 +2970,18 @@
     "dataCreditsTitle": "数据来源致谢",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "AI 模型可用地区的判定使用 IP to Country Lite 数据库，按 CC BY 4.0 许可使用。"
+  },
+  "accountReady": {
+    "title": "账户已建好",
+    "signedInAs": "账户：{account}",
+    "downloadMac": "下载 Mac 版",
+    "downloadWin": "下载 Windows 版",
+    "downloadOther": "下载桌面版",
+    "downloading": "正在下载",
+    "downloadingNext": "装好后打开应用，用这个账户登录。",
+    "web": "现在就在浏览器里用",
+    "webNote": "不用安装。首次打开约需下载 100 MB。",
+    "account": "去账户页",
+    "mobile": "请在电脑上打开 {url}，下载桌面版并用这个账户登录。"
   }
 }

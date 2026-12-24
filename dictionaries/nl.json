@@ -1003,7 +1003,7 @@
   },
   "authPage": {
     "loginTitle": "Inloggen",
-    "registerTitle": "Registreren",
+    "registerTitle": "Account aanmaken",
     "loginTab": "Inloggen",
     "registerTab": "Registratie",
     "account": "Gebruikersnaam of e-mailadres",
@@ -3016,5 +3016,18 @@
     "dataCreditsTitle": "Gegevensbronnen",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "De landbepaling voor AI-modellen gebruikt de database IP to Country Lite, gelicentieerd onder CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Je account is klaar",
+    "signedInAs": "Account: {account}",
+    "downloadMac": "Downloaden voor Mac",
+    "downloadWin": "Downloaden voor Windows",
+    "downloadOther": "De desktop-app downloaden",
+    "downloading": "Bezig met downloaden",
+    "downloadingNext": "Open na de installatie de app en log in met dit account.",
+    "web": "Nu in de browser beginnen",
+    "webNote": "Niets te installeren. De eerste keer wordt ongeveer 100 MB gedownload.",
+    "account": "Naar mijn account",
+    "mobile": "Open {url} op je computer, download de desktop-app en log in met dit account."
   }
 }

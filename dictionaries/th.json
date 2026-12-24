@@ -973,7 +973,7 @@
   },
   "authPage": {
     "loginTitle": "ลงชื่อเข้าใช้",
-    "registerTitle": "ลงทะเบียน",
+    "registerTitle": "สร้างบัญชี",
     "loginTab": "ลงชื่อเข้าใช้",
     "registerTab": "ลงทะเบียน",
     "account": "ชื่อผู้ใช้หรืออีเมล",
@@ -2968,5 +2968,18 @@
     "dataCreditsTitle": "แหล่งข้อมูล",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "การระบุประเทศสำหรับโมเดล AI ใช้ฐานข้อมูล IP to Country Lite ภายใต้สัญญาอนุญาต CC BY 4.0"
+  },
+  "accountReady": {
+    "title": "บัญชีของคุณพร้อมแล้ว",
+    "signedInAs": "บัญชี: {account}",
+    "downloadMac": "ดาวน์โหลดสำหรับ Mac",
+    "downloadWin": "ดาวน์โหลดสำหรับ Windows",
+    "downloadOther": "ดาวน์โหลดแอปเดสก์ท็อป",
+    "downloading": "กำลังดาวน์โหลด",
+    "downloadingNext": "เมื่อติดตั้งเสร็จ ให้เปิดแอปแล้วเข้าสู่ระบบด้วยบัญชีนี้",
+    "web": "เริ่มใช้ในเบราว์เซอร์ตอนนี้",
+    "webNote": "ไม่ต้องติดตั้ง การเปิดครั้งแรกจะดาวน์โหลดประมาณ 100 MB",
+    "account": "ไปที่บัญชีของฉัน",
+    "mobile": "เปิด {url} บนคอมพิวเตอร์ ดาวน์โหลดแอปเดสก์ท็อป แล้วเข้าสู่ระบบด้วยบัญชีนี้"
   }
 }

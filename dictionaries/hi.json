@@ -988,7 +988,7 @@
   },
   "authPage": {
     "loginTitle": "साइन इन करें",
-    "registerTitle": "रजिस्टर",
+    "registerTitle": "खाता बनाएँ",
     "loginTab": "साइन इन करें",
     "registerTab": "रजिस्टर",
     "account": "उपयोगकर्ता नाम या ईमेल",
@@ -2992,5 +2992,18 @@
     "dataCreditsTitle": "डेटा स्रोत",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "AI मॉडल के लिए देश की पहचान IP to Country Lite डेटाबेस से की जाती है, जो CC BY 4.0 लाइसेंस के अंतर्गत है।"
+  },
+  "accountReady": {
+    "title": "आपका खाता तैयार है",
+    "signedInAs": "खाता: {account}",
+    "downloadMac": "Mac के लिए डाउनलोड करें",
+    "downloadWin": "Windows के लिए डाउनलोड करें",
+    "downloadOther": "डेस्कटॉप ऐप डाउनलोड करें",
+    "downloading": "डाउनलोड हो रहा है",
+    "downloadingNext": "इंस्टॉल होने के बाद ऐप खोलें और इसी खाते से साइन इन करें।",
+    "web": "अभी ब्राउज़र में शुरू करें",
+    "webNote": "कुछ इंस्टॉल नहीं करना है। पहली बार खोलने पर लगभग 100 MB डाउनलोड होता है।",
+    "account": "मेरे खाते पर जाएँ",
+    "mobile": "अपने कंप्यूटर पर {url} खोलें, डेस्कटॉप ऐप डाउनलोड करें और इसी खाते से साइन इन करें।"
   }
 }

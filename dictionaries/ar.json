@@ -1036,7 +1036,7 @@
   },
   "authPage": {
     "loginTitle": "تسجيل الدخول",
-    "registerTitle": "التسجيل",
+    "registerTitle": "إنشاء حساب",
     "loginTab": "تسجيل الدخول",
     "registerTab": "التسجيل",
     "account": "اسم المستخدم أو البريد الإلكتروني",
@@ -3045,5 +3045,18 @@
     "dataCreditsTitle": "مصادر البيانات",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "يستخدم تحديد البلد لنماذج الذكاء الاصطناعي قاعدة بيانات IP to Country Lite المرخّصة بموجب CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "حسابك جاهز",
+    "signedInAs": "الحساب: {account}",
+    "downloadMac": "تنزيل لنظام Mac",
+    "downloadWin": "تنزيل لنظام Windows",
+    "downloadOther": "تنزيل تطبيق سطح المكتب",
+    "downloading": "جارٍ التنزيل",
+    "downloadingNext": "بعد التثبيت، افتح التطبيق وسجّل الدخول بهذا الحساب.",
+    "web": "ابدأ الآن في المتصفح",
+    "webNote": "لا حاجة إلى التثبيت. يُنزّل التشغيل الأول نحو 100 ميغابايت.",
+    "account": "الانتقال إلى حسابي",
+    "mobile": "افتح {url} على حاسوبك، ونزّل تطبيق سطح المكتب، ثم سجّل الدخول بهذا الحساب."
   }
 }

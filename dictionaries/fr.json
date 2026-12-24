@@ -1013,7 +1013,7 @@
   },
   "authPage": {
     "loginTitle": "Se connecter",
-    "registerTitle": "S'inscrire",
+    "registerTitle": "Créer un compte",
     "loginTab": "Se connecter",
     "registerTab": "S'inscrire",
     "account": "Nom d'utilisateur ou e-mail",
@@ -3032,5 +3032,18 @@
     "dataCreditsTitle": "Crédits des données",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "La détermination du pays pour les modèles d'IA utilise la base de données IP to Country Lite, sous licence CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Votre compte est prêt",
+    "signedInAs": "Compte : {account}",
+    "downloadMac": "Télécharger pour Mac",
+    "downloadWin": "Télécharger pour Windows",
+    "downloadOther": "Télécharger l’application de bureau",
+    "downloading": "Téléchargement en cours",
+    "downloadingNext": "Une fois installée, ouvrez l’application et connectez-vous avec ce compte.",
+    "web": "Commencer dans le navigateur",
+    "webNote": "Rien à installer. Le premier démarrage télécharge environ 100 Mo.",
+    "account": "Aller à mon compte",
+    "mobile": "Ouvrez {url} sur votre ordinateur, téléchargez l’application de bureau et connectez-vous avec ce compte."
   }
 }

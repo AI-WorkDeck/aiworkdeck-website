@@ -1003,7 +1003,7 @@
   },
   "authPage": {
     "loginTitle": "Σύνδεση",
-    "registerTitle": "Εγγραφή",
+    "registerTitle": "Δημιουργία λογαριασμού",
     "loginTab": "Σύνδεση",
     "registerTab": "Εγγραφή",
     "account": "Όνομα χρήστη ή email",
@@ -3016,5 +3016,18 @@
     "dataCreditsTitle": "Πηγές δεδομένων",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Ο προσδιορισμός χώρας για τα μοντέλα AI χρησιμοποιεί τη βάση δεδομένων IP to Country Lite, με άδεια CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Ο λογαριασμός σας είναι έτοιμος",
+    "signedInAs": "Λογαριασμός: {account}",
+    "downloadMac": "Λήψη για Mac",
+    "downloadWin": "Λήψη για Windows",
+    "downloadOther": "Λήψη της εφαρμογής υπολογιστή",
+    "downloading": "Γίνεται λήψη",
+    "downloadingNext": "Μετά την εγκατάσταση, ανοίξτε την εφαρμογή και συνδεθείτε με αυτόν τον λογαριασμό.",
+    "web": "Ξεκινήστε τώρα στο πρόγραμμα περιήγησης",
+    "webNote": "Δεν χρειάζεται εγκατάσταση. Η πρώτη εκκίνηση κατεβάζει περίπου 100 MB.",
+    "account": "Μετάβαση στον λογαριασμό μου",
+    "mobile": "Ανοίξτε το {url} στον υπολογιστή σας, κατεβάστε την εφαρμογή και συνδεθείτε με αυτόν τον λογαριασμό."
   }
 }

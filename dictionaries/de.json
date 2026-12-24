@@ -1003,7 +1003,7 @@
   },
   "authPage": {
     "loginTitle": "Anmelden",
-    "registerTitle": "Registrieren",
+    "registerTitle": "Konto erstellen",
     "loginTab": "Anmelden",
     "registerTab": "Registrierung",
     "account": "Benutzername oder E-Mail",
@@ -3016,5 +3016,18 @@
     "dataCreditsTitle": "Datenquellen",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Die Länderzuordnung für KI-Modelle nutzt die Datenbank IP to Country Lite, lizenziert unter CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Ihr Konto ist bereit",
+    "signedInAs": "Konto: {account}",
+    "downloadMac": "Für Mac herunterladen",
+    "downloadWin": "Für Windows herunterladen",
+    "downloadOther": "Desktop-App herunterladen",
+    "downloading": "Download läuft",
+    "downloadingNext": "Öffnen Sie nach der Installation die App und melden Sie sich mit diesem Konto an.",
+    "web": "Jetzt im Browser starten",
+    "webNote": "Keine Installation nötig. Beim ersten Start werden etwa 100 MB geladen.",
+    "account": "Zu meinem Konto",
+    "mobile": "Öffnen Sie {url} auf Ihrem Computer, laden Sie die Desktop-App herunter und melden Sie sich mit diesem Konto an."
   }
 }

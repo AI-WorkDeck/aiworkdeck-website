@@ -520,7 +520,7 @@
     "privacyLink": "《隱私政策》",
     "registerBtn": "註冊",
     "registerTab": "註冊",
-    "registerTitle": "註冊",
+    "registerTitle": "註冊帳戶",
     "rememberMe": "記住我（30 天內免登入）",
     "resendIn": "{n} 秒後可重發",
     "resetHint": "驗證碼僅用於驗證身份和重置密碼。重置後請使用新密碼登入。",
@@ -2968,5 +2968,18 @@
     "dataCreditsTitle": "資料來源致謝",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "AI 模型可用地區的判定使用 IP to Country Lite 資料庫，依 CC BY 4.0 授權使用。"
+  },
+  "accountReady": {
+    "title": "帳戶已建好",
+    "signedInAs": "帳戶：{account}",
+    "downloadMac": "下載 Mac 版",
+    "downloadWin": "下載 Windows 版",
+    "downloadOther": "下載桌面版",
+    "downloading": "正在下載",
+    "downloadingNext": "裝好後開啟應用程式，用這個帳戶登入。",
+    "web": "現在就在瀏覽器裡用",
+    "webNote": "不用安裝。首次開啟約需下載 100 MB。",
+    "account": "前往帳戶頁",
+    "mobile": "請在電腦上開啟 {url}，下載桌面版並用這個帳戶登入。"
   }
 }

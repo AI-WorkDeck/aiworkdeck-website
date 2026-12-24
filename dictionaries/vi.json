@@ -973,7 +973,7 @@
   },
   "authPage": {
     "loginTitle": "Đăng nhập",
-    "registerTitle": "Đăng ký",
+    "registerTitle": "Tạo tài khoản",
     "loginTab": "Đăng nhập",
     "registerTab": "Đăng ký",
     "account": "Tên người dùng hoặc email",
@@ -2968,5 +2968,18 @@
     "dataCreditsTitle": "Nguồn dữ liệu",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Việc xác định quốc gia cho các mô hình AI sử dụng cơ sở dữ liệu IP to Country Lite, theo giấy phép CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Tài khoản của bạn đã sẵn sàng",
+    "signedInAs": "Tài khoản: {account}",
+    "downloadMac": "Tải cho Mac",
+    "downloadWin": "Tải cho Windows",
+    "downloadOther": "Tải ứng dụng máy tính",
+    "downloading": "Đang tải xuống",
+    "downloadingNext": "Cài xong, hãy mở ứng dụng và đăng nhập bằng tài khoản này.",
+    "web": "Bắt đầu ngay trên trình duyệt",
+    "webNote": "Không cần cài đặt. Lần mở đầu tiên tải khoảng 100 MB.",
+    "account": "Đến tài khoản của tôi",
+    "mobile": "Mở {url} trên máy tính, tải ứng dụng và đăng nhập bằng tài khoản này."
   }
 }

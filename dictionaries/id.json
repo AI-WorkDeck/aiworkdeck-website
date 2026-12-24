@@ -973,7 +973,7 @@
   },
   "authPage": {
     "loginTitle": "Masuk",
-    "registerTitle": "Daftar",
+    "registerTitle": "Buat akun",
     "loginTab": "Masuk",
     "registerTab": "Daftar",
     "account": "Nama pengguna atau email",
@@ -2968,5 +2968,18 @@
     "dataCreditsTitle": "Kredit data",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Penentuan negara untuk model AI menggunakan basis data IP to Country Lite, berlisensi CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Akun Anda sudah siap",
+    "signedInAs": "Akun: {account}",
+    "downloadMac": "Unduh untuk Mac",
+    "downloadWin": "Unduh untuk Windows",
+    "downloadOther": "Unduh aplikasi desktop",
+    "downloading": "Mengunduh",
+    "downloadingNext": "Setelah terpasang, buka aplikasi dan masuk dengan akun ini.",
+    "web": "Mulai sekarang di browser",
+    "webNote": "Tidak perlu memasang apa pun. Pembukaan pertama mengunduh sekitar 100 MB.",
+    "account": "Ke akun saya",
+    "mobile": "Buka {url} di komputer, unduh aplikasi desktop, lalu masuk dengan akun ini."
   }
 }

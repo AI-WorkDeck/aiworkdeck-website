@@ -1018,7 +1018,7 @@
   },
   "authPage": {
     "loginTitle": "Войти",
-    "registerTitle": "Регистрация",
+    "registerTitle": "Создать учётную запись",
     "loginTab": "Войти",
     "registerTab": "Регистрация",
     "account": "Имя пользователя или email",
@@ -3018,5 +3018,18 @@
     "dataCreditsTitle": "Источники данных",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Для определения страны для моделей ИИ используется база данных IP to Country Lite под лицензией CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Учётная запись готова",
+    "signedInAs": "Учётная запись: {account}",
+    "downloadMac": "Скачать для Mac",
+    "downloadWin": "Скачать для Windows",
+    "downloadOther": "Скачать настольное приложение",
+    "downloading": "Загрузка",
+    "downloadingNext": "После установки откройте приложение и войдите с этой учётной записью.",
+    "web": "Начать в браузере",
+    "webNote": "Ничего не нужно устанавливать. При первом запуске загрузится около 100 МБ.",
+    "account": "Перейти в учётную запись",
+    "mobile": "Откройте {url} на компьютере, скачайте настольное приложение и войдите с этой учётной записью."
   }
 }

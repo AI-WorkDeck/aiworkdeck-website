@@ -973,7 +973,7 @@
   },
   "authPage": {
     "loginTitle": "サインイン",
-    "registerTitle": "登録",
+    "registerTitle": "アカウントを作成",
     "loginTab": "サインイン",
     "registerTab": "登録",
     "account": "ユーザー名またはメールアドレス",
@@ -2968,5 +2968,18 @@
     "dataCreditsTitle": "データの出典",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "AI モデルの利用可能地域の判定には、CC BY 4.0 ライセンスの IP to Country Lite データベースを使用しています。"
+  },
+  "accountReady": {
+    "title": "アカウントの準備ができました",
+    "signedInAs": "アカウント：{account}",
+    "downloadMac": "Mac 版をダウンロード",
+    "downloadWin": "Windows 版をダウンロード",
+    "downloadOther": "デスクトップ版をダウンロード",
+    "downloading": "ダウンロード中",
+    "downloadingNext": "インストールしたらアプリを開き、このアカウントでログインしてください。",
+    "web": "今すぐブラウザで使う",
+    "webNote": "インストール不要。初回は約 100 MB をダウンロードします。",
+    "account": "アカウントページへ",
+    "mobile": "パソコンで {url} を開き、デスクトップ版をダウンロードして、このアカウントでログインしてください。"
   }
 }

@@ -1003,7 +1003,7 @@
   },
   "authPage": {
     "loginTitle": "Sign in",
-    "registerTitle": "Register",
+    "registerTitle": "Create an account",
     "loginTab": "Sign in",
     "registerTab": "Register",
     "account": "Username or email",
@@ -3016,5 +3016,18 @@
     "dataCreditsTitle": "Data credits",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Country lookup for AI models uses the IP to Country Lite database, licensed under CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Your account is ready",
+    "signedInAs": "Account: {account}",
+    "downloadMac": "Download for Mac",
+    "downloadWin": "Download for Windows",
+    "downloadOther": "Download the desktop app",
+    "downloading": "Downloading",
+    "downloadingNext": "When it is installed, open the app and sign in with this account.",
+    "web": "Start in the browser now",
+    "webNote": "Nothing to install. The first start downloads about 100 MB.",
+    "account": "Go to my account",
+    "mobile": "Open {url} on your computer, download the desktop app and sign in with this account."
   }
 }
