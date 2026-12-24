@@ -46,6 +46,9 @@ const {withTransaction,getDb}=await import('@/lib/db');
 const {grantCredits,getBalance}=await import('@/lib/credits');
 process.env.OPENROUTER_API_KEY='synthetic';
 withTransaction(d=>grantCredits(d,{userId:'relay',pool:'topup',amountCents:10000,ledgerKind:'recharge'}));
+const {recoverPending,reserveCostCny,saveReceipt,submitted}=await import('@/lib/platform-ai/billing');
+/** The size the relay assumes for one message of n characters. */
+const assumedInput=(n:number)=>Buffer.byteLength(JSON.stringify({messages:[{role:'user',content:'x'.repeat(n)}]}))+32+1024;
 let relayed:Record<string,unknown>={},usage:Record<string,unknown>={};
 const upstream=(async(url:string|URL|Request,init?:RequestInit)=>{assert.equal(String(url),'https://openrouter.ai/api/v1/chat/completions');relayed=JSON.parse(String(init?.body));
   return relayed.stream?new Response([{choices:[{delta:{content:'ok'}}]},{choices:[{delta:{},finish_reason:'stop'}],usage}].map(f=>`data: ${JSON.stringify(f)}\n\n`).join('')+'data: [DONE]\n\n',{headers:{'Content-Type':'text/event-stream'}})
@@ -80,8 +83,47 @@ const listed=async()=>{const res=await relayModels(new Request('https://www.work
 assert.deepEqual((await listed()).models.map(m=>m.id),['a/only-safety','a/mixed','a/good','deepseek/deepseek-v4-pro','a/two-prices']);
 assert.equal((await listed()).defaultModel,'deepseek/deepseek-v4-pro');
 
+// The hold covers a long-prompt price and, for models that search by themselves, one search.
+const [long,search]=[host('b/long','Parasail'),host('perplexity/search','Perplexity')] as {pricing:object}[];
+Object.assign(long.pricing,{overrides:[{min_prompt_tokens:2000,prompt:'0.00001',completion:'0.00003'}]});Object.assign(search.pricing,{web_search:'0.018'});
+const plain=host('b/plain','Parasail');Object.assign(plain.pricing,{web_search:'0.018'});
+const earlier=menu;menu=['b/long','b/plain','perplexity/search'].map(id=>model(id));hosts=[long,search,plain] as typeof hosts;reset();await platformModels();
+const cost=(usd:number)=>{usage={prompt_tokens:1000,completion_tokens:1000,total_tokens:2000,cost:usd};};
+const account=(id:string,cents:number)=>{const users=JSON.parse(fs.readFileSync('data/users.json','utf8'));users.push({...users[0],id,username:id,email:`${id}@example.test`});fs.writeFileSync('data/users.json',JSON.stringify(users));
+  withTransaction(d=>grantCredits(d,{userId:id,pool:'topup',amountCents:cents,ledgerKind:'recharge'}));};
+const ask=(userId:string,model:string,id:string,stream=false,content='hi')=>chatCompletion(userId,new Request('https://www.workdeck.ai/api/account/ai/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','x-request-id':id},body:JSON.stringify({model,messages:[{role:'user',content}],max_tokens:1000,stream})}),upstream);
+const shortfalls=()=>(getDb().prepare("SELECT detail FROM admin_audit WHERE action='ai_usage_shortfall'").all() as {detail:string}[]).map(r=>JSON.parse(r.detail));
+account('holds',10000);cost(0.001);
+await ask('holds','b/plain','hold-plain-1');await ask('holds','b/long','hold-short-1');await ask('holds','b/long','hold-long-01',false,'x'.repeat(2000));await ask('holds','perplexity/search','hold-search1');
+assert.deepEqual(['hold-plain-1','hold-short-1','hold-search1'].map(id=>settled(id).reserveCents),[1,1,3],'a search is only counted for models that search by themselves');
+assert.equal(settled('hold-long-01').reserveCents,Math.ceil((assumedInput(2000)*10+1000*30)/1e6*120));
+assert.deepEqual((await zeroRetentionRouting('b/long')).provider.max_price,{prompt:1,completion:3},'the routing limit stays the standard price');
+// Above the hold: the rest comes from the balance, the answer is delivered, nothing is refunded.
+for(const stream of [false,true]){
+  const u=`over-${stream}`,id=`${u}-request`;account(u,1000);cost(0.093);
+  const res=await ask(u,'perplexity/search',id,stream),body=await res.text(),row=settled(id);
+  assert.equal(res.status,200,body);assert.match(body,/ok/);assert.doesNotMatch(body,/"error"/);
+  assert.deepEqual([row.state,row.errorCode,row.reserveCents,row.chargedCents,row.chargeExact,getBalance(u)],['settled',null,3,11,'11.16',989]);
+  getDb().prepare("UPDATE platform_ai_request SET createdAt='2026-01-01T00:00:00.000Z' WHERE requestId=?").run(id);recoverPending();assert.equal(getBalance(u),989);
+}
+assert.equal(shortfalls().length,0);
+// The balance is not enough: down to zero, never below, the rest is recorded once and not carried to later calls.
+for(const stream of [false,true]){
+  const u=`poor-${stream}`,id=`${u}-request`;account(u,5);cost(0.093);
+  const res=await ask(u,'perplexity/search',id,stream),body=await res.text(),row=settled(id);
+  assert.equal(res.status,200,body);assert.match(body,/ok/);assert.doesNotMatch(body,/"error"/);
+  assert.deepEqual([row.state,row.chargedCents,row.chargeExact,getBalance(u)],['settled',5,'5.16',0]);
+  assert.deepEqual(shortfalls().filter(s=>s.userId===u),[{userId:u,requestId:id,owedCents:11,takenCents:5,shortfallCents:6,phase:'platform_ai'}]);
+  assert.equal((getDb().prepare('SELECT carryCents c FROM ai_charge_carry WHERE userId=?').get(u) as {c:string}).c,'0.16');
+  await assert.rejects(ask(u,'perplexity/search',`${u}-again`),/Credits/);
+}
+// The server stopped after the receipt: recovery charges the same way.
+account('stopped',1000);reserveCostCny('stopped','stopped-request',{},'perplexity/search',0.02,{international:true});submitted('stopped','stopped-request');
+saveReceipt('stopped','stopped-request',{cost:0.093},0.093,true);getDb().prepare("UPDATE platform_ai_request SET createdAt=? WHERE requestId='stopped-request'").run(new Date(Date.now()-16*60_000).toISOString());
+recoverPending();recoverPending();assert.deepEqual([settled('stopped-request').state,getBalance('stopped')],['settled',989]);
+
 // The list cannot be read: nothing is loosened. Only models whose providers are fixed in the code are offered.
-listUp=false;reset();
+menu=earlier;listUp=false;reset();
 const warn=console.warn;console.warn=()=>{};
 assert.deepEqual((await listAiModels()).map(m=>m.id),['deepseek/deepseek-v4-pro','x-ai/grok-4.3']);
 assert.deepEqual(await zeroRetentionRouting('a/good'),{provider:{zdr:true,data_collection:'deny',ignore:IGNORE},service_tier:'default'},'no known price: the standard tier is asked for by name');

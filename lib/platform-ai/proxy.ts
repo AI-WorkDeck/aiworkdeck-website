@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { randomUUID } from 'crypto';
-import { zeroRetentionMaxPrice, zeroRetentionRouting } from './zero-retention';
+import { zeroRetentionCallPrice, zeroRetentionRouting } from './zero-retention';
 import { hasCacheWrite, platformModels, usageCostCnyExact, type PlatformModel } from './catalog';
 import { bailianModelConstraints, bailianConfig, deepseekConfig, deepseekConfigured, isDeepSeekModelId, mapToDeepSeekUpstreamModel, platformProvider } from './config';
 import { retireOpenRouter, reserve, reserveCostCny, turnTagFrom, authorizeCostCny, authorizeReserve, submitted, pending, saveReceipt, concludeReceipt, requestRow, release } from './billing';
@@ -178,16 +178,16 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
   const input=validateChat({...raw,model:model.id},model);
   // 国际站：只走不留存的供应方，不走更贵的优先处理档。先取好，预留额度之后不再等网络
   const viaOpenRouter=!isBailian&&!useDedicatedDeepseek;
-  const routing=viaOpenRouter?await zeroRetentionRouting(model.id):undefined,dearest=viaOpenRouter?await zeroRetentionMaxPrice(model.id):null;
+  const routing=viaOpenRouter?await zeroRetentionRouting(model.id):undefined,dearest=viaOpenRouter?await zeroRetentionCallPrice(model.id,input.inputTokens):null;
   const id=request.headers.get('x-request-id')||randomUUID();
   if(!/^[A-Za-z0-9_-]{8,128}$/.test(id))throw new AiGatewayError('invalid_request');
   if(isBailian)await retireOpenRouter(userId);
   let priceOf:(usage:Obj)=>Dec;
   if(viaOpenRouter) {
-    // 按 OpenRouter 报回的实际成本结算，和付费 Skill 一样；预留按可能用到的最高单价
+    // 按 OpenRouter 报回的实际成本结算，和付费 Skill 一样；预留按可能用到的最高单价，不够时结算从余额补扣
     const exchange=getExchangeRateInfo().rate;
     const inputPrice=Math.max(...model.priceTiers.map(t=>t.input),dearest?.prompt??0),outputPrice=Math.max(...model.priceTiers.map(t=>t.output),dearest?.completion??0);
-    const maxCostCny=(input.inputTokens*inputPrice+input.outputTokens*outputPrice)/1e6*exchange;
+    const maxCostCny=((input.inputTokens*inputPrice+input.outputTokens*outputPrice)/1e6+(dearest?.perCall??0))*exchange;
     await authorizeCostCny(userId,id,maxCostCny,model.id);
     reserveCostCny(userId,id,input.body,model.id,maxCostCny,{model,exchange,international:true},input.thinking,turnTagFrom(request));
     priceOf=usage=>mul(usage.cost,exchange);

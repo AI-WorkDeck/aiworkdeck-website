@@ -26,6 +26,9 @@ const ONLY: Record<string, string[]> = {
 
 /** prompt / completion：可能用到的供应方里标准档最高的价，美元每百万 token。 */
 interface Entry { prompt: number; completion: number }
+/** 只用来算预留：长文本等加价（从多少输入 token 起），以及每次调用另收的钱（美元）。 */
+interface Extra { overrides: (Entry & { from: number })[]; perCall: number }
+let extras = new Map<string, Extra>();
 let cache: { until: number; models: Map<string, Entry> } | undefined;
 let pending: Promise<Map<string, Entry> | undefined> | undefined;
 export function clearZeroRetentionCache() { cache = undefined; pending = undefined; }
@@ -36,7 +39,7 @@ const has = (names: string[], name: string) => names.some(n => n.toLowerCase() =
 const perMillion = (price: unknown) => Number((Number(price) * 1e6).toPrecision(12));
 
 function parse(data: unknown): Map<string, Entry> {
-  const models = new Map<string, Entry>(), rows = (data as { data?: unknown })?.data;
+  const models = new Map<string, Entry>(), added = new Map<string, Extra>(), rows = (data as { data?: unknown })?.data;
   if (!Array.isArray(rows)) return models;
   for (const e of rows) {
     const provider = e?.provider_name, id = e?.model_id, prompt = perMillion(e?.pricing?.prompt), completion = perMillion(e?.pricing?.completion);
@@ -45,7 +48,15 @@ function parse(data: unknown): Map<string, Entry> {
     if (e.service_tier === 'priority' || e.service_tier === 'ultrafast') continue;
     const known = models.get(id);
     models.set(id, { prompt: Math.max(prompt, known?.prompt ?? 0), completion: Math.max(completion, known?.completion ?? 0) });
+    const extra = added.get(id) ?? { overrides: [], perCall: 0 };
+    for (const o of Array.isArray(e.pricing.overrides) ? e.pricing.overrides : [])
+      extra.overrides.push({ from: Number(o?.min_prompt_tokens) || 0, prompt: perMillion(o?.prompt) || 0, completion: perMillion(o?.completion) || 0 });
+    // Perplexity 的模型每次都自己搜索，按一次算；别的模型只有调用方要求才搜索，这里不会发生
+    const search = id.startsWith('perplexity/') ? Number(e.pricing.web_search) || 0 : 0;
+    extra.perCall = Math.max(extra.perCall, (Number(e.pricing.request) || 0) + search);
+    added.set(id, extra);
   }
+  if (models.size) extras = added;
   return models;
 }
 
@@ -85,4 +96,12 @@ export async function zeroRetentionRouting(modelId: string) {
 export async function zeroRetentionMaxPrice(modelId: string): Promise<{ prompt: number; completion: number } | null> {
   const e = (await endpoints())?.get(modelId);
   return e ?? null;
+}
+
+/** 同上，再算上这么长的输入可能适用的加价和每次调用另收的钱。搜索次数事先不知道，实际超出时由结算补扣。 */
+export async function zeroRetentionCallPrice(modelId: string, inputTokens: number) {
+  const base = await zeroRetentionMaxPrice(modelId), extra = base && extras.get(modelId);
+  if (!base || !extra) return base && { ...base, perCall: 0 };
+  const reached = extra.overrides.filter(o => o.from <= inputTokens);
+  return { prompt: Math.max(base.prompt, ...reached.map(o => o.prompt)), completion: Math.max(base.completion, ...reached.map(o => o.completion)), perCall: extra.perCall };
 }

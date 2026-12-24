@@ -12,8 +12,8 @@ import type { OrKeyRow } from '../openrouter-keys';
 import * as mgmt from '../openrouter-mgmt';
 import { bailianConfigured, deepseekConfigured, isDeepSeekModelId } from './config';
 import { hasCacheWrite, usageCostCnyExact, type PlatformModel } from './catalog';
-import { addAiCharge, ceilCents, dec, decString, exactCents, toNumber, type Dec } from '../ai-carry';
-import { CIRCLE_DEEPSEEK_SOURCE_KIND, getUserMarginMultiplier } from '../circle-firms';
+import { addAiCharge, ceilCents, dec, decString, exactCents, sub, toNumber, type Dec } from '../ai-carry';
+import { CIRCLE_DEEPSEEK_SOURCE_KIND, getCircleDeepseekBalanceCents, getUserMarginMultiplier } from '../circle-firms';
 import { bqtLinkedLawyer, bqtMarginMultiplier, enqueueConsume } from '../bqt-member';
 import { isBqtEligibleModel, bqtAiCreditsCents, bqtAuthorize, bqtFunding, bqtFundingJson, bqtHasActiveRequest, bqtReserveLedgerId, bqtTakeApproval, dispatchBqtConsume } from '../bqt-ai';
 export interface PlatformRequest {
@@ -224,13 +224,23 @@ function settleIn(db:Database.Database,userId:string,id:string,exactCost:number|
       db.prepare("UPDATE platform_ai_request SET state='settled',chargedCents=?,chargeExact=?,errorCode=NULL,updatedAt=? WHERE userId=? AND requestId=?").run(cents,decString(exact),new Date().toISOString(),userId,id);
       return requestRow(userId,id)!;
     }
-    if(cap>row.reserveCents&&!acceptsPostpaid(userId,JSON.parse(row.fundingJson) as ServiceFunding)){pending(userId,id,'cost_cap_exceeded');return requestRow(userId,id)!;}
+    const funding=JSON.parse(row.fundingJson) as ServiceFunding,over=cap>row.reserveCents&&!acceptsPostpaid(userId,funding);
+    // Overseas calls are charged by the reported cost, which can hold fees nobody can know beforehand (searches).
+    if(over&&!JSON.parse(row.priceJson).international){pending(userId,id,'cost_cap_exceeded');return requestRow(userId,id)!;}
     refundSpend(db,row.reserveLedgerId,{meta:{service:'platform_ai',phase:'unreserve',requestId:id}});
-    const cents=addAiCharge(db,userId,exact);
+    const owed=addAiCharge(db,userId,exact);
+    let cents=owed;
+    if(over) { // The balance pays what is above the hold, down to zero; the rest is ours, recorded and not carried.
+      const circleOnly=funding.walletAllowed&&!isDeepSeekModelId(row.model)?getCircleDeepseekBalanceCents(userId,row.createdAt):0;
+      cents=Math.min(owed,Math.max(0,getSpendableBalance(userId,row.createdAt,funding)-circleOnly));
+      if(cents<owed)db.prepare('INSERT INTO admin_audit(ts,action,detail) VALUES (?,?,?)').run(new Date().toISOString(),'ai_usage_shortfall',
+        JSON.stringify({userId,requestId:id,owedCents:owed,takenCents:cents,shortfallCents:owed-cents,phase:'platform_ai'}));
+    }
+    const paid=sub(exact,owed-cents),chargeExact=toNumber(paid)<0?'0':decString(paid);
     const excludeSourceKinds=isDeepSeekModelId(row.model)?undefined:[CIRCLE_DEEPSEEK_SOURCE_KIND];
-    const spend=cents>0?spendCredits(db,{userId,amountCents:cents,funding:JSON.parse(row.fundingJson) as ServiceFunding,delivered:true,ledgerKind:'ai_alloc',nowIso:row.createdAt,excludeSourceKinds,
+    const spend=cents>0?spendCredits(db,{userId,amountCents:cents,funding,delivered:true,ledgerKind:'ai_alloc',nowIso:row.createdAt,excludeSourceKinds,
       meta:{service:'platform_ai',provider:'bailian',phase:'settle',requestId:id,model:row.model,costCny:cost,exchangeRate:row.exchangeRate,margin:row.margin}}):null;
-    db.prepare("UPDATE platform_ai_request SET state='settled',chargedCents=?,chargeExact=?,settleLedgerId=?,errorCode=NULL,updatedAt=? WHERE userId=? AND requestId=?").run(cents,decString(exact),spend?.id??null,new Date().toISOString(),userId,id);
+    db.prepare("UPDATE platform_ai_request SET state='settled',chargedCents=?,chargeExact=?,settleLedgerId=?,errorCode=NULL,updatedAt=? WHERE userId=? AND requestId=?").run(cents,chargeExact,spend?.id??null,new Date().toISOString(),userId,id);
     return requestRow(userId,id)!;
   })();
   return {row:settled,requestNo};
