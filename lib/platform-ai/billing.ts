@@ -2,6 +2,7 @@ import { acceptsPostpaid } from '../postpaid';
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { createHash } from 'crypto';
+import type Database from 'better-sqlite3';
 import { getDb, withTransaction } from '../db';
 import { spendCredits, refundSpend, getSpendableBalance } from '../credits';
 import { captureAiFunding, settleUsage, usdFromCents } from '../ai-quota';
@@ -10,7 +11,7 @@ import type { ServiceFunding } from '../subscription';
 import type { OrKeyRow } from '../openrouter-keys';
 import * as mgmt from '../openrouter-mgmt';
 import { bailianConfigured, deepseekConfigured, isDeepSeekModelId } from './config';
-import { usageCostCnyExact, type PlatformModel } from './catalog';
+import { hasCacheWrite, usageCostCnyExact, type PlatformModel } from './catalog';
 import { addAiCharge, ceilCents, dec, decString, exactCents, toNumber, type Dec } from '../ai-carry';
 import { CIRCLE_DEEPSEEK_SOURCE_KIND, getUserMarginMultiplier } from '../circle-firms';
 import { bqtLinkedLawyer, bqtMarginMultiplier, enqueueConsume } from '../bqt-member';
@@ -50,19 +51,71 @@ export function retireOpenRouter(userId:string,includeRetired=false):Promise<voi
   });
   retirement.set(userId,next);void next.finally(()=>{if(retirement.get(userId)===next)retirement.delete(userId);}).catch(()=>undefined);return next;
 }
-/** Unknown accepted calls are never assumed free. Refund unresolved usage and retain the incident without blocking users. */
+type Receipt=Record<string,unknown>;
+/** How recovery concludes an open call whose receipt was saved: kept in errorCode, which an open call does not use otherwise. */
+const DELIVERED='receipt_delivered',UNDELIVERED='receipt_undelivered',OPEN=['submitted','usage_pending'];
+/** Keeps a receipt the moment it arrives, whatever happens to the reply afterwards. `cost` null = it cannot be priced. Never changes state, and never forgets a delivery. */
+export function saveReceipt(userId:string,id:string,usage:Receipt,cost:number|Dec|null,delivered:boolean) {
+  const cny=cost===null||typeof cost==='number'?cost:toNumber(cost);
+  getDb().prepare(`UPDATE platform_ai_request SET usageJson=?,costCny=?,costUsd=?/exchangeRate,updatedAt=?,
+    errorCode=CASE WHEN errorCode='${DELIVERED}' THEN errorCode WHEN state='submitted' OR errorCode='${UNDELIVERED}' THEN ? ELSE errorCode END WHERE userId=? AND requestId=? AND state NOT IN ('settled','released')`)
+    .run(JSON.stringify(usage),cny,cny,new Date().toISOString(),delivered?DELIVERED:UNDELIVERED,userId,id);
+}
+/** We paid the supplier and the user does not pay: hold returned, receipt kept, entry in the admin log. */
+function absorbCost(db:Database.Database,row:PlatformRequest,reason:'nothing_delivered'|'cache_write_receipt') {
+  const {userId,requestId:id}=row,now=new Date().toISOString();
+  if(!bqtFunding(row.fundingJson))refundSpend(db,row.reserveLedgerId,{meta:{service:'platform_ai',phase:'release',requestId:id,reason}});
+  db.prepare("UPDATE platform_ai_request SET state='released',chargedCents=0,errorCode=?,updatedAt=? WHERE userId=? AND requestId=?").run(reason,now,userId,id);
+  db.prepare('INSERT INTO admin_audit(ts,action,detail) VALUES (?,?,?)').run(now,'platform_ai_cost_absorbed',JSON.stringify({userId,requestId:id,model:row.model,reason,costCny:row.costCny,usage:JSON.parse(row.usageJson!)}));
+}
+type Concluded={row:PlatformRequest;requestNo?:string};
+/** Inside a write transaction: decides by the row as it is now. `cost` is the exact amount; recovery only has the stored one. */
+function concludeSaved(db:Database.Database,userId:string,id:string,cost?:number|Dec|null):Concluded {
+  const row=requestRow(userId,id)!;
+  // Above the hold the call stays open for recovery to refund, as before.
+  if(!OPEN.includes(row.state)||!row.usageJson||row.errorCode==='cost_cap_exceeded')return {row};
+  const usage=JSON.parse(row.usageJson) as Receipt,price=cost===undefined?row.costCny:cost;
+  if(hasCacheWrite(usage))absorbCost(db,row,'cache_write_receipt');
+  else if(price===null)pending(userId,id);
+  else if(row.errorCode===DELIVERED)return settleIn(db,userId,id,price,usage);
+  else absorbCost(db,row,'nothing_delivered');
+  return {row:requestRow(userId,id)!};
+}
+/**
+ * Ends an open call whose receipt arrived. Answer text or a tool call reached the user: charge exactly the receipt.
+ * Nothing did: our cost. A cache write has its own price and should not occur: flagged, not charged.
+ * Safe to repeat: a settled, released or refunded call is never charged again.
+ */
+export function concludeReceipt(userId:string,id:string,usage:Receipt,cost:number|Dec|null,delivered:boolean) {
+  const {row,requestNo}=withTransaction(db=>{saveReceipt(userId,id,usage,cost,delivered);return concludeSaved(db,userId,id,cost);});
+  dispatchBqtConsume(requestNo);
+  return row;
+}
+/**
+ * Calls still open after 15 minutes. With a saved receipt (the server stopped before settling): concluded by it.
+ * Without one, or if that is impossible: unknown accepted calls are never assumed free, refund and retain the incident without blocking users.
+ * Each call is read again and ended in one write transaction, so a receipt saved by another process in the meantime counts.
+ */
 export function recoverPending(now=new Date().toISOString()) {
-  return withTransaction(db=>{
-    const rows=db.prepare("SELECT * FROM platform_ai_request WHERE state IN ('reserved','submitted','usage_pending') AND createdAt<?")
-      .all(new Date(Date.parse(now)-PENDING_RECOVERY_MS).toISOString()) as PlatformRequest[];
-    for(const row of rows) {
+  const before=new Date(Date.parse(now)-PENDING_RECOVERY_MS).toISOString();
+  const old=getDb().prepare("SELECT userId,requestId FROM platform_ai_request WHERE state IN ('reserved','submitted','usage_pending') AND createdAt<?").all(before) as {userId:string;requestId:string}[];
+  let refunded=0;
+  for(const {userId,requestId} of old) {
+    const requestNo=withTransaction(db=>{
+      let row=requestRow(userId,requestId)!,charge:string|undefined;
+      if(row.errorCode===DELIVERED||row.errorCode===UNDELIVERED)
+        try{({row,requestNo:charge}=db.transaction(()=>concludeSaved(db,userId,requestId))());}
+        catch(e){console.warn(`[platform-ai] saved receipt not concluded requestId=${requestId}: ${e instanceof Error?e.message:'unknown'}`);}
+      if(row.state!=='reserved'&&!OPEN.includes(row.state))return charge;
       // BQT rows never debited the wallet; preserve recovery and audit semantics without a local refund.
-      if(!bqtFunding(row.fundingJson))refundSpend(db,row.reserveLedgerId,{meta:{service:'platform_ai',phase:'incident_refund',requestId:row.requestId,reason:'unverified_usage'}});
+      if(!bqtFunding(row.fundingJson))refundSpend(db,row.reserveLedgerId,{meta:{service:'platform_ai',phase:'incident_refund',requestId,reason:'unverified_usage'}});
       db.prepare('UPDATE platform_ai_request SET state=?,chargedCents=0,errorCode=?,updatedAt=? WHERE userId=? AND requestId=?')
-        .run(row.state==='reserved'?'released':'refunded_pending',row.state==='reserved'?'not_submitted':'refunded_unverified',now,row.userId,row.requestId);
-    }
-    return rows.length;
-  });
+        .run(row.state==='reserved'?'released':'refunded_pending',row.state==='reserved'?'not_submitted':'refunded_unverified',now,userId,requestId);
+      refunded++;return undefined;
+    });
+    dispatchBqtConsume(requestNo);
+  }
+  return refunded;
 }
 function maxCostCnyFor(model:PlatformModel,inputTokens:number,outputTokens:number,thinking:boolean) {
   const prices=model.priceTiers;
@@ -146,13 +199,19 @@ export function settle(userId:string,id:string,usage:Record<string,unknown>) {
 }
 /** Charges exactly cost × margin: whole cents now, the rest carried on the account (lib/ai-carry.ts). */
 export function settleCostCny(userId:string,id:string,exactCost:number|Dec,usage:Record<string,unknown>) {
+  const {row,requestNo}=withTransaction(db=>settleIn(db,userId,id,exactCost,usage));
+  dispatchBqtConsume(requestNo);
+  return row;
+}
+/** The settlement itself, inside the caller's write transaction. The caller dispatches requestNo after the commit. */
+function settleIn(db:Database.Database,userId:string,id:string,exactCost:number|Dec,usage:Record<string,unknown>):Concluded {
   const cost=typeof exactCost==='number'?exactCost:toNumber(exactCost);
   if(!Number.isFinite(cost)||cost<0)throw new Error('usage_pending');
   let requestNo:string|undefined;
-  const settled=withTransaction(db=>{
+  const settled=(()=>{
     const row=requestRow(userId,id)!;
     if(row.state==='settled')return row;
-    if(!['submitted','usage_pending'].includes(row.state))throw new Error('uncertain_request');
+    if(!OPEN.includes(row.state))throw new Error('uncertain_request');
     const exact=exactCents(dec(exactCost),row.margin), cap=ceilCents(exact);
     db.prepare('UPDATE platform_ai_request SET usageJson=?,costCny=?,costUsd=? WHERE userId=? AND requestId=?').run(JSON.stringify(usage),cost,cost/row.exchangeRate,userId,id);
     const bqt=bqtFunding(row.fundingJson);
@@ -173,9 +232,8 @@ export function settleCostCny(userId:string,id:string,exactCost:number|Dec,usage
       meta:{service:'platform_ai',provider:'bailian',phase:'settle',requestId:id,model:row.model,costCny:cost,exchangeRate:row.exchangeRate,margin:row.margin}}):null;
     db.prepare("UPDATE platform_ai_request SET state='settled',chargedCents=?,chargeExact=?,settleLedgerId=?,errorCode=NULL,updatedAt=? WHERE userId=? AND requestId=?").run(cents,decString(exact),spend?.id??null,new Date().toISOString(),userId,id);
     return requestRow(userId,id)!;
-  });
-  dispatchBqtConsume(requestNo);
-  return settled;
+  })();
+  return {row:settled,requestNo};
 }
 /** Wallet credits plus, for a linked BQT lawyer, their BQT points (snapshot; refresh with refreshBqtSnapshot first). */
 export function domesticQuota(userId:string) {

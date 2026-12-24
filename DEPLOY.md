@@ -1674,7 +1674,7 @@ NEXT_PUBLIC_AWD_SITE=cn "$task_review_root/node_modules/.bin/tsx" --tsconfig "$t
 
 验证范围：上述顺序与恢复边界基于 `ai-key`、额度同步和 `retireOpenRouter` 的源码契约核查，不是生产迁移完成的证明。实际部署、退役/结清、隔离付费验收和旧手机重新登录恢复的已验/未验范围，应分别记录在当次发布回执；没有真实回执不得标为已验证。
 
-运维工具必须在目标站原 cwd 和环境运行（不输出供应商凭据）：`list` 查看未决记录，`reconcile` 回收超时预占并复查旧 Key；已发上游但 15 分钟没有可核实回执的请求原路退款并记 `refunded_pending`，未核实成本由平台承担，不阻断任何新平台 AI 请求，禁止把未知用量认作零。维护者核实供应商账单后，用 `close-refunded-incident USER_ID REQUEST_ID INCIDENT_REFERENCE` 留审计引用关闭记录；此动作不追扣已退款用户。旧 Web AI 同样保留独立退款和审计机制，但不因对账异常暂停新请求。
+运维工具必须在目标站原 cwd 和环境运行（不输出供应商凭据）：`list` 查看未决记录，`reconcile` 回收超时预占并复查旧 Key；已收到回执的请求按回执了结：用户已收到正文或工具调用的照回执扣一次，什么都没收到的不扣、退回预扣，记 `released`（`errorCode=nothing_delivered`，成本留在 `costCny`，并写 `admin_audit` 的 `platform_ai_cost_absorbed`）；带显式缓存写入的回执同样不扣，记 `cache_write_receipt`；上游以 HTTP 错误返回但带有计费回执的，也按「什么都没收到」处理。两种例外照旧：成本超出预扣上限的（`cost_cap_exceeded`）和退款之后才到的回执，都只留档，不补扣；已发上游但 15 分钟没有可核实回执的请求原路退款并记 `refunded_pending`，未核实成本由平台承担，不阻断任何新平台 AI 请求，禁止把未知用量认作零。维护者核实供应商账单后，用 `close-refunded-incident USER_ID REQUEST_ID INCIDENT_REFERENCE` 留审计引用关闭记录；此动作不追扣已退款用户。旧 Web AI 同样保留独立退款和审计机制，但不因对账异常暂停新请求。
 
 北京接入点不等于所有模型均只在中国大陆推理；数据处理范围按百炼各模型当前服务说明，不对用户承诺全模型境内或零留存。
 
@@ -1708,7 +1708,7 @@ CN原SITE缺省经实际确认后记为 `inferredDefault:cn`，Intl必须显式�
 和provenance逐文件SHA清单；不含data、env、任何node_modules或 `*.node`。
 原Turbopack会为external包生成 `.next/node_modules` 链接；copytree解引用后包含整包
 及better-sqlite3原生二进制，故这里改用webpack且继续严格拒绝，而非删掉运行依赖。
-固定16.4.6运行器从
+固定16.5.2运行器从
 `.next/server/preview-props.json` 读取preview参数，不能只留下旧版prerender字段；
 包校验检查该文件／字段、BUILD_ID和完整server/static，并解开最终tar再次核清单。
 HTTP smoke禁用继承代理并拒绝全部重定向，逐响应核URL仍为localhost；显式Host与
@@ -1730,6 +1730,10 @@ better-sqlite3并核ABI；此目标原位检查不能证明CI捆绑native与SG�
 部署前同时配置 BAILIAN_AVAILABLE_MODELS_FILE（格式与授权快照相同，另含 checkedAt、可选 constraints）。目录只显示授权与实测可用交集，缺快照失败关闭；不要仅同步推理授权就发布目录。constraints 记录只能思考的模型及其固定温度，在预估和预留费用前应用。思考模式不支持指定某一函数的 tool_choice，普通智能体使用自动工具选择。国内生产上线需先原位备份并准备已验证快照，再切换包含本修复的 Next 产物；国际 OpenRouter 不改。
 
 2026-11-03补充：#1667进一步将国内聊天菜单收窄为config.ts中的六个明确候选，默认qwen3.8-max；BAILIAN_DEFAULT_MODEL不再扩展菜单或改回已移除旧型号。可用快照不等于菜单，最终仍取候选/授权/实测/可计价交集。六项均已完成真实普通回复、流式工具调用与结算验证；MiniMax文本服务已开通，应用输出上限8192已实测。DeepSeek按请求开始时的北京时间峰谷价格结算，预留采用峰值。Web固定内部Flash模型不进入可选菜单。本次用户明确只合并、不部署，旧生产状态保持。
+
+2026-12-24补充：手机采集整理、自动写作的审读、Web 客户端用 `qwen3.8-flash`，听写用 `qwen3.8-omni-flash`；两个都不进菜单，但网关按名字提供。两份快照都要有这两个 ID，少一个，对应功能就回 404 `model_unavailable`（先备份，其余条目不动，无须重启）。
+
+2026-12-23补充：候选增加 `qwen4-max`。公富生产空间是默认业务空间，不能按模型限制授权，`qwen4-max` 已可推理；上线时只需把该 ID 加进 BAILIAN_AUTHORIZED_MODELS_FILE 与 BAILIAN_AVAILABLE_MODELS_FILE 两份快照（先备份，其余条目与 constraints 不动，无须重启），部署后用一次真实提问核对。撤下只需从可用快照删除该 ID。
 
 ## 门控 Next 产物上线（promote-next-artifact.yml，#1648 后续）
 

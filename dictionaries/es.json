@@ -911,6 +911,7 @@
         "ai_cancelled": "Generación cancelada."
       },
       "consent": "Entiendo que este brief se enviará a OpenRouter, Inc. (Estados Unidos) para generar el borrador, y doy mi consentimiento para esa transferencia.",
+      "consentMainland": "Entiendo que este brief se enviará, a través del servidor chino de AI WorkDeck, al acceso de Pekín de Alibaba Cloud Model Studio y que lo procesará el proveedor del modelo elegido para generar el borrador. La ubicación depende del despliegue del modelo elegido; algunos modelos pueden procesar datos fuera de China continental. Doy mi consentimiento para esa transferencia.",
       "consentLink": "Política de privacidad · transferencias transfronterizas",
       "progress": "Generando — {chars} caracteres hasta ahora, {seconds} s transcurridos",
       "cancel": "Cancelar",
@@ -1422,6 +1423,11 @@
     "teamFirmRemoveTeamConfirm": "Este equipo ya no se contará en el panel del despacho. ¿Eliminarlo?",
     "teamFirmLeave": "Salir del despacho",
     "teamFirmLeaveConfirm": "Este equipo ya no se contará en el panel del despacho. ¿Salir del despacho?",
+    "teamRemoveCodeNote": "El código de invitación actual dejará de funcionar; envíe el nuevo a quienes aún no se hayan unido.",
+    "teamFirmRemoveCodeNote": "El código de invitación actual del despacho dejará de funcionar; envíe el nuevo a los equipos que aún no se hayan unido.",
+    "teamRemoveInvitesNote": "Se cancelarán las invitaciones pendientes enviadas por esta persona: {n}.",
+    "teamRemoveDone": "Eliminado",
+    "teamRemoveDoneDesc": "Los códigos de invitación anteriores ya no funcionan. A partir de ahora, use:",
     "teamDashboardTitle": "Panel de uso",
     "teamRange7": "7 días",
     "teamRange30": "30 días",
@@ -1452,7 +1458,8 @@
     "teamMinutesOnly": "{m} min",
     "teamActionFailed": "Algo salió mal, inténtelo de nuevo",
     "teamErrors": {
-      "bad_code": "Ese código de invitación es incorrecto o ha caducado. Compruébelo e inténtelo de nuevo.",
+      "bad_code": "Ese código de invitación es incorrecto o ya no es válido. Compruébelo o pida el código nuevo.",
+      "invite_not_found": "Esta invitación ya no es válida. Pida a un administrador del equipo que le invite de nuevo.",
       "already_in_team": "Ya pertenece a un equipo: déjelo antes de unirse a otro.",
       "forbidden": "No tiene permiso para hacer eso.",
       "owner_cannot_leave": "El propietario de un equipo no puede abandonarlo. Transfiera primero la responsabilidad del equipo.",
@@ -2328,7 +2335,7 @@
       "title": "Licencias comerciales y certificación",
       "body": "Más allá de AGPL, si necesita entregas de código cerrado, plugins propietarios, operación SaaS o marcas de certificación oficiales, hable con nosotros sobre licencias comerciales y programas Certified (vías de despliegue, plugins y socios).",
       "disclaimer": "Esta página no otorga marcas registradas ni certificaciones; el uso de Certified / marcas registradas requiere un acuerdo por escrito.",
-      "cta": "Escriba a hi@aiworkdeck.com",
+      "cta": "Escriba a {email}",
       "mailSubject": "Consultar sobre licencias comerciales / Certified de AI WorkDeck"
     },
     "marketplaceAuthor": {
@@ -2356,7 +2363,7 @@
       },
       "refund": {
         "q": "¿Cuál es la política de reembolsos?",
-        "a": "Los reembolsos siguen el acuerdo de compra. Para solicitar uno, escribe a hi@aiworkdeck.com."
+        "a": "Los reembolsos siguen el acuerdo de compra. Para solicitar uno, escribe a {email}."
       },
       "regions": {
         "q": "¿Sitio de China continental o internacional?",
@@ -2419,7 +2426,8 @@
       "activeNote": "Instalaciones que reportaron telemetría en los últimos 30 días.",
       "downloads": "Descargas del instalador",
       "downloadsNote": "Descargas totales de todos los archivos del instalador en GitHub Releases.",
-      "asOf": "Datos a {time}"
+      "asOf": "Datos a {time}",
+      "usageStatsStopped": "El sitio internacional ya no recibe estadísticas de uso de la aplicación de escritorio."
     },
     "reports": {
       "eyebrow": "Semestral",
@@ -2785,6 +2793,8 @@
     }
   },
   "adminSites": {
+    "priorityReview": "Revisión prioritaria",
+    "reviewOverdue": "Más de 30 días",
     "lastLoginAt": "Último inicio de sesión",
     "lastLoginUnknown": "Sin registro",
     "lastLoginHint": "Inicio de sesión correcto en la web o el cliente; los accesos anteriores no registrados no pueden recuperarse.",
@@ -2870,6 +2880,32 @@
   "videosPage": {
     "nonlitLangNote": "Narración en inglés con subtítulos en chino integrados en el vídeo.",
     "episodeEyebrow": "{series} · Episodio {n}",
+    "searchPlaceholder": "¿Qué quiere hacer? P. ej., transcribir una grabación",
+    "searchEmpty": "No se encontró ningún vídeo. Pruebe con otras palabras.",
+    "searchClear": "Borrar",
+    "searchWords": {
+      "ep-start-01": "instalar permisos iniciar sesión cuenta micrófono",
+      "ep-start-03": "diseño ajustes paneles",
+      "ep-start-04": "comentarios error soporte contacto",
+      "ep-lit-01": "teléfono móvil sincronizar foto subir",
+      "ep-lit-02": "OCR reconocimiento de texto imagen",
+      "ep-lit-03": "grabar audio transcribir transcripción reunión",
+      "ep-lit-04": "enlace anexo fuente cita",
+      "ep-lit-05": "cronología línea de tiempo gráfico",
+      "ep-lit-06": "empresa sociedad ley búsqueda",
+      "ep-lit-07": "navegador web internet",
+      "ep-lit-08": "portapapeles copiar pegar",
+      "ep-lit-09": "tachar anonimizar privacidad ocultar",
+      "ep-lit-10": "versión historial restaurar deshacer",
+      "ep-lit-11": "convertir exportar Word a PDF",
+      "ep-nonlit-08": "control de cambios revisión aceptar rechazar contrato",
+      "ep-nonlit-12": "auditoría lote tabla",
+      "ep-team-01": "calendario agenda carga de trabajo",
+      "ep-team-02": "registro de trabajo horas facturación tiempo",
+      "ep-team-03": "portal del cliente subir solicitar documentos",
+      "ep-ext-01": "tienda instalar extensión",
+      "ep-ext-02": "acta reunión transcripción Tencent Meeting"
+    },
     "backToAll": "Todos los vídeos",
     "prev": "Anterior",
     "next": "Siguiente",

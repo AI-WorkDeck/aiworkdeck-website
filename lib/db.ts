@@ -2023,9 +2023,44 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
     },
   },
   {
+    // What was sold, written down when the order or the App Store subscription is made (lib/order-terms.ts). JSON;
+    // NULL = from before this column. Additive: older code ignores these columns.
+    version: 65,
+    up(d) {
+      for (const [table, column] of [['orders', 'terms'], ['appstore_subscription_account', 'offers'], ['appstore_subscription', 'terms']]) {
+        const cols = (d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map(c => c.name);
+        if (!cols.includes(column)) d.exec(`ALTER TABLE ${table} ADD COLUMN ${column} TEXT`);
+      }
+    },
+  },
+  {
     // Speech: the cost in migration 64 left out the AI features, which are billed separately.
     version: 66,
     up: (d) => applyServicePrices(d, SITE_ID, SPEECH_CORRECTION[SITE_ID], 66),
+  },
+  {
+    // 谁在什么时候被移出团队（或从 ADMIN 降级）：在那之前发出的邀请，这个账号不能再接受（lib/team.ts 的 shutOut）。
+    // 只记账号不记手机号；行只留到邀请的有效期（7 天）为止。纯新增：旧代码不认识这张表，照常运行。
+    // 66、67 留给别的 PR，可能晚于本条上线：migrate 按「没登记过的都跑」，后到的小号照样会跑。
+    version: 68,
+    up(d) {
+      d.exec(`CREATE TABLE IF NOT EXISTS team_removal (
+          teamId    TEXT NOT NULL,
+          accountId TEXT NOT NULL,
+          removedAt TEXT NOT NULL,
+          PRIMARY KEY (teamId, accountId)
+        );`);
+    },
+  },
+  {
+    // Web client: separate consent to possible processing outside mainland China (dev-board#2650), one row per account.
+    // 65, 68 and 70 are taken by other open changes; the runner applies any missing number, so a gap is harmless.
+    version: 71,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS web_ai_consent (
+        userId TEXT PRIMARY KEY, noticeVersion TEXT NOT NULL, consentAt TEXT NOT NULL, withdrawnAt TEXT
+      );
+    `),
   },
 ];
 
@@ -2045,14 +2080,16 @@ export function migrate(d: Database.Database, migrations = MIGRATIONS) {
   const applied = new Set((d.prepare('SELECT version FROM schema_version').all() as { version: number }[]).map(r => r.version));
   for (const m of [...migrations].sort((a, b) => a.version - b.version)) {
     if (applied.has(m.version)) continue;
+    // Another process may be migrating the same file: wait for its write lock, then look again. One of them runs it.
     const run = d.transaction(() => {
+      if (d.prepare('SELECT 1 FROM schema_version WHERE version = ?').get(m.version)) return;
       m.up(d);
       d.prepare('INSERT INTO schema_version (version, appliedAt) VALUES (?, ?)').run(
         m.version,
         new Date().toISOString()
       );
     });
-    run();
+    run.immediate();
   }
 }
 
@@ -2062,13 +2099,19 @@ export function getDb(): Database.Database {
   if (!fs.existsSync(dataDir)) {
     fs.mkdirSync(dataDir, { recursive: true });
   }
-  const d = new Database(DB_FILE);
+  db = openDb(DB_FILE);
+  return db;
+}
+
+/** Opens and migrates a database file. Exported for scripts/verify-migrate-gaps.mts. */
+export function openDb(file: string): Database.Database {
+  const d = new Database(file);
+  d.pragma('busy_timeout = 60000'); // a migration of another process may take longer than ordinary writes
   d.pragma('journal_mode = WAL');
   d.pragma('foreign_keys = ON');
-  d.pragma('busy_timeout = 5000');
   migrate(d);
-  db = d;
-  return db;
+  d.pragma('busy_timeout = 5000');
+  return d;
 }
 
 /**

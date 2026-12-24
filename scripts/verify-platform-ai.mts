@@ -56,16 +56,16 @@ await check('verified thinking-only constraints apply before billing reservation
 });
 await check('curated catalog excludes usable historical models and never substitutes unavailable selections',async()=>{
   const savedFetch=globalThis.fetch;
-  const ids=['qwen3.8-max','deepseek-v4-pro-0813','deepseek-v4.1-flash-1017','kimi/kimi-k3.1-pro','glm-5.3','MiniMax/MiniMax-M3.1-Flash','qwen3.8-flash','kimi-k3','MiniMax-M2.5'];
+  const ids=['qwen3.8-max','qwen4-max','deepseek-v4-pro-0813','deepseek-v4.1-flash-1017','kimi/kimi-k3.1-pro','glm-5.3','MiniMax/MiniMax-M3.1-Flash','qwen3.8-flash','kimi-k3','MiniMax-M2.5'];
   fs.writeFileSync('authorized.json',JSON.stringify({workspaceId:'ws-test',models:ids}));
   fs.writeFileSync('available.json',JSON.stringify({workspaceId:'ws-test',models:ids}));
   globalThis.fetch=async()=>Response.json({success:true,output:{total:ids.length,models:ids.map(id=>({...rawModel,model:id}))}});
   clearCatalogCache();
   const [internal,menu]=await Promise.all([platformModels(globalThis.fetch,true),platformModels()]);
-  assert.deepEqual(internal.map(m=>m.id),ids.slice(0,7));assert.deepEqual(menu.map(m=>m.id),ids.slice(0,6));
-  assert.deepEqual((await platformModels()).map(m=>m.id),ids.slice(0,6));
+  assert.deepEqual(internal.map(m=>m.id),ids.slice(0,8));assert.deepEqual(menu.map(m=>m.id),ids.slice(0,7));
+  assert.deepEqual((await platformModels()).map(m=>m.id),ids.slice(0,7));
   fs.writeFileSync('available.json',JSON.stringify({workspaceId:'ws-test',models:ids.filter(id=>id!=='glm-5.3')}));
-  assert.deepEqual((await platformModels()).map(m=>m.id),ids.slice(0,6).filter(id=>id!=='glm-5.3'));
+  assert.deepEqual((await platformModels()).map(m=>m.id),ids.slice(0,7).filter(id=>id!=='glm-5.3'));
   fs.writeFileSync('authorized.json',JSON.stringify({workspaceId:'ws-test',models:[model.id]}));
   fs.writeFileSync('available.json',JSON.stringify({workspaceId:'ws-test',models:[model.id]}));
   globalThis.fetch=savedFetch;clearCatalogCache();
@@ -78,6 +78,74 @@ await check('DeepSeek peak/offpeak pricing observes Beijing boundaries and refus
 });
 await check('MiniMax missing supplier output limit uses verified application cap',()=>{assert.equal(parseBailianModel({...rawModel,model:'MiniMax/MiniMax-M3.1-Flash',model_info:{...rawModel.model_info,max_output_tokens:null}})?.maxOutputTokens,8192);assert.equal(parseBailianModel({...rawModel,model_info:{...rawModel.model_info,max_output_tokens:null}}),null);});
 await check('decimal price tier boundaries and cache discount',()=>{assert.equal(usageCostCny(model,{prompt_tokens:32000,completion_tokens:0},false),0.032);assert.equal(usageCostCny(model,{prompt_tokens:32001,completion_tokens:0},false),0.096003);assert.equal(usageCostCny(model,{prompt_tokens:100,completion_tokens:10,prompt_tokens_details:{cached_tokens:50}},false),0.000075);assert.throws(()=>usageCostCny(model,{prompt_tokens:100,completion_tokens:10,prompt_tokens_details:{cached_tokens:101}},false));});
+// Prices as the live Bailian catalogue returned them on 2026-12-23, including the rows that must not price a normal call.
+const qwen4Raw={...rawModel,model:'qwen4-max',name:'Qwen4-Max',prices:[{range_name:'Default',prices:[price('input_token',10),price('output_token',30),price('input_token_cache',0.5),price('input_token_batch',5),price('output_token_batch',15),price('input_token_cache_creation_5m',12.5),price('input_token_cache_creation_1h',20),price('input_token_cache_read',0.5)]}]};
+const q4Snapshot=(ids:string[])=>{for(const f of ['authorized.json','available.json'])fs.writeFileSync(f,JSON.stringify({workspaceId:'ws-test',models:ids}));};
+/** The supplier lists qwen4-max first, so a default that follows catalogue order would pick it. */
+async function withQwen4(ids:string[],fn:()=>Promise<void>,reply?:(body:any)=>Response) {
+  const savedFetch=globalThis.fetch,all=[qwen4Raw,{...rawModel,name:'Qwen3.8-Max'},{...rawModel,model:'glm-5.3',name:'GLM-5.3'}];
+  q4Snapshot(ids);clearCatalogCache();
+  globalThis.fetch=async(resource,init)=>String(resource).includes('/api/v1/models')?Response.json({success:true,output:{total:all.length,models:all}}):reply!(JSON.parse(String(init?.body)));
+  try{await fn();}finally{q4Snapshot([model.id]);globalThis.fetch=savedFetch;clearCatalogCache();}
+}
+const modelsFor=async(u:ReturnType<typeof user>)=>{const {GET}=await import('@/app/api/account/ai/v1/models/route');return GET(callRequest(issueRuntimeToken(u.id,accountRequest(u)),{}));};
+await check('qwen4-max is listed with its price and hint, thinking off unless asked',()=>withQwen4(['qwen4-max','qwen3.8-max'],async()=>{
+  const body=await (await modelsFor(user())).json();
+  assert.deepEqual(body.models.map((m:any)=>[m.id,m.name,m.note]),[['qwen4-max','Qwen4-Max','long_files'],['qwen3.8-max','Qwen3.8-Max',undefined]]);
+  const q4=parseBailianModel(qwen4Raw)!,ask=(m:typeof q4,extra={})=>validateChat({model:m.id,messages:[{role:'user',content:'x'}],...extra},m).body;
+  assert.equal(ask(q4).enable_thinking,false);assert.equal(ask(model).enable_thinking,false);assert.equal(ask(q4,{enable_thinking:true}).enable_thinking,true);
+}));
+await check('no mainland default is ever qwen4-max: normal, qwen3.8-max gone, qwen4-max alone',async()=>{
+  const {defaultAiModel}=await import('@/lib/ai-models');
+  const defaults=async(u=user())=>[(await (await modelsFor(u)).json()).defaultModel,(await (await keyRoute(accountRequest(u))).json()).defaultModel,(await defaultAiModel()).id];
+  await withQwen4(['qwen4-max','qwen3.8-max','glm-5.3'],async()=>{
+    assert.deepEqual(await defaults(),['qwen3.8-max','qwen3.8-max','qwen3.8-max']);
+  });
+  await withQwen4(['qwen4-max','glm-5.3'],async()=>assert.deepEqual(await defaults(),['glm-5.3','glm-5.3','glm-5.3']));
+  await withQwen4(['qwen4-max'],async()=>{
+    const u=user();assert.equal((await modelsFor(u)).status,503);assert.equal((await keyRoute(accountRequest(u))).status,503);await assert.rejects(defaultAiModel(),/catalog_unavailable/);
+  });
+});
+await check('a qwen4-max chat is charged cost x 1.2 through the route, cache hits at their own price, fraction carried',async()=>{
+  fs.writeFileSync('data/ai-config.json',JSON.stringify({exchangeRateMode:'manual',exchangeRate:10,marginMultiplier:1.2}));
+  const usage={prompt_tokens:100000,completion_tokens:1000,prompt_tokens_details:{cached_tokens:60000}};
+  try{await withQwen4(['qwen4-max','qwen3.8-max'],async()=>{
+    const u=user(),tok=issueRuntimeToken(u.id,accountRequest(u)),before=getBalance(u.id);
+    for(const [stream,charged,carry] of [[false,55,'0.2'],[true,55,'0.4']] as const){
+      const id=randomUUID(),response=await chat(callRequest(tok,{model:'qwen4-max',messages:[{role:'user',content:'x'.repeat(100000)}],max_tokens:1000,stream},id));
+      assert.equal(response.status,200);assert.ok((await response.text()).includes('OK'));
+      const row=requestRow(u.id,id)!;assert.equal(row.state,'settled');assert.equal(row.model,'qwen4-max');assert.deepEqual(JSON.parse(row.usageJson!),usage);
+      assert.equal(row.costCny,0.46);assert.equal(row.chargeExact,'55.2');assert.equal(row.chargedCents,charged);
+      assert.equal((getDb().prepare("SELECT carryCents c FROM ai_charge_carry WHERE userId=? AND payer='wallet'").get(u.id) as any).c,carry);
+    }
+    assert.equal(getBalance(u.id),before-110);
+  },body=>body.stream?new Response(`data: {"choices":[{"delta":{"content":"OK"}}]}\n\ndata: ${JSON.stringify({choices:[],usage})}\n\ndata: [DONE]\n\n`):Response.json({choices:[{message:{role:'assistant',content:'OK'}}],usage}));}
+  finally{fs.writeFileSync('data/ai-config.json',JSON.stringify({exchangeRateMode:'manual',exchangeRate:10,marginMultiplier:1}));}
+});
+await check('taking qwen4-max out of the available snapshot hides it and refuses new calls at once, cached catalogue included',async()=>{
+  let calls=0;
+  await withQwen4(['qwen4-max','qwen3.8-max'],async()=>{
+    const u=user(),tok=issueRuntimeToken(u.id,accountRequest(u)),ask=(id=randomUUID())=>chat(callRequest(tok,{model:'qwen4-max',messages:[{role:'user',content:'Hi'}],max_tokens:10},id));
+    assert.equal((await ask()).status,200);assert.equal(calls,1);
+    fs.writeFileSync('available.json',JSON.stringify({workspaceId:'ws-test',models:['qwen3.8-max']}));
+    assert.deepEqual((await (await modelsFor(u)).json()).models.map((m:any)=>m.id),['qwen3.8-max']);
+    const before=getBalance(u.id),id=randomUUID(),refused=await ask(id);
+    assert.equal(refused.status,404);assert.equal((await refused.json()).error.code,'model_unavailable');
+    assert.equal(calls,1);assert.equal(requestRow(u.id,id),undefined);assert.equal(getBalance(u.id),before);
+  },()=>{calls++;return Response.json({choices:[{message:{role:'assistant',content:'OK'}}],usage:{prompt_tokens:10,completion_tokens:1}});});
+});
+await check('explicit cache cannot enter through either marker and a cache write is never billed as plain input',()=>{
+  for(const mark of [{cache_control:{type:'ephemeral'}},{prompt_cache_breakpoint:{mode:'explicit'}}]){
+    const text={type:'text',text:'x'},tool={type:'function',function:{name:'f'}};
+    for(const raw of [{messages:[{role:'user',content:[{...text,...mark}]}]},{messages:[{role:'user',content:'x',...mark}]},{messages:[{role:'user',content:'x'}],tools:[{...tool,...mark}]},{messages:[{role:'user',content:'x'}],tools:[{...tool,function:{name:'f',...mark}}]}])
+      assert.throws(()=>validateChat({model:model.id,...raw},model),/invalid_request/,JSON.stringify(raw));
+  }
+  assert.throws(()=>validateChat({model:model.id,messages:[{role:'user',content:'x'}],prompt_cache_options:{mode:'implicit'}},model),/invalid_request/);
+  for(const field of ['cache_creation_tokens','cache_write_tokens','cache_creation_input_tokens']){
+    assert.throws(()=>usageCostCny(model,{prompt_tokens:100,completion_tokens:1,prompt_tokens_details:{[field]:50}},false),/usage_pending/,field);
+    assert.ok(usageCostCny(model,{prompt_tokens:100,completion_tokens:1,prompt_tokens_details:{[field]:0}},false)>0);
+  }
+});
 await check('unpriced, unsupported units and batch-only models fail closed',()=>{assert.equal(parseBailianModel({...rawModel,prices:[]}),null);assert.equal(parseBailianModel({...rawModel,prices:[{range_name:'Default',prices:[{...price('input_token',1),time_band:'batch'},price('output_token',2)]}]}),null);assert.equal(parseBailianModel({...rawModel,prices:[{range_name:'unknown',prices:[price('input_token',1),price('output_token',2)]}]}),null);});
 const a=user(),token=issueRuntimeToken(a.id,accountRequest(a));
 await check('AI runtime token is stable, signed, account-key-bound and scoped',()=>{assert.equal(issueRuntimeToken(a.id,accountRequest(a)),token);assert.equal(resolveRuntimeUser(callRequest(token,{}))?.id,a.id);assert.equal(resolveRuntimeUser(callRequest(token+'x',{})),null);assert.equal(resolveRuntimeUser(callRequest(a.key,{})),null);});
@@ -89,6 +157,28 @@ await check('untrusted cost/provider controls and builtin tools rejected',()=>{a
 await check('non-stream request charges once from trusted usage',async()=>{const id=randomUUID(),before=getBalance(a.id),body={model:model.id,messages:[{role:'user',content:'Hello'}],max_tokens:100,stream:false};const response=await chat(callRequest(token,body,id));assert.equal(response.status,200);assert.equal((await response.json()).choices[0].message.content,'OK');assert.equal(requestRow(a.id,id)?.state,'settled');assert.equal(getBalance(a.id),before);assert.equal(requestRow(a.id,id)?.chargedCents,0);assert.ok(Number(requestRow(a.id,id)?.chargeExact)>0,'below one fen: carried, not rounded up');const n=providerCalls;const repeat=await chat(callRequest(token,body,id));assert.equal(repeat.status,409);assert.equal(providerCalls,n);});
 await check('stream DONE is held until settlement, including no-space frames',async()=>{providerReply=async()=>new Response('data:{"id":"s","choices":[{"delta":{"content":"OK"}}]}\n\ndata:{"id":"s","choices":[],"usage":{"prompt_tokens":100,"completion_tokens":10}}\n\ndata:[DONE]\n\n',{headers:{'Content-Type':'text/event-stream'}});const id=randomUUID();const response=await chat(callRequest(token,{model:model.id,messages:[{role:'user',content:'Hi'}],stream:true,max_tokens:100},id));const text=await response.text();assert.ok(text.includes('OK'));assert.equal((text.match(/\[DONE\]/g)||[]).length,1);assert.equal(requestRow(a.id,id)?.state,'settled');});
 await check('definitive rejection refunds exactly, network uncertainty stays pending',async()=>{const before=getBalance(a.id);providerReply=async()=>new Response('{}',{status:429});const id=randomUUID();assert.equal((await chat(callRequest(token,{model:model.id,messages:[{role:'user',content:'Hi'}],max_tokens:100},id))).status,429);assert.equal(requestRow(a.id,id)?.state,'released');assert.equal(getBalance(a.id),before);providerReply=async()=>{throw new Error('connection_lost');};const id2=randomUUID();assert.equal((await chat(callRequest(token,{model:model.id,messages:[{role:'user',content:'Hi'}],max_tokens:100},id2))).status,502);assert.equal(requestRow(a.id,id2)?.state,'usage_pending');assert.ok(getBalance(a.id)<before);});
+await check('helper models: served and charged by the gateway, described apart, never in the menu or the default; without a grant they are refused',async()=>{
+  const flash={...rawModel,model:'qwen3.8-flash',name:'Flash',prices:[{range_name:'Default',prices:[price('input_token',0.8),price('output_token',2.7),price('input_token_cache',0.1)]}]};
+  const omni={...rawModel,model:'qwen3.8-omni-flash',name:'Omni',capabilities:['Multimodal-Omni'],inference_metadata:{request_modality:['Text','Image','Audio'],response_modality:['Text']},prices:[{range_name:'Default',prices:[price('omni_input_token',0.8),price('omni_output_token',2.7),price('omni_input_token_cache',0.1)]}]};
+  const grant=(models:string[])=>{for(const f of ['authorized.json','available.json'])fs.writeFileSync(f,JSON.stringify({workspaceId:'ws-test',models}));};
+  const saved=globalThis.fetch,sent:any[]=[];
+  globalThis.fetch=async(resource,init)=>{if(String(resource).includes('/api/v1/models'))return Response.json({success:true,output:{total:3,models:[flash,omni,rawModel]}});sent.push(JSON.parse(String(init!.body)));return Response.json({id:'x',choices:[{message:{role:'assistant',content:'OK'}}],usage:{prompt_tokens:1000,completion_tokens:100}});};clearCatalogCache();
+  fs.writeFileSync('data/ai-config.json',JSON.stringify({exchangeRateMode:'manual',exchangeRate:10,marginMultiplier:1.2}));
+  try{
+    grant([model.id,'qwen3.8-flash','qwen3.8-omni-flash']);const u=user(),tok=issueRuntimeToken(u.id,accountRequest(u));
+    const audio=[{role:'user',content:[{type:'input_audio',input_audio:{format:'wav',data:'UklGRg=='}},{type:'text',text:'x'}]}],image=[{role:'user',content:[{type:'image_url',image_url:{url:'data:image/png;base64,AAAA'}}]}];
+    for(const [id,messages] of [['qwen3.8-flash',image],['qwen3.8-omni-flash',audio]] as const){
+      const rid=randomUUID(),r=await chat(callRequest(tok,{model:id,messages,max_tokens:100,enable_thinking:false},rid));assert.equal(r.status,200,id);assert.equal(sent.at(-1).model,id);
+      const row=requestRow(u.id,rid)!;assert.equal(row.state,'settled');assert.equal(Number(row.costCny).toFixed(6),'0.001070');assert.equal(row.margin,1.2);
+    }
+    const list=await (await modelsFor(u)).json();
+    assert.deepEqual(list.models.map((m:any)=>m.id),[model.id]);assert.equal(list.defaultModel,model.id);
+    assert.deepEqual(list.helperModels.map((m:any)=>[m.id,m.supportsVision,m.supportsAudio]),[['qwen3.8-flash',true,false],['qwen3.8-omni-flash',true,true]]);
+    grant([model.id]);for(const id of ['qwen3.8-flash','qwen3.8-omni-flash'])assert.equal((await chat(callRequest(tok,{model:id,messages:[{role:'user',content:'x'}]}))).status,404,id);
+    grant(['qwen3.8-flash']);assert.equal((await modelsFor(u)).status,503,'helpers alone are no menu');
+    assert.equal(sent.length,2);
+  }finally{globalThis.fetch=saved;grant([model.id]);fs.writeFileSync('data/ai-config.json',JSON.stringify({exchangeRateMode:'manual',exchangeRate:10,marginMultiplier:1}));clearCatalogCache();}
+});
 await check('activation rejection is localized and releases the reservation',async()=>{
   const b=user(),tok=issueRuntimeToken(b.id,accountRequest(b)),id=randomUUID(),before=getBalance(b.id);
   providerReply=async()=>Response.json({error:{code:'InvalidParameter',message:'product is not activated private-provider-detail'}},{status:400});
@@ -138,11 +228,48 @@ await check('paid settlement freezes FX, margin, original subscription period an
   const used=db.prepare('SELECT SUM(amountCents) n FROM subscription_usage WHERE periodId=? AND weekStart=?').get(period,JSON.parse(row.fundingJson).weekStart) as any;assert.equal(used.n,1);
   fs.writeFileSync('data/ai-config.json',JSON.stringify({exchangeRateMode:'manual',exchangeRate:10,marginMultiplier:1}));
 });
+const {giveConsent,withdrawConsent,consentState,NOTICE_VERSION}=await import('@/lib/web-ai/consent');
+await check('China web client: nothing is sent, reserved or charged before the separate consent; withdrawing works at once (dev-board#2650)',async()=>{
+  const {createSession,SESSION_COOKIE}=await import('@/lib/sessions');const {POST:webChat}=await import('@/app/api/web/chat/route');const {POST:give,DELETE:withdraw}=await import('@/app/api/web/consent/route');const {GET:capabilities}=await import('@/app/api/web/capabilities/route');const {getDb}=await import('@/lib/db');const {responseStream}=await import('@/lib/web-ai/service');const {reserveRequest,getRequest,releaseRequest}=await import('@/lib/web-ai/store');const db=getDb();
+  fs.writeFileSync('authorized.json',JSON.stringify({workspaceId:'ws-test',models:[model.id,'qwen3.8-flash']}));fs.writeFileSync('available.json',JSON.stringify({workspaceId:'ws-test',models:[model.id,'qwen3.8-flash']}));
+  const originalFetch=globalThis.fetch;let sent=0;globalThis.fetch=async(resource,init)=>{if(String(resource).includes('/api/v1/models'))return Response.json({success:true,output:{total:2,models:[rawModel,{...rawModel,model:'qwen3.8-flash'}]}});sent++;return originalFetch(resource,init);};clearCatalogCache();
+  process.env.WEB_AI_ENABLED='1';const b=user(),other=user();
+  const call=(who:{id:string},path:string,method:string,body?:unknown,origin='https://www.aiworkdeck.com')=>new NextRequest(`https://www.aiworkdeck.com/api/web/${path}?lang=zh`,{method,headers:{'Content-Type':'application/json',Origin:origin,Cookie:`${SESSION_COOKIE}=${createSession(who.id).token}`},...(body?{body:JSON.stringify(body)}:{})});
+  const chat=(who:{id:string})=>webChat(call(who,'chat','POST',{requestId:randomUUID(),language:'zh',mode:'chat',message:'Hi',history:[],document:{id:randomUUID(),version:1,name:'test.docx',text:'test'}}));
+  const reserved=(who:{id:string})=>(db.prepare('SELECT COUNT(*) n FROM web_ai_request WHERE userId=?').get(who.id) as any).n;
+  const refused=async(who:{id:string})=>{const before=reserved(who),r=await chat(who);assert.equal(r.status,403);const e=(await r.json()).error;assert.equal(e.code,'consent_required');assert.match(e.message,/单独同意/);assert.equal(reserved(who),before);};
+  try{
+    await refused(b);assert.equal(sent,0);
+    const cap=await (await capabilities(call(b,'capabilities','GET'))).json();
+    assert.equal(cap.consent.required,true);assert.equal(cap.aiEnabled,false);assert.equal(cap.agentEnabled,false);assert.equal(cap.reason,'consent_required');assert.equal(cap.agentReason,'consent_required');
+    assert.equal((await give(call(b,'consent','POST',undefined,'https://evil.example'))).status,403);assert.equal(consentState(b.id)?.required,true);
+    const given=await (await give(call(b,'consent','POST'))).json();assert.equal(given.consent.required,false);
+    const row=db.prepare('SELECT * FROM web_ai_consent WHERE userId=?').get(b.id) as any;assert.equal(row.noticeVersion,NOTICE_VERSION);assert.ok(Date.parse(row.consentAt));assert.equal(row.withdrawnAt,null);
+    giveConsent(b.id,'2030-01-01T00:00:00.000Z');assert.equal(consentState(b.id)?.consentAt,row.consentAt);
+    providerReply=async()=>new Response('data: {"id":"web-consent","choices":[{"delta":{"content":"Hi"},"finish_reason":"stop"}],"usage":{"prompt_tokens":100,"completion_tokens":10}}\n\ndata: [DONE]\n\n');
+    const ok=await chat(b);assert.equal(ok.status,200);assert.ok((await ok.text()).includes('Hi'));assert.equal(sent,1);
+    await refused(other);
+    assert.equal((await (await withdraw(call(b,'consent','DELETE'))).json()).consent.required,true);await refused(b);assert.equal(sent,1);
+    assert.ok((db.prepare('SELECT withdrawnAt FROM web_ai_consent WHERE userId=?').get(b.id) as any).withdrawnAt);
+    // Withdrawn while the price lookup of an already reserved request is on its way: nothing leaves, the money goes back, no limit is used up.
+    const body=(requestId:string)=>({requestId,language:'zh' as const,mode:'chat' as const,message:'Hi',history:[],document:{id:randomUUID(),version:1,name:'test.docx',text:'test'}});
+    const lateId=randomUUID(),lateBody=body(lateId);giveConsent(b.id);reserveRequest(b.id,lateBody,10,1);
+    clearCatalogCache();const lookup=globalThis.fetch;let looked=0;
+    globalThis.fetch=async(resource,init)=>{if(String(resource).includes('/api/v1/models')){looked++;withdrawConsent(b.id);}return lookup(resource,init);};
+    const late=await new Response(responseStream(b.id,lateBody,'k')).text();globalThis.fetch=lookup;
+    assert.equal(looked,1);assert.ok(late.includes('consent_required'),late);assert.equal(getRequest(b.id,lateId)?.state,'released');assert.equal(getRequest(b.id,lateId)?.chargedCents,0);assert.equal(sent,1);
+    assert.throws(()=>reserveRequest(b.id,body(randomUUID()),1,1),/consent_required/);
+    giveConsent(b.id);for(let i=0;i<4;i++){const id=randomUUID();reserveRequest(b.id,body(id),1,1);releaseRequest(b.id,id,'consent_required');}
+    const after=randomUUID();reserveRequest(b.id,body(after),1,1);releaseRequest(b.id,after,'test');
+    withdrawConsent(b.id);
+    db.prepare("UPDATE web_ai_consent SET noticeVersion='2026-01-01',withdrawnAt=NULL WHERE userId=?").run(b.id);await refused(b);
+  }finally{globalThis.fetch=originalFetch;clearCatalogCache();}
+});
 await check('domestic Web chat uses Bailian and its original prepaid ledger',async()=>{
   const {createSession,SESSION_COOKIE}=await import('@/lib/sessions');const {POST:webChat}=await import('@/app/api/web/chat/route');const {getRequest}=await import('@/lib/web-ai/store');
   fs.writeFileSync('authorized.json',JSON.stringify({workspaceId:'ws-test',models:[model.id,'qwen3.8-flash']}));fs.writeFileSync('available.json',JSON.stringify({workspaceId:'ws-test',models:[model.id,'qwen3.8-flash']}));
   const originalCatalogFetch=globalThis.fetch;globalThis.fetch=async(resource,init)=>String(resource).includes('/api/v1/models')?Response.json({success:true,output:{total:2,models:[rawModel,{...rawModel,model:'qwen3.8-flash'}]}}):originalCatalogFetch(resource,init);clearCatalogCache();
-  process.env.WEB_AI_ENABLED='1';const b=user(),id=randomUUID();providerReply=async()=>new Response('data: {"id":"web-native","choices":[{"delta":{"content":"Hi"},"finish_reason":"stop"}],"usage":{"prompt_tokens":100,"completion_tokens":10}}\n\ndata: [DONE]\n\n');
+  process.env.WEB_AI_ENABLED='1';const b=user(),id=randomUUID();giveConsent(b.id);providerReply=async()=>new Response('data: {"id":"web-native","choices":[{"delta":{"content":"Hi"},"finish_reason":"stop"}],"usage":{"prompt_tokens":100,"completion_tokens":10}}\n\ndata: [DONE]\n\n');
   const request=new NextRequest('https://www.aiworkdeck.com/api/web/chat',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://www.aiworkdeck.com',Cookie:`${SESSION_COOKIE}=${createSession(b.id).token}`},body:JSON.stringify({requestId:id,language:'en',mode:'chat',message:'Hi',history:[],document:{id:randomUUID(),version:1,name:'test.docx',text:'test'}})});
   const response=await webChat(request);assert.equal(response.status,200);const text=await response.text();assert.ok(text.includes('Hi'));assert.equal(getRequest(b.id,id)?.state,'settled');assert.equal(lastBody.model,'qwen3.8-flash');assert.equal(lastBody.provider,undefined);globalThis.fetch=originalCatalogFetch;clearCatalogCache();
 });
@@ -155,6 +282,7 @@ await check('recorded Qwen tool-call streams (empty id on continuation chunks) r
   try{for(const [label,edits] of [['single-clause',1],['three-issues',3]] as const){
     const fixture=recorded.cases.find((c:any)=>c.label===label);assert.ok(fixture.sse.includes('"id":""'),'fixture keeps the supplier quirk');
     const b=user(),id=randomUUID(),body:any={requestId:id,language:'zh',mode:'agent',message:fixture.instruction,history:[],document:fixture.document,agentStep:0,agentHistory:[],agentContext:fixture.agentContext};
+    giveConsent(b.id);
     // The hold is priced at the model's dearest catalog tier (3/6 CNY per million here), not the generic USD cap,
     // and still covers the largest request the route accepts together with the full max_tokens it sends.
     const {reservePrice}=await import('@/lib/web-ai/provider');const {LIMITS:webLimits}=await import('@/lib/web-ai/contract');const {AGENT_LIMITS}=await import('@/web-workbench/src/agent-contract.js');
@@ -185,7 +313,7 @@ await check('Skill HTTP locks a conversation before the upstream handshake and b
   const b=user(),session=createChatSession({userId:b.id,model:model.id,lang:'en',title:'test'}),cookie=`${SESSION_COOKIE}=${createSession(b.id).token}`;let finish!:()=>void,entered!:()=>void;
   const wait=new Promise<void>(r=>finish=r),started=new Promise<void>(r=>entered=r);
   providerReply=async()=>{entered();await wait;return new Response('data: {"choices":[{"delta":{"content":"Hi"}}],"usage":{"prompt_tokens":100,"completion_tokens":10}}\n\ndata: [DONE]\n\n');};
-  const req=()=>new NextRequest('https://www.aiworkdeck.com/api/ai/skill-chat',{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify({message:'Hi',conversationId:session.id,lang:'en',model:model.id})});
+  const req=()=>new NextRequest('https://www.aiworkdeck.com/api/ai/skill-chat',{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify({message:'Hi',conversationId:session.id,lang:'en',model:model.id,crossBorderConsent:true})});
   const first=skillChat(req());await started;const second=await skillChat(req());assert.equal(second.status,409);assert.equal((await second.json()).error,'chat_busy');finish();const response=await first;assert.equal(response.status,200);const text=await response.text();assert.match(text,/"type":"billing"/);assert.equal(getBalance(b.id),10000);
 });
 await check('Skill unknown receipt is explicitly pending, never displayed as free, and does not block the next call',async()=>{

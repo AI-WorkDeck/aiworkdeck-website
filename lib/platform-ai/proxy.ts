@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { randomUUID } from 'crypto';
-import { platformModels, type PlatformModel } from './catalog';
+import { hasCacheWrite, platformModels, usageCostCnyExact, type PlatformModel } from './catalog';
 import { bailianModelConstraints, bailianConfig, deepseekConfig, deepseekConfigured, isDeepSeekModelId, mapToDeepSeekUpstreamModel, platformProvider } from './config';
-import { retireOpenRouter, reserve, turnTagFrom, authorizeReserve, submitted, pending, settle, release } from './billing';
+import { retireOpenRouter, reserve, turnTagFrom, authorizeReserve, submitted, pending, saveReceipt, concludeReceipt, requestRow, release } from './billing';
 import { trialBlockReason } from '../trial';
 import { InsufficientCreditsError } from '../credits';
 import { pickLangText, resolveRequestLocale } from '../api-locale';
@@ -11,6 +11,7 @@ import { canCircleUserCallOverseasModel } from '../circle-firms';
 import { getAiConfig } from '../ai-config';
 import { bqtLinkedLawyer } from '../bqt-member';
 import { aiRegion, modelAllowed } from './ai-region';
+import { toNumber, type Dec } from '../ai-carry';
 type Obj=Record<string,any>;
 export class AiGatewayError extends Error { constructor(public code:string,public status=400){super(code);} }
 const errors:Record<string,[string,string]>={
@@ -35,14 +36,14 @@ export function gatewayError(error:unknown,request:Request) {
   return Response.json({error:{code,type:code,message:pickLangText(resolveRequestLocale(request),zh,en)}},{status,headers:{'Cache-Control':'no-store'}});
 }
 /** Only classify bounded supplier errors; never return their raw text or credentials. */
-export async function classifyUpstreamError(response:Response):Promise<AiGatewayError> {
+export async function classifyUpstreamError(response:Response,onUsage?:(usage:unknown)=>void):Promise<AiGatewayError> {
   let detail='';
   const reader=response.body?.getReader();
   if(reader) {
     try {
       const chunks:Uint8Array[]=[];let bytes=0;
       while(true){const part=await reader.read();if(part.done)break;bytes+=part.value.length;if(bytes>65536)break;chunks.push(part.value);}
-      if(bytes<=65536){const value=JSON.parse(Buffer.concat(chunks).toString('utf8'));const error=value.error||value;detail=[error.code,error.type,error.message].filter(v=>typeof v==='string').join(' ').toLowerCase();}
+      if(bytes<=65536){const value=JSON.parse(Buffer.concat(chunks).toString('utf8'));onUsage?.(value.usage);const error=value.error||value;detail=[error.code,error.type,error.message].filter(v=>typeof v==='string').join(' ').toLowerCase();}
     } catch { /* Unknown or malformed responses retain the safe generic classification. */ }
     finally { await reader.cancel().catch(()=>undefined);reader.releaseLock(); }
   }
@@ -66,6 +67,8 @@ export async function readChatBody(request:Request):Promise<Obj> {
   finally{await reader.cancel().catch(()=>undefined);reader.releaseLock();}
   try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw new AiGatewayError('invalid_request');}
 }
+/** Both explicit-cache markers Bailian accepts; Qwen4 and Kimi K3 take the second one. */
+const cacheMarked=(value:Obj|undefined)=>!!(value?.cache_control||value?.prompt_cache_breakpoint);
 export function validateChat(raw:Obj,model:PlatformModel) {
   if(!raw||Array.isArray(raw)||!Array.isArray(raw.messages)||!raw.messages.length||raw.messages.length>1000)throw new AiGatewayError('invalid_request');
   const allowed=new Set(['model','messages','tools','tool_choice','temperature','top_p','stop','response_format','seed','max_tokens','max_completion_tokens','stream','stream_options','frequency_penalty','presence_penalty','parallel_tool_calls','enable_thinking','thinking_budget','reasoning_effort']);
@@ -85,13 +88,13 @@ export function validateChat(raw:Obj,model:PlatformModel) {
         part.input_audio={...value,data:`data:audio/${value.format};base64,${value.data}`};
         audio=true;
       } else if(part?.type!=='text'||typeof part.text!=='string')throw new AiGatewayError('invalid_request');
-      if(part.cache_control)throw new AiGatewayError('invalid_request');
+      if(cacheMarked(part))throw new AiGatewayError('invalid_request');
     }
     else if(message.content!==null&&message.content!==undefined&&typeof message.content!=='string')throw new AiGatewayError('invalid_request');
-    if(message.cache_control)throw new AiGatewayError('invalid_request');
+    if(cacheMarked(message))throw new AiGatewayError('invalid_request');
   }
   if(audio&&Buffer.byteLength(JSON.stringify(raw),'utf8')>8_500_000)throw new AiGatewayError('input_too_large',413);
-  if(raw.tools?.some((tool:Obj)=>tool?.type!=='function'||tool.cache_control||!tool.function||typeof tool.function.name!=='string'))throw new AiGatewayError('invalid_request');
+  if(raw.tools?.some((tool:Obj)=>tool?.type!=='function'||cacheMarked(tool)||cacheMarked(tool.function)||!tool.function||typeof tool.function.name!=='string'))throw new AiGatewayError('invalid_request');
   const requested=raw.max_completion_tokens??raw.max_tokens??Math.min(8192,model.maxOutputTokens);
   if(!Number.isSafeInteger(requested)||requested<1||requested>model.maxOutputTokens)throw new AiGatewayError('invalid_request');
   if(raw.enable_thinking!==undefined&&typeof raw.enable_thinking!=='boolean')throw new AiGatewayError('invalid_request');
@@ -111,6 +114,33 @@ export function validateChat(raw:Obj,model:PlatformModel) {
   const input=images||audio?model.maxInputTokens:Buffer.byteLength(JSON.stringify({messages:raw.messages,tools:raw.tools}),'utf8')+raw.messages.length*32+1024;
   if(input>model.maxInputTokens||(!images&&!audio&&input+requested>model.contextLength))throw new AiGatewayError('input_too_large',413);
   return {body,inputTokens:input,outputTokens:requested+thinkingBudget,thinking};
+}
+/** Answer text or a tool call; thinking alone is not an answer. */
+export const hasAnswer=(chunk:Obj)=>!!chunk?.choices?.some?.((c:Obj)=>{const d=c?.delta??c?.message;return typeof d?.content==='string'&&d.content!==''||Array.isArray(d?.tool_calls)&&d.tool_calls.length>0;});
+/** Follows one upstream stream: keeps its receipt from the moment it arrives and remembers whether the user got anything. */
+export function receiptKeeper(userId:string,id:string,priceOf:(usage:Obj)=>Dec) {
+  let usage:Obj|undefined,delivered=false,savedAt=0;
+  const cost=()=>{try{const c=priceOf(usage!);return toNumber(c)<0?null:c;}catch{return null;}};
+  // The last receipt (no text with it, or the model has finished) is saved at once. Some suppliers also send a running total with every
+  // piece of text: those are saved at most once a second.
+  const save=(force:boolean)=>{if(!usage||!force&&Date.now()-savedAt<1000)return;savedAt=Date.now();
+    try{saveReceipt(userId,id,usage,cost(),delivered);}catch(e){console.warn(`[platform-ai] receipt not saved yet requestId=${id}: ${e instanceof Error?e.message:'unknown'}`);}};
+  const conclude=(complete:boolean)=>{if(!usage){pending(userId,id);return requestRow(userId,id)!;}return concludeReceipt(userId,id,usage,cost(),complete||delivered);};
+  return {
+    received:()=>!!usage,
+    receipt(value:unknown,running=false){if(value&&typeof value==='object'&&!Array.isArray(value)){usage=value as Obj;save(!running);}},
+    delivered(){if(!delivered){delivered=true;save(true);}},
+    /** The supplier answered with an HTTP error. A receipt with a cost is our cost; everything else is handled as before. */
+    reject(definitive:boolean){
+      const c=usage&&cost();
+      if(usage&&(hasCacheWrite(usage)||c&&toNumber(c)>0))conclude(false);
+      else{save(true);if(definitive)release(userId,id,true);else pending(userId,id);}
+    },
+    /** complete = the supplier finished the reply normally and the user was still there: charged as before, also without text. */
+    conclude,
+    /** For error paths: never throws; a call it cannot conclude stays open for recoverPending(). */
+    fail(){try{conclude(false);}catch(e){console.warn(`[platform-ai] receipt not concluded requestId=${id}: ${e instanceof Error?e.message:'unknown'}`);}},
+  };
 }
 /** Disconnect detaches delivery but continues the bounded upstream read to obtain the receipt. */
 export async function chatCompletion(userId:string,request:Request,fetcher:typeof fetch=fetch):Promise<Response> {
@@ -140,7 +170,7 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
     const orKey=getAiConfig().apiKey;if(!orKey)throw new AiGatewayError('not_configured',503);
     upstreamBaseUrl='https://openrouter.ai/api/v1';upstreamApiKey=orKey;
   }
-  const catalog=await platformModels(fetcher);
+  const catalog=await platformModels(fetcher,true);
   const model=catalog.find(m=>m.id===requestedModelId)||(useDedicatedDeepseek?catalog.find(m=>m.id===(mapToDeepSeekUpstreamModel(requestedModelId)==='deepseek-reasoner'?'deepseek/deepseek-reasoner':'deepseek/deepseek-chat')):undefined);
   // intl: the region rule (item 302) also gates the call itself, not only the listing
   if(!model||!isBailian&&!modelAllowed(model.id,aiRegion(request.headers)))throw new AiGatewayError('model_unavailable',404);
@@ -149,8 +179,9 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
   if(!/^[A-Za-z0-9_-]{8,128}$/.test(id))throw new AiGatewayError('invalid_request');
   if(isBailian)await retireOpenRouter(userId);
   await authorizeReserve(userId,id,model,input.inputTokens,input.outputTokens,input.thinking);
-  reserve(userId,id,input.body,model,input.inputTokens,input.outputTokens,input.thinking,turnTagFrom(request));
+  const {createdAt}=reserve(userId,id,input.body,model,input.inputTokens,input.outputTokens,input.thinking,turnTagFrom(request));
   submitted(userId,id);
+  const keeper=receiptKeeper(userId,id,usage=>usageCostCnyExact(model,usage,input.thinking,createdAt));
   const upstreamPayload:Obj={...input.body};
   if(!isBailian) {
     delete upstreamPayload.enable_thinking;
@@ -162,8 +193,8 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
     upstream=await fetcher(`${upstreamBaseUrl}/chat/completions`,{method:'POST',headers:{Authorization:`Bearer ${upstreamApiKey}`,'Content-Type':'application/json'},body:JSON.stringify(upstreamPayload),signal:AbortSignal.timeout(600_000),redirect:'error'});
   } catch {pending(userId,id);throw new AiGatewayError('upstream_failed',502);}
   if(!upstream.ok||!upstream.body) {
-    const failure=await classifyUpstreamError(upstream);
-    if([400,401,402,403,404,413,422,429].includes(upstream.status))release(userId,id,true);else pending(userId,id);
+    const failure=await classifyUpstreamError(upstream,keeper.receipt);
+    keeper.reject([400,401,402,403,404,413,422,429].includes(upstream.status));
     throw failure;
   }
   const headers={'Cache-Control':'no-store, no-transform','X-AWD-Request-Id':id};
@@ -172,11 +203,12 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
       const reader=upstream.body!.getReader(),chunks:Uint8Array[]=[];let bytes=0;
       try{while(true){const r=await reader.read();if(r.done)break;bytes+=r.value.length;if(bytes>32_000_000)throw new Error('upstream_failed');chunks.push(r.value);}}finally{await reader.cancel().catch(()=>undefined);reader.releaseLock();}
       const result=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      keeper.receipt(result?.usage);
       if(result.error)throw classifySupplierError(200,JSON.stringify(result.error).slice(0,65536).toLowerCase());
       if(!Array.isArray(result.choices))throw new Error('upstream_failed');
-      if(settle(userId,id,result.usage).state!=='settled')throw new Error('usage_pending');
+      if(!['settled','released'].includes(keeper.conclude(!request.signal.aborted).state))throw new Error('usage_pending');
       return Response.json(result,{headers});
-    } catch(e) {pending(userId,id);throw e instanceof AiGatewayError||e instanceof Error&&e.message==='usage_pending'?e:new AiGatewayError('upstream_failed',502);}
+    } catch(e) {keeper.fail();throw e instanceof AiGatewayError||e instanceof Error&&e.message==='usage_pending'?e:new AiGatewayError('upstream_failed',502);}
   }
   let detached=false;
   const encoder=new TextEncoder();
@@ -185,26 +217,29 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
       const send=(bytes:Uint8Array)=>{if(!detached)try{controller.enqueue(bytes);}catch{detached=true;}};
       const heartbeat=setInterval(()=>send(encoder.encode(': heartbeat\n\n')),10_000);
       void (async()=>{
-        const reader=upstream.body!.getReader(),decoder=new TextDecoder();let buffer='',bytes=0,usage:Obj|undefined,done=false;
-        const consume=(line:string)=>{
-          if(!line.startsWith('data:'))return;
-          const payload=line.slice(5).trim();if(payload==='[DONE]'){done=true;return;}if(!payload)return;
-          const chunk=JSON.parse(payload);if(chunk.error)throw classifySupplierError(200,JSON.stringify(chunk.error).slice(0,65536).toLowerCase());
-          if(chunk.usage)usage=chunk.usage;
+        const reader=upstream.body!.getReader(),decoder=new TextDecoder();let buffer='',bytes=0,done=false,finished=false;
+        /** True when the line carries answer text or a tool call. */
+        const consume=(line:string):boolean=>{
+          if(!line.startsWith('data:'))return false;
+          const payload=line.slice(5).trim();if(payload==='[DONE]'){done=true;return false;}if(!payload)return false;
+          const chunk=JSON.parse(payload),answer=hasAnswer(chunk),last=!!chunk.choices?.some?.((c:Obj)=>c?.finish_reason);keeper.receipt(chunk.usage,answer&&!last);if(chunk.error)throw classifySupplierError(200,JSON.stringify(chunk.error).slice(0,65536).toLowerCase());
+          if(last)finished=true;
+          return answer;
         };
         try {
           while(true) {
             const part=await reader.read();if(part.done)break;
             bytes+=part.value.length;if(bytes>32_000_000)throw new Error('upstream_failed');
             buffer+=decoder.decode(part.value,{stream:true});
-            let at;while((at=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,at).replace(/\r$/,'');consume(line);buffer=buffer.slice(at+1);if(!(line.startsWith('data:')&&line.slice(5).trim()==='[DONE]'))send(encoder.encode(line+'\n'));}
+            let at;while((at=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,at).replace(/\r$/,'');const answer=consume(line);buffer=buffer.slice(at+1);if(!(line.startsWith('data:')&&line.slice(5).trim()==='[DONE]'))send(encoder.encode(line+'\n'));if(answer&&!detached)keeper.delivered();}
           }
           buffer+=decoder.decode();if(buffer.trim())consume(buffer.trim());
-          if(!done||!usage)throw new Error('usage_pending');
-          if(settle(userId,id,usage).state!=='settled')throw new Error('usage_pending');
+          // Cut off before the end: conclude by what arrived, and tell the user unless the model had already finished.
+          if(!done&&!finished&&keeper.received())throw new Error('upstream_failed');
+          if(!keeper.received()||!['settled','released'].includes(keeper.conclude((done||finished)&&!detached).state))throw new Error('usage_pending');
           send(encoder.encode('data: [DONE]\n\n'));
         } catch(e) {
-          pending(userId,id);
+          keeper.fail();
           const response=gatewayError(e,request),body=await response.text();
           send(encoder.encode(`data: ${body}\n\ndata: [DONE]\n\n`));
         } finally {

@@ -12,6 +12,19 @@ import Database from 'better-sqlite3';
 assert.ok(!fs.existsSync(path.join(process.cwd(), 'package.json')), 'Run in an isolated directory');
 const { migrate, MIGRATIONS } = await import('@/lib/db');
 
+if (process.env.MIGRATE_CHILD) {
+    const file = process.env.MIGRATE_FILE!;
+    await new Promise(r => setTimeout(r, Number(process.env.MIGRATE_START) - Date.now()));
+    if (process.env.MIGRATE_CHILD === 'real') { const { openDb } = await import('@/lib/db'); openDb(file).close(); process.exit(0); }
+    const own = new Database(file);
+    own.pragma('busy_timeout = 5000');
+    migrate(own, [{ version: 1, up(db) {
+        db.exec('CREATE TABLE ran (pid)'); db.prepare('INSERT INTO ran VALUES (?)').run(process.pid);
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 700); // slow enough for the others to arrive
+    } }]);
+    process.exit(0);
+}
+
 const d = new Database(':memory:');
 const runs: number[] = [];
 const m = (version: number) => ({ version, up: () => { runs.push(version); d.exec(`CREATE TABLE t${version} (x)`); } });
@@ -41,7 +54,7 @@ assert.ok(full.prepare("SELECT 1 FROM sqlite_master WHERE name = 'vault_legacy_p
 // Real case (dev-board#1890 / #1895): the vault (58) deployed before the team-board opt-in (57).
 const shipped = new Database(':memory:');
 migrate(shipped);
-shipped.exec(`DELETE FROM schema_version WHERE version IN (57, 59, 60, 61, 62, 63, 64, 65, 66);
+shipped.exec(`DELETE FROM schema_version WHERE version IN (57, 59, 60, 61, 62, 63, 64, 65, 66, 68, 71);
     ALTER TABLE firm DROP COLUMN workload_board_enabled; ALTER TABLE team DROP COLUMN workload_board_enabled;`);
 assert.equal((shipped.prepare('SELECT MAX(version) v FROM schema_version').get() as { v: number }).v, 58);
 migrate(shipped);
@@ -50,4 +63,54 @@ for (const table of ['firm', 'team']) {
         `57 applied after 58: ${table}.workload_board_enabled exists`);
 }
 assert.equal((shipped.prepare('SELECT COUNT(*) n FROM schema_version WHERE version = 57').get() as { n: number }).n, 1);
-console.log('Migration runner: gaps, order, idempotence, rollback real chain and 57-after-58 PASS');
+
+// Real case (PR #279): 68 (team_removal) goes live before 66 and 67, which other PRs hold.
+for (const arrival of [[66, 67], [67, 66]]) {
+    const live = MIGRATIONS.filter(x => x.version !== 66 && x.version !== 67);
+    const d68 = new Database(':memory:');
+    // From the release before it: everything up to 65 is recorded, 68 is new
+    migrate(d68, live.filter(x => x.version <= 65));
+    assert.ok(!d68.prepare("SELECT 1 FROM sqlite_master WHERE name = 'team_removal'").get());
+    migrate(d68, live);
+    const recorded = () => (d68.prepare('SELECT version FROM schema_version WHERE version BETWEEN 65 AND 68 ORDER BY version').all() as { version: number }[]).map(r => r.version);
+    assert.deepEqual(recorded(), [65, 68], '68 runs although 66 and 67 are missing');
+    d68.exec("INSERT INTO team_removal (teamId, accountId, removedAt) VALUES ('t', 'a', '2026-12-28T00:00:00.000Z')");
+    const ran: number[] = [];
+    const late = arrival.map(version => ({ version, up: () => { ran.push(version); } }));
+    migrate(d68, [...live, late[0]]);
+    migrate(d68, [...live, ...late]);
+    migrate(d68, [...live, ...late]);
+    assert.deepEqual(ran, arrival, `${arrival}: the lower numbers run when they arrive, once each`);
+    assert.deepEqual(recorded(), [65, 66, 67, 68]);
+    assert.equal((d68.prepare('SELECT COUNT(*) n FROM team_removal').get() as { n: number }).n, 1, 'The table keeps its rows; 68 does not run again');
+}
+
+// Several processes open the same database for the first time after a deployment: one migrates, the others wait.
+const self = process.argv[1];
+const together = async (mode: string, file: string, n: number) => {
+    const { spawn } = await import('node:child_process');
+    const start = String(Date.now() + 2500);
+    return Promise.all(Array.from({ length: n }, () => new Promise<{ code: number | null; out: string }>(done => {
+        const child = spawn(process.execPath, [...process.execArgv, self], { env: { ...process.env, MIGRATE_CHILD: mode, MIGRATE_FILE: file, MIGRATE_START: start } });
+        let out = '';
+        for (const stream of [child.stdout, child.stderr]) stream.on('data', d => { out += d; });
+        child.on('exit', code => done({ code, out }));
+    })));
+};
+for (const mode of ['slow', 'real']) {
+    const file = path.join(process.cwd(), `${mode}.db`);
+    const before = new Database(file);
+    before.pragma('journal_mode = WAL');
+    if (mode === 'real') { migrate(before, MIGRATIONS.filter(x => x.version < 65)); before.exec("INSERT INTO orders (id, outTradeNo, kind, amountCents, status, createdAt) VALUES ('o', 'o', 'support', 100, 'pending', '2026-01-01')"); }
+    before.close();
+    const results = await together(mode, file, 4);
+    for (const r of results) assert.equal(r.code, 0, `${mode}: ${r.out.split('\n').filter(l => /Error|SQLITE/.test(l)).slice(0, 3).join(' ')}`);
+    const after = new Database(file);
+    const count = (sql: string) => (after.prepare(sql).get() as { n: number }).n;
+    assert.equal(count('SELECT COUNT(*) n FROM schema_version'), mode === 'real' ? MIGRATIONS.length : 1, `${mode}: every version once`);
+    assert.equal(after.pragma('integrity_check', { simple: true }), 'ok');
+    if (mode === 'slow') assert.equal(count('SELECT COUNT(*) n FROM ran'), 1, 'the migration ran once');
+    else assert.equal(count('SELECT COUNT(*) n FROM orders'), 1);
+    after.close();
+}
+console.log('Migration runner: gaps, order, idempotence, rollback, real chain and 57-after-58, four processes at once PASS');

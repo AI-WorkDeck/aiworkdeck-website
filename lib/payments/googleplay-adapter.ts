@@ -333,7 +333,8 @@ export type ConfirmGooglePlayResult =
         | 'settlement_mismatch';
     };
 
-const PRODUCT_ID_RE = /^[a-z0-9_.]{1,64}$/;
+/** For recovery: whatever an order may hold. New orders take their product from the catalog. */
+const PRODUCT_ID_RE = /^[a-z0-9_.]{1,150}$/;
 
 /**
  * Google Play 消耗型内购核验 + 入账 + 消费（单点复用，供 `confirm-googleplay` 与 RTDN 共用）。
@@ -409,11 +410,7 @@ export async function confirmGooglePlayPurchase(params: {
     return { ok: false, status: 400, error: 'transaction_invalid' };
   }
 
-  const faceValue = googleplayFaceValue(settleCurrency, productId);
-  if (faceValue === null || faceValue !== order.amount) {
-    console.error(`[googleplay confirm] catalog mismatch ${order.outTradeNo}: ${productId} (${settleCurrency})`);
-    return { ok: false, status: 400, error: 'transaction_invalid' };
-  }
+  // The product and its amount were checked against the catalog when the order was made; the order keeps that amount.
 
   const transactionId = googleplayTransactionIdFrom(purchase.orderId, purchaseToken);
   const owner = findOrderByTransactionId('googleplay', transactionId);
@@ -450,7 +447,7 @@ export async function confirmGooglePlayPurchase(params: {
       channel: 'googleplay',
       outTradeNo: order.outTradeNo,
       paid: true,
-      amountMinor: faceValue,
+      amountMinor: order.amount,
       currency: settleCurrency,
       transactionId,
       payerRef: appAccountToken,

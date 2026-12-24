@@ -46,8 +46,8 @@ assert.deepEqual(table(), NEW[SITE_ID]);
   const log = old.prepare("SELECT detail FROM admin_audit WHERE action='service_pricing_update'").all() as { detail: string }[];
   assert.equal(log.length, PRICE_CHANGES[SITE_ID].length + 1, 'one log line per row, once, and one for the speech correction'); assert.equal(log.filter(l => JSON.parse(l.detail).skipped).length, 1);
   const again = table(); applyServicePrices(db, SITE_ID); assert.deepEqual(table().filter(r => r[0] !== 'search'), again.filter(r => r[0] !== 'search'), 'running it again changes no converted row');
-  // 66: only what 64 wrote is corrected; a speech row edited in between stays, and that is logged
-  const live = new Database(':memory:'); migrate(live, MIGRATIONS.filter(m => m.version < 66));
+  // 66 lands after higher numbers, as on both live sites: only what 64 wrote is corrected; a speech row edited in between stays, and that is logged
+  const live = new Database(':memory:'); migrate(live, MIGRATIONS.filter(m => m.version !== 66));
   const speech = () => table(live).find(r => r[0] === 'asr')!, others = table(live).filter(r => r[0] !== 'asr');
   assert.deepEqual(speech(), SITE_ID === 'cn' ? ['asr', 'transcribe', 1, 2, true] : ['asr', 'transcribe', 0.14912, 1, true]);
   const edited = new Database(live.serialize()); edited.prepare("UPDATE service_pricing SET costCentsPerUnit=1.5 WHERE service='asr'").run(); migrate(edited);

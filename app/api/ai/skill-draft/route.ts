@@ -42,13 +42,19 @@ export async function POST(request: NextRequest) {
   let brief = '';
   let lang = 'zh';
   let requestedModel: unknown;
+  let consented = false;
   try {
     const body = await request.json();
     brief = String(body.brief || '').trim();
     lang = toBaseLocale(typeof body.lang === 'string' ? body.lang : 'zh');
     requestedModel = body.model;
+    consented = body.crossBorderConsent === true;
   } catch {
     return NextResponse.json({ error: 'bad_request' }, { status: 400 });
+  }
+  // The separate consent is ticked beside the button; without it nothing goes to a model, whoever calls (dev-board#2650).
+  if (!consented) {
+    return NextResponse.json({ error: 'consent_required' }, { status: 403 });
   }
   if (!brief || brief.length > 1000) {
     return NextResponse.json({ error: 'invalid_brief' }, { status: 400 });

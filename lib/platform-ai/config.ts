@@ -4,7 +4,16 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { SITE_ID, siteConfig } from '../site-config';
 // Explicit product selection; new supplier releases never enter the menu automatically.
-export const BAILIAN_CHAT_MODELS = ['qwen3.8-max', 'deepseek-v4-pro-0813', 'deepseek-v4.1-flash-1017', 'kimi/kimi-k3.1-pro', 'glm-5.3', 'MiniMax/MiniMax-M3.1-Flash'] as const;
+export const BAILIAN_CHAT_MODELS = ['qwen3.8-max', 'qwen4-max', 'deepseek-v4-pro-0813', 'deepseek-v4.1-flash-1017', 'kimi/kimi-k3.1-pro', 'glm-5.3', 'MiniMax/MiniMax-M3.1-Flash'] as const;
+/**
+ * Not in the menu, but called by name: sorting of phone captures, the review step of automatic writing and the web client
+ * (qwen3.8-flash), dictation (qwen3.8-omni-flash). The gateway serves them; `helperModels` in the model list describes them.
+ */
+export const BAILIAN_HELPER_MODELS = ['qwen3.8-flash', 'qwen3.8-omni-flash'] as const;
+/** Offered in the menu, never picked for the user: no default or fallback may land on these. */
+export const BAILIAN_CHOICE_ONLY: ReadonlySet<string> = new Set(['qwen4-max']);
+/** Menu hint keys. The app holds the wording in its own languages and ignores a key it does not know. */
+export const BAILIAN_MODEL_NOTES: Record<string, string> = { 'qwen4-max': 'long_files' };
 export const platformProvider = () => SITE_ID === 'cn' ? 'bailian' as const : 'openrouter' as const;
 
 function readAiConfigFileRaw(): Record<string, any> {

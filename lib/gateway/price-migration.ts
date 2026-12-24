@@ -35,7 +35,7 @@ export const PRICE_CHANGES: Record<'cn' | 'intl', Change[]> = {
   ],
 };
 
-const SPEECH_SOURCE = 'help.aliyun.com/zh/tingwu/pricing-and-billing-rules: 0.60 CNY per hour + 6 AI features at 0.064 CNY per hour';
+const SPEECH_SOURCE = 'help.aliyun.com/zh/tingwu/pricing-and-billing-rules: 0.60 CNY per hour + 6 AI features at 0.064 CNY per hour; the same lines on the bill of 2026-12-23';
 
 /**
  * Migration 66. Alibaba Cloud bills every AI feature of a recording as its own line, 0.064 CNY per hour each, besides the
