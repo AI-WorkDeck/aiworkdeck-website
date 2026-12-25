@@ -2109,6 +2109,27 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       CREATE TRIGGER web_ai_consent_fixed BEFORE UPDATE ON web_ai_consent BEGIN SELECT RAISE(ABORT, 'consent records are never changed'); END;
     `),
   },
+  {
+    // Refund, data export and other personal-data requests (lib/account-requests.ts). The sender is either an account
+    // id or, for someone who could not sign in, an email address proven by a code. The visitor's address is not stored.
+    // 73 is taken by another open change.
+    version: 75,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS account_request (
+        id        TEXT PRIMARY KEY,
+        userId    TEXT,
+        email     TEXT,
+        emailVerified INTEGER NOT NULL DEFAULT 0, -- 0 with an address: copied from an account that never confirmed it
+        kind      TEXT NOT NULL CHECK (kind IN ('refund','export','other')),
+        details   TEXT,
+        status    TEXT NOT NULL DEFAULT 'received' CHECK (status IN ('received','processing','done')),
+        note      TEXT,
+        createdAt TEXT NOT NULL,
+        doneAt    TEXT,
+        CHECK (userId IS NOT NULL OR email IS NOT NULL)
+      );
+    `),
+  },
 ];
 
 /**

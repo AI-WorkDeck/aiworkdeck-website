@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
+import { CLEARED_REQUEST, CLOSED_SENDER, THROTTLE_PREFIX } from './account-request-policy';
 import { withTransaction } from './db';
 
 /**
@@ -14,7 +15,8 @@ import { withTransaction } from './db';
  * - unlink：业务或财务记录，保留，只把账户编号换成注销占位值；金额、日期、单号不动
  * - clear：保留的行里不需要留的内容或支付人标识，置空
  *
- * 不在清单里、按规则保留的：web_ai_consent（AI 出境同意的证明，注销满 3 年由 lib/web-ai/consent.ts 删除）。
+ * 不在清单里、按规则保留的：web_ai_consent（AI 出境同意的证明，注销满 3 年由 lib/web-ai/consent.ts 删除）；
+ * 没办结的 account_request（办结时清）。
  * 新增带账户编号的表时在这里加一行；漏了，scripts/verify-account-leftovers.mts 会报出表名。
  */
 export type LeftoverAction = 'delete' | 'unlink' | 'clear';
@@ -29,6 +31,8 @@ export interface ClosedAccount {
   phone?: string;
   /** 只传验证过的邮箱：没验证过的可能是别人的地址。 */
   email?: string;
+  /** 账户上的邮箱，不管验证过没有。只用来清用户请求（lib/account-requests.ts）；不传就用 email。 */
+  address?: string;
   /** 还没换成匿名代号的旧用户名。 */
   username?: string;
 }
@@ -59,7 +63,7 @@ const RULES: Rule[] = [
   remove('mail_code', 'email = @email'),
   remove('sms_send_log', 'phone = @phone'),
   remove('mail_send_log', 'email = @email'),
-  remove('login_attempt', "scope = 'account' AND key IN (@phone, @email, @username)"),
+  remove('login_attempt', `scope = 'account' AND key IN (@phone, @email, @username, '${THROTTLE_PREFIX}' || @address)`),
   // 写作帮助的对话
   remove('skill_chat_sessions'),
   // 团队：普通成员退出；创建人的位置保留（团队没有转让），只去掉职务
@@ -98,10 +102,14 @@ const RULES: Rule[] = [
   clear('gateway_request', 'responseJson = NULL', 'responseJson IS NOT NULL'),
   clear('orders', 'payerOpenid = NULL', 'payerOpenid IS NOT NULL'),
   clear('orders', 'providerRef = NULL', "channel = 'wxvp' AND status <> 'pending' AND providerRef IS NOT NULL"),
+  // 用户请求：已办结的只留编号、类型、日期和状态。没办结的留到办结，那时由 lib/account-requests.ts 同样清掉（联系邮箱在注销时由它的 keepReplyAddress 抄进去）；
+  // 其中按邮箱提交的先记下账户已注销，因为邮箱以后对不上账户了
+  { table: 'account_request', action: 'unlink', where: "status = 'done' AND (userId = @id OR email = @address)", set: CLEARED_REQUEST },
+  { table: 'account_request', action: 'unlink', where: "status <> 'done' AND userId IS NULL AND email = @address", set: `userId = '${CLOSED_SENDER}'` },
 ];
 
 function runRules(db: Database.Database, account: ClosedAccount, apply: boolean): LeftoverCount[] {
-  const params = { id: account.id, tombstone: account.tombstone, phone: account.phone || null, email: account.email || null, username: account.username || null };
+  const params = { id: account.id, tombstone: account.tombstone, phone: account.phone || null, email: account.email || null, address: account.address || account.email || null, username: account.username || null };
   const present = new Set((db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map(t => t.name));
   const out: LeftoverCount[] = [];
   for (const r of RULES) {

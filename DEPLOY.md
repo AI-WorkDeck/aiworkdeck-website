@@ -465,6 +465,25 @@ WXPAY_APP_APPID=<开放平台「移动应用」的 AppID，wx 开头；不是上
 
 改动 `.env.local` 后需 `pm2 restart aiworkdeck-website --update-env` 生效。
 
+#### 用户请求入口 `ACCOUNT_REQUESTS_ENABLED`、`ACCOUNT_REQUEST_RETENTION_YEARS`
+
+- `ACCOUNT_REQUESTS_ENABLED`：账户页的「提交请求」和登录页的「无法登录？提交请求」。不设时国际站开、国内站关；
+  `true` / `false` 可改。国内站打开后只有登录提交，邮箱验证码提交只在以邮箱为账号的站提供。
+- `ACCOUNT_REQUEST_RETENTION_YEARS`：办结后保存几年，到期由站点进程删掉整行。不设是 3 年，可填 1 到 99。
+  填了看不懂的值时一行都不删，日志里有 `[account-requests]`。没办结的不删；还要留的，把状态改回「处理中」就不会到期。
+- 改后 `pm2 restart` 对应进程并带 `--update-env` 生效，不用重新构建。处理在各站自己的后台「用户请求」，不经另一站中转。
+- 账户注销时，已办结的请求只留编号、类型、日期和状态；没办结的留到办结，注销时把账户邮箱抄进去用来回复，办结时一起清掉。
+  注销弹窗写着「办结满 3 年后删除」，改保存年数时要一起改（词典 `accountPage.dangerOpenRequest` 和 `dangerOpenRequestNoEmail`）。
+
+每天看一眼有没有没办结的（只读，只打印件数和最早一件的提交日期，北京时间）。没有邮件提醒。在站点目录下运行，node 用 nvm 的 v22，理由同 `backup-db.mjs`：
+
+```bash
+cd <站点目录> && /root/.nvm/versions/node/v22.23.2/bin/node scripts/open-requests.mjs
+# 未办结 2 件，最早一件提交于 2026-12-28。
+```
+
+读不到数据库时报错并以 1 退出，不会显示成 0 件。
+
 #### 个人 Pro 购买开关 `PRO_PURCHASE_ENABLED`（仅国内站）
 
 ```bash
