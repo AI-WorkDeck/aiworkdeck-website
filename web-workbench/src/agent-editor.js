@@ -24,6 +24,11 @@ export class AgentEditor{
    run.version=file.version;run.generation=this.session.generation;
   }
  }
+ // The session proved the document unchanged although the engine's revision moved: the run keeps its lease.
+ unchanged(previous,revision){
+  const run=this.current;
+  if(run&&!run.invalid&&run.fileId===this.session.file?.id&&run.epoch===this.epoch&&run.revision===previous)run.revision=revision;
+ }
  identity(run){
   if(this.current!==run||run.epoch!==this.epoch||this.session.disposed||this.session.file?.id!==run.fileId)throw fail('STALE_DOCUMENT');
   if(run.invalid)throw fail(run.invalid);

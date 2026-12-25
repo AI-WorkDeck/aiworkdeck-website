@@ -15,3 +15,12 @@ export async function validateDocx(bytes){
  catch{throw Error('INVALID_DOCX')}
 }
 export function downloadFile(name,bytes){const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+// Two DOCX files with the same parts, apart from the save time in docProps/core.xml (dev-board#2794).
+export async function sameDocxContent(a,b){
+ if(!a||!b)return false;
+ let x,y;try{[x,y]=await Promise.all([JSZip.loadAsync(a),JSZip.loadAsync(b)])}catch{return false} // unreadable: treat as changed
+ const names=zip=>Object.keys(zip.files).filter(n=>!zip.files[n].dir&&n!=='docProps/core.xml').sort();
+ const nx=names(x),ny=names(y);if(nx.join('\n')!==ny.join('\n'))return false;
+ for(const n of nx){const [u,v]=await Promise.all([x.file(n).async('uint8array'),y.file(n).async('uint8array')]);if(u.length!==v.length||u.some((c,i)=>c!==v[i]))return false}
+ return true;
+}

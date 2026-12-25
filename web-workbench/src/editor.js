@@ -3,6 +3,7 @@
 import {createIframeEditorExecutor,iframeTransport} from '../vendor/core/frontend/src/composables/useZetaOfficeWebview.js';
 import {validateProposal} from './proposal.js';
 import {AgentEditor} from './agent-editor.js';
+import {sameDocxContent} from './docx.js';
 
 export function documentText(result){
  if(Array.isArray(result.paragraphs))return result.paragraphs.map(p=>p.text||'').join('\n');
@@ -41,7 +42,7 @@ export class EditorSession{
     const phases=['resources','fonts','starting','opening'];
     if(!this.bootProgress&&phase&&phases.indexOf(phase)>phases.indexOf(this.bootPhase)){this.bootPhase=phase;this.reportBoot()}
    }
-   if(m?.__lo==='lo-relay'&&m.type==='modified')this.scheduleSave();
+   if(m?.__lo==='lo-relay'&&m.type==='modified')this.scheduleCheck();
    if(m.type==='boot-failed'||m.type==='engine-failed'){
     const code=m.type==='engine-failed'?'EDITOR_ENGINE_FAILED':'EDITOR_BOOT_FAILED';
     if(!this.bootSettled)this.finishBoot(code);else this.emit('error',code);
@@ -72,6 +73,9 @@ export class EditorSession{
  releaseFrame(){if(this.disposed)return;this.disposed=true;clearTimeout(this.timer);this.detachInput?.();this.frame.removeEventListener('load',this.attachInput);this.unsubscribe?.();this.executor.dispose();this.frame.remove()}
  emit(status,error=null){this.status=status;this.error=error;this.onState({status,error,file:this.file,dirty:this.dirty})}
  scheduleSave(){if(this.loading||!this.file)return;this.markDirty();clearTimeout(this.timer);if(this.agent?.current?.unknown)return;this.timer=setTimeout(()=>this.save().catch(()=>{}),900)}
+ // The engine also reports "modified" when only the window size changed. Let the save's revision read decide
+ // whether anything changed, so a resize or reload alone neither re-saves nor asks before leaving (dev-board#2794).
+ scheduleCheck(){if(this.loading||!this.file)return;clearTimeout(this.timer);if(this.agent?.current?.unknown)return;this.timer=setTimeout(()=>this.save().catch(()=>{}),900)}
  markDirty(){this.dirty=true;this.generation++;this.emit('dirty')}
  run(fn,{busy=false}={}){
   const job=this.queue.then(async()=>{if(busy){this.onBusy(true);this.frame.inert=true;this.frame.contentWindow?.blur()}try{await this.ready;return await fn()}finally{if(busy){this.frame.inert=false;this.onBusy(false)}}});
@@ -102,11 +106,19 @@ export class EditorSession{
    // A read barrier catches native changes even if the asynchronous modified
    // relay was delayed/dropped. Never trust the old "saved" label alone.
    const revision=await this.readRevision();
-   if(revision!==this.savedRevision&&!this.dirty)this.markDirty();
+   // Only the engine's revision moved (e.g. the window was resized): nothing marked the document as edited.
+   const unsignalled=revision!==this.savedRevision&&!this.dirty;
+   if(unsignalled)this.markDirty();
    if(!this.dirty)return this.file;
    const generation=this.generation;this.emit('saving');
    const output=await this.exec('export_document',{name:file.name});
    const bytes=new Uint8Array(output.bytes);if(bytes.length<100)throw Error('EMPTY_EXPORT');
+   // Same content as the saved file: keep its version, so an AI run stays undoable after a resize (dev-board#2794).
+   if(unsignalled&&this.generation===generation&&await sameDocxContent(bytes,file.bytes)){
+    const previous=this.savedRevision;this.savedRevision=revision;
+    this.dirty=this.generation!==generation||(await this.readRevision())!==revision;
+    this.emit(this.dirty?'dirty':'saved');if(!this.dirty)this.agent?.unchanged(previous,revision);return this.file;
+   }
    this.recoveryBytes=bytes;
    const saved=await this.store.saveFile(file.id,bytes,file.version);
    this.file=saved;this.savedRevision=revision;
