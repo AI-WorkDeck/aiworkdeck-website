@@ -2732,7 +2732,7 @@
       "redaction": {
         "label": "Che giấu thông tin",
         "title": "Xem lại thông tin nhạy cảm trước khi chia sẻ.",
-        "body": "Tính năng che giấu thông tin mở ở bảng bên trái. Chọn một tệp, xem lại bản xem trước và tạo bản sao. Thêm các thuật ngữ nhạy cảm và chọn thay thế bằng số hoặc che bằng dấu sao.",
+        "body": "Tính năng che giấu thông tin mở ở bảng bên trái. Chọn một tệp, đọc hết bản xem trước và tạo bản sao. Nhận dạng tự động có thể bỏ sót; hãy thêm phần bị sót làm thuật ngữ nhạy cảm. Chọn thay thế bằng số hoặc che bằng dấu sao.",
         "points": [
           "Xử lý cục bộ, không cần gọi LLM",
           "DOCX, PDF dạng văn bản và văn bản UTF-8",

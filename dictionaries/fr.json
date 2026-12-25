@@ -2780,7 +2780,7 @@
       "redaction": {
         "label": "Caviardage",
         "title": "Vérifiez les informations sensibles avant de partager.",
-        "body": "Le caviardage s'ouvre dans le panneau de gauche. Choisissez un fichier, examinez l'aperçu et générez une copie. Ajoutez des termes sensibles et choisissez des remplacements numérotés ou un masquage par astérisques.",
+        "body": "Le caviardage s'ouvre dans le panneau de gauche. Choisissez un fichier, relisez tout l'aperçu et générez une copie. La détection automatique peut omettre des éléments ; ajoutez-les comme termes sensibles. Choisissez des remplacements numérotés ou un masquage par astérisques.",
         "points": [
           "Règles locales, sans appel à un LLM",
           "DOCX, PDF textuel et texte UTF-8",
