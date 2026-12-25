@@ -36,7 +36,7 @@ let answers: Record<string, Answer> = {};
 let receipt: () => unknown = () => null;
 const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
 globalThis.fetch = (async (url: string | URL, init: RequestInit) => {
-  if (String(url).includes('resend.com')) { mails++; return json({ id: 'x' }); }
+  if (String(url) === 'https://api.resend.com/emails') { mails++; return json({ id: 'x' }); }
   assert.equal(String(url), 'https://dysmsapi.aliyuncs.com/');
   const params = new URLSearchParams(String(init.body));
   const who = params.get('AccessKeyId')!;
