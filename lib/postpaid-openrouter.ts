@@ -7,7 +7,7 @@ import { getSpendableBalance,spendCredits,refundSpend } from './credits';
 import { captureServiceFunding,type ServiceFunding } from './subscription';
 import { getExchangeRateInfo } from './ai-config';
 import { getUserMarginMultiplier,CIRCLE_DEEPSEEK_SOURCE_KIND,getCircleDeepseekBalanceCents } from './circle-firms';
-import { getActiveKeyRow,encryptKeyMaterial,queueKeyReplacement } from './openrouter-keys';
+import { getActiveKeyRow,encryptKeyMaterial,holdForClosedAccount,queueKeyReplacement } from './openrouter-keys';
 import { lastFullSignOut } from './sign-in-changes';
 import * as mgmt from './openrouter-mgmt';
 import { addAiCharge,exactCents,sub } from './ai-carry';
@@ -98,11 +98,12 @@ export async function syncPostpaidOpenRouter(userId:string):Promise<QuotaState> 
             const superseded=withTransaction(db=>{
                 db.prepare('INSERT INTO openrouter_keys(userId,orKeyHash,limitUsd,createdAt,encKey,settledUsageUsd,fundingJson,mgmtAccount) VALUES(?,?,?,?,?,0,?,?)').run(userId,created.hash,created.limitUsd,now,encryptKeyMaterial(created.key),budget.fundingJson,mgmt.currentMgmtAccount());
                 db.prepare('UPDATE postpaid_external_budget SET keyHash=? WHERE userId=? AND generation=?').run(created.hash,userId,generation);
-                if(lastFullSignOut(userId)===signedOut)return false;
-                queueKeyReplacement(db,userId,new Date().toISOString());return true;
+                if(holdForClosedAccount(db,userId))return 'account_closed';
+                if(lastFullSignOut(userId)===signedOut)return null;
+                queueKeyReplacement(db,userId,new Date().toISOString());return 'key_superseded';
             });
-            // The password changed while the key was being made: never hand it out, replace it on the next sync.
-            if(superseded){wroteProvider=false;throw new Error('key_superseded');}
+            // The password changed or the account closed while the key was being made: never hand it out. The next sync replaces it, or the closing disables it.
+            if(superseded){wroteProvider=false;throw new Error(superseded);}
             budget=row(userId)!;key=getActiveKeyRow(userId);
         } else if(budget.keyHash) {
             wroteProvider=true;await mgmt.setPostpaidKeyBudget(budget.keyHash,budget.settledUsageUsd+remainingUsd,disable);

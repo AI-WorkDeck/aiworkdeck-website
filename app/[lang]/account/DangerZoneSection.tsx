@@ -37,6 +37,8 @@ export function DangerZoneSection({ lang, dict }: { lang: Locale; dict: any }) {
 
     const [open, setOpen] = useState(false);
     const [username, setUsername] = useState('');
+    /** 名下还有自动续费的苹果订阅：注销前要先提醒去 Apple 取消 */
+    const [appleRenew, setAppleRenew] = useState(false);
     const [typed, setTyped] = useState('');
     const [busy, setBusy] = useState(false);
     /** 需人工介入的那一类失败（409/503），文案由服务端出 */
@@ -44,6 +46,8 @@ export function DangerZoneSection({ lang, dict }: { lang: Locale; dict: any }) {
     const [error, setError] = useState('');
     /** 非 null 即已注销完成，值是服务端给的处理结果说明 */
     const [notes, setNotes] = useState<string[] | null>(null);
+    /** 账户已关闭，但剩余资料还在清理：标题与说明换一套，不说「已注销」 */
+    const [cleaning, setCleaning] = useState(false);
 
     const facts: string[] = Array.isArray(t.dangerFacts) ? t.dangerFacts : [];
 
@@ -61,6 +65,7 @@ export function DangerZoneSection({ lang, dict }: { lang: Locale; dict: any }) {
             const res = await fetch('/api/auth/me');
             const data = await res.json();
             setUsername(data.user?.username ?? '');
+            setAppleRenew(data.user?.appleAutoRenew === true);
         } catch {
             setUsername('');
         }
@@ -87,10 +92,12 @@ export function DangerZoneSection({ lang, dict }: { lang: Locale; dict: any }) {
             });
             const data = await res.json().catch(() => ({}));
             if (res.ok && data.ok) {
+                setCleaning(data.cleaning === true);
                 setNotes(Array.isArray(data.notes) ? data.notes : []);
                 return;
             }
-            if (data.message) {
+            // 还没开始就失败（incomplete）不是「不能自助注销」，走下面的 dangerFailed 让用户再试一次
+            if (data.message && data.error !== 'incomplete') {
                 setBlocked(data.message);
                 return;
             }
@@ -132,9 +139,10 @@ export function DangerZoneSection({ lang, dict }: { lang: Locale; dict: any }) {
                             <DialogHeader>
                                 <DialogTitle className="font-display flex items-center gap-2 text-neutral-dark-bg">
                                     <CheckCircle2 className="h-5 w-5 text-king-forest" strokeWidth={1.75} />
-                                    {t.dangerDoneTitle}
+                                    {cleaning ? t.dangerClosedTitle : t.dangerDoneTitle}
                                 </DialogTitle>
                             </DialogHeader>
+                            {cleaning && <p className="mt-4 text-sm text-neutral-dark-bg">{t.dangerCleaning}</p>}
                             <p className="mt-4 text-sm text-neutral-gray-medium">{t.dangerDoneLead}</p>
                             <ul className="mt-3 space-y-2">
                                 {notes.map((note, i) => (
@@ -172,6 +180,11 @@ export function DangerZoneSection({ lang, dict }: { lang: Locale; dict: any }) {
                                     </li>
                                 ))}
                             </ul>
+                            {appleRenew && (
+                                <p className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-[13px] leading-relaxed text-neutral-gray-dark">
+                                    {t.dangerAppleRenew}
+                                </p>
+                            )}
 
                             <div className="mt-6">
                                 <p className="text-sm text-neutral-gray-dark">{t.dangerConfirmHint}</p>

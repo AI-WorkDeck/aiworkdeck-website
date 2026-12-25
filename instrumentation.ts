@@ -13,10 +13,19 @@ export async function register() {
         // 更换平台 AI Key 的收尾（远端停用、最终结算）：没做完就每分钟续做
         const { finishKeyReplacements } = await import('@/lib/openrouter-rotation');
         const { purgeSignInChanges } = await import('@/lib/sign-in-changes');
+        const { purgeContactLogs } = await import('@/lib/contact-logs');
+        const { purgeOldConsents } = await import('@/lib/web-ai/consent');
+        const { finishClosings } = await import('@/lib/account-closing');
         const { clearExpiredResponses } = await import('@/lib/gateway/idempotency');
         setInterval(() => {
+            // 接着做没做完的注销收尾，并发出相关告警
+            finishClosings().catch(() => {});
             finishKeyReplacements().catch(() => {});
             try { purgeSignInChanges(); } catch { /* next minute */ }
+            // 到期的发送记录、登录失败记录与过期验证码；不是每个站都挂了每小时的对账任务
+            try { purgeContactLogs(); } catch { /* next minute */ }
+            // 注销满 3 年的 AI 出境同意记录
+            try { purgeOldConsents(); } catch (e) { console.error('[consent] clean-up skipped:', (e as { code?: string })?.code ?? 'error'); }
             // 网关返回内容过了重试时间就清，每小时的对账任务兜底
             try { clearExpiredResponses(); } catch { /* next minute */ }
         }, 60_000).unref();
