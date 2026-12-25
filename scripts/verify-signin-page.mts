@@ -25,7 +25,7 @@ if (!site) {
     for (const lang of ['en', 'zh', 'zh-hant'] as const) {
         const dict = JSON.parse(fs.readFileSync(path.join(repo, 'dictionaries', `${lang}.json`), 'utf8'));
         const sn = dict.accountPage.siteNotice;
-        const notice = text(await SiteNotice({ lang, dict }));
+        const notice = text((await SiteNotice({ lang, dict }))!);
         assert.ok(notice.includes(site === 'intl' ? sn.summaryIntl : sn.summaryCn), `${site}/${lang}: banner line picked by site`);
         assert.ok(!notice.includes(site === 'intl' ? sn.summaryCn : sn.summaryIntl), `${site}/${lang}: not the other site's line`);
         const props = { lang, dict, codeChannelReady: true };

@@ -1662,7 +1662,7 @@
     "release0870": {
       "headline": "İşletmeci ve yasal bilgilerin birleştirilmesi",
       "items": [
-        "AI WorkDeck’in işletmecisi ve telif hakkı sahibi BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED şirketidir.",
+        "AI WorkDeck'in işletmecisi ve telif hakkı sahibi BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED şirketidir.",
         "Masaüstü uygulaması, web sitesi ve Office/WPS eklentilerindeki Hakkında, telif hakkı ve yasal bilgiler artık aynı şirketi belirtir.",
         "Bu güncelleme yeni bir tam kurulum paketiyle sunulur. Kurulumdan sonra Hakkında sayfasında güncel şirket bilgileri görüntülenir."
       ]
@@ -2683,7 +2683,7 @@
     "metaTitle": "Proje çalışma alanı ve sol taraftaki araçlar",
     "metaDescription": "AI WorkDeck'in proje dosyalarını, arama, karartma, eklentiler, Skills, pano ve sık kullanılanları gerçek masaüstü ekran görüntüleriyle keşfedin.",
     "backToHome": "Ana sayfaya dön",
-    "eyebrow": "AI WORKDECK / SOL TARAF",
+    "eyebrow": "AI WorkDeck / SOL TARAF",
     "title": "Projeniz her zaman elinizin altında.",
     "subtitle": "Gezgin, proje özeti, dosya arama, dosya maskeleme, eklentiler ve Skill'ler. Her görsel gerçek istemci ekran görüntüsüdür; dosya kurgusaldır.",
     "closeLead": "Kaynaklarınızı, düzenleyicinizi ve yapay zekayı bir araya getirin.",
@@ -2980,7 +2980,7 @@
   },
   "contributorsPage": {
     "metaTitle": "Katkıda bulunanlar | AI WorkDeck",
-    "metaDescription": "Kod, Skill ve eklentilerle AI WorkDeck’i geliştiren herkesi takdir ediyoruz.",
+    "metaDescription": "Kod, Skill ve eklentilerle AI WorkDeck'i geliştiren herkesi takdir ediyoruz.",
     "eyebrow": "Topluluk · Katkıda bulunanlar",
     "title": "Her katkı bir adı hak eder",
     "intro": "AI WorkDeck, maintainers ve topluluk tarafından geliştirilir. Birleştirilmiş kod katkıları olan GitHub kullanıcılarıyla ve bu sitede Skill veya eklenti yayımlayan yazarlarla tanışın.",

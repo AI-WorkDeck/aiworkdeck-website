@@ -85,3 +85,10 @@ secrets/
 /.web-releases/
 /.web-previous
 /public/.web-next-*
+
+# The brand kit fetched from the main repo and what is generated from the brand (npm run brand)
+/.brand-kit/
+/.brand-kit-*/
+*.generated.json
+/app/brand.generated.css
+/brand-assets/

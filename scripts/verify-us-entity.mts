@@ -8,7 +8,7 @@ import { i18n, type Locale } from '@/i18n-config';
 import type { Dictionary } from '@/get-dictionary';
 import {
     SITE_ID, siteConfig, siteConfigOf, isUsHost, publicEntityForHost,
-    INTL_US_LEGAL_ENTITY, US_SITE_ORIGIN, LEGAL_EFFECTIVE_DATE, PRIVACY_EFFECTIVE_DATE,
+    INTL_US_LEGAL_ENTITY, US_SITE_ORIGIN, SITE_LEGAL_EFFECTIVE_DATE, SITE_PRIVACY_EFFECTIVE_DATE,
 } from '@/lib/site-config';
 import { companyAboutCopy, CN_REGISTRY_URL, formatIncorporationDate } from '@/content/about/company';
 import { mobilePrivacy } from '@/content/legal/mobile-privacy';
@@ -29,8 +29,8 @@ for (const entity of [siteConfigOf('cn').legalEntity, siteConfigOf('intl').legal
     assert.equal(entity.registrationLabel.en, 'Unified Social Credit Code');
     assert.equal(entity.incorporatedOn, '2015-06-16');
     assert.equal(entity.registeredAddress.zh, '北京市朝阳区东三环中路1号1幢1单元15层1501内15单元');
-    assert.equal(entity.legalRepresentative.zh, '李楠');
-    assert.equal(entity.registrationAuthority.zh, '北京市朝阳区市场监督管理局');
+    assert.equal(entity.legalRepresentative?.zh, '李楠');
+    assert.equal(entity.registrationAuthority?.zh, '北京市朝阳区市场监督管理局');
 }
 assert.equal(siteConfigOf('cn').legalEntity.contactEmail, 'hi@aiworkdeck.com');
 assert.equal(siteConfigOf('intl').legalEntity.contactEmail, process.env.NEXT_PUBLIC_AWD_INTL_CONTACT_EMAIL ?? 'hi@workdeck.ai');
@@ -49,9 +49,9 @@ for (const host of ['www.workdeck.ai', 'www.aiworkdeck.com', 'evil-aiworkdeck.us
 }
 ok('Host matching preserves domain/contact routing without selecting an old company');
 
-assert.deepEqual(LEGAL_EFFECTIVE_DATE, { cn: '2026-08-08', intl: '2026-08-08' });
+assert.equal(SITE_LEGAL_EFFECTIVE_DATE, '2026-08-08');
 // The privacy policy carries its own date since the 2026-12 content revision (item 361); terms keep the original.
-assert.deepEqual(PRIVACY_EFFECTIVE_DATE, { cn: '2026-12-22', intl: '2026-12-22' });
+assert.equal(SITE_PRIVACY_EFFECTIVE_DATE, '2026-12-22');
 assert.equal(siteConfigOf('cn').icpFiling, '京ICP备15041282号-3');
 assert.equal(siteConfigOf('intl').icpFiling, '');
 assert.equal(siteConfigOf('cn').paymentChannel, 'wxpay');
