@@ -103,7 +103,7 @@ function allowed(t: string, col: string): unknown {
  * 否则测试失败——列名换个叫法（如 subjectId）也躲不过去。
  */
 const NO_ACCOUNT: Record<string, string[]> = {
-    '配置、统计与系统表': ['schema_version', 'service_pricing', 'circle_firms', 'cost_account', 'cost_snapshot', 'sign_in_reader', 'bqt_settings', 'bqt_settings_audit',
+    '配置、统计与系统表': ['schema_version', 'sms_dispatch', 'service_pricing', 'circle_firms', 'cost_account', 'cost_snapshot', 'sign_in_reader', 'bqt_settings', 'bqt_settings_audit',
         'telemetry_event', 'telemetry_rollup', 'transparency_report', 'transparency_receipt', 'postpaid_shadow_unmapped'],
     '挂在别的行上，那一行已处理': ['bailian_retired_key', 'openrouter_rotated_key', 'openrouter_key_replacement', 'or_usage_snapshot', 'subscription_usage', 'postpaid_repayment', 'postpaid_repayment_reversal'],
     '团队与团队知识库，属于团队': ['firm', 'team_project_alias', 'vault', 'vault_file', 'vault_content', 'vault_legacy_import', 'vault_legacy_path'],

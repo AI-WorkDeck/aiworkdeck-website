@@ -327,6 +327,20 @@ AWD_SMS_SIGN_NAME=京微资易科技
 AWD_SMS_TEMPLATE_CODE=SMS_483655011
 ```
 
+**公富账号先发、资易补发**（可选，实现见 `lib/sms-route.ts`）。上面四个变量始终要留着，补发靠它们。另加：
+
+```bash
+AWD_SMS_GF_ACCESS_KEY_ID=<公富账号 RAM AccessKeyId>
+AWD_SMS_GF_ACCESS_KEY_SECRET=<公富账号 RAM AccessKeySecret>
+AWD_SMS_GF_SIGN_NAME=<公富账号的签名>
+AWD_SMS_GF_TEMPLATE_CODE=<公富账号的模板，变量须叫 code>
+```
+
+开关是 `data/sms-route.json`，每次请求现读，不用重启：`{"gongfuPercent":100,"receiptTimeoutSec":15}`。
+`gongfuPercent` 改成 0 或删掉文件即全部回到资易；文件缺失或写坏也按 0。公富账号没受理就当场改走资易；受理了但回执失败，
+或 `receiptTimeoutSec` 秒内没有送达回执（可设 3 到 45，默认 15），就由资易补发同一个码。补发不另计次数。
+结果看 `sms_dispatch` 表（不含手机号）；资易补发也失败时写错误日志，并发信给 `AWD_COST_ALERT_EMAIL`。
+
 存量邮箱账号的补绑硬期限（默认 `2026-09-30`）：
 
 ```bash
