@@ -2282,6 +2282,7 @@
       "footnote": "Hak her dönem sonunda sona erer ve nakit değildir. Cüzdan harcamalarını etkinleştirmediğiniz sürece ek kullanım durur. Sınırsız yerel özellikler bulut depolama sınırlarını kaldırmaz.",
       "checkout": {
         "choosePlan": "Bir Pro planı seçin",
+        "pay": "Öde:",
         "monthly": "Aylık",
         "perMonth": "/ ay",
         "continue": "WeChat ile ödeyin",

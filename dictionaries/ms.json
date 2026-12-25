@@ -2282,6 +2282,7 @@
       "footnote": "Kuota tamat setiap tempoh dan bukan wang tunai. Penggunaan tambahan berhenti melainkan anda mengaktifkan perbelanjaan dompet. Ciri tempatan tanpa had tidak menghapus had storan awan.",
       "checkout": {
         "choosePlan": "Pilih pelan Pro",
+        "pay": "Bayar",
         "monthly": "Bulanan",
         "perMonth": "/ bulan",
         "continue": "Bayar dengan WeChat",

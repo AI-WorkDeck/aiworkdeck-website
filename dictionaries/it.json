@@ -2318,6 +2318,7 @@
       "footnote": "La quota scade a ogni periodo e non è denaro. L'uso extra si interrompe a meno che tu non attivi la spesa dal portafoglio. Le funzionalità locali illimitate non eliminano i limiti di archiviazione cloud.",
       "checkout": {
         "choosePlan": "Scegli un piano Pro",
+        "pay": "Paga",
         "monthly": "Mensile",
         "perMonth": "/ mese",
         "continue": "Paga con WeChat",

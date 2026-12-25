@@ -2282,6 +2282,7 @@
       "footnote": "Hạn mức hết hiệu lực vào cuối mỗi kỳ và không quy đổi thành tiền. Việc sử dụng vượt hạn mức sẽ dừng lại trừ khi bạn bật chi tiêu từ ví. Các tính năng cục bộ không giới hạn không xóa bỏ giới hạn dung lượng đám mây.",
       "checkout": {
         "choosePlan": "Chọn gói Pro",
+        "pay": "Thanh toán",
         "monthly": "Hàng tháng",
         "perMonth": "/ tháng",
         "continue": "Thanh toán bằng WeChat",

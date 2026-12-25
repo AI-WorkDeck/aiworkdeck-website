@@ -2315,6 +2315,7 @@
       "footnote": "Het tegoed verloopt elke periode en is geen geld. Extra verbruik stopt, tenzij je wallet-betalingen inschakelt. Onbeperkte lokale functies heffen de limieten van cloudopslag niet op.",
       "checkout": {
         "choosePlan": "Kies een Pro-abonnement",
+        "pay": "Betalen:",
         "monthly": "Maandelijks",
         "perMonth": "/ maand",
         "continue": "Betalen met WeChat",

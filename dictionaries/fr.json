@@ -2326,6 +2326,7 @@
       "footnote": "Le quota expire à chaque période et n'est pas monétaire. L'usage supplémentaire s'arrête, sauf si vous activez les dépenses via portefeuille. Les fonctionnalités locales illimitées ne suppriment pas les limites de stockage cloud.",
       "checkout": {
         "choosePlan": "Choisir une formule Pro",
+        "pay": "Payer",
         "monthly": "Mensuel",
         "perMonth": "/ mois",
         "continue": "Payer avec WeChat",

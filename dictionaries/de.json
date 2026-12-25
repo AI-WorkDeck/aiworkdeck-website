@@ -2315,6 +2315,7 @@
       "footnote": "Das Kontingent läuft am Ende jedes Zeitraums ab und ist kein Guthaben. Bei zusätzlicher Nutzung stoppt der Dienst, sofern Sie die Wallet-Nutzung nicht aktivieren. Unbegrenzte lokale Funktionen heben die Cloud-Speicherlimits nicht auf.",
       "checkout": {
         "choosePlan": "Pro-Tarif wählen",
+        "pay": "Bezahlen:",
         "monthly": "Monatlich",
         "perMonth": "/ Monat",
         "continue": "Mit WeChat bezahlen",

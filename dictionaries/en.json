@@ -2315,6 +2315,7 @@
       "footnote": "Allowance expires each period and is not cash. Extra usage stops unless you enable wallet spending. Unlimited local features do not remove cloud storage limits.",
       "checkout": {
         "choosePlan": "Choose a Pro plan",
+        "pay": "Pay",
         "monthly": "Monthly",
         "perMonth": "/ month",
         "continue": "Pay with WeChat",

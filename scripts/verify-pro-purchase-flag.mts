@@ -96,6 +96,10 @@ console.log('\n[2] 按钮模式');
   assert.match(src.slice(soon, fetchCreate), /disabled/, '即将开放按钮必须 disabled');
   assert.doesNotMatch(src, /planButton\('yearly'/, '结账弹窗不显示年付');
   assert.doesNotMatch(src, /'pro_yearly'/, '前端不建年付单');
+  // 打开窗口只看价格，点「付款」才建单（dev-board#2797）
+  const open = src.slice(src.indexOf('const handleOpen'), src.indexOf('const handleClose'));
+  assert.ok(open.includes("setStep('offer')") && !open.includes('createOrder'), '打开窗口（含 ?checkout=pro 自动打开）不建单');
+  assert.match(src, /intro_quota_exhausted'\) \{[^}]*setStep\('offer'\);\s*return;/, '体验价用完：先显示新价格，不直接按新价格下单');
   const card = fs.readFileSync(path.join(repo, 'components/pricing/ProCard.tsx'), 'utf8');
   assert.match(card, /purchaseEnabled=\{isProPurchaseEnabled\(\)\}/);
   assert.doesNotMatch(card, /proYearly|\{yearly\}/, 'Pro 卡不渲染年付价');

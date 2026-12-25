@@ -2282,6 +2282,7 @@
       "footnote": "Kuota berakhir setiap periode dan bukan uang tunai. Penggunaan tambahan berhenti kecuali Anda mengaktifkan pengeluaran dompet. Fitur lokal tanpa batas tidak menghapus batas penyimpanan awan.",
       "checkout": {
         "choosePlan": "Pilih paket Pro",
+        "pay": "Bayar",
         "monthly": "Bulanan",
         "perMonth": "/ bulan",
         "continue": "Bayar dengan WeChat",

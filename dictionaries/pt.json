@@ -2326,6 +2326,7 @@
       "footnote": "A cota expira a cada período e não é dinheiro. O uso adicional é interrompido, a menos que você ative o gasto da carteira. Os recursos locais ilimitados não removem os limites de armazenamento em nuvem.",
       "checkout": {
         "choosePlan": "Escolher um plano Pro",
+        "pay": "Pagar",
         "monthly": "Mensal",
         "perMonth": "/ mês",
         "continue": "Pagar com WeChat",

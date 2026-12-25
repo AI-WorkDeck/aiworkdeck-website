@@ -2326,6 +2326,7 @@
       "footnote": "La asignación caduca en cada periodo y no es efectivo. El uso adicional se detiene a menos que active el gasto desde la cartera. Las funciones locales ilimitadas no eliminan los límites de almacenamiento en la nube.",
       "checkout": {
         "choosePlan": "Elija un plan Pro",
+        "pay": "Pagar",
         "monthly": "Mensual",
         "perMonth": "/ mes",
         "continue": "Pagar con WeChat",
