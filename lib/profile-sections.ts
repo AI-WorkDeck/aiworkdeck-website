@@ -3,6 +3,8 @@ import 'server-only';
 import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp';
+import { withTransaction } from './db';
+import { isAccountClosed } from './users';
 import { findSchool } from './schools';
 
 /**
@@ -154,11 +156,14 @@ export function sanitizeSections(input: unknown, hasWechatQr: boolean): ProfileS
 }
 
 export function saveProfileSections(userId: string, input: unknown): ProfileSections {
+    return withTransaction(() => {
     const all = readAll();
     const sanitized = sanitizeSections(input, !!readWechatQr(userId));
+    if (isAccountClosed(userId)) return sanitized;
     all[userId] = sanitized;
     writeAll(all);
     return sanitized;
+    });
 }
 
 /* ---------- 微信二维码图（联系方式模块的可选附件，处理方式同头像） ---------- */
@@ -179,6 +184,9 @@ export async function saveWechatQr(userId: string, buffer: Buffer): Promise<{ er
             .resize(600, 600, { fit: 'inside', withoutEnlargement: true })
             .webp({ quality: 88 })
             .toBuffer();
+        return withTransaction(() => {
+        // 处理图片期间账户可能已注销，落盘前再查一次
+        if (isAccountClosed(userId)) return { error: 'invalid_image' };
         fs.mkdirSync(QR_DIR, { recursive: true });
         fs.writeFileSync(qrPath(userId), webp);
         // contact.hasWechatQr 跟着落一次盘，保证公开页与文件状态一致
@@ -189,12 +197,14 @@ export async function saveWechatQr(userId: string, buffer: Buffer): Promise<{ er
         all[userId] = mine;
         writeAll(all);
         return {};
+        });
     } catch {
         return { error: 'invalid_image' };
     }
 }
 
 export function deleteWechatQr(userId: string) {
+    return withTransaction(() => {
     try {
         fs.rmSync(qrPath(userId), { force: true });
     } catch { /* 已不存在即达成目的 */ }
@@ -205,6 +215,7 @@ export function deleteWechatQr(userId: string) {
         if (!mine.contact.phone && !mine.contact.email) delete mine.contact;
         writeAll(all);
     }
+    });
 }
 
 export function readWechatQr(userId: string): Buffer | null {

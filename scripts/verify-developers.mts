@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { NextRequest } from 'next/server';
 import AdmZip from 'adm-zip';
+process.env.AWD_KEY_ENCRYPTION_SECRET ||= 'synthetic-test-secret'; // 注销要用它登记旧用户名
 assert.equal(fs.readdirSync(process.cwd()).length, 0, 'Run in a new empty temporary directory');
 const users = ['author-a', 'author-b'].map(id => ({ id, username: id, displayName: id, email: `${id}@example.invalid`, emailVerifiedAt: new Date().toISOString(), passwordHash: '', createdAt: new Date().toISOString() }));
 fs.mkdirSync('data'); fs.writeFileSync('data/users.json', JSON.stringify(users));

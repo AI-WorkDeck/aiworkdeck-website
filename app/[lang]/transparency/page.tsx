@@ -10,6 +10,7 @@ import { pageAlternates } from '@/lib/page-metadata';
 import { REPO_URL } from '@/lib/structured-data';
 import { loadPublicTransparency, type PublicReport } from '@/lib/transparency-public';
 import { SITE_ID } from '@/lib/site-config';
+import { DISCARD_TELEMETRY } from '@/lib/telemetry-store';
 import { cn } from '@/lib/utils';
 import { localizeReportNote, parsePeriod, type Money, type Num } from '@/lib/transparency';
 
@@ -415,20 +416,24 @@ export default async function TransparencyPage({
                             </p>
                         )}
                     </Reveal>
-                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                    <div className={cn('grid grid-cols-2 gap-4', !DISCARD_TELEMETRY && 'lg:grid-cols-4')}>
                         <Reveal>
                             <LiveTile label={t.live.users} value={live.usersTotal} note={t.live.usersNote} />
                         </Reveal>
-                        <Reveal delay={60}>
-                            <LiveTile label={t.live.installs} value={live.installsTotal} note={t.live.installsNote} />
-                        </Reveal>
-                        <Reveal delay={120}>
-                            <LiveTile label={t.live.active} value={live.installsActive} note={t.live.activeNote} />
-                        </Reveal>
+                        {/* 国际站停收使用统计后，这两个数字不再反映现状 */}
+                        {!DISCARD_TELEMETRY && <>
+                            <Reveal delay={60}>
+                                <LiveTile label={t.live.installs} value={live.installsTotal} note={t.live.installsNote} />
+                            </Reveal>
+                            <Reveal delay={120}>
+                                <LiveTile label={t.live.active} value={live.installsActive} note={t.live.activeNote} />
+                            </Reveal>
+                        </>}
                         <Reveal delay={180}>
                             <LiveTile label={t.live.downloads} value={live.downloads} note={t.live.downloadsNote} />
                         </Reveal>
                     </div>
+                    {DISCARD_TELEMETRY && <p className="mt-4 text-[13px] text-neutral-gray-medium">{t.live.usageStatsStopped}</p>}
                 </section>
 
                 {/* 口径与机制说明块 */}
