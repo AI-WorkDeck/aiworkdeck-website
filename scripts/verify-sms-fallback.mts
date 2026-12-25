@@ -297,6 +297,16 @@ console.log('--- 次数 ---');
   assert.equal(byIp, 5);
   ok('单个来源的上限不变');
   await advance(20_000);
+  getDb().exec('DELETE FROM sms_send_log');
+  process.env.AWD_CODE_SEND_DAILY_CAP = '3';
+  let total = 0;
+  for (let i = 0; i < 5; i++) {
+    await sendCode(SCENE_SIGNIN, `1390000001${i}`, `10.8.0.${i}`).then(() => { total++; }, () => {});
+    await advance(5_000);
+  }
+  delete process.env.AWD_CODE_SEND_DAILY_CAP;
+  assert.equal(total, 3);
+  ok('全站上限不变：补发不占名额');
 }
 
 // ---------- 6. 补发也失败 ----------

@@ -32,7 +32,8 @@ export function readSmsRoute(): { gongfuPercent: number; receiptTimeoutMs: numbe
     typeof v === 'number' && v >= min && v <= max ? v : fallback;
   return {
     gongfuPercent: inRange(raw?.gongfuPercent, 0, 100, 0),
-    // 上限低于 60 秒的重发冷却，补发不会撞上用户的下一次请求
+    // 上限低于 60 秒的重发冷却：补发先于用户的下一次请求。阿里云另按「同签名同号码每分钟 1 条」限流，
+    // 补发后马上再要码可能被它拒绝（提示过于频繁）；已发出的那枚码仍然有效，所以越短越好
     receiptTimeoutMs: inRange(raw?.receiptTimeoutSec, 3, 45, DEFAULT_RECEIPT_TIMEOUT_SEC) * 1000,
   };
 }
