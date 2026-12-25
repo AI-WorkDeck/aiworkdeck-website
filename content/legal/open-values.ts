@@ -20,9 +20,9 @@ const VALUES: [string, string | null][] = [
     // 反馈邮件的收件邮箱
     ['【收件邮箱服务商和所在国家】', '（Google，美国）'],
     ['【mailbox provider and country】', '(Google, United States)'],
-    // 已经发出的反馈邮件：2026-12-26 从邮箱删除
-    ['【二选一：邮箱中的这些邮件已于【日期】删除。／邮箱中的这些邮件保存至相应反馈提交之日起满 24 个月，届时删除。】', '邮箱中的这些邮件已于 2026 年 12 月 26 日删除。'],
-    ['【choose one: These emails were deleted from the mailbox on 【date】. / These emails will be kept in the mailbox until 24 months from submission of the feedback concerned, then deleted.】', 'These emails were deleted from the mailbox on 26 December 2026.'],
+    // 已经发出的反馈邮件：2026-12-25 从邮箱删除
+    ['【二选一：邮箱中的这些邮件已于【日期】删除。／邮箱中的这些邮件保存至相应反馈提交之日起满 24 个月，届时删除。】', '邮箱中的这些邮件已于 2026 年 12 月 25 日删除。'],
+    ['【choose one: These emails were deleted from the mailbox on 【date】. / These emails will be kept in the mailbox until 24 months from submission of the feedback concerned, then deleted.】', 'These emails were deleted from the mailbox on 25 December 2026.'],
     // 表格搜索文字和查找词：2026-12-24 起与其他内容一起停止记录，不再单列
     ['除表格搜索文字和查找替换中的查找词（将于【表格及查找词停止日】停止）外，', ''],
     ['Apart from spreadsheet search terms and find-and-replace search terms (until 【spreadsheet and find terms stop date】), recording of', 'Recording of'],
@@ -47,9 +47,9 @@ const VALUES: [string, string | null][] = [
     // 第七条的跨境依据
     ['【按本行实际路径核实后填写；分别说明托管、远程访问和后续传输】.', 'no ready-made transfer mechanism is in place at present. Once the EU publishes new standard contractual clauses for this situation, we will adopt them.'],
     ['【按本行实际路径核实后填写；分别说明托管、远程访问和后续传输】', '目前没有现成的传输保障机制；欧盟发布适用于这种情形的新标准合同条款后，我们会改用该条款'],
-    // 国内站开始用 AI 归类反馈的日期；当天及以前提交的不交给 AI
-    ['【启用日】', ' 2026 年 12 月 30 日'],
-    ['【start date】', '30 December 2026'],
+    // 国内站 2026-12-30 起用 AI 归类反馈；这是前一天，当天及以前提交的不交给 AI
+    ['【启用日】', ' 2026 年 12 月 29 日'],
+    ['【start date】', '29 December 2026'],
     // hi@workdeck.ai 的邮箱
     ['【核实后填写】', '中国内地'],
     ['【complete after verification】', 'mainland China'],

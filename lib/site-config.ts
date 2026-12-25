@@ -134,9 +134,12 @@ export const INTL_NOTICE_DATE: string = INTL_LAUNCH_DATE;
 /** 国际站原签约方由香港公司换成北京公富的时刻，北京时间：早于它注册的账户是香港公司版，等于或晚于它的是北京公富版。 */
 export const INTL_PREVIOUS_SWITCH: string = '2026-11-17 00:00';
 
-/** 国内站隐私政策更新：公告发布日，和新文字的生效日。生效日须晚于公告发布日。 */
-export const CN_PRIVACY_NOTICE_DATE: string = 'YYYY-MM-DD';
-export const CN_PRIVACY_NEW_DATE: string = '2027-01-12';
+/** 国内站法律文本更新：发布日，和新文字的生效日。生效日最早是发布次日；在此之前适用旧版。 */
+export const CN_LEGAL_PUBLISHED_DATE: string = '2026-12-29';
+export const CN_PRIVACY_NEW_DATE: string = '2026-12-30';
+
+/** 国内站邮件全部改由境内的阿里云邮件推送发送的日期，写进更正说明。 */
+export const CN_MAIL_MOVED_DATE: string = '2026-12-29';
 
 /** YYYY-MM-DD 加减天数；还没填的日期原样返回。 */
 export function addDays(date: string, days: number): string {

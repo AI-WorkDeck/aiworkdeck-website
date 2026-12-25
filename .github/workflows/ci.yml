@@ -78,6 +78,9 @@ jobs:
           for s in cn intl; do NEXT_PUBLIC_AWD_SITE=$s npm run test:privacy-notice; done
       - name: Video page search finds the right video
         run: npx tsx --tsconfig tsconfig.json scripts/verify-video-search.mts
+      - name: Mainland legal texts, both versions
+        run: |
+          for s in cn intl; do NEXT_PUBLIC_AWD_SITE=$s npx tsx --tsconfig tsconfig.json scripts/verify-cn-legal.mts; done
       - name: Web engine prefetch targets real assets
         run: npx tsx --tsconfig tsconfig.json scripts/verify-web-engine-prefetch.mts
       - name: Marketplace terminology (X-S3)

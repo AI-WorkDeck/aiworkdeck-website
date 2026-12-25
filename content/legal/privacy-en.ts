@@ -405,7 +405,7 @@ export const privacyEn: LegalDocument = {
                         'Passwords: stored as salted scrypt hashes — we cannot recover your original password;',
                         'Account keys: only the hash and prefix are stored; the plaintext is shown to you once at generation and then exists nowhere in our systems;',
                         'Model keys: stored encrypted;',
-                        'Access control: production access is limited to those who need it;',
+                        'Access control: production access must be assigned to specified personnel, with its scope and duration set for the relevant operations, development or technical-support task, and withdrawn when the task ends or access is no longer needed;',
                         'Durability: financial data is written transactionally and backed up regularly.',
                     ],
                 },

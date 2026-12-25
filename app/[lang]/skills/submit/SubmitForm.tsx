@@ -1,5 +1,6 @@
 'use client';
 
+import { aiModelsPath } from '@/content/legal/ai-models-cn';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -508,11 +509,11 @@ export function SubmitForm({ lang, dict, initial }: SubmitFormProps) {
                             <span className="text-[13px] leading-relaxed text-king-mint-lightest/85">
                                 {siteConfig.id === 'cn' ? t.aiAssist.consentMainland : t.aiAssist.consent}{' '}
                                 <Link
-                                    href={`/${lang}/legal/privacy#cross-border`}
+                                    href={siteConfig.id === 'cn' ? aiModelsPath(lang) : `/${lang}/legal/privacy#cross-border`}
                                     target="_blank"
                                     className="underline decoration-king-mint/50 underline-offset-2 hover:text-white"
                                 >
-                                    {t.aiAssist.consentLink}
+                                    {siteConfig.id === 'cn' ? t.aiAssist.consentMainlandLink : t.aiAssist.consentLink}
                                 </Link>
                             </span>
                         </label>
