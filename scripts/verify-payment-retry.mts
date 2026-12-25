@@ -32,7 +32,7 @@ const orders = (id: string) => getDb().prepare('SELECT outTradeNo, status, idemp
 
 // WeChat: a number is open until it is paid or closed; then it takes no new order with that number
 type State = 'NOTPAY' | 'SUCCESS' | 'CLOSED';
-const wechat = new Map<string, State>(); let down = false;
+const wechat = new Map<string, State>(); let down = false, asked = 0;
 wxpayAdapter.isConfigured = () => true;
 wxpayAdapter.createCharge = async ({ outTradeNo }) => {
   if (down) throw new Error('unreachable');
@@ -42,6 +42,7 @@ wxpayAdapter.createCharge = async ({ outTradeNo }) => {
   return { channel: 'wxpay', present: 'qrcode', codeUrl: `weixin://${outTradeNo}`, qrCode: 'fixture' };
 };
 wxpayAdapter.queryCharge = async no => {
+  if (++asked > 200) throw new Error('asks WeChat without an end');
   if (down) throw new Error('unreachable');
   const state = wechat.get(no);
   return { channel: 'wxpay', outTradeNo: no, paid: state === 'SUCCESS', closed: state === 'CLOSED', amountMinor: price, currency: 'CNY', transactionId: `t-${no}` };
@@ -81,4 +82,23 @@ wxpayAdapter.queryCharge = async no => {
   assert.equal((await buy(u.auth)).status, 500); down = false;
   assert.deepEqual(orders(u.id).map(o => o.status), ['pending']); assert.equal((await buy(u.auth)).outTradeNo, a.outTradeNo);
 }
-console.log('PASS asking again for a payment code: open, closed, new price, paid, WeChat down');
+{ // closed here already, for example by hand, but the key was kept: a new order all the same
+  const u = await newUser('byhand');
+  const a = await buy(u.auth); wechat.set(a.outTradeNo, 'CLOSED');
+  getDb().prepare("UPDATE orders SET status = 'closed' WHERE outTradeNo = ?").run(a.outTradeNo);
+  const b = await buy(u.auth); assert.equal(b.status, 200, JSON.stringify(b)); assert.notEqual(b.outTradeNo, a.outTradeNo);
+}
+{ // the old order cannot be let go: goes round once, then says so
+  const u = await newUser('stuck');
+  const a = await buy(u.auth); wechat.set(a.outTradeNo, 'CLOSED');
+  getDb().exec('CREATE TEMP TRIGGER stuck BEFORE UPDATE ON orders BEGIN SELECT RAISE(IGNORE); END'); asked = 0;
+  assert.equal((await buy(u.auth)).status, 500); assert.equal(asked, 2, 'a hard limit'); getDb().exec('DROP TRIGGER stuck');
+}
+{ // paid, but our own checks refuse it: a person has to look, nothing is credited and no second order made
+  const u = await newUser('refused');
+  const a = await buy(u.auth); wechat.set(a.outTradeNo, 'SUCCESS');
+  getDb().prepare('UPDATE orders SET currency = ? WHERE outTradeNo = ?').run('USD', a.outTradeNo);
+  const b = await buy(u.auth); assert.equal(b.status, 409); assert.match(b.error, /manual verification/);
+  assert.equal(hasEntitlement(u.id, 'clipboard.unlimited'), false); assert.deepEqual(orders(u.id).map(o => o.status), ['pending']);
+}
+console.log('PASS asking again for a payment code: open, closed, new price, paid, WeChat down, closed by hand, no endless loop, needs a person');
