@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
  * Mails about comments and badges link to the site that sent them. Posts, profiles and certificates are stored per site;
- * the other site answers 404. Run in an empty folder, once per NEXT_PUBLIC_AWD_SITE. No mail is sent.
+ * the other site answers 404. The mail about a request sent through the website form carries a number and a link to the
+ * admin page, not what the person wrote. Run in an empty folder, once per NEXT_PUBLIC_AWD_SITE. No mail is sent.
  */
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const req = createRequire(import.meta.url);
 const serverOnly = req.resolve('server-only');
@@ -52,3 +54,50 @@ const expected = new Set([
 ]);
 assert.deepEqual(new Set(links), expected);
 console.log(`PASS ${siteConfig.id}: ${links.length} links in ${mails.length} mails lead to ${origin}`);
+
+// ---- The website form: the inbox gets everything, the mail and the log get nothing the person wrote ----
+process.env.AWD_FEATURE_REQUEST_NOTIFY_TO = 'maintainer@example.test';
+const { POST } = await import('@/app/api/feature-request/route');
+const { NextRequest } = await import('next/server');
+const written = { text: 'request-title-marker\nrequest-body-marker, please add this', contact: 'contact-marker@example.test' };
+const markers = ['request-title-marker', 'request-body-marker', 'contact-marker'];
+type Mail = { to: string[]; subject: string; text: string };
+let sent: Mail[] = [], inbox = '', answer: () => Response = () => Response.json({ code: 0, data: { id: 4711 } });
+globalThis.fetch = (async (to: unknown, init: RequestInit) => {
+  if (String(to).includes('resend')) { sent.push(JSON.parse(String(init.body))); return new Response('{"id":"x"}', { status: 200 }); }
+  assert.match(String(to), /\/api\/feedback\/ingest$/);
+  inbox = String((init.body as FormData).get('payload'));
+  return answer();
+}) as typeof fetch;
+const logged: string[] = [];
+const real = { warn: console.warn, error: console.error };
+const submit = async () => {
+  sent = []; inbox = ''; logged.length = 0;
+  console.warn = console.error = (...a: unknown[]) => { logged.push(a.map(String).join(' ')); };
+  try {
+    const res = await POST(new NextRequest(`${origin}/api/feature-request`, { method: 'POST', body: JSON.stringify({ ...written, lang: 'zh' }) }));
+    return { status: res.status, body: await res.json() };
+  } finally { Object.assign(console, real); }
+};
+const clean = (what: string) => { for (const m of markers) assert.ok(!what.includes(m), `${m} in: ${what}`); };
+
+assert.deepEqual(await submit(), { status: 200, body: { ok: true } });
+for (const m of markers) assert.ok(inbox.includes(m), 'the inbox still gets the whole request');
+assert.equal(sent.length, 1);
+clean(JSON.stringify(sent)); clean(logged.join('\n'));
+assert.deepEqual(sent[0].to, ['maintainer@example.test']);
+for (const w of [/#4711/, new RegExp(`站点：${siteConfig.id}\\b`), /类型：需求/, /时间：\d{4}-\d\d-\d\d \d\d:\d\d（北京时间）/, /https:\/\/www\.aiworkdeck\.com\/zh\/admin\?tab=feedback&fb=4711\s/]) assert.match(`${sent[0].subject}\n${sent[0].text}`, w);
+
+answer = () => new Response('', { status: 503 });
+assert.deepEqual(await submit(), { status: 200, body: { ok: true } });
+assert.equal(sent.length, 1);
+clean(JSON.stringify(sent)); clean(logged.join('\n'));
+assert.match(sent[0].text, /feature-requests-fallback\.jsonl/, 'says where to read it when the inbox did not get it');
+const kept = fs.readFileSync('data/feature-requests-fallback.jsonl', 'utf8');
+for (const m of markers) assert.ok(kept.includes(m), 'the local copy still has the whole request');
+
+answer = () => Response.json({ code: 1, message: `not accepted: ${written.text}` });
+assert.equal((await submit()).status, 400);
+assert.equal(sent.length, 0);
+clean(logged.join('\n'));
+console.log(`PASS ${siteConfig.id}: the mail about a website request has its number, site, type, time and link only`);

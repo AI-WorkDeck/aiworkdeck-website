@@ -384,14 +384,15 @@ export async function deleteObjectQuietly(objectKey: string | null | undefined):
  * 生命周期规则是第二道兜底，不是第一道。
  */
 export async function sweepExpiredAsrObjects(
-    nowIso = new Date().toISOString()
+    nowIso = new Date().toISOString(),
+    userId: string | null = null
 ): Promise<{ deleted: number }> {
     const { getDb } = await import('@/lib/db');
     const rows = getDb()
         .prepare(
-            "SELECT taskId, meta FROM gateway_hold WHERE status = 'held' AND service = ? AND holdExpiresAt < ?"
+            "SELECT taskId, meta FROM gateway_hold WHERE status = 'held' AND service = ? AND holdExpiresAt < ? AND (? IS NULL OR userId = ?)"
         )
-        .all(ASR_SERVICE, nowIso) as { taskId: string; meta: string | null }[];
+        .all(ASR_SERVICE, nowIso, userId, userId) as { taskId: string; meta: string | null }[];
     if (rows.length === 0) return { deleted: 0 };
 
     try {

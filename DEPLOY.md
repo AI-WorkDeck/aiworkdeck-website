@@ -479,6 +479,25 @@ WXPAY_APP_APPID=<开放平台「移动应用」的 AppID，wx 开头；不是上
 
 改动 `.env.local` 后需 `pm2 restart aiworkdeck-website --update-env` 生效。
 
+#### 用户请求入口 `ACCOUNT_REQUESTS_ENABLED`、`ACCOUNT_REQUEST_RETENTION_YEARS`
+
+- `ACCOUNT_REQUESTS_ENABLED`：账户页的「提交请求」和登录页的「无法登录？提交请求」。不设时国际站开、国内站关；
+  `true` / `false` 可改。国内站打开后只有登录提交，邮箱验证码提交只在以邮箱为账号的站提供。
+- `ACCOUNT_REQUEST_RETENTION_YEARS`：办结后保存几年，到期由站点进程删掉整行。不设是 3 年，可填 1 到 99。
+  填了看不懂的值时一行都不删，日志里有 `[account-requests]`。没办结的不删；还要留的，把状态改回「处理中」就不会到期。
+- 改后 `pm2 restart` 对应进程并带 `--update-env` 生效，不用重新构建。处理在各站自己的后台「用户请求」，不经另一站中转。
+- 账户注销时，已办结的请求只留编号、类型、日期和状态；没办结的留到办结，注销时把账户邮箱抄进去用来回复，办结时一起清掉。
+  注销弹窗写着「办结满 3 年后删除」，改保存年数时要一起改（词典 `accountPage.dangerOpenRequest` 和 `dangerOpenRequestNoEmail`）。
+
+每天看一眼有没有没办结的（只读，只打印件数和最早一件的提交日期，北京时间）。没有邮件提醒。在站点目录下运行，node 用 nvm 的 v22，理由同 `backup-db.mjs`：
+
+```bash
+cd <站点目录> && /root/.nvm/versions/node/v22.23.2/bin/node scripts/open-requests.mjs
+# 未办结 2 件，最早一件提交于 2026-12-28。
+```
+
+读不到数据库时报错并以 1 退出，不会显示成 0 件。
+
 #### 个人 Pro 购买开关 `PRO_PURCHASE_ENABLED`（仅国内站）
 
 ```bash
@@ -1304,6 +1323,67 @@ OPENROUTER_CLOSED_BLOCK_POLICIES={"anthropic":"…","openai":"…","google":"…
 以及服务器上 `/usr/bin/node` 是 v20，跑碰 `better-sqlite3` 的脚本会**段错误**，
 而端点跑在 PM2 的 node 里天然没这个问题。
 
+### 9.5.1 补清以前注销的账户（手动，一次）
+
+注销本身已经一次处理完。这个脚本只用来补清更早注销、还留有行的账户。先部署新版本，再从站点目录运行（node v22，跑法同 backup-db.mjs）：
+
+```bash
+npx tsx --tsconfig tsconfig.json scripts/clean-closed-accounts.mts --site intl           # 只列出，不改动
+npx tsx --tsconfig tsconfig.json scripts/clean-closed-accounts.mts --site intl --apply   # 先备份再执行
+```
+
+- `--site` 必填，国内站写 `cn`、国际站写 `intl`。脚本从站点目录的 `.env.local` 读取站点与密钥；与 `--site`
+  不符、库里有另一站的数据、缺 `AWD_KEY_ENCRYPTION_SECRET`，都在备份之前退出，什么都不写。
+- **执行前停掉所有会写 `data/` 的东西**，跑完再逐个恢复。只停 PM2 不够，它停不掉 cron：
+  1. `pm2 stop` 站点的全部进程；
+  2. 注释掉本机 crontab 里这些行：`backup-db.mjs`、`backup-data.mjs`、**国际站每小时的 `sync-plugins-from-bj.sh`**
+     （它会整份覆盖 `plugins.json`，把刚清过的署名换回去），以及所有打本站 `/api/admin/*` 的 curl（对账、到期、遥测、成本）；
+  3. 确认没有人正在跑 `publish-plugin`、`seed.mjs`、`grant-review-access` 这类脚本；
+  4. `ps aux | grep -E "node|sync-plugins"` 看一眼，再开始。
+  国际站的 `plugins.json` 以北京为准：先清北京、再清国际，恢复同步后看一次作者栏。
+- 备份是 `data/backups/` 下的 `awd-<时间>.db` 与 `data-<时间>.tar.gz`，仅本用户可读，含个人信息。它们跟每日备份同名，
+  由 `backup-db.mjs` 与 `backup-data.mjs` 按份数（各 14 份）轮换。运行前后都要确认这两条 cron 真的在跑；停了就不会有人删。
+  不含 `vault-blobs/`（脚本不碰它），不是整站灾备。
+- 可重复跑，不要挂 cron。
+
+**AI 出境同意记录（`web_ai_consent`）不删。** 注销和补清脚本都原样留着，作为当时取得同意的证明。每次同意、每次撤回各一行，只增不改（库里有触发器拦着）：
+账户编号、回答（`yes` 同意 / `no` 撤回）、回答时间、收到时间、告知版本、来自 Web 还是桌面端、当时发出 / 后来重发 / 升级后补记，外加一个随机编号用来认出重发。
+查一个账户的全部记录：`SELECT answeredAt, answer, noticeVersion, source, kind, receivedAt FROM web_ai_consent WHERE userId = '…' ORDER BY answeredAt;`
+从账户注销那一刻起算，满 3 年由站点进程自动删；没注销的一直留着。找不到账户、没有注销时间或时间看不懂的不删，补清脚本会列出行数，请人工核对。有投诉、监管问询或争议的，把账户编号写进 `data/consent-hold.txt`（一行一个，`#` 之后是说明），处理完再拿掉。有一行看不懂时这一轮什么都不删；
+不知道是哪个账户时写一行 `*`，全部先不删。这个文件读不到时也不删，日志里是 `[consent] clean-up skipped`。
+注销后系统里已经没有手机号、邮箱和旧用户名，只能凭对方提供的账户编号来对。
+
+注销依赖 `AWD_KEY_ENCRYPTION_SECRET`：没配时注销会提示稍后再试并记错误日志。换掉这把密钥，已登记的旧用户名就认不出来了。
+
+**回退：** 回到没有这项改动的版本后，注册不再检查已登记的旧用户名，注销账户的旧用户名会重新可以注册。数据库结构不受影响。
+
+### 9.5.1a 注销的收尾与注销后付款
+
+点了注销之后：数据库一次清完并提交，从那一刻起账户就是关闭的；文件、会话、刚签发的 AI Key、待付订单由站点进程接着做，
+每分钟重试，正常几秒内完成。没做完的在 `account_closing` 表里，做完就删行；里面的旧用户名、手机号、邮箱在本地清完后立刻清空。
+
+| 日志里搜 | 意思 | 要做什么 |
+|---|---|---|
+| `account closing did not start` | 还没开始就失败，账户原样 | 界面已请本人再试；反复出现就查原因 |
+| `is not cleaned up yet, will retry` | 已关闭，某一步还没做完，后面写着是哪一步 | 一般等它重试；超过 24 小时会发告警邮件，一天一封 |
+| 同上，后面有 `BAD_CONTENT` | `data/` 下那个文件的内容看不懂，系统没有动它 | 重试不会好：先备份，再人工修好那个文件，下一分钟会接着清 |
+| 同上，后面有 `LATE_KEY` 或 `ai-keys` | 注销前后刚签发的 AI Key 还没在远端停掉 | 等它重试；一直不好就查 OpenRouter 是否连得上 |
+| `a closed account needs a manual check` | 注销后又收到付款，或有用量没能扣费 | 看下一段 |
+
+**注销后付款**：钱没有入账到任何账户。同时发到 `AWD_COST_ALERT_EMAIL`（要配了 Resend 才发得出，与成本预警同一套），
+并列在官网后台「商业化 → 注销后付款」。按交易号到支付方退款，再标为已处理。`channel` 是 `appstore-subscription` 的是苹果续订，
+只有本人能向 Apple 申请退款和取消；苹果退款后这一条会自动结掉。两样都没配的站点，每天看一次后台。
+
+**回退到不认识 `account_closing` 的版本，按这个顺序做**（只在线上查一次 0 不够：查完到切换之间还可能有人点注销）：
+
+1. 站点照常运行时先查 `sqlite3 -readonly data/awd.db "SELECT COUNT(*) FROM account_closing;"`，不是 0 就等几分钟，或按日志修好。
+2. 停掉所有用这份 `data/` 的站点进程（不是重载），确认已经退出、不会被自动拉起。从这时起不会再有新的注销，进行中的也已结束。
+3. 进程停着，**再查一次**。是 0 才换成旧版本启动。
+4. 不是 0，就把**新版本**重新启动，等它收尾完，回到第 1 步。不要带着没收尾完的行启动旧版本，也不要手工删行。
+
+旧版本不认识这张表：没收尾完的账户会重新变成能登录的样子（用手机号或邮箱验证码），而它的数据已经清掉一部分。
+万一已经这样退了，尽快重新上线新版本，收尾会自动接着做，那段时间里新写的内容也会一并清掉；有冲突做不下去的，24 小时后会告警。
+
 ### 9.5.2 网关返回内容
 
 返回内容只保留到重试所需的时间（`RESPONSE_KEEP_MINUTES`），过后只留计费信息。三处触发：站点进程每分钟一批（最多 200 行、
@@ -1420,6 +1500,8 @@ sed、head、tail、awk。**
 镜像脚本 `scripts/sync-plugins-from-bj.sh`（新加坡机上放 `/root/`，§9.5 cron 每小时跑）：
 用 `sg_to_bj` 密钥从北京 rsync `data/plugin-files/` + `data/plugins.json`（先字节后清单，
 清单原子替换），本站 `/api/registry/plugins` 现读 fs 直出、无需 pm2 restart。
+
+`publish-plugin` 打包时要加 `--external:better-sqlite3`，并在站点目录里用 node v22 运行：它写清单时与站点进程共用数据库锁。
 
 **发新插件的完整动作 = 北京 `publish-plugin` 上架 + 等国际站 cron 同步（或手动跑一次镜像脚本）。**
 只在北京上架、不同步 = 国际站装不到（dev-board#136 就是这么漏的）。国际站的
