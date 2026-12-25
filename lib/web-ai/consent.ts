@@ -10,12 +10,14 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { getDb, withTransaction } from '@/lib/db';
 import { SITE_ID } from '@/lib/site-config';
+import { bailianMainlandModels } from '@/lib/platform-ai/config';
 import { idsClosedForYears, isAccountClosed } from '@/lib/users';
-import { WebError } from './contract';
+import { WebError, WEB_MODEL } from './contract';
 
 /** Same version and same published text as the app's sign-in window (CrossBorderConsentService.NOTICE_VERSION). */
 export const NOTICE_VERSION = '2026-10-29';
-const applies = () => SITE_ID === 'cn';
+/** Not asked while the web client's model is confirmed to stay in mainland China; a consent already given stays on record. */
+const applies = () => SITE_ID === 'cn' && !bailianMainlandModels().has(WEB_MODEL);
 
 type Answer = { answer: 'yes' | 'no'; answeredAt: string; noticeVersion: string };
 /** rowid, not the time: a clock that was set back must not bring an older answer to the front. */
