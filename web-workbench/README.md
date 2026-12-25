@@ -54,6 +54,8 @@ Native edits are read back and saved through the IndexedDB version check. Stop p
 
 `node tests/agent-editor-browser.mjs` checks native tools against real LOWA with local assets and no model. `node tests/agent-ui-browser.mjs` exercises the full UI using explicitly synthetic SSE and real editing/storage. `node tests/agent-live-browser.mjs` defaults to a dry-run plan; opt-in live acceptance requires a dedicated account, explicit per-run spend limit and authorization flags. It makes no automatic retries and never treats fixture tests as evidence of real AI success.
 
+`agent-ui-browser.mjs` is not part of CI: the editor needs WebGL, which headless browsers on CI runners may not have (the test stops at once with "this browser has no WebGL"). It is run on the Mac mini before each release, with Chrome and Edge: `npm run build`, then `PUPPETEER_EXECUTABLE_PATH=<Chrome or Edge> node tests/agent-ui-browser.mjs`. Without WebGL (graphics acceleration off) the workbench shows the read-only preview with a message to turn graphics acceleration on or use the desktop app, instead of a blank editor.
+
 `node tests/ime-preedit-browser.mjs` checks the real built DOCX iframe using Chromium CDP composition: visible native preedit text/caret, selection and horizontal scrolling, Chinese text commit, save and reload. Requests are restricted to local read-only preview resources; it makes no AI calls. This verifies browser composition handling, not a physical operating-system IME. The selected upstream patch and base snapshot are recorded separately in `source-manifest.json` and `UPSTREAM.md`.
 
 ### Temporary project and local copies
