@@ -65,7 +65,9 @@ mock.timers.reset();
 { // what counts as an answer
   const real = globalThis.fetch; const reply = (status: number, body: unknown) => { globalThis.fetch = (async () => Response.json(body, { status })) as typeof fetch; };
   reply(200, { order: { status: 'paid', kind: 'recharge' } }); assert.equal((await askPayment('x')).status, 'paid');
-  reply(404, { error: 'x' }); assert.deepEqual(await askPayment('x'), {}, 'not ours or unknown: an answer, not paid');
+  reply(200, { order: { status: 'pending' } }); assert.equal((await askPayment('x')).status, 'pending');
+  reply(404, { error: 'x' }); await assert.rejects(askPayment('x'), 'signed out in another tab: says nothing about the payment');
+  reply(409, { error: 'x' }); await assert.rejects(askPayment('x'), 'needs a person: not "not paid"');
   reply(502, { error: 'x' }); await assert.rejects(askPayment('x'), 'the server could not ask: no answer');
   globalThis.fetch = real;
 }
@@ -79,4 +81,5 @@ for (const f of ['app/[lang]/account/RechargeDialog.tsx', 'components/purchase/B
   assert.doesNotMatch(s, /setErrorMsg\((labels\.timeout|t\.rechargeTimeout)\)/, `${f}: no timeout as an error`);
 }
 assert.match(fs.readFileSync('app/[lang]/account/RechargeDialog.tsx', 'utf8'), /rechargeAmountLabel\}: \{formatSiteAmount\(codeCents\)\}/, 'the amount belongs to the code, not to the input field');
+assert.match(fs.readFileSync('app/[lang]/account/RechargeDialog.tsx', 'utf8'), /setLoading\(true\);\s*setStatus\('idle'\)/, 'a new code is being made: not "payment failed"');
 console.log('PASS an unconfirmed payment keeps its code and is not called failed');

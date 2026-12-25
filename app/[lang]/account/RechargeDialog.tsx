@@ -177,6 +177,7 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
         }
         const wanted = orders.begin();
         setLoading(true);
+        setStatus('idle'); // 重新生成二维码时显示「正在创建」，不留在出错画面
         setExpired(false);
         setErrorMsg('');
         setErrorTitle('');

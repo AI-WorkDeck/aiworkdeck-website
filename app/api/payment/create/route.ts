@@ -14,7 +14,7 @@ import { hasEntitlement, parseSkuId, validatePurchaseSku } from '@/lib/purchases
 import { getProIntroQuote, isProSku, validateProPurchase } from '@/lib/pro-products';
 import { isPluginSubSku, validatePluginSubPurchase } from '@/lib/plugin-subscriptions';
 import { checkProPurchaseGate, normalizeLegacyProSku } from '@/lib/pro-purchase-flag';
-import { getPaymentAdapter, settleFromChannel } from '@/lib/payments';
+import { describeSettleFailure, getPaymentAdapter, settleFromChannel } from '@/lib/payments';
 import { siteConfig } from '@/lib/site-config';
 import { getDb } from '@/lib/db';
 import { toBaseLocale } from '@/i18n-config';
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
   return create(request, body);
 }
 
-async function create(request: NextRequest, body: any): Promise<NextResponse> {
+async function create(request: NextRequest, body: any, again = false): Promise<NextResponse> {
   const defaultLang = resolveRequestLocale(request);
   try {
     const lang = resolveRequestLocale(request, body?.lang);
@@ -243,12 +243,16 @@ async function create(request: NextRequest, body: any): Promise<NextResponse> {
       // 沿用旧单时通道不收，可能是已经付过（通知还没到），也可能是放太久被通道关了：问清楚再答
       if (!existing || adapter.id !== 'wxpay') throw error;
       const state = await adapter.queryCharge(outTradeNo);
-      if (state?.paid && settleFromChannel(state).ok) {
-        return NextResponse.json({ success: true, outTradeNo, amount, status: 'paid' });
+      if (state?.paid) {
+        const result = settleFromChannel(state);
+        if (result.ok) return NextResponse.json({ success: true, outTradeNo, amount, status: 'paid' });
+        // 与 /api/payment/query 同口径：付了但对不上，不结算，留人工核查
+        console.error('[payment create] 拒绝结算', { outTradeNo, reason: describeSettleFailure(result.reason) }, { channelAmount: state.amountMinor, channelCurrency: state.currency });
+        return NextResponse.json({ error: t('订单待人工核查', 'Order requires manual verification') }, { status: 409 });
       }
-      if (!state?.closed) throw error;
+      if (!state?.closed || again) throw error; // 最多重来一次
       retireClosedOrder(outTradeNo);
-      return await create(request, body); // 重新走一遍：新单号，并按现在的标价和权益检查
+      return await create(request, body, true); // 重新走一遍：新单号，并按现在的标价和权益检查
     }
 
     // 判别联合逼着每种形态各自显式展开，不用「哪个字段非空」反推

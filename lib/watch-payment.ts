@@ -35,10 +35,10 @@ export function watchPayment(
 }
 
 export interface PaymentState { status?: string; kind?: string }
-/** Asks our server for an order. Throws when there is no real answer. */
+/** Asks our server for an order. Throws when the answer says nothing about the payment: server down, signed out, needs a person. */
 export async function askPayment(orderNo: string): Promise<PaymentState> {
     const res = await fetch(`/api/payment/query?outTradeNo=${encodeURIComponent(orderNo)}`);
-    if (res.status >= 500) throw new Error('no answer');
+    if (!res.ok) throw new Error('no answer');
     return (await res.json()).order ?? {};
 }
 
