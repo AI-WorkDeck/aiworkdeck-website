@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Loader2, CheckCircle, XCircle, Info } from 'lucide-react';
 import { siteConfig, formatSiteAmount } from '@/lib/site-config';
 import { SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
-import { watchPayment } from '@/lib/watch-payment';
+import { latestOnly, watchPayment } from '@/lib/watch-payment';
 
 /**
  * 钱包充值。两站两种支付形态，同一个订单接口：
@@ -59,7 +59,10 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
     const [returnOrder, setReturnOrder] = useState<{ orderNo: string; canceled: boolean } | null>(null);
     /** 二维码还在、但两分钟内没有确认到付款。 */
     const [unconfirmed, setUnconfirmed] = useState(false);
+    /** 这张二维码的金额。不能取输入框里的：那是下一张单的。 */
+    const [codeCents, setCodeCents] = useState(0);
     const stopWatching = useRef<(() => void) | null>(null);
+    const [orders] = useState(latestOnly);
 
     const stopPolling = () => {
         stopWatching.current?.();
@@ -67,6 +70,7 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
     };
 
     const reset = () => {
+        orders.cancel();
         stopPolling();
         setStatus('idle');
         setQrCode('');
@@ -91,9 +95,17 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
      * 且一次 /api/payment/query 都不发（2026-08-08 真机付款复现，nginx 日志里 0 次调用）。
      * 关闭对话框时的清理由 reset() 负责，它内部已经 stopPolling。
      */
-    useEffect(() => stopPolling, []);
+    useEffect(() => {
+        orders.enter();
+        return () => { orders.leave(); stopPolling(); };
+    }, [orders]);
 
     const watch = (orderNo: string, quickTries: number, onUnconfirmed: () => void, keepWatching: boolean) => {
+        const onExpired = () => {
+            setErrorTitle(t.rechargePendingTitle);
+            setErrorMsg(t.codeExpired);
+            setStatus('error');
+        };
         stopPolling();
         stopWatching.current = watchPayment(async () => {
             const res = await fetch(`/api/payment/query?outTradeNo=${encodeURIComponent(orderNo)}`);
@@ -104,7 +116,7 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
             setStatus('success');
             onPaid();
             return true;
-        }, { quickTries, onUnconfirmed, keepWatching });
+        }, { quickTries, onUnconfirmed, keepWatching, onExpired });
     };
 
     // 回跳落地：URL 上的参数只是「有单待确认」的线索，用完立刻从地址栏抹掉——
@@ -154,6 +166,7 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
             );
             return;
         }
+        const wanted = orders.begin();
         setLoading(true);
         setErrorMsg('');
         setErrorTitle('');
@@ -169,6 +182,8 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
                 }),
             });
             const data = await res.json();
+            // 等建单时窗口已经关了：这张单不显示，也不去等它
+            if (!wanted()) return;
             if (!data.success) {
                 setStatus('error');
                 setErrorMsg(data.error || t.rechargeFailed);
@@ -187,14 +202,17 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
                 return;
             }
             setQrCode(data.qrCode);
+            setCodeCents(unitsNum * 100);
+            setUnconfirmed(false);
             setStatus('pending');
             // 两分钟没确认到，码照样能付：码留着，只改说法，别让人再付一次
             watch(data.outTradeNo, SCAN_CONFIRM_TRIES, () => setUnconfirmed(true), true);
         } catch (error: any) {
+            if (!wanted()) return;
             setStatus('error');
             setErrorMsg(error.message || t.rechargeFailed);
         } finally {
-            setLoading(false);
+            if (wanted()) setLoading(false);
         }
     };
 
@@ -315,7 +333,7 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
                         <div className="text-center">
                             <p className="text-lg font-medium mb-2">{t.rechargeScan}</p>
                             <p className="text-sm text-neutral-gray-medium">
-                                {t.rechargeAmountLabel}: {formatSiteAmount(Number(units) * 100)}
+                                {t.rechargeAmountLabel}: {formatSiteAmount(codeCents)}
                             </p>
                         </div>
                         <div className="flex justify-center">

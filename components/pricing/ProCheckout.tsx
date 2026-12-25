@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { formatPrice } from '@/lib/price';
 import { PRO_INTRO_MONTHS, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
 import { proCheckoutMode } from '@/lib/pro-purchase-flag';
-import { watchPayment } from '@/lib/watch-payment';
+import { latestOnly, watchPayment } from '@/lib/watch-payment';
 
 /**
  * 个人 Pro 一键扫码下单（定价页 ProCard 与账户页 SubscriptionSection 共用）。
@@ -39,6 +39,7 @@ export interface ProCheckoutLabels {
     qrHint: string;
     amountLabel: string;
     timeout: string;
+    expired: string;
     failed: string;
     retry: string;
     close: string;
@@ -118,13 +119,18 @@ function ProCheckoutModal({
     const [errorMsg, setErrorMsg] = useState('');
     const nonce = useRef('');
     const [unconfirmed, setUnconfirmed] = useState(false);
+    const [expired, setExpired] = useState(false);
     const stopWatching = useRef<(() => void) | null>(null);
+    const [orders] = useState(latestOnly);
 
     const stopPolling = () => {
         stopWatching.current?.();
         stopWatching.current = null;
     };
-    useEffect(() => stopPolling, []);
+    useEffect(() => {
+        orders.enter();
+        return () => { orders.leave(); stopPolling(); };
+    }, [orders]);
 
     const skuAmount = (sku: ProSkuId) =>
         sku === 'pro_monthly_intro' ? SITE_PRO_PRICE_MINOR.proIntroMonthly : SITE_PRO_PRICE_MINOR.proMonthly;
@@ -140,7 +146,7 @@ function ProCheckoutModal({
             if (data.order?.status !== 'paid') return false;
             router.push(successUrl(orderNo));
             return true;
-        }, { quickTries: 90, onUnconfirmed: () => setUnconfirmed(true), keepWatching: true });
+        }, { quickTries: 90, onUnconfirmed: () => setUnconfirmed(true), keepWatching: true, onExpired: () => setExpired(true) });
     };
 
     const requestOrder = useCallback(async (skuId: ProSkuId) => {
@@ -166,17 +172,19 @@ function ProCheckoutModal({
     }, [lang]);
 
     const createOrder = useCallback(async (initialSku?: ProSkuId) => {
+        const wanted = orders.begin();
         setStep('creating');
         setErrorMsg('');
         setQrCode('');
         setUnconfirmed(false);
+        setExpired(false);
         const targetSku: ProSkuId = initialSku ?? (introOffer && !introOffer.eligible ? 'pro_monthly' : 'pro_monthly_intro');
         try {
             let result = await requestOrder(targetSku);
-            if (result.redirected) return;
+            if (result.redirected || !wanted()) return;
             if (!result.res.ok && targetSku === 'pro_monthly_intro' && result.data?.code === 'intro_quota_exhausted') {
                 result = await requestOrder('pro_monthly');
-                if (result.redirected) return;
+                if (result.redirected || !wanted()) return;
             }
             const data = result.data;
             if (!data?.success) {
@@ -202,10 +210,11 @@ function ProCheckoutModal({
             setStep('pending');
             watch(data.outTradeNo);
         } catch {
+            if (!wanted()) return;
             setStep('error');
             setErrorMsg(labels.failed);
         }
-    }, [introOffer, labels.failed, requestOrder, router]);
+    }, [introOffer, labels.failed, orders, requestOrder, router]);
 
     const handleOpen = useCallback(() => {
         nonce.current = crypto.randomUUID();
@@ -229,6 +238,7 @@ function ProCheckoutModal({
     }, [handleOpen]);
 
     const handleClose = () => {
+        orders.cancel();
         stopPolling();
         setOpen(false);
     };
@@ -270,7 +280,14 @@ function ProCheckoutModal({
                         </div>
                     )}
 
-                    {step === 'pending' && qrCode && (
+                    {step === 'pending' && expired && (
+                        <div className="space-y-6 py-8 text-center">
+                            <p role="status" className="text-sm text-neutral-gray-medium">{labels.expired}</p>
+                            <Button onClick={() => void createOrder(activeSku)} className="bg-king-forest hover:bg-king-forest/90">{labels.retry}</Button>
+                        </div>
+                    )}
+
+                    {step === 'pending' && qrCode && !expired && (
                         <div className="space-y-4 py-2">
                             <div className="space-y-1 text-center">
                                 <p className="text-sm font-medium text-neutral-dark-bg">

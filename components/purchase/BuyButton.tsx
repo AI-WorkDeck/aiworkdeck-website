@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, CheckCircle, XCircle, BadgeCheck } from 'lucide-react';
 import { formatPrice } from '@/lib/price';
 import { siteConfig } from '@/lib/site-config';
-import { watchPayment } from '@/lib/watch-payment';
+import { latestOnly, watchPayment } from '@/lib/watch-payment';
 
 /**
  * 付费条目购买入口（PR-W3）。与充值对话框同一套订单接口（kind=purchase + skuId），
@@ -37,6 +37,7 @@ export interface PurchaseLabels {
     successHint: string;
     close: string;
     timeout: string;
+    expired: string;
     failed: string;
     retry: string;
     creating: string;
@@ -74,7 +75,9 @@ export function BuyButton({
     const [qrCode, setQrCode] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
     const [unconfirmed, setUnconfirmed] = useState(false);
+    const [expired, setExpired] = useState(false);
     const stopWatching = useRef<(() => void) | null>(null);
+    const [orders] = useState(latestOnly);
     const isRedirectChannel = siteConfig.paymentChannel === 'stripe';
 
     const stopPolling = () => {
@@ -82,7 +85,10 @@ export function BuyButton({
         stopWatching.current = null;
     };
 
-    useEffect(() => stopPolling, []);
+    useEffect(() => {
+        orders.enter();
+        return () => { orders.leave(); stopPolling(); };
+    }, [orders]);
 
     if (owned) {
         return (
@@ -115,14 +121,16 @@ export function BuyButton({
             if (data.order?.status !== 'paid') return false;
             setStatus('success');
             return true;
-        }, { quickTries: 60, onUnconfirmed: () => setUnconfirmed(true), keepWatching: true });
+        }, { quickTries: 60, onUnconfirmed: () => setUnconfirmed(true), keepWatching: true, onExpired: () => setExpired(true) });
     };
 
     const createOrder = async () => {
+        const wanted = orders.begin();
         setStatus('creating');
         setErrorMsg('');
         setQrCode('');
         setUnconfirmed(false);
+        setExpired(false);
         try {
             const res = await fetch('/api/payment/create', {
                 method: 'POST',
@@ -137,6 +145,7 @@ export function BuyButton({
                 }),
             });
             const data = await res.json();
+            if (!wanted()) return; // closed meanwhile
             if (data.success) {
                 if (data.status === 'paid') {
                     setStatus('success');
@@ -163,6 +172,7 @@ export function BuyButton({
                 setErrorMsg(data.error || labels.failed);
             }
         } catch {
+            if (!wanted()) return;
             setStatus('error');
             setErrorMsg(labels.failed);
         }
@@ -174,6 +184,7 @@ export function BuyButton({
     };
 
     const handleClose = () => {
+        orders.cancel();
         stopPolling();
         setOpen(false);
         if (status === 'success') {
@@ -218,7 +229,14 @@ export function BuyButton({
                         </div>
                     )}
 
-                    {status === 'pending' && qrCode && (
+                    {status === 'pending' && expired && (
+                        <div className="space-y-6 py-8 text-center">
+                            <p role="status" className="text-sm text-neutral-gray-medium">{labels.expired}</p>
+                            <Button onClick={createOrder} className="bg-king-forest hover:bg-king-forest/90">{labels.retry}</Button>
+                        </div>
+                    )}
+
+                    {status === 'pending' && qrCode && !expired && (
                         <div className="space-y-6 py-4">
                             <div className="text-center">
                                 <p className="text-lg font-medium mb-2">{labels.scan}</p>
