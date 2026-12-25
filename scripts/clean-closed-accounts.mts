@@ -30,7 +30,7 @@ const { SITE_ID } = await import('@/lib/site-config');
 const { deletedDisplayName, tombstoneUserId } = await import('@/lib/account-deletion');
 const { clearLeftoverRows, countLeftoverRows, leftoverFiles } = await import('@/lib/account-leftovers');
 const { canRetireUsernames, isPlaceholderUsername } = await import('@/lib/retired-usernames');
-const { cleanClosedRows, closedRowNeedsCleaning } = await import('@/lib/users');
+const { cleanClosedRows, closedRowNeedsCleaning, closingTime } = await import('@/lib/users');
 const { withTransaction } = await import('@/lib/db');
 const { oldCodes } = await import('@/lib/contact-logs');
 const root = process.cwd();
@@ -69,8 +69,9 @@ for (const u of closed) {
 }
 // AI 出境同意留作证明，不处理；没有这张表的库（还没升级到那个版本）就是 0
 const kept = reader.prepare("SELECT 1 FROM sqlite_master WHERE name = 'web_ai_consent'").get()
-    ? closed.reduce((n, u) => n + (reader.prepare('SELECT COUNT(*) AS n FROM web_ai_consent WHERE userId = ?').get(u.id) as { n: number }).n, 0) : 0;
-const known = new Set(users.map(u => u.id));
+    ? closed.filter(u => closingTime(u.deletedAt)).reduce((n, u) => n + (reader.prepare('SELECT COUNT(*) AS n FROM web_ai_consent WHERE userId = ?').get(u.id) as { n: number }).n, 0) : 0;
+// 有能用的注销时间，或者没注销，才说得清以后怎么处理；其余的（找不到账户、时间是空的或看不懂）都要人看
+const known = new Set(users.filter(u => u.deletedAt === undefined || closingTime(u.deletedAt)).map(u => u.id));
 const unknown = reader.prepare("SELECT 1 FROM sqlite_master WHERE name = 'web_ai_consent'").get()
     ? (reader.prepare('SELECT userId FROM web_ai_consent').all() as { userId: string }[]).filter(r => !known.has(r.userId)).length : 0;
 // 更早版本留下的过期验证码行：不分账户
@@ -79,7 +80,7 @@ reader.close();
 
 console.log(`已注销账户 ${closed.length} 个。`);
 if (kept) console.log(`按规则保留、不处理：web_ai_consent（AI 出境同意）${kept} 行，注销满 3 年由定期清理删除。`);
-if (unknown) console.log(`找不到账户、没有注销时间的同意记录 ${unknown} 行：不会自动删，请人工核对。`);
+if (unknown) console.log(`找不到账户、或注销时间缺失、看不懂的同意记录 ${unknown} 行：不会自动删，请人工核对。`);
 if (totals.size === 0) {
     console.log('没有需要处理的行。');
     process.exit(0);

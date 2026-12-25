@@ -218,7 +218,7 @@ assert.deepEqual(soldTerms(author), { brand: 'aiworkdeck', site: SITE, product: 
 assert.equal(soldTerms(active).authorId, active.id);
 ok('别人订单的条款里，作者编号换成占位编号，其余不变');
 assert.deepEqual(dump('web_ai_consent', 'userId', author.id), consentBefore);
-assert.deepEqual(columns('web_ai_consent').map(c => c.name).sort(), ['consentAt', 'noticeVersion', 'userId', 'withdrawnAt'], '只留编号、同意时间、告知版本、撤回时间');
+assert.deepEqual(columns('web_ai_consent').map(c => c.name).sort(), ['answer', 'answeredAt', 'id', 'kind', 'noticeVersion', 'receivedAt', 'source', 'userId'], '只留编号、每次回答与时间、告知版本、来源');
 const keptRow = (readJson('users.json') as Record<string, unknown>[]).find(u => u.id === author.id)!;
 assert.deepEqual(Object.entries(keptRow).filter(([, v]) => v !== '').map(([k]) => k).sort(), ['createdAt', 'deletedAt', 'displayName', 'id', 'username']);
 assert.match(String(keptRow.username), /^deleted-/);

@@ -476,8 +476,8 @@ async function closeAccount(userId: string, lang: Locale): Promise<DeleteAccount
   if (finished.done) notes.push(L('账户信息已删除或匿名化。', 'Your account information has been deleted or anonymised.', lang));
   if (keepsConsent) {
     notes.push(L(
-      `AI 内容可能涉及境外处理的同意记录会保留 ${CONSENT_KEEP_YEARS} 年作为证明，之后删除。`,
-      `The record of your consent to possible processing outside mainland China is kept for ${CONSENT_KEEP_YEARS} years as proof, then deleted.`,
+      `AI 内容可能涉及境外处理的同意记录会保留 ${CONSENT_KEEP_YEARS} 年作为证明，之后删除；遇到投诉、监管问询或争议时，会留到处理完。`,
+      `The record of your consent to possible processing outside mainland China is kept for ${CONSENT_KEEP_YEARS} years as proof, then deleted. If there is a complaint, a regulator's inquiry or a dispute, it is kept until that is resolved.`,
       lang
     ));
   }
