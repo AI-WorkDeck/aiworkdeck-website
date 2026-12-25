@@ -72,7 +72,8 @@ export default async function StartPage({
     const currentHost = SITE_ID === 'intl' && isUsHost(requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host'))
         ? 'www.aiworkdeck.us'
         : siteConfig.host;
-    const isMobile = /iPhone|Android|Mobile/i.test(ua);
+    // view=phone：iPad 自报是 Mac，由 /account/ready 带着这个参数送过来
+    const isMobile = /iPhone|Android|Mobile/i.test(ua) || query.view === 'phone';
     // 微信内（dev-board#305）：未登录分支可打开小程序，再走统一验证与设密流程。
     // 只认手机微信——桌面微信 UA 也带 MicroMessenger，但那是电脑，走桌面流程。
     const isWeChat = isMobile && /MicroMessenger/i.test(ua);
@@ -88,7 +89,7 @@ export default async function StartPage({
     return (
         <div className="min-h-screen bg-neutral-gray-pale pb-24">
             {/* 全站统一深色刊物式页头（dev-board#328）。转化页用 compact 档，尽快见到正文 */}
-            <PageHero eyebrow={t.eyebrow} title={t.title} subtitle={isMobile ? t.mobileSubtitle : t.lead} size="compact" width="4xl" />
+            <PageHero eyebrow={t.eyebrow} title={t.title} subtitle={!isMobile ? t.lead : user ? undefined : t.mobileSubtitle} size="compact" width="4xl" />
             <div className="container mx-auto px-4 md:px-8 max-w-4xl pt-7 md:pt-8">
 
                 {/* 先确认该用哪个站，再走两步——精简为单行状态条，把首屏焦点彻底让给下载主按钮 */}

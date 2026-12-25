@@ -112,9 +112,21 @@ function renderPrep(pct){if(Number.isFinite(pct))prepPct=Math.max(prepPct,Math.m
 function blockedToast(){if(Date.now()-blockedAt<10000)return;blockedAt=Date.now();toast(t('编辑器准备好后就能编辑，请稍候。','You can edit as soon as the editor is ready.'))}
 function setAsleep(on){for(const n of document.querySelectorAll('.document-toolbar button:not(.download-button),.document-toolbar select'))on?n.setAttribute('aria-disabled','true'):n.removeAttribute('aria-disabled');$('.document-toolbar').classList.toggle('asleep',on);renderWaiting()}
 // A message sent while the editor loads goes out by itself once the editor is ready.
-function renderWaiting(){const box=$('#ai-waiting');box.hidden=!state.previewing;box.innerHTML=state.queued?`${t('编辑器准备好后自动发送。','This will be sent as soon as the editor is ready.')} <button type="button" data-action="unqueue">${t('取消发送','Cancel')}</button>`:t('现在就可以发送，编辑器准备好后 AI 会开始。','You can send now. AI starts as soon as the editor is ready.');$('#chat-input').readOnly=!!state.queued}
-function queueMessage(message){if(!message.trim())return;state.queued=message;renderWaiting();renderCapabilities()}
-function sendQueued(){const message=state.queued;state.queued=null;renderWaiting();if(message&&$('#chat-input').value===message)sendChat(message).catch(fail)}
+const aiEnabled=()=>!!(mode==='agent'?state.capabilities?.agentEnabled:state.capabilities?.aiEnabled);
+function renderWaiting(){
+ const box=$('#ai-waiting'),html=state.queued?`${t('编辑器准备好后自动发送。','This will be sent as soon as the editor is ready.')} <button type="button" data-action="unqueue">${t('取消发送','Cancel')}</button>`:t('现在就可以发送，编辑器准备好后 AI 会开始。','You can send now. AI starts as soon as the editor is ready.');
+ box.hidden=!state.previewing||state.engineFailed||!(state.queued||aiEnabled()); // promise it only while Send works
+ if(box.innerHTML!==html)box.innerHTML=html;$('#chat-input').readOnly=!!state.queued;
+}
+function queueMessage(message){if(!message.trim()||state.engineFailed)return;state.queued={message,fileId:state.activeId??preview?.file?.id};renderCapabilities()}
+function unqueue(){state.queued=null;renderCapabilities()}
+/** Goes out only to the document it was written for; otherwise it stays in the box. */
+function sendQueued(){
+ const queued=state.queued;unqueue();
+ if(!queued||$('#chat-input').value!==queued.message)return;
+ if(state.activeId!==queued.fileId){toast(t('现在打开的是另一份文档，消息没有发送。','Another document is open now. Your message was not sent.'));return}
+ sendChat(queued.message).catch(fail);
+}
 async function showPreview(file){
  const el=$('#doc-preview');state.previewing=true;state.queued=null; // a waiting message belongs to the document it was written for
 
@@ -131,6 +143,7 @@ async function previewImported(file){
  await showPreview(file);
 }
 function previewFailed(code){
+ state.engineFailed=true;unqueue(); // nothing will be sent any more: give the text back
  $('#prep-bar').hidden=true;$('#prep-error').hidden=false;const unsupported=code==='EDITOR_UNSUPPORTED';$('#prep-desktop').hidden=!unsupported;
  $('#prep-error-text').textContent=unsupported?t('当前浏览器无法运行在线编辑器。请用最新版 Chrome、Edge 或 Safari，或下载桌面版。',"This browser can't run the online editor. Use the latest Chrome, Edge or Safari, or get the desktop app."):t('编辑器没能启动，文档仍可阅读。可以重试，或下载文件用本机软件编辑。',"The editor couldn't start, but you can still read the document. Retry, or download the file to edit it on your computer.");
 }
@@ -310,7 +323,7 @@ function renderCapabilities(){
  const upgradeLink=!enabled&&reason==='no_credits'?`<a href="/${language}/pricing?checkout=pro" target="_blank" rel="noopener noreferrer">${t('开通个人 Pro（首3月 ¥9.9/月）','Upgrade Pro')}</a>`:'';
  box.hidden=reason==='consent_required';
  box.innerHTML=`<span>${esc(enabled?t('发送即同意按实际用量计费；','Sending authorizes usage billing; ')+price:reasonText(reason))}</span> ${upgradeLink}${!c?.authenticated?`<a href="${esc($('#account-link').getAttribute('href'))}" target="_blank" rel="noopener noreferrer">${t('登录','Sign in')}</a>`:''}<button type="button" data-action="refresh-ai">${t('刷新状态','Refresh status')}</button>${c?.activeRequest?`<button type="button" data-action="check-active">${t('查看未决请求','Check pending request')}</button>`:''}${c?.consent?.consentAt?`<button type="button" data-action="consent-withdraw" title="${esc(consentText.noticeTitle+' · '+new Date(c.consent.consentAt).toLocaleString(en?'en-US':'zh-CN'))}">${esc(consentText.withdraw)}</button>`:''}`;
- $('#send-button').disabled=!enabled||!!state.queued;
+ $('#send-button').disabled=!enabled||!!state.queued||!!state.engineFailed;renderWaiting();
 }
 async function refreshCapabilities(){
  try{const r=await fetch('/api/web/capabilities?lang='+language,{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw Error('CAPABILITIES_UNAVAILABLE');const c=await r.json();state.capabilities=c;
@@ -454,7 +467,7 @@ async function sendChat(message){
 }
 async function applySuggestion(index){const m=state.messages[index];if(!m?.proposal||m.copiedHistory||m.applied||m.pending||state.busy)return;await state.session.apply(m.proposal,m.selectionText);m.applied=true;clearSelection();renderMessages();await saveMessages();toast(t('修订已应用并保存，可在文档中核对。','Tracked change applied and saved. Review it in the document.'))}
 const actions={
- 'consent-accept':()=>changeConsent('POST'),'consent-withdraw':()=>changeConsent('DELETE'),'consent-notice':toggleConsentNotice,'refresh-ai':refreshCapabilities,'unqueue':()=>{state.queued=null;renderWaiting();renderCapabilities();$('#chat-input').focus()},'check-active':checkActiveRequest,
+ 'consent-accept':()=>changeConsent('POST'),'consent-withdraw':()=>changeConsent('DELETE'),'consent-notice':toggleConsentNotice,'refresh-ai':refreshCapabilities,'unqueue':()=>{unqueue();$('#chat-input').focus()},'check-active':checkActiveRequest,
  'copy-project':copyProject,'new-project':newProject,'new-file':newFile,import:()=>$('#file-input').click(),'project-menu':projectMenu,download,save:()=>state.session.save(),undo:()=>state.session.command('undo',{steps:1}),redo:()=>state.session.command('redo',{steps:1}),bold:()=>state.session.command('ui_command',{name:'bold'}),italic:()=>state.session.command('ui_command',{name:'italic'}),underline:()=>state.session.command('ui_command',{name:'underline'}),'capture-selection':captureSelection,'clear-selection':clearSelection,'mode-chat':()=>setMode('chat'),'mode-agent':()=>setMode('agent'),'stop-ai':()=>{state.controller?.abort();if(activeAgentRun)state.session.endAgent(activeAgentRun)},reload:()=>location.reload(),
  'toggle-files':()=>document.body.classList.toggle('files-hidden'),'toggle-ai':()=>document.body.classList.toggle('ai-hidden'),
  'clear-chat':()=>conversationAction('new'),history:()=>{$('#conversation-history').hidden=!$('#conversation-history').hidden;renderHistory()},
@@ -464,10 +477,10 @@ const actions={
 };
 document.addEventListener('click',e=>{
  const target=e.target.closest('button');if(!target)return;
- const task=target.dataset.conversation?()=>conversationAction('switch',target.dataset.conversation):target.dataset.renameConversation?()=>conversationAction('rename',target.dataset.renameConversation):target.dataset.deleteConversation?()=>conversationAction('delete',target.dataset.deleteConversation):target.dataset.restoreAgent?()=>restoreAgent(target.dataset.restoreAgent):target.dataset.checkRequest?()=>checkReceipt(target.dataset.checkRequest):target.dataset.file?()=>openFile(target.dataset.file):target.dataset.close?()=>closeFile(target.dataset.close):target.dataset.fileMenu?()=>fileMenu(target.dataset.fileMenu):target.dataset.apply!==undefined?()=>applySuggestion(Number(target.dataset.apply)):target.dataset.prompt?()=>{$('#chat-input').value=target.dataset.prompt;$('#chat-input').focus()}:actions[target.dataset.action];
+ const task=target.dataset.conversation?()=>conversationAction('switch',target.dataset.conversation):target.dataset.renameConversation?()=>conversationAction('rename',target.dataset.renameConversation):target.dataset.deleteConversation?()=>conversationAction('delete',target.dataset.deleteConversation):target.dataset.restoreAgent?()=>restoreAgent(target.dataset.restoreAgent):target.dataset.checkRequest?()=>checkReceipt(target.dataset.checkRequest):target.dataset.file?()=>openFile(target.dataset.file):target.dataset.close?()=>closeFile(target.dataset.close):target.dataset.fileMenu?()=>fileMenu(target.dataset.fileMenu):target.dataset.apply!==undefined?()=>applySuggestion(Number(target.dataset.apply)):target.dataset.prompt?()=>{if(state.queued)return;$('#chat-input').value=target.dataset.prompt;$('#chat-input').focus()}:actions[target.dataset.action];
  if((state.previewing||state.booting)&&target.dataset.action==='import'&&!importing){$('#file-input').click();return}
  if(state.previewing){if(['download','preview-download'].includes(target.dataset.action)){downloadFile(preview.file.name,preview.file.bytes);return}if(target.getAttribute('aria-disabled')==='true'){blockedToast();return}}
- if(task){if(historyBusy){toast(t('正在保存对话，请稍候。','Saving conversation. Please wait.'));return}if(importing&&!['cancel-import','toggle-files','toggle-ai'].includes(target.dataset.action)){toast(t('正在导入文件，请稍候。','Importing files. Please wait.'));return}if(activeAgentRun&&!target.dataset.checkRequest&&!['stop-ai','toggle-files','toggle-ai','refresh-ai','check-active','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action)){toast(t('AI 正在操作当前文档，请先停止。','AI is working on this document. Stop it before another operation.'));return}if(state.booting&&!['reload','unqueue','toggle-files','toggle-ai'].includes(target.dataset.action))return;if(state.busy&&!['unqueue','stop-ai','toggle-files','toggle-ai','reload','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action))return;Promise.resolve().then(task).catch(fail)}
+ if(task){if(historyBusy){toast(t('正在保存对话，请稍候。','Saving conversation. Please wait.'));return}if(importing&&!['cancel-import','toggle-files','toggle-ai'].includes(target.dataset.action)){toast(t('正在导入文件，请稍候。','Importing files. Please wait.'));return}if(activeAgentRun&&!target.dataset.checkRequest&&!['stop-ai','toggle-files','toggle-ai','refresh-ai','check-active','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action)){toast(t('AI 正在操作当前文档，请先停止。','AI is working on this document. Stop it before another operation.'));return}if(state.booting&&!target.dataset.prompt&&!['reload','unqueue','toggle-files','toggle-ai','mode-agent','mode-chat','refresh-ai','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action))return;if(state.busy&&!['unqueue','stop-ai','toggle-files','toggle-ai','reload','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action))return;Promise.resolve().then(task).catch(fail)}
 });
 $('#tabs').addEventListener('mousedown',e=>{if(e.button===1&&e.target.closest('.tab'))e.preventDefault()});
 $('#tabs').addEventListener('auxclick',e=>{

@@ -1905,7 +1905,7 @@
       "wxFailed": "Impossible d'ouvrir le mini-programme. Vérifiez votre contact et créez un mot de passe ci-dessous.",
       "wxOr": "Ou vérifiez votre contact et créez un mot de passe ci-dessous",
       "readyTitle": "Compte prêt",
-      "readyDesc": "AI WorkDeck s'installe sur votre ordinateur. Ouvrez l'adresse ci-dessous dans votre navigateur de bureau et connectez-vous pour télécharger.",
+      "readyDesc": "AI WorkDeck fonctionne sur votre ordinateur. Ouvrez l'adresse ci-dessous sur votre ordinateur pour le télécharger, puis connectez-vous avec ce compte.",
       "desktopStep": "Ouvrir dans votre navigateur de bureau",
       "copyLink": "Copier le lien de téléchargement",
       "copied": "Copié",
@@ -3078,7 +3078,6 @@
     "downloadingNext": "Une fois installée, ouvrez l’application et connectez-vous avec ce compte.",
     "web": "Commencer dans le navigateur",
     "webNote": "Rien à installer. Le premier démarrage télécharge environ 100 Mo.",
-    "account": "Aller à mon compte",
-    "mobile": "Ouvrez {url} sur votre ordinateur, téléchargez l’application de bureau et connectez-vous avec ce compte."
+    "account": "Aller à mon compte"
   }
 }

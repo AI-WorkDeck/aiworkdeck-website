@@ -1865,7 +1865,7 @@
       "wxFailed": "Tidak dapat membuka program mini. Verifikasi kontak Anda dan buat kata sandi di bawah ini.",
       "wxOr": "Atau verifikasi kontak Anda dan buat kata sandi di bawah ini",
       "readyTitle": "Akun siap",
-      "readyDesc": "AI WorkDeck terinstal di komputer Anda. Buka alamat di bawah ini di peramban desktop Anda dan masuk untuk mengunduh.",
+      "readyDesc": "AI WorkDeck berjalan di komputer Anda. Buka alamat di bawah ini di komputer Anda untuk mengunduhnya, lalu masuk dengan akun ini.",
       "desktopStep": "Buka di peramban desktop Anda",
       "copyLink": "Salin tautan unduhan",
       "copied": "Tersalin",
@@ -3014,7 +3014,6 @@
     "downloadingNext": "Setelah terpasang, buka aplikasi dan masuk dengan akun ini.",
     "web": "Mulai sekarang di browser",
     "webNote": "Tidak perlu memasang apa pun. Pembukaan pertama mengunduh sekitar 100 MB.",
-    "account": "Ke akun saya",
-    "mobile": "Buka {url} di komputer, unduh aplikasi desktop, lalu masuk dengan akun ini."
+    "account": "Ke akun saya"
   }
 }

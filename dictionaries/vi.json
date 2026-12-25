@@ -1865,7 +1865,7 @@
       "wxFailed": "Không thể mở chương trình mini. Hãy xác minh thông tin liên hệ và tạo mật khẩu bên dưới.",
       "wxOr": "Hoặc xác minh thông tin liên hệ và tạo mật khẩu bên dưới",
       "readyTitle": "Tài khoản đã sẵn sàng",
-      "readyDesc": "AI WorkDeck cài đặt trên máy tính của bạn. Mở địa chỉ bên dưới trong trình duyệt máy tính và đăng nhập để tải xuống.",
+      "readyDesc": "AI WorkDeck chạy trên máy tính của bạn. Mở địa chỉ bên dưới trên máy tính để tải xuống, sau đó đăng nhập bằng tài khoản này.",
       "desktopStep": "Mở trong trình duyệt máy tính của bạn",
       "copyLink": "Sao chép liên kết tải xuống",
       "copied": "Đã sao chép",
@@ -3014,7 +3014,6 @@
     "downloadingNext": "Cài xong, hãy mở ứng dụng và đăng nhập bằng tài khoản này.",
     "web": "Bắt đầu ngay trên trình duyệt",
     "webNote": "Không cần cài đặt. Lần mở đầu tiên tải khoảng 100 MB.",
-    "account": "Đến tài khoản của tôi",
-    "mobile": "Mở {url} trên máy tính, tải ứng dụng và đăng nhập bằng tài khoản này."
+    "account": "Đến tài khoản của tôi"
   }
 }

@@ -1865,7 +1865,7 @@
       "wxFailed": "Tidak dapat membuka program mini. Sahkan maklumat hubungan anda dan cipta kata laluan di bawah.",
       "wxOr": "Atau sahkan maklumat hubungan anda dan cipta kata laluan di bawah",
       "readyTitle": "Akaun sedia",
-      "readyDesc": "AI WorkDeck dipasang pada komputer anda. Buka alamat di bawah dalam pelayar desktop anda dan log masuk untuk memuat turun.",
+      "readyDesc": "AI WorkDeck berfungsi pada komputer anda. Buka alamat di bawah pada komputer anda untuk memuat turunnya, kemudian log masuk dengan akaun ini.",
       "desktopStep": "Buka dalam pelayar desktop anda",
       "copyLink": "Salin pautan muat turun",
       "copied": "Disalin",
@@ -3014,7 +3014,6 @@
     "downloadingNext": "Selepas dipasang, buka apl dan log masuk dengan akaun ini.",
     "web": "Mula sekarang dalam pelayar",
     "webNote": "Tiada apa-apa perlu dipasang. Pembukaan pertama memuat turun kira-kira 100 MB.",
-    "account": "Pergi ke akaun saya",
-    "mobile": "Buka {url} pada komputer, muat turun apl desktop dan log masuk dengan akaun ini."
+    "account": "Pergi ke akaun saya"
   }
 }

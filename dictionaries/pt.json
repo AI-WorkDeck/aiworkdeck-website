@@ -1905,7 +1905,7 @@
       "wxFailed": "Não foi possível abrir o mini programa. Verifique seu contato e crie uma senha abaixo.",
       "wxOr": "Ou verifique seu contato e crie uma senha abaixo",
       "readyTitle": "Conta pronta",
-      "readyDesc": "O AI WorkDeck é instalado no seu computador. Abra o endereço abaixo no navegador do seu desktop e entre para baixar.",
+      "readyDesc": "O AI WorkDeck funciona no seu computador. Abra o endereço abaixo no computador para baixá-lo e depois entre com esta conta.",
       "desktopStep": "Abrir no navegador do desktop",
       "copyLink": "Copiar link de download",
       "copied": "Copiado",
@@ -3078,7 +3078,6 @@
     "downloadingNext": "Depois de instalar, abra o aplicativo e entre com esta conta.",
     "web": "Começar agora no navegador",
     "webNote": "Nada para instalar. O primeiro acesso baixa cerca de 100 MB.",
-    "account": "Ir para minha conta",
-    "mobile": "Abra {url} no computador, baixe o aplicativo desktop e entre com esta conta."
+    "account": "Ir para minha conta"
   }
 }

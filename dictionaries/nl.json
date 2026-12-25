@@ -1895,7 +1895,7 @@
       "wxFailed": "Kon het miniprogramma niet openen. Verifieer hieronder je contactgegevens en maak een wachtwoord aan.",
       "wxOr": "Of verifieer hieronder je contactgegevens en maak een wachtwoord aan",
       "readyTitle": "Account gereed",
-      "readyDesc": "AI WorkDeck is op je computer geïnstalleerd. Open het onderstaande adres in je desktopbrowser en meld je aan om te downloaden.",
+      "readyDesc": "AI WorkDeck werkt op uw computer. Open het onderstaande adres op uw computer om de app te downloaden en meld u daarna aan met dit account.",
       "desktopStep": "Openen in je desktopbrowser",
       "copyLink": "Downloadlink kopiëren",
       "copied": "Gekopieerd",
@@ -3062,7 +3062,6 @@
     "downloadingNext": "Open na de installatie de app en log in met dit account.",
     "web": "Nu in de browser beginnen",
     "webNote": "Niets te installeren. De eerste keer wordt ongeveer 100 MB gedownload.",
-    "account": "Naar mijn account",
-    "mobile": "Open {url} op je computer, download de desktop-app en log in met dit account."
+    "account": "Naar mijn account"
   }
 }
