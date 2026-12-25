@@ -10,7 +10,7 @@ Object.assign(process.env,{NEXT_PUBLIC_AWD_SITE:'cn',DASHSCOPE_API_KEY:'syntheti
 fs.mkdirSync('data');
 fs.writeFileSync('data/models.json',JSON.stringify({workspaceId:'ws-test',updatedAt:new Date().toISOString(),models:['qwen-image-3.0','qwen3.8-max']}));
 fs.writeFileSync('data/ai-config.json',JSON.stringify({exchangeRateMode:'manual',exchangeRate:7,marginMultiplier:1.2}));
-const names=['deck','other','third','guard'];
+const names=['deck','other','third','guard','poor'];
 fs.writeFileSync('data/users.json',JSON.stringify(names.map(id=>({id,username:id,email:`${id}@test.invalid`,passwordHash:'x:y',displayName:id,createdAt:new Date().toISOString()}))));
 const {getDb,withTransaction,closeDb}=await import('@/lib/db');
 const {grantCredits,getBalance}=await import('@/lib/credits');
@@ -18,13 +18,13 @@ const {requestRow}=await import('@/lib/platform-ai/billing');
 const {chatCompletion,gatewayError}=await import('@/lib/platform-ai/proxy');
 // Not there before the change: the first check then shows the original failure.
 const queue=await import('@/lib/platform-ai/queue').catch(()=>null);
-for(const userId of names)withTransaction(db=>grantCredits(db,{userId,pool:'topup',amountCents:100_000,ledgerKind:'recharge'}));
+for(const userId of names.filter(n=>n!=='poor'))withTransaction(db=>grantCredits(db,{userId,pool:'topup',amountCents:100_000,ledgerKind:'recharge'}));
 
 // Times are a fiftieth of the real ones; the relations between them are the real ones.
 const GAP=40,PICTURE=1600,TEXT=250;
 if(queue) {
   assert.deepEqual([queue.LANES.image.gapMs*20>60_000,queue.LANES.image.waitMs+100_000<240_000,queue.LANES.text.waitMs+50_000<240_000],[true,true,true],'20 a minute is kept, and the total stays well below 300 s');
-  Object.assign(queue.LANES.image,{gapMs:GAP*2,waitMs:10_000,retryMs:[100,300,600,600,600]});Object.assign(queue.LANES.text,{waitMs:10_000,retryMs:[40,100,200]});queue.QUEUE_LIMITS.pollMs=10;
+  Object.assign(queue.LANES.image,{gapMs:GAP*2,waitMs:10_000,retryMs:[100,300,600,600]});Object.assign(queue.LANES.text,{waitMs:10_000,retryMs:[40,100,200]});queue.QUEUE_LIMITS.pollMs=10;
 }
 const png=await sharp({create:{width:2048,height:1152,channels:3,background:'#ff0000'}}).png().toBuffer();
 const price=(type:string,amount:string,unit:string)=>({type,price:amount,price_unit:unit,time_band:'standard'});
@@ -114,7 +114,7 @@ await check('a waiting request holds nothing; when the wait is over it gets the 
   assert.equal(queueSize(),1);assert.equal(getBalance('deck'),before,'no money is held');assert.equal(requestRow('deck','timeout-wait'),undefined,'no row');assert.equal(getDb().inTransaction,false);
   const answer=await waiting;assert.equal(answer.status,429);assert.equal(JSON.parse(answer.text).error.code,'busy');assert(Date.now()-from<4000);
   assert.equal(getBalance('deck'),before);assert.equal(requestRow('deck','timeout-wait'),undefined);assert.equal(sent.text,4,'never sent');
-  await release();assert.equal((await call('deck','text','timeout-wait')).status,200,'the same number can be used again');drained();
+  await release();assert.equal((await call('deck','text','timeout-wait')).status,200,'the same number can be used again');restore();drained();
 });
 await check('a client that leaves is out of the queue at once',async()=>{
   const release=await fill('deck','leave-run'),before=getBalance('deck'),client=new AbortController();
@@ -125,7 +125,7 @@ await check('a client that leaves is out of the queue at once',async()=>{
 await check('a repeat of a waiting or accepted request is refused at once, never sent twice',async()=>{
   const release=await fill('deck','repeat-run');const first=call('deck','text','repeat-wait');await until(()=>queueSize()===1);
   for(const id of ['repeat-wait','repeat-run-0']){const answer=await call('deck','text',id);assert.equal(answer.status,409);assert.equal(JSON.parse(answer.text).error.code,'request_already_submitted');}
-  const conflict=await call('deck','text','repeat-run-0',{body:{...textBody(),max_tokens:1}});assert.equal(JSON.parse(conflict.text).error.code,'request_id_conflict');
+  for(const id of ['repeat-wait','repeat-run-0']){const conflict=await call('deck','text',id,{body:{...textBody(),max_tokens:1}});assert.equal(JSON.parse(conflict.text).error.code,'request_id_conflict',id);}
   await release();assert.equal((await first).status,200);assert.equal(sent.text,5);drained();
 });
 await check('a user can only queue so many, and the others still get in',async()=>{
@@ -137,10 +137,29 @@ await check('a user can only queue so many, and the others still get in',async()
   assert.equal((await call('deck','text','bytes-two',{body:{...textBody(),messages:[{role:'user',content:'x'.repeat(2000)}]}})).status,429);
   await again();assert.equal((await small).status,200);restore();drained();
 });
-await check('should the supplier run only two pictures at once: a four picture deck still arrives',async()=>{
-  refuse=kind=>kind==='image'&&running.image>=2?Response.json(busyBody,{status:429}):undefined;
-  const images=await pool(8,4,n=>call('deck','image',`narrow-${n}`));
-  assert(images.every(r=>r.status===200));assert(rows('deck','narrow-').every(r=>r.state==='settled'));assert(refused>0);drained();
+await check('a full queue does not refuse a user who has a free place',async()=>{
+  Object.assign(QUEUE_LIMITS,{total:1,totalBytes:1});const release=await fill('deck','site-run'),waiting=call('deck','text','site-wait');await until(()=>queueSize()===1);
+  const free=call('other','text','site-free');await until(()=>requestRow('other','site-free')?.state==='submitted');
+  assert.equal((await call('deck','text','site-over')).status,429);
+  await release();assert((await Promise.all([waiting,free])).every(r=>r.status===200));restore();drained();
+});
+await check('first come, first served',async()=>{
+  const release=await fill('deck','order-run');const waiting=[];
+  for(let n=0;n<6;n++){waiting.push(call('deck','text',`order-wait-${n}`));await until(()=>queueSize()===n+1);}
+  await release();assert((await Promise.all(waiting)).every(r=>r.status===200));
+  const ledger=getDb().prepare("SELECT requestId FROM platform_ai_request WHERE requestId LIKE 'order-wait-%' ORDER BY rowid").all() as {requestId:string}[];
+  assert.deepEqual(ledger.map(r=>r.requestId),[0,1,2,3,4,5].map(n=>`order-wait-${n}`));drained();
+});
+await check('pictures that cannot be paid do not hold up the others',async()=>{
+  LANES.image.gapMs=2000;const poor=Array.from({length:12},(_,n)=>call('poor','image',`poor-user-${n}`));
+  const from=Date.now(),paid=await call('other','image','poor-other');assert.equal(paid.status,200);assert(Date.now()-from<PICTURE+3000,`took ${Date.now()-from}`);
+  assert.deepEqual([...new Set((await Promise.all(poor)).map(r=>r.status))],[402]);assert.equal(sent.image,1);restore();drained();
+});
+await check('one picture that is always refused does not stop the others',async()=>{
+  LANES.image.retryMs=[100,2000,2000,2000];refuse=(kind,n)=>kind==='image'&&n===1?Response.json(busyBody,{status:429}):undefined;
+  const bad=call('deck','image','stuck-request');await until(()=>refused===1);refuse=(kind,n)=>kind==='image'&&n===2?Response.json(busyBody,{status:429}):undefined;await until(()=>refused===2);
+  const from=Date.now(),others=await Promise.all([0,1,2,3].map(n=>call('other','image',`stuck-other-${n}`)));
+  assert(others.every(r=>r.status===200));assert(Date.now()-from<PICTURE+1900);assert.equal((await bad).status,200);restore();drained();
 });
 await check('refused by the supplier without a charge: sent again, charged once',async()=>{
   for(const kind of ['text','image'] as const) {
@@ -160,7 +179,7 @@ await check('refused every time: a few tries, then 429 and all the money back',a
 });
 await check('possibly charged: never sent again',async()=>{
   const usage={prompt_tokens:10,completion_tokens:10};
-  const cases:[string,()=>Response,string][]=[['usage',()=>Response.json({error:busyBody,usage},{status:429}),'released'],['empty',()=>new Response('',{status:429}),'released'],['unnamed',()=>new Response('{}',{status:429}),'released'],
+  const cases:[string,()=>Response,string][]=[['usage',()=>Response.json({error:busyBody,usage},{status:429}),'released'],['empty',()=>new Response('',{status:429}),'released'],['unnamed',()=>new Response('{}',{status:429}),'released'],['inspection',()=>Response.json({error:{code:'throttling.data_inspection',message:'Output inspection rate limit exceeded.'}},{status:429}),'released'],['bill',()=>Response.json({error:{code:'PostpaidBillOverdue',message:'overdue'}},{status:429}),'released'],
     ['server',()=>Response.json({error:busyBody},{status:503}),'usage_pending'],['network',()=>{throw new Error('reset');},'usage_pending']];
   for(const [name,reply,state] of cases){reset();refuse=()=>reply();await call('third','text',`unsure-${name}`);assert.equal(sent.text,1,name);assert.equal(requestRow('third',`unsure-${name}`)!.state,state,name);}
   assert.equal(requestRow('third','unsure-usage')!.errorCode,'nothing_delivered');
@@ -168,13 +187,14 @@ await check('possibly charged: never sent again',async()=>{
   reset();assert.equal((await call('third','text','unsure-after')).status,200);drained();
 });
 await check('a client that leaves during a pause: no further try, money back',async()=>{
-  LANES.image.retryMs=[5000];refuse=()=>Response.json(busyBody,{status:429});const before=getBalance('deck'),client=new AbortController();
-  const waiting=call('deck','image','pause-leave',{signal:client.signal});await until(()=>queueSize()===1);const from=Date.now();client.abort();await waiting;
+  LANES.image.retryMs=[3000];refuse=()=>Response.json(busyBody,{status:429});const before=getBalance('deck'),client=new AbortController();
+  const waiting=call('deck','image','pause-leave',{signal:client.signal});await until(()=>refused===1);await sleep(30);const from=Date.now();client.abort();await waiting;
   assert(Date.now()-from<2000);assert.equal(sent.image,1);assert.equal(getBalance('deck'),before);assert.equal(requestRow('deck','pause-leave')!.state,'released');restore();
   // A pause for pictures holds back no text.
   const text=Date.now();reset();assert.equal((await call('deck','text','pause-text')).status,200);assert(Date.now()-text<3000);drained();
 });
 await check('the account is asked again when its turn comes',async()=>{
+  assert.equal((await call('guard','image','guard-image',{allowed:()=>false})).status,401);assert.equal(sent.image,0);
   const release=await fill('guard','guard-run');let allowed=true;const waiting=call('guard','text','guard-wait',{allowed:()=>allowed});await until(()=>queueSize()===1);allowed=false;await release();
   assert.equal((await waiting).status,401);assert.equal(requestRow('guard','guard-wait'),undefined);assert.equal(sent.text,4);drained();
 });
@@ -187,7 +207,7 @@ await check('places taken by another process count, and one it takes in between 
   assert.equal(taken,true);assert.equal(requestRow('other','foreign-wait'),undefined);assert.equal(queueSize()<=1,true);
   getDb().prepare("DELETE FROM platform_ai_request WHERE requestId LIKE 'foreign-_'").run();assert.equal((await waiting).status,200);drained();
 });
-await check('the log names no user and no text',async()=>{assert(warnings.length>5);assert(!warnings.some(w=>/deck|other|third|guard|Slide|rectangle/.test(w)),warnings.join('\n'));});
+await check('the log names no user and no text',async()=>{assert(warnings.length>5);assert(!warnings.some(w=>/deck|other|third|guard|poor|Slide|rectangle/.test(w)),warnings.join('\n'));});
 console.warn=warn;
 closeDb();
 console.log(`PASS: platform AI queue, ${checks} checks`);

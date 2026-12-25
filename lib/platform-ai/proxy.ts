@@ -4,7 +4,7 @@ import { randomUUID } from 'crypto';
 import { zeroRetentionRouting } from './zero-retention';
 import { hasCacheWrite, platformModels, usageCostCnyExact, type PlatformModel } from './catalog';
 import { bailianModelConstraints, bailianConfig, deepseekConfig, deepseekConfigured, isDeepSeekModelId, mapToDeepSeekUpstreamModel, platformProvider } from './config';
-import { retireOpenRouter, reserve, turnTagFrom, authorizeReserve, submitted, pending, prepareToQueue, saveReceipt, concludeReceipt, requestRow, release } from './billing';
+import { retireOpenRouter, reserve, turnTagFrom, authorizeReserve, submitted, pending, prepareToQueue, payloadHash, saveReceipt, concludeReceipt, requestRow, release } from './billing';
 import { reserveInTurn, sendInTurn } from './queue';
 import { trialBlockReason } from '../trial';
 import { InsufficientCreditsError } from '../credits';
@@ -187,7 +187,7 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
   if(isBailian)await retireOpenRouter(userId);
   prepareToQueue(userId,id,input.body);
   let createdAt='';
-  const turn=await reserveInTurn({userId,id,lane:'text',bytes:Buffer.byteLength(JSON.stringify(input.body)),signal:request.signal},async()=>{
+  const turn=await reserveInTurn({userId,id,hash:payloadHash(input.body),lane:'text',bytes:Buffer.byteLength(JSON.stringify(input.body)),signal:request.signal},async()=>{
     if(!stillAllowed())throw new AiGatewayError('unauthorized',401);
     await authorizeReserve(userId,id,model,input.inputTokens,input.outputTokens,input.thinking);
     if(request.signal.aborted)throw new Error('busy');

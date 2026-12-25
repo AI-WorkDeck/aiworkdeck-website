@@ -148,7 +148,7 @@ export async function authorizeCostCny(userId:string,id:string,maxCostCny:number
 export function authorizeReserve(userId:string,id:string,model:PlatformModel,inputTokens:number,outputTokens:number,thinking:boolean) {
   return authorizeCostCny(userId,id,maxCostCnyFor(model,inputTokens,outputTokens,thinking),model.id);
 }
-const payloadHash=(payload:unknown)=>createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+export const payloadHash=(payload:unknown)=>createHash('sha256').update(JSON.stringify(payload)).digest('hex');
 /** A request number is used once: the same content again is a repeat, other content is a conflict. */
 function assertNewRequest(userId:string,id:string,hash:string|(()=>string)) {
   const previous=requestRow(userId,id);

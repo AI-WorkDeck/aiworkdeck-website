@@ -3,7 +3,7 @@
 import { randomUUID } from 'crypto';
 import { classifyUpstreamError, receiptKeeper } from './proxy';
 import { bailianConfig, platformProvider } from './config';
-import { retireOpenRouter, authorizeCostCny, reserveCostCny, submitted, pending, prepareToQueue, turnTagFrom } from './billing';
+import { retireOpenRouter, authorizeCostCny, reserveCostCny, submitted, pending, prepareToQueue, payloadHash, turnTagFrom } from './billing';
 import { reserveInTurn, sendInTurn } from './queue';
 import { trialBlockReason } from '../trial';
 import { bqtLinkedLawyer } from '../bqt-member';
@@ -77,7 +77,7 @@ export async function imageCompletion(userId:string,request:Request,raw:Obj,fetc
   if(!/^[A-Za-z0-9_-]{8,128}$/.test(id))throw new Error('invalid_request');
   await retireOpenRouter(userId);
   prepareToQueue(userId,id,input.body);
-  const turn=await reserveInTurn({userId,id,lane:'image',bytes:Buffer.byteLength(JSON.stringify(input.body)),signal:request.signal},async()=>{
+  const turn=await reserveInTurn({userId,id,hash:payloadHash(input.body),lane:'image',bytes:Buffer.byteLength(JSON.stringify(input.body)),signal:request.signal},async()=>{
     if(!stillAllowed())throw new Error('unauthorized');
     await authorizeCostCny(userId,id,maximumImageCost(prices,input.inputCount),IMAGE_MODEL);
     if(request.signal.aborted)throw new Error('busy');
