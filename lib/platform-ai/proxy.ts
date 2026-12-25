@@ -4,7 +4,8 @@ import { randomUUID } from 'crypto';
 import { zeroRetentionRouting } from './zero-retention';
 import { hasCacheWrite, platformModels, usageCostCnyExact, type PlatformModel } from './catalog';
 import { bailianModelConstraints, bailianConfig, deepseekConfig, deepseekConfigured, isDeepSeekModelId, mapToDeepSeekUpstreamModel, platformProvider } from './config';
-import { retireOpenRouter, reserve, turnTagFrom, authorizeReserve, submitted, pending, saveReceipt, concludeReceipt, requestRow, release } from './billing';
+import { retireOpenRouter, reserve, turnTagFrom, authorizeReserve, submitted, pending, prepareToQueue, saveReceipt, concludeReceipt, requestRow, release } from './billing';
+import { reserveInTurn, sendInTurn } from './queue';
 import { trialBlockReason } from '../trial';
 import { InsufficientCreditsError } from '../credits';
 import { pickLangText, resolveRequestLocale } from '../api-locale';
@@ -143,8 +144,11 @@ export function receiptKeeper(userId:string,id:string,priceOf:(usage:Obj)=>Dec) 
     fail(){try{conclude(false);}catch(e){console.warn(`[platform-ai] receipt not concluded requestId=${id}: ${e instanceof Error?e.message:'unknown'}`);}},
   };
 }
-/** Disconnect detaches delivery but continues the bounded upstream read to obtain the receipt. */
-export async function chatCompletion(userId:string,request:Request,fetcher:typeof fetch=fetch):Promise<Response> {
+/**
+ * Disconnect detaches delivery but continues the bounded upstream read to obtain the receipt. `stillAllowed` is asked again when the turn
+ * comes: the account can be closed or its key revoked while the request waits.
+ */
+export async function chatCompletion(userId:string,request:Request,fetcher:typeof fetch=fetch,stillAllowed:()=>boolean=()=>true):Promise<Response> {
   const isBailian=platformProvider()==='bailian';
   // BQT lawyers are gated by BQT preflight, not by the local-credits trial.
   if(!bqtLinkedLawyer(userId)&&trialBlockReason(userId))throw new AiGatewayError('no_credits',402);
@@ -152,7 +156,7 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
   if(isBailian&&raw?.model==='qwen-image-3.0') {
     const config=bailianConfig();if(!config.apiKey||!config.baseUrl)throw new AiGatewayError('not_configured',503);
     const { imageCompletion }=await import('./images');
-    return imageCompletion(userId,request,raw,fetcher);
+    return imageCompletion(userId,request,raw,fetcher,stillAllowed);
   }
   const requestedModelId=typeof raw?.model==='string'?raw.model:'';
   const useDedicatedDeepseek=!isBailian&&isDeepSeekModelId(requestedModelId)&&deepseekConfigured();
@@ -181,9 +185,15 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
   const id=request.headers.get('x-request-id')||randomUUID();
   if(!/^[A-Za-z0-9_-]{8,128}$/.test(id))throw new AiGatewayError('invalid_request');
   if(isBailian)await retireOpenRouter(userId);
-  await authorizeReserve(userId,id,model,input.inputTokens,input.outputTokens,input.thinking);
-  const {createdAt}=reserve(userId,id,input.body,model,input.inputTokens,input.outputTokens,input.thinking,turnTagFrom(request));
-  submitted(userId,id);
+  prepareToQueue(userId,id,input.body);
+  let createdAt='';
+  const turn=await reserveInTurn({userId,id,lane:'text',bytes:Buffer.byteLength(JSON.stringify(input.body)),signal:request.signal},async()=>{
+    if(!stillAllowed())throw new AiGatewayError('unauthorized',401);
+    await authorizeReserve(userId,id,model,input.inputTokens,input.outputTokens,input.thinking);
+    if(request.signal.aborted)throw new Error('busy');
+    ({createdAt}=reserve(userId,id,input.body,model,input.inputTokens,input.outputTokens,input.thinking,turnTagFrom(request)));
+    submitted(userId,id);
+  });
   const keeper=receiptKeeper(userId,id,usage=>usageCostCnyExact(model,usage,input.thinking,createdAt));
   const upstreamPayload:Obj={...input.body};
   if(!isBailian) {
@@ -194,7 +204,9 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
   }
   let upstream:Response;
   try {
-    upstream=await fetcher(`${upstreamBaseUrl}/chat/completions`,{method:'POST',headers:{Authorization:`Bearer ${upstreamApiKey}`,'Content-Type':'application/json'},body:JSON.stringify(upstreamPayload),signal:AbortSignal.timeout(600_000),redirect:'error'});
+    const send=()=>fetcher(`${upstreamBaseUrl}/chat/completions`,{method:'POST',headers:{Authorization:`Bearer ${upstreamApiKey}`,'Content-Type':'application/json'},body:JSON.stringify(upstreamPayload),signal:AbortSignal.timeout(600_000),redirect:'error'});
+    // Bailian documents that a refused request is not billed; the other suppliers are asked once, as before.
+    upstream=isBailian?await sendInTurn(turn,send):await send();
   } catch {pending(userId,id);throw new AiGatewayError('upstream_failed',502);}
   if(!upstream.ok||!upstream.body) {
     const failure=await classifyUpstreamError(upstream,keeper.receipt);

@@ -14,6 +14,7 @@ import { bailianConfigured, deepseekConfigured, isDeepSeekModelId } from './conf
 import { hasCacheWrite, usageCostCnyExact, type PlatformModel } from './catalog';
 import { addAiCharge, ceilCents, dec, decString, exactCents, toNumber, type Dec } from '../ai-carry';
 import { CIRCLE_DEEPSEEK_SOURCE_KIND, getUserMarginMultiplier } from '../circle-firms';
+import { LANES, laneOf, runningIn } from './queue';
 import { bqtLinkedLawyer, bqtMarginMultiplier, enqueueConsume } from '../bqt-member';
 import { isBqtEligibleModel, bqtAiCreditsCents, bqtAuthorize, bqtFunding, bqtFundingJson, bqtHasActiveRequest, bqtReserveLedgerId, bqtTakeApproval, dispatchBqtConsume } from '../bqt-ai';
 export interface PlatformRequest {
@@ -147,19 +148,28 @@ export async function authorizeCostCny(userId:string,id:string,maxCostCny:number
 export function authorizeReserve(userId:string,id:string,model:PlatformModel,inputTokens:number,outputTokens:number,thinking:boolean) {
   return authorizeCostCny(userId,id,maxCostCnyFor(model,inputTokens,outputTokens,thinking),model.id);
 }
+const payloadHash=(payload:unknown)=>createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+/** A request number is used once: the same content again is a repeat, other content is a conflict. */
+function assertNewRequest(userId:string,id:string,hash:string|(()=>string)) {
+  const previous=requestRow(userId,id);
+  if(previous)throw new Error(previous.payloadHash===(typeof hash==='string'?hash:hash())?'request_already_submitted':'request_id_conflict');
+}
+/** Before a request may queue: repeats are answered at once, and calls left open too long stop counting. */
+export function prepareToQueue(userId:string,id:string,payload:unknown) {
+  assertNewRequest(userId,id,()=>payloadHash(payload));
+  recoverPending();
+}
 export function reserveCostCny(userId:string,id:string,payload:unknown,modelId:string,maxCostCny:number,priceSnapshot:unknown,thinking=false,turnTag:string|null=null) {
-  const hash=createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+  const hash=payloadHash(payload);
   const linked=isBqtEligibleModel(modelId)?bqtLinkedLawyer(userId):null;
   const bqtTerms=linked?reserveTerms(userId,maxCostCny,true):null;
   const bqt=linked&&bqtTakeApproval(userId,`platform_ai:${id}`,bqtTerms!.cents)?linked:null;
   const walletTerms=reserveTerms(userId,maxCostCny,false);
   recoverPending();
   return withTransaction(db=>{
-    const previous=requestRow(userId,id);
-    if(previous)throw new Error(previous.payloadHash===hash?'request_already_submitted':'request_id_conflict');
-    const active=db.prepare("SELECT COUNT(*) n FROM platform_ai_request WHERE state IN ('reserved','submitted','usage_pending')").get() as {n:number};
-    const own=db.prepare("SELECT COUNT(*) n FROM platform_ai_request WHERE userId=? AND state IN ('reserved','submitted','usage_pending')").get(userId) as {n:number};
-    if(active.n>=32||own.n>=4)throw new Error('busy');
+    assertNewRequest(userId,id,hash);
+    const lane=laneOf(modelId),running=runningIn(lane);
+    if(running.total>=LANES[lane].total||running.own(userId)>=LANES[lane].own)throw new Error('busy');
     // Points first. A second concurrent points request (check-then-deduct race) goes to the wallet instead.
     if(bqt&&!bqtHasActiveRequest(db,userId)) {
       const {cents,margin,exchangeRate}=bqtTerms!, now=new Date().toISOString();

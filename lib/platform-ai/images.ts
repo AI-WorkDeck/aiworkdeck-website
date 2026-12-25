@@ -3,7 +3,8 @@
 import { randomUUID } from 'crypto';
 import { classifyUpstreamError, receiptKeeper } from './proxy';
 import { bailianConfig, platformProvider } from './config';
-import { retireOpenRouter, authorizeCostCny, reserveCostCny, submitted, pending, turnTagFrom } from './billing';
+import { retireOpenRouter, authorizeCostCny, reserveCostCny, submitted, pending, prepareToQueue, turnTagFrom } from './billing';
+import { reserveInTurn, sendInTurn } from './queue';
 import { trialBlockReason } from '../trial';
 import { bqtLinkedLawyer } from '../bqt-member';
 import { IMAGE_MODEL, imagePrices, maximumImageCost, imageUsageCost } from './images-billing';
@@ -66,8 +67,8 @@ async function readLimited(response:Response,max:number):Promise<Buffer> {
   finally{await reader.cancel().catch(()=>undefined);reader.releaseLock();}
   return Buffer.concat(chunks);
 }
-/** A paid image request is issued once. Disconnect never discards its billing receipt. */
-export async function imageCompletion(userId:string,request:Request,raw:Obj,fetcher:typeof fetch=fetch):Promise<Response> {
+/** A paid image request is issued once; only a refusal that cost nothing is sent again. Disconnect never discards its billing receipt. */
+export async function imageCompletion(userId:string,request:Request,raw:Obj,fetcher:typeof fetch=fetch,stillAllowed:()=>boolean=()=>true):Promise<Response> {
   if(platformProvider()!=='bailian')throw new Error('model_unavailable');
   const input=validateImageChat(raw),config=bailianConfig();
   if(!config.apiKey||!config.baseUrl)throw new Error('not_configured');
@@ -75,12 +76,17 @@ export async function imageCompletion(userId:string,request:Request,raw:Obj,fetc
   const prices=await imagePrices(fetcher),id=request.headers.get('x-request-id')||randomUUID();
   if(!/^[A-Za-z0-9_-]{8,128}$/.test(id))throw new Error('invalid_request');
   await retireOpenRouter(userId);
-  await authorizeCostCny(userId,id,maximumImageCost(prices,input.inputCount),IMAGE_MODEL);
-  reserveCostCny(userId,id,input.body,IMAGE_MODEL,maximumImageCost(prices,input.inputCount),{...prices,inputCount:input.inputCount},false,turnTagFrom(request));
-  submitted(userId,id);
+  prepareToQueue(userId,id,input.body);
+  const turn=await reserveInTurn({userId,id,lane:'image',bytes:Buffer.byteLength(JSON.stringify(input.body)),signal:request.signal},async()=>{
+    if(!stillAllowed())throw new Error('unauthorized');
+    await authorizeCostCny(userId,id,maximumImageCost(prices,input.inputCount),IMAGE_MODEL);
+    if(request.signal.aborted)throw new Error('busy');
+    reserveCostCny(userId,id,input.body,IMAGE_MODEL,maximumImageCost(prices,input.inputCount),{...prices,inputCount:input.inputCount},false,turnTagFrom(request));
+    submitted(userId,id);
+  });
   const keeper=receiptKeeper(userId,id,usage=>imageUsageCost(prices,usage,input.inputCount));
   let upstream:Response;
-  try{upstream=await fetcher(`${new URL(config.baseUrl).origin}/api/v1/services/aigc/multimodal-generation/generation`,{method:'POST',headers:{Authorization:`Bearer ${config.apiKey}`,'Content-Type':'application/json'},body:JSON.stringify(input.body),signal:AbortSignal.timeout(600_000),redirect:'error'});}
+  try{upstream=await sendInTurn(turn,()=>fetcher(`${new URL(config.baseUrl).origin}/api/v1/services/aigc/multimodal-generation/generation`,{method:'POST',headers:{Authorization:`Bearer ${config.apiKey}`,'Content-Type':'application/json'},body:JSON.stringify(input.body),signal:AbortSignal.timeout(600_000),redirect:'error'}));}
   catch{pending(userId,id);throw new Error('upstream_failed');}
   if(!upstream.ok){const failure=await classifyUpstreamError(upstream,keeper.receipt);keeper.reject([400,401,402,403,404,413,422,429].includes(upstream.status));throw failure;}
   let result:Obj;
