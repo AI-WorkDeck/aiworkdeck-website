@@ -1987,6 +1987,7 @@
         "title": "Abra o aplicativo de desktop e faça login",
         "descPhone": "Abra o AI WorkDeck. Ele pedirá o login quando você usar a IA pela primeira vez. Faça login com seu número de telefone e senha. É novo por aqui? Escolha “Primeira vez / Criar senha”, verifique seu número e defina uma senha.",
         "descEmail": "Abra o AI WorkDeck. Ele pedirá o login quando você usar a IA pela primeira vez. Faça login com seu e-mail e senha. É novo por aqui? Escolha “Primeira vez / Criar senha”, verifique seu e-mail e defina uma senha.",
+        "firstTime": "Primeira vez / Criar senha",
         "mockSubtitle": "A bancada de trabalho com IA para profissionais do direito",
         "phonePlaceholder": "Número de telefone",
         "emailPlaceholder": "Endereço de e-mail",

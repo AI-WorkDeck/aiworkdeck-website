@@ -1977,6 +1977,7 @@
         "title": "Desktop-App öffnen und anmelden",
         "descPhone": "Öffnen Sie AI WorkDeck. Wenn Sie die KI zum ersten Mal nutzen, werden Sie zur Anmeldung aufgefordert. Melden Sie sich mit Ihrer Telefonnummer und Ihrem Passwort an. Neu hier? Wählen Sie „Erste Nutzung / Passwort erstellen“, bestätigen Sie Ihre Nummer und legen Sie ein Passwort fest.",
         "descEmail": "Öffnen Sie AI WorkDeck. Wenn Sie die KI zum ersten Mal nutzen, werden Sie zur Anmeldung aufgefordert. Melden Sie sich mit Ihrer E-Mail-Adresse und Ihrem Passwort an. Neu hier? Wählen Sie „Erste Nutzung / Passwort erstellen“, bestätigen Sie Ihre E-Mail-Adresse und legen Sie ein Passwort fest.",
+        "firstTime": "Erste Nutzung / Passwort erstellen",
         "mockSubtitle": "Die KI-Werkbank für Juristen und Dokumentenprofis",
         "phonePlaceholder": "Telefonnummer",
         "emailPlaceholder": "E-Mail-Adresse",

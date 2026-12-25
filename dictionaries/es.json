@@ -1987,6 +1987,7 @@
         "title": "Abrir la aplicación de escritorio e iniciar sesión",
         "descPhone": "Abra AI WorkDeck. Le pedirá que inicie sesión la primera vez que use la IA. Inicie sesión con su número de teléfono y su contraseña. ¿Es nuevo? Elija «Primera vez / Crear contraseña», verifique su número y establezca una contraseña.",
         "descEmail": "Abra AI WorkDeck. Le pedirá que inicie sesión la primera vez que use la IA. Inicie sesión con su correo electrónico y su contraseña. ¿Es nuevo? Elija «Primera vez / Crear contraseña», verifique su correo electrónico y establezca una contraseña.",
+        "firstTime": "Primera vez / Crear contraseña",
         "mockSubtitle": "El banco de trabajo de IA para profesionales del Derecho",
         "phonePlaceholder": "Número de teléfono",
         "emailPlaceholder": "Dirección de correo electrónico",

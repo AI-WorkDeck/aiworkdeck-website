@@ -1977,6 +1977,7 @@
         "title": "Open de desktopapp en meld u aan",
         "descPhone": "Open AI WorkDeck. U wordt gevraagd u aan te melden wanneer u AI voor het eerst gebruikt. Meld u aan met uw telefoonnummer en wachtwoord. Nieuw hier? Kies ‘Eerste keer / Wachtwoord aanmaken’, verifieer uw nummer en stel een wachtwoord in.",
         "descEmail": "Open AI WorkDeck. U wordt gevraagd u aan te melden wanneer u AI voor het eerst gebruikt. Meld u aan met uw e-mailadres en wachtwoord. Nieuw hier? Kies ‘Eerste keer / Wachtwoord aanmaken’, verifieer uw e-mailadres en stel een wachtwoord in.",
+        "firstTime": "Eerste keer / Wachtwoord aanmaken",
         "mockSubtitle": "De AI-werkbank voor juridische professionals",
         "phonePlaceholder": "Telefoonnummer",
         "emailPlaceholder": "E-mailadres",

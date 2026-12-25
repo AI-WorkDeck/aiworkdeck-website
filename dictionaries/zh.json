@@ -1949,6 +1949,7 @@
         "title": "打开桌面端，登录",
         "descPhone": "安装完成后打开 AI WorkDeck，第一次用到 AI 时会请你登录。用手机号和密码登录；第一次使用，点“首次使用 / 创建密码”，验证手机号后设置密码即可。",
         "descEmail": "安装完成后打开 AI WorkDeck，第一次用到 AI 时会请你登录。用邮箱和密码登录；第一次使用，点“首次使用 / 创建密码”，验证邮箱后设置密码即可。",
+        "firstTime": "首次使用 / 创建密码",
         "mockSubtitle": "面向法律工作者的 AI 工作台",
         "phonePlaceholder": "手机号",
         "emailPlaceholder": "邮箱地址",

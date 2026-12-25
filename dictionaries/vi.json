@@ -1947,6 +1947,7 @@
         "title": "Mở ứng dụng máy tính và đăng nhập",
         "descPhone": "Mở AI WorkDeck. Ứng dụng sẽ yêu cầu bạn đăng nhập khi dùng AI lần đầu. Đăng nhập bằng số điện thoại và mật khẩu. Người dùng mới? Chọn “Lần đầu sử dụng / Tạo mật khẩu”, xác minh số điện thoại và đặt mật khẩu.",
         "descEmail": "Mở AI WorkDeck. Ứng dụng sẽ yêu cầu bạn đăng nhập khi dùng AI lần đầu. Đăng nhập bằng email và mật khẩu. Người dùng mới? Chọn “Lần đầu sử dụng / Tạo mật khẩu”, xác minh email và đặt mật khẩu.",
+        "firstTime": "Lần đầu sử dụng / Tạo mật khẩu",
         "mockSubtitle": "Bàn làm việc AI dành cho chuyên gia pháp lý",
         "phonePlaceholder": "Số điện thoại",
         "emailPlaceholder": "Địa chỉ email",

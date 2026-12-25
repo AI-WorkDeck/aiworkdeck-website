@@ -1947,6 +1947,7 @@
         "title": "Masaüstü uygulamasını açın ve oturum açın",
         "descPhone": "AI WorkDeck'i açın. Yapay zekâyı ilk kullandığınızda oturum açmanız istenir. Telefon numaranız ve şifrenizle oturum açın. Yeni misiniz? “İlk kez / Şifre oluştur” seçeneğini seçin, numaranızı doğrulayın ve bir şifre belirleyin.",
         "descEmail": "AI WorkDeck'i açın. Yapay zekâyı ilk kullandığınızda oturum açmanız istenir. E-postanız ve şifrenizle oturum açın. Yeni misiniz? “İlk kez / Şifre oluştur” seçeneğini seçin, e-postanızı doğrulayın ve bir şifre belirleyin.",
+        "firstTime": "İlk kez / Şifre oluştur",
         "mockSubtitle": "Hukuk profesyonelleri için yapay zeka çalışma tezgahı",
         "phonePlaceholder": "Telefon numarası",
         "emailPlaceholder": "E-posta adresi",

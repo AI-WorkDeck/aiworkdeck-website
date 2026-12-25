@@ -2136,6 +2136,7 @@
         "accountLink": "前往帳戶頁",
         "button": "登入",
         "descEmail": "安裝完成後開啟 AI WorkDeck，第一次用到 AI 時會請你登入。用電子郵件和密碼登入；第一次使用，點「首次使用 / 建立密碼」，驗證電子郵件後設定密碼即可。",
+        "firstTime": "首次使用 / 建立密碼",
         "descPhone": "安裝完成後開啟 AI WorkDeck，第一次用到 AI 時會請你登入。用手機號碼和密碼登入；第一次使用，點「首次使用 / 建立密碼」，驗證手機號碼後設定密碼即可。",
         "emailPlaceholder": "電子郵件地址",
         "mockSubtitle": "面向法律工作者的 AI 工作台",

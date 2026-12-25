@@ -1979,6 +1979,7 @@
         "title": "Apri l'app desktop e accedi",
         "descPhone": "Apri AI WorkDeck. Ti chiederà di accedere quando usi l'IA per la prima volta. Accedi con il tuo numero di telefono e la password. Sei nuovo? Scegli «Prima volta / Crea password», verifica il numero e imposta una password.",
         "descEmail": "Apri AI WorkDeck. Ti chiederà di accedere quando usi l'IA per la prima volta. Accedi con la tua email e la password. Sei nuovo? Scegli «Prima volta / Crea password», verifica l'email e imposta una password.",
+        "firstTime": "Prima volta / Crea password",
         "mockSubtitle": "Il banco di lavoro AI per i professionisti legali",
         "phonePlaceholder": "Numero di telefono",
         "emailPlaceholder": "Indirizzo email",

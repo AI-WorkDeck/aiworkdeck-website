@@ -1987,6 +1987,7 @@
         "title": "Ouvrir l'application de bureau et se connecter",
         "descPhone": "Ouvrez AI WorkDeck. L'application vous demande de vous connecter lorsque vous utilisez l'IA pour la première fois. Connectez-vous avec votre numéro de téléphone et votre mot de passe. Nouvel utilisateur ? Choisissez « Première utilisation / Créer un mot de passe », vérifiez votre numéro et définissez un mot de passe.",
         "descEmail": "Ouvrez AI WorkDeck. L'application vous demande de vous connecter lorsque vous utilisez l'IA pour la première fois. Connectez-vous avec votre e-mail et votre mot de passe. Nouvel utilisateur ? Choisissez « Première utilisation / Créer un mot de passe », vérifiez votre e-mail et définissez un mot de passe.",
+        "firstTime": "Première utilisation / Créer un mot de passe",
         "mockSubtitle": "L'atelier IA pour les professionnels du droit",
         "phonePlaceholder": "Numéro de téléphone",
         "emailPlaceholder": "Adresse e-mail",

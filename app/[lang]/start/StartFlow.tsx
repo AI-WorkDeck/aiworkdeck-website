@@ -579,7 +579,7 @@ function LoginStep({ lang, t, auth }: { lang: Locale; t: any; auth: any }) {
                     <div className="mt-2.5 rounded-lg bg-king-forest px-3 py-2 text-[12.5px] font-bold text-white">
                         {t.button}
                     </div>
-                    <p className="mt-2.5 text-[11.5px] font-semibold text-king-forest">{auth.firstTime}</p>
+                    <p className="mt-2.5 text-[11.5px] font-semibold text-king-forest">{t.firstTime}</p>
                 </div>
             </div>
         </div>
