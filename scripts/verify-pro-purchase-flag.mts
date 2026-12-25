@@ -100,6 +100,7 @@ console.log('\n[2] 按钮模式');
   const open = src.slice(src.indexOf('const handleOpen'), src.indexOf('const handleClose'));
   assert.ok(open.includes("setStep('offer')") && !open.includes('createOrder'), '打开窗口（含 ?checkout=pro 自动打开）不建单');
   assert.match(src, /intro_quota_exhausted'\) \{[^}]*setStep\('offer'\);\s*return;/, '体验价用完：先显示新价格，不直接按新价格下单');
+  assert.doesNotMatch(src, /setErrorMsg\(result\.data\.error\)/, '新价格的理由取字典文案，不用服务端只有中英文的那句');
   const card = fs.readFileSync(path.join(repo, 'components/pricing/ProCard.tsx'), 'utf8');
   assert.match(card, /purchaseEnabled=\{isProPurchaseEnabled\(\)\}/);
   assert.doesNotMatch(card, /proYearly|\{yearly\}/, 'Pro 卡不渲染年付价');
