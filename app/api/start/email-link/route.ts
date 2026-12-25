@@ -1,8 +1,8 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/sessions';
 import { sendNotifyMail } from '@/lib/mail-notify';
 import { onePerWindow } from '@/lib/one-per-window';
-import { siteConfig } from '@/lib/site-config';
+import { SITE_ID, isUsHost, siteConfig } from '@/lib/site-config';
 
 /**
  * 移动端「把下载链接发到我的邮箱」（dev-board#304）。
@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 
 const oncePerUser = onePerWindow(5 * 60_000);
 
-export async function POST() {
+export async function POST(request: NextRequest) {
     const user = await getSessionUser();
     if (!user) {
         return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
@@ -21,7 +21,9 @@ export async function POST() {
         return NextResponse.json({ error: 'no_email' }, { status: 400 });
     }
     const { email } = user;
-    const url = `${siteConfig.origin}/${siteConfig.defaultLocale}/start`;
+    // 与开始页显示的地址一致：在 aiworkdeck.us 上点的，信里也给 aiworkdeck.us
+    const us = SITE_ID === 'intl' && isUsHost(request.headers.get('x-forwarded-host') ?? request.headers.get('host'));
+    const url = `${us ? 'https://www.aiworkdeck.us' : siteConfig.origin}/${siteConfig.defaultLocale}/start`;
     const ok = await oncePerUser(user.id, () => sendNotifyMail({
         to: email,
         subject: 'AI WorkDeck 桌面端下载链接 / Your AI WorkDeck download link',
