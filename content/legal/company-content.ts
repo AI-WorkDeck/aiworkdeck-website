@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { longDate } from '@/lib/long-date';
 import type { Dictionary } from '@/get-dictionary';
 import { toBaseLocale, type Locale } from '@/i18n-config';
 import { INTL_LAUNCH_DATE, siteConfig, siteConfigOf } from '@/lib/site-config';
@@ -23,7 +22,6 @@ export function companyLegalContent(copy: Dictionary['companyEntity'], lang: Loc
         otherSite: siteConfig.otherSite.host,
         mainlandCompany: zh ? mainland.nameZh : mainland.nameEn,
         intlCompany: siteConfigOf('intl').legalEntity.nameEn,
-        launch: longDate(INTL_LAUNCH_DATE, zh ? 'zh' : 'en'),
         date: intl ? INTL_LAUNCH_DATE : COMPANY_INFORMATION_REVISED_ON,
     };
     const fill = (text: string, extra: Record<string, string> = {}) =>

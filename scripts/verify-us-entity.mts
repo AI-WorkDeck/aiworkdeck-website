@@ -2,6 +2,9 @@
  * Verify the operating company of each site: mainland = Beijing Gongfu, international (and aiworkdeck.us) = the US company.
  * Run once with NEXT_PUBLIC_AWD_SITE=cn and once with intl; no database or network IO.
  */
+import zhDictionary from '@/dictionaries/zh.json';
+import enDictionary from '@/dictionaries/en.json';
+import { longDate } from '@/lib/long-date';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -163,6 +166,8 @@ for (const lang of i18n.locales) {
 }
 assert.equal(CN_REGISTRY_URL, 'https://www.gsxt.gov.cn/');
 assert.ok(US_REGISTRY_URL.startsWith('https://icis.corp.delaware.gov/'));
+// The dictionaries write the launch date out; it has to move with INTL_LAUNCH_DATE.
+for (const [lang, d] of [['zh', zhDictionary], ['en', enDictionary]] as const) assert.ok(d.companyEntity.separateServicesIntl.includes(longDate(INTL_LAUNCH_DATE, lang)), `${lang}: launch date in companyEntity.separateServicesIntl`);
 ok(`All ${i18n.locales.length} company/mobile locales and ${legalCount} rendered legal documents name the right operator`);
 
 if (behind.length) console.log(`  NOT READY, translation is behind zh/en (allowed in a draft only): ${behind.join(', ')}`);
