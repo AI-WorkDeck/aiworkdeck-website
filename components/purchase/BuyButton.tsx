@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, CheckCircle, XCircle, BadgeCheck } from 'lucide-react';
 import { formatPrice } from '@/lib/price';
 import { siteConfig } from '@/lib/site-config';
-import { latestOnly, watchPayment } from '@/lib/watch-payment';
+import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
 
 /**
  * 付费条目购买入口（PR-W3）。与充值对话框同一套订单接口（kind=purchase + skuId），
@@ -38,6 +38,8 @@ export interface PurchaseLabels {
     close: string;
     timeout: string;
     expired: string;
+    expiredTitle: string;
+    newCode: string;
     failed: string;
     retry: string;
     creating: string;
@@ -115,13 +117,12 @@ export function BuyButton({
 
     const watch = (orderNo: string) => {
         stopPolling();
-        stopWatching.current = watchPayment(async () => {
-            const res = await fetch(`/api/payment/query?outTradeNo=${orderNo}`);
-            const data = await res.json();
-            if (data.order?.status !== 'paid') return false;
-            setStatus('success');
-            return true;
-        }, { quickTries: 60, onUnconfirmed: () => setUnconfirmed(true), keepWatching: true, onExpired: () => setExpired(true) });
+        stopWatching.current = watchPayment(async () => (await askPayment(orderNo)).status === 'paid', {
+            quickTries: 60, keepWatching: true,
+            onPaid: () => setStatus('success'),
+            onUnconfirmed: () => setUnconfirmed(true),
+            onExpired: () => setExpired(true),
+        });
     };
 
     const createOrder = async () => {
@@ -167,6 +168,9 @@ export function BuyButton({
                 setQrCode(data.qrCode);
                 setStatus('pending');
                 watch(data.outTradeNo);
+            } else if (data.code === 'already_owned') {
+                // 付款已经到账、只是这个窗口还不知道
+                setStatus('success');
             } else {
                 setStatus('error');
                 setErrorMsg(data.error || labels.failed);
@@ -209,6 +213,8 @@ export function BuyButton({
                         <DialogTitle className="font-semibold text-center text-xl">
                             {status === 'success'
                                 ? labels.success
+                                : status === 'pending' && expired
+                                ? labels.expiredTitle
                                 : isRedirectChannel
                                   ? labels.titleRedirect
                                   : labels.title}
@@ -232,7 +238,7 @@ export function BuyButton({
                     {status === 'pending' && expired && (
                         <div className="space-y-6 py-8 text-center">
                             <p role="status" className="text-sm text-neutral-gray-medium">{labels.expired}</p>
-                            <Button onClick={createOrder} className="bg-king-forest hover:bg-king-forest/90">{labels.retry}</Button>
+                            <Button onClick={createOrder} className="bg-king-forest hover:bg-king-forest/90">{labels.newCode}</Button>
                         </div>
                     )}
 

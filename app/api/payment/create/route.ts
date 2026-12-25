@@ -4,6 +4,7 @@ import {
   createOrder,
   findOrderByIdempotencyKey,
   generateOrderNo,
+  retireClosedOrder,
   updateOrder,
   OrderKind,
 } from '@/lib/orders';
@@ -25,9 +26,18 @@ const ANON_SUPPORT_MAX_CENTS = 50000; // 匿名打赏上限 500 本站货币单�
 // ORDER_MAX_CENTS 搬去了 lib/orders.ts：手机端内部建单口也要认同一个上限
 
 export async function POST(request: NextRequest) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: pickLangText(resolveRequestLocale(request), '创建支付订单失败', 'Failed to create payment order') }, { status: 400 });
+  }
+  return create(request, body);
+}
+
+async function create(request: NextRequest, body: any): Promise<NextResponse> {
   const defaultLang = resolveRequestLocale(request);
   try {
-    const body = await request.json();
     const lang = resolveRequestLocale(request, body?.lang);
     const t = (zh: string, en: string) => pickLangText(lang, zh, en);
     const { amount } = body;
@@ -155,7 +165,7 @@ export async function POST(request: NextRequest) {
       const checked = validatePurchaseSku(user!.id, skuId, amount);
       if ('error' in checked) {
         if (checked.error === 'already_owned') {
-          return NextResponse.json({ error: t('已拥有该商品，无需重复购买', 'You already own this item.') }, { status: 409 });
+          return NextResponse.json({ code: 'already_owned', error: t('已拥有该商品，无需重复购买', 'You already own this item.') }, { status: 409 });
         }
         const messages = {
           invalid_sku: t('商品不存在', 'Item not found'),
@@ -226,7 +236,20 @@ export async function POST(request: NextRequest) {
         baseUrl = `https://${host}`;
       }
     }
-    const charge = await adapter.createCharge({ outTradeNo, description, amountMinor: amount, baseUrl });
+    let charge;
+    try {
+      charge = await adapter.createCharge({ outTradeNo, description, amountMinor: amount, baseUrl });
+    } catch (error) {
+      // 沿用旧单时通道不收，可能是已经付过（通知还没到），也可能是放太久被通道关了：问清楚再答
+      if (!existing || adapter.id !== 'wxpay') throw error;
+      const state = await adapter.queryCharge(outTradeNo);
+      if (state?.paid && settleFromChannel(state).ok) {
+        return NextResponse.json({ success: true, outTradeNo, amount, status: 'paid' });
+      }
+      if (!state?.closed) throw error;
+      retireClosedOrder(outTradeNo);
+      return await create(request, body); // 重新走一遍：新单号，并按现在的标价和权益检查
+    }
 
     // 判别联合逼着每种形态各自显式展开，不用「哪个字段非空」反推
     if (charge.channel === 'stripe' && charge.present === 'finished') {

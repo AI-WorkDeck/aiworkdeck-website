@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Loader2, CheckCircle, XCircle, Info } from 'lucide-react';
 import { siteConfig, formatSiteAmount } from '@/lib/site-config';
 import { SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
-import { latestOnly, watchPayment } from '@/lib/watch-payment';
+import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
 
 /**
  * 钱包充值。两站两种支付形态，同一个订单接口：
@@ -61,6 +61,7 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
     const [unconfirmed, setUnconfirmed] = useState(false);
     /** 这张二维码的金额。不能取输入框里的：那是下一张单的。 */
     const [codeCents, setCodeCents] = useState(0);
+    const [expired, setExpired] = useState(false);
     const stopWatching = useRef<(() => void) | null>(null);
     const [orders] = useState(latestOnly);
 
@@ -75,6 +76,7 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
         setStatus('idle');
         setQrCode('');
         setUnconfirmed(false);
+        setExpired(false);
         setErrorMsg('');
         setErrorTitle('');
         setSuccessMsg('');
@@ -101,22 +103,29 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
     }, [orders]);
 
     const watch = (orderNo: string, quickTries: number, onUnconfirmed: () => void, keepWatching: boolean) => {
-        const onExpired = () => {
-            setErrorTitle(t.rechargePendingTitle);
-            setErrorMsg(t.codeExpired);
-            setStatus('error');
-        };
         stopPolling();
+        let kind: string | undefined;
         stopWatching.current = watchPayment(async () => {
-            const res = await fetch(`/api/payment/query?outTradeNo=${encodeURIComponent(orderNo)}`);
-            const data = await res.json();
-            if (data.order?.status !== 'paid') return false;
-            // 同一个回跳落点会接到充值单，也会接到购买单
-            setSuccessMsg(data.order.kind === 'recharge' ? t.rechargeSuccess : t.payConfirmed);
-            setStatus('success');
-            onPaid();
+            const order = await askPayment(orderNo);
+            if (order.status !== 'paid') return false;
+            kind = order.kind;
+            onPaid(); // 窗口关了也要刷新余额
             return true;
-        }, { quickTries, onUnconfirmed, keepWatching, onExpired });
+        }, {
+            quickTries, onUnconfirmed, keepWatching,
+            // 只在窗口还开着时改画面：刚关掉的那张单，不能盖住新的二维码
+            onPaid: () => {
+                // 同一个回跳落点会接到充值单，也会接到购买单
+                setSuccessMsg(kind === 'recharge' ? t.rechargeSuccess : t.payConfirmed);
+                setStatus('success');
+            },
+            onExpired: () => {
+                setErrorTitle(t.rechargePendingTitle);
+                setErrorMsg(t.codeExpired);
+                setExpired(true);
+                setStatus('error');
+            },
+        });
     };
 
     // 回跳落地：URL 上的参数只是「有单待确认」的线索，用完立刻从地址栏抹掉——
@@ -168,6 +177,7 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
         }
         const wanted = orders.begin();
         setLoading(true);
+        setExpired(false);
         setErrorMsg('');
         setErrorTitle('');
         try {
@@ -376,9 +386,13 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
                             <p className="text-sm text-neutral-gray-medium mt-2">{errorMsg}</p>
                         </div>
                         <div className="flex flex-wrap gap-2 justify-center">
-                            <Button variant="outline" onClick={() => { setStatus('idle'); setErrorMsg(''); }}>
-                                {t.retryInput}
-                            </Button>
+                            {expired ? (
+                                <Button variant="outline" disabled={loading} onClick={handleCreateOrder}>{t.newCode}</Button>
+                            ) : (
+                                <Button variant="outline" onClick={() => { setStatus('idle'); setErrorMsg(''); }}>
+                                    {t.retryInput}
+                                </Button>
+                            )}
                             <Button onClick={handleClose} className="bg-king-forest hover:bg-king-forest/90">
                                 {t.close}
                             </Button>

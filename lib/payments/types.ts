@@ -94,6 +94,8 @@ export interface ChannelSettlement {
   channel: PaymentChannelId;
   outTradeNo: string;
   paid: boolean;
+  /** 通道说这张单已经关闭，再也付不了（微信：超过 7 天没付、或主动关单）。 */
+  closed?: boolean;
   amountMinor: number;
   currency: CurrencyCode;
   /** 通道侧收款流水号（微信 transaction_id / Stripe payment_intent）。 */

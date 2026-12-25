@@ -209,6 +209,11 @@ export function markOrderRefunded(outTradeNo: string, refundedAt: string): Order
 }
 
 /** 兼容旧签名的部分更新。不允许改 status——金钱状态迁移只能走 markOrderPaid（事务 + 幂等）。 */
+/** 通道已经关掉的待付单：本地也关掉，并让出幂等键，同一件商品才能重新下单。 */
+export function retireClosedOrder(outTradeNo: string): void {
+  getDb().prepare("UPDATE orders SET status = 'closed', idempotencyKey = NULL WHERE outTradeNo = ? AND status = 'pending'").run(outTradeNo);
+}
+
 export function updateOrder(
   outTradeNo: string,
   updates: Partial<

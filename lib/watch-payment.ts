@@ -1,32 +1,45 @@
 /**
  * Waits for a payment while its window is open. After `quickTries` checks (two seconds apart) nothing is confirmed yet:
  * `onUnconfirmed` runs once. That is not a failure, the code can still be paid. With `keepWatching` it goes on asking
- * every ten seconds, as long as WeChat accepts the code (two hours); then `onExpired` runs once.
+ * every ten seconds. WeChat accepts the code for two hours; after that the first answer "not paid" makes it expired.
+ * Without an answer (no network, server down) it goes on asking: the person may have paid long ago.
  *
- * `check` returns true when it is done. The return value stops everything; call it when the window closes.
+ * `check` returns true when it is paid and throws when there is no answer. `onPaid` runs only while the window is open.
+ * The return value stops everything; call it when the window closes.
  */
 export const QUICK_MS = 2_000, SLOW_MS = 10_000, CODE_LIFE_MS = 2 * 60 * 60_000;
 
 export function watchPayment(
     check: () => Promise<boolean>,
-    { quickTries, onUnconfirmed, keepWatching, onExpired }: { quickTries: number; onUnconfirmed: () => void; keepWatching: boolean; onExpired?: () => void }
+    { quickTries, onPaid, onUnconfirmed, keepWatching, onExpired }: {
+        quickTries: number; onPaid: () => void; onUnconfirmed: () => void; keepWatching: boolean; onExpired?: () => void;
+    }
 ): () => void {
     let stopped = false, tries = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const started = Date.now();
     const ask = async () => {
         // A lost connection is not a failed payment
-        const done = await check().catch(() => false);
-        if (stopped || done) return;
+        const paid = await check().catch(() => null);
+        if (stopped) return;
+        if (paid) { onPaid(); return; }
         if (++tries === quickTries) {
             onUnconfirmed();
             if (!keepWatching) return;
         }
-        if (Date.now() - started >= CODE_LIFE_MS) { onExpired?.(); return; }
+        if (paid === false && Date.now() - started >= CODE_LIFE_MS) { onExpired?.(); return; }
         timer = setTimeout(ask, tries < quickTries ? QUICK_MS : SLOW_MS);
     };
     void ask();
     return () => { stopped = true; clearTimeout(timer); };
+}
+
+export interface PaymentState { status?: string; kind?: string }
+/** Asks our server for an order. Throws when there is no real answer. */
+export async function askPayment(orderNo: string): Promise<PaymentState> {
+    const res = await fetch(`/api/payment/query?outTradeNo=${encodeURIComponent(orderNo)}`);
+    if (res.status >= 500) throw new Error('no answer');
+    return (await res.json()).order ?? {};
 }
 
 /**
