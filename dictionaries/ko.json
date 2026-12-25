@@ -875,7 +875,8 @@
         "ai_cancelled": "생성이 취소되었습니다."
       },
       "consent": "이 브리프가 초안 생성을 위해 OpenRouter, Inc.(미국)로 전송되며, 해당 데이터 이전에 동의합니다.",
-      "consentMainland": "이 브리프가 초안 생성을 위해 AI WorkDeck 중국 서버에서 Alibaba Cloud Model Studio의 베이징 접속 지점으로 전송되고, 선택한 모델의 실제 제공업체가 처리한다는 점을 이해합니다. 처리 지역은 선택한 모델의 배포 정보에 따르며 일부 모델은 중국 본토 밖에서 처리할 수 있습니다. 이 데이터 이전에 동의합니다.",
+      "consentMainland": "이 브리프는 AI WorkDeck의 중국 서버를 거쳐 Alibaba Cloud Model Studio로 전송되며, 선택한 모델이 초안을 작성합니다. 중국 본토 밖에서 처리될 수 있습니다(모델 및 수신자 목록 참조). 이 전송에 동의합니다.",
+      "consentMainlandLink": "모델 및 수신자 목록",
       "consentLink": "개인정보 처리방침 · 국경 간 데이터 이전",
       "progress": "생성 중 — 지금까지 {chars}자, {seconds}초 경과",
       "cancel": "취소",
@@ -2477,7 +2478,7 @@
       "users": "등록 사용자",
       "usersNote": "중국 사이트와 국제 사이트의 합계입니다.",
       "installs": "누적 설치 수",
-      "installsNote": "익명 텔레메트리입니다. 끌 수 있으며 24개월간 보관되므로 이것은 최소치입니다.",
+      "installsNote": "데스크톱 텔레메트리입니다. 끌 수 있으며 24개월간 보관되므로 이것은 최소치입니다.",
       "active": "활성 설치 수(30일)",
       "activeNote": "최근 30일 동안 텔레메트리를 보고한 설치입니다.",
       "downloads": "설치 프로그램 다운로드 수",

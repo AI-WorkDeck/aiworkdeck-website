@@ -1,0 +1,326 @@
+{
+  "zh-hant": {
+    "training": [
+      [
+        "不會。",
+        "我們不會。"
+      ],
+      [
+        "國內版平台模型請求經 AI WorkDeck 伺服器轉發至阿里雲百鍊；國際版使用 OpenRouter。模型服務商按各自的隱私權政策處理請求，具體處理地域以所選模型的服務說明為準。",
+        "平台 AI 的請求經 AI WorkDeck 伺服器轉發至阿里雲百煉。阿里雲說明不會用你的資料訓練模型；MiniMax 公布的隱私權政策寫明，去識別化後的輸入和輸出可能用於訓練。一部分模型可能在中國內地以外處理，使用前會單獨徵得你同意。各模型的情況見模型與接收方名單。"
+      ]
+    ],
+    "local": [
+      "這些文件不會存到我們的伺服器上。",
+      "這些文件不會存到我們的伺服器上，但有幾種例外：登入後會自動上傳項目名稱、類型和電腦名稱；發送回饋時會附上日誌末尾一段；你使用雲端功能時，相應內容會按隱私權政策經過或保存在伺服器上。"
+    ],
+    "retention": "桌面端的對話保存在你自己的電腦上，不會存到我們的伺服器；使用平台 AI 時，對話內容會經我們的伺服器轉發給模型服務商。桌面端的日誌也留在本機，只有你發送回饋時才會附上，其中可能含有最近的 AI 回答。以上只說桌面端。下列雲端功能會把對話內容保存在伺服器上：雲端 Office/WPS 外掛（提問和回答）、官網「AI 幫你寫 Skill」（整段對話）、手機端的雲端個人助理（提問和回答），以及團隊共享記憶（你存入的內容）。網頁版的對話和文件保存在你的瀏覽器裡，不存到我們的伺服器；使用 AI 時，內容經我們的伺服器轉發給模型服務商，伺服器只留不含正文的計費記錄；註銷帳號不會清除瀏覽器裡的內容，請自行清除。2026 年 12 月 24 日以前，Office 外掛和介面調用的部分提問、AI 回答和對話標題還曾寫入伺服器日誌，當日起已停止；已記下的尚未刪除，按日誌期限刪除（因必要核查暫時保留的除外）。仍有少數情形會寫入，將陸續停止，詳見隱私權政策的更正說明。使用聯網檢索、文字識別等服務時，返回結果只為斷網重試短時保存，幾分鐘內自動清空。詳見隱私權政策。\n\n模型服務商是否保留請求、在哪裡處理，各模型不同，見模型與接收方名單。使用百煉不等於零資料留存。",
+    "list": "模型與接收方名單"
+  },
+  "ja": {
+    "training": [
+      [
+        "ありません。",
+        "当社が学習に使うことはありません。"
+      ],
+      [
+        "中国本土向けサイトでは、プラットフォームのAIリクエストはAI WorkDeckのサーバーを経由してAlibaba Cloud Model Studio (Bailian)に送信されます。国際向けサイトでは、プラットフォームのAIにOpenRouterを使用しています。各サービスは、それぞれのプライバシーポリシーおよびモデルごとの処理地域に関する条件に従ってリクエストを処理します。",
+        "プラットフォーム AI へのリクエストは、AI WorkDeck のサーバーを経由して Alibaba Cloud Model Studio（百錬）に送信されます。Alibaba Cloud は、お客様のデータをモデルの学習に使用しないと説明しています。MiniMax が公開しているプライバシーポリシーには、個人を特定できないよう処理した入力と出力を学習に使用する場合があると記載されています。一部のモデルは中国本土外で処理される場合があり、使用前にお客様の個別の同意をいただきます。各モデルについては、モデルと受領者の一覧をご覧ください。"
+      ]
+    ],
+    "local": [
+      "これらはいずれも当社のサーバーには保存されません。",
+      "これらは当社のサーバーには保存されません。ただし、次の例外があります。サインイン後は、プロジェクトの名前と種類、コンピューター名が自動的にアップロードされます。フィードバックを送信すると、ログの末尾が添付されます。クラウド機能を使用すると、該当する内容がプライバシーポリシーに記載のとおり当社のサーバーを経由するか、サーバーに保存されます。"
+    ],
+    "retention": "デスクトップ版の会話はお客様のコンピューターに保存され、当社のサーバーには保存されません。プラットフォーム AI を使用すると、送信した内容は当社のサーバーを経由してモデル提供者に送られます。デスクトップ版のログもお客様のコンピューターに残り、フィードバックを送信したときにのみ添付されます。ログには最近の AI の回答が含まれる場合があります。以上はデスクトップ版のみの説明です。次のクラウド機能では、会話の内容が当社のサーバーに保存されます。クラウド版 Office/WPS アドイン（質問と回答）、ウェブサイトの AI によるスキルの下書き作成（会話全体）、スマートフォンのクラウド個人アシスタント（質問と回答）、チームの共有メモリ（お客様が保存した内容）です。ウェブ版の会話とファイルはお客様のブラウザーに保存され、当社のサーバーには保存されません。ウェブ版で AI を使用すると、内容は当社のサーバーを経由してモデル提供者に送られ、サーバーには本文を含まない課金記録のみが残ります。アカウントを削除してもブラウザー内の内容は消去されませんので、ご自身で消去してください。2026 年 12 月 24 日より前は、Office アドインと API の呼び出しにおける一部の質問、AI の回答、会話のタイトルがサーバーログにも記録されていましたが、同日に停止しました。すでに記録されたものはまだ削除されておらず、必要な確認のため一時的に保管するものを除き、ログの保存期間に従って削除されます。現在も記録される場合が少数あり、順次停止します。詳しくはプライバシーポリシーの訂正をご覧ください。オンライン検索や文字認識などのサービスでは、接続が切れた場合の再試行のためにのみ結果を短時間保存し、数分以内に自動的に消去します。詳しくはプライバシーポリシーをご覧ください。\n\nモデル提供者がリクエストを保存するかどうか、またどこで処理するかはモデルによって異なります。モデルと受領者の一覧をご覧ください。Model Studio の使用は、データがまったく保存されないことを意味するものではありません。",
+    "list": "モデルと受領者の一覧"
+  },
+  "ko": {
+    "training": [
+      [
+        "아닙니다.",
+        "당사는 사용하지 않습니다."
+      ],
+      [
+        "중국 본토 사이트에서는 플랫폼 AI 요청이 AI WorkDeck 서버를 거쳐 Alibaba Cloud Model Studio (Bailian)로 전달되며, 국제 사이트에서는 플랫폼 AI가 OpenRouter를 사용합니다. 각 서비스는 자체 개인정보처리방침과 모델별 처리 지역 조건에 따라 요청을 처리합니다.",
+        "플랫폼 AI 요청은 AI WorkDeck 서버를 거쳐 Alibaba Cloud Model Studio(Bailian)로 전송됩니다. Alibaba Cloud는 귀하의 데이터로 모델을 학습시키지 않는다고 밝히고 있습니다. MiniMax가 공개한 개인정보 처리방침에는 비식별 처리된 입력과 출력이 학습에 사용될 수 있다고 적혀 있습니다. 일부 모델은 중국 본토 밖에서 처리될 수 있으며, 사용하기 전에 귀하의 별도 동의를 받습니다. 모델별 내용은 모델 및 수신자 목록을 참조하십시오."
+      ]
+    ],
+    "local": [
+      "이 중 어느 것도 당사 서버에 저장되지 않습니다.",
+      "이 중 어느 것도 당사 서버에 저장되지 않지만, 몇 가지 예외가 있습니다. 로그인하면 프로젝트 이름과 유형, 컴퓨터 이름이 자동으로 업로드됩니다. 피드백을 보내면 로그의 끝부분이 첨부됩니다. 클라우드 기능을 사용하면 해당 내용이 개인정보 처리방침에 설명된 대로 당사 서버를 거치거나 서버에 저장됩니다."
+    ],
+    "retention": "데스크톱 대화는 귀하의 컴퓨터에 보관되며 당사 서버에 저장되지 않습니다. 플랫폼 AI를 사용하면 보내는 내용이 당사 서버를 거쳐 모델 제공업체로 전송됩니다. 데스크톱 로그도 귀하의 컴퓨터에 남으며, 피드백을 보낼 때만 첨부됩니다. 로그에는 최근의 AI 답변이 포함될 수 있습니다. 이 설명은 데스크톱 앱에만 해당합니다. 다음 클라우드 기능은 대화 내용을 당사 서버에 저장합니다. 클라우드 Office/WPS 추가 기능(질문과 답변), 웹사이트의 AI 스킬 초안 작성(대화 전체), 휴대폰의 클라우드 개인 비서(질문과 답변), 팀 공유 메모리(귀하가 저장한 내용)입니다. 웹 버전의 대화와 파일은 당사 서버가 아니라 귀하의 브라우저에 보관됩니다. 웹 버전에서 AI를 사용하면 내용이 당사 서버를 거쳐 모델 제공업체로 전송되고, 당사는 내용이 없는 과금 기록만 보관합니다. 계정을 해지해도 브라우저에 있는 내용은 지워지지 않으므로 직접 지워 주십시오. 2026년 12월 24일 이전에는 Office 추가 기능과 API 호출의 일부 질문, AI 답변, 대화 제목이 서버 로그에도 기록되었으나, 그날부터 중단되었습니다. 이미 기록된 내용은 아직 삭제되지 않았으며, 필요한 검토를 위해 임시로 보관하는 것을 제외하고 로그 보관 기간에 따라 삭제됩니다. 아직 기록되는 경우가 몇 가지 있으며 차례로 중단할 예정입니다. 자세한 내용은 개인정보 처리방침의 정정 사항을 참조하십시오. 온라인 검색, 텍스트 인식 등의 서비스를 사용할 때 결과는 연결이 끊긴 뒤 다시 시도하기 위해서만 잠시 보관되며 몇 분 안에 자동으로 지워집니다. 자세한 내용은 개인정보 처리방침을 참조하십시오.\n\n모델 제공업체가 요청을 보관하는지, 어디에서 처리하는지는 모델마다 다릅니다. 모델 및 수신자 목록을 참조하십시오. Model Studio를 사용한다고 해서 데이터가 전혀 보관되지 않는 것은 아닙니다.",
+    "list": "모델 및 수신자 목록"
+  },
+  "fr": {
+    "training": [
+      [
+        "Non.",
+        "Pas par nous."
+      ],
+      [
+        "Sur le site de Chine continentale, les requêtes d’IA de la plateforme transitent par les serveurs d’AI WorkDeck vers Alibaba Cloud Model Studio (Bailian) ; sur les sites internationaux, l’IA de la plateforme utilise OpenRouter. Chaque service traite les requêtes conformément à sa propre politique de confidentialité et aux conditions relatives à la région de traitement propres à chaque modèle.",
+        "Les requêtes adressées à l’IA de la plateforme passent par les serveurs d’AI WorkDeck vers Alibaba Cloud Model Studio (Bailian). Alibaba Cloud déclare ne pas entraîner de modèles avec vos données ; la politique de confidentialité publiée par MiniMax indique que les entrées et sorties dépersonnalisées peuvent servir à l’entraînement. Certains modèles peuvent être traités hors de Chine continentale ; nous vous demandons un consentement distinct avant de les utiliser. Pour chaque modèle, consultez la liste des modèles et des destinataires."
+      ]
+    ],
+    "local": [
+      "Aucun de ces éléments n’est stocké sur nos serveurs.",
+      "Aucun de ces éléments n’est stocké sur nos serveurs, à quelques exceptions près : après la connexion, les noms et types de projets ainsi que le nom de l’ordinateur sont envoyés automatiquement ; la fin du journal est jointe lorsque vous envoyez un commentaire ; et lorsque vous utilisez des fonctions cloud, le contenu concerné transite par nos serveurs ou y est stocké, comme le décrit la politique de confidentialité."
+    ],
+    "retention": "Les conversations de l’application de bureau sont conservées sur votre propre ordinateur et ne sont pas stockées sur nos serveurs. Lorsque vous utilisez l’IA de la plateforme, ce que vous envoyez passe par nos serveurs vers le fournisseur du modèle. Les journaux de l’application restent eux aussi sur votre ordinateur et ne sont joints que lorsque vous envoyez un commentaire ; ils peuvent contenir des réponses récentes de l’IA. Ceci ne concerne que l’application de bureau. Les fonctions cloud suivantes stockent le contenu des conversations sur nos serveurs : le complément Office/WPS en ligne (questions et réponses), la rédaction de skills par l’IA sur le site web (conversations entières), l’assistant personnel cloud sur votre téléphone (questions et réponses) et la mémoire partagée de l’équipe (ce que vous y enregistrez). La version web conserve vos conversations et vos fichiers dans votre navigateur, et non sur nos serveurs ; lorsque vous y utilisez l’IA, le contenu passe par nos serveurs vers le fournisseur du modèle et nous ne gardons que des données de facturation sans le contenu ; la clôture de votre compte n’efface pas ce qui se trouve dans votre navigateur, que vous devez donc effacer vous-même. Avant le 24 décembre 2026, certaines questions, réponses de l’IA et certains titres de conversation provenant du complément Office et des appels à l’API étaient également inscrits dans les journaux des serveurs ; cela a cessé à cette date. Les entrées déjà enregistrées n’ont pas encore été supprimées et le seront selon les durées de conservation des journaux, sauf celles conservées temporairement pour une vérification nécessaire. Quelques cas sont encore enregistrés et seront supprimés l’un après l’autre ; voir les corrections dans la politique de confidentialité. Lorsque vous utilisez la recherche en ligne, la reconnaissance de texte et des services similaires, les résultats ne sont conservés que brièvement, pour réessayer après une coupure de connexion, et sont effacés automatiquement en quelques minutes. Pour en savoir plus, consultez la politique de confidentialité.\n\nLa conservation des requêtes par le fournisseur et le lieu de leur traitement varient selon le modèle ; consultez la liste des modèles et des destinataires. Utiliser Model Studio ne signifie pas qu’aucune donnée n’est conservée.",
+    "list": "Liste des modèles et des destinataires"
+  },
+  "de": {
+    "training": [
+      [
+        "Nein.",
+        "Durch uns nicht."
+      ],
+      [
+        "Auf der Website für das chinesische Festland werden KI-Anfragen der Plattform über AI WorkDeck-Server an Alibaba Cloud Model Studio (Bailian) weitergeleitet; auf den internationalen Websites nutzt die Plattform-KI OpenRouter. Jeder Dienst verarbeitet Anfragen nach seiner eigenen Datenschutzerklärung und den modellspezifischen Bedingungen zur Verarbeitungsregion.",
+        "Anfragen an die Plattform-KI laufen über die Server von AI WorkDeck zu Alibaba Cloud Model Studio (Bailian). Alibaba Cloud erklärt, keine Modelle mit Ihren Daten zu trainieren; in der veröffentlichten Datenschutzerklärung von MiniMax steht, dass de-identifizierte Ein- und Ausgaben für das Training verwendet werden können. Einige Modelle können außerhalb Festlandchinas verarbeitet werden; vor ihrer Nutzung bitten wir Sie um Ihre gesonderte Einwilligung. Angaben zu jedem Modell finden Sie in der Liste der Modelle und Empfänger."
+      ]
+    ],
+    "local": [
+      "Nichts davon wird auf unseren Servern gespeichert.",
+      "Nichts davon wird auf unseren Servern gespeichert, mit einigen Ausnahmen: Nach der Anmeldung werden Projektnamen, Projekttypen und der Computername automatisch hochgeladen; beim Senden von Feedback wird das Ende des Protokolls angehängt; und wenn Sie Cloud-Funktionen nutzen, laufen die betreffenden Inhalte über unsere Server oder werden dort gespeichert, wie in der Datenschutzerklärung beschrieben."
+    ],
+    "retention": "Unterhaltungen der Desktop-App bleiben auf Ihrem eigenen Computer und werden nicht auf unseren Servern gespeichert. Wenn Sie die Plattform-KI nutzen, laufen Ihre Eingaben über unsere Server zum Modellanbieter. Auch die Protokolle der Desktop-App bleiben auf Ihrem Computer und werden nur angehängt, wenn Sie Feedback senden; sie können aktuelle KI-Antworten enthalten. Dies gilt nur für die Desktop-App. Folgende Cloud-Funktionen speichern Unterhaltungsinhalte auf unseren Servern: das Cloud-Add-in für Office/WPS (Fragen und Antworten), das Entwerfen von Skills durch KI auf der Website (ganze Unterhaltungen), der persönliche Cloud-Assistent auf Ihrem Telefon (Fragen und Antworten) und der gemeinsame Teamspeicher (was Sie dort ablegen). Die Webversion speichert Ihre Unterhaltungen und Dateien in Ihrem Browser, nicht auf unseren Servern; wenn Sie dort KI nutzen, laufen die Inhalte über unsere Server zum Modellanbieter, und wir behalten nur Abrechnungsdaten ohne den Inhalt. Die Kontolöschung entfernt nicht, was in Ihrem Browser liegt; bitte löschen Sie es selbst. Vor dem 24. Dezember 2026 wurden einige Fragen, KI-Antworten und Unterhaltungstitel aus dem Office-Add-in und aus API-Aufrufen auch in Serverprotokolle geschrieben; das endete an diesem Tag. Bereits aufgezeichnete Einträge sind noch nicht gelöscht und werden nach den Aufbewahrungsfristen für Protokolle gelöscht, ausgenommen solche, die für eine notwendige Prüfung vorübergehend aufbewahrt werden. In wenigen Fällen wird noch aufgezeichnet; dies wird nach und nach eingestellt, siehe die Berichtigungen in der Datenschutzerklärung. Bei Online-Suche, Texterkennung und ähnlichen Diensten werden die Ergebnisse nur kurz für einen erneuten Versuch nach einem Verbindungsabbruch aufbewahrt und innerhalb von Minuten automatisch gelöscht. Einzelheiten finden Sie in der Datenschutzerklärung.\n\nOb ein Anbieter Anfragen aufbewahrt und wo er sie verarbeitet, ist je nach Modell verschieden; siehe die Liste der Modelle und Empfänger. Die Nutzung von Model Studio bedeutet nicht, dass keinerlei Daten aufbewahrt werden.",
+    "list": "Liste der Modelle und Empfänger"
+  },
+  "es": {
+    "training": [
+      [
+        "No.",
+        "Nosotros no lo hacemos."
+      ],
+      [
+        "En el sitio de China continental, las solicitudes de IA de la plataforma pasan por los servidores de AI WorkDeck hacia Alibaba Cloud Model Studio (Bailian); en los sitios internacionales, la IA de la plataforma utiliza OpenRouter. Cada servicio trata las solicitudes conforme a su propia política de privacidad y a las condiciones de región de procesamiento específicas de cada modelo.",
+        "Las solicitudes a la IA de la plataforma pasan por los servidores de AI WorkDeck hacia Alibaba Cloud Model Studio (Bailian). Alibaba Cloud declara que no entrena modelos con sus datos; la política de privacidad publicada por MiniMax indica que las entradas y salidas desidentificadas pueden utilizarse para el entrenamiento. Algunos modelos pueden procesarse fuera de China continental, y le pedimos su consentimiento por separado antes de utilizarlos. Para cada modelo, consulte la lista de modelos y destinatarios."
+      ]
+    ],
+    "local": [
+      "Nada de ello se almacena en nuestros servidores.",
+      "Nada de ello se almacena en nuestros servidores, con algunas excepciones: tras iniciar sesión, se suben automáticamente los nombres y tipos de proyecto y el nombre del ordenador; al enviar comentarios se adjunta el final del registro; y cuando utiliza funciones en la nube, el contenido correspondiente pasa por nuestros servidores o se almacena en ellos, según describe la Política de privacidad."
+    ],
+    "retention": "Las conversaciones de la aplicación de escritorio se guardan en su propio ordenador y no se almacenan en nuestros servidores. Cuando utiliza la IA de la plataforma, lo que envía pasa por nuestros servidores hacia el proveedor del modelo. Los registros de la aplicación también permanecen en su ordenador y solo se adjuntan cuando envía comentarios; pueden incluir respuestas recientes de la IA. Esto se refiere únicamente a la aplicación de escritorio. Las siguientes funciones en la nube almacenan el contenido de las conversaciones en nuestros servidores: el complemento en la nube para Office/WPS (preguntas y respuestas), la redacción de skills con IA en el sitio web (conversaciones completas), el asistente personal en la nube de su teléfono (preguntas y respuestas) y la memoria compartida del equipo (lo que usted guarda en ella). La versión web guarda sus conversaciones y archivos en su navegador, no en nuestros servidores; cuando utiliza la IA en ella, el contenido pasa por nuestros servidores hacia el proveedor del modelo y solo conservamos registros de facturación sin el contenido; cerrar su cuenta no borra lo que hay en su navegador, por lo que debe borrarlo usted mismo. Antes del 24 de diciembre de 2026, algunas preguntas, respuestas de la IA y títulos de conversaciones del complemento de Office y de las llamadas a la API también se escribían en los registros del servidor; esto cesó en esa fecha. Las entradas ya registradas aún no se han eliminado y se eliminarán según los plazos de conservación de los registros, salvo las que se conserven temporalmente para una revisión necesaria. Todavía se registran unos pocos casos, que se irán suprimiendo uno a uno; consulte las correcciones en la Política de privacidad. Cuando utiliza la búsqueda en línea, el reconocimiento de texto y servicios similares, los resultados se conservan brevemente solo para reintentar tras un corte de conexión y se borran automáticamente en pocos minutos. Consulte los detalles en la Política de privacidad.\n\nQue un proveedor conserve las solicitudes, y dónde las procese, varía según el modelo; consulte la lista de modelos y destinatarios. Utilizar Model Studio no significa que no se conserve ningún dato.",
+    "list": "Lista de modelos y destinatarios"
+  },
+  "it": {
+    "training": [
+      [
+        "No.",
+        "Noi no."
+      ],
+      [
+        "Sul sito per la Cina continentale, le richieste AI della piattaforma transitano attraverso i server di AI WorkDeck verso Alibaba Cloud Model Studio (Bailian); sui siti internazionali, l’AI della piattaforma utilizza OpenRouter. Ciascun servizio tratta le richieste secondo la propria informativa sulla privacy e le condizioni sulla regione di elaborazione specifiche di ogni modello.",
+        "Le richieste all’IA della piattaforma passano dai server di AI WorkDeck ad Alibaba Cloud Model Studio (Bailian). Alibaba Cloud dichiara di non addestrare modelli con i Suoi dati; l’informativa sulla privacy pubblicata da MiniMax indica che input e output deidentificati possono essere usati per l’addestramento. Alcuni modelli possono essere elaborati fuori dalla Cina continentale e, prima di usarli, Le chiediamo un consenso separato. Per ciascun modello, consulti l’elenco dei modelli e dei destinatari."
+      ]
+    ],
+    "local": [
+      "Nulla di tutto ciò viene archiviato sui nostri server.",
+      "Nulla di tutto ciò viene archiviato sui nostri server, con alcune eccezioni: dopo l’accesso vengono caricati automaticamente i nomi e i tipi dei progetti e il nome del computer; quando invia un feedback viene allegata la parte finale del log; e quando usa funzioni cloud, i contenuti interessati transitano dai nostri server o vi sono archiviati, come descritto nell’Informativa sulla privacy."
+    ],
+    "retention": "Le conversazioni dell’app desktop restano sul Suo computer e non vengono archiviate sui nostri server. Quando usa l’IA della piattaforma, ciò che invia passa dai nostri server al fornitore del modello. Anche i log dell’app desktop restano sul Suo computer e vengono allegati solo quando invia un feedback; possono contenere risposte recenti dell’IA. Questo riguarda solo l’app desktop. Le seguenti funzioni cloud archiviano il contenuto delle conversazioni sui nostri server: il componente aggiuntivo cloud per Office/WPS (domande e risposte), la redazione di skill con l’IA sul sito web (conversazioni intere), l’assistente personale cloud sul telefono (domande e risposte) e la memoria condivisa del team (ciò che Lei vi salva). La versione web conserva conversazioni e file nel Suo browser, non sui nostri server; quando vi usa l’IA, il contenuto passa dai nostri server al fornitore del modello e noi conserviamo solo i dati di fatturazione, senza il contenuto; la chiusura dell’account non cancella ciò che si trova nel browser, che deve quindi cancellare Lei. Prima del 24 dicembre 2026, alcune domande, risposte dell’IA e titoli di conversazioni provenienti dal componente aggiuntivo Office e dalle chiamate API venivano scritti anche nei log dei server; ciò è cessato in quella data. Le voci già registrate non sono ancora state eliminate e lo saranno secondo i termini di conservazione dei log, salvo quelle conservate temporaneamente per una verifica necessaria. Pochi casi vengono ancora registrati e saranno interrotti uno alla volta; veda le correzioni nell’Informativa sulla privacy. Quando usa la ricerca online, il riconoscimento del testo e servizi simili, i risultati sono conservati per breve tempo solo per riprovare dopo un’interruzione della connessione e vengono cancellati automaticamente entro pochi minuti. Per i dettagli veda l’Informativa sulla privacy.\n\nSe un fornitore conserva le richieste, e dove le elabora, dipende dal modello; consulti l’elenco dei modelli e dei destinatari. Usare Model Studio non significa che nessun dato venga conservato.",
+    "list": "Elenco dei modelli e dei destinatari"
+  },
+  "pt": {
+    "training": [
+      [
+        "Não.",
+        "Nós, não."
+      ],
+      [
+        "No site da China continental, as solicitações de IA da plataforma passam pelos servidores do AI WorkDeck até o Alibaba Cloud Model Studio (Bailian); nos sites internacionais, a IA da plataforma usa o OpenRouter. Cada serviço trata as solicitações de acordo com a sua própria política de privacidade e com os termos de região de processamento específicos de cada modelo.",
+        "As solicitações à IA da plataforma passam pelos servidores do AI WorkDeck até o Alibaba Cloud Model Studio (Bailian). A Alibaba Cloud declara que não treina modelos com os seus dados; a política de privacidade publicada pela MiniMax informa que entradas e saídas desidentificadas podem ser usadas para treinamento. Alguns modelos podem ser processados fora da China continental, e pedimos o seu consentimento separado antes de usá-los. Para cada modelo, consulte a lista de modelos e destinatários."
+      ]
+    ],
+    "local": [
+      "Nada disso é armazenado em nossos servidores.",
+      "Nada disso é armazenado em nossos servidores, com algumas exceções: após o login, os nomes e tipos de projeto e o nome do computador são enviados automaticamente; o final do registro é anexado quando você envia um feedback; e, quando você usa recursos em nuvem, o conteúdo envolvido passa por nossos servidores ou fica armazenado neles, conforme descrito na Política de Privacidade."
+    ],
+    "retention": "As conversas do aplicativo desktop ficam no seu próprio computador e não são armazenadas em nossos servidores. Quando você usa a IA da plataforma, o que você envia passa por nossos servidores até o provedor do modelo. Os registros do aplicativo também ficam no seu computador e só são anexados quando você envia um feedback; eles podem conter respostas recentes da IA. Isso se refere apenas ao aplicativo desktop. Os seguintes recursos em nuvem armazenam o conteúdo das conversas em nossos servidores: o suplemento em nuvem para Office/WPS (perguntas e respostas), a redação de skills com IA no site (conversas inteiras), o assistente pessoal em nuvem no seu telefone (perguntas e respostas) e a memória compartilhada da equipe (o que você salva nela). A versão web mantém suas conversas e seus arquivos no navegador, não em nossos servidores; quando você usa a IA nela, o conteúdo passa por nossos servidores até o provedor do modelo e guardamos apenas registros de cobrança sem o conteúdo; encerrar a conta não apaga o que está no navegador, portanto apague você mesmo. Antes de 24 de dezembro de 2026, algumas perguntas, respostas da IA e títulos de conversas do suplemento do Office e de chamadas de API também eram gravados nos registros do servidor; isso cessou nessa data. O que já foi gravado ainda não foi excluído e será excluído conforme os prazos de retenção dos registros, exceto o que for mantido temporariamente para uma verificação necessária. Alguns poucos casos ainda são gravados e serão interrompidos um a um; veja as correções na Política de Privacidade. Quando você usa pesquisa on-line, reconhecimento de texto e serviços semelhantes, os resultados são mantidos por pouco tempo apenas para nova tentativa após uma queda de conexão e são apagados automaticamente em minutos. Veja os detalhes na Política de Privacidade.\n\nSe um provedor mantém as solicitações, e onde as processa, varia conforme o modelo; consulte a lista de modelos e destinatários. Usar o Model Studio não significa retenção zero de dados.",
+    "list": "Lista de modelos e destinatários"
+  },
+  "nl": {
+    "training": [
+      [
+        "Nee.",
+        "Wij doen dat niet."
+      ],
+      [
+        "Op de site voor het Chinese vasteland lopen AI-verzoeken van het platform via de servers van AI WorkDeck naar Alibaba Cloud Model Studio (Bailian); op de internationale sites gebruikt de platform-AI OpenRouter. Elke dienst verwerkt verzoeken volgens zijn eigen privacybeleid en de modelspecifieke voorwaarden voor de verwerkingsregio.",
+        "Verzoeken aan de platform-AI lopen via de servers van AI WorkDeck naar Alibaba Cloud Model Studio (Bailian). Alibaba Cloud verklaart dat het geen modellen traint met uw gegevens; in het gepubliceerde privacybeleid van MiniMax staat dat gede-identificeerde invoer en uitvoer voor training kunnen worden gebruikt. Sommige modellen kunnen buiten het Chinese vasteland worden verwerkt; voordat u ze gebruikt, vragen wij uw afzonderlijke toestemming. Zie voor elk model de lijst van modellen en ontvangers."
+      ]
+    ],
+    "local": [
+      "Niets hiervan wordt op onze servers opgeslagen.",
+      "Niets hiervan wordt op onze servers opgeslagen, met enkele uitzonderingen: na het inloggen worden projectnamen, projecttypen en de computernaam automatisch geüpload; bij het versturen van feedback wordt het einde van het logbestand bijgevoegd; en wanneer u cloudfuncties gebruikt, loopt de betreffende inhoud via onze servers of wordt deze daar opgeslagen, zoals beschreven in het privacybeleid."
+    ],
+    "retention": "Gesprekken in de desktopapp blijven op uw eigen computer en worden niet op onze servers opgeslagen. Wanneer u de platform-AI gebruikt, gaat wat u verstuurt via onze servers naar de modelaanbieder. Ook de logbestanden van de desktopapp blijven op uw computer en worden alleen bijgevoegd wanneer u feedback verstuurt; ze kunnen recente AI-antwoorden bevatten. Dit geldt alleen voor de desktopapp. De volgende cloudfuncties slaan de inhoud van gesprekken op onze servers op: de cloudinvoegtoepassing voor Office/WPS (vragen en antwoorden), het opstellen van skills met AI op de website (volledige gesprekken), de persoonlijke cloudassistent op uw telefoon (vragen en antwoorden) en het gedeelde teamgeheugen (wat u erin opslaat). De webversie bewaart uw gesprekken en bestanden in uw browser, niet op onze servers; wanneer u daar AI gebruikt, gaat de inhoud via onze servers naar de modelaanbieder en bewaren wij alleen factureringsgegevens zonder de inhoud. Het sluiten van uw account wist niet wat in uw browser staat; wis dat zelf. Vóór 24 december 2026 werden sommige vragen, AI-antwoorden en gesprekstitels uit de Office-invoegtoepassing en API-aanroepen ook in serverlogboeken geschreven; dat is op die datum gestopt. Al vastgelegde vermeldingen zijn nog niet verwijderd en worden verwijderd volgens de bewaartermijnen voor logboeken, behalve wat tijdelijk wordt bewaard voor een noodzakelijke controle. In enkele gevallen wordt nog vastgelegd; dat wordt stap voor stap gestopt, zie de correcties in het privacybeleid. Wanneer u online zoeken, tekstherkenning en vergelijkbare diensten gebruikt, worden de resultaten alleen kort bewaard om na een verbroken verbinding opnieuw te proberen en binnen enkele minuten automatisch gewist. Zie het privacybeleid voor details.\n\nOf een aanbieder verzoeken bewaart en waar die ze verwerkt, verschilt per model; zie de lijst van modellen en ontvangers. Het gebruik van Model Studio betekent niet dat er geen gegevens worden bewaard.",
+    "list": "Lijst van modellen en ontvangers"
+  },
+  "ru": {
+    "training": [
+      [
+        "Нет.",
+        "Мы — нет."
+      ],
+      [
+        "На сайте для материкового Китая запросы к AI платформы проходят через серверы AI WorkDeck в Alibaba Cloud Model Studio (Bailian); на международных сайтах AI платформы использует OpenRouter. Каждый сервис обрабатывает запросы в соответствии со своей политикой конфиденциальности и условиями о регионе обработки для конкретной модели.",
+        "Запросы к ИИ платформы проходят через серверы AI WorkDeck в Alibaba Cloud Model Studio (Bailian). Alibaba Cloud заявляет, что не обучает модели на ваших данных; в опубликованной политике конфиденциальности MiniMax указано, что обезличенные входные и выходные данные могут использоваться для обучения. Некоторые модели могут обрабатывать данные за пределами материкового Китая, и перед их использованием мы запрашиваем ваше отдельное согласие. Сведения о каждой модели приведены в списке моделей и получателей."
+      ]
+    ],
+    "local": [
+      "Ничто из этого не хранится на наших серверах.",
+      "Ничто из этого не хранится на наших серверах, за несколькими исключениями: после входа автоматически загружаются названия и типы проектов и имя компьютера; при отправке отзыва прилагается конец журнала; а когда вы пользуетесь облачными функциями, соответствующее содержимое проходит через наши серверы или хранится на них, как описано в политике конфиденциальности."
+    ],
+    "retention": "Диалоги настольного приложения хранятся на вашем собственном компьютере и не сохраняются на наших серверах. Когда вы используете ИИ платформы, отправленные вами данные проходят через наши серверы к поставщику модели. Журналы настольного приложения тоже остаются на вашем компьютере и прилагаются только при отправке отзыва; в них могут быть недавние ответы ИИ. Сказанное относится только к настольному приложению. Следующие облачные функции сохраняют содержание диалогов на наших серверах: облачная надстройка для Office/WPS (вопросы и ответы), составление навыков с помощью ИИ на сайте (диалоги целиком), облачный личный помощник в телефоне (вопросы и ответы) и общая память команды (то, что вы в неё сохраняете). Веб-версия хранит ваши диалоги и файлы в браузере, а не на наших серверах; когда вы используете в ней ИИ, содержимое проходит через наши серверы к поставщику модели, а мы сохраняем только платёжные записи без содержания. Закрытие учётной записи не удаляет то, что хранится в браузере, поэтому удалите это самостоятельно. До 24 декабря 2026 года некоторые вопросы, ответы ИИ и заголовки диалогов из надстройки Office и вызовов API также записывались в журналы серверов; с этой даты запись прекращена. Уже сделанные записи ещё не удалены и будут удалены в соответствии со сроками хранения журналов, кроме тех, которые временно сохраняются для необходимой проверки. В немногих случаях запись ещё ведётся и будет поочерёдно прекращена; см. исправления в политике конфиденциальности. При использовании онлайн-поиска, распознавания текста и подобных служб результаты недолго хранятся только для повторной попытки после обрыва соединения и автоматически удаляются в течение нескольких минут. Подробности см. в политике конфиденциальности.\n\nХранит ли поставщик запросы и где он их обрабатывает, зависит от модели; см. список моделей и получателей. Использование Model Studio не означает, что данные вообще не сохраняются.",
+    "list": "Список моделей и получателей"
+  },
+  "id": {
+    "training": [
+      [
+        "Tidak.",
+        "Kami tidak melakukannya."
+      ],
+      [
+        "Di situs Tiongkok daratan, permintaan AI platform melewati server AI WorkDeck menuju Alibaba Cloud Model Studio (Bailian); di situs internasional, AI platform menggunakan OpenRouter. Setiap layanan menangani permintaan berdasarkan kebijakan privasinya sendiri dan ketentuan wilayah pemrosesan yang spesifik untuk tiap model.",
+        "Permintaan ke AI platform diteruskan melalui server AI WorkDeck ke Alibaba Cloud Model Studio (Bailian). Alibaba Cloud menyatakan tidak melatih model dengan data Anda; kebijakan privasi yang diterbitkan MiniMax menyebutkan bahwa masukan dan keluaran yang telah dihilangkan identitasnya dapat digunakan untuk pelatihan. Beberapa model dapat diproses di luar Tiongkok daratan, dan kami meminta persetujuan terpisah dari Anda sebelum menggunakannya. Untuk setiap model, lihat daftar model dan penerima."
+      ]
+    ],
+    "local": [
+      "Tidak satu pun dari data ini disimpan di server kami.",
+      "Tidak satu pun dari data ini disimpan di server kami, dengan beberapa pengecualian: setelah masuk, nama dan jenis proyek serta nama komputer diunggah secara otomatis; bagian akhir log dilampirkan saat Anda mengirim masukan; dan saat Anda menggunakan fitur cloud, konten terkait melewati atau disimpan di server kami sebagaimana dijelaskan dalam Kebijakan Privasi."
+    ],
+    "retention": "Percakapan desktop disimpan di komputer Anda sendiri dan tidak disimpan di server kami. Saat Anda menggunakan AI platform, apa yang Anda kirim melewati server kami menuju penyedia model. Log desktop juga tetap berada di komputer Anda dan hanya dilampirkan saat Anda mengirim masukan; log dapat memuat jawaban AI terbaru. Penjelasan ini hanya berlaku untuk aplikasi desktop. Fitur cloud berikut menyimpan isi percakapan di server kami: add-in cloud Office/WPS (pertanyaan dan jawaban), penyusunan draf skill oleh AI di situs web (seluruh percakapan), asisten pribadi cloud di ponsel Anda (pertanyaan dan jawaban), dan memori bersama tim (apa yang Anda simpan di dalamnya). Versi web menyimpan percakapan dan file Anda di browser, bukan di server kami; saat Anda menggunakan AI di sana, konten melewati server kami menuju penyedia model dan kami hanya menyimpan catatan penagihan tanpa isinya; menutup akun tidak menghapus apa yang ada di browser, jadi harap hapus sendiri. Sebelum 24 Desember 2026, sebagian pertanyaan, jawaban AI, dan judul percakapan dari add-in Office dan panggilan API juga ditulis ke log server; hal ini dihentikan pada tanggal tersebut. Entri yang sudah tercatat belum dihapus dan akan dihapus sesuai masa penyimpanan log, kecuali yang disimpan sementara untuk pemeriksaan yang diperlukan. Beberapa kasus masih tercatat dan akan dihentikan satu per satu; lihat koreksi dalam Kebijakan Privasi. Saat Anda menggunakan pencarian daring, pengenalan teks, dan layanan serupa, hasilnya disimpan sebentar hanya untuk mencoba lagi setelah koneksi terputus dan dihapus otomatis dalam hitungan menit. Lihat rinciannya dalam Kebijakan Privasi.\n\nApakah penyedia menyimpan permintaan, dan di mana permintaan itu diproses, berbeda untuk setiap model; lihat daftar model dan penerima. Menggunakan Model Studio tidak berarti tidak ada data yang disimpan.",
+    "list": "Daftar model dan penerima"
+  },
+  "ms": {
+    "training": [
+      [
+        "Tidak.",
+        "Kami tidak berbuat demikian."
+      ],
+      [
+        "Di laman tanah besar China, permintaan AI platform melalui pelayan AI WorkDeck ke Alibaba Cloud Model Studio (Bailian); di laman antarabangsa, AI platform menggunakan OpenRouter. Setiap perkhidmatan mengendalikan permintaan di bawah dasar privasinya sendiri dan terma wilayah pemprosesan khusus bagi setiap model.",
+        "Permintaan kepada AI platform dihantar melalui pelayan AI WorkDeck ke Alibaba Cloud Model Studio (Bailian). Alibaba Cloud menyatakan bahawa ia tidak melatih model dengan data anda; dasar privasi yang diterbitkan oleh MiniMax menyebut bahawa input dan output yang telah dinyahkenal pasti boleh digunakan untuk latihan. Sesetengah model mungkin diproses di luar tanah besar China, dan kami meminta persetujuan berasingan anda sebelum menggunakannya. Untuk setiap model, lihat senarai model dan penerima."
+      ]
+    ],
+    "local": [
+      "Tiada satu pun daripadanya disimpan di pelayan kami.",
+      "Tiada satu pun daripadanya disimpan di pelayan kami, dengan beberapa pengecualian: selepas log masuk, nama dan jenis projek serta nama komputer dimuat naik secara automatik; bahagian akhir log dilampirkan apabila anda menghantar maklum balas; dan apabila anda menggunakan ciri awan, kandungan yang berkenaan melalui atau disimpan di pelayan kami seperti yang diterangkan dalam Dasar Privasi."
+    ],
+    "retention": "Perbualan desktop disimpan di komputer anda sendiri dan tidak disimpan di pelayan kami. Apabila anda menggunakan AI platform, apa yang anda hantar melalui pelayan kami kepada penyedia model. Log desktop juga kekal di komputer anda dan hanya dilampirkan apabila anda menghantar maklum balas; log itu mungkin mengandungi jawapan AI yang terkini. Penerangan ini hanya untuk aplikasi desktop. Ciri awan berikut menyimpan kandungan perbualan di pelayan kami: tambahan awan Office/WPS (soalan dan jawapan), penyediaan draf Skill oleh AI di laman web (keseluruhan perbualan), pembantu peribadi awan pada telefon anda (soalan dan jawapan) dan memori kongsi pasukan (apa yang anda simpan di dalamnya). Versi web menyimpan perbualan dan fail anda dalam pelayar, bukan di pelayan kami; apabila anda menggunakan AI di situ, kandungannya melalui pelayan kami kepada penyedia model dan kami hanya menyimpan rekod pengebilan tanpa kandungannya; penutupan akaun tidak memadamkan apa yang ada dalam pelayar, jadi sila padamkannya sendiri. Sebelum 24 Disember 2026, sebahagian soalan, jawapan AI dan tajuk perbualan daripada tambahan Office dan panggilan API turut ditulis ke dalam log pelayan; perkara ini dihentikan pada tarikh tersebut. Entri yang telah direkodkan belum dipadamkan dan akan dipadamkan mengikut tempoh penyimpanan log, kecuali yang disimpan sementara untuk semakan yang perlu. Beberapa kes masih direkodkan dan akan dihentikan satu demi satu; lihat pembetulan dalam Dasar Privasi. Apabila anda menggunakan carian dalam talian, pengecaman teks dan perkhidmatan seumpamanya, hasilnya disimpan seketika hanya untuk mencuba semula selepas sambungan terputus dan dipadamkan secara automatik dalam beberapa minit. Lihat butirannya dalam Dasar Privasi.\n\nSama ada penyedia menyimpan permintaan, dan di mana ia memprosesnya, berbeza mengikut model; lihat senarai model dan penerima. Menggunakan Model Studio tidak bermakna tiada data disimpan.",
+    "list": "Senarai model dan penerima"
+  },
+  "vi": {
+    "training": [
+      [
+        "Không.",
+        "Chúng tôi thì không."
+      ],
+      [
+        "Trên trang dành cho Trung Quốc đại lục, các yêu cầu AI của nền tảng đi qua máy chủ AI WorkDeck đến Alibaba Cloud Model Studio (Bailian); trên các trang quốc tế, AI của nền tảng sử dụng OpenRouter. Mỗi dịch vụ xử lý yêu cầu theo chính sách quyền riêng tư của mình và các điều khoản về khu vực xử lý riêng cho từng mô hình.",
+        "Yêu cầu gửi tới AI của nền tảng đi qua máy chủ của AI WorkDeck đến Alibaba Cloud Model Studio (Bailian). Alibaba Cloud tuyên bố không dùng dữ liệu của bạn để huấn luyện mô hình; chính sách quyền riêng tư do MiniMax công bố nêu rằng dữ liệu đầu vào và đầu ra đã khử định danh có thể được dùng để huấn luyện. Một số mô hình có thể được xử lý bên ngoài Trung Quốc đại lục, và chúng tôi xin sự đồng ý riêng của bạn trước khi sử dụng. Với từng mô hình, hãy xem danh sách mô hình và bên nhận."
+      ]
+    ],
+    "local": [
+      "Không phần nào trong số này được lưu trên máy chủ của chúng tôi.",
+      "Không phần nào trong số này được lưu trên máy chủ của chúng tôi, trừ một số trường hợp: sau khi đăng nhập, tên và loại dự án cùng tên máy tính được tự động tải lên; phần cuối của nhật ký được đính kèm khi bạn gửi phản hồi; và khi bạn dùng các tính năng đám mây, nội dung liên quan sẽ đi qua hoặc được lưu trên máy chủ của chúng tôi như mô tả trong Chính sách quyền riêng tư."
+    ],
+    "retention": "Hội thoại trên ứng dụng desktop được lưu trên máy tính của chính bạn và không được lưu trên máy chủ của chúng tôi. Khi bạn dùng AI của nền tảng, nội dung bạn gửi đi qua máy chủ của chúng tôi đến nhà cung cấp mô hình. Nhật ký của ứng dụng desktop cũng nằm trên máy tính của bạn và chỉ được đính kèm khi bạn gửi phản hồi; nhật ký có thể chứa các câu trả lời gần đây của AI. Phần này chỉ nói về ứng dụng desktop. Các tính năng đám mây sau đây lưu nội dung hội thoại trên máy chủ của chúng tôi: add-in đám mây cho Office/WPS (câu hỏi và câu trả lời), tính năng AI soạn thảo skill trên trang web (toàn bộ hội thoại), trợ lý cá nhân đám mây trên điện thoại (câu hỏi và câu trả lời) và bộ nhớ chung của nhóm (những gì bạn lưu vào đó). Phiên bản web giữ hội thoại và tệp của bạn trong trình duyệt, không phải trên máy chủ của chúng tôi; khi bạn dùng AI ở đó, nội dung đi qua máy chủ của chúng tôi đến nhà cung cấp mô hình và chúng tôi chỉ giữ hồ sơ tính phí không có nội dung; việc đóng tài khoản không xóa những gì có trong trình duyệt, vì vậy bạn hãy tự xóa. Trước ngày 24 tháng 12 năm 2026, một số câu hỏi, câu trả lời của AI và tiêu đề hội thoại từ add-in Office và các lệnh gọi API cũng được ghi vào nhật ký máy chủ; việc này đã dừng từ ngày đó. Những mục đã ghi chưa bị xóa và sẽ được xóa theo thời hạn lưu nhật ký, trừ các mục được giữ tạm thời để phục vụ việc kiểm tra cần thiết. Một vài trường hợp vẫn còn được ghi và sẽ lần lượt được dừng; xem phần đính chính trong Chính sách quyền riêng tư. Khi bạn dùng tìm kiếm trực tuyến, nhận dạng văn bản và các dịch vụ tương tự, kết quả chỉ được giữ trong thời gian ngắn để thử lại sau khi mất kết nối và tự động bị xóa trong vòng vài phút. Xem chi tiết trong Chính sách quyền riêng tư.\n\nViệc nhà cung cấp có lưu yêu cầu hay không và xử lý ở đâu tùy theo từng mô hình; xem danh sách mô hình và bên nhận. Dùng Model Studio không có nghĩa là hoàn toàn không lưu dữ liệu.",
+    "list": "Danh sách mô hình và bên nhận"
+  },
+  "tr": {
+    "training": [
+      [
+        "Hayır.",
+        "Biz kullanmıyoruz."
+      ],
+      [
+        "Çin anakarası sitesinde platform yapay zeka istekleri AI WorkDeck sunucuları üzerinden Alibaba Cloud Model Studio (Bailian) hizmetine iletilir; uluslararası sitelerde platform yapay zekası OpenRouter kullanır. Her hizmet, istekleri kendi gizlilik politikasına ve modele özgü işleme bölgesi koşullarına göre işler.",
+        "Platform yapay zekâsına gönderilen istekler AI WorkDeck sunucularından geçerek Alibaba Cloud Model Studio’ya (Bailian) iletilir. Alibaba Cloud, verilerinizle model eğitmediğini belirtir; MiniMax’in yayımladığı gizlilik politikasında, kimliksizleştirilmiş girdi ve çıktıların eğitim için kullanılabileceği yazar. Bazı modeller Çin ana karası dışında işlenebilir; bunları kullanmadan önce sizden ayrıca onay isteriz. Her model için modeller ve alıcılar listesine bakın."
+      ]
+    ],
+    "local": [
+      "Bunların hiçbiri sunucularımızda saklanmaz.",
+      "Bunların hiçbiri sunucularımızda saklanmaz; ancak birkaç istisna vardır: oturum açtıktan sonra proje adları ve türleri ile bilgisayar adı otomatik olarak yüklenir; geri bildirim gönderdiğinizde günlüğün son bölümü eklenir; bulut özelliklerini kullandığınızda ise ilgili içerik, Gizlilik Politikası’nda açıklandığı şekilde sunucularımızdan geçer veya orada saklanır."
+    ],
+    "retention": "Masaüstü konuşmaları kendi bilgisayarınızda tutulur ve sunucularımızda saklanmaz. Platform yapay zekâsını kullandığınızda gönderdikleriniz sunucularımızdan geçerek model sağlayıcısına iletilir. Masaüstü günlükleri de bilgisayarınızda kalır ve yalnızca geri bildirim gönderdiğinizde eklenir; yakın tarihli yapay zekâ yanıtlarını içerebilir. Bu açıklama yalnızca masaüstü uygulaması içindir. Aşağıdaki bulut özellikleri konuşma içeriğini sunucularımızda saklar: Office/WPS bulut eklentisi (sorular ve yanıtlar), web sitesinde yapay zekâ ile beceri taslağı hazırlama (konuşmaların tamamı), telefonunuzdaki bulut kişisel asistan (sorular ve yanıtlar) ve ekibin paylaşılan belleği (oraya kaydettikleriniz). Web sürümü konuşmalarınızı ve dosyalarınızı sunucularımızda değil, tarayıcınızda tutar; orada yapay zekâ kullandığınızda içerik sunucularımızdan geçerek model sağlayıcısına iletilir ve biz yalnızca içeriği barındırmayan faturalama kayıtlarını saklarız; hesabınızı kapatmak tarayıcınızdakileri silmez, lütfen bunları kendiniz silin. 24 Aralık 2026’dan önce, Office eklentisinden ve API çağrılarından gelen bazı sorular, yapay zekâ yanıtları ve konuşma başlıkları sunucu günlüklerine de yazılıyordu; bu uygulama o tarihte durduruldu. Daha önce kaydedilenler henüz silinmedi; gerekli bir inceleme için geçici olarak tutulanlar dışında günlük saklama sürelerine göre silinecektir. Birkaç durumda kayıt hâlâ yapılmaktadır ve bunlar sırayla durdurulacaktır; Gizlilik Politikası’ndaki düzeltmelere bakın. Çevrimiçi arama, metin tanıma ve benzeri hizmetleri kullandığınızda sonuçlar yalnızca bağlantı koptuktan sonra yeniden denemek için kısa süre tutulur ve birkaç dakika içinde otomatik olarak silinir. Ayrıntılar için Gizlilik Politikası’na bakın.\n\nBir sağlayıcının istekleri saklayıp saklamadığı ve nerede işlediği modele göre değişir; modeller ve alıcılar listesine bakın. Model Studio’yu kullanmak hiç veri saklanmadığı anlamına gelmez.",
+    "list": "Modeller ve alıcılar listesi"
+  },
+  "el": {
+    "training": [
+      [
+        "Όχι.",
+        "Εμείς όχι."
+      ],
+      [
+        "Στον ιστότοπο για την ηπειρωτική Κίνα, τα αιτήματα AI της πλατφόρμας διέρχονται από τους διακομιστές του AI WorkDeck προς το Alibaba Cloud Model Studio (Bailian)· στους διεθνείς ιστότοπους, η AI της πλατφόρμας χρησιμοποιεί το OpenRouter. Κάθε υπηρεσία επεξεργάζεται τα αιτήματα σύμφωνα με τη δική της πολιτική απορρήτου και τους όρους περιοχής επεξεργασίας που ισχύουν για κάθε μοντέλο.",
+        "Τα αιτήματα προς την AI της πλατφόρμας περνούν από τους διακομιστές της AI WorkDeck προς το Alibaba Cloud Model Studio (Bailian). Η Alibaba Cloud δηλώνει ότι δεν εκπαιδεύει μοντέλα με τα δεδομένα σας· η δημοσιευμένη πολιτική απορρήτου της MiniMax αναφέρει ότι είσοδοι και έξοδοι από τις οποίες έχουν αφαιρεθεί τα στοιχεία ταυτοποίησης μπορεί να χρησιμοποιηθούν για εκπαίδευση. Ορισμένα μοντέλα μπορεί να υποβάλλονται σε επεξεργασία εκτός ηπειρωτικής Κίνας, και ζητούμε τη χωριστή συγκατάθεσή σας πριν τα χρησιμοποιήσετε. Για κάθε μοντέλο, δείτε τη λίστα μοντέλων και αποδεκτών."
+      ]
+    ],
+    "local": [
+      "Τίποτα από αυτά δεν αποθηκεύεται στους διακομιστές μας.",
+      "Τίποτα από αυτά δεν αποθηκεύεται στους διακομιστές μας, με ορισμένες εξαιρέσεις: μετά τη σύνδεση, τα ονόματα και οι τύποι των έργων και το όνομα του υπολογιστή μεταφορτώνονται αυτόματα· όταν στέλνετε σχόλια, επισυνάπτεται το τέλος του αρχείου καταγραφής· και όταν χρησιμοποιείτε λειτουργίες cloud, το σχετικό περιεχόμενο περνά από τους διακομιστές μας ή αποθηκεύεται σε αυτούς, όπως περιγράφεται στην Πολιτική Απορρήτου."
+    ],
+    "retention": "Οι συνομιλίες της εφαρμογής επιφάνειας εργασίας διατηρούνται στον δικό σας υπολογιστή και δεν αποθηκεύονται στους διακομιστές μας. Όταν χρησιμοποιείτε την AI της πλατφόρμας, ό,τι στέλνετε περνά από τους διακομιστές μας προς τον πάροχο του μοντέλου. Και τα αρχεία καταγραφής της εφαρμογής παραμένουν στον υπολογιστή σας και επισυνάπτονται μόνο όταν στέλνετε σχόλια· μπορεί να περιέχουν πρόσφατες απαντήσεις της AI. Αυτά αφορούν μόνο την εφαρμογή επιφάνειας εργασίας. Οι ακόλουθες λειτουργίες cloud αποθηκεύουν το περιεχόμενο των συνομιλιών στους διακομιστές μας: το πρόσθετο cloud για Office/WPS (ερωτήσεις και απαντήσεις), η σύνταξη skill με AI στον ιστότοπο (ολόκληρες συνομιλίες), ο προσωπικός βοηθός cloud στο τηλέφωνό σας (ερωτήσεις και απαντήσεις) και η κοινόχρηστη μνήμη της ομάδας (ό,τι αποθηκεύετε εκεί). Η διαδικτυακή έκδοση διατηρεί τις συνομιλίες και τα αρχεία σας στο πρόγραμμα περιήγησης και όχι στους διακομιστές μας· όταν χρησιμοποιείτε εκεί την AI, το περιεχόμενο περνά από τους διακομιστές μας προς τον πάροχο του μοντέλου και εμείς κρατάμε μόνο εγγραφές χρέωσης χωρίς το περιεχόμενο· το κλείσιμο του λογαριασμού δεν διαγράφει όσα βρίσκονται στο πρόγραμμα περιήγησης, γι’ αυτό διαγράψτε τα εσείς. Πριν από τις 24 Δεκεμβρίου 2026, ορισμένες ερωτήσεις, απαντήσεις της AI και τίτλοι συνομιλιών από το πρόσθετο του Office και από κλήσεις API γράφονταν και στα αρχεία καταγραφής των διακομιστών· αυτό σταμάτησε εκείνη την ημερομηνία. Οι ήδη καταγεγραμμένες εγγραφές δεν έχουν διαγραφεί ακόμη και θα διαγραφούν σύμφωνα με τις περιόδους διατήρησης των αρχείων καταγραφής, εκτός από όσες διατηρούνται προσωρινά για αναγκαίο έλεγχο. Λίγες περιπτώσεις εξακολουθούν να καταγράφονται και θα σταματήσουν η μία μετά την άλλη· δείτε τις διορθώσεις στην Πολιτική Απορρήτου. Όταν χρησιμοποιείτε διαδικτυακή αναζήτηση, αναγνώριση κειμένου και παρόμοιες υπηρεσίες, τα αποτελέσματα διατηρούνται για λίγο, μόνο για νέα προσπάθεια μετά από διακοπή της σύνδεσης, και διαγράφονται αυτόματα μέσα σε λίγα λεπτά. Για λεπτομέρειες, δείτε την Πολιτική Απορρήτου.\n\nΤο αν ένας πάροχος διατηρεί τα αιτήματα, και πού τα επεξεργάζεται, διαφέρει ανά μοντέλο· δείτε τη λίστα μοντέλων και αποδεκτών. Η χρήση του Model Studio δεν σημαίνει ότι δεν διατηρούνται καθόλου δεδομένα.",
+    "list": "Λίστα μοντέλων και αποδεκτών"
+  },
+  "ar": {
+    "training": [
+      [
+        "لا.",
+        "نحن لا نفعل ذلك."
+      ],
+      [
+        "في موقع البر الرئيسي الصيني، تمر طلبات الذكاء الاصطناعي الخاصة بالمنصة عبر خوادم AI WorkDeck إلى Alibaba Cloud Model Studio (Bailian)؛ وفي المواقع الدولية، يستخدم الذكاء الاصطناعي الخاص بالمنصة OpenRouter. وتعالج كل خدمة الطلبات وفقًا لسياسة الخصوصية الخاصة بها وشروط منطقة المعالجة الخاصة بكل نموذج.",
+        "تمر الطلبات الموجهة إلى الذكاء الاصطناعي للمنصة عبر خوادم AI WorkDeck إلى Alibaba Cloud Model Studio (Bailian). وتصرّح Alibaba Cloud بأنها لا تدرّب النماذج على بياناتك؛ أما سياسة الخصوصية التي نشرتها MiniMax فتذكر أن المدخلات والمخرجات بعد إزالة ما يحدد الهوية قد تُستخدم في التدريب. وقد تجري معالجة بعض النماذج خارج بر الصين الرئيسي، ونطلب منك موافقة منفصلة قبل استخدامها. ولمعرفة تفاصيل كل نموذج، انظر قائمة النماذج والجهات المستلمة."
+      ]
+    ],
+    "local": [
+      "ولا يُخزَّن شيء من ذلك على خوادمنا.",
+      "ولا يُخزَّن شيء من ذلك على خوادمنا، باستثناء حالات قليلة: بعد تسجيل الدخول تُرفع تلقائيًا أسماء المشاريع وأنواعها واسم الحاسوب؛ ويُرفق الجزء الأخير من السجل عند إرسال الملاحظات؛ وعند استخدام الميزات السحابية يمر المحتوى المعني عبر خوادمنا أو يُخزَّن عليها كما هو موضح في سياسة الخصوصية."
+    ],
+    "retention": "تُحفظ محادثات تطبيق سطح المكتب على حاسوبك الخاص ولا تُخزَّن على خوادمنا. وعند استخدام الذكاء الاصطناعي للمنصة، يمر ما ترسله عبر خوادمنا إلى مزود النموذج. وتبقى سجلات تطبيق سطح المكتب أيضًا على حاسوبك، ولا تُرفق إلا عند إرسال الملاحظات؛ وقد تتضمن إجابات حديثة من الذكاء الاصطناعي. وينطبق هذا على تطبيق سطح المكتب فقط. أما الميزات السحابية التالية فتخزن محتوى المحادثات على خوادمنا: الوظيفة الإضافية السحابية لـ Office/WPS (الأسئلة والإجابات)، وصياغة المهارات بالذكاء الاصطناعي على الموقع (المحادثات كاملة)، والمساعد الشخصي السحابي على هاتفك (الأسئلة والإجابات)، والذاكرة المشتركة للفريق (ما تحفظه فيها). وتحتفظ نسخة الويب بمحادثاتك وملفاتك في متصفحك، لا على خوادمنا؛ وعند استخدام الذكاء الاصطناعي فيها يمر المحتوى عبر خوادمنا إلى مزود النموذج، ولا نحتفظ إلا بسجلات الفوترة دون المحتوى؛ ولا يؤدي إغلاق حسابك إلى مسح ما في متصفحك، لذا يُرجى مسحه بنفسك. وقبل 24 ديسمبر 2026 كانت بعض الأسئلة وإجابات الذكاء الاصطناعي وعناوين المحادثات الواردة من الوظيفة الإضافية لـ Office ومن استدعاءات واجهة API تُكتب أيضًا في سجلات الخوادم؛ وقد توقف ذلك في ذلك التاريخ. ولم تُحذف بعد الإدخالات المسجلة سابقًا، وستُحذف وفق مدد الاحتفاظ بالسجلات، باستثناء ما يُحتفظ به مؤقتًا لمراجعة ضرورية. ولا تزال حالات قليلة تُسجَّل، وسيجري إيقافها تباعًا؛ انظر التصحيحات في سياسة الخصوصية. وعند استخدام البحث عبر الإنترنت والتعرف على النصوص والخدمات المشابهة، تُحفظ النتائج لفترة وجيزة فقط لإعادة المحاولة بعد انقطاع الاتصال، وتُمسح تلقائيًا خلال دقائق. وللتفاصيل، انظر سياسة الخصوصية.\n\nيختلف احتفاظ المزود بالطلبات ومكان معالجتها باختلاف النموذج؛ انظر قائمة النماذج والجهات المستلمة. واستخدام Model Studio لا يعني عدم الاحتفاظ بأي بيانات.",
+    "list": "قائمة النماذج والجهات المستلمة"
+  },
+  "hi": {
+    "training": [
+      [
+        "नहीं।",
+        "हम ऐसा नहीं करते।"
+      ],
+      [
+        "मुख्यभूमि चीन की साइट पर, प्लेटफ़ॉर्म AI अनुरोध AI WorkDeck सर्वरों से होकर Alibaba Cloud Model Studio (Bailian) तक जाते हैं; अंतरराष्ट्रीय साइटों पर प्लेटफ़ॉर्म AI, OpenRouter का उपयोग करता है। प्रत्येक सेवा अनुरोधों को अपनी गोपनीयता नीति और मॉडल-विशिष्ट प्रसंस्करण-क्षेत्र शर्तों के अनुसार संभालती है।",
+        "प्लेटफ़ॉर्म AI के अनुरोध AI WorkDeck के सर्वरों से होकर Alibaba Cloud Model Studio (Bailian) तक जाते हैं। Alibaba Cloud का कहना है कि वह आपके डेटा पर मॉडल प्रशिक्षित नहीं करता; MiniMax की प्रकाशित गोपनीयता नीति में लिखा है कि पहचान हटाए गए इनपुट और आउटपुट का उपयोग प्रशिक्षण के लिए हो सकता है। कुछ मॉडल चीन की मुख्य भूमि के बाहर संसाधित हो सकते हैं, और उनका उपयोग करने से पहले हम आपसे अलग सहमति लेते हैं। हर मॉडल के बारे में मॉडल और प्राप्तकर्ताओं की सूची देखें।"
+      ]
+    ],
+    "local": [
+      "इनमें से कुछ भी हमारे सर्वर पर संग्रहीत नहीं होता।",
+      "इनमें से कुछ भी हमारे सर्वर पर संग्रहीत नहीं होता, लेकिन कुछ अपवाद हैं: साइन इन करने के बाद प्रोजेक्ट के नाम और प्रकार तथा कंप्यूटर का नाम अपने आप अपलोड होते हैं; प्रतिक्रिया भेजने पर लॉग का अंतिम भाग संलग्न होता है; और क्लाउड सुविधाओं का उपयोग करने पर संबंधित सामग्री, गोपनीयता नीति में बताए अनुसार, हमारे सर्वर से होकर जाती है या वहाँ संग्रहीत होती है।"
+    ],
+    "retention": "डेस्कटॉप की बातचीत आपके अपने कंप्यूटर पर रहती है और हमारे सर्वर पर संग्रहीत नहीं होती। जब आप प्लेटफ़ॉर्म AI का उपयोग करते हैं, तो आपकी भेजी सामग्री हमारे सर्वर से होकर मॉडल प्रदाता तक जाती है। डेस्कटॉप के लॉग भी आपके कंप्यूटर पर ही रहते हैं और केवल प्रतिक्रिया भेजने पर संलग्न होते हैं; उनमें AI के हाल के उत्तर हो सकते हैं। यह विवरण केवल डेस्कटॉप ऐप के लिए है। ये क्लाउड सुविधाएँ बातचीत की सामग्री हमारे सर्वर पर संग्रहीत करती हैं: Office/WPS का क्लाउड ऐड-इन (प्रश्न और उत्तर), वेबसाइट पर AI से Skill का ड्राफ्ट बनवाना (पूरी बातचीत), आपके फ़ोन पर क्लाउड निजी सहायक (प्रश्न और उत्तर) और टीम की साझा मेमोरी (जो आप उसमें सहेजते हैं)। वेब संस्करण आपकी बातचीत और फ़ाइलें आपके ब्राउज़र में रखता है, हमारे सर्वर पर नहीं; वहाँ AI का उपयोग करने पर सामग्री हमारे सर्वर से होकर मॉडल प्रदाता तक जाती है और हम केवल सामग्री-रहित बिलिंग रिकॉर्ड रखते हैं; खाता बंद करने से ब्राउज़र में मौजूद सामग्री नहीं हटती, इसलिए कृपया उसे स्वयं हटाएँ। 24 दिसंबर 2026 से पहले Office ऐड-इन और API कॉल के कुछ प्रश्न, AI के उत्तर और बातचीत के शीर्षक सर्वर लॉग में भी लिखे जाते थे; यह उस तारीख से बंद हो गया है। पहले से दर्ज प्रविष्टियाँ अभी हटाई नहीं गई हैं और लॉग रखने की अवधि के अनुसार हटाई जाएँगी, सिवाय उनके जिन्हें आवश्यक जाँच के लिए अस्थायी रूप से रखा गया है। कुछ मामलों में अभी भी दर्ज होता है, जिन्हें एक-एक करके बंद किया जाएगा; गोपनीयता नीति में सुधार देखें। ऑनलाइन खोज, टेक्स्ट पहचान और ऐसी अन्य सेवाओं का उपयोग करने पर परिणाम केवल कनेक्शन टूटने के बाद दोबारा प्रयास के लिए थोड़ी देर रखे जाते हैं और कुछ मिनटों में अपने आप हटा दिए जाते हैं। विवरण के लिए गोपनीयता नीति देखें।\n\nप्रदाता अनुरोध रखता है या नहीं, और उन्हें कहाँ संसाधित करता है, यह हर मॉडल में अलग है; मॉडल और प्राप्तकर्ताओं की सूची देखें। Model Studio का उपयोग करने का अर्थ यह नहीं है कि कोई डेटा नहीं रखा जाता।",
+    "list": "मॉडल और प्राप्तकर्ताओं की सूची"
+  },
+  "th": {
+    "training": [
+      [
+        "ไม่ AI WorkDeck",
+        "เราไม่นำไปฝึกโมเดล AI WorkDeck"
+      ],
+      [
+        "บนเว็บไซต์สำหรับจีนแผ่นดินใหญ่ คำขอ AI ของแพลตฟอร์มจะผ่านเซิร์ฟเวอร์ของ AI WorkDeck ไปยัง Alibaba Cloud Model Studio (Bailian) ส่วนบนเว็บไซต์สากล AI ของแพลตฟอร์มใช้ OpenRouter แต่ละบริการจัดการคำขอตามนโยบายความเป็นส่วนตัวของตนและเงื่อนไขภูมิภาคการประมวลผลเฉพาะของแต่ละโมเดล",
+        "คำขอที่ส่งถึง AI ของแพลตฟอร์มจะผ่านเซิร์ฟเวอร์ของ AI WorkDeck ไปยัง Alibaba Cloud Model Studio (Bailian) โดย Alibaba Cloud ระบุว่าไม่ใช้ข้อมูลของคุณฝึกโมเดล ส่วนนโยบายความเป็นส่วนตัวที่ MiniMax เผยแพร่ระบุว่าข้อมูลนำเข้าและผลลัพธ์ที่ลบข้อมูลระบุตัวตนแล้วอาจถูกใช้ในการฝึก บางโมเดลอาจถูกประมวลผลนอกจีนแผ่นดินใหญ่ และเราจะขอความยินยอมแยกต่างหากจากคุณก่อนใช้งาน ดูรายละเอียดของแต่ละโมเดลได้ที่รายการโมเดลและผู้รับข้อมูล"
+      ]
+    ],
+    "local": [
+      "ข้อมูลเหล่านี้ไม่มีส่วนใดจัดเก็บบนเซิร์ฟเวอร์ของเรา",
+      "ข้อมูลเหล่านี้ไม่มีส่วนใดจัดเก็บบนเซิร์ฟเวอร์ของเรา ยกเว้นบางกรณี ได้แก่ หลังลงชื่อเข้าใช้ ชื่อและประเภทของโปรเจกต์รวมถึงชื่อคอมพิวเตอร์จะถูกอัปโหลดโดยอัตโนมัติ เมื่อคุณส่งความคิดเห็น ส่วนท้ายของบันทึกการทำงานจะถูกแนบไปด้วย และเมื่อคุณใช้ฟีเจอร์คลาวด์ เนื้อหาที่เกี่ยวข้องจะผ่านหรือจัดเก็บบนเซิร์ฟเวอร์ของเราตามที่อธิบายไว้ในนโยบายความเป็นส่วนตัว"
+    ],
+    "retention": "บทสนทนาบนเดสก์ท็อปเก็บไว้ในคอมพิวเตอร์ของคุณเองและไม่จัดเก็บบนเซิร์ฟเวอร์ของเรา เมื่อคุณใช้ AI ของแพลตฟอร์ม สิ่งที่คุณส่งจะผ่านเซิร์ฟเวอร์ของเราไปยังผู้ให้บริการโมเดล บันทึกการทำงานของเดสก์ท็อปก็อยู่ในคอมพิวเตอร์ของคุณเช่นกัน และจะถูกแนบเฉพาะเมื่อคุณส่งความคิดเห็น โดยอาจมีคำตอบล่าสุดของ AI อยู่ด้วย ข้อความนี้กล่าวถึงแอปเดสก์ท็อปเท่านั้น ฟีเจอร์คลาวด์ต่อไปนี้จัดเก็บเนื้อหาบทสนทนาบนเซิร์ฟเวอร์ของเรา ได้แก่ ส่วนเสริม Office/WPS บนคลาวด์ (คำถามและคำตอบ) การให้ AI ร่างสกิลบนเว็บไซต์ (บทสนทนาทั้งหมด) ผู้ช่วยส่วนตัวบนคลาวด์ในโทรศัพท์ของคุณ (คำถามและคำตอบ) และหน่วยความจำที่ใช้ร่วมกันของทีม (สิ่งที่คุณบันทึกไว้) เวอร์ชันเว็บเก็บบทสนทนาและไฟล์ไว้ในเบราว์เซอร์ของคุณ ไม่ใช่บนเซิร์ฟเวอร์ของเรา เมื่อคุณใช้ AI ที่นั่น เนื้อหาจะผ่านเซิร์ฟเวอร์ของเราไปยังผู้ให้บริการโมเดล และเราเก็บเฉพาะบันทึกการเรียกเก็บเงินที่ไม่มีเนื้อหา การปิดบัญชีไม่ได้ล้างสิ่งที่อยู่ในเบราว์เซอร์ของคุณ โปรดล้างด้วยตนเอง ก่อนวันที่ 24 ธันวาคม 2026 คำถาม คำตอบของ AI และชื่อบทสนทนาบางส่วนจากส่วนเสริม Office และการเรียก API เคยถูกเขียนลงในบันทึกของเซิร์ฟเวอร์ด้วย ซึ่งหยุดไปแล้วในวันดังกล่าว รายการที่บันทึกไว้แล้วยังไม่ถูกลบ และจะถูกลบตามระยะเวลาเก็บรักษาบันทึก ยกเว้นรายการที่เก็บไว้ชั่วคราวเพื่อการตรวจสอบที่จำเป็น ยังมีบางกรณีที่ถูกบันทึกอยู่และจะทยอยหยุดทีละกรณี ดูการแก้ไขในนโยบายความเป็นส่วนตัว เมื่อคุณใช้การค้นหาออนไลน์ การรู้จำข้อความ และบริการที่คล้ายกัน ผลลัพธ์จะถูกเก็บไว้ช่วงสั้น ๆ เพื่อลองใหม่หลังการเชื่อมต่อหลุดเท่านั้น และจะถูกล้างโดยอัตโนมัติภายในไม่กี่นาที ดูรายละเอียดในนโยบายความเป็นส่วนตัว\n\nผู้ให้บริการจะเก็บคำขอไว้หรือไม่และประมวลผลที่ใดนั้นแตกต่างกันไปตามโมเดล ดูรายการโมเดลและผู้รับข้อมูล การใช้ Model Studio ไม่ได้หมายความว่าไม่มีการเก็บข้อมูลเลย",
+    "list": "รายการโมเดลและผู้รับข้อมูล"
+  }
+}
