@@ -6,6 +6,7 @@ import type { JWSTransactionDecodedPayload, JWSRenewalInfoDecodedPayload } from 
 import { getDb, withTransaction } from './db';
 import { appstoreEnv, appstoreAdapter } from './payments/appstore-adapter';
 import { siteConfig } from './site-config';
+import { closeReview, openReview } from './closed-account-review';
 import { currentTerms, soldHere, type OrderTerms } from './order-terms';
 
 const LEGACY_PRODUCT = 'pro.monthly.cny.149';
@@ -94,8 +95,10 @@ export function applyAppstoreSubscription(tx: JWSTransactionDecodedPayload, expe
   return withTransaction(d => {
     const account = d.prepare('SELECT userId FROM appstore_subscription_account WHERE appAccountToken=?')
       .get(tx.appAccountToken!.toLowerCase()) as { userId: string } | undefined;
-    if (!account || account.userId.startsWith('deleted:') || (expectedUserId && account.userId !== expectedUserId)) reject('account_mismatch');
+    if (!account || (expectedUserId && account.userId !== expectedUserId)) reject('account_mismatch');
     const userId = account!.userId;
+    // 注销之后的续订、退款照常记账，但不再发额度、权益只减不增；新的扣款转人工
+    const isClosed = userId.startsWith('deleted:');
     const found = subscriptionTerms(d, tx.productId, original, tx.appAccountToken);
     if (!found) reject('invalid_product');
     if (!soldHere(found!)) reject('sold_elsewhere');
@@ -117,6 +120,13 @@ export function applyAppstoreSubscription(tx: JWSTransactionDecodedPayload, expe
         VALUES (?,?,?,?,?,?,?) ON CONFLICT(transactionId) DO UPDATE SET endsAt=excluded.endsAt,
         revokedAt=excluded.revokedAt,signedAt=MAX(signedAt,excluded.signedAt)`)
         .run(transactionId, original, userId, startsAt, endsAt, revoked, tx.signedDate);
+      if (isClosed) {
+        // 看这笔钱现在算不算数，不看通知是第几次来：退款又被撤销，钱还是收了
+        const ref = `apple:${transactionId}`;
+        if (revoked) closeReview(d, ref, '苹果已退款');
+        else if (!seen || seen.revokedAt) openReview(d, ref, 'payment', { channel: 'appstore-subscription', transactionId: transactionId!, originalTransactionId: original!, startsAt, endsAt });
+        d.prepare('UPDATE subscription_period SET endsAt=MIN(endsAt,?) WHERE outTradeNo=?').run(effectiveEnd, `appstore:${transactionId}`);
+      } else
       // Same shared allowance ledger; Apple supplies the calendar-month boundaries. No wallet grant.
       d.prepare(`INSERT INTO subscription_period(userId,outTradeNo,cycle,startsAt,endsAt,monthlyCents,weeklyCents)
         VALUES (?,?,0,?,?,?,?) ON CONFLICT(outTradeNo,cycle) DO UPDATE SET endsAt=excluded.endsAt`)
@@ -126,6 +136,10 @@ export function applyAppstoreSubscription(tx: JWSTransactionDecodedPayload, expe
       d.prepare(`UPDATE appstore_subscription SET autoRenewEnabled=?,renewalSignedAt=?
         WHERE originalTransactionId=? AND renewalSignedAt < ?`)
         .run(renewal.autoRenewStatus, renewal.signedDate, original, renewal.signedDate);
+    }
+    if (isClosed) {
+      if (revokedAt) d.prepare('UPDATE entitlements SET expiresAt=MIN(expiresAt,?) WHERE userId=? AND feature=?').run(revokedAt, userId, APPSTORE_PRO_FEATURE);
+      return { userId, duplicate: !!seen };
     }
     const expiry = d.prepare(`SELECT MAX(CASE WHEN revokedAt IS NOT NULL AND revokedAt < endsAt THEN revokedAt ELSE endsAt END) AS end
       FROM appstore_subscription_transaction WHERE userId=?`).get(userId) as { end: string };

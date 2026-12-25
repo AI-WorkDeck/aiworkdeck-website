@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { toZhHant } from '@/lib/zh-hant';
 import { listSkills } from '@/lib/skills-store';
 import { skillAuthor } from '@/lib/skill-author';
+import { authorHandle } from '@/lib/users';
 import { skillEnCopy, curatorEnName } from '@/lib/skill-en';
 import { siteConfig } from '@/lib/site-config';
 
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
       description: hant ? toZhHant(skill.description) : inPlaceEn ? inPlaceEn.description : skill.description,
       icon: skill.icon,
       version: skill.version,
-      author: author?.username || 'unknown',
+      author: author ? authorHandle(author) : 'unknown',
       authorDisplayName: (lang === 'en' && authorDisplayNameEn) || author?.displayName || 'Unknown',
       triggers: inPlaceEn ? inPlaceEn.triggers : skill.triggers,
       allowedTools: skill.allowedTools,
