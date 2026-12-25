@@ -396,6 +396,8 @@ export class AgentEditor{
   this.identity(run);
   if(run.unknown)throw fail('UNKNOWN_NATIVE_OUTCOME');
   clearTimeout(this.session.timer);
+  // Undo right after a resize: settle an engine-only notice first (same content keeps the lease, a real change saves and refuses).
+  if(!this.session.signalled){await this.session.flush();this.identity(run)}
   if(this.session.file.version!==run.version||await this.session.readRevision()!==run.revision)throw fail('CHECKPOINT_CONFLICT');
   this.identity(run);
   const s=this.session,file=s.file;

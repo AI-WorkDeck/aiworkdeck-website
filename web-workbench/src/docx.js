@@ -15,12 +15,22 @@ export async function validateDocx(bytes){
  catch{throw Error('INVALID_DOCX')}
 }
 export function downloadFile(name,bytes){const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
-// Two DOCX files with the same parts, apart from the save time in docProps/core.xml (dev-board#2794).
+// Fields that change on every export although nobody edited anything (dev-board#2794). Only these are ignored;
+// every other part and property, e.g. title, subject or author, counts as a change.
+const VOLATILE={
+ 'docProps/core.xml':[/<dcterms:modified\b[^>]*>[^<]*<\/dcterms:modified>/g,/<cp:revision\b[^>]*>[^<]*<\/cp:revision>/g,/<cp:lastModifiedBy\b[^>]*>[^<]*<\/cp:lastModifiedBy>/g],
+ 'docProps/app.xml':[/<TotalTime\b[^>]*>[^<]*<\/TotalTime>/g]
+};
+const stable=(name,text)=>(VOLATILE[name]||[]).reduce((t,re)=>t.replace(re,''),text);
+// Two DOCX files with the same content apart from those fields.
 export async function sameDocxContent(a,b){
  if(!a||!b)return false;
  let x,y;try{[x,y]=await Promise.all([JSZip.loadAsync(a),JSZip.loadAsync(b)])}catch{return false} // unreadable: treat as changed
- const names=zip=>Object.keys(zip.files).filter(n=>!zip.files[n].dir&&n!=='docProps/core.xml').sort();
+ const names=zip=>Object.keys(zip.files).filter(n=>!zip.files[n].dir).sort();
  const nx=names(x),ny=names(y);if(nx.join('\n')!==ny.join('\n'))return false;
- for(const n of nx){const [u,v]=await Promise.all([x.file(n).async('uint8array'),y.file(n).async('uint8array')]);if(u.length!==v.length||u.some((c,i)=>c!==v[i]))return false}
+ for(const n of nx){
+  if(VOLATILE[n]){const [u,v]=await Promise.all([x.file(n).async('string'),y.file(n).async('string')]);if(stable(n,u)!==stable(n,v))return false;continue}
+  const [u,v]=await Promise.all([x.file(n).async('uint8array'),y.file(n).async('uint8array')]);if(u.length!==v.length||u.some((c,i)=>c!==v[i]))return false;
+ }
  return true;
 }

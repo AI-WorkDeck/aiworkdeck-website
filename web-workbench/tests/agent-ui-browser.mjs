@@ -26,7 +26,7 @@ try{
  evidence.ownedBrowserPid=browser.process().pid;
  page=await browser.newPage();await page.setViewport({width:1440,height:1000});
  page.on('pageerror',e=>evidence.errors.push(e.message));
- // Leaving right after a resize must not ask "leave this page?": nothing was edited. Accept so the run reports it instead of hanging.
+ // No step leaves the page with unsaved changes; a prompt would mean one did. Accept so the run reports it instead of hanging.
  page.on('dialog',d=>{evidence.errors.push('unexpected '+d.type()+' dialog');d.accept().catch(()=>{})});
  await page.setRequestInterception(true);
  page.on('request',request=>{
@@ -62,9 +62,11 @@ try{
  await page.screenshot({path:path.join(out,'agent-complete-desktop.png'),fullPage:true});
 
  const usage=await page.$$eval('.agent-billing summary',nodes=>nodes.at(-1)?.textContent||'');assert.match(usage,/TEST 0\.03/);assert.doesNotMatch(usage,/待核对/);pass('per-generation settled fees aggregate from the fixture receipts');
- // Resizing the window makes the engine report a change without one; it must neither re-save nor block the undo.
- await page.setViewport({width:1200,height:900});await new Promise(r=>setTimeout(r,2500));await page.setViewport({width:1440,height:1000});await waitSettled();
+ // Resizing the window makes the engine report a change without one; it must neither re-save nor block the undo,
+ // also when undo is clicked right after a resize, before the autosave check has run.
+ await page.setViewport({width:1200,height:900});await waitSettled();
  assert.equal((await inspectDocx()).file.version,doc.file.version,'a window resize does not save a new version');
+ await page.setViewport({width:1440,height:1000});await page.waitForFunction(()=>document.querySelector('#save-button')?.dataset.status==='dirty',{timeout:5000});
  await page.click('[data-restore-agent]');await page.waitForSelector('dialog[open]');await page.click('dialog button[value="ok"]');
  await page.waitForFunction(()=>[...document.querySelectorAll('.agent-record')].at(-1)?.textContent.includes('已恢复本轮开始前的文档'),{timeout:30000});
  actual=await text();assert.match(actual,/甲方应在交付后30日内支付全部服务费用/);assert.doesNotMatch(actual,/甲方应在交付后45日内支付全部服务费用/);await waitReady();doc=await inspectDocx();assert.ok(/<w:t>30<\/w:t>/.test(doc.xml),'restored DOCX retains the original 30-day value');pass('guarded whole-run restore returns the saved document to its pre-run text');
@@ -105,7 +107,7 @@ try{
  pass('390px viewport has no horizontal overflow and preserves the desktop download entry');
 
  const anonRoute=async()=>{
-  anonymousFixture=true;await page.goto(origin+'/web/?lang=zh',{waitUntil:'domcontentloaded'});await waitReady();
+  await waitSettled();anonymousFixture=true;await page.goto(origin+'/web/?lang=zh',{waitUntil:'domcontentloaded'});await waitReady();
   await page.waitForFunction(()=>document.querySelector('#ai-account-status')?.textContent.includes('登录后'));
   assert.equal(await page.$eval('#send-button',button=>button.disabled),true);
   assert.match(await page.$eval('#account-link',a=>a.getAttribute('href')),/\/zh\/account\?next=/);
