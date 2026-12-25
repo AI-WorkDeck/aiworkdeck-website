@@ -56,7 +56,7 @@ const VALUES: [string, string | null][] = [
 ];
 
 /** 要先做到、核实过，国际站的文字才能公布的事；做到一项删一项。 */
-export const WAITING_INTL: string[] = ['search-results', 'request-form'];
+export const WAITING_INTL: string[] = [];
 
 /** 把正文里的占位换成已经确定的文字。 */
 export function fillOpen<T>(content: T): T {
