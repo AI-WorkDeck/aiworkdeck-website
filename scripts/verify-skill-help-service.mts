@@ -28,13 +28,16 @@ const serverOnly = require.resolve('server-only');
 require.cache[serverOnly] = { id: serverOnly, filename: serverOnly, loaded: true, exports: {} } as NodeJS.Module;
 
 const asked: string[] = [];
+let body: { provider?: unknown } = {};
 const price = (type: string, value: number) => ({ type, price: value, price_unit: '每百万tokens' });
-globalThis.fetch = (async (to: string | URL) => {
+globalThis.fetch = (async (to: string | URL, init?: RequestInit) => {
     const url = new URL(String(to));
     if (url.pathname.endsWith('/models')) return Response.json(cn
         ? { success: true, output: { total: 1, models: [{ model, name: model, capabilities: ['TG'], features: [], inference_metadata: { request_modality: ['Text'], response_modality: ['Text'] }, model_info: { context_window: 100000, max_input_tokens: 90000, max_output_tokens: 32000 }, prices: [{ range_name: 'Default', prices: [price('input_token', 1), price('output_token', 2)] }] }] } }
         : { data: [{ id: model, name: model, context_length: 100000, architecture: { input_modalities: ['text'], output_modalities: ['text'] }, pricing: { prompt: '0.000001', completion: '0.000002' }, top_provider: { max_completion_tokens: 32000 } }] });
+    if (!cn && url.pathname.endsWith('/endpoints/zdr')) return Response.json({ data: [{ model_id: model, provider_name: 'DeepInfra', tag: 'deepinfra/fp8', safety_retention: false, pricing: { prompt: '0.000001', completion: '0.000002' } }] });
     assert.ok(url.pathname.endsWith('/chat/completions'), `unexpected request: ${url}`);
+    body = JSON.parse(String(init?.body));
     asked.push(url.host);
     return new Response('data: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: {"choices":[],"usage":{"prompt_tokens":1,"completion_tokens":1,"cost":0.000001}}\n\ndata: [DONE]\n\n', { headers: { 'content-type': 'text/event-stream' } });
 }) as typeof fetch;
@@ -50,16 +53,19 @@ const routes = {
     draft: { post: (await import('@/app/api/ai/skill-draft/route')).POST, body: { brief: 'review a lease', lang: 'zh' } },
     chat: { post: (await import('@/app/api/ai/skill-chat/route')).POST, body: { message: 'review a lease', lang: 'zh' } },
 };
-for (const user of ['ordinary', 'postpaid']) for (const [name, { post, body }] of Object.entries(routes)) {
+/** Overseas, every request keeps to providers that keep nothing; the mainland service has no such field. */
+const PROVIDER = cn ? undefined : { zdr: true, data_collection: 'deny', only: ['DeepInfra', 'Azure'], ignore: ['DeepSeek', 'Moonshot AI', 'Alibaba', 'Baidu', 'SiliconFlow', 'StreamLake'], max_price: { prompt: 1, completion: 2 } };
+for (const user of ['ordinary', 'postpaid']) for (const [name, { post, body: sent }] of Object.entries(routes)) {
     const before = asked.length;
-    const refused = await post(new NextRequest(`https://www.example.org/api/ai/skill-${name}`, { method: 'POST', body: JSON.stringify(body), headers: { cookie: `${SESSION_COOKIE}=${createSession(user).token}` } }));
+    const refused = await post(new NextRequest(`https://www.example.org/api/ai/skill-${name}`, { method: 'POST', body: JSON.stringify(sent), headers: { cookie: `${SESSION_COOKIE}=${createSession(user).token}` } }));
     assert.equal(refused.status, 403, `${user} ${name}: refused without the consent`);
     assert.equal((await refused.json()).error, 'consent_required');
     assert.equal(asked.length, before, `${user} ${name}: nothing sent without the consent`);
-    const res = await post(new NextRequest(`https://www.example.org/api/ai/skill-${name}`, { method: 'POST', body: JSON.stringify({ ...body, crossBorderConsent: true }), headers: { cookie: `${SESSION_COOKIE}=${createSession(user).token}` } }));
+    const res = await post(new NextRequest(`https://www.example.org/api/ai/skill-${name}`, { method: 'POST', body: JSON.stringify({ ...sent, crossBorderConsent: true }), headers: { cookie: `${SESSION_COOKIE}=${createSession(user).token}` } }));
     const text = await res.text();
     assert.equal(res.status, 200, `${user} ${name}: ${text.slice(0, 200)}`);
     assert.equal(asked.length, before + 1, `${user} ${name}: one request`);
+    assert.deepEqual(body.provider, PROVIDER, `${user} ${name}`);
 }
 /** Hosts, and the name that people read. */
 const SERVICES = [

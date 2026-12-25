@@ -17,6 +17,7 @@ fs.writeFileSync('data/users.json', '[]');
 fs.writeFileSync('data/ai-config.json', JSON.stringify({ exchangeRateMode: 'manual', exchangeRate: 1, marginMultiplier: 1 }));
 Object.assign(process.env, { NEXT_PUBLIC_AWD_SITE: 'intl', NODE_ENV: 'production', WEB_AI_ENABLED: '1', OPENROUTER_API_KEY: 'synthetic-web-test-key', AWD_KEY_ENCRYPTION_SECRET: 'synthetic-web-test-encryption' });
 const originalFetch = globalThis.fetch;
+const WEB_MODEL_ID = 'qwen/qwen3-235b-a22b-2507';
 let providerCalls = 0, generationCalls = 0;
 let providerReply: () => Promise<Response> = async () => { throw new Error('Unexpected provider request'); };
 let generationReply: (id: string) => Response = () => new Response('{}', { status: 404 });
@@ -30,6 +31,7 @@ globalThis.fetch = async (resource, init) => {
     assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer synthetic-web-test-key');
     return providerReply();
   }
+  if (url.pathname === '/api/v1/endpoints/zdr') return Response.json({ data: [{ model_id: WEB_MODEL_ID, provider_name: 'DeepInfra', tag: 'deepinfra/fp8', safety_retention: false, pricing: { prompt: '0.0000001', completion: '0.0000004' } }] });
   if (url.pathname === '/api/v1/generation') { generationCalls++; return generationReply(url.searchParams.get('id')!); }
   throw new Error(`Unexpected network blocked: ${url.pathname}`);
 };
@@ -179,7 +181,7 @@ try {
     const result = await streamCompletion('synthetic-web-test-key', b, { onDelta: t => { observed += t; }, onId: v => { id = v; } });
     assert.equal(result.complete, true); assert.equal(result.text, '你好🙂 fragment'); assert.equal(observed, result.text); assert.equal(id, 'gen-synthetic');
     assert.equal(lastProviderBody.model, WEB_MODEL); assert.equal(lastProviderBody.max_tokens, LIMITS.outputTokens);
-    assert.deepEqual(lastProviderBody.provider, { max_price: PRICE_CAP, allow_fallbacks: true, require_parameters: true, data_collection: 'deny' });
+    assert.deepEqual(lastProviderBody.provider, { zdr: true, data_collection: 'deny', ignore: ['DeepSeek', 'Moonshot AI', 'Alibaba', 'Baidu', 'SiliconFlow', 'StreamLake'], max_price: { prompt: 0.1, completion: 0.4, request: 0 }, allow_fallbacks: true, require_parameters: true });
     assert.equal(lastProviderBody.tools, undefined);
     assert.equal(lastProviderBody.models, undefined, 'Provider fallback must not introduce model fallback');
     assert.equal(lastProviderBody.route, undefined, 'No alternate model router');
