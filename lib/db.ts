@@ -2067,6 +2067,17 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       d.exec('CREATE INDEX IF NOT EXISTS idx_gr_keep ON gateway_request (keepUntil) WHERE keepUntil IS NOT NULL');
     },
   },
+  {
+    // One row per login code sent while the Gongfu account is switched on (lib/sms-route.ts): which account sent it first,
+    // what the receipt said, whether it was sent again. No phone number. 72 and 74-78 are used by other open changes.
+    version: 79,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS sms_dispatch (
+        id INTEGER PRIMARY KEY, sentAt INTEGER NOT NULL, scene TEXT NOT NULL, carrier TEXT NOT NULL, channel TEXT NOT NULL,
+        bizId TEXT, receiptStatus TEXT, errCode TEXT, receiptMs INTEGER, resent INTEGER NOT NULL DEFAULT 0, resendResult TEXT
+      );
+    `),
+  },
 ];
 
 /**
