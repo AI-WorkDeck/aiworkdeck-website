@@ -143,7 +143,7 @@
             },
             {
                 "type": "p",
-                "text": "{published}更正：国际站另有2026年12月23日和24日制作的两份部署前数据库副本，仅用于0.98.0版本回滚，最迟于2027年1月20日删除，另四份更早副本安排于2026年12月25日删除。"
+                "text": "{published}更正：国际站另有2026年12月23日至26日更新程序前制作的几份数据库副本，仅用于必要时退回旧版本，最迟于2027年1月22日删除；四份更早的副本已于2026年12月24日删除。"
             },
             {
                 "type": "p",
@@ -362,7 +362,7 @@
             },
             {
                 "type": "p",
-                "text": "Correction dated {published}: the international site also holds two pre-deployment database copies made on 23 and 24 December 2026 solely for rollback of release 0.98.0, to be deleted no later than 20 January 2027, with four earlier copies scheduled for deletion on 25 December 2026."
+                "text": "Correction dated {published}: the international site also holds several database copies made before software updates between 23 and 26 December 2026, solely so that an earlier version can be restored if needed, to be deleted no later than 22 January 2027; four earlier copies were deleted on 24 December 2026."
             },
             {
                 "type": "p",
@@ -583,7 +583,7 @@
             },
             {
                 "type": "p",
-                "text": "{published}更正：国际站另有2026年12月23日和24日制作的两份部署前数据库副本，仅用于0.98.0版本回滚，最迟于2027年1月20日删除，另四份更早副本安排于2026年12月25日删除。"
+                "text": "{published}更正：国际站另有2026年12月23日至26日更新程序前制作的几份数据库副本，仅用于必要时退回旧版本，最迟于2027年1月22日删除；四份更早的副本已于2026年12月24日删除。"
             },
             {
                 "type": "p",
@@ -802,7 +802,7 @@
             },
             {
                 "type": "p",
-                "text": "Correction dated {published}: the international site also holds two pre-deployment database copies made on 23 and 24 December 2026 solely for rollback of release 0.98.0, to be deleted no later than 20 January 2027, with four earlier copies scheduled for deletion on 25 December 2026."
+                "text": "Correction dated {published}: the international site also holds several database copies made before software updates between 23 and 26 December 2026, solely so that an earlier version can be restored if needed, to be deleted no later than 22 January 2027; four earlier copies were deleted on 24 December 2026."
             },
             {
                 "type": "p",

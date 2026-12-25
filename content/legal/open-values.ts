@@ -20,9 +20,9 @@ const VALUES: [string, string | null][] = [
     // 反馈邮件的收件邮箱
     ['【收件邮箱服务商和所在国家】', '（Google，美国）'],
     ['【mailbox provider and country】', '(Google, United States)'],
-    // 已经发出的反馈邮件：2026-12-26 从邮箱删除
-    ['【二选一：邮箱中的这些邮件已于【日期】删除。／邮箱中的这些邮件保存至相应反馈提交之日起满 24 个月，届时删除。】', '邮箱中的这些邮件已于 2026 年 12 月 26 日删除。'],
-    ['【choose one: These emails were deleted from the mailbox on 【date】. / These emails will be kept in the mailbox until 24 months from submission of the feedback concerned, then deleted.】', 'These emails were deleted from the mailbox on 26 December 2026.'],
+    // 已经发出的反馈邮件：2026-12-25 从邮箱删除
+    ['【二选一：邮箱中的这些邮件已于【日期】删除。／邮箱中的这些邮件保存至相应反馈提交之日起满 24 个月，届时删除。】', '邮箱中的这些邮件已于 2026 年 12 月 25 日删除。'],
+    ['【choose one: These emails were deleted from the mailbox on 【date】. / These emails will be kept in the mailbox until 24 months from submission of the feedback concerned, then deleted.】', 'These emails were deleted from the mailbox on 25 December 2026.'],
     // 表格搜索文字和查找词：2026-12-24 起与其他内容一起停止记录，不再单列
     ['除表格搜索文字和查找替换中的查找词（将于【表格及查找词停止日】停止）外，', ''],
     ['Apart from spreadsheet search terms and find-and-replace search terms (until 【spreadsheet and find terms stop date】), recording of', 'Recording of'],

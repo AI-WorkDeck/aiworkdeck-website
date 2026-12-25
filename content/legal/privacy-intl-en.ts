@@ -189,11 +189,15 @@ export const privacyIntlEn: LegalDocument = {
                 },
                 {
                     type: 'p',
+                    text: '**About cloud usage records:** When you use cloud features (such as the Office/WPS add-in, the web version and the cloud personal assistant), our servers record how they are used: the time; the feature and action name; the AI provider, model, tool, Skill and plugin used; whether it succeeded; how long it took; figures such as counts and token usage; the software version; the type of legal matter (taken from the Skill used, or determined by AI from the first question in the conversation); and a code derived from the conversation identifier. These records do not contain your account ID, the text of your questions or answers, or file names. Combined with the conversation records we hold, the code could be matched to your account, so these detailed records are not anonymous. We delete detailed records after 90 days; closing your account does not delete them sooner, except where the law requires earlier deletion. Daily totals do not contain the code and are kept for 24 months. We use these records to diagnose faults, understand how features are used and improve the product, based on our legitimate interest in maintaining and improving the service (Art. 6(1)(f)).',
+                },
+                {
+                    type: 'p',
                     text: '**Safety-check and tool-call records.** When you use the cloud personal assistant (the "personal assistant" in our mobile apps, which runs in our cloud and saves its conversations to your cloud account), we check questions and answers for content safety and keep check logs linked to your account: time, input or output stage, conversation and request identifiers, outcome, risk category, rule version, a hash of the text, a human-review ticket identifier where applicable, source IP address and port, and the client\'s User-Agent string. These check logs do not contain the text of your questions or answers. Questions or answers that match a rule are blocked automatically and referred for human review where needed. A blocked question is not answered; a blocked answer is not shown. Where human review is needed, the system automatically creates a ticket with the relevant check identifiers and results, and the reviewer, time, progress, findings, actions, evidence references and response; chat text is not automatically attached. For some tool calls executed through our servers (including calls from AI, MCP and plugin interfaces), we record the account, time, project identifier where applicable, tool name, plugin identifier where applicable, call source, access type, duration, whether the call succeeded and a hash of the parameters; these records do not contain the raw parameters, question text or file names. We use these records to keep the service secure and diagnose faults, based on our legitimate interest in operating a secure service (Art. 6(1)(f)).' + hashNote('en'),
                 },
                 {
                     type: 'p',
-                    text: 'Where we rely on legitimate interests, the processing is limited to security and fault diagnosis, and you may object at any time under clause 10.',
+                    text: 'Where we rely on legitimate interests, the processing is limited to the purposes this policy states for it, and you may object at any time under clause 10.',
                 },
                 {
                     type: 'p',
@@ -445,7 +449,7 @@ export const privacyIntlEn: LegalDocument = {
                             'Product feedback submitted by you',
                             'Product feedback is kept for 24 months from submission, or until the reported issue is closed and any reply to you is sent, whichever is later; you may ask us to delete it earlier at any time. Product feedback includes the end of the desktop log attached when feedback is sent, which may contain recent AI answers; that content follows the retention period and deletion rules in this row for the feedback. Identifiable feedback about an open issue is retained only while necessary and supported by a lawful basis, with periodic review. An open issue is not a reason to refuse erasure required by law. Absence of an account identifier does not make it anonymous; you may provide a feedback reference or other reasonable information to help locate it.',
                         ],
-                        ['Usage statistics', '24 months, then deleted on a rolling basis'],
+                        ['Desktop usage statistics', '24 months, then deleted on a rolling basis'],
                         ['Server logs', `Running and error logs are kept for 28 days and access logs for 184 days. For accounts that have not selected "Agree to move", the period beyond 90 days applies from ${accessLogsFrom('en')}. Specific records that must be kept by law or are under review follow the exceptions in this row. Questions, AI answers, conversation titles and similar text written to server operating logs before 24 December 2026 are kept under restricted access and will be cleared once a necessary review is complete, unless the law requires them to be kept longer.`],
                         [
                             'Personal assistant safety-check and system-generated review records',
@@ -503,7 +507,7 @@ export const privacyIntlEn: LegalDocument = {
                 },
                 {
                     type: 'p',
-                    text: `**Copies in backups.** Copies in backups do not disappear at once when you delete content or close your account. Routine backups in the backup storage are deleted under a 21-day expiration rule, with older versions kept 7 more days, and routine backups on the server are replaced in turn by new ones. Correction dated ${longDate(INTL_LAUNCH_DATE, 'en')}: the international site also holds two pre-deployment database copies made on 23 and 24 December 2026 solely for rollback of release 0.98.0, to be deleted no later than 20 January 2027, with four earlier copies scheduled for deletion on 25 December 2026.`,
+                    text: `**Copies in backups.** Copies in backups do not disappear at once when you delete content or close your account. Routine backups in the backup storage are deleted under a 21-day expiration rule, with older versions kept 7 more days, and routine backups on the server are replaced in turn by new ones. Correction dated ${longDate(INTL_LAUNCH_DATE, 'en')}: the international site also holds several database copies made before software updates between 23 and 26 December 2026, solely so that an earlier version can be restored if needed, to be deleted no later than 22 January 2027; four earlier copies were deleted on 24 December 2026.`,
                 },
                 {
                     type: 'p',
