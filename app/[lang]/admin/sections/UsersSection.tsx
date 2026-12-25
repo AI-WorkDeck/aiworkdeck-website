@@ -1,0 +1,132 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { ArrowDown, ArrowUp, Users } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import type { AdminUser } from '@/lib/admin-users';
+import { useAdminSite } from '../AdminWorkspace';
+import { Explain } from '../Explain';
+import { LoadState } from '../LoadState';
+import { T } from '../text';
+import { EmptyState, Notice, TableShell, TD, TD_NUM, TH, TH_RIGHT, TR } from '../ui';
+import { useAdminData } from '../useAdminData';
+
+type SortKey = 'lastWorkDay' | 'activeDays' | 'costCents' | 'registeredAt';
+type Show = 'real' | 'internal' | 'check' | 'all';
+const PAGE = 50;
+const U = T.users;
+
+export function UsersSection({ toCheck = false }: { toCheck?: boolean }) {
+    const { fetch } = useAdminSite();
+    const { data, error, reload } = useAdminData<{ currency: string; days: number; users: AdminUser[] }>('/api/admin/users');
+    const [query, setQuery] = useState('');
+    const [show, setShow] = useState<Show>(toCheck ? 'check' : 'real');
+    const [sort, setSort] = useState<{ key: SortKey; down: boolean }>({ key: 'lastWorkDay', down: true });
+    const [limit, setLimit] = useState(PAGE);
+    const [contacts, setContacts] = useState<Record<string, { email: string; phone: string }>>({});
+    const [busy, setBusy] = useState('');
+    const [failed, setFailed] = useState('');
+
+    const rows = useMemo(() => {
+        const q = query.trim().toLowerCase();
+        const value = (u: AdminUser) => u[sort.key] ?? '';
+        return (data?.users ?? [])
+            .filter(u => show === 'all' || (show === 'check' ? u.suggested : show === 'internal' ? u.internal : !u.internal))
+            .filter(u => !q || [u.username, u.displayName, u.email, u.phone].some(v => v.toLowerCase().includes(q)))
+            .sort((a, b) => {
+                const [x, y] = [value(a), value(b)];
+                return (x === y ? (a.registeredAt < b.registeredAt ? 1 : -1) : x < y ? 1 : -1) * (sort.down ? 1 : -1);
+            });
+    }, [data, query, show, sort]);
+
+    if (!data) return <LoadState error={error} onRetry={reload} />;
+
+    const mark = async (u: AdminUser, internal: boolean) => {
+        setBusy(u.id);
+        setFailed('');
+        const ok = await fetch('/api/admin/marks', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'account', id: u.id, internal }),
+        }).then(r => r.ok, () => false);
+        if (ok) await reload(); else setFailed(U.markFailed);
+        setBusy('');
+    };
+    const reveal = async (u: AdminUser) => {
+        setFailed('');
+        const res = await fetch(`/api/admin/users/${u.id}`).catch(() => null);
+        if (!res?.ok) return setFailed(U.contactFailed);
+        const contact = await res.json();
+        setContacts(prev => ({ ...prev, [u.id]: contact }));
+    };
+    const money = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: data.currency });
+    const day = (iso: string) => new Date(iso).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' });
+    const count = (s: Show) => data.users.filter(u => s === 'check' ? u.suggested : s === 'internal' ? u.internal : s === 'real' ? !u.internal : true).length;
+    const heading = (key: SortKey, label: string, right = false, def?: string) => (
+        <th className={right ? TH_RIGHT : TH} aria-sort={sort.key === key ? (sort.down ? 'descending' : 'ascending') : 'none'}>
+            <button type="button" className="inline-flex min-h-8 whitespace-nowrap items-center gap-1 hover:text-ink" title={def} onClick={() => setSort({ key, down: sort.key === key ? !sort.down : true })}>
+                {label}
+                {sort.key === key && (sort.down ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
+            </button>
+        </th>
+    );
+
+    return (
+        <>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={U.search} aria-label={U.search} className="w-full bg-white sm:w-72" />
+                <div role="group" aria-label={U.show} className="flex flex-wrap gap-x-5">
+                    {(['real', 'check', 'internal', 'all'] as const).map(s => (s !== 'check' || count('check') > 0) && (
+                        <button key={s} type="button" aria-pressed={show === s} onClick={() => { setShow(s); setLimit(PAGE); }}
+                            className={`h-11 text-sm ${show === s ? 'font-semibold text-king-forest' : 'text-neutral-gray-medium hover:text-ink'}`}>
+                            {U.filters[s]} <span className="tabular-nums">{count(s)}</span>
+                        </button>
+                    ))}
+                </div>
+            </div>
+            {show === 'check' && <p className="text-sm text-neutral-gray-dark">{U.checkHint}</p>}
+            {failed && <Notice tone="danger">{failed}</Notice>}
+            {rows.length === 0 ? <EmptyState icon={Users} title={U.none} /> : (
+                <TableShell>
+                    <thead>
+                        <tr>
+                            <th className={TH}>{U.name}</th>
+                            <th className={TH}>{U.contact}</th>
+                            {heading('lastWorkDay', U.lastWork, false, U.lastWorkDef)}
+                            {heading('activeDays', U.activeDays(data.days), true)}
+                            {heading('costCents', U.cost, true, U.costDef(data.days))}
+                            {heading('registeredAt', U.registered)}
+                            <th className={TH_RIGHT}>{U.kind}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {rows.slice(0, limit).map(u => {
+                            const c = contacts[u.id];
+                            const reason = u.auto ? U.auto[u.auto] : u.suggested ? U.suggested[u.suggested] : '';
+                            return (
+                                <tr key={u.id} className={TR}>
+                                    <td className={TD}><span className="font-medium text-ink">{u.displayName}</span><span className="block whitespace-nowrap text-xs text-neutral-gray-medium">{u.username}</span></td>
+                                    <td className={`${TD} whitespace-nowrap`}>
+                                        {!u.phone && !u.email ? '—' : c
+                                            ? [c.phone, c.email].filter(Boolean).map(v => <span key={v} className="block select-all">{v}</span>)
+                                            : <button type="button" onClick={() => reveal(u)} title={U.reveal} className="min-h-8 text-start hover:text-king-forest hover:underline">{u.phone || u.email}</button>}
+                                    </td>
+                                    <td className={`${TD} whitespace-nowrap`}>{u.lastWorkDay ? day(u.lastWorkDay) : <span className="text-neutral-gray-medium">{U.never}</span>}</td>
+                                    <td className={TD_NUM}>{u.activeDays}</td>
+                                    <td className={TD_NUM}>{money.format(u.costCents / 100)}</td>
+                                    <td className={`${TD} whitespace-nowrap`}>{day(u.registeredAt)}<span className="block text-xs text-neutral-gray-medium">{U.lastLogin(u.lastLoginAt && day(u.lastLoginAt))}</span></td>
+                                    <td className={`${TD} text-right`}>
+                                        {reason && <span className="me-3 text-xs text-neutral-gray-medium">{reason}</span>}
+                                        {u.suggested && <Button variant="ghost" size="sm" disabled={busy === u.id} onClick={() => mark(u, false)}>{U.isReal}</Button>}
+                                        <Button variant="outline" size="sm" disabled={busy === u.id} onClick={() => mark(u, !u.internal)}>{u.internal ? U.unmark : U.mark}</Button>
+                                    </td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </TableShell>
+            )}
+            {rows.length > limit && <div><Button variant="outline" onClick={() => setLimit(limit + PAGE)}>{U.moreRows(rows.length - limit)}</Button></div>}
+            <p className="text-sm text-neutral-gray-medium"><Explain text={U.markDef}>{U.markWhat}</Explain></p>
+        </>
+    );
+}

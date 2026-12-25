@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
   if (from > to) {
     return NextResponse.json({ error: 'invalid_range' }, { status: 400 });
   }
-  const summary = summarizeTelemetry(from, to);
+  const summary = summarizeTelemetry(from, to, params.get('marked') === '1');
 
   if (params.get('format') === 'csv') {
     const csv = toCsv(summary);
@@ -48,7 +48,7 @@ function toCsv(s: TelemetrySummary): string {
     lines.push(`daily_active,${csvCell(d.date)},${d.count}`);
   }
   for (const [k, v] of Object.entries(s.totals)) {
-    lines.push(`totals,${csvCell(k)},${v}`);
+    if (v !== null) lines.push(`totals,${csvCell(k)},${v}`);
   }
   for (const m of s.matterDist) {
     lines.push(`matter_dist,${csvCell(m.name)},${m.count}`);

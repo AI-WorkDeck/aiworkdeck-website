@@ -3,6 +3,7 @@ import { getDeveloper } from '@/lib/developers';
 import { isAdminRequest } from '@/lib/admin';
 import { listPlugins, type PluginStatus } from '@/lib/plugins-store';
 import { isSigningConfigured } from '@/lib/plugin-signing';
+import { pluginSync } from '@/lib/admin-summary';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,5 +20,7 @@ export async function GET(request: NextRequest) {
     plugins: listPlugins(status ? { status } : undefined).map(p => ({ ...p, developerStatus: getDeveloper(p.authorId)?.status ?? 'not_applied' })),
     // 未配置签名私钥时不能上架，后台据此禁用「通过」按钮并提示
     signingConfigured: isSigningConfigured(),
+    // 国际站：目录是国内站的副本，审核在国内站，这里只报上次同步
+    mirror: pluginSync(),
   });
 }

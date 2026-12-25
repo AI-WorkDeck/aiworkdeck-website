@@ -93,9 +93,9 @@ export function AccountRequests() {
                                             <button type="button" aria-expanded={openId === r.id} disabled={busy} onClick={() => void toggle(r.id)}
                                                 className="whitespace-nowrap font-mono text-king-forest underline underline-offset-4">{r.id}</button>
                                         </td>
-                                        <td className={TD}>{KIND[r.kind]}</td>
+                                        <td className={`${TD} whitespace-nowrap`}>{KIND[r.kind]}</td>
                                         <td className={`${TD} whitespace-nowrap`}>{time(r.createdAt)}</td>
-                                        <td className={TD}><StatusDot tone={STATUS[r.status].tone}>{STATUS[r.status].label}</StatusDot></td>
+                                        <td className={`${TD} whitespace-nowrap`}><StatusDot tone={STATUS[r.status].tone}>{STATUS[r.status].label}</StatusDot></td>
                                         <td className={`${TD} font-mono text-xs`}>{r.account === 'none' ? NO_ACCOUNT : r.userId === CLOSED_ID ? CLOSED : r.userId}</td>
                                         <td className={`${TD} whitespace-nowrap`}>{r.registeredAt ? day(r.registeredAt) : r.account === 'none' ? NO_ACCOUNT : CLOSED}</td>
                                         <td className={`${TD} whitespace-nowrap`}>{r.account === 'open' ? r.termsVersion ?? '无' : r.account === 'none' ? NO_ACCOUNT : CLOSED}</td>
@@ -103,7 +103,7 @@ export function AccountRequests() {
                                     {openId === r.id && (
                                         <tr><td colSpan={7} className="border-t border-neutral-gray-light/70 bg-neutral-gray-pale/50 px-5 py-5">
                                             {!detail ? <TableSkeleton rows={2} cols={2} /> : (
-                                                <div className="flex max-w-3xl flex-col gap-5 text-sm text-neutral-gray-dark">
+                                                <div className="sticky start-5 flex w-[calc(100vw-5rem)] max-w-3xl flex-col gap-5 text-sm text-neutral-gray-dark">
                                                     {detail.account === 'closed' && <Notice>账户已注销。{detail.status === 'done' ? '只保留编号、类型、日期和状态，再写备注也不会保存。' : '办结时会清掉账户编号、邮箱、说明和备注，要用的内容请先处理完。'}</Notice>}
                                                     {detail.email && <p>{detail.emailVerified ? '验证过的邮箱' : '账户上的邮箱（没有验证过，回复前先核对是不是本人）'}：<span className="font-mono">{detail.email}</span></p>}
                                                     {detail.sameEmailAccount && <p>有一个账户用这个邮箱注册，但没验证过：<span className="font-mono text-xs">{detail.sameEmailAccount.userId}</span>

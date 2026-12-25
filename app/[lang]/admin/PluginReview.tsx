@@ -5,6 +5,8 @@ import { useAdminSite } from './AdminWorkspace';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Download, PackageOpen, RefreshCw, ShieldX, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import type { PluginSync } from '@/lib/admin-summary';
+import { T } from './text';
 import { EmptyState, Notice, StatusDot, type Tone } from './ui';
 
 /**
@@ -84,11 +86,26 @@ function formatSize(bytes: number): string {
     return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 }
 
+interface PluginGroup { id: string; latest: PluginEntry; versions: PluginEntry[]; pending: number }
+
+/** 一个插件一行，版本由新到旧收在里面；有待审核的排最前，其余按最近提交排。 */
+function groupPlugins(plugins: PluginEntry[]): PluginGroup[] {
+    const byId = new Map<string, PluginEntry[]>();
+    for (const p of plugins) byId.set(p.id, [...(byId.get(p.id) ?? []), p]);
+    return [...byId].map(([id, all]) => {
+        const versions = all.sort((a, b) => Number(b.status === 'pending') - Number(a.status === 'pending') || (a.submittedAt < b.submittedAt ? 1 : -1));
+        const latest = all.reduce((x, p) => (p.submittedAt > x.submittedAt ? p : x));
+        return { id, versions, latest, pending: all.filter(p => p.status === 'pending').length };
+    }).sort((a, b) => Number(b.pending > 0) - Number(a.pending > 0) || (a.latest.submittedAt < b.latest.submittedAt ? 1 : -1));
+}
+
 export function PluginReview({ onReviewed }: { onReviewed?: () => Promise<void> }) {
-    const { fetch, url } = useAdminSite();
+    const { fetch, url, adminUrl } = useAdminSite();
     const [plugins, setPlugins] = useState<PluginEntry[]>([]);
     const [signingConfigured, setSigningConfigured] = useState(true);
-    const [filter, setFilter] = useState<'pending' | 'all'>('pending');
+    // 国际站只有国内站同步过来的副本：不能在这里审核，改了也会被下一次同步覆盖
+    const [mirror, setMirror] = useState<PluginSync | null>(null);
+    const [openGroup, setOpenGroup] = useState<string | null>(null);
     const [busy, setBusy] = useState('');
     const [expanded, setExpanded] = useState<string | null>(null);
     const [msg, setMsg] = useState('');
@@ -100,23 +117,27 @@ export function PluginReview({ onReviewed }: { onReviewed?: () => Promise<void> 
         setLoading(true);
         setMsg('');
         try {
-            const qs = filter === 'pending' ? '?status=pending' : '';
-            const res = await fetch(`/api/admin/plugins${qs}`);
+            const res = await fetch('/api/admin/plugins');
             const d = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(d.message || d.error || `HTTP ${res.status}`);
             if (seq !== loadSeq.current) return;
             setPlugins(d.plugins || []);
             setSigningConfigured(d.signingConfigured !== false);
+            setMirror(d.mirror ?? null);
         } catch (error) {
             if (seq === loadSeq.current) setMsg(error instanceof Error ? `审核队列读取失败：${error.message}` : '审核队列读取失败，请重试');
         } finally {
             if (seq === loadSeq.current) setLoading(false);
         }
-    }, [filter]);
+    }, []);
 
     useEffect(() => {
         load();
     }, [load]);
+
+    const groups = groupPlugins(plugins);
+    // 有待审核的默认展开第一个；点过之后以点的为准
+    const isGroupOpen = (g: PluginGroup) => (openGroup ?? groups.find(x => x.pending > 0)?.id) === g.id;
 
     const act = async (p: PluginEntry, action: 'approve' | 'reject' | 'revoke') => {
         let note = '';
@@ -158,37 +179,25 @@ export function PluginReview({ onReviewed }: { onReviewed?: () => Promise<void> 
 
     return (
         <div className="flex flex-col gap-4">
-            {/* 过滤：编辑式下划线，与广场页签同一套语言 */}
-            <div className="flex items-center gap-6 border-b border-neutral-gray-light/80">
-                {(['pending', 'all'] as const).map(f => (
-                    <button
-                        key={f}
-                        onClick={() => setFilter(f)}
-                        className={`-mb-px border-b-2 pb-2.5 text-sm transition-colors ${
-                            filter === f
-                                ? 'border-king-forest font-medium text-king-forest'
-                                : 'border-transparent text-neutral-gray-medium hover:text-neutral-gray-dark'
-                        }`}
-                    >
-                        {f === 'pending' ? '待审核' : '全部'}
-                    </button>
-                ))}
-                <span className="ml-auto flex items-center gap-3 pb-2.5">
-                    <span className="font-mono text-xs tabular-nums text-neutral-gray-medium">{plugins.length} 个</span>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={load}
-                        disabled={loading}
-                        className="gap-1.5 border-neutral-gray-light bg-white/70 text-neutral-gray-dark"
-                    >
-                        <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
-                        刷新
-                    </Button>
-                </span>
+            <div className="flex items-center justify-between gap-4">
+                <p className="text-sm text-neutral-gray-medium">{groups.length > 0 && `${groups.length} 个插件`}</p>
+                <Button variant="outline" size="sm" onClick={load} disabled={loading} className="gap-1.5">
+                    <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    刷新
+                </Button>
             </div>
 
-            {!signingConfigured && (
+            {mirror && (
+                <Notice tone={mirror.late ? 'danger' : 'info'}>
+                    <p>
+                        {T.mirror.plugins}
+                        {mirror.lastAt ? T.mirror.lastSync(new Date(mirror.lastAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }), mirror.versions ?? 0) : T.mirror.never}
+                    </p>
+                    {mirror.late && <p className="mt-1">{T.mirror.late}</p>}
+                    <a href={adminUrl('plugins', 'cn')} className="mt-2 inline-block font-medium text-king-forest underline underline-offset-4">{T.mirror.open}</a>
+                </Notice>
+            )}
+            {!signingConfigured && !mirror && (
                 <Notice tone="danger">
                     服务器未配置 <code className="font-mono">AWD_PLUGIN_SIGNING_KEY</code>，无法签名上架。
                     请先生成 Ed25519 密钥对并写入环境变量，公钥同步到桌面端配置。
@@ -202,13 +211,24 @@ export function PluginReview({ onReviewed }: { onReviewed?: () => Promise<void> 
                 <div className="bg-white/65 backdrop-blur-xl border border-neutral-gray-light/90 rounded-xl">
                     <EmptyState
                         icon={PackageOpen}
-                        title={filter === 'pending' ? '没有待审核的插件' : '还没有插件提交'}
+                        title="还没有插件提交"
                         hint="开发者通过网页或 CLI 提交插件包后，会在这里排队等待人工审核与签名。"
                     />
                 </div>
             )}
 
-            {plugins.map(p => {
+            {groups.map(g => (
+                <section key={g.id} className="border-t border-neutral-gray-light/80 pt-2">
+                    <button type="button" aria-expanded={isGroupOpen(g)} onClick={() => setOpenGroup(isGroupOpen(g) ? '' : g.id)} className="flex min-h-14 w-full items-center justify-between gap-4 text-start">
+                        <span className="min-w-0">
+                            <span className="block text-base font-semibold text-ink">{g.latest.name}</span>
+                            <span className="text-xs text-neutral-gray-medium">最新 {g.latest.version} · 共 {g.versions.length} 个版本</span>
+                        </span>
+                        <span className="shrink-0 text-xs">
+                            {g.pending > 0 ? <StatusDot tone="warn">{g.pending} 个版本待审核</StatusDot> : <StatusDot tone={STATUS[g.latest.status].tone}>{STATUS[g.latest.status].label}</StatusDot>}
+                        </span>
+                    </button>
+                    {isGroupOpen(g) && <div className="flex flex-col gap-4 pb-4 pt-2">{g.versions.map(p => {
                 const key = `${p.id}@${p.version}`;
                 const isOpen = expanded === key;
                 const undeclared = p.scan.crossCheck.filter(c => c.kind === 'undeclared');
@@ -218,7 +238,7 @@ export function PluginReview({ onReviewed }: { onReviewed?: () => Promise<void> 
                         className="bg-white/65 backdrop-blur-xl border border-neutral-gray-light/90 rounded-xl overflow-hidden"
                     >
                         <div className="flex flex-wrap items-start gap-4 p-5">
-                            <div className="min-w-0 flex-1">
+                            <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                                     <span className="text-lg font-bold text-neutral-dark-bg">{p.name}</span>
                                     <code className="font-mono text-xs text-neutral-gray-medium">
@@ -253,7 +273,7 @@ export function PluginReview({ onReviewed }: { onReviewed?: () => Promise<void> 
                                 >
                                     {isOpen ? '收起' : '扫描报告'}
                                 </Button>
-                                {p.status === 'pending' && (
+                                {!mirror && p.status === 'pending' && (
                                     <>
                                         <Button
                                             size="sm"
@@ -275,7 +295,7 @@ export function PluginReview({ onReviewed }: { onReviewed?: () => Promise<void> 
                                         </Button>
                                     </>
                                 )}
-                                {p.status === 'approved' && (
+                                {!mirror && p.status === 'approved' && (
                                     <Button
                                         variant="outline"
                                         size="sm"
@@ -432,7 +452,9 @@ export function PluginReview({ onReviewed }: { onReviewed?: () => Promise<void> 
                         )}
                     </div>
                 );
-            })}
+            })}</div>}
+                </section>
+            ))}
         </div>
     );
 }

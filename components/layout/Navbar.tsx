@@ -14,7 +14,7 @@ import type { getDictionary } from '@/get-dictionary';
 import { cn } from '@/lib/utils';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, X, Heart, CodeXml, ChevronDown, Globe, Check, MessageSquarePlus, Search, Star } from 'lucide-react';
+import { ChevronLeft, Menu, X, Heart, CodeXml, ChevronDown, Globe, Check, MessageSquarePlus, Search, Star } from 'lucide-react';
 import { OPEN_FEATURE_REQUEST_EVENT } from '@/components/FeatureRequestWidget';
 import { SupportDialog } from '@/components/SupportDialog';
 import { GithubStarCount } from '@/components/layout/GithubStarCount';
@@ -211,6 +211,20 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
         closeMenus();
         setIsSupportOpen(true);
     };
+
+    // 后台里不放宣传导航，只留标志回官网
+    if (/^\/[^/]+\/admin(\/|$)/.test(pathname)) {
+        return (
+            <header className="fixed inset-x-0 top-0 z-50 border-b border-king-forest/10 bg-white/95 backdrop-blur-xl" data-site-header>
+                <div className="mx-auto flex h-18 max-w-[1160px] items-center px-5 lg:px-10">
+                    <Link href={`/${lang}`} className="flex min-h-11 items-center gap-2 rounded-md text-sm text-neutral-gray-dark hover:text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest">
+                        <ChevronLeft aria-hidden className="h-4 w-4" strokeWidth={1.75} />
+                        <img src="/logo.png" alt={nav.homeAria} className="max-h-7 w-auto" />
+                    </Link>
+                </div>
+            </header>
+        );
+    }
 
     return (
         <header className="fixed inset-x-0 top-0 z-50 border-b border-king-forest/10 bg-white/95 backdrop-blur-xl" data-site-header>

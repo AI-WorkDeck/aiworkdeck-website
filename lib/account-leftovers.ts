@@ -102,6 +102,9 @@ const RULES: Rule[] = [
   clear('gateway_request', 'responseJson = NULL', 'responseJson IS NOT NULL'),
   clear('orders', 'payerOpenid = NULL', 'payerOpenid IS NOT NULL'),
   clear('orders', 'providerRef = NULL', "channel = 'wxvp' AND status <> 'pending' AND providerRef IS NOT NULL"),
+  // 「内部 / 测试」标记：只有我们自己的账号留着，跟着换成占位编号，这样它以前的钱不会回到统计里
+  remove('internal_mark', "kind = 'account' AND id = @id AND internal = 0"),
+  { table: 'internal_mark', action: 'unlink', where: "kind = 'account' AND id = @id", set: 'id = @tombstone' },
   // 用户请求：已办结的只留编号、类型、日期和状态。没办结的留到办结，那时由 lib/account-requests.ts 同样清掉（联系邮箱在注销时由它的 keepReplyAddress 抄进去）；
   // 其中按邮箱提交的先记下账户已注销，因为邮箱以后对不上账户了
   { table: 'account_request', action: 'unlink', where: "status = 'done' AND (userId = @id OR email = @address)", set: CLEARED_REQUEST },

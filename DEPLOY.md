@@ -626,7 +626,7 @@ RAM 子用户的权限按最小给：OSS 侧只需要该 bucket 的
 ### 7.3.1 账目公开（dev-board#611 / #612）
 
 「每半年公布一次账目与使用情况」这个承诺的落点：官网 `/transparency` 公开页 +
-后台「商业化 → 账目公开」编辑器 + 导出给 GitHub 的 Markdown。
+后台「收入与成本 → 账目公开」编辑器 + 导出给 GitHub 的 Markdown。
 
 ```bash
 # 跨站取数共享密钥（openssl rand -base64 32）。**两台服务器必须配同一个值**——
@@ -1357,7 +1357,7 @@ npx tsx --tsconfig tsconfig.json scripts/clean-closed-accounts.mts --site intl -
 | `a closed account needs a manual check` | 注销后又收到付款，或有用量没能扣费 | 看下一段 |
 
 **注销后付款**：钱没有入账到任何账户。同时发到 `AWD_COST_ALERT_EMAIL`（要配了 Resend 才发得出，与成本预警同一套），
-并列在官网后台「商业化 → 注销后付款」。按交易号到支付方退款，再标为已处理。`channel` 是 `appstore-subscription` 的是苹果续订，
+并列在官网后台「收入与成本 → 注销后付款」。按交易号到支付方退款，再标为已处理。`channel` 是 `appstore-subscription` 的是苹果续订，
 只有本人能向 Apple 申请退款和取消；苹果退款后这一条会自动结掉。两样都没配的站点，每天看一次后台。
 
 **回退到不认识 `account_closing` 的版本，按这个顺序做**（只在线上查一次 0 不够：查完到切换之间还可能有人点注销）：
@@ -1673,10 +1673,14 @@ OpenRouter 桌面直连保留既有子key机制：按可用金额设limit，并�
 
 ### 维护者后台双站切换（dev-board#1596）
 
-`/zh/admin` 与 `/zh/admin/telemetry` 顶部可选择国内站/国际站，选项保存在当前页面
-`adminSite=cn|intl` 参数中。登录只校验入口站的 `AWD_ADMIN_TOKEN`；所有远端管理请求
+`/zh/admin` 的概览把两站相加（另一站经转发接口只取汇总数），其余页面右上角选择国内站/国际站，
+选项保存在 `adminSite=cn|intl` 参数中。登录只校验入口站的 `AWD_ADMIN_TOKEN`；所有远端管理请求
 （含社区管理、反馈附件、账本票据和 CSV/资源包下载）由入口站服务器受限转发。
 两站数据库、用户登录、账务及币种保持分离，不做数据合库或同步。
+
+首屏数字的口径只在 `lib/admin-metrics.ts`，取数在 `lib/admin-summary.ts`。「内部 / 测试」账号不计入：
+公司域名邮箱、种子账号、配置里的商店审核账号和 `dev` 版本的电脑自动认定，其余在「用户」页标记，
+或部署后在站点目录运行 `scripts/mark-internal.mts`（先不加 `--apply` 看个数）。
 
 启用前需先将本版本部署到两站，以提供 `X-AWD-Admin-Site` 响应标识。仅需要国内入口时，
 只在北京官网原有 `.env.local` 新增 `AWD_ADMIN_RELAY_TOKEN`，值对应国际站现有

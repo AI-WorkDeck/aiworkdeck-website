@@ -18,7 +18,7 @@ interface Item {
 
 /** 账户注销之后又收到的付款、没能扣费的用量。钱没有入账到任何账户，要人工退款或核对。 */
 export function ClosedPayments() {
-    const { fetch } = useAdminSite();
+    const { fetch, locale } = useAdminSite();
     const [items, setItems] = useState<Item[] | null>(null);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(0);
@@ -61,11 +61,11 @@ export function ClosedPayments() {
             {error && <Notice tone="danger">{error}</Notice>}
             {items === null ? <TableSkeleton /> : items.length === 0 ? <EmptyState icon={Inbox} title="没有要处理的" /> : (
                 <TableShell>
-                    <Thead><th className={TH}>时间</th><th className={TH}>类型</th><th className={TH}>编号与详情</th><th className={TH}>状态</th></Thead>
+                    <Thead><tr><th className={TH}>时间</th><th className={TH}>类型</th><th className={TH}>编号与详情</th><th className={TH}>状态</th></tr></Thead>
                     <tbody>
                         {items.map(item => (
                             <tr key={item.id} className={TR}>
-                                <td className={`${TD} whitespace-nowrap`}>{item.createdAt.replace('T', ' ').slice(0, 16)}</td>
+                                <td className={`${TD} whitespace-nowrap`}>{new Date(item.createdAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}</td>
                                 <td className={`${TD} whitespace-nowrap`}>{item.kind === 'payment' ? '注销后付款' : '用量没扣费'}</td>
                                 <td className={TD}>
                                     <p className="font-mono text-xs text-neutral-dark-bg">{item.ref}</p>
