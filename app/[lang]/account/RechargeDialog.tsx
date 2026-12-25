@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Loader2, CheckCircle, XCircle, Info } from 'lucide-react';
 import { siteConfig, formatSiteAmount } from '@/lib/site-config';
 import { SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
+import { watchPayment } from '@/lib/watch-payment';
 
 /**
  * 钱包充值。两站两种支付形态，同一个订单接口：
@@ -56,19 +57,20 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
     const [successMsg, setSuccessMsg] = useState('');
     /** 回跳落地待确认的订单；null = 本次进页面不是从收银台回来的。 */
     const [returnOrder, setReturnOrder] = useState<{ orderNo: string; canceled: boolean } | null>(null);
-    const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+    /** 二维码还在、但两分钟内没有确认到付款。 */
+    const [unconfirmed, setUnconfirmed] = useState(false);
+    const stopWatching = useRef<(() => void) | null>(null);
 
     const stopPolling = () => {
-        if (pollTimer.current) {
-            clearInterval(pollTimer.current);
-            pollTimer.current = null;
-        }
+        stopWatching.current?.();
+        stopWatching.current = null;
     };
 
     const reset = () => {
         stopPolling();
         setStatus('idle');
         setQrCode('');
+        setUnconfirmed(false);
         setErrorMsg('');
         setErrorTitle('');
         setSuccessMsg('');
@@ -91,48 +93,18 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
      */
     useEffect(() => stopPolling, []);
 
-    const pollPaymentStatus = (
-        orderNo: string,
-        maxTries: number,
-        timeout: { title: string; msg: string }
-    ) => {
-        let count = 0;
+    const watch = (orderNo: string, quickTries: number, onUnconfirmed: () => void, keepWatching: boolean) => {
         stopPolling();
-
-        /** @returns 是否已确认（true 表示可以停表） */
-        const checkOnce = async (): Promise<boolean> => {
-            try {
-                const res = await fetch(`/api/payment/query?outTradeNo=${encodeURIComponent(orderNo)}`);
-                const data = await res.json();
-                if (data.order?.status === 'paid') {
-                    stopPolling();
-                    // 同一个回跳落点会接到充值单，也会接到购买单
-                    setSuccessMsg(data.order.kind === 'recharge' ? t.rechargeSuccess : t.payConfirmed);
-                    setStatus('success');
-                    onPaid();
-                    return true;
-                }
-            } catch {
-                // 网络抖动继续轮询
-            }
-            return false;
-        };
-
-        // 先立刻查一次再进轮询：webhook 往往比用户回跳更早到（真机实测早 2 秒），
-        // 等满一个 2 秒周期才发第一次请求，等于让一笔已经结算的订单干等着
-        void checkOnce().then((done) => {
-            if (done) return;
-            pollTimer.current = setInterval(async () => {
-                count++;
-                if (await checkOnce()) return;
-                if (count >= maxTries) {
-                    stopPolling();
-                    setErrorTitle(timeout.title);
-                    setErrorMsg(timeout.msg);
-                    setStatus('error');
-                }
-            }, 2000);
-        });
+        stopWatching.current = watchPayment(async () => {
+            const res = await fetch(`/api/payment/query?outTradeNo=${encodeURIComponent(orderNo)}`);
+            const data = await res.json();
+            if (data.order?.status !== 'paid') return false;
+            // 同一个回跳落点会接到充值单，也会接到购买单
+            setSuccessMsg(data.order.kind === 'recharge' ? t.rechargeSuccess : t.payConfirmed);
+            setStatus('success');
+            onPaid();
+            return true;
+        }, { quickTries, onUnconfirmed, keepWatching });
     };
 
     // 回跳落地：URL 上的参数只是「有单待确认」的线索，用完立刻从地址栏抹掉——
@@ -166,10 +138,11 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
         }
         setStatus('confirming');
         // 超时不当失败：用户可能真付了、只是 webhook 还没到，谎报失败比等一会儿更糟
-        pollPaymentStatus(returnOrder.orderNo, RETURN_CONFIRM_TRIES, {
-            title: t.rechargePendingTitle,
-            msg: t.rechargePendingHint,
-        });
+        watch(returnOrder.orderNo, RETURN_CONFIRM_TRIES, () => {
+            setErrorTitle(t.rechargePendingTitle);
+            setErrorMsg(t.rechargePendingHint);
+            setStatus('error');
+        }, false);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [returnOrder]);
 
@@ -215,10 +188,8 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
             }
             setQrCode(data.qrCode);
             setStatus('pending');
-            pollPaymentStatus(data.outTradeNo, SCAN_CONFIRM_TRIES, {
-                title: t.rechargeFailed,
-                msg: t.rechargeTimeout,
-            });
+            // 两分钟没确认到，码照样能付：码留着，只改说法，别让人再付一次
+            watch(data.outTradeNo, SCAN_CONFIRM_TRIES, () => setUnconfirmed(true), true);
         } catch (error: any) {
             setStatus('error');
             setErrorMsg(error.message || t.rechargeFailed);
@@ -353,10 +324,12 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
                                 <img src={qrCode} alt={t.rechargeScan} className="w-48 max-w-full h-auto" />
                             </div>
                         </div>
-                        <p className="text-center text-sm text-neutral-gray-medium">{t.qrHint}</p>
-                        <div className="flex justify-center">
-                            <Loader2 className="h-6 w-6 animate-spin text-king-forest" />
-                        </div>
+                        <p role="status" className="text-center text-sm text-neutral-gray-medium">{unconfirmed ? t.rechargeTimeout : t.qrHint}</p>
+                        {!unconfirmed && (
+                            <div className="flex justify-center">
+                                <Loader2 className="h-6 w-6 animate-spin text-king-forest" />
+                            </div>
+                        )}
                     </div>
                 )}
 

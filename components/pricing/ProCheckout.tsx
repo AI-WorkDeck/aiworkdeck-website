@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { formatPrice } from '@/lib/price';
 import { PRO_INTRO_MONTHS, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
 import { proCheckoutMode } from '@/lib/pro-purchase-flag';
+import { watchPayment } from '@/lib/watch-payment';
 
 /**
  * 个人 Pro 一键扫码下单（定价页 ProCard 与账户页 SubscriptionSection 共用）。
@@ -116,13 +117,12 @@ function ProCheckoutModal({
     const [qrCode, setQrCode] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
     const nonce = useRef('');
-    const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+    const [unconfirmed, setUnconfirmed] = useState(false);
+    const stopWatching = useRef<(() => void) | null>(null);
 
     const stopPolling = () => {
-        if (pollTimer.current) {
-            clearInterval(pollTimer.current);
-            pollTimer.current = null;
-        }
+        stopWatching.current?.();
+        stopWatching.current = null;
     };
     useEffect(() => stopPolling, []);
 
@@ -132,28 +132,15 @@ function ProCheckoutModal({
     const successUrl = (orderNo: string) =>
         `/${lang}/pricing/pro/success?order=${encodeURIComponent(orderNo)}`;
 
-    const poll = (orderNo: string) => {
-        let count = 0;
+    const watch = (orderNo: string) => {
         stopPolling();
-        pollTimer.current = setInterval(async () => {
-            count++;
-            try {
-                const res = await fetch(`/api/payment/query?outTradeNo=${encodeURIComponent(orderNo)}`);
-                const data = await res.json();
-                if (data.order?.status === 'paid') {
-                    stopPolling();
-                    router.push(successUrl(orderNo));
-                    return;
-                }
-            } catch {
-                // 网络抖动继续轮询
-            }
-            if (count >= 90) {
-                stopPolling();
-                setStep('error');
-                setErrorMsg(labels.timeout);
-            }
-        }, 2000);
+        stopWatching.current = watchPayment(async () => {
+            const res = await fetch(`/api/payment/query?outTradeNo=${encodeURIComponent(orderNo)}`);
+            const data = await res.json();
+            if (data.order?.status !== 'paid') return false;
+            router.push(successUrl(orderNo));
+            return true;
+        }, { quickTries: 90, onUnconfirmed: () => setUnconfirmed(true), keepWatching: true });
     };
 
     const requestOrder = useCallback(async (skuId: ProSkuId) => {
@@ -182,6 +169,7 @@ function ProCheckoutModal({
         setStep('creating');
         setErrorMsg('');
         setQrCode('');
+        setUnconfirmed(false);
         const targetSku: ProSkuId = initialSku ?? (introOffer && !introOffer.eligible ? 'pro_monthly' : 'pro_monthly_intro');
         try {
             let result = await requestOrder(targetSku);
@@ -212,7 +200,7 @@ function ProCheckoutModal({
             }
             setQrCode(data.qrCode);
             setStep('pending');
-            poll(data.outTradeNo);
+            watch(data.outTradeNo);
         } catch {
             setStep('error');
             setErrorMsg(labels.failed);
@@ -304,13 +292,15 @@ function ProCheckoutModal({
                                     <img src={qrCode} alt={labels.scan} className="h-48 w-48" />
                                 </div>
                             </div>
-                            <p className="text-center text-sm text-neutral-gray-medium">{labels.qrHint}</p>
+                            <p role="status" className="text-center text-sm text-neutral-gray-medium">{unconfirmed ? labels.timeout : labels.qrHint}</p>
                             <p className="text-center text-xs text-neutral-gray-medium" data-legal-pending="founder-counsel">
                                 {labels.terms}
                             </p>
-                            <div className="flex justify-center">
-                                <Loader2 className="h-5 w-5 animate-spin text-king-forest" />
-                            </div>
+                            {!unconfirmed && (
+                                <div className="flex justify-center">
+                                    <Loader2 className="h-5 w-5 animate-spin text-king-forest" />
+                                </div>
+                            )}
                         </div>
                     )}
 

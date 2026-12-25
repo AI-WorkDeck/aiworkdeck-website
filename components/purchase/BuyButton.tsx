@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, CheckCircle, XCircle, BadgeCheck } from 'lucide-react';
 import { formatPrice } from '@/lib/price';
 import { siteConfig } from '@/lib/site-config';
+import { watchPayment } from '@/lib/watch-payment';
 
 /**
  * 付费条目购买入口（PR-W3）。与充值对话框同一套订单接口（kind=purchase + skuId），
@@ -72,14 +73,13 @@ export function BuyButton({
     );
     const [qrCode, setQrCode] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
-    const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+    const [unconfirmed, setUnconfirmed] = useState(false);
+    const stopWatching = useRef<(() => void) | null>(null);
     const isRedirectChannel = siteConfig.paymentChannel === 'stripe';
 
     const stopPolling = () => {
-        if (pollTimer.current) {
-            clearInterval(pollTimer.current);
-            pollTimer.current = null;
-        }
+        stopWatching.current?.();
+        stopWatching.current = null;
     };
 
     useEffect(() => stopPolling, []);
@@ -107,34 +107,22 @@ export function BuyButton({
         );
     }
 
-    const pollPaymentStatus = (orderNo: string) => {
-        let count = 0;
+    const watch = (orderNo: string) => {
         stopPolling();
-        pollTimer.current = setInterval(async () => {
-            count++;
-            try {
-                const res = await fetch(`/api/payment/query?outTradeNo=${orderNo}`);
-                const data = await res.json();
-                if (data.order?.status === 'paid') {
-                    stopPolling();
-                    setStatus('success');
-                    return;
-                }
-            } catch {
-                // 网络抖动继续轮询
-            }
-            if (count >= 60) {
-                stopPolling();
-                setStatus('error');
-                setErrorMsg(labels.timeout);
-            }
-        }, 2000);
+        stopWatching.current = watchPayment(async () => {
+            const res = await fetch(`/api/payment/query?outTradeNo=${orderNo}`);
+            const data = await res.json();
+            if (data.order?.status !== 'paid') return false;
+            setStatus('success');
+            return true;
+        }, { quickTries: 60, onUnconfirmed: () => setUnconfirmed(true), keepWatching: true });
     };
 
     const createOrder = async () => {
         setStatus('creating');
         setErrorMsg('');
         setQrCode('');
+        setUnconfirmed(false);
         try {
             const res = await fetch('/api/payment/create', {
                 method: 'POST',
@@ -169,7 +157,7 @@ export function BuyButton({
                 }
                 setQrCode(data.qrCode);
                 setStatus('pending');
-                pollPaymentStatus(data.outTradeNo);
+                watch(data.outTradeNo);
             } else {
                 setStatus('error');
                 setErrorMsg(data.error || labels.failed);
@@ -244,10 +232,12 @@ export function BuyButton({
                                     <img src={qrCode} alt={labels.scan} className="w-48 h-48" />
                                 </div>
                             </div>
-                            <p className="text-center text-sm text-neutral-gray-medium">{labels.qrHint}</p>
-                            <div className="flex justify-center">
-                                <Loader2 className="h-6 w-6 animate-spin text-king-forest" />
-                            </div>
+                            <p role="status" className="text-center text-sm text-neutral-gray-medium">{unconfirmed ? labels.timeout : labels.qrHint}</p>
+                            {!unconfirmed && (
+                                <div className="flex justify-center">
+                                    <Loader2 className="h-6 w-6 animate-spin text-king-forest" />
+                                </div>
+                            )}
                         </div>
                     )}
 
