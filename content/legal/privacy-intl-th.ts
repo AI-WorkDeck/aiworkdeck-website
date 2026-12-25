@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, siteConfigOf, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/th.json';
@@ -10,6 +10,8 @@ const C = companyLegalContent(dictionary.companyEntity, 'th');
 
 const E = siteConfig.legalEntity;
 const TOKENS: Record<string, string> = {
+  G_nameEn: siteConfigOf('cn').legalEntity.nameEn,
+  G_nameZh: siteConfigOf('cn').legalEntity.nameZh,
   C_operator: C.operator,
   C_controller: C.controller,
   C_separateServices: C.separateServices,
@@ -53,16 +55,17 @@ export const legalDoc: LegalDocument = hydrate({
   "eyebrow": "Legal",
   "title": "Privacy Policy",
   "effectiveLabel": "Effective {__T_SITE_LEGAL_EFFECTIVE_DATE__} · {__T_C_revision__}",
-  "intro": "This policy explains how {__T_E_nameEn__} collects, uses, stores and discloses personal data when you use {__T_siteConfig_host__} and the AI WorkDeck desktop application, and what rights you have. We suggest reading it in full; if you only want the gist, the summary below covers it.",
+  "summaryLead": "โดยค่าเริ่มต้น เอกสาร โปรเจกต์ และประวัติการทำงานบนเดสก์ท็อปจะอยู่ในเครื่องของคุณเอง เนื้อหาจะออกจากเครื่องก็ต่อเมื่อคุณเลือกใช้คุณสมบัติออนไลน์ เช่น AI หรือส่วนเสริม Office/WPS เราไม่ใช้เนื้อหาของคุณในการฝึกโมเดล และเราไม่ขายข้อมูลส่วนบุคคล",
+  "intro": "นโยบายนี้อธิบายว่า {__T_E_nameEn__} เก็บรวบรวม ใช้ จัดเก็บ และเปิดเผยข้อมูลส่วนบุคคลอย่างไรเมื่อคุณใช้ www.workdeck.ai และแอปเดสก์ท็อป AI WorkDeck และคุณมีสิทธิอะไรบ้าง เราแนะนำให้อ่านทั้งฉบับ หากต้องการเพียงสาระสำคัญ สรุปด้านล่างครอบคลุมไว้แล้ว",
   "highlightsTitle": "The short version",
   "highlights": [
     "**The Office/WPS add-in uses cloud processing.** The current document, necessary conversation history and references you select reach our hosted backend, then OpenRouter and the inference provider serving your selected model. Raw document bodies use transient memory; user messages, AI replies and reasoning remain until you delete the conversation. See clauses 6 and 8.",
-    "**The desktop application is local-first:** your documents, projects and work history stay on your own machine. They are not uploaded, not retained, and never used to train models.",
-    "**The site sets exactly one cookie** (`awd_session`, to keep you signed in). It is strictly necessary, so there is no consent banner to click through. No third-party analytics, no advertising, no tracking, and web fonts are self-hosted.",
-    "**Desktop telemetry is anonymous**: a random install identifier, the app version and whitelisted event names. No IP address is stored, nothing is linked to your account, no document content is included, and it can be switched off in settings.",
-    "**Three things leave the country you are in.** Content you send to the AI goes to OpenRouter in the United States. Payments go to Stripe. **Product feedback you choose to send goes to a server we operate in mainland China** — clause 7 explains why and what that means.",
-    "**You can delete your account yourself** from your account page. We delete or anonymise your data within 30 days, except transaction records we are legally required to keep — see clause 8.",
-    "**Your rights** — access, rectification, erasure, portability, restriction, objection, withdrawal of consent — are set out in clause 10. Write to ; we respond within one month. You may also complain to the data protection authority where you live.",
+    "**แอปเดสก์ท็อปจัดเก็บข้อมูลไว้ในเครื่องโดยค่าเริ่มต้น** เมื่อคุณใช้คุณสมบัติออนไลน์ เนื้อหาที่คุณสมบัตินั้นต้องใช้จะถูกส่งไปยังเซิร์ฟเวอร์หรือผู้ให้บริการที่เกี่ยวข้อง ดูข้อ 6 เราไม่ใช้เนื้อหาของคุณในการฝึกโมเดล",
+    "**คุกกี้** เว็บไซต์ใช้คุกกี้เพียงเพื่อให้คุณอยู่ในสถานะเข้าสู่ระบบ และเพื่อจดจำเว็บไซต์และภาษาของคุณ ไม่มีคุกกี้วิเคราะห์หรือคุกกี้โฆษณา ดูข้อ 4",
+    "**สถิติการใช้งานเดสก์ท็อป**: ปัจจุบันเว็บไซต์ระหว่างประเทศไม่รับสถิติการใช้งานจากแอปเดสก์ท็อป เวอร์ชันในอนาคตจะถามคุณก่อน และจะส่งเฉพาะเมื่อคุณยอมรับเท่านั้น",
+    "**ข้อมูลของคุณอาจถูกประมวลผลนอกประเทศที่คุณอยู่** รวมถึงในสิงคโปร์ สหรัฐอเมริกา และจีนแผ่นดินใหญ่ ดูข้อ 6 และ 7",
+    "**คุณลบบัญชีได้ด้วยตนเอง**จากหน้าบัญชีของคุณ เราจะลบหรือทำให้ข้อมูลของคุณไม่สามารถระบุตัวตนได้ภายใน 30 วัน ยกเว้นบันทึกธุรกรรมที่กฎหมายกำหนดให้เราต้องเก็บไว้และสำเนาในข้อมูลสำรอง ดูข้อ 8",
+    "**สิทธิของคุณ** ได้แก่ การเข้าถึง การแก้ไข การลบ การโอนย้ายข้อมูล การจำกัดการประมวลผล การคัดค้าน และการถอนความยินยอม ระบุไว้ในข้อ 10 โปรดเขียนถึง {__T_E_contactEmail__} เราจะตอบกลับภายในหนึ่งเดือน คุณยังร้องเรียนต่อหน่วยงานคุ้มครองข้อมูลในถิ่นที่คุณอาศัยอยู่ได้ด้วย",
     "{__T_C_separateServices__}"
   ],
   "tocTitle": "Contents",
@@ -77,7 +80,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "For anything concerning privacy or data protection — including exercising your rights — write to . That address reaches the person responsible for data protection at our company."
+          "text": "สำหรับเรื่องใด ๆ เกี่ยวกับความเป็นส่วนตัวหรือการคุ้มครองข้อมูล รวมถึงการใช้สิทธิของคุณ โปรดเขียนถึง {__T_E_contactEmail__} ที่อยู่ดังกล่าวส่งถึงผู้รับผิดชอบด้านการคุ้มครองข้อมูล"
         },
         {
           "type": "p",
@@ -86,6 +89,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "callout",
           "text": "{__T_C_separateServices__}"
+        },
+        {
+          "type": "p",
+          "text": "นับตั้งแต่วันที่นโยบายนี้มีผลบังคับใช้ เราเป็นผู้ควบคุมข้อมูลของเว็บไซต์ระหว่างประเทศ ก่อนวันดังกล่าวผู้ควบคุมข้อมูลคือ Beijing Gongfu เรายังคงประมวลผลข้อมูลบัญชี ธุรกรรม และเนื้อหาที่เก็บรวบรวมไว้ก่อนหน้านั้นภายใต้นโยบายนี้ สิทธิของคุณไม่ได้รับผลกระทบ"
         },
         {
           "type": "p",
@@ -106,7 +113,7 @@ export const legalDoc: LegalDocument = hydrate({
           "head": [
             "Context",
             "ข้อมูล",
-            "Purpose",
+            "วัตถุประสงค์",
             "Legal basis"
           ],
           "rows": [
@@ -129,7 +136,7 @@ export const legalDoc: LegalDocument = hydrate({
               "Performance of a contract (Art. 6(1)(b))"
             ],
             [
-              "Payments",
+              "การชำระเงิน",
               "Order number, Stripe payment identifier, amount, currency, tax status, country, payment status, timestamps",
               "Take payment, calculate tax, reconcile, handle refunds and chargebacks",
               "Contract (Art. 6(1)(b)) + legal obligation for tax and accounting records (Art. 6(1)(c))"
@@ -159,48 +166,54 @@ export const legalDoc: LegalDocument = hydrate({
               "Performance of a contract (Art. 6(1)(b))"
             ],
             [
+              "การใช้ AI การอัปโหลด การแชร์ หรือการสำรองข้อมูล",
+              "เนื้อหาที่คุณส่ง และบริบทที่คุณสมบัตินั้นต้องใช้",
+              "ให้บริการคุณสมบัติที่คุณใช้",
+              "สำหรับข้อมูลเกี่ยวกับคุณ: การปฏิบัติตามสัญญา (มาตรา 6(1)(b))"
+            ],
+            [
               "Product feedback",
               "The text you write, any file or screenshot you attach, app version, and an installation identifier",
               "Diagnose the problem, fix it, and reply to you",
               "Your consent, given by choosing to send it (Art. 6(1)(a))"
             ],
             [
-              "Desktop telemetry",
-              "Random install identifier (UUID), app version, whitelisted event names, a session sequence key, a small set of non-sensitive attributes",
+              "สถิติการใช้งานเดสก์ท็อป",
+              "ตัวระบุการติดตั้งแบบสุ่ม วันที่ เวอร์ชันแอป และแพลตฟอร์ม จำนวนการใช้งานแยกตามคุณสมบัติ และตามผู้ให้บริการ AI โมเดล เครื่องมือ Skill และประเภทเรื่องงาน การใช้โทเคน ค่าใช้จ่าย และจำนวนนาทีที่ใช้งาน ส่วนเหตุการณ์โดยละเอียดต้องเปิดแยกต่างหาก",
               "Measure activity and feature use, diagnose crashes",
-              "Your consent (Art. 6(1)(a)); can be switched off at any time"
+              "ความยินยอมของคุณ (มาตรา 6(1)(a)) เว็บไซต์ระหว่างประเทศไม่รับข้อมูลเหล่านี้จนกว่าแอปเดสก์ท็อปเวอร์ชันใหม่จะได้ขอความยินยอมจากคุณ เมื่อให้ความยินยอมแล้ว คุณปิดได้ทุกเมื่อ"
             ],
             [
               "Server logs",
-              "Timestamp, request path, status code, IP address, user agent",
+              "ที่อยู่ IP เวลาที่เข้าถึง URL ของคำขอ (ซึ่งอาจมีชื่อผู้ใช้ ตัวระบุอุปกรณ์ ตัวระบุการสนทนา หรือหมายเลขคำสั่งซื้อ) รหัสสถานะ ขนาดการตอบกลับ หน้าอ้างอิง และข้อมูลเบราว์เซอร์",
               "Keep the service secure, mitigate attacks, diagnose faults",
               "Our legitimate interest in operating a secure service (Art. 6(1)(f))"
             ],
             [
-                "การซิงก์คลังความรู้ของทีม/สำนักงาน (Team Vault)",
-                "โน้ต Markdown ไฟล์แนบ และชื่อไฟล์/โฟลเดอร์ที่สมาชิกใส่ไว้ในคลังความรู้ของทีมหรือสำนักงาน; บัญชี ID ของผู้เขียนและเวลาของทุกเวอร์ชัน; สถานะการล็อกโฟลเดอร์",
-                "ซิงก์คลังความรู้ระหว่างสมาชิกทีม เก็บประวัติเวอร์ชันและย้อนกลับได้ และบังคับใช้การล็อกโฟลเดอร์",
-                "Performance of a contract (Art. 6(1)(b))",
+              "การซิงก์คลังความรู้ของทีม/สำนักงาน (Team Vault)",
+              "โน้ต Markdown ไฟล์แนบ และชื่อไฟล์/โฟลเดอร์ที่สมาชิกใส่ไว้ในคลังความรู้ของทีมหรือสำนักงาน; บัญชี ID ของผู้เขียนและเวลาของทุกเวอร์ชัน; สถานะการล็อกโฟลเดอร์",
+              "ซิงก์คลังความรู้ระหว่างสมาชิกทีม เก็บประวัติเวอร์ชันและย้อนกลับได้ และบังคับใช้การล็อกโฟลเดอร์",
+              "Performance of a contract (Art. 6(1)(b))"
             ],
             [
-                "บอร์ดปริมาณงานของทีม (ไม่บังคับ)",
-                "ต่อสมาชิกต่อวัน: จำนวนนาทีที่ใช้งาน จำนวนครั้งที่เปิดแอป จำนวนรอบสนทนา AI จำนวนการเรียกเครื่องมือ AI จำนวนการแก้ไขโดย AI และด้วยตนเอง จำนวนโครงการที่สร้าง จำนวนงานที่ยังไม่มอบหมาย ต่อโครงการ: จำนวนนาที รอบ AI และการแก้ไข โดยมีชื่อโครงการเฉพาะเมื่อทีมเปิด \"แชร์ชื่อโครงการ\" (มิฉะนั้นเป็นรหัสนิรนาม)",
-                "แสดงบอร์ดปริมาณงานแก่ผู้จัดการทีมและสำนักงาน",
-                "Performance of a contract (Art. 6(1)(b))",
-            ],
+              "บอร์ดปริมาณงานของทีม (ไม่บังคับ)",
+              "ต่อสมาชิกต่อวัน: จำนวนนาทีที่ใช้งาน จำนวนครั้งที่เปิดแอป จำนวนรอบสนทนา AI จำนวนการเรียกเครื่องมือ AI จำนวนการแก้ไขโดย AI และด้วยตนเอง จำนวนโครงการที่สร้าง จำนวนงานที่ยังไม่มอบหมาย ต่อโครงการ: จำนวนนาที รอบ AI และการแก้ไข โดยมีชื่อโครงการเฉพาะเมื่อทีมเปิด \"แชร์ชื่อโครงการ\" (มิฉะนั้นเป็นรหัสนิรนาม)",
+              "แสดงบอร์ดปริมาณงานแก่ผู้จัดการทีมและสำนักงาน",
+              "Performance of a contract (Art. 6(1)(b))"
+            ]
           ]
         },
         {
           "type": "callout",
-          "text": "**About telemetry:** the IP address of a telemetry request is used in memory for rate limiting only and is **never written to the database**. Nothing records a link between the random install identifier and your account, so we cannot trace telemetry back to a person. Turning telemetry off in settings stops it entirely; nothing else about the product changes."
+          "text": "**เกี่ยวกับสถิติการใช้งาน:** นับตั้งแต่วันที่นโยบายนี้มีผลบังคับใช้ เว็บไซต์ระหว่างประเทศไม่รับสถิติการใช้งานจากแอปเดสก์ท็อป และจะทิ้งข้อมูลใด ๆ ที่ได้รับ ตารางข้างต้นระบุสิ่งที่บันทึกของเซิร์ฟเวอร์เก็บไว้ แอปเดสก์ท็อปเวอร์ชันในอนาคตจะอธิบายก่อนว่าเราได้รับสถิติเหล่านี้และเพราะเหตุใด แล้วถามว่าคุณต้องการเปิดใช้หรือไม่ เมื่อเปิดแล้ว คุณปิดได้ทุกเมื่อในการตั้งค่า โดยส่วนอื่นของผลิตภัณฑ์ไม่เปลี่ยนแปลง เราไม่รับสถิติที่สะสมไว้ก่อนคุณตัดสินใจเลือก สถิติใช้ตัวระบุการติดตั้งแบบสุ่ม ไม่เชื่อมโยงกับบัญชีของคุณ และไม่มีเนื้อหาเอกสาร"
         },
         {
           "type": "p",
-          "text": "Where we rely on legitimate interests, we have weighed that interest against your rights and concluded it does not override them; the processing is limited to security and fault diagnosis, and you may object at any time under clause 10."
+          "text": "ในกรณีที่เราอาศัยประโยชน์โดยชอบด้วยกฎหมาย การประมวลผลจะจำกัดอยู่ที่การรักษาความปลอดภัยและการวินิจฉัยข้อผิดพลาด และคุณคัดค้านได้ทุกเมื่อตามข้อ 10"
         },
         {
           "type": "p",
-          "text": "Providing the data marked as necessary for the contract is a condition of having an account: without it we cannot create or run one. Everything based on consent is genuinely optional."
+          "text": "คุณต้องให้ข้อมูลที่จำเป็นต่อการสร้างและใช้งานบัญชี ข้อมูลที่จำเป็นสำหรับคุณสมบัติอื่นจะต้องให้เฉพาะเมื่อคุณใช้คุณสมบัตินั้น ทุกสิ่งที่อาศัยความยินยอมเป็นเรื่องที่เลือกได้"
         }
       ]
     },
@@ -215,10 +228,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "ul",
           "items": [
-            "Your documents, case files or project files and their contents — the desktop application is local-first and these stay on your device;",
+            "เอกสาร แฟ้มคดี หรือไฟล์โปรเจกต์ของคุณและเนื้อหาภายใน โดยค่าเริ่มต้นสิ่งเหล่านี้อยู่ในอุปกรณ์ของคุณ ยกเว้นสิ่งที่คุณส่งเมื่อใช้คุณสมบัติออนไลน์",
             "Your desktop AI conversations — the desktop application talks to the model provider directly; hosted processing and retention for the Office/WPS add-in are covered separately in clauses 6 and 8;",
             "Special category data under Art. 9 GDPR: we neither ask for nor want data revealing health, ethnicity, political opinions, religion, trade union membership, sex life or biometric identifiers;",
-            "Government identifiers, payment card numbers (Stripe handles those and we never see them), location, contacts, call logs, messages or photo libraries;",
+            "หมายเลขประจำตัวที่ออกโดยรัฐ หมายเลขบัตรชำระเงิน (Stripe เป็นผู้จัดการและเราไม่เคยเห็น) ตำแหน่งที่ตั้ง รายชื่อติดต่อ บันทึกการโทร ข้อความ หรือคลังรูปภาพ (นอกเหนือจากไฟล์ที่คุณเลือกอัปโหลด)",
             "Your browsing outside this service — we run no third-party analytics or advertising SDK, and we do not buy data about you from anyone."
           ]
         },
@@ -234,13 +247,13 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "The site sets one cookie:"
+          "text": "เว็บไซต์ตั้งคุกกี้ต่อไปนี้ คุณสามารถบล็อกหรือลบได้ในเบราว์เซอร์ของคุณ:"
         },
         {
           "type": "table",
           "head": [
             "ชื่อ",
-            "Purpose",
+            "วัตถุประสงค์",
             "Attributes",
             "Lifetime"
           ],
@@ -250,16 +263,24 @@ export const legalDoc: LegalDocument = hydrate({
               "Keeps you signed in",
               "HttpOnly, SameSite=Lax, Secure",
               "30 days"
+            ],
+            [
+              "awd_site",
+              "จดจำเว็บไซต์ที่คุณเลือก",
+              "SameSite=Lax",
+              "1 ปี"
+            ],
+            [
+              "awd_lang",
+              "จดจำภาษาที่คุณเลือก",
+              "SameSite=Lax",
+              "1 ปี"
             ]
           ]
         },
         {
-          "type": "callout",
-          "text": "**This is why there is no cookie banner.** Under the ePrivacy Directive, consent is required for cookies that are not strictly necessary. Ours is strictly necessary — it exists only to keep you signed in and cannot be switched off while you stay signed in. We use no analytics, advertising or cross-site tracking cookies, so there is nothing to ask you about."
-        },
-        {
           "type": "p",
-          "text": "Web fonts are bundled into the site at build time, so loading a page makes no request to any third-party host. You can delete the cookie in your browser; the effect is the same as signing out."
+          "text": "เว็บไซต์ยังเก็บฉบับร่าง Skill ที่ยังทำไม่เสร็จ และเครื่องหมายว่าคุณได้ติดตั้งแอปเดสก์ท็อปแล้ว ไว้ในที่จัดเก็บภายในของเบราว์เซอร์ หน้าที่มีการยืนยันว่าเป็นมนุษย์จะส่งที่อยู่ IP และสัญญาณของเบราว์เซอร์และอุปกรณ์ของคุณไปยัง Cloudflare เพื่อการยืนยันและเพื่อปรับปรุงการตรวจจับบอตของ Cloudflare"
         }
       ]
     },
@@ -272,7 +293,7 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "Running the service: identifying accounts, checking entitlements, settling charges, delivering what you bought;",
             "Security: spotting anomalous sign-ins and abuse, rate limiting, mitigating attacks, diagnosing faults;",
-            "Improving the product: aggregate statistics from anonymous telemetry showing which features get used and where people drop off;",
+            "การปรับปรุงผลิตภัณฑ์: ข้อมูลรวมจากสถิติการใช้งานที่แสดงว่าคุณสมบัติใดถูกใช้ และผู้ใช้เลิกใช้กลางคันที่จุดใด",
             "Handling your feedback: reading what you send, reproducing the problem, fixing it and replying to you;",
             "ข้อผูกพันตามกฎหมาย: การเก็บรักษาบันทึกภาษีและบัญชีที่กฎหมายกำหนด;",
             "การสื่อสารกับคุณ: การเปลี่ยนแปลงบริการ เหตุการณ์ด้านความปลอดภัย และการเปลี่ยนแปลงข้อกำหนด"
@@ -294,7 +315,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "เราไม่มอบข้อมูลส่วนบุคคลของคุณให้แก่บุคคลที่สาม ยกเว้นกรณีดังต่อไปนี้ โดยแต่ละรายทำหน้าที่เป็นผู้ประมวลผลข้อมูลของเรา หรือเป็นผู้ควบคุมข้อมูลอิสระเพื่อวัตถุประสงค์ของตนเอง ภายใต้เงื่อนไขที่ตนเองเผยแพร่"
+          "text": "เราไม่ให้ข้อมูลส่วนบุคคลของคุณแก่บุคคลที่สาม ยกเว้นในกรณีต่อไปนี้"
         },
         {
           "type": "table",
@@ -306,16 +327,28 @@ export const legalDoc: LegalDocument = hydrate({
           ],
           "rows": [
             [
-              "Stripe, Inc. และ Stripe Payments Europe, Ltd.",
+              "Stripe",
               "หมายเลขคำสั่งซื้อ จำนวนเงิน สกุลเงิน คำอธิบายรายการ ประเทศที่ใช้ในการออกบิลของคุณ และหมายเลขทะเบียนภาษีที่คุณกรอก รายละเอียดบัตรจะถูกส่งไปยัง Stripe โดยตรงและไม่ถึงเราเลย",
               "รับชำระเงิน คำนวณและเก็บภาษี ดำเนินการคืนเงินและ chargeback",
-              "ไอร์แลนด์และสหรัฐอเมริกา"
+              "สหรัฐอเมริกาและที่ตั้งอื่นตามที่ Stripe เผยแพร่"
             ],
             [
-              "OpenRouter, Inc.",
+              "{__T_G_nameEn__}",
+              "ข้อมูลที่เก็บบนเซิร์ฟเวอร์ของเว็บไซต์ระหว่างประเทศและในข้อมูลสำรอง",
+              "เป็นผู้ถือบัญชีเซิร์ฟเวอร์และบัญชีที่เก็บข้อมูลสำรอง",
+              "จีนแผ่นดินใหญ่ โดยข้อมูลจัดเก็บในสิงคโปร์"
+            ],
+            [
+              "Zhen Shan Mei Grace Legacy Limited (ฮ่องกง)",
+              "ไฟล์ที่ส่งต่อผ่านการอัปโหลดจากโทรศัพท์",
+              "เป็นผู้ถือบัญชีที่เก็บข้อมูลสำหรับการอัปโหลดจากโทรศัพท์",
+              "ฮ่องกง โดยไฟล์จัดเก็บในสิงคโปร์"
+            ],
+            [
+              "OpenRouter, Inc. และผู้ให้บริการอนุมานของโมเดลที่คุณเลือก",
               "เนื้อหาที่คุณส่งไปยัง AI และคีย์โควตาที่ออกให้แก่คุณ",
               "กำหนดเส้นทางการเรียกใช้โมเดล และวัดปริมาณการใช้งาน",
-              "สหรัฐอเมริกา"
+              "สหรัฐอเมริกา ส่วนผู้ให้บริการอนุมานขึ้นอยู่กับโมเดล"
             ],
             [
               "GitHub, Inc.",
@@ -324,38 +357,74 @@ export const legalDoc: LegalDocument = hydrate({
               "สหรัฐอเมริกา"
             ],
             [
-              "Alibaba Cloud (Singapore) Private Limited",
-              "ข้อมูลทางเทคนิคระดับเซิร์ฟเวอร์และเครือข่ายสำหรับเว็บไซต์นี้",
-              "การโฮสต์และเครือข่ายสำหรับเว็บไซต์นี้",
+              "Alibaba Cloud",
+              "ข้อมูลที่จัดเก็บในเว็บไซต์ ฐานข้อมูล ข้อมูลสำรอง และไฟล์ที่อัปโหลด",
+              "โฮสติ้งและการจัดเก็บ",
               "สิงคโปร์"
             ],
             [
-              "กล่องรับข้อเสนอแนะของเรา",
+              "Resend",
+              "ที่อยู่อีเมลและข้อความ",
+              "ส่งรหัสและการแจ้งเตือน",
+              "สหรัฐอเมริกา"
+            ],
+            [
+              "Alibaba Cloud Direct Mail",
+              "ที่อยู่อีเมลและรหัส",
+              "ส่งรหัสไปยังกล่องจดหมายในจีนแผ่นดินใหญ่",
+              "จีนแผ่นดินใหญ่"
+            ],
+            [
+              "Cloudflare",
+              "ที่อยู่ IP สัญญาณของเบราว์เซอร์และอุปกรณ์",
+              "การยืนยันว่าเป็นมนุษย์",
+              "สหรัฐอเมริกาและเครือข่ายทั่วโลกของ Cloudflare"
+            ],
+            [
+              "Bocha, Qichacha, Tushare, PKULaw",
+              "คำค้นเมื่อคุณใช้การค้นหา",
+              "การค้นหาเว็บ บริษัท หลักทรัพย์ และกฎหมาย",
+              "จีนแผ่นดินใหญ่"
+            ],
+            [
+              "Alibaba Cloud OCR และ Tingwu",
+              "รูปภาพหรือไฟล์บันทึกเสียงที่คุณส่ง",
+              "การรู้จำข้อความ การถอดเสียงเป็นข้อความ",
+              "จีนแผ่นดินใหญ่"
+            ],
+            [
+              "App Store และผู้ขายที่ลงทะเบียนไว้คือ Beijing Jingwei Zi Yi Technology Co Ltd; Google Play และผู้พัฒนาที่ลงทะเบียนไว้คือ Zhen Shan Mei Grace Legacy Limited",
+              "บันทึกการซื้อผ่านร้านค้าของคุณ",
+              "ดำเนินการซื้อผ่านร้านค้า",
+              "สหรัฐอเมริกา จีนแผ่นดินใหญ่ ฮ่องกง"
+            ],
+            [
+              "กล่องรับความคิดเห็น",
               "เฉพาะข้อเสนอแนะที่คุณเลือกส่งด้วยตัวเอง พร้อมสิ่งที่คุณแนบมาด้วยเท่านั้น",
               "วินิจฉัยและแก้ไขปัญหาที่คุณรายงาน",
-              "จีนแผ่นดินใหญ่ — ดูข้อ 7"
+              "สิงคโปร์; จีนแผ่นดินใหญ่สำหรับเวอร์ชันก่อน 0.93.0"
             ]
           ]
         },
         {
           "type": "callout",
-          "text": "**สิ่งที่ควรทราบเกี่ยวกับการไหลของเนื้อหา AI** การเชื่อมต่อโดยตรงจากเดสก์ท็อปที่อธิบายด้านล่างนี้ไม่มีผลกับส่วนเสริม Office/WPS ซึ่งใช้เส้นทางแบบโฮสต์ตามที่ระบุในข้อนี้ เมื่อคุณใช้ช่องทาง AI ของแพลตฟอร์มในแอปพลิเคชันเดสก์ท็อป เนื้อหาของคุณจะถูกส่ง**โดยตรง**จากเครื่องของคุณไปยัง OpenRouter และไม่ผ่านเซิร์ฟเวอร์ของเราเลย — เราเพียงออกคีย์โควตาให้และไม่สามารถเห็นบทสนทนาของคุณได้ เมื่อคุณใช้ฟีเจอร์ \"ร่าง Skill ด้วย AI\" บนเว็บไซต์ คำสั่งที่คุณพิมพ์จะถูกส่งต่อไปยัง OpenRouter ผ่านเซิร์ฟเวอร์ของเรา ไม่ว่ากรณีใด เนื้อหาจะถูกส่งออกจากประเทศที่คุณอยู่ เมื่อเว็บไซต์นานาชาติออกคีย์ AI ของแพลตฟอร์มและรายการโมเดลให้คุณ เว็บไซต์จะค้นหาประเทศหรือภูมิภาคของคุณจากที่อยู่ IP ของคุณในฐานข้อมูลที่เก็บไว้บนเซิร์ฟเวอร์ของเราเอง เพื่อกำหนดว่าโมเดลใดใช้งานได้ในภูมิภาคของคุณ การค้นหานี้ไม่ถูกส่งไปยังบุคคลที่สามใด ๆ ไม่มีการเก็บที่อยู่ IP หรือผลการค้นหา และรหัสดังกล่าวจะถูกแคชไว้บนอุปกรณ์ของคุณเท่านั้นเป็นเวลาไม่เกิน 24 ชั่วโมง"
+          "text": "**เรื่องที่ว่าเนื้อหา AI ถูกส่งไปที่ใดจริงควรอธิบายไว้** การเชื่อมต่อโดยตรงจากเดสก์ท็อปที่อธิบายด้านล่างไม่ใช้กับส่วนเสริม Office/WPS ซึ่งใช้เส้นทางผ่านโฮสต์ตามที่ระบุไว้ในข้อนี้ เมื่อคุณใช้ช่องทาง AI ของแพลตฟอร์มในแอปเดสก์ท็อป เนื้อหาของคุณจะส่งจากเครื่องของคุณไปยัง OpenRouter **โดยตรง** และไม่ผ่านเซิร์ฟเวอร์ของเราเลย เราเพียงออกคีย์โควตาและไม่สามารถเห็นการสนทนาของคุณ เมื่อคุณใช้ “การร่าง Skill โดยมี AI ช่วย” บนเว็บไซต์ ข้อความสรุปความต้องการที่คุณพิมพ์จะถูกเซิร์ฟเวอร์ของเราส่งต่อไปยัง OpenRouter เนื้อหาอาจถูกประมวลผลนอกประเทศที่คุณอยู่ เมื่อเว็บไซต์ระหว่างประเทศออกคีย์ AI ของแพลตฟอร์มและรายการโมเดลให้คุณ ระบบจะค้นหาประเทศหรือภูมิภาคของคุณจากที่อยู่ IP ในฐานข้อมูลที่เก็บบนเซิร์ฟเวอร์ของเราเอง เพื่อตัดสินว่าโมเดลใดใช้ได้ในภูมิภาคของคุณ การค้นหานี้ไม่ถูกส่งให้บุคคลที่สาม ทั้งที่อยู่ IP และผลลัพธ์ของคุณไม่ถูกจัดเก็บ และรหัสดังกล่าวถูกแคชไว้เฉพาะในอุปกรณ์ของคุณไม่เกิน 24 ชั่วโมง"
         },
         {
           "type": "p",
-          "text": "**การตรวจหาอัปเดตของแอป** เมื่อเลือกเว็บไซต์แล้ว แอปเดสก์ท็อปจะดาวน์โหลดรายการอัปเดต (manifest) ที่มีลายเซ็นเป็นระยะ และเมื่อมีเวอร์ชันใหม่กว่า จะดาวน์โหลดแพ็กเกจอัปเดตหรือตัวติดตั้งที่ตรงกัน ทุกสิ่งที่ดาวน์โหลดจะได้รับการตรวจสอบด้วยกุญแจสาธารณะที่ฝังอยู่ในแอปและค่าแฮชในรายการอัปเดตก่อนใช้งาน คำขอเหล่านี้ใช้ดึงไฟล์เท่านั้น ไม่มีการอัปโหลดข้อมูลเอกสาร โครงการ หรือบัญชี และเซิร์ฟเวอร์จะเห็นที่อยู่ IP ของคุณและเวลาที่ส่งคำขอ โฮสต์ที่ใช้: แหล่งอัปเดตของเรา www.aiworkdeck.com (พาธ /update/desktop/) และการดาวน์โหลด GitHub Release บน github.com (GitHub จะเปลี่ยนเส้นทางไปยังโฮสต์จัดเก็บไฟล์ของตนเพื่อให้ดาวน์โหลด) เว็บไซต์จีนจะลองแหล่งอัปเดตของเราก่อนแล้วจึงลอง GitHub ส่วนเว็บไซต์สากลจะลอง GitHub ก่อน และ**หากเชื่อมต่อ GitHub ไม่ได้ (เช่น ในเครือข่ายจีนแผ่นดินใหญ่) จะเปลี่ยนไปใช้แหล่งอัปเดตของเรา** ซึ่งให้ไฟล์ที่มีลายเซ็นชุดเดียวกัน บิลด์แบบคลีน (clean build) ใช้เฉพาะแหล่งอัปเดตที่ระบุไว้ในตัวติดตั้ง และอินสแตนซ์ที่แยกไว้ (เช่น เมื่อตั้งค่า AWD_HOME) จะไม่ตรวจหาอัปเดต"
+          "text": "**การตรวจสอบอัปเดตแอป** เมื่อเลือกเว็บไซต์แล้ว แอปเดสก์ท็อปจะดาวน์โหลดรายการอัปเดตที่ลงลายเซ็นเป็นระยะ และเมื่อมีเวอร์ชันใหม่กว่า จะดาวน์โหลดแพ็กเกจอัปเดตหรือตัวติดตั้งที่ตรงกัน ทุกสิ่งที่ดาวน์โหลดจะถูกตรวจสอบกับกุญแจสาธารณะที่ฝังในแอปและค่าแฮชในรายการอัปเดตก่อนนำไปใช้ คำขอเหล่านี้เพียงดึงไฟล์เท่านั้น ไม่มีการอัปโหลดข้อมูลเอกสาร โปรเจกต์ หรือบัญชี และเซิร์ฟเวอร์จะได้รับที่อยู่ IP ของคุณ เวลาที่ส่งคำขอ และ URL ของคำขอ โฮสต์ที่ใช้ได้แก่ แหล่งอัปเดต www.aiworkdeck.com (ดำเนินการโดย Beijing Gongfu เส้นทาง /update/desktop/) และการดาวน์โหลด GitHub Release บน github.com (GitHub จะเปลี่ยนเส้นทางไปยังโฮสต์จัดเก็บไฟล์ของตนเองเพื่อส่งไฟล์) เว็บไซต์จีนจะลองแหล่งอัปเดตดังกล่าวก่อนและ GitHub เป็นลำดับที่สอง ส่วนเว็บไซต์ระหว่างประเทศจะลอง GitHub ก่อน และ**หากเข้าถึง GitHub ไม่ได้ (เช่น บนเครือข่ายในจีนแผ่นดินใหญ่) จะเปลี่ยนไปใช้แหล่งอัปเดตดังกล่าวแทน** ซึ่งให้บริการไฟล์ที่ลงลายเซ็นชุดเดียวกัน บิลด์แบบคลีนใช้เฉพาะแหล่งอัปเดตที่ประทับไว้ในตัวติดตั้ง และอินสแตนซ์แบบแยก (เช่น ที่ตั้งค่า AWD_HOME) จะไม่ตรวจสอบอัปเดต"
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.relayInbox,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.relayInboxIntl
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.relayAssistants
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.assistantContext,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.assistantContext
         },
         {
           "type": "p",
@@ -372,56 +441,12 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "{__T_C_crossBorder__}"
         },
         {
-          "type": "table",
-          "head": [
-            "รายการที่โอน",
-            "ปลายทาง",
-            "มาตรการคุ้มครองที่เราอาศัย"
-          ],
-          "rows": [
-            [
-              "การดำเนินงานเกี่ยวกับบัญชี กระเป๋าเงิน และเว็บไซต์ของเราเอง",
-              "{__T_C_controllerHosting__}",
-              "จำเป็นเพื่อการปฏิบัติตามสัญญาของคุณกับเรา (มาตรา 49(1)(b) GDPR); ข้อผูกพันตามสัญญากับผู้ให้บริการโฮสติ้ง"
-            ],
-            [
-              "เนื้อหาที่คุณส่งผ่านช่องทาง AI ของแพลตฟอร์ม ส่วนเสริม Office/WPS หรือฟีเจอร์ร่าง Skill ด้วย AI",
-              "สหรัฐอเมริกา (OpenRouter, Inc.)",
-              "Standard Contractual Clauses ในข้อกำหนดของผู้ให้บริการ และความจำเป็นเพื่อการให้บริการฟีเจอร์ที่คุณร้องขอ"
-            ],
-            [
-              "การชำระเงิน",
-              "ไอร์แลนด์และสหรัฐอเมริกา (Stripe)",
-              "Standard Contractual Clauses ในข้อตกลงการประมวลผลข้อมูลของ Stripe; EU-US Data Privacy Framework เมื่อมีผลใช้บังคับ"
-            ],
-            [
-              "การดาวน์โหลดตัวติดตั้ง",
-              "สหรัฐอเมริกา (GitHub, Inc.)",
-              "จำเป็นเพื่อการให้บริการ; Standard Contractual Clauses ในข้อกำหนดของผู้ให้บริการ"
-            ],
-            [
-              "ไฟล์อัปเดตแอปเมื่อเชื่อมต่อ GitHub ไม่ได้",
-              "จีนแผ่นดินใหญ่ (เซิร์ฟเวอร์ของเราในปักกิ่ง www.aiworkdeck.com)",
-              "จำเป็นสำหรับฟังก์ชันอัปเดตที่คุณใช้ เซิร์ฟเวอร์เห็นเพียงที่อยู่ IP ของคุณและเวลาที่ส่งคำขอ"
-            ],
-            [
-              "ข้อเสนอแนะเกี่ยวกับผลิตภัณฑ์ที่คุณเลือกส่ง",
-              "จีนแผ่นดินใหญ่ (เซิร์ฟเวอร์ของเราเอง)",
-              "Your explicit consent, given by sending the feedback (Art. 49(1)(a) GDPR)"
-            ]
-          ]
-        },
-        {
-          "type": "callout",
-          "text": "**Feedback you send reaches a server in mainland China. We want you to know that before you press send.** The feedback inbox is a machine we operate in Beijing, shared with our China service. Chinese law gives state authorities powers to compel access to data held there that are broader than those in the EEA, the UK or Hong Kong, and no contractual safeguard we could offer would change that. We therefore treat feedback as consent-based and entirely optional: the product works exactly the same if you never send any. **Do not paste client material, case details or anything confidential into a feedback message.** If you want to report a problem without that transfer, email us instead and say so."
-        },
-        {
-          "type": "callout",
-          "text": "**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads from this site are currently served only by GitHub, which cannot be avoided. When GitHub cannot be reached, the desktop app's update files come from our Beijing server www.aiworkdeck.com, which sees only your IP address and the time of the request."
+          "type": "p",
+          "text": "การส่งความคิดเห็นเกี่ยวกับผลิตภัณฑ์เป็นเรื่องที่เลือกได้ทั้งหมด โปรดอย่าใส่เอกสารของลูกค้า รายละเอียดคดี หรือข้อมูลลับลงในความคิดเห็น"
         },
         {
           "type": "p",
-          "text": "Where a transfer rests on your consent, you can withdraw it at any time — stop sending feedback, or switch the AI channel — and we stop the corresponding transfer. Withdrawal does not affect the lawfulness of what happened before it. You can ask us for a copy of the relevant transfer safeguards by email."
+          "text": "แอปเดสก์ท็อปสามารถใช้ผู้ให้บริการโมเดลของคุณเองหรือโมเดลในเครื่องแทนได้ ในกรณีนั้นเนื้อหา AI จะไม่ผ่าน OpenRouter"
         }
       ]
     },
@@ -431,7 +456,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "callout",
-          "text": "**Add-in document and conversation retention.** Inline document bodies and raw tool arguments/results are used for the current turn and transient memory caches, not stored in the request queue or conversation history. The add-in does not automatically create durable conversation summaries. Queued input bodies expire after at most 30 minutes and may be evicted earlier or lost on restart; a new upload is then required. User messages, AI replies and reasoning remain as conversation history **until the user deletes the conversation, with no separate automatic expiry**. This includes document text pasted by the user or quoted by the AI. Conversation deletion also removes queue requests and derived summaries and clears document caches; billing usage records remain. Copies already mirrored to a desktop project follow that project's rules and are not remotely erased by deleting the cloud conversation. Earlier versions stored inline bodies in the queue and tool excerpts and summaries in conversation storage. This update removes historical inline bodies from the live request queue. It also removes raw tool excerpts and derived summaries from conversations still identifiable as Office/WPS add-in conversations through their request-source records. Historical conversations without those source records cannot be reliably classified and are not covered by this Office-specific cleanup. Operational backups and material already sent to third parties are separate; this is not a promise of retrospective erasure of every copy."
+          "text": "**การเก็บรักษาเอกสารและการสนทนาของส่วนเสริม** เนื้อหาเอกสารที่ส่งแบบอินไลน์และอาร์กิวเมนต์/ผลลัพธ์ดิบของเครื่องมือใช้สำหรับรอบการทำงานปัจจุบันและแคชชั่วคราวในหน่วยความจำ ไม่จัดเก็บในคิวคำขอหรือประวัติการสนทนา ส่วนเสริมไม่สร้างสรุปการสนทนาแบบถาวรโดยอัตโนมัติ เนื้อหาอินพุตที่อยู่ในคิวจะหมดอายุภายในไม่เกิน 30 นาที และอาจถูกนำออกก่อนหน้านั้นหรือสูญหายเมื่อรีสตาร์ต ซึ่งต้องอัปโหลดใหม่ ข้อความของผู้ใช้ คำตอบของ AI และการให้เหตุผลจะคงอยู่เป็นประวัติการสนทนา**จนกว่าผู้ใช้จะลบการสนทนา โดยไม่มีการหมดอายุอัตโนมัติแยกต่างหาก** ซึ่งรวมถึงข้อความจากเอกสารที่ผู้ใช้วางหรือที่ AI ยกมาอ้าง การลบการสนทนายังลบคำขอในคิวและสรุปที่สร้างต่อยอด และล้างแคชเอกสาร ส่วนบันทึกการใช้งานเพื่อการเรียกเก็บเงินยังคงอยู่ สำเนาที่ได้ซิงก์ไปยังโปรเจกต์บนเดสก์ท็อปแล้วจะเป็นไปตามกฎของโปรเจกต์นั้น และจะไม่ถูกลบจากระยะไกลเมื่อลบการสนทนาบนคลาวด์ เวอร์ชันก่อนหน้านี้จัดเก็บเนื้อหาแบบอินไลน์ในคิว และจัดเก็บข้อความตัดตอนจากเครื่องมือและสรุปในที่เก็บการสนทนา ข้อมูลสำรองเพื่อการดำเนินงานและเนื้อหาที่ส่งให้บุคคลที่สามไปแล้วเป็นเรื่องแยกต่างหาก ข้อความนี้ไม่ใช่คำมั่นว่าจะลบสำเนาทุกชุดย้อนหลัง"
         },
         {
           "type": "table",
@@ -465,30 +490,34 @@ export const legalDoc: LegalDocument = hydrate({
               "24 months, or until the reported issue is closed and any reply to you is sent, whichever is later; deleted on request at any time"
             ],
             [
-              "Anonymous telemetry",
+              "สถิติการใช้งาน",
               "24 months, then deleted on a rolling basis"
             ],
             [
               "Server logs",
-              "90 days"
+              "หกเดือนปฏิทิน"
             ],
             [
-                "การซิงก์คลังความรู้ของทีม/สำนักงาน (Team Vault)",
-                "เก็บไว้ตราบเท่าที่ทีมหรือสำนักงานยังคงอยู่ ไฟล์ที่ถูกลบและเวอร์ชันก่อนหน้าจะเก็บเป็นประวัติเพื่อให้กู้คืนได้ เนื้อหาที่สมาชิกเขียนยังคงอยู่ในคลังของทีมแม้สมาชิกนั้นออกจากทีม ติดต่อเราเพื่อลบคลังความรู้ทั้งหมดของทีมหรือสำนักงาน เนื้อหาในคลังจะถูกส่งไปยังโมเดล AI เฉพาะเมื่อสมาชิกใช้ฟีเจอร์ AI ที่อ่านเนื้อหานั้น (เช่น หน่วยความจำของทีมในแชต AI) และเราไม่นำไปใช้ฝึกโมเดล",
+              "การซิงก์คลังความรู้ของทีม/สำนักงาน (Team Vault)",
+              "เก็บไว้ตราบเท่าที่ทีมหรือสำนักงานยังคงอยู่ ไฟล์ที่ถูกลบและเวอร์ชันก่อนหน้าจะเก็บเป็นประวัติเพื่อให้กู้คืนได้ เนื้อหาที่สมาชิกเขียนยังคงอยู่ในคลังของทีมแม้สมาชิกนั้นออกจากทีม ติดต่อเราเพื่อลบคลังความรู้ทั้งหมดของทีมหรือสำนักงาน เนื้อหาในคลังจะถูกส่งไปยังโมเดล AI เฉพาะเมื่อสมาชิกใช้ฟีเจอร์ AI ที่อ่านเนื้อหานั้น (เช่น หน่วยความจำของทีมในแชต AI) และเราไม่นำไปใช้ฝึกโมเดล"
             ],
             [
-                "บอร์ดปริมาณงานของทีม (ไม่บังคับ)",
-                "จะไม่รับข้อมูลใดจนกว่าผู้ดูแลสำนักงาน (ทีมที่ไม่อยู่ในสำนักงาน: ผู้ดูแลทีม) จะเปิดบอร์ด เมื่อเปิดแล้วเดสก์ท็อปส่งย้อนหลังได้สูงสุด 30 วัน เมื่อปิด ข้อมูลจะถูกซ่อนแต่ยังเก็บไว้ เก็บไว้ตราบที่ทีมยังอยู่ หากทีมย้ายไปสำนักงานอื่น ประวัติจะย้ายตามไป และผู้ดูแลทีมสำนักงานใหญ่ของสำนักงานนั้นจะเห็นได้ เมื่อสมาชิกลบบัญชี ข้อมูลของสมาชิกจะถูกทำให้เป็นนิรนามทันที ทีมจะเหลือเพียงยอดรวมแบบไม่ระบุตัวตน และสามารถติดต่อเราเพื่อขอลบได้",
-            ],
+              "บอร์ดปริมาณงานของทีม (ไม่บังคับ)",
+              "จะไม่รับข้อมูลใดจนกว่าผู้ดูแลสำนักงาน (ทีมที่ไม่อยู่ในสำนักงาน: ผู้ดูแลทีม) จะเปิดบอร์ด เมื่อเปิดแล้วเดสก์ท็อปส่งย้อนหลังได้สูงสุด 30 วัน เมื่อปิด ข้อมูลจะถูกซ่อนแต่ยังเก็บไว้ เก็บไว้ตราบที่ทีมยังอยู่ หากทีมย้ายไปสำนักงานอื่น ประวัติจะย้ายตามไป และผู้ดูแลทีมสำนักงานใหญ่ของสำนักงานนั้นจะเห็นได้ เมื่อสมาชิกลบบัญชี ข้อมูลของสมาชิกจะถูกทำให้เป็นนิรนามทันที ทีมจะเหลือเพียงยอดรวมแบบไม่ระบุตัวตน และสามารถติดต่อเราเพื่อขอลบได้"
+            ]
           ]
         },
         {
           "type": "callout",
-          "text": "**On deletion.** You can close your account yourself from your account page. Within 30 days we delete your profile, credentials, account key hashes and session data, and we anonymise everything else that is not covered by the retention rule above. What survives is the financial record: order and ledger rows, stripped down to the transaction identifier, amount, tax data and dates needed to satisfy tax and company law. That subset is not something we are allowed to delete on request, and no provider in this position can honestly promise otherwise."
+          "text": "**เรื่องการลบ** คุณปิดบัญชีได้ด้วยตนเองจากหน้าบัญชีของคุณ ภายใน 30 วัน เราจะลบโปรไฟล์ ข้อมูลรับรอง ค่าแฮชของคีย์บัญชี และข้อมูลเซสชันของคุณ และเราจะทำให้ข้อมูลอื่นทั้งหมดที่ไม่อยู่ภายใต้หลักเกณฑ์การเก็บรักษาข้างต้นไม่สามารถระบุตัวตนได้ นอกจากบันทึกของเซิร์ฟเวอร์และสำเนาสำรอง ซึ่งเป็นไปตามตารางข้างต้นและย่อหน้าถัดไป สิ่งที่ยังคงอยู่คือบันทึกทางการเงิน ได้แก่ แถวรายการคำสั่งซื้อและบัญชีแยกประเภท ที่ตัดเหลือเพียงตัวระบุธุรกรรม จำนวนเงิน ข้อมูลภาษี และวันที่ที่จำเป็นต่อการปฏิบัติตามกฎหมายภาษีและกฎหมายบริษัท ข้อมูลส่วนนั้นเราไม่ได้รับอนุญาตให้ลบตามคำขอ และไม่มีผู้ให้บริการรายใดในสถานะเช่นนี้จะสัญญาเป็นอย่างอื่นได้อย่างซื่อตรง"
         },
         {
           "type": "p",
-          "text": "**ประวัติโครงการในข้อมูลสำรองบนคลาวด์** เมื่อปิดประวัติเวอร์ชันของโครงการ (ซึ่งจะลบประวัติของโครงการนั้น) หรือลบโครงการ สำเนาประวัติของโครงการนั้นจะถูกลบออกจากข้อมูลสำรองบนคลาวด์ด้วย (หากออฟไลน์อยู่ จะลบเมื่อเชื่อมต่อครั้งถัดไป) ส่วนสำเนาในข้อมูลสำรองที่เข้ารหัสบนเซิร์ฟเวอร์ของเราจะหมดอายุภายใน 28 วัน"
+          "text": "**ประวัติโปรเจกต์ในการสำรองข้อมูลบนคลาวด์** การปิดประวัติเวอร์ชันของโปรเจกต์ (ลบประวัติ) หรือการลบโปรเจกต์ จะลบสำเนาประวัติของโปรเจกต์นั้นออกจากการสำรองข้อมูลบนคลาวด์ด้วย (หากออฟไลน์ จะลบเมื่อเชื่อมต่อครั้งถัดไป) สำเนาในข้อมูลสำรองของเซิร์ฟเวอร์เป็นไปตามย่อหน้าถัดไป"
+        },
+        {
+          "type": "p",
+          "text": "**สำเนาในข้อมูลสำรอง** สำเนาในข้อมูลสำรองไม่หายไปทันทีเมื่อคุณลบเนื้อหาหรือปิดบัญชี ข้อมูลสำรองตามปกติในที่เก็บข้อมูลสำรองจะถูกลบตามกฎหมดอายุ 21 วัน โดยเวอร์ชันเก่าเก็บไว้อีก 7 วัน และข้อมูลสำรองตามปกติบนเซิร์ฟเวอร์จะถูกแทนที่ด้วยชุดใหม่ตามลำดับ"
         },
         {
           "type": "p",
@@ -542,7 +571,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "How to exercise them: edit your details, revoke account keys, switch telemetry off, and close your account yourself from your account page. For anything else, write to  saying which account you mean and what you want. We may ask you to verify your identity, and we will not ask for more identifying data than necessary to do so."
+          "text": "วิธีใช้สิทธิ: แก้ไขรายละเอียดของคุณ เพิกถอนคีย์บัญชี และปิดบัญชีได้จากหน้าบัญชีของคุณ ปิดสถิติการใช้งานได้ในการตั้งค่าของเดสก์ท็อป สำหรับเรื่องอื่น โปรดเขียนถึง {__T_E_contactEmail__} โดยระบุว่าหมายถึงบัญชีใดและต้องการอะไร เราอาจขอให้คุณยืนยันตัวตน และจะไม่ขอข้อมูลระบุตัวตนเกินกว่าที่จำเป็นต่อการนั้น"
         },
         {
           "type": "callout",
@@ -560,7 +589,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "A parent or guardian who becomes aware of such a case can reach us at  and we will act on it without delay."
+          "text": "บิดามารดาหรือผู้ปกครองที่ทราบถึงกรณีเช่นนี้สามารถติดต่อเราที่ {__T_E_contactEmail__} และเราจะดำเนินการโดยไม่ชักช้า"
         }
       ]
     },
@@ -584,7 +613,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "For any question, request or complaint about this policy or our handling of your personal data, write to . We reply within one month."
+          "text": "หากมีคำถาม คำขอ หรือข้อร้องเรียนใด ๆ เกี่ยวกับนโยบายนี้หรือการจัดการข้อมูลส่วนบุคคลของคุณโดยเรา โปรดเขียนถึง {__T_E_contactEmail__} เราจะตอบกลับภายในหนึ่งเดือน"
         },
         {
           "type": "p",

@@ -1021,6 +1021,7 @@
     "submitNew": "Υποβολή νέου Skill",
     "viewPublic": "Προβολή δημόσιου προφίλ",
     "errors": {
+      "terms_required": "Οι όροι ενημερώθηκαν. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.",
       "invalid_credentials": "Λανθασμένο όνομα χρήστη ή κωδικός πρόσβασης",
       "invalid_username": "Μη έγκυρη μορφή ονόματος χρήστη",
       "invalid_email": "Εισαγάγετε μια έγκυρη διεύθυνση email",
@@ -1069,6 +1070,9 @@
     "agreeMid": " και ",
     "privacyLink": "Πολιτική Απορρήτου",
     "agreeSuffix": ", οι οποίες περιλαμβάνουν όριο ευθύνης και ρήτρα διαιτησίας.",
+    "agreeBoxPrefix": "Έχω διαβάσει και αποδέχομαι τους ",
+    "agreeBoxSuffix": ", οι οποίες περιλαμβάνουν όριο ευθύνης και ρήτρα διαιτησίας.",
+    "agreeBoxNeeded": "Επιλέξτε αυτό το πλαίσιο για να συνεχίσετε.",
     "siteNoticeBody": "Αυτός είναι ο λογαριασμός σας στο {site}. Το {other} χρησιμοποιεί ξεχωριστό σύστημα λογαριασμών: λογαριασμοί, υπόλοιπο Credits, αγορές και κλειδιά λογαριασμού δεν είναι κοινόχρηστα και θα χρειαστεί να εγγραφείτε εκεί ξεχωριστά.",
     "siteNoticeLink": "Μετάβαση στο {other}",
     "phoneTab": "Τηλέφωνο",
@@ -1541,7 +1545,34 @@
       "fetchedAt": "Ενημερώθηκε {time}"
     },
     "rechargeProTip": "Συμβουλή: Το Personal Pro κοστίζει τώρα {intro}/μήνα (κανονικά {monthly}/μήνα) με {monthlyCredits} Credits/30 ημέρες και 3GB cloud.",
-    "rechargeProTipCta": "Επιλογή Personal Pro με ¥9.9 ->"
+    "rechargeProTipCta": "Επιλογή Personal Pro με ¥9.9 ->",
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    }
   },
   "accountRequest": {
     "title": "Υποβολή αιτήματος",
@@ -2892,6 +2923,7 @@
     "retention": "Περιλήψεις, ερωτήσεις, απαντήσεις και παραπομπές αποθηκεύονται στον λογαριασμό cloud σας. Η απενεργοποίηση διαγράφει τις περιλήψεις και συνομιλίες του βοηθού, όχι τα αρχικά αρχεία. Μια νέα συνομιλία δεν διαγράφει παλιές εγγραφές. Μπορείτε επίσης να ζητήσετε διαγραφή μέσω του σχετικού καναλιού αυτής της σελίδας.",
     "report": "Οι αναφορές περιλαμβάνουν το κείμενο που επιλέγετε να στείλετε και αναγκαία στοιχεία λογαριασμού, πλατφόρμας, συνομιλίας και διαχείρισης. Υποστηρίζουν τη διερεύνηση και, αν είναι ενεργή η αυτόματη ταξινόμηση, μπορεί να υποβάλλονται σε επεξεργασία από ρυθμισμένες υπηρεσίες AI. Δεν επισυνάπτονται αυτόματα πλήρεις συνομιλίες, αρχεία έργων ή αρχεία καταγραφής εκτέλεσης.",
     "relayInbox": "**Εισερχόμενα μόνιμων οδηγιών στο κινητό (ζωντανή αναμετάδοση μόνο στη μνήμη, χωρίς αποθήκευση στο cloud).** Όταν προβάλλετε εγγραφές μόνιμων οδηγιών ή ενεργείτε επάνω τους από το κινητό, τα αιτήματα περνούν μέσω της μνήμης από το υπάρχον cloud backend του πρόσθετου (addin.aiworkdeck.com / addin.workdeck.ai) προς την επιτραπέζια εφαρμογή σας που είναι σε σύνδεση, η οποία επιστρέφει τη σύνοψη της αναφοράς και εφαρμόζει τοπικά την απόφασή σας· τίποτα δεν αποθηκεύεται στη βάση δεδομένων του cloud, σε δίσκο ή σε αρχεία καταγραφής.",
+    "relayInboxIntl": "**Εισερχόμενα μόνιμων οδηγιών στο κινητό (ζωντανή αναμετάδοση μόνο στη μνήμη, χωρίς αποθήκευση στο cloud).** Όταν προβάλλετε εγγραφές μόνιμων οδηγιών ή ενεργείτε επάνω τους από το κινητό, τα αιτήματα περνούν μέσω της μνήμης από το υπάρχον cloud backend του πρόσθετου (addin.aiworkdeck.com / addin.workdeck.ai) προς την εφαρμογή υπολογιστή σας που είναι σε σύνδεση, η οποία επιστρέφει τη σύνοψη της αναφοράς και εφαρμόζει τοπικά την απόφασή σας· το περιεχόμενο δεν αποθηκεύεται μόνιμα στη βάση δεδομένων του cloud ή σε δίσκο ούτε γράφεται σε αρχεία καταγραφής.",
     "relayAssistants": "**Συνομιλία με βοηθούς και προβολή μόνιμων οδηγιών από το κινητό (ζωντανή αναμετάδοση, χωρίς αποθήκευση στο cloud).** Όταν προβάλλετε στο τηλέφωνό σας τους βοηθούς σας και την κατάσταση των μόνιμων οδηγιών ή συνομιλείτε με έναν βοηθό, όσα λέτε, οι απαντήσεις του βοηθού, καθώς και τα ονόματα, το περιεχόμενο, τα ονόματα των υποθέσεων, η πρόοδος και το κόστος των βοηθών και των μόνιμων οδηγιών, όπως και το όνομα του αρχείου που επεξεργάζεται, αναμεταδίδονται ζωντανά μέσω του cloud μας μεταξύ του τηλεφώνου σας και του υπολογιστή σας που βρίσκεται αυτή τη στιγμή σε σύνδεση. Η συνομιλία επεξεργάζεται από τον υπολογιστή σας και αποθηκεύεται σε αυτόν· το cloud την αναμεταδίδει μόνο στη μνήμη και δεν την εγγράφει σε βάση δεδομένων, δεν την αποθηκεύει σε δίσκο και δεν καταγράφει το περιεχόμενό της. Όταν ο υπολογιστής σας είναι εκτός σύνδεσης, το τηλέφωνό σας δείχνει μόνο ότι είναι εκτός σύνδεσης.",
     "assistantContext": "Το προφίλ και οι μνήμες ενός βοηθού αποθηκεύονται μόνο στον υπολογιστή σας. Όταν συνομιλείτε με αυτόν τον βοηθό ή όταν εκτελεί μια μόνιμη οδηγία, αποστέλλονται ως πλαίσιο στο μοντέλο AI που έχετε επιλέξει."
   },
@@ -3004,18 +3036,27 @@
       "registryLinkLabel": "Εθνικό σύστημα δημοσιοποίησης πιστωτικών πληροφοριών επιχειρήσεων",
       "registrationAuthority": "Αρχή καταχώρισης",
       "legalRepresentative": "Νόμιμος εκπρόσωπος",
-      "registryText": "Αναζητήστε την κινεζική επωνυμία ή τον ενιαίο κωδικό κοινωνικής πίστωσης για να ελέγξετε την εγγραφή της εταιρείας."
+      "registryText": "Αναζητήστε την κινεζική επωνυμία ή τον ενιαίο κωδικό κοινωνικής πίστωσης για να ελέγξετε την εγγραφή της εταιρείας.",
+      "intl": {
+        "intro": "Το AI WorkDeck είναι ένας χώρος εργασίας AI ανοιχτού κώδικα. Ο διεθνής ιστότοπος λειτουργεί από την {company}.",
+        "companyName": "Επωνυμία εταιρείας",
+        "registeredOffice": "Καταχωρισμένη διεύθυνση",
+        "registryLinkLabel": "Αναζήτηση οντοτήτων Delaware",
+        "registryText": "Αναζητήστε με την επωνυμία της εταιρείας ή τον αριθμό μητρώου για να επαληθεύσετε την καταχώριση της εταιρείας."
+      }
     },
     "operator": "Φορέας λειτουργίας της υπηρεσίας",
     "controller": "Υπεύθυνος επεξεργασίας",
     "identity": "{role}: {company}, συσταθείσα στο Πεκίνο, Κίνα. Ενιαίος κωδικός κοινωνικής πίστωσης: {number}. Καταχωρισμένη διεύθυνση: {address}. Επικοινωνία: {email}.",
-    "separateServices": "Οι {site} και {otherSite} λειτουργούν από την ίδια εταιρεία. Οι υποδομές, βάσεις δεδομένων, λογαριασμοί, κωδικοί πρόσβασης, υπόλοιπα, αγορασμένα δικαιώματα και κλειδιά λογαριασμού παραμένουν χωριστά και δεν μεταφέρονται. Για τον άλλο ιστότοπο, εγγραφείτε χωριστά και διαβάστε τους όρους και την πολιτική απορρήτου του.",
-    "crossBorder": "Ο φορέας λειτουργίας και υπεύθυνος επεξεργασίας βρίσκεται στην ηπειρωτική Κίνα· η διεθνής υπηρεσία φιλοξενείται στη Σιγκαπούρη και χρησιμοποιεί παρόχους άλλων χωρών. Αν βρίσκεστε στον ΕΟΧ, στο Ηνωμένο Βασίλειο ή σε άλλη χώρα με κανόνες διαβίβασης, τα δεδομένα σας διαβιβάζονται εκτός αυτής στις ακόλουθες περιπτώσεις:",
+    "identityIntl": "{role}: {company}, εταιρεία (corporation) συσταθείσα στο Delaware, Ηνωμένες Πολιτείες. Αριθμός μητρώου Delaware (File Number): {number}. Καταχωρισμένη διεύθυνση: {address}. Επικοινωνία: {email}.",
+    "separateServices": "Το {site} λειτουργεί από την {mainlandCompany}. Το {otherSite} είναι ο διεθνής ιστότοπος, τον οποίο λειτουργεί η {intlCompany} υπό τους δικούς της όρους. Οι βάσεις δεδομένων, οι λογαριασμοί, οι κωδικοί πρόσβασης, τα υπόλοιπα, τα αγορασμένα δικαιώματα και τα κλειδιά λογαριασμού των δύο υπηρεσιών είναι χωριστά και δεν μεταβιβάζονται. Για να χρησιμοποιήσετε τον άλλο ιστότοπο, εγγραφείτε σε αυτόν και συμβουλευτείτε τους όρους και την πολιτική απορρήτου του.",
+    "separateServicesIntl": "Το {site} είναι ο διεθνής ιστότοπος, τον οποίο λειτουργούμε εμείς. Το {otherSite} είναι διαφορετική υπηρεσία για την ηπειρωτική Κίνα, την οποία λειτουργεί η {mainlandCompany} («Beijing Gongfu») υπό τους δικούς της όρους. Οι βάσεις δεδομένων, οι λογαριασμοί, οι κωδικοί πρόσβασης, τα υπόλοιπα, τα αγορασμένα δικαιώματα και τα κλειδιά λογαριασμού των δύο υπηρεσιών είναι χωριστά και δεν μεταβιβάζονται. Για να χρησιμοποιήσετε τον άλλο ιστότοπο, εγγραφείτε σε αυτόν και συμβουλευτείτε τους όρους και την πολιτική απορρήτου του.",
+    "crossBorder": "Είμαστε εταιρεία των Ηνωμένων Πολιτειών. Οι κύριες υπηρεσίες και βάσεις δεδομένων του διεθνούς ιστοτόπου φιλοξενούνται στη Σιγκαπούρη. Η Beijing Gongfu βρίσκεται στην ηπειρωτική Κίνα, κατέχει τους λογαριασμούς των διακομιστών και της αποθήκευσης αντιγράφων ασφαλείας και έχει τη δυνατότητα πρόσβασης στα εκεί δεδομένα από την ηπειρωτική Κίνα. Χρησιμοποιούμε επίσης τους παρόχους σε άλλες χώρες και περιοχές που παρατίθενται στη ρήτρα 6. Όταν δεν είναι δυνατή η πρόσβαση στο GitHub, η εφαρμογή υπολογιστή λαμβάνει τα αρχεία ενημέρωσης από το www.aiworkdeck.com, έναν διακομιστή στο Πεκίνο, ο οποίος λαμβάνει τη διεύθυνση IP σας, τον χρόνο του αιτήματος και τη διεύθυνση URL του αιτήματος.",
     "controllerHosting": "Ηπειρωτική Κίνα (υπεύθυνος)· Σιγκαπούρη (φιλοξενία)",
     "revision": "Αναθεώρηση εταιρικών στοιχείων: {date}",
     "financialRetention": "Τουλάχιστον 7 έτη από το τέλος του σχετικού οικονομικού έτους, ή περισσότερο εφόσον το απαιτεί το εφαρμοστέο δίκαιο. Το κλείσιμο του λογαριασμού δεν συντομεύει αυτή την περίοδο· τα αρχεία διατηρούνται με περιορισμένη πρόσβαση μόνο για λογιστικούς σκοπούς.",
     "mobileHostingCn": "Οι διακομιστές και η αποθήκευση αντικειμένων της κινεζικής υπηρεσίας βρίσκονται στην ηπειρωτική Κίνα.",
-    "mobileHostingIntl": "Οι διακομιστές και η αποθήκευση αντικειμένων της διεθνούς υπηρεσίας βρίσκονται στη Σιγκαπούρη."
+    "mobileHostingIntl": "Η διεθνής υπηρεσία χρησιμοποιεί διακομιστές και αποθήκευση αντικειμένων στη Σιγκαπούρη. Η Beijing Gongfu κατέχει τους λογαριασμούς των διακομιστών και της αποθήκευσης αντιγράφων ασφαλείας και η Zhen Shan Mei Grace Legacy Limited (Χονγκ Κονγκ) κατέχει τον λογαριασμό αποθήκευσης των μεταφορτώσεων από τηλέφωνο· βλ. τη ρήτρα 6 της Πολιτικής Απορρήτου του ιστοτόπου."
   },
   "contributorsPage": {
     "metaTitle": "Συνεισφέροντες | AI WorkDeck",

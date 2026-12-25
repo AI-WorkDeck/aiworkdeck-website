@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, siteConfigOf, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/vi.json';
@@ -10,6 +10,8 @@ const C = companyLegalContent(dictionary.companyEntity, 'vi');
 
 const E = siteConfig.legalEntity;
 const TOKENS: Record<string, string> = {
+  G_nameEn: siteConfigOf('cn').legalEntity.nameEn,
+  G_nameZh: siteConfigOf('cn').legalEntity.nameZh,
   C_operator: C.operator,
   C_controller: C.controller,
   C_separateServices: C.separateServices,
@@ -52,17 +54,16 @@ export const legalDoc: LegalDocument = hydrate({
   "eyebrow": "Pháp lý",
   "title": "Điều khoản Dịch vụ",
   "effectiveLabel": "Hiệu lực từ {__T_SITE_LEGAL_EFFECTIVE_DATE__} · {__T_C_revision__}",
-  "intro": "Các Điều khoản này tạo thành một thỏa thuận giữa bạn và {__T_E_nameEn__} (\"chúng tôi\") về {__T_siteConfig_host__}, ứng dụng desktop AI WorkDeck, các tiện ích bổ sung Office, Skill và plugin plazas cùng các dịch vụ liên quan (gọi chung là \"Dịch vụ\"). Bằng việc đăng ký tài khoản, tạo khóa tài khoản hoặc sử dụng Dịch vụ bằng bất kỳ cách nào khác, bạn xác nhận rằng bạn đã đọc, hiểu và chấp nhận các Điều khoản này.",
+  "intro": "Các Điều khoản này tạo thành một thỏa thuận giữa bạn và {__T_E_nameEn__} (“chúng tôi”) bao gồm www.workdeck.ai, ứng dụng máy tính AI WorkDeck, các tiện ích bổ sung Office, kho Skill và plugin cùng các dịch vụ liên quan (gọi chung là “Dịch vụ”). Bằng việc đăng ký tài khoản, tạo khóa tài khoản hoặc sử dụng Dịch vụ theo cách khác, bạn xác nhận đã đọc, hiểu và chấp nhận các Điều khoản này. Đối với tài khoản đã đăng ký trước khi các Điều khoản này có hiệu lực, xem điều khoản 1.",
   "highlightsTitle": "Bản tóm tắt",
   "highlights": [
     "**Kết quả đầu ra của AI không phải là tư vấn pháp lý.** Chúng tôi không cung cấp dịch vụ pháp lý và không phát sinh quan hệ luật sư-khách hàng hay quan hệ đại diện từ việc bạn sử dụng Dịch vụ. Kết quả đầu ra của AI có thể chứa các thông tin thực tế không chính xác, các điều khoản đã bị bãi bỏ và các án lệ không tồn tại. Bạn phải tự mình xác minh trước khi dựa vào nó.",
-    "**Giao diện của ứng dụng desktop hiện chỉ có tiếng Trung.** Website hỗ trợ song ngữ, nhưng phần mềm bạn tải xuống thì không. Vui lòng xác nhận điều này phù hợp với bạn trước khi mua bất kỳ thứ gì — xem điều khoản 2.",
     "**Bạn chịu trách nhiệm về những gì bạn gửi cho AI.** Nội dung bạn gửi qua kênh AI của nền tảng được truyền đến nhà cung cấp mô hình tại Hoa Kỳ. Không gửi tài liệu mà bạn không được phép tiết lộ.",
     "**Khóa tài khoản tương đương với thông tin xác thực của bạn.** Nó chỉ được hiển thị đầy đủ một lần; hậu quả của việc tiết lộ là của bạn. Thu hồi nó ngay lập tức trong tài khoản của bạn nếu nó bị rò rỉ.",
     "**Credits do chúng tôi cấp (thu nhập từ sáng tạo, quà tặng, mã đổi thưởng) sẽ hết hạn sau 24 tháng kể từ khi được cộng vào tài khoản và không thể rút ra.** Credits bạn tự nạp không bao giờ hết hạn và có thể được hoàn tiền khi bạn đóng tài khoản. Việc chi tiêu sẽ trừ vào số dư sắp hết hạn trước.",
     "**Nếu bạn là người tiêu dùng tại EU, EEA hoặc Vương quốc Anh, việc mua Credits đồng nghĩa với việc bắt đầu thực hiện ngay và chấm dứt quyền hủy bỏ trong 14 ngày đối với giao dịch mua đó.** Bạn sẽ được yêu cầu xác nhận điều này khi thanh toán. Chúng tôi vẫn hoàn tiền cho giao dịch mua mà bạn chưa dùng Credits — xem điều khoản 7.",
     "**Trách nhiệm của chúng tôi có giới hạn** — xem điều khoản 12. Giới hạn này không loại trừ trách nhiệm đối với hành vi cố ý hoặc sai sót nghiêm trọng của chúng tôi, đối với trường hợp tử vong hoặc thương tật cá nhân, hoặc đối với bất kỳ điều gì mà pháp luật không cho phép chúng tôi loại trừ.",
-    "**Disputes go to arbitration before  under ** — see clause 16. If you are a consumer, that clause does not take away the protections of the mandatory law where you live.",
+    "**Tranh chấp được giải quyết bằng trọng tài tại Trung tâm Trọng tài Quốc tế Hồng Kông (HKIAC) theo pháp luật của Đặc khu Hành chính Hồng Kông** — xem điều khoản 16. Nếu bạn là người tiêu dùng, điều khoản đó không tước đi sự bảo vệ của các quy định pháp luật bắt buộc tại nơi bạn sinh sống.",
     "{__T_C_separateServices__}"
   ],
   "tocTitle": "Mục lục",
@@ -84,8 +85,12 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "{__T_C_separateServices__}"
         },
         {
-          "type": "callout",
-          "text": "**The desktop application ships with a Chinese-language interface.** This website is available in English and Chinese, but the software itself — menus, dialogs, settings, error messages — is currently Chinese only, and so is most of the in-app help. The AI features respond in the language you write in, and documents you edit are unaffected. We say this plainly here because it is the single thing most likely to disappoint someone who buys on the strength of an English website. If it is a problem for you, do not buy."
+          "type": "p",
+          "text": "Kể từ ngày các Điều khoản này có hiệu lực, chúng tôi vận hành trang quốc tế. Trước ngày đó, trang này do Beijing Gongfu vận hành. Beijing Gongfu nắm giữ tài khoản máy chủ và tài khoản lưu trữ bản sao lưu của trang quốc tế; xem điều khoản 6 của Chính sách Bảo mật. Beijing Gongfu không phải là một bên của các Điều khoản này."
+        },
+        {
+          "type": "p",
+          "text": "**Tài khoản đăng ký trước đó.** Nếu bạn đăng ký trước khi các Điều khoản này có hiệu lực, các Điều khoản này áp dụng đối với bạn kể từ thời điểm bạn đồng ý một cách rõ ràng. Việc tiếp tục sử dụng Dịch vụ không được tính là đồng ý với các Điều khoản này, và cho đến khi bạn đồng ý, hợp đồng trước đó của bạn vẫn còn hiệu lực. Dù bạn có đồng ý hay không, tài khoản, số dư Credits, quyền lợi đã mua và khóa tài khoản của bạn vẫn có giá trị, và tiền hoàn lại được trả về phương thức thanh toán ban đầu. Số tiền bạn đã trả trước đây cho trang quốc tế được tính vào giới hạn trách nhiệm tại điều khoản 12."
         },
         {
           "type": "p",
@@ -169,7 +174,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "The exceptions are features you trigger yourself. When you use the platform AI channel, the content you choose to send is processed by a model provider. When you use plugins that require network access (speech synthesis, document parsing), the relevant content goes to that provider. When you send us product feedback, the text and any attachment you include are uploaded to our feedback inbox. The Privacy Policy sets out each of these flows and where the servers are."
+          "text": "Ngoại lệ là các tính năng do chính bạn kích hoạt. Khi bạn sử dụng kênh AI của nền tảng, nội dung bạn chọn gửi đi được một nhà cung cấp mô hình xử lý. Khi bạn sử dụng plugin cần truy cập mạng (tổng hợp giọng nói, phân tích tài liệu), nội dung liên quan được gửi đến nhà cung cấp đó. Khi bạn sử dụng kho chung của nhóm, tải lên từ di động hoặc sao lưu đám mây, nội dung liên quan được lưu trên máy chủ. Khi bạn gửi phản hồi về sản phẩm cho chúng tôi, văn bản và mọi tệp đính kèm bạn đưa vào được tải lên hộp thư phản hồi của chúng tôi. Chính sách Bảo mật nêu rõ từng luồng dữ liệu này và vị trí của các máy chủ."
         },
         {
           "type": "p",
@@ -225,7 +230,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "Credits are the single unit of account across the Service. Topping up gives you Credits, which are used directly for platform AI, Skill and plugin purchases and feature unlocks — there is no separate \"allocation\" step. Payment is processed by Stripe; the amount and description shown at checkout govern."
+          "text": "Credits là đơn vị hạch toán duy nhất trên toàn Dịch vụ. Nạp tiền cho bạn Credits, được dùng trực tiếp cho AI của nền tảng, mua Skill và plugin cũng như mở khóa tính năng — không có bước “phân bổ” riêng. Chúng tôi nhận thanh toán trên trang web quốc tế thông qua Stripe; số tiền và mô tả hiển thị khi thanh toán là căn cứ áp dụng. Các giao dịch mua trong ứng dụng di động do cửa hàng ứng dụng cùng nhà phát triển hoặc người bán đã đăng ký với cửa hàng đó xử lý: Beijing Jingwei Zi Yi Technology Co Ltd trên App Store và Zhen Shan Mei Grace Legacy Limited (một công ty Hồng Kông) trên Google Play. Bạn có thể yêu cầu hoàn tiền cho các giao dịch mua đó theo quy trình của cửa hàng, mà không ảnh hưởng đến quyền của bạn theo các Điều khoản này hoặc theo pháp luật."
         },
         {
           "type": "p",
@@ -298,7 +303,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "Except as an open-source license provides otherwise, intellectual property in the Service and its software, interfaces, documentation, trade marks and logos belongs to us or the respective right holders. \"AI WorkDeck\" and its logo are our marks and may not be used in ways likely to cause confusion without our written permission."
+          "text": "Trừ khi giấy phép mã nguồn mở quy định khác, quyền sở hữu trí tuệ đối với Dịch vụ cùng phần mềm, giao diện, tài liệu, nhãn hiệu và logo của Dịch vụ thuộc về Beijing Gongfu hoặc các chủ thể quyền khác và được chúng tôi sử dụng với sự cho phép. Tên miền workdeck.ai được đăng ký cho Beijing Gongfu. “AI WorkDeck” và logo của nó không được sử dụng theo cách có khả năng gây nhầm lẫn nếu không có sự cho phép bằng văn bản của chủ thể quyền."
         },
         {
           "type": "p",
@@ -338,7 +343,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "The desktop application runs on your own machine and depends on it. We do not back up your local documents or work history — that is yours to arrange."
+          "text": "Ứng dụng máy tính chạy trên máy của chính bạn và phụ thuộc vào máy đó. Trừ khi bạn chọn sử dụng tính năng sao lưu đám mây, chúng tôi không sao lưu tài liệu cục bộ hay lịch sử công việc của bạn — việc đó do bạn tự thu xếp."
         }
       ]
     },
@@ -430,15 +435,15 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "These Terms — their formation, validity, interpretation, performance and any dispute about them — are governed by ."
+          "text": "Các Điều khoản này — việc hình thành, hiệu lực, giải thích, thực hiện và mọi tranh chấp về chúng — chịu sự điều chỉnh của pháp luật Đặc khu Hành chính Hồng Kông."
         },
         {
           "type": "p",
-          "text": "Before starting formal proceedings, please write to  setting out the problem. Most things are resolved this way, and we undertake to reply substantively within 30 days."
+          "text": "Trước khi bắt đầu thủ tục tố tụng chính thức, vui lòng viết thư đến {__T_E_contactEmail__} nêu rõ vấn đề. Hầu hết mọi việc được giải quyết theo cách này, và chúng tôi cam kết trả lời thực chất trong vòng 30 ngày."
         },
         {
           "type": "callout",
-          "text": "**Any dispute arising out of or in connection with these Terms shall be referred to and finally resolved by arbitration administered by  under its rules in force when the notice of arbitration is submitted. The seat of arbitration is Hong Kong, the tribunal consists of one arbitrator, and the language is English. The award is final and binding on both parties.**"
+          "text": "**Mọi tranh chấp phát sinh từ hoặc liên quan đến các Điều khoản này sẽ được đưa ra và giải quyết chung thẩm bằng trọng tài do Trung tâm Trọng tài Quốc tế Hồng Kông (HKIAC) quản lý theo quy tắc của trung tâm đang có hiệu lực tại thời điểm thông báo trọng tài được nộp. Địa điểm trọng tài là Hồng Kông, hội đồng trọng tài gồm một trọng tài viên, và ngôn ngữ là tiếng Anh. Phán quyết là chung thẩm và ràng buộc cả hai bên.**"
         },
         {
           "type": "p",
@@ -480,7 +485,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "For any question about these Terms, write to ."
+          "text": "Nếu có câu hỏi về các Điều khoản này, hãy viết thư đến {__T_E_contactEmail__}."
         }
       ]
     }

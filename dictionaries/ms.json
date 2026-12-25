@@ -991,6 +991,7 @@
     "submitNew": "Hantar Skill baharu",
     "viewPublic": "Lihat profil awam",
     "errors": {
+      "terms_required": "Terma telah dikemas kini. Muat semula halaman dan cuba lagi.",
       "invalid_credentials": "Nama pengguna atau kata laluan tidak betul",
       "invalid_username": "Format nama pengguna tidak sah",
       "invalid_email": "Masukkan alamat e-mel yang sah",
@@ -1039,6 +1040,9 @@
     "agreeMid": " dan ",
     "privacyLink": "Dasar Privasi",
     "agreeSuffix": ", yang termasuk had liabiliti dan klausa timbang tara.",
+    "agreeBoxPrefix": "Saya telah membaca dan bersetuju dengan ",
+    "agreeBoxSuffix": ", yang termasuk had liabiliti dan klausa timbang tara.",
+    "agreeBoxNeeded": "Tandakan kotak ini untuk meneruskan.",
     "siteNoticeBody": "Ini adalah akaun {site} anda. {other} menjalankan sistem akaun yang berasingan: baki akaun, Credits, pembelian dan kunci akaun tidak dikongsi, dan anda perlu mendaftar di sana secara berasingan.",
     "siteNoticeLink": "Pergi ke {other}",
     "phoneTab": "Telefon",
@@ -1511,7 +1515,34 @@
       "fetchedAt": "Dikemas kini {time}"
     },
     "rechargeProTip": "Tip: Personal Pro kini {intro}/bln (biasa {monthly}/bln) termasuk {monthlyCredits} Credits setiap 30 hari dan storan awan 3GB.",
-    "rechargeProTipCta": "Dapatkan Personal Pro dengan ¥9.9 ->"
+    "rechargeProTipCta": "Dapatkan Personal Pro dengan ¥9.9 ->",
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    }
   },
   "accountRequest": {
     "title": "Hantar permintaan",
@@ -2856,6 +2887,7 @@
     "retention": "Ringkasan, soalan, jawapan dan rujukan sumber disimpan dalam akaun awan anda. Menyahaktifkan pembantu memadam ringkasan dan perbualannya, bukan fail asal. Perbualan baharu tidak memadam rekod lama. Pemadaman juga boleh diminta melalui saluran pemadaman akaun dan data pada halaman ini.",
     "report": "Laporan kandungan mengandungi teks yang anda hantar secara sukarela serta rekod akaun, platform, perbualan dan pengendalian yang diperlukan. Laporan menyokong siasatan dan boleh diproses oleh perkhidmatan AI yang ditetapkan jika pengelasan automatik diaktifkan. Ciri ini tidak melampirkan keseluruhan perbualan, fail projek atau log masa jalan secara automatik.",
     "relayInbox": "**Peti masuk arahan tetap mudah alih (penyampaian secara langsung dalam memori sahaja, tiada storan awan).** Apabila anda melihat atau bertindak ke atas entri arahan tetap daripada telefon, permintaan dihantar dalam memori melalui bahagian belakang awan alat tambah kami yang sedia ada (addin.aiworkdeck.com / addin.workdeck.ai) kepada desktop anda yang dalam talian, yang mengembalikan ringkasan laporan dan melaksanakan keputusan anda secara setempat; tiada apa-apa disimpan dalam pangkalan data awan, pada cakera atau dalam log.",
+    "relayInboxIntl": "**Peti masuk arahan tetap mudah alih (penyampaian secara langsung dalam memori, tiada storan awan).** Apabila anda melihat atau bertindak ke atas entri arahan tetap daripada telefon, permintaan dihantar dalam memori melalui bahagian belakang awan alat tambah kami yang sedia ada (addin.aiworkdeck.com / addin.workdeck.ai) kepada desktop anda yang dalam talian, yang mengembalikan ringkasan laporan dan melaksanakan keputusan anda secara setempat; kandungannya tidak disimpan secara kekal dalam pangkalan data awan atau pada cakera, dan tidak ditulis ke log.",
     "relayAssistants": "**Berbual dengan pembantu dan melihat arahan tetap daripada telefon (penyampaian secara langsung, tiada storan awan).** Apabila anda melihat pembantu dan status arahan tetap pada telefon, atau berbual dengan pembantu, apa yang anda katakan, jawapan pembantu, serta nama, kandungan, nama kes, kemajuan dan perbelanjaan pembantu dan arahan tetap, termasuk nama fail yang sedang diusahakan, disampaikan secara langsung melalui awan kami antara telefon anda dengan komputer anda yang sedang dalam talian. Perbualan diproses oleh komputer anda dan disimpan padanya; awan hanya menghantarnya dalam memori dan tidak menulisnya ke pangkalan data, tidak menyimpannya pada cakera dan tidak merekodkan kandungannya. Apabila komputer anda di luar talian, telefon anda hanya menunjukkan bahawa ia di luar talian.",
     "assistantContext": "Profil dan memori pembantu hanya disimpan pada komputer anda. Apabila anda berbual dengan pembantu itu, atau apabila ia melaksanakan arahan tetap, kedua-duanya dihantar sebagai konteks kepada model AI yang anda pilih."
   },
@@ -2965,18 +2997,27 @@
       "registryLinkLabel": "Sistem Pendedahan Maklumat Kredit Perusahaan Kebangsaan",
       "registrationAuthority": "Pihak berkuasa pendaftaran",
       "legalRepresentative": "Wakil sah",
-      "registryText": "Cari nama berdaftar dalam bahasa Cina atau kod kredit sosial bersepadu untuk menyemak pendaftaran syarikat."
+      "registryText": "Cari nama berdaftar dalam bahasa Cina atau kod kredit sosial bersepadu untuk menyemak pendaftaran syarikat.",
+      "intl": {
+        "intro": "AI WorkDeck ialah ruang kerja AI sumber terbuka. Laman antarabangsa dikendalikan oleh {company}.",
+        "companyName": "Nama syarikat",
+        "registeredOffice": "Pejabat berdaftar",
+        "registryLinkLabel": "Carian entiti Delaware",
+        "registryText": "Cari mengikut nama syarikat atau nombor fail untuk mengesahkan pendaftaran syarikat."
+      }
     },
     "operator": "Pengendali perkhidmatan",
     "controller": "Pengawal data",
     "identity": "{role}: {company}, ditubuhkan di Beijing, China. Kod kredit sosial bersepadu: {number}. Alamat berdaftar: {address}. Hubungan: {email}.",
-    "separateServices": "{site} dan {otherSite} dikendalikan oleh syarikat yang sama. Infrastruktur, pangkalan data, akaun, kata laluan, baki, hak yang dibeli dan kunci akaun kekal berasingan dan tidak boleh dipindahkan. Untuk menggunakan laman lain, daftar secara berasingan dan rujuk terma serta dasar privasinya.",
-    "crossBorder": "Pengendali dan pengawal data berada di tanah besar China; perkhidmatan antarabangsa dihoskan di Singapura dan menggunakan pembekal dari negara lain. Jika anda berada di EEA, United Kingdom atau negara lain dengan peraturan pemindahan, data anda dipindahkan ke luar negara tersebut dalam keadaan berikut:",
+    "identityIntl": "{role}: {company}, sebuah perbadanan yang diperbadankan di Delaware, Amerika Syarikat. Nombor Fail Delaware: {number}. Pejabat berdaftar: {address}. Hubungan: {email}.",
+    "separateServices": "{site} dikendalikan oleh {mainlandCompany}. {otherSite} ialah laman antarabangsa, yang dikendalikan oleh {intlCompany} di bawah termanya sendiri. Pangkalan data, akaun, kata laluan, baki, hak yang dibeli dan kunci akaun bagi kedua-dua perkhidmatan itu adalah berasingan dan tidak boleh dipindah milik. Untuk menggunakan laman yang satu lagi, daftar di sana dan rujuk terma serta dasar privasinya.",
+    "separateServicesIntl": "{site} ialah laman antarabangsa, yang kami kendalikan. {otherSite} ialah perkhidmatan berbeza untuk tanah besar China, yang dikendalikan oleh {mainlandCompany} (“Beijing Gongfu”) di bawah termanya sendiri. Pangkalan data, akaun, kata laluan, baki, hak yang dibeli dan kunci akaun bagi kedua-dua perkhidmatan itu adalah berasingan dan tidak boleh dipindah milik. Untuk menggunakan laman yang satu lagi, daftar di sana dan rujuk terma serta dasar privasinya.",
+    "crossBorder": "Kami ialah sebuah syarikat Amerika Syarikat. Perkhidmatan utama dan pangkalan data laman antarabangsa dihoskan di Singapura. Beijing Gongfu berada di tanah besar China, memegang akaun pelayan dan akaun storan sandaran, dan dapat mengakses data di sana dari tanah besar China. Kami juga menggunakan penyedia di negara dan wilayah lain yang disenaraikan dalam klausa 6. Apabila GitHub tidak dapat dicapai, aplikasi desktop memuat turun fail kemas kini daripada www.aiworkdeck.com, sebuah pelayan di Beijing, yang menerima alamat IP anda, masa permintaan dan URL permintaan.",
     "controllerHosting": "Tanah besar China (pengawal); Singapura (pengehosan)",
     "revision": "Maklumat syarikat disemak {date}",
     "financialRetention": "Sekurang-kurangnya 7 tahun dari akhir tahun kewangan berkaitan, atau lebih lama jika dikehendaki undang-undang yang terpakai. Penutupan akaun tidak memendekkan tempoh ini; rekod disimpan dengan akses terhad untuk tujuan perakaunan sahaja.",
     "mobileHostingCn": "Pelayan dan storan objek perkhidmatan China berada di tanah besar China.",
-    "mobileHostingIntl": "Pelayan dan storan objek perkhidmatan antarabangsa berada di Singapura."
+    "mobileHostingIntl": "Perkhidmatan antarabangsa menggunakan pelayan dan storan objek di Singapura. Beijing Gongfu memegang akaun pelayan dan akaun storan sandaran, dan Zhen Shan Mei Grace Legacy Limited (Hong Kong) memegang akaun storan muat naik telefon; lihat klausa 6 Dasar Privasi laman web."
   },
   "contributorsPage": {
     "metaTitle": "Penyumbang | AI WorkDeck",

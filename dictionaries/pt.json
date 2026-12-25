@@ -1031,6 +1031,7 @@
     "submitNew": "Enviar nova habilidade",
     "viewPublic": "Ver perfil público",
     "errors": {
+      "terms_required": "Os termos foram atualizados. Atualize a página e tente novamente.",
       "invalid_credentials": "Nome de usuário ou senha incorretos",
       "invalid_username": "Formato de nome de usuário inválido",
       "invalid_email": "Informe um endereço de e-mail válido",
@@ -1079,6 +1080,9 @@
     "agreeMid": " e com a ",
     "privacyLink": "Política de Privacidade",
     "agreeSuffix": ", que incluem um limite de responsabilidade e uma cláusula de arbitragem.",
+    "agreeBoxPrefix": "Li e aceito os ",
+    "agreeBoxSuffix": ", que incluem um limite de responsabilidade e uma cláusula de arbitragem.",
+    "agreeBoxNeeded": "Marque esta caixa para continuar.",
     "siteNoticeBody": "Esta é a sua conta do {site}. O {other} utiliza um sistema de contas separado: contas, saldo de Créditos, compras e chaves de conta não são compartilhados, e você precisaria se registrar lá separadamente.",
     "siteNoticeLink": "Ir para {other}",
     "phoneTab": "Telefone",
@@ -1551,7 +1555,34 @@
       "fetchedAt": "Atualizado {time}"
     },
     "rechargeProTip": "Dica: o Personal Pro está por {intro}/mês agora (normal {monthly}/mês), com {monthlyCredits} Credits/30 dias e 3 GB na nuvem.",
-    "rechargeProTipCta": "Pegar Personal Pro por ¥9.9 ->"
+    "rechargeProTipCta": "Pegar Personal Pro por ¥9.9 ->",
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    }
   },
   "accountRequest": {
     "title": "Enviar uma solicitação",
@@ -2904,6 +2935,7 @@
     "retention": "Resumos, perguntas, respostas e referências ficam na sua conta na nuvem. Desativar o assistente apaga seus resumos e conversas, não os arquivos originais. Iniciar outra conversa não apaga registros anteriores. Você também pode solicitar exclusão pelo canal de contas e dados desta página.",
     "report": "As denúncias contêm o texto que você escolhe enviar e os registros necessários de conta, plataforma, conversa e tratamento. Apoiam a apuração e, quando a triagem automática está ativa, podem ser processadas por serviços de IA configurados. Este canal não anexa automaticamente conversas completas, arquivos de projetos ou logs de execução.",
     "relayInbox": "**Caixa de entrada móvel das instruções permanentes (retransmissão ao vivo somente em memória, sem armazenamento na nuvem).** Quando você vê ou age sobre itens de instruções permanentes pelo celular, as solicitações passam em memória pelo nosso backend de nuvem de suplemento já existente (addin.aiworkdeck.com / addin.workdeck.ai) até o seu desktop on-line, que devolve o resumo do relatório e aplica a sua decisão localmente; nada é gravado no banco de dados da nuvem, em disco ou em logs.",
+    "relayInboxIntl": "**Caixa de entrada móvel das instruções permanentes (retransmissão ao vivo somente em memória, sem armazenamento na nuvem).** Quando você vê ou age sobre itens de instruções permanentes pelo celular, as solicitações passam em memória pelo nosso backend de nuvem de suplemento já existente (addin.aiworkdeck.com / addin.workdeck.ai) até o seu desktop on-line, que devolve o resumo do relatório e aplica a sua decisão localmente; o conteúdo não é persistido no banco de dados da nuvem nem em disco, nem gravado em logs.",
     "relayAssistants": "**Conversar com assistentes e ver instruções permanentes pelo celular (retransmissão ao vivo, sem armazenamento na nuvem).** Quando você vê seus assistentes e o status das instruções permanentes no celular, ou conversa com um assistente, o que você diz, as respostas do assistente, bem como os nomes, o conteúdo, os nomes dos casos, o andamento e os gastos dos assistentes e das instruções permanentes, além do nome do arquivo em andamento, são retransmitidos ao vivo pela nossa nuvem entre o seu celular e o seu computador que está on-line no momento. A conversa é processada pelo seu computador e salva nele; a nuvem apenas a retransmite em memória e não a grava em banco de dados, não a armazena em disco nem registra o seu conteúdo. Quando o seu computador está off-line, o celular só mostra que ele está off-line.",
     "assistantContext": "O perfil e as memórias de um assistente são salvos somente no seu computador. Quando você conversa com esse assistente, ou quando ele executa uma instrução permanente, eles são enviados como contexto ao modelo de AI que você escolheu."
   },
@@ -3017,18 +3049,27 @@
       "registryLinkLabel": "Sistema Nacional de Divulgação de Informações de Crédito Empresarial",
       "registrationAuthority": "Autoridade de registo",
       "legalRepresentative": "Representante legal",
-      "registryText": "Pesquise pelo nome chinês registado ou pelo código unificado de crédito social para verificar o registo da empresa."
+      "registryText": "Pesquise pelo nome chinês registado ou pelo código unificado de crédito social para verificar o registo da empresa.",
+      "intl": {
+        "intro": "O AI WorkDeck é um espaço de trabalho de IA de código aberto. O site internacional é operado por {company}.",
+        "companyName": "Nome da empresa",
+        "registeredOffice": "Sede registrada",
+        "registryLinkLabel": "Consulta de empresas de Delaware",
+        "registryText": "Pesquise pelo nome da empresa ou número de arquivo para verificar o registro da empresa."
+      }
     },
     "operator": "Operador do serviço",
     "controller": "Responsável pelo tratamento",
     "identity": "{role}: {company}, constituída em Pequim, China. Código unificado de crédito social: {number}. Endereço registado: {address}. Contacto: {email}.",
-    "separateServices": "{site} e {otherSite} são operados pela mesma empresa. As infraestruturas, bases de dados, contas, palavras-passe, saldos, direitos adquiridos e chaves de conta permanecem separados e não são transferíveis. Para utilizar o outro site, registe-se nele e consulte os seus termos e política de privacidade.",
-    "crossBorder": "O operador e responsável pelo tratamento encontra-se na China continental; o serviço internacional está alojado em Singapura e utiliza fornecedores de outros países. Se estiver no EEE, no Reino Unido ou noutro país com regras de transferência, os seus dados são transferidos para fora desse país nos seguintes casos:",
+    "identityIntl": "{role}: {company}, uma sociedade por ações (corporation) constituída em Delaware, Estados Unidos. Número de arquivo em Delaware: {number}. Sede registrada: {address}. Contato: {email}.",
+    "separateServices": "{site} é operado por {mainlandCompany}. {otherSite} é o site internacional, operado por {intlCompany} sob seus próprios termos. Os bancos de dados, contas, senhas, saldos, direitos adquiridos e chaves de conta dos dois serviços são separados e não são transferíveis. Para usar o outro site, cadastre-se nele e consulte os respectivos termos e política de privacidade.",
+    "separateServicesIntl": "{site} é o site internacional, que nós operamos. {otherSite} é um serviço diferente para a China continental, operado por {mainlandCompany} (“Beijing Gongfu”) sob seus próprios termos. Os bancos de dados, contas, senhas, saldos, direitos adquiridos e chaves de conta dos dois serviços são separados e não são transferíveis. Para usar o outro site, cadastre-se nele e consulte os respectivos termos e política de privacidade.",
+    "crossBorder": "Somos uma empresa dos Estados Unidos. Os principais serviços e bancos de dados do site internacional estão hospedados em Singapura. A Beijing Gongfu está na China continental, é titular das contas de servidor e de armazenamento de backup e tem como acessar, a partir da China continental, os dados ali mantidos. Também usamos os provedores de outros países e regiões listados na cláusula 6. Quando não é possível acessar o GitHub, o aplicativo de desktop baixa os arquivos de atualização de www.aiworkdeck.com, um servidor em Pequim, que recebe o seu endereço IP, o horário da solicitação e a URL solicitada.",
     "controllerHosting": "China continental (responsável); Singapura (alojamento)",
     "revision": "Dados da empresa revistos em {date}",
     "financialRetention": "Pelo menos 7 anos após o fim do exercício relevante, ou mais se a lei aplicável o exigir. O encerramento da conta não reduz este prazo; os registos são conservados com acesso restrito apenas para fins contabilísticos.",
     "mobileHostingCn": "Os servidores e o armazenamento de objetos do serviço da China estão na China continental.",
-    "mobileHostingIntl": "Os servidores e o armazenamento de objetos do serviço internacional estão em Singapura."
+    "mobileHostingIntl": "O serviço internacional usa servidores e armazenamento de objetos em Singapura. A Beijing Gongfu é titular das contas de servidor e de armazenamento de backup, e a Zhen Shan Mei Grace Legacy Limited (Hong Kong) é titular da conta de armazenamento dos envios pelo celular; consulte a cláusula 6 da Política de Privacidade do site."
   },
   "contributorsPage": {
     "metaTitle": "Colaboradores | AI WorkDeck",

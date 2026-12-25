@@ -3,12 +3,13 @@ import { cloudState } from '@/lib/postpaid';
 import { bqtScanEnabled } from '@/lib/bqt-auth';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { PencilLine, Plus } from 'lucide-react';
 import { getDictionary } from '@/get-dictionary';
-import { Locale, LOCALE_META } from '@/i18n-config';
+import { Locale, LOCALE_META, toBaseLocale } from '@/i18n-config';
 import { emailIsAccount } from '@/lib/mail-policy';
-import { getSessionUser } from '@/lib/sessions';
+import { getSessionUser, SESSION_COOKIE } from '@/lib/sessions';
 import { listSkills } from '@/lib/skills-store';
 import { toPublicUser, isDefaultDisplayName } from '@/lib/users';
 import { getBalance } from '@/lib/wallet';
@@ -26,7 +27,7 @@ import { listEntitlements } from '@/lib/purchases';
 import { getDb } from '@/lib/db';
 import { getProIntroQuote } from '@/lib/pro-products';
 import { isProPurchaseEnabled } from '@/lib/pro-purchase-flag';
-import { siteConfig } from '@/lib/site-config';
+import { siteConfig, siteConfigOf } from '@/lib/site-config';
 import { MembershipSection } from './MembershipSection';
 import { DesktopConnectSection } from './DesktopConnectSection';
 import { TeamSection } from './TeamSection';
@@ -34,6 +35,12 @@ import { PurchasesSection } from './PurchasesSection';
 import { SiteNotice } from './SiteNotice';
 import { DangerZoneSection } from './DangerZoneSection';
 import { RequestSection } from './RequestSection';
+import { TermsConsentCard } from './TermsConsentCard';
+import { CrossBorderConsent } from './CrossBorderConsent';
+import { consentCard, crossBorderState, needsCrossBorderConsent, needsTermsConsent, termsCardHidden, TERMS_VERSION } from '@/lib/terms-consent';
+import { PREVIOUS_COMPANY, previousVersionOf } from '@/content/legal/previous-intl';
+import { previousTextsPath } from '@/content/legal/previous-link';
+import { legalShownIn } from '@/content/legal/shown-language';
 import { BindPhoneGate } from './BindPhoneGate';
 import { gateForUser, bindingDeadlineLabel } from '@/lib/phone-policy';
 import { codeChannelReady } from '@/lib/login-channel';
@@ -78,10 +85,10 @@ export default async function AccountPage({
     searchParams,
 }: {
     params: Promise<{ lang: Locale }>;
-    searchParams: Promise<{ next?: string; flow?: string; legacyEmail?: string; review?: string }>;
+    searchParams: Promise<{ next?: string; flow?: string; legacyEmail?: string; review?: string; agree?: string; back?: string }>;
 }) {
     const { lang } = await params;
-    const { next, flow, legacyEmail, review } = await searchParams;
+    const { next, flow, legacyEmail, review, agree, back } = await searchParams;
     const migrateEmail = phoneIsAccount() && legacyEmail === '1';
     const dict = await getDictionary(lang);
     const t = dict.authPage;
@@ -135,11 +142,43 @@ export default async function AccountPage({
     const postpaidNeedsAttention = postpaid.cloudAccess.frozen || postpaid.billing.debtCents > 0 || postpaid.billing.accepted;
     const introOffer = getProIntroQuote(getDb(), user.id);
 
+    const transfer = crossBorderState(user.id);
+    // 从没点过「同意」的老账户：原来签约方的条款一直可以从这里打开，收起卡片也在
+    const previous = needsTermsConsent(user) && !user.termsVersion ? previousVersionOf(user.createdAt) : null;
+    const ownTerms = previous && { href: `${previousTextsPath(lang)}/${previous}/terms`, company: PREVIOUS_COMPANY[previous][toBaseLocale(lang)] };
+
+    const card = consentCard(user);
+
     return (
         <div className="min-h-screen bg-neutral-gray-pale pt-28 pb-24">
             <div className="container mx-auto px-4 md:px-8 max-w-6xl">
                 {mustBindPhone && (
                     <BindPhoneGate lang={lang} dict={dict} deadline={bindingDeadlineLabel()} captcha={captchaClientConfig()} />
+                )}
+
+                {ownTerms && (
+                    <p className="mb-4 text-sm text-neutral-gray-medium">
+                        <Link href={ownTerms.href} className="text-king-forest underline underline-offset-4">{ta.termsConsent.ownTerms}</Link>{' · '}{ownTerms.company}
+                    </p>
+                )}
+
+                {transfer && <CrossBorderConsent lang={lang} copy={ta.termsConsent} withdrawnOn={transfer.action === 'withdrawn' ? formatJoined(transfer.at, lang) : undefined} />}
+
+                {/* 北京公富的老账户暂不开放换约时，代替同意卡片的一句 */}
+                {!card && needsCrossBorderConsent(user) && (
+                    <p lang={legalShownIn(lang) ? 'en' : undefined} dir={legalShownIn(lang) ? 'ltr' : undefined} className="mb-6 max-w-3xl rounded-xl border border-king-forest/25 bg-white p-5 text-sm leading-relaxed text-neutral-gray-dark">{ta.termsConsent.staysPut}</p>
+                )}
+
+                {TERMS_VERSION && card && (agree === '1' || !termsCardHidden((await cookies()).get(SESSION_COOKIE)?.value)) && (
+                    <TermsConsentCard
+                        lang={lang}
+                        copy={ta.termsConsent}
+                        version={TERMS_VERSION}
+                        required={agree === '1'}
+                        back={back}
+                        original={ownTerms?.company ?? siteConfig.legalEntity.nameEn}
+                        crossBorder={card.crossBorder}
+                    />
                 )}
 
                 <ProfileCard

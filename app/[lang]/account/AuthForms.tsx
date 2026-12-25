@@ -11,6 +11,7 @@ import { phoneIsAccount } from '@/lib/phone-policy';
 import { Captcha, type CaptchaConfig, type CaptchaHandle } from '@/components/captcha/Captcha';
 import { readApiJson } from '@/lib/api-result';
 import { mobileAccountCopy } from '@/content/mobile-account';
+import { INTL_TERMS_VERSION, SITE_ID } from '@/lib/site-config';
 
 interface AuthFormsProps {
     bqtEnabled?: boolean;
@@ -38,6 +39,10 @@ export function AuthForms({ lang, dict, next, startRef = '', legacyEmail = false
     const t = dict.authPage;
     const mobileCopy = mobileAccountCopy(lang);
     const phoneSite = phoneIsAccount();
+    // 注册表单下方写明「注册即同意」；把所示条款的版本带给服务端记录。国内站不记录。
+    const [agreed, setAgreed] = useState(false);
+    const [agreeNeeded, setAgreeNeeded] = useState(false);
+    const termsVersion = SITE_ID === 'intl' ? INTL_TERMS_VERSION : '';
     const [mode, setMode] = useState<Mode>(defaultTab === 'register' ? 'register' : 'password');
     const [account, setAccount] = useState('');
     const [contact, setContact] = useState('');
@@ -164,6 +169,7 @@ export function AuthForms({ lang, dict, next, startRef = '', legacyEmail = false
     }
     async function submit(e: React.FormEvent) {
         e.preventDefault(); setError(''); setNotice('');
+        if (mode === 'register' && termsVersion && !agreed) { setAgreeNeeded(true); return; }
         if (newPassword && password !== confirmPassword) { setError(t.errors.password_mismatch); return; }
         setBusy(true);
         try {
@@ -174,6 +180,7 @@ export function AuthForms({ lang, dict, next, startRef = '', legacyEmail = false
                     code,
                     rememberMe: remember,
                     ...(mode === 'register' && referral ? { ref: referral } : {}),
+                    ...(mode === 'register' && termsVersion && agreed ? { termsVersion, lang } : {}),
                     ...(trimmedInvite ? { inviteCode: trimmedInvite } : {}),
                 });
                 if (!response.ok) { fail(data); return; }
@@ -329,7 +336,8 @@ export function AuthForms({ lang, dict, next, startRef = '', legacyEmail = false
                     <Label htmlFor="auth-confirm-password">{t.confirmPassword}</Label>
                     <Input id="auth-confirm-password" type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required minLength={8} maxLength={72} autoComplete="new-password" disabled={busy || sending || challengeLoading} />
                 </div>}
-                {mode === 'register' && <p className="text-xs text-neutral-gray-medium">{t.agreePrefix}<Link href={mobileHandoff ? `/mobile-account/${lang}/terms` : `/${lang}/legal/terms`} className="text-king-forest hover:underline">{t.termsLink}</Link>{t.agreeMid}<Link href={mobileHandoff ? `/mobile-account/${lang}/privacy` : `/${lang}/legal/privacy`} className="text-king-forest hover:underline">{t.privacyLink}</Link>{t.agreeSuffix}</p>}
+                {mode === 'register' && <label className="flex items-start gap-2 text-xs text-neutral-gray-medium">{termsVersion && <input type="checkbox" aria-required aria-invalid={agreeNeeded} aria-describedby={agreeNeeded ? 'agree-needed' : undefined} checked={agreed} onChange={e => { setAgreed(e.target.checked); setAgreeNeeded(false); }} className="mt-0.5 shrink-0 accent-king-forest" />}<span>{termsVersion ? t.agreeBoxPrefix : t.agreePrefix}<Link href={mobileHandoff ? `/mobile-account/${lang}/terms` : `/${lang}/legal/terms`} className="text-king-forest hover:underline">{t.termsLink}</Link>{t.agreeMid}<Link href={mobileHandoff ? `/mobile-account/${lang}/privacy` : `/${lang}/legal/privacy`} className="text-king-forest hover:underline">{t.privacyLink}</Link>{termsVersion ? t.agreeBoxSuffix : t.agreeSuffix}</span></label>}
+                {mode === 'register' && agreeNeeded && <p id="agree-needed" role="alert" className="text-xs text-red-600">{t.agreeBoxNeeded}</p>}
                 {notice && <FormNotice variant="success">{notice}</FormNotice>}
                 {error && <FormNotice variant="error">{error}</FormNotice>}
                 {mode === 'password' && <label className="flex items-center gap-2 text-sm text-neutral-gray-medium"><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} className="accent-king-forest" />{t.rememberMe}</label>}

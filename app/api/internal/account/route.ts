@@ -1,3 +1,5 @@
+import { isReviewIdentity } from '@/lib/review-account';
+import { CONSENT_WITHDRAWN, consentWithdrawn, newPaymentRefusal, TERMS_VERSION } from '@/lib/terms-consent';
 import { egressQuote,reserveEgress,settleEgress,type EgressRequest } from '@/lib/postpaid-egress';
 import { cloudState, acceptPostpaid, acknowledgeNotification, claimCleanup, completeCleanup, finishCleanup, resumeCloud, beginPaymentReview, endPaymentReview, reconcileCleanup, acknowledgeCleanupReconciled } from '@/lib/postpaid';
 import { recordStorage, storageBaseline, type StorageEvent } from '@/lib/postpaid-meter';
@@ -221,7 +223,8 @@ function handleResolve(body: Record<string, unknown>): NextResponse {
   const email = typeof body.email === 'string' ? body.email.trim() : '';
   // **只认布尔 true**（见文件头红线一）。漏传、传字符串 "true"、传 1，
   // 一律当没传——这个默认值站在「不建号」那边是本口子最重要的一条约束。
-  const create = body.create === true;
+  // 国际站不在这里建号：手机充值页没有展示条款。查无账户时按「只查」回 404，手机端提示还没有关联账户，此时还没有下单付款
+  const create = body.create === true && (TERMS_VERSION === null || isReviewIdentity(email.trim().toLowerCase()));
 
   // 恰好给一个。两个都给意味着调用方自己都没想清楚这个用户是谁——
   // 静默挑一个会让「同一个人建出两个账号」这类事故只在事后才浮现。
@@ -982,6 +985,17 @@ export async function POST(request: NextRequest) {
 
     // 绑定了包晴天的律师：读余额/云状态前刷新积分快照（展示用；充值、订阅照常）。
     if (action === 'balance' || action === 'cloud-state') await refreshBqtSnapshot(user.id);
+
+    // 撤回出境同意以后不再收款或出售，手机应用商店的也不建单
+    if ((action === 'create-recharge' || action === 'create-pro') && consentWithdrawn(user.id)) return fail(409, CONSENT_WITHDRAWN.code);
+
+    // 国际站没有点「同意换约」的老账户：手机上经应用商店的充值照常（款项进商店原来的卖家账户），
+    // 只拦走官网收款通道的单。已付款的那笔照常回放
+    if (action === 'create-recharge' && body.channel !== 'appstore' && body.channel !== 'googleplay'
+      && !(typeof body.idempotencyKey === 'string' && findOrderByIdempotencyKey(user.id, body.idempotencyKey)?.status === 'paid')) {
+      const refusal = newPaymentRefusal(user);
+      if (refusal) return fail(409, refusal.code);
+    }
 
     if (action === 'egress-quote') return NextResponse.json(egressQuote(String(body.bytes??''),user.id,typeof body.resourceHash==='string'?body.resourceHash:undefined,typeof body.exportCaseId==='string'?body.exportCaseId:undefined));
     if (action === 'egress-reserve') return NextResponse.json(reserveEgress(user.id,body as unknown as EgressRequest));

@@ -1,0 +1,882 @@
+{
+    "both": {
+        "zh": [
+            {
+                "type": "p",
+                "text": "**{published}更正说明。** 本说明更正此前未完整或准确写明的实际处理情况，并列出自 {launch} 21:00（北京时间）起的变化，以及访问日志保存期自{accessLogs}起的变化；事实更正不表示此前处理已经合规，也不追溯改变你的权利。“我们”指对你的账户负责的原签约方：2026 年 11 月 17 日以前注册的，注册时条款写明的是真善美承澤有限公司（Zhen Shan Mei Grace Legacy Limited）；2026 年 11 月 17 日起注册的，是北京公富信息技术有限公司。两家各自就自己的账户作出本说明。"
+            },
+            {
+                "type": "p",
+                "text": "没有点「同意换约」的账户，网站和客服仍由原签约方运行，美国公司不接手你的账户。以后如要改由美国公司代办，会提前 30 天通知。"
+            },
+            {
+                "type": "p",
+                "text": "**服务商和存放地点**"
+            },
+            {
+                "type": "p",
+                "text": "下表列明服务商及处理的数据和用途；使用这些服务商不改变我们对你的账户承担的责任。各方的具体处理角色和跨境安排见第七条。"
+            },
+            {
+                "type": "ul",
+                "items": [
+                    "Stripe；美国及 Stripe 公布的其他处理地点。",
+                    "OpenRouter, Inc. 及所选模型的实际推理供应商；你发送给平台 AI 的提问、文档和其他内容，以及 AI 的回答，另有为你签发的额度密钥；用途不变；美国，推理供应商依所选模型及路由而定。",
+                    "阿里云；网站、数据库、备份及上传文件中保存的数据；托管与存储；新加坡。",
+                    "Resend；邮箱地址与邮件内容（评论和回复通知含评论全文，帖子通知另含标题；插件、资源包审核通知含名称和驳回原因）；发送验证码和通知；评论通知发给帖子作者或主页主人以及被回复的人，审核结果发给提交人；美国。",
+                    "北京公富（使用阿里云邮件推送）；收件邮箱和邮件内容，主要是验证码和通知；向 QQ、163 等中国内地邮箱发送邮件（发往其他邮箱的仍经 Resend）；中国内地。此前第六条没有列出这一项：发往 QQ、163 等中国内地邮箱的邮件，经中国内地的阿里云邮件推送发送，【邮件账号改用时间】以前使用北京京微资易科技有限公司名下的账号，此后改用北京公富名下的账号。",
+                    "Cloudflare；IP 地址、浏览器及设备信号；人机验证；美国及其全球节点。",
+                    "博查、企查查、Tushare、北大法宝；使用相应检索时提交的检索词；网页、企业、证券及法律检索；中国内地。",
+                    "阿里云文字识别、听悟；主动提交的图片或录音；文字识别和转写；中国内地；国际站转写当前使用北京京微资易科技有限公司名下的账号及北京存储桶，拟迁至北京公富。",
+                    "Google Play 及登记开发者 Zhen Shan Mei Grace Legacy Limited；商店购买交易记录；办理商店购买；美国、香港。",
+                    "反馈收件服务器；原数据用途不变；所在地：网页反馈在中国内地；桌面端反馈在新加坡，0.93.0 版以前为中国内地；都由维护人员在中国内地查看。"
+                ]
+            },
+            {
+                "type": "p",
+                "text": "国际区服务器和对象存储位于新加坡；服务器和备份存储账号由北京公富持有，手机上传存储账号由 Zhen Shan Mei Grace Legacy Limited（香港公司）持有。"
+            },
+            {
+                "type": "table",
+                "head": [
+                    "公司",
+                    "处理范围及角色",
+                    "地点"
+                ],
+                "rows": [
+                    [
+                        "北京公富",
+                        "服务器和备份中的数据；持有并管理相关账户",
+                        "中国内地，可从当地访问；主要服务存储在新加坡"
+                    ],
+                    [
+                        "真善美承澤有限公司",
+                        "通过腾讯企业邮，按相关委托方指示接收、保存及转交国际站往来邮件，包括附件、联系及邮件元数据，以及邮件中涉及的账户、退款和导出资料；实际范围及敏感信息以核实结果为准",
+                        "公司设于香港；邮箱存储及人员访问地点：【核实后填写】"
+                    ],
+                    [
+                        "Zhen Shan Mei Grace Legacy Limited（香港公司）",
+                        "手机上传的中转文件；持有手机上传存储账号",
+                        "香港；文件存放在新加坡"
+                    ]
+                ]
+            },
+            {
+                "type": "p",
+                "text": "**网页收款**"
+            },
+            {
+                "type": "p",
+                "text": "国际站网页付款由 Zhen Shan Mei Grace Legacy US Limited 通过其 Stripe 账户收取。自 {launch} 21:00（北京时间）起，只向新注册和已同意换约的账户收款。原签约方对既有款项的退款责任不因换约而免除。金额和说明以结账页面为准。此前的说明没有写明收款方是美国公司。"
+            },
+            {
+                "type": "p",
+                "text": "**数据的跨境传输**"
+            },
+            {
+                "type": "p",
+                "text": "使用国际站可能涉及跨境处理；接收方、数据类别和处理地点见第六条，适用的跨境依据及保障见第七条，不限于 AI、付款和产品反馈三类。"
+            },
+            {
+                "type": "p",
+                "text": "国际站网页提交的反馈存放在中国内地（北京）；国际站桌面端提交的反馈存放在新加坡，0.93.0 版以前存放在中国内地。两处的反馈都由维护人员在中国内地查看。适用的跨境依据和保障见本条表格。发送反馈是自愿的，不发送不影响产品使用。请勿在反馈中粘贴客户资料、案件细节或保密内容。仅发送反馈不当然构成 GDPR 第 49(1)(a) 条要求的有效明确同意。"
+            },
+            {
+                "type": "p",
+                "text": "反馈目的地：网页反馈为中国内地；桌面端反馈为新加坡，0.93.0 版以前为中国内地；远程访问地点：中国内地。"
+            },
+            {
+                "type": "p",
+                "text": "适用的跨境依据及保障：【按本行实际路径核实后填写；分别说明托管、远程访问和后续传输】。"
+            },
+            {
+                "type": "p",
+                "text": "桌面端可使用纯本机运行的 Ollama；使用这一纯本机功能时，AI 内容不通过平台 OpenRouter 通道。"
+            },
+            {
+                "type": "p",
+                "text": "对确以你的同意为依据的处理或跨境提供，你可以在账户页点「提交请求」撤回同意；我们停止相应处理或传输。撤回不影响此前基于有效同意所作处理的合法性。你也可以用同一张表索取相关传输保障机制的副本。"
+            },
+            {
+                "type": "p",
+                "text": "**使用统计**"
+            },
+            {
+                "type": "p",
+                "text": "自北京时间 2026 年 12 月 25 日晚起，国际站不再收集桌面端使用统计。此前每日汇总默认开启，包含随机安装标识、日期、版本、平台、功能和模型等使用次数、用量、费用及活跃分钟数；开启详细事件时还包括事件时间、名称、会话标识及限定属性，不包含文档正文、聊天正文、文件名或路径。此前将其概括为“匿名”并称已取得你的同意，不准确。未来重新启用前，我们会另行提供说明，并请你自主选择。"
+            },
+            {
+                "type": "p",
+                "text": "此前保存的使用统计：停止收集不表示此前副本已全部删除；【发布前填入实际清理结果、仍留必要范围及清理日期】。"
+            },
+            {
+                "type": "p",
+                "text": "**日志**"
+            },
+            {
+                "type": "p",
+                "text": "此前的隐私政策写明服务器日志保存 90 天，与实际不符：部分访问日志已超过 90 天。现更正为运行日志和错误日志保存 28 天。访问日志保存 184 天，这一期限参照中国法律关于网络日志留存不少于六个月的规定确定，只用于安全和排查故障。对没有点「同意换约」的账户，超过原 90 天的部分自{accessLogs}起适用。在此之前，超过 90 天的访问日志仅封存，除调查安全事件外不作其他使用。超过期限且没有具体保全必要的日志及副本将删除。"
+            },
+            {
+                "type": "p",
+                "text": "IP 地址、访问时间、请求网址（可能含用户名、设备编号、会话编号或订单号）、状态码、响应大小、来源页面和浏览器信息。"
+            },
+            {
+                "type": "p",
+                "text": "{published}更正：2026 年 12 月 24 日以前，你使用 Office 插件或通过接口（API）调用云端 AI 时，部分提问、AI 回答和对话标题的文字曾写入我们的服务器运行日志，表格搜索文字和查找词也可能曾写入；删除会话时，日志里的这些文字没有同时删除。除表格搜索文字和查找替换中的查找词（将于【表格及查找词停止日】停止）外，上述内容自 2026 年 12 月 24 日起已停止记录；此前已记下的尚未删除，按日志期限删除，因必要核查暂时保留的除外，见隐私政策第八条。仍有三处：官网「AI 帮写 Skill」的结果未通过检查或中途中断时，回答前 200 字仍会进入出错日志，将于【帮写停止日】停止。工具参数格式出错时，会把参数的前 200 字写入日志，将于【工具参数停止日】停止。桌面版写在你电脑上的日志，自 0.98.0 版起不再记录提问和 AI 回答，旧版本不变。"
+            },
+            {
+                "type": "p",
+                "text": "2026 年 12 月 24 日以前写入服务器运行日志的提问、AI 回答、对话标题等文字，限制访问，在必要的核查结束后清除，依法须继续保留的除外。"
+            },
+            {
+                "type": "p",
+                "text": "工具调用记录自 2026 年 11 月 17 日起已有保存，原隐私政策没有说明；【通知日的继续记录／停止状态及既有记录处理结果，发布前核实填写】。国际站此前据核查尚无个人助理安全检查记录。"
+            },
+            {
+                "type": "p",
+                "text": "**保存期限**"
+            },
+            {
+                "type": "p",
+                "text": "删除在线内容或注销账户，不表示全部备份副本同时消失。指定备份存储空间按上传后 21 天到期、旧版本另留 7 天的规则处理，实际清除有延迟；这不是从每份原始备份制作时起计算的统一 28 天期限。现行脚本将服务器本地备份按份数轮换，保留最近 14 份网站备份和 3 份云端备份，这不是固定天数；其他历史副本的范围、存放地点及清除标准为【核实后填入】。"
+            },
+            {
+                "type": "p",
+                "text": "{published}更正：国际站另有2026年12月23日和24日制作的两份部署前数据库副本，仅用于0.98.0版本回滚，最迟于2027年1月20日删除，另四份更早副本安排于2026年12月25日删除。"
+            },
+            {
+                "type": "p",
+                "text": "{published}更正：国际站原先在数据库中保存联网搜索返回内容、未设置到期清理，现仅为网络中断后的重试短时保留，并在几分钟内自动清空，账务信息另行保留。"
+            },
+            {
+                "type": "p",
+                "text": "桌面文档、项目和工作记录默认保存在设备上；登录后会自动上传项目名称、类型等目录信息及电脑名称，目前没有关闭该上传的开关。使用文档镜像、文件中转、云端项目或其他已说明的联网功能时，相应内容和记录另按该功能规则上传、保存及删除，详见第二、六、八条。"
+            },
+            {
+                "type": "p",
+                "text": "服务器还保存电脑提供的文件清单，包括文件及文件夹名称、标识、相对路径、层级和大小，用于返回文件列表及展示最近一次目录快照，不含文件正文。清单响应保存在对应请求记录中，最近的目录快照另行保存；两者不因请求等待满10分钟或文件取件而删除，目前未设置专门的定时到期清理。删除项目同步后移除对应目录快照，不据此认定历次请求中保存的清单也已删除。"
+            },
+            {
+                "type": "p",
+                "text": "**产品反馈的处理**"
+            },
+            {
+                "type": "p",
+                "text": "{published}更正：此前说明未完整写明，桌面端登录后会自动上传项目名称、类型及电脑名称等目录信息，目前没有关闭这项上传的开关；发送产品反馈时随附的桌面端日志可能含有最近的 AI 回答，具体范围、用途和保存删除规则见隐私政策第二、六、八条。"
+            },
+            {
+                "type": "p",
+                "text": "{published}更正：2026 年 8 月 8 日至 9 月 16 日，我们曾把存放在中国内地服务器上的最多 10 条产品反馈交给 AI 服务，协助归类和处理产品反馈（包括据以修改程序），其中可能包括你在国际站网页提交的反馈，或桌面端 0.93.0 版以前提交的反馈。内容可能包括反馈正文、语音转写，以及随附日志的末尾一段。12 月 21 日至 23 日，我们又用 AI 服务读取了一批反馈，均为测试或无效内容，没有随附日志。这些服务由美国的 OpenRouter（其转接的模型供应商可能位于美国或其他国家和地区）和美国的 Anthropic 提供，没有数据处理协议，隐私政策也没有说明这一做法。存放在新加坡的反馈没有这样处理。这一做法已经停止，国际站的反馈现在只由人工查看。你可以要求我们删除你的反馈，方式见隐私政策的联系条款。"
+            },
+            {
+                "type": "p",
+                "text": "{published}更正：2026 年 8 月 8 日至【停止日期】，我们曾把产品反馈用邮件发给维护人员处理，其中可能包括你在国际站网页提交的反馈，或桌面端 0.93.0 版以前提交的反馈。其中 8 月 8 日至 12 月 4 日的邮件包括反馈正文、语音转写、所在页面、软件版本和平台，以及程序所写的概括，附有你在网站「提交需求」表单中填写的联系方式；除第一封经阿里云邮件推送发出外，都经美国的 Resend 发到维护人员的 Gmail 邮箱（Google，美国）。另外，每次有人提交网站「提交需求」表单，填写的全文和联系方式也会经 Resend 发到维护人员的邮箱【收件邮箱服务商和所在国家】。存放在新加坡的反馈没有这样发送。我们的隐私政策没有说明这些做法。自【停止日期】起，邮件只含编号、站点、类型、时间和后台链接，不再包含反馈内容和联系方式。【二选一：邮箱中的这些邮件已于【日期】删除。／邮箱中的这些邮件保存至相应反馈提交之日起满 24 个月，届时删除。】你可以要求我们删除你的反馈，方式见隐私政策的联系条款。"
+            },
+            {
+                "type": "p",
+                "text": "{published}更正：隐私政策此前写明产品反馈存放在中国内地，这不完整。国际站网页提交的反馈存放在中国内地（北京）；国际站桌面端提交的反馈存放在新加坡，0.93.0 版以前存放在中国内地。两处的反馈都由维护人员在中国内地查看。"
+            },
+            {
+                "type": "p",
+                "text": "**联系我们**"
+            },
+            {
+                "type": "p",
+                "text": "退款、数据导出和其他个人信息请求，请在账户页点「提交请求」，各公司的账户都用同一张表；无法登录的，请用登录页的「无法登录？提交请求」，凭邮箱验证码提交。注销请在账户页自助办理。误发到 hi@workdeck.ai 的请求同样有效，会转给负责你账户的公司，期限从收到时起算。"
+            },
+            {
+                "type": "p",
+                "text": "2026 年 12 月 24 日以前的一段时间，hi@workdeck.ai 收不到信，寄来的信被退回；没有收到回复的，请在账户页重新提交（无法登录或没有账户的，用登录页的「无法登录？提交请求」），并注明原来的日期。"
+            },
+            {
+                "type": "p",
+                "text": "hi@workdeck.ai 由香港公司真善美承澤有限公司通过腾讯企业邮提供。该邮箱不是提交请求的渠道；误发到这里的请求同样有效，会转给对该账户负责的公司处理，期限从收到时起算，回复经该公司审定后发出。切换后，香港公司继续提供该邮箱，并作为美国公司 Zhen Shan Mei Grace Legacy US Limited 的受托处理方处理美国公司账户的来信；未换约账户仍由原签约方负责。"
+            },
+            {
+                "type": "table",
+                "head": [
+                    "账户",
+                    "公司",
+                    "联系地址"
+                ],
+                "rows": [
+                    [
+                        "2026年11月17日以前注册、未换约",
+                        "真善美承澤有限公司",
+                        "Room 721A, 7/F, Star House, 3 Salisbury Road, Tsim Sha Tsui, Kowloon, Hong Kong；hi@workdeck.ai"
+                    ],
+                    [
+                        "2026年11月17日起注册、未换约",
+                        "北京公富信息技术有限公司",
+                        "北京市朝阳区东三环中路1号1幢1单元15层1501内15单元；hi@workdeck.ai"
+                    ],
+                    [
+                        "切换后新注册或已同意换约",
+                        "Zhen Shan Mei Grace Legacy US Limited",
+                        "8 The Green, STE A, Dover, DE 19901, USA；hi@workdeck.ai"
+                    ]
+                ]
+            }
+        ],
+        "en": [
+            {
+                "type": "p",
+                "text": "**Correction dated {published}.** This notice corrects incomplete or inaccurate descriptions of actual processing and identifies changes from 21:00 on {launch} (Beijing time) and the change to the access-log period from {accessLogs}. A factual correction does not establish that earlier processing was lawful or retrospectively change your rights. “We” means the original contracting party responsible for your account: the terms at registration named Zhen Shan Mei Grace Legacy Limited for accounts registered before 17 November 2026, and BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED for accounts registered on or after that date. Each company gives this notice for its own accounts."
+            },
+            {
+                "type": "p",
+                "text": "For accounts that have not selected \"Agree to move\", your original contracting party continues to run the website and support, and the US company does not take over your account. If this is to change, we will give you 30 days' notice."
+            },
+            {
+                "type": "p",
+                "text": "**Service providers and storage locations**"
+            },
+            {
+                "type": "p",
+                "text": "The table identifies providers and the data and purposes involved. Using these providers does not change our responsibility for your account. Their processing roles and transfer arrangements are explained in clause 7."
+            },
+            {
+                "type": "ul",
+                "items": [
+                    "Stripe; United States and other processing locations published by Stripe.",
+                    "OpenRouter, Inc. and the actual inference provider for the selected model; questions, documents and other content you send to the platform AI, and the AI answers, together with the quota key issued to you; purpose unchanged; United States, with the inference provider depending on the model and route.",
+                    "Alibaba Cloud; data stored in the website, databases, backups and uploaded files; hosting and storage; Singapore.",
+                    "Resend; Email address and message (comment and reply notices contain the full comment, and post notices also the title; plugin and resource-pack review notices contain the name and reason for rejection); Send verification codes and notices; comment notices go to the post author or page owner and the person replied to, and review results to the submitter; United States.",
+                    "Beijing Gongfu (using Alibaba Cloud Direct Mail); recipient email address and message content, mainly verification codes and notices; sending email to QQ, 163 and other mainland China mailboxes (email to other addresses still goes through Resend); mainland China. Clause 6 did not previously list this: email to QQ, 163 and other mainland China mailboxes is sent through Alibaba Cloud Direct Mail in mainland China, using an account held by Beijing Jingwei Zi Yi Technology Co Ltd before 【mail account change time】 and an account held by Beijing Gongfu after that.",
+                    "Cloudflare; IP address, browser and device signals; human verification; United States and its global network.",
+                    "Bocha, Qichacha, Tushare and PKULaw; queries submitted when using the corresponding search; web, company, securities and legal search; mainland China.",
+                    "Alibaba Cloud OCR and Tingwu; images or recordings submitted for recognition or transcription; mainland China; international transcription currently uses the account and Beijing bucket of Beijing Jingwei Zi Yi Technology Co Ltd and is planned to move to Beijing Gongfu.",
+                    "Google Play and its registered developer Zhen Shan Mei Grace Legacy Limited; store purchase records; processing store purchases; United States and Hong Kong.",
+                    "Feedback inbox; existing data and purpose unchanged; location: website feedback in mainland China; desktop feedback in Singapore, mainland China before version 0.93.0; all viewed by maintenance staff from mainland China."
+                ]
+            },
+            {
+                "type": "p",
+                "text": "International service uses servers and object storage in Singapore. Beijing Gongfu holds the server and backup storage accounts, and Zhen Shan Mei Grace Legacy Limited (Hong Kong) holds the phone-upload storage account."
+            },
+            {
+                "type": "table",
+                "head": [
+                    "Company",
+                    "Processing and role",
+                    "Location"
+                ],
+                "rows": [
+                    [
+                        "BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED",
+                        "Data stored on servers and in backups; holds and manages those accounts",
+                        "Mainland China, with access from there; principal service storage in Singapore"
+                    ],
+                    [
+                        "Zhen Shan Mei Grace Legacy Limited",
+                        "Receives, stores and routes international-site correspondence through Tencent Exmail on the relevant controller’s instructions, including attachments, contact and email metadata, and account, refund and export information contained in the correspondence; the actual scope and sensitive information remain subject to verification",
+                        "Company incorporated in Hong Kong; mailbox storage and personnel access locations: 【complete after verification】"
+                    ],
+                    [
+                        "Zhen Shan Mei Grace Legacy Limited (Hong Kong)",
+                        "Files relayed through phone uploads; holds the phone-upload storage account",
+                        "Hong Kong; files stored in Singapore"
+                    ]
+                ]
+            },
+            {
+                "type": "p",
+                "text": "**Website payments**"
+            },
+            {
+                "type": "p",
+                "text": "Website payments on the international site are collected by Zhen Shan Mei Grace Legacy US Limited through its Stripe account. From 21:00 on {launch} (Beijing time), payments are taken only from new accounts and accounts that have agreed to the change of contract. The change of contract does not release the original contracting party from its refund obligations for earlier payments. The amount and description shown at checkout govern. The previous description did not say that the US company collects the payment."
+            },
+            {
+                "type": "p",
+                "text": "**International transfers**"
+            },
+            {
+                "type": "p",
+                "text": "Use of the international service may involve international transfers. Clause 6 identifies recipients, data categories and processing locations, and clause 7 explains the applicable transfer bases and safeguards. Transfers are not limited to AI, payments and product feedback."
+            },
+            {
+                "type": "p",
+                "text": "Feedback submitted on the international website is stored in mainland China (Beijing). Feedback submitted from the international desktop app is stored in Singapore; before version 0.93.0 it was stored in mainland China. Maintenance staff view feedback in both places from mainland China. The table in this clause sets out the applicable transfer bases and safeguards. Feedback is optional and the product works the same if you do not send it. Do not include client material, case details or confidential content. Sending feedback alone does not establish valid explicit consent under Article 49(1)(a) GDPR."
+            },
+            {
+                "type": "p",
+                "text": "Feedback destination: mainland China for website feedback; Singapore for desktop feedback, mainland China before version 0.93.0; remote-access location: mainland China."
+            },
+            {
+                "type": "p",
+                "text": "Applicable transfer basis and safeguards: 【按本行实际路径核实后填写；分别说明托管、远程访问和后续传输】."
+            },
+            {
+                "type": "p",
+                "text": "The desktop application can use Ollama running entirely on your own machine. When you use this local-only feature, AI content does not pass through the platform's OpenRouter channel."
+            },
+            {
+                "type": "p",
+                "text": "Where processing or a transfer relies on your consent, you can withdraw it through \"Submit a request\" on your account page, and we will stop the corresponding processing or transfer. Withdrawal does not affect the lawfulness of processing previously based on valid consent. You can also use the same form to request a copy of the relevant transfer safeguards."
+            },
+            {
+                "type": "p",
+                "text": "**Usage statistics**"
+            },
+            {
+                "type": "p",
+                "text": "From the evening of 25 December 2026 (Beijing time), the international site no longer collects desktop usage statistics. Daily summaries were previously enabled by default and included a random installation identifier, date, version, platform, feature and model usage counts, usage amounts, costs and active minutes. Where detailed events were enabled, they also included event times, names, conversation identifiers and limited attributes, but not document or chat text, file names or paths. Describing these statistics generally as anonymous and as already based on your consent was inaccurate. Before any future restart, we will explain the collection and offer you a choice."
+            },
+            {
+                "type": "p",
+                "text": "Previously stored usage statistics: stopping collection does not mean all earlier copies have been erased; 【发布前填入实际清理结果、仍留必要范围及清理日期】."
+            },
+            {
+                "type": "p",
+                "text": "**Logs**"
+            },
+            {
+                "type": "p",
+                "text": "The previous Privacy Policy said that server logs are kept for 90 days. That was inaccurate: some access logs are older. We correct this as follows: running and error logs are kept for 28 days. Access logs are kept for 184 days, a period set by reference to the six-month minimum for network logs under Chinese law, and are used only for security and fault diagnosis. For accounts that have not selected \"Agree to move\", the period beyond the previous 90 days applies from {accessLogs}. Until then, access logs older than 90 days are kept sealed and are used only to investigate security incidents. Logs and copies past these periods with no specific preservation need will be deleted."
+            },
+            {
+                "type": "p",
+                "text": "IP address, access time, request URL (which may contain a username, device identifier, conversation identifier or order number), status code, response size, referring page and browser information."
+            },
+            {
+                "type": "p",
+                "text": "Correction dated {published}: before 24 December 2026, when you used the Office add-in or called our cloud AI through the API, the text of some questions, AI answers and conversation titles was written to our server operating logs, and spreadsheet search and find terms may also have been written there. Deleting a conversation did not remove that text from the logs. Apart from spreadsheet search terms and find-and-replace search terms (until 【spreadsheet and find terms stop date】), recording of the above stopped on 24 December 2026. Entries already recorded have not been deleted and will be deleted under the log retention periods, except those kept temporarily for a necessary review; see clause 8 of the Privacy Policy. Three exceptions remain. When a result from \"AI-assisted Skill drafting\" on the website fails checks or is interrupted, the first 200 characters of the answer still go into the error log, until 【Skill drafting stop date】. When a tool's parameters are malformed, the first 200 characters of the parameters are written to the log, until 【tool parameters stop date】. The desktop app's logs on your own computer stop recording questions and AI answers from version 0.98.0; older versions are unchanged."
+            },
+            {
+                "type": "p",
+                "text": "Questions, AI answers, conversation titles and similar text written to server operating logs before 24 December 2026 are kept under restricted access and will be cleared once a necessary review is complete, unless the law requires them to be kept longer."
+            },
+            {
+                "type": "p",
+                "text": "Tool-call records have been kept since 17 November 2026 and were not described in the previous Privacy Policy; 【通知日的继续记录／停止状态及既有记录处理结果，发布前核实填写】. No personal-assistant safety-check records were found in the earlier international-site check."
+            },
+            {
+                "type": "p",
+                "text": "**Retention periods**"
+            },
+            {
+                "type": "p",
+                "text": "Deleting online content or closing an account does not erase every backup copy at the same time. The designated backup storage uses a 21-day expiration rule after upload and retains older versions for 7 further days, with a delay before actual removal. This is not a universal 28-day period measured from the original creation of every backup. The current script rotates local server backups by copy count, keeping the latest 14 website backups and 3 cloud backups rather than a fixed number of days; the scope, locations and removal criteria of other historical copies are 【核实后填入】."
+            },
+            {
+                "type": "p",
+                "text": "Correction dated {published}: the international site also holds two pre-deployment database copies made on 23 and 24 December 2026 solely for rollback of release 0.98.0, to be deleted no later than 20 January 2027, with four earlier copies scheduled for deletion on 25 December 2026."
+            },
+            {
+                "type": "p",
+                "text": "Correction dated {published}: the international site previously stored returned web-search content in its database without expiry-based cleanup; it is now kept briefly only to retry after a dropped connection and cleared automatically within minutes, while billing information is retained separately."
+            },
+            {
+                "type": "p",
+                "text": "Desktop documents, projects and work records stay on your device by default. After sign-in, catalogue information including project names and types, and the computer name, is uploaded automatically, with no switch currently available to turn off that upload. Document mirrors, file relay, cloud projects and other disclosed online features separately upload, retain and delete relevant content and records under their respective rules; see clauses 2, 6 and 8."
+            },
+            {
+                "type": "p",
+                "text": "The server also stores file lists supplied by the computer, including file and folder names, identifiers, relative paths, hierarchy and sizes, to return file listings and display the latest catalogue snapshot, without file contents. List responses are stored in their request records and the latest snapshot is stored separately. Neither is deleted merely because a request has waited 10 minutes or a file has been collected, and no dedicated expiry cleanup is currently configured. Synchronising a project deletion removes its catalogue snapshot; this does not establish deletion of file lists retained in earlier request records."
+            },
+            {
+                "type": "p",
+                "text": "**Handling of product feedback**"
+            },
+            {
+                "type": "p",
+                "text": "Correction dated {published}: the previous description did not fully explain that signing in to the desktop app automatically uploads catalogue information including project names, types and the computer name, with no switch currently available to turn off that upload, and that desktop logs attached when product feedback is sent may contain recent AI answers; see clauses 2, 6 and 8 of the Privacy Policy for the scope, purposes, retention and deletion rules."
+            },
+            {
+                "type": "p",
+                "text": "Correction dated {published}: between 8 August and 16 September 2026 we passed at most 10 items of product feedback stored on our server in mainland China to AI services to help classify and act on product feedback (including making code changes). These may have included feedback you submitted on the international website, or from the desktop app before version 0.93.0. The content may have included the feedback text, voice transcripts and the end of attached logs. From 21 to 23 December, we again used an AI service to read a batch of feedback, all of it test or junk submissions with no logs attached. The services were provided by OpenRouter, a US company (the model providers it routes to may be in the United States or elsewhere), and Anthropic, in the United States. There was no data-processing agreement, and our Privacy Policy did not describe this. Feedback stored in Singapore was not processed in this way. We have stopped doing this, and feedback from the international site is now read only by people. You can ask us to delete your feedback; see the contact clause of the Privacy Policy."
+            },
+            {
+                "type": "p",
+                "text": "Correction dated {published}: between 8 August 2026 and 【stop date】 we emailed product feedback to our maintainer for handling. This may have included feedback you submitted on the international website, or from the desktop app before version 0.93.0. Emails from 8 August to 4 December contained the feedback text, voice transcripts, the page you were on, app version and platform, and a summary written by a program, together with contact details you entered in the \"Request a feature\" form on the website. Apart from the first, which went through Alibaba Cloud Direct Mail, they were sent through Resend (United States) to our maintainer's Gmail account (Google, United States). In addition, each time someone submitted the \"Request a feature\" form on the website, the full text and contact details entered were also sent through Resend to our maintainer's mailbox 【mailbox provider and country】. Feedback stored in Singapore was not sent in this way. Our Privacy Policy did not describe this. From 【stop date】, these emails contain only a reference number, the site, type, time and an admin link, not the feedback or contact details. 【choose one: These emails were deleted from the mailbox on 【date】. / These emails will be kept in the mailbox until 24 months from submission of the feedback concerned, then deleted.】 You can ask us to delete your feedback; see the contact clause of the Privacy Policy."
+            },
+            {
+                "type": "p",
+                "text": "Correction dated {published}: the Privacy Policy said that product feedback is stored in mainland China. That was incomplete. Feedback submitted on the international website is stored in mainland China (Beijing). Feedback submitted from the international desktop app is stored in Singapore; before version 0.93.0 it was stored in mainland China. Maintenance staff view feedback in both places from mainland China."
+            },
+            {
+                "type": "p",
+                "text": "**Contact us**"
+            },
+            {
+                "type": "p",
+                "text": "For refunds, data export and other privacy requests, use \"Submit a request\" on your account page; the same form serves accounts of every company. If you cannot sign in, use the \"Submit a request\" link on the login page and verify with a code sent to your email. You can close your account yourself on the account page. A request sent to hi@workdeck.ai by mistake is still valid: it is passed to the company responsible for your account, and time limits run from when it was received."
+            },
+            {
+                "type": "p",
+                "text": "For a period before 24 December 2026, hi@workdeck.ai could not receive email and messages sent to it were returned. If you did not receive a reply, please submit your request again on your account page (if you cannot sign in or have no account, use \"Submit a request\" on the login page) and give its original date."
+            },
+            {
+                "type": "p",
+                "text": "hi@workdeck.ai is provided by Zhen Shan Mei Grace Legacy Limited, the Hong Kong company, through Tencent Exmail. It is not the channel for submitting requests. A request sent there by mistake is still valid: it is passed to the company responsible for the account, time limits run from receipt, and replies are reviewed and sent by that company. After the switch, the HK Company continues to provide the mailbox and acts as processor for Zhen Shan Mei Grace Legacy US Limited for correspondence concerning US Company accounts; the original contracting party remains responsible for accounts that have not changed contract."
+            },
+            {
+                "type": "table",
+                "head": [
+                    "Account",
+                    "Company",
+                    "Contact address"
+                ],
+                "rows": [
+                    [
+                        "Registered before 17 November 2026, contract not changed",
+                        "Zhen Shan Mei Grace Legacy Limited",
+                        "Room 721A, 7/F, Star House, 3 Salisbury Road, Tsim Sha Tsui, Kowloon, Hong Kong; hi@workdeck.ai"
+                    ],
+                    [
+                        "Registered on or after 17 November 2026, contract not changed",
+                        "BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED",
+                        "Unit 15 within Room 1501, Floor 15, Unit 1, Building 1, No. 1 East Third Ring Middle Road, Chaoyang District, Beijing, China; hi@workdeck.ai"
+                    ],
+                    [
+                        "New after the switch, or agreed to the change",
+                        "Zhen Shan Mei Grace Legacy US Limited",
+                        "8 The Green, STE A, Dover, DE 19901, USA; hi@workdeck.ai"
+                    ]
+                ]
+            }
+        ]
+    },
+    "gongfuStay": {
+        "zh": [
+            {
+                "type": "p",
+                "text": "**{published}更正说明。** 本说明更正此前未完整或准确写明的实际处理情况，并列出自 {launch} 21:00（北京时间）起的变化，以及访问日志保存期自{accessLogs}起的变化；事实更正不表示此前处理已经合规，也不追溯改变你的权利。“我们”指对你的账户负责的原签约方：2026 年 11 月 17 日以前注册的，注册时条款写明的是真善美承澤有限公司（Zhen Shan Mei Grace Legacy Limited）；2026 年 11 月 17 日起注册的，是北京公富信息技术有限公司。两家各自就自己的账户作出本说明。"
+            },
+            {
+                "type": "p",
+                "text": "你的账户的网站和客服仍由北京公富运行，美国公司不接手你的账户。以后如要改由美国公司代办，会提前 30 天通知。"
+            },
+            {
+                "type": "p",
+                "text": "**服务商和存放地点**"
+            },
+            {
+                "type": "p",
+                "text": "下表列明服务商及处理的数据和用途；使用这些服务商不改变我们对你的账户承担的责任。各方的具体处理角色和跨境安排见第七条。"
+            },
+            {
+                "type": "ul",
+                "items": [
+                    "Stripe；美国及 Stripe 公布的其他处理地点。",
+                    "OpenRouter, Inc. 及所选模型的实际推理供应商；你发送给平台 AI 的提问、文档和其他内容，以及 AI 的回答，另有为你签发的额度密钥；用途不变；美国，推理供应商依所选模型及路由而定。",
+                    "阿里云；网站、数据库、备份及上传文件中保存的数据；托管与存储；新加坡。",
+                    "Resend；邮箱地址与邮件内容（评论和回复通知含评论全文，帖子通知另含标题；插件、资源包审核通知含名称和驳回原因）；发送验证码和通知；评论通知发给帖子作者或主页主人以及被回复的人，审核结果发给提交人；美国。",
+                    "北京公富（使用阿里云邮件推送）；收件邮箱和邮件内容，主要是验证码和通知；向 QQ、163 等中国内地邮箱发送邮件（发往其他邮箱的仍经 Resend）；中国内地。此前第六条没有列出这一项：发往 QQ、163 等中国内地邮箱的邮件，经中国内地的阿里云邮件推送发送，【邮件账号改用时间】以前使用北京京微资易科技有限公司名下的账号，此后改用北京公富名下的账号。",
+                    "Cloudflare；IP 地址、浏览器及设备信号；人机验证；美国及其全球节点。",
+                    "博查、企查查、Tushare、北大法宝；使用相应检索时提交的检索词；网页、企业、证券及法律检索；中国内地。",
+                    "阿里云文字识别、听悟；主动提交的图片或录音；文字识别和转写；中国内地；国际站转写当前使用北京京微资易科技有限公司名下的账号及北京存储桶，拟迁至北京公富。",
+                    "Google Play 及登记开发者 Zhen Shan Mei Grace Legacy Limited；商店购买交易记录；办理商店购买；美国、香港。",
+                    "反馈收件服务器；原数据用途不变；所在地：网页反馈在中国内地；桌面端反馈在新加坡，0.93.0 版以前为中国内地；都由维护人员在中国内地查看。"
+                ]
+            },
+            {
+                "type": "p",
+                "text": "国际区服务器和对象存储位于新加坡；服务器和备份存储账号由北京公富持有，手机上传存储账号由 Zhen Shan Mei Grace Legacy Limited（香港公司）持有。"
+            },
+            {
+                "type": "table",
+                "head": [
+                    "公司",
+                    "处理范围及角色",
+                    "地点"
+                ],
+                "rows": [
+                    [
+                        "北京公富",
+                        "服务器和备份中的数据；持有并管理相关账户",
+                        "中国内地，可从当地访问；主要服务存储在新加坡"
+                    ],
+                    [
+                        "真善美承澤有限公司",
+                        "通过腾讯企业邮，按相关委托方指示接收、保存及转交国际站往来邮件，包括附件、联系及邮件元数据，以及邮件中涉及的账户、退款和导出资料；实际范围及敏感信息以核实结果为准",
+                        "公司设于香港；邮箱存储及人员访问地点：【核实后填写】"
+                    ],
+                    [
+                        "Zhen Shan Mei Grace Legacy Limited（香港公司）",
+                        "手机上传的中转文件；持有手机上传存储账号",
+                        "香港；文件存放在新加坡"
+                    ]
+                ]
+            },
+            {
+                "type": "p",
+                "text": "**网页收款**"
+            },
+            {
+                "type": "p",
+                "text": "国际站网页付款由 Zhen Shan Mei Grace Legacy US Limited 通过其 Stripe 账户收取。自 {launch} 21:00（北京时间）起，只向新注册和已同意换约的账户收款。原签约方对既有款项的退款责任不因换约而免除。金额和说明以结账页面为准。此前的说明没有写明收款方是美国公司。"
+            },
+            {
+                "type": "p",
+                "text": "**数据的跨境传输**"
+            },
+            {
+                "type": "p",
+                "text": "使用国际站可能涉及跨境处理；接收方、数据类别和处理地点见第六条，适用的跨境依据及保障见第七条，不限于 AI、付款和产品反馈三类。"
+            },
+            {
+                "type": "p",
+                "text": "国际站网页提交的反馈存放在中国内地（北京）；国际站桌面端提交的反馈存放在新加坡，0.93.0 版以前存放在中国内地。两处的反馈都由维护人员在中国内地查看。适用的跨境依据和保障见本条表格。发送反馈是自愿的，不发送不影响产品使用。请勿在反馈中粘贴客户资料、案件细节或保密内容。仅发送反馈不当然构成 GDPR 第 49(1)(a) 条要求的有效明确同意。"
+            },
+            {
+                "type": "p",
+                "text": "反馈目的地：网页反馈为中国内地；桌面端反馈为新加坡，0.93.0 版以前为中国内地；远程访问地点：中国内地。"
+            },
+            {
+                "type": "p",
+                "text": "适用的跨境依据及保障：【按本行实际路径核实后填写；分别说明托管、远程访问和后续传输】。"
+            },
+            {
+                "type": "p",
+                "text": "桌面端可使用纯本机运行的 Ollama；使用这一纯本机功能时，AI 内容不通过平台 OpenRouter 通道。"
+            },
+            {
+                "type": "p",
+                "text": "对确以你的同意为依据的处理或跨境提供，你可以在账户页点「提交请求」撤回同意；我们停止相应处理或传输。撤回不影响此前基于有效同意所作处理的合法性。你也可以用同一张表索取相关传输保障机制的副本。"
+            },
+            {
+                "type": "p",
+                "text": "**使用统计**"
+            },
+            {
+                "type": "p",
+                "text": "自北京时间 2026 年 12 月 25 日晚起，国际站不再收集桌面端使用统计。此前每日汇总默认开启，包含随机安装标识、日期、版本、平台、功能和模型等使用次数、用量、费用及活跃分钟数；开启详细事件时还包括事件时间、名称、会话标识及限定属性，不包含文档正文、聊天正文、文件名或路径。此前将其概括为“匿名”并称已取得你的同意，不准确。未来重新启用前，我们会另行提供说明，并请你自主选择。"
+            },
+            {
+                "type": "p",
+                "text": "此前保存的使用统计：停止收集不表示此前副本已全部删除；【发布前填入实际清理结果、仍留必要范围及清理日期】。"
+            },
+            {
+                "type": "p",
+                "text": "**日志**"
+            },
+            {
+                "type": "p",
+                "text": "此前的隐私政策写明服务器日志保存 90 天，与实际不符：部分访问日志已超过 90 天。现更正为运行日志和错误日志保存 28 天。访问日志保存 184 天，这一期限参照中国法律关于网络日志留存不少于六个月的规定确定，只用于安全和排查故障。对你的账户，超过原 90 天的部分自{accessLogs}起适用。在此之前，超过 90 天的访问日志仅封存，除调查安全事件外不作其他使用。超过期限且没有具体保全必要的日志及副本将删除。"
+            },
+            {
+                "type": "p",
+                "text": "IP 地址、访问时间、请求网址（可能含用户名、设备编号、会话编号或订单号）、状态码、响应大小、来源页面和浏览器信息。"
+            },
+            {
+                "type": "p",
+                "text": "{published}更正：2026 年 12 月 24 日以前，你使用 Office 插件或通过接口（API）调用云端 AI 时，部分提问、AI 回答和对话标题的文字曾写入我们的服务器运行日志，表格搜索文字和查找词也可能曾写入；删除会话时，日志里的这些文字没有同时删除。除表格搜索文字和查找替换中的查找词（将于【表格及查找词停止日】停止）外，上述内容自 2026 年 12 月 24 日起已停止记录；此前已记下的尚未删除，按日志期限删除，因必要核查暂时保留的除外，见隐私政策第八条。仍有三处：官网「AI 帮写 Skill」的结果未通过检查或中途中断时，回答前 200 字仍会进入出错日志，将于【帮写停止日】停止。工具参数格式出错时，会把参数的前 200 字写入日志，将于【工具参数停止日】停止。桌面版写在你电脑上的日志，自 0.98.0 版起不再记录提问和 AI 回答，旧版本不变。"
+            },
+            {
+                "type": "p",
+                "text": "2026 年 12 月 24 日以前写入服务器运行日志的提问、AI 回答、对话标题等文字，限制访问，在必要的核查结束后清除，依法须继续保留的除外。"
+            },
+            {
+                "type": "p",
+                "text": "工具调用记录自 2026 年 11 月 17 日起已有保存，原隐私政策没有说明；【通知日的继续记录／停止状态及既有记录处理结果，发布前核实填写】。国际站此前据核查尚无个人助理安全检查记录。"
+            },
+            {
+                "type": "p",
+                "text": "**保存期限**"
+            },
+            {
+                "type": "p",
+                "text": "删除在线内容或注销账户，不表示全部备份副本同时消失。指定备份存储空间按上传后 21 天到期、旧版本另留 7 天的规则处理，实际清除有延迟；这不是从每份原始备份制作时起计算的统一 28 天期限。现行脚本将服务器本地备份按份数轮换，保留最近 14 份网站备份和 3 份云端备份，这不是固定天数；其他历史副本的范围、存放地点及清除标准为【核实后填入】。"
+            },
+            {
+                "type": "p",
+                "text": "{published}更正：国际站另有2026年12月23日和24日制作的两份部署前数据库副本，仅用于0.98.0版本回滚，最迟于2027年1月20日删除，另四份更早副本安排于2026年12月25日删除。"
+            },
+            {
+                "type": "p",
+                "text": "{published}更正：国际站原先在数据库中保存联网搜索返回内容、未设置到期清理，现仅为网络中断后的重试短时保留，并在几分钟内自动清空，账务信息另行保留。"
+            },
+            {
+                "type": "p",
+                "text": "桌面文档、项目和工作记录默认保存在设备上；登录后会自动上传项目名称、类型等目录信息及电脑名称，目前没有关闭该上传的开关。使用文档镜像、文件中转、云端项目或其他已说明的联网功能时，相应内容和记录另按该功能规则上传、保存及删除，详见第二、六、八条。"
+            },
+            {
+                "type": "p",
+                "text": "服务器还保存电脑提供的文件清单，包括文件及文件夹名称、标识、相对路径、层级和大小，用于返回文件列表及展示最近一次目录快照，不含文件正文。清单响应保存在对应请求记录中，最近的目录快照另行保存；两者不因请求等待满10分钟或文件取件而删除，目前未设置专门的定时到期清理。删除项目同步后移除对应目录快照，不据此认定历次请求中保存的清单也已删除。"
+            },
+            {
+                "type": "p",
+                "text": "**产品反馈的处理**"
+            },
+            {
+                "type": "p",
+                "text": "{published}更正：此前说明未完整写明，桌面端登录后会自动上传项目名称、类型及电脑名称等目录信息，目前没有关闭这项上传的开关；发送产品反馈时随附的桌面端日志可能含有最近的 AI 回答，具体范围、用途和保存删除规则见隐私政策第二、六、八条。"
+            },
+            {
+                "type": "p",
+                "text": "{published}更正：2026 年 8 月 8 日至 9 月 16 日，我们曾把存放在中国内地服务器上的最多 10 条产品反馈交给 AI 服务，协助归类和处理产品反馈（包括据以修改程序），其中可能包括你在国际站网页提交的反馈，或桌面端 0.93.0 版以前提交的反馈。内容可能包括反馈正文、语音转写，以及随附日志的末尾一段。12 月 21 日至 23 日，我们又用 AI 服务读取了一批反馈，均为测试或无效内容，没有随附日志。这些服务由美国的 OpenRouter（其转接的模型供应商可能位于美国或其他国家和地区）和美国的 Anthropic 提供，没有数据处理协议，隐私政策也没有说明这一做法。存放在新加坡的反馈没有这样处理。这一做法已经停止，国际站的反馈现在只由人工查看。你可以要求我们删除你的反馈，方式见隐私政策的联系条款。"
+            },
+            {
+                "type": "p",
+                "text": "{published}更正：2026 年 8 月 8 日至【停止日期】，我们曾把产品反馈用邮件发给维护人员处理，其中可能包括你在国际站网页提交的反馈，或桌面端 0.93.0 版以前提交的反馈。其中 8 月 8 日至 12 月 4 日的邮件包括反馈正文、语音转写、所在页面、软件版本和平台，以及程序所写的概括，附有你在网站「提交需求」表单中填写的联系方式；除第一封经阿里云邮件推送发出外，都经美国的 Resend 发到维护人员的 Gmail 邮箱（Google，美国）。另外，每次有人提交网站「提交需求」表单，填写的全文和联系方式也会经 Resend 发到维护人员的邮箱【收件邮箱服务商和所在国家】。存放在新加坡的反馈没有这样发送。我们的隐私政策没有说明这些做法。自【停止日期】起，邮件只含编号、站点、类型、时间和后台链接，不再包含反馈内容和联系方式。【二选一：邮箱中的这些邮件已于【日期】删除。／邮箱中的这些邮件保存至相应反馈提交之日起满 24 个月，届时删除。】你可以要求我们删除你的反馈，方式见隐私政策的联系条款。"
+            },
+            {
+                "type": "p",
+                "text": "{published}更正：隐私政策此前写明产品反馈存放在中国内地，这不完整。国际站网页提交的反馈存放在中国内地（北京）；国际站桌面端提交的反馈存放在新加坡，0.93.0 版以前存放在中国内地。两处的反馈都由维护人员在中国内地查看。"
+            },
+            {
+                "type": "p",
+                "text": "**联系我们**"
+            },
+            {
+                "type": "p",
+                "text": "退款、数据导出和其他个人信息请求，请在账户页点「提交请求」，各公司的账户都用同一张表；无法登录的，请用登录页的「无法登录？提交请求」，凭邮箱验证码提交。注销请在账户页自助办理。误发到 hi@workdeck.ai 的请求同样有效，会转给负责你账户的公司，期限从收到时起算。"
+            },
+            {
+                "type": "p",
+                "text": "2026 年 12 月 24 日以前的一段时间，hi@workdeck.ai 收不到信，寄来的信被退回；没有收到回复的，请在账户页重新提交（无法登录或没有账户的，用登录页的「无法登录？提交请求」），并注明原来的日期。"
+            },
+            {
+                "type": "p",
+                "text": "hi@workdeck.ai 由香港公司真善美承澤有限公司通过腾讯企业邮提供。该邮箱不是提交请求的渠道；误发到这里的请求同样有效，会转给对该账户负责的公司处理，期限从收到时起算，回复经该公司审定后发出。切换后，香港公司继续提供该邮箱，并作为美国公司 Zhen Shan Mei Grace Legacy US Limited 的受托处理方处理美国公司账户的来信；未换约账户仍由原签约方负责。"
+            },
+            {
+                "type": "table",
+                "head": [
+                    "账户",
+                    "公司",
+                    "联系地址"
+                ],
+                "rows": [
+                    [
+                        "2026年11月17日以前注册、未换约",
+                        "真善美承澤有限公司",
+                        "Room 721A, 7/F, Star House, 3 Salisbury Road, Tsim Sha Tsui, Kowloon, Hong Kong；hi@workdeck.ai"
+                    ],
+                    [
+                        "2026年11月17日起注册、未换约",
+                        "北京公富信息技术有限公司",
+                        "北京市朝阳区东三环中路1号1幢1单元15层1501内15单元；hi@workdeck.ai"
+                    ],
+                    [
+                        "切换后新注册或已同意换约",
+                        "Zhen Shan Mei Grace Legacy US Limited",
+                        "8 The Green, STE A, Dover, DE 19901, USA；hi@workdeck.ai"
+                    ]
+                ]
+            }
+        ],
+        "en": [
+            {
+                "type": "p",
+                "text": "**Correction dated {published}.** This notice corrects incomplete or inaccurate descriptions of actual processing and identifies changes from 21:00 on {launch} (Beijing time) and the change to the access-log period from {accessLogs}. A factual correction does not establish that earlier processing was lawful or retrospectively change your rights. “We” means the original contracting party responsible for your account: the terms at registration named Zhen Shan Mei Grace Legacy Limited for accounts registered before 17 November 2026, and BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED for accounts registered on or after that date. Each company gives this notice for its own accounts."
+            },
+            {
+                "type": "p",
+                "text": "Beijing Gongfu continues to run the website and support for your account, and the US company does not take over your account. If this is to change, we will give you 30 days' notice."
+            },
+            {
+                "type": "p",
+                "text": "**Service providers and storage locations**"
+            },
+            {
+                "type": "p",
+                "text": "The table identifies providers and the data and purposes involved. Using these providers does not change our responsibility for your account. Their processing roles and transfer arrangements are explained in clause 7."
+            },
+            {
+                "type": "ul",
+                "items": [
+                    "Stripe; United States and other processing locations published by Stripe.",
+                    "OpenRouter, Inc. and the actual inference provider for the selected model; questions, documents and other content you send to the platform AI, and the AI answers, together with the quota key issued to you; purpose unchanged; United States, with the inference provider depending on the model and route.",
+                    "Alibaba Cloud; data stored in the website, databases, backups and uploaded files; hosting and storage; Singapore.",
+                    "Resend; Email address and message (comment and reply notices contain the full comment, and post notices also the title; plugin and resource-pack review notices contain the name and reason for rejection); Send verification codes and notices; comment notices go to the post author or page owner and the person replied to, and review results to the submitter; United States.",
+                    "Beijing Gongfu (using Alibaba Cloud Direct Mail); recipient email address and message content, mainly verification codes and notices; sending email to QQ, 163 and other mainland China mailboxes (email to other addresses still goes through Resend); mainland China. Clause 6 did not previously list this: email to QQ, 163 and other mainland China mailboxes is sent through Alibaba Cloud Direct Mail in mainland China, using an account held by Beijing Jingwei Zi Yi Technology Co Ltd before 【mail account change time】 and an account held by Beijing Gongfu after that.",
+                    "Cloudflare; IP address, browser and device signals; human verification; United States and its global network.",
+                    "Bocha, Qichacha, Tushare and PKULaw; queries submitted when using the corresponding search; web, company, securities and legal search; mainland China.",
+                    "Alibaba Cloud OCR and Tingwu; images or recordings submitted for recognition or transcription; mainland China; international transcription currently uses the account and Beijing bucket of Beijing Jingwei Zi Yi Technology Co Ltd and is planned to move to Beijing Gongfu.",
+                    "Google Play and its registered developer Zhen Shan Mei Grace Legacy Limited; store purchase records; processing store purchases; United States and Hong Kong.",
+                    "Feedback inbox; existing data and purpose unchanged; location: website feedback in mainland China; desktop feedback in Singapore, mainland China before version 0.93.0; all viewed by maintenance staff from mainland China."
+                ]
+            },
+            {
+                "type": "p",
+                "text": "International service uses servers and object storage in Singapore. Beijing Gongfu holds the server and backup storage accounts, and Zhen Shan Mei Grace Legacy Limited (Hong Kong) holds the phone-upload storage account."
+            },
+            {
+                "type": "table",
+                "head": [
+                    "Company",
+                    "Processing and role",
+                    "Location"
+                ],
+                "rows": [
+                    [
+                        "BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED",
+                        "Data stored on servers and in backups; holds and manages those accounts",
+                        "Mainland China, with access from there; principal service storage in Singapore"
+                    ],
+                    [
+                        "Zhen Shan Mei Grace Legacy Limited",
+                        "Receives, stores and routes international-site correspondence through Tencent Exmail on the relevant controller’s instructions, including attachments, contact and email metadata, and account, refund and export information contained in the correspondence; the actual scope and sensitive information remain subject to verification",
+                        "Company incorporated in Hong Kong; mailbox storage and personnel access locations: 【complete after verification】"
+                    ],
+                    [
+                        "Zhen Shan Mei Grace Legacy Limited (Hong Kong)",
+                        "Files relayed through phone uploads; holds the phone-upload storage account",
+                        "Hong Kong; files stored in Singapore"
+                    ]
+                ]
+            },
+            {
+                "type": "p",
+                "text": "**Website payments**"
+            },
+            {
+                "type": "p",
+                "text": "Website payments on the international site are collected by Zhen Shan Mei Grace Legacy US Limited through its Stripe account. From 21:00 on {launch} (Beijing time), payments are taken only from new accounts and accounts that have agreed to the change of contract. The change of contract does not release the original contracting party from its refund obligations for earlier payments. The amount and description shown at checkout govern. The previous description did not say that the US company collects the payment."
+            },
+            {
+                "type": "p",
+                "text": "**International transfers**"
+            },
+            {
+                "type": "p",
+                "text": "Use of the international service may involve international transfers. Clause 6 identifies recipients, data categories and processing locations, and clause 7 explains the applicable transfer bases and safeguards. Transfers are not limited to AI, payments and product feedback."
+            },
+            {
+                "type": "p",
+                "text": "Feedback submitted on the international website is stored in mainland China (Beijing). Feedback submitted from the international desktop app is stored in Singapore; before version 0.93.0 it was stored in mainland China. Maintenance staff view feedback in both places from mainland China. The table in this clause sets out the applicable transfer bases and safeguards. Feedback is optional and the product works the same if you do not send it. Do not include client material, case details or confidential content. Sending feedback alone does not establish valid explicit consent under Article 49(1)(a) GDPR."
+            },
+            {
+                "type": "p",
+                "text": "Feedback destination: mainland China for website feedback; Singapore for desktop feedback, mainland China before version 0.93.0; remote-access location: mainland China."
+            },
+            {
+                "type": "p",
+                "text": "Applicable transfer basis and safeguards: 【按本行实际路径核实后填写；分别说明托管、远程访问和后续传输】."
+            },
+            {
+                "type": "p",
+                "text": "The desktop application can use Ollama running entirely on your own machine. When you use this local-only feature, AI content does not pass through the platform's OpenRouter channel."
+            },
+            {
+                "type": "p",
+                "text": "Where processing or a transfer relies on your consent, you can withdraw it through \"Submit a request\" on your account page, and we will stop the corresponding processing or transfer. Withdrawal does not affect the lawfulness of processing previously based on valid consent. You can also use the same form to request a copy of the relevant transfer safeguards."
+            },
+            {
+                "type": "p",
+                "text": "**Usage statistics**"
+            },
+            {
+                "type": "p",
+                "text": "From the evening of 25 December 2026 (Beijing time), the international site no longer collects desktop usage statistics. Daily summaries were previously enabled by default and included a random installation identifier, date, version, platform, feature and model usage counts, usage amounts, costs and active minutes. Where detailed events were enabled, they also included event times, names, conversation identifiers and limited attributes, but not document or chat text, file names or paths. Describing these statistics generally as anonymous and as already based on your consent was inaccurate. Before any future restart, we will explain the collection and offer you a choice."
+            },
+            {
+                "type": "p",
+                "text": "Previously stored usage statistics: stopping collection does not mean all earlier copies have been erased; 【发布前填入实际清理结果、仍留必要范围及清理日期】."
+            },
+            {
+                "type": "p",
+                "text": "**Logs**"
+            },
+            {
+                "type": "p",
+                "text": "The previous Privacy Policy said that server logs are kept for 90 days. That was inaccurate: some access logs are older. We correct this as follows: running and error logs are kept for 28 days. Access logs are kept for 184 days, a period set by reference to the six-month minimum for network logs under Chinese law, and are used only for security and fault diagnosis. For your account, the period beyond the previous 90 days applies from {accessLogs}. Until then, access logs older than 90 days are kept sealed and are used only to investigate security incidents. Logs and copies past these periods with no specific preservation need will be deleted."
+            },
+            {
+                "type": "p",
+                "text": "IP address, access time, request URL (which may contain a username, device identifier, conversation identifier or order number), status code, response size, referring page and browser information."
+            },
+            {
+                "type": "p",
+                "text": "Correction dated {published}: before 24 December 2026, when you used the Office add-in or called our cloud AI through the API, the text of some questions, AI answers and conversation titles was written to our server operating logs, and spreadsheet search and find terms may also have been written there. Deleting a conversation did not remove that text from the logs. Apart from spreadsheet search terms and find-and-replace search terms (until 【spreadsheet and find terms stop date】), recording of the above stopped on 24 December 2026. Entries already recorded have not been deleted and will be deleted under the log retention periods, except those kept temporarily for a necessary review; see clause 8 of the Privacy Policy. Three exceptions remain. When a result from \"AI-assisted Skill drafting\" on the website fails checks or is interrupted, the first 200 characters of the answer still go into the error log, until 【Skill drafting stop date】. When a tool's parameters are malformed, the first 200 characters of the parameters are written to the log, until 【tool parameters stop date】. The desktop app's logs on your own computer stop recording questions and AI answers from version 0.98.0; older versions are unchanged."
+            },
+            {
+                "type": "p",
+                "text": "Questions, AI answers, conversation titles and similar text written to server operating logs before 24 December 2026 are kept under restricted access and will be cleared once a necessary review is complete, unless the law requires them to be kept longer."
+            },
+            {
+                "type": "p",
+                "text": "Tool-call records have been kept since 17 November 2026 and were not described in the previous Privacy Policy; 【通知日的继续记录／停止状态及既有记录处理结果，发布前核实填写】. No personal-assistant safety-check records were found in the earlier international-site check."
+            },
+            {
+                "type": "p",
+                "text": "**Retention periods**"
+            },
+            {
+                "type": "p",
+                "text": "Deleting online content or closing an account does not erase every backup copy at the same time. The designated backup storage uses a 21-day expiration rule after upload and retains older versions for 7 further days, with a delay before actual removal. This is not a universal 28-day period measured from the original creation of every backup. The current script rotates local server backups by copy count, keeping the latest 14 website backups and 3 cloud backups rather than a fixed number of days; the scope, locations and removal criteria of other historical copies are 【核实后填入】."
+            },
+            {
+                "type": "p",
+                "text": "Correction dated {published}: the international site also holds two pre-deployment database copies made on 23 and 24 December 2026 solely for rollback of release 0.98.0, to be deleted no later than 20 January 2027, with four earlier copies scheduled for deletion on 25 December 2026."
+            },
+            {
+                "type": "p",
+                "text": "Correction dated {published}: the international site previously stored returned web-search content in its database without expiry-based cleanup; it is now kept briefly only to retry after a dropped connection and cleared automatically within minutes, while billing information is retained separately."
+            },
+            {
+                "type": "p",
+                "text": "Desktop documents, projects and work records stay on your device by default. After sign-in, catalogue information including project names and types, and the computer name, is uploaded automatically, with no switch currently available to turn off that upload. Document mirrors, file relay, cloud projects and other disclosed online features separately upload, retain and delete relevant content and records under their respective rules; see clauses 2, 6 and 8."
+            },
+            {
+                "type": "p",
+                "text": "The server also stores file lists supplied by the computer, including file and folder names, identifiers, relative paths, hierarchy and sizes, to return file listings and display the latest catalogue snapshot, without file contents. List responses are stored in their request records and the latest snapshot is stored separately. Neither is deleted merely because a request has waited 10 minutes or a file has been collected, and no dedicated expiry cleanup is currently configured. Synchronising a project deletion removes its catalogue snapshot; this does not establish deletion of file lists retained in earlier request records."
+            },
+            {
+                "type": "p",
+                "text": "**Handling of product feedback**"
+            },
+            {
+                "type": "p",
+                "text": "Correction dated {published}: the previous description did not fully explain that signing in to the desktop app automatically uploads catalogue information including project names, types and the computer name, with no switch currently available to turn off that upload, and that desktop logs attached when product feedback is sent may contain recent AI answers; see clauses 2, 6 and 8 of the Privacy Policy for the scope, purposes, retention and deletion rules."
+            },
+            {
+                "type": "p",
+                "text": "Correction dated {published}: between 8 August and 16 September 2026 we passed at most 10 items of product feedback stored on our server in mainland China to AI services to help classify and act on product feedback (including making code changes). These may have included feedback you submitted on the international website, or from the desktop app before version 0.93.0. The content may have included the feedback text, voice transcripts and the end of attached logs. From 21 to 23 December, we again used an AI service to read a batch of feedback, all of it test or junk submissions with no logs attached. The services were provided by OpenRouter, a US company (the model providers it routes to may be in the United States or elsewhere), and Anthropic, in the United States. There was no data-processing agreement, and our Privacy Policy did not describe this. Feedback stored in Singapore was not processed in this way. We have stopped doing this, and feedback from the international site is now read only by people. You can ask us to delete your feedback; see the contact clause of the Privacy Policy."
+            },
+            {
+                "type": "p",
+                "text": "Correction dated {published}: between 8 August 2026 and 【stop date】 we emailed product feedback to our maintainer for handling. This may have included feedback you submitted on the international website, or from the desktop app before version 0.93.0. Emails from 8 August to 4 December contained the feedback text, voice transcripts, the page you were on, app version and platform, and a summary written by a program, together with contact details you entered in the \"Request a feature\" form on the website. Apart from the first, which went through Alibaba Cloud Direct Mail, they were sent through Resend (United States) to our maintainer's Gmail account (Google, United States). In addition, each time someone submitted the \"Request a feature\" form on the website, the full text and contact details entered were also sent through Resend to our maintainer's mailbox 【mailbox provider and country】. Feedback stored in Singapore was not sent in this way. Our Privacy Policy did not describe this. From 【stop date】, these emails contain only a reference number, the site, type, time and an admin link, not the feedback or contact details. 【choose one: These emails were deleted from the mailbox on 【date】. / These emails will be kept in the mailbox until 24 months from submission of the feedback concerned, then deleted.】 You can ask us to delete your feedback; see the contact clause of the Privacy Policy."
+            },
+            {
+                "type": "p",
+                "text": "Correction dated {published}: the Privacy Policy said that product feedback is stored in mainland China. That was incomplete. Feedback submitted on the international website is stored in mainland China (Beijing). Feedback submitted from the international desktop app is stored in Singapore; before version 0.93.0 it was stored in mainland China. Maintenance staff view feedback in both places from mainland China."
+            },
+            {
+                "type": "p",
+                "text": "**Contact us**"
+            },
+            {
+                "type": "p",
+                "text": "For refunds, data export and other privacy requests, use \"Submit a request\" on your account page; the same form serves accounts of every company. If you cannot sign in, use the \"Submit a request\" link on the login page and verify with a code sent to your email. You can close your account yourself on the account page. A request sent to hi@workdeck.ai by mistake is still valid: it is passed to the company responsible for your account, and time limits run from when it was received."
+            },
+            {
+                "type": "p",
+                "text": "For a period before 24 December 2026, hi@workdeck.ai could not receive email and messages sent to it were returned. If you did not receive a reply, please submit your request again on your account page (if you cannot sign in or have no account, use \"Submit a request\" on the login page) and give its original date."
+            },
+            {
+                "type": "p",
+                "text": "hi@workdeck.ai is provided by Zhen Shan Mei Grace Legacy Limited, the Hong Kong company, through Tencent Exmail. It is not the channel for submitting requests. A request sent there by mistake is still valid: it is passed to the company responsible for the account, time limits run from receipt, and replies are reviewed and sent by that company. After the switch, the HK Company continues to provide the mailbox and acts as processor for Zhen Shan Mei Grace Legacy US Limited for correspondence concerning US Company accounts; the original contracting party remains responsible for accounts that have not changed contract."
+            },
+            {
+                "type": "table",
+                "head": [
+                    "Account",
+                    "Company",
+                    "Contact address"
+                ],
+                "rows": [
+                    [
+                        "Registered before 17 November 2026, contract not changed",
+                        "Zhen Shan Mei Grace Legacy Limited",
+                        "Room 721A, 7/F, Star House, 3 Salisbury Road, Tsim Sha Tsui, Kowloon, Hong Kong; hi@workdeck.ai"
+                    ],
+                    [
+                        "Registered on or after 17 November 2026, contract not changed",
+                        "BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED",
+                        "Unit 15 within Room 1501, Floor 15, Unit 1, Building 1, No. 1 East Third Ring Middle Road, Chaoyang District, Beijing, China; hi@workdeck.ai"
+                    ],
+                    [
+                        "New after the switch, or agreed to the change",
+                        "Zhen Shan Mei Grace Legacy US Limited",
+                        "8 The Green, STE A, Dover, DE 19901, USA; hi@workdeck.ai"
+                    ]
+                ]
+            }
+        ]
+    }
+}
