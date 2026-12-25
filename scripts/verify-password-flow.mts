@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
+process.env.AWD_KEY_ENCRYPTION_SECRET ||= 'synthetic-test-secret'; // 注销要用它登记旧用户名
 const repo = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 assert.notEqual(process.cwd(), repo, 'Run in a fresh temporary directory');
 assert.ok(!fs.existsSync('package.json'));

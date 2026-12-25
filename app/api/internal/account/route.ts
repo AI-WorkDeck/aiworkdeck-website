@@ -921,7 +921,7 @@ async function handleDeleteAccount(userId: string): Promise<NextResponse> {
     return fail(502, 'key_disable_failed', { message: result.message });
   }
 
-  return NextResponse.json({ deleted: true, deletedAt: result.deletedAt, notes: result.notes });
+  return NextResponse.json({ deleted: true, deletedAt: result.deletedAt, cleaning: result.cleaning, message: result.message, notes: result.notes });
 }
 
 // ---------------------------------------------------------------------------
