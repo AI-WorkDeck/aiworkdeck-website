@@ -2952,6 +2952,9 @@
       "team": "Samenwerken",
       "ext": "Uitbreidingen"
     },
+    "episodeNotes": {
+      "ep-lit-09": "De automatische herkenning kan iets missen. Lees de kopie helemaal door voordat u die aan de AI geeft."
+    },
     "episodes": {
       "ep-nonlit-01": "Due diligence: de checklist vergelijken met originele bijlagen",
       "ep-nonlit-02": "Belangrijke contracten: kernbepalingen en bewijsstukken controleren",

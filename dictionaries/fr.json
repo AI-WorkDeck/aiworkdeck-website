@@ -2965,6 +2965,9 @@
       "team": "Travail en équipe",
       "ext": "Extensions"
     },
+    "episodeNotes": {
+      "ep-lit-09": "La détection automatique peut omettre des éléments. Relisez toute la copie avant de la confier à l'AI."
+    },
     "episodes": {
       "ep-nonlit-01": "Audit juridique : rapprocher la liste des pièces originales",
       "ep-nonlit-02": "Contrats importants : vérifier les clauses et leurs justificatifs",

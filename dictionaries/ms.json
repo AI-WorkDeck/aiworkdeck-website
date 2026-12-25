@@ -2913,6 +2913,9 @@
       "team": "Kerja berpasukan",
       "ext": "Sambungan"
     },
+    "episodeNotes": {
+      "ep-lit-09": "Pengesanan automatik mungkin terlepas sesuatu. Baca keseluruhan salinan sebelum memberikannya kepada AI."
+    },
     "episodes": {
       "ep-nonlit-01": "Usaha wajar: padankan senarai dengan lampiran asal",
       "ep-nonlit-02": "Kontrak material: semak terma utama dan dokumen sokongan",

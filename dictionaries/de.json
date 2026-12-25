@@ -2952,6 +2952,9 @@
       "team": "Teamarbeit",
       "ext": "Erweiterungen"
     },
+    "episodeNotes": {
+      "ep-lit-09": "Die automatische Erkennung kann etwas übersehen. Lesen Sie die Kopie ganz durch, bevor Sie sie der AI geben."
+    },
     "episodes": {
       "ep-nonlit-01": "Due Diligence: Checkliste mit Originalanlagen abgleichen",
       "ep-nonlit-02": "Wesentliche Verträge: Klauseln und Belege prüfen",

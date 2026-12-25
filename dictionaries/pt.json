@@ -2965,6 +2965,9 @@
       "team": "Trabalho em equipe",
       "ext": "Extensões"
     },
+    "episodeNotes": {
+      "ep-lit-09": "A detecção automática pode deixar algo passar. Leia toda a cópia antes de entregá-la à AI."
+    },
     "episodes": {
       "ep-nonlit-01": "Diligência prévia: conferir a lista com os anexos originais",
       "ep-nonlit-02": "Contratos relevantes: verificar cláusulas e documentos de apoio",

@@ -2913,6 +2913,9 @@
       "team": "Kerja tim",
       "ext": "Ekstensi"
     },
+    "episodeNotes": {
+      "ep-lit-09": "Deteksi otomatis bisa melewatkan sesuatu. Baca seluruh salinan sebelum memberikannya kepada AI."
+    },
     "episodes": {
       "ep-nonlit-01": "Uji tuntas: cocokkan daftar dengan lampiran asli",
       "ep-nonlit-02": "Kontrak material: periksa ketentuan utama dan dokumen pendukung",
