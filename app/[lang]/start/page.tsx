@@ -97,7 +97,7 @@ export default async function StartPage({
                 {/* 先确认该用哪个站，再走两步——精简为单行状态条，把首屏焦点彻底让给下载主按钮 */}
                 <SiteChoice t={t.siteChoice} currentHost={currentHost} setupPath={setupPath} />
 
-                {isMobile && mobileApp}
+                {isMobile && !user && mobileApp}
 
                 {isMobile ? (
                     <MobileStart
@@ -121,7 +121,8 @@ export default async function StartPage({
                     />
                 )}
 
-                {!isMobile && mobileApp}
+                {/* 手机上登录后，先给「把下载链接带回电脑」，手机 App 排在后面 */}
+                {(!isMobile || user) && <div className={isMobile ? 'mt-10' : undefined}>{mobileApp}</div>}
 
                 {/* 网页版：只在下载页作为「装不了软件」时的次要选项，并如实标出代价 */}
                 {!isMobile && (

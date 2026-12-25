@@ -1945,8 +1945,8 @@
       },
       "login": {
         "title": "Buka aplikasi desktop dan log masuk",
-        "descPhone": "Buka AI WorkDeck — skrin log masuk adalah perkara pertama yang anda lihat. Log masuk dengan nombor telefon dan kata laluan anda. Pengguna baharu? Pilih “Belum ada kata laluan? Tetapkan satu”, sahkan nombor anda dan tetapkan kata laluan.",
-        "descEmail": "Buka AI WorkDeck — skrin log masuk adalah perkara pertama yang anda lihat. Log masuk dengan e-mel dan kata laluan anda. Pengguna baharu? Pilih “Belum ada kata laluan? Tetapkan satu”, sahkan e-mel anda dan tetapkan kata laluan.",
+        "descPhone": "Buka AI WorkDeck. Anda akan diminta log masuk apabila menggunakan AI buat kali pertama. Log masuk dengan nombor telefon dan kata laluan anda. Pengguna baharu? Pilih “Pertama kali / Cipta kata laluan”, sahkan nombor anda dan tetapkan kata laluan.",
+        "descEmail": "Buka AI WorkDeck. Anda akan diminta log masuk apabila menggunakan AI buat kali pertama. Log masuk dengan e-mel dan kata laluan anda. Pengguna baharu? Pilih “Pertama kali / Cipta kata laluan”, sahkan e-mel anda dan tetapkan kata laluan.",
         "mockSubtitle": "Meja kerja AI untuk profesional undang-undang",
         "phonePlaceholder": "Nombor telefon",
         "emailPlaceholder": "Alamat e-mel",

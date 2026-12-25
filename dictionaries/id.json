@@ -1945,8 +1945,8 @@
       },
       "login": {
         "title": "Buka aplikasi desktop dan masuk",
-        "descPhone": "Buka AI WorkDeck — layar masuk adalah hal pertama yang Anda lihat. Masuk dengan nomor telepon dan kata sandi Anda. Pengguna baru? Pilih “Belum punya kata sandi? Buat sekarang”, verifikasi nomor Anda, lalu buat kata sandi.",
-        "descEmail": "Buka AI WorkDeck — layar masuk adalah hal pertama yang Anda lihat. Masuk dengan email dan kata sandi Anda. Pengguna baru? Pilih “Belum punya kata sandi? Buat sekarang”, verifikasi email Anda, lalu buat kata sandi.",
+        "descPhone": "Buka AI WorkDeck. Anda akan diminta masuk saat pertama kali menggunakan AI. Masuk dengan nomor telepon dan kata sandi Anda. Pengguna baru? Pilih “Pertama kali / Buat kata sandi”, verifikasi nomor Anda, lalu buat kata sandi.",
+        "descEmail": "Buka AI WorkDeck. Anda akan diminta masuk saat pertama kali menggunakan AI. Masuk dengan email dan kata sandi Anda. Pengguna baru? Pilih “Pertama kali / Buat kata sandi”, verifikasi email Anda, lalu buat kata sandi.",
         "mockSubtitle": "Meja kerja AI untuk para profesional hukum",
         "phonePlaceholder": "Nomor telepon",
         "emailPlaceholder": "Alamat email",

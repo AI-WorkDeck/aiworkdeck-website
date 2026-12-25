@@ -1945,8 +1945,8 @@
       },
       "login": {
         "title": "Masaüstü uygulamasını açın ve oturum açın",
-        "descPhone": "AI WorkDeck'i açın — ilk göreceğiniz şey oturum açma ekranıdır. Telefon numaranız ve şifrenizle oturum açın. Yeni misiniz? “Henüz şifreniz yok mu? Şifre belirleyin” seçeneğini seçin, numaranızı doğrulayın ve bir şifre belirleyin.",
-        "descEmail": "AI WorkDeck'i açın — ilk göreceğiniz şey oturum açma ekranıdır. E-postanız ve şifrenizle oturum açın. Yeni misiniz? “Henüz şifreniz yok mu? Şifre belirleyin” seçeneğini seçin, e-postanızı doğrulayın ve bir şifre belirleyin.",
+        "descPhone": "AI WorkDeck'i açın. Yapay zekâyı ilk kullandığınızda oturum açmanız istenir. Telefon numaranız ve şifrenizle oturum açın. Yeni misiniz? “İlk kez / Şifre oluştur” seçeneğini seçin, numaranızı doğrulayın ve bir şifre belirleyin.",
+        "descEmail": "AI WorkDeck'i açın. Yapay zekâyı ilk kullandığınızda oturum açmanız istenir. E-postanız ve şifrenizle oturum açın. Yeni misiniz? “İlk kez / Şifre oluştur” seçeneğini seçin, e-postanızı doğrulayın ve bir şifre belirleyin.",
         "mockSubtitle": "Hukuk profesyonelleri için yapay zeka çalışma tezgahı",
         "phonePlaceholder": "Telefon numarası",
         "emailPlaceholder": "E-posta adresi",

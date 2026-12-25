@@ -1975,8 +1975,8 @@
       },
       "login": {
         "title": "Open the desktop app and sign in",
-        "descPhone": "Open AI WorkDeck and the sign-in screen appears first. Sign in with your phone number and password. New here? Choose “No password yet? Set one up”, verify your number and set a password.",
-        "descEmail": "Open AI WorkDeck and the sign-in screen appears first. Sign in with your email and password. New here? Choose “No password yet? Set one up”, verify your email and set a password.",
+        "descPhone": "Open AI WorkDeck. It asks you to sign in when you first use AI. Sign in with your phone number and password. New here? Choose “First time / Create password”, verify your number and set a password.",
+        "descEmail": "Open AI WorkDeck. It asks you to sign in when you first use AI. Sign in with your email and password. New here? Choose “First time / Create password”, verify your email and set a password.",
         "mockSubtitle": "The AI workbench for legal professionals",
         "phonePlaceholder": "Phone number",
         "emailPlaceholder": "Email address",

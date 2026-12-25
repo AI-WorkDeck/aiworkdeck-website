@@ -17,6 +17,11 @@ try{
  const hint=()=>page.$eval('#ai-waiting',e=>e.innerText);
  await page.waitForFunction(()=>!document.querySelector('#ai-waiting').hidden&&!document.querySelector('#send-button').disabled,{timeout:20000});
  assert.match(await hint(),/You can send now/);
+ // On a phone the AI panel is behind this button; it must open while the editor still loads
+ await page.setViewport({width:390,height:844});
+ const shown=()=>page.$eval('.ai-panel',e=>getComputedStyle(e).display!=='none');
+ assert.equal(await shown(),false);await page.click('[data-action="toggle-ai"]');assert.equal(await shown(),true,'AI panel opens while loading');
+ await page.click('[data-action="toggle-ai"]');await page.setViewport({width:1440,height:900});assert.equal(await shown(),true);
  await page.type('#chat-input','Change the payment term to 45 days.');
  await page.click('#send-button');
  assert.match(await hint(),/sent as soon as the editor is ready/);

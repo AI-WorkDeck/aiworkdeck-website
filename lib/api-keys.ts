@@ -65,6 +65,11 @@ export function countActiveKeys(userId: string): number {
   return row.c;
 }
 
+/** Desktop app, Office add-in or phone: each sign-in leaves a row, and signing out only marks it revoked. */
+export function hasEverSignedInToApp(userId: string): boolean {
+  return !!getDb().prepare('SELECT 1 FROM api_keys WHERE userId = ? LIMIT 1').get(userId);
+}
+
 /**
  * 生成新 key。达到上限返回 error，不生成。
  * 返回的 plaintextKey 是唯一一次拿到明文的机会。

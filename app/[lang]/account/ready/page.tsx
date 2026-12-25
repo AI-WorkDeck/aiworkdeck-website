@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getDictionary } from '@/get-dictionary';
 import { Locale } from '@/i18n-config';
@@ -18,6 +19,8 @@ export default async function AccountReadyPage({ params }: { params: Promise<{ l
     const { lang } = await params;
     const user = await getSessionUser();
     if (!user) redirect(`/${lang}/account`);
+    // The start page already has the step for a phone: send the link to the computer, or get the phone app
+    if (/iPhone|Android|Mobile/i.test((await headers()).get('user-agent') ?? '')) redirect(`/${lang}/start`);
     const [dict, release] = await Promise.all([getDictionary(lang), getLatestRelease()]);
     const t = dict.accountReady;
     const account = user.email || (user.phone ? maskPhoneForName(user.phone) : '');
