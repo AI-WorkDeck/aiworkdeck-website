@@ -152,8 +152,16 @@ ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.152.169.44 'export PATH=/r
 crontab 示例（每天凌晨 3 点备份）：
 
 ```cron
-0 3 * * * cd /www/wwwroot/www.aiworkdeck.com/new && /usr/bin/node scripts/backup-db.mjs >> /var/log/awd-db-backup.log 2>&1
+0 3 * * * cd /www/wwwroot/www.aiworkdeck.com/new && /root/.nvm/versions/node/v22.23.2/bin/node scripts/backup-db.mjs >> /var/log/awd-db-backup.log 2>&1
 ```
+
+node 路径以该机 `pm2 describe` 的 interpreter 为准，必须是 v22。上线前在**两站各手动跑一次**，看退出码：
+
+```bash
+cd <站点目录> && /root/.nvm/versions/node/v22.23.2/bin/node scripts/backup-db.mjs; echo "退出码 $?"
+```
+
+`0` = 备份成功，库文件里的残留也清掉了；`1` = 输出里会写原因；`139` = node 版本不对，没有备份成。
 
 #### data/ 其余持久化文件与服务器资产备份
 
@@ -1257,7 +1265,7 @@ OPENROUTER_CLOSED_BLOCK_POLICIES={"anthropic":"…","openai":"…","google":"…
 
 ```cron
 # 账本备份（两台机各自跑，路径不同）
-0 3 * * * cd <站点目录> && /usr/bin/node scripts/backup-db.mjs >> /var/log/awd-db-backup.log 2>&1
+0 3 * * * cd <站点目录> && /root/.nvm/versions/node/v22.23.2/bin/node scripts/backup-db.mjs >> /var/log/awd-db-backup.log 2>&1
 
 # 【仅新加坡】插件 registry 从北京镜像。国际站没有签名私钥、不能自己上架插件（见 §9.7），
 # 只能拉北京已签名的产物。不挂 = 国际站插件广场永远空（dev-board#136 就是漏了这条）。
@@ -1281,6 +1289,42 @@ OPENROUTER_CLOSED_BLOCK_POLICIES={"anthropic":"…","openai":"…","google":"…
 只有一份到期逻辑（脚本里另写一遍 SQL 迟早与 lib 漂移）；
 以及服务器上 `/usr/bin/node` 是 v20，跑碰 `better-sqlite3` 的脚本会**段错误**，
 而端点跑在 PM2 的 node 里天然没这个问题。
+
+### 9.5.2 网关返回内容
+
+返回内容只保留到重试所需的时间（`RESPONSE_KEEP_MINUTES`），过后只留计费信息。三处触发：站点进程每分钟一批（最多 200 行、
+正文合计 8 MB）、每次网关调用顺带清（最多 50 行、2 MB）、`/api/admin/ai/reconcile`（每小时）兜底。字节上限有一个例外：每批的第一行再大也会处理，
+否则特别大的一行会永远排在前面清不掉。积压多时要几分钟才清完；
+站点进程停着时不清，启动后继续。看不懂的行会跳过，日志里是 `[gateway] could not clear the response of request <行号>`。
+
+**清空分两步。** 清空之后查询立刻查不到；库文件里的残留要等当晚的 `backup-db.mjs` 才清掉。备份脚本遇到数据库忙会重试，
+还不成就以非零状态退出，日志里写「残留这次没有清掉」，手动再跑一次即可。备份里仍有清理前的内容，按 14 份轮换到期。
+
+这组接口一律带 `Cache-Control: private, no-store`。nginx 里不要用 `proxy_ignore_headers Cache-Control` 覆盖它。
+
+**部署顺序。** 迁移 73 加一列。先只启动一个进程，**查数据库确认迁移完成**，再启动其余进程；进程起来了不等于迁移做完。
+只读查询，两个数都是 1 才算完成：
+
+```bash
+sqlite3 -readonly data/awd.db "SELECT (SELECT COUNT(*) FROM schema_version WHERE version = 73) AS migrated, (SELECT COUNT(*) FROM pragma_table_info('gateway_request') WHERE name = 'keepUntil') AS has_column;"
+```
+
+多个新进程同时抢着迁移，后到的可能报 `SQLITE_BUSY` 起不来，再启动一次就好，库不会坏。迁移在第一次访问数据库时才跑，
+起来后没有查到就先访问一次站点再查。
+
+**回退。** 可以直接退回前一版，数据库照常能用，没有另做兼容版本。退回期间：
+- **不要用「扣费但失败」对账表**，它会漏掉已清空的行。重新上线后再核对，标记都还在，数字会恢复。
+- 已清空的旧编号如果再来，前一版会当成成功、返回没有内容的结果。客户端两分钟内就不再重试，正常不会有人来取。
+- 新写入的行没有到期时间，重新上线后不会自动清，用下面的脚本列出并清掉。
+
+不要用整库还原来回退，会丢掉备份之后的真实账目。
+
+上线前留下的行都不会自动清，只由脚本手动清（node v22，先部署新版本）。磁盘剩余空间要大于 `data/awd.db`，因为会先整库备份：
+
+```bash
+npx tsx --tsconfig tsconfig.json scripts/clean-gateway-responses.mts           # 只列出数量
+npx tsx --tsconfig tsconfig.json scripts/clean-gateway-responses.mts --apply   # 先备份再执行
+```
 
 ### 9.6 部署后自检
 
