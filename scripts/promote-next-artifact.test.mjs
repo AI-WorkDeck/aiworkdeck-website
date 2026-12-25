@@ -32,7 +32,7 @@ test('workflow is dispatch-only, gated per site, never cancelled mid-deploy', ()
   assert.equal(workflow.match(/secrets\./g).length, 1, 'only the gated job reads DEPLOY_SSH_KEY');
   assert.match(promote, /DEPLOY_SSH_KEY: \$\{\{ secrets\.DEPLOY_SSH_KEY \}\}/);
   assert.match(promote, /StrictHostKeyChecking yes/);
-  assert.match(promote, /8\.152\.169\.44 ssh-ed25519 AAAA/);
+  assert.match(promote, /39\.97\.39\.231 ssh-ed25519 AAAA/);
   assert.match(promote, /8\.222\.164\.103 ssh-ed25519 AAAA/);
   assert.doesNotMatch(workflow, /ssh-keyscan|StrictHostKeyChecking[= ]no/);
 });

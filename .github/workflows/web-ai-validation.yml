@@ -74,22 +74,22 @@ jobs:
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' '8.152.169.44 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGb3UVXZt2RBAHmh0odOP2sC17iqYW0jUrt6loT68dNM' > ~/.ssh/known_hosts
+          printf '%s\n' '39.97.39.231 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB3//orvONYpBBkcc93VVfTxuQNArHqnB9PVfqcoFex6' > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
       - name: Upload into a new private server temporary directory
         run: |
           set -euo pipefail
           [[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ ]]
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.152.169.44 \
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@39.97.39.231 \
             "umask 077; mkdir /tmp/awd-web-ai-$GITHUB_RUN_ID"
           scp -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes "$RUNNER_TEMP/web-ai-source.tar.gz" \
-            "root@8.152.169.44:/tmp/awd-web-ai-$GITHUB_RUN_ID/source.tar.gz"
+            "root@39.97.39.231:/tmp/awd-web-ai-$GITHUB_RUN_ID/source.tar.gz"
       - name: Validate once against the real provider in isolated synthetic storage
         run: |
           set -euo pipefail
           digest=$(cat "$RUNNER_TEMP/web-ai-source.sha256")
           [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o ServerAliveInterval=30 root@8.152.169.44 \
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o ServerAliveInterval=30 root@39.97.39.231 \
             bash -s -- "$GITHUB_RUN_ID" "$REVIEWED_SHA" "$digest" "$BAILIAN_ENV_FILE" <<'REMOTE'
           set -euo pipefail
           umask 077
@@ -181,6 +181,6 @@ jobs:
           set -euo pipefail
           [[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ ]]
           if [ -f ~/.ssh/id_ed25519 ]; then
-            ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o ConnectTimeout=15 root@8.152.169.44 \
+            ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o ConnectTimeout=15 root@39.97.39.231 \
               "rm -rf -- /tmp/awd-web-ai-$GITHUB_RUN_ID"
           fi

@@ -8,7 +8,7 @@
 # 顺序错了的代价比文件多担一个职责大得多。
 #
 # 部署目标是**两台**：同一份代码、两个部署、两份数据（DEPLOY.md §9）。
-#   国内站 www.aiworkdeck.com  北京 8.152.169.44   pm2 aiworkdeck-website
+#   国内站 www.aiworkdeck.com  北京 39.97.39.231   pm2 aiworkdeck-website
 #   国际站 www.workdeck.ai     新加坡 8.222.164.103  pm2 workdeck-intl
 # 漏掉任何一台都是「上线了一半」。
 
@@ -276,7 +276,7 @@ jobs:
           # 主机公钥写死在仓库里而不是放 secret：它本来就是公开信息，钉在版本控制里
           # 才有意义——用 ssh-keyscan 现取等于每次跑都重新信任一次未知主机。
           cat > ~/.ssh/known_hosts <<'EOF'
-          8.152.169.44 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGb3UVXZt2RBAHmh0odOP2sC17iqYW0jUrt6loT68dNM
+          39.97.39.231 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB3//orvONYpBBkcc93VVfTxuQNArHqnB9PVfqcoFex6
           8.222.164.103 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHyiLXuTPwnN3VY40dWigNeosmBPT1/vShAGFj2mHZWB
           EOF
           chmod 600 ~/.ssh/known_hosts
@@ -292,7 +292,7 @@ jobs:
           [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
           echo "$digest  web-release/web-workbench.tar.gz" | sha256sum -c -
           scp -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes web-release/web-workbench.tar.gz \
-            root@8.152.169.44:/tmp/awd-web-${{ github.sha }}-${{ github.run_id }}.tar.gz
+            root@39.97.39.231:/tmp/awd-web-${{ github.sha }}-${{ github.run_id }}.tar.gz
 
       - name: Prepare reviewed checkout and atomically install Web artifact
         env:
@@ -304,7 +304,7 @@ jobs:
           case "$WEB_AI_ACTION" in preserve|enable|disable) ;; *) echo "Invalid Web AI action"; exit 1 ;; esac
           digest=$(cat web-release/web-workbench.sha256)
           [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.152.169.44 \
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@39.97.39.231 \
             bash -s -- "$RELEASE_SHA" "$RELEASE_RUN" "$digest" "$WEB_AI_ACTION" <<'REMOTE'
           set -euo pipefail
           export PATH=/root/.nvm/versions/node/v22.23.2/bin:$PATH
@@ -327,7 +327,7 @@ jobs:
       - name: 拉取、构建、种子、重启
         run: |
           ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o ServerAliveInterval=30 \
-            root@8.152.169.44 bash -se -- "$GITHUB_SHA" <<'REMOTE'
+            root@39.97.39.231 bash -se -- "$GITHUB_SHA" <<'REMOTE'
           set -euo pipefail
           # Match the Node interpreter used by PM2 when installing native modules.
           export PATH=/root/.nvm/versions/node/v22.23.2/bin:$PATH
@@ -360,7 +360,7 @@ jobs:
         run: |
           # 「合并了却没上线」正是这套 CI 要解决的问题，所以不能只看命令有没有报错，
           # 要回头核对服务器上的 HEAD 就是本次的 SHA。
-          remote=$(ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.152.169.44 \
+          remote=$(ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@39.97.39.231 \
             'cd /www/wwwroot/www.aiworkdeck.com/new && git rev-parse HEAD')
           echo "线上 $remote / 期望 $GITHUB_SHA"
           [ "$remote" = "$GITHUB_SHA" ] || { echo "线上 HEAD 与本次提交不符"; exit 1; }
@@ -373,16 +373,16 @@ jobs:
           # 不跟随就恒等于 307、健康检查永远红（国际站那条测的是 /en，自带 locale
           # 不跳，所以只有这一侧踩到）。
           code=$(curl -sL -o /dev/null -w '%{http_code}' --max-time 30 \
-            --resolve www.aiworkdeck.com:443:8.152.169.44 https://www.aiworkdeck.com/)
+            --resolve www.aiworkdeck.com:443:39.97.39.231 https://www.aiworkdeck.com/)
           echo "首页 $code"; [ "$code" = "200" ]
           # 广场 registry：既验接口活着，也验上面那步 seed 真的生效了
-          n=$(curl -s --max-time 30 --resolve www.aiworkdeck.com:443:8.152.169.44 \
+          n=$(curl -s --max-time 30 --resolve www.aiworkdeck.com:443:39.97.39.231 \
             https://www.aiworkdeck.com/api/registry/skills | node -e \
             'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s);console.log(Array.isArray(a)?a.length:0)})')
           echo "registry 条目数 $n"; [ "$n" -gt 0 ]
 
       - name: Web artifact and response headers
-        run: bash scripts/web-healthcheck.sh www.aiworkdeck.com 8.152.169.44 "$GITHUB_SHA"
+        run: bash scripts/web-healthcheck.sh www.aiworkdeck.com 39.97.39.231 "$GITHUB_SHA"
 
   deploy-intl:
     name: 部署国际站（新加坡）
@@ -406,7 +406,7 @@ jobs:
           printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           cat > ~/.ssh/known_hosts <<'EOF'
-          8.152.169.44 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGb3UVXZt2RBAHmh0odOP2sC17iqYW0jUrt6loT68dNM
+          39.97.39.231 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB3//orvONYpBBkcc93VVfTxuQNArHqnB9PVfqcoFex6
           8.222.164.103 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHyiLXuTPwnN3VY40dWigNeosmBPT1/vShAGFj2mHZWB
           EOF
           chmod 600 ~/.ssh/known_hosts
