@@ -10,6 +10,7 @@ import { FormNotice } from '@/components/ui/notice';
 import { phoneIsAccount } from '@/lib/phone-policy';
 import { Captcha, type CaptchaConfig, type CaptchaHandle } from '@/components/captcha/Captcha';
 import { readApiJson } from '@/lib/api-result';
+import { returnPath } from '@/lib/return-path';
 import { mobileAccountCopy } from '@/content/mobile-account';
 import { INTL_TERMS_VERSION, SITE_ID } from '@/lib/site-config';
 
@@ -84,8 +85,7 @@ export function AuthForms({ lang, dict, next, startRef = '', legacyEmail = false
     }, [cooldown]);
 
     const targetAfterAuth = (data?: any) => {
-        const candidate = next && next.startsWith('/') && !/[\\\x00-\x20]/.test(next) ? new URL(next, window.location.origin) : null;
-        const safeNext = candidate?.origin === window.location.origin ? candidate.pathname + candidate.search + candidate.hash : `/${lang}/account`;
+        const safeNext = returnPath(next, window.location.origin, `/${lang}/account`);
         return legacyEmail ? `/${lang}/account?legacyEmail=1` : data?.mustBindPhone ? `/${lang}/account` : safeNext;
     };
 

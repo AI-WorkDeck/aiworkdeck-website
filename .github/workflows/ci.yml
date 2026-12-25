@@ -86,6 +86,8 @@ jobs:
         run: node scripts/verify-pricing-card-buttons.mjs
       - name: Sign-in page banner and reviewer entry
         run: npx tsx --tsconfig tsconfig.json scripts/verify-signin-page.mts
+      - name: Return address after sign-in
+        run: npx tsx --tsconfig tsconfig.json scripts/verify-return-path.mts
       - name: Link-preview card size
         run: node scripts/verify-og-card.mjs
       - name: Skill charts, 404 and submit page titles
