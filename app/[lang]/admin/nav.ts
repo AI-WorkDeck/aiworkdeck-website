@@ -1,13 +1,19 @@
 /** 后台的菜单结构。每个 tab 都有自己的网址（?tab=），旧链接里的名字保持不变。 */
 export type Tab =
-    | 'overview' | 'users' | 'telemetry' | 'installs' | 'growth'
-    | 'costs' | 'commerce' | 'earnings' | 'gift' | 'transparency'
+    | 'overview' | 'users' | 'requests' | 'telemetry' | 'installs' | 'growth'
+    | 'costs' | 'commerce' | 'earnings' | 'closedPayments' | 'gift' | 'transparency'
     | 'feedback' | 'plugins' | 'developers' | 'packs' | 'skills' | 'community' | 'failed'
     | 'ai' | 'pricing' | 'bqt' | 'circle';
 
 export const MENU: { label: string; tabs: { key: Tab; label: string }[] }[] = [
     { label: '概览', tabs: [{ key: 'overview', label: '概览' }] },
-    { label: '用户', tabs: [{ key: 'users', label: '用户' }] },
+    {
+        label: '用户',
+        tabs: [
+            { key: 'users', label: '用户' },
+            { key: 'requests', label: '退款和数据请求' },
+        ],
+    },
     {
         label: '使用与留存',
         tabs: [
@@ -22,6 +28,7 @@ export const MENU: { label: string; tabs: { key: Tab; label: string }[] }[] = [
             { key: 'costs', label: '成本和余额' },
             { key: 'commerce', label: '购买记录' },
             { key: 'earnings', label: '作者分成' },
+            { key: 'closedPayments', label: '注销后付款' },
             { key: 'gift', label: '兑换码' },
             { key: 'transparency', label: '账目公开' },
         ],

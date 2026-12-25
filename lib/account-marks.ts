@@ -14,6 +14,7 @@ import { getDb } from './db';
 import { isReviewIdentity } from './review-account';
 import { REVIEW_IDENTITY } from './review-access';
 import { siteConfigOf } from './site-config';
+import { tombstoneUserId } from './tombstone';
 import type { User } from './users';
 
 export type MarkKind = 'account' | 'install';
@@ -46,7 +47,9 @@ export function accountMarks(users: User[] = allAccounts()): Map<string, Mark> {
   const manual = manualMarks('account');
   return new Map(users.map(u => {
     const auto = autoAccount(u);
-    return [u.id, { internal: manual.get(u.id) ?? auto !== null, decided: manual.has(u.id), auto: manual.has(u.id) ? null : auto }];
+    // 注销时标记跟着换成占位编号（lib/account-leftovers.ts）
+    const decided = manual.get(u.id) ?? (u.deletedAt ? manual.get(tombstoneUserId(u.id)) : undefined);
+    return [u.id, { internal: decided ?? auto !== null, decided: decided !== undefined, auto: decided === undefined ? auto : null }];
   }));
 }
 

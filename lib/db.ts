@@ -2058,6 +2058,25 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
     `),
   },
   {
+    // Closing an account. 65-71 and 73 are used by other changes.
+    version: 72,
+    up: d => d.exec(`
+      -- Usernames of closed accounts, as keyed fingerprints only (lib/retired-usernames.ts). No account id, no time;
+      -- WITHOUT ROWID so that even the order of insertion is not kept.
+      CREATE TABLE IF NOT EXISTS retired_username (fingerprint TEXT PRIMARY KEY) WITHOUT ROWID;
+      -- One row while a closed account is still being cleaned up (lib/account-closing.ts); deleted when done.
+      CREATE TABLE IF NOT EXISTS account_closing (
+        userId TEXT PRIMARY KEY, startedAt TEXT NOT NULL, username TEXT NOT NULL, displayName TEXT NOT NULL,
+        material TEXT, attempts INTEGER NOT NULL DEFAULT 0, lastError TEXT, alertedAt TEXT
+      );
+      -- What happened to a closed account afterwards and needs a person (lib/closed-account-review.ts).
+      CREATE TABLE IF NOT EXISTS closed_account_review (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, ref TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, detail TEXT NOT NULL,
+        createdAt TEXT NOT NULL, mailedAt TEXT, handledAt TEXT, note TEXT
+      );
+    `),
+  },
+  {
     // When the returned content of a gateway call is cleared (lib/gateway/idempotency.ts). NULL = nothing to clear, or a
     // row from before this column: those are only cleared by hand. 65-72 are used by other open changes.
     version: 73,
@@ -2066,6 +2085,50 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       if (!cols.includes('keepUntil')) d.exec('ALTER TABLE gateway_request ADD COLUMN keepUntil TEXT');
       d.exec('CREATE INDEX IF NOT EXISTS idx_gr_keep ON gateway_request (keepUntil) WHERE keepUntil IS NOT NULL');
     },
+  },
+  {
+    // Consent to possible AI processing outside mainland China: one row per answer instead of one per account, because
+    // the history is the proof (dev-board#2650). Rows are added and, three years after closing, deleted; never changed.
+    version: 74,
+    up: d => d.exec(`
+      CREATE TABLE web_ai_consent_history (
+        id            TEXT PRIMARY KEY,                                     -- random per record, only to recognise a repeated send; never referred to elsewhere
+        userId        TEXT NOT NULL,
+        answer        TEXT NOT NULL CHECK (answer IN ('yes', 'no')),        -- no: withdrawn
+        answeredAt    TEXT NOT NULL,
+        receivedAt    TEXT NOT NULL,
+        noticeVersion TEXT NOT NULL,
+        source        TEXT NOT NULL CHECK (source IN ('web', 'desktop')),
+        kind          TEXT NOT NULL CHECK (kind IN ('live', 'retry', 'backfill'))
+      );
+      INSERT INTO web_ai_consent_history SELECT lower(hex(randomblob(16))), userId, 'yes', consentAt, consentAt, noticeVersion, 'web', 'live' FROM web_ai_consent;
+      INSERT INTO web_ai_consent_history SELECT lower(hex(randomblob(16))), userId, 'no', withdrawnAt, withdrawnAt, noticeVersion, 'web', 'live' FROM web_ai_consent WHERE withdrawnAt IS NOT NULL;
+      DROP TABLE web_ai_consent;
+      ALTER TABLE web_ai_consent_history RENAME TO web_ai_consent;
+      CREATE INDEX idx_web_ai_consent_user ON web_ai_consent(userId, source);
+      CREATE TRIGGER web_ai_consent_fixed BEFORE UPDATE ON web_ai_consent BEGIN SELECT RAISE(ABORT, 'consent records are never changed'); END;
+    `),
+  },
+  {
+    // Refund, data export and other personal-data requests (lib/account-requests.ts). The sender is either an account
+    // id or, for someone who could not sign in, an email address proven by a code. The visitor's address is not stored.
+    // 73 is taken by another open change.
+    version: 75,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS account_request (
+        id        TEXT PRIMARY KEY,
+        userId    TEXT,
+        email     TEXT,
+        emailVerified INTEGER NOT NULL DEFAULT 0, -- 0 with an address: copied from an account that never confirmed it
+        kind      TEXT NOT NULL CHECK (kind IN ('refund','export','other')),
+        details   TEXT,
+        status    TEXT NOT NULL DEFAULT 'received' CHECK (status IN ('received','processing','done')),
+        note      TEXT,
+        createdAt TEXT NOT NULL,
+        doneAt    TEXT,
+        CHECK (userId IS NOT NULL OR email IS NOT NULL)
+      );
+    `),
   },
   // 「内部 / 测试」标记，见 lib/account-marks.ts。只存 id 与真假，不存姓名、原因等文字。
   {

@@ -17,7 +17,7 @@ import type { Scope } from './view';
 
 const TODO_TAB: Record<TodoKind, Tab> = {
     plugins: 'plugins', developers: 'developers', packs: 'packs', reports: 'community', feedback: 'feedback',
-    requests: 'users', charges: 'costs', balance: 'costs', failures: 'costs', pluginSync: 'plugins',
+    requests: 'requests', closedPayments: 'closedPayments', charges: 'costs', balance: 'costs', failures: 'costs', pluginSync: 'plugins',
 };
 
 const day = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
@@ -204,9 +204,9 @@ function TodoList({ sites, open, showSite }: { sites: SiteSummary[]; open: Open;
                     </li>
                 ))}
             </ul>
-            {(noFeedback.length > 0 || sites.some(s => !s.requestsAvailable)) && (
+            {noFeedback.length > 0 && (
                 <p className="mt-3 text-xs leading-relaxed text-neutral-gray-medium">
-                    {[noFeedback.length > 0 && T.feedbackDown(noFeedback), sites.some(s => !s.requestsAvailable) && T.requestsMissing].filter(Boolean).join('。')}。
+                    {T.feedbackDown(noFeedback)}。
                 </p>
             )}
         </section>

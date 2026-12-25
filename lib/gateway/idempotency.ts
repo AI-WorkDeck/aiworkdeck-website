@@ -228,14 +228,15 @@ export function findRequest(userId: string, idempotencyKey: string): RequestRow 
  * 阈值取所有服务里最长的那个超时上限再放宽一倍，避免把真的还在跑的请求判死。
  */
 export function reclaimStaleInFlight(
-    olderThanIso: string
+    olderThanIso: string,
+    userId: string | null = null
 ): { reclaimed: number } {
     const res = withTransaction((d) =>
         d
             .prepare(
-                "UPDATE gateway_request SET status = 'failed', completedAt = ? WHERE status = 'in_flight' AND createdAt < ?"
+                "UPDATE gateway_request SET status = 'failed', completedAt = ? WHERE status = 'in_flight' AND createdAt < ? AND (? IS NULL OR userId = ?)"
             )
-            .run(new Date().toISOString(), olderThanIso)
+            .run(new Date().toISOString(), olderThanIso, userId, userId)
     );
     return { reclaimed: res.changes };
 }

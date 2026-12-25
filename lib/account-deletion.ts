@@ -1,14 +1,20 @@
-import fs from 'fs';
 import { accountMarks, setMark } from './account-marks';
-import path from 'path';
-import crypto from 'crypto';
+import { tombstoneUserId } from './tombstone';
 import { getDb, withTransaction } from './db';
+import { canRetireUsernames } from './retired-usernames';
+import { CONSENT_KEEP_YEARS } from './web-ai/consent';
+import { disableRemoteKey, finishClosing, openClosing, retireStoppedKey } from './account-closing';
+import { appstoreRenewalSnapshot } from './appstore-subscription';
+import { reclaimStaleInFlight } from './gateway/idempotency';
 import { getBalanceBreakdown, getRefundableCents, spendCredits } from './credits';
 import { deleteApiKeysByUser } from './api-keys';
 import { recordAccountDeleted } from './sign-in-changes';
-import { deleteSessionsByUser } from './sessions';
-import { markUserDeleted } from './users';
-import { deleteAvatar } from './avatars';
+import { findUserById, isDeletedUser } from './users';
+import { keepReplyAddress } from './account-requests';
+import { clearLeftoverRows, type ClosedAccount } from './account-leftovers';
+import { isPlaceholderUsername, placeholderUsername, retireUsername } from './retired-usernames';
+import { reclaimExpiredHolds } from './gateway/spend';
+import { sweepExpiredAsrObjects } from './gateway/asr';
 import * as mgmt from './openrouter-mgmt';
 import { siteConfig, formatSiteAmount } from './site-config';
 import { toBaseLocale, type Locale } from '@/i18n-config';
@@ -40,6 +46,9 @@ import { toBaseLocale, type Locale } from '@/i18n-config';
  * | admin_audit.detail | **原样不动** | 审计记录不许改写 |
  * | telemetry_* | **什么都不做** | 两张表根本没有 userId 列，去删等于承认存在关联 |
  * | 广场投稿（skills/plugins） | 保留，付费的改免费 | 「下架后 90 日内删除；已分发的副本不受影响」 |
+ * | 试用额度、资料页、对话、团队席位、其余计费流水等 | 见 lib/account-leftovers.ts | 与补清脚本共用一份清单 |
+ * | users.json 的 username | 换成匿名代号 | 旧名只留指纹，见 lib/retired-usernames.ts |
+ * | web_ai_consent | 原样保留，满 3 年由定期清理删除 | AI 出境同意的证明 |
  * | team_removal | 真删 | 只为挡住移除前发出的邀请，注销后无用 |
  * | team_usage_daily / team_project_daily | accountId → 墓碑 | 隐私政策「注销后 30 日内删除或匿名化」；团队看板只剩不具名合计（dev-board#1913） |
  *
@@ -57,10 +66,6 @@ import { toBaseLocale, type Locale } from '@/i18n-config';
  *   的匿名打赏查询，置空会让注销用户的订单混进那个池子。
  */
 
-const SKILLS_FILE = path.join(process.cwd(), 'data', 'skills.json');
-const PLUGINS_FILE = path.join(process.cwd(), 'data', 'plugins.json');
-const FAILED_SUBMISSIONS_FILE = path.join(process.cwd(), 'data', 'failed-submissions.jsonl');
-
 /** 按请求语言或站点默认语言取文案。前端另有自己的词典，这里只保证服务端直出可读。 */
 function L(zh: string, en: string, lang: Locale = siteConfig.defaultLocale): string {
   return toBaseLocale(lang) === 'zh' ? zh : en;
@@ -71,15 +76,15 @@ export function deletedDisplayName(lang: Locale = siteConfig.defaultLocale): str
   return L('已注销用户', 'Deleted user', lang);
 }
 
-/**
- * userId → 墓碑值。**确定性**：同一 userId 永远得到同一结果，跨表跨次调用一致。
- * 前缀 `deleted:` 保证它不可能与任何真实 UUID 相等。
- */
-export function tombstoneUserId(userId: string): string {
-  return 'deleted:' + crypto.createHash('sha256').update(userId, 'utf-8').digest('hex').slice(0, 16);
+export { tombstoneUserId };
+
+/** 名下还有会自动续费的苹果订阅吗。注销前后都要提醒：只有本人能在 Apple 那边取消。 */
+export function appleAutoRenews(...userIds: string[]): boolean {
+  const now = new Date().toISOString();
+  return userIds.some(id => { const s = appstoreRenewalSnapshot(id); return !!s && s.enabled !== false && s.expiresAt > now; });
 }
 
-/** 把一个账户的团队工作量行改挂到墓碑上（注销时调用；也供 scripts/anonymise-deleted-team-usage.mts 补跑）。 */
+/** 把一个账户的团队工作量行改挂到墓碑上（供 scripts/anonymise-deleted-team-usage.mts 补跑；注销走 lib/account-leftovers.ts）。 */
 export function anonymiseTeamUsage(db: ReturnType<typeof getDb>, userId: string, tombstone = tombstoneUserId(userId)): number {
   const daily = db.prepare('UPDATE team_usage_daily SET accountId = ? WHERE accountId = ?').run(tombstone, userId).changes;
   const projects = db.prepare('UPDATE team_project_daily SET accountId = ? WHERE accountId = ?').run(tombstone, userId).changes;
@@ -96,7 +101,7 @@ export interface DeletionBlocked {
   message: string;
 }
 
-/** 远端 AI 通道没作废成功。不是闸门，是「现在不能安全地删」。 */
+/** 远端 AI 通道没作废成功，或服务器缺必需的密钥。不是闸门，是「现在不能安全地删」，什么都没动，可以重试。 */
 export interface DeletionKeyDisableFailed {
   keyDisableFailed: true;
   message: string;
@@ -104,10 +109,17 @@ export interface DeletionKeyDisableFailed {
 
 export interface DeletionDone {
   deletedAt: string;
+  /** true = 账户已关闭，剩余资料还在清理（站点进程会接着做完） */
+  cleaning: boolean;
+  /** cleaning 时给用户看的一句话 */
+  message?: string;
   notes: string[];
 }
 
 export type DeleteAccountResult = DeletionDone | DeletionBlocked | DeletionKeyDisableFailed;
+
+/** 与 /api/admin/ai/reconcile 判定「卡死」的时长、按次计价放弃查价的时长一致。 */
+const STALE_WORK_MS = 15 * 60_000;
 
 class BlockedError extends Error {
   constructor(public readonly detail: DeletionBlocked) {
@@ -121,7 +133,7 @@ class BlockedError extends Error {
 // ---------------------------------------------------------------------------
 
 /**
- * 三条硬闸门。任一命中就不许自助注销——这些都是「平台与用户之间钱还没算清」的状态，
+ * 硬闸门。任一命中就不许自助注销——这些都是「平台与用户之间钱还没算清」的状态，
  * 删掉账户就没人能再把它算清了。返回 null 表示可以走。
  *
  * 纯只读，且**在事务内会被再跑一遍**：闸门到写入之间可能有一笔支付回调落地。
@@ -179,94 +191,61 @@ export function findDeletionBlocker(userId: string, lang: Locale = siteConfig.de
     };
   }
 
+  // 平台服务的调用、按次计价的 AI 用量：正在处理的结果要记在原账户上。两者都超过 STALE_WORK_MS 就不会再有结果，不再拦
+  const since = new Date(Date.now() - STALE_WORK_MS).toISOString();
+  const working = db.prepare(`SELECT EXISTS(SELECT 1 FROM gateway_request WHERE userId = @userId AND status = 'in_flight' AND createdAt >= @since)
+    OR EXISTS(SELECT 1 FROM or_generation WHERE userId = @userId AND state = 'pending' AND reportedAt >= @since) AS busy`).get({ userId, since }) as { busy: number };
+  if (working.busy) {
+    return {
+      blocked: 'has_pending_allocation',
+      message: L(
+        '有一次服务调用还在处理，暂不能自助注销。等处理完再试，最长 15 分钟。',
+        'A service call is still being processed, so self-service deletion is unavailable. Try again once it has finished, within 15 minutes.',
+        lang
+      ),
+    };
+  }
+
+  // 后付费欠款（含占用中的额度）还清前要能找到人；还没做完的云端清理要按原账户收尾
+  const debt = db.prepare('SELECT COALESCE(SUM(outstandingCents), 0) AS cents FROM postpaid_debt WHERE userId = ? AND reversed = 0').get(userId) as { cents: number };
+  if (debt.cents > 0) {
+    return {
+      blocked: 'has_pending_allocation',
+      message: L(
+        `账户还有 ${formatSiteAmount(debt.cents)} 后付费用量没有结清，暂不能自助注销。充值结清后再来，或发邮件至 ${email}。`,
+        `Your account has ${formatSiteAmount(debt.cents)} of unpaid postpaid usage, so self-service deletion is unavailable. Top up to settle it and try again, or email ${email}.`,
+        lang
+      ),
+    };
+  }
+  if (db.prepare("SELECT 1 FROM postpaid_cleanup_claim WHERE userId = ? AND state NOT IN ('complete', 'cancelled')").get(userId)) {
+    return {
+      blocked: 'has_pending_allocation',
+      message: L(
+        `云端文件的清理还没有完成，暂不能自助注销。稍后再试，或发邮件至 ${email}。`,
+        `The clean-up of your cloud files has not finished, so self-service deletion is unavailable. Try again later, or email ${email}.`,
+        lang
+      ),
+    };
+  }
+
+  // 录音转写这类任务先预扣、完成后按实际用量结算，退回的可能是充值款。每笔预扣建立时就定了到期时间，
+  // 到期的由 deleteAccount 当场退回，所以这一条最多拦到到期为止。
+  const hold = db.prepare("SELECT MAX(holdExpiresAt) AS until FROM gateway_hold WHERE userId = ? AND status = 'held'")
+    .get(userId) as { until: string | null };
+  if (hold.until) {
+    const hours = Math.max(1, Math.ceil((Date.parse(hold.until) - Date.now()) / 3_600_000));
+    return {
+      blocked: 'has_pending_allocation',
+      message: L(
+        `有一项任务（如录音转写）还在处理，费用尚未结算，暂不能自助注销。等处理完再试，最长约 ${hours} 小时；或发邮件至 ${email}。`,
+        `A task such as audio transcription is still being processed and its charge is not settled yet, so self-service deletion is unavailable. Try again once it has finished, within about ${hours} hour(s), or email ${email}.`,
+        lang
+      ),
+    };
+  }
+
   return null;
-}
-
-// ---------------------------------------------------------------------------
-// 文件侧
-// ---------------------------------------------------------------------------
-
-function writeJsonAtomic(file: string, data: unknown) {
-  const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
-  fs.renameSync(tmp, file);
-}
-
-interface SubmissionLike {
-  authorId?: string;
-  priceCents?: number;
-}
-
-/**
- * 把该作者的付费投稿改成免费，并统计他一共有多少条投稿。
- *
- * 不删投稿：已分发的副本收不回，隐私政策写的就是「下架后 90 日内删除；已分发的副本
- * 不受影响」。但价格必须归零——否则平台在替一个不存在的人收钱，每卖一份就往
- * creator_earnings 里累一笔永远结不掉的应付账款（而注销闸门恰恰卡的就是这个）。
- *
- * 归零的写法是删字段而不是写 0，与 skills-store / plugins-store 的
- * 「0 = 免费不落字段」约定一致。
- *
- * 直接读写 JSON 而不走 store 模块：两个 store 都没有「按作者批量改价」的出口，
- * 本轮不改它们（见文件末尾待办）。
- */
-function unpricePaidSubmissions(file: string, userId: string): { total: number; unpriced: number } {
-  if (!fs.existsSync(file)) return { total: 0, unpriced: 0 };
-  let list: SubmissionLike[];
-  try {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf-8'));
-    if (!Array.isArray(parsed)) return { total: 0, unpriced: 0 };
-    list = parsed;
-  } catch {
-    return { total: 0, unpriced: 0 };
-  }
-
-  let total = 0;
-  let unpriced = 0;
-  for (const entry of list) {
-    if (!entry || entry.authorId !== userId) continue;
-    total += 1;
-    if (typeof entry.priceCents === 'number' && entry.priceCents > 0) {
-      delete entry.priceCents;
-      unpriced += 1;
-    }
-  }
-  if (unpriced > 0) writeJsonAtomic(file, list);
-  return { total, unpriced };
-}
-
-/**
- * 删掉该用户在 data/failed-submissions.jsonl 里的留底行。
- *
- * 这个文件是校验失败投稿的人工挽回底稿（lib/skills-store.ts 的 logFailedSubmission），
- * 逐行含 userId + 投稿正文，属于账户信息，注销必须一并删。
- * 解析不了的行原样保留：那不是我们写的格式，不该由注销流程替它做判断。
- */
-function purgeFailedSubmissions(userId: string): number {
-  if (!fs.existsSync(FAILED_SUBMISSIONS_FILE)) return 0;
-  const lines = fs.readFileSync(FAILED_SUBMISSIONS_FILE, 'utf-8').split('\n');
-  const kept: string[] = [];
-  let removed = 0;
-  for (const line of lines) {
-    if (!line.trim()) continue;
-    let record: { userId?: string } | null = null;
-    try {
-      record = JSON.parse(line);
-    } catch {
-      record = null;
-    }
-    if (record && record.userId === userId) {
-      removed += 1;
-      continue;
-    }
-    kept.push(line);
-  }
-  if (removed > 0) {
-    const tmp = `${FAILED_SUBMISSIONS_FILE}.tmp`;
-    fs.writeFileSync(tmp, kept.length ? kept.join('\n') + '\n' : '');
-    fs.renameSync(tmp, FAILED_SUBMISSIONS_FILE);
-  }
-  return removed;
 }
 
 // ---------------------------------------------------------------------------
@@ -276,17 +255,39 @@ function purgeFailedSubmissions(userId: string): number {
 /**
  * 执行注销。调用方负责鉴权、用户名二次确认与清 cookie。
  *
- * 执行顺序（**一个事务不够**，better-sqlite3 的 withTransaction 是同步的，里面不能 await）：
- *   1. 前置闸门（只读）
- *   2. `await mgmt.disableKey(...)` —— 事务外的远端调用
- *   3. withTransaction：SQLite 侧全部删除 / 墓碑化
- *   4. 文件侧：users.json、sessions.json、failed-submissions.jsonl、投稿改价
- *
- * 第 3 步之后的任何一步失败，账户在 SQLite 侧已墓碑化而 users.json 还在——
- * 用户仍能登录但财务记录已与他脱钩。两种存储没有共同事务，这个缝隙消不掉，
- * 只能把最不可逆的（远端 key 作废）放最前、把可重放的（文件侧）放最后。
+ * **提交前**（任何一步失败 = 没有开始，账户原样，抛错或返回原因）：
+ *   0. 过期未结算的预扣当场退回；1. 前置闸门；2. 远端停用已知的 AI Key
+ * **提交**：一个事务里清完所有表、登记旧用户名指纹、存下收尾记录。从这一刻起账户就是已关闭的。
+ * **提交后**（lib/account-closing.ts，都能重复做，没做完的由站点进程接着做）：文件、users.json、会话，
+ *   停用那一刻正好新签发的 AI Key，关掉还能关的待付订单。这一段不会让注销报失败。
  */
 export async function deleteAccount(userId: string, lang: Locale = siteConfig.defaultLocale): Promise<DeleteAccountResult> {
+  try {
+    return await closeAccount(userId, lang);
+  } catch (e) {
+    // 网页与手机两个入口都经过这里。提交前才会到这里：什么都没清，账户原样，本人再点一次即可。只记编号与错误类别
+    console.error(`[account] account closing did not start, account ${userId}:`, (e as { code?: string })?.code || (e instanceof Error ? e.name : e));
+    throw e;
+  }
+}
+
+async function closeAccount(userId: string, lang: Locale): Promise<DeleteAccountResult> {
+  const email = siteConfig.legalEntity.contactEmail;
+  if (!canRetireUsernames()) {
+    console.error('[account] AWD_KEY_ENCRYPTION_SECRET is not set: account closing is unavailable');
+    return {
+      keyDisableFailed: true,
+      message: L(`注销暂时不可用，你的账户没有任何改动。稍后再试，或发邮件至 ${email}。`,
+        `Account deletion is temporarily unavailable and nothing was changed. Try again later, or email ${email}.`, lang),
+    };
+  }
+
+  // --- 0. 过期未结算的预扣当场退回，不等定时任务。先删中转音频再释放，顺序同 /api/admin/ai/reconcile ---
+  const startedAt = new Date().toISOString();
+  await sweepExpiredAsrObjects(startedAt, userId);
+  reclaimExpiredHolds(startedAt, userId);
+  reclaimStaleInFlight(new Date(Date.now() - STALE_WORK_MS).toISOString(), userId);
+
   // --- 1. 前置闸门 ---
   const blocker = findDeletionBlocker(userId, lang);
   if (blocker) return blocker;
@@ -302,7 +303,6 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
       OR id IN (SELECT keyId FROM openrouter_key_replacement WHERE doneAt IS NULL))`)
     .all(userId) as { id: number; orKeyHash: string }[];
 
-  const email = siteConfig.legalEntity.contactEmail;
   const keyFailure: DeletionKeyDisableFailed = {
     keyDisableFailed: true,
     message: L(
@@ -316,19 +316,25 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
     if (!mgmt.isMgmtConfigured()) return keyFailure;
     for (const key of activeKeys) {
       try {
-        await mgmt.disableKey(key.orKeyHash);
-      } catch (e) {
-        // 404 = 远端已经没有这把 key，等同于已作废
-        const gone =
-          e instanceof mgmt.OpenRouterMgmtError && e.kind === 'client_error' && e.status === 404;
-        if (!gone) return keyFailure;
+        await disableRemoteKey(key.orKeyHash);
+      } catch {
+        return keyFailure;
       }
     }
   }
 
-  // --- 3. SQLite 侧 ---
+  // --- 提交 ---
   const now = new Date().toISOString();
   const tombstone = tombstoneUserId(userId);
+  const user = findUserById(userId);
+  const account: ClosedAccount = {
+    id: userId, tombstone, authorLabel: deletedDisplayName(),
+    // 已注销的账户行里是匿名代号，不是旧用户名
+    ...(user && !isDeletedUser(user) ? { phone: user.phone, email: user.emailVerifiedAt ? user.email : undefined, address: user.email, username: user.username } : {}),
+  };
+  // 提交之后不再读库：那时出错会被误报成没有注销
+  const stillRenewing = appleAutoRenews(userId);
+  const keepsConsent = !!getDb().prepare('SELECT 1 FROM web_ai_consent WHERE userId = ?').get(userId);
   let clearedRewardCents = 0;
   let deletedKeys = 0;
 
@@ -361,42 +367,20 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
 
       // provisioned key：远端已作废，本地落状态并抹掉密文。
       // 行本身留着——orKeyHash 是「这把 key 确实被作废过」的唯一凭据。
-      db.prepare('UPDATE openrouter_key_replacement SET doneAt = COALESCE(doneAt, ?) WHERE keyId IN (SELECT id FROM openrouter_keys WHERE userId = ?)').run(now, userId);
-      db.prepare(
-        'UPDATE openrouter_keys SET disabledAt = COALESCE(disabledAt, ?), encKey = NULL, userId = ? WHERE userId = ?'
-      ).run(now, tombstone, userId);
+      // 只改远端确认停用过的：上面刚停的，和以前就停好的。这中间新签发的、或只在本地排队等更换的，留在原编号上由收尾去停
+      const confirmed = new Set(activeKeys.map(k => k.id));
+      const keys = db.prepare(`SELECT id, disabledAt IS NOT NULL AND NOT EXISTS (SELECT 1 FROM openrouter_key_replacement q WHERE q.keyId = k.id AND q.doneAt IS NULL) AS stopped
+        FROM openrouter_keys k WHERE userId = ?`).all(userId) as { id: number; stopped: number }[];
+      for (const k of keys) if (k.stopped || confirmed.has(k.id)) retireStoppedKey(db, k.id, tombstone, now);
 
       // 自动认定靠邮箱，注销会清空邮箱：先把「内部 / 测试」记下来，免得测试账号的钱回到统计里
       if (accountMarks().get(userId)?.internal) setMark('account', userId, true, now);
 
-      // 墓碑化。**必须一次全换**：任何一张漏掉的表都能把 userId 重新接回其余记录，
-      // 半套墓碑等于没有墓碑。
-      db.prepare('UPDATE orders SET userId = ?, payerOpenid = NULL WHERE userId = ?').run(tombstone, userId);
-      db.prepare('UPDATE wallet_ledger SET userId = ? WHERE userId = ?').run(tombstone, userId);
-      db.prepare('UPDATE credit_lots SET userId = ? WHERE userId = ?').run(tombstone, userId);
-      db.prepare('UPDATE purchases SET userId = ? WHERE userId = ?').run(tombstone, userId);
-      db.prepare('UPDATE purchases SET creatorUserId = ? WHERE creatorUserId = ?').run(tombstone, userId);
-      db.prepare('UPDATE entitlements SET userId = ? WHERE userId = ?').run(tombstone, userId);
-      for (const table of ['appstore_subscription_account', 'appstore_subscription', 'appstore_subscription_transaction',
-        'pro_payment', 'subscription_period', 'subscription_preferences',
-        'postpaid_policy','postpaid_grant','postpaid_debt','postpaid_case','postpaid_cleanup_claim',
-        'postpaid_meter','postpaid_usage','postpaid_egress','postpaid_export','postpaid_external_budget','postpaid_payment_review']) {
-        db.prepare(`UPDATE ${table} SET userId=? WHERE userId=?`).run(tombstone, userId);
-      }
-      db.prepare('UPDATE creator_earnings SET creatorUserId = ? WHERE creatorUserId = ?').run(tombstone, userId);
-      db.prepare('UPDATE gift_codes SET redeemedByUserId = ? WHERE redeemedByUserId = ?').run(tombstone, userId);
-      db.prepare('UPDATE ai_allocations SET userId = ? WHERE userId = ?').run(tombstone, userId);
-      db.prepare('UPDATE web_ai_request SET userId = ? WHERE userId = ?').run(tombstone, userId);
-      db.prepare('UPDATE skill_ai_request SET userId = ? WHERE userId = ?').run(tombstone, userId);
-      db.prepare('UPDATE platform_ai_request SET userId = ? WHERE userId = ?').run(tombstone, userId);
-      db.prepare('DELETE FROM ai_charge_carry WHERE userId = ?').run(userId);
-      db.prepare('DELETE FROM web_ai_consent WHERE userId = ?').run(userId);
+      // 其余带账户编号的表。**必须一次全换**：任何一张漏掉的表都能把 userId 重新接回其余记录，
+      // 半套墓碑等于没有墓碑。清单在 lib/account-leftovers.ts，补清脚本共用同一份。
+      if (user && !isDeletedUser(user)) keepReplyAddress(db, user);
+      clearLeftoverRows(db, account);
       db.prepare('UPDATE openrouter_keys SET carryMicros = 0 WHERE userId = ?').run(tombstone);
-      db.prepare('UPDATE web_ai_agent_run SET userId = ? WHERE userId = ?').run(tombstone, userId);
-      // 团队工作量（dev-board#1913）：成员身份当场抹掉，团队/律所合计照常计入但不再能归到这个人。
-      // 墓碑确定且一人一值，(accountId, date[, projectKey]) 主键不会撞。
-      anonymiseTeamUsage(db, userId, tombstone);
-      db.prepare('DELETE FROM team_removal WHERE accountId = ?').run(userId);
 
       // 注销本身留痕：往后有人看到 orders 里挂着 `deleted:xxxx` 才查得到这是什么、
       // 什么时候发生的。只记墓碑值，不记原 userId——记了就等于再造一张对照表。
@@ -411,23 +395,21 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
           disabledAiKeys: activeKeys.length,
         })
       );
+
+      // 最后存收尾记录：有了它，账户对所有读取方就是已关闭的。旧用户名的指纹同时提交，不会丢
+      if (user && !isDeletedUser(user)) {
+        if (!isPlaceholderUsername(user.username)) retireUsername(db, user.username);
+        openClosing(db, { userId, startedAt: now, username: placeholderUsername(), displayName: deletedDisplayName(),
+          material: { username: account.username, phone: account.phone, email: account.email } });
+      }
     });
   } catch (e) {
     if (e instanceof BlockedError) return e.detail;
     throw e;
   }
 
-  // --- 4. 文件侧 ---
-  // users.json 先改：它是「这个账户没了」的权威标记，getUserByToken 与
-  // findUserByApiKey 都以它为准，即便下面几步炸了也已经进不来。
-  markUserDeleted(userId, deletedDisplayName());
-  // markUserDeleted 只抹了 users.json 里的戳，人像文件要单独删——留着就是一张
-  // 仍能被 /api/avatar/<id> 读出来的人脸照片。
-  deleteAvatar(userId);
-  deleteSessionsByUser(userId);
-  const purgedDrafts = purgeFailedSubmissions(userId);
-  const skills = unpricePaidSubmissions(SKILLS_FILE, userId);
-  const plugins = unpricePaidSubmissions(PLUGINS_FILE, userId);
+  // --- 收尾，不抛错 ---
+  const finished = await finishClosing(userId, tombstone, deletedDisplayName());
 
   // --- 结果 ---
   const notes: string[] = [];
@@ -436,6 +418,15 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
       L(
         `奖励 Credits ${formatSiteAmount(clearedRewardCents)} 已按条款作废（奖励部分不退还）。`,
         `${formatSiteAmount(clearedRewardCents)} of reward Credits has been voided, as reward Credits are non-refundable under the terms.`,
+        lang
+      )
+    );
+  }
+  if (stillRenewing) {
+    notes.push(
+      L(
+        '注销不会取消 Apple 的自动续费，请到 Apple 订阅管理中取消，否则 Apple 会继续扣款。',
+        'Deleting your account does not cancel Apple auto-renewal. Cancel it in Apple subscription settings, or Apple will keep charging you.',
         lang
       )
     );
@@ -458,7 +449,8 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
       )
     );
   }
-  const unpricedTotal = skills.unpriced + plugins.unpriced;
+  const { purgedDrafts, submissions } = finished;
+  const unpricedTotal = submissions.unpriced;
   if (unpricedTotal > 0) {
     notes.push(
       L(
@@ -468,7 +460,7 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
       )
     );
   }
-  const submissionTotal = skills.total + plugins.total;
+  const submissionTotal = submissions.total;
   if (submissionTotal > 0) {
     notes.push(
       L(
@@ -487,13 +479,23 @@ export async function deleteAccount(userId: string, lang: Locale = siteConfig.de
       )
     );
   }
+  if (finished.done) notes.push(L('账户信息已删除或匿名化。', 'Your account information has been deleted or anonymised.', lang));
+  if (keepsConsent) {
+    notes.push(L(
+      `AI 内容可能涉及境外处理的同意记录会保留 ${CONSENT_KEEP_YEARS} 年作为证明，之后删除；遇到投诉、监管问询或争议时，会留到处理完。`,
+      `The record of your consent to possible processing outside mainland China is kept for ${CONSENT_KEEP_YEARS} years as proof, then deleted. If there is a complaint, a regulator's inquiry or a dispute, it is kept until that is resolved.`,
+      lang
+    ));
+  }
+  const message = finished.done ? undefined
+    : L('账户已关闭，剩余资料正在清理，几分钟内完成，不用再操作。', 'Your account is closed. The remaining data is being cleaned up and will be gone in a few minutes. You do not need to do anything else.', lang);
   notes.push(
     L(
-      '账户信息将在 30 日内完成删除或匿名化。交易记录依《税收征收管理法实施细则》第二十九条留存不少于 10 年，但已与你的身份解除关联。',
-      'Account information will be deleted or anonymised within 30 days. Transaction records are retained for at least 10 years as required by tax law, but they no longer carry your identity.',
+      '交易记录依《税收征收管理法实施细则》第二十九条留存不少于 10 年，但已与你的身份解除关联。',
+      'Transaction records are retained for at least 10 years as required by tax law, but they no longer carry your identity.',
       lang
     )
   );
 
-  return { deletedAt: now, notes };
+  return { deletedAt: now, cleaning: !finished.done, ...(message ? { message } : {}), notes };
 }

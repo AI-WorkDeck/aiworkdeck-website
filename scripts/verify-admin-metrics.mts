@@ -180,7 +180,6 @@ assert.equal(Math.round(s.money.aiCostCents), 800 + 200 + 500);
 assert.equal(Math.round(s.money.internalCostCents), 300);
 assert.equal(m.balanceOf(s.money), 1100 - 300 - 1500);
 assert.equal(s.feedback!.open, 3, '同一段话只算一条，源码构建的不算');
-assert.equal(s.requestsAvailable, false, '表还没有时不报错，也不说成 0');
 const text = JSON.stringify(s);
 for (const secret of ['lawyer1', 'colleague', 'test.local', '139']) assert.ok(!text.includes(secret), `汇总里不能出现 ${secret}`);
 
@@ -190,10 +189,23 @@ assert.equal(all.money.incomeCents, 1100 + 9900 + 5500);
 
 inboxDown = true;
 assert.equal((await siteSummary(false, NOW)).feedback, null, '收件箱读不到要说读不到');
-db.exec("CREATE TABLE account_request (id TEXT, status TEXT); INSERT INTO account_request VALUES ('1','new'),('2','done')");
+db.exec(`INSERT INTO account_request (id, userId, kind, status, createdAt) VALUES ('1','lawyer1','refund','received','x'),('2','lawyer1','export','processing','x'),('3','lawyer1','other','done','x');
+  INSERT INTO closed_account_review (ref, kind, detail, createdAt, handledAt) VALUES ('r1','payment','{}','x',NULL),('r2','usage','{}','x','x')`);
 const withRequests = await siteSummary(false, NOW);
-assert.equal(withRequests.requestsAvailable, true);
-assert.equal(withRequests.todo.find(t => t.kind === 'requests')!.count, 1);
+assert.equal(withRequests.todo.find(t => t.kind === 'requests')!.count, 2, '没办结的才算');
+assert.equal(withRequests.todo.find(t => t.kind === 'closedPayments')!.count, 1);
+
+// ---- 注销以后库里不留原编号：自己的账号换成占位编号仍算自己人，真实用户的标记删掉 ----
+{
+  const { clearLeftoverRows } = await import('@/lib/account-leftovers');
+  const { withTransaction } = await import('@/lib/db');
+  setMark('account', 'closed', false);
+  for (const id of ['closed-test', 'closed']) withTransaction(d => clearLeftoverRows(d, { id, tombstone: tombstoneUserId(id), authorLabel: 'x' }));
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM internal_mark WHERE id IN ('closed-test','closed')").pluck().get(), 0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM internal_mark WHERE id = ?').pluck().get(tombstoneUserId('closed')), 0);
+  assert.equal(accountMarks().get('closed-test')!.internal, true);
+  assert.equal((await siteSummary(false, NOW)).money.incomeCents, 1100);
+}
 
 // ---- 按电脑名与打码号码找出自己的账号 ----
 {
