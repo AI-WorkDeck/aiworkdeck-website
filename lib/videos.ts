@@ -50,6 +50,7 @@ export const EPISODES: Episode[] = [
     { id: 'ep-start-02', series: 'start', durationSec: 124 },
     { id: 'ep-start-03', series: 'start', durationSec: 98 },
     { id: 'ep-start-04', series: 'start', durationSec: 76 },
+    { id: 'ep-start-05', series: 'start', durationSec: 254, file: 'ep-start-05-20261228', poster: '/images/videos/ep-start-05.png', uploadDate: '2026-12-28' },
     { id: 'ep-lit-01', series: 'lit', durationSec: 108 },
     { id: 'ep-lit-02', series: 'lit', durationSec: 87 },
     { id: 'ep-lit-03', series: 'lit', durationSec: 78 },

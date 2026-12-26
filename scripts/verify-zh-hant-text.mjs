@@ -19,6 +19,12 @@ for (const f of ['privacy-zh-hant', 'terms-zh-hant', 'privacy-intl-zh-hant', 'te
   assert.ok(block.length > 1000, 'zh-hant FAQ content exists');
   files['lib/community-faq.ts (zhHant)'] = [...block.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map(m => m[1]);
 }
+{
+  const notes = fs.readFileSync('content/video-notes.ts', 'utf8');
+  const blocks = notes.split("'zh-hant': [").slice(1).map(b => b.slice(0, b.indexOf('\n        ],')));
+  assert.ok(blocks.length > 0, 'zh-hant video notes exist');
+  files['content/video-notes.ts (zh-hant)'] = blocks.flatMap(b => [...b.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map(m => m[1]));
+}
 for (const [file, list] of Object.entries(files)) {
   const bad = list.map(s => EXEMPT.reduce((t, e) => t.split(e).join(''), s)).filter(s => [...s].some(ch => SIMPLIFIED.has(ch)));
   assert.equal(bad.length, 0, `${file}: ${bad.length} strings with Simplified characters, e.g. ${JSON.stringify(bad.slice(0, 3))}`);
