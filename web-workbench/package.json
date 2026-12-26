@@ -10,6 +10,8 @@
     "test:browser": "node tests/browser.mjs",
     "test:font-subset-browser": "node tests/font-subset-browser.mjs",
     "test:preview-browser": "node tests/preview-browser.mjs",
+    "test:queued-send-browser": "node tests/queued-send-browser.mjs",
+    "test:waiting-message-browser": "node tests/waiting-message-browser.mjs",
     "preview": "node scripts/preview.mjs"
   },
   "dependencies": {"jszip": "3.10.1"},

@@ -975,7 +975,7 @@
   },
   "authPage": {
     "loginTitle": "登录",
-    "registerTitle": "注册",
+    "registerTitle": "注册账户",
     "loginTab": "登录",
     "registerTab": "注册",
     "account": "用户名或邮箱",
@@ -1898,7 +1898,7 @@
       "wxFailed": "没能打开小程序，可在下方验证身份并创建密码。",
       "wxOr": "或者在下方验证身份并创建密码",
       "readyTitle": "账户已就绪",
-      "readyDesc": "AI WorkDeck 桌面端需要在电脑上安装。回到电脑打开下面的地址并登录，即可下载。",
+      "readyDesc": "AI WorkDeck 桌面端要装在电脑上。在电脑上打开下面的地址就能下载，装好后用这个账户登录。",
       "desktopStep": "在电脑浏览器打开",
       "copyLink": "复制下载页链接",
       "copied": "已复制",
@@ -1978,8 +1978,9 @@
       },
       "login": {
         "title": "打开桌面端，登录",
-        "descPhone": "安装完成后打开 AI WorkDeck，首屏就是登录页。用手机号和密码登录；第一次使用，点“还没有密码？设置密码”，验证手机号后设置密码即可。",
-        "descEmail": "安装完成后打开 AI WorkDeck，首屏就是登录页。用邮箱和密码登录；第一次使用，点“还没有密码？设置密码”，验证邮箱后设置密码即可。",
+        "descPhone": "安装完成后打开 AI WorkDeck，第一次用到 AI 时会请你登录。用手机号和密码登录；第一次使用，点“首次使用 / 创建密码”，验证手机号后设置密码即可。",
+        "descEmail": "安装完成后打开 AI WorkDeck，第一次用到 AI 时会请你登录。用邮箱和密码登录；第一次使用，点“首次使用 / 创建密码”，验证邮箱后设置密码即可。",
+        "firstTime": "首次使用 / 创建密码",
         "mockSubtitle": "面向法律工作者的 AI 工作台",
         "phonePlaceholder": "手机号",
         "emailPlaceholder": "邮箱地址",
@@ -3035,5 +3036,17 @@
     "dataCreditsTitle": "数据来源致谢",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "AI 模型可用地区的判定使用 IP to Country Lite 数据库，按 CC BY 4.0 许可使用。"
+  },
+  "accountReady": {
+    "title": "账户已建好",
+    "signedInAs": "账户：{account}",
+    "downloadMac": "下载 Mac 版",
+    "downloadWin": "下载 Windows 版",
+    "downloadOther": "下载桌面版",
+    "downloading": "正在下载",
+    "downloadingNext": "装好后打开应用，用这个账户登录。",
+    "web": "现在就在浏览器里用",
+    "webNote": "不用安装。首次打开约需下载 100 MB。",
+    "account": "去账户页"
   }
 }

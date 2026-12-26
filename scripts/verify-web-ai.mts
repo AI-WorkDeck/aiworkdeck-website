@@ -44,7 +44,7 @@ const { createSession, SESSION_COOKIE, getUserByToken } = await import('@/lib/se
 const { deleteAccount, findDeletionBlocker, tombstoneUserId } = await import('@/lib/account-deletion');
 const { __setFetchForTests: setMgmtFetch } = await import('@/lib/openrouter-mgmt');
 const { LIMITS, WEB_MODEL, PRICE_CAP, AGENT_RESERVE_USD, validateInput, messagesFor, WebError } = await import('@/lib/web-ai/contract');
-const { reserveRequest, getRequest, markSubmitted, markPending, settleRequest, releaseRequest, refundUnverified, RECONCILIATION_DEADLINE_MS } = await import('@/lib/web-ai/store');
+const { reserveRequest, getRequest, markSubmitted, markPending, settleRequest, releaseRequest, refundUnverified, hasUsedWebAi, RECONCILIATION_DEADLINE_MS } = await import('@/lib/web-ai/store');
 const { validateToolCall, validateToolResult } = await import('@/web-workbench/src/agent-contract.js');
 const { streamCompletion, generationCost, ProviderRejected } = await import('@/lib/web-ai/provider');
 const { POST } = await import('@/app/api/web/chat/route');
@@ -280,7 +280,9 @@ try {
     const current = db.prepare('INSERT INTO subscription_period(userId,outTradeNo,cycle,startsAt,endsAt,monthlyCents,weeklyCents) VALUES (?, ?,0,?,?,1000,100)').run(a.id, randomUUID(), '2025-02-01T00:00:00.000Z', '2099-01-01T00:00:00.000Z').lastInsertRowid;
     const reserved = reserveRequest(a.id, b, 1, 1, t0);
     assert.equal(JSON.parse(reserved.fundingJson).periodId, Number(old)); assert.equal(JSON.parse(reserved.fundingJson).walletAllowed, false);
+    assert.equal(hasUsedWebAi(a.id), false, 'a reservation is not a use');
     markSubmitted(a.id, b.requestId); const settled = settleRequest(a.id, b.requestId, 0.02);
+    assert.equal(hasUsedWebAi(a.id), true);
     assert.equal(settled.chargedCents, 2); assert.equal(getBalance(a.id), 500);
     assert.deepEqual(db.prepare('SELECT periodId,weekStart,SUM(amountCents) amount FROM subscription_usage GROUP BY periodId,weekStart HAVING periodId=?').get(old), { periodId: Number(old), weekStart: '2025-01-01T00:00:00.000Z', amount: 2 });
     assert.equal((db.prepare('SELECT COUNT(*) n FROM subscription_usage WHERE periodId=?').get(current) as { n: number }).n, 0);

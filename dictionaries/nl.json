@@ -1003,7 +1003,7 @@
   },
   "authPage": {
     "loginTitle": "Inloggen",
-    "registerTitle": "Registreren",
+    "registerTitle": "Account aanmaken",
     "loginTab": "Inloggen",
     "registerTab": "Registratie",
     "account": "Gebruikersnaam of e-mailadres",
@@ -1926,7 +1926,7 @@
       "wxFailed": "Kon het miniprogramma niet openen. Verifieer hieronder je contactgegevens en maak een wachtwoord aan.",
       "wxOr": "Of verifieer hieronder je contactgegevens en maak een wachtwoord aan",
       "readyTitle": "Account gereed",
-      "readyDesc": "AI WorkDeck is op je computer geïnstalleerd. Open het onderstaande adres in je desktopbrowser en meld je aan om te downloaden.",
+      "readyDesc": "AI WorkDeck werkt op je computer. Open het onderstaande adres op je computer om de app te downloaden en meld je daarna aan met dit account.",
       "desktopStep": "Openen in je desktopbrowser",
       "copyLink": "Downloadlink kopiëren",
       "copied": "Gekopieerd",
@@ -2006,8 +2006,9 @@
       },
       "login": {
         "title": "Open de desktopapp en meld u aan",
-        "descPhone": "Open AI WorkDeck — het aanmeldscherm is het eerste wat u ziet. Meld u aan met uw telefoonnummer en wachtwoord. Nieuw hier? Kies ‘Nog geen wachtwoord? Stel er een in’, verifieer uw nummer en stel een wachtwoord in.",
-        "descEmail": "Open AI WorkDeck — het aanmeldscherm is het eerste wat u ziet. Meld u aan met uw e-mailadres en wachtwoord. Nieuw hier? Kies ‘Nog geen wachtwoord? Stel er een in’, verifieer uw e-mailadres en stel een wachtwoord in.",
+        "descPhone": "Open AI WorkDeck. U wordt gevraagd u aan te melden wanneer u AI voor het eerst gebruikt. Meld u aan met uw telefoonnummer en wachtwoord. Nieuw hier? Kies ‘Eerste keer / Wachtwoord aanmaken’, verifieer uw nummer en stel een wachtwoord in.",
+        "descEmail": "Open AI WorkDeck. U wordt gevraagd u aan te melden wanneer u AI voor het eerst gebruikt. Meld u aan met uw e-mailadres en wachtwoord. Nieuw hier? Kies ‘Eerste keer / Wachtwoord aanmaken’, verifieer uw e-mailadres en stel een wachtwoord in.",
+        "firstTime": "Eerste keer / Wachtwoord aanmaken",
         "mockSubtitle": "De AI-werkbank voor juridische professionals",
         "phonePlaceholder": "Telefoonnummer",
         "emailPlaceholder": "E-mailadres",
@@ -3081,5 +3082,17 @@
     "dataCreditsTitle": "Gegevensbronnen",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "De landbepaling voor AI-modellen gebruikt de database IP to Country Lite, gelicentieerd onder CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Je account is klaar",
+    "signedInAs": "Account: {account}",
+    "downloadMac": "Downloaden voor Mac",
+    "downloadWin": "Downloaden voor Windows",
+    "downloadOther": "De desktop-app downloaden",
+    "downloading": "Bezig met downloaden",
+    "downloadingNext": "Open na de installatie de app en log in met dit account.",
+    "web": "Nu in de browser beginnen",
+    "webNote": "Niets te installeren. De eerste keer wordt ongeveer 100 MB gedownload.",
+    "account": "Naar mijn account"
   }
 }

@@ -973,7 +973,7 @@
   },
   "authPage": {
     "loginTitle": "Đăng nhập",
-    "registerTitle": "Đăng ký",
+    "registerTitle": "Tạo tài khoản",
     "loginTab": "Đăng nhập",
     "registerTab": "Đăng ký",
     "account": "Tên người dùng hoặc email",
@@ -1896,7 +1896,7 @@
       "wxFailed": "Không thể mở chương trình mini. Hãy xác minh thông tin liên hệ và tạo mật khẩu bên dưới.",
       "wxOr": "Hoặc xác minh thông tin liên hệ và tạo mật khẩu bên dưới",
       "readyTitle": "Tài khoản đã sẵn sàng",
-      "readyDesc": "AI WorkDeck cài đặt trên máy tính của bạn. Mở địa chỉ bên dưới trong trình duyệt máy tính và đăng nhập để tải xuống.",
+      "readyDesc": "AI WorkDeck chạy trên máy tính của bạn. Mở địa chỉ bên dưới trên máy tính để tải xuống, sau đó đăng nhập bằng tài khoản này.",
       "desktopStep": "Mở trong trình duyệt máy tính của bạn",
       "copyLink": "Sao chép liên kết tải xuống",
       "copied": "Đã sao chép",
@@ -1976,8 +1976,9 @@
       },
       "login": {
         "title": "Mở ứng dụng máy tính và đăng nhập",
-        "descPhone": "Mở AI WorkDeck — màn hình đăng nhập là thứ đầu tiên bạn thấy. Đăng nhập bằng số điện thoại và mật khẩu. Người dùng mới? Chọn “Chưa có mật khẩu? Đặt mật khẩu”, xác minh số điện thoại và đặt mật khẩu.",
-        "descEmail": "Mở AI WorkDeck — màn hình đăng nhập là thứ đầu tiên bạn thấy. Đăng nhập bằng email và mật khẩu. Người dùng mới? Chọn “Chưa có mật khẩu? Đặt mật khẩu”, xác minh email và đặt mật khẩu.",
+        "descPhone": "Mở AI WorkDeck. Ứng dụng sẽ yêu cầu bạn đăng nhập khi dùng AI lần đầu. Đăng nhập bằng số điện thoại và mật khẩu. Người dùng mới? Chọn “Lần đầu sử dụng / Tạo mật khẩu”, xác minh số điện thoại và đặt mật khẩu.",
+        "descEmail": "Mở AI WorkDeck. Ứng dụng sẽ yêu cầu bạn đăng nhập khi dùng AI lần đầu. Đăng nhập bằng email và mật khẩu. Người dùng mới? Chọn “Lần đầu sử dụng / Tạo mật khẩu”, xác minh email và đặt mật khẩu.",
+        "firstTime": "Lần đầu sử dụng / Tạo mật khẩu",
         "mockSubtitle": "Bàn làm việc AI dành cho chuyên gia pháp lý",
         "phonePlaceholder": "Số điện thoại",
         "emailPlaceholder": "Địa chỉ email",
@@ -3033,5 +3034,17 @@
     "dataCreditsTitle": "Nguồn dữ liệu",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Việc xác định quốc gia cho các mô hình AI sử dụng cơ sở dữ liệu IP to Country Lite, theo giấy phép CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Tài khoản của bạn đã sẵn sàng",
+    "signedInAs": "Tài khoản: {account}",
+    "downloadMac": "Tải cho Mac",
+    "downloadWin": "Tải cho Windows",
+    "downloadOther": "Tải ứng dụng máy tính",
+    "downloading": "Đang tải xuống",
+    "downloadingNext": "Cài xong, hãy mở ứng dụng và đăng nhập bằng tài khoản này.",
+    "web": "Bắt đầu ngay trên trình duyệt",
+    "webNote": "Không cần cài đặt. Lần mở đầu tiên tải khoảng 100 MB.",
+    "account": "Đến tài khoản của tôi"
   }
 }

@@ -44,6 +44,11 @@ function stopAgentRun(userId: string, requestId: string) {
   getDb().prepare('UPDATE web_ai_agent_run SET stopped=1 WHERE userId=? AND lastRequestId=?').run(userId,requestId);
 }
 export const payloadHash = (input: WebInput) => createHash('sha256').update(JSON.stringify(input)).digest('hex');
+/** Got an answer from the AI in the web version at least once. */
+export function hasUsedWebAi(userId: string): boolean {
+  return !!getDb().prepare("SELECT 1 FROM web_ai_request WHERE userId = ? AND state IN ('settled','usage_pending') LIMIT 1").get(userId);
+}
+
 export function getRequest(userId: string, requestId: string) { return getDb().prepare('SELECT * FROM web_ai_request WHERE userId=? AND requestId=?').get(userId, requestId) as WebRequestRow | undefined; }
 export const webReserveCents = (input: WebInput, exchangeRate: number, margin: number, price: WebPrice = PRICE_CAP) => Math.ceil(reserveUsdFor(input, price) * exchangeRate * margin * 100);
 export function reserveRequest(userId: string, input: WebInput, exchangeRate: number, margin: number, now = new Date().toISOString(), price: WebPrice = PRICE_CAP): WebRequestRow {

@@ -35,6 +35,8 @@ import { SiteNotice } from './SiteNotice';
 import { DangerZoneSection } from './DangerZoneSection';
 import { RequestSection } from './RequestSection';
 import { BindPhoneGate } from './BindPhoneGate';
+import { hasEverSignedInToApp } from '@/lib/api-keys';
+import { hasUsedWebAi } from '@/lib/web-ai/store';
 import { gateForUser, bindingDeadlineLabel } from '@/lib/phone-policy';
 import { codeChannelReady } from '@/lib/login-channel';
 import { captchaClientConfig } from '@/lib/captcha';
@@ -95,7 +97,8 @@ export default async function AccountPage({
         </div></div>;
     }
 
-    if (!user || migrateEmail || flow === 'register' || flow === 'reset') {
+    // 已登录的人不需要注册表单（例如登录后带着 flow=register 回来）
+    if (!user || migrateEmail || flow === 'reset') {
         return (
             <div className="min-h-screen bg-neutral-gray-pale pt-32 pb-24">
                 <div className="gs-glass-stage container mx-auto px-4 max-w-md">
@@ -140,6 +143,17 @@ export default async function AccountPage({
             <div className="container mx-auto px-4 md:px-8 max-w-6xl">
                 {mustBindPhone && (
                     <BindPhoneGate lang={lang} dict={dict} deadline={bindingDeadlineLabel()} captcha={captchaClientConfig()} />
+                )}
+
+                {/* 还没在任何应用里登录过、也没用过网页版的 AI：先给下一步，资料与订阅排在后面 */}
+                {!hasEverSignedInToApp(user.id) && !hasUsedWebAi(user.id) && (
+                    <div className="mb-6 flex flex-col gap-4 rounded-xl border border-king-forest/40 bg-white p-6 sm:flex-row sm:items-center sm:justify-between md:p-8">
+                        <div>
+                            <h2 className="text-xl font-semibold text-neutral-dark-bg">{dict.accountReady.downloadOther}</h2>
+                            <p className="mt-1 text-sm text-neutral-gray-dark">{dict.accountReady.downloadingNext}</p>
+                        </div>
+                        <Link href={`/${lang}/account/ready`} className="shrink-0"><Button size="lg" className="w-full font-bold">{ta.groupStart}</Button></Link>
+                    </div>
                 )}
 
                 <ProfileCard

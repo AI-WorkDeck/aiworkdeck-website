@@ -1013,7 +1013,7 @@
   },
   "authPage": {
     "loginTitle": "Se connecter",
-    "registerTitle": "S'inscrire",
+    "registerTitle": "Créer un compte",
     "loginTab": "Se connecter",
     "registerTab": "S'inscrire",
     "account": "Nom d'utilisateur ou e-mail",
@@ -1936,7 +1936,7 @@
       "wxFailed": "Impossible d'ouvrir le mini-programme. Vérifiez votre contact et créez un mot de passe ci-dessous.",
       "wxOr": "Ou vérifiez votre contact et créez un mot de passe ci-dessous",
       "readyTitle": "Compte prêt",
-      "readyDesc": "AI WorkDeck s'installe sur votre ordinateur. Ouvrez l'adresse ci-dessous dans votre navigateur de bureau et connectez-vous pour télécharger.",
+      "readyDesc": "AI WorkDeck fonctionne sur votre ordinateur. Ouvrez l'adresse ci-dessous sur votre ordinateur pour le télécharger, puis connectez-vous avec ce compte.",
       "desktopStep": "Ouvrir dans votre navigateur de bureau",
       "copyLink": "Copier le lien de téléchargement",
       "copied": "Copié",
@@ -2016,8 +2016,9 @@
       },
       "login": {
         "title": "Ouvrir l'application de bureau et se connecter",
-        "descPhone": "Ouvrez AI WorkDeck — l'écran de connexion s'affiche en premier. Connectez-vous avec votre numéro de téléphone et votre mot de passe. Nouvel utilisateur ? Choisissez « Pas encore de mot de passe ? Créez-en un », vérifiez votre numéro et définissez un mot de passe.",
-        "descEmail": "Ouvrez AI WorkDeck — l'écran de connexion s'affiche en premier. Connectez-vous avec votre e-mail et votre mot de passe. Nouvel utilisateur ? Choisissez « Pas encore de mot de passe ? Créez-en un », vérifiez votre e-mail et définissez un mot de passe.",
+        "descPhone": "Ouvrez AI WorkDeck. L'application vous demande de vous connecter lorsque vous utilisez l'IA pour la première fois. Connectez-vous avec votre numéro de téléphone et votre mot de passe. Nouvel utilisateur ? Choisissez « Première utilisation / Créer un mot de passe », vérifiez votre numéro et définissez un mot de passe.",
+        "descEmail": "Ouvrez AI WorkDeck. L'application vous demande de vous connecter lorsque vous utilisez l'IA pour la première fois. Connectez-vous avec votre e-mail et votre mot de passe. Nouvel utilisateur ? Choisissez « Première utilisation / Créer un mot de passe », vérifiez votre e-mail et définissez un mot de passe.",
+        "firstTime": "Première utilisation / Créer un mot de passe",
         "mockSubtitle": "L'atelier IA pour les professionnels du droit",
         "phonePlaceholder": "Numéro de téléphone",
         "emailPlaceholder": "Adresse e-mail",
@@ -3097,5 +3098,17 @@
     "dataCreditsTitle": "Crédits des données",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "La détermination du pays pour les modèles d'IA utilise la base de données IP to Country Lite, sous licence CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Votre compte est prêt",
+    "signedInAs": "Compte : {account}",
+    "downloadMac": "Télécharger pour Mac",
+    "downloadWin": "Télécharger pour Windows",
+    "downloadOther": "Télécharger l’application de bureau",
+    "downloading": "Téléchargement en cours",
+    "downloadingNext": "Une fois installée, ouvrez l’application et connectez-vous avec ce compte.",
+    "web": "Commencer dans le navigateur",
+    "webNote": "Rien à installer. Le premier démarrage télécharge environ 100 Mo.",
+    "account": "Aller à mon compte"
   }
 }

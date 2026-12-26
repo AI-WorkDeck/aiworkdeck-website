@@ -1013,7 +1013,7 @@
   },
   "authPage": {
     "loginTitle": "Iniciar sesión",
-    "registerTitle": "Registrarse",
+    "registerTitle": "Crear una cuenta",
     "loginTab": "Iniciar sesión",
     "registerTab": "Registro",
     "account": "Nombre de usuario o correo electrónico",
@@ -1936,7 +1936,7 @@
       "wxFailed": "No se pudo abrir el mini programa. Verifique su contacto y cree una contraseña a continuación.",
       "wxOr": "O verifique su contacto y cree una contraseña a continuación",
       "readyTitle": "Cuenta lista",
-      "readyDesc": "AI WorkDeck se instala en su ordenador. Abra la siguiente dirección en su navegador de escritorio e inicie sesión para descargarla.",
+      "readyDesc": "AI WorkDeck funciona en su ordenador. Abra la siguiente dirección en su ordenador para descargarlo y, después, inicie sesión con esta cuenta.",
       "desktopStep": "Abrir en su navegador de escritorio",
       "copyLink": "Copiar enlace de descarga",
       "copied": "Copiado",
@@ -2016,8 +2016,9 @@
       },
       "login": {
         "title": "Abrir la aplicación de escritorio e iniciar sesión",
-        "descPhone": "Abra AI WorkDeck: lo primero que verá es la pantalla de inicio de sesión. Inicie sesión con su número de teléfono y su contraseña. ¿Es nuevo? Elija «¿Aún sin contraseña? Crea una», verifique su número y establezca una contraseña.",
-        "descEmail": "Abra AI WorkDeck: lo primero que verá es la pantalla de inicio de sesión. Inicie sesión con su correo electrónico y su contraseña. ¿Es nuevo? Elija «¿Aún sin contraseña? Crea una», verifique su correo electrónico y establezca una contraseña.",
+        "descPhone": "Abra AI WorkDeck. Le pedirá que inicie sesión la primera vez que use la IA. Inicie sesión con su número de teléfono y su contraseña. ¿Es nuevo? Elija «Primera vez / Crear contraseña», verifique su número y establezca una contraseña.",
+        "descEmail": "Abra AI WorkDeck. Le pedirá que inicie sesión la primera vez que use la IA. Inicie sesión con su correo electrónico y su contraseña. ¿Es nuevo? Elija «Primera vez / Crear contraseña», verifique su correo electrónico y establezca una contraseña.",
+        "firstTime": "Primera vez / Crear contraseña",
         "mockSubtitle": "El banco de trabajo de IA para profesionales del Derecho",
         "phonePlaceholder": "Número de teléfono",
         "emailPlaceholder": "Dirección de correo electrónico",
@@ -3097,5 +3098,17 @@
     "dataCreditsTitle": "Créditos de datos",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "La detección del país para los modelos de IA usa la base de datos IP to Country Lite, con licencia CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Tu cuenta está lista",
+    "signedInAs": "Cuenta: {account}",
+    "downloadMac": "Descargar para Mac",
+    "downloadWin": "Descargar para Windows",
+    "downloadOther": "Descargar la aplicación de escritorio",
+    "downloading": "Descargando",
+    "downloadingNext": "Cuando esté instalada, abre la aplicación e inicia sesión con esta cuenta.",
+    "web": "Empezar ahora en el navegador",
+    "webNote": "Sin instalar nada. El primer inicio descarga unos 100 MB.",
+    "account": "Ir a mi cuenta"
   }
 }
