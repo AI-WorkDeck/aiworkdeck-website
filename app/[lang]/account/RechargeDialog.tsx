@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
     Dialog,
     DialogContent,
-    DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -12,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, CheckCircle, XCircle, Info } from 'lucide-react';
 import { siteConfig, formatSiteAmount } from '@/lib/site-config';
-import { aiUseLine, PRO_INTRO_MONTHS, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
+import { proText, shortAmount } from '@/lib/saas-pricing';
 import { ServicePriceList } from '@/components/pricing/ServicePriceList';
 import type { ServicePrices } from '@/lib/service-prices';
 import { goToTermsCard } from '@/lib/terms-required';
@@ -32,6 +31,10 @@ const PRESET_UNITS: number[] = siteConfig.currency === 'USD' ? [10, 20, 50] : [1
 /** 单笔上限，与服务端 ORDER_MAX_CENTS（1,000,000 个最小单位）保持同一个数。 */
 const MAX_UNITS = 10000;
 const DEFAULT_UNITS = siteConfig.currency === 'USD' ? '20' : '100';
+const validUnits = (text: string): number | null => {
+    const value = Number(text);
+    return Number.isInteger(value) && value > 0 && value <= MAX_UNITS ? value : null;
+};
 /** 回跳落地后的确认窗口：webhook 与回跳并行，落地那一刻可能还没入账。 */
 const RETURN_CONFIRM_TRIES = 10;
 const SCAN_CONFIRM_TRIES = 60;
@@ -175,8 +178,8 @@ export function RechargeDialog({ prices, open, initialUnits, onOpenChange, dict,
     }, [returnOrder]);
 
     const handleCreateOrder = async () => {
-        const unitsNum = Number(units);
-        if (!Number.isInteger(unitsNum) || unitsNum <= 0 || unitsNum > MAX_UNITS) {
+        const unitsNum = validUnits(units);
+        if (unitsNum === null) {
             setErrorMsg(
                 t.rechargeInvalid.replace('{max}', String(MAX_UNITS)).replace('{currency}', siteConfig.currency)
             );
@@ -242,63 +245,36 @@ export function RechargeDialog({ prices, open, initialUnits, onOpenChange, dict,
 
     return (
         <Dialog open={open} onOpenChange={handleClose}>
-            <DialogContent closeLabel={t.close} className="sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle className="font-semibold text-center text-xl">
+            <DialogContent closeLabel={t.close} sheet>
+                    <DialogTitle className="gp-sheet-title">
                         {/* 回跳落地时这个对话框是「支付结果」而不是「钱包充值」：
                             同一个落点也会接到购买单，顶着充值标题说话就是答非所问 */}
                         {status === 'success'
                             ? successMsg || t.rechargeSuccess
                             : returnOrder
                               ? t.paymentResultTitle
-                              : t.rechargeTitle}
+                              : t.recharge}
                     </DialogTitle>
-                </DialogHeader>
 
                 {status === 'idle' && (
-                    <div className="space-y-6 py-4">
-                        <p className="text-center text-sm text-neutral-gray-medium">
-                            {isRedirectChannel ? t.rechargeHintRedirect : t.rechargeHint}
-                        </p>
+                    <>
+                        <p className="gp-price"><bdi>{shortAmount((validUnits(units) ?? 0) * 100)}</bdi></p>
+                        <p className="gp-sub">{dict.pricingPage.openSource.desc}</p>
 
-                        {!isRedirectChannel && t.rechargeProTip && (
-                            <div className="rounded-lg border border-king-forest/25 bg-king-mint-lightest/50 p-3.5 text-xs leading-relaxed text-neutral-dark-bg">
-                                <p className="font-medium text-king-forest">
-                                    {t.rechargeProTip
-                                        .replace('{aiUse}', aiUseLine(dict.pricingPage.pro.perk1))
-                                        .replace('{months}', String(PRO_INTRO_MONTHS))
-                                        .replace('{intro}', SITE_SAAS_PRICING.proIntroMonthly)
-                                        .replace('{standard}', SITE_SAAS_PRICING.proMonthly)}
-                                </p>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        handleClose();
-                                        document.getElementById('subscription')?.scrollIntoView({ behavior: 'smooth' });
-                                        window.dispatchEvent(new CustomEvent('awd:open-pro-checkout'));
-                                    }}
-                                    className="mt-1.5 font-semibold text-king-forest underline underline-offset-4 hover:text-king-forest/80"
-                                >
-                                    {t.rechargeProTipCta}
-                                </button>
-                            </div>
-                        )}
-
-                        <div className="flex flex-wrap gap-2 justify-center">
+                        <div className="gp-amounts" role="group" aria-label={t.rechargeAmountLabel}>
                             {PRESET_UNITS.map(preset => (
-                                <Button
+                                <button
                                     key={preset}
-                                    variant={units === String(preset) ? 'default' : 'outline'}
-                                    size="sm"
-                                    onClick={() => setUnits(String(preset))}
-                                    className={units === String(preset) ? 'bg-king-forest' : ''}
+                                    type="button"
+                                    aria-pressed={units === String(preset)}
+                                    onClick={() => { setUnits(String(preset)); setErrorMsg(''); }}
                                 >
-                                    {formatSiteAmount(preset * 100)}
-                                </Button>
+                                    <bdi>{shortAmount(preset * 100)}</bdi>
+                                </button>
                             ))}
                         </div>
 
-                        <div className="space-y-2">
+                        <div className="mt-4 space-y-2">
                             <Label htmlFor="recharge-amount" className="text-neutral-gray-dark">
                                 {t.customAmount.replace('{currency}', siteConfig.currency)}
                             </Label>
@@ -312,34 +288,39 @@ export function RechargeDialog({ prices, open, initialUnits, onOpenChange, dict,
                                 onChange={e => setUnits(e.target.value)}
                                 placeholder={t.customPlaceholder.replace('{max}', String(MAX_UNITS))}
                             />
-                            {errorMsg && <p className="text-sm text-red-500">{errorMsg}</p>}
+                            {errorMsg && <p role="alert" className="text-sm text-red-700">{errorMsg}</p>}
                         </div>
 
-                        <div className="text-sm text-neutral-gray-dark">
+                        <button type="button" onClick={handleCreateOrder} disabled={loading} className="gp-btn gp-btn-main">
+                            {loading ? <><Loader2 className="h-4 w-4 animate-spin" />{t.creating}</> : isRedirectChannel ? t.rechargeCreateRedirect : t.rechargeCreate}
+                        </button>
+                        <p className="gp-note">{isRedirectChannel ? t.rechargeHintRedirect : t.rechargeHint}</p>
+
+                        <div className="mt-4 text-sm text-neutral-gray-dark">
                             {prices.examples.map(line => <p key={line}>{line}</p>)}
-                            <details className="mt-2">
-                                <summary className="cursor-pointer text-king-forest">{prices.title}</summary>
-                                <div className="mt-2"><ServicePriceList prices={prices} compact /></div>
+                            <details className="mt-1">
+                                <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-king-forest">{prices.title}</summary>
+                                <ServicePriceList prices={prices} compact />
                             </details>
                         </div>
 
-                        <Button
-                            onClick={handleCreateOrder}
-                            disabled={loading}
-                            className="w-full bg-king-forest hover:bg-king-forest/90"
-                        >
-                            {loading ? (
-                                <>
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    {t.creating}
-                                </>
-                            ) : isRedirectChannel ? (
-                                t.rechargeCreateRedirect
-                            ) : (
-                                t.rechargeCreate
-                            )}
-                        </Button>
-                    </div>
+                        {!isRedirectChannel && t.rechargeProTip && (
+                            <div className="gp-small">
+                                <p>{proText(t.rechargeProTip.replace('{aiUse}', dict.pricingPage.pro.perk1))}</p>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        handleClose();
+                                        document.getElementById('subscription')?.scrollIntoView({ behavior: 'smooth' });
+                                        window.dispatchEvent(new CustomEvent('awd:open-pro-checkout'));
+                                    }}
+                                    className="min-h-11 font-semibold text-king-forest underline underline-offset-4 hover:text-king-forest/80"
+                                >
+                                    {t.rechargeProTipCta}
+                                </button>
+                            </div>
+                        )}
+                    </>
                 )}
 
                 {status === 'redirecting' && (

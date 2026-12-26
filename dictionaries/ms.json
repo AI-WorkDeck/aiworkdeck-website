@@ -210,7 +210,7 @@
         "line": "Perisian ini percuma. Bayar AI yang anda guna.",
         "primary": "Terokai faedah Pro",
         "secondary": "Mulakan secara percuma",
-        "introOffer": "Personal Pro · 30 hari setiap kali, {intro} untuk {months} kali pertama, kemudian {standard}."
+        "introOffer": "Personal Pro · {intro} untuk 30 hari ({months} kali pertama), kemudian {standard} setiap 30 hari."
       },
       "internal": {
         "badge": "Disyorkan",
@@ -1459,7 +1459,7 @@
       "details": "Lihat pelan dan faedah",
       "bqtSource": "disediakan oleh keahlian Baoqingtian",
       "bqtRenewHint": "Faedah Pro disertakan dengan keahlian Baoqingtian. Perbaharui dalam aplikasi Baoqingtian.",
-      "introEligible": "Tawaran pengenalan tersedia ({remaining} daripada {total} bulan berbaki)"
+      "introEligible": "Harga {total} kali pertama masih boleh digunakan {remaining} kali."
     },
     "rechargeOrderDesc": "Tambahan baki dompet",
     "quotaSyncFailed": "Penyegerakan kuota tidak lengkap. Sila muat semula sebentar lagi.",
@@ -1514,7 +1514,7 @@
       "priorityHint": "Penggunaan DeepSeek dibayar dahulu dengan mata Baoqingtian anda; apabila mata habis, baki akaun digunakan secara automatik. Model dan perkhidmatan lain menggunakan baki akaun.",
       "fetchedAt": "Dikemas kini {time}"
     },
-    "rechargeProTip": "Personal Pro: {aiUse}. 30 hari setiap kali, {intro} untuk {months} kali pertama, kemudian {standard}.",
+    "rechargeProTip": "Personal Pro: {aiUse}. {intro} untuk 30 hari ({months} kali pertama), kemudian {standard} setiap 30 hari.",
     "rechargeProTipCta": "Lihat Personal Pro",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -2278,43 +2278,23 @@
     },
     "openSource": {
       "title": "Tambah nilai",
-      "price": "dari {amount}",
       "desc": "Tidak luput. Anda bayar apa yang diguna.",
       "perk1": "{amount} cukup untuk menyemak kira-kira {count} kontrak sekitar 10 halaman",
-      "perk2": "{amount} cukup untuk kira-kira {count} carian undang-undang atau kes",
-      "perk3": "Papan keratan dan ruang fail tanpa had, percuma",
-      "perk4": "Storan kegantungan sementara 200MB, dikosongkan selepas diterima",
-      "agplTitle": "Sempadan AGPL (tidak menyeluruh)",
-      "agplCanLabel": "Anda boleh: ",
-      "agplCan": "penyelidikan, penggunaan peribadi, dan hos sendiri/edaran semula di bawah kewajipan AGPL-3.0 (termasuk pendedahan kod sumber yang sepadan).",
-      "agplNeedLabel": "Kes tipikal yang memerlukan lesen komersial: ",
-      "agplNeed": "menawarkan WorkDeck atau terbitannya sebagai produk sumber tertutup/SaaS; menyediakan perkhidmatan rangkaian tanpa memenuhi pendedahan interaksi rangkaian AGPL; menghantar pemalam/penyesuaian proses sama milik eksklusif untuk penghantaran komersial tertutup; memerlukan tanda dagang, tanda pensijilan, atau sokongan rasmi Certified.",
-      "agplFootnote": "Senarai tidak menyeluruh; butiran dalam legal/ repo (termasuk COMMERCIAL-LICENSE). Soalan: hi@aiworkdeck.com.",
-      "agplLegalLink": "Lihat COMMERCIAL-LICENSE",
-      "ctaSecondary": "Tambah nilai"
+      "perk2": "{amount} cukup untuk kira-kira {count} carian undang-undang atau kes"
     },
     "pro": {
-      "badge": "Disyorkan",
       "title": "Personal Pro",
       "price": "{monthly} / 30 hari",
-      "trial": "Satu pembelian meliputi 30 hari. Tiada pembaharuan automatik.",
+      "trial": "Tiada pembaharuan automatik.",
       "perk1": "Penggunaan AI bernilai {monthly}, paling banyak {weekly} seminggu",
-      "perk3": "Storan awan berterusan 3GB dengan katalog projek perkongsian",
-      "perk4": "Lihat penggunaan, elaun berbaki dan masa tetapan semula",
       "excludes": "Tidak termasuk: pelan firma berbilang tempat duduk, on-prem, lesen komersial sumber tertutup, pelaksanaan Certified; Skills pasaran berbayar dicaj setiap senarai.",
-      "ctaPrimary": "Mulakan secara percuma",
-      "ctaSecondary": "Dapatkan Personal Pro",
+      "ctaSecondary": "Dapatkan Pro",
       "footnote": "AI yang tidak diguna tidak dibawa ke hadapan. Apabila habis, AI berhenti melainkan anda memilih untuk guna baki.",
       "checkout": {
-        "choosePlan": "Pilih pelan Pro",
         "pay": "Bayar",
-        "monthly": "Bulanan",
-        "perMonth": "/ bulan",
-        "continue": "Bayar dengan WeChat",
         "creating": "Mencipta pesanan…",
         "scan": "WeChat Pay · Personal Pro",
-        "qrHint": "Akses bermula serta-merta selepas pembayaran. Pembelian sekali sahaja — tiada pembaruan automatik.",
-        "amountLabel": "Jumlah",
+        "qrHint": "Akses bermula serta-merta selepas pembayaran.",
         "timeout": "Pembayaran belum disahkan. Jika anda sudah membayar, jangan bayar sekali lagi: jumlahnya dikreditkan secara automatik selepas disahkan. Jika belum, anda masih boleh mengimbas kod di atas.",
         "expired": "Kod ini telah tamat tempoh. Jika anda sudah membayar, jangan bayar sekali lagi: bayaran direkodkan secara automatik selepas disahkan. Jika belum, dapatkan kod baharu.",
         "expiredTitle": "Bayaran belum disahkan",
@@ -2323,22 +2303,19 @@
         "retry": "Cuba lagi",
         "close": "Bukan sekarang",
         "back": "Kembali",
-        "terms": "Pembelian sekali sahaja, tiada pembaruan automatik. Bayaran balik dan invois mengikut perjanjian.",
+        "terms": "Bayaran balik dan invois mengikut perjanjian.",
         "comingSoon": "Pembelian Pro tidak tersedia buat masa ini",
         "successTitle": "Selamat datang ke Personal Pro",
-        "successBody": "Pembayaran berjaya. Personal Pro aktif sehingga {date}. AI awan kekal tersedia. Pembelian sekali sahaja — tiada pembaruan automatik.",
-        "successBodyPending": "Pembayaran berjaya. Personal Pro aktif; lihat akaun anda untuk tarikh tamat. AI awan kekal tersedia. Pembelian sekali sahaja — tiada pembaruan automatik.",
+        "successBody": "Pembayaran berjaya. Personal Pro aktif sehingga {date}. AI awan kekal tersedia. Tiada pembaharuan automatik.",
+        "successBodyPending": "Pembayaran berjaya. Personal Pro aktif; lihat akaun anda untuk tarikh tamat. AI awan kekal tersedia. Tiada pembaharuan automatik.",
         "successAccount": "Lihat pelan Pro",
         "successDownload": "Kembali ke projek / Muat turun",
         "successPending": "Sedang mengesahkan pembayaran…",
         "successUnknown": "Tiada hasil pembayaran lagi. Jika anda telah dikenakan caj, semak halaman akaun anda sebentar lagi.",
-        "bqtRenewHint": "Faedah Pro disertakan dengan keahlian Baoqingtian. Perbaharui dalam aplikasi Baoqingtian.",
-        "introSummary": "30 hari setiap kali, {intro} untuk {months} kali pertama, kemudian {standard}.",
-        "valueSummary": "Penggunaan AI bernilai {monthly}, paling banyak {weekly} seminggu · Storan awan berterusan 3GB dengan katalog projek perkongsian"
+        "bqtRenewHint": "Faedah Pro disertakan dengan keahlian Baoqingtian. Perbaharui dalam aplikasi Baoqingtian."
       },
-      "introNote": "30 hari setiap kali, {intro} untuk {months} kali pertama, kemudian {standard}.",
-      "ctaIntro": "Langgan Pro {price}",
-      "iphone": "Kecuali di iPhone: App Store memperbaharuinya secara automatik dan anda boleh batalkan bila-bila masa."
+      "introNote": "{intro} untuk 30 hari ({months} kali pertama), kemudian {standard} setiap 30 hari.",
+      "iphone": "Jika dibeli di iPhone, ia diperbaharui secara automatik."
     },
     "team": {
       "title": "Pelaksanaan berdedikasi",
@@ -2398,8 +2375,7 @@
         "a": "200MB ialah penggunaan sementara, bukan trafik bulanan. Ia dibebaskan selepas diterima; item yang tidak dikutip tamat tempoh selepas 30 hari. Pro turut termasuk 3GB penyimpanan berterusan. Fail di desktop anda memerlukan desktop tersebut berada dalam talian. Selepas tamat tempoh, fail awan sedia ada kekal boleh dimuat turun atau dipadam, tetapi muat naik baharu disekat."
       },
       "intro": {
-        "q": "Bagaimanakah tawaran {intro}/bln untuk {months} bulan berfungsi? Adakah ia diperbaharui secara automatik?",
-        "a": "{months} pembelian bulanan pertama akaun anda (30 hari setiap satu) ialah {intro}/bln; bermula pembelian ke-4 kadar {standard}/bln terpakai. Tiada pembaharuan automatik."
+        "q": "Berapakah harga Pro? Adakah ia diperbaharui secara automatik?"
       }
     },
     "deploymentBanner": {
@@ -2408,7 +2384,6 @@
       "body": "Anggarkan pelayan, kakitangan dan bajet tahun pertama mengikut saiz pasukan, mod model dan perkhidmatan pilihan.",
       "cta": "Buka perancang pelancaran"
     },
-    "heroSubtitleIntro": "Wang yang ditambah tidak luput. Personal Pro ialah 30 hari setiap kali: {intro} untuk {months} kali pertama, kemudian {standard}.",
     "use": {
       "title": "Berapa kos setiap satu",
       "law": "Carian undang-undang atau kes",
@@ -2421,6 +2396,18 @@
       "fromPrice": "dari {price}",
       "ai": "Sembang AI dikira mengikut penggunaan sebenar, dan aplikasi menunjukkan kosnya selepas setiap jawapan.",
       "rounded": "Jumlah dibundarkan kepada sen."
+    },
+    "panes": {
+      "orMore": "atau lebih",
+      "never": "Tidak luput.",
+      "questions": "Kira-kira {count} soalan",
+      "law": "*atau* {count} carian undang-undang",
+      "contracts": "*atau* semakan {count} kontrak 10 halaman",
+      "days": "30 hari",
+      "after": "{months} kali pertama, kemudian {standard} setiap 30 hari.",
+      "aiUse": "Penggunaan AI bernilai {monthly}",
+      "weekly": "guna paling banyak {weekly} seminggu",
+      "storage": "{size} storan awan"
     }
   },
   "notFoundPage": {
@@ -2558,7 +2545,7 @@
         "videoLoading": "Memuatkan video…",
         "videoError": "Video tidak dapat dimainkan sekarang — sambungan mungkin perlahan atau pautan telah tamat tempoh.",
         "videoRetry": "Cuba lagi",
-        "introOffer": "Personal Pro · 30 hari setiap kali, {intro} untuk {months} kali pertama, kemudian {standard}. →"
+        "introOffer": "Personal Pro · {intro} untuk 30 hari ({months} kali pertama), kemudian {standard} setiap 30 hari. →"
       },
       "facts": {
         "license": "lesen sumber terbuka",

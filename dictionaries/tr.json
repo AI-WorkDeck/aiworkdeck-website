@@ -210,7 +210,7 @@
         "line": "Yazılım ücretsiz. Kullandığınız AI kadar ödeyin.",
         "primary": "Pro avantajlarını keşfedin",
         "secondary": "Ücretsiz başlayın",
-        "introOffer": "Personal Pro · Her seferinde 30 gün, ilk {months} seferde {intro}, sonra {standard}."
+        "introOffer": "Personal Pro · 30 gün {intro} (ilk {months} sefer), sonra 30 günlüğü {standard}."
       },
       "internal": {
         "badge": "Önerilen",
@@ -1459,7 +1459,7 @@
       "details": "Planı ve avantajları görüntüle",
       "bqtSource": "Baoqingtian üyeliğinizle sağlanır",
       "bqtRenewHint": "Pro avantajları Baoqingtian üyeliğine dahildir. Üyeliği Baoqingtian uygulamasında yenileyin.",
-      "introEligible": "Başlangıç fiyatı geçerli ({remaining}/{total} ay kaldı)"
+      "introEligible": "İlk {total} seferin fiyatı için kalan hak: {remaining}."
     },
     "rechargeOrderDesc": "Cüzdan bakiyesi yükleme",
     "quotaSyncFailed": "Kota senkronizasyonu tamamlanmadı. Lütfen kısa süre içinde yenileyin.",
@@ -1514,7 +1514,7 @@
       "priorityHint": "DeepSeek kullanımı önce Baoqingtian puanlarınızdan ödenir; puanlar bitince otomatik olarak hesap bakiyeniz kullanılır. Diğer modeller ve hizmetler hesap bakiyenizi kullanır.",
       "fetchedAt": "{time} güncellendi"
     },
-    "rechargeProTip": "Personal Pro: {aiUse}. Her seferinde 30 gün, ilk {months} seferde {intro}, sonra {standard}.",
+    "rechargeProTip": "Personal Pro: {aiUse}. 30 gün {intro} (ilk {months} sefer), sonra 30 günlüğü {standard}.",
     "rechargeProTipCta": "Personal Pro'yu görün",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -2278,43 +2278,23 @@
     },
     "openSource": {
       "title": "Yükleme",
-      "price": "{amount} ve üzeri",
       "desc": "Sona ermez. Kullandığınız kadar ödersiniz.",
       "perk1": "{amount} ile yaklaşık 10 sayfalık {count} kadar sözleşme incelenir",
-      "perk2": "{amount} ile yaklaşık {count} mevzuat veya dava araması",
-      "perk3": "Pano ve dosya alanı sınırsız, ücretsiz",
-      "perk4": "200MB geçici aktarım depolaması, alımdan sonra serbest bırakılır",
-      "agplTitle": "AGPL sınırları (kapsamlı değil)",
-      "agplCanLabel": "Yapabilirsiniz: ",
-      "agplCan": "araştırma, kişisel kullanım ve AGPL-3.0 yükümlülükleri altında kendi sunucunuzda barındırma/yeniden dağıtma (ilgili kaynak kodunun açıklanması dahil).",
-      "agplNeedLabel": "Ticari lisans gerektiren tipik durumlar: ",
-      "agplNeed": "WorkDeck veya türevlerini kapalı kaynaklı ürün/SaaS olarak sunmak; AGPL ağ etkileşimi açıklama gerekliliklerini karşılamadan ağ hizmetleri sağlamak; kapalı ticari teslimat için tescilli aynı süreç eklentileri/özelleştirmeleri göndermek; ticari markalar, sertifika markaları veya resmi Certified onayı gerektirmek.",
-      "agplFootnote": "Liste kapsamlı değildir; ayrıntılar repodaki legal/ klasöründedir (COMMERCIAL-LICENSE dahil). Sorular: hi@aiworkdeck.com.",
-      "agplLegalLink": "COMMERCIAL-LICENSE belgesini görüntüle",
-      "ctaSecondary": "Yükleme"
+      "perk2": "{amount} ile yaklaşık {count} mevzuat veya dava araması"
     },
     "pro": {
-      "badge": "Önerilen",
       "title": "Personal Pro",
       "price": "{monthly} / 30 gün",
-      "trial": "Tek satın alma 30 gün geçerlidir. Otomatik yenileme yoktur.",
+      "trial": "Otomatik yenileme yok.",
       "perk1": "{monthly} değerinde AI kullanımı, haftada en çok {weekly}",
-      "perk3": "Paylaşımlı proje kataloğu ile 3 GB kalıcı bulut depolama",
-      "perk4": "Kullanımı, kalan hakkı ve sıfırlama zamanlarını görün",
       "excludes": "Dahil değildir: çok kullanıcılı firma planları, on-prem, kapalı kaynaklı ticari lisanslar, Certified dağıtımları; ücretli market Skills'leri her kayıt için faturalandırılır.",
-      "ctaPrimary": "Ücretsiz başlayın",
-      "ctaSecondary": "Personal Pro'yu edinin",
+      "ctaSecondary": "Pro'yu alın",
       "footnote": "Kullanılmayan AI sonraki döneme aktarılmaz. Bittiğinde, bakiyenizi kullanmayı seçmezseniz AI durur.",
       "checkout": {
-        "choosePlan": "Bir Pro planı seçin",
         "pay": "Öde:",
-        "monthly": "Aylık",
-        "perMonth": "/ ay",
-        "continue": "WeChat ile ödeyin",
         "creating": "Sipariş oluşturuluyor…",
         "scan": "WeChat Pay · Personal Pro",
-        "qrHint": "Erişim, ödemeden hemen sonra başlar. Tek seferlik satın alma — otomatik yenileme yok.",
-        "amountLabel": "Tutar",
+        "qrHint": "Erişim, ödemeden hemen sonra başlar.",
         "timeout": "Ödeme henüz onaylanmadı. Zaten ödeme yaptıysanız tekrar ödemeyin: Onaylandığında tutar otomatik olarak yansıtılır. Ödemediyseniz yukarıdaki kodu hâlâ tarayabilirsiniz.",
         "expired": "Bu kodun süresi doldu. Zaten ödeme yaptıysanız tekrar ödemeyin: Ödeme onaylandığında otomatik olarak işlenir. Ödemediyseniz lütfen yeni bir kod alın.",
         "expiredTitle": "Ödeme henüz onaylanmadı",
@@ -2323,22 +2303,19 @@
         "retry": "Tekrar dene",
         "close": "Şimdi değil",
         "back": "Geri",
-        "terms": "Tek seferlik satın alma, otomatik yenileme yok. İadeler ve faturalar sözleşmeye göre yapılır.",
+        "terms": "İadeler ve faturalar sözleşmeye göre yapılır.",
         "comingSoon": "Pro satın alma şu anda kullanılamıyor",
         "successTitle": "Personal Pro'ya hoş geldiniz",
-        "successBody": "Ödeme başarılı. Personal Pro {date} tarihine kadar etkin. Cloud AI kullanılmaya devam edilebilir. Tek seferlik satın alma — otomatik yenileme yok.",
-        "successBodyPending": "Ödeme başarılı. Personal Pro etkin; bitiş tarihi için hesabınıza bakın. Cloud AI kullanılmaya devam edilebilir. Tek seferlik satın alma — otomatik yenileme yok.",
+        "successBody": "Ödeme başarılı. Personal Pro {date} tarihine kadar etkin. Cloud AI kullanılmaya devam edilebilir. Otomatik yenileme yok.",
+        "successBodyPending": "Ödeme başarılı. Personal Pro etkin; bitiş tarihi için hesabınıza bakın. Cloud AI kullanılmaya devam edilebilir. Otomatik yenileme yok.",
         "successAccount": "Pro planını görüntüle",
         "successDownload": "Projelere dön / İndir",
         "successPending": "Ödeme onaylanıyor…",
         "successUnknown": "Henüz ödeme sonucu yok. Ücret tahsil edildiyse kısa süre içinde hesap sayfanızı kontrol edin.",
-        "bqtRenewHint": "Pro avantajları Baoqingtian üyeliğine dahildir. Üyeliği Baoqingtian uygulamasında yenileyin.",
-        "introSummary": "Her seferinde 30 gün, ilk {months} seferde {intro}, sonra {standard}.",
-        "valueSummary": "{monthly} değerinde AI kullanımı, haftada en çok {weekly} · Paylaşımlı proje kataloğu ile 3 GB kalıcı bulut depolama"
+        "bqtRenewHint": "Pro avantajları Baoqingtian üyeliğine dahildir. Üyeliği Baoqingtian uygulamasında yenileyin."
       },
-      "introNote": "Her seferinde 30 gün, ilk {months} seferde {intro}, sonra {standard}.",
-      "ctaIntro": "{price} ile Pro Başlat",
-      "iphone": "iPhone hariç: orada App Store otomatik yeniler, istediğiniz zaman iptal edebilirsiniz."
+      "introNote": "30 gün {intro} (ilk {months} sefer), sonra 30 günlüğü {standard}.",
+      "iphone": "iPhone'da alınırsa otomatik yenilenir."
     },
     "team": {
       "title": "Ayrılmış dağıtım",
@@ -2398,8 +2375,7 @@
         "a": "200MB geçici bir yer işgalidir, aylık trafik değildir. Teslimden sonra serbest bırakılır; teslim edilmeyen öğeler 30 gün sonra sona erer. Pro ayrı olarak 3GB kalıcı depolama içerir. Masaüstünüzdeki dosyalar, o masaüstünün çevrimiçi olmasını gerektirir. Süre sona erdikten sonra mevcut bulut dosyaları indirilebilir veya silinebilir, ancak yeni yüklemeler engellenir."
       },
       "intro": {
-        "q": "İlk {months} ay {intro}/ay kampanyası nasıl işler? Otomatik yenilenir mi?",
-        "a": "Hesabınızın ilk {months} aylık satın alımı (her biri 30 gün) {intro}/ay fiyatlıdır; 4. aydan itibaren {standard}/ay uygulanır. Tüm ödemeler tek seferliktir, otomatik yenilenmez."
+        "q": "Pro ne kadar? Otomatik yenilenir mi?"
       }
     },
     "deploymentBanner": {
@@ -2408,7 +2384,6 @@
       "body": "Sunucuları, personeli ve ilk yıl bütçesini ekip büyüklüğüne, model moduna ve isteğe bağlı hizmetlere göre tahmin edin.",
       "cta": "Dağıtım planlayıcısını aç"
     },
-    "heroSubtitleIntro": "Yüklediğiniz para sona ermez. Personal Pro her seferinde 30 gündür: ilk {months} seferde {intro}, sonra {standard}.",
     "use": {
       "title": "Ne kadar tutar",
       "law": "Mevzuat veya dava araması",
@@ -2421,6 +2396,18 @@
       "fromPrice": "{price} ve üzeri",
       "ai": "AI sohbeti gerçek kullanıma göre ücretlendirilir ve uygulama her yanıttan sonra maliyeti gösterir.",
       "rounded": "Tutarlar en yakın sente yuvarlanmıştır."
+    },
+    "panes": {
+      "orMore": "ve üzeri",
+      "never": "Sona ermez.",
+      "questions": "Yaklaşık {count} soru",
+      "law": "*veya* {count} mevzuat araması",
+      "contracts": "*veya* 10 sayfalık {count} sözleşme incelemesi",
+      "days": "30 gün",
+      "after": "İlk {months} seferde, sonra 30 günlüğü {standard}.",
+      "aiUse": "{monthly} değerinde AI kullanımı",
+      "weekly": "haftada en çok {weekly} kullanım",
+      "storage": "{size} bulut alanı"
     }
   },
   "notFoundPage": {
@@ -2558,7 +2545,7 @@
         "videoLoading": "Video yükleniyor…",
         "videoError": "Video şu anda oynatılamıyor; bağlantı yavaş olabilir ya da bağlantının süresi dolmuş olabilir.",
         "videoRetry": "Tekrar dene",
-        "introOffer": "Personal Pro · Her seferinde 30 gün, ilk {months} seferde {intro}, sonra {standard}. →"
+        "introOffer": "Personal Pro · 30 gün {intro} (ilk {months} sefer), sonra 30 günlüğü {standard}. →"
       },
       "facts": {
         "license": "açık kaynak lisansı",

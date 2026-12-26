@@ -103,7 +103,7 @@ console.log('\n[2] 按钮模式');
   assert.ok(open.includes("setStep('offer')") && !open.includes('createOrder'), '打开窗口（含 ?checkout=pro 自动打开）不建单');
   assert.match(src, /intro_quota_exhausted'\) \{[^}]*setStep\('offer'\);\s*return;/, '体验价用完：先显示新价格，不直接按新价格下单');
   assert.doesNotMatch(src, /setErrorMsg\(result\.data\.error\)/, '新价格的理由取字典文案，不用服务端只有中英文的那句');
-  const card = fs.readFileSync(path.join(repo, 'components/pricing/ProCard.tsx'), 'utf8');
+  const card = fs.readFileSync(path.join(repo, 'components/pricing/PricePanes.tsx'), 'utf8');
   assert.match(card, /purchaseEnabled=\{isProPurchaseEnabled\(\)\}/);
   assert.doesNotMatch(card, /proYearly|\{yearly\}/, 'Pro 卡不渲染年付价');
   for (const lang of ['zh', 'en']) {
@@ -113,9 +113,9 @@ console.log('\n[2] 按钮模式');
     const txt = JSON.stringify(d.pricingPage);
     assert.doesNotMatch(txt, /1490|1,490|298|\{yearly\}/, `${lang} 定价页正文不得含年付价 / 省 ¥298`);
     // 前几次的价和之后的价永远写在一起（业主 2026-12-26）
-    for (const text of [d.pricingPage.heroSubtitleIntro, d.pricingPage.pro.introNote, d.pricingPage.pro.checkout.introSummary, d.common.pricing.teaser.introOffer, d.home.ide.hero.introOffer, d.accountPage.rechargeProTip])
+    for (const text of [d.pricingPage.pro.introNote, d.common.pricing.teaser.introOffer, d.home.ide.hero.introOffer, d.accountPage.rechargeProTip])
       assert.ok(text.includes('{intro}') && text.includes('{standard}'), text);
-    assert.strictEqual(d.pricingPage.pro.price, lang === 'zh' ? '{monthly} / 30 天' : '{monthly} / 30 days');
+    assert.ok(d.pricingPage.panes.after.includes('{months}') && d.pricingPage.panes.after.includes('{standard}'), '大字价格下面就是之后的价格');
     assert.strictEqual(d.pricingPage.team.title, lang === 'zh' ? '独立部署' : 'Dedicated deployment');
     assert.ok(d.pricingPage.pro.perk1.includes('{monthly}') && d.pricingPage.pro.perk1.includes('{weekly}'));
     assert.ok(!('yearly' in d.pricingPage.pro.checkout), `${lang} 结账字典不再有年付项`);

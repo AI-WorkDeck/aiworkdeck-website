@@ -210,7 +210,7 @@
         "line": "Perangkat lunaknya gratis. Bayar AI yang Anda pakai.",
         "primary": "Jelajahi manfaat Pro",
         "secondary": "Mulai gratis",
-        "introOffer": "Personal Pro · 30 hari setiap kali, {intro} untuk {months} kali pertama, lalu {standard}."
+        "introOffer": "Personal Pro · {intro} untuk 30 hari ({months} kali pertama), lalu {standard} per 30 hari."
       },
       "internal": {
         "badge": "Direkomendasikan",
@@ -1459,7 +1459,7 @@
       "details": "Lihat paket dan manfaat",
       "bqtSource": "disediakan oleh keanggotaan Baoqingtian",
       "bqtRenewHint": "Manfaat Pro disertakan dalam keanggotaan Baoqingtian. Perpanjang di aplikasi Baoqingtian.",
-      "introEligible": "Harga promo tersedia ({remaining} dari {total} bulan tersisa)"
+      "introEligible": "Harga {total} kali pertama masih berlaku {remaining} kali."
     },
     "rechargeOrderDesc": "Isi ulang dompet",
     "quotaSyncFailed": "Sinkronisasi kuota belum selesai. Silakan muat ulang sebentar lagi.",
@@ -1514,7 +1514,7 @@
       "priorityHint": "Penggunaan DeepSeek dibayar lebih dulu dengan poin Baoqingtian Anda; jika poin habis, saldo akun otomatis digunakan. Model dan layanan lain menggunakan saldo akun.",
       "fetchedAt": "Diperbarui {time}"
     },
-    "rechargeProTip": "Personal Pro: {aiUse}. 30 hari setiap kali, {intro} untuk {months} kali pertama, lalu {standard}.",
+    "rechargeProTip": "Personal Pro: {aiUse}. {intro} untuk 30 hari ({months} kali pertama), lalu {standard} per 30 hari.",
     "rechargeProTipCta": "Lihat Personal Pro",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -2278,43 +2278,23 @@
     },
     "openSource": {
       "title": "Isi saldo",
-      "price": "mulai {amount}",
       "desc": "Tidak kedaluwarsa. Anda membayar yang dipakai.",
       "perk1": "{amount} cukup untuk meninjau sekitar {count} kontrak kira-kira 10 halaman",
-      "perk2": "{amount} cukup untuk sekitar {count} pencarian hukum atau perkara",
-      "perk3": "Papan klip dan area berkas tanpa batas, gratis",
-      "perk4": "Penyimpanan relai sementara 200MB, dibersihkan setelah diterima",
-      "agplTitle": "Batasan AGPL (tidak lengkap)",
-      "agplCanLabel": "Anda boleh: ",
-      "agplCan": "penelitian, penggunaan pribadi, dan self-host/distribusi ulang dengan kewajiban AGPL-3.0 (termasuk pengungkapan kode sumber yang sesuai).",
-      "agplNeedLabel": "Kasus tipikal yang memerlukan lisensi komersial: ",
-      "agplNeed": "menawarkan WorkDeck atau turunannya sebagai produk/SaaS closed-source; menyediakan layanan jaringan tanpa memenuhi pengungkapan interaksi jaringan AGPL; merilis plugin/kustomisasi proprietary dalam proses yang sama untuk pengiriman komersial closed-source; membutuhkan merek dagang, tanda sertifikasi, atau dukungan resmi Certified.",
-      "agplFootnote": "Daftar ini tidak lengkap; detail ada di repo legal/ (termasuk COMMERCIAL-LICENSE). Pertanyaan: hi@aiworkdeck.com.",
-      "agplLegalLink": "Lihat COMMERCIAL-LICENSE",
-      "ctaSecondary": "Isi saldo"
+      "perk2": "{amount} cukup untuk sekitar {count} pencarian hukum atau perkara"
     },
     "pro": {
-      "badge": "Direkomendasikan",
       "title": "Personal Pro",
       "price": "{monthly} / 30 hari",
-      "trial": "Satu pembelian mencakup 30 hari. Tidak ada perpanjangan otomatis.",
+      "trial": "Tanpa perpanjangan otomatis.",
       "perk1": "Pemakaian AI senilai {monthly}, paling banyak {weekly} per minggu",
-      "perk3": "Penyimpanan awan persisten 3GB dengan katalog proyek bersama",
-      "perk4": "Lihat penggunaan, sisa jatah, dan waktu reset",
       "excludes": "Tidak termasuk: paket firma multi-pengguna, on-prem, lisensi komersial closed-source, deployment Certified; Skills marketplace berbayar ditagih per listing.",
-      "ctaPrimary": "Mulai gratis",
-      "ctaSecondary": "Dapatkan Personal Pro",
+      "ctaSecondary": "Dapatkan Pro",
       "footnote": "AI yang tidak terpakai tidak dibawa ke periode berikutnya. Jika habis, AI berhenti kecuali Anda memilih memakai saldo.",
       "checkout": {
-        "choosePlan": "Pilih paket Pro",
         "pay": "Bayar",
-        "monthly": "Bulanan",
-        "perMonth": "/ bulan",
-        "continue": "Bayar dengan WeChat",
         "creating": "Membuat pesanan…",
         "scan": "WeChat Pay · Personal Pro",
-        "qrHint": "Akses dimulai tepat setelah pembayaran. Pembelian sekali bayar — tanpa perpanjangan otomatis.",
-        "amountLabel": "Jumlah",
+        "qrHint": "Akses dimulai tepat setelah pembayaran.",
         "timeout": "Pembayaran belum terkonfirmasi. Jika Anda sudah membayar, jangan membayar lagi: dana masuk otomatis setelah terkonfirmasi. Jika belum, Anda masih dapat memindai kode di atas.",
         "expired": "Kode ini sudah kedaluwarsa. Jika Anda sudah membayar, jangan membayar lagi: pembayaran tercatat otomatis setelah terkonfirmasi. Jika belum, minta kode baru.",
         "expiredTitle": "Pembayaran belum dikonfirmasi",
@@ -2323,22 +2303,19 @@
         "retry": "Coba lagi",
         "close": "Jangan sekarang",
         "back": "Kembali",
-        "terms": "Pembelian sekali bayar, tanpa perpanjangan otomatis. Pengembalian dana dan faktur mengikuti perjanjian.",
+        "terms": "Pengembalian dana dan faktur mengikuti perjanjian.",
         "comingSoon": "Pembelian Pro tidak tersedia saat ini",
         "successTitle": "Selamat datang di Personal Pro",
-        "successBody": "Pembayaran berhasil. Personal Pro aktif hingga {date}. Cloud AI tetap tersedia. Pembelian sekali bayar — tanpa perpanjangan otomatis.",
-        "successBodyPending": "Pembayaran berhasil. Personal Pro aktif; lihat akun Anda untuk tanggal berakhir. Cloud AI tetap tersedia. Pembelian sekali bayar — tanpa perpanjangan otomatis.",
+        "successBody": "Pembayaran berhasil. Personal Pro aktif hingga {date}. Cloud AI tetap tersedia. Tanpa perpanjangan otomatis.",
+        "successBodyPending": "Pembayaran berhasil. Personal Pro aktif; lihat akun Anda untuk tanggal berakhir. Cloud AI tetap tersedia. Tanpa perpanjangan otomatis.",
         "successAccount": "Lihat paket Pro",
         "successDownload": "Kembali ke proyek / Unduh",
         "successPending": "Mengonfirmasi pembayaran…",
         "successUnknown": "Belum ada hasil pembayaran. Jika Anda telah ditagih, periksa halaman akun Anda sebentar lagi.",
-        "bqtRenewHint": "Manfaat Pro disertakan dalam keanggotaan Baoqingtian. Perpanjang di aplikasi Baoqingtian.",
-        "introSummary": "30 hari setiap kali, {intro} untuk {months} kali pertama, lalu {standard}.",
-        "valueSummary": "Pemakaian AI senilai {monthly}, paling banyak {weekly} per minggu · Penyimpanan awan persisten 3GB dengan katalog proyek bersama"
+        "bqtRenewHint": "Manfaat Pro disertakan dalam keanggotaan Baoqingtian. Perpanjang di aplikasi Baoqingtian."
       },
-      "introNote": "30 hari setiap kali, {intro} untuk {months} kali pertama, lalu {standard}.",
-      "ctaIntro": "Aktifkan Pro {price}",
-      "iphone": "Kecuali di iPhone: App Store memperpanjang otomatis dan Anda dapat membatalkan kapan saja."
+      "introNote": "{intro} untuk 30 hari ({months} kali pertama), lalu {standard} per 30 hari.",
+      "iphone": "Jika dibeli di iPhone, diperpanjang otomatis."
     },
     "team": {
       "title": "Deployment khusus",
@@ -2398,8 +2375,7 @@
         "a": "200MB adalah penggunaan sementara, bukan trafik bulanan. Ruang dibebaskan setelah diterima; berkas yang tidak diambil kedaluwarsa setelah 30 hari. Pro juga mencakup 3GB penyimpanan permanen secara terpisah. Berkas di desktop Anda mengharuskan desktop tersebut daring. Setelah kedaluwarsa, berkas awan yang sudah ada tetap dapat diunduh atau dihapus, tetapi unggahan baru diblokir."
       },
       "intro": {
-        "q": "Bagaimana cara kerja promo {intro}/bln untuk {months} bulan? Apakah otomatis diperpanjang?",
-        "a": "{months} pembelian bulanan pertama (masing-masing 30 hari) mendapat harga {intro}/bln, lalu mulai bulan ke-4 berlaku {standard}/bln. Pembayaran satu kali tanpa perpanjangan otomatis."
+        "q": "Berapa harga Pro? Apakah diperpanjang otomatis?"
       }
     },
     "deploymentBanner": {
@@ -2408,7 +2384,6 @@
       "body": "Perkirakan server, personel, dan anggaran tahun pertama berdasarkan ukuran tim, mode model, dan layanan opsional.",
       "cta": "Buka perencana penerapan"
     },
-    "heroSubtitleIntro": "Saldo yang diisi tidak kedaluwarsa. Personal Pro berlaku 30 hari setiap kali: {intro} untuk {months} kali pertama, lalu {standard}.",
     "use": {
       "title": "Berapa biaya tiap layanan",
       "law": "Pencarian hukum atau perkara",
@@ -2421,6 +2396,18 @@
       "fromPrice": "mulai {price}",
       "ai": "Obrolan AI dihitung menurut pemakaian nyata, dan aplikasi menampilkan biayanya setelah setiap jawaban.",
       "rounded": "Jumlah dibulatkan ke sen."
+    },
+    "panes": {
+      "orMore": "atau lebih",
+      "never": "Tidak kedaluwarsa.",
+      "questions": "Sekitar {count} pertanyaan",
+      "law": "*atau* {count} pencarian hukum",
+      "contracts": "*atau* tinjauan {count} kontrak 10 halaman",
+      "days": "30 hari",
+      "after": "{months} kali pertama, lalu {standard} per 30 hari.",
+      "aiUse": "Pemakaian AI senilai {monthly}",
+      "weekly": "pakai paling banyak {weekly} per minggu",
+      "storage": "{size} penyimpanan cloud"
     }
   },
   "notFoundPage": {
@@ -2558,7 +2545,7 @@
         "videoLoading": "Memuat video…",
         "videoError": "Video belum bisa diputar — koneksi mungkin lambat atau tautan sudah kedaluwarsa.",
         "videoRetry": "Coba lagi",
-        "introOffer": "Personal Pro · 30 hari setiap kali, {intro} untuk {months} kali pertama, lalu {standard}. →"
+        "introOffer": "Personal Pro · {intro} untuk 30 hari ({months} kali pertama), lalu {standard} per 30 hari. →"
       },
       "facts": {
         "license": "lisensi sumber terbuka",

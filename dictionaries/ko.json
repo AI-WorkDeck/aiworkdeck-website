@@ -210,7 +210,7 @@
         "line": "소프트웨어는 무료입니다. AI는 쓴 만큼만 내세요.",
         "primary": "Pro 혜택 살펴보기",
         "secondary": "무료로 시작하기",
-        "introOffer": "퍼스널 프로 · 한 번에 30일, 처음 {months}회는 {intro}, 이후 {standard}."
+        "introOffer": "퍼스널 프로 · 30일 {intro}(처음 {months}회), 이후 30일마다 {standard}."
       },
       "internal": {
         "badge": "추천",
@@ -1459,7 +1459,7 @@
       "details": "플랜 및 혜택 보기",
       "bqtSource": "Baoqingtian 멤버십 제공",
       "bqtRenewHint": "개인 Pro 혜택은 Baoqingtian 멤버십에 포함됩니다. Baoqingtian 앱에서 갱신하세요.",
-      "introEligible": "첫 3개월 특가 적용 가능 (남은 횟수 {remaining}/{total}개월)"
+      "introEligible": "처음 {total}회 가격을 {remaining}회 더 이용할 수 있습니다."
     },
     "rechargeOrderDesc": "지갑 충전",
     "quotaSyncFailed": "할당량 동기화가 완료되지 않았습니다. 잠시 후 새로고침해 주세요.",
@@ -1514,7 +1514,7 @@
       "priorityHint": "DeepSeek 모델 사용량은 바오칭톈 포인트에서 먼저 차감되며, 포인트가 부족하면 자동으로 계정 잔액을 사용합니다. 다른 모델과 서비스는 계정 잔액을 사용합니다.",
       "fetchedAt": "{time} 업데이트"
     },
-    "rechargeProTip": "Personal Pro: {aiUse}. 한 번에 30일, 처음 {months}회는 {intro}, 이후 {standard}.",
+    "rechargeProTip": "Personal Pro: {aiUse}. 30일 {intro}(처음 {months}회), 이후 30일마다 {standard}.",
     "rechargeProTipCta": "Personal Pro 보기",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -2278,43 +2278,23 @@
     },
     "openSource": {
       "title": "충전",
-      "price": "{amount}부터",
       "desc": "만료되지 않으며 쓴 만큼만 냅니다.",
       "perk1": "{amount}로 10쪽 안팎의 계약서 약 {count}건 검토",
-      "perk2": "{amount}로 법령·판례 약 {count}회 검색",
-      "perk3": "클립보드와 파일 보관함 무제한, 무료",
-      "perk4": "200MB 임시 중계 저장소, 수신 후 삭제",
-      "agplTitle": "AGPL 경계 (일부 예시)",
-      "agplCanLabel": "허용되는 사항: ",
-      "agplCan": "연구, 개인 사용, AGPL-3.0 의무(해당 소스 공개 포함)에 따른 자체 호스팅/재배포.",
-      "agplNeedLabel": "상용 라이선스가 필요한 일반적인 사례: ",
-      "agplNeed": "WorkDeck 또는 그 파생물을 클로즈드 소스 제품/SaaS로 제공; AGPL 네트워크 상호작용 공개 의무를 준수하지 않고 네트워크 서비스 제공; 클로즈드 상용 배포를 위한 독점 같은 프로세스 플러그인/커스터마이징 탑재; 상표, 인증 마크 또는 공식 Certified 인증이 필요한 경우.",
-      "agplFootnote": "전체 목록이 아니며, 자세한 내용은 저장소의 legal/ 폴더(COMMERCIAL-LICENSE 포함)를 참고하세요. 문의: hi@aiworkdeck.com.",
-      "agplLegalLink": "COMMERCIAL-LICENSE 보기",
-      "ctaSecondary": "충전"
+      "perk2": "{amount}로 법령·판례 약 {count}회 검색"
     },
     "pro": {
-      "badge": "추천",
       "title": "퍼스널 프로",
       "price": "{monthly} / 30일",
-      "trial": "한 번 구매로 30일간 이용할 수 있습니다. 자동 갱신되지 않습니다.",
+      "trial": "자동 갱신되지 않습니다.",
       "perk1": "{monthly} 상당의 AI 사용, 주당 최대 {weekly}",
-      "perk3": "공유 프로젝트 카탈로그가 포함된 3GB 영구 클라우드 스토리지",
-      "perk4": "사용량, 남은 한도 및 초기화 시간 확인",
       "excludes": "미포함: 다중 라이선스 로펌 플랜, 온프레미스, 비공개 소스 상업용 라이선스, 인증 배포, 유료 마켓플레이스 스킬(목록별 과금).",
-      "ctaPrimary": "무료로 시작하기",
-      "ctaSecondary": "퍼스널 프로 구매하기",
+      "ctaSecondary": "Pro 시작하기",
       "footnote": "남은 AI 사용량은 이월되지 않습니다. 다 쓰면 AI가 멈추며, 충전 잔액을 쓰도록 바꿀 수 있습니다.",
       "checkout": {
-        "choosePlan": "프로 플랜 선택",
         "pay": "결제하기",
-        "monthly": "월간",
-        "perMonth": "/ 월",
-        "continue": "WeChat으로 결제",
         "creating": "주문 생성 중…",
         "scan": "위챗페이 · 퍼스널 프로",
-        "qrHint": "결제 후 바로 이용이 시작됩니다. 일회성 구매 — 자동 갱신 없음.",
-        "amountLabel": "금액",
+        "qrHint": "결제 후 바로 이용이 시작됩니다.",
         "timeout": "결제가 아직 확인되지 않았습니다. 이미 결제하셨다면 다시 결제하지 마세요. 확인되면 자동으로 반영됩니다. 아직 결제하지 않으셨다면 위 코드를 계속 스캔할 수 있습니다.",
         "expired": "이 코드는 만료되었습니다. 이미 결제하셨다면 다시 결제하지 마세요. 확인되면 자동으로 반영됩니다. 아직 결제하지 않으셨다면 새 코드를 받으세요.",
         "expiredTitle": "결제가 아직 확인되지 않았습니다",
@@ -2323,22 +2303,19 @@
         "retry": "재시도",
         "close": "나중에",
         "back": "뒤로",
-        "terms": "일회성 구매, 자동 갱신 없음. 환불 및 청구서는 약관을 따릅니다.",
+        "terms": "환불 및 청구서는 약관을 따릅니다.",
         "comingSoon": "현재 프로 구매를 이용할 수 없습니다",
         "successTitle": "퍼스널 프로에 오신 것을 환영합니다",
-        "successBody": "결제가 완료되었습니다. 퍼스널 프로가 {date}까지 활성화됩니다. 클라우드 AI를 계속 이용할 수 있습니다. 일회성 구매 — 자동 갱신 없음.",
-        "successBodyPending": "결제가 완료되었습니다. 퍼스널 프로가 활성화되었습니다. 만료일은 계정 페이지에서 확인하세요. 클라우드 AI를 계속 이용할 수 있습니다. 일회성 구매 — 자동 갱신 없음.",
+        "successBody": "결제가 완료되었습니다. 퍼스널 프로가 {date}까지 활성화됩니다. 클라우드 AI를 계속 이용할 수 있습니다. 자동 갱신되지 않습니다.",
+        "successBodyPending": "결제가 완료되었습니다. 퍼스널 프로가 활성화되었습니다. 만료일은 계정 페이지에서 확인하세요. 클라우드 AI를 계속 이용할 수 있습니다. 자동 갱신되지 않습니다.",
         "successAccount": "프로 플랜 보기",
         "successDownload": "프로젝트로 돌아가기 / 다운로드",
         "successPending": "결제 확인 중…",
         "successUnknown": "아직 결제 결과가 없습니다. 결제가 완료되었다면 잠시 후 계정 페이지를 확인해 주세요.",
-        "bqtRenewHint": "개인 Pro 혜택은 Baoqingtian 멤버십에 포함됩니다. Baoqingtian 앱에서 갱신하세요.",
-        "introSummary": "한 번에 30일, 처음 {months}회는 {intro}, 이후 {standard}.",
-        "valueSummary": "{monthly} 상당의 AI 사용, 주당 최대 {weekly} · 공유 프로젝트 카탈로그가 포함된 3GB 영구 클라우드 스토리지"
+        "bqtRenewHint": "개인 Pro 혜택은 Baoqingtian 멤버십에 포함됩니다. Baoqingtian 앱에서 갱신하세요."
       },
-      "introNote": "한 번에 30일, 처음 {months}회는 {intro}, 이후 {standard}.",
-      "ctaIntro": "{price}로 Pro 시작하기",
-      "iphone": "iPhone 구독은 예외입니다. App Store에서 자동 갱신되며 언제든지 해지할 수 있습니다."
+      "introNote": "30일 {intro}(처음 {months}회), 이후 30일마다 {standard}.",
+      "iphone": "iPhone에서 구매하면 자동 갱신됩니다."
     },
     "team": {
       "title": "전용 배포",
@@ -2398,8 +2375,7 @@
         "a": "200MB는 월 트래픽이 아닌 임시 점유 용량입니다. 수령 후 해제되며, 수령하지 않은 항목은 30일 후 만료됩니다. Pro는 별도로 3GB의 영구 저장소를 제공합니다. 데스크톱의 파일은 해당 데스크톱이 온라인 상태여야 합니다. 만료 후 기존 클라우드 파일은 다운로드하거나 삭제할 수 있지만 새 업로드는 차단됩니다."
       },
       "intro": {
-        "q": "첫 {months}개월 월 {intro} 혜택은 어떻게 적용되며 자동 갱신되나요?",
-        "a": "계정당 최초 {months}회의 월간 구매(각 30일)에 {intro}/월이 적용되며, 4회차부터 {standard}/월 정상가가 적용됩니다. 모두 일회성 결제로 자동 갱신되지 않습니다."
+        "q": "Pro는 얼마인가요? 자동 갱신되나요?"
       }
     },
     "deploymentBanner": {
@@ -2408,7 +2384,6 @@
       "body": "팀 규모, 모델 모드, 선택적 서비스에 따라 서버, 인력 및 첫해 예산을 추정해 보세요.",
       "cta": "배포 플래너 열기"
     },
-    "heroSubtitleIntro": "충전한 금액은 만료되지 않습니다. Personal Pro는 한 번에 30일: 처음 {months}회는 {intro}, 이후 {standard}.",
     "use": {
       "title": "항목별 요금",
       "law": "법령·판례 검색",
@@ -2421,6 +2396,18 @@
       "fromPrice": "{price}부터",
       "ai": "AI 대화는 실제 사용량에 따라 요금이 부과되며, 답변이 끝날 때마다 앱에 비용이 표시됩니다.",
       "rounded": "금액은 센트 단위로 반올림했습니다."
+    },
+    "panes": {
+      "orMore": "부터",
+      "never": "만료되지 않습니다.",
+      "questions": "질문 약 {count}개",
+      "law": "*또는* 법령 검색 {count}회",
+      "contracts": "*또는* 10쪽 계약서 검토 {count}건",
+      "days": "30일",
+      "after": "처음 {months}회, 이후 30일마다 {standard}.",
+      "aiUse": "{monthly} 상당의 AI 사용",
+      "weekly": "주당 최대 {weekly} 사용",
+      "storage": "클라우드 공간 {size}"
     }
   },
   "notFoundPage": {
@@ -2558,7 +2545,7 @@
         "videoLoading": "동영상을 불러오는 중…",
         "videoError": "지금은 동영상을 재생할 수 없습니다. 연결이 느리거나 링크가 만료되었을 수 있습니다.",
         "videoRetry": "다시 시도",
-        "introOffer": "퍼스널 프로 · 한 번에 30일, 처음 {months}회는 {intro}, 이후 {standard}. →"
+        "introOffer": "퍼스널 프로 · 30일 {intro}(처음 {months}회), 이후 30일마다 {standard}. →"
       },
       "facts": {
         "license": "오픈소스 라이선스",

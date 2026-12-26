@@ -210,7 +210,7 @@
         "line": "Phần mềm miễn phí. Dùng AI bao nhiêu, trả bấy nhiêu.",
         "primary": "Khám phá quyền lợi Pro",
         "secondary": "Bắt đầu miễn phí",
-        "introOffer": "Personal Pro · Mỗi lần 30 ngày, {months} lần đầu {intro}, sau đó {standard}."
+        "introOffer": "Personal Pro · {intro} cho 30 ngày ({months} lần đầu), sau đó {standard} mỗi 30 ngày."
       },
       "internal": {
         "badge": "Đề xuất",
@@ -1459,7 +1459,7 @@
       "details": "Xem gói và quyền lợi",
       "bqtSource": "do hội viên Baoqingtian cung cấp",
       "bqtRenewHint": "Quyền lợi Pro đi kèm hội viên Baoqingtian. Hãy gia hạn trong ứng dụng Baoqingtian.",
-      "introEligible": "Đang có ưu đãi mở đầu (còn {remaining}/{total} tháng)"
+      "introEligible": "Giá của {total} lần đầu còn dùng được {remaining} lần."
     },
     "rechargeOrderDesc": "Nạp tiền vào ví",
     "quotaSyncFailed": "Đồng bộ hạn mức chưa hoàn tất. Vui lòng làm mới sau ít phút.",
@@ -1514,7 +1514,7 @@
       "priorityHint": "Mức sử dụng DeepSeek được trừ trước vào điểm Baoqingtian của bạn; khi hết điểm sẽ tự động dùng số dư tài khoản. Các mô hình và dịch vụ khác dùng số dư tài khoản.",
       "fetchedAt": "Cập nhật {time}"
     },
-    "rechargeProTip": "Personal Pro: {aiUse}. Mỗi lần 30 ngày, {months} lần đầu {intro}, sau đó {standard}.",
+    "rechargeProTip": "Personal Pro: {aiUse}. {intro} cho 30 ngày ({months} lần đầu), sau đó {standard} mỗi 30 ngày.",
     "rechargeProTipCta": "Xem Personal Pro",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -2278,43 +2278,23 @@
     },
     "openSource": {
       "title": "Nạp tiền",
-      "price": "từ {amount}",
       "desc": "Không hết hạn. Dùng bao nhiêu trả bấy nhiêu.",
       "perk1": "{amount} rà soát được khoảng {count} hợp đồng chừng 10 trang",
-      "perk2": "{amount} tra cứu được khoảng {count} lần luật hoặc vụ án",
-      "perk3": "Bảng tạm và khu tạm tệp không giới hạn, miễn phí",
-      "perk4": "200MB dung lượng chuyển tiếp tạm thời, được xóa sau khi nhận",
-      "agplTitle": "Ranh giới AGPL (chưa liệt kê đầy đủ)",
-      "agplCanLabel": "Bạn được phép: ",
-      "agplCan": "nghiên cứu, sử dụng cá nhân, và tự lưu trữ/phân phối lại theo các nghĩa vụ của AGPL-3.0 (bao gồm việc công bố mã nguồn tương ứng).",
-      "agplNeedLabel": "Các trường hợp điển hình cần giấy phép thương mại: ",
-      "agplNeed": "cung cấp WorkDeck hoặc sản phẩm phái sinh dưới dạng sản phẩm mã nguồn đóng/SaaS; cung cấp dịch vụ mạng mà không đáp ứng nghĩa vụ công bố tương tác mạng của AGPL; phát hành plugin/tùy chỉnh độc quyền cùng tiến trình cho giao thương mã nguồn đóng; cần nhãn hiệu, nhãn chứng nhận hoặc xác nhận Certified chính thức.",
-      "agplFootnote": "Danh sách chưa đầy đủ; chi tiết trong thư mục legal/ của repo (bao gồm COMMERCIAL-LICENSE). Câu hỏi: hi@aiworkdeck.com.",
-      "agplLegalLink": "Xem COMMERCIAL-LICENSE",
-      "ctaSecondary": "Nạp tiền"
+      "perk2": "{amount} tra cứu được khoảng {count} lần luật hoặc vụ án"
     },
     "pro": {
-      "badge": "Đề xuất",
       "title": "Personal Pro",
       "price": "{monthly} / 30 ngày",
-      "trial": "Một lần mua áp dụng trong 30 ngày. Không tự động gia hạn.",
+      "trial": "Không tự động gia hạn.",
       "perk1": "{monthly} sử dụng AI, tối đa {weekly} mỗi tuần",
-      "perk3": "3GB dung lượng đám mây bền vững với danh mục dự án dùng chung",
-      "perk4": "Xem mức sử dụng, hạn mức còn lại và thời gian đặt lại",
       "excludes": "Không bao gồm: gói cho công ty nhiều người dùng, triển khai tại chỗ, giấy phép thương mại mã nguồn đóng, triển khai Certified; Skills trên marketplace trả phí được tính theo từng mục đăng.",
-      "ctaPrimary": "Bắt đầu miễn phí",
-      "ctaSecondary": "Nhận Personal Pro",
+      "ctaSecondary": "Mở Pro",
       "footnote": "AI chưa dùng hết không chuyển sang kỳ sau. Khi hết, AI sẽ dừng, trừ khi bạn chọn dùng số dư.",
       "checkout": {
-        "choosePlan": "Chọn gói Pro",
         "pay": "Thanh toán",
-        "monthly": "Hàng tháng",
-        "perMonth": "/ tháng",
-        "continue": "Thanh toán bằng WeChat",
         "creating": "Đang tạo đơn hàng…",
         "scan": "WeChat Pay · Personal Pro",
-        "qrHint": "Quyền truy cập bắt đầu ngay sau khi thanh toán. Mua một lần — không tự động gia hạn.",
-        "amountLabel": "Số tiền",
+        "qrHint": "Quyền truy cập bắt đầu ngay sau khi thanh toán.",
         "timeout": "Thanh toán chưa được xác nhận. Nếu bạn đã thanh toán, đừng thanh toán lại: số tiền sẽ được ghi có tự động sau khi xác nhận. Nếu chưa, bạn vẫn có thể quét mã ở trên.",
         "expired": "Mã này đã hết hạn. Nếu bạn đã thanh toán, đừng thanh toán lại: khoản thanh toán sẽ được ghi nhận tự động sau khi xác nhận. Nếu chưa, vui lòng lấy mã mới.",
         "expiredTitle": "Thanh toán chưa được xác nhận",
@@ -2323,22 +2303,19 @@
         "retry": "Thử lại",
         "close": "Để sau",
         "back": "Quay lại",
-        "terms": "Mua một lần, không tự động gia hạn. Hoàn tiền và hóa đơn tuân theo thỏa thuận.",
+        "terms": "Hoàn tiền và hóa đơn tuân theo thỏa thuận.",
         "comingSoon": "Hiện chưa thể mua gói Pro",
         "successTitle": "Chào mừng đến với Personal Pro",
-        "successBody": "Thanh toán thành công. Personal Pro có hiệu lực đến {date}. Cloud AI vẫn khả dụng. Mua một lần — không tự động gia hạn.",
-        "successBodyPending": "Thanh toán thành công. Personal Pro đã được kích hoạt; xem ngày kết thúc trong tài khoản của bạn. Cloud AI vẫn khả dụng. Mua một lần — không tự động gia hạn.",
+        "successBody": "Thanh toán thành công. Personal Pro có hiệu lực đến {date}. Cloud AI vẫn khả dụng. Không tự động gia hạn.",
+        "successBodyPending": "Thanh toán thành công. Personal Pro đã được kích hoạt; xem ngày kết thúc trong tài khoản của bạn. Cloud AI vẫn khả dụng. Không tự động gia hạn.",
         "successAccount": "Xem gói Pro",
         "successDownload": "Quay lại dự án / Tải xuống",
         "successPending": "Đang xác nhận thanh toán…",
         "successUnknown": "Chưa có kết quả thanh toán. Nếu bạn đã bị trừ tiền, vui lòng kiểm tra trang tài khoản của bạn trong ít phút nữa.",
-        "bqtRenewHint": "Quyền lợi Pro đi kèm hội viên Baoqingtian. Hãy gia hạn trong ứng dụng Baoqingtian.",
-        "introSummary": "Mỗi lần 30 ngày, {months} lần đầu {intro}, sau đó {standard}.",
-        "valueSummary": "{monthly} sử dụng AI, tối đa {weekly} mỗi tuần · 3GB dung lượng đám mây bền vững với danh mục dự án dùng chung"
+        "bqtRenewHint": "Quyền lợi Pro đi kèm hội viên Baoqingtian. Hãy gia hạn trong ứng dụng Baoqingtian."
       },
-      "introNote": "Mỗi lần 30 ngày, {months} lần đầu {intro}, sau đó {standard}.",
-      "ctaIntro": "Mở Pro chỉ {price}",
-      "iphone": "Trừ trên iPhone: App Store tự động gia hạn và bạn có thể hủy bất cứ lúc nào."
+      "introNote": "{intro} cho 30 ngày ({months} lần đầu), sau đó {standard} mỗi 30 ngày.",
+      "iphone": "Mua trên iPhone thì tự động gia hạn."
     },
     "team": {
       "title": "Triển khai riêng biệt",
@@ -2398,8 +2375,7 @@
         "a": "200MB là dung lượng tạm thời, không phải lưu lượng hàng tháng. Dung lượng được giải phóng sau khi nhận; các mục chưa được nhận sẽ hết hạn sau 30 ngày. Gói Pro riêng đã bao gồm 3GB lưu trữ lâu dài. Tệp trên máy tính để bàn của bạn yêu cầu máy đó phải trực tuyến. Sau khi hết hạn, các tệp đám mây hiện có vẫn có thể tải xuống hoặc xóa, nhưng không thể tải lên tệp mới."
       },
       "intro": {
-        "q": "Ưu đãi {intro}/tháng trong {months} tháng đầu hoạt động thế nào? Có tự gia hạn không?",
-        "a": "Mỗi tài khoản được áp dụng giá {intro}/tháng cho {months} lần mua gói tháng đầu tiên (mỗi lần 30 ngày); từ lần thứ 4 áp dụng giá {standard}/tháng. Thanh toán một lần, không tự gia hạn."
+        "q": "Pro giá bao nhiêu? Có tự động gia hạn không?"
       }
     },
     "deploymentBanner": {
@@ -2408,7 +2384,6 @@
       "body": "Ước tính máy chủ, nhân sự và ngân sách năm đầu theo quy mô nhóm, chế độ mô hình và các dịch vụ tùy chọn.",
       "cta": "Mở công cụ lập kế hoạch triển khai"
     },
-    "heroSubtitleIntro": "Tiền đã nạp không hết hạn. Personal Pro mỗi lần 30 ngày: {months} lần đầu {intro}, sau đó {standard}.",
     "use": {
       "title": "Mỗi mục giá bao nhiêu",
       "law": "Tra cứu luật hoặc vụ án",
@@ -2421,6 +2396,18 @@
       "fromPrice": "từ {price}",
       "ai": "Trò chuyện AI tính theo mức dùng thực tế, và ứng dụng hiển thị chi phí sau mỗi câu trả lời.",
       "rounded": "Số tiền được làm tròn đến xu."
+    },
+    "panes": {
+      "orMore": "trở lên",
+      "never": "Không hết hạn.",
+      "questions": "Khoảng {count} câu hỏi",
+      "law": "*hoặc* {count} lần tra cứu luật",
+      "contracts": "*hoặc* rà soát {count} hợp đồng 10 trang",
+      "days": "30 ngày",
+      "after": "{months} lần đầu, sau đó {standard} mỗi 30 ngày.",
+      "aiUse": "{monthly} sử dụng AI",
+      "weekly": "dùng tối đa {weekly} mỗi tuần",
+      "storage": "{size} lưu trữ đám mây"
     }
   },
   "notFoundPage": {
@@ -2558,7 +2545,7 @@
         "videoLoading": "Đang tải video…",
         "videoError": "Hiện chưa phát được video — mạng có thể chậm hoặc liên kết đã hết hạn.",
         "videoRetry": "Thử lại",
-        "introOffer": "Personal Pro · Mỗi lần 30 ngày, {months} lần đầu {intro}, sau đó {standard}. →"
+        "introOffer": "Personal Pro · {intro} cho 30 ngày ({months} lần đầu), sau đó {standard} mỗi 30 ngày. →"
       },
       "facts": {
         "license": "giấy phép mã nguồn mở",

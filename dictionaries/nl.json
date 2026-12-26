@@ -216,7 +216,7 @@
         "line": "De software is gratis. U betaalt de AI die u gebruikt.",
         "primary": "Ontdek de voordelen van Pro",
         "secondary": "Gratis aan de slag",
-        "introOffer": "Persoonlijk Pro · Telkens 30 dagen, de eerste {months} keer {intro}, daarna {standard}."
+        "introOffer": "Persoonlijk Pro · {intro} voor 30 dagen (de eerste {months} keer), daarna {standard} per 30 dagen."
       },
       "internal": {
         "badge": "Aanbevolen",
@@ -1489,7 +1489,7 @@
       "details": "Abonnement en voordelen bekijken",
       "bqtSource": "via je Baoqingtian-lidmaatschap",
       "bqtRenewHint": "Pro-voordelen horen bij je Baoqingtian-lidmaatschap. Verleng het in de Baoqingtian-app.",
-      "introEligible": "Introductieaanbod beschikbaar (nog {remaining} van {total} maanden)"
+      "introEligible": "De prijs voor de eerste {total} keer geldt nog {remaining} keer."
     },
     "rechargeOrderDesc": "Portemonnee opwaarderen",
     "quotaSyncFailed": "Quotasynchronisatie onvolledig. Vernieuw binnenkort.",
@@ -1544,7 +1544,7 @@
       "priorityHint": "DeepSeek-gebruik wordt eerst betaald met je Baoqingtian-punten; zijn die op, dan wordt automatisch je accountsaldo gebruikt. Andere modellen en diensten gebruiken je accountsaldo.",
       "fetchedAt": "Bijgewerkt {time}"
     },
-    "rechargeProTip": "Personal Pro: {aiUse}. Telkens 30 dagen, de eerste {months} keer {intro}, daarna {standard}.",
+    "rechargeProTip": "Personal Pro: {aiUse}. {intro} voor 30 dagen (de eerste {months} keer), daarna {standard} per 30 dagen.",
     "rechargeProTipCta": "Personal Pro bekijken",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -2311,43 +2311,23 @@
     },
     "openSource": {
       "title": "Bijladen",
-      "price": "vanaf {amount}",
       "desc": "Vervalt niet. U betaalt wat u gebruikt.",
       "perk1": "Met {amount} controleert u ongeveer {count} contracten van circa 10 pagina's",
-      "perk2": "Met {amount} doet u ongeveer {count} zoekopdrachten in wetten of zaken",
-      "perk3": "Klembord en bestandsruimte onbeperkt, gratis",
-      "perk4": "200MB tijdelijke doorzetopslag, vrijgegeven na ontvangst",
-      "agplTitle": "AGPL-grens (niet-uitputtend)",
-      "agplCanLabel": "U mag: ",
-      "agplCan": "onderzoek, persoonlijk gebruik, en zelf hosten/herdistribueren onder de AGPL-3.0-verplichtingen (inclusief openbaarmaking van de bijbehorende broncode).",
-      "agplNeedLabel": "Typische gevallen die een commerciële licentie vereisen: ",
-      "agplNeed": "WorkDeck of afgeleiden aanbieden als closed-source product/SaaS; netwerkdiensten leveren zonder te voldoen aan de openbaarmakingsverplichting van de AGPL voor netwerkinteractie; propriëtaire plugins/aanpassingen binnen hetzelfde proces leveren voor gesloten zakelijke distributie; handelsmerken, certificeringsmerken of officiële Certified-goedkeuring nodig hebben.",
-      "agplFootnote": "Niet-uitputtende lijst; details in legal/ in de repo (inclusief COMMERCIAL-LICENSE). Vragen: hi@aiworkdeck.com.",
-      "agplLegalLink": "Bekijk COMMERCIAL-LICENSE",
-      "ctaSecondary": "Bijladen"
+      "perk2": "Met {amount} doet u ongeveer {count} zoekopdrachten in wetten of zaken"
     },
     "pro": {
-      "badge": "Aanbevolen",
       "title": "Persoonlijk Pro",
       "price": "{monthly} / 30 dagen",
-      "trial": "Eén aankoop geldt voor 30 dagen. Geen automatische verlenging.",
+      "trial": "Geen automatische verlenging.",
       "perk1": "AI-gebruik ter waarde van {monthly}, hooguit {weekly} per week",
-      "perk3": "3GB permanente cloudopslag met een gedeelde projectcatalogus",
-      "perk4": "Bekijk verbruik, resterend tegoed en resetmomenten",
       "excludes": "Niet inbegrepen: meerpersoonsabonnementen voor kantoren, on-premises, closed-source commerciële licenties en Certified-implementaties; betaalde marketplace Skills worden per listing gefactureerd.",
-      "ctaPrimary": "Gratis aan de slag",
-      "ctaSecondary": "Neem Personal Pro",
+      "ctaSecondary": "Neem Pro",
       "footnote": "Ongebruikte AI gaat niet mee naar de volgende periode. Is die op, dan stopt de AI, tenzij u uw saldo laat gebruiken.",
       "checkout": {
-        "choosePlan": "Kies een Pro-abonnement",
         "pay": "Betalen:",
-        "monthly": "Maandelijks",
-        "perMonth": "/ maand",
-        "continue": "Betalen met WeChat",
         "creating": "Order wordt aangemaakt…",
         "scan": "WeChat Pay · Persoonlijk Pro",
-        "qrHint": "Toegang begint direct na betaling. Eenmalige aankoop — geen automatische verlenging.",
-        "amountLabel": "Bedrag",
+        "qrHint": "Toegang begint direct na betaling.",
         "timeout": "Betaling nog niet bevestigd. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, dan kun je de code hierboven nog steeds scannen.",
         "expired": "Deze code is verlopen. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, vraag dan een nieuwe code aan.",
         "expiredTitle": "Betaling nog niet bevestigd",
@@ -2356,22 +2336,19 @@
         "retry": "Opnieuw proberen",
         "close": "Niet nu",
         "back": "Terug",
-        "terms": "Eenmalige aankoop, geen automatische verlenging. Terugbetalingen en facturen volgen de overeenkomst.",
+        "terms": "Terugbetalingen en facturen volgen de overeenkomst.",
         "comingSoon": "Pro-aankoop is op dit moment niet beschikbaar",
         "successTitle": "Welkom bij Personal Pro",
-        "successBody": "Betaling geslaagd. Personal Pro is actief tot en met {date}. Cloud AI blijft beschikbaar. Eenmalige aankoop — geen automatische verlenging.",
-        "successBodyPending": "Betaling geslaagd. Personal Pro is actief; zie je account voor de einddatum. Cloud AI blijft beschikbaar. Eenmalige aankoop — geen automatische verlenging.",
+        "successBody": "Betaling geslaagd. Personal Pro is actief tot en met {date}. Cloud AI blijft beschikbaar. Geen automatische verlenging.",
+        "successBodyPending": "Betaling geslaagd. Personal Pro is actief; zie je account voor de einddatum. Cloud AI blijft beschikbaar. Geen automatische verlenging.",
         "successAccount": "Bekijk het Pro-abonnement",
         "successDownload": "Terug naar projecten / Downloaden",
         "successPending": "Betaling wordt bevestigd…",
         "successUnknown": "Nog geen betalingsresultaat. Als je bent afgeschreven, controleer dan binnenkort je accountpagina.",
-        "bqtRenewHint": "Pro-voordelen horen bij je Baoqingtian-lidmaatschap. Verleng het in de Baoqingtian-app.",
-        "introSummary": "Telkens 30 dagen, de eerste {months} keer {intro}, daarna {standard}.",
-        "valueSummary": "AI-gebruik ter waarde van {monthly}, hooguit {weekly} per week · 3GB permanente cloudopslag met een gedeelde projectcatalogus"
+        "bqtRenewHint": "Pro-voordelen horen bij je Baoqingtian-lidmaatschap. Verleng het in de Baoqingtian-app."
       },
-      "introNote": "Telkens 30 dagen, de eerste {months} keer {intro}, daarna {standard}.",
-      "ctaIntro": "Neem Pro voor {price}",
-      "iphone": "Behalve op de iPhone: daar verlengt de App Store automatisch en kunt u altijd opzeggen."
+      "introNote": "{intro} voor 30 dagen (de eerste {months} keer), daarna {standard} per 30 dagen.",
+      "iphone": "Op de iPhone gekocht, wordt het automatisch verlengd."
     },
     "team": {
       "title": "Toegewijde implementatie",
@@ -2431,8 +2408,7 @@
         "a": "200MB is tijdelijke bezetting, geen maandelijks dataverkeer. Het wordt vrijgegeven na ontvangst; niet-opgehaalde items vervallen na 30 dagen. Pro bevat apart 3GB permanente opslag. Bestanden op uw desktop vereisen dat die desktop online is. Na afloop blijven bestaande cloudbestanden downloadbaar of verwijderbaar, maar nieuwe uploads worden geblokkeerd."
       },
       "intro": {
-        "q": "Hoe werkt de actie van {intro}/mnd voor {months} maanden? Verlengt het automatisch?",
-        "a": "De eerste {months} maandelijkse aankopen (elk 30 dagen) kosten {intro}/mnd. Vanaf maand 4 geldt {standard}/mnd. Elke betaling is eenmalig zonder automatische verlenging."
+        "q": "Wat kost Pro? Wordt het automatisch verlengd?"
       }
     },
     "deploymentBanner": {
@@ -2441,7 +2417,6 @@
       "body": "Bereken servers, personeel en first-year budget op basis van teamgrootte, modelmodus en optionele diensten.",
       "cta": "Implementatieplanner openen"
     },
-    "heroSubtitleIntro": "Bijgeladen tegoed vervalt niet. Personal Pro geldt telkens 30 dagen: de eerste {months} keer {intro}, daarna {standard}.",
     "use": {
       "title": "Wat kost wat",
       "law": "Zoeken in wetten of zaken",
@@ -2454,6 +2429,18 @@
       "fromPrice": "vanaf {price}",
       "ai": "AI-chat wordt naar werkelijk gebruik berekend; de app toont de kosten na elk antwoord.",
       "rounded": "Bedragen zijn afgerond op de cent."
+    },
+    "panes": {
+      "orMore": "of meer",
+      "never": "Vervalt niet.",
+      "questions": "Ongeveer {count} vragen",
+      "law": "*of* {count} zoekopdrachten in wetten",
+      "contracts": "*of* {count} contracten van 10 pagina's gecontroleerd",
+      "days": "30 dagen",
+      "after": "De eerste {months} keer, daarna {standard} per 30 dagen.",
+      "aiUse": "{monthly} AI-gebruik",
+      "weekly": "hooguit {weekly} gebruik per week",
+      "storage": "{size} cloudopslag"
     }
   },
   "notFoundPage": {
@@ -2591,7 +2578,7 @@
         "videoLoading": "Video laden…",
         "videoError": "De video kan nu niet worden afgespeeld — de verbinding is mogelijk traag of de link is verlopen.",
         "videoRetry": "Opnieuw proberen",
-        "introOffer": "Persoonlijk Pro · Telkens 30 dagen, de eerste {months} keer {intro}, daarna {standard}. →"
+        "introOffer": "Persoonlijk Pro · {intro} voor 30 dagen (de eerste {months} keer), daarna {standard} per 30 dagen. →"
       },
       "facts": {
         "license": "opensourcelicentie",

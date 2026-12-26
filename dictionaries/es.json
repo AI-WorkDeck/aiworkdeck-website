@@ -218,7 +218,7 @@
         "line": "El software es gratis. Paga por la AI que uses.",
         "primary": "Descubre las ventajas Pro",
         "secondary": "Empieza gratis",
-        "introOffer": "Personal Pro · 30 días cada vez, {intro} las primeras {months} veces, después {standard}."
+        "introOffer": "Personal Pro · {intro} por 30 días (las primeras {months} veces), después {standard} cada 30 días."
       },
       "internal": {
         "badge": "Recomendado",
@@ -1499,7 +1499,7 @@
       "details": "Ver plan y ventajas",
       "bqtSource": "incluido en tu membresía Baoqingtian",
       "bqtRenewHint": "Las ventajas Pro vienen con tu membresía Baoqingtian. Renuévala en la app Baoqingtian.",
-      "introEligible": "Oferta inicial disponible (quedan {remaining} de {total} meses)"
+      "introEligible": "Precio de las primeras {total} veces: te quedan {remaining}."
     },
     "rechargeOrderDesc": "Recarga del monedero",
     "quotaSyncFailed": "Sincronización de cuota incompleta. Actualiza en unos momentos.",
@@ -1554,7 +1554,7 @@
       "priorityHint": "El uso de DeepSeek se paga primero con tus puntos de Baoqingtian; cuando se agotan, se usa automáticamente el saldo de tu cuenta. Los demás modelos y servicios usan el saldo de tu cuenta.",
       "fetchedAt": "Actualizado {time}"
     },
-    "rechargeProTip": "Personal Pro: {aiUse}. 30 días cada vez, {intro} las primeras {months} veces, después {standard}.",
+    "rechargeProTip": "Personal Pro: {aiUse}. {intro} por 30 días (las primeras {months} veces), después {standard} cada 30 días.",
     "rechargeProTipCta": "Ver Personal Pro",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -2322,43 +2322,23 @@
     },
     "openSource": {
       "title": "Recargar",
-      "price": "desde {amount}",
       "desc": "No caduca. Pagas lo que usas.",
       "perk1": "{amount} alcanzan para revisar unos {count} contratos de unas 10 páginas",
-      "perk2": "{amount} alcanzan para unas {count} búsquedas de leyes o casos",
-      "perk3": "Portapapeles y área de archivos sin límite, gratis",
-      "perk4": "200 MB de almacenamiento temporal de retransmisión, liberado tras la recepción",
-      "agplTitle": "Límites de la AGPL (no exhaustivo)",
-      "agplCanLabel": "Puedes: ",
-      "agplCan": "investigar, uso personal y autoalojar/redistribuir bajo las obligaciones de la AGPL-3.0 (incluida la divulgación del código fuente correspondiente).",
-      "agplNeedLabel": "Casos típicos que requieren una licencia comercial: ",
-      "agplNeed": "ofrecer WorkDeck o derivados como producto/SaaS de código cerrado; prestar servicios de red sin cumplir la divulgación de interacción de red de la AGPL; distribuir complementos o personalizaciones propietarios en el mismo proceso para entrega comercial cerrada; necesitar marcas comerciales, marcas de certificación o el respaldo oficial Certified.",
-      "agplFootnote": "Lista no exhaustiva; los detalles están en legal/ del repositorio (incluida COMMERCIAL-LICENSE). Preguntas: hi@aiworkdeck.com.",
-      "agplLegalLink": "Ver COMMERCIAL-LICENSE",
-      "ctaSecondary": "Recargar"
+      "perk2": "{amount} alcanzan para unas {count} búsquedas de leyes o casos"
     },
     "pro": {
-      "badge": "Recomendado",
       "title": "Personal Pro",
       "price": "{monthly} / 30 días",
-      "trial": "Una compra cubre 30 días. Sin renovación automática.",
+      "trial": "Sin renovación automática.",
       "perk1": "{monthly} de uso de AI, hasta {weekly} por semana",
-      "perk3": "3 GB de almacenamiento en la nube persistente con un catálogo de proyectos compartido",
-      "perk4": "Consulte el uso, la asignación restante y los tiempos de restablecimiento",
       "excludes": "No incluido: planes multiusuario para despachos, on-premise, licencias comerciales de código cerrado, despliegues certificados; las Skills de pago del marketplace se facturan por publicación.",
-      "ctaPrimary": "Empieza gratis",
-      "ctaSecondary": "Conseguir Personal Pro",
+      "ctaSecondary": "Conseguir Pro",
       "footnote": "La AI no usada no se acumula. Cuando se agota, la AI se detiene salvo que elijas usar tu saldo.",
       "checkout": {
-        "choosePlan": "Elija un plan Pro",
         "pay": "Pagar",
-        "monthly": "Mensual",
-        "perMonth": "/ mes",
-        "continue": "Pagar con WeChat",
         "creating": "Creando el pedido…",
         "scan": "WeChat Pay · Personal Pro",
-        "qrHint": "El acceso empieza justo después del pago. Compra única, sin renovación automática.",
-        "amountLabel": "Importe",
+        "qrHint": "El acceso empieza justo después del pago.",
         "timeout": "El pago aún no está confirmado. Si ya ha pagado, no vuelva a pagar: se abonará automáticamente cuando se confirme. Si no, todavía puede escanear el código de arriba.",
         "expired": "Este código ha caducado. Si ya ha pagado, no vuelva a pagar: se abonará automáticamente cuando se confirme. Si no, solicite un código nuevo.",
         "expiredTitle": "Pago aún no confirmado",
@@ -2367,22 +2347,19 @@
         "retry": "Reintentar",
         "close": "Ahora no",
         "back": "Atrás",
-        "terms": "Compra única, sin renovación automática. Las devoluciones y facturas se rigen por el acuerdo.",
+        "terms": "Las devoluciones y facturas se rigen por el acuerdo.",
         "comingSoon": "La compra de Pro no está disponible en este momento",
         "successTitle": "Bienvenido a Personal Pro",
-        "successBody": "Pago realizado con éxito. Personal Pro está activo hasta el {date}. La IA en la nube sigue disponible. Compra única, sin renovación automática.",
-        "successBodyPending": "Pago realizado con éxito. Personal Pro está activo; consulte la fecha de finalización en su cuenta. La IA en la nube sigue disponible. Compra única, sin renovación automática.",
+        "successBody": "Pago realizado con éxito. Personal Pro está activo hasta el {date}. La IA en la nube sigue disponible. Sin renovación automática.",
+        "successBodyPending": "Pago realizado con éxito. Personal Pro está activo; consulte la fecha de finalización en su cuenta. La IA en la nube sigue disponible. Sin renovación automática.",
         "successAccount": "Ver plan Pro",
         "successDownload": "Volver a proyectos / Descargar",
         "successPending": "Confirmando el pago…",
         "successUnknown": "Todavía no hay resultado del pago. Si se le ha cobrado, consulte su página de cuenta en breve.",
-        "bqtRenewHint": "Las ventajas Pro vienen con tu membresía Baoqingtian. Renuévala en la app Baoqingtian.",
-        "introSummary": "30 días cada vez, {intro} las primeras {months} veces, después {standard}.",
-        "valueSummary": "{monthly} de uso de AI, hasta {weekly} por semana · 3 GB de almacenamiento en la nube persistente con un catálogo de proyectos compartido"
+        "bqtRenewHint": "Las ventajas Pro vienen con tu membresía Baoqingtian. Renuévala en la app Baoqingtian."
       },
-      "introNote": "30 días cada vez, {intro} las primeras {months} veces, después {standard}.",
-      "ctaIntro": "Activar Pro por {price}",
-      "iphone": "Excepto en iPhone: allí la App Store lo renueva automáticamente y puedes cancelar cuando quieras."
+      "introNote": "{intro} por 30 días (las primeras {months} veces), después {standard} cada 30 días.",
+      "iphone": "Comprado en iPhone, se renueva automáticamente."
     },
     "team": {
       "title": "Despliegue dedicado",
@@ -2442,8 +2419,7 @@
         "a": "200 MB son una ocupación temporal, no tráfico mensual. Se libera tras la recepción; los elementos no recogidos caducan a los 30 días. Pro incluye además 3 GB de almacenamiento persistente. Los archivos en su escritorio requieren que ese escritorio esté en línea. Tras la caducidad, los archivos existentes en la nube siguen siendo descargables o eliminables, pero las nuevas subidas quedan bloqueadas."
       },
       "intro": {
-        "q": "¿Cómo funciona la oferta de {intro}/mes durante {months} meses? ¿Se renueva automáticamente?",
-        "a": "Tu cuenta disfruta de {intro}/mes en sus primeras {months} compras mensuales de 30 días. A partir del 4.º mes aplica {standard}/mes. Pago único, sin renovación automática."
+        "q": "¿Cuánto cuesta Pro? ¿Se renueva automáticamente?"
       }
     },
     "deploymentBanner": {
@@ -2452,7 +2428,6 @@
       "body": "Estime servidores, personal y presupuesto del primer año según el tamaño del equipo, el modo de modelo y los servicios opcionales.",
       "cta": "Abrir el planificador de despliegue"
     },
-    "heroSubtitleIntro": "El saldo que recargas no caduca. Personal Pro dura 30 días cada vez: {intro} las primeras {months} veces, después {standard}.",
     "use": {
       "title": "Cuánto cuesta cada cosa",
       "law": "Búsqueda de leyes o casos",
@@ -2465,6 +2440,18 @@
       "fromPrice": "desde {price}",
       "ai": "El chat de AI se cobra según el uso real, y la aplicación muestra el coste después de cada respuesta.",
       "rounded": "Importes redondeados al céntimo."
+    },
+    "panes": {
+      "orMore": "o más",
+      "never": "No caduca.",
+      "questions": "Unas {count} preguntas",
+      "law": "*o* {count} búsquedas de leyes",
+      "contracts": "*o* {count} contratos de 10 páginas revisados",
+      "days": "30 días",
+      "after": "Las primeras {months} veces, después {standard} cada 30 días.",
+      "aiUse": "{monthly} de uso de AI",
+      "weekly": "hasta {weekly} de uso por semana",
+      "storage": "{size} de espacio en la nube"
     }
   },
   "notFoundPage": {
@@ -2602,7 +2589,7 @@
         "videoLoading": "Cargando vídeo…",
         "videoError": "El vídeo no se puede reproducir ahora: la conexión puede ser lenta o el enlace ha caducado.",
         "videoRetry": "Reintentar",
-        "introOffer": "Personal Pro · 30 días cada vez, {intro} las primeras {months} veces, después {standard}. →"
+        "introOffer": "Personal Pro · {intro} por 30 días (las primeras {months} veces), después {standard} cada 30 días. →"
       },
       "facts": {
         "license": "licencia de código abierto",

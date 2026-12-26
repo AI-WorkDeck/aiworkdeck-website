@@ -235,7 +235,7 @@
       "title": "個人 Pro 訂閱",
       "bqtSource": "由包晴天會員提供",
       "bqtRenewHint": "個人 Pro 權益隨包晴天會員提供，請在包晴天 App 內續費會員。",
-      "introEligible": "目前可享首 3 月特惠價（剩餘 {remaining} / {total} 個月）"
+      "introEligible": "前 {total} 次的價格還能用 {remaining} 次。"
     },
     "subscriptionAllowanceEntryLabel": "訂閱內含額度",
     "teamAcceptBtn": "接受邀請",
@@ -400,7 +400,7 @@
       "priorityHint": "DeepSeek 模型的用量優先扣包晴天積分，積分不夠時自動改用帳戶餘額；其他模型和服務使用帳戶餘額。",
       "fetchedAt": "更新於 {time}"
     },
-    "rechargeProTip": "個人 Pro：{aiUse}。每次 30 天，前 {months} 次 {intro}，之後 {standard}。",
+    "rechargeProTip": "個人 Pro：{aiUse}。30 天 {intro}（前 {months} 次），之後每 30 天 {standard}。",
     "rechargeProTipCta": "看看個人 Pro",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -885,7 +885,7 @@
         "line": "軟體免費。AI 用多少，付多少。",
         "primary": "查看 Pro 訂閱權益",
         "secondary": "免費開始使用",
-        "introOffer": "個人 Pro · 每次 30 天，前 {months} 次 {intro}，之後 {standard}。"
+        "introOffer": "個人 Pro · 30 天 {intro}（前 {months} 次），之後每 30 天 {standard}。"
       },
       "tiers": {
         "colFee": "年費",
@@ -1309,7 +1309,7 @@
         "videoLoading": "正在載入影片…",
         "videoError": "影片暫時無法播放，可能是網路較慢或連結已過期。",
         "videoRetry": "重試",
-        "introOffer": "個人 Pro · 每次 30 天，前 {months} 次 {intro}，之後 {standard}。 →"
+        "introOffer": "個人 Pro · 30 天 {intro}（前 {months} 次），之後每 30 天 {standard}。 →"
       },
       "facts": {
         "license": "開源授權",
@@ -1659,68 +1659,45 @@
       "title": "在市集出售技能 / 外掛"
     },
     "openSource": {
-      "agplCan": "研究、個人使用、按 AGPL-3.0 義務自託管與再分發（含相應源程式碼披露義務）。",
-      "agplCanLabel": "可以：",
-      "agplFootnote": "以上為不完全列舉；細節以倉庫 legal/（含 COMMERCIAL-LICENSE）為準；有疑義請郵件 hi@aiworkdeck.com。",
-      "agplLegalLink": "查看 COMMERCIAL-LICENSE",
-      "agplNeed": "將 WorkDeck 或其衍生作為閉源產品/SaaS 對外提供；在不遵守 AGPL 網路交互披露義務的前提下提供網路服務；開發需保持專有的同進程外掛/二次開發並用於商業閉源交付；需要商標、認證標識或官方「Certified」背書。",
-      "agplNeedLabel": "需要商業授權的典型情形：",
-      "agplTitle": "AGPL 邊界（不完全列舉）",
-      "ctaSecondary": "充值",
       "desc": "不過期，用多少扣多少。",
       "perk1": "{amount} 大約能審 {count} 份 10 頁左右的合同",
       "perk2": "{amount} 大約能查 {count} 次法規或案例",
-      "perk3": "剪貼板和文件暫存區不限量，免費",
-      "perk4": "200MB 雲中轉空間，取件確認後釋放",
-      "price": "{amount} 起",
       "title": "充值"
     },
     "pro": {
-      "badge": "推薦 · 高頻工作",
       "checkout": {
-        "amountLabel": "應付",
         "back": "回傳",
-        "choosePlan": "選擇 Pro 方案",
         "pay": "付款",
         "close": "暫不支付",
         "comingSoon": "Pro 購買暫未開放",
-        "continue": "微信支付",
         "creating": "正在建立訂單…",
         "failed": "下單失敗",
-        "monthly": "月付",
-        "perMonth": "/ 月",
-        "qrHint": "支付成功後權益立即到帳；一次性購買，不會自動扣款。",
+        "qrHint": "支付成功後權益立即到帳。",
         "retry": "重試",
         "scan": "微信掃碼支付 · 個人 Pro",
         "successAccount": "查看 Pro 權益",
-        "successBody": "支付成功。個人 Pro 已開通，有效期至 {date}。雲端 AI 可繼續使用。一次性購買，不會自動扣款。",
-        "successBodyPending": "支付成功。個人 Pro 已開通，有效期見帳戶頁。雲端 AI 可繼續使用。一次性購買，不會自動扣款。",
+        "successBody": "支付成功。個人 Pro 已開通，有效期至 {date}。雲端 AI 可繼續使用。不自動扣款。",
+        "successBodyPending": "支付成功。個人 Pro 已開通，有效期見帳戶頁。雲端 AI 可繼續使用。不自動扣款。",
         "successDownload": "回到專案 / 下載桌面端",
         "successPending": "正在確認支付結果…",
         "successTitle": "歡迎使用個人 Pro",
         "successUnknown": "暫未查到支付結果，如已扣款請稍後在帳戶頁查看。",
-        "terms": "一次性購買，不會自動扣款；退款與發票以協議為準。",
+        "terms": "退款與發票以協議為準。",
         "timeout": "還沒有確認到付款。已經付過的，請不要再付，確認後會自動到帳。還沒付的，仍可以掃上面的碼。",
         "expired": "QR 碼已經過期。已經付過的，請不要再付，確認後會自動到帳。還沒付的，請重新產生 QR 碼。",
         "expiredTitle": "支付結果尚未確認",
         "newCode": "重新產生 QR 碼",
-        "bqtRenewHint": "個人 Pro 權益隨包晴天會員提供，請在包晴天 App 內續費會員。",
-        "introSummary": "每次 30 天，前 {months} 次 {intro}，之後 {standard}。",
-        "valueSummary": "{monthly} 的 AI 用量，每週最多 {weekly} · 3GB 持久雲存儲，專案目錄跨端統一"
+        "bqtRenewHint": "個人 Pro 權益隨包晴天會員提供，請在包晴天 App 內續費會員。"
       },
-      "ctaPrimary": "免費開始使用",
-      "ctaSecondary": "開通個人 Pro",
+      "ctaSecondary": "開通 Pro",
       "excludes": "不含：律所多人席位、私有化、商業閉源授權、Certified 部署；市集付費技能 按 listing 另計。",
       "footnote": "沒用完的 AI 用量不留到下次。用完後預設停用，也可以改用充值餘額。",
-      "perk1": "{monthly} 的 AI 用量，每週最多 {weekly}",
-      "perk3": "3GB 持久雲存儲，專案目錄跨端統一",
-      "perk4": "週期用量、剩餘額度與重置時間清楚可查",
+      "perk1": "{monthly} 的 AI 用量，每週最多用 {weekly}",
       "price": "{monthly} / 30 天",
       "title": "個人 Pro",
-      "trial": "一次購買，享用 30 天；不自動扣款。",
-      "introNote": "每次 30 天，前 {months} 次 {intro}，之後 {standard}。",
-      "ctaIntro": "立即 {price} 開通 Pro",
-      "iphone": "在 iPhone 上訂閱的例外：由 App Store 自動續費，可隨時取消。"
+      "trial": "不自動扣款。",
+      "introNote": "30 天 {intro}（前 {months} 次），之後每 30 天 {standard}。",
+      "iphone": "在 iPhone 上買的會自動續費。"
     },
     "saasFaq": {
       "agpl": {
@@ -1728,7 +1705,7 @@
         "q": "AGPL 與商業授權有何區別？"
       },
       "allowance": {
-        "a": "充值的錢不過期，用多少扣多少。Pro 每 30 天含 {monthly} 的 AI 用量，每週最多 {weekly}，沒用完的不留到下次。",
+        "a": "充值的錢不過期，用多少扣多少。Pro 每 30 天含 {monthly} 的 AI 用量，每週最多用 {weekly}，沒用完的不留到下次。",
         "q": "訂閱額度與充值餘額有什麼區別？"
       },
       "refund": {
@@ -1749,8 +1726,7 @@
       },
       "title": "常見問題",
       "intro": {
-        "q": "首 {months} 個月 {intro}/月體驗價怎麼算？到期會自動扣款嗎？",
-        "a": "每個帳號前 {months} 次按月購買個人 Pro 均享 {intro}/月體驗價（每次 30 天），第 4 次起恢復正價 {standard}/月。微信掃碼為一次性付款，到期前不會自動扣款。"
+        "q": "Pro 怎麼收費？會自動扣款嗎？"
       }
     },
     "subscriptionCrossLinkLabel": "三檔方案：按需使用 / 個人 Pro / 獨立部署",
@@ -1830,7 +1806,6 @@
       "title": "既然是開源專案，為什麼還要收費？",
       "transparencyLine": "每半年在 GitHub 與官網公佈一次帳目與使用情況"
     },
-    "heroSubtitleIntro": "充值的錢不過期。個人 Pro 每次 30 天：前 {months} 次 {intro}，之後 {standard}。",
     "use": {
       "title": "每項多少錢",
       "law": "法規、案例檢索",
@@ -1843,6 +1818,18 @@
       "fromPrice": "{price} 起",
       "ai": "AI 對話按實際用量收費，每次用完都會顯示花了多少。",
       "rounded": "金額四捨五入到分。"
+    },
+    "panes": {
+      "orMore": "起",
+      "never": "不過期。",
+      "questions": "大約問 {count} 個問題",
+      "law": "*或*查 {count} 次法規",
+      "contracts": "*或*審 {count} 份 10 頁的合同",
+      "days": "30 天",
+      "after": "前 {months} 次，之後每 30 天 {standard}。",
+      "aiUse": "{monthly} 的 AI 用量",
+      "weekly": "每週最多用 {weekly}",
+      "storage": "{size} 雲端空間"
     }
   },
   "purchase": {

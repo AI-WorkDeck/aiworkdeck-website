@@ -15,6 +15,9 @@ export const PRO_INTRO_MONTHS = 3 as const;
 /** 「¥10 大约能……」里的 10 元 / 10 美元，也是最小的充值按钮。 */
 export const TOP_UP_EXAMPLE_CENTS = 1000;
 
+/** 10 元 / 10 美元大约能问几个问题。按 2026-12 两站实际用量算：四个问题里三个比这便宜，再往下取整。 */
+export const QUESTIONS_PER_EXAMPLE: Record<SiteId, number> = { cn: 30, intl: 250 };
+
 /**
  * 审一份 10 页左右的合同，用户付多少（分）。实测，取两次里贵的一次：2026-12-26，Qwen3.8-Max，按价目 × 1.2，14 条批注。
  * 程序或价目有大改动就重测。国际站没有实测，不写。
@@ -84,7 +87,25 @@ export const SUBSCRIPTION_LIMITS_USD = { monthlyCents: 10000, weeklyCents: 2700,
 export const SUBSCRIPTION_LIMITS: { monthlyCents: number; weeklyCents: number; cloudStorageBytes: number; relayBytes: number } =
     IS_USD_SITE ? SUBSCRIPTION_LIMITS_USD : SUBSCRIPTION_LIMITS_CNY;
 
-/** 把「{monthly} 的 AI 用量，每周最多 {weekly}」填成金额。 */
-export const aiUseLine = (text: string): string => text
-    .replace('{monthly}', formatSiteAmount(SUBSCRIPTION_LIMITS.monthlyCents).replace(/\.00$/, ''))
-    .replace('{weekly}', formatSiteAmount(SUBSCRIPTION_LIMITS.weeklyCents).replace(/\.00$/, ''));
+/** 整数金额不带小数：¥10、¥4.43。 */
+export const shortAmount = (cents: number): string => formatSiteAmount(cents).replace(/\.00$/, '');
+
+/** Pro 的占位符 → 本站的数字。 */
+export const PRO_VALUES: Record<string, string> = {
+    months: String(PRO_INTRO_MONTHS),
+    intro: SITE_SAAS_PRICING.proIntroMonthly,
+    standard: SITE_SAAS_PRICING.proMonthly,
+    monthly: shortAmount(SUBSCRIPTION_LIMITS.monthlyCents),
+    weekly: shortAmount(SUBSCRIPTION_LIMITS.weeklyCents),
+    size: `${SUBSCRIPTION_LIMITS.cloudStorageBytes / 1024 ** 3} GB`,
+};
+/** 占位符换成金额。阿拉伯语句子里金额要隔开，不然「¥149」会显示成「149¥」。 */
+export const fillAmounts = (text: string, values: Record<string, string>): string => {
+    const rtl = /[\u0600-\u06FF]/.test(text);
+    return text.replace(/\{(\w+)\}/g, (all, key) => key in values ? (rtl ? `\u2066${values[key]}\u2069` : values[key]) : all);
+};
+export const proText = (text: string): string => fillAmounts(text, PRO_VALUES);
+
+/** 「不自动扣款。在 iPhone 上买的会自动续费。」App Store 订阅只在国内站有，国际站只说前一句。`p` = dict.pricingPage.pro */
+export const proRenewal = (p: { trial: string; iphone: string }): string =>
+    siteConfig.paymentChannel === 'wxpay' ? `${p.trial}${p.trial.endsWith('。') ? '' : ' '}${p.iphone}` : p.trial;

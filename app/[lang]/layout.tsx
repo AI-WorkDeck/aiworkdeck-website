@@ -7,6 +7,7 @@ import '../workspace-tour.css';
 import '../ide-home.css';
 import '../glass-home.css';
 import '../glass-site.css';
+import '../glass-pricing.css';
 import { i18n, isLocale, LOCALE_META, type Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import { Suspense } from 'react';

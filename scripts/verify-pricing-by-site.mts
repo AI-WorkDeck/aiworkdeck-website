@@ -29,19 +29,21 @@ if (!site) {
     const getDictionary = async (lang: string) => JSON.parse(fs.readFileSync(path.join(repo, 'dictionaries', `${lang}.json`), 'utf8'));
     for (const lang of ['en', 'zh', 'ja'] as const) {
         const dict = await getDictionary(lang);
-        const html = renderToStaticMarkup(React.createElement(PricingPageView, { lang, t: dict.pricingPage, download: dict.common.webWorkbench.download, grantLabels: dict.common?.grant }));
+        const html = renderToStaticMarkup(React.createElement(PricingPageView, { lang, t: dict.pricingPage, grantLabels: dict.common?.grant }));
         const text = html.replace(/<[^>]+>/g, ' ');
         for (const jargon of ['MARKETPLACE-TERMS', '×1.2', 'counsel', '法务书面确认', 'gross×split', 'ARR']) {
             assert.ok(!text.includes(jargon), `${site}/${lang}: no internal jargon "${jargon}"`);
         }
         if (site === 'intl') {
             assert.ok(!text.includes('¥'), `intl/${lang}: no yuan prices`);
-            assert.ok(text.includes(dict.pricingPage.pro.title), `intl/${lang}: Personal Pro card shown`);
+            assert.ok(text.includes(dict.pricingPage.pro.ctaSecondary), `intl/${lang}: Pro shown`);
+            assert.ok(!/iPhone/.test(text.slice(0, text.indexOf(dict.pricingPage.team.title))), `intl/${lang}: Pro is not sold on iPhone here`);
+            assert.ok(!text.includes(dict.pricingPage.panes.contracts.split(/\{count\}|\*/).sort((a: string, b: string) => b.length - a.length)[0].trim()), `intl/${lang}: no number of contracts until it is measured`);
             assert.ok(text.includes('$1.99') && text.includes('$19.99'), `intl/${lang}: USD Pro intro and standard prices`);
-            assert.ok(/\$100/.test(text), `intl/${lang}: USD wallet top-up shown`);
+            assert.ok(/\$100/.test(text), `intl/${lang}: USD allowance shown`);
         } else {
-            assert.ok(text.includes(dict.pricingPage.pro.title), `cn/${lang}: Personal Pro card stays`);
-            assert.ok(text.includes('¥149') || text.includes('¥9.9'), `cn/${lang}: CNY Pro price stays`);
+            assert.ok(text.includes(dict.pricingPage.pro.iphone), `cn/${lang}: bought on iPhone it renews`);
+            assert.ok(text.includes('¥149') && text.includes('¥9.9'), `cn/${lang}: CNY Pro price stays`);
         }
     }
     // Home-page teaser (POLISH W4): its price line follows the site's currency in every locale.

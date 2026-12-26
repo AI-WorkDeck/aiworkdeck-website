@@ -210,7 +210,7 @@
         "line": "ソフトは無料。AI は使った分だけ。",
         "primary": "Pro特典を見る",
         "secondary": "無料で始める",
-        "introOffer": "Personal Pro · 1回30日間、最初の{months}回は {intro}、その後は {standard}。"
+        "introOffer": "Personal Pro · 30日間 {intro}（最初の{months}回）、その後は30日ごとに {standard}。"
       },
       "internal": {
         "badge": "おすすめ",
@@ -1459,7 +1459,7 @@
       "details": "プランと特典を表示",
       "bqtSource": "Baoqingtian 会員による提供",
       "bqtRenewHint": "個人 Pro の特典は Baoqingtian 会員に含まれます。Baoqingtian アプリで会員を更新してください。",
-      "introEligible": "初回特典を利用可能（残り {remaining} / {total} ヶ月）"
+      "introEligible": "最初の{total}回の価格は、あと{remaining}回使えます。"
     },
     "rechargeOrderDesc": "ウォレットへのチャージ",
     "quotaSyncFailed": "クォータの同期が未完了です。しばらくしてから更新してください。",
@@ -1514,7 +1514,7 @@
       "priorityHint": "DeepSeek モデルの利用は包晴天ポイントから優先して差し引かれ、ポイントが不足すると自動的にアカウント残高を使います。その他のモデルとサービスはアカウント残高を使います。",
       "fetchedAt": "{time} 更新"
     },
-    "rechargeProTip": "Personal Pro：{aiUse}。1回30日間、最初の{months}回は {intro}、その後は {standard}。",
+    "rechargeProTip": "Personal Pro：{aiUse}。30日間 {intro}（最初の{months}回）、その後は30日ごとに {standard}。",
     "rechargeProTipCta": "Personal Pro を見る",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -2278,43 +2278,23 @@
     },
     "openSource": {
       "title": "チャージ",
-      "price": "{amount} から",
       "desc": "有効期限なし。使った分だけのお支払い。",
       "perk1": "{amount} で10ページ前後の契約書を約{count}件レビュー",
-      "perk2": "{amount} で法令・判例を約{count}回検索",
-      "perk3": "クリップボードとファイル置き場は無制限、無料",
-      "perk4": "200MBの一時中継ストレージ、受領後に解放",
-      "agplTitle": "AGPLの境界（網羅的ではありません）",
-      "agplCanLabel": "許可されること：",
-      "agplCan": "調査、個人利用、およびAGPL-3.0の義務（対応するソースコードの開示を含む）に基づくセルフホスト／再配布。",
-      "agplNeedLabel": "商用ライセンスが必要な典型例：",
-      "agplNeed": "WorkDeckまたはその派生物をクローズドソースの製品/SaaSとして提供すること。AGPLのネットワーク相互作用開示義務を満たさずにネットワークサービスを提供すること。クローズドな商用提供のためにプロプライエタリな同一プロセスのプラグイン/カスタマイズを出荷すること。商標、認証マーク、または公式の認定承認が必要なこと。",
-      "agplFootnote": "網羅的なリストではありません。詳細はリポジトリの legal/ をご覧ください（COMMERCIAL-LICENSE を含む）。ご質問：hi@aiworkdeck.com。",
-      "agplLegalLink": "COMMERCIAL-LICENSEを見る",
-      "ctaSecondary": "チャージ"
+      "perk2": "{amount} で法令・判例を約{count}回検索"
     },
     "pro": {
-      "badge": "おすすめ",
       "title": "Personal Pro",
       "price": "{monthly} / 30日",
-      "trial": "1回の購入で30日間利用可能。自動更新はありません。",
+      "trial": "自動更新なし。",
       "perk1": "{monthly} 分の AI 利用、週の上限は {weekly}",
-      "perk3": "共有プロジェクトカタログ付きの3GBの永続クラウドストレージ",
-      "perk4": "使用量、残り枠、リセット時刻を確認",
       "excludes": "含まれないもの：法人向け複数ライセンスプラン、オンプレミス、クローズドソース商用ライセンス、Certified導入。マーケットプレイスの有料Skillsは掲載ごとに課金されます。",
-      "ctaPrimary": "無料で始める",
-      "ctaSecondary": "Personal Proを入手",
+      "ctaSecondary": "Pro を開始",
       "footnote": "使い残した AI 利用分は繰り越されません。使い切ると AI は停止しますが、チャージ残高に切り替えることもできます。",
       "checkout": {
-        "choosePlan": "Proプランを選択",
         "pay": "支払う",
-        "monthly": "月払い",
-        "perMonth": "/ 月",
-        "continue": "WeChat Payで支払う",
         "creating": "注文を作成しています…",
         "scan": "WeChat Pay · Personal Pro",
-        "qrHint": "支払い後すぐにアクセス可能。一回限りの購入 — 自動更新なし。",
-        "amountLabel": "金額",
+        "qrHint": "支払い後すぐにアクセス可能。",
         "timeout": "お支払いはまだ確認されていません。すでにお支払い済みの場合は、もう一度支払わないでください。確認され次第、自動的に反映されます。まだの場合は、上のコードを引き続き読み取れます。",
         "expired": "このコードの有効期限が切れました。すでにお支払い済みの場合は、もう一度支払わないでください。確認され次第、自動的に反映されます。まだの場合は、新しいコードを発行してください。",
         "expiredTitle": "お支払いはまだ確認されていません",
@@ -2323,22 +2303,19 @@
         "retry": "再試行",
         "close": "後で",
         "back": "戻る",
-        "terms": "一回限りの購入、自動更新なし。返金と請求書は契約に従います。",
+        "terms": "返金と請求書は契約に従います。",
         "comingSoon": "現在Pro購入はご利用いただけません",
         "successTitle": "Personal Proへようこそ",
-        "successBody": "支払いが完了しました。Personal Proは{date}まで有効です。クラウドAIは引き続きご利用いただけます。一回限りの購入 — 自動更新なし。",
-        "successBodyPending": "支払いが完了しました。Personal Proは有効です。終了日はアカウントページでご確認ください。クラウドAIは引き続きご利用いただけます。一回限りの購入 — 自動更新なし。",
+        "successBody": "支払いが完了しました。Personal Proは{date}まで有効です。クラウドAIは引き続きご利用いただけます。自動更新なし。",
+        "successBodyPending": "支払いが完了しました。Personal Proは有効です。終了日はアカウントページでご確認ください。クラウドAIは引き続きご利用いただけます。自動更新なし。",
         "successAccount": "Proプランを見る",
         "successDownload": "プロジェクトに戻る / ダウンロード",
         "successPending": "支払いを確認中…",
         "successUnknown": "支払い結果はまだありません。請求が発生している場合は、まもなくアカウントページをご確認ください。",
-        "bqtRenewHint": "個人 Pro の特典は Baoqingtian 会員に含まれます。Baoqingtian アプリで会員を更新してください。",
-        "introSummary": "1回30日間、最初の{months}回は {intro}、その後は {standard}。",
-        "valueSummary": "{monthly} 分の AI 利用、週の上限は {weekly} · 共有プロジェクトカタログ付きの3GBの永続クラウドストレージ"
+        "bqtRenewHint": "個人 Pro の特典は Baoqingtian 会員に含まれます。Baoqingtian アプリで会員を更新してください。"
       },
-      "introNote": "1回30日間、最初の{months}回は {intro}、その後は {standard}。",
-      "ctaIntro": "{price} で Pro を開始",
-      "iphone": "iPhone での購読は例外です。App Store が自動更新し、いつでも解約できます。"
+      "introNote": "30日間 {intro}（最初の{months}回）、その後は30日ごとに {standard}。",
+      "iphone": "iPhone で購入した場合は自動更新されます。"
     },
     "team": {
       "title": "専用導入",
@@ -2398,8 +2375,7 @@
         "a": "200MBは一時的な占有容量であり、月間トラフィックではありません。受取後に解放されます。未受取のアイテムは30日後に失効します。Proには別途、永続ストレージ3GBが含まれます。デスクトップ上のファイルには、そのデスクトップがオンラインである必要があります。期限切れ後も既存のクラウドファイルはダウンロードまたは削除できますが、新規アップロードはブロックされます。"
       },
       "intro": {
-        "q": "最初の {months} ヶ月 {intro}/月の特典はどのように適用されますか？自動更新されますか？",
-        "a": "各アカウントにつき最初の {months} 回の月間購入（各30日）が {intro}/月となり、4回目以降は通常価格 {standard}/月になります。すべて都度払いで自動課金はありません。"
+        "q": "Pro の料金は？ 自動更新されますか？"
       }
     },
     "deploymentBanner": {
@@ -2408,7 +2384,6 @@
       "body": "チーム規模、モデルモード、オプションサービスに基づいて、サーバー、人員、初年度予算を見積もります。",
       "cta": "デプロイプランナーを開く"
     },
-    "heroSubtitleIntro": "チャージした金額に有効期限はありません。Personal Pro は1回30日間：最初の{months}回は {intro}、その後は {standard}。",
     "use": {
       "title": "項目ごとの料金",
       "law": "法令・判例検索",
@@ -2421,6 +2396,18 @@
       "fromPrice": "{price} から",
       "ai": "AI チャットは実際の利用量に応じた料金で、回答のたびにアプリに費用が表示されます。",
       "rounded": "金額はセント単位に四捨五入しています。"
+    },
+    "panes": {
+      "orMore": "から",
+      "never": "有効期限なし。",
+      "questions": "約 {count} 回の質問",
+      "law": "*または*法令検索 {count} 回",
+      "contracts": "*または*10ページの契約書レビュー {count} 件",
+      "days": "30日間",
+      "after": "最初の{months}回。その後は30日ごとに {standard}。",
+      "aiUse": "{monthly} 分の AI 利用",
+      "weekly": "利用は週 {weekly} まで",
+      "storage": "{size} のクラウド容量"
     }
   },
   "notFoundPage": {
@@ -2558,7 +2545,7 @@
         "videoLoading": "動画を読み込んでいます…",
         "videoError": "動画を再生できません。通信が遅いか、リンクの有効期限が切れている可能性があります。",
         "videoRetry": "再試行",
-        "introOffer": "Personal Pro · 1回30日間、最初の{months}回は {intro}、その後は {standard}。 →"
+        "introOffer": "Personal Pro · 30日間 {intro}（最初の{months}回）、その後は30日ごとに {standard}。 →"
       },
       "facts": {
         "license": "オープンソースライセンス",

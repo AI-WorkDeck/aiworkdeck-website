@@ -5,16 +5,11 @@ import { pageAlternates } from '@/lib/page-metadata';
 import { PricingPageView } from '@/components/pricing/PricingPageView';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { faqPageJsonLd } from '@/lib/structured-data';
-import { PRO_INTRO_MONTHS, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
+import { proRenewal, proText } from '@/lib/saas-pricing';
 import { SITE_ID, siteConfig } from '@/lib/site-config';
 
 /** 注册赠额取自服务器上的设置；构建时预渲染会写成缺省金额（国内站曾显示 ¥19.90，实际送 ¥20）。 */
 export const dynamic = 'force-dynamic';
-
-const formatIntro = (text: string) => text
-    .replace('{months}', String(PRO_INTRO_MONTHS))
-    .replace('{intro}', SITE_SAAS_PRICING.proIntroMonthly)
-    .replace('{standard}', SITE_SAAS_PRICING.proMonthly);
 
 /**
  * 独立订阅定价页（定稿 v2）。
@@ -30,7 +25,7 @@ export async function generateMetadata({
     const t = dict.pricingPage;
     return {
         title: t.heroTitle,
-        description: `${t.heroTitle} ${formatIntro(t.heroSubtitleIntro)}`,
+        description: `${t.heroTitle} Pro: ${proText(t.pro.introNote)}`,
         alternates: pageAlternates(lang, '/pricing', { crossSite: true }),
     };
 }
@@ -46,7 +41,7 @@ export default async function PricingPage({
 
     const intl = SITE_ID === 'intl';
     const faqLd = [
-        ...(t.saasFaq.intro && !intl ? [{ q: formatIntro(t.saasFaq.intro.q), a: formatIntro(t.saasFaq.intro.a) }] : []),
+        { q: t.saasFaq.intro.q, a: `${proText(t.pro.introNote)} ${proRenewal(t.pro)}` },
         ...(intl ? [] : [{ q: t.saasFaq.seats.q, a: t.saasFaq.seats.a }]),
         { q: t.saasFaq.agpl.q, a: t.saasFaq.agpl.a },
         { q: t.saasFaq.refund.q, a: t.saasFaq.refund.a.replace('{email}', siteConfig.legalEntity.contactEmail) },
@@ -56,7 +51,7 @@ export default async function PricingPage({
     return (
         <>
             <JsonLd data={faqPageJsonLd(faqLd)} />
-            <PricingPageView lang={lang} t={t} download={dict.common.webWorkbench.download} grantLabels={dict.common?.grant} />
+            <PricingPageView lang={lang} t={t} grantLabels={dict.common?.grant} />
         </>
     );
 }

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { LOCALE_META, type Locale } from '@/i18n-config';
 import type { EntitlementRow } from '@/lib/purchases';
-import { SITE_SAAS_PRICING, PRO_INTRO_MONTHS } from '@/lib/saas-pricing';
+import { proRenewal, proText, SITE_SAAS_PRICING, PRO_INTRO_MONTHS } from '@/lib/saas-pricing';
 import { ProCheckout, type ProIntroOfferState } from '@/components/pricing/ProCheckout';
 
 /** The desktop subscription link lands here; keep purchase separate from wallet top-ups. */
@@ -18,7 +18,7 @@ export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, p
     introOffer?: ProIntroOfferState;
 }) {
     const t = dict.accountPage.subscription;
-    const p = dict.pricingPage.pro;
+    const { pro: p, panes } = dict.pricingPage;
     const introEligible = introOffer ? introOffer.eligible : true;
     const remaining = introOffer?.remainingMonths ?? PRO_INTRO_MONTHS;
     const total = introOffer?.totalMonths ?? PRO_INTRO_MONTHS;
@@ -42,20 +42,14 @@ export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, p
                         {entitlement.orderId === 'bqt-member' && <> · {t.bqtSource}</>}
                     </p>}
                     <p className="max-w-2xl text-sm leading-relaxed text-neutral-gray-medium">{t.description}</p>
-                    <p className="text-sm text-neutral-gray-medium">{p.trial}</p>
+                    <p className="text-sm text-neutral-gray-medium">{proRenewal(p)}</p>
                 </div>
                 <div className="w-full shrink-0 space-y-3 md:w-64">
-                    {bqtMember ? <ProCheckout lang={lang} ctaLabel={t.renew} labels={{ ...p.checkout, introNote: p.introNote, bqtRenewHint: t.bqtRenewHint }} bqtMember />
+                    {bqtMember ? <ProCheckout lang={lang} ctaLabel={t.renew} pro={{ ...p, checkout: { ...p.checkout, bqtRenewHint: t.bqtRenewHint } }} panes={panes} bqtMember />
                     : <>
-                        <div className="flex flex-wrap items-baseline gap-2">
-                            <p className="text-xl font-semibold text-neutral-dark-bg">
-                                {p.price.replace('{monthly}', introEligible ? SITE_SAAS_PRICING.proIntroMonthly : SITE_SAAS_PRICING.proMonthly)}
-                            </p>
-                            {introEligible && (
-                                <span className="text-sm text-neutral-gray-medium line-through">
-                                    {p.price.replace('{monthly}', SITE_SAAS_PRICING.proMonthly)}
-                                </span>
-                            )}
+                        <div>
+                            <p className="gp-price gp-price-s"><bdi>{introEligible ? SITE_SAAS_PRICING.proIntroMonthly : SITE_SAAS_PRICING.proMonthly}</bdi> <small>{panes.days}</small></p>
+                            {introEligible && <p className="text-sm text-neutral-gray-dark">{proText(panes.after)}</p>}
                         </div>
                         {introEligible && t.introEligible && (
                             <p className="text-xs font-medium text-king-forest">
@@ -65,7 +59,8 @@ export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, p
                         <ProCheckout
                             lang={lang}
                             ctaLabel={entitlement ? t.renew : p.ctaSecondary}
-                            labels={{ ...p.checkout, introNote: p.introNote }}
+                            pro={p}
+                            panes={panes}
                             purchaseEnabled={purchaseEnabled}
                             introOffer={introOffer}
                         />

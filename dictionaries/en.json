@@ -216,7 +216,7 @@
         "line": "The software is free. Pay for the AI you use.",
         "primary": "Explore Pro benefits",
         "secondary": "Get started free",
-        "introOffer": "Personal Pro · 30 days at a time, {intro} the first {months} times, then {standard}."
+        "introOffer": "Personal Pro · {intro} for 30 days (first {months} times), then {standard} per 30 days."
       },
       "internal": {
         "badge": "Recommended",
@@ -1489,7 +1489,7 @@
       "details": "View plan and benefits",
       "bqtSource": "provided by your Baoqingtian membership",
       "bqtRenewHint": "Pro benefits come with your Baoqingtian membership. Renew it in the Baoqingtian app.",
-      "introEligible": "Intro offer available ({remaining} of {total} months remaining)"
+      "introEligible": "The price for the first {total} times is still good for {remaining}."
     },
     "rechargeOrderDesc": "Wallet top-up",
     "quotaSyncFailed": "Quota sync incomplete. Please refresh shortly.",
@@ -1544,7 +1544,7 @@
       "priorityHint": "DeepSeek usage is paid from your Baoqingtian points first; when points run out it automatically uses your account balance. Other models and services use your account balance.",
       "fetchedAt": "Updated {time}"
     },
-    "rechargeProTip": "Personal Pro: {aiUse}. 30 days at a time, {intro} the first {months} times, then {standard}.",
+    "rechargeProTip": "Personal Pro: {aiUse}. {intro} for 30 days (first {months} times), then {standard} per 30 days.",
     "rechargeProTipCta": "See Personal Pro",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -2311,43 +2311,23 @@
     },
     "openSource": {
       "title": "Top up",
-      "price": "from {amount}",
       "desc": "Never expires. You pay for what you use.",
       "perk1": "{amount} reviews about {count} contracts of around 10 pages",
-      "perk2": "{amount} is about {count} law or case look-ups",
-      "perk3": "Unlimited clipboard and file staging, free",
-      "perk4": "200 MB phone-to-desktop relay, cleared once files arrive",
-      "agplTitle": "AGPL boundary (non-exhaustive)",
-      "agplCanLabel": "You may: ",
-      "agplCan": "use it for research or personal work, and self-host or redistribute it under the AGPL-3.0 (including publishing the corresponding source).",
-      "agplNeedLabel": "Typical cases that need a commercial license: ",
-      "agplNeed": "offering WorkDeck or derivatives as a closed-source product/SaaS; providing network services without meeting AGPL network-interaction disclosure; shipping proprietary same-process plugins/customizations for closed commercial delivery; needing trademarks, certification marks, or official Certified endorsement.",
-      "agplFootnote": "Non-exhaustive list; details in repo legal/ (including COMMERCIAL-LICENSE). Questions: hi@aiworkdeck.com.",
-      "agplLegalLink": "View COMMERCIAL-LICENSE",
-      "ctaSecondary": "Top up"
+      "perk2": "{amount} is about {count} law or case look-ups"
     },
     "pro": {
-      "badge": "Recommended",
       "title": "Personal Pro",
       "price": "{monthly} / 30 days",
-      "trial": "One purchase covers 30 days. No automatic renewal.",
+      "trial": "No automatic renewal.",
       "perk1": "{monthly} of AI use, up to {weekly} a week",
-      "perk3": "3GB persistent cloud storage with a shared project catalog",
-      "perk4": "See usage, remaining allowance and reset times",
       "excludes": "Not included: multi-seat firm plans, on-prem, closed-source commercial licenses, Certified deployments; paid marketplace Skills billed per listing.",
-      "ctaPrimary": "Get started free",
-      "ctaSecondary": "Get Personal Pro",
+      "ctaSecondary": "Get Pro",
       "footnote": "Unused AI does not carry over. When it runs out, AI stops unless you choose to use your balance.",
       "checkout": {
-        "choosePlan": "Choose a Pro plan",
         "pay": "Pay",
-        "monthly": "Monthly",
-        "perMonth": "/ month",
-        "continue": "Pay with WeChat",
         "creating": "Creating order…",
         "scan": "WeChat Pay · Personal Pro",
-        "qrHint": "Access starts right after payment. One-time purchase — no auto-renewal.",
-        "amountLabel": "Amount",
+        "qrHint": "Access starts right after payment.",
         "timeout": "Payment not confirmed yet. If you have already paid, don't pay again: it is credited automatically once confirmed. If not, you can still scan the code above.",
         "expired": "This code has expired. If you have already paid, don't pay again: it is credited automatically once confirmed. If not, please get a new code.",
         "expiredTitle": "Payment not confirmed yet",
@@ -2356,22 +2336,19 @@
         "retry": "Retry",
         "close": "Not now",
         "back": "Back",
-        "terms": "One-time purchase, no auto-renewal. Refunds and invoices follow the agreement.",
+        "terms": "Refunds and invoices follow the agreement.",
         "comingSoon": "Pro purchase is not available right now",
         "successTitle": "Welcome to Personal Pro",
-        "successBody": "Payment successful. Personal Pro is active through {date}. Cloud AI stays available. One-time purchase — no auto-renewal.",
-        "successBodyPending": "Payment successful. Personal Pro is active; see your account for the end date. Cloud AI stays available. One-time purchase — no auto-renewal.",
+        "successBody": "Payment successful. Personal Pro is active through {date}. Cloud AI stays available. No automatic renewal.",
+        "successBodyPending": "Payment successful. Personal Pro is active; see your account for the end date. Cloud AI stays available. No automatic renewal.",
         "successAccount": "View Pro plan",
         "successDownload": "Back to projects / Download",
         "successPending": "Confirming payment…",
         "successUnknown": "No payment result yet. If you were charged, check your account page shortly.",
-        "bqtRenewHint": "Pro benefits come with your Baoqingtian membership. Renew it in the Baoqingtian app.",
-        "introSummary": "30 days at a time, {intro} the first {months} times, then {standard}.",
-        "valueSummary": "{monthly} of AI use, up to {weekly} a week · 3GB persistent cloud storage with a shared project catalog"
+        "bqtRenewHint": "Pro benefits come with your Baoqingtian membership. Renew it in the Baoqingtian app."
       },
-      "introNote": "30 days at a time, {intro} the first {months} times, then {standard}.",
-      "ctaIntro": "Get Pro for {price}",
-      "iphone": "Except on iPhone: there the App Store renews it automatically, and you can cancel any time."
+      "introNote": "{intro} for 30 days (first {months} times), then {standard} per 30 days.",
+      "iphone": "Bought on iPhone, it renews by itself."
     },
     "team": {
       "title": "Dedicated deployment",
@@ -2431,8 +2408,7 @@
         "a": "200MB is temporary occupancy, not monthly traffic. It is freed after receipt; uncollected items expire after 30 days. Pro separately includes 3GB persistent storage. Files on your desktop require that desktop to be online. After expiry, existing cloud files remain downloadable or deletable, but new uploads are blocked."
       },
       "intro": {
-        "q": "How does the {intro}/mo for {months} months intro offer work? Does it auto-renew?",
-        "a": "Your account receives the {intro}/mo intro rate for its first {months} monthly Pro purchases (30 days each). Starting with the 4th purchase, the regular {standard}/mo rate applies. Each pass is a one-time payment with no auto-renewal."
+        "q": "What does Pro cost? Does it renew by itself?"
       }
     },
     "deploymentBanner": {
@@ -2441,7 +2417,6 @@
       "body": "Estimate servers, staffing and first-year budget by team size, model mode and optional services.",
       "cta": "Open deployment planner"
     },
-    "heroSubtitleIntro": "Money you top up never expires. Personal Pro is 30 days at a time: {intro} the first {months} times, then {standard}.",
     "use": {
       "title": "What things cost",
       "law": "Law or case look-up",
@@ -2454,6 +2429,18 @@
       "fromPrice": "from {price}",
       "ai": "AI chat is charged by actual use, and the app shows the cost after each answer.",
       "rounded": "Amounts are rounded to the cent."
+    },
+    "panes": {
+      "orMore": "or more",
+      "never": "Never expires.",
+      "questions": "About {count} questions",
+      "law": "*or* {count} law look-ups",
+      "contracts": "*or* {count} ten-page contracts reviewed",
+      "days": "30 days",
+      "after": "First {months} times, then {standard} per 30 days.",
+      "aiUse": "{monthly} of AI use",
+      "weekly": "use up to {weekly} a week",
+      "storage": "{size} cloud storage"
     }
   },
   "notFoundPage": {
@@ -2591,7 +2578,7 @@
         "videoLoading": "Loading video…",
         "videoError": "The video can't play right now — the connection may be slow or the link expired.",
         "videoRetry": "Try again",
-        "introOffer": "Personal Pro · 30 days at a time, {intro} the first {months} times, then {standard}. →"
+        "introOffer": "Personal Pro · {intro} for 30 days (first {months} times), then {standard} per 30 days. →"
       },
       "facts": {
         "license": "open-source license",

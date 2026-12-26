@@ -15,12 +15,12 @@ const render = (props = {}) => renderToStaticMarkup(createElement(AppRouterConte
 const fresh = render();
 assert.match(fresh, /id="subscription"/);
 assert.match(fresh, /尚未开通/);
-assert.match(fresh, /<button[^>]*>开通个人 Pro<\/button>/);
+assert.match(fresh, /<button[^>]*>开通 Pro<\/button>/);
 assert.match(fresh, /¥9\.9/);
 assert.match(fresh, /¥149/);
 assert.match(fresh, /3GB/);
 assert.match(fresh, /微信扫码支付/);
-assert.match(fresh, /30 天；不自动扣款/);
+assert.match(fresh, /不自动扣款。在 iPhone 上买的会自动续费/);
 const exhausted = render({
     introOffer: { eligible: false, priceCents: 990, standardPriceCents: 14900, totalMonths: 3, usedMonths: 3, remainingMonths: 0 },
 });
@@ -36,7 +36,7 @@ assert.match(disabled, /Pro 购买暂未开放/);
 assert.doesNotMatch(disabled, /微信扫码支付/);
 // International site: the same Subscribe button, paid by card through Stripe Checkout (prices are the site's constants).
 const international = render({ paymentChannel: 'stripe' });
-assert.match(international, /<button[^>]*>开通个人 Pro<\/button>/);
+assert.match(international, /<button[^>]*>开通 Pro<\/button>/);
 assert.match(international, /通过 Stripe 用银行卡付款/);
 assert.doesNotMatch(international, /国际站暂未开放|微信扫码支付/);
 assert.match(international, /href="\/zh\/pricing"/);
