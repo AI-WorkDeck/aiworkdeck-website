@@ -42,6 +42,23 @@ for (const lang of i18n.locales) {
     assert.equal(search(lang, example)[0], 'ep-lit-03', `${lang}: ${example} -> ${search(lang, example).slice(0, 4)}`);
     assert.deepEqual(Object.keys(t.searchWords), Object.keys(page('en').searchWords), lang);
 }
+// The title of ep-start-05 is a question without these words: assistant, on time, standing instructions
+const ASSISTANT_WORDS: Record<string, string[]> = {
+    zh: ['助理', '按时', '交办'], 'zh-hant': ['助理', '按時', '交辦'],
+    en: ['assistant', 'on schedule', 'standing instructions'], ar: ['مساعد', 'في موعدها', 'التعليمات الدائمة'],
+    de: ['Assistent', 'pünktlich', 'Daueranweisungen'], el: ['βοηθός', 'στην ώρα τους', 'μόνιμες οδηγίες'],
+    es: ['asistente', 'a su hora', 'instrucciones permanentes'], fr: ['assistant', "à l'heure prévue", 'instructions permanentes'],
+    hi: ['सहायक', 'तय समय पर', 'स्थायी निर्देश'], id: ['asisten', 'sesuai jadwal', 'instruksi tetap'],
+    it: ['assistente', "all'ora stabilita", 'istruzioni permanenti'], ja: ['アシスタント', '時間どおり', '継続指示'],
+    ko: ['어시스턴트', '제시간에', '상시 지시'], ms: ['pembantu', 'mengikut jadual', 'arahan tetap'],
+    nl: ['assistent', 'op tijd', 'vaste opdrachten'], pt: ['assistente', 'na hora marcada', 'instruções permanentes'],
+    ru: ['ассистент', 'по расписанию', 'постоянные поручения'], th: ['ผู้ช่วย', 'ตามเวลาที่ตั้งไว้', 'คำสั่งประจำ'],
+    tr: ['asistan', 'zamanında', 'kalıcı talimatlar'], vi: ['trợ lý', 'đúng giờ', 'chỉ thị thường trực'],
+};
+for (const lang of i18n.locales) for (const query of ASSISTANT_WORDS[lang]) {
+    // Second at worst: in ms, fr and it a word of ep-start-04 begins like "assistant"
+    assert.ok(search(lang, query).slice(0, 2).includes('ep-start-05'), `${lang}: ${query} -> ${search(lang, query).slice(0, 4)}`);
+}
 assert.ok(search('en', 'how do I record a meeting').every(id => ['ep-lit-03', 'ep-ext-02'].includes(id)), 'no videos that only share "how" or "do"');
 assert.deepEqual(search('en', 'zzzz'), []);
 assert.deepEqual(search('zh', '  '), []);
