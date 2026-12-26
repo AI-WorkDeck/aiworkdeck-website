@@ -5,11 +5,19 @@ import { PageHero } from '@/components/layout/PageHero';
 /**
  * 法律文本渲染件。服务端组件，无交互——这两页不需要任何 JS。
  *
- * 行内只认 `**加粗**`，自己切分后渲染成 <strong>，不用 dangerouslySetInnerHTML：
+ * 行内只认 `**加粗**` 和站内链接 `[文字](/路径)`，自己切分后渲染，不用 dangerouslySetInnerHTML：
  * 法律文本正是最不该给 XSS 留口子的地方。
  */
 
-function Inline({ text }: { text: string }) {
+/** 站内链接；只认以 / 开头的路径。 */
+function Links({ text }: { text: string }) {
+    return <>{text.split(/(\[[^\]]+\]\(\/[^)\s]*\))/).map((part, i) => {
+        const m = part.match(/^\[([^\]]+)\]\((\/[^)\s]*)\)$/);
+        return m ? <a key={i} href={m[2]} className="text-king-forest underline [overflow-wrap:anywhere]">{m[1]}</a> : <Fragment key={i}>{part}</Fragment>;
+    })}</>;
+}
+
+export function Inline({ text }: { text: string }) {
     // 按 ** 切分，奇数段即为强调段
     const parts = text.split('**');
     return (
@@ -20,14 +28,14 @@ function Inline({ text }: { text: string }) {
                         {part}
                     </strong>
                 ) : (
-                    <Fragment key={i}>{part}</Fragment>
+                    <Links key={i} text={part} />
                 )
             )}
         </>
     );
 }
 
-function Block({ block }: { block: LegalBlock }) {
+export function Block({ block }: { block: LegalBlock }) {
     if (block.type === 'p') {
         return (
             <p className="text-[15px] leading-[1.95] text-neutral-gray-dark">
@@ -90,15 +98,24 @@ function Block({ block }: { block: LegalBlock }) {
     );
 }
 
-export function LegalDoc({ doc, referenceNotice, relatedResources }: { doc: LegalDocument; referenceNotice?: string; relatedResources?: ReactNode }) {
+export function LegalDoc({ doc, notice, referenceNotice, relatedResources }: { doc: LegalDocument; notice?: string; referenceNotice?: string; relatedResources?: ReactNode }) {
     return (
-        <div className="min-h-screen bg-neutral-gray-pale pb-24">
+        <div lang={doc.shownIn} dir={doc.shownIn && 'ltr'} className="min-h-screen bg-neutral-gray-pale pb-24">
             <PageHero size="compact" width="6xl" eyebrow={doc.eyebrow} title={doc.title} subtitle={doc.summaryLead ? `${doc.summaryLead} ${doc.effectiveLabel}` : doc.effectiveLabel}>{relatedResources}</PageHero>
             {/* 与 PageHero 同一根轴：container + max-w-6xl 同写在一层，内边距一致 */}
             <div className="container mx-auto max-w-6xl px-4 pt-10 md:px-8 md:pt-12">
+                {notice && (
+                    <aside
+                        role="note"
+                        className="mb-8 max-w-3xl rounded-xl border border-king-forest/25 bg-white px-5 py-3.5 text-[13.5px] leading-relaxed text-neutral-dark-bg"
+                    >
+                        <Inline text={notice} />
+                    </aside>
+                )}
                 {referenceNotice && (
                     <aside
                         role="note"
+                        dir="auto"
                         className="mb-8 max-w-3xl rounded-xl border border-king-forest/20 bg-king-mint-lightest/60 px-5 py-3.5 text-[13.5px] leading-relaxed text-neutral-gray-dark"
                     >
                         {referenceNotice}
