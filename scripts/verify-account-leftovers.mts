@@ -109,6 +109,7 @@ const NO_ACCOUNT: Record<string, string[]> = {
     '团队与团队知识库，属于团队': ['firm', 'team_project_alias', 'vault', 'vault_file', 'vault_content', 'vault_legacy_import', 'vault_legacy_path'],
     '按手机号、邮箱、外部编号清理': ['sms_code', 'mail_code', 'sms_send_log', 'mail_send_log', 'login_attempt', 'bqt_entitlement_snapshot'],
     '几分钟内过期': ['captcha_challenge'],
+    '只有登录会话的哈希，30 天内过期': ['terms_card_hidden'],
     '审计记录不改写': ['admin_audit'],
     '旧用户名的指纹，不连到账户': ['retired_username'],
     '注销后要人处理的事，只有占位编号与单号': ['closed_account_review'],
@@ -176,7 +177,9 @@ const rows = (t: string, col: string, id: string) => (db.prepare(`SELECT COUNT(*
 const stillLinked = (id: string) => tables.flatMap(t => accountColumns(t).filter(c => rows(t, c, id) > 0).map(c => `${t}.${c}`)).sort();
 /** 公开内容、团队知识库的作者、团队创建人：编号保留，姓名由 users.json 的占位行显示；登出通知按期自行删除；AI 出境同意留作证明，满 3 年删除；没办结的用户请求留到办结（scripts/verify-account-requests.mts）。 */
 const KEPT = ['account_request.userId', 'chat_messages.userId', 'forum_comments.authorUserId', 'forum_posts.authorUserId', 'shared_memory_document.updatedBy',
-    'sign_in_change.userId', 'vault_lock.lockedBy', 'vault_revision.authorId', 'web_ai_consent.userId'];
+    'sign_in_change.userId', 'vault_lock.lockedBy', 'vault_revision.authorId', 'web_ai_consent.userId',
+    // Proof of the change of contract and of the consent to the transfer; removed by lib/terms-consent.ts years after closing
+    'terms_agreement.userId', 'cross_border_consent.userId'].sort();
 const dump = (t: string, where: string, id: string) => db.prepare(`SELECT * FROM ${t} WHERE ${where}=? ORDER BY rowid`).all(id) as Record<string, unknown>[];
 const wholeState = (id: string) => JSON.stringify(tables.flatMap(t => accountColumns(t).map(c => [t, c, dump(t, `"${c}"`, id)])));
 /** 库和 data/ 下全部文件里还有没有这些字（备份目录除外）。 */

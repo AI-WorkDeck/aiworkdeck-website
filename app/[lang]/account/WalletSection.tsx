@@ -81,6 +81,7 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
     const [page, setPage] = useState(0);
     const [error, setError] = useState(false);
     const [rechargeOpen, setRechargeOpen] = useState(false);
+    const [rechargeUnits, setRechargeUnits] = useState<string>();
     const [redeemCode, setRedeemCode] = useState('');
     const [redeemMsg, setRedeemMsg] = useState('');
     const [redeeming, setRedeeming] = useState(false);
@@ -109,6 +110,10 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
         const params = new URLSearchParams(window.location.search);
         if (params.get('recharge') !== '1') return;
         params.delete('recharge');
+        // 点「同意」后接着充值时带着原来的金额
+        const amount = params.get('amount') ?? '';
+        params.delete('amount');
+        if (/^[1-9]\d{0,5}$/.test(amount)) setRechargeUnits(amount);
         const qs = params.toString();
         window.history.replaceState(
             null,
@@ -422,6 +427,7 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
 
             <RechargeDialog
                 open={rechargeOpen}
+                initialUnits={rechargeUnits}
                 onOpenChange={setRechargeOpen}
                 dict={dict}
                 onPaid={() => {

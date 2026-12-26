@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, siteConfigOf, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/ms.json';
@@ -10,6 +10,8 @@ const C = companyLegalContent(dictionary.companyEntity, 'ms');
 
 const E = siteConfig.legalEntity;
 const TOKENS: Record<string, string> = {
+  G_nameEn: siteConfigOf('cn').legalEntity.nameEn,
+  G_nameZh: siteConfigOf('cn').legalEntity.nameZh,
   C_operator: C.operator,
   C_controller: C.controller,
   C_separateServices: C.separateServices,
@@ -53,16 +55,17 @@ export const legalDoc: LegalDocument = hydrate({
   "eyebrow": "Legal",
   "title": "Dasar Privasi",
   "effectiveLabel": "Effective {__T_SITE_LEGAL_EFFECTIVE_DATE__} · {__T_C_revision__}",
-  "intro": "This policy explains how {__T_E_nameEn__} collects, uses, stores and discloses personal data when you use {__T_siteConfig_host__} and the AI WorkDeck desktop application, and what rights you have. We suggest reading it in full; if you only want the gist, the summary below covers it.",
+  "summaryLead": "Secara lalai, dokumen, projek dan sejarah kerja desktop kekal pada mesin anda sendiri; kandungan hanya keluar daripadanya apabila anda memilih untuk menggunakan ciri dalam talian seperti AI atau alat tambah Office/WPS. Kami tidak menggunakan kandungan anda untuk melatih model dan kami tidak menjual data peribadi.",
+  "intro": "Dasar ini menerangkan cara {__T_E_nameEn__} mengumpul, menggunakan, menyimpan dan mendedahkan data peribadi apabila anda menggunakan www.workdeck.ai dan aplikasi desktop AI WorkDeck, serta hak yang anda miliki. Kami mencadangkan agar anda membacanya sepenuhnya; jika anda hanya mahu intipatinya, ringkasan di bawah merangkuminya.",
   "highlightsTitle": "The short version",
   "highlights": [
     "**The Office/WPS add-in uses cloud processing.** The current document, necessary conversation history and references you select reach our hosted backend, then OpenRouter and the inference provider serving your selected model. Raw document bodies use transient memory; user messages, AI replies and reasoning remain until you delete the conversation. See clauses 6 and 8.",
-    "**The desktop application is local-first:** your documents, projects and work history stay on your own machine. They are not uploaded, not retained, and never used to train models.",
-    "**The site sets exactly one cookie** (`awd_session`, to keep you signed in). It is strictly necessary, so there is no consent banner to click through. No third-party analytics, no advertising, no tracking, and web fonts are self-hosted.",
-    "**Desktop telemetry is anonymous**: a random install identifier, the app version and whitelisted event names. No IP address is stored, nothing is linked to your account, no document content is included, and it can be switched off in settings.",
-    "**Three things leave the country you are in.** Content you send to the AI goes to OpenRouter in the United States. Payments go to Stripe. **Product feedback you choose to send goes to a server we operate in mainland China** — clause 7 explains why and what that means.",
-    "**You can delete your account yourself** from your account page. We delete or anonymise your data within 30 days, except transaction records we are legally required to keep — see clause 8.",
-    "**Your rights** — access, rectification, erasure, portability, restriction, objection, withdrawal of consent — are set out in clause 10. Write to ; we respond within one month. You may also complain to the data protection authority where you live.",
+    "**Aplikasi desktop menyimpan data secara setempat secara lalai.** Apabila anda menggunakan ciri dalam talian, kandungan yang diperlukan dihantar kepada pelayan atau penyedia berkaitan; lihat klausa 6. Kami tidak menggunakan kandungan anda untuk melatih model.",
+    "**Kuki.** Laman ini menggunakan kuki hanya untuk mengekalkan anda dalam keadaan log masuk serta mengingati laman dan bahasa anda. Tiada kuki analitik atau pengiklanan; lihat klausa 4.",
+    "**Statistik penggunaan desktop**: laman antarabangsa pada masa ini tidak menerima statistik penggunaan daripada aplikasi desktop. Versi akan datang akan bertanya kepada anda terlebih dahulu dan akan menghantarnya hanya jika anda bersetuju.",
+    "**Data anda mungkin diproses di luar negara tempat anda berada**, termasuk di Singapura, Amerika Syarikat dan tanah besar China; lihat klausa 6 dan 7.",
+    "**Anda boleh memadamkan akaun anda sendiri** daripada halaman akaun anda. Kami memadamkan atau menyahnamakan data anda dalam tempoh 30 hari, kecuali rekod transaksi yang dikehendaki undang-undang untuk kami simpan dan salinan dalam sandaran — lihat klausa 8.",
+    "**Hak anda** — akses, pembetulan, pemadaman, kemudahalihan, sekatan, bantahan, penarikan balik persetujuan — dinyatakan dalam klausa 10. Tulis kepada {__T_E_contactEmail__}; kami memberi jawapan dalam tempoh satu bulan. Anda juga boleh membuat aduan kepada pihak berkuasa perlindungan data di tempat anda tinggal.",
     "{__T_C_separateServices__}"
   ],
   "tocTitle": "Contents",
@@ -77,7 +80,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "For anything concerning privacy or data protection — including exercising your rights — write to . That address reaches the person responsible for data protection at our company."
+          "text": "Bagi apa-apa perkara berkaitan privasi atau perlindungan data — termasuk melaksanakan hak anda — tulis kepada {__T_E_contactEmail__}. Alamat itu sampai kepada orang yang bertanggungjawab terhadap perlindungan data."
         },
         {
           "type": "p",
@@ -86,6 +89,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "callout",
           "text": "{__T_C_separateServices__}"
+        },
+        {
+          "type": "p",
+          "text": "Mulai tarikh kuat kuasa dasar ini, kami ialah pengawal data bagi laman antarabangsa. Sebelum tarikh itu, pengawal datanya ialah Beijing Gongfu. Kami terus memproses data akaun, transaksi dan kandungan yang dikumpul sebelum itu di bawah dasar ini. Hak anda tidak terjejas."
         },
         {
           "type": "p",
@@ -153,54 +160,60 @@ export const legalDoc: LegalDocument = hydrate({
               "Performance of a contract (Art. 6(1)(b))"
             ],
             [
-              "Plaza submissions",
+              "Penghantaran Plaza",
               "The Skill or plugin you submit and your author identity",
               "Review, publication, distribution, settlement",
               "Performance of a contract (Art. 6(1)(b))"
             ],
             [
-              "Product feedback",
+              "Menggunakan AI, muat naik, perkongsian atau sandaran",
+              "Kandungan yang anda serahkan dan konteks yang diperlukan oleh ciri tersebut",
+              "Menyediakan ciri yang anda gunakan",
+              "Bagi data tentang anda, pelaksanaan kontrak (Perkara 6(1)(b))"
+            ],
+            [
+              "Maklum balas produk",
               "The text you write, any file or screenshot you attach, app version, and an installation identifier",
               "Diagnose the problem, fix it, and reply to you",
               "Your consent, given by choosing to send it (Art. 6(1)(a))"
             ],
             [
-              "Desktop telemetry",
-              "Random install identifier (UUID), app version, whitelisted event names, a session sequence key, a small set of non-sensitive attributes",
+              "Statistik penggunaan desktop",
+              "Pengecam pemasangan rawak, tarikh, versi aplikasi dan platform; bilangan penggunaan mengikut ciri serta mengikut penyedia AI, model, alat, Skill dan jenis kes; penggunaan token, kos dan minit aktif. Peristiwa terperinci mesti dihidupkan secara berasingan",
               "Measure activity and feature use, diagnose crashes",
-              "Your consent (Art. 6(1)(a)); can be switched off at any time"
+              "Persetujuan anda (Perkara 6(1)(a)). Laman antarabangsa tidak menerimanya sehingga versi baharu aplikasi desktop telah meminta persetujuan anda; setelah diberikan, anda boleh mematikannya pada bila-bila masa"
             ],
             [
-              "Server logs",
-              "Timestamp, request path, status code, IP address, user agent",
+              "Log pelayan",
+              "Alamat IP, masa akses, URL permintaan (yang mungkin mengandungi nama pengguna, pengecam peranti, pengecam perbualan atau nombor pesanan), kod status, saiz respons, halaman perujuk dan maklumat pelayar",
               "Keep the service secure, mitigate attacks, diagnose faults",
               "Our legitimate interest in operating a secure service (Art. 6(1)(f))"
             ],
             [
-                "Penyegerakan peti pengetahuan pasukan/firma (Team Vault)",
-                "Nota Markdown, lampiran dan nama fail/folder yang diletakkan oleh ahli dalam peti pasukan atau firma; ID akaun pengarang dan masa bagi setiap versi; kunci folder",
-                "Menyegerakkan peti antara ahli pasukan, menyimpan sejarah versi dan membenarkan pemulihan, menguatkuasakan kunci folder",
-                "Performance of a contract (Art. 6(1)(b))",
+              "Penyegerakan peti pengetahuan pasukan/firma (Team Vault)",
+              "Nota Markdown, lampiran dan nama fail/folder yang diletakkan oleh ahli dalam peti pasukan atau firma; ID akaun pengarang dan masa bagi setiap versi; kunci folder",
+              "Menyegerakkan peti antara ahli pasukan, menyimpan sejarah versi dan membenarkan pemulihan, menguatkuasakan kunci folder",
+              "Performance of a contract (Art. 6(1)(b))"
             ],
             [
-                "Papan beban kerja pasukan (pilihan)",
-                "Bagi setiap ahli dan hari: minit aktif, kali aplikasi dibuka, giliran AI, panggilan alat AI, bilangan suntingan AI dan manual, projek dicipta, tugasan belum ditetapkan; bagi setiap projek: minit, giliran AI dan suntingan, dengan nama projek hanya jika pasukan berkongsi nama projek (jika tidak, kod tanpa nama)",
-                "Memaparkan papan beban kerja kepada pengurus pasukan dan firma",
-                "Performance of a contract (Art. 6(1)(b))",
-            ],
+              "Papan beban kerja pasukan (pilihan)",
+              "Bagi setiap ahli dan hari: minit aktif, kali aplikasi dibuka, giliran AI, panggilan alat AI, bilangan suntingan AI dan manual, projek dicipta, tugasan belum ditetapkan; bagi setiap projek: minit, giliran AI dan suntingan, dengan nama projek hanya jika pasukan berkongsi nama projek (jika tidak, kod tanpa nama)",
+              "Memaparkan papan beban kerja kepada pengurus pasukan dan firma",
+              "Performance of a contract (Art. 6(1)(b))"
+            ]
           ]
         },
         {
           "type": "callout",
-          "text": "**About telemetry:** the IP address of a telemetry request is used in memory for rate limiting only and is **never written to the database**. Nothing records a link between the random install identifier and your account, so we cannot trace telemetry back to a person. Turning telemetry off in settings stops it entirely; nothing else about the product changes."
+          "text": "**Mengenai statistik penggunaan:** mulai tarikh kuat kuasa dasar ini, laman antarabangsa tidak menerima statistik penggunaan daripada aplikasi desktop dan membuang apa-apa yang diterimanya; jadual di atas menerangkan apa yang direkodkan oleh log pelayan. Versi akan datang aplikasi desktop akan terlebih dahulu menjelaskan bahawa kami menerima statistik ini dan sebabnya, dan bertanya sama ada anda mahu menghidupkannya. Setelah dihidupkan, anda boleh mematikannya dalam tetapan pada bila-bila masa; tiada perkara lain tentang produk yang berubah. Kami tidak menerima statistik yang terkumpul sebelum anda membuat pilihan itu. Statistik ini menggunakan pengecam pemasangan rawak, tidak dipautkan kepada akaun anda dan tidak mengandungi kandungan dokumen."
         },
         {
           "type": "p",
-          "text": "Where we rely on legitimate interests, we have weighed that interest against your rights and concluded it does not override them; the processing is limited to security and fault diagnosis, and you may object at any time under clause 10."
+          "text": "Jika kami bergantung pada kepentingan sah, pemprosesan terhad kepada keselamatan dan diagnosis kerosakan, dan anda boleh membantah pada bila-bila masa di bawah klausa 10."
         },
         {
           "type": "p",
-          "text": "Providing the data marked as necessary for the contract is a condition of having an account: without it we cannot create or run one. Everything based on consent is genuinely optional."
+          "text": "Anda mesti memberikan data yang diperlukan untuk mewujudkan dan menjalankan akaun. Data yang diperlukan untuk ciri lain hanya diwajibkan apabila anda menggunakannya. Segala yang berasaskan persetujuan adalah pilihan."
         }
       ]
     },
@@ -215,10 +228,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "ul",
           "items": [
-            "Your documents, case files or project files and their contents — the desktop application is local-first and these stay on your device;",
+            "Dokumen, fail kes atau fail projek anda serta kandungannya — semua ini kekal pada peranti anda secara lalai, kecuali apa yang anda hantar apabila menggunakan ciri dalam talian;",
             "Your desktop AI conversations — the desktop application talks to the model provider directly; hosted processing and retention for the Office/WPS add-in are covered separately in clauses 6 and 8;",
             "Special category data under Art. 9 GDPR: we neither ask for nor want data revealing health, ethnicity, political opinions, religion, trade union membership, sex life or biometric identifiers;",
-            "Government identifiers, payment card numbers (Stripe handles those and we never see them), location, contacts, call logs, messages or photo libraries;",
+            "Nombor pengenalan keluaran kerajaan, nombor kad pembayaran (Stripe mengendalikannya dan kami tidak pernah melihatnya), lokasi, kenalan, log panggilan, mesej atau pustaka foto (selain fail yang anda pilih untuk dimuat naik);",
             "Your browsing outside this service — we run no third-party analytics or advertising SDK, and we do not buy data about you from anyone."
           ]
         },
@@ -234,7 +247,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "The site sets one cookie:"
+          "text": "Laman ini menetapkan kuki berikut. Anda boleh menyekat atau memadamkannya dalam pelayar anda:"
         },
         {
           "type": "table",
@@ -250,16 +263,24 @@ export const legalDoc: LegalDocument = hydrate({
               "Keeps you signed in",
               "HttpOnly, SameSite=Lax, Secure",
               "30 hari"
+            ],
+            [
+              "awd_site",
+              "Mengingati laman yang anda pilih",
+              "SameSite=Lax",
+              "1 tahun"
+            ],
+            [
+              "awd_lang",
+              "Mengingati bahasa yang anda pilih",
+              "SameSite=Lax",
+              "1 tahun"
             ]
           ]
         },
         {
-          "type": "callout",
-          "text": "**This is why there is no cookie banner.** Under the ePrivacy Directive, consent is required for cookies that are not strictly necessary. Ours is strictly necessary — it exists only to keep you signed in and cannot be switched off while you stay signed in. We use no analytics, advertising or cross-site tracking cookies, so there is nothing to ask you about."
-        },
-        {
           "type": "p",
-          "text": "Web fonts are bundled into the site at build time, so loading a page makes no request to any third-party host. You can delete the cookie in your browser; the effect is the same as signing out."
+          "text": "Laman ini juga menyimpan draf Skill yang belum selesai dan tanda bahawa anda telah memasang aplikasi desktop dalam storan setempat pelayar anda. Halaman dengan pengesahan manusia menghantar alamat IP anda serta isyarat pelayar dan peranti kepada Cloudflare, untuk pengesahan dan untuk menambah baik pengesanan botnya."
         }
       ]
     },
@@ -272,7 +293,7 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "Running the service: identifying accounts, checking entitlements, settling charges, delivering what you bought;",
             "Security: spotting anomalous sign-ins and abuse, rate limiting, mitigating attacks, diagnosing faults;",
-            "Improving the product: aggregate statistics from anonymous telemetry showing which features get used and where people drop off;",
+            "Menambah baik produk: data agregat daripada statistik penggunaan yang menunjukkan ciri yang digunakan dan tempat orang berhenti;",
             "Handling your feedback: reading what you send, reproducing the problem, fixing it and replying to you;",
             "Legal obligations: keeping the tax and accounting records the law requires;",
             "Communicating with you: service changes, security incidents, changes to the terms."
@@ -294,7 +315,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "We do not provide your personal data to third parties except as follows. Each of these acts as our processor or as an independent controller for its own purposes, under its own published terms."
+          "text": "Kami tidak memberikan data peribadi anda kepada pihak ketiga kecuali seperti yang berikut."
         },
         {
           "type": "table",
@@ -306,16 +327,28 @@ export const legalDoc: LegalDocument = hydrate({
           ],
           "rows": [
             [
-              "Stripe, Inc. and Stripe Payments Europe, Ltd.",
+              "Stripe",
               "Order number, amount, currency, item description, your billing country and any tax registration number you enter; card details go to Stripe directly and never reach us",
               "Take payment, calculate and collect tax, handle refunds and chargebacks",
-              "Ireland and United States"
+              "Amerika Syarikat dan lokasi lain yang diterbitkan oleh Stripe"
             ],
             [
-              "OpenRouter, Inc.",
+              "{__T_G_nameEn__}",
+              "Data yang disimpan pada pelayan laman antarabangsa dan dalam sandarannya",
+              "Memegang akaun pelayan dan akaun storan sandaran",
+              "Tanah besar China; data disimpan di Singapura"
+            ],
+            [
+              "Zhen Shan Mei Grace Legacy Limited (Hong Kong)",
+              "Fail yang disalurkan melalui muat naik telefon",
+              "Memegang akaun storan muat naik telefon",
+              "Hong Kong; fail disimpan di Singapura"
+            ],
+            [
+              "OpenRouter, Inc. dan penyedia inferens bagi model yang anda pilih",
               "Content you send to the AI; the quota key issued for you",
               "Route model calls, meter usage",
-              "United States"
+              "Amerika Syarikat; penyedia inferens bergantung pada model"
             ],
             [
               "GitHub, Inc.",
@@ -324,38 +357,74 @@ export const legalDoc: LegalDocument = hydrate({
               "United States"
             ],
             [
-              "Alibaba Cloud (Singapore) Private Limited",
-              "Server and network-level technical data for this site",
-              "Hosting and network for this site",
+              "Alibaba Cloud",
+              "Data yang disimpan dalam laman web, pangkalan data, sandaran dan fail yang dimuat naik",
+              "Pengehosan dan storan",
               "Singapore"
             ],
             [
-              "Our feedback inbox",
+              "Resend",
+              "Alamat e-mel dan mesej",
+              "Menghantar kod dan notis",
+              "United States"
+            ],
+            [
+              "Alibaba Cloud Direct Mail",
+              "Alamat e-mel dan kod",
+              "Menghantar kod ke peti mel tanah besar China",
+              "Tanah besar China"
+            ],
+            [
+              "Cloudflare",
+              "Alamat IP, isyarat pelayar dan peranti",
+              "Pengesahan manusia",
+              "Amerika Syarikat dan rangkaian globalnya"
+            ],
+            [
+              "Bocha, Qichacha, Tushare, PKULaw",
+              "Kata carian apabila anda menggunakan carian",
+              "Carian web, syarikat, sekuriti dan undang-undang",
+              "Tanah besar China"
+            ],
+            [
+              "Alibaba Cloud OCR dan Tingwu",
+              "Imej atau rakaman yang anda serahkan",
+              "Pengecaman teks, transkripsi",
+              "Tanah besar China"
+            ],
+            [
+              "App Store dan penjual berdaftarnya, Beijing Jingwei Zi Yi Technology Co Ltd; Google Play dan pembangun berdaftarnya, Zhen Shan Mei Grace Legacy Limited",
+              "Rekod pembelian anda di gedung aplikasi",
+              "Mengendalikan pembelian gedung aplikasi",
+              "Amerika Syarikat, tanah besar China, Hong Kong"
+            ],
+            [
+              "Peti masuk maklum balas",
               "Only the feedback you actively choose to send, with anything you attach to it",
               "Diagnose and fix the problem you reported",
-              "Mainland China — see clause 7"
+              "Singapura; tanah besar China bagi versi sebelum 0.93.0"
             ]
           ]
         },
         {
           "type": "callout",
-          "text": "**Where AI content actually goes deserves a note.** The direct desktop connection described below does not apply to the Office/WPS add-in, which uses the hosted route set out in this clause. When you use the platform AI channel in the desktop application, your content goes **directly** from your machine to OpenRouter and never passes through our servers — we only issue the quota key and cannot see your conversations. When you use the website's \"AI-assisted Skill drafting\", the brief you type is relayed to OpenRouter by our server. Either way, the content leaves the country you are in. When the international site issues your platform AI key and model list, it looks up your country or region from your IP address in a database kept on our own server, to decide which models are available in your region; the lookup is not sent to any third party, neither your IP address nor the result is stored, and the code is cached only on your device for up to 24 hours."
+          "text": "**Ke mana sebenarnya kandungan AI pergi wajar diberi perhatian.** Sambungan terus dari desktop yang diterangkan di bawah tidak terpakai kepada alat tambah Office/WPS, yang menggunakan laluan dihoskan yang dinyatakan dalam klausa ini. Apabila anda menggunakan saluran AI platform dalam aplikasi desktop, kandungan anda dihantar **terus** dari mesin anda ke OpenRouter dan tidak sekali-kali melalui pelayan kami — kami hanya mengeluarkan kunci kuota dan tidak dapat melihat perbualan anda. Apabila anda menggunakan “penggubalan Skill berbantukan AI” di laman web, ringkasan arahan yang anda taip disalurkan ke OpenRouter oleh pelayan kami. Kandungan tersebut mungkin diproses di luar negara tempat anda berada. Apabila laman antarabangsa mengeluarkan kunci AI platform dan senarai model anda, ia mencari negara atau wilayah anda daripada alamat IP anda dalam pangkalan data yang disimpan pada pelayan kami sendiri, untuk menentukan model yang tersedia di wilayah anda; carian itu tidak dihantar kepada mana-mana pihak ketiga, alamat IP anda dan hasilnya tidak disimpan, dan kod tersebut hanya disimpan dalam cache pada peranti anda sehingga 24 jam."
         },
         {
           "type": "p",
-          "text": "**Semakan kemas kini aplikasi.** Setelah tapak dipilih, aplikasi desktop memuat turun secara berkala manifes kemas kini yang ditandatangani dan, apabila terdapat versi yang lebih baharu, pakej kemas kini atau pemasang yang sepadan. Semua yang dimuat turun disahkan dengan kunci awam yang terbina dalam aplikasi dan cincangan dalam manifes sebelum digunakan. Permintaan ini hanya mengambil fail; tiada data dokumen, projek atau akaun dimuat naik, dan pelayan dapat melihat alamat IP anda serta masa permintaan. Hos yang digunakan: sumber kemas kini kami www.aiworkdeck.com (laluan /update/desktop/) dan muat turun GitHub Release di github.com (GitHub mengubah hala ke hos storan failnya sendiri untuk menyampaikan fail). Tapak China mencuba sumber kemas kini kami dahulu, kemudian GitHub; tapak antarabangsa mencuba GitHub dahulu dan, **jika GitHub tidak dapat dicapai (contohnya pada rangkaian di tanah besar China), beralih kepada sumber kemas kini kami**, yang menyampaikan fail bertandatangan yang sama. Binaan bersih (clean build) hanya menggunakan sumber kemas kini yang ditetapkan dalam pemasang, dan tika terpencil (contohnya dengan AWD_HOME ditetapkan) tidak menyemak kemas kini."
+          "text": "**Semakan kemas kini aplikasi.** Sebaik sahaja laman dipilih, aplikasi desktop secara berkala memuat turun manifes kemas kini yang ditandatangani dan, apabila terdapat versi yang lebih baharu, pakej kemas kini atau pemasang yang sepadan. Semua yang dimuat turun disahkan terhadap kunci awam yang terbina dalam aplikasi dan cincangan dalam manifes sebelum digunakan. Permintaan ini hanya mengambil fail; tiada data dokumen, projek atau akaun dimuat naik, dan pelayan menerima alamat IP anda, masa permintaan dan URL permintaan. Hos yang digunakan: sumber kemas kini www.aiworkdeck.com (dikendalikan oleh Beijing Gongfu, laluan /update/desktop/) dan muat turun GitHub Release di github.com (GitHub mengubah hala ke hos storan failnya sendiri untuk menyampaikan fail). Laman China mencuba sumber kemas kini itu dahulu dan GitHub kemudian; laman antarabangsa mencuba GitHub dahulu dan, **jika GitHub tidak dapat dicapai (contohnya pada rangkaian tanah besar China), beralih kepada sumber kemas kini itu**, yang menyampaikan fail bertandatangan yang sama. Binaan bersih hanya menggunakan sumber kemas kini yang dicap ke dalam pemasang, dan tika terpencil (contohnya dengan AWD_HOME ditetapkan) tidak menyemak kemas kini."
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.relayInbox,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.relayInboxIntl
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.relayAssistants
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.assistantContext,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.assistantContext
         },
         {
           "type": "p",
@@ -372,56 +441,12 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "{__T_C_crossBorder__}"
         },
         {
-          "type": "table",
-          "head": [
-            "Transfer",
-            "Destination",
-            "Safeguard we rely on"
-          ],
-          "rows": [
-            [
-              "Running your account, wallet and the website itself",
-              "{__T_C_controllerHosting__}",
-              "Necessary for performance of your contract with us (Art. 49(1)(b) GDPR); contractual commitments with the hosting provider"
-            ],
-            [
-              "Content you send through the platform AI channel, the Office/WPS add-in or AI-assisted Skill drafting",
-              "United States (OpenRouter, Inc.)",
-              "Standard Contractual Clauses in the provider's terms, and necessity for performance of the feature you asked for"
-            ],
-            [
-              "Payments",
-              "Ireland and United States (Stripe)",
-              "Standard Contractual Clauses in Stripe's data processing agreement; EU-US Data Privacy Framework where applicable"
-            ],
-            [
-              "Installer downloads",
-              "United States (GitHub, Inc.)",
-              "Necessary for performance; Standard Contractual Clauses in the provider's terms"
-            ],
-            [
-              "Fail kemas kini aplikasi apabila GitHub tidak dapat dicapai",
-              "Tanah besar China (pelayan kami di Beijing, www.aiworkdeck.com)",
-              "Perlu untuk fungsi kemas kini yang anda gunakan; pelayan hanya melihat alamat IP anda dan masa permintaan"
-            ],
-            [
-              "Product feedback you choose to send",
-              "Mainland China (our own server)",
-              "Your explicit consent, given by sending the feedback (Art. 49(1)(a) GDPR)"
-            ]
-          ]
-        },
-        {
-          "type": "callout",
-          "text": "**Feedback you send reaches a server in mainland China. We want you to know that before you press send.** The feedback inbox is a machine we operate in Beijing, shared with our China service. Chinese law gives state authorities powers to compel access to data held there that are broader than those in the EEA, the UK or Hong Kong, and no contractual safeguard we could offer would change that. We therefore treat feedback as consent-based and entirely optional: the product works exactly the same if you never send any. **Do not paste client material, case details or anything confidential into a feedback message.** If you want to report a problem without that transfer, email us instead and say so."
-        },
-        {
-          "type": "callout",
-          "text": "**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads from this site are currently served only by GitHub, which cannot be avoided. When GitHub cannot be reached, the desktop app's update files come from our Beijing server www.aiworkdeck.com, which sees only your IP address and the time of the request."
+          "type": "p",
+          "text": "Maklum balas produk adalah pilihan sepenuhnya. Jangan sertakan bahan pelanggan, butiran kes atau maklumat sulit di dalamnya."
         },
         {
           "type": "p",
-          "text": "Where a transfer rests on your consent, you can withdraw it at any time — stop sending feedback, or switch the AI channel — and we stop the corresponding transfer. Withdrawal does not affect the lawfulness of what happened before it. You can ask us for a copy of the relevant transfer safeguards by email."
+          "text": "Aplikasi desktop boleh menggunakan penyedia model anda sendiri atau model setempat sebagai ganti; kandungan AI dalam hal itu tidak melalui OpenRouter."
         }
       ]
     },
@@ -431,7 +456,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "callout",
-          "text": "**Pengekalan dokumen dan perbualan add-in.** Badan dokumen inline serta hujah/hasil alat mentah digunakan untuk giliran semasa dan cache memori sementara, tidak disimpan dalam baris gilir permintaan atau sejarah perbualan. Add-in tidak mencipta ringkasan perbualan kekal secara automatik. Badan input yang dibaris gilirkan luput selewat-lewatnya 30 minit dan mungkin disingkirkan lebih awal atau hilang semasa but semula; muat naik baharu diperlukan selepas itu. Mesej pengguna, balasan AI dan penaakalan kekal sebagai sejarah perbualan **sehingga pengguna memadamkan perbualan, tanpa luput automatik yang berasingan**. Ini termasuk teks dokumen yang ditampal oleh pengguna atau dipetik oleh AI. Pemadaman perbualan juga memadamkan permintaan dalam baris gilir dan ringkasan terbitan serta mengosongkan cache dokumen; rekod penggunaan pengebilan kekal. Salinan yang telah dimirorkan ke projek desktop tertakluk kepada peraturan projek tersebut dan tidak dipadamkan secara jauh dengan memadamkan perbualan awan. Versi terdahulu menyimpan badan inline dalam baris gilir serta petikan alat dan ringkasan dalam storan perbualan. Kemas kini ini membuang badan inline bersejarah daripada baris gilir permintaan aktif. Ia juga membuang petikan alat mentah dan ringkasan terbitan daripada perbualan yang masih boleh dikenal pasti sebagai perbualan add-in Office/WPS melalui rekod sumber permintaan mereka. Perbualan bersejarah tanpa rekod sumber tersebut tidak dapat dikelaskan secara boleh dipercayai dan tidak diliputi oleh pembersihan khusus Office ini. Sandaran operasional dan bahan yang telah dihantar kepada pihak ketiga adalah berasingan; ini bukan janji pemadaman retroaktif bagi setiap salinan."
+          "text": "**Pengekalan dokumen dan perbualan alat tambah.** Isi dokumen sebaris serta argumen/hasil alat mentah digunakan untuk giliran semasa dan cache memori sementara, tidak disimpan dalam baris gilir permintaan atau sejarah perbualan. Alat tambah tidak mewujudkan ringkasan perbualan yang tahan lama secara automatik. Isi input dalam baris gilir luput selepas paling lama 30 minit dan boleh disingkirkan lebih awal atau hilang semasa mula semula; muat naik baharu kemudiannya diperlukan. Mesej pengguna, balasan AI dan penaakulan kekal sebagai sejarah perbualan **sehingga pengguna memadamkan perbualan, tanpa tarikh luput automatik yang berasingan**. Ini termasuk teks dokumen yang ditampal oleh pengguna atau dipetik oleh AI. Pemadaman perbualan turut membuang permintaan dalam baris gilir dan ringkasan terbitan serta mengosongkan cache dokumen; rekod penggunaan pengebilan kekal. Salinan yang sudah dicerminkan ke projek desktop mengikut peraturan projek tersebut dan tidak dipadamkan dari jauh dengan memadamkan perbualan awan. Versi terdahulu menyimpan isi sebaris dalam baris gilir serta petikan dan ringkasan alat dalam storan perbualan. Sandaran operasi dan bahan yang sudah dihantar kepada pihak ketiga adalah berasingan; ini bukan janji pemadaman secara retrospektif terhadap setiap salinan."
         },
         {
           "type": "table",
@@ -465,30 +490,34 @@ export const legalDoc: LegalDocument = hydrate({
               "24 bulan, atau sehingga isu yang dilaporkan ditutup dan sebarang balasan kepada anda dihantar, yang mana lebih lewat; dipadamkan atas permintaan pada bila-bila masa"
             ],
             [
-              "Telemetri tanpa nama",
+              "Statistik penggunaan",
               "24 bulan, kemudian dipadamkan secara bergulir"
             ],
             [
               "Log pelayan",
-              "90 hari"
+              "Enam bulan kalendar"
             ],
             [
-                "Penyegerakan peti pengetahuan pasukan/firma (Team Vault)",
-                "Disimpan selagi pasukan atau firma wujud; fail yang dipadam dan versi terdahulu disimpan sebagai sejarah supaya boleh dipulihkan; kandungan yang ditulis oleh ahli kekal dalam peti pasukan selepas ahli itu keluar. Hubungi kami untuk memadam keseluruhan peti pasukan atau firma. Kandungan peti dihantar kepada model AI hanya apabila ahli menggunakan ciri AI yang membacanya (contohnya memori pasukan dalam sembang AI); kami tidak menggunakannya untuk melatih model",
+              "Penyegerakan peti pengetahuan pasukan/firma (Team Vault)",
+              "Disimpan selagi pasukan atau firma wujud; fail yang dipadam dan versi terdahulu disimpan sebagai sejarah supaya boleh dipulihkan; kandungan yang ditulis oleh ahli kekal dalam peti pasukan selepas ahli itu keluar. Hubungi kami untuk memadam keseluruhan peti pasukan atau firma. Kandungan peti dihantar kepada model AI hanya apabila ahli menggunakan ciri AI yang membacanya (contohnya memori pasukan dalam sembang AI); kami tidak menggunakannya untuk melatih model"
             ],
             [
-                "Papan beban kerja pasukan (pilihan)",
-                "Tiada apa yang diterima sehingga pentadbir firma (bagi pasukan di luar firma: pentadbir pasukan) menghidupkan papan; selepas itu desktop boleh menghantar sehingga 30 hari terakhir. Mematikannya menyembunyikan data tetapi menyimpannya. Disimpan selagi pasukan wujud; pasukan yang berpindah ke firma lain membawa sejarahnya, dan pentadbir pasukan ibu pejabat firma itu boleh melihatnya. Apabila ahli memadam akaunnya, datanya dinyahnamakan serta-merta dan pasukan hanya menyimpan jumlah tanpa nama; anda juga boleh menghubungi kami untuk memadamnya",
-            ],
+              "Papan beban kerja pasukan (pilihan)",
+              "Tiada apa yang diterima sehingga pentadbir firma (bagi pasukan di luar firma: pentadbir pasukan) menghidupkan papan; selepas itu desktop boleh menghantar sehingga 30 hari terakhir. Mematikannya menyembunyikan data tetapi menyimpannya. Disimpan selagi pasukan wujud; pasukan yang berpindah ke firma lain membawa sejarahnya, dan pentadbir pasukan ibu pejabat firma itu boleh melihatnya. Apabila ahli memadam akaunnya, datanya dinyahnamakan serta-merta dan pasukan hanya menyimpan jumlah tanpa nama; anda juga boleh menghubungi kami untuk memadamnya"
+            ]
           ]
         },
         {
           "type": "callout",
-          "text": "**Mengenai pemadaman.** Anda boleh menutup akaun anda sendiri dari halaman akaun anda. Dalam tempoh 30 hari kami memadamkan profil, kelayakan, cincangan kunci akaun dan data sesi anda, serta menganonimkan segala yang lain yang tidak diliputi oleh peraturan pengekalan di atas. Yang kekal ialah rekod kewangan: baris pesanan dan lejar, diringkaskan kepada pengecam transaksi, jumlah, data cukai dan tarikh yang diperlukan untuk memenuhi undang-undang cukai dan syarikat. Subset tersebut bukan sesuatu yang kami dibenarkan memadamkan atas permintaan, dan tiada penyedia dalam kedudukan ini boleh menjanjikan sebaliknya dengan jujur."
+          "text": "**Mengenai pemadaman.** Anda boleh menutup akaun anda sendiri daripada halaman akaun anda. Dalam tempoh 30 hari kami memadamkan profil, kelayakan log masuk, cincangan kunci akaun dan data sesi anda, dan kami menyahnamakan semua yang lain yang tidak diliputi oleh peraturan pengekalan di atas. Selain log pelayan dan salinan sandaran, yang mengikut jadual di atas dan perenggan seterusnya, apa yang kekal ialah rekod kewangan: baris pesanan dan lejar, yang dikurangkan kepada pengecam transaksi, amaun, data cukai dan tarikh yang diperlukan untuk mematuhi undang-undang cukai dan syarikat. Subset itu bukan sesuatu yang dibenarkan kami padamkan atas permintaan, dan tiada penyedia dalam kedudukan ini yang dapat menjanjikan sebaliknya dengan jujur."
         },
         {
           "type": "p",
-          "text": "**Sejarah projek dalam sandaran awan.** Mematikan sejarah versi sesuatu projek (memadamkan sejarahnya) atau memadamkan projek turut memadamkan salinan sejarah projek itu daripada sandaran awan (jika di luar talian, pada sambungan seterusnya); salinan dalam sandaran pelayan kami yang disulitkan tamat tempoh dalam masa 28 hari."
+          "text": "**Sejarah projek dalam sandaran awan.** Mematikan sejarah versi sesuatu projek (memadamkan sejarahnya) atau memadamkan projek itu turut memadamkan salinan sejarah projek tersebut daripada sandaran awan (apabila di luar talian, pada sambungan berikutnya); salinan dalam sandaran pelayan diliputi oleh perenggan seterusnya."
+        },
+        {
+          "type": "p",
+          "text": "**Salinan dalam sandaran.** Salinan dalam sandaran tidak hilang serta-merta apabila anda memadamkan kandungan atau menutup akaun anda. Sandaran rutin dalam storan sandaran dipadamkan di bawah peraturan tamat tempoh 21 hari, dengan versi lama disimpan 7 hari lagi, dan sandaran rutin pada pelayan digantikan secara bergilir dengan yang baharu."
         },
         {
           "type": "p",
@@ -542,7 +571,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "Cara melaksanakannya: edit butiran anda, batalkan kunci akaun, matikan telemetri, dan tutup akaun anda sendiri dari halaman akaun anda. Untuk perkara lain, tulislah  sambil menyatakan akaun yang dimaksudkan dan apa yang anda inginkan. Kami mungkin meminta anda mengesahkan identiti anda, dan kami tidak akan meminta data pengenalan melebihi yang diperlukan untuk tujuan tersebut."
+          "text": "Cara melaksanakannya: Edit butiran anda, batalkan kunci akaun dan tutup akaun anda daripada halaman akaun anda; matikan statistik penggunaan dalam tetapan desktop. Bagi apa-apa perkara lain, tulis kepada {__T_E_contactEmail__} dengan menyatakan akaun yang anda maksudkan dan apa yang anda mahu. Kami mungkin meminta anda mengesahkan identiti anda, dan kami tidak akan meminta data pengenalan lebih daripada yang perlu untuk berbuat demikian."
         },
         {
           "type": "callout",
@@ -560,7 +589,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "Ibu bapa atau penjaga yang menyedari kes sedemikian boleh menghubungi kami di  dan kami akan bertindak ke atasnya tanpa kelewatan."
+          "text": "Ibu bapa atau penjaga yang menyedari kes sedemikian boleh menghubungi kami di {__T_E_contactEmail__} dan kami akan mengambil tindakan tanpa berlengah."
         }
       ]
     },
@@ -584,7 +613,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "Untuk sebarang pertanyaan, permintaan atau aduan tentang polisi ini atau cara kami mengendalikan data peribadi anda, tulislah kepada . Kami akan membalas dalam tempoh satu bulan."
+          "text": "Untuk sebarang pertanyaan, permintaan atau aduan tentang dasar ini atau pengendalian data peribadi anda oleh kami, tulis kepada {__T_E_contactEmail__}. Kami memberi jawapan dalam tempoh satu bulan."
         },
         {
           "type": "p",
