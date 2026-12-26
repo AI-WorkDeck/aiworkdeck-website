@@ -195,8 +195,8 @@
       "demoDisclaimer": "Illustrative UI — no real client data"
     },
     "grant": {
-      "withDeadline": "Sign up before {deadline} and get {amount} in free credit to try the AI",
-      "noDeadline": "Sign up and get {amount} in free credit to try the AI"
+      "withDeadline": "Sign up before {deadline}: {amount} free to try the AI. Features are paid separately.",
+      "noDeadline": "{amount} free to try the AI. Features are paid separately."
     },
     "pricing": {
       "title": "Simple, Transparent Pricing",
@@ -208,7 +208,7 @@
         "perk1": "Full core feature set under the AGPLv3 license, desktop app free to use",
         "perk2": "AI chat, speech transcription, and OCR procured centrally by the platform, no separate vendor accounts",
         "perk3": "A flat 20% averages out payment-channel fees; topping up on our site costs the least",
-        "perk4": "Pay as you go with Credits; free credit at sign-up to try the AI",
+        "perk4": "Pay as you go with Credits",
         "perk4Grant": "Pay as you go with Credits. {grant}",
         "cta": "Get started free"
       },
@@ -1265,7 +1265,8 @@
       "bqt_recharge_via_bqt": "Baoqingtian accounts pay with Baoqingtian points, so credit gift codes do not apply. The code was not used.",
       "bqt_member": "Baoqingtian accounts are billed through Baoqingtian and cannot bind a Circle firm code."
     },
-    "freePortion": "{amount} of it is free, for AI",
+    "creditExpiry": "Expiry dates",
+    "freePortion": "{amount} of it is free, only for the AI",
     "rewardPortion": "{amount} from earnings or gifts",
     "nextExpiry": "{amount} expires {date}",
     "membershipTitle": "Membership Tier",
@@ -2279,8 +2280,8 @@
       },
       "topup": {
         "q": "What happens when the sign-up credit runs out?",
-        "aWxpay": "The free credit is for trying the AI and cannot buy features. Top up any amount on your account page via WeChat Pay. There is no minimum and nothing renews automatically. Credits are then drawn down call by call at the vendor charge × 1.2 — you spend what you use, and the rest stays put. Topping up on our own site carries the lowest channel cost, and it’s the way we recommend.",
-        "aStripe": "The free credit is for trying the AI and cannot buy features. Top up any amount on your account page via Stripe. There is no minimum and nothing renews automatically. Credits are then drawn down call by call at the vendor charge × 1.2 — you spend what you use, and the rest stays put. Topping up on our own site carries the lowest channel cost, and it’s the way we recommend."
+        "aWxpay": "The free credit is for trying the AI. Features are paid separately. Top up any amount on your account page via WeChat Pay. There is no minimum and nothing renews automatically. Credits are then drawn down call by call at the vendor charge × 1.2 — you spend what you use, and the rest stays put. Topping up on our own site carries the lowest channel cost, and it’s the way we recommend.",
+        "aStripe": "The free credit is for trying the AI. Features are paid separately. Top up any amount on your account page via Stripe. There is no minimum and nothing renews automatically. Credits are then drawn down call by call at the vendor charge × 1.2 — you spend what you use, and the rest stays put. Topping up on our own site carries the lowest channel cost, and it’s the way we recommend."
       },
       "negotiate": {
         "q": "Are the prices negotiable?",

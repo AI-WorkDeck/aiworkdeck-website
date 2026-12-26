@@ -51,7 +51,7 @@ export const legalDoc: LegalDocument = hydrate({
     "**AI output is not legal advice.** We do not provide legal services and no attorney-client or agency relationship arises from your use of the Service. AI output may contain incorrect facts, repealed provisions and non-existent cases. You must verify it independently before relying on it.",
     "**You are responsible for what you send to the AI.** When you use the platform AI channel, your input is transmitted to a model provider outside mainland China. Do not submit state secrets, sensitive personal information, or material you are not permitted to disclose.",
     "**An account key is equivalent to your credentials.** It is displayed in full only once; the consequences of disclosure are yours. Revoke it in your account immediately if it leaks.",
-    "**Credits granted by us (creator earnings, gifts, redemption codes) expire 24 months after they are credited and cannot be withdrawn.** Credits you top up yourself never expire and can be refunded when you close your account. Spending draws on the expiring balance first. Credits given to new accounts at sign-up are for the AI and other services charged by use; they cannot buy features or plugins.",
+    "**Credits granted by us (creator earnings, gifts, redemption codes) expire 24 months after they are credited and cannot be withdrawn.** Credits you top up yourself never expire and can be refunded when you close your account. Spending draws on the expiring balance first.",
     "**Our liability is capped** — see clause 12. That cap does not exclude liability for our wilful misconduct or gross negligence, nor any liability that cannot be excluded by law.",
     "**Disputes go to arbitration before the Beijing Arbitration Commission and the award is final** — see clause 16. Accepting these Terms means both you and we give up the right to litigate covered disputes in court."
   ],
@@ -221,12 +221,8 @@ export const legalDoc: LegalDocument = hydrate({
           ]
         },
         {
-          "type": "p",
-          "text": "**Credits die bij registratie worden gegeven, kunnen alleen worden gebruikt voor diensten die naar gebruik worden berekend**, zoals de AI van het platform, juridisch zoeken, spraaktranscriptie en tekstherkenning. Er kunnen geen Skills, plug-ins of functie-ontgrendelingen mee worden gekocht. Credits die vóór {__T_FREE_CREDIT_RULE_DATE__} zijn gegeven, vallen hier niet onder."
-        },
-        {
           "type": "callout",
-          "text": "**Bij besteding worden eerst toegekende Credits gebruikt, en binnen elke klasse gaan degene die het eerst verlopen eerst.** Deze volgorde werkt in uw voordeel: het saldo dat zou verlopen, wordt eerst verbruikt. Uw accountpagina toont beide saldi en de eerstvolgende vervaldatum. Bij de aankoop van Skills, plug-ins of functie-ontgrendelingen worden de bij registratie gegeven Credits niet gebruikt, behalve Credits die vóór {__T_FREE_CREDIT_RULE_DATE__} zijn gegeven."
+          "text": "**Bij besteding worden eerst toegekende Credits gebruikt, en binnen elke klasse gaan degene die het eerst verlopen eerst.** Deze volgorde werkt in uw voordeel: het saldo dat zou verlopen, wordt eerst verbruikt. Credits die bij registratie worden gegeven, zijn alleen voor de AI en andere diensten die naar gebruik worden berekend; functies, Skills of plug-ins kunt u er niet mee kopen. Credits die vóór {__T_FREE_CREDIT_RULE_DATE__} zijn gegeven, vallen hier niet onder. Uw accountpagina toont beide saldi en de eerstvolgende vervaldatum."
         },
         {
           "type": "p",

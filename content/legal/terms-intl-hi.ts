@@ -61,7 +61,7 @@ export const legalDoc: LegalDocument = hydrate({
     "**AI output is not legal advice.** We do not provide legal services and no lawyer-client or agency relationship arises from your use of the Service. AI output may contain incorrect facts, repealed provisions and cases that do not exist. You must verify it independently before relying on it.",
     "**You are responsible for what you send to the AI.** Content you send through the platform AI channel is transmitted to a model provider in the United States. Do not submit material you are not permitted to disclose.",
     "**An account key is equivalent to your credentials.** It is shown in full only once; the consequences of disclosure are yours. Revoke it in your account immediately if it leaks.",
-    "**Credits granted by us (creator earnings, gifts, redemption codes) expire 24 months after they are credited and cannot be withdrawn.** Credits you top up yourself never expire and can be refunded when you close your account. Spending draws on the expiring balance first. Credits given to new accounts at sign-up are for the AI and other services charged by use; they cannot buy features or plugins.",
+    "**Credits granted by us (creator earnings, gifts, redemption codes) expire 24 months after they are credited and cannot be withdrawn.** Credits you top up yourself never expire and can be refunded when you close your account. Spending draws on the expiring balance first.",
     "**If you are a consumer in the EU, EEA or UK, buying Credits starts immediate performance and ends your 14-day right of withdrawal for that purchase.** You are asked to confirm this at checkout. We still refund a purchase whose Credits you have not spent — see clause 7.",
     "**Our liability is capped** — see clause 12. The cap does not exclude liability for our wilful misconduct or gross negligence, for death or personal injury, or for anything the law does not allow us to exclude.",
     "**विवाद हांगकांग SAR के कानूनों के तहत हांगकांग अंतरराष्ट्रीय मध्यस्थता केंद्र (HKIAC) के समक्ष मध्यस्थता में जाते हैं** — खंड 16 देखें। यदि आप उपभोक्ता हैं, तो वह खंड आपके निवास स्थान के अनिवार्य कानून से मिलने वाली सुरक्षा को नहीं छीनता।",
@@ -261,12 +261,8 @@ export const legalDoc: LegalDocument = hydrate({
           ]
         },
         {
-          "type": "p",
-          "text": "**साइन-अप पर दिए गए Credits केवल उपयोग के अनुसार शुल्क वाली सेवाओं के लिए हैं**, जैसे प्लेटफ़ॉर्म AI, कानूनी खोज, वाक् प्रतिलेखन और टेक्स्ट पहचान। इनसे Skills, प्लगइन या सुविधा अनलॉक नहीं खरीदे जा सकते। {__T_FREE_CREDIT_RULE_DATE__} से पहले दिए गए Credits पर इसका असर नहीं पड़ता।"
-        },
-        {
           "type": "callout",
-          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date. Buying Skills, plugins or feature unlocks does not draw on the Credits given at sign-up, except Credits given before {__T_FREE_CREDIT_RULE_DATE__}."
+          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Credits given at sign-up are only for the AI and other services charged by use; they do not buy features, Skills or plugins. Credits given before {__T_FREE_CREDIT_RULE_DATE__} are not affected. Your account page shows both balances and the next expiry date."
         },
         {
           "type": "p",

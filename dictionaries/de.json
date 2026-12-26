@@ -195,8 +195,8 @@
       "demoDisclaimer": "Illustrative Benutzeroberfläche – keine echten Kundendaten"
     },
     "grant": {
-      "withDeadline": "Registrieren Sie sich vor {deadline} und erhalten Sie {amount} in Startguthaben, um die AI auszuprobieren",
-      "noDeadline": "Registrieren Sie sich und erhalten Sie {amount} in Startguthaben, um die AI auszuprobieren"
+      "withDeadline": "Bei Registrierung vor dem {deadline}: {amount} gratis, um die AI zu testen. Funktionen kosten extra.",
+      "noDeadline": "{amount} gratis, um die AI zu testen. Funktionen kosten extra."
     },
     "pricing": {
       "title": "Einfache, transparente Preise",
@@ -208,7 +208,7 @@
         "perk1": "Vollständiger Kernfunktionsumfang unter der AGPLv3-Lizenz, Desktop-App kostenlos nutzbar",
         "perk2": "KI-Chat, Sprachtranskription und OCR zentral von der Plattform beschafft, keine separaten Anbieterkonten",
         "perk3": "Pauschal 20 % gleichen Zahlungsgebühren aus; Aufladen auf unserer Seite ist am günstigsten",
-        "perk4": "Nutzungsbasiert mit Credits zahlen, Startguthaben inklusive, um die AI auszuprobieren",
+        "perk4": "Pay as you go mit Credits",
         "perk4Grant": "Pay as you go mit Credits. {grant}",
         "cta": "Kostenlos loslegen"
       },
@@ -1265,7 +1265,8 @@
       "bqt_recharge_via_bqt": "Baoqingtian-Konten zahlen mit Baoqingtian-Punkten, daher gelten Guthaben-Geschenkcodes nicht. Der Code wurde nicht verbraucht.",
       "bqt_member": "Baoqingtian-Konten werden über Baoqingtian abgerechnet und können keinen Circle-Kanzleicode binden."
     },
-    "freePortion": "davon {amount} gratis, für AI",
+    "creditExpiry": "Ablaufdaten",
+    "freePortion": "davon {amount} gratis, nur für die AI",
     "rewardPortion": "{amount} aus Einnahmen oder Geschenken",
     "nextExpiry": "{amount} läuft am {date} ab",
     "membershipTitle": "Mitgliedsstufe",
@@ -2279,8 +2280,8 @@
       },
       "topup": {
         "q": "Was passiert, wenn das Startguthaben aufgebraucht ist?",
-        "aWxpay": "Das Startguthaben ist zum Ausprobieren der AI gedacht; Funktionen lassen sich damit nicht kaufen. Laden Sie einen beliebigen Betrag über WeChat Pay auf Ihrer Kontoseite auf. Es gibt kein Minimum und nichts verlängert sich automatisch. Das Guthaben wird dann Abruf für Abruf mit dem Anbieterpreis × 1,2 abgebucht — Sie zahlen nur, was Sie nutzen, der Rest bleibt liegen. Das Aufladen auf unserer eigenen Website verursacht die niedrigsten Kanalkosten und ist die von uns empfohlene Methode.",
-        "aStripe": "Das Startguthaben ist zum Ausprobieren der AI gedacht; Funktionen lassen sich damit nicht kaufen. Laden Sie einen beliebigen Betrag über Stripe auf Ihrer Kontoseite auf. Es gibt kein Minimum und nichts verlängert sich automatisch. Das Guthaben wird dann Abruf für Abruf mit dem Anbieterpreis × 1,2 abgebucht — Sie zahlen nur, was Sie nutzen, der Rest bleibt liegen. Das Aufladen auf unserer eigenen Website verursacht die niedrigsten Kanalkosten und ist die von uns empfohlene Methode."
+        "aWxpay": "Das Gratisguthaben ist zum Testen der AI. Funktionen kosten extra. Laden Sie einen beliebigen Betrag über WeChat Pay auf Ihrer Kontoseite auf. Es gibt kein Minimum und nichts verlängert sich automatisch. Das Guthaben wird dann Abruf für Abruf mit dem Anbieterpreis × 1,2 abgebucht — Sie zahlen nur, was Sie nutzen, der Rest bleibt liegen. Das Aufladen auf unserer eigenen Website verursacht die niedrigsten Kanalkosten und ist die von uns empfohlene Methode.",
+        "aStripe": "Das Gratisguthaben ist zum Testen der AI. Funktionen kosten extra. Laden Sie einen beliebigen Betrag über Stripe auf Ihrer Kontoseite auf. Es gibt kein Minimum und nichts verlängert sich automatisch. Das Guthaben wird dann Abruf für Abruf mit dem Anbieterpreis × 1,2 abgebucht — Sie zahlen nur, was Sie nutzen, der Rest bleibt liegen. Das Aufladen auf unserer eigenen Website verursacht die niedrigsten Kanalkosten und ist die von uns empfohlene Methode."
       },
       "negotiate": {
         "q": "Sind die Preise verhandelbar?",

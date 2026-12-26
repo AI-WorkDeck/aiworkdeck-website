@@ -61,7 +61,7 @@ export const legalDoc: LegalDocument = hydrate({
     "**AI output is not legal advice.** We do not provide legal services and no lawyer-client or agency relationship arises from your use of the Service. AI output may contain incorrect facts, repealed provisions and cases that do not exist. You must verify it independently before relying on it.",
     "**You are responsible for what you send to the AI.** Content you send through the platform AI channel is transmitted to a model provider in the United States. Do not submit material you are not permitted to disclose.",
     "**An account key is equivalent to your credentials.** It is shown in full only once; the consequences of disclosure are yours. Revoke it in your account immediately if it leaks.",
-    "**Credits granted by us (creator earnings, gifts, redemption codes) expire 24 months after they are credited and cannot be withdrawn.** Credits you top up yourself never expire and can be refunded when you close your account. Spending draws on the expiring balance first. Credits given to new accounts at sign-up are for the AI and other services charged by use; they cannot buy features or plugins.",
+    "**Credits granted by us (creator earnings, gifts, redemption codes) expire 24 months after they are credited and cannot be withdrawn.** Credits you top up yourself never expire and can be refunded when you close your account. Spending draws on the expiring balance first.",
     "**If you are a consumer in the EU, EEA or UK, buying Credits starts immediate performance and ends your 14-day right of withdrawal for that purchase.** You are asked to confirm this at checkout. We still refund a purchase whose Credits you have not spent — see clause 7.",
     "**Our liability is capped** — see clause 12. The cap does not exclude liability for our wilful misconduct or gross negligence, for death or personal injury, or for anything the law does not allow us to exclude.",
     "**Streitigkeiten werden durch ein Schiedsverfahren vor dem Hong Kong International Arbitration Centre (HKIAC) nach dem Recht der Sonderverwaltungsregion Hongkong entschieden** – siehe Ziffer 16. Wenn Sie Verbraucher sind, nimmt Ihnen diese Ziffer nicht den Schutz der zwingenden Rechtsvorschriften Ihres Wohnorts.",
@@ -261,12 +261,8 @@ export const legalDoc: LegalDocument = hydrate({
           ]
         },
         {
-          "type": "p",
-          "text": "**Bei der Registrierung geschenkte Credits können nur für nutzungsabhängig berechnete Dienste verwendet werden**, etwa die AI der Plattform, die Rechtsrecherche, Sprachtranskription und Texterkennung. Skills, Plugins oder Funktionsfreischaltungen lassen sich damit nicht kaufen. Vor dem {__T_FREE_CREDIT_RULE_DATE__} gewährte Credits sind davon nicht betroffen."
-        },
-        {
           "type": "callout",
-          "text": "**Ausgaben werden zuerst von den gewährten Credits abgezogen, und innerhalb jeder Klasse zuerst von den frühest ablaufenden.** Diese Reihenfolge ist zu Ihrem Vorteil: Der saldo, der ablaufen würde, wird zuerst verbraucht. Ihre Kontoseite zeigt beide Guthaben und das nächste Ablaufdatum. Beim Kauf von Skills, Plugins oder Funktionsfreischaltungen werden die bei der Registrierung geschenkten Credits nicht verwendet, ausgenommen vor dem {__T_FREE_CREDIT_RULE_DATE__} gewährte Credits."
+          "text": "**Ausgaben werden zuerst von den gewährten Credits abgezogen, und innerhalb jeder Klasse zuerst von den frühest ablaufenden.** Diese Reihenfolge ist zu Ihrem Vorteil: Der saldo, der ablaufen würde, wird zuerst verbraucht. Bei der Registrierung geschenkte Credits gelten nur für die AI und andere nutzungsabhängig berechnete Dienste; Funktionen, Skills oder Plugins lassen sich damit nicht kaufen. Vor dem {__T_FREE_CREDIT_RULE_DATE__} gewährte Credits sind davon nicht betroffen. Ihre Kontoseite zeigt beide Guthaben und das nächste Ablaufdatum."
         },
         {
           "type": "p",

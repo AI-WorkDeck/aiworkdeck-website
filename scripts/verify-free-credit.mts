@@ -57,8 +57,8 @@ const call = async (id: string, body: object) => {
   const id = await account(), before = rows(id);
   const zh = await call(id, { skuId: FEATURES[0], lang: 'zh' }), en = await call(id, { skuId: FEATURES[0], lang: 'en' });
   assert.deepEqual([zh.status, zh.error, zh.freeCreditForAiOnly, zh.topUpCents], [409, 'insufficient_credits', true, 2000], 'the code the released apps know');
-  assert.equal(zh.message, `新用户的免费额度用来试用 AI，不能购买功能。购买这一项，还需充值 ${sign}20.00。`);
-  assert.equal(en.message, `Free credit is for trying the AI and can't buy features. To buy this one, top up ${sign}20.00.`);
+  assert.equal(zh.message, `送你的额度只能试 AI。买这个功能，请充值 ${sign}20.00。`);
+  assert.equal(en.message, `Your free credit is only for trying the AI. To buy this feature, top up ${sign}20.00.`);
   assert.doesNotMatch(zh.message, /登录|未授权|请先/, 'the app takes these words for "signed out"');
   assert.deepEqual(rows(id), before); assert.deepEqual(parts(id), { free: 2000, rest: 0 });
 }
@@ -126,10 +126,8 @@ const call = async (id: string, body: object) => {
   assert.match(FREE_CREDIT_RULE_DATE, /^20\d\d-\d\d-\d\d$/); assert.ok(Object.values(LEGAL_EFFECTIVE_DATE).every(d => d >= FREE_CREDIT_RULE_DATE));
   for (const lang of i18n.locales) for (const site of ['', 'intl-']) {
     const doc = Object.values(await import(`../content/legal/terms-${site}${lang}.ts`)).find(d => Array.isArray((d as { sections?: unknown }).sections)) as { sections: { blocks: { type: string; text?: string }[] }[] };
-    const said = doc.sections.flatMap(x => x.blocks).filter(b => b.type === 'p' && b.text?.includes(FREE_CREDIT_RULE_DATE));
-    assert.equal(said.length, 1, `terms-${site}${lang}`); assert.doesNotMatch(said[0].text!, /__T_|\$\{/);
-    const order = doc.sections.flatMap(x => x.blocks).filter(b => b.type === 'callout' && b.text?.includes(FREE_CREDIT_RULE_DATE));
-    assert.equal(order.length, 1, `terms-${site}${lang}: older free credit is excepted`);
+    const said = doc.sections.flatMap(x => x.blocks).filter(b => b.text?.includes(FREE_CREDIT_RULE_DATE));
+    assert.deepEqual(said.map(b => b.type), ['callout'], `terms-${site}${lang}: said once, where the order of spending stands`); assert.doesNotMatch(said[0].text!, /__T_|\$\{/);
   }
 }
 { // two purchases at the same moment, in two processes, with paid credit for one

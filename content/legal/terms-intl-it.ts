@@ -61,7 +61,7 @@ export const legalDoc: LegalDocument = hydrate({
     "**AI output is not legal advice.** We do not provide legal services and no lawyer-client or agency relationship arises from your use of the Service. AI output may contain incorrect facts, repealed provisions and cases that do not exist. You must verify it independently before relying on it.",
     "**You are responsible for what you send to the AI.** Content you send through the platform AI channel is transmitted to a model provider in the United States. Do not submit material you are not permitted to disclose.",
     "**An account key is equivalent to your credentials.** It is shown in full only once; the consequences of disclosure are yours. Revoke it in your account immediately if it leaks.",
-    "**Credits granted by us (creator earnings, gifts, redemption codes) expire 24 months after they are credited and cannot be withdrawn.** Credits you top up yourself never expire and can be refunded when you close your account. Spending draws on the expiring balance first. Credits given to new accounts at sign-up are for the AI and other services charged by use; they cannot buy features or plugins.",
+    "**Credits granted by us (creator earnings, gifts, redemption codes) expire 24 months after they are credited and cannot be withdrawn.** Credits you top up yourself never expire and can be refunded when you close your account. Spending draws on the expiring balance first.",
     "**If you are a consumer in the EU, EEA or UK, buying Credits starts immediate performance and ends your 14-day right of withdrawal for that purchase.** You are asked to confirm this at checkout. We still refund a purchase whose Credits you have not spent — see clause 7.",
     "**Our liability is capped** — see clause 12. The cap does not exclude liability for our wilful misconduct or gross negligence, for death or personal injury, or for anything the law does not allow us to exclude.",
     "**Le controversie sono devolute ad arbitrato presso lo Hong Kong International Arbitration Centre (HKIAC) secondo il diritto della RAS di Hong Kong** — vedi la clausola 16. Se sei un consumatore, tale clausola non ti priva delle tutele previste dalle norme imperative del luogo in cui risiedi.",
@@ -261,12 +261,8 @@ export const legalDoc: LegalDocument = hydrate({
           ]
         },
         {
-          "type": "p",
-          "text": "**I Credits offerti alla registrazione possono essere usati solo per i servizi addebitati a consumo**, come l'AI della piattaforma, la ricerca giuridica, la trascrizione vocale e il riconoscimento del testo. Non permettono di acquistare Skill, plugin o sblocchi di funzionalità. I Credits concessi prima del {__T_FREE_CREDIT_RULE_DATE__} non sono interessati."
-        },
-        {
           "type": "callout",
-          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date. Buying Skills, plugins or feature unlocks does not draw on the Credits given at sign-up, except Credits given before {__T_FREE_CREDIT_RULE_DATE__}."
+          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Credits given at sign-up are only for the AI and other services charged by use; they do not buy features, Skills or plugins. Credits given before {__T_FREE_CREDIT_RULE_DATE__} are not affected. Your account page shows both balances and the next expiry date."
         },
         {
           "type": "p",

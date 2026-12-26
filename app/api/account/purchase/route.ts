@@ -65,8 +65,8 @@ export async function POST(request: NextRequest) {
             freeCreditForAiOnly: true,
             topUpCents: result.topUpCents,
             message: pickLangText(lang,
-                `新用户的免费额度用来试用 AI，不能购买功能。购买这一项，还需充值 ${formatSiteAmount(result.topUpCents)}。`,
-                `Free credit is for trying the AI and can't buy features. To buy this one, top up ${formatSiteAmount(result.topUpCents)}.`),
+                `送你的额度只能试 AI。买这个功能，请充值 ${formatSiteAmount(result.topUpCents)}。`,
+                `Your free credit is only for trying the AI. To buy this feature, top up ${formatSiteAmount(result.topUpCents)}.`),
         };
         return NextResponse.json(
             { error: result.error, message: messages[result.error], ...free },

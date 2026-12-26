@@ -211,31 +211,19 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
                         <p className="break-words [overflow-wrap:anywhere] text-2xl font-bold text-king-forest">
                             {data ? formatYuan(data.balanceCents) : '—'}
                         </p>
-                        {/* 奖励部分会过期，必须在余额旁边就说清楚，别等用户到期了才发现 */}
-                        {data?.breakdown && data.breakdown.rewardCents > 0 && (
-                            <p className="mt-1 text-[11px] leading-relaxed text-neutral-gray-medium">
-                                {[
-                                    data.breakdown.freeCents > 0 && t.freePortion.replace('{amount}', formatYuan(data.breakdown.freeCents)),
-                                    data.breakdown.rewardCents > data.breakdown.freeCents &&
-                                        t.rewardPortion.replace('{amount}', formatYuan(data.breakdown.rewardCents - data.breakdown.freeCents)),
-                                ].filter(Boolean).join(' · ')}
-                                {data.breakdown.nextExpiry && (
-                                    <>
-                                        {' · '}
-                                        {t.nextExpiry
-                                            .replace(
-                                                '{amount}',
-                                                formatYuan(data.breakdown.nextExpiry.amountCents)
-                                            )
-                                            .replace(
-                                                '{date}',
-                                                new Date(data.breakdown.nextExpiry.at).toLocaleDateString(
-                                                    dateLocale
-                                                )
-                                            )}
-                                    </>
-                                )}
-                            </p>
+                        {/* 余额旁边最多两个数：总数，和其中只能试 AI 的部分 */}
+                        {!!data?.breakdown?.freeCents && (
+                            <p className="mt-1 text-xs text-neutral-gray-dark">{t.freePortion.replace('{amount}', formatYuan(data.breakdown.freeCents))}</p>
+                        )}
+                        {data?.breakdown?.nextExpiry && (
+                            <details className="mt-1 text-[11px] leading-relaxed text-neutral-gray-medium">
+                                <summary className="cursor-pointer">{t.creditExpiry}</summary>
+                                {t.rewardPortion.replace('{amount}', formatYuan(data.breakdown.rewardCents))}
+                                {' · '}
+                                {t.nextExpiry
+                                    .replace('{amount}', formatYuan(data.breakdown.nextExpiry.amountCents))
+                                    .replace('{date}', new Date(data.breakdown.nextExpiry.at).toLocaleDateString(dateLocale))}
+                            </details>
                         )}
                     </div>
                     <Button

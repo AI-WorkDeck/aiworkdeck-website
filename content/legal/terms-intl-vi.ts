@@ -61,7 +61,7 @@ export const legalDoc: LegalDocument = hydrate({
     "**Kết quả đầu ra của AI không phải là tư vấn pháp lý.** Chúng tôi không cung cấp dịch vụ pháp lý và không phát sinh quan hệ luật sư-khách hàng hay quan hệ đại diện từ việc bạn sử dụng Dịch vụ. Kết quả đầu ra của AI có thể chứa các thông tin thực tế không chính xác, các điều khoản đã bị bãi bỏ và các án lệ không tồn tại. Bạn phải tự mình xác minh trước khi dựa vào nó.",
     "**Bạn chịu trách nhiệm về những gì bạn gửi cho AI.** Nội dung bạn gửi qua kênh AI của nền tảng được truyền đến nhà cung cấp mô hình tại Hoa Kỳ. Không gửi tài liệu mà bạn không được phép tiết lộ.",
     "**Khóa tài khoản tương đương với thông tin xác thực của bạn.** Nó chỉ được hiển thị đầy đủ một lần; hậu quả của việc tiết lộ là của bạn. Thu hồi nó ngay lập tức trong tài khoản của bạn nếu nó bị rò rỉ.",
-    "**Credits do chúng tôi cấp (thu nhập từ sáng tạo, quà tặng, mã đổi thưởng) sẽ hết hạn sau 24 tháng kể từ khi được cộng vào tài khoản và không thể rút ra.** Credits bạn tự nạp không bao giờ hết hạn và có thể được hoàn tiền khi bạn đóng tài khoản. Việc chi tiêu sẽ trừ vào số dư sắp hết hạn trước. Credits tặng cho tài khoản mới khi đăng ký dùng cho AI và các dịch vụ tính phí theo mức sử dụng khác; không dùng để mua tính năng hoặc plugin.",
+    "**Credits do chúng tôi cấp (thu nhập từ sáng tạo, quà tặng, mã đổi thưởng) sẽ hết hạn sau 24 tháng kể từ khi được cộng vào tài khoản và không thể rút ra.** Credits bạn tự nạp không bao giờ hết hạn và có thể được hoàn tiền khi bạn đóng tài khoản. Việc chi tiêu sẽ trừ vào số dư sắp hết hạn trước.",
     "**Nếu bạn là người tiêu dùng tại EU, EEA hoặc Vương quốc Anh, việc mua Credits đồng nghĩa với việc bắt đầu thực hiện ngay và chấm dứt quyền hủy bỏ trong 14 ngày đối với giao dịch mua đó.** Bạn sẽ được yêu cầu xác nhận điều này khi thanh toán. Chúng tôi vẫn hoàn tiền cho giao dịch mua mà bạn chưa dùng Credits — xem điều khoản 7.",
     "**Trách nhiệm của chúng tôi có giới hạn** — xem điều khoản 12. Giới hạn này không loại trừ trách nhiệm đối với hành vi cố ý hoặc sai sót nghiêm trọng của chúng tôi, đối với trường hợp tử vong hoặc thương tật cá nhân, hoặc đối với bất kỳ điều gì mà pháp luật không cho phép chúng tôi loại trừ.",
     "**Tranh chấp được giải quyết bằng trọng tài tại Trung tâm Trọng tài Quốc tế Hồng Kông (HKIAC) theo pháp luật của Đặc khu Hành chính Hồng Kông** — xem điều khoản 16. Nếu bạn là người tiêu dùng, điều khoản đó không tước đi sự bảo vệ của các quy định pháp luật bắt buộc tại nơi bạn sinh sống.",
@@ -261,12 +261,8 @@ export const legalDoc: LegalDocument = hydrate({
           ]
         },
         {
-          "type": "p",
-          "text": "**Credits tặng khi đăng ký chỉ dùng được cho các dịch vụ tính phí theo mức sử dụng**, chẳng hạn AI của nền tảng, tra cứu pháp luật, chuyển giọng nói thành văn bản và nhận dạng chữ. Không thể dùng để mua Skill, plugin hoặc mở khóa tính năng. Credits đã tặng trước ngày {__T_FREE_CREDIT_RULE_DATE__} không bị ảnh hưởng."
-        },
-        {
           "type": "callout",
-          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date. Buying Skills, plugins or feature unlocks does not draw on the Credits given at sign-up, except Credits given before {__T_FREE_CREDIT_RULE_DATE__}."
+          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Credits given at sign-up are only for the AI and other services charged by use; they do not buy features, Skills or plugins. Credits given before {__T_FREE_CREDIT_RULE_DATE__} are not affected. Your account page shows both balances and the next expiry date."
         },
         {
           "type": "p",
