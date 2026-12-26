@@ -63,7 +63,7 @@ export function ProCard({ lang, p }: { lang: Locale; /** dict.pricingPage.pro */
                 <ProCheckout
                     lang={lang}
                     ctaLabel={ctaLabel}
-                    labels={p.checkout}
+                    labels={{ ...p.checkout, introNote: p.introNote }}
                     purchaseEnabled={isProPurchaseEnabled()}
                 />
                 <Link href={`/${lang}/start`} className="w-full" data-analytics="pricing_pro_trial">
