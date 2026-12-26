@@ -2,13 +2,15 @@ import dictionary from '@/dictionaries/en.json';
 import { companyLegalContent } from './company-content';
 const C = companyLegalContent(dictionary.companyEntity, 'en');
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { gongfuCanMove, INTL_LAUNCH_DATE, SITE_LEGAL_EFFECTIVE_DATE, siteConfig } from '@/lib/site-config';
+import { longDate } from '@/lib/long-date';
+import { previousTextsPath } from './previous-link';
 import type { LegalDocument } from './types';
 
 /**
  * 国际站（workdeck.ai）的服务条款——英文版，本站的准据文本。
  *
- * 与境内版同构、同 section id，缔约主体统一为公富，保留原适用香港法、争议提交 HKIAC 的约定。
+ * 与境内版同构、同 section id，缔约主体为美国公司，保留原适用香港法、争议提交 HKIAC 的约定。
  * 主体信息一律从 siteConfig.legalEntity 插值，**不在文本里写死任何公司名**。
  */
 
@@ -18,11 +20,10 @@ export const termsIntlEn: LegalDocument = {
     eyebrow: 'Legal',
     title: 'Terms of Service',
     effectiveLabel: `Effective ${SITE_LEGAL_EFFECTIVE_DATE} · ${C.revision}`,
-    intro: `These Terms form an agreement between you and ${E.nameEn} ("we", "us") covering ${siteConfig.host}, the AI WorkDeck desktop application, the Office add-ins, the Skill and plugin plazas and related services (together, the "Service"). By registering an account, generating an account key or otherwise using the Service, you confirm that you have read, understood and accepted these Terms.`,
+    intro: `These Terms form an agreement between you and ${E.nameEn} ("we", "us") covering ${siteConfig.host}, the AI WorkDeck desktop application, the Office add-ins, the Skill and plugin plazas and related services (together, the "Service"). By registering an account, generating an account key or otherwise using the Service, you confirm that you have read, understood and accepted these Terms. For accounts registered before these Terms took effect, see clause 1.`,
     highlightsTitle: 'The short version',
     highlights: [
         '**AI output is not legal advice.** We do not provide legal services and no lawyer-client or agency relationship arises from your use of the Service. AI output may contain incorrect facts, repealed provisions and cases that do not exist. You must verify it independently before relying on it.',
-        '**The desktop application\'s interface is currently available in Chinese only.** The website is bilingual, but the software you download is not. Please confirm this works for you before you buy anything — see clause 2.',
         '**You are responsible for what you send to the AI.** Content you send through the platform AI channel is transmitted to a model provider in the United States. Do not submit material you are not permitted to disclose.',
         '**An account key is equivalent to your credentials.** It is shown in full only once; the consequences of disclosure are yours. Revoke it in your account immediately if it leaks.',
         '**Credits granted by us (creator earnings, gifts, redemption codes) expire 24 months after they are credited and cannot be withdrawn.** Credits you top up yourself never expire and can be refunded when you close your account. Spending draws on the expiring balance first.',
@@ -50,8 +51,12 @@ export const termsIntlEn: LegalDocument = {
                     text: C.separateServices,
                 },
                 {
-                    type: 'callout',
-                    text: '**The desktop application ships with a Chinese-language interface.** This website is available in English and Chinese, but the software itself — menus, dialogs, settings, error messages — is currently Chinese only, and so is most of the in-app help. The AI features respond in the language you write in, and documents you edit are unaffected. We say this plainly here because it is the single thing most likely to disappoint someone who buys on the strength of an English website. If it is a problem for you, do not buy.',
+                    type: 'p',
+                    text: `Original contracting parties for accounts registered before 21:00 on ${longDate(INTL_LAUNCH_DATE, 'en')} (Beijing time) are the Hong Kong company or Beijing Gongfu, as identified in [previously applicable texts](${previousTextsPath('en')}). The US company provides the new service under these Terms to new accounts and accounts that validly change contract. Beijing Gongfu holds the server and backup accounts; that does not make it another party to the new contract.`,
+                },
+                {
+                    type: 'p',
+                    text: `**Accounts registered earlier.** For an existing account, your previous service relationship ends and the US company takes over your account, balance and purchased entitlements under these Terms only when you expressly agree to the change of contract. Continued use is not agreement, and the previous company's accrued liabilities and your existing claims are not waived. If you do not agree, your previous contract and current services continue; you must agree first to make a new payment on the website.${gongfuCanMove() ? '' : ' Accounts whose original contracting party is Beijing Gongfu cannot change contract or make new payments on the website for now.'} Buying with your existing balance continues as before. Amounts you paid for the international site earlier count towards the liability cap in clause 12.`,
                 },
                 {
                     type: 'p',
@@ -131,11 +136,11 @@ export const termsIntlEn: LegalDocument = {
             blocks: [
                 {
                     type: 'p',
-                    text: 'The desktop application is local-first: your documents, projects and work history stay on your own device by default. We do not upload, retain or access them.',
+                    text: 'The desktop application uses a local-first design. Your documents, projects and work records are stored on your own device by default. Except for project-catalogue information and the computer name uploaded automatically after sign-in, and content handled under the Privacy Policy when you use online or cloud features or send feedback, we do not upload, retain or access them.',
                 },
                 {
                     type: 'p',
-                    text: 'The exceptions are features you trigger yourself. When you use the platform AI channel, the content you choose to send is processed by a model provider. When you use plugins that require network access (speech synthesis, document parsing), the relevant content goes to that provider. When you send us product feedback, the text and any attachment you include are uploaded to our feedback inbox. The Privacy Policy sets out each of these flows and where the servers are.',
+                    text: 'The exceptions are features you trigger yourself. When you use the platform AI channel, the content you choose to send is processed by a model provider. When you use plugins that require network access (speech synthesis, document parsing), the relevant content goes to that provider. When you use the team vault, mobile uploads or cloud backup, the relevant content is stored on a server. When you send us product feedback, the text and any attachment you include are uploaded to our feedback inbox. The Privacy Policy sets out each of these flows and where the servers are.',
                 },
                 {
                     type: 'p',
@@ -191,7 +196,7 @@ export const termsIntlEn: LegalDocument = {
             blocks: [
                 {
                     type: 'p',
-                    text: 'Credits are the single unit of account across the Service. Topping up gives you Credits, which are used directly for platform AI, Skill and plugin purchases and feature unlocks — there is no separate "allocation" step. Payment is processed by Stripe; the amount and description shown at checkout govern.',
+                    text: `Credits are the single unit of account across the Service. Topping up gives you Credits, which are used directly for platform AI, Skill and plugin purchases and feature unlocks — there is no separate "allocation" step. Website payments on the international site are collected by Zhen Shan Mei Grace Legacy US Limited through its Stripe account. From 21:00 on ${longDate(INTL_LAUNCH_DATE, 'en')} (Beijing time), payments are taken only from new accounts and accounts that have agreed to the change of contract. The change of contract does not release the original contracting party from its refund obligations for earlier payments. The amount and description shown at checkout govern. Purchases inside the mobile app are handled by the app store and its registered developer or seller: Zhen Shan Mei Grace Legacy Limited (a Hong Kong company) on Google Play. You may request a refund of those purchases through the store's process, without affecting your rights under these Terms or the law.`,
                 },
                 { type: 'p', text: 'Credits fall into two classes with different rights:' },
                 {
@@ -251,7 +256,7 @@ export const termsIntlEn: LegalDocument = {
             blocks: [
                 {
                     type: 'p',
-                    text: 'Except as an open-source license provides otherwise, intellectual property in the Service and its software, interfaces, documentation, trade marks and logos belongs to us or the respective right holders. "AI WorkDeck" and its logo are our marks and may not be used in ways likely to cause confusion without our written permission.',
+                    text: 'Except as an open-source license provides otherwise, intellectual property in the Service and its software, interfaces, documentation, trade marks and logos is held by Beijing Gongfu or other right holders and is used by us with permission. The workdeck.ai domain is registered to Beijing Gongfu. "AI WorkDeck" and its logo may not be used in ways likely to cause confusion without the right holder\'s written permission.',
                 },
                 {
                     type: 'p',
@@ -291,7 +296,7 @@ export const termsIntlEn: LegalDocument = {
                 },
                 {
                     type: 'p',
-                    text: 'The desktop application runs on your own machine and depends on it. We do not back up your local documents or work history — that is yours to arrange.',
+                    text: 'The desktop application runs on your own machine and depends on it. Except when you choose to use the cloud-backup feature, we do not back up your local documents or work history — that is yours to arrange.',
                 },
             ],
         },
@@ -355,7 +360,7 @@ export const termsIntlEn: LegalDocument = {
             blocks: [
                 {
                     type: 'p',
-                    text: 'You may stop using the Service and close your account at any time from your account page. We will then handle your personal information as set out in the Privacy Policy, and your account keys stop working immediately. Unspent topped-up Credits can be refunded under clause 7.',
+                    text: 'You may stop using the Service and close your account at any time from your account page. We will then handle your personal information as set out in the Privacy Policy, and your account keys stop working immediately. Closure ends your account and access. Customer-workspace and shared materials are handled separately under clause 8 of this site\'s Privacy Policy; sharing does not automatically exempt them from deletion. Contact us for help transferring a sole administrator\'s role; that process must not unreasonably delay your closure request. Unspent topped-up Credits can be refunded under clause 7.',
                 },
                 {
                     type: 'p',

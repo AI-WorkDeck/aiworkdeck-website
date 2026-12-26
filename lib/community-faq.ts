@@ -16,6 +16,7 @@ import faq_ru from '@/content/faq/ru.json';
 import faq_th from '@/content/faq/th.json';
 import faq_tr from '@/content/faq/tr.json';
 import faq_vi from '@/content/faq/vi.json';
+import { withIntlStorage } from '@/content/faq/storage-intl';
 
 
 interface Question {
@@ -200,7 +201,7 @@ const TRANSLATED: Partial<Record<Locale, FaqContent>> = {
 };
 
 export function communityFaq(lang: Locale): FaqContent {
-    const content = lang === 'zh-hant' ? zhHant : toBaseLocale(lang) === 'zh' ? zh : TRANSLATED[lang] ?? en;
+    const content = withIntlStorage(lang === 'zh-hant' ? zhHant : toBaseLocale(lang) === 'zh' ? zh : TRANSLATED[lang] ?? en, lang);
     // zh, zh-hant, en and 17 translations; a locale without one falls back to en. Links stay in the visitor's language.
     return {
         ...content,

@@ -46,7 +46,7 @@ await run('cold throttled load: readable preview fast, edits blocked, then the s
  await page.click('[data-action="bold"]');
  await until(page,()=>/as soon as the editor is ready/.test(document.querySelector('#toast')?.textContent||''),'blocked toast',3000);
  assert.equal(await page.$eval('#send-button',b=>b.disabled),true,'AI send disabled before ready');
- assert.equal(await page.$eval('#ai-waiting',e=>e.hidden),false,'AI waiting hint shown');
+ assert.equal(await page.$eval('#ai-waiting',e=>e.hidden),true,'no promise to send without an AI account');
  await page.cdp.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
  await until(page,()=>{const p=document.querySelector('#doc-preview');return p.hidden&&!document.querySelector('.document-toolbar').classList.contains('asleep')},'swap');
  assert.match(await page.$eval('#prep-text',e=>e.textContent),/Editor ready/);
