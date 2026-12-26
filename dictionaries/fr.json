@@ -1751,6 +1751,37 @@
         "0.97.1 : les extensions vont utiliser une nouvelle signature de sécurité. Celles que vous avez déjà continuent de fonctionner. Pour installer des extensions publiées avec la nouvelle signature, mettez d’abord à jour vers cette version."
       ]
     },
+    "release0980": {
+      "headline": "Nouvel espace « Assistants » ; Windows propose aussi le choix « Discussion » / « Plan de travail »",
+      "knownIssues": {
+        "title": "Problèmes connus : du contenu peut être perdu dans ces cas",
+        "items": [
+          {
+            "what": "Le texte que vous venez de modifier dans une zone de texte PowerPoint ou une cellule Excel peut ne pas être écrit dans le fichier à l’enregistrement, même si « Enregistré » s’affiche. C’est plus fréquent sous Windows.",
+            "workaround": "En attendant : après l’enregistrement, fermez le fichier et rouvrez-le pour vérifier. Pour les présentations et les tableurs importants, faites vos modifications dans PowerPoint, Excel ou WPS. Les versions précédentes ont le même problème. La correction est prévue pour la version 0.98.1."
+          },
+          {
+            "what": "Sur Mac et Windows, changer seulement les majuscules ou minuscules d’un nom de fichier, ou importer, téléverser, copier, déplacer ou décompresser un fichier dont le nom ne diffère que par la casse d’un fichier existant, fait perdre le fichier d’origine.",
+            "workaround": "En attendant : pour changer la casse, donnez d’abord au fichier un autre nom, puis le nom voulu. Avant d’ajouter des fichiers, vérifiez qu’aucun nom existant ne diffère seulement par la casse. Les versions précédentes ont le même problème. La correction est prévue pour la version 0.98.1."
+          },
+          {
+            "what": "Dans les projets dont les fichiers sont conservés dans l’application, renommer un dossier puis réutiliser son ancien nom peut amener les fichiers de même nom des deux dossiers à s’écraser mutuellement. Les projets ouverts depuis un dossier de votre ordinateur ne sont pas concernés.",
+            "workaround": "En attendant : après avoir renommé un dossier, ne créez pas, n’importez pas et ne nommez pas un autre dossier avec l’ancien nom. Les versions précédentes ont le même problème. La correction est prévue pour la version 0.98.1."
+          },
+          {
+            "what": "Lorsque l’IA crée une présentation portant le même nom qu’un fichier déjà présent dans le projet, le fichier existant est écrasé.",
+            "workaround": "En attendant : choisissez un autre nom avant la création. Si un fichier a déjà été écrasé, revenez à l’état antérieur dans « Versions » ; c’est tout le projet qui revient en arrière. La correction est prévue pour la version 0.99.0."
+          }
+        ]
+      },
+      "items": [
+        "Nouvel espace « Assistants » : depuis la barre de gauche, échangez avec un assistant, confiez-lui un travail suivi dans « Instructions permanentes », voyez ce qui vous attend dans « À décider » et gérez sa mémoire et son profil.",
+        "Sous Windows, vous pouvez désormais passer de « Discussion » à « Plan de travail » : le premier sert à échanger avec l’IA et à rédiger, le second à ouvrir les dossiers, l’arborescence des fichiers et l’éditeur.",
+        "L’IA connaît vos choix : à la réponse suivante, elle sait lesquelles de ses modifications vous avez acceptées, refusées, annulées ou retouchées, même après un redémarrage.",
+        "Word et Excel plus fiables : dans les versions Word au propre, les colonnes de tableau supprimées sont bien retirées et les marques de paragraphe supprimées bien fusionnées. Une formule Excel sans résultat enregistré est traitée comme inconnue, et non plus comme 0.",
+        "Sécurité : contrôles d’accès renforcés pour les projets et les fichiers. Si vous exploitez votre propre serveur à plusieurs utilisateurs, mettez-le à jour rapidement."
+      ]
+    },
     "release0960": {
       "headline": "Moteur documentaire amélioré avec surlignage des commentaires, repli des mises à jour depuis la Chine continentale et espace IA épuré",
       "items": [

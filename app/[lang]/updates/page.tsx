@@ -23,6 +23,25 @@ export async function generateMetadata({
     };
 }
 
+type KnownIssuesCopy = { title: string; items: { what: string; workaround: string }[] };
+
+// 会丢内容的已知问题，排在该版新功能之前；词条里没有 knownIssues 的版本不显示
+function KnownIssues({ data }: { data: KnownIssuesCopy }) {
+    return (
+        <div className="mb-5 rounded-xl border border-king-gold-line bg-neutral-gray-pale p-3.5 md:p-4">
+            <h3 className="text-sm font-bold text-neutral-dark-bg">{data.title}</h3>
+            <ol className="mt-3 list-decimal space-y-3 ps-5 text-sm leading-relaxed marker:font-semibold marker:text-neutral-dark-bg">
+                {data.items.map(item => (
+                    <li key={item.what}>
+                        <p className="font-semibold text-neutral-dark-bg">{item.what}</p>
+                        <p className="mt-1 text-neutral-gray-medium">{item.workaround}</p>
+                    </li>
+                ))}
+            </ol>
+        </div>
+    );
+}
+
 // 版本与更新说明（增量更新设计 docs/INCREMENTAL_UPDATE_DESIGN.md §10）：
 // 0.X.Y 版本规则——小版本应用内补丁自动更新，大版本官网全量安装包。
 export default async function UpdatesPage({
@@ -122,6 +141,7 @@ export default async function UpdatesPage({
                                     </p>
                                 </CardHeader>
                                 <CardContent>
+                                    {'knownIssues' in r && <KnownIssues data={r.knownIssues} />}
                                     <ul className="space-y-2">
                                         {r.items.map((item, i) => (
                                             <li key={i} className="flex gap-2.5 text-sm leading-relaxed text-neutral-gray-medium">
@@ -154,6 +174,7 @@ export default async function UpdatesPage({
                                         </div>
                                         <ChevronDown className="h-4 w-4 shrink-0 text-neutral-gray-medium transition-transform duration-200 group-open:rotate-180" />
                                     </summary>
+                                    {'knownIssues' in r && <div className="mt-3"><KnownIssues data={r.knownIssues} /></div>}
                                     <ul className="mt-3 space-y-2 border-t border-neutral-gray-light/60 pt-3">
                                         {r.items.map((item, i) => (
                                             <li key={i} className="flex gap-2.5 text-[13px] leading-relaxed text-neutral-gray-medium">
