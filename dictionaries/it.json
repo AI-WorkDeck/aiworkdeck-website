@@ -1743,6 +1743,37 @@
         "0.97.1: le estensioni passeranno a una nuova firma di sicurezza. Quelle già installate continuano a funzionare. Per installare estensioni pubblicate con la nuova firma, aggiorni prima a questa versione."
       ]
     },
+    "release0980": {
+      "headline": "Nuova area «Assistenti»; anche su Windows si passa da «Conversazione» a «Banco di lavoro»",
+      "knownIssues": {
+        "title": "Problemi noti: in questi casi si possono perdere contenuti",
+        "items": [
+          {
+            "what": "Il testo appena modificato in una casella di testo di PowerPoint o in una cella di Excel potrebbe non essere scritto nel file al salvataggio, anche se compare «Salvato». Succede più spesso su Windows.",
+            "workaround": "Per ora: dopo aver salvato, chiuda il file e lo riapra per controllare. Per presentazioni e fogli di calcolo importanti, faccia le modifiche in PowerPoint, Excel o WPS. Le versioni precedenti hanno lo stesso problema. La correzione è prevista per la 0.98.1."
+          },
+          {
+            "what": "Su Mac e Windows, cambiare solo maiuscole e minuscole nel nome di un file, oppure importare, caricare, copiare, spostare o decomprimere un file il cui nome differisce solo in questo da uno esistente, fa perdere il file originale.",
+            "workaround": "Per ora: per cambiare maiuscole e minuscole, dia prima al file un altro nome e poi quello desiderato. Prima di aggiungere file, verifichi che non ce ne sia uno il cui nome differisce solo in questo. Le versioni precedenti hanno lo stesso problema. La correzione è prevista per la 0.98.1."
+          },
+          {
+            "what": "Nei progetti i cui file sono conservati nell’app, se rinomina una cartella e poi riutilizza il vecchio nome, i file con lo stesso nome nelle due cartelle possono sovrascriversi a vicenda. I progetti aperti da una cartella del Suo computer non sono interessati.",
+            "workaround": "Per ora: dopo aver rinominato una cartella, non crei, importi o rinomini un’altra cartella con il vecchio nome. Le versioni precedenti hanno lo stesso problema. La correzione è prevista per la 0.98.1."
+          },
+          {
+            "what": "Quando l’IA crea una presentazione con lo stesso nome di un file già presente nel progetto, il file esistente viene sovrascritto.",
+            "workaround": "Per ora: scelga un altro nome prima di generarla. Se un file è già stato sovrascritto, torni in «Versioni» a prima della generazione; torna indietro l’intero progetto. La correzione è prevista per la 0.99.0."
+          }
+        ]
+      },
+      "items": [
+        "Nuova area «Assistenti»: dalla barra a sinistra può conversare con un assistente, affidargli attività continuative in «Istruzioni permanenti», vedere che cosa La attende in «Da decidere» e gestire la sua memoria e il suo profilo.",
+        "Anche su Windows ora si passa da «Conversazione» a «Banco di lavoro»: nella prima parla con l’IA e redige testi, nel secondo apre le pratiche, l’albero dei file e l’editor.",
+        "L’IA conosce le Sue scelte: nella risposta successiva sa quali delle sue modifiche ha accettato, rifiutato, annullato o cambiato, anche dopo un riavvio.",
+        "Word ed Excel più precisi: nelle copie pulite di Word le colonne di tabella eliminate vengono tolte correttamente e i segni di paragrafo eliminati vengono uniti correttamente. Una formula Excel senza risultato salvato è considerata sconosciuta, non più 0.",
+        "Sicurezza: controlli di accesso più severi per progetti e file. Se gestisce un proprio server con più utenti, lo aggiorni al più presto."
+      ]
+    },
     "release0960": {
       "headline": "Motore documenti aggiornato con ombreggiatura commenti, fallback degli aggiornamenti dalla Cina continentale e area IA più ordinata",
       "items": [

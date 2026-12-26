@@ -1741,6 +1741,37 @@
         "0.97.1: the Marketplace is moving to a new security signature. Plugins you already have keep working. To install plugins released with the new signature, update to this version first."
       ]
     },
+    "release0980": {
+      "headline": "New Assistants area; Windows now has the Chat / Workbench switch",
+      "knownIssues": {
+        "title": "Known issues: content can be lost in these cases",
+        "items": [
+          {
+            "what": "Text you have just changed in a PowerPoint text box or an Excel cell may not be written to the file when you save, even though “Saved” is shown. This happens more often on Windows.",
+            "workaround": "For now: after saving, close the file and reopen it to check. Make important edits to presentations and spreadsheets in PowerPoint, Excel or WPS. Earlier versions have the same problem. A fix is planned for 0.98.1."
+          },
+          {
+            "what": "On Mac and Windows, changing only the letter case of a file name, or importing, uploading, copying, moving or unzipping a file whose name differs only in case from an existing one, loses the original file.",
+            "workaround": "For now: to change the case, rename the file to a different name first, then to the name you want. Before adding files, make sure there is no file whose name differs only in case. Earlier versions have the same problem. A fix is planned for 0.98.1."
+          },
+          {
+            "what": "In projects whose files are kept inside the app, renaming a folder and then using its old name again can make files with the same name in the two folders overwrite each other. Projects opened from a folder on your computer are not affected.",
+            "workaround": "For now: after renaming a folder, do not create, import or name another folder with the old name. Earlier versions have the same problem. A fix is planned for 0.98.1."
+          },
+          {
+            "what": "When the AI creates a presentation with the same name as a file already in the project, the existing file is overwritten.",
+            "workaround": "For now: choose a different name before generating. If a file was already overwritten, go back to before the generation in Versions, which takes the whole project back. A fix is planned for 0.99.0."
+          }
+        ]
+      },
+      "items": [
+        "New Assistants area: open it from the left bar to chat with an assistant, give it ongoing work under “Standing Instructions”, see what is waiting for you under “Needs You”, and manage its memory and profile.",
+        "Windows now has the Chat / Workbench switch: use Chat to talk with the AI and draft, and Workbench to open matters, the file tree and the editor.",
+        "The AI knows what you decided: in its next answer it knows which of its edits you accepted, rejected, undid or changed, also after a restart.",
+        "More accurate Word and Excel handling: clean copies of Word documents correctly drop deleted table columns and merge deleted paragraph marks. An Excel formula with no saved result is treated as unknown, not 0.",
+        "Security: stronger access checks for projects and files. If you run your own server with several users, please update soon."
+      ]
+    },
     "release0960": {
       "headline": "Upgraded document engine with shaded comments, reliable updates from mainland China, and a cleaner AI workspace",
       "items": [

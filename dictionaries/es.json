@@ -1751,6 +1751,37 @@
         "0.97.1: las extensiones pasarán a usar una nueva firma de seguridad. Las que ya tiene siguen funcionando. Para instalar extensiones publicadas con la nueva firma, actualice primero a esta versión."
       ]
     },
+    "release0980": {
+      "headline": "Nueva sección «Asistentes»; Windows también permite cambiar entre «Conversación» y «Banco de trabajo»",
+      "knownIssues": {
+        "title": "Problemas conocidos: en estos casos se puede perder contenido",
+        "items": [
+          {
+            "what": "El texto que acaba de cambiar en un cuadro de texto de PowerPoint o en una celda de Excel puede no escribirse en el archivo al guardar, aunque aparezca «Guardado». Ocurre con más frecuencia en Windows.",
+            "workaround": "Por ahora: después de guardar, cierre el archivo y vuelva a abrirlo para comprobarlo. Haga los cambios importantes de presentaciones y hojas de cálculo en PowerPoint, Excel o WPS. Las versiones anteriores tienen el mismo problema. La corrección está prevista para la 0.98.1."
+          },
+          {
+            "what": "En Mac y Windows, cambiar solo las mayúsculas o minúsculas del nombre de un archivo, o importar, subir, copiar, mover o descomprimir un archivo cuyo nombre solo se diferencia en eso de otro existente, hace que se pierda el archivo original.",
+            "workaround": "Por ahora: para cambiar mayúsculas o minúsculas, ponga primero otro nombre al archivo y después el que desea. Antes de añadir archivos, compruebe que no haya ninguno cuyo nombre solo se diferencie en eso. Las versiones anteriores tienen el mismo problema. La corrección está prevista para la 0.98.1."
+          },
+          {
+            "what": "En los proyectos cuyos archivos se guardan dentro de la aplicación, si cambia el nombre de una carpeta y vuelve a usar el nombre anterior, los archivos con el mismo nombre de las dos carpetas pueden sobrescribirse entre sí. Los proyectos abiertos desde una carpeta de su ordenador no se ven afectados.",
+            "workaround": "Por ahora: después de cambiar el nombre de una carpeta, no cree, importe ni nombre otra carpeta con el nombre anterior. Las versiones anteriores tienen el mismo problema. La corrección está prevista para la 0.98.1."
+          },
+          {
+            "what": "Cuando la IA crea una presentación con el mismo nombre que un archivo que ya está en el proyecto, el archivo existente se sobrescribe.",
+            "workaround": "Por ahora: elija otro nombre antes de generarla. Si ya se sobrescribió un archivo, vuelva en «Versiones» al estado anterior a la generación; todo el proyecto vuelve atrás. La corrección está prevista para la 0.99.0."
+          }
+        ]
+      },
+      "items": [
+        "Nueva sección «Asistentes»: desde la barra izquierda puede conversar con un asistente, encargarle trabajo continuado en «Instrucciones permanentes», ver lo que le espera en «Pendiente de decisión» y gestionar su memoria y su perfil.",
+        "En Windows ya puede cambiar entre «Conversación» y «Banco de trabajo»: en la primera habla con la IA y redacta; en el segundo abre los expedientes, el árbol de archivos y el editor.",
+        "La IA conoce sus decisiones: en la siguiente respuesta sabe cuáles de sus cambios aceptó, rechazó, deshizo o modificó usted, también después de reiniciar.",
+        "Word y Excel más precisos: en las copias limpias de Word se quitan bien las columnas de tabla eliminadas y se unen bien las marcas de párrafo eliminadas. Una fórmula de Excel sin resultado guardado se trata como desconocida, no como 0.",
+        "Seguridad: controles de acceso más estrictos para proyectos y archivos. Si tiene su propio servidor con varios usuarios, actualícelo cuanto antes."
+      ]
+    },
     "release0960": {
       "headline": "Motor de documentos mejorado con sombreado de comentarios, respaldo de actualizaciones desde China continental y espacio IA más limpio",
       "items": [
