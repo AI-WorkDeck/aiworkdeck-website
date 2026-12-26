@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Loader2, CheckCircle, XCircle, Info } from 'lucide-react';
 import { siteConfig, formatSiteAmount } from '@/lib/site-config';
 import { SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
+import { latestOnly, watchPayment } from '@/lib/watch-payment';
 
 /**
  * 钱包充值。两站两种支付形态，同一个订单接口：
@@ -56,19 +57,24 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
     const [successMsg, setSuccessMsg] = useState('');
     /** 回跳落地待确认的订单；null = 本次进页面不是从收银台回来的。 */
     const [returnOrder, setReturnOrder] = useState<{ orderNo: string; canceled: boolean } | null>(null);
-    const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+    /** 二维码还在、但两分钟内没有确认到付款。 */
+    const [unconfirmed, setUnconfirmed] = useState(false);
+    /** 这张二维码的金额。不能取输入框里的：那是下一张单的。 */
+    const [codeCents, setCodeCents] = useState(0);
+    const stopWatching = useRef<(() => void) | null>(null);
+    const [orders] = useState(latestOnly);
 
     const stopPolling = () => {
-        if (pollTimer.current) {
-            clearInterval(pollTimer.current);
-            pollTimer.current = null;
-        }
+        stopWatching.current?.();
+        stopWatching.current = null;
     };
 
     const reset = () => {
+        orders.cancel();
         stopPolling();
         setStatus('idle');
         setQrCode('');
+        setUnconfirmed(false);
         setErrorMsg('');
         setErrorTitle('');
         setSuccessMsg('');
@@ -89,50 +95,28 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
      * 且一次 /api/payment/query 都不发（2026-08-08 真机付款复现，nginx 日志里 0 次调用）。
      * 关闭对话框时的清理由 reset() 负责，它内部已经 stopPolling。
      */
-    useEffect(() => stopPolling, []);
+    useEffect(() => {
+        orders.enter();
+        return () => { orders.leave(); stopPolling(); };
+    }, [orders]);
 
-    const pollPaymentStatus = (
-        orderNo: string,
-        maxTries: number,
-        timeout: { title: string; msg: string }
-    ) => {
-        let count = 0;
-        stopPolling();
-
-        /** @returns 是否已确认（true 表示可以停表） */
-        const checkOnce = async (): Promise<boolean> => {
-            try {
-                const res = await fetch(`/api/payment/query?outTradeNo=${encodeURIComponent(orderNo)}`);
-                const data = await res.json();
-                if (data.order?.status === 'paid') {
-                    stopPolling();
-                    // 同一个回跳落点会接到充值单，也会接到购买单
-                    setSuccessMsg(data.order.kind === 'recharge' ? t.rechargeSuccess : t.payConfirmed);
-                    setStatus('success');
-                    onPaid();
-                    return true;
-                }
-            } catch {
-                // 网络抖动继续轮询
-            }
-            return false;
+    const watch = (orderNo: string, quickTries: number, onUnconfirmed: () => void, keepWatching: boolean) => {
+        const onExpired = () => {
+            setErrorTitle(t.rechargePendingTitle);
+            setErrorMsg(t.codeExpired);
+            setStatus('error');
         };
-
-        // 先立刻查一次再进轮询：webhook 往往比用户回跳更早到（真机实测早 2 秒），
-        // 等满一个 2 秒周期才发第一次请求，等于让一笔已经结算的订单干等着
-        void checkOnce().then((done) => {
-            if (done) return;
-            pollTimer.current = setInterval(async () => {
-                count++;
-                if (await checkOnce()) return;
-                if (count >= maxTries) {
-                    stopPolling();
-                    setErrorTitle(timeout.title);
-                    setErrorMsg(timeout.msg);
-                    setStatus('error');
-                }
-            }, 2000);
-        });
+        stopPolling();
+        stopWatching.current = watchPayment(async () => {
+            const res = await fetch(`/api/payment/query?outTradeNo=${encodeURIComponent(orderNo)}`);
+            const data = await res.json();
+            if (data.order?.status !== 'paid') return false;
+            // 同一个回跳落点会接到充值单，也会接到购买单
+            setSuccessMsg(data.order.kind === 'recharge' ? t.rechargeSuccess : t.payConfirmed);
+            setStatus('success');
+            onPaid();
+            return true;
+        }, { quickTries, onUnconfirmed, keepWatching, onExpired });
     };
 
     // 回跳落地：URL 上的参数只是「有单待确认」的线索，用完立刻从地址栏抹掉——
@@ -166,10 +150,11 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
         }
         setStatus('confirming');
         // 超时不当失败：用户可能真付了、只是 webhook 还没到，谎报失败比等一会儿更糟
-        pollPaymentStatus(returnOrder.orderNo, RETURN_CONFIRM_TRIES, {
-            title: t.rechargePendingTitle,
-            msg: t.rechargePendingHint,
-        });
+        watch(returnOrder.orderNo, RETURN_CONFIRM_TRIES, () => {
+            setErrorTitle(t.rechargePendingTitle);
+            setErrorMsg(t.rechargePendingHint);
+            setStatus('error');
+        }, false);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [returnOrder]);
 
@@ -181,6 +166,7 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
             );
             return;
         }
+        const wanted = orders.begin();
         setLoading(true);
         setErrorMsg('');
         setErrorTitle('');
@@ -196,6 +182,8 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
                 }),
             });
             const data = await res.json();
+            // 等建单时窗口已经关了：这张单不显示，也不去等它
+            if (!wanted()) return;
             if (!data.success) {
                 setStatus('error');
                 setErrorMsg(data.error || t.rechargeFailed);
@@ -214,16 +202,17 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
                 return;
             }
             setQrCode(data.qrCode);
+            setCodeCents(unitsNum * 100);
+            setUnconfirmed(false);
             setStatus('pending');
-            pollPaymentStatus(data.outTradeNo, SCAN_CONFIRM_TRIES, {
-                title: t.rechargeFailed,
-                msg: t.rechargeTimeout,
-            });
+            // 两分钟没确认到，码照样能付：码留着，只改说法，别让人再付一次
+            watch(data.outTradeNo, SCAN_CONFIRM_TRIES, () => setUnconfirmed(true), true);
         } catch (error: any) {
+            if (!wanted()) return;
             setStatus('error');
             setErrorMsg(error.message || t.rechargeFailed);
         } finally {
-            setLoading(false);
+            if (wanted()) setLoading(false);
         }
     };
 
@@ -344,7 +333,7 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
                         <div className="text-center">
                             <p className="text-lg font-medium mb-2">{t.rechargeScan}</p>
                             <p className="text-sm text-neutral-gray-medium">
-                                {t.rechargeAmountLabel}: {formatSiteAmount(Number(units) * 100)}
+                                {t.rechargeAmountLabel}: {formatSiteAmount(codeCents)}
                             </p>
                         </div>
                         <div className="flex justify-center">
@@ -353,10 +342,12 @@ export function RechargeDialog({ open, onOpenChange, dict, onPaid }: RechargeDia
                                 <img src={qrCode} alt={t.rechargeScan} className="w-48 max-w-full h-auto" />
                             </div>
                         </div>
-                        <p className="text-center text-sm text-neutral-gray-medium">{t.qrHint}</p>
-                        <div className="flex justify-center">
-                            <Loader2 className="h-6 w-6 animate-spin text-king-forest" />
-                        </div>
+                        <p role="status" className="text-center text-sm text-neutral-gray-medium">{unconfirmed ? t.rechargeTimeout : t.qrHint}</p>
+                        {!unconfirmed && (
+                            <div className="flex justify-center">
+                                <Loader2 className="h-6 w-6 animate-spin text-king-forest" />
+                            </div>
+                        )}
                     </div>
                 )}
 

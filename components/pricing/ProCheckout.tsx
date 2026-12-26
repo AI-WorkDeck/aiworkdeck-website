@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { formatPrice } from '@/lib/price';
 import { PRO_INTRO_MONTHS, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
 import { proCheckoutMode } from '@/lib/pro-purchase-flag';
+import { latestOnly, watchPayment } from '@/lib/watch-payment';
 
 /**
  * 个人 Pro 一键扫码下单（定价页 ProCard 与账户页 SubscriptionSection 共用）。
@@ -38,6 +39,7 @@ export interface ProCheckoutLabels {
     qrHint: string;
     amountLabel: string;
     timeout: string;
+    expired: string;
     failed: string;
     retry: string;
     close: string;
@@ -116,15 +118,19 @@ function ProCheckoutModal({
     const [qrCode, setQrCode] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
     const nonce = useRef('');
-    const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+    const [unconfirmed, setUnconfirmed] = useState(false);
+    const [expired, setExpired] = useState(false);
+    const stopWatching = useRef<(() => void) | null>(null);
+    const [orders] = useState(latestOnly);
 
     const stopPolling = () => {
-        if (pollTimer.current) {
-            clearInterval(pollTimer.current);
-            pollTimer.current = null;
-        }
+        stopWatching.current?.();
+        stopWatching.current = null;
     };
-    useEffect(() => stopPolling, []);
+    useEffect(() => {
+        orders.enter();
+        return () => { orders.leave(); stopPolling(); };
+    }, [orders]);
 
     const skuAmount = (sku: ProSkuId) =>
         sku === 'pro_monthly_intro' ? SITE_PRO_PRICE_MINOR.proIntroMonthly : SITE_PRO_PRICE_MINOR.proMonthly;
@@ -132,28 +138,15 @@ function ProCheckoutModal({
     const successUrl = (orderNo: string) =>
         `/${lang}/pricing/pro/success?order=${encodeURIComponent(orderNo)}`;
 
-    const poll = (orderNo: string) => {
-        let count = 0;
+    const watch = (orderNo: string) => {
         stopPolling();
-        pollTimer.current = setInterval(async () => {
-            count++;
-            try {
-                const res = await fetch(`/api/payment/query?outTradeNo=${encodeURIComponent(orderNo)}`);
-                const data = await res.json();
-                if (data.order?.status === 'paid') {
-                    stopPolling();
-                    router.push(successUrl(orderNo));
-                    return;
-                }
-            } catch {
-                // 网络抖动继续轮询
-            }
-            if (count >= 90) {
-                stopPolling();
-                setStep('error');
-                setErrorMsg(labels.timeout);
-            }
-        }, 2000);
+        stopWatching.current = watchPayment(async () => {
+            const res = await fetch(`/api/payment/query?outTradeNo=${encodeURIComponent(orderNo)}`);
+            const data = await res.json();
+            if (data.order?.status !== 'paid') return false;
+            router.push(successUrl(orderNo));
+            return true;
+        }, { quickTries: 90, onUnconfirmed: () => setUnconfirmed(true), keepWatching: true, onExpired: () => setExpired(true) });
     };
 
     const requestOrder = useCallback(async (skuId: ProSkuId) => {
@@ -179,16 +172,19 @@ function ProCheckoutModal({
     }, [lang]);
 
     const createOrder = useCallback(async (initialSku?: ProSkuId) => {
+        const wanted = orders.begin();
         setStep('creating');
         setErrorMsg('');
         setQrCode('');
+        setUnconfirmed(false);
+        setExpired(false);
         const targetSku: ProSkuId = initialSku ?? (introOffer && !introOffer.eligible ? 'pro_monthly' : 'pro_monthly_intro');
         try {
             let result = await requestOrder(targetSku);
-            if (result.redirected) return;
+            if (result.redirected || !wanted()) return;
             if (!result.res.ok && targetSku === 'pro_monthly_intro' && result.data?.code === 'intro_quota_exhausted') {
                 result = await requestOrder('pro_monthly');
-                if (result.redirected) return;
+                if (result.redirected || !wanted()) return;
             }
             const data = result.data;
             if (!data?.success) {
@@ -212,12 +208,13 @@ function ProCheckoutModal({
             }
             setQrCode(data.qrCode);
             setStep('pending');
-            poll(data.outTradeNo);
+            watch(data.outTradeNo);
         } catch {
+            if (!wanted()) return;
             setStep('error');
             setErrorMsg(labels.failed);
         }
-    }, [introOffer, labels.failed, requestOrder, router]);
+    }, [introOffer, labels.failed, orders, requestOrder, router]);
 
     const handleOpen = useCallback(() => {
         nonce.current = crypto.randomUUID();
@@ -241,6 +238,7 @@ function ProCheckoutModal({
     }, [handleOpen]);
 
     const handleClose = () => {
+        orders.cancel();
         stopPolling();
         setOpen(false);
     };
@@ -282,7 +280,14 @@ function ProCheckoutModal({
                         </div>
                     )}
 
-                    {step === 'pending' && qrCode && (
+                    {step === 'pending' && expired && (
+                        <div className="space-y-6 py-8 text-center">
+                            <p role="status" className="text-sm text-neutral-gray-medium">{labels.expired}</p>
+                            <Button onClick={() => void createOrder(activeSku)} className="bg-king-forest hover:bg-king-forest/90">{labels.retry}</Button>
+                        </div>
+                    )}
+
+                    {step === 'pending' && qrCode && !expired && (
                         <div className="space-y-4 py-2">
                             <div className="space-y-1 text-center">
                                 <p className="text-sm font-medium text-neutral-dark-bg">
@@ -304,13 +309,15 @@ function ProCheckoutModal({
                                     <img src={qrCode} alt={labels.scan} className="h-48 w-48" />
                                 </div>
                             </div>
-                            <p className="text-center text-sm text-neutral-gray-medium">{labels.qrHint}</p>
+                            <p role="status" className="text-center text-sm text-neutral-gray-medium">{unconfirmed ? labels.timeout : labels.qrHint}</p>
                             <p className="text-center text-xs text-neutral-gray-medium" data-legal-pending="founder-counsel">
                                 {labels.terms}
                             </p>
-                            <div className="flex justify-center">
-                                <Loader2 className="h-5 w-5 animate-spin text-king-forest" />
-                            </div>
+                            {!unconfirmed && (
+                                <div className="flex justify-center">
+                                    <Loader2 className="h-5 w-5 animate-spin text-king-forest" />
+                                </div>
+                            )}
                         </div>
                     )}
 

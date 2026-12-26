@@ -117,6 +117,8 @@ jobs:
         run: npx tsx --tsconfig tsconfig.json scripts/verify-w16-w17.mts
       - name: Start and intl pricing copy facts (X en edit)
         run: npx tsx --tsconfig tsconfig.json scripts/verify-start-copy.mts
+      - name: Unconfirmed payment keeps its code
+        run: npx tsx --tsconfig tsconfig.json scripts/verify-watch-payment.mts
       - name: Sign-in card copy (W19)
         run: npx tsx --tsconfig tsconfig.json scripts/verify-w19.mts
       - name: Round-2 audit fixes (W23, W26, W27, W30, W31, W32, W35)
