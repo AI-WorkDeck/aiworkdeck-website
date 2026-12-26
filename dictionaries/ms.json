@@ -1731,6 +1731,10 @@
           {
             "what": "Apabila AI mencipta pembentangan dengan nama yang sama seperti fail yang sudah ada dalam projek, fail sedia ada akan ditimpa.",
             "workaround": "Buat masa ini: pilih nama lain sebelum menciptanya. Jika fail sudah ditimpa, kembali kepada keadaan sebelum penciptaan melalui “Versi”; seluruh projek akan turut kembali. Pembaikan dirancang dalam 0.99.0."
+          },
+          {
+            "what": "Apabila anda menyalin, mengalihkan, menamakan semula atau menyahzip fail ke lokasi yang dahulunya mempunyai fail yang sama nama dan kini berada dalam tong kitar semula, kandungan fail lama itu akan ditimpa, dan memulihkannya tidak mengembalikan kandungan tersebut. Perkara yang sama berlaku pada fail yang sama nama yang ada dalam folder pada komputer anda tetapi belum dipaparkan dalam projek.",
+            "workaround": "Buat masa ini: semak tong kitar semula dahulu. Jika ada fail yang sama nama, pulihkan fail itu atau beri nama lain kepada fail baharu. Selepas menambah fail ke dalam folder pada komputer anda, tunggu sehingga fail itu dipaparkan dalam projek. Versi terdahulu juga mempunyai masalah ini. Pembaikan dirancang selewat-lewatnya dalam 0.99.0."
           }
         ]
       },

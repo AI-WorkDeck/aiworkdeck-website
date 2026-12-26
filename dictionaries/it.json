@@ -1763,6 +1763,10 @@
           {
             "what": "Quando l’IA crea una presentazione con lo stesso nome di un file già presente nel progetto, il file esistente viene sovrascritto.",
             "workaround": "Per ora: scelga un altro nome prima di generarla. Se un file è già stato sovrascritto, torni in «Versioni» a prima della generazione; torna indietro l’intero progetto. La correzione è prevista per la 0.99.0."
+          },
+          {
+            "what": "Quando copia, sposta, rinomina o decomprime un file in una posizione dove prima si trovava un file con lo stesso nome, ora nel cestino, il contenuto di quel vecchio file viene sovrascritto e ripristinarlo non permette di recuperarlo. Lo stesso accade a un file con quel nome che si trova nella cartella del Suo computer ma non compare ancora nel progetto.",
+            "workaround": "Per ora: controlli prima il cestino. Se contiene un file con lo stesso nome, lo ripristini oppure dia un altro nome al nuovo file. Dopo aver aggiunto un file alla cartella del Suo computer, attenda che compaia nel progetto. Le versioni precedenti hanno lo stesso problema. La correzione è prevista al più tardi per la 0.99.0."
           }
         ]
       },

@@ -1771,6 +1771,10 @@
           {
             "what": "Lorsque l’IA crée une présentation portant le même nom qu’un fichier déjà présent dans le projet, le fichier existant est écrasé.",
             "workaround": "En attendant : choisissez un autre nom avant la création. Si un fichier a déjà été écrasé, revenez à l’état antérieur dans « Versions » ; c’est tout le projet qui revient en arrière. La correction est prévue pour la version 0.99.0."
+          },
+          {
+            "what": "Lorsque vous copiez, déplacez, renommez ou décompressez un fichier à un emplacement où se trouvait un fichier de même nom, désormais dans la corbeille, le contenu de cet ancien fichier est écrasé et le restaurer ne permet pas de le récupérer. Il en va de même pour un fichier de ce nom présent dans le dossier de votre ordinateur mais pas encore affiché dans le projet.",
+            "workaround": "En attendant : regardez d’abord dans la corbeille. Si elle contient un fichier de même nom, restaurez-le ou donnez un autre nom au nouveau fichier. Après avoir ajouté un fichier dans le dossier de votre ordinateur, attendez qu’il s’affiche dans le projet. Les versions précédentes ont le même problème. La correction est prévue au plus tard pour la version 0.99.0."
           }
         ]
       },
