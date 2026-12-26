@@ -50,7 +50,7 @@ for (const a of [old, fresh]) for (const feature of ['clipboard.unlimited', 'sta
 { // levels
   const ask = async (a: Account) => { const r = await membership(new NextRequest(siteConfig.origin, { headers: a.headers })); return [r.status, (await r.json()).tier?.level]; };
   const bonus = (a: Account) => (getDb().prepare("SELECT COALESCE(SUM(originalCents), 0) c FROM credit_lots WHERE userId = ? AND sourceKind = 'membership_bonus'").get(a.id) as { c: number }).c;
-  assert.equal((await membership(new NextRequest(siteConfig.origin))).status, 401);
+  assert.equal((await workAsyncStorage.run({ forceStatic: true } as never, () => membership(new NextRequest(siteConfig.origin)))).status, 401);
   assert.deepEqual(await ask(fresh), [404, undefined], 'not 401 or 403: the app would sign out');
   assert.deepEqual([(await ask(old))[0], (await ask(last))[0]], [200, 200]);
   topUp(old, 10_000); topUp(fresh, 10_000);

@@ -29,6 +29,7 @@ import { getProIntroQuote } from '@/lib/pro-products';
 import { isProPurchaseEnabled } from '@/lib/pro-purchase-flag';
 import { siteConfig, siteConfigOf } from '@/lib/site-config';
 import { MembershipSection } from './MembershipSection';
+import { hasLevels } from '@/lib/membership';
 import { DesktopConnectSection } from './DesktopConnectSection';
 import { TeamSection } from './TeamSection';
 import { PurchasesSection } from './PurchasesSection';
@@ -227,7 +228,7 @@ export default async function AccountPage({
                     <WalletSection lang={lang} dict={dict} />
                 </div>
                 {/* 会员等级：紧邻钱包，同属「资产」分组 */}
-                <MembershipSection lang={lang} dict={dict} />
+                {hasLevels(user.createdAt) && <MembershipSection lang={lang} dict={dict} />}
                 {/* 已购与创作者收益（PR-W3） */}
                 <PurchasesSection lang={lang} dict={dict} />
                 {!postpaidNeedsAttention && <PostpaidSection lang={lang} dict={dict} initial={postpaid} />}

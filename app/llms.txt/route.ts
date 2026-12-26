@@ -63,7 +63,6 @@ and storage paths, explained in the Community Edition FAQ.
 - Skill charts: ${o}/en/skills/charts
 - Articles (published write-ups): ${o}/zh/articles
 - Releases and update mechanism: ${o}/en/updates
-- Membership tiers: ${o}/en/membership
 - Community: ${o}/en/community
 - Privacy policy: ${o}/en/legal/privacy
 - Terms of service: ${o}/en/legal/terms

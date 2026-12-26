@@ -321,7 +321,7 @@ ok(`抢占后派发失败（${postClaimCases.length} 种坏 payload）：一律�
 
 // ---------- 7. 多进程并发兑换同一码 ----------
 console.log('\n[7] 多进程并发');
-const raceCode = batch.codes[100];
+const raceCode = batch.codes[5];
 const WORKERS = 6;
 const results = await Promise.all(
   Array.from({ length: WORKERS }, () =>
