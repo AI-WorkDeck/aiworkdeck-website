@@ -991,6 +991,7 @@
     "submitNew": "ส่ง Skill ใหม่",
     "viewPublic": "ดูโปรไฟล์สาธารณะ",
     "errors": {
+      "terms_required": "มีการอัปเดตข้อกำหนดแล้ว โปรดรีเฟรชหน้าแล้วลองอีกครั้ง",
       "invalid_credentials": "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง",
       "invalid_username": "รูปแบบชื่อผู้ใช้ไม่ถูกต้อง",
       "invalid_email": "กรุณากรอกที่อยู่อีเมลที่ถูกต้อง",
@@ -1039,6 +1040,9 @@
     "agreeMid": " และ ",
     "privacyLink": "นโยบายความเป็นส่วนตัว",
     "agreeSuffix": " ซึ่งรวมถึงข้อจำกัดความรับผิดและข้อตกลงการไกล่เกลี่ยข้อพิพาท",
+    "agreeBoxPrefix": "ฉันได้อ่านและยอมรับ",
+    "agreeBoxSuffix": " ซึ่งรวมถึงข้อจำกัดความรับผิดและข้อตกลงการไกล่เกลี่ยข้อพิพาท",
+    "agreeBoxNeeded": "โปรดทำเครื่องหมายในช่องนี้เพื่อดำเนินการต่อ",
     "siteNoticeBody": "นี่คือบัญชี {site} ของคุณ {other} ใช้ระบบบัญชีแยกต่างหาก: บัญชี ยอดเครดิต การซื้อ และคีย์บัญชีไม่ได้ใช้ร่วมกัน และคุณจะต้องลงทะเบียนที่นั่นแยกต่างหาก",
     "siteNoticeLink": "ไปที่ {other}",
     "phoneTab": "โทรศัพท์",
@@ -1511,7 +1515,34 @@
       "fetchedAt": "อัปเดตเมื่อ {time}"
     },
     "rechargeProTip": "แนะนำ: ตอนนี้ Personal Pro เพียง {intro}/เดือน (ปกติ {monthly}/เดือน) ได้ {monthlyCredits} Credits/30 วัน และคลาวด์ 3GB",
-    "rechargeProTipCta": "เปลี่ยนเป็น Personal Pro ¥9.9 ->"
+    "rechargeProTipCta": "เปลี่ยนเป็น Personal Pro ¥9.9 ->",
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    }
   },
   "accountRequest": {
     "title": "ส่งคำขอ",
@@ -2891,6 +2922,7 @@
     "retention": "สรุป คำถาม คำตอบ และข้อมูลอ้างอิงแหล่งที่มาจะเก็บไว้ในบัญชีคลาวด์ของคุณ การปิดผู้ช่วยจะลบสรุปและบทสนทนาของผู้ช่วย แต่ไม่ลบไฟล์ต้นฉบับ การเริ่มบทสนทนาใหม่ไม่ลบข้อมูลเดิม คุณขอลบข้อมูลผ่านช่องทางลบบัญชีและข้อมูลในหน้านี้ได้",
     "report": "รายงานเนื้อหาประกอบด้วยข้อความที่คุณเลือกส่งและข้อมูลบัญชี แพลตฟอร์ม บทสนทนา และการจัดการที่จำเป็น ใช้เพื่อตรวจสอบและอาจประมวลผลด้วยบริการ AI ที่ตั้งค่าไว้เมื่อเปิดการจำแนกอัตโนมัติ ช่องทางนี้ไม่แนบบทสนทนาเต็ม ไฟล์โครงการ หรือบันทึกการทำงานโดยอัตโนมัติ",
     "relayInbox": "**กล่องจดหมายคำสั่งประจำบนมือถือ (รีเลย์สดในหน่วยความจำเท่านั้น ไม่เก็บบนคลาวด์).** เมื่อคุณดูหรือดำเนินการกับรายการคำสั่งประจำจากมือถือ คำขอจะผ่านในหน่วยความจำไปยังแบ็กเอนด์คลาวด์ของส่วนเสริมที่มีอยู่ของเรา (addin.aiworkdeck.com / addin.workdeck.ai) แล้วไปยังเดสก์ท็อปของคุณที่ออนไลน์อยู่ ซึ่งจะส่งคืนสรุปรายงานและดำเนินการตามการตัดสินใจของคุณในเครื่อง ไม่มีสิ่งใดถูกบันทึกลงฐานข้อมูลบนคลาวด์ ดิสก์ หรือบันทึกเหตุการณ์",
+    "relayInboxIntl": "**กล่องจดหมายคำสั่งประจำบนมือถือ (รีเลย์สดในหน่วยความจำ ไม่เก็บบนคลาวด์).** เมื่อคุณดูหรือดำเนินการกับรายการคำสั่งประจำจากมือถือ คำขอจะผ่านในหน่วยความจำไปยังแบ็กเอนด์คลาวด์ของส่วนเสริมที่มีอยู่ของเรา (addin.aiworkdeck.com / addin.workdeck.ai) แล้วไปยังเดสก์ท็อปของคุณที่ออนไลน์อยู่ ซึ่งจะส่งคืนสรุปรายงานและดำเนินการตามการตัดสินใจของคุณในเครื่อง เนื้อหาจะไม่ถูกบันทึกถาวรลงฐานข้อมูลบนคลาวด์หรือดิสก์ และไม่ถูกเขียนลงในบันทึกเหตุการณ์",
     "relayAssistants": "**พูดคุยกับผู้ช่วยและดูคำสั่งประจำจากมือถือ (รีเลย์สด ไม่เก็บบนคลาวด์).** เมื่อคุณดูผู้ช่วยและสถานะของคำสั่งประจำบนโทรศัพท์ หรือสนทนากับผู้ช่วย สิ่งที่คุณพูด คำตอบของผู้ช่วย ชื่อ เนื้อหา ชื่อคดี ความคืบหน้า และค่าใช้จ่ายของผู้ช่วยและคำสั่งประจำ รวมถึงชื่อไฟล์ที่กำลังดำเนินการ จะถูกรีเลย์สดผ่านคลาวด์ของเราระหว่างโทรศัพท์ของคุณกับคอมพิวเตอร์ของคุณที่ออนไลน์อยู่ในขณะนั้น การสนทนาถูกประมวลผลโดยคอมพิวเตอร์ของคุณและบันทึกไว้บนเครื่องนั้น คลาวด์รีเลย์เฉพาะในหน่วยความจำ และไม่เขียนลงฐานข้อมูล ไม่เก็บลงดิสก์ และไม่บันทึกเนื้อหา เมื่อคอมพิวเตอร์ของคุณออฟไลน์ โทรศัพท์ของคุณจะแสดงเพียงว่าออฟไลน์",
     "assistantContext": "โปรไฟล์และความทรงจำของผู้ช่วยจะบันทึกไว้บนคอมพิวเตอร์ของคุณเท่านั้น เมื่อคุณสนทนากับผู้ช่วยนั้น หรือเมื่อผู้ช่วยดำเนินการตามคำสั่งประจำ ข้อมูลเหล่านี้จะถูกส่งเป็นบริบทไปยังโมเดล AI ที่คุณเลือก"
   },
@@ -3000,18 +3032,27 @@
       "registryLinkLabel": "ระบบเผยแพร่ข้อมูลเครดิตวิสาหกิจแห่งชาติ",
       "registrationAuthority": "หน่วยงานจดทะเบียน",
       "legalRepresentative": "ผู้แทนโดยชอบด้วยกฎหมาย",
-      "registryText": "ค้นหาด้วยชื่อจดทะเบียนภาษาจีนหรือรหัสเครดิตสังคมแบบรวมเพื่อตรวจสอบทะเบียนบริษัท"
+      "registryText": "ค้นหาด้วยชื่อจดทะเบียนภาษาจีนหรือรหัสเครดิตสังคมแบบรวมเพื่อตรวจสอบทะเบียนบริษัท",
+      "intl": {
+        "intro": "AI WorkDeck เป็นพื้นที่ทำงาน AI แบบโอเพนซอร์ส เว็บไซต์ระหว่างประเทศให้บริการโดย {company}",
+        "companyName": "ชื่อบริษัท",
+        "registeredOffice": "ที่อยู่จดทะเบียน",
+        "registryLinkLabel": "ค้นหานิติบุคคลในเดลาแวร์",
+        "registryText": "ค้นหาด้วยชื่อบริษัทหรือหมายเลขแฟ้มทะเบียนเพื่อตรวจสอบการจดทะเบียนบริษัท"
+      }
     },
     "operator": "ผู้ให้บริการ",
     "controller": "ผู้ควบคุมข้อมูล",
     "identity": "{role}: {company} จัดตั้งในกรุงปักกิ่ง ประเทศจีน รหัสเครดิตสังคมแบบรวม: {number} ที่อยู่จดทะเบียน: {address} ติดต่อ: {email}",
-    "separateServices": "{site} และ {otherSite} ดำเนินการโดยบริษัทเดียวกัน แต่โครงสร้างพื้นฐาน ฐานข้อมูล บัญชี รหัสผ่าน ยอดคงเหลือ สิทธิที่ซื้อและคีย์บัญชียังคงแยกกันและโอนข้ามกันไม่ได้ หากต้องการใช้อีกเว็บไซต์ โปรดสมัครแยกต่างหากและอ่านข้อกำหนดกับนโยบายความเป็นส่วนตัวของเว็บไซต์นั้น",
-    "crossBorder": "ผู้ให้บริการและผู้ควบคุมข้อมูลอยู่ในจีนแผ่นดินใหญ่ ส่วนบริการระหว่างประเทศโฮสต์ในสิงคโปร์และใช้ผู้ให้บริการในประเทศอื่น หากคุณอยู่ใน EEA สหราชอาณาจักร หรือประเทศอื่นที่มีกฎการโอนข้อมูล ข้อมูลจะถูกโอนออกนอกประเทศนั้นในกรณีต่อไปนี้:",
+    "identityIntl": "{role}: {company} บริษัทที่จดทะเบียนจัดตั้งในรัฐเดลาแวร์ สหรัฐอเมริกา หมายเลขแฟ้มทะเบียนของรัฐเดลาแวร์: {number} ที่อยู่จดทะเบียน: {address} ติดต่อ: {email}",
+    "separateServices": "{site} ให้บริการโดย {mainlandCompany} ส่วน {otherSite} เป็นเว็บไซต์ระหว่างประเทศ ให้บริการโดย {intlCompany} ภายใต้เงื่อนไขของตนเอง ฐานข้อมูล บัญชี รหัสผ่าน ยอดคงเหลือ สิทธิ์ที่ซื้อ และคีย์บัญชีของทั้งสองบริการแยกจากกันและโอนข้ามกันไม่ได้ หากต้องการใช้อีกเว็บไซต์หนึ่ง ให้ลงทะเบียนที่เว็บไซต์นั้นและอ่านเงื่อนไขและนโยบายความเป็นส่วนตัวของเว็บไซต์นั้น",
+    "separateServicesIntl": "{site} เป็นเว็บไซต์ระหว่างประเทศ ซึ่งเราเป็นผู้ให้บริการ ส่วน {otherSite} เป็นอีกบริการหนึ่งสำหรับจีนแผ่นดินใหญ่ ให้บริการโดย {mainlandCompany} (“Beijing Gongfu”) ภายใต้เงื่อนไขของตนเอง ฐานข้อมูล บัญชี รหัสผ่าน ยอดคงเหลือ สิทธิ์ที่ซื้อ และคีย์บัญชีของทั้งสองบริการแยกจากกันและโอนข้ามกันไม่ได้ หากต้องการใช้อีกเว็บไซต์หนึ่ง ให้ลงทะเบียนที่เว็บไซต์นั้นและอ่านเงื่อนไขและนโยบายความเป็นส่วนตัวของเว็บไซต์นั้น",
+    "crossBorder": "เราเป็นบริษัทของสหรัฐอเมริกา บริการหลักและฐานข้อมูลของเว็บไซต์ระหว่างประเทศโฮสต์อยู่ในสิงคโปร์ Beijing Gongfu ตั้งอยู่ในจีนแผ่นดินใหญ่ เป็นผู้ถือบัญชีเซิร์ฟเวอร์และบัญชีที่เก็บข้อมูลสำรอง และสามารถเข้าถึงข้อมูลในนั้นจากจีนแผ่นดินใหญ่ได้ นอกจากนี้เรายังใช้ผู้ให้บริการในประเทศและภูมิภาคอื่นตามที่ระบุไว้ในข้อ 6 เมื่อเข้าถึง GitHub ไม่ได้ แอปเดสก์ท็อปจะดาวน์โหลดไฟล์อัปเดตจาก www.aiworkdeck.com ซึ่งเป็นเซิร์ฟเวอร์ในกรุงปักกิ่ง โดยเซิร์ฟเวอร์ดังกล่าวจะได้รับที่อยู่ IP ของคุณ เวลาที่ส่งคำขอ และ URL ของคำขอ",
     "controllerHosting": "จีนแผ่นดินใหญ่ (ผู้ควบคุม); สิงคโปร์ (โฮสติ้ง)",
     "revision": "แก้ไขข้อมูลบริษัทเมื่อ {date}",
     "financialRetention": "อย่างน้อย 7 ปีนับจากสิ้นปีบัญชีที่เกี่ยวข้อง หรือนานกว่านั้นตามที่กฎหมายที่ใช้บังคับกำหนด การปิดบัญชีไม่ทำให้ระยะเวลานี้สั้นลง โดยเก็บบันทึกแบบจำกัดการเข้าถึงเพื่อการบัญชีเท่านั้น",
     "mobileHostingCn": "เซิร์ฟเวอร์และที่เก็บข้อมูลอ็อบเจ็กต์ของบริการจีนอยู่ในจีนแผ่นดินใหญ่",
-    "mobileHostingIntl": "เซิร์ฟเวอร์และที่เก็บข้อมูลอ็อบเจ็กต์ของบริการระหว่างประเทศอยู่ในสิงคโปร์"
+    "mobileHostingIntl": "บริการระหว่างประเทศใช้เซิร์ฟเวอร์และที่เก็บข้อมูลอ็อบเจ็กต์ในสิงคโปร์ Beijing Gongfu เป็นผู้ถือบัญชีเซิร์ฟเวอร์และบัญชีที่เก็บข้อมูลสำรอง และ Zhen Shan Mei Grace Legacy Limited (ฮ่องกง) เป็นผู้ถือบัญชีที่เก็บข้อมูลสำหรับการอัปโหลดจากโทรศัพท์ ดูข้อ 6 ของนโยบายความเป็นส่วนตัวของเว็บไซต์"
   },
   "contributorsPage": {
     "metaTitle": "ผู้มีส่วนร่วม | AI WorkDeck",

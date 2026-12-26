@@ -1054,6 +1054,7 @@
     "submitNew": "إرسال مهارة جديدة",
     "viewPublic": "عرض الملف الشخصي العام",
     "errors": {
+      "terms_required": "تم تحديث الشروط. أعد تحميل الصفحة ثم حاول مرة أخرى.",
       "invalid_credentials": "اسم المستخدم أو كلمة المرور غير صحيحة",
       "invalid_username": "تنسيق اسم المستخدم غير صالح",
       "invalid_email": "أدخل عنوان بريد إلكتروني صالحًا",
@@ -1102,6 +1103,9 @@
     "agreeMid": " و",
     "privacyLink": "سياسة الخصوصية",
     "agreeSuffix": ", والتي تتضمن حدًا للمسؤولية وبندًا للتحكيم.",
+    "agreeBoxPrefix": "لقد قرأتُ وأوافق على ",
+    "agreeBoxSuffix": "، وتتضمن حدًا للمسؤولية وبندًا للتحكيم.",
+    "agreeBoxNeeded": "ضع علامة في هذا المربع للمتابعة.",
     "siteNoticeBody": "هذا هو حسابك في {site}. يشغّل {other} نظام حسابات منفصلاً: الحسابات ورصيد Credits والمشتريات ومفاتيح الحساب غير مشتركة، وستحتاج إلى التسجيل هناك بشكل منفصل.",
     "siteNoticeLink": "الانتقال إلى {other}",
     "phoneTab": "الهاتف",
@@ -1574,7 +1578,34 @@
       "fetchedAt": "حُدّث {time}"
     },
     "rechargeProTip": "نصيحة: يتوفر Personal Pro الآن بسعر {intro}/شهر (بدلاً من {monthly}/شهر) ويشمل {monthlyCredits} Credits كل 30 يوماً و3GB سحابة.",
-    "rechargeProTipCta": "احصل على Personal Pro مقابل ¥9.9 ->"
+    "rechargeProTipCta": "احصل على Personal Pro مقابل ¥9.9 ->",
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    }
   },
   "accountRequest": {
     "title": "إرسال طلب",
@@ -2961,6 +2992,7 @@
     "retention": "تُحفظ الملخصات والأسئلة والإجابات ومراجع المصادر في حسابك السحابي. يؤدي تعطيل المساعد إلى حذف ملخصاته ومحادثاته دون الملفات الأصلية. بدء محادثة جديدة لا يحذف السجلات السابقة. ويمكن طلب الحذف عبر قناة حذف الحساب والبيانات في هذه الصفحة.",
     "report": "تتضمن بلاغات المحتوى النص الذي تختار إرساله والسجلات اللازمة للحساب والمنصة والمحادثة والمعالجة. تُستخدم للتحقق والدعم، وقد تعالجها خدمات الذكاء الاصطناعي المهيأة عند تفعيل التصنيف الآلي. لا تُرفق هذه الواجهة تلقائيًا المحادثات الكاملة أو ملفات المشاريع أو سجلات التشغيل.",
     "relayInbox": "**صندوق التعليمات الدائمة على الجوال (ترحيل مباشر في الذاكرة فقط، دون تخزين سحابي).** عندما تعرض بنود التعليمات الدائمة من الجوال أو تتخذ إجراءً بشأنها، تمر الطلبات في الذاكرة عبر الواجهة الخلفية السحابية الحالية للإضافة لدينا (addin.aiworkdeck.com / addin.workdeck.ai) إلى سطح المكتب المتصل بالإنترنت لديك، الذي يعيد ملخص التقرير وينفذ قرارك محليًا؛ ولا يُحفظ أي شيء في قاعدة البيانات السحابية أو على القرص أو في السجلات.",
+    "relayInboxIntl": "**صندوق التعليمات الدائمة على الجوال (ترحيل مباشر في الذاكرة، دون تخزين سحابي).** عندما تعرض بنود التعليمات الدائمة من الجوال أو تتخذ إجراءً بشأنها، تمر الطلبات في الذاكرة عبر الواجهة الخلفية السحابية الحالية للإضافة لدينا (addin.aiworkdeck.com / addin.workdeck.ai) إلى سطح المكتب المتصل بالإنترنت لديك، الذي يعيد ملخص التقرير وينفذ قرارك محليًا؛ ولا يُحفظ المحتوى بصورة دائمة في قاعدة البيانات السحابية أو على القرص ولا يُكتب في السجلات.",
     "relayAssistants": "**التحدث مع المساعدين وعرض التعليمات الدائمة من الجوال (ترحيل مباشر، دون تخزين سحابي).** عندما تعرض مساعديك وحالة التعليمات الدائمة على هاتفك، أو تتحدث مع أحد المساعدين، تُرحَّل مباشرة عبر سحابتنا بين هاتفك وحاسوبك المتصل بالإنترنت حاليًا ما تقوله، وإجابات المساعد، وأسماء المساعدين والتعليمات الدائمة ومحتواها وأسماء القضايا وتقدمها وتكلفتها، إضافة إلى اسم الملف الجاري العمل عليه. تُعالَج المحادثة على حاسوبك وتُحفظ عليه؛ ولا تقوم السحابة إلا بترحيلها في الذاكرة، ولا تكتبها في قاعدة بيانات ولا تخزنها على القرص ولا تسجل محتواها. وعندما يكون حاسوبك غير متصل بالإنترنت، لا يعرض هاتفك سوى أنه غير متصل.",
     "assistantContext": "يُحفظ ملف تعريف المساعد وذكرياته على حاسوبك فقط. وعندما تتحدث مع ذلك المساعد، أو عندما ينفذ تعليمة دائمة، تُرسل بوصفها سياقًا إلى نموذج AI الذي اخترته."
   },
@@ -3070,18 +3102,27 @@
       "registryLinkLabel": "النظام الوطني للإفصاح عن المعلومات الائتمانية للشركات",
       "registrationAuthority": "جهة التسجيل",
       "legalRepresentative": "الممثل القانوني",
-      "registryText": "ابحث بالاسم الصيني المسجل أو رمز الائتمان الاجتماعي الموحد للتحقق من تسجيل الشركة."
+      "registryText": "ابحث بالاسم الصيني المسجل أو رمز الائتمان الاجتماعي الموحد للتحقق من تسجيل الشركة.",
+      "intl": {
+        "intro": "AI WorkDeck مساحة عمل للذكاء الاصطناعي مفتوحة المصدر. تتولى {company} تشغيل الموقع الدولي.",
+        "companyName": "اسم الشركة",
+        "registeredOffice": "العنوان المسجل",
+        "registryLinkLabel": "البحث عن الكيانات في ديلاوير",
+        "registryText": "ابحث باسم الشركة أو رقم الملف للتحقق من تسجيل الشركة."
+      }
     },
     "operator": "مشغل الخدمة",
     "controller": "المتحكم في البيانات",
     "identity": "{role}: {company}، تأسست في بكين، الصين. رمز الائتمان الاجتماعي الموحد: {number}. العنوان المسجل: {address}. التواصل: {email}.",
-    "separateServices": "تدير الشركة نفسها {site} و{otherSite}. وتظل البنية التحتية وقواعد البيانات والحسابات وكلمات المرور والأرصدة والحقوق المشتراة ومفاتيح الحسابات منفصلة وغير قابلة للنقل بينهما. لاستخدام الموقع الآخر، سجّل فيه بشكل منفصل وراجع شروطه وسياسة خصوصيته.",
-    "crossBorder": "يوجد المشغل والمتحكم في البيانات في البر الرئيسي للصين؛ وتُستضاف الخدمة الدولية في سنغافورة وتستخدم مزودين في دول أخرى. إذا كنت في المنطقة الاقتصادية الأوروبية أو المملكة المتحدة أو دولة أخرى لديها قواعد للنقل، تُنقل بياناتك خارج تلك الدولة في الحالات التالية:",
+    "identityIntl": "{role}: {company}، شركة مؤسسة في ولاية ديلاوير بالولايات المتحدة. رقم الملف في ديلاوير: {number}. العنوان المسجل: {address}. التواصل: {email}.",
+    "separateServices": "تتولى {mainlandCompany} تشغيل {site}. أما {otherSite} فهو الموقع الدولي، وتشغله {intlCompany} وفق شروطها الخاصة. قواعد البيانات والحسابات وكلمات المرور والأرصدة والاستحقاقات المشتراة ومفاتيح الحساب في الخدمتين منفصلة وغير قابلة للنقل. لاستخدام الموقع الآخر، سجّل فيه واطّلع على شروطه وسياسة الخصوصية الخاصة به.",
+    "separateServicesIntl": "{site} هو الموقع الدولي الذي نشغله. أما {otherSite} فهو خدمة مختلفة مخصصة للبر الرئيسي للصين، تشغلها {mainlandCompany} («Beijing Gongfu») وفق شروطها الخاصة. قواعد البيانات والحسابات وكلمات المرور والأرصدة والاستحقاقات المشتراة ومفاتيح الحساب في الخدمتين منفصلة وغير قابلة للنقل. لاستخدام الموقع الآخر، سجّل فيه واطّلع على شروطه وسياسة الخصوصية الخاصة به.",
+    "crossBorder": "نحن شركة أمريكية. تُستضاف الخدمات الرئيسية للموقع الدولي وقواعد بياناته في سنغافورة. تقع Beijing Gongfu في البر الرئيسي للصين، وهي تحوز حسابات الخادم وتخزين النسخ الاحتياطية، ويمكنها الوصول إلى البيانات الموجودة هناك من البر الرئيسي للصين. ونستخدم أيضًا مزودين في دول ومناطق أخرى مذكورين في البند 6. وعند تعذر الوصول إلى GitHub، ينزّل تطبيق سطح المكتب ملفات التحديث من www.aiworkdeck.com، وهو خادم في بكين يتلقى عنوان IP الخاص بك ووقت الطلب وعنوان URL للطلب.",
     "controllerHosting": "البر الرئيسي للصين (المتحكم)؛ سنغافورة (الاستضافة)",
     "revision": "تاريخ تحديث بيانات الشركة: {date}",
     "financialRetention": "لمدة لا تقل عن 7 سنوات من نهاية السنة المالية المعنية، أو أكثر إذا اشترط القانون الواجب التطبيق. إغلاق الحساب لا يقصّر هذه المدة؛ تُحفظ السجلات بإتاحة محدودة للأغراض المحاسبية فقط.",
     "mobileHostingCn": "توجد خوادم خدمة الصين وتخزين الكائنات في البر الرئيسي للصين.",
-    "mobileHostingIntl": "توجد خوادم الخدمة الدولية وتخزين الكائنات في سنغافورة."
+    "mobileHostingIntl": "تستخدم الخدمة الدولية خوادم وتخزين كائنات في سنغافورة. تحوز Beijing Gongfu حسابات الخادم وتخزين النسخ الاحتياطية، وتحوز Zhen Shan Mei Grace Legacy Limited (هونغ كونغ) حساب تخزين الملفات المرفوعة من الهاتف؛ راجع البند 6 من سياسة الخصوصية في الموقع."
   },
   "contributorsPage": {
     "metaTitle": "المساهمون | AI WorkDeck",

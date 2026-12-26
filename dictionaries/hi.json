@@ -1006,6 +1006,7 @@
     "submitNew": "नया कौशल सबमिट करें",
     "viewPublic": "सार्वजनिक प्रोफ़ाइल देखें",
     "errors": {
+      "terms_required": "शर्तें अपडेट हो गई हैं। पृष्ठ को रीफ़्रेश करके फिर से कोशिश करें।",
       "invalid_credentials": "गलत उपयोगकर्ता नाम या पासवर्ड",
       "invalid_username": "अमान्य उपयोगकर्ता नाम प्रारूप",
       "invalid_email": "एक मान्य ईमेल पता दर्ज करें",
@@ -1054,6 +1055,9 @@
     "agreeMid": " और ",
     "privacyLink": "गोपनीयता नीति",
     "agreeSuffix": ", जिनमें देयता सीमा और मध्यस्थता खंड शामिल है।",
+    "agreeBoxPrefix": "मैंने इन्हें पढ़ लिया है और इनसे सहमत हूँ: ",
+    "agreeBoxSuffix": ", जिनमें देयता सीमा और मध्यस्थता खंड शामिल है।",
+    "agreeBoxNeeded": "आगे बढ़ने के लिए इस बॉक्स पर सही का निशान लगाएँ।",
     "siteNoticeBody": "यह आपका {site} खाता है। {other} एक अलग खाता प्रणाली चलाता है: खाते, Credits बैलेंस, खरीदारी और खाता कुंजियाँ साझा नहीं होतीं, और आपको वहाँ अलग से पंजीकरण करना होगा।",
     "siteNoticeLink": "{other} पर जाएं",
     "phoneTab": "फ़ोन",
@@ -1526,7 +1530,34 @@
       "fetchedAt": "{time} अपडेट किया गया"
     },
     "rechargeProTip": "सुझाव: Personal Pro अभी केवल {intro}/माह (नियमित {monthly}/माह) में {monthlyCredits} Credits और 3GB क्लाउड के साथ उपलब्ध है।",
-    "rechargeProTipCta": "इसके बजाय ¥9.9 में Personal Pro लें ->"
+    "rechargeProTipCta": "इसके बजाय ¥9.9 में Personal Pro लें ->",
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    }
   },
   "accountRequest": {
     "title": "अनुरोध भेजें",
@@ -2909,6 +2940,7 @@
     "retention": "सारांश, प्रश्न, उत्तर और स्रोत संदर्भ आपके क्लाउड खाते में रहते हैं। सहायक बंद करने पर उसके सारांश और वार्तालाप मिटते हैं, मूल फ़ाइलें नहीं। नया वार्तालाप पुराने रिकॉर्ड नहीं मिटाता। इस पृष्ठ के खाता और डेटा मिटाने के माध्यम से भी अनुरोध किया जा सकता है।",
     "report": "सामग्री की रिपोर्ट में आपका स्वेच्छा से भेजा पाठ और आवश्यक खाता, प्लेटफ़ॉर्म, वार्तालाप व निपटान रिकॉर्ड शामिल होते हैं। इनका उपयोग जाँच में होता है और स्वचालित वर्गीकरण चालू होने पर कॉन्फ़िगर की गई AI सेवाएँ इन्हें संसाधित कर सकती हैं। यह विकल्प पूरी चैट, परियोजना फ़ाइलें या रनटाइम लॉग अपने आप संलग्न नहीं करता।",
     "relayInbox": "**मोबाइल पर स्थायी निर्देश इनबॉक्स (लाइव इन-मेमोरी रिले, क्लाउड में कोई भंडारण नहीं)।** जब आप मोबाइल से स्थायी निर्देश की प्रविष्टियाँ देखते हैं या उन पर कार्रवाई करते हैं, तो अनुरोध हमारे मौजूदा ऐड-इन क्लाउड बैकएंड (addin.aiworkdeck.com / addin.workdeck.ai) से केवल मेमोरी में होकर आपके ऑनलाइन डेस्कटॉप तक पहुँचते हैं, जो रिपोर्ट का सारांश लौटाता है और आपका निर्णय स्थानीय रूप से लागू करता है; क्लाउड डेटाबेस, डिस्क या लॉग में कुछ भी सहेजा नहीं जाता।",
+    "relayInboxIntl": "**मोबाइल पर स्थायी निर्देश इनबॉक्स (लाइव इन-मेमोरी रिले, क्लाउड में कोई भंडारण नहीं)।** जब आप मोबाइल से स्थायी निर्देश की प्रविष्टियाँ देखते हैं या उन पर कार्रवाई करते हैं, तो अनुरोध मेमोरी में ही हमारे मौजूदा ऐड-इन क्लाउड बैकएंड (addin.aiworkdeck.com / addin.workdeck.ai) से होकर आपके ऑनलाइन डेस्कटॉप तक पहुँचते हैं, जो रिपोर्ट का सारांश लौटाता है और आपका निर्णय स्थानीय रूप से लागू करता है; सामग्री क्लाउड डेटाबेस या डिस्क पर स्थायी रूप से सहेजी नहीं जाती और न ही लॉग में लिखी जाती है।",
     "relayAssistants": "**मोबाइल से सहायकों से बातचीत और स्थायी निर्देश देखना (लाइव रिले, क्लाउड में कोई भंडारण नहीं)।** जब आप अपने फ़ोन पर अपने सहायकों और स्थायी निर्देशों की स्थिति देखते हैं, या किसी सहायक से बातचीत करते हैं, तो आपकी कही बात, सहायक के उत्तर, सहायकों और स्थायी निर्देशों के नाम, सामग्री, मामलों के नाम, प्रगति और खर्च, तथा जिस फ़ाइल पर काम चल रहा है उसका नाम, हमारे क्लाउड के माध्यम से आपके फ़ोन और आपके उस कंप्यूटर के बीच लाइव रिले किए जाते हैं जो इस समय ऑनलाइन है। बातचीत आपके कंप्यूटर द्वारा संसाधित होती है और उसी पर सहेजी जाती है; क्लाउड उसे केवल मेमोरी में रिले करता है और उसे डेटाबेस में नहीं लिखता, डिस्क पर संग्रहीत नहीं करता और उसकी सामग्री दर्ज नहीं करता। जब आपका कंप्यूटर ऑफ़लाइन होता है, तो आपके फ़ोन पर केवल यह दिखता है कि वह ऑफ़लाइन है।",
     "assistantContext": "किसी सहायक की प्रोफ़ाइल और स्मृतियाँ केवल आपके कंप्यूटर पर सहेजी जाती हैं। जब आप उस सहायक से बातचीत करते हैं, या वह किसी स्थायी निर्देश को निष्पादित करता है, तो वे संदर्भ के रूप में आपके चुने हुए AI मॉडल को भेजी जाती हैं।"
   },
@@ -3018,18 +3050,27 @@
       "registryLinkLabel": "राष्ट्रीय उद्यम ऋण सूचना सार्वजनिक प्रणाली",
       "registrationAuthority": "पंजीकरण प्राधिकरण",
       "legalRepresentative": "कानूनी प्रतिनिधि",
-      "registryText": "कंपनी का पंजीकरण जाँचने के लिए चीनी नाम या एकीकृत सामाजिक क्रेडिट कोड से खोजें।"
+      "registryText": "कंपनी का पंजीकरण जाँचने के लिए चीनी नाम या एकीकृत सामाजिक क्रेडिट कोड से खोजें।",
+      "intl": {
+        "intro": "AI WorkDeck एक ओपन-सोर्स AI कार्यक्षेत्र है। अंतरराष्ट्रीय साइट का संचालन {company} करती है।",
+        "companyName": "कंपनी का नाम",
+        "registeredOffice": "पंजीकृत कार्यालय",
+        "registryLinkLabel": "डेलावेयर इकाई खोज",
+        "registryText": "कंपनी का पंजीकरण सत्यापित करने के लिए कंपनी के नाम या फ़ाइल नंबर से खोजें।"
+      }
     },
     "operator": "सेवा संचालक",
     "controller": "डेटा नियंत्रक",
     "identity": "{role}: {company}, बीजिंग, चीन में स्थापित। एकीकृत सामाजिक क्रेडिट कोड: {number}। पंजीकृत पता: {address}। संपर्क: {email}।",
-    "separateServices": "{site} और {otherSite} का संचालन एक ही कंपनी करती है। इनके बुनियादी ढाँचे, डेटाबेस, खाते, पासवर्ड, शेष राशि, खरीदे गए अधिकार और खाता कुंजियाँ अलग हैं और स्थानांतरित नहीं की जा सकतीं। दूसरी साइट के लिए अलग पंजीकरण करें और उसकी शर्तें तथा गोपनीयता नीति देखें।",
-    "crossBorder": "संचालक और डेटा नियंत्रक मुख्यभूमि चीन में हैं; अंतरराष्ट्रीय सेवा सिंगापुर में होस्ट की जाती है और अन्य देशों के प्रदाताओं का उपयोग करती है। यदि आप EEA, ब्रिटेन या स्थानांतरण नियमों वाले अन्य देश में हैं, तो आपका डेटा इन स्थितियों में उस देश से बाहर स्थानांतरित होता है:",
+    "identityIntl": "{role}: {company}, डेलावेयर, संयुक्त राज्य अमेरिका में निगमित एक कॉर्पोरेशन। डेलावेयर फ़ाइल नंबर: {number}। पंजीकृत कार्यालय: {address}। संपर्क: {email}।",
+    "separateServices": "{site} का संचालन {mainlandCompany} करती है। {otherSite} अंतरराष्ट्रीय साइट है, जिसका संचालन {intlCompany} अपनी अलग शर्तों के तहत करती है। दोनों सेवाओं के डेटाबेस, खाते, पासवर्ड, शेष राशि, खरीदे गए अधिकार और खाता कुंजियाँ अलग-अलग हैं और एक से दूसरी में स्थानांतरित नहीं की जा सकतीं। दूसरी साइट का उपयोग करने के लिए वहाँ पंजीकरण करें और उसकी शर्तें और गोपनीयता नीति देखें।",
+    "separateServicesIntl": "{site} अंतरराष्ट्रीय साइट है, जिसका संचालन हम करते हैं। {otherSite} मुख्यभूमि चीन के लिए एक अलग सेवा है, जिसका संचालन {mainlandCompany} (“Beijing Gongfu”) अपनी अलग शर्तों के तहत करती है। दोनों सेवाओं के डेटाबेस, खाते, पासवर्ड, शेष राशि, खरीदे गए अधिकार और खाता कुंजियाँ अलग-अलग हैं और एक से दूसरी में स्थानांतरित नहीं की जा सकतीं। दूसरी साइट का उपयोग करने के लिए वहाँ पंजीकरण करें और उसकी शर्तें और गोपनीयता नीति देखें।",
+    "crossBorder": "हम संयुक्त राज्य अमेरिका की कंपनी हैं। अंतरराष्ट्रीय साइट की मुख्य सेवाएँ और डेटाबेस सिंगापुर में होस्ट किए गए हैं। Beijing Gongfu मुख्यभूमि चीन में है, सर्वर और बैकअप स्टोरेज के खाते उसके पास हैं, और वह वहाँ के डेटा तक मुख्यभूमि चीन से पहुँच सकती है। हम खंड 6 में सूचीबद्ध अन्य देशों और क्षेत्रों के प्रदाताओं का भी उपयोग करते हैं। जब GitHub तक पहुँचा नहीं जा सकता, तो डेस्कटॉप एप्लिकेशन अपडेट फ़ाइलें बीजिंग स्थित सर्वर www.aiworkdeck.com से डाउनलोड करता है, जिसे आपका IP पता, अनुरोध का समय और अनुरोध का URL प्राप्त होता है।",
     "controllerHosting": "मुख्यभूमि चीन (नियंत्रक); सिंगापुर (होस्टिंग)",
     "revision": "कंपनी विवरण संशोधित: {date}",
     "financialRetention": "संबंधित वित्तीय वर्ष के अंत से कम से कम 7 वर्ष, या लागू कानून के अनुसार अधिक समय तक। खाता बंद करने से यह अवधि कम नहीं होती; ये रिकॉर्ड सीमित पहुँच के साथ केवल लेखांकन के लिए रखे जाते हैं।",
     "mobileHostingCn": "चीन सेवा के सर्वर और ऑब्जेक्ट स्टोरेज मुख्यभूमि चीन में हैं।",
-    "mobileHostingIntl": "अंतरराष्ट्रीय सेवा के सर्वर और ऑब्जेक्ट स्टोरेज सिंगापुर में हैं।"
+    "mobileHostingIntl": "अंतरराष्ट्रीय सेवा सिंगापुर में सर्वर और ऑब्जेक्ट स्टोरेज का उपयोग करती है। सर्वर और बैकअप स्टोरेज के खाते Beijing Gongfu के पास हैं, और फ़ोन से अपलोड वाला स्टोरेज खाता Zhen Shan Mei Grace Legacy Limited (हांगकांग) के पास है; वेबसाइट की गोपनीयता नीति का खंड 6 देखें।"
   },
   "contributorsPage": {
     "metaTitle": "योगदानकर्ता | AI WorkDeck",

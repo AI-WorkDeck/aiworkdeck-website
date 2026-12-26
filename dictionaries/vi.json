@@ -991,6 +991,7 @@
     "submitNew": "Gửi Skill mới",
     "viewPublic": "Xem hồ sơ công khai",
     "errors": {
+      "terms_required": "Điều khoản đã được cập nhật. Hãy tải lại trang rồi thử lại.",
       "invalid_credentials": "Tên người dùng hoặc mật khẩu không đúng",
       "invalid_username": "Định dạng tên người dùng không hợp lệ",
       "invalid_email": "Nhập địa chỉ email hợp lệ",
@@ -1039,6 +1040,9 @@
     "agreeMid": " và ",
     "privacyLink": "Chính sách Bảo mật",
     "agreeSuffix": ", bao gồm giới hạn trách nhiệm và điều khoản trọng tài.",
+    "agreeBoxPrefix": "Tôi đã đọc và đồng ý với ",
+    "agreeBoxSuffix": ", bao gồm giới hạn trách nhiệm và điều khoản trọng tài.",
+    "agreeBoxNeeded": "Vui lòng đánh dấu vào ô này để tiếp tục.",
     "siteNoticeBody": "Đây là tài khoản {site} của bạn. {other} vận hành hệ thống tài khoản riêng biệt: tài khoản, số dư Credit, giao dịch mua và khóa tài khoản không được dùng chung, và bạn cần đăng ký riêng tại đó.",
     "siteNoticeLink": "Đi đến {other}",
     "phoneTab": "Số điện thoại",
@@ -1511,7 +1515,34 @@
       "fetchedAt": "Cập nhật {time}"
     },
     "rechargeProTip": "Mẹo: Personal Pro hiện chỉ {intro}/tháng (giá gốc {monthly}/tháng), có {monthlyCredits} Credits/30 ngày và 3GB đám mây.",
-    "rechargeProTipCta": "Chọn Personal Pro với ¥9.9 ->"
+    "rechargeProTipCta": "Chọn Personal Pro với ¥9.9 ->",
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    }
   },
   "accountRequest": {
     "title": "Gửi yêu cầu",
@@ -2891,6 +2922,7 @@
     "retention": "Tóm tắt, câu hỏi, câu trả lời và liên kết nguồn được lưu trong tài khoản đám mây. Tắt trợ lý sẽ xóa tóm tắt và hội thoại của trợ lý, không xóa tệp gốc. Tạo hội thoại mới không xóa bản ghi cũ. Bạn cũng có thể yêu cầu xóa qua kênh xóa tài khoản và dữ liệu trên trang này.",
     "report": "Báo cáo nội dung gồm phần mô tả bạn chủ động gửi và thông tin tài khoản, nền tảng, hội thoại, xử lý cần thiết. Báo cáo phục vụ việc xem xét và có thể được dịch vụ AI đã cấu hình xử lý khi bật phân loại tự động. Tính năng này không tự đính kèm toàn bộ hội thoại, tệp dự án hay nhật ký chạy.",
     "relayInbox": "**Hộp thư chỉ thị thường trực trên di động (chuyển tiếp trực tiếp chỉ trong bộ nhớ, không lưu trên đám mây).** Khi bạn xem hoặc xử lý các mục chỉ thị thường trực từ di động, yêu cầu được chuyển tiếp trong bộ nhớ qua backend đám mây tiện ích bổ sung hiện có của chúng tôi (addin.aiworkdeck.com / addin.workdeck.ai) đến máy tính để bàn đang trực tuyến của bạn; máy này trả về bản tóm tắt báo cáo và áp dụng quyết định của bạn tại chỗ; không có gì được lưu vào cơ sở dữ liệu đám mây, trên đĩa hoặc trong nhật ký.",
+    "relayInboxIntl": "**Hộp thư chỉ thị thường trực trên di động (chuyển tiếp trực tiếp trong bộ nhớ, không lưu trên đám mây).** Khi bạn xem hoặc xử lý các mục chỉ thị thường trực từ di động, yêu cầu được chuyển tiếp trong bộ nhớ qua backend đám mây tiện ích bổ sung hiện có của chúng tôi (addin.aiworkdeck.com / addin.workdeck.ai) đến máy tính đang trực tuyến của bạn; máy này trả về bản tóm tắt báo cáo và áp dụng quyết định của bạn tại chỗ; nội dung không được lưu bền vững vào cơ sở dữ liệu đám mây hay đĩa, cũng không được ghi vào nhật ký.",
     "relayAssistants": "**Trò chuyện với trợ lý và xem chỉ thị thường trực trên di động (chuyển tiếp trực tiếp, không lưu trên đám mây).** Khi bạn xem các trợ lý và trạng thái của chỉ thị thường trực trên điện thoại, hoặc trò chuyện với một trợ lý, những gì bạn nói, câu trả lời của trợ lý, cùng tên, nội dung, tên vụ việc, tiến độ và chi phí của trợ lý và chỉ thị thường trực, cũng như tên tệp đang được xử lý, được chuyển tiếp trực tiếp qua đám mây của chúng tôi giữa điện thoại của bạn và máy tính của bạn đang trực tuyến. Cuộc trò chuyện được máy tính của bạn xử lý và lưu trên đó; đám mây chỉ chuyển tiếp trong bộ nhớ và không ghi vào cơ sở dữ liệu, không lưu trên đĩa, không ghi nhật ký nội dung. Khi máy tính của bạn ngoại tuyến, điện thoại chỉ hiển thị rằng máy ngoại tuyến.",
     "assistantContext": "Hồ sơ và bộ nhớ của trợ lý chỉ được lưu trên máy tính của bạn. Khi bạn trò chuyện với trợ lý đó, hoặc khi trợ lý thực hiện một chỉ thị thường trực, chúng được gửi làm ngữ cảnh đến mô hình AI mà bạn đã chọn."
   },
@@ -3000,18 +3032,27 @@
       "registryLinkLabel": "Hệ thống công khai thông tin tín dụng doanh nghiệp quốc gia",
       "registrationAuthority": "Cơ quan đăng ký",
       "legalRepresentative": "Người đại diện theo pháp luật",
-      "registryText": "Tra cứu bằng tên tiếng Trung hoặc mã tín dụng xã hội thống nhất để xác minh đăng ký công ty."
+      "registryText": "Tra cứu bằng tên tiếng Trung hoặc mã tín dụng xã hội thống nhất để xác minh đăng ký công ty.",
+      "intl": {
+        "intro": "AI WorkDeck là một không gian làm việc AI mã nguồn mở. Trang quốc tế do {company} vận hành.",
+        "companyName": "Tên công ty",
+        "registeredOffice": "Trụ sở đăng ký",
+        "registryLinkLabel": "Tra cứu pháp nhân Delaware",
+        "registryText": "Tìm theo tên công ty hoặc số hồ sơ để xác minh việc đăng ký công ty."
+      }
     },
     "operator": "Đơn vị vận hành dịch vụ",
     "controller": "Bên kiểm soát dữ liệu",
     "identity": "{role}: {company}, thành lập tại Bắc Kinh, Trung Quốc. Mã tín dụng xã hội thống nhất: {number}. Địa chỉ đăng ký: {address}. Liên hệ: {email}.",
-    "separateServices": "{site} và {otherSite} do cùng một công ty vận hành. Hạ tầng, cơ sở dữ liệu, tài khoản, mật khẩu, số dư, quyền đã mua và khóa tài khoản vẫn riêng biệt và không thể chuyển giữa hai trang. Để dùng trang còn lại, hãy đăng ký riêng và đọc điều khoản cùng chính sách quyền riêng tư của trang đó.",
-    "crossBorder": "Đơn vị vận hành và bên kiểm soát dữ liệu ở Trung Quốc đại lục; dịch vụ quốc tế được lưu trữ tại Singapore và sử dụng nhà cung cấp tại các quốc gia khác. Nếu bạn ở EEA, Vương quốc Anh hoặc quốc gia khác có quy định chuyển dữ liệu, dữ liệu được chuyển ra ngoài quốc gia đó trong các trường hợp sau:",
+    "identityIntl": "{role}: {company}, một công ty cổ phần được thành lập tại Delaware, Hoa Kỳ. Số hồ sơ Delaware: {number}. Trụ sở đăng ký: {address}. Liên hệ: {email}.",
+    "separateServices": "{site} do {mainlandCompany} vận hành. {otherSite} là trang quốc tế, do {intlCompany} vận hành theo điều khoản riêng. Cơ sở dữ liệu, tài khoản, mật khẩu, số dư, quyền lợi đã mua và khóa tài khoản của hai dịch vụ là tách biệt và không thể chuyển nhượng. Để sử dụng trang kia, hãy đăng ký tại đó và tham khảo điều khoản cũng như chính sách bảo mật của trang đó.",
+    "separateServicesIntl": "{site} là trang quốc tế, do chúng tôi vận hành. {otherSite} là một dịch vụ khác dành cho Trung Quốc đại lục, do {mainlandCompany} (“Beijing Gongfu”) vận hành theo điều khoản riêng. Cơ sở dữ liệu, tài khoản, mật khẩu, số dư, quyền lợi đã mua và khóa tài khoản của hai dịch vụ là tách biệt và không thể chuyển nhượng. Để sử dụng trang kia, hãy đăng ký tại đó và tham khảo điều khoản cũng như chính sách bảo mật của trang đó.",
+    "crossBorder": "Chúng tôi là một công ty Hoa Kỳ. Các dịch vụ chính và cơ sở dữ liệu của trang quốc tế được lưu trữ tại Singapore. Beijing Gongfu ở Trung Quốc đại lục, nắm giữ tài khoản máy chủ và tài khoản lưu trữ bản sao lưu, và có thể truy cập dữ liệu tại đó từ Trung Quốc đại lục. Chúng tôi cũng sử dụng các nhà cung cấp ở những quốc gia và khu vực khác được liệt kê tại điều khoản 6. Khi không thể kết nối đến GitHub, ứng dụng máy tính tải tệp cập nhật từ www.aiworkdeck.com, một máy chủ tại Bắc Kinh, máy chủ này nhận địa chỉ IP của bạn, thời điểm yêu cầu và URL yêu cầu.",
     "controllerHosting": "Trung Quốc đại lục (bên kiểm soát); Singapore (lưu trữ)",
     "revision": "Thông tin công ty sửa đổi ngày {date}",
     "financialRetention": "Ít nhất 7 năm kể từ cuối năm tài chính liên quan, hoặc lâu hơn nếu pháp luật áp dụng yêu cầu. Đóng tài khoản không rút ngắn thời hạn này; hồ sơ được giữ với quyền truy cập hạn chế chỉ cho mục đích kế toán.",
     "mobileHostingCn": "Máy chủ và kho lưu trữ đối tượng của dịch vụ Trung Quốc nằm tại Trung Quốc đại lục.",
-    "mobileHostingIntl": "Máy chủ và kho lưu trữ đối tượng của dịch vụ quốc tế nằm tại Singapore."
+    "mobileHostingIntl": "Dịch vụ quốc tế sử dụng máy chủ và kho lưu trữ đối tượng tại Singapore. Beijing Gongfu nắm giữ tài khoản máy chủ và tài khoản lưu trữ bản sao lưu, còn Zhen Shan Mei Grace Legacy Limited (Hồng Kông) nắm giữ tài khoản lưu trữ tệp tải lên từ điện thoại; xem điều khoản 6 của Chính sách Bảo mật trên trang web."
   },
   "contributorsPage": {
     "metaTitle": "Người đóng góp | AI WorkDeck",

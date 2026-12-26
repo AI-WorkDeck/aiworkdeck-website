@@ -1,12 +1,14 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { requireFilled } from './open-values';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Locale } from '@/i18n-config';
 import { toBaseLocale } from '@/i18n-config';
 import { SITE_ID } from '@/lib/site-config';
 import type { LegalDocument } from './types';
+import { legalShownIn, legalShownNote } from './shown-language';
 import { privacyZh } from './privacy-zh';
 import { privacyEn } from './privacy-en';
 import { privacyIntlZh } from './privacy-intl-zh';
@@ -73,6 +75,10 @@ export async function loadLegalDoc(
     kind: LegalDocKind,
     lang: Locale
 ): Promise<{ doc: LegalDocument; referenceNotice?: string }> {
+    if (SITE_ID === 'intl') requireFilled(`国际站的 ${kind}`, [getBaseLegalDoc(kind, 'zh'), getBaseLegalDoc(kind, 'en')]);
+    // 译文还没跟上：整页用英文（繁体用简体）
+    const shownIn = legalShownIn(lang);
+    if (shownIn) return { doc: { ...getBaseLegalDoc(kind, shownIn), shownIn }, referenceNotice: legalShownNote(lang) };
     if (lang === 'zh' || lang === 'en') {
         return { doc: getBaseLegalDoc(kind, lang) };
     }

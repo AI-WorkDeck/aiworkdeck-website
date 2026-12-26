@@ -991,6 +991,7 @@
     "submitNew": "Yeni beceri gönder",
     "viewPublic": "Herkese açık profili görüntüle",
     "errors": {
+      "terms_required": "Şartlar güncellendi. Sayfayı yenileyip tekrar deneyin.",
       "invalid_credentials": "Hatalı kullanıcı adı veya şifre",
       "invalid_username": "Geçersiz kullanıcı adı biçimi",
       "invalid_email": "Geçerli bir e-posta adresi girin",
@@ -1039,6 +1040,9 @@
     "agreeMid": " ve ",
     "privacyLink": "Gizlilik Politikası",
     "agreeSuffix": "— sorumluluk sınırı ve hakem şartı içerir.",
+    "agreeBoxPrefix": "Okudum ve kabul ediyorum: ",
+    "agreeBoxSuffix": "— sorumluluk sınırı ve hakem şartı içerir.",
+    "agreeBoxNeeded": "Devam etmek için bu kutuyu işaretleyin.",
     "siteNoticeBody": "Bu sizin {site} hesabınız. {other} ayrı bir hesap sistemi kullanır: hesaplar, Credits bakiyesi, satın alımlar ve hesap anahtarları paylaşılmaz; orada ayrıca kayıt olmanız gerekir.",
     "siteNoticeLink": "{other} sitesine git",
     "phoneTab": "Telefon",
@@ -1511,7 +1515,34 @@
       "fetchedAt": "{time} güncellendi"
     },
     "rechargeProTip": "İpucu: Personal Pro şu an ayda {intro} (normal {monthly}/ay) olup 30 günde {monthlyCredits} Credits ve 3GB bulut içerir.",
-    "rechargeProTipCta": "¥9.9 ile Personal Pro Al ->"
+    "rechargeProTipCta": "¥9.9 ile Personal Pro Al ->",
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    }
   },
   "accountRequest": {
     "title": "Talep gönder",
@@ -2891,6 +2922,7 @@
     "retention": "Özetler, sorular, yanıtlar ve kaynak bağlantıları bulut hesabınızda saklanır. Asistanı kapatmak özetlerini ve konuşmalarını siler, özgün dosyaları silmez. Yeni konuşma eski kayıtları silmez. Bu sayfadaki hesap ve veri silme kanalı üzerinden de silme talebinde bulunabilirsiniz.",
     "report": "İçerik bildirimleri, gönüllü gönderdiğiniz metni ve gerekli hesap, platform, konuşma ve işlem kayıtlarını içerir. İncelemeyi destekler ve otomatik sınıflandırma açıksa yapılandırılmış AI hizmetlerince işlenebilir. Bu bildirim alanı tam sohbetleri, proje dosyalarını veya çalışma günlüklerini otomatik eklemez.",
     "relayInbox": "**Mobil kalıcı talimat gelen kutusu (bellekte canlı aktarım, bulutta depolama yok).** Mobilden kalıcı talimat girdilerini görüntülediğinizde veya bunlar üzerinde işlem yaptığınızda, istekler mevcut eklenti bulut arka uç sistemimiz (addin.aiworkdeck.com / addin.workdeck.ai) üzerinden yalnızca bellekte geçerek çevrimiçi masaüstü uygulamanıza iletilir; masaüstü uygulaması rapor özetini döndürür ve kararınızı yerel olarak uygular; bulut veritabanına, diske veya günlüklere hiçbir şey kaydedilmez.",
+    "relayInboxIntl": "**Mobil kalıcı talimat gelen kutusu (bellekte canlı aktarım, bulutta depolama yok).** Mobilden kalıcı talimat girdilerini görüntülediğinizde veya bunlar üzerinde işlem yaptığınızda, istekler mevcut eklenti bulut arka uç sistemimiz (addin.aiworkdeck.com / addin.workdeck.ai) üzerinden yalnızca bellekte geçerek çevrimiçi masaüstü uygulamanıza iletilir; masaüstü uygulaması rapor özetini döndürür ve kararınızı yerel olarak uygular; içerik bulut veritabanında veya diskte kalıcı olarak saklanmaz ve günlüklere yazılmaz.",
     "relayAssistants": "**Mobilde asistanlarla konuşma ve kalıcı talimatları görüntüleme (canlı aktarım, bulutta depolama yok).** Telefonunuzda asistanlarınızı ve kalıcı talimatların durumunu görüntülediğinizde veya bir asistanla sohbet ettiğinizde, söyledikleriniz, asistanın yanıtları, asistanların ve kalıcı talimatların adları, içeriği, ilgili davaların adları, ilerleme durumu ve harcamaları ile üzerinde çalışılan dosyanın adı, bulutumuz üzerinden telefonunuz ile şu anda çevrimiçi olan bilgisayarınız arasında canlı olarak aktarılır. Sohbet bilgisayarınız tarafından işlenir ve bilgisayarınızda saklanır; bulut onu yalnızca bellekte aktarır, bir veritabanına yazmaz, diskte saklamaz ve içeriğini kaydetmez. Bilgisayarınız çevrimdışı olduğunda telefonunuz yalnızca çevrimdışı olduğunu gösterir.",
     "assistantContext": "Bir asistanın profili ve anıları yalnızca bilgisayarınızda saklanır. O asistanla sohbet ettiğinizde veya asistan bir kalıcı talimatı yürüttüğünde, bunlar bağlam olarak sizin seçtiğiniz AI modeline gönderilir."
   },
@@ -3000,18 +3032,27 @@
       "registryLinkLabel": "Ulusal İşletme Kredi Bilgileri Kamuyu Aydınlatma Sistemi",
       "registrationAuthority": "Tescil makamı",
       "legalRepresentative": "Yasal temsilci",
-      "registryText": "Şirket kaydını doğrulamak için Çince tescilli ad veya birleşik sosyal kredi koduyla arayın."
+      "registryText": "Şirket kaydını doğrulamak için Çince tescilli ad veya birleşik sosyal kredi koduyla arayın.",
+      "intl": {
+        "intro": "AI WorkDeck, açık kaynaklı bir yapay zekâ çalışma alanıdır. Uluslararası site {company} tarafından işletilir.",
+        "companyName": "Şirket unvanı",
+        "registeredOffice": "Kayıtlı adres",
+        "registryLinkLabel": "Delaware kuruluş sorgulama",
+        "registryText": "Şirket kaydını doğrulamak için şirket unvanı veya dosya numarasıyla arama yapın."
+      }
     },
     "operator": "Hizmet işletmecisi",
     "controller": "Veri sorumlusu",
     "identity": "{role}: {company}, Pekin, Çin’de kurulmuştur. Birleşik sosyal kredi kodu: {number}. Kayıtlı adres: {address}. İletişim: {email}.",
-    "separateServices": "{site} ve {otherSite} aynı şirket tarafından işletilir. Altyapı, veritabanları, hesaplar, parolalar, bakiyeler, satın alınan haklar ve hesap anahtarları ayrı kalır ve aktarılamaz. Diğer siteyi kullanmak için ayrıca kayıt olun ve o sitenin koşullarını ve gizlilik politikasını inceleyin.",
-    "crossBorder": "İşletmeci ve veri sorumlusu Çin anakarasındadır; uluslararası hizmet Singapur’da barındırılır ve diğer ülkelerdeki sağlayıcıları kullanır. AEA, Birleşik Krallık veya aktarım kuralları olan başka bir ülkedeyseniz verileriniz şu durumlarda o ülkenin dışına aktarılır:",
+    "identityIntl": "{role}: {company}, Amerika Birleşik Devletleri’nin Delaware eyaletinde kurulmuş bir şirkettir (corporation). Delaware dosya numarası (File Number): {number}. Kayıtlı adres: {address}. İletişim: {email}.",
+    "separateServices": "{site}, {mainlandCompany} tarafından işletilir. {otherSite}, {intlCompany} tarafından kendi şartları uyarınca işletilen uluslararası sitedir. İki hizmetin veritabanları, hesapları, parolaları, bakiyeleri, satın alınmış hakları ve hesap anahtarları ayrıdır ve aktarılamaz. Diğer siteyi kullanmak için orada kaydolun ve şartlarına ve gizlilik politikasına bakın.",
+    "separateServicesIntl": "{site}, bizim işlettiğimiz uluslararası sitedir. {otherSite}, Çin anakarasına yönelik, {mainlandCompany} (“Beijing Gongfu”) tarafından kendi şartları uyarınca işletilen farklı bir hizmettir. İki hizmetin veritabanları, hesapları, parolaları, bakiyeleri, satın alınmış hakları ve hesap anahtarları ayrıdır ve aktarılamaz. Diğer siteyi kullanmak için orada kaydolun ve şartlarına ve gizlilik politikasına bakın.",
+    "crossBorder": "Biz bir Amerika Birleşik Devletleri şirketiyiz. Uluslararası sitenin ana hizmetleri ve veritabanları Singapur’da barındırılır. Beijing Gongfu Çin anakarasındadır, sunucu ve yedek depolama hesaplarını elinde bulundurur ve oradaki verilere Çin anakarasından erişebilecek durumdadır. Ayrıca 6. maddede listelenen diğer ülke ve bölgelerdeki sağlayıcıları kullanırız. GitHub’a ulaşılamadığında masaüstü uygulaması güncelleme dosyalarını Pekin’deki bir sunucu olan www.aiworkdeck.com adresinden indirir; bu sunucu IP adresinizi, istek zamanını ve istek URL’sini alır.",
     "controllerHosting": "Çin anakarası (veri sorumlusu); Singapur (barındırma)",
     "revision": "Şirket bilgileri güncellendi: {date}",
     "financialRetention": "İlgili mali yılın sonundan itibaren en az 7 yıl veya yürürlükteki hukuk gerektiriyorsa daha uzun süre. Hesabın kapatılması bu süreyi kısaltmaz; kayıtlar yalnızca muhasebe amacıyla, erişimi sınırlandırılarak saklanır.",
     "mobileHostingCn": "Çin hizmetinin sunucuları ve nesne depolaması Çin anakarasındadır.",
-    "mobileHostingIntl": "Uluslararası hizmetin sunucuları ve nesne depolaması Singapur’dadır."
+    "mobileHostingIntl": "Uluslararası hizmet, Singapur’daki sunucuları ve nesne depolamasını kullanır. Sunucu ve yedek depolama hesaplarını Beijing Gongfu, telefondan yükleme depolama hesabını ise Zhen Shan Mei Grace Legacy Limited (Hong Kong) elinde bulundurur; web sitesi Gizlilik Politikasının 6. maddesine bakın."
   },
   "contributorsPage": {
     "metaTitle": "Katkıda bulunanlar | AI WorkDeck",
