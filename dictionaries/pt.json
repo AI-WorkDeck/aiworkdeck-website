@@ -197,8 +197,8 @@
       "demoDisclaimer": "Interface ilustrativa — sem dados reais de clientes"
     },
     "grant": {
-      "withDeadline": "Cadastre-se antes de {deadline} e receba {amount} em créditos de boas-vindas",
-      "noDeadline": "Cadastre-se e receba {amount} em créditos de boas-vindas"
+      "withDeadline": "Cadastre-se antes de {deadline} e receba {amount} em créditos de boas-vindas, para experimentar a AI",
+      "noDeadline": "Cadastre-se e receba {amount} em créditos de boas-vindas, para experimentar a AI"
     },
     "pricing": {
       "title": "Preços Simples e Transparentes",
@@ -210,7 +210,7 @@
         "perk1": "Conjunto completo de recursos principais sob a licença AGPLv3, aplicativo desktop gratuito",
         "perk2": "Chat de IA, transcrição de fala e OCR adquiridos centralmente pela plataforma, sem contas separadas de fornecedores",
         "perk3": "Uma taxa fixa de 20% equilibra as tarifas dos canais de pagamento; recarregar em nosso site custa menos",
-        "perk4": "Pague pelo que usar com Créditos, crédito de boas-vindas incluído",
+        "perk4": "Pague pelo que usar com Créditos, crédito de boas-vindas incluído, para experimentar a AI",
         "perk4Grant": "Pague pelo que usar com Créditos. {grant}",
         "cta": "Comece gratuitamente"
       },
@@ -2259,8 +2259,8 @@
       },
       "topup": {
         "q": "O que acontece quando o crédito de cadastro acaba?",
-        "aWxpay": "Recarregue qualquer valor na sua página de conta via WeChat Pay. Não há valor mínimo e nada é renovado automaticamente. Os créditos são então deduzidos chamada a chamada no valor da cobrança do fornecedor × 1,2 — você gasta o que usa, e o restante permanece intacto. Recarregar em nosso próprio site tem o menor custo de canal, e é a forma que recomendamos.",
-        "aStripe": "Recarregue qualquer valor na sua página de conta via Stripe. Não há valor mínimo e nada é renovado automaticamente. Os créditos são então deduzidos chamada a chamada no valor da cobrança do fornecedor × 1,2 — você gasta o que usa, e o restante permanece intacto. Recarregar em nosso próprio site tem o menor custo de canal, e é a forma que recomendamos."
+        "aWxpay": "O crédito gratuito serve para experimentar a AI e não compra funcionalidades. Recarregue qualquer valor na sua página de conta via WeChat Pay. Não há valor mínimo e nada é renovado automaticamente. Os créditos são então deduzidos chamada a chamada no valor da cobrança do fornecedor × 1,2 — você gasta o que usa, e o restante permanece intacto. Recarregar em nosso próprio site tem o menor custo de canal, e é a forma que recomendamos.",
+        "aStripe": "O crédito gratuito serve para experimentar a AI e não compra funcionalidades. Recarregue qualquer valor na sua página de conta via Stripe. Não há valor mínimo e nada é renovado automaticamente. Os créditos são então deduzidos chamada a chamada no valor da cobrança do fornecedor × 1,2 — você gasta o que usa, e o restante permanece intacto. Recarregar em nosso próprio site tem o menor custo de canal, e é a forma que recomendamos."
       },
       "negotiate": {
         "q": "Os preços são negociáveis?",

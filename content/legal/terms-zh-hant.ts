@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { FREE_CREDIT_RULE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/zh-hant.json';
@@ -22,6 +23,7 @@ const TOKENS: Record<string, string> = {
   E_contactEmail: E.contactEmail,
   E_site: E.site,
   LEGAL_EFFECTIVE_DATE,
+  FREE_CREDIT_RULE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -49,7 +51,7 @@ export const legalDoc: LegalDocument = hydrate({
     "**AI 生成的內容不是法律意見。** 本服務不提供法律服務，也不與你建立委託代理或律師-當事人關係。AI 輸出可能包含錯誤的事實、失效的法條與不存在的判例，必須經你本人獨立核驗後方可使用。",
     "**你對送入 AI 的內容負責。** 使用平台 AI 通道時，你輸入的內容會被發送至境外的模型服務商處理。涉密、涉個人敏感資訊或依法不得外傳的材料，請勿送入。",
     "**帳戶 Key 等同於你的帳戶憑據。** 明文只顯示一次，洩露後果由你承擔；發現洩露應立即在帳戶頁吊銷。",
-    "**平台發放的 Credits（創作分成、贈送、兌換碼）自入帳起 24 個月內有效，逾期作廢，且不可提現。** 你自己充值得到的 Credits 不設有效期，可在註銷時申請原路退還。消費時優先扣減會過期的那部分。",
+    "**平台發放的 Credits（創作分成、贈送、兌換碼）自入帳起 24 個月內有效，逾期作廢，且不可提現。** 你自己充值得到的 Credits 不設有效期，可在註銷時申請原路退還。消費時優先扣減會過期的那部分。新用戶註冊時贈送的 Credits 用於 AI 等按用量計費的服務，不能用來購買功能或外掛。",
     "**我們的賠償責任設有上限**，詳見第十二條。該條不排除我們因故意或重大過失造成的責任，也不排除法律不允許排除的責任。",
     "**爭議提交北京仲裁委員會仲裁，一裁終局**，詳見第十六條。簽署本條款即意味著你與我們均放棄就相關爭議向法院起訴的權利。"
   ],
@@ -219,8 +221,12 @@ export const legalDoc: LegalDocument = hydrate({
           ]
         },
         {
+          "type": "p",
+          "text": "**註冊時贈送的 Credits 只能用於按用量計費的服務**，例如平台 AI、法規檢索、語音轉寫和文字識別，不能用來購買 Skill、外掛或解鎖功能。{__T_FREE_CREDIT_RULE_DATE__} 之前已經發放的不受此限。"
+        },
+        {
           "type": "callout",
-          "text": "**消費時優先扣減獎勵 Credits，同類中先到期的先扣。** 這一順序對你有利：會過期的部分先被用掉。你的帳戶頁會顯示兩類各自的餘額與最近一筆的到期日期。"
+          "text": "**消費時優先扣減獎勵 Credits，同類中先到期的先扣。** 這一順序對你有利：會過期的部分先被用掉。你的帳戶頁會顯示兩類各自的餘額與最近一筆的到期日期。購買 Skill、外掛或解鎖功能時，不使用註冊時贈送的部分。"
         },
         {
           "type": "p",

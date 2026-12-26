@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { FREE_CREDIT_RULE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/tr.json';
@@ -22,6 +23,7 @@ const TOKENS: Record<string, string> = {
   E_contactEmail: E.contactEmail,
   E_site: E.site,
   LEGAL_EFFECTIVE_DATE,
+  FREE_CREDIT_RULE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -49,7 +51,7 @@ export const legalDoc: LegalDocument = hydrate({
     "**AI output is not legal advice.** We do not provide legal services and no attorney-client or agency relationship arises from your use of the Service. AI output may contain incorrect facts, repealed provisions and non-existent cases. You must verify it independently before relying on it.",
     "**You are responsible for what you send to the AI.** When you use the platform AI channel, your input is transmitted to a model provider outside mainland China. Do not submit state secrets, sensitive personal information, or material you are not permitted to disclose.",
     "**An account key is equivalent to your credentials.** It is displayed in full only once; the consequences of disclosure are yours. Revoke it in your account immediately if it leaks.",
-    "**Tarafımızca verilen Credits (içerik üretici kazançları, hediyeler, kullanım kodları) hesaba geçtikten 24 ay sonra sona erer ve çekilemez.** Kendiniz yüklediğiniz Credits hiçbir zaman sona ermez ve hesabınızı kapattığınızda iade edilebilir. Harcamalar öncelikle süreli bakiyeden düşülür.",
+    "**Tarafımızca verilen Credits (içerik üretici kazançları, hediyeler, kullanım kodları) hesaba geçtikten 24 ay sonra sona erer ve çekilemez.** Kendiniz yüklediğiniz Credits hiçbir zaman sona ermez ve hesabınızı kapattığınızda iade edilebilir. Harcamalar öncelikle süreli bakiyeden düşülür. Yeni hesaplara kayıt sırasında verilen Credits, AI ve kullanıma göre ücretlendirilen diğer hizmetler içindir; bunlarla özellik veya eklenti satın alınamaz.",
     "**Sorumluluğumuz üst sınırlıdır** — madde 12'ye bakınız. Bu üst sınır, kastımızdan veya ağır ihmalemizden doğan sorumluluğu ve yasalarla dışlanamayacak her türlü sorumluluğu kapsamaz.",
     "**Anlaşmazlıklar Pekin Tahkim Komisyonu nezdinde tahkime götürülür ve verilen karar nihaidir** — madde 16'ya bakınız. Bu Koşulları kabul etmekle hem siz hem de biz, kapsanan anlaşmazlıkları mahkemede dava etme hakkından feragat etmiş oluruz."
   ],
@@ -219,8 +221,12 @@ export const legalDoc: LegalDocument = hydrate({
           ]
         },
         {
+          "type": "p",
+          "text": "**Kayıt sırasında verilen Credits yalnızca kullanıma göre ücretlendirilen hizmetler için kullanılabilir**; örneğin platformun AI'si, hukuki arama, konuşma dökümü ve metin tanıma. Bunlarla Skill, eklenti veya özellik kilidi açma satın alınamaz. {__T_FREE_CREDIT_RULE_DATE__} tarihinden önce verilen Credits bundan etkilenmez."
+        },
+        {
           "type": "callout",
-          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date."
+          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date. Buying Skills, plugins or feature unlocks does not draw on the Credits given at sign-up."
         },
         {
           "type": "p",

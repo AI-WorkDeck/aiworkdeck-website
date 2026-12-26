@@ -189,8 +189,8 @@
       "demoDisclaimer": "Gösterim amaçlı arayüz — gerçek müşteri verisi içermez"
     },
     "grant": {
-      "withDeadline": "{deadline} tarihinden önce kaydolun ve {amount} tutarında kayıt kredisi kazanın",
-      "noDeadline": "Kaydolun ve {amount} tutarında kayıt kredisi kazanın"
+      "withDeadline": "{deadline} tarihinden önce kaydolun ve AI'yi denemek için {amount} tutarında ücretsiz kredi kazanın",
+      "noDeadline": "Kaydolun ve AI'yi denemek için {amount} tutarında ücretsiz kredi kazanın"
     },
     "pricing": {
       "title": "Basit ve Şeffaf Fiyatlandırma",
@@ -202,7 +202,7 @@
         "perk1": "AGPLv3 lisansı altında tam çekirdek özellik seti, masaüstü uygulaması ücretsiz kullanılabilir",
         "perk2": "Yapay zekâ sohbeti, ses transkripsiyonu ve OCR platform tarafından tek elden sağlanır, ayrı tedarikçi hesabı gerekmez",
         "perk3": "Sabit %20 ödeme kanalı ücretlerini dengeler; sitemizde bakiye yüklemek en düşük maliyetlidir",
-        "perk4": "Kredi ile kullandıkça öde, kayıt kredisi dahil",
+        "perk4": "Kredi ile kullandıkça öde, kayıt olunca AI'yi denemek için ücretsiz kredi",
         "perk4Grant": "Kredi ile kullandıkça öde. {grant}",
         "cta": "Ücretsiz başlayın"
       },
@@ -2215,8 +2215,8 @@
       },
       "topup": {
         "q": "Kayıt kredisi tükendiğinde ne olur?",
-        "aWxpay": "Hesap sayfanızdan WeChat Pay ile istediğiniz tutarı yükleyin. Alt sınır yoktur ve hiçbir şey otomatik yenilenmez. Krediler daha sonra her çağrı başına tedarikçi ücreti × 1,2 oranında düşülür — kullandığınız kadar harcarsınız, gerisi yerinde kalır. Kendi sitemiz üzerinden yükleme en düşük kanal maliyetine sahiptir ve bunu öneriyoruz.",
-        "aStripe": "Hesap sayfanızdan Stripe ile istediğiniz tutarı yükleyin. Alt sınır yoktur ve hiçbir şey otomatik yenilenmez. Krediler daha sonra her çağrı başına tedarikçi ücreti × 1,2 oranında düşülür — kullandığınız kadar harcarsınız, gerisi yerinde kalır. Kendi sitemiz üzerinden yükleme en düşük kanal maliyetine sahiptir ve bunu öneriyoruz."
+        "aWxpay": "Ücretsiz kredi AI'yi denemek içindir, özellik satın almak için kullanılamaz. Hesap sayfanızdan WeChat Pay ile istediğiniz tutarı yükleyin. Alt sınır yoktur ve hiçbir şey otomatik yenilenmez. Krediler daha sonra her çağrı başına tedarikçi ücreti × 1,2 oranında düşülür — kullandığınız kadar harcarsınız, gerisi yerinde kalır. Kendi sitemiz üzerinden yükleme en düşük kanal maliyetine sahiptir ve bunu öneriyoruz.",
+        "aStripe": "Ücretsiz kredi AI'yi denemek içindir, özellik satın almak için kullanılamaz. Hesap sayfanızdan Stripe ile istediğiniz tutarı yükleyin. Alt sınır yoktur ve hiçbir şey otomatik yenilenmez. Krediler daha sonra her çağrı başına tedarikçi ücreti × 1,2 oranında düşülür — kullandığınız kadar harcarsınız, gerisi yerinde kalır. Kendi sitemiz üzerinden yükleme en düşük kanal maliyetine sahiptir ve bunu öneriyoruz."
       },
       "negotiate": {
         "q": "Fiyatlar pazarlığa açık mı?",

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { FREE_CREDIT_RULE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/ms.json';
@@ -22,6 +23,7 @@ const TOKENS: Record<string, string> = {
   E_contactEmail: E.contactEmail,
   E_site: E.site,
   LEGAL_EFFECTIVE_DATE,
+  FREE_CREDIT_RULE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -49,7 +51,7 @@ export const legalDoc: LegalDocument = hydrate({
     "**Output AI bukan nasihat undang-undang.** Kami tidak menawarkan perkhidmatan guaman dan tiada hubungan peguam-klien atau agensi timbul daripada penggunaan Perkhidmatan oleh anda. Output AI mungkin mengandungi fakat yang salah, peruntakan yang telah dimansuhkan dan kes yang tidak wujud. Anda mlu mengesahkannya secara bebas sebelum bergantung padanya.",
     "**Anda bertanggungjawab atas apa yang anda hantar kepada AI.** Apabila anda menggunakan saluran AI platform, input anda dihantar kepada penyedia model di luar tanah besar China. Jangan hantar rahsia negara, maklumat peribadi sensitif, atau bahan yang anda tidak dibenarkan untuk didedahkan.",
     "**Kunci akaun adalah setara dengan kredensial anda.** Ia hanya dipaparkan sepenuhnya sekali sahaja; akibat pendedahannya ditanggung oleh anda. Batalkan kunci tersebut dalam akaun anda dengan segera sekiranya ia bocor.",
-    "**Credits yang diberikan oleh kami (pendapatan pencipta, hadiah, kod penebusan) tamat tempoh 24 bulan selepas dikreditkan dan tidak boleh ditarik balik.** Credits yang anda tambah sendiri tidak akan tamat tempoh dan boleh dikembalikan apabila anda menutup akaun anda. Perbelanjaan akan ditolak daripada baki yang tamat tempoh terlebih dahulu.",
+    "**Credits yang diberikan oleh kami (pendapatan pencipta, hadiah, kod penebusan) tamat tempoh 24 bulan selepas dikreditkan dan tidak boleh ditarik balik.** Credits yang anda tambah sendiri tidak akan tamat tempoh dan boleh dikembalikan apabila anda menutup akaun anda. Perbelanjaan akan ditolak daripada baki yang tamat tempoh terlebih dahulu. Credits yang diberikan kepada akaun baharu semasa pendaftaran adalah untuk AI dan perkhidmatan lain yang dicaj mengikut penggunaan; ia tidak boleh digunakan untuk membeli ciri atau pemalam.",
     "**Liabiliti kami adalah terhad** — lihat klausa 12. Had tersebut tidak mengecualikan liabiliti atas salah laku sengaja atau kecuaian teruk kami, mahupun sebarang liabiliti yang tidak boleh dikecualikan oleh undang-undang.",
     "**Pertikaian dirujuk kepada arbitrasi di hadapan Suruhanjaya Arbitrase Beijing dan keputusannya adalah muktamad** — lihat klausa 16. Menerima Terma ini bermakna anda dan kami sama-sama melepaskan hak untuk membawa pertikaian berkenaan ke mahkamah."
   ],
@@ -219,8 +221,12 @@ export const legalDoc: LegalDocument = hydrate({
           ]
         },
         {
+          "type": "p",
+          "text": "**Credits yang diberikan semasa pendaftaran hanya boleh digunakan untuk perkhidmatan yang dicaj mengikut penggunaan**, seperti AI platform, carian undang-undang, transkripsi pertuturan dan pengecaman teks. Ia tidak boleh digunakan untuk membeli Skill, pemalam atau pembukaan ciri. Credits yang diberikan sebelum {__T_FREE_CREDIT_RULE_DATE__} tidak terjejas."
+        },
+        {
           "type": "callout",
-          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date."
+          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date. Buying Skills, plugins or feature unlocks does not draw on the Credits given at sign-up."
         },
         {
           "type": "p",

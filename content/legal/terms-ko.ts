@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { FREE_CREDIT_RULE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/ko.json';
@@ -22,6 +23,7 @@ const TOKENS: Record<string, string> = {
   E_contactEmail: E.contactEmail,
   E_site: E.site,
   LEGAL_EFFECTIVE_DATE,
+  FREE_CREDIT_RULE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -49,7 +51,7 @@ export const legalDoc: LegalDocument = hydrate({
     "**AI 출력물은 법률 자문이 아닙니다.** 당사는 법률 서비스를 제공하지 않으며, 서비스 이용으로 변호사-고객 또는 대리 관계가 성립되지 않습니다. AI 출력물에는 사실과 다른 내용, 폐지된 조항, 존재하지 않는 판례가 포함될 수 있습니다. 이를 활용하기 전에 반드시 독립적으로 검증하셔야 합니다.",
     "**AI에 전송하는 내용에 대한 책임은 이용자에게 있습니다.** 플랫폼 AI 채널을 이용하면 입력 내용이 중국 본토 외부의 모델 제공업체로 전송됩니다. 국가 기밀, 민감한 개인정보 또는 공개가 허용되지 않는 자료를 제출하지 마십시오.",
     "**계정 키는 귀하의 자격 증명과 동일합니다.** 계정 키는 전체가 한 번만 표시되며, 유출에 따른 결과는 귀하의 책임입니다. 유출된 경우 계정에서 즉시 폐기하십시오.",
-    "**당사가 지급한 Credits(크리에이터 수익, 선물, 코드 교환)는 지급일로부터 24개월 후 만료되며 출금할 수 없습니다.** 직접 충전한 Credits는 만료되지 않으며 계정을 해지할 때 환불받을 수 있습니다. 사용 시 먼저 만료 예정 잔액부터 차감됩니다.",
+    "**당사가 지급한 Credits(크리에이터 수익, 선물, 코드 교환)는 지급일로부터 24개월 후 만료되며 출금할 수 없습니다.** 직접 충전한 Credits는 만료되지 않으며 계정을 해지할 때 환불받을 수 있습니다. 사용 시 먼저 만료 예정 잔액부터 차감됩니다. 신규 가입 시 지급되는 Credits는 AI 등 사용량에 따라 과금되는 서비스에 사용되며, 기능이나 플러그인 구매에는 사용할 수 없습니다.",
     "**당사의 책임은 제한됩니다** — 제12조를 참조하십시오. 이 한도는 당사의 고의 또는 중대한 과실에 대한 책임이나 법률상 배제할 수 없는 책임을 배제하지 않습니다.",
     "**분쟁은 베이징중재위원회의 중재로 해결되며 그 판정은 최종적입니다** — 제16조를 참조하십시오. 본 약관에 동의하면 귀하와 당사 모두 해당 분쟁에 대해 법원에 소송을 제기할 권리를 포기하는 것입니다."
   ],
@@ -219,8 +221,12 @@ export const legalDoc: LegalDocument = hydrate({
           ]
         },
         {
+          "type": "p",
+          "text": "**가입 시 지급되는 Credits는 사용량에 따라 과금되는 서비스에만 사용할 수 있습니다**(플랫폼 AI, 법령 검색, 음성 전사, 문자 인식 등). Skill, 플러그인 또는 기능 잠금 해제 구매에는 사용할 수 없습니다. {__T_FREE_CREDIT_RULE_DATE__} 이전에 지급된 Credits에는 적용되지 않습니다."
+        },
+        {
           "type": "callout",
-          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date."
+          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date. Buying Skills, plugins or feature unlocks does not draw on the Credits given at sign-up."
         },
         {
           "type": "p",

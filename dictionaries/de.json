@@ -195,8 +195,8 @@
       "demoDisclaimer": "Illustrative Benutzeroberfläche – keine echten Kundendaten"
     },
     "grant": {
-      "withDeadline": "Registrieren Sie sich vor {deadline} und erhalten Sie {amount} in Startguthaben",
-      "noDeadline": "Registrieren Sie sich und erhalten Sie {amount} in Startguthaben"
+      "withDeadline": "Registrieren Sie sich vor {deadline} und erhalten Sie {amount} in Startguthaben, um die AI auszuprobieren",
+      "noDeadline": "Registrieren Sie sich und erhalten Sie {amount} in Startguthaben, um die AI auszuprobieren"
     },
     "pricing": {
       "title": "Einfache, transparente Preise",
@@ -208,7 +208,7 @@
         "perk1": "Vollständiger Kernfunktionsumfang unter der AGPLv3-Lizenz, Desktop-App kostenlos nutzbar",
         "perk2": "KI-Chat, Sprachtranskription und OCR zentral von der Plattform beschafft, keine separaten Anbieterkonten",
         "perk3": "Pauschal 20 % gleichen Zahlungsgebühren aus; Aufladen auf unserer Seite ist am günstigsten",
-        "perk4": "Nutzungsbasiert mit Credits zahlen, Startguthaben inklusive",
+        "perk4": "Nutzungsbasiert mit Credits zahlen, Startguthaben inklusive, um die AI auszuprobieren",
         "perk4Grant": "Pay as you go mit Credits. {grant}",
         "cta": "Kostenlos loslegen"
       },
@@ -2248,8 +2248,8 @@
       },
       "topup": {
         "q": "Was passiert, wenn das Startguthaben aufgebraucht ist?",
-        "aWxpay": "Laden Sie einen beliebigen Betrag über WeChat Pay auf Ihrer Kontoseite auf. Es gibt kein Minimum und nichts verlängert sich automatisch. Das Guthaben wird dann Abruf für Abruf mit dem Anbieterpreis × 1,2 abgebucht — Sie zahlen nur, was Sie nutzen, der Rest bleibt liegen. Das Aufladen auf unserer eigenen Website verursacht die niedrigsten Kanalkosten und ist die von uns empfohlene Methode.",
-        "aStripe": "Laden Sie einen beliebigen Betrag über Stripe auf Ihrer Kontoseite auf. Es gibt kein Minimum und nichts verlängert sich automatisch. Das Guthaben wird dann Abruf für Abruf mit dem Anbieterpreis × 1,2 abgebucht — Sie zahlen nur, was Sie nutzen, der Rest bleibt liegen. Das Aufladen auf unserer eigenen Website verursacht die niedrigsten Kanalkosten und ist die von uns empfohlene Methode."
+        "aWxpay": "Das Startguthaben ist zum Ausprobieren der AI gedacht; Funktionen lassen sich damit nicht kaufen. Laden Sie einen beliebigen Betrag über WeChat Pay auf Ihrer Kontoseite auf. Es gibt kein Minimum und nichts verlängert sich automatisch. Das Guthaben wird dann Abruf für Abruf mit dem Anbieterpreis × 1,2 abgebucht — Sie zahlen nur, was Sie nutzen, der Rest bleibt liegen. Das Aufladen auf unserer eigenen Website verursacht die niedrigsten Kanalkosten und ist die von uns empfohlene Methode.",
+        "aStripe": "Das Startguthaben ist zum Ausprobieren der AI gedacht; Funktionen lassen sich damit nicht kaufen. Laden Sie einen beliebigen Betrag über Stripe auf Ihrer Kontoseite auf. Es gibt kein Minimum und nichts verlängert sich automatisch. Das Guthaben wird dann Abruf für Abruf mit dem Anbieterpreis × 1,2 abgebucht — Sie zahlen nur, was Sie nutzen, der Rest bleibt liegen. Das Aufladen auf unserer eigenen Website verursacht die niedrigsten Kanalkosten und ist die von uns empfohlene Methode."
       },
       "negotiate": {
         "q": "Sind die Preise verhandelbar?",

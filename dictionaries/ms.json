@@ -189,8 +189,8 @@
       "demoDisclaimer": "UI ilustrasi — bukan data klien sebenar"
     },
     "grant": {
-      "withDeadline": "Daftar sebelum {deadline} dan dapatkan {amount} dalam Credits pendaftaran",
-      "noDeadline": "Daftar dan dapatkan {amount} dalam Credits pendaftaran"
+      "withDeadline": "Daftar sebelum {deadline} dan dapatkan {amount} dalam Credits pendaftaran, untuk mencuba AI",
+      "noDeadline": "Daftar dan dapatkan {amount} dalam Credits pendaftaran, untuk mencuba AI"
     },
     "pricing": {
       "title": "Harga yang Ringkas dan Telus",
@@ -202,7 +202,7 @@
         "perk1": "Set ciri teras penuh di bawah lesen AGPLv3, aplikasi desktop percuma untuk digunakan",
         "perk2": "Sembang AI, transkripsi ucapan dan OCR diperoleh secara berpusat oleh platform, tiada akaun vendor berasingan diperlukan",
         "perk3": "Kadar rata 20% merapatkan yuran saluran pembayaran; menambah nilai di laman kami paling murah",
-        "perk4": "Bayar sewaktu guna dengan Credits, kredit pendaftaran disertakan",
+        "perk4": "Bayar sewaktu guna dengan Credits, kredit pendaftaran disertakan, untuk mencuba AI",
         "perk4Grant": "Bayar sewaktu guna dengan Credits. {grant}",
         "cta": "Mulakan secara percuma"
       },
@@ -2215,8 +2215,8 @@
       },
       "topup": {
         "q": "Apakah yang berlaku apabila kredit pendaftaran habis?",
-        "aWxpay": "Tambah sebarang jumlah pada halaman akaun anda melalui WeChat Pay. Tiada jumlah minimum dan tiada apa-apa yang diperbaharui secara automatik. Kredit kemudiannya ditarik panggilan demi panggilan pada caj vendor × 1.2 — anda membelanjakan apa yang anda gunakan, dan bakinya kekal. Menambah nilai di laman web kami sendiri mempunyai kos saluran paling rendah, dan itulah cara yang kami cadangkan.",
-        "aStripe": "Tambah sebarang jumlah pada halaman akaun anda melalui Stripe. Tiada jumlah minimum dan tiada apa-apa yang diperbaharui secara automatik. Kredit kemudiannya ditarik panggilan demi panggilan pada caj vendor × 1.2 — anda membelanjakan apa yang anda gunakan, dan bakinya kekal. Menambah nilai di laman web kami sendiri mempunyai kos saluran paling rendah, dan itulah cara yang kami cadangkan."
+        "aWxpay": "Kredit percuma adalah untuk mencuba AI dan tidak boleh digunakan untuk membeli ciri. Tambah sebarang jumlah pada halaman akaun anda melalui WeChat Pay. Tiada jumlah minimum dan tiada apa-apa yang diperbaharui secara automatik. Kredit kemudiannya ditarik panggilan demi panggilan pada caj vendor × 1.2 — anda membelanjakan apa yang anda gunakan, dan bakinya kekal. Menambah nilai di laman web kami sendiri mempunyai kos saluran paling rendah, dan itulah cara yang kami cadangkan.",
+        "aStripe": "Kredit percuma adalah untuk mencuba AI dan tidak boleh digunakan untuk membeli ciri. Tambah sebarang jumlah pada halaman akaun anda melalui Stripe. Tiada jumlah minimum dan tiada apa-apa yang diperbaharui secara automatik. Kredit kemudiannya ditarik panggilan demi panggilan pada caj vendor × 1.2 — anda membelanjakan apa yang anda gunakan, dan bakinya kekal. Menambah nilai di laman web kami sendiri mempunyai kos saluran paling rendah, dan itulah cara yang kami cadangkan."
       },
       "negotiate": {
         "q": "Bolehkah harga dirundingkan?",

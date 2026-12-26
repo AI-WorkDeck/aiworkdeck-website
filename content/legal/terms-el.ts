@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { FREE_CREDIT_RULE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/el.json';
@@ -22,6 +23,7 @@ const TOKENS: Record<string, string> = {
   E_contactEmail: E.contactEmail,
   E_site: E.site,
   LEGAL_EFFECTIVE_DATE,
+  FREE_CREDIT_RULE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -49,7 +51,7 @@ export const legalDoc: LegalDocument = hydrate({
     "**AI output is not legal advice.** We do not provide legal services and no attorney-client or agency relationship arises from your use of the Service. AI output may contain incorrect facts, repealed provisions and non-existent cases. You must verify it independently before relying on it.",
     "**You are responsible for what you send to the AI.** When you use the platform AI channel, your input is transmitted to a model provider outside mainland China. Do not submit state secrets, sensitive personal information, or material you are not permitted to disclose.",
     "**An account key is equivalent to your credentials.** It is displayed in full only once; the consequences of disclosure are yours. Revoke it in your account immediately if it leaks.",
-    "**Τα Credits που χορηγούμε εμείς (κέρδη δημιουργών, δώρα, κωδικοί εξαργύρωσης) λήγουν 24 μήνες μετά την πίστωσή τους και δεν μπορούν να ανακληθούν.** Τα Credits που αναπληρώνετε μόνοι σας δεν λήγουν ποτέ και μπορούν να επιστραφούν κατά το κλείσιμο του λογαριασμού σας. Η δαπάνη γίνεται πρώτα από το λήγον υπόλοιπο.",
+    "**Τα Credits που χορηγούμε εμείς (κέρδη δημιουργών, δώρα, κωδικοί εξαργύρωσης) λήγουν 24 μήνες μετά την πίστωσή τους και δεν μπορούν να ανακληθούν.** Τα Credits που αναπληρώνετε μόνοι σας δεν λήγουν ποτέ και μπορούν να επιστραφούν κατά το κλείσιμο του λογαριασμού σας. Η δαπάνη γίνεται πρώτα από το λήγον υπόλοιπο. Τα Credits που δίνονται σε νέους λογαριασμούς κατά την εγγραφή προορίζονται για την AI και άλλες υπηρεσίες που χρεώνονται ανάλογα με τη χρήση· δεν αγοράζουν λειτουργίες ή πρόσθετα.",
     "**Η ευθύνη μας είναι περιορισμένη** — βλ. ρήτρα 12. Αυτός ο περιορισμός δεν αποκλείει την ευθύνη για δόλος ή βαριά αμέλειά μας, ούτε οποιαδήποτε ευθύνη δεν μπορεί να αποκλειστεί βάσει νόμου.",
     "**Οι διαφορές παραπέμπονται σε διαιτησία ενώπιον της Διαιτητικής Επιτροπής του Πεκίνου και η απόφαση είναι τελεσίδικη** — βλ. ρήτρα 16. Η αποδοχή των παρόντων Όρων σημαίνει ότι εσείς κι εμείς παραιτούμαστε από το δικαίωμα προσφυγής στα δικαστήρια για τις καλυπτόμενες διαφορές."
   ],
@@ -219,8 +221,12 @@ export const legalDoc: LegalDocument = hydrate({
           ]
         },
         {
+          "type": "p",
+          "text": "**Τα Credits που δίνονται κατά την εγγραφή χρησιμοποιούνται μόνο για υπηρεσίες που χρεώνονται ανάλογα με τη χρήση**, όπως η AI της πλατφόρμας, η νομική αναζήτηση, η απομαγνητοφώνηση ομιλίας και η αναγνώριση κειμένου. Δεν αγοράζουν Skills, πρόσθετα ή ξεκλείδωμα λειτουργιών. Τα Credits που δόθηκαν πριν από τις {__T_FREE_CREDIT_RULE_DATE__} δεν επηρεάζονται."
+        },
+        {
           "type": "callout",
-          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date."
+          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date. Buying Skills, plugins or feature unlocks does not draw on the Credits given at sign-up."
         },
         {
           "type": "p",

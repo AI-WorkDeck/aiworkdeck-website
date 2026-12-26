@@ -195,8 +195,8 @@
       "demoDisclaimer": "Illustratieve UI—geen echte klantgegevens"
     },
     "grant": {
-      "withDeadline": "Schrijf je in vóór {deadline} en ontvang {amount} aan startcredits",
-      "noDeadline": "Schrijf je in en ontvang {amount} aan startcredits"
+      "withDeadline": "Schrijf je in vóór {deadline} en ontvang {amount} aan startcredits, om de AI uit te proberen",
+      "noDeadline": "Schrijf je in en ontvang {amount} aan startcredits, om de AI uit te proberen"
     },
     "pricing": {
       "title": "Eenvoudige, transparante prijzen",
@@ -208,7 +208,7 @@
         "perk1": "Volledige kernfunctionaliteit onder de AGPLv3-licentie, desktopapp gratis te gebruiken",
         "perk2": "AI-chat, spraaktranscriptie en OCR centraal door het platform ingekocht, geen aparte leveranciersaccounts",
         "perk3": "Een vast tarief van 20% verdeelt de betaalkanaalkosten; opwaarderen op onze site is het goedkoopst",
-        "perk4": "Betalen per gebruik met Credits, startcredit inbegrepen",
+        "perk4": "Betalen per gebruik met Credits, startcredit inbegrepen, om de AI uit te proberen",
         "perk4Grant": "Betalen per gebruik met Credits. {grant}",
         "cta": "Gratis aan de slag"
       },
@@ -2248,8 +2248,8 @@
       },
       "topup": {
         "q": "Wat gebeurt er wanneer het aanmeldtegoed op is?",
-        "aWxpay": "U kunt op uw accountpagina elk bedrag bijladen via WeChat Pay. Er is geen minimum en niets wordt automatisch verlengd. Vervolgens wordt het tegoed per aanroep afgeschreven tegen de tarief van de leverancier × 1,2 — u betaalt wat u verbruikt, en de rest blijft staan. Bijladen op onze eigen site heeft de laagste channelkosten, en dat raden wij aan.",
-        "aStripe": "U kunt op uw accountpagina elk bedrag bijladen via Stripe. Er is geen minimum en niets wordt automatisch verlengd. Vervolgens wordt het tegoed per aanroep afgeschreven tegen de tarief van de leverancier × 1,2 — u betaalt wat u verbruikt, en de rest blijft staan. Bijladen op onze eigen site heeft de laagste channelkosten, en dat raden wij aan."
+        "aWxpay": "Het gratis tegoed is om de AI uit te proberen; u kunt er geen functies mee kopen. U kunt op uw accountpagina elk bedrag bijladen via WeChat Pay. Er is geen minimum en niets wordt automatisch verlengd. Vervolgens wordt het tegoed per aanroep afgeschreven tegen de tarief van de leverancier × 1,2 — u betaalt wat u verbruikt, en de rest blijft staan. Bijladen op onze eigen site heeft de laagste channelkosten, en dat raden wij aan.",
+        "aStripe": "Het gratis tegoed is om de AI uit te proberen; u kunt er geen functies mee kopen. U kunt op uw accountpagina elk bedrag bijladen via Stripe. Er is geen minimum en niets wordt automatisch verlengd. Vervolgens wordt het tegoed per aanroep afgeschreven tegen de tarief van de leverancier × 1,2 — u betaalt wat u verbruikt, en de rest blijft staan. Bijladen op onze eigen site heeft de laagste channelkosten, en dat raden wij aan."
       },
       "negotiate": {
         "q": "Zijn de prijzen onderhandelbaar?",

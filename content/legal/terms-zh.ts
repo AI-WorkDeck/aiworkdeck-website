@@ -3,6 +3,7 @@ import { companyLegalContent } from './company-content';
 const C = companyLegalContent(dictionary.companyEntity, 'zh');
 
 import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { FREE_CREDIT_RULE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 const E = LEGAL_ENTITY;
@@ -17,7 +18,7 @@ export const termsZh: LegalDocument = {
         '**AI 生成的内容不是法律意见。** 本服务不提供法律服务，也不与你建立委托代理或律师-当事人关系。AI 输出可能包含错误的事实、失效的法条与不存在的判例，必须经你本人独立核验后方可使用。',
         '**你对送入 AI 的内容负责。** 使用平台 AI 通道时，你输入的内容会被发送至境外的模型服务商处理。涉密、涉个人敏感信息或依法不得外传的材料，请勿送入。',
         '**账户 Key 等同于你的账户凭据。** 明文只显示一次，泄露后果由你承担；发现泄露应立即在账户页吊销。',
-        '**平台发放的 Credits（创作分成、赠送、兑换码）自入账起 24 个月内有效，逾期作废，且不可提现。** 你自己充值得到的 Credits 不设有效期，可在注销时申请原路退还。消费时优先扣减会过期的那部分。',
+        '**平台发放的 Credits（创作分成、赠送、兑换码）自入账起 24 个月内有效，逾期作废，且不可提现。** 你自己充值得到的 Credits 不设有效期，可在注销时申请原路退还。消费时优先扣减会过期的那部分。新用户注册时赠送的 Credits 用于 AI 等按用量计费的服务，不能用来购买功能或插件。',
         '**我们的赔偿责任设有上限**，详见第十二条。该条不排除我们因故意或重大过失造成的责任，也不排除法律不允许排除的责任。',
         `**争议提交北京仲裁委员会仲裁，一裁终局**，详见第十六条。签署本条款即意味着你与我们均放弃就相关争议向法院起诉的权利。`,
     ],
@@ -172,8 +173,12 @@ export const termsZh: LegalDocument = {
                     ],
                 },
                 {
+                    type: 'p',
+                    text: `**注册时赠送的 Credits 只能用于按用量计费的服务**，例如平台 AI、法规检索、语音转写和文字识别，不能用来购买 Skill、插件或解锁功能。${FREE_CREDIT_RULE_DATE} 之前已经发放的不受此限。`,
+                },
+                {
                     type: 'callout',
-                    text: '**消费时优先扣减奖励 Credits，同类中先到期的先扣。** 这一顺序对你有利：会过期的部分先被用掉。你的账户页会显示两类各自的余额与最近一笔的到期日期。',
+                    text: '**消费时优先扣减奖励 Credits，同类中先到期的先扣。** 这一顺序对你有利：会过期的部分先被用掉。你的账户页会显示两类各自的余额与最近一笔的到期日期。购买 Skill、插件或解锁功能时，不使用注册时赠送的部分。',
                 },
                 {
                     type: 'p',

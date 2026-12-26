@@ -3,6 +3,7 @@ import { companyLegalContent } from './company-content';
 const C = companyLegalContent(dictionary.companyEntity, 'en');
 
 import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { FREE_CREDIT_RULE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 const E = LEGAL_ENTITY;
@@ -17,7 +18,7 @@ export const termsEn: LegalDocument = {
         '**AI output is not legal advice.** We do not provide legal services and no attorney-client or agency relationship arises from your use of the Service. AI output may contain incorrect facts, repealed provisions and non-existent cases. You must verify it independently before relying on it.',
         '**You are responsible for what you send to the AI.** When you use the platform AI channel, your input is transmitted to a model provider outside mainland China. Do not submit state secrets, sensitive personal information, or material you are not permitted to disclose.',
         '**An account key is equivalent to your credentials.** It is displayed in full only once; the consequences of disclosure are yours. Revoke it in your account immediately if it leaks.',
-        '**Credits granted by us (creator earnings, gifts, redemption codes) expire 24 months after they are credited and cannot be withdrawn.** Credits you top up yourself never expire and can be refunded when you close your account. Spending draws on the expiring balance first.',
+        '**Credits granted by us (creator earnings, gifts, redemption codes) expire 24 months after they are credited and cannot be withdrawn.** Credits you top up yourself never expire and can be refunded when you close your account. Spending draws on the expiring balance first. Credits given to new accounts at sign-up are for the AI and other services charged by use; they cannot buy features or plugins.',
         '**Our liability is capped** — see clause 12. That cap does not exclude liability for our wilful misconduct or gross negligence, nor any liability that cannot be excluded by law.',
         '**Disputes go to arbitration before the Beijing Arbitration Commission and the award is final** — see clause 16. Accepting these Terms means both you and we give up the right to litigate covered disputes in court.',
     ],
@@ -169,8 +170,12 @@ export const termsEn: LegalDocument = {
                     ],
                 },
                 {
+                    type: 'p',
+                    text: `**Credits given at sign-up can only be used for services charged by use**, such as platform AI, law search, speech transcription and text recognition. They cannot buy Skills, plugins or feature unlocks. Credits given before ${FREE_CREDIT_RULE_DATE} are not affected.`,
+                },
+                {
                     type: 'callout',
-                    text: '**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date.',
+                    text: '**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date. Buying Skills, plugins or feature unlocks does not draw on the Credits given at sign-up.',
                 },
                 {
                     type: 'p',

@@ -114,6 +114,15 @@ const call = async (id: string, body: object) => {
   const a = await get(await account(300)); assert.deepEqual([a.balanceCents, a.freeCreditCents], [2300, 2000]);
   assert.ok(!('freeCreditCents' in await get(await account(300, 'none'))));
 }
+{ // the terms of both sites say so, in every language, with the date of the rule
+  const { i18n } = await import('../i18n-config'); const { FREE_CREDIT_RULE_DATE, LEGAL_EFFECTIVE_DATE } = await import('../lib/site-config');
+  assert.match(FREE_CREDIT_RULE_DATE, /^20\d\d-\d\d-\d\d$/); assert.ok(Object.values(LEGAL_EFFECTIVE_DATE).every(d => d >= FREE_CREDIT_RULE_DATE));
+  for (const lang of i18n.locales) for (const site of ['', 'intl-']) {
+    const doc = Object.values(await import(`../content/legal/terms-${site}${lang}.ts`)).find(d => Array.isArray((d as { sections?: unknown }).sections)) as { sections: { blocks: { type: string; text?: string }[] }[] };
+    const said = doc.sections.flatMap(x => x.blocks).filter(b => b.type === 'p' && b.text?.includes(FREE_CREDIT_RULE_DATE));
+    assert.equal(said.length, 1, `terms-${site}${lang}`); assert.doesNotMatch(said[0].text!, /__T_|\$\{/);
+  }
+}
 { // two purchases at the same moment, in two processes, with paid credit for one
   const id = await account(price), at = Date.now() + 4000;
   const run = (sku: string) => new Promise<{ ok?: boolean; error?: string }>((done, fail) => {

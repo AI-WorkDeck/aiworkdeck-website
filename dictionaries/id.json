@@ -189,8 +189,8 @@
       "demoDisclaimer": "UI ilustrasi — bukan data klien sungguhan"
     },
     "grant": {
-      "withDeadline": "Daftar sebelum {deadline} dan dapatkan {amount} dalam Credits pendaftaran",
-      "noDeadline": "Daftar dan dapatkan {amount} dalam Credits pendaftaran"
+      "withDeadline": "Daftar sebelum {deadline} dan dapatkan {amount} dalam Credits pendaftaran, untuk mencoba AI",
+      "noDeadline": "Daftar dan dapatkan {amount} dalam Credits pendaftaran, untuk mencoba AI"
     },
     "pricing": {
       "title": "Harga yang Sederhana dan Transparan",
@@ -202,7 +202,7 @@
         "perk1": "Set fitur inti lengkap di bawah lisensi AGPLv3, aplikasi desktop gratis digunakan",
         "perk2": "Obrolan AI, transkripsi suara, dan OCR disediakan terpusat oleh platform, tanpa perlu akun vendor terpisah",
         "perk3": "Tarif flat 20% meratakan biaya kanal pembayaran; top-up di situs kami paling murah",
-        "perk4": "Bayar sesuai pemakaian dengan Credits, termasuk kredit pendaftaran",
+        "perk4": "Bayar sesuai pemakaian dengan Credits, termasuk kredit pendaftaran, untuk mencoba AI",
         "perk4Grant": "Bayar sesuai pemakaian dengan Credits. {grant}",
         "cta": "Mulai gratis"
       },
@@ -2215,8 +2215,8 @@
       },
       "topup": {
         "q": "Apa yang terjadi jika kredit pendaftaran habis?",
-        "aWxpay": "Isi ulang dengan jumlah berapa pun di halaman akun Anda melalui WeChat Pay. Tidak ada minimum dan tidak ada yang diperpanjang otomatis. Kredit kemudian dipotong per panggilan sebesar biaya vendor × 1,2 — Anda hanya membayar sesuai penggunaan, sisanya tetap tersimpan. Isi ulang di situs kami sendiri memiliki biaya kanal terendah, dan itulah cara yang kami rekomendasikan.",
-        "aStripe": "Isi ulang dengan jumlah berapa pun di halaman akun Anda melalui Stripe. Tidak ada minimum dan tidak ada yang diperpanjang otomatis. Kredit kemudian dipotong per panggilan sebesar biaya vendor × 1,2 — Anda hanya membayar sesuai penggunaan, sisanya tetap tersimpan. Isi ulang di situs kami sendiri memiliki biaya kanal terendah, dan itulah cara yang kami rekomendasikan."
+        "aWxpay": "Kredit gratis adalah untuk mencoba AI dan tidak dapat dipakai membeli fitur. Isi ulang dengan jumlah berapa pun di halaman akun Anda melalui WeChat Pay. Tidak ada minimum dan tidak ada yang diperpanjang otomatis. Kredit kemudian dipotong per panggilan sebesar biaya vendor × 1,2 — Anda hanya membayar sesuai penggunaan, sisanya tetap tersimpan. Isi ulang di situs kami sendiri memiliki biaya kanal terendah, dan itulah cara yang kami rekomendasikan.",
+        "aStripe": "Kredit gratis adalah untuk mencoba AI dan tidak dapat dipakai membeli fitur. Isi ulang dengan jumlah berapa pun di halaman akun Anda melalui Stripe. Tidak ada minimum dan tidak ada yang diperpanjang otomatis. Kredit kemudian dipotong per panggilan sebesar biaya vendor × 1,2 — Anda hanya membayar sesuai penggunaan, sisanya tetap tersimpan. Isi ulang di situs kami sendiri memiliki biaya kanal terendah, dan itulah cara yang kami rekomendasikan."
       },
       "negotiate": {
         "q": "Apakah harga bisa dinegosiasikan?",

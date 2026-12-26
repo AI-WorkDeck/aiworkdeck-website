@@ -197,8 +197,8 @@
       "demoDisclaimer": "Interfaccia illustrativa — nessun dato reale di clienti"
     },
     "grant": {
-      "withDeadline": "Registrati entro {deadline} e ottieni {amount} di crediti di benvenuto",
-      "noDeadline": "Registrati e ottieni {amount} di crediti di benvenuto"
+      "withDeadline": "Registrati entro {deadline} e ottieni {amount} di crediti di benvenuto, per provare l'AI",
+      "noDeadline": "Registrati e ottieni {amount} di crediti di benvenuto, per provare l'AI"
     },
     "pricing": {
       "title": "Prezzi semplici e trasparenti",
@@ -210,7 +210,7 @@
         "perk1": "Set completo di funzionalità core con licenza AGPLv3, app desktop gratuita",
         "perk2": "Chat IA, trascrizione vocale e OCR acquisiti centralmente dalla piattaforma, senza account separati presso i fornitori",
         "perk3": "Un 20% fisso compensa in media le commissioni dei canali di pagamento; ricaricare sul nostro sito è la soluzione più economica",
-        "perk4": "Paga a consumo con Crediti, credito di benvenuto incluso",
+        "perk4": "Paga a consumo con Crediti, credito di benvenuto incluso, per provare l'AI",
         "perk4Grant": "Paga a consumo con Crediti. {grant}",
         "cta": "Inizia gratis"
       },
@@ -2251,8 +2251,8 @@
       },
       "topup": {
         "q": "Cosa succede quando il credito di registrazione si esaurisce?",
-        "aWxpay": "Ricarica qualsiasi importo dalla pagina del tuo account tramite WeChat Pay. Non c'è un minimo e nulla si rinnova automaticamente. I crediti vengono poi scalati chiamata per chiamata al costo del fornitore × 1,2 — paghi solo ciò che usi, e il resto rimane intatto. La ricarica sul nostro sito comporta il costo di canale più basso, ed è il metodo che consigliamo.",
-        "aStripe": "Ricarica qualsiasi importo dalla pagina del tuo account tramite Stripe. Non c'è un minimo e nulla si rinnova automaticamente. I crediti vengono poi scalati chiamata per chiamata al costo del fornitore × 1,2 — paghi solo ciò che usi, e il resto rimane intatto. La ricarica sul nostro sito comporta il costo di canale più basso, ed è il metodo che consigliamo."
+        "aWxpay": "Il credito gratuito serve a provare l'AI e non permette di acquistare funzionalità. Ricarica qualsiasi importo dalla pagina del tuo account tramite WeChat Pay. Non c'è un minimo e nulla si rinnova automaticamente. I crediti vengono poi scalati chiamata per chiamata al costo del fornitore × 1,2 — paghi solo ciò che usi, e il resto rimane intatto. La ricarica sul nostro sito comporta il costo di canale più basso, ed è il metodo che consigliamo.",
+        "aStripe": "Il credito gratuito serve a provare l'AI e non permette di acquistare funzionalità. Ricarica qualsiasi importo dalla pagina del tuo account tramite Stripe. Non c'è un minimo e nulla si rinnova automaticamente. I crediti vengono poi scalati chiamata per chiamata al costo del fornitore × 1,2 — paghi solo ciò che usi, e il resto rimane intatto. La ricarica sul nostro sito comporta il costo di canale più basso, ed è il metodo che consigliamo."
       },
       "negotiate": {
         "q": "I prezzi sono negoziabili?",

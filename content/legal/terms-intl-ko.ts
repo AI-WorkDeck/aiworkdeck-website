@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, FREE_CREDIT_RULE_DATE, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/ko.json';
@@ -29,6 +29,7 @@ const TOKENS: Record<string, string> = {
   E_forum_en: E.forum.en,
   E_forum_zh: E.forum.zh,
   SITE_LEGAL_EFFECTIVE_DATE,
+  FREE_CREDIT_RULE_DATE,
   siteConfig_host: siteConfig.host,
   siteConfig_otherSite_host: siteConfig.otherSite.host,
 };
@@ -59,7 +60,7 @@ export const legalDoc: LegalDocument = hydrate({
     "**데스크톱 애플리케이션의 인터페이스는 현재 중국어로만 제공됩니다.** 웹사이트는 이중 언어를 지원하지만, 다운로드한 소프트웨어는 그렇지 않습니다. 구매 전에 이 점을 반드시 확인하시기 바랍니다 — 제2조를 참조하세요.",
     "**AI에 전송하는 콘텐츠에 대한 책임은 사용자에게 있습니다.** 플랫폼 AI 채널을 통해 전송하는 콘텐츠는 미국의 모델 제공업체로 전달됩니다. 공개가 허용되지 않는 자료는 제출하지 마십시오.",
     "**계정 키는 사용자의 자격 증명과 동일하게 취급됩니다.** 계정 키는 전체가 한 번만 표시되며, 유출로 인한 결과는 사용자의 책임입니다. 유출 시 계정에서 즉시 폐기하시기 바랍니다.",
-    "**당사가 지급하는 Credits(크리에이터 수익, 선물, 코드 교환)는 적립 후 24개월 내에 만료되며 인출할 수 없습니다.** 사용자가 직접 충전한 Credits는 만료되지 않으며, 계정을 해지할 때 환불받을 수 있습니다. 사용 시 먼저 만료 예정 잔액부터 차감됩니다.",
+    "**당사가 지급하는 Credits(크리에이터 수익, 선물, 코드 교환)는 적립 후 24개월 내에 만료되며 인출할 수 없습니다.** 사용자가 직접 충전한 Credits는 만료되지 않으며, 계정을 해지할 때 환불받을 수 있습니다. 사용 시 먼저 만료 예정 잔액부터 차감됩니다. 신규 가입 시 지급되는 Credits는 AI 등 사용량에 따라 과금되는 서비스에 사용되며, 기능이나 플러그인 구매에는 사용할 수 없습니다.",
     "**EU, EEA 또는 영국의 소비자인 경우, Credits 구매는 즉시 이행이 시작되는 것으로 해당 구매에 대한 14일 청약철회권이 소멸됩니다.** 결제 시 이에 대한 확인을 요청받게 됩니다. 단, 사용하지 않은 Credits의 구매분은 여전히 환불해 드립니다 — 제7조를 참조하세요.",
     "**당사의 책임은 제한됩니다** — 제12조를 참조하세요. 이 책임 한도는 당사의 고의 또는 중대한 과실에 대한 책임, 사망이나 신체 상해에 대한 책임, 또는 법률상 배제가 허용되지 않는 사항에 대한 책임에는 적용되지 않습니다.",
     "**분쟁은 중재로 해결됩니다** — 제16조를 참조하세요. 소비자인 경우, 해당 조항은 거주지의 강행법이 보장하는 보호를 박탈하지 않습니다.",
@@ -255,8 +256,12 @@ export const legalDoc: LegalDocument = hydrate({
           ]
         },
         {
+          "type": "p",
+          "text": "**가입 시 지급되는 Credits는 사용량에 따라 과금되는 서비스에만 사용할 수 있습니다**(플랫폼 AI, 법령 검색, 음성 전사, 문자 인식 등). Skill, 플러그인 또는 기능 잠금 해제 구매에는 사용할 수 없습니다. {__T_FREE_CREDIT_RULE_DATE__} 이전에 지급된 Credits에는 적용되지 않습니다."
+        },
+        {
           "type": "callout",
-          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date."
+          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date. Buying Skills, plugins or feature unlocks does not draw on the Credits given at sign-up."
         },
         {
           "type": "p",
