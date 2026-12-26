@@ -1267,7 +1267,8 @@
       "bqt_member": "Baoqingtian-Konten werden über Baoqingtian abgerechnet und können keinen Circle-Kanzleicode binden."
     },
     "creditExpiry": "Ablaufdaten",
-    "freePortion": "davon {amount} gratis, nur für die AI",
+    "freeLeft": "{total} zum Testen der AI, noch {left} übrig",
+    "freeFirst": "Die AI verbraucht zuerst das Gratisguthaben, dann Ihr aufgeladenes Geld.",
     "rewardPortion": "{amount} aus Einnahmen oder Geschenken",
     "nextExpiry": "{amount} läuft am {date} ab",
     "membershipTitle": "Mitgliedsstufe",
@@ -2314,7 +2315,10 @@
     "openSource": {
       "title": "Aufladen",
       "desc": "Verfällt nicht. Sie zahlen, was Sie nutzen.",
-      "perk1": "{amount} reichen für etwa {count} Verträge mit 10 Seiten."
+      "perk1": {
+        "one": "{amount} reichen für etwa {count} Vertrag mit 10 Seiten.",
+        "other": "{amount} reichen für etwa {count} Verträge mit 10 Seiten."
+      }
     },
     "pro": {
       "title": "Personal Pro",
@@ -2434,9 +2438,18 @@
     "panes": {
       "orMore": "oder mehr",
       "never": "Verfällt nicht.",
-      "questions": "Etwa {count} Fragen",
-      "law": "*oder* {count} Gesetzesrecherchen",
-      "contracts": "*oder* {count} geprüfte Verträge mit 10 Seiten",
+      "questions": {
+        "one": "Etwa {count} Frage",
+        "other": "Etwa {count} Fragen"
+      },
+      "law": {
+        "one": "*oder* {count} Gesetzesrecherche",
+        "other": "*oder* {count} Gesetzesrecherchen"
+      },
+      "contracts": {
+        "one": "*oder* {count} geprüfter Vertrag mit 10 Seiten",
+        "other": "*oder* {count} geprüfte Verträge mit 10 Seiten"
+      },
       "days": "30 Tage",
       "after": "Die ersten {months} Male, danach {standard} je 30 Tage.",
       "aiUse": "{monthly} AI-Nutzung",

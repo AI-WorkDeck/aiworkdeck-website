@@ -1237,7 +1237,8 @@
       "bqt_member": "Baoqingtian hesapları Baoqingtian üzerinden faturalandırılır ve Circle büro kodu bağlayamaz."
     },
     "creditExpiry": "Son kullanma tarihleri",
-    "freePortion": "bunun {amount} kadarı ücretsiz, yalnızca AI için",
+    "freeLeft": "AI'yi denemek için {total}, kalan {left}",
+    "freeFirst": "AI önce ücretsiz bakiyeyi, sonra yüklediğiniz parayı kullanır.",
     "rewardPortion": "{amount} kazançlardan veya hediyelerden",
     "nextExpiry": "{amount} {date} tarihinde sona eriyor",
     "membershipTitle": "Üyelik Seviyesi",

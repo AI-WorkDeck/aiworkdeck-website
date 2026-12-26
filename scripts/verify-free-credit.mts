@@ -64,6 +64,13 @@ const call = async (id: string, body: object) => {
   assert.doesNotMatch(zh.message, /登录|未授权|请先/, 'the app takes these words for "signed out"');
   assert.deepEqual(rows(id), before); assert.deepEqual(parts(id), { free: 2000, rest: 0 });
 }
+{ // the account page: how much was given, how much is left, and the gift goes before paid money
+  const id = await account(1000), shown = () => { const b = getBalanceBreakdown(id); return [b.freeGrantedCents, b.freeCents, b.topupCents]; };
+  const use = (cents: number) => withTransaction(d => spendCredits(d, { userId: id, amountCents: cents, ledgerKind: 'service_spend' }));
+  assert.deepEqual(shown(), [2000, 2000, 1000]);
+  use(500); assert.deepEqual(shown(), [2000, 1500, 1000]);
+  use(1600); assert.deepEqual(shown(), [2000, 0, 900], 'used up: the line goes away');
+}
 { // no free credit left: the answer as before
   const id = await account(100, 'none'), r = await call(id, { skuId: FEATURES[0], lang: 'en' });
   assert.deepEqual([r.error, r.topUpCents, r.freeCreditForAiOnly], ['insufficient_credits', undefined, undefined]);

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Locale } from '@/i18n-config';
 import { GlassPane } from '@/components/pricing/GlassPane';
 import { FoldArrow } from '@/components/pricing/FoldArrow';
-import { PaneText, SentenceSpans } from '@/components/pricing/PaneText';
+import { CountLines, PaneText, SentenceSpans } from '@/components/pricing/PaneText';
 import { UnitPrice } from '@/components/pricing/ServicePriceList';
 import { ProCheckout } from '@/components/pricing/ProCheckout';
 import { isProPurchaseEnabled } from '@/lib/pro-purchase-flag';
@@ -19,9 +19,7 @@ export function PricePanes({ lang, t, prices }: { lang: Locale; t: any; prices: 
                 <h2 id="pane-top-up">{t.openSource.title}</h2>
                 <p className="gp-price"><bdi>{shortAmount(TOP_UP_EXAMPLE_CENTS)}</bdi> <small>{p.orMore}</small></p>
                 <p className="gp-sub">{p.never}</p>
-                <ul className="gp-lines">
-                    {prices.counts.map(line => <li key={line.text}><PaneText text={line.text} values={{ count: String(line.count) }} /></li>)}
-                </ul>
+                <CountLines lang={lang} counts={prices.counts} />
                 <div className="gp-foot">
                     <Link href={`/${lang}/account?recharge=1&amount=${TOP_UP_EXAMPLE_CENTS / 100}`} className="gp-btn">{t.openSource.title}</Link>
                 </div>

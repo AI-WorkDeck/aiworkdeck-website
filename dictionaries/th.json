@@ -1237,7 +1237,8 @@
       "bqt_member": "บัญชี Baoqingtian เรียกเก็บผ่าน Baoqingtian จึงผูกรหัสสำนักงาน Circle ไม่ได้"
     },
     "creditExpiry": "วันหมดอายุ",
-    "freePortion": "ในจำนวนนี้ {amount} ฟรี สำหรับ AI เท่านั้น",
+    "freeLeft": "{total} สำหรับทดลองใช้ AI เหลือ {left}",
+    "freeFirst": "AI ใช้เครดิตฟรีก่อน แล้วจึงใช้เงินที่คุณเติม",
     "rewardPortion": "{amount} จากรายได้หรือของขวัญ",
     "nextExpiry": "{amount} หมดอายุ {date}",
     "membershipTitle": "ระดับสมาชิก",

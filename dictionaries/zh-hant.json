@@ -109,7 +109,7 @@
       "ai_alloc": "AI 使用",
       "earning": "創作分成",
       "expire": "到期作廢",
-      "gift": "兌換碼入帳",
+      "gift": "贈送入帳",
       "purchase": "購買",
       "recharge": "儲值",
       "service_spend": "平台服務消費"
@@ -211,7 +211,8 @@
     "revoke": "吊銷",
     "revokeConfirm": "吊銷後這台裝置會登出，需要重新登入。這不會更換 AI Key。手機和 Office 可能需要約一分鐘生效。如果裝置遺失，請改用重設密碼：所有裝置都會登出，AI Key 也會更換。確定吊銷？",
     "creditExpiry": "有效期",
-    "freePortion": "其中 {amount} 是送的，只能試 AI",
+    "freeLeft": "試 AI 的 {total}，還剩 {left}",
+    "freeFirst": "用 AI 時先用送的，再用你充的錢。",
     "rewardPortion": "其中 {amount} 為分成/贈送",
     "siteNotice": {
       "summaryCn": "你正在使用中國大陸站（aiworkdeck.com）。這裡的帳號和餘額與國際站（workdeck.ai）互不相通。",

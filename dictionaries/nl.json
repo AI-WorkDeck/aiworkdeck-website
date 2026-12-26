@@ -1267,7 +1267,8 @@
       "bqt_member": "Baoqingtian-accounts worden via Baoqingtian gefactureerd en kunnen geen Circle-kantoorcode koppelen."
     },
     "creditExpiry": "Vervaldata",
-    "freePortion": "waarvan {amount} gratis, alleen voor de AI",
+    "freeLeft": "{total} om de AI te proberen, nog {left} over",
+    "freeFirst": "De AI gebruikt eerst het gratis tegoed en daarna het geld dat u bijlaadt.",
     "rewardPortion": "{amount} uit inkomsten of cadeaus",
     "nextExpiry": "{amount} verloopt op {date}",
     "membershipTitle": "Lidmaatschapsniveau",
@@ -2314,7 +2315,10 @@
     "openSource": {
       "title": "Bijladen",
       "desc": "Vervalt niet. U betaalt wat u gebruikt.",
-      "perk1": "Met {amount} controleert u ongeveer {count} contracten van 10 pagina's."
+      "perk1": {
+        "one": "Met {amount} controleert u ongeveer {count} contract van 10 pagina's.",
+        "other": "Met {amount} controleert u ongeveer {count} contracten van 10 pagina's."
+      }
     },
     "pro": {
       "title": "Persoonlijk Pro",
@@ -2434,9 +2438,18 @@
     "panes": {
       "orMore": "of meer",
       "never": "Vervalt niet.",
-      "questions": "Ongeveer {count} vragen",
-      "law": "*of* {count} zoekopdrachten in wetten",
-      "contracts": "*of* {count} contracten van 10 pagina's gecontroleerd",
+      "questions": {
+        "one": "Ongeveer {count} vraag",
+        "other": "Ongeveer {count} vragen"
+      },
+      "law": {
+        "one": "*of* {count} zoekopdracht in wetten",
+        "other": "*of* {count} zoekopdrachten in wetten"
+      },
+      "contracts": {
+        "one": "*of* {count} contract van 10 pagina's gecontroleerd",
+        "other": "*of* {count} contracten van 10 pagina's gecontroleerd"
+      },
       "days": "30 dagen",
       "after": "De eerste {months} keer, daarna {standard} per 30 dagen.",
       "aiUse": "{monthly} AI-gebruik",

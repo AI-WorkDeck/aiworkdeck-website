@@ -1,6 +1,8 @@
 import { getThresholds } from './gateway/config';
 import { exactUnitPrice, findPricing } from './gateway/pricing';
 import { CONTRACT_REVIEW_CENTS, fillAmounts, QUESTIONS_PER_EXAMPLE, shortAmount, TOP_UP_EXAMPLE_CENTS, type ServiceCount, sentences } from './saas-pricing';
+import { plural } from './plural';
+import type { Locale } from '@/i18n-config';
 import { formatSiteAmount, SITE_ID, siteConfig } from './site-config';
 
 /** What the services charged by use cost today, from the price list. A service that is switched off is left out. */
@@ -27,7 +29,7 @@ const money = (value: number) => {
 
 /** `t` = dict.pricingPage */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function servicePrices(t: any): ServicePrices {
+export function servicePrices(t: any, lang: Locale): ServicePrices {
     const law = cents('pkulaw'), page = cents('ocr', 'recognize'), minute = cents('asr', 'transcribe'), company = cents('qichacha'), fullRecord = cents('qichacha', 'eci_info');
     const row = (label: string, unit: string, value: number | null, from = false) => value === null ? [] : [{ label, price: money(value), unit: from ? unit.replace('{price}', t.use.fromPrice) : unit }];
     const contractCount = (budget: number) => {
@@ -38,7 +40,7 @@ export function servicePrices(t: any): ServicePrices {
     const lawCount = lawExact >= 100 ? lawExact - lawExact % 10 : lawExact; // 「大约」：上百的数取整到十
     const contracts = (budget: number) => {
         const count = contractCount(budget);
-        return count > 0 ? fillAmounts(t.openSource.perk1, { amount: shortAmount(budget), count: String(count) }) : undefined;
+        return count > 0 ? fillAmounts(plural(lang, count, t.openSource.perk1, '{count}'), { amount: shortAmount(budget), count: String(count) }) : undefined;
     };
     return {
         title: t.use.title,

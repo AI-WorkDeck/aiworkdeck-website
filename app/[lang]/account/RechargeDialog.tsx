@@ -14,7 +14,8 @@ import { siteConfig, formatSiteAmount } from '@/lib/site-config';
 import { countsFor, shortAmount } from '@/lib/saas-pricing';
 import { ServicePriceList } from '@/components/pricing/ServicePriceList';
 import { FoldArrow } from '@/components/pricing/FoldArrow';
-import { PaneText } from '@/components/pricing/PaneText';
+import type { Locale } from '@/i18n-config';
+import { CountLines } from '@/components/pricing/PaneText';
 import type { ServicePrices } from '@/lib/service-prices';
 import { goToTermsCard } from '@/lib/terms-required';
 import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
@@ -42,6 +43,7 @@ const RETURN_CONFIRM_TRIES = 10;
 const SCAN_CONFIRM_TRIES = 60;
 
 interface RechargeDialogProps {
+    lang: Locale;
     prices: ServicePrices;
     open: boolean;
     /** 打开时填好的金额；不给就用默认档。 */
@@ -52,7 +54,7 @@ interface RechargeDialogProps {
     onPaid: () => void;
 }
 
-export function RechargeDialog({ prices, open, initialUnits, onOpenChange, dict, onPaid }: RechargeDialogProps) {
+export function RechargeDialog({ lang, prices, open, initialUnits, onOpenChange, dict, onPaid }: RechargeDialogProps) {
     const t = dict.accountPage;
     const isRedirectChannel = siteConfig.paymentChannel === 'stripe';
     const [units, setUnits] = useState<string>(DEFAULT_UNITS);
@@ -264,11 +266,7 @@ export function RechargeDialog({ prices, open, initialUnits, onOpenChange, dict,
                     <>
                         <p className="gp-price"><bdi>{shortAmount((validUnits(units) ?? 0) * 100)}</bdi></p>
                         <p className="gp-sub">{dict.pricingPage.openSource.desc}</p>
-                        {counts.length > 0 && (
-                            <ul className="gp-lines">
-                                {counts.map(line => <li key={line.text}><PaneText text={line.text} values={{ count: String(line.count) }} /></li>)}
-                            </ul>
-                        )}
+                        {counts.length > 0 && <CountLines lang={lang} counts={counts} />}
 
                         <div className="gp-amounts" role="group" aria-label={t.rechargeAmountLabel}>
                             {PRESET_UNITS.map(preset => (

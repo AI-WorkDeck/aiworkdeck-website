@@ -1237,7 +1237,8 @@
       "bqt_member": "Baoqingtian アカウントは Baoqingtian 経由で課金されるため、Circle 事務所コードを登録できません。"
     },
     "creditExpiry": "有効期限",
-    "freePortion": "うち {amount} は無料分（AI 専用）",
+    "freeLeft": "AI お試し用 {total}、残り {left}",
+    "freeFirst": "AI の利用には、まず無料分、次にチャージした分が使われます。",
     "rewardPortion": "獲得分またはギフト分から {amount}",
     "nextExpiry": "{amount} は {date} に失効します",
     "membershipTitle": "会員ランク",

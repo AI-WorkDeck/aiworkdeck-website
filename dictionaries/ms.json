@@ -1237,7 +1237,8 @@
       "bqt_member": "Akaun Baoqingtian dibilkan melalui Baoqingtian dan tidak boleh mengikat kod firma Circle."
     },
     "creditExpiry": "Tarikh luput",
-    "freePortion": "{amount} daripadanya percuma, untuk AI sahaja",
+    "freeLeft": "{total} untuk mencuba AI, baki {left}",
+    "freeFirst": "AI menggunakan kredit percuma dahulu, kemudian wang yang anda tambah.",
     "rewardPortion": "{amount} daripada pendapatan atau hadiah",
     "nextExpiry": "{amount} tamat tempoh {date}",
     "membershipTitle": "Aras Keahlian",

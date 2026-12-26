@@ -8,6 +8,7 @@
  * 商业授权询价档表（内部使用 / OEM / 人数年费）仍在 `lib/pricing.ts`，
  * 不在本页首屏渲染。
  */
+import type { PluralForms } from './plural';
 import { formatSiteAmount, siteConfig, type SiteId } from './site-config';
 
 export const PRO_INTRO_MONTHS = 3 as const;
@@ -90,7 +91,7 @@ export const SUBSCRIPTION_LIMITS: { monthlyCents: number; weeklyCents: number; c
 /** 整数金额不带小数：¥10、¥4.43。 */
 export const shortAmount = (cents: number): string => formatSiteAmount(cents).replace(/\.00$/, '');
 
-export interface ServiceCount { text: string; count: number }
+export interface ServiceCount { text: PluralForms; count: number }
 /** The lines for another amount: the example's numbers in proportion, rounded down; a line that comes to nothing is left out. */
 export const countsFor = (counts: ServiceCount[], amountCents: number): ServiceCount[] =>
     counts.map(line => ({ ...line, count: Math.floor(line.count * amountCents / TOP_UP_EXAMPLE_CENTS) })).filter(line => line.count > 0);

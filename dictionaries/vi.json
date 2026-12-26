@@ -1237,7 +1237,8 @@
       "bqt_member": "Tài khoản Baoqingtian được tính phí qua Baoqingtian nên không thể liên kết mã công ty Circle."
     },
     "creditExpiry": "Ngày hết hạn",
-    "freePortion": "trong đó {amount} được tặng, chỉ dùng cho AI",
+    "freeLeft": "{total} để dùng thử AI, còn {left}",
+    "freeFirst": "AI dùng tiền tặng trước, rồi mới dùng tiền bạn nạp.",
     "rewardPortion": "{amount} từ thu nhập hoặc quà tặng",
     "nextExpiry": "{amount} hết hạn vào {date}",
     "membershipTitle": "Cấp thành viên",

@@ -32,7 +32,7 @@ export function PricingPageView({
     // Personal Pro is sold on both sites (CNY via WeChat Pay, USD via Stripe Checkout) at the site's prices.
     // The FAQ entry on seats stays mainland-only.
     const isIntl = SITE_ID === 'intl';
-    const prices = servicePrices(t);
+    const prices = servicePrices(t, lang);
     const grant = signupGrantDisplay(lang);
     // 两句话各占一段：窄屏各起一行，宽屏接着排
     const titleParts: string[] = t.heroTitle.match(/[^.。।]+[.。।]?/g) ?? [t.heroTitle];

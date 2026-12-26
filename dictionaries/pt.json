@@ -1277,7 +1277,8 @@
       "bqt_member": "Contas Baoqingtian são cobradas via Baoqingtian e não podem vincular um código de escritório Circle."
     },
     "creditExpiry": "Datas de validade",
-    "freePortion": "dos quais {amount} grátis, só para a AI",
+    "freeLeft": "{total} para experimentar a AI, restam {left}",
+    "freeFirst": "A AI usa primeiro o saldo grátis e depois o dinheiro que você recarregar.",
     "rewardPortion": "{amount} de ganhos ou presentes",
     "nextExpiry": "{amount} expira em {date}",
     "membershipTitle": "Nível de associação",
@@ -2325,7 +2326,10 @@
     "openSource": {
       "title": "Recarregar",
       "desc": "Não expira. Você paga o que usa.",
-      "perk1": "{amount} dão para revisar cerca de {count} contratos de 10 páginas."
+      "perk1": {
+        "one": "{amount} dão para revisar cerca de {count} contrato de 10 páginas.",
+        "other": "{amount} dão para revisar cerca de {count} contratos de 10 páginas."
+      }
     },
     "pro": {
       "title": "Pessoal Pro",
@@ -2445,9 +2449,18 @@
     "panes": {
       "orMore": "ou mais",
       "never": "Não expira.",
-      "questions": "Cerca de {count} perguntas",
-      "law": "*ou* {count} pesquisas de leis",
-      "contracts": "*ou* {count} contratos de 10 páginas revisados",
+      "questions": {
+        "one": "Cerca de {count} pergunta",
+        "other": "Cerca de {count} perguntas"
+      },
+      "law": {
+        "one": "*ou* {count} pesquisa de leis",
+        "other": "*ou* {count} pesquisas de leis"
+      },
+      "contracts": {
+        "one": "*ou* {count} contrato de 10 páginas revisado",
+        "other": "*ou* {count} contratos de 10 páginas revisados"
+      },
       "days": "30 dias",
       "after": "Nas primeiras {months} vezes, depois {standard} a cada 30 dias.",
       "aiUse": "{monthly} de uso de AI",

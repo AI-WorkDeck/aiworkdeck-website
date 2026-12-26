@@ -1277,7 +1277,8 @@
       "bqt_member": "Les comptes Baoqingtian sont facturés via Baoqingtian et ne peuvent pas lier un code de cabinet Circle."
     },
     "creditExpiry": "Dates d'expiration",
-    "freePortion": "dont {amount} offerts, pour l'AI uniquement",
+    "freeLeft": "{total} pour essayer l'AI, il reste {left}",
+    "freeFirst": "L'AI utilise d'abord le crédit offert, puis l'argent que vous avez rechargé.",
     "rewardPortion": "{amount} provenant de gains ou de cadeaux",
     "nextExpiry": "{amount} expire le {date}",
     "membershipTitle": "Niveau d'adhésion",
@@ -2325,7 +2326,10 @@
     "openSource": {
       "title": "Recharger",
       "desc": "N'expire pas. Vous payez ce que vous utilisez.",
-      "perk1": "{amount} permettent de relire environ {count} contrats de 10 pages."
+      "perk1": {
+        "one": "{amount} permettent de relire environ {count} contrat de 10 pages.",
+        "other": "{amount} permettent de relire environ {count} contrats de 10 pages."
+      }
     },
     "pro": {
       "title": "Personnel Pro",
@@ -2445,9 +2449,18 @@
     "panes": {
       "orMore": "ou plus",
       "never": "N'expire pas.",
-      "questions": "Environ {count} questions",
-      "law": "*ou* {count} recherches de lois",
-      "contracts": "*ou* {count} contrats de 10 pages relus",
+      "questions": {
+        "one": "Environ {count} question",
+        "other": "Environ {count} questions"
+      },
+      "law": {
+        "one": "*ou* {count} recherche de lois",
+        "other": "*ou* {count} recherches de lois"
+      },
+      "contracts": {
+        "one": "*ou* {count} contrat de 10 pages relu",
+        "other": "*ou* {count} contrats de 10 pages relus"
+      },
       "days": "30 jours",
       "after": "Les {months} premières fois, puis {standard} par 30 jours.",
       "aiUse": "{monthly} d'utilisation de l'AI",

@@ -146,9 +146,9 @@ export default async function AccountPage({
     const mustBindPhone = gateForUser(user) === 'must_bind';
     const postpaid = cloudState(user.id);
     const usedBytes = cloudUsedBytes(user.id);
-    // 云端这张卡只给用着云空间或欠着费的账户看；欠费和已冻结的有清理期限，排在最前
+    // 云端这张卡给用着云空间或欠着费的账户看；后付费一开放（AWD_POSTPAID_ENABLED）人人都看得到；欠费和已冻结的有清理期限，排在最前
     const cloudUrgent = postpaid.cloudAccess.frozen || postpaid.billing.debtCents > 0;
-    const cloudInUse = !cloudUrgent && (postpaid.billing.accepted || !!usedBytes);
+    const cloudInUse = !cloudUrgent && (postpaid.billing.accepted || postpaid.billing.acceptEnabled || !!usedBytes);
     const showLevels = hasLevels(user.createdAt);
     const showPurchases = listUserPurchases(user.id).length > 0 || earningsSummary(user.id).totalCents > 0;
     const introOffer = getProIntroQuote(getDb(), user.id);
@@ -210,7 +210,7 @@ export default async function AccountPage({
 
                 {/* 先是余额与充值，再是 Pro，然后才是设备和团队 */}
                 <div id="wallet" className={`scroll-mt-28 ${cloudUrgent ? 'mt-8' : ''}`}>
-                    <WalletSection lang={lang} dict={dict} prices={servicePrices(dict.pricingPage)} />
+                    <WalletSection lang={lang} dict={dict} prices={servicePrices(dict.pricingPage, lang)} />
                 </div>
 
                 <SubscriptionSection

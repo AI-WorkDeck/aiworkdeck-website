@@ -1159,7 +1159,7 @@
       "purchase": "购买",
       "earning": "创作分成",
       "adjust": "调整",
-      "gift": "兑换码入账",
+      "gift": "赠送入账",
       "expire": "到期作废",
       "service_spend": "平台服务消费"
     },
@@ -1239,7 +1239,8 @@
       "bqt_member": "包晴天账户的计费走包晴天会员，不能绑定联盟律所邀请码。"
     },
     "creditExpiry": "有效期",
-    "freePortion": "其中 {amount} 是送的，只能试 AI",
+    "freeLeft": "试 AI 的 {total}，还剩 {left}",
+    "freeFirst": "用 AI 时先用送的，再用你充的钱。",
     "rewardPortion": "其中 {amount} 为分成/赠送",
     "nextExpiry": "{amount} 于 {date} 到期",
     "membershipTitle": "会员等级",

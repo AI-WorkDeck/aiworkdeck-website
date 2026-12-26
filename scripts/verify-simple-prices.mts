@@ -56,4 +56,18 @@ for (const a of [old, fresh]) for (const feature of ['clipboard.unlimited', 'sta
   topUp(old, 10_000); topUp(fresh, 10_000);
   assert.ok(bonus(old) > 0, 'an account from before keeps its bonus'); assert.equal(bonus(fresh), 0);
 }
+{ // "about 2 questions": the form each language needs for the number, on the pricing page and for every amount in the window
+  const { plural } = await import('../lib/plural'); const { LOCALE_META } = await import('../i18n-config');
+  const { fileURLToPath } = await import('node:url');
+  for (const lang of Object.keys(LOCALE_META) as (keyof typeof LOCALE_META)[]) {
+    const p = JSON.parse(fs.readFileSync(fileURLToPath(new URL(`../dictionaries/${lang}.json`, import.meta.url)), 'utf8')).pricingPage;
+    for (const forms of [p.panes.questions, p.panes.law, p.panes.contracts, p.openSource.perk1]) for (const count of [1, 2, 3, 5, 11, 21, 22, 100, 160, 1600]) {
+      const text = plural(lang, count, forms);
+      assert.ok(!text.includes('{count}') && (text.includes(String(count)) || (lang === 'ar' && count < 3)), `${lang} ${count}: ${text}`);
+    }
+  }
+  const say = (lang: 'ru' | 'en', n: number) => plural(lang, n, JSON.parse(fs.readFileSync(fileURLToPath(new URL(`../dictionaries/${lang}.json`, import.meta.url)), 'utf8')).pricingPage.panes.questions);
+  assert.deepEqual([1, 2, 5, 21, 22].map(n => say('ru', n)), ['Примерно 1 вопрос', 'Примерно 2 вопроса', 'Примерно 5 вопросов', 'Примерно 21 вопрос', 'Примерно 22 вопроса']);
+  assert.deepEqual([1, 2].map(n => say('en', n)), ['About 1 question', 'About 2 questions']);
+}
 console.log(`PASS top-up and Pro are the only things to buy (${siteConfig.currency})`);

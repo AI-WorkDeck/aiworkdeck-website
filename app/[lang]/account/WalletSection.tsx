@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Wallet } from 'lucide-react';
 import { RechargeDialog } from './RechargeDialog';
 import { formatSiteAmount, siteConfig } from '@/lib/site-config';
+import { fillAmounts, shortAmount } from '@/lib/saas-pricing';
 import type { ServicePrices } from '@/lib/service-prices';
 import type { SubscriptionSnapshot } from '@/lib/subscription';
 
@@ -31,6 +32,7 @@ interface WalletData {
         topupCents: number;
         rewardCents: number;
         freeCents: number;
+        freeGrantedCents: number;
         nextExpiry: { at: string; amountCents: number } | null;
     };
     /** W21-post: sub-cent AI charges carried until they reach a cent (intl, per-request settlement on) */
@@ -206,14 +208,17 @@ export function WalletSection({ lang, dict, prices }: { lang: Locale; dict: any;
                     <h2 className="text-xl font-semibold text-neutral-dark-bg">{t.walletTitle}</h2>
                 </div>
                 <div className="flex min-w-0 flex-wrap items-center gap-4">
-                    <div className="min-w-0 flex-1 text-left md:text-right">
+                    <div className="min-w-0 grow basis-44 text-left md:text-right">
                         <p className="text-xs text-neutral-gray-medium">{t.balanceLabel}</p>
                         <p className="break-words [overflow-wrap:anywhere] text-2xl font-bold text-king-forest">
                             {data ? formatYuan(data.balanceCents) : '—'}
                         </p>
-                        {/* 余额旁边最多两个数：总数，和其中只能试 AI 的部分 */}
+                        {/* 新用户先看到送的那笔：送了多少、还剩多少、先用哪笔；用完整块消失 */}
                         {!!data?.breakdown?.freeCents && (
-                            <p className="mt-1 text-xs text-neutral-gray-dark">{t.freePortion.replace('{amount}', formatYuan(data.breakdown.freeCents))}</p>
+                            <>
+                                <p className="mt-1 text-sm font-medium text-king-forest">{fillAmounts(t.freeLeft, { total: shortAmount(data.breakdown.freeGrantedCents), left: shortAmount(data.breakdown.freeCents) })}</p>
+                                <p className="mt-0.5 text-xs text-neutral-gray-dark">{t.freeFirst}</p>
+                            </>
                         )}
                         {data?.breakdown?.nextExpiry && (
                             <details className="mt-1 text-[11px] leading-relaxed text-neutral-gray-medium">
@@ -418,7 +423,7 @@ export function WalletSection({ lang, dict, prices }: { lang: Locale; dict: any;
                 </>
             )}
 
-            <RechargeDialog prices={prices}
+            <RechargeDialog lang={lang} prices={prices}
                 open={rechargeOpen}
                 initialUnits={rechargeUnits}
                 onOpenChange={setRechargeOpen}

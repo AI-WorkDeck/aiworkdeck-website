@@ -1267,7 +1267,8 @@
       "bqt_member": "Baoqingtian accounts are billed through Baoqingtian and cannot bind a Circle firm code."
     },
     "creditExpiry": "Expiry dates",
-    "freePortion": "{amount} of it is free, only for the AI",
+    "freeLeft": "{total} to try the AI, {left} left",
+    "freeFirst": "The AI uses the free credit first, then the money you top up.",
     "rewardPortion": "{amount} from earnings or gifts",
     "nextExpiry": "{amount} expires {date}",
     "membershipTitle": "Membership Tier",
@@ -2314,7 +2315,10 @@
     "openSource": {
       "title": "Top up",
       "desc": "Never expires. You pay for what you use.",
-      "perk1": "{amount} reviews about {count} ten-page contracts."
+      "perk1": {
+        "one": "{amount} reviews about {count} ten-page contract.",
+        "other": "{amount} reviews about {count} ten-page contracts."
+      }
     },
     "pro": {
       "title": "Personal Pro",
@@ -2434,9 +2438,18 @@
     "panes": {
       "orMore": "or more",
       "never": "Never expires.",
-      "questions": "About {count} questions",
-      "law": "*or* {count} law look-ups",
-      "contracts": "*or* {count} ten-page contracts reviewed",
+      "questions": {
+        "one": "About {count} question",
+        "other": "About {count} questions"
+      },
+      "law": {
+        "one": "*or* {count} law look-up",
+        "other": "*or* {count} law look-ups"
+      },
+      "contracts": {
+        "one": "*or* {count} ten-page contract reviewed",
+        "other": "*or* {count} ten-page contracts reviewed"
+      },
       "days": "30 days",
       "after": "First {months} times, then {standard} per 30 days.",
       "aiUse": "{monthly} of AI use",

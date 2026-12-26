@@ -165,6 +165,8 @@ export interface BalanceBreakdown {
     rewardCents: number;
     /** rewardCents 里只能用于按量计费服务的新用户免费额度 */
     freeCents: number;
+    /** 那笔免费额度当初送了多少（没到期的） */
+    freeGrantedCents: number;
     /** 最近一笔将到期的奖励批次，没有则为 null */
     nextExpiry: { at: string; amountCents: number } | null;
 }
@@ -188,8 +190,8 @@ export function getBalanceBreakdown(
     const rewardCents = rows.find(r => r.pool === 'reward')?.total ?? 0;
 
     const free = db
-        .prepare('SELECT COALESCE(SUM(remainingCents), 0) AS total FROM credit_lots WHERE userId = ? AND sourceKind = ? AND remainingCents > 0 AND (expiresAt IS NULL OR expiresAt > ?)')
-        .get(userId, FREE_CREDIT_SOURCE_KIND, nowIso) as { total: number };
+        .prepare('SELECT COALESCE(SUM(remainingCents), 0) AS total, COALESCE(SUM(originalCents), 0) AS granted FROM credit_lots WHERE userId = ? AND sourceKind = ? AND (expiresAt IS NULL OR expiresAt > ?)')
+        .get(userId, FREE_CREDIT_SOURCE_KIND, nowIso) as { total: number; granted: number };
 
     const next = db
         .prepare(
@@ -207,6 +209,7 @@ export function getBalanceBreakdown(
         topupCents,
         rewardCents,
         freeCents: free.total,
+        freeGrantedCents: free.granted,
         nextExpiry: next ?? null,
     };
 }

@@ -136,7 +136,7 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: Loca
                 body: (
                     <>
                         <p>{pricing.faq.vendors.a}</p>
-                        <ServicePriceList prices={servicePrices(pricing)} compact />
+                        <ServicePriceList prices={servicePrices(pricing, lang)} compact />
                         <ul className="divide-y divide-neutral-gray-light border-y border-neutral-gray-light">
                             {vendors.map(v => (
                                 <li key={v.key} className="flex flex-wrap items-center justify-between gap-x-4">
