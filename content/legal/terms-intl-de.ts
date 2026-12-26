@@ -261,7 +261,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "callout",
-          "text": "**Ausgaben werden zuerst von den gewährten Credits abgezogen, und innerhalb jeder Klasse zuerst von den frühest ablaufenden.** Diese Reihenfolge ist zu Ihrem Vorteil: Der saldo, der ablaufen würde, wird zuerst verbraucht. Ihre Kontoseite zeigt beide Guthaben und das nächste Ablaufdatum. Beim Kauf von Skills, Plugins oder Funktionsfreischaltungen werden die bei der Registrierung geschenkten Credits nicht verwendet."
+          "text": "**Ausgaben werden zuerst von den gewährten Credits abgezogen, und innerhalb jeder Klasse zuerst von den frühest ablaufenden.** Diese Reihenfolge ist zu Ihrem Vorteil: Der saldo, der ablaufen würde, wird zuerst verbraucht. Ihre Kontoseite zeigt beide Guthaben und das nächste Ablaufdatum. Beim Kauf von Skills, Plugins oder Funktionsfreischaltungen werden die bei der Registrierung geschenkten Credits nicht verwendet, ausgenommen vor dem {__T_FREE_CREDIT_RULE_DATE__} gewährte Credits."
         },
         {
           "type": "p",

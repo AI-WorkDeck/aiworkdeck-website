@@ -105,6 +105,13 @@ const call = async (id: string, body: object) => {
   assert.equal(Number(settled.chargeExact), 1.2, 'cost x 1.2, exact'); assert.equal(settled.chargedCents, 1);
   assert.deepEqual(parts(id), { free: 0, rest: 500 }, 'the free part first, charged once');
 }
+{ // a top-up pays open debt first, so the amount named contains it
+  const id = await account(), spend = withTransaction(d => spendCredits(d, { userId: id, amountCents: 1, ledgerKind: 'service_spend' }));
+  getDb().prepare('INSERT INTO postpaid_debt(ledgerId,userId,originalCents,outstandingCents,reserved) VALUES(?,?,730,730,0)').run(spend.id, id);
+  const r = purchaseWithCredits(id, FEATURES[0]) as { topUpCents: number };
+  assert.equal(r.topUpCents, Math.ceil((price + 730) / 100) * 100);
+  topUp(id, r.topUpCents); assert.ok('ok' in purchaseWithCredits(id, FEATURES[0]));
+}
 { // expired free credit is neither shown nor named
   const id = await account(); getDb().prepare("UPDATE credit_lots SET expiresAt='2020-01-01T00:00:00.000Z' WHERE userId=?").run(id);
   assert.deepEqual(purchaseWithCredits(id, FEATURES[0]), { error: 'insufficient_credits' });
@@ -121,6 +128,8 @@ const call = async (id: string, body: object) => {
     const doc = Object.values(await import(`../content/legal/terms-${site}${lang}.ts`)).find(d => Array.isArray((d as { sections?: unknown }).sections)) as { sections: { blocks: { type: string; text?: string }[] }[] };
     const said = doc.sections.flatMap(x => x.blocks).filter(b => b.type === 'p' && b.text?.includes(FREE_CREDIT_RULE_DATE));
     assert.equal(said.length, 1, `terms-${site}${lang}`); assert.doesNotMatch(said[0].text!, /__T_|\$\{/);
+    const order = doc.sections.flatMap(x => x.blocks).filter(b => b.type === 'callout' && b.text?.includes(FREE_CREDIT_RULE_DATE));
+    assert.equal(order.length, 1, `terms-${site}${lang}: older free credit is excepted`);
   }
 }
 { // two purchases at the same moment, in two processes, with paid credit for one

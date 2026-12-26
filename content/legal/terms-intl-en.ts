@@ -213,7 +213,7 @@ export const termsIntlEn: LegalDocument = {
                 },
                 {
                     type: 'callout',
-                    text: '**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date. Buying Skills, plugins or feature unlocks does not draw on the Credits given at sign-up.',
+                    text: `**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date. Buying Skills, plugins or feature unlocks does not draw on the Credits given at sign-up, except Credits given before ${FREE_CREDIT_RULE_DATE}.`,
                 },
                 {
                     type: 'p',

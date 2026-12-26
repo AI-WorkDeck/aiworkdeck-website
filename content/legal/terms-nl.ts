@@ -226,7 +226,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "callout",
-          "text": "**Bij besteding worden eerst toegekende Credits gebruikt, en binnen elke klasse gaan degene die het eerst verlopen eerst.** Deze volgorde werkt in uw voordeel: het saldo dat zou verlopen, wordt eerst verbruikt. Uw accountpagina toont beide saldi en de eerstvolgende vervaldatum. Bij de aankoop van Skills, plug-ins of functie-ontgrendelingen worden de bij registratie gegeven Credits niet gebruikt."
+          "text": "**Bij besteding worden eerst toegekende Credits gebruikt, en binnen elke klasse gaan degene die het eerst verlopen eerst.** Deze volgorde werkt in uw voordeel: het saldo dat zou verlopen, wordt eerst verbruikt. Uw accountpagina toont beide saldi en de eerstvolgende vervaldatum. Bij de aankoop van Skills, plug-ins of functie-ontgrendelingen worden de bij registratie gegeven Credits niet gebruikt, behalve Credits die vóór {__T_FREE_CREDIT_RULE_DATE__} zijn gegeven."
         },
         {
           "type": "p",
