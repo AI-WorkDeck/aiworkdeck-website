@@ -46,8 +46,8 @@ export const PRO_PRODUCTS: readonly ProProduct[] = [
   {
     skuId: 'pro_monthly_intro',
     plan: 'monthly',
-    name: 'AI WorkDeck 个人 Pro（首 3 个月特惠）',
-    nameEn: 'AI WorkDeck Pro (first 3 months intro)',
+    name: 'AI WorkDeck 个人 Pro（30 天，前 3 次的价格）',
+    nameEn: 'AI WorkDeck Pro (30 days, price for the first 3 times)',
     priceCents: SAAS_PRICE_FEN.proIntroMonthly,
     priceCentsUsd: SAAS_PRICE_CENTS_USD.proIntroMonthly,
     days: 30,
@@ -55,8 +55,8 @@ export const PRO_PRODUCTS: readonly ProProduct[] = [
   {
     skuId: 'pro_monthly',
     plan: 'monthly',
-    name: 'AI WorkDeck 个人 Pro（月付）',
-    nameEn: 'AI WorkDeck Pro (monthly)',
+    name: 'AI WorkDeck 个人 Pro（30 天）',
+    nameEn: 'AI WorkDeck Pro (30 days)',
     priceCents: SAAS_PRICE_FEN.proMonthly,
     priceCentsUsd: SAAS_PRICE_CENTS_USD.proMonthly,
     days: 30,

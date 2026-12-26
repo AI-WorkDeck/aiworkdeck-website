@@ -25,7 +25,7 @@ export const QUESTIONS_PER_EXAMPLE: Record<SiteId, number> = { cn: 30, intl: 250
 export const CONTRACT_REVIEW_CENTS: Record<SiteId, number | null> = { cn: 443, intl: null };
 
 export const SAAS_PRICING = {
-    /** 个人 Pro 首 3 个月特惠展示价 */
+    /** 个人 Pro 前 3 次的展示价 */
     proIntroMonthly: '¥9.9',
     /** 个人 Pro 首 3 个月周期数 */
     proIntroMonths: PRO_INTRO_MONTHS,
@@ -54,7 +54,7 @@ export const SAAS_PRICE_FEN = {
 
 /**
  * 国际站（USD / Stripe Checkout）个人 Pro 展示价与实扣价（单位：美分）。
- * 首 3 个月特惠规则与国内站相同（PRO_INTRO_MONTHS）；年付在两站都不售卖，故这里不定美元年付价。
+ * 前 3 次的规则与国内站相同（PRO_INTRO_MONTHS）；年付在两站都不售卖，故这里不定美元年付价。
  * scripts/verify-pro-subscription.mts 在国际站断言展示价与实扣价对得上。
  */
 export const SAAS_PRICING_USD = {
