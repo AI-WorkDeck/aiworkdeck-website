@@ -11,8 +11,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, CheckCircle, XCircle, Info } from 'lucide-react';
 import { siteConfig, formatSiteAmount } from '@/lib/site-config';
-import { proText, shortAmount } from '@/lib/saas-pricing';
+import { countsFor, shortAmount } from '@/lib/saas-pricing';
 import { ServicePriceList } from '@/components/pricing/ServicePriceList';
+import { FoldArrow } from '@/components/pricing/FoldArrow';
+import { PaneText } from '@/components/pricing/PaneText';
 import type { ServicePrices } from '@/lib/service-prices';
 import { goToTermsCard } from '@/lib/terms-required';
 import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
@@ -238,6 +240,8 @@ export function RechargeDialog({ prices, open, initialUnits, onOpenChange, dict,
         }
     };
 
+    const counts = countsFor(prices.counts, (validUnits(units) ?? 0) * 100);
+
     const handleClose = () => {
         reset();
         onOpenChange(false);
@@ -260,6 +264,11 @@ export function RechargeDialog({ prices, open, initialUnits, onOpenChange, dict,
                     <>
                         <p className="gp-price"><bdi>{shortAmount((validUnits(units) ?? 0) * 100)}</bdi></p>
                         <p className="gp-sub">{dict.pricingPage.openSource.desc}</p>
+                        {counts.length > 0 && (
+                            <ul className="gp-lines">
+                                {counts.map(line => <li key={line.text}><PaneText text={line.text} values={{ count: String(line.count) }} /></li>)}
+                            </ul>
+                        )}
 
                         <div className="gp-amounts" role="group" aria-label={t.rechargeAmountLabel}>
                             {PRESET_UNITS.map(preset => (
@@ -276,18 +285,21 @@ export function RechargeDialog({ prices, open, initialUnits, onOpenChange, dict,
 
                         <div className="mt-4 space-y-2">
                             <Label htmlFor="recharge-amount" className="text-neutral-gray-dark">
-                                {t.customAmount.replace('{currency}', siteConfig.currency)}
+                                {t.customAmount}
                             </Label>
-                            <Input
-                                id="recharge-amount"
-                                type="number"
-                                min="1"
-                                max={MAX_UNITS}
-                                step="1"
-                                value={units}
-                                onChange={e => setUnits(e.target.value)}
-                                placeholder={t.customPlaceholder.replace('{max}', String(MAX_UNITS))}
-                            />
+                            <div dir="ltr" className="flex items-center gap-2">
+                                <span className="font-semibold">{siteConfig.currencySymbol}</span>
+                                <Input
+                                    id="recharge-amount"
+                                    type="number"
+                                    min="1"
+                                    max={MAX_UNITS}
+                                    step="1"
+                                    value={units}
+                                    onChange={e => setUnits(e.target.value)}
+                                    placeholder={t.customPlaceholder.replace('{max}', String(MAX_UNITS))}
+                                />
+                            </div>
                             {errorMsg && <p role="alert" className="text-sm text-red-700">{errorMsg}</p>}
                         </div>
 
@@ -296,29 +308,23 @@ export function RechargeDialog({ prices, open, initialUnits, onOpenChange, dict,
                         </button>
                         <p className="gp-note">{isRedirectChannel ? t.rechargeHintRedirect : t.rechargeHint}</p>
 
-                        <div className="mt-4 text-sm text-neutral-gray-dark">
-                            {prices.examples.map(line => <p key={line}>{line}</p>)}
-                            <details className="mt-1">
-                                <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-king-forest">{prices.title}</summary>
-                                <ServicePriceList prices={prices} compact />
-                            </details>
-                        </div>
+                        <details className="gp-fold">
+                            <summary>{prices.title}<FoldArrow /></summary>
+                            <ServicePriceList prices={prices} compact />
+                        </details>
 
-                        {!isRedirectChannel && t.rechargeProTip && (
-                            <div className="gp-small">
-                                <p>{proText(t.rechargeProTip.replace('{aiUse}', dict.pricingPage.pro.perk1))}</p>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        handleClose();
-                                        document.getElementById('subscription')?.scrollIntoView({ behavior: 'smooth' });
-                                        window.dispatchEvent(new CustomEvent('awd:open-pro-checkout'));
-                                    }}
-                                    className="min-h-11 font-semibold text-king-forest underline underline-offset-4 hover:text-king-forest/80"
-                                >
-                                    {t.rechargeProTipCta}
-                                </button>
-                            </div>
+                        {!isRedirectChannel && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    handleClose();
+                                    document.getElementById('subscription')?.scrollIntoView({ behavior: 'smooth' });
+                                    window.dispatchEvent(new CustomEvent('awd:open-pro-checkout'));
+                                }}
+                                className="min-h-11 text-sm font-semibold text-king-forest underline underline-offset-4 hover:text-king-forest/80"
+                            >
+                                {t.rechargeProTipCta}
+                            </button>
                         )}
                     </>
                 )}

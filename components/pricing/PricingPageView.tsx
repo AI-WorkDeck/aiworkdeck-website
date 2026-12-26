@@ -7,6 +7,7 @@ import { SITE_ID, siteConfig } from '@/lib/site-config';
 import { ArrowUpRight } from 'lucide-react';
 import { Locale } from '@/i18n-config';
 import { PriceFold, PricePanes } from '@/components/pricing/PricePanes';
+import { SentenceSpans } from '@/components/pricing/PaneText';
 import { servicePrices } from '@/lib/service-prices';
 import { TeamCard } from '@/components/pricing/TeamCard';
 import { CommercialBrief } from '@/components/pricing/CommercialBrief';
@@ -52,12 +53,12 @@ export function PricingPageView({
             <div className="gp-wrap">
                 <header>
                     <h1 className="gp-title gp-rise">{titleParts.map(part => <Fragment key={part}>{part.startsWith(' ') && ' '}<span>{part.trim()}</span></Fragment>)}</h1>
-                    {grant && grantLabels && <p className="gp-gift gp-rise">{signupGrantLine(grant, grantLabels)}</p>}
+                    {grant && grantLabels && <p className="gp-gift gp-rise"><SentenceSpans text={signupGrantLine(grant, grantLabels)} /></p>}
                 </header>
                 <PricePanes lang={lang} t={t} prices={prices} />
                 <PriceFold prices={prices} />
 
-                <div className="mt-14 space-y-6">
+                <div className="mt-24 space-y-6">
                     <TeamCard lang={lang} p={t.team} />
                     <CommercialBrief p={t.commercialBrief} />
                     <Link href={`/${lang}/deployment`} className="group flex min-h-14 items-center justify-between gap-4 rounded-2xl border border-king-forest/25 bg-king-mint-lightest/65 px-6 py-4.5 text-sm font-semibold text-king-forest transition-all duration-200 hover:-translate-y-0.5 hover:border-king-forest hover:bg-king-mint-lightest hover:shadow-[0_12px_28px_-14px_rgba(32,63,56,0.2)]">

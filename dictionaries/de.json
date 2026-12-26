@@ -1141,7 +1141,8 @@
     "bqtScanHint": "Nur für verifizierte Baoqingtian-Anwälte. Monatliche Qingtian Coins werden bei der Anmeldung automatisch gutgeschrieben.",
     "bqtScanExpired": "QR-Code abgelaufen",
     "bqtScanRefresh": "QR-Code aktualisieren",
-    "bqtScanBackPassword": "Zurück zur Anmeldung mit Passwort / Code"
+    "bqtScanBackPassword": "Zurück zur Anmeldung mit Passwort / Code",
+    "topUpNext": "Melden Sie sich an, um {amount} aufzuladen"
   },
   "accountPage": {
     "postpaid": {
@@ -1162,7 +1163,10 @@
       "error": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
       "terms": "Kosten werden mit zulässigen Geschenkguthaben, dann Wallet und anschließend Kredit in Höhe der aktuellen Geschenke bezahlt. Abovorteile einschließlich 3 GiB bei Pro bleiben. Uploads sind kostenlos; Speicher wird über 30 Tage, Downloads und Wiederholungen nach gesendeten Bytes berechnet. Bei Überschreitung stoppen neue kostenpflichtige Vorgänge. Nach 72 Stunden folgt eine Erinnerung, nach 120 Stunden ohne vollständige Zahlung werden persönliche Cloud-Daten einschließlich rein cloudbasierter Dateien endgültig gelöscht. Lokale Dateien bleiben unverändert. Teilzahlungen verlängern die Frist nicht; Aufladungen tilgen zuerst Schulden. Pro Fall ist je Objekt ein erfolgreicher Export kostenlos, fehlgeschlagener Verkehr höchstens das Dreifache der Größe. Zahlung stellt gelöschte Daten nicht wieder her; Backups müssen ausdrücklich neu aktiviert werden.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Belegter Speicher",
+      "price": "Preis",
+      "rules": "Regeln"
     },
     "devicesTitle": "Verbundene Geräte",
     "devicesGuide": "Geräte erscheinen hier, nachdem Sie sich in der Desktop-App oder im Office-Add-in angemeldet haben. Durch Widerrufen wird das Gerät getrennt; es muss sich erneut anmelden. Anmeldungen in der Mobil-App werden ebenfalls als Office-Add-in angezeigt.",
@@ -1191,9 +1195,9 @@
     "nextPage": "Weiter",
     "rechargeTitle": "Guthaben aufladen",
     "paymentResultTitle": "Zahlungsergebnis",
-    "rechargeHint": "Wählen Sie einen Betrag und zahlen Sie per WeChat-QR-Code; Ihr Guthaben wird nach Bestätigung aktualisiert",
-    "rechargeHintRedirect": "Wählen Sie einen Betrag und zahlen Sie auf der Stripe-Kasse; Ihr Guthaben wird sofort nach Ihrer Rückkehr aktualisiert",
-    "customAmount": "Benutzerdefinierter Betrag ({currency})",
+    "rechargeHint": "Wählen Sie einen Betrag und zahlen Sie per WeChat-QR-Code; Ihr Guthaben wird nach Bestätigung aktualisiert.",
+    "rechargeHintRedirect": "Wählen Sie einen Betrag und zahlen Sie auf der Stripe-Kasse; Ihr Guthaben wird sofort nach Ihrer Rückkehr aktualisiert.",
+    "customAmount": "Anderer Betrag",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Zahlungs-QR-Code generieren",
     "rechargeCreateRedirect": "Weiter zur Zahlung",
@@ -1228,7 +1232,6 @@
     "aiKeyLabel": "Bereitgestellter Schlüssel",
     "aiKeyDesktopHint": "Die Desktop-App ruft diesen Schlüssel nach dem Verbinden automatisch ab; Sie können ihn auch für die manuelle Konfiguration kopieren.",
     "purchasesTitle": "Meine Käufe",
-    "purchasesEmpty": "Noch keine Käufe",
     "colItem": "Artikel",
     "colPrice": "Preis",
     "colPurchasedAt": "Gekauft am",
@@ -1544,7 +1547,6 @@
       "priorityHint": "DeepSeek-Nutzung wird zuerst mit Ihren Baoqingtian-Punkten bezahlt; reichen die Punkte nicht, wird automatisch Ihr Kontoguthaben verwendet. Andere Modelle und Dienste nutzen Ihr Kontoguthaben.",
       "fetchedAt": "Aktualisiert {time}"
     },
-    "rechargeProTip": "Personal Pro: {aiUse}. {intro} für 30 Tage (die ersten {months} Male), danach {standard} je 30 Tage.",
     "rechargeProTipCta": "Personal Pro ansehen",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -2312,8 +2314,7 @@
     "openSource": {
       "title": "Aufladen",
       "desc": "Verfällt nicht. Sie zahlen, was Sie nutzen.",
-      "perk1": "{amount} reichen für etwa {count} Verträge mit rund 10 Seiten",
-      "perk2": "{amount} reichen für etwa {count} Gesetzes- oder Fallrecherchen"
+      "perk1": "{amount} reichen für etwa {count} Verträge mit 10 Seiten."
     },
     "pro": {
       "title": "Personal Pro",

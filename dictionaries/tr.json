@@ -1111,7 +1111,8 @@
     "bqtScanHint": "Yalnızca doğrulanmış Baoqingtian avukatları içindir. Aylık Qingtian Coins, oturum açıldığında otomatik olarak verilir.",
     "bqtScanExpired": "QR kodunun süresi doldu",
     "bqtScanRefresh": "QR Kodunu Yenile",
-    "bqtScanBackPassword": "Parola / kod ile oturum açmaya geri dön"
+    "bqtScanBackPassword": "Parola / kod ile oturum açmaya geri dön",
+    "topUpNext": "{amount} yüklemeye devam etmek için giriş yapın"
   },
   "accountPage": {
     "postpaid": {
@@ -1132,7 +1133,10 @@
       "error": "Kaydedilemedi. Yeniden deneyin.",
       "terms": "Önce uygun hediyeler, sonra cüzdan, ardından dönem hediyeleri kadar kredi kullanılır. Pro için 3 GiB dahil abonelik hakları korunur. Yükleme ücretsizdir; depolama 30 gün üzerinden, indirme ve yeniden denemeler gönderilen baytlarla ücretlenir. Limit aşılınca yeni ücretli işler durur. 72 saatte uyarı; 120 saatte tam ödenmemişse yalnız bulutta bulunanlar dahil kişisel bulut verileri kalıcı silinir. Yerel dosyalara dokunulmaz. Kısmi ödeme süreyi sıfırlamaz; yüklemeler önce borcu kapatır. Her olayda nesne başına bir başarılı ücretsiz dışa aktarım vardır; başarısız trafik boyutun üç katıyla sınırlıdır. Ödeme silinenleri geri getirmez; yedekleme açıkça yeniden başlatılmalıdır.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Kullanılan alan",
+      "price": "Fiyat",
+      "rules": "Kurallar"
     },
     "devicesTitle": "Bağlı cihazlar",
     "devicesGuide": "Cihazlar, masaüstü uygulamasında veya Office eklentisinde oturum açtıktan sonra burada görünür. Erişimi iptal etmek cihazın bağlantısını keser; yeniden oturum açması gerekir. Mobil uygulama oturumları da Office eklentisi olarak listelenir.",
@@ -1161,9 +1165,9 @@
     "nextPage": "Sonraki",
     "rechargeTitle": "Cüzdanı yükle",
     "paymentResultTitle": "Ödeme sonucu",
-    "rechargeHint": "Bir tutar seçin ve WeChat QR kodu ile ödeyin; bakiyeniz onaylandığında güncellenir",
-    "rechargeHintRedirect": "Bir tutar seçin ve Stripe'ın ödeme sayfasında ödeyin; geri döndüğünüzde bakiyeniz hemen güncellenir",
-    "customAmount": "Özel tutar ({currency})",
+    "rechargeHint": "Bir tutar seçin ve WeChat QR kodu ile ödeyin; bakiyeniz onaylandığında güncellenir.",
+    "rechargeHintRedirect": "Bir tutar seçin ve Stripe'ın ödeme sayfasında ödeyin; geri döndüğünüzde bakiyeniz hemen güncellenir.",
+    "customAmount": "Diğer tutar",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Ödeme QR kodu oluştur",
     "rechargeCreateRedirect": "Ödemeye geç",
@@ -1198,7 +1202,6 @@
     "aiKeyLabel": "Sağlanan anahtar",
     "aiKeyDesktopHint": "Masaüstü uygulama, bağlandıktan sonra bu anahtarı otomatik olarak alır; ayrıca manuel yapılandırma için kopyalayabilirsiniz.",
     "purchasesTitle": "Satın almalarım",
-    "purchasesEmpty": "Henüz satın alma yok",
     "colItem": "Ürün",
     "colPrice": "Fiyat",
     "colPurchasedAt": "Satın alma tarihi",
@@ -1514,7 +1517,6 @@
       "priorityHint": "DeepSeek kullanımı önce Baoqingtian puanlarınızdan ödenir; puanlar bitince otomatik olarak hesap bakiyeniz kullanılır. Diğer modeller ve hizmetler hesap bakiyenizi kullanır.",
       "fetchedAt": "{time} güncellendi"
     },
-    "rechargeProTip": "Personal Pro: {aiUse}. 30 gün {intro} (ilk {months} sefer), sonra 30 günlüğü {standard}.",
     "rechargeProTipCta": "Personal Pro'yu görün",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -2279,8 +2281,7 @@
     "openSource": {
       "title": "Yükleme",
       "desc": "Sona ermez. Kullandığınız kadar ödersiniz.",
-      "perk1": "{amount} ile yaklaşık 10 sayfalık {count} kadar sözleşme incelenir",
-      "perk2": "{amount} ile yaklaşık {count} mevzuat veya dava araması"
+      "perk1": "{amount} ile 10 sayfalık yaklaşık {count} sözleşme incelenir."
     },
     "pro": {
       "title": "Personal Pro",

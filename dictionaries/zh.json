@@ -1113,7 +1113,8 @@
     "bqtScanHint": "仅支持包晴天认证律师扫码，登录后每月自动发放晴天币额度",
     "bqtScanExpired": "二维码已过期",
     "bqtScanRefresh": "刷新二维码",
-    "bqtScanBackPassword": "返回密码 / 验证码登录"
+    "bqtScanBackPassword": "返回密码 / 验证码登录",
+    "topUpNext": "登录后继续充值 {amount}"
   },
   "accountPage": {
     "postpaid": {
@@ -1134,7 +1135,10 @@
       "error": "保存失败，请重试。",
       "terms": "按量费用先用适用赠额，再用钱包余额，最后使用与当期合格赠额等额的授信。订阅权益保留，Pro 包含 3 GiB。上传免费；存储按 30 天累计，下载按实际发送字节计费，重试也会产生流量。超限后停止新增付费操作，72 小时后提醒，120 小时仍未付清则永久清理个人云端数据，包括仅存云端的文件；不动本机。部分还款不重置期限，充值先还欠款。每次欠费事件每对象可免费成功导出一次，失败尝试流量最多累计该对象大小的三倍。付款不能恢复已删除云数据，重新备份须主动开启。",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "已用空间",
+      "price": "价格",
+      "rules": "规则"
     },
     "devicesTitle": "已连接的设备",
     "devicesGuide": "在桌面端或 Office 插件登录后会自动出现在这里。吊销即断开该设备，需要重新登录。手机 App 的登录也显示为 Office 插件。",
@@ -1163,9 +1167,9 @@
     "nextPage": "下一页",
     "rechargeTitle": "钱包充值",
     "paymentResultTitle": "支付结果",
-    "rechargeHint": "选择充值金额，微信扫码支付，到账后余额即时更新",
-    "rechargeHintRedirect": "选择充值金额，跳转至 Stripe 收银台完成支付，回到本站后余额即时更新",
-    "customAmount": "自定义金额（{currency}）",
+    "rechargeHint": "选择充值金额，微信扫码支付，到账后余额即时更新。",
+    "rechargeHintRedirect": "选择充值金额，跳转至 Stripe 收银台完成支付，回到本站后余额即时更新。",
+    "customAmount": "其他金额",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "生成付款二维码",
     "rechargeCreateRedirect": "前往支付",
@@ -1200,7 +1204,6 @@
     "aiKeyLabel": "专属密钥",
     "aiKeyDesktopHint": "桌面端连接账户后会自动获取此密钥；也可复制后在桌面端 AI 设置里手动配置。",
     "purchasesTitle": "我的已购",
-    "purchasesEmpty": "还没有购买记录",
     "colItem": "商品",
     "colPrice": "价格",
     "colPurchasedAt": "购买时间",
@@ -1516,7 +1519,6 @@
       "priorityHint": "DeepSeek 模型的用量优先扣包晴天积分，积分不够时自动改用账户余额；其他模型和服务使用账户余额。",
       "fetchedAt": "更新于 {time}"
     },
-    "rechargeProTip": "个人 Pro：{aiUse}。30 天 {intro}（前 {months} 次），之后每 30 天 {standard}。",
     "rechargeProTipCta": "看看个人 Pro",
     "termsConsent": {
       "title": "转到美国公司，由你决定",
@@ -2281,8 +2283,7 @@
     "openSource": {
       "title": "充值",
       "desc": "不过期，用多少扣多少。",
-      "perk1": "{amount} 大约能审 {count} 份 10 页左右的合同",
-      "perk2": "{amount} 大约能查 {count} 次法规或案例"
+      "perk1": "{amount} 大约能审 {count} 份 10 页的合同。"
     },
     "pro": {
       "title": "个人 Pro",

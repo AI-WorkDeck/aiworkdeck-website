@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { PRO_VALUES, proRenewal, proText, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
+import { PRO_VALUES, proRenewal, proText, sentences, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
 import { PaneText } from '@/components/pricing/PaneText';
 import { proCheckoutMode } from '@/lib/pro-purchase-flag';
 import { goToTermsCard } from '@/lib/terms-required';
@@ -304,7 +304,7 @@ function ProCheckoutModal({
                                 {labels.pay} <bdi>{currentPrice}</bdi>
                             </button>
                             <p className="gp-note">{proRenewal(pro)}</p>
-                            <p className="gp-small">{pro.footnote} {labels.terms}</p>
+                            <p className="gp-small">{sentences(pro.footnote, labels.terms)}</p>
                         </>
                     )}
 

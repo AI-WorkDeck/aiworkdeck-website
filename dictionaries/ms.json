@@ -1111,7 +1111,8 @@
     "bqtScanHint": "Untuk peguam Baoqingtian yang disahkan sahaja. Qingtian Coins bulanan diberikan secara automatik apabila log masuk.",
     "bqtScanExpired": "Kod QR telah tamat tempoh",
     "bqtScanRefresh": "Segar Semula Kod QR",
-    "bqtScanBackPassword": "Kembali ke log masuk kata laluan / kod"
+    "bqtScanBackPassword": "Kembali ke log masuk kata laluan / kod",
+    "topUpNext": "Log masuk untuk meneruskan tambah nilai {amount}"
   },
   "accountPage": {
     "postpaid": {
@@ -1132,7 +1133,10 @@
       "error": "Gagal menyimpan. Cuba lagi.",
       "terms": "Caj menggunakan hadiah layak dahulu, kemudian dompet dan kredit setara hadiah tempoh semasa. Faedah langganan kekal, termasuk 3 GiB Pro. Muat naik percuma; storan dikira bagi 30 hari, muat turun dan cubaan semula mengikut bait dihantar. Melebihi had menghentikan kerja berbayar baharu. Peringatan selepas 72 jam; jika belum dijelaskan sepenuhnya selepas 120 jam, data awan peribadi termasuk fail tanpa salinan setempat dipadam kekal. Fail setempat tidak disentuh. Bayaran sebahagian tidak menetapkan semula tempoh; tambah nilai membayar hutang dahulu. Setiap kes membenarkan satu eksport percuma berjaya setiap objek; trafik gagal maksimum tiga kali saiz. Bayaran tidak memulihkan data dipadam; sandaran mesti diaktifkan semula secara nyata.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Ruang digunakan",
+      "price": "Harga",
+      "rules": "Peraturan"
     },
     "devicesTitle": "Peranti bersambung",
     "devicesGuide": "Peranti akan muncul di sini selepas anda log masuk melalui aplikasi desktop atau add-in Office. Membatalkan akses akan memutuskan sambungan peranti tersebut; ia perlu log masuk semula. Log masuk daripada aplikasi mudah alih juga disenaraikan sebagai add-in Office.",
@@ -1161,9 +1165,9 @@
     "nextPage": "Seterusnya",
     "rechargeTitle": "Tambah nilai dompet",
     "paymentResultTitle": "Keputusan pembayaran",
-    "rechargeHint": "Pilih jumlah dan bayar melalui kod QR WeChat; baki anda akan dikemas kini setelah disahkan",
-    "rechargeHintRedirect": "Pilih jumlah dan bayar di halaman checkout Stripe; baki anda akan dikemas kini sebaik sahaja anda kembali",
-    "customAmount": "Jumlah tersuai ({currency})",
+    "rechargeHint": "Pilih jumlah dan bayar melalui kod QR WeChat; baki anda akan dikemas kini setelah disahkan.",
+    "rechargeHintRedirect": "Pilih jumlah dan bayar di halaman checkout Stripe; baki anda akan dikemas kini sebaik sahaja anda kembali.",
+    "customAmount": "Jumlah lain",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Jana kod QR pembayaran",
     "rechargeCreateRedirect": "Teruskan ke pembayaran",
@@ -1198,7 +1202,6 @@
     "aiKeyLabel": "Kunci yang disediakan",
     "aiKeyDesktopHint": "Aplikasi desktop akan mendapatkan kunci ini secara automatik selepas disambungkan; anda juga boleh menyalinnya untuk konfigurasi manual.",
     "purchasesTitle": "Pembelian saya",
-    "purchasesEmpty": "Tiada pembelian lagi",
     "colItem": "Item",
     "colPrice": "Harga",
     "colPurchasedAt": "Masa pembelian",
@@ -1514,7 +1517,6 @@
       "priorityHint": "Penggunaan DeepSeek dibayar dahulu dengan mata Baoqingtian anda; apabila mata habis, baki akaun digunakan secara automatik. Model dan perkhidmatan lain menggunakan baki akaun.",
       "fetchedAt": "Dikemas kini {time}"
     },
-    "rechargeProTip": "Personal Pro: {aiUse}. {intro} untuk 30 hari ({months} kali pertama), kemudian {standard} setiap 30 hari.",
     "rechargeProTipCta": "Lihat Personal Pro",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -2279,8 +2281,7 @@
     "openSource": {
       "title": "Tambah nilai",
       "desc": "Tidak luput. Anda bayar apa yang diguna.",
-      "perk1": "{amount} cukup untuk menyemak kira-kira {count} kontrak sekitar 10 halaman",
-      "perk2": "{amount} cukup untuk kira-kira {count} carian undang-undang atau kes"
+      "perk1": "{amount} cukup untuk menyemak kira-kira {count} kontrak 10 halaman."
     },
     "pro": {
       "title": "Personal Pro",

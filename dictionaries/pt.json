@@ -1151,7 +1151,8 @@
     "bqtScanHint": "Apenas para advogados Baoqingtian verificados. As Qingtian Coins mensais são atribuídas automaticamente ao iniciar sessão.",
     "bqtScanExpired": "Código QR expirado",
     "bqtScanRefresh": "Atualizar código QR",
-    "bqtScanBackPassword": "Voltar ao início de sessão com palavra-passe / código"
+    "bqtScanBackPassword": "Voltar ao início de sessão com palavra-passe / código",
+    "topUpNext": "Entre para continuar a recarga de {amount}"
   },
   "accountPage": {
     "postpaid": {
@@ -1172,7 +1173,10 @@
       "error": "Não foi possível salvar. Tente novamente.",
       "terms": "Usam-se primeiro os créditos oferecidos elegíveis, depois o saldo e por fim crédito igual às ofertas do período. Os benefícios permanecem, incluindo 3 GiB Pro. Upload grátis; armazenamento por 30 dias, downloads e novas tentativas por bytes enviados. Acima do limite, novas operações pagas param. Aviso após 72 h; sem quitação total após 120 h, os dados pessoais na nuvem, inclusive sem cópia local, são excluídos permanentemente. Arquivos locais ficam intactos. Pagamento parcial não reinicia o prazo; recargas quitam primeiro a dívida. Cada ocorrência permite uma exportação gratuita bem-sucedida por objeto; tentativas falhas limitam-se a três vezes o tamanho. Pagar não restaura dados excluídos; é preciso reativar o backup expressamente.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Espaço usado",
+      "price": "Preço",
+      "rules": "Regras"
     },
     "devicesTitle": "Dispositivos conectados",
     "devicesGuide": "Os dispositivos aparecem aqui depois que você entra no aplicativo desktop ou no complemento do Office. Revogar desconecta esse dispositivo; será necessário entrar novamente. Os acessos pelo aplicativo móvel também aparecem como complemento do Office.",
@@ -1201,9 +1205,9 @@
     "nextPage": "Próximo",
     "rechargeTitle": "Recarregar a carteira",
     "paymentResultTitle": "Resultado do pagamento",
-    "rechargeHint": "Escolha um valor e pague pelo código QR do WeChat; seu saldo será atualizado assim que o pagamento for confirmado",
-    "rechargeHintRedirect": "Escolha um valor e pague na página de checkout do Stripe; seu saldo será atualizado assim que você retornar",
-    "customAmount": "Valor personalizado ({currency})",
+    "rechargeHint": "Escolha um valor e pague pelo código QR do WeChat; seu saldo será atualizado assim que o pagamento for confirmado.",
+    "rechargeHintRedirect": "Escolha um valor e pague na página de checkout do Stripe; seu saldo será atualizado assim que você retornar.",
+    "customAmount": "Outro valor",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Gerar código QR de pagamento",
     "rechargeCreateRedirect": "Continuar para o pagamento",
@@ -1238,7 +1242,6 @@
     "aiKeyLabel": "Chave provisionada",
     "aiKeyDesktopHint": "O aplicativo de desktop busca esta chave automaticamente após a conexão; você também pode copiá-la para configuração manual.",
     "purchasesTitle": "Minhas compras",
-    "purchasesEmpty": "Nenhuma compra ainda",
     "colItem": "Item",
     "colPrice": "Preço",
     "colPurchasedAt": "Comprado em",
@@ -1554,7 +1557,6 @@
       "priorityHint": "O uso do DeepSeek é pago primeiro com seus pontos Baoqingtian; quando acabam, o saldo da sua conta é usado automaticamente. Outros modelos e serviços usam o saldo da conta.",
       "fetchedAt": "Atualizado {time}"
     },
-    "rechargeProTip": "Personal Pro: {aiUse}. {intro} por 30 dias (nas primeiras {months} vezes), depois {standard} a cada 30 dias.",
     "rechargeProTipCta": "Ver o Personal Pro",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -2323,8 +2325,7 @@
     "openSource": {
       "title": "Recarregar",
       "desc": "Não expira. Você paga o que usa.",
-      "perk1": "{amount} dão para revisar cerca de {count} contratos de umas 10 páginas",
-      "perk2": "{amount} dão para cerca de {count} pesquisas de leis ou casos"
+      "perk1": "{amount} dão para revisar cerca de {count} contratos de 10 páginas."
     },
     "pro": {
       "title": "Pessoal Pro",

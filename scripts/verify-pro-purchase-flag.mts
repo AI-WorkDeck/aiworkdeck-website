@@ -113,7 +113,7 @@ console.log('\n[2] 按钮模式');
     const txt = JSON.stringify(d.pricingPage);
     assert.doesNotMatch(txt, /1490|1,490|298|\{yearly\}/, `${lang} 定价页正文不得含年付价 / 省 ¥298`);
     // 前几次的价和之后的价永远写在一起（业主 2026-12-26）
-    for (const text of [d.pricingPage.pro.introNote, d.common.pricing.teaser.introOffer, d.home.ide.hero.introOffer, d.accountPage.rechargeProTip])
+    for (const text of [d.pricingPage.pro.introNote, d.common.pricing.teaser.introOffer, d.home.ide.hero.introOffer])
       assert.ok(text.includes('{intro}') && text.includes('{standard}'), text);
     assert.ok(d.pricingPage.panes.after.includes('{months}') && d.pricingPage.panes.after.includes('{standard}'), '大字价格下面就是之后的价格');
     assert.strictEqual(d.pricingPage.team.title, lang === 'zh' ? '独立部署' : 'Dedicated deployment');

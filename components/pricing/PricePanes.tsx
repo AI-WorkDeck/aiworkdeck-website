@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import type { Locale } from '@/i18n-config';
 import { GlassPane } from '@/components/pricing/GlassPane';
-import { PaneText } from '@/components/pricing/PaneText';
+import { FoldArrow } from '@/components/pricing/FoldArrow';
+import { PaneText, SentenceSpans } from '@/components/pricing/PaneText';
+import { UnitPrice } from '@/components/pricing/ServicePriceList';
 import { ProCheckout } from '@/components/pricing/ProCheckout';
 import { isProPurchaseEnabled } from '@/lib/pro-purchase-flag';
-import { PRO_VALUES, proRenewal, proText, shortAmount, SITE_SAAS_PRICING, TOP_UP_EXAMPLE_CENTS } from '@/lib/saas-pricing';
+import { PRO_VALUES, proRenewal, proText, shortAmount, sentences, SITE_SAAS_PRICING, TOP_UP_EXAMPLE_CENTS } from '@/lib/saas-pricing';
 import type { ServicePrices } from '@/lib/service-prices';
 
 /** 只卖两样：充值（透明玻璃）和 Pro（深松绿玻璃）。两块的行序相同，方便对着看。`t` = dict.pricingPage */
@@ -33,7 +35,7 @@ export function PricePanes({ lang, t, prices }: { lang: Locale; t: any; prices: 
                 </ul>
                 <div className="gp-foot">
                     <ProCheckout lang={lang} ctaLabel={t.pro.ctaSecondary} pro={t.pro} panes={p} purchaseEnabled={isProPurchaseEnabled()} buttonClassName="gp-btn gp-btn-light" />
-                    <p>{proRenewal(t.pro)}</p>
+                    <p><SentenceSpans text={proRenewal(t.pro)} /></p>
                 </div>
             </GlassPane>
         </div>
@@ -45,10 +47,10 @@ export function PriceFold({ prices }: { prices: ServicePrices }) {
     return (
         <details className="gp-fold gp-rise">
             <summary>{prices.title}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                <FoldArrow />
             </summary>
-            <dl>{prices.rows.map(row => <div key={row.label}><dt>{row.label}</dt><dd>{row.price}</dd></div>)}</dl>
-            <p>{prices.note}{prices.gift && ` ${prices.gift}`}</p>
+            <dl className="gp-prices">{prices.rows.map(row => <div key={row.label}><dt>{row.label}</dt><dd><UnitPrice row={row} /></dd></div>)}</dl>
+            <p>{sentences(prices.note, prices.gift)}</p>
         </details>
     );
 }

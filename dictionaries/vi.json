@@ -1111,7 +1111,8 @@
     "bqtScanHint": "Chỉ dành cho luật sư Baoqingtian đã xác minh. Qingtian Coins hằng tháng được tự động cấp khi đăng nhập.",
     "bqtScanExpired": "Mã QR đã hết hạn",
     "bqtScanRefresh": "Làm mới mã QR",
-    "bqtScanBackPassword": "Quay lại đăng nhập bằng mật khẩu / mã"
+    "bqtScanBackPassword": "Quay lại đăng nhập bằng mật khẩu / mã",
+    "topUpNext": "Đăng nhập để tiếp tục nạp {amount}"
   },
   "accountPage": {
     "postpaid": {
@@ -1132,7 +1133,10 @@
       "error": "Không lưu được. Vui lòng thử lại.",
       "terms": "Phí dùng quà tặng hợp lệ trước, rồi ví, rồi tín dụng bằng quà tặng trong kỳ. Quyền lợi thuê bao giữ nguyên, gồm 3 GiB Pro. Tải lên miễn phí; lưu trữ tính theo 30 ngày, tải xuống và thử lại theo byte đã gửi. Vượt hạn mức sẽ dừng tác vụ trả phí mới. Nhắc sau 72 giờ; sau 120 giờ chưa trả đủ sẽ xóa vĩnh viễn dữ liệu đám mây cá nhân, kể cả tệp không có bản cục bộ. Không đổi tệp cục bộ. Trả một phần không đặt lại hạn; tiền nạp trả nợ trước. Mỗi đợt nợ có một lần xuất miễn phí thành công cho mỗi đối tượng; lưu lượng thất bại tối đa gấp ba kích thước. Trả tiền không khôi phục dữ liệu đã xóa; phải chủ động bật lại sao lưu.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Dung lượng đã dùng",
+      "price": "Giá",
+      "rules": "Quy tắc"
     },
     "devicesTitle": "Thiết bị đã kết nối",
     "devicesGuide": "Thiết bị sẽ xuất hiện ở đây sau khi bạn đăng nhập qua ứng dụng máy tính hoặc tiện ích bổ sung Office. Thu hồi quyền sẽ ngắt kết nối thiết bị đó; nó sẽ cần đăng nhập lại. Các lần đăng nhập từ ứng dụng di động cũng được hiển thị là tiện ích bổ sung Office.",
@@ -1161,9 +1165,9 @@
     "nextPage": "Sau",
     "rechargeTitle": "Nạp tiền vào ví",
     "paymentResultTitle": "Kết quả thanh toán",
-    "rechargeHint": "Chọn số tiền và thanh toán qua mã QR WeChat; số dư của bạn sẽ được cập nhật sau khi xác nhận",
-    "rechargeHintRedirect": "Chọn số tiền và thanh toán trên trang checkout của Stripe; số dư của bạn sẽ được cập nhật ngay khi bạn quay lại",
-    "customAmount": "Số tiền tùy chỉnh ({currency})",
+    "rechargeHint": "Chọn số tiền và thanh toán qua mã QR WeChat; số dư của bạn sẽ được cập nhật sau khi xác nhận.",
+    "rechargeHintRedirect": "Chọn số tiền và thanh toán trên trang checkout của Stripe; số dư của bạn sẽ được cập nhật ngay khi bạn quay lại.",
+    "customAmount": "Số tiền khác",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Tạo mã QR thanh toán",
     "rechargeCreateRedirect": "Tiếp tục thanh toán",
@@ -1198,7 +1202,6 @@
     "aiKeyLabel": "Khóa đã được cấp",
     "aiKeyDesktopHint": "Ứng dụng desktop sẽ tự động lấy khóa này sau khi kết nối; bạn cũng có thể sao chép khóa để cấu hình thủ công.",
     "purchasesTitle": "Giao dịch của tôi",
-    "purchasesEmpty": "Chưa có giao dịch nào",
     "colItem": "Mục",
     "colPrice": "Giá",
     "colPurchasedAt": "Thời điểm mua",
@@ -1514,7 +1517,6 @@
       "priorityHint": "Mức sử dụng DeepSeek được trừ trước vào điểm Baoqingtian của bạn; khi hết điểm sẽ tự động dùng số dư tài khoản. Các mô hình và dịch vụ khác dùng số dư tài khoản.",
       "fetchedAt": "Cập nhật {time}"
     },
-    "rechargeProTip": "Personal Pro: {aiUse}. {intro} cho 30 ngày ({months} lần đầu), sau đó {standard} mỗi 30 ngày.",
     "rechargeProTipCta": "Xem Personal Pro",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -2279,8 +2281,7 @@
     "openSource": {
       "title": "Nạp tiền",
       "desc": "Không hết hạn. Dùng bao nhiêu trả bấy nhiêu.",
-      "perk1": "{amount} rà soát được khoảng {count} hợp đồng chừng 10 trang",
-      "perk2": "{amount} tra cứu được khoảng {count} lần luật hoặc vụ án"
+      "perk1": "{amount} rà soát được khoảng {count} hợp đồng 10 trang."
     },
     "pro": {
       "title": "Personal Pro",

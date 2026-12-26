@@ -1141,7 +1141,8 @@
     "bqtScanHint": "Alleen voor geverifieerde Baoqingtian-advocaten. Maandelijkse Qingtian Coins worden automatisch toegekend bij het aanmelden.",
     "bqtScanExpired": "QR-code verlopen",
     "bqtScanRefresh": "QR-code vernieuwen",
-    "bqtScanBackPassword": "Terug naar aanmelden met wachtwoord / code"
+    "bqtScanBackPassword": "Terug naar aanmelden met wachtwoord / code",
+    "topUpNext": "Log in om verder te gaan met opwaarderen: {amount}"
   },
   "accountPage": {
     "postpaid": {
@@ -1162,7 +1163,10 @@
       "error": "Opslaan mislukt. Probeer opnieuw.",
       "terms": "Kosten gebruiken eerst geldige geschenkte tegoeden, dan het walletsaldо en daarna krediet gelijk aan de giften van deze periode. Abovoordelen, waaronder 3 GiB Pro, blijven. Uploads zijn gratis; opslag per 30 dagen, downloads en herpogingen per verzonden byte. Boven de limiet stoppen nieuwe betaalde taken. Na 72 uur volgt een herinnering; zonder volledige betaling na 120 uur worden persoonlijke cloudgegevens, ook zonder lokale kopie, permanent verwijderd. Lokale bestanden blijven intact. Deelbetalingen herstarten de termijn niet; opwaarderingen lossen eerst schuld af. Per geval is één geslaagde export per object gratis; mislukte pogingen maximaal driemaal de grootte. Betalen herstelt verwijderde gegevens niet; back-ups moeten expliciet opnieuw worden aangezet.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Gebruikte ruimte",
+      "price": "Prijs",
+      "rules": "Regels"
     },
     "devicesTitle": "Verbonden apparaten",
     "devicesGuide": "Apparaten verschijnen hier nadat u zich heeft aangemeld bij de desktop-app of de Office-invoegtoepassing. Intrekken verbreekt de verbinding met dat apparaat; het moet opnieuw inloggen. Aanmeldingen via de mobiele app worden ook als Office-invoegtoepassing weergegeven.",
@@ -1191,9 +1195,9 @@
     "nextPage": "Volgende",
     "rechargeTitle": "Wallet opwaarderen",
     "paymentResultTitle": "Betalingsresultaat",
-    "rechargeHint": "Kies een bedrag en betaal via de WeChat QR-code; je saldo wordt bijgewerkt zodra de betaling is bevestigd",
-    "rechargeHintRedirect": "Kies een bedrag en betaal op de checkoutpagina van Stripe; je saldo wordt bijgewerkt zodra je terugkeert",
-    "customAmount": "Aangepast bedrag ({currency})",
+    "rechargeHint": "Kies een bedrag en betaal via de WeChat QR-code; je saldo wordt bijgewerkt zodra de betaling is bevestigd.",
+    "rechargeHintRedirect": "Kies een bedrag en betaal op de checkoutpagina van Stripe; je saldo wordt bijgewerkt zodra je terugkeert.",
+    "customAmount": "Ander bedrag",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Betalings-QR-code genereren",
     "rechargeCreateRedirect": "Doorgaan naar betaling",
@@ -1228,7 +1232,6 @@
     "aiKeyLabel": "Verstrekte sleutel",
     "aiKeyDesktopHint": "De desktop-app haalt deze sleutel automatisch op zodra deze is verbonden; je kunt de sleutel ook kopiëren voor handmatige configuratie.",
     "purchasesTitle": "Mijn aankopen",
-    "purchasesEmpty": "Nog geen aankopen",
     "colItem": "Artikel",
     "colPrice": "Prijs",
     "colPurchasedAt": "Gekocht op",
@@ -1544,7 +1547,6 @@
       "priorityHint": "DeepSeek-gebruik wordt eerst betaald met je Baoqingtian-punten; zijn die op, dan wordt automatisch je accountsaldo gebruikt. Andere modellen en diensten gebruiken je accountsaldo.",
       "fetchedAt": "Bijgewerkt {time}"
     },
-    "rechargeProTip": "Personal Pro: {aiUse}. {intro} voor 30 dagen (de eerste {months} keer), daarna {standard} per 30 dagen.",
     "rechargeProTipCta": "Personal Pro bekijken",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -2312,8 +2314,7 @@
     "openSource": {
       "title": "Bijladen",
       "desc": "Vervalt niet. U betaalt wat u gebruikt.",
-      "perk1": "Met {amount} controleert u ongeveer {count} contracten van circa 10 pagina's",
-      "perk2": "Met {amount} doet u ongeveer {count} zoekopdrachten in wetten of zaken"
+      "perk1": "Met {amount} controleert u ongeveer {count} contracten van 10 pagina's."
     },
     "pro": {
       "title": "Persoonlijk Pro",

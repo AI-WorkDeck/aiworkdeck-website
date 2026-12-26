@@ -18,7 +18,10 @@
       "error": "儲存失敗，請重試。",
       "terms": "按量費用先用適用贈額，再用錢包餘額，最後使用與當期合格贈額等額的授信。訂閱權益保留，Pro 包含 3 GiB。上傳免費；儲存按 30 天累計，下載按實際傳送位元組計費，重試也會產生流量。超限後停止新增付費操作，72 小時後提醒，120 小時仍未付清則永久清理個人雲端資料，包括僅存雲端的檔案；不動本機。部分還款不重置期限，儲值先還欠款。每次欠費事件每物件可免費成功匯出一次，失敗嘗試流量最多累計該物件大小的三倍。付款不能恢復已刪除雲端資料，重新備份須主動開啟。",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "已用空間",
+      "price": "價格",
+      "rules": "規則"
     },
     "aiCreditsHint": "Credits 可直接用於 AI，無需再做一次「分配」。額度上限會隨餘額自動調整，用量按實際消耗從 Credits 扣減。",
     "aiDisabled": "該密鑰已被止損禁用，請聯絡維護者。",
@@ -42,7 +45,7 @@
     "copied": "已複製",
     "copy": "複製",
     "creating": "建立訂單中…",
-    "customAmount": "自定義金額（{currency}）",
+    "customAmount": "其他金額",
     "customPlaceholder": "1 - {max}",
     "dangerBlockedAction": "寫信給 {email} 由人工辦理",
     "dangerBlockedTitle": "這個帳戶暫時不能自助註銷",
@@ -161,7 +164,6 @@
     "proPeriodEndsLabel": "本期截止：{date}",
     "proPeriodUsedLabel": "本期已用（上限 {cap}）",
     "proWeekUsedLabel": "本週已用（週上限 {cap}）",
-    "purchasesEmpty": "還沒有購買記錄",
     "purchasesTitle": "我的已購",
     "qrHint": "支付完成後將自動確認到帳",
     "quotaSyncFailed": "額度同步未完成，請稍後重新整理。",
@@ -173,8 +175,8 @@
     "rechargeCreate": "生成付款二維碼",
     "rechargeCreateRedirect": "前往支付",
     "rechargeFailed": "支付遇到問題",
-    "rechargeHint": "選擇充值金額，微信掃碼支付，到帳後餘額即時更新",
-    "rechargeHintRedirect": "選擇充值金額，跳轉至 Stripe 收銀臺完成支付，回到本站後餘額即時更新",
+    "rechargeHint": "選擇充值金額，微信掃碼支付，到帳後餘額即時更新。",
+    "rechargeHintRedirect": "選擇充值金額，跳轉至 Stripe 收銀臺完成支付，回到本站後餘額即時更新。",
     "rechargeInvalid": "請輸入 1 到 {max} 之間的整數金額（{currency}）",
     "rechargeOrderDesc": "錢包充值",
     "rechargePendingHint": "如果你已完成支付，稍後重新整理本頁即可看到結果；長時間未到帳請聯絡我們並提供訂單號。",
@@ -400,7 +402,6 @@
       "priorityHint": "DeepSeek 模型的用量優先扣包晴天積分，積分不夠時自動改用帳戶餘額；其他模型和服務使用帳戶餘額。",
       "fetchedAt": "更新於 {time}"
     },
-    "rechargeProTip": "個人 Pro：{aiUse}。30 天 {intro}（前 {months} 次），之後每 30 天 {standard}。",
     "rechargeProTipCta": "看看個人 Pro",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -608,7 +609,8 @@
     "username": "使用者名稱（3-30 位小寫字母/數字/連字符）",
     "verifyContinue": "驗證並繼續",
     "viewPublic": "查看公開主頁",
-    "welcome": "你好，"
+    "welcome": "你好，",
+    "topUpNext": "登入後繼續儲值 {amount}"
   },
   "certPage": {
     "awardedTo": "授予 {name}",
@@ -1660,8 +1662,7 @@
     },
     "openSource": {
       "desc": "不過期，用多少扣多少。",
-      "perk1": "{amount} 大約能審 {count} 份 10 頁左右的合同",
-      "perk2": "{amount} 大約能查 {count} 次法規或案例",
+      "perk1": "{amount} 大約能審 {count} 份 10 頁的合同。",
       "title": "充值"
     },
     "pro": {

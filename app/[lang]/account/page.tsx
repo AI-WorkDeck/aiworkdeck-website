@@ -1,5 +1,5 @@
 import { PostpaidSection } from './PostpaidSection';
-import { cloudState } from '@/lib/postpaid';
+import { cloudState, cloudUsedBytes } from '@/lib/postpaid';
 import { bqtScanEnabled } from '@/lib/bqt-auth';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
@@ -23,7 +23,7 @@ import { maskPhoneForName } from '@/lib/users';
 import { ProfileCard } from './ProfileCard';
 import { WalletSection } from './WalletSection';
 import { SubscriptionSection } from './SubscriptionSection';
-import { listEntitlements } from '@/lib/purchases';
+import { earningsSummary, listEntitlements, listUserPurchases } from '@/lib/purchases';
 import { getDb } from '@/lib/db';
 import { getProIntroQuote } from '@/lib/pro-products';
 import { isProPurchaseEnabled } from '@/lib/pro-purchase-flag';
@@ -31,6 +31,7 @@ import { siteConfig, siteConfigOf } from '@/lib/site-config';
 import { MembershipSection } from './MembershipSection';
 import { hasLevels } from '@/lib/membership';
 import { servicePrices } from '@/lib/service-prices';
+import { fillAmounts, shortAmount } from '@/lib/saas-pricing';
 import { DesktopConnectSection } from './DesktopConnectSection';
 import { TeamSection } from './TeamSection';
 import { PurchasesSection } from './PurchasesSection';
@@ -87,10 +88,12 @@ export default async function AccountPage({
     searchParams,
 }: {
     params: Promise<{ lang: Locale }>;
-    searchParams: Promise<{ next?: string; flow?: string; legacyEmail?: string; review?: string; agree?: string; back?: string }>;
+    searchParams: Promise<{ next?: string; flow?: string; legacyEmail?: string; review?: string; agree?: string; back?: string; recharge?: string; amount?: string }>;
 }) {
     const { lang } = await params;
-    const { next, flow, legacyEmail, review, agree, back } = await searchParams;
+    const { next, flow, legacyEmail, review, agree, back, recharge, amount = '' } = await searchParams;
+    // 从定价页点「充值」来的：登录后回到这里，由 WalletSection 打开充值窗口
+    const topUp = recharge === '1' && /^[1-9]\d{0,3}$/.test(amount) ? Number(amount) : null;
     const migrateEmail = phoneIsAccount() && legacyEmail === '1';
     const dict = await getDictionary(lang);
     const t = dict.authPage;
@@ -110,7 +113,8 @@ export default async function AccountPage({
                 <div className="gs-glass-stage container mx-auto px-4 max-w-md">
                     {/* 注册前就要知道自己在哪个站注册——注册完再发现走错门，账户已经建在别处了 */}
                     <SiteNotice lang={lang} dict={dict} />
-                    <AuthForms bqtEnabled={bqtScanEnabled()} lang={lang} dict={dict} next={next} legacyEmail={migrateEmail} codeChannelReady={codeChannelReady()} captcha={captchaClientConfig()} reviewEntry={review === '1'} />
+                    {topUp && <p className="mb-4 text-center text-sm font-semibold text-king-forest">{fillAmounts(t.topUpNext, { amount: shortAmount(topUp * 100) })}</p>}
+                    <AuthForms bqtEnabled={bqtScanEnabled()} lang={lang} dict={dict} next={topUp ? `/${lang}/account?recharge=1&amount=${topUp}` : next} legacyEmail={migrateEmail} codeChannelReady={codeChannelReady()} captcha={captchaClientConfig()} reviewEntry={review === '1'} />
                     {/* 直接落到这张登录卡的新用户，此前没有任何去处 */}
                     <p className="mt-6 text-center text-sm text-neutral-gray-medium">
                         {t.newHere}{' '}
@@ -141,7 +145,12 @@ export default async function AccountPage({
     // 只会遇到 must_bind——但仍按 gate 判而不是判 `!user.phone`，免得两处口径漂。
     const mustBindPhone = gateForUser(user) === 'must_bind';
     const postpaid = cloudState(user.id);
-    const postpaidNeedsAttention = postpaid.cloudAccess.frozen || postpaid.billing.debtCents > 0 || postpaid.billing.accepted;
+    const usedBytes = cloudUsedBytes(user.id);
+    // 云端这张卡只给用着云空间或欠着费的账户看；欠费和已冻结的有清理期限，排在最前
+    const cloudUrgent = postpaid.cloudAccess.frozen || postpaid.billing.debtCents > 0;
+    const cloudInUse = !cloudUrgent && (postpaid.billing.accepted || !!usedBytes);
+    const showLevels = hasLevels(user.createdAt);
+    const showPurchases = listUserPurchases(user.id).length > 0 || earningsSummary(user.id).totalCents > 0;
     const introOffer = getProIntroQuote(getDb(), user.id);
 
     const transfer = crossBorderState(user.id);
@@ -197,7 +206,12 @@ export default async function AccountPage({
                     }}
                 />
 
-                {postpaidNeedsAttention && <PostpaidSection lang={lang} dict={dict} initial={postpaid} />}
+                {cloudUrgent && <PostpaidSection lang={lang} dict={dict} initial={postpaid} usedBytes={usedBytes} />}
+
+                {/* 先是余额与充值，再是 Pro，然后才是设备和团队 */}
+                <div id="wallet" className={`scroll-mt-28 ${cloudUrgent ? 'mt-8' : ''}`}>
+                    <WalletSection lang={lang} dict={dict} prices={servicePrices(dict.pricingPage)} />
+                </div>
 
                 <SubscriptionSection
                     lang={lang}
@@ -209,8 +223,7 @@ export default async function AccountPage({
                     introOffer={introOffer}
                 />
 
-                {/* 桌面连接（AWD Key）：新用户登录后唯一必须做的事，排在最前，
-                    别让人为了拿一把 Key 先滚过钱包 */}
+                {/* 桌面连接（AWD Key） */}
                 <GroupHeading>{ta.groupStart}</GroupHeading>
                 <DesktopConnectSection lang={lang} dict={dict} />
 
@@ -224,15 +237,11 @@ export default async function AccountPage({
                     />
                 </div>
 
-                <GroupHeading>{ta.groupAssets}</GroupHeading>
-                <div id="wallet" className="scroll-mt-28">
-                    <WalletSection lang={lang} dict={dict} prices={servicePrices(dict.pricingPage)} />
-                </div>
-                {/* 会员等级：紧邻钱包，同属「资产」分组 */}
-                {hasLevels(user.createdAt) && <MembershipSection lang={lang} dict={dict} />}
-                {/* 已购与创作者收益（PR-W3） */}
-                <PurchasesSection lang={lang} dict={dict} />
-                {!postpaidNeedsAttention && <PostpaidSection lang={lang} dict={dict} initial={postpaid} />}
+                {/* 多数账户这里什么也没有，连组标题一起不出 */}
+                {(showLevels || showPurchases || cloudInUse) && <GroupHeading>{ta.groupAssets}</GroupHeading>}
+                {showLevels && <MembershipSection lang={lang} dict={dict} />}
+                {showPurchases && <PurchasesSection lang={lang} dict={dict} />}
+                {cloudInUse && <PostpaidSection lang={lang} dict={dict} initial={postpaid} usedBytes={usedBytes} />}
 
                 <GroupHeading>{ta.groupCreate}</GroupHeading>
                 <div className="mb-6 rounded-xl border border-neutral-gray-light bg-white p-5">

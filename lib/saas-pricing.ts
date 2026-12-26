@@ -90,6 +90,11 @@ export const SUBSCRIPTION_LIMITS: { monthlyCents: number; weeklyCents: number; c
 /** 整数金额不带小数：¥10、¥4.43。 */
 export const shortAmount = (cents: number): string => formatSiteAmount(cents).replace(/\.00$/, '');
 
+export interface ServiceCount { text: string; count: number }
+/** The lines for another amount: the example's numbers in proportion, rounded down; a line that comes to nothing is left out. */
+export const countsFor = (counts: ServiceCount[], amountCents: number): ServiceCount[] =>
+    counts.map(line => ({ ...line, count: Math.floor(line.count * amountCents / TOP_UP_EXAMPLE_CENTS) })).filter(line => line.count > 0);
+
 /** Pro 的占位符 → 本站的数字。 */
 export const PRO_VALUES: Record<string, string> = {
     months: String(PRO_INTRO_MONTHS),
@@ -109,3 +114,6 @@ export const proText = (text: string): string => fillAmounts(text, PRO_VALUES);
 /** 「不自动扣款。在 iPhone 上买的会自动续费。」App Store 订阅只在国内站有，国际站只说前一句。`p` = dict.pricingPage.pro */
 export const proRenewal = (p: { trial: string; iphone: string }): string =>
     siteConfig.paymentChannel === 'wxpay' ? `${p.trial}${p.trial.endsWith('。') ? '' : ' '}${p.iphone}` : p.trial;
+
+/** Sentences one after the other: no space after a Chinese or Japanese full stop */
+export const sentences = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(' ').replace(/。 /g, '。');

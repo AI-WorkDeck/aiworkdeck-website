@@ -8,3 +8,8 @@ export function PaneText({ text, values }: { text: string; values: Record<string
         return value === undefined ? <Fragment key={i}>{part}</Fragment> : <b key={i}><bdi>{value}</bdi></b>;
     });
 }
+
+/** One span per sentence, so that a phone breaks the line between two sentences */
+export function SentenceSpans({ text }: { text: string }) {
+    return text.split(/(?<=[.。।])\s*(?!\d)/).filter(Boolean).map(part => <Fragment key={part}><span>{part}</span>{!part.endsWith('。') && ' '}</Fragment>);
+}

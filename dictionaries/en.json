@@ -1141,7 +1141,8 @@
     "bqtScanHint": "For verified Baoqingtian lawyers only. Monthly Qingtian Coins are granted automatically upon sign-in.",
     "bqtScanExpired": "QR code expired",
     "bqtScanRefresh": "Refresh QR Code",
-    "bqtScanBackPassword": "Back to password / code sign-in"
+    "bqtScanBackPassword": "Back to password / code sign-in",
+    "topUpNext": "Sign in to go on with your {amount} top-up"
   },
   "accountPage": {
     "postpaid": {
@@ -1162,7 +1163,10 @@
       "error": "Could not save. Please retry.",
       "terms": "Usage consumes eligible gifts, then wallet funds, then credit equal to eligible gifts in the current period. Subscription benefits remain; Pro includes 3 GiB. Uploads are free; storage is billed over 30 days and downloads by bytes sent, including retries. Above the credit limit, new paid work stops. A reminder follows after 72 hours; if the debt is not fully paid after 120 hours, personal cloud data is permanently deleted, including cloud-only files. Local files are untouched. Partial payment does not restart the clock. Top-ups repay debt first. Each overdue case permits one successful free export per object, with failed attempts capped at three times its size. Cleared cloud data cannot be restored by payment; resuming backup requires an explicit action.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Space used",
+      "price": "Price",
+      "rules": "Rules"
     },
     "devicesTitle": "Connected devices",
     "devicesGuide": "Devices appear here after you sign in on the desktop app or the Office add-in. Revoking disconnects that device; it will need to sign in again. Mobile app sign-ins are also listed as Office add-in.",
@@ -1191,9 +1195,9 @@
     "nextPage": "Next",
     "rechargeTitle": "Top up wallet",
     "paymentResultTitle": "Payment result",
-    "rechargeHint": "Pick an amount and pay via WeChat QR code; your balance updates once confirmed",
-    "rechargeHintRedirect": "Pick an amount and pay on Stripe’s checkout page; your balance updates as soon as you return",
-    "customAmount": "Custom amount ({currency})",
+    "rechargeHint": "Pick an amount and pay via WeChat QR code; your balance updates once confirmed.",
+    "rechargeHintRedirect": "Pick an amount and pay on Stripe’s checkout page; your balance updates as soon as you return.",
+    "customAmount": "Other amount",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Generate payment QR code",
     "rechargeCreateRedirect": "Continue to payment",
@@ -1228,7 +1232,6 @@
     "aiKeyLabel": "Provisioned key",
     "aiKeyDesktopHint": "The desktop app fetches this key automatically once connected; you can also copy it for manual configuration.",
     "purchasesTitle": "My purchases",
-    "purchasesEmpty": "No purchases yet",
     "colItem": "Item",
     "colPrice": "Price",
     "colPurchasedAt": "Purchased at",
@@ -1544,7 +1547,6 @@
       "priorityHint": "DeepSeek usage is paid from your Baoqingtian points first; when points run out it automatically uses your account balance. Other models and services use your account balance.",
       "fetchedAt": "Updated {time}"
     },
-    "rechargeProTip": "Personal Pro: {aiUse}. {intro} for 30 days (first {months} times), then {standard} per 30 days.",
     "rechargeProTipCta": "See Personal Pro",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -2312,8 +2314,7 @@
     "openSource": {
       "title": "Top up",
       "desc": "Never expires. You pay for what you use.",
-      "perk1": "{amount} reviews about {count} contracts of around 10 pages",
-      "perk2": "{amount} is about {count} law or case look-ups"
+      "perk1": "{amount} reviews about {count} ten-page contracts."
     },
     "pro": {
       "title": "Personal Pro",

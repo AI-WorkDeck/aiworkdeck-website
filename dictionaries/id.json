@@ -1111,7 +1111,8 @@
     "bqtScanHint": "Hanya untuk pengacara Baoqingtian terverifikasi. Qingtian Coins bulanan diberikan secara otomatis saat masuk.",
     "bqtScanExpired": "Kode QR kedaluwarsa",
     "bqtScanRefresh": "Segarkan Kode QR",
-    "bqtScanBackPassword": "Kembali ke login dengan kata sandi / kode"
+    "bqtScanBackPassword": "Kembali ke login dengan kata sandi / kode",
+    "topUpNext": "Masuk untuk melanjutkan isi saldo {amount}"
   },
   "accountPage": {
     "postpaid": {
@@ -1132,7 +1133,10 @@
       "error": "Gagal menyimpan. Coba lagi.",
       "terms": "Biaya memakai hadiah yang memenuhi syarat, lalu dompet, lalu kredit senilai hadiah periode berjalan. Manfaat langganan tetap, termasuk 3 GiB Pro. Unggah gratis; penyimpanan dihitung per 30 hari, unduhan dan percobaan ulang berdasarkan byte terkirim. Melebihi batas menghentikan pekerjaan berbayar baru. Pengingat setelah 72 jam; jika belum lunas pada 120 jam, data cloud pribadi termasuk file tanpa salinan lokal dihapus permanen. File lokal tidak diubah. Pembayaran sebagian tidak mengulang tenggat; isi saldo melunasi utang dahulu. Setiap kasus memberi satu ekspor gratis berhasil per objek; trafik gagal maksimal tiga kali ukuran. Pembayaran tidak memulihkan data terhapus; pencadangan harus diaktifkan kembali secara eksplisit.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Ruang terpakai",
+      "price": "Harga",
+      "rules": "Aturan"
     },
     "devicesTitle": "Perangkat terhubung",
     "devicesGuide": "Perangkat akan muncul di sini setelah Anda masuk melalui aplikasi desktop atau add-in Office. Mencabut akses akan memutuskan perangkat tersebut; ia perlu masuk kembali. Login dari aplikasi seluler juga ditampilkan sebagai add-in Office.",
@@ -1161,9 +1165,9 @@
     "nextPage": "Berikutnya",
     "rechargeTitle": "Isi saldo dompet",
     "paymentResultTitle": "Hasil pembayaran",
-    "rechargeHint": "Pilih jumlah dan bayar melalui kode QR WeChat; saldo Anda akan diperbarui setelah dikonfirmasi",
-    "rechargeHintRedirect": "Pilih jumlah dan bayar di halaman checkout Stripe; saldo Anda akan diperbarui segera setelah Anda kembali",
-    "customAmount": "Jumlah kustom ({currency})",
+    "rechargeHint": "Pilih jumlah dan bayar melalui kode QR WeChat; saldo Anda akan diperbarui setelah dikonfirmasi.",
+    "rechargeHintRedirect": "Pilih jumlah dan bayar di halaman checkout Stripe; saldo Anda akan diperbarui segera setelah Anda kembali.",
+    "customAmount": "Jumlah lain",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Buat kode QR pembayaran",
     "rechargeCreateRedirect": "Lanjutkan ke pembayaran",
@@ -1198,7 +1202,6 @@
     "aiKeyLabel": "Kunci yang disediakan",
     "aiKeyDesktopHint": "Aplikasi desktop akan mengambil kunci ini secara otomatis setelah terhubung; Anda juga dapat menyalinnya untuk konfigurasi manual.",
     "purchasesTitle": "Pembelian saya",
-    "purchasesEmpty": "Belum ada pembelian",
     "colItem": "Item",
     "colPrice": "Harga",
     "colPurchasedAt": "Waktu pembelian",
@@ -1514,7 +1517,6 @@
       "priorityHint": "Penggunaan DeepSeek dibayar lebih dulu dengan poin Baoqingtian Anda; jika poin habis, saldo akun otomatis digunakan. Model dan layanan lain menggunakan saldo akun.",
       "fetchedAt": "Diperbarui {time}"
     },
-    "rechargeProTip": "Personal Pro: {aiUse}. {intro} untuk 30 hari ({months} kali pertama), lalu {standard} per 30 hari.",
     "rechargeProTipCta": "Lihat Personal Pro",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -2279,8 +2281,7 @@
     "openSource": {
       "title": "Isi saldo",
       "desc": "Tidak kedaluwarsa. Anda membayar yang dipakai.",
-      "perk1": "{amount} cukup untuk meninjau sekitar {count} kontrak kira-kira 10 halaman",
-      "perk2": "{amount} cukup untuk sekitar {count} pencarian hukum atau perkara"
+      "perk1": "{amount} cukup untuk meninjau sekitar {count} kontrak 10 halaman."
     },
     "pro": {
       "title": "Personal Pro",

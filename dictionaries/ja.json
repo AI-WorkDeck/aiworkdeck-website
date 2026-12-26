@@ -1111,7 +1111,8 @@
     "bqtScanHint": "認証済みの Baoqingtian 弁護士のみ利用できます。サインインすると、毎月の Qingtian Coins が自動的に付与されます。",
     "bqtScanExpired": "QR コードの有効期限が切れました",
     "bqtScanRefresh": "QR コードを更新",
-    "bqtScanBackPassword": "パスワード / コードでのサインインに戻る"
+    "bqtScanBackPassword": "パスワード / コードでのサインインに戻る",
+    "topUpNext": "ログインすると {amount} のチャージに進みます"
   },
   "accountPage": {
     "postpaid": {
@@ -1132,7 +1133,10 @@
       "error": "保存できませんでした。再試行してください。",
       "terms": "料金は対象の付与額、残高、当期付与額と同額の与信の順に使用します。購読特典とProの3 GiBは維持されます。アップロードは無料。保存は30日単位、ダウンロードと再試行は送信バイト数で課金します。限度超過で新規有料処理を停止し、72時間後に通知、120時間後も完済していなければクラウドのみのファイルを含む個人クラウドデータを完全削除します。ローカルは変更しません。一部返済で期限は延長されず、チャージは返済優先です。延滞案件ごとに各対象を1回無料でエクスポートでき、失敗時の累計通信量はサイズの3倍までです。支払いで削除済みデータは戻りません。バックアップ再開には明示操作が必要です。",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "使用中の容量",
+      "price": "料金",
+      "rules": "ルール"
     },
     "devicesTitle": "接続済みデバイス",
     "devicesGuide": "デスクトップアプリまたはOfficeアドインにサインインすると、デバイスがここに表示されます。取り消すとそのデバイスとの接続が切断され、再度サインインする必要があります。モバイルアプリからのサインインもOfficeアドインとして表示されます。",
@@ -1161,9 +1165,9 @@
     "nextPage": "次へ",
     "rechargeTitle": "ウォレットへのチャージ",
     "paymentResultTitle": "支払い結果",
-    "rechargeHint": "金額を選択してWeChatのQRコードで支払います。確認が完了すると残高が更新されます",
-    "rechargeHintRedirect": "金額を選択してStripeの決済ページで支払います。戻ってくるとすぐに残高が更新されます",
-    "customAmount": "カスタム金額 ({currency})",
+    "rechargeHint": "金額を選択してWeChatのQRコードで支払います。確認が完了すると残高が更新されます。",
+    "rechargeHintRedirect": "金額を選択してStripeの決済ページで支払います。戻ってくるとすぐに残高が更新されます。",
+    "customAmount": "その他の金額",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "支払いQRコードを生成",
     "rechargeCreateRedirect": "支払いへ進む",
@@ -1198,7 +1202,6 @@
     "aiKeyLabel": "プロビジョニング済みキー",
     "aiKeyDesktopHint": "デスクトップアプリは接続後にこのキーを自動的に取得します。手動設定用にコピーすることもできます。",
     "purchasesTitle": "購入履歴",
-    "purchasesEmpty": "購入履歴はまだありません",
     "colItem": "項目",
     "colPrice": "価格",
     "colPurchasedAt": "購入日時",
@@ -1514,7 +1517,6 @@
       "priorityHint": "DeepSeek モデルの利用は包晴天ポイントから優先して差し引かれ、ポイントが不足すると自動的にアカウント残高を使います。その他のモデルとサービスはアカウント残高を使います。",
       "fetchedAt": "{time} 更新"
     },
-    "rechargeProTip": "Personal Pro：{aiUse}。30日間 {intro}（最初の{months}回）、その後は30日ごとに {standard}。",
     "rechargeProTipCta": "Personal Pro を見る",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
@@ -2279,8 +2281,7 @@
     "openSource": {
       "title": "チャージ",
       "desc": "有効期限なし。使った分だけのお支払い。",
-      "perk1": "{amount} で10ページ前後の契約書を約{count}件レビュー",
-      "perk2": "{amount} で法令・判例を約{count}回検索"
+      "perk1": "{amount} で10ページの契約書を約{count}件レビューできます。"
     },
     "pro": {
       "title": "Personal Pro",

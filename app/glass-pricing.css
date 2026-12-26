@@ -93,12 +93,13 @@
 .gp-fold[open] svg { transform: rotate(180deg); }
 .gp-fold[open] :is(dl, dl + p) { animation: gp-open 0.6s var(--gp-spring); }
 @keyframes gp-open { from { opacity: 0; transform: translateY(-8px); } }
-.gp-fold dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 0 12px; }
-.gp-fold dl div { padding: 10px 20px; border-inline-start: 0.5px solid rgba(17, 17, 20, 0.14); }
-.gp-fold dl div:first-child { border: 0; padding-inline-start: 0; }
-.gp-fold dt { font-size: 14px; color: var(--ink-body); }
-.gp-fold dd { margin-top: 2px; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
-.gp-fold dl + p { max-width: 48rem; font-size: 14px; color: var(--ink-body); }
+.gp-prices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 0 12px; }
+.gp-prices div { padding: 10px 20px; border-inline-start: 0.5px solid rgba(17, 17, 20, 0.14); }
+.gp-prices div:first-child { border-inline-start: 0; padding-inline-start: 0; }
+.gp-prices dt { font-size: 14px; color: var(--ink-body); }
+.gp-prices dd { margin-top: 2px; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.gp-prices small { font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--gx-ti-2); }
+.gp-prices + p { max-width: 48rem; font-size: 14px; color: var(--ink-body); }
 
 /* 付款窗口：同一块玻璃，手机上贴着底边 */
 .gp-sheet-back { position: fixed; inset: 0; background: rgba(11, 31, 28, 0.28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: gp-fade 0.3s; }
@@ -136,13 +137,13 @@
 @keyframes gp-sheet-up { from { opacity: 0; transform: translateY(60%); } }
 @keyframes gp-fade { from { opacity: 0; } }
 
-/* 进场只移 14px；减少动态时没有 */
+/* 进场只移 14px，文字第一帧就在；减少动态时没有 */
 .gp-rise { animation: gp-rise 0.9s var(--gp-spring) both; animation-delay: 70ms; }
 .gp-gift.gp-rise { animation-delay: 140ms; }
 .gp-pane.gp-rise { animation-delay: 210ms; }
 .gp-pro.gp-rise { animation-delay: 280ms; }
 .gp-fold.gp-rise { animation-delay: 350ms; }
-@keyframes gp-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes gp-rise { from { transform: translateY(14px); } }
 
 @media (max-width: 860px) {
   .gp-wrap { padding: 108px 20px 0; }
@@ -157,20 +158,22 @@
   .gp-lines b { font-size: 20px; }
   .gp-foot { gap: 14px; padding-top: 16px; }
   .gp-foot .gp-btn { min-width: 124px; min-height: 48px; padding: 8px 20px; }
-  .gp-foot p { font-size: 13.5px; }
+  .gp-foot p { text-wrap: balance; }
+  .gp-foot p span, :is(:lang(zh), :lang(zh-Hant), :lang(ja)) .gp-gift span { display: inline-block; }
 }
 @media (max-width: 720px) {
   .gp-title { font-size: clamp(27px, 8.7vw, 34px); }
   .gp-title span { display: block; }
-  .gp-fold dl { grid-template-columns: minmax(0, 1fr); padding-top: 2px; }
-  .gp-fold dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 0; border: 0; border-bottom: 0.5px solid rgba(17, 17, 20, 0.12); }
-  .gp-fold dl div:last-child { border-bottom: 0; }
-  .gp-fold dt { font-size: 15px; }
-  .gp-fold dd { margin: 0; font-size: 16px; text-align: end; }
+  .gp-prices { grid-template-columns: minmax(0, 1fr); padding-top: 2px; }
+  .gp-prices div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 0; border: 0; border-bottom: 0.5px solid rgba(17, 17, 20, 0.12); }
+  .gp-prices div:last-child { border-bottom: 0; }
+  .gp-prices dt { font-size: 15px; }
+  .gp-prices dd { margin: 0; font-size: 16px; text-align: end; }
   .gp-sheet-stage { align-items: flex-end; padding: 12px; }
   .gp-sheet { width: 100%; max-height: calc(100dvh - 24px); padding: 26px 22px 22px; animation-name: gp-sheet-up; }
 }
 @media (max-width: 359px) {
+  .gp-gift { font-size: 16px; }
   .gp-pane { padding: 22px 20px; }
   .gp-price { font-size: 62px; }
   .gp-foot { flex-wrap: wrap; }
