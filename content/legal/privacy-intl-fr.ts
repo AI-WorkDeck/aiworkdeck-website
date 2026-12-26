@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, siteConfigOf, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/fr.json';
@@ -10,6 +10,8 @@ const C = companyLegalContent(dictionary.companyEntity, 'fr');
 
 const E = siteConfig.legalEntity;
 const TOKENS: Record<string, string> = {
+  G_nameEn: siteConfigOf('cn').legalEntity.nameEn,
+  G_nameZh: siteConfigOf('cn').legalEntity.nameZh,
   C_operator: C.operator,
   C_controller: C.controller,
   C_separateServices: C.separateServices,
@@ -53,16 +55,17 @@ export const legalDoc: LegalDocument = hydrate({
   "eyebrow": "Legal",
   "title": "Privacy Policy",
   "effectiveLabel": "Effective {__T_SITE_LEGAL_EFFECTIVE_DATE__} · {__T_C_revision__}",
-  "intro": "This policy explains how {__T_E_nameEn__} collects, uses, stores and discloses personal data when you use {__T_siteConfig_host__} and the AI WorkDeck desktop application, and what rights you have. We suggest reading it in full; if you only want the gist, the summary below covers it.",
+  "summaryLead": "Par défaut, les documents, projets et l’historique de travail de l’application de bureau restent sur votre propre machine ; du contenu n’en sort que lorsque vous choisissez d’utiliser des fonctionnalités en ligne telles que l’IA ou le complément Office/WPS. Nous n’utilisons pas votre contenu pour entraîner des modèles et nous ne vendons pas de données personnelles.",
+  "intro": "La présente politique explique comment {__T_E_nameEn__} collecte, utilise, conserve et communique les données personnelles lorsque vous utilisez www.workdeck.ai et l’application de bureau AI WorkDeck, et quels sont vos droits. Nous vous suggérons de la lire en entier ; si vous ne voulez que l’essentiel, le résumé ci-dessous le présente.",
   "highlightsTitle": "The short version",
   "highlights": [
     "**The Office/WPS add-in uses cloud processing.** The current document, necessary conversation history and references you select reach our hosted backend, then OpenRouter and the inference provider serving your selected model. Raw document bodies use transient memory; user messages, AI replies and reasoning remain until you delete the conversation. See clauses 6 and 8.",
-    "**The desktop application is local-first:** your documents, projects and work history stay on your own machine. They are not uploaded, not retained, and never used to train models.",
-    "**The site sets exactly one cookie** (`awd_session`, to keep you signed in). It is strictly necessary, so there is no consent banner to click through. No third-party analytics, no advertising, no tracking, and web fonts are self-hosted.",
-    "**Desktop telemetry is anonymous**: a random install identifier, the app version and whitelisted event names. No IP address is stored, nothing is linked to your account, no document content is included, and it can be switched off in settings.",
-    "**Three things leave the country you are in.** Content you send to the AI goes to OpenRouter in the United States. Payments go to Stripe. **Product feedback you choose to send goes to a server we operate in mainland China** — clause 7 explains why and what that means.",
-    "**You can delete your account yourself** from your account page. We delete or anonymise your data within 30 days, except transaction records we are legally required to keep — see clause 8.",
-    "**Your rights** — access, rectification, erasure, portability, restriction, objection, withdrawal of consent — are set out in clause 10. Write to ; we respond within one month. You may also complain to the data protection authority where you live.",
+    "**L’application de bureau stocke les données localement par défaut.** Lorsque vous utilisez des fonctionnalités en ligne, le contenu dont elles ont besoin est envoyé au serveur ou au prestataire concerné ; voir la clause 6. Nous n’utilisons pas votre contenu pour entraîner des modèles.",
+    "**Cookies.** Le site n’utilise des cookies que pour maintenir votre connexion et pour mémoriser votre site et votre langue. Il n’y a aucun cookie de mesure d’audience ni de publicité ; voir la clause 4.",
+    "**Statistiques d’utilisation de l’application de bureau** : le site international n’accepte pas actuellement les statistiques d’utilisation de l’application de bureau. Une future version vous demandera d’abord votre accord et ne les enverra que si vous y consentez.",
+    "**Vos données peuvent être traitées en dehors du pays dans lequel vous vous trouvez**, notamment à Singapour, aux États-Unis et en Chine continentale ; voir les clauses 6 et 7.",
+    "**Vous pouvez supprimer votre compte vous-même** depuis la page de votre compte. Nous supprimons ou anonymisons vos données dans un délai de 30 jours, à l’exception des enregistrements de transactions que la loi nous oblige à conserver et des copies présentes dans les sauvegardes — voir la clause 8.",
+    "**Vos droits** — accès, rectification, effacement, portabilité, limitation, opposition, retrait du consentement — sont exposés à la clause 10. Écrivez à {__T_E_contactEmail__} ; nous répondons dans un délai d’un mois. Vous pouvez également introduire une réclamation auprès de l’autorité de protection des données de votre lieu de résidence.",
     "{__T_C_separateServices__}"
   ],
   "tocTitle": "Contents",
@@ -77,7 +80,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "For anything concerning privacy or data protection — including exercising your rights — write to . That address reaches the person responsible for data protection at our company."
+          "text": "Pour toute question relative à la vie privée ou à la protection des données — y compris l’exercice de vos droits — écrivez à {__T_E_contactEmail__}. Cette adresse parvient à la personne responsable de la protection des données."
         },
         {
           "type": "p",
@@ -86,6 +89,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "callout",
           "text": "{__T_C_separateServices__}"
+        },
+        {
+          "type": "p",
+          "text": "À compter de la date d’entrée en vigueur de la présente politique, nous sommes le responsable du traitement pour le site international. Avant cette date, il s’agissait de Beijing Gongfu. Nous continuons de traiter, conformément à la présente politique, les données de compte, de transaction et de contenu collectées avant cette date. Vos droits ne sont pas affectés."
         },
         {
           "type": "p",
@@ -144,19 +151,25 @@ export const legalDoc: LegalDocument = hydrate({
               "Account keys",
               "SHA-256 hash and prefix only; no plaintext retained",
               "Authenticate the desktop application and Office add-ins",
-              "Performance of a contract (Art. 6(1)(b))"
+              "Exécution d'un contrat (art. 6(1)(b))"
             ],
             [
               "AI credit",
               "Runtime key issued by the upstream model provider (stored encrypted), quota limit and usage totals",
               "Provision and meter your AI credit",
-              "Performance of a contract (Art. 6(1)(b))"
+              "Exécution d'un contrat (art. 6(1)(b))"
             ],
             [
               "Plaza submissions",
               "The Skill or plugin you submit and your author identity",
               "Review, publication, distribution, settlement",
-              "Performance of a contract (Art. 6(1)(b))"
+              "Exécution d'un contrat (art. 6(1)(b))"
+            ],
+            [
+              "Utilisation de l’IA, envois, partage ou sauvegarde",
+              "Le contenu que vous soumettez et le contexte dont la fonctionnalité a besoin",
+              "Fournir la fonctionnalité que vous utilisez",
+              "Pour les données vous concernant, exécution d’un contrat (art. 6(1)(b))"
             ],
             [
               "Product feedback",
@@ -165,42 +178,42 @@ export const legalDoc: LegalDocument = hydrate({
               "Your consent, given by choosing to send it (Art. 6(1)(a))"
             ],
             [
-              "Desktop telemetry",
-              "Random install identifier (UUID), app version, whitelisted event names, a session sequence key, a small set of non-sensitive attributes",
+              "Statistiques d’utilisation de l’application de bureau",
+              "Identifiant d’installation aléatoire, date, version de l’application et plateforme ; nombres d’utilisations par fonctionnalité et par fournisseur d’IA, modèle, outil, Skill et type de dossier ; consommation de tokens, coût et minutes d’activité. Les événements détaillés doivent être activés séparément",
               "Measure activity and feature use, diagnose crashes",
-              "Your consent (Art. 6(1)(a)); can be switched off at any time"
+              "Votre consentement (art. 6(1)(a)). Le site international ne les accepte pas tant qu’une nouvelle version de l’application de bureau n’a pas demandé votre consentement ; une fois celui-ci donné, vous pouvez les désactiver à tout moment"
             ],
             [
               "Server logs",
-              "Timestamp, request path, status code, IP address, user agent",
+              "Adresse IP, heure d’accès, URL de la requête (qui peut contenir un nom d’utilisateur, un identifiant d’appareil, un identifiant de conversation ou un numéro de commande), code d’état, taille de la réponse, page de provenance et informations sur le navigateur",
               "Keep the service secure, mitigate attacks, diagnose faults",
               "Our legitimate interest in operating a secure service (Art. 6(1)(f))"
             ],
             [
-                "Synchronisation du coffre de l'équipe/du cabinet (Team Vault)",
-                "Notes Markdown, pièces jointes et noms de fichiers/dossiers que les membres placent dans le coffre de l'équipe ou du cabinet ; identifiant de compte de l'auteur et date de chaque révision ; verrous de dossiers",
-                "Synchroniser le coffre entre les membres, conserver l'historique des versions et permettre la restauration, appliquer les verrous de dossiers",
-                "Exécution d'un contrat (art. 6(1)(b))",
+              "Synchronisation du coffre de l'équipe/du cabinet (Team Vault)",
+              "Notes Markdown, pièces jointes et noms de fichiers/dossiers que les membres placent dans le coffre de l'équipe ou du cabinet ; identifiant de compte de l'auteur et date de chaque révision ; verrous de dossiers",
+              "Synchroniser le coffre entre les membres, conserver l'historique des versions et permettre la restauration, appliquer les verrous de dossiers",
+              "Exécution d'un contrat (art. 6(1)(b))"
             ],
             [
-                "Tableau de charge de l'équipe (facultatif)",
-                "Par membre et par jour : minutes d'activité, lancements de l'application, échanges IA, appels d'outils IA, nombre de modifications par l'IA et manuelles, projets créés, tâches non attribuées ; par projet : minutes, échanges IA et modifications, avec le nom du projet seulement si l'équipe partage les noms de projets (sinon un code anonyme)",
-                "Afficher un tableau de charge aux responsables de l'équipe et du cabinet",
-                "Exécution d'un contrat (art. 6(1)(b))",
-            ],
+              "Tableau de charge de l'équipe (facultatif)",
+              "Par membre et par jour : minutes d'activité, lancements de l'application, échanges IA, appels d'outils IA, nombre de modifications par l'IA et manuelles, projets créés, tâches non attribuées ; par projet : minutes, échanges IA et modifications, avec le nom du projet seulement si l'équipe partage les noms de projets (sinon un code anonyme)",
+              "Afficher un tableau de charge aux responsables de l'équipe et du cabinet",
+              "Exécution d'un contrat (art. 6(1)(b))"
+            ]
           ]
         },
         {
           "type": "callout",
-          "text": "**About telemetry:** the IP address of a telemetry request is used in memory for rate limiting only and is **never written to the database**. Nothing records a link between the random install identifier and your account, so we cannot trace telemetry back to a person. Turning telemetry off in settings stops it entirely; nothing else about the product changes."
+          "text": "**À propos des statistiques d’utilisation :** à compter de la date d’entrée en vigueur de la présente politique, le site international n’accepte pas les statistiques d’utilisation de l’application de bureau et rejette toutes celles qu’il reçoit ; le tableau ci-dessus indique ce qu’enregistrent les journaux du serveur. Une future version de l’application de bureau expliquera d’abord que nous recevons ces statistiques et pourquoi, et vous demandera si vous souhaitez les activer. Une fois activées, vous pouvez les désactiver à tout moment dans les paramètres ; rien d’autre ne change dans le produit. Nous n’acceptons pas les statistiques accumulées avant que vous ne fassiez ce choix. Les statistiques utilisent un identifiant d’installation aléatoire, ne sont pas liées à votre compte et ne contiennent aucun contenu de document."
         },
         {
           "type": "p",
-          "text": "Where we rely on legitimate interests, we have weighed that interest against your rights and concluded it does not override them; the processing is limited to security and fault diagnosis, and you may object at any time under clause 10."
+          "text": "Lorsque nous nous fondons sur des intérêts légitimes, le traitement est limité à la sécurité et au diagnostic des pannes, et vous pouvez vous y opposer à tout moment au titre de la clause 10."
         },
         {
           "type": "p",
-          "text": "Providing the data marked as necessary for the contract is a condition of having an account: without it we cannot create or run one. Everything based on consent is genuinely optional."
+          "text": "Vous devez fournir les données nécessaires à la création et au fonctionnement d’un compte. Les données nécessaires aux autres fonctionnalités ne sont requises que lorsque vous les utilisez. Tout ce qui repose sur le consentement est facultatif."
         }
       ]
     },
@@ -215,10 +228,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "ul",
           "items": [
-            "Your documents, case files or project files and their contents — the desktop application is local-first and these stay on your device;",
+            "Vos documents, fichiers d’affaires ou fichiers de projet et leur contenu — ils restent par défaut sur votre appareil, à l’exception de ce que vous envoyez lorsque vous utilisez des fonctionnalités en ligne ;",
             "Your desktop AI conversations — the desktop application talks to the model provider directly; hosted processing and retention for the Office/WPS add-in are covered separately in clauses 6 and 8;",
             "Special category data under Art. 9 GDPR: we neither ask for nor want data revealing health, ethnicity, political opinions, religion, trade union membership, sex life or biometric identifiers;",
-            "Government identifiers, payment card numbers (Stripe handles those and we never see them), location, contacts, call logs, messages or photo libraries;",
+            "Les identifiants officiels, les numéros de carte de paiement (Stripe les traite et nous ne les voyons jamais), la localisation, les contacts, les journaux d’appels, les messages ou les photothèques (hormis les fichiers que vous choisissez de téléverser) ;",
             "Your browsing outside this service — we run no third-party analytics or advertising SDK, and we do not buy data about you from anyone."
           ]
         },
@@ -234,13 +247,13 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "The site sets one cookie:"
+          "text": "Le site dépose les cookies suivants. Vous pouvez les bloquer ou les supprimer dans votre navigateur :"
         },
         {
           "type": "table",
           "head": [
             "Name",
-            "Purpose",
+            "Finalité",
             "Attributes",
             "Lifetime"
           ],
@@ -250,16 +263,24 @@ export const legalDoc: LegalDocument = hydrate({
               "Keeps you signed in",
               "HttpOnly, SameSite=Lax, Secure",
               "30 days"
+            ],
+            [
+              "awd_site",
+              "Mémorise le site que vous choisissez",
+              "SameSite=Lax",
+              "1 an"
+            ],
+            [
+              "awd_lang",
+              "Mémorise la langue que vous choisissez",
+              "SameSite=Lax",
+              "1 an"
             ]
           ]
         },
         {
-          "type": "callout",
-          "text": "**This is why there is no cookie banner.** Under the ePrivacy Directive, consent is required for cookies that are not strictly necessary. Ours is strictly necessary — it exists only to keep you signed in and cannot be switched off while you stay signed in. We use no analytics, advertising or cross-site tracking cookies, so there is nothing to ask you about."
-        },
-        {
           "type": "p",
-          "text": "Web fonts are bundled into the site at build time, so loading a page makes no request to any third-party host. You can delete the cookie in your browser; the effect is the same as signing out."
+          "text": "Le site conserve également, dans le stockage local de votre navigateur, un brouillon de Skill inachevé et une indication que vous avez installé l’application de bureau. Les pages comportant une vérification humaine envoient à Cloudflare votre adresse IP et des signaux relatifs à votre navigateur et à votre appareil, à des fins de vérification et pour améliorer sa détection des robots."
         }
       ]
     },
@@ -272,7 +293,7 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "Running the service: identifying accounts, checking entitlements, settling charges, delivering what you bought;",
             "Security: spotting anomalous sign-ins and abuse, rate limiting, mitigating attacks, diagnosing faults;",
-            "Improving the product: aggregate statistics from anonymous telemetry showing which features get used and where people drop off;",
+            "Amélioration du produit : des données agrégées issues des statistiques d’utilisation, montrant quelles fonctionnalités sont utilisées et à quel endroit les personnes abandonnent ;",
             "Handling your feedback: reading what you send, reproducing the problem, fixing it and replying to you;",
             "Legal obligations: keeping the tax and accounting records the law requires;",
             "Communicating with you: service changes, security incidents, changes to the terms."
@@ -294,28 +315,40 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "We do not provide your personal data to third parties except as follows. Each of these acts as our processor or as an independent controller for its own purposes, under its own published terms."
+          "text": "Nous ne communiquons pas vos données personnelles à des tiers, sauf dans les cas suivants."
         },
         {
           "type": "table",
           "head": [
             "Recipient",
             "Données",
-            "Purpose",
+            "Finalité",
             "Location"
           ],
           "rows": [
             [
-              "Stripe, Inc. and Stripe Payments Europe, Ltd.",
+              "Stripe",
               "Order number, amount, currency, item description, your billing country and any tax registration number you enter; card details go to Stripe directly and never reach us",
               "Take payment, calculate and collect tax, handle refunds and chargebacks",
-              "Ireland and United States"
+              "États-Unis et autres lieux publiés par Stripe"
             ],
             [
-              "OpenRouter, Inc.",
+              "{__T_G_nameEn__}",
+              "Les données conservées sur les serveurs du site international et dans ses sauvegardes",
+              "Détient les comptes des serveurs et du stockage de sauvegarde",
+              "Chine continentale ; les données sont stockées à Singapour"
+            ],
+            [
+              "Zhen Shan Mei Grace Legacy Limited (Hong Kong)",
+              "Fichiers relayés par les envois depuis le téléphone",
+              "Détient le compte de stockage des envois depuis le téléphone",
+              "Hong Kong ; fichiers stockés à Singapour"
+            ],
+            [
+              "OpenRouter, Inc. et le fournisseur d’inférence du modèle que vous sélectionnez",
               "Content you send to the AI; the quota key issued for you",
               "Route model calls, meter usage",
-              "United States"
+              "États-Unis ; le fournisseur d’inférence dépend du modèle"
             ],
             [
               "GitHub, Inc.",
@@ -324,38 +357,74 @@ export const legalDoc: LegalDocument = hydrate({
               "United States"
             ],
             [
-              "Alibaba Cloud (Singapore) Private Limited",
-              "Server and network-level technical data for this site",
-              "Hosting and network for this site",
+              "Alibaba Cloud",
+              "Données stockées dans le site web, les bases de données, les sauvegardes et les fichiers téléversés",
+              "Hébergement et stockage",
               "Singapore"
             ],
             [
-              "Our feedback inbox",
+              "Resend",
+              "Adresse e-mail et message",
+              "Envoyer les codes et les notifications",
+              "United States"
+            ],
+            [
+              "Alibaba Cloud Direct Mail",
+              "Adresse e-mail et code",
+              "Envoyer les codes aux boîtes e-mail de Chine continentale",
+              "Chine continentale"
+            ],
+            [
+              "Cloudflare",
+              "Adresse IP, signaux du navigateur et de l’appareil",
+              "Vérification humaine",
+              "États-Unis et son réseau mondial"
+            ],
+            [
+              "Bocha, Qichacha, Tushare, PKULaw",
+              "Termes de recherche lorsque vous utilisez la recherche",
+              "Recherche sur le web, sur les entreprises, sur les valeurs mobilières et juridique",
+              "Chine continentale"
+            ],
+            [
+              "Alibaba Cloud OCR et Tingwu",
+              "Images ou enregistrements que vous soumettez",
+              "Reconnaissance de texte, transcription",
+              "Chine continentale"
+            ],
+            [
+              "L’App Store et son vendeur enregistré, Beijing Jingwei Zi Yi Technology Co Ltd ; Google Play et son développeur enregistré, Zhen Shan Mei Grace Legacy Limited",
+              "Relevés de vos achats en boutique",
+              "Traiter les achats en boutique",
+              "États-Unis, Chine continentale, Hong Kong"
+            ],
+            [
+              "Boîte de réception des retours",
               "Only the feedback you actively choose to send, with anything you attach to it",
               "Diagnose and fix the problem you reported",
-              "Mainland China — see clause 7"
+              "Singapour ; Chine continentale pour les versions antérieures à 0.93.0"
             ]
           ]
         },
         {
           "type": "callout",
-          "text": "**Where AI content actually goes deserves a note.** The direct desktop connection described below does not apply to the Office/WPS add-in, which uses the hosted route set out in this clause. When you use the platform AI channel in the desktop application, your content goes **directly** from your machine to OpenRouter and never passes through our servers — we only issue the quota key and cannot see your conversations. When you use the website's \"AI-assisted Skill drafting\", the brief you type is relayed to OpenRouter by our server. Either way, the content leaves the country you are in. When the international site issues your platform AI key and model list, it looks up your country or region from your IP address in a database kept on our own server, to decide which models are available in your region; the lookup is not sent to any third party, neither your IP address nor the result is stored, and the code is cached only on your device for up to 24 hours."
+          "text": "**La destination réelle du contenu IA mérite une précision.** La connexion directe depuis l’application de bureau décrite ci-dessous ne s’applique pas au complément Office/WPS, qui emprunte la voie hébergée exposée dans la présente clause. Lorsque vous utilisez le canal IA de la plateforme dans l’application de bureau, votre contenu va **directement** de votre machine à OpenRouter et ne passe jamais par nos serveurs — nous ne faisons qu’émettre la clé de quota et ne pouvons pas voir vos conversations. Lorsque vous utilisez la « rédaction de Skills assistée par IA » du site web, les instructions que vous saisissez sont relayées à OpenRouter par notre serveur. Le contenu peut être traité en dehors du pays dans lequel vous vous trouvez. Lorsque le site international émet votre clé d’IA de plateforme et la liste des modèles, il recherche votre pays ou région à partir de votre adresse IP dans une base de données conservée sur notre propre serveur, afin de déterminer quels modèles sont disponibles dans votre région ; cette recherche n’est envoyée à aucun tiers, ni votre adresse IP ni le résultat ne sont stockés, et le code est mis en cache uniquement sur votre appareil pendant 24 heures au maximum."
         },
         {
           "type": "p",
-          "text": "**Vérification des mises à jour de l'application.** Une fois un site choisi, l'application de bureau télécharge régulièrement un manifeste de mise à jour signé et, lorsqu'une version plus récente existe, le paquet de mise à jour ou le programme d'installation correspondant. Tout ce qui est téléchargé est vérifié avant utilisation avec la clé publique intégrée à l'application et les empreintes indiquées dans le manifeste. Ces requêtes se limitent à récupérer des fichiers ; aucune donnée de document, de projet ou de compte n'est envoyée, et le serveur voit votre adresse IP et l'heure de la requête. Hôtes utilisés : notre source de mises à jour www.aiworkdeck.com (chemin /update/desktop/) et les téléchargements GitHub Release sur github.com (GitHub redirige vers son propre hôte de stockage de fichiers pour servir le fichier). Le site Chine essaie d'abord notre source de mises à jour, puis GitHub ; le site international essaie d'abord GitHub et, **si GitHub est injoignable (par exemple depuis un réseau de Chine continentale), se rabat sur notre source de mises à jour**, qui sert les mêmes fichiers signés. Les clean builds n'utilisent que la source de mises à jour inscrite dans le programme d'installation, et les instances isolées (par exemple avec AWD_HOME défini) ne recherchent pas de mises à jour."
+          "text": "**Vérification des mises à jour de l’application.** Une fois un site choisi, l’application de bureau télécharge périodiquement un manifeste de mise à jour signé et, lorsqu’une version plus récente existe, le paquet de mise à jour ou le programme d’installation correspondant. Tout ce qui est téléchargé est vérifié avant utilisation au moyen de la clé publique intégrée à l’application et des empreintes figurant dans le manifeste. Ces requêtes ne font que récupérer des fichiers ; aucune donnée de document, de projet ou de compte n’est téléversée, et le serveur reçoit votre adresse IP, l’heure de la requête et l’URL de la requête. Hôtes utilisés : la source de mise à jour www.aiworkdeck.com (exploitée par Beijing Gongfu, chemin /update/desktop/) et les téléchargements GitHub Release sur github.com (GitHub redirige vers son propre hôte de stockage de fichiers pour servir le fichier). Le site chinois essaie d’abord cette source de mise à jour, puis GitHub ; le site international essaie d’abord GitHub et, **si GitHub est inaccessible (par exemple sur un réseau de Chine continentale), se rabat sur cette source de mise à jour**, qui sert les mêmes fichiers signés. Les builds propres utilisent uniquement la source de mise à jour inscrite dans le programme d’installation, et les instances isolées (par exemple avec AWD_HOME défini) ne recherchent pas de mises à jour."
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.relayInbox,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.relayInboxIntl
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.relayAssistants
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.assistantContext,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.assistantContext
         },
         {
           "type": "p",
@@ -372,56 +441,12 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "{__T_C_crossBorder__}"
         },
         {
-          "type": "table",
-          "head": [
-            "Transfer",
-            "Destination",
-            "Safeguard we rely on"
-          ],
-          "rows": [
-            [
-              "Running your account, wallet and the website itself",
-              "{__T_C_controllerHosting__}",
-              "Necessary for performance of your contract with us (Art. 49(1)(b) GDPR); contractual commitments with the hosting provider"
-            ],
-            [
-              "Content you send through the platform AI channel, the Office/WPS add-in or AI-assisted Skill drafting",
-              "United States (OpenRouter, Inc.)",
-              "Standard Contractual Clauses in the provider's terms, and necessity for performance of the feature you asked for"
-            ],
-            [
-              "Payments",
-              "Ireland and United States (Stripe)",
-              "Standard Contractual Clauses in Stripe's data processing agreement; EU-US Data Privacy Framework where applicable"
-            ],
-            [
-              "Installer downloads",
-              "United States (GitHub, Inc.)",
-              "Necessary for performance; Standard Contractual Clauses in the provider's terms"
-            ],
-            [
-              "Fichiers de mise à jour de l'application lorsque GitHub est injoignable",
-              "Chine continentale (notre serveur de Pékin, www.aiworkdeck.com)",
-              "Nécessaire à la fonction de mise à jour que vous utilisez ; le serveur ne voit que votre adresse IP et l'heure de la requête"
-            ],
-            [
-              "Product feedback you choose to send",
-              "Mainland China (our own server)",
-              "Your explicit consent, given by sending the feedback (Art. 49(1)(a) GDPR)"
-            ]
-          ]
-        },
-        {
-          "type": "callout",
-          "text": "**Feedback you send reaches a server in mainland China. We want you to know that before you press send.** The feedback inbox is a machine we operate in Beijing, shared with our China service. Chinese law gives state authorities powers to compel access to data held there that are broader than those in the EEA, the UK or Hong Kong, and no contractual safeguard we could offer would change that. We therefore treat feedback as consent-based and entirely optional: the product works exactly the same if you never send any. **Do not paste client material, case details or anything confidential into a feedback message.** If you want to report a problem without that transfer, email us instead and say so."
-        },
-        {
-          "type": "callout",
-          "text": "**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads from this site are currently served only by GitHub, which cannot be avoided. When GitHub cannot be reached, the desktop app's update files come from our Beijing server www.aiworkdeck.com, which sees only your IP address and the time of the request."
+          "type": "p",
+          "text": "Les retours sur le produit sont entièrement facultatifs. N’y incluez pas de documents de clients, de détails d’affaires ni d’informations confidentielles."
         },
         {
           "type": "p",
-          "text": "Where a transfer rests on your consent, you can withdraw it at any time — stop sending feedback, or switch the AI channel — and we stop the corresponding transfer. Withdrawal does not affect the lawfulness of what happened before it. You can ask us for a copy of the relevant transfer safeguards by email."
+          "text": "L’application de bureau peut utiliser à la place votre propre fournisseur de modèles ou un modèle local ; le contenu IA ne passe alors pas par OpenRouter."
         }
       ]
     },
@@ -431,7 +456,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "callout",
-          "text": "**Add-in document and conversation retention.** Inline document bodies and raw tool arguments/results are used for the current turn and transient memory caches, not stored in the request queue or conversation history. The add-in does not automatically create durable conversation summaries. Queued input bodies expire after at most 30 minutes and may be evicted earlier or lost on restart; a new upload is then required. User messages, AI replies and reasoning remain as conversation history **until the user deletes the conversation, with no separate automatic expiry**. This includes document text pasted by the user or quoted by the AI. Conversation deletion also removes queue requests and derived summaries and clears document caches; billing usage records remain. Copies already mirrored to a desktop project follow that project's rules and are not remotely erased by deleting the cloud conversation. Earlier versions stored inline bodies in the queue and tool excerpts and summaries in conversation storage. This update removes historical inline bodies from the live request queue. It also removes raw tool excerpts and derived summaries from conversations still identifiable as Office/WPS add-in conversations through their request-source records. Historical conversations without those source records cannot be reliably classified and are not covered by this Office-specific cleanup. Operational backups and material already sent to third parties are separate; this is not a promise of retrospective erasure of every copy."
+          "text": "**Conservation des documents et des conversations du complément.** Le corps des documents inclus directement dans les requêtes et les arguments et résultats bruts des outils sont utilisés pour le tour en cours et dans des caches temporaires en mémoire ; ils ne sont pas stockés dans la file des requêtes ni dans l’historique des conversations. Le complément ne crée pas automatiquement de résumés durables des conversations. Le corps des entrées en file d’attente expire au bout de 30 minutes au maximum et peut être évincé plus tôt ou perdu lors d’un redémarrage ; un nouveau téléversement est alors nécessaire. Les messages des utilisateurs, les réponses de l’IA et le raisonnement restent dans l’historique des conversations **jusqu’à ce que l’utilisateur supprime la conversation, sans expiration automatique distincte**. Cela inclut le texte de document collé par l’utilisateur ou cité par l’IA. La suppression d’une conversation supprime également les requêtes en file d’attente et les résumés dérivés et vide les caches de documents ; les enregistrements d’utilisation à des fins de facturation sont conservés. Les copies déjà répliquées dans un projet de l’application de bureau suivent les règles de ce projet et ne sont pas effacées à distance par la suppression de la conversation dans le cloud. Les versions antérieures stockaient le corps des documents inclus directement dans les requêtes dans la file d’attente, et des extraits et résumés des outils dans le stockage des conversations. Les sauvegardes d’exploitation et les éléments déjà envoyés à des tiers constituent des cas distincts ; la présente n’est pas une promesse d’effacement rétroactif de toutes les copies."
         },
         {
           "type": "table",
@@ -465,30 +490,34 @@ export const legalDoc: LegalDocument = hydrate({
               "24 months, or until the reported issue is closed and any reply to you is sent, whichever is later; deleted on request at any time"
             ],
             [
-              "Anonymous telemetry",
+              "Statistiques d’utilisation",
               "24 months, then deleted on a rolling basis"
             ],
             [
               "Server logs",
-              "90 days"
+              "Six mois civils"
             ],
             [
-                "Synchronisation du coffre de l'équipe/du cabinet (Team Vault)",
-                "Conservé tant que l'équipe ou le cabinet existe ; les fichiers supprimés et les versions antérieures sont conservés dans l'historique afin de pouvoir être restaurés ; le contenu rédigé par un membre reste dans le coffre de l'équipe après son départ. Contactez-nous pour supprimer l'intégralité du coffre d'une équipe ou d'un cabinet. Le contenu du coffre n'est envoyé aux modèles d'IA que lorsqu'un membre utilise une fonction d'IA qui le lit (par exemple la mémoire d'équipe dans le chat IA) ; nous ne l'utilisons pas pour entraîner des modèles",
+              "Synchronisation du coffre de l'équipe/du cabinet (Team Vault)",
+              "Conservé tant que l'équipe ou le cabinet existe ; les fichiers supprimés et les versions antérieures sont conservés dans l'historique afin de pouvoir être restaurés ; le contenu rédigé par un membre reste dans le coffre de l'équipe après son départ. Contactez-nous pour supprimer l'intégralité du coffre d'une équipe ou d'un cabinet. Le contenu du coffre n'est envoyé aux modèles d'IA que lorsqu'un membre utilise une fonction d'IA qui le lit (par exemple la mémoire d'équipe dans le chat IA) ; nous ne l'utilisons pas pour entraîner des modèles"
             ],
             [
-                "Tableau de charge de l'équipe (facultatif)",
-                "Rien n'est accepté tant qu'un administrateur du cabinet (pour une équipe hors cabinet : un administrateur de l'équipe) n'a pas activé le tableau ; une fois activé, les postes peuvent envoyer jusqu'aux 30 derniers jours. Le désactiver masque les données sans les supprimer. Conservé tant que l'équipe existe ; une équipe qui rejoint un autre cabinet emporte son historique, que les administrateurs de l'équipe principale de ce cabinet peuvent alors voir. Lorsqu'un membre supprime son compte, ses données sont immédiatement anonymisées et l'équipe ne conserve que des totaux anonymes ; vous pouvez aussi nous demander de les supprimer",
-            ],
+              "Tableau de charge de l'équipe (facultatif)",
+              "Rien n'est accepté tant qu'un administrateur du cabinet (pour une équipe hors cabinet : un administrateur de l'équipe) n'a pas activé le tableau ; une fois activé, les postes peuvent envoyer jusqu'aux 30 derniers jours. Le désactiver masque les données sans les supprimer. Conservé tant que l'équipe existe ; une équipe qui rejoint un autre cabinet emporte son historique, que les administrateurs de l'équipe principale de ce cabinet peuvent alors voir. Lorsqu'un membre supprime son compte, ses données sont immédiatement anonymisées et l'équipe ne conserve que des totaux anonymes ; vous pouvez aussi nous demander de les supprimer"
+            ]
           ]
         },
         {
           "type": "callout",
-          "text": "**On deletion.** You can close your account yourself from your account page. Within 30 days we delete your profile, credentials, account key hashes and session data, and we anonymise everything else that is not covered by the retention rule above. What survives is the financial record: order and ledger rows, stripped down to the transaction identifier, amount, tax data and dates needed to satisfy tax and company law. That subset is not something we are allowed to delete on request, and no provider in this position can honestly promise otherwise."
+          "text": "**Lors de la suppression.** Vous pouvez fermer votre compte vous-même depuis la page de votre compte. Dans un délai de 30 jours, nous supprimons votre profil, vos identifiants de connexion, les empreintes de vos clés de compte et les données de session, et nous anonymisons tout le reste qui n’est pas couvert par la règle de conservation ci-dessus. Hormis les journaux du serveur et les copies de sauvegarde, qui relèvent du tableau ci-dessus et du paragraphe suivant, ce qui subsiste est l’enregistrement financier : les lignes de commandes et du grand livre, réduites à l’identifiant de transaction, au montant, aux données fiscales et aux dates nécessaires pour satisfaire au droit fiscal et au droit des sociétés. Nous ne sommes pas autorisés à supprimer ce sous-ensemble sur demande, et aucun prestataire dans cette situation ne peut honnêtement promettre le contraire."
         },
         {
           "type": "p",
-          "text": "**Historique des projets dans la sauvegarde cloud.** Désactiver l'historique des versions d'un projet (ce qui supprime son historique) ou supprimer le projet supprime également les copies d'historique de ce projet de la sauvegarde cloud (hors connexion, à la prochaine connexion) ; les copies conservées dans nos sauvegardes chiffrées de serveur expirent sous 28 jours."
+          "text": "**Historique des projets dans la sauvegarde cloud.** La désactivation de l’historique des versions d’un projet (suppression de son historique) ou la suppression du projet supprime également les copies de l’historique de ce projet dans la sauvegarde cloud (en cas d’absence de connexion, lors de la prochaine connexion) ; les copies présentes dans les sauvegardes du serveur sont traitées au paragraphe suivant."
+        },
+        {
+          "type": "p",
+          "text": "**Copies dans les sauvegardes.** Les copies présentes dans les sauvegardes ne disparaissent pas immédiatement lorsque vous supprimez du contenu ou fermez votre compte. Les sauvegardes courantes dans le stockage de sauvegarde sont supprimées selon une règle d’expiration de 21 jours, les anciennes versions étant conservées 7 jours de plus, et les sauvegardes courantes sur le serveur sont remplacées à leur tour par de nouvelles."
         },
         {
           "type": "p",
@@ -542,7 +571,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "How to exercise them: edit your details, revoke account keys, switch telemetry off, and close your account yourself from your account page. For anything else, write to  saying which account you mean and what you want. We may ask you to verify your identity, and we will not ask for more identifying data than necessary to do so."
+          "text": "Comment les exercer : modifiez vos informations, révoquez des clés de compte et fermez votre compte depuis la page de votre compte ; désactivez les statistiques d’utilisation dans les paramètres de l’application de bureau. Pour toute autre demande, écrivez à {__T_E_contactEmail__} en précisant de quel compte il s’agit et ce que vous souhaitez. Nous pouvons vous demander de vérifier votre identité, et nous ne demanderons pas plus de données d’identification que nécessaire à cette fin."
         },
         {
           "type": "callout",
@@ -560,7 +589,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "A parent or guardian who becomes aware of such a case can reach us at  and we will act on it without delay."
+          "text": "Un parent ou tuteur qui a connaissance d’un tel cas peut nous contacter à {__T_E_contactEmail__} et nous agirons sans délai."
         }
       ]
     },
@@ -584,7 +613,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "For any question, request or complaint about this policy or our handling of your personal data, write to . We reply within one month."
+          "text": "Pour toute question, demande ou réclamation concernant la présente politique ou notre traitement de vos données personnelles, écrivez à {__T_E_contactEmail__}. Nous répondons dans un délai d’un mois."
         },
         {
           "type": "p",

@@ -1,7 +1,9 @@
+import { siteConfig } from './site-config';
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { getDb, withTransaction } from './db';
-import { findUserById, findUserByAccount, findUserByPhone, findOrCreateByPhone, findOrCreateByEmail, hashPassword, isDeletedUser, PasswordCheckBusy, type User } from './users';
+import { agreementFor, TERMS_VERSION, type TermsSource } from './terms-consent';
+import { updateTermsAcceptance, findUserById, findUserByAccount, findUserByPhone, findOrCreateByPhone, findOrCreateByEmail, hashPassword, isDeletedUser, PasswordCheckBusy, type User } from './users';
 import { phoneIsAccount } from './phone-policy';
 import { emailIsAccount } from './mail-policy';
 import { verifyCode as verifySms, SCENE_SIGNIN, SCENE_PASSWORD_RESET, normalizePhone, SmsError } from './sms-auth';
@@ -19,8 +21,10 @@ const digest = (token: string) => crypto.createHash('sha256').update(token).dige
 export class PasswordFlowError extends Error {
   constructor(public code: string, public status = 400) { super(code); }
 }
+/** 旧版 Office 窗格原样显示这句；请求里没有界面语言，所以中英文一起给。 */
+const REGISTER_FIRST = `请先到 ${siteConfig.host} 注册账户，再回来登录。 / Please create your account at ${siteConfig.host} first, then come back and sign in.`;
 export function passwordError(error: unknown) {
-  if (error instanceof PasswordFlowError) return NextResponse.json({ error: error.code }, { status: error.status });
+  if (error instanceof PasswordFlowError) return NextResponse.json({ error: error.code, ...(error.code === 'terms_required' ? { message: REGISTER_FIRST } : {}) }, { status: error.status });
   if (error instanceof PasswordCheckBusy) return NextResponse.json({ error: 'service_unavailable' }, { status: 503 });
   if (error instanceof SmsError || error instanceof MailError) return NextResponse.json({ error: 'invalid_code' }, { status: 401 });
   return NextResponse.json({ error: 'internal_error' }, { status: 500 });
@@ -65,7 +69,8 @@ export function reviewLoginUser(body: Record<string, unknown>): User | null {
   if (found.created) { try { grantSignupBonus(found.user.id); } catch { /* retain review account provisioning */ } }
   return found.user;
 }
-export function verifyFirstContact(body: Record<string, unknown>) {
+/** termsSource：新账户在哪里接受了条款；null 表示没有，不记录。 */
+export function verifyFirstContact(body: Record<string, unknown>, termsSource: TermsSource | null = 'signup_page') {
   const contact = contactFrom(body);
   const rawInviteCode = typeof body.inviteCode === 'string' ? body.inviteCode.trim() : '';
   if (rawInviteCode) {
@@ -74,8 +79,13 @@ export function verifyFirstContact(body: Record<string, unknown>) {
   }
   const code = typeof body.code === 'string' ? body.code : '';
   const normalized = contact.kind === 'phone' ? verifySms(SCENE_SIGNIN, contact.account, code) : verifyMail(SCENE_SIGNIN, contact.account, code);
-  const { user, created } = contact.kind === 'phone' ? findOrCreateByPhone(normalized) : findOrCreateByEmail(normalized);
+  // 国际站：没有展示并接受现行条款，就不建新账户。先验码再判断，不让人不凭验证码就试出某个地址有没有账户
+  const agreement = termsSource && agreementFor(body.termsVersion, termsSource, body.lang);
+  if (TERMS_VERSION !== null && !agreement && !findUserByAccount(normalized)) throw new PasswordFlowError('terms_required', 409);
+  const { user, created } = contact.kind === 'phone' ? findOrCreateByPhone(normalized) : findOrCreateByEmail(normalized, agreement ?? undefined);
   if (created) { try { grantSignupBonus(user.id); } catch { /* grant remains retryable */ } }
+  // 注册到一半、状态写着已同意而记录缺了的，重新注册时补上；别的老账户不在这里算同意
+  if (agreement && !created && user.termsVersion === agreement.version) updateTermsAcceptance(user.id, agreement);
   if (rawInviteCode) {
     const bindRes = bindCircleFirm(user.id, rawInviteCode);
     if (!bindRes.ok && bindRes.error !== 'already_bound_same') {

@@ -2048,6 +2048,45 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
     },
   },
   {
+    // 国际站同意卡片的「以后再说」：只在本次登录内收起（lib/terms-consent.ts）。存会话令牌的哈希，不是同意记录；
+    // 单独成表，免得为收起一张卡片去整份重写登录会话。旧代码不读这张表。
+    // 65–69 留给同时在审的其他 PR：编号相同的话，后上线的那一条会被跳过。
+    version: 70,
+    up(d) {
+      d.exec(`CREATE TABLE IF NOT EXISTS terms_card_hidden (
+        sessionHash TEXT PRIMARY KEY,
+        expiresAt   TEXT NOT NULL
+      );
+      -- 同意国际站条款的记录：每次同意一行，只加不改，注销后仍保留（lib/terms-consent.ts）。
+      CREATE TABLE IF NOT EXISTS terms_agreement (
+        id           INTEGER PRIMARY KEY AUTOINCREMENT,
+        userId       TEXT NOT NULL,
+        termsVersion TEXT NOT NULL,
+        textLang     TEXT,
+        agreedAt     TEXT NOT NULL,
+        company      TEXT NOT NULL,
+        source       TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_terms_agreement_user ON terms_agreement(userId);
+      CREATE TRIGGER IF NOT EXISTS terms_agreement_no_update BEFORE UPDATE ON terms_agreement
+        BEGIN SELECT RAISE(ABORT, 'terms_agreement rows are never changed'); END;
+      -- 北京公富的老账户换约时对个人信息出境的单独同意和撤回：每次一行，与换约记录分开，只加不改，注销后仍保留。
+      CREATE TABLE IF NOT EXISTS cross_border_consent (
+        id            INTEGER PRIMARY KEY AUTOINCREMENT,
+        userId        TEXT NOT NULL,
+        action        TEXT NOT NULL CHECK (action IN ('given', 'withdrawn')),
+        noticeVersion TEXT NOT NULL,
+        textLang      TEXT,
+        at            TEXT NOT NULL,
+        recipient     TEXT NOT NULL,
+        source        TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_cross_border_consent_user ON cross_border_consent(userId);
+      CREATE TRIGGER IF NOT EXISTS cross_border_consent_no_update BEFORE UPDATE ON cross_border_consent
+        BEGIN SELECT RAISE(ABORT, 'cross_border_consent rows are never changed'); END;`);
+    },
+  },
+  {
     // Web client: separate consent to possible processing outside mainland China (dev-board#2650), one row per account.
     // 65, 68 and 70 are taken by other open changes; the runner applies any missing number, so a gap is harmless.
     version: 71,

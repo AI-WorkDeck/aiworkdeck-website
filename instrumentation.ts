@@ -18,6 +18,7 @@ export async function register() {
         const { finishClosings } = await import('@/lib/account-closing');
         const { clearExpiredResponses } = await import('@/lib/gateway/idempotency');
         const { purgeFinishedRequests } = await import('@/lib/account-requests');
+        const { purgeTermsAgreements } = await import('@/lib/terms-consent');
         setInterval(() => {
             // 接着做没做完的注销收尾，并发出相关告警
             finishClosings().catch(() => {});
@@ -30,6 +31,8 @@ export async function register() {
             // 网关返回内容过了重试时间就清，每小时的对账任务兜底
             try { clearExpiredResponses(); } catch { /* next minute */ }
             try { purgeFinishedRequests(); } catch { /* next minute */ }
+            // 注销满保留期的条款同意记录
+            try { purgeTermsAgreements(); } catch (e) { console.error('[terms] clean-up skipped:', e instanceof Error ? e.message : 'error'); }
         }, 60_000).unref();
     }
 }

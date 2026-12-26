@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, CheckCircle, XCircle, BadgeCheck } from 'lucide-react';
 import { formatPrice } from '@/lib/price';
 import { siteConfig } from '@/lib/site-config';
+import { goToTermsCard } from '@/lib/terms-required';
 
 /**
  * 付费条目购买入口（PR-W3）。与充值对话框同一套订单接口（kind=purchase + skuId），
@@ -84,6 +85,17 @@ export function BuyButton({
 
     useEffect(() => stopPolling, []);
 
+    // 点「同意」后回到这里，接着下刚才那一单；参数用完就从地址栏去掉。
+    // 这段必须在下面两处提前返回之前：买完后按钮变成「已拥有」，钩子的数量不能变
+    useEffect(() => {
+        const url = new URL(window.location.href);
+        if (url.searchParams.get('buy') !== skuId) return;
+        url.searchParams.delete('buy');
+        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+        if (!owned && loggedIn) handleOpen();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
     if (owned) {
         return (
             <span
@@ -107,7 +119,7 @@ export function BuyButton({
         );
     }
 
-    const pollPaymentStatus = (orderNo: string) => {
+    function pollPaymentStatus(orderNo: string) {
         let count = 0;
         stopPolling();
         pollTimer.current = setInterval(async () => {
@@ -129,9 +141,9 @@ export function BuyButton({
                 setErrorMsg(labels.timeout);
             }
         }, 2000);
-    };
+    }
 
-    const createOrder = async () => {
+    async function createOrder() {
         setStatus('creating');
         setErrorMsg('');
         setQrCode('');
@@ -149,6 +161,7 @@ export function BuyButton({
                 }),
             });
             const data = await res.json();
+            if (goToTermsCard(data, `${window.location.pathname}?buy=${encodeURIComponent(skuId)}`)) return;
             if (data.success) {
                 if (data.status === 'paid') {
                     setStatus('success');
@@ -178,12 +191,12 @@ export function BuyButton({
             setStatus('error');
             setErrorMsg(labels.failed);
         }
-    };
+    }
 
-    const handleOpen = () => {
+    function handleOpen() {
         setOpen(true);
         createOrder();
-    };
+    }
 
     const handleClose = () => {
         stopPolling();

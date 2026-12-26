@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, siteConfigOf, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/nl.json';
@@ -10,6 +10,8 @@ const C = companyLegalContent(dictionary.companyEntity, 'nl');
 
 const E = siteConfig.legalEntity;
 const TOKENS: Record<string, string> = {
+  G_nameEn: siteConfigOf('cn').legalEntity.nameEn,
+  G_nameZh: siteConfigOf('cn').legalEntity.nameZh,
   C_operator: C.operator,
   C_controller: C.controller,
   C_separateServices: C.separateServices,
@@ -52,17 +54,16 @@ export const legalDoc: LegalDocument = hydrate({
   "eyebrow": "Legal",
   "title": "Terms of Service",
   "effectiveLabel": "Effective {__T_SITE_LEGAL_EFFECTIVE_DATE__} · {__T_C_revision__}",
-  "intro": "These Terms form an agreement between you and {__T_E_nameEn__} (\"we\", \"us\") covering {__T_siteConfig_host__}, the AI WorkDeck desktop application, the Office add-ins, the Skill and plugin plazas and related services (together, the \"Service\"). By registering an account, generating an account key or otherwise using the Service, you confirm that you have read, understood and accepted these Terms.",
+  "intro": "Deze Voorwaarden vormen een overeenkomst tussen u en {__T_E_nameEn__} (“wij”, “ons”) over www.workdeck.ai, de AI WorkDeck-desktopapplicatie, de Office-invoegtoepassingen, de Skill- en plug-inmarktplaatsen en bijbehorende diensten (samen de “Dienst”). Door een account te registreren, een accountsleutel aan te maken of de Dienst anderszins te gebruiken, bevestigt u dat u deze Voorwaarden hebt gelezen, begrepen en aanvaard. Voor accounts die zijn geregistreerd voordat deze Voorwaarden van kracht werden, zie clausule 1.",
   "highlightsTitle": "The short version",
   "highlights": [
     "**AI output is not legal advice.** We do not provide legal services and no lawyer-client or agency relationship arises from your use of the Service. AI output may contain incorrect facts, repealed provisions and cases that do not exist. You must verify it independently before relying on it.",
-    "**The desktop application's interface is currently available in Chinese only.** The website is bilingual, but the software you download is not. Please confirm this works for you before you buy anything — see clause 2.",
     "**You are responsible for what you send to the AI.** Content you send through the platform AI channel is transmitted to a model provider in the United States. Do not submit material you are not permitted to disclose.",
     "**An account key is equivalent to your credentials.** It is shown in full only once; the consequences of disclosure are yours. Revoke it in your account immediately if it leaks.",
     "**Credits granted by us (creator earnings, gifts, redemption codes) expire 24 months after they are credited and cannot be withdrawn.** Credits you top up yourself never expire and can be refunded when you close your account. Spending draws on the expiring balance first.",
     "**If you are a consumer in the EU, EEA or UK, buying Credits starts immediate performance and ends your 14-day right of withdrawal for that purchase.** You are asked to confirm this at checkout. We still refund a purchase whose Credits you have not spent — see clause 7.",
     "**Our liability is capped** — see clause 12. The cap does not exclude liability for our wilful misconduct or gross negligence, for death or personal injury, or for anything the law does not allow us to exclude.",
-    "**Disputes go to arbitration before  under ** — see clause 16. If you are a consumer, that clause does not take away the protections of the mandatory law where you live.",
+    "**Geschillen worden voorgelegd aan arbitrage bij het Hong Kong International Arbitration Centre (HKIAC) naar het recht van de Speciale Administratieve Regio Hongkong** — zie clausule 16. Als u consument bent, ontneemt die clausule u niet de bescherming van het dwingende recht van de plaats waar u woont.",
     "{__T_C_separateServices__}"
   ],
   "tocTitle": "Contents",
@@ -84,8 +85,12 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "{__T_C_separateServices__}"
         },
         {
-          "type": "callout",
-          "text": "**The desktop application ships with a Chinese-language interface.** This website is available in English and Chinese, but the software itself — menus, dialogs, settings, error messages — is currently Chinese only, and so is most of the in-app help. The AI features respond in the language you write in, and documents you edit are unaffected. We say this plainly here because it is the single thing most likely to disappoint someone who buys on the strength of an English website. If it is a problem for you, do not buy."
+          "type": "p",
+          "text": "Vanaf de ingangsdatum van deze Voorwaarden beheren wij de internationale site. Vóór die datum werd deze beheerd door Beijing Gongfu. Beijing Gongfu is houder van de server- en back-upopslagaccounts van de internationale site; zie clausule 6 van het Privacybeleid. Beijing Gongfu is geen partij bij deze Voorwaarden."
+        },
+        {
+          "type": "p",
+          "text": "**Eerder geregistreerde accounts.** Als u zich hebt geregistreerd voordat deze Voorwaarden van kracht werden, gelden ze voor u vanaf het moment waarop u er uitdrukkelijk mee akkoord gaat. Voortgezet gebruik van de Dienst geldt niet als akkoord, en totdat u akkoord gaat, blijft uw eerdere overeenkomst van kracht. Of u nu wel of niet akkoord gaat, uw account, Credits-saldo, gekochte rechten en accountsleutels blijven geldig, en terugbetalingen gaan terug naar de oorspronkelijke betaalmethode. Bedragen die u eerder voor de internationale site hebt betaald, tellen mee voor het aansprakelijkheidsplafond in clausule 12."
         },
         {
           "type": "p",
@@ -169,7 +174,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "The exceptions are features you trigger yourself. When you use the platform AI channel, the content you choose to send is processed by a model provider. When you use plugins that require network access (speech synthesis, document parsing), the relevant content goes to that provider. When you send us product feedback, the text and any attachment you include are uploaded to our feedback inbox. The Privacy Policy sets out each of these flows and where the servers are."
+          "text": "De uitzonderingen zijn functies die u zelf activeert. Wanneer u het AI-kanaal van het platform gebruikt, wordt de inhoud die u ervoor kiest te verzenden verwerkt door een modelaanbieder. Wanneer u plug-ins gebruikt die netwerktoegang vereisen (spraaksynthese, documentontleding), gaat de betreffende inhoud naar die aanbieder. Wanneer u de teamkluis, mobiele uploads of de cloudback-up gebruikt, wordt de betreffende inhoud op een server opgeslagen. Wanneer u ons productfeedback stuurt, worden de tekst en elke bijlage die u toevoegt geüpload naar onze feedbackinbox. In het Privacybeleid worden elk van deze gegevensstromen en de locaties van de servers beschreven."
         },
         {
           "type": "p",
@@ -225,7 +230,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "Credits are the single unit of account across the Service. Topping up gives you Credits, which are used directly for platform AI, Skill and plugin purchases and feature unlocks — there is no separate \"allocation\" step. Payment is processed by Stripe; the amount and description shown at checkout govern."
+          "text": "Credits zijn de enige rekeneenheid binnen de hele Dienst. Door op te waarderen ontvangt u Credits, die rechtstreeks worden gebruikt voor platform-AI, aankopen van Skills en plug-ins en het ontgrendelen van functies — er is geen afzonderlijke stap van “toewijzing”. Betalingen op de internationale website ontvangen wij via Stripe; het bedrag en de omschrijving die bij het afrekenen worden getoond, zijn bepalend. Aankopen binnen de mobiele app worden afgehandeld door de appstore en de daar geregistreerde ontwikkelaar of verkoper: Beijing Jingwei Zi Yi Technology Co Ltd in de App Store en Zhen Shan Mei Grace Legacy Limited (een onderneming uit Hongkong) in Google Play. U kunt terugbetaling van die aankopen aanvragen via de procedure van de store, zonder afbreuk te doen aan uw rechten op grond van deze Voorwaarden of de wet."
         },
         {
           "type": "p",
@@ -298,7 +303,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "Except as an open-source license provides otherwise, intellectual property in the Service and its software, interfaces, documentation, trade marks and logos belongs to us or the respective right holders. \"AI WorkDeck\" and its logo are our marks and may not be used in ways likely to cause confusion without our written permission."
+          "text": "Tenzij een opensourcelicentie anders bepaalt, berusten de intellectuele-eigendomsrechten op de Dienst en de software, interfaces, documentatie, handelsmerken en logo’s daarvan bij Beijing Gongfu of andere rechthebbenden, en worden zij door ons met toestemming gebruikt. Het domein workdeck.ai is geregistreerd op naam van Beijing Gongfu. “AI WorkDeck” en het bijbehorende logo mogen zonder schriftelijke toestemming van de rechthebbende niet worden gebruikt op een wijze die verwarring kan veroorzaken."
         },
         {
           "type": "p",
@@ -338,7 +343,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "The desktop application runs on your own machine and depends on it. We do not back up your local documents or work history — that is yours to arrange."
+          "text": "De desktopapplicatie draait op uw eigen computer en is daarvan afhankelijk. Behalve wanneer u ervoor kiest de cloudback-upfunctie te gebruiken, maken wij geen back-up van uw lokale documenten of werkgeschiedenis — dat moet u zelf regelen."
         }
       ]
     },
@@ -430,15 +435,15 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "These Terms — their formation, validity, interpretation, performance and any dispute about them — are governed by ."
+          "text": "Op deze Voorwaarden — de totstandkoming, geldigheid, uitleg en uitvoering ervan en elk geschil daarover — is het recht van de Speciale Administratieve Regio Hongkong van toepassing."
         },
         {
           "type": "p",
-          "text": "Before starting formal proceedings, please write to  setting out the problem. Most things are resolved this way, and we undertake to reply substantively within 30 days."
+          "text": "Voordat u een formele procedure start, verzoeken wij u naar {__T_E_contactEmail__} te schrijven en het probleem uiteen te zetten. De meeste zaken worden zo opgelost, en wij verbinden ons ertoe binnen 30 dagen inhoudelijk te antwoorden."
         },
         {
           "type": "callout",
-          "text": "**Any dispute arising out of or in connection with these Terms shall be referred to and finally resolved by arbitration administered by  under its rules in force when the notice of arbitration is submitted. The seat of arbitration is Hong Kong, the tribunal consists of one arbitrator, and the language is English. The award is final and binding on both parties.**"
+          "text": "**Elk geschil dat voortvloeit uit of verband houdt met deze Voorwaarden wordt voorgelegd aan en definitief beslecht door arbitrage die wordt geadministreerd door het Hong Kong International Arbitration Centre (HKIAC) volgens het reglement dat van kracht is op het moment dat de kennisgeving van arbitrage wordt ingediend. De plaats van arbitrage is Hongkong, het scheidsgerecht bestaat uit één arbiter en de taal is Engels. Het arbitrale vonnis is definitief en bindend voor beide partijen.**"
         },
         {
           "type": "p",
@@ -480,7 +485,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "Voor vragen over deze Voorwaarden kunt u schrijven naar ."
+          "text": "Voor vragen over deze Voorwaarden kunt u schrijven naar {__T_E_contactEmail__}."
         }
       ]
     }

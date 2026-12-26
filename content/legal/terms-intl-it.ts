@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, siteConfigOf, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/it.json';
@@ -10,6 +10,8 @@ const C = companyLegalContent(dictionary.companyEntity, 'it');
 
 const E = siteConfig.legalEntity;
 const TOKENS: Record<string, string> = {
+  G_nameEn: siteConfigOf('cn').legalEntity.nameEn,
+  G_nameZh: siteConfigOf('cn').legalEntity.nameZh,
   C_operator: C.operator,
   C_controller: C.controller,
   C_separateServices: C.separateServices,
@@ -52,17 +54,16 @@ export const legalDoc: LegalDocument = hydrate({
   "eyebrow": "Legal",
   "title": "Terms of Service",
   "effectiveLabel": "Effective {__T_SITE_LEGAL_EFFECTIVE_DATE__} · {__T_C_revision__}",
-  "intro": "These Terms form an agreement between you and {__T_E_nameEn__} (\"we\", \"us\") covering {__T_siteConfig_host__}, the AI WorkDeck desktop application, the Office add-ins, the Skill and plugin plazas and related services (together, the \"Service\"). By registering an account, generating an account key or otherwise using the Service, you confirm that you have read, understood and accepted these Terms.",
+  "intro": "I presenti Termini costituiscono un accordo tra te e {__T_E_nameEn__} («noi») che riguarda www.workdeck.ai, l’applicazione desktop AI WorkDeck, i componenti aggiuntivi di Office, i marketplace di Skill e plugin e i servizi correlati (congiuntamente, il «Servizio»). Registrando un account, generando una chiave dell’account o utilizzando in altro modo il Servizio, confermi di aver letto, compreso e accettato i presenti Termini. Per gli account registrati prima dell’entrata in vigore dei presenti Termini, vedi la clausola 1.",
   "highlightsTitle": "The short version",
   "highlights": [
     "**AI output is not legal advice.** We do not provide legal services and no lawyer-client or agency relationship arises from your use of the Service. AI output may contain incorrect facts, repealed provisions and cases that do not exist. You must verify it independently before relying on it.",
-    "**The desktop application's interface is currently available in Chinese only.** The website is bilingual, but the software you download is not. Please confirm this works for you before you buy anything — see clause 2.",
     "**You are responsible for what you send to the AI.** Content you send through the platform AI channel is transmitted to a model provider in the United States. Do not submit material you are not permitted to disclose.",
     "**An account key is equivalent to your credentials.** It is shown in full only once; the consequences of disclosure are yours. Revoke it in your account immediately if it leaks.",
     "**Credits granted by us (creator earnings, gifts, redemption codes) expire 24 months after they are credited and cannot be withdrawn.** Credits you top up yourself never expire and can be refunded when you close your account. Spending draws on the expiring balance first.",
     "**If you are a consumer in the EU, EEA or UK, buying Credits starts immediate performance and ends your 14-day right of withdrawal for that purchase.** You are asked to confirm this at checkout. We still refund a purchase whose Credits you have not spent — see clause 7.",
     "**Our liability is capped** — see clause 12. The cap does not exclude liability for our wilful misconduct or gross negligence, for death or personal injury, or for anything the law does not allow us to exclude.",
-    "**Disputes go to arbitration before  under ** — see clause 16. If you are a consumer, that clause does not take away the protections of the mandatory law where you live.",
+    "**Le controversie sono devolute ad arbitrato presso lo Hong Kong International Arbitration Centre (HKIAC) secondo il diritto della RAS di Hong Kong** — vedi la clausola 16. Se sei un consumatore, tale clausola non ti priva delle tutele previste dalle norme imperative del luogo in cui risiedi.",
     "{__T_C_separateServices__}"
   ],
   "tocTitle": "Contents",
@@ -84,8 +85,12 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "{__T_C_separateServices__}"
         },
         {
-          "type": "callout",
-          "text": "**The desktop application ships with a Chinese-language interface.** This website is available in English and Chinese, but the software itself — menus, dialogs, settings, error messages — is currently Chinese only, and so is most of the in-app help. The AI features respond in the language you write in, and documents you edit are unaffected. We say this plainly here because it is the single thing most likely to disappoint someone who buys on the strength of an English website. If it is a problem for you, do not buy."
+          "type": "p",
+          "text": "Dalla data di entrata in vigore dei presenti Termini, il sito internazionale è gestito da noi. Prima di tale data era gestito da Beijing Gongfu. Beijing Gongfu detiene gli account dei server e dello storage di backup del sito internazionale; vedi la clausola 6 dell’Informativa sulla privacy. Beijing Gongfu non è parte dei presenti Termini."
+        },
+        {
+          "type": "p",
+          "text": "**Account registrati in precedenza.** Se ti sei registrato prima dell’entrata in vigore dei presenti Termini, questi si applicano a te dal momento in cui li accetti espressamente. Continuare a usare il Servizio non vale come accettazione e, finché non li accetti, il tuo contratto precedente resta in vigore. Che tu li accetti o meno, il tuo account, il saldo di Credits, i diritti acquistati e le chiavi dell’account restano validi, e i rimborsi vengono effettuati sul metodo di pagamento originale. Gli importi che hai pagato in precedenza per il sito internazionale contano ai fini del tetto di responsabilità di cui alla clausola 12."
         },
         {
           "type": "p",
@@ -169,7 +174,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "The exceptions are features you trigger yourself. When you use the platform AI channel, the content you choose to send is processed by a model provider. When you use plugins that require network access (speech synthesis, document parsing), the relevant content goes to that provider. When you send us product feedback, the text and any attachment you include are uploaded to our feedback inbox. The Privacy Policy sets out each of these flows and where the servers are."
+          "text": "Fanno eccezione le funzionalità che attivi tu stesso. Quando usi il canale IA della piattaforma, il contenuto che scegli di inviare è elaborato da un fornitore di modelli. Quando usi plugin che richiedono l’accesso alla rete (sintesi vocale, analisi di documenti), il contenuto pertinente viene inviato a quel fornitore. Quando usi il vault del team, i caricamenti da mobile o il backup nel cloud, il contenuto pertinente è archiviato su un server. Quando ci invii un feedback sul prodotto, il testo e l’eventuale allegato che includi vengono caricati nella nostra casella dei feedback. L’Informativa sulla privacy descrive ciascuno di questi flussi e indica dove si trovano i server."
         },
         {
           "type": "p",
@@ -225,7 +230,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "Credits are the single unit of account across the Service. Topping up gives you Credits, which are used directly for platform AI, Skill and plugin purchases and feature unlocks — there is no separate \"allocation\" step. Payment is processed by Stripe; the amount and description shown at checkout govern."
+          "text": "I Credits sono l’unica unità di conto in tutto il Servizio. Con la ricarica ottieni Credits, che si usano direttamente per l’IA della piattaforma, gli acquisti di Skill e plugin e lo sblocco di funzionalità — non esiste un passaggio di «allocazione» separato. Sul sito web internazionale riceviamo i pagamenti tramite Stripe; fanno fede l’importo e la descrizione mostrati al checkout. Gli acquisti all’interno dell’app mobile sono gestiti dallo store di applicazioni e dal suo sviluppatore o venditore registrato: Beijing Jingwei Zi Yi Technology Co Ltd sull’App Store e Zhen Shan Mei Grace Legacy Limited (una società di Hong Kong) su Google Play. Puoi chiedere il rimborso di tali acquisti tramite la procedura dello store, senza che ciò pregiudichi i tuoi diritti ai sensi dei presenti Termini o della legge."
         },
         {
           "type": "p",
@@ -298,7 +303,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "Except as an open-source license provides otherwise, intellectual property in the Service and its software, interfaces, documentation, trade marks and logos belongs to us or the respective right holders. \"AI WorkDeck\" and its logo are our marks and may not be used in ways likely to cause confusion without our written permission."
+          "text": "Salvo quanto diversamente previsto da una licenza open source, i diritti di proprietà intellettuale sul Servizio e sul relativo software, sulle interfacce, sulla documentazione, sui marchi e sui loghi sono detenuti da Beijing Gongfu o da altri titolari dei diritti e sono da noi utilizzati con il loro permesso. Il dominio workdeck.ai è registrato a nome di Beijing Gongfu. «AI WorkDeck» e il relativo logo non possono essere usati in modi tali da poter generare confusione senza il permesso scritto del titolare dei diritti."
         },
         {
           "type": "p",
@@ -338,7 +343,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "The desktop application runs on your own machine and depends on it. We do not back up your local documents or work history — that is yours to arrange."
+          "text": "L’applicazione desktop funziona sul tuo computer e dipende da esso. Salvo quando scegli di usare la funzione di backup nel cloud, non eseguiamo il backup dei tuoi documenti locali né della cronologia del lavoro — spetta a te provvedervi."
         }
       ]
     },
@@ -430,15 +435,15 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "I presenti Termini — la loro formazione, validità, interpretazione, esecuzione e qualsiasi controversia relativa agli stessi — sono regolati da ."
+          "text": "I presenti Termini — la loro formazione, validità, interpretazione, esecuzione e qualsiasi controversia che li riguardi — sono disciplinati dal diritto della RAS di Hong Kong."
         },
         {
           "type": "p",
-          "text": "Prima di avviare procedimenti formali, vi preghiamo di scrivere a  descrivendo il problema. La maggior parte delle questioni si risolve in questo modo e ci impegniamo a rispondere in modo sostanziale entro 30 giorni."
+          "text": "Prima di avviare un procedimento formale, scrivi a {__T_E_contactEmail__} esponendo il problema. La maggior parte delle questioni si risolve in questo modo, e ci impegniamo a rispondere nel merito entro 30 giorni."
         },
         {
           "type": "callout",
-          "text": "**Qualsiasi controversia derivante dai presenti Termini o ad essi connessa sarà deferita e definitivamente risolta tramite arbitrato amministrato da  secondo le sue regole in vigore al momento della presentazione della richiesta di arbitrato. Il sede dell'arbitrato è Hong Kong, il collegio arbitrale è composto da un solo arbitro e la lingua è l'inglese. Il lodo è definitivo e vincolante per entrambe le parti.**"
+          "text": "**Qualsiasi controversia derivante dai presenti Termini o ad essi connessa sarà deferita ad arbitrato amministrato dallo Hong Kong International Arbitration Centre (HKIAC), e risolta in via definitiva mediante tale arbitrato, secondo il regolamento dell’HKIAC in vigore al momento della presentazione della domanda di arbitrato. La sede dell’arbitrato è Hong Kong, il tribunale arbitrale è composto da un arbitro unico e la lingua è l’inglese. Il lodo è definitivo e vincolante per entrambe le parti.**"
         },
         {
           "type": "p",
@@ -480,7 +485,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "For any question about these Terms, write to ."
+          "text": "Per qualsiasi domanda sui presenti Termini, scrivi a {__T_E_contactEmail__}."
         }
       ]
     }
