@@ -130,6 +130,10 @@ const call = async (id: string, body: object) => {
     assert.deepEqual(said.map(b => b.type), ['callout'], `terms-${site}${lang}: said once, where the order of spending stands`); assert.doesNotMatch(said[0].text!, /__T_|\$\{/);
   }
 }
+{ // the gift on the pricing page comes from the settings of the server, so the page is not made at build time
+  const page = fs.readFileSync(fileURLToPath(new URL('../app/[lang]/pricing/page.tsx', import.meta.url)), 'utf8');
+  assert.match(page, /export const dynamic = 'force-dynamic'/);
+}
 { // two purchases at the same moment, in two processes, with paid credit for one
   const id = await account(price), at = Date.now() + 4000;
   const run = (sku: string) => new Promise<{ ok?: boolean; error?: string }>((done, fail) => {

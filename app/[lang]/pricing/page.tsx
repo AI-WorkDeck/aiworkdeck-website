@@ -8,6 +8,9 @@ import { faqPageJsonLd } from '@/lib/structured-data';
 import { PRO_INTRO_MONTHS, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
 import { SITE_ID, siteConfig } from '@/lib/site-config';
 
+/** 注册赠额取自服务器上的设置；构建时预渲染会写成缺省金额（国内站曾显示 ¥19.90，实际送 ¥20）。 */
+export const dynamic = 'force-dynamic';
+
 /**
  * 独立订阅定价页（定稿 v2）。
  * 取消 → faq#pricing 的 permanentRedirect；Credits 用量说明仍在 /faq#pricing。
