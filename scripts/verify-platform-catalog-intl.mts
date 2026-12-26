@@ -124,13 +124,15 @@ recoverPending();recoverPending();assert.deepEqual([settled('stopped-request').s
 
 // Ten at once wait for their turn. The supplier is not asked again after a 429: what it charges then is not documented.
 const {QUEUE_LIMITS}=await import('@/lib/platform-ai/queue');QUEUE_LIMITS.pollMs=10;
-let running=0,most=0,asked=0,refuse=false;
+account('waiting',1000);let running=0,most=0,asked=0,refuse=false;
 const slow=(async()=>{asked++;if(refuse)return Response.json({error:{code:'limit_requests',message:'Rate limit exceeded'}},{status:429});most=Math.max(most,++running);await new Promise(r=>setTimeout(r,100));running--;
-  return Response.json({choices:[{message:{content:'ok'},finish_reason:'stop'}],usage:{prompt_tokens:1000,completion_tokens:1000,total_tokens:2000,cost:0.004}});}) as typeof fetch;
-const text=()=>chatCompletion('relay',new Request('https://www.workdeck.ai/api/account/ai/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:'a/good',messages:[{role:'user',content:'hi'}],max_tokens:1000})}),slow);
+  return Response.json({choices:[{message:{content:'ok'},finish_reason:'stop'}],usage:{prompt_tokens:1000,completion_tokens:1000,total_tokens:2000,cost:0.004,prompt_tokens_details:{cache_write_tokens:900}}});}) as typeof fetch;
+const text=()=>chatCompletion('waiting',new Request('https://www.workdeck.ai/api/account/ai/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:'b/plain',messages:[{role:'user',content:'hi'}],max_tokens:1000})}),slow);
 assert.ok((await Promise.all(Array.from({length:10},text))).every(r=>r.status===200));assert.deepEqual([asked,most],[10,4]);
 asked=0;refuse=true;await assert.rejects(text(),/busy/);assert.equal(asked,1);
-assert.deepEqual(getDb().prepare("SELECT state,COUNT(*) n FROM platform_ai_request GROUP BY state ORDER BY state").all(),[{state:'released',n:1},{state:'settled',n:11}]);
+assert.deepEqual(getDb().prepare("SELECT state,COUNT(*) n FROM platform_ai_request WHERE userId='waiting' GROUP BY state ORDER BY state").all(),[{state:'released',n:1},{state:'settled',n:10}]);
+// Each by its reported cost, cache write included: 10 x $0.004 x 1.2 = 4.8 cents. The menu price would make 3.6.
+assert.equal(getBalance('waiting'),996);assert.equal((getDb().prepare("SELECT carryCents c FROM ai_charge_carry WHERE userId='waiting'").get() as {c:string}).c,'0.8');
 
 // The list cannot be read: nothing is loosened. Only models whose providers are fixed in the code are offered.
 menu=earlier;listUp=false;reset();
