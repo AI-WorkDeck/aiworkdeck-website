@@ -7,7 +7,8 @@
  * 「不留存」以 OpenRouter 自己的 `zdr` 开关为准，与桌面、云端同一标准。它按账户设置还可能包含「安全留存」的供应方
  * （为防滥用可能留存请求）；要更严的话三处一起改。
  * 同一家供应方常有几档价：标准、低优先级（便宜）、优先处理（常常贵一倍）。OpenRouter 默认可能分到优先处理档，所以带上
- * `max_price`，上限是标准档最高的价：标准档都走不到就报错，不会悄悄按贵的收。被拒的请求不得去掉上限重发。
+ * `max_price`（上限是标准档最高的价），并一律用 `service_tier: default` 指定标准档：标准档都走不到就报错，不会悄悄按贵的收。
+ * 没有标准档的模型因此发不出去，也不放进菜单。被拒的请求不得去掉上限重发。
  * 没有不留存供应方的模型不放进菜单（lib/ai-models.ts）：发出去只会报错，也不能为了能用就放宽。
  * 国内站不走这里。
  */
@@ -43,6 +44,9 @@ const LISTED: Record<string, Entry> = {
   'moonshotai/kimi-k3.1-pro': { prompt: 2, completion: 10 },
 };
 let listed = new Map<string, Entry>();
+/** 只用来算预留：长文本等加价（从多少输入 token 起），以及每次调用另收的钱（美元）。 */
+interface Extra { overrides: (Entry & { from: number })[]; perCall: number }
+let extras = new Map<string, Extra>();
 let cache: { until: number; models: Map<string, Entry> } | undefined;
 let pending: Promise<Map<string, Entry> | undefined> | undefined;
 export function clearZeroRetentionCache() { cache = undefined; pending = undefined; listed = new Map(); }
@@ -58,18 +62,28 @@ function mostCommon(prices: Entry[]): Entry {
 }
 
 function parse(data: unknown): Map<string, Entry> {
-  const models = new Map<string, Entry>(), standard = new Map<string, Entry[]>(), rows = (data as { data?: unknown })?.data;
+  const models = new Map<string, Entry>(), standard = new Map<string, Entry[]>(), added = new Map<string, Extra>(), rows = (data as { data?: unknown })?.data;
   if (!Array.isArray(rows)) return models;
   for (const e of rows) {
     const provider = e?.provider_name, id = e?.model_id, prompt = perMillion(e?.pricing?.prompt), completion = perMillion(e?.pricing?.completion);
     if (typeof id !== 'string' || typeof provider !== 'string' || !(prompt >= 0) || !(completion >= 0)) continue;
     if (has(IGNORE, provider) || (ONLY[id] && !has(ONLY[id], provider))) continue;
-    if (e.service_tier === 'priority' || e.service_tier === 'ultrafast') continue;
+    if (e.service_tier && e.service_tier !== 'default' && e.service_tier !== 'standard') continue;
     const known = models.get(id);
     models.set(id, { prompt: Math.max(prompt, known?.prompt ?? 0), completion: Math.max(completion, known?.completion ?? 0) });
-    if (id in LISTED && e.service_tier !== 'flex') standard.set(id, [...standard.get(id) ?? [], { prompt, completion }]);
+    if (id in LISTED) standard.set(id, [...standard.get(id) ?? [], { prompt, completion }]);
+    const extra = added.get(id) ?? { overrides: [], perCall: 0 };
+    for (const o of Array.isArray(e.pricing.overrides) ? e.pricing.overrides : [])
+      extra.overrides.push({ from: Number(o?.min_prompt_tokens) || 0, prompt: perMillion(o?.prompt) || 0, completion: perMillion(o?.completion) || 0 });
+    // Perplexity 的模型每次都自己搜索，按一次算；别的模型只有调用方要求才搜索，这里不会发生
+    const search = id.startsWith('perplexity/') ? Number(e.pricing.web_search) || 0 : 0;
+    extra.perCall = Math.max(extra.perCall, (Number(e.pricing.request) || 0) + search);
+    added.set(id, extra);
   }
-  if (models.size) listed = new Map([...standard].map(([id, prices]) => [id, mostCommon(prices)]));
+  if (models.size) {
+    extras = added;
+    listed = new Map([...standard].map(([id, prices]) => [id, mostCommon(prices)]));
+  }
   return models;
 }
 
@@ -100,13 +114,14 @@ async function priceCap(modelId: string): Promise<Entry | undefined> {
 }
 
 /**
- * 请求体里的路由部分，展开到顶层。名单取不到、不知道标准价时，改为指定只用标准档（`service_tier`），同样不会走贵的。
+ * 请求体里的路由部分，展开到顶层。一律只用标准档；名单取不到时除了封顶的模型没有价格上限，仍有这一条。
+ * 网页版 AI 只取 `provider`：它带 `require_parameters`，而供应方都没有声明支持 `service_tier`，带上可能一家都选不中；它有自己更低的价格上限。
  */
 export async function zeroRetentionRouting(modelId: string) {
   const max = await priceCap(modelId);
   return {
     provider: { zdr: true, data_collection: 'deny', ...(ONLY[modelId] ? { only: ONLY[modelId] } : {}), ignore: IGNORE, ...(max ? { max_price: max } : {}) },
-    ...(max ? {} : { service_tier: 'default' }),
+    service_tier: 'default',
   };
 }
 
@@ -115,7 +130,7 @@ export async function zeroRetentionMaxPrice(modelId: string): Promise<{ prompt: 
   return await priceCap(modelId) ?? null;
 }
 
-/** 只给发往 App 的价目用。结算按 platformModels() 的价算，不能用这里的结果。 */
+/** 只给发往 App 的价目用。结算按报回的实际成本，不看这里的价。 */
 export async function withStandardPrices(models: PlatformModel[]): Promise<PlatformModel[]> {
   await endpoints();
   return models.map(m => {
@@ -123,4 +138,12 @@ export async function withStandardPrices(models: PlatformModel[]): Promise<Platf
     return p ? { ...m, inputPricePerMillion: p.prompt, outputPricePerMillion: p.completion,
       priceTiers: m.priceTiers.map(t => ({ ...t, input: p.prompt, output: p.completion, cache: p.prompt })) } : m;
   });
+}
+
+/** 同上，再算上这么长的输入可能适用的加价和每次调用另收的钱。搜索次数事先不知道，实际超出时由结算补扣。 */
+export async function zeroRetentionCallPrice(modelId: string, inputTokens: number) {
+  const base = await zeroRetentionMaxPrice(modelId), extra = base && extras.get(modelId);
+  if (!base || !extra) return base && { ...base, perCall: 0 };
+  const reached = extra.overrides.filter(o => o.from <= inputTokens);
+  return { prompt: Math.max(base.prompt, ...reached.map(o => o.prompt)), completion: Math.max(base.completion, ...reached.map(o => o.completion)), perCall: extra.perCall };
 }

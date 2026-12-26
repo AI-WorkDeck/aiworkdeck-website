@@ -16,7 +16,8 @@ import { withTransaction } from './db';
  * - clear：保留的行里不需要留的内容或支付人标识，置空
  *
  * 不在清单里、按规则保留的：web_ai_consent（AI 出境同意的证明，注销满 3 年由 lib/web-ai/consent.ts 删除）；
- * 没办结的 account_request（办结时清）。
+ * 没办结的 account_request（办结时清）；
+ * terms_agreement、cross_border_consent（国际站换约和出境同意的证明，注销满保留期由 lib/terms-consent.ts 删除）。
  * 新增带账户编号的表时在这里加一行；漏了，scripts/verify-account-leftovers.mts 会报出表名。
  */
 export type LeftoverAction = 'delete' | 'unlink' | 'clear';

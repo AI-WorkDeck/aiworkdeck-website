@@ -1,19 +1,19 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { randomUUID } from 'crypto';
-import { zeroRetentionRouting } from './zero-retention';
+import { zeroRetentionCallPrice, zeroRetentionRouting } from './zero-retention';
 import { hasCacheWrite, platformModels, usageCostCnyExact, type PlatformModel } from './catalog';
 import { bailianModelConstraints, bailianConfig, deepseekConfig, deepseekConfigured, isDeepSeekModelId, mapToDeepSeekUpstreamModel, platformProvider } from './config';
-import { retireOpenRouter, reserve, turnTagFrom, authorizeReserve, submitted, pending, prepareToQueue, payloadHash, saveReceipt, concludeReceipt, requestRow, release } from './billing';
+import { retireOpenRouter, reserve, reserveCostCny, turnTagFrom, authorizeCostCny, authorizeReserve, submitted, pending, prepareToQueue, payloadHash, saveReceipt, concludeReceipt, requestRow, release } from './billing';
 import { reserveInTurn, sendInTurn } from './queue';
 import { trialBlockReason } from '../trial';
 import { InsufficientCreditsError } from '../credits';
 import { pickLangText, resolveRequestLocale } from '../api-locale';
 import { canCircleUserCallOverseasModel } from '../circle-firms';
-import { getAiConfig } from '../ai-config';
+import { getAiConfig, getExchangeRateInfo } from '../ai-config';
 import { bqtLinkedLawyer } from '../bqt-member';
 import { aiRegion, modelAllowed } from './ai-region';
-import { toNumber, type Dec } from '../ai-carry';
+import { mul, toNumber, type Dec } from '../ai-carry';
 type Obj=Record<string,any>;
 export class AiGatewayError extends Error { constructor(public code:string,public status=400){super(code);} }
 const errors:Record<string,[string,string]>={
@@ -181,26 +181,39 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
   if(!model||!isBailian&&!modelAllowed(model.id,aiRegion(request.headers)))throw new AiGatewayError('model_unavailable',404);
   const input=validateChat({...raw,model:model.id},model);
   // 国际站：只走不留存的供应方，不走更贵的优先处理档。先取好，预留额度之后不再等网络
-  const routing=!isBailian&&!useDedicatedDeepseek?await zeroRetentionRouting(model.id):undefined;
+  const viaOpenRouter=!isBailian&&!useDedicatedDeepseek;
+  const routing=viaOpenRouter?await zeroRetentionRouting(model.id):undefined,dearest=viaOpenRouter?await zeroRetentionCallPrice(model.id,input.inputTokens):null;
   const id=request.headers.get('x-request-id')||randomUUID();
   if(!/^[A-Za-z0-9_-]{8,128}$/.test(id))throw new AiGatewayError('invalid_request');
   if(isBailian)await retireOpenRouter(userId);
   prepareToQueue(userId,id,input.body);
-  let createdAt='';
+  let priceOf!:(usage:Obj)=>Dec;
   const turn=await reserveInTurn({userId,id,hash:payloadHash(input.body),lane:'text',bytes:Buffer.byteLength(JSON.stringify(input.body)),signal:request.signal},async()=>{
     if(!stillAllowed())throw new AiGatewayError('unauthorized',401);
-    await authorizeReserve(userId,id,model,input.inputTokens,input.outputTokens,input.thinking);
-    if(request.signal.aborted)throw new Error('busy');
-    ({createdAt}=reserve(userId,id,input.body,model,input.inputTokens,input.outputTokens,input.thinking,turnTagFrom(request)));
+    if(viaOpenRouter) {
+      // 按 OpenRouter 报回的实际成本结算，和付费 Skill 一样；预留按可能用到的最高单价，不够时结算从余额补扣
+      const exchange=getExchangeRateInfo().rate;
+      const inputPrice=Math.max(...model.priceTiers.map(t=>t.input),dearest?.prompt??0),outputPrice=Math.max(...model.priceTiers.map(t=>t.output),dearest?.completion??0);
+      const maxCostCny=((input.inputTokens*inputPrice+input.outputTokens*outputPrice)/1e6+(dearest?.perCall??0))*exchange;
+      await authorizeCostCny(userId,id,maxCostCny,model.id);
+      if(request.signal.aborted)throw new Error('busy');
+      reserveCostCny(userId,id,input.body,model.id,maxCostCny,{model,exchange,international:true},input.thinking,turnTagFrom(request));
+      priceOf=usage=>mul(usage.cost,exchange);
+    } else {
+      await authorizeReserve(userId,id,model,input.inputTokens,input.outputTokens,input.thinking);
+      if(request.signal.aborted)throw new Error('busy');
+      const {createdAt}=reserve(userId,id,input.body,model,input.inputTokens,input.outputTokens,input.thinking,turnTagFrom(request));
+      priceOf=usage=>usageCostCnyExact(model,usage,input.thinking,createdAt);
+    }
     submitted(userId,id);
   });
-  const keeper=receiptKeeper(userId,id,usage=>usageCostCnyExact(model,usage,input.thinking,createdAt));
+  const keeper=receiptKeeper(userId,id,priceOf);
   const upstreamPayload:Obj={...input.body};
   if(!isBailian) {
     delete upstreamPayload.enable_thinking;
     delete upstreamPayload.thinking_budget;
     if(useDedicatedDeepseek)upstreamPayload.model=mapToDeepSeekUpstreamModel(model.id);
-    else Object.assign(upstreamPayload,routing);
+    else Object.assign(upstreamPayload,{usage:{include:true}},routing);
   }
   let upstream:Response;
   try {

@@ -4,6 +4,7 @@ import { resolveKeyUser } from '@/lib/account-auth';
 import { getSessionUser } from '@/lib/sessions';
 import { purchaseWithCredits, type CreditsPurchaseError } from '@/lib/purchases';
 import { syncAiQuota } from '@/lib/ai-quota';
+import { CONSENT_WITHDRAWN, consentWithdrawn } from '@/lib/terms-consent';
 import { resolveRequestLocale } from '@/lib/api-locale';
 
 export const dynamic = 'force-dynamic';
@@ -52,6 +53,9 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'invalid_sku', message: messages.invalid_sku }, { status: 400 });
     }
 
+    if (consentWithdrawn(user.id)) {
+        return NextResponse.json({ error: CONSENT_WITHDRAWN.code, message: CONSENT_WITHDRAWN[toBaseLocale(lang) === 'en' ? 'en' : 'zh'] }, { status: 409 });
+    }
     const result = purchaseWithCredits(user.id, body?.skuId);
     if ('error' in result) {
         const messages = toBaseLocale(lang) === 'en' ? MESSAGE_EN : MESSAGE;
