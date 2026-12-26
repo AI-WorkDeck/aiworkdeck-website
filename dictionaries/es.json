@@ -197,8 +197,8 @@
       "demoDisclaimer": "Interfaz ilustrativa: sin datos reales de clientes"
     },
     "grant": {
-      "withDeadline": "Regístrate antes del {deadline} y recibe {amount} en créditos de bienvenida",
-      "noDeadline": "Regístrate y recibe {amount} en créditos de bienvenida"
+      "withDeadline": "Regístrate antes del {deadline} y recibe {amount} en créditos de bienvenida, para probar la AI",
+      "noDeadline": "Regístrate y recibe {amount} en créditos de bienvenida, para probar la AI"
     },
     "pricing": {
       "title": "Precios simples y transparentes",
@@ -210,7 +210,7 @@
         "perk1": " Conjunto completo de funciones principales bajo la licencia AGPLv3, aplicación de escritorio de uso gratuito",
         "perk2": "Chat de IA, transcripción de voz y OCR gestionados centralmente por la plataforma, sin cuentas de proveedor independientes",
         "perk3": "Un 20 % fijo compensa de media las comisiones de los canales de pago; recargar en nuestro sitio es lo más económico",
-        "perk4": "Pago por uso con Créditos, crédito de bienvenida incluido",
+        "perk4": "Pago por uso con Créditos, crédito de bienvenida incluido, para probar la AI",
         "perk4Grant": "Pago por uso con Créditos. {grant}",
         "cta": "Empieza gratis"
       },
@@ -1271,6 +1271,7 @@
       "bqt_recharge_via_bqt": "Las cuentas Baoqingtian pagan con puntos Baoqingtian, así que los códigos regalo de crédito no aplican. El código no se ha usado.",
       "bqt_member": "Las cuentas Baoqingtian se facturan a través de Baoqingtian y no pueden vincular un código de bufete Circle."
     },
+    "freePortion": "de ellos, {amount} gratis, para AI",
     "rewardPortion": "{amount} de ganancias o regalos",
     "nextExpiry": "{amount} caduca el {date}",
     "membershipTitle": "Nivel de membresía",
@@ -2258,8 +2259,8 @@
       },
       "topup": {
         "q": "¿Qué ocurre cuando se agota el crédito de registro?",
-        "aWxpay": "Recarga cualquier cantidad en tu página de cuenta mediante WeChat Pay. No hay mínimo y nada se renueva automáticamente. Los créditos se descuentan llamada a llamada con la tarifa del proveedor × 1,2: solo gastas lo que usas y el resto permanece intacto. Recargar en nuestro propio sitio tiene el menor coste de canal, y es la opción que recomendamos.",
-        "aStripe": "Recarga cualquier cantidad en tu página de cuenta mediante Stripe. No hay mínimo y nada se renueva automáticamente. Los créditos se descuentan llamada a llamada con la tarifa del proveedor × 1,2: solo gastas lo que usas y el resto permanece intacto. Recargar en nuestro propio sitio tiene el menor coste de canal, y es la opción que recomendamos."
+        "aWxpay": "El crédito gratuito es para probar la AI y no sirve para comprar funciones. Recarga cualquier cantidad en tu página de cuenta mediante WeChat Pay. No hay mínimo y nada se renueva automáticamente. Los créditos se descuentan llamada a llamada con la tarifa del proveedor × 1,2: solo gastas lo que usas y el resto permanece intacto. Recargar en nuestro propio sitio tiene el menor coste de canal, y es la opción que recomendamos.",
+        "aStripe": "El crédito gratuito es para probar la AI y no sirve para comprar funciones. Recarga cualquier cantidad en tu página de cuenta mediante Stripe. No hay mínimo y nada se renueva automáticamente. Los créditos se descuentan llamada a llamada con la tarifa del proveedor × 1,2: solo gastas lo que usas y el resto permanece intacto. Recargar en nuestro propio sitio tiene el menor coste de canal, y es la opción que recomendamos."
       },
       "negotiate": {
         "q": "¿Los precios son negociables?",

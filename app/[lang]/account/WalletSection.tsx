@@ -29,6 +29,7 @@ interface WalletData {
         totalCents: number;
         topupCents: number;
         rewardCents: number;
+        freeCents: number;
         nextExpiry: { at: string; amountCents: number } | null;
     };
     /** W21-post: sub-cent AI charges carried until they reach a cent (intl, per-request settlement on) */
@@ -208,7 +209,11 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
                         {/* 奖励部分会过期，必须在余额旁边就说清楚，别等用户到期了才发现 */}
                         {data?.breakdown && data.breakdown.rewardCents > 0 && (
                             <p className="mt-1 text-[11px] leading-relaxed text-neutral-gray-medium">
-                                {t.rewardPortion.replace('{amount}', formatYuan(data.breakdown.rewardCents))}
+                                {[
+                                    data.breakdown.freeCents > 0 && t.freePortion.replace('{amount}', formatYuan(data.breakdown.freeCents)),
+                                    data.breakdown.rewardCents > data.breakdown.freeCents &&
+                                        t.rewardPortion.replace('{amount}', formatYuan(data.breakdown.rewardCents - data.breakdown.freeCents)),
+                                ].filter(Boolean).join(' · ')}
                                 {data.breakdown.nextExpiry && (
                                     <>
                                         {' · '}

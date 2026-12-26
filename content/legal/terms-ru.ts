@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { FREE_CREDIT_RULE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/ru.json';
@@ -22,6 +23,7 @@ const TOKENS: Record<string, string> = {
   E_contactEmail: E.contactEmail,
   E_site: E.site,
   LEGAL_EFFECTIVE_DATE,
+  FREE_CREDIT_RULE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -49,7 +51,7 @@ export const legalDoc: LegalDocument = hydrate({
     "**Результаты работы ИИ не являются юридической консультацией.** Мы не предоставляем юридических услуг, и использование Сервиса не порождает отношений «адвокат — клиент» или агентских отношений. Результаты ИИ могут содержать неверные факты, утратившие силу положения и несуществующие судебные дела. Вы обязаны самостоятельно проверять их, прежде чем на них полагаться.",
     "**Вы несёте ответственность за то, что отправляете ИИ.** При использовании ИИ-канала платформы ваши данные передаются поставщику модели за пределами материкового Китая. Не отправляйте государственные тайны, конфиденциальную персональную информацию или материалы, которые вам не разрешено раскрывать.",
     "**Ключ учётной записи эквивалентен вашим учётным данным.** Он отображается полностью только один раз; последствия его раскрытия несёте вы. В случае утечки немедленно отзовите его в своей учётной записи.",
-    "**Credits, предоставленные нами (заработок создателей, подарки, коды пополнения), истекают через 24 месяца после зачисления и не подлежат выводу.** Credits, которые вы пополняете самостоятельно, не истекают и могут быть возвращены при закрытии учётной записи. Расходование в первую очередь списывается с истекающего баланса.",
+    "**Credits, предоставленные нами (заработок создателей, подарки, коды пополнения), истекают через 24 месяца после зачисления и не подлежат выводу.** Credits, которые вы пополняете самостоятельно, не истекают и могут быть возвращены при закрытии учётной записи. Расходование в первую очередь списывается с истекающего баланса. Credits, которые новые пользователи получают при регистрации, предназначены для AI и других услуг с оплатой по факту использования; купить на них функции или плагины нельзя.",
     "**Наша ответственность ограничена** — см. пункт 12. Это ограничение не исключает ответственность за наш умысел или грубую неосторожность, а также любую ответственность, которая не может быть исключена в силу закона.",
     "**Споры передаются в арбитраж в Пекинскую арбитражную комиссию, и её решение является окончательным** — см. пункт 16. Принимая настоящие Условия, и вы, и мы отказываемся от права рассматривать соответствующие споры в суде."
   ],
@@ -219,8 +221,12 @@ export const legalDoc: LegalDocument = hydrate({
           ]
         },
         {
+          "type": "p",
+          "text": "**Credits, полученные при регистрации, можно использовать только для услуг с оплатой по факту использования**, таких как AI платформы, поиск по законодательству, расшифровка речи и распознавание текста. Купить на них Skills, плагины или разблокировку функций нельзя. На Credits, выданные до {__T_FREE_CREDIT_RULE_DATE__}, это не распространяется."
+        },
+        {
           "type": "callout",
-          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date."
+          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date. Buying Skills, plugins or feature unlocks does not draw on the Credits given at sign-up, except Credits given before {__T_FREE_CREDIT_RULE_DATE__}."
         },
         {
           "type": "p",

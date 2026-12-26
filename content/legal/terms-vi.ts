@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { LEGAL_ENTITY, LEGAL_EFFECTIVE_DATE } from '@/lib/legal-entity';
+import { FREE_CREDIT_RULE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/vi.json';
@@ -22,6 +23,7 @@ const TOKENS: Record<string, string> = {
   E_contactEmail: E.contactEmail,
   E_site: E.site,
   LEGAL_EFFECTIVE_DATE,
+  FREE_CREDIT_RULE_DATE,
 };
 
 function hydrate<T>(val: T): T {
@@ -49,7 +51,7 @@ export const legalDoc: LegalDocument = hydrate({
     "**Kết quả đầu ra của AI không phải là tư vấn pháp lý.** Chúng tôi không cung cấp dịch vụ pháp lý và không phát sinh mối quan hệ luật sư–khách hàng hoặc đại lý nào từ việc bạn sử dụng Dịch vụ. Kết quả đầu ra của AI có thể chứa các sự kiện không chính xác, các quy định đã bị bãi bỏ và các vụ việc không tồn tại. Bạn phải tự mình kiểm chứng trước khi dựa vào đó.",
     "**Bạn chịu trách nhiệm về những gì bạn gửi cho AI.** Khi bạn sử dụng kênh AI của nền tảng, nội dung bạn nhập sẽ được truyền tới nhà cung cấp mô hình bên ngoài Trung Quốc đại lục. Đừng gửi bí mật nhà nước, thông tin cá nhân nhạy cảm, hoặc tài liệu mà bạn không được phép tiết lộ.",
     "**Khóa tài khoản tương đương với thông tin đăng nhập của bạn.** Nó chỉ được hiển thị đầy đủ một lần duy nhất; hậu quả của việc để lộ khóa là trách nhiệm của bạn. Thu hồi khóa ngay trong tài khoản của bạn nếu khóa bị lộ.",
-    "**Credits do chúng tôi cấp (thu nhập của nhà sáng tạo, quà tặng, mã đổi thưởng) sẽ hết hạn sau 24 tháng kể từ khi được ghi có và không thể rút ra.** Credits do bạn tự nạp sẽ không bao giờ hết hạn và có thể được hoàn lại khi bạn đóng tài khoản. Việc chi tiêu sẽ trừ trước vào số dư có thời hạn.",
+    "**Credits do chúng tôi cấp (thu nhập của nhà sáng tạo, quà tặng, mã đổi thưởng) sẽ hết hạn sau 24 tháng kể từ khi được ghi có và không thể rút ra.** Credits do bạn tự nạp sẽ không bao giờ hết hạn và có thể được hoàn lại khi bạn đóng tài khoản. Việc chi tiêu sẽ trừ trước vào số dư có thời hạn. Credits tặng cho tài khoản mới khi đăng ký dùng cho AI và các dịch vụ tính phí theo mức sử dụng khác; không dùng để mua tính năng hoặc plugin.",
     "**Trách nhiệm của chúng tôi bị giới hạn ở một mức tối đa** — xem điều khoản 12. Mức giới hạn này không loại trừ trách nhiệm về hành vi cố ý hoặc cẩu thả nghiêm trọng của chúng tôi, cũng như bất kỳ trách nhiệm nào không thể bị loại trừ theo pháp luật.",
     "**Disputes go to arbitration before the Beijing Arbitration Commission and the award is final** — see clause 16. Accepting these Terms means both you and we give up the right to litigate covered disputes in court."
   ],
@@ -219,8 +221,12 @@ export const legalDoc: LegalDocument = hydrate({
           ]
         },
         {
+          "type": "p",
+          "text": "**Credits tặng khi đăng ký chỉ dùng được cho các dịch vụ tính phí theo mức sử dụng**, chẳng hạn AI của nền tảng, tra cứu pháp luật, chuyển giọng nói thành văn bản và nhận dạng chữ. Không thể dùng để mua Skill, plugin hoặc mở khóa tính năng. Credits đã tặng trước ngày {__T_FREE_CREDIT_RULE_DATE__} không bị ảnh hưởng."
+        },
+        {
           "type": "callout",
-          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date."
+          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date. Buying Skills, plugins or feature unlocks does not draw on the Credits given at sign-up, except Credits given before {__T_FREE_CREDIT_RULE_DATE__}."
         },
         {
           "type": "p",

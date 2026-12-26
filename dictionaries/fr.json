@@ -197,8 +197,8 @@
       "demoDisclaimer": "Interface illustrative — aucune donnée client réelle"
     },
     "grant": {
-      "withDeadline": "Inscrivez-vous avant le {deadline} et recevez {amount} de crédits de bienvenue",
-      "noDeadline": "Inscrivez-vous et recevez {amount} de crédits de bienvenue"
+      "withDeadline": "Inscrivez-vous avant le {deadline} et recevez {amount} de crédits de bienvenue, pour essayer l'AI",
+      "noDeadline": "Inscrivez-vous et recevez {amount} de crédits de bienvenue, pour essayer l'AI"
     },
     "pricing": {
       "title": "Tarification simple et transparente",
@@ -210,7 +210,7 @@
         "perk1": "Ensemble complet de fonctionnalités principales sous licence AGPLv3, application de bureau gratuite",
         "perk2": "Chat IA, transcription vocale et OCR achetés centralement par la plateforme, sans comptes fournisseurs distincts",
         "perk3": "Un forfait de 20 % lisse les frais de canal de paiement ; recharger sur notre site coûte le moins cher",
-        "perk4": "Paiement à l'usage avec des crédits, crédit de bienvenue inclus",
+        "perk4": "Paiement à l'usage avec des crédits, crédit de bienvenue inclus, pour essayer l'AI",
         "perk4Grant": "Paiement à l'usage avec des crédits. {grant}",
         "cta": "Commencer gratuitement"
       },
@@ -1271,6 +1271,7 @@
       "bqt_recharge_via_bqt": "Les comptes Baoqingtian paient en points Baoqingtian ; les codes cadeaux de crédit ne s’appliquent pas. Le code n’a pas été utilisé.",
       "bqt_member": "Les comptes Baoqingtian sont facturés via Baoqingtian et ne peuvent pas lier un code de cabinet Circle."
     },
+    "freePortion": "dont {amount} offerts, pour l'AI",
     "rewardPortion": "{amount} provenant de gains ou de cadeaux",
     "nextExpiry": "{amount} expire le {date}",
     "membershipTitle": "Niveau d'adhésion",
@@ -2258,8 +2259,8 @@
       },
       "topup": {
         "q": "Que se passe-t-il lorsque le crédit d'inscription est épuisé ?",
-        "aWxpay": "Rechargez le montant de votre choix depuis votre page de compte via WeChat Pay. Aucun minimum, et rien ne se renouvelle automatiquement. Les crédits sont ensuite déduits appel par appel au tarif du prestataire × 1,2 — vous payez ce que vous consommez, et le reste reste en place. La recharge sur notre propre site présente le coût de canal le plus bas, et c'est la méthode que nous recommandons.",
-        "aStripe": "Rechargez le montant de votre choix depuis votre page de compte via Stripe. Aucun minimum, et rien ne se renouvelle automatiquement. Les crédits sont ensuite déduits appel par appel au tarif du prestataire × 1,2 — vous payez ce que vous consommez, et le reste reste en place. La recharge sur notre propre site présente le coût de canal le plus bas, et c'est la méthode que nous recommandons."
+        "aWxpay": "Le crédit offert sert à essayer l'AI et ne permet pas d'acheter des fonctionnalités. Rechargez le montant de votre choix depuis votre page de compte via WeChat Pay. Aucun minimum, et rien ne se renouvelle automatiquement. Les crédits sont ensuite déduits appel par appel au tarif du prestataire × 1,2 — vous payez ce que vous consommez, et le reste reste en place. La recharge sur notre propre site présente le coût de canal le plus bas, et c'est la méthode que nous recommandons.",
+        "aStripe": "Le crédit offert sert à essayer l'AI et ne permet pas d'acheter des fonctionnalités. Rechargez le montant de votre choix depuis votre page de compte via Stripe. Aucun minimum, et rien ne se renouvelle automatiquement. Les crédits sont ensuite déduits appel par appel au tarif du prestataire × 1,2 — vous payez ce que vous consommez, et le reste reste en place. La recharge sur notre propre site présente le coût de canal le plus bas, et c'est la méthode que nous recommandons."
       },
       "negotiate": {
         "q": "Les prix sont-ils négociables ?",

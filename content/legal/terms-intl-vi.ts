@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, FREE_CREDIT_RULE_DATE, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/vi.json';
@@ -29,6 +29,7 @@ const TOKENS: Record<string, string> = {
   E_forum_en: E.forum.en,
   E_forum_zh: E.forum.zh,
   SITE_LEGAL_EFFECTIVE_DATE,
+  FREE_CREDIT_RULE_DATE,
   siteConfig_host: siteConfig.host,
   siteConfig_otherSite_host: siteConfig.otherSite.host,
 };
@@ -59,7 +60,7 @@ export const legalDoc: LegalDocument = hydrate({
     "**Giao diện của ứng dụng desktop hiện chỉ có tiếng Trung.** Website hỗ trợ song ngữ, nhưng phần mềm bạn tải xuống thì không. Vui lòng xác nhận điều này phù hợp với bạn trước khi mua bất kỳ thứ gì — xem điều khoản 2.",
     "**Bạn chịu trách nhiệm về những gì bạn gửi cho AI.** Nội dung bạn gửi qua kênh AI của nền tảng được truyền đến nhà cung cấp mô hình tại Hoa Kỳ. Không gửi tài liệu mà bạn không được phép tiết lộ.",
     "**Khóa tài khoản tương đương với thông tin xác thực của bạn.** Nó chỉ được hiển thị đầy đủ một lần; hậu quả của việc tiết lộ là của bạn. Thu hồi nó ngay lập tức trong tài khoản của bạn nếu nó bị rò rỉ.",
-    "**Credits do chúng tôi cấp (thu nhập từ sáng tạo, quà tặng, mã đổi thưởng) sẽ hết hạn sau 24 tháng kể từ khi được cộng vào tài khoản và không thể rút ra.** Credits bạn tự nạp không bao giờ hết hạn và có thể được hoàn tiền khi bạn đóng tài khoản. Việc chi tiêu sẽ trừ vào số dư sắp hết hạn trước.",
+    "**Credits do chúng tôi cấp (thu nhập từ sáng tạo, quà tặng, mã đổi thưởng) sẽ hết hạn sau 24 tháng kể từ khi được cộng vào tài khoản và không thể rút ra.** Credits bạn tự nạp không bao giờ hết hạn và có thể được hoàn tiền khi bạn đóng tài khoản. Việc chi tiêu sẽ trừ vào số dư sắp hết hạn trước. Credits tặng cho tài khoản mới khi đăng ký dùng cho AI và các dịch vụ tính phí theo mức sử dụng khác; không dùng để mua tính năng hoặc plugin.",
     "**Nếu bạn là người tiêu dùng tại EU, EEA hoặc Vương quốc Anh, việc mua Credits đồng nghĩa với việc bắt đầu thực hiện ngay và chấm dứt quyền hủy bỏ trong 14 ngày đối với giao dịch mua đó.** Bạn sẽ được yêu cầu xác nhận điều này khi thanh toán. Chúng tôi vẫn hoàn tiền cho giao dịch mua mà bạn chưa dùng Credits — xem điều khoản 7.",
     "**Trách nhiệm của chúng tôi có giới hạn** — xem điều khoản 12. Giới hạn này không loại trừ trách nhiệm đối với hành vi cố ý hoặc sai sót nghiêm trọng của chúng tôi, đối với trường hợp tử vong hoặc thương tật cá nhân, hoặc đối với bất kỳ điều gì mà pháp luật không cho phép chúng tôi loại trừ.",
     "**Disputes go to arbitration before  under ** — see clause 16. If you are a consumer, that clause does not take away the protections of the mandatory law where you live.",
@@ -255,8 +256,12 @@ export const legalDoc: LegalDocument = hydrate({
           ]
         },
         {
+          "type": "p",
+          "text": "**Credits tặng khi đăng ký chỉ dùng được cho các dịch vụ tính phí theo mức sử dụng**, chẳng hạn AI của nền tảng, tra cứu pháp luật, chuyển giọng nói thành văn bản và nhận dạng chữ. Không thể dùng để mua Skill, plugin hoặc mở khóa tính năng. Credits đã tặng trước ngày {__T_FREE_CREDIT_RULE_DATE__} không bị ảnh hưởng."
+        },
+        {
           "type": "callout",
-          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date."
+          "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date. Buying Skills, plugins or feature unlocks does not draw on the Credits given at sign-up, except Credits given before {__T_FREE_CREDIT_RULE_DATE__}."
         },
         {
           "type": "p",

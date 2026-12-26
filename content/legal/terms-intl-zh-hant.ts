@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, FREE_CREDIT_RULE_DATE, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/zh-hant.json';
@@ -29,6 +29,7 @@ const TOKENS: Record<string, string> = {
   E_forum_en: E.forum.en,
   E_forum_zh: E.forum.zh,
   SITE_LEGAL_EFFECTIVE_DATE,
+  FREE_CREDIT_RULE_DATE,
   siteConfig_host: siteConfig.host,
   siteConfig_otherSite_host: siteConfig.otherSite.host,
 };
@@ -59,7 +60,7 @@ export const legalDoc: LegalDocument = hydrate({
     "**桌面端軟體的界面目前只有中文。** 網站是中英雙語的，但你下載到的軟體不是。購買任何內容之前請先確認這一點你能接受，見第二條。",
     "**你對送入 AI 的內容負責。** 使用平台 AI 通道時，你輸入的內容會被發送至位於美國的模型服務商處理。依法或依約不得外傳的材料，請勿送入。",
     "**帳戶 Key 等同於你的帳戶憑據。** 明文只顯示一次，洩露後果由你承擔；發現洩露應立即在帳戶頁吊銷。",
-    "**平台發放的 Credits（創作分成、贈送、兌換碼）自入帳起 24 個月內有效，逾期作廢，且不可提現。** 你自己充值得到的 Credits 不設有效期，可在註銷時申請原路退還。消費時優先扣減會過期的那部分。",
+    "**平台發放的 Credits（創作分成、贈送、兌換碼）自入帳起 24 個月內有效，逾期作廢，且不可提現。** 你自己充值得到的 Credits 不設有效期，可在註銷時申請原路退還。消費時優先扣減會過期的那部分。新用戶註冊時贈送的 Credits 用於 AI 等按用量計費的服務，不能用來購買功能或外掛。",
     "**如果你是歐盟、歐洲經濟區或英國的消費者：購買 Credits 屬於即時履行，該筆購買的 14 天撤銷權自 Credits 到帳時終止。** 結帳時會請你確認這一點。即便如此，只要該筆充值的 Credits 你一點都沒用過，我們仍然退款，見第七條。",
     "**我們的賠償責任設有上限**，詳見第十二條。該條不排除我們因故意、重大過失造成的責任，不排除人身傷亡責任，也不排除法律不允許排除的任何責任。",
     "**爭議提交仲裁，適用**，詳見第十六條。你以消費者身份訂約的，該條不剝奪你所在地強制性法律給你的保護。",
@@ -255,8 +256,12 @@ export const legalDoc: LegalDocument = hydrate({
           ]
         },
         {
+          "type": "p",
+          "text": "**註冊時贈送的 Credits 只能用於按用量計費的服務**，例如平台 AI、法規檢索、語音轉寫和文字識別，不能用來購買 Skill、外掛或解鎖功能。{__T_FREE_CREDIT_RULE_DATE__} 之前已經發放的不受此限。"
+        },
+        {
           "type": "callout",
-          "text": "**消費時優先扣減獎勵 Credits，同類中先到期的先扣。** 這一順序對你有利：會過期的部分先被用掉。你的帳戶頁會顯示兩類各自的餘額與最近一筆的到期日期。"
+          "text": "**消費時優先扣減獎勵 Credits，同類中先到期的先扣。** 這一順序對你有利：會過期的部分先被用掉。你的帳戶頁會顯示兩類各自的餘額與最近一筆的到期日期。購買 Skill、外掛或解鎖功能時，不使用註冊時贈送的部分（{__T_FREE_CREDIT_RULE_DATE__} 之前已經發放的除外）。"
         },
         {
           "type": "p",

@@ -4,7 +4,8 @@ import { resolveKeyUser } from '@/lib/account-auth';
 import { getSessionUser } from '@/lib/sessions';
 import { purchaseWithCredits, type CreditsPurchaseError } from '@/lib/purchases';
 import { syncAiQuota } from '@/lib/ai-quota';
-import { resolveRequestLocale } from '@/lib/api-locale';
+import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
+import { formatSiteAmount } from '@/lib/site-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,8 +56,16 @@ export async function POST(request: NextRequest) {
     const result = purchaseWithCredits(user.id, body?.skuId);
     if ('error' in result) {
         const messages = toBaseLocale(lang) === 'en' ? MESSAGE_EN : MESSAGE;
+        // 免费额度只能用于 AI。error 码不变：已发布的桌面端只认得 insufficient_credits，会据此给出充值按钮
+        const free = result.topUpCents === undefined ? null : {
+            freeCreditForAiOnly: true,
+            topUpCents: result.topUpCents,
+            message: pickLangText(lang,
+                `新用户的免费额度用来试用 AI，不能购买功能。购买这一项，还需充值 ${formatSiteAmount(result.topUpCents)}。`,
+                `Free credit is for trying the AI and can't buy features. To buy this one, top up ${formatSiteAmount(result.topUpCents)}.`),
+        };
         return NextResponse.json(
-            { error: result.error, message: messages[result.error] },
+            { error: result.error, message: messages[result.error], ...free },
             { status: STATUS[result.error] }
         );
     }

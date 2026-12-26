@@ -2,7 +2,7 @@ import dictionary from '@/dictionaries/zh.json';
 import { companyLegalContent } from './company-content';
 const C = companyLegalContent(dictionary.companyEntity, 'zh');
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, FREE_CREDIT_RULE_DATE, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 /**
@@ -27,7 +27,7 @@ export const termsIntlZh: LegalDocument = {
         '**桌面端软件的界面目前只有中文。** 网站是中英双语的，但你下载到的软件不是。购买任何内容之前请先确认这一点你能接受，见第二条。',
         '**你对送入 AI 的内容负责。** 使用平台 AI 通道时，你输入的内容会被发送至位于美国的模型服务商处理。依法或依约不得外传的材料，请勿送入。',
         '**账户 Key 等同于你的账户凭据。** 明文只显示一次，泄露后果由你承担；发现泄露应立即在账户页吊销。',
-        '**平台发放的 Credits（创作分成、赠送、兑换码）自入账起 24 个月内有效，逾期作废，且不可提现。** 你自己充值得到的 Credits 不设有效期，可在注销时申请原路退还。消费时优先扣减会过期的那部分。',
+        '**平台发放的 Credits（创作分成、赠送、兑换码）自入账起 24 个月内有效，逾期作废，且不可提现。** 你自己充值得到的 Credits 不设有效期，可在注销时申请原路退还。消费时优先扣减会过期的那部分。新用户注册时赠送的 Credits 用于 AI 等按用量计费的服务，不能用来购买功能或插件。',
         '**如果你是欧盟、欧洲经济区或英国的消费者：购买 Credits 属于即时履行，该笔购买的 14 天撤销权自 Credits 到账时终止。** 结账时会请你确认这一点。即便如此，只要该笔充值的 Credits 你一点都没用过，我们仍然退款，见第七条。',
         '**我们的赔偿责任设有上限**，详见第十二条。该条不排除我们因故意、重大过失造成的责任，不排除人身伤亡责任，也不排除法律不允许排除的任何责任。',
         `**争议提交${E.forum.zh}仲裁，适用${E.governingLaw.zh}**，详见第十六条。你以消费者身份订约的，该条不剥夺你所在地强制性法律给你的保护。`,
@@ -205,8 +205,12 @@ export const termsIntlZh: LegalDocument = {
                     ],
                 },
                 {
+                    type: 'p',
+                    text: `**注册时赠送的 Credits 只能用于按用量计费的服务**，例如平台 AI、法规检索、语音转写和文字识别，不能用来购买 Skill、插件或解锁功能。${FREE_CREDIT_RULE_DATE} 之前已经发放的不受此限。`,
+                },
+                {
                     type: 'callout',
-                    text: '**消费时优先扣减奖励 Credits，同类中先到期的先扣。** 这一顺序对你有利：会过期的部分先被用掉。你的账户页会显示两类各自的余额与最近一笔的到期日期。',
+                    text: `**消费时优先扣减奖励 Credits，同类中先到期的先扣。** 这一顺序对你有利：会过期的部分先被用掉。你的账户页会显示两类各自的余额与最近一笔的到期日期。购买 Skill、插件或解锁功能时，不使用注册时赠送的部分（${FREE_CREDIT_RULE_DATE} 之前已经发放的除外）。`,
                 },
                 {
                     type: 'p',

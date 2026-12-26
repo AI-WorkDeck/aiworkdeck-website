@@ -189,8 +189,8 @@
       "demoDisclaimer": "Giao diện minh họa — không phải dữ liệu khách hàng thật"
     },
     "grant": {
-      "withDeadline": "Đăng ký trước {deadline} và nhận {amount} Credits chào mừng",
-      "noDeadline": "Đăng ký và nhận {amount} Credits chào mừng"
+      "withDeadline": "Đăng ký trước {deadline} và nhận {amount} Credits chào mừng, để dùng thử AI",
+      "noDeadline": "Đăng ký và nhận {amount} Credits chào mừng, để dùng thử AI"
     },
     "pricing": {
       "title": "Giá đơn giản, minh bạch",
@@ -202,7 +202,7 @@
         "perk1": "Đầy đủ tính năng cốt lõi theo giấy phép AGPLv3, ứng dụng desktop miễn phí sử dụng",
         "perk2": "Trò chuyện AI, chuyển giọng nói thành văn bản và OCR được cung cấp tập trung bởi nền tảng, không cần tài khoản nhà cung cấp riêng",
         "perk3": "Phí cố định 20% bình quân hóa chi phí kênh thanh toán; nạp tiền trên website của chúng tôi rẻ nhất",
-        "perk4": "Trả theo mức dùng bằng Credits, kèm Credits tặng khi đăng ký",
+        "perk4": "Trả theo mức dùng bằng Credits, kèm Credits tặng khi đăng ký, để dùng thử AI",
         "perk4Grant": "Trả theo mức dùng bằng Credits. {grant}",
         "cta": "Bắt đầu miễn phí"
       },
@@ -1231,6 +1231,7 @@
       "bqt_recharge_via_bqt": "Tài khoản Baoqingtian thanh toán bằng điểm Baoqingtian nên mã quà tặng nạp tiền không áp dụng. Mã chưa được dùng.",
       "bqt_member": "Tài khoản Baoqingtian được tính phí qua Baoqingtian nên không thể liên kết mã công ty Circle."
     },
+    "freePortion": "trong đó {amount} miễn phí, dùng cho AI",
     "rewardPortion": "{amount} từ thu nhập hoặc quà tặng",
     "nextExpiry": "{amount} hết hạn vào {date}",
     "membershipTitle": "Cấp thành viên",
@@ -2214,8 +2215,8 @@
       },
       "topup": {
         "q": "Điều gì xảy ra khi credit đăng ký hết?",
-        "aWxpay": "Nạp số tiền tùy ý trên trang tài khoản của bạn qua WeChat Pay. Không có mức tối thiểu và không gì tự động gia hạn. Credit sau đó được trừ theo từng lần gọi với giá nhà cung cấp × 1.2 — bạn chi tiêu đúng mức sử dụng, phần còn lại được giữ nguyên. Nạp tiền trên trang web của chính chúng tôi có chi phí kênh thấp nhất, và đó là cách chúng tôi khuyến nghị.",
-        "aStripe": "Nạp số tiền tùy ý trên trang tài khoản của bạn qua Stripe. Không có mức tối thiểu và không gì tự động gia hạn. Credit sau đó được trừ theo từng lần gọi với giá nhà cung cấp × 1.2 — bạn chi tiêu đúng mức sử dụng, phần còn lại được giữ nguyên. Nạp tiền trên trang web của chính chúng tôi có chi phí kênh thấp nhất, và đó là cách chúng tôi khuyến nghị."
+        "aWxpay": "Credit miễn phí dùng để thử AI, không dùng để mua tính năng. Nạp số tiền tùy ý trên trang tài khoản của bạn qua WeChat Pay. Không có mức tối thiểu và không gì tự động gia hạn. Credit sau đó được trừ theo từng lần gọi với giá nhà cung cấp × 1.2 — bạn chi tiêu đúng mức sử dụng, phần còn lại được giữ nguyên. Nạp tiền trên trang web của chính chúng tôi có chi phí kênh thấp nhất, và đó là cách chúng tôi khuyến nghị.",
+        "aStripe": "Credit miễn phí dùng để thử AI, không dùng để mua tính năng. Nạp số tiền tùy ý trên trang tài khoản của bạn qua Stripe. Không có mức tối thiểu và không gì tự động gia hạn. Credit sau đó được trừ theo từng lần gọi với giá nhà cung cấp × 1.2 — bạn chi tiêu đúng mức sử dụng, phần còn lại được giữ nguyên. Nạp tiền trên trang web của chính chúng tôi có chi phí kênh thấp nhất, và đó là cách chúng tôi khuyến nghị."
       },
       "negotiate": {
         "q": "Giá cả có thể thương lượng không?",

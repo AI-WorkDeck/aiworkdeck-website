@@ -99,10 +99,16 @@ export interface SiteConfig {
   offersWpsAddin: boolean;
 }
 
-/** 保留原条款生效日期；2026-11-16 主体资料修订不倒造新的签署或生效日期。 */
+/**
+ * 新用户免费额度只能用于按量计费服务（dev-board#2796）的上线日，写进条款第七条。
+ * 暂定日期：上线当天改成实际日期，只改这一行。以后修订条款不要动它。
+ */
+export const FREE_CREDIT_RULE_DATE = '2027-01-05';
+
+/** 服务条款的生效日期。上一版 2026-08-08；2026-11-16 主体资料修订没有改日期。 */
 export const LEGAL_EFFECTIVE_DATE: Record<SiteId, string> = {
-  cn: '2026-08-08',
-  intl: '2026-08-08',
+  cn: FREE_CREDIT_RULE_DATE,
+  intl: FREE_CREDIT_RULE_DATE,
 };
 
 /** 隐私政策随正文修订更新生效日期（item 361：云端备份历史删除、应用更新检查）；服务条款仍用 LEGAL_EFFECTIVE_DATE。 */
