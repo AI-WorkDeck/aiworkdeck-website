@@ -45,7 +45,7 @@ export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, p
                     <p className="text-sm text-neutral-gray-medium">{p.trial}</p>
                 </div>
                 <div className="w-full shrink-0 space-y-3 md:w-64">
-                    {bqtMember ? <ProCheckout lang={lang} ctaLabel={t.renew} labels={{ ...p.checkout, bqtRenewHint: t.bqtRenewHint }} bqtMember />
+                    {bqtMember ? <ProCheckout lang={lang} ctaLabel={t.renew} labels={{ ...p.checkout, introNote: p.introNote, bqtRenewHint: t.bqtRenewHint }} bqtMember />
                     : <>
                         <div className="flex flex-wrap items-baseline gap-2">
                             <p className="text-xl font-semibold text-neutral-dark-bg">
@@ -65,7 +65,7 @@ export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, p
                         <ProCheckout
                             lang={lang}
                             ctaLabel={entitlement ? t.renew : p.ctaSecondary}
-                            labels={p.checkout}
+                            labels={{ ...p.checkout, introNote: p.introNote }}
                             purchaseEnabled={purchaseEnabled}
                             introOffer={introOffer}
                         />
