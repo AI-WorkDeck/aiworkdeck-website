@@ -6,6 +6,8 @@ Release: 1.4.0 (code 7), package `com.aiworkdeck.mobile.cn`, minimum Android 10 
 
 Immutable object: `oss://awd-downloads/update/mobile/android/AI-WorkDeck-1.4.0-cn.apk`. Source mobile commit starts `9d3dab5`; the Android app subtree is unchanged at final mobile source `56636bd`. Existing scoped OSS credentials stay in Beijing `/etc/aiworkdeck/mirror-sync.env`; CDN signing credentials stay in website `.env.local`. Never store credentials here.
 
+Update 2026-12-26: 1.10.0 (code 17), 44,725,262 bytes, SHA256 `88e7f76131cb006b0d624811e3285edc0bac7691c761dcca99069434ea320252`, same signing certificate (SHA-256 `6f1c3707…013df`); object `oss://awd-gf-downloads/update/mobile/android/AI-WorkDeck-1.10.0-cn.apk` from mobile release build `5cdf77a` (CI run 51355635183, artifact cn-release-apk). Checked on an emulator before release: sign-in, Assistants area, opening a decision item. 1.9.0 object kept.
+
 Update 2026-12-23 (dev-board#2598): 1.9.0 (code 16), 44,167,686 bytes, SHA256 `cca4b64261c788fb5f6717bb7b7c0a9c9fec11b51c0b58aebd2fdcf788a610ab`, same signing certificate; object `oss://awd-gf-downloads/update/mobile/android/AI-WorkDeck-1.9.0-cn.apk` (bucket moved to the Gongfu account 2026-12-21) from mobile release build `5fc409a` (android-release run 50622966689). The URL returns to signed `dl.aiworkdeck.com` (certificate renewed to 2027-03-21), ending the 2026-11-28 mirror stopgap. 1.7.x objects kept.
 
 Update 2026-11-10: 1.6.1 (code 10), 42,460,925 bytes, SHA256 `ddfe4f7289c35f3e5214fa75b16603e9bdda67273cc1eed385af7b812248cd9f`, same signing certificate; object `oss://awd-downloads/update/mobile/android/AI-WorkDeck-1.6.1-cn.apk` from mobile release build `561531b` (android-release run 42837162311). 1.6.0 object kept.
