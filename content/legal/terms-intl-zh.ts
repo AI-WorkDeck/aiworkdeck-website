@@ -2,7 +2,9 @@ import dictionary from '@/dictionaries/zh.json';
 import { companyLegalContent } from './company-content';
 const C = companyLegalContent(dictionary.companyEntity, 'zh');
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { gongfuCanMove, INTL_LAUNCH_DATE, SITE_LEGAL_EFFECTIVE_DATE, siteConfig } from '@/lib/site-config';
+import { longDate } from '@/lib/long-date';
+import { previousTextsPath } from './previous-link';
 import type { LegalDocument } from './types';
 
 /**
@@ -20,11 +22,10 @@ export const termsIntlZh: LegalDocument = {
     eyebrow: '法律信息',
     title: '服务条款',
     effectiveLabel: `生效日期：${SITE_LEGAL_EFFECTIVE_DATE} · ${C.revision}`,
-    intro: `本条款是你与 ${E.nameEn}（下称「我们」）之间，就 ${siteConfig.host}、AI WorkDeck 桌面端软件、Office 插件、Skill 广场与插件广场及相关服务（合称「本服务」）订立的协议。注册账户、生成账户 Key 或使用本服务，即表示你已阅读、理解并同意本条款全部内容。`,
+    intro: `本条款是你与 ${E.nameEn}（下称「我们」）之间，就 ${siteConfig.host}、AI WorkDeck 桌面端软件、Office 插件、Skill 广场与插件广场及相关服务（合称「本服务」）订立的协议。注册账户、生成账户 Key 或使用本服务，即表示你已阅读、理解并同意本条款全部内容。本条款生效前已注册的账户，见第一条。`,
     highlightsTitle: '请先读这几条',
     highlights: [
         '**AI 生成的内容不是法律意见。** 本服务不提供法律服务，也不与你建立委托代理或律师-当事人关系。AI 输出可能包含错误的事实、失效的法条与不存在的判例，必须经你本人独立核验后方可使用。',
-        '**桌面端软件的界面目前只有中文。** 网站是中英双语的，但你下载到的软件不是。购买任何内容之前请先确认这一点你能接受，见第二条。',
         '**你对送入 AI 的内容负责。** 使用平台 AI 通道时，你输入的内容会被发送至位于美国的模型服务商处理。依法或依约不得外传的材料，请勿送入。',
         '**账户 Key 等同于你的账户凭据。** 明文只显示一次，泄露后果由你承担；发现泄露应立即在账户页吊销。',
         '**平台发放的 Credits（创作分成、赠送、兑换码）自入账起 24 个月内有效，逾期作废，且不可提现。** 你自己充值得到的 Credits 不设有效期，可在注销时申请原路退还。消费时优先扣减会过期的那部分。',
@@ -52,8 +53,12 @@ export const termsIntlZh: LegalDocument = {
                     text: C.separateServices,
                 },
                 {
-                    type: 'callout',
-                    text: '**桌面端软件的界面是中文的。** 本网站提供中英双语，但软件本身——菜单、对话框、设置项、错误提示——目前只有中文，随附的应用内帮助也是。AI 功能会用你书写的语言回应，你编辑的文档不受影响。我们把这一点直说，是因为它最可能让一位因英文网站而购买的用户失望。若你不能接受，请不要购买。',
+                    type: 'p',
+                    text: `${longDate(INTL_LAUNCH_DATE, 'zh')} 21:00（北京时间）以前注册的账户，其原签约方分别为香港公司或北京公富，按[此前适用文本](${previousTextsPath('zh')})所列规则确定。美国公司只对新注册及有效换约账户按本条款提供新服务；北京公富持有服务器与备份账户，不因此成为本新合同的另一缔约方。`,
+                },
+                {
+                    type: 'p',
+                    text: `**此前已注册的账户。** 此前注册的账户，只有在你明确同意换约时，原服务关系才结束，并由美国公司按本条款承接账户、余额和已购权益；继续使用不算同意，原公司此前的责任及你的既有请求权不因此免除。未同意的，原合同和现有服务继续；在网页上新付款，须先同意换约。${gongfuCanMove() ? '' : '原签约方是北京公富的账户，暂不开放换约，也暂不能在网页上新付款。'}用已有余额购买服务，照旧。你此前为国际站支付的款项，计入第十二条的责任限额。`,
                 },
                 {
                     type: 'p',
@@ -133,11 +138,11 @@ export const termsIntlZh: LegalDocument = {
             blocks: [
                 {
                     type: 'p',
-                    text: '桌面端软件采用本地优先设计：你的文档、项目与工作记录默认保存在你自己的设备上，我们不上传、不留存、不访问。',
+                    text: '桌面端软件采用本地优先设计。你的文档、项目与工作记录默认保存在你自己的设备上；除登录后自动上传的项目目录信息和电脑名称，以及使用联网或云端功能、发送反馈时按隐私政策处理的内容外，我们不上传、不留存、不访问。',
                 },
                 {
                     type: 'p',
-                    text: '例外情形是你主动触发的功能：使用平台 AI 通道时，你选择送入的内容会经由模型服务商处理；使用需要联网的插件（如语音合成、文档解析）时，相应内容会发送至对应服务商；你向我们提交产品反馈时，反馈正文与你附上的材料会上传至我们的反馈收件服务器。这些数据流向与服务器所在地，逐项列在隐私政策中。',
+                    text: '例外情形是你主动触发的功能：使用平台 AI 通道时，你选择送入的内容会经由模型服务商处理；使用需要联网的插件（如语音合成、文档解析）时，相应内容会发送至对应服务商；使用团队知识库、手机上传或云端备份时，相应内容会保存在服务器上；你向我们提交产品反馈时，反馈正文与你附上的材料会上传至我们的反馈收件服务器。这些数据流向与服务器所在地，逐项列在隐私政策中。',
                 },
                 {
                     type: 'p',
@@ -193,7 +198,7 @@ export const termsIntlZh: LegalDocument = {
             blocks: [
                 {
                     type: 'p',
-                    text: 'Credits 是本服务站内唯一的计价单位。充值即得 Credits，可直接用于使用平台 AI、购买 Skill 与插件、解锁功能，不需要再做一次「额度分配」。支付由 Stripe 处理，以结账页面展示的金额与说明为准。',
+                    text: `Credits 是本服务站内唯一的计价单位。充值即得 Credits，可直接用于使用平台 AI、购买 Skill 与插件、解锁功能，不需要再做一次「额度分配」。国际站网页付款由 Zhen Shan Mei Grace Legacy US Limited 通过其 Stripe 账户收取。自 ${longDate(INTL_LAUNCH_DATE, 'zh')} 21:00（北京时间）起，只向新注册和已同意换约的账户收款。原签约方对既有款项的退款责任不因换约而免除。金额和说明以结账页面为准。在手机应用内购买的，由应用商店及其登记的开发者或销售方处理：Google Play 为 Zhen Shan Mei Grace Legacy Limited（香港公司）。这类购买可以按商店的流程申请退款，不影响你依本条款和法律享有的权利。`,
                 },
                 { type: 'p', text: 'Credits 按来源分为两类，权利不同：' },
                 {
@@ -248,7 +253,7 @@ export const termsIntlZh: LegalDocument = {
             blocks: [
                 {
                     type: 'p',
-                    text: '除开源许可证另有约定外，本服务及其相关的软件、界面、文档、商标、标识的知识产权归我们或相应权利人所有。AI WorkDeck 标识（K 形图形）为在中国注册的商标（第 9、35、42 类）；「AI WorkDeck」文字为我们的商号与未注册商标（AI WorkDeck™），与 aiworkdeck.com 域名一起受反不正当竞争法等法律保护。未经书面许可，不得将上述名称或标识用于可能引起混淆的用途。',
+                    text: '除开源许可证另有约定外，本服务及其相关的软件、界面、文档、商标、标识的知识产权由北京公富或其他权利人持有，我们经许可使用。workdeck.ai 域名登记在北京公富名下。AI WorkDeck 标识（K 形图形）为在中国注册的商标（第 9、35、42 类）；「AI WorkDeck」文字为相应权利人的未注册商标（AI WorkDeck™），与 aiworkdeck.com 域名一起受反不正当竞争法等法律保护。未经权利人书面许可，不得将上述名称或标识用于可能引起混淆的用途。',
                 },
                 {
                     type: 'p',
@@ -288,7 +293,7 @@ export const termsIntlZh: LegalDocument = {
                 },
                 {
                     type: 'p',
-                    text: '桌面端软件运行在你自己的机器上，也依赖于它。我们不为你的本地文档与工作记录做备份，备份需由你自行安排。',
+                    text: '桌面端软件运行在你自己的机器上，也依赖于它。除你主动使用云端备份功能外，我们不为你的本地文档与工作记录做备份，备份需由你自行安排。',
                 },
             ],
         },
@@ -352,7 +357,7 @@ export const termsIntlZh: LegalDocument = {
             blocks: [
                 {
                     type: 'p',
-                    text: '你可以随时停止使用本服务，并在账户页自助注销账户。注销后，我们将按隐私政策处理你的个人信息；已生成的账户 Key 立即失效。未消耗的充值 Credits 可依第七条申请退还。',
+                    text: '你可以随时停止使用本服务，并在账户页自助注销账户。注销后，我们将按隐私政策处理你的个人信息；已生成的账户 Key 立即失效。注销结束你本人的账户及访问权限。涉及客户工作空间或他人共同使用的资料，按本站隐私政策第八条分别处理，不因共享就当然免于删除。唯一管理员的移交请联系我们协助；移交安排不得无理由拖延你的注销请求。未消耗的充值 Credits 可依第七条申请退还。',
                 },
                 {
                     type: 'p',

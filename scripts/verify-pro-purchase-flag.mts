@@ -38,6 +38,8 @@ fs.writeFileSync(
 );
 
 const { siteConfig } = await import('@/lib/site-config');
+const { agreed } = await import('./agreed-account.mjs');
+agreed(userId);
 const flag = await import('@/lib/pro-purchase-flag');
 const { getOrder, createOrder } = await import('@/lib/orders');
 const { settleFromChannel } = await import('@/lib/payments/settle');
@@ -228,6 +230,7 @@ try {
     const uList = JSON.parse(fs.readFileSync(usersPath, 'utf8'));
     uList.push({ id: introUid, username: 'intro-flag', email: 'intro-flag@test.local', passwordHash: 'x:y', displayName: 'IntroFlag', createdAt: new Date().toISOString() });
     fs.writeFileSync(usersPath, JSON.stringify(uList));
+    agreed(introUid);
     const introAuth = `Bearer ${generateApiKey(introUid).key!.plaintextKey}`;
     const createAs = (uidAuth: string, body: Record<string, unknown>) =>
       workAsyncStorage.run({ url: { pathname: '/api/payment/create', search: '' }, page: '/api/payment/create', fallbackRouteParams: null, afterCbs: [] }, () =>

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, siteConfigOf, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/nl.json';
@@ -10,6 +10,8 @@ const C = companyLegalContent(dictionary.companyEntity, 'nl');
 
 const E = siteConfig.legalEntity;
 const TOKENS: Record<string, string> = {
+  G_nameEn: siteConfigOf('cn').legalEntity.nameEn,
+  G_nameZh: siteConfigOf('cn').legalEntity.nameZh,
   C_operator: C.operator,
   C_controller: C.controller,
   C_separateServices: C.separateServices,
@@ -53,16 +55,17 @@ export const legalDoc: LegalDocument = hydrate({
   "eyebrow": "Legal",
   "title": "Privacy Policy",
   "effectiveLabel": "Effective {__T_SITE_LEGAL_EFFECTIVE_DATE__} · {__T_C_revision__}",
-  "intro": "This policy explains how {__T_E_nameEn__} collects, uses, stores and discloses personal data when you use {__T_siteConfig_host__} and the AI WorkDeck desktop application, and what rights you have. We suggest reading it in full; if you only want the gist, the summary below covers it.",
+  "summaryLead": "Documenten, projecten en werkgeschiedenis van de desktopapplicatie blijven standaard op uw eigen computer; inhoud verlaat deze alleen wanneer u ervoor kiest online functies te gebruiken, zoals AI of de Office/WPS-invoegtoepassing. Wij gebruiken uw inhoud niet om modellen te trainen en wij verkopen geen persoonsgegevens.",
+  "intro": "In dit beleid wordt uitgelegd hoe {__T_E_nameEn__} persoonsgegevens verzamelt, gebruikt, opslaat en verstrekt wanneer u www.workdeck.ai en de AI WorkDeck-desktopapplicatie gebruikt, en welke rechten u hebt. Wij raden u aan het volledig te lezen; wilt u alleen de kern, dan vindt u die in de samenvatting hieronder.",
   "highlightsTitle": "The short version",
   "highlights": [
     "**The Office/WPS add-in uses cloud processing.** The current document, necessary conversation history and references you select reach our hosted backend, then OpenRouter and the inference provider serving your selected model. Raw document bodies use transient memory; user messages, AI replies and reasoning remain until you delete the conversation. See clauses 6 and 8.",
-    "**The desktop application is local-first:** your documents, projects and work history stay on your own machine. They are not uploaded, not retained, and never used to train models.",
-    "**The site sets exactly one cookie** (`awd_session`, to keep you signed in). It is strictly necessary, so there is no consent banner to click through. No third-party analytics, no advertising, no tracking, and web fonts are self-hosted.",
-    "**Desktop telemetry is anonymous**: a random install identifier, the app version and whitelisted event names. No IP address is stored, nothing is linked to your account, no document content is included, and it can be switched off in settings.",
-    "**Three things leave the country you are in.** Content you send to the AI goes to OpenRouter in the United States. Payments go to Stripe. **Product feedback you choose to send goes to a server we operate in mainland China** — clause 7 explains why and what that means.",
-    "**You can delete your account yourself** from your account page. We delete or anonymise your data within 30 days, except transaction records we are legally required to keep — see clause 8.",
-    "**Your rights** — access, rectification, erasure, portability, restriction, objection, withdrawal of consent — are set out in clause 10. Write to ; we respond within one month. You may also complain to the data protection authority where you live.",
+    "**De desktopapplicatie slaat gegevens standaard lokaal op.** Wanneer u online functies gebruikt, wordt de daarvoor benodigde inhoud naar de betreffende server of aanbieder gestuurd; zie clausule 6. Wij gebruiken uw inhoud niet om modellen te trainen.",
+    "**Cookies.** De site gebruikt cookies uitsluitend om u ingelogd te houden en om uw site en taal te onthouden. Er zijn geen analytische of advertentiecookies; zie clausule 4.",
+    "**Gebruiksstatistieken van de desktopapplicatie**: de internationale site accepteert momenteel geen gebruiksstatistieken van de desktopapplicatie. Een toekomstige versie zal u dit eerst vragen en ze alleen verzenden als u akkoord gaat.",
+    "**Uw gegevens kunnen worden verwerkt buiten het land waarin u zich bevindt**, onder meer in Singapore, de Verenigde Staten en op het Chinese vasteland; zie clausules 6 en 7.",
+    "**U kunt uw account zelf verwijderen** vanaf uw accountpagina. Wij verwijderen of anonimiseren uw gegevens binnen 30 dagen, behalve transactiegegevens die wij wettelijk moeten bewaren en kopieën in back-ups — zie clausule 8.",
+    "**Uw rechten** — inzage, rectificatie, wissing, overdraagbaarheid, beperking, bezwaar, intrekking van toestemming — zijn beschreven in clausule 10. Schrijf naar {__T_E_contactEmail__}; wij reageren binnen één maand. U kunt ook een klacht indienen bij de gegevensbeschermingsautoriteit van de plaats waar u woont.",
     "{__T_C_separateServices__}"
   ],
   "tocTitle": "Contents",
@@ -77,7 +80,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "For anything concerning privacy or data protection — including exercising your rights — write to . That address reaches the person responsible for data protection at our company."
+          "text": "Voor alles wat privacy of gegevensbescherming betreft — ook voor het uitoefenen van uw rechten — schrijft u naar {__T_E_contactEmail__}. Dat adres komt aan bij de persoon die verantwoordelijk is voor gegevensbescherming."
         },
         {
           "type": "p",
@@ -86,6 +89,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "callout",
           "text": "{__T_C_separateServices__}"
+        },
+        {
+          "type": "p",
+          "text": "Vanaf de ingangsdatum van dit beleid zijn wij de verwerkingsverantwoordelijke voor de internationale site. Vóór die datum was dat Beijing Gongfu. Wij blijven de vóór die datum verzamelde account-, transactie- en inhoudsgegevens op grond van dit beleid verwerken. Uw rechten worden niet aangetast."
         },
         {
           "type": "p",
@@ -159,48 +166,54 @@ export const legalDoc: LegalDocument = hydrate({
               "Performance of a contract (Art. 6(1)(b))"
             ],
             [
+              "AI, uploads, delen of back-up gebruiken",
+              "De inhoud die u indient en de context die de functie nodig heeft",
+              "De functie leveren die u gebruikt",
+              "Voor gegevens over uzelf: uitvoering van een overeenkomst (Art. 6(1)(b))"
+            ],
+            [
               "Product feedback",
               "The text you write, any file or screenshot you attach, app version, and an installation identifier",
               "Diagnose the problem, fix it, and reply to you",
               "Your consent, given by choosing to send it (Art. 6(1)(a))"
             ],
             [
-              "Desktop telemetry",
-              "Random install identifier (UUID), app version, whitelisted event names, a session sequence key, a small set of non-sensitive attributes",
+              "Gebruiksstatistieken van de desktopapplicatie",
+              "Willekeurige installatie-ID, datum, appversie en platform; gebruiksaantallen per functie en per AI-aanbieder, model, tool, Skill en type zaak; tokengebruik, kosten en actieve minuten. Gedetailleerde gebeurtenissen moeten afzonderlijk worden ingeschakeld",
               "Measure activity and feature use, diagnose crashes",
-              "Your consent (Art. 6(1)(a)); can be switched off at any time"
+              "Uw toestemming (Art. 6(1)(a)). De internationale site accepteert ze pas nadat een nieuwe versie van de desktopapplicatie om uw toestemming heeft gevraagd; na het geven ervan kunt u ze op elk moment uitschakelen"
             ],
             [
               "Server logs",
-              "Timestamp, request path, status code, IP address, user agent",
+              "IP-adres, tijdstip van toegang, opgevraagde URL (die een gebruikersnaam, apparaat-ID, gespreks-ID of bestelnummer kan bevatten), statuscode, omvang van het antwoord, verwijzende pagina en browsergegevens",
               "Keep the service secure, mitigate attacks, diagnose faults",
               "Our legitimate interest in operating a secure service (Art. 6(1)(f))"
             ],
             [
-                "Synchronisatie van de kennisopslag van team/kantoor (Team Vault)",
-                "Markdown-notities, bijlagen en bestands-/mapnamen die leden in de opslag van het team of kantoor plaatsen; account-ID van de auteur en tijdstip van elke revisie; mapvergrendelingen",
-                "De opslag synchroniseren tussen teamleden, versiegeschiedenis bewaren en terugzetten mogelijk maken, mapvergrendelingen afdwingen",
-                "Performance of a contract (Art. 6(1)(b))",
+              "Synchronisatie van de kennisopslag van team/kantoor (Team Vault)",
+              "Markdown-notities, bijlagen en bestands-/mapnamen die leden in de opslag van het team of kantoor plaatsen; account-ID van de auteur en tijdstip van elke revisie; mapvergrendelingen",
+              "De opslag synchroniseren tussen teamleden, versiegeschiedenis bewaren en terugzetten mogelijk maken, mapvergrendelingen afdwingen",
+              "Performance of a contract (Art. 6(1)(b))"
             ],
             [
-                "Werklastbord van het team (optioneel)",
-                "Per lid en dag: actieve minuten, app-starts, AI-beurten, AI-toolaanroepen, aantal AI- en handmatige bewerkingen, aangemaakte projecten, niet-toegewezen taken; per project: minuten, AI-beurten en bewerkingen, met de projectnaam alleen als het team projectnamen deelt (anders een anonieme code)",
-                "Team- en kantoorbeheerders een werklastbord tonen",
-                "Performance of a contract (Art. 6(1)(b))",
-            ],
+              "Werklastbord van het team (optioneel)",
+              "Per lid en dag: actieve minuten, app-starts, AI-beurten, AI-toolaanroepen, aantal AI- en handmatige bewerkingen, aangemaakte projecten, niet-toegewezen taken; per project: minuten, AI-beurten en bewerkingen, met de projectnaam alleen als het team projectnamen deelt (anders een anonieme code)",
+              "Team- en kantoorbeheerders een werklastbord tonen",
+              "Performance of a contract (Art. 6(1)(b))"
+            ]
           ]
         },
         {
           "type": "callout",
-          "text": "**About telemetry:** the IP address of a telemetry request is used in memory for rate limiting only and is **never written to the database**. Nothing records a link between the random install identifier and your account, so we cannot trace telemetry back to a person. Turning telemetry off in settings stops it entirely; nothing else about the product changes."
+          "text": "**Over gebruiksstatistieken:** vanaf de ingangsdatum van dit beleid accepteert de internationale site geen gebruiksstatistieken van de desktopapplicatie en verwijdert zij alle statistieken die zij ontvangt; de tabel hierboven vermeldt wat de serverlogboeken vastleggen. Een toekomstige versie van de desktopapplicatie zal eerst uitleggen dat wij deze statistieken ontvangen en waarom, en u vragen of u ze wilt inschakelen. Eenmaal ingeschakeld kunt u ze op elk moment in de instellingen uitschakelen; verder verandert er niets aan het product. Wij accepteren geen statistieken die zijn opgebouwd voordat u die keuze maakt. De statistieken gebruiken een willekeurige installatie-ID, zijn niet aan uw account gekoppeld en bevatten geen documentinhoud."
         },
         {
           "type": "p",
-          "text": "Where we rely on legitimate interests, we have weighed that interest against your rights and concluded it does not override them; the processing is limited to security and fault diagnosis, and you may object at any time under clause 10."
+          "text": "Waar wij ons op gerechtvaardigde belangen baseren, is de verwerking beperkt tot beveiliging en foutdiagnose, en kunt u op elk moment bezwaar maken op grond van clausule 10."
         },
         {
           "type": "p",
-          "text": "Providing the data marked as necessary for the contract is a condition of having an account: without it we cannot create or run one. Everything based on consent is genuinely optional."
+          "text": "U moet de gegevens verstrekken die nodig zijn om een account aan te maken en te beheren. Gegevens die voor andere functies nodig zijn, zijn alleen vereist wanneer u die functies gebruikt. Alles wat op toestemming berust, is optioneel."
         }
       ]
     },
@@ -215,10 +228,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "ul",
           "items": [
-            "Your documents, case files or project files and their contents — the desktop application is local-first and these stay on your device;",
+            "Uw documenten, dossierbestanden of projectbestanden en de inhoud daarvan — deze blijven standaard op uw apparaat, behalve wat u verzendt wanneer u online functies gebruikt;",
             "Your desktop AI conversations — the desktop application talks to the model provider directly; hosted processing and retention for the Office/WPS add-in are covered separately in clauses 6 and 8;",
             "Special category data under Art. 9 GDPR: we neither ask for nor want data revealing health, ethnicity, political opinions, religion, trade union membership, sex life or biometric identifiers;",
-            "Government identifiers, payment card numbers (Stripe handles those and we never see them), location, contacts, call logs, messages or photo libraries;",
+            "Door de overheid uitgegeven identificatienummers, betaalkaartnummers (die verwerkt Stripe en wij zien ze nooit), locatie, contacten, oproeplogboeken, berichten of fotobibliotheken (anders dan bestanden die u ervoor kiest te uploaden);",
             "Your browsing outside this service — we run no third-party analytics or advertising SDK, and we do not buy data about you from anyone."
           ]
         },
@@ -234,7 +247,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "The site sets one cookie:"
+          "text": "De site plaatst de volgende cookies. U kunt ze in uw browser blokkeren of verwijderen:"
         },
         {
           "type": "table",
@@ -250,16 +263,24 @@ export const legalDoc: LegalDocument = hydrate({
               "Keeps you signed in",
               "HttpOnly, SameSite=Lax, Secure",
               "30 days"
+            ],
+            [
+              "awd_site",
+              "Onthoudt de site die u kiest",
+              "SameSite=Lax",
+              "1 jaar"
+            ],
+            [
+              "awd_lang",
+              "Onthoudt de taal die u kiest",
+              "SameSite=Lax",
+              "1 jaar"
             ]
           ]
         },
         {
-          "type": "callout",
-          "text": "**This is why there is no cookie banner.** Under the ePrivacy Directive, consent is required for cookies that are not strictly necessary. Ours is strictly necessary — it exists only to keep you signed in and cannot be switched off while you stay signed in. We use no analytics, advertising or cross-site tracking cookies, so there is nothing to ask you about."
-        },
-        {
           "type": "p",
-          "text": "Web fonts are bundled into the site at build time, so loading a page makes no request to any third-party host. You can delete the cookie in your browser; the effect is the same as signing out."
+          "text": "De site bewaart daarnaast in de lokale opslag van uw browser een onvoltooid Skill-concept en een markering dat u de desktopapplicatie hebt geïnstalleerd. Pagina’s met menselijke verificatie sturen uw IP-adres en browser- en apparaatsignalen naar Cloudflare, voor verificatie en om de botdetectie van Cloudflare te verbeteren."
         }
       ]
     },
@@ -272,7 +293,7 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "Running the service: identifying accounts, checking entitlements, settling charges, delivering what you bought;",
             "Security: spotting anomalous sign-ins and abuse, rate limiting, mitigating attacks, diagnosing faults;",
-            "Improving the product: aggregate statistics from anonymous telemetry showing which features get used and where people drop off;",
+            "Het product verbeteren: geaggregeerde gegevens uit gebruiksstatistieken die laten zien welke functies worden gebruikt en waar mensen afhaken;",
             "Handling your feedback: reading what you send, reproducing the problem, fixing it and replying to you;",
             "Legal obligations: keeping the tax and accounting records the law requires;",
             "Communicating with you: service changes, security incidents, changes to the terms."
@@ -294,7 +315,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "We do not provide your personal data to third parties except as follows. Each of these acts as our processor or as an independent controller for its own purposes, under its own published terms."
+          "text": "Wij verstrekken uw persoonsgegevens niet aan derden, behalve in de volgende gevallen."
         },
         {
           "type": "table",
@@ -306,16 +327,28 @@ export const legalDoc: LegalDocument = hydrate({
           ],
           "rows": [
             [
-              "Stripe, Inc. and Stripe Payments Europe, Ltd.",
+              "Stripe",
               "Order number, amount, currency, item description, your billing country and any tax registration number you enter; card details go to Stripe directly and never reach us",
               "Take payment, calculate and collect tax, handle refunds and chargebacks",
-              "Ireland and United States"
+              "Verenigde Staten en andere door Stripe gepubliceerde locaties"
             ],
             [
-              "OpenRouter, Inc.",
+              "{__T_G_nameEn__}",
+              "Gegevens die op de servers van de internationale site en in de back-ups daarvan worden bewaard",
+              "Houder van de server- en back-upopslagaccounts",
+              "Chinees vasteland; de gegevens worden in Singapore opgeslagen"
+            ],
+            [
+              "Zhen Shan Mei Grace Legacy Limited (Hongkong)",
+              "Bestanden die via uploads vanaf de telefoon worden doorgegeven",
+              "Houder van het opslagaccount voor uploads vanaf de telefoon",
+              "Hongkong; bestanden worden in Singapore opgeslagen"
+            ],
+            [
+              "OpenRouter, Inc. en de inferentieaanbieder van het model dat u selecteert",
               "Content you send to the AI; the quota key issued for you",
               "Route model calls, meter usage",
-              "United States"
+              "Verenigde Staten; de inferentieaanbieder hangt af van het model"
             ],
             [
               "GitHub, Inc.",
@@ -324,38 +357,74 @@ export const legalDoc: LegalDocument = hydrate({
               "United States"
             ],
             [
-              "Alibaba Cloud (Singapore) Private Limited",
-              "Server and network-level technical data for this site",
-              "Hosting and network for this site",
+              "Alibaba Cloud",
+              "Gegevens die zijn opgeslagen in de website, databases, back-ups en geüploade bestanden",
+              "Hosting en opslag",
               "Singapore"
             ],
             [
-              "Our feedback inbox",
+              "Resend",
+              "E-mailadres en bericht",
+              "Codes en meldingen verzenden",
+              "United States"
+            ],
+            [
+              "Alibaba Cloud Direct Mail",
+              "E-mailadres en code",
+              "Codes verzenden naar mailboxen op het Chinese vasteland",
+              "Chinees vasteland"
+            ],
+            [
+              "Cloudflare",
+              "IP-adres, browser- en apparaatsignalen",
+              "Menselijke verificatie",
+              "Verenigde Staten en het wereldwijde netwerk van Cloudflare"
+            ],
+            [
+              "Bocha, Qichacha, Tushare, PKULaw",
+              "Zoektermen wanneer u de zoekfunctie gebruikt",
+              "Zoeken op het web, naar bedrijven, effecten en juridische bronnen",
+              "Chinees vasteland"
+            ],
+            [
+              "Alibaba Cloud OCR en Tingwu",
+              "Afbeeldingen of opnamen die u indient",
+              "Tekstherkenning, transcriptie",
+              "Chinees vasteland"
+            ],
+            [
+              "De App Store en de daar geregistreerde verkoper, Beijing Jingwei Zi Yi Technology Co Ltd; Google Play en de daar geregistreerde ontwikkelaar, Zhen Shan Mei Grace Legacy Limited",
+              "Gegevens over uw aankopen in de store",
+              "Aankopen in de store afhandelen",
+              "Verenigde Staten, Chinees vasteland, Hongkong"
+            ],
+            [
+              "Feedbackinbox",
               "Only the feedback you actively choose to send, with anything you attach to it",
               "Diagnose and fix the problem you reported",
-              "Mainland China — see clause 7"
+              "Singapore; Chinees vasteland voor versies ouder dan 0.93.0"
             ]
           ]
         },
         {
           "type": "callout",
-          "text": "**Where AI content actually goes deserves a note.** The direct desktop connection described below does not apply to the Office/WPS add-in, which uses the hosted route set out in this clause. When you use the platform AI channel in the desktop application, your content goes **directly** from your machine to OpenRouter and never passes through our servers — we only issue the quota key and cannot see your conversations. When you use the website's \"AI-assisted Skill drafting\", the brief you type is relayed to OpenRouter by our server. Either way, the content leaves the country you are in. When the international site issues your platform AI key and model list, it looks up your country or region from your IP address in a database kept on our own server, to decide which models are available in your region; the lookup is not sent to any third party, neither your IP address nor the result is stored, and the code is cached only on your device for up to 24 hours."
+          "text": "**Waar AI-inhoud daadwerkelijk naartoe gaat, verdient een toelichting.** De hieronder beschreven directe desktopverbinding geldt niet voor de Office/WPS-invoegtoepassing, die de in deze clausule beschreven gehoste route gebruikt. Wanneer u het AI-kanaal van het platform in de desktopapplicatie gebruikt, gaat uw inhoud **rechtstreeks** van uw computer naar OpenRouter en passeert deze nooit onze servers — wij geven alleen de quotasleutel uit en kunnen uw gesprekken niet zien. Wanneer u het “AI-ondersteund opstellen van Skills” van de website gebruikt, geeft onze server de door u getypte opdrachtomschrijving door aan OpenRouter. De inhoud kan worden verwerkt buiten het land waarin u zich bevindt. Wanneer de internationale site uw AI-sleutel voor het platform en de modellenlijst afgeeft, zoekt zij aan de hand van uw IP-adres uw land of regio op in een database die op onze eigen server staat, om te bepalen welke modellen in uw regio beschikbaar zijn; de opzoeking wordt aan geen enkele derde gestuurd, noch uw IP-adres noch het resultaat wordt opgeslagen, en de code wordt alleen op uw apparaat gedurende maximaal 24 uur in de cache bewaard."
         },
         {
           "type": "p",
-          "text": "**Updatecontroles van de app.** Zodra een site is gekozen, downloadt de desktopapp periodiek een ondertekend updatemanifest en, als er een nieuwere versie is, het bijbehorende updatepakket of installatieprogramma. Alles wat wordt gedownload, wordt vóór gebruik gecontroleerd met de openbare sleutel die in de app is ingebouwd en met de hashes in het manifest. Deze verzoeken halen alleen bestanden op; er worden geen document-, project- of accountgegevens geüpload, en de server ziet uw IP-adres en het tijdstip van het verzoek. Gebruikte hosts: onze updatebron www.aiworkdeck.com (het pad /update/desktop/) en GitHub Release-downloads op github.com (GitHub stuurt door naar een eigen host voor bestandsopslag om het bestand te leveren). De China-site probeert eerst onze updatebron en daarna GitHub; de internationale site probeert eerst GitHub en **valt, als GitHub niet bereikbaar is (bijvoorbeeld op een netwerk op het Chinese vasteland), terug op onze updatebron**, die dezelfde ondertekende bestanden levert. Clean builds gebruiken alleen de updatebron die in het installatieprogramma is vastgelegd, en geïsoleerde instanties (bijvoorbeeld met AWD_HOME ingesteld) controleren niet op updates."
+          "text": "**Controles op app-updates.** Zodra een site is gekozen, downloadt de desktopapp periodiek een ondertekend updatemanifest en, wanneer er een nieuwere versie bestaat, het bijbehorende updatepakket of installatieprogramma. Alles wat wordt gedownload, wordt vóór gebruik geverifieerd aan de hand van de in de app ingebouwde openbare sleutel en de hashes in het manifest. Deze verzoeken halen alleen bestanden op; er worden geen document-, project- of accountgegevens geüpload, en de server ontvangt uw IP-adres, het tijdstip van het verzoek en de opgevraagde URL. Gebruikte hosts: de updatebron www.aiworkdeck.com (beheerd door Beijing Gongfu, het pad /update/desktop/) en GitHub Release-downloads op github.com (GitHub stuurt door naar zijn eigen host voor bestandsopslag om het bestand te leveren). De Chinese site probeert eerst die updatebron en daarna GitHub; de internationale site probeert eerst GitHub en **valt, als GitHub niet bereikbaar is (bijvoorbeeld op een netwerk op het Chinese vasteland), terug op die updatebron**, die dezelfde ondertekende bestanden aanbiedt. Schone builds gebruiken alleen de updatebron die in het installatieprogramma is vastgelegd, en geïsoleerde instanties (bijvoorbeeld met AWD_HOME ingesteld) controleren niet op updates."
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.relayInbox,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.relayInboxIntl
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.relayAssistants
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.assistantContext,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.assistantContext
         },
         {
           "type": "p",
@@ -372,56 +441,12 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "{__T_C_crossBorder__}"
         },
         {
-          "type": "table",
-          "head": [
-            "Transfer",
-            "Destination",
-            "Safeguard we rely on"
-          ],
-          "rows": [
-            [
-              "Running your account, wallet and the website itself",
-              "{__T_C_controllerHosting__}",
-              "Necessary for performance of your contract with us (Art. 49(1)(b) GDPR); contractual commitments with the hosting provider"
-            ],
-            [
-              "Content you send through the platform AI channel, the Office/WPS add-in or AI-assisted Skill drafting",
-              "United States (OpenRouter, Inc.)",
-              "Standard Contractual Clauses in the provider's terms, and necessity for performance of the feature you asked for"
-            ],
-            [
-              "Payments",
-              "Ireland and United States (Stripe)",
-              "Standard Contractual Clauses in Stripe's data processing agreement; EU-US Data Privacy Framework where applicable"
-            ],
-            [
-              "Installer downloads",
-              "United States (GitHub, Inc.)",
-              "Necessary for performance; Standard Contractual Clauses in the provider's terms"
-            ],
-            [
-              "App-updatebestanden als GitHub niet bereikbaar is",
-              "Chinese vasteland (onze server in Peking, www.aiworkdeck.com)",
-              "Noodzakelijk voor de updatefunctie die u gebruikt; de server ziet alleen uw IP-adres en het tijdstip van het verzoek"
-            ],
-            [
-              "Product feedback you choose to send",
-              "Mainland China (our own server)",
-              "Your explicit consent, given by sending the feedback (Art. 49(1)(a) GDPR)"
-            ]
-          ]
-        },
-        {
-          "type": "callout",
-          "text": "**Feedback you send reaches a server in mainland China. We want you to know that before you press send.** The feedback inbox is a machine we operate in Beijing, shared with our China service. Chinese law gives state authorities powers to compel access to data held there that are broader than those in the EEA, the UK or Hong Kong, and no contractual safeguard we could offer would change that. We therefore treat feedback as consent-based and entirely optional: the product works exactly the same if you never send any. **Do not paste client material, case details or anything confidential into a feedback message.** If you want to report a problem without that transfer, email us instead and say so."
-        },
-        {
-          "type": "callout",
-          "text": "**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads from this site are currently served only by GitHub, which cannot be avoided. When GitHub cannot be reached, the desktop app's update files come from our Beijing server www.aiworkdeck.com, which sees only your IP address and the time of the request."
+          "type": "p",
+          "text": "Productfeedback is volledig optioneel. Neem daarin geen cliëntmateriaal, zaakgegevens of vertrouwelijke informatie op."
         },
         {
           "type": "p",
-          "text": "Where a transfer rests on your consent, you can withdraw it at any time — stop sending feedback, or switch the AI channel — and we stop the corresponding transfer. Withdrawal does not affect the lawfulness of what happened before it. You can ask us for a copy of the relevant transfer safeguards by email."
+          "text": "De desktopapplicatie kan in plaats daarvan uw eigen modelaanbieder of een lokaal model gebruiken; AI-inhoud gaat dan niet via OpenRouter."
         }
       ]
     },
@@ -431,7 +456,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "callout",
-          "text": "**Add-in document and conversation retention.** Inline document bodies and raw tool arguments/results are used for the current turn and transient memory caches, not stored in the request queue or conversation history. The add-in does not automatically create durable conversation summaries. Queued input bodies expire after at most 30 minutes and may be evicted earlier or lost on restart; a new upload is then required. User messages, AI replies and reasoning remain as conversation history **until the user deletes the conversation, with no separate automatic expiry**. This includes document text pasted by the user or quoted by the AI. Conversation deletion also removes queue requests and derived summaries and clears document caches; billing usage records remain. Copies already mirrored to a desktop project follow that project's rules and are not remotely erased by deleting the cloud conversation. Earlier versions stored inline bodies in the queue and tool excerpts and summaries in conversation storage. This update removes historical inline bodies from the live request queue. It also removes raw tool excerpts and derived summaries from conversations still identifiable as Office/WPS add-in conversations through their request-source records. Historical conversations without those source records cannot be reliably classified and are not covered by this Office-specific cleanup. Operational backups and material already sent to third parties are separate; this is not a promise of retrospective erasure of every copy."
+          "text": "**Bewaring van documenten en gesprekken in de invoegtoepassing.** Inline meegestuurde documentteksten en onbewerkte toolargumenten en -resultaten worden gebruikt voor de huidige beurt en tijdelijke geheugencaches, en niet opgeslagen in de verzoekwachtrij of de gespreksgeschiedenis. De invoegtoepassing maakt niet automatisch duurzame gesprekssamenvattingen aan. Invoerinhoud in de wachtrij verloopt na uiterlijk 30 minuten en kan eerder worden verwijderd of bij een herstart verloren gaan; dan is opnieuw uploaden nodig. Berichten van gebruikers, AI-antwoorden en redeneringen blijven als gespreksgeschiedenis bewaard **totdat de gebruiker het gesprek verwijdert, zonder afzonderlijke automatische vervaltermijn**. Dit omvat ook documenttekst die door de gebruiker is geplakt of door de AI is geciteerd. Het verwijderen van een gesprek verwijdert ook verzoeken in de wachtrij en afgeleide samenvattingen en wist documentcaches; verbruiksgegevens voor facturering blijven bewaard. Kopieën die al naar een desktopproject zijn gespiegeld, volgen de regels van dat project en worden niet op afstand gewist door het cloudgesprek te verwijderen. Eerdere versies sloegen inline teksten op in de wachtrij en toolfragmenten en samenvattingen in de gespreksopslag. Operationele back-ups en materiaal dat al naar derden is verzonden, staan hier los van; dit is geen belofte dat elke kopie met terugwerkende kracht wordt gewist."
         },
         {
           "type": "table",
@@ -465,30 +490,34 @@ export const legalDoc: LegalDocument = hydrate({
               "24 months, or until the reported issue is closed and any reply to you is sent, whichever is later; deleted on request at any time"
             ],
             [
-              "Anonymous telemetry",
+              "Gebruiksstatistieken",
               "24 months, then deleted on a rolling basis"
             ],
             [
               "Server logs",
-              "90 days"
+              "Zes kalendermaanden"
             ],
             [
-                "Synchronisatie van de kennisopslag van team/kantoor (Team Vault)",
-                "Bewaard zolang het team of kantoor bestaat; verwijderde bestanden en eerdere versies blijven als geschiedenis bewaard zodat ze kunnen worden hersteld; inhoud die een lid schreef blijft na diens vertrek in de teamopslag. Neem contact met ons op om de volledige opslag van een team of kantoor te verwijderen. Opslaginhoud wordt alleen naar AI-modellen gestuurd wanneer een lid een AI-functie gebruikt die deze leest (bijvoorbeeld het teamgeheugen in de AI-chat); wij gebruiken deze niet om modellen te trainen",
+              "Synchronisatie van de kennisopslag van team/kantoor (Team Vault)",
+              "Bewaard zolang het team of kantoor bestaat; verwijderde bestanden en eerdere versies blijven als geschiedenis bewaard zodat ze kunnen worden hersteld; inhoud die een lid schreef blijft na diens vertrek in de teamopslag. Neem contact met ons op om de volledige opslag van een team of kantoor te verwijderen. Opslaginhoud wordt alleen naar AI-modellen gestuurd wanneer een lid een AI-functie gebruikt die deze leest (bijvoorbeeld het teamgeheugen in de AI-chat); wij gebruiken deze niet om modellen te trainen"
             ],
             [
-                "Werklastbord van het team (optioneel)",
-                "Er wordt niets aangenomen tot een kantoorbeheerder (voor een team zonder kantoor: een teambeheerder) het bord aanzet; daarna kunnen desktops tot de laatste 30 dagen nasturen. Uitzetten verbergt de gegevens maar bewaart ze. Bewaard zolang het team bestaat; een team dat naar een ander kantoor gaat neemt zijn geschiedenis mee, die de beheerders van het hoofdteam van dat kantoor dan kunnen zien. Verwijdert een lid zijn account, dan worden zijn gegevens direct geanonimiseerd en houdt het team alleen anonieme totalen; u kunt ons ook vragen ze te verwijderen",
-            ],
+              "Werklastbord van het team (optioneel)",
+              "Er wordt niets aangenomen tot een kantoorbeheerder (voor een team zonder kantoor: een teambeheerder) het bord aanzet; daarna kunnen desktops tot de laatste 30 dagen nasturen. Uitzetten verbergt de gegevens maar bewaart ze. Bewaard zolang het team bestaat; een team dat naar een ander kantoor gaat neemt zijn geschiedenis mee, die de beheerders van het hoofdteam van dat kantoor dan kunnen zien. Verwijdert een lid zijn account, dan worden zijn gegevens direct geanonimiseerd en houdt het team alleen anonieme totalen; u kunt ons ook vragen ze te verwijderen"
+            ]
           ]
         },
         {
           "type": "callout",
-          "text": "**On deletion.** You can close your account yourself from your account page. Within 30 days we delete your profile, credentials, account key hashes and session data, and we anonymise everything else that is not covered by the retention rule above. What survives is the financial record: order and ledger rows, stripped down to the transaction identifier, amount, tax data and dates needed to satisfy tax and company law. That subset is not something we are allowed to delete on request, and no provider in this position can honestly promise otherwise."
+          "text": "**Over verwijdering.** U kunt uw account zelf sluiten vanaf uw accountpagina. Binnen 30 dagen verwijderen wij uw profiel, inloggegevens, hashes van accountsleutels en sessiegegevens, en anonimiseren wij al het overige dat niet onder de bovenstaande bewaarregel valt. Afgezien van serverlogboeken en back-upkopieën, waarvoor de tabel hierboven en de volgende alinea gelden, blijft alleen de financiële administratie over: order- en grootboekregels, teruggebracht tot de transactie-ID, het bedrag, de belastinggegevens en de datums die nodig zijn om te voldoen aan het belasting- en vennootschapsrecht. Dat deel mogen wij niet op verzoek verwijderen, en geen enkele aanbieder in deze positie kan eerlijk iets anders beloven."
         },
         {
           "type": "p",
-          "text": "**Projectgeschiedenis in de cloudback-up.** Als u de versiegeschiedenis van een project uitschakelt (en daarmee de geschiedenis verwijdert) of het project verwijdert, worden de geschiedeniskopieën van dat project ook uit de cloudback-up verwijderd (offline: bij de volgende verbinding); kopieën in onze versleutelde serverback-ups verlopen binnen 28 dagen."
+          "text": "**Projectgeschiedenis in de cloudback-up.** Wanneer u de versiegeschiedenis van een project uitschakelt (de geschiedenis verwijdert) of het project verwijdert, worden ook de geschiedeniskopieën van dat project uit de cloudback-up verwijderd (als u offline bent, bij de volgende verbinding); voor kopieën in serverback-ups geldt de volgende alinea."
+        },
+        {
+          "type": "p",
+          "text": "**Kopieën in back-ups.** Kopieën in back-ups verdwijnen niet meteen wanneer u inhoud verwijdert of uw account sluit. Routineback-ups in de back-upopslag worden verwijderd volgens een vervalregel van 21 dagen, waarbij oudere versies nog 7 dagen worden bewaard, en routineback-ups op de server worden achtereenvolgens door nieuwe vervangen."
         },
         {
           "type": "p",
@@ -542,7 +571,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "How to exercise them: edit your details, revoke account keys, switch telemetry off, and close your account yourself from your account page. For anything else, write to  saying which account you mean and what you want. We may ask you to verify your identity, and we will not ask for more identifying data than necessary to do so."
+          "text": "Zo oefent u ze uit: wijzig uw gegevens, trek accountsleutels in en sluit uw account vanaf uw accountpagina; schakel gebruiksstatistieken uit in de desktopinstellingen. Voor al het overige schrijft u naar {__T_E_contactEmail__}, met vermelding van het account dat u bedoelt en wat u wilt. Wij kunnen u vragen uw identiteit te verifiëren en zullen daarvoor niet meer identificerende gegevens vragen dan noodzakelijk is."
         },
         {
           "type": "callout",
@@ -560,7 +589,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "A parent or guardian who becomes aware of such a case can reach us at  and we will act on it without delay."
+          "text": "Een ouder of voogd die van een dergelijk geval op de hoogte raakt, kan ons bereiken via {__T_E_contactEmail__}, en wij zullen onverwijld actie ondernemen."
         }
       ]
     },
@@ -584,7 +613,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "For any question, request or complaint about this policy or our handling of your personal data, write to . We reply within one month."
+          "text": "Voor elke vraag, elk verzoek of elke klacht over dit beleid of onze omgang met uw persoonsgegevens kunt u schrijven naar {__T_E_contactEmail__}. Wij antwoorden binnen één maand."
         },
         {
           "type": "p",

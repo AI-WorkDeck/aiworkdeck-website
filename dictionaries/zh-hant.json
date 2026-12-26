@@ -397,7 +397,34 @@
       "fetchedAt": "更新於 {time}"
     },
     "rechargeProTip": "小提示：目前個人 Pro 首月僅 {intro}（原價 {monthly}/月），即享每 30 天 {monthlyCredits} Credits、3GB 雲空間及不限量剪貼簿，比單純儲值更划算。",
-    "rechargeProTipCta": "改為 ¥9.9 開通個人 Pro →"
+    "rechargeProTipCta": "改為 ¥9.9 開通個人 Pro →",
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    }
   },
   "accountRequest": {
     "title": "提交申請",
@@ -438,6 +465,9 @@
     "agreeMid": "與",
     "agreePrefix": "註冊即表示你已閱讀並同意",
     "agreeSuffix": "，其中包含責任限制與仲裁條款。",
+    "agreeBoxPrefix": "我已閱讀並同意",
+    "agreeBoxSuffix": "，其中包含責任限制與仲裁條款。",
+    "agreeBoxNeeded": "請先勾選這一項，再繼續註冊。",
     "backToPassword": "返回密碼登入",
     "bindBody": "你的帳戶還沒有綁定手機號碼。{date} 起將統一用手機號碼登入，請現在綁定。",
     "bindBtn": "確認綁定",
@@ -470,6 +500,7 @@
     "displayName": "顯示名稱（可選）",
     "email": "電子郵件",
     "errors": {
+      "terms_required": "條款已更新，請重新整理頁面後再試。",
       "account_network_failed": "無法連接帳戶服務，請檢查網路後重試",
       "captcha_failed": "安全驗證未通過或已過期，請重試；載入不出來時可使用兼容驗證",
       "code_send_failed": "驗證碼未能發送，請稍後重試",
@@ -2856,6 +2887,7 @@
     "retention": "摘要、問題、回答和來源關聯儲存在你的雲端帳戶。關閉個人助理會刪除摘要及助理對話，不刪除原始檔案；新增對話不會刪除舊紀錄。你也可透過本頁的帳戶與資料刪除管道提出刪除請求。",
     "report": "內容檢舉由你主動填寫，用於支援處理，並儲存必要帳戶、平台、對話識別及處理紀錄。啟用自動分類時，必要說明可能交由已設定的 AI 服務處理。此檢舉入口不會自動附帶完整聊天、專案檔案或執行日誌。",
     "relayInbox": "**手機查看與處理交辦回報（即時轉發，不落庫）。** 你在手機端查看待處理交辦或點擊接受、忽略時，請求經既有的外掛雲後端（addin.aiworkdeck.com / addin.workdeck.ai）向你當前在線的桌面端即時轉發；桌面端返回回報摘要（標題、做了什麼、需要你決定什麼、助理說明、草稿檔名、費用與時間）並本地執行你的決定，雲端僅在記憶體中中轉，不寫入資料庫、不存磁碟、不記正文日誌；桌面端離線時僅提示未在線。",
+    "relayInboxIntl": "**手機查看與處理交辦回報（即時轉發，不落庫）。** 你在手機端查看待處理交辦或點擊接受、忽略時，請求經既有的外掛雲後端（addin.aiworkdeck.com / addin.workdeck.ai）向你當前在線的桌面端即時轉發；桌面端返回回報摘要（標題、做了什麼、需要你決定什麼、助理說明、草稿檔名、費用與時間）並本地執行你的決定，雲端僅在記憶體中中轉，不寫入資料庫、不存磁碟、不記正文日誌；桌面端離線時僅提示未在線。",
     "relayAssistants": "**手機與助理對話、查看交辦（即時轉發，不落庫）。** 你在手機端查看助理列表與交辦狀態，或與某個助理對話時，你發的話、助理的回答，以及助理與交辦的名稱、內容、所屬案件名稱、進展、花費和正在處理的檔名，經我們的雲端在你的手機與你當前在線的電腦之間即時轉發；對話由電腦處理並保存在電腦本機，雲端只在記憶體中中轉，不寫入資料庫、不存磁碟、不記錄內容；電腦不在線時手機上只提示未在線。",
     "assistantContext": "助理的設定與記憶只保存在你的電腦上；與該助理對話或它執行交辦時，會作為上下文發給你選用的 AI 模型。"
   },
@@ -2965,18 +2997,27 @@
       "registryLinkLabel": "國家企業信用信息公示系統",
       "registrationAuthority": "登記機關",
       "legalRepresentative": "法定代表人",
-      "registryText": "可按中文公司名稱或統一社會信用代碼查詢核對公司登記資料。"
+      "registryText": "可按中文公司名稱或統一社會信用代碼查詢核對公司登記資料。",
+      "intl": {
+        "intro": "AI WorkDeck 是開源 AI 工作台，國際站由 {company} 營運。",
+        "companyName": "公司名稱",
+        "registeredOffice": "註冊辦事處",
+        "registryLinkLabel": "德拉瓦州公司登記查詢",
+        "registryText": "可按公司名稱或公司檔案號碼查詢核對登記資料。"
+      }
     },
     "operator": "服務營運者",
     "controller": "個人資料處理者",
     "identity": "{role}：{company}，在中國北京市註冊成立，統一社會信用代碼 {number}，住所：{address}。聯絡電郵：{email}。",
-    "separateServices": "{site} 與 {otherSite} 由同一公司營運，但基礎設施、資料庫、帳戶、密碼、餘額、已購權益和帳戶 Key 仍各自獨立，不能相互轉移。使用另一站點須另行註冊，並查閱該站點的條款及私隱政策。",
-    "crossBorder": "營運者及個人資料處理者位於中國內地；國際服務託管於新加坡，並使用其他國家的服務商。如你身處歐洲經濟區、英國或其他有跨境傳輸規則的國家，個人資料會在以下情形被傳輸至該國以外：",
+    "identityIntl": "{role}：{company}，在美國德拉瓦州註冊成立，德拉瓦州公司檔案號碼 {number}，註冊辦事處：{address}。聯絡電郵：{email}。",
+    "separateServices": "{site} 由{mainlandCompany}營運。{otherSite} 是國際站，由 {intlCompany} 依其自己的條款營運。兩項服務的資料庫、帳戶、密碼、餘額、已購權益和帳戶 Key 各自獨立，不能相互移轉。使用另一站點須另行註冊，並查閱該站點的條款和隱私權政策。",
+    "separateServicesIntl": "{site} 是國際站，由我們營運。{otherSite} 是面向中國大陸的另一項服務，由{mainlandCompany}（下稱「北京公富」）依其自己的條款營運。兩項服務的資料庫、帳戶、密碼、餘額、已購權益和帳戶 Key 各自獨立，不能相互移轉。使用另一站點須另行註冊，並查閱該站點的條款和隱私權政策。",
+    "crossBorder": "我們是美國公司。國際站的主要服務和資料庫託管在新加坡。北京公富位於中國大陸，持有伺服器和備份儲存帳號，能夠從中國大陸存取其中的資料。我們還使用第六條所列的其他國家和地區的服務供應商。無法連上 GitHub 時，桌面端從位於北京的伺服器 www.aiworkdeck.com 下載更新檔案，該伺服器會收到你的 IP 位址、請求時間和請求網址。",
     "controllerHosting": "中國內地（個人資料處理者）；新加坡（託管）",
     "revision": "主體資料修訂日期：{date}",
     "financialRetention": "自相關財政年度結束起不少於7年；適用法律要求更長的，從其規定。註銷帳戶不能縮短這一期限；這些記錄以受限形式僅供記帳之用。",
     "mobileHostingCn": "中國區伺服器和物件儲存位於中國大陸。",
-    "mobileHostingIntl": "國際區伺服器和物件儲存位於新加坡。"
+    "mobileHostingIntl": "國際區伺服器和物件儲存位於新加坡；伺服器和備份儲存帳號由北京公富持有，手機上傳儲存帳號由 Zhen Shan Mei Grace Legacy Limited（香港公司）持有，見網站隱私權政策第六條。"
   },
   "contributorsPage": {
     "metaTitle": "貢獻者｜AI WorkDeck",

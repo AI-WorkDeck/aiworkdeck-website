@@ -38,6 +38,7 @@ const TRANSFER_SECRET = 'test-transfer-secret-9876543210';
 // 先不设 AWD_MOBILE_BILLING_SECRET：第一批用例要验证「未配置 = 404」。
 
 const { siteConfig } = await import('@/lib/site-config');
+const { agreedAccount } = await import('./agreed-account.mjs');
 const { getDb, withTransaction } = await import('@/lib/db');
 const { grantCredits } = await import('@/lib/credits');
 const { getThresholds } = await import('@/lib/gateway/config');
@@ -170,6 +171,12 @@ let accountB: string;
     ok('resolve 读路径永不建号：四种「非布尔 true」入参一律 404 account_not_found，users.json 仍为空');
 
     // --- 建号路径：显式 create=true ---
+    // 国际站：充值页没有展示条款，不在这里建号；测试账号按官网注册的方式建
+    if (siteConfig.id === 'intl') {
+        assert.strictEqual((await POST(req({ action: 'resolve', ...IDENTIFIERS[0], create: true }))).status, 404);
+        assert.strictEqual(userCount(), 0, '国际站充值不建号');
+    }
+    agreedAccount(IDENTIFIERS[0]);
     const r1 = await POST(req({ action: 'resolve', ...IDENTIFIERS[0], create: true }));
     assert.strictEqual(r1.status, 200);
     const b1 = await r1.json();
@@ -203,6 +210,7 @@ let accountB: string;
     // 第二个账号故意在「活动没开」的配置下建，用来验证赠额受活动开关约束，
     // 同时给下面的 balance 用例留一个余额干净的账户。
     process.env.GW_SIGNUP_GRANT_CENTS = '0';
+    agreedAccount(IDENTIFIERS[1]);
     const r4 = await POST(req({ action: 'resolve', ...IDENTIFIERS[1], create: true }));
     delete process.env.GW_SIGNUP_GRANT_CENTS;
     accountB = (await r4.json()).accountId;

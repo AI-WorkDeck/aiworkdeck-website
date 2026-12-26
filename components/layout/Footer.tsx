@@ -147,7 +147,7 @@ export async function Footer({ lang, dict }: FooterProps) {
                         <p className="text-neutral-gray-medium">
                             {dict.common.footer.copyright.replace('{year}', new Date().getFullYear().toString())}
                         </p>
-                        {/* 国际站同时展示中文法定名称、英文名称与统一社会信用代码。 */}
+                        {/* 国际站展示运营公司的名称与登记号。 */}
                         {siteConfig.id === 'intl' ? (
                             <p className="text-neutral-gray-medium">
                                 {publicEntity.nameZh
