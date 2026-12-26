@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
     Dialog,
     DialogContent,
@@ -41,9 +41,11 @@ interface RechargeDialogProps {
     dict: any;
     /** 支付确认成功后回调（刷新余额与流水） */
     onPaid: () => void;
+    /** 不能在网页上付款的账户：代替金额和付款按钮的一句 */
+    paymentClosed?: ReactNode;
 }
 
-export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid }: RechargeDialogProps) {
+export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid, paymentClosed }: RechargeDialogProps) {
     const t = dict.accountPage;
     const isRedirectChannel = siteConfig.paymentChannel === 'stripe';
     const [units, setUnits] = useState<string>(DEFAULT_UNITS);
@@ -252,7 +254,9 @@ export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid 
                     </DialogTitle>
                 </DialogHeader>
 
-                {status === 'idle' && (
+                {status === 'idle' && paymentClosed && <div className="py-4">{paymentClosed}</div>}
+
+                {status === 'idle' && !paymentClosed && (
                     <div className="space-y-6 py-4">
                         <p className="text-center text-sm text-neutral-gray-medium">
                             {isRedirectChannel ? t.rechargeHintRedirect : t.rechargeHint}

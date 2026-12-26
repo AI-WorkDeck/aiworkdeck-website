@@ -37,13 +37,14 @@ import { DangerZoneSection } from './DangerZoneSection';
 import { RequestSection } from './RequestSection';
 import { TermsConsentCard } from './TermsConsentCard';
 import { CrossBorderConsent } from './CrossBorderConsent';
-import { consentCard, crossBorderState, needsCrossBorderConsent, needsTermsConsent, termsCardHidden, TERMS_VERSION } from '@/lib/terms-consent';
+import { consentCard, crossBorderState, needsCrossBorderConsent, needsTermsConsent, termsCardHidden, TERMS_VERSION, websitePaymentClosed } from '@/lib/terms-consent';
 import { PREVIOUS_COMPANY, previousVersionOf } from '@/content/legal/previous-intl';
 import { previousTextsPath } from '@/content/legal/previous-link';
 import { legalShownIn } from '@/content/legal/shown-language';
 import { BindPhoneGate } from './BindPhoneGate';
 import { hasEverSignedInToApp } from '@/lib/api-keys';
 import { gateForUser, bindingDeadlineLabel } from '@/lib/phone-policy';
+import { pickLangText } from '@/lib/api-locale';
 import { codeChannelReady } from '@/lib/login-channel';
 import { captchaClientConfig } from '@/lib/captcha';
 import { NOINDEX } from '@/lib/page-metadata';
@@ -150,6 +151,12 @@ export default async function AccountPage({
 
     const card = consentCard(user);
 
+    // 不能在网页上付款的账户：付款按钮的位置直接显示原来点了以后才出现的那句
+    const closed = websitePaymentClosed(user);
+    const paymentClosed = closed && (
+        <p lang={legalShownIn(lang) ? 'en' : undefined} dir={legalShownIn(lang) ? 'ltr' : undefined} className="text-sm leading-relaxed text-neutral-gray-dark">{pickLangText(lang, closed.zh, closed.en)}</p>
+    );
+
     return (
         <div className="min-h-screen bg-neutral-gray-pale pt-28 pb-24">
             <div className="container mx-auto px-4 md:px-8 max-w-6xl">
@@ -217,6 +224,7 @@ export default async function AccountPage({
                     purchaseEnabled={isProPurchaseEnabled()}
                     bqtMember={bqtMember}
                     introOffer={introOffer}
+                    paymentClosed={paymentClosed}
                 />
 
                 {/* 桌面连接（AWD Key）：新用户登录后唯一必须做的事，排在最前，
@@ -236,7 +244,7 @@ export default async function AccountPage({
 
                 <GroupHeading>{ta.groupAssets}</GroupHeading>
                 <div id="wallet" className="scroll-mt-28">
-                    <WalletSection lang={lang} dict={dict} />
+                    <WalletSection lang={lang} dict={dict} paymentClosed={paymentClosed} />
                 </div>
                 {/* 会员等级：紧邻钱包，同属「资产」分组 */}
                 <MembershipSection lang={lang} dict={dict} />
