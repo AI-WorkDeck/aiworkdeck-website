@@ -2944,6 +2944,9 @@
       "team": "Ekip çalışması",
       "ext": "Uzantılar"
     },
+    "episodeNotes": {
+      "ep-lit-09": "Otomatik algılama bazı bilgileri atlayabilir. Kopyayı AI'ye vermeden önce tamamını okuyun."
+    },
     "episodes": {
       "ep-nonlit-01": "Hukuki inceleme: kontrol listesini asıl eklerle karşılaştırma",
       "ep-nonlit-02": "Önemli sözleşmeler: temel hükümleri ve dayanak belgeleri kontrol etme",

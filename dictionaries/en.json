@@ -2983,6 +2983,9 @@
       "team": "Teamwork",
       "ext": "Extensions"
     },
+    "episodeNotes": {
+      "ep-lit-09": "Automatic detection can miss something. Read the copy through before giving it to the AI."
+    },
     "episodes": {
       "ep-nonlit-01": "Due diligence: match the checklist to source attachments",
       "ep-nonlit-02": "Material contracts: check key terms and supporting documents",

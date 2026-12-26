@@ -2996,6 +2996,9 @@
       "team": "Trabajo en equipo",
       "ext": "Extensiones"
     },
+    "episodeNotes": {
+      "ep-lit-09": "La detección automática puede pasar algo por alto. Lee toda la copia antes de dársela a la AI."
+    },
     "episodes": {
       "ep-nonlit-01": "Diligencia debida: cotejar la lista con los anexos originales",
       "ep-nonlit-02": "Contratos relevantes: revisar cláusulas y documentos de respaldo",

@@ -2988,6 +2988,9 @@
       "team": "Lavoro in team",
       "ext": "Estensioni"
     },
+    "episodeNotes": {
+      "ep-lit-09": "Il rilevamento automatico può tralasciare qualcosa. Leggi tutta la copia prima di darla all'AI."
+    },
     "episodes": {
       "ep-nonlit-01": "Due diligence: confrontare la lista con gli allegati originali",
       "ep-nonlit-02": "Contratti rilevanti: verificare clausole e documenti di supporto",

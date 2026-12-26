@@ -2944,6 +2944,9 @@
       "team": "Làm việc nhóm",
       "ext": "Tiện ích mở rộng"
     },
+    "episodeNotes": {
+      "ep-lit-09": "Nhận dạng tự động có thể bỏ sót. Hãy đọc hết bản sao trước khi giao cho AI."
+    },
     "episodes": {
       "ep-nonlit-01": "Thẩm định: đối chiếu danh mục với phụ lục gốc",
       "ep-nonlit-02": "Hợp đồng trọng yếu: kiểm tra điều khoản và tài liệu căn cứ",
