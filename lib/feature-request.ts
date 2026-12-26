@@ -93,7 +93,7 @@ async function ingestToInbox(input: FeatureRequestInput): Promise<SubmitOutcome 
     const body = await res.json();
     if (body?.code === 0) return { ok: true, id: typeof body?.data?.id === 'number' ? body.data.id : null };
     // code!=0 是请求内容被判不合法（缺字段/格式），不值得留底重放
-    console.warn('[feature-request] 收件箱返回业务错误: %s', body?.message);
+    console.warn('[feature-request] 收件箱返回业务错误: code=%s', Number(body?.code));
     return { ok: false, error: 'invalid' };
   } catch {
     return { ok: false, error: 'unreachable' };
@@ -119,8 +119,11 @@ function logFallback(input: FeatureRequestInput): void {
   }
 }
 
-/** 即时通知邮件，best-effort：没配收件人/凭据、发送失败都只 warn，不影响提交结果。 */
-async function notifyByMail(input: FeatureRequestInput, feedbackId: number | null): Promise<void> {
+/**
+ * 即时通知邮件，best-effort：没配收件人/凭据、发送失败都只 warn，不影响提交结果。
+ * 邮件经外部服务发出，只写编号、站点、类型、时间和后台链接；用户写的内容与联系方式只在后台看。
+ */
+async function notifyByMail(feedbackId: number | null): Promise<void> {
   const to = (process.env.AWD_FEATURE_REQUEST_NOTIFY_TO || '').trim();
   if (!to) return;
 
@@ -129,12 +132,13 @@ async function notifyByMail(input: FeatureRequestInput, feedbackId: number | nul
     : `https://www.aiworkdeck.com/zh/admin?tab=feedback&fb=${feedbackId}`;
   const subject = `[官网需求] ${siteConfig.id} 站新提交${feedbackId == null ? '' : ` #${feedbackId}`}`;
   const text =
-    `官网需求表单收到一条新提交。\n\n` +
-    `内容：\n${input.text}\n\n` +
-    `联系方式：${input.contact || '（未留）'}\n` +
-    `站点/语言：${siteConfig.id} / ${input.lang}\n\n` +
+    `官网需求表单收到一条新提交，内容请到后台看。\n\n` +
+    `编号：${feedbackId == null ? '（无）' : `#${feedbackId}`}\n` +
+    `站点：${siteConfig.id}\n` +
+    `类型：需求\n` +
+    `时间：${new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 16).replace('T', ' ')}（北京时间）\n` +
     `后台查看：${adminLink}\n` +
-    (feedbackId == null ? '（云端收件箱当时不可达，这条只在官网 data/feature-requests-fallback.jsonl 留底）\n' : '');
+    (feedbackId == null ? '（云端收件箱当时不可达，后台里没有这条，内容只在官网服务器的 data/feature-requests-fallback.jsonl）\n' : '');
 
   await sendNotifyMail({ to, subject, text });
 }
@@ -146,12 +150,12 @@ async function notifyByMail(input: FeatureRequestInput, feedbackId: number | nul
 export async function submitFeatureRequest(input: FeatureRequestInput): Promise<SubmitOutcome> {
   const outcome = await ingestToInbox(input);
   if (outcome.ok) {
-    await notifyByMail(input, outcome.id);
+    await notifyByMail(outcome.id);
     return outcome;
   }
   if (outcome.error === 'quota' || outcome.error === 'invalid') return outcome;
   // 收件箱不可达：留底 + 邮件（邮件里注明只在本地留底），仍算成功
   logFallback(input);
-  await notifyByMail(input, null);
+  await notifyByMail(null);
   return { ok: true, id: null };
 }

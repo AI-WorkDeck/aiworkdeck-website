@@ -3,6 +3,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { promisify } from 'util';
 import { getDb, withTransaction } from './db';
+import { isPlaceholderUsername, placeholderUsername, retireUsername, usernameRetired } from './retired-usernames';
 
 const USERS_FILE = path.join(process.cwd(), 'data', 'users.json');
 
@@ -47,9 +48,8 @@ export interface User {
    * 注销时点。有值即「墓碑行」：账户已注销，只留最小占位。
    *
    * 为什么不删行（见 lib/account-deletion.ts）：
-   * - `app/[lang]/u/[username]/page.tsx` 是唯一没做降级的调用点，删行直接 404，
-   *   广场上该作者的每张卡片都变成坏链接；
-   * - username 会被释放，新用户注册同名就白捡旧作者的历史投稿归属。
+   * 广场卡片与证书按编号找作者，删行会让它们全部变成坏链接。行里只剩匿名代号与占位词，
+   * 旧用户名另留指纹挡住同名注册（lib/retired-usernames.ts）。
    */
   deletedAt?: string;
 }
@@ -74,7 +74,11 @@ function readUsers(): User[] {
   const data = fs.readFileSync(USERS_FILE, 'utf-8');
   const users = JSON.parse(data) as User[];
   const credentials = new Map((getDb().prepare('SELECT userId, passwordHash, version FROM password_credential').all() as {userId: string; passwordHash: string; version: number}[]).map(c => [c.userId, c]));
+  // 正在收尾的注销账户：还没改写 users.json，也一律当已注销返回（lib/account-closing.ts）
+  const closing = new Map((getDb().prepare('SELECT userId, startedAt, username, displayName FROM account_closing').all() as {userId: string; startedAt: string; username: string; displayName: string}[]).map(c => [c.userId, c]));
   return users.map(u => {
+    const x = closing.get(u.id);
+    if (x) return { id: u.id, username: x.username, email: '', passwordHash: '', displayName: x.displayName, createdAt: u.createdAt, deletedAt: x.startedAt };
     const c = credentials.get(u.id);
     return c && !u.deletedAt ? { ...u, passwordHash: c.passwordHash, passwordVersion: c.version } : u;
   });
@@ -93,6 +97,26 @@ function writeUsers(users: User[]) {
   fs.renameSync(tmp, USERS_FILE);
 }
 
+/** 这个编号的账户已注销吗。异步处理完、写文件之前用。 */
+export function isAccountClosed(userId: string): boolean {
+  return !!findUserById(userId)?.deletedAt;
+}
+
+/** 落账前的最后一次检查：外部查询、上游调用期间账户可能已注销，不许再写回它的旧编号。 */
+export function assertAccountOpen(userId: string): void {
+  if (isAccountClosed(userId)) throw Object.assign(new Error('account_closed'), { code: 'ACCOUNT_CLOSED' });
+}
+
+/** 这个手机号或邮箱现在有没有账户在用。 */
+export function isContactInUse(value: string): boolean {
+  return readUsers().some(u => !isDeletedUser(u) && (u.phone === value || u.email === value));
+}
+
+/** 把 readUsers 换上去的注销行写进 users.json。 */
+export function saveClosedRows(): void {
+  withTransaction(() => writeUsers(readUsers()));
+}
+
 /** 墓碑行：账户已注销，不参与登录，也不再是可用账户。 */
 export function isDeletedUser(user: User): boolean {
   return !!user.deletedAt;
@@ -100,22 +124,41 @@ export function isDeletedUser(user: User): boolean {
 
 // scrypt 的异步回调版：耗时挪到 libuv 线程池，避免 scryptSync 那样整段占满事件循环
 // （高并发登录时会拖慢全站，包括纯静态页面渲染）。哈希格式不变：<saltHex>:<hashHex>。
-const scryptAsync = promisify(crypto.scrypt) as (
+const scryptAsync = promisify((...args: Parameters<typeof crypto.scrypt>) => crypto.scrypt(...args)) as unknown as (
   password: string,
   salt: string,
   keylen: number
 ) => Promise<Buffer>;
 
+/** 口令哈希很费时间，而且占用全站共用的线程池：同时只算这么多个，其余排队；队满就请对方稍后再试。 */
+export const MAX_PASSWORD_CHECKS = 2;
+export const MAX_PASSWORD_QUEUE = 100;
+export class PasswordCheckBusy extends Error {}
+// 挂在 globalThis 上：构建后各接口可能各有一份本模块，计数要全进程共用
+const checks = ((globalThis as { __awdPasswordChecks?: { running: number; queue: (() => void)[] } }).__awdPasswordChecks ??= { running: 0, queue: [] });
+async function derive(password: string, salt: string): Promise<Buffer> {
+  if (checks.running < MAX_PASSWORD_CHECKS) checks.running++;
+  else if (checks.queue.length >= MAX_PASSWORD_QUEUE) throw new PasswordCheckBusy('Too many password checks at once');
+  else await new Promise<void>(resolve => checks.queue.push(resolve)); // 轮到时直接接手前一个的位置
+  try {
+    return await scryptAsync(password, salt, 64);
+  } finally {
+    const next = checks.queue.shift();
+    if (next) next();
+    else checks.running--;
+  }
+}
+
 export async function hashPassword(password: string): Promise<string> {
   const salt = crypto.randomBytes(16).toString('hex');
-  const hash = (await scryptAsync(password, salt, 64)).toString('hex');
+  const hash = (await derive(password, salt)).toString('hex');
   return `${salt}:${hash}`;
 }
 
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
   const [salt, hash] = stored.split(':');
   if (!salt || !hash) return false;
-  const candidate = await scryptAsync(password, salt, 64);
+  const candidate = await derive(password, salt);
   const expected = Buffer.from(hash, 'hex');
   return candidate.length === expected.length && crypto.timingSafeEqual(candidate, expected);
 }
@@ -138,7 +181,7 @@ export async function createUser(input: {
   const passwordHash = await hashPassword(input.password);
   return withTransaction(() => {
   const users = readUsers();
-  if (users.some(u => u.username === username)) return { error: 'username_taken' };
+  if (users.some(u => u.username === username) || usernameRetired(username)) return { error: 'username_taken' };
   if (users.some(u => u.email === email)) return { error: 'email_taken' };
 
   const user: User = {
@@ -224,7 +267,7 @@ export function setAvatarStamp(userId: string, stamp: string | null): boolean {
   return withTransaction(() => {
   const users = readUsers();
   const user = users.find(u => u.id === userId);
-  if (!user) return false;
+  if (!user || isDeletedUser(user)) return false;
   if (stamp) user.avatarUpdatedAt = stamp;
   else delete user.avatarUpdatedAt;
   writeUsers(users);
@@ -293,7 +336,7 @@ export function findUserByEmail(email: string): User | undefined {
 function allocateRandomUsername(existing: User[]): string {
   for (let i = 0; i < 10; i++) {
     const candidate = 'u' + crypto.randomBytes(6).toString('base64url').replace(/[^a-z0-9]/gi, '').toLowerCase();
-    if (USERNAME_RE.test(candidate) && !existing.some(u => u.username === candidate)) {
+    if (USERNAME_RE.test(candidate) && !existing.some(u => u.username === candidate) && !usernameRetired(candidate)) {
       return candidate;
     }
   }
@@ -479,6 +522,28 @@ export function mapPublicUsersByIds(ids: Iterable<string>): Map<string, PublicUs
   return result;
 }
 
+/** 程序写下的注销时间；手工改过、看不懂的（`Date.parse` 会把 "1" 当成 2001 年）一律为 null。 */
+export function closingTime(deletedAt: string | undefined): Date | null {
+  const at = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(deletedAt ?? '') ? new Date(deletedAt!) : null;
+  return at && !Number.isNaN(at.getTime()) && at.toISOString() === deletedAt ? at : null;
+}
+
+/** 注销已满这么多年的账户编号，从注销时间往后数，2 月 29 日注销的到 3 月 1 日才满。没有注销时间、或时间看不懂的不算。 */
+export function idsClosedForYears(years: number, now: Date): string[] {
+  return readUsers().filter(u => {
+    const due = closingTime(u.deletedAt);
+    if (!due) return false;
+    due.setUTCFullYear(due.getUTCFullYear() + years);
+    return due <= now;
+  }).map(u => u.id);
+}
+
+/** 一次读出多个账户，列表用；注销的也在内。 */
+export function findUsersByIds(ids: Iterable<string>): Map<string, User> {
+  const wanted = new Set(ids);
+  return new Map(readUsers().filter(u => wanted.has(u.id)).map(u => [u.id, u]));
+}
+
 export function findUserByUsername(username: string): User | undefined {
   const key = username.trim().toLowerCase();
   return readUsers().find(u => u.username === key);
@@ -487,48 +552,73 @@ export function findUserByUsername(username: string): User | undefined {
 /**
  * 注销：把账户改写成墓碑行（不删行，理由见 User.deletedAt）。
  *
- * 保留：id（SQLite 侧的墓碑值由它派生，见 lib/account-deletion.ts）、username
- * （占住不被复用）、createdAt。抹掉：email、passwordHash、bio、头像。
- * displayName 由调用方按站点语言传入中性名称。
+ * 保留：id（SQLite 侧的墓碑值由它派生，见 lib/account-deletion.ts）、createdAt。
+ * username 换成随机匿名代号，其余个人字段全部抹掉。displayName 由调用方按站点语言传入中性名称。
  *
- * `findUserById` / `findUserByUsername` 仍会返回墓碑行——广场卡片与作者主页要靠它
+ * `findUserById` 与按匿名代号的 `findUserByUsername` 仍会返回墓碑行——广场卡片与作者主页要靠它
  * 渲染成「已注销用户」而不是坏链接。拒绝墓碑行的是登录（findUserByAccount）与
  * 会话/Key 解析（lib/sessions.ts、lib/api-keys.ts）。
  *
  * 已是墓碑行返回 false（重复注销不再改写时间戳）。
+ *
+ * 只改账户行与凭据。真正的注销走 lib/account-deletion.ts 的 deleteAccount。
  */
 export function markUserDeleted(userId: string, displayName: string): boolean {
-  return withTransaction(() => {
+  return withTransaction(db => {
   const users = readUsers();
-  const user = users.find(u => u.id === userId);
-  if (!user || isDeletedUser(user)) return false;
-  user.email = '';
-  user.passwordHash = '';
-  delete user.passwordVersion;
-  // 地址已抹掉，「这个地址被证实过」的时点跟着失效；留着会让墓碑行看起来仍有可达联系方式
-  delete user.emailVerifiedAt;
-  // 手机号必须一并释放：不释放的话墓碑行永远占着这个号，本人再也无法用同一个号
-  // 重新注册（findOrCreateByPhone 会撞上唯一性检查）。与 email 同一口径。
-  // username 仍占着位不释放，那是另一条有意为之的规则，见函数注释。
-  delete user.phone;
-  user.displayName = displayName;
-  delete user.bio;
-  delete user.avatarUpdatedAt;
-  delete user.lastLoginAt;
-  user.deletedAt = new Date().toISOString();
-  withTransaction(db => {
-    writeUsers(users);
-    db.prepare('DELETE FROM password_credential WHERE userId = ?').run(userId);
-    db.prepare('DELETE FROM password_setup_ticket WHERE userId = ?').run(userId);
-    // Developer contact, review snapshots and submission credentials are private account data.
-    db.prepare('DELETE FROM developer_profile WHERE userId = ?').run(userId);
-    db.prepare('DELETE FROM developer_review WHERE userId = ?').run(userId);
-    db.prepare('DELETE FROM plugin_submission_token WHERE userId = ?').run(userId);
-    db.prepare('DELETE FROM user_circle_binding WHERE userId = ?').run(userId);
-    db.prepare('DELETE FROM bqt_user_binding WHERE userId = ?').run(userId);
-  });
+  const index = users.findIndex(u => u.id === userId);
+  if (index < 0 || isDeletedUser(users[index])) return false;
+  users[index] = anonymousRow(db, users[index], displayName, new Date().toISOString());
+  for (const table of ['password_credential', 'password_setup_ticket', 'developer_profile', 'developer_review', 'plugin_submission_token', 'user_circle_binding', 'bqt_user_binding']) {
+    db.prepare(`DELETE FROM ${table} WHERE userId = ?`).run(userId);
+  }
+  writeUsers(users);
   return true;
   });
+}
+
+/**
+ * 墓碑行只列允许留下的字段：以后 User 加了新字段，注销时自动不留。
+ * 手机号与邮箱一并释放，本人可以用同一个号码或地址重新注册。
+ */
+function anonymousRow(db: ReturnType<typeof getDb>, user: User, displayName: string, deletedAt: string): User {
+  let username = user.username;
+  if (!isPlaceholderUsername(username)) {
+    retireUsername(db, username);
+    username = placeholderUsername();
+  }
+  return { id: user.id, username, email: '', passwordHash: '', displayName, createdAt: user.createdAt, deletedAt };
+}
+
+/** 墓碑行里还留有个人信息吗（旧用户名、旧显示名，或任何多出来的字段）。 */
+export function closedRowNeedsCleaning(user: User, displayName: string): boolean {
+  const allowed = ['id', 'username', 'displayName', 'createdAt', 'deletedAt'];
+  return !isPlaceholderUsername(user.username) || user.displayName !== displayName
+    || Object.entries(user).some(([key, value]) => value && !allowed.includes(key));
+}
+
+/** 补清脚本用：把以前注销的账户行改写成现在的样子，注销时间不变。返回改写的行数。 */
+export function cleanClosedRows(displayName: string): number {
+  // 先单独提交旧用户名的指纹，再改写文件：反过来的话，提交失败会让旧名既不在文件里也没登记
+  withTransaction(db => {
+    for (const u of readUsers()) if (u.deletedAt && !isPlaceholderUsername(u.username)) retireUsername(db, u.username);
+  });
+  return withTransaction(db => {
+    const users = readUsers();
+    let changed = 0;
+    const next = users.map(u => {
+      if (!u.deletedAt || !closedRowNeedsCleaning(u, displayName)) return u;
+      changed += 1;
+      return anonymousRow(db, u, displayName, u.deletedAt);
+    });
+    if (changed) writeUsers(next);
+    return changed;
+  });
+}
+
+/** 对外写「作者」一栏时用：正常账户是用户名，注销账户是占位词，不露匿名代号。 */
+export function authorHandle(user: User): string {
+  return isDeletedUser(user) ? user.displayName : user.username;
 }
 
 export function toPublicUser(user: User): PublicUser {

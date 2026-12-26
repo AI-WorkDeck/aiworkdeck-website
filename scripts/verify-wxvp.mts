@@ -36,6 +36,7 @@ const SECRET = 'test-wxvp-secret-0123456789';
 const PUSH_TOKEN = 'test-wxvp-push-token';
 
 process.env.AWD_MOBILE_BILLING_SECRET = SECRET;
+process.env.AWD_KEY_ENCRYPTION_SECRET ||= 'synthetic-test-secret'; // 注销要用它登记旧用户名
 // OPENROUTER_PROVISIONING_KEY 刻意不设：key_disable_failed 那一分支要的就是「管理面未配置」。
 delete process.env.OPENROUTER_PROVISIONING_KEY;
 

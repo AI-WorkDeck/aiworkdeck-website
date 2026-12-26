@@ -3,7 +3,8 @@
 /**
  * The sentence next to the AI writing help for skills names the service that this site really sends the texts to.
  * Calls both kinds of help (draft and chat) through their routes, for ordinary and for pay-later accounts, and notes
- * which host is asked. The network is replaced. Run it in an empty folder, once per site (NEXT_PUBLIC_AWD_SITE).
+ * which host is asked. When a call goes wrong, the server log says how long the answer was and what kind of error it was,
+ * never what was asked or answered. The network is replaced. Run it in an empty folder, once per site (NEXT_PUBLIC_AWD_SITE).
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -29,6 +30,8 @@ require.cache[serverOnly] = { id: serverOnly, filename: serverOnly, loaded: true
 
 const asked: string[] = [];
 let body: { provider?: unknown; service_tier?: unknown } = {};
+/** What the service answers next; undefined = an ordinary short answer. */
+let reply: (() => Response | Promise<Response>) | undefined;
 const price = (type: string, value: number) => ({ type, price: value, price_unit: '每百万tokens' });
 globalThis.fetch = (async (to: string | URL, init?: RequestInit) => {
     const url = new URL(String(to));
@@ -39,6 +42,7 @@ globalThis.fetch = (async (to: string | URL, init?: RequestInit) => {
     assert.ok(url.pathname.endsWith('/chat/completions'), `unexpected request: ${url}`);
     body = JSON.parse(String(init?.body));
     asked.push(url.host);
+    if (reply) return reply();
     return new Response('data: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: {"choices":[],"usage":{"prompt_tokens":1,"completion_tokens":1,"cost":0.000001}}\n\ndata: [DONE]\n\n', { headers: { 'content-type': 'text/event-stream' } });
 }) as typeof fetch;
 
@@ -68,6 +72,68 @@ for (const user of ['ordinary', 'postpaid']) for (const [name, { post, body: sen
     assert.deepEqual(body.provider, PROVIDER, `${user} ${name}`);
     assert.equal(body.service_tier, cn ? undefined : 'default', `${user} ${name}`);
 }
+// ---- Nothing that was asked or answered reaches the log ----
+const QUESTION = 'question-text-marker', ANSWER = 'answer-text-marker';
+const written: string[] = [];
+const { inspect } = await import('node:util');
+const real = { log: console.log, info: console.info, warn: console.warn, error: console.error, debug: console.debug };
+const listen = () => { written.length = 0; for (const k of Object.keys(real) as (keyof typeof real)[]) console[k] = (...a: unknown[]) => { written.push(a.map(x => typeof x === 'string' ? x : inspect(x, { depth: 9 })).join(' ')); }; };
+const heard = () => { Object.assign(console, real); return written.join('\n'); };
+const event = (value: unknown) => `data: ${JSON.stringify(value)}\n\n`;
+const stream = (...parts: string[]) => new Response(parts.join(''), { headers: { 'content-type': 'text/event-stream' } });
+const usage = event({ choices: [], usage: { prompt_tokens: 1, completion_tokens: 1, cost: 0.000001 } }) + 'data: [DONE]\n\n';
+const broken = () => new Response(new ReadableStream({
+    start(c) { c.enqueue(new TextEncoder().encode(event({ choices: [{ delta: { content: ANSWER } }] }))); },
+    pull(c) { c.error(Object.assign(new Error(`cut off after ${ANSWER}`), { code: 'ECONNRESET' })); },
+}), { headers: { 'content-type': 'text/event-stream' } });
+const refusedBy = () => new Response(JSON.stringify({ error: { code: 'invalid_prompt', message: `cannot process: ${QUESTION}` } }), { status: 400 });
+const unreachable = () => { throw Object.assign(new TypeError(`fetch failed for ${QUESTION}`), { cause: Object.assign(new Error(QUESTION), { code: 'ETIMEDOUT' }) }); };
+const ask = async (name: 'draft' | 'chat', next: typeof reply) => {
+    const { post } = routes[name];
+    reply = next; listen();
+    try {
+        const res = await post(new NextRequest(`https://www.example.org/api/ai/skill-${name}`, { method: 'POST', body: JSON.stringify({ [name === 'draft' ? 'brief' : 'message']: QUESTION, lang: 'zh', crossBorderConsent: true }), headers: { cookie: `${SESSION_COOKIE}=${createSession('ordinary').token}` } }));
+        return { text: await res.text() };
+    } finally { reply = undefined; heard(); }
+};
+const problems: string[] = [];
+const expectLog = (label: string, ...wanted: RegExp[]) => {
+    const log = written.join('\n');
+    if (log.includes(QUESTION) || log.includes(ANSWER)) problems.push(`${label}: content in the log: ${log.slice(0, 300)}`);
+    for (const w of wanted) if (!w.test(log)) problems.push(`${label}: ${w} is missing in: ${log.slice(0, 300)}`);
+};
+const long = ANSWER.repeat(20);
+assert.match((await ask('draft', () => stream(event({ choices: [{ delta: { reasoning: ANSWER, content: long } }] }), usage))).text, /ai_bad_output/);
+expectLog('draft, unusable answer', /\[skill-draft\] bad output/, new RegExp(`contentChars: ${long.length}`));
+await ask('draft', broken);
+expectLog('draft, stream cut off', /\[skill-draft\]/);
+await ask('draft', refusedBy);
+expectLog('draft, refused by the service', ...(cn ? [] : [/\[skill-draft\] openrouter error/, /400/, /invalid_prompt/, /bodyChars: \d+/]));
+await ask('draft', unreachable);
+expectLog('draft, service unreachable', ...(cn ? [] : [/upstream connect failed after retry/, /ETIMEDOUT/]));
+await ask('chat', () => stream(usage));
+expectLog('chat, empty answer', /\[skill-chat\] empty completion/);
+await ask('chat', broken);
+expectLog('chat, stream cut off');
+
+const { relayOpenRouterStream } = await import('@/lib/ai-stream');
+listen();
+await new Response(relayOpenRouterStream({ upstream: stream(event({ choices: [{ delta: { content: ANSWER } }] })), abortUpstream: () => {}, logTag: 'test', finalize: ({ content }) => { JSON.parse(content); } })).text();
+heard();
+expectLog('an error thrown while the answer is read', /\[test\] finalize failed/, /SyntaxError/);
+listen();
+await new Response(relayOpenRouterStream({ upstream: broken(), abortUpstream: () => {}, logTag: 'test', finalize: () => {} })).text();
+heard();
+expectLog('an error while the stream is read', /\[test\] stream read failed/, /ECONNRESET/);
+fs.writeFileSync('data/skills.json', ANSWER);
+const { listSkills } = await import('@/lib/skills-store');
+listen();
+assert.deepEqual(listSkills(), []);
+heard();
+expectLog('a damaged skills file', /skills\.json/, /SyntaxError/);
+fs.rmSync('data/skills.json');
+assert.deepEqual(problems, []);
+
 /** Hosts, and the name that people read. */
 const SERVICES = [
     { host: /^[a-z0-9-]+\.cn-beijing\.maas\.aliyuncs\.com$/, name: /阿里云百炼|阿里雲百煉|Alibaba Cloud Model Studio/ },

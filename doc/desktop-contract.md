@@ -237,6 +237,25 @@ trialStartedAt, trialEndsAt, region, serverTime`（字段集由 `scripts/verify-
 `POST /api/account/ai-key` 返回 **409** `{"error":"trial_exhausted"}` / `{"error":"trial_expired"}`。
 有 Credits（如注册赠额）的账户照常放行，按 Credits 计费。
 
+### POST /api/account/ai-consent（Bearer awdk_）
+
+桌面端把「AI 内容可能在境外处理」的每一次同意、每一次撤回各发一条，官网只增不改地存下来作为证明。
+只作证明：不影响 Web 客户端自己的同意，官网也不拿它判断桌面端能不能用 AI。
+
+请求只能有这五项，都是字符串；多一项就 400，保证不会存进别的信息：
+
+| 字段 | 说明 |
+|---|---|
+| id | 随机 UUID（小写），每次回答生成一次；重发用同一个 |
+| answer | `yes` 同意；`no` 撤回。从来没有同意过、被问到时选「不」的，桌面端不发：没有可证明的同意，注销告知里也只写了同意与撤回 |
+| answeredAt | 用户作出回答的时间，UTC，固定写到毫秒（`2026-12-28T01:02:03.004Z`）。重发、补记都填原来的时间 |
+| noticeVersion | 当时那版告知，`YYYY-MM-DD` |
+| kind | `live` 第一次发送；`retry` 之前发过、没有收到回复，重发；`backfill` 升级前只存在本机的记录，升级后补记（重发也不变） |
+
+- **200** `{ recorded, duplicate }`：新存一条 `true/false`；同一条重发 `false/true`；国际站不存，`false/false`。
+- **400** `invalid_body`、**409** `id_conflict`（编号已被另一条记录使用）：重发也不会成功，桌面端不再重试。
+- **401** Key 无效；**429** `too_many`（一个账户 24 小时内 200 条）；5xx、断网：保留在本机，以后重发。
+
 ### POST /api/account/ai-key（Bearer 或 Cookie）
 
 请求体为空。响应 **200**：
@@ -459,6 +478,9 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 ```
 
 重复请求（同一 `Idempotency-Key` 且上次已完成）回放原响应，并带响应头 `x-gateway-replay: 1`。
+返回内容（`data`）只保留到重试所需的时间（`lib/gateway/idempotency.ts` 的 `RESPONSE_KEEP_MINUTES`），过后清空，`billing` 一直保留。
+清空后同一个键再来回 `400 bad_request`，带 `reason: "result_expired"`，不重扣、不重调上游；要重做就换新键。
+语音转写与跨设备传输的响应没有 `data`，不受影响。
 
 失败 `{ error, message }`：
 
@@ -906,6 +928,8 @@ AI 继续桌面直连 OpenRouter：官网按可用额度设置子 key 累计 lim
 ### 国内精简模型名单（#1667，2026-11-03）
 
 用户要求仅保留五个系列的最新主力，DeepSeek分Pro/Flash两档。聊天候选固定为 qwen3.8-max、deepseek-v4-pro-0813、deepseek-v4.1-flash-1017、kimi/kimi-k3.1-pro、glm-5.3、MiniMax/MiniMax-M3.1-Flash，默认Qwen Max。仍与授权、实测可用、价格和能力目录取交集；未验证或供应商停用则隐藏，不用旧版本补位。新版本必须审阅名单、实际调用和用量回执后才纳入，不能按字符串排序自动选latest。百炼未提供DeepSeek V4.1 Pro，不得给V4 Pro贴4.1标签。此限制仅国内聊天模型；图片/语音专属功能及国际站保持原契约。本次仅合并，不部署。
+
+2026-12-24：国内站 `GET /api/account/ai/v1/models` 追加 `helperModels`（与 `models` 同形，目前是 `qwen3.8-flash`、`qwen3.8-omni-flash`）。它们不进菜单、不作默认，但可以按名字调用，按实际用量计费。没有这个字段的旧官网按空列表处理；名单里没有的调用回 404 `model_unavailable`。
 
 2026-12-23：候选增加 `qwen4-max`（只作可选项）。默认模型、自动档和自动补全的两路审读模型不变。`GET /api/account/ai/v1/models` 的模型行可带 `note`（提示键，目前只有 `long_files`），文案由客户端按自己的语言显示；不认识的键忽略，旧客户端不受影响。显式缓存的两种标记（`cache_control`、`prompt_cache_breakpoint`）一律拒绝。推理地点：百炼上架条目写「服务部署范围：中国内地」，但北京地域总规则写 2026-10-13 起上线的模型默认使用中国弹性区；未取得书面确认前，不承诺仅在境内推理。
 

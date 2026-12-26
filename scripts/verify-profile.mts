@@ -13,6 +13,7 @@ import sharp from 'sharp';
 // `import type` 编译期就被擦掉，不会提前把模块拉起来。
 import type { User } from '@/lib/users';
 
+process.env.AWD_KEY_ENCRYPTION_SECRET ||= 'synthetic-test-secret'; // 注销要用它登记旧用户名
 const cwd = process.cwd();
 console.log('isolated cwd =', cwd);
 assert.ok(!fs.existsSync(path.join(cwd, 'package.json')), '必须在隔离目录运行');

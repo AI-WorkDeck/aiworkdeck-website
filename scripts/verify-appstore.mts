@@ -49,6 +49,7 @@ const SECRET = 'test-appstore-secret-0123456789';
 const BUNDLE_ID = 'com.aiworkdeck.mobile.cn';
 const APP_APPLE_ID = '6803309103';
 
+process.env.AWD_KEY_ENCRYPTION_SECRET ||= 'synthetic-test-secret'; // 注销要用它登记旧用户名
 process.env.AWD_MOBILE_BILLING_SECRET = SECRET;
 process.env.APPSTORE_BUNDLE_ID = BUNDLE_ID;
 process.env.APPSTORE_APP_APPLE_ID = APP_APPLE_ID;
@@ -922,9 +923,15 @@ console.log(`\nApple 内购充值全绿：${passed} 项`);
         assert.equal(deletion.status, 200);
         assert.equal((await deletion.json()).deleted, true);
         assert.equal((await confirmSub(second)).status, 404);
-        assert.equal((await send('DID_RENEW', { ...second, transactionId: nextTransactionId(), signedDate: now + 7 }, renewal)).status, 409);
+        const lateId = nextTransactionId();
+        const live = "SELECT COUNT(*) AS n FROM entitlements WHERE feature='pro.appstore' AND expiresAt > ?";
+        const liveBefore = (getDb().prepare(live).get(new Date(now + 60_000).toISOString()) as any).n;
+        assert.equal((await send('DID_RENEW', { ...second, transactionId: lateId, signedDate: now + 7 }, renewal)).status, 200, 'recorded, so Apple stops retrying');
+        assert.match((getDb().prepare('SELECT userId FROM appstore_subscription_transaction WHERE transactionId=?').get(lateId) as any).userId, /^deleted:/);
+        assert.equal((getDb().prepare(live).get(new Date(now + 60_000).toISOString()) as any).n, liveBefore, 'no entitlement is revived');
+        assert.equal((getDb().prepare('SELECT COUNT(*) AS n FROM subscription_period WHERE outTradeNo=?').get(`appstore:${lateId}`) as any).n, 0);
         assert.equal((getDb().prepare('SELECT COUNT(*) AS n FROM appstore_subscription_account WHERE userId=?').get(account) as any).n, 0);
-        ok('deleted account binding and delayed notifications cannot revive account');
+        ok('delayed notifications are recorded but cannot revive a deleted account');
 
     }
 }
