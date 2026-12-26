@@ -993,6 +993,7 @@
     "submitNew": "提交新 Skill",
     "viewPublic": "查看公开主页",
     "errors": {
+      "terms_required": "条款已更新，请刷新页面后再试。",
       "invalid_credentials": "用户名或密码不正确",
       "invalid_username": "用户名格式不合法",
       "invalid_email": "请输入正确的邮箱地址",
@@ -1041,6 +1042,9 @@
     "agreeMid": "与",
     "privacyLink": "《隐私政策》",
     "agreeSuffix": "，其中包含责任限制与仲裁条款。",
+    "agreeBoxPrefix": "我已阅读并同意",
+    "agreeBoxSuffix": "，其中包含责任限制与仲裁条款。",
+    "agreeBoxNeeded": "请先勾选这一项，再继续注册。",
     "siteNoticeBody": "这是 {site}的账户。{other}是另一套独立的账户体系：账户、Credits 余额、已购权益与账户 Key 都不互通，需要在那边另行注册。",
     "siteNoticeLink": "前往 {other}",
     "phoneTab": "手机号登录",
@@ -1513,7 +1517,34 @@
       "fetchedAt": "更新于 {time}"
     },
     "rechargeProTip": "小贴士：当前个人 Pro 首月仅 {intro}（原价 {monthly}/月），即享每 30 天 {monthlyCredits} Credits、3GB 云空间及不限量剪贴板，比单充更划算。",
-    "rechargeProTipCta": "改为 ¥9.9 开通个人 Pro →"
+    "rechargeProTipCta": "改为 ¥9.9 开通个人 Pro →",
+    "termsConsent": {
+      "title": "转到美国公司，由你决定",
+      "operator": "国际站的新服务由美国公司 {company}（{address}；{email}）提供。",
+      "agreeLead": "点「同意换约」，",
+      "agreeBody": "即表示你接受新的{terms}，并已阅读新的{privacy}和{mobilePrivacy}。你与原签约方{original}的服务关系随即结束，账户、余额、已购权益和继续服务所需的数据转由美国公司负责。北京公富持有服务器账号。美国公司和北京公富的人员从中国内地访问，也可能从美国访问。原签约方此前的责任和你已有的权利不受影响。",
+      "declineLead": "不点，",
+      "declineBody": "一切照旧，仍由原签约方按{previousTexts}负责。只有在网页上新付款时，才需要先同意。用已有余额购买服务，照旧。退款、导出和注销不受影响。",
+      "crossBorder": "上述数据会由北京公富提供给美国公司，详见{transferNotice}。",
+      "termsLink": "服务条款",
+      "privacyLink": "隐私政策",
+      "mobilePrivacyLink": "手机隐私政策",
+      "previousLink": "此前适用文本",
+      "transferNoticeLink": "出境告知",
+      "agree": "同意换约",
+      "later": "暂不同意，继续使用",
+      "error": "没有保存成功，请重试。",
+      "ownTerms": "你注册时的条款",
+      "required": "在网页上付款前，请先点「同意换约」。其他功能不受影响。",
+      "staysPut": "你的账户由北京公富信息技术有限公司提供服务，照旧使用；网页上暂不能新付款。你可以继续使用账户里已有的余额。",
+      "crossBorderBox": "我同意北京公富信息技术有限公司将出境告知所列的个人信息（包括其中可能含有的敏感个人信息）提供给境外的 Zhen Shan Mei Grace Legacy US Limited。",
+      "crossBorderSee": "详见{transferNotice}。",
+      "crossBorderNeeded": "不勾选则不能换约，原账户和服务照旧。",
+      "withdraw": "撤回同意",
+      "keep": "取消",
+      "afterWithdrawal": "**撤回以后：** 继续服务必须处理上述信息，因此撤回后美国公司无法继续为你的账户提供服务，原服务关系也不会自动恢复。你可以先导出数据；有可退余额的，先退款再注销账户。",
+      "withdrawnOn": "已于 {date} 撤回同意。"
+    }
   },
   "accountRequest": {
     "title": "提交请求",
@@ -2893,6 +2924,7 @@
     "retention": "摘要、问题、回答和来源关联保存在你的云端账户。关闭个人助理会删除摘要和助理对话，不删除原文件；新建对话不会删除旧记录。你也可通过本页的账户与数据删除渠道提出删除请求。",
     "report": "内容举报由你主动填写，用于支持处理，并保存必要账户、平台、对话标识及处理记录。启用自动分类时，必要说明可能交由已配置的 AI 服务处理。此举报入口不自动附带完整聊天、项目文件或运行日志。",
     "relayInbox": "**手机查看与处理交办回报（实时转发，不落库）。** 你在手机端查看待处理交办或点击接受、忽略时，请求经既有的插件云后端（addin.aiworkdeck.com / addin.workdeck.ai）向你当前在线的桌面端实时转发；桌面端返回回报摘要（标题、做了什么、需要你决定什么、助理说明、草稿文件名、费用与时间）并本地执行你的决定，云端仅在内存中中转，不写入数据库、不存磁盘、不记正文日志；桌面端离线时仅提示未在线。",
+    "relayInboxIntl": "**手机查看与处理交办回报（实时转发，不落库）。** 你在手机端查看待处理交办或点击接受、忽略时，请求经既有的插件云后端（addin.aiworkdeck.com / addin.workdeck.ai）向你当前在线的桌面端实时转发；桌面端返回回报摘要（标题、做了什么、需要你决定什么、助理说明、草稿文件名、费用与时间）并本地执行你的决定，云端仅在内存中中转，不写入数据库、不存磁盘、不记正文日志；桌面端离线时仅提示未在线。",
     "relayAssistants": "**手机与助理对话、查看交办（实时转发，不落库）。** 你在手机端查看助理列表与交办状态，或与某个助理对话时，你发的话、助理的回答，以及助理与交办的名称、内容、所属案件名称、进展、花费和正在处理的文件名，经我们的云端在你的手机与你当前在线的电脑之间实时转发；对话由电脑处理并保存在电脑本机，云端只在内存中中转，不写入数据库、不存磁盘、不记录内容；电脑不在线时手机上只提示未在线。",
     "assistantContext": "助理的设定与记忆只保存在你的电脑上；与该助理对话或它执行交办时，会作为上下文发给你选用的 AI 模型。"
   },
@@ -3002,18 +3034,27 @@
       "registryLinkLabel": "国家企业信用信息公示系统",
       "registrationAuthority": "登记机关",
       "legalRepresentative": "法定代表人",
-      "registryText": "可按中文公司名称或统一社会信用代码查询核对公司登记信息。"
+      "registryText": "可按中文公司名称或统一社会信用代码查询核对公司登记信息。",
+      "intl": {
+        "intro": "AI WorkDeck 是开源 AI 工作台，国际站由 {company} 运营。",
+        "companyName": "公司名称",
+        "registeredOffice": "注册办事处",
+        "registryLinkLabel": "特拉华州公司登记查询",
+        "registryText": "可按公司名称或公司档案号查询核对登记信息。"
+      }
     },
     "operator": "服务运营者",
     "controller": "个人信息处理者",
     "identity": "{role}：{company}，在中国北京市注册成立，统一社会信用代码 {number}，住所：{address}。联系邮箱：{email}。",
-    "separateServices": "{site} 与 {otherSite} 由同一公司运营，但基础设施、数据库、账户、密码、余额、已购权益和账户 Key 仍各自独立，不能相互转移。使用另一站点须另行注册，并查阅该站点的条款和隐私政策。",
-    "crossBorder": "运营者及个人信息处理者位于中国内地；国际服务托管在新加坡，并使用其他国家的服务商。你若身处欧洲经济区、英国或其他有跨境传输规则的国家，个人信息会在以下情形被传输至该国以外：",
+    "identityIntl": "{role}：{company}，在美国特拉华州注册成立，特拉华州公司档案号 {number}，注册办事处：{address}。联系邮箱：{email}。",
+    "separateServices": "{site} 由{mainlandCompany}运营。{otherSite} 是国际站，由 {intlCompany} 按其自己的条款运营。两项服务的数据库、账户、密码、余额、已购权益和账户 Key 各自独立，不能相互转移。使用另一站点须另行注册，并查阅该站点的条款和隐私政策。",
+    "separateServicesIntl": "{site} 是国际站。自 2026 年 12 月 26 日 21:00（北京时间）起，国际站的新服务由美国公司运营；未换约旧账户的原合同和数据责任按第一条所述分别办理。国内站仍是独立服务。{otherSite} 是面向中国内地的另一项服务，由{mainlandCompany}（下称「北京公富」）按其自己的条款运营。两项服务的数据库、账户、密码、余额、已购权益和账户 Key 各自独立，不能相互转移。使用另一站点须另行注册，并查阅该站点的条款和隐私政策。",
+    "crossBorder": "本政策中作为新服务控制者的“我们”是美国公司；未换约旧账户的处理者身份见第一条。主要服务和数据库存放在新加坡，北京公富持有服务器和备份账户。美国公司和北京公富的人员从中国内地访问，也可能从美国访问。其他路径见第六条。连不上 GitHub 时，桌面端从位于北京的服务器 www.aiworkdeck.com 下载更新文件，该服务器会收到你的 IP 地址、请求时间和请求网址。",
     "controllerHosting": "中国内地（个人信息处理者）；新加坡（托管）",
     "revision": "主体资料修订日期：{date}",
     "financialRetention": "自相关财政年度结束起不少于7年；适用法律要求更长的，从其规定。注销账户不能缩短这一期限；这些记录以受限形式仅供记账之用。",
     "mobileHostingCn": "中国区服务器和对象存储位于中国大陆。",
-    "mobileHostingIntl": "国际区服务器和对象存储位于新加坡。"
+    "mobileHostingIntl": "国际区服务器和对象存储位于新加坡；服务器和备份存储账号由北京公富持有，手机上传存储账号由 Zhen Shan Mei Grace Legacy Limited（香港公司）持有，见网站隐私政策第六条。"
   },
   "contributorsPage": {
     "metaTitle": "贡献者｜AI WorkDeck",

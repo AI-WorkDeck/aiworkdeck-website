@@ -6,6 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageHero } from '@/components/layout/PageHero';
 import Link from 'next/link';
 import { RELEASES } from '@/content/releases';
+import { privacyNotice } from '@/content/legal/privacy-notice';
+import { operatorAnnouncement } from '@/content/legal/announcement-intl';
+import { Inline } from '@/components/legal/LegalDoc';
 import { REPO_URL } from '@/lib/structured-data';
 import { pageAlternates } from '@/lib/page-metadata';
 
@@ -64,6 +67,8 @@ export default async function UpdatesPage({
         ? { ...r, ...t[r.contentKey] }
         : { ...r, headline: pickLocale(r.headline, lang), items: r.items.map(item => pickLocale(item, lang)) });
     const latest = releases[0];
+    const announcement = operatorAnnouncement(lang);
+    const notice = announcement ? null : privacyNotice(lang);
     const featuredReleases = releases.slice(0, 3);
     const archivedReleases = releases.slice(3);
 
@@ -96,6 +101,32 @@ export default async function UpdatesPage({
             </PageHero>
 
             <div className="container mx-auto max-w-4xl px-4 pt-10 md:px-8">
+                {announcement && (
+                    <Card variant="outline" className="mb-10 rounded-2xl border-neutral-gray-light bg-white">
+                        <CardHeader className="pb-3">
+                            <CardTitle lang={announcement.textLang} className="text-base font-bold text-neutral-dark-bg">{announcement.title}</CardTitle>
+                            <span className="font-mono text-xs tabular-nums text-neutral-gray-medium">{announcement.date}</span>
+                        </CardHeader>
+                        <CardContent lang={announcement.textLang} dir="ltr" className="space-y-3 text-sm leading-relaxed text-neutral-gray-dark">
+                            {announcement.paragraphs.map((p, i) => <p key={i}><Inline text={p} /></p>)}
+                        </CardContent>
+                    </Card>
+                )}
+                {notice && (
+                    <Card variant="outline" className="mb-10 rounded-2xl border-neutral-gray-light bg-white">
+                        <CardHeader className="pb-3">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                <CardTitle className="text-base font-bold text-neutral-dark-bg">
+                                    <Link href={`/${lang}/legal/privacy`} className="hover:underline">{dict.common.footer.privacy}</Link>
+                                </CardTitle>
+                                <span className="font-mono text-xs tabular-nums text-neutral-gray-medium">{notice.date}</span>
+                            </div>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-sm leading-relaxed text-neutral-gray-medium">{notice.text}</p>
+                        </CardContent>
+                    </Card>
+                )}
                 <div>
                     <div className="mb-3 flex items-center gap-3">
                         <span className="h-px w-6 bg-king-forest/60" />

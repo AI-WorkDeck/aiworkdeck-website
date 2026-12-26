@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, siteConfigOf, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/ko.json';
@@ -10,6 +10,8 @@ const C = companyLegalContent(dictionary.companyEntity, 'ko');
 
 const E = siteConfig.legalEntity;
 const TOKENS: Record<string, string> = {
+  G_nameEn: siteConfigOf('cn').legalEntity.nameEn,
+  G_nameZh: siteConfigOf('cn').legalEntity.nameZh,
   C_operator: C.operator,
   C_controller: C.controller,
   C_separateServices: C.separateServices,
@@ -53,16 +55,17 @@ export const legalDoc: LegalDocument = hydrate({
   "eyebrow": "법적 고지",
   "title": "개인정보처리방침",
   "effectiveLabel": "시행일: {__T_SITE_LEGAL_EFFECTIVE_DATE__} · {__T_C_revision__}",
-  "intro": "본 정책은 귀하가 {__T_siteConfig_host__} 및 AI WorkDeck 데스크톱 애플리케이션을 사용할 때 개인정보가 수집, 이용, 저장, 공개되는 방식과 귀하가 가진 권리를 설명합니다. 전문을 읽어보시기를 권장하며, 요지만 원하시는 경우 아래 요약을 참고하시기 바랍니다.",
+  "summaryLead": "데스크톱의 문서, 프로젝트 및 작업 기록은 기본적으로 귀하의 컴퓨터에 남습니다. 귀하가 AI 또는 Office/WPS 애드인과 같은 온라인 기능을 사용하기로 선택한 경우에만 콘텐츠가 컴퓨터 밖으로 전송됩니다. 당사는 귀하의 콘텐츠를 모델 학습에 사용하지 않으며 개인정보를 판매하지 않습니다.",
+  "intro": "본 방침은 귀하가 www.workdeck.ai와 AI WorkDeck 데스크톱 애플리케이션을 이용할 때 {__T_E_nameEn__}가 개인정보를 어떻게 수집, 이용, 저장 및 공개하는지, 그리고 귀하에게 어떤 권리가 있는지 설명합니다. 전문을 읽으시기를 권합니다. 요점만 확인하려면 아래 요약을 보십시오.",
   "highlightsTitle": "간략 요약",
   "highlights": [
     "**Office/WPS 애드인은 클라우드 처리를 사용합니다.** 현재 문서, 필요한 대화 기록 및 귀하가 선택한 참고 자료가 당사의 호스팅 백엔드로 전송되며, 이후 OpenRouter와 선택한 모델을 제공하는 추론 공급자로 전달됩니다. 문서 본문 원본은 임시 메모리를 사용하며, 사용자 메시지, AI 응답 및 추론 내용은 대화를 삭제할 때까지 보관됩니다. 자세한 내용은 제6조 및 제8조를 참조하십시오.",
-    "**The desktop application is local-first:** your documents, projects and work history stay on your own machine. They are not uploaded, not retained, and never used to train models.",
-    "**The site sets exactly one cookie** (`awd_session`, to keep you signed in). It is strictly necessary, so there is no consent banner to click through. No third-party analytics, no advertising, no tracking, and web fonts are self-hosted.",
-    "**Desktop telemetry is anonymous**: a random install identifier, the app version and whitelisted event names. No IP address is stored, nothing is linked to your account, no document content is included, and it can be switched off in settings.",
-    "**Three things leave the country you are in.** Content you send to the AI goes to OpenRouter in the United States. Payments go to Stripe. **Product feedback you choose to send goes to a server we operate in mainland China** — clause 7 explains why and what that means.",
-    "**You can delete your account yourself** from your account page. We delete or anonymise your data within 30 days, except transaction records we are legally required to keep — see clause 8.",
-    "**Your rights** — access, rectification, erasure, portability, restriction, objection, withdrawal of consent — are set out in clause 10. Write to ; we respond within one month. You may also complain to the data protection authority where you live.",
+    "**데스크톱 애플리케이션은 기본적으로 데이터를 로컬에 저장합니다.** 온라인 기능을 사용하면 해당 기능에 필요한 콘텐츠가 관련 서버 또는 제공업체로 전송됩니다. 제6조를 참조하십시오. 당사는 귀하의 콘텐츠를 모델 학습에 사용하지 않습니다.",
+    "**쿠키.** 이 사이트는 로그인 상태를 유지하고 귀하의 사이트와 언어를 기억하는 용도로만 쿠키를 사용합니다. 분석 또는 광고 쿠키는 없습니다. 제4조를 참조하십시오.",
+    "**데스크톱 사용 통계**: 국제 사이트는 현재 데스크톱 애플리케이션의 사용 통계를 받지 않습니다. 향후 버전에서는 먼저 귀하에게 묻고, 동의하는 경우에만 전송합니다.",
+    "**귀하의 데이터는 귀하가 있는 국가 밖에서 처리될 수 있습니다**. 여기에는 싱가포르, 미국 및 중국 본토가 포함됩니다. 제6조와 제7조를 참조하십시오.",
+    "계정 페이지에서 **직접 계정을 삭제할 수 있습니다**. 당사는 30일 이내에 귀하의 데이터를 삭제하거나 익명화합니다. 다만 법적으로 보관해야 하는 거래 기록과 백업에 있는 사본은 제외합니다. 제8조를 참조하십시오.",
+    "**귀하의 권리**(열람, 정정, 삭제, 이동, 처리 제한, 반대, 동의 철회)는 제10조에 명시되어 있습니다. {__T_E_contactEmail__}로 보내 주시면 당사는 한 달 이내에 답변합니다. 귀하가 거주하는 곳의 개인정보 보호 감독기관에 민원을 제기할 수도 있습니다.",
     "{__T_C_separateServices__}"
   ],
   "tocTitle": "목차",
@@ -77,7 +80,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "For anything concerning privacy or data protection — including exercising your rights — write to . That address reaches the person responsible for data protection at our company."
+          "text": "권리 행사를 포함하여 개인정보 또는 데이터 보호에 관한 모든 사항은 {__T_E_contactEmail__}로 문의하십시오. 이 주소는 데이터 보호 책임자에게 전달됩니다."
         },
         {
           "type": "p",
@@ -86,6 +89,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "callout",
           "text": "{__T_C_separateServices__}"
+        },
+        {
+          "type": "p",
+          "text": "본 방침의 발효일부터 당사가 국제 사이트의 개인정보 처리자입니다. 그 전에는 Beijing Gongfu였습니다. 당사는 그 전에 수집된 계정, 거래 및 콘텐츠 데이터를 본 방침에 따라 계속 처리합니다. 귀하의 권리에는 영향이 없습니다."
         },
         {
           "type": "p",
@@ -159,48 +166,54 @@ export const legalDoc: LegalDocument = hydrate({
               "Performance of a contract (Art. 6(1)(b))"
             ],
             [
+              "AI, 업로드, 공유 또는 백업 이용",
+              "귀하가 제출하는 콘텐츠와 해당 기능에 필요한 맥락 정보",
+              "귀하가 이용하는 기능 제공",
+              "귀하 본인에 관한 데이터의 경우, 계약의 이행(제6(1)(b)조)"
+            ],
+            [
               "Product feedback",
               "The text you write, any file or screenshot you attach, app version, and an installation identifier",
               "Diagnose the problem, fix it, and reply to you",
               "Your consent, given by choosing to send it (Art. 6(1)(a))"
             ],
             [
-              "Desktop telemetry",
-              "Random install identifier (UUID), app version, whitelisted event names, a session sequence key, a small set of non-sensitive attributes",
+              "데스크톱 사용 통계",
+              "무작위 설치 식별자, 날짜, 앱 버전 및 플랫폼; 기능별 및 AI 제공업체, 모델, 도구, Skill, 사안 유형별 사용 횟수; 토큰 사용량, 비용 및 활성 시간(분). 상세 이벤트는 별도로 켜야 합니다",
               "Measure activity and feature use, diagnose crashes",
-              "Your consent (Art. 6(1)(a)); can be switched off at any time"
+              "귀하의 동의(제6(1)(a)조). 데스크톱 애플리케이션의 새 버전이 귀하의 동의를 요청하기 전까지 국제 사이트는 이를 받지 않습니다. 동의한 후에는 언제든지 끌 수 있습니다"
             ],
             [
               "Server logs",
-              "Timestamp, request path, status code, IP address, user agent",
+              "IP 주소, 접속 시각, 요청 URL(사용자 이름, 기기 식별자, 대화 식별자 또는 주문 번호가 포함될 수 있음), 상태 코드, 응답 크기, 참조 페이지 및 브라우저 정보",
               "Keep the service secure, mitigate attacks, diagnose faults",
               "Our legitimate interest in operating a secure service (Art. 6(1)(f))"
             ],
             [
-                "팀/로펌 지식 저장소(Team Vault) 동기화",
-                "구성원이 팀 또는 로펌 지식 저장소에 넣은 Markdown 노트, 첨부 파일, 파일·폴더 이름; 각 버전의 작성자 계정 ID와 시각; 폴더 잠금 상태",
-                "팀 구성원 간 지식 저장소 동기화, 버전 기록 보관 및 되돌리기, 폴더 잠금 적용",
-                "Performance of a contract (Art. 6(1)(b))",
+              "팀/로펌 지식 저장소(Team Vault) 동기화",
+              "구성원이 팀 또는 로펌 지식 저장소에 넣은 Markdown 노트, 첨부 파일, 파일·폴더 이름; 각 버전의 작성자 계정 ID와 시각; 폴더 잠금 상태",
+              "팀 구성원 간 지식 저장소 동기화, 버전 기록 보관 및 되돌리기, 폴더 잠금 적용",
+              "Performance of a contract (Art. 6(1)(b))"
             ],
             [
-                "팀 업무량 보드(선택)",
-                "구성원·일자별: 활동 시간(분), 앱 실행 횟수, AI 대화 횟수, AI 도구 호출 횟수, AI 및 수동 편집 횟수, 생성한 프로젝트 수, 미배정 작업 수. 프로젝트별: 시간(분), AI 대화 및 편집 횟수. 프로젝트 이름은 팀이 '프로젝트 이름 공유'를 켠 경우에만 포함(그 외에는 익명 코드)",
-                "팀 및 로펌 관리자에게 업무량 보드를 보여주기 위해",
-                "Performance of a contract (Art. 6(1)(b))",
-            ],
+              "팀 업무량 보드(선택)",
+              "구성원·일자별: 활동 시간(분), 앱 실행 횟수, AI 대화 횟수, AI 도구 호출 횟수, AI 및 수동 편집 횟수, 생성한 프로젝트 수, 미배정 작업 수. 프로젝트별: 시간(분), AI 대화 및 편집 횟수. 프로젝트 이름은 팀이 '프로젝트 이름 공유'를 켠 경우에만 포함(그 외에는 익명 코드)",
+              "팀 및 로펌 관리자에게 업무량 보드를 보여주기 위해",
+              "Performance of a contract (Art. 6(1)(b))"
+            ]
           ]
         },
         {
           "type": "callout",
-          "text": "**About telemetry:** the IP address of a telemetry request is used in memory for rate limiting only and is **never written to the database**. Nothing records a link between the random install identifier and your account, so we cannot trace telemetry back to a person. Turning telemetry off in settings stops it entirely; nothing else about the product changes."
+          "text": "**사용 통계에 관하여:** 본 방침의 발효일부터 국제 사이트는 데스크톱 애플리케이션의 사용 통계를 받지 않으며, 수신하는 경우 폐기합니다. 서버 로그에 기록되는 항목은 위 표에 나와 있습니다. 데스크톱 애플리케이션의 향후 버전에서는 먼저 당사가 이 통계를 받는다는 점과 그 이유를 설명하고, 이를 켤지 여부를 묻습니다. 켠 후에도 설정에서 언제든지 끌 수 있으며, 제품의 다른 부분은 달라지지 않습니다. 당사는 귀하가 그 선택을 하기 전에 쌓인 통계는 받지 않습니다. 이 통계는 무작위 설치 식별자를 사용하고, 귀하의 계정과 연결되지 않으며, 문서 내용을 포함하지 않습니다."
         },
         {
           "type": "p",
-          "text": "Where we rely on legitimate interests, we have weighed that interest against your rights and concluded it does not override them; the processing is limited to security and fault diagnosis, and you may object at any time under clause 10."
+          "text": "당사가 정당한 이익을 근거로 하는 경우, 처리는 보안 및 장애 진단에 한정되며, 귀하는 제10조에 따라 언제든지 이의를 제기할 수 있습니다."
         },
         {
           "type": "p",
-          "text": "Providing the data marked as necessary for the contract is a condition of having an account: without it we cannot create or run one. Everything based on consent is genuinely optional."
+          "text": "계정을 만들고 운영하는 데 필요한 데이터는 제공해야 합니다. 다른 기능에 필요한 데이터는 해당 기능을 이용할 때에만 요구됩니다. 동의에 근거한 모든 항목은 선택 사항입니다."
         }
       ]
     },
@@ -215,10 +228,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "ul",
           "items": [
-            "Your documents, case files or project files and their contents — the desktop application is local-first and these stay on your device;",
+            "귀하의 문서, 사건 파일 또는 프로젝트 파일과 그 내용 — 온라인 기능을 사용할 때 귀하가 보내는 것을 제외하고는 기본적으로 귀하의 기기에 남습니다.",
             "Your desktop AI conversations — the desktop application talks to the model provider directly; hosted processing and retention for the Office/WPS add-in are covered separately in clauses 6 and 8;",
             "Special category data under Art. 9 GDPR: we neither ask for nor want data revealing health, ethnicity, political opinions, religion, trade union membership, sex life or biometric identifiers;",
-            "Government identifiers, payment card numbers (Stripe handles those and we never see them), location, contacts, call logs, messages or photo libraries;",
+            "정부 발급 식별번호, 결제 카드 번호(Stripe가 처리하며 당사는 이를 보지 않습니다), 위치, 연락처, 통화 기록, 메시지 또는 사진 보관함(귀하가 업로드하기로 선택한 파일은 제외).",
             "Your browsing outside this service — we run no third-party analytics or advertising SDK, and we do not buy data about you from anyone."
           ]
         },
@@ -234,7 +247,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "The site sets one cookie:"
+          "text": "이 사이트는 다음 쿠키를 설정합니다. 브라우저에서 차단하거나 삭제할 수 있습니다."
         },
         {
           "type": "table",
@@ -250,16 +263,24 @@ export const legalDoc: LegalDocument = hydrate({
               "Keeps you signed in",
               "HttpOnly, SameSite=Lax, Secure",
               "30일"
+            ],
+            [
+              "awd_site",
+              "선택한 사이트를 기억합니다",
+              "SameSite=Lax",
+              "1년"
+            ],
+            [
+              "awd_lang",
+              "선택한 언어를 기억합니다",
+              "SameSite=Lax",
+              "1년"
             ]
           ]
         },
         {
-          "type": "callout",
-          "text": "**This is why there is no cookie banner.** Under the ePrivacy Directive, consent is required for cookies that are not strictly necessary. Ours is strictly necessary — it exists only to keep you signed in and cannot be switched off while you stay signed in. We use no analytics, advertising or cross-site tracking cookies, so there is nothing to ask you about."
-        },
-        {
           "type": "p",
-          "text": "Web fonts are bundled into the site at build time, so loading a page makes no request to any third-party host. You can delete the cookie in your browser; the effect is the same as signing out."
+          "text": "이 사이트는 또한 작성 중인 Skill 초안과 데스크톱 애플리케이션을 설치했다는 표시를 브라우저의 로컬 저장소에 보관합니다. 사람 확인 기능이 있는 페이지는 확인 및 해당 업체의 봇 탐지 개선을 위해 귀하의 IP 주소와 브라우저 및 기기 신호를 Cloudflare에 전송합니다."
         }
       ]
     },
@@ -272,7 +293,7 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "Running the service: identifying accounts, checking entitlements, settling charges, delivering what you bought;",
             "Security: spotting anomalous sign-ins and abuse, rate limiting, mitigating attacks, diagnosing faults;",
-            "Improving the product: aggregate statistics from anonymous telemetry showing which features get used and where people drop off;",
+            "제품 개선: 사용 통계의 집계 데이터를 통해 어떤 기능이 사용되고 어디에서 이용자가 이탈하는지 파악합니다.",
             "Handling your feedback: reading what you send, reproducing the problem, fixing it and replying to you;",
             "Legal obligations: keeping the tax and accounting records the law requires;",
             "Communicating with you: service changes, security incidents, changes to the terms."
@@ -294,7 +315,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "We do not provide your personal data to third parties except as follows. Each of these acts as our processor or as an independent controller for its own purposes, under its own published terms."
+          "text": "당사는 다음의 경우를 제외하고 귀하의 개인정보를 제3자에게 제공하지 않습니다."
         },
         {
           "type": "table",
@@ -306,16 +327,28 @@ export const legalDoc: LegalDocument = hydrate({
           ],
           "rows": [
             [
-              "Stripe, Inc. and Stripe Payments Europe, Ltd.",
+              "Stripe",
               "Order number, amount, currency, item description, your billing country and any tax registration number you enter; card details go to Stripe directly and never reach us",
               "Take payment, calculate and collect tax, handle refunds and chargebacks",
-              "Ireland and United States"
+              "미국 및 Stripe가 공개한 기타 위치"
             ],
             [
-              "OpenRouter, Inc.",
+              "{__T_G_nameEn__}",
+              "국제 사이트의 서버와 백업에 보관되는 데이터",
+              "서버 및 백업 저장소 계정 보유",
+              "중국 본토; 데이터는 싱가포르에 저장됩니다"
+            ],
+            [
+              "Zhen Shan Mei Grace Legacy Limited(홍콩)",
+              "휴대폰 업로드를 통해 중계되는 파일",
+              "휴대폰 업로드 저장소 계정 보유",
+              "홍콩; 파일은 싱가포르에 저장됩니다"
+            ],
+            [
+              "OpenRouter, Inc. 및 귀하가 선택한 모델의 추론 제공업체",
               "Content you send to the AI; the quota key issued for you",
               "Route model calls, meter usage",
-              "United States"
+              "미국; 추론 제공업체는 모델에 따라 다릅니다"
             ],
             [
               "GitHub, Inc.",
@@ -324,38 +357,74 @@ export const legalDoc: LegalDocument = hydrate({
               "United States"
             ],
             [
-              "Alibaba Cloud (Singapore) Private Limited",
-              "Server and network-level technical data for this site",
-              "Hosting and network for this site",
+              "Alibaba Cloud",
+              "웹사이트, 데이터베이스, 백업 및 업로드한 파일에 저장된 데이터",
+              "호스팅 및 저장",
               "Singapore"
             ],
             [
-              "Our feedback inbox",
+              "Resend",
+              "이메일 주소 및 메시지",
+              "인증 코드 및 알림 발송",
+              "United States"
+            ],
+            [
+              "Alibaba Cloud Direct Mail",
+              "이메일 주소 및 인증 코드",
+              "중국 본토 메일함으로 인증 코드 발송",
+              "중국 본토"
+            ],
+            [
+              "Cloudflare",
+              "IP 주소, 브라우저 및 기기 신호",
+              "사람 확인",
+              "미국 및 해당 업체의 글로벌 네트워크"
+            ],
+            [
+              "Bocha, Qichacha, Tushare, PKULaw",
+              "검색 기능을 사용할 때의 검색어",
+              "웹, 기업, 증권 및 법률 검색",
+              "중국 본토"
+            ],
+            [
+              "Alibaba Cloud OCR 및 Tingwu",
+              "귀하가 제출하는 이미지 또는 녹음",
+              "문자 인식, 음성 전사",
+              "중국 본토"
+            ],
+            [
+              "App Store 및 그 등록 판매자인 Beijing Jingwei Zi Yi Technology Co Ltd; Google Play 및 그 등록 개발자인 Zhen Shan Mei Grace Legacy Limited",
+              "스토어 구매 기록",
+              "스토어 구매 처리",
+              "미국, 중국 본토, 홍콩"
+            ],
+            [
+              "피드백 수신함",
               "Only the feedback you actively choose to send, with anything you attach to it",
               "Diagnose and fix the problem you reported",
-              "Mainland China — see clause 7"
+              "싱가포르; 0.93.0보다 이전 버전은 중국 본토"
             ]
           ]
         },
         {
           "type": "callout",
-          "text": "**Where AI content actually goes deserves a note.** The direct desktop connection described below does not apply to the Office/WPS add-in, which uses the hosted route set out in this clause. When you use the platform AI channel in the desktop application, your content goes **directly** from your machine to OpenRouter and never passes through our servers — we only issue the quota key and cannot see your conversations. When you use the website's \"AI-assisted Skill drafting\", the brief you type is relayed to OpenRouter by our server. Either way, the content leaves the country you are in. When the international site issues your platform AI key and model list, it looks up your country or region from your IP address in a database kept on our own server, to decide which models are available in your region; the lookup is not sent to any third party, neither your IP address nor the result is stored, and the code is cached only on your device for up to 24 hours."
+          "text": "**AI 콘텐츠가 실제로 어디로 가는지는 따로 설명할 필요가 있습니다.** 아래에 설명하는 데스크톱 직접 연결은 Office/WPS 애드인에는 적용되지 않으며, 애드인은 본 조에 정한 호스팅 경로를 사용합니다. 데스크톱 애플리케이션에서 플랫폼 AI 채널을 사용하면 귀하의 콘텐츠는 귀하의 컴퓨터에서 OpenRouter로 **직접** 전송되며 당사 서버를 거치지 않습니다. 당사는 할당량 키를 발급할 뿐이며 귀하의 대화를 볼 수 없습니다. 당사 웹사이트의 “AI 지원 Skill 초안 작성”을 사용하면 귀하가 입력한 요청 설명은 당사 서버를 통해 OpenRouter로 중계됩니다. 콘텐츠는 귀하가 있는 국가 밖에서 처리될 수 있습니다. 국제 사이트가 귀하의 플랫폼 AI 키와 모델 목록을 발급할 때에는 귀하의 지역에서 사용할 수 있는 모델을 결정하기 위해 당사 자체 서버에 보관된 데이터베이스에서 귀하의 IP 주소로 국가 또는 지역을 조회합니다. 이 조회는 어떤 제3자에게도 전송되지 않고, IP 주소와 조회 결과는 저장되지 않으며, 해당 국가·지역 코드는 귀하의 기기에만 최대 24시간 동안 캐시됩니다."
         },
         {
           "type": "p",
-          "text": "**앱 업데이트 확인.** 사이트를 선택하면 데스크톱 앱은 서명된 업데이트 매니페스트를 주기적으로 다운로드하고, 새 버전이 있으면 해당 업데이트 패키지나 설치 프로그램을 다운로드합니다. 다운로드한 모든 항목은 사용 전에 앱에 내장된 공개 키와 매니페스트의 해시로 검증됩니다. 이 요청은 파일을 가져오기만 하며 문서, 프로젝트, 계정 데이터는 업로드하지 않습니다. 서버는 귀하의 IP 주소와 요청 시각을 확인할 수 있습니다. 사용하는 호스트: 당사 업데이트 소스 www.aiworkdeck.com(/update/desktop/ 경로)과 github.com의 GitHub Release 다운로드(GitHub는 파일 제공을 위해 자체 파일 저장소 호스트로 리디렉션합니다). 중국 사이트는 당사 업데이트 소스에 먼저 연결하고 그다음 GitHub에 연결합니다. 국제 사이트는 GitHub에 먼저 연결하며, **GitHub에 연결할 수 없으면(예: 중국 본토 네트워크) 당사 업데이트 소스로 전환합니다**. 두 곳 모두 동일한 서명 파일을 제공합니다. 클린 빌드는 설치 프로그램에 기록된 업데이트 소스만 사용하며, 격리된 인스턴스(예: AWD_HOME을 설정한 경우)는 업데이트를 확인하지 않습니다."
+          "text": "**앱 업데이트 확인.** 사이트를 선택하면 데스크톱 앱은 서명된 업데이트 매니페스트를 주기적으로 내려받고, 새 버전이 있으면 해당 업데이트 패키지 또는 설치 프로그램을 내려받습니다. 내려받은 모든 항목은 사용 전에 앱에 내장된 공개 키와 매니페스트의 해시로 검증합니다. 이러한 요청은 파일을 가져오기만 하며, 문서, 프로젝트 또는 계정 데이터는 업로드되지 않고, 서버는 귀하의 IP 주소, 요청 시각 및 요청 URL을 수신합니다. 사용하는 호스트: 업데이트 소스 www.aiworkdeck.com(Beijing Gongfu 운영, /update/desktop/ 경로)과 github.com의 GitHub Release 다운로드(GitHub는 파일을 제공하기 위해 자체 파일 저장 호스트로 리디렉션합니다). 중국 사이트는 이 업데이트 소스를 먼저, GitHub를 그다음에 시도합니다. 국제 사이트는 GitHub를 먼저 시도하고, **GitHub에 연결할 수 없는 경우(예: 중국 본토 네트워크) 해당 업데이트 소스로 전환하며**, 이 소스는 동일한 서명 파일을 제공합니다. 클린 빌드는 설치 프로그램에 기록된 업데이트 소스만 사용하며, 격리된 인스턴스(예: AWD_HOME이 설정된 경우)는 업데이트를 확인하지 않습니다."
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.relayInbox,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.relayInboxIntl
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.relayAssistants
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.assistantContext,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.assistantContext
         },
         {
           "type": "p",
@@ -372,56 +441,12 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "{__T_C_crossBorder__}"
         },
         {
-          "type": "table",
-          "head": [
-            "Transfer",
-            "Destination",
-            "Safeguard we rely on"
-          ],
-          "rows": [
-            [
-              "Running your account, wallet and the website itself",
-              "{__T_C_controllerHosting__}",
-              "Necessary for performance of your contract with us (Art. 49(1)(b) GDPR); contractual commitments with the hosting provider"
-            ],
-            [
-              "Content you send through the platform AI channel, the Office/WPS add-in or AI-assisted Skill drafting",
-              "United States (OpenRouter, Inc.)",
-              "Standard Contractual Clauses in the provider's terms, and necessity for performance of the feature you asked for"
-            ],
-            [
-              "Payments",
-              "Ireland and United States (Stripe)",
-              "Standard Contractual Clauses in Stripe's data processing agreement; EU-US Data Privacy Framework where applicable"
-            ],
-            [
-              "Installer downloads",
-              "United States (GitHub, Inc.)",
-              "Necessary for performance; Standard Contractual Clauses in the provider's terms"
-            ],
-            [
-              "GitHub에 연결할 수 없을 때의 앱 업데이트 파일",
-              "중국 본토(당사 베이징 서버 www.aiworkdeck.com)",
-              "귀하가 사용하는 업데이트 기능에 필요합니다. 서버는 귀하의 IP 주소와 요청 시각만 확인합니다"
-            ],
-            [
-              "Product feedback you choose to send",
-              "Mainland China (our own server)",
-              "Your explicit consent, given by sending the feedback (Art. 49(1)(a) GDPR)"
-            ]
-          ]
-        },
-        {
-          "type": "callout",
-          "text": "**Feedback you send reaches a server in mainland China. We want you to know that before you press send.** The feedback inbox is a machine we operate in Beijing, shared with our China service. Chinese law gives state authorities powers to compel access to data held there that are broader than those in the EEA, the UK or Hong Kong, and no contractual safeguard we could offer would change that. We therefore treat feedback as consent-based and entirely optional: the product works exactly the same if you never send any. **Do not paste client material, case details or anything confidential into a feedback message.** If you want to report a problem without that transfer, email us instead and say so."
-        },
-        {
-          "type": "callout",
-          "text": "**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads from this site are currently served only by GitHub, which cannot be avoided. When GitHub cannot be reached, the desktop app's update files come from our Beijing server www.aiworkdeck.com, which sees only your IP address and the time of the request."
+          "type": "p",
+          "text": "제품 피드백은 전적으로 선택 사항입니다. 의뢰인 자료, 사건 세부 정보 또는 기밀 정보를 포함하지 마십시오."
         },
         {
           "type": "p",
-          "text": "Where a transfer rests on your consent, you can withdraw it at any time — stop sending feedback, or switch the AI channel — and we stop the corresponding transfer. Withdrawal does not affect the lawfulness of what happened before it. You can ask us for a copy of the relevant transfer safeguards by email."
+          "text": "데스크톱 애플리케이션에서는 대신 귀하의 모델 제공업체나 로컬 모델을 사용할 수 있으며, 이 경우 AI 콘텐츠는 OpenRouter를 거치지 않습니다."
         }
       ]
     },
@@ -431,7 +456,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "callout",
-          "text": "**Add-in document and conversation retention.** Inline document bodies and raw tool arguments/results are used for the current turn and transient memory caches, not stored in the request queue or conversation history. The add-in does not automatically create durable conversation summaries. Queued input bodies expire after at most 30 minutes and may be evicted earlier or lost on restart; a new upload is then required. User messages, AI replies and reasoning remain as conversation history **until the user deletes the conversation, with no separate automatic expiry**. This includes document text pasted by the user or quoted by the AI. Conversation deletion also removes queue requests and derived summaries and clears document caches; billing usage records remain. Copies already mirrored to a desktop project follow that project's rules and are not remotely erased by deleting the cloud conversation. Earlier versions stored inline bodies in the queue and tool excerpts and summaries in conversation storage. This update removes historical inline bodies from the live request queue. It also removes raw tool excerpts and derived summaries from conversations still identifiable as Office/WPS add-in conversations through their request-source records. Historical conversations without those source records cannot be reliably classified and are not covered by this Office-specific cleanup. Operational backups and material already sent to third parties are separate; this is not a promise of retrospective erasure of every copy."
+          "text": "**애드인 문서 및 대화 보관.** 인라인 문서 본문과 원시 도구 인수 및 결과는 현재 턴과 일시적인 메모리 캐시에 사용되며, 요청 대기열이나 대화 기록에 저장되지 않습니다. 애드인은 영구적인 대화 요약을 자동으로 만들지 않습니다. 대기열에 있는 입력 본문은 최대 30분 후 만료되며, 그 전에 제거되거나 재시작 시 유실될 수 있습니다. 이 경우 새로 업로드해야 합니다. 사용자 메시지, AI 답변 및 추론 내용은 **사용자가 해당 대화를 삭제할 때까지 대화 기록으로 남으며, 별도의 자동 만료는 없습니다**. 여기에는 사용자가 붙여 넣었거나 AI가 인용한 문서 텍스트가 포함됩니다. 대화를 삭제하면 대기열의 요청과 파생된 요약도 제거되고 문서 캐시가 지워집니다. 과금 사용 기록은 남습니다. 이미 데스크톱 프로젝트에 미러링된 사본은 해당 프로젝트의 규칙을 따르며, 클라우드 대화를 삭제해도 원격으로 지워지지 않습니다. 이전 버전은 인라인 본문을 대기열에, 도구 발췌문과 요약을 대화 저장소에 저장했습니다. 운영 백업과 이미 제3자에게 전송된 자료는 별개이며, 이는 모든 사본을 소급하여 삭제한다는 약속이 아닙니다."
         },
         {
           "type": "table",
@@ -465,30 +490,34 @@ export const legalDoc: LegalDocument = hydrate({
               "24 months, or until the reported issue is closed and any reply to you is sent, whichever is later; deleted on request at any time"
             ],
             [
-              "Anonymous telemetry",
+              "사용 통계",
               "24 months, then deleted on a rolling basis"
             ],
             [
               "Server logs",
-              "90일"
+              "역월 기준 여섯 달"
             ],
             [
-                "팀/로펌 지식 저장소(Team Vault) 동기화",
-                "팀 또는 로펌이 존속하는 동안 보관합니다. 삭제된 파일과 이전 버전은 복원할 수 있도록 기록으로 보관합니다. 구성원이 팀을 떠나도 그가 작성한 내용은 팀 지식 저장소에 남습니다. 팀 또는 로펌 지식 저장소 전체 삭제는 문의해 주십시오. 지식 저장소 내용은 구성원이 이를 읽는 AI 기능(예: AI 채팅의 팀 메모리)을 사용할 때에만 AI 모델로 전송되며, 당사는 이를 모델 학습에 사용하지 않습니다",
+              "팀/로펌 지식 저장소(Team Vault) 동기화",
+              "팀 또는 로펌이 존속하는 동안 보관합니다. 삭제된 파일과 이전 버전은 복원할 수 있도록 기록으로 보관합니다. 구성원이 팀을 떠나도 그가 작성한 내용은 팀 지식 저장소에 남습니다. 팀 또는 로펌 지식 저장소 전체 삭제는 문의해 주십시오. 지식 저장소 내용은 구성원이 이를 읽는 AI 기능(예: AI 채팅의 팀 메모리)을 사용할 때에만 AI 모델로 전송되며, 당사는 이를 모델 학습에 사용하지 않습니다"
             ],
             [
-                "팀 업무량 보드(선택)",
-                "로펌 관리자(로펌에 속하지 않은 팀은 팀 관리자)가 보드를 켜기 전에는 아무것도 받지 않습니다. 켜면 데스크톱이 최근 30일분까지 보낼 수 있습니다. 끄면 데이터는 숨겨지지만 보관됩니다. 팀이 존속하는 동안 보관하며, 팀이 다른 로펌으로 옮기면 기록도 함께 옮겨가 새 로펌 본부 팀의 관리자가 볼 수 있습니다. 구성원이 계정을 삭제하면 해당 데이터는 즉시 익명화되어 팀에는 익명 합계만 남습니다. 삭제를 원하면 문의해 주십시오",
-            ],
+              "팀 업무량 보드(선택)",
+              "로펌 관리자(로펌에 속하지 않은 팀은 팀 관리자)가 보드를 켜기 전에는 아무것도 받지 않습니다. 켜면 데스크톱이 최근 30일분까지 보낼 수 있습니다. 끄면 데이터는 숨겨지지만 보관됩니다. 팀이 존속하는 동안 보관하며, 팀이 다른 로펌으로 옮기면 기록도 함께 옮겨가 새 로펌 본부 팀의 관리자가 볼 수 있습니다. 구성원이 계정을 삭제하면 해당 데이터는 즉시 익명화되어 팀에는 익명 합계만 남습니다. 삭제를 원하면 문의해 주십시오"
+            ]
           ]
         },
         {
           "type": "callout",
-          "text": "**On deletion.** You can close your account yourself from your account page. Within 30 days we delete your profile, credentials, account key hashes and session data, and we anonymise everything else that is not covered by the retention rule above. What survives is the financial record: order and ledger rows, stripped down to the transaction identifier, amount, tax data and dates needed to satisfy tax and company law. That subset is not something we are allowed to delete on request, and no provider in this position can honestly promise otherwise."
+          "text": "**삭제에 관하여.** 계정 페이지에서 직접 계정을 폐쇄할 수 있습니다. 당사는 30일 이내에 귀하의 프로필, 자격 증명, 계정 키 해시 및 세션 데이터를 삭제하고, 위의 보관 규칙이 적용되지 않는 그 밖의 모든 것을 익명화합니다. 위 표와 다음 단락에 따르는 서버 로그와 백업 사본을 제외하면, 남는 것은 재무 기록입니다. 즉, 세법과 회사법을 충족하는 데 필요한 거래 식별자, 금액, 세금 데이터 및 날짜만 남긴 주문 및 원장 행입니다. 이 부분은 요청이 있어도 당사가 삭제할 수 없으며, 이러한 입장에 있는 어떤 제공업체도 그렇지 않다고 정직하게 약속할 수 없습니다."
         },
         {
           "type": "p",
-          "text": "**클라우드 백업의 프로젝트 기록.** 프로젝트의 버전 기록을 끄고 기록을 삭제하거나 프로젝트를 삭제하면 해당 프로젝트의 기록 사본도 클라우드 백업에서 삭제됩니다(오프라인인 경우 다음 연결 시 실행). 당사 서버의 암호화된 백업에 있는 사본은 28일 이내에 만료되어 삭제됩니다."
+          "text": "**클라우드 백업의 프로젝트 기록.** 프로젝트의 버전 기록을 끄거나(해당 기록 삭제) 프로젝트를 삭제하면 그 프로젝트의 기록 사본도 클라우드 백업에서 삭제됩니다(오프라인인 경우 다음 연결 시). 서버 백업에 있는 사본은 다음 단락에서 다룹니다."
+        },
+        {
+          "type": "p",
+          "text": "**백업에 있는 사본.** 콘텐츠를 삭제하거나 계정을 폐쇄해도 백업에 있는 사본이 즉시 사라지지는 않습니다. 백업 저장소의 정기 백업은 21일 만료 규칙에 따라 삭제되며 이전 버전은 7일 더 보관되고, 서버의 정기 백업은 새 백업으로 차례로 교체됩니다."
         },
         {
           "type": "p",
@@ -542,7 +571,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "행사 방법: 계정 페이지에서 직접 정보를 수정하고, 계정 키를 폐지하고, 텔레메트리를 끄고, 계정을 종료할 수 있습니다. 그 외의 사항은 어떤 계정에 관한 것인지와 원하는 사항을 명시하여 로 연락해 주십시오. 본인 확인을 요청할 수 있으며, 이에 필요한 최소한의 식별 데이터만 요청합니다."
+          "text": "권리 행사 방법: 계정 페이지에서 정보를 수정하고, 계정 키를 폐기하고, 계정을 폐쇄할 수 있습니다. 사용 통계는 데스크톱 설정에서 끌 수 있습니다. 그 밖의 사항은 해당 계정과 요청 내용을 적어 {__T_E_contactEmail__}로 보내 주십시오. 당사는 본인 확인을 요청할 수 있으며, 이를 위해 필요한 것보다 많은 식별 정보를 요구하지 않습니다."
         },
         {
           "type": "callout",
@@ -560,7 +589,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "이러한 사례를 인지한 부모나 보호자는 (으)로 연락할 수 있으며, 당사는 지체 없이 조치를 취합니다."
+          "text": "이러한 사례를 알게 된 부모 또는 보호자는 {__T_E_contactEmail__}로 당사에 연락하실 수 있으며, 당사는 지체 없이 조치하겠습니다."
         }
       ]
     },
@@ -584,7 +613,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "본 정책이나 귀하의 개인 데이터 처리에 관한 문의, 요청 또는 불만은 (으)로 보내주십시오. 당사는 1개월 이내에 답변합니다."
+          "text": "본 방침 또는 당사의 귀하 개인정보 처리에 관한 문의, 요청 또는 불만은 {__T_E_contactEmail__}로 보내 주십시오. 당사는 한 달 이내에 답변합니다."
         },
         {
           "type": "p",
