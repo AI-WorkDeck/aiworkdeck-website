@@ -309,7 +309,6 @@
       "ecosystem": "Skill-Ökosystem",
       "charts": "Skill-Charts",
       "forum": "Diskussionen",
-      "membership": "Mitgliedschaft",
       "submitPlugin": "Plugin einreichen",
       "allArticles": "Alle Artikel",
       "quiz": "Legal-Persona-Test",
@@ -2065,8 +2064,7 @@
     "yourStatusNext": "{points} weitere Wachstumspunkte bis {name}",
     "yourStatusMax": "Sie haben die höchste Stufe erreicht",
     "footerNote": "Aufladeboni werden als Geschenk-Guthaben gutgeschrieben, sind ab dem Gutschriftsdatum 24 Monate gültig und nicht in Bargeld umtauschbar oder erstattungsfähig.",
-    "ctaTopup": "Jetzt aufladen",
-    "yourStatusLoginHint": "Melden Sie sich an, um Ihre Stufe und Ihren Fortschritt zu sehen"
+    "ctaTopup": "Jetzt aufladen"
   },
   "communityPage": {
     "eyebrow": "Community",

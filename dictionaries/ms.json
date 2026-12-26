@@ -303,7 +303,6 @@
       "ecosystem": "Ekosistem Skill",
       "charts": "Carta Skill",
       "forum": "Perbincangan",
-      "membership": "Keahlian",
       "submitPlugin": "Hantar Plugin",
       "allArticles": "Semua artikel",
       "quiz": "Ujian Persona Perundangan",
@@ -2035,8 +2034,7 @@
     "yourStatusNext": "{points} mata pertumbuhan lagi untuk {name}",
     "yourStatusMax": "Anda telah mencapai peringkat tertinggi",
     "footerNote": "Bonus tambahan nilai dikreditkan sebagai Credits hadiah, sah untuk 24 bulan dari tarikh kredit, dan tidak boleh ditebus untuk tunai atau dikembalikan.",
-    "ctaTopup": "Tambah nilai sekarang",
-    "yourStatusLoginHint": "Log masuk untuk melihat peringkat dan kemajuan pertumbuhan anda"
+    "ctaTopup": "Tambah nilai sekarang"
   },
   "communityPage": {
     "eyebrow": "Komuniti",

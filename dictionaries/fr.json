@@ -311,7 +311,6 @@
       "ecosystem": "Écosystème de compétences",
       "charts": "Graphiques de Skills",
       "forum": "Discussions",
-      "membership": "Adhésion",
       "submitPlugin": "Soumettre un plugin",
       "allArticles": "Tous les articles",
       "quiz": "Test de personnalité juridique",
@@ -2075,8 +2074,7 @@
     "yourStatusNext": "{points} points de croissance supplémentaires pour atteindre {name}",
     "yourStatusMax": "Vous avez atteint le palier le plus élevé",
     "footerNote": "Les bonus de recharge sont crédités sous forme de crédits cadeaux, valables 24 mois à compter de la date de leur attribution, et ne sont ni convertibles en espèces ni remboursables.",
-    "ctaTopup": "Recharger maintenant",
-    "yourStatusLoginHint": "Connectez-vous pour voir votre palier et votre progression"
+    "ctaTopup": "Recharger maintenant"
   },
   "communityPage": {
     "eyebrow": "Communauté",

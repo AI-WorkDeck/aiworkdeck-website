@@ -303,7 +303,6 @@
       "ecosystem": "Skill 生态",
       "charts": "Skill 榜单",
       "forum": "讨论区",
-      "membership": "会员等级",
       "submitPlugin": "提交插件",
       "allArticles": "全部文章",
       "quiz": "法人格测试",
@@ -2037,8 +2036,7 @@
     "yourStatusNext": "距离{name}还需 {points} 成长值",
     "yourStatusMax": "已是最高等级",
     "footerNote": "充值赠送以 Credits 批次形式入账，自入账起 24 个月内有效，不可提现或退款。",
-    "ctaTopup": "去充值",
-    "yourStatusLoginHint": "登录后查看你的等级与成长进度"
+    "ctaTopup": "去充值"
   },
   "communityPage": {
     "eyebrow": "社区",

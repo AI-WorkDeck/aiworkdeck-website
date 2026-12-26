@@ -311,7 +311,6 @@
       "ecosystem": "Ecosistema de habilidades",
       "charts": "Gráficos de Skills",
       "forum": "Debates",
-      "membership": "Membresía",
       "submitPlugin": "Enviar un plugin",
       "allArticles": "Todos los artículos",
       "quiz": "Test de Personalidad Jurídica",
@@ -2075,8 +2074,7 @@
     "yourStatusNext": "{points} puntos de crecimiento más para {name}",
     "yourStatusMax": "Has alcanzado el nivel máximo",
     "footerNote": "Las bonificaciones por recarga se abonan como Créditos de regalo, válidos durante 24 meses desde la fecha en que se abonan, y no son canjeables por dinero ni reembolsables.",
-    "ctaTopup": "Recargar ahora",
-    "yourStatusLoginHint": "Inicia sesión para ver tu nivel y tu progreso de crecimiento"
+    "ctaTopup": "Recargar ahora"
   },
   "communityPage": {
     "eyebrow": "Comunidad",

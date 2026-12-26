@@ -309,7 +309,6 @@
       "ecosystem": "Skill Ecosystem",
       "charts": "Skill Charts",
       "forum": "Discussions",
-      "membership": "Membership",
       "submitPlugin": "Submit a Plugin",
       "allArticles": "All articles",
       "quiz": "Legal Persona test",
@@ -2065,8 +2064,7 @@
     "yourStatusNext": "{points} more growth points to {name}",
     "yourStatusMax": "You’ve reached the top tier",
     "footerNote": "Top-up bonuses are credited as gift Credits, valid for 24 months from the date they’re credited, and are not redeemable for cash or refundable.",
-    "ctaTopup": "Top up now",
-    "yourStatusLoginHint": "Log in to see your tier and growth progress"
+    "ctaTopup": "Top up now"
   },
   "communityPage": {
     "eyebrow": "Community",

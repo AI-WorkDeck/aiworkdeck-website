@@ -725,7 +725,6 @@
       "features": "特性",
       "forum": "討論區",
       "legal": "法律資訊",
-      "membership": "會員等級",
       "more": "更多",
       "pricing": "定價",
       "privacy": "隱私權政策",
@@ -1439,7 +1438,6 @@
     "title": "充得多、用得多，等級越高送得越多。",
     "yourStatusGrowth": "成長值",
     "yourStatusLevel": "當前等級",
-    "yourStatusLoginHint": "登入後查看你的等級與成長進度",
     "yourStatusMax": "已是最高等級",
     "yourStatusNext": "距離{name}還需 {points} 成長值",
     "yourStatusTitle": "你的當前等級"

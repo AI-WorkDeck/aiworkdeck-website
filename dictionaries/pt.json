@@ -311,7 +311,6 @@
       "ecosystem": "Ecossistema de Habilidades",
       "charts": "Rankings de Habilidades",
       "forum": "Discussões",
-      "membership": "Assinatura",
       "submitPlugin": "Enviar um Plugin",
       "allArticles": "Todos os artigos",
       "quiz": "Teste de Persona Jurídica",
@@ -2075,8 +2074,7 @@
     "yourStatusNext": "Faltam {points} pontos de crescimento para {name}",
     "yourStatusMax": "Você alcançou o nível mais alto",
     "footerNote": "Os bônus de recarga são creditados como Créditos de presente, válidos por 24 meses a partir da data de crédito, e não podem ser trocados por dinheiro nem reembolsados.",
-    "ctaTopup": "Recarregar agora",
-    "yourStatusLoginHint": "Faça login para ver seu nível e progresso de crescimento"
+    "ctaTopup": "Recarregar agora"
   },
   "communityPage": {
     "eyebrow": "Community",

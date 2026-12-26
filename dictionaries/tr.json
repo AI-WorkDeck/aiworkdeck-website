@@ -303,7 +303,6 @@
       "ecosystem": "Beceri Ekosistemi",
       "charts": "Beceri Grafikleri",
       "forum": "Tartışmalar",
-      "membership": "Üyelik",
       "submitPlugin": "Eklenti Gönder",
       "allArticles": "Tüm makaleler",
       "quiz": "Hukuki Kişilik testi",
@@ -2035,8 +2034,7 @@
     "yourStatusNext": "{name} seviyesine ulaşmak için {points} growth points daha",
     "yourStatusMax": "En üst seviyeye ulaştınız",
     "footerNote": "Yükleme bonusları hediye Kredi olarak tanımlanır, tanımlandıkları tarihten itibaren 24 ay geçerlidir ve nakde çevrilemez veya iade edilemez.",
-    "ctaTopup": "Şimdi bakiye yükle",
-    "yourStatusLoginHint": "Seviyenizi ve gelişim ilerlemenizi görmek için giriş yapın"
+    "ctaTopup": "Şimdi bakiye yükle"
   },
   "communityPage": {
     "eyebrow": "Community",

@@ -309,7 +309,6 @@
       "ecosystem": "Skill-ecosysteem",
       "charts": "Skill-grafieken",
       "forum": "Discussies",
-      "membership": "Lidmaatschap",
       "submitPlugin": "Plugin indienen",
       "allArticles": "Alle artikelen",
       "quiz": "Legal Persona-test",
@@ -2065,8 +2064,7 @@
     "yourStatusNext": "Nog {points} groeipunten tot {name}",
     "yourStatusMax": "Je hebt het hoogste niveau bereikt",
     "footerNote": "Opwaardeerbonussen worden bijgeschreven als gift-Credits, geldig gedurende 24 maanden vanaf de bijschrijfdatum, en zijn niet inwisselbaar voor contant geld of terugvorderbaar.",
-    "ctaTopup": "Nu opwaarderen",
-    "yourStatusLoginHint": "Log in om je niveau en groei voortgang te bekijken"
+    "ctaTopup": "Nu opwaarderen"
   },
   "communityPage": {
     "eyebrow": "Community",

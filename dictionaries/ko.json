@@ -303,7 +303,6 @@
       "ecosystem": "Skill 생태계",
       "charts": "Skill 차트",
       "forum": "토론",
-      "membership": "멤버십",
       "submitPlugin": "플러그인 제출",
       "allArticles": "모든 아티클",
       "quiz": "법적 페르소나 테스트",
@@ -2035,8 +2034,7 @@
     "yourStatusNext": "{name}까지 성장 포인트 {points}점 남음",
     "yourStatusMax": "최상위 등급에 도달했습니다",
     "footerNote": "충전 보너스는 기프트 Credits로 지급되며, 지급일로부터 24개월간 유효합니다. 현금으로 교환하거나 환불할 수 없습니다.",
-    "ctaTopup": "지금 충전하기",
-    "yourStatusLoginHint": "로그인하면 등급과 성장 진행 상황을 확인할 수 있습니다"
+    "ctaTopup": "지금 충전하기"
   },
   "communityPage": {
     "eyebrow": "커뮤니티",

@@ -303,7 +303,6 @@
       "ecosystem": "Hệ sinh thái Skill",
       "charts": "Biểu đồ Skill",
       "forum": "Thảo luận",
-      "membership": "Gói thành viên",
       "submitPlugin": "Gửi Plugin",
       "allArticles": "Tất cả bài viết",
       "quiz": "Kiểm tra pháp nhân",
@@ -2035,8 +2034,7 @@
     "yourStatusNext": "Cần thêm {points} điểm tăng trưởng để đạt {name}",
     "yourStatusMax": "Bạn đã đạt cấp bậc cao nhất",
     "footerNote": "Thưởng nạp tiền được ghi có dưới dạng Tín dụng quà tặng, có hiệu lực 24 tháng kể từ ngày được ghi có, không thể đổi ra tiền mặt và không hoàn lại.",
-    "ctaTopup": "Nạp tiền ngay",
-    "yourStatusLoginHint": "Đăng nhập để xem cấp bậc và tiến trình tăng trưởng của bạn"
+    "ctaTopup": "Nạp tiền ngay"
   },
   "communityPage": {
     "eyebrow": "Cộng đồng",

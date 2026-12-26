@@ -303,7 +303,6 @@
       "ecosystem": "Skillエコシステム",
       "charts": "Skillチャート",
       "forum": "ディスカッション",
-      "membership": "メンバーシップ",
       "submitPlugin": "プラグインを提出",
       "allArticles": "すべての記事",
       "quiz": "法的ペルソナテスト",
@@ -2035,8 +2034,7 @@
     "yourStatusNext": "あと {points} ポイントで {name} に到達します",
     "yourStatusMax": "最上位ランクに到達しています",
     "footerNote": "チャージボーナスはギフトクレジットとして付与され、付与日から24か月間有効です。現金への換金や返金はできません。",
-    "ctaTopup": "今すぐチャージ",
-    "yourStatusLoginHint": "ログインしてティアと成長状況を確認"
+    "ctaTopup": "今すぐチャージ"
   },
   "communityPage": {
     "eyebrow": "コミュニティ",

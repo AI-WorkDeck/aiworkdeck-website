@@ -303,7 +303,6 @@
       "ecosystem": "Ekosistem Skill",
       "charts": "Grafik Skill",
       "forum": "Diskusi",
-      "membership": "Keanggotaan",
       "submitPlugin": "Kirim Plugin",
       "allArticles": "Semua artikel",
       "quiz": "Uji Legal Persona",
@@ -2035,8 +2034,7 @@
     "yourStatusNext": "{points} poin pertumbuhan lagi menuju {name}",
     "yourStatusMax": "Anda telah mencapai tingkatan tertinggi",
     "footerNote": "Bonus pengisian ulang dikreditkan sebagai Kredit hadiah, berlaku selama 24 bulan sejak tanggal dikreditkan, dan tidak dapat ditukar dengan uang tunai atau dikembalikan.",
-    "ctaTopup": "Isi ulang sekarang",
-    "yourStatusLoginHint": "Masuk untuk melihat tingkatan dan kemajuan pertumbuhan Anda"
+    "ctaTopup": "Isi ulang sekarang"
   },
   "communityPage": {
     "eyebrow": "Komunitas",

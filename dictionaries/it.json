@@ -311,7 +311,6 @@
       "ecosystem": "Ecosistema di Competenze",
       "charts": "Classifiche delle Competenze",
       "forum": "Discussioni",
-      "membership": "Abbonamento",
       "submitPlugin": "Invia un Plugin",
       "allArticles": "Tutti gli articoli",
       "quiz": "Test della Persona Giuridica",
@@ -2067,8 +2066,7 @@
     "yourStatusNext": "{points} punti crescita ancora per raggiungere {name}",
     "yourStatusMax": "Hai raggiunto il livello più alto",
     "footerNote": "I bonus di ricarica vengono accreditati come Crediti regalo, validi per 24 mesi dalla data di accredito, e non sono convertibili in contanti né rimborsabili.",
-    "ctaTopup": "Ricarica ora",
-    "yourStatusLoginHint": "Accedi per vedere il tuo livello e i tuoi progressi di crescita"
+    "ctaTopup": "Ricarica ora"
   },
   "communityPage": {
     "eyebrow": "Community",
