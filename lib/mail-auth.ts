@@ -203,12 +203,21 @@ export async function sendCode(scene: string, rawEmail: string, ip: string = '')
   if (scene === SCENE_SIGNIN && isReviewIdentity(email)) return;
   const now = Date.now();
   // 同短信：先按 IP 与全局判，再按地址判。换地址绕不过前者。
-  assertCodeSendAllowed(ip, now);
-  checkSendAllowed(scene, email, now);
+  // 查和记在同一个事务里、发之前就记：否则同一瞬间的多个请求都查到「还没发过」，全部放行
+  const reserved = withTransaction(db => {
+    assertCodeSendAllowed(ip, now);
+    checkSendAllowed(scene, email, now);
+    return db.prepare('INSERT INTO mail_send_log (scene, email, sentAt, ip) VALUES (?, ?, ?, ?)').run(scene, email, now, ip || null).lastInsertRowid;
+  });
 
   const code = newCode();
-  // 先发再落库：发失败就不该产生一条可用的码，也不该占冷却
-  await sendMail(email, code, scene);
+  // 发失败就不该产生一条可用的码，也不该占冷却：把刚记的那一条退回
+  try {
+    await sendMail(email, code, scene);
+  } catch (e) {
+    getDb().prepare('DELETE FROM mail_send_log WHERE rowid = ? AND email = ? AND sentAt = ?').run(reserved, email, now);
+    throw e;
+  }
 
   const db = getDb();
   db.prepare(
@@ -217,8 +226,6 @@ export async function sendCode(scene: string, rawEmail: string, ip: string = '')
      ON CONFLICT(scene, email) DO UPDATE SET
        codeHash = excluded.codeHash, expiresAt = excluded.expiresAt, attempts = 0`
   ).run(scene, email, hashCode(email, code), now + MAIL_CODE_TTL_MS);
-  db.prepare('INSERT INTO mail_send_log (scene, email, sentAt, ip) VALUES (?, ?, ?, ?)')
-    .run(scene, email, now, ip || null);
   // 顺手清理过期记录，避免日志表无限增长
   db.prepare('DELETE FROM mail_send_log WHERE sentAt < ?').run(now - MAIL_DAY_WINDOW_MS);
 }

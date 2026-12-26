@@ -127,4 +127,39 @@ try { assertCodeSendAllowed('5.5.5.5', NOW); } catch (e) {
   ok('限流文案不泄漏阈值');
 }
 
+// ---------- 10. 同一瞬间并发：发信之前就占名额 ----------
+console.log('--- 并发 ---');
+Object.assign(process.env, { AWD_SMS_ACCESS_KEY_ID: 'synthetic', AWD_SMS_ACCESS_KEY_SECRET: 'synthetic', AWD_SMS_SIGN_NAME: 'synthetic', AWD_SMS_TEMPLATE_CODE: 'synthetic', AWD_MAIL_RESEND_KEY: 'synthetic', AWD_MAIL_FROM: 'synthetic@example.invalid' });
+let delivered = 0, works = true;
+globalThis.fetch = (async () => {
+  await new Promise(r => setTimeout(r, 20));
+  if (!works) return new Response('{}', { status: 500 });
+  delivered++;
+  return new Response(JSON.stringify({ Code: 'OK' }), { status: 200 });
+}) as typeof fetch;
+const mail = await import('@/lib/mail-auth'), sms = await import('@/lib/sms-auth');
+const channels = {
+  mail: { send: (n: number, ip: string) => mail.sendCode('signin', `same${n}@example.invalid`, ip), table: 'mail' },
+  sms: { send: (n: number, ip: string) => sms.sendCode('signin', `1390000${String(n).padStart(4, '0')}`, ip), table: 'sms' },
+};
+const rowsIn = (t: string) => (getDb().prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n;
+for (const [name, { send, table }] of Object.entries(channels)) {
+  const at = async (jobs: Promise<void>[]) => (await Promise.allSettled(jobs)).filter(r => r.status === 'fulfilled').length;
+  getDb().exec('DELETE FROM mail_code; DELETE FROM sms_code'); reset(); delivered = 0;
+  assert.equal(await at(Array.from({ length: 40 }, (_, i) => send(1, `10.1.1.${i}`))), 1);
+  assert.equal(delivered, 1);
+  ok(`${name}：同一地址同时要 40 次，只发一条`);
+  reset(); delivered = 0;
+  assert.equal(await at(Array.from({ length: 40 }, (_, i) => send(100 + i, '10.2.2.2'))), MAX_PER_IP_PER_WINDOW);
+  assert.equal(delivered, MAX_PER_IP_PER_WINDOW);
+  ok(`${name}：同一来源同时换 40 个地址，不超过短窗口上限`);
+  reset(); works = false; getDb().exec('DELETE FROM mail_code; DELETE FROM sms_code');
+  assert.equal(await at([send(1, '10.3.3.3')]), 0);
+  assert.deepEqual([rowsIn(`${table}_send_log`), rowsIn(`${table}_code`)], [0, 0]);
+  works = true;
+  assert.equal(await at([send(1, '10.3.3.3')]), 1);
+  assert.equal(rowsIn(`${table}_send_log`), 1);
+  ok(`${name}：没发出去就退回名额，可以马上重试`);
+}
+
 console.log(`\n全部通过：${passed} 项`);

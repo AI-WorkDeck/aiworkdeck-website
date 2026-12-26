@@ -75,6 +75,8 @@ export function verifyFirstContact(body: Record<string, unknown>) {
   const code = typeof body.code === 'string' ? body.code : '';
   const normalized = contact.kind === 'phone' ? verifySms(SCENE_SIGNIN, contact.account, code) : verifyMail(SCENE_SIGNIN, contact.account, code);
   const { user, created } = contact.kind === 'phone' ? findOrCreateByPhone(normalized) : findOrCreateByEmail(normalized);
+  // The code proved who is asking, so this can be said now. Before anything is changed for the account.
+  if (user.passwordHash) throw new PasswordFlowError('password_login_required', 409);
   if (created) { try { grantSignupBonus(user.id); } catch { /* grant remains retryable */ } }
   if (rawInviteCode) {
     const bindRes = bindCircleFirm(user.id, rawInviteCode);
