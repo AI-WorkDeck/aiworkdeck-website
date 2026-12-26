@@ -46,7 +46,8 @@ function seed(scene = 'signin', value = '123456', identity = account, expiry = D
   db.prepare(`INSERT OR REPLACE INTO ${table}(scene,${field},codeHash,expiresAt,attempts) VALUES(?,?,?,?,0)`).run(scene, identity, crypto.createHash('sha256').update(`${identity}:${value}`).digest('hex'), expiry);
 }
 seed();
-const first = await call(verify, { ...contact, code: '123456', ref: 'u-synthetic-referral' });
+const { TERMS_VERSION } = await import('../lib/terms-consent');
+const first = await call(verify, { ...contact, ...(TERMS_VERSION ? { termsVersion: TERMS_VERSION } : {}), code: '123456', ref: 'u-synthetic-referral' });
 assert.equal(first.response.status, 200); assert.equal(first.data.passwordSetupRequired, true);
 assert.equal(first.data.account, account); assert.equal(first.data.key, undefined); assert.equal(first.data.user, undefined);
 assert.equal(first.response.headers.get('set-cookie'), null);
@@ -117,7 +118,7 @@ assert.equal((await call(reset, { ...contact, code: '444444', password: 'Another
 assert.equal(users.findUserByAccount(account)?.id, originalId);
 ok('reset revokes old web sessions/keys, preserves identity, consumes code');
 const other = phone ? '13800007102' : 'other-password@example.invalid';
-seed('signin','555555',other); const second = await call(exchange, { ...(phone ? {phone:other} : {email:other}), code:'555555' });
+seed('signin','555555',other); const second = await call(exchange, { ...(phone ? {phone:other} : {email:other}), code:'555555', deviceName:'Test Mac' });
 function worker() { return new Promise<string>((resolve, reject) => {
   const child = spawn(process.execPath, ['--import', path.join(repo, 'node_modules/tsx/dist/loader.mjs'), fileURLToPath(import.meta.url), 'worker', second.data.setupToken], { cwd: process.cwd(), env: { ...process.env, TSX_TSCONFIG_PATH: path.join(repo, 'tsconfig.json') } });
   let output = ''; child.stdout.on('data', b => output += b); child.stderr.on('data', b => output += b); child.on('error', reject); child.on('exit', c => c ? reject(new Error(output)) : resolve(output.trim()));
@@ -125,7 +126,7 @@ function worker() { return new Promise<string>((resolve, reject) => {
 const race = await Promise.all([worker(), worker()]); assert.deepEqual(race.sort(), ['accepted','rejected']);
 ok('two independent Node processes racing the same setup ticket yield exactly one success');
 const third = phone ? '13800007103' : 'expired-password@example.invalid';
-seed('signin','555555',third); const expired = await call(exchange, { ...(phone ? {phone:third} : {email:third}), code:'555555' });
+seed('signin','555555',third); const expired = await call(exchange, { ...(phone ? {phone:third} : {email:third}), code:'555555', deviceName:'Test Mac' });
 db.prepare('UPDATE password_setup_ticket SET expiresAt = 0').run();
 assert.equal((await call(setup,{setupToken:expired.data.setupToken,password:'Synthetic password'})).response.status,401);
 ok('expired setup ticket cannot change credentials');

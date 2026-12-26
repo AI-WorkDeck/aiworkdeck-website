@@ -1,13 +1,16 @@
+import { Inline } from '@/components/legal/LegalDoc';
+import { operatorLine } from '@/content/legal/earlier-accounts-intl';
+import { legalShownIn } from '@/content/legal/shown-language';
 import type { Metadata } from 'next';
 import { pickLocale, type Locale } from '@/i18n-config';
 import { siteConfig, US_SITE_ORIGIN } from '@/lib/site-config';
 import { publicEntityForRequest } from '@/lib/request-entity';
-import { companyAboutCopy, CN_REGISTRY_URL, formatIncorporationDate } from '@/content/about/company';
+import { companyAboutCopy, CN_REGISTRY_URL, US_REGISTRY_URL, formatIncorporationDate } from '@/content/about/company';
 import { getDictionary } from '@/get-dictionary';
 import { PageHero } from '@/components/layout/PageHero';
 import { pageAlternates } from '@/lib/page-metadata';
 
-/** Company registration details shared by all service regions and domain aliases. */
+/** Registration details of the company that operates this site. */
 export async function generateMetadata({
     params,
 }: {
@@ -34,7 +37,7 @@ export default async function AboutPage({
     const { lang } = await params;
     const { entity, isUs } = await publicEntityForRequest();
     const copy = companyAboutCopy(await getDictionary(lang), lang, entity);
-    const registryUrl = CN_REGISTRY_URL;
+    const registryUrl = siteConfig.id === 'intl' ? US_REGISTRY_URL : CN_REGISTRY_URL;
     const siteOrigin = isUs ? US_SITE_ORIGIN : siteConfig.origin;
 
     const facts: Array<{ label: string; value: string; href?: string }> = [
@@ -50,9 +53,11 @@ export default async function AboutPage({
             value: formatIncorporationDate(entity.incorporatedOn, lang),
         });
     }
+    facts.push({ label: copy.registrationAuthority, value: pickLocale(entity.registrationAuthority, lang) });
+    if (entity.legalRepresentative) {
+        facts.push({ label: copy.legalRepresentative, value: pickLocale(entity.legalRepresentative, lang) });
+    }
     facts.push(
-        { label: copy.registrationAuthority, value: pickLocale(entity.registrationAuthority, lang) },
-        { label: copy.legalRepresentative, value: pickLocale(entity.legalRepresentative, lang) },
         { label: copy.labels.registeredOffice, value: pickLocale(entity.registeredAddress, lang) },
         { label: copy.labels.website, value: siteOrigin, href: siteOrigin },
         { label: copy.labels.contact, value: entity.contactEmail, href: `mailto:${entity.contactEmail}` }
@@ -60,9 +65,7 @@ export default async function AboutPage({
 
     const postalAddress = {
         '@type': 'PostalAddress',
-        streetAddress: entity.registeredAddress.en,
-        addressLocality: 'Beijing',
-        addressCountry: 'CN',
+        ...entity.postalAddress,
     };
 
     // 机器可读的同一组事实：核验方的自动化流程读 schema.org 比读版面可靠
@@ -95,6 +98,7 @@ export default async function AboutPage({
             <PageHero eyebrow={copy.eyebrow} title={copy.title} subtitle={copy.intro} size="compact" width="3xl" />
 
             <div className="container mx-auto px-4 md:px-8 max-w-3xl pt-2">
+                {siteConfig.id === 'intl' && <p lang={legalShownIn(lang) ? 'en' : undefined} className="mb-8 text-sm leading-relaxed text-neutral-gray-dark"><Inline text={operatorLine(lang)} /></p>}
 
                 <section id="company" className="mt-14 scroll-mt-28">
                     <h2 className="mb-6 text-2xl font-semibold tracking-tight text-neutral-dark-bg">

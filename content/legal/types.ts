@@ -23,6 +23,8 @@ export interface LegalSection {
 }
 
 export interface LegalDocument {
+    /** 正文用的语言和网页语言不同时才有：'zh' 或 'en'。 */
+    shownIn?: 'zh' | 'en';
     title: string;
     /** 页面眉标 */
     eyebrow: string;
