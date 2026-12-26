@@ -206,6 +206,7 @@
     "retryInput": "重新輸入",
     "revoke": "吊銷",
     "revokeConfirm": "吊銷後這台裝置會登出，需要重新登入。這不會更換 AI Key。手機和 Office 可能需要約一分鐘生效。如果裝置遺失，請改用重設密碼：所有裝置都會登出，AI Key 也會更換。確定吊銷？",
+    "freePortion": "其中 {amount} 免費，用於 AI",
     "rewardPortion": "其中 {amount} 為分成/贈送",
     "siteNotice": {
       "summaryCn": "你正在使用中國大陸站（aiworkdeck.com）。這裡的帳號和餘額與國際站（workdeck.ai）互不相通。",

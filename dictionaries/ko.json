@@ -1231,6 +1231,7 @@
       "bqt_recharge_via_bqt": "Baoqingtian 계정은 포인트로 결제하므로 충전형 기프트 코드를 사용할 수 없습니다. 코드는 사용되지 않았습니다.",
       "bqt_member": "Baoqingtian 계정은 Baoqingtian을 통해 청구되므로 Circle 로펌 코드를 연결할 수 없습니다."
     },
+    "freePortion": "이 중 {amount}은 무료, AI용",
     "rewardPortion": "수익 또는 선물에서 {amount}",
     "nextExpiry": "{amount}이(가) {date}에 만료됩니다",
     "membershipTitle": "멤버십 등급",

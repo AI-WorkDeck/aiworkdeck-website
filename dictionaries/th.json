@@ -1231,6 +1231,7 @@
       "bqt_recharge_via_bqt": "บัญชี Baoqingtian ชำระด้วยคะแนน จึงใช้โค้ดของขวัญแบบเติมเงินไม่ได้ โค้ดยังไม่ถูกใช้",
       "bqt_member": "บัญชี Baoqingtian เรียกเก็บผ่าน Baoqingtian จึงผูกรหัสสำนักงาน Circle ไม่ได้"
     },
+    "freePortion": "ในจำนวนนี้ {amount} ฟรี สำหรับ AI",
     "rewardPortion": "{amount} จากรายได้หรือของขวัญ",
     "nextExpiry": "{amount} หมดอายุ {date}",
     "membershipTitle": "ระดับสมาชิก",

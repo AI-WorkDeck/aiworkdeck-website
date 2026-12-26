@@ -1261,6 +1261,7 @@
       "bqt_recharge_via_bqt": "Baoqingtian accounts pay with Baoqingtian points, so credit gift codes do not apply. The code was not used.",
       "bqt_member": "Baoqingtian accounts are billed through Baoqingtian and cannot bind a Circle firm code."
     },
+    "freePortion": "{amount} of it is free, for AI",
     "rewardPortion": "{amount} from earnings or gifts",
     "nextExpiry": "{amount} expires {date}",
     "membershipTitle": "Membership Tier",

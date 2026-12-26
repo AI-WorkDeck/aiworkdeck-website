@@ -1276,6 +1276,7 @@
       "bqt_recharge_via_bqt": "Аккаунты Baoqingtian платят баллами Baoqingtian, поэтому подарочные коды на пополнение не применяются. Код не использован.",
       "bqt_member": "Аккаунты Baoqingtian оплачиваются через Baoqingtian и не могут привязать код фирмы Circle."
     },
+    "freePortion": "из них {amount} бесплатно, для AI",
     "rewardPortion": "{amount} из заработка или подарков",
     "nextExpiry": "{amount} истекает {date}",
     "membershipTitle": "Уровень членства",

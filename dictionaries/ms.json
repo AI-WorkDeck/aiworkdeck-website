@@ -1231,6 +1231,7 @@
       "bqt_recharge_via_bqt": "Akaun Baoqingtian membayar dengan mata Baoqingtian, jadi kod hadiah kredit tidak terpakai. Kod tidak digunakan.",
       "bqt_member": "Akaun Baoqingtian dibilkan melalui Baoqingtian dan tidak boleh mengikat kod firma Circle."
     },
+    "freePortion": "{amount} daripadanya percuma, untuk AI",
     "rewardPortion": "{amount} daripada pendapatan atau hadiah",
     "nextExpiry": "{amount} tamat tempoh {date}",
     "membershipTitle": "Aras Keahlian",

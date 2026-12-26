@@ -1294,6 +1294,7 @@
       "bqt_recharge_via_bqt": "حسابات Baoqingtian تدفع بنقاط Baoqingtian، لذا لا تنطبق رموز الهدايا الخاصة بالرصيد. لم يُستخدم الرمز.",
       "bqt_member": "تُحاسَب حسابات Baoqingtian عبر Baoqingtian ولا يمكنها ربط رمز مكتب Circle."
     },
+    "freePortion": "منها {amount} مجانية، لاستخدام AI",
     "rewardPortion": "{amount} من الأرباح أو الهدايا",
     "nextExpiry": "{amount} تنتهي في {date}",
     "membershipTitle": "مستوى العضوية",

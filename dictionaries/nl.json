@@ -1261,6 +1261,7 @@
       "bqt_recharge_via_bqt": "Baoqingtian-accounts betalen met Baoqingtian-punten, dus tegoed-cadeaucodes gelden niet. De code is niet gebruikt.",
       "bqt_member": "Baoqingtian-accounts worden via Baoqingtian gefactureerd en kunnen geen Circle-kantoorcode koppelen."
     },
+    "freePortion": "waarvan {amount} gratis, voor AI",
     "rewardPortion": "{amount} uit inkomsten of cadeaus",
     "nextExpiry": "{amount} verloopt op {date}",
     "membershipTitle": "Lidmaatschapsniveau",

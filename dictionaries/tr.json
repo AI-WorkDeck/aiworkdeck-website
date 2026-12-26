@@ -1231,6 +1231,7 @@
       "bqt_recharge_via_bqt": "Baoqingtian hesapları Baoqingtian puanıyla öder; bu nedenle kredi hediye kodları geçerli değildir. Kod kullanılmadı.",
       "bqt_member": "Baoqingtian hesapları Baoqingtian üzerinden faturalandırılır ve Circle büro kodu bağlayamaz."
     },
+    "freePortion": "bunun {amount} kadarı ücretsiz, AI için",
     "rewardPortion": "{amount} kazançlardan veya hediyelerden",
     "nextExpiry": "{amount} {date} tarihinde sona eriyor",
     "membershipTitle": "Üyelik Seviyesi",

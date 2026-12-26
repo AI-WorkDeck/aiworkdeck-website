@@ -1,5 +1,5 @@
 import { withTransaction, getDb } from './db';
-import { grantCredits } from './credits';
+import { FREE_CREDIT_SOURCE_KIND, grantCredits } from './credits';
 import { getThresholds } from './gateway/config';
 
 /**
@@ -7,6 +7,8 @@ import { getThresholds } from './gateway/config';
  *
  * 没有它，「解锁即可用」不成立——`createUser` 不发任何 Credits，新账户余额恒 0，
  * 用户第一次点转写就撞上余额不足，而他此刻还没有任何理由相信这东西值得充值。
+ *
+ * 只能用于按量计费的服务，不能买功能、插件（FREE_CREDIT_SOURCE_KIND，dev-board#2796）。
  *
  * 三条不许动的约束：
  *
@@ -76,6 +78,7 @@ export function grantSignupBonus(userId: string, nowIso = new Date().toISOString
             pool: 'reward',
             amountCents: signupGrantCents,
             ledgerKind: 'gift',
+            sourceKind: FREE_CREDIT_SOURCE_KIND,
             refOrderId: ref,
             meta: { reason: 'signup_grant' },
             // 必须把 nowIso 透下去。不传的话 grantCredits 会自己再取一次 new Date()，

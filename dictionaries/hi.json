@@ -1246,6 +1246,7 @@
       "bqt_recharge_via_bqt": "Baoqingtian खाते Baoqingtian अंकों से भुगतान करते हैं, इसलिए क्रेडिट गिफ्ट कोड लागू नहीं होते। कोड का उपयोग नहीं हुआ।",
       "bqt_member": "Baoqingtian खातों का बिल Baoqingtian के माध्यम से बनता है, इसलिए वे Circle फर्म कोड नहीं जोड़ सकते।"
     },
+    "freePortion": "इसमें से {amount} मुफ़्त, AI के लिए",
     "rewardPortion": "कमाई या उपहारों से {amount}",
     "nextExpiry": "{amount}, {date} को समाप्त होगा",
     "membershipTitle": "सदस्यता स्तर",

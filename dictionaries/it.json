@@ -1263,6 +1263,7 @@
       "bqt_recharge_via_bqt": "Gli account Baoqingtian pagano con punti Baoqingtian, quindi i codici regalo di credito non si applicano. Il codice non è stato usato.",
       "bqt_member": "Gli account Baoqingtian sono fatturati tramite Baoqingtian e non possono collegare un codice studio Circle."
     },
+    "freePortion": "di cui {amount} gratuiti, per l'AI",
     "rewardPortion": "{amount} da guadagni o regali",
     "nextExpiry": "{amount} scade il {date}",
     "membershipTitle": "Livello di membership",

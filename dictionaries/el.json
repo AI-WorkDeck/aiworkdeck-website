@@ -1261,6 +1261,7 @@
       "bqt_recharge_via_bqt": "Οι λογαριασμοί Baoqingtian πληρώνουν με πόντους Baoqingtian, άρα οι δωροκωδικοί πίστωσης δεν ισχύουν. Ο κωδικός δεν χρησιμοποιήθηκε.",
       "bqt_member": "Οι λογαριασμοί Baoqingtian χρεώνονται μέσω Baoqingtian και δεν μπορούν να συνδέσουν κωδικό γραφείου Circle."
     },
+    "freePortion": "από αυτά {amount} δωρεάν, για AI",
     "rewardPortion": "{amount} από κέρδη ή δώρα",
     "nextExpiry": "{amount} λήγει στις {date}",
     "membershipTitle": "Επίπεδο συνδρομής",

@@ -1271,6 +1271,7 @@
       "bqt_recharge_via_bqt": "Les comptes Baoqingtian paient en points Baoqingtian ; les codes cadeaux de crédit ne s’appliquent pas. Le code n’a pas été utilisé.",
       "bqt_member": "Les comptes Baoqingtian sont facturés via Baoqingtian et ne peuvent pas lier un code de cabinet Circle."
     },
+    "freePortion": "dont {amount} offerts, pour l'AI",
     "rewardPortion": "{amount} provenant de gains ou de cadeaux",
     "nextExpiry": "{amount} expire le {date}",
     "membershipTitle": "Niveau d'adhésion",

@@ -1261,6 +1261,7 @@
       "bqt_recharge_via_bqt": "Baoqingtian-Konten zahlen mit Baoqingtian-Punkten, daher gelten Guthaben-Geschenkcodes nicht. Der Code wurde nicht verbraucht.",
       "bqt_member": "Baoqingtian-Konten werden über Baoqingtian abgerechnet und können keinen Circle-Kanzleicode binden."
     },
+    "freePortion": "davon {amount} gratis, für AI",
     "rewardPortion": "{amount} aus Einnahmen oder Geschenken",
     "nextExpiry": "{amount} läuft am {date} ab",
     "membershipTitle": "Mitgliedsstufe",

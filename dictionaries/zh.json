@@ -1233,6 +1233,7 @@
       "bqt_recharge_via_bqt": "包晴天账户的花费从包晴天积分扣除，充值类兑换码不适用，兑换码未被消耗。",
       "bqt_member": "包晴天账户的计费走包晴天会员，不能绑定联盟律所邀请码。"
     },
+    "freePortion": "其中 {amount} 免费，用于 AI",
     "rewardPortion": "其中 {amount} 为分成/赠送",
     "nextExpiry": "{amount} 于 {date} 到期",
     "membershipTitle": "会员等级",

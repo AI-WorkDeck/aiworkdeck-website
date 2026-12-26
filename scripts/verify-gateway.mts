@@ -1577,7 +1577,7 @@ console.log('\n[33] 注册赠额：reward 批次 + 24 个月到期 + 只发一�
     assert.strictEqual(lots[0].pool, 'reward', '赠额必须落 reward 批次，绝不能是 topup');
     assert.strictEqual(lots[0].expiresAt, rewardExpiryFrom(nowIso), 'reward 批次带 24 个月到期日');
     assert.ok(lots[0].expiresAt !== null, '赠额批次必须有到期日');
-    assert.strictEqual(lots[0].sourceKind, 'gift', '流水类别是 gift');
+    assert.strictEqual(lots[0].sourceKind, 'signup_free', '批次来源是新用户免费额度');
     assert.strictEqual(lots[0].refOrderId, signupGrantRef(newbie), '幂等键落在批次上');
     const gifts = getDb()
         .prepare("SELECT * FROM wallet_ledger WHERE userId = ? AND kind = 'gift'")

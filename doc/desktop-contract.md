@@ -131,6 +131,7 @@ vhost 里必须给 `^~ /api/` 与 `^~ /update/` 加优先级更高的 location �
 | displayName | string | 昵称 |
 | phone | string \| null | 经短信验证的手机号（11 位裸号），未绑定为 null（2026-08-20 新增，供 awdk-login 桥「桥接认领」做手机端账号归一，dev-board#30） |
 | balanceCents | number | **可用 Credits**，整数分（未过期批次之和；Credits 重构后不再是「钱包余额最后一行」） |
+| freeCreditCents | number | balanceCents 里只能用于 AI 等按量服务、不能购买的部分（新用户免费额度）。没有时**不出现** |
 | plan | string | `paid` / `free` / `expired`，口径同上 |
 | avatarUpdatedAt | string \| null | 头像上传时点（ISO 8601），没有头像为 null（2026-09-10 新增，dev-board#564） |
 | displayNameIsDefault | boolean | 展示名仍是系统默认值（2026-09-10 新增，dev-board#564） |
@@ -340,6 +341,10 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 | 400 | not_purchasable | 该条目免费 |
 | 409 | already_owned | 已拥有（Credits 分文不扣，事务整体回滚） |
 | 409 | insufficient_credits | Credits 不足 |
+
+新用户的免费额度只能用于 AI 等按量计费的服务，不能购买（规则上线前已发出的免费额度照旧）。账户里还有这种额度、
+其余部分又不够付时，仍答 409 `insufficient_credits`，另带 `freeCreditForAiOnly: true` 与 `topUpCents`
+（买下这一项还要充值多少，已取整到 1 元 / 1 美元），`message` 写明原因与金额。不扣款、不建单。
 
 刻意不用 402：付费闸门的 402 是 registry bundle 端点的语义，这里复用会让桌面端
 把「余额不够」当成「未购买」。也刻意不用 401/403，理由同 ai-usage 第 1 条。

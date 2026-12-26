@@ -230,6 +230,7 @@ jobs:
           NEXT_PUBLIC_AWD_SITE: ${{ matrix.site }}
         run: |
           REPO="$PWD"; cd "$(mktemp -d)"; "$REPO/node_modules/.bin/tsx" --tsconfig "$REPO/tsconfig.json" "$REPO/scripts/verify-order-terms.mts"
+          cd "$(mktemp -d)"; "$REPO/node_modules/.bin/tsx" --tsconfig "$REPO/tsconfig.json" "$REPO/scripts/verify-free-credit.mts"
           cd "$REPO"; npm run test:plugin-subscriptions
       - name: contract-check / verify-payments / verify-credits / verify-w2 / verify-w3 / verify-w4 / verify-profile / verify-gateway / verify-sms / verify-mail / verify-code-throttle / verify-captcha / verify-packs / verify-web-plugins / verify-mobile-billing / verify-wxvp / verify-wxpay-app verify-wxpay-pubkey verify-wxpay-query verify-mobile-pro / verify-appstore / verify-googleplay / verify-wx-phone / verify-team / verify-collab-directory / verify-shared-memory / verify-vault / verify-migrate-gaps / verify-us-entity / verify-transparency / verify-review-account / verify-fx-rate / verify-pro-subscription / verify-trial-api / verify-pricing-click-tracking
         env:

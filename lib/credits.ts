@@ -163,6 +163,8 @@ export interface BalanceBreakdown {
     topupCents: number;
     /** 分成/赠送而来：有有效期、不可退 */
     rewardCents: number;
+    /** rewardCents 里只能用于按量计费服务的新用户免费额度 */
+    freeCents: number;
     /** 最近一笔将到期的奖励批次，没有则为 null */
     nextExpiry: { at: string; amountCents: number } | null;
 }
@@ -185,6 +187,10 @@ export function getBalanceBreakdown(
     const topupCents = rows.find(r => r.pool === 'topup')?.total ?? 0;
     const rewardCents = rows.find(r => r.pool === 'reward')?.total ?? 0;
 
+    const free = db
+        .prepare('SELECT COALESCE(SUM(remainingCents), 0) AS total FROM credit_lots WHERE userId = ? AND sourceKind = ? AND remainingCents > 0 AND (expiresAt IS NULL OR expiresAt > ?)')
+        .get(userId, FREE_CREDIT_SOURCE_KIND, nowIso) as { total: number };
+
     const next = db
         .prepare(
             `SELECT expiresAt AS at, SUM(remainingCents) AS amountCents
@@ -200,6 +206,7 @@ export function getBalanceBreakdown(
         totalCents: topupCents + rewardCents,
         topupCents,
         rewardCents,
+        freeCents: free.total,
         nextExpiry: next ?? null,
     };
 }
@@ -561,6 +568,11 @@ export const APPSTORE_SOURCE_KIND = 'appstore';
 export const GOOGLEPLAY_SOURCE_KIND = 'googleplay';
 /** 多收更正（scripts/price-correction-search.mts）：不过期；更正的是赠额里多扣的钱，所以不可退现。 */
 export const PRICE_CORRECTION_SOURCE_KIND = 'price_correction';
+/**
+ * 新用户免费额度（lib/signup-grant.ts，dev-board#2796）：按量计费的服务都能用，不能用来买功能、插件。
+ * 规则上线前发出的批次记的是 'gift'，保持原来的用法。
+ */
+export const FREE_CREDIT_SOURCE_KIND = 'signup_free';
 
 /**
  * 某用户可退现的部分（topup 批次，**扣掉 Apple / Google Play 商店内购那些**）。注销退款用。

@@ -1231,6 +1231,7 @@
       "bqt_recharge_via_bqt": "Baoqingtian アカウントはポイントで支払うため、チャージ型ギフトコードは使えません。コードは消費されていません。",
       "bqt_member": "Baoqingtian アカウントは Baoqingtian 経由で課金されるため、Circle 事務所コードを登録できません。"
     },
+    "freePortion": "うち {amount} は無料分（AI 用）",
     "rewardPortion": "獲得分またはギフト分から {amount}",
     "nextExpiry": "{amount} は {date} に失効します",
     "membershipTitle": "会員ランク",

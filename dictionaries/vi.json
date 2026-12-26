@@ -1231,6 +1231,7 @@
       "bqt_recharge_via_bqt": "Tài khoản Baoqingtian thanh toán bằng điểm Baoqingtian nên mã quà tặng nạp tiền không áp dụng. Mã chưa được dùng.",
       "bqt_member": "Tài khoản Baoqingtian được tính phí qua Baoqingtian nên không thể liên kết mã công ty Circle."
     },
+    "freePortion": "trong đó {amount} miễn phí, dùng cho AI",
     "rewardPortion": "{amount} từ thu nhập hoặc quà tặng",
     "nextExpiry": "{amount} hết hạn vào {date}",
     "membershipTitle": "Cấp thành viên",
