@@ -189,8 +189,8 @@
       "demoDisclaimer": "Giao diện minh họa — không phải dữ liệu khách hàng thật"
     },
     "grant": {
-      "withDeadline": "Đăng ký trước {deadline}: Tặng {amount} để dùng thử AI. Tính năng trả tiền riêng.",
-      "noDeadline": "Tặng {amount} để dùng thử AI. Tính năng trả tiền riêng."
+      "withDeadline": "Đăng ký trước {deadline}: Tặng {amount} để dùng thử AI. Dùng hết thì nạp thêm khi cần, không phải đăng ký thuê bao.",
+      "noDeadline": "Tặng {amount} để dùng thử AI. Dùng hết thì nạp thêm khi cần, không phải đăng ký thuê bao."
     },
     "pricing": {
       "title": "Giá đơn giản, minh bạch",
@@ -207,10 +207,10 @@
         "cta": "Bắt đầu miễn phí"
       },
       "teaser": {
-        "line": "{price}/tháng cho hạn mức AI, clipboard, staging và 3GB dung lượng lưu trữ đám mây.",
+        "line": "Phần mềm miễn phí. Dùng AI bao nhiêu, trả bấy nhiêu.",
         "primary": "Khám phá quyền lợi Pro",
         "secondary": "Bắt đầu miễn phí",
-        "introOffer": "Giá trải nghiệm: {intro}/tháng cho {months} tháng đầu (giá gốc {standard}/tháng), không tự động trừ tiền."
+        "introOffer": "Personal Pro · Mỗi lần 30 ngày, {months} lần đầu {intro}, sau đó {standard}."
       },
       "internal": {
         "badge": "Đề xuất",
@@ -505,9 +505,6 @@
     "officialTitle": "Plugin chính thức",
     "officialTag": "Do AI WorkDeck xây dựng và ký số",
     "officialIntro": "Các plugin do chúng tôi xây dựng và duy trì. Phần lớn đi kèm ứng dụng desktop và nằm ở thanh bên trái; tất cả đều tự động cập nhật qua Chợ ứng dụng. Plugin của bên thứ ba cũng có thể đạt độ sâu tương tự.",
-    "featureTitle": "Mở khóa tính năng",
-    "featureTag": "Mua một lần, hợp lệ vĩnh viễn trên tài khoản của bạn",
-    "featureIntro": "Xóa bỏ giới hạn phiên bản miễn phí của các tính năng tích hợp trên desktop. Sau khi mua, dán khóa tài khoản vào cài đặt desktop để kích hoạt.",
     "communityTitle": "Plugin cộng đồng",
     "howToDevelop": "Cách phát triển",
     "emptyTitle": "Chưa có plugin cộng đồng",
@@ -1291,7 +1288,7 @@
     "editProfile": "Chỉnh sửa hồ sơ",
     "nameDefaultBanner": "Thêm tên của bạn. Đây là tên đồng nghiệp thấy trên các vụ việc được chia sẻ",
     "nameDefaultBannerCta": "Thêm tên",
-    "statBalance": "Số dư tín dụng",
+    "statBalance": "Số dư hiện tại",
     "statSkills": "Kỹ năng đã xuất bản",
     "statDownloads": "Tổng lượt cài đặt",
     "groupStart": "Bắt đầu",
@@ -1518,8 +1515,8 @@
       "priorityHint": "Mức sử dụng DeepSeek được trừ trước vào điểm Baoqingtian của bạn; khi hết điểm sẽ tự động dùng số dư tài khoản. Các mô hình và dịch vụ khác dùng số dư tài khoản.",
       "fetchedAt": "Cập nhật {time}"
     },
-    "rechargeProTip": "Mẹo: Personal Pro hiện chỉ {intro}/tháng (giá gốc {monthly}/tháng), có {monthlyCredits} Credits/30 ngày và 3GB đám mây.",
-    "rechargeProTipCta": "Chọn Personal Pro với ¥9.9 ->",
+    "rechargeProTip": "Personal Pro: {aiUse}. Mỗi lần 30 ngày, {months} lần đầu {intro}, sau đó {standard}.",
+    "rechargeProTipCta": "Xem Personal Pro",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
       "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
@@ -1970,7 +1967,7 @@
         "missingPlatform": "Bản phát hành này không có bản dựng cho {platform}.",
         "allReleases": "Tìm các bản dựng trước đó trên trang phát hành",
         "whatsNew": "Có gì mới trong phiên bản này",
-        "openSourceNote": "Những gì bạn tải xuống là Bản Community Edition: ứng dụng máy tính là mã nguồn mở theo giấy phép AGPLv3, và mã nguồn được lưu trữ trên {repo}. Các tính năng cao cấp như trò chuyện AI, OCR và chuyển giọng nói thành văn bản sử dụng dịch vụ của bên thứ ba có tính phí, vì vậy chúng cần Credits trước — trang {pricing} giải thích cách thức tính phí hoạt động.",
+        "openSourceNote": "Bản bạn tải về là Community Edition: ứng dụng máy tính là mã nguồn mở theo AGPLv3 và mã nguồn ở {repo}. Trò chuyện AI, nhận dạng chữ và chuyển giọng nói thành văn bản trả theo mức dùng; khoản tặng khi đăng ký cho bạn dùng thử trước. Giá: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "trang bảng giá",
         "bilingualNote": "Một bộ cài bao gồm tất cả ngôn ngữ giao diện. Sau khi cài đặt, hãy chuyển đổi trong Cài đặt › Ngôn ngữ; giao diện, trình soạn thảo tài liệu và phản hồi AI đều sẽ thay đổi theo. Không có bản tải xuống tiếng Anh riêng biệt.",
@@ -2027,7 +2024,7 @@
     "colBonus": "Thưởng nạp tiền",
     "colBenefits": "Đặc quyền",
     "benefitBadge": "Huy hiệu cấp bậc trên hồ sơ của bạn",
-    "benefitBonus": "Thêm {bonus}‰ thưởng khi nạp tiền",
+    "benefitBonus": "Thêm {bonus}% thưởng khi nạp tiền",
     "benefitEarlyAccess": "Truy cập sớm các tính năng mới",
     "benefitSupportChannel": "Kênh hỗ trợ riêng",
     "benefitNoneYet": "—",
@@ -2182,9 +2179,7 @@
   "pricingPage": {
     "eyebrow": "Bảng giá",
     "title": "Bảng giá",
-    "metaDescription": "Trả phí theo mức dùng, Personal Pro với giá 149 NDT mỗi tháng, hoặc triển khai chuyên dụng. Gói Pro bao gồm Credit định kỳ, clipboard và staging không giới hạn, cùng 3GB lưu trữ đám mây vĩnh viễn.",
-    "heroTitle": "Bản Cộng đồng miễn phí. Pro cá nhân {price}/tháng.",
-    "heroSubtitle": "Ứng dụng máy tính là mã nguồn mở và miễn phí, tệp của bạn nằm trên máy bạn. Pro bổ sung Credits theo chu kỳ, 3GB dung lượng đám mây và clipboard không giới hạn. Một lần mua áp dụng trong 30 ngày, không tự động gia hạn.",
+    "heroTitle": "Phần mềm miễn phí. Dùng AI bao nhiêu, trả bấy nhiêu.",
     "why": {
       "title": "Nếu dự án là mã nguồn mở, tại sao lại thu phí?",
       "steps": [
@@ -2252,8 +2247,8 @@
       },
       "topup": {
         "q": "Điều gì xảy ra khi credit đăng ký hết?",
-        "aWxpay": "Khoản tặng dùng để thử AI. Tính năng trả tiền riêng. Nạp số tiền tùy ý trên trang tài khoản của bạn qua WeChat Pay. Không có mức tối thiểu và không gì tự động gia hạn. Credit sau đó được trừ theo từng lần gọi với giá nhà cung cấp × 1.2 — bạn chi tiêu đúng mức sử dụng, phần còn lại được giữ nguyên. Nạp tiền trên trang web của chính chúng tôi có chi phí kênh thấp nhất, và đó là cách chúng tôi khuyến nghị.",
-        "aStripe": "Khoản tặng dùng để thử AI. Tính năng trả tiền riêng. Nạp số tiền tùy ý trên trang tài khoản của bạn qua Stripe. Không có mức tối thiểu và không gì tự động gia hạn. Credit sau đó được trừ theo từng lần gọi với giá nhà cung cấp × 1.2 — bạn chi tiêu đúng mức sử dụng, phần còn lại được giữ nguyên. Nạp tiền trên trang web của chính chúng tôi có chi phí kênh thấp nhất, và đó là cách chúng tôi khuyến nghị."
+        "aWxpay": "Khoản tặng dùng để thử AI, không dùng để mua plugin. Nạp số tiền tùy ý trên trang tài khoản của bạn qua WeChat Pay. Không có mức tối thiểu và không gì tự động gia hạn. Credit sau đó được trừ theo từng lần gọi với giá nhà cung cấp × 1.2 — bạn chi tiêu đúng mức sử dụng, phần còn lại được giữ nguyên. Nạp tiền trên trang web của chính chúng tôi có chi phí kênh thấp nhất, và đó là cách chúng tôi khuyến nghị.",
+        "aStripe": "Khoản tặng dùng để thử AI, không dùng để mua plugin. Nạp số tiền tùy ý trên trang tài khoản của bạn qua Stripe. Không có mức tối thiểu và không gì tự động gia hạn. Credit sau đó được trừ theo từng lần gọi với giá nhà cung cấp × 1.2 — bạn chi tiêu đúng mức sử dụng, phần còn lại được giữ nguyên. Nạp tiền trên trang web của chính chúng tôi có chi phí kênh thấp nhất, và đó là cách chúng tôi khuyến nghị."
       },
       "negotiate": {
         "q": "Giá cả có thể thương lượng không?",
@@ -2270,7 +2265,7 @@
       },
       "vendors": {
         "q": "Các dịch vụ thượng nguồn tốn bao nhiêu?",
-        "a": "Giá đơn vị là giá mà từng nhà cung cấp đang niêm yết trên trang giá chính thức của họ; chúng tôi không công bố bảng giá riêng, và tín dụng của bạn sẽ bị trừ theo mức phí của nhà cung cấp × 1.2. Đây là các dịch vụ bên ngoài mà ứng dụng gọi đến, kèm trang giá chính thức của chúng."
+        "a": "Chúng tôi tính giá của nhà cung cấp nhân 1,2. Giá hiện tại:"
       }
     },
     "heroAside": "Số dư nạp thêm được giữ lại. Hạn mức của gói đăng ký được đặt lại theo từng kỳ. Cả hai được theo dõi riêng biệt.",
@@ -2280,16 +2275,16 @@
     "faqPricesBriefBody": "Nếu bạn cần phân phối mã nguồn đóng, plugin độc quyền, vận hành SaaS hoặc nhãn chứng nhận chính thức, hãy trao đổi với chúng tôi về cấp phép thương mại và các chương trình Certified. Bảng số lượng nhân sự và chi tiết OEM được chuyển sang trao đổi qua email và không còn hiển thị trên trang này.",
     "faqPricesBriefCta": "Email về cấp phép thương mại",
     "creditsCrossLink": {
-      "before": "Về cách trừ Credits và giá của từng dịch vụ AI, xem",
+      "before": "Cách tính giá:",
       "label": "Câu hỏi thường gặp · Cách chúng tôi tính phí"
     },
     "openSource": {
-      "title": "Trả theo mức dùng",
-      "price": "Bắt đầu miễn phí",
-      "desc": "Nạp khi cần và mở khóa từng tính năng riêng lẻ.",
-      "perk1": "Dự án cục bộ, chỉnh sửa tài liệu và tổ chức tệp",
-      "perk2": "Nạp {topup} = 100 Credits, tính phí theo mức sử dụng dịch vụ",
-      "perk3": "Mở khóa clipboard và staging riêng biệt",
+      "title": "Nạp tiền",
+      "price": "từ {amount}",
+      "desc": "Không hết hạn. Dùng bao nhiêu trả bấy nhiêu.",
+      "perk1": "{amount} rà soát được khoảng {count} hợp đồng chừng 10 trang",
+      "perk2": "{amount} tra cứu được khoảng {count} lần luật hoặc vụ án",
+      "perk3": "Bảng tạm và khu tạm tệp không giới hạn, miễn phí",
       "perk4": "200MB dung lượng chuyển tiếp tạm thời, được xóa sau khi nhận",
       "agplTitle": "Ranh giới AGPL (chưa liệt kê đầy đủ)",
       "agplCanLabel": "Bạn được phép: ",
@@ -2298,21 +2293,20 @@
       "agplNeed": "cung cấp WorkDeck hoặc sản phẩm phái sinh dưới dạng sản phẩm mã nguồn đóng/SaaS; cung cấp dịch vụ mạng mà không đáp ứng nghĩa vụ công bố tương tác mạng của AGPL; phát hành plugin/tùy chỉnh độc quyền cùng tiến trình cho giao thương mã nguồn đóng; cần nhãn hiệu, nhãn chứng nhận hoặc xác nhận Certified chính thức.",
       "agplFootnote": "Danh sách chưa đầy đủ; chi tiết trong thư mục legal/ của repo (bao gồm COMMERCIAL-LICENSE). Câu hỏi: hi@aiworkdeck.com.",
       "agplLegalLink": "Xem COMMERCIAL-LICENSE",
-      "ctaSecondary": "Nạp và mở khóa"
+      "ctaSecondary": "Nạp tiền"
     },
     "pro": {
       "badge": "Đề xuất",
       "title": "Personal Pro",
-      "price": "{monthly} / tháng",
+      "price": "{monthly} / 30 ngày",
       "trial": "Một lần mua áp dụng trong 30 ngày. Không tự động gia hạn.",
-      "perk1": "{monthlyCredits} Credits mỗi 30 ngày, tối đa {weeklyCredits} mỗi 7 ngày",
-      "perk2": "Lịch sử clipboard và file staging không giới hạn",
+      "perk1": "{monthly} sử dụng AI, tối đa {weekly} mỗi tuần",
       "perk3": "3GB dung lượng đám mây bền vững với danh mục dự án dùng chung",
       "perk4": "Xem mức sử dụng, hạn mức còn lại và thời gian đặt lại",
       "excludes": "Không bao gồm: gói cho công ty nhiều người dùng, triển khai tại chỗ, giấy phép thương mại mã nguồn đóng, triển khai Certified; Skills trên marketplace trả phí được tính theo từng mục đăng.",
-      "ctaPrimary": "Dùng thử trước khi đăng ký",
+      "ctaPrimary": "Bắt đầu miễn phí",
       "ctaSecondary": "Nhận Personal Pro",
-      "footnote": "Hạn mức hết hiệu lực vào cuối mỗi kỳ và không quy đổi thành tiền. Việc sử dụng vượt hạn mức sẽ dừng lại trừ khi bạn bật chi tiêu từ ví. Các tính năng cục bộ không giới hạn không xóa bỏ giới hạn dung lượng đám mây.",
+      "footnote": "AI chưa dùng hết không chuyển sang kỳ sau. Khi hết, AI sẽ dừng, trừ khi bạn chọn dùng số dư.",
       "checkout": {
         "choosePlan": "Chọn gói Pro",
         "pay": "Thanh toán",
@@ -2341,12 +2335,12 @@
         "successPending": "Đang xác nhận thanh toán…",
         "successUnknown": "Chưa có kết quả thanh toán. Nếu bạn đã bị trừ tiền, vui lòng kiểm tra trang tài khoản của bạn trong ít phút nữa.",
         "bqtRenewHint": "Quyền lợi Pro đi kèm hội viên Baoqingtian. Hãy gia hạn trong ứng dụng Baoqingtian.",
-        "introSummary": "Giá trải nghiệm {intro}/tháng trong {months} tháng đầu (giá gốc {standard}/tháng), không tự gia hạn.",
-        "valueSummary": "Gồm {monthlyCredits} Credits / 30 ngày (tối đa {weeklyCredits} / 7 ngày) + 3GB đám mây + clipboard không giới hạn"
+        "introSummary": "Mỗi lần 30 ngày, {months} lần đầu {intro}, sau đó {standard}.",
+        "valueSummary": "{monthly} sử dụng AI, tối đa {weekly} mỗi tuần · 3GB dung lượng đám mây bền vững với danh mục dự án dùng chung"
       },
-      "introBadge": "Ưu đãi 3 tháng",
-      "introNote": "{intro}/tháng trong {months} tháng đầu, từ tháng thứ 4 trở về {standard}/tháng (không tự gia hạn)",
-      "ctaIntro": "Mở Pro chỉ {price}"
+      "introNote": "Mỗi lần 30 ngày, {months} lần đầu {intro}, sau đó {standard}.",
+      "ctaIntro": "Mở Pro chỉ {price}",
+      "iphone": "Trừ trên iPhone: App Store tự động gia hạn và bạn có thể hủy bất cứ lúc nào."
     },
     "team": {
       "title": "Triển khai riêng biệt",
@@ -2381,10 +2375,6 @@
     },
     "saasFaq": {
       "title": "Câu hỏi thường gặp",
-      "trial": {
-        "q": "Quy tắc dùng thử là gì?",
-        "a": "Dùng thử cho người dùng mới là 14 ngày hoặc 80 lượt AI, tùy điều kiện nào đến trước. Tiến trình được hiển thị ngay trong ứng dụng; sau thời gian dùng thử, bạn có thể nâng cấp lên Personal Pro hoặc tiếp tục dùng các tính năng cục bộ không cần cloud AI (theo sản phẩm). Một “lượt gọi” = một lượt AI do người dùng khởi tạo và trả về kết quả trợ lý hiển thị được (toàn bộ luồng trả về tính là 1); các trường hợp lỗi không có kết quả và các thao tác thuần cục bộ không bị tính. Chi tiết theo thỏa thuận mua hàng/dùng thử và thông báo trong ứng dụng."
-      },
       "seats": {
         "q": "Số chỗ sử dụng được tính như thế nào?",
         "a": "Personal Pro là một tài khoản trả phí. Gói cho hãng luật và doanh nghiệp tính theo số chỗ trả phí đã kích hoạt: 5 chỗ nghĩa là 5 người có thể đăng nhập."
@@ -2403,7 +2393,7 @@
       },
       "allowance": {
         "q": "Hạn mức và số dư ví khác nhau như thế nào?",
-        "a": "1 CNY mua 1 Credit theo giá dịch vụ hiện tại. Gói Pro bao gồm {monthlyCredits} Credit mỗi 30 ngày, giới hạn tối đa {weeklyCredits} Credit mỗi 7 ngày tính từ đầu kỳ; tuần cuối cùng kết thúc cùng kỳ. Hạn mức không được cộng dồn sang kỳ sau, không thể dùng để mua các mở khóa vĩnh viễn và không thể rút ra. Chi tiêu từ ví vượt quá hạn mức yêu cầu kích chọn tham gia."
+        "a": "Tiền đã nạp không hết hạn và bạn dùng bao nhiêu trả bấy nhiêu. Pro gồm {monthly} sử dụng AI mỗi 30 ngày, tối đa {weekly} mỗi tuần; phần chưa dùng không chuyển sang kỳ sau."
       },
       "storage": {
         "q": "Kho lưu trữ chuyển tiếp và lưu trữ đám mây khác nhau như thế nào?",
@@ -2420,8 +2410,20 @@
       "body": "Ước tính máy chủ, nhân sự và ngân sách năm đầu theo quy mô nhóm, chế độ mô hình và các dịch vụ tùy chọn.",
       "cta": "Mở công cụ lập kế hoạch triển khai"
     },
-    "heroSubtitleIntro": "Không gian làm việc máy tính mã nguồn mở miễn phí. Personal Pro chỉ {intro}/tháng trong {months} tháng đầu (giá gốc {standard}/tháng), gồm Credits, 3GB lưu trữ đám mây và khay nhớ tạm không giới hạn cho 30 ngày.",
-    "metaDescriptionIntl": "AI WorkDeck miễn phí và mã nguồn mở. Trả tiền AI theo mức dùng từ ví USD, hoặc tự lưu trữ và dùng mô hình của riêng bạn. Triển khai riêng cho hãng luật được báo giá riêng."
+    "heroSubtitleIntro": "Tiền đã nạp không hết hạn. Personal Pro mỗi lần 30 ngày: {months} lần đầu {intro}, sau đó {standard}.",
+    "use": {
+      "title": "Mỗi mục giá bao nhiêu",
+      "law": "Tra cứu luật hoặc vụ án",
+      "ocr": "Trang quét",
+      "asr": "Chuyển giọng nói thành văn bản",
+      "company": "Thông tin doanh nghiệp",
+      "perCall": "{price} mỗi lần",
+      "perPage": "{price} mỗi trang",
+      "perHour": "{price} mỗi giờ",
+      "fromPrice": "từ {price}",
+      "ai": "Trò chuyện AI tính theo mức dùng thực tế, và ứng dụng hiển thị chi phí sau mỗi câu trả lời.",
+      "rounded": "Số tiền được làm tròn đến xu."
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2558,7 +2560,7 @@
         "videoLoading": "Đang tải video…",
         "videoError": "Hiện chưa phát được video — mạng có thể chậm hoặc liên kết đã hết hạn.",
         "videoRetry": "Thử lại",
-        "introOffer": "Ưu đãi mới: Personal Pro chỉ {intro}/tháng trong {months} tháng đầu (giá gốc {standard}/tháng, không tự gia hạn) ->"
+        "introOffer": "Personal Pro · Mỗi lần 30 ngày, {months} lần đầu {intro}, sau đó {standard}. →"
       },
       "facts": {
         "license": "giấy phép mã nguồn mở",

@@ -189,8 +189,8 @@
       "demoDisclaimer": "界面为功能示意，非真实客户数据"
     },
     "grant": {
-      "withDeadline": "{deadline}前注册，送你 {amount}，用来试 AI。买功能请另外充值。",
-      "noDeadline": "送你 {amount}，用来试 AI。买功能请另外充值。"
+      "withDeadline": "{deadline}前注册，送你 {amount}，用来试 AI。用完再充值，不用订阅。",
+      "noDeadline": "送你 {amount}，用来试 AI。用完再充值，不用订阅。"
     },
     "pricing": {
       "title": "简单透明的定价",
@@ -207,10 +207,10 @@
         "cta": "免费开始使用"
       },
       "teaser": {
-        "line": "{price}/月，把 AI 额度、剪贴板、暂存区与 3GB 云空间一起带走。",
+        "line": "软件免费。AI 用多少，付多少。",
         "primary": "查看 Pro 订阅权益",
         "secondary": "免费开始使用",
-        "introOffer": "限时体验价：前 {months} 个月 {intro}/月（原价 {standard}/月），第 4 个月起恢复正价，不自动扣款。"
+        "introOffer": "个人 Pro · 每次 30 天，前 {months} 次 {intro}，之后 {standard}。"
       },
       "internal": {
         "badge": "推荐",
@@ -507,9 +507,6 @@
     "officialTitle": "官方插件",
     "officialTag": "由 AI WorkDeck 开发并签名",
     "officialIntro": "我们自己开发和维护的插件。大多数随桌面端一起发布、常驻左栏，全部经插件市场自动更新。第三方插件能达到的深度与它们相同。",
-    "featureTitle": "功能解锁",
-    "featureTag": "一次购买，账户内永久有效",
-    "featureIntro": "解除桌面端内置小功能的免费额度限制。购买后在桌面端设置里粘贴账户 Key 即可生效。",
     "communityTitle": "社区插件",
     "howToDevelop": "如何开发",
     "emptyTitle": "还没有社区插件",
@@ -1293,7 +1290,7 @@
     "editProfile": "编辑资料",
     "nameDefaultBanner": "填写你的姓名，同事在案卷里看到的就是它",
     "nameDefaultBannerCta": "填写姓名",
-    "statBalance": "Credits 余额",
+    "statBalance": "当前余额",
     "statSkills": "已发布 Skill",
     "statDownloads": "总安装",
     "groupStart": "开始使用",
@@ -1520,8 +1517,8 @@
       "priorityHint": "DeepSeek 模型的用量优先扣包晴天积分，积分不够时自动改用账户余额；其他模型和服务使用账户余额。",
       "fetchedAt": "更新于 {time}"
     },
-    "rechargeProTip": "小贴士：当前个人 Pro 首月仅 {intro}（原价 {monthly}/月），即享每 30 天 {monthlyCredits} Credits、3GB 云空间及不限量剪贴板，比单充更划算。",
-    "rechargeProTipCta": "改为 ¥9.9 开通个人 Pro →",
+    "rechargeProTip": "个人 Pro：{aiUse}。每次 30 天，前 {months} 次 {intro}，之后 {standard}。",
+    "rechargeProTipCta": "看看个人 Pro",
     "termsConsent": {
       "title": "转到美国公司，由你决定",
       "operator": "国际站的新服务由美国公司 {company}（{address}；{email}）提供。",
@@ -1972,7 +1969,7 @@
         "missingPlatform": "这一版没有出「{platform}」的安装包。",
         "allReleases": "到发布页找历史版本",
         "whatsNew": "这一版更新了什么",
-        "openSourceNote": "下载的是社区版：桌面端以 AGPLv3 开源，源码见 {repo}；AI 对话、OCR、语音转写等高级功能会调用第三方付费服务，需先充值，计费方式见{pricing}。",
+        "openSourceNote": "下载的是社区版：桌面端以 AGPLv3 开源，源码见 {repo}。AI 对话、识别和转写按用量付费，注册送的额度可以先试，价格见{pricing}。",
         "openSourceRepo": "GitHub 仓库",
         "openSourcePricing": "定价页",
         "bilingualNote": "一个安装包包含全部界面语言。装好后在“设置 › 语言”里切换，界面、文档编辑器与 AI 回复都会跟着变，不需要另外下载英文版。",
@@ -2029,7 +2026,7 @@
     "colBonus": "充值赠送",
     "colBenefits": "专属权益",
     "benefitBadge": "等级徽章展示",
-    "benefitBonus": "充值额外赠送 {bonus}‰",
+    "benefitBonus": "充值额外赠送 {bonus}%",
     "benefitEarlyAccess": "新功能优先体验",
     "benefitSupportChannel": "专属支持通道",
     "benefitNoneYet": "—",
@@ -2184,9 +2181,7 @@
   "pricingPage": {
     "eyebrow": "定价",
     "title": "定价",
-    "metaDescription": "按需充值、个人 Pro 149 元/月、独立部署。Pro 含周期 Credits、不限量剪贴板与暂存区、3GB 持久云空间。",
-    "heroTitle": "社区版免费，个人 Pro {price} / 月。",
-    "heroSubtitle": "桌面软件开源免费、文件在本机。Pro 加周期 Credits、3GB 云空间和不限量剪贴板，一次买 30 天，不自动扣款。",
+    "heroTitle": "软件免费。AI 用多少，付多少。",
     "why": {
       "title": "既然是开源项目，为什么还要收费？",
       "steps": [
@@ -2254,8 +2249,8 @@
       },
       "topup": {
         "q": "赠送的额度用完了怎么办？",
-        "aWxpay": "送的额度用来试 AI，买功能请另外充值。在账户页用微信支付充值即可，金额自定，没有最低门槛，也不会自动续费。充值进来的 Credits 按「上游扣款 × 1.2」逐次扣减，用多少扣多少，不用就一直留着。官网充值的渠道成本最低，也是我们最推荐的方式。",
-        "aStripe": "送的额度用来试 AI，买功能请另外充值。在账户页用 Stripe 充值即可，金额自定，没有最低门槛，也不会自动续费。充值进来的 Credits 按「上游扣款 × 1.2」逐次扣减，用多少扣多少，不用就一直留着。官网充值的渠道成本最低，也是我们最推荐的方式。"
+        "aWxpay": "送的额度用来试 AI，不能买插件。在账户页用微信支付充值即可，金额自定，没有最低门槛，也不会自动续费。充值进来的 Credits 按「上游扣款 × 1.2」逐次扣减，用多少扣多少，不用就一直留着。官网充值的渠道成本最低，也是我们最推荐的方式。",
+        "aStripe": "送的额度用来试 AI，不能买插件。在账户页用 Stripe 充值即可，金额自定，没有最低门槛，也不会自动续费。充值进来的 Credits 按「上游扣款 × 1.2」逐次扣减，用多少扣多少，不用就一直留着。官网充值的渠道成本最低，也是我们最推荐的方式。"
       },
       "negotiate": {
         "q": "价格可以谈吗？",
@@ -2272,7 +2267,7 @@
       },
       "vendors": {
         "q": "外部服务的单价是多少？",
-        "a": "以各服务商官方价格页上的实时价格为准，我们不另行标价，实际扣款为上游扣款 × 1.2。软件会调用的外部服务及其官方价格页如下。"
+        "a": "服务商怎么收，我们就按它的 1.2 倍扣。现在的价格："
       }
     },
     "heroAside": "充值余额长期保留；订阅额度按周期重置，两笔账分开看。",
@@ -2282,16 +2277,16 @@
     "faqPricesBriefBody": "若你需要闭源交付、专有插件、SaaS 运营或官方认证标识，请洽谈商业授权与 Certified 计划。人数档表与 OEM 明细走邮件询价，不再占用本页主视觉。",
     "faqPricesBriefCta": "邮件咨询商业授权",
     "creditsCrossLink": {
-      "before": "Credits 如何扣费、各项 AI 服务的价格，见",
+      "before": "价格怎么算，见",
       "label": "常见问题 · 怎么收费"
     },
     "openSource": {
-      "title": "按需使用",
-      "price": "免费起步",
-      "desc": "随用随充，需要哪项再解锁。",
-      "perk1": "本地项目、文档编辑与资料整理",
-      "perk2": "充值 {topup} = 100 Credits，按服务用量扣除",
-      "perk3": "剪贴板与暂存区可单独解锁",
+      "title": "充值",
+      "price": "{amount} 起",
+      "desc": "不过期，用多少扣多少。",
+      "perk1": "{amount} 大约能审 {count} 份 10 页左右的合同",
+      "perk2": "{amount} 大约能查 {count} 次法规或案例",
+      "perk3": "剪贴板和文件暂存区不限量，免费",
       "perk4": "200MB 云中转空间，取件确认后释放",
       "agplTitle": "AGPL 边界（不完全列举）",
       "agplCanLabel": "可以：",
@@ -2300,21 +2295,20 @@
       "agplNeed": "将 WorkDeck 或其衍生作为闭源产品/SaaS 对外提供；在不遵守 AGPL 网络交互披露义务的前提下提供网络服务；开发需保持专有的同进程插件/二次开发并用于商业闭源交付；需要商标、认证标识或官方「Certified」背书。",
       "agplFootnote": "以上为不完全列举；细节以仓库 legal/（含 COMMERCIAL-LICENSE）为准；有疑义请邮件 hi@aiworkdeck.com。",
       "agplLegalLink": "查看 COMMERCIAL-LICENSE",
-      "ctaSecondary": "充值与解锁"
+      "ctaSecondary": "充值"
     },
     "pro": {
       "badge": "推荐 · 高频工作",
       "title": "个人 Pro",
-      "price": "{monthly} / 月",
+      "price": "{monthly} / 30 天",
       "trial": "一次购买，享用 30 天；不自动扣款。",
-      "perk1": "{monthlyCredits} Credits / 30 天，每 7 天最多 {weeklyCredits} Credits",
-      "perk2": "无线剪贴板与文件暂存区不限量",
+      "perk1": "{monthly} 的 AI 用量，每周最多 {weekly}",
       "perk3": "3GB 持久云存储，项目目录跨端统一",
       "perk4": "周期用量、剩余额度与重置时间清楚可查",
       "excludes": "不含：律所多人席位、私有化、商业闭源授权、Certified 部署；市场付费技能 按 listing 另计。",
-      "ctaPrimary": "先试用，再订阅",
+      "ctaPrimary": "免费开始使用",
       "ctaSecondary": "开通个人 Pro",
-      "footnote": "订阅额度不结转、不提现；超额默认暂停，可自行开启使用充值余额。不限量指本地功能，云空间按配额。",
+      "footnote": "没用完的 AI 用量不留到下次。用完后默认停用，也可以改用充值余额。",
       "checkout": {
         "choosePlan": "选择 Pro 方案",
         "pay": "付款",
@@ -2343,12 +2337,12 @@
         "successPending": "正在确认支付结果…",
         "successUnknown": "暂未查到支付结果，如已扣款请稍后在账户页查看。",
         "bqtRenewHint": "个人 Pro 权益随包晴天会员提供，请在包晴天 App 内续费会员。",
-        "introSummary": "体验价限前 {months} 个月每月 {intro}（原价 {standard}/月），第 4 个月起恢复正价，不自动扣款。",
-        "valueSummary": "含 {monthlyCredits} Credits / 30 天（每周可用 {weeklyCredits}）+ 3GB 云备份 + 不限量剪贴板与暂存区"
+        "introSummary": "每次 30 天，前 {months} 次 {intro}，之后 {standard}。",
+        "valueSummary": "{monthly} 的 AI 用量，每周最多 {weekly} · 3GB 持久云存储，项目目录跨端统一"
       },
-      "introBadge": "首 3 月 ¥9.9 / 月",
-      "introNote": "前 {months} 个月仅 {intro}/月（第 4 个月起恢复 {standard}/月，一次性购买不自动扣款）",
-      "ctaIntro": "立即 {price} 开通 Pro"
+      "introNote": "每次 30 天，前 {months} 次 {intro}，之后 {standard}。",
+      "ctaIntro": "立即 {price} 开通 Pro",
+      "iphone": "在 iPhone 上订阅的例外：由 App Store 自动续费，可随时取消。"
     },
     "team": {
       "title": "独立部署",
@@ -2383,10 +2377,6 @@
     },
     "saasFaq": {
       "title": "常见问题",
-      "trial": {
-        "q": "试用规则是什么？",
-        "a": "新用户试用为 14 天或 80 次 AI 调用，以先到者为准。进度在应用内可见；用尽或到期后可升级个人 Pro，或继续使用不依赖云 AI 的本地能力（以产品实际为准）。「1 次」= 一次用户发起的 AI 回合且返回了可展示的助手结果（流式整段算 1 次）；失败未出结果、纯本地操作不计。细则以购买/试用协议与应用内说明为准。"
-      },
       "seats": {
         "q": "「席位」怎么算？",
         "a": "个人 Pro 是 1 个付费账号。律所和企业方案按开通的付费席位计算：开 5 个席位，就是 5 个人可以登录。"
@@ -2405,7 +2395,7 @@
       },
       "allowance": {
         "q": "订阅额度与充值余额有什么区别？",
-        "a": "充值 1 元对应 1 Credit，按现行服务价扣除。Pro 每 30 天含 {monthlyCredits} Credits，每 7 天上限 {weeklyCredits} Credits，均从订阅周期开通时计时，最后一周在周期结束时截止。订阅额度到期不结转、不能购买永久解锁或提现。超额默认暂停，开启后才会扣充值余额。"
+        "a": "充值的钱不过期，用多少扣多少。Pro 每 30 天含 {monthly} 的 AI 用量，每周最多 {weekly}，没用完的不留到下次。"
       },
       "storage": {
         "q": "200MB 中转与 3GB 云空间如何计算？",
@@ -2422,8 +2412,20 @@
       "body": "按人数、模型部署方式和配套服务，在线测算服务器、人员与首年投入。",
       "cta": "打开部署计算器"
     },
-    "heroSubtitleIntro": "桌面软件开源免费、文件在本机。个人 Pro 前 {months} 个月享 {intro}/月体验价（原价 {standard}/月），含周期 Credits、3GB 云空间与不限量剪贴板，一次买 30 天，不自动扣款。",
-    "metaDescriptionIntl": "AI WorkDeck 免费开源。AI 从美元钱包按量付费，也可自行部署、使用自己的模型。律所专属部署单独报价。"
+    "heroSubtitleIntro": "充值的钱不过期。个人 Pro 每次 30 天：前 {months} 次 {intro}，之后 {standard}。",
+    "use": {
+      "title": "每项多少钱",
+      "law": "法规、案例检索",
+      "ocr": "扫描件识别",
+      "asr": "录音转文字",
+      "company": "企业信息",
+      "perCall": "{price} / 次",
+      "perPage": "{price} / 页",
+      "perHour": "{price} / 小时",
+      "fromPrice": "{price} 起",
+      "ai": "AI 对话按实际用量收费，每次用完都会显示花了多少。",
+      "rounded": "金额四舍五入到分。"
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2560,7 +2562,7 @@
         "videoLoading": "正在加载视频…",
         "videoError": "视频暂时无法播放，可能是网络较慢或链接已过期。",
         "videoRetry": "重试",
-        "introOffer": "新用户专享：个人 Pro 首 {months} 个月 {intro}/月（原价 {standard}/月，不自动扣款） →"
+        "introOffer": "个人 Pro · 每次 30 天，前 {months} 次 {intro}，之后 {standard}。 →"
       },
       "facts": {
         "license": "开源协议",

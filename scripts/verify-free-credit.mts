@@ -59,8 +59,8 @@ const call = async (id: string, body: object) => {
   const id = await account(), before = rows(id);
   const zh = await call(id, { skuId: FEATURES[0], lang: 'zh' }), en = await call(id, { skuId: FEATURES[0], lang: 'en' });
   assert.deepEqual([zh.status, zh.error, zh.freeCreditForAiOnly, zh.topUpCents], [409, 'insufficient_credits', true, 2000], 'the code the released apps know');
-  assert.equal(zh.message, `送你的额度只能试 AI。买这个功能，请充值 ${sign}20.00。`);
-  assert.equal(en.message, `Your free credit is only for trying the AI. To buy this feature, top up ${sign}20.00.`);
+  assert.equal(zh.message, `送你的额度只能试 AI。买这一项，请充值 ${sign}20.00。`);
+  assert.equal(en.message, `Your free credit is only for trying the AI. To buy this item, top up ${sign}20.00.`);
   assert.doesNotMatch(zh.message, /登录|未授权|请先/, 'the app takes these words for "signed out"');
   assert.deepEqual(rows(id), before); assert.deepEqual(parts(id), { free: 2000, rest: 0 });
 }

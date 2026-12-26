@@ -8,9 +8,18 @@
  * 商业授权询价档表（内部使用 / OEM / 人数年费）仍在 `lib/pricing.ts`，
  * 不在本页首屏渲染。
  */
-import { siteConfig } from './site-config';
+import { formatSiteAmount, siteConfig, type SiteId } from './site-config';
 
 export const PRO_INTRO_MONTHS = 3 as const;
+
+/** 「¥10 大约能……」里的 10 元 / 10 美元，也是最小的充值按钮。 */
+export const TOP_UP_EXAMPLE_CENTS = 1000;
+
+/**
+ * 审一份 10 页左右的合同，用户付多少（分）。实测，取两次里贵的一次：2026-12-26，Qwen3.8-Max，按价目 × 1.2，14 条批注。
+ * 程序或价目有大改动就重测。国际站没有实测，不写。
+ */
+export const CONTRACT_REVIEW_CENTS: Record<SiteId, number | null> = { cn: 443, intl: null };
 
 export const SAAS_PRICING = {
     /** 个人 Pro 首 3 个月特惠展示价 */
@@ -74,3 +83,8 @@ export const SUBSCRIPTION_LIMITS_USD = { monthlyCents: 10000, weeklyCents: 2700,
 /** This deployment's allowance: CNY fen on the mainland site, USD cents on the international site. */
 export const SUBSCRIPTION_LIMITS: { monthlyCents: number; weeklyCents: number; cloudStorageBytes: number; relayBytes: number } =
     IS_USD_SITE ? SUBSCRIPTION_LIMITS_USD : SUBSCRIPTION_LIMITS_CNY;
+
+/** 把「{monthly} 的 AI 用量，每周最多 {weekly}」填成金额。 */
+export const aiUseLine = (text: string): string => text
+    .replace('{monthly}', formatSiteAmount(SUBSCRIPTION_LIMITS.monthlyCents).replace(/\.00$/, ''))
+    .replace('{weekly}', formatSiteAmount(SUBSCRIPTION_LIMITS.weeklyCents).replace(/\.00$/, ''));

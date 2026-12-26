@@ -195,8 +195,8 @@
       "demoDisclaimer": "Illustratieve UI—geen echte klantgegevens"
     },
     "grant": {
-      "withDeadline": "Bij registratie vóór {deadline}: {amount} gratis om de AI te proberen. Functies betaalt u apart.",
-      "noDeadline": "{amount} gratis om de AI te proberen. Functies betaalt u apart."
+      "withDeadline": "Bij registratie vóór {deadline}: {amount} gratis om de AI te proberen. Daarna laadt u bij wanneer nodig, zonder abonnement.",
+      "noDeadline": "{amount} gratis om de AI te proberen. Daarna laadt u bij wanneer nodig, zonder abonnement."
     },
     "pricing": {
       "title": "Eenvoudige, transparante prijzen",
@@ -213,10 +213,10 @@
         "cta": "Gratis aan de slag"
       },
       "teaser": {
-        "line": "{price}/maand voor AI-toelage, klembord, staging en 3GB cloudopslag.",
+        "line": "De software is gratis. U betaalt de AI die u gebruikt.",
         "primary": "Ontdek de voordelen van Pro",
         "secondary": "Gratis aan de slag",
-        "introOffer": "Introductietarief: {intro}/mnd voor de eerste {months} maanden (normaal {standard}/mnd), zonder automatische incasso."
+        "introOffer": "Persoonlijk Pro · Telkens 30 dagen, de eerste {months} keer {intro}, daarna {standard}."
       },
       "internal": {
         "badge": "Aanbevolen",
@@ -526,9 +526,6 @@
     "officialTitle": "Officiële plugins",
     "officialTag": "Ontwikkeld en ondertekend door AI WorkDeck",
     "officialIntro": "Plugins die we zelf bouwen en onderhouden. De meeste worden meegeleverd met de desktop-app en staan in de linkerzijbalk; alle plugins worden automatisch bijgewerkt via de Marktplaats. Plugins van derden kunnen even diepgaand zijn.",
-    "featureTitle": "Feature-unlocks",
-    "featureTag": "Eén keer kopen, permanent geldig op je account",
-    "featureIntro": "Verwijder de limieten van de gratis versie van ingebouwde desktopfuncties. Plak na aankoop je accountsleutel in de desktopinstellingen om te activeren.",
     "communityTitle": "Community-plugins",
     "howToDevelop": "Hoe te ontwikkelen",
     "emptyTitle": "Nog geen community-plugins",
@@ -1321,7 +1318,7 @@
     "editProfile": "Profiel bewerken",
     "nameDefaultBanner": "Voeg uw naam toe. Collega's zien deze bij gedeelde zaken",
     "nameDefaultBannerCta": "Naam toevoegen",
-    "statBalance": "Credits-saldo",
+    "statBalance": "Huidig saldo",
     "statSkills": "Gepubliceerde skills",
     "statDownloads": "Totaal aantal installaties",
     "groupStart": "Aan de slag",
@@ -1548,8 +1545,8 @@
       "priorityHint": "DeepSeek-gebruik wordt eerst betaald met je Baoqingtian-punten; zijn die op, dan wordt automatisch je accountsaldo gebruikt. Andere modellen en diensten gebruiken je accountsaldo.",
       "fetchedAt": "Bijgewerkt {time}"
     },
-    "rechargeProTip": "Tip: Personal Pro is nu {intro}/mnd (normaal {monthly}/mnd) en bevat {monthlyCredits} Credits per 30 dagen en 3GB cloud.",
-    "rechargeProTipCta": "Kies Personal Pro voor ¥9.9 ->",
+    "rechargeProTip": "Personal Pro: {aiUse}. Telkens 30 dagen, de eerste {months} keer {intro}, daarna {standard}.",
+    "rechargeProTipCta": "Personal Pro bekijken",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
       "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
@@ -2000,7 +1997,7 @@
         "missingPlatform": "Deze release heeft geen {platform}-versie.",
         "allReleases": "Vind eerdere versies op de releasespagina",
         "whatsNew": "Wat is er nieuw in deze versie",
-        "openSourceNote": "Wat u downloadt is de Community Edition: de desktopapp is open source onder de AGPLv3 en de broncode staat op {repo}. Premiumfuncties zoals AI-chat, OCR en transcriptie maken gebruik van betaalde diensten van derden en vereisen daarom eerst Credits — op de {pricing} staat uitgelegd hoe de afrekening werkt.",
+        "openSourceNote": "Wat u downloadt is de Community Edition: de desktop-app is open source onder de AGPLv3 en de broncode staat op {repo}. AI-chat, tekstherkenning en transcriptie betaalt u naar gebruik; met het gratis tegoed bij registratie kunt u ze eerst proberen. Prijzen: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "prijspagina",
         "bilingualNote": "Eén installatiebestand bevat alle interfacetalen. Na installatie kunt u wisselen onder Instellingen › Taal; de interface, documenteditor en AI-antwoorden volgen allemaal. Er is geen aparte Engelse download.",
@@ -2057,7 +2054,7 @@
     "colBonus": "Opwaardeerbonus",
     "colBenefits": "Voordelen",
     "benefitBadge": "Niveaubadge op je profiel",
-    "benefitBonus": "Extra {bonus}‰ bonus op opwaarderingen",
+    "benefitBonus": "Extra {bonus}% bonus op opwaarderingen",
     "benefitEarlyAccess": "Vroege toegang tot nieuwe functies",
     "benefitSupportChannel": "Speciaal ondersteuningskanaal",
     "benefitNoneYet": "—",
@@ -2215,9 +2212,7 @@
   "pricingPage": {
     "eyebrow": "Pricing",
     "title": "Prijzen",
-    "metaDescription": "Betaal per gebruik, kies Personal Pro voor CNY 149 per maand, of een dedicated implementatie. Pro omvat periodieke Credits, een onbeperkt klembord en staging, en 3GB blijvende cloudopslag.",
-    "heroTitle": "De Community-editie is gratis. Persoonlijke Pro kost {price} per maand.",
-    "heroSubtitle": "De desktopapp is open source en gratis, en je bestanden blijven op je eigen computer. Pro voegt Credits per periode, 3 GB cloudopslag en een onbeperkt klembord toe. Eén aankoop geldt voor 30 dagen, zonder automatische verlenging.",
+    "heroTitle": "De software is gratis. U betaalt de AI die u gebruikt.",
     "why": {
       "title": "Als het project open source is, waarom wordt er dan geld gevraagd?",
       "steps": [
@@ -2285,8 +2280,8 @@
       },
       "topup": {
         "q": "Wat gebeurt er wanneer het aanmeldtegoed op is?",
-        "aWxpay": "Het gratis tegoed is om de AI te proberen. Functies betaalt u apart. U kunt op uw accountpagina elk bedrag bijladen via WeChat Pay. Er is geen minimum en niets wordt automatisch verlengd. Vervolgens wordt het tegoed per aanroep afgeschreven tegen de tarief van de leverancier × 1,2 — u betaalt wat u verbruikt, en de rest blijft staan. Bijladen op onze eigen site heeft de laagste channelkosten, en dat raden wij aan.",
-        "aStripe": "Het gratis tegoed is om de AI te proberen. Functies betaalt u apart. U kunt op uw accountpagina elk bedrag bijladen via Stripe. Er is geen minimum en niets wordt automatisch verlengd. Vervolgens wordt het tegoed per aanroep afgeschreven tegen de tarief van de leverancier × 1,2 — u betaalt wat u verbruikt, en de rest blijft staan. Bijladen op onze eigen site heeft de laagste channelkosten, en dat raden wij aan."
+        "aWxpay": "Het gratis tegoed is om de AI te proberen, niet om plug-ins te kopen. U kunt op uw accountpagina elk bedrag bijladen via WeChat Pay. Er is geen minimum en niets wordt automatisch verlengd. Vervolgens wordt het tegoed per aanroep afgeschreven tegen de tarief van de leverancier × 1,2 — u betaalt wat u verbruikt, en de rest blijft staan. Bijladen op onze eigen site heeft de laagste channelkosten, en dat raden wij aan.",
+        "aStripe": "Het gratis tegoed is om de AI te proberen, niet om plug-ins te kopen. U kunt op uw accountpagina elk bedrag bijladen via Stripe. Er is geen minimum en niets wordt automatisch verlengd. Vervolgens wordt het tegoed per aanroep afgeschreven tegen de tarief van de leverancier × 1,2 — u betaalt wat u verbruikt, en de rest blijft staan. Bijladen op onze eigen site heeft de laagste channelkosten, en dat raden wij aan."
       },
       "negotiate": {
         "q": "Zijn de prijzen onderhandelbaar?",
@@ -2303,7 +2298,7 @@
       },
       "vendors": {
         "q": "Wat kosten de upstream-diensten?",
-        "a": "De eenheidsprijzen zijn wat elke leverancier momenteel vermeldt op zijn officiële prijspagina; we publiceren geen eigen prijzenlijst, en uw tegoed wordt afgeschreven tegen de tarief van de leverancier × 1,2. Dit zijn de externe diensten die de app aanroept, met hun officiële prijspagina's."
+        "a": "Wij rekenen de prijs van de leverancier maal 1,2. Prijzen op dit moment:"
       }
     },
     "heroAside": "Het opwaardeersaldo blijft behouden. Het abonnementsbudget wordt elke periode gereset. Beide worden apart bijgehouden.",
@@ -2313,16 +2308,16 @@
     "faqPricesBriefBody": "Als u closed-source distributie, propriëtaire plugins, SaaS-exploitatie of officiële certificeringsmerken nodig heeft, neem dan contact met ons op over zakelijke licenties en Certified-programma's. Personeelstabellen en OEM-details worden per e-mail behandeld en domineren deze pagina niet langer.",
     "faqPricesBriefCta": "E-mail over zakelijke licenties",
     "creditsCrossLink": {
-      "before": "Hoe Credits worden afgeschreven en wat elke AI-dienst kost, lees je bij",
+      "before": "Zo komen de prijzen tot stand:",
       "label": "FAQ · Hoe wij rekenen"
     },
     "openSource": {
-      "title": "Betalen naar gebruik",
-      "price": "Gratis beginnen",
-      "desc": "Laad naar behoefte op en ontgrendel functies afzonderlijk.",
-      "perk1": "Lokale projecten, documentbewerking en bestandsbeheer",
-      "perk2": "{topup} opwaardering = 100 Credits, afgerekend op servicegebruik",
-      "perk3": "Klembord en staging afzonderlijk ontgrendelen",
+      "title": "Bijladen",
+      "price": "vanaf {amount}",
+      "desc": "Vervalt niet. U betaalt wat u gebruikt.",
+      "perk1": "Met {amount} controleert u ongeveer {count} contracten van circa 10 pagina's",
+      "perk2": "Met {amount} doet u ongeveer {count} zoekopdrachten in wetten of zaken",
+      "perk3": "Klembord en bestandsruimte onbeperkt, gratis",
       "perk4": "200MB tijdelijke doorzetopslag, vrijgegeven na ontvangst",
       "agplTitle": "AGPL-grens (niet-uitputtend)",
       "agplCanLabel": "U mag: ",
@@ -2331,21 +2326,20 @@
       "agplNeed": "WorkDeck of afgeleiden aanbieden als closed-source product/SaaS; netwerkdiensten leveren zonder te voldoen aan de openbaarmakingsverplichting van de AGPL voor netwerkinteractie; propriëtaire plugins/aanpassingen binnen hetzelfde proces leveren voor gesloten zakelijke distributie; handelsmerken, certificeringsmerken of officiële Certified-goedkeuring nodig hebben.",
       "agplFootnote": "Niet-uitputtende lijst; details in legal/ in de repo (inclusief COMMERCIAL-LICENSE). Vragen: hi@aiworkdeck.com.",
       "agplLegalLink": "Bekijk COMMERCIAL-LICENSE",
-      "ctaSecondary": "Opwaarderen en ontgrendelen"
+      "ctaSecondary": "Bijladen"
     },
     "pro": {
       "badge": "Aanbevolen",
       "title": "Persoonlijk Pro",
-      "price": "{monthly} / maand",
+      "price": "{monthly} / 30 dagen",
       "trial": "Eén aankoop geldt voor 30 dagen. Geen automatische verlenging.",
-      "perk1": "{monthlyCredits} credits per 30 dagen, maximaal {weeklyCredits} per 7 dagen",
-      "perk2": "Onbeperkte klembordgeschiedenis en bestandsopslag",
+      "perk1": "AI-gebruik ter waarde van {monthly}, hooguit {weekly} per week",
       "perk3": "3GB permanente cloudopslag met een gedeelde projectcatalogus",
       "perk4": "Bekijk verbruik, resterend tegoed en resetmomenten",
       "excludes": "Niet inbegrepen: meerpersoonsabonnementen voor kantoren, on-premises, closed-source commerciële licenties en Certified-implementaties; betaalde marketplace Skills worden per listing gefactureerd.",
-      "ctaPrimary": "Probeer het voordat je abonneert",
+      "ctaPrimary": "Gratis aan de slag",
       "ctaSecondary": "Neem Personal Pro",
-      "footnote": "Het tegoed verloopt elke periode en is geen geld. Extra verbruik stopt, tenzij je wallet-betalingen inschakelt. Onbeperkte lokale functies heffen de limieten van cloudopslag niet op.",
+      "footnote": "Ongebruikte AI gaat niet mee naar de volgende periode. Is die op, dan stopt de AI, tenzij u uw saldo laat gebruiken.",
       "checkout": {
         "choosePlan": "Kies een Pro-abonnement",
         "pay": "Betalen:",
@@ -2374,12 +2368,12 @@
         "successPending": "Betaling wordt bevestigd…",
         "successUnknown": "Nog geen betalingsresultaat. Als je bent afgeschreven, controleer dan binnenkort je accountpagina.",
         "bqtRenewHint": "Pro-voordelen horen bij je Baoqingtian-lidmaatschap. Verleng het in de Baoqingtian-app.",
-        "introSummary": "Introductietarief: {intro}/mnd voor {months} maanden (normaal {standard}/mnd), geen automatische verlenging.",
-        "valueSummary": "Inclusief {monthlyCredits} Credits / 30 dagen (tot {weeklyCredits} / 7 dagen) + 3GB cloudback-up + onbeperkt klembord"
+        "introSummary": "Telkens 30 dagen, de eerste {months} keer {intro}, daarna {standard}.",
+        "valueSummary": "AI-gebruik ter waarde van {monthly}, hooguit {weekly} per week · 3GB permanente cloudopslag met een gedeelde projectcatalogus"
       },
-      "introBadge": "3 mnd intro",
-      "introNote": "{intro}/mnd voor de eerste {months} maanden, daarna {standard}/mnd (geen automatische verlenging)",
-      "ctaIntro": "Neem Pro voor {price}"
+      "introNote": "Telkens 30 dagen, de eerste {months} keer {intro}, daarna {standard}.",
+      "ctaIntro": "Neem Pro voor {price}",
+      "iphone": "Behalve op de iPhone: daar verlengt de App Store automatisch en kunt u altijd opzeggen."
     },
     "team": {
       "title": "Toegewijde implementatie",
@@ -2414,10 +2408,6 @@
     },
     "saasFaq": {
       "title": "Veelgestelde vragen",
-      "trial": {
-        "q": "Wat zijn de proefregels?",
-        "a": "Proeven voor nieuwe gebruikers duren 14 dagen of 80 AI-beurten, whichever komt eerst. De voortgang is zichtbaar in de app; na de proef kunt u upgraden naar Personal Pro of doorgaan met lokale functies die geen cloud-AI nodig hebben (volgens het product). Eén “beurt” = één door de gebruiker gestarte AI-beurt die een weergeefbaar assistentresultaat oplevert (een volledige stream telt als 1); mislukte pogingen zonder resultaat en zuiver lokale acties tellen niet mee. Details volgen de aankoop-/proefovereenkomst en meldingen in de app."
-      },
       "seats": {
         "q": "Hoe worden seats geteld?",
         "a": "Personal Pro is één betaald account. Kantoor- en bedrijfsplannen tellen geactiveerde betaalde plaatsen: 5 plaatsen betekent dat 5 mensen kunnen inloggen."
@@ -2436,7 +2426,7 @@
       },
       "allowance": {
         "q": "Wat is het verschil tussen toelage en portemonneesaldo?",
-        "a": "CNY 1 koopt 1 Credit tegen de huidige serviceprijzen. Pro omvat {monthlyCredits} Credits per 30 dagen, met een limiet van {weeklyCredits} per 7 dagen vanaf de beginperiode; de laatste week sluit af met de periode. De toelage wordt niet overgedragen, kan geen permanente ontgrendelingen kopen en is niet opneembaar. Uitgaven uit de portemonnee boven de toelage vereisen expliciete toestemming."
+        "a": "Bijgeladen tegoed vervalt niet en u betaalt wat u gebruikt. Pro bevat per 30 dagen AI-gebruik ter waarde van {monthly}, hooguit {weekly} per week; wat u niet gebruikt, gaat niet mee."
       },
       "storage": {
         "q": "Wat is het verschil tussen relay-opslag en cloudopslag?",
@@ -2453,8 +2443,20 @@
       "body": "Bereken servers, personeel en first-year budget op basis van teamgrootte, modelmodus en optionele diensten.",
       "cta": "Implementatieplanner openen"
     },
-    "heroSubtitleIntro": "Gratis open-source desktopwerkplek. Personal Pro kost de eerste {months} maanden {intro}/mnd (normaal {standard}/mnd) incl. Credits, 3GB cloudopslag en onbeperkt klembord – eenmalige pas voor 30 dagen.",
-    "metaDescriptionIntl": "AI WorkDeck is gratis en open source. Betaal voor AI naar gebruik vanuit een USD-tegoed, of host zelf en gebruik uw eigen modellen. Eigen installaties voor kantoren krijgen een aparte offerte."
+    "heroSubtitleIntro": "Bijgeladen tegoed vervalt niet. Personal Pro geldt telkens 30 dagen: de eerste {months} keer {intro}, daarna {standard}.",
+    "use": {
+      "title": "Wat kost wat",
+      "law": "Zoeken in wetten of zaken",
+      "ocr": "Gescande pagina",
+      "asr": "Spraak naar tekst",
+      "company": "Bedrijfsgegevens",
+      "perCall": "{price} per zoekopdracht",
+      "perPage": "{price} per pagina",
+      "perHour": "{price} per uur",
+      "fromPrice": "vanaf {price}",
+      "ai": "AI-chat wordt naar werkelijk gebruik berekend; de app toont de kosten na elk antwoord.",
+      "rounded": "Bedragen zijn afgerond op de cent."
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2591,7 +2593,7 @@
         "videoLoading": "Video laden…",
         "videoError": "De video kan nu niet worden afgespeeld — de verbinding is mogelijk traag of de link is verlopen.",
         "videoRetry": "Opnieuw proberen",
-        "introOffer": "Introductieaanbod: Personal Pro de eerste {months} maanden voor {intro}/mnd (normaal {standard}/mnd, zonder automatische verlenging) ->"
+        "introOffer": "Persoonlijk Pro · Telkens 30 dagen, de eerste {months} keer {intro}, daarna {standard}. →"
       },
       "facts": {
         "license": "opensourcelicentie",

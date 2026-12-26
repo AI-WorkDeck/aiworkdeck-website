@@ -30,6 +30,7 @@ import { isProPurchaseEnabled } from '@/lib/pro-purchase-flag';
 import { siteConfig, siteConfigOf } from '@/lib/site-config';
 import { MembershipSection } from './MembershipSection';
 import { hasLevels } from '@/lib/membership';
+import { servicePrices } from '@/lib/service-prices';
 import { DesktopConnectSection } from './DesktopConnectSection';
 import { TeamSection } from './TeamSection';
 import { PurchasesSection } from './PurchasesSection';
@@ -225,7 +226,7 @@ export default async function AccountPage({
 
                 <GroupHeading>{ta.groupAssets}</GroupHeading>
                 <div id="wallet" className="scroll-mt-28">
-                    <WalletSection lang={lang} dict={dict} />
+                    <WalletSection lang={lang} dict={dict} prices={servicePrices(dict.pricingPage)} />
                 </div>
                 {/* 会员等级：紧邻钱包，同属「资产」分组 */}
                 {hasLevels(user.createdAt) && <MembershipSection lang={lang} dict={dict} />}

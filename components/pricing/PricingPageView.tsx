@@ -1,11 +1,13 @@
 import Link from 'next/link';
-import { PRO_INTRO_MONTHS, SITE_SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
+import { aiUseLine, PRO_INTRO_MONTHS, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
 import { SITE_ID, siteConfig } from '@/lib/site-config';
 import { ArrowUpRight } from 'lucide-react';
 import { Locale } from '@/i18n-config';
 import { PageHero } from '@/components/layout/PageHero';
 import { OpenSourceCard } from '@/components/pricing/OpenSourceCard';
 import { ProCard } from '@/components/pricing/ProCard';
+import { ServicePriceList } from '@/components/pricing/ServicePriceList';
+import { servicePrices } from '@/lib/service-prices';
 import { TeamCard } from '@/components/pricing/TeamCard';
 import { CommercialBrief } from '@/components/pricing/CommercialBrief';
 import { MarketplaceAuthorCta } from '@/components/pricing/MarketplaceAuthorCta';
@@ -33,18 +35,15 @@ export function PricingPageView({
     // FAQ entries whose copy is mainland-specific (WeChat intro wording, CNY allowance, trial, seats) stay mainland-only;
     // the Pro card's intro note already states the USD intro terms.
     const isIntl = SITE_ID === 'intl';
-    const heroPrice = SITE_SAAS_PRICING.proIntroMonthly;
-    const formatAllowance = (text: string) => text.replace('{monthlyCredits}', String(SUBSCRIPTION_LIMITS.monthlyCents / 100))
-        .replace('{weeklyCredits}', String(SUBSCRIPTION_LIMITS.weeklyCents / 100));
+    const prices = servicePrices(t);
     const formatIntro = (text: string) => text
         .replace('{months}', String(PRO_INTRO_MONTHS))
         .replace('{intro}', SITE_SAAS_PRICING.proIntroMonthly)
         .replace('{standard}', SITE_SAAS_PRICING.proMonthly);
     const faqItems: PricingFaqItem[] = [
         ...(t.saasFaq.intro && !isIntl ? [{ id: 'intro', q: formatIntro(t.saasFaq.intro.q), a: formatIntro(t.saasFaq.intro.a) }] : []),
-        ...(isIntl ? [] : [{ id: 'allowance', q: t.saasFaq.allowance.q, a: formatAllowance(t.saasFaq.allowance.a) }]),
+        ...(isIntl ? [] : [{ id: 'allowance', q: t.saasFaq.allowance.q, a: aiUseLine(t.saasFaq.allowance.a) }]),
         { id: 'storage', q: t.saasFaq.storage.q, a: t.saasFaq.storage.a },
-        ...(isIntl ? [] : [{ id: 'trial', q: t.saasFaq.trial.q, a: t.saasFaq.trial.a, legalPending: true }]),
         ...(isIntl ? [] : [{ id: 'seats', q: t.saasFaq.seats.q, a: t.saasFaq.seats.a }]),
         { id: 'agpl', q: t.saasFaq.agpl.q, a: t.saasFaq.agpl.a, legalPending: true },
         { id: 'refund', q: t.saasFaq.refund.q, a: t.saasFaq.refund.a.replace('{email}', siteConfig.legalEntity.contactEmail), legalPending: true },
@@ -56,20 +55,21 @@ export function PricingPageView({
             <PricingClickTracker lang={lang} />
             <PageHero
                 eyebrow={t.eyebrow}
-                title={t.heroTitle.replace('{price}', heroPrice)}
-                subtitle={t.heroSubtitleIntro ? formatIntro(t.heroSubtitleIntro) : t.heroSubtitle}
+                title={t.heroTitle}
+                subtitle={formatIntro(t.heroSubtitleIntro)}
                 size="compact"
                 width="6xl"
             />
 
             <div className="container mx-auto max-w-6xl px-4 md:px-8">
-                <section className="mt-9 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3" aria-label={t.cardsAria}>
-                    <div className="order-2 flex lg:order-1 [&>*]:w-full"><OpenSourceCard lang={lang} p={t.openSource} download={download} grantLabels={grantLabels} /></div>
-                    <div className="order-1 flex lg:order-2 [&>*]:w-full"><ProCard lang={lang} p={t.pro} /></div>
-                    <div className="order-3 flex [&>*]:w-full"><TeamCard lang={lang} p={t.team} /></div>
+                <section className="mt-9 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2" aria-label={t.cardsAria}>
+                    <div className="flex [&>*]:w-full"><OpenSourceCard lang={lang} p={t.openSource} download={download} grantLabels={grantLabels} prices={prices} /></div>
+                    <div className="flex [&>*]:w-full"><ProCard lang={lang} p={t.pro} /></div>
                 </section>
+                <div className="mt-8 max-w-2xl"><ServicePriceList prices={prices} /></div>
 
                 <div className="mt-10 space-y-6">
+                    <TeamCard lang={lang} p={t.team} />
                     <CommercialBrief p={t.commercialBrief} />
                     <Link href={`/${lang}/deployment`} className="group flex min-h-14 items-center justify-between gap-4 rounded-2xl border border-king-forest/25 bg-king-mint-lightest/65 px-6 py-4.5 text-sm font-semibold text-king-forest transition-all duration-200 hover:-translate-y-0.5 hover:border-king-forest hover:bg-king-mint-lightest hover:shadow-[0_12px_28px_-14px_rgba(32,63,56,0.2)]">
                         <span>{typeof t.deploymentBanner === 'string' ? t.deploymentBanner : t.deploymentBanner?.title}</span>

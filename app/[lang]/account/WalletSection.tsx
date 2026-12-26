@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Wallet } from 'lucide-react';
 import { RechargeDialog } from './RechargeDialog';
 import { formatSiteAmount, siteConfig } from '@/lib/site-config';
+import type { ServicePrices } from '@/lib/service-prices';
 import type { SubscriptionSnapshot } from '@/lib/subscription';
 
 const PAGE_SIZE = 10;
@@ -75,7 +76,7 @@ interface WalletData {
 // （流水有负数，输出 -$12.00 而不是 $-12.00）。
 const formatYuan = formatSiteAmount;
 
-export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
+export function WalletSection({ lang, dict, prices }: { lang: Locale; dict: any; prices: ServicePrices }) {
     const t = dict.accountPage;
     const router = useRouter();
     const [data, setData] = useState<WalletData | null>(null);
@@ -192,7 +193,6 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
         }
     };
     const dateLocale = LOCALE_META[lang].bcp47;
-    const credits = (cents: number) => (cents / 100).toLocaleString(dateLocale, { maximumFractionDigits: 2 });
 
     const totalPages = data ? Math.max(Math.ceil(data.total / PAGE_SIZE), 1) : 1;
     const tb = t.bqtMember;
@@ -306,9 +306,9 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
             {data?.subscription?.active && data.subscription.source !== 'bqt' && (
                 <section className="mb-6 rounded-xl border border-king-forest/20 bg-king-forest/5 p-5" aria-label={t.proAllowanceTitle}>
                     <h3 className="font-semibold text-king-forest">{t.proAllowanceTitle}</h3>
-                    <p className="mt-2 text-sm">{t.proPeriodUsedLabel.replace('{cap}', `${credits(data.subscription.monthlyLimitCents)} Credits`)}: {credits(data.subscription.monthlyUsedCents)} Credits</p>
-                    <p className="mt-1 text-sm">{t.proWeekUsedLabel.replace('{cap}', `${credits(data.subscription.weeklyLimitCents)} Credits`)}: {credits(data.subscription.weeklyUsedCents)} Credits</p>
-                    <p className="mt-1 text-sm">{t.proAvailableNowLabel.replace('{avail}', `${credits(data.subscription.availableCents)} Credits`)}</p>
+                    <p className="mt-2 text-sm">{t.proPeriodUsedLabel.replace('{cap}', formatYuan(data.subscription.monthlyLimitCents))}: {formatYuan(data.subscription.monthlyUsedCents)}</p>
+                    <p className="mt-1 text-sm">{t.proWeekUsedLabel.replace('{cap}', formatYuan(data.subscription.weeklyLimitCents))}: {formatYuan(data.subscription.weeklyUsedCents)}</p>
+                    <p className="mt-1 text-sm">{t.proAvailableNowLabel.replace('{avail}', formatYuan(data.subscription.availableCents))}</p>
                     <p className="mt-2 text-xs text-neutral-gray-medium">{t.proNextWeeklyResetLabel.replace('{date}', data.subscription.weeklyEnd ? new Date(data.subscription.weeklyEnd).toLocaleString(dateLocale) : '—')} · {t.proPeriodEndsLabel.replace('{date}', data.subscription.periodEnd ? new Date(data.subscription.periodEnd).toLocaleString(dateLocale) : '—')}</p>
                     <p className="mt-2 text-xs text-neutral-gray-medium">{t.proAllowanceNote}</p>
 
@@ -374,7 +374,7 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
                                         </td>
                                         <td className="py-2.5 pr-4 text-neutral-gray-dark">
                                             {entry.note ? t[entry.note] : t.kinds[entry.kind] ?? entry.kind}
-                                            {!!entry.subscriptionCents && <span className="block text-xs text-neutral-gray-medium">{t.subscriptionAllowanceEntryLabel}: {credits(entry.subscriptionCents)} Credits</span>}
+                                            {!!entry.subscriptionCents && <span className="block text-xs text-neutral-gray-medium">{t.subscriptionAllowanceEntryLabel}: {formatYuan(entry.subscriptionCents)}</span>}
                                         </td>
                                         <td
                                             className={`py-2.5 pr-4 text-right font-mono ${
@@ -418,7 +418,7 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
                 </>
             )}
 
-            <RechargeDialog
+            <RechargeDialog prices={prices}
                 open={rechargeOpen}
                 initialUnits={rechargeUnits}
                 onOpenChange={setRechargeOpen}

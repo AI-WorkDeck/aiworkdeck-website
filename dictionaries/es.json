@@ -197,8 +197,8 @@
       "demoDisclaimer": "Interfaz ilustrativa: sin datos reales de clientes"
     },
     "grant": {
-      "withDeadline": "Si te registras antes del {deadline}: {amount} gratis para probar la AI. Las funciones se pagan aparte.",
-      "noDeadline": "{amount} gratis para probar la AI. Las funciones se pagan aparte."
+      "withDeadline": "Si te registras antes del {deadline}: {amount} gratis para probar la AI. Después recarga cuando lo necesites, sin suscripción.",
+      "noDeadline": "{amount} gratis para probar la AI. Después recarga cuando lo necesites, sin suscripción."
     },
     "pricing": {
       "title": "Precios simples y transparentes",
@@ -215,10 +215,10 @@
         "cta": "Empieza gratis"
       },
       "teaser": {
-        "line": "{price}/mes por asignación de IA, portapapeles, área de preparación y 3 GB de almacenamiento en la nube.",
+        "line": "El software es gratis. Paga por la AI que uses.",
         "primary": "Descubre las ventajas Pro",
         "secondary": "Empieza gratis",
-        "introOffer": "Precio de lanzamiento: {intro}/mes los primeros {months} meses (normal {standard}/mes), sin cobro automático."
+        "introOffer": "Personal Pro · 30 días cada vez, {intro} las primeras {months} veces, después {standard}."
       },
       "internal": {
         "badge": "Recomendado",
@@ -533,9 +533,6 @@
     "officialTitle": "Plugins oficiales",
     "officialTag": "Desarrollados y firmados por AI WorkDeck",
     "officialIntro": "Plugins que desarrollamos y mantenemos. La mayoría se incluyen con la aplicación de escritorio, en la barra lateral izquierda; todos se actualizan automáticamente desde el Marketplace. Los plugins de terceros pueden alcanzar el mismo nivel de profundidad.",
-    "featureTitle": "Desbloqueos de funciones",
-    "featureTag": "Compra una vez, válido en tu cuenta para siempre",
-    "featureIntro": "Elimina los límites del plan gratuito de las funciones integradas de escritorio. Tras la compra, pega tu clave de cuenta en la configuración de la aplicación de escritorio para activarla.",
     "communityTitle": "Plugins de la comunidad",
     "howToDevelop": "Cómo desarrollar",
     "emptyTitle": "Aún no hay plugins de la comunidad",
@@ -1331,7 +1328,7 @@
     "editProfile": "Editar perfil",
     "nameDefaultBanner": "Añada su nombre. Es lo que ven sus colegas en los casos compartidos",
     "nameDefaultBannerCta": "Añadir nombre",
-    "statBalance": "Saldo de créditos",
+    "statBalance": "Saldo actual",
     "statSkills": "Competencias publicadas",
     "statDownloads": "Total de instalaciones",
     "groupStart": "Empezar",
@@ -1558,8 +1555,8 @@
       "priorityHint": "El uso de DeepSeek se paga primero con tus puntos de Baoqingtian; cuando se agotan, se usa automáticamente el saldo de tu cuenta. Los demás modelos y servicios usan el saldo de tu cuenta.",
       "fetchedAt": "Actualizado {time}"
     },
-    "rechargeProTip": "Consejo: Personal Pro cuesta ahora {intro}/mes (normal {monthly}/mes) e incluye {monthlyCredits} Credits cada 30 días y 3 GB en la nube.",
-    "rechargeProTipCta": "Activar Personal Pro por ¥9.9 ->",
+    "rechargeProTip": "Personal Pro: {aiUse}. 30 días cada vez, {intro} las primeras {months} veces, después {standard}.",
+    "rechargeProTipCta": "Ver Personal Pro",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
       "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
@@ -2010,7 +2007,7 @@
         "missingPlatform": "Esta versión no tiene compilación para {platform}.",
         "allReleases": "Encuentra versiones anteriores en la página de releases",
         "whatsNew": "Novedades de esta versión",
-        "openSourceNote": "Lo que descargas es la Community Edition: la aplicación de escritorio es de código abierto bajo la AGPLv3, y el código fuente está en {repo}. Las funciones premium como el chat con IA, el OCR y la transcripción utilizan servicios de terceros de pago, por lo que requieren Credits; la {pricing} explica cómo funciona la facturación.",
+        "openSourceNote": "Lo que descargas es la Community Edition: la aplicación de escritorio es de código abierto bajo la AGPLv3 y el código está en {repo}. El chat de AI, el reconocimiento de texto y la transcripción se pagan por uso; con el saldo gratis del registro puedes probarlos primero. Precios: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "página de precios",
         "bilingualNote": "Un solo instalador incluye todos los idiomas de la interfaz. Tras la instalación, cambie el idioma en Ajustes › Idioma; la interfaz, el editor de documentos y las respuestas de la IA lo seguirán. No existe una descarga independiente en inglés.",
@@ -2067,7 +2064,7 @@
     "colBonus": "Bonificación por recarga",
     "colBenefits": "Ventajas",
     "benefitBadge": "Insignia de nivel en tu perfil",
-    "benefitBonus": "Bonificación adicional de {bonus}‰ en las recargas",
+    "benefitBonus": "Bonificación adicional de {bonus}% en las recargas",
     "benefitEarlyAccess": "Acceso anticipado a nuevas funciones",
     "benefitSupportChannel": "Canal de soporte exclusivo",
     "benefitNoneYet": "—",
@@ -2226,9 +2223,7 @@
   "pricingPage": {
     "eyebrow": "Precios",
     "title": "Precios",
-    "metaDescription": "Pago por uso, Personal Pro por 149 CNY al mes, o una implementación dedicada. Pro incluye Credits periódicos, portapapeles y staging ilimitados, y 3 GB de almacenamiento persistente en la nube.",
-    "heroTitle": "La edición comunitaria es gratuita. Pro personal cuesta {price} al mes.",
-    "heroSubtitle": "La aplicación de escritorio es de código abierto y gratuita, y tus archivos se quedan en tu equipo. Pro añade Credits por periodo, 3 GB de nube y un portapapeles ilimitado. Una compra cubre 30 días, sin renovación automática.",
+    "heroTitle": "El software es gratis. Paga por la AI que uses.",
     "why": {
       "title": "Si el proyecto es de código abierto, ¿por qué cobra?",
       "steps": [
@@ -2296,8 +2291,8 @@
       },
       "topup": {
         "q": "¿Qué ocurre cuando se agota el crédito de registro?",
-        "aWxpay": "El saldo gratis es para probar la AI. Las funciones se pagan aparte. Recarga cualquier cantidad en tu página de cuenta mediante WeChat Pay. No hay mínimo y nada se renueva automáticamente. Los créditos se descuentan llamada a llamada con la tarifa del proveedor × 1,2: solo gastas lo que usas y el resto permanece intacto. Recargar en nuestro propio sitio tiene el menor coste de canal, y es la opción que recomendamos.",
-        "aStripe": "El saldo gratis es para probar la AI. Las funciones se pagan aparte. Recarga cualquier cantidad en tu página de cuenta mediante Stripe. No hay mínimo y nada se renueva automáticamente. Los créditos se descuentan llamada a llamada con la tarifa del proveedor × 1,2: solo gastas lo que usas y el resto permanece intacto. Recargar en nuestro propio sitio tiene el menor coste de canal, y es la opción que recomendamos."
+        "aWxpay": "El saldo gratis es para probar la AI, no para comprar plugins. Recarga cualquier cantidad en tu página de cuenta mediante WeChat Pay. No hay mínimo y nada se renueva automáticamente. Los créditos se descuentan llamada a llamada con la tarifa del proveedor × 1,2: solo gastas lo que usas y el resto permanece intacto. Recargar en nuestro propio sitio tiene el menor coste de canal, y es la opción que recomendamos.",
+        "aStripe": "El saldo gratis es para probar la AI, no para comprar plugins. Recarga cualquier cantidad en tu página de cuenta mediante Stripe. No hay mínimo y nada se renueva automáticamente. Los créditos se descuentan llamada a llamada con la tarifa del proveedor × 1,2: solo gastas lo que usas y el resto permanece intacto. Recargar en nuestro propio sitio tiene el menor coste de canal, y es la opción que recomendamos."
       },
       "negotiate": {
         "q": "¿Los precios son negociables?",
@@ -2314,7 +2309,7 @@
       },
       "vendors": {
         "q": "¿Cuánto cuestan los servicios de terceros?",
-        "a": "Los precios unitarios son los que cada proveedor figura actualmente en su página oficial de precios; no publicamos una lista de precios propia, y tus créditos se descuentan con la tarifa del proveedor × 1,2. Estos son los servicios externos que la aplicación utiliza, con sus páginas oficiales de precios."
+        "a": "Cobramos el precio del proveedor multiplicado por 1,2. Precios actuales:"
       }
     },
     "heroAside": "El saldo de recarga se conserva. La asignación de la suscripción se restablece en cada periodo. Ambos se contabilizan por separado.",
@@ -2324,16 +2319,16 @@
     "faqPricesBriefBody": "Si necesitas distribución de código cerrado, complementos propietarios, operación SaaS o marcas de certificación oficiales, contacta con nosotros para hablar sobre licencias comerciales y los programas Certified. Las tablas de dimensionamiento por número de empleados y los detalles OEM pasan a consultas por correo electrónico y ya no ocupan esta página.",
     "faqPricesBriefCta": "Escribir por correo sobre licencias comerciales",
     "creditsCrossLink": {
-      "before": "Para saber cómo se descuentan los créditos y cuánto cuesta cada servicio de IA, consulta",
+      "before": "Cómo se calculan los precios:",
       "label": "Preguntas frecuentes · Cómo cobramos"
     },
     "openSource": {
-      "title": "Pago por uso",
-      "price": "Empezar gratis",
-      "desc": "Recarga cuando lo necesites y desbloquea funciones individualmente.",
-      "perk1": "Proyectos locales, edición de documentos y organización de archivos",
-      "perk2": "Recarga de {topup} = 100 créditos, facturados según el uso del servicio",
-      "perk3": "Desbloquear portapapeles y área de staging por separado",
+      "title": "Recargar",
+      "price": "desde {amount}",
+      "desc": "No caduca. Pagas lo que usas.",
+      "perk1": "{amount} alcanzan para revisar unos {count} contratos de unas 10 páginas",
+      "perk2": "{amount} alcanzan para unas {count} búsquedas de leyes o casos",
+      "perk3": "Portapapeles y área de archivos sin límite, gratis",
       "perk4": "200 MB de almacenamiento temporal de retransmisión, liberado tras la recepción",
       "agplTitle": "Límites de la AGPL (no exhaustivo)",
       "agplCanLabel": "Puedes: ",
@@ -2342,21 +2337,20 @@
       "agplNeed": "ofrecer WorkDeck o derivados como producto/SaaS de código cerrado; prestar servicios de red sin cumplir la divulgación de interacción de red de la AGPL; distribuir complementos o personalizaciones propietarios en el mismo proceso para entrega comercial cerrada; necesitar marcas comerciales, marcas de certificación o el respaldo oficial Certified.",
       "agplFootnote": "Lista no exhaustiva; los detalles están en legal/ del repositorio (incluida COMMERCIAL-LICENSE). Preguntas: hi@aiworkdeck.com.",
       "agplLegalLink": "Ver COMMERCIAL-LICENSE",
-      "ctaSecondary": "Recargar y desbloquear"
+      "ctaSecondary": "Recargar"
     },
     "pro": {
       "badge": "Recomendado",
       "title": "Personal Pro",
-      "price": "{monthly} / mes",
+      "price": "{monthly} / 30 días",
       "trial": "Una compra cubre 30 días. Sin renovación automática.",
-      "perk1": "{monthlyCredits} créditos cada 30 días, hasta {weeklyCredits} cada 7 días",
-      "perk2": "Historial del portapapeles y preparación de archivos ilimitados",
+      "perk1": "{monthly} de uso de AI, hasta {weekly} por semana",
       "perk3": "3 GB de almacenamiento en la nube persistente con un catálogo de proyectos compartido",
       "perk4": "Consulte el uso, la asignación restante y los tiempos de restablecimiento",
       "excludes": "No incluido: planes multiusuario para despachos, on-premise, licencias comerciales de código cerrado, despliegues certificados; las Skills de pago del marketplace se facturan por publicación.",
-      "ctaPrimary": "Pruebe antes de suscribirse",
+      "ctaPrimary": "Empieza gratis",
       "ctaSecondary": "Conseguir Personal Pro",
-      "footnote": "La asignación caduca en cada periodo y no es efectivo. El uso adicional se detiene a menos que active el gasto desde la cartera. Las funciones locales ilimitadas no eliminan los límites de almacenamiento en la nube.",
+      "footnote": "La AI no usada no se acumula. Cuando se agota, la AI se detiene salvo que elijas usar tu saldo.",
       "checkout": {
         "choosePlan": "Elija un plan Pro",
         "pay": "Pagar",
@@ -2385,12 +2379,12 @@
         "successPending": "Confirmando el pago…",
         "successUnknown": "Todavía no hay resultado del pago. Si se le ha cobrado, consulte su página de cuenta en breve.",
         "bqtRenewHint": "Las ventajas Pro vienen con tu membresía Baoqingtian. Renuévala en la app Baoqingtian.",
-        "introSummary": "Tarifa inicial: {intro}/mes los primeros {months} meses (normal {standard}/mes), sin renovación automática.",
-        "valueSummary": "Incluye {monthlyCredits} Credits / 30 días (hasta {weeklyCredits} / 7 días) + 3 GB en la nube + portapapeles ilimitado"
+        "introSummary": "30 días cada vez, {intro} las primeras {months} veces, después {standard}.",
+        "valueSummary": "{monthly} de uso de AI, hasta {weekly} por semana · 3 GB de almacenamiento en la nube persistente con un catálogo de proyectos compartido"
       },
-      "introBadge": "Oferta 3 meses",
-      "introNote": "{intro}/mes los primeros {months} meses; luego {standard}/mes (pago único, sin renovación automática)",
-      "ctaIntro": "Activar Pro por {price}"
+      "introNote": "30 días cada vez, {intro} las primeras {months} veces, después {standard}.",
+      "ctaIntro": "Activar Pro por {price}",
+      "iphone": "Excepto en iPhone: allí la App Store lo renueva automáticamente y puedes cancelar cuando quieras."
     },
     "team": {
       "title": "Despliegue dedicado",
@@ -2425,10 +2419,6 @@
     },
     "saasFaq": {
       "title": "Preguntas frecuentes",
-      "trial": {
-        "q": "¿Cuáles son las reglas de la prueba?",
-        "a": "Las pruebas para nuevos usuarios son de 14 días u 80 turnos de IA, lo que ocurra primero. El progreso es visible en la aplicación; tras la prueba puede actualizar a Personal Pro o seguir usando las funciones locales que no necesitan IA en la nube (según el producto). Una «llamada» = un turno de IA iniciado por el usuario que devuelve un resultado del asistente visualizable (todo el flujo cuenta como 1); los fallos sin resultado y las acciones puramente locales no cuentan. Los detalles se rigen por el acuerdo de compra/prueba y los avisos dentro de la aplicación."
-      },
       "seats": {
         "q": "¿Cómo se cuentan las licencias (seats)?",
         "a": "Personal Pro es una cuenta de pago. Los planes para despachos y empresas cuentan los puestos de pago activados: 5 puestos significan que 5 personas pueden iniciar sesión."
@@ -2447,7 +2437,7 @@
       },
       "allowance": {
         "q": "¿En qué se diferencian el saldo de crédito y el monedero?",
-        "a": "1 CNY compra 1 Credit a los precios actuales del servicio. Pro incluye {monthlyCredits} Credits cada 30 días, con un límite de {weeklyCredits} cada 7 días desde el inicio del periodo; la última semana termina con el periodo. El saldo no se acumula, no puede comprar desbloqueos permanentes ni retirarse. El gasto del monedero por encima del saldo requiere aceptación expresa."
+        "a": "El saldo que recargas no caduca y pagas lo que usas. Pro incluye {monthly} de uso de AI cada 30 días, hasta {weekly} por semana; lo no usado no se acumula."
       },
       "storage": {
         "q": "¿En qué se diferencian el almacenamiento de retransmisión y el almacenamiento en la nube?",
@@ -2464,8 +2454,20 @@
       "body": "Estime servidores, personal y presupuesto del primer año según el tamaño del equipo, el modo de modelo y los servicios opcionales.",
       "cta": "Abrir el planificador de despliegue"
     },
-    "heroSubtitleIntro": "Espacio de trabajo de escritorio gratuito y de código abierto. Personal Pro a {intro}/mes durante los primeros {months} meses (normal {standard}/mes) con Credits, 3 GB en la nube y portapapeles ilimitado; pase único de 30 días.",
-    "metaDescriptionIntl": "AI WorkDeck es gratis y de código abierto. Pague la IA según el uso desde un monedero en USD, o alójelo en sus propios servidores y use sus propios modelos. Los despliegues dedicados para despachos se cotizan aparte."
+    "heroSubtitleIntro": "El saldo que recargas no caduca. Personal Pro dura 30 días cada vez: {intro} las primeras {months} veces, después {standard}.",
+    "use": {
+      "title": "Cuánto cuesta cada cosa",
+      "law": "Búsqueda de leyes o casos",
+      "ocr": "Página escaneada",
+      "asr": "Voz a texto",
+      "company": "Datos de empresa",
+      "perCall": "{price} por búsqueda",
+      "perPage": "{price} por página",
+      "perHour": "{price} por hora",
+      "fromPrice": "desde {price}",
+      "ai": "El chat de AI se cobra según el uso real, y la aplicación muestra el coste después de cada respuesta.",
+      "rounded": "Importes redondeados al céntimo."
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2602,7 +2604,7 @@
         "videoLoading": "Cargando vídeo…",
         "videoError": "El vídeo no se puede reproducir ahora: la conexión puede ser lenta o el enlace ha caducado.",
         "videoRetry": "Reintentar",
-        "introOffer": "Oferta inicial: Personal Pro a {intro}/mes los primeros {months} meses (normal {standard}/mes, sin renovación automática) ->"
+        "introOffer": "Personal Pro · 30 días cada vez, {intro} las primeras {months} veces, después {standard}. →"
       },
       "facts": {
         "license": "licencia de código abierto",

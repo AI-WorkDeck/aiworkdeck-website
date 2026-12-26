@@ -195,8 +195,8 @@
       "demoDisclaimer": "Illustrative UI — no real client data"
     },
     "grant": {
-      "withDeadline": "Sign up before {deadline}: {amount} free to try the AI. Features are paid separately.",
-      "noDeadline": "{amount} free to try the AI. Features are paid separately."
+      "withDeadline": "Sign up before {deadline}: {amount} free to try the AI. Then top up as you go, no subscription needed.",
+      "noDeadline": "{amount} free to try the AI. Then top up as you go, no subscription needed."
     },
     "pricing": {
       "title": "Simple, Transparent Pricing",
@@ -213,10 +213,10 @@
         "cta": "Get started free"
       },
       "teaser": {
-        "line": "{price}/month for AI allowance, clipboard, staging and 3GB cloud storage.",
+        "line": "The software is free. Pay for the AI you use.",
         "primary": "Explore Pro benefits",
         "secondary": "Get started free",
-        "introOffer": "Intro offer: {intro}/mo for your first {months} months (regularly {standard}/mo), then standard pricing with no auto-renewal."
+        "introOffer": "Personal Pro · 30 days at a time, {intro} the first {months} times, then {standard}."
       },
       "internal": {
         "badge": "Recommended",
@@ -526,9 +526,6 @@
     "officialTitle": "Official Plugins",
     "officialTag": "Built and signed by AI WorkDeck",
     "officialIntro": "Plugins we build and maintain. Most ship with the desktop app and live in the left sidebar; all of them update automatically through the Marketplace. Third-party plugins can reach the same depth.",
-    "featureTitle": "Feature Unlocks",
-    "featureTag": "Buy once, valid on your account for good",
-    "featureIntro": "Remove the free-tier limits of built-in desktop features. After purchase, paste your account key into the desktop settings to activate.",
     "communityTitle": "Community Plugins",
     "howToDevelop": "How to develop",
     "emptyTitle": "No community plugins yet",
@@ -1321,7 +1318,7 @@
     "editProfile": "Edit profile",
     "nameDefaultBanner": "Add your name. It is what colleagues see on shared cases",
     "nameDefaultBannerCta": "Add name",
-    "statBalance": "Credits balance",
+    "statBalance": "Current balance",
     "statSkills": "Published skills",
     "statDownloads": "Total installs",
     "groupStart": "Get started",
@@ -1548,8 +1545,8 @@
       "priorityHint": "DeepSeek usage is paid from your Baoqingtian points first; when points run out it automatically uses your account balance. Other models and services use your account balance.",
       "fetchedAt": "Updated {time}"
     },
-    "rechargeProTip": "Tip: Personal Pro is {intro}/mo right now (regularly {monthly}/mo) and includes {monthlyCredits} Credits per 30 days, 3GB cloud storage, and unlimited clipboard.",
-    "rechargeProTipCta": "Get Personal Pro for ¥9.9 instead ->",
+    "rechargeProTip": "Personal Pro: {aiUse}. 30 days at a time, {intro} the first {months} times, then {standard}.",
+    "rechargeProTipCta": "See Personal Pro",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
       "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
@@ -2000,7 +1997,7 @@
         "missingPlatform": "This release has no {platform} build.",
         "allReleases": "Find earlier builds on the releases page",
         "whatsNew": "What’s new in this version",
-        "openSourceNote": "What you download is the Community Edition: the desktop app is open source under the AGPLv3, and the source lives on {repo}. Premium features such as AI chat, OCR and transcription call paid third-party services, so they need Credits first — the {pricing} explains how billing works.",
+        "openSourceNote": "What you download is the Community Edition: the desktop app is open source under the AGPLv3, and the source lives on {repo}. AI chat, text recognition and transcription are paid by use; the free credit at sign-up lets you try them first. Prices are on the {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "pricing page",
         "bilingualNote": "One installer covers every interface language. After installing, switch under Settings › Language; the interface, document editor and AI replies all follow. There is no separate English download.",
@@ -2057,7 +2054,7 @@
     "colBonus": "Top-up bonus",
     "colBenefits": "Perks",
     "benefitBadge": "Tier badge on your profile",
-    "benefitBonus": "Extra {bonus}‰ bonus on top-ups",
+    "benefitBonus": "Extra {bonus}% bonus on top-ups",
     "benefitEarlyAccess": "Early access to new features",
     "benefitSupportChannel": "Dedicated support channel",
     "benefitNoneYet": "—",
@@ -2215,9 +2212,7 @@
   "pricingPage": {
     "eyebrow": "Pricing",
     "title": "Pricing",
-    "metaDescription": "Pay as you go, Personal Pro at CNY 149 per month, or a dedicated deployment. Pro includes periodic Credits, unlimited clipboard and staging, and 3GB persistent cloud storage.",
-    "heroTitle": "Community Edition is free. Personal Pro is {price} a month.",
-    "heroSubtitle": "The desktop app is open source and free, and your files stay on your machine. Pro adds periodic Credits, 3GB of cloud storage and an unlimited clipboard; one purchase covers 30 days, with no automatic renewal.",
+    "heroTitle": "The software is free. Pay for the AI you use.",
     "why": {
       "title": "If the project is open source, why does it charge?",
       "steps": [
@@ -2285,8 +2280,8 @@
       },
       "topup": {
         "q": "What happens when the sign-up credit runs out?",
-        "aWxpay": "The free credit is for trying the AI. Features are paid separately. Top up any amount on your account page via WeChat Pay. There is no minimum and nothing renews automatically. Credits are then drawn down call by call at the vendor charge × 1.2 — you spend what you use, and the rest stays put. Topping up on our own site carries the lowest channel cost, and it’s the way we recommend.",
-        "aStripe": "The free credit is for trying the AI. Features are paid separately. Top up any amount on your account page via Stripe. There is no minimum and nothing renews automatically. Credits are then drawn down call by call at the vendor charge × 1.2 — you spend what you use, and the rest stays put. Topping up on our own site carries the lowest channel cost, and it’s the way we recommend."
+        "aWxpay": "The free credit is for trying the AI, not for buying plugins. Top up any amount on your account page via WeChat Pay. There is no minimum and nothing renews automatically. Credits are then drawn down call by call at the vendor charge × 1.2 — you spend what you use, and the rest stays put. Topping up on our own site carries the lowest channel cost, and it’s the way we recommend.",
+        "aStripe": "The free credit is for trying the AI, not for buying plugins. Top up any amount on your account page via Stripe. There is no minimum and nothing renews automatically. Credits are then drawn down call by call at the vendor charge × 1.2 — you spend what you use, and the rest stays put. Topping up on our own site carries the lowest channel cost, and it’s the way we recommend."
       },
       "negotiate": {
         "q": "Are the prices negotiable?",
@@ -2303,7 +2298,7 @@
       },
       "vendors": {
         "q": "What do the upstream services cost?",
-        "a": "Unit prices are whatever each vendor currently lists on its official pricing page; we don’t publish a price list of our own, and your credits are drawn down at the vendor charge × 1.2. These are the outside services the app calls, with their official pricing pages."
+        "a": "We charge what the vendor charges, times 1.2. Prices today:"
       }
     },
     "heroAside": "Your wallet balance never expires; the Pro allowance resets each period. They're tracked separately.",
@@ -2313,16 +2308,16 @@
     "faqPricesBriefBody": "If you need closed-source distribution, proprietary plugins, SaaS operation or official certification marks, talk to us about commercial licensing and the Certified programs.",
     "faqPricesBriefCta": "Email about commercial licensing",
     "creditsCrossLink": {
-      "before": "For how Credits are charged and what each AI service costs, see",
+      "before": "How prices are worked out:",
       "label": "FAQ · How we charge"
     },
     "openSource": {
-      "title": "Pay as you go",
-      "price": "Start free",
-      "desc": "Top up when needed and unlock features individually.",
-      "perk1": "Local projects, document editing and file organization",
-      "perk2": "{topup} buys 100 Credits, spent as you use online services",
-      "perk3": "Unlock clipboard and staging separately",
+      "title": "Top up",
+      "price": "from {amount}",
+      "desc": "Never expires. You pay for what you use.",
+      "perk1": "{amount} reviews about {count} contracts of around 10 pages",
+      "perk2": "{amount} is about {count} law or case look-ups",
+      "perk3": "Unlimited clipboard and file staging, free",
       "perk4": "200 MB phone-to-desktop relay, cleared once files arrive",
       "agplTitle": "AGPL boundary (non-exhaustive)",
       "agplCanLabel": "You may: ",
@@ -2331,21 +2326,20 @@
       "agplNeed": "offering WorkDeck or derivatives as a closed-source product/SaaS; providing network services without meeting AGPL network-interaction disclosure; shipping proprietary same-process plugins/customizations for closed commercial delivery; needing trademarks, certification marks, or official Certified endorsement.",
       "agplFootnote": "Non-exhaustive list; details in repo legal/ (including COMMERCIAL-LICENSE). Questions: hi@aiworkdeck.com.",
       "agplLegalLink": "View COMMERCIAL-LICENSE",
-      "ctaSecondary": "Top up and unlock"
+      "ctaSecondary": "Top up"
     },
     "pro": {
       "badge": "Recommended",
       "title": "Personal Pro",
-      "price": "{monthly} / mo",
+      "price": "{monthly} / 30 days",
       "trial": "One purchase covers 30 days. No automatic renewal.",
-      "perk1": "{monthlyCredits} Credits per 30 days, up to {weeklyCredits} every 7 days",
-      "perk2": "Unlimited clipboard history and file staging",
+      "perk1": "{monthly} of AI use, up to {weekly} a week",
       "perk3": "3GB persistent cloud storage with a shared project catalog",
       "perk4": "See usage, remaining allowance and reset times",
       "excludes": "Not included: multi-seat firm plans, on-prem, closed-source commercial licenses, Certified deployments; paid marketplace Skills billed per listing.",
-      "ctaPrimary": "Try it free first",
+      "ctaPrimary": "Get started free",
       "ctaSecondary": "Get Personal Pro",
-      "footnote": "Allowance expires each period and is not cash. Extra usage stops unless you enable wallet spending. Unlimited local features do not remove cloud storage limits.",
+      "footnote": "Unused AI does not carry over. When it runs out, AI stops unless you choose to use your balance.",
       "checkout": {
         "choosePlan": "Choose a Pro plan",
         "pay": "Pay",
@@ -2374,12 +2368,12 @@
         "successPending": "Confirming payment…",
         "successUnknown": "No payment result yet. If you were charged, check your account page shortly.",
         "bqtRenewHint": "Pro benefits come with your Baoqingtian membership. Renew it in the Baoqingtian app.",
-        "introSummary": "Intro rate: {intro}/mo for the first {months} months (regularly {standard}/mo), no auto-renewal.",
-        "valueSummary": "Includes {monthlyCredits} Credits / 30 days (up to {weeklyCredits} / 7 days) + 3GB cloud backup + unlimited clipboard & staging"
+        "introSummary": "30 days at a time, {intro} the first {months} times, then {standard}.",
+        "valueSummary": "{monthly} of AI use, up to {weekly} a week · 3GB persistent cloud storage with a shared project catalog"
       },
-      "introBadge": "Intro · 3 mo",
-      "introNote": "{intro}/mo for your first {months} months, then {standard}/mo (one-time pass, no auto-renewal)",
-      "ctaIntro": "Get Pro for {price}"
+      "introNote": "30 days at a time, {intro} the first {months} times, then {standard}.",
+      "ctaIntro": "Get Pro for {price}",
+      "iphone": "Except on iPhone: there the App Store renews it automatically, and you can cancel any time."
     },
     "team": {
       "title": "Dedicated deployment",
@@ -2414,10 +2408,6 @@
     },
     "saasFaq": {
       "title": "FAQ",
-      "trial": {
-        "q": "What are the trial rules?",
-        "a": "New-user trials are 14 days or 80 AI turns, whichever comes first. Progress is visible in-app; after the trial you can upgrade to Personal Pro or keep using local features that do not need cloud AI (per the product). One “call” = one user-started AI turn that returns a displayable assistant result (an entire stream counts as 1); failures with no result and pure local actions do not count. Details follow the purchase/trial agreement and in-app notices."
-      },
       "seats": {
         "q": "How are seats counted?",
         "a": "Personal Pro is one paid account. Firm and enterprise plans count activated paid seats: 5 seats means 5 people can sign in."
@@ -2436,7 +2426,7 @@
       },
       "allowance": {
         "q": "How do allowance and wallet balance differ?",
-        "a": "CNY 1 buys 1 Credit at current service prices. Pro includes {monthlyCredits} Credits per 30 days, capped at {weeklyCredits} every 7 days from the period start; the final week ends with the period. Allowance does not roll over and cannot buy permanent unlocks or be withdrawn. Wallet spending beyond the allowance requires opt-in."
+        "a": "Money you top up never expires and you pay for what you use. Pro includes {monthly} of AI use per 30 days, up to {weekly} a week; unused AI does not carry over."
       },
       "storage": {
         "q": "How do relay storage and cloud storage differ?",
@@ -2453,8 +2443,20 @@
       "body": "Estimate servers, staffing and first-year budget by team size, model mode and optional services.",
       "cta": "Open deployment planner"
     },
-    "heroSubtitleIntro": "Free open-source desktop workspace with local files. Get Personal Pro for {intro}/mo for your first {months} months (regularly {standard}/mo), including Credits, 3GB cloud storage, and unlimited clipboard. 30-day one-time pass, no auto-renewal.",
-    "metaDescriptionIntl": "AI WorkDeck is free and open source. Pay as you go for AI from a USD wallet, or self-host and use your own models. Dedicated deployments for firms are quoted individually."
+    "heroSubtitleIntro": "Money you top up never expires. Personal Pro is 30 days at a time: {intro} the first {months} times, then {standard}.",
+    "use": {
+      "title": "What things cost",
+      "law": "Law or case look-up",
+      "ocr": "Scanned page",
+      "asr": "Speech to text",
+      "company": "Company record",
+      "perCall": "{price} each",
+      "perPage": "{price} per page",
+      "perHour": "{price} per hour",
+      "fromPrice": "from {price}",
+      "ai": "AI chat is charged by actual use, and the app shows the cost after each answer.",
+      "rounded": "Amounts are rounded to the cent."
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2591,7 +2593,7 @@
         "videoLoading": "Loading video…",
         "videoError": "The video can't play right now — the connection may be slow or the link expired.",
         "videoRetry": "Try again",
-        "introOffer": "Intro offer: Personal Pro {intro}/mo for your first {months} months (regularly {standard}/mo, no auto-renewal) →"
+        "introOffer": "Personal Pro · 30 days at a time, {intro} the first {months} times, then {standard}. →"
       },
       "facts": {
         "license": "open-source license",

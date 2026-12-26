@@ -112,11 +112,12 @@ console.log('\n[2] 按钮模式');
     // 定价页正文（含 Team 段，Team 价带本身不含这些数字）与 meta 均不得含年付价 / 省 ¥298
     const txt = JSON.stringify(d.pricingPage);
     assert.doesNotMatch(txt, /1490|1,490|298|\{yearly\}/, `${lang} 定价页正文不得含年付价 / 省 ¥298`);
-    assert.doesNotMatch(d.pricingPage.metaDescription, /1490|298/, `${lang} meta 不得含 1490 / 298`);
-    assert.ok(d.pricingPage.metaDescription.includes('149'), `${lang} meta retains the monthly price`);
-    assert.strictEqual(d.pricingPage.pro.price, lang === 'zh' ? '{monthly} / 月' : '{monthly} / mo');
+    // 前几次的价和之后的价永远写在一起（业主 2026-12-26）
+    for (const text of [d.pricingPage.heroSubtitleIntro, d.pricingPage.pro.introNote, d.pricingPage.pro.checkout.introSummary, d.common.pricing.teaser.introOffer, d.home.ide.hero.introOffer, d.accountPage.rechargeProTip])
+      assert.ok(text.includes('{intro}') && text.includes('{standard}'), text);
+    assert.strictEqual(d.pricingPage.pro.price, lang === 'zh' ? '{monthly} / 30 天' : '{monthly} / 30 days');
     assert.strictEqual(d.pricingPage.team.title, lang === 'zh' ? '独立部署' : 'Dedicated deployment');
-    assert.ok(d.pricingPage.pro.perk1.includes('{monthlyCredits}') && d.pricingPage.pro.perk1.includes('{weeklyCredits}'));
+    assert.ok(d.pricingPage.pro.perk1.includes('{monthly}') && d.pricingPage.pro.perk1.includes('{weekly}'));
     assert.ok(!('yearly' in d.pricingPage.pro.checkout), `${lang} 结账字典不再有年付项`);
   }
   ok('关 → 暂未开放（不建单）；开 → monthly-only checkout（两站同一开关）；定价页无 1490/298');

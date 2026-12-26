@@ -6,7 +6,7 @@ import { Loader2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { formatPrice } from '@/lib/price';
-import { PRO_INTRO_MONTHS, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
+import { aiUseLine, PRO_INTRO_MONTHS, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
 import { proCheckoutMode } from '@/lib/pro-purchase-flag';
 import { goToTermsCard } from '@/lib/terms-required';
 import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
@@ -262,9 +262,7 @@ function ProCheckoutModal({
 
     const currentAmount = skuAmount(activeSku);
     const isIntroActive = activeSku === 'pro_monthly_intro';
-    const valueLine = labels.valueSummary
-        ?.replace('{monthlyCredits}', String(SUBSCRIPTION_LIMITS.monthlyCents / 100))
-        .replace('{weeklyCredits}', String(SUBSCRIPTION_LIMITS.weeklyCents / 100));
+    const valueLine = labels.valueSummary && aiUseLine(labels.valueSummary);
     const introLine = labels.introSummary && introText(labels.introSummary);
 
     const price = (

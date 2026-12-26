@@ -12,7 +12,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, CheckCircle, XCircle, Info } from 'lucide-react';
 import { siteConfig, formatSiteAmount } from '@/lib/site-config';
-import { SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
+import { aiUseLine, PRO_INTRO_MONTHS, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
+import { ServicePriceList } from '@/components/pricing/ServicePriceList';
+import type { ServicePrices } from '@/lib/service-prices';
 import { goToTermsCard } from '@/lib/terms-required';
 import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
 
@@ -26,7 +28,7 @@ import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
  */
 
 /** 快捷档位（本币整数单位）。美元档不按汇率折算人民币档，各取本地习惯的心理价位。 */
-const PRESET_UNITS: number[] = siteConfig.currency === 'USD' ? [10, 20, 50] : [50, 100, 300];
+const PRESET_UNITS: number[] = siteConfig.currency === 'USD' ? [10, 20, 50] : [10, 50, 100, 300];
 /** 单笔上限，与服务端 ORDER_MAX_CENTS（1,000,000 个最小单位）保持同一个数。 */
 const MAX_UNITS = 10000;
 const DEFAULT_UNITS = siteConfig.currency === 'USD' ? '20' : '100';
@@ -35,6 +37,7 @@ const RETURN_CONFIRM_TRIES = 10;
 const SCAN_CONFIRM_TRIES = 60;
 
 interface RechargeDialogProps {
+    prices: ServicePrices;
     open: boolean;
     /** 打开时填好的金额；不给就用默认档。 */
     initialUnits?: string;
@@ -44,7 +47,7 @@ interface RechargeDialogProps {
     onPaid: () => void;
 }
 
-export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid }: RechargeDialogProps) {
+export function RechargeDialog({ prices, open, initialUnits, onOpenChange, dict, onPaid }: RechargeDialogProps) {
     const t = dict.accountPage;
     const isRedirectChannel = siteConfig.paymentChannel === 'stripe';
     const [units, setUnits] = useState<string>(DEFAULT_UNITS);
@@ -262,9 +265,10 @@ export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid 
                             <div className="rounded-lg border border-king-forest/25 bg-king-mint-lightest/50 p-3.5 text-xs leading-relaxed text-neutral-dark-bg">
                                 <p className="font-medium text-king-forest">
                                     {t.rechargeProTip
-                                        .replace('{intro}', SAAS_PRICING.proIntroMonthly)
-                                        .replace('{monthly}', SAAS_PRICING.proMonthly)
-                                        .replace('{monthlyCredits}', String(SUBSCRIPTION_LIMITS.monthlyCents / 100))}
+                                        .replace('{aiUse}', aiUseLine(dict.pricingPage.pro.perk1))
+                                        .replace('{months}', String(PRO_INTRO_MONTHS))
+                                        .replace('{intro}', SITE_SAAS_PRICING.proIntroMonthly)
+                                        .replace('{standard}', SITE_SAAS_PRICING.proMonthly)}
                                 </p>
                                 <button
                                     type="button"
@@ -309,6 +313,14 @@ export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid 
                                 placeholder={t.customPlaceholder.replace('{max}', String(MAX_UNITS))}
                             />
                             {errorMsg && <p className="text-sm text-red-500">{errorMsg}</p>}
+                        </div>
+
+                        <div className="text-sm text-neutral-gray-dark">
+                            {prices.examples.map(line => <p key={line}>{line}</p>)}
+                            <details className="mt-2">
+                                <summary className="cursor-pointer text-king-forest">{prices.title}</summary>
+                                <div className="mt-2"><ServicePriceList prices={prices} compact /></div>
+                            </details>
                         </div>
 
                         <Button

@@ -195,8 +195,8 @@
       "demoDisclaimer": "Illustrative Benutzeroberfläche – keine echten Kundendaten"
     },
     "grant": {
-      "withDeadline": "Bei Registrierung vor dem {deadline}: {amount} gratis, um die AI zu testen. Funktionen kosten extra.",
-      "noDeadline": "{amount} gratis, um die AI zu testen. Funktionen kosten extra."
+      "withDeadline": "Bei Registrierung vor dem {deadline}: {amount} gratis, um die AI zu testen. Danach laden Sie nach Bedarf auf, ohne Abo.",
+      "noDeadline": "{amount} gratis, um die AI zu testen. Danach laden Sie nach Bedarf auf, ohne Abo."
     },
     "pricing": {
       "title": "Einfache, transparente Preise",
@@ -213,10 +213,10 @@
         "cta": "Kostenlos loslegen"
       },
       "teaser": {
-        "line": "{price}/Monat für AI-Kontingent, Zwischenablage, Staging und 3GB Cloud-Speicher.",
+        "line": "Die Software ist kostenlos. Bezahlen Sie die AI, die Sie nutzen.",
         "primary": "Pro-Vorteile entdecken",
         "secondary": "Kostenlos loslegen",
-        "introOffer": "Einführungspreis: {intro}/Monat in den ersten {months} Monaten (statt {standard}/Monat), ohne automatische Verlängerung."
+        "introOffer": "Personal Pro · Jeweils 30 Tage, die ersten {months} Male {intro}, danach {standard}."
       },
       "internal": {
         "badge": "Empfohlen",
@@ -526,9 +526,6 @@
     "officialTitle": "Offizielle Plugins",
     "officialTag": "Von AI WorkDeck entwickelt und signiert",
     "officialIntro": "Plugins, die wir selbst entwickeln und pflegen. Die meisten werden mit der Desktop-App ausgeliefert und befinden sich in der linken Seitenleiste; alle werden automatisch über den Marketplace aktualisiert. Plugins von Drittanbietern können dieselbe Tiefe erreichen.",
-    "featureTitle": "Feature-Freischaltungen",
-    "featureTag": "Einmal kaufen, dauerhaft auf Ihrem Konto gültig",
-    "featureIntro": "Entfernen Sie die Beschränkungen der kostenlosen Version integrierter Desktop-Funktionen. Fügen Sie nach dem Kauf Ihren Kontoschlüssel in den Desktop-Einstellungen ein, um sie zu aktivieren.",
     "communityTitle": "Community-Plugins",
     "howToDevelop": "So entwickeln Sie",
     "emptyTitle": "Noch keine Community-Plugins vorhanden",
@@ -1321,7 +1318,7 @@
     "editProfile": "Profil bearbeiten",
     "nameDefaultBanner": "Fügen Sie Ihren Namen hinzu. Er ist das, was Kollegen bei geteilten Fällen sehen",
     "nameDefaultBannerCta": "Namen hinzufügen",
-    "statBalance": "Guthaben an Credits",
+    "statBalance": "Aktueller Kontostand",
     "statSkills": "Veröffentlichte Skills",
     "statDownloads": "Installationen insgesamt",
     "groupStart": "Loslegen",
@@ -1548,8 +1545,8 @@
       "priorityHint": "DeepSeek-Nutzung wird zuerst mit Ihren Baoqingtian-Punkten bezahlt; reichen die Punkte nicht, wird automatisch Ihr Kontoguthaben verwendet. Andere Modelle und Dienste nutzen Ihr Kontoguthaben.",
       "fetchedAt": "Aktualisiert {time}"
     },
-    "rechargeProTip": "Tipp: Personal Pro kostet aktuell {intro}/Monat (statt {monthly}/Monat) und enthält {monthlyCredits} Credits pro 30 Tage sowie 3 GB Cloud.",
-    "rechargeProTipCta": "Stattdessen Personal Pro für ¥9.9 wählen ->",
+    "rechargeProTip": "Personal Pro: {aiUse}. Jeweils 30 Tage, die ersten {months} Male {intro}, danach {standard}.",
+    "rechargeProTipCta": "Personal Pro ansehen",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
       "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
@@ -2000,7 +1997,7 @@
         "missingPlatform": "Diese Version enthält keinen {platform}-Build.",
         "allReleases": "Frühere Builds finden Sie auf der Releases-Seite",
         "whatsNew": "Neuigkeiten in dieser Version",
-        "openSourceNote": "Was Sie herunterladen, ist die Community Edition: Die Desktop-App ist Open Source unter der AGPLv3, und der Quellcode befindet sich auf {repo}. Premium-Funktionen wie KI-Chat, OCR und Transkription nutzen kostenpflichtige Drittanbieter-Dienste und benötigen daher zunächst Credits – die {pricing} erklärt, wie die Abrechnung funktioniert.",
+        "openSourceNote": "Was Sie herunterladen, ist die Community Edition: Die Desktop-App ist Open Source unter der AGPLv3, und der Quellcode befindet sich auf {repo}. AI-Chat, Texterkennung und Transkription werden nach Nutzung bezahlt; mit dem Gratisguthaben bei der Registrierung können Sie sie zuerst testen. Preise: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "Preisseite",
         "bilingualNote": "Ein Installationsprogramm enthält alle Oberflächensprachen. Wechseln Sie nach der Installation unter Einstellungen › Sprache; Oberfläche, Dokumenteneditor und KI-Antworten folgen alle. Es gibt keinen separaten englischen Download.",
@@ -2057,7 +2054,7 @@
     "colBonus": "Aufladebonus",
     "colBenefits": "Vergünstigungen",
     "benefitBadge": "Stufenabzeichen in Ihrem Profil",
-    "benefitBonus": "Zusätzlicher {bonus}‰ Bonus bei Aufladungen",
+    "benefitBonus": "Zusätzlicher {bonus}% Bonus bei Aufladungen",
     "benefitEarlyAccess": "Früher Zugang zu neuen Funktionen",
     "benefitSupportChannel": "Eigener Support-Kanal",
     "benefitNoneYet": "—",
@@ -2215,9 +2212,7 @@
   "pricingPage": {
     "eyebrow": "Pricing",
     "title": "Preise",
-    "metaDescription": "Nutzungsbasierte Zahlung, Personal Pro für CNY 149 pro Monat oder eine dedizierte Bereitstellung. Pro umfasst regelmäßige Credits, unbegrenzte Zwischenablage und Staging sowie 3GB persistenten Cloud-Speicher.",
-    "heroTitle": "Community Edition ist kostenlos. Pro für Einzelpersonen kostet {price} im Monat.",
-    "heroSubtitle": "Die Desktop-App ist Open Source und kostenlos, Ihre Dateien bleiben auf Ihrem Rechner. Pro ergänzt Credits pro Zeitraum, 3 GB Cloud-Speicher und eine unbegrenzte Zwischenablage. Ein Kauf deckt 30 Tage ab, ohne automatische Verlängerung.",
+    "heroTitle": "Die Software ist kostenlos. Bezahlen Sie die AI, die Sie nutzen.",
     "why": {
       "title": "Wenn das Projekt Open Source ist, warum berechnet es dann Gebühren?",
       "steps": [
@@ -2285,8 +2280,8 @@
       },
       "topup": {
         "q": "Was passiert, wenn das Startguthaben aufgebraucht ist?",
-        "aWxpay": "Das Gratisguthaben ist zum Testen der AI. Funktionen kosten extra. Laden Sie einen beliebigen Betrag über WeChat Pay auf Ihrer Kontoseite auf. Es gibt kein Minimum und nichts verlängert sich automatisch. Das Guthaben wird dann Abruf für Abruf mit dem Anbieterpreis × 1,2 abgebucht — Sie zahlen nur, was Sie nutzen, der Rest bleibt liegen. Das Aufladen auf unserer eigenen Website verursacht die niedrigsten Kanalkosten und ist die von uns empfohlene Methode.",
-        "aStripe": "Das Gratisguthaben ist zum Testen der AI. Funktionen kosten extra. Laden Sie einen beliebigen Betrag über Stripe auf Ihrer Kontoseite auf. Es gibt kein Minimum und nichts verlängert sich automatisch. Das Guthaben wird dann Abruf für Abruf mit dem Anbieterpreis × 1,2 abgebucht — Sie zahlen nur, was Sie nutzen, der Rest bleibt liegen. Das Aufladen auf unserer eigenen Website verursacht die niedrigsten Kanalkosten und ist die von uns empfohlene Methode."
+        "aWxpay": "Das Gratisguthaben ist zum Testen der AI, nicht für den Kauf von Plugins. Laden Sie einen beliebigen Betrag über WeChat Pay auf Ihrer Kontoseite auf. Es gibt kein Minimum und nichts verlängert sich automatisch. Das Guthaben wird dann Abruf für Abruf mit dem Anbieterpreis × 1,2 abgebucht — Sie zahlen nur, was Sie nutzen, der Rest bleibt liegen. Das Aufladen auf unserer eigenen Website verursacht die niedrigsten Kanalkosten und ist die von uns empfohlene Methode.",
+        "aStripe": "Das Gratisguthaben ist zum Testen der AI, nicht für den Kauf von Plugins. Laden Sie einen beliebigen Betrag über Stripe auf Ihrer Kontoseite auf. Es gibt kein Minimum und nichts verlängert sich automatisch. Das Guthaben wird dann Abruf für Abruf mit dem Anbieterpreis × 1,2 abgebucht — Sie zahlen nur, was Sie nutzen, der Rest bleibt liegen. Das Aufladen auf unserer eigenen Website verursacht die niedrigsten Kanalkosten und ist die von uns empfohlene Methode."
       },
       "negotiate": {
         "q": "Sind die Preise verhandelbar?",
@@ -2303,7 +2298,7 @@
       },
       "vendors": {
         "q": "Was kosten die vorgelagerten Dienste?",
-        "a": "Die Einzelpreise entsprechen dem, was jeder Anbieter derzeit auf seiner offiziellen Preisseite ausweist; wir veröffentlichen keine eigene Preisliste, und Ihr Guthaben wird mit dem Anbieterpreis × 1,2 abgebucht. Dies sind die externen Dienste, die die App aufruft, mit ihren offiziellen Preisseiten."
+        "a": "Wir berechnen den Preis des Anbieters mal 1,2. Aktuelle Preise:"
       }
     },
     "heroAside": "Aufgeladenes Guthaben bleibt erhalten. Der Abonnement-Kontingent wird in jedem Zeitraum zurückgesetzt. Beides wird separat erfasst.",
@@ -2313,16 +2308,16 @@
     "faqPricesBriefBody": "Wenn Sie Closed-Source-Distribution, proprietäre Plugins, SaaS-Betrieb oder offizielle Zertifizierungszeichen benötigen, sprechen Sie mit uns über kommerzielle Lizenzierung und Certified-Programme. Personalschlüssel-Tabellen und OEM-Details werden per E-Mail-Anfrage behandelt und dominieren diese Seite nicht mehr.",
     "faqPricesBriefCta": "E-Mail zur kommerziellen Lizenzierung",
     "creditsCrossLink": {
-      "before": "Wie Credits abgerechnet werden und was jeder KI-Dienst kostet, steht unter",
+      "before": "So kommen die Preise zustande:",
       "label": "FAQ · So berechnen wir Gebühren"
     },
     "openSource": {
-      "title": "Pay-as-you-go",
-      "price": "Kostenlos starten",
-      "desc": "Bei Bedarf aufladen und Funktionen einzeln freischalten.",
-      "perk1": "Lokale Projekte, Dokumentbearbeitung und Dateiorganisation",
-      "perk2": "{topup} Aufladung = 100 Credits, abgerechnet nach Servicenutzung",
-      "perk3": "Zwischenablage und Staging separat freischalten",
+      "title": "Aufladen",
+      "price": "ab {amount}",
+      "desc": "Verfällt nicht. Sie zahlen, was Sie nutzen.",
+      "perk1": "{amount} reichen für etwa {count} Verträge mit rund 10 Seiten",
+      "perk2": "{amount} reichen für etwa {count} Gesetzes- oder Fallrecherchen",
+      "perk3": "Zwischenablage und Dateiablage ohne Limit, kostenlos",
       "perk4": "200MB temporärer Relais-Speicher, nach Empfang freigegeben",
       "agplTitle": "AGPL-Grenzen (nicht abschließend)",
       "agplCanLabel": "Sie dürfen: ",
@@ -2331,21 +2326,20 @@
       "agplNeed": "Angebot von WorkDeck oder Ableitungen als Closed-Source-Produkt/SaaS; Bereitstellung von Netzwerkdiensten ohne Erfüllung der AGPL-Offenlegungspflichten zur Netzwerkinteraktion; Auslieferung proprietärer Plugins/Anpassungen im selben Prozess für eine geschlossene kommerzielle Lieferung; Bedarf an Marken, Zertifizierungszeichen oder offizieller Certified-Unterstützung.",
       "agplFootnote": "Nicht abschließende Liste; Details im Repository unter legal/ (einschließlich COMMERCIAL-LICENSE). Fragen: hi@aiworkdeck.com.",
       "agplLegalLink": "COMMERCIAL-LICENSE ansehen",
-      "ctaSecondary": "Aufladen und freischalten"
+      "ctaSecondary": "Aufladen"
     },
     "pro": {
       "badge": "Empfohlen",
       "title": "Personal Pro",
-      "price": "{monthly} / Monat",
+      "price": "{monthly} / 30 Tage",
       "trial": "Ein Kauf deckt 30 Tage ab. Keine automatische Verlängerung.",
-      "perk1": "{monthlyCredits} Credits pro 30 Tagen, bis zu {weeklyCredits} alle 7 Tage",
-      "perk2": "Unbegrenzter Zwischenablage-Verlauf und Datei-Ablage",
+      "perk1": "AI-Nutzung im Wert von {monthly}, höchstens {weekly} pro Woche",
       "perk3": "3GB dauerhafter Cloud-Speicher mit gemeinsamem Projektkatalog",
       "perk4": "Verbrauch, verbleibendes Kontingent und Zurücksetzungszeiten einsehen",
       "excludes": "Nicht enthalten: Mehrplatz-Lizenzen für Kanzleien, On-Premises, Closed-Source-Kommerzlizenzen, Certified-Bereitstellungen; kostenpflichtige Marketplace-Skills werden pro Eintrag abgerechnet.",
-      "ctaPrimary": "Vor dem Abonnieren testen",
+      "ctaPrimary": "Kostenlos loslegen",
       "ctaSecondary": "Personal Pro holen",
-      "footnote": "Das Kontingent läuft am Ende jedes Zeitraums ab und ist kein Guthaben. Bei zusätzlicher Nutzung stoppt der Dienst, sofern Sie die Wallet-Nutzung nicht aktivieren. Unbegrenzte lokale Funktionen heben die Cloud-Speicherlimits nicht auf.",
+      "footnote": "Nicht genutzte AI wird nicht übertragen. Ist sie aufgebraucht, stoppt die AI, außer Sie nutzen Ihr Guthaben.",
       "checkout": {
         "choosePlan": "Pro-Tarif wählen",
         "pay": "Bezahlen:",
@@ -2374,12 +2368,12 @@
         "successPending": "Zahlung wird bestätigt…",
         "successUnknown": "Noch kein Zahlergebnis vorhanden. Falls Ihnen etwas belastet wurde, überprüfen Sie in Kürze Ihre Kontoseite.",
         "bqtRenewHint": "Pro-Vorteile sind in der Baoqingtian-Mitgliedschaft enthalten. Verlängern Sie sie in der Baoqingtian-App.",
-        "introSummary": "Einführungspreis: {intro}/Monat für {months} Monate (regulär {standard}/Monat), keine automatische Abbuchung.",
-        "valueSummary": "Inkl. {monthlyCredits} Credits / 30 Tage (bis {weeklyCredits} / 7 Tage) + 3 GB Cloud-Backup + unbegrenzte Zwischenablage"
+        "introSummary": "Jeweils 30 Tage, die ersten {months} Male {intro}, danach {standard}.",
+        "valueSummary": "AI-Nutzung im Wert von {monthly}, höchstens {weekly} pro Woche · 3GB dauerhafter Cloud-Speicher mit gemeinsamem Projektkatalog"
       },
-      "introBadge": "3 Monate Intro",
-      "introNote": "{intro}/Monat für die ersten {months} Monate, danach {standard}/Monat (keine Auto-Verlängerung)",
-      "ctaIntro": "Pro für {price} holen"
+      "introNote": "Jeweils 30 Tage, die ersten {months} Male {intro}, danach {standard}.",
+      "ctaIntro": "Pro für {price} holen",
+      "iphone": "Ausnahme iPhone: Dort verlängert der App Store automatisch; Sie können jederzeit kündigen."
     },
     "team": {
       "title": "Dedizierte Bereitstellung",
@@ -2414,10 +2408,6 @@
     },
     "saasFaq": {
       "title": "FAQ",
-      "trial": {
-        "q": "Welche Regeln gelten für die Testphase?",
-        "a": "Die Testphase für neue Nutzer dauert 14 Tage oder 80 KI-Durchläufe, je nachdem, was zuerst eintritt. Der Fortschritt ist in der App sichtbar; nach der Testphase können Sie auf Personal Pro upgraden oder weiterhin lokale Funktionen ohne Cloud-KI nutzen (je nach Produkt). Ein „Aufruf“ = ein vom Nutzer gestarteter KI-Durchlauf mit einem darstellbaren Assistenten-Ergebnis (ein gesamter Stream zählt als 1); Fehlversuche ohne Ergebnis und rein lokale Aktionen zählen nicht. Details regeln der Kauf-/Testvertrag sowie Hinweise in der App."
-      },
       "seats": {
         "q": "Wie werden Plätze gezählt?",
         "a": "Personal Pro ist ein bezahltes Konto. Kanzlei- und Unternehmenspläne zählen aktivierte bezahlte Plätze: 5 Plätze bedeuten, dass sich 5 Personen anmelden können."
@@ -2436,7 +2426,7 @@
       },
       "allowance": {
         "q": "Worin unterscheiden sich Kontingent und Wallet-Guthaben?",
-        "a": "1 CNY kauft 1 Credit zu aktuellen Servicepreisen. Pro enthält {monthlyCredits} Credits pro 30 Tagen, begrenzt auf {weeklyCredits} alle 7 Tage ab Periodenbeginn; die letzte Woche endet mit der Periode. Das Kontingent wird nicht übertragen, kann keine dauerhaften Freischaltungen kaufen und nicht ausgezahlt werden. Wallet-Ausgaben über das Kontingent hinaus erfordern eine Opt-in-Zustimmung."
+        "a": "Aufgeladenes Guthaben verfällt nicht, und Sie zahlen, was Sie nutzen. Pro enthält je 30 Tage AI-Nutzung im Wert von {monthly}, höchstens {weekly} pro Woche; Nichtgenutztes wird nicht übertragen."
       },
       "storage": {
         "q": "Worin unterscheiden sich Relais-Speicher und Cloud-Speicher?",
@@ -2453,8 +2443,20 @@
       "body": "Schätzen Sie Server, Personal und Erstjahresbudget je nach Teamgröße, Modellmodus und optionalen Diensten.",
       "cta": "Deployment-Planer öffnen"
     },
-    "heroSubtitleIntro": "Kostenloser Open-Source-Desktop. Personal Pro kostet in den ersten {months} Monaten {intro}/Monat (statt {standard}/Monat) inkl. Credits, 3 GB Cloud-Speicher und unbegrenzter Zwischenablage – Einmalkauf für 30 Tage.",
-    "metaDescriptionIntl": "AI WorkDeck ist kostenlos und Open Source. Bezahlen Sie KI nutzungsbasiert aus einem USD-Guthaben, oder hosten Sie selbst und nutzen Sie Ihre eigenen Modelle. Dedizierte Bereitstellungen für Kanzleien werden individuell angeboten."
+    "heroSubtitleIntro": "Aufgeladenes Guthaben verfällt nicht. Personal Pro gilt jeweils 30 Tage: die ersten {months} Male {intro}, danach {standard}.",
+    "use": {
+      "title": "Was kostet was",
+      "law": "Gesetzes- oder Fallrecherche",
+      "ocr": "Gescannte Seite",
+      "asr": "Sprache zu Text",
+      "company": "Firmendaten",
+      "perCall": "{price} pro Abfrage",
+      "perPage": "{price} pro Seite",
+      "perHour": "{price} pro Stunde",
+      "fromPrice": "ab {price}",
+      "ai": "Der AI-Chat wird nach tatsächlicher Nutzung berechnet; die App zeigt die Kosten nach jeder Antwort.",
+      "rounded": "Beträge auf den Cent gerundet."
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2591,7 +2593,7 @@
         "videoLoading": "Video wird geladen…",
         "videoError": "Das Video kann gerade nicht abgespielt werden – die Verbindung ist vielleicht langsam oder der Link abgelaufen.",
         "videoRetry": "Erneut versuchen",
-        "introOffer": "Einführungsangebot: Personal Pro {intro}/Monat für die ersten {months} Monate (regulär {standard}/Monat, keine Auto-Verlängerung) ->"
+        "introOffer": "Personal Pro · Jeweils 30 Tage, die ersten {months} Male {intro}, danach {standard}. →"
       },
       "facts": {
         "license": "Open-Source-Lizenz",
