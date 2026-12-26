@@ -15,7 +15,7 @@ import {
     type LedgerEntry,
     type LedgerKind,
 } from './credits';
-import { computeGrowth, tierFor } from './membership';
+import { accountHasLevels, computeGrowth, tierFor } from './membership';
 import { bqtProRightsUntil } from './bqt-member';
 
 /**
@@ -141,7 +141,7 @@ export function settleOrderPaid(
             // 「退未消耗余额」变相提现。ledgerKind 复用既有 'gift'，不扩 kind 枚举；
             // 幂等由 markOrderPaid 的 alreadyPaid 短路保证（走到这里必是首次结算）。
             const { growthPoints } = computeGrowth(db, order.userId);
-            const permille = tierFor(growthPoints).bonusPermille;
+            const permille = accountHasLevels(order.userId) ? tierFor(growthPoints).bonusPermille : 0;
             const bonus = Math.floor((order.amount * permille) / 1000);
             if (bonus > 0) {
                 grantCredits(db, {

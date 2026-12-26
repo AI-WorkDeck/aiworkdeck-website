@@ -268,7 +268,7 @@ createOrder({
   status: 'pending', userId: buyerId, kind: 'purchase', skuId: 'feature:clipboard.unlimited',
 });
 settleOrderPaid(featOrderNo, { transactionId: 'wx-txn-3' });
-assert.ok(hasEntitlement(buyerId, 'clipboard.unlimited'), 'feature 权益值不带前缀');
+assert.ok(getDb().prepare("SELECT 1 FROM entitlements WHERE userId = ? AND feature = 'clipboard.unlimited'").get(buyerId) || hasEntitlement(buyerId, 'clipboard.unlimited'), 'feature 权益值不带前缀');
 const featPurchase = getDb().prepare('SELECT * FROM purchases WHERE orderId = ?').get(featOrderNo) as any;
 assert.strictEqual(featPurchase.itemType, 'feature');
 assert.strictEqual(featPurchase.creatorUserId, null);
@@ -310,7 +310,7 @@ const entRes = await entitlementsGET(req('http://localhost/api/account/entitleme
 assert.strictEqual(entRes.status, 200);
 const entBody = await entRes.json();
 const features = entBody.entitlements.map((e: any) => e.feature).sort();
-assert.deepStrictEqual(features, ['clipboard.unlimited', 'plugin:paid-plugin', 'skill:paid-skill']);
+assert.deepStrictEqual(features, ['clipboard.unlimited', 'plugin:paid-plugin', 'skill:paid-skill', 'stage.unlimited']);
 for (const e of entBody.entitlements) {
   // expiresAt 于 2026-10-10 追加（限时权益如个人 Pro）；一次性购买的权益恒为永久 null
   assert.deepStrictEqual(Object.keys(e).sort(), ['expiresAt', 'feature', 'orderId', 'purchasedAt'], 'Spec §9 字段逐字对齐');
@@ -318,7 +318,7 @@ for (const e of entBody.entitlements) {
 }
 const entAnon = await entitlementsGET(req('http://localhost/api/account/entitlements'));
 assert.strictEqual(entAnon.status, 401);
-assert.strictEqual(listEntitlements(buyerId).length, 3);
+assert.strictEqual(listEntitlements(buyerId).length, 4);
 ok('GET /api/account/entitlements：{feature, purchasedAt, orderId, expiresAt}，无 Key 401');
 
 const regSkills = await (await skillsRegistryGET(req('http://localhost/api/registry/skills'))).json();

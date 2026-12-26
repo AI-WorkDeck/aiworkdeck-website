@@ -42,6 +42,12 @@ export const FEATURE_PRODUCTS: FeatureProduct[] = [
   },
 ];
 
+/**
+ * 这两项对所有账户免费（业主 2026-12-26，item 722）。仍留在目录里：已发布的桌面端会照旧发起购买，
+ * 服务端答「已拥有」、不扣款，桌面端随即刷新并解锁；已经买过的记录也还要显示名称。
+ */
+export const isFreeFeature = (feature: string): boolean => FEATURE_PRODUCTS.some(p => p.key === feature);
+
 export function getFeatureProduct(key: string): (FeatureProduct & { priceCents: number }) | undefined {
   const product = FEATURE_PRODUCTS.find(p => p.key === key);
   if (!product) return undefined;

@@ -4,7 +4,8 @@ import { getDb, withTransaction } from './db';
 import { getSkill } from './skills-store';
 import { localizeSkill } from './skill-en';
 import { getPlugin } from './plugins-store';
-import { getFeatureProduct } from './products';
+import { FEATURE_PRODUCTS, getFeatureProduct } from './products';
+import { FREE_CREDIT_RULE_DATE } from './site-config';
 import { findUserById, isDeletedUser } from './users';
 import { AUTHOR_PERCENT, termsOf } from './order-terms';
 // 直接依赖 credits 而不是 wallet：wallet 会 import 本模块的 fulfillPurchase，绕道即成环
@@ -180,6 +181,12 @@ export function listEntitlements(userId: string): EntitlementRow[] {
     else if (existing.expiresAt !== null && (pro.expiresAt === null || pro.expiresAt > existing.expiresAt)) {
       existing.expiresAt = pro.expiresAt;
     }
+  }
+  // 对所有账户免费的功能：不写库，读的时候补上，已发布的桌面端据此解锁
+  for (const { key: feature } of FEATURE_PRODUCTS) {
+    const existing = rows.find(e => e.feature === feature);
+    if (!existing) rows.push({ feature, orderId: 'free', createdAt: `${FREE_CREDIT_RULE_DATE}T00:00:00.000Z`, expiresAt: null });
+    else existing.expiresAt = null;
   }
   return rows;
 }

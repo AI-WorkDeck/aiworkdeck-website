@@ -10,7 +10,7 @@ import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-const FEATURES = ['feature:clipboard.unlimited', 'feature:stage.unlimited'];
+const FEATURES = ['plugin:test-one', 'plugin:test-two']; // two plug-ins for sale
 if (process.argv[2] === 'buy') { // a second process of the server, started below
   const { purchaseWithCredits } = await import('../lib/purchases');
   while (Date.now() < Number(process.argv[5])) { /* both start at the same moment */ }
@@ -18,6 +18,9 @@ if (process.argv[2] === 'buy') { // a second process of the server, started belo
   process.exit(0);
 }
 assert.ok(!fs.existsSync('package.json') && !fs.existsSync('data'), 'Run in an empty temporary directory');
+const at = new Date().toISOString();
+fs.mkdirSync('data', { recursive: true });
+fs.writeFileSync('data/plugins.json', JSON.stringify(['test-one', 'test-two'].map(id => ({ id, name: id, version: '1.0.0', description: 'x', permissions: [], status: 'approved', authorId: 'nobody', authorName: 'x', publishedAt: at, submittedAt: at, updatedAt: at, downloads: 0, priceCents: 1990, pricingModel: 'once' }))));
 process.env.GW_SIGNUP_GRANT_CENTS = '2000';
 for (const k of ['GW_SIGNUP_GRANT_START_AT', 'GW_SIGNUP_GRANT_END_AT']) delete process.env[k];
 globalThis.fetch = async () => { throw new Error('no network'); };
@@ -29,13 +32,12 @@ const { generateApiKey } = await import('../lib/api-keys');
 const { grantSignupBonus } = await import('../lib/signup-grant');
 const { getBalance, getBalanceBreakdown, getRefundableCents, grantCredits, refundSpend, spendCredits } = await import('../lib/credits');
 const { hasEntitlement, purchaseWithCredits } = await import('../lib/purchases');
-const { getFeatureProduct } = await import('../lib/products');
 const { giveConsent } = await import('../lib/web-ai/consent');
 const { markSubmitted, releaseRequest, reserveRequest, settleRequest, webReserveCents } = await import('../lib/web-ai/store');
 const { POST } = await import('../app/api/account/purchase/route');
 const { GET: me } = await import('../app/api/account/me/route');
 
-const price = getFeatureProduct('clipboard.unlimited')!.priceCents, sign = siteConfig.currencySymbol;
+const price = 1990, sign = siteConfig.currencySymbol;
 let n = 0;
 const account = async (paid = 0, free: 'new' | 'old' | 'none' = 'new') => {
   const { user } = await createUser({ username: `free${++n}`, displayName: 'x', email: `free${n}@firm.example`, password: 'made-up-password' });
@@ -70,7 +72,7 @@ const call = async (id: string, body: object) => {
   const id = await account(500);
   const r = purchaseWithCredits(id, FEATURES[0]); assert.deepEqual(r, { error: 'insufficient_credits', topUpCents: Math.ceil((price - 500) / 100) * 100 });
   topUp(id, (r as { topUpCents: number }).topUpCents);
-  assert.ok('ok' in purchaseWithCredits(id, FEATURES[0])); assert.ok(hasEntitlement(id, 'clipboard.unlimited'));
+  assert.ok('ok' in purchaseWithCredits(id, FEATURES[0])); assert.ok(hasEntitlement(id, 'plugin:test-one'));
   assert.deepEqual(parts(id), { free: 2000, rest: 500 + Math.ceil((price - 500) / 100) * 100 - price });
 }
 { // a gift code, earnings and a bonus pay for features as before
