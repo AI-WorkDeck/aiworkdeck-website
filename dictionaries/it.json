@@ -2803,7 +2803,7 @@
       "redaction": {
         "label": "Oscuramento",
         "title": "Esamina i dettagli sensibili prima di condividerli.",
-        "body": "L'oscuramento si apre nel pannello sinistro. Scegli un file, esamina l'anteprima e genera una copia. Aggiungi termini sensibili e scegli sostituzioni numerate o mascheramento con asterischi.",
+        "body": "L'oscuramento si apre nel pannello sinistro. Scegli un file, leggi tutta l'anteprima e genera una copia. Il rilevamento automatico può tralasciare qualcosa; aggiungi ciò che manca come termini sensibili. Scegli sostituzioni numerate o mascheramento con asterischi.",
         "points": [
           "Regole locali, senza chiamata a un LLM",
           "DOCX, PDF basati su testo e testo UTF-8",

@@ -2763,7 +2763,7 @@
       "redaction": {
         "label": "Redaksi",
         "title": "Tinjau informasi sensitif sebelum dibagikan.",
-        "body": "Redaksi terbuka di panel kiri. Pilih file, tinjau pratinjau, dan buat salinannya. Tambahkan istilah sensitif lalu pilih penggantian bernomor atau penyamaran dengan tanda bintang.",
+        "body": "Redaksi terbuka di panel kiri. Pilih file, baca seluruh pratinjau, dan buat salinannya. Deteksi otomatis bisa melewatkan sesuatu; tambahkan yang terlewat sebagai istilah sensitif. Pilih penggantian bernomor atau penyamaran dengan tanda bintang.",
         "points": [
           "Aturan lokal, tanpa panggilan LLM",
           "DOCX, PDF berbasis teks, dan teks UTF-8",

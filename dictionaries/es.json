@@ -2811,7 +2811,7 @@
       "redaction": {
         "label": "Redacción de datos sensibles",
         "title": "Revisa los detalles sensibles antes de compartir.",
-        "body": "La herramienta de redacción se abre en el panel izquierdo. Elige un archivo, revisa la vista previa y genera una copia. Añade términos sensibles y elige sustituciones numeradas o enmascaramiento con asteriscos.",
+        "body": "La herramienta de redacción se abre en el panel izquierdo. Elige un archivo, lee toda la vista previa y genera una copia. La detección automática puede pasar algo por alto; añade lo que falte como términos sensibles. Elige sustituciones numeradas o enmascaramiento con asteriscos.",
         "points": [
           "Reglas locales, sin llamadas al LLM",
           "DOCX, PDF basado en texto y texto UTF-8",

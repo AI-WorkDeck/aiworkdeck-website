@@ -2799,7 +2799,7 @@
       "redaction": {
         "label": "Redaction",
         "title": "Review sensitive details before sharing.",
-        "body": "Redaction opens in the left panel. Choose a file, review the preview and generate a copy. Add sensitive terms and choose numbered replacements or asterisk masking.",
+        "body": "Redaction opens in the left panel. Choose a file, read the preview through and generate a copy. Automatic detection can miss something; add what it missed as sensitive terms. Choose numbered replacements or asterisk masking.",
         "points": [
           "Local rules, without an LLM call",
           "DOCX, text-based PDF and UTF-8 text",

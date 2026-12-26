@@ -1313,8 +1313,8 @@ export const RELEASES: ReleaseNote[] = [
         },
         items: [
             {
-                zh: '中文姓名脱敏改为默认自动识别（基于常见姓氏和上下文规则），不用再逐个手动输入姓名。', 'zh-hant': '中文姓名脫敏改為預設自動識別（基於常見姓氏和上下文規則），不用再逐個手動輸入姓名。',
-                en: 'Chinese name redaction now detects names automatically by default, using common surnames and context rules, instead of requiring you to enter each name by hand.',
+                zh: '中文姓名脱敏改为默认自动识别（基于常见姓氏和上下文规则），不用再逐个手动输入姓名。自动识别可能有遗漏，请核对预览。', 'zh-hant': '中文姓名脫敏改為預設自動識別（基於常見姓氏和上下文規則），不用再逐個手動輸入姓名。自動識別可能有遺漏，請核對預覽。',
+                en: 'Chinese name redaction now detects names automatically by default, using common surnames and context rules, instead of requiring you to enter each name by hand. Automatic detection can miss something, so please check the preview.',
             },
             {
                 zh: 'AI 回复分层展示：思考、执行过程和正式回复分开呈现，可以固定查看进度。', 'zh-hant': 'AI 回覆分層展示：思考、執行過程和正式回覆分開呈現，可以固定查看進度。',
@@ -1783,8 +1783,8 @@ export const RELEASES: ReleaseNote[] = [
                 en: 'Fixed several ways edits could quietly disappear: switching projects, returning to the project list, or signing out no longer discards what was just typed, and compressing chat history no longer drops the last paragraph.',
             },
             {
-                zh: '补齐脱敏遗漏：PDF 中被换行拆开的敏感字串、DOCX 的页眉页脚现在也在脱敏扫描范围内；同时修正了把案号、快递单号误判成身份证或银行卡号而错误打码的问题。', 'zh-hant': '補齊脫敏遺漏：PDF 中被換行拆開的敏感字串、DOCX 的頁眉頁腳現在也在脫敏掃描範圍內；同時修正了把案號、快遞單號誤判成身份證或銀行卡號而錯誤打碼的問題。',
-                en: 'Closed redaction gaps: sensitive strings split across a line break in PDFs, and headers and footers in Word documents, are now scanned too; case numbers and tracking numbers are no longer mistaken for ID or bank card numbers and blacked out by mistake.',
+                zh: '减少脱敏遗漏：PDF 中被换行拆开的敏感字串、DOCX 的页眉页脚现在也在脱敏扫描范围内；同时修正了把案号、快递单号误判成身份证或银行卡号而错误打码的问题。', 'zh-hant': '減少脫敏遺漏：PDF 中被換行拆開的敏感字串、DOCX 的頁眉頁腳現在也在脫敏掃描範圍內；同時修正了把案號、快遞單號誤判成身份證或銀行卡號而錯誤打碼的問題。',
+                en: 'Fewer redaction gaps: sensitive strings split across a line break in PDFs, and headers and footers in Word documents, are now scanned too; case numbers and tracking numbers are no longer mistaken for ID or bank card numbers and blacked out by mistake.',
             },
             {
                 zh: '修复设置里选了「仅本地」仍会把内容发去云端模型的问题，本地模式现在名副其实。', 'zh-hant': '修復設定裡選了「僅本地」仍會把內容發去雲端模型的問題，本地模式現在名副其實。',

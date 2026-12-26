@@ -2763,7 +2763,7 @@
       "redaction": {
         "label": "Penyuntingan",
         "title": "Semak butiran sensitif sebelum berkongsi.",
-        "body": "Penyuntingan dibuka dalam panel kiri. Pilih fail, semak pratonton dan jana salinan. Tambah istilah sensitif dan pilih penggantian bernombor atau penutupan dengan tanda bintang.",
+        "body": "Penyuntingan dibuka dalam panel kiri. Pilih fail, baca keseluruhan pratonton dan jana salinan. Pengesanan automatik mungkin terlepas sesuatu; tambah apa yang terlepas sebagai istilah sensitif. Pilih penggantian bernombor atau penutupan dengan tanda bintang.",
         "points": [
           "Peraturan setempat, tanpa panggilan LLM",
           "DOCX, PDF berasaskan teks dan teks UTF-8",
