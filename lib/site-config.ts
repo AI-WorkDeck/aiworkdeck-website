@@ -3,7 +3,8 @@
  *
  * 一套代码、两个部署、两份数据：
  * - `cn`   www.aiworkdeck.com   北京 ECS，ICP 备案，人民币 / 微信支付，中国法
- * - `intl` www.workdeck.ai      新加坡 ECS（.ai 不可备案，只能落境外），美元 / Stripe；两站均由公富运营
+ * - `intl` www.workdeck.ai      新加坡 ECS（.ai 不可备案，只能落境外），美元 / Stripe；由 Zhen Shan Mei Grace Legacy US Limited 运营
+ *   （`cn` 由北京公富运营）
  *
  * 两站**账户体系完全独立**：各自一个 `data/` 目录、一个 SQLite 库、一份 users.json。
  * 这是接受的代价，不是待修的缺陷；用户面的说明见 `/start` 与账户页的站点提示。
@@ -33,11 +34,11 @@ export const SITE_ID: SiteId =
   process.env.NEXT_PUBLIC_AWD_SITE === 'intl' ? 'intl' : 'cn';
 
 export interface SiteLegalEntity {
-  /** 法定名称（中文）。 */
+  /** 法定名称（中文）。没有中文法定名称的主体留空串，展示处回落 nameEn。 */
   nameZh: string;
   /** 用户确认的英文名称。 */
   nameEn: string;
-  /** 统一社会信用代码。 */
+  /** 统一社会信用代码；美国主体为特拉华州公司档案号。 */
   registrationNo: string;
   /** 注册号在法律文本里的称呼。 */
   registrationLabel: { zh: string; en: string; 'zh-hant'?: string };
@@ -55,7 +56,9 @@ export interface SiteLegalEntity {
   incorporatedOn?: string;
   /** 登记机关与法定代表人，依据用户提供的公司登记资料。 */
   registrationAuthority: { zh: string; en: string };
-  legalRepresentative: { zh: string; en: string };
+  legalRepresentative?: { zh: string; en: string };
+  /** schema.org PostalAddress 的分项。 */
+  postalAddress: { streetAddress: string; addressLocality: string; addressRegion?: string; postalCode?: string; addressCountry: string };
   /** 争议解决机构与规则，法律文本正文引用。 */
   forum: { zh: string; en: string };
   /** 适用法。 */
@@ -99,20 +102,62 @@ export interface SiteConfig {
   offersWpsAddin: boolean;
 }
 
-/** 保留原条款生效日期；2026-11-16 主体资料修订不倒造新的签署或生效日期。 */
+/**
+ * 国际站改由美国公司运营的上线日期，全站共用这一个值。
+ * 上线前改成真实日期（YYYY-MM-DD）；要用它的文字上线而它没填，正式构建失败，本地预览用 NEXT_PUBLIC_AWD_DRAFT=1 放行。
+ */
+export const INTL_LAUNCH_DATE: string = '2026-12-26';
+
+/**
+ * 国际站服务条款的版本号，记进每一条同意记录。首版与上线日期相同，但它是单独的值：
+ * 以后改条款只改这里，并用 scripts/snapshot-terms.mts 存下新版本的固定副本。
+ */
+export const INTL_TERMS_VERSION: string = '2026-12-26';
+
+/**
+ * 国际站原签约方是北京公富的老账户能不能换约。false：不显示同意卡片，换约请求拒绝，网页上也不收新的款；
+ * 改成 true 才放开，改后重新构建。网站和发通知邮件的脚本都只读这一处，不能用环境变量改。香港公司的账户不受影响。
+ * 写成对象，只为检查脚本能把两种状态都测到。
+ */
+export const INTL_GONGFU_MOVE: { allowed: boolean } = { allowed: false };
+export const gongfuCanMove = (): boolean => INTL_GONGFU_MOVE.allowed;
+
+/** 服务器日志里的提问和回答是否已经全部停止记录：false 时公告写「大部分已停止」，全部核实后改成 true。邮件稿也看这一处。 */
+export const INTL_LOGS_ALL_STOPPED: boolean = false;
+
+/** 国际站出境告知的版本，随单独同意一起记下；改告知内容时改它。 */
+export const INTL_CROSS_BORDER_VERSION: string = '2026-12-26';
+
+/** 给国际站老账户的邮件和网站公告都已发出的日期。与上线同一晚就不用改；提前通知时填实际日期。 */
+export const INTL_NOTICE_DATE: string = INTL_LAUNCH_DATE;
+
+/** 国际站原签约方由香港公司换成北京公富的时刻，北京时间：早于它注册的账户是香港公司版，等于或晚于它的是北京公富版。 */
+export const INTL_PREVIOUS_SWITCH: string = '2026-11-17 00:00';
+
+/** 国内站隐私政策更新：公告发布日，和新文字的生效日。生效日须晚于公告发布日。 */
+export const CN_PRIVACY_NOTICE_DATE: string = 'YYYY-MM-DD';
+export const CN_PRIVACY_NEW_DATE: string = '2027-01-12';
+
+/** YYYY-MM-DD 加减天数；还没填的日期原样返回。 */
+export function addDays(date: string, days: number): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** 国内站保留原条款生效日期；2026-11-16 主体资料修订不倒造新的签署或生效日期。 */
 export const LEGAL_EFFECTIVE_DATE: Record<SiteId, string> = {
   cn: '2026-08-08',
-  intl: '2026-08-08',
+  intl: INTL_LAUNCH_DATE,
 };
 
 /** 隐私政策随正文修订更新生效日期（item 361：云端备份历史删除、应用更新检查）；服务条款仍用 LEGAL_EFFECTIVE_DATE。 */
 export const PRIVACY_EFFECTIVE_DATE: Record<SiteId, string> = {
   cn: '2026-12-22',
-  intl: '2026-12-22',
+  intl: INTL_LAUNCH_DATE,
 };
 
 /** 公司登记资料由用户于 2026-11-16 提供；英文名称采用用户指定写法。
- * 软件权属与运营主体统一为公富，不代表域名、备案或支付账号迁移手续已完成。
+ * 国内站的运营主体；国际站见 US_ENTITY。
  */
 const GONGFU_ENTITY = {
   nameZh: '北京公富信息技术有限公司',
@@ -129,6 +174,32 @@ const GONGFU_ENTITY = {
     en: 'Beijing Chaoyang District Administration for Market Regulation',
   },
   legalRepresentative: { zh: '李楠', en: 'Li Nan' },
+  postalAddress: {
+    streetAddress: 'Unit 15 within Room 1501, Floor 15, Unit 1, Building 1, No. 1 East Third Ring Middle Road, Chaoyang District, Beijing, China',
+    addressLocality: 'Beijing',
+    addressCountry: 'CN',
+  },
+};
+
+/** 国际站（含 aiworkdeck.us）的运营主体与个人信息处理者。没有中文法定名称。 */
+const US_ENTITY = {
+  nameZh: '',
+  nameEn: 'Zhen Shan Mei Grace Legacy US Limited',
+  registrationNo: '10745170',
+  registrationLabel: { zh: '特拉华州公司档案号', 'zh-hant': '德拉瓦州公司檔案號', en: 'Delaware File Number' },
+  registeredAddress: {
+    zh: '8 The Green, STE A, Dover, DE 19901, USA',
+    en: '8 The Green, STE A, Dover, DE 19901, USA',
+  },
+  incorporatedOn: '2026-08-24',
+  registrationAuthority: { zh: '美国特拉华州公司注册处', en: 'Delaware Division of Corporations' },
+  postalAddress: {
+    streetAddress: '8 The Green, STE A',
+    addressLocality: 'Dover',
+    addressRegion: 'DE',
+    postalCode: '19901',
+    addressCountry: 'US',
+  },
 };
 
 const CN: SiteConfig = {
@@ -164,9 +235,7 @@ const CN: SiteConfig = {
   offersWpsAddin: true,
 };
 
-/** 国际站采用同一运营主体，保留原有币种、支付、联系邮箱及争议解决约定。
- * 账户实名、支付收款与域名登记的迁移须分别办理，不由展示信息替换完成。
- */
+/** 国际站由美国公司运营；币种、支付、联系邮箱及争议解决约定不变。 */
 const INTL: SiteConfig = {
   id: 'intl',
   host: 'www.workdeck.ai',
@@ -180,7 +249,7 @@ const INTL: SiteConfig = {
   publicSecurityFiling: '',
   showChineseEntityName: false,
   legalEntity: {
-    ...GONGFU_ENTITY,
+    ...US_ENTITY,
     contactEmail: process.env.NEXT_PUBLIC_AWD_INTL_CONTACT_EMAIL ?? 'hi@workdeck.ai',
     forum: {
       zh: '香港国际仲裁中心（HKIAC）',
@@ -248,9 +317,9 @@ export type SitePublicEntity = Omit<SiteLegalEntity, 'forum' | 'governingLaw'>;
 /** 美国域名仍由国际站进程承载；域名登记手续另行办理。 */
 export const US_SITE_ORIGIN = 'https://www.aiworkdeck.us';
 
-/** 保留美国域名联系邮箱；主体与其他站点一致。兼容现有 Host 路由导出名。 */
+/** 保留美国域名联系邮箱；主体与国际站一致。兼容现有 Host 路由导出名。 */
 export const INTL_US_LEGAL_ENTITY: SitePublicEntity = {
-  ...GONGFU_ENTITY,
+  ...US_ENTITY,
   contactEmail: 'legal@aiworkdeck.us',
 };
 
@@ -307,6 +376,11 @@ export function publicEntityForHost(host: string | null | undefined): SitePublic
         '法律文本的缔约主体是用户据以起诉的对象，不允许留空或使用占位值。'
     );
   }
+}
+
+if (SITE_ID === 'intl' && process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_AWD_DRAFT !== '1'
+    && !/^\d{4}-\d{2}-\d{2}$/.test(INTL_LAUNCH_DATE)) {
+  throw new Error('INTL_LAUNCH_DATE（lib/site-config.ts）还没有填写上线日期。');
 }
 
 /** 本站生效日期。 */

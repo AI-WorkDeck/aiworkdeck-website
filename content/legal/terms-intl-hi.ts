@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, siteConfigOf, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/hi.json';
@@ -10,6 +10,8 @@ const C = companyLegalContent(dictionary.companyEntity, 'hi');
 
 const E = siteConfig.legalEntity;
 const TOKENS: Record<string, string> = {
+  G_nameEn: siteConfigOf('cn').legalEntity.nameEn,
+  G_nameZh: siteConfigOf('cn').legalEntity.nameZh,
   C_operator: C.operator,
   C_controller: C.controller,
   C_separateServices: C.separateServices,
@@ -52,17 +54,16 @@ export const legalDoc: LegalDocument = hydrate({
   "eyebrow": "Legal",
   "title": "Terms of Service",
   "effectiveLabel": "Effective {__T_SITE_LEGAL_EFFECTIVE_DATE__} · {__T_C_revision__}",
-  "intro": "These Terms form an agreement between you and {__T_E_nameEn__} (\"we\", \"us\") covering {__T_siteConfig_host__}, the AI WorkDeck desktop application, the Office add-ins, the Skill and plugin plazas and related services (together, the \"Service\"). By registering an account, generating an account key or otherwise using the Service, you confirm that you have read, understood and accepted these Terms.",
+  "intro": "ये शर्तें आपके और {__T_E_nameEn__} (“हम”, “हमें”) के बीच एक अनुबंध हैं, जिसके दायरे में www.workdeck.ai, AI WorkDeck डेस्कटॉप एप्लिकेशन, Office ऐड-इन, Skill और प्लगइन प्लाज़ा तथा संबंधित सेवाएँ (सामूहिक रूप से “सेवा”) आती हैं। खाता पंजीकृत करके, खाता कुंजी बनाकर या किसी अन्य प्रकार से सेवा का उपयोग करके आप पुष्टि करते हैं कि आपने इन शर्तों को पढ़, समझ और स्वीकार कर लिया है। इन शर्तों के प्रभावी होने से पहले पंजीकृत खातों के लिए खंड 1 देखें।",
   "highlightsTitle": "The short version",
   "highlights": [
     "**AI output is not legal advice.** We do not provide legal services and no lawyer-client or agency relationship arises from your use of the Service. AI output may contain incorrect facts, repealed provisions and cases that do not exist. You must verify it independently before relying on it.",
-    "**The desktop application's interface is currently available in Chinese only.** The website is bilingual, but the software you download is not. Please confirm this works for you before you buy anything — see clause 2.",
     "**You are responsible for what you send to the AI.** Content you send through the platform AI channel is transmitted to a model provider in the United States. Do not submit material you are not permitted to disclose.",
     "**An account key is equivalent to your credentials.** It is shown in full only once; the consequences of disclosure are yours. Revoke it in your account immediately if it leaks.",
     "**Credits granted by us (creator earnings, gifts, redemption codes) expire 24 months after they are credited and cannot be withdrawn.** Credits you top up yourself never expire and can be refunded when you close your account. Spending draws on the expiring balance first.",
     "**If you are a consumer in the EU, EEA or UK, buying Credits starts immediate performance and ends your 14-day right of withdrawal for that purchase.** You are asked to confirm this at checkout. We still refund a purchase whose Credits you have not spent — see clause 7.",
     "**Our liability is capped** — see clause 12. The cap does not exclude liability for our wilful misconduct or gross negligence, for death or personal injury, or for anything the law does not allow us to exclude.",
-    "**Disputes go to arbitration before  under ** — see clause 16. If you are a consumer, that clause does not take away the protections of the mandatory law where you live.",
+    "**विवाद हांगकांग SAR के कानूनों के तहत हांगकांग अंतरराष्ट्रीय मध्यस्थता केंद्र (HKIAC) के समक्ष मध्यस्थता में जाते हैं** — खंड 16 देखें। यदि आप उपभोक्ता हैं, तो वह खंड आपके निवास स्थान के अनिवार्य कानून से मिलने वाली सुरक्षा को नहीं छीनता।",
     "{__T_C_separateServices__}"
   ],
   "tocTitle": "Contents",
@@ -84,8 +85,12 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "{__T_C_separateServices__}"
         },
         {
-          "type": "callout",
-          "text": "**The desktop application ships with a Chinese-language interface.** This website is available in English and Chinese, but the software itself — menus, dialogs, settings, error messages — is currently Chinese only, and so is most of the in-app help. The AI features respond in the language you write in, and documents you edit are unaffected. We say this plainly here because it is the single thing most likely to disappoint someone who buys on the strength of an English website. If it is a problem for you, do not buy."
+          "type": "p",
+          "text": "इन शर्तों के प्रभावी होने की तारीख से अंतरराष्ट्रीय साइट का संचालन हम करते हैं। उस तारीख से पहले इसका संचालन Beijing Gongfu करती थी। अंतरराष्ट्रीय साइट के सर्वर और बैकअप स्टोरेज के खाते Beijing Gongfu के पास हैं; गोपनीयता नीति का खंड 6 देखें। Beijing Gongfu इन शर्तों की पक्षकार नहीं है।"
+        },
+        {
+          "type": "p",
+          "text": "**पहले पंजीकृत खाते।** यदि आपने इन शर्तों के प्रभावी होने से पहले पंजीकरण किया था, तो ये आप पर उस क्षण से लागू होंगी जब आप इनसे स्पष्ट रूप से सहमत होंगे। सेवा का उपयोग जारी रखना इनसे सहमति नहीं माना जाएगा, और जब तक आप सहमत नहीं होते, आपका पहले का अनुबंध लागू रहेगा। आप सहमत हों या न हों, आपका खाता, Credits शेष, खरीदे गए अधिकार और खाता कुंजियाँ वैध रहेंगी, और धनवापसी मूल भुगतान माध्यम में ही की जाएगी। अंतरराष्ट्रीय साइट के लिए आपने पहले जो राशि चुकाई है, वह खंड 12 की देयता सीमा में गिनी जाएगी।"
         },
         {
           "type": "p",
@@ -169,7 +174,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "The exceptions are features you trigger yourself. When you use the platform AI channel, the content you choose to send is processed by a model provider. When you use plugins that require network access (speech synthesis, document parsing), the relevant content goes to that provider. When you send us product feedback, the text and any attachment you include are uploaded to our feedback inbox. The Privacy Policy sets out each of these flows and where the servers are."
+          "text": "अपवाद वे सुविधाएँ हैं जिन्हें आप स्वयं चलाते हैं। जब आप प्लेटफ़ॉर्म AI चैनल का उपयोग करते हैं, तो जो सामग्री आप भेजना चुनते हैं, उसे कोई मॉडल प्रदाता संसाधित करता है। जब आप नेटवर्क पहुँच की आवश्यकता वाले प्लगइन (वाक् संश्लेषण, दस्तावेज़ पार्सिंग) का उपयोग करते हैं, तो संबंधित सामग्री उस प्रदाता के पास जाती है। जब आप टीम वॉल्ट, मोबाइल अपलोड या क्लाउड बैकअप का उपयोग करते हैं, तो संबंधित सामग्री किसी सर्वर पर संग्रहीत होती है। जब आप हमें उत्पाद संबंधी फ़ीडबैक भेजते हैं, तो उसका पाठ और आपके जोड़े गए कोई भी अनुलग्नक हमारे फ़ीडबैक इनबॉक्स में अपलोड होते हैं। गोपनीयता नीति में इनमें से हर डेटा प्रवाह और सर्वरों का स्थान बताया गया है।"
         },
         {
           "type": "p",
@@ -225,7 +230,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "Credits are the single unit of account across the Service. Topping up gives you Credits, which are used directly for platform AI, Skill and plugin purchases and feature unlocks — there is no separate \"allocation\" step. Payment is processed by Stripe; the amount and description shown at checkout govern."
+          "text": "Credits पूरी सेवा में लेखा की एकमात्र इकाई है। टॉप-अप करने पर आपको Credits मिलते हैं, जो सीधे प्लेटफ़ॉर्म AI, Skill और प्लगइन की खरीद और सुविधाएँ अनलॉक करने में उपयोग होते हैं; अलग से कोई “आवंटन” चरण नहीं है। अंतरराष्ट्रीय वेबसाइट पर हम Stripe के माध्यम से भुगतान प्राप्त करते हैं; चेकआउट पर दिखाई गई राशि और विवरण ही मान्य होंगे। मोबाइल ऐप के भीतर की खरीदारी ऐप स्टोर और उसके पंजीकृत डेवलपर या विक्रेता द्वारा संभाली जाती है: App Store पर Beijing Jingwei Zi Yi Technology Co Ltd और Google Play पर Zhen Shan Mei Grace Legacy Limited (हांगकांग की एक कंपनी)। आप स्टोर की प्रक्रिया के माध्यम से उन खरीदारियों की धनवापसी का अनुरोध कर सकते हैं; इससे इन शर्तों या कानून के तहत आपके अधिकार प्रभावित नहीं होते।"
         },
         {
           "type": "p",
@@ -298,7 +303,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "Except as an open-source license provides otherwise, intellectual property in the Service and its software, interfaces, documentation, trade marks and logos belongs to us or the respective right holders. \"AI WorkDeck\" and its logo are our marks and may not be used in ways likely to cause confusion without our written permission."
+          "text": "जहाँ कोई ओपन-सोर्स लाइसेंस अन्यथा प्रावधान करता हो उसे छोड़कर, सेवा और उसके सॉफ़्टवेयर, इंटरफ़ेस, दस्तावेज़ीकरण, ट्रेडमार्क और लोगो में बौद्धिक संपदा Beijing Gongfu या अन्य अधिकार धारकों के पास है और हम उसका उपयोग अनुमति से करते हैं। workdeck.ai डोमेन Beijing Gongfu के नाम पंजीकृत है। अधिकार धारक की लिखित अनुमति के बिना “AI WorkDeck” और उसके लोगो का ऐसे तरीकों से उपयोग नहीं किया जा सकता जिनसे भ्रम होने की संभावना हो।"
         },
         {
           "type": "p",
@@ -338,7 +343,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "The desktop application runs on your own machine and depends on it. We do not back up your local documents or work history — that is yours to arrange."
+          "text": "डेस्कटॉप एप्लिकेशन आपकी अपनी मशीन पर चलता है और उसी पर निर्भर है। जब आप क्लाउड-बैकअप सुविधा का उपयोग करना चुनते हैं, उसे छोड़कर, हम आपके स्थानीय दस्तावेज़ों या कार्य इतिहास का बैकअप नहीं लेते — इसकी व्यवस्था करना आपका काम है।"
         }
       ]
     },
@@ -430,15 +435,15 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "These Terms — their formation, validity, interpretation, performance and any dispute about them — are governed by ."
+          "text": "ये शर्तें — इनका गठन, वैधता, व्याख्या, पालन और इनसे जुड़ा कोई भी विवाद — हांगकांग SAR के कानूनों से शासित होती हैं।"
         },
         {
           "type": "p",
-          "text": "Before starting formal proceedings, please write to  setting out the problem. Most things are resolved this way, and we undertake to reply substantively within 30 days."
+          "text": "औपचारिक कार्यवाही शुरू करने से पहले, कृपया समस्या बताते हुए {__T_E_contactEmail__} पर लिखें। अधिकांश मामले इसी तरह सुलझ जाते हैं, और हम 30 दिनों के भीतर ठोस उत्तर देने का वचन देते हैं।"
         },
         {
           "type": "callout",
-          "text": "**Any dispute arising out of or in connection with these Terms shall be referred to and finally resolved by arbitration administered by  under its rules in force when the notice of arbitration is submitted. The seat of arbitration is Hong Kong, the tribunal consists of one arbitrator, and the language is English. The award is final and binding on both parties.**"
+          "text": "**इन शर्तों से या इनके संबंध में उत्पन्न होने वाला कोई भी विवाद हांगकांग अंतरराष्ट्रीय मध्यस्थता केंद्र (HKIAC) द्वारा प्रशासित मध्यस्थता को भेजा जाएगा और उसी के द्वारा, मध्यस्थता की सूचना प्रस्तुत किए जाने के समय लागू उसके नियमों के तहत, अंतिम रूप से निपटाया जाएगा। मध्यस्थता का विधिक स्थान (सीट) हांगकांग है, अधिकरण में एक मध्यस्थ होता है, और भाषा अंग्रेज़ी है। पंचाट अंतिम है और दोनों पक्षों पर बाध्यकारी है।**"
         },
         {
           "type": "p",
@@ -480,7 +485,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "For any question about these Terms, write to ."
+          "text": "इन शर्तों के बारे में किसी भी प्रश्न के लिए {__T_E_contactEmail__} पर लिखें।"
         }
       ]
     }

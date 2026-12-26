@@ -127,6 +127,8 @@ console.log('\n[2] 门禁：未配置 WXPAY_APP_APPID → channel_unavailable，
 // ===========================================================================
 const resolveBody =
   siteConfig.id === 'intl' ? { email: 'wxpay-app@test.local' } : { phone: '13800138999' };
+const { agreedAccount } = await import('./agreed-account.mjs');
+agreedAccount(resolveBody);
 const accountId = (await (await POST(req({ action: 'resolve', ...resolveBody, create: true }))).json())
   .accountId as string;
 assert.ok(accountId);

@@ -1032,8 +1032,8 @@ npm run seed
 
 ## 9. 国际站 workdeck.ai（新加坡 ECS）
 
-同一份代码、两个部署、**两份数据**。两站的运营和缔约主体统一为北京公富信息技术有限公司：
-国际站保留美元计价、Stripe 支付通道、香港法及 HKIAC 约定、无 ICP 备案、默认英文。支付账户与域名等平台登记须另行迁移，不因展示主体改变而视为已过户。
+同一份代码、两个部署、**两份数据**。国内站的运营和缔约主体是北京公富信息技术有限公司，国际站是 Zhen Shan Mei Grace Legacy US Limited：
+国际站保留美元计价、Stripe 支付通道、香港法及 HKIAC 约定、无 ICP 备案、默认英文。上线日期填在 `lib/site-config.ts` 的 `INTL_LAUNCH_DATE`，未填时国际站生产构建会失败。workdeck.ai 域名、服务器与备份存储账号仍在公富名下。
 **两站账户不互通**（各自一份 `data/`、一个 SQLite 库、一份 users.json），这是接受的代价。
 
 设计文档在桌面仓 `docs/superpowers/specs/2026-08-08-dual-site-architecture.md`。
@@ -1171,9 +1171,8 @@ nginx vhost 的源本在本仓库 `doc/nginx-workdeck-ai.conf`（**已与线上�
 NEXT_PUBLIC_AWD_SITE=intl
 
 # 国际站对外联系邮箱（可选，默认 hi@workdeck.ai）
-# 缔约主体本身（北京公富信息技术有限公司 / BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED、
-# 统一社会信用代码 911101053483482356、住所）已集中在 lib/site-config.ts——
-# 公司登记资料是公开记录不是密钥，与国内站主体同一形态。
+# 缔约主体本身（Zhen Shan Mei Grace Legacy US Limited、特拉华州公司档案号 10745170、
+# 注册办事处）已集中在 lib/site-config.ts——公司登记资料是公开记录不是密钥。
 NEXT_PUBLIC_AWD_INTL_CONTACT_EMAIL=hi@workdeck.ai
 
 # 管理后台口令（与国内站**必须不同**，两站是两套数据）
@@ -1418,12 +1417,12 @@ curl -s --resolve www.workdeck.ai:443:8.222.164.103 https://www.workdeck.ai/ -o 
    桌面端 JDK HttpClient 默认不跟随重定向，一个 301 会被判成「预期外状态」。
    从境内 IP 复验这一条（这正是 geo 分流最容易做错的地方）。
 2. 页脚**不出现任何 ICP 备案号**（.ai 不可备案，渲染备案号是虚假标注）。
-3. `/en/legal/terms` 的缔约主体是北京公富信息技术有限公司，国际站争议解决仍为 HKIAC；国内站保留北京仲裁委员会。
+3. `/en/legal/terms` 的缔约主体是 Zhen Shan Mei Grace Legacy US Limited，国际站争议解决仍为 HKIAC；国内站保留北京仲裁委员会。
 4. 价格显示是 `$` 不是 `¥`。
 5. `GET https://workdeck.ai/api/registry/plugins` **返回非空**（与国内站条目一致）。
    空数组说明 §9.7 的镜像没挂或没跑过——国际站插件广场会是空的（dev-board#136）。
-6. **美国分站 aiworkdeck.us 也要过一遍**（§9.8）：`/en` 200、页脚、`/en/about` 与 `/en/legal/terms` 均为公富；
-   公司登记号为 `911101053483482356`，不得残留旧香港/特拉华州公司地址、登记号或人员身份。
+6. **美国分站 aiworkdeck.us 也要过一遍**（§9.8）：`/en` 200、页脚、`/en/about` 与 `/en/legal/terms` 均为
+   Zhen Shan Mei Grace Legacy US Limited，登记号 `10745170`，不得出现 `911101053483482356`。
    两个 Host 打的是同一个进程，代码坏了两边一起坏，nginx 坏了只坏一边——所以要分别看。
 
 ### 9.8 美国分站 aiworkdeck.us（dev-board#569，2026-09-10 上线）
@@ -1433,8 +1432,8 @@ curl -s --resolve www.workdeck.ai:443:8.222.164.103 https://www.workdeck.ai/ -o 
 同一个 `NEXT_PUBLIC_AWD_SITE=intl` 构建。与 workdeck.ai 的域名及联系邮箱差别按请求的 Host 判断
 （`lib/site-config.ts` 的 `publicEntityForHost` + `lib/request-entity.ts`）：
 
-- 页脚、公司页与法律文本统一展示公富主体；.us 保留原联系邮箱，不再登载旧美国公司的发起人身份。
-- Stripe 实际账户仍待平台迁移；canonical / hreflang /
+- 页脚、公司页与法律文本展示美国公司，与 workdeck.ai 相同；.us 保留原联系邮箱，不登载发起人身份。
+- canonical / hreflang /
   sitemap / robots 全部仍指 workdeck.ai——.us 对搜索引擎是国际站的**别名**，不是第二个站。
 
 分流：`workdeck.ai` 对**美国 IP** 的访客 301 到 `www.aiworkdeck.us`（`/api/`、`/update/`、`/_next/`
@@ -1923,3 +1922,23 @@ done
 两个 Environment 都配好后，删除仓库级 `DEPLOY_SSH_KEY`（`gh secret delete DEPLOY_SSH_KEY
 --repo "$R"`）：只要仓库级那份还在，任何分支上改过的 workflow 都能不经审批读到它，审批门
 就只拦住了这一个工作流。旧 `ci.yml` 部署 job 首步即 exit 1，不需要它。
+
+## 条款同意记录的保留期（国际站）
+
+`terms_agreement` 表每次同意存一行，注销账户后保留 6 年，到期由站点进程自动删除。要改年数，在 `.env.local` 写整数，例如：
+
+```
+AWD_TERMS_CONSENT_KEEP_YEARS=6
+```
+
+`cross_border_consent` 表记北京公富老账户对个人信息出境的单独同意和撤回，保留期相同。
+
+写错时不删除，日志里会出现 `[terms] clean-up skipped`。有投诉或争议、暂时不能删的账户，把账户编号写进 `data/consent-hold.txt`，一行一个。
+
+## 北京公富的老账户能不能换约（国际站）
+
+默认不能：账户页没有同意卡片，换约请求拒绝，网页上不收新的款，余额和手机应用商店照常。要放开时，把 `lib/site-config.ts` 里 `INTL_GONGFU_MOVE` 的 `allowed` 改成 `true`，重新构建并部署；发通知邮件的脚本读同一个值，邮件正文会跟着用对应的一版。没有环境变量可以改它。香港公司的老账户不受影响。
+
+## 两站的部署次序
+
+国际站换成美国公司运营的这批改动，先部署国际站，再部署国内站，不能反过来：两站共用的手机隐私政策里，关于两站由哪家公司运营的那一句随这批改动一起变了，国内站先上线就会说得比实际早。

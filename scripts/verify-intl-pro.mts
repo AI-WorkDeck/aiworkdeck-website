@@ -36,6 +36,8 @@ fs.writeFileSync(path.join(cwd, 'data', 'users.json'), JSON.stringify(users));
 const [buyer, introUser, earlyBuyer] = users.map((u) => u.id);
 
 const { siteConfig } = await import('@/lib/site-config');
+const { agreed } = await import('./agreed-account.mjs');
+users.forEach((u) => agreed(u.id));
 const pricing = await import('@/lib/saas-pricing');
 const pro = await import('@/lib/pro-products');
 const { getOrder, createOrder } = await import('@/lib/orders');

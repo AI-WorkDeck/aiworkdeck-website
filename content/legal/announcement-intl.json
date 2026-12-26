@@ -1,0 +1,76 @@
+{
+    "move": {
+        "zh": {
+            "title": "AI WorkDeck 国际站运营公司变更：你的账户照旧，可自行选择是否转移",
+            "paragraphs": [
+                "如果你在 www.workdeck.ai 注册过账户，本通知与你有关。",
+                "**有什么变化。**自 {launch} 21:00（北京时间）起，国际站的新用户由美国公司 Zhen Shan Mei Grace Legacy US Limited 提供服务。你的账户不会自动转过去。",
+                "**你什么都不做，一切照旧。**账户、余额、已购内容和现有功能都不变，仍由你的原签约方按原条款负责。只有在网页上新付款时，才需要先点「同意换约」。用已有余额购买服务，照旧。",
+                "**你想转到美国公司，**请登录网站，在账户页读过新的[服务条款]({base}/terms)、[隐私政策]({base}/privacy)和[手机隐私政策]({base}/mobile-privacy)后点「同意换约」。从那时起，账户、余额、已购权益和继续服务所需的数据由美国公司负责。原签约方此前的责任和你已有的权利不受影响。",
+                "**你的原签约方。**2026 年 11 月 17 日以前注册的，是真善美承澤有限公司（Zhen Shan Mei Grace Legacy Limited）；该日起注册的，是北京公富信息技术有限公司。本通知由两家公司各就自己的账户发布。原条款见[此前适用文本]({base}/previous)。",
+                "没有点「同意换约」的账户，网站和客服仍由原签约方运行，美国公司不接手你的账户。以后如要改由美国公司代办，会提前 30 天通知。",
+                "**更正。**我们同时更正了隐私政策中不准确或遗漏的说明，包括服务商和存放地点、网页收款、日志、保存期限和产品反馈的处理。其中，服务器日志曾记录部分提问和 AI 回答，{logs}。访问日志的保存期限由 90 天改为 184 天，对你的账户 30 天后起适用。全文见[更正说明]({base}/previous)。",
+                "**联系我们。**退款、数据导出和其他个人信息请求，请在账户页点「提交请求」；无法登录的，用登录页的「无法登录？提交请求」。2026 年 12 月 24 日以前的一段时间，hi@workdeck.ai 收不到信，寄来的信被退回；没有收到回复的，请用同一张表重新提交，并注明原来的日期。",
+                "真善美承澤有限公司，Room 721A, 7/F, Star House, 3 Salisbury Road, Tsim Sha Tsui, Kowloon, Hong Kong",
+                "北京公富信息技术有限公司，北京市朝阳区东三环中路1号1幢1单元15层1501内15单元",
+                "美国公司：8 The Green, STE A, Dover, DE 19901, USA",
+                "联系邮箱：hi@workdeck.ai"
+            ]
+        },
+        "en": {
+            "title": "AI WorkDeck international site has a new operator: your account stays as it is, and moving is your choice",
+            "paragraphs": [
+                "This notice concerns you if you have an account at www.workdeck.ai.",
+                "**What is changing.** From 21:00 on {launch} (Beijing time), new users of the international site are served by a US company, Zhen Shan Mei Grace Legacy US Limited. Your account does not move automatically.",
+                "**If you do nothing, everything stays the same.** Your account, balance, purchases and current features are unchanged, and your original contracting party remains responsible under your existing terms. You need to select \"Agree to move\" first only to make a new payment on the website. Buying with your existing balance continues as before.",
+                "**If you want to move to the US company,** sign in to the website, read the new [Terms of Service]({base}/terms), [Privacy Policy]({base}/privacy) and [Mobile Privacy Policy]({base}/mobile-privacy) on your account page, and select \"Agree to move\". From then on, the US company is responsible for your account, balance, purchased entitlements and the data needed to continue the service. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+                "**Your original contracting party.** If you registered before 17 November 2026, it is Zhen Shan Mei Grace Legacy Limited, the Hong Kong company. If you registered on or after that date, it is BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED. Each company publishes this notice for its own accounts. Your existing terms are at [previously applicable texts]({base}/previous).",
+                "For accounts that have not selected \"Agree to move\", your original contracting party continues to run the website and support, and the US company does not take over your account. If this is to change, we will give you 30 days' notice.",
+                "**Corrections.** We have also corrected inaccurate or missing statements in the Privacy Policy, covering service providers and storage locations, website payments, logs, retention periods and the handling of product feedback. Among them: server logs used to record some questions and AI answers; {logs}. The retention period for access logs is changing from 90 to 184 days, applying to your account 30 days from now. See the [corrections]({base}/previous) for the full text.",
+                "**Contact us.** For refunds, data export and other privacy requests, use \"Submit a request\" on your account page. If you cannot sign in, use the \"Submit a request\" link on the login page. For a period before 24 December 2026, hi@workdeck.ai could not receive email and messages sent to it were returned. If you did not receive a reply, please submit your request again through the same form and give its original date.",
+                "Zhen Shan Mei Grace Legacy Limited, Room 721A, 7/F, Star House, 3 Salisbury Road, Tsim Sha Tsui, Kowloon, Hong Kong",
+                "BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED, Unit 15 within Room 1501, Floor 15, Unit 1, Building 1, No. 1 East Third Ring Middle Road, Chaoyang District, Beijing, China",
+                "US company: 8 The Green, STE A, Dover, DE 19901, USA",
+                "Contact email: hi@workdeck.ai"
+            ]
+        }
+    },
+    "stay": {
+        "zh": {
+            "title": "国际站运营公司变更：老账户照旧",
+            "paragraphs": [
+                "如果你在 www.workdeck.ai 注册过账户，本通知与你有关。",
+                "**有什么变化。**自 {launch} 21:00（北京时间）起，国际站的新用户由美国公司 Zhen Shan Mei Grace Legacy US Limited 提供服务。你的账户不会自动转过去。",
+                "原签约方是香港公司的账户：**你什么都不做，一切照旧。**账户、余额、已购内容和现有功能都不变，仍由你的原签约方按原条款负责。只有在网页上新付款时，才需要先点「同意换约」。用已有余额购买服务，照旧。",
+                "原签约方是香港公司的账户：**你想转到美国公司，**请登录网站，在账户页读过新的[服务条款]({base}/terms)、[隐私政策]({base}/privacy)和[手机隐私政策]({base}/mobile-privacy)后点「同意换约」。从那时起，账户、余额、已购权益和继续服务所需的数据由美国公司负责。原签约方此前的责任和你已有的权利不受影响。",
+                "原签约方是北京公富的账户，仍由北京公富提供服务，照旧使用；网页上暂不能新付款。你可以继续使用账户里已有的余额。",
+                "**你的原签约方。**2026 年 11 月 17 日以前注册的，是真善美承澤有限公司（Zhen Shan Mei Grace Legacy Limited）；该日起注册的，是北京公富信息技术有限公司。本通知由两家公司各就自己的账户发布。原条款见[此前适用文本]({base}/previous)。",
+                "没有点「同意换约」的账户，以及原签约方是北京公富的账户，网站和客服仍由原签约方运行，美国公司不接手你的账户。以后如要改由美国公司代办，会提前 30 天通知。",
+                "**更正。**我们同时更正了隐私政策中不准确或遗漏的说明，包括服务商和存放地点、网页收款、日志、保存期限和产品反馈的处理。其中，服务器日志曾记录部分提问和 AI 回答，{logs}。访问日志的保存期限由 90 天改为 184 天，对你的账户 30 天后起适用。全文见[更正说明]({base}/previous)。",
+                "**联系我们。**退款、数据导出和其他个人信息请求，请在账户页点「提交请求」；无法登录的，用登录页的「无法登录？提交请求」。2026 年 12 月 24 日以前的一段时间，hi@workdeck.ai 收不到信，寄来的信被退回；没有收到回复的，请用同一张表重新提交，并注明原来的日期。",
+                "真善美承澤有限公司，Room 721A, 7/F, Star House, 3 Salisbury Road, Tsim Sha Tsui, Kowloon, Hong Kong",
+                "北京公富信息技术有限公司，北京市朝阳区东三环中路1号1幢1单元15层1501内15单元",
+                "美国公司：8 The Green, STE A, Dover, DE 19901, USA",
+                "联系邮箱：hi@workdeck.ai"
+            ]
+        },
+        "en": {
+            "title": "The international site has a new operator: existing accounts stay as they are",
+            "paragraphs": [
+                "This notice concerns you if you have an account at www.workdeck.ai.",
+                "**What is changing.** From 21:00 on {launch} (Beijing time), new users of the international site are served by a US company, Zhen Shan Mei Grace Legacy US Limited. Your account does not move automatically.",
+                "For accounts whose original contracting party is the Hong Kong company: **If you do nothing, everything stays the same.** Your account, balance, purchases and current features are unchanged, and your original contracting party remains responsible under your existing terms. You need to select \"Agree to move\" first only to make a new payment on the website. Buying with your existing balance continues as before.",
+                "For accounts whose original contracting party is the Hong Kong company: **If you want to move to the US company,** sign in to the website, read the new [Terms of Service]({base}/terms), [Privacy Policy]({base}/privacy) and [Mobile Privacy Policy]({base}/mobile-privacy) on your account page, and select \"Agree to move\". From then on, the US company is responsible for your account, balance, purchased entitlements and the data needed to continue the service. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+                "Accounts whose original contracting party is Beijing Gongfu continue to be served by Beijing Gongfu and work as before. New payments on the website are not available for now. You can keep using your existing balance.",
+                "**Your original contracting party.** If you registered before 17 November 2026, it is Zhen Shan Mei Grace Legacy Limited, the Hong Kong company. If you registered on or after that date, it is BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED. Each company publishes this notice for its own accounts. Your existing terms are at [previously applicable texts]({base}/previous).",
+                "For accounts that have not selected \"Agree to move\", and accounts whose original contracting party is Beijing Gongfu, your original contracting party continues to run the website and support, and the US company does not take over your account. If this is to change, we will give you 30 days' notice.",
+                "**Corrections.** We have also corrected inaccurate or missing statements in the Privacy Policy, covering service providers and storage locations, website payments, logs, retention periods and the handling of product feedback. Among them: server logs used to record some questions and AI answers; {logs}. The retention period for access logs is changing from 90 to 184 days, applying to your account 30 days from now. See the [corrections]({base}/previous) for the full text.",
+                "**Contact us.** For refunds, data export and other privacy requests, use \"Submit a request\" on your account page. If you cannot sign in, use the \"Submit a request\" link on the login page. For a period before 24 December 2026, hi@workdeck.ai could not receive email and messages sent to it were returned. If you did not receive a reply, please submit your request again through the same form and give its original date.",
+                "Zhen Shan Mei Grace Legacy Limited, Room 721A, 7/F, Star House, 3 Salisbury Road, Tsim Sha Tsui, Kowloon, Hong Kong",
+                "BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED, Unit 15 within Room 1501, Floor 15, Unit 1, Building 1, No. 1 East Third Ring Middle Road, Chaoyang District, Beijing, China",
+                "US company: 8 The Green, STE A, Dover, DE 19901, USA",
+                "Contact email: hi@workdeck.ai"
+            ]
+        }
+    }
+}
