@@ -1013,7 +1013,7 @@
   },
   "authPage": {
     "loginTitle": "Entrar",
-    "registerTitle": "Registrar-se",
+    "registerTitle": "Criar uma conta",
     "loginTab": "Entrar",
     "registerTab": "Registro",
     "account": "Nome de usuário ou e-mail",
@@ -1936,7 +1936,7 @@
       "wxFailed": "Não foi possível abrir o mini programa. Verifique seu contato e crie uma senha abaixo.",
       "wxOr": "Ou verifique seu contato e crie uma senha abaixo",
       "readyTitle": "Conta pronta",
-      "readyDesc": "O AI WorkDeck é instalado no seu computador. Abra o endereço abaixo no navegador do seu desktop e entre para baixar.",
+      "readyDesc": "O AI WorkDeck funciona no seu computador. Abra o endereço abaixo no computador para baixá-lo e depois entre com esta conta.",
       "desktopStep": "Abrir no navegador do desktop",
       "copyLink": "Copiar link de download",
       "copied": "Copiado",
@@ -2016,8 +2016,9 @@
       },
       "login": {
         "title": "Abra o aplicativo de desktop e faça login",
-        "descPhone": "Abra o AI WorkDeck — a tela de login é a primeira coisa que você verá. Faça login com seu número de telefone e senha. É novo por aqui? Escolha “Ainda sem senha? Crie uma”, verifique seu número e defina uma senha.",
-        "descEmail": "Abra o AI WorkDeck — a tela de login é a primeira coisa que você verá. Faça login com seu e-mail e senha. É novo por aqui? Escolha “Ainda sem senha? Crie uma”, verifique seu e-mail e defina uma senha.",
+        "descPhone": "Abra o AI WorkDeck. Ele pedirá o login quando você usar a IA pela primeira vez. Faça login com seu número de telefone e senha. É novo por aqui? Escolha “Primeira vez / Criar senha”, verifique seu número e defina uma senha.",
+        "descEmail": "Abra o AI WorkDeck. Ele pedirá o login quando você usar a IA pela primeira vez. Faça login com seu e-mail e senha. É novo por aqui? Escolha “Primeira vez / Criar senha”, verifique seu e-mail e defina uma senha.",
+        "firstTime": "Primeira vez / Criar senha",
         "mockSubtitle": "A bancada de trabalho com IA para profissionais do direito",
         "phonePlaceholder": "Número de telefone",
         "emailPlaceholder": "Endereço de e-mail",
@@ -3097,5 +3098,17 @@
     "dataCreditsTitle": "Créditos de dados",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "A identificação do país para os modelos de IA usa o banco de dados IP to Country Lite, licenciado sob CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Sua conta está pronta",
+    "signedInAs": "Conta: {account}",
+    "downloadMac": "Baixar para Mac",
+    "downloadWin": "Baixar para Windows",
+    "downloadOther": "Baixar o aplicativo desktop",
+    "downloading": "Baixando",
+    "downloadingNext": "Depois de instalar, abra o aplicativo e entre com esta conta.",
+    "web": "Começar agora no navegador",
+    "webNote": "Nada para instalar. O primeiro acesso baixa cerca de 100 MB.",
+    "account": "Ir para minha conta"
   }
 }

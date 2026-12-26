@@ -201,7 +201,8 @@ export function AuthForms({ lang, dict, next, startRef = '', legacyEmail = false
                     });
                     if (login.response.ok) {
                         setSetupToken(''); setCode(''); setPassword(''); setConfirmPassword('');
-                        window.location.assign(targetAfterAuth(login.data));
+                        // A new account with nowhere else to go gets one next step, not the whole account page
+                        window.location.assign(next || legacyEmail || login.data?.mustBindPhone ? targetAfterAuth(login.data) : `/${lang}/account/ready`);
                         return;
                     }
                 }
@@ -228,7 +229,7 @@ export function AuthForms({ lang, dict, next, startRef = '', legacyEmail = false
         finally { setBusy(false); }
     }
 
-    const title = mode === 'bqt-scan' ? t.bqtScanTab : mode === 'review' ? t.reviewLogin : mode === 'password' ? t.loginTitle : mode === 'register' ? t.firstTime : mode === 'setup' ? t.createPassword : t.resetPassword;
+    const title = mode === 'bqt-scan' ? t.bqtScanTab : mode === 'review' ? t.reviewLogin : mode === 'password' ? t.loginTitle : mode === 'register' ? t.registerTitle : mode === 'setup' ? t.createPassword : t.resetPassword;
     if (mobileComplete) return <div role="status" className="gs-glass rounded-xl border border-neutral-gray-light bg-white p-8 shadow-sm">
         <h2 className="mb-3 text-xl font-bold text-king-forest">{mobileCopy.completeTitle}</h2>
         <p className="text-neutral-gray-dark">{mobileCopy.completeBody}</p>

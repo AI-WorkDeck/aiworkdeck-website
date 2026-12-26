@@ -1005,7 +1005,7 @@
   },
   "authPage": {
     "loginTitle": "Accedi",
-    "registerTitle": "Registrati",
+    "registerTitle": "Crea un account",
     "loginTab": "Accedi",
     "registerTab": "Registrazione",
     "account": "Nome utente o e-mail",
@@ -1928,7 +1928,7 @@
       "wxFailed": "Impossibile aprire il mini program. Verifica il tuo contatto e crea una password qui sotto.",
       "wxOr": "Oppure verifica il tuo contatto e crea una password qui sotto",
       "readyTitle": "Account pronto",
-      "readyDesc": "AI WorkDeck si installa sul tuo computer. Apri l'indirizzo qui sotto nel browser del desktop e accedi per scaricarlo.",
+      "readyDesc": "AI WorkDeck funziona sul tuo computer. Apri l'indirizzo qui sotto sul computer per scaricarlo, poi accedi con questo account.",
       "desktopStep": "Apri nel browser del desktop",
       "copyLink": "Copia il link di download",
       "copied": "Copiato",
@@ -2008,8 +2008,9 @@
       },
       "login": {
         "title": "Apri l'app desktop e accedi",
-        "descPhone": "Apri AI WorkDeck: la prima cosa che vedrai è la schermata di accesso. Accedi con il tuo numero di telefono e la password. Sei nuovo? Scegli «Non hai ancora una password? Impostala», verifica il numero e imposta una password.",
-        "descEmail": "Apri AI WorkDeck: la prima cosa che vedrai è la schermata di accesso. Accedi con la tua email e la password. Sei nuovo? Scegli «Non hai ancora una password? Impostala», verifica l'email e imposta una password.",
+        "descPhone": "Apri AI WorkDeck. Ti chiederà di accedere quando usi l'IA per la prima volta. Accedi con il tuo numero di telefono e la password. Sei nuovo? Scegli «Prima volta / Crea password», verifica il numero e imposta una password.",
+        "descEmail": "Apri AI WorkDeck. Ti chiederà di accedere quando usi l'IA per la prima volta. Accedi con la tua email e la password. Sei nuovo? Scegli «Prima volta / Crea password», verifica l'email e imposta una password.",
+        "firstTime": "Prima volta / Crea password",
         "mockSubtitle": "Il banco di lavoro AI per i professionisti legali",
         "phonePlaceholder": "Numero di telefono",
         "emailPlaceholder": "Indirizzo email",
@@ -3077,5 +3078,17 @@
     "dataCreditsTitle": "Crediti dei dati",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "La determinazione del paese per i modelli di IA usa il database IP to Country Lite, con licenza CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Il tuo account è pronto",
+    "signedInAs": "Account: {account}",
+    "downloadMac": "Scarica per Mac",
+    "downloadWin": "Scarica per Windows",
+    "downloadOther": "Scarica l’app desktop",
+    "downloading": "Download in corso",
+    "downloadingNext": "Dopo l’installazione, apri l’app e accedi con questo account.",
+    "web": "Inizia ora nel browser",
+    "webNote": "Niente da installare. Il primo avvio scarica circa 100 MB.",
+    "account": "Vai al mio account"
   }
 }

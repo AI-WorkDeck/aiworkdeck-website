@@ -1003,7 +1003,7 @@
   },
   "authPage": {
     "loginTitle": "Anmelden",
-    "registerTitle": "Registrieren",
+    "registerTitle": "Konto erstellen",
     "loginTab": "Anmelden",
     "registerTab": "Registrierung",
     "account": "Benutzername oder E-Mail",
@@ -1926,7 +1926,7 @@
       "wxFailed": "Das Miniprogramm konnte nicht geöffnet werden. Verifizieren Sie unten Ihre Kontaktdaten und erstellen Sie ein Passwort.",
       "wxOr": "Oder verifizieren Sie unten Ihre Kontaktdaten und erstellen Sie ein Passwort",
       "readyTitle": "Konto bereit",
-      "readyDesc": "AI WorkDeck wird auf Ihrem Computer installiert. Öffnen Sie die folgende Adresse in Ihrem Desktop-Browser und melden Sie sich zum Download an.",
+      "readyDesc": "AI WorkDeck läuft auf Ihrem Computer. Öffnen Sie die folgende Adresse auf Ihrem Computer, laden Sie die App herunter und melden Sie sich mit diesem Konto an.",
       "desktopStep": "In Ihrem Desktop-Browser öffnen",
       "copyLink": "Download-Link kopieren",
       "copied": "Kopiert",
@@ -2006,8 +2006,9 @@
       },
       "login": {
         "title": "Desktop-App öffnen und anmelden",
-        "descPhone": "Öffnen Sie AI WorkDeck – der Anmeldebildschirm erscheint zuerst. Melden Sie sich mit Ihrer Telefonnummer und Ihrem Passwort an. Neu hier? Wählen Sie „Noch kein Passwort? Jetzt festlegen“, bestätigen Sie Ihre Nummer und legen Sie ein Passwort fest.",
-        "descEmail": "Öffnen Sie AI WorkDeck – der Anmeldebildschirm erscheint zuerst. Melden Sie sich mit Ihrer E-Mail-Adresse und Ihrem Passwort an. Neu hier? Wählen Sie „Noch kein Passwort? Jetzt festlegen“, bestätigen Sie Ihre E-Mail-Adresse und legen Sie ein Passwort fest.",
+        "descPhone": "Öffnen Sie AI WorkDeck. Wenn Sie die KI zum ersten Mal nutzen, werden Sie zur Anmeldung aufgefordert. Melden Sie sich mit Ihrer Telefonnummer und Ihrem Passwort an. Neu hier? Wählen Sie „Erste Nutzung / Passwort erstellen“, bestätigen Sie Ihre Nummer und legen Sie ein Passwort fest.",
+        "descEmail": "Öffnen Sie AI WorkDeck. Wenn Sie die KI zum ersten Mal nutzen, werden Sie zur Anmeldung aufgefordert. Melden Sie sich mit Ihrer E-Mail-Adresse und Ihrem Passwort an. Neu hier? Wählen Sie „Erste Nutzung / Passwort erstellen“, bestätigen Sie Ihre E-Mail-Adresse und legen Sie ein Passwort fest.",
+        "firstTime": "Erste Nutzung / Passwort erstellen",
         "mockSubtitle": "Die KI-Werkbank für Juristen und Dokumentenprofis",
         "phonePlaceholder": "Telefonnummer",
         "emailPlaceholder": "E-Mail-Adresse",
@@ -3081,5 +3082,17 @@
     "dataCreditsTitle": "Datenquellen",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Die Länderzuordnung für KI-Modelle nutzt die Datenbank IP to Country Lite, lizenziert unter CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Ihr Konto ist bereit",
+    "signedInAs": "Konto: {account}",
+    "downloadMac": "Für Mac herunterladen",
+    "downloadWin": "Für Windows herunterladen",
+    "downloadOther": "Desktop-App herunterladen",
+    "downloading": "Download läuft",
+    "downloadingNext": "Öffnen Sie nach der Installation die App und melden Sie sich mit diesem Konto an.",
+    "web": "Jetzt im Browser starten",
+    "webNote": "Keine Installation nötig. Beim ersten Start werden etwa 100 MB geladen.",
+    "account": "Zu meinem Konto"
   }
 }

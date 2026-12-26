@@ -973,7 +973,7 @@
   },
   "authPage": {
     "loginTitle": "로그인",
-    "registerTitle": "등록",
+    "registerTitle": "계정 만들기",
     "loginTab": "로그인",
     "registerTab": "등록",
     "account": "사용자 이름 또는 이메일",
@@ -1896,7 +1896,7 @@
       "wxFailed": "미니 프로그램을 열 수 없습니다. 아래에서 연락처를 인증하고 비밀번호를 생성해 주세요.",
       "wxOr": "또는 아래에서 연락처를 인증하고 비밀번호를 생성하세요",
       "readyTitle": "계정 준비 완료",
-      "readyDesc": "AI WorkDeck이 컴퓨터에 설치됩니다. 데스크톱 브라우저에서 아래 주소를 열고 로그인하여 다운로드하세요.",
+      "readyDesc": "AI WorkDeck은 컴퓨터에서 사용하는 앱입니다. 컴퓨터에서 아래 주소를 열어 다운로드한 다음 이 계정으로 로그인하세요.",
       "desktopStep": "데스크톱 브라우저에서 열기",
       "copyLink": "다운로드 링크 복사",
       "copied": "복사됨",
@@ -1976,8 +1976,9 @@
       },
       "login": {
         "title": "데스크톱 앱을 열고 로그인하세요",
-        "descPhone": "AI WorkDeck을 열면 로그인 화면이 가장 먼저 나타납니다. 전화번호와 비밀번호로 로그인하세요. 처음 사용하시나요? ‘아직 비밀번호가 없나요? 설정하기’를 선택하고 전화번호를 인증한 뒤 비밀번호를 설정하세요.",
-        "descEmail": "AI WorkDeck을 열면 로그인 화면이 가장 먼저 나타납니다. 이메일과 비밀번호로 로그인하세요. 처음 사용하시나요? ‘아직 비밀번호가 없나요? 설정하기’를 선택하고 이메일을 인증한 뒤 비밀번호를 설정하세요.",
+        "descPhone": "AI WorkDeck을 여세요. AI를 처음 사용할 때 로그인하라는 안내가 나타납니다. 전화번호와 비밀번호로 로그인하세요. 처음 사용하시나요? ‘처음 사용 / 비밀번호 생성’을 선택하고 전화번호를 인증한 뒤 비밀번호를 설정하세요.",
+        "descEmail": "AI WorkDeck을 여세요. AI를 처음 사용할 때 로그인하라는 안내가 나타납니다. 이메일과 비밀번호로 로그인하세요. 처음 사용하시나요? ‘처음 사용 / 비밀번호 생성’을 선택하고 이메일을 인증한 뒤 비밀번호를 설정하세요.",
+        "firstTime": "처음 사용 / 비밀번호 생성",
         "mockSubtitle": "법률 전문가를 위한 AI 워크벤치",
         "phonePlaceholder": "전화번호",
         "emailPlaceholder": "이메일 주소",
@@ -3033,5 +3034,17 @@
     "dataCreditsTitle": "데이터 출처",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "AI 모델 이용 가능 지역 판단에는 CC BY 4.0 라이선스의 IP to Country Lite 데이터베이스를 사용합니다."
+  },
+  "accountReady": {
+    "title": "계정이 준비되었습니다",
+    "signedInAs": "계정: {account}",
+    "downloadMac": "Mac용 다운로드",
+    "downloadWin": "Windows용 다운로드",
+    "downloadOther": "데스크톱 앱 다운로드",
+    "downloading": "다운로드 중",
+    "downloadingNext": "설치가 끝나면 앱을 열고 이 계정으로 로그인하세요.",
+    "web": "지금 브라우저에서 시작하기",
+    "webNote": "설치가 필요 없습니다. 처음 열 때 약 100MB를 내려받습니다.",
+    "account": "내 계정으로 가기"
   }
 }

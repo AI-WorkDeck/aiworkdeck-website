@@ -973,7 +973,7 @@
   },
   "authPage": {
     "loginTitle": "Giriş yap",
-    "registerTitle": "Kaydet",
+    "registerTitle": "Hesap oluştur",
     "loginTab": "Giriş yap",
     "registerTab": "Kaydet",
     "account": "Kullanıcı adı veya e-posta",
@@ -1896,7 +1896,7 @@
       "wxFailed": "Mini program açılamadı. İletişim bilgilerinizi doğrulayın ve aşağıda bir şifre oluşturun.",
       "wxOr": "Veya aşağıda iletişim bilgilerinizi doğrulayın ve bir şifre oluşturun",
       "readyTitle": "Hesap hazır",
-      "readyDesc": "AI WorkDeck bilgisayarınıza kurulur. Aşağıdaki adresi masaüstü tarayıcınızda açın ve indirmek için oturum açın.",
+      "readyDesc": "AI WorkDeck bilgisayarınızda çalışır. İndirmek için aşağıdaki adresi bilgisayarınızda açın, ardından bu hesapla oturum açın.",
       "desktopStep": "Masaüstü tarayıcınızda aç",
       "copyLink": "İndirme bağlantısını kopyala",
       "copied": "Kopyalandı",
@@ -1976,8 +1976,9 @@
       },
       "login": {
         "title": "Masaüstü uygulamasını açın ve oturum açın",
-        "descPhone": "AI WorkDeck'i açın — ilk göreceğiniz şey oturum açma ekranıdır. Telefon numaranız ve şifrenizle oturum açın. Yeni misiniz? “Henüz şifreniz yok mu? Şifre belirleyin” seçeneğini seçin, numaranızı doğrulayın ve bir şifre belirleyin.",
-        "descEmail": "AI WorkDeck'i açın — ilk göreceğiniz şey oturum açma ekranıdır. E-postanız ve şifrenizle oturum açın. Yeni misiniz? “Henüz şifreniz yok mu? Şifre belirleyin” seçeneğini seçin, e-postanızı doğrulayın ve bir şifre belirleyin.",
+        "descPhone": "AI WorkDeck'i açın. Yapay zekâyı ilk kullandığınızda oturum açmanız istenir. Telefon numaranız ve şifrenizle oturum açın. Yeni misiniz? “İlk kez / Şifre oluştur” seçeneğini seçin, numaranızı doğrulayın ve bir şifre belirleyin.",
+        "descEmail": "AI WorkDeck'i açın. Yapay zekâyı ilk kullandığınızda oturum açmanız istenir. E-postanız ve şifrenizle oturum açın. Yeni misiniz? “İlk kez / Şifre oluştur” seçeneğini seçin, e-postanızı doğrulayın ve bir şifre belirleyin.",
+        "firstTime": "İlk kez / Şifre oluştur",
         "mockSubtitle": "Hukuk profesyonelleri için yapay zeka çalışma tezgahı",
         "phonePlaceholder": "Telefon numarası",
         "emailPlaceholder": "E-posta adresi",
@@ -3033,5 +3034,17 @@
     "dataCreditsTitle": "Veri kaynakları",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Yapay zekâ modelleri için ülke tespiti, CC BY 4.0 lisanslı IP to Country Lite veritabanını kullanır."
+  },
+  "accountReady": {
+    "title": "Hesabınız hazır",
+    "signedInAs": "Hesap: {account}",
+    "downloadMac": "Mac için indir",
+    "downloadWin": "Windows için indir",
+    "downloadOther": "Masaüstü uygulamasını indir",
+    "downloading": "İndiriliyor",
+    "downloadingNext": "Kurulum bitince uygulamayı açın ve bu hesapla oturum açın.",
+    "web": "Hemen tarayıcıda başlayın",
+    "webNote": "Kurulum gerekmez. İlk açılışta yaklaşık 100 MB indirilir.",
+    "account": "Hesabıma git"
   }
 }

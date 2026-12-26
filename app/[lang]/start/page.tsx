@@ -20,9 +20,6 @@ import { MobileAppSection } from './MobileAppSection';
 import { pageAlternates } from '@/lib/page-metadata';
 import { WebVersionLink } from '@/components/WebVersionLink';
 
-/** The cn site serves a 503 maintenance page during the ICP transfer (POLISH W33). Set to false when it reopens. */
-const CN_SITE_IN_ICP_MAINTENANCE = true;
-
 /** 来源统计（dev-board#304）：作者主页 CTA 带 ref=u-<username>，落地记一笔评估转化 */
 function logStartRef(ref: string, mobile: boolean) {
     try {
@@ -75,7 +72,8 @@ export default async function StartPage({
     const currentHost = SITE_ID === 'intl' && isUsHost(requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host'))
         ? 'www.aiworkdeck.us'
         : siteConfig.host;
-    const isMobile = /iPhone|Android|Mobile/i.test(ua);
+    // view=phone：iPad 自报是 Mac，由 /account/ready 带着这个参数送过来
+    const isMobile = /iPhone|Android|Mobile/i.test(ua) || query.view === 'phone';
     // 微信内（dev-board#305）：未登录分支可打开小程序，再走统一验证与设密流程。
     // 只认手机微信——桌面微信 UA 也带 MicroMessenger，但那是电脑，走桌面流程。
     const isWeChat = isMobile && /MicroMessenger/i.test(ua);
@@ -91,13 +89,13 @@ export default async function StartPage({
     return (
         <div className="min-h-screen bg-neutral-gray-pale pb-24">
             {/* 全站统一深色刊物式页头（dev-board#328）。转化页用 compact 档，尽快见到正文 */}
-            <PageHero eyebrow={t.eyebrow} title={t.title} subtitle={isMobile ? t.mobileSubtitle : t.lead} size="compact" width="4xl" />
+            <PageHero eyebrow={t.eyebrow} title={t.title} subtitle={!isMobile ? t.lead : user ? undefined : t.mobileSubtitle} size="compact" width="4xl" />
             <div className="container mx-auto px-4 md:px-8 max-w-4xl pt-7 md:pt-8">
 
                 {/* 先确认该用哪个站，再走两步——精简为单行状态条，把首屏焦点彻底让给下载主按钮 */}
                 <SiteChoice t={t.siteChoice} currentHost={currentHost} setupPath={setupPath} />
 
-                {isMobile && mobileApp}
+                {isMobile && !user && mobileApp}
 
                 {isMobile ? (
                     <MobileStart
@@ -121,7 +119,8 @@ export default async function StartPage({
                     />
                 )}
 
-                {!isMobile && mobileApp}
+                {/* 手机上登录后，先给「把下载链接带回电脑」，手机 App 排在后面 */}
+                {(!isMobile || user) && <div className={isMobile ? 'mt-10' : undefined}>{mobileApp}</div>}
 
                 {/* 网页版：只在下载页作为「装不了软件」时的次要选项，并如实标出代价 */}
                 {!isMobile && (
@@ -171,13 +170,10 @@ function SiteChoice({ t, currentHost, setupPath }: { t: Awaited<ReturnType<typeo
                         <p className="text-[11.5px] text-neutral-gray-medium">
                             {t.domainLoginNote}
                         </p>
-                        {/* While the cn site is in ICP maintenance (503), intl hides the link to it. Restore in W33. */}
-                        {!(intl && CN_SITE_IN_ICP_MAINTENANCE) && (
-                            <a href={crossSiteUrl(siteConfig.otherSite.id, setupPath)} className="inline-flex items-center gap-1 text-xs font-semibold text-king-forest hover:underline">
-                                {intl ? t.continueSetupMainland : t.continueSetupIntl}
-                                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-                            </a>
-                        )}
+                        <a href={crossSiteUrl(siteConfig.otherSite.id, setupPath)} className="inline-flex items-center gap-1 text-xs font-semibold text-king-forest hover:underline">
+                            {intl ? t.continueSetupMainland : t.continueSetupIntl}
+                            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        </a>
                     </div>
                 </div>
             </details>

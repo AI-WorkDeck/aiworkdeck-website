@@ -973,7 +973,7 @@
   },
   "authPage": {
     "loginTitle": "Daftar masuk",
-    "registerTitle": "Daftar",
+    "registerTitle": "Cipta akaun",
     "loginTab": "Daftar masuk",
     "registerTab": "Daftar",
     "account": "Nama pengguna atau e-mel",
@@ -1896,7 +1896,7 @@
       "wxFailed": "Tidak dapat membuka program mini. Sahkan maklumat hubungan anda dan cipta kata laluan di bawah.",
       "wxOr": "Atau sahkan maklumat hubungan anda dan cipta kata laluan di bawah",
       "readyTitle": "Akaun sedia",
-      "readyDesc": "AI WorkDeck dipasang pada komputer anda. Buka alamat di bawah dalam pelayar desktop anda dan log masuk untuk memuat turun.",
+      "readyDesc": "AI WorkDeck berfungsi pada komputer anda. Buka alamat di bawah pada komputer anda untuk memuat turunnya, kemudian log masuk dengan akaun ini.",
       "desktopStep": "Buka dalam pelayar desktop anda",
       "copyLink": "Salin pautan muat turun",
       "copied": "Disalin",
@@ -1976,8 +1976,9 @@
       },
       "login": {
         "title": "Buka aplikasi desktop dan log masuk",
-        "descPhone": "Buka AI WorkDeck — skrin log masuk adalah perkara pertama yang anda lihat. Log masuk dengan nombor telefon dan kata laluan anda. Pengguna baharu? Pilih “Belum ada kata laluan? Tetapkan satu”, sahkan nombor anda dan tetapkan kata laluan.",
-        "descEmail": "Buka AI WorkDeck — skrin log masuk adalah perkara pertama yang anda lihat. Log masuk dengan e-mel dan kata laluan anda. Pengguna baharu? Pilih “Belum ada kata laluan? Tetapkan satu”, sahkan e-mel anda dan tetapkan kata laluan.",
+        "descPhone": "Buka AI WorkDeck. Anda akan diminta log masuk apabila menggunakan AI buat kali pertama. Log masuk dengan nombor telefon dan kata laluan anda. Pengguna baharu? Pilih “Pertama kali / Cipta kata laluan”, sahkan nombor anda dan tetapkan kata laluan.",
+        "descEmail": "Buka AI WorkDeck. Anda akan diminta log masuk apabila menggunakan AI buat kali pertama. Log masuk dengan e-mel dan kata laluan anda. Pengguna baharu? Pilih “Pertama kali / Cipta kata laluan”, sahkan e-mel anda dan tetapkan kata laluan.",
+        "firstTime": "Pertama kali / Cipta kata laluan",
         "mockSubtitle": "Meja kerja AI untuk profesional undang-undang",
         "phonePlaceholder": "Nombor telefon",
         "emailPlaceholder": "Alamat e-mel",
@@ -3033,5 +3034,17 @@
     "dataCreditsTitle": "Kredit data",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Penentuan negara untuk model AI menggunakan pangkalan data IP to Country Lite, dilesenkan di bawah CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Akaun anda sudah sedia",
+    "signedInAs": "Akaun: {account}",
+    "downloadMac": "Muat turun untuk Mac",
+    "downloadWin": "Muat turun untuk Windows",
+    "downloadOther": "Muat turun apl desktop",
+    "downloading": "Memuat turun",
+    "downloadingNext": "Selepas dipasang, buka apl dan log masuk dengan akaun ini.",
+    "web": "Mula sekarang dalam pelayar",
+    "webNote": "Tiada apa-apa perlu dipasang. Pembukaan pertama memuat turun kira-kira 100 MB.",
+    "account": "Pergi ke akaun saya"
   }
 }

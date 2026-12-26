@@ -554,7 +554,7 @@
     "privacyLink": "《隱私政策》",
     "registerBtn": "註冊",
     "registerTab": "註冊",
-    "registerTitle": "註冊",
+    "registerTitle": "註冊帳戶",
     "rememberMe": "記住我（30 天內免登入）",
     "resendIn": "{n} 秒後可重發",
     "resetHint": "驗證碼僅用於驗證身份和重置密碼。重置後請使用新密碼登入。",
@@ -2059,7 +2059,7 @@
       "emailSending": "發送中",
       "emailSent": "已發送，請查收",
       "loggedOutHint": "先驗證手機號碼或電子郵件並建立密碼，再使用同一區域的帳戶登入電腦或手機應用程式。",
-      "readyDesc": "AI WorkDeck 桌面端需要在電腦上安裝。回到電腦打開下面的地址並登入，即可下載。",
+      "readyDesc": "AI WorkDeck 桌面端要裝在電腦上。在電腦上打開下面的地址就能下載，裝好後用這個帳戶登入。",
       "readyTitle": "帳戶已就緒",
       "wxButton": "打開小程序",
       "wxDesc": "在小程序中進入註冊頁面，驗證手機號後建立密碼。之後使用手機號和密碼登入，還能拍照、錄音直傳電腦上的專案。",
@@ -2135,8 +2135,9 @@
       "login": {
         "accountLink": "前往帳戶頁",
         "button": "登入",
-        "descEmail": "安裝完成後開啟 AI WorkDeck，第一個畫面就是登入頁。用電子郵件和密碼登入；第一次使用，點「還沒有密碼？設定密碼」，驗證電子郵件後設定密碼即可。",
-        "descPhone": "安裝完成後開啟 AI WorkDeck，第一個畫面就是登入頁。用手機號碼和密碼登入；第一次使用，點「還沒有密碼？設定密碼」，驗證手機號碼後設定密碼即可。",
+        "descEmail": "安裝完成後開啟 AI WorkDeck，第一次用到 AI 時會請你登入。用電子郵件和密碼登入；第一次使用，點「首次使用 / 建立密碼」，驗證電子郵件後設定密碼即可。",
+        "firstTime": "首次使用 / 建立密碼",
+        "descPhone": "安裝完成後開啟 AI WorkDeck，第一次用到 AI 時會請你登入。用手機號碼和密碼登入；第一次使用，點「首次使用 / 建立密碼」，驗證手機號碼後設定密碼即可。",
         "emailPlaceholder": "電子郵件地址",
         "mockSubtitle": "面向法律工作者的 AI 工作台",
         "note": "登入後 Credits 餘額、已購內容與 Skill 自動同步。同一帳戶最多同時連接 3 臺裝置，可在官網帳戶頁查看或斷開。",
@@ -3033,5 +3034,17 @@
     "dataCreditsTitle": "資料來源致謝",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "AI 模型可用地區的判定使用 IP to Country Lite 資料庫，依 CC BY 4.0 授權使用。"
+  },
+  "accountReady": {
+    "title": "帳戶已建好",
+    "signedInAs": "帳戶：{account}",
+    "downloadMac": "下載 Mac 版",
+    "downloadWin": "下載 Windows 版",
+    "downloadOther": "下載桌面版",
+    "downloading": "正在下載",
+    "downloadingNext": "裝好後開啟應用程式，用這個帳戶登入。",
+    "web": "現在就在瀏覽器裡用",
+    "webNote": "不用安裝。首次開啟約需下載 100 MB。",
+    "account": "前往帳戶頁"
   }
 }
