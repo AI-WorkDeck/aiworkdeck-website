@@ -5,6 +5,8 @@
 import assert from 'node:assert/strict';
 import { i18n } from '@/i18n-config';
 import { privacyNotice, PRIVACY_NOTICES } from '@/content/legal/privacy-notice';
+import { loadLegalDoc } from '@/content/legal';
+import { mobileAssistantPrivacy } from '@/content/legal/mobile-assistant-privacy';
 import { operatorAnnouncement } from '@/content/legal/announcement-intl';
 import { addDays, INTL_GONGFU_MOVE, SITE_ID } from '@/lib/site-config';
 
@@ -16,7 +18,14 @@ for (const site of ['cn', 'intl'] as const) {
         assert.ok(!/2027|\d\d December|12 月 \d\d 日/.test(text), `${site}: publication and launch dates come from the constants`);
     }
 }
+assert.equal(mobileAssistantPrivacy.zh.matterMemory, 'AI 在案件里记住的习惯和事项，存在你的电脑上；项目在团队服务器上的，存在那台服务器上。对话时会发给你选用的 AI 模型。你可以随时查看、修改和删除。');
 for (const lang of i18n.locales) {
+    // What the AI remembers in a matter: right after the assistants' memory, in the words the owner approved.
+    const { assistantContext, matterMemory } = mobileAssistantPrivacy[lang];
+    const texts = (await loadLegalDoc('privacy', lang)).doc.sections.flatMap(s => s.blocks.map(b => 'text' in b ? b.text : ''));
+    const shown = texts.includes(matterMemory) ? { assistantContext, matterMemory } : mobileAssistantPrivacy[lang === 'zh-hant' ? 'zh' : 'en'];
+    assert.equal(texts.indexOf(shown.matterMemory), texts.indexOf(shown.assistantContext) + 1, `${SITE_ID} ${lang}`);
+    assert.ok(texts.includes(shown.matterMemory));
     const notice = privacyNotice(lang);
     assert.equal(notice !== null, PRIVACY_NOTICES[SITE_ID].text.zh !== '', `${SITE_ID} ${lang}`);
     if (notice) assert.ok(!/[{}]|undefined|Invalid/.test(notice.text), `${SITE_ID} ${lang}: dates filled in`);

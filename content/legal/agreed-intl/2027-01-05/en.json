@@ -443,7 +443,7 @@
  "privacy": {
   "eyebrow": "Legal",
   "title": "Privacy Policy",
-  "effectiveLabel": "Effective 2026-12-26 · Company information revised 2026-12-26",
+  "effectiveLabel": "Effective 2027-01-05 · Company information revised 2026-12-26",
   "summaryLead": "Desktop documents, projects and work history stay on your own machine by default; content leaves it only when you choose to use online features such as AI or the Office/WPS add-in. We do not use your content to train models and we do not sell personal data.",
   "intro": "This policy describes processing by Zhen Shan Mei Grace Legacy US Limited for international-site visitors, new accounts and accounts that have validly changed contract; the original contracting parties remain responsible for earlier accounts that have not changed contract, as explained below. We suggest reading it in full; if you only want the gist, the summary below covers it.",
   "highlightsTitle": "The short version",
@@ -846,6 +846,10 @@
      {
       "type": "p",
       "text": "An assistant's profile and memories are saved only on your computer. When you chat with that assistant, or it carries out a standing instruction, they are sent as context to the AI model you have chosen."
+     },
+     {
+      "type": "p",
+      "text": "The habits and matter details the AI remembers in a matter are stored on your computer; for projects on a team server, on that server. They are sent to the AI model you chose when you chat. You can view, change and delete them at any time."
      },
      {
       "type": "p",
