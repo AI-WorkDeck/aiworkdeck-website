@@ -1771,6 +1771,10 @@
           {
             "what": "Cuando la IA crea una presentación con el mismo nombre que un archivo que ya está en el proyecto, el archivo existente se sobrescribe.",
             "workaround": "Por ahora: elija otro nombre antes de generarla. Si ya se sobrescribió un archivo, vuelva en «Versiones» al estado anterior a la generación; todo el proyecto vuelve atrás. La corrección está prevista para la 0.99.0."
+          },
+          {
+            "what": "Al copiar, mover, renombrar o descomprimir un archivo en un lugar donde antes había otro con el mismo nombre que ahora está en la papelera de reciclaje, el contenido de ese archivo anterior se sobrescribe y no se recupera al restaurarlo. Ocurre lo mismo con un archivo de ese nombre que está en la carpeta de su ordenador pero aún no aparece en el proyecto.",
+            "workaround": "Por ahora: mire primero en la papelera de reciclaje. Si hay un archivo con el mismo nombre, restáurelo o ponga otro nombre al archivo nuevo. Después de añadir un archivo a la carpeta de su ordenador, espere a que aparezca en el proyecto. Las versiones anteriores tienen el mismo problema. La corrección está prevista, a más tardar, para la 0.99.0."
           }
         ]
       },

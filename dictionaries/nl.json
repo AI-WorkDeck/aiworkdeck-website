@@ -1761,6 +1761,10 @@
           {
             "what": "Als de AI een presentatie maakt met dezelfde naam als een bestand dat al in het project staat, wordt het bestaande bestand overschreven.",
             "workaround": "Voorlopig: kies vóór het maken een andere naam. Is een bestand al overschreven, ga dan bij ‘Versies’ terug naar het moment vóór het maken; het hele project gaat dan terug. De oplossing staat gepland voor 0.99.0."
+          },
+          {
+            "what": "Als u een bestand kopieert, verplaatst, hernoemt of uitpakt naar een plek waar eerder een bestand met dezelfde naam stond dat nu in de prullenbak ligt, wordt de inhoud van dat oude bestand overschreven en krijgt u die met herstellen niet terug. Hetzelfde geldt voor een bestand met die naam dat wel in de map op uw computer staat, maar nog niet in het project te zien is.",
+            "workaround": "Voorlopig: kijk eerst in de prullenbak. Ligt daar een bestand met dezelfde naam, herstel het dan of geef het nieuwe bestand een andere naam. Hebt u een bestand in de map op uw computer gezet, wacht dan tot het in het project te zien is. Eerdere versies hebben hetzelfde probleem. De oplossing staat uiterlijk voor 0.99.0 gepland."
           }
         ]
       },

@@ -1731,6 +1731,10 @@
           {
             "what": "Jika AI membuat presentasi dengan nama yang sama dengan berkas yang sudah ada di proyek, berkas yang ada akan tertimpa.",
             "workaround": "Untuk saat ini: pilih nama lain sebelum membuatnya. Jika berkas sudah tertimpa, kembali ke keadaan sebelum pembuatan melalui “Versi”; seluruh proyek ikut kembali. Perbaikan direncanakan pada 0.99.0."
+          },
+          {
+            "what": "Saat Anda menyalin, memindahkan, mengganti nama, atau mengekstrak berkas ke lokasi yang sebelumnya berisi berkas bernama sama yang kini ada di tempat sampah, isi berkas lama itu akan tertimpa, dan memulihkannya tidak mengembalikan isinya. Hal yang sama terjadi pada berkas bernama sama yang ada di folder komputer Anda tetapi belum tampil di proyek.",
+            "workaround": "Untuk saat ini: periksa tempat sampah lebih dulu. Jika ada berkas bernama sama, pulihkan berkas itu atau beri nama lain pada berkas baru. Setelah menambahkan berkas ke folder di komputer Anda, tunggu sampai berkas itu tampil di proyek. Versi sebelumnya juga memiliki masalah ini. Perbaikan direncanakan paling lambat pada 0.99.0."
           }
         ]
       },

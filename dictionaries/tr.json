@@ -1731,6 +1731,10 @@
           {
             "what": "Yapay zekâ, projede zaten bulunan bir dosyayla aynı adda bir sunu oluşturduğunda mevcut dosyanın üzerine yazılır.",
             "workaround": "Şimdilik: oluşturmadan önce başka bir ad seçin. Bir dosyanın üzerine yazıldıysa “Sürümler” bölümünden oluşturma öncesine dönün; projenin tamamı geri döner. Düzeltme 0.99.0 için planlanıyor."
+          },
+          {
+            "what": "Bir dosyayı, daha önce aynı adlı bir dosyanın bulunduğu bir konuma kopyaladığınızda, taşıdığınızda, arşivden çıkardığınızda veya orada bu adı verdiğinizde, eski dosya geri dönüşüm kutusundaysa içeriğinin üzerine yazılır ve geri yüklemek içeriği geri getirmez. Bilgisayarınızdaki klasörde bulunan ama projede henüz görünmeyen aynı adlı dosyalar için de durum aynıdır.",
+            "workaround": "Şimdilik: önce geri dönüşüm kutusuna bakın. Aynı adlı bir dosya varsa onu geri yükleyin veya yeni dosyaya başka bir ad verin. Bilgisayarınızdaki klasöre bir dosya ekledikten sonra projede görünmesini bekleyin. Önceki sürümlerde de aynı sorun var. Düzeltme en geç 0.99.0 için planlanıyor."
           }
         ]
       },
