@@ -206,6 +206,7 @@
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeemSuccess": "兌換成功，已入帳",
     "redeemSuccessFeature": "兌換成功，已開通",
+    "redeemAsk": "有兌換碼？",
     "redeemTitle": "兌換碼",
     "retryInput": "重新輸入",
     "revoke": "吊銷",

@@ -1257,6 +1257,7 @@
     "earningsTotal": "Total",
     "earningsPending": "Pendiente",
     "earningsSettled": "Liquidado",
+    "redeemAsk": "¿Tiene un código de regalo?",
     "redeemTitle": "Código de regalo",
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeem": "Canjear",

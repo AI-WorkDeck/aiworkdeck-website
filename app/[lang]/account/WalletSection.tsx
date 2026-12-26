@@ -320,7 +320,8 @@ export function WalletSection({ lang, dict, prices }: { lang: Locale; dict: any;
                 </section>
             )}
 
-            {data?.subscription && data.subscription.source !== 'bqt' && <div className="mb-6">
+            {/* 没有 Pro 时这个开关没有意义：不显示，已存的设置不动 */}
+            {data?.subscription?.active && data.subscription.source !== 'bqt' && <div className="mb-6">
                     <label className="mt-4 flex items-start gap-2 text-sm">
                         <input type="checkbox" checked={data.subscription.walletFallbackEnabled} disabled={savingSubscription} onChange={e => setFallback(e.target.checked)} className="mt-1" />
                         <span>{t.proFallbackToggleLabel}</span>
@@ -328,26 +329,29 @@ export function WalletSection({ lang, dict, prices }: { lang: Locale; dict: any;
                     {subscriptionError && <p role="alert" className="mt-2 text-sm text-red-700">{subscriptionError}</p>}
             </div>}
 
-            {/* 兑换码：与充值同属「余额来源」，放在流水之上 */}
-            <div className="flex flex-wrap items-center gap-3 mb-6 pb-6 border-b border-neutral-gray-light">
-                <label className="text-sm font-bold text-neutral-gray-dark">{t.redeemTitle}</label>
-                <input
-                    value={redeemCode}
-                    onChange={e => setRedeemCode(e.target.value)}
-                    placeholder={t.redeemPlaceholder}
-                    className="h-11 min-w-0 w-full sm:w-64 max-w-full rounded-lg border border-neutral-gray-light bg-white px-3 text-sm font-mono text-neutral-gray-dark"
-                />
-                <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={!redeemCode.trim() || redeeming}
-                    onClick={redeem}
-                    className="border-king-forest text-king-forest"
-                >
-                    {t.redeem}
-                </Button>
-                {redeemMsg && <span className="text-sm text-neutral-gray-dark">{redeemMsg}</span>}
-            </div>
+            {/* 兑换码：与充值同属「余额来源」，放在流水之上；先收起，让新用户先看到余额、赠额和充值 */}
+            <details className="mb-6 border-b border-neutral-gray-light pb-6">
+                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-sm text-king-forest underline underline-offset-4 [&::-webkit-details-marker]:hidden">{t.redeemAsk}</summary>
+                <div className="flex flex-wrap items-center gap-3 mt-2">
+                    <input
+                        aria-label={t.redeemTitle}
+                        value={redeemCode}
+                        onChange={e => setRedeemCode(e.target.value)}
+                        placeholder={t.redeemPlaceholder}
+                        className="h-11 min-w-0 w-full sm:w-64 max-w-full rounded-lg border border-neutral-gray-light bg-white px-3 text-sm font-mono text-neutral-gray-dark"
+                    />
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={!redeemCode.trim() || redeeming}
+                        onClick={redeem}
+                        className="border-king-forest text-king-forest"
+                    >
+                        {t.redeem}
+                    </Button>
+                    {redeemMsg && <span className="text-sm text-neutral-gray-dark">{redeemMsg}</span>}
+                </div>
+            </details>
 
             <h3 className="text-sm font-semibold text-neutral-gray-dark mb-3">{t.ledgerTitle}</h3>
             {typeof data?.aiCarryAmount === 'number' && (

@@ -1217,6 +1217,7 @@
     "earningsTotal": "합계",
     "earningsPending": "대기 중",
     "earningsSettled": "정산 완료",
+    "redeemAsk": "기프트 코드가 있나요?",
     "redeemTitle": "기프트 코드",
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeem": "사용",

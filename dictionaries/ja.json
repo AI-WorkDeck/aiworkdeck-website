@@ -1217,6 +1217,7 @@
     "earningsTotal": "合計",
     "earningsPending": "保留中",
     "earningsSettled": "精算済み",
+    "redeemAsk": "ギフトコードをお持ちですか？",
     "redeemTitle": "ギフトコード",
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeem": "引き換える",

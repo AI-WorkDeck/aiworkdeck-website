@@ -1219,6 +1219,7 @@
     "earningsTotal": "累计",
     "earningsPending": "待结算",
     "earningsSettled": "已结算",
+    "redeemAsk": "有兑换码？",
     "redeemTitle": "兑换码",
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeem": "兑换",
