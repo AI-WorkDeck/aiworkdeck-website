@@ -1762,6 +1762,10 @@
           {
             "what": "Khi AI tạo bản trình bày trùng tên với một tệp đã có trong dự án, tệp đó sẽ bị ghi đè.",
             "workaround": "Cách tránh hiện nay: chọn tên khác trước khi tạo. Nếu tệp đã bị ghi đè, hãy vào “Phiên bản” để quay lại thời điểm trước khi tạo; toàn bộ dự án sẽ cùng quay lại. Dự kiến sửa trong bản 0.99.0."
+          },
+          {
+            "what": "Khi sao chép, di chuyển, đổi tên hoặc giải nén một tệp vào vị trí mà trước đây có tệp trùng tên, nay đang nằm trong thùng rác, nội dung của tệp cũ đó sẽ bị ghi đè và khôi phục cũng không lấy lại được. Tệp trùng tên có trong thư mục trên máy tính nhưng chưa hiển thị trong dự án cũng bị như vậy.",
+            "workaround": "Cách tránh hiện nay: hãy xem thùng rác trước. Nếu có tệp trùng tên, hãy khôi phục tệp đó hoặc đặt tên khác cho tệp mới. Với tệp vừa thêm vào thư mục trên máy tính, hãy đợi tệp hiển thị trong dự án rồi mới thao tác. Các phiên bản trước cũng có lỗi này. Dự kiến sửa chậm nhất trong bản 0.99.0."
           }
         ]
       },

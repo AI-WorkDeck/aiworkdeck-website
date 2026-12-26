@@ -1792,6 +1792,10 @@
           {
             "what": "Wenn die KI eine Präsentation mit demselben Namen wie eine vorhandene Datei im Projekt erstellt, wird die vorhandene Datei überschrieben.",
             "workaround": "Vorerst: Wählen Sie vor dem Erstellen einen anderen Namen. Wurde eine Datei bereits überschrieben, kehren Sie unter „Versionen“ zum Stand vor dem Erstellen zurück; dabei wird das ganze Projekt zurückgesetzt. Die Behebung ist für 0.99.0 geplant."
+          },
+          {
+            "what": "Wenn Sie eine Datei an einen Ort kopieren, verschieben, entpacken oder dort umbenennen und im Papierkorb eine gleichnamige Datei liegt, die sich vorher an diesem Ort befand, wird deren Inhalt überschrieben und lässt sich auch durch Wiederherstellen nicht zurückholen. Das gilt auch für eine gleichnamige Datei, die im Ordner auf Ihrem Computer liegt, im Projekt aber noch nicht angezeigt wird.",
+            "workaround": "Vorerst: Sehen Sie zuerst im Papierkorb nach. Liegt dort eine gleichnamige Datei, stellen Sie sie wieder her oder geben Sie der neuen Datei einen anderen Namen. Wenn Sie eine Datei in den Ordner auf Ihrem Computer gelegt haben, warten Sie, bis sie im Projekt angezeigt wird. Frühere Versionen haben dasselbe Problem. Die Behebung ist spätestens für 0.99.0 geplant."
           }
         ]
       },

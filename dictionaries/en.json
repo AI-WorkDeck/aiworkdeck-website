@@ -1792,6 +1792,10 @@
           {
             "what": "When the AI creates a presentation with the same name as a file already in the project, the existing file is overwritten.",
             "workaround": "For now: choose a different name before generating. If a file was already overwritten, go back to before the generation in Versions, which takes the whole project back. A fix is planned for 0.99.0."
+          },
+          {
+            "what": "When you copy, move, rename or unzip a file to a place where a file with the same name was before it went to the Recycle Bin, the content of that old file is overwritten, and restoring it does not bring it back. The same happens to a file with that name that is in the folder on your computer but does not show in the project yet.",
+            "workaround": "For now: check the Recycle Bin first. If it has a file with the same name, restore it, or give the new file a different name. After adding a file to the folder on your computer, wait until it shows in the project. Earlier versions have the same problem. A fix is planned for 0.99.0 at the latest."
           }
         ]
       },
