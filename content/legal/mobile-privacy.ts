@@ -1,5 +1,6 @@
 import type { Dictionary } from '@/get-dictionary';
 import { companyLegalContent } from './company-content';
+import { withCnMobileRecords } from './records-cn';
 import { mobileAssistantPrivacy } from './mobile-assistant-privacy';
 import enDictionary from '@/dictionaries/en.json';
 import zhDictionary from '@/dictionaries/zh.json';
@@ -9,6 +10,7 @@ import { mobileEarlierAccounts } from './earlier-accounts-intl';
 import { toBaseLocale } from '@/i18n-config';
 import { INTL_LAUNCH_DATE, SITE_ID, siteConfig } from '@/lib/site-config';
 import { INTL_MOBILE_ADDED, intlMobileProcessing, relayNote, withIntlMobileRecords } from './records-intl';
+import { cnMobileCatalogue, withCnMobileContent } from './returned-content-cn';
 import type { LegalDocument } from './types';
 
 /** Mobile services, with explicitly scoped Android implementation details. */
@@ -28,11 +30,12 @@ export function mobilePrivacyLinks(lang: Locale) {
     };
 }
 
-export function mobilePrivacy(lang: Locale, dictionary: Dictionary): LegalDocument {
-    const shownIn = legalShownIn(lang);
+export function mobilePrivacy(lang: Locale, dictionary: Dictionary, version: 'new' | 'current' = 'new'): LegalDocument {
+    const shownIn = version === 'new' ? legalShownIn(lang) : null;
     if (shownIn) return { ...mobilePrivacy(shownIn, (shownIn === 'zh' ? zhDictionary : enDictionary) as Dictionary), shownIn };
     const C = companyLegalContent(dictionary.companyEntity, lang);
-    const assistant = mobileAssistantPrivacy[lang];
+    const assistant = version === 'new' ? withCnMobileContent(withCnMobileRecords(mobileAssistantPrivacy[lang], lang), lang) : mobileAssistantPrivacy[lang];
+    const catalogue = version === 'new' ? cnMobileCatalogue(lang) : '';
     const zh = toBaseLocale(lang) === 'zh';
     const intl = SITE_ID === 'intl';
     const e = siteConfig.legalEntity;
@@ -65,7 +68,7 @@ export function mobilePrivacy(lang: Locale, dictionary: Dictionary): LegalDocume
                     ['账户与登录', '你输入的邮箱或适用登录方式下的手机号、密码或验证码；账户标识、登录会话及必要账户资料。账户注册或密码重设在对应官网完成。', '验证身份、保持登录、恢复账户及关联你的项目。'],
                     ['拍照、录像、录音', '你主动采集的照片、视频、录音及文件名、文件类型、拍摄时间、项目与设备标识；采集文件保存于应用内，选定项目归档时上传中转。', '将现场资料送达你选择的项目，并展示上传和接收状态。'],
                     [assistant.androidRecordsLabel, '文件 SHA-256 指纹、拍摄时间、设备型号、系统版本，以及获准后读取的经纬度和精度，保存在手机本地归档记录中。', '供你查看资料来源与文件完整性；当前安卓上传流程不发送该本地定位记录。'],
-                    ['项目与文件访问', '项目名称和标识、文件名称和目录信息、文件大小、传输请求及你主动获取的文件内容；已开启云备份的文件可从云端访问。' + (intl ? INTL_MOBILE_ADDED.zh.catalogue : ''), '展示项目、请求电脑传送文件、预览或下载已获授权的文件。'],
+                    ['项目与文件访问', `项目名称和标识、文件名称和目录信息、文件大小、传输请求及你主动获取的文件内容；已开启云备份的文件可从云端访问。${catalogue}${intl ? INTL_MOBILE_ADDED.zh.catalogue : ''}`, '展示项目、请求电脑传送文件、预览或下载已获授权的文件。'],
                     ['设备与服务运行', '应用生成的随机设备标识、请求时间、IP 地址、请求路径及处理状态。该设备标识不是 IMEI 或广告标识。', '区分设备、避免重复传输、保护服务及排查故障。'],
                     ['用量与支持', '存储或传输用量、与账户关联的余额及必要计费记录；你主动提供的反馈和联系方式。', '显示服务用量、结算已使用的服务、处理咨询和删除申请。'],
                 ] },
@@ -141,7 +144,7 @@ export function mobilePrivacy(lang: Locale, dictionary: Dictionary): LegalDocume
                     ['Account and sign-in', 'Email or, where offered, phone number; password or verification code; account identifiers, session credentials and necessary profile data. Registration and password reset use the selected region’s website.', 'Authenticate you, maintain your session, recover your account and associate your projects.'],
                     ['Photo, video and audio capture', 'The photos, videos and recordings you choose to capture, with file name, media type, capture time, project and device identifiers. Files are stored in the app and uploaded to the relay when filed to a selected project.', 'Deliver field material to your chosen project and show transfer status.'],
                     [assistant.androidRecordsLabel, 'SHA-256 file fingerprint, capture time, device model and OS version, and permitted location coordinates and accuracy, stored locally on the phone.', 'Show capture provenance and file integrity. The current Android upload flow does not send this local location record.'],
-                    ['Projects and files', 'Project names and identifiers, file names, directory information, sizes, transfer requests and file contents you request; files covered by enabled cloud backup can be accessed from the cloud.' + (intl ? INTL_MOBILE_ADDED.en.catalogue : ''), 'List your projects, request files from your computer and preview or download authorised files.'],
+                    ['Projects and files', `Project names and identifiers, file names, directory information, sizes, transfer requests and file contents you request; files covered by enabled cloud backup can be accessed from the cloud.${catalogue && ` ${catalogue}`}${intl ? INTL_MOBILE_ADDED.en.catalogue : ''}`, 'List your projects, request files from your computer and preview or download authorised files.'],
                     ['Device and service operation', 'An app-generated random device identifier, request time, IP address, request path and status. The identifier is not an IMEI or advertising ID.', 'Distinguish devices, prevent duplicate transfers, secure the service and diagnose faults.'],
                     ['Usage and support', 'Storage or transfer usage, account balance and necessary billing records; feedback and contact details you choose to provide.', 'Show usage, account for services used and handle support or deletion requests.'],
                 ] },

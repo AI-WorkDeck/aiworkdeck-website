@@ -877,7 +877,8 @@
         "ai_cancelled": "已取消生成。"
       },
       "consent": "我了解这段说明会发送至境外的 OpenRouter, Inc.（美国）用于生成草稿，并同意此次传输。",
-      "consentMainland": "我了解这段说明会经 AI WorkDeck 国内服务器发送至阿里云百炼北京接入点，再由所选模型的实际供应商处理，用于生成草稿；处理地域取决于所选模型的部署说明，部分模型可能在中国境外处理。我同意此次传输。",
+      "consentMainland": "这段说明会经 AI WorkDeck 国内服务器发送至阿里云百炼，由所选模型生成草稿，可能在中国内地以外处理（见模型与接收方名单）。我同意此次传输。",
+      "consentMainlandLink": "模型与接收方名单",
       "consentLink": "隐私政策·个人信息出境",
       "progress": "正在生成，已产出 {chars} 字 · 用时 {seconds} 秒",
       "cancel": "取消",

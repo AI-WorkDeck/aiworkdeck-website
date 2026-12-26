@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import { Locale } from '@/i18n-config';
 import { versionLinks } from '@/content/legal/version-links';
 import { privacyNotice } from '@/content/legal/privacy-notice';
-import { SITE_ID } from '@/lib/site-config';
 import { VersionLinks } from '@/components/legal/VersionLinks';
 import { LegalDoc } from '@/components/legal/LegalDoc';
+import { cnUpdateNote } from '@/content/legal/update-note-cn';
+import { SITE_ID } from '@/lib/site-config';
 import { loadLegalDoc } from '@/content/legal';
 import { pageAlternates } from '@/lib/page-metadata';
 
@@ -36,7 +37,7 @@ export default async function TermsPage({
     const { lang } = await params;
     const { doc, referenceNotice } = await loadLegalDoc('terms', lang);
     const links = versionLinks('terms', lang);
-    return <LegalDoc doc={doc} notice={SITE_ID === 'intl' ? privacyNotice(lang)?.text : undefined} referenceNotice={referenceNotice} relatedResources={links.length > 0
+    return <LegalDoc doc={doc} notice={cnUpdateNote('terms', lang) ?? (SITE_ID === 'intl' ? privacyNotice(lang)?.text : undefined)} referenceNotice={referenceNotice} relatedResources={links.length > 0
         ? <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-king-forest"><VersionLinks links={links} /></nav>
         : undefined} />;
 }

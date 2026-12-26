@@ -875,7 +875,8 @@
         "ai_cancelled": "Pembuatan dibatalkan."
       },
       "consent": "Saya memahami bahwa ringkasan ini akan dikirim ke OpenRouter, Inc. (Amerika Serikat) untuk membuat draf, dan saya menyetujui transfer tersebut.",
-      "consentMainland": "Saya memahami bahwa ringkasan ini akan dikirim melalui server AI WorkDeck di Tiongkok ke titik akses Beijing Alibaba Cloud Model Studio dan diproses oleh penyedia model yang dipilih untuk membuat draf. Lokasi pemrosesan mengikuti penerapan model yang dipilih; sebagian model dapat memproses data di luar Tiongkok daratan. Saya menyetujui transfer tersebut.",
+      "consentMainland": "Ringkasan ini akan dikirim melalui server AI WorkDeck di Tiongkok ke Alibaba Cloud Model Studio, tempat model yang dipilih menulis draf. Ringkasan ini dapat diproses di luar Tiongkok daratan (lihat daftar model dan penerima). Saya menyetujui pengiriman ini.",
+      "consentMainlandLink": "Daftar model dan penerima",
       "consentLink": "Kebijakan Privasi · transfer lintas negara",
       "progress": "Sedang membuat — {chars} karakter sejauh ini, {seconds} detik berlalu",
       "cancel": "Batal",

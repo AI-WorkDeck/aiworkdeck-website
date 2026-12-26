@@ -902,7 +902,8 @@
         "ai_cancelled": "Generierung abgebrochen."
       },
       "consent": "Ich verstehe, dass dieses Briefing zur Erstellung des Entwurfs an OpenRouter, Inc. (USA) gesendet wird, und stimme dieser Übermittlung zu.",
-      "consentMainland": "Ich verstehe, dass dieses Briefing zur Erstellung des Entwurfs über den chinesischen Server von AI WorkDeck an den Pekinger Zugangspunkt von Alibaba Cloud Model Studio gesendet und vom Anbieter des gewählten Modells verarbeitet wird. Maßgeblich sind die Bereitstellungsangaben des gewählten Modells; einige Modelle können Daten außerhalb Festlandchinas verarbeiten. Ich stimme dieser Übermittlung zu.",
+      "consentMainland": "Dieses Briefing wird über den chinesischen Server von AI WorkDeck an Alibaba Cloud Model Studio gesendet, wo das gewählte Modell den Entwurf schreibt. Es kann außerhalb Festlandchinas verarbeitet werden (siehe Liste der Modelle und Empfänger). Ich stimme dieser Übermittlung zu.",
+      "consentMainlandLink": "Liste der Modelle und Empfänger",
       "consentLink": "Datenschutzerklärung · grenzüberschreitende Übermittlungen",
       "progress": "Generierung — {chars} Zeichen bisher, {seconds} s vergangen",
       "cancel": "Abbrechen",

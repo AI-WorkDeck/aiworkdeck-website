@@ -47,9 +47,9 @@ const VALUES: [string, string | null][] = [
     // 第七条的跨境依据
     ['【按本行实际路径核实后填写；分别说明托管、远程访问和后续传输】.', 'no ready-made transfer mechanism is in place at present. Once the EU publishes new standard contractual clauses for this situation, we will adopt them.'],
     ['【按本行实际路径核实后填写；分别说明托管、远程访问和后续传输】', '目前没有现成的传输保障机制；欧盟发布适用于这种情形的新标准合同条款后，我们会改用该条款'],
-    // 国内站开始用 AI 归类反馈的日期；当天及以前提交的不交给 AI
-    ['【启用日】', ' 2026 年 12 月 30 日'],
-    ['【start date】', '30 December 2026'],
+    // 国内站 2026-12-30 起用 AI 归类反馈；这是前一天，当天及以前提交的不交给 AI
+    ['【启用日】', ' 2026 年 12 月 29 日'],
+    ['【start date】', '29 December 2026'],
     // hi@workdeck.ai 的邮箱
     ['【核实后填写】', '中国内地'],
     ['【complete after verification】', 'mainland China'],

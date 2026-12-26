@@ -875,7 +875,8 @@
         "ai_cancelled": "Đã hủy tạo nội dung."
       },
       "consent": "Tôi hiểu rằng bản tóm tắt này sẽ được gửi đến OpenRouter, Inc. (Hoa Kỳ) để tạo bản dự thảo, và tôi đồng ý với việc chuyển dữ liệu này.",
-      "consentMainland": "Tôi hiểu rằng bản tóm tắt này sẽ được gửi qua máy chủ Trung Quốc của AI WorkDeck tới điểm truy cập Bắc Kinh của Alibaba Cloud Model Studio và do nhà cung cấp mô hình đã chọn xử lý để tạo bản dự thảo. Nơi xử lý theo thông tin triển khai của mô hình đã chọn; một số mô hình có thể xử lý dữ liệu ngoài Trung Quốc đại lục. Tôi đồng ý với việc chuyển dữ liệu này.",
+      "consentMainland": "Bản mô tả này sẽ được gửi qua máy chủ của AI WorkDeck tại Trung Quốc đến Alibaba Cloud Model Studio, nơi mô hình được chọn soạn bản nháp. Nội dung có thể được xử lý bên ngoài Trung Quốc đại lục (xem danh sách mô hình và bên nhận). Tôi đồng ý với việc chuyển dữ liệu này.",
+      "consentMainlandLink": "Danh sách mô hình và bên nhận",
       "consentLink": "Chính sách Quyền riêng tư · chuyển dữ liệu xuyên biên giới",
       "progress": "Đang tạo — đã có {chars} ký tự, đã trôi qua {seconds} giây",
       "cancel": "Hủy",

@@ -1,3 +1,6 @@
+import { aiModelsPath } from '@/content/legal/ai-models-cn';
+import { cnFaq } from '@/content/legal/returned-content-cn';
+import { SITE_ID } from '@/lib/site-config';
 import { toBaseLocale, type Locale } from '@/i18n-config';
 import faq_ar from '@/content/faq/ar.json';
 import faq_de from '@/content/faq/de.json';
@@ -202,12 +205,23 @@ const TRANSLATED: Partial<Record<Locale, FaqContent>> = {
 
 export function communityFaq(lang: Locale): FaqContent {
     const content = withIntlStorage(lang === 'zh-hant' ? zhHant : toBaseLocale(lang) === 'zh' ? zh : TRANSLATED[lang] ?? en, lang);
+    const mainland = SITE_ID === 'cn' ? cnFaq(lang) : null;
     // zh, zh-hant, en and 17 translations; a locale without one falls back to en. Links stay in the visitor's language.
     return {
         ...content,
         sections: content.sections.map(section => ({
             ...section,
-            items: section.items.map(item => (item.href ? { ...item, href: item.href.replace(/^\/(zh|en)(?=\/|$)/, `/${lang}`) } : item)),
+            items: section.items.map(item => ({
+                ...item,
+                ...(item.href ? { href: item.href.replace(/^\/(zh|en)(?=\/|$)/, `/${lang}`) } : {}),
+                ...(item.id === 'local-storage' && mainland ? { a: item.a.replace(mainland.local[0], () => mainland.local[1]) } : {}),
+                ...(item.id === 'retention' && mainland ? { a: mainland.retention } : {}),
+                ...(item.id === 'training' && mainland ? {
+                    a: mainland.training.reduce((t, [from, to]) => t.replace(from, () => to), item.a),
+                    href: aiModelsPath(lang),
+                    linkLabel: mainland.list,
+                } : {}),
+            })),
         })),
     };
 }
