@@ -1742,6 +1742,37 @@
         "0.97.1: tiện ích mở rộng sẽ chuyển sang chữ ký bảo mật mới. Các tiện ích đã cài vẫn dùng bình thường. Để cài tiện ích phát hành với chữ ký mới, hãy cập nhật lên phiên bản này trước."
       ]
     },
+    "release0980": {
+      "headline": "Thêm khu vực “Trợ lý”; Windows cũng có nút chuyển “Trò chuyện / Bàn làm việc”",
+      "knownIssues": {
+        "title": "Sự cố đã biết: nội dung có thể bị mất trong các trường hợp sau",
+        "items": [
+          {
+            "what": "Chữ vừa sửa trong hộp văn bản PowerPoint hoặc ô Excel có thể không được ghi vào tệp khi lưu, dù màn hình vẫn hiện “Đã lưu”. Lỗi này hay gặp hơn trên Windows.",
+            "workaround": "Cách tránh hiện nay: sau khi lưu, hãy đóng tệp rồi mở lại để kiểm tra. Với bản trình bày và bảng tính quan trọng, hãy sửa trong PowerPoint, Excel hoặc WPS. Các phiên bản trước cũng có lỗi này. Dự kiến sửa trong bản 0.98.1."
+          },
+          {
+            "what": "Trên Mac và Windows, nếu chỉ đổi chữ hoa, chữ thường trong tên tệp, hoặc nhập, tải lên, sao chép, di chuyển hay giải nén một tệp có tên chỉ khác tệp sẵn có ở chữ hoa, chữ thường, tệp gốc sẽ bị mất.",
+            "workaround": "Cách tránh hiện nay: khi muốn đổi chữ hoa, chữ thường, hãy đổi sang một tên khác trước, rồi mới đổi sang tên mong muốn. Trước khi thêm tệp, hãy kiểm tra không có tệp nào trùng tên mà chỉ khác chữ hoa, chữ thường. Các phiên bản trước cũng có lỗi này. Dự kiến sửa trong bản 0.98.1."
+          },
+          {
+            "what": "Trong các dự án lưu tệp bên trong ứng dụng, nếu đổi tên một thư mục rồi dùng lại tên cũ, các tệp trùng tên trong hai thư mục có thể ghi đè lên nhau. Dự án mở từ thư mục trên máy tính của bạn không bị ảnh hưởng.",
+            "workaround": "Cách tránh hiện nay: sau khi đổi tên thư mục, đừng dùng tên cũ để tạo, nhập hoặc đặt tên cho thư mục khác. Các phiên bản trước cũng có lỗi này. Dự kiến sửa trong bản 0.98.1."
+          },
+          {
+            "what": "Khi AI tạo bản trình bày trùng tên với một tệp đã có trong dự án, tệp đó sẽ bị ghi đè.",
+            "workaround": "Cách tránh hiện nay: chọn tên khác trước khi tạo. Nếu tệp đã bị ghi đè, hãy vào “Phiên bản” để quay lại thời điểm trước khi tạo; toàn bộ dự án sẽ cùng quay lại. Dự kiến sửa trong bản 0.99.0."
+          }
+        ]
+      },
+      "items": [
+        "Khu vực “Trợ lý” mới: mở từ thanh bên trái để trò chuyện với trợ lý, giao việc lâu dài trong “Chỉ thị thường trực”, xem những việc đang chờ bạn trong “Cần bạn quyết định”, và quản lý bộ nhớ cùng hồ sơ của trợ lý.",
+        "Windows nay cũng có nút chuyển “Trò chuyện / Bàn làm việc”: ở “Trò chuyện”, bạn trao đổi với AI và soạn thảo; ở “Bàn làm việc”, bạn mở hồ sơ vụ việc, cây tệp và trình soạn thảo.",
+        "AI biết lựa chọn của bạn: ở câu trả lời tiếp theo, AI biết bạn đã chấp nhận, từ chối, hoàn tác hay sửa lại những thay đổi nào của nó, kể cả sau khi khởi động lại.",
+        "Word và Excel chính xác hơn: khi tạo bản sạch Word, các cột bảng đã xóa được bỏ đúng và các dấu đoạn đã xóa được gộp đúng. Công thức Excel chưa có kết quả được lưu sẽ được coi là không xác định, không còn là 0.",
+        "Bảo mật: tăng cường kiểm tra quyền truy cập dự án và tệp. Nếu bạn tự vận hành máy chủ nhiều người dùng, vui lòng cập nhật sớm."
+      ]
+    },
     "release0960": {
       "headline": "Nâng cấp lõi tài liệu hỗ trợ tô nền chú thích, nguồn cập nhật dự phòng tại Trung Quốc đại lục và bảng AI gọn gàng hơn",
       "items": [

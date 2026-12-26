@@ -1742,6 +1742,37 @@
         "0.97.1: sambungan akan beralih kepada tandatangan keselamatan baharu. Sambungan yang sudah dipasang terus berfungsi. Untuk memasang sambungan dengan tandatangan baharu, kemas kini kepada versi ini dahulu."
       ]
     },
+    "release0980": {
+      "headline": "Ruang “Pembantu” baharu; Windows kini juga boleh bertukar antara “Sembang” dan “Meja Kerja”",
+      "knownIssues": {
+        "title": "Isu yang diketahui: kandungan boleh hilang dalam keadaan berikut",
+        "items": [
+          {
+            "what": "Teks yang baru anda ubah dalam kotak teks PowerPoint atau sel Excel mungkin tidak ditulis ke dalam fail semasa disimpan, walaupun “Disimpan” dipaparkan. Ini lebih kerap berlaku di Windows.",
+            "workaround": "Buat masa ini: selepas menyimpan, tutup fail dan buka semula untuk menyemaknya. Buat perubahan penting pada pembentangan dan hamparan dalam PowerPoint, Excel atau WPS. Versi terdahulu juga mempunyai masalah ini. Pembaikan dirancang dalam 0.98.1."
+          },
+          {
+            "what": "Di Mac dan Windows, fail asal akan hilang jika anda hanya menukar huruf besar/kecil pada nama fail, atau mengimport, memuat naik, menyalin, mengalihkan atau menyahzip fail yang namanya hanya berbeza huruf besar/kecil daripada fail sedia ada.",
+            "workaround": "Buat masa ini: untuk menukar huruf besar/kecil, tukar dahulu kepada nama lain, kemudian kepada nama yang dikehendaki. Sebelum menambah fail, pastikan tiada fail yang namanya hanya berbeza huruf besar/kecil. Versi terdahulu juga mempunyai masalah ini. Pembaikan dirancang dalam 0.98.1."
+          },
+          {
+            "what": "Dalam projek yang failnya disimpan di dalam aplikasi, menamakan semula folder dan kemudian menggunakan semula nama lamanya boleh menyebabkan fail yang sama nama dalam kedua-dua folder saling menimpa. Projek yang dibuka daripada folder pada komputer anda tidak terjejas.",
+            "workaround": "Buat masa ini: selepas menamakan semula folder, jangan cipta, import atau namakan folder lain dengan nama lama. Versi terdahulu juga mempunyai masalah ini. Pembaikan dirancang dalam 0.98.1."
+          },
+          {
+            "what": "Apabila AI mencipta pembentangan dengan nama yang sama seperti fail yang sudah ada dalam projek, fail sedia ada akan ditimpa.",
+            "workaround": "Buat masa ini: pilih nama lain sebelum menciptanya. Jika fail sudah ditimpa, kembali kepada keadaan sebelum penciptaan melalui “Versi”; seluruh projek akan turut kembali. Pembaikan dirancang dalam 0.99.0."
+          }
+        ]
+      },
+      "items": [
+        "Ruang “Pembantu” baharu: buka dari bar kiri untuk bersembang dengan pembantu, memberinya kerja berterusan di “Arahan Tetap”, melihat perkara yang menunggu anda di “Perlu keputusan anda”, serta mengurus memori dan profilnya.",
+        "Di Windows, anda kini juga boleh bertukar antara “Sembang” dan “Meja Kerja”: gunakan Sembang untuk berbual dengan AI dan membuat draf, dan Meja Kerja untuk membuka fail kes, pepohon fail dan editor.",
+        "AI tahu keputusan anda: dalam jawapan seterusnya, AI tahu perubahan mana yang anda terima, tolak, buat asal atau ubah, termasuk selepas dimulakan semula.",
+        "Word dan Excel lebih tepat: dalam salinan bersih Word, lajur jadual yang dipadam dibuang dengan betul dan tanda perenggan yang dipadam digabungkan dengan betul. Formula Excel tanpa hasil yang disimpan dianggap tidak diketahui, bukan lagi 0.",
+        "Keselamatan: semakan hak akses projek dan fail diperketat. Jika anda mengendalikan pelayan sendiri dengan beberapa pengguna, sila kemas kini segera."
+      ]
+    },
     "release0960": {
       "headline": "Enjin dokumen dinaik taraf dengan lorekan ulasan, sandaran kemas kini dari tanah besar China, dan ruang kerja AI lebih kemas",
       "items": [

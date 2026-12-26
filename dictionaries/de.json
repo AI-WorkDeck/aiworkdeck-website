@@ -1772,6 +1772,37 @@
         "0.97.1: Erweiterungen erhalten künftig eine neue Sicherheitssignatur. Bereits installierte Erweiterungen funktionieren weiter. Um Erweiterungen mit der neuen Signatur zu installieren, aktualisieren Sie bitte zuerst auf diese Version."
       ]
     },
+    "release0980": {
+      "headline": "Neuer Bereich „Assistenten“; unter Windows jetzt auch Umschalten zwischen „Unterhaltung“ und „Werkbank“",
+      "knownIssues": {
+        "title": "Bekannte Probleme: In diesen Fällen können Inhalte verloren gehen",
+        "items": [
+          {
+            "what": "Text, den Sie gerade in einem PowerPoint-Textfeld oder einer Excel-Zelle geändert haben, wird beim Speichern möglicherweise nicht in die Datei geschrieben, obwohl „Gespeichert“ angezeigt wird. Unter Windows kommt das häufiger vor.",
+            "workaround": "Vorerst: Schließen Sie die Datei nach dem Speichern und öffnen Sie sie zur Kontrolle erneut. Wichtige Präsentationen und Tabellen bearbeiten Sie bitte in PowerPoint, Excel oder WPS. Frühere Versionen haben dasselbe Problem. Die Behebung ist für 0.98.1 geplant."
+          },
+          {
+            "what": "Wenn Sie auf Mac oder Windows nur die Groß- und Kleinschreibung eines Dateinamens ändern oder eine Datei importieren, hochladen, kopieren, verschieben oder entpacken, deren Name sich nur darin von einer vorhandenen Datei unterscheidet, geht die ursprüngliche Datei verloren.",
+            "workaround": "Vorerst: Benennen Sie die Datei zuerst in einen anderen Namen um und erst dann in den gewünschten. Prüfen Sie vor dem Hinzufügen, dass es keine Datei gibt, deren Name sich nur in der Groß- und Kleinschreibung unterscheidet. Frühere Versionen haben dasselbe Problem. Die Behebung ist für 0.98.1 geplant."
+          },
+          {
+            "what": "In Projekten, deren Dateien in der App gespeichert sind: Wenn Sie einen Ordner umbenennen und den alten Namen danach wieder verwenden, können sich gleichnamige Dateien in den beiden Ordnern gegenseitig überschreiben. Projekte, die Sie aus einem Ordner auf Ihrem Computer geöffnet haben, sind nicht betroffen.",
+            "workaround": "Vorerst: Verwenden Sie nach dem Umbenennen den alten Namen nicht für einen anderen Ordner, weder beim Anlegen noch beim Importieren oder Umbenennen. Frühere Versionen haben dasselbe Problem. Die Behebung ist für 0.98.1 geplant."
+          },
+          {
+            "what": "Wenn die KI eine Präsentation mit demselben Namen wie eine vorhandene Datei im Projekt erstellt, wird die vorhandene Datei überschrieben.",
+            "workaround": "Vorerst: Wählen Sie vor dem Erstellen einen anderen Namen. Wurde eine Datei bereits überschrieben, kehren Sie unter „Versionen“ zum Stand vor dem Erstellen zurück; dabei wird das ganze Projekt zurückgesetzt. Die Behebung ist für 0.99.0 geplant."
+          }
+        ]
+      },
+      "items": [
+        "Neuer Bereich „Assistenten“: Über die linke Leiste chatten Sie mit einem Assistenten, geben ihm unter „Daueranweisungen“ fortlaufende Aufgaben, sehen unter „Ihre Entscheidung“, was auf Sie wartet, und verwalten sein Gedächtnis und sein Profil.",
+        "Auch unter Windows wechseln Sie jetzt zwischen „Unterhaltung“ und „Werkbank“: In der Unterhaltung sprechen Sie mit der KI und entwerfen Texte, in der Werkbank öffnen Sie Akten, Dateibaum und Editor.",
+        "Die KI kennt Ihre Entscheidungen: Bei der nächsten Antwort weiß sie, welche ihrer Änderungen Sie angenommen, abgelehnt, rückgängig gemacht oder angepasst haben, auch nach einem Neustart.",
+        "Word und Excel genauer: In bereinigten Word-Fassungen werden gelöschte Tabellenspalten korrekt entfernt und gelöschte Absatzmarken korrekt zusammengeführt. Eine Excel-Formel ohne gespeichertes Ergebnis gilt als unbekannt und nicht mehr als 0.",
+        "Sicherheit: strengere Zugriffsprüfungen für Projekte und Dateien. Wenn Sie einen eigenen Server mit mehreren Nutzern betreiben, aktualisieren Sie bitte bald."
+      ]
+    },
     "release0960": {
       "headline": "Aktualisierte Dokument-Engine mit Kommentar-Schattierung, Update-Fallback für Festlandchina und aufgeräumter KI-Arbeitsbereich",
       "items": [

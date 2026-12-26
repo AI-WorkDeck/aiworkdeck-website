@@ -1742,6 +1742,37 @@
         "0.97.1: ekstensi beralih ke tanda tangan keamanan baru. Ekstensi yang sudah terpasang tetap berfungsi. Untuk memasang ekstensi dengan tanda tangan baru, perbarui dulu ke versi ini."
       ]
     },
+    "release0980": {
+      "headline": "Area “Asisten” baru; Windows kini juga bisa beralih antara “Obrolan” dan “Meja Kerja”",
+      "knownIssues": {
+        "title": "Masalah yang diketahui: isi dapat hilang dalam kasus berikut",
+        "items": [
+          {
+            "what": "Teks yang baru Anda ubah di kotak teks PowerPoint atau sel Excel mungkin tidak tertulis ke berkas saat disimpan, meskipun muncul “Tersimpan”. Ini lebih sering terjadi di Windows.",
+            "workaround": "Untuk saat ini: setelah menyimpan, tutup berkas lalu buka kembali untuk memeriksanya. Lakukan perubahan penting pada presentasi dan lembar kerja di PowerPoint, Excel, atau WPS. Versi sebelumnya juga memiliki masalah ini. Perbaikan direncanakan pada 0.98.1."
+          },
+          {
+            "what": "Di Mac dan Windows, berkas asli akan hilang jika Anda hanya mengubah huruf besar/kecil pada nama berkas, atau mengimpor, mengunggah, menyalin, memindahkan, atau mengekstrak berkas yang namanya hanya berbeda huruf besar/kecil dari berkas yang sudah ada.",
+            "workaround": "Untuk saat ini: untuk mengubah huruf besar/kecil, ganti dulu ke nama lain, lalu ke nama yang diinginkan. Sebelum menambahkan berkas, pastikan tidak ada berkas yang namanya hanya berbeda huruf besar/kecil. Versi sebelumnya juga memiliki masalah ini. Perbaikan direncanakan pada 0.98.1."
+          },
+          {
+            "what": "Pada proyek yang berkasnya disimpan di dalam aplikasi, mengganti nama folder lalu memakai lagi nama lamanya dapat membuat berkas bernama sama di kedua folder saling menimpa. Proyek yang dibuka dari folder di komputer Anda tidak terpengaruh.",
+            "workaround": "Untuk saat ini: setelah mengganti nama folder, jangan membuat, mengimpor, atau menamai folder lain dengan nama lama. Versi sebelumnya juga memiliki masalah ini. Perbaikan direncanakan pada 0.98.1."
+          },
+          {
+            "what": "Jika AI membuat presentasi dengan nama yang sama dengan berkas yang sudah ada di proyek, berkas yang ada akan tertimpa.",
+            "workaround": "Untuk saat ini: pilih nama lain sebelum membuatnya. Jika berkas sudah tertimpa, kembali ke keadaan sebelum pembuatan melalui “Versi”; seluruh proyek ikut kembali. Perbaikan direncanakan pada 0.99.0."
+          }
+        ]
+      },
+      "items": [
+        "Area “Asisten” baru: buka dari bilah kiri untuk mengobrol dengan asisten, memberinya pekerjaan berkelanjutan di “Instruksi Tetap”, melihat hal yang menunggu Anda di “Perlu keputusan Anda”, serta mengelola memori dan profilnya.",
+        "Di Windows, Anda kini juga bisa beralih antara “Obrolan” dan “Meja Kerja”: gunakan Obrolan untuk berbicara dengan AI dan menyusun draf, dan Meja Kerja untuk membuka perkara, pohon berkas, dan editor.",
+        "AI mengetahui keputusan Anda: pada jawaban berikutnya, AI tahu perubahan mana yang Anda terima, tolak, urungkan, atau ubah, juga setelah aplikasi dimulai ulang.",
+        "Word dan Excel lebih akurat: pada salinan bersih Word, kolom tabel yang dihapus dibuang dengan benar dan tanda paragraf yang dihapus digabungkan dengan benar. Rumus Excel tanpa hasil tersimpan dianggap tidak diketahui, bukan lagi 0.",
+        "Keamanan: pemeriksaan hak akses proyek dan berkas diperketat. Jika Anda menjalankan server sendiri dengan beberapa pengguna, segera perbarui."
+      ]
+    },
     "release0960": {
       "headline": "Mesin dokumen r14 dengan sorotan komentar, cadangan pembaruan dari Tiongkok daratan, dan panel AI yang lebih rapi",
       "items": [

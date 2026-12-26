@@ -1782,6 +1782,37 @@
         "0.97.1: as extensões passarão a usar uma nova assinatura de segurança. As que você já tem continuam funcionando. Para instalar extensões publicadas com a nova assinatura, atualize primeiro para esta versão."
       ]
     },
+    "release0980": {
+      "headline": "Nova área “Assistentes”; o Windows também permite alternar entre “Conversa” e “Bancada”",
+      "knownIssues": {
+        "title": "Problemas conhecidos: nestes casos, pode haver perda de conteúdo",
+        "items": [
+          {
+            "what": "O texto que você acabou de alterar em uma caixa de texto do PowerPoint ou em uma célula do Excel pode não ser gravado no arquivo ao salvar, mesmo que apareça “Salvo”. Isso é mais comum no Windows.",
+            "workaround": "Por enquanto: depois de salvar, feche o arquivo e abra-o de novo para conferir. Faça as alterações importantes em apresentações e planilhas no PowerPoint, no Excel ou no WPS. As versões anteriores têm o mesmo problema. A correção está prevista para a 0.98.1."
+          },
+          {
+            "what": "No Mac e no Windows, mudar apenas maiúsculas e minúsculas no nome de um arquivo, ou importar, enviar, copiar, mover ou descompactar um arquivo cujo nome só difere nisso de outro já existente, faz perder o arquivo original.",
+            "workaround": "Por enquanto: para mudar maiúsculas e minúsculas, dê primeiro outro nome ao arquivo e depois o nome desejado. Antes de adicionar arquivos, confira se não há nenhum cujo nome só difira nisso. As versões anteriores têm o mesmo problema. A correção está prevista para a 0.98.1."
+          },
+          {
+            "what": "Em projetos cujos arquivos ficam guardados no aplicativo, renomear uma pasta e depois usar de novo o nome antigo pode fazer com que arquivos de mesmo nome nas duas pastas sobrescrevam uns aos outros. Projetos abertos a partir de uma pasta do seu computador não são afetados.",
+            "workaround": "Por enquanto: depois de renomear uma pasta, não crie, importe nem nomeie outra pasta com o nome antigo. As versões anteriores têm o mesmo problema. A correção está prevista para a 0.98.1."
+          },
+          {
+            "what": "Quando a IA cria uma apresentação com o mesmo nome de um arquivo que já está no projeto, o arquivo existente é sobrescrito.",
+            "workaround": "Por enquanto: escolha outro nome antes de gerar. Se um arquivo já foi sobrescrito, volte em “Versões” ao ponto anterior à geração; o projeto inteiro volta junto. A correção está prevista para a 0.99.0."
+          }
+        ]
+      },
+      "items": [
+        "Nova área “Assistentes”: pela barra à esquerda, converse com um assistente, passe a ele trabalhos contínuos em “Instruções permanentes”, veja o que depende de você em “Aguardando decisão” e gerencie a memória e o perfil dele.",
+        "No Windows, agora também dá para alternar entre “Conversa” e “Bancada”: na Conversa você fala com a IA e redige; na Bancada abre os casos, a árvore de arquivos e o editor.",
+        "A IA sabe o que você decidiu: na resposta seguinte, ela sabe quais das alterações dela você aceitou, recusou, desfez ou modificou, mesmo depois de reiniciar.",
+        "Word e Excel mais precisos: nas versões limpas do Word, as colunas de tabela excluídas são removidas corretamente e as marcas de parágrafo excluídas são unidas corretamente. Uma fórmula do Excel sem resultado salvo é tratada como desconhecida, e não como 0.",
+        "Segurança: verificações de acesso mais rigorosas para projetos e arquivos. Se você mantém seu próprio servidor com vários usuários, atualize o quanto antes."
+      ]
+    },
     "release0960": {
       "headline": "Motor de documentos atualizado com sombreamento de comentários, fallback de atualização na China continental e espaço de IA mais limpo",
       "items": [

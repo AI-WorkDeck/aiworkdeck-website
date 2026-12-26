@@ -1772,6 +1772,37 @@
         "0.97.1: extensies krijgen een nieuwe beveiligingshandtekening. Extensies die u al hebt, blijven werken. Werk eerst bij naar deze versie om extensies met de nieuwe handtekening te installeren."
       ]
     },
+    "release0980": {
+      "headline": "Nieuw onderdeel ‘Assistenten’; ook op Windows schakelen tussen ‘Gesprek’ en ‘Werkbank’",
+      "knownIssues": {
+        "title": "Bekende problemen: in deze gevallen kan inhoud verloren gaan",
+        "items": [
+          {
+            "what": "Tekst die u net hebt gewijzigd in een PowerPoint-tekstvak of Excel-cel wordt bij het opslaan mogelijk niet in het bestand gezet, ook al staat er ‘Opgeslagen’. Op Windows komt dit vaker voor.",
+            "workaround": "Voorlopig: sluit het bestand na het opslaan en open het opnieuw ter controle. Doe belangrijke wijzigingen in presentaties en spreadsheets in PowerPoint, Excel of WPS. Eerdere versies hebben hetzelfde probleem. De oplossing staat gepland voor 0.98.1."
+          },
+          {
+            "what": "Als u op Mac of Windows alleen hoofdletters of kleine letters in een bestandsnaam wijzigt, of een bestand importeert, uploadt, kopieert, verplaatst of uitpakt waarvan de naam alleen daarin verschilt van een bestaand bestand, gaat het oorspronkelijke bestand verloren.",
+            "workaround": "Voorlopig: geef het bestand eerst een andere naam en daarna pas de gewenste naam. Controleer voordat u bestanden toevoegt of er geen bestand is waarvan de naam alleen in hoofdletters verschilt. Eerdere versies hebben hetzelfde probleem. De oplossing staat gepland voor 0.98.1."
+          },
+          {
+            "what": "In projecten waarvan de bestanden in de app worden bewaard: als u een map hernoemt en daarna de oude naam opnieuw gebruikt, kunnen bestanden met dezelfde naam in de twee mappen elkaar overschrijven. Projecten die u opent vanuit een map op uw computer hebben hier geen last van.",
+            "workaround": "Voorlopig: gebruik na het hernoemen van een map de oude naam niet voor een andere map, ook niet bij aanmaken of importeren. Eerdere versies hebben hetzelfde probleem. De oplossing staat gepland voor 0.98.1."
+          },
+          {
+            "what": "Als de AI een presentatie maakt met dezelfde naam als een bestand dat al in het project staat, wordt het bestaande bestand overschreven.",
+            "workaround": "Voorlopig: kies vóór het maken een andere naam. Is een bestand al overschreven, ga dan bij ‘Versies’ terug naar het moment vóór het maken; het hele project gaat dan terug. De oplossing staat gepland voor 0.99.0."
+          }
+        ]
+      },
+      "items": [
+        "Nieuw onderdeel ‘Assistenten’: open het via de linkerbalk om met een assistent te chatten, doorlopend werk te geven onder ‘Vaste opdrachten’, te zien wat op u wacht onder ‘Ter beslissing’ en het geheugen en profiel te beheren.",
+        "Ook op Windows schakelt u nu tussen ‘Gesprek’ en ‘Werkbank’: in Gesprek praat u met de AI en stelt u teksten op, in Werkbank opent u dossiers, de bestandsstructuur en de editor.",
+        "De AI kent uw keuzes: bij het volgende antwoord weet de AI welke wijzigingen u hebt geaccepteerd, afgewezen, ongedaan gemaakt of aangepast, ook na opnieuw opstarten.",
+        "Word en Excel nauwkeuriger: in schone Word-versies worden verwijderde tabelkolommen correct weggelaten en verwijderde alineamarkeringen correct samengevoegd. Een Excel-formule zonder opgeslagen resultaat geldt als onbekend en niet meer als 0.",
+        "Beveiliging: strengere toegangscontroles voor projecten en bestanden. Beheert u een eigen server met meerdere gebruikers, werk die dan snel bij."
+      ]
+    },
     "release0960": {
       "headline": "Vernieuwde documentengine met gearceerde opmerkingen, update-fallback vanuit vasteland China en een overzichtelijkere AI-werkruimte",
       "items": [

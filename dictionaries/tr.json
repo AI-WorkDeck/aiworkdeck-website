@@ -1742,6 +1742,37 @@
         "0.97.1: uzantılar yeni bir güvenlik imzasına geçiyor. Yüklü uzantılarınız çalışmaya devam eder. Yeni imzayla yayımlanan uzantıları yüklemek için önce bu sürüme güncelleyin."
       ]
     },
+    "release0980": {
+      "headline": "Yeni “Asistanlar” bölümü; Windows’ta da “Sohbet” / “Çalışma Alanı” geçişi",
+      "knownIssues": {
+        "title": "Bilinen sorunlar: bu durumlarda içerik kaybolabilir",
+        "items": [
+          {
+            "what": "PowerPoint metin kutusunda veya Excel hücresinde az önce değiştirdiğiniz metin, “Kaydedildi” yazsa bile kaydederken dosyaya yazılmayabilir. Bu, Windows’ta daha sık görülür.",
+            "workaround": "Şimdilik: kaydettikten sonra dosyayı kapatın ve kontrol etmek için yeniden açın. Önemli sunu ve tablolardaki değişiklikleri PowerPoint, Excel veya WPS’te yapın. Önceki sürümlerde de aynı sorun var. Düzeltme 0.98.1 için planlanıyor."
+          },
+          {
+            "what": "Mac ve Windows’ta bir dosya adının yalnızca büyük/küçük harflerini değiştirmek ya da adı mevcut bir dosyadan yalnızca büyük/küçük harfle ayrılan bir dosyayı içe aktarmak, yüklemek, kopyalamak, taşımak veya arşivden çıkarmak özgün dosyanın kaybolmasına yol açar.",
+            "workaround": "Şimdilik: harfleri değiştirmek için dosyaya önce başka bir ad, sonra istediğiniz adı verin. Dosya eklemeden önce, adı yalnızca büyük/küçük harfle ayrılan bir dosya olmadığından emin olun. Önceki sürümlerde de aynı sorun var. Düzeltme 0.98.1 için planlanıyor."
+          },
+          {
+            "what": "Dosyaları uygulamanın içinde tutulan projelerde, bir klasörü yeniden adlandırıp eski adını tekrar kullanmak, iki klasördeki aynı adlı dosyaların birbirinin üzerine yazılmasına neden olabilir. Bilgisayarınızdaki bir klasörden açılan projeler etkilenmez.",
+            "workaround": "Şimdilik: bir klasörü yeniden adlandırdıktan sonra eski adla başka bir klasör oluşturmayın, içe aktarmayın veya adlandırmayın. Önceki sürümlerde de aynı sorun var. Düzeltme 0.98.1 için planlanıyor."
+          },
+          {
+            "what": "Yapay zekâ, projede zaten bulunan bir dosyayla aynı adda bir sunu oluşturduğunda mevcut dosyanın üzerine yazılır.",
+            "workaround": "Şimdilik: oluşturmadan önce başka bir ad seçin. Bir dosyanın üzerine yazıldıysa “Sürümler” bölümünden oluşturma öncesine dönün; projenin tamamı geri döner. Düzeltme 0.99.0 için planlanıyor."
+          }
+        ]
+      },
+      "items": [
+        "Yeni “Asistanlar” bölümü: sol çubuktan açıp bir asistanla sohbet edin, “Kalıcı Talimatlar” bölümünde ona sürekli iş verin, “Kararınızı bekliyor” bölümünde sizi bekleyenleri görün, belleğini ve profilini yönetin.",
+        "Windows’ta da artık “Sohbet” / “Çalışma Alanı” geçişi var: Sohbet’te yapay zekâ ile konuşup taslak hazırlar, Çalışma Alanı’nda dosyaları, dosya ağacını ve düzenleyiciyi açarsınız.",
+        "Yapay zekâ kararlarınızı bilir: sonraki yanıtında, yaptığı değişikliklerden hangilerini kabul ettiğinizi, reddettiğinizi, geri aldığınızı veya değiştirdiğinizi bilir; yeniden başlattıktan sonra da böyledir.",
+        "Word ve Excel’de daha doğru sonuçlar: temiz Word kopyalarında silinen tablo sütunları doğru biçimde çıkarılır, silinen paragraf işaretleri doğru biçimde birleştirilir. Kayıtlı sonucu olmayan bir Excel formülü artık 0 değil, bilinmiyor sayılır.",
+        "Güvenlik: projeler ve dosyalar için erişim denetimleri güçlendirildi. Birden çok kullanıcılı kendi sunucunuzu işletiyorsanız lütfen kısa sürede güncelleyin."
+      ]
+    },
     "release0960": {
       "headline": "Yorum gölgelendirmeli güncellenmiş belge motoru, Çin anakarası güncelleme yedeği ve daha sade AI çalışma alanı",
       "items": [
