@@ -30,7 +30,7 @@ const response=await connectOpenRouter(request,'skill-chat');assert.equal(respon
 if(response.ok){await response.res.text();assert.equal(response.billing!().charged,true);assert.equal(response.billing!().costCents,3);}
 assert.equal(cloudState('skill').billing.debtCents,3);assert.equal(cloudState('skill').billing.reservedCreditCents,0);
 const before=providerCalls;setup('empty',1);const rejected=await connectOpenRouter({...request,userId:'empty'},'skill-chat');assert.equal(rejected.ok,false);assert.equal(providerCalls,before,'no funds cannot make free postpaid Skill calls');
-assert.deepEqual(lastBody.provider,intl?{zdr:true,data_collection:'deny',ignore:['DeepSeek','Moonshot AI','Alibaba','Baidu','SiliconFlow','StreamLake'],max_price:{prompt:100,completion:200}}:undefined);
+assert.deepEqual(lastBody.provider,intl?{zdr:true,data_collection:'deny',ignore:['DeepSeek','Moonshot AI','Alibaba','Baidu','SiliconFlow','StreamLake'],max_price:{prompt:100,completion:200}}:undefined);assert.equal(lastBody.service_tier,intl?'default':undefined);
 if(intl){
  // The provider that keeps nothing may cost more than the menu says: the hold covers it, so the call can be settled.
  const {clearZeroRetentionCache}=await import('../lib/platform-ai/zero-retention');
