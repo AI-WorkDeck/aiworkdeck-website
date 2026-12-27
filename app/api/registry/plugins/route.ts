@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { listPlugins, compareSemver, getPluginDisplay, getPluginMinHostVersion } from '@/lib/plugins-store';
-import { findUserById } from '@/lib/users';
+import { authorHandle, findUserById } from '@/lib/users';
 import { siteConfig } from '@/lib/site-config';
 import { HIDDEN_FROM_STORE } from '@/lib/store-plugins';
 import { PLUGIN_CONTENT_ZH } from '@/lib/plugin-en';
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
       ...(hant ? zhHant : lang === 'en' && en ? en : getPluginDisplay(p)),
       icon: p.icon,
       version: p.version,
-      author: author?.username || p.author,
+      author: author ? authorHandle(author) : p.author,
       authorDisplayName: author?.displayName || p.author,
       permissions: p.permissions,
       tools: p.tools,

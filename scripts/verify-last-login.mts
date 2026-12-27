@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+process.env.AWD_KEY_ENCRYPTION_SECRET ||= 'synthetic-test-secret'; // 注销要用它登记旧用户名
 assert.ok(!fs.existsSync('package.json'), 'Run in an empty temporary directory');
 const { createUser, findUserById, recordUserLogin, markUserDeleted } = await import('../lib/users');
 const { createSession, deleteSession, getUserByToken } = await import('../lib/sessions');

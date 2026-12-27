@@ -15,9 +15,9 @@ import AdmZip from 'adm-zip';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 assert.equal(fs.readdirSync(process.cwd()).length, 0, 'Run in a new empty temporary directory');
-const built = spawnSync(path.join(REPO, 'node_modules/.bin/esbuild'), [path.join(REPO, 'scripts/publish-plugin.mts'), '--bundle', '--platform=node', '--format=cjs', `--tsconfig=${path.join(REPO, 'tsconfig.json')}`, `--outfile=${path.resolve('publish.cjs')}`, '--log-level=error'], { encoding: 'utf8' });
+const built = spawnSync(path.join(REPO, 'node_modules/.bin/esbuild'), [path.join(REPO, 'scripts/publish-plugin.mts'), '--bundle', '--external:better-sqlite3', '--platform=node', '--format=cjs', `--tsconfig=${path.join(REPO, 'tsconfig.json')}`, `--outfile=${path.resolve('publish.cjs')}`, '--log-level=error'], { encoding: 'utf8' });
 assert.equal(built.status, 0, built.stderr);
-const env: NodeJS.ProcessEnv = { ...process.env, AWD_PLUGIN_SIGNING_KEY: String(crypto.generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' })) };
+const env: NodeJS.ProcessEnv = { ...process.env, NODE_PATH: path.join(REPO, 'node_modules'), AWD_PLUGIN_SIGNING_KEY: String(crypto.generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' })) };
 
 let n = 0;
 /** Runs the script on a new version of the plugin. */

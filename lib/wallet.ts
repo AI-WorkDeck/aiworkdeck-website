@@ -1,3 +1,4 @@
+import { openReview } from './closed-account-review';
 import { getDb, withTransaction } from './db';
 import { getOrder, markOrderPaid, markOrderRefunded, MarkPaidResult, type Order } from './orders';
 import { fulfillPurchase } from './purchases';
@@ -101,6 +102,12 @@ export function settleOrderPaid(
         const result = markOrderPaid(outTradeNo, info);
         if (!result || result.alreadyPaid) return result;
         const order = result.order;
+        // 注销之后才到的付款：只记下交易、登记给人退款，不加余额、不发权益。付款人标识也不留，退款认交易号
+        if (order.userId?.startsWith('deleted:')) {
+            db.prepare("UPDATE orders SET payerOpenid = NULL, providerRef = CASE WHEN channel = 'wxvp' THEN NULL ELSE providerRef END WHERE outTradeNo = ?").run(outTradeNo);
+            openReview(db, `order:${outTradeNo}`, 'payment', { outTradeNo, channel: order.channel, amountCents: order.amount, currency: order.currency, transactionId: order.transactionId ?? null });
+            return { ...result, order: getOrder(outTradeNo)! };
+        }
         const terms = termsOf(order);
         if (order.kind === 'recharge' && order.userId) {
             // Apple 内购的到账要打上可区分的 sourceKind：它不计入可退现

@@ -548,11 +548,13 @@ export function pendingHoldCents(userId: string, d: Database.Database = getDb())
  * 这里**只释放不结算**：判定「上游其实已经完成了」需要各服务自己的查询实现，
  * 而释放对用户永远是安全的一侧——最坏的结果是一次我们已经付过费的转写没收到钱，
  * 好过让用户的钱永久冻结。真正的结算仍走桌面轮询那条正路。
+ *
+ * 给了 userId 就只处理这一个账户：注销前调用，不等定时任务（lib/account-deletion.ts）。
  */
-export function reclaimExpiredHolds(nowIso = new Date().toISOString()): { released: number } {
+export function reclaimExpiredHolds(nowIso = new Date().toISOString(), userId: string | null = null): { released: number } {
     const expired = getDb()
-        .prepare("SELECT taskId FROM gateway_hold WHERE status = 'held' AND holdExpiresAt < ?")
-        .all(nowIso) as { taskId: string }[];
+        .prepare("SELECT taskId FROM gateway_hold WHERE status = 'held' AND holdExpiresAt < ? AND (? IS NULL OR userId = ?)")
+        .all(nowIso, userId, userId) as { taskId: string }[];
     for (const row of expired) {
         releaseHold(row.taskId, 'hold_expired');
     }

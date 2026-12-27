@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp';
+import { withTransaction } from './db';
+import { isAccountClosed } from './users';
 
 /**
  * 头像文件存储。
@@ -88,12 +90,15 @@ export async function saveAvatar(
     return { error: 'invalid_image' };
   }
 
-  fs.mkdirSync(AVATAR_DIR, { recursive: true });
-  const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, output);
-  fs.renameSync(tmp, file);
-
-  return { stamp: new Date().toISOString() };
+  return withTransaction(() => {
+    // 处理图片期间账户可能已注销，落盘前再查一次
+    if (isAccountClosed(userId)) return { error: 'invalid_image' as const };
+    fs.mkdirSync(AVATAR_DIR, { recursive: true });
+    const tmp = `${file}.tmp`;
+    fs.writeFileSync(tmp, output);
+    fs.renameSync(tmp, file);
+    return { stamp: new Date().toISOString() };
+  });
 }
 
 export function deleteAvatar(userId: string): void {

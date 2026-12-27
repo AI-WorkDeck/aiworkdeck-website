@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, siteConfigOf, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/el.json';
@@ -10,6 +10,8 @@ const C = companyLegalContent(dictionary.companyEntity, 'el');
 
 const E = siteConfig.legalEntity;
 const TOKENS: Record<string, string> = {
+  G_nameEn: siteConfigOf('cn').legalEntity.nameEn,
+  G_nameZh: siteConfigOf('cn').legalEntity.nameZh,
   C_operator: C.operator,
   C_controller: C.controller,
   C_separateServices: C.separateServices,
@@ -53,16 +55,17 @@ export const legalDoc: LegalDocument = hydrate({
   "eyebrow": "Legal",
   "title": "Privacy Policy",
   "effectiveLabel": "Effective {__T_SITE_LEGAL_EFFECTIVE_DATE__} · {__T_C_revision__}",
-  "intro": "This policy explains how {__T_E_nameEn__} collects, uses, stores and discloses personal data when you use {__T_siteConfig_host__} and the AI WorkDeck desktop application, and what rights you have. We suggest reading it in full; if you only want the gist, the summary below covers it.",
+  "summaryLead": "Τα έγγραφα, τα έργα και το ιστορικό εργασίας της εφαρμογής υπολογιστή παραμένουν από προεπιλογή στον δικό σας υπολογιστή· περιεχόμενο φεύγει από αυτόν μόνο όταν επιλέγετε να χρησιμοποιήσετε διαδικτυακές λειτουργίες, όπως το AI ή το πρόσθετο Office/WPS. Δεν χρησιμοποιούμε το περιεχόμενό σας για την εκπαίδευση μοντέλων και δεν πωλούμε δεδομένα προσωπικού χαρακτήρα.",
+  "intro": "Η παρούσα πολιτική εξηγεί πώς η {__T_E_nameEn__} συλλέγει, χρησιμοποιεί, αποθηκεύει και γνωστοποιεί δεδομένα προσωπικού χαρακτήρα όταν χρησιμοποιείτε το www.workdeck.ai και την εφαρμογή υπολογιστή AI WorkDeck, καθώς και ποια δικαιώματα έχετε. Σας προτείνουμε να τη διαβάσετε ολόκληρη· αν θέλετε μόνο την ουσία, την καλύπτει η παρακάτω σύνοψη.",
   "highlightsTitle": "The short version",
   "highlights": [
     "**The Office/WPS add-in uses cloud processing.** The current document, necessary conversation history and references you select reach our hosted backend, then OpenRouter and the inference provider serving your selected model. Raw document bodies use transient memory; user messages, AI replies and reasoning remain until you delete the conversation. See clauses 6 and 8.",
-    "**The desktop application is local-first:** your documents, projects and work history stay on your own machine. They are not uploaded, not retained, and never used to train models.",
-    "**The site sets exactly one cookie** (`awd_session`, to keep you signed in). It is strictly necessary, so there is no consent banner to click through. No third-party analytics, no advertising, no tracking, and web fonts are self-hosted.",
-    "**Desktop telemetry is anonymous**: a random install identifier, the app version and whitelisted event names. No IP address is stored, nothing is linked to your account, no document content is included, and it can be switched off in settings.",
-    "**Three things leave the country you are in.** Content you send to the AI goes to OpenRouter in the United States. Payments go to Stripe. **Product feedback you choose to send goes to a server we operate in mainland China** — clause 7 explains why and what that means.",
-    "**You can delete your account yourself** from your account page. We delete or anonymise your data within 30 days, except transaction records we are legally required to keep — see clause 8.",
-    "**Your rights** — access, rectification, erasure, portability, restriction, objection, withdrawal of consent — are set out in clause 10. Write to ; we respond within one month. You may also complain to the data protection authority where you live.",
+    "**Η εφαρμογή υπολογιστή αποθηκεύει τα δεδομένα τοπικά από προεπιλογή.** Όταν χρησιμοποιείτε διαδικτυακές λειτουργίες, το περιεχόμενο που χρειάζονται αποστέλλεται στον σχετικό διακομιστή ή πάροχο· βλ. τη ρήτρα 6. Δεν χρησιμοποιούμε το περιεχόμενό σας για την εκπαίδευση μοντέλων.",
+    "**Cookies.** Ο ιστότοπος χρησιμοποιεί cookies μόνο για να παραμένετε συνδεδεμένοι και για να θυμάται τον ιστότοπο και τη γλώσσα σας. Δεν υπάρχουν cookies ανάλυσης ή διαφήμισης· βλ. τη ρήτρα 4.",
+    "**Στατιστικά χρήσης της εφαρμογής υπολογιστή**: ο διεθνής ιστότοπος δεν δέχεται προς το παρόν στατιστικά χρήσης από την εφαρμογή υπολογιστή. Μια μελλοντική έκδοση θα σας ρωτήσει πρώτα και θα τα στέλνει μόνο αν συμφωνήσετε.",
+    "**Τα δεδομένα σας μπορεί να υποβάλλονται σε επεξεργασία εκτός της χώρας στην οποία βρίσκεστε**, μεταξύ άλλων στη Σιγκαπούρη, στις Ηνωμένες Πολιτείες και στην ηπειρωτική Κίνα· βλ. τις ρήτρες 6 και 7.",
+    "**Μπορείτε να διαγράψετε οι ίδιοι τον λογαριασμό σας** από τη σελίδα του λογαριασμού σας. Διαγράφουμε ή ανωνυμοποιούμε τα δεδομένα σας εντός 30 ημερών, εκτός από τα αρχεία συναλλαγών που υποχρεούμαστε εκ του νόμου να διατηρούμε και τα αντίγραφα σε αντίγραφα ασφαλείας — βλ. τη ρήτρα 8.",
+    "**Τα δικαιώματά σας** — πρόσβαση, διόρθωση, διαγραφή, φορητότητα, περιορισμός, εναντίωση, ανάκληση της συγκατάθεσης — παρατίθενται στη ρήτρα 10. Γράψτε στο {__T_E_contactEmail__}· απαντάμε εντός ενός μηνός. Μπορείτε επίσης να υποβάλετε καταγγελία στην αρχή προστασίας δεδομένων του τόπου όπου ζείτε.",
     "{__T_C_separateServices__}"
   ],
   "tocTitle": "Contents",
@@ -77,7 +80,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "For anything concerning privacy or data protection — including exercising your rights — write to . That address reaches the person responsible for data protection at our company."
+          "text": "Για οτιδήποτε αφορά το απόρρητο ή την προστασία δεδομένων — συμπεριλαμβανομένης της άσκησης των δικαιωμάτων σας — γράψτε στο {__T_E_contactEmail__}. Η διεύθυνση αυτή φτάνει στο πρόσωπο που είναι υπεύθυνο για την προστασία δεδομένων."
         },
         {
           "type": "p",
@@ -86,6 +89,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "callout",
           "text": "{__T_C_separateServices__}"
+        },
+        {
+          "type": "p",
+          "text": "Από την ημερομηνία έναρξης ισχύος της παρούσας πολιτικής, υπεύθυνος επεξεργασίας για τον διεθνή ιστότοπο είμαστε εμείς. Πριν από την ημερομηνία αυτή ήταν η Beijing Gongfu. Συνεχίζουμε να επεξεργαζόμαστε, βάσει της παρούσας πολιτικής, τα δεδομένα λογαριασμού, συναλλαγών και περιεχομένου που συλλέχθηκαν έως τότε. Τα δικαιώματά σας δεν επηρεάζονται."
         },
         {
           "type": "p",
@@ -138,25 +145,31 @@ export const legalDoc: LegalDocument = hydrate({
               "Πορτοφόλι και συναλλαγές",
               "Υπόλοιπο, εγγραφές καθολικού, αγορές, δικαιώματα χρήσης, κέρδη δημιουργών",
               "Λογιστική, έλεγχος δικαιωμάτων χρήσης, εκκαθάριση",
-              "Performance of a contract (Art. 6(1)(b))"
+              "Εκτέλεση σύμβασης (Άρθρο 6(1)(β))"
             ],
             [
               "Account keys",
               "SHA-256 hash and prefix only; no plaintext retained",
               "Authenticate the desktop application and Office add-ins",
-              "Performance of a contract (Art. 6(1)(b))"
+              "Εκτέλεση σύμβασης (Άρθρο 6(1)(β))"
             ],
             [
               "AI credit",
               "Runtime key issued by the upstream model provider (stored encrypted), quota limit and usage totals",
               "Provision and meter your AI credit",
-              "Performance of a contract (Art. 6(1)(b))"
+              "Εκτέλεση σύμβασης (Άρθρο 6(1)(β))"
             ],
             [
               "Plaza submissions",
               "The Skill or plugin you submit and your author identity",
               "Review, publication, distribution, settlement",
-              "Performance of a contract (Art. 6(1)(b))"
+              "Εκτέλεση σύμβασης (Άρθρο 6(1)(β))"
+            ],
+            [
+              "Χρήση AI, μεταφορτώσεων, κοινοποίησης ή αντιγράφων ασφαλείας",
+              "Το περιεχόμενο που υποβάλλετε και τα συμφραζόμενα που χρειάζεται η λειτουργία",
+              "Παροχή της λειτουργίας που χρησιμοποιείτε",
+              "Για δεδομένα που αφορούν εσάς, εκτέλεση σύμβασης (άρθρο 6(1)(b))"
             ],
             [
               "Product feedback",
@@ -165,42 +178,42 @@ export const legalDoc: LegalDocument = hydrate({
               "Your consent, given by choosing to send it (Art. 6(1)(a))"
             ],
             [
-              "Desktop telemetry",
-              "Random install identifier (UUID), app version, whitelisted event names, a session sequence key, a small set of non-sensitive attributes",
+              "Στατιστικά χρήσης της εφαρμογής υπολογιστή",
+              "Τυχαίο αναγνωριστικό εγκατάστασης, ημερομηνία, έκδοση εφαρμογής και πλατφόρμα· πλήθος χρήσεων ανά λειτουργία και ανά πάροχο AI, μοντέλο, εργαλείο, Skill και τύπο υπόθεσης· χρήση token, κόστος και λεπτά δραστηριότητας. Τα αναλυτικά συμβάντα πρέπει να ενεργοποιηθούν χωριστά",
               "Measure activity and feature use, diagnose crashes",
-              "Your consent (Art. 6(1)(a)); can be switched off at any time"
+              "Η συγκατάθεσή σας (άρθρο 6(1)(a)). Ο διεθνής ιστότοπος δεν τα δέχεται έως ότου μια νέα έκδοση της εφαρμογής υπολογιστή ζητήσει τη συγκατάθεσή σας· αφού τη δώσετε, μπορείτε να τα απενεργοποιήσετε ανά πάσα στιγμή"
             ],
             [
               "Server logs",
-              "Timestamp, request path, status code, IP address, user agent",
+              "Διεύθυνση IP, χρόνος πρόσβασης, διεύθυνση URL του αιτήματος (που μπορεί να περιέχει όνομα χρήστη, αναγνωριστικό συσκευής, αναγνωριστικό συνομιλίας ή αριθμό παραγγελίας), κωδικός κατάστασης, μέγεθος απόκρισης, σελίδα παραπομπής και πληροφορίες προγράμματος περιήγησης",
               "Keep the service secure, mitigate attacks, diagnose faults",
               "Our legitimate interest in operating a secure service (Art. 6(1)(f))"
             ],
             [
-                "Συγχρονισμός αποθετηρίου γνώσης ομάδας/γραφείου (Team Vault)",
-                "Σημειώσεις Markdown, συνημμένα και ονόματα αρχείων/φακέλων που τα μέλη τοποθετούν στο αποθετήριο της ομάδας ή του γραφείου· αναγνωριστικό λογαριασμού του συντάκτη και χρόνος κάθε έκδοσης· κλειδώματα φακέλων",
-                "Συγχρονισμός του αποθετηρίου μεταξύ των μελών, διατήρηση ιστορικού εκδόσεων και δυνατότητα επαναφοράς, εφαρμογή κλειδωμάτων φακέλων",
-                "Εκτέλεση σύμβασης (Άρθρο 6(1)(β))",
+              "Συγχρονισμός αποθετηρίου γνώσης ομάδας/γραφείου (Team Vault)",
+              "Σημειώσεις Markdown, συνημμένα και ονόματα αρχείων/φακέλων που τα μέλη τοποθετούν στο αποθετήριο της ομάδας ή του γραφείου· αναγνωριστικό λογαριασμού του συντάκτη και χρόνος κάθε έκδοσης· κλειδώματα φακέλων",
+              "Συγχρονισμός του αποθετηρίου μεταξύ των μελών, διατήρηση ιστορικού εκδόσεων και δυνατότητα επαναφοράς, εφαρμογή κλειδωμάτων φακέλων",
+              "Εκτέλεση σύμβασης (Άρθρο 6(1)(β))"
             ],
             [
-                "Πίνακας φόρτου εργασίας ομάδας (προαιρετικός)",
-                "Ανά μέλος και ημέρα: ενεργά λεπτά, εκκινήσεις εφαρμογής, γύροι ΤΝ, κλήσεις εργαλείων ΤΝ, αριθμός επεξεργασιών από ΤΝ και χειροκίνητων, έργα που δημιουργήθηκαν, μη ανατεθειμένες εργασίες· ανά έργο: λεπτά, γύροι ΤΝ και επεξεργασίες, με το όνομα του έργου μόνο όταν η ομάδα κοινοποιεί ονόματα έργων (αλλιώς ανώνυμος κωδικός)",
-                "Εμφάνιση πίνακα φόρτου εργασίας στους υπευθύνους ομάδας και γραφείου",
-                "Εκτέλεση σύμβασης (Άρθρο 6(1)(β))",
-            ],
+              "Πίνακας φόρτου εργασίας ομάδας (προαιρετικός)",
+              "Ανά μέλος και ημέρα: ενεργά λεπτά, εκκινήσεις εφαρμογής, γύροι ΤΝ, κλήσεις εργαλείων ΤΝ, αριθμός επεξεργασιών από ΤΝ και χειροκίνητων, έργα που δημιουργήθηκαν, μη ανατεθειμένες εργασίες· ανά έργο: λεπτά, γύροι ΤΝ και επεξεργασίες, με το όνομα του έργου μόνο όταν η ομάδα κοινοποιεί ονόματα έργων (αλλιώς ανώνυμος κωδικός)",
+              "Εμφάνιση πίνακα φόρτου εργασίας στους υπευθύνους ομάδας και γραφείου",
+              "Εκτέλεση σύμβασης (Άρθρο 6(1)(β))"
+            ]
           ]
         },
         {
           "type": "callout",
-          "text": "**About telemetry:** the IP address of a telemetry request is used in memory for rate limiting only and is **never written to the database**. Nothing records a link between the random install identifier and your account, so we cannot trace telemetry back to a person. Turning telemetry off in settings stops it entirely; nothing else about the product changes."
+          "text": "**Σχετικά με τα στατιστικά χρήσης:** από την ημερομηνία έναρξης ισχύος της παρούσας πολιτικής, ο διεθνής ιστότοπος δεν δέχεται στατιστικά χρήσης από την εφαρμογή υπολογιστή και απορρίπτει όσα λαμβάνει· ο παραπάνω πίνακας παραθέτει όσα καταγράφουν τα αρχεία καταγραφής του διακομιστή. Μια μελλοντική έκδοση της εφαρμογής υπολογιστή θα εξηγήσει πρώτα ότι λαμβάνουμε αυτά τα στατιστικά και για ποιον λόγο και θα ρωτήσει αν θέλετε να τα ενεργοποιήσετε. Αφού ενεργοποιηθούν, μπορείτε να τα απενεργοποιήσετε από τις ρυθμίσεις ανά πάσα στιγμή· τίποτε άλλο στο προϊόν δεν αλλάζει. Δεν δεχόμαστε στατιστικά που συγκεντρώθηκαν πριν κάνετε αυτή την επιλογή. Τα στατιστικά χρησιμοποιούν τυχαίο αναγνωριστικό εγκατάστασης, δεν συνδέονται με τον λογαριασμό σας και δεν περιέχουν περιεχόμενο εγγράφων."
         },
         {
           "type": "p",
-          "text": "Where we rely on legitimate interests, we have weighed that interest against your rights and concluded it does not override them; the processing is limited to security and fault diagnosis, and you may object at any time under clause 10."
+          "text": "Όπου βασιζόμαστε σε έννομα συμφέροντα, η επεξεργασία περιορίζεται στην ασφάλεια και στη διάγνωση σφαλμάτων και μπορείτε να αντιταχθείτε ανά πάσα στιγμή σύμφωνα με τη ρήτρα 10."
         },
         {
           "type": "p",
-          "text": "Providing the data marked as necessary for the contract is a condition of having an account: without it we cannot create or run one. Everything based on consent is genuinely optional."
+          "text": "Πρέπει να παράσχετε τα δεδομένα που απαιτούνται για τη δημιουργία και τη λειτουργία λογαριασμού. Τα δεδομένα που χρειάζονται για άλλες λειτουργίες απαιτούνται μόνο όταν τις χρησιμοποιείτε. Ό,τι βασίζεται στη συγκατάθεση είναι προαιρετικό."
         }
       ]
     },
@@ -215,10 +228,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "ul",
           "items": [
-            "Your documents, case files or project files and their contents — the desktop application is local-first and these stay on your device;",
+            "Τα έγγραφά σας, τους φακέλους υποθέσεων ή τα αρχεία έργων και το περιεχόμενό τους — αυτά παραμένουν από προεπιλογή στη συσκευή σας, εκτός από όσα στέλνετε όταν χρησιμοποιείτε διαδικτυακές λειτουργίες·",
             "Your desktop AI conversations — the desktop application talks to the model provider directly; hosted processing and retention for the Office/WPS add-in are covered separately in clauses 6 and 8;",
             "Special category data under Art. 9 GDPR: we neither ask for nor want data revealing health, ethnicity, political opinions, religion, trade union membership, sex life or biometric identifiers;",
-            "Government identifiers, payment card numbers (Stripe handles those and we never see them), location, contacts, call logs, messages or photo libraries;",
+            "Κρατικά αναγνωριστικά, αριθμούς καρτών πληρωμής (τους διαχειρίζεται η Stripe και δεν τους βλέπουμε ποτέ), τοποθεσία, επαφές, αρχεία κλήσεων, μηνύματα ή βιβλιοθήκες φωτογραφιών (εκτός από τα αρχεία που επιλέγετε να μεταφορτώσετε)·",
             "Your browsing outside this service — we run no third-party analytics or advertising SDK, and we do not buy data about you from anyone."
           ]
         },
@@ -234,13 +247,13 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "The site sets one cookie:"
+          "text": "Ο ιστότοπος ορίζει τα ακόλουθα cookies. Μπορείτε να τα αποκλείσετε ή να τα διαγράψετε στο πρόγραμμα περιήγησής σας:"
         },
         {
           "type": "table",
           "head": [
             "Name",
-            "Purpose",
+            "Σκοπός",
             "Attributes",
             "Lifetime"
           ],
@@ -250,16 +263,24 @@ export const legalDoc: LegalDocument = hydrate({
               "Keeps you signed in",
               "HttpOnly, SameSite=Lax, Secure",
               "30 days"
+            ],
+            [
+              "awd_site",
+              "Θυμάται τον ιστότοπο που επιλέγετε",
+              "SameSite=Lax",
+              "1 έτος"
+            ],
+            [
+              "awd_lang",
+              "Θυμάται τη γλώσσα που επιλέγετε",
+              "SameSite=Lax",
+              "1 έτος"
             ]
           ]
         },
         {
-          "type": "callout",
-          "text": "**This is why there is no cookie banner.** Under the ePrivacy Directive, consent is required for cookies that are not strictly necessary. Ours is strictly necessary — it exists only to keep you signed in and cannot be switched off while you stay signed in. We use no analytics, advertising or cross-site tracking cookies, so there is nothing to ask you about."
-        },
-        {
           "type": "p",
-          "text": "Web fonts are bundled into the site at build time, so loading a page makes no request to any third-party host. You can delete the cookie in your browser; the effect is the same as signing out."
+          "text": "Ο ιστότοπος διατηρεί επίσης στον τοπικό χώρο αποθήκευσης του προγράμματος περιήγησής σας ένα ημιτελές πρόχειρο Skill και μια ένδειξη ότι έχετε εγκαταστήσει την εφαρμογή υπολογιστή. Οι σελίδες με επαλήθευση ανθρώπου στέλνουν τη διεύθυνση IP σας και σήματα του προγράμματος περιήγησης και της συσκευής στην Cloudflare, για επαλήθευση και για τη βελτίωση του εντοπισμού bot από αυτήν."
         }
       ]
     },
@@ -272,7 +293,7 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "Running the service: identifying accounts, checking entitlements, settling charges, delivering what you bought;",
             "Security: spotting anomalous sign-ins and abuse, rate limiting, mitigating attacks, diagnosing faults;",
-            "Improving the product: aggregate statistics from anonymous telemetry showing which features get used and where people drop off;",
+            "Βελτίωση του προϊόντος: συγκεντρωτικά δεδομένα από στατιστικά χρήσης που δείχνουν ποιες λειτουργίες χρησιμοποιούνται και σε ποιο σημείο οι χρήστες εγκαταλείπουν·",
             "Handling your feedback: reading what you send, reproducing the problem, fixing it and replying to you;",
             "Legal obligations: keeping the tax and accounting records the law requires;",
             "Communicating with you: service changes, security incidents, changes to the terms."
@@ -294,28 +315,40 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "We do not provide your personal data to third parties except as follows. Each of these acts as our processor or as an independent controller for its own purposes, under its own published terms."
+          "text": "Δεν παρέχουμε τα δεδομένα προσωπικού χαρακτήρα σας σε τρίτους, εκτός από τις ακόλουθες περιπτώσεις."
         },
         {
           "type": "table",
           "head": [
             "Recipient",
-            "Data",
-            "Purpose",
+            "Δεδομένα",
+            "Σκοπός",
             "Location"
           ],
           "rows": [
             [
-              "Stripe, Inc. and Stripe Payments Europe, Ltd.",
+              "Stripe",
               "Order number, amount, currency, item description, your billing country and any tax registration number you enter; card details go to Stripe directly and never reach us",
               "Take payment, calculate and collect tax, handle refunds and chargebacks",
-              "Ireland and United States"
+              "Ηνωμένες Πολιτείες και άλλες τοποθεσίες που δημοσιεύει η Stripe"
             ],
             [
-              "OpenRouter, Inc.",
+              "{__T_G_nameEn__}",
+              "Δεδομένα που τηρούνται στους διακομιστές του διεθνούς ιστοτόπου και στα αντίγραφα ασφαλείας του",
+              "Κατέχει τους λογαριασμούς των διακομιστών και της αποθήκευσης αντιγράφων ασφαλείας",
+              "Ηπειρωτική Κίνα· τα δεδομένα αποθηκεύονται στη Σιγκαπούρη"
+            ],
+            [
+              "Zhen Shan Mei Grace Legacy Limited (Χονγκ Κονγκ)",
+              "Αρχεία που αναμεταδίδονται μέσω μεταφορτώσεων από τηλέφωνο",
+              "Κατέχει τον λογαριασμό αποθήκευσης των μεταφορτώσεων από τηλέφωνο",
+              "Χονγκ Κονγκ· τα αρχεία αποθηκεύονται στη Σιγκαπούρη"
+            ],
+            [
+              "OpenRouter, Inc. και ο πάροχος συμπερασμού (inference) για το μοντέλο που επιλέγετε",
               "Content you send to the AI; the quota key issued for you",
               "Route model calls, meter usage",
-              "United States"
+              "Ηνωμένες Πολιτείες· ο πάροχος συμπερασμού εξαρτάται από το μοντέλο"
             ],
             [
               "GitHub, Inc.",
@@ -324,38 +357,74 @@ export const legalDoc: LegalDocument = hydrate({
               "United States"
             ],
             [
-              "Alibaba Cloud (Singapore) Private Limited",
-              "Δεδομένα τεχνικού επιπέδου διακομιστή και δικτύου για αυτόν τον ιστότοπο",
-              "Φιλοξενία και δίκτυο για αυτόν τον ιστότοπο",
+              "Alibaba Cloud",
+              "Δεδομένα που αποθηκεύονται στον ιστότοπο, στις βάσεις δεδομένων, στα αντίγραφα ασφαλείας και στα μεταφορτωμένα αρχεία",
+              "Φιλοξενία και αποθήκευση",
               "Σιγκαπούρη"
             ],
             [
-              "Τα εισερχόμενα σχολίων μας",
+              "Resend",
+              "Διεύθυνση email και μήνυμα",
+              "Αποστολή κωδικών και ειδοποιήσεων",
+              "United States"
+            ],
+            [
+              "Alibaba Cloud Direct Mail",
+              "Διεύθυνση email και κωδικός",
+              "Αποστολή κωδικών σε γραμματοκιβώτια της ηπειρωτικής Κίνας",
+              "Ηπειρωτική Κίνα"
+            ],
+            [
+              "Cloudflare",
+              "Διεύθυνση IP, σήματα προγράμματος περιήγησης και συσκευής",
+              "Επαλήθευση ανθρώπου",
+              "Ηνωμένες Πολιτείες και το παγκόσμιο δίκτυό της"
+            ],
+            [
+              "Bocha, Qichacha, Tushare, PKULaw",
+              "Όροι αναζήτησης όταν χρησιμοποιείτε την αναζήτηση",
+              "Αναζήτηση στον ιστό, εταιρειών, κινητών αξιών και νομική αναζήτηση",
+              "Ηπειρωτική Κίνα"
+            ],
+            [
+              "Alibaba Cloud OCR και Tingwu",
+              "Εικόνες ή ηχογραφήσεις που υποβάλλετε",
+              "Αναγνώριση κειμένου, απομαγνητοφώνηση",
+              "Ηπειρωτική Κίνα"
+            ],
+            [
+              "Το App Store και ο εγγεγραμμένος σε αυτό πωλητής, Beijing Jingwei Zi Yi Technology Co Ltd· το Google Play και ο εγγεγραμμένος σε αυτό προγραμματιστής, Zhen Shan Mei Grace Legacy Limited",
+              "Αρχεία των αγορών σας από το κατάστημα",
+              "Διαχείριση αγορών από το κατάστημα",
+              "Ηνωμένες Πολιτείες, ηπειρωτική Κίνα, Χονγκ Κονγκ"
+            ],
+            [
+              "Εισερχόμενα σχολίων",
               "Μόνο τα σχόλια που επιλέγετε ενεργά να στείλετε, μαζί με ό,τι επισυνάψετε σε αυτά",
               "Διάγνωση και επίλυση του προβλήματος που αναφέρατε",
-              "Ηπειρωτική Κίνα — βλ. ρήτρα 7"
+              "Σιγκαπούρη· ηπειρωτική Κίνα για εκδόσεις πριν από την 0.93.0"
             ]
           ]
         },
         {
           "type": "callout",
-          "text": "**Το πού πηγαίνουν πραγματικά τα περιεχόμενα AI αξίζει μια σημείωση.** Η απευθείας σύνδεση επιφάνειας εργασίας που περιγράφεται παρακάτω δεν ισχύει για το πρόσθετο Office/WPS, το οποίο χρησιμοποιεί τη φιλοξενούμενη διαδρομή που περιγράφεται σε αυτή τη ρήτρα. Όταν χρησιμοποιείτε το κανάλι AI της πλατφόρμας στην εφαρμογή επιφάνειας εργασίας, το περιεχόμενό σας πηγαίνει **απευθείας** από τον υπολογιστή σας στο OpenRouter και δεν περνά ποτέ από τους διακομιστές μας — εκδίδουμε μόνο το κλειδί quota και δεν μπορούμε να δούμε τις συνομιλίες σας. Όταν χρησιμοποιείτε το «AI-assisted Skill drafting» του ιστότοπου, η περιγραφή που πληκτρολογείτε προωθείται στο OpenRouter από τον διακομιστή μας. Σε κάθε περίπτωση, το περιεχόμενο εγκαταλείπει τη χώρα στην οποία βρίσκεστε. Όταν ο διεθνής ιστότοπος εκδίδει το κλειδί AI της πλατφόρμας και τη λίστα μοντέλων σας, εντοπίζει τη χώρα ή την περιοχή σας από τη διεύθυνση IP σας σε μια βάση δεδομένων που φυλάσσεται στον δικό μας διακομιστή, για να αποφασίσει ποια μοντέλα είναι διαθέσιμα στην περιοχή σας· η αναζήτηση δεν αποστέλλεται σε κανέναν τρίτο, δεν αποθηκεύεται ούτε η διεύθυνση IP σας ούτε το αποτέλεσμα, και ο κωδικός αποθηκεύεται προσωρινά μόνο στη συσκευή σας για έως 24 ώρες."
+          "text": "**Το πού καταλήγει πραγματικά το περιεχόμενο του AI χρήζει επισήμανσης.** Η απευθείας σύνδεση της εφαρμογής υπολογιστή που περιγράφεται παρακάτω δεν ισχύει για το πρόσθετο Office/WPS, το οποίο χρησιμοποιεί τη φιλοξενούμενη διαδρομή που ορίζεται στην παρούσα ρήτρα. Όταν χρησιμοποιείτε το κανάλι AI της πλατφόρμας στην εφαρμογή υπολογιστή, το περιεχόμενό σας πηγαίνει **απευθείας** από τον υπολογιστή σας στην OpenRouter και δεν περνά ποτέ από τους διακομιστές μας — εμείς απλώς εκδίδουμε το κλειδί ορίου χρήσης και δεν μπορούμε να δούμε τις συνομιλίες σας. Όταν χρησιμοποιείτε τη «σύνταξη Skill με υποβοήθηση AI» του ιστοτόπου, η περιγραφή που πληκτρολογείτε αναμεταδίδεται στην OpenRouter από τον διακομιστή μας. Το περιεχόμενο μπορεί να υποβάλλεται σε επεξεργασία εκτός της χώρας στην οποία βρίσκεστε. Όταν ο διεθνής ιστότοπος εκδίδει το κλειδί AI της πλατφόρμας και τον κατάλογο μοντέλων σας, αναζητεί τη χώρα ή την περιοχή σας με βάση τη διεύθυνση IP σας σε βάση δεδομένων που τηρείται στον δικό μας διακομιστή, για να αποφασίσει ποια μοντέλα είναι διαθέσιμα στην περιοχή σας· η αναζήτηση δεν αποστέλλεται σε κανέναν τρίτο, ούτε η διεύθυνση IP σας ούτε το αποτέλεσμα αποθηκεύονται, και ο κωδικός χώρας ή περιοχής διατηρείται σε προσωρινή μνήμη μόνο στη συσκευή σας για έως 24 ώρες."
         },
         {
           "type": "p",
-          "text": "**Έλεγχοι ενημερώσεων της εφαρμογής.** Μόλις επιλεγεί ιστότοπος, η εφαρμογή υπολογιστή κατεβάζει περιοδικά ένα υπογεγραμμένο μανιφέστο ενημερώσεων και, όταν υπάρχει νεότερη έκδοση, το αντίστοιχο πακέτο ενημέρωσης ή πρόγραμμα εγκατάστασης. Ό,τι κατεβαίνει επαληθεύεται πριν από τη χρήση με το δημόσιο κλειδί που είναι ενσωματωμένο στην εφαρμογή και με τα hash του μανιφέστου. Τα αιτήματα αυτά μόνο ανακτούν αρχεία· δεν αποστέλλονται δεδομένα εγγράφων, έργων ή λογαριασμού, και ο διακομιστής βλέπει τη διεύθυνση IP σας και την ώρα του αιτήματος. Διακομιστές που χρησιμοποιούνται: η πηγή ενημερώσεών μας www.aiworkdeck.com (διαδρομή /update/desktop/) και οι λήψεις GitHub Release στο github.com (το GitHub ανακατευθύνει στον δικό του διακομιστή αποθήκευσης αρχείων για να διαθέσει το αρχείο). Ο ιστότοπος Κίνας δοκιμάζει πρώτα την πηγή ενημερώσεών μας και μετά το GitHub· ο διεθνής ιστότοπος δοκιμάζει πρώτα το GitHub και, **αν το GitHub δεν είναι προσβάσιμο (για παράδειγμα σε δίκτυο της ηπειρωτικής Κίνας), στρέφεται στην πηγή ενημερώσεών μας**, η οποία διαθέτει τα ίδια υπογεγραμμένα αρχεία. Οι καθαρές εκδόσεις (clean builds) χρησιμοποιούν μόνο την πηγή ενημερώσεων που έχει καταχωριστεί στο πρόγραμμα εγκατάστασης, και οι απομονωμένες παρουσίες (για παράδειγμα με ορισμένο το AWD_HOME) δεν ελέγχουν για ενημερώσεις."
+          "text": "**Έλεγχοι ενημερώσεων της εφαρμογής.** Αφού επιλεγεί ιστότοπος, η εφαρμογή υπολογιστή λαμβάνει περιοδικά ένα υπογεγραμμένο αρχείο δήλωσης ενημέρωσης (manifest) και, όταν υπάρχει νεότερη έκδοση, το αντίστοιχο πακέτο ενημέρωσης ή πρόγραμμα εγκατάστασης. Ό,τι λαμβάνεται επαληθεύεται πριν από τη χρήση με το δημόσιο κλειδί που είναι ενσωματωμένο στην εφαρμογή και με τα hash του manifest. Τα αιτήματα αυτά μόνο ανακτούν αρχεία· δεν μεταφορτώνονται έγγραφα, έργα ή δεδομένα λογαριασμού, και ο διακομιστής λαμβάνει τη διεύθυνση IP σας, τον χρόνο του αιτήματος και τη διεύθυνση URL του αιτήματος. Κεντρικοί υπολογιστές που χρησιμοποιούνται: η πηγή ενημερώσεων www.aiworkdeck.com (τη λειτουργεί η Beijing Gongfu, διαδρομή /update/desktop/) και οι λήψεις GitHub Release στο github.com (το GitHub ανακατευθύνει στον δικό του κεντρικό υπολογιστή αποθήκευσης αρχείων για τη διάθεση του αρχείου). Ο κινεζικός ιστότοπος δοκιμάζει πρώτα αυτή την πηγή ενημερώσεων και δεύτερα το GitHub· ο διεθνής ιστότοπος δοκιμάζει πρώτα το GitHub και, **αν δεν είναι δυνατή η πρόσβαση στο GitHub (για παράδειγμα σε δίκτυο της ηπειρωτικής Κίνας), καταφεύγει σε αυτή την πηγή ενημερώσεων**, η οποία διαθέτει τα ίδια υπογεγραμμένα αρχεία. Οι καθαρές εκδόσεις (clean builds) χρησιμοποιούν μόνο την πηγή ενημερώσεων που είναι αποτυπωμένη στο πρόγραμμα εγκατάστασης, και οι απομονωμένες εγκαταστάσεις (για παράδειγμα με ορισμένο το AWD_HOME) δεν ελέγχουν για ενημερώσεις."
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.relayInbox,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.relayInboxIntl
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.relayAssistants
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.assistantContext,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.assistantContext
         },
         {
           "type": "p",
@@ -372,56 +441,12 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "{__T_C_crossBorder__}"
         },
         {
-          "type": "table",
-          "head": [
-            "Μεταφορά",
-            "Προορισμός",
-            "Δικλείδα ασφαλείας upon την οποία βασιζόμαστε"
-          ],
-          "rows": [
-            [
-              "Διαχείριση του λογαριασμού, του πορτοφολιού και του ίδιου του ιστότοπου",
-              "{__T_C_controllerHosting__}",
-              "Απαραίτητο για την εκτέλεση της σύμβασής σας μαζί μας (Άρθρο 49(1)(β) GDPR)· συμβατικές δεσμεύσεις με τον πάροχο φιλοξενίας"
-            ],
-            [
-              "Περιεχόμενο που στέλνετε μέσω του καναλιού AI της πλατφόρμας, του πρόσθετου Office/WPS ή του AI-assisted Skill drafting",
-              "Ηνωμένες Πολιτείες (OpenRouter, Inc.)",
-              "Τυποποιημένες Συμβατικές Ρήτρες στους όρους του παρόχου, και αναγκαιότητα για την εκτέλεση της λειτουργίας που ζητήσατε"
-            ],
-            [
-              "Πληρωμές",
-              "Ιρλανδία και Ηνωμένες Πολιτείες (Stripe)",
-              "Τυποποιημένες Συμβατικές Ρήτρες στη συμφωνία επεξεργασίας δεδομένων της Stripe· EU-US Data Privacy Framework όπου εφαρμόζεται"
-            ],
-            [
-              "Λήψεις του προγράμματος εγκατάστασης",
-              "United States (GitHub, Inc.)",
-              "Necessary for performance; Standard Contractual Clauses in the provider's terms"
-            ],
-            [
-              "Αρχεία ενημέρωσης της εφαρμογής όταν το GitHub δεν είναι προσβάσιμο",
-              "Ηπειρωτική Κίνα (ο διακομιστής μας στο Πεκίνο, www.aiworkdeck.com)",
-              "Αναγκαίο για τη λειτουργία ενημέρωσης που χρησιμοποιείτε· ο διακομιστής βλέπει μόνο τη διεύθυνση IP σας και την ώρα του αιτήματος"
-            ],
-            [
-              "Product feedback you choose to send",
-              "Mainland China (our own server)",
-              "Your explicit consent, given by sending the feedback (Art. 49(1)(a) GDPR)"
-            ]
-          ]
-        },
-        {
-          "type": "callout",
-          "text": "**Feedback you send reaches a server in mainland China. We want you to know that before you press send.** The feedback inbox is a machine we operate in Beijing, shared with our China service. Chinese law gives state authorities powers to compel access to data held there that are broader than those in the EEA, the UK or Hong Kong, and no contractual safeguard we could offer would change that. We therefore treat feedback as consent-based and entirely optional: the product works exactly the same if you never send any. **Do not paste client material, case details or anything confidential into a feedback message.** If you want to report a problem without that transfer, email us instead and say so."
-        },
-        {
-          "type": "callout",
-          "text": "**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads from this site are currently served only by GitHub, which cannot be avoided. When GitHub cannot be reached, the desktop app's update files come from our Beijing server www.aiworkdeck.com, which sees only your IP address and the time of the request."
+          "type": "p",
+          "text": "Τα σχόλια για το προϊόν είναι απολύτως προαιρετικά. Μην περιλαμβάνετε σε αυτά υλικό πελατών, λεπτομέρειες υποθέσεων ή εμπιστευτικές πληροφορίες."
         },
         {
           "type": "p",
-          "text": "Where a transfer rests on your consent, you can withdraw it at any time — stop sending feedback, or switch the AI channel — and we stop the corresponding transfer. Withdrawal does not affect the lawfulness of what happened before it. You can ask us for a copy of the relevant transfer safeguards by email."
+          "text": "Η εφαρμογή υπολογιστή μπορεί αντ’ αυτού να χρησιμοποιήσει τον δικό σας πάροχο μοντέλου ή ένα τοπικό μοντέλο· τότε το περιεχόμενο του AI δεν περνά από την OpenRouter."
         }
       ]
     },
@@ -431,7 +456,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "callout",
-          "text": "**Add-in document and conversation retention.** Inline document bodies and raw tool arguments/results are used for the current turn and transient memory caches, not stored in the request queue or conversation history. The add-in does not automatically create durable conversation summaries. Queued input bodies expire after at most 30 minutes and may be evicted earlier or lost on restart; a new upload is then required. User messages, AI replies and reasoning remain as conversation history **until the user deletes the conversation, with no separate automatic expiry**. This includes document text pasted by the user or quoted by the AI. Conversation deletion also removes queue requests and derived summaries and clears document caches; billing usage records remain. Copies already mirrored to a desktop project follow that project's rules and are not remotely erased by deleting the cloud conversation. Earlier versions stored inline bodies in the queue and tool excerpts and summaries in conversation storage. This update removes historical inline bodies from the live request queue. It also removes raw tool excerpts and derived summaries from conversations still identifiable as Office/WPS add-in conversations through their request-source records. Historical conversations without those source records cannot be reliably classified and are not covered by this Office-specific cleanup. Operational backups and material already sent to third parties are separate; this is not a promise of retrospective erasure of every copy."
+          "text": "**Διατήρηση εγγράφων και συνομιλιών του πρόσθετου.** Τα ενσωματωμένα σώματα εγγράφων και τα ακατέργαστα ορίσματα/αποτελέσματα εργαλείων χρησιμοποιούνται για τον τρέχοντα γύρο και σε παροδικές κρυφές μνήμες στη μνήμη του συστήματος, και δεν αποθηκεύονται στην ουρά αιτημάτων ούτε στο ιστορικό συνομιλιών. Το πρόσθετο δεν δημιουργεί αυτόματα μόνιμες συνόψεις συνομιλιών. Τα σώματα εισόδου σε ουρά λήγουν το αργότερο μετά από 30 λεπτά και μπορεί να εκτοπιστούν νωρίτερα ή να χαθούν κατά την επανεκκίνηση· τότε απαιτείται νέα μεταφόρτωση. Τα μηνύματα του χρήστη, οι απαντήσεις του AI και ο συλλογισμός παραμένουν ως ιστορικό συνομιλίας **έως ότου ο χρήστης διαγράψει τη συνομιλία, χωρίς χωριστή αυτόματη λήξη**. Αυτό περιλαμβάνει κείμενο εγγράφων που επικολλήθηκε από τον χρήστη ή παρατέθηκε από το AI. Η διαγραφή της συνομιλίας αφαιρεί επίσης τα αιτήματα της ουράς και τις παράγωγες συνόψεις και εκκαθαρίζει τις κρυφές μνήμες εγγράφων· τα αρχεία χρήσης για τη χρέωση παραμένουν. Αντίγραφα που έχουν ήδη αντικατοπτριστεί σε έργο της εφαρμογής υπολογιστή ακολουθούν τους κανόνες του εν λόγω έργου και δεν διαγράφονται εξ αποστάσεως με τη διαγραφή της συνομιλίας στο cloud. Προηγούμενες εκδόσεις αποθήκευαν τα ενσωματωμένα σώματα στην ουρά και αποσπάσματα εργαλείων και συνόψεις στον χώρο αποθήκευσης συνομιλιών. Τα λειτουργικά αντίγραφα ασφαλείας και το υλικό που έχει ήδη σταλεί σε τρίτους αποτελούν χωριστό ζήτημα· το παρόν δεν αποτελεί υπόσχεση αναδρομικής διαγραφής κάθε αντιγράφου."
         },
         {
           "type": "table",
@@ -465,30 +490,34 @@ export const legalDoc: LegalDocument = hydrate({
               "24 months, or until the reported issue is closed and any reply to you is sent, whichever is later; deleted on request at any time"
             ],
             [
-              "Anonymous telemetry",
+              "Στατιστικά χρήσης",
               "24 months, then deleted on a rolling basis"
             ],
             [
               "Server logs",
-              "90 days"
+              "Έξι ημερολογιακοί μήνες"
             ],
             [
-                "Συγχρονισμός αποθετηρίου γνώσης ομάδας/γραφείου (Team Vault)",
-                "Διατηρείται όσο υφίσταται η ομάδα ή το γραφείο· τα διαγραμμένα αρχεία και οι προηγούμενες εκδόσεις διατηρούνται ως ιστορικό ώστε να μπορούν να επαναφερθούν· το περιεχόμενο που έγραψε ένα μέλος παραμένει στο αποθετήριο της ομάδας μετά την αποχώρησή του. Επικοινωνήστε μαζί μας για να διαγράψετε ολόκληρο το αποθετήριο μιας ομάδας ή ενός γραφείου. Το περιεχόμενο του αποθετηρίου αποστέλλεται σε μοντέλα ΤΝ μόνο όταν ένα μέλος χρησιμοποιεί μια λειτουργία ΤΝ που το διαβάζει (για παράδειγμα τη μνήμη ομάδας στη συνομιλία ΤΝ)· δεν το χρησιμοποιούμε για εκπαίδευση μοντέλων",
+              "Συγχρονισμός αποθετηρίου γνώσης ομάδας/γραφείου (Team Vault)",
+              "Διατηρείται όσο υφίσταται η ομάδα ή το γραφείο· τα διαγραμμένα αρχεία και οι προηγούμενες εκδόσεις διατηρούνται ως ιστορικό ώστε να μπορούν να επαναφερθούν· το περιεχόμενο που έγραψε ένα μέλος παραμένει στο αποθετήριο της ομάδας μετά την αποχώρησή του. Επικοινωνήστε μαζί μας για να διαγράψετε ολόκληρο το αποθετήριο μιας ομάδας ή ενός γραφείου. Το περιεχόμενο του αποθετηρίου αποστέλλεται σε μοντέλα ΤΝ μόνο όταν ένα μέλος χρησιμοποιεί μια λειτουργία ΤΝ που το διαβάζει (για παράδειγμα τη μνήμη ομάδας στη συνομιλία ΤΝ)· δεν το χρησιμοποιούμε για εκπαίδευση μοντέλων"
             ],
             [
-                "Πίνακας φόρτου εργασίας ομάδας (προαιρετικός)",
-                "Δεν γίνεται δεκτό τίποτα μέχρι διαχειριστής του γραφείου (για ομάδα εκτός γραφείου: διαχειριστής της ομάδας) να ενεργοποιήσει τον πίνακα· μετά την ενεργοποίηση οι εφαρμογές υπολογιστή μπορούν να στείλουν έως τις τελευταίες 30 ημέρες. Η απενεργοποίηση κρύβει τα δεδομένα αλλά τα διατηρεί. Διατηρούνται όσο υπάρχει η ομάδα· ομάδα που μεταφέρεται σε άλλο γραφείο παίρνει μαζί το ιστορικό της, το οποίο μπορούν να δουν οι διαχειριστές της κεντρικής ομάδας εκείνου του γραφείου. Όταν ένα μέλος διαγράφει τον λογαριασμό του, τα δεδομένα του ανωνυμοποιούνται αμέσως και η ομάδα διατηρεί μόνο ανώνυμα σύνολα· μπορείτε επίσης να μας ζητήσετε τη διαγραφή τους",
-            ],
+              "Πίνακας φόρτου εργασίας ομάδας (προαιρετικός)",
+              "Δεν γίνεται δεκτό τίποτα μέχρι διαχειριστής του γραφείου (για ομάδα εκτός γραφείου: διαχειριστής της ομάδας) να ενεργοποιήσει τον πίνακα· μετά την ενεργοποίηση οι εφαρμογές υπολογιστή μπορούν να στείλουν έως τις τελευταίες 30 ημέρες. Η απενεργοποίηση κρύβει τα δεδομένα αλλά τα διατηρεί. Διατηρούνται όσο υπάρχει η ομάδα· ομάδα που μεταφέρεται σε άλλο γραφείο παίρνει μαζί το ιστορικό της, το οποίο μπορούν να δουν οι διαχειριστές της κεντρικής ομάδας εκείνου του γραφείου. Όταν ένα μέλος διαγράφει τον λογαριασμό του, τα δεδομένα του ανωνυμοποιούνται αμέσως και η ομάδα διατηρεί μόνο ανώνυμα σύνολα· μπορείτε επίσης να μας ζητήσετε τη διαγραφή τους"
+            ]
           ]
         },
         {
           "type": "callout",
-          "text": "**On deletion.** You can close your account yourself from your account page. Within 30 days we delete your profile, credentials, account key hashes and session data, and we anonymise everything else that is not covered by the retention rule above. What survives is the financial record: order and ledger rows, stripped down to the transaction identifier, amount, tax data and dates needed to satisfy tax and company law. That subset is not something we are allowed to delete on request, and no provider in this position can honestly promise otherwise."
+          "text": "**Σχετικά με τη διαγραφή.** Μπορείτε να κλείσετε οι ίδιοι τον λογαριασμό σας από τη σελίδα του λογαριασμού σας. Εντός 30 ημερών διαγράφουμε το προφίλ σας, τα διαπιστευτήρια, τα hash των κλειδιών λογαριασμού και τα δεδομένα συνεδριών και ανωνυμοποιούμε όλα τα υπόλοιπα που δεν καλύπτονται από τον παραπάνω κανόνα διατήρησης. Πέρα από τα αρχεία καταγραφής του διακομιστή και τα αντίγραφα ασφαλείας, για τα οποία ισχύουν ο παραπάνω πίνακας και η επόμενη παράγραφος, αυτό που απομένει είναι το οικονομικό αρχείο: εγγραφές παραγγελιών και καθολικού, περιορισμένες στο αναγνωριστικό συναλλαγής, το ποσό, τα φορολογικά δεδομένα και τις ημερομηνίες που απαιτούνται για τη συμμόρφωση με τη φορολογική και την εταιρική νομοθεσία. Το υποσύνολο αυτό δεν μας επιτρέπεται να το διαγράψουμε κατόπιν αιτήματος, και κανένας πάροχος σε αυτή τη θέση δεν μπορεί ειλικρινά να υποσχεθεί το αντίθετο."
         },
         {
           "type": "p",
-          "text": "**Ιστορικό έργων στο αντίγραφο ασφαλείας cloud.** Η απενεργοποίηση του ιστορικού εκδόσεων ενός έργου (με διαγραφή του ιστορικού του) ή η διαγραφή του έργου διαγράφει επίσης τα αντίγραφα ιστορικού του έργου από το αντίγραφο ασφαλείας cloud (εκτός σύνδεσης, στην επόμενη σύνδεση)· τα αντίγραφα στα κρυπτογραφημένα αντίγραφα ασφαλείας των διακομιστών μας λήγουν εντός 28 ημερών."
+          "text": "**Ιστορικό έργων στα αντίγραφα ασφαλείας στο cloud.** Η απενεργοποίηση του ιστορικού εκδόσεων ενός έργου (διαγραφή του ιστορικού του) ή η διαγραφή του έργου διαγράφει επίσης τα αντίγραφα του ιστορικού του έργου αυτού από τα αντίγραφα ασφαλείας στο cloud (όταν είστε εκτός σύνδεσης, κατά την επόμενη σύνδεση)· τα αντίγραφα στα αντίγραφα ασφαλείας του διακομιστή καλύπτονται από την επόμενη παράγραφο."
+        },
+        {
+          "type": "p",
+          "text": "**Αντίγραφα σε αντίγραφα ασφαλείας.** Τα αντίγραφα που υπάρχουν σε αντίγραφα ασφαλείας δεν εξαφανίζονται αμέσως όταν διαγράφετε περιεχόμενο ή κλείνετε τον λογαριασμό σας. Τα τακτικά αντίγραφα ασφαλείας στον χώρο αποθήκευσης αντιγράφων διαγράφονται βάσει κανόνα λήξης 21 ημερών, με τις παλαιότερες εκδόσεις να διατηρούνται για άλλες 7 ημέρες, και τα τακτικά αντίγραφα ασφαλείας στον διακομιστή αντικαθίστανται διαδοχικά από νέα."
         },
         {
           "type": "p",
@@ -542,7 +571,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "How to exercise them: edit your details, revoke account keys, switch telemetry off, and close your account yourself from your account page. For anything else, write to  saying which account you mean and what you want. We may ask you to verify your identity, and we will not ask for more identifying data than necessary to do so."
+          "text": "Πώς να ασκήσετε τα δικαιώματά σας: Επεξεργαστείτε τα στοιχεία σας, ανακαλέστε κλειδιά λογαριασμού και κλείστε τον λογαριασμό σας από τη σελίδα του λογαριασμού σας· απενεργοποιήστε τα στατιστικά χρήσης στις ρυθμίσεις της εφαρμογής υπολογιστή. Για οτιδήποτε άλλο, γράψτε στο {__T_E_contactEmail__} αναφέροντας ποιον λογαριασμό εννοείτε και τι θέλετε. Ενδέχεται να σας ζητήσουμε να επαληθεύσετε την ταυτότητά σας και δεν θα ζητήσουμε περισσότερα στοιχεία ταυτοποίησης από όσα είναι αναγκαία για τον σκοπό αυτό."
         },
         {
           "type": "callout",
@@ -560,7 +589,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "A parent or guardian who becomes aware of such a case can reach us at  and we will act on it without delay."
+          "text": "Γονέας ή κηδεμόνας που αντιλαμβάνεται μια τέτοια περίπτωση μπορεί να επικοινωνήσει μαζί μας στο {__T_E_contactEmail__} και θα ενεργήσουμε χωρίς καθυστέρηση."
         }
       ]
     },
@@ -584,7 +613,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "For any question, request or complaint about this policy or our handling of your personal data, write to . We reply within one month."
+          "text": "Για κάθε ερώτηση, αίτημα ή καταγγελία σχετικά με την παρούσα πολιτική ή τον χειρισμό των δεδομένων προσωπικού χαρακτήρα σας από εμάς, γράψτε στο {__T_E_contactEmail__}. Απαντάμε εντός ενός μηνός."
         },
         {
           "type": "p",

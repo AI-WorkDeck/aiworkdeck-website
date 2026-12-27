@@ -25,7 +25,9 @@ import { DeveloperReview } from './DeveloperReview';
 import { PluginReview } from './PluginReview';
 import { PackReview } from './PackReview';
 import { FeedbackInbox } from './FeedbackInbox';
+import { AccountRequests } from './AccountRequests';
 import { CommunityModeration } from './CommunityModeration';
+import { ClosedPayments } from './ClosedPayments';
 import { CostLedger } from './CostLedger';
 import { Transparency } from './Transparency';
 import { QuizGrowth } from './QuizGrowth';
@@ -102,9 +104,9 @@ interface AiPool {
     };
 }
 
-type TabKey = 'skills' | 'developers' | 'plugins' | 'packs' | 'community' | 'feedback' | 'users' | 'failed' | 'ai' | 'commerce' | 'earnings' | 'gift' | 'pricing' | 'costs' | 'transparency' | 'growth';
+type TabKey = 'skills' | 'developers' | 'plugins' | 'packs' | 'community' | 'feedback' | 'users' | 'requests' | 'failed' | 'ai' | 'commerce' | 'earnings' | 'gift' | 'pricing' | 'costs' | 'transparency' | 'growth' | 'closedPayments';
 
-const TAB_KEYS: TabKey[] = ['skills', 'developers', 'plugins', 'packs', 'community', 'feedback', 'users', 'failed', 'ai', 'commerce', 'earnings', 'gift', 'pricing', 'costs', 'transparency', 'growth'];
+const TAB_KEYS: TabKey[] = ['skills', 'developers', 'plugins', 'packs', 'community', 'feedback', 'users', 'requests', 'failed', 'ai', 'commerce', 'earnings', 'gift', 'pricing', 'costs', 'transparency', 'growth', 'closedPayments'];
 
 /** 左栏按职能分组：运营 / 商业化 / 配置，八个平铺胶囊换成有层级的导航 */
 const NAV_GROUPS: Array<{ group: string; items: Array<{ key: TabKey; label: string }> }> = [
@@ -125,6 +127,7 @@ const NAV_GROUPS: Array<{ group: string; items: Array<{ key: TabKey; label: stri
         items: [
             { key: 'commerce', label: '商品与购买' },
             { key: 'earnings', label: '收益结算' },
+            { key: 'closedPayments', label: '注销后付款' },
             { key: 'pricing', label: '服务定价' },
             { key: 'costs', label: '成本台账' },
             { key: 'transparency', label: '账目公开' },
@@ -136,6 +139,7 @@ const NAV_GROUPS: Array<{ group: string; items: Array<{ key: TabKey; label: stri
         items: [
             { key: 'ai', label: 'AI 与定价' },
             { key: 'users', label: '用户' },
+            { key: 'requests', label: '用户请求' },
             { key: 'failed', label: '流失提交' },
         ],
     },
@@ -982,6 +986,17 @@ export function AdminPanel({ bailianManaged }: { bailianManaged: string }) {
                         </>
                     )}
 
+                    {tab === 'closedPayments' && (
+                        <>
+                            <SectionHeader
+                                eyebrow="商业化"
+                                title="注销后付款"
+                                description="账户注销之后又收到的付款、没能扣费的用量。钱没有入账到任何账户，要人工退款或核对，处理完标为已处理。"
+                            />
+                            <ClosedPayments />
+                        </>
+                    )}
+
                     {/* 用户反馈：数据在云端收件箱，经服务端代理取回，见 FeedbackInbox 组件注释 */}
                     {tab === 'feedback' && (
                         <>
@@ -991,6 +1006,17 @@ export function AdminPanel({ bailianManaged }: { bailianManaged: string }) {
                                 description="桌面端右下角浮窗提交的反馈。截图与语音直接在这里看和听；优化者邮件里的直达链接也落到本分区。"
                             />
                             <FeedbackInbox focusId={feedbackFocus} />
+                        </>
+                    )}
+
+                    {tab === 'requests' && (
+                        <>
+                            <SectionHeader
+                                eyebrow="配置与用户"
+                                title="用户请求"
+                                description="用户在网站上提交的退款、导出数据和其他个人信息请求。"
+                            />
+                            <AccountRequests />
                         </>
                     )}
 

@@ -3,8 +3,10 @@ import { isAdminRequest } from '@/lib/admin';
 import { reconcileAllQuotas } from '@/lib/ai-quota';
 import { reconcileStalePending } from '@/lib/ai-alloc';
 import { reclaimExpiredHolds } from '@/lib/gateway/spend';
-import { reclaimStaleInFlight } from '@/lib/gateway/idempotency';
+import { clearExpiredResponses, reclaimStaleInFlight } from '@/lib/gateway/idempotency';
 import { sweepExpiredAsrObjects } from '@/lib/gateway/asr';
+import { purgeContactLogs } from '@/lib/contact-logs';
+import { purgeOldConsents } from '@/lib/web-ai/consent';
 import { retryPendingConsumes } from '@/lib/bqt-member';
 
 export const dynamic = 'force-dynamic';
@@ -51,6 +53,24 @@ export async function POST(request: NextRequest) {
         new Date(Date.now() - STALE_IN_FLIGHT_MS).toISOString()
     );
 
+    // 到期的发送记录与登录失败记录
+    const contactLogs = purgeContactLogs();
+    // 注销满 3 年的 AI 出境同意记录。先不删的名单读不到时不删，也不影响下面的对账
+    let oldConsents = 0;
+    try { oldConsents = purgeOldConsents(); } catch (e) { console.error('[consent] clean-up skipped:', (e as { code?: string })?.code ?? 'error'); }
+
+    // 返回内容只留到重试所需的时间。平时站点进程每分钟就清完了，这里兜底；清理出错不影响下面的对账
+    let clearedResponses = 0;
+    try {
+        for (let batch = 0; batch < 25; batch++) {
+            const { cleared } = clearExpiredResponses();
+            if (cleared === 0) break;
+            clearedResponses += cleared;
+        }
+    } catch (e) {
+        console.error('[gateway] clearing expired responses failed', e instanceof Error ? e.message : e);
+    }
+
     const quotas = await reconcileAllQuotas();
     // 包晴天积分发件箱补发：超时/无响应/SYSTEM_BUSY 的扣减用原单号原积分重发（挂在这条既有 cron 上）。
     const bqtRetried = await retryPendingConsumes().catch(e => { console.error('[bqt] retryPendingConsumes failed', e instanceof Error ? e.message : e); return -1; });
@@ -62,7 +82,10 @@ export async function POST(request: NextRequest) {
             releasedHolds: holds.released,
             reclaimedRequests: stale.reclaimed,
             deletedAudioObjects: objects.deleted,
+            clearedResponses,
         },
+        contactLogs,
+        oldConsents,
         at: new Date().toISOString(),
     });
 }

@@ -11,6 +11,7 @@ import fs from 'fs';
 import path from 'path';
 import assert from 'assert';
 
+process.env.AWD_KEY_ENCRYPTION_SECRET ||= 'synthetic-test-secret'; // 注销要用它登记旧用户名
 const cwd = process.cwd();
 console.log('isolated cwd =', cwd);
 assert.ok(!fs.existsSync(path.join(cwd, 'package.json')), '必须在隔离目录运行');

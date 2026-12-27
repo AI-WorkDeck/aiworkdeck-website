@@ -1,0 +1,1164 @@
+{
+  "terms": {
+    "eyebrow": "法務",
+    "title": "利用規約",
+    "effectiveLabel": "Effective 2026-08-08",
+    "intro": "These Terms form an agreement between you and  (\"we\", \"us\") covering www.workdeck.ai, the AI WorkDeck desktop application, the Office add-ins, the Skill and plugin plazas and related services (together, the \"Service\"). By registering an account, generating an account key or otherwise using the Service, you confirm that you have read, understood and accepted these Terms.",
+    "highlightsTitle": "The short version",
+    "highlights": [
+      "**AI output is not legal advice.** We do not provide legal services and no lawyer-client or agency relationship arises from your use of the Service. AI output may contain incorrect facts, repealed provisions and cases that do not exist. You must verify it independently before relying on it.",
+      "**The desktop application's interface is currently available in Chinese only.** The website is bilingual, but the software you download is not. Please confirm this works for you before you buy anything — see clause 2.",
+      "**You are responsible for what you send to the AI.** Content you send through the platform AI channel is transmitted to a model provider in the United States. Do not submit material you are not permitted to disclose.",
+      "**An account key is equivalent to your credentials.** It is shown in full only once; the consequences of disclosure are yours. Revoke it in your account immediately if it leaks.",
+      "**Credits granted by us (creator earnings, gifts, redemption codes) expire 24 months after they are credited and cannot be withdrawn.** Credits you top up yourself never expire and can be refunded when you close your account. Spending draws on the expiring balance first.",
+      "**If you are a consumer in the EU, EEA or UK, buying Credits starts immediate performance and ends your 14-day right of withdrawal for that purchase.** You are asked to confirm this at checkout. We still refund a purchase whose Credits you have not spent — see clause 7.",
+      "**Our liability is capped** — see clause 12. The cap does not exclude liability for our wilful misconduct or gross negligence, for death or personal injury, or for anything the law does not allow us to exclude.",
+      "**Disputes go to arbitration before  under ** — see clause 16. If you are a consumer, that clause does not take away the protections of the mandatory law where you live.",
+      "**This site and www.aiworkdeck.com are separate.** Separate contracting entities, separate accounts, separate balances. Nothing you hold there is usable here — see clause 1."
+    ],
+    "tocTitle": "Contents",
+    "sections": [
+      {
+        "id": "parties",
+        "title": "1. Parties and scope",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "The Service is operated by , a company incorporated in the Hong Kong Special Administrative Region under the Companies Ordinance (Cap. 622),  . Registered office: . Contact: ."
+          },
+          {
+            "type": "p",
+            "text": "These Terms cover www.workdeck.ai, the desktop application, the Office add-ins, the Skill and plugin plazas, and other related services we may offer. Parts of the desktop application released under an open-source license (see the LICENSE file in the code repository) are additionally governed by that license; where the license conflicts with these Terms, the license prevails for those parts."
+          },
+          {
+            "type": "callout",
+            "text": "**www.workdeck.ai and www.aiworkdeck.com are two separate services.** They run on separate infrastructure with separate databases, and each is operated by a different contracting entity under different governing law. Accounts, passwords, Credits balances, purchased entitlements and account keys **do not carry across**. Registering here does not give you an account there, and a purchase made there cannot be redeemed here. If you already have an account on the other site and want to use this one, you have to register again."
+          },
+          {
+            "type": "callout",
+            "text": "**The desktop application ships with a Chinese-language interface.** This website is available in English and Chinese, but the software itself — menus, dialogs, settings, error messages — is currently Chinese only, and so is most of the in-app help. The AI features respond in the language you write in, and documents you edit are unaffected. We say this plainly here because it is the single thing most likely to disappoint someone who buys on the strength of an English website. If it is a problem for you, do not buy."
+          },
+          {
+            "type": "p",
+            "text": "These Terms exist in English and Chinese. In the event of any discrepancy, the English version prevails."
+          }
+        ]
+      },
+      {
+        "id": "eligibility",
+        "title": "2. Who may use the Service",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "The Service is designed for practitioners and organizations working in law, compliance and adjacent fields, and assumes users capable of exercising professional judgement. You confirm that you have the legal capacity to enter into these Terms, or that you are duly authorised to accept them on behalf of your organization."
+          },
+          {
+            "type": "p",
+            "text": "The Service is not offered to anyone under 18. We do not knowingly provide it to, or collect information from, children."
+          },
+          {
+            "type": "p",
+            "text": "You are responsible for checking that your use of the Service is lawful where you are, including any export control, sanctions or professional-practice restriction that applies to you. We may decline or discontinue service where providing it would breach sanctions or export control rules binding on us."
+          }
+        ]
+      },
+      {
+        "id": "account",
+        "title": "3. Accounts and account keys",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Registration requires a username, an email address and a password. You must provide accurate information and keep your credentials secure. Losses caused by your own failure to do so are yours to bear."
+          },
+          {
+            "type": "p",
+            "text": "An account key (a string beginning with awdk_) connects the desktop application and the Office add-ins to your website account. We store only its hash, never the plaintext, so a lost key cannot be recovered — only replaced. Each account may hold at most ten active keys."
+          },
+          {
+            "type": "callout",
+            "text": "**Whoever holds your account key is treated as you.** Guard it as you would a password; do not transfer, sell or publish it. If it leaks, revoke it in your account immediately. Everything done, and every charge incurred, with that key before revocation is your responsibility."
+          },
+          {
+            "type": "p",
+            "text": "We may suspend or close an account where reasonably necessary: breach of these Terms or of the law, use of the account to attack or abuse the Service, prolonged anomalous activity, or suspected fraud. Except in urgent cases we will notify you first and give you a chance to put the matter right. If we close your account without cause, we refund unspent topped-up Credits."
+          }
+        ]
+      },
+      {
+        "id": "ai",
+        "title": "4. What the AI features are, and are not",
+        "blocks": [
+          {
+            "type": "callout",
+            "text": "**The Service is a tool, not a legal service.** We are not a law firm, we do not give legal advice, and no lawyer-client, agency or other professional relationship arises from your use of the Service. Everything the AI produces — drafts, review comments, risk ratings, citation-check results — is working material for your consideration and is not a substitute for your own professional judgement."
+          },
+          {
+            "type": "p",
+            "text": "You accept the inherent limits of large language models: output is generated statistically rather than retrieved, and may contain statements contrary to fact, provisions that have been repealed or amended, and cases that do not exist or do not say what is claimed (commonly called \"hallucination\"). Features such as citation checking reduce but cannot eliminate this risk."
+          },
+          {
+            "type": "p",
+            "text": "The models available through the platform AI channel are trained predominantly on materials in English and Chinese and reflect that bias. Output about any particular jurisdiction — including your own — may be wrong in ways that are not obvious. Nothing in the Service is tuned to the law of any specific country."
+          },
+          {
+            "type": "p",
+            "text": "Accordingly, you undertake to verify AI output independently before using it in any external deliverable, any advice to a client, or any filing with a court or administrative authority. Consequences of using unverified output are yours."
+          },
+          {
+            "type": "p",
+            "text": "You must also observe the professional conduct and confidentiality rules that apply to you. Before submitting client or matter materials to the AI, you are responsible for deciding whether client consent is required and whether doing so is permitted in your jurisdiction and by your firm."
+          }
+        ]
+      },
+      {
+        "id": "content",
+        "title": "5. Your content and data",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "The desktop application is local-first: your documents, projects and work history stay on your own device by default. We do not upload, retain or access them."
+          },
+          {
+            "type": "p",
+            "text": "The exceptions are features you trigger yourself. When you use the platform AI channel, the content you choose to send is processed by a model provider. When you use plugins that require network access (speech synthesis, document parsing), the relevant content goes to that provider. When you send us product feedback, the text and any attachment you include are uploaded to our feedback inbox. The Privacy Policy sets out each of these flows and where the servers are."
+          },
+          {
+            "type": "p",
+            "text": "You warrant that what you submit to the Service contains no information you are not permitted to disclose, no material infringing third-party intellectual property or trade secrets, and nothing unlawful. Claims, disputes or penalties arising from your content are yours to bear."
+          },
+          {
+            "type": "p",
+            "text": "You keep all rights in your own content. We do not use your documents to train models, and we do not pass them to anyone except as the Privacy Policy describes."
+          }
+        ]
+      },
+      {
+        "id": "marketplace",
+        "title": "6. Skill plaza and plugin plaza",
+        "blocks": [
+          {
+            "type": "callout",
+            "text": "**Paid submissions are not open on this site yet.** The plaza here currently lists free and first-party entries only. You can submit a free entry now; the creator revenue share described below applies from the point at which we open paid submissions, and we will announce that before it happens."
+          },
+          {
+            "type": "p",
+            "text": "You may submit entries to the Skill or plugin plaza. By submitting, you represent and warrant that the content is your own or fully licensed to you, that it infringes no third-party intellectual property, trade secret or other right, and that it contains no malicious code."
+          },
+          {
+            "type": "p",
+            "text": "So that we can run the plaza, you grant us a worldwide, non-exclusive, sublicensable, royalty-free license to store, reproduce, display and distribute your submission, to make it available for installation and update, and to quote and display it as reasonably needed to promote the Service. The license ends when your content is removed from the plaza, without affecting copies already distributed."
+          },
+          {
+            "type": "p",
+            "text": "We may review submissions and may decline to publish, or remove, content that appears to infringe, contains malicious code, is not fit to ship, or breaches the law or these Terms. Review is not an endorsement or warranty of quality, security or legality."
+          },
+          {
+            "type": "callout",
+            "text": "**Judge third-party content for yourself.** Community-contributed Skills and plugins are not built by us and we make no warranty as to their function, accuracy or security. Losses arising from their use are for the contributor to answer for."
+          },
+          {
+            "type": "p",
+            "text": "Once paid submissions open: when a paid entry sells, the creator immediately receives 70% of the transaction value as Credits (the platform retains 30%). Crediting happens at the moment of sale — no request, no waiting for manual settlement. Entitlements granted by redemption code are platform-funded promotion and generate no creator share."
+          },
+          {
+            "type": "callout",
+            "text": "**Creator earnings are settled in Credits. They cannot be converted to cash or withdrawn.** Credits can be spent on plaza items, feature unlocks and platform AI, and are valid for 24 months from crediting. Factor this in when you price a submission; if this settlement method is not acceptable to you, please do not submit paid entries."
+          },
+          {
+            "type": "p",
+            "text": "You are responsible for your own tax position on anything you earn through the plaza. We do not withhold, and we do not issue tax documents on your behalf."
+          }
+        ]
+      },
+      {
+        "id": "payment",
+        "title": "7. Credits: payment, spending, tax and cancellation",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Credits are the single unit of account across the Service. Topping up gives you Credits, which are used directly for platform AI, Skill and plugin purchases and feature unlocks — there is no separate \"allocation\" step. Payment is processed by Stripe; the amount and description shown at checkout govern."
+          },
+          {
+            "type": "p",
+            "text": "Credits fall into two classes with different rights:"
+          },
+          {
+            "type": "table",
+            "head": [
+              "Class",
+              "Source",
+              "Expiry",
+              "Refundable"
+            ],
+            "rows": [
+              [
+                "Topped-up Credits",
+                "Your own top-up",
+                "Never expire",
+                "Refundable on account closure"
+              ],
+              [
+                "Granted Credits",
+                "Creator earnings, gifts, redemption codes",
+                "24 months from crediting",
+                "Not withdrawable or refundable"
+              ]
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "**Spending draws on granted Credits first, and within each class the soonest to expire goes first.** This order works in your favor: the balance that would expire is used up first. Your account page shows both balances and the next expiry date."
+          },
+          {
+            "type": "p",
+            "text": "Credits are an accounting record of consideration paid. They are not a prepaid card or any form of electronic money: they bear no interest, cannot be transferred to another person, and cannot be used anywhere except within the Service on this site."
+          },
+          {
+            "type": "callout",
+            "text": "**Platform AI is charged against Credits by actual usage.** We set a usage cap with the upstream model provider based on your Credits balance and periodically deduct usage that has occurred. Any excess arising from synchronisation lag is borne by us — we will not bill you for it, and your Credits will never go negative."
+          },
+          {
+            "type": "p",
+            "text": "**Tax.** Prices are shown exclusive of tax unless the checkout page says otherwise. Where value added tax, goods and services tax, sales tax or a similar tax is due on your purchase, it is determined by your location, calculated by our payment provider and added at checkout, so you see the final amount before you pay. If you are buying as a business and hold a valid VAT or GST registration number, you may enter it at checkout; where the reverse charge applies, no tax is added and you account for it yourself. Any tax you owe on your own use of the Service, and any withholding your own jurisdiction imposes, is yours to handle."
+          },
+          {
+            "type": "callout",
+            "text": "**Right of withdrawal (EU, EEA and UK consumers).** As a consumer you normally have 14 days to withdraw from a distance contract for digital content. Credits are digital content delivered instantly: the moment your payment succeeds, they are in your balance and available to spend. At checkout you are therefore asked to expressly request that we begin performance immediately and to acknowledge that you thereby lose the right of withdrawal for that purchase. **If you do not give that confirmation, we cannot deliver the Credits immediately.** If you do give it, the right of withdrawal for that top-up ends when the Credits are credited."
+          },
+          {
+            "type": "p",
+            "text": "Whatever the position on withdrawal, we go further than the law requires in one respect: **if you have not spent any of the Credits from a top-up, you may ask us to reverse that top-up within 14 days and we will refund it in full to the original payment method.** Once part of a top-up has been spent, that top-up is no longer reversible, but any unspent balance remains refundable on account closure under the paragraph below."
+          },
+          {
+            "type": "p",
+            "text": "デジタル商品(Skill、プラグイン、機能解除など)は、ダウンロード可能になった時点で提供完了とみなされます。購入日から14日以内であれば、商品に重大な欠陥がある場合(インストールできない、説明と著しく異なるなど)で、合理的な期間内に当社が是正できないときは返金を請求できます。Creditsでお支払いの場合は、Creditsで返金されます。お客様自身のデバイス、ネットワーク、使用方法に起因する問題は返金の対象になりません。本項は、説明と異なる商品・デジタルコンテンツや品質が満足できる水準に達しない商品・デジタルコンテンツに関する消費者の法定の権利に影響を与えるものではありません。"
+          },
+          {
+            "type": "p",
+            "text": "アカウント解約時、未使用のチャージ済みCreditsの返金を元のお支払い方法に請求できます。当社はお客様がお支払いした金額を返金します。ただし、元のお支払いから長期間経過後の返金について決済プロバイダーが手数料を返還しない場合、当該手数料を差し引くことがあり、その金額は手続き前にお知らせします。付与されたCreditsは返金の対象外です。"
+          },
+          {
+            "type": "p",
+            "text": "当社は価格およびプランを変更することがあります。変更は、適用後の注文にのみ適用され、完了済みの取引やお客様がすでに保有するCreditsに遡及的に適用されることはありません。"
+          }
+        ]
+      },
+      {
+        "id": "ip",
+        "title": "8. 知的財産権",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "オープンソースライセンスで別段の定めがある場合を除き、Serviceおよびそのソフトウェア、インターフェース、ドキュメント、商標、ロゴに関する知的財産権は、当社または各権利者に帰属します。「AI WorkDeck」およびそのロゴは当社の商標であり、当社の書面による許可なく、混同を招くおそれのある形での使用はできません。"
+          },
+          {
+            "type": "p",
+            "text": "当社は、本利用規約に従い、お客様ご自身または所属組織の業務目的でServiceを使用する、非独占的で譲渡不可、かつ撤回可能なライセンスを付与します。お客様は、Serviceのリバースエンジニアリング(オープンソースライセンスまたは強行法規により認められる場合を除く)、ライセンスおよび課金メカニズムの回避、大量スクレイピング、第三者への再販売・レンタル・タイムシェアリングを行ってはなりません。"
+          }
+        ]
+      },
+      {
+        "id": "thirdparty",
+        "title": "9. 第三者サービス",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Serviceは第三者に依存しています。決済はStripe、モデルルーティングはOpenRouter、インストーラーおよびソースコードのホスティングはGitHub、インフラはクラウドプロバイダーによるものです。各サービスはそれぞれの規約に基づき運営されています。"
+          },
+          {
+            "type": "p",
+            "text": "第三者サービスが中断、変更または終了した場合、該当する機能に影響が生じることがあります。当社は合理的な努力をもって代替策を探しますが、これらの第三者の行為について責任を負いません。お客様が利用しているモデルが提供元によって提供終了となった場合、最も近い代替モデルをご案内しますが、特定のモデルが利用可能であり続けることは保証できません。"
+          }
+        ]
+      },
+      {
+        "id": "availability",
+        "title": "10. 提供状況と変更",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "当社はServiceの安定稼働に努めていますが、中断やエラーが一切ないことを保証するものではありません。メンテナンス、アップグレード、第三者の障害、ネットワーク攻撃、不可抗力に起因する中断について、当社は責任を負いません。計画的なメンテナンスは事前にお知らせします。"
+          },
+          {
+            "type": "p",
+            "text": "当社はServiceの一部を追加、変更または終了することがあります。お支払い済みの機能を終了する場合、未提供部分に応じた返金を行います。本サイト全体の運営を終了する場合は、少なくとも30日前に通知し、未使用のチャージ済みCreditsを返金します。"
+          },
+          {
+            "type": "p",
+            "text": "デスクトップアプリのアップデートは、リリースノートページに記載のとおり、アプリ内パッチまたは完全なインストーラーとして提供されます。アップデートを拒否することはできますが、古いバージョンはインターフェースの変更によりオンライン機能を利用できなくなる場合があります。"
+          },
+          {
+            "type": "p",
+            "text": "デスクトップアプリケーションはお客様のマシン上で動作し、それに依存します。当社はお客様のローカルドキュメントや作業履歴のバックアップを行いません。これらの管理はお客様ご自身で行っていただく必要があります。"
+          }
+        ]
+      },
+      {
+        "id": "warranty",
+        "title": "11. 保証の否認",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "法律で許容される最大限の範囲において、Serviceは「現状有姿」で提供されます。当社は、商品性、特定目的への適合性、中断のないまたはエラーのない動作について、明示または黙示のいかなる保証も行わず、AI出力の正確性、完全性、適合性についても一切保証しません。"
+          },
+          {
+            "type": "p",
+            "text": "本条は、消費者の自国法上の法定権利を含む、法律上除外できない保証、条件または担保を排除するものではありません。"
+          }
+        ]
+      },
+      {
+        "id": "liability",
+        "title": "12. 責任の制限",
+        "blocks": [
+          {
+            "type": "callout",
+            "text": "**法律で許容される最大限の範囲において、本規約およびServiceに関して当社がお客様に対して負う責任の総額は、損失が発生した時点から遡って12か月以内にお客様が当社に実際にお支払いになったServiceの利用料を上限とします。お支払いがない場合、上限は100米ドルとします。**"
+          },
+          {
+            "type": "p",
+            "text": "法律で許容される最大限の範囲において、当社は、逸失利益、事業中断、営業権の損失、データの損失、その他の間接損失・付随的損失・結果的損失について、その可能性を事前に告知されていた場合であっても、責任を負いません。"
+          },
+          {
+            "type": "callout",
+            "text": "**本条は、当社の故意による不法行為、重過失、当社の過失による死亡または人身傷害、詐欺または欺罔的な虚偽表示、およびお客様に適用される法律により責任を制限または免除できないその他の責任には適用されず、当社はこれらについて一切の責任を負います。**"
+          },
+          {
+            "type": "p",
+            "text": "お客様が消費者である場合、本規約のいずれの条項も、お客様の居住国の強行法規が認める権利を制限するものではなく、本条はその法律が許容する範囲でのみ有効です。"
+          },
+          {
+            "type": "p",
+            "text": "本条と第4条は、Serviceが提供される基盤の一部を構成することをご理解ください。すなわち、価格は責任がこのように限定されることを前提に設定されています。"
+          }
+        ]
+      },
+      {
+        "id": "indemnity",
+        "title": "13. 補償",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "お客様が本規約または法律に違反したこと、第三者の権利を侵害したこと、またはServiceに投稿したコンテンツにより、当社が第三者からの請求、規制当局の制裁または手続きに直面した場合、お客様は、合理的な法的費用および仲裁費用を含む、当社が実際に被った損失を補償するものとします。"
+          },
+          {
+            "type": "p",
+            "text": "This clause applies only to losses actually caused by your breach, and only so far as the law that applies to you allows. If you are a consumer, it does not extend beyond the liability you would have at law in any event."
+          }
+        ]
+      },
+      {
+        "id": "termination",
+        "title": "14. Termination",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "You may stop using the Service and close your account at any time from your account page. We will then handle your personal information as set out in the Privacy Policy, and your account keys stop working immediately. Unspent topped-up Credits can be refunded under clause 7."
+          },
+          {
+            "type": "p",
+            "text": "We may terminate the Service to you if you seriously breach these Terms. Termination does not affect rights and obligations already accrued. Clauses 5, 8, 11 to 13 and 16 survive termination."
+          }
+        ]
+      },
+      {
+        "id": "changes",
+        "title": "15. Changes to these Terms",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "We may revise these Terms. For substantive revisions affecting your main rights and obligations, we will give at least 30 days' notice before they take effect, by website announcement and by email to the address on your account."
+          },
+          {
+            "type": "p",
+            "text": "Continuing to use the Service after a revision takes effect means you accept it. If you do not accept it, stop using the Service and close your account before the effective date; you may then request a refund of unspent topped-up Credits and a pro rata refund of anything purchased but not yet performed."
+          }
+        ]
+      },
+      {
+        "id": "disputes",
+        "title": "16. Governing law and disputes",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "These Terms — their formation, validity, interpretation, performance and any dispute about them — are governed by ."
+          },
+          {
+            "type": "p",
+            "text": "Before starting formal proceedings, please write to  setting out the problem. Most things are resolved this way, and we undertake to reply substantively within 30 days."
+          },
+          {
+            "type": "callout",
+            "text": "**Any dispute arising out of or in connection with these Terms shall be referred to and finally resolved by arbitration administered by  under its rules in force when the notice of arbitration is submitted. The seat of arbitration is Hong Kong, the tribunal consists of one arbitrator, and the language is English. The award is final and binding on both parties.**"
+          },
+          {
+            "type": "p",
+            "text": "Note that accepting this clause means both you and we give up the right to bring covered disputes before a court, and give up the right to proceed on a class or collective basis."
+          },
+          {
+            "type": "callout",
+            "text": "**If you are a consumer, this arbitration clause does not deprive you of anything the mandatory law of your country of residence gives you.** Where that law entitles you to bring proceedings in the courts of your own country, or entitles you to the protection of its own consumer rules, you keep that entitlement and we will not argue otherwise. In particular, consumers in the EU and EEA may use the applicable online and out-of-court dispute resolution channels in their own country."
+          },
+          {
+            "type": "p",
+            "text": "Nothing above prevents either party from applying to a competent court for interim or conservatory measures."
+          }
+        ]
+      },
+      {
+        "id": "misc",
+        "title": "17. General",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "These Terms and the Privacy Policy are the whole agreement between us about the Service, and replace any earlier understanding about it."
+          },
+          {
+            "type": "p",
+            "text": "If any provision is held invalid or unenforceable, the rest remain in force, and that provision is to be read in the way closest to its original intent that is enforceable."
+          },
+          {
+            "type": "p",
+            "text": "Our failure or delay in exercising a right under these Terms is not a waiver of it."
+          },
+          {
+            "type": "p",
+            "text": "You may not assign your rights or obligations under these Terms without our written consent. We may assign them to a successor in a merger, division or transfer of assets, with prior notice to you."
+          },
+          {
+            "type": "p",
+            "text": "Nobody other than you and us has any right to enforce these Terms."
+          },
+          {
+            "type": "p",
+            "text": "For any question about these Terms, write to ."
+          }
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "eyebrow": "法務",
+    "title": "プライバシーポリシー",
+    "effectiveLabel": "Effective 2026-08-08",
+    "intro": "This policy explains how  collects, uses, stores and discloses personal data when you use www.workdeck.ai and the AI WorkDeck desktop application, and what rights you have. We suggest reading it in full; if you only want the gist, the summary below covers it.",
+    "highlightsTitle": "The short version",
+    "highlights": [
+      "**The Office/WPS add-in uses cloud processing.** The current document, necessary conversation history and references you select reach our hosted backend, then OpenRouter and the inference provider serving your selected model. Raw document bodies use transient memory; user messages, AI replies and reasoning remain until you delete the conversation. See clauses 6 and 8.",
+      "**The desktop application is local-first:** your documents, projects and work history stay on your own machine. They are not uploaded, not retained, and never used to train models.",
+      "**The site sets exactly one cookie** (`awd_session`, to keep you signed in). It is strictly necessary, so there is no consent banner to click through. No third-party analytics, no advertising, no tracking, and web fonts are self-hosted.",
+      "**Desktop telemetry is anonymous**: a random install identifier, the app version and whitelisted event names. No IP address is stored, nothing is linked to your account, no document content is included, and it can be switched off in settings.",
+      "**Three things leave the country you are in.** Content you send to the AI goes to OpenRouter in the United States. Payments go to Stripe. **Product feedback you choose to send goes to a server we operate in mainland China** — clause 7 explains why and what that means.",
+      "**You can delete your account yourself** from your account page. We delete or anonymise your data within 30 days, except transaction records we are legally required to keep — see clause 8.",
+      "**Your rights** — access, rectification, erasure, portability, restriction, objection, withdrawal of consent — are set out in clause 10. Write to ; we respond within one month. You may also complain to the data protection authority where you live.",
+      "**This site and www.aiworkdeck.com hold separate data.** Different controller, different database, different country. Neither can see the other's accounts."
+    ],
+    "tocTitle": "Contents",
+    "sections": [
+      {
+        "id": "controller",
+        "title": "1. Who we are",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "The data controller is , a company incorporated in the Hong Kong Special Administrative Region under the Companies Ordinance (Cap. 622),  , registered office ."
+          },
+          {
+            "type": "p",
+            "text": "For anything concerning privacy or data protection — including exercising your rights — write to . That address reaches the person responsible for data protection at our company."
+          },
+          {
+            "type": "p",
+            "text": "This policy covers www.workdeck.ai, the desktop application, the Office add-ins and related services."
+          },
+          {
+            "type": "callout",
+            "text": "**www.aiworkdeck.com is a separate service with a separate controller and a separate database, hosted in a different country under different law.** Your account here does not exist there, and nothing in this policy describes how that site handles data. If you registered there, read that site's policy instead."
+          },
+          {
+            "type": "p",
+            "text": "This policy exists in English and Chinese. In the event of any discrepancy, the English version prevails."
+          }
+        ]
+      },
+      {
+        "id": "collect",
+        "title": "2. What we collect, why, and on what legal basis",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "We collect on a \"no more than needed\" basis. The table sets out each category of personal data, what we use it for, and the legal basis we rely on under the GDPR and equivalent laws."
+          },
+          {
+            "type": "table",
+            "head": [
+              "Context",
+              "データ",
+              "Purpose",
+              "Legal basis"
+            ],
+            "rows": [
+              [
+                "Registration",
+                "Username, email, password, display name, bio (optional)",
+                "Create and identify your account, account recovery, public profile",
+                "Performance of a contract (Art. 6(1)(b))"
+              ],
+              [
+                "Staying signed in",
+                "Session token (in the awd_session cookie)",
+                "Maintain your session",
+                "Performance of a contract (Art. 6(1)(b))"
+              ],
+              [
+                "Password storage",
+                "Salted scrypt hash only",
+                "Verify your password",
+                "Performance of a contract (Art. 6(1)(b))"
+              ],
+              [
+                "Payments",
+                "Order number, Stripe payment identifier, amount, currency, tax status, country, payment status, timestamps",
+                "Take payment, calculate tax, reconcile, handle refunds and chargebacks",
+                "Contract (Art. 6(1)(b)) + legal obligation for tax and accounting records (Art. 6(1)(c))"
+              ],
+              [
+                "Wallet and transactions",
+                "Balance, ledger entries, purchases, entitlements, creator earnings",
+                "Accounting, entitlement checks, settlement",
+                "Performance of a contract (Art. 6(1)(b))"
+              ],
+              [
+                "Account keys",
+                "SHA-256 hash and prefix only; no plaintext retained",
+                "Authenticate the desktop application and Office add-ins",
+                "Performance of a contract (Art. 6(1)(b))"
+              ],
+              [
+                "AI credit",
+                "Runtime key issued by the upstream model provider (stored encrypted), quota limit and usage totals",
+                "Provision and meter your AI credit",
+                "Performance of a contract (Art. 6(1)(b))"
+              ],
+              [
+                "Plaza submissions",
+                "The Skill or plugin you submit and your author identity",
+                "Review, publication, distribution, settlement",
+                "Performance of a contract (Art. 6(1)(b))"
+              ],
+              [
+                "Product feedback",
+                "The text you write, any file or screenshot you attach, app version, and an installation identifier",
+                "Diagnose the problem, fix it, and reply to you",
+                "Your consent, given by choosing to send it (Art. 6(1)(a))"
+              ],
+              [
+                "Desktop telemetry",
+                "Random install identifier (UUID), app version, whitelisted event names, a session sequence key, a small set of non-sensitive attributes",
+                "Measure activity and feature use, diagnose crashes",
+                "Your consent (Art. 6(1)(a)); can be switched off at any time"
+              ],
+              [
+                "Server logs",
+                "Timestamp, request path, status code, IP address, user agent",
+                "Keep the service secure, mitigate attacks, diagnose faults",
+                "Our legitimate interest in operating a secure service (Art. 6(1)(f))"
+              ]
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "**About telemetry:** the IP address of a telemetry request is used in memory for rate limiting only and is **never written to the database**. Nothing records a link between the random install identifier and your account, so we cannot trace telemetry back to a person. Turning telemetry off in settings stops it entirely; nothing else about the product changes."
+          },
+          {
+            "type": "p",
+            "text": "Where we rely on legitimate interests, we have weighed that interest against your rights and concluded it does not override them; the processing is limited to security and fault diagnosis, and you may object at any time under clause 10."
+          },
+          {
+            "type": "p",
+            "text": "Providing the data marked as necessary for the contract is a condition of having an account: without it we cannot create or run one. Everything based on consent is genuinely optional."
+          }
+        ]
+      },
+      {
+        "id": "not-collect",
+        "title": "3. What we do not collect",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "The document and AI-conversation statements below concern local desktop use. The Office/WPS add-in processes documents and conversations through our hosted backend, as explained in clauses 6 and 8. Otherwise, we do not actively collect the following:"
+          },
+          {
+            "type": "ul",
+            "items": [
+              "Your documents, case files or project files and their contents — the desktop application is local-first and these stay on your device;",
+              "Your desktop AI conversations — the desktop application talks to the model provider directly; hosted processing and retention for the Office/WPS add-in are covered separately in clauses 6 and 8;",
+              "Special category data under Art. 9 GDPR: we neither ask for nor want data revealing health, ethnicity, political opinions, religion, trade union membership, sex life or biometric identifiers;",
+              "Government identifiers, payment card numbers (Stripe handles those and we never see them), location, contacts, call logs, messages or photo libraries;",
+              "Your browsing outside this service — we run no third-party analytics or advertising SDK, and we do not buy data about you from anyone."
+            ]
+          },
+          {
+            "type": "p",
+            "text": "We do not use any of your content to train models, we do not sell personal data, and we do not carry out profiling or automated decision-making that produces legal or similarly significant effects for you."
+          }
+        ]
+      },
+      {
+        "id": "cookies",
+        "title": "4. Cookies",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "The site sets one cookie:"
+          },
+          {
+            "type": "table",
+            "head": [
+              "Name",
+              "Purpose",
+              "Attributes",
+              "Lifetime"
+            ],
+            "rows": [
+              [
+                "awd_session",
+                "Keeps you signed in",
+                "HttpOnly, SameSite=Lax, Secure",
+                "30 days"
+              ]
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "**This is why there is no cookie banner.** Under the ePrivacy Directive, consent is required for cookies that are not strictly necessary. Ours is strictly necessary — it exists only to keep you signed in and cannot be switched off while you stay signed in. We use no analytics, advertising or cross-site tracking cookies, so there is nothing to ask you about."
+          },
+          {
+            "type": "p",
+            "text": "Web fonts are bundled into the site at build time, so loading a page makes no request to any third-party host. You can delete the cookie in your browser; the effect is the same as signing out."
+          }
+        ]
+      },
+      {
+        "id": "use",
+        "title": "5. How we use it",
+        "blocks": [
+          {
+            "type": "ul",
+            "items": [
+              "Running the service: identifying accounts, checking entitlements, settling charges, delivering what you bought;",
+              "Security: spotting anomalous sign-ins and abuse, rate limiting, mitigating attacks, diagnosing faults;",
+              "Improving the product: aggregate statistics from anonymous telemetry showing which features get used and where people drop off;",
+              "Handling your feedback: reading what you send, reproducing the problem, fixing it and replying to you;",
+              "Legal obligations: keeping the tax and accounting records the law requires;",
+              "Communicating with you: service changes, security incidents, changes to the terms."
+            ]
+          },
+          {
+            "type": "p",
+            "text": "We do not use the data for anything else. If we ever need to, we will ask for your consent separately. We do not use personal data for targeted advertising or differential pricing, and we do not send marketing email unless you ask us to."
+          }
+        ]
+      },
+      {
+        "id": "third-parties",
+        "title": "6. Disclosure and third parties",
+        "blocks": [
+          {
+            "type": "callout",
+            "text": "**Recipients of add-in AI requests.** Official add-in requests reach the AI WorkDeck cloud backend, then **OpenRouter**, then the inference provider serving the selected model. Available model developers include DeepSeek, Z.ai, Moonshot AI, Alibaba/Qwen, Anthropic, Google, OpenAI and xAI. A model's developer and its inference host can differ depending on routing. Requests include the current question, necessary conversation history, the current document and references the user selects. OpenRouter and each inference provider have their own retention, training and processing-location policies; our transient processing rule does not promise third-party zero retention. See the OpenRouter provider list (https://openrouter.ai/providers/) and OpenRouter privacy policy (https://openrouter.ai/privacy/)."
+          },
+          {
+            "type": "p",
+            "text": "We do not provide your personal data to third parties except as follows. Each of these acts as our processor or as an independent controller for its own purposes, under its own published terms."
+          },
+          {
+            "type": "table",
+            "head": [
+              "Recipient",
+              "データ",
+              "Purpose",
+              "Location"
+            ],
+            "rows": [
+              [
+                "Stripe, Inc. and Stripe Payments Europe, Ltd.",
+                "Order number, amount, currency, item description, your billing country and any tax registration number you enter; card details go to Stripe directly and never reach us",
+                "Take payment, calculate and collect tax, handle refunds and chargebacks",
+                "Ireland and United States"
+              ],
+              [
+                "OpenRouter, Inc.",
+                "Content you send to the AI; the quota key issued for you",
+                "Route model calls, meter usage",
+                "United States"
+              ],
+              [
+                "GitHub, Inc.",
+                "Network request data when downloading installers",
+                "Host installers and open-source code",
+                "United States"
+              ],
+              [
+                "Alibaba Cloud (Singapore) Private Limited",
+                "Server and network-level technical data for this site",
+                "Hosting and network for this site",
+                "Singapore"
+              ],
+              [
+                "Our feedback inbox",
+                "Only the feedback you actively choose to send, with anything you attach to it",
+                "Diagnose and fix the problem you reported",
+                "Mainland China — see clause 7"
+              ]
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "**Where AI content actually goes deserves a note.** The direct desktop connection described below does not apply to the Office/WPS add-in, which uses the hosted route set out in this clause. When you use the platform AI channel in the desktop application, your content goes **directly** from your machine to OpenRouter and never passes through our servers — we only issue the quota key and cannot see your conversations. When you use the website's \"AI-assisted Skill drafting\", the brief you type is relayed to OpenRouter by our server. Either way, the content leaves the country you are in."
+          },
+          {
+            "type": "p",
+            "text": "We may also disclose data where the law requires: complying with a binding order from a court or authority with jurisdiction over us, where necessary to protect the vital interests of any person, or where you have made the information public yourself. Where we are legally permitted to tell you about such a request, we will. In a merger, division or transfer of assets we would transfer personal data along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy."
+          }
+        ]
+      },
+      {
+        "id": "cross-border",
+        "title": "7. International transfers",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "This service is operated from Hong Kong on infrastructure in Singapore, and it depends on providers elsewhere. If you are in the EEA, the UK, or any country with transfer rules of its own, your personal data is transferred outside that country in the following cases:"
+          },
+          {
+            "type": "table",
+            "head": [
+              "Transfer",
+              "Destination",
+              "Safeguard we rely on"
+            ],
+            "rows": [
+              [
+                "Running your account, wallet and the website itself",
+                "Hong Kong SAR (controller) and Singapore (hosting)",
+                "Necessary for performance of your contract with us (Art. 49(1)(b) GDPR); contractual commitments with the hosting provider"
+              ],
+              [
+                "Content you send through the platform AI channel, the Office/WPS add-in or AI-assisted Skill drafting",
+                "United States (OpenRouter, Inc.)",
+                "Standard Contractual Clauses in the provider's terms, and necessity for performance of the feature you asked for"
+              ],
+              [
+                "Payments",
+                "Ireland and United States (Stripe)",
+                "Standard Contractual Clauses in Stripe's data processing agreement; EU-US Data Privacy Framework where applicable"
+              ],
+              [
+                "Installer downloads",
+                "United States (GitHub, Inc.)",
+                "Necessary for performance; Standard Contractual Clauses in the provider's terms"
+              ],
+              [
+                "Product feedback you choose to send",
+                "Mainland China (our own server)",
+                "Your explicit consent, given by sending the feedback (Art. 49(1)(a) GDPR)"
+              ]
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "**Feedback you send reaches a server in mainland China. We want you to know that before you press send.** The feedback inbox is a machine we operate in Beijing, shared with our China service. Chinese law gives state authorities powers to compel access to data held there that are broader than those in the EEA, the UK or Hong Kong, and no contractual safeguard we could offer would change that. We therefore treat feedback as consent-based and entirely optional: the product works exactly the same if you never send any. **Do not paste client material, case details or anything confidential into a feedback message.** If you want to report a problem without that transfer, email us instead and say so."
+          },
+          {
+            "type": "callout",
+            "text": "**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads are currently served only by GitHub, which cannot be avoided."
+          },
+          {
+            "type": "p",
+            "text": "Where a transfer rests on your consent, you can withdraw it at any time — stop sending feedback, or switch the AI channel — and we stop the corresponding transfer. Withdrawal does not affect the lawfulness of what happened before it. You can ask us for a copy of the relevant transfer safeguards by email."
+          }
+        ]
+      },
+      {
+        "id": "retention",
+        "title": "8. How long we keep it",
+        "blocks": [
+          {
+            "type": "callout",
+            "text": "**Add-in document and conversation retention.** Inline document bodies and raw tool arguments/results are used for the current turn and transient memory caches, not stored in the request queue or conversation history. The add-in does not automatically create durable conversation summaries. Queued input bodies expire after at most 30 minutes and may be evicted earlier or lost on restart; a new upload is then required. User messages, AI replies and reasoning remain as conversation history **until the user deletes the conversation, with no separate automatic expiry**. This includes document text pasted by the user or quoted by the AI. Conversation deletion also removes queue requests and derived summaries and clears document caches; billing usage records remain. Copies already mirrored to a desktop project follow that project's rules and are not remotely erased by deleting the cloud conversation. Earlier versions stored inline bodies in the queue and tool excerpts and summaries in conversation storage. This update removes historical inline bodies from the live request queue. It also removes raw tool excerpts and derived summaries from conversations still identifiable as Office/WPS add-in conversations through their request-source records. Historical conversations without those source records cannot be reliably classified and are not covered by this Office-specific cleanup. Operational backups and material already sent to third parties are separate; this is not a promise of retrospective erasure of every copy."
+          },
+          {
+            "type": "table",
+            "head": [
+              "Category",
+              "Retention"
+            ],
+            "rows": [
+              [
+                "Account information",
+                "While the account exists; deleted or anonymised within 30 days of you closing it"
+              ],
+              [
+                "Session tokens",
+                "30 days, then expire automatically"
+              ],
+              [
+                "Account key hashes",
+                "Deleted on revocation or account closure"
+              ],
+              [
+                "Orders, ledger, tax and invoicing records",
+                "At least 7 years from the end of the relevant financial year (Hong Kong Inland Revenue Ordinance s.51C and Companies Ordinance s.373; longer where the tax law of your own country requires it). **Closing your account does not shorten this** — these records are kept in a restricted form for accounting only."
+              ],
+              [
+                "Plaza submissions",
+                "Deleted within 90 days of removal; copies already distributed are unaffected"
+              ],
+              [
+                "Product feedback",
+                "24 months, or until the reported issue is closed and any reply to you is sent, whichever is later; deleted on request at any time"
+              ],
+              [
+                "Anonymous telemetry",
+                "24 months, then deleted on a rolling basis"
+              ],
+              [
+                "Server logs",
+                "90 days"
+              ]
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "**On deletion.** You can close your account yourself from your account page. Within 30 days we delete your profile, credentials, account key hashes and session data, and we anonymise everything else that is not covered by the retention rule above. What survives is the financial record: order and ledger rows, stripped down to the transaction identifier, amount, tax data and dates needed to satisfy tax and company law. That subset is not something we are allowed to delete on request, and no provider in this position can honestly promise otherwise."
+          },
+          {
+            "type": "p",
+            "text": "Beyond these periods we delete or anonymise. Where the law requires longer, the law governs."
+          }
+        ]
+      },
+      {
+        "id": "security",
+        "title": "9. How we protect it",
+        "blocks": [
+          {
+            "type": "ul",
+            "items": [
+              "In transit: HTTPS is enforced site-wide;",
+              "Passwords: stored as salted scrypt hashes — we cannot recover your original password;",
+              "Account keys: only the hash and prefix are stored; the plaintext is shown to you once at generation and then exists nowhere in our systems;",
+              "Payment card data: never touches our servers — it goes from your browser to Stripe;",
+              "Model keys: stored encrypted;",
+              "Access control: production access is limited to those who need it;",
+              "Durability: financial data is written transactionally and backed up regularly."
+            ]
+          },
+          {
+            "type": "p",
+            "text": "No system is perfectly secure. If a personal data breach occurs that is likely to result in a risk to your rights and freedoms, we will notify the competent supervisory authority without undue delay and, where the risk is high, tell you directly."
+          }
+        ]
+      },
+      {
+        "id": "rights",
+        "title": "10. Your rights",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "If the GDPR, the UK GDPR or a comparable law applies to you, you have the following rights over the personal data we hold about you. We honour them for everyone, wherever you are."
+          },
+          {
+            "type": "ul",
+            "items": [
+              "**Access** — find out whether we process data about you, what and why, and obtain a copy (Art. 15);",
+              "**Rectification** — have inaccurate or incomplete data corrected; you can also edit your account details yourself (Art. 16);",
+              "**Erasure** — have your data deleted where the purpose is fulfilled, you withdraw consent, you successfully object, or we have processed unlawfully. You can trigger this yourself by closing your account; the limits are in clause 8 (Art. 17);",
+              "**Portability** — receive the data you gave us in a structured, commonly used, machine-readable format, and have it sent to another controller where technically feasible (Art. 20);",
+              "**Restriction** — have processing paused while a dispute about accuracy or lawfulness is resolved (Art. 18);",
+              "**Objection** — object to processing based on our legitimate interests, including the security logging described in clause 2 (Art. 21);",
+              "**Withdraw consent** — for anything based on consent, such as telemetry and feedback, at any time and without giving a reason (Art. 7(3));",
+              "**Not be subject to automated decision-making** — we do not carry out any that produces legal or similarly significant effects (Art. 22);",
+              "**Complain to a supervisory authority** — see clause 13."
+            ]
+          },
+          {
+            "type": "p",
+            "text": "How to exercise them: edit your details, revoke account keys, switch telemetry off, and close your account yourself from your account page. For anything else, write to  saying which account you mean and what you want. We may ask you to verify your identity, and we will not ask for more identifying data than necessary to do so."
+          },
+          {
+            "type": "callout",
+            "text": "**We respond within one month.** If a request is complex or you have made several, we may extend by up to two further months, and we will tell you within the first month why. Exercising these rights is free; we only charge, or decline, where a request is manifestly unfounded or excessive, and we explain our reasoning if that ever happens."
+          }
+        ]
+      },
+      {
+        "id": "minors",
+        "title": "11. Children",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "The Service is aimed at professionals and is not offered to anyone under 18. We do not knowingly collect personal data from children. If we learn that we hold data about a child, we delete it promptly."
+          },
+          {
+            "type": "p",
+            "text": "A parent or guardian who becomes aware of such a case can reach us at  and we will act on it without delay."
+          }
+        ]
+      },
+      {
+        "id": "changes",
+        "title": "12. Changes to this policy",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "We may revise this policy. For substantive changes — new purposes, new categories of data, new recipients or new transfer destinations — we will notify you by website announcement and by email at least 30 days before they take effect, and we will seek fresh consent where the law requires it."
+          },
+          {
+            "type": "p",
+            "text": "The effective date at the top of this page always reflects the current version. Earlier versions are available on request by email."
+          }
+        ]
+      },
+      {
+        "id": "contact",
+        "title": "13. Contact and complaints",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "For any question, request or complaint about this policy or our handling of your personal data, write to . We reply within one month."
+          },
+          {
+            "type": "p",
+            "text": "Please raise it with us first — most things are quicker to fix directly. But you do not have to, and you never lose the right to go elsewhere:"
+          },
+          {
+            "type": "ul",
+            "items": [
+              "If you are in the EEA, you may lodge a complaint with the data protection authority of the country where you live, where you work, or where the alleged infringement took place;",
+              "If you are in the UK, with the Information Commissioner's Office;",
+              "If you are in Hong Kong, with the Office of the Privacy Commissioner for Personal Data;",
+              "Elsewhere, with whichever authority supervises data protection where you live."
+            ]
+          },
+          {
+            "type": "p",
+            "text": "You may also pursue a judicial remedy, or use the dispute resolution route set out in the Terms of Service."
+          }
+        ]
+      }
+    ]
+  },
+  "mobile": {
+    "eyebrow": "Privacy and data",
+    "title": "AI WorkDeck モバイルプライバシーポリシー",
+    "effectiveLabel": "2026年11月3日施行",
+    "intro": "本ポリシーは、Zhen Shan Mei Grace Legacy Limited が iOS、Android、HarmonyOS 版 AI WorkDeck と WeChat ミニプログラムで扱う、アカウント、撮影・録音、プロジェクトファイル、クラウド転送、任意の AI 機能に関する個人情報を説明します。ファイルは選択したプロジェクトへ転送されます。デスクトップのローカル保存は、モバイルのファイルが送信されないことを意味しません。",
+    "highlightsTitle": "What to know first",
+    "highlights": [
+      "Photos, videos and recordings are saved in the app. When you file them to a selected project, they are uploaded over an encrypted connection to that region’s relay service for delivery to your desktop. Quick captures without a project stay locally until you file them.",
+      "Location permission is optional. Capture coordinates are kept in the phone’s local capture record; the current Android capture flow does not upload that location record with the media. There is no continuous background location tracking.",
+      "Relay copies are removed after the desktop acknowledges receipt. Uncollected items have a 30-day relay retention period. Persistent file backup, which you enable separately, has a different retention rule.",
+      "You can request account deletion in Settings or through the linked web resource without reinstalling the app. Account deletion does not remotely erase files you keep on your phone or computer."
+    ],
+    "tocTitle": "Contents",
+    "sections": [
+      {
+        "id": "operator",
+        "title": "1. Operator and service region",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "以下の端末権限とローカル記録の詳細は Android に関するものです。iOS と HarmonyOS も許可された撮影座標をローカル記録に保存できます。アップロードフォームは座標やマニフェストを別送しませんが、元のメディア自体に位置情報が残る場合があります。WeChat ミニプログラムは位置 API を呼び出しません。システムアルバムへのコピーは iOS で既定オン、HarmonyOS と WeChat で既定オフで、各端末の設定で選べます。iOS のバックグラウンド録音はシステム音声機能とライブアクティビティを使い、Android の常駐通知とは異なります。各クライアントの個人カレンダーとリマインダーはシステムカレンダーを読み書きしません。"
+          },
+          {
+            "type": "p",
+            "text": "The operator and data controller is Zhen Shan Mei Grace Legacy Limited, registration number 79530779. Contact hi@workdeck.ai. Service infrastructure is located in Singapore."
+          },
+          {
+            "type": "p",
+            "text": "The app supports a choice of China or International service. Beijing Jingwei Ziyi Technology Co., Ltd. operates China service; Zhen Shan Mei Grace Legacy Limited operates International service. Their accounts and storage are separate. This page describes International service; consult the other region’s notice if you select that region."
+          }
+        ]
+      },
+      {
+        "id": "data",
+        "title": "2. Data and purposes",
+        "blocks": [
+          {
+            "type": "table",
+            "head": [
+              "Feature",
+              "Data and processing",
+              "Purpose"
+            ],
+            "rows": [
+              [
+                "Account and sign-in",
+                "Email or, where offered, phone number; password or verification code; account identifiers, session credentials and necessary profile data. Registration and password reset use the selected region’s website.",
+                "Authenticate you, maintain your session, recover your account and associate your projects."
+              ],
+              [
+                "Photo, video and audio capture",
+                "The photos, videos and recordings you choose to capture, with file name, media type, capture time, project and device identifiers. Files are stored in the app and uploaded to the relay when filed to a selected project.",
+                "Deliver field material to your chosen project and show transfer status."
+              ],
+              [
+                "Android のローカル撮影記録",
+                "SHA-256 file fingerprint, capture time, device model and OS version, and permitted location coordinates and accuracy, stored locally on the phone.",
+                "Show capture provenance and file integrity. The current Android upload flow does not send this local location record."
+              ],
+              [
+                "Projects and files",
+                "Project names and identifiers, file names, directory information, sizes, transfer requests and file contents you request; files covered by enabled cloud backup can be accessed from the cloud.",
+                "List your projects, request files from your computer and preview or download authorised files."
+              ],
+              [
+                "Device and service operation",
+                "An app-generated random device identifier, request time, IP address, request path and status. The identifier is not an IMEI or advertising ID.",
+                "Distinguish devices, prevent duplicate transfers, secure the service and diagnose faults."
+              ],
+              [
+                "Usage and support",
+                "Storage or transfer usage, account balance and necessary billing records; feedback and contact details you choose to provide.",
+                "Show usage, account for services used and handle support or deletion requests."
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "text": "Authentication and transfers are needed to provide the service you request. Optional processing such as location depends on your choice and device permission. Declining location does not prevent capture or transfer. A feature may be unavailable if you decline data necessary for it. Only capture and upload material you are authorised to handle."
+          }
+        ]
+      },
+      {
+        "id": "permissions",
+        "title": "3. Android の権限とバックグラウンド動作",
+        "blocks": [
+          {
+            "type": "ul",
+            "items": [
+              "Camera: photos and videos you initiate. Microphone: recordings and video sound you initiate.",
+              "Location: a permitted precise or approximate location at capture time for your local record. You can revoke permission in system settings.",
+              "Notifications and foreground services: transfer progress and continuation of a recording you started when you switch apps or lock the screen. Recording has a persistent notification and a stop action.",
+              "Photo library: saving captures to Photos is on by default and can be turned off in Settings. When enabled, capture creates a library copy; exporting also creates a copy. The app does not scan your existing photo library.",
+              "The app does not read contacts, SMS, call logs, system calendars or IMEI and contains no advertising or third-party behavioural analytics SDK."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "recipients",
+        "title": "4. Recipients and international transfers",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Files and account requests use HTTPS to reach the region you select. International service is operated from Hong Kong, with servers and object storage in Singapore. Alibaba Cloud provides hosting and file storage. Where used, SMS and email providers deliver verification or account messages you request, processing only the data needed for those services."
+          },
+          {
+            "type": "p",
+            "text": "Delivery is to a desktop associated with your account or authorised project. We do not publish your captures, sell personal data or use these mobile captures for advertising or model training. Capture and project-file access do not themselves send content to AI model providers."
+          },
+          {
+            "type": "p",
+            "text": "If you select a service region outside your location, your account requests and uploaded files are transferred there. The two regions are separate data stores. Applicable transfer requirements and any required separate consent still apply. Legally required disclosures, dispute handling and business transfers are limited to necessary information."
+          }
+        ]
+      },
+      {
+        "id": "retention",
+        "title": "5. Retention and deletion",
+        "blocks": [
+          {
+            "type": "table",
+            "head": [
+              "Data",
+              "Retention and deletion"
+            ],
+            "rows": [
+              [
+                "Files on your devices",
+                "You control these copies. Account deletion does not remotely erase them. Delete files or clear app storage yourself, or uninstall after saving anything you need. Copies in Photos or export folders must be removed separately."
+              ],
+              [
+                "Relay files",
+                "The relay copy is removed after the desktop acknowledges receipt. Uncollected items become eligible for scheduled cleanup after 30 days. Object storage has a 35-day lifecycle as a fallback for failed cleanup."
+              ],
+              [
+                "Persistent cloud backups",
+                "Stored only when the relevant backup function is enabled. These do not expire under the relay rule. Deleting backups, withdrawing backup permission or deleting the account queues cleanup; failed storage deletion is retried."
+              ],
+              [
+                "Account and mobile-service records",
+                "Retained while needed for your account. Account deletion clears the mobile account, sessions, device and project associations, transfer requests and relay contents, and processes the linked website account. Persistent backup cleanup can be asynchronous."
+              ],
+              [
+                "Required retained records",
+                "Records necessary for security, disputes, tax or accounting are retained for the applicable period and then deleted or anonymised; they are not used to continue everyday account services. The region’s general Privacy Policy gives account and transaction retention details."
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "text": "If refundable balances, unsettled matters or a service failure prevent deletion, the app explains the reason. Contact us through the account-deletion resource below to resolve it; continuing to use the app is not a condition for requesting deletion."
+          }
+        ]
+      },
+      {
+        "id": "rights",
+        "title": "6. Your choices and rights",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "You may request access, correction, a copy, deletion, withdrawal of consent or restriction of processing, and portability or a complaint where applicable. Contact hi@workdeck.ai; we normally respond within one month. We verify account ownership without asking for your password or login verification code."
+          },
+          {
+            "type": "p",
+            "text": "In the app, open Settings and choose Delete account. If you no longer have the app, cannot sign in or want to request deletion of particular cloud data, use the Account and data deletion link on this page. Deleting an account ends related account services; save material you need first."
+          }
+        ]
+      },
+      {
+        "id": "protection",
+        "title": "7. Security, children and changes",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "ログインセッションは iOS では Keychain、HarmonyOS では AssetStoreKit、ミニプログラムでは WeChat のローカルストレージを使います。これらの仕組みをすべてシステム暗号化ストレージと解釈することはできません。"
+          },
+          {
+            "type": "p",
+            "text": "通信には HTTPS を使用し、本番環境へのアクセスは必要な担当者に限定します。完全に安全なシステムはありません。個人情報に関する事故は適用法令に従って対応し、通知します。"
+          },
+          {
+            "type": "p",
+            "text": "The app is intended for adult professionals and is not offered to people under 18. Contact us if a child’s information was provided in error. We explain material policy changes and obtain new consent where required."
+          }
+        ]
+      },
+      {
+        "id": "assistant",
+        "title": "8. 任意の AI 機能とコンテンツの報告",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "資料整理や自動命名を有効にした場合に限り、画像のサムネイル、動画の抽出フレーム、録音の冒頭最大30秒と必要な文章を、設定済みの OpenRouter 経由で画像・音声・補助モデルに送ります。ファイル名、タグ、整理項目を生成し、音声の文字起こしを続く整理に使用する場合があります。結果は資料とともに保存します。無効時の通常の収集と転送は前述の方法に従います。"
+          },
+          {
+            "type": "p",
+            "text": "アシスタントには有効なサブスクリプション、クラウドバックアップの許可、および個別の同意が必要です。質問、必要な会話履歴、許可済みプロジェクトの要約と必要な原文は、当社クラウドを経由して OpenRouter と推論事業者に送信されます。必要な検索内容は企查查または北大法宝に送信される場合があります。"
+          },
+          {
+            "type": "p",
+            "text": "要約、質問、回答、出典の関連情報はクラウドアカウントに保存されます。アシスタントを無効にすると要約と会話は削除されますが、元のファイルは削除されません。新しい会話を始めても過去の記録は削除されません。本ページのアカウント・データ削除窓口からも削除を申請できます。"
+          },
+          {
+            "type": "p",
+            "text": "コンテンツ報告には、自分で入力した説明と、必要なアカウント、プラットフォーム、会話識別子、対応記録が含まれます。サポート対応に利用し、自動分類が有効な場合は設定済みの AI サービスで処理することがあります。この報告機能は会話全文、プロジェクトファイル、実行ログを自動添付しません。"
+          }
+        ]
+      }
+    ]
+  }
+}

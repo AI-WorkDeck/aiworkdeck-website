@@ -1,8 +1,10 @@
 import fs from 'fs';
 import path from 'path';
+import { withTransaction } from './db';
 import { SKILL_ID_RE } from './skill-id';
 import { isSkillCategory } from './skill-categories';
 import { siteConfig } from '@/lib/site-config';
+import { errorKind } from './error-kind';
 
 export { SKILL_ID_RE };
 
@@ -60,7 +62,7 @@ function readSkills(): SkillEntry[] {
   } catch (e) {
     // 数据文件损坏（如写入中途被打断）：降级返回空集合而不是让整站 500，
     // 但必须打出明确日志——这不是合法的空结果，是故障。
-    console.error('[skills-store] skills.json 解析失败，降级为空集合:', e);
+    console.error('[skills-store] skills.json 解析失败，降级为空集合:', errorKind(e));
     return [];
   }
 }
@@ -120,7 +122,7 @@ export function validateSkillInput(input: SkillInput, current = 0): string | und
 export function logFailedSubmission(record: { userId: string; error: string; input: SkillInput }) {
   try {
     ensureDataDir();
-    fs.appendFileSync(FAILED_SUBMISSIONS_FILE, JSON.stringify({ at: new Date().toISOString(), ...record }) + '\n');
+    withTransaction(() => fs.appendFileSync(FAILED_SUBMISSIONS_FILE, JSON.stringify({ at: new Date().toISOString(), ...record }) + '\n'));
   } catch {
     // 尽力而为
   }
@@ -183,6 +185,7 @@ export function getSkill(id: string): SkillEntry | undefined {
 }
 
 export function createSkill(input: SkillInput, authorId: string): { skill?: SkillEntry; error?: string } {
+  return withTransaction(() => {
   const error = validateSkillInput(input);
   if (error) return { error };
   const skills = readSkills();
@@ -199,9 +202,11 @@ export function createSkill(input: SkillInput, authorId: string): { skill?: Skil
   skills.push(skill);
   writeSkills(skills);
   return { skill };
+  });
 }
 
 export function updateSkill(id: string, input: SkillInput, authorId: string): { skill?: SkillEntry; error?: string } {
+  return withTransaction(() => {
   const skills = readSkills();
   const error = validateSkillInput({ ...input, id }, skills.find(s => s.id === id)?.priceCents);
   if (error) return { error };
@@ -218,34 +223,41 @@ export function updateSkill(id: string, input: SkillInput, authorId: string): { 
   };
   writeSkills(skills);
   return { skill: skills[index] };
+  });
 }
 
 /** 管理后台：删除 Skill（已装桌面端不受影响，仅从广场下架） */
 export function deleteSkill(id: string): boolean {
+  return withTransaction(() => {
   const skills = readSkills();
   const next = skills.filter(s => s.id !== id);
   if (next.length === skills.length) return false;
   writeSkills(next);
   return true;
+  });
 }
 
 /** 管理后台：设置/取消精选置顶 */
 export function setSkillFeatured(id: string, featured: boolean): boolean {
+  return withTransaction(() => {
   const skills = readSkills();
   const skill = skills.find(s => s.id === id);
   if (!skill) return false;
   skill.featured = featured || undefined;
   writeSkills(skills);
   return true;
+  });
 }
 
 export function incrementDownloads(id: string) {
+  return withTransaction(() => {
   const skills = readSkills();
   const skill = skills.find(s => s.id === id);
   if (!skill) return;
   skill.downloads += 1;
   writeSkills(skills);
   recordDailyDownload(id);
+  });
 }
 
 /**

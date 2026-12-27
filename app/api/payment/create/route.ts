@@ -16,6 +16,7 @@ import { checkProPurchaseGate, normalizeLegacyProSku } from '@/lib/pro-purchase-
 import { getPaymentAdapter, settleFromChannel } from '@/lib/payments';
 import { siteConfig } from '@/lib/site-config';
 import { getDb } from '@/lib/db';
+import { newPaymentRefusal } from '@/lib/terms-consent';
 import { toBaseLocale } from '@/i18n-config';
 import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
 import { SITE_SAAS_PRICING } from '@/lib/saas-pricing';
@@ -189,6 +190,9 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: t('幂等键与既有订单参数不一致', 'Idempotency key parameters do not match the existing order') }, { status: 409 });
       }
     }
+
+    const refusal = kind !== 'support' && user ? newPaymentRefusal(user) : null;
+    if (refusal) return NextResponse.json({ error: t(refusal.zh, refusal.en), code: refusal.code }, { status: 409 });
 
     const outTradeNo = existing?.outTradeNo ?? generateOrderNo(kind.toUpperCase());
 

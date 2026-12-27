@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSkill, incrementDownloads, toSkillYaml } from '@/lib/skills-store';
 import { skillAuthor } from '@/lib/skill-author';
+import { authorHandle } from '@/lib/users';
 import { resolveKeyUser } from '@/lib/account-auth';
 import { hasEntitlement } from '@/lib/purchases';
 
@@ -34,7 +35,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     id: skill.id,
     version: skill.version,
     files: {
-      'skill.yml': toSkillYaml(skill, author?.username || 'unknown'),
+      'skill.yml': toSkillYaml(skill, author ? authorHandle(author) : 'unknown'),
       'prompt.md': skill.prompt,
     },
   });

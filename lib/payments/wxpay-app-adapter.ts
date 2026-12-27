@@ -42,6 +42,8 @@ export const wxpayAppAdapter: PaymentChannelAdapter = {
     return s && { ...s, channel: 'wxpay-app' };
   },
 
+  cancelCharge: (outTradeNo: string) => wxpayAdapter.cancelCharge!(outTradeNo),
+
   async queryCharge(outTradeNo: string): Promise<ChannelSettlement | null> {
     const s = await wxpayAdapter.queryCharge(outTradeNo);
     return s && { ...s, channel: 'wxpay-app' };
