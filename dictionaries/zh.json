@@ -975,7 +975,7 @@
   },
   "authPage": {
     "loginTitle": "登录",
-    "registerTitle": "注册",
+    "registerTitle": "注册账户",
     "loginTab": "登录",
     "registerTab": "注册",
     "account": "用户名或邮箱",
@@ -993,6 +993,7 @@
     "submitNew": "提交新 Skill",
     "viewPublic": "查看公开主页",
     "errors": {
+      "terms_required": "条款已更新，请刷新页面后再试。",
       "invalid_credentials": "用户名或密码不正确",
       "invalid_username": "用户名格式不合法",
       "invalid_email": "请输入正确的邮箱地址",
@@ -1041,6 +1042,9 @@
     "agreeMid": "与",
     "privacyLink": "《隐私政策》",
     "agreeSuffix": "，其中包含责任限制与仲裁条款。",
+    "agreeBoxPrefix": "我已阅读并同意",
+    "agreeBoxSuffix": "，其中包含责任限制与仲裁条款。",
+    "agreeBoxNeeded": "请先勾选这一项，再继续注册。",
     "siteNoticeBody": "这是 {site}的账户。{other}是另一套独立的账户体系：账户、Credits 余额、已购权益与账户 Key 都不互通，需要在那边另行注册。",
     "siteNoticeLink": "前往 {other}",
     "phoneTab": "手机号登录",
@@ -1145,6 +1149,7 @@
     "ledgerEmpty": "暂无流水记录",
     "aiCarryLine": "不足 {unit} 的费用会先累计，凑满 {unit} 再从余额扣除。尚未扣除：{amount}。",
     "searchPriceCorrection": "网页搜索价格更正",
+    "backgroundModelRefund": "后台处理用了较贵的模型，差额退回",
     "colTime": "时间",
     "colKind": "类型",
     "colAmount": "金额",
@@ -1177,7 +1182,9 @@
     "qrHint": "支付完成后将自动确认到账",
     "rechargeSuccess": "充值成功，余额已更新",
     "payConfirmed": "支付成功，订单已完成",
-    "rechargeTimeout": "支付超时，请重新发起充值",
+    "rechargeTimeout": "还没有确认到付款。已经付过的，请不要再付，确认后会自动到账。还没付的，仍可以扫上面的码。",
+    "codeExpired": "二维码已经过期。已经付过的，请不要再付，确认后会自动到账。还没付的，请重新生成二维码。",
+    "newCode": "重新生成二维码",
     "rechargeFailed": "支付遇到问题",
     "rechargePendingTitle": "支付结果尚未确认",
     "rechargePendingHint": "如果你已完成支付，稍后刷新本页即可看到结果；长时间未到账请联系我们并提供订单号。",
@@ -1513,7 +1520,34 @@
       "fetchedAt": "更新于 {time}"
     },
     "rechargeProTip": "小贴士：当前个人 Pro 首月仅 {intro}（原价 {monthly}/月），即享每 30 天 {monthlyCredits} Credits、3GB 云空间及不限量剪贴板，比单充更划算。",
-    "rechargeProTipCta": "改为 ¥9.9 开通个人 Pro →"
+    "rechargeProTipCta": "改为 ¥9.9 开通个人 Pro →",
+    "termsConsent": {
+      "title": "转到美国公司，由你决定",
+      "operator": "国际站的新服务由美国公司 {company}（{address}；{email}）提供。",
+      "agreeLead": "点「同意换约」，",
+      "agreeBody": "即表示你接受新的{terms}，并已阅读新的{privacy}和{mobilePrivacy}。你与原签约方{original}的服务关系随即结束，账户、余额、已购权益和继续服务所需的数据转由美国公司负责。北京公富持有服务器账号。美国公司和北京公富的人员从中国内地访问，也可能从美国访问。原签约方此前的责任和你已有的权利不受影响。",
+      "declineLead": "不点，",
+      "declineBody": "一切照旧，仍由原签约方按{previousTexts}负责。只有在网页上新付款时，才需要先同意。用已有余额购买服务，照旧。退款、导出和注销不受影响。",
+      "crossBorder": "上述数据会由北京公富提供给美国公司，详见{transferNotice}。",
+      "termsLink": "服务条款",
+      "privacyLink": "隐私政策",
+      "mobilePrivacyLink": "手机隐私政策",
+      "previousLink": "此前适用文本",
+      "transferNoticeLink": "出境告知",
+      "agree": "同意换约",
+      "later": "暂不同意，继续使用",
+      "error": "没有保存成功，请重试。",
+      "ownTerms": "你注册时的条款",
+      "required": "在网页上付款前，请先点「同意换约」。其他功能不受影响。",
+      "staysPut": "你的账户由北京公富信息技术有限公司提供服务，照旧使用；网页上暂不能新付款。你可以继续使用账户里已有的余额。",
+      "crossBorderBox": "我同意北京公富信息技术有限公司将出境告知所列的个人信息（包括其中可能含有的敏感个人信息）提供给境外的 Zhen Shan Mei Grace Legacy US Limited。",
+      "crossBorderSee": "详见{transferNotice}。",
+      "crossBorderNeeded": "不勾选则不能换约，原账户和服务照旧。",
+      "withdraw": "撤回同意",
+      "keep": "取消",
+      "afterWithdrawal": "**撤回以后：** 继续服务必须处理上述信息，因此撤回后美国公司无法继续为你的账户提供服务，原服务关系也不会自动恢复。你可以先导出数据；有可退余额的，先退款再注销账户。",
+      "withdrawnOn": "已于 {date} 撤回同意。"
+    }
   },
   "accountRequest": {
     "title": "提交请求",
@@ -1553,7 +1587,10 @@
     "success": "购买成功",
     "successHint": "权益已发放到你的账户，桌面端连接账户后即可使用。",
     "close": "关闭",
-    "timeout": "支付超时，请重新发起",
+    "timeout": "还没有确认到付款。已经付过的，请不要再付，确认后会自动到账。还没付的，仍可以扫上面的码。",
+    "expired": "二维码已经过期。已经付过的，请不要再付，确认后会自动到账。还没付的，请重新生成二维码。",
+    "expiredTitle": "支付结果尚未确认",
+    "newCode": "重新生成二维码",
     "failed": "支付遇到问题",
     "retry": "重试",
     "creating": "正在创建订单…",
@@ -1719,8 +1756,8 @@
         "title": "已知问题：这几种情况可能丢失内容",
         "items": [
           {
-            "what": "PPT 文本框、Excel 单元格里刚改的字，保存时可能没有写进文件，界面仍显示「已保存」，Windows 上更容易遇到。",
-            "workaround": "现在怎么避开：保存后关闭文件，再重新打开核对；重要的演示文稿和表格，请先用 PowerPoint、Excel 或 WPS 修改。旧版也有这个问题，将在 0.98.1 修复。"
+            "what": "PPT 文本框、Excel 单元格里刚改的字，保存时可能没有写进文件，界面仍显示「已保存」，Windows 上更容易遇到。在 PPT 里用拼音等输入法打字，字刚打上去就关闭标签，最后打的几个字可能丢失，也没有提示。在 Excel 单元格里打完字、还没按回车就关闭标签，这些字会丢失，同样没有提示。",
+            "workaround": "现在怎么避开：不要只看「已保存」。关闭文件后重新打开，核对最后打的几个字，缺了就补上；重要的演示文稿和表格，请先用 PowerPoint、Excel 或 WPS 修改。旧版也有这个问题。PPT 的问题将在 0.98.1 修复；Excel 单元格里还没按回车的内容，会在之后的版本修复。"
           },
           {
             "what": "在 Mac 和 Windows 上，只改文件名的大小写，或导入、上传、复制、移动、解压一个只差大小写的同名文件，会丢失原文件。",
@@ -1902,7 +1939,7 @@
       "wxFailed": "没能打开小程序，可在下方验证身份并创建密码。",
       "wxOr": "或者在下方验证身份并创建密码",
       "readyTitle": "账户已就绪",
-      "readyDesc": "AI WorkDeck 桌面端需要在电脑上安装。回到电脑打开下面的地址并登录，即可下载。",
+      "readyDesc": "AI WorkDeck 桌面端要装在电脑上。在电脑上打开下面的地址就能下载，装好后用这个账户登录。",
       "desktopStep": "在电脑浏览器打开",
       "copyLink": "复制下载页链接",
       "copied": "已复制",
@@ -1982,8 +2019,9 @@
       },
       "login": {
         "title": "打开桌面端，登录",
-        "descPhone": "安装完成后打开 AI WorkDeck，首屏就是登录页。用手机号和密码登录；第一次使用，点“还没有密码？设置密码”，验证手机号后设置密码即可。",
-        "descEmail": "安装完成后打开 AI WorkDeck，首屏就是登录页。用邮箱和密码登录；第一次使用，点“还没有密码？设置密码”，验证邮箱后设置密码即可。",
+        "descPhone": "安装完成后打开 AI WorkDeck，第一次用到 AI 时会请你登录。用手机号和密码登录；第一次使用，点“首次使用 / 创建密码”，验证手机号后设置密码即可。",
+        "descEmail": "安装完成后打开 AI WorkDeck，第一次用到 AI 时会请你登录。用邮箱和密码登录；第一次使用，点“首次使用 / 创建密码”，验证邮箱后设置密码即可。",
+        "firstTime": "首次使用 / 创建密码",
         "mockSubtitle": "面向法律工作者的 AI 工作台",
         "phonePlaceholder": "手机号",
         "emailPlaceholder": "邮箱地址",
@@ -2314,6 +2352,7 @@
       "footnote": "订阅额度不结转、不提现；超额默认暂停，可自行开启使用充值余额。不限量指本地功能，云空间按配额。",
       "checkout": {
         "choosePlan": "选择 Pro 方案",
+        "pay": "付款",
         "monthly": "月付",
         "perMonth": "/ 月",
         "continue": "微信支付",
@@ -2321,7 +2360,10 @@
         "scan": "微信扫码支付 · 个人 Pro",
         "qrHint": "支付成功后权益立即到账；一次性购买，不会自动扣款。",
         "amountLabel": "应付",
-        "timeout": "支付确认超时，如已扣款请稍后在账户页查看",
+        "timeout": "还没有确认到付款。已经付过的，请不要再付，确认后会自动到账。还没付的，仍可以扫上面的码。",
+        "expired": "二维码已经过期。已经付过的，请不要再付，确认后会自动到账。还没付的，请重新生成二维码。",
+        "expiredTitle": "支付结果尚未确认",
+        "newCode": "重新生成二维码",
         "failed": "下单失败",
         "retry": "重试",
         "close": "暂不支付",
@@ -2769,7 +2811,7 @@
       "redaction": {
         "label": "文件脱敏",
         "title": "分享材料前，多一道核查。",
-        "body": "脱敏工具在左侧面板展开。选择文件、核查预览，再生成副本；可以补充敏感词，选择编号替换或星号遮蔽。",
+        "body": "脱敏工具在左侧面板展开。选择文件，通读预览，再生成副本。自动识别可能有遗漏，漏掉的可以补充为敏感词；替换方式可选编号替换或星号遮蔽。",
         "points": [
           "使用本地规则，不调用大模型",
           "支持 DOCX、文本型 PDF 与 UTF-8 文本",
@@ -2893,6 +2935,7 @@
     "retention": "摘要、问题、回答和来源关联保存在你的云端账户。关闭个人助理会删除摘要和助理对话，不删除原文件；新建对话不会删除旧记录。你也可通过本页的账户与数据删除渠道提出删除请求。",
     "report": "内容举报由你主动填写，用于支持处理，并保存必要账户、平台、对话标识及处理记录。启用自动分类时，必要说明可能交由已配置的 AI 服务处理。此举报入口不自动附带完整聊天、项目文件或运行日志。",
     "relayInbox": "**手机查看与处理交办回报（实时转发，不落库）。** 你在手机端查看待处理交办或点击接受、忽略时，请求经既有的插件云后端（addin.aiworkdeck.com / addin.workdeck.ai）向你当前在线的桌面端实时转发；桌面端返回回报摘要（标题、做了什么、需要你决定什么、助理说明、草稿文件名、费用与时间）并本地执行你的决定，云端仅在内存中中转，不写入数据库、不存磁盘、不记正文日志；桌面端离线时仅提示未在线。",
+    "relayInboxIntl": "**手机查看与处理交办回报（实时转发，不落库）。** 你在手机端查看待处理交办或点击接受、忽略时，请求经既有的插件云后端（addin.aiworkdeck.com / addin.workdeck.ai）向你当前在线的桌面端实时转发；桌面端返回回报摘要（标题、做了什么、需要你决定什么、助理说明、草稿文件名、费用与时间）并本地执行你的决定，云端仅在内存中中转，不写入数据库、不存磁盘、不记正文日志；桌面端离线时仅提示未在线。",
     "relayAssistants": "**手机与助理对话、查看交办（实时转发，不落库）。** 你在手机端查看助理列表与交办状态，或与某个助理对话时，你发的话、助理的回答，以及助理与交办的名称、内容、所属案件名称、进展、花费和正在处理的文件名，经我们的云端在你的手机与你当前在线的电脑之间实时转发；对话由电脑处理并保存在电脑本机，云端只在内存中中转，不写入数据库、不存磁盘、不记录内容；电脑不在线时手机上只提示未在线。",
     "assistantContext": "助理的设定与记忆只保存在你的电脑上；与该助理对话或它执行交办时，会作为上下文发给你选用的 AI 模型。"
   },
@@ -2951,6 +2994,9 @@
       "team": "团队协作",
       "ext": "扩展"
     },
+    "episodeNotes": {
+      "ep-lit-09": "自动识别可能有遗漏，请通读一遍再交给 AI。"
+    },
     "episodes": {
       "ep-nonlit-01": "尽调附件核对：把清单与原件对上",
       "ep-nonlit-02": "重大合同：核对关键条款与依据",
@@ -3004,18 +3050,27 @@
       "registryLinkLabel": "国家企业信用信息公示系统",
       "registrationAuthority": "登记机关",
       "legalRepresentative": "法定代表人",
-      "registryText": "可按中文公司名称或统一社会信用代码查询核对公司登记信息。"
+      "registryText": "可按中文公司名称或统一社会信用代码查询核对公司登记信息。",
+      "intl": {
+        "intro": "AI WorkDeck 是开源 AI 工作台，国际站由 {company} 运营。",
+        "companyName": "公司名称",
+        "registeredOffice": "注册办事处",
+        "registryLinkLabel": "特拉华州公司登记查询",
+        "registryText": "可按公司名称或公司档案号查询核对登记信息。"
+      }
     },
     "operator": "服务运营者",
     "controller": "个人信息处理者",
     "identity": "{role}：{company}，在中国北京市注册成立，统一社会信用代码 {number}，住所：{address}。联系邮箱：{email}。",
-    "separateServices": "{site} 与 {otherSite} 由同一公司运营，但基础设施、数据库、账户、密码、余额、已购权益和账户 Key 仍各自独立，不能相互转移。使用另一站点须另行注册，并查阅该站点的条款和隐私政策。",
-    "crossBorder": "运营者及个人信息处理者位于中国内地；国际服务托管在新加坡，并使用其他国家的服务商。你若身处欧洲经济区、英国或其他有跨境传输规则的国家，个人信息会在以下情形被传输至该国以外：",
+    "identityIntl": "{role}：{company}，在美国特拉华州注册成立，特拉华州公司档案号 {number}，注册办事处：{address}。联系邮箱：{email}。",
+    "separateServices": "{site} 由{mainlandCompany}运营。{otherSite} 是国际站，由 {intlCompany} 按其自己的条款运营。两项服务的数据库、账户、密码、余额、已购权益和账户 Key 各自独立，不能相互转移。使用另一站点须另行注册，并查阅该站点的条款和隐私政策。",
+    "separateServicesIntl": "{site} 是国际站。自 2026 年 12 月 26 日 21:00（北京时间）起，国际站的新服务由美国公司运营；未换约旧账户的原合同和数据责任按第一条所述分别办理。国内站仍是独立服务。{otherSite} 是面向中国内地的另一项服务，由{mainlandCompany}（下称「北京公富」）按其自己的条款运营。两项服务的数据库、账户、密码、余额、已购权益和账户 Key 各自独立，不能相互转移。使用另一站点须另行注册，并查阅该站点的条款和隐私政策。",
+    "crossBorder": "本政策中作为新服务控制者的“我们”是美国公司；未换约旧账户的处理者身份见第一条。主要服务和数据库存放在新加坡，北京公富持有服务器和备份账户。美国公司和北京公富的人员从中国内地访问，也可能从美国访问。其他路径见第六条。连不上 GitHub 时，桌面端从位于北京的服务器 www.aiworkdeck.com 下载更新文件，该服务器会收到你的 IP 地址、请求时间和请求网址。",
     "controllerHosting": "中国内地（个人信息处理者）；新加坡（托管）",
     "revision": "主体资料修订日期：{date}",
     "financialRetention": "自相关财政年度结束起不少于7年；适用法律要求更长的，从其规定。注销账户不能缩短这一期限；这些记录以受限形式仅供记账之用。",
     "mobileHostingCn": "中国区服务器和对象存储位于中国大陆。",
-    "mobileHostingIntl": "国际区服务器和对象存储位于新加坡。"
+    "mobileHostingIntl": "国际区服务器和对象存储位于新加坡；服务器和备份存储账号由北京公富持有，手机上传存储账号由 Zhen Shan Mei Grace Legacy Limited（香港公司）持有，见网站隐私政策第六条。"
   },
   "contributorsPage": {
     "metaTitle": "贡献者｜AI WorkDeck",
@@ -3041,5 +3096,17 @@
     "dataCreditsTitle": "数据来源致谢",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "AI 模型可用地区的判定使用 IP to Country Lite 数据库，按 CC BY 4.0 许可使用。"
+  },
+  "accountReady": {
+    "title": "账户已建好",
+    "signedInAs": "账户：{account}",
+    "downloadMac": "下载 Mac 版",
+    "downloadWin": "下载 Windows 版",
+    "downloadOther": "下载桌面版",
+    "downloading": "正在下载",
+    "downloadingNext": "装好后打开应用，用这个账户登录。",
+    "web": "现在就在浏览器里用",
+    "webNote": "不用安装。首次打开约需下载 100 MB。",
+    "account": "去账户页"
   }
 }

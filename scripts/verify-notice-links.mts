@@ -12,13 +12,15 @@ const req = createRequire(import.meta.url);
 const serverOnly = req.resolve('server-only');
 req.cache[serverOnly] = { id: serverOnly, filename: serverOnly, loaded: true, exports: {} } as unknown as NodeJS.Module;
 
-process.env.AWD_MAIL_RESEND_KEY = 're_test_fixture';
-process.env.AWD_MAIL_FROM = 'AI WorkDeck <no-reply@example.test>';
-const mails: string[] = [];
-globalThis.fetch = (async (_: unknown, init: RequestInit) => {
-  mails.push(JSON.parse(String(init.body)).text);
-  return new Response('{"id":"x"}', { status: 200 });
+// The inbox of the website form; everything else goes to the fake mail service.
+let inbox = '', answer: () => Response = () => Response.json({ code: 0, data: { id: 4711 } });
+globalThis.fetch = (async (to: unknown, init: RequestInit) => {
+  assert.match(String(to), /\/api\/feedback\/ingest$/);
+  inbox = String((init.body as FormData).get('payload'));
+  return answer();
 }) as typeof fetch;
+const { fakeMail } = await import('./fake-mail.mjs');
+const { mails, leaks } = await fakeMail();
 
 const { siteConfig } = await import('@/lib/site-config');
 const { createUser } = await import('@/lib/users');
@@ -46,13 +48,14 @@ assert.ok(awards.length && listAwards(author.id).length === awards.length);
 
 for (let i = 0; i < 50 && mails.length < 2 + awards.length; i += 1) await new Promise(done => setTimeout(done, 100));
 assert.equal(mails.length, 2 + awards.length, 'one mail for each comment and badge');
-const links = mails.flatMap(text => text.match(/https:\/\/\S+/g) ?? []);
+const links = mails.flatMap(m => m.text.match(/https:\/\/\S+/g) ?? []);
 const { origin, defaultLocale } = siteConfig;
 const expected = new Set([
   `${origin}/${defaultLocale}/community/post/${post.id}`, `${origin}/${defaultLocale}/u/${author.username}`,
   ...awards.flatMap(a => [`${origin}/zh/cert/${a.id}`, `${origin}/en/cert/${a.id}`]),
 ]);
 assert.deepEqual(new Set(links), expected);
+assert.deepEqual(leaks, []);
 console.log(`PASS ${siteConfig.id}: ${links.length} links in ${mails.length} mails lead to ${origin}`);
 
 // ---- The website form: the inbox gets everything, the mail and the log get nothing the person wrote ----
@@ -61,23 +64,16 @@ const { POST } = await import('@/app/api/feature-request/route');
 const { NextRequest } = await import('next/server');
 const written = { text: 'request-title-marker\nrequest-body-marker, please add this', contact: 'contact-marker@example.test' };
 const markers = ['request-title-marker', 'request-body-marker', 'contact-marker'];
-type Mail = { to: string[]; subject: string; text: string };
-let sent: Mail[] = [], inbox = '', answer: () => Response = () => Response.json({ code: 0, data: { id: 4711 } });
-globalThis.fetch = (async (to: unknown, init: RequestInit) => {
-  if (String(to).includes('resend')) { sent.push(JSON.parse(String(init.body))); return new Response('{"id":"x"}', { status: 200 }); }
-  assert.match(String(to), /\/api\/feedback\/ingest$/);
-  inbox = String((init.body as FormData).get('payload'));
-  return answer();
-}) as typeof fetch;
+let sent: typeof mails = [];
 const logged: string[] = [];
 const real = { warn: console.warn, error: console.error };
 const submit = async () => {
-  sent = []; inbox = ''; logged.length = 0;
+  const before = mails.length; inbox = ''; logged.length = 0;
   console.warn = console.error = (...a: unknown[]) => { logged.push(a.map(String).join(' ')); };
   try {
     const res = await POST(new NextRequest(`${origin}/api/feature-request`, { method: 'POST', body: JSON.stringify({ ...written, lang: 'zh' }) }));
     return { status: res.status, body: await res.json() };
-  } finally { Object.assign(console, real); }
+  } finally { Object.assign(console, real); sent = mails.slice(before); }
 };
 const clean = (what: string) => { for (const m of markers) assert.ok(!what.includes(m), `${m} in: ${what}`); };
 
@@ -86,7 +82,7 @@ for (const m of markers) assert.ok(inbox.includes(m), 'the inbox still gets the 
 assert.equal(sent.length, 1);
 clean(JSON.stringify(sent)); clean(logged.join('\n'));
 assert.deepEqual(sent[0].to, ['maintainer@example.test']);
-for (const w of [/#4711/, new RegExp(`站点：${siteConfig.id}\\b`), /类型：需求/, /时间：\d{4}-\d\d-\d\d \d\d:\d\d（北京时间）/, /https:\/\/www\.aiworkdeck\.com\/zh\/admin\?tab=feedback&fb=4711\s/]) assert.match(`${sent[0].subject}\n${sent[0].text}`, w);
+for (const w of [/#4711/, new RegExp(`站点：${siteConfig.id}\\b`), /类型：需求/, /时间：\d{4}-\d\d-\d\d \d\d:\d\d（北京时间）/, /https:\/\/www\.aiworkdeck\.com\/zh\/admin\?tab=feedback&fb=4711(\s|$)/]) assert.match(`${sent[0].subject}\n${sent[0].text}`, w);
 
 answer = () => new Response('', { status: 503 });
 assert.deepEqual(await submit(), { status: 200, body: { ok: true } });
@@ -100,4 +96,5 @@ answer = () => Response.json({ code: 1, message: `not accepted: ${written.text}`
 assert.equal((await submit()).status, 400);
 assert.equal(sent.length, 0);
 clean(logged.join('\n'));
+assert.deepEqual(leaks, []);
 console.log(`PASS ${siteConfig.id}: the mail about a website request has its number, site, type, time and link only`);

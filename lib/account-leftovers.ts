@@ -16,7 +16,8 @@ import { withTransaction } from './db';
  * - clear：保留的行里不需要留的内容或支付人标识，置空
  *
  * 不在清单里、按规则保留的：web_ai_consent（AI 出境同意的证明，注销满 3 年由 lib/web-ai/consent.ts 删除）；
- * 没办结的 account_request（办结时清）。
+ * 没办结的 account_request（办结时清）；
+ * terms_agreement、cross_border_consent（国际站换约和出境同意的证明，注销满保留期由 lib/terms-consent.ts 删除）。
  * 新增带账户编号的表时在这里加一行；漏了，scripts/verify-account-leftovers.mts 会报出表名。
  */
 export type LeftoverAction = 'delete' | 'unlink' | 'clear';
@@ -102,6 +103,11 @@ const RULES: Rule[] = [
   clear('gateway_request', 'responseJson = NULL', 'responseJson IS NOT NULL'),
   clear('orders', 'payerOpenid = NULL', 'payerOpenid IS NOT NULL'),
   clear('orders', 'providerRef = NULL', "channel = 'wxvp' AND status <> 'pending' AND providerRef IS NOT NULL"),
+  // 「内部 / 测试」标记：只有我们自己的账号留着，跟着换成占位编号，这样它以前的钱不会回到统计里
+  remove('internal_mark', "kind = 'account' AND id = @id AND internal = 0"),
+  { table: 'internal_mark', action: 'unlink', where: "kind = 'account' AND id = @id", set: 'id = @tombstone' },
+  // 后台给账号分的组（迁移 78）
+  remove('account_group'),
   // 用户请求：已办结的只留编号、类型、日期和状态。没办结的留到办结，那时由 lib/account-requests.ts 同样清掉（联系邮箱在注销时由它的 keepReplyAddress 抄进去）；
   // 其中按邮箱提交的先记下账户已注销，因为邮箱以后对不上账户了
   { table: 'account_request', action: 'unlink', where: "status = 'done' AND (userId = @id OR email = @address)", set: CLEARED_REQUEST },

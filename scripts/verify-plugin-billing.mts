@@ -36,6 +36,8 @@ const users = await Promise.all(['author', 'buyer', 'other'].map(async name => {
   const result = await createUser({ username: `billing-${name}`, email: `${name}@example.invalid`, password: crypto.randomBytes(24).toString('hex'), displayName: name });
   assert.ok(result.user); return result.user;
 }));
+const { agreed } = await import('./agreed-account.mjs');
+users.forEach(user => agreed(user.id));
 const keys = users.map(user => { const result = generateApiKey(user.id); assert.ok(result.key); return result.key.plaintextKey; });
 const adapter = getPaymentAdapter();
 let creates = 0;

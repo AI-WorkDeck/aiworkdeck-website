@@ -9,7 +9,9 @@ for (const origin of ['https://www.workdeck.ai', 'https://www.aiworkdeck.com', '
   for (const ok of ['/en/start', '/web/?lang=en', '/zh/skills/submit?a=1&b=/x#top', '/en/pricing?checkout=pro', '/zh/plugins/%E4%B8%AD', '/a?u=https://other.example/'])
     assert.equal(go(ok), ok, `kept: ${ok}`);
   assert.equal(go('/en/x/../start'), '/en/start');
-  const other = ['//other.example', '///other.example', '\\\\other.example', 'https://other.example', 'https:other.example', 'javascript:alert(1)', 'other.example', '', undefined, null, ['/en/a', '/en/b'], 7];
+  const other = ['//other.example', '///other.example', '\\\\other.example', 'https://other.example', 'https:other.example', 'javascript:alert(1)', 'other.example', '', undefined, null, ['/en/a', '/en/b'], 7,
+    // Dot segments that leave a path starting with // once the browser has cleaned it
+    '/..//other.example', '/%2e%2e//other.example', '/.//other.example'];
   for (const bad of other) assert.equal(go(bad), HOME, `refused: ${JSON.stringify(bad)}`);
   // Whatever comes in, the browser stays here
   const parts = ['/', '//', '.', '..', '%2e', '%2f', 'x', '?', '#', '@', ':', 'other.example', '\\', ';'];

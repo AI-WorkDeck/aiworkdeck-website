@@ -1,3 +1,4 @@
+import { installMarks } from './account-marks';
 import { getDb, withTransaction } from './db';
 import { SITE_ID } from './site-config';
 import { PRICING_CLICK_EVENTS } from './pricing-analytics';
@@ -178,9 +179,12 @@ export interface TelemetrySummary {
     mau: number;
     wau: number;
     aiTurns: number;
-    docsEdited: number;
-    tokens: number;
+    /** null = 区间内没有任何一台电脑报过这个数，不是 0 */
+    docsEdited: number | null;
+    tokens: number | null;
   };
+  /** 标为内部 / 测试、没有计入的电脑数 */
+  hiddenInstalls: number;
   versionDist: Array<{ version: string; count: number }>;
   topTools: Array<{ name: string; count: number }>;
   topSkills: Array<{ name: string; count: number }>;
@@ -254,15 +258,17 @@ function mondayOf(dateStr: string): string {
  * 这是「届期滚动删除」的必然结果，不能靠改这里补救（数据已经不在了）。
  * 唯一的处置是在看板上标注口径「仅含最近 24 个月」，别让人把它当事故查。
  */
-export function summarizeTelemetry(from: string, to: string): TelemetrySummary {
+export function summarizeTelemetry(from: string, to: string, includeMarked = false): TelemetrySummary {
   const db = getDb();
+  const marks = installMarks();
+  const counted = (r: { installId: string }) => includeMarked || !marks.get(r.installId)?.internal;
 
-  const inRange = db
+  const inRange = (db
     .prepare(
       `SELECT installId, date, appVersion, payload FROM telemetry_rollup
         WHERE date >= ? AND date <= ? ORDER BY date ASC`
     )
-    .all(from, to) as RollupRow[];
+    .all(from, to) as RollupRow[]).filter(counted);
 
   // dailyActive
   const dailyMap = new Map<string, Set<string>>();
@@ -277,8 +283,8 @@ export function summarizeTelemetry(from: string, to: string): TelemetrySummary {
 
   // payload 聚合
   let aiTurns = 0;
-  let docsEdited = 0;
-  let tokens = 0;
+  let docsEdited: number | null = null;
+  let tokens: number | null = null;
   const toolMap = new Map<string, number>();
   const skillMap = new Map<string, number>();
   const matterMap = new Map<string, number>();
@@ -295,10 +301,13 @@ export function summarizeTelemetry(from: string, to: string): TelemetrySummary {
     const turn = counters['ai.turn'];
     if (typeof turn === 'number' && Number.isFinite(turn)) aiTurns += turn;
     const edits = counters['editor.action'];
-    if (typeof edits === 'number' && Number.isFinite(edits)) docsEdited += edits;
+    if (typeof edits === 'number' && Number.isFinite(edits)) docsEdited = (docsEdited ?? 0) + edits;
     if (p.tokens) {
-      for (const v of Object.values(p.tokens)) {
-        if (typeof v === 'number' && Number.isFinite(v)) tokens += v;
+      // 桌面端按计费来源分组上报：{ platform: { promptTokens, completionTokens, cost } }
+      for (const v of Object.values(p.tokens) as { promptTokens?: unknown; completionTokens?: unknown }[]) {
+        for (const count of [v?.promptTokens, v?.completionTokens]) {
+          if (typeof count === 'number' && Number.isFinite(count)) tokens = (tokens ?? 0) + count;
+        }
       }
     }
     addCounts(toolMap, p.byTool);
@@ -316,22 +325,17 @@ export function summarizeTelemetry(from: string, to: string): TelemetrySummary {
 
   // 全表口径：累计安装、首见日期（newInstalls 与留存都要）
   // 「全表」= 保留期内剩下的行，清理跑完 installs 会变小、老 cohort 会消失，见函数头注释。
-  const firstSeenRows = db
+  const firstSeenRows = (db
     .prepare('SELECT installId, MIN(date) AS firstDate FROM telemetry_rollup GROUP BY installId')
-    .all() as Array<{ installId: string; firstDate: string }>;
+    .all() as Array<{ installId: string; firstDate: string }>).filter(counted);
   const installs = firstSeenRows.length;
   const newInstalls = firstSeenRows.filter(r => r.firstDate >= from && r.firstDate <= to).length;
 
-  const mau = (
-    db
-      .prepare('SELECT COUNT(DISTINCT installId) AS c FROM telemetry_rollup WHERE date > ? AND date <= ?')
-      .get(addDaysUtc(to, -30), to) as { c: number }
-  ).c;
-  const wau = (
-    db
-      .prepare('SELECT COUNT(DISTINCT installId) AS c FROM telemetry_rollup WHERE date > ? AND date <= ?')
-      .get(addDaysUtc(to, -7), to) as { c: number }
-  ).c;
+  const activeSince = (after: string) => (db
+    .prepare('SELECT DISTINCT installId FROM telemetry_rollup WHERE date > ? AND date <= ?')
+    .all(after, to) as Array<{ installId: string }>).filter(counted).length;
+  const mau = activeSince(addDaysUtc(to, -30));
+  const wau = activeSince(addDaysUtc(to, -7));
 
   // 留存：按首见周分 cohort，第 N 周留存 = cohort 中在 [周一+7N, 周一+7N+7) 有活跃的比例。
   // cohort 取首见周落在查询区间内的安装；活跃判定用全表数据（不受区间右端裁剪时误判为流失）。
@@ -379,9 +383,10 @@ export function summarizeTelemetry(from: string, to: string): TelemetrySummary {
       mau,
       wau,
       aiTurns: Math.round(aiTurns),
-      docsEdited: Math.round(docsEdited),
-      tokens: Math.round(tokens),
+      docsEdited: docsEdited === null ? null : Math.round(docsEdited),
+      tokens: tokens === null ? null : Math.round(tokens),
     },
+    hiddenInstalls: [...marks.values()].filter(x => x.internal).length,
     versionDist,
     topTools: topN(toolMap, 15),
     topSkills: topN(skillMap, 15),

@@ -1713,11 +1713,11 @@ console.log('\n[35] 静态护栏：后台显示的派生单价与服务端同一
     // 抄的那份一旦漂回 Math.round，后台显示的单价就比实际扣的少一分，
     // 而调价的人只会相信自己屏幕上那个数。
     const panel = fs.readFileSync(
-        path.join(repoRoot, 'app', '[lang]', 'admin', 'AdminPanel.tsx'),
+        path.join(repoRoot, 'app', '[lang]', 'admin', 'sections', 'PricingSection.tsx'),
         'utf-8'
     );
     const start = panel.indexOf('function derivedCredits(');
-    assert.ok(start > 0, 'AdminPanel 缺少 derivedCredits——后台不显示派生单价，调价就成了盲调');
+    assert.ok(start > 0, 'PricingSection 缺少 derivedCredits——后台不显示派生单价，调价就成了盲调');
     const body = panel.slice(start, panel.indexOf('}', start));
     assert.ok(body.includes('Math.ceil'), '后台的派生单价必须向上取整，与 deriveCreditsPerUnit 一致');
     assert.ok(!body.includes('Math.round'), '后台派生单价用了四舍五入，会比实际扣费少一分');
