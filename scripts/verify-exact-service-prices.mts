@@ -60,6 +60,10 @@ if (SITE_ID === 'intl') { const r = findPricing('search', 'web')!; assert.deepEq
   const key = generateApiKey('xfer').key!.plaintextKey, { NextRequest } = await import('next/server');
   const body = await (await GET(new NextRequest('https://x.invalid/api/gateway/pricing', { headers: { Authorization: `Bearer ${key}` } }))).json(), asr = body.pricing.find((r: { service: string }) => r.service === 'asr');
   assert.deepEqual([asr.creditsPerUnit, asr.exactCentsPerUnit], SITE_ID === 'cn' ? [1.2, 1.2] : [1, 0.178944]);
+  // The shape the app reads (dev-board#2827), in the site's own cents; no measured review on the international site
+  assert.deepEqual(body.offers, SITE_ID === 'cn'
+    ? { contractReviewCents: 443, pro: { monthlyLimitCents: 74500, weeklyLimitCents: 20000, cloudStorageBytes: 3221225472 } }
+    : { contractReviewCents: null, pro: { monthlyLimitCents: 10000, weeklyLimitCents: 2700, cloudStorageBytes: 3221225472 } });
 }
 
 { // a company record: 2.40 CNY in China, the same price in USD elsewhere
