@@ -128,7 +128,9 @@ const { grantCredits } = await import('@/lib/credits');
 const { generateApiKey } = await import('@/lib/api-keys');
 const { encryptKeyMaterial } = await import('@/lib/openrouter-keys');
 const mgmt = await import('@/lib/openrouter-mgmt');
-const { clearCatalogCache, intlDefaultModel } = await import('@/lib/platform-ai/catalog');
+const { clearCatalogCache: clearCatalog, intlDefaultModel } = await import('@/lib/platform-ai/catalog');
+const { clearZeroRetentionCache } = await import('@/lib/platform-ai/zero-retention');
+const clearCatalogCache = () => { clearCatalog(); clearZeroRetentionCache(); };
 const { NextRequest } = await import('next/server');
 const { GET: modelsGET } = await import('@/app/api/account/ai/v1/models/route');
 const { POST: aiKeyPOST } = await import('@/app/api/account/ai-key/route');
@@ -143,6 +145,7 @@ const awdk = generateApiKey(userId).key!.plaintextKey;
 const row = (id: string) => ({ id, name: id, context_length: 32000, pricing: { prompt: '0.000001', completion: '0.000002' }, architecture: { input_modalities: ['text'], output_modalities: ['text'] }, supported_parameters: ['tools'] });
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async (url) => {
+    if (String(url) === 'https://openrouter.ai/api/v1/endpoints/zdr') return Response.json({ data: catalogue.map(id => ({ model_id: id, provider_name: 'Azure', pricing: { prompt: '0.000001', completion: '0.000002' } })) });
     assert.equal(String(url), 'https://openrouter.ai/api/v1/models', 'unexpected network');
     return Response.json({ data: catalogue.map(row) });
 };
