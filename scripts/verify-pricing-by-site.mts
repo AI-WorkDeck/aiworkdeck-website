@@ -38,7 +38,10 @@ if (!site) {
             assert.ok(!text.includes('¥'), `intl/${lang}: no yuan prices`);
             assert.ok(text.includes(dict.pricingPage.pro.ctaSecondary), `intl/${lang}: Pro shown`);
             assert.ok(!/iPhone/.test(text.slice(0, text.indexOf(dict.pricingPage.team.title))), `intl/${lang}: Pro is not sold on iPhone here`);
-            assert.ok(!text.includes(dict.pricingPage.panes.contracts.split(/\{count\}|\*/).sort((a: string, b: string) => b.length - a.length)[0].trim()), `intl/${lang}: no number of contracts until it is measured`);
+            const contracts: string | Record<string, string> = dict.pricingPage.panes.contracts;
+            for (const form of typeof contracts === 'string' ? [contracts] : Object.values(contracts)) {
+                assert.ok(!text.includes(form.split(/\{count\}|\*/).sort((a, b) => b.length - a.length)[0].trim()), `intl/${lang}: no number of contracts until it is measured`);
+            }
             assert.ok(text.includes('$1.99') && text.includes('$19.99'), `intl/${lang}: USD Pro intro and standard prices`);
             assert.ok(/\$100/.test(text), `intl/${lang}: USD allowance shown`);
         } else {

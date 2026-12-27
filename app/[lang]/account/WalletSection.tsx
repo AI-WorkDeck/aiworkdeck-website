@@ -237,7 +237,7 @@ export function WalletSection({ lang, dict, prices, paymentClosed }: {
                             </details>
                         )}
                     </div>
-                    {paymentClosed ? <div className="max-w-xs">{paymentClosed}</div> : <Button
+                    {paymentClosed ? <div className="max-w-xs md:ml-auto md:text-right">{paymentClosed}</div> : <Button
                         onClick={() => setRechargeOpen(true)}
                         className="bg-king-forest hover:bg-king-forest/90 font-bold"
                     >
