@@ -257,7 +257,9 @@ console.log('\n[8] 新账户没有试用');
   const users = await import('@/lib/users');
   const { POST } = await import('@/app/api/auth/login/route');
   const { user } = await users.createUser({ username: 'trial-new', displayName: 'x', email: 'trial-new@test.local', password: 'made-up-password' });
-  await POST(new NextRequest('http://localhost/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ account: 'trial-new@test.local', username: 'trial-new', password: 'made-up-password' }) }));
+  users.bindPhone(user!.id, '13900000000'); // 大陆站没有手机号就登录不了
+  const login = await POST(new NextRequest('http://localhost/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ account: 'trial-new@test.local', username: 'trial-new', password: 'made-up-password' }) }));
+  assert.strictEqual(login.status, 200, '登录成功');
   assert.strictEqual(db.prepare('SELECT 1 FROM trial_balance WHERE accountId = ?').get(user!.id), undefined);
   assert.deepStrictEqual([trial.getTrialBalance(user!.id).status, trial.trialBlockReason(user!.id)], ['none', null]);
   ok('登录不再发放试用，也不因此被拦');

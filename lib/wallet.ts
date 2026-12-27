@@ -1,7 +1,8 @@
 import { openReview } from './closed-account-review';
 import { getDb, withTransaction } from './db';
 import { getOrder, markOrderPaid, markOrderRefunded, MarkPaidResult, type Order } from './orders';
-import { fulfillPurchase } from './purchases';
+import { fulfillPurchase, parseSkuId } from './purchases';
+import { isFreeFeature } from './products';
 import { fulfillProPayment } from './pro-products';
 import { termsOf } from './order-terms';
 import { fulfillPluginSubscription } from './plugin-subscriptions';
@@ -92,6 +93,8 @@ export function listLedger(
  * - recharge：发一笔 **topup** 批次的 Credits（用户真金白银付进来的，不过期、可退）。
  * - purchase：fulfillPurchase 写 purchases + entitlements + 创作者分成。
  *   履约失败整个事务回滚，订单保持 pending。
+ *   例外：付的是已改为免费的功能（isFreeFeature，改价前开的单）→ 不记购买、不分成，全额按充值入账、无赠送，
+ *   订单描述、流水 meta 与 admin_audit 都写明原因。
  * - support：只置 paid。
  */
 export function settleOrderPaid(
@@ -109,7 +112,9 @@ export function settleOrderPaid(
             return { ...result, order: getOrder(outTradeNo)! };
         }
         const terms = termsOf(order);
-        if (order.kind === 'recharge' && order.userId) {
+        const sku = order.kind === 'purchase' && order.skuId ? parseSkuId(order.skuId) : null;
+        const nowFree = sku?.itemType === 'feature' && isFreeFeature(sku.feature);
+        if ((order.kind === 'recharge' || nowFree) && order.userId) {
             // Apple 内购的到账要打上可区分的 sourceKind：它不计入可退现
             // （`getRefundableCents`），堵掉「用 Apple 付款、向平台要 100% 原路退现」
             // 的套利口（设计 §4.3）。批次仍是 topup —— 内购买来的 Credits
@@ -131,8 +136,18 @@ export function settleOrderPaid(
                     outTradeNo: order.outTradeNo,
                     transactionId: order.transactionId ?? null,
                     ...(iapSourceKind ? { channel: iapSourceKind } : {}),
+                    ...(nowFree ? { reason: 'feature_now_free', skuId: order.skuId } : {}),
                 },
             });
+            if (nowFree) {
+                db.prepare('UPDATE orders SET description = ? WHERE outTradeNo = ?').run(`${order.description}（该功能已免费，全额存入余额）`, outTradeNo);
+                db.prepare('INSERT INTO admin_audit (ts, action, detail) VALUES (?, ?, ?)').run(
+                    new Date().toISOString(),
+                    'paid_for_free_feature',
+                    JSON.stringify({ outTradeNo, userId: order.userId, skuId: order.skuId, amountCents: order.amount })
+                );
+                return { ...result, order: getOrder(outTradeNo)! };
+            }
             // **商店内购单不发会员充值赠送**（设计 §4.3）：应用商店渠道抽成 15%~30%，
             // 而 Credits 综合毛利仅 15%~25%；再叠会员赠送会把净利打成负数。
             if (iapSourceKind) return result;
