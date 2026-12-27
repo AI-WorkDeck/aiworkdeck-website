@@ -120,7 +120,7 @@ export const INTL_LAUNCH_DATE: string = '2026-12-26';
  */
 export const INTL_TERMS_VERSION: string = FREE_CREDIT_RULE_DATE;
 
-/** 同意过这些旧版本的账户不用再同意：后来改的内容只涉及新账户，或只是把已有做法写清楚（2026-12-26 之后：新用户免费额度的用途；AI 在案件里记住的内容存在哪里）。 */
+/** 同意过这些旧版本的账户不用再同意：后来改的内容只涉及新账户（2026-12-26 之后：新用户免费额度的用途）。 */
 export const INTL_TERMS_STILL_ACCEPTED: readonly string[] = ['2026-12-26'];
 
 /**
@@ -159,10 +159,10 @@ export const LEGAL_EFFECTIVE_DATE: Record<SiteId, string> = {
   intl: FREE_CREDIT_RULE_DATE,
 };
 
-/** 隐私政策的生效日期。这一版加了一句：AI 在案件里记住的内容存在哪里。上一版：国内站 2026-12-22，国际站 2026-12-26。 */
+/** 隐私政策随正文修订更新生效日期（item 361：云端备份历史删除、应用更新检查）；服务条款仍用 LEGAL_EFFECTIVE_DATE。 */
 export const PRIVACY_EFFECTIVE_DATE: Record<SiteId, string> = {
-  cn: FREE_CREDIT_RULE_DATE,
-  intl: FREE_CREDIT_RULE_DATE,
+  cn: '2026-12-22',
+  intl: INTL_LAUNCH_DATE,
 };
 
 /** 公司登记资料由用户于 2026-11-16 提供；英文名称采用用户指定写法。

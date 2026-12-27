@@ -76,7 +76,7 @@ ok('Host matching preserves domain/contact routing ');
 
 assert.deepEqual(LEGAL_EFFECTIVE_DATE, { cn: FREE_CREDIT_RULE_DATE, intl: FREE_CREDIT_RULE_DATE });
 // The privacy policy carries its own date since the 2026-12 content revision (item 361); the terms carry the date of the free-credit rule (dev-board#2796).
-assert.deepEqual(PRIVACY_EFFECTIVE_DATE, { cn: FREE_CREDIT_RULE_DATE, intl: FREE_CREDIT_RULE_DATE });
+assert.deepEqual(PRIVACY_EFFECTIVE_DATE, { cn: '2026-12-22', intl: INTL_LAUNCH_DATE });
 assert.equal(siteConfigOf('cn').icpFiling, '京ICP备15041282号-3');
 assert.equal(siteConfigOf('intl').icpFiling, '');
 assert.equal(siteConfigOf('cn').paymentChannel, 'wxpay');
@@ -140,7 +140,7 @@ for (const lang of i18n.locales) {
             }
             assert.ok(text.includes('Beijing Gongfu') || text.includes('北京公富'), `${label}: defined short name`);
             assert.ok(!text.includes(uscc), `${label}: no Unified Social Credit Code`);
-            assert.ok(doc.effectiveLabel.includes(FREE_CREDIT_RULE_DATE) && doc.effectiveLabel.includes(INTL_LAUNCH_DATE), `${label}: date of the text and of the company information`);
+            assert.ok(kind === 'privacy' ? doc.effectiveLabel.split(INTL_LAUNCH_DATE).length === 3 : doc.effectiveLabel.includes(FREE_CREDIT_RULE_DATE) && doc.effectiveLabel.includes(INTL_LAUNCH_DATE), `${label}: date of the text and of the company information`);
             // Clause 1 of the privacy policy: earlier accounts change over only when they select the button the card shows.
             if (kind === 'privacy' && !/有效换约|valid change of contract/.test(JSON.stringify(section.blocks))) {
                 assert.ok(process.env.NEXT_PUBLIC_AWD_DRAFT === '1' && lang !== 'zh' && lang !== 'en', `${label}: when earlier accounts change over`);
@@ -150,7 +150,7 @@ for (const lang of i18n.locales) {
             if (lang !== 'zh' && lang !== 'en') assert.ok(referenceNotice, `${label}: reference notice`);
         } else {
             assert.ok(!text.includes(usNumber), `${label}: mainland text does not carry the US file number`);
-            assert.ok(doc.effectiveLabel.includes(FREE_CREDIT_RULE_DATE) && doc.effectiveLabel.includes('2026-11-16'));
+            assert.ok(doc.effectiveLabel.includes(kind === 'privacy' ? '2026-12-22' : FREE_CREDIT_RULE_DATE) && doc.effectiveLabel.includes('2026-11-16'));
         }
         legalCount++;
     }

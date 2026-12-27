@@ -364,10 +364,6 @@ export const legalDoc: LegalDocument = hydrate({
             text: dictionary.mobileAssistantPrivacy.assistantContext,
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.matterMemory,
-        },
-        {
           "type": "p",
           "text": "Potremmo inoltre divulgare informazioni quando la legge lo richiede: collaborando con autorità giudiziarie o amministrative, quando necessario per proteggere l'interesse pubblico o interessi vitali di una persona, o quando tu stesso abbia reso pubbliche le informazioni. In caso di fusione, scissione o trasferimento di asset, trasferiremo le informazioni personali insieme all'attività, comunicandoti in anticipo nome e recapiti del destinatario; il destinatario dovrà continuare a rispettare questa informativa o richiedere nuovamente il tuo consenso."
         }
