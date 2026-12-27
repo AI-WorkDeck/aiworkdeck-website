@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { formatPrice } from '@/lib/price';
 import { PRO_INTRO_MONTHS, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
 import { proCheckoutMode } from '@/lib/pro-purchase-flag';
+import { goToTermsCard } from '@/lib/terms-required';
 import { latestOnly, watchPayment } from '@/lib/watch-payment';
 
 /**
@@ -187,6 +188,7 @@ function ProCheckoutModal({
                 if (result.redirected || !wanted()) return;
             }
             const data = result.data;
+            if (goToTermsCard(data, `${window.location.pathname}?checkout=pro`)) return;
             if (!data?.success) {
                 setStep('error');
                 setErrorMsg(data?.error || labels.failed);
