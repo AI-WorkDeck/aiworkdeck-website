@@ -849,7 +849,7 @@
      },
      {
       "type": "p",
-      "text": "The habits and matter details the AI remembers in a matter are stored on your computer; for projects on a team server, on that server. They are sent to the AI model you chose when you chat. Most of them can be viewed, changed and deleted on the matter's memory page. A few items have no page: parties, dates and cited provisions that older versions collected from chats by themselves, and the project name, type, related companies, transaction structure and amount that the AI fills in directly."
+      "text": "The habits and matter details the AI remembers in a matter are stored on your computer; for projects on a team server, on that server. They are sent to the AI model you chose when you chat. If a personal habit you ask the AI to remember names the matter or its numbers, it is saved in that matter's memory instead of your personal memory, and the other members of the project, except clients, can see it. Most of them can be viewed, changed and deleted on the matter's memory page. A few items have no page: parties, dates and cited provisions that older versions collected from chats by themselves, and the project name, type, related companies, transaction structure and amount that the AI fills in directly."
      },
      {
       "type": "p",
