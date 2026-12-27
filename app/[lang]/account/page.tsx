@@ -40,12 +40,14 @@ import { DangerZoneSection } from './DangerZoneSection';
 import { RequestSection } from './RequestSection';
 import { TermsConsentCard } from './TermsConsentCard';
 import { CrossBorderConsent } from './CrossBorderConsent';
-import { consentCard, crossBorderState, needsCrossBorderConsent, needsTermsConsent, termsCardHidden, TERMS_VERSION } from '@/lib/terms-consent';
+import { consentCard, crossBorderState, needsCrossBorderConsent, needsTermsConsent, termsCardHidden, TERMS_VERSION, websitePaymentClosed } from '@/lib/terms-consent';
 import { PREVIOUS_COMPANY, previousVersionOf } from '@/content/legal/previous-intl';
 import { previousTextsPath } from '@/content/legal/previous-link';
 import { legalShownIn } from '@/content/legal/shown-language';
 import { BindPhoneGate } from './BindPhoneGate';
+import { hasEverSignedInToApp } from '@/lib/api-keys';
 import { gateForUser, bindingDeadlineLabel } from '@/lib/phone-policy';
+import { pickLangText } from '@/lib/api-locale';
 import { codeChannelReady } from '@/lib/login-channel';
 import { captchaClientConfig } from '@/lib/captcha';
 import { NOINDEX } from '@/lib/page-metadata';
@@ -160,6 +162,12 @@ export default async function AccountPage({
 
     const card = consentCard(user);
 
+    // 不能在网页上付款的账户：付款按钮的位置直接显示原来点了以后才出现的那句
+    const closed = websitePaymentClosed(user);
+    const paymentClosed = closed && (
+        <p lang={legalShownIn(lang) ? 'en' : undefined} dir={legalShownIn(lang) ? 'ltr' : undefined} className="text-sm leading-relaxed text-neutral-gray-dark">{pickLangText(lang, closed.zh, closed.en)}</p>
+    );
+
     return (
         <div className="min-h-screen bg-neutral-gray-pale pt-28 pb-24">
             <div className="container mx-auto px-4 md:px-8 max-w-6xl">
@@ -192,6 +200,17 @@ export default async function AccountPage({
                     />
                 )}
 
+                {/* 还没在任何应用里登录过：先给下一步，资料与订阅排在后面 */}
+                {!hasEverSignedInToApp(user.id) && (
+                    <div className="mb-6 flex flex-col gap-4 rounded-xl border border-king-forest/40 bg-white p-6 sm:flex-row sm:items-center sm:justify-between md:p-8">
+                        <div>
+                            <h2 className="text-xl font-semibold text-neutral-dark-bg">{dict.accountReady.downloadOther}</h2>
+                            <p className="mt-1 text-sm text-neutral-gray-dark">{dict.accountReady.downloadingNext}</p>
+                        </div>
+                        <Link href={`/${lang}/account/ready`} className="shrink-0"><Button size="lg" className="w-full font-bold">{ta.groupStart}</Button></Link>
+                    </div>
+                )}
+
                 <ProfileCard
                     lang={lang}
                     dict={dict}
@@ -210,7 +229,7 @@ export default async function AccountPage({
 
                 {/* 先是余额与充值，再是 Pro，然后才是设备和团队 */}
                 <div id="wallet" className={`scroll-mt-28 ${cloudUrgent ? 'mt-8' : ''}`}>
-                    <WalletSection lang={lang} dict={dict} prices={servicePrices(dict.pricingPage, lang)} />
+                    <WalletSection lang={lang} dict={dict} prices={servicePrices(dict.pricingPage, lang)} paymentClosed={paymentClosed} />
                 </div>
 
                 <SubscriptionSection
@@ -221,6 +240,7 @@ export default async function AccountPage({
                     purchaseEnabled={isProPurchaseEnabled()}
                     bqtMember={bqtMember}
                     introOffer={introOffer}
+                    paymentClosed={paymentClosed}
                 />
 
                 {/* 桌面连接（AWD Key） */}

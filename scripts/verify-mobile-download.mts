@@ -12,10 +12,10 @@ if (process.env.NEXT_PUBLIC_AWD_SITE === 'cn') {
     if (location.hostname === 'dl.aiworkdeck.com') {
         assert.match(location.searchParams.get('auth_key')!, /^\d+-[a-f0-9]+-0-[a-f0-9]{32}$/);
     }
-    assert.equal(CN_ANDROID_RELEASE.version, '1.9.0');
-    assert.equal(CN_ANDROID_RELEASE.versionCode, 16);
-    assert.equal(CN_ANDROID_RELEASE.bytes, 44167686);
-    assert.equal(CN_ANDROID_RELEASE.sha256, 'cca4b64261c788fb5f6717bb7b7c0a9c9fec11b51c0b58aebd2fdcf788a610ab');
+    assert.equal(CN_ANDROID_RELEASE.version, '1.10.0');
+    assert.equal(CN_ANDROID_RELEASE.versionCode, 17);
+    assert.equal(CN_ANDROID_RELEASE.bytes, 44725262);
+    assert.equal(CN_ANDROID_RELEASE.sha256, '88e7f76131cb006b0d624811e3285edc0bac7691c761dcca99069434ea320252');
 } else {
     assert.equal(response.status, 400);
     assert.equal(response.headers.get('location'), null);

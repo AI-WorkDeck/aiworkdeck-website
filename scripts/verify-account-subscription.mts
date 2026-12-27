@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -44,4 +45,33 @@ assert.match(render({ paymentChannel: 'stripe', lang: 'en', dict: en }), /Pay by
 const english = render({ lang: 'en', dict: en, entitlement });
 assert.match(english, /Renew Personal Pro/);
 assert.match(english, /Valid until January 15, 2099/);
-console.log('Account subscription: new, active, permanent, disabled, international and English states passed');
+
+// An account that cannot pay on the website: the sentence stands where the buttons were, and there is no amount to choose.
+const sentence = 'CLOSED-SENTENCE';
+const paymentClosed = createElement('p', null, sentence);
+for (const props of [{}, { entitlement }]) {
+    const closed = render({ paymentChannel: 'stripe', lang: 'en', dict: en, paymentClosed, ...props });
+    assert.match(closed, /CLOSED-SENTENCE/);
+    assert.doesNotMatch(closed, /<button|Stripe/);
+}
+const dialogPath = require.resolve('../components/ui/dialog');
+const plain = ({ children }: { children?: unknown }) => createElement('div', null, children as string);
+require.cache[dialogPath] = { id: dialogPath, filename: dialogPath, loaded: true, exports: { Dialog: plain, DialogContent: plain, DialogHeader: plain, DialogTitle: plain } } as unknown as NodeJS.Module;
+const { RechargeDialog } = require('../app/[lang]/account/RechargeDialog') as typeof import('../app/[lang]/account/RechargeDialog');
+const { WalletSection } = require('../app/[lang]/account/WalletSection') as typeof import('../app/[lang]/account/WalletSection');
+const { servicePrices } = require('../lib/service-prices') as typeof import('../lib/service-prices');
+const prices = servicePrices(en.pricingPage, 'en');
+const wallet = (props = {}) => renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: {} }, createElement(WalletSection, { lang: 'en', dict: en, prices, ...props })));
+const topUp = (props = {}) => renderToStaticMarkup(createElement(RechargeDialog, { lang: 'en', prices, open: true, onOpenChange: () => {}, dict: en, onPaid: () => {}, ...props }));
+const topUpButton = new RegExp(`<button[^>]*>${en.accountPage.recharge}</button>`);
+assert.match(wallet(), topUpButton);
+assert.match(topUp(), /id="recharge-amount"/);
+assert.ok((topUp().match(/<button/g) ?? []).length >= 4, 'three amounts and the payment button');
+assert.match(wallet({ paymentClosed }), /CLOSED-SENTENCE/);
+assert.doesNotMatch(wallet({ paymentClosed }), topUpButton);
+assert.match(topUp({ paymentClosed }), /CLOSED-SENTENCE/);
+assert.doesNotMatch(topUp({ paymentClosed }), /<button|<input|Stripe/);
+// A merge can drop the property without a conflict or a type error.
+const page = readFileSync(new URL('../app/[lang]/account/page.tsx', import.meta.url), 'utf8');
+for (const section of ['WalletSection', 'SubscriptionSection']) assert.match(page.split(`<${section}`)[1].split('/>')[0], /paymentClosed=\{paymentClosed\}/, section);
+console.log('Account subscription: new, active, permanent, disabled, international, English and closed-payment states passed');

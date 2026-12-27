@@ -47,6 +47,12 @@ export function newPaymentRefusal(user: User): typeof CONSENT_WITHDRAWN | typeof
   return needsCrossBorderConsent(user) && !gongfuCanMove() ? WEBSITE_PAYMENT_CLOSED : TERMS_REQUIRED;
 }
 
+/** 账户页要不要收起付款按钮：点「同意换约」也付不了款的账户，返回要直接显示的那句；其他账户是 null。 */
+export function websitePaymentClosed(user: User): { zh: string; en: string } | null {
+  const refusal = newPaymentRefusal(user);
+  return refusal === TERMS_REQUIRED ? null : refusal;
+}
+
 /**
  * 要不要给这个账户显示同意卡片；`crossBorder` 是要另外单独同意的出境告知版本。付款因 TERMS_REQUIRED 被拦的账户一定有卡片，
  * 包括同意过旧版本的。换版本号时，卡片文字（词典 accountPage.termsConsent）要一起改成那次更新的说明。

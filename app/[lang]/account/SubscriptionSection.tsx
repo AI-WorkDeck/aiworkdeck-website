@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { LOCALE_META, type Locale } from '@/i18n-config';
 import type { EntitlementRow } from '@/lib/purchases';
@@ -7,7 +8,7 @@ import { proRenewal, proText, SITE_SAAS_PRICING, PRO_INTRO_MONTHS } from '@/lib/
 import { ProCheckout, type ProIntroOfferState } from '@/components/pricing/ProCheckout';
 
 /** The desktop subscription link lands here; keep purchase separate from wallet top-ups. */
-export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, purchaseEnabled, bqtMember = false, introOffer }: {
+export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, purchaseEnabled, bqtMember = false, introOffer, paymentClosed }: {
     lang: Locale;
     dict: any;
     entitlement: EntitlementRow | null;
@@ -16,6 +17,8 @@ export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, p
     /** 包晴天律师（积分通道开着）：Pro 随包晴天会员，本站不卖 */
     bqtMember?: boolean;
     introOffer?: ProIntroOfferState;
+    /** 不能在网页上付款的账户：代替购买按钮的一句 */
+    paymentClosed?: ReactNode;
 }) {
     const t = dict.accountPage.subscription;
     const { pro: p, panes } = dict.pricingPage;
@@ -56,15 +59,17 @@ export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, p
                                 {t.introEligible.replace('{remaining}', String(remaining)).replace('{total}', String(total))}
                             </p>
                         )}
-                        <ProCheckout
-                            lang={lang}
-                            ctaLabel={entitlement ? t.renew : p.ctaSecondary}
-                            pro={p}
-                            panes={panes}
-                            purchaseEnabled={purchaseEnabled}
-                            introOffer={introOffer}
-                        />
-                        {purchaseEnabled && <p className="text-sm text-neutral-gray-medium">{paymentChannel === 'wxpay' ? t.payment : t.paymentCard}</p>}
+                        {paymentClosed || <>
+                            <ProCheckout
+                                lang={lang}
+                                ctaLabel={entitlement ? t.renew : p.ctaSecondary}
+                                pro={p}
+                                panes={panes}
+                                purchaseEnabled={purchaseEnabled}
+                                introOffer={introOffer}
+                            />
+                            {purchaseEnabled && <p className="text-sm text-neutral-gray-medium">{paymentChannel === 'wxpay' ? t.payment : t.paymentCard}</p>}
+                        </>}
                     </>}
                     <Link href={`/${lang}/pricing`} className="inline-block text-sm font-medium text-king-forest hover:underline">{t.details}</Link>
                 </div>
