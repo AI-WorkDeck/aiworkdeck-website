@@ -1752,7 +1752,7 @@
         "items": [
           {
             "what": "Chữ vừa sửa trong hộp văn bản PowerPoint hoặc ô Excel có thể không được ghi vào tệp khi lưu, dù màn hình vẫn hiện “Đã lưu”. Lỗi này hay gặp hơn trên Windows.",
-            "workaround": "Cách tránh hiện nay: sau khi lưu, hãy đóng tệp rồi mở lại để kiểm tra. Với bản trình bày và bảng tính quan trọng, hãy sửa trong PowerPoint, Excel hoặc WPS. Các phiên bản trước cũng có lỗi này. Dự kiến sửa trong bản 0.98.1."
+            "workaround": "Cách tránh hiện nay: sau khi lưu, hãy đóng tệp rồi mở lại để kiểm tra. Với bản trình bày và bảng tính quan trọng, hãy sửa trong PowerPoint, Excel hoặc WPS. Các phiên bản trước cũng có lỗi này. Lỗi trong PowerPoint dự kiến sửa trong bản 0.98.1; nội dung ô Excel chưa nhấn Enter sẽ được sửa trong một bản sau."
           },
           {
             "what": "Trên Mac và Windows, nếu chỉ đổi chữ hoa, chữ thường trong tên tệp, hoặc nhập, tải lên, sao chép, di chuyển hay giải nén một tệp có tên chỉ khác tệp sẵn có ở chữ hoa, chữ thường, tệp gốc sẽ bị mất.",

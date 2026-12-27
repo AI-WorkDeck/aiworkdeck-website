@@ -1752,7 +1752,7 @@
         "items": [
           {
             "what": "Teks yang baru anda ubah dalam kotak teks PowerPoint atau sel Excel mungkin tidak ditulis ke dalam fail semasa disimpan, walaupun “Disimpan” dipaparkan. Ini lebih kerap berlaku di Windows.",
-            "workaround": "Buat masa ini: selepas menyimpan, tutup fail dan buka semula untuk menyemaknya. Buat perubahan penting pada pembentangan dan hamparan dalam PowerPoint, Excel atau WPS. Versi terdahulu juga mempunyai masalah ini. Pembaikan dirancang dalam 0.98.1."
+            "workaround": "Buat masa ini: selepas menyimpan, tutup fail dan buka semula untuk menyemaknya. Buat perubahan penting pada pembentangan dan hamparan dalam PowerPoint, Excel atau WPS. Versi terdahulu juga mempunyai masalah ini. Pembaikan untuk PowerPoint dirancang dalam 0.98.1; kandungan sel Excel yang belum disahkan dengan Enter akan dibaiki dalam versi akan datang."
           },
           {
             "what": "Di Mac dan Windows, fail asal akan hilang jika anda hanya menukar huruf besar/kecil pada nama fail, atau mengimport, memuat naik, menyalin, mengalihkan atau menyahzip fail yang namanya hanya berbeza huruf besar/kecil daripada fail sedia ada.",

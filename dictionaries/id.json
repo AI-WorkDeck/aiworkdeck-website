@@ -1752,7 +1752,7 @@
         "items": [
           {
             "what": "Teks yang baru Anda ubah di kotak teks PowerPoint atau sel Excel mungkin tidak tertulis ke berkas saat disimpan, meskipun muncul “Tersimpan”. Ini lebih sering terjadi di Windows.",
-            "workaround": "Untuk saat ini: setelah menyimpan, tutup berkas lalu buka kembali untuk memeriksanya. Lakukan perubahan penting pada presentasi dan lembar kerja di PowerPoint, Excel, atau WPS. Versi sebelumnya juga memiliki masalah ini. Perbaikan direncanakan pada 0.98.1."
+            "workaround": "Untuk saat ini: setelah menyimpan, tutup berkas lalu buka kembali untuk memeriksanya. Lakukan perubahan penting pada presentasi dan lembar kerja di PowerPoint, Excel, atau WPS. Versi sebelumnya juga memiliki masalah ini. Perbaikan untuk PowerPoint direncanakan pada 0.98.1; isi sel Excel yang belum dikonfirmasi dengan Enter akan diperbaiki pada versi mendatang."
           },
           {
             "what": "Di Mac dan Windows, berkas asli akan hilang jika Anda hanya mengubah huruf besar/kecil pada nama berkas, atau mengimpor, mengunggah, menyalin, memindahkan, atau mengekstrak berkas yang namanya hanya berbeda huruf besar/kecil dari berkas yang sudah ada.",
