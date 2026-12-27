@@ -191,15 +191,8 @@ ok('旁路不计失败次数（审核员可以无限次登录）');
 
 // ---------- 4. 发码：审核身份不真发信、不落流水 ----------
 console.log('--- 发码不真发信 ---');
-process.env.AWD_MAIL_RESEND_KEY = 're_fake_for_test';
-process.env.AWD_MAIL_FROM = 'AI WorkDeck <no-reply@example.com>';
-
-const realFetch = globalThis.fetch;
-let fetchCalls = 0;
-globalThis.fetch = (async () => {
-  fetchCalls++;
-  return { status: 200, text: async () => '{"id":"fake"}' } as unknown as Response;
-}) as typeof fetch;
+const { fakeMail, MAIL_ENV } = await import('./fake-mail.mjs');
+const mailService = await fakeMail();
 
 function sendLogCount(email: string) {
   return (getDb().prepare('SELECT COUNT(*) AS n FROM mail_send_log WHERE email = ?').get(email) as { n: number }).n;
@@ -207,14 +200,14 @@ function sendLogCount(email: string) {
 
 getDb().prepare('DELETE FROM mail_code WHERE email = ?').run(REVIEW_EMAIL);
 await mail.sendCode(SCENE_SIGNIN, REVIEW_EMAIL, '203.0.113.7');
-assert.strictEqual(fetchCalls, 0, '审核身份不得触发任何外发调用');
+assert.strictEqual(mailService.attempts.length, 0, '审核身份不得触发任何外发调用');
 assert.strictEqual(sendLogCount(REVIEW_EMAIL), 0, '审核身份不得落 mail_send_log（否则会被自己的限速挡住）');
 assert.strictEqual(mailRow(REVIEW_EMAIL), undefined, '审核身份不该产生新的一次性码');
 ok('给审核邮箱发码：不发信、不落流水、不产码，对外仍是成功');
 
 // 对照组：正常地址走的是原路，一封信一条流水
 await mail.sendCode(SCENE_SIGNIN, NORMAL_EMAIL, '203.0.113.8');
-assert.strictEqual(fetchCalls, 1, '正常地址必须真的走发信');
+assert.strictEqual(mailService.attempts.length, 1, '正常地址必须真的走发信');
 assert.strictEqual(sendLogCount(NORMAL_EMAIL), 1, '正常地址必须落一条流水');
 ok('对照组：正常地址照常发信并落流水（旁路没有波及别人）');
 
@@ -232,9 +225,8 @@ await assert.rejects(
 await mail.sendCode(SCENE_SIGNIN, REVIEW_EMAIL, BUSY_IP);
 ok('IP 额度用满时审核身份仍能走完（旁路早退在限流之前）');
 
-globalThis.fetch = realFetch;
-delete process.env.AWD_MAIL_RESEND_KEY;
-delete process.env.AWD_MAIL_FROM;
+mailService.stop();
+for (const key of Object.keys(MAIL_ENV)) delete process.env[key];
 
 // ---------- 5. 短信通道 ----------
 // 国内站以后手机端/小程序审核复用同一条，改法必须与邮箱这边对称。

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // While the editor loads: the notice can be agreed to, a failed start gives the message back, and a waiting message
-// never reaches another document. Synthetic AI only.
+// never reaches another document. In a name field Enter means OK. Synthetic AI only.
 import assert from 'node:assert/strict';
 import puppeteer from 'puppeteer-core';
 import {createPreviewServer} from '../scripts/preview.mjs';
@@ -59,5 +59,17 @@ async function otherDocument(){
  assert.deepEqual(await page.$eval('#chat-input',e=>[e.value,e.readOnly]),['Meant for the first document.',false],'it stays in the box');
  assert.match(await page.$eval('#toast',e=>e.innerText),/not sent/);await close();
 }
-try{const only=process.argv[2];for(const [name,run] of Object.entries({consent,failedStart,otherDocument}))if(!only||only===name){await run();console.log('PASS',name)}}
+async function nameDialog(){
+ const {page,close}=await open({});
+ await page.waitForFunction(()=>document.querySelector('.tree-row.selected')&&document.querySelector('#doc-preview').hidden&&document.querySelector('#save-button')?.dataset.status==='saved',{timeout:90000});
+ const tabs=()=>page.$$eval('#tabs .tab',e=>e.length),dialog=()=>page.$eval('#dialog',d=>d.open);
+ const ask=async()=>{await page.click('#tabs [data-action="new-file"]');await page.waitForSelector('dialog[open] input',{visible:true})};
+ await ask();await page.click('dialog[open] [value=cancel]');await new Promise(r=>setTimeout(r,500));assert.deepEqual([await dialog(),await tabs()],[false,1],'cancel makes nothing');
+ await ask();await page.keyboard.press('Escape');await new Promise(r=>setTimeout(r,500));assert.deepEqual([await dialog(),await tabs()],[false,1],'neither does Escape');
+ await ask();await page.keyboard.press('Enter');await page.waitForFunction(()=>document.querySelectorAll('#tabs .tab').length===2,{timeout:20000});
+ // A question without a name field: Enter must not delete
+ await page.click('.tree-row.selected .file-menu');await page.waitForSelector('dialog[open] [data-menu-choice=delete]',{visible:true});await page.click('[data-menu-choice=delete]');
+ await page.waitForSelector('dialog[open] .danger-button',{visible:true});await page.keyboard.press('Enter');await new Promise(r=>setTimeout(r,800));assert.deepEqual([await dialog(),await tabs()],[false,2],'Enter does not delete');await close();
+}
+try{const only=process.argv[2];for(const [name,run] of Object.entries({consent,failedStart,otherDocument,nameDialog}))if(!only||only===name){await run();console.log('PASS',name)}}
 finally{await browser.close();server.close()}
