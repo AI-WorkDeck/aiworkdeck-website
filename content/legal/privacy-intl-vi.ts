@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, siteConfigOf, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/vi.json';
@@ -10,6 +10,8 @@ const C = companyLegalContent(dictionary.companyEntity, 'vi');
 
 const E = siteConfig.legalEntity;
 const TOKENS: Record<string, string> = {
+  G_nameEn: siteConfigOf('cn').legalEntity.nameEn,
+  G_nameZh: siteConfigOf('cn').legalEntity.nameZh,
   C_operator: C.operator,
   C_controller: C.controller,
   C_separateServices: C.separateServices,
@@ -53,16 +55,17 @@ export const legalDoc: LegalDocument = hydrate({
   "eyebrow": "Legal",
   "title": "Privacy Policy",
   "effectiveLabel": "Effective {__T_SITE_LEGAL_EFFECTIVE_DATE__} · {__T_C_revision__}",
-  "intro": "This policy explains how {__T_E_nameEn__} collects, uses, stores and discloses personal data when you use {__T_siteConfig_host__} and the AI WorkDeck desktop application, and what rights you have. We suggest reading it in full; if you only want the gist, the summary below covers it.",
+  "summaryLead": "Theo mặc định, tài liệu, dự án và lịch sử công việc trên máy tính nằm lại trên máy của chính bạn; nội dung chỉ rời khỏi máy khi bạn chọn sử dụng các tính năng trực tuyến như AI hoặc tiện ích bổ sung Office/WPS. Chúng tôi không dùng nội dung của bạn để huấn luyện mô hình và không bán dữ liệu cá nhân.",
+  "intro": "Chính sách này giải thích cách {__T_E_nameEn__} thu thập, sử dụng, lưu trữ và tiết lộ dữ liệu cá nhân khi bạn sử dụng www.workdeck.ai và ứng dụng máy tính AI WorkDeck, cũng như các quyền của bạn. Chúng tôi khuyên bạn nên đọc toàn bộ; nếu bạn chỉ muốn nắm ý chính, phần tóm tắt dưới đây đã bao quát.",
   "highlightsTitle": "The short version",
   "highlights": [
     "**The Office/WPS add-in uses cloud processing.** The current document, necessary conversation history and references you select reach our hosted backend, then OpenRouter and the inference provider serving your selected model. Raw document bodies use transient memory; user messages, AI replies and reasoning remain until you delete the conversation. See clauses 6 and 8.",
-    "**The desktop application is local-first:** your documents, projects and work history stay on your own machine. They are not uploaded, not retained, and never used to train models.",
-    "**The site sets exactly one cookie** (`awd_session`, to keep you signed in). It is strictly necessary, so there is no consent banner to click through. No third-party analytics, no advertising, no tracking, and web fonts are self-hosted.",
-    "**Desktop telemetry is anonymous**: a random install identifier, the app version and whitelisted event names. No IP address is stored, nothing is linked to your account, no document content is included, and it can be switched off in settings.",
-    "**Three things leave the country you are in.** Content you send to the AI goes to OpenRouter in the United States. Payments go to Stripe. **Product feedback you choose to send goes to a server we operate in mainland China** — clause 7 explains why and what that means.",
-    "**You can delete your account yourself** from your account page. We delete or anonymise your data within 30 days, except transaction records we are legally required to keep — see clause 8.",
-    "**Your rights** — access, rectification, erasure, portability, restriction, objection, withdrawal of consent — are set out in clause 10. Write to ; we respond within one month. You may also complain to the data protection authority where you live.",
+    "**Theo mặc định, ứng dụng máy tính lưu dữ liệu cục bộ.** Khi bạn sử dụng tính năng trực tuyến, nội dung mà tính năng cần được gửi đến máy chủ hoặc nhà cung cấp liên quan; xem điều khoản 6. Chúng tôi không dùng nội dung của bạn để huấn luyện mô hình.",
+    "**Cookie.** Trang chỉ dùng cookie để duy trì trạng thái đăng nhập và ghi nhớ trang cũng như ngôn ngữ của bạn. Không có cookie phân tích hay quảng cáo; xem điều khoản 4.",
+    "**Thống kê sử dụng trên máy tính**: trang quốc tế hiện không nhận thống kê sử dụng từ ứng dụng máy tính. Phiên bản sau này sẽ hỏi ý kiến bạn trước và chỉ gửi nếu bạn đồng ý.",
+    "**Dữ liệu của bạn có thể được xử lý bên ngoài quốc gia nơi bạn đang ở**, bao gồm tại Singapore, Hoa Kỳ và Trung Quốc đại lục; xem điều khoản 6 và 7.",
+    "**Bạn có thể tự xóa tài khoản của mình** từ trang tài khoản. Chúng tôi xóa hoặc ẩn danh hóa dữ liệu của bạn trong vòng 30 ngày, trừ các hồ sơ giao dịch mà pháp luật yêu cầu chúng tôi lưu giữ và các bản sao trong bản sao lưu — xem điều khoản 8.",
+    "**Quyền của bạn** — truy cập, chỉnh sửa, xóa, di chuyển dữ liệu, hạn chế xử lý, phản đối, rút lại sự đồng ý — được nêu tại điều khoản 10. Hãy viết thư đến {__T_E_contactEmail__}; chúng tôi trả lời trong vòng một tháng. Bạn cũng có thể khiếu nại với cơ quan bảo vệ dữ liệu tại nơi bạn sinh sống.",
     "{__T_C_separateServices__}"
   ],
   "tocTitle": "Contents",
@@ -77,7 +80,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "For anything concerning privacy or data protection — including exercising your rights — write to . That address reaches the person responsible for data protection at our company."
+          "text": "Đối với mọi vấn đề liên quan đến quyền riêng tư hoặc bảo vệ dữ liệu — kể cả việc thực hiện quyền của bạn — hãy viết thư đến {__T_E_contactEmail__}. Địa chỉ này đến được người phụ trách bảo vệ dữ liệu."
         },
         {
           "type": "p",
@@ -86,6 +89,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "callout",
           "text": "{__T_C_separateServices__}"
+        },
+        {
+          "type": "p",
+          "text": "Kể từ ngày chính sách này có hiệu lực, chúng tôi là bên kiểm soát dữ liệu đối với trang quốc tế. Trước ngày đó, bên kiểm soát là Beijing Gongfu. Chúng tôi tiếp tục xử lý dữ liệu tài khoản, giao dịch và nội dung đã thu thập trước thời điểm đó theo chính sách này. Quyền của bạn không bị ảnh hưởng."
         },
         {
           "type": "p",
@@ -159,48 +166,54 @@ export const legalDoc: LegalDocument = hydrate({
               "Performance of a contract (Art. 6(1)(b))"
             ],
             [
+              "Sử dụng AI, tải lên, chia sẻ hoặc sao lưu",
+              "Nội dung bạn gửi và ngữ cảnh mà tính năng cần",
+              "Cung cấp tính năng bạn sử dụng",
+              "Đối với dữ liệu về bạn, thực hiện hợp đồng (Điều 6(1)(b))"
+            ],
+            [
               "Product feedback",
               "The text you write, any file or screenshot you attach, app version, and an installation identifier",
               "Diagnose the problem, fix it, and reply to you",
               "Your consent, given by choosing to send it (Art. 6(1)(a))"
             ],
             [
-              "Desktop telemetry",
-              "Random install identifier (UUID), app version, whitelisted event names, a session sequence key, a small set of non-sensitive attributes",
+              "Thống kê sử dụng trên máy tính",
+              "Mã định danh cài đặt ngẫu nhiên, ngày, phiên bản ứng dụng và nền tảng; số lượt sử dụng theo tính năng và theo nhà cung cấp AI, mô hình, công cụ, Skill và loại vụ việc; lượng token sử dụng, chi phí và số phút hoạt động. Sự kiện chi tiết phải được bật riêng",
               "Measure activity and feature use, diagnose crashes",
-              "Your consent (Art. 6(1)(a)); can be switched off at any time"
+              "Sự đồng ý của bạn (Điều 6(1)(a)). Trang quốc tế không nhận các dữ liệu này cho đến khi phiên bản mới của ứng dụng máy tính đã hỏi xin sự đồng ý của bạn; sau khi đã đồng ý, bạn có thể tắt bất cứ lúc nào"
             ],
             [
               "Server logs",
-              "Timestamp, request path, status code, IP address, user agent",
+              "Địa chỉ IP, thời điểm truy cập, URL yêu cầu (có thể chứa tên người dùng, mã định danh thiết bị, mã định danh cuộc trò chuyện hoặc số đơn hàng), mã trạng thái, kích thước phản hồi, trang giới thiệu và thông tin trình duyệt",
               "Keep the service secure, mitigate attacks, diagnose faults",
               "Our legitimate interest in operating a secure service (Art. 6(1)(f))"
             ],
             [
-                "Đồng bộ kho tri thức của nhóm/hãng (Team Vault)",
-                "Ghi chú Markdown, tệp đính kèm và tên tệp/thư mục mà thành viên đưa vào kho của nhóm hoặc hãng; ID tài khoản tác giả và thời điểm của mỗi phiên bản; trạng thái khóa thư mục",
-                "Đồng bộ kho giữa các thành viên nhóm, lưu lịch sử phiên bản và cho phép khôi phục, áp dụng khóa thư mục",
-                "Performance of a contract (Art. 6(1)(b))",
+              "Đồng bộ kho tri thức của nhóm/hãng (Team Vault)",
+              "Ghi chú Markdown, tệp đính kèm và tên tệp/thư mục mà thành viên đưa vào kho của nhóm hoặc hãng; ID tài khoản tác giả và thời điểm của mỗi phiên bản; trạng thái khóa thư mục",
+              "Đồng bộ kho giữa các thành viên nhóm, lưu lịch sử phiên bản và cho phép khôi phục, áp dụng khóa thư mục",
+              "Performance of a contract (Art. 6(1)(b))"
             ],
             [
-                "Bảng khối lượng công việc của nhóm (tùy chọn)",
-                "Theo thành viên và ngày: số phút hoạt động, số lần mở ứng dụng, số lượt AI, số lần gọi công cụ AI, số lần chỉnh sửa bằng AI và thủ công, số dự án tạo mới, số việc chưa giao; theo dự án: số phút, lượt AI và chỉnh sửa, kèm tên dự án chỉ khi nhóm bật chia sẻ tên dự án (nếu không là mã ẩn danh)",
-                "Hiển thị bảng khối lượng công việc cho quản lý nhóm và hãng",
-                "Performance of a contract (Art. 6(1)(b))",
-            ],
+              "Bảng khối lượng công việc của nhóm (tùy chọn)",
+              "Theo thành viên và ngày: số phút hoạt động, số lần mở ứng dụng, số lượt AI, số lần gọi công cụ AI, số lần chỉnh sửa bằng AI và thủ công, số dự án tạo mới, số việc chưa giao; theo dự án: số phút, lượt AI và chỉnh sửa, kèm tên dự án chỉ khi nhóm bật chia sẻ tên dự án (nếu không là mã ẩn danh)",
+              "Hiển thị bảng khối lượng công việc cho quản lý nhóm và hãng",
+              "Performance of a contract (Art. 6(1)(b))"
+            ]
           ]
         },
         {
           "type": "callout",
-          "text": "**About telemetry:** the IP address of a telemetry request is used in memory for rate limiting only and is **never written to the database**. Nothing records a link between the random install identifier and your account, so we cannot trace telemetry back to a person. Turning telemetry off in settings stops it entirely; nothing else about the product changes."
+          "text": "**Về thống kê sử dụng:** kể từ ngày chính sách này có hiệu lực, trang quốc tế không nhận thống kê sử dụng từ ứng dụng máy tính và loại bỏ mọi thống kê nhận được; bảng trên nêu những gì nhật ký máy chủ ghi lại. Phiên bản sau này của ứng dụng máy tính trước hết sẽ giải thích rằng chúng tôi nhận các thống kê này và lý do, rồi hỏi bạn có muốn bật hay không. Sau khi bật, bạn có thể tắt trong phần cài đặt bất cứ lúc nào; không có gì khác của sản phẩm thay đổi. Chúng tôi không nhận các thống kê tích lũy trước khi bạn đưa ra lựa chọn đó. Các thống kê này dùng mã định danh cài đặt ngẫu nhiên, không được liên kết với tài khoản của bạn và không chứa nội dung tài liệu."
         },
         {
           "type": "p",
-          "text": "Where we rely on legitimate interests, we have weighed that interest against your rights and concluded it does not override them; the processing is limited to security and fault diagnosis, and you may object at any time under clause 10."
+          "text": "Khi chúng tôi dựa trên lợi ích hợp pháp, việc xử lý chỉ giới hạn ở mục đích bảo mật và chẩn đoán lỗi, và bạn có thể phản đối bất cứ lúc nào theo điều khoản 10."
         },
         {
           "type": "p",
-          "text": "Providing the data marked as necessary for the contract is a condition of having an account: without it we cannot create or run one. Everything based on consent is genuinely optional."
+          "text": "Bạn phải cung cấp dữ liệu cần thiết để tạo và vận hành tài khoản. Dữ liệu cần cho các tính năng khác chỉ bắt buộc khi bạn sử dụng những tính năng đó. Mọi nội dung dựa trên sự đồng ý đều là tùy chọn."
         }
       ]
     },
@@ -215,10 +228,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "ul",
           "items": [
-            "Your documents, case files or project files and their contents — the desktop application is local-first and these stay on your device;",
+            "Tài liệu, hồ sơ vụ việc hoặc tệp dự án của bạn và nội dung của chúng — theo mặc định, những thứ này nằm lại trên thiết bị của bạn, trừ những gì bạn gửi đi khi sử dụng tính năng trực tuyến;",
             "Your desktop AI conversations — the desktop application talks to the model provider directly; hosted processing and retention for the Office/WPS add-in are covered separately in clauses 6 and 8;",
             "Special category data under Art. 9 GDPR: we neither ask for nor want data revealing health, ethnicity, political opinions, religion, trade union membership, sex life or biometric identifiers;",
-            "Government identifiers, payment card numbers (Stripe handles those and we never see them), location, contacts, call logs, messages or photo libraries;",
+            "Mã định danh do nhà nước cấp, số thẻ thanh toán (Stripe xử lý các số này và chúng tôi không bao giờ thấy), vị trí, danh bạ, nhật ký cuộc gọi, tin nhắn hoặc thư viện ảnh (ngoài những tệp bạn chọn tải lên);",
             "Your browsing outside this service — we run no third-party analytics or advertising SDK, and we do not buy data about you from anyone."
           ]
         },
@@ -234,7 +247,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "The site sets one cookie:"
+          "text": "Trang đặt các cookie sau đây. Bạn có thể chặn hoặc xóa chúng trong trình duyệt:"
         },
         {
           "type": "table",
@@ -250,16 +263,24 @@ export const legalDoc: LegalDocument = hydrate({
               "Keeps you signed in",
               "HttpOnly, SameSite=Lax, Secure",
               "30 days"
+            ],
+            [
+              "awd_site",
+              "Ghi nhớ trang bạn chọn",
+              "SameSite=Lax",
+              "1 năm"
+            ],
+            [
+              "awd_lang",
+              "Ghi nhớ ngôn ngữ bạn chọn",
+              "SameSite=Lax",
+              "1 năm"
             ]
           ]
         },
         {
-          "type": "callout",
-          "text": "**This is why there is no cookie banner.** Under the ePrivacy Directive, consent is required for cookies that are not strictly necessary. Ours is strictly necessary — it exists only to keep you signed in and cannot be switched off while you stay signed in. We use no analytics, advertising or cross-site tracking cookies, so there is nothing to ask you about."
-        },
-        {
           "type": "p",
-          "text": "Web fonts are bundled into the site at build time, so loading a page makes no request to any third-party host. You can delete the cookie in your browser; the effect is the same as signing out."
+          "text": "Trang cũng lưu bản nháp Skill chưa hoàn thành và dấu ghi nhận rằng bạn đã cài đặt ứng dụng máy tính trong bộ nhớ cục bộ của trình duyệt. Các trang có xác minh con người gửi địa chỉ IP của bạn cùng tín hiệu về trình duyệt và thiết bị đến Cloudflare, để xác minh và để cải thiện khả năng phát hiện bot của họ."
         }
       ]
     },
@@ -272,7 +293,7 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "Running the service: identifying accounts, checking entitlements, settling charges, delivering what you bought;",
             "Security: spotting anomalous sign-ins and abuse, rate limiting, mitigating attacks, diagnosing faults;",
-            "Improving the product: aggregate statistics from anonymous telemetry showing which features get used and where people drop off;",
+            "Cải thiện sản phẩm: dữ liệu tổng hợp từ thống kê sử dụng cho biết tính năng nào được dùng và người dùng dừng lại ở đâu;",
             "Handling your feedback: reading what you send, reproducing the problem, fixing it and replying to you;",
             "Legal obligations: keeping the tax and accounting records the law requires;",
             "Communicating with you: service changes, security incidents, changes to the terms."
@@ -294,7 +315,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "We do not provide your personal data to third parties except as follows. Each of these acts as our processor or as an independent controller for its own purposes, under its own published terms."
+          "text": "Chúng tôi không cung cấp dữ liệu cá nhân của bạn cho bên thứ ba, trừ các trường hợp sau đây."
         },
         {
           "type": "table",
@@ -306,16 +327,28 @@ export const legalDoc: LegalDocument = hydrate({
           ],
           "rows": [
             [
-              "Stripe, Inc. and Stripe Payments Europe, Ltd.",
+              "Stripe",
               "Order number, amount, currency, item description, your billing country and any tax registration number you enter; card details go to Stripe directly and never reach us",
               "Take payment, calculate and collect tax, handle refunds and chargebacks",
-              "Ireland and United States"
+              "Hoa Kỳ và các địa điểm khác do Stripe công bố"
             ],
             [
-              "OpenRouter, Inc.",
+              "{__T_G_nameEn__}",
+              "Dữ liệu được lưu trên máy chủ của trang quốc tế và trong các bản sao lưu của trang",
+              "Nắm giữ tài khoản máy chủ và tài khoản lưu trữ bản sao lưu",
+              "Trung Quốc đại lục; dữ liệu được lưu tại Singapore"
+            ],
+            [
+              "Zhen Shan Mei Grace Legacy Limited (Hồng Kông)",
+              "Tệp được chuyển tiếp qua việc tải lên từ điện thoại",
+              "Nắm giữ tài khoản lưu trữ tệp tải lên từ điện thoại",
+              "Hồng Kông; tệp được lưu tại Singapore"
+            ],
+            [
+              "OpenRouter, Inc. và nhà cung cấp suy luận cho mô hình bạn chọn",
               "Content you send to the AI; the quota key issued for you",
               "Route model calls, meter usage",
-              "United States"
+              "Hoa Kỳ; nhà cung cấp suy luận tùy thuộc vào mô hình"
             ],
             [
               "GitHub, Inc.",
@@ -324,38 +357,74 @@ export const legalDoc: LegalDocument = hydrate({
               "United States"
             ],
             [
-              "Alibaba Cloud (Singapore) Private Limited",
-              "Server and network-level technical data for this site",
-              "Hosting and network for this site",
+              "Alibaba Cloud",
+              "Dữ liệu được lưu trong trang web, cơ sở dữ liệu, bản sao lưu và tệp tải lên",
+              "Hosting và lưu trữ",
               "Singapore"
             ],
             [
-              "Our feedback inbox",
+              "Resend",
+              "Địa chỉ email và nội dung thư",
+              "Gửi mã và thông báo",
+              "United States"
+            ],
+            [
+              "Alibaba Cloud Direct Mail",
+              "Địa chỉ email và mã",
+              "Gửi mã đến hộp thư tại Trung Quốc đại lục",
+              "Trung Quốc đại lục"
+            ],
+            [
+              "Cloudflare",
+              "Địa chỉ IP, tín hiệu về trình duyệt và thiết bị",
+              "Xác minh con người",
+              "Hoa Kỳ và mạng lưới toàn cầu của họ"
+            ],
+            [
+              "Bocha, Qichacha, Tushare, PKULaw",
+              "Từ khóa tìm kiếm khi bạn sử dụng tính năng tìm kiếm",
+              "Tìm kiếm web, doanh nghiệp, chứng khoán và pháp luật",
+              "Trung Quốc đại lục"
+            ],
+            [
+              "Alibaba Cloud OCR và Tingwu",
+              "Hình ảnh hoặc bản ghi âm bạn gửi",
+              "Nhận dạng văn bản, chép lời",
+              "Trung Quốc đại lục"
+            ],
+            [
+              "App Store và người bán đã đăng ký, Beijing Jingwei Zi Yi Technology Co Ltd; Google Play và nhà phát triển đã đăng ký, Zhen Shan Mei Grace Legacy Limited",
+              "Hồ sơ các giao dịch mua của bạn trên cửa hàng",
+              "Xử lý giao dịch mua trên cửa hàng",
+              "Hoa Kỳ, Trung Quốc đại lục, Hồng Kông"
+            ],
+            [
+              "Hộp thư phản hồi",
               "Only the feedback you actively choose to send, with anything you attach to it",
               "Diagnose and fix the problem you reported",
-              "Mainland China — see clause 7"
+              "Singapore; Trung Quốc đại lục đối với các phiên bản trước 0.93.0"
             ]
           ]
         },
         {
           "type": "callout",
-          "text": "**Where AI content actually goes deserves a note.** The direct desktop connection described below does not apply to the Office/WPS add-in, which uses the hosted route set out in this clause. When you use the platform AI channel in the desktop application, your content goes **directly** from your machine to OpenRouter and never passes through our servers — we only issue the quota key and cannot see your conversations. When you use the website's \"AI-assisted Skill drafting\", the brief you type is relayed to OpenRouter by our server. Either way, the content leaves the country you are in. When the international site issues your platform AI key and model list, it looks up your country or region from your IP address in a database kept on our own server, to decide which models are available in your region; the lookup is not sent to any third party, neither your IP address nor the result is stored, and the code is cached only on your device for up to 24 hours."
+          "text": "**Nội dung AI thực sự đi đâu là điều cần lưu ý.** Kết nối trực tiếp từ máy tính được mô tả dưới đây không áp dụng cho tiện ích bổ sung Office/WPS, vốn sử dụng tuyến qua máy chủ được nêu tại điều khoản này. Khi bạn sử dụng kênh AI của nền tảng trong ứng dụng máy tính, nội dung của bạn đi **trực tiếp** từ máy của bạn đến OpenRouter và không bao giờ đi qua máy chủ của chúng tôi — chúng tôi chỉ cấp khóa hạn mức và không thể thấy các cuộc trò chuyện của bạn. Khi bạn sử dụng tính năng “soạn Skill có AI hỗ trợ” trên trang web, mô tả yêu cầu bạn nhập được máy chủ của chúng tôi chuyển tiếp đến OpenRouter. Nội dung có thể được xử lý bên ngoài quốc gia nơi bạn đang ở. Khi trang quốc tế cấp khóa AI của nền tảng và danh sách mô hình cho bạn, trang tra cứu quốc gia hoặc khu vực của bạn từ địa chỉ IP của bạn trong một cơ sở dữ liệu lưu trên máy chủ của chính chúng tôi, để quyết định những mô hình nào khả dụng tại khu vực của bạn; việc tra cứu không được gửi đến bất kỳ bên thứ ba nào, cả địa chỉ IP của bạn lẫn kết quả đều không được lưu, và mã chỉ được lưu đệm trên thiết bị của bạn trong tối đa 24 giờ."
         },
         {
           "type": "p",
-          "text": "**Kiểm tra cập nhật ứng dụng.** Sau khi chọn trang web, ứng dụng máy tính định kỳ tải xuống một tệp kê khai cập nhật đã ký và, khi có phiên bản mới hơn, tải gói cập nhật hoặc trình cài đặt tương ứng. Mọi nội dung tải xuống đều được xác minh bằng khóa công khai tích hợp trong ứng dụng và mã băm trong tệp kê khai trước khi sử dụng. Các yêu cầu này chỉ tải tệp về; không tải lên bất kỳ dữ liệu tài liệu, dự án hay tài khoản nào, và máy chủ sẽ thấy địa chỉ IP của bạn cùng thời điểm gửi yêu cầu. Máy chủ được sử dụng: nguồn cập nhật của chúng tôi www.aiworkdeck.com (đường dẫn /update/desktop/) và lượt tải GitHub Release trên github.com (GitHub chuyển hướng đến máy chủ lưu trữ tệp của riêng mình để cung cấp tệp). Trang Trung Quốc thử nguồn cập nhật của chúng tôi trước rồi đến GitHub; trang quốc tế thử GitHub trước và **nếu không kết nối được GitHub (ví dụ trên mạng ở Trung Quốc đại lục) sẽ chuyển sang nguồn cập nhật của chúng tôi**, nơi cung cấp cùng các tệp đã ký. Bản dựng sạch (clean build) chỉ dùng nguồn cập nhật được ghi trong trình cài đặt, và các phiên bản chạy tách biệt (ví dụ khi đặt AWD_HOME) không kiểm tra cập nhật."
+          "text": "**Kiểm tra cập nhật ứng dụng.** Sau khi đã chọn trang, ứng dụng máy tính định kỳ tải về bản kê cập nhật có chữ ký và, khi có phiên bản mới hơn, gói cập nhật hoặc trình cài đặt tương ứng. Mọi thứ tải về đều được xác minh bằng khóa công khai tích hợp trong ứng dụng và các giá trị băm trong bản kê trước khi sử dụng. Các yêu cầu này chỉ lấy tệp; không có dữ liệu tài liệu, dự án hay tài khoản nào được tải lên, và máy chủ nhận địa chỉ IP của bạn, thời điểm yêu cầu và URL yêu cầu. Các máy chủ được sử dụng: nguồn cập nhật www.aiworkdeck.com (do Beijing Gongfu vận hành, đường dẫn /update/desktop/) và các tệp tải xuống từ GitHub Release trên github.com (GitHub chuyển hướng đến máy chủ lưu trữ tệp riêng của mình để cung cấp tệp). Trang Trung Quốc thử nguồn cập nhật đó trước và GitHub sau; trang quốc tế thử GitHub trước và, **nếu không thể kết nối đến GitHub (ví dụ trên mạng ở Trung Quốc đại lục), chuyển sang nguồn cập nhật đó**, nơi cung cấp cùng các tệp đã ký. Các bản dựng sạch chỉ sử dụng nguồn cập nhật được ghi sẵn vào trình cài đặt, và các phiên bản chạy cô lập (ví dụ có đặt AWD_HOME) không kiểm tra cập nhật."
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.relayInbox,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.relayInboxIntl
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.relayAssistants
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.assistantContext,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.assistantContext
         },
         {
           "type": "p",
@@ -372,56 +441,12 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "{__T_C_crossBorder__}"
         },
         {
-          "type": "table",
-          "head": [
-            "Transfer",
-            "Destination",
-            "Safeguard we rely on"
-          ],
-          "rows": [
-            [
-              "Running your account, wallet and the website itself",
-              "{__T_C_controllerHosting__}",
-              "Necessary for performance of your contract with us (Art. 49(1)(b) GDPR); contractual commitments with the hosting provider"
-            ],
-            [
-              "Content you send through the platform AI channel, the Office/WPS add-in or AI-assisted Skill drafting",
-              "United States (OpenRouter, Inc.)",
-              "Standard Contractual Clauses in the provider's terms, and necessity for performance of the feature you asked for"
-            ],
-            [
-              "Payments",
-              "Ireland and United States (Stripe)",
-              "Standard Contractual Clauses in Stripe's data processing agreement; EU-US Data Privacy Framework where applicable"
-            ],
-            [
-              "Installer downloads",
-              "United States (GitHub, Inc.)",
-              "Necessary for performance; Standard Contractual Clauses in the provider's terms"
-            ],
-            [
-              "Tệp cập nhật ứng dụng khi không kết nối được GitHub",
-              "Trung Quốc đại lục (máy chủ của chúng tôi tại Bắc Kinh, www.aiworkdeck.com)",
-              "Cần thiết cho chức năng cập nhật mà bạn sử dụng; máy chủ chỉ thấy địa chỉ IP của bạn và thời điểm gửi yêu cầu"
-            ],
-            [
-              "Product feedback you choose to send",
-              "Mainland China (our own server)",
-              "Your explicit consent, given by sending the feedback (Art. 49(1)(a) GDPR)"
-            ]
-          ]
-        },
-        {
-          "type": "callout",
-          "text": "**Feedback you send reaches a server in mainland China. We want you to know that before you press send.** The feedback inbox is a machine we operate in Beijing, shared with our China service. Chinese law gives state authorities powers to compel access to data held there that are broader than those in the EEA, the UK or Hong Kong, and no contractual safeguard we could offer would change that. We therefore treat feedback as consent-based and entirely optional: the product works exactly the same if you never send any. **Do not paste client material, case details or anything confidential into a feedback message.** If you want to report a problem without that transfer, email us instead and say so."
-        },
-        {
-          "type": "callout",
-          "text": "**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads from this site are currently served only by GitHub, which cannot be avoided. When GitHub cannot be reached, the desktop app's update files come from our Beijing server www.aiworkdeck.com, which sees only your IP address and the time of the request."
+          "type": "p",
+          "text": "Phản hồi về sản phẩm hoàn toàn là tùy chọn. Không đưa vào đó tài liệu của khách hàng, chi tiết vụ việc hoặc thông tin bí mật."
         },
         {
           "type": "p",
-          "text": "Where a transfer rests on your consent, you can withdraw it at any time — stop sending feedback, or switch the AI channel — and we stop the corresponding transfer. Withdrawal does not affect the lawfulness of what happened before it. You can ask us for a copy of the relevant transfer safeguards by email."
+          "text": "Ứng dụng máy tính có thể dùng nhà cung cấp mô hình của riêng bạn hoặc một mô hình cục bộ để thay thế; khi đó nội dung AI không đi qua OpenRouter."
         }
       ]
     },
@@ -431,7 +456,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "callout",
-          "text": "**Add-in document and conversation retention.** Inline document bodies and raw tool arguments/results are used for the current turn and transient memory caches, not stored in the request queue or conversation history. The add-in does not automatically create durable conversation summaries. Queued input bodies expire after at most 30 minutes and may be evicted earlier or lost on restart; a new upload is then required. User messages, AI replies and reasoning remain as conversation history **until the user deletes the conversation, with no separate automatic expiry**. This includes document text pasted by the user or quoted by the AI. Conversation deletion also removes queue requests and derived summaries and clears document caches; billing usage records remain. Copies already mirrored to a desktop project follow that project's rules and are not remotely erased by deleting the cloud conversation. Earlier versions stored inline bodies in the queue and tool excerpts and summaries in conversation storage. This update removes historical inline bodies from the live request queue. It also removes raw tool excerpts and derived summaries from conversations still identifiable as Office/WPS add-in conversations through their request-source records. Historical conversations without those source records cannot be reliably classified and are not covered by this Office-specific cleanup. Operational backups and material already sent to third parties are separate; this is not a promise of retrospective erasure of every copy."
+          "text": "**Lưu giữ tài liệu và cuộc trò chuyện của tiện ích bổ sung.** Nội dung tài liệu gửi kèm trực tiếp và các tham số/kết quả công cụ thô được dùng cho lượt hiện tại và bộ nhớ đệm tạm thời, không được lưu trong hàng đợi yêu cầu hay lịch sử trò chuyện. Tiện ích bổ sung không tự động tạo bản tóm tắt cuộc trò chuyện được lưu bền vững. Nội dung đầu vào trong hàng đợi hết hạn sau tối đa 30 phút và có thể bị loại bỏ sớm hơn hoặc bị mất khi khởi động lại; khi đó cần tải lên lại. Tin nhắn của người dùng, câu trả lời của AI và phần suy luận được giữ làm lịch sử trò chuyện **cho đến khi người dùng xóa cuộc trò chuyện, không có thời hạn tự động hết hạn riêng**. Trong đó bao gồm văn bản tài liệu do người dùng dán vào hoặc do AI trích dẫn. Việc xóa cuộc trò chuyện cũng xóa các yêu cầu trong hàng đợi và các bản tóm tắt phái sinh, đồng thời xóa bộ nhớ đệm tài liệu; hồ sơ sử dụng để tính phí vẫn được giữ. Các bản sao đã đồng bộ sang một dự án trên máy tính tuân theo quy tắc của dự án đó và không bị xóa từ xa khi xóa cuộc trò chuyện trên đám mây. Các phiên bản trước đây lưu nội dung gửi kèm trong hàng đợi, còn đoạn trích và bản tóm tắt của công cụ trong kho lưu trữ trò chuyện. Bản sao lưu vận hành và tài liệu đã gửi cho bên thứ ba là vấn đề riêng; đây không phải là cam kết xóa hồi tố mọi bản sao."
         },
         {
           "type": "table",
@@ -465,30 +490,34 @@ export const legalDoc: LegalDocument = hydrate({
               "24 months, or until the reported issue is closed and any reply to you is sent, whichever is later; deleted on request at any time"
             ],
             [
-              "Anonymous telemetry",
+              "Thống kê sử dụng",
               "24 months, then deleted on a rolling basis"
             ],
             [
               "Server logs",
-              "90 days"
+              "Sáu tháng dương lịch"
             ],
             [
-                "Đồng bộ kho tri thức của nhóm/hãng (Team Vault)",
-                "Lưu trong thời gian nhóm hoặc hãng còn tồn tại; tệp đã xóa và các phiên bản trước được giữ làm lịch sử để có thể khôi phục; nội dung do thành viên viết vẫn ở trong kho của nhóm sau khi thành viên đó rời đi. Liên hệ chúng tôi để xóa toàn bộ kho của nhóm hoặc hãng. Nội dung kho chỉ được gửi tới mô hình AI khi thành viên dùng một tính năng AI đọc nội dung đó (ví dụ bộ nhớ nhóm trong trò chuyện AI); chúng tôi không dùng nội dung này để huấn luyện mô hình",
+              "Đồng bộ kho tri thức của nhóm/hãng (Team Vault)",
+              "Lưu trong thời gian nhóm hoặc hãng còn tồn tại; tệp đã xóa và các phiên bản trước được giữ làm lịch sử để có thể khôi phục; nội dung do thành viên viết vẫn ở trong kho của nhóm sau khi thành viên đó rời đi. Liên hệ chúng tôi để xóa toàn bộ kho của nhóm hoặc hãng. Nội dung kho chỉ được gửi tới mô hình AI khi thành viên dùng một tính năng AI đọc nội dung đó (ví dụ bộ nhớ nhóm trong trò chuyện AI); chúng tôi không dùng nội dung này để huấn luyện mô hình"
             ],
             [
-                "Bảng khối lượng công việc của nhóm (tùy chọn)",
-                "Không nhận dữ liệu nào cho đến khi quản trị viên hãng (nhóm không thuộc hãng: quản trị viên nhóm) bật bảng; khi bật, máy tính có thể gửi tối đa 30 ngày gần nhất. Tắt sẽ ẩn dữ liệu nhưng vẫn lưu giữ. Lưu trong thời gian nhóm còn tồn tại; nhóm chuyển sang hãng khác sẽ mang theo lịch sử và quản trị viên nhóm trụ sở của hãng đó có thể xem. Khi thành viên xóa tài khoản, dữ liệu của họ được ẩn danh ngay lập tức, nhóm chỉ giữ tổng số ẩn danh; bạn cũng có thể liên hệ chúng tôi để xóa",
-            ],
+              "Bảng khối lượng công việc của nhóm (tùy chọn)",
+              "Không nhận dữ liệu nào cho đến khi quản trị viên hãng (nhóm không thuộc hãng: quản trị viên nhóm) bật bảng; khi bật, máy tính có thể gửi tối đa 30 ngày gần nhất. Tắt sẽ ẩn dữ liệu nhưng vẫn lưu giữ. Lưu trong thời gian nhóm còn tồn tại; nhóm chuyển sang hãng khác sẽ mang theo lịch sử và quản trị viên nhóm trụ sở của hãng đó có thể xem. Khi thành viên xóa tài khoản, dữ liệu của họ được ẩn danh ngay lập tức, nhóm chỉ giữ tổng số ẩn danh; bạn cũng có thể liên hệ chúng tôi để xóa"
+            ]
           ]
         },
         {
           "type": "callout",
-          "text": "**On deletion.** You can close your account yourself from your account page. Within 30 days we delete your profile, credentials, account key hashes and session data, and we anonymise everything else that is not covered by the retention rule above. What survives is the financial record: order and ledger rows, stripped down to the transaction identifier, amount, tax data and dates needed to satisfy tax and company law. That subset is not something we are allowed to delete on request, and no provider in this position can honestly promise otherwise."
+          "text": "**Về việc xóa.** Bạn có thể tự đóng tài khoản từ trang tài khoản của mình. Trong vòng 30 ngày, chúng tôi xóa hồ sơ cá nhân, thông tin xác thực, mã băm của khóa tài khoản và dữ liệu phiên của bạn, và chúng tôi ẩn danh hóa mọi thứ khác không thuộc quy tắc lưu giữ nêu trên. Ngoài nhật ký máy chủ và bản sao lưu, vốn tuân theo bảng trên và đoạn tiếp theo, những gì còn lại là hồ sơ tài chính: các dòng đơn hàng và sổ cái, được rút gọn chỉ còn mã giao dịch, số tiền, dữ liệu thuế và các mốc ngày cần thiết để tuân thủ pháp luật thuế và pháp luật doanh nghiệp. Tập dữ liệu đó là thứ chúng tôi không được phép xóa theo yêu cầu, và không nhà cung cấp nào ở vị trí này có thể hứa khác đi một cách trung thực."
         },
         {
           "type": "p",
-          "text": "**Lịch sử dự án trong bản sao lưu đám mây.** Khi tắt lịch sử phiên bản của một dự án (xóa lịch sử của dự án) hoặc xóa dự án, các bản sao lịch sử của dự án đó cũng bị xóa khỏi bản sao lưu đám mây (nếu đang ngoại tuyến thì thực hiện ở lần kết nối tiếp theo); các bản sao trong bản sao lưu máy chủ đã mã hóa của chúng tôi hết hạn trong vòng 28 ngày."
+          "text": "**Lịch sử dự án trong sao lưu đám mây.** Tắt lịch sử phiên bản của một dự án (xóa lịch sử của dự án) hoặc xóa dự án cũng sẽ xóa các bản sao lịch sử của dự án đó khỏi sao lưu đám mây (khi ngoại tuyến thì vào lần kết nối tiếp theo); các bản sao trong bản sao lưu máy chủ được đề cập ở đoạn tiếp theo."
+        },
+        {
+          "type": "p",
+          "text": "**Bản sao trong bản sao lưu.** Các bản sao trong bản sao lưu không biến mất ngay khi bạn xóa nội dung hoặc đóng tài khoản. Các bản sao lưu định kỳ trong kho lưu trữ sao lưu bị xóa theo quy tắc hết hạn 21 ngày, phiên bản cũ được giữ thêm 7 ngày, và các bản sao lưu định kỳ trên máy chủ lần lượt được thay thế bằng bản mới."
         },
         {
           "type": "p",
@@ -542,7 +571,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "How to exercise them: edit your details, revoke account keys, switch telemetry off, and close your account yourself from your account page. For anything else, write to  saying which account you mean and what you want. We may ask you to verify your identity, and we will not ask for more identifying data than necessary to do so."
+          "text": "Cách thực hiện các quyền: Chỉnh sửa thông tin, thu hồi khóa tài khoản và đóng tài khoản từ trang tài khoản của bạn; tắt thống kê sử dụng trong phần cài đặt trên máy tính. Đối với mọi việc khác, hãy viết thư đến {__T_E_contactEmail__}, nêu rõ bạn đang nói đến tài khoản nào và bạn muốn gì. Chúng tôi có thể yêu cầu bạn xác minh danh tính, và chúng tôi sẽ không yêu cầu nhiều dữ liệu nhận dạng hơn mức cần thiết cho việc đó."
         },
         {
           "type": "callout",
@@ -560,7 +589,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "Cha mẹ hoặc người giám hộ nhận biết được trường hợp như vậy có thể liên hệ với chúng tôi tại và chúng tôi sẽ xử lý ngay không chậm trễ."
+          "text": "Cha mẹ hoặc người giám hộ phát hiện trường hợp như vậy có thể liên hệ với chúng tôi qua {__T_E_contactEmail__} và chúng tôi sẽ xử lý không chậm trễ."
         }
       ]
     },
@@ -584,7 +613,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "Về bất kỳ câu hỏi, yêu cầu hoặc khiếu nại nào liên quan đến chính sách này hoặc cách chúng tôi xử lý dữ liệu cá nhân của bạn, vui lòng gửi thư tới . Chúng tôi sẽ trả lời trong vòng một tháng."
+          "text": "Đối với mọi câu hỏi, yêu cầu hoặc khiếu nại về chính sách này hoặc cách chúng tôi xử lý dữ liệu cá nhân của bạn, hãy viết thư đến {__T_E_contactEmail__}. Chúng tôi trả lời trong vòng một tháng."
         },
         {
           "type": "p",

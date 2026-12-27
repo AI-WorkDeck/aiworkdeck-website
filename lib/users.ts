@@ -1,3 +1,4 @@
+import type Database from 'better-sqlite3';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -35,6 +36,9 @@ export interface User {
   bio?: string;
   createdAt: string;
   lastLoginAt?: string;
+  /** 国际站：同意过的条款版本与时点（lib/terms-consent.ts）。没有值就是没有同意过。 */
+  termsVersion?: string;
+  termsAcceptedAt?: string;
   /**
    * 头像上传时点。有值即「这个用户有头像」，文件恒为 `data/avatars/<id>.webp`
    * （见 lib/avatars.ts）。
@@ -392,8 +396,8 @@ export function createExternalIdentityUser(displayName: string): User {
  * 新建账号暂时没有口令（`passwordHash` 留空串），首次验证后须完成设密。
  * `created` 让前端引导补昵称。
  */
-export function findOrCreateByEmail(email: string): { user: User; created: boolean } {
-  return withTransaction(() => {
+export function findOrCreateByEmail(email: string, agreement?: TermsAgreement): { user: User; created: boolean } {
+  return withTransaction(db => {
   const users = readUsers();
   const now = new Date().toISOString();
   const existing = users.find(u => u.email === email && !isDeletedUser(u));
@@ -415,6 +419,12 @@ export function findOrCreateByEmail(email: string): { user: User; created: boole
     displayName: maskEmailForName(email),
     createdAt: now,
   };
+  // 先写同意记录：写不进去就抛错，账户也不建；账户和同意状态随后一次写进文件
+  if (agreement) {
+    writeAgreement(db, user.id, agreement, now);
+    user.termsVersion = agreement.version;
+    user.termsAcceptedAt = now;
+  }
   users.push(user);
   writeUsers(users);
   return { user, created: true };
@@ -666,5 +676,40 @@ export function recordUserLogin(userId: string, at: string) {
     if (!user || (user.lastLoginAt && user.lastLoginAt >= at)) return;
     user.lastLoginAt = at;
     writeUsers(users);
+  });
+}
+
+/** 已注销的账户和注销时间。 */
+export function closedAccounts(): { id: string; deletedAt: string }[] {
+  return readUsers().flatMap(u => u.deletedAt ? [{ id: u.id, deletedAt: u.deletedAt }] : []);
+}
+
+/** 一次同意：条款版本、签约公司、在哪里同意、当时看的是哪种语言的文字（桌面版等打开网页看的，不知道就是 null）。 */
+export interface TermsAgreement { version: string; company: string; source: string; textLang: 'zh' | 'en' | null }
+
+function writeAgreement(db: Database.Database, userId: string, a: TermsAgreement, at: string): void {
+  db.prepare('INSERT INTO terms_agreement (userId, termsVersion, textLang, agreedAt, company, source) VALUES (?, ?, ?, ?, ?, ?)')
+    .run(userId, a.version, a.textLang, at, a.company, a.source);
+}
+
+/** 只由 lib/terms-consent.ts 调用；`alsoRecord` 与这次同意一起写成或一起不写。两个字段只说明现在的状态；每次同意另存一行，换版本不覆盖，注销不删。 */
+export function updateTermsAcceptance(userId: string, agreement: TermsAgreement, alsoRecord?: (db: Database.Database, at: string) => void): boolean {
+  return withTransaction(db => {
+    const users = readUsers();
+    const user = users.find(u => u.id === userId && !isDeletedUser(u));
+    if (!user) return false;
+    if (user.termsVersion === agreement.version) {
+      // 状态已是同意、记录却不在（写入中断过）：补上，时间用当时的
+      const kept = db.prepare('SELECT 1 FROM terms_agreement WHERE userId = ? AND termsVersion = ?').get(userId, agreement.version);
+      if (!kept) writeAgreement(db, userId, agreement, user.termsAcceptedAt ?? new Date().toISOString());
+      return true;
+    }
+    const at = new Date().toISOString();
+    writeAgreement(db, userId, agreement, at);
+    alsoRecord?.(db, at);
+    user.termsVersion = agreement.version;
+    user.termsAcceptedAt = at;
+    writeUsers(users);
+    return true;
   });
 }

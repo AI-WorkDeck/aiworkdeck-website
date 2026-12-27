@@ -56,6 +56,16 @@ assert.equal(answered.status,200,await answered.clone().text());
 assert.deepEqual([relayed.model,relayed.provider,relayed.service_tier],['a/two-prices',{zdr:true,data_collection:'deny',ignore:IGNORE,max_price:{prompt:2,completion:3}},undefined]);
 assert.equal((getDb().prepare("SELECT state FROM platform_ai_request WHERE userId='relay'").get() as {state:string}).state,'settled');
 
+// Ten at once wait for their turn. The supplier is not asked again after a 429: what it charges then is not documented.
+const {QUEUE_LIMITS}=await import('@/lib/platform-ai/queue');QUEUE_LIMITS.pollMs=10;
+let running=0,most=0,asked=0,refuse=false;
+const slow=(async()=>{asked++;if(refuse)return Response.json({error:{code:'limit_requests',message:'Rate limit exceeded'}},{status:429});most=Math.max(most,++running);await new Promise(r=>setTimeout(r,100));running--;
+  return Response.json({choices:[{message:{content:'ok'},finish_reason:'stop'}],usage:{prompt_tokens:1000,completion_tokens:1000,total_tokens:2000,cost:0.004}});}) as typeof fetch;
+const text=()=>chatCompletion('relay',new Request('https://www.workdeck.ai/api/account/ai/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:'a/good',messages:[{role:'user',content:'hi'}],max_tokens:1000})}),slow);
+assert.ok((await Promise.all(Array.from({length:10},text))).every(r=>r.status===200));assert.deepEqual([asked,most],[10,4]);
+asked=0;refuse=true;await assert.rejects(text(),/busy/);assert.equal(asked,1);
+assert.deepEqual(getDb().prepare("SELECT state,COUNT(*) n FROM platform_ai_request GROUP BY state ORDER BY state").all(),[{state:'released',n:1},{state:'settled',n:11}]);
+
 // The list cannot be read: nothing is loosened. Only models whose providers are fixed in the code are offered.
 listUp=false;reset();
 const warn=console.warn;console.warn=()=>{};
