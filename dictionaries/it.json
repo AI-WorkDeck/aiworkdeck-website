@@ -1179,6 +1179,7 @@
     "ledgerEmpty": "Nessuna transazione per il momento",
     "aiCarryLine": "I piccoli addebiti vengono sommati e detratti dal tuo saldo a scatti di {unit}. Non ancora detratto: {amount}.",
     "searchPriceCorrection": "Correzione del prezzo della ricerca web",
+    "backgroundModelRefund": "L'elaborazione in background ha usato un modello più costoso; la differenza è stata restituita",
     "colTime": "Ora",
     "colKind": "Tipo",
     "colAmount": "Importo",
