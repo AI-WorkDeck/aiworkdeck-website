@@ -973,7 +973,7 @@
   },
   "authPage": {
     "loginTitle": "Daftar masuk",
-    "registerTitle": "Daftar",
+    "registerTitle": "Cipta akaun",
     "loginTab": "Daftar masuk",
     "registerTab": "Daftar",
     "account": "Nama pengguna atau e-mel",
@@ -1742,6 +1742,41 @@
         "0.97.1: sambungan akan beralih kepada tandatangan keselamatan baharu. Sambungan yang sudah dipasang terus berfungsi. Untuk memasang sambungan dengan tandatangan baharu, kemas kini kepada versi ini dahulu."
       ]
     },
+    "release0980": {
+      "headline": "Ruang “Pembantu” baharu; Windows kini juga boleh bertukar antara “Sembang” dan “Meja Kerja”",
+      "knownIssues": {
+        "title": "Isu yang diketahui: kandungan boleh hilang dalam keadaan berikut",
+        "items": [
+          {
+            "what": "Teks yang baru anda ubah dalam kotak teks PowerPoint atau sel Excel mungkin tidak ditulis ke dalam fail semasa disimpan, walaupun “Disimpan” dipaparkan. Ini lebih kerap berlaku di Windows.",
+            "workaround": "Buat masa ini: selepas menyimpan, tutup fail dan buka semula untuk menyemaknya. Buat perubahan penting pada pembentangan dan hamparan dalam PowerPoint, Excel atau WPS. Versi terdahulu juga mempunyai masalah ini. Pembaikan dirancang dalam 0.98.1."
+          },
+          {
+            "what": "Di Mac dan Windows, fail asal akan hilang jika anda hanya menukar huruf besar/kecil pada nama fail, atau mengimport, memuat naik, menyalin, mengalihkan atau menyahzip fail yang namanya hanya berbeza huruf besar/kecil daripada fail sedia ada.",
+            "workaround": "Buat masa ini: untuk menukar huruf besar/kecil, tukar dahulu kepada nama lain, kemudian kepada nama yang dikehendaki. Sebelum menambah fail, pastikan tiada fail yang namanya hanya berbeza huruf besar/kecil. Versi terdahulu juga mempunyai masalah ini. Pembaikan dirancang dalam 0.98.1."
+          },
+          {
+            "what": "Dalam projek yang failnya disimpan di dalam aplikasi, menamakan semula folder dan kemudian menggunakan semula nama lamanya boleh menyebabkan fail yang sama nama dalam kedua-dua folder saling menimpa. Projek yang dibuka daripada folder pada komputer anda tidak terjejas.",
+            "workaround": "Buat masa ini: selepas menamakan semula folder, jangan cipta, import atau namakan folder lain dengan nama lama. Versi terdahulu juga mempunyai masalah ini. Pembaikan dirancang dalam 0.98.1."
+          },
+          {
+            "what": "Apabila AI mencipta pembentangan dengan nama yang sama seperti fail yang sudah ada dalam projek, fail sedia ada akan ditimpa.",
+            "workaround": "Buat masa ini: pilih nama lain sebelum menciptanya. Jika fail sudah ditimpa, kembali kepada keadaan sebelum penciptaan melalui “Versi”; seluruh projek akan turut kembali. Pembaikan dirancang dalam 0.99.0."
+          },
+          {
+            "what": "Apabila anda menyalin, mengalihkan, menamakan semula atau menyahzip fail ke lokasi yang dahulunya mempunyai fail yang sama nama dan kini berada dalam tong kitar semula, kandungan fail lama itu akan ditimpa, dan memulihkannya tidak mengembalikan kandungan tersebut. Perkara yang sama berlaku pada fail yang sama nama yang ada dalam folder pada komputer anda tetapi belum dipaparkan dalam projek.",
+            "workaround": "Buat masa ini: semak tong kitar semula dahulu. Jika ada fail yang sama nama, pulihkan fail itu atau beri nama lain kepada fail baharu. Selepas menambah fail ke dalam folder pada komputer anda, tunggu sehingga fail itu dipaparkan dalam projek. Versi terdahulu juga mempunyai masalah ini. Pembaikan dirancang selewat-lewatnya dalam 0.99.0."
+          }
+        ]
+      },
+      "items": [
+        "Ruang “Pembantu” baharu: buka dari bar kiri untuk bersembang dengan pembantu, memberinya kerja berterusan di “Arahan Tetap”, melihat perkara yang menunggu anda di “Perlu keputusan anda”, serta mengurus memori dan profilnya.",
+        "Di Windows, anda kini juga boleh bertukar antara “Sembang” dan “Meja Kerja”: gunakan Sembang untuk berbual dengan AI dan membuat draf, dan Meja Kerja untuk membuka fail kes, pepohon fail dan editor.",
+        "AI tahu keputusan anda: dalam jawapan seterusnya, AI tahu perubahan mana yang anda terima, tolak, buat asal atau ubah, termasuk selepas dimulakan semula.",
+        "Word dan Excel lebih tepat: dalam salinan bersih Word, lajur jadual yang dipadam dibuang dengan betul dan tanda perenggan yang dipadam digabungkan dengan betul. Formula Excel tanpa hasil yang disimpan dianggap tidak diketahui, bukan lagi 0.",
+        "Keselamatan: semakan hak akses projek dan fail diperketat. Jika anda mengendalikan pelayan sendiri dengan beberapa pengguna, sila kemas kini segera."
+      ]
+    },
     "release0960": {
       "headline": "Enjin dokumen dinaik taraf dengan lorekan ulasan, sandaran kemas kini dari tanah besar China, dan ruang kerja AI lebih kemas",
       "items": [
@@ -1896,7 +1931,7 @@
       "wxFailed": "Tidak dapat membuka program mini. Sahkan maklumat hubungan anda dan cipta kata laluan di bawah.",
       "wxOr": "Atau sahkan maklumat hubungan anda dan cipta kata laluan di bawah",
       "readyTitle": "Akaun sedia",
-      "readyDesc": "AI WorkDeck dipasang pada komputer anda. Buka alamat di bawah dalam pelayar desktop anda dan log masuk untuk memuat turun.",
+      "readyDesc": "AI WorkDeck berfungsi pada komputer anda. Buka alamat di bawah pada komputer anda untuk memuat turunnya, kemudian log masuk dengan akaun ini.",
       "desktopStep": "Buka dalam pelayar desktop anda",
       "copyLink": "Salin pautan muat turun",
       "copied": "Disalin",
@@ -1976,8 +2011,9 @@
       },
       "login": {
         "title": "Buka aplikasi desktop dan log masuk",
-        "descPhone": "Buka AI WorkDeck — skrin log masuk adalah perkara pertama yang anda lihat. Log masuk dengan nombor telefon dan kata laluan anda. Pengguna baharu? Pilih “Belum ada kata laluan? Tetapkan satu”, sahkan nombor anda dan tetapkan kata laluan.",
-        "descEmail": "Buka AI WorkDeck — skrin log masuk adalah perkara pertama yang anda lihat. Log masuk dengan e-mel dan kata laluan anda. Pengguna baharu? Pilih “Belum ada kata laluan? Tetapkan satu”, sahkan e-mel anda dan tetapkan kata laluan.",
+        "descPhone": "Buka AI WorkDeck. Anda akan diminta log masuk apabila menggunakan AI buat kali pertama. Log masuk dengan nombor telefon dan kata laluan anda. Pengguna baharu? Pilih “Pertama kali / Cipta kata laluan”, sahkan nombor anda dan tetapkan kata laluan.",
+        "descEmail": "Buka AI WorkDeck. Anda akan diminta log masuk apabila menggunakan AI buat kali pertama. Log masuk dengan e-mel dan kata laluan anda. Pengguna baharu? Pilih “Pertama kali / Cipta kata laluan”, sahkan e-mel anda dan tetapkan kata laluan.",
+        "firstTime": "Pertama kali / Cipta kata laluan",
         "mockSubtitle": "Meja kerja AI untuk profesional undang-undang",
         "phonePlaceholder": "Nombor telefon",
         "emailPlaceholder": "Alamat e-mel",
@@ -3043,5 +3079,17 @@
     "dataCreditsTitle": "Kredit data",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Penentuan negara untuk model AI menggunakan pangkalan data IP to Country Lite, dilesenkan di bawah CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Akaun anda sudah sedia",
+    "signedInAs": "Akaun: {account}",
+    "downloadMac": "Muat turun untuk Mac",
+    "downloadWin": "Muat turun untuk Windows",
+    "downloadOther": "Muat turun apl desktop",
+    "downloading": "Memuat turun",
+    "downloadingNext": "Selepas dipasang, buka apl dan log masuk dengan akaun ini.",
+    "web": "Mula sekarang dalam pelayar",
+    "webNote": "Tiada apa-apa perlu dipasang. Pembukaan pertama memuat turun kira-kira 100 MB.",
+    "account": "Pergi ke akaun saya"
   }
 }

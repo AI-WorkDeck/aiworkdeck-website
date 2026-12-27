@@ -1013,7 +1013,7 @@
   },
   "authPage": {
     "loginTitle": "Entrar",
-    "registerTitle": "Registrar-se",
+    "registerTitle": "Criar uma conta",
     "loginTab": "Entrar",
     "registerTab": "Registro",
     "account": "Nome de usuário ou e-mail",
@@ -1782,6 +1782,41 @@
         "0.97.1: as extensões passarão a usar uma nova assinatura de segurança. As que você já tem continuam funcionando. Para instalar extensões publicadas com a nova assinatura, atualize primeiro para esta versão."
       ]
     },
+    "release0980": {
+      "headline": "Nova área “Assistentes”; o Windows também permite alternar entre “Conversa” e “Bancada”",
+      "knownIssues": {
+        "title": "Problemas conhecidos: nestes casos, pode haver perda de conteúdo",
+        "items": [
+          {
+            "what": "O texto que você acabou de alterar em uma caixa de texto do PowerPoint ou em uma célula do Excel pode não ser gravado no arquivo ao salvar, mesmo que apareça “Salvo”. Isso é mais comum no Windows.",
+            "workaround": "Por enquanto: depois de salvar, feche o arquivo e abra-o de novo para conferir. Faça as alterações importantes em apresentações e planilhas no PowerPoint, no Excel ou no WPS. As versões anteriores têm o mesmo problema. A correção está prevista para a 0.98.1."
+          },
+          {
+            "what": "No Mac e no Windows, mudar apenas maiúsculas e minúsculas no nome de um arquivo, ou importar, enviar, copiar, mover ou descompactar um arquivo cujo nome só difere nisso de outro já existente, faz perder o arquivo original.",
+            "workaround": "Por enquanto: para mudar maiúsculas e minúsculas, dê primeiro outro nome ao arquivo e depois o nome desejado. Antes de adicionar arquivos, confira se não há nenhum cujo nome só difira nisso. As versões anteriores têm o mesmo problema. A correção está prevista para a 0.98.1."
+          },
+          {
+            "what": "Em projetos cujos arquivos ficam guardados no aplicativo, renomear uma pasta e depois usar de novo o nome antigo pode fazer com que arquivos de mesmo nome nas duas pastas sobrescrevam uns aos outros. Projetos abertos a partir de uma pasta do seu computador não são afetados.",
+            "workaround": "Por enquanto: depois de renomear uma pasta, não crie, importe nem nomeie outra pasta com o nome antigo. As versões anteriores têm o mesmo problema. A correção está prevista para a 0.98.1."
+          },
+          {
+            "what": "Quando a IA cria uma apresentação com o mesmo nome de um arquivo que já está no projeto, o arquivo existente é sobrescrito.",
+            "workaround": "Por enquanto: escolha outro nome antes de gerar. Se um arquivo já foi sobrescrito, volte em “Versões” ao ponto anterior à geração; o projeto inteiro volta junto. A correção está prevista para a 0.99.0."
+          },
+          {
+            "what": "Ao copiar, mover, renomear ou descompactar um arquivo para um local onde antes havia outro de mesmo nome que agora está na lixeira, o conteúdo desse arquivo antigo é sobrescrito, e restaurá-lo não o traz de volta. O mesmo acontece com um arquivo de mesmo nome que está na pasta do seu computador, mas ainda não aparece no projeto.",
+            "workaround": "Por enquanto: confira primeiro a lixeira. Se houver um arquivo de mesmo nome, restaure-o ou dê outro nome ao arquivo novo. Depois de colocar um arquivo na pasta do seu computador, espere até ele aparecer no projeto. As versões anteriores têm o mesmo problema. A correção está prevista, no máximo, para a 0.99.0."
+          }
+        ]
+      },
+      "items": [
+        "Nova área “Assistentes”: pela barra à esquerda, converse com um assistente, passe a ele trabalhos contínuos em “Instruções permanentes”, veja o que depende de você em “Aguardando decisão” e gerencie a memória e o perfil dele.",
+        "No Windows, agora também dá para alternar entre “Conversa” e “Bancada”: na Conversa você fala com a IA e redige; na Bancada abre os casos, a árvore de arquivos e o editor.",
+        "A IA sabe o que você decidiu: na resposta seguinte, ela sabe quais das alterações dela você aceitou, recusou, desfez ou modificou, mesmo depois de reiniciar.",
+        "Word e Excel mais precisos: nas versões limpas do Word, as colunas de tabela excluídas são removidas corretamente e as marcas de parágrafo excluídas são unidas corretamente. Uma fórmula do Excel sem resultado salvo é tratada como desconhecida, e não como 0.",
+        "Segurança: verificações de acesso mais rigorosas para projetos e arquivos. Se você mantém seu próprio servidor com vários usuários, atualize o quanto antes."
+      ]
+    },
     "release0960": {
       "headline": "Motor de documentos atualizado com sombreamento de comentários, fallback de atualização na China continental e espaço de IA mais limpo",
       "items": [
@@ -1936,7 +1971,7 @@
       "wxFailed": "Não foi possível abrir o mini programa. Verifique seu contato e crie uma senha abaixo.",
       "wxOr": "Ou verifique seu contato e crie uma senha abaixo",
       "readyTitle": "Conta pronta",
-      "readyDesc": "O AI WorkDeck é instalado no seu computador. Abra o endereço abaixo no navegador do seu desktop e entre para baixar.",
+      "readyDesc": "O AI WorkDeck funciona no seu computador. Abra o endereço abaixo no computador para baixá-lo e depois entre com esta conta.",
       "desktopStep": "Abrir no navegador do desktop",
       "copyLink": "Copiar link de download",
       "copied": "Copiado",
@@ -2016,8 +2051,9 @@
       },
       "login": {
         "title": "Abra o aplicativo de desktop e faça login",
-        "descPhone": "Abra o AI WorkDeck — a tela de login é a primeira coisa que você verá. Faça login com seu número de telefone e senha. É novo por aqui? Escolha “Ainda sem senha? Crie uma”, verifique seu número e defina uma senha.",
-        "descEmail": "Abra o AI WorkDeck — a tela de login é a primeira coisa que você verá. Faça login com seu e-mail e senha. É novo por aqui? Escolha “Ainda sem senha? Crie uma”, verifique seu e-mail e defina uma senha.",
+        "descPhone": "Abra o AI WorkDeck. Ele pedirá o login quando você usar a IA pela primeira vez. Faça login com seu número de telefone e senha. É novo por aqui? Escolha “Primeira vez / Criar senha”, verifique seu número e defina uma senha.",
+        "descEmail": "Abra o AI WorkDeck. Ele pedirá o login quando você usar a IA pela primeira vez. Faça login com seu e-mail e senha. É novo por aqui? Escolha “Primeira vez / Criar senha”, verifique seu e-mail e defina uma senha.",
+        "firstTime": "Primeira vez / Criar senha",
         "mockSubtitle": "A bancada de trabalho com IA para profissionais do direito",
         "phonePlaceholder": "Número de telefone",
         "emailPlaceholder": "Endereço de e-mail",
@@ -3107,5 +3143,17 @@
     "dataCreditsTitle": "Créditos de dados",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "A identificação do país para os modelos de IA usa o banco de dados IP to Country Lite, licenciado sob CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Sua conta está pronta",
+    "signedInAs": "Conta: {account}",
+    "downloadMac": "Baixar para Mac",
+    "downloadWin": "Baixar para Windows",
+    "downloadOther": "Baixar o aplicativo desktop",
+    "downloading": "Baixando",
+    "downloadingNext": "Depois de instalar, abra o aplicativo e entre com esta conta.",
+    "web": "Começar agora no navegador",
+    "webNote": "Nada para instalar. O primeiro acesso baixa cerca de 100 MB.",
+    "account": "Ir para minha conta"
   }
 }

@@ -973,7 +973,7 @@
   },
   "authPage": {
     "loginTitle": "Giriş yap",
-    "registerTitle": "Kaydet",
+    "registerTitle": "Hesap oluştur",
     "loginTab": "Giriş yap",
     "registerTab": "Kaydet",
     "account": "Kullanıcı adı veya e-posta",
@@ -1742,6 +1742,41 @@
         "0.97.1: uzantılar yeni bir güvenlik imzasına geçiyor. Yüklü uzantılarınız çalışmaya devam eder. Yeni imzayla yayımlanan uzantıları yüklemek için önce bu sürüme güncelleyin."
       ]
     },
+    "release0980": {
+      "headline": "Yeni “Asistanlar” bölümü; Windows’ta da “Sohbet” / “Çalışma Alanı” geçişi",
+      "knownIssues": {
+        "title": "Bilinen sorunlar: bu durumlarda içerik kaybolabilir",
+        "items": [
+          {
+            "what": "PowerPoint metin kutusunda veya Excel hücresinde az önce değiştirdiğiniz metin, “Kaydedildi” yazsa bile kaydederken dosyaya yazılmayabilir. Bu, Windows’ta daha sık görülür.",
+            "workaround": "Şimdilik: kaydettikten sonra dosyayı kapatın ve kontrol etmek için yeniden açın. Önemli sunu ve tablolardaki değişiklikleri PowerPoint, Excel veya WPS’te yapın. Önceki sürümlerde de aynı sorun var. Düzeltme 0.98.1 için planlanıyor."
+          },
+          {
+            "what": "Mac ve Windows’ta bir dosya adının yalnızca büyük/küçük harflerini değiştirmek ya da adı mevcut bir dosyadan yalnızca büyük/küçük harfle ayrılan bir dosyayı içe aktarmak, yüklemek, kopyalamak, taşımak veya arşivden çıkarmak özgün dosyanın kaybolmasına yol açar.",
+            "workaround": "Şimdilik: harfleri değiştirmek için dosyaya önce başka bir ad, sonra istediğiniz adı verin. Dosya eklemeden önce, adı yalnızca büyük/küçük harfle ayrılan bir dosya olmadığından emin olun. Önceki sürümlerde de aynı sorun var. Düzeltme 0.98.1 için planlanıyor."
+          },
+          {
+            "what": "Dosyaları uygulamanın içinde tutulan projelerde, bir klasörü yeniden adlandırıp eski adını tekrar kullanmak, iki klasördeki aynı adlı dosyaların birbirinin üzerine yazılmasına neden olabilir. Bilgisayarınızdaki bir klasörden açılan projeler etkilenmez.",
+            "workaround": "Şimdilik: bir klasörü yeniden adlandırdıktan sonra eski adla başka bir klasör oluşturmayın, içe aktarmayın veya adlandırmayın. Önceki sürümlerde de aynı sorun var. Düzeltme 0.98.1 için planlanıyor."
+          },
+          {
+            "what": "Yapay zekâ, projede zaten bulunan bir dosyayla aynı adda bir sunu oluşturduğunda mevcut dosyanın üzerine yazılır.",
+            "workaround": "Şimdilik: oluşturmadan önce başka bir ad seçin. Bir dosyanın üzerine yazıldıysa “Sürümler” bölümünden oluşturma öncesine dönün; projenin tamamı geri döner. Düzeltme 0.99.0 için planlanıyor."
+          },
+          {
+            "what": "Bir dosyayı, daha önce aynı adlı bir dosyanın bulunduğu bir konuma kopyaladığınızda, taşıdığınızda, arşivden çıkardığınızda veya orada bu adı verdiğinizde, eski dosya geri dönüşüm kutusundaysa içeriğinin üzerine yazılır ve geri yüklemek içeriği geri getirmez. Bilgisayarınızdaki klasörde bulunan ama projede henüz görünmeyen aynı adlı dosyalar için de durum aynıdır.",
+            "workaround": "Şimdilik: önce geri dönüşüm kutusuna bakın. Aynı adlı bir dosya varsa onu geri yükleyin veya yeni dosyaya başka bir ad verin. Bilgisayarınızdaki klasöre bir dosya ekledikten sonra projede görünmesini bekleyin. Önceki sürümlerde de aynı sorun var. Düzeltme en geç 0.99.0 için planlanıyor."
+          }
+        ]
+      },
+      "items": [
+        "Yeni “Asistanlar” bölümü: sol çubuktan açıp bir asistanla sohbet edin, “Kalıcı Talimatlar” bölümünde ona sürekli iş verin, “Kararınızı bekliyor” bölümünde sizi bekleyenleri görün, belleğini ve profilini yönetin.",
+        "Windows’ta da artık “Sohbet” / “Çalışma Alanı” geçişi var: Sohbet’te yapay zekâ ile konuşup taslak hazırlar, Çalışma Alanı’nda dosyaları, dosya ağacını ve düzenleyiciyi açarsınız.",
+        "Yapay zekâ kararlarınızı bilir: sonraki yanıtında, yaptığı değişikliklerden hangilerini kabul ettiğinizi, reddettiğinizi, geri aldığınızı veya değiştirdiğinizi bilir; yeniden başlattıktan sonra da böyledir.",
+        "Word ve Excel’de daha doğru sonuçlar: temiz Word kopyalarında silinen tablo sütunları doğru biçimde çıkarılır, silinen paragraf işaretleri doğru biçimde birleştirilir. Kayıtlı sonucu olmayan bir Excel formülü artık 0 değil, bilinmiyor sayılır.",
+        "Güvenlik: projeler ve dosyalar için erişim denetimleri güçlendirildi. Birden çok kullanıcılı kendi sunucunuzu işletiyorsanız lütfen kısa sürede güncelleyin."
+      ]
+    },
     "release0960": {
       "headline": "Yorum gölgelendirmeli güncellenmiş belge motoru, Çin anakarası güncelleme yedeği ve daha sade AI çalışma alanı",
       "items": [
@@ -1896,7 +1931,7 @@
       "wxFailed": "Mini program açılamadı. İletişim bilgilerinizi doğrulayın ve aşağıda bir şifre oluşturun.",
       "wxOr": "Veya aşağıda iletişim bilgilerinizi doğrulayın ve bir şifre oluşturun",
       "readyTitle": "Hesap hazır",
-      "readyDesc": "AI WorkDeck bilgisayarınıza kurulur. Aşağıdaki adresi masaüstü tarayıcınızda açın ve indirmek için oturum açın.",
+      "readyDesc": "AI WorkDeck bilgisayarınızda çalışır. İndirmek için aşağıdaki adresi bilgisayarınızda açın, ardından bu hesapla oturum açın.",
       "desktopStep": "Masaüstü tarayıcınızda aç",
       "copyLink": "İndirme bağlantısını kopyala",
       "copied": "Kopyalandı",
@@ -1976,8 +2011,9 @@
       },
       "login": {
         "title": "Masaüstü uygulamasını açın ve oturum açın",
-        "descPhone": "AI WorkDeck'i açın — ilk göreceğiniz şey oturum açma ekranıdır. Telefon numaranız ve şifrenizle oturum açın. Yeni misiniz? “Henüz şifreniz yok mu? Şifre belirleyin” seçeneğini seçin, numaranızı doğrulayın ve bir şifre belirleyin.",
-        "descEmail": "AI WorkDeck'i açın — ilk göreceğiniz şey oturum açma ekranıdır. E-postanız ve şifrenizle oturum açın. Yeni misiniz? “Henüz şifreniz yok mu? Şifre belirleyin” seçeneğini seçin, e-postanızı doğrulayın ve bir şifre belirleyin.",
+        "descPhone": "AI WorkDeck'i açın. Yapay zekâyı ilk kullandığınızda oturum açmanız istenir. Telefon numaranız ve şifrenizle oturum açın. Yeni misiniz? “İlk kez / Şifre oluştur” seçeneğini seçin, numaranızı doğrulayın ve bir şifre belirleyin.",
+        "descEmail": "AI WorkDeck'i açın. Yapay zekâyı ilk kullandığınızda oturum açmanız istenir. E-postanız ve şifrenizle oturum açın. Yeni misiniz? “İlk kez / Şifre oluştur” seçeneğini seçin, e-postanızı doğrulayın ve bir şifre belirleyin.",
+        "firstTime": "İlk kez / Şifre oluştur",
         "mockSubtitle": "Hukuk profesyonelleri için yapay zeka çalışma tezgahı",
         "phonePlaceholder": "Telefon numarası",
         "emailPlaceholder": "E-posta adresi",
@@ -3043,5 +3079,17 @@
     "dataCreditsTitle": "Veri kaynakları",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Yapay zekâ modelleri için ülke tespiti, CC BY 4.0 lisanslı IP to Country Lite veritabanını kullanır."
+  },
+  "accountReady": {
+    "title": "Hesabınız hazır",
+    "signedInAs": "Hesap: {account}",
+    "downloadMac": "Mac için indir",
+    "downloadWin": "Windows için indir",
+    "downloadOther": "Masaüstü uygulamasını indir",
+    "downloading": "İndiriliyor",
+    "downloadingNext": "Kurulum bitince uygulamayı açın ve bu hesapla oturum açın.",
+    "web": "Hemen tarayıcıda başlayın",
+    "webNote": "Kurulum gerekmez. İlk açılışta yaklaşık 100 MB indirilir.",
+    "account": "Hesabıma git"
   }
 }

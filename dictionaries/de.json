@@ -1003,7 +1003,7 @@
   },
   "authPage": {
     "loginTitle": "Anmelden",
-    "registerTitle": "Registrieren",
+    "registerTitle": "Konto erstellen",
     "loginTab": "Anmelden",
     "registerTab": "Registrierung",
     "account": "Benutzername oder E-Mail",
@@ -1772,6 +1772,41 @@
         "0.97.1: Erweiterungen erhalten künftig eine neue Sicherheitssignatur. Bereits installierte Erweiterungen funktionieren weiter. Um Erweiterungen mit der neuen Signatur zu installieren, aktualisieren Sie bitte zuerst auf diese Version."
       ]
     },
+    "release0980": {
+      "headline": "Neuer Bereich „Assistenten“; unter Windows jetzt auch Umschalten zwischen „Unterhaltung“ und „Werkbank“",
+      "knownIssues": {
+        "title": "Bekannte Probleme: In diesen Fällen können Inhalte verloren gehen",
+        "items": [
+          {
+            "what": "Text, den Sie gerade in einem PowerPoint-Textfeld oder einer Excel-Zelle geändert haben, wird beim Speichern möglicherweise nicht in die Datei geschrieben, obwohl „Gespeichert“ angezeigt wird. Unter Windows kommt das häufiger vor.",
+            "workaround": "Vorerst: Schließen Sie die Datei nach dem Speichern und öffnen Sie sie zur Kontrolle erneut. Wichtige Präsentationen und Tabellen bearbeiten Sie bitte in PowerPoint, Excel oder WPS. Frühere Versionen haben dasselbe Problem. Die Behebung ist für 0.98.1 geplant."
+          },
+          {
+            "what": "Wenn Sie auf Mac oder Windows nur die Groß- und Kleinschreibung eines Dateinamens ändern oder eine Datei importieren, hochladen, kopieren, verschieben oder entpacken, deren Name sich nur darin von einer vorhandenen Datei unterscheidet, geht die ursprüngliche Datei verloren.",
+            "workaround": "Vorerst: Benennen Sie die Datei zuerst in einen anderen Namen um und erst dann in den gewünschten. Prüfen Sie vor dem Hinzufügen, dass es keine Datei gibt, deren Name sich nur in der Groß- und Kleinschreibung unterscheidet. Frühere Versionen haben dasselbe Problem. Die Behebung ist für 0.98.1 geplant."
+          },
+          {
+            "what": "In Projekten, deren Dateien in der App gespeichert sind: Wenn Sie einen Ordner umbenennen und den alten Namen danach wieder verwenden, können sich gleichnamige Dateien in den beiden Ordnern gegenseitig überschreiben. Projekte, die Sie aus einem Ordner auf Ihrem Computer geöffnet haben, sind nicht betroffen.",
+            "workaround": "Vorerst: Verwenden Sie nach dem Umbenennen den alten Namen nicht für einen anderen Ordner, weder beim Anlegen noch beim Importieren oder Umbenennen. Frühere Versionen haben dasselbe Problem. Die Behebung ist für 0.98.1 geplant."
+          },
+          {
+            "what": "Wenn die KI eine Präsentation mit demselben Namen wie eine vorhandene Datei im Projekt erstellt, wird die vorhandene Datei überschrieben.",
+            "workaround": "Vorerst: Wählen Sie vor dem Erstellen einen anderen Namen. Wurde eine Datei bereits überschrieben, kehren Sie unter „Versionen“ zum Stand vor dem Erstellen zurück; dabei wird das ganze Projekt zurückgesetzt. Die Behebung ist für 0.99.0 geplant."
+          },
+          {
+            "what": "Wenn Sie eine Datei an einen Ort kopieren, verschieben, entpacken oder dort umbenennen und im Papierkorb eine gleichnamige Datei liegt, die sich vorher an diesem Ort befand, wird deren Inhalt überschrieben und lässt sich auch durch Wiederherstellen nicht zurückholen. Das gilt auch für eine gleichnamige Datei, die im Ordner auf Ihrem Computer liegt, im Projekt aber noch nicht angezeigt wird.",
+            "workaround": "Vorerst: Sehen Sie zuerst im Papierkorb nach. Liegt dort eine gleichnamige Datei, stellen Sie sie wieder her oder geben Sie der neuen Datei einen anderen Namen. Wenn Sie eine Datei in den Ordner auf Ihrem Computer gelegt haben, warten Sie, bis sie im Projekt angezeigt wird. Frühere Versionen haben dasselbe Problem. Die Behebung ist spätestens für 0.99.0 geplant."
+          }
+        ]
+      },
+      "items": [
+        "Neuer Bereich „Assistenten“: Über die linke Leiste chatten Sie mit einem Assistenten, geben ihm unter „Daueranweisungen“ fortlaufende Aufgaben, sehen unter „Ihre Entscheidung“, was auf Sie wartet, und verwalten sein Gedächtnis und sein Profil.",
+        "Auch unter Windows wechseln Sie jetzt zwischen „Unterhaltung“ und „Werkbank“: In der Unterhaltung sprechen Sie mit der KI und entwerfen Texte, in der Werkbank öffnen Sie Akten, Dateibaum und Editor.",
+        "Die KI kennt Ihre Entscheidungen: Bei der nächsten Antwort weiß sie, welche ihrer Änderungen Sie angenommen, abgelehnt, rückgängig gemacht oder angepasst haben, auch nach einem Neustart.",
+        "Word und Excel genauer: In bereinigten Word-Fassungen werden gelöschte Tabellenspalten korrekt entfernt und gelöschte Absatzmarken korrekt zusammengeführt. Eine Excel-Formel ohne gespeichertes Ergebnis gilt als unbekannt und nicht mehr als 0.",
+        "Sicherheit: strengere Zugriffsprüfungen für Projekte und Dateien. Wenn Sie einen eigenen Server mit mehreren Nutzern betreiben, aktualisieren Sie bitte bald."
+      ]
+    },
     "release0960": {
       "headline": "Aktualisierte Dokument-Engine mit Kommentar-Schattierung, Update-Fallback für Festlandchina und aufgeräumter KI-Arbeitsbereich",
       "items": [
@@ -1926,7 +1961,7 @@
       "wxFailed": "Das Miniprogramm konnte nicht geöffnet werden. Verifizieren Sie unten Ihre Kontaktdaten und erstellen Sie ein Passwort.",
       "wxOr": "Oder verifizieren Sie unten Ihre Kontaktdaten und erstellen Sie ein Passwort",
       "readyTitle": "Konto bereit",
-      "readyDesc": "AI WorkDeck wird auf Ihrem Computer installiert. Öffnen Sie die folgende Adresse in Ihrem Desktop-Browser und melden Sie sich zum Download an.",
+      "readyDesc": "AI WorkDeck läuft auf Ihrem Computer. Öffnen Sie die folgende Adresse auf Ihrem Computer, laden Sie die App herunter und melden Sie sich mit diesem Konto an.",
       "desktopStep": "In Ihrem Desktop-Browser öffnen",
       "copyLink": "Download-Link kopieren",
       "copied": "Kopiert",
@@ -2006,8 +2041,9 @@
       },
       "login": {
         "title": "Desktop-App öffnen und anmelden",
-        "descPhone": "Öffnen Sie AI WorkDeck – der Anmeldebildschirm erscheint zuerst. Melden Sie sich mit Ihrer Telefonnummer und Ihrem Passwort an. Neu hier? Wählen Sie „Noch kein Passwort? Jetzt festlegen“, bestätigen Sie Ihre Nummer und legen Sie ein Passwort fest.",
-        "descEmail": "Öffnen Sie AI WorkDeck – der Anmeldebildschirm erscheint zuerst. Melden Sie sich mit Ihrer E-Mail-Adresse und Ihrem Passwort an. Neu hier? Wählen Sie „Noch kein Passwort? Jetzt festlegen“, bestätigen Sie Ihre E-Mail-Adresse und legen Sie ein Passwort fest.",
+        "descPhone": "Öffnen Sie AI WorkDeck. Wenn Sie die KI zum ersten Mal nutzen, werden Sie zur Anmeldung aufgefordert. Melden Sie sich mit Ihrer Telefonnummer und Ihrem Passwort an. Neu hier? Wählen Sie „Erste Nutzung / Passwort erstellen“, bestätigen Sie Ihre Nummer und legen Sie ein Passwort fest.",
+        "descEmail": "Öffnen Sie AI WorkDeck. Wenn Sie die KI zum ersten Mal nutzen, werden Sie zur Anmeldung aufgefordert. Melden Sie sich mit Ihrer E-Mail-Adresse und Ihrem Passwort an. Neu hier? Wählen Sie „Erste Nutzung / Passwort erstellen“, bestätigen Sie Ihre E-Mail-Adresse und legen Sie ein Passwort fest.",
+        "firstTime": "Erste Nutzung / Passwort erstellen",
         "mockSubtitle": "Die KI-Werkbank für Juristen und Dokumentenprofis",
         "phonePlaceholder": "Telefonnummer",
         "emailPlaceholder": "E-Mail-Adresse",
@@ -3091,5 +3127,17 @@
     "dataCreditsTitle": "Datenquellen",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Die Länderzuordnung für KI-Modelle nutzt die Datenbank IP to Country Lite, lizenziert unter CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Ihr Konto ist bereit",
+    "signedInAs": "Konto: {account}",
+    "downloadMac": "Für Mac herunterladen",
+    "downloadWin": "Für Windows herunterladen",
+    "downloadOther": "Desktop-App herunterladen",
+    "downloading": "Download läuft",
+    "downloadingNext": "Öffnen Sie nach der Installation die App und melden Sie sich mit diesem Konto an.",
+    "web": "Jetzt im Browser starten",
+    "webNote": "Keine Installation nötig. Beim ersten Start werden etwa 100 MB geladen.",
+    "account": "Zu meinem Konto"
   }
 }

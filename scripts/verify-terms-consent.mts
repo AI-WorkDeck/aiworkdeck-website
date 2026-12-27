@@ -259,7 +259,7 @@ if (!intl) {
   ok('"Agree" stores one record with the language of the text, the card is gone and payments work');
 
   // An account whose contract is with Beijing Gongfu also agrees, separately, to the transfer abroad.
-  const { consentCard, crossBorderState, CROSS_BORDER_VERSION } = await import('../lib/terms-consent');
+  const { consentCard, crossBorderState, CROSS_BORDER_VERSION, websitePaymentClosed } = await import('../lib/terms-consent');
   const setCreated = (id: string, at: string) => fs.writeFileSync('data/users.json', JSON.stringify(JSON.parse(fs.readFileSync('data/users.json', 'utf8')).map((u: { id: string }) => u.id === id ? { ...u, createdAt: at } : u)));
   const account = async (name: string, createdAt: string) => {
     const { user } = await users.createUser({ username: name, email: `${name}@example.test`, password: 'test-password-only', displayName: name });
@@ -285,6 +285,9 @@ if (!intl) {
   ok('Beijing Gongfu accounts cannot move by default: refused on the server, and only the website stops taking new payments');
 
   assert.deepEqual([consentCard(users.findUserById(gf.id)!), consentCard(users.findUserById(hk.id)!)], [null, {}]);
+  const agreed = { ...users.findUserById(gf.id)!, termsVersion: TERMS_VERSION! };
+  assert.equal(websitePaymentClosed(users.findUserById(gf.id)!)?.zh, '你的账户暂不能在网页上付款。你可以继续使用账户里已有的余额。', 'the account page shows this instead of the payment buttons');
+  assert.deepEqual([websitePaymentClosed(users.findUserById(hk.id)!), websitePaymentClosed(agreed)], [null, null], 'accounts that can agree, and new accounts, keep their buttons');
 
   INTL_GONGFU_MOVE.allowed = true;
   assert.deepEqual(consentCard(users.findUserById(gf.id)!), { crossBorder: CROSS_BORDER_VERSION });
