@@ -8,6 +8,7 @@ import { getVendorConfig } from '@/lib/gateway/config';
 import { findPricing } from '@/lib/gateway/pricing';
 import { signedForm } from '@/lib/sms-auth';
 import { SITE_ID } from '@/lib/site-config';
+import { deliver } from './mail-transport';
 
 /**
  * 成本台账（dev-board#219）：外部服务的余额、日耗与「还能撑几天」。
@@ -776,9 +777,9 @@ const ALERT_THROTTLE_MS = 72 * 3_600_000;
 const yuan = (minor: number | null | undefined) => (minor == null ? '未知' : `¥${(minor / 100).toFixed(2)}`);
 
 /**
- * 有账户跌破阈值时给维护者发一封提醒（Resend，与邮箱验证码同通道）。
+ * 有账户跌破阈值时给维护者发一封提醒（与邮箱验证码同通道，见 lib/mail-transport.ts）。
  *
- * 未配 AWD_COST_ALERT_EMAIL 或本站没有 Resend 密钥就静默跳过——预警的主战场是
+ * 未配 AWD_COST_ALERT_EMAIL 或本站没配好发信就静默跳过——预警的主战场是
  * cron + 邮件，但后台页上的红色行不依赖这里，邮件只是「没人开后台也能知道」的兜底。
  * 同一项 72 小时内不重发：余额见底后每天一封只会被当垃圾邮件屏蔽，反而错过真正的变化。
  * 但新冒出来的一项不受别家刚发过的那封压制，立刻发。
@@ -845,20 +846,10 @@ export async function mailMaintainer(
     nowMs: number
 ): Promise<{ sent: boolean; reason: string }> {
     const to = process.env.AWD_COST_ALERT_EMAIL || '';
-    const apiKey = process.env.AWD_MAIL_RESEND_KEY || '';
-    const from = process.env.AWD_MAIL_FROM || '';
-    if (!to || !apiKey || !from) return { sent: false, reason: 'not_configured' };
+    if (!to) return { sent: false, reason: 'not_configured' };
 
-    const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from, to: [to], subject, text }),
-        signal: AbortSignal.timeout(10_000),
-    });
-    if (res.status < 200 || res.status >= 300) {
-        const body = await res.text().catch(() => '');
-        return { sent: false, reason: `send_failed_${res.status}:${body.slice(0, 200)}` };
-    }
+    const result = await deliver({ kind: 'alert', to, subject, text });
+    if (!result.ok) return { sent: false, reason: result.reason === 'not_configured' ? 'not_configured' : `send_failed_${result.status ?? result.reason}` };
     getDb().prepare('INSERT INTO admin_audit (ts, action, detail) VALUES (?, ?, ?)').run(
         new Date(nowMs).toISOString(),
         action,

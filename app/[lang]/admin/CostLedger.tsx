@@ -293,7 +293,7 @@ export function CostLedger() {
             )}
             {!data.alertMailConfigured && (
                 <Notice tone="info">
-                    余额不足时还不会发邮件，只有打开后台才看得到。请技术同事在服务器上设置收件地址（AWD_COST_ALERT_EMAIL）和发信密钥。
+                    余额不足时还不会发邮件，只有打开后台才看得到。请技术同事在服务器上设置收件地址（AWD_COST_ALERT_EMAIL）和本站的发信设置（见 DEPLOY.md 7.2a）。
                 </Notice>
             )}
 
