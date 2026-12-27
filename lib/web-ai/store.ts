@@ -44,9 +44,17 @@ function stopAgentRun(userId: string, requestId: string) {
   getDb().prepare('UPDATE web_ai_agent_run SET stopped=1 WHERE userId=? AND lastRequestId=?').run(userId,requestId);
 }
 export const payloadHash = (input: WebInput) => createHash('sha256').update(JSON.stringify(input)).digest('hex');
-/** Got an answer from the AI in the web version at least once. */
+/**
+ * Got an answer from the AI in the web version at least once, whatever happens to the billing later.
+ * Not an answer: the provider never replied (no generation id and no cost), a reply that was waived (it has a cost,
+ * charged exactly 0), and an agent step whose cost stayed open (it stops the run and nothing is sent).
+ * What is stored does not tell whether a chat reply had text: one that came without any still counts.
+ */
 export function hasUsedWebAi(userId: string): boolean {
-  return !!getDb().prepare("SELECT 1 FROM web_ai_request WHERE userId = ? AND state IN ('settled','usage_pending') LIMIT 1").get(userId);
+  return !!getDb().prepare(`SELECT 1 FROM web_ai_request r WHERE userId = ? AND (
+      (state = 'settled' AND NOT (costUsd > 0 AND COALESCE(chargeExact, '') = '0'))
+      OR (state IN ('usage_pending','refunded_pending') AND generationId IS NOT NULL))
+    AND NOT EXISTS (SELECT 1 FROM web_ai_agent_run a WHERE a.userId = r.userId AND a.lastRequestId = r.requestId AND a.stopped = 1) LIMIT 1`).get(userId);
 }
 
 export function getRequest(userId: string, requestId: string) { return getDb().prepare('SELECT * FROM web_ai_request WHERE userId=? AND requestId=?').get(userId, requestId) as WebRequestRow | undefined; }
