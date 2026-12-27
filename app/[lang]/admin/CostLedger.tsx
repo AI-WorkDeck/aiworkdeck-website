@@ -293,7 +293,7 @@ export function CostLedger() {
             )}
             {!data.alertMailConfigured && (
                 <Notice tone="info">
-                    预警邮件未配置（需要 AWD_COST_ALERT_EMAIL + Resend 密钥）。当前只有打开本页才能看到红色预警，
+                    预警邮件未配置（需要 AWD_COST_ALERT_EMAIL 与本站的发信设置，见 DEPLOY.md 7.2a）。当前只有打开本页才能看到红色预警，
                     建议在服务器 .env.local 配上，由每日 cron 兜底提醒。
                 </Notice>
             )}
