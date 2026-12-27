@@ -2839,7 +2839,7 @@
       "redaction": {
         "label": "Schwärzung",
         "title": "Sensible Details vor dem Teilen prüfen.",
-        "body": "Die Schwärzung öffnet sich im linken Bedienfeld. Wählen Sie eine Datei, prüfen Sie die Vorschau und erzeugen Sie eine Kopie. Fügen Sie sensible Begriffe hinzu und wählen Sie nummerierte Ersetzungen oder Sternchen-Maskierung.",
+        "body": "Die Schwärzung öffnet sich im linken Bedienfeld. Wählen Sie eine Datei, lesen Sie die Vorschau ganz durch und erzeugen Sie eine Kopie. Die automatische Erkennung kann etwas übersehen; fügen Sie Übersehenes als sensible Begriffe hinzu. Wählen Sie nummerierte Ersetzungen oder Sternchen-Maskierung.",
         "points": [
           "Lokale Verarbeitung, ohne LLM-Aufruf",
           "DOCX, textbasiertes PDF und UTF-8-Text",
@@ -3023,6 +3023,9 @@
       "lit": "Prozessführung in der Praxis",
       "team": "Teamarbeit",
       "ext": "Erweiterungen"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "Die automatische Erkennung kann etwas übersehen. Lesen Sie die Kopie ganz durch, bevor Sie sie der AI geben."
     },
     "episodes": {
       "ep-nonlit-01": "Due Diligence: Checkliste mit Originalanlagen abgleichen",

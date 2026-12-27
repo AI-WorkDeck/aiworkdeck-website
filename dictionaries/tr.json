@@ -2803,7 +2803,7 @@
       "redaction": {
         "label": "Redaksiyon",
         "title": "Paylaşmadan önce hassas bilgileri gözden geçirin.",
-        "body": "Redaksiyon sol panelde açılır. Bir dosya seçin, önizlemeyi inceleyin ve bir kopya oluşturun. Hassas terimler ekleyin ve numaralı değişimler veya yıldız maskeleme seçin.",
+        "body": "Redaksiyon sol panelde açılır. Bir dosya seçin, önizlemenin tamamını okuyun ve bir kopya oluşturun. Otomatik algılama bazı bilgileri atlayabilir; atlananları hassas terim olarak ekleyin. Numaralı değişimler veya yıldız maskeleme seçin.",
         "points": [
           "Yerel kurallarla, LLM çağrısı olmadan",
           "DOCX, metin tabanlı PDF ve UTF-8 metin",
@@ -2984,6 +2984,9 @@
       "lit": "Uygulamada dava",
       "team": "Ekip çalışması",
       "ext": "Uzantılar"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "Otomatik algılama bazı bilgileri atlayabilir. Kopyayı AI'ye vermeden önce tamamını okuyun."
     },
     "episodes": {
       "ep-nonlit-01": "Hukuki inceleme: kontrol listesini asıl eklerle karşılaştırma",

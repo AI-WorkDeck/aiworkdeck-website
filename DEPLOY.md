@@ -289,8 +289,8 @@ AWD_ADMIN_TOKEN=<随机长口令>
 # AWD_FEEDBACK_INBOX_BASE=https://addin.aiworkdeck.com   # 默认值，通常不用配
 
 # 官网「提交需求」表单（/feature-request，dev-board#240）：提交投进云端反馈收件箱
-# （公开 ingest 端点，无需密钥），同时给这个邮箱发一封即时通知（发信走 AWD_MAIL_* 那套
-# Resend 凭据）。不配置 = 不发通知邮件，提交本身不受影响。
+# （公开 ingest 端点，无需密钥），同时给这个邮箱发一封即时通知（发信走本站的
+# 邮件设置，见 7.2 与 7.2a）。不配置 = 不发通知邮件，提交本身不受影响。
 # AWD_FEATURE_REQUEST_NOTIFY_TO=<优化者/维护者邮箱>
 ```
 
@@ -378,8 +378,33 @@ AWD_MAIL_FROM="AI WorkDeck <no-reply@send.workdeck.ai>"
 （口令登录不受影响，存量用户仍能进来，影响面是新注册）。
 **注入密钥之前先确认发信域名在 Resend 里是 verified。**
 
-**大陆站不要配这一组**：那边账号本体是手机号，端点存在但会明确回
-「本站不使用邮箱验证码」。
+**大陆站不用这一组**，发信走 7.2a；配了也不会用。
+
+### 7.2a 大陆站发信（阿里云邮件推送）
+
+大陆站的所有邮件（绑定原邮箱的验证码、评论与审核通知、徽章、下载链接、「提交需求」提醒、余额与到期告警）
+都走阿里云邮件推送，**不走 Resend**。通道只由站点决定（`lib/mail-transport.ts`），不看哪一套设置在：
+大陆站就算还留着 `AWD_MAIL_RESEND_KEY`，也不会用它。服务器固定是 `smtpdm.aliyun.com:465`（TLS），写在代码里，不是设置。
+
+三项缺一项就是「邮件未配置」：验证码接口回 `mail_not_configured`，通知与告警不发，后台「成本台账」会提示。
+
+```bash
+AWD_MAIL_SMTP_USERNAME=<控制台里建好的发信地址>
+AWD_MAIL_SMTP_PASSWORD=<该发信地址的 SMTP 密码>
+AWD_MAIL_SMTP_FROM="AI WorkDeck <与上面相同的发信地址>"   # 尖括号里必须与 USERNAME 相同，否则会被拒
+```
+
+- **先配好这三项再部署这个版本**，否则部署后大陆站一封邮件都发不出去（不会退回 Resend）。
+- `AWD_MAIL_FROM` 与 `AWD_MAIL_RESEND_KEY` 官网不再读，但服务器上的巡检脚本可能还在读，确认它们也换掉之前不要删、也不要改值。
+- 收件人 `AWD_COST_ALERT_EMAIL`、`AWD_FEATURE_REQUEST_NOTIFY_TO` 不变。
+- 部署后的检查：后台「成本台账」不再提示未配置；用一个设了密码、还没绑过邮箱的手机号验收账号登录，
+  打开 `/zh/account?legacyEmail=1`（绑定原邮箱），填邮箱点「获取验证码」，确认收到信、发件地址正确。
+  不要用「忘记密码」来验：大陆站那里只发短信，不发邮件。
+- 发不出去时日志里是 `[mail] not sent: kind=… via=directmail reason=… status=… code=…`，不含收件人和内容。
+  `rejected` + `EAUTH` 是账号或密码不对；**`busy` + `status=436` 是发信地址与账号不一致**，检查 `AWD_MAIL_SMTP_FROM`；
+  **`rejected` + `status=552` 是额度用完**；`rejected` 其他多半是内容被拒；`busy` 其他是发得太快或对方暂时不收；
+  `bad_address` 是对方不收这个地址；`unreachable` 是连不上（检查 465 出口），或 `AWD_MAIL_SMTP_FROM` 里没写邮箱地址。
+- 回退到旧版本会重新走 Resend。
 
 ### 7.3 人机验证（两站都要，供应商不同）
 
@@ -581,7 +606,7 @@ AUTH_REVIEW_ACCOUNT_CODE=246813
 # GW_BILLING_AK_ID=LTAI...
 # GW_BILLING_AK_SECRET=...
 
-# 成本预警邮件收件人（配了且本站有 Resend 密钥才会发；72 小时内不重发）
+# 成本预警邮件收件人（配了且本站的邮件设置齐全才会发；72 小时内不重发）
 # AWD_COST_ALERT_EMAIL=...
 
 # 新用户注册赠额（限时活动）。默认 1990 分 = 19.9 元，落 reward 批次。
@@ -1238,8 +1263,8 @@ cron（只挂在新加坡机，DB-IP 每月初发布，每天跑一次：已是�
 
 **过期告警**（超过 35 天或缺失）：
 1. 复用 9.5 的成本台账 cron（`POST /api/admin/costs/refresh`，每天 8:30）：`AI_REGION_COUNTRY_SOURCE=geoip` 时
-   它会检查库的年龄，超过 35 天或缺失就用成本预警同一通道（Resend，`AWD_COST_ALERT_EMAIL` / `AWD_MAIL_RESEND_KEY` /
-   `AWD_MAIL_FROM`）给维护者发信，72 小时内不重发；结果也写在该 cron 的 JSON 里，即 `/var/log/awd-cost-refresh.log`
+   它会检查库的年龄，超过 35 天或缺失就用成本预警同一通道（收件人 `AWD_COST_ALERT_EMAIL`，发信设置见 7.2 与 7.2a）
+   给维护者发信，72 小时内不重发；结果也写在该 cron 的 JSON 里，即 `/var/log/awd-cost-refresh.log`
    的 `geoip` 字段（`alarm: true` 即告警）。没配邮件时只有日志。
 2. 站点进程在库超过 35 天后每天在 `pm2 logs` 里写一行 `[ai-region] GeoIP database is N days old`；超过 45 天
    该行写明「not used, closed-weight models are denied」。
@@ -1355,7 +1380,7 @@ npx tsx --tsconfig tsconfig.json scripts/clean-closed-accounts.mts --site intl -
 | 同上，后面有 `LATE_KEY` 或 `ai-keys` | 注销前后刚签发的 AI Key 还没在远端停掉 | 等它重试；一直不好就查 OpenRouter 是否连得上 |
 | `a closed account needs a manual check` | 注销后又收到付款，或有用量没能扣费 | 看下一段 |
 
-**注销后付款**：钱没有入账到任何账户。同时发到 `AWD_COST_ALERT_EMAIL`（要配了 Resend 才发得出，与成本预警同一套），
+**注销后付款**：钱没有入账到任何账户。同时发到 `AWD_COST_ALERT_EMAIL`（要本站的邮件设置齐全才发得出，与成本预警同一套），
 并列在官网后台「收入与成本 → 注销后付款」。按交易号到支付方退款，再标为已处理。`channel` 是 `appstore-subscription` 的是苹果续订，
 只有本人能向 Apple 申请退款和取消；苹果退款后这一条会自动结掉。两样都没配的站点，每天看一次后台。
 
