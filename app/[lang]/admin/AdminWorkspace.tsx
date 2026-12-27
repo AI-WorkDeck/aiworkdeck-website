@@ -5,9 +5,11 @@ import { ChevronDown, LogOut } from 'lucide-react';
 import type { Dictionary } from '@/get-dictionary';
 import { LOCALE_META, type Locale } from '@/i18n-config';
 import { SITE_ID, siteConfigOf, type SiteId } from '@/lib/site-config';
+import { AccountRequests } from './AccountRequests';
 import { BqtAdmin } from './BqtAdmin';
 import { ChargesPanel } from './ChargesPanel';
 import { CircleAdmin } from './CircleAdmin';
+import { ClosedPayments } from './ClosedPayments';
 import { CommunityModeration } from './CommunityModeration';
 import { CostLedger } from './CostLedger';
 import { DeveloperReview } from './DeveloperReview';
@@ -197,12 +199,14 @@ function Page({ tab, feedbackId, toCheck }: { tab: Tab; feedbackId?: number; toC
     const { needLogin } = useAdminSite();
     switch (tab) {
         case 'users': return <UsersSection toCheck={toCheck} />;
+        case 'requests': return <Titled title="退款和数据请求" description="用户在网站上提交的退款、导出数据和其他个人信息请求。"><AccountRequests /></Titled>;
         case 'telemetry': return <TelemetryDashboard />;
         case 'installs': return <InstallsSection />;
         case 'growth': return <Titled title="法律人格测试" description="「测测你是哪种法律人」的参与、类型分布与来源，按北京时间。"><QuizGrowth /></Titled>;
         case 'costs': return <Titled title="成本和余额" description="外部服务还剩多少、每天用多少、还能用几天。"><ChargesPanel /><CostLedger /></Titled>;
         case 'commerce': return <CommerceSection />;
         case 'earnings': return <EarningsSection />;
+        case 'closedPayments': return <Titled title="注销后付款" description="账户注销之后又收到的付款，和没能扣费的用量。钱没有记到任何账户，要人工退款或核对，处理完标为已处理。"><ClosedPayments /></Titled>;
         case 'gift': return <GiftSection />;
         case 'transparency': return <Titled title="账目公开" description="每半年公布一次账目与使用情况。先「自动取数」，再补渠道费、前期垫付与捐赠，上传凭证后发布，最后导出 Markdown 贴到仓库。"><Transparency /></Titled>;
         case 'feedback': return <FeedbackInbox focusId={feedbackId} />;

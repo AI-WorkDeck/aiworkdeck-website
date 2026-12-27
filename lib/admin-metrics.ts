@@ -147,7 +147,7 @@ export function without(total: Funnels, group: Funnels): Funnels {
   return { now: one(total.now, group.now), before: one(total.before, group.before) };
 }
 
-export type TodoKind = 'plugins' | 'developers' | 'packs' | 'reports' | 'feedback' | 'requests' | 'charges' | 'balance' | 'failures' | 'pluginSync';
+export type TodoKind = 'plugins' | 'developers' | 'packs' | 'reports' | 'feedback' | 'requests' | 'closedPayments' | 'charges' | 'balance' | 'failures' | 'pluginSync';
 export interface Todo { kind: TodoKind; count: number; names?: string[] }
 
 export interface SiteSummary {
@@ -168,7 +168,6 @@ export interface SiteSummary {
   /** 两站共用一个反馈收件箱：地址相同时只算一次。读不到为 null。 */
   feedback: { inbox: string; open: number } | null;
   /** 退款与数据请求功能上线前，表还不存在。 */
-  requestsAvailable: boolean;
 }
 
 export interface Combined {
@@ -227,6 +226,6 @@ export function todoList(sites: SiteSummary[]): (Todo & { site: SiteId })[] {
       out.push({ kind: 'feedback', count: s.feedback.open, site: s.site });
     }
   }
-  const order: TodoKind[] = ['charges', 'failures', 'balance', 'requests', 'feedback', 'plugins', 'developers', 'packs', 'reports', 'pluginSync'];
+  const order: TodoKind[] = ['charges', 'failures', 'balance', 'requests', 'closedPayments', 'feedback', 'plugins', 'developers', 'packs', 'reports', 'pluginSync'];
   return out.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
 }

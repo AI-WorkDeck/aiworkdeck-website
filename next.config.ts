@@ -110,6 +110,8 @@ const nextConfig: NextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=31536000" },
         ],
       },
+      // 平台服务的返回内容（识别结果、转写稿）只给本人：任何一层代理都不许缓存
+      { source: "/api/gateway/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
       // Only the browser IDE/LOWA needs WASM compilation and cross-origin isolation.
       // This overrides the global CSP for /web only; login/captcha stay outside it.
       {

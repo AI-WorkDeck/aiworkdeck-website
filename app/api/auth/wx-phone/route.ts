@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { withTransaction } from '@/lib/db';
 import { normalizePhone, SmsError } from '@/lib/sms-auth';
 import { findOrCreateByPhone } from '@/lib/users';
 import { grantSignupBonus } from '@/lib/signup-grant';
@@ -26,10 +27,10 @@ export const dynamic = 'force-dynamic';
 /** 换号转化流水（对照 /start 落地的 start-refs.jsonl 评估漏斗）。 */
 function logWxPhone(ref: string, created: boolean, userId: string) {
   try {
-    fs.appendFileSync(
+    withTransaction(() => fs.appendFileSync(
       path.join(process.cwd(), 'data', 'wx-phone.jsonl'),
       JSON.stringify({ at: new Date().toISOString(), ref: ref.slice(0, 64), created, userId }) + '\n'
-    );
+    ));
   } catch { /* 统计尽力而为 */ }
 }
 

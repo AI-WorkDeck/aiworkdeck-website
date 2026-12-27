@@ -149,10 +149,6 @@ export async function openFeedback(): Promise<SiteSummary['feedback']> {
   }
 }
 
-function hasTable(name: string): boolean {
-  return !!getDb().prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name);
-}
-
 interface Attempt { userId: string; service: string; createdAt: string; failed: number }
 
 /** 有结果的请求，成了或败了。转写看结算，不看提交。 */
@@ -191,7 +187,7 @@ export function stuckCharges(nowMs = Date.now()): { retry: number; manual: numbe
     .get(new Date(nowMs - HOUR_MS).toISOString()) as { retry: number; manual: number; oldestAt: string | null };
 }
 
-function readTodo(nowMs: number, include: (id: string) => boolean, requestsAvailable: boolean): Todo[] {
+function readTodo(nowMs: number, include: (id: string) => boolean): Todo[] {
   const db = getDb();
   const one = (sql: string, ...args: unknown[]) => (db.prepare(sql).get(...args) as { n: number }).n;
   const ago = (ms: number) => new Date(nowMs - ms).toISOString();
@@ -214,7 +210,8 @@ function readTodo(nowMs: number, include: (id: string) => boolean, requestsAvail
     { kind: 'developers', count: listDevelopers().filter(d => d.status === 'pending').length },
     { kind: 'packs', count: listPacks({ status: 'pending' }).length },
     { kind: 'reports', count: listOpenReports().length },
-    { kind: 'requests', count: requestsAvailable ? one("SELECT COUNT(*) AS n FROM account_request WHERE status <> 'done'") : 0 },
+    { kind: 'requests', count: one("SELECT COUNT(*) AS n FROM account_request WHERE status <> 'done'") },
+    { kind: 'closedPayments', count: one('SELECT COUNT(*) AS n FROM closed_account_review WHERE handledAt IS NULL') },
     { kind: 'charges', count: stuck.retry + stuck.manual },
     { kind: 'balance', count: low.length, names: low.map(a => a.name.replace(/（.*/, '')) },
     { kind: 'failures', count: failingMoreThanUsual(f) ? f.recentFailed : 0 },
@@ -236,7 +233,6 @@ export async function siteSummary(includeMarked: boolean, nowMs = Date.now()): P
   const inGroup = accountGroups();
   const groups = [...new Set(inGroup.values())].map(name => ({ name, funnel: funnels(members.filter(m => inGroup.get(m.id) === name), work, today) }))
     .filter(g => g.funnel.now.registered + g.funnel.before.registered > 0);
-  const requestsAvailable = hasTable('account_request');
   return {
     site: SITE_ID,
     computedAt: new Date(nowMs).toISOString(),
@@ -252,8 +248,7 @@ export async function siteSummary(includeMarked: boolean, nowMs = Date.now()): P
     groups,
     uses: uses(work, today),
     money: readMoney(today.slice(0, 7), internal, includeMarked),
-    todo: readTodo(nowMs, include, requestsAvailable),
+    todo: readTodo(nowMs, include),
     feedback: await openFeedback(),
-    requestsAvailable,
   };
 }
