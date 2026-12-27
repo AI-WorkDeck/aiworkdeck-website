@@ -1,4 +1,5 @@
 import { getDb, withTransaction } from './db';
+import { SITE_ID } from './site-config';
 import { PRICING_CLICK_EVENTS } from './pricing-analytics';
 
 /**
@@ -11,6 +12,13 @@ import { PRICING_CLICK_EVENTS } from './pricing-analytics';
  *
  * installId 是桌面端本地随机 UUID，不关联账户，此处不做任何身份还原。
  */
+
+/**
+ * 国际站停收使用统计：两个上报端点回成功并丢弃，不读请求体、不写库。
+ * 不能回错误——桌面端会留着数据，恢复接收后补传最近 30 天。
+ * 桌面端新版本取得用户同意后再恢复；恢复时必须按版本区分，旧版本仍要丢弃。
+ */
+export const DISCARD_TELEMETRY = SITE_ID === 'intl';
 
 // ---------------------------------------------------------------------------
 // 校验与限流

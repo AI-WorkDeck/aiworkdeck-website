@@ -17,6 +17,7 @@ fs.writeFileSync('data/users.json', '[]');
 fs.writeFileSync('data/ai-config.json', JSON.stringify({ exchangeRateMode: 'manual', exchangeRate: 1, marginMultiplier: 1 }));
 Object.assign(process.env, { NEXT_PUBLIC_AWD_SITE: 'intl', NODE_ENV: 'production', WEB_AI_ENABLED: '1', OPENROUTER_API_KEY: 'synthetic-web-test-key', AWD_KEY_ENCRYPTION_SECRET: 'synthetic-web-test-encryption' });
 const originalFetch = globalThis.fetch;
+const WEB_MODEL_ID = 'qwen/qwen3-235b-a22b-2507';
 let providerCalls = 0, generationCalls = 0;
 let providerReply: () => Promise<Response> = async () => { throw new Error('Unexpected provider request'); };
 let generationReply: (id: string) => Response = () => new Response('{}', { status: 404 });
@@ -30,6 +31,7 @@ globalThis.fetch = async (resource, init) => {
     assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer synthetic-web-test-key');
     return providerReply();
   }
+  if (url.pathname === '/api/v1/endpoints/zdr') return Response.json({ data: [{ model_id: WEB_MODEL_ID, provider_name: 'DeepInfra', tag: 'deepinfra/fp8', safety_retention: false, pricing: { prompt: '0.0000001', completion: '0.0000004' } }] });
   if (url.pathname === '/api/v1/generation') { generationCalls++; return generationReply(url.searchParams.get('id')!); }
   throw new Error(`Unexpected network blocked: ${url.pathname}`);
 };
@@ -179,7 +181,7 @@ try {
     const result = await streamCompletion('synthetic-web-test-key', b, { onDelta: t => { observed += t; }, onId: v => { id = v; } });
     assert.equal(result.complete, true); assert.equal(result.text, '你好🙂 fragment'); assert.equal(observed, result.text); assert.equal(id, 'gen-synthetic');
     assert.equal(lastProviderBody.model, WEB_MODEL); assert.equal(lastProviderBody.max_tokens, LIMITS.outputTokens);
-    assert.deepEqual(lastProviderBody.provider, { max_price: PRICE_CAP, allow_fallbacks: true, require_parameters: true, data_collection: 'deny' });
+    assert.deepEqual(lastProviderBody.provider, { zdr: true, data_collection: 'deny', ignore: ['DeepSeek', 'Moonshot AI', 'Alibaba', 'Baidu', 'SiliconFlow', 'StreamLake'], max_price: { prompt: 0.1, completion: 0.4, request: 0 }, allow_fallbacks: true, require_parameters: true });
     assert.equal(lastProviderBody.tools, undefined);
     assert.equal(lastProviderBody.models, undefined, 'Provider fallback must not introduce model fallback');
     assert.equal(lastProviderBody.route, undefined, 'No alternate model router');
@@ -379,7 +381,7 @@ try {
   await check('Existing migration37 receipts survive migrations38..53 and repeated database opens', () => {
     const requests = db.prepare('SELECT * FROM web_ai_request ORDER BY userId,requestId').all();
     const ledgers = db.prepare('SELECT COUNT(*) n FROM wallet_ledger').get();
-    const laterTables = ['plugin_subscription_payment', 'bqt_entitlement_snapshot', 'bqt_consume', 'bqt_settings_audit', 'bqt_settings', 'postpaid_shadow_event', 'postpaid_shadow_meter', 'postpaid_shadow_unmapped', 'postpaid_repayment_reversal', 'postpaid_repayment', 'postpaid_debt', 'postpaid_cleanup_claim', 'postpaid_case', 'postpaid_payment_review', 'postpaid_policy', 'postpaid_grant', 'postpaid_meter', 'postpaid_usage', 'postpaid_egress', 'postpaid_export', 'postpaid_external_budget', 'bqt_monthly_grant', 'bqt_user_binding', 'bqt_scan_session', 'user_circle_binding', 'circle_firms', 'appstore_subscription_transaction', 'appstore_subscription', 'appstore_subscription_account', 'skill_ai_request', 'platform_ai_request', 'bailian_retired_key', 'openrouter_rotated_key', 'plugin_submission_token', 'developer_review', 'developer_profile', 'captcha_challenge', 'web_ai_agent_run', 'password_setup_ticket', 'password_credential'];
+    const laterTables = ['web_ai_consent', 'plugin_subscription_payment', 'bqt_entitlement_snapshot', 'bqt_consume', 'bqt_settings_audit', 'bqt_settings', 'postpaid_shadow_event', 'postpaid_shadow_meter', 'postpaid_shadow_unmapped', 'postpaid_repayment_reversal', 'postpaid_repayment', 'postpaid_debt', 'postpaid_cleanup_claim', 'postpaid_case', 'postpaid_payment_review', 'postpaid_policy', 'postpaid_grant', 'postpaid_meter', 'postpaid_usage', 'postpaid_egress', 'postpaid_export', 'postpaid_external_budget', 'bqt_monthly_grant', 'bqt_user_binding', 'bqt_scan_session', 'user_circle_binding', 'circle_firms', 'appstore_subscription_transaction', 'appstore_subscription', 'appstore_subscription_account', 'skill_ai_request', 'platform_ai_request', 'bailian_retired_key', 'openrouter_rotated_key', 'plugin_submission_token', 'developer_review', 'developer_profile', 'captcha_challenge', 'web_ai_agent_run', 'password_setup_ticket', 'password_credential'];
     // Recreate a real v37 boundary: remove every later table along with its version marker.
     // All tables here belong to this script's guarded synthetic temporary cwd.
     db.transaction(() => {
@@ -395,7 +397,7 @@ try {
     try {
       assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as {v:number}).v, 37);
       closeDb(); db = getDb();
-      assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as {v:number}).v, 73);
+      assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as {v:number}).v, 75);
       assert.deepEqual(db.prepare('SELECT * FROM web_ai_request ORDER BY userId,requestId').all(), requests);
       assert.deepEqual(db.prepare('SELECT COUNT(*) n FROM wallet_ledger').get(), ledgers);
       for (const table of laterTables) {

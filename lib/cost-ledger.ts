@@ -837,7 +837,7 @@ export async function maybeSendCostAlert(
 }
 
 /** 发一封给维护者的提醒；发成功才写审计行（去重就靠它），没发出去下次还会再试 */
-async function mailMaintainer(
+export async function mailMaintainer(
     subject: string,
     text: string,
     action: string,

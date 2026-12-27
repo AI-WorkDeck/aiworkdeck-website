@@ -1,9 +1,10 @@
-import { platformModels } from './platform-ai/catalog';
-import { BAILIAN_CHOICE_ONLY } from './platform-ai/config';
+import { INTL_DEFAULT_MODEL, platformModels } from './platform-ai/catalog';
+import { BAILIAN_CHOICE_ONLY, platformProvider } from './platform-ai/config';
+import { zeroRetentionFilter } from './platform-ai/zero-retention';
 import { getAiConfig } from '@/lib/ai-config';
 
 /** Skill menu: domestic models follow workspace grants and the live Bailian price catalog.
- * International models follow OpenRouter’s text-capable catalog. */
+ * International models follow OpenRouter’s text-capable catalog, limited to those with a zero-retention provider. */
 export interface AiModelOption {
   id: string;
   /** 展示名：真实模型名（用户拍板：不做档位化抽象） */
@@ -21,17 +22,18 @@ const DEEP_TIMEOUT_MS = 300_000;
 
 
 export async function listAiModels(): Promise<AiModelOption[]> {
-  return (await platformModels()).map(m => ({ id:m.id,label:m.name,note:{zh:'',en:''},deep:m.supportsReasoning,timeoutMs:m.supportsReasoning?DEEP_TIMEOUT_MS:NORMAL_TIMEOUT_MS }));
+  const kept = platformProvider() === 'bailian' ? () => true : await zeroRetentionFilter();
+  return (await platformModels()).filter(m => kept(m.id)).map(m => ({ id:m.id,label:m.name,note:{zh:'',en:''},deep:m.supportsReasoning,timeoutMs:m.supportsReasoning?DEEP_TIMEOUT_MS:NORMAL_TIMEOUT_MS }));
 }
 
 /**
  * 默认模型：后台配置（ai-config.json 的 model）优先，但必须在菜单内；
- * 不在菜单（配错/已下线/历史遗留）就落回菜单里第一个允许作默认的模型（只供用户自选的型号除外，目录顺序由供应商决定），绝不把请求发给菜单外的模型。
+ * 不在菜单（配错/已下线/没有不留存的供应方）时，国际站先用平台默认模型，再落回菜单里第一个允许作默认的模型（只供用户自选的型号除外，目录顺序由供应商决定），绝不把请求发给菜单外的模型。
  */
 export async function defaultAiModel(): Promise<AiModelOption> {
   const models = await listAiModels();
   const configured = getAiConfig().model;
-  const model = models.find(m => m.id === configured) || models.find(m => !BAILIAN_CHOICE_ONLY.has(m.id));
+  const model = models.find(m => m.id === configured) || models.find(m => m.id === INTL_DEFAULT_MODEL) || models.find(m => !BAILIAN_CHOICE_ONLY.has(m.id));
   if (!model) throw new Error('catalog_unavailable');
   return model;
 }

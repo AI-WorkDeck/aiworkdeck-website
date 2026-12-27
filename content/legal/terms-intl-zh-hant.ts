@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, siteConfigOf, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/zh-hant.json';
@@ -10,6 +10,8 @@ const C = companyLegalContent(dictionary.companyEntity, 'zh-hant');
 
 const E = siteConfig.legalEntity;
 const TOKENS: Record<string, string> = {
+  G_nameEn: siteConfigOf('cn').legalEntity.nameEn,
+  G_nameZh: siteConfigOf('cn').legalEntity.nameZh,
   C_operator: C.operator,
   C_controller: C.controller,
   C_separateServices: C.separateServices,
@@ -52,17 +54,16 @@ export const legalDoc: LegalDocument = hydrate({
   "eyebrow": "法律資訊",
   "title": "服務條款",
   "effectiveLabel": "生效日期：{__T_SITE_LEGAL_EFFECTIVE_DATE__} · {__T_C_revision__}",
-  "intro": "本條款是你與 {__T_E_nameEn__}（下稱「我們」）之間，就 {__T_siteConfig_host__}、AI WorkDeck 桌面端軟體、Office 外掛、Skill 廣場與外掛廣場及相關服務（合稱「本服務」）訂立的協議。註冊帳戶、生成帳戶 Key 或使用本服務，即表示你已閱讀、理解並同意本條款全部內容。",
+  "intro": "本條款是你與 {__T_E_nameEn__}（下稱「我們」）之間，就 www.workdeck.ai、AI WorkDeck 桌面端軟體、Office 外掛、Skill 廣場與外掛廣場及相關服務（合稱「本服務」）訂立的協議。註冊帳戶、產生帳戶 Key 或使用本服務，即表示你已閱讀、理解並同意本條款全部內容。本條款生效前已註冊的帳戶，見第一條。",
   "highlightsTitle": "請先讀這幾條",
   "highlights": [
     "**AI 生成的內容不是法律意見。** 本服務不提供法律服務，也不與你建立委託代理或律師-當事人關係。AI 輸出可能包含錯誤的事實、失效的法條與不存在的判例，必須經你本人獨立核驗後方可使用。",
-    "**桌面端軟體的界面目前只有中文。** 網站是中英雙語的，但你下載到的軟體不是。購買任何內容之前請先確認這一點你能接受，見第二條。",
     "**你對送入 AI 的內容負責。** 使用平台 AI 通道時，你輸入的內容會被發送至位於美國的模型服務商處理。依法或依約不得外傳的材料，請勿送入。",
     "**帳戶 Key 等同於你的帳戶憑據。** 明文只顯示一次，洩露後果由你承擔；發現洩露應立即在帳戶頁吊銷。",
     "**平台發放的 Credits（創作分成、贈送、兌換碼）自入帳起 24 個月內有效，逾期作廢，且不可提現。** 你自己充值得到的 Credits 不設有效期，可在註銷時申請原路退還。消費時優先扣減會過期的那部分。",
     "**如果你是歐盟、歐洲經濟區或英國的消費者：購買 Credits 屬於即時履行，該筆購買的 14 天撤銷權自 Credits 到帳時終止。** 結帳時會請你確認這一點。即便如此，只要該筆充值的 Credits 你一點都沒用過，我們仍然退款，見第七條。",
     "**我們的賠償責任設有上限**，詳見第十二條。該條不排除我們因故意、重大過失造成的責任，不排除人身傷亡責任，也不排除法律不允許排除的任何責任。",
-    "**爭議提交仲裁，適用**，詳見第十六條。你以消費者身份訂約的，該條不剝奪你所在地強制性法律給你的保護。",
+    "**爭議提交香港國際仲裁中心（HKIAC）仲裁，適用中華人民共和國香港特別行政區法律**，詳見第十六條。你以消費者身分訂約的，該條不剝奪你所在地強制性法律給你的保護。",
     "{__T_C_separateServices__}"
   ],
   "tocTitle": "目錄",
@@ -84,8 +85,12 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "{__T_C_separateServices__}"
         },
         {
-          "type": "callout",
-          "text": "**桌面端軟體的界面是中文的。** 本網站提供中英雙語，但軟體本身——選單、對話框、設置項、錯誤提示——目前只有中文，隨附的應用內幫助也是。AI 功能會用你書寫的語言回應，你編輯的文件不受影響。我們把這一點直說，是因為它最可能讓一位因英文網站而購買的使用者失望。若你不能接受，請不要購買。"
+          "type": "p",
+          "text": "自本條款生效之日起，國際站由我們營運，此前由北京公富營運。北京公富持有國際站的伺服器和備份儲存帳號，見隱私權政策第六條。北京公富不是本條款的締約方。"
+        },
+        {
+          "type": "p",
+          "text": "**此前已註冊的帳戶。** 你在本條款生效前已註冊帳戶的，本條款自你明確同意之時起對你適用，不因你繼續使用本服務而視為同意；在此之前，你原來的合約繼續有效。無論你是否同意，你的帳戶、Credits 餘額、已購權益和帳戶 Key 都繼續有效，退款退回原付款管道。你此前為國際站支付的款項，計入第十二條的責任上限。"
         },
         {
           "type": "p",
@@ -169,7 +174,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "例外情形是你主動觸發的功能：使用平台 AI 通道時，你選擇送入的內容會經由模型服務商處理；使用需要聯網的外掛（如語音合成、文件解析）時，相應內容會發送至對應服務商；你向我們提交產品反饋時，反饋正文與你附上的材料會上傳至我們的反饋收件伺服器。這些資料流向與伺服器所在地，逐項列在隱私政策中。"
+          "text": "例外情形是你主動觸發的功能：使用平台 AI 通道時，你選擇送入的內容會經由模型服務供應商處理；使用需要連網的外掛（如語音合成、文件解析）時，相應內容會傳送至對應服務供應商；使用團隊知識庫、手機上傳或雲端備份時，相應內容會保存在伺服器上；你向我們提交產品意見回饋時，回饋正文與你附上的材料會上傳至我們的回饋收件伺服器。這些資料流向與伺服器所在地，逐項列在隱私權政策中。"
         },
         {
           "type": "p",
@@ -225,7 +230,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "Credits 是本服務站內唯一的計價單位。儲值即得 Credits，可直接用於使用平台 AI、購買 Skill 與外掛程式、解鎖功能，不需要再做一次「額度分配」。支付由 Stripe 處理，以結帳頁面顯示的金額與說明為準。"
+          "text": "Credits 是本服務站內唯一的計價單位。儲值即得 Credits，可直接用於使用平台 AI、購買 Skill 與外掛、解鎖功能，不需要再做一次「額度分配」。國際站網頁的付款由我們透過 Stripe 收取，以結帳頁面顯示的金額與說明為準。在手機應用程式內購買的，由應用程式商店及其登記的開發者或銷售方處理：App Store 為北京京微資易科技有限公司，Google Play 為 Zhen Shan Mei Grace Legacy Limited（香港公司）。這類購買可以依商店的流程申請退款，不影響你依本條款和法律享有的權利。"
         },
         {
           "type": "p",
@@ -298,7 +303,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "除開源許可證另有約定外，本服務及其相關的軟體、界面、文件、商標、標識的知識產權歸我們或相應權利人所有。AI WorkDeck 標識（K 形圖形）為在中國註冊的商標（第 9、35、42 類）；「AI WorkDeck」文字為我們的商號與未註冊商標（AI WorkDeck™），與 aiworkdeck.com 域名一起受反不正當競爭法等法律保護。未經書面許可，不得將上述名稱或標識用於可能引起混淆的用途。"
+          "text": "除開源授權條款另有約定外，本服務及其相關的軟體、介面、文件、商標、標識的智慧財產權由北京公富或其他權利人持有，我們經許可使用。workdeck.ai 網域名稱登記在北京公富名下。AI WorkDeck 標識（K 形圖形）為在中國註冊的商標（第 9、35、42 類）；「AI WorkDeck」文字為相應權利人的未註冊商標（AI WorkDeck™），與 aiworkdeck.com 網域名稱一起受反不正當競爭法等法律保護。未經權利人書面許可，不得將上述名稱或標識用於可能引起混淆的用途。"
         },
         {
           "type": "p",
@@ -338,7 +343,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "桌面端軟體運行在你自己的機器上，也依賴於它。我們不為你的本地文件與工作記錄做備份，備份需由你自行安排。"
+          "text": "桌面端軟體執行在你自己的機器上，也依賴於它。除你主動使用雲端備份功能外，我們不為你的本機文件與工作紀錄做備份，備份需由你自行安排。"
         }
       ]
     },
@@ -430,15 +435,15 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "本條款的訂立、效力、解釋、履行及爭議解決，適用。"
+          "text": "本條款的訂立、效力、解釋、履行及爭議解決，適用中華人民共和國香港特別行政區法律。"
         },
         {
           "type": "p",
-          "text": "啟動正式程序之前，請先發郵件至  說明問題。多數事情都能這樣解決，我們承諾在 30 日內作出實質答覆。"
+          "text": "啟動正式程序之前，請先寄信至 {__T_E_contactEmail__} 說明問題。多數事情都能這樣解決，我們承諾在 30 日內作出實質答覆。"
         },
         {
           "type": "callout",
-          "text": "**凡因本條款引起的或與本條款有關的任何爭議，均提請按照提交仲裁通知時有效的仲裁規則管理仲裁，並由其最終解決。仲裁地為香港，仲裁庭由一名仲裁員組成，仲裁語言為英文。仲裁裁決是終局的，對雙方均有約束力。**"
+          "text": "**凡因本條款引起的或與本條款有關的任何爭議，均提請香港國際仲裁中心（HKIAC）按照提交仲裁通知時有效的仲裁規則管理仲裁，並由其最終解決。仲裁地為香港，仲裁庭由一名仲裁員組成，仲裁語言為英文。仲裁判斷是終局的，對雙方均有拘束力。**"
         },
         {
           "type": "p",
@@ -480,7 +485,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "就本條款的任何問題，可發送郵件至 。"
+          "text": "就本條款的任何問題，可寄信至 {__T_E_contactEmail__}。"
         }
       ]
     }

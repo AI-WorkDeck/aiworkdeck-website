@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { allowTelemetryRequest, isDateStr, isUuid, upsertRollup } from '@/lib/telemetry-store';
+import { allowTelemetryRequest, DISCARD_TELEMETRY, isDateStr, isUuid, upsertRollup } from '@/lib/telemetry-store';
 import { trustedClientIp } from '@/lib/client-ip';
 
 export const dynamic = 'force-dynamic';
@@ -22,6 +22,7 @@ function clientIp(request: NextRequest): string {
  * (installId, date) 幂等 upsert，payload 整包存 JSON 文本。
  */
 export async function POST(request: NextRequest) {
+  if (DISCARD_TELEMETRY) return NextResponse.json({ ok: true });
   if (!allowTelemetryRequest(clientIp(request))) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
   }

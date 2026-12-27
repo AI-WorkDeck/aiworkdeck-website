@@ -1,3 +1,4 @@
+import { withTransaction } from '@/lib/db';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import fs from 'fs';
@@ -25,10 +26,10 @@ const CN_SITE_IN_ICP_MAINTENANCE = true;
 /** 来源统计（dev-board#304）：作者主页 CTA 带 ref=u-<username>，落地记一笔评估转化 */
 function logStartRef(ref: string, mobile: boolean) {
     try {
-        fs.appendFileSync(
+        withTransaction(() => fs.appendFileSync(
             path.join(process.cwd(), 'data', 'start-refs.jsonl'),
             JSON.stringify({ at: new Date().toISOString(), ref: ref.slice(0, 64), mobile }) + '\n'
-        );
+        ));
     } catch { /* 统计尽力而为 */ }
 }
 

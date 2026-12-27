@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { add, mul, toNumber, type Dec } from '../ai-carry';
-import { BAILIAN_CHAT_MODELS, BAILIAN_CHOICE_ONLY, bailianConfig, bailianAuthorizedModels, bailianAvailableModels, deepseekConfig, deepseekConfigured, platformProvider } from './config';
+import { BAILIAN_CHAT_MODELS, BAILIAN_HELPER_MODELS, BAILIAN_CHOICE_ONLY, bailianConfig, bailianAuthorizedModels, bailianAvailableModels, deepseekConfig, deepseekConfigured, platformProvider } from './config';
 export interface PriceTier { min: number; max: number; input: number; output: number; cache?: number; thinkingInput?: number; thinkingOutput?: number; thinkingCache?: number }
 export interface PlatformModel {
   id: string; name: string; contextLength: number; maxInputTokens: number; maxOutputTokens: number;
@@ -82,7 +82,7 @@ export async function platformModels(fetcher: typeof fetch = fetch, includeInter
 
   const granted=(models:PlatformModel[])=>{
     if(provider!=='bailian')return models;
-    const current=allowed(),result=models.filter(m=>current.has(m.id) && (BAILIAN_CHAT_MODELS.some(id=>id===m.id) || includeInternal && m.id==='qwen3.8-flash'));
+    const current=allowed(),result=models.filter(m=>current.has(m.id) && (BAILIAN_CHAT_MODELS.some(id=>id===m.id) || includeInternal && BAILIAN_HELPER_MODELS.some(id=>id===m.id)));
     if(!result.length)throw new Error('catalog_unavailable');return result;
   };
   if(cache?.source===source && cache.until>Date.now())return granted(cache.models);

@@ -10,6 +10,7 @@ import {
     getActiveKeyRow,
     encryptKeyMaterial,
     isEncryptionConfigured,
+    holdForClosedAccount,
     type OrKeyRow,
     queueKeyReplacement,
 } from './openrouter-keys';
@@ -260,12 +261,13 @@ async function syncAiQuotaOnce(userId: string, mintAccount?: KeyAccount): Promis
                 JSON.stringify(funding),
                 mintFp
             );
-            if (lastFullSignOut(userId) === signedOut) return false;
+            if (holdForClosedAccount(db, userId)) return 'account_closed';
+            if (lastFullSignOut(userId) === signedOut) return null;
             queueKeyReplacement(db, userId, new Date().toISOString());
-            return true;
+            return 'key_superseded';
         });
-        // 铸 key 途中改了密码：这把不能发出去，下次同步先停用它再铸新的
-        if (superseded) throw new Error('key_superseded');
+        // 铸 key 途中改了密码或注销了账户：这把不能发出去。改密码的，下次同步先停用它再铸新的；注销的由收尾停用
+        if (superseded) throw new Error(superseded);
         const dsUsd = usdFromCents(circleDeepseekCents, exchangeRate, marginMultiplier);
         return {
             ...base,

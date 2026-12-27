@@ -157,6 +157,28 @@ await check('untrusted cost/provider controls and builtin tools rejected',()=>{a
 await check('non-stream request charges once from trusted usage',async()=>{const id=randomUUID(),before=getBalance(a.id),body={model:model.id,messages:[{role:'user',content:'Hello'}],max_tokens:100,stream:false};const response=await chat(callRequest(token,body,id));assert.equal(response.status,200);assert.equal((await response.json()).choices[0].message.content,'OK');assert.equal(requestRow(a.id,id)?.state,'settled');assert.equal(getBalance(a.id),before);assert.equal(requestRow(a.id,id)?.chargedCents,0);assert.ok(Number(requestRow(a.id,id)?.chargeExact)>0,'below one fen: carried, not rounded up');const n=providerCalls;const repeat=await chat(callRequest(token,body,id));assert.equal(repeat.status,409);assert.equal(providerCalls,n);});
 await check('stream DONE is held until settlement, including no-space frames',async()=>{providerReply=async()=>new Response('data:{"id":"s","choices":[{"delta":{"content":"OK"}}]}\n\ndata:{"id":"s","choices":[],"usage":{"prompt_tokens":100,"completion_tokens":10}}\n\ndata:[DONE]\n\n',{headers:{'Content-Type':'text/event-stream'}});const id=randomUUID();const response=await chat(callRequest(token,{model:model.id,messages:[{role:'user',content:'Hi'}],stream:true,max_tokens:100},id));const text=await response.text();assert.ok(text.includes('OK'));assert.equal((text.match(/\[DONE\]/g)||[]).length,1);assert.equal(requestRow(a.id,id)?.state,'settled');});
 await check('definitive rejection refunds exactly, network uncertainty stays pending',async()=>{const before=getBalance(a.id);providerReply=async()=>new Response('{}',{status:429});const id=randomUUID();assert.equal((await chat(callRequest(token,{model:model.id,messages:[{role:'user',content:'Hi'}],max_tokens:100},id))).status,429);assert.equal(requestRow(a.id,id)?.state,'released');assert.equal(getBalance(a.id),before);providerReply=async()=>{throw new Error('connection_lost');};const id2=randomUUID();assert.equal((await chat(callRequest(token,{model:model.id,messages:[{role:'user',content:'Hi'}],max_tokens:100},id2))).status,502);assert.equal(requestRow(a.id,id2)?.state,'usage_pending');assert.ok(getBalance(a.id)<before);});
+await check('helper models: served and charged by the gateway, described apart, never in the menu or the default; without a grant they are refused',async()=>{
+  const flash={...rawModel,model:'qwen3.8-flash',name:'Flash',prices:[{range_name:'Default',prices:[price('input_token',0.8),price('output_token',2.7),price('input_token_cache',0.1)]}]};
+  const omni={...rawModel,model:'qwen3.8-omni-flash',name:'Omni',capabilities:['Multimodal-Omni'],inference_metadata:{request_modality:['Text','Image','Audio'],response_modality:['Text']},prices:[{range_name:'Default',prices:[price('omni_input_token',0.8),price('omni_output_token',2.7),price('omni_input_token_cache',0.1)]}]};
+  const grant=(models:string[])=>{for(const f of ['authorized.json','available.json'])fs.writeFileSync(f,JSON.stringify({workspaceId:'ws-test',models}));};
+  const saved=globalThis.fetch,sent:any[]=[];
+  globalThis.fetch=async(resource,init)=>{if(String(resource).includes('/api/v1/models'))return Response.json({success:true,output:{total:3,models:[flash,omni,rawModel]}});sent.push(JSON.parse(String(init!.body)));return Response.json({id:'x',choices:[{message:{role:'assistant',content:'OK'}}],usage:{prompt_tokens:1000,completion_tokens:100}});};clearCatalogCache();
+  fs.writeFileSync('data/ai-config.json',JSON.stringify({exchangeRateMode:'manual',exchangeRate:10,marginMultiplier:1.2}));
+  try{
+    grant([model.id,'qwen3.8-flash','qwen3.8-omni-flash']);const u=user(),tok=issueRuntimeToken(u.id,accountRequest(u));
+    const audio=[{role:'user',content:[{type:'input_audio',input_audio:{format:'wav',data:'UklGRg=='}},{type:'text',text:'x'}]}],image=[{role:'user',content:[{type:'image_url',image_url:{url:'data:image/png;base64,AAAA'}}]}];
+    for(const [id,messages] of [['qwen3.8-flash',image],['qwen3.8-omni-flash',audio]] as const){
+      const rid=randomUUID(),r=await chat(callRequest(tok,{model:id,messages,max_tokens:100,enable_thinking:false},rid));assert.equal(r.status,200,id);assert.equal(sent.at(-1).model,id);
+      const row=requestRow(u.id,rid)!;assert.equal(row.state,'settled');assert.equal(Number(row.costCny).toFixed(6),'0.001070');assert.equal(row.margin,1.2);
+    }
+    const list=await (await modelsFor(u)).json();
+    assert.deepEqual(list.models.map((m:any)=>m.id),[model.id]);assert.equal(list.defaultModel,model.id);
+    assert.deepEqual(list.helperModels.map((m:any)=>[m.id,m.supportsVision,m.supportsAudio]),[['qwen3.8-flash',true,false],['qwen3.8-omni-flash',true,true]]);
+    grant([model.id]);for(const id of ['qwen3.8-flash','qwen3.8-omni-flash'])assert.equal((await chat(callRequest(tok,{model:id,messages:[{role:'user',content:'x'}]}))).status,404,id);
+    grant(['qwen3.8-flash']);assert.equal((await modelsFor(u)).status,503,'helpers alone are no menu');
+    assert.equal(sent.length,2);
+  }finally{globalThis.fetch=saved;grant([model.id]);fs.writeFileSync('data/ai-config.json',JSON.stringify({exchangeRateMode:'manual',exchangeRate:10,marginMultiplier:1}));clearCatalogCache();}
+});
 await check('activation rejection is localized and releases the reservation',async()=>{
   const b=user(),tok=issueRuntimeToken(b.id,accountRequest(b)),id=randomUUID(),before=getBalance(b.id);
   providerReply=async()=>Response.json({error:{code:'InvalidParameter',message:'product is not activated private-provider-detail'}},{status:400});
@@ -222,13 +244,14 @@ await check('China web client: nothing is sent, reserved or charged before the s
     assert.equal(cap.consent.required,true);assert.equal(cap.aiEnabled,false);assert.equal(cap.agentEnabled,false);assert.equal(cap.reason,'consent_required');assert.equal(cap.agentReason,'consent_required');
     assert.equal((await give(call(b,'consent','POST',undefined,'https://evil.example'))).status,403);assert.equal(consentState(b.id)?.required,true);
     const given=await (await give(call(b,'consent','POST'))).json();assert.equal(given.consent.required,false);
-    const row=db.prepare('SELECT * FROM web_ai_consent WHERE userId=?').get(b.id) as any;assert.equal(row.noticeVersion,NOTICE_VERSION);assert.ok(Date.parse(row.consentAt));assert.equal(row.withdrawnAt,null);
-    giveConsent(b.id,'2030-01-01T00:00:00.000Z');assert.equal(consentState(b.id)?.consentAt,row.consentAt);
+    const history=()=>db.prepare('SELECT * FROM web_ai_consent WHERE userId=? ORDER BY rowid').all(b.id) as any[];const [row]=history();assert.equal(row.noticeVersion,NOTICE_VERSION);assert.ok(Date.parse(row.answeredAt));assert.equal(row.answer,'yes');assert.equal(row.source,'web');
+    giveConsent(b.id,'2030-01-01T00:00:00.000Z');assert.equal(consentState(b.id)?.consentAt,row.answeredAt);assert.equal(history().length,1);
     providerReply=async()=>new Response('data: {"id":"web-consent","choices":[{"delta":{"content":"Hi"},"finish_reason":"stop"}],"usage":{"prompt_tokens":100,"completion_tokens":10}}\n\ndata: [DONE]\n\n');
     const ok=await chat(b);assert.equal(ok.status,200);assert.ok((await ok.text()).includes('Hi'));assert.equal(sent,1);
     await refused(other);
     assert.equal((await (await withdraw(call(b,'consent','DELETE'))).json()).consent.required,true);await refused(b);assert.equal(sent,1);
-    assert.ok((db.prepare('SELECT withdrawnAt FROM web_ai_consent WHERE userId=?').get(b.id) as any).withdrawnAt);
+    withdrawConsent(b.id);assert.deepEqual(history().map(r=>r.answer),['yes','no']);assert.deepEqual(history()[0],row);
+    assert.throws(()=>db.prepare("UPDATE web_ai_consent SET answer='yes' WHERE userId=?").run(b.id),/never changed/);
     // Withdrawn while the price lookup of an already reserved request is on its way: nothing leaves, the money goes back, no limit is used up.
     const body=(requestId:string)=>({requestId,language:'zh' as const,mode:'chat' as const,message:'Hi',history:[],document:{id:randomUUID(),version:1,name:'test.docx',text:'test'}});
     const lateId=randomUUID(),lateBody=body(lateId);giveConsent(b.id);reserveRequest(b.id,lateBody,10,1);
@@ -240,7 +263,7 @@ await check('China web client: nothing is sent, reserved or charged before the s
     giveConsent(b.id);for(let i=0;i<4;i++){const id=randomUUID();reserveRequest(b.id,body(id),1,1);releaseRequest(b.id,id,'consent_required');}
     const after=randomUUID();reserveRequest(b.id,body(after),1,1);releaseRequest(b.id,after,'test');
     withdrawConsent(b.id);
-    db.prepare("UPDATE web_ai_consent SET noticeVersion='2026-01-01',withdrawnAt=NULL WHERE userId=?").run(b.id);await refused(b);
+    db.prepare("INSERT INTO web_ai_consent(id,userId,answer,answeredAt,receivedAt,noticeVersion,source,kind) VALUES (?,?,'yes',?,?,'2026-01-01','web','live')").run(randomUUID(),b.id,new Date().toISOString(),new Date().toISOString());await refused(b);
   }finally{globalThis.fetch=originalFetch;clearCatalogCache();}
 });
 await check('domestic Web chat uses Bailian and its original prepaid ledger',async()=>{

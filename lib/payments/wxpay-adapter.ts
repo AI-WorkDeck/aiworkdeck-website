@@ -1,6 +1,6 @@
 import QRCode from 'qrcode';
 import {
-  createNativeOrder,
+  closeOrder, createNativeOrder,
   decryptNotify,
   queryOrder as queryWxOrder,
   verifyWechatpayMessage,
@@ -90,6 +90,10 @@ export const wxpayAdapter: PaymentChannelAdapter = {
       transactionId: data.transaction_id,
       payerRef: data.payer?.openid,
     };
+  },
+
+  async cancelCharge(outTradeNo: string): Promise<void> {
+    await closeOrder(outTradeNo);
   },
 
   async queryCharge(outTradeNo: string): Promise<ChannelSettlement | null> {
