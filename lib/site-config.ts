@@ -116,12 +116,10 @@ export const INTL_LAUNCH_DATE: string = '2026-12-26';
 
 /**
  * 国际站服务条款的版本号，记进每一条同意记录。首版与上线日期相同，但它是单独的值：
- * 以后改条款只改这里，并用 scripts/snapshot-terms.mts 存下新版本的固定副本。
+ * 以后改条款只改这里，并用 scripts/snapshot-terms.mts 存下新版本的固定副本。同意过旧版本的账户要再同意一次，
+ * 卡片上写明这次变了什么的那句（词典 accountPage.termsUpdate.change）要一起改。
  */
 export const INTL_TERMS_VERSION: string = MATTER_MEMORY_DATE;
-
-/** 同意过这些旧版本的账户不用再同意：后来改的内容只是把已有做法写清楚（2026-12-26 之后：AI 在案件里记住的内容存在哪里）。 */
-export const INTL_TERMS_STILL_ACCEPTED: readonly string[] = ['2026-12-26'];
 
 /**
  * 国际站原签约方是北京公富的老账户能不能换约。false：不显示同意卡片，换约请求拒绝，网页上也不收新的款；

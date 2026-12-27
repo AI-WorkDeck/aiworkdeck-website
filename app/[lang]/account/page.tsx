@@ -183,6 +183,7 @@ export default async function AccountPage({
                     <TermsConsentCard
                         lang={lang}
                         copy={ta.termsConsent}
+                        update={card.update && ta.termsUpdate}
                         version={TERMS_VERSION}
                         required={agree === '1'}
                         back={back}

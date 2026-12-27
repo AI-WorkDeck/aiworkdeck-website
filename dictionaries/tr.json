@@ -1545,6 +1545,18 @@
       "keep": "Cancel",
       "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
       "withdrawnOn": "Consent withdrawn on {date}."
+    },
+    "termsUpdate": {
+      "title": "Gizlilik Politikası değişti",
+      "change": "Ne değişti: Gizlilik Politikası artık AI'ın bir dosyada hatırladıklarının nerede saklandığını ve dosyanın adını veya numaralarını içeren kişisel bir alışkanlığın o dosyanın belleğine kaydedildiğini, müvekkiller dışında projenin diğer üyelerinin bunu orada görebildiğini belirtiyor.",
+      "agreeBody": "“Kabul et” seçeneğini seçerseniz yürürlükteki {terms} metnini kabul etmiş ve yeni {privacy} metnini okuduğunuzu onaylamış olursunuz.",
+      "declineBody": "Daha sonra da karar verebilirsiniz: yalnızca web sitesinde yeni bir ödeme yapmadan önce kabul etmeniz gerekir. Diğer her şey çalışmaya devam eder.",
+      "required": "Web sitesinde ödeme yapmadan önce “Kabul et” seçeneğini seçin. Diğer her şey çalışmaya devam eder.",
+      "termsLink": "Hizmet Şartları",
+      "privacyLink": "Gizlilik Politikası",
+      "agree": "Kabul et",
+      "later": "Şimdi değil",
+      "error": "Kaydedilemedi. Lütfen tekrar deneyin."
     }
   },
   "accountRequest": {

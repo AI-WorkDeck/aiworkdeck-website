@@ -1608,6 +1608,18 @@
       "keep": "Cancel",
       "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
       "withdrawnOn": "Consent withdrawn on {date}."
+    },
+    "termsUpdate": {
+      "title": "تغيّرت سياسة الخصوصية",
+      "change": "ما الذي تغيّر: توضّح سياسة الخصوصية الآن أين يُحفظ ما يتذكره AI في القضية، وأن العادة الشخصية التي يرد فيها اسم القضية أو أرقامها تُحفظ في ذاكرة تلك القضية، حيث يمكن لأعضاء المشروع الآخرين، باستثناء العملاء، رؤيتها.",
+      "agreeBody": "باختيار «أوافق» فإنك تقبل {terms} السارية وتؤكد أنك قرأت {privacy} الجديدة.",
+      "declineBody": "يمكنك أيضًا أن تقرر لاحقًا: لا تلزم الموافقة إلا قبل إجراء دفعة جديدة على الموقع. ويستمر كل شيء آخر في العمل.",
+      "required": "اختر «أوافق» قبل الدفع على الموقع. ويستمر كل شيء آخر في العمل.",
+      "termsLink": "شروط الخدمة",
+      "privacyLink": "سياسة الخصوصية",
+      "agree": "أوافق",
+      "later": "ليس الآن",
+      "error": "لم يتم الحفظ. يُرجى المحاولة مرة أخرى."
     }
   },
   "accountRequest": {

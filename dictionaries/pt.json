@@ -1585,6 +1585,18 @@
       "keep": "Cancel",
       "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
       "withdrawnOn": "Consent withdrawn on {date}."
+    },
+    "termsUpdate": {
+      "title": "A Política de Privacidade mudou",
+      "change": "O que mudou: a Política de Privacidade agora informa onde fica salvo o que a AI memoriza em um caso e que um hábito pessoal que menciona o nome ou os números do caso é salvo na memória desse caso, onde os outros membros do projeto, exceto os clientes, podem vê-lo.",
+      "agreeBody": "Ao escolher “Concordar”, você aceita os {terms} em vigor e confirma que leu a nova {privacy}.",
+      "declineBody": "Você também pode decidir depois: só é preciso concordar antes de fazer um novo pagamento no site. Todo o resto continua funcionando.",
+      "required": "Escolha “Concordar” antes de pagar no site. Todo o resto continua funcionando.",
+      "termsLink": "Termos de Serviço",
+      "privacyLink": "Política de Privacidade",
+      "agree": "Concordar",
+      "later": "Agora não",
+      "error": "Não foi possível salvar. Tente novamente."
     }
   },
   "accountRequest": {

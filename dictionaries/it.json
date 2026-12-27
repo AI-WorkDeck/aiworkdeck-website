@@ -1577,6 +1577,18 @@
       "keep": "Cancel",
       "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
       "withdrawnOn": "Consent withdrawn on {date}."
+    },
+    "termsUpdate": {
+      "title": "L’Informativa sulla privacy è cambiata",
+      "change": "Cosa è cambiato: l’Informativa sulla privacy ora indica dove viene salvato ciò che l’AI ricorda in una pratica e che un’abitudine personale che riporta il nome o i numeri della pratica viene salvata nella memoria di quella pratica, dove gli altri membri del progetto, esclusi i clienti, possono vederla.",
+      "agreeBody": "Se scegli «Accetta», accetti i {terms} in vigore e confermi di aver letto la nuova {privacy}.",
+      "declineBody": "Puoi anche decidere più tardi: devi accettare solo prima di effettuare un nuovo pagamento sul sito. Tutto il resto continua a funzionare.",
+      "required": "Scegli «Accetta» prima di pagare sul sito. Tutto il resto continua a funzionare.",
+      "termsLink": "Termini di Servizio",
+      "privacyLink": "Informativa sulla privacy",
+      "agree": "Accetta",
+      "later": "Non ora",
+      "error": "Salvataggio non riuscito. Riprova."
     }
   },
   "accountRequest": {

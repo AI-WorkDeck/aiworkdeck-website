@@ -17,7 +17,7 @@ import path from 'node:path';
 import { previousVersionOf, type PreviousVersion } from '@/content/legal/previous-intl';
 import { deliver, mailConfigured, type MailResult } from '@/lib/mail-transport';
 import { isReviewIdentity } from '@/lib/review-account';
-import { gongfuCanMove, INTL_TERMS_STILL_ACCEPTED, INTL_TERMS_VERSION, SITE_ID } from '@/lib/site-config';
+import { gongfuCanMove, SITE_ID } from '@/lib/site-config';
 
 interface Account { id: string; email: string; createdAt: string; deletedAt?: string; termsVersion?: string }
 interface Entry { id: string; version: PreviousVersion; status: 'sending' | 'sent' | 'failed'; at: string; mail?: string; reason?: string }
@@ -63,7 +63,8 @@ for (const u of everyone) {
   const skip = (reason: keyof typeof why) => { why[reason]++; };
   if (excluded.has(u.id)) { skip('on the exclusion list'); continue; }
   if (u.deletedAt) { skip('closed'); continue; }
-  if (u.termsVersion && [INTL_TERMS_VERSION, ...INTL_TERMS_STILL_ACCEPTED].includes(u.termsVersion)) { skip('agreed'); continue; }
+  // Any version: agreeing to one is a contract with the US company, so this email is not for them.
+  if (u.termsVersion) { skip('agreed'); continue; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || /\.(invalid|test|example|localhost)$/.test(email)) { skip('no usable email'); continue; }
   if (isReviewIdentity(email)) { skip('store review account'); continue; }
   const version = previousVersionOf(u.createdAt), before = seen.get(email);
