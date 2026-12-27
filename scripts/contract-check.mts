@@ -133,7 +133,7 @@ settleOrderPaid('CC-RECHARGE-1', { transactionId: 'wx-cc-1' });
 // 一条权益（购买 feature SKU）
 createOrder({
   id: 'CC-PURCHASE-1', outTradeNo: 'CC-PURCHASE-1', description: '购买', amount: 1990,
-  status: 'pending', userId, kind: 'purchase', skuId: 'feature:clipboard.unlimited',
+  status: 'pending', userId, kind: 'purchase', skuId: 'plugin:cc-plugin',
 });
 settleOrderPaid('CC-PURCHASE-1', { transactionId: 'wx-cc-2' });
 

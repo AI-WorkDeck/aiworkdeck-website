@@ -260,7 +260,7 @@ assert.strictEqual(plgPurchase.creatorShareCents, 693);
 assert.strictEqual(plgPurchase.platformShareCents, 297);
 ok('插件购买闭环 + bundle 放行（693/297 分成）');
 
-// ---------- 6. feature SKU：平台 100%，无创作者分成 ----------
+// ---------- 6. feature SKU：已改为免费，旧单付款全额入余额 ----------
 console.log('\n[6] feature SKU');
 const featOrderNo = 'PURCHASE-W3-FEATURE-1';
 createOrder({
@@ -268,15 +268,12 @@ createOrder({
   status: 'pending', userId: buyerId, kind: 'purchase', skuId: 'feature:clipboard.unlimited',
 });
 settleOrderPaid(featOrderNo, { transactionId: 'wx-txn-3' });
-assert.ok(getDb().prepare("SELECT 1 FROM entitlements WHERE userId = ? AND feature = 'clipboard.unlimited'").get(buyerId) || hasEntitlement(buyerId, 'clipboard.unlimited'), 'feature 权益值不带前缀');
-const featPurchase = getDb().prepare('SELECT * FROM purchases WHERE orderId = ?').get(featOrderNo) as any;
-assert.strictEqual(featPurchase.itemType, 'feature');
-assert.strictEqual(featPurchase.creatorUserId, null);
-assert.strictEqual(featPurchase.creatorShareCents, 0);
-assert.strictEqual(featPurchase.platformShareCents, 1990);
+assert.ok(hasEntitlement(buyerId, 'clipboard.unlimited'), 'feature 权益值不带前缀');
+assert.strictEqual(getDb().prepare('SELECT 1 FROM purchases WHERE orderId = ?').get(featOrderNo), undefined, '不记购买');
+assert.strictEqual((getDb().prepare("SELECT SUM(amountCents) AS c FROM wallet_ledger WHERE refOrderId = ? AND kind = 'recharge'").get(featOrderNo) as any).c, 1990);
 assert.strictEqual(count('SELECT COUNT(*) AS c FROM creator_earnings'), 2, '不产生 earnings 行');
 assert.deepStrictEqual(validatePurchaseSku(buyerId, 'feature:clipboard.unlimited', 1990), { error: 'already_owned' });
-ok('feature 购买：平台 100%，无 earnings，重复购买被拒');
+ok('feature 旧单付款：全额入余额，不记购买，无 earnings，重复购买被拒');
 
 // ---------- 7. 履约失败回滚：坏 skuId 的订单不半残 ----------
 console.log('\n[7] 事务回滚');
