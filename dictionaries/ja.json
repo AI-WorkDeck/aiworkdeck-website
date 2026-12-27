@@ -1520,6 +1520,7 @@
       "fetchedAt": "{time} 更新"
     },
     "rechargeProTipCta": "Personal Pro を見る",
+    "paymentClosed": "現在、お使いのアカウントではウェブサイトでのお支払いができません。すでにある残高は引き続きご利用いただけます。",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
       "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",

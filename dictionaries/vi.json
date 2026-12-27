@@ -1520,6 +1520,7 @@
       "fetchedAt": "Cập nhật {time}"
     },
     "rechargeProTipCta": "Xem Personal Pro",
+    "paymentClosed": "Hiện tại, tài khoản của bạn chưa thể thanh toán trên trang web. Bạn vẫn có thể tiếp tục sử dụng số dư hiện có.",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
       "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",

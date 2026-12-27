@@ -1550,6 +1550,7 @@
       "fetchedAt": "Bijgewerkt {time}"
     },
     "rechargeProTipCta": "Personal Pro bekijken",
+    "paymentClosed": "Met uw account kunt u voorlopig niet betalen op de website. U kunt uw bestaande saldo blijven gebruiken.",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
       "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",

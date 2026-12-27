@@ -162,7 +162,7 @@ export default async function AccountPage({
 
     const card = consentCard(user);
 
-    const paymentClosed = paymentClosedNote(user, lang);
+    const paymentClosed = paymentClosedNote(user, lang, ta.paymentClosed);
 
     return (
         <div className="min-h-screen bg-neutral-gray-pale pt-28 pb-24">

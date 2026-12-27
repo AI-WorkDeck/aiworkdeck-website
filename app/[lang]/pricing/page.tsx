@@ -53,7 +53,7 @@ export default async function PricingPage({
     return (
         <>
             <JsonLd data={faqPageJsonLd(faqLd)} />
-            <PricingPageView lang={lang} t={t} grantLabels={dict.common?.grant} paymentClosed={paymentClosedNote(await getSessionUser(), lang)} />
+            <PricingPageView lang={lang} t={t} grantLabels={dict.common?.grant} paymentClosed={paymentClosedNote(await getSessionUser(), lang, dict.accountPage.paymentClosed)} />
         </>
     );
 }

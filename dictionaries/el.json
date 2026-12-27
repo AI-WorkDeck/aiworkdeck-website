@@ -1550,6 +1550,7 @@
       "fetchedAt": "Ενημερώθηκε {time}"
     },
     "rechargeProTipCta": "Δείτε το Personal Pro",
+    "paymentClosed": "Προς το παρόν δεν είναι δυνατές πληρωμές από τον λογαριασμό σας στον ιστότοπο. Μπορείτε να συνεχίσετε να χρησιμοποιείτε το υπάρχον υπόλοιπό σας.",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
       "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",

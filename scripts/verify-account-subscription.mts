@@ -77,5 +77,5 @@ assert.doesNotMatch(topUp({ paymentClosed }), /<button|<input|Stripe/);
 // A merge can drop the property without a conflict or a type error.
 const page = readFileSync(new URL('../app/[lang]/account/page.tsx', import.meta.url), 'utf8');
 for (const section of ['WalletSection', 'SubscriptionSection']) assert.match(page.split(`<${section}`)[1].split('/>')[0], /paymentClosed=\{paymentClosed\}/, section);
-assert.match(readFileSync(new URL('../app/[lang]/pricing/page.tsx', import.meta.url), 'utf8'), /<PricingPageView[^\n]*paymentClosed=\{paymentClosedNote\(await getSessionUser\(\), lang\)\}/, 'the pricing page asks for the signed-in account');
+assert.match(readFileSync(new URL('../app/[lang]/pricing/page.tsx', import.meta.url), 'utf8'), /<PricingPageView[^\n]*paymentClosed=\{paymentClosedNote\(await getSessionUser\(\), lang, dict\.accountPage\.paymentClosed\)\}/, 'the pricing page asks for the signed-in account');
 console.log('Account subscription: new, active, permanent, disabled, international, English and closed-payment states passed');

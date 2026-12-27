@@ -405,6 +405,7 @@
       "fetchedAt": "更新於 {time}"
     },
     "rechargeProTipCta": "看看個人 Pro",
+    "paymentClosed": "你的帳戶暫時不能在網頁上付款。你可以繼續使用帳戶裡已有的餘額。",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
       "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",

@@ -1583,6 +1583,7 @@
       "fetchedAt": "حُدّث {time}"
     },
     "rechargeProTipCta": "اطّلع على Personal Pro",
+    "paymentClosed": "لا يمكن حاليًا الدفع من حسابك على الموقع. يمكنك الاستمرار في استخدام رصيدك الحالي.",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
       "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",

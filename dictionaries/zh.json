@@ -1522,6 +1522,7 @@
       "fetchedAt": "更新于 {time}"
     },
     "rechargeProTipCta": "看看个人 Pro",
+    "paymentClosed": "你的账户暂不能在网页上付款。你可以继续使用账户里已有的余额。",
     "termsConsent": {
       "title": "转到美国公司，由你决定",
       "operator": "国际站的新服务由美国公司 {company}（{address}；{email}）提供。",

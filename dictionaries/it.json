@@ -1552,6 +1552,7 @@
       "fetchedAt": "Aggiornato {time}"
     },
     "rechargeProTipCta": "Vedi Personal Pro",
+    "paymentClosed": "Per il momento il tuo account non può effettuare pagamenti sul sito web. Puoi continuare a usare il saldo esistente.",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
       "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",

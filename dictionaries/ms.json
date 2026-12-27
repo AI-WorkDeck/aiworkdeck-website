@@ -1520,6 +1520,7 @@
       "fetchedAt": "Dikemas kini {time}"
     },
     "rechargeProTipCta": "Lihat Personal Pro",
+    "paymentClosed": "Buat masa ini, akaun anda tidak boleh membuat pembayaran di laman web. Anda boleh terus menggunakan baki sedia ada.",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
       "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",

@@ -1560,6 +1560,7 @@
       "fetchedAt": "Mis à jour {time}"
     },
     "rechargeProTipCta": "Voir Personal Pro",
+    "paymentClosed": "Pour le moment, votre compte ne permet pas de payer sur le site web. Vous pouvez continuer à utiliser votre solde existant.",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
       "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",

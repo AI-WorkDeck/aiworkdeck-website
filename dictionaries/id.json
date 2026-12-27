@@ -1520,6 +1520,7 @@
       "fetchedAt": "Diperbarui {time}"
     },
     "rechargeProTipCta": "Lihat Personal Pro",
+    "paymentClosed": "Untuk saat ini, akun Anda tidak dapat melakukan pembayaran di situs web. Anda tetap dapat menggunakan saldo yang sudah ada.",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
       "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",

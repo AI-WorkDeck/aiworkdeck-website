@@ -1550,6 +1550,7 @@
       "fetchedAt": "Updated {time}"
     },
     "rechargeProTipCta": "See Personal Pro",
+    "paymentClosed": "Your account cannot make payments on the website for now. You can keep using your existing balance.",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
       "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",

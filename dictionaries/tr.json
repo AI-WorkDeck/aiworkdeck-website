@@ -1520,6 +1520,7 @@
       "fetchedAt": "{time} güncellendi"
     },
     "rechargeProTipCta": "Personal Pro'yu görün",
+    "paymentClosed": "Hesabınızla şu anda web sitesinde ödeme yapılamıyor. Mevcut bakiyenizi kullanmaya devam edebilirsiniz.",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
       "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",

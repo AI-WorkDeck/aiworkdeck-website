@@ -1565,6 +1565,7 @@
       "fetchedAt": "Обновлено {time}"
     },
     "rechargeProTipCta": "Посмотреть Personal Pro",
+    "paymentClosed": "Сейчас с вашего аккаунта нельзя платить на сайте. Вы можете и дальше пользоваться имеющимся балансом.",
     "termsConsent": {
       "title": "Moving to the US company is your choice",
       "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
