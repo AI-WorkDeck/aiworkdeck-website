@@ -1789,7 +1789,7 @@
         "items": [
           {
             "what": "El texto que acaba de cambiar en un cuadro de texto de PowerPoint o en una celda de Excel puede no escribirse en el archivo al guardar, aunque aparezca «Guardado». Ocurre con más frecuencia en Windows.",
-            "workaround": "Por ahora: después de guardar, cierre el archivo y vuelva a abrirlo para comprobarlo. Haga los cambios importantes de presentaciones y hojas de cálculo en PowerPoint, Excel o WPS. Las versiones anteriores tienen el mismo problema. La corrección está prevista para la 0.98.1."
+            "workaround": "Por ahora: después de guardar, cierre el archivo y vuelva a abrirlo para comprobarlo. Haga los cambios importantes de presentaciones y hojas de cálculo en PowerPoint, Excel o WPS. Las versiones anteriores tienen el mismo problema. La corrección para PowerPoint está prevista para la 0.98.1; el contenido de las celdas de Excel que aún no se ha confirmado con Intro se corregirá en una versión posterior."
           },
           {
             "what": "En Mac y Windows, cambiar solo las mayúsculas o minúsculas del nombre de un archivo, o importar, subir, copiar, mover o descomprimir un archivo cuyo nombre solo se diferencia en eso de otro existente, hace que se pierda el archivo original.",

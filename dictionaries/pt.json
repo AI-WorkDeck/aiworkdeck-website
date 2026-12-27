@@ -1789,7 +1789,7 @@
         "items": [
           {
             "what": "O texto que você acabou de alterar em uma caixa de texto do PowerPoint ou em uma célula do Excel pode não ser gravado no arquivo ao salvar, mesmo que apareça “Salvo”. Isso é mais comum no Windows.",
-            "workaround": "Por enquanto: depois de salvar, feche o arquivo e abra-o de novo para conferir. Faça as alterações importantes em apresentações e planilhas no PowerPoint, no Excel ou no WPS. As versões anteriores têm o mesmo problema. A correção está prevista para a 0.98.1."
+            "workaround": "Por enquanto: depois de salvar, feche o arquivo e abra-o de novo para conferir. Faça as alterações importantes em apresentações e planilhas no PowerPoint, no Excel ou no WPS. As versões anteriores têm o mesmo problema. A correção para o PowerPoint está prevista para a 0.98.1; o conteúdo de células do Excel ainda não confirmado com Enter será corrigido em uma versão posterior."
           },
           {
             "what": "No Mac e no Windows, mudar apenas maiúsculas e minúsculas no nome de um arquivo, ou importar, enviar, copiar, mover ou descompactar um arquivo cujo nome só difere nisso de outro já existente, faz perder o arquivo original.",

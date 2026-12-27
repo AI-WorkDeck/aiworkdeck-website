@@ -1789,7 +1789,7 @@
         "items": [
           {
             "what": "Le texte que vous venez de modifier dans une zone de texte PowerPoint ou une cellule Excel peut ne pas être écrit dans le fichier à l’enregistrement, même si « Enregistré » s’affiche. C’est plus fréquent sous Windows.",
-            "workaround": "En attendant : après l’enregistrement, fermez le fichier et rouvrez-le pour vérifier. Pour les présentations et les tableurs importants, faites vos modifications dans PowerPoint, Excel ou WPS. Les versions précédentes ont le même problème. La correction est prévue pour la version 0.98.1."
+            "workaround": "En attendant : après l’enregistrement, fermez le fichier et rouvrez-le pour vérifier. Pour les présentations et les tableurs importants, faites vos modifications dans PowerPoint, Excel ou WPS. Les versions précédentes ont le même problème. La correction pour PowerPoint est prévue pour la version 0.98.1 ; le contenu des cellules Excel pas encore validé avec Entrée sera corrigé dans une version ultérieure."
           },
           {
             "what": "Sur Mac et Windows, changer seulement les majuscules ou minuscules d’un nom de fichier, ou importer, téléverser, copier, déplacer ou décompresser un fichier dont le nom ne diffère que par la casse d’un fichier existant, fait perdre le fichier d’origine.",
