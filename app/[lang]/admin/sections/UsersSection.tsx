@@ -65,6 +65,8 @@ export function UsersSection({ toCheck = false }: { toCheck?: boolean }) {
         setBusy('');
     };
     const groups = [...new Set(data.users.flatMap(u => u.group ?? []))].sort();
+    // 选中的组没有人了：回到全部账号，否则列表是空的，也没有选择框可以改回来
+    if (groupFilter && !groups.includes(groupFilter)) setGroupFilter('');
     const shown = rows.slice(0, limit);
     const allPicked = shown.length > 0 && shown.every(u => picked.has(u.id));
     const reveal = async (u: AdminUser) => {

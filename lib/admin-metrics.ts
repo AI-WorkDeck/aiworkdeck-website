@@ -198,9 +198,9 @@ export function combine(sites: SiteSummary[]): Combined | null {
       now: rest.reduce((sum, s) => addFunnel(sum, s.funnel.now), first.funnel.now),
       before: rest.reduce((sum, s) => addFunnel(sum, s.funnel.before), first.funnel.before),
     },
-    // 两站同名的组算同一组
-    groups: [...new Set(sites.flatMap(s => s.groups.map(g => g.name)))].map(name => {
-      const [g, ...more] = sites.flatMap(s => s.groups.filter(x => x.name === name).map(x => x.funnel));
+    // 两站同名的组算同一组。两站先后部署，另一站是旧版时没有 groups
+    groups: [...new Set(sites.flatMap(s => (s.groups ?? []).map(g => g.name)))].map(name => {
+      const [g, ...more] = sites.flatMap(s => (s.groups ?? []).filter(x => x.name === name).map(x => x.funnel));
       return { name, funnel: more.reduce((a, b) => ({ now: addFunnel(a.now, b.now), before: addFunnel(a.before, b.before) }), g) };
     }),
     uses: first.uses
