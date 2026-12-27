@@ -651,7 +651,7 @@ RAM 子用户的权限按最小给：OSS 侧只需要该 bucket 的
 ### 7.3.1 账目公开（dev-board#611 / #612）
 
 「每半年公布一次账目与使用情况」这个承诺的落点：官网 `/transparency` 公开页 +
-后台「商业化 → 账目公开」编辑器 + 导出给 GitHub 的 Markdown。
+后台「收入与成本 → 账目公开」编辑器 + 导出给 GitHub 的 Markdown。
 
 ```bash
 # 跨站取数共享密钥（openssl rand -base64 32）。**两台服务器必须配同一个值**——
@@ -1381,7 +1381,7 @@ npx tsx --tsconfig tsconfig.json scripts/clean-closed-accounts.mts --site intl -
 | `a closed account needs a manual check` | 注销后又收到付款，或有用量没能扣费 | 看下一段 |
 
 **注销后付款**：钱没有入账到任何账户。同时发到 `AWD_COST_ALERT_EMAIL`（要本站的邮件设置齐全才发得出，与成本预警同一套），
-并列在官网后台「商业化 → 注销后付款」。按交易号到支付方退款，再标为已处理。`channel` 是 `appstore-subscription` 的是苹果续订，
+并列在官网后台「收入与成本 → 注销后付款」。按交易号到支付方退款，再标为已处理。`channel` 是 `appstore-subscription` 的是苹果续订，
 只有本人能向 Apple 申请退款和取消；苹果退款后这一条会自动结掉。两样都没配的站点，每天看一次后台。
 
 **回退到不认识 `account_closing` 的版本，按这个顺序做**（只在线上查一次 0 不够：查完到切换之间还可能有人点注销）：
@@ -1697,10 +1697,14 @@ OpenRouter 桌面直连保留既有子key机制：按可用金额设limit，并�
 
 ### 维护者后台双站切换（dev-board#1596）
 
-`/zh/admin` 与 `/zh/admin/telemetry` 顶部可选择国内站/国际站，选项保存在当前页面
-`adminSite=cn|intl` 参数中。登录只校验入口站的 `AWD_ADMIN_TOKEN`；所有远端管理请求
+`/zh/admin` 的概览把两站相加（另一站经转发接口只取汇总数），其余页面右上角选择国内站/国际站，
+选项保存在 `adminSite=cn|intl` 参数中。登录只校验入口站的 `AWD_ADMIN_TOKEN`；所有远端管理请求
 （含社区管理、反馈附件、账本票据和 CSV/资源包下载）由入口站服务器受限转发。
 两站数据库、用户登录、账务及币种保持分离，不做数据合库或同步。
+
+首屏数字的口径只在 `lib/admin-metrics.ts`，取数在 `lib/admin-summary.ts`。「内部 / 测试」账号不计入：
+公司域名邮箱、种子账号、配置里的商店审核账号和 `dev` 版本的电脑自动认定，其余在「用户」页标记，
+或部署后在站点目录运行 `scripts/mark-internal.mts`（先不加 `--apply` 看个数）。
 
 启用前需先将本版本部署到两站，以提供 `X-AWD-Admin-Site` 响应标识。仅需要国内入口时，
 只在北京官网原有 `.env.local` 新增 `AWD_ADMIN_RELAY_TOKEN`，值对应国际站现有
@@ -1824,7 +1828,7 @@ NEXT_PUBLIC_AWD_SITE=cn "$task_review_root/node_modules/.bin/tsx" --tsconfig "$t
 
 验证范围：上述顺序与恢复边界基于 `ai-key`、额度同步和 `retireOpenRouter` 的源码契约核查，不是生产迁移完成的证明。实际部署、退役/结清、隔离付费验收和旧手机重新登录恢复的已验/未验范围，应分别记录在当次发布回执；没有真实回执不得标为已验证。
 
-运维工具必须在目标站原 cwd 和环境运行（不输出供应商凭据）：`list` 查看未决记录，`reconcile` 回收超时预占并复查旧 Key；已收到回执的请求按回执了结：用户已收到正文或工具调用的照回执扣一次，什么都没收到的不扣、退回预扣，记 `released`（`errorCode=nothing_delivered`，成本留在 `costCny`，并写 `admin_audit` 的 `platform_ai_cost_absorbed`）；带显式缓存写入的回执同样不扣，记 `cache_write_receipt`；上游以 HTTP 错误返回但带有计费回执的，也按「什么都没收到」处理。两种例外照旧：成本超出预扣上限的（`cost_cap_exceeded`）和退款之后才到的回执，都只留档，不补扣；已发上游但 15 分钟没有可核实回执的请求原路退款并记 `refunded_pending`，未核实成本由平台承担，不阻断任何新平台 AI 请求，禁止把未知用量认作零。维护者核实供应商账单后，用 `close-refunded-incident USER_ID REQUEST_ID INCIDENT_REFERENCE` 留审计引用关闭记录；此动作不追扣已退款用户。旧 Web AI 同样保留独立退款和审计机制，但不因对账异常暂停新请求。
+运维工具必须在目标站原 cwd 和环境运行（不输出供应商凭据）：`list` 查看未决记录，`reconcile` 回收超时预占并复查旧 Key；已收到回执的请求按回执了结：用户已收到正文或工具调用的照回执扣一次，什么都没收到的不扣、退回预扣，记 `released`（`errorCode=nothing_delivered`，成本留在 `costCny`，并写 `admin_audit` 的 `platform_ai_cost_absorbed`）；带缓存写入的回执：供应商报了实际成本的（OpenRouter）照常按成本扣，没报的（百炼）不扣，记 `cache_write_receipt`；上游以 HTTP 错误返回但带有计费回执的，也按「什么都没收到」处理。国际站按供应商报回的成本结算，超出预扣的部分从余额补扣，余额不够就扣到零，差额由平台承担并写 `admin_audit` 的 `ai_usage_shortfall`。两种例外照旧：国内站成本超出预扣上限的（`cost_cap_exceeded`）和退款之后才到的回执，都只留档，不补扣；已发上游但 15 分钟没有可核实回执的请求原路退款并记 `refunded_pending`，未核实成本由平台承担，不阻断任何新平台 AI 请求，禁止把未知用量认作零。维护者核实供应商账单后，用 `close-refunded-incident USER_ID REQUEST_ID INCIDENT_REFERENCE` 留审计引用关闭记录；此动作不追扣已退款用户。旧 Web AI 同样保留独立退款和审计机制，但不因对账异常暂停新请求。
 
 北京接入点不等于所有模型均只在中国大陆推理；数据处理范围按百炼各模型当前服务说明，不对用户承诺全模型境内或零留存。
 

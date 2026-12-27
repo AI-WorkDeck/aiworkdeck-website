@@ -29,7 +29,7 @@ const serverOnly = require.resolve('server-only');
 require.cache[serverOnly] = { id: serverOnly, filename: serverOnly, loaded: true, exports: {} } as NodeJS.Module;
 
 const asked: string[] = [];
-let body: { provider?: unknown } = {};
+let body: { provider?: unknown; service_tier?: unknown } = {};
 /** What the service answers next; undefined = an ordinary short answer. */
 let reply: (() => Response | Promise<Response>) | undefined;
 const price = (type: string, value: number) => ({ type, price: value, price_unit: '每百万tokens' });
@@ -70,6 +70,7 @@ for (const user of ['ordinary', 'postpaid']) for (const [name, { post, body: sen
     assert.equal(res.status, 200, `${user} ${name}: ${text.slice(0, 200)}`);
     assert.equal(asked.length, before + 1, `${user} ${name}: one request`);
     assert.deepEqual(body.provider, PROVIDER, `${user} ${name}`);
+    assert.equal(body.service_tier, cn ? undefined : 'default', `${user} ${name}`);
 }
 // ---- Nothing that was asked or answered reaches the log ----
 const QUESTION = 'question-text-marker', ANSWER = 'answer-text-marker';
