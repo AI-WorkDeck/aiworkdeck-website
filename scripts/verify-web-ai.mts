@@ -44,7 +44,7 @@ const { createSession, SESSION_COOKIE, getUserByToken } = await import('@/lib/se
 const { deleteAccount, findDeletionBlocker, tombstoneUserId } = await import('@/lib/account-deletion');
 const { __setFetchForTests: setMgmtFetch } = await import('@/lib/openrouter-mgmt');
 const { LIMITS, WEB_MODEL, PRICE_CAP, AGENT_RESERVE_USD, validateInput, messagesFor, WebError } = await import('@/lib/web-ai/contract');
-const { reserveRequest, getRequest, markSubmitted, markPending, settleRequest, releaseRequest, refundUnverified, RECONCILIATION_DEADLINE_MS } = await import('@/lib/web-ai/store');
+const { reserveRequest, getRequest, markSubmitted, markPending, settleRequest, releaseRequest, refundUnverified, hasUsedWebAi, RECONCILIATION_DEADLINE_MS } = await import('@/lib/web-ai/store');
 const { validateToolCall, validateToolResult } = await import('@/web-workbench/src/agent-contract.js');
 const { streamCompletion, generationCost, ProviderRejected } = await import('@/lib/web-ai/provider');
 const { POST } = await import('@/app/api/web/chat/route');
@@ -280,7 +280,9 @@ try {
     const current = db.prepare('INSERT INTO subscription_period(userId,outTradeNo,cycle,startsAt,endsAt,monthlyCents,weeklyCents) VALUES (?, ?,0,?,?,1000,100)').run(a.id, randomUUID(), '2025-02-01T00:00:00.000Z', '2099-01-01T00:00:00.000Z').lastInsertRowid;
     const reserved = reserveRequest(a.id, b, 1, 1, t0);
     assert.equal(JSON.parse(reserved.fundingJson).periodId, Number(old)); assert.equal(JSON.parse(reserved.fundingJson).walletAllowed, false);
+    assert.equal(hasUsedWebAi(a.id), false, 'a reservation is not a use');
     markSubmitted(a.id, b.requestId); const settled = settleRequest(a.id, b.requestId, 0.02);
+    assert.equal(hasUsedWebAi(a.id), true);
     assert.equal(settled.chargedCents, 2); assert.equal(getBalance(a.id), 500);
     assert.deepEqual(db.prepare('SELECT periodId,weekStart,SUM(amountCents) amount FROM subscription_usage GROUP BY periodId,weekStart HAVING periodId=?').get(old), { periodId: Number(old), weekStart: '2025-01-01T00:00:00.000Z', amount: 2 });
     assert.equal((db.prepare('SELECT COUNT(*) n FROM subscription_usage WHERE periodId=?').get(current) as { n: number }).n, 0);
@@ -397,7 +399,7 @@ try {
     try {
       assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as {v:number}).v, 37);
       closeDb(); db = getDb();
-      assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as {v:number}).v, 75);
+      assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as {v:number}).v, 77);
       assert.deepEqual(db.prepare('SELECT * FROM web_ai_request ORDER BY userId,requestId').all(), requests);
       assert.deepEqual(db.prepare('SELECT COUNT(*) n FROM wallet_ledger').get(), ledgers);
       for (const table of laterTables) {
@@ -547,6 +549,42 @@ try {
     deliver(toolSse());
     for (let i = 0; i < 100 && getRequest(a.id, b.requestId)!.state !== 'settled'; i++) await new Promise(resolve => setTimeout(resolve, 2));
     assert.equal(getRequest(a.id, b.requestId)!.state, 'settled'); assert.equal(getBalance(a.id), 99);
+  });
+  await check('The first answer counts for good, whatever happens to its cost; a request without an answer never does', async () => {
+    // Asks for the status after the reconciliation deadline: a cost that is still unknown is refunded.
+    const afterDeadline = async (a: Account, requestId: string) => {
+      const old = new Date(Date.now() - RECONCILIATION_DEADLINE_MS - 1000).toISOString();
+      db.prepare('UPDATE web_ai_request SET createdAt=?,updatedAt=? WHERE userId=? AND requestId=?').run(old, old, a.id, requestId);
+      return (await (await status(getReq(`/api/web/requests/${requestId}`, a), { params: Promise.resolve({ requestId }) })).json()).state;
+    };
+    const answered = user(100), b = input();
+    providerReply = async () => sse('Here is the answer.', null);
+    assert.ok((await events(await POST(request(b, answered)))).some(e => e.event === 'delta'));
+    assert.equal(getRequest(answered.id, b.requestId)!.state, 'usage_pending'); assert.equal(hasUsedWebAi(answered.id), true);
+    assert.equal(await afterDeadline(answered, b.requestId), 'refunded_pending');
+    assert.equal(hasUsedWebAi(answered.id), true, 'the refund does not take the answer back');
+
+    const cutOff = user(100), c = input();
+    providerReply = async () => { throw new Error('connection lost'); };
+    assert.ok(!(await events(await POST(request(c, cutOff)))).some(e => e.event === 'delta'));
+    assert.equal(getRequest(cutOff.id, c.requestId)!.state, 'usage_pending'); assert.equal(hasUsedWebAi(cutOff.id), false, 'the provider never replied');
+    assert.equal(await afterDeadline(cutOff, c.requestId), 'refunded_pending'); assert.equal(hasUsedWebAi(cutOff.id), false);
+
+    const waived = user(100), d = agentInput();
+    providerReply = async () => toolSse(nativeCall('execute_code', {}));
+    await events(await POST(request(d, waived)));
+    assert.equal(getRequest(waived.id, d.requestId)!.state, 'settled'); assert.equal(hasUsedWebAi(waived.id), false, 'an unusable agent step is free and shows nothing');
+
+    // The cost of an agent step arrives late: it is settled then, but its tool calls were never sent.
+    const late = user(100), e = agentInput();
+    providerReply = async () => toolSse(nativeCall(), { cost: null });
+    assert.ok(!(await events(await POST(request(e, late)))).some(v => v.event === 'tool_calls')); assert.equal(hasUsedWebAi(late.id), false);
+    generationReply = id => new Response(JSON.stringify({ data: { id, total_cost: 0.01 } }));
+    assert.equal(await afterDeadline(late, e.requestId), 'settled'); assert.equal(hasUsedWebAi(late.id), false);
+
+    const agent = user(100), f = agentInput();
+    providerReply = async () => toolSse();
+    assert.ok((await events(await POST(request(f, agent)))).some(v => v.event === 'tool_calls')); assert.equal(hasUsedWebAi(agent.id), true);
   });
   await check('Agent whole provider context and quote caps reject before reservation or network', async () => {
     const a = user(100), before = providerCalls, b = agentInput();

@@ -1180,7 +1180,8 @@
     "qrHint": "Thanh toán được xác nhận tự động sau khi bạn thanh toán",
     "rechargeSuccess": "Nạp tiền thành công, số dư đã được cập nhật",
     "payConfirmed": "Thanh toán đã được xác nhận, đơn hàng của bạn hoàn tất",
-    "rechargeTimeout": "Thanh toán quá thời gian, vui lòng bắt đầu lại",
+    "rechargeTimeout": "Thanh toán chưa được xác nhận. Nếu bạn đã thanh toán, đừng thanh toán lại: số tiền sẽ được ghi có tự động sau khi xác nhận. Nếu chưa, bạn vẫn có thể quét mã ở trên.",
+    "codeExpired": "Mã này đã hết hạn. Nếu bạn đã thanh toán, đừng thanh toán lại: khoản thanh toán sẽ được ghi nhận tự động sau khi xác nhận. Nếu chưa, vui lòng lấy mã mới.",
     "rechargeFailed": "Thanh toán thất bại",
     "rechargePendingTitle": "Thanh toán chưa được xác nhận",
     "rechargePendingHint": "Nếu bạn đã thanh toán, vui lòng làm mới trang này sau một lúc để xem kết quả. Nếu vẫn chưa thấy, hãy liên hệ với chúng tôi kèm theo số đơn hàng của bạn.",
@@ -1583,7 +1584,8 @@
     "success": "Hoàn tất mua hàng",
     "successHint": "Quyền sử dụng đã được ghi vào tài khoản của bạn; hãy kết nối ứng dụng máy tính để sử dụng.",
     "close": "Đóng",
-    "timeout": "Thanh toán quá thời gian, vui lòng bắt đầu lại",
+    "timeout": "Thanh toán chưa được xác nhận. Nếu bạn đã thanh toán, đừng thanh toán lại: số tiền sẽ được ghi có tự động sau khi xác nhận. Nếu chưa, bạn vẫn có thể quét mã ở trên.",
+    "expired": "Mã này đã hết hạn. Nếu bạn đã thanh toán, đừng thanh toán lại: khoản thanh toán sẽ được ghi nhận tự động sau khi xác nhận. Nếu chưa, vui lòng lấy mã mới.",
     "failed": "Thanh toán thất bại",
     "retry": "Thử lại",
     "creating": "Đang tạo đơn hàng…",
@@ -2352,7 +2354,8 @@
         "scan": "WeChat Pay · Personal Pro",
         "qrHint": "Quyền truy cập bắt đầu ngay sau khi thanh toán. Mua một lần — không tự động gia hạn.",
         "amountLabel": "Số tiền",
-        "timeout": "Xác nhận thanh toán đã hết thời gian chờ. Nếu bạn đã bị trừ tiền, vui lòng kiểm tra trang tài khoản của bạn trong ít phút nữa.",
+        "timeout": "Thanh toán chưa được xác nhận. Nếu bạn đã thanh toán, đừng thanh toán lại: số tiền sẽ được ghi có tự động sau khi xác nhận. Nếu chưa, bạn vẫn có thể quét mã ở trên.",
+        "expired": "Mã này đã hết hạn. Nếu bạn đã thanh toán, đừng thanh toán lại: khoản thanh toán sẽ được ghi nhận tự động sau khi xác nhận. Nếu chưa, vui lòng lấy mã mới.",
         "failed": "Không thể tạo đơn hàng",
         "retry": "Thử lại",
         "close": "Để sau",
@@ -2800,7 +2803,7 @@
       "redaction": {
         "label": "Che giấu thông tin",
         "title": "Xem lại thông tin nhạy cảm trước khi chia sẻ.",
-        "body": "Tính năng che giấu thông tin mở ở bảng bên trái. Chọn một tệp, xem lại bản xem trước và tạo bản sao. Thêm các thuật ngữ nhạy cảm và chọn thay thế bằng số hoặc che bằng dấu sao.",
+        "body": "Tính năng che giấu thông tin mở ở bảng bên trái. Chọn một tệp, đọc hết bản xem trước và tạo bản sao. Nhận dạng tự động có thể bỏ sót; hãy thêm phần bị sót làm thuật ngữ nhạy cảm. Chọn thay thế bằng số hoặc che bằng dấu sao.",
         "points": [
           "Xử lý cục bộ, không cần gọi LLM",
           "DOCX, PDF dạng văn bản và văn bản UTF-8",
@@ -2981,6 +2984,9 @@
       "lit": "Tố tụng thực chiến",
       "team": "Làm việc nhóm",
       "ext": "Tiện ích mở rộng"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "Nhận dạng tự động có thể bỏ sót. Hãy đọc hết bản sao trước khi giao cho AI."
     },
     "episodes": {
       "ep-nonlit-01": "Thẩm định: đối chiếu danh mục với phụ lục gốc",

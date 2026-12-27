@@ -3,10 +3,10 @@
 import { useAdminSite } from '../AdminWorkspace';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useParams } from 'next/navigation';
-import { ArrowLeft, Download, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Download, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Eyebrow, MetricTile, Notice, Panel, Skeleton } from '../ui';
+import { T } from '../text';
+import { MetricTile, Notice, Panel, Skeleton } from '../ui';
 import { AreaChart, HBarChart, RetentionTable } from './Charts';
 
 /** 管理后台使用统计看板（维护者专用，固定中文，不走 i18n 词典）。 */
@@ -20,8 +20,9 @@ interface Summary {
     mau: number;
     wau: number;
     aiTurns: number;
-    tokens: number;
+    tokens: number | null;
   };
+  hiddenInstalls: number;
   versionDist: Array<{ version: string; count: number }>;
   topTools: Array<{ name: string; count: number }>;
   topSkills: Array<{ name: string; count: number }>;
@@ -51,9 +52,7 @@ function fmtCompact(v: number): string {
 }
 
 export function TelemetryDashboard() {
-    const { fetch, url, pageUrl, copy } = useAdminSite();
-  const params = useParams<{ lang: string }>();
-  const lang = params?.lang ?? 'zh';
+  const { fetch, url, copy, site, needLogin } = useAdminSite();
 
   const [quick, setQuick] = useState<'7' | '30' | '90' | 'custom'>('90');
   const [from, setFrom] = useState(daysAgo(90));
@@ -69,8 +68,7 @@ export function TelemetryDashboard() {
     try {
       const res = await fetch(`/api/admin/telemetry?from=${f}&to=${t}`);
       if (res.status === 401) {
-        setAuthed(false);
-        setData(null);
+        needLogin();
         return;
       }
       if (!res.ok) {
@@ -115,23 +113,6 @@ export function TelemetryDashboard() {
 
   const hasData = !!data && data.dailyActive.length > 0;
 
-  if (authed === false) {
-    return (
-      <div className="flex items-start justify-center pt-10 pb-24">
-        <div className="w-full max-w-sm bg-white/70 backdrop-blur-xl border border-neutral-gray-light/90 rounded-xl p-8 text-center shadow-[0_18px_40px_-24px_rgba(18,58,38,0.28)]">
-          <ShieldCheck className="w-6 h-6 text-king-forest mx-auto mb-3" strokeWidth={1.75} />
-          <p className="text-xl font-bold text-neutral-dark-bg mb-1.5">需要维护者登录</p>
-          <p className="text-sm leading-relaxed text-neutral-gray-medium mb-6">
-            请先在站点后台输入管理口令，再回到本页。
-          </p>
-          <Button asChild className="font-bold">
-            <a href={pageUrl(`/${lang}/admin`)}>前往站点后台登录</a>
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   if (authed === null && error) return <Notice><p>{error}</p><Button onClick={() => load(from, to)} variant="outline" className="mt-3">{copy.retry}</Button></Notice>;
 
   if (authed === null) {
@@ -150,25 +131,7 @@ export function TelemetryDashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* 页头：与 /admin 同一套眉标 + 衬线标题 */}
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <Eyebrow>AI WorkDeck Console</Eyebrow>
-          <h1 className="font-display text-4xl font-semibold text-neutral-dark-bg mt-3">使用统计</h1>
-          <p className="text-neutral-gray-medium mt-2">桌面端匿名遥测汇总（installId 口径，不关联账户）</p>
-        </div>
-        <Button
-          asChild
-          variant="outline"
-          size="sm"
-          className="gap-1.5 border-neutral-gray-light bg-white/70 text-neutral-gray-dark"
-        >
-          <a href={pageUrl(`/${lang}/admin`)}>
-            <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
-            返回站点后台
-          </a>
-        </Button>
-      </header>
+      {site === 'intl' && <Notice>{T.stats.intlPaused}</Notice>}
 
       {/* 区间选择 + 导出 */}
       <div className="flex items-end justify-between flex-wrap gap-4 border-b border-neutral-gray-light/80 pb-4">
@@ -188,7 +151,7 @@ export function TelemetryDashboard() {
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <input
               type="date"
               value={from}
@@ -243,9 +206,9 @@ export function TelemetryDashboard() {
       ) : !hasData ? (
         <Panel>
           <div className="py-16 text-center">
-            <p className="text-xl font-bold text-neutral-dark-bg mb-2">暂无上报数据</p>
+            <p className="text-xl font-bold text-neutral-dark-bg mb-2">{T.noData}</p>
             <p className="text-sm text-neutral-gray-medium">
-              所选区间（{data.range.from} 至 {data.range.to}）内还没有收到桌面端遥测。
+              所选区间（{data.range.from} 至 {data.range.to}）内没有收到桌面端统计。
             </p>
           </div>
         </Panel>
@@ -260,16 +223,16 @@ export function TelemetryDashboard() {
               hint={`区间新增 ${data.totals.newInstalls}`}
             />
             <MetricTile
-              label="月活（MAU）"
+              label="近 30 天在用的电脑"
               value={fmtCompact(data.totals.mau)}
-              hint={`周活 ${fmtCompact(data.totals.wau)}`}
+              hint={`近 7 天 ${fmtCompact(data.totals.wau)}`}
             />
-            <MetricTile label="AI 对话总量" value={fmtCompact(data.totals.aiTurns)} hint="区间内 ai.turn 累计" />
-            <MetricTile label="累计 Token" value={fmtCompact(data.totals.tokens)} hint="区间内输入与输出合计" />
+            <MetricTile label="AI 对话总量" value={fmtCompact(data.totals.aiTurns)} hint="只含桌面端报上来的" />
+            <MetricTile label="AI 处理的字量（Token）" value={data.totals.tokens === null ? T.noData : fmtCompact(data.totals.tokens)} hint={data.totals.tokens === null ? T.stats.neverReported : '区间内输入与输出合计'} />
           </div>
 
           {/* 日活趋势 */}
-          <Panel title="日活趋势" description={`${data.range.from} 至 ${data.range.to} · 按 installId 去重`}>
+          <Panel title="日活趋势" description={`${data.range.from} 至 ${data.range.to}，每天有多少台电脑在用。${data.hiddenInstalls ? T.stats.hidden(data.hiddenInstalls) : ''}`}>
             <AreaChart data={data.dailyActive} />
           </Panel>
 

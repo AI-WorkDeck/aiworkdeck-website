@@ -1180,7 +1180,8 @@
     "qrHint": "Pembayaran dikonfirmasi otomatis setelah Anda membayar",
     "rechargeSuccess": "Top-up berhasil, saldo telah diperbarui",
     "payConfirmed": "Pembayaran dikonfirmasi, pesanan Anda telah selesai",
-    "rechargeTimeout": "Pembayaran melebihi batas waktu, silakan mulai ulang",
+    "rechargeTimeout": "Pembayaran belum terkonfirmasi. Jika Anda sudah membayar, jangan membayar lagi: dana masuk otomatis setelah terkonfirmasi. Jika belum, Anda masih dapat memindai kode di atas.",
+    "codeExpired": "Kode ini sudah kedaluwarsa. Jika Anda sudah membayar, jangan membayar lagi: pembayaran tercatat otomatis setelah terkonfirmasi. Jika belum, minta kode baru.",
     "rechargeFailed": "Pembayaran gagal",
     "rechargePendingTitle": "Pembayaran belum dikonfirmasi",
     "rechargePendingHint": "Jika Anda sudah membayar, segarkan halaman ini sebentar lagi untuk melihat hasilnya. Jika masih belum masuk, hubungi kami dengan nomor pesanan Anda.",
@@ -1583,7 +1584,8 @@
     "success": "Pembelian selesai",
     "successHint": "Hak akses sudah ada di akun Anda; hubungkan aplikasi desktop untuk menggunakannya.",
     "close": "Tutup",
-    "timeout": "Pembayaran kedaluwarsa, silakan mulai lagi",
+    "timeout": "Pembayaran belum terkonfirmasi. Jika Anda sudah membayar, jangan membayar lagi: dana masuk otomatis setelah terkonfirmasi. Jika belum, Anda masih dapat memindai kode di atas.",
+    "expired": "Kode ini sudah kedaluwarsa. Jika Anda sudah membayar, jangan membayar lagi: pembayaran tercatat otomatis setelah terkonfirmasi. Jika belum, minta kode baru.",
     "failed": "Pembayaran gagal",
     "retry": "Coba lagi",
     "creating": "Membuat pesanan…",
@@ -2352,7 +2354,8 @@
         "scan": "WeChat Pay · Personal Pro",
         "qrHint": "Akses dimulai tepat setelah pembayaran. Pembelian sekali bayar — tanpa perpanjangan otomatis.",
         "amountLabel": "Jumlah",
-        "timeout": "Konfirmasi pembayaran habis waktu. Jika Anda telah ditagih, periksa halaman akun Anda sebentar lagi.",
+        "timeout": "Pembayaran belum terkonfirmasi. Jika Anda sudah membayar, jangan membayar lagi: dana masuk otomatis setelah terkonfirmasi. Jika belum, Anda masih dapat memindai kode di atas.",
+        "expired": "Kode ini sudah kedaluwarsa. Jika Anda sudah membayar, jangan membayar lagi: pembayaran tercatat otomatis setelah terkonfirmasi. Jika belum, minta kode baru.",
         "failed": "Tidak dapat membuat pesanan",
         "retry": "Coba lagi",
         "close": "Jangan sekarang",
@@ -2800,7 +2803,7 @@
       "redaction": {
         "label": "Redaksi",
         "title": "Tinjau informasi sensitif sebelum dibagikan.",
-        "body": "Redaksi terbuka di panel kiri. Pilih file, tinjau pratinjau, dan buat salinannya. Tambahkan istilah sensitif lalu pilih penggantian bernomor atau penyamaran dengan tanda bintang.",
+        "body": "Redaksi terbuka di panel kiri. Pilih file, baca seluruh pratinjau, dan buat salinannya. Deteksi otomatis bisa melewatkan sesuatu; tambahkan yang terlewat sebagai istilah sensitif. Pilih penggantian bernomor atau penyamaran dengan tanda bintang.",
         "points": [
           "Aturan lokal, tanpa panggilan LLM",
           "DOCX, PDF berbasis teks, dan teks UTF-8",
@@ -2981,6 +2984,9 @@
       "lit": "Praktik litigasi",
       "team": "Kerja tim",
       "ext": "Ekstensi"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "Deteksi otomatis bisa melewatkan sesuatu. Baca seluruh salinan sebelum memberikannya kepada AI."
     },
     "episodes": {
       "ep-nonlit-01": "Uji tuntas: cocokkan daftar dengan lampiran asli",

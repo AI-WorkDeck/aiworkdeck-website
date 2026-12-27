@@ -1210,7 +1210,8 @@
     "qrHint": "De betaling wordt automatisch bevestigd nadat je hebt betaald",
     "rechargeSuccess": "Opwaarderen geslaagd, saldo bijgewerkt",
     "payConfirmed": "Betaling bevestigd, je order is voltooid",
-    "rechargeTimeout": "Betaling time-out, begin opnieuw",
+    "rechargeTimeout": "Betaling nog niet bevestigd. Heb je al betaald, betaal dan niet nog een keer: het bedrag wordt na bevestiging automatisch bijgeschreven. Zo niet, dan kun je de code hierboven nog steeds scannen.",
+    "codeExpired": "Deze code is verlopen. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, vraag dan een nieuwe code aan.",
     "rechargeFailed": "Betaling mislukt",
     "rechargePendingTitle": "Betaling nog niet bevestigd",
     "rechargePendingHint": "Als je al hebt betaald, ververs deze pagina dan over een moment om het resultaat te zien. Als het nog steeds niet verschijnt, neem dan contact met ons op met je ordernummer.",
@@ -1613,7 +1614,8 @@
     "success": "Aankoop voltooid",
     "successHint": "De entitlement staat op je account; verbind de desktop-app om deze te gebruiken.",
     "close": "Sluiten",
-    "timeout": "Betaling time-out, begin opnieuw",
+    "timeout": "Betaling nog niet bevestigd. Heb je al betaald, betaal dan niet nog een keer: het bedrag wordt na bevestiging automatisch bijgeschreven. Zo niet, dan kun je de code hierboven nog steeds scannen.",
+    "expired": "Deze code is verlopen. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, vraag dan een nieuwe code aan.",
     "failed": "Betaling mislukt",
     "retry": "Opnieuw proberen",
     "creating": "Order wordt aangemaakt…",
@@ -2385,7 +2387,8 @@
         "scan": "WeChat Pay · Persoonlijk Pro",
         "qrHint": "Toegang begint direct na betaling. Eenmalige aankoop — geen automatische verlenging.",
         "amountLabel": "Bedrag",
-        "timeout": "Time-out bij de betalingsbevestiging. Als je bent afgeschreven, controleer dan binnenkort je accountpagina.",
+        "timeout": "Betaling nog niet bevestigd. Heb je al betaald, betaal dan niet nog een keer: het bedrag wordt na bevestiging automatisch bijgeschreven. Zo niet, dan kun je de code hierboven nog steeds scannen.",
+        "expired": "Deze code is verlopen. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, vraag dan een nieuwe code aan.",
         "failed": "Kan de bestelling niet aanmaken",
         "retry": "Opnieuw proberen",
         "close": "Niet nu",
@@ -2836,7 +2839,7 @@
       "redaction": {
         "label": "Redactie (zwartmakering)",
         "title": "Controleer gevoelige gegevens voordat u deelt.",
-        "body": "Redactie opent in het linkerpaneel. Kies een bestand, bekijk de voorvertoning en genereer een kopie. Voeg gevoelige termen toe en kies genummerde vervangingen of sterretjemaskering.",
+        "body": "Redactie opent in het linkerpaneel. Kies een bestand, lees de voorvertoning helemaal door en genereer een kopie. De automatische herkenning kan iets missen; voeg wat ontbreekt toe als gevoelige termen. Kies genummerde vervangingen of sterretjemaskering.",
         "points": [
           "Lokale regels, zonder een LLM-aanroep",
           "DOCX, tekstgebaseerd PDF en UTF-8-tekst",
@@ -3020,6 +3023,9 @@
       "lit": "Procederen in de praktijk",
       "team": "Samenwerken",
       "ext": "Uitbreidingen"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "De automatische herkenning kan iets missen. Lees de kopie helemaal door voordat u die aan de AI geeft."
     },
     "episodes": {
       "ep-nonlit-01": "Due diligence: de checklist vergelijken met originele bijlagen",

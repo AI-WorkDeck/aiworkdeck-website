@@ -1180,7 +1180,8 @@
     "qrHint": "Ödeme yaptıktan sonra otomatik olarak onaylanır",
     "rechargeSuccess": "Yükleme başarılı, bakiye güncellendi",
     "payConfirmed": "Ödeme onaylandı, siparişiniz tamamlandı",
-    "rechargeTimeout": "Ödeme zaman aşımına uğradı, lütfen yeniden başlayın",
+    "rechargeTimeout": "Ödeme henüz onaylanmadı. Zaten ödeme yaptıysanız tekrar ödemeyin: Onaylandığında tutar otomatik olarak yansıtılır. Ödemediyseniz yukarıdaki kodu hâlâ tarayabilirsiniz.",
+    "codeExpired": "Bu kodun süresi doldu. Zaten ödeme yaptıysanız tekrar ödemeyin: Ödeme onaylandığında otomatik olarak işlenir. Ödemediyseniz lütfen yeni bir kod alın.",
     "rechargeFailed": "Ödeme başarısız oldu",
     "rechargePendingTitle": "Ödeme henüz onaylanmadı",
     "rechargePendingHint": "Ödemenizi yaptıysanız, sonucu görmek için bu sayfayı bir süre sonra yenileyin. Hâlâ görünmüyorsa, sipariş numaranızla birlikte bize ulaşın.",
@@ -1583,7 +1584,8 @@
     "success": "Satın alma tamamlandı",
     "successHint": "Yetki hesabınızda; kullanmak için masaüstü uygulamasını bağlayın.",
     "close": "Kapat",
-    "timeout": "Ödeme zaman aşımına uğradı, lütfen baştan başlayın",
+    "timeout": "Ödeme henüz onaylanmadı. Zaten ödeme yaptıysanız tekrar ödemeyin: Onaylandığında tutar otomatik olarak yansıtılır. Ödemediyseniz yukarıdaki kodu hâlâ tarayabilirsiniz.",
+    "expired": "Bu kodun süresi doldu. Zaten ödeme yaptıysanız tekrar ödemeyin: Ödeme onaylandığında otomatik olarak işlenir. Ödemediyseniz lütfen yeni bir kod alın.",
     "failed": "Ödeme başarısız oldu",
     "retry": "Tekrar dene",
     "creating": "Sipariş oluşturuluyor…",
@@ -2352,7 +2354,8 @@
         "scan": "WeChat Pay · Personal Pro",
         "qrHint": "Erişim, ödemeden hemen sonra başlar. Tek seferlik satın alma — otomatik yenileme yok.",
         "amountLabel": "Tutar",
-        "timeout": "Ödeme onayı zaman aşımına uğradı. Ücret tahsil edildiyse kısa süre içinde hesap sayfanızı kontrol edin.",
+        "timeout": "Ödeme henüz onaylanmadı. Zaten ödeme yaptıysanız tekrar ödemeyin: Onaylandığında tutar otomatik olarak yansıtılır. Ödemediyseniz yukarıdaki kodu hâlâ tarayabilirsiniz.",
+        "expired": "Bu kodun süresi doldu. Zaten ödeme yaptıysanız tekrar ödemeyin: Ödeme onaylandığında otomatik olarak işlenir. Ödemediyseniz lütfen yeni bir kod alın.",
         "failed": "Sipariş oluşturulamadı",
         "retry": "Tekrar dene",
         "close": "Şimdi değil",
@@ -2800,7 +2803,7 @@
       "redaction": {
         "label": "Redaksiyon",
         "title": "Paylaşmadan önce hassas bilgileri gözden geçirin.",
-        "body": "Redaksiyon sol panelde açılır. Bir dosya seçin, önizlemeyi inceleyin ve bir kopya oluşturun. Hassas terimler ekleyin ve numaralı değişimler veya yıldız maskeleme seçin.",
+        "body": "Redaksiyon sol panelde açılır. Bir dosya seçin, önizlemenin tamamını okuyun ve bir kopya oluşturun. Otomatik algılama bazı bilgileri atlayabilir; atlananları hassas terim olarak ekleyin. Numaralı değişimler veya yıldız maskeleme seçin.",
         "points": [
           "Yerel kurallarla, LLM çağrısı olmadan",
           "DOCX, metin tabanlı PDF ve UTF-8 metin",
@@ -2981,6 +2984,9 @@
       "lit": "Uygulamada dava",
       "team": "Ekip çalışması",
       "ext": "Uzantılar"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "Otomatik algılama bazı bilgileri atlayabilir. Kopyayı AI'ye vermeden önce tamamını okuyun."
     },
     "episodes": {
       "ep-nonlit-01": "Hukuki inceleme: kontrol listesini asıl eklerle karşılaştırma",

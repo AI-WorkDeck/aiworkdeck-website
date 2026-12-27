@@ -1220,7 +1220,8 @@
     "qrHint": "O pagamento é confirmado automaticamente após o pagamento",
     "rechargeSuccess": "Recarga bem-sucedida, saldo atualizado",
     "payConfirmed": "Pagamento confirmado, seu pedido está concluído",
-    "rechargeTimeout": "O pagamento expirou, por favor comece novamente",
+    "rechargeTimeout": "Pagamento ainda não confirmado. Se você já pagou, não pague novamente: o valor é creditado automaticamente após a confirmação. Se ainda não pagou, você ainda pode escanear o código acima.",
+    "codeExpired": "Este código expirou. Se você já pagou, não pague novamente: o pagamento é registrado automaticamente após a confirmação. Se ainda não pagou, gere um novo código.",
     "rechargeFailed": "Falha no pagamento",
     "rechargePendingTitle": "Pagamento ainda não confirmado",
     "rechargePendingHint": "Se você já pagou, atualize esta página em instantes para ver o resultado. Se ainda não aparecer, entre em contato conosco com seu número de pedido.",
@@ -1623,7 +1624,8 @@
     "success": "Compra concluída",
     "successHint": "A licença está em sua conta; conecte o aplicativo de desktop para usá-la.",
     "close": "Fechar",
-    "timeout": "O pagamento expirou, por favor comece novamente",
+    "timeout": "Pagamento ainda não confirmado. Se você já pagou, não pague novamente: o valor é creditado automaticamente após a confirmação. Se ainda não pagou, você ainda pode escanear o código acima.",
+    "expired": "Este código expirou. Se você já pagou, não pague novamente: o pagamento é registrado automaticamente após a confirmação. Se ainda não pagou, gere um novo código.",
     "failed": "Pagamento falhou",
     "retry": "Tentar novamente",
     "creating": "Criando pedido…",
@@ -2396,7 +2398,8 @@
         "scan": "WeChat Pay · Pessoal Pro",
         "qrHint": "O acesso começa logo após o pagamento. Compra única — sem renovação automática.",
         "amountLabel": "Valor",
-        "timeout": "Tempo limite da confirmação do pagamento excedido. Se você foi cobrado, verifique sua página de conta em breve.",
+        "timeout": "Pagamento ainda não confirmado. Se você já pagou, não pague novamente: o valor é creditado automaticamente após a confirmação. Se ainda não pagou, você ainda pode escanear o código acima.",
+        "expired": "Este código expirou. Se você já pagou, não pague novamente: o pagamento é registrado automaticamente após a confirmação. Se ainda não pagou, gere um novo código.",
         "failed": "Não foi possível criar o pedido",
         "retry": "Tentar novamente",
         "close": "Agora não",
@@ -2848,7 +2851,7 @@
       "redaction": {
         "label": "Restrição de dados",
         "title": "Revise informações sigilosas antes de compartilhar.",
-        "body": "A restrição de dados é aberta no painel esquerdo. Escolha um arquivo, revise a pré-visualização e gere uma cópia. Adicione termos sigilosos e escolha substituições numeradas ou máscara com asteriscos.",
+        "body": "A restrição de dados é aberta no painel esquerdo. Escolha um arquivo, leia toda a pré-visualização e gere uma cópia. A detecção automática pode deixar algo passar; adicione o que faltou como termos sigilosos. Escolha substituições numeradas ou máscara com asteriscos.",
         "points": [
           "Regras locais, sem chamada a um LLM",
           "DOCX, PDF com texto e texto UTF-8",
@@ -3033,6 +3036,9 @@
       "lit": "Contencioso na prática",
       "team": "Trabalho em equipe",
       "ext": "Extensões"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "A detecção automática pode deixar algo passar. Leia toda a cópia antes de entregá-la à AI."
     },
     "episodes": {
       "ep-nonlit-01": "Diligência prévia: conferir a lista com os anexos originais",

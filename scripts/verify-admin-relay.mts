@@ -110,6 +110,8 @@ try {
     ['community/posts/post-id','PATCH'], ['community/chat','DELETE'], ['transparency/receipt/receipt-id','GET'],
     ['admin/telemetry','GET'], ['admin/transparency/export','GET'],
   ]) assert.ok(allowedRelayPath(path.split('/'), method), `${method} ${path}`);
+  for (const [method, path] of [['GET','admin/summary'],['GET','admin/users'],['GET','admin/users/abc-123'],['GET','admin/installs'],['GET','admin/charges'],['POST','admin/marks']]) assert.ok(allowedRelayPath(path.split('/'), method), `${method} ${path}`);
+  for (const [method, path] of [['POST','admin/summary'],['GET','admin/marks'],['DELETE','admin/users/abc'],['GET','admin/users/a/b']]) assert.ok(!allowedRelayPath(path.split('/'), method), `${method} ${path}`);
   assert.equal(allowedRelayPath(['community','chat'], 'POST'), false);
   assert.equal(allowedRelayPath(['admin','overview'], 'POST'), false);
   console.log(`Admin relay ${SITE_ID}: authentication, allowlist, origin, isolation, redirect, response identity, upload limit, downloads and writes passed (${calls} synthetic requests).`);
