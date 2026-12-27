@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, CheckCircle, XCircle, BadgeCheck } from 'lucide-react';
 import { formatPrice } from '@/lib/price';
 import { siteConfig } from '@/lib/site-config';
+import { goToTermsCard } from '@/lib/terms-required';
 import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
 
 /**
@@ -92,6 +93,17 @@ export function BuyButton({
         return () => { orders.leave(); stopPolling(); };
     }, [orders]);
 
+    // 点「同意」后回到这里，接着下刚才那一单；参数用完就从地址栏去掉。
+    // 这段必须在下面两处提前返回之前：买完后按钮变成「已拥有」，钩子的数量不能变
+    useEffect(() => {
+        const url = new URL(window.location.href);
+        if (url.searchParams.get('buy') !== skuId) return;
+        url.searchParams.delete('buy');
+        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+        if (!owned && loggedIn) handleOpen();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
     if (owned) {
         return (
             <span
@@ -115,7 +127,7 @@ export function BuyButton({
         );
     }
 
-    const watch = (orderNo: string) => {
+    function watch(orderNo: string) {
         stopPolling();
         stopWatching.current = watchPayment(async () => (await askPayment(orderNo)).status === 'paid', {
             quickTries: 60, keepWatching: true,
@@ -123,9 +135,9 @@ export function BuyButton({
             onUnconfirmed: () => setUnconfirmed(true),
             onExpired: () => setExpired(true),
         });
-    };
+    }
 
-    const createOrder = async () => {
+    async function createOrder() {
         const wanted = orders.begin();
         setStatus('creating');
         setErrorMsg('');
@@ -147,6 +159,7 @@ export function BuyButton({
             });
             const data = await res.json();
             if (!wanted()) return; // closed meanwhile
+            if (goToTermsCard(data, `${window.location.pathname}?buy=${encodeURIComponent(skuId)}`)) return;
             if (data.success) {
                 if (data.status === 'paid') {
                     setStatus('success');
@@ -180,12 +193,12 @@ export function BuyButton({
             setStatus('error');
             setErrorMsg(labels.failed);
         }
-    };
+    }
 
-    const handleOpen = () => {
+    function handleOpen() {
         setOpen(true);
         createOrder();
-    };
+    }
 
     const handleClose = () => {
         orders.cancel();

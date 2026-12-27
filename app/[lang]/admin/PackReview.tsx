@@ -5,6 +5,7 @@ import { useAdminSite } from './AdminWorkspace';
 import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, Download, Layers, RefreshCw, ShieldX, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { T } from './text';
 import { EmptyState, Notice, StatusDot, type Tone } from './ui';
 
 /**
@@ -85,7 +86,7 @@ function formatSize(bytes: number): string {
 }
 
 export function PackReview() {
-    const { fetch, url } = useAdminSite();
+    const { fetch, url, site, adminUrl } = useAdminSite();
     const [packs, setPacks] = useState<PackEntry[]>([]);
     const [signingConfigured, setSigningConfigured] = useState(true);
     const [filter, setFilter] = useState<'pending' | 'all'>('pending');
@@ -190,13 +191,15 @@ export function PackReview() {
                 </span>
             </div>
 
-            {!signingConfigured && (
+            {!signingConfigured && (site === 'intl' ? (
+                <Notice>
+                    {T.mirror.packs} <a href={adminUrl('packs', 'cn')} className="font-medium text-king-forest underline underline-offset-4">{T.mirror.open}</a>
+                </Notice>
+            ) : (
                 <Notice tone="danger">
                     服务器未配置 <code className="font-mono">AWD_PLUGIN_SIGNING_KEY</code>，无法签名上架。
-                    pack 与 JAR 插件共用同一对 Ed25519 密钥，公钥即桌面端的{' '}
-                    <code className="font-mono">ai.plugins.registry-public-key</code>。
                 </Notice>
-            )}
+            ))}
             {msg && <Notice tone="danger">{msg}</Notice>}
 
             {packs.length === 0 && (

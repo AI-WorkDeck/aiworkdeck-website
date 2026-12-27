@@ -12,6 +12,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { ClosingFacts } from './ClosingFacts';
+import { closingFacts } from '@/content/legal/closing-facts-intl';
 import { siteConfig } from '@/lib/site-config';
 import { CheckCircle2, Loader2, Mail, TriangleAlert } from 'lucide-react';
 
@@ -50,7 +51,7 @@ export function DangerZoneSection({ lang, dict, openRequest }: { lang: Locale; d
     /** 账户已关闭，但剩余资料还在清理：标题与说明换一套，不说「已注销」 */
     const [cleaning, setCleaning] = useState(false);
 
-    const facts: string[] = Array.isArray(t.dangerFacts) ? t.dangerFacts : [];
+    const facts = closingFacts(Array.isArray(t.dangerFacts) ? t.dangerFacts : [], lang);
 
     const leave = () => window.location.assign(`/${lang}`);
 
