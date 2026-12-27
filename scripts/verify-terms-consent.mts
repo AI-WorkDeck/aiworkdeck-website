@@ -306,6 +306,10 @@ if (!intl) {
   const { paymentClosedNote } = await import('../components/pricing/PaymentClosedNote');
   const { i18n } = await import('../i18n-config');
   const sentence = (lang: string): string => JSON.parse(fs.readFileSync(new URL(`../dictionaries/${lang}.json`, import.meta.url), 'utf8')).accountPage.paymentClosed;
+  for (const lang of i18n.locales) {
+    const text: unknown = sentence(lang);
+    assert.ok(typeof text === 'string' && text.trim(), `dictionaries/${lang}.json has its own accountPage.paymentClosed`);
+  }
   const notes = i18n.locales.map(lang => (paymentClosedNote(users.findUserById(gf.id)!, lang, sentence(lang)) as { props: { children: string; lang?: string } }).props);
   assert.deepEqual(notes.map(p => [p.children, p.lang]), i18n.locales.map(lang => [sentence(lang), undefined]), 'every language shows its own sentence');
   assert.equal(new Set(notes.map(p => p.children)).size, i18n.locales.length, 'no language falls back to another one');
