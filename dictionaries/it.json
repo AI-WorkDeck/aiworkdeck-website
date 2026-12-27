@@ -1781,7 +1781,7 @@
         "items": [
           {
             "what": "Il testo appena modificato in una casella di testo di PowerPoint o in una cella di Excel potrebbe non essere scritto nel file al salvataggio, anche se compare «Salvato». Succede più spesso su Windows.",
-            "workaround": "Per ora: dopo aver salvato, chiuda il file e lo riapra per controllare. Per presentazioni e fogli di calcolo importanti, faccia le modifiche in PowerPoint, Excel o WPS. Le versioni precedenti hanno lo stesso problema. La correzione è prevista per la 0.98.1."
+            "workaround": "Per ora: dopo aver salvato, chiuda il file e lo riapra per controllare. Per presentazioni e fogli di calcolo importanti, faccia le modifiche in PowerPoint, Excel o WPS. Le versioni precedenti hanno lo stesso problema. Per PowerPoint la correzione è prevista per la 0.98.1; il contenuto delle celle di Excel non ancora confermato con Invio sarà corretto in una versione successiva."
           },
           {
             "what": "Su Mac e Windows, cambiare solo maiuscole e minuscole nel nome di un file, oppure importare, caricare, copiare, spostare o decomprimere un file il cui nome differisce solo in questo da uno esistente, fa perdere il file originale.",
