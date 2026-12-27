@@ -47,6 +47,7 @@ export default async function EpisodePage({ params }: { params: Params }) {
     const dict = await getDictionary(lang);
     const t = dict.videosPage;
     const title = (e: typeof ep) => t.episodes[e.id as keyof typeof t.episodes];
+    const note = (t.episodeNotes as Record<string, string>)[ep.id];
     const siblings = seriesEpisodes(ep.series);
     const idx = siblings.indexOf(ep);
     const prev = siblings[idx - 1];
@@ -78,6 +79,7 @@ export default async function EpisodePage({ params }: { params: Params }) {
                     </Link>
                     <p className="ide-eyebrow">{t.episodeEyebrow.replace('{series}', t.series[ep.series]).replace('{n}', String(n))} · {formatDuration(ep.durationSec)}</p>
                     <h1 className="ide-display ide-h2">{title(ep)}</h1>
+                    {note && <p className="ide-note">{note}</p>}
                     {(ep.series === 'nonlit' || toBaseLocale(lang) !== 'zh') && <p className="ide-note">{ep.series === 'nonlit' ? t.nonlitLangNote : t.langNote}</p>}
                 </div>
                 <div className="ide-wrap ide-videos-promo">

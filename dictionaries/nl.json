@@ -1177,6 +1177,7 @@
     "ledgerEmpty": "Nog geen transacties",
     "aiCarryLine": "Kleine kosten worden opgeteld en in stappen van {unit} van uw saldo afgeschreven. Nog niet afgeschreven: {amount}.",
     "searchPriceCorrection": "Prijscorrectie voor zoeken op het web",
+    "backgroundModelRefund": "Achtergrondverwerking gebruikte een duurder model; het verschil is teruggegeven",
     "colTime": "Tijd",
     "colKind": "Type",
     "colAmount": "Bedrag",
@@ -1787,7 +1788,7 @@
         "items": [
           {
             "what": "Tekst die u net hebt gewijzigd in een PowerPoint-tekstvak of Excel-cel wordt bij het opslaan mogelijk niet in het bestand gezet, ook al staat er ‘Opgeslagen’. Op Windows komt dit vaker voor.",
-            "workaround": "Voorlopig: sluit het bestand na het opslaan en open het opnieuw ter controle. Doe belangrijke wijzigingen in presentaties en spreadsheets in PowerPoint, Excel of WPS. Eerdere versies hebben hetzelfde probleem. De oplossing staat gepland voor 0.98.1."
+            "workaround": "Voorlopig: sluit het bestand na het opslaan en open het opnieuw ter controle. Doe belangrijke wijzigingen in presentaties en spreadsheets in PowerPoint, Excel of WPS. Eerdere versies hebben hetzelfde probleem. De oplossing voor PowerPoint staat gepland voor 0.98.1; inhoud van Excel-cellen die nog niet met Enter is bevestigd, wordt in een latere versie opgelost."
           },
           {
             "what": "Als u op Mac of Windows alleen hoofdletters of kleine letters in een bestandsnaam wijzigt, of een bestand importeert, uploadt, kopieert, verplaatst of uitpakt waarvan de naam alleen daarin verschilt van een bestaand bestand, gaat het oorspronkelijke bestand verloren.",
@@ -2849,7 +2850,7 @@
       "redaction": {
         "label": "Redactie (zwartmakering)",
         "title": "Controleer gevoelige gegevens voordat u deelt.",
-        "body": "Redactie opent in het linkerpaneel. Kies een bestand, bekijk de voorvertoning en genereer een kopie. Voeg gevoelige termen toe en kies genummerde vervangingen of sterretjemaskering.",
+        "body": "Redactie opent in het linkerpaneel. Kies een bestand, lees de voorvertoning helemaal door en genereer een kopie. De automatische herkenning kan iets missen; voeg wat ontbreekt toe als gevoelige termen. Kies genummerde vervangingen of sterretjemaskering.",
         "points": [
           "Lokale regels, zonder een LLM-aanroep",
           "DOCX, tekstgebaseerd PDF en UTF-8-tekst",
@@ -3034,6 +3035,9 @@
       "lit": "Procederen in de praktijk",
       "team": "Samenwerken",
       "ext": "Uitbreidingen"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "De automatische herkenning kan iets missen. Lees de kopie helemaal door voordat u die aan de AI geeft."
     },
     "episodes": {
       "ep-nonlit-01": "Due diligence: de checklist vergelijken met originele bijlagen",

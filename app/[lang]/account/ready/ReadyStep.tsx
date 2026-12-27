@@ -27,11 +27,12 @@ export function ReadyStep({ t, webUrl, phoneUrl, releasesUrl, mac, win }: {
     useEffect(() => { if (device === 'phone') window.location.replace(phoneUrl); }, [device, phoneUrl]);
     if (!device || device === 'phone') return <div className="mt-10 h-32" aria-hidden />;
 
-    const target = device === 'mac' && mac ? 'mac' : device === 'win' && win ? 'win' : null;
-    const note = target === 'mac' ? mac : target === 'win' ? win : null;
-    const label = target === 'mac' ? t.downloadMac : target === 'win' ? t.downloadWin : t.downloadOther;
-    const download = () => {
-        if (!target) { window.location.assign(releasesUrl); return; }
+    // The app runs on Mac and Windows. On another computer (Linux) offer both, for the machine it will run on
+    const installers = [
+        { target: 'mac', label: t.downloadMac, note: mac },
+        { target: 'win', label: t.downloadWin, note: win },
+    ].filter(i => i.note && (device === 'other' || device === i.target));
+    const download = (target: string) => {
         setDownloading(true);
         window.location.assign(`/api/download?target=${target}`);
     };
@@ -45,8 +46,18 @@ export function ReadyStep({ t, webUrl, phoneUrl, releasesUrl, mac, win }: {
                 </div>
             )}
             {/* Stays after the click: a download can be cancelled or fail */}
-            <Button size="lg" variant={downloading ? 'outline' : 'default'} className="w-full font-bold" onClick={download}>{label}</Button>
-            {note && <p className="mt-3 text-sm text-neutral-gray-medium">{note}</p>}
+            <div className="flex flex-col gap-6">
+                {installers.map(i => (
+                    <div key={i.target}>
+                        <Button size="lg" variant={downloading ? 'outline' : 'default'} className="w-full font-bold" onClick={() => download(i.target)}>{i.label}</Button>
+                        <p className="mt-3 text-sm text-neutral-gray-medium">{i.note}</p>
+                    </div>
+                ))}
+                {/* This release has no installer for this computer, or the list could not be read */}
+                {installers.length === 0 && (
+                    <Button size="lg" className="w-full font-bold" onClick={() => window.location.assign(releasesUrl)}>{t.downloadOther}</Button>
+                )}
+            </div>
             <p className="mt-8 text-sm">
                 <WebVersionLink href={webUrl} className="font-semibold text-king-forest underline underline-offset-4">{t.web}</WebVersionLink>
                 <span className="mt-1 block text-neutral-gray-medium">{t.webNote}</span>

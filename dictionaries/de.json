@@ -1177,6 +1177,7 @@
     "ledgerEmpty": "Noch keine Transaktionen",
     "aiCarryLine": "Kleine Gebühren werden zusammengerechnet und in Schritten von {unit} von Ihrem Guthaben abgebucht. Noch nicht abgebucht: {amount}.",
     "searchPriceCorrection": "Preiskorrektur für die Websuche",
+    "backgroundModelRefund": "Die Hintergrundverarbeitung nutzte ein teureres Modell; die Differenz wurde gutgeschrieben",
     "colTime": "Zeit",
     "colKind": "Typ",
     "colAmount": "Betrag",
@@ -1787,7 +1788,7 @@
         "items": [
           {
             "what": "Text, den Sie gerade in einem PowerPoint-Textfeld oder einer Excel-Zelle geändert haben, wird beim Speichern möglicherweise nicht in die Datei geschrieben, obwohl „Gespeichert“ angezeigt wird. Unter Windows kommt das häufiger vor.",
-            "workaround": "Vorerst: Schließen Sie die Datei nach dem Speichern und öffnen Sie sie zur Kontrolle erneut. Wichtige Präsentationen und Tabellen bearbeiten Sie bitte in PowerPoint, Excel oder WPS. Frühere Versionen haben dasselbe Problem. Die Behebung ist für 0.98.1 geplant."
+            "workaround": "Vorerst: Schließen Sie die Datei nach dem Speichern und öffnen Sie sie zur Kontrolle erneut. Wichtige Präsentationen und Tabellen bearbeiten Sie bitte in PowerPoint, Excel oder WPS. Frühere Versionen haben dasselbe Problem. Für PowerPoint ist die Behebung für 0.98.1 geplant; Inhalte in Excel-Zellen, die noch nicht mit der Eingabetaste bestätigt wurden, werden in einer späteren Version behoben."
           },
           {
             "what": "Wenn Sie auf Mac oder Windows nur die Groß- und Kleinschreibung eines Dateinamens ändern oder eine Datei importieren, hochladen, kopieren, verschieben oder entpacken, deren Name sich nur darin von einer vorhandenen Datei unterscheidet, geht die ursprüngliche Datei verloren.",
@@ -2849,7 +2850,7 @@
       "redaction": {
         "label": "Schwärzung",
         "title": "Sensible Details vor dem Teilen prüfen.",
-        "body": "Die Schwärzung öffnet sich im linken Bedienfeld. Wählen Sie eine Datei, prüfen Sie die Vorschau und erzeugen Sie eine Kopie. Fügen Sie sensible Begriffe hinzu und wählen Sie nummerierte Ersetzungen oder Sternchen-Maskierung.",
+        "body": "Die Schwärzung öffnet sich im linken Bedienfeld. Wählen Sie eine Datei, lesen Sie die Vorschau ganz durch und erzeugen Sie eine Kopie. Die automatische Erkennung kann etwas übersehen; fügen Sie Übersehenes als sensible Begriffe hinzu. Wählen Sie nummerierte Ersetzungen oder Sternchen-Maskierung.",
         "points": [
           "Lokale Verarbeitung, ohne LLM-Aufruf",
           "DOCX, textbasiertes PDF und UTF-8-Text",
@@ -3034,6 +3035,9 @@
       "lit": "Prozessführung in der Praxis",
       "team": "Teamarbeit",
       "ext": "Erweiterungen"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "Die automatische Erkennung kann etwas übersehen. Lesen Sie die Kopie ganz durch, bevor Sie sie der AI geben."
     },
     "episodes": {
       "ep-nonlit-01": "Due Diligence: Checkliste mit Originalanlagen abgleichen",

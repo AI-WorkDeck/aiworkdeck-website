@@ -1,3 +1,4 @@
+import { accountMarks, setMark } from './account-marks';
 import { tombstoneUserId } from './tombstone';
 import { getDb, withTransaction } from './db';
 import { canRetireUsernames } from './retired-usernames';
@@ -371,6 +372,9 @@ async function closeAccount(userId: string, lang: Locale): Promise<DeleteAccount
       const keys = db.prepare(`SELECT id, disabledAt IS NOT NULL AND NOT EXISTS (SELECT 1 FROM openrouter_key_replacement q WHERE q.keyId = k.id AND q.doneAt IS NULL) AS stopped
         FROM openrouter_keys k WHERE userId = ?`).all(userId) as { id: number; stopped: number }[];
       for (const k of keys) if (k.stopped || confirmed.has(k.id)) retireStoppedKey(db, k.id, tombstone, now);
+
+      // 自动认定靠邮箱，注销会清空邮箱：先把「内部 / 测试」记下来，免得测试账号的钱回到统计里
+      if (accountMarks().get(userId)?.internal) setMark('account', userId, true, now);
 
       // 其余带账户编号的表。**必须一次全换**：任何一张漏掉的表都能把 userId 重新接回其余记录，
       // 半套墓碑等于没有墓碑。清单在 lib/account-leftovers.ts，补清脚本共用同一份。

@@ -1147,6 +1147,7 @@
     "ledgerEmpty": "Henüz işlem yok",
     "aiCarryLine": "Küçük ücretler toplanır ve bakiyenizden {unit} adımlarla düşülür. Henüz düşülmedi: {amount}.",
     "searchPriceCorrection": "Web araması fiyat düzeltmesi",
+    "backgroundModelRefund": "Arka plan işlemlerinde daha pahalı bir model kullanıldı; aradaki fark iade edildi",
     "colTime": "Zaman",
     "colKind": "Tür",
     "colAmount": "Tutar",
@@ -1757,7 +1758,7 @@
         "items": [
           {
             "what": "PowerPoint metin kutusunda veya Excel hücresinde az önce değiştirdiğiniz metin, “Kaydedildi” yazsa bile kaydederken dosyaya yazılmayabilir. Bu, Windows’ta daha sık görülür.",
-            "workaround": "Şimdilik: kaydettikten sonra dosyayı kapatın ve kontrol etmek için yeniden açın. Önemli sunu ve tablolardaki değişiklikleri PowerPoint, Excel veya WPS’te yapın. Önceki sürümlerde de aynı sorun var. Düzeltme 0.98.1 için planlanıyor."
+            "workaround": "Şimdilik: kaydettikten sonra dosyayı kapatın ve kontrol etmek için yeniden açın. Önemli sunu ve tablolardaki değişiklikleri PowerPoint, Excel veya WPS’te yapın. Önceki sürümlerde de aynı sorun var. PowerPoint sorununun düzeltilmesi 0.98.1 için planlanıyor; Excel hücrelerinde henüz Enter ile onaylanmamış içerik daha sonraki bir sürümde düzeltilecek."
           },
           {
             "what": "Mac ve Windows’ta bir dosya adının yalnızca büyük/küçük harflerini değiştirmek ya da adı mevcut bir dosyadan yalnızca büyük/küçük harfle ayrılan bir dosyayı içe aktarmak, yüklemek, kopyalamak, taşımak veya arşivden çıkarmak özgün dosyanın kaybolmasına yol açar.",
@@ -2801,7 +2802,7 @@
       "redaction": {
         "label": "Redaksiyon",
         "title": "Paylaşmadan önce hassas bilgileri gözden geçirin.",
-        "body": "Redaksiyon sol panelde açılır. Bir dosya seçin, önizlemeyi inceleyin ve bir kopya oluşturun. Hassas terimler ekleyin ve numaralı değişimler veya yıldız maskeleme seçin.",
+        "body": "Redaksiyon sol panelde açılır. Bir dosya seçin, önizlemenin tamamını okuyun ve bir kopya oluşturun. Otomatik algılama bazı bilgileri atlayabilir; atlananları hassas terim olarak ekleyin. Numaralı değişimler veya yıldız maskeleme seçin.",
         "points": [
           "Yerel kurallarla, LLM çağrısı olmadan",
           "DOCX, metin tabanlı PDF ve UTF-8 metin",
@@ -2983,6 +2984,9 @@
       "lit": "Uygulamada dava",
       "team": "Ekip çalışması",
       "ext": "Uzantılar"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "Otomatik algılama bazı bilgileri atlayabilir. Kopyayı AI'ye vermeden önce tamamını okuyun."
     },
     "episodes": {
       "ep-nonlit-01": "Hukuki inceleme: kontrol listesini asıl eklerle karşılaştırma",

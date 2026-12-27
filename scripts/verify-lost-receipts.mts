@@ -21,7 +21,7 @@ const {getDb,withTransaction,closeDb}=await import('@/lib/db');
 const {grantCredits,getBalance}=await import('@/lib/credits');
 const {generateApiKey}=await import('@/lib/api-keys');
 const {issueRuntimeToken}=await import('@/lib/platform-ai/auth');
-const {requestRow,recoverPending,saveReceipt,settleCostCny}=await import('@/lib/platform-ai/billing');
+const {requestRow,recoverPending,reserveCostCny,saveReceipt,settleCostCny,submitted}=await import('@/lib/platform-ai/billing');
 const {connectPostpaidSkill}=await import('@/lib/platform-ai/postpaid-skill');
 const {POST:chat}=await import('@/app/api/account/ai/v1/chat/completions/route');
 const {NextRequest}=await import('next/server');
@@ -176,12 +176,25 @@ const skill=async(u:User,r:()=>Response,international=false,leave=false)=>{reply
 for(const international of [false,true]){
   // OpenRouter reports the cost in USD; at the test rate of 10 it is the same 0.016 yuan.
   const site=international?'international':'mainland',paid=international?{...usage,cost:0.0016}:usage,last={choices:[],usage:paid};
-  const once=(u:User,id:string)=>{const row=requestRow(u.id,id)!;assert.equal(row.state,'settled');assert.deepEqual(JSON.parse(row.usageJson!),paid);assert.equal(row.chargeExact,'1.92');assert.equal(getBalance(u.id),9999);age(id);recoverPending();assert.equal(getBalance(u.id),9999);};
+  const once=(u:User,id:string,kept:object=paid)=>{const row=requestRow(u.id,id)!;assert.equal(row.state,'settled');assert.deepEqual(JSON.parse(row.usageJson!),kept);assert.equal(row.chargeExact,'1.92');assert.equal(getBalance(u.id),9999);age(id);recoverPending();assert.equal(getBalance(u.id),9999);};
   await check(`paid Skill (${site}), no [DONE], text received: charged once and shown on the bill`,async u=>{const r=await skill(u,stream(text,last),international);once(u,r.id);assert.deepEqual(r.bill(),{costCents:2,charged:true,balanceCents:9999});});
   await check(`paid Skill (${site}), error frame, nothing received: our cost, bill says not charged`,async u=>{const r=await skill(u,stream({...failure,usage:paid},DONE),international);ourCost(u,r.id,'nothing_delivered',0.016,paid);assert.deepEqual(r.bill(),{costCents:0,charged:false,balanceCents:10000});});
   await check(`paid Skill (${site}), page left before any text, normal end: our cost`,async u=>{let go!:()=>void;const gone=new Promise<void>(x=>go=x);setTimeout(()=>go(),50);
     const r=await skill(u,()=>new Response(new ReadableStream({async start(c){await gone;c.enqueue(new TextEncoder().encode(frames(text,last,DONE)));c.close();}})),international,true);ourCost(u,r.id,'nothing_delivered',0.016,paid);});
   await check(`paid Skill (${site}), HTTP 500 with usage: our cost`,async u=>{const r=await skill(u,()=>Response.json({...failure,usage:paid},{status:500}),international);ourCost(u,r.id,'nothing_delivered',0.016,paid);});
+  // A cache write has a price of its own. OpenRouter's reported cost includes it, so it is charged like any other; Bailian reports no cost, so it stays flagged.
+  for(const field of ['cache_creation_tokens','cache_write_tokens','cache_creation_input_tokens']){
+    const written={...paid,prompt_tokens_details:{[field]:500}},end={choices:[],usage:written};
+    if(!international){await check(`paid Skill (${site}), cache write under ${field}: kept, flagged, not charged`,async u=>{const r=await skill(u,stream(text,end,DONE));ourCost(u,r.id,'cache_write_receipt',null,written);});continue;}
+    await check(`paid Skill (${site}), cache write under ${field}: charged once by the reported cost, the fraction carried`,async u=>{
+      const r=await skill(u,stream(text,end,DONE),true);once(u,r.id,written);assert.equal(carried(u),'0.92');assert.deepEqual(r.bill(),{costCents:2,charged:true,balanceCents:9999});assert.equal(audit(r.id).length,0);
+      await skill(u,stream(text,end,DONE),true);assert.equal(getBalance(u.id),9997,'1.92 + 1.92 = 3.84');assert.equal(carried(u),'0.84');});
+    await check(`paid Skill (${site}), cache write under ${field}, nothing received: our cost`,async u=>{const r=await skill(u,stream({...failure,usage:written},DONE),true);ourCost(u,r.id,'nothing_delivered',0.016,written);});
+    await check(`paid Skill (${site}), cache write under ${field}, the server stopped after the receipt: recovery charges once`,async(u,id)=>{
+      reserveCostCny(u.id,id,{},MODEL,1,{});submitted(u.id,id);saveReceipt(u.id,id,written,0.016,true);age(id);recoverPending();once(u,id,written);assert.equal(carried(u),'0.92');});
+    await check(`paid Skill (${site}), cache write under ${field} without a reported cost: kept, flagged, not charged`,async u=>{
+      const {cost:_,...unpriced}=written as typeof written&{cost?:number};const r=await skill(u,stream(text,{choices:[],usage:unpriced},DONE),true);ourCost(u,r.id,'cache_write_receipt',null,unpriced);});
+  }
 }
 closeDb();
 if(failed){console.log(`FAILED ${failed} of ${counted}`);process.exit(1);}

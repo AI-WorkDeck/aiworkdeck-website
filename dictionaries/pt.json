@@ -1187,6 +1187,7 @@
     "ledgerEmpty": "Nenhuma transação ainda",
     "aiCarryLine": "Pequenas cobranças são somadas e descontadas do seu saldo em passos de {unit}. Ainda não descontado: {amount}.",
     "searchPriceCorrection": "Correção do preço da pesquisa na web",
+    "backgroundModelRefund": "O processamento em segundo plano usou um modelo mais caro; a diferença foi devolvida",
     "colTime": "Horário",
     "colKind": "Tipo",
     "colAmount": "Valor",
@@ -1797,7 +1798,7 @@
         "items": [
           {
             "what": "O texto que você acabou de alterar em uma caixa de texto do PowerPoint ou em uma célula do Excel pode não ser gravado no arquivo ao salvar, mesmo que apareça “Salvo”. Isso é mais comum no Windows.",
-            "workaround": "Por enquanto: depois de salvar, feche o arquivo e abra-o de novo para conferir. Faça as alterações importantes em apresentações e planilhas no PowerPoint, no Excel ou no WPS. As versões anteriores têm o mesmo problema. A correção está prevista para a 0.98.1."
+            "workaround": "Por enquanto: depois de salvar, feche o arquivo e abra-o de novo para conferir. Faça as alterações importantes em apresentações e planilhas no PowerPoint, no Excel ou no WPS. As versões anteriores têm o mesmo problema. A correção para o PowerPoint está prevista para a 0.98.1; o conteúdo de células do Excel ainda não confirmado com Enter será corrigido em uma versão posterior."
           },
           {
             "what": "No Mac e no Windows, mudar apenas maiúsculas e minúsculas no nome de um arquivo, ou importar, enviar, copiar, mover ou descompactar um arquivo cujo nome só difere nisso de outro já existente, faz perder o arquivo original.",
@@ -2861,7 +2862,7 @@
       "redaction": {
         "label": "Restrição de dados",
         "title": "Revise informações sigilosas antes de compartilhar.",
-        "body": "A restrição de dados é aberta no painel esquerdo. Escolha um arquivo, revise a pré-visualização e gere uma cópia. Adicione termos sigilosos e escolha substituições numeradas ou máscara com asteriscos.",
+        "body": "A restrição de dados é aberta no painel esquerdo. Escolha um arquivo, leia toda a pré-visualização e gere uma cópia. A detecção automática pode deixar algo passar; adicione o que faltou como termos sigilosos. Escolha substituições numeradas ou máscara com asteriscos.",
         "points": [
           "Regras locais, sem chamada a um LLM",
           "DOCX, PDF com texto e texto UTF-8",
@@ -3047,6 +3048,9 @@
       "lit": "Contencioso na prática",
       "team": "Trabalho em equipe",
       "ext": "Extensões"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "A detecção automática pode deixar algo passar. Leia toda a cópia antes de entregá-la à AI."
     },
     "episodes": {
       "ep-nonlit-01": "Diligência prévia: conferir a lista com os anexos originais",
