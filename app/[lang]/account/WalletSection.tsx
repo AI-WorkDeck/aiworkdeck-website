@@ -17,7 +17,7 @@ interface LedgerEntry {
     id: number;
     ts: string;
     kind: 'recharge' | 'ai_alloc' | 'purchase' | 'earning' | 'adjust';
-    note?: 'searchPriceCorrection';
+    note?: 'searchPriceCorrection' | 'backgroundModelRefund';
     amountCents: number;
     balanceAfterCents: number;
     subscriptionCents?: number;

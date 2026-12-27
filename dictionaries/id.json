@@ -1147,6 +1147,7 @@
     "ledgerEmpty": "Belum ada transaksi",
     "aiCarryLine": "Biaya kecil dijumlahkan dan dipotong dari saldo Anda per kelipatan {unit}. Belum dipotong: {amount}.",
     "searchPriceCorrection": "Koreksi harga pencarian web",
+    "backgroundModelRefund": "Pemrosesan latar belakang memakai model yang lebih mahal; selisihnya telah dikembalikan",
     "colTime": "Waktu",
     "colKind": "Jenis",
     "colAmount": "Jumlah",
@@ -1756,7 +1757,7 @@
         "items": [
           {
             "what": "Teks yang baru Anda ubah di kotak teks PowerPoint atau sel Excel mungkin tidak tertulis ke berkas saat disimpan, meskipun muncul “Tersimpan”. Ini lebih sering terjadi di Windows.",
-            "workaround": "Untuk saat ini: setelah menyimpan, tutup berkas lalu buka kembali untuk memeriksanya. Lakukan perubahan penting pada presentasi dan lembar kerja di PowerPoint, Excel, atau WPS. Versi sebelumnya juga memiliki masalah ini. Perbaikan direncanakan pada 0.98.1."
+            "workaround": "Untuk saat ini: setelah menyimpan, tutup berkas lalu buka kembali untuk memeriksanya. Lakukan perubahan penting pada presentasi dan lembar kerja di PowerPoint, Excel, atau WPS. Versi sebelumnya juga memiliki masalah ini. Perbaikan untuk PowerPoint direncanakan pada 0.98.1; isi sel Excel yang belum dikonfirmasi dengan Enter akan diperbaiki pada versi mendatang."
           },
           {
             "what": "Di Mac dan Windows, berkas asli akan hilang jika Anda hanya mengubah huruf besar/kecil pada nama berkas, atau mengimpor, mengunggah, menyalin, memindahkan, atau mengekstrak berkas yang namanya hanya berbeda huruf besar/kecil dari berkas yang sudah ada.",
@@ -2800,7 +2801,7 @@
       "redaction": {
         "label": "Redaksi",
         "title": "Tinjau informasi sensitif sebelum dibagikan.",
-        "body": "Redaksi terbuka di panel kiri. Pilih file, tinjau pratinjau, dan buat salinannya. Tambahkan istilah sensitif lalu pilih penggantian bernomor atau penyamaran dengan tanda bintang.",
+        "body": "Redaksi terbuka di panel kiri. Pilih file, baca seluruh pratinjau, dan buat salinannya. Deteksi otomatis bisa melewatkan sesuatu; tambahkan yang terlewat sebagai istilah sensitif. Pilih penggantian bernomor atau penyamaran dengan tanda bintang.",
         "points": [
           "Aturan lokal, tanpa panggilan LLM",
           "DOCX, PDF berbasis teks, dan teks UTF-8",
@@ -2982,6 +2983,9 @@
       "lit": "Praktik litigasi",
       "team": "Kerja tim",
       "ext": "Ekstensi"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "Deteksi otomatis bisa melewatkan sesuatu. Baca seluruh salinan sebelum memberikannya kepada AI."
     },
     "episodes": {
       "ep-nonlit-01": "Uji tuntas: cocokkan daftar dengan lampiran asli",

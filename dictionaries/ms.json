@@ -1147,6 +1147,7 @@
     "ledgerEmpty": "Tiada transaksi lagi",
     "aiCarryLine": "Caj kecil dijumlahkan dan ditolak daripada baki anda dalam gandaan {unit}. Belum ditolak: {amount}.",
     "searchPriceCorrection": "Pembetulan harga carian web",
+    "backgroundModelRefund": "Pemprosesan latar belakang menggunakan model yang lebih mahal; perbezaannya telah dikembalikan",
     "colTime": "Masa",
     "colKind": "Jenis",
     "colAmount": "Jumlah",
@@ -1756,7 +1757,7 @@
         "items": [
           {
             "what": "Teks yang baru anda ubah dalam kotak teks PowerPoint atau sel Excel mungkin tidak ditulis ke dalam fail semasa disimpan, walaupun “Disimpan” dipaparkan. Ini lebih kerap berlaku di Windows.",
-            "workaround": "Buat masa ini: selepas menyimpan, tutup fail dan buka semula untuk menyemaknya. Buat perubahan penting pada pembentangan dan hamparan dalam PowerPoint, Excel atau WPS. Versi terdahulu juga mempunyai masalah ini. Pembaikan dirancang dalam 0.98.1."
+            "workaround": "Buat masa ini: selepas menyimpan, tutup fail dan buka semula untuk menyemaknya. Buat perubahan penting pada pembentangan dan hamparan dalam PowerPoint, Excel atau WPS. Versi terdahulu juga mempunyai masalah ini. Pembaikan untuk PowerPoint dirancang dalam 0.98.1; kandungan sel Excel yang belum disahkan dengan Enter akan dibaiki dalam versi akan datang."
           },
           {
             "what": "Di Mac dan Windows, fail asal akan hilang jika anda hanya menukar huruf besar/kecil pada nama fail, atau mengimport, memuat naik, menyalin, mengalihkan atau menyahzip fail yang namanya hanya berbeza huruf besar/kecil daripada fail sedia ada.",
@@ -2800,7 +2801,7 @@
       "redaction": {
         "label": "Penyuntingan",
         "title": "Semak butiran sensitif sebelum berkongsi.",
-        "body": "Penyuntingan dibuka dalam panel kiri. Pilih fail, semak pratonton dan jana salinan. Tambah istilah sensitif dan pilih penggantian bernombor atau penutupan dengan tanda bintang.",
+        "body": "Penyuntingan dibuka dalam panel kiri. Pilih fail, baca keseluruhan pratonton dan jana salinan. Pengesanan automatik mungkin terlepas sesuatu; tambah apa yang terlepas sebagai istilah sensitif. Pilih penggantian bernombor atau penutupan dengan tanda bintang.",
         "points": [
           "Peraturan setempat, tanpa panggilan LLM",
           "DOCX, PDF berasaskan teks dan teks UTF-8",
@@ -2982,6 +2983,9 @@
       "lit": "Litigasi secara praktikal",
       "team": "Kerja berpasukan",
       "ext": "Sambungan"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "Pengesanan automatik mungkin terlepas sesuatu. Baca keseluruhan salinan sebelum memberikannya kepada AI."
     },
     "episodes": {
       "ep-nonlit-01": "Usaha wajar: padankan senarai dengan lampiran asal",

@@ -1177,6 +1177,7 @@
     "ledgerEmpty": "No transactions yet",
     "aiCarryLine": "Small charges are added up and taken from your balance in steps of {unit}. Not yet deducted: {amount}.",
     "searchPriceCorrection": "Web search price correction",
+    "backgroundModelRefund": "Background processing used a more expensive model; the difference has been returned",
     "colTime": "Time",
     "colKind": "Type",
     "colAmount": "Amount",
@@ -1785,8 +1786,8 @@
         "title": "Known issues: content can be lost in these cases",
         "items": [
           {
-            "what": "Text you have just changed in a PowerPoint text box or an Excel cell may not be written to the file when you save, even though “Saved” is shown. This happens more often on Windows.",
-            "workaround": "For now: after saving, close the file and reopen it to check. Make important edits to presentations and spreadsheets in PowerPoint, Excel or WPS. Earlier versions have the same problem. A fix is planned for 0.98.1."
+            "what": "Text you have just changed in a PowerPoint text box or an Excel cell may not be written to the file when you save, even though “Saved” is shown. This happens more often on Windows. In a presentation, if you type with an input method (such as Chinese pinyin) and close the tab right after the text appears, the last few characters can be lost, with no warning. In a spreadsheet, if you close the tab while still typing in a cell (before you press Enter), that text is lost, also with no warning.",
+            "workaround": "For now: do not rely on “Saved”. After closing the file, open it again, check the last characters you typed, and type them again if they are missing. Make important edits to presentations and spreadsheets in PowerPoint, Excel or WPS. Earlier versions have the same problem. The PowerPoint problem will be fixed in 0.98.1; Excel cells you are still typing in (before you press Enter) will be fixed in a later version."
           },
           {
             "what": "On Mac and Windows, changing only the letter case of a file name, or importing, uploading, copying, moving or unzipping a file whose name differs only in case from an existing one, loses the original file.",
@@ -2848,7 +2849,7 @@
       "redaction": {
         "label": "Redaction",
         "title": "Review sensitive details before sharing.",
-        "body": "Redaction opens in the left panel. Choose a file, review the preview and generate a copy. Add sensitive terms and choose numbered replacements or asterisk masking.",
+        "body": "Redaction opens in the left panel. Choose a file, read the preview through and generate a copy. Automatic detection can miss something; add what it missed as sensitive terms. Choose numbered replacements or asterisk masking.",
         "points": [
           "Local rules, without an LLM call",
           "DOCX, text-based PDF and UTF-8 text",
@@ -3033,6 +3034,9 @@
       "lit": "Litigation in practice",
       "team": "Teamwork",
       "ext": "Extensions"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "Automatic detection can miss something. Read the copy through before giving it to the AI."
     },
     "episodes": {
       "ep-nonlit-01": "Due diligence: match the checklist to source attachments",

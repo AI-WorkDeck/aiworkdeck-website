@@ -4,7 +4,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { generateJoinCode } from './join-code';
 import { SITE_ID } from './site-config';
-import { applyServicePrices } from './gateway/price-migration';
+import { applyServicePrices, SPEECH_CORRECTION } from './gateway/price-migration';
 
 /**
  * 统一 SQLite 存储层（PR-W0）。
@@ -2034,6 +2034,11 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
     },
   },
   {
+    // Speech: the cost in migration 64 left out the AI features, which are billed separately.
+    version: 66,
+    up: (d) => applyServicePrices(d, SITE_ID, SPEECH_CORRECTION[SITE_ID], 66),
+  },
+  {
     // 谁在什么时候被移出团队（或从 ADMIN 降级）：在那之前发出的邀请，这个账号不能再接受（lib/team.ts 的 shutOut）。
     // 只记账号不记手机号；行只留到邀请的有效期（7 天）为止。纯新增：旧代码不认识这张表，照常运行。
     // 66、67 留给别的 PR，可能晚于本条上线：migrate 按「没登记过的都跑」，后到的小号照样会跑。
@@ -2166,6 +2171,30 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
         createdAt TEXT NOT NULL,
         doneAt    TEXT,
         CHECK (userId IS NOT NULL OR email IS NOT NULL)
+      );
+    `),
+  },
+  // 「内部 / 测试」标记，见 lib/account-marks.ts。只存 id 与真假，不存姓名、原因等文字。
+  {
+    version: 77,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS internal_mark (
+        kind TEXT NOT NULL CHECK (kind IN ('account','install')),
+        id TEXT NOT NULL,
+        internal INTEGER NOT NULL CHECK (internal IN (0,1)),
+        markedAt TEXT NOT NULL,
+        PRIMARY KEY (kind, id)
+      );
+    `),
+  },
+  // 账号分组（例如「培训」），见 lib/account-marks.ts。一个账号最多在一个组里。
+  {
+    version: 78,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS account_group (
+        userId TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        updatedAt TEXT NOT NULL
       );
     `),
   },
