@@ -1211,6 +1211,7 @@
     "ledgerEmpty": "لا توجد معاملات بعد",
     "aiCarryLine": "تُجمع الرسوم الصغيرة وتُخصم من رصيدك بخطوات قدرها {unit}. لم يُخصم بعد: {amount}.",
     "searchPriceCorrection": "تصحيح سعر البحث على الويب",
+    "backgroundModelRefund": "استخدمت المعالجة في الخلفية نموذجًا أعلى تكلفة، وأُعيد الفرق",
     "colTime": "الوقت",
     "colKind": "النوع",
     "colAmount": "المبلغ",

@@ -214,14 +214,14 @@ export function AiSection() {
     return (
         <>
             <SectionHeader
-                title="AI 与定价"
-                description="平台 AI 通道的额度池、站内 AI 辅助的模型配置，以及桌面端功能解锁 SKU 的售价。"
+                title="AI 设置"
+                description="用户的 AI 额度、网站上帮写技能用的模型，以及桌面端单独购买的功能卖多少钱。"
             />
 
             {/* AI 额度池（PR-W2）：主账户 credits 是所有 provisioned key 的共享池 */}
             {data.ai.provider === 'bailian' ? <Notice>{bailianManaged}</Notice> : <Panel
-                title="AI 额度池"
-                description="用户额度以 OpenRouter 子 Key 的 limit 形式下发，实际消耗都从主账户扣。"
+                title="用户的 AI 额度"
+                description="每个用户有自己的上限，实际花的钱都从同一个 OpenRouter 账户出。"
             >
                 {!pool ? (
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -234,29 +234,19 @@ export function AiSection() {
                         <div className="divide-y divide-neutral-gray-light/70 border-y border-neutral-gray-light/70">
                             <ConfigStatus
                                 ok={pool.provisioningConfigured}
-                                label="Management Key（OPENROUTER_PROVISIONING_KEY）"
-                                detail={
-                                    <>
-                                        用来给每个用户签发独立子 Key 的「供应密钥」，
-                                        <strong className="font-medium text-neutral-gray-dark">
-                                            与下面对话用的 OpenRouter API Key 不是同一把
-                                        </strong>
-                                        ，需在 OpenRouter 后台的 Provisioning Keys 页单独创建。它只从服务器环境变量读取，
-                                        不能在本页面填写：改完 <code className="font-mono">.env.local</code> 后执行{' '}
-                                        <code className="font-mono">pm2 restart aiworkdeck-website --update-env</code> 才生效。
-                                    </>
-                                }
+                                label="给用户发 AI 额度的密钥"
+                                detail={pool.provisioningConfigured ? undefined : '没有它，新用户用不了 AI。请技术同事在服务器上设置 OPENROUTER_PROVISIONING_KEY。'}
                             />
                             <ConfigStatus
                                 ok={pool.encryptionConfigured}
-                                label="加密密钥（AWD_KEY_ENCRYPTION_SECRET）"
-                                detail="用于加密落库的用户子 Key，缺失时额度签发功能整体不可用。"
+                                label="保护用户密钥的加密钥匙"
+                                detail={pool.encryptionConfigured ? undefined : '没有它，发不了 AI 额度。请技术同事在服务器上设置 AWD_KEY_ENCRYPTION_SECRET。'}
                             />
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div className="bg-neutral-gray-pale/70 rounded-lg px-4 py-3.5">
                                 <p className="text-[11px] font-medium tracking-[0.14em] uppercase text-neutral-gray-medium">
-                                    主账户余额
+                                    账户余额
                                 </p>
                                 <p className="text-xl font-bold text-neutral-dark-bg font-mono tabular-nums mt-1.5">
                                     {pool.credits
@@ -268,7 +258,7 @@ export function AiSection() {
                             </div>
                             <div className="bg-neutral-gray-pale/70 rounded-lg px-4 py-3.5">
                                 <p className="text-[11px] font-medium tracking-[0.14em] uppercase text-neutral-gray-medium">
-                                    已分配 limit 总和
+                                    给用户的上限合计
                                 </p>
                                 <p className="text-xl font-bold text-neutral-dark-bg font-mono tabular-nums mt-1.5">
                                     ${pool.allocatedLimitUsd.toFixed(2)}
@@ -276,7 +266,7 @@ export function AiSection() {
                             </div>
                             <div className="bg-neutral-gray-pale/70 rounded-lg px-4 py-3.5">
                                 <p className="text-[11px] font-medium tracking-[0.14em] uppercase text-neutral-gray-medium">
-                                    差值（余额 − 已分配）
+                                    余额减上限
                                 </p>
                                 <p className="text-xl font-bold text-neutral-dark-bg font-mono tabular-nums mt-1.5">
                                     {pool.credits
@@ -289,19 +279,18 @@ export function AiSection() {
                             <p className="text-xs text-neutral-gray-medium font-mono">
                                 OpenRouter 账号：当前 {pool.accounts.currentAccount ?? '未配置'}
                                 {pool.accounts.retiredAccount ? ` / 旧账号 ${pool.accounts.retiredAccount}` : ''}
-                                {' · 有效 key '}
+                                {' · 在用的密钥 '}
                                 {pool.accounts.activeKeys.length
                                     ? pool.accounts.activeKeys.map(k => `${k.role}=${k.count}`).join('，')
                                     : '0'}
-                                {` · 待回读的退役 key ${pool.accounts.pendingRetiredKeys}`}
+                                {` · 等着结清的旧密钥 ${pool.accounts.pendingRetiredKeys}`}
                             </p>
                         )}
                         {pool.credits &&
                             pool.credits.remainingUsd - pool.allocatedLimitUsd <
                                 pool.allocatedLimitUsd * 0.2 && (
                                 <Notice tone="danger">
-                                    分配总额已接近主账户余额：limit 是共享池口径，用户实际消耗时从主账户扣。请尽快在
-                                    OpenRouter 充值或开启 Auto Top-Up，避免用户额度未用完但池子先枯。
+                                    给用户的上限已经接近账户余额。请尽快到 OpenRouter 充值，否则用户还有额度却用不了 AI。
                                 </Notice>
                             )}
                     </div>
@@ -310,8 +299,8 @@ export function AiSection() {
 
             {/* AI 配置 */}
             <Panel
-                title="站内 AI 辅助"
-                description={data.ai.provider === 'bailian' ? bailianManaged : '提交页「AI 帮写」用的对话通道，与上面的额度签发是两套凭据。'}
+                title="网站上的 AI 帮写"
+                description={data.ai.provider === 'bailian' ? bailianManaged : '用户在网站上提交技能时用。它的密钥和上面那把不是同一把。'}
             >
                 <div className="flex flex-col gap-5">
                     <div className="border-y border-neutral-gray-light/70 py-3">

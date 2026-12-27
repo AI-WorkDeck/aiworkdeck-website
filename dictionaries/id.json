@@ -1148,6 +1148,7 @@
     "ledgerEmpty": "Belum ada transaksi",
     "aiCarryLine": "Biaya kecil dijumlahkan dan dipotong dari saldo Anda per kelipatan {unit}. Belum dipotong: {amount}.",
     "searchPriceCorrection": "Koreksi harga pencarian web",
+    "backgroundModelRefund": "Pemrosesan latar belakang memakai model yang lebih mahal; selisihnya telah dikembalikan",
     "colTime": "Waktu",
     "colKind": "Jenis",
     "colAmount": "Jumlah",

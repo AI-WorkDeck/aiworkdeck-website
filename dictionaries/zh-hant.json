@@ -114,6 +114,7 @@
     "ledgerEmpty": "暫無流水記錄",
     "aiCarryLine": "不足 {unit} 的費用會先累計，湊滿 {unit} 再從餘額扣除。尚未扣除：{amount}。",
     "searchPriceCorrection": "網頁搜尋價格更正",
+    "backgroundModelRefund": "背景處理用了較貴的模型，差額退回",
     "ledgerTitle": "餘額流水",
     "loadFailed": "載入失敗，請重新整理重試",
     "membershipBonusLabel": "本檔充值贈送",

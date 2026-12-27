@@ -27,7 +27,7 @@
                     "北京公富（使用阿里云邮件推送）；收件邮箱和邮件内容，主要是验证码和通知；向 QQ、163 等中国内地邮箱发送邮件（发往其他邮箱的仍经 Resend）；中国内地。此前第六条没有列出这一项：发往 QQ、163 等中国内地邮箱的邮件，经中国内地的阿里云邮件推送发送，【邮件账号改用时间】以前使用北京京微资易科技有限公司名下的账号，此后改用北京公富名下的账号。",
                     "Cloudflare；IP 地址、浏览器及设备信号；人机验证；美国及其全球节点。",
                     "博查、企查查、Tushare、北大法宝；使用相应检索时提交的检索词；网页、企业、证券及法律检索；中国内地。",
-                    "阿里云文字识别、听悟；主动提交的图片或录音；文字识别和转写；中国内地；国际站转写当前使用北京京微资易科技有限公司名下的账号及北京存储桶，拟迁至北京公富。",
+                    "阿里云文字识别、听悟；主动提交的图片或录音；文字识别和转写；中国内地；国际站转写在 2026 年 12 月 27 日以前使用北京京微资易科技有限公司名下的账号及北京存储桶，此后改用北京公富名下的账号及北京存储桶。",
                     "Google Play 及登记开发者 Zhen Shan Mei Grace Legacy Limited；商店购买交易记录；办理商店购买；美国、香港。",
                     "反馈收件服务器；原数据用途不变；所在地：网页反馈在中国内地；桌面端反馈在新加坡，0.93.0 版以前为中国内地；都由维护人员在中国内地查看。"
                 ]
@@ -246,7 +246,7 @@
                     "Beijing Gongfu (using Alibaba Cloud Direct Mail); recipient email address and message content, mainly verification codes and notices; sending email to QQ, 163 and other mainland China mailboxes (email to other addresses still goes through Resend); mainland China. Clause 6 did not previously list this: email to QQ, 163 and other mainland China mailboxes is sent through Alibaba Cloud Direct Mail in mainland China, using an account held by Beijing Jingwei Zi Yi Technology Co Ltd before 【mail account change time】 and an account held by Beijing Gongfu after that.",
                     "Cloudflare; IP address, browser and device signals; human verification; United States and its global network.",
                     "Bocha, Qichacha, Tushare and PKULaw; queries submitted when using the corresponding search; web, company, securities and legal search; mainland China.",
-                    "Alibaba Cloud OCR and Tingwu; images or recordings submitted for recognition or transcription; mainland China; international transcription currently uses the account and Beijing bucket of Beijing Jingwei Zi Yi Technology Co Ltd and is planned to move to Beijing Gongfu.",
+                    "Alibaba Cloud OCR and Tingwu; images or recordings submitted for recognition or transcription; mainland China; international transcription used the account and Beijing bucket of Beijing Jingwei Zi Yi Technology Co Ltd before 27 December 2026 and has used an account and Beijing bucket of Beijing Gongfu since then.",
                     "Google Play and its registered developer Zhen Shan Mei Grace Legacy Limited; store purchase records; processing store purchases; United States and Hong Kong.",
                     "Feedback inbox; existing data and purpose unchanged; location: website feedback in mainland China; desktop feedback in Singapore, mainland China before version 0.93.0; all viewed by maintenance staff from mainland China."
                 ]
@@ -467,7 +467,7 @@
                     "北京公富（使用阿里云邮件推送）；收件邮箱和邮件内容，主要是验证码和通知；向 QQ、163 等中国内地邮箱发送邮件（发往其他邮箱的仍经 Resend）；中国内地。此前第六条没有列出这一项：发往 QQ、163 等中国内地邮箱的邮件，经中国内地的阿里云邮件推送发送，【邮件账号改用时间】以前使用北京京微资易科技有限公司名下的账号，此后改用北京公富名下的账号。",
                     "Cloudflare；IP 地址、浏览器及设备信号；人机验证；美国及其全球节点。",
                     "博查、企查查、Tushare、北大法宝；使用相应检索时提交的检索词；网页、企业、证券及法律检索；中国内地。",
-                    "阿里云文字识别、听悟；主动提交的图片或录音；文字识别和转写；中国内地；国际站转写当前使用北京京微资易科技有限公司名下的账号及北京存储桶，拟迁至北京公富。",
+                    "阿里云文字识别、听悟；主动提交的图片或录音；文字识别和转写；中国内地；国际站转写在 2026 年 12 月 27 日以前使用北京京微资易科技有限公司名下的账号及北京存储桶，此后改用北京公富名下的账号及北京存储桶。",
                     "Google Play 及登记开发者 Zhen Shan Mei Grace Legacy Limited；商店购买交易记录；办理商店购买；美国、香港。",
                     "反馈收件服务器；原数据用途不变；所在地：网页反馈在中国内地；桌面端反馈在新加坡，0.93.0 版以前为中国内地；都由维护人员在中国内地查看。"
                 ]
@@ -686,7 +686,7 @@
                     "Beijing Gongfu (using Alibaba Cloud Direct Mail); recipient email address and message content, mainly verification codes and notices; sending email to QQ, 163 and other mainland China mailboxes (email to other addresses still goes through Resend); mainland China. Clause 6 did not previously list this: email to QQ, 163 and other mainland China mailboxes is sent through Alibaba Cloud Direct Mail in mainland China, using an account held by Beijing Jingwei Zi Yi Technology Co Ltd before 【mail account change time】 and an account held by Beijing Gongfu after that.",
                     "Cloudflare; IP address, browser and device signals; human verification; United States and its global network.",
                     "Bocha, Qichacha, Tushare and PKULaw; queries submitted when using the corresponding search; web, company, securities and legal search; mainland China.",
-                    "Alibaba Cloud OCR and Tingwu; images or recordings submitted for recognition or transcription; mainland China; international transcription currently uses the account and Beijing bucket of Beijing Jingwei Zi Yi Technology Co Ltd and is planned to move to Beijing Gongfu.",
+                    "Alibaba Cloud OCR and Tingwu; images or recordings submitted for recognition or transcription; mainland China; international transcription used the account and Beijing bucket of Beijing Jingwei Zi Yi Technology Co Ltd before 27 December 2026 and has used an account and Beijing bucket of Beijing Gongfu since then.",
                     "Google Play and its registered developer Zhen Shan Mei Grace Legacy Limited; store purchase records; processing store purchases; United States and Hong Kong.",
                     "Feedback inbox; existing data and purpose unchanged; location: website feedback in mainland China; desktop feedback in Singapore, mainland China before version 0.93.0; all viewed by maintenance staff from mainland China."
                 ]

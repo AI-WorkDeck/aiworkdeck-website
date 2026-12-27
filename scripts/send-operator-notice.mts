@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { previousVersionOf, type PreviousVersion } from '@/content/legal/previous-intl';
+import { deliver, mailConfigured, type MailResult } from '@/lib/mail-transport';
 import { isReviewIdentity } from '@/lib/review-account';
 import { gongfuCanMove, INTL_TERMS_VERSION, SITE_ID } from '@/lib/site-config';
 
@@ -83,8 +84,7 @@ for (const v of ['hk', 'gongfu'] as const) say(`\n--- ${files[v]}, ${list.filter
 
 if (!send) { say(`Rehearsal: nothing was sent. To send, add --send --count ${list.length}`); process.exit(0); }
 if (option('count') !== String(list.length)) stop(`--count does not match: there are ${list.length} to send. Nothing was sent.`);
-const key = process.env.AWD_MAIL_RESEND_KEY, from = process.env.AWD_MAIL_FROM;
-if (!key || !from) stop('AWD_MAIL_RESEND_KEY or AWD_MAIL_FROM is missing. Nothing was sent.');
+if (!mailConfigured()) stop('Mail is not set up on this site. Nothing was sent.');
 
 // Only one run at a time; the file goes away when the run ends.
 const LOCK = path.join('data', 'operator-notice.lock');
@@ -96,21 +96,16 @@ const now = () => new Date().toISOString();
 let sent = 0, failed = 0;
 for (const u of list) {
   note({ id: u.id, version: u.version, status: 'sending', at: now() });
-  let res: Response | null = null;
+  let res!: MailResult;
   // The key makes the provider ignore a second request for the same account; a dropped connection stays "sending" for a person to check.
   for (let tries = 0; tries < 3; tries++) {
-    res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'Idempotency-Key': `operator-notice/${u.id}` },
-      body: JSON.stringify({ from, to: [u.email], ...texts[u.version] }),
-      signal: AbortSignal.timeout(20_000),
-    }).catch(() => null);
-    if (res?.status !== 429) break;
+    res = await deliver({ kind: 'notice', to: u.email, ...texts[u.version], idempotencyKey: `operator-notice/${u.id}` });
+    if (res.ok || res.reason !== 'busy') break;
     await new Promise(r => setTimeout(r, 2000));
   }
-  if (!res) stop(`Connection lost at account ${u.id}. Sent ${sent}. Check the provider's log for it before going on.`);
-  if (res!.ok) { note({ id: u.id, version: u.version, status: 'sent', at: now(), mail: ((await res!.json().catch(() => ({}))) as { id?: string }).id }); sent++; }
-  else { note({ id: u.id, version: u.version, status: 'failed', at: now(), reason: `HTTP ${res!.status}` }); failed++; if (res!.status === 401 || res!.status === 403) stop(`The provider refused the key. Sent ${sent}.`); }
+  if (!res.ok && res.reason === 'unreachable') stop(`Connection lost at account ${u.id}. Sent ${sent}. Check the provider's log for it before going on.`);
+  if (res.ok) { note({ id: u.id, version: u.version, status: 'sent', at: now(), mail: res.id }); sent++; }
+  else { note({ id: u.id, version: u.version, status: 'failed', at: now(), reason: `HTTP ${res.status}` }); failed++; if (res.status === 401 || res.status === 403) stop(`The provider refused the key. Sent ${sent}.`); }
   await new Promise(r => setTimeout(r, Number(process.env.AWD_NOTICE_GAP_MS ?? 500)));
 }
 say(`Sent ${sent}, failed ${failed}. A second run sends only to those that failed.`);
