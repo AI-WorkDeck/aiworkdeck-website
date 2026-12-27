@@ -1781,7 +1781,7 @@
         "items": [
           {
             "what": "Text, den Sie gerade in einem PowerPoint-Textfeld oder einer Excel-Zelle geändert haben, wird beim Speichern möglicherweise nicht in die Datei geschrieben, obwohl „Gespeichert“ angezeigt wird. Unter Windows kommt das häufiger vor.",
-            "workaround": "Vorerst: Schließen Sie die Datei nach dem Speichern und öffnen Sie sie zur Kontrolle erneut. Wichtige Präsentationen und Tabellen bearbeiten Sie bitte in PowerPoint, Excel oder WPS. Frühere Versionen haben dasselbe Problem. Die Behebung ist für 0.98.1 geplant."
+            "workaround": "Vorerst: Schließen Sie die Datei nach dem Speichern und öffnen Sie sie zur Kontrolle erneut. Wichtige Präsentationen und Tabellen bearbeiten Sie bitte in PowerPoint, Excel oder WPS. Frühere Versionen haben dasselbe Problem. Für PowerPoint ist die Behebung für 0.98.1 geplant; Inhalte in Excel-Zellen, die noch nicht mit der Eingabetaste bestätigt wurden, werden in einer späteren Version behoben."
           },
           {
             "what": "Wenn Sie auf Mac oder Windows nur die Groß- und Kleinschreibung eines Dateinamens ändern oder eine Datei importieren, hochladen, kopieren, verschieben oder entpacken, deren Name sich nur darin von einer vorhandenen Datei unterscheidet, geht die ursprüngliche Datei verloren.",
