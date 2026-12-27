@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { formatPrice } from '@/lib/price';
 import { PRO_INTRO_MONTHS, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
 import { proCheckoutMode } from '@/lib/pro-purchase-flag';
+import { goToTermsCard } from '@/lib/terms-required';
 
 /**
  * 个人 Pro 一键扫码下单（定价页 ProCard 与账户页 SubscriptionSection 共用）。
@@ -191,6 +192,7 @@ function ProCheckoutModal({
                 if (result.redirected) return;
             }
             const data = result.data;
+            if (goToTermsCard(data, `${window.location.pathname}?checkout=pro`)) return;
             if (!data?.success) {
                 setStep('error');
                 setErrorMsg(data?.error || labels.failed);
