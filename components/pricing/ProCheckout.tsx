@@ -32,6 +32,7 @@ export interface ProIntroOfferState {
 
 export interface ProCheckoutLabels {
     choosePlan: string;
+    pay: string;
     monthly: string;
     perMonth: string;
     continue: string;
@@ -50,12 +51,15 @@ export interface ProCheckoutLabels {
     terms: string;
     comingSoon?: string;
     introSummary?: string;
+    /** pricingPage.pro.introNote: why the full price applies once the introductory months are used */
+    introNote: string;
     valueSummary?: string;
     /** 包晴天律师：Pro 权益随包晴天会员，到包晴天 App 续费 */
     bqtRenewHint?: string;
 }
 
-type Step = 'creating' | 'pending' | 'error';
+/** offer: price and content, no order yet. The order is made by the pay button. */
+type Step = 'offer' | 'creating' | 'pending' | 'error';
 type ProSkuId = 'pro_monthly_intro' | 'pro_monthly';
 
 export const OPEN_PRO_CHECKOUT_EVENT = 'awd:open-pro-checkout';
@@ -114,7 +118,7 @@ function ProCheckoutModal({
 }) {
     const router = useRouter();
     const [open, setOpen] = useState(false);
-    const [step, setStep] = useState<Step>('creating');
+    const [step, setStep] = useState<Step>('offer');
     const [activeSku, setActiveSku] = useState<ProSkuId>(
         introOffer && !introOffer.eligible ? 'pro_monthly' : 'pro_monthly_intro'
     );
@@ -173,6 +177,11 @@ function ProCheckoutModal({
         return { redirected: false as const, res, data };
     }, [lang]);
 
+    const introText = useCallback((text: string) => text
+        .replace('{months}', String(introOffer?.totalMonths ?? PRO_INTRO_MONTHS))
+        .replace('{intro}', SITE_SAAS_PRICING.proIntroMonthly)
+        .replace('{standard}', SITE_SAAS_PRICING.proMonthly), [introOffer]);
+
     const createOrder = useCallback(async (initialSku?: ProSkuId) => {
         const wanted = orders.begin();
         setStep('creating');
@@ -182,11 +191,14 @@ function ProCheckoutModal({
         setExpired(false);
         const targetSku: ProSkuId = initialSku ?? (introOffer && !introOffer.eligible ? 'pro_monthly' : 'pro_monthly_intro');
         try {
-            let result = await requestOrder(targetSku);
+            const result = await requestOrder(targetSku);
             if (result.redirected || !wanted()) return;
             if (!result.res.ok && targetSku === 'pro_monthly_intro' && result.data?.code === 'intro_quota_exhausted') {
-                result = await requestOrder('pro_monthly');
-                if (result.redirected || !wanted()) return;
+                // Another price than the one on the button: show it and let the person decide again
+                setActiveSku('pro_monthly');
+                setErrorMsg(introText(labels.introNote));
+                setStep('offer');
+                return;
             }
             const data = result.data;
             if (goToTermsCard(data, `${window.location.pathname}?checkout=pro`)) return;
@@ -217,13 +229,15 @@ function ProCheckoutModal({
             setStep('error');
             setErrorMsg(labels.failed);
         }
-    }, [introOffer, labels.failed, orders, requestOrder, router]);
+    }, [introOffer, introText, labels.failed, labels.introNote, orders, requestOrder, router]);
 
     const handleOpen = useCallback(() => {
         nonce.current = crypto.randomUUID();
+        setActiveSku(introOffer && !introOffer.eligible ? 'pro_monthly' : 'pro_monthly_intro');
+        setErrorMsg('');
+        setStep('offer');
         setOpen(true);
-        void createOrder();
-    }, [createOrder]);
+    }, [introOffer]);
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
@@ -251,10 +265,24 @@ function ProCheckoutModal({
     const valueLine = labels.valueSummary
         ?.replace('{monthlyCredits}', String(SUBSCRIPTION_LIMITS.monthlyCents / 100))
         .replace('{weeklyCredits}', String(SUBSCRIPTION_LIMITS.weeklyCents / 100));
-    const introLine = labels.introSummary
-        ?.replace('{months}', String(introOffer?.totalMonths ?? PRO_INTRO_MONTHS))
-        .replace('{intro}', SITE_SAAS_PRICING.proIntroMonthly)
-        .replace('{standard}', SITE_SAAS_PRICING.proMonthly);
+    const introLine = labels.introSummary && introText(labels.introSummary);
+
+    const price = (
+        <div className="space-y-1 text-center">
+            <p className="text-sm font-medium text-neutral-dark-bg">
+                {labels.monthly} · {labels.amountLabel}{' '}
+                <span className="text-lg font-bold text-king-forest">{formatPrice(currentAmount)}</span>
+                {isIntroActive && (
+                    <span className="ms-2 text-xs text-neutral-gray-medium line-through">
+                        {formatPrice(SITE_PRO_PRICE_MINOR.proMonthly)}
+                    </span>
+                )}
+            </p>
+            {isIntroActive && introLine && (
+                <p className="text-xs text-king-forest">{introLine}</p>
+            )}
+        </div>
+    );
 
     return (
         <>
@@ -276,6 +304,17 @@ function ProCheckoutModal({
                         </p>
                     )}
 
+                    {step === 'offer' && (
+                        <div className="space-y-5 py-4 text-center">
+                            {price}
+                            {errorMsg && <p role="status" className="text-sm text-neutral-dark-bg">{errorMsg}</p>}
+                            <Button className="w-full bg-king-forest hover:bg-king-forest/90" onClick={() => void createOrder(activeSku)}>
+                                {labels.pay} {formatPrice(currentAmount)}
+                            </Button>
+                            <p className="text-xs text-neutral-gray-medium">{labels.terms}</p>
+                        </div>
+                    )}
+
                     {step === 'creating' && (
                         <div className="flex flex-col items-center gap-3 py-10">
                             <Loader2 className="h-6 w-6 animate-spin text-king-forest" />
@@ -292,20 +331,7 @@ function ProCheckoutModal({
 
                     {step === 'pending' && qrCode && !expired && (
                         <div className="space-y-4 py-2">
-                            <div className="space-y-1 text-center">
-                                <p className="text-sm font-medium text-neutral-dark-bg">
-                                    {labels.monthly} · {labels.amountLabel}{' '}
-                                    <span className="text-lg font-bold text-king-forest">{formatPrice(currentAmount)}</span>
-                                    {isIntroActive && (
-                                        <span className="ms-2 text-xs text-neutral-gray-medium line-through">
-                                            {formatPrice(SITE_PRO_PRICE_MINOR.proMonthly)}
-                                        </span>
-                                    )}
-                                </p>
-                                {isIntroActive && introLine && (
-                                    <p className="text-xs text-king-forest">{introLine}</p>
-                                )}
-                            </div>
+                            {price}
                             <div className="flex justify-center">
                                 <div className="rounded-lg border-2 border-king-forest/20 bg-white p-4">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
