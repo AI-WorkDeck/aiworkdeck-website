@@ -1147,6 +1147,7 @@
     "ledgerEmpty": "Belum ada transaksi",
     "aiCarryLine": "Biaya kecil dijumlahkan dan dipotong dari saldo Anda per kelipatan {unit}. Belum dipotong: {amount}.",
     "searchPriceCorrection": "Koreksi harga pencarian web",
+    "backgroundModelRefund": "Pemrosesan latar belakang memakai model yang lebih mahal; selisihnya telah dikembalikan",
     "colTime": "Waktu",
     "colKind": "Jenis",
     "colAmount": "Jumlah",
@@ -1179,7 +1180,9 @@
     "qrHint": "Pembayaran dikonfirmasi otomatis setelah Anda membayar",
     "rechargeSuccess": "Top-up berhasil, saldo telah diperbarui",
     "payConfirmed": "Pembayaran dikonfirmasi, pesanan Anda telah selesai",
-    "rechargeTimeout": "Pembayaran melebihi batas waktu, silakan mulai ulang",
+    "rechargeTimeout": "Pembayaran belum terkonfirmasi. Jika Anda sudah membayar, jangan membayar lagi: dana masuk otomatis setelah terkonfirmasi. Jika belum, Anda masih dapat memindai kode di atas.",
+    "codeExpired": "Kode ini sudah kedaluwarsa. Jika Anda sudah membayar, jangan membayar lagi: pembayaran tercatat otomatis setelah terkonfirmasi. Jika belum, minta kode baru.",
+    "newCode": "Dapatkan kode baru",
     "rechargeFailed": "Pembayaran gagal",
     "rechargePendingTitle": "Pembayaran belum dikonfirmasi",
     "rechargePendingHint": "Jika Anda sudah membayar, segarkan halaman ini sebentar lagi untuk melihat hasilnya. Jika masih belum masuk, hubungi kami dengan nomor pesanan Anda.",
@@ -1584,7 +1587,10 @@
     "success": "Pembelian selesai",
     "successHint": "Hak akses sudah ada di akun Anda; hubungkan aplikasi desktop untuk menggunakannya.",
     "close": "Tutup",
-    "timeout": "Pembayaran kedaluwarsa, silakan mulai lagi",
+    "timeout": "Pembayaran belum terkonfirmasi. Jika Anda sudah membayar, jangan membayar lagi: dana masuk otomatis setelah terkonfirmasi. Jika belum, Anda masih dapat memindai kode di atas.",
+    "expired": "Kode ini sudah kedaluwarsa. Jika Anda sudah membayar, jangan membayar lagi: pembayaran tercatat otomatis setelah terkonfirmasi. Jika belum, minta kode baru.",
+    "expiredTitle": "Pembayaran belum dikonfirmasi",
+    "newCode": "Dapatkan kode baru",
     "failed": "Pembayaran gagal",
     "retry": "Coba lagi",
     "creating": "Membuat pesanan…",
@@ -1751,7 +1757,7 @@
         "items": [
           {
             "what": "Teks yang baru Anda ubah di kotak teks PowerPoint atau sel Excel mungkin tidak tertulis ke berkas saat disimpan, meskipun muncul “Tersimpan”. Ini lebih sering terjadi di Windows.",
-            "workaround": "Untuk saat ini: setelah menyimpan, tutup berkas lalu buka kembali untuk memeriksanya. Lakukan perubahan penting pada presentasi dan lembar kerja di PowerPoint, Excel, atau WPS. Versi sebelumnya juga memiliki masalah ini. Perbaikan direncanakan pada 0.98.1."
+            "workaround": "Untuk saat ini: setelah menyimpan, tutup berkas lalu buka kembali untuk memeriksanya. Lakukan perubahan penting pada presentasi dan lembar kerja di PowerPoint, Excel, atau WPS. Versi sebelumnya juga memiliki masalah ini. Perbaikan untuk PowerPoint direncanakan pada 0.98.1; isi sel Excel yang belum dikonfirmasi dengan Enter akan diperbaiki pada versi mendatang."
           },
           {
             "what": "Di Mac dan Windows, berkas asli akan hilang jika Anda hanya mengubah huruf besar/kecil pada nama berkas, atau mengimpor, mengunggah, menyalin, memindahkan, atau mengekstrak berkas yang namanya hanya berbeda huruf besar/kecil dari berkas yang sudah ada.",
@@ -2346,6 +2352,7 @@
       "footnote": "Kuota berakhir setiap periode dan bukan uang tunai. Penggunaan tambahan berhenti kecuali Anda mengaktifkan pengeluaran dompet. Fitur lokal tanpa batas tidak menghapus batas penyimpanan awan.",
       "checkout": {
         "choosePlan": "Pilih paket Pro",
+        "pay": "Bayar",
         "monthly": "Bulanan",
         "perMonth": "/ bulan",
         "continue": "Bayar dengan WeChat",
@@ -2353,7 +2360,10 @@
         "scan": "WeChat Pay · Personal Pro",
         "qrHint": "Akses dimulai tepat setelah pembayaran. Pembelian sekali bayar — tanpa perpanjangan otomatis.",
         "amountLabel": "Jumlah",
-        "timeout": "Konfirmasi pembayaran habis waktu. Jika Anda telah ditagih, periksa halaman akun Anda sebentar lagi.",
+        "timeout": "Pembayaran belum terkonfirmasi. Jika Anda sudah membayar, jangan membayar lagi: dana masuk otomatis setelah terkonfirmasi. Jika belum, Anda masih dapat memindai kode di atas.",
+        "expired": "Kode ini sudah kedaluwarsa. Jika Anda sudah membayar, jangan membayar lagi: pembayaran tercatat otomatis setelah terkonfirmasi. Jika belum, minta kode baru.",
+        "expiredTitle": "Pembayaran belum dikonfirmasi",
+        "newCode": "Dapatkan kode baru",
         "failed": "Tidak dapat membuat pesanan",
         "retry": "Coba lagi",
         "close": "Jangan sekarang",
@@ -2801,7 +2811,7 @@
       "redaction": {
         "label": "Redaksi",
         "title": "Tinjau informasi sensitif sebelum dibagikan.",
-        "body": "Redaksi terbuka di panel kiri. Pilih file, tinjau pratinjau, dan buat salinannya. Tambahkan istilah sensitif lalu pilih penggantian bernomor atau penyamaran dengan tanda bintang.",
+        "body": "Redaksi terbuka di panel kiri. Pilih file, baca seluruh pratinjau, dan buat salinannya. Deteksi otomatis bisa melewatkan sesuatu; tambahkan yang terlewat sebagai istilah sensitif. Pilih penggantian bernomor atau penyamaran dengan tanda bintang.",
         "points": [
           "Aturan lokal, tanpa panggilan LLM",
           "DOCX, PDF berbasis teks, dan teks UTF-8",
@@ -2983,6 +2993,9 @@
       "lit": "Praktik litigasi",
       "team": "Kerja tim",
       "ext": "Ekstensi"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "Deteksi otomatis bisa melewatkan sesuatu. Baca seluruh salinan sebelum memberikannya kepada AI."
     },
     "episodes": {
       "ep-nonlit-01": "Uji tuntas: cocokkan daftar dengan lampiran asli",

@@ -1177,6 +1177,7 @@
     "ledgerEmpty": "Nog geen transacties",
     "aiCarryLine": "Kleine kosten worden opgeteld en in stappen van {unit} van uw saldo afgeschreven. Nog niet afgeschreven: {amount}.",
     "searchPriceCorrection": "Prijscorrectie voor zoeken op het web",
+    "backgroundModelRefund": "Achtergrondverwerking gebruikte een duurder model; het verschil is teruggegeven",
     "colTime": "Tijd",
     "colKind": "Type",
     "colAmount": "Bedrag",
@@ -1209,7 +1210,9 @@
     "qrHint": "De betaling wordt automatisch bevestigd nadat je hebt betaald",
     "rechargeSuccess": "Opwaarderen geslaagd, saldo bijgewerkt",
     "payConfirmed": "Betaling bevestigd, je order is voltooid",
-    "rechargeTimeout": "Betaling time-out, begin opnieuw",
+    "rechargeTimeout": "Betaling nog niet bevestigd. Heb je al betaald, betaal dan niet nog een keer: het bedrag wordt na bevestiging automatisch bijgeschreven. Zo niet, dan kun je de code hierboven nog steeds scannen.",
+    "codeExpired": "Deze code is verlopen. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, vraag dan een nieuwe code aan.",
+    "newCode": "Nieuwe code aanvragen",
     "rechargeFailed": "Betaling mislukt",
     "rechargePendingTitle": "Betaling nog niet bevestigd",
     "rechargePendingHint": "Als je al hebt betaald, ververs deze pagina dan over een moment om het resultaat te zien. Als het nog steeds niet verschijnt, neem dan contact met ons op met je ordernummer.",
@@ -1614,7 +1617,10 @@
     "success": "Aankoop voltooid",
     "successHint": "De entitlement staat op je account; verbind de desktop-app om deze te gebruiken.",
     "close": "Sluiten",
-    "timeout": "Betaling time-out, begin opnieuw",
+    "timeout": "Betaling nog niet bevestigd. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, dan kun je de code hierboven nog steeds scannen.",
+    "expired": "Deze code is verlopen. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, vraag dan een nieuwe code aan.",
+    "expiredTitle": "Betaling nog niet bevestigd",
+    "newCode": "Nieuwe code aanvragen",
     "failed": "Betaling mislukt",
     "retry": "Opnieuw proberen",
     "creating": "Order wordt aangemaakt…",
@@ -1781,7 +1787,7 @@
         "items": [
           {
             "what": "Tekst die u net hebt gewijzigd in een PowerPoint-tekstvak of Excel-cel wordt bij het opslaan mogelijk niet in het bestand gezet, ook al staat er ‘Opgeslagen’. Op Windows komt dit vaker voor.",
-            "workaround": "Voorlopig: sluit het bestand na het opslaan en open het opnieuw ter controle. Doe belangrijke wijzigingen in presentaties en spreadsheets in PowerPoint, Excel of WPS. Eerdere versies hebben hetzelfde probleem. De oplossing staat gepland voor 0.98.1."
+            "workaround": "Voorlopig: sluit het bestand na het opslaan en open het opnieuw ter controle. Doe belangrijke wijzigingen in presentaties en spreadsheets in PowerPoint, Excel of WPS. Eerdere versies hebben hetzelfde probleem. De oplossing voor PowerPoint staat gepland voor 0.98.1; inhoud van Excel-cellen die nog niet met Enter is bevestigd, wordt in een latere versie opgelost."
           },
           {
             "what": "Als u op Mac of Windows alleen hoofdletters of kleine letters in een bestandsnaam wijzigt, of een bestand importeert, uploadt, kopieert, verplaatst of uitpakt waarvan de naam alleen daarin verschilt van een bestaand bestand, gaat het oorspronkelijke bestand verloren.",
@@ -2379,6 +2385,7 @@
       "footnote": "Het tegoed verloopt elke periode en is geen geld. Extra verbruik stopt, tenzij je wallet-betalingen inschakelt. Onbeperkte lokale functies heffen de limieten van cloudopslag niet op.",
       "checkout": {
         "choosePlan": "Kies een Pro-abonnement",
+        "pay": "Betalen:",
         "monthly": "Maandelijks",
         "perMonth": "/ maand",
         "continue": "Betalen met WeChat",
@@ -2386,7 +2393,10 @@
         "scan": "WeChat Pay · Persoonlijk Pro",
         "qrHint": "Toegang begint direct na betaling. Eenmalige aankoop — geen automatische verlenging.",
         "amountLabel": "Bedrag",
-        "timeout": "Time-out bij de betalingsbevestiging. Als je bent afgeschreven, controleer dan binnenkort je accountpagina.",
+        "timeout": "Betaling nog niet bevestigd. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, dan kun je de code hierboven nog steeds scannen.",
+        "expired": "Deze code is verlopen. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, vraag dan een nieuwe code aan.",
+        "expiredTitle": "Betaling nog niet bevestigd",
+        "newCode": "Nieuwe code aanvragen",
         "failed": "Kan de bestelling niet aanmaken",
         "retry": "Opnieuw proberen",
         "close": "Niet nu",
@@ -2837,7 +2847,7 @@
       "redaction": {
         "label": "Redactie (zwartmakering)",
         "title": "Controleer gevoelige gegevens voordat u deelt.",
-        "body": "Redactie opent in het linkerpaneel. Kies een bestand, bekijk de voorvertoning en genereer een kopie. Voeg gevoelige termen toe en kies genummerde vervangingen of sterretjemaskering.",
+        "body": "Redactie opent in het linkerpaneel. Kies een bestand, lees de voorvertoning helemaal door en genereer een kopie. De automatische herkenning kan iets missen; voeg wat ontbreekt toe als gevoelige termen. Kies genummerde vervangingen of sterretjemaskering.",
         "points": [
           "Lokale regels, zonder een LLM-aanroep",
           "DOCX, tekstgebaseerd PDF en UTF-8-tekst",
@@ -3022,6 +3032,9 @@
       "lit": "Procederen in de praktijk",
       "team": "Samenwerken",
       "ext": "Uitbreidingen"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "De automatische herkenning kan iets missen. Lees de kopie helemaal door voordat u die aan de AI geeft."
     },
     "episodes": {
       "ep-nonlit-01": "Due diligence: de checklist vergelijken met originele bijlagen",

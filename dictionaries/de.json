@@ -1177,6 +1177,7 @@
     "ledgerEmpty": "Noch keine Transaktionen",
     "aiCarryLine": "Kleine Gebühren werden zusammengerechnet und in Schritten von {unit} von Ihrem Guthaben abgebucht. Noch nicht abgebucht: {amount}.",
     "searchPriceCorrection": "Preiskorrektur für die Websuche",
+    "backgroundModelRefund": "Die Hintergrundverarbeitung nutzte ein teureres Modell; die Differenz wurde gutgeschrieben",
     "colTime": "Zeit",
     "colKind": "Typ",
     "colAmount": "Betrag",
@@ -1209,7 +1210,9 @@
     "qrHint": "Die Zahlung wird nach Ihrer Zahlung automatisch bestätigt",
     "rechargeSuccess": "Aufladung erfolgreich, Guthaben aktualisiert",
     "payConfirmed": "Zahlung bestätigt, Ihre Bestellung ist abgeschlossen",
-    "rechargeTimeout": "Zahlung abgelaufen, bitte beginnen Sie von vorn",
+    "rechargeTimeout": "Zahlung noch nicht bestätigt. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Der Betrag wird nach der Bestätigung automatisch gutgeschrieben. Andernfalls können Sie den Code oben weiterhin scannen.",
+    "codeExpired": "Dieser Code ist abgelaufen. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Die Zahlung wird nach der Bestätigung automatisch verbucht. Andernfalls fordern Sie bitte einen neuen Code an.",
+    "newCode": "Neuen Code anfordern",
     "rechargeFailed": "Zahlung fehlgeschlagen",
     "rechargePendingTitle": "Zahlung noch nicht bestätigt",
     "rechargePendingHint": "Wenn Sie bereits bezahlt haben, aktualisieren Sie diese Seite in einem Moment, um das Ergebnis zu sehen. Wenn es immer noch nicht ankommt, kontaktieren Sie uns mit Ihrer Bestellnummer.",
@@ -1614,7 +1617,10 @@
     "success": "Kauf abgeschlossen",
     "successHint": "Die Berechtigung befindet sich in Ihrem Konto; verbinden Sie die Desktop-App, um sie zu nutzen.",
     "close": "Schließen",
-    "timeout": "Zahlung abgelaufen, bitte beginnen Sie von vorn",
+    "timeout": "Zahlung noch nicht bestätigt. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Die Zahlung wird nach der Bestätigung automatisch verbucht. Andernfalls können Sie den Code oben weiterhin scannen.",
+    "expired": "Dieser Code ist abgelaufen. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Die Zahlung wird nach der Bestätigung automatisch verbucht. Andernfalls fordern Sie bitte einen neuen Code an.",
+    "expiredTitle": "Zahlung noch nicht bestätigt",
+    "newCode": "Neuen Code anfordern",
     "failed": "Zahlung fehlgeschlagen",
     "retry": "Erneut versuchen",
     "creating": "Bestellung wird erstellt…",
@@ -1781,7 +1787,7 @@
         "items": [
           {
             "what": "Text, den Sie gerade in einem PowerPoint-Textfeld oder einer Excel-Zelle geändert haben, wird beim Speichern möglicherweise nicht in die Datei geschrieben, obwohl „Gespeichert“ angezeigt wird. Unter Windows kommt das häufiger vor.",
-            "workaround": "Vorerst: Schließen Sie die Datei nach dem Speichern und öffnen Sie sie zur Kontrolle erneut. Wichtige Präsentationen und Tabellen bearbeiten Sie bitte in PowerPoint, Excel oder WPS. Frühere Versionen haben dasselbe Problem. Die Behebung ist für 0.98.1 geplant."
+            "workaround": "Vorerst: Schließen Sie die Datei nach dem Speichern und öffnen Sie sie zur Kontrolle erneut. Wichtige Präsentationen und Tabellen bearbeiten Sie bitte in PowerPoint, Excel oder WPS. Frühere Versionen haben dasselbe Problem. Für PowerPoint ist die Behebung für 0.98.1 geplant; Inhalte in Excel-Zellen, die noch nicht mit der Eingabetaste bestätigt wurden, werden in einer späteren Version behoben."
           },
           {
             "what": "Wenn Sie auf Mac oder Windows nur die Groß- und Kleinschreibung eines Dateinamens ändern oder eine Datei importieren, hochladen, kopieren, verschieben oder entpacken, deren Name sich nur darin von einer vorhandenen Datei unterscheidet, geht die ursprüngliche Datei verloren.",
@@ -2379,6 +2385,7 @@
       "footnote": "Das Kontingent läuft am Ende jedes Zeitraums ab und ist kein Guthaben. Bei zusätzlicher Nutzung stoppt der Dienst, sofern Sie die Wallet-Nutzung nicht aktivieren. Unbegrenzte lokale Funktionen heben die Cloud-Speicherlimits nicht auf.",
       "checkout": {
         "choosePlan": "Pro-Tarif wählen",
+        "pay": "Bezahlen:",
         "monthly": "Monatlich",
         "perMonth": "/ Monat",
         "continue": "Mit WeChat bezahlen",
@@ -2386,7 +2393,10 @@
         "scan": "WeChat Pay · Personal Pro",
         "qrHint": "Der Zugang beginnt direkt nach der Zahlung. Einmalkauf — keine automatische Verlängerung.",
         "amountLabel": "Betrag",
-        "timeout": "Die Zahlungsbestätigung hat ein Zeitüberschreitungsproblem. Falls Ihnen etwas belastet wurde, überprüfen Sie in Kürze Ihre Kontoseite.",
+        "timeout": "Zahlung noch nicht bestätigt. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Die Zahlung wird nach der Bestätigung automatisch verbucht. Andernfalls können Sie den Code oben weiterhin scannen.",
+        "expired": "Dieser Code ist abgelaufen. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Die Zahlung wird nach der Bestätigung automatisch verbucht. Andernfalls fordern Sie bitte einen neuen Code an.",
+        "expiredTitle": "Zahlung noch nicht bestätigt",
+        "newCode": "Neuen Code anfordern",
         "failed": "Bestellung konnte nicht erstellt werden",
         "retry": "Erneut versuchen",
         "close": "Nicht jetzt",
@@ -2837,7 +2847,7 @@
       "redaction": {
         "label": "Schwärzung",
         "title": "Sensible Details vor dem Teilen prüfen.",
-        "body": "Die Schwärzung öffnet sich im linken Bedienfeld. Wählen Sie eine Datei, prüfen Sie die Vorschau und erzeugen Sie eine Kopie. Fügen Sie sensible Begriffe hinzu und wählen Sie nummerierte Ersetzungen oder Sternchen-Maskierung.",
+        "body": "Die Schwärzung öffnet sich im linken Bedienfeld. Wählen Sie eine Datei, lesen Sie die Vorschau ganz durch und erzeugen Sie eine Kopie. Die automatische Erkennung kann etwas übersehen; fügen Sie Übersehenes als sensible Begriffe hinzu. Wählen Sie nummerierte Ersetzungen oder Sternchen-Maskierung.",
         "points": [
           "Lokale Verarbeitung, ohne LLM-Aufruf",
           "DOCX, textbasiertes PDF und UTF-8-Text",
@@ -3022,6 +3032,9 @@
       "lit": "Prozessführung in der Praxis",
       "team": "Teamarbeit",
       "ext": "Erweiterungen"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "Die automatische Erkennung kann etwas übersehen. Lesen Sie die Kopie ganz durch, bevor Sie sie der AI geben."
     },
     "episodes": {
       "ep-nonlit-01": "Due Diligence: Checkliste mit Originalanlagen abgleichen",

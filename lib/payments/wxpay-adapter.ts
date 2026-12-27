@@ -106,6 +106,7 @@ export const wxpayAdapter: PaymentChannelAdapter = {
       channel: 'wxpay',
       outTradeNo,
       paid: wxOrder.trade_state === 'SUCCESS',
+      closed: wxOrder.trade_state === 'CLOSED',
       amountMinor: wxOrder.amount?.total,
       currency: 'CNY',
       transactionId: wxOrder.transaction_id,

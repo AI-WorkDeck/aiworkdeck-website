@@ -1147,6 +1147,7 @@
     "ledgerEmpty": "Tiada transaksi lagi",
     "aiCarryLine": "Caj kecil dijumlahkan dan ditolak daripada baki anda dalam gandaan {unit}. Belum ditolak: {amount}.",
     "searchPriceCorrection": "Pembetulan harga carian web",
+    "backgroundModelRefund": "Pemprosesan latar belakang menggunakan model yang lebih mahal; perbezaannya telah dikembalikan",
     "colTime": "Masa",
     "colKind": "Jenis",
     "colAmount": "Jumlah",
@@ -1179,7 +1180,9 @@
     "qrHint": "Bayaran disahkan secara automatik selepas anda membayar",
     "rechargeSuccess": "Tambah nilai berjaya, baki dikemas kini",
     "payConfirmed": "Bayaran disahkan, pesanan anda telah selesai",
-    "rechargeTimeout": "Pembayaran tamat masa, sila mula semula",
+    "rechargeTimeout": "Pembayaran belum disahkan. Jika anda sudah membayar, jangan bayar sekali lagi: jumlahnya dikreditkan secara automatik selepas disahkan. Jika belum, anda masih boleh mengimbas kod di atas.",
+    "codeExpired": "Kod ini telah tamat tempoh. Jika anda sudah membayar, jangan bayar sekali lagi: bayaran direkodkan secara automatik selepas disahkan. Jika belum, dapatkan kod baharu.",
+    "newCode": "Dapatkan kod baharu",
     "rechargeFailed": "Pembayaran gagal",
     "rechargePendingTitle": "Bayaran belum disahkan",
     "rechargePendingHint": "Jika anda telah membayar, muat semula halaman ini sebentar lagi untuk melihat hasilnya. Jika masih belum diterima, hubungi kami dengan nombor pesanan anda.",
@@ -1584,7 +1587,10 @@
     "success": "Pembelian selesai",
     "successHint": "Hak tersebut berada dalam akaun anda; sambungkan aplikasi desktop untuk menggunakannya.",
     "close": "Tutup",
-    "timeout": "Pembayaran tamat masa, sila mula semula",
+    "timeout": "Pembayaran belum disahkan. Jika anda sudah membayar, jangan bayar sekali lagi: jumlahnya dikreditkan secara automatik selepas disahkan. Jika belum, anda masih boleh mengimbas kod di atas.",
+    "expired": "Kod ini telah tamat tempoh. Jika anda sudah membayar, jangan bayar sekali lagi: bayaran direkodkan secara automatik selepas disahkan. Jika belum, dapatkan kod baharu.",
+    "expiredTitle": "Bayaran belum disahkan",
+    "newCode": "Dapatkan kod baharu",
     "failed": "Pembayaran gagal",
     "retry": "Cuba lagi",
     "creating": "Mencipta pesanan…",
@@ -1751,7 +1757,7 @@
         "items": [
           {
             "what": "Teks yang baru anda ubah dalam kotak teks PowerPoint atau sel Excel mungkin tidak ditulis ke dalam fail semasa disimpan, walaupun “Disimpan” dipaparkan. Ini lebih kerap berlaku di Windows.",
-            "workaround": "Buat masa ini: selepas menyimpan, tutup fail dan buka semula untuk menyemaknya. Buat perubahan penting pada pembentangan dan hamparan dalam PowerPoint, Excel atau WPS. Versi terdahulu juga mempunyai masalah ini. Pembaikan dirancang dalam 0.98.1."
+            "workaround": "Buat masa ini: selepas menyimpan, tutup fail dan buka semula untuk menyemaknya. Buat perubahan penting pada pembentangan dan hamparan dalam PowerPoint, Excel atau WPS. Versi terdahulu juga mempunyai masalah ini. Pembaikan untuk PowerPoint dirancang dalam 0.98.1; kandungan sel Excel yang belum disahkan dengan Enter akan dibaiki dalam versi akan datang."
           },
           {
             "what": "Di Mac dan Windows, fail asal akan hilang jika anda hanya menukar huruf besar/kecil pada nama fail, atau mengimport, memuat naik, menyalin, mengalihkan atau menyahzip fail yang namanya hanya berbeza huruf besar/kecil daripada fail sedia ada.",
@@ -2346,6 +2352,7 @@
       "footnote": "Kuota tamat setiap tempoh dan bukan wang tunai. Penggunaan tambahan berhenti melainkan anda mengaktifkan perbelanjaan dompet. Ciri tempatan tanpa had tidak menghapus had storan awan.",
       "checkout": {
         "choosePlan": "Pilih pelan Pro",
+        "pay": "Bayar",
         "monthly": "Bulanan",
         "perMonth": "/ bulan",
         "continue": "Bayar dengan WeChat",
@@ -2353,7 +2360,10 @@
         "scan": "WeChat Pay · Personal Pro",
         "qrHint": "Akses bermula serta-merta selepas pembayaran. Pembelian sekali sahaja — tiada pembaruan automatik.",
         "amountLabel": "Jumlah",
-        "timeout": "Pengesahan pembayaran tamat masa. Jika anda telah dicaj, semak halaman akaun anda sebentar lagi.",
+        "timeout": "Pembayaran belum disahkan. Jika anda sudah membayar, jangan bayar sekali lagi: jumlahnya dikreditkan secara automatik selepas disahkan. Jika belum, anda masih boleh mengimbas kod di atas.",
+        "expired": "Kod ini telah tamat tempoh. Jika anda sudah membayar, jangan bayar sekali lagi: bayaran direkodkan secara automatik selepas disahkan. Jika belum, dapatkan kod baharu.",
+        "expiredTitle": "Bayaran belum disahkan",
+        "newCode": "Dapatkan kod baharu",
         "failed": "Tidak dapat membuat pesanan",
         "retry": "Cuba lagi",
         "close": "Bukan sekarang",
@@ -2801,7 +2811,7 @@
       "redaction": {
         "label": "Penyuntingan",
         "title": "Semak butiran sensitif sebelum berkongsi.",
-        "body": "Penyuntingan dibuka dalam panel kiri. Pilih fail, semak pratonton dan jana salinan. Tambah istilah sensitif dan pilih penggantian bernombor atau penutupan dengan tanda bintang.",
+        "body": "Penyuntingan dibuka dalam panel kiri. Pilih fail, baca keseluruhan pratonton dan jana salinan. Pengesanan automatik mungkin terlepas sesuatu; tambah apa yang terlepas sebagai istilah sensitif. Pilih penggantian bernombor atau penutupan dengan tanda bintang.",
         "points": [
           "Peraturan setempat, tanpa panggilan LLM",
           "DOCX, PDF berasaskan teks dan teks UTF-8",
@@ -2983,6 +2993,9 @@
       "lit": "Litigasi secara praktikal",
       "team": "Kerja berpasukan",
       "ext": "Sambungan"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "Pengesanan automatik mungkin terlepas sesuatu. Baca keseluruhan salinan sebelum memberikannya kepada AI."
     },
     "episodes": {
       "ep-nonlit-01": "Usaha wajar: padankan senarai dengan lampiran asal",
