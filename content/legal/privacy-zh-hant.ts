@@ -375,10 +375,6 @@ export const legalDoc: LegalDocument = hydrate({
             text: dictionary.mobileAssistantPrivacy.assistantContext,
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.matterMemory,
-        },
-        {
           "type": "p",
           "text": "此外，在下列法定情形下我們可能提供相關資訊：依法配合司法機關或行政機關的調查取證；為維護公共利益或他人重大合法權益所必需；你自行公開或已合法公開的資訊。發生業務合併、分立或資產轉讓時，我們會將個人資料一併轉移，並在轉移前告知你接收方的名稱與聯繫方式；接收方須繼續履行本政策的義務，否則我們會要求其重新取得你的同意。"
         }
