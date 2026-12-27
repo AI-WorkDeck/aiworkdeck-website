@@ -18,7 +18,9 @@ for (const site of ['cn', 'intl'] as const) {
         assert.ok(!/2027|\d\d December|12 月 \d\d 日/.test(text), `${site}: publication and launch dates come from the constants`);
     }
 }
-assert.equal(mobileAssistantPrivacy.zh.matterMemory, 'AI 在案件里记住的习惯和事项，存在你的电脑上；项目在团队服务器上的，存在那台服务器上。对话时会发给你选用的 AI 模型。其中多数内容可以在该案件的记忆页查看、修改和删除；少数由程序自动整理的内容（如当事人、日期和引用的法条）没有对应的页面。');
+// Word for word the app's legal/PRIVACY.md.
+assert.equal(mobileAssistantPrivacy.zh.matterMemory, "AI 在案件里记住的习惯和事项，存在你的电脑上；项目在团队服务器上的，存在那台服务器上。对话时会发给你选用的 AI 模型。其中多数可以在该案件的记忆页查看、修改和删除；少数没有对应的页面：旧版本从对话中自动整理的当事人、日期和法条引用，以及 AI 直接填写的项目名称、类型、相关公司、交易结构和金额。");
+assert.equal(mobileAssistantPrivacy.en.matterMemory, "The habits and matter details the AI remembers in a matter are stored on your computer; for projects on a team server, on that server. They are sent to the AI model you chose when you chat. Most of them can be viewed, changed and deleted on the matter's memory page. A few items have no page: parties, dates and cited provisions that older versions collected from chats by themselves, and the project name, type, related companies, transaction structure and amount that the AI fills in directly.");
 for (const lang of i18n.locales) {
     // What the AI remembers in a matter: right after the assistants' memory, in the same words as the app.
     const { assistantContext, matterMemory } = mobileAssistantPrivacy[lang];
