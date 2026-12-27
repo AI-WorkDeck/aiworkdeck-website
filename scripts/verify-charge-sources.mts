@@ -10,7 +10,6 @@ assert.ok(!fs.existsSync('package.json') && !fs.existsSync('data'), 'Use a fresh
 globalThis.fetch = async () => { throw new Error('network is off'); };
 const { listPricing, findPricing, requireEnabledPricing } = await import('@/lib/gateway/pricing');
 const { registeredServices, findAdapter } = await import('@/lib/gateway/adapters');
-const { PRICE_CHANGES } = await import('@/lib/gateway/price-migration');
 const { getDb } = await import('@/lib/db');
 const { SITE_ID } = await import('@/lib/site-config');
 const { BAILIAN_CHAT_MODELS, BAILIAN_HELPER_MODELS } = await import('@/lib/platform-ai/config');
@@ -20,19 +19,24 @@ const { parseBailianModel, usageCostCnyExact, platformModels, clearCatalogCache 
 // Price sources already recorded in migration 64. Unestablished costs are named, never certified as real cost.
 // Owner decision 2026-12-23: OCR/PKULaw prices undecided. Changing this list needs a source and a price review.
 const speechCorrected = !!getDb().prepare('SELECT 1 FROM schema_version WHERE version=66').get();
-const sources: Record<string, { source: string; cn: number; intl: number }> = {
-  'search/web': { source: 'https://docs.bocha.cn/pricing (2026-12-23)', cn: 3.6, intl: 0.536833 },
-  'asr/transcribe': { source: 'PR #269 / migration 66: Alibaba transcription + six AI features, CNY 0.984/hour; migration 64 omitted features', cn: speechCorrected ? 1.64 : 1, intl: speechCorrected ? 0.244557 : 0.14912 },
-  'qichacha/eci_info': { source: 'https://openapi.qcc.com/dataApi/735 (2026-12-23)', cn: 200, intl: 29.824038 },
-  'ocr/recognize': { source: 'UNRESOLVED: owner did not decide OCR; migration 64 cites Alibaba OCR high tier', cn: 8.25, intl: 3.355204 },
-  'pkulaw/*': { source: 'UNRESOLVED: vendor cost not established; migration 64 converts existing retail price', cn: 50, intl: 7.45601 },
-  'qichacha/*': { source: 'UNRESOLVED: vendor cost not established; migration 64 converts existing retail price', cn: 50, intl: 7.45601 },
-  'tushare/query': { source: 'UNRESOLVED: vendor cost not established; migration 64 converts existing retail price', cn: 2, intl: 0.3728 },
-  'transfer/relay': { source: 'Migration 64: Alibaba OSS November/December 2026 bills; CN retains legacy rounded units', cn: 50, intl: 7.45601 },
+const sources: Record<string, { source: string; cn: number; intl: number; vendorFen: number }> = {
+  'search/web': { source: 'https://docs.bocha.cn/pricing (2026-12-23)', cn: 3.6, intl: 0.536833, vendorFen: 3.6 },
+  'asr/transcribe': { source: 'PR #269 / migration 66: Alibaba transcription + six AI features, CNY 0.984/hour; migration 64 omitted features', cn: speechCorrected ? 1.64 : 1, intl: speechCorrected ? 0.244557 : 0.14912, vendorFen: speechCorrected ? 1.64 : 1 },
+  'qichacha/eci_info': { source: 'https://openapi.qcc.com/dataApi/735 (2026-12-23)', cn: 200, intl: 29.824038, vendorFen: 200 },
+  'ocr/recognize': { source: 'UNRESOLVED: owner did not decide OCR; migration 64 cites Alibaba OCR high tier', cn: 8.25, intl: 3.355204, vendorFen: 22.5 },
+  'pkulaw/*': { source: 'UNRESOLVED: vendor cost not established; migration 64 converts existing retail price', cn: 50, intl: 7.45601, vendorFen: 50 },
+  'qichacha/*': { source: 'UNRESOLVED: vendor cost not established; migration 64 converts existing retail price', cn: 50, intl: 7.45601, vendorFen: 50 },
+  'tushare/query': { source: 'UNRESOLVED: vendor cost not established; migration 64 converts existing retail price', cn: 2, intl: 0.3728, vendorFen: 2.5 },
+  'transfer/relay': { source: 'Migration 64: Alibaba OSS November/December 2026 bills; CN retains legacy rounded units', cn: 50, intl: 7.45601, vendorFen: 50 },
 };
 // One explicit exception list, authorized by coordinator item 537 on 2026-12-27.
-// Values are current configured cost, whole-unit compatibility price, and exact flag; not proof of vendor cost.
-const exceptions: Record<string, { values: [number, number, boolean]; reason: string }> = {
+// Service values: configured cost, whole-unit compatibility price, exact flag; cloud values: retail rate only.
+// Neither is proof of vendor cost.
+const exceptions: Record<string, { values: [number, number, boolean] | [number]; reason: string }> = {
+  'cn/cloud_storage': { values: [20], reason: '20 fen/GiB-month retail tariff; vendor cost unknown' },
+  'intl/cloud_storage': { values: [3], reason: '3 cents/GiB-month retail tariff; vendor cost unknown' },
+  'cn/cloud_egress': { values: [60], reason: '60 fen/GiB retail tariff; vendor cost unknown' },
+  'intl/cloud_egress': { values: [15], reason: '15 cents/GiB retail tariff; vendor cost unknown' },
   'cn/ocr/recognize': { values: [8.25, 10, false], reason: 'OCR price undecided; configured cost is not established actual cost' },
   'intl/ocr/recognize': { values: [3.355204, 5, true], reason: 'OCR price undecided; high-tier list price is not verified actual cost' },
   'cn/pkulaw/*': { values: [50, 60, false], reason: 'PKULaw price undecided; vendor cost unknown' },
@@ -43,6 +47,23 @@ const exceptions: Record<string, { values: [number, number, boolean]; reason: st
   'intl/tushare/query': { values: [0.3728, 1, true], reason: 'Tushare price undecided; converted retail price is not vendor cost' },
   'cn/transfer/relay': { values: [50, 60, false], reason: 'Active legacy transfer path rounds each call; known OSS cost 50 fen/GiB' },
 };
+if (!speechCorrected) console.log(`NOT VERIFIED ${SITE_ID} asr/transcribe: migration 66 (PR #269) absent; six AI features omitted`);
+// Remove the pre-66 speech branch when PR #269 merges (scheduled 2026-12-29 21:00 Beijing).
+const { acceptPostpaid, registerCreditGrant, POSTPAID_VERSION } = await import('@/lib/postpaid');
+const { recordStorage } = await import('@/lib/postpaid-meter');
+const { egressQuote } = await import('@/lib/postpaid-egress');
+const { withTransaction } = await import('@/lib/db');
+process.env.AWD_POSTPAID_ENABLED = 'true';
+const from = '2026-01-01T00:00:00.000Z', to = '2026-01-31T00:00:00.000Z';
+acceptPostpaid('synthetic-storage', POSTPAID_VERSION, from);
+withTransaction(d => registerCreditGrant(d, 'synthetic-storage', 'test', 1000, from, to));
+recordStorage('synthetic-storage', { eventId: 'one-gib-month', epoch: 1, from, to, storedBytes: '1073741824' }, to);
+const storage = (getDb().prepare('SELECT amountCents FROM postpaid_usage WHERE userId=?').get('synthetic-storage') as { amountCents: number }).amountCents;
+for (const [key, price] of [['cloud_storage', storage], ['cloud_egress', egressQuote('1073741824').quoteCents]] as const) {
+  const exception = exceptions[`${SITE_ID}/${key}`];
+  assert.deepEqual([price], exception.values, `${key}: exception price changed; owner review required`);
+  console.log(`NOT VERIFIED ${SITE_ID} ${key}: ${exception.reason}`);
+}
 const operations: Record<string, string[]> = {
   search: ['web'], ocr: ['recognize'], tushare: ['query'],
   qichacha: ['eci_info', 'get_trademark_info', 'get_patent_info', 'get_international_patent', 'get_software_copyright_info', 'get_copyright_work_info', 'get_internet_service_info', 'get_ipr_pledge'],
@@ -70,9 +91,8 @@ for (const row of rows) {
     console.log(`NOT VERIFIED ${SITE_ID} ${key}: ${exception.reason}`);
   } else assert.equal(row.exactPrice, true, `${key}: neither exact nor an explicit exception`);
   if (SITE_ID === 'intl') {
-    const migration = PRICE_CHANGES.intl.find(p => `${p.service}/${p.op}` === key)!;
-    assert.ok(migration?.why, `${key}: conversion source missing`);
-    assert.equal(row.vendorFenPerUnit, key === 'asr/transcribe' && speechCorrected ? 1.64 : migration.fen, `${key}: preserve vendor CNY beside wallet USD`);
+    assert.equal(row.vendorFenPerUnit, recorded.vendorFen, `${key}: independent vendor CNY source`);
+    assert.equal(row.costCentsPerUnit, Number((recorded.vendorFen / 6.706).toFixed(6)), `${key}: vendor CNY converted to wallet USD`);
     assert.equal(row.fxCnyPerUsd, 6.706, `${key}: explicit currency conversion rate`);
     assert.equal(row.fxAsOf, '2026-12-22', `${key}: conversion date`);
   }
@@ -100,7 +120,8 @@ if (SITE_ID === 'intl') {
     await assert.rejects(platformModels(async () => Response.json({ data: [{ id: 'future/new-model', context_length: 10000, architecture: { input_modalities: ['text'], output_modalities: ['text'] }, pricing }] })), /catalog_unavailable/);
   }
 }
-// All wallet-debit call sites, including prices outside service_pricing. A new caller cannot silently escape this inventory.
+// Direct wallet-debit call sites, including prices outside service_pricing.
+// NOT COVERED: new callers of existing wrappers, BQT enqueueConsume, raw SQL and dynamic aliases.
 // Counts use the existing TypeScript parser (comments do not count); this does not certify raw SQL or runtime admin prices.
 const debitSources: Record<string, [number, string]> = {
   'lib/account-deletion.ts': [1, 'Account closure forfeits the remaining non-cash lots; not a vendor service'],
