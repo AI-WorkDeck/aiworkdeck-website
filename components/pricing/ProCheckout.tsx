@@ -9,7 +9,7 @@ import { formatPrice } from '@/lib/price';
 import { PRO_INTRO_MONTHS, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
 import { proCheckoutMode } from '@/lib/pro-purchase-flag';
 import { goToTermsCard } from '@/lib/terms-required';
-import { latestOnly, watchPayment } from '@/lib/watch-payment';
+import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
 
 /**
  * 个人 Pro 一键扫码下单（定价页 ProCard 与账户页 SubscriptionSection 共用）。
@@ -41,6 +41,8 @@ export interface ProCheckoutLabels {
     amountLabel: string;
     timeout: string;
     expired: string;
+    expiredTitle: string;
+    newCode: string;
     failed: string;
     retry: string;
     close: string;
@@ -141,13 +143,12 @@ function ProCheckoutModal({
 
     const watch = (orderNo: string) => {
         stopPolling();
-        stopWatching.current = watchPayment(async () => {
-            const res = await fetch(`/api/payment/query?outTradeNo=${encodeURIComponent(orderNo)}`);
-            const data = await res.json();
-            if (data.order?.status !== 'paid') return false;
-            router.push(successUrl(orderNo));
-            return true;
-        }, { quickTries: 90, onUnconfirmed: () => setUnconfirmed(true), keepWatching: true, onExpired: () => setExpired(true) });
+        stopWatching.current = watchPayment(async () => (await askPayment(orderNo)).status === 'paid', {
+            quickTries: 90, keepWatching: true,
+            onPaid: () => router.push(successUrl(orderNo)),
+            onUnconfirmed: () => setUnconfirmed(true),
+            onExpired: () => setExpired(true),
+        });
     };
 
     const requestOrder = useCallback(async (skuId: ProSkuId) => {
@@ -265,7 +266,7 @@ function ProCheckoutModal({
                 <DialogContent closeLabel={labels.close} className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle className="font-semibold text-center text-xl">
-                            {step === 'pending' ? labels.scan : labels.choosePlan}
+                            {step !== 'pending' ? labels.choosePlan : expired ? labels.expiredTitle : labels.scan}
                         </DialogTitle>
                     </DialogHeader>
 
@@ -285,7 +286,7 @@ function ProCheckoutModal({
                     {step === 'pending' && expired && (
                         <div className="space-y-6 py-8 text-center">
                             <p role="status" className="text-sm text-neutral-gray-medium">{labels.expired}</p>
-                            <Button onClick={() => void createOrder(activeSku)} className="bg-king-forest hover:bg-king-forest/90">{labels.retry}</Button>
+                            <Button onClick={() => void createOrder(activeSku)} className="bg-king-forest hover:bg-king-forest/90">{labels.newCode}</Button>
                         </div>
                     )}
 
