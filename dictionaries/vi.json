@@ -1147,6 +1147,7 @@
     "ledgerEmpty": "Chưa có giao dịch nào",
     "aiCarryLine": "Các khoản phí nhỏ được cộng dồn và trừ vào số dư của bạn theo từng bước {unit}. Chưa trừ: {amount}.",
     "searchPriceCorrection": "Điều chỉnh giá tìm kiếm web",
+    "backgroundModelRefund": "Xử lý nền đã dùng mô hình đắt hơn; phần chênh lệch đã được hoàn lại",
     "colTime": "Thời gian",
     "colKind": "Loại",
     "colAmount": "Số tiền",
@@ -1756,7 +1757,7 @@
         "items": [
           {
             "what": "Chữ vừa sửa trong hộp văn bản PowerPoint hoặc ô Excel có thể không được ghi vào tệp khi lưu, dù màn hình vẫn hiện “Đã lưu”. Lỗi này hay gặp hơn trên Windows.",
-            "workaround": "Cách tránh hiện nay: sau khi lưu, hãy đóng tệp rồi mở lại để kiểm tra. Với bản trình bày và bảng tính quan trọng, hãy sửa trong PowerPoint, Excel hoặc WPS. Các phiên bản trước cũng có lỗi này. Dự kiến sửa trong bản 0.98.1."
+            "workaround": "Cách tránh hiện nay: sau khi lưu, hãy đóng tệp rồi mở lại để kiểm tra. Với bản trình bày và bảng tính quan trọng, hãy sửa trong PowerPoint, Excel hoặc WPS. Các phiên bản trước cũng có lỗi này. Lỗi trong PowerPoint dự kiến sửa trong bản 0.98.1; nội dung ô Excel chưa nhấn Enter sẽ được sửa trong một bản sau."
           },
           {
             "what": "Trên Mac và Windows, nếu chỉ đổi chữ hoa, chữ thường trong tên tệp, hoặc nhập, tải lên, sao chép, di chuyển hay giải nén một tệp có tên chỉ khác tệp sẵn có ở chữ hoa, chữ thường, tệp gốc sẽ bị mất.",
@@ -2800,7 +2801,7 @@
       "redaction": {
         "label": "Che giấu thông tin",
         "title": "Xem lại thông tin nhạy cảm trước khi chia sẻ.",
-        "body": "Tính năng che giấu thông tin mở ở bảng bên trái. Chọn một tệp, xem lại bản xem trước và tạo bản sao. Thêm các thuật ngữ nhạy cảm và chọn thay thế bằng số hoặc che bằng dấu sao.",
+        "body": "Tính năng che giấu thông tin mở ở bảng bên trái. Chọn một tệp, đọc hết bản xem trước và tạo bản sao. Nhận dạng tự động có thể bỏ sót; hãy thêm phần bị sót làm thuật ngữ nhạy cảm. Chọn thay thế bằng số hoặc che bằng dấu sao.",
         "points": [
           "Xử lý cục bộ, không cần gọi LLM",
           "DOCX, PDF dạng văn bản và văn bản UTF-8",
@@ -2982,6 +2983,9 @@
       "lit": "Tố tụng thực chiến",
       "team": "Làm việc nhóm",
       "ext": "Tiện ích mở rộng"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "Nhận dạng tự động có thể bỏ sót. Hãy đọc hết bản sao trước khi giao cho AI."
     },
     "episodes": {
       "ep-nonlit-01": "Thẩm định: đối chiếu danh mục với phụ lục gốc",

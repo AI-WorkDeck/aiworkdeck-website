@@ -1187,6 +1187,7 @@
     "ledgerEmpty": "Aucune transaction pour le moment",
     "aiCarryLine": "Les petits frais sont additionnés et prélevés sur votre solde par tranches de {unit}. Pas encore prélevé : {amount}.",
     "searchPriceCorrection": "Correction du prix de la recherche web",
+    "backgroundModelRefund": "Le traitement en arrière-plan a utilisé un modèle plus cher ; la différence a été restituée",
     "colTime": "Heure",
     "colKind": "Type",
     "colAmount": "Montant",
@@ -1796,7 +1797,7 @@
         "items": [
           {
             "what": "Le texte que vous venez de modifier dans une zone de texte PowerPoint ou une cellule Excel peut ne pas être écrit dans le fichier à l’enregistrement, même si « Enregistré » s’affiche. C’est plus fréquent sous Windows.",
-            "workaround": "En attendant : après l’enregistrement, fermez le fichier et rouvrez-le pour vérifier. Pour les présentations et les tableurs importants, faites vos modifications dans PowerPoint, Excel ou WPS. Les versions précédentes ont le même problème. La correction est prévue pour la version 0.98.1."
+            "workaround": "En attendant : après l’enregistrement, fermez le fichier et rouvrez-le pour vérifier. Pour les présentations et les tableurs importants, faites vos modifications dans PowerPoint, Excel ou WPS. Les versions précédentes ont le même problème. La correction pour PowerPoint est prévue pour la version 0.98.1 ; le contenu des cellules Excel pas encore validé avec Entrée sera corrigé dans une version ultérieure."
           },
           {
             "what": "Sur Mac et Windows, changer seulement les majuscules ou minuscules d’un nom de fichier, ou importer, téléverser, copier, déplacer ou décompresser un fichier dont le nom ne diffère que par la casse d’un fichier existant, fait perdre le fichier d’origine.",
@@ -2860,7 +2861,7 @@
       "redaction": {
         "label": "Caviardage",
         "title": "Vérifiez les informations sensibles avant de partager.",
-        "body": "Le caviardage s'ouvre dans le panneau de gauche. Choisissez un fichier, examinez l'aperçu et générez une copie. Ajoutez des termes sensibles et choisissez des remplacements numérotés ou un masquage par astérisques.",
+        "body": "Le caviardage s'ouvre dans le panneau de gauche. Choisissez un fichier, relisez tout l'aperçu et générez une copie. La détection automatique peut omettre des éléments ; ajoutez-les comme termes sensibles. Choisissez des remplacements numérotés ou un masquage par astérisques.",
         "points": [
           "Règles locales, sans appel à un LLM",
           "DOCX, PDF textuel et texte UTF-8",
@@ -3046,6 +3047,9 @@
       "lit": "Contentieux en pratique",
       "team": "Travail en équipe",
       "ext": "Extensions"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "La détection automatique peut omettre des éléments. Relisez toute la copie avant de la confier à l'AI."
     },
     "episodes": {
       "ep-nonlit-01": "Audit juridique : rapprocher la liste des pièces originales",

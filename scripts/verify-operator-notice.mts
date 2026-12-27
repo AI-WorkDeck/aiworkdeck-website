@@ -23,6 +23,7 @@ fs.writeFileSync(path.join(dir, 'data/users.json'), JSON.stringify([
   user('a', 'A@real.site', '2026-11-16T15:59:59.000Z'), user('b', 'b@real.site', '2026-11-16T16:00:00.000Z'), user('c', 'c@real.site', '2026-12-01T00:00:00.000Z'),
   user('closed', '', '2026-10-01T00:00:00.000Z', { deletedAt: '2026-12-01T00:00:00.000Z' }), user('phone', '', '2026-10-01T00:00:00.000Z'),
   user('fake', 'x@made-up.test', '2026-10-01T00:00:00.000Z'), user('twin', 'a@real.site', '2026-12-01T00:00:00.000Z'), user('ours', 'qa@real.site', '2026-12-01T00:00:00.000Z'), user('review', 'store@real.site', '2026-10-01T00:00:00.000Z'),
+  user('agreed', 'agreed@real.site', '2026-10-01T00:00:00.000Z', { termsVersion: '2026-12-26' }),
 ]));
 const text = (v: string, body: string) => fs.writeFileSync(path.join(dir, 'text', `${v}.txt`), body);
 text('hk-stay', 'HK subject\n\nHK text\n'); text('gongfu-stay', 'Gongfu subject\n\nGongfu text\n'); text('hk-move', 'HK may move\n\nHK other\n'); text('gongfu-move', 'Gongfu may move\n\nOther text\n');
@@ -42,7 +43,7 @@ assert.match(r.out, /To send: 3 \(HK company 1, Beijing Gongfu 2\)/);
 assert.match(r.out, /--- hk-stay\.txt, 1 accounts: HK subject/); assert.match(r.out, /--- gongfu-stay\.txt, 2 accounts: Gongfu subject/); assert.ok(!/may move/.test(r.out));
 assert.match(run([], { NEXT_PUBLIC_AWD_INTL_GONGFU_MOVE: 'on' }).out, /gongfu-stay\.txt/, 'the environment does not change it');
 assert.match(run([], { TEST_MOVE: '1' }).out, /--- hk-move\.txt, 1 accounts: HK may move[\s\S]*--- gongfu-move\.txt, 2 accounts: Gongfu may move/, 'the text follows the setting of the site');
-assert.match(r.out, /exclusion list: 1/); assert.match(r.out, /other company, needs a decision: 1/);
+assert.match(r.out, /exclusion list: 1/); assert.match(r.out, /agreed: 1/); assert.match(r.out, /other company, needs a decision: 1/);
 assert.match(run(['--all']).out, /To send: 4 /);
 assert.match(run(['--all', '--send', '--count', '4']).out, /--exclude <file> is missing/);
 fs.writeFileSync(path.join(dir, 'exclude'), 'typo\n'); assert.match(run([]).out, /Not an account of this site: typo/); fs.writeFileSync(path.join(dir, 'exclude'), 'ours\n');
