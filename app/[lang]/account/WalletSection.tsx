@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { Locale, LOCALE_META } from '@/i18n-config';
 import { Button } from '@/components/ui/button';
@@ -75,7 +75,12 @@ interface WalletData {
 // （流水有负数，输出 -$12.00 而不是 $-12.00）。
 const formatYuan = formatSiteAmount;
 
-export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
+export function WalletSection({ lang, dict, paymentClosed }: {
+    lang: Locale;
+    dict: any;
+    /** 不能在网页上付款的账户：代替充值按钮和金额的一句 */
+    paymentClosed?: ReactNode;
+}) {
     const t = dict.accountPage;
     const router = useRouter();
     const [data, setData] = useState<WalletData | null>(null);
@@ -226,12 +231,12 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
                             </details>
                         )}
                     </div>
-                    <Button
+                    {paymentClosed ? <div className="max-w-xs">{paymentClosed}</div> : <Button
                         onClick={() => setRechargeOpen(true)}
                         className="bg-king-forest hover:bg-king-forest/90 font-bold"
                     >
                         {t.recharge}
-                    </Button>
+                    </Button>}
                 </div>
             </div>
 
@@ -421,6 +426,7 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
             <RechargeDialog
                 open={rechargeOpen}
                 initialUnits={rechargeUnits}
+                paymentClosed={paymentClosed}
                 onOpenChange={setRechargeOpen}
                 dict={dict}
                 onPaid={() => {

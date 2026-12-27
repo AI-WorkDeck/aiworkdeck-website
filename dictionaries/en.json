@@ -1003,7 +1003,7 @@
   },
   "authPage": {
     "loginTitle": "Sign in",
-    "registerTitle": "Register",
+    "registerTitle": "Create an account",
     "loginTab": "Sign in",
     "registerTab": "Register",
     "account": "Username or email",
@@ -1774,6 +1774,41 @@
         "0.97.1: the Marketplace is moving to a new security signature. Plugins you already have keep working. To install plugins released with the new signature, update to this version first."
       ]
     },
+    "release0980": {
+      "headline": "New Assistants area; Windows now has the Chat / Workbench switch",
+      "knownIssues": {
+        "title": "Known issues: content can be lost in these cases",
+        "items": [
+          {
+            "what": "Text you have just changed in a PowerPoint text box or an Excel cell may not be written to the file when you save, even though “Saved” is shown. This happens more often on Windows.",
+            "workaround": "For now: after saving, close the file and reopen it to check. Make important edits to presentations and spreadsheets in PowerPoint, Excel or WPS. Earlier versions have the same problem. A fix is planned for 0.98.1."
+          },
+          {
+            "what": "On Mac and Windows, changing only the letter case of a file name, or importing, uploading, copying, moving or unzipping a file whose name differs only in case from an existing one, loses the original file.",
+            "workaround": "For now: to change the case, rename the file to a different name first, then to the name you want. Before adding files, make sure there is no file whose name differs only in case. Earlier versions have the same problem. A fix is planned for 0.98.1."
+          },
+          {
+            "what": "In projects whose files are kept inside the app, renaming a folder and then using its old name again can make files with the same name in the two folders overwrite each other. Projects opened from a folder on your computer are not affected.",
+            "workaround": "For now: after renaming a folder, do not create, import or name another folder with the old name. Earlier versions have the same problem. A fix is planned for 0.98.1."
+          },
+          {
+            "what": "When the AI creates a presentation with the same name as a file already in the project, the existing file is overwritten.",
+            "workaround": "For now: choose a different name before generating. If a file was already overwritten, go back to before the generation in Versions, which takes the whole project back. A fix is planned for 0.99.0."
+          },
+          {
+            "what": "When you copy, move, rename or unzip a file to a place where a file with the same name was before it went to the Recycle Bin, the content of that old file is overwritten, and restoring it does not bring it back. The same happens to a file with that name that is in the folder on your computer but does not show in the project yet.",
+            "workaround": "For now: check the Recycle Bin first. If it has a file with the same name, restore it, or give the new file a different name. After adding a file to the folder on your computer, wait until it shows in the project. Earlier versions have the same problem. A fix is planned for 0.99.0 at the latest."
+          }
+        ]
+      },
+      "items": [
+        "New Assistants area: open it from the left bar to chat with an assistant, give it ongoing work under “Standing Instructions”, see what is waiting for you under “Needs You”, and manage its memory and profile.",
+        "Windows now has the Chat / Workbench switch: use Chat to talk with the AI and draft, and Workbench to open matters, the file tree and the editor.",
+        "The AI knows what you decided: in its next answer it knows which of its edits you accepted, rejected, undid or changed, also after a restart.",
+        "More accurate Word and Excel handling: clean copies of Word documents correctly drop deleted table columns and merge deleted paragraph marks. An Excel formula with no saved result is treated as unknown, not 0.",
+        "Security: stronger access checks for projects and files. If you run your own server with several users, please update soon."
+      ]
+    },
     "release0960": {
       "headline": "Upgraded document engine with shaded comments, reliable updates from mainland China, and a cleaner AI workspace",
       "items": [
@@ -1928,7 +1963,7 @@
       "wxFailed": "Couldn't open the mini program. Verify your contact details and create a password below.",
       "wxOr": "Or verify your contact and create a password below",
       "readyTitle": "Account ready",
-      "readyDesc": "AI WorkDeck installs on your computer. Open the address below in your desktop browser and sign in to download.",
+      "readyDesc": "AI WorkDeck runs on your computer. Open the address below on your computer to download it, then sign in with this account.",
       "desktopStep": "Open on your desktop browser",
       "copyLink": "Copy download link",
       "copied": "Copied",
@@ -2008,8 +2043,9 @@
       },
       "login": {
         "title": "Open the desktop app and sign in",
-        "descPhone": "Open AI WorkDeck and the sign-in screen appears first. Sign in with your phone number and password. New here? Choose “No password yet? Set one up”, verify your number and set a password.",
-        "descEmail": "Open AI WorkDeck and the sign-in screen appears first. Sign in with your email and password. New here? Choose “No password yet? Set one up”, verify your email and set a password.",
+        "descPhone": "Open AI WorkDeck. It asks you to sign in when you first use AI. Sign in with your phone number and password. New here? Choose “First time / Create password”, verify your number and set a password.",
+        "descEmail": "Open AI WorkDeck. It asks you to sign in when you first use AI. Sign in with your email and password. New here? Choose “First time / Create password”, verify your email and set a password.",
+        "firstTime": "First time / Create password",
         "mockSubtitle": "The AI workbench for legal professionals",
         "phonePlaceholder": "Phone number",
         "emailPlaceholder": "Email address",
@@ -3094,5 +3130,17 @@
     "dataCreditsTitle": "Data credits",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Country lookup for AI models uses the IP to Country Lite database, licensed under CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Your account is ready",
+    "signedInAs": "Account: {account}",
+    "downloadMac": "Download for Mac",
+    "downloadWin": "Download for Windows",
+    "downloadOther": "Download the desktop app",
+    "downloading": "Downloading",
+    "downloadingNext": "When it is installed, open the app and sign in with this account.",
+    "web": "Start in the browser now",
+    "webNote": "Nothing to install. The first start downloads about 100 MB.",
+    "account": "Go to my account"
   }
 }

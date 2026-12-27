@@ -973,7 +973,7 @@
   },
   "authPage": {
     "loginTitle": "Đăng nhập",
-    "registerTitle": "Đăng ký",
+    "registerTitle": "Tạo tài khoản",
     "loginTab": "Đăng nhập",
     "registerTab": "Đăng ký",
     "account": "Tên người dùng hoặc email",
@@ -1744,6 +1744,41 @@
         "0.97.1: tiện ích mở rộng sẽ chuyển sang chữ ký bảo mật mới. Các tiện ích đã cài vẫn dùng bình thường. Để cài tiện ích phát hành với chữ ký mới, hãy cập nhật lên phiên bản này trước."
       ]
     },
+    "release0980": {
+      "headline": "Thêm khu vực “Trợ lý”; Windows cũng có nút chuyển “Trò chuyện / Bàn làm việc”",
+      "knownIssues": {
+        "title": "Sự cố đã biết: nội dung có thể bị mất trong các trường hợp sau",
+        "items": [
+          {
+            "what": "Chữ vừa sửa trong hộp văn bản PowerPoint hoặc ô Excel có thể không được ghi vào tệp khi lưu, dù màn hình vẫn hiện “Đã lưu”. Lỗi này hay gặp hơn trên Windows.",
+            "workaround": "Cách tránh hiện nay: sau khi lưu, hãy đóng tệp rồi mở lại để kiểm tra. Với bản trình bày và bảng tính quan trọng, hãy sửa trong PowerPoint, Excel hoặc WPS. Các phiên bản trước cũng có lỗi này. Dự kiến sửa trong bản 0.98.1."
+          },
+          {
+            "what": "Trên Mac và Windows, nếu chỉ đổi chữ hoa, chữ thường trong tên tệp, hoặc nhập, tải lên, sao chép, di chuyển hay giải nén một tệp có tên chỉ khác tệp sẵn có ở chữ hoa, chữ thường, tệp gốc sẽ bị mất.",
+            "workaround": "Cách tránh hiện nay: khi muốn đổi chữ hoa, chữ thường, hãy đổi sang một tên khác trước, rồi mới đổi sang tên mong muốn. Trước khi thêm tệp, hãy kiểm tra không có tệp nào trùng tên mà chỉ khác chữ hoa, chữ thường. Các phiên bản trước cũng có lỗi này. Dự kiến sửa trong bản 0.98.1."
+          },
+          {
+            "what": "Trong các dự án lưu tệp bên trong ứng dụng, nếu đổi tên một thư mục rồi dùng lại tên cũ, các tệp trùng tên trong hai thư mục có thể ghi đè lên nhau. Dự án mở từ thư mục trên máy tính của bạn không bị ảnh hưởng.",
+            "workaround": "Cách tránh hiện nay: sau khi đổi tên thư mục, đừng dùng tên cũ để tạo, nhập hoặc đặt tên cho thư mục khác. Các phiên bản trước cũng có lỗi này. Dự kiến sửa trong bản 0.98.1."
+          },
+          {
+            "what": "Khi AI tạo bản trình bày trùng tên với một tệp đã có trong dự án, tệp đó sẽ bị ghi đè.",
+            "workaround": "Cách tránh hiện nay: chọn tên khác trước khi tạo. Nếu tệp đã bị ghi đè, hãy vào “Phiên bản” để quay lại thời điểm trước khi tạo; toàn bộ dự án sẽ cùng quay lại. Dự kiến sửa trong bản 0.99.0."
+          },
+          {
+            "what": "Khi sao chép, di chuyển, đổi tên hoặc giải nén một tệp vào vị trí mà trước đây có tệp trùng tên, nay đang nằm trong thùng rác, nội dung của tệp cũ đó sẽ bị ghi đè và khôi phục cũng không lấy lại được. Tệp trùng tên có trong thư mục trên máy tính nhưng chưa hiển thị trong dự án cũng bị như vậy.",
+            "workaround": "Cách tránh hiện nay: hãy xem thùng rác trước. Nếu có tệp trùng tên, hãy khôi phục tệp đó hoặc đặt tên khác cho tệp mới. Với tệp vừa thêm vào thư mục trên máy tính, hãy đợi tệp hiển thị trong dự án rồi mới thao tác. Các phiên bản trước cũng có lỗi này. Dự kiến sửa chậm nhất trong bản 0.99.0."
+          }
+        ]
+      },
+      "items": [
+        "Khu vực “Trợ lý” mới: mở từ thanh bên trái để trò chuyện với trợ lý, giao việc lâu dài trong “Chỉ thị thường trực”, xem những việc đang chờ bạn trong “Cần bạn quyết định”, và quản lý bộ nhớ cùng hồ sơ của trợ lý.",
+        "Windows nay cũng có nút chuyển “Trò chuyện / Bàn làm việc”: ở “Trò chuyện”, bạn trao đổi với AI và soạn thảo; ở “Bàn làm việc”, bạn mở hồ sơ vụ việc, cây tệp và trình soạn thảo.",
+        "AI biết lựa chọn của bạn: ở câu trả lời tiếp theo, AI biết bạn đã chấp nhận, từ chối, hoàn tác hay sửa lại những thay đổi nào của nó, kể cả sau khi khởi động lại.",
+        "Word và Excel chính xác hơn: khi tạo bản sạch Word, các cột bảng đã xóa được bỏ đúng và các dấu đoạn đã xóa được gộp đúng. Công thức Excel chưa có kết quả được lưu sẽ được coi là không xác định, không còn là 0.",
+        "Bảo mật: tăng cường kiểm tra quyền truy cập dự án và tệp. Nếu bạn tự vận hành máy chủ nhiều người dùng, vui lòng cập nhật sớm."
+      ]
+    },
     "release0960": {
       "headline": "Nâng cấp lõi tài liệu hỗ trợ tô nền chú thích, nguồn cập nhật dự phòng tại Trung Quốc đại lục và bảng AI gọn gàng hơn",
       "items": [
@@ -1898,7 +1933,7 @@
       "wxFailed": "Không thể mở chương trình mini. Hãy xác minh thông tin liên hệ và tạo mật khẩu bên dưới.",
       "wxOr": "Hoặc xác minh thông tin liên hệ và tạo mật khẩu bên dưới",
       "readyTitle": "Tài khoản đã sẵn sàng",
-      "readyDesc": "AI WorkDeck cài đặt trên máy tính của bạn. Mở địa chỉ bên dưới trong trình duyệt máy tính và đăng nhập để tải xuống.",
+      "readyDesc": "AI WorkDeck chạy trên máy tính của bạn. Mở địa chỉ bên dưới trên máy tính để tải xuống, sau đó đăng nhập bằng tài khoản này.",
       "desktopStep": "Mở trong trình duyệt máy tính của bạn",
       "copyLink": "Sao chép liên kết tải xuống",
       "copied": "Đã sao chép",
@@ -1978,8 +2013,9 @@
       },
       "login": {
         "title": "Mở ứng dụng máy tính và đăng nhập",
-        "descPhone": "Mở AI WorkDeck — màn hình đăng nhập là thứ đầu tiên bạn thấy. Đăng nhập bằng số điện thoại và mật khẩu. Người dùng mới? Chọn “Chưa có mật khẩu? Đặt mật khẩu”, xác minh số điện thoại và đặt mật khẩu.",
-        "descEmail": "Mở AI WorkDeck — màn hình đăng nhập là thứ đầu tiên bạn thấy. Đăng nhập bằng email và mật khẩu. Người dùng mới? Chọn “Chưa có mật khẩu? Đặt mật khẩu”, xác minh email và đặt mật khẩu.",
+        "descPhone": "Mở AI WorkDeck. Ứng dụng sẽ yêu cầu bạn đăng nhập khi dùng AI lần đầu. Đăng nhập bằng số điện thoại và mật khẩu. Người dùng mới? Chọn “Lần đầu sử dụng / Tạo mật khẩu”, xác minh số điện thoại và đặt mật khẩu.",
+        "descEmail": "Mở AI WorkDeck. Ứng dụng sẽ yêu cầu bạn đăng nhập khi dùng AI lần đầu. Đăng nhập bằng email và mật khẩu. Người dùng mới? Chọn “Lần đầu sử dụng / Tạo mật khẩu”, xác minh email và đặt mật khẩu.",
+        "firstTime": "Lần đầu sử dụng / Tạo mật khẩu",
         "mockSubtitle": "Bàn làm việc AI dành cho chuyên gia pháp lý",
         "phonePlaceholder": "Số điện thoại",
         "emailPlaceholder": "Địa chỉ email",
@@ -3046,5 +3082,17 @@
     "dataCreditsTitle": "Nguồn dữ liệu",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Việc xác định quốc gia cho các mô hình AI sử dụng cơ sở dữ liệu IP to Country Lite, theo giấy phép CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Tài khoản của bạn đã sẵn sàng",
+    "signedInAs": "Tài khoản: {account}",
+    "downloadMac": "Tải cho Mac",
+    "downloadWin": "Tải cho Windows",
+    "downloadOther": "Tải ứng dụng máy tính",
+    "downloading": "Đang tải xuống",
+    "downloadingNext": "Cài xong, hãy mở ứng dụng và đăng nhập bằng tài khoản này.",
+    "web": "Bắt đầu ngay trên trình duyệt",
+    "webNote": "Không cần cài đặt. Lần mở đầu tiên tải khoảng 100 MB.",
+    "account": "Đến tài khoản của tôi"
   }
 }
