@@ -1147,6 +1147,7 @@
     "ledgerEmpty": "Chưa có giao dịch nào",
     "aiCarryLine": "Các khoản phí nhỏ được cộng dồn và trừ vào số dư của bạn theo từng bước {unit}. Chưa trừ: {amount}.",
     "searchPriceCorrection": "Điều chỉnh giá tìm kiếm web",
+    "backgroundModelRefund": "Xử lý nền đã dùng mô hình đắt hơn; phần chênh lệch đã được hoàn lại",
     "colTime": "Thời gian",
     "colKind": "Loại",
     "colAmount": "Số tiền",

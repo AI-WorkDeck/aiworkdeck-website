@@ -1147,6 +1147,7 @@
     "ledgerEmpty": "Tiada transaksi lagi",
     "aiCarryLine": "Caj kecil dijumlahkan dan ditolak daripada baki anda dalam gandaan {unit}. Belum ditolak: {amount}.",
     "searchPriceCorrection": "Pembetulan harga carian web",
+    "backgroundModelRefund": "Pemprosesan latar belakang menggunakan model yang lebih mahal; perbezaannya telah dikembalikan",
     "colTime": "Masa",
     "colKind": "Jenis",
     "colAmount": "Jumlah",

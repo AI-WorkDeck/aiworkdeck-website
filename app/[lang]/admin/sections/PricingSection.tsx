@@ -43,6 +43,10 @@ interface PricingDraft {
     exactPrice: boolean;
 }
 
+const SERVICE_NAME: Record<string, string> = {
+    asr: '录音转文字', ocr: '文字识别', pkulaw: '查法规和案例', qichacha: '查企业', search: '联网搜索', tushare: '查证券数据', transfer: '手机和电脑互传',
+};
+
 const UNIT_LABEL: Record<string, string> = {
     minute: '分钟',
     page: '页',
@@ -161,7 +165,7 @@ export function PricingSection() {
         <>
             <SectionHeader
                 title="服务定价"
-                description="平台代采的外部服务（语音转写 / OCR / 搜索 / 企业数据…）折算成 Credits 的单价。保存即生效，下一次调用就按新价扣。"
+                description="录音转文字、文字识别、搜索、查企业等服务卖给用户的价格。保存后马上生效。"
             />
 
             {!pricing ? (
@@ -172,22 +176,22 @@ export function PricingSection() {
                 <>
                     <Panel
                         title="注册赠额"
-                        description="新用户建号即得的一笔 Credits，走 reward 批次（24 个月有效期、不可退现）。金额与活动窗口在服务器配置里改（GW_SIGNUP_GRANT_CENTS / GW_SIGNUP_GRANT_START_AT / GW_SIGNUP_GRANT_END_AT 或 data/gateway-config.json）。"
+                        description="新用户注册就得到的 Credits，24 个月有效，不能退现。金额和时间由技术同事在服务器上改。"
                     >
                         <div className="flex flex-col gap-5">
                             <div className="border-y border-neutral-gray-light/70 py-3">
                                 <ConfigStatus
                                     ok={pricing.signupGrant.active}
                                     label="活动状态"
-                                    okText="进行中（新注册即发）"
+                                    okText="进行中，注册就发"
                                     failText={
                                         pricing.signupGrant.amountCents <= 0
-                                            ? '未开启（赠额配成 0）'
-                                            : '不在活动窗口内（新注册不发）'
+                                            ? '没有开启'
+                                            : '现在不在活动时间内，新注册不发'
                                     }
                                     detail={
                                         <>
-                                            单笔 {fmtYuan(pricing.signupGrant.amountCents)}；窗口{' '}
+                                            单笔 {fmtYuan(pricing.signupGrant.amountCents)}；时间{' '}
                                             {pricing.signupGrant.startAt
                                                 ? new Date(pricing.signupGrant.startAt).toLocaleString('zh-CN')
                                                 : '不限起'}{' '}
@@ -195,7 +199,7 @@ export function PricingSection() {
                                             {pricing.signupGrant.endAt
                                                 ? new Date(pricing.signupGrant.endAt).toLocaleString('zh-CN')
                                                 : '不限止'}
-                                            。同一账户只发一次，重复注册与重放都不会重复发。
+                                            。一个账号只发一次。
                                         </>
                                     }
                                 />
@@ -230,17 +234,17 @@ export function PricingSection() {
                     </Panel>
 
                     <Panel padded={false}>
-                        <TableShell>
+                        <div className="[&_td]:px-3 [&_th]:px-3"><TableShell>
                             <Thead>
                                 <tr>
-                                    <th className={TH}>服务 / 操作</th>
-                                    <th className={TH_RIGHT}>采购成本（分）</th>
+                                    <th className={TH}>服务</th>
+                                    <th className={TH_RIGHT}>进价（分）</th>
                                     <th className={TH_RIGHT}>加价率</th>
                                     <th className={TH_RIGHT}>单次上限</th>
                                     <th className={TH_RIGHT}>售价（分）</th>
                                     <th className={TH_RIGHT}>毛利率</th>
                                     <th className={TH}>开放</th>
-                                    <th className={TH}>取整</th>
+                                    <th className={`${TH} whitespace-nowrap`}>不足一分</th>
                                     <th className={TH_RIGHT}>操作</th>
                                 </tr>
                             </Thead>
@@ -267,9 +271,9 @@ export function PricingSection() {
                                     return (
                                         <tr key={id} className={TR}>
                                             <td className={TD}>
-                                                <span className="font-medium text-neutral-dark-bg">{r.service}</span>
+                                                <span className="font-medium text-neutral-dark-bg">{SERVICE_NAME[r.service] ?? r.service}</span>
                                                 <span className="block font-mono text-[11px] text-neutral-gray-medium mt-0.5">
-                                                    {r.op} · 每{UNIT_LABEL[r.unit] ?? r.unit}
+                                                    {r.service} {r.op === '*' ? '其余' : r.op} · 每{UNIT_LABEL[r.unit] ?? r.unit}
                                                 </span>
                                                 {r.fxCnyPerUsd !== null && (
                                                     <span className="block text-[11px] text-neutral-gray-medium mt-0.5">
@@ -320,7 +324,7 @@ export function PricingSection() {
                                             <td className={TD}>
                                                 <button
                                                     onClick={() => patch({ enabled: !draft.enabled })}
-                                                    className="text-sm"
+                                                    className="whitespace-nowrap text-sm"
                                                 >
                                                     <StatusDot tone={draft.enabled ? 'ok' : 'muted'}>
                                                         {draft.enabled ? '开放' : '未开放'}
@@ -330,10 +334,10 @@ export function PricingSection() {
                                             <td className={TD}>
                                                 <button
                                                     onClick={() => patch({ exactPrice: !draft.exactPrice })}
-                                                    title="精确：按成本 × 加价率计，不足一分的累计到下次再扣；进位：每次向上取整到分"
-                                                    className="text-sm"
+                                                    title="攒着算：不足一分的留到下次一起扣；算一分：每次都进到整分"
+                                                    className="whitespace-nowrap text-sm"
                                                 >
-                                                    {draft.exactPrice ? '精确累计' : '进位到分'}
+                                                    {draft.exactPrice ? '攒着算' : '算一分'}
                                                 </button>
                                             </td>
                                             <td className={`${TD} text-right`}>
@@ -350,14 +354,12 @@ export function PricingSection() {
                                     );
                                 })}
                             </tbody>
-                        </TableShell>
+                        </TableShell></div>
                     </Panel>
 
                     {pricingMsg && <Notice>{pricingMsg}</Notice>}
                     <Notice tone="warn">
-                        售价 = 采购成本 × 加价率，<strong className="font-medium">向上</strong>取整到分。
-                        不是四舍五入：成本 2 分、加价率 1.2 得 2.4，四舍五入回 2 分就是零毛利。
-                        按分取整意味着低价项的实际毛利率会高于名义加价率，以「毛利率」这一列的真实数字为准。
+                        售价 = 进价 × 加价率。选「算一分」时每次进到整分，所以便宜的服务实际赚得比加价率多，以「毛利率」一列为准。
                     </Notice>
                 </>
             )}

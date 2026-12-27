@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ChevronRight, RefreshCw } from 'lucide-react';
 import {
     balanceOf, combine, SMALL_GROUP, todoList,
-    type Funnel, type SiteSummary, type Step, type TodoKind, type UseCount,
+    without, type Funnel, type SiteSummary, type Step, type TodoKind, type UseCount,
 } from '@/lib/admin-metrics';
 import type { SiteId } from '@/lib/site-config';
 import type { SiteClient } from './AdminWorkspace';
@@ -80,7 +80,7 @@ export function Overview({ scope, clients, open }: { scope: Scope; clients: Reco
             ) : <Notice>{T.daysApart}</Notice>}
             {sum && (
                 <div className="grid gap-x-14 gap-y-14 xl:grid-cols-2">
-                    <Steps now={sum.funnel.now} before={sum.funnel.before} note={note!} />
+                    <Steps total={sum.funnel} groups={sum.groups} note={note!} />
                     <Uses uses={sum.uses} note={note!} />
                 </div>
             )}
@@ -226,7 +226,9 @@ function StepFigure({ step }: { step: Step }) {
     );
 }
 
-function Steps({ now, before, note }: { now: Funnel; before: Funnel; note: string }) {
+function Steps({ total, groups, note }: { total: { now: Funnel; before: Funnel }; groups: SiteSummary['groups']; note: string }) {
+    const [left, setLeft] = useState<string[]>([]);
+    const { now, before } = groups.filter(g => left.includes(g.name)).reduce((f, g) => without(f, g.funnel), total);
     const past = (s: Step) => `${T.before}：${s.due ? `${s.done}/${s.due}，${percent(s.done, s.due)}` : T.noData}`;
     const rows = [
         { label: T.registered, def: T.def.registered, figure: <><p className="text-3xl font-semibold leading-9 tabular-nums text-ink">{T.people(now.registered)}</p></>, share: 1, waiting: 0, past: `${T.before}：${T.people(before.registered)}` },
@@ -236,6 +238,17 @@ function Steps({ now, before, note }: { now: Funnel; before: Funnel; note: strin
     return (
         <section>
             <Heading aside={T.funnelRange}>{T.funnel}</Heading>
+            {groups.length > 0 && (
+                <div className="-mt-3 mb-4 flex flex-wrap gap-x-5">
+                    {groups.map(g => (
+                        <label key={g.name} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-neutral-gray-dark">
+                            <input type="checkbox" className="h-4 w-4 accent-king-forest" checked={left.includes(g.name)}
+                                onChange={e => setLeft(e.target.checked ? [...left, g.name] : left.filter(n => n !== g.name))} />
+                            {T.withoutGroup(g.name)}
+                        </label>
+                    ))}
+                </div>
+            )}
             <ol className="flex flex-col gap-6">
                 {rows.map(r => (
                     <li key={r.label} className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-5">

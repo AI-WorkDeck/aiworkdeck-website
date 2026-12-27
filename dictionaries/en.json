@@ -1177,6 +1177,7 @@
     "ledgerEmpty": "No transactions yet",
     "aiCarryLine": "Small charges are added up and taken from your balance in steps of {unit}. Not yet deducted: {amount}.",
     "searchPriceCorrection": "Web search price correction",
+    "backgroundModelRefund": "Background processing used a more expensive model; the difference has been returned",
     "colTime": "Time",
     "colKind": "Type",
     "colAmount": "Amount",

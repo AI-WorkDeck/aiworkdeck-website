@@ -45,7 +45,7 @@ function holds(u: string, exact: ReturnType<typeof dec>, why: string) {
 }
 let seed = 20261223; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
 
-assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as { v: number }).v, 77);
+assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as { v: number }).v, 78);
 assert.equal(getBalance('old'), 99, 'migration moves no money');
 assert.equal(turnCost('old', 'a'.repeat(32)).cents, 1, 'a turn settled by the old code still shows what it was charged');
 assert.ok(Math.abs(aiCarryAmount('old') - 0.0146) < 1e-12, 'the account page keeps showing the remainder of old keys');
