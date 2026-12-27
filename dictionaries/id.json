@@ -973,7 +973,7 @@
   },
   "authPage": {
     "loginTitle": "Masuk",
-    "registerTitle": "Daftar",
+    "registerTitle": "Buat akun",
     "loginTab": "Masuk",
     "registerTab": "Daftar",
     "account": "Nama pengguna atau email",
@@ -991,6 +991,7 @@
     "submitNew": "Kirim keahlian baru",
     "viewPublic": "Lihat profil publik",
     "errors": {
+      "terms_required": "Ketentuan telah diperbarui. Muat ulang halaman, lalu coba lagi.",
       "invalid_credentials": "Nama pengguna atau kata sandi salah",
       "invalid_username": "Format nama pengguna tidak valid",
       "invalid_email": "Masukkan alamat email yang valid",
@@ -1039,6 +1040,9 @@
     "agreeMid": " dan ",
     "privacyLink": "Kebijakan Privasi",
     "agreeSuffix": ", yang mencakup batasan tanggung jawab dan klausul arbitrase.",
+    "agreeBoxPrefix": "Saya telah membaca dan menyetujui ",
+    "agreeBoxSuffix": ", yang mencakup batasan tanggung jawab dan klausul arbitrase.",
+    "agreeBoxNeeded": "Centang kotak ini untuk melanjutkan.",
     "siteNoticeBody": "Ini adalah akun {site} Anda. {other} menjalankan sistem akun terpisah: akun, saldo Kredit, pembelian, dan kunci akun tidak dibagikan, dan Anda perlu mendaftar terpisah di sana.",
     "siteNoticeLink": "Buka {other}",
     "phoneTab": "Telepon",
@@ -1513,7 +1517,34 @@
       "fetchedAt": "Diperbarui {time}"
     },
     "rechargeProTip": "Tips: Personal Pro saat ini hanya {intro}/bln (normal {monthly}/bln) dengan {monthlyCredits} Credits/30 hari dan cloud 3GB.",
-    "rechargeProTipCta": "Pilih Personal Pro ¥9.9 saja ->"
+    "rechargeProTipCta": "Pilih Personal Pro ¥9.9 saja ->",
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    }
   },
   "accountRequest": {
     "title": "Kirim permintaan",
@@ -1716,6 +1747,41 @@
         "0.97.1: ekstensi beralih ke tanda tangan keamanan baru. Ekstensi yang sudah terpasang tetap berfungsi. Untuk memasang ekstensi dengan tanda tangan baru, perbarui dulu ke versi ini."
       ]
     },
+    "release0980": {
+      "headline": "Area “Asisten” baru; Windows kini juga bisa beralih antara “Obrolan” dan “Meja Kerja”",
+      "knownIssues": {
+        "title": "Masalah yang diketahui: isi dapat hilang dalam kasus berikut",
+        "items": [
+          {
+            "what": "Teks yang baru Anda ubah di kotak teks PowerPoint atau sel Excel mungkin tidak tertulis ke berkas saat disimpan, meskipun muncul “Tersimpan”. Ini lebih sering terjadi di Windows.",
+            "workaround": "Untuk saat ini: setelah menyimpan, tutup berkas lalu buka kembali untuk memeriksanya. Lakukan perubahan penting pada presentasi dan lembar kerja di PowerPoint, Excel, atau WPS. Versi sebelumnya juga memiliki masalah ini. Perbaikan direncanakan pada 0.98.1."
+          },
+          {
+            "what": "Di Mac dan Windows, berkas asli akan hilang jika Anda hanya mengubah huruf besar/kecil pada nama berkas, atau mengimpor, mengunggah, menyalin, memindahkan, atau mengekstrak berkas yang namanya hanya berbeda huruf besar/kecil dari berkas yang sudah ada.",
+            "workaround": "Untuk saat ini: untuk mengubah huruf besar/kecil, ganti dulu ke nama lain, lalu ke nama yang diinginkan. Sebelum menambahkan berkas, pastikan tidak ada berkas yang namanya hanya berbeda huruf besar/kecil. Versi sebelumnya juga memiliki masalah ini. Perbaikan direncanakan pada 0.98.1."
+          },
+          {
+            "what": "Pada proyek yang berkasnya disimpan di dalam aplikasi, mengganti nama folder lalu memakai lagi nama lamanya dapat membuat berkas bernama sama di kedua folder saling menimpa. Proyek yang dibuka dari folder di komputer Anda tidak terpengaruh.",
+            "workaround": "Untuk saat ini: setelah mengganti nama folder, jangan membuat, mengimpor, atau menamai folder lain dengan nama lama. Versi sebelumnya juga memiliki masalah ini. Perbaikan direncanakan pada 0.98.1."
+          },
+          {
+            "what": "Jika AI membuat presentasi dengan nama yang sama dengan berkas yang sudah ada di proyek, berkas yang ada akan tertimpa.",
+            "workaround": "Untuk saat ini: pilih nama lain sebelum membuatnya. Jika berkas sudah tertimpa, kembali ke keadaan sebelum pembuatan melalui “Versi”; seluruh proyek ikut kembali. Perbaikan direncanakan pada 0.99.0."
+          },
+          {
+            "what": "Saat Anda menyalin, memindahkan, mengganti nama, atau mengekstrak berkas ke lokasi yang sebelumnya berisi berkas bernama sama yang kini ada di tempat sampah, isi berkas lama itu akan tertimpa, dan memulihkannya tidak mengembalikan isinya. Hal yang sama terjadi pada berkas bernama sama yang ada di folder komputer Anda tetapi belum tampil di proyek.",
+            "workaround": "Untuk saat ini: periksa tempat sampah lebih dulu. Jika ada berkas bernama sama, pulihkan berkas itu atau beri nama lain pada berkas baru. Setelah menambahkan berkas ke folder di komputer Anda, tunggu sampai berkas itu tampil di proyek. Versi sebelumnya juga memiliki masalah ini. Perbaikan direncanakan paling lambat pada 0.99.0."
+          }
+        ]
+      },
+      "items": [
+        "Area “Asisten” baru: buka dari bilah kiri untuk mengobrol dengan asisten, memberinya pekerjaan berkelanjutan di “Instruksi Tetap”, melihat hal yang menunggu Anda di “Perlu keputusan Anda”, serta mengelola memori dan profilnya.",
+        "Di Windows, Anda kini juga bisa beralih antara “Obrolan” dan “Meja Kerja”: gunakan Obrolan untuk berbicara dengan AI dan menyusun draf, dan Meja Kerja untuk membuka perkara, pohon berkas, dan editor.",
+        "AI mengetahui keputusan Anda: pada jawaban berikutnya, AI tahu perubahan mana yang Anda terima, tolak, urungkan, atau ubah, juga setelah aplikasi dimulai ulang.",
+        "Word dan Excel lebih akurat: pada salinan bersih Word, kolom tabel yang dihapus dibuang dengan benar dan tanda paragraf yang dihapus digabungkan dengan benar. Rumus Excel tanpa hasil tersimpan dianggap tidak diketahui, bukan lagi 0.",
+        "Keamanan: pemeriksaan hak akses proyek dan berkas diperketat. Jika Anda menjalankan server sendiri dengan beberapa pengguna, segera perbarui."
+      ]
+    },
     "release0960": {
       "headline": "Mesin dokumen r14 dengan sorotan komentar, cadangan pembaruan dari Tiongkok daratan, dan panel AI yang lebih rapi",
       "items": [
@@ -1870,7 +1936,7 @@
       "wxFailed": "Tidak dapat membuka program mini. Verifikasi kontak Anda dan buat kata sandi di bawah ini.",
       "wxOr": "Atau verifikasi kontak Anda dan buat kata sandi di bawah ini",
       "readyTitle": "Akun siap",
-      "readyDesc": "AI WorkDeck terinstal di komputer Anda. Buka alamat di bawah ini di peramban desktop Anda dan masuk untuk mengunduh.",
+      "readyDesc": "AI WorkDeck berjalan di komputer Anda. Buka alamat di bawah ini di komputer Anda untuk mengunduhnya, lalu masuk dengan akun ini.",
       "desktopStep": "Buka di peramban desktop Anda",
       "copyLink": "Salin tautan unduhan",
       "copied": "Tersalin",
@@ -1950,8 +2016,9 @@
       },
       "login": {
         "title": "Buka aplikasi desktop dan masuk",
-        "descPhone": "Buka AI WorkDeck — layar masuk adalah hal pertama yang Anda lihat. Masuk dengan nomor telepon dan kata sandi Anda. Pengguna baru? Pilih “Belum punya kata sandi? Buat sekarang”, verifikasi nomor Anda, lalu buat kata sandi.",
-        "descEmail": "Buka AI WorkDeck — layar masuk adalah hal pertama yang Anda lihat. Masuk dengan email dan kata sandi Anda. Pengguna baru? Pilih “Belum punya kata sandi? Buat sekarang”, verifikasi email Anda, lalu buat kata sandi.",
+        "descPhone": "Buka AI WorkDeck. Anda akan diminta masuk saat pertama kali menggunakan AI. Masuk dengan nomor telepon dan kata sandi Anda. Pengguna baru? Pilih “Pertama kali / Buat kata sandi”, verifikasi nomor Anda, lalu buat kata sandi.",
+        "descEmail": "Buka AI WorkDeck. Anda akan diminta masuk saat pertama kali menggunakan AI. Masuk dengan email dan kata sandi Anda. Pengguna baru? Pilih “Pertama kali / Buat kata sandi”, verifikasi email Anda, lalu buat kata sandi.",
+        "firstTime": "Pertama kali / Buat kata sandi",
         "mockSubtitle": "Meja kerja AI untuk para profesional hukum",
         "phonePlaceholder": "Nomor telepon",
         "emailPlaceholder": "Alamat email",
@@ -2865,6 +2932,7 @@
     "retention": "Ringkasan, pertanyaan, jawaban, dan referensi sumber disimpan di akun cloud Anda. Menonaktifkan asisten menghapus ringkasan dan percakapannya, bukan berkas asli. Percakapan baru tidak menghapus catatan lama. Penghapusan juga dapat diminta melalui saluran penghapusan akun dan data pada halaman ini.",
     "report": "Laporan konten berisi teks yang Anda kirim secara sukarela serta catatan akun, platform, percakapan, dan penanganan yang diperlukan. Laporan mendukung pemeriksaan dan dapat diproses oleh layanan AI yang dikonfigurasi jika triase otomatis diaktifkan. Fitur ini tidak otomatis melampirkan percakapan lengkap, berkas proyek, atau log runtime.",
     "relayInbox": "**Kotak masuk instruksi tetap di ponsel (relai langsung hanya di memori, tanpa penyimpanan cloud).** Saat Anda melihat atau menindaklanjuti entri instruksi tetap dari ponsel, permintaan diteruskan di memori melalui backend cloud add-in kami yang sudah ada (addin.aiworkdeck.com / addin.workdeck.ai) ke desktop Anda yang sedang online, yang mengembalikan ringkasan laporan dan menerapkan keputusan Anda secara lokal; tidak ada yang disimpan di basis data cloud, di disk, atau di log.",
+    "relayInboxIntl": "**Kotak masuk instruksi tetap di ponsel (relai langsung di memori, tanpa penyimpanan cloud).** Saat Anda melihat atau menindaklanjuti entri instruksi tetap dari ponsel, permintaan diteruskan di memori melalui backend cloud add-in kami yang sudah ada (addin.aiworkdeck.com / addin.workdeck.ai) ke desktop Anda yang sedang online, yang mengembalikan ringkasan laporan dan menerapkan keputusan Anda secara lokal; isinya tidak disimpan secara permanen di basis data cloud atau di disk, dan tidak ditulis ke log.",
     "relayAssistants": "**Berbicara dengan asisten dan melihat instruksi tetap dari ponsel (relai langsung, tanpa penyimpanan cloud).** Saat Anda melihat asisten dan status instruksi tetap di ponsel, atau mengobrol dengan asisten, apa yang Anda ucapkan, jawaban asisten, serta nama, isi, nama perkara, kemajuan, dan biaya asisten dan instruksi tetap, beserta nama berkas yang sedang dikerjakan, diteruskan secara langsung melalui cloud kami antara ponsel Anda dan komputer Anda yang sedang online. Percakapan diproses oleh komputer Anda dan disimpan di sana; cloud hanya meneruskannya di memori dan tidak menuliskannya ke basis data, tidak menyimpannya di disk, serta tidak mencatat isinya. Saat komputer Anda offline, ponsel Anda hanya menampilkan bahwa komputer sedang offline.",
     "assistantContext": "Profil dan memori asisten hanya disimpan di komputer Anda. Saat Anda mengobrol dengan asisten tersebut, atau saat asisten menjalankan instruksi tetap, keduanya dikirim sebagai konteks ke model AI yang Anda pilih."
   },
@@ -2974,18 +3042,27 @@
       "registryLinkLabel": "Sistem Publikasi Informasi Kredit Perusahaan Nasional",
       "registrationAuthority": "Otoritas pendaftaran",
       "legalRepresentative": "Perwakilan hukum",
-      "registryText": "Cari berdasarkan nama Mandarin terdaftar atau kode kredit sosial terpadu untuk memeriksa pendaftaran perusahaan."
+      "registryText": "Cari berdasarkan nama Mandarin terdaftar atau kode kredit sosial terpadu untuk memeriksa pendaftaran perusahaan.",
+      "intl": {
+        "intro": "AI WorkDeck adalah ruang kerja AI sumber terbuka. Situs internasional dioperasikan oleh {company}.",
+        "companyName": "Nama perusahaan",
+        "registeredOffice": "Kantor terdaftar",
+        "registryLinkLabel": "Pencarian entitas Delaware",
+        "registryText": "Cari berdasarkan nama perusahaan atau nomor berkas untuk memverifikasi pendaftaran perusahaan."
+      }
     },
     "operator": "Operator layanan",
     "controller": "Pengendali data",
     "identity": "{role}: {company}, didirikan di Beijing, Tiongkok. Kode kredit sosial terpadu: {number}. Alamat terdaftar: {address}. Kontak: {email}.",
-    "separateServices": "{site} dan {otherSite} dioperasikan oleh perusahaan yang sama. Infrastruktur, basis data, akun, kata sandi, saldo, hak yang dibeli, dan kunci akun tetap terpisah serta tidak dapat dipindahkan. Untuk menggunakan situs lainnya, daftar secara terpisah dan baca ketentuan serta kebijakan privasinya.",
-    "crossBorder": "Operator dan pengendali data berada di Tiongkok daratan; layanan internasional dihosting di Singapura dan menggunakan penyedia dari negara lain. Jika Anda berada di EEA, Inggris, atau negara lain yang memiliki aturan transfer, data Anda ditransfer ke luar negara tersebut dalam keadaan berikut:",
+    "identityIntl": "{role}: {company}, sebuah perseroan yang didirikan di Delaware, Amerika Serikat. Nomor Berkas Delaware: {number}. Kantor terdaftar: {address}. Kontak: {email}.",
+    "separateServices": "{site} dioperasikan oleh {mainlandCompany}. {otherSite} adalah situs internasional, yang dioperasikan oleh {intlCompany} berdasarkan ketentuannya sendiri. Basis data, akun, kata sandi, saldo, hak yang telah dibeli, dan kunci akun dari kedua layanan tersebut terpisah dan tidak dapat dipindahtangankan. Untuk menggunakan situs yang lain, daftarlah di sana dan baca ketentuan serta kebijakan privasinya.",
+    "separateServicesIntl": "{site} adalah situs internasional, yang kami operasikan. {otherSite} adalah layanan berbeda untuk Tiongkok daratan, yang dioperasikan oleh {mainlandCompany} (“Beijing Gongfu”) berdasarkan ketentuannya sendiri. Basis data, akun, kata sandi, saldo, hak yang telah dibeli, dan kunci akun dari kedua layanan tersebut terpisah dan tidak dapat dipindahtangankan. Untuk menggunakan situs yang lain, daftarlah di sana dan baca ketentuan serta kebijakan privasinya.",
+    "crossBorder": "Kami adalah perusahaan Amerika Serikat. Layanan utama dan basis data situs internasional di-hosting di Singapura. Beijing Gongfu berada di Tiongkok daratan, memegang akun server dan akun penyimpanan cadangan, serta dapat mengakses data di sana dari Tiongkok daratan. Kami juga menggunakan penyedia di negara dan wilayah lain yang tercantum dalam klausul 6. Ketika GitHub tidak dapat dijangkau, aplikasi desktop mengunduh berkas pembaruan dari www.aiworkdeck.com, sebuah server di Beijing, yang menerima alamat IP Anda, waktu permintaan, dan URL permintaan.",
     "controllerHosting": "Tiongkok daratan (pengendali); Singapura (hosting)",
     "revision": "Informasi perusahaan diperbarui {date}",
     "financialRetention": "Minimal 7 tahun sejak akhir tahun keuangan terkait, atau lebih lama jika diwajibkan hukum yang berlaku. Penutupan akun tidak mempersingkat masa ini; catatan disimpan dengan akses terbatas hanya untuk pembukuan.",
     "mobileHostingCn": "Server dan penyimpanan objek layanan Tiongkok berada di Tiongkok daratan.",
-    "mobileHostingIntl": "Server dan penyimpanan objek layanan internasional berada di Singapura."
+    "mobileHostingIntl": "Layanan internasional menggunakan server dan penyimpanan objek di Singapura. Beijing Gongfu memegang akun server dan akun penyimpanan cadangan, dan Zhen Shan Mei Grace Legacy Limited (Hong Kong) memegang akun penyimpanan unggahan dari ponsel; lihat klausul 6 Kebijakan Privasi situs web."
   },
   "contributorsPage": {
     "metaTitle": "Kontributor | AI WorkDeck",
@@ -3011,5 +3088,17 @@
     "dataCreditsTitle": "Kredit data",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Penentuan negara untuk model AI menggunakan basis data IP to Country Lite, berlisensi CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Akun Anda sudah siap",
+    "signedInAs": "Akun: {account}",
+    "downloadMac": "Unduh untuk Mac",
+    "downloadWin": "Unduh untuk Windows",
+    "downloadOther": "Unduh aplikasi desktop",
+    "downloading": "Mengunduh",
+    "downloadingNext": "Setelah terpasang, buka aplikasi dan masuk dengan akun ini.",
+    "web": "Mulai sekarang di browser",
+    "webNote": "Tidak perlu memasang apa pun. Pembukaan pertama mengunduh sekitar 100 MB.",
+    "account": "Ke akun saya"
   }
 }

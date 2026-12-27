@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, siteConfigOf, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/tr.json';
@@ -10,6 +10,8 @@ const C = companyLegalContent(dictionary.companyEntity, 'tr');
 
 const E = siteConfig.legalEntity;
 const TOKENS: Record<string, string> = {
+  G_nameEn: siteConfigOf('cn').legalEntity.nameEn,
+  G_nameZh: siteConfigOf('cn').legalEntity.nameZh,
   C_operator: C.operator,
   C_controller: C.controller,
   C_separateServices: C.separateServices,
@@ -53,16 +55,17 @@ export const legalDoc: LegalDocument = hydrate({
   "eyebrow": "Yasal",
   "title": "Gizlilik Politikası",
   "effectiveLabel": "{__T_SITE_LEGAL_EFFECTIVE_DATE__} tarihinde yürürlüktedir · {__T_C_revision__}",
-  "intro": "Bu politika, {__T_siteConfig_host__} ve AI WorkDeck masaüstü uygulamasını kullandığınızda kişisel verilerinizin nasıl toplandığını, kullanıldığını, saklandığını ve açıklandığını ve hangi haklara sahip olduğunuzu açıklar. Tamamını okumanızı öneririz; yalnızca özetini istiyorsanız aşağıdaki özet konuyu kapsamaktadır.",
+  "summaryLead": "Masaüstü uygulamasındaki belgeler, projeler ve çalışma geçmişi varsayılan olarak kendi bilgisayarınızda kalır; içerik yalnızca yapay zekâ veya Office/WPS eklentisi gibi çevrimiçi özellikleri kullanmayı seçtiğinizde bilgisayarınızdan çıkar. İçeriğinizi model eğitmek için kullanmayız ve kişisel verileri satmayız.",
+  "intro": "Bu politika, www.workdeck.ai’yi ve AI WorkDeck masaüstü uygulamasını kullandığınızda {__T_E_nameEn__}’in kişisel verileri nasıl topladığını, kullandığını, sakladığını ve açıkladığını ve hangi haklara sahip olduğunuzu anlatır. Tamamını okumanızı öneririz; yalnızca özünü istiyorsanız aşağıdaki özet bunu kapsar.",
   "highlightsTitle": "Kısa versiyon",
   "highlights": [
     "**Office/WPS eklentisi bulut işlemeyi kullanır.** Geçerli belge, gerekli görüşme geçmişi ve seçtiğiniz referanslar barındırılan arka ucumuza, ardından OpenRouter'a ve seçtiğiniz modeli sunan çıkarım sağlayıcısına iletilir. Ham belge gövdeleri geçici bellek kullanır; kullanıcı mesajları, AI yanıtları ve akıl yürütme, görüşmeyi silene kadar saklanır. 6. ve 8. maddelere bakın.",
-    "**Masaüstü uygulaması yerel önceliklidir:** belgeleriniz, projeleriniz ve çalışma geçmişiniz kendi makinenizde kalır. Bunlar yüklenmez, saklanmaz ve asla modelleri eğitmek için kullanılmaz.",
-    "**Site tam olarak bir çerez ayarlar** (`awd_session`, oturumunuzu açık tutmak için). Bu çerez kesinlikle gerekli olduğundan, tıklanacak bir onay bannersı yoktur. Üçüncü taraf analizi yok, reklam yok, izleme yok ve web yazı tipleri kendi sunucumuzda barındırılmaktadır.",
-    "**Masaüstü telemetrisi anonimdir**: rastgele bir kurulum tanımlayıcısı, uygulama sürümü ve beyaz listeye alınmış olay adları. IP adresi saklanmaz, hiçbir şey hesabınızla ilişkilendirilmez, belge içeriği dahil edilmez ve ayarlardan kapatılabilir.",
-    "**Üç şey bulunduğunuz ülkenin dışına çıkar.** AI'ya gönderdiğiniz içerik, ABD'deki OpenRouter'a gider. Ödemeler Stripe'a gider. **Göndermeyi seçtiğiniz ürün geri bildirimleri, ana ithinde işlettiğimiz bir sunucuya gider** — 7. madde nedenini ve bunun ne anlama geldiğini açıklar.",
-    "**Hesabınızı kendiniz silebilirsiniz**, hesap sayfanızdan. Yasal olarak saklamamız gereken işlem kayıtları hariç, verilerinizi 30 gün içinde siler veya anonimleştiririz — 8. maddeye bakın.",
-    "**Haklarınız** — erişim, düzeltme, silme, taşınabilirlik, kısıtlama, itiraz, onayın geri çekilmesi — 10. maddede belirtilmiştir. Adresine yazın; bir ay içinde yanıt veriyoruz. Ayrıca yaşadığınız yerdeki veri koruma makamına şikayette bulunabilirsiniz.",
+    "**Masaüstü uygulaması verileri varsayılan olarak yerelde saklar.** Çevrimiçi özellikleri kullandığınızda, bunların gerektirdiği içerik ilgili sunucuya veya sağlayıcıya gönderilir; 6. maddeye bakın. İçeriğinizi model eğitmek için kullanmayız.",
+    "**Çerezler.** Site, çerezleri yalnızca oturumunuzu açık tutmak ve site ile dil tercihinizi hatırlamak için kullanır. Analiz veya reklam çerezi yoktur; 4. maddeye bakın.",
+    "**Masaüstü kullanım istatistikleri**: uluslararası site şu anda masaüstü uygulamasından kullanım istatistiği kabul etmemektedir. Gelecekteki bir sürüm önce size soracak ve yalnızca kabul ederseniz bunları gönderecektir.",
+    "**Verileriniz bulunduğunuz ülkenin dışında işlenebilir**; buna Singapur, Amerika Birleşik Devletleri ve Çin anakarası dahildir; 6. ve 7. maddelere bakın.",
+    "**Hesabınızı hesap sayfanızdan kendiniz silebilirsiniz.** Yasal olarak saklamak zorunda olduğumuz işlem kayıtları ve yedeklerdeki kopyalar dışında, verilerinizi 30 gün içinde siler veya anonimleştiririz; 8. maddeye bakın.",
+    "**Haklarınız** — erişim, düzeltme, silme, taşınabilirlik, kısıtlama, itiraz, rızanın geri çekilmesi — 10. maddede belirtilmiştir. {__T_E_contactEmail__} adresine yazın; bir ay içinde yanıt veririz. Ayrıca yaşadığınız yerdeki veri koruma makamına şikâyette bulunabilirsiniz.",
     "{__T_C_separateServices__}"
   ],
   "tocTitle": "İçindekiler",
@@ -77,7 +80,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "Gizlilik veya veri korumayla ilgili her konuda — haklarınızı kullanmak dahil — adresine yazın. Bu adres, şirketimizdeki veri korumadan sorumlu kişiye ulaşır."
+          "text": "Haklarınızı kullanmak dahil, gizlilik veya veri korumayla ilgili her konuda {__T_E_contactEmail__} adresine yazın. Bu adres, veri korumadan sorumlu kişiye ulaşır."
         },
         {
           "type": "p",
@@ -86,6 +89,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "callout",
           "text": "{__T_C_separateServices__}"
+        },
+        {
+          "type": "p",
+          "text": "Bu politikanın yürürlük tarihinden itibaren uluslararası sitenin veri sorumlusu biziz. Bu tarihten önce veri sorumlusu Beijing Gongfu idi. O tarihten önce toplanan hesap, işlem ve içerik verilerini bu politika uyarınca işlemeye devam ederiz. Haklarınız etkilenmez."
         },
         {
           "type": "p",
@@ -138,25 +145,31 @@ export const legalDoc: LegalDocument = hydrate({
               "Cüzdan ve işlemler",
               "Bakiye, defter kayıtları, satın alımlar, haklar (entitlements), üretici kazançları",
               "Muhasebe, hak kontrolleri, tahsilat/ödeme",
-              "Performance of a contract (Art. 6(1)(b))"
+              "Sözleşmenin ifası (Madde 6(1)(b))"
             ],
             [
               "Account keys",
               "SHA-256 hash and prefix only; no plaintext retained",
               "Authenticate the desktop application and Office add-ins",
-              "Performance of a contract (Art. 6(1)(b))"
+              "Sözleşmenin ifası (Madde 6(1)(b))"
             ],
             [
               "AI credit",
               "Runtime key issued by the upstream model provider (stored encrypted), quota limit and usage totals",
               "Provision and meter your AI credit",
-              "Performance of a contract (Art. 6(1)(b))"
+              "Sözleşmenin ifası (Madde 6(1)(b))"
             ],
             [
               "Plaza submissions",
               "The Skill or plugin you submit and your author identity",
               "Review, publication, distribution, settlement",
-              "Performance of a contract (Art. 6(1)(b))"
+              "Sözleşmenin ifası (Madde 6(1)(b))"
+            ],
+            [
+              "Yapay zekâ, yükleme, paylaşım veya yedekleme kullanımı",
+              "Gönderdiğiniz içerik ve özelliğin ihtiyaç duyduğu bağlam",
+              "Kullandığınız özelliği sunmak",
+              "Size ilişkin veriler için sözleşmenin ifası (md. 6(1)(b))"
             ],
             [
               "Product feedback",
@@ -165,42 +178,42 @@ export const legalDoc: LegalDocument = hydrate({
               "Your consent, given by choosing to send it (Art. 6(1)(a))"
             ],
             [
-              "Desktop telemetry",
-              "Random install identifier (UUID), app version, whitelisted event names, a session sequence key, a small set of non-sensitive attributes",
+              "Masaüstü kullanım istatistikleri",
+              "Rastgele kurulum tanımlayıcısı, tarih, uygulama sürümü ve platform; özelliğe ve yapay zekâ sağlayıcısına, modele, araca, Skill’e ve dava türüne göre kullanım sayıları; token kullanımı, maliyet ve etkin dakikalar. Ayrıntılı olaylar ayrıca açılmalıdır",
               "Measure activity and feature use, diagnose crashes",
-              "Your consent (Art. 6(1)(a)); can be switched off at any time"
+              "Rızanız (md. 6(1)(a)). Masaüstü uygulamasının yeni bir sürümü rızanızı isteyene kadar uluslararası site bunları kabul etmez; rıza verdikten sonra istediğiniz zaman kapatabilirsiniz"
             ],
             [
               "Server logs",
-              "Timestamp, request path, status code, IP address, user agent",
+              "IP adresi, erişim zamanı, istek URL’si (kullanıcı adı, cihaz tanımlayıcısı, görüşme tanımlayıcısı veya sipariş numarası içerebilir), durum kodu, yanıt boyutu, yönlendiren sayfa ve tarayıcı bilgileri",
               "Keep the service secure, mitigate attacks, diagnose faults",
               "Our legitimate interest in operating a secure service (Art. 6(1)(f))"
             ],
             [
-                "Ekip/büro bilgi kasası (Team Vault) eşitlemesi",
-                "Üyelerin ekip veya büro kasasına koyduğu Markdown notları, ekler ve dosya/klasör adları; her sürümün yazar hesap kimliği ve zamanı; klasör kilitleri",
-                "Kasayı ekip üyeleri arasında eşitlemek, sürüm geçmişini saklamak ve geri almaya izin vermek, klasör kilitlerini uygulamak",
-                "Sözleşmenin ifası (Madde 6(1)(b))",
+              "Ekip/büro bilgi kasası (Team Vault) eşitlemesi",
+              "Üyelerin ekip veya büro kasasına koyduğu Markdown notları, ekler ve dosya/klasör adları; her sürümün yazar hesap kimliği ve zamanı; klasör kilitleri",
+              "Kasayı ekip üyeleri arasında eşitlemek, sürüm geçmişini saklamak ve geri almaya izin vermek, klasör kilitlerini uygulamak",
+              "Sözleşmenin ifası (Madde 6(1)(b))"
             ],
             [
-                "Ekip iş yükü panosu (isteğe bağlı)",
-                "Üye ve gün başına: etkin dakika, uygulama açılışları, yapay zekâ turları, yapay zekâ araç çağrıları, yapay zekâ ve elle düzenleme sayıları, oluşturulan projeler, atanmamış görevler; proje başına: dakika, yapay zekâ turları ve düzenlemeler; proje adı yalnızca ekip proje adlarını paylaşıyorsa (aksi halde anonim kod)",
-                "Ekip ve büro yöneticilerine iş yükü panosu göstermek",
-                "Sözleşmenin ifası (Madde 6(1)(b))",
-            ],
+              "Ekip iş yükü panosu (isteğe bağlı)",
+              "Üye ve gün başına: etkin dakika, uygulama açılışları, yapay zekâ turları, yapay zekâ araç çağrıları, yapay zekâ ve elle düzenleme sayıları, oluşturulan projeler, atanmamış görevler; proje başına: dakika, yapay zekâ turları ve düzenlemeler; proje adı yalnızca ekip proje adlarını paylaşıyorsa (aksi halde anonim kod)",
+              "Ekip ve büro yöneticilerine iş yükü panosu göstermek",
+              "Sözleşmenin ifası (Madde 6(1)(b))"
+            ]
           ]
         },
         {
           "type": "callout",
-          "text": "**About telemetry:** the IP address of a telemetry request is used in memory for rate limiting only and is **never written to the database**. Nothing records a link between the random install identifier and your account, so we cannot trace telemetry back to a person. Turning telemetry off in settings stops it entirely; nothing else about the product changes."
+          "text": "**Kullanım istatistikleri hakkında:** bu politikanın yürürlük tarihinden itibaren uluslararası site masaüstü uygulamasından kullanım istatistiği kabul etmez ve aldıklarını atar; sunucu günlüklerinin neleri kaydettiği yukarıdaki tabloda belirtilmiştir. Masaüstü uygulamasının gelecekteki bir sürümü önce bu istatistikleri bizim aldığımızı ve nedenini açıklayacak, ardından bunları açmak isteyip istemediğinizi soracaktır. Açtıktan sonra istediğiniz zaman ayarlardan kapatabilirsiniz; üründe başka hiçbir şey değişmez. Siz bu seçimi yapmadan önce birikmiş istatistikleri kabul etmeyiz. İstatistikler rastgele bir kurulum tanımlayıcısı kullanır, hesabınızla ilişkilendirilmez ve belge içeriği barındırmaz."
         },
         {
           "type": "p",
-          "text": "Where we rely on legitimate interests, we have weighed that interest against your rights and concluded it does not override them; the processing is limited to security and fault diagnosis, and you may object at any time under clause 10."
+          "text": "Meşru menfaatlere dayandığımız durumlarda işleme, güvenlik ve arıza teşhisiyle sınırlıdır ve 10. madde uyarınca istediğiniz zaman itiraz edebilirsiniz."
         },
         {
           "type": "p",
-          "text": "Providing the data marked as necessary for the contract is a condition of having an account: without it we cannot create or run one. Everything based on consent is genuinely optional."
+          "text": "Hesap oluşturmak ve işletmek için gereken verileri sağlamanız zorunludur. Diğer özellikler için gereken veriler yalnızca onları kullandığınızda istenir. Rızaya dayanan her şey isteğe bağlıdır."
         }
       ]
     },
@@ -215,10 +228,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "ul",
           "items": [
-            "Your documents, case files or project files and their contents — the desktop application is local-first and these stay on your device;",
+            "Belgeleriniz, dava dosyalarınız veya proje dosyalarınız ve bunların içeriği — çevrimiçi özellikleri kullandığınızda gönderdikleriniz dışında, bunlar varsayılan olarak cihazınızda kalır;",
             "Your desktop AI conversations — the desktop application talks to the model provider directly; hosted processing and retention for the Office/WPS add-in are covered separately in clauses 6 and 8;",
             "Special category data under Art. 9 GDPR: we neither ask for nor want data revealing health, ethnicity, political opinions, religion, trade union membership, sex life or biometric identifiers;",
-            "Government identifiers, payment card numbers (Stripe handles those and we never see them), location, contacts, call logs, messages or photo libraries;",
+            "Resmî kimlik numaraları, ödeme kartı numaraları (bunlarla Stripe ilgilenir ve biz hiçbir zaman görmeyiz), konum, kişiler, arama kayıtları, mesajlar veya fotoğraf arşivleri (yüklemeyi seçtiğiniz dosyalar dışında);",
             "Your browsing outside this service — we run no third-party analytics or advertising SDK, and we do not buy data about you from anyone."
           ]
         },
@@ -234,13 +247,13 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "The site sets one cookie:"
+          "text": "Site şu çerezleri yerleştirir. Bunları tarayıcınızdan engelleyebilir veya silebilirsiniz:"
         },
         {
           "type": "table",
           "head": [
             "Name",
-            "Purpose",
+            "Amaç",
             "Attributes",
             "Lifetime"
           ],
@@ -250,16 +263,24 @@ export const legalDoc: LegalDocument = hydrate({
               "Keeps you signed in",
               "HttpOnly, SameSite=Lax, Secure",
               "30 days"
+            ],
+            [
+              "awd_site",
+              "Seçtiğiniz siteyi hatırlar",
+              "SameSite=Lax",
+              "1 yıl"
+            ],
+            [
+              "awd_lang",
+              "Seçtiğiniz dili hatırlar",
+              "SameSite=Lax",
+              "1 yıl"
             ]
           ]
         },
         {
-          "type": "callout",
-          "text": "**This is why there is no cookie banner.** Under the ePrivacy Directive, consent is required for cookies that are not strictly necessary. Ours is strictly necessary — it exists only to keep you signed in and cannot be switched off while you stay signed in. We use no analytics, advertising or cross-site tracking cookies, so there is nothing to ask you about."
-        },
-        {
           "type": "p",
-          "text": "Web fonts are bundled into the site at build time, so loading a page makes no request to any third-party host. You can delete the cookie in your browser; the effect is the same as signing out."
+          "text": "Site ayrıca tarayıcınızın yerel depolama alanında tamamlanmamış bir Skill taslağını ve masaüstü uygulamasını kurduğunuza dair bir işareti tutar. İnsan doğrulaması bulunan sayfalar, doğrulama ve Cloudflare’in bot tespitini geliştirmesi için IP adresinizi ve tarayıcı ile cihaz sinyallerini Cloudflare’e gönderir."
         }
       ]
     },
@@ -272,7 +293,7 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "Running the service: identifying accounts, checking entitlements, settling charges, delivering what you bought;",
             "Security: spotting anomalous sign-ins and abuse, rate limiting, mitigating attacks, diagnosing faults;",
-            "Improving the product: aggregate statistics from anonymous telemetry showing which features get used and where people drop off;",
+            "Ürünü geliştirmek: hangi özelliklerin kullanıldığını ve insanların nerede bıraktığını gösteren, kullanım istatistiklerinden elde edilen toplu veriler;",
             "Handling your feedback: reading what you send, reproducing the problem, fixing it and replying to you;",
             "Legal obligations: keeping the tax and accounting records the law requires;",
             "Communicating with you: service changes, security incidents, changes to the terms."
@@ -294,28 +315,40 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "We do not provide your personal data to third parties except as follows. Each of these acts as our processor or as an independent controller for its own purposes, under its own published terms."
+          "text": "Kişisel verilerinizi aşağıdaki haller dışında üçüncü taraflara vermeyiz."
         },
         {
           "type": "table",
           "head": [
             "Recipient",
-            "Data",
-            "Purpose",
+            "Veri",
+            "Amaç",
             "Location"
           ],
           "rows": [
             [
-              "Stripe, Inc. and Stripe Payments Europe, Ltd.",
+              "Stripe",
               "Order number, amount, currency, item description, your billing country and any tax registration number you enter; card details go to Stripe directly and never reach us",
               "Take payment, calculate and collect tax, handle refunds and chargebacks",
-              "Ireland and United States"
+              "Amerika Birleşik Devletleri ve Stripe’ın yayımladığı diğer konumlar"
             ],
             [
-              "OpenRouter, Inc.",
+              "{__T_G_nameEn__}",
+              "Uluslararası sitenin sunucularında ve yedeklerinde tutulan veriler",
+              "Sunucu ve yedek depolama hesaplarını elinde bulundurur",
+              "Çin anakarası; veriler Singapur’da saklanır"
+            ],
+            [
+              "Zhen Shan Mei Grace Legacy Limited (Hong Kong)",
+              "Telefondan yüklemeler yoluyla aktarılan dosyalar",
+              "Telefondan yükleme depolama hesabını elinde bulundurur",
+              "Hong Kong; dosyalar Singapur’da saklanır"
+            ],
+            [
+              "OpenRouter, Inc. ve seçtiğiniz modelin çıkarım sağlayıcısı",
               "Content you send to the AI; the quota key issued for you",
               "Route model calls, meter usage",
-              "United States"
+              "Amerika Birleşik Devletleri; çıkarım sağlayıcısı modele bağlıdır"
             ],
             [
               "GitHub, Inc.",
@@ -324,38 +357,74 @@ export const legalDoc: LegalDocument = hydrate({
               "United States"
             ],
             [
-              "Alibaba Cloud (Singapore) Private Limited",
-              "Server and network-level technical data for this site",
-              "Hosting and network for this site",
+              "Alibaba Cloud",
+              "Web sitesinde, veritabanlarında, yedeklerde ve yüklenen dosyalarda saklanan veriler",
+              "Barındırma ve depolama",
               "Singapore"
             ],
             [
-              "Our feedback inbox",
+              "Resend",
+              "E-posta adresi ve ileti",
+              "Kod ve bildirim göndermek",
+              "United States"
+            ],
+            [
+              "Alibaba Cloud Direct Mail",
+              "E-posta adresi ve kod",
+              "Çin anakarasındaki posta kutularına kod göndermek",
+              "Çin anakarası"
+            ],
+            [
+              "Cloudflare",
+              "IP adresi, tarayıcı ve cihaz sinyalleri",
+              "İnsan doğrulaması",
+              "Amerika Birleşik Devletleri ve küresel ağı"
+            ],
+            [
+              "Bocha, Qichacha, Tushare, PKULaw",
+              "Aramayı kullandığınızda arama terimleri",
+              "Web, şirket, menkul kıymet ve hukuk araması",
+              "Çin anakarası"
+            ],
+            [
+              "Alibaba Cloud OCR ve Tingwu",
+              "Gönderdiğiniz görüntüler veya ses kayıtları",
+              "Metin tanıma, yazıya döküm",
+              "Çin anakarası"
+            ],
+            [
+              "App Store ve mağazada kayıtlı satıcısı Beijing Jingwei Zi Yi Technology Co Ltd; Google Play ve mağazada kayıtlı geliştiricisi Zhen Shan Mei Grace Legacy Limited",
+              "Mağaza satın alımlarınızın kayıtları",
+              "Mağaza satın alımlarını yürütmek",
+              "Amerika Birleşik Devletleri, Çin anakarası, Hong Kong"
+            ],
+            [
+              "Geri bildirim kutusu",
               "Only the feedback you actively choose to send, with anything you attach to it",
               "Diagnose and fix the problem you reported",
-              "Mainland China — see clause 7"
+              "Singapur; 0.93.0 öncesi sürümler için Çin anakarası"
             ]
           ]
         },
         {
           "type": "callout",
-          "text": "**Where AI content actually goes deserves a note.** The direct desktop connection described below does not apply to the Office/WPS add-in, which uses the hosted route set out in this clause. When you use the platform AI channel in the desktop application, your content goes **directly** from your machine to OpenRouter and never passes through our servers — we only issue the quota key and cannot see your conversations. When you use the website's \"AI-assisted Skill drafting\", the brief you type is relayed to OpenRouter by our server. Either way, the content leaves the country you are in. When the international site issues your platform AI key and model list, it looks up your country or region from your IP address in a database kept on our own server, to decide which models are available in your region; the lookup is not sent to any third party, neither your IP address nor the result is stored, and the code is cached only on your device for up to 24 hours."
+          "text": "**Yapay zekâ içeriğinin gerçekte nereye gittiği ayrıca belirtilmeye değer.** Aşağıda anlatılan doğrudan masaüstü bağlantısı, bu maddede belirtilen barındırılan yolu kullanan Office/WPS eklentisi için geçerli değildir. Masaüstü uygulamasında platform yapay zekâ kanalını kullandığınızda içeriğiniz bilgisayarınızdan **doğrudan** OpenRouter’a gider ve sunucularımızdan hiçbir zaman geçmez; biz yalnızca kota anahtarını veririz ve görüşmelerinizi göremeyiz. Web sitesindeki “yapay zekâ destekli Skill taslağı” özelliğini kullandığınızda, yazdığınız kısa açıklama sunucumuz tarafından OpenRouter’a aktarılır. İçerik, bulunduğunuz ülkenin dışında işlenebilir. Uluslararası site platform yapay zekâ anahtarınızı ve model listenizi verirken, bölgenizde hangi modellerin kullanılabileceğine karar vermek için kendi sunucumuzda tutulan bir veritabanında IP adresinizden ülkenizi veya bölgenizi sorgular; bu sorgu hiçbir üçüncü tarafa gönderilmez, ne IP adresiniz ne de sonuç saklanır ve kod yalnızca cihazınızda en fazla 24 saat önbellekte tutulur."
         },
         {
           "type": "p",
-          "text": "**Uygulama güncelleme denetimleri.** Bir site seçildikten sonra masaüstü uygulaması düzenli aralıklarla imzalı bir güncelleme manifestosu indirir ve daha yeni bir sürüm varsa ilgili güncelleme paketini veya yükleyiciyi indirir. İndirilen her şey kullanılmadan önce uygulamaya yerleşik ortak anahtarla ve manifestodaki hash değerleriyle doğrulanır. Bu istekler yalnızca dosya alır; hiçbir belge, proje veya hesap verisi yüklenmez ve sunucu IP adresinizi ve istek zamanını görür. Kullanılan sunucular: güncelleme kaynağımız www.aiworkdeck.com (/update/desktop/ yolu) ve github.com üzerindeki GitHub Release indirmeleri (GitHub, dosyayı sunmak için kendi dosya depolama sunucusuna yönlendirir). Çin sitesi önce güncelleme kaynağımızı, ardından GitHub’ı dener; uluslararası site önce GitHub’ı dener ve **GitHub’a ulaşılamazsa (örneğin Çin anakarasındaki bir ağda) güncelleme kaynağımıza geri döner**; bu kaynak aynı imzalı dosyaları sunar. Temiz derlemeler (clean builds) yalnızca yükleyiciye işlenmiş güncelleme kaynağını kullanır; yalıtılmış örnekler (örneğin AWD_HOME ayarlıysa) güncelleme denetlemez."
+          "text": "**Uygulama güncelleme denetimleri.** Bir site seçildikten sonra masaüstü uygulaması belirli aralıklarla imzalı bir güncelleme bildirim dosyası (manifest) ve daha yeni bir sürüm varsa buna karşılık gelen güncelleme paketini veya yükleyiciyi indirir. İndirilen her şey kullanılmadan önce uygulamaya gömülü açık anahtar ve manifestteki özet (hash) değerleriyle doğrulanır. Bu istekler yalnızca dosya getirir; hiçbir belge, proje veya hesap verisi yüklenmez ve sunucu IP adresinizi, istek zamanını ve istek URL’sini alır. Kullanılan sunucular: güncelleme kaynağı www.aiworkdeck.com (Beijing Gongfu tarafından işletilir, /update/desktop/ yolu) ve github.com üzerindeki GitHub Release indirmeleri (GitHub dosyayı sunmak için kendi dosya depolama sunucusuna yönlendirir). Çin sitesi önce bu güncelleme kaynağını, sonra GitHub’ı dener; uluslararası site önce GitHub’ı dener ve **GitHub’a ulaşılamazsa (örneğin Çin anakarasındaki bir ağda) bu güncelleme kaynağına geçer**; bu kaynak aynı imzalı dosyaları sunar. Temiz derlemeler yalnızca yükleyiciye işlenmiş güncelleme kaynağını kullanır ve yalıtılmış örnekler (örneğin AWD_HOME ayarlanmış olanlar) güncelleme denetimi yapmaz."
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.relayInbox,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.relayInboxIntl
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.relayAssistants
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.assistantContext,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.assistantContext
         },
         {
           "type": "p",
@@ -372,56 +441,12 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "{__T_C_crossBorder__}"
         },
         {
-          "type": "table",
-          "head": [
-            "Transfer",
-            "Destination",
-            "Safeguard we rely on"
-          ],
-          "rows": [
-            [
-              "Running your account, wallet and the website itself",
-              "{__T_C_controllerHosting__}",
-              "Necessary for performance of your contract with us (Art. 49(1)(b) GDPR); contractual commitments with the hosting provider"
-            ],
-            [
-              "Content you send through the platform AI channel, the Office/WPS add-in or AI-assisted Skill drafting",
-              "United States (OpenRouter, Inc.)",
-              "Standard Contractual Clauses in the provider's terms, and necessity for performance of the feature you asked for"
-            ],
-            [
-              "Payments",
-              "Ireland and United States (Stripe)",
-              "Standard Contractual Clauses in Stripe's data processing agreement; EU-US Data Privacy Framework where applicable"
-            ],
-            [
-              "Installer downloads",
-              "United States (GitHub, Inc.)",
-              "Necessary for performance; Standard Contractual Clauses in the provider's terms"
-            ],
-            [
-              "GitHub’a ulaşılamadığında uygulama güncelleme dosyaları",
-              "Çin anakarası (Pekin’deki sunucumuz, www.aiworkdeck.com)",
-              "Kullandığınız güncelleme işlevi için gerekli; sunucu yalnızca IP adresinizi ve istek zamanını görür"
-            ],
-            [
-              "Product feedback you choose to send",
-              "Mainland China (our own server)",
-              "Your explicit consent, given by sending the feedback (Art. 49(1)(a) GDPR)"
-            ]
-          ]
-        },
-        {
-          "type": "callout",
-          "text": "**Feedback you send reaches a server in mainland China. We want you to know that before you press send.** The feedback inbox is a machine we operate in Beijing, shared with our China service. Chinese law gives state authorities powers to compel access to data held there that are broader than those in the EEA, the UK or Hong Kong, and no contractual safeguard we could offer would change that. We therefore treat feedback as consent-based and entirely optional: the product works exactly the same if you never send any. **Do not paste client material, case details or anything confidential into a feedback message.** If you want to report a problem without that transfer, email us instead and say so."
-        },
-        {
-          "type": "callout",
-          "text": "**AI content can stay in your own region — or on your own machine.** The desktop application lets you configure your own model provider instead of the platform channel, including providers in your own country and models running fully locally. Once you do, AI content no longer passes through OpenRouter. Installer downloads from this site are currently served only by GitHub, which cannot be avoided. When GitHub cannot be reached, the desktop app's update files come from our Beijing server www.aiworkdeck.com, which sees only your IP address and the time of the request."
+          "type": "p",
+          "text": "Ürün geri bildirimi tamamen isteğe bağlıdır. Geri bildirime müvekkil veya müşteri materyali, dava ayrıntıları ya da gizli bilgi eklemeyin."
         },
         {
           "type": "p",
-          "text": "Where a transfer rests on your consent, you can withdraw it at any time — stop sending feedback, or switch the AI channel — and we stop the corresponding transfer. Withdrawal does not affect the lawfulness of what happened before it. You can ask us for a copy of the relevant transfer safeguards by email."
+          "text": "Masaüstü uygulaması bunun yerine kendi model sağlayıcınızı veya yerel bir modeli kullanabilir; bu durumda yapay zekâ içeriği OpenRouter’dan geçmez."
         }
       ]
     },
@@ -431,7 +456,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "callout",
-          "text": "**Add-in document and conversation retention.** Inline document bodies and raw tool arguments/results are used for the current turn and transient memory caches, not stored in the request queue or conversation history. The add-in does not automatically create durable conversation summaries. Queued input bodies expire after at most 30 minutes and may be evicted earlier or lost on restart; a new upload is then required. User messages, AI replies and reasoning remain as conversation history **until the user deletes the conversation, with no separate automatic expiry**. This includes document text pasted by the user or quoted by the AI. Conversation deletion also removes queue requests and derived summaries and clears document caches; billing usage records remain. Copies already mirrored to a desktop project follow that project's rules and are not remotely erased by deleting the cloud conversation. Earlier versions stored inline bodies in the queue and tool excerpts and summaries in conversation storage. This update removes historical inline bodies from the live request queue. It also removes raw tool excerpts and derived summaries from conversations still identifiable as Office/WPS add-in conversations through their request-source records. Historical conversations without those source records cannot be reliably classified and are not covered by this Office-specific cleanup. Operational backups and material already sent to third parties are separate; this is not a promise of retrospective erasure of every copy."
+          "text": "**Eklentide belge ve görüşmelerin saklanması.** Satır içi belge gövdeleri ve ham araç argümanları/sonuçları geçerli tur ve geçici bellek önbellekleri için kullanılır; istek kuyruğunda veya görüşme geçmişinde saklanmaz. Eklenti, kalıcı görüşme özetlerini otomatik olarak oluşturmaz. Kuyruktaki girdi gövdelerinin süresi en geç 30 dakika sonra dolar; daha erken çıkarılabilir veya yeniden başlatmada kaybolabilir; bu durumda yeni bir yükleme gerekir. Kullanıcı mesajları, yapay zekâ yanıtları ve akıl yürütme, **kullanıcı görüşmeyi silene kadar, ayrı bir otomatik süre sonu olmaksızın** görüşme geçmişi olarak kalır. Buna kullanıcının yapıştırdığı veya yapay zekânın alıntıladığı belge metni de dahildir. Görüşmenin silinmesi ayrıca kuyruktaki istekleri ve türetilmiş özetleri kaldırır ve belge önbelleklerini temizler; faturalandırma kullanım kayıtları kalır. Bir masaüstü projesine hâlihazırda yansıtılmış kopyalar o projenin kurallarına tabidir ve bulut görüşmesinin silinmesiyle uzaktan silinmez. Önceki sürümler satır içi gövdeleri kuyrukta, araç alıntılarını ve özetleri ise görüşme deposunda saklıyordu. Operasyonel yedekler ve üçüncü taraflara hâlihazırda gönderilmiş materyal ayrıdır; bu, her kopyanın geriye dönük olarak silineceğine dair bir taahhüt değildir."
         },
         {
           "type": "table",
@@ -465,30 +490,34 @@ export const legalDoc: LegalDocument = hydrate({
               "24 months, or until the reported issue is closed and any reply to you is sent, whichever is later; deleted on request at any time"
             ],
             [
-              "Anonymous telemetry",
+              "Kullanım istatistikleri",
               "24 months, then deleted on a rolling basis"
             ],
             [
               "Server logs",
-              "90 days"
+              "Altı takvim ayı"
             ],
             [
-                "Ekip/büro bilgi kasası (Team Vault) eşitlemesi",
-                "Ekip veya büro var olduğu sürece saklanır; silinen dosyalar ve önceki sürümler geri yüklenebilmeleri için geçmiş olarak tutulur; bir üyenin yazdığı içerik, üye ayrıldıktan sonra da ekip kasasında kalır. Bir ekibin veya büronun kasasının tamamını silmek için bizimle iletişime geçin. Kasa içeriği yapay zekâ modellerine yalnızca bir üye onu okuyan bir yapay zekâ özelliğini kullandığında (örneğin yapay zekâ sohbetinde ekip belleği) gönderilir; onu model eğitmek için kullanmayız",
+              "Ekip/büro bilgi kasası (Team Vault) eşitlemesi",
+              "Ekip veya büro var olduğu sürece saklanır; silinen dosyalar ve önceki sürümler geri yüklenebilmeleri için geçmiş olarak tutulur; bir üyenin yazdığı içerik, üye ayrıldıktan sonra da ekip kasasında kalır. Bir ekibin veya büronun kasasının tamamını silmek için bizimle iletişime geçin. Kasa içeriği yapay zekâ modellerine yalnızca bir üye onu okuyan bir yapay zekâ özelliğini kullandığında (örneğin yapay zekâ sohbetinde ekip belleği) gönderilir; onu model eğitmek için kullanmayız"
             ],
             [
-                "Ekip iş yükü panosu (isteğe bağlı)",
-                "Bir büro yöneticisi (büroya bağlı olmayan ekipte: ekip yöneticisi) panoyu açana kadar hiçbir şey kabul edilmez; açıldığında masaüstleri son 30 güne kadar gönderebilir. Kapatmak verileri gizler ama saklar. Ekip var olduğu sürece saklanır; başka bir büroya geçen ekip geçmişini de götürür ve o büronun merkez ekip yöneticileri bunu görebilir. Bir üye hesabını sildiğinde verileri hemen anonimleştirilir ve ekipte yalnızca anonim toplamlar kalır; silinmeleri için bizimle de iletişime geçebilirsiniz",
-            ],
+              "Ekip iş yükü panosu (isteğe bağlı)",
+              "Bir büro yöneticisi (büroya bağlı olmayan ekipte: ekip yöneticisi) panoyu açana kadar hiçbir şey kabul edilmez; açıldığında masaüstleri son 30 güne kadar gönderebilir. Kapatmak verileri gizler ama saklar. Ekip var olduğu sürece saklanır; başka bir büroya geçen ekip geçmişini de götürür ve o büronun merkez ekip yöneticileri bunu görebilir. Bir üye hesabını sildiğinde verileri hemen anonimleştirilir ve ekipte yalnızca anonim toplamlar kalır; silinmeleri için bizimle de iletişime geçebilirsiniz"
+            ]
           ]
         },
         {
           "type": "callout",
-          "text": "**On deletion.** You can close your account yourself from your account page. Within 30 days we delete your profile, credentials, account key hashes and session data, and we anonymise everything else that is not covered by the retention rule above. What survives is the financial record: order and ledger rows, stripped down to the transaction identifier, amount, tax data and dates needed to satisfy tax and company law. That subset is not something we are allowed to delete on request, and no provider in this position can honestly promise otherwise."
+          "text": "**Silme hakkında.** Hesabınızı hesap sayfanızdan kendiniz kapatabilirsiniz. 30 gün içinde profilinizi, kimlik bilgilerinizi, hesap anahtarı özetlerinizi (hash) ve oturum verilerinizi sileriz ve yukarıdaki saklama kuralının kapsamadığı diğer her şeyi anonimleştiririz. Yukarıdaki tabloya ve bir sonraki paragrafa tabi olan sunucu günlükleri ve yedek kopyalar dışında geriye kalan, mali kayıttır: vergi ve şirketler hukukuna uymak için gereken işlem tanımlayıcısı, tutar, vergi verileri ve tarihlere indirgenmiş sipariş ve defter satırları. Bu alt kümeyi talep üzerine silmemize izin verilmez ve bu konumdaki hiçbir sağlayıcı dürüstçe aksini vaat edemez."
         },
         {
           "type": "p",
-          "text": "**Bulut yedeğindeki proje geçmişi.** Bir projenin sürüm geçmişini kapatmak (geçmişini silmek) veya projeyi silmek, o projenin geçmiş kopyalarını da bulut yedeğinden siler (çevrimdışıyken bir sonraki bağlantıda); şifreli sunucu yedeklerimizdeki kopyaların süresi 28 gün içinde dolar."
+          "text": "**Bulut yedeklemede proje geçmişi.** Bir projenin sürüm geçmişini kapatmak (geçmişini silmek) veya projeyi silmek, o projenin geçmiş kopyalarını bulut yedeklemeden de siler (çevrimdışıyken, bir sonraki bağlantıda); sunucu yedeklerindeki kopyalar bir sonraki paragrafın kapsamındadır."
+        },
+        {
+          "type": "p",
+          "text": "**Yedeklerdeki kopyalar.** İçerik sildiğinizde veya hesabınızı kapattığınızda yedeklerdeki kopyalar hemen ortadan kalkmaz. Yedek depolamadaki rutin yedekler 21 günlük süre sonu kuralıyla silinir, eski sürümler 7 gün daha tutulur ve sunucudaki rutin yedeklerin yerini sırayla yenileri alır."
         },
         {
           "type": "p",
@@ -542,7 +571,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "How to exercise them: edit your details, revoke account keys, switch telemetry off, and close your account yourself from your account page. For anything else, write to  saying which account you mean and what you want. We may ask you to verify your identity, and we will not ask for more identifying data than necessary to do so."
+          "text": "Haklarınızı nasıl kullanırsınız: Bilgilerinizi düzenlemek, hesap anahtarlarını iptal etmek ve hesabınızı kapatmak için hesap sayfanızı kullanın; kullanım istatistiklerini masaüstü ayarlarından kapatın. Diğer her konu için, hangi hesabı kastettiğinizi ve ne istediğinizi belirterek {__T_E_contactEmail__} adresine yazın. Kimliğinizi doğrulamanızı isteyebiliriz ve bunun için gerekenden daha fazla tanımlayıcı veri istemeyiz."
         },
         {
           "type": "callout",
@@ -560,7 +589,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "A parent or guardian who becomes aware of such a case can reach us at  and we will act on it without delay."
+          "text": "Böyle bir durumdan haberdar olan ebeveyn veya vasi bize {__T_E_contactEmail__} adresinden ulaşabilir; gecikmeksizin gereğini yaparız."
         }
       ]
     },
@@ -584,7 +613,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "For any question, request or complaint about this policy or our handling of your personal data, write to . We reply within one month."
+          "text": "Bu politika veya kişisel verilerinizi işleyişimiz hakkındaki her türlü soru, talep veya şikâyet için {__T_E_contactEmail__} adresine yazın. Bir ay içinde yanıt veririz."
         },
         {
           "type": "p",

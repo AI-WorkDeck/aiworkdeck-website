@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, siteConfigOf, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/ms.json';
@@ -10,6 +10,8 @@ const C = companyLegalContent(dictionary.companyEntity, 'ms');
 
 const E = siteConfig.legalEntity;
 const TOKENS: Record<string, string> = {
+  G_nameEn: siteConfigOf('cn').legalEntity.nameEn,
+  G_nameZh: siteConfigOf('cn').legalEntity.nameZh,
   C_operator: C.operator,
   C_controller: C.controller,
   C_separateServices: C.separateServices,
@@ -52,17 +54,16 @@ export const legalDoc: LegalDocument = hydrate({
   "eyebrow": "Legal",
   "title": "Terma Perkhidmatan",
   "effectiveLabel": "Effective {__T_SITE_LEGAL_EFFECTIVE_DATE__} · {__T_C_revision__}",
-  "intro": "These Terms form an agreement between you and {__T_E_nameEn__} (\"we\", \"us\") covering {__T_siteConfig_host__}, the AI WorkDeck desktop application, the Office add-ins, the Skill and plugin plazas and related services (together, the \"Service\"). By registering an account, generating an account key or otherwise using the Service, you confirm that you have read, understood and accepted these Terms.",
+  "intro": "Terma ini membentuk suatu perjanjian antara anda dengan {__T_E_nameEn__} (“kami”) yang meliputi www.workdeck.ai, aplikasi desktop AI WorkDeck, alat tambah Office, plaza Skill dan pemalam serta perkhidmatan berkaitan (secara bersama, “Perkhidmatan”). Dengan mendaftar akaun, menjana kunci akaun atau menggunakan Perkhidmatan dengan cara lain, anda mengesahkan bahawa anda telah membaca, memahami dan menerima Terma ini. Bagi akaun yang didaftarkan sebelum Terma ini berkuat kuasa, lihat klausa 1.",
   "highlightsTitle": "The short version",
   "highlights": [
     "**AI output is not legal advice.** We do not provide legal services and no lawyer-client or agency relationship arises from your use of the Service. AI output may contain incorrect facts, repealed provisions and cases that do not exist. You must verify it independently before relying on it.",
-    "**The desktop application's interface is currently available in Chinese only.** The website is bilingual, but the software you download is not. Please confirm this works for you before you buy anything — see clause 2.",
     "**You are responsible for what you send to the AI.** Content you send through the platform AI channel is transmitted to a model provider in the United States. Do not submit material you are not permitted to disclose.",
     "**An account key is equivalent to your credentials.** It is shown in full only once; the consequences of disclosure are yours. Revoke it in your account immediately if it leaks.",
     "**Credits granted by us (creator earnings, gifts, redemption codes) expire 24 months after they are credited and cannot be withdrawn.** Credits you top up yourself never expire and can be refunded when you close your account. Spending draws on the expiring balance first.",
     "**If you are a consumer in the EU, EEA or UK, buying Credits starts immediate performance and ends your 14-day right of withdrawal for that purchase.** You are asked to confirm this at checkout. We still refund a purchase whose Credits you have not spent — see clause 7.",
     "**Our liability is capped** — see clause 12. The cap does not exclude liability for our wilful misconduct or gross negligence, for death or personal injury, or for anything the law does not allow us to exclude.",
-    "**Disputes go to arbitration before  under ** — see clause 16. If you are a consumer, that clause does not take away the protections of the mandatory law where you live.",
+    "**Pertikaian dibawa ke timbang tara di Hong Kong International Arbitration Centre (HKIAC) di bawah undang-undang Wilayah Pentadbiran Khas Hong Kong** — lihat klausa 16. Jika anda seorang pengguna, klausa tersebut tidak menghapuskan perlindungan undang-undang mandatori di tempat anda tinggal.",
     "{__T_C_separateServices__}"
   ],
   "tocTitle": "Contents",
@@ -84,8 +85,12 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "{__T_C_separateServices__}"
         },
         {
-          "type": "callout",
-          "text": "**The desktop application ships with a Chinese-language interface.** This website is available in English and Chinese, but the software itself — menus, dialogs, settings, error messages — is currently Chinese only, and so is most of the in-app help. The AI features respond in the language you write in, and documents you edit are unaffected. We say this plainly here because it is the single thing most likely to disappoint someone who buys on the strength of an English website. If it is a problem for you, do not buy."
+          "type": "p",
+          "text": "Mulai tarikh kuat kuasa Terma ini, kami mengendalikan laman antarabangsa. Sebelum tarikh itu, laman tersebut dikendalikan oleh Beijing Gongfu. Beijing Gongfu memegang akaun pelayan dan akaun storan sandaran laman antarabangsa; lihat klausa 6 Dasar Privasi. Beijing Gongfu bukan pihak kepada Terma ini."
+        },
+        {
+          "type": "p",
+          "text": "**Akaun yang didaftarkan lebih awal.** Jika anda mendaftar sebelum Terma ini berkuat kuasa, Terma ini terpakai kepada anda mulai saat anda bersetuju dengannya secara nyata. Terus menggunakan Perkhidmatan tidak dikira sebagai persetujuan terhadapnya, dan sehingga anda bersetuju, kontrak anda yang terdahulu kekal berkuat kuasa. Sama ada anda bersetuju atau tidak, akaun anda, baki Credits, hak yang dibeli dan kunci akaun kekal sah, dan bayaran balik dikembalikan kepada kaedah pembayaran asal. Jumlah yang anda bayar untuk laman antarabangsa sebelum ini diambil kira dalam had liabiliti dalam klausa 12."
         },
         {
           "type": "p",
@@ -169,7 +174,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "The exceptions are features you trigger yourself. When you use the platform AI channel, the content you choose to send is processed by a model provider. When you use plugins that require network access (speech synthesis, document parsing), the relevant content goes to that provider. When you send us product feedback, the text and any attachment you include are uploaded to our feedback inbox. The Privacy Policy sets out each of these flows and where the servers are."
+          "text": "Pengecualiannya ialah ciri yang anda cetuskan sendiri. Apabila anda menggunakan saluran AI platform, kandungan yang anda pilih untuk dihantar diproses oleh penyedia model. Apabila anda menggunakan pemalam yang memerlukan akses rangkaian (sintesis pertuturan, penghuraian dokumen), kandungan berkaitan dihantar kepada penyedia tersebut. Apabila anda menggunakan peti simpanan pasukan, muat naik mudah alih atau sandaran awan, kandungan berkaitan disimpan pada pelayan. Apabila anda menghantar maklum balas produk kepada kami, teks dan sebarang lampiran yang anda sertakan dimuat naik ke peti masuk maklum balas kami. Dasar Privasi menerangkan setiap aliran ini dan lokasi pelayannya."
         },
         {
           "type": "p",
@@ -225,7 +230,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "Credits are the single unit of account across the Service. Topping up gives you Credits, which are used directly for platform AI, Skill and plugin purchases and feature unlocks — there is no separate \"allocation\" step. Payment is processed by Stripe; the amount and description shown at checkout govern."
+          "text": "Credits ialah satu-satunya unit akaun di seluruh Perkhidmatan. Tambah nilai memberi anda Credits, yang digunakan secara langsung untuk AI platform, pembelian Skill dan pemalam serta pembukaan ciri — tiada langkah “peruntukan” yang berasingan. Kami menerima pembayaran di laman web antarabangsa melalui Stripe; amaun dan huraian yang dipaparkan semasa pembayaran menjadi pegangan. Pembelian dalam aplikasi mudah alih dikendalikan oleh gedung aplikasi serta pembangun atau penjual berdaftarnya: Beijing Jingwei Zi Yi Technology Co Ltd di App Store dan Zhen Shan Mei Grace Legacy Limited (sebuah syarikat Hong Kong) di Google Play. Anda boleh meminta bayaran balik bagi pembelian tersebut melalui proses gedung aplikasi, tanpa menjejaskan hak anda di bawah Terma ini atau undang-undang."
         },
         {
           "type": "p",
@@ -298,7 +303,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "Except as an open-source license provides otherwise, intellectual property in the Service and its software, interfaces, documentation, trade marks and logos belongs to us or the respective right holders. \"AI WorkDeck\" and its logo are our marks and may not be used in ways likely to cause confusion without our written permission."
+          "text": "Kecuali sebagaimana diperuntukkan sebaliknya oleh lesen sumber terbuka, harta intelek dalam Perkhidmatan serta perisian, antara muka, dokumentasi, cap dagangan dan logonya dipegang oleh Beijing Gongfu atau pemegang hak lain dan digunakan oleh kami dengan kebenaran. Domain workdeck.ai didaftarkan atas nama Beijing Gongfu. “AI WorkDeck” dan logonya tidak boleh digunakan dengan cara yang berkemungkinan menimbulkan kekeliruan tanpa kebenaran bertulis daripada pemegang hak."
         },
         {
           "type": "p",
@@ -338,7 +343,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "The desktop application runs on your own machine and depends on it. We do not back up your local documents or work history — that is yours to arrange."
+          "text": "Aplikasi desktop berjalan pada mesin anda sendiri dan bergantung padanya. Kecuali apabila anda memilih untuk menggunakan ciri sandaran awan, kami tidak membuat sandaran dokumen setempat atau sejarah kerja anda — itu tanggungjawab anda untuk menguruskannya."
         }
       ]
     },
@@ -430,15 +435,15 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "These Terms — their formation, validity, interpretation, performance and any dispute about them — are governed by ."
+          "text": "Terma ini — pembentukan, kesahan, tafsiran, pelaksanaannya dan sebarang pertikaian mengenainya — ditadbir oleh undang-undang Wilayah Pentadbiran Khas Hong Kong."
         },
         {
           "type": "p",
-          "text": "Before starting formal proceedings, please write to  setting out the problem. Most things are resolved this way, and we undertake to reply substantively within 30 days."
+          "text": "Sebelum memulakan prosiding rasmi, sila tulis kepada {__T_E_contactEmail__} dengan menyatakan masalahnya. Kebanyakan perkara diselesaikan dengan cara ini, dan kami berjanji akan memberikan jawapan yang substantif dalam tempoh 30 hari."
         },
         {
           "type": "callout",
-          "text": "**Any dispute arising out of or in connection with these Terms shall be referred to and finally resolved by arbitration administered by  under its rules in force when the notice of arbitration is submitted. The seat of arbitration is Hong Kong, the tribunal consists of one arbitrator, and the language is English. The award is final and binding on both parties.**"
+          "text": "**Sebarang pertikaian yang timbul daripada atau berkaitan dengan Terma ini hendaklah dirujuk kepada dan diselesaikan secara muktamad melalui timbang tara yang ditadbir oleh Hong Kong International Arbitration Centre (HKIAC) di bawah kaedah-kaedahnya yang berkuat kuasa pada masa notis timbang tara dikemukakan. Tempat kedudukan timbang tara ialah Hong Kong, tribunal terdiri daripada seorang penimbang tara, dan bahasa yang digunakan ialah bahasa Inggeris. Award tersebut adalah muktamad dan mengikat kedua-dua pihak.**"
         },
         {
           "type": "p",
@@ -480,7 +485,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "For any question about these Terms, write to ."
+          "text": "Untuk sebarang pertanyaan mengenai Terma ini, tulis kepada {__T_E_contactEmail__}."
         }
       ]
     }
