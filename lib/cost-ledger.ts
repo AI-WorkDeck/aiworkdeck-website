@@ -777,9 +777,9 @@ const ALERT_THROTTLE_MS = 72 * 3_600_000;
 const yuan = (minor: number | null | undefined) => (minor == null ? '未知' : `¥${(minor / 100).toFixed(2)}`);
 
 /**
- * 有账户跌破阈值时给维护者发一封提醒（Resend，与邮箱验证码同通道）。
+ * 有账户跌破阈值时给维护者发一封提醒（与邮箱验证码同通道，见 lib/mail-transport.ts）。
  *
- * 未配 AWD_COST_ALERT_EMAIL 或本站没有 Resend 密钥就静默跳过——预警的主战场是
+ * 未配 AWD_COST_ALERT_EMAIL 或本站没配好发信就静默跳过——预警的主战场是
  * cron + 邮件，但后台页上的红色行不依赖这里，邮件只是「没人开后台也能知道」的兜底。
  * 同一项 72 小时内不重发：余额见底后每天一封只会被当垃圾邮件屏蔽，反而错过真正的变化。
  * 但新冒出来的一项不受别家刚发过的那封压制，立刻发。

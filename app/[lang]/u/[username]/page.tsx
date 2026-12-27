@@ -6,6 +6,7 @@ import path from 'path';
 import { ArrowUpRight, CalendarDays, Crown, Feather, History, Medal, MessageSquare, Package, Plus, Puzzle, ScrollText, Stamp, Star, Trophy, Users } from 'lucide-react';
 import { getDictionary } from '@/get-dictionary';
 import { Locale, LOCALE_META, toBaseLocale } from '@/i18n-config';
+import { withTransaction } from '@/lib/db';
 import { findUserByUsername, toPublicUser } from '@/lib/users';
 import { listSkills } from '@/lib/skills-store';
 import { listPlugins } from '@/lib/plugins-store';
@@ -48,10 +49,10 @@ const BADGE_ICONS: Record<BadgeId, typeof Medal> = {
  */
 function logCertScan(username: string) {
     try {
-        fs.appendFileSync(
+        withTransaction(() => fs.appendFileSync(
             path.join(process.cwd(), 'data', 'cert-scans.jsonl'),
             JSON.stringify({ at: new Date().toISOString(), username }) + '\n'
-        );
+        ));
     } catch { /* 见上 */ }
 }
 

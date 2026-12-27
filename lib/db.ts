@@ -2048,12 +2048,124 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
     },
   },
   {
+    // 国际站同意卡片的「以后再说」：只在本次登录内收起（lib/terms-consent.ts）。存会话令牌的哈希，不是同意记录；
+    // 单独成表，免得为收起一张卡片去整份重写登录会话。旧代码不读这张表。
+    // 65–69 留给同时在审的其他 PR：编号相同的话，后上线的那一条会被跳过。
+    version: 70,
+    up(d) {
+      d.exec(`CREATE TABLE IF NOT EXISTS terms_card_hidden (
+        sessionHash TEXT PRIMARY KEY,
+        expiresAt   TEXT NOT NULL
+      );
+      -- 同意国际站条款的记录：每次同意一行，只加不改，注销后仍保留（lib/terms-consent.ts）。
+      CREATE TABLE IF NOT EXISTS terms_agreement (
+        id           INTEGER PRIMARY KEY AUTOINCREMENT,
+        userId       TEXT NOT NULL,
+        termsVersion TEXT NOT NULL,
+        textLang     TEXT,
+        agreedAt     TEXT NOT NULL,
+        company      TEXT NOT NULL,
+        source       TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_terms_agreement_user ON terms_agreement(userId);
+      CREATE TRIGGER IF NOT EXISTS terms_agreement_no_update BEFORE UPDATE ON terms_agreement
+        BEGIN SELECT RAISE(ABORT, 'terms_agreement rows are never changed'); END;
+      -- 北京公富的老账户换约时对个人信息出境的单独同意和撤回：每次一行，与换约记录分开，只加不改，注销后仍保留。
+      CREATE TABLE IF NOT EXISTS cross_border_consent (
+        id            INTEGER PRIMARY KEY AUTOINCREMENT,
+        userId        TEXT NOT NULL,
+        action        TEXT NOT NULL CHECK (action IN ('given', 'withdrawn')),
+        noticeVersion TEXT NOT NULL,
+        textLang      TEXT,
+        at            TEXT NOT NULL,
+        recipient     TEXT NOT NULL,
+        source        TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_cross_border_consent_user ON cross_border_consent(userId);
+      CREATE TRIGGER IF NOT EXISTS cross_border_consent_no_update BEFORE UPDATE ON cross_border_consent
+        BEGIN SELECT RAISE(ABORT, 'cross_border_consent rows are never changed'); END;`);
+    },
+  },
+  {
     // Web client: separate consent to possible processing outside mainland China (dev-board#2650), one row per account.
     // 65, 68 and 70 are taken by other open changes; the runner applies any missing number, so a gap is harmless.
     version: 71,
     up: d => d.exec(`
       CREATE TABLE IF NOT EXISTS web_ai_consent (
         userId TEXT PRIMARY KEY, noticeVersion TEXT NOT NULL, consentAt TEXT NOT NULL, withdrawnAt TEXT
+      );
+    `),
+  },
+  {
+    // Closing an account. 65-71 and 73 are used by other changes.
+    version: 72,
+    up: d => d.exec(`
+      -- Usernames of closed accounts, as keyed fingerprints only (lib/retired-usernames.ts). No account id, no time;
+      -- WITHOUT ROWID so that even the order of insertion is not kept.
+      CREATE TABLE IF NOT EXISTS retired_username (fingerprint TEXT PRIMARY KEY) WITHOUT ROWID;
+      -- One row while a closed account is still being cleaned up (lib/account-closing.ts); deleted when done.
+      CREATE TABLE IF NOT EXISTS account_closing (
+        userId TEXT PRIMARY KEY, startedAt TEXT NOT NULL, username TEXT NOT NULL, displayName TEXT NOT NULL,
+        material TEXT, attempts INTEGER NOT NULL DEFAULT 0, lastError TEXT, alertedAt TEXT
+      );
+      -- What happened to a closed account afterwards and needs a person (lib/closed-account-review.ts).
+      CREATE TABLE IF NOT EXISTS closed_account_review (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, ref TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, detail TEXT NOT NULL,
+        createdAt TEXT NOT NULL, mailedAt TEXT, handledAt TEXT, note TEXT
+      );
+    `),
+  },
+  {
+    // When the returned content of a gateway call is cleared (lib/gateway/idempotency.ts). NULL = nothing to clear, or a
+    // row from before this column: those are only cleared by hand. 65-72 are used by other open changes.
+    version: 73,
+    up(d) {
+      const cols = (d.prepare('PRAGMA table_info(gateway_request)').all() as { name: string }[]).map(c => c.name);
+      if (!cols.includes('keepUntil')) d.exec('ALTER TABLE gateway_request ADD COLUMN keepUntil TEXT');
+      d.exec('CREATE INDEX IF NOT EXISTS idx_gr_keep ON gateway_request (keepUntil) WHERE keepUntil IS NOT NULL');
+    },
+  },
+  {
+    // Consent to possible AI processing outside mainland China: one row per answer instead of one per account, because
+    // the history is the proof (dev-board#2650). Rows are added and, three years after closing, deleted; never changed.
+    version: 74,
+    up: d => d.exec(`
+      CREATE TABLE web_ai_consent_history (
+        id            TEXT PRIMARY KEY,                                     -- random per record, only to recognise a repeated send; never referred to elsewhere
+        userId        TEXT NOT NULL,
+        answer        TEXT NOT NULL CHECK (answer IN ('yes', 'no')),        -- no: withdrawn
+        answeredAt    TEXT NOT NULL,
+        receivedAt    TEXT NOT NULL,
+        noticeVersion TEXT NOT NULL,
+        source        TEXT NOT NULL CHECK (source IN ('web', 'desktop')),
+        kind          TEXT NOT NULL CHECK (kind IN ('live', 'retry', 'backfill'))
+      );
+      INSERT INTO web_ai_consent_history SELECT lower(hex(randomblob(16))), userId, 'yes', consentAt, consentAt, noticeVersion, 'web', 'live' FROM web_ai_consent;
+      INSERT INTO web_ai_consent_history SELECT lower(hex(randomblob(16))), userId, 'no', withdrawnAt, withdrawnAt, noticeVersion, 'web', 'live' FROM web_ai_consent WHERE withdrawnAt IS NOT NULL;
+      DROP TABLE web_ai_consent;
+      ALTER TABLE web_ai_consent_history RENAME TO web_ai_consent;
+      CREATE INDEX idx_web_ai_consent_user ON web_ai_consent(userId, source);
+      CREATE TRIGGER web_ai_consent_fixed BEFORE UPDATE ON web_ai_consent BEGIN SELECT RAISE(ABORT, 'consent records are never changed'); END;
+    `),
+  },
+  {
+    // Refund, data export and other personal-data requests (lib/account-requests.ts). The sender is either an account
+    // id or, for someone who could not sign in, an email address proven by a code. The visitor's address is not stored.
+    // 73 is taken by another open change.
+    version: 75,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS account_request (
+        id        TEXT PRIMARY KEY,
+        userId    TEXT,
+        email     TEXT,
+        emailVerified INTEGER NOT NULL DEFAULT 0, -- 0 with an address: copied from an account that never confirmed it
+        kind      TEXT NOT NULL CHECK (kind IN ('refund','export','other')),
+        details   TEXT,
+        status    TEXT NOT NULL DEFAULT 'received' CHECK (status IN ('received','processing','done')),
+        note      TEXT,
+        createdAt TEXT NOT NULL,
+        doneAt    TEXT,
+        CHECK (userId IS NOT NULL OR email IS NOT NULL)
       );
     `),
   },

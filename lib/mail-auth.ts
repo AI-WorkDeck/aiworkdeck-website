@@ -36,6 +36,8 @@ export const SCENE_SIGNIN = 'signin';
 export const SCENE_PASSWORD_RESET = 'password_reset';
 
 export class MailError extends Error {}
+/** 同一地址一分钟内重发。单独成类，调用方好用页面语言提示。 */
+export class MailCooldownError extends MailError {}
 
 /**
  * 规范化邮箱：去空格、转小写。
@@ -146,7 +148,7 @@ function checkSendAllowed(scene: string, email: string, now: number, lang: Local
     .get(scene, email) as { sentAt: number } | undefined;
   if (last && now - last.sentAt < MAIL_RESEND_COOLDOWN_MS) {
     const wait = Math.ceil((MAIL_RESEND_COOLDOWN_MS - (now - last.sentAt)) / 1000);
-    throw new MailError(pickLangText(lang, `请求太频繁，${wait} 秒后可以重新获取`, `Too many requests, you can ask for a new code in ${wait}s`));
+    throw new MailCooldownError(pickLangText(lang, `请求太频繁，${wait} 秒后可以重新获取`, `Too many requests, you can ask for a new code in ${wait}s`));
   }
   const dayCount = db
     .prepare('SELECT COUNT(*) AS n FROM mail_send_log WHERE scene = ? AND email = ? AND sentAt > ?')

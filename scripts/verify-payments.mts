@@ -317,6 +317,8 @@ console.log('\n[6] 支持订单不会充值，Stripe 回跳和异步到账');
     ok('金额安全整数、匿名限额币种正确、充值仍要求登录');
 
     const { generateApiKey } = await import('@/lib/api-keys');
+    const { agreed } = await import('./agreed-account.mjs');
+    agreed(userId);
     const authorization = `Bearer ${generateApiKey(userId).key!.plaintextKey}`;
     const { getPaymentAdapter } = await import('@/lib/payments');
     const adapter = getPaymentAdapter();

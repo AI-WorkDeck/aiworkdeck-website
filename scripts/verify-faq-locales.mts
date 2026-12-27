@@ -28,4 +28,21 @@ for (const lang of i18n.locales) {
   if (lang !== 'ja') assert.ok(!/[一-鿿]/.test(JSON.stringify(t)), `${lang}: no Chinese characters`);
   n++;
 }
+// International site: desktop AI goes straight to the provider there, so its answer must not say that content passes through our servers.
+if (process.env.NEXT_PUBLIC_AWD_SITE === 'intl') for (const lang of ['zh', 'en'] as const) {
+  const answers = communityFaq(lang).sections.flatMap(s => s.items);
+  assert.match(answers.find(i => i.id === 'retention')!.a, /直接发送给 OpenRouter|directly to OpenRouter/);
+  assert.match(answers.find(i => i.id === 'local-storage')!.a, /几种例外|a few exceptions/);
+}
+// The other languages say the same: desktop AI goes to OpenRouter, the server logs before 24 December 2026, and the exceptions to local storage.
+if (process.env.NEXT_PUBLIC_AWD_SITE === 'intl') {
+  const changes = (await import('@/content/faq/international/changes.json')).default as unknown as Record<string, { local: [string, string]; retention: string }>;
+  assert.deepEqual(Object.keys(changes).sort(), i18n.locales.filter(l => l !== 'zh' && l !== 'en').sort());
+  for (const [lang, { local, retention }] of Object.entries(changes)) {
+    const answers = communityFaq(lang as never).sections.flatMap(s => s.items);
+    assert.ok(answers.find(i => i.id === 'local-storage')!.a.includes(local[1]), `${lang}: exceptions to local storage`);
+    assert.equal(answers.find(i => i.id === 'retention')!.a.split('\n\n')[0], retention, `${lang}: retention`);
+    assert.ok(retention.split('OpenRouter').length === 2 && /2026/.test(retention) && /24/.test(retention), `${lang}: route and date`);
+  }
+}
 console.log(`PASS FAQ translated for ${n} locales with the English structure, links and paragraphs`);

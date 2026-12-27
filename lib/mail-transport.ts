@@ -22,9 +22,11 @@ export interface Mail {
     subject: string;
     text: string;
     html?: string;
+    /** 同一封信重发时带同一个值，对方据此不发第二遍。只有 Resend 支持 */
+    idempotencyKey?: string;
 }
 /** bad_address = 对方不收这个地址；busy = 发得太快或对方暂时不收，稍后可再试 */
-export type MailResult = { ok: true } | { ok: false; reason: 'not_configured' | 'bad_address' | 'busy' | 'rejected' | 'unreachable'; status?: number; retryAfterMs?: number };
+export type MailResult = { ok: true; id?: string } | { ok: false; reason: 'not_configured' | 'bad_address' | 'busy' | 'rejected' | 'unreachable'; status?: number; retryAfterMs?: number };
 
 const TIMEOUT_MS = 10_000;
 const DIRECTMAIL = { host: 'smtpdm.aliyun.com', port: 465 };
@@ -64,7 +66,7 @@ async function viaResend(mail: Mail, cfg: ResendConfig): Promise<Outcome> {
     try {
         res = await fetch('https://api.resend.com/emails', {
             method: 'POST',
-            headers: { Authorization: `Bearer ${cfg.apiKey}`, 'Content-Type': 'application/json' },
+            headers: { Authorization: `Bearer ${cfg.apiKey}`, 'Content-Type': 'application/json', ...(mail.idempotencyKey ? { 'Idempotency-Key': mail.idempotencyKey } : {}) },
             body: JSON.stringify({ from: cfg.from, to: [mail.to], subject: mail.subject, text: mail.text, ...(mail.html ? { html: mail.html } : {}) }),
             signal: AbortSignal.timeout(TIMEOUT_MS),
         });
@@ -73,9 +75,10 @@ async function viaResend(mail: Mail, cfg: ResendConfig): Promise<Outcome> {
         return { result: { ok: false, reason: 'unreachable' }, code: plain((e as { cause?: { code?: unknown } })?.cause?.code) ?? plain((e as Error)?.name) };
     }
     const { status } = res;
-    if (status >= 200 && status < 300) return { result: { ok: true } };
-    let code: string | undefined;
-    try { code = plain(JSON.parse(body)?.name); } catch { /* 不是 JSON */ }
+    let answer: { id?: unknown; name?: unknown } | null = null;
+    try { answer = JSON.parse(body); } catch { /* 不是 JSON */ }
+    if (status >= 200 && status < 300) { const id = plain(answer?.id); return { result: { ok: true, ...(id ? { id } : {}) } }; }
+    const code = plain(answer?.name);
     if (status === 429) {
         const seconds = Number(res.headers.get('retry-after'));
         return { result: { ok: false, reason: 'busy', status, ...(Number.isFinite(seconds) && seconds > 0 ? { retryAfterMs: seconds * 1000 } : {}) }, code };

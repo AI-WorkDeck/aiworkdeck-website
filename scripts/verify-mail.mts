@@ -11,6 +11,7 @@ import fs from 'fs';
 import path from 'path';
 import assert from 'assert';
 
+process.env.AWD_KEY_ENCRYPTION_SECRET ||= 'synthetic-test-secret'; // 注销要用它登记旧用户名
 const cwd = process.cwd();
 console.log('isolated cwd =', cwd);
 assert.ok(!fs.existsSync(path.join(cwd, 'package.json')), '必须在隔离目录运行');
@@ -212,7 +213,7 @@ console.log('--- 发信通道 ---');
   ok(cn ? '国内站：阿里云没配齐就是未配置，Resend 的设置齐全也不会用' : '国际站：Resend 没配齐就是未配置，阿里云的设置齐全也不会用');
 
   // 真发到假服务器，中文、HTML、点开头的行都原样到达
-  assert.deepStrictEqual(await deliver(message), { ok: true });
+  assert.deepStrictEqual(await deliver(message), cn ? { ok: true } : { ok: true, id: 'x' });
   const got = service.mails.at(-1)!;
   assert.deepStrictEqual([got.to, got.subject, got.text, got.html], [[message.to], message.subject, message.text, message.html]);
   assert.ok(got.from.includes(cn ? 'noreply@smtp.test.local' : 'no-reply@resend.test.local'), got.from);
@@ -248,6 +249,12 @@ console.log('--- 发信通道 ---');
     }
   }
   ok('验证码邮件：标题和正文写清用途、15 分钟内有效、不是本人操作可以不理；国内站中文，国际站按用户语言');
+
+  // 一分钟内重发：错误单独成类（「用户请求」页据此显示自己的提示），文字按用户语言
+  const { MailCooldownError } = await import('@/lib/mail-auth');
+  for (const [lang, wanted] of [['zh', /^请求太频繁，\d+ 秒后可以重新获取$/], ['en', /^Too many requests, you can ask for a new code in \d+s$/]] as const)
+    await assert.rejects(sendCode(SCENE_SIGNIN, `text-${lang}-signin@example.test`, '', lang), (e: unknown) => e instanceof MailCooldownError && wanted.test(e.message));
+  ok('一分钟内不能重发，提示按用户语言');
 
   // 失败：给得出原因，日志里没有收件人、内容和对方的原话
   const markers = [ECHO, 'reader-marker', 'subject-marker', 'body-marker', 'code-marker', 'refused-', '@example.test'];
@@ -288,9 +295,9 @@ console.log('--- 发信通道 ---');
   const walk = (dir: string) => { for (const e of fs.readdirSync(path.join(repo, dir), { withFileTypes: true })) {
     const f = path.join(dir, e.name);
     if (e.isDirectory()) walk(f);
-    else if (/\.(ts|tsx|mts|js)$/.test(e.name) && f !== 'lib/mail-transport.ts' && /resend\.com|nodemailer|smtpdm|AWD_MAIL_(RESEND|SMTP|FROM)/.test(fs.readFileSync(path.join(repo, f), 'utf8'))) bad.push(f);
+    else if (/\.(ts|tsx|mts|js)$/.test(e.name) && f !== 'lib/mail-transport.ts' && !/^scripts\/(verify-|fake-mail)/.test(f) && /resend\.com|nodemailer|smtpdm|AWD_MAIL_(RESEND|SMTP|FROM)/.test(fs.readFileSync(path.join(repo, f), 'utf8'))) bad.push(f);
   } };
-  for (const d of ['lib', 'app', 'components']) walk(d);
+  for (const d of ['lib', 'app', 'components', 'scripts']) walk(d);
   assert.deepStrictEqual(bad, []);
   assert.match(fs.readFileSync(path.join(repo, 'lib/mail-transport.ts'), 'utf8'), /host: 'smtpdm\.aliyun\.com', port: 465/);
   ok('只有 lib/mail-transport.ts 知道怎么连发信服务');

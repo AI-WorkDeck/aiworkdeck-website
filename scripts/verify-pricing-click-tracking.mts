@@ -22,7 +22,7 @@ assert.ok(!fs.existsSync(path.join(cwd, 'package.json')), '必须在隔离目录
 fs.mkdirSync(path.join(cwd, 'data'), { recursive: true });
 
 const { PRICING_CLICK_EVENTS, WEB_INSTALL_ID, TELEMETRY_EVENTS_ENDPOINT } = await import('@/lib/pricing-analytics');
-const { EVENT_WHITELIST } = await import('@/lib/telemetry-store');
+const { EVENT_WHITELIST, DISCARD_TELEMETRY } = await import('@/lib/telemetry-store');
 const { getDb } = await import('@/lib/db');
 const { POST: eventsPOST } = await import('@/app/api/telemetry/events/route');
 const { NextRequest } = await import('next/server');
@@ -69,11 +69,12 @@ console.log('\n[2] sendBeacon 载荷能落库，且只落白名单内的名字')
     })
   );
   assert.strictEqual(res.status, 200);
-  assert.deepStrictEqual(await res.json(), { ok: true, accepted: 7 });
+  assert.deepStrictEqual(await res.json(), { ok: true, accepted: DISCARD_TELEMETRY ? 0 : 7 });
   const rows = getDb()
     .prepare(`SELECT installId, eventName, attrs, appVersion, convKey FROM telemetry_event ORDER BY id`)
     .all() as Array<{ installId: string; eventName: string; attrs: string; appVersion: string; convKey: string | null }>;
-  assert.deepStrictEqual(rows.map((r) => r.eventName).sort(), [...PRICING_CLICK_EVENTS].sort());
+  // 国际站停收使用统计，同一端点的点击也不落库
+  assert.deepStrictEqual(rows.map((r) => r.eventName).sort(), DISCARD_TELEMETRY ? [] : [...PRICING_CLICK_EVENTS].sort());
   for (const r of rows) {
     assert.strictEqual(r.installId, WEB_INSTALL_ID);
     assert.strictEqual(r.appVersion, 'web');

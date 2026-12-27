@@ -36,6 +36,7 @@ const SECRET = 'test-wxvp-secret-0123456789';
 const PUSH_TOKEN = 'test-wxvp-push-token';
 
 process.env.AWD_MOBILE_BILLING_SECRET = SECRET;
+process.env.AWD_KEY_ENCRYPTION_SECRET ||= 'synthetic-test-secret'; // 注销要用它登记旧用户名
 // OPENROUTER_PROVISIONING_KEY 刻意不设：key_disable_failed 那一分支要的就是「管理面未配置」。
 delete process.env.OPENROUTER_PROVISIONING_KEY;
 
@@ -74,8 +75,11 @@ function identifier(): Record<string, string> {
         : { phone: `1380013${String(8000 + seq).padStart(4, '0')}` };
 }
 
+const { agreedAccount } = await import('./agreed-account.mjs');
 async function newAccount(): Promise<string> {
-    const res = await POST(req({ action: 'resolve', ...identifier(), create: true }));
+    const who = identifier();
+    agreedAccount(who);
+    const res = await POST(req({ action: 'resolve', ...who, create: true }));
     assert.strictEqual(res.status, 200);
     return (await res.json()).accountId as string;
 }
