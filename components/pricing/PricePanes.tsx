@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import type { Locale } from '@/i18n-config';
 import { GlassPane } from '@/components/pricing/GlassPane';
@@ -11,8 +12,9 @@ import type { ServicePrices } from '@/lib/service-prices';
 
 /** 只卖两样：充值（透明玻璃）和 Pro（深松绿玻璃）。两块的行序相同，方便对着看。`t` = dict.pricingPage */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function PricePanes({ lang, t, prices }: { lang: Locale; t: any; prices: ServicePrices }) {
+export function PricePanes({ lang, t, prices, paymentClosed }: { lang: Locale; t: any; prices: ServicePrices; paymentClosed?: ReactNode }) {
     const p = t.panes;
+    const foot = paymentClosed ? 'gp-foot gp-foot-closed' : 'gp-foot';
     return (
         <div className="gp-panes" role="group" aria-label={t.cardsAria}>
             <GlassPane labelledBy="pane-top-up">
@@ -20,8 +22,8 @@ export function PricePanes({ lang, t, prices }: { lang: Locale; t: any; prices: 
                 <p className="gp-price"><bdi>{shortAmount(TOP_UP_EXAMPLE_CENTS)}</bdi> <small>{p.orMore}</small></p>
                 <p className="gp-sub">{p.never}</p>
                 <CountLines lang={lang} counts={prices.counts} />
-                <div className="gp-foot">
-                    <Link href={`/${lang}/account?recharge=1&amount=${TOP_UP_EXAMPLE_CENTS / 100}`} className="gp-btn">{t.openSource.title}</Link>
+                <div className={foot}>
+                    {paymentClosed || <Link href={`/${lang}/account?recharge=1&amount=${TOP_UP_EXAMPLE_CENTS / 100}`} className="gp-btn">{t.openSource.title}</Link>}
                 </div>
             </GlassPane>
             <GlassPane className="gp-pro" labelledBy="pane-pro">
@@ -31,8 +33,8 @@ export function PricePanes({ lang, t, prices }: { lang: Locale; t: any; prices: 
                 <ul className="gp-lines">
                     {[p.aiUse, p.weekly, p.storage].map((text: string) => <li key={text}><PaneText text={text} values={PRO_VALUES} /></li>)}
                 </ul>
-                <div className="gp-foot">
-                    <ProCheckout lang={lang} ctaLabel={t.pro.ctaSecondary} pro={t.pro} panes={p} purchaseEnabled={isProPurchaseEnabled()} buttonClassName="gp-btn gp-btn-light" />
+                <div className={foot}>
+                    {paymentClosed || <ProCheckout lang={lang} ctaLabel={t.pro.ctaSecondary} pro={t.pro} panes={p} purchaseEnabled={isProPurchaseEnabled()} buttonClassName="gp-btn gp-btn-light" />}
                     <p><SentenceSpans text={proRenewal(t.pro)} /></p>
                 </div>
             </GlassPane>

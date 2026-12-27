@@ -38,16 +38,16 @@ import { PurchasesSection } from './PurchasesSection';
 import { SiteNotice } from './SiteNotice';
 import { DangerZoneSection } from './DangerZoneSection';
 import { RequestSection } from './RequestSection';
+import { paymentClosedNote } from '@/components/pricing/PaymentClosedNote';
 import { TermsConsentCard } from './TermsConsentCard';
 import { CrossBorderConsent } from './CrossBorderConsent';
-import { consentCard, crossBorderState, needsCrossBorderConsent, needsTermsConsent, termsCardHidden, TERMS_VERSION, websitePaymentClosed } from '@/lib/terms-consent';
+import { consentCard, crossBorderState, needsCrossBorderConsent, needsTermsConsent, termsCardHidden, TERMS_VERSION } from '@/lib/terms-consent';
 import { PREVIOUS_COMPANY, previousVersionOf } from '@/content/legal/previous-intl';
 import { previousTextsPath } from '@/content/legal/previous-link';
 import { legalShownIn } from '@/content/legal/shown-language';
 import { BindPhoneGate } from './BindPhoneGate';
 import { hasEverSignedInToApp } from '@/lib/api-keys';
 import { gateForUser, bindingDeadlineLabel } from '@/lib/phone-policy';
-import { pickLangText } from '@/lib/api-locale';
 import { codeChannelReady } from '@/lib/login-channel';
 import { captchaClientConfig } from '@/lib/captcha';
 import { NOINDEX } from '@/lib/page-metadata';
@@ -162,11 +162,7 @@ export default async function AccountPage({
 
     const card = consentCard(user);
 
-    // 不能在网页上付款的账户：付款按钮的位置直接显示原来点了以后才出现的那句
-    const closed = websitePaymentClosed(user);
-    const paymentClosed = closed && (
-        <p lang={legalShownIn(lang) ? 'en' : undefined} dir={legalShownIn(lang) ? 'ltr' : undefined} className="text-sm leading-relaxed text-neutral-gray-dark">{pickLangText(lang, closed.zh, closed.en)}</p>
-    );
+    const paymentClosed = paymentClosedNote(user, lang);
 
     return (
         <div className="min-h-screen bg-neutral-gray-pale pt-28 pb-24">

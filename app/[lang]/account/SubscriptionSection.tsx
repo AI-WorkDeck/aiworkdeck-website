@@ -17,7 +17,7 @@ export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, p
     /** 包晴天律师（积分通道开着）：Pro 随包晴天会员，本站不卖 */
     bqtMember?: boolean;
     introOffer?: ProIntroOfferState;
-    /** 不能在网页上付款的账户：代替购买按钮的一句 */
+    /** 不能在网页上付款的账户：代替价格和购买按钮的一句 */
     paymentClosed?: ReactNode;
 }) {
     const t = dict.accountPage.subscription;
@@ -49,7 +49,7 @@ export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, p
                 </div>
                 <div className="w-full shrink-0 space-y-3 md:w-64">
                     {bqtMember ? <ProCheckout lang={lang} ctaLabel={t.renew} pro={{ ...p, checkout: { ...p.checkout, bqtRenewHint: t.bqtRenewHint } }} panes={panes} bqtMember />
-                    : <>
+                    : paymentClosed || <>
                         <div>
                             <p className="gp-price gp-price-s"><bdi>{introEligible ? SITE_SAAS_PRICING.proIntroMonthly : SITE_SAAS_PRICING.proMonthly}</bdi> <small>{panes.days}</small></p>
                             {introEligible && <p className="text-sm text-neutral-gray-dark">{proText(panes.after)}</p>}
@@ -59,17 +59,15 @@ export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, p
                                 {t.introEligible.replace('{remaining}', String(remaining)).replace('{total}', String(total))}
                             </p>
                         )}
-                        {paymentClosed || <>
-                            <ProCheckout
-                                lang={lang}
-                                ctaLabel={entitlement ? t.renew : p.ctaSecondary}
-                                pro={p}
-                                panes={panes}
-                                purchaseEnabled={purchaseEnabled}
-                                introOffer={introOffer}
-                            />
-                            {purchaseEnabled && <p className="text-sm text-neutral-gray-medium">{paymentChannel === 'wxpay' ? t.payment : t.paymentCard}</p>}
-                        </>}
+                        <ProCheckout
+                            lang={lang}
+                            ctaLabel={entitlement ? t.renew : p.ctaSecondary}
+                            pro={p}
+                            panes={panes}
+                            purchaseEnabled={purchaseEnabled}
+                            introOffer={introOffer}
+                        />
+                        {purchaseEnabled && <p className="text-sm text-neutral-gray-medium">{paymentChannel === 'wxpay' ? t.payment : t.paymentCard}</p>}
                     </>}
                     <Link href={`/${lang}/pricing`} className="inline-block text-sm font-medium text-king-forest hover:underline">{t.details}</Link>
                 </div>

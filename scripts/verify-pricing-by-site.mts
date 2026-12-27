@@ -24,6 +24,7 @@ if (!site) {
     const React = await import('react');
     const { renderToStaticMarkup } = await import('react-dom/server');
     const { PricingPageView } = await import('@/components/pricing/PricingPageView');
+    const { SubscriptionSection } = await import('@/app/[lang]/account/SubscriptionSection');
     const fs = await import('node:fs');
     // get-dictionary is server-only; the page reads the same JSON.
     const getDictionary = async (lang: string) => JSON.parse(fs.readFileSync(path.join(repo, 'dictionaries', `${lang}.json`), 'utf8'));
@@ -31,6 +32,19 @@ if (!site) {
         const dict = await getDictionary(lang);
         const html = renderToStaticMarkup(React.createElement(PricingPageView, { lang, t: dict.pricingPage, grantLabels: dict.common?.grant }));
         const text = html.replace(/<[^>]+>/g, ' ');
+        // An account that cannot pay on the website: the sentence instead of the two buttons, the same prices.
+        const closed = renderToStaticMarkup(React.createElement(PricingPageView, { lang, t: dict.pricingPage, grantLabels: dict.common?.grant, paymentClosed: React.createElement('p', null, 'CLOSED-SENTENCE') }));
+        const panes = (page: string) => page.slice(page.indexOf('gp-panes'), page.indexOf('gp-fold'));
+        const count = (page: string, part: RegExp) => (panes(page).match(part) ?? []).length;
+        assert.deepEqual([count(html, /<button/g), count(html, /recharge=1/g), count(html, /CLOSED-SENTENCE/g)], [1, 1, 0], `${site}/${lang}: everybody else has both buttons`);
+        assert.deepEqual([count(closed, /<button/g), count(closed, /recharge=1/g), count(closed, /CLOSED-SENTENCE/g)], [0, 0, 2], `${site}/${lang}: the sentence stands in both panes`);
+        assert.deepEqual(panes(closed).match(/[$¥][\d.,]+/g), panes(html).match(/[$¥][\d.,]+/g), `${site}/${lang}: the prices stay`);
+        // The Pro card on the account page: no price for such an account, the usual price for everybody else.
+        const card = (props: object) => renderToStaticMarkup(React.createElement(SubscriptionSection, { lang, dict, entitlement: null, paymentChannel: site === 'intl' ? 'stripe' : 'wxpay', purchaseEnabled: true, ...props }));
+        assert.match(card({}), site === 'intl' ? /\$1\.99[\s\S]*<button/ : /¥9\.9[\s\S]*<button/, `${site}/${lang}: price and button`);
+        const closedCard = card({ paymentClosed: React.createElement('p', null, 'CLOSED-SENTENCE') });
+        assert.match(closedCard, /CLOSED-SENTENCE[\s\S]*href="[^"]*\/pricing"/, `${site}/${lang}: the sentence and the link to the plan`);
+        assert.doesNotMatch(closedCard, /[$¥]\d|<button/, `${site}/${lang}: no price and no button`);
         for (const jargon of ['MARKETPLACE-TERMS', '×1.2', 'counsel', '法务书面确认', 'gross×split', 'ARR']) {
             assert.ok(!text.includes(jargon), `${site}/${lang}: no internal jargon "${jargon}"`);
         }

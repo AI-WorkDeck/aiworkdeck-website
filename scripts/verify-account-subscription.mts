@@ -46,13 +46,16 @@ const english = render({ lang: 'en', dict: en, entitlement });
 assert.match(english, /Renew Personal Pro/);
 assert.match(english, /Valid until January 15, 2099/);
 
-// An account that cannot pay on the website: the sentence stands where the buttons were, and there is no amount to choose.
+// An account that cannot pay on the website: the sentence stands where the Pro price and the buttons were, and there is no amount to choose.
 const sentence = 'CLOSED-SENTENCE';
 const paymentClosed = createElement('p', null, sentence);
-for (const props of [{}, { entitlement }]) {
+for (const props of [{ entitlement: null }, { entitlement }]) {
     const closed = render({ paymentChannel: 'stripe', lang: 'en', dict: en, paymentClosed, ...props });
     assert.match(closed, /CLOSED-SENTENCE/);
-    assert.doesNotMatch(closed, /<button|Stripe/);
+    assert.doesNotMatch(closed, /<button|Stripe|[$¥]\d/);
+    assert.doesNotMatch(closed, new RegExp(en.accountPage.subscription.introEligible.split('{')[0]));
+    assert.match(closed, /View plan and benefits/);
+    assert.match(closed, props.entitlement ? /Active<[\s\S]*Valid until January 15, 2099/ : /Not active</, 'status and end date stay');
 }
 const dialogPath = require.resolve('../components/ui/dialog');
 const plain = ({ children }: { children?: unknown }) => createElement('div', null, children as string);
@@ -74,4 +77,5 @@ assert.doesNotMatch(topUp({ paymentClosed }), /<button|<input|Stripe/);
 // A merge can drop the property without a conflict or a type error.
 const page = readFileSync(new URL('../app/[lang]/account/page.tsx', import.meta.url), 'utf8');
 for (const section of ['WalletSection', 'SubscriptionSection']) assert.match(page.split(`<${section}`)[1].split('/>')[0], /paymentClosed=\{paymentClosed\}/, section);
+assert.match(readFileSync(new URL('../app/[lang]/pricing/page.tsx', import.meta.url), 'utf8'), /<PricingPageView[^\n]*paymentClosed=\{paymentClosedNote\(await getSessionUser\(\), lang\)\}/, 'the pricing page asks for the signed-in account');
 console.log('Account subscription: new, active, permanent, disabled, international, English and closed-payment states passed');

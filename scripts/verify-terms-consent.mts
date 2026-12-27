@@ -303,6 +303,9 @@ if (!intl) {
   const agreed = { ...users.findUserById(gf.id)!, termsVersion: TERMS_VERSION! };
   assert.equal(websitePaymentClosed(users.findUserById(gf.id)!)?.zh, '你的账户暂不能在网页上付款。你可以继续使用账户里已有的余额。', 'the account page shows this instead of the payment buttons');
   assert.deepEqual([websitePaymentClosed(users.findUserById(hk.id)!), websitePaymentClosed(agreed)], [null, null], 'accounts that can agree, and new accounts, keep their buttons');
+  const { paymentClosedNote } = await import('../components/pricing/PaymentClosedNote');
+  assert.match(JSON.stringify(paymentClosedNote(users.findUserById(gf.id)!, 'zh')), /你的账户暂不能在网页上付款/, 'the account page and the pricing page show the same sentence');
+  assert.deepEqual([paymentClosedNote(undefined, 'en'), paymentClosedNote(users.findUserById(hk.id)!, 'en'), paymentClosedNote(agreed, 'en')], [null, null, null], 'signed out and everybody else: no sentence');
 
   INTL_GONGFU_MOVE.allowed = true;
   assert.deepEqual(consentCard(users.findUserById(gf.id)!), { crossBorder: CROSS_BORDER_VERSION });

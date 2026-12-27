@@ -44,6 +44,11 @@
 .gp-lines b { font-size: 24px; font-weight: 650; letter-spacing: -0.02em; color: var(--gx-ink); font-variant-numeric: tabular-nums; }
 .gp-foot { display: flex; align-items: center; gap: 18px; margin-top: auto; padding-top: 24px; }
 .gp-foot p { min-width: 0; font-size: 14.5px; line-height: 1.45; color: var(--gx-ti-2); }
+/* 不能在网页上付款的账户：一句话代替按钮，下面才是续费那句 */
+.gp-foot-closed { display: block; }
+.gp-foot-closed p:first-child { font-size: 16px; color: var(--gx-ink); }
+.gp-foot-closed p + p { margin-top: 10px; }
+[dir='rtl'] .gp-foot-closed p { text-align: right; }
 
 /* 深松绿的那块 */
 .gp-pro {
@@ -56,6 +61,7 @@
 .gp-pro :is(.gp-price small, .gp-lines li) { color: var(--gx-pane-body); }
 .gp-pro .gp-lines { border-color: rgba(255, 255, 255, 0.18); }
 .gp-pro .gp-foot p { color: var(--gx-pane-note); }
+.gp-pro .gp-foot-closed p:first-child { color: var(--gx-open-title); }
 
 /* 手在哪里，玻璃哪里亮 */
 .gp-pane::after {

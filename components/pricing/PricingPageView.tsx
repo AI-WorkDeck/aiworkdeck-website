@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import Link from 'next/link';
 import { COMMERCIAL_LICENSE_URL, proRenewal, proText } from '@/lib/saas-pricing';
 import { LICENSE_URL } from '@/lib/structured-data';
@@ -23,11 +23,14 @@ export function PricingPageView({
     lang,
     t,
     grantLabels,
+    paymentClosed,
 }: {
     lang: Locale;
     /** dict.pricingPage */
     t: any;
     grantLabels?: any;
+    /** 不能在网页上付款的账户：代替充值和 Pro 两个按钮的一句 */
+    paymentClosed?: ReactNode;
 }) {
     // Personal Pro is sold on both sites (CNY via WeChat Pay, USD via Stripe Checkout) at the site's prices.
     // The FAQ entry on seats stays mainland-only.
@@ -55,7 +58,7 @@ export function PricingPageView({
                     <h1 className="gp-title gp-rise">{titleParts.map(part => <Fragment key={part}>{part.startsWith(' ') && ' '}<span>{part.trim()}</span></Fragment>)}</h1>
                     {grant && grantLabels && <p className="gp-gift gp-rise"><SentenceSpans text={signupGrantLine(grant, grantLabels)} /></p>}
                 </header>
-                <PricePanes lang={lang} t={t} prices={prices} />
+                <PricePanes lang={lang} t={t} prices={prices} paymentClosed={paymentClosed} />
                 <PriceFold prices={prices} />
 
                 <div className="mt-24 space-y-6">

@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import { Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import { pageAlternates } from '@/lib/page-metadata';
+import { paymentClosedNote } from '@/components/pricing/PaymentClosedNote';
 import { PricingPageView } from '@/components/pricing/PricingPageView';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { faqPageJsonLd } from '@/lib/structured-data';
 import { proRenewal, proText } from '@/lib/saas-pricing';
+import { getSessionUser } from '@/lib/sessions';
 import { SITE_ID, siteConfig } from '@/lib/site-config';
 
 /** 注册赠额取自服务器上的设置；构建时预渲染会写成缺省金额（国内站曾显示 ¥19.90，实际送 ¥20）。 */
@@ -51,7 +53,7 @@ export default async function PricingPage({
     return (
         <>
             <JsonLd data={faqPageJsonLd(faqLd)} />
-            <PricingPageView lang={lang} t={t} grantLabels={dict.common?.grant} />
+            <PricingPageView lang={lang} t={t} grantLabels={dict.common?.grant} paymentClosed={paymentClosedNote(await getSessionUser(), lang)} />
         </>
     );
 }
