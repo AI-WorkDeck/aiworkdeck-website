@@ -43,6 +43,7 @@ import { previousTextsPath } from '@/content/legal/previous-link';
 import { legalShownIn } from '@/content/legal/shown-language';
 import { BindPhoneGate } from './BindPhoneGate';
 import { hasEverSignedInToApp } from '@/lib/api-keys';
+import { hasUsedWebAi } from '@/lib/web-ai/store';
 import { gateForUser, bindingDeadlineLabel } from '@/lib/phone-policy';
 import { pickLangText } from '@/lib/api-locale';
 import { codeChannelReady } from '@/lib/login-channel';
@@ -104,7 +105,8 @@ export default async function AccountPage({
         </div></div>;
     }
 
-    if (!user || migrateEmail || flow === 'register' || flow === 'reset') {
+    // 已登录的人不需要注册表单（例如登录后带着 flow=register 回来）
+    if (!user || migrateEmail || flow === 'reset') {
         return (
             <div className="min-h-screen bg-neutral-gray-pale pt-32 pb-24">
                 <div className="gs-glass-stage container mx-auto px-4 max-w-md">
@@ -189,8 +191,8 @@ export default async function AccountPage({
                     />
                 )}
 
-                {/* 还没在任何应用里登录过：先给下一步，资料与订阅排在后面 */}
-                {!hasEverSignedInToApp(user.id) && (
+                {/* 还没在任何应用里登录过、也没用过网页版的 AI：先给下一步，资料与订阅排在后面 */}
+                {!hasEverSignedInToApp(user.id) && !hasUsedWebAi(user.id) && (
                     <div className="mb-6 flex flex-col gap-4 rounded-xl border border-king-forest/40 bg-white p-6 sm:flex-row sm:items-center sm:justify-between md:p-8">
                         <div>
                             <h2 className="text-xl font-semibold text-neutral-dark-bg">{dict.accountReady.downloadOther}</h2>

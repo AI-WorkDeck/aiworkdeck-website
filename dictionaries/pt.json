@@ -2855,7 +2855,7 @@
       "redaction": {
         "label": "Restrição de dados",
         "title": "Revise informações sigilosas antes de compartilhar.",
-        "body": "A restrição de dados é aberta no painel esquerdo. Escolha um arquivo, revise a pré-visualização e gere uma cópia. Adicione termos sigilosos e escolha substituições numeradas ou máscara com asteriscos.",
+        "body": "A restrição de dados é aberta no painel esquerdo. Escolha um arquivo, leia toda a pré-visualização e gere uma cópia. A detecção automática pode deixar algo passar; adicione o que faltou como termos sigilosos. Escolha substituições numeradas ou máscara com asteriscos.",
         "points": [
           "Regras locais, sem chamada a um LLM",
           "DOCX, PDF com texto e texto UTF-8",
@@ -3040,6 +3040,9 @@
       "lit": "Contencioso na prática",
       "team": "Trabalho em equipe",
       "ext": "Extensões"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "A detecção automática pode deixar algo passar. Leia toda a cópia antes de entregá-la à AI."
     },
     "episodes": {
       "ep-nonlit-01": "Diligência prévia: conferir a lista com os anexos originais",
