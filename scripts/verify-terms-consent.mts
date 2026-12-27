@@ -251,6 +251,21 @@ if (!intl) {
   assert.equal(stored(old.id)[1], at, 'agreeing twice keeps the first time');
   assert.deepEqual(records(old.id), [[TERMS_VERSION, at, COMPANY, 'account_card']], 'agreeing twice is one record');
   assert.deepEqual(await asked(old), [], 'payments work again after agreeing');
+  // Agreed to an earlier version that still counts: the later change only describes what the app already does (dev-board#2673).
+  const { INTL_TERMS_STILL_ACCEPTED } = await import('../lib/site-config');
+  assert.ok(!INTL_TERMS_STILL_ACCEPTED.includes(TERMS_VERSION!), 'the text changed, so the version did');
+  const setVersion = (id: string, termsVersion: string) => fs.writeFileSync('data/users.json', JSON.stringify(JSON.parse(fs.readFileSync('data/users.json', 'utf8')).map((u: { id: string }) => u.id === id ? { ...u, termsVersion } : u)));
+  const { consentCard: cardOf, websitePaymentClosed: closedFor } = await import('../lib/terms-consent');
+  for (const [i, version] of INTL_TERMS_STILL_ACCEPTED.entries()) {
+    const kept = (await register(`kept${i}@example.test`, { termsVersion: TERMS_VERSION })).id, count = records(kept).length;
+    setVersion(kept, version);
+    const user = users.findUserById(kept)!;
+    assert.equal(needsTermsConsent(user), false); assert.equal(cardOf(user), null, 'no card'); assert.equal(closedFor(user), null, 'the payment buttons stay'); assert.deepEqual(await asked(user), [], 'payments go on');
+    assert.deepEqual([user.termsVersion, records(kept).length], [version, count], 'and nothing is recorded that nobody agreed to');
+    await refused(`late${i}@example.test`, { termsVersion: version });
+    setVersion(kept, '2026-12-01'); assert.equal(needsTermsConsent(users.findUserById(kept)!), true, 'any other version is asked');
+  }
+  ok('an account that agreed to the version before is not asked again; a new account agrees to the new one');
   // Which text was on the page: Japanese pages show the English one for now; the desktop app cannot tell.
   const textOf = (id: string) => (getDb().prepare('SELECT textLang FROM terms_agreement WHERE userId = ? ORDER BY id DESC').get(id) as { textLang: string | null }).textLang;
   assert.equal(textOf((await register('ja@example.test', { termsVersion: TERMS_VERSION, lang: 'ja' })).id), 'en');

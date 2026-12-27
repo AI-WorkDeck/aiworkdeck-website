@@ -9,7 +9,7 @@ import { isReviewIdentity } from './review-account';
 import { i18n } from '@/i18n-config';
 import { legalShownIn } from '@/content/legal/shown-language';
 import { previousVersionOf } from '@/content/legal/previous-intl';
-import { gongfuCanMove, INTL_CROSS_BORDER_VERSION, INTL_TERMS_VERSION, SITE_ID, siteConfig } from './site-config';
+import { gongfuCanMove, INTL_CROSS_BORDER_VERSION, INTL_TERMS_STILL_ACCEPTED, INTL_TERMS_VERSION, SITE_ID, siteConfig } from './site-config';
 import { closedAccounts, findUserById, updateTermsAcceptance, type TermsAgreement, type User } from './users';
 
 /**
@@ -18,8 +18,9 @@ import { closedAccounts, findUserById, updateTermsAcceptance, type TermsAgreemen
  */
 export const TERMS_VERSION: string | null = SITE_ID === 'intl' ? INTL_TERMS_VERSION : null;
 
-export function needsTermsConsent(user: User): boolean {
-  return TERMS_VERSION !== null && user.termsVersion !== TERMS_VERSION;
+/** 新注册和新同意只能是现行版本；以前同意过 INTL_TERMS_STILL_ACCEPTED 里的版本，仍然算数，不再看到卡片，也不影响付款。 */
+export function needsTermsConsent(user: Pick<User, 'termsVersion'>): boolean {
+  return TERMS_VERSION !== null && user.termsVersion !== TERMS_VERSION && !INTL_TERMS_STILL_ACCEPTED.includes(user.termsVersion ?? '');
 }
 
 /**

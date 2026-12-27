@@ -103,6 +103,12 @@ export interface SiteConfig {
 }
 
 /**
+ * 隐私政策写明「AI 在案件里记住的内容存在哪里」的上线日：两站隐私政策的生效日期，也是国际站条款的版本号。
+ * 暂定日期：上线当天改成当天，再用 scripts/snapshot-terms.mts --write 存国际站的固定副本。以后修订不要动它。
+ */
+export const MATTER_MEMORY_DATE: string = '2027-01-06';
+
+/**
  * 国际站改由美国公司运营的上线日期，全站共用这一个值。
  * 上线前改成真实日期（YYYY-MM-DD）；要用它的文字上线而它没填，正式构建失败，本地预览用 NEXT_PUBLIC_AWD_DRAFT=1 放行。
  */
@@ -112,7 +118,10 @@ export const INTL_LAUNCH_DATE: string = '2026-12-26';
  * 国际站服务条款的版本号，记进每一条同意记录。首版与上线日期相同，但它是单独的值：
  * 以后改条款只改这里，并用 scripts/snapshot-terms.mts 存下新版本的固定副本。
  */
-export const INTL_TERMS_VERSION: string = '2026-12-26';
+export const INTL_TERMS_VERSION: string = MATTER_MEMORY_DATE;
+
+/** 同意过这些旧版本的账户不用再同意：后来改的内容只是把已有做法写清楚（2026-12-26 之后：AI 在案件里记住的内容存在哪里）。 */
+export const INTL_TERMS_STILL_ACCEPTED: readonly string[] = ['2026-12-26'];
 
 /**
  * 国际站原签约方是北京公富的老账户能不能换约。false：不显示同意卡片，换约请求拒绝，网页上也不收新的款；
@@ -150,10 +159,10 @@ export const LEGAL_EFFECTIVE_DATE: Record<SiteId, string> = {
   intl: INTL_LAUNCH_DATE,
 };
 
-/** 隐私政策随正文修订更新生效日期（item 361：云端备份历史删除、应用更新检查）；服务条款仍用 LEGAL_EFFECTIVE_DATE。 */
+/** 隐私政策的生效日期。这一版加了一段：AI 在案件里记住的内容存在哪里。上一版：国内站 2026-12-22，国际站 2026-12-26。 */
 export const PRIVACY_EFFECTIVE_DATE: Record<SiteId, string> = {
-  cn: '2026-12-22',
-  intl: INTL_LAUNCH_DATE,
+  cn: MATTER_MEMORY_DATE,
+  intl: MATTER_MEMORY_DATE,
 };
 
 /** 公司登记资料由用户于 2026-11-16 提供；英文名称采用用户指定写法。

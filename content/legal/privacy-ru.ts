@@ -364,6 +364,10 @@ export const legalDoc: LegalDocument = hydrate({
             text: dictionary.mobileAssistantPrivacy.assistantContext,
         },
         {
+            type: 'p',
+            text: dictionary.mobileAssistantPrivacy.matterMemory,
+        },
+        {
           "type": "p",
           "text": "We may also disclose information where the law requires: cooperating with judicial or administrative authorities, where necessary to protect the public interest or someone's vital interests, or where you have made the information public yourself. In a merger, division or transfer of assets we will transfer personal information along with the business, telling you the recipient's name and contact details beforehand; the recipient must continue to honour this policy or seek your consent afresh."
         }
