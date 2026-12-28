@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { Readable } from 'stream';
 import { once } from 'events';
+import { withTransaction } from './db';
 import { hashFile, inspectTarGz, TAR_LIMITS, type TarInspection } from './pack-scan';
 import { compareSemver } from './plugins-store';
 import { signBytes } from './plugin-signing';
@@ -217,6 +218,26 @@ export function submissionDir(id: string, version: string): string {
     return path.join(SUBMISSIONS_ROOT, id, version);
 }
 
+/** 与目标同级的临时目录名：同一个磁盘分区，改名是瞬间完成的。 */
+function asideOf(dir: string): string {
+    return `${dir}.aside-${crypto.randomBytes(6).toString('hex')}`;
+}
+
+/** 锁里要作废的目录先改名挪开，出了锁再真正删：递归删大目录不占着全站的写锁。 */
+function discarding<T>(run: (discard: (dir: string) => void) => T): T {
+    const aside: string[] = [];
+    try {
+        return run((dir) => {
+            if (!fs.existsSync(dir)) return;
+            const to = asideOf(dir);
+            fs.renameSync(dir, to);
+            aside.push(to);
+        });
+    } finally {
+        for (const dir of aside) fs.rmSync(dir, { recursive: true, force: true });
+    }
+}
+
 export function publishDir(id: string, version: string): string {
     return path.join(PUBLISH_ROOT, id, version);
 }
@@ -391,6 +412,7 @@ export function createPackDraft(
     author: { id: string; username: string },
     opts?: { note?: string }
 ): { draft?: DraftView; error?: PackError; detail?: string } {
+    return discarding((discard) => withTransaction(() => {
     const note = String(opts?.note ?? '').trim();
     if (note.length > PACK_LIMITS.noteChars) return { error: 'note_too_long' };
 
@@ -415,14 +437,14 @@ export function createPackDraft(
         const stale = Date.now() - Date.parse(d.createdAt) > PACK_LIMITS.draftTtlMs;
         const sameTarget = d.id === manifest.id && d.version === manifest.version;
         if (stale || sameTarget) {
-            fs.rmSync(submissionDir(d.id, d.version), { recursive: true, force: true });
+            discard(submissionDir(d.id, d.version));
             return false;
         }
         return true;
     });
 
     const dir = submissionDir(manifest.id, manifest.version);
-    fs.rmSync(dir, { recursive: true, force: true });
+    discard(dir);
     fs.mkdirSync(dir, { recursive: true });
 
     const draft: PackDraft = {
@@ -449,6 +471,7 @@ export function createPackDraft(
             totalSize: draft.files.reduce((sum, f) => sum + f.size, 0),
         },
     };
+    }));
 }
 
 function findDraft(token: string): { draft?: PackDraft; error?: PackError } {
@@ -459,15 +482,19 @@ function findDraft(token: string): { draft?: PackDraft; error?: PackError } {
 }
 
 function saveDraft(updated: PackDraft) {
+    return withTransaction(() => {
     const drafts = readDrafts();
     const index = drafts.findIndex((d) => d.token === updated.token);
     if (index === -1) return;
     drafts[index] = updated;
     writeDrafts(drafts);
+    });
 }
 
 function dropDraft(token: string) {
+    return withTransaction(() => {
     writeDrafts(readDrafts().filter((d) => d.token !== token));
+    });
 }
 
 /* ---------- 第二步：流式收文件 ---------- */
@@ -561,8 +588,12 @@ export async function finalizePack(
 
     const dir = submissionDir(draft.id, draft.version);
     const abort = (error: PackError, detail?: string) => {
-        fs.rmSync(dir, { recursive: true, force: true });
-        dropDraft(token);
+        discarding((discard) => withTransaction(() => {
+            // 校验期间草稿已被清掉（账户注销、过期后被接手），这个路径下就可能是别人的文件了
+            if (!readDrafts().some((d) => d.token === token)) return;
+            discard(dir);
+            dropDraft(token);
+        }));
         return { error, detail };
     };
 
@@ -628,11 +659,13 @@ export async function finalizePack(
         updatedAt: now,
     };
 
-    const all = readPacks();
-    all.push(entry);
-    writePacks(all);
-    dropDraft(token);
-    return { pack: entry };
+    return withTransaction(() => {
+        // 校验期间草稿可能已被清掉（重新提交、账户注销）
+        if (findDraft(token).error) return { error: 'draft_not_found' as const };
+        writePacks([...readPacks(), entry]);
+        dropDraft(token);
+        return { pack: entry };
+    });
 }
 
 /* ---------- 审核 ---------- */
@@ -670,8 +703,7 @@ export function finalManifestBytes(manifest: PackManifestDraft, publishedAt: str
  * scripts/publish-pack-outbox.sh 在服务器上执行（§8.3）。
  */
 export function approvePack(id: string, version: string): { ok: boolean; reason?: string } {
-    const all = readPacks();
-    const entry = all.find((p) => p.id === id && p.version === version);
+    const entry = getPack(id, version);
     if (!entry) return { ok: false, reason: 'not_found' };
 
     const publishedAt = new Date().toISOString();
@@ -679,33 +711,41 @@ export function approvePack(id: string, version: string): { ok: boolean; reason?
     const signature = signBytes(manifestBytes);
     if (!signature) return { ok: false, reason: 'signing_not_configured' };
 
+    // 复制可能是几百 MB：先在旁边的暂存目录备齐，锁里只换目录名、改清单
     const srcDir = submissionDir(id, version);
     const outDir = publishDir(id, version);
-    fs.rmSync(outDir, { recursive: true, force: true });
-    fs.mkdirSync(outDir, { recursive: true });
-    for (const component of entry.manifest.components) {
-        const src = path.join(srcDir, component.archive);
-        if (!fs.existsSync(src)) {
-            fs.rmSync(outDir, { recursive: true, force: true });
-            return { ok: false, reason: 'archive_missing' };
+    const staged = asideOf(outDir);
+    try {
+        fs.mkdirSync(staged, { recursive: true });
+        for (const component of entry.manifest.components) {
+            const src = path.join(srcDir, component.archive);
+            if (!fs.existsSync(src)) return { ok: false, reason: 'archive_missing' };
+            fs.copyFileSync(src, path.join(staged, component.archive));
         }
-        fs.copyFileSync(src, path.join(outDir, component.archive));
-    }
-    fs.writeFileSync(path.join(outDir, 'manifest.json'), manifestBytes);
-    fs.writeFileSync(path.join(outDir, 'manifest.json.sig'), `${signature}\n`);
+        fs.writeFileSync(path.join(staged, 'manifest.json'), manifestBytes);
+        fs.writeFileSync(path.join(staged, 'manifest.json.sig'), `${signature}\n`);
 
-    entry.status = 'approved';
-    entry.signature = signature;
-    entry.manifestSha256 = crypto.createHash('sha256').update(manifestBytes).digest('hex');
-    entry.publishedAt = publishedAt;
-    entry.reviewedAt = publishedAt;
-    entry.reviewNote = undefined;
-    entry.updatedAt = publishedAt;
-    writePacks(all);
-    return { ok: true };
+        return discarding((discard) => withTransaction(() => {
+            const all = readPacks();
+            const current = all.find((p) => p.id === id && p.version === version);
+            // 复制期间这一版被重新提交、驳回或删掉了，就不能拿旧的发布件顶上
+            if (!current || current.updatedAt !== entry.updatedAt) return { ok: false, reason: 'not_found' };
+            discard(outDir);
+            fs.renameSync(staged, outDir);
+            Object.assign(current, {
+                status: 'approved', signature, publishedAt, reviewedAt: publishedAt, reviewNote: undefined, updatedAt: publishedAt,
+                manifestSha256: crypto.createHash('sha256').update(manifestBytes).digest('hex'),
+            });
+            writePacks(all);
+            return { ok: true };
+        }));
+    } finally {
+        fs.rmSync(staged, { recursive: true, force: true });
+    }
 }
 
 export function rejectPack(id: string, version: string, note: string): boolean {
+    return withTransaction(() => {
     const all = readPacks();
     const entry = all.find((p) => p.id === id && p.version === version);
     if (!entry) return false;
@@ -717,6 +757,7 @@ export function rejectPack(id: string, version: string, note: string): boolean {
     entry.signature = undefined;
     writePacks(all);
     return true;
+    });
 }
 
 /**
@@ -724,6 +765,7 @@ export function rejectPack(id: string, version: string, note: string): boolean {
  * 只改状态与封禁表——镜像上的删档与指针回退是服务器侧动作（§8.4）。
  */
 export function revokePack(id: string, version: string, reason: string): boolean {
+    return withTransaction(() => {
     const all = readPacks();
     const targets = version === '*' ? all.filter((p) => p.id === id) : all.filter((p) => p.id === id && p.version === version);
     if (!targets.length) return false;
@@ -739,4 +781,5 @@ export function revokePack(id: string, version: string, reason: string): boolean
     }
     writePacks(all);
     return true;
+    });
 }

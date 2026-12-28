@@ -9,6 +9,7 @@
  *
  * Call addAiCharge in the same transaction as the wallet debit and the state change of the request it settles.
  */
+import { assertAccountOpen } from './users';
 import type Database from 'better-sqlite3';
 import { getDb } from './db';
 
@@ -85,6 +86,7 @@ export function addAiCharge(db: Database.Database, userId: string, exact: Dec, p
   if (!db.inTransaction) throw new Error('addAiCharge must run inside withTransaction');
   if (exact.n < ZERO) throw new Error('negative AI charge');
   if (exact.n === ZERO) return 0;
+  assertAccountOpen(userId);
   const total = add(carryOf(db, userId, payer), exact);
   const due = Math.max(0, Math.min(Number(floor(total)), ceilCents(exact)));
   db.prepare(`INSERT INTO ai_charge_carry(userId,payer,carryCents,updatedAt) VALUES (?,?,?,?)

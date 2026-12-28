@@ -3,6 +3,7 @@
 // npm run brand: writes the values of the brand being built to lib/*.generated.json (ignored; read by lib/brand.ts) and
 // its colours, fonts and pictures (scripts/brand-look.mjs).
 // The brand is AWD_BRAND_DIR, or the default brand of the kit. Runs before dev, build and typecheck.
+// lib/operator-change.generated.ts leads to the default brand's texts about its own change of operator, or to nothing.
 // After a build, --keep-in-build puts a copy next to the build output: the server gets that output from CI, builds
 // nothing itself, and its maintenance scripts import lib/ (scripts/promote-next-artifact.sh copies the file back).
 import fs from 'node:fs';
@@ -16,7 +17,7 @@ const LIB = path.join(ROOT, 'lib');
 if (process.argv.includes('--keep-in-build')) {
   const kept = path.join(ROOT, process.env.AWD_BUILD_DIST_DIR || '.next', 'brand');
   fs.mkdirSync(kept, { recursive: true });
-  for (const f of fs.readdirSync(LIB).filter((f) => f.endsWith('.generated.json'))) fs.copyFileSync(path.join(LIB, f), path.join(kept, f));
+  for (const f of fs.readdirSync(LIB).filter((f) => f.endsWith('.generated.json') || f === 'operator-change.generated.ts')) fs.copyFileSync(path.join(LIB, f), path.join(kept, f));
   process.exit(0);
 }
 
@@ -25,9 +26,10 @@ const loaded = loadBrand();
 const brand = resolveBrand(loaded);
 
 // Values that brand.json may leave out, but not for a website: the footer and the company page show them.
-const missing = ['registrationNo', 'registrationLabel.zh', 'registrationLabel.en', 'registeredAddress.zh', 'registeredAddress.en']
-  .filter((key) => !key.split('.').reduce((value, part) => value?.[part], brand.company)).map((key) => `company.${key}`);
 const siteWanted = process.env.NEXT_PUBLIC_AWD_SITE === 'intl' ? 'intl' : 'cn';
+const ownCompany = brand.sites[siteWanted]?.company;
+const missing = ['registrationNo', 'registrationLabel.zh', 'registrationLabel.en', 'registeredAddress.zh', 'registeredAddress.en']
+  .filter((key) => !key.split('.').reduce((value, part) => value?.[part], ownCompany ?? brand.company)).map((key) => `${ownCompany ? `sites.${siteWanted}.` : ''}company.${key}`);
 if (!brand.sites[siteWanted]?.enabled) missing.push(`sites.${siteWanted} (enabled), or set NEXT_PUBLIC_AWD_SITE to a site the brand has`);
 if (missing.length) throw new Error(`The website needs these values. Add them to ${path.join(loaded.dir, 'brand.json')}:\n  ${missing.join('\n  ')}`);
 
@@ -40,6 +42,8 @@ function write(name, value) {
 const fonts = process.env.AWD_WEB_FONTS || 'google';
 if (!['google', 'npm'].includes(fonts)) throw new Error(`AWD_WEB_FONTS is ${fonts}: use npm, or leave it out for Google Fonts`);
 fs.writeFileSync(path.join(LIB, 'fonts.generated.ts'), `export { fontClasses } from './fonts/${fonts}';\n`);
+// Which company ran the default brand's sites before, and the texts about it: no other brand ships them.
+fs.writeFileSync(path.join(LIB, 'operator-change.generated.ts'), `export * from '@/content/legal/operator-change${loaded.isDefault ? '' : '-none'}';\n`);
 const pick = (object, ...keys) => object && Object.fromEntries(keys.filter((k) => object[k] !== undefined).map((k) => [k, object[k]]));
 
 // Token values per site and website language (lib/brand-text.ts). Most are the same in every language: written once.
@@ -52,7 +56,9 @@ const tokens = Object.fromEntries(['cn', 'intl'].map((site) => {
 write('brand-tokens.generated.json', tokens);
 
 // This file ends up in browser code many times over, so it holds only what the website uses.
+const company = (c) => pick(c, 'legalName', 'shortName', 'registrationNo', 'registrationLabel', 'registeredAddress', 'postalAddress', 'incorporatedOn', 'registrationAuthority', 'legalRepresentative');
 const site = (s) => s && {
+  company: company(s.company),
   ...pick(s, 'enabled', 'displayName', 'contactEmail', 'web', 'filing'),
   hosts: pick(s.hosts, 'cloudBackend', 'downloads'),
   legal: pick(s.legal, 'forum', 'governingLaw', 'termsEffective', 'privacyEffective', 'crossBorderConsent'),
@@ -70,7 +76,7 @@ write('brand.generated.json', {
   // its edition in every language in the dictionaries.
   besideLogo: Object.fromEntries(LOCALES.map((l) => [l.website, brand.name.locales[l.code]?.secondLine || (loaded.isDefault ? '' : edition(l.website))]).filter(([, line]) => line)),
   locales: LOCALES.filter((l) => brand.features.locales.includes(l.code)).map((l) => l.website),
-  company: pick(brand.company, 'legalName', 'shortName', 'registrationNo', 'registrationLabel', 'registeredAddress', 'incorporatedOn', 'registrationAuthority', 'legalRepresentative'),
+  company: company(brand.company),
   sites: { default: brand.sites.default, cn: site(brand.sites.cn), intl: site(brand.sites.intl) },
   ids: {
     ...pick(ids, 'dataDirName', 'android'),

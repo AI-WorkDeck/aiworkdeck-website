@@ -1004,7 +1004,7 @@
   },
   "authPage": {
     "loginTitle": "Anmelden",
-    "registerTitle": "Registrieren",
+    "registerTitle": "Konto erstellen",
     "loginTab": "Anmelden",
     "registerTab": "Registrierung",
     "account": "Benutzername oder E-Mail",
@@ -1022,6 +1022,7 @@
     "submitNew": "Neuen Skill einreichen",
     "viewPublic": "Öffentliches Profil ansehen",
     "errors": {
+      "terms_required": "Die Bedingungen wurden aktualisiert. Bitte laden Sie die Seite neu und versuchen Sie es noch einmal.",
       "invalid_credentials": "Falscher Benutzername oder falsches Passwort",
       "invalid_username": "Ungültiges Benutzernamenformat",
       "invalid_email": "Geben Sie eine gültige E-Mail-Adresse ein",
@@ -1070,6 +1071,9 @@
     "agreeMid": " und die ",
     "privacyLink": "Datenschutzerklärung",
     "agreeSuffix": " gelesen haben und akzeptieren, die eine Haftungsbegrenzung und eine Schiedsklausel enthalten.",
+    "agreeBoxPrefix": "Ich habe die ",
+    "agreeBoxSuffix": " gelesen und stimme ihnen zu. Sie enthalten eine Haftungsbegrenzung und eine Schiedsklausel.",
+    "agreeBoxNeeded": "Bitte setzen Sie hier ein Häkchen, um fortzufahren.",
     "siteNoticeBody": "Dies ist Ihr {site}-Konto. {other} betreibt ein separates Kontosystem: Konten, Credits-Guthaben, Käufe und Kontoschlüssel werden nicht geteilt, und Sie müssten sich dort separat registrieren.",
     "siteNoticeLink": "Zu {other} gehen",
     "phoneTab": "Telefon",
@@ -1174,6 +1178,7 @@
     "ledgerEmpty": "Noch keine Transaktionen",
     "aiCarryLine": "Kleine Gebühren werden zusammengerechnet und in Schritten von {unit} von Ihrem Guthaben abgebucht. Noch nicht abgebucht: {amount}.",
     "searchPriceCorrection": "Preiskorrektur für die Websuche",
+    "backgroundModelRefund": "Die Hintergrundverarbeitung nutzte ein teureres Modell; die Differenz wurde gutgeschrieben",
     "colTime": "Zeit",
     "colKind": "Typ",
     "colAmount": "Betrag",
@@ -1206,7 +1211,9 @@
     "qrHint": "Die Zahlung wird nach Ihrer Zahlung automatisch bestätigt",
     "rechargeSuccess": "Aufladung erfolgreich, Guthaben aktualisiert",
     "payConfirmed": "Zahlung bestätigt, Ihre Bestellung ist abgeschlossen",
-    "rechargeTimeout": "Zahlung abgelaufen, bitte beginnen Sie von vorn",
+    "rechargeTimeout": "Zahlung noch nicht bestätigt. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Der Betrag wird nach der Bestätigung automatisch gutgeschrieben. Andernfalls können Sie den Code oben weiterhin scannen.",
+    "codeExpired": "Dieser Code ist abgelaufen. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Die Zahlung wird nach der Bestätigung automatisch verbucht. Andernfalls fordern Sie bitte einen neuen Code an.",
+    "newCode": "Neuen Code anfordern",
     "rechargeFailed": "Zahlung fehlgeschlagen",
     "rechargePendingTitle": "Zahlung noch nicht bestätigt",
     "rechargePendingHint": "Wenn Sie bereits bezahlt haben, aktualisieren Sie diese Seite in einem Moment, um das Ergebnis zu sehen. Wenn es immer noch nicht ankommt, kontaktieren Sie uns mit Ihrer Bestellnummer.",
@@ -1287,8 +1294,14 @@
       "Gekaufte Skills, Plugins und Funktionen können nicht wiederhergestellt werden und werden nicht auf die andere Website übertragen.",
       "Das aufgeladene Guthaben wird beim Löschen nicht erstattet: Solange erstattungsfähiges Guthaben vorhanden ist, senden Sie uns bitte zuerst eine E-Mail zur Erstattung und löschen Sie dann. Bonus-Credits verfallen gemäß den Bedingungen.",
       "Transaktionsaufzeichnungen können nicht gelöscht werden, da die Aufbewahrung gesetzlich vorgeschrieben ist, aber sie tragen nicht mehr Ihre Identität.",
+      "Wenn wir Nachweise darüber haben, dass Sie der möglichen Verarbeitung von KI-Inhalten außerhalb des chinesischen Festlands zugestimmt oder diese Zustimmung widerrufen haben, werden diese Nachweise (Konto-ID, Inhalt und Zeitpunkt jeder Einwilligung oder jedes Widerrufs, Version des Hinweises und Herkunft des Eintrags) nach der Löschung 3 Jahre lang aufbewahrt und dann gelöscht. Bei einer Beschwerde, einer behördlichen Anfrage oder einem Streitfall werden sie bis zur Klärung aufbewahrt.",
+      "Die Adresse Ihres öffentlichen Profils funktioniert nicht mehr.",
+      "Ihr Benutzername kann nicht mehr verwendet und auch von niemand anderem registriert werden.",
       "Eingereichte Skills und Plugins bleiben im Marketplace (gutgeschrieben an „Gelöschter Benutzer“, kostenpflichtige werden kostenlos); bereits verteilte Kopien sind nicht betroffen."
     ],
+    "dangerOpenRequest": "Sie haben noch eine offene Anfrage. Wir bewahren sie bis zum Abschluss auf und antworten Ihnen per E-Mail. Nach dem Abschluss behalten wir nur Anfragenummer, Art, Daten und Status und löschen sie 3 Jahre nach dem Abschluss.",
+    "dangerOpenRequestNoEmail": "Sie haben noch eine offene Anfrage. Wir bewahren sie bis zum Abschluss auf. Nach dem Abschluss behalten wir nur Anfragenummer, Art, Daten und Status und löschen sie 3 Jahre nach dem Abschluss.",
+    "dangerAppleRenew": "Das Löschen des Kontos kündigt keine automatisch verlängerten Apple-Abonnements. Kündigen Sie diese zuerst in den Apple-Abonnementeinstellungen.",
     "dangerConfirmHint": "Zur Bestätigung geben Sie Ihren Benutzernamen genau ein:",
     "dangerConfirmPlaceholder": "Geben Sie Ihren Benutzernamen ein",
     "dangerCancel": "Abbrechen",
@@ -1296,10 +1309,12 @@
     "dangerDeleting": "Wird gelöscht…",
     "dangerMismatch": "Das stimmt nicht überein. Geben Sie den oben angezeigten Benutzernamen Zeichen für Zeichen ein.",
     "dangerUnauthorized": "Ihre Sitzung ist abgelaufen. Laden Sie die Seite neu, melden Sie sich erneut an und versuchen Sie es wieder.",
-    "dangerFailed": "Die Löschung ist fehlgeschlagen. Es wurde nichts geändert — bitte versuchen Sie es später erneut.",
+    "dangerFailed": "Ihr Konto wurde noch nicht gelöscht. Bitte versuchen Sie es erneut.",
     "dangerBlockedTitle": "Dieses Konto kann derzeit nicht per Selbstservice gelöscht werden",
     "dangerBlockedAction": "Schreiben Sie an {email} und wir kümmern uns darum",
     "dangerDoneTitle": "Konto gelöscht",
+    "dangerClosedTitle": "Konto geschlossen",
+    "dangerCleaning": "Ihr Konto ist geschlossen. Die restlichen Daten werden in wenigen Minuten gelöscht. Sie müssen nichts weiter tun.",
     "dangerDoneLead": "Dies wurde durchgeführt:",
     "dangerDoneBtn": "Verstanden",
     "joinedAt": "Beigetreten",
@@ -1537,6 +1552,32 @@
     "rechargeProTipCta": "Stattdessen Personal Pro für [[price.intro]] wählen ->",
     "dangerFactOneSite": "Gekaufte Skills, Plugins und Funktionen können nicht wiederhergestellt werden."
   },
+  "accountRequest": {
+    "title": "Anfrage senden",
+    "desc": "Hier können Sie eine Erstattung, eine Kopie Ihrer Daten oder etwas anderes zu Ihren persönlichen Daten anfragen.",
+    "kindLabel": "Art der Anfrage",
+    "kindRefund": "Erstattung",
+    "kindExport": "Meine Daten exportieren",
+    "kindOther": "Andere Anfrage zu persönlichen Daten",
+    "detailsLabel": "Beschreibung (optional)",
+    "detailsHint": "Bis zu {n} Zeichen, keine Anhänge. Bitte keine Passwörter angeben.",
+    "submit": "Senden",
+    "doneNumber": "Anfragenummer {id}",
+    "doneKeep": "Bitte notieren Sie sich diese Nummer.",
+    "another": "Weitere Anfrage senden",
+    "listTitle": "Ihre Anfragen",
+    "statusReceived": "Eingegangen",
+    "statusProcessing": "In Bearbeitung",
+    "statusDone": "Abgeschlossen",
+    "deletePrompt": "Möchten Sie Ihr Konto löschen?",
+    "deleteLink": "Konto löschen",
+    "signedOutLink": "Anmeldung nicht möglich? Anfrage senden",
+    "signedOutDesc": "Geben Sie die E-Mail-Adresse ein, mit der Sie sich registriert haben. Nach der Bestätigung per Code können Sie die Anfrage ohne Anmeldung senden.",
+    "backToSignIn": "Zurück zur Anmeldung",
+    "tooLong": "Die Beschreibung darf höchstens {n} Zeichen lang sein. Bitte kürzen Sie den Text.",
+    "tooManyToday": "Sie haben das heutige Limit für Anfragen erreicht. Bitte versuchen Sie es morgen erneut.",
+    "codeCooldown": "Bitte warten Sie eine Minute und versuchen Sie es erneut."
+  },
   "purchase": {
     "buy": "Kaufen",
     "owned": "Im Besitz",
@@ -1549,7 +1590,10 @@
     "success": "Kauf abgeschlossen",
     "successHint": "Die Berechtigung befindet sich in Ihrem Konto; verbinden Sie die Desktop-App, um sie zu nutzen.",
     "close": "Schließen",
-    "timeout": "Zahlung abgelaufen, bitte beginnen Sie von vorn",
+    "timeout": "Zahlung noch nicht bestätigt. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Die Zahlung wird nach der Bestätigung automatisch verbucht. Andernfalls können Sie den Code oben weiterhin scannen.",
+    "expired": "Dieser Code ist abgelaufen. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Die Zahlung wird nach der Bestätigung automatisch verbucht. Andernfalls fordern Sie bitte einen neuen Code an.",
+    "expiredTitle": "Zahlung noch nicht bestätigt",
+    "newCode": "Neuen Code anfordern",
     "failed": "Zahlung fehlgeschlagen",
     "retry": "Erneut versuchen",
     "creating": "Bestellung wird erstellt…",
@@ -1709,6 +1753,41 @@
         "0.97.1: Erweiterungen erhalten künftig eine neue Sicherheitssignatur. Bereits installierte Erweiterungen funktionieren weiter. Um Erweiterungen mit der neuen Signatur zu installieren, aktualisieren Sie bitte zuerst auf diese Version."
       ]
     },
+    "release0980": {
+      "headline": "Neuer Bereich „Assistenten“; unter Windows jetzt auch Umschalten zwischen „Unterhaltung“ und „Werkbank“",
+      "knownIssues": {
+        "title": "Bekannte Probleme: In diesen Fällen können Inhalte verloren gehen",
+        "items": [
+          {
+            "what": "Text, den Sie gerade in einem PowerPoint-Textfeld oder einer Excel-Zelle geändert haben, wird beim Speichern möglicherweise nicht in die Datei geschrieben, obwohl „Gespeichert“ angezeigt wird. Unter Windows kommt das häufiger vor.",
+            "workaround": "Vorerst: Schließen Sie die Datei nach dem Speichern und öffnen Sie sie zur Kontrolle erneut. Wichtige Präsentationen und Tabellen bearbeiten Sie bitte in PowerPoint, Excel oder WPS. Frühere Versionen haben dasselbe Problem. Für PowerPoint ist die Behebung für 0.98.1 geplant; Inhalte in Excel-Zellen, die noch nicht mit der Eingabetaste bestätigt wurden, werden in einer späteren Version behoben."
+          },
+          {
+            "what": "Wenn Sie auf Mac oder Windows nur die Groß- und Kleinschreibung eines Dateinamens ändern oder eine Datei importieren, hochladen, kopieren, verschieben oder entpacken, deren Name sich nur darin von einer vorhandenen Datei unterscheidet, geht die ursprüngliche Datei verloren.",
+            "workaround": "Vorerst: Benennen Sie die Datei zuerst in einen anderen Namen um und erst dann in den gewünschten. Prüfen Sie vor dem Hinzufügen, dass es keine Datei gibt, deren Name sich nur in der Groß- und Kleinschreibung unterscheidet. Frühere Versionen haben dasselbe Problem. Die Behebung ist für 0.98.1 geplant."
+          },
+          {
+            "what": "In Projekten, deren Dateien in der App gespeichert sind: Wenn Sie einen Ordner umbenennen und den alten Namen danach wieder verwenden, können sich gleichnamige Dateien in den beiden Ordnern gegenseitig überschreiben. Projekte, die Sie aus einem Ordner auf Ihrem Computer geöffnet haben, sind nicht betroffen.",
+            "workaround": "Vorerst: Verwenden Sie nach dem Umbenennen den alten Namen nicht für einen anderen Ordner, weder beim Anlegen noch beim Importieren oder Umbenennen. Frühere Versionen haben dasselbe Problem. Die Behebung ist für 0.98.1 geplant."
+          },
+          {
+            "what": "Wenn die KI eine Präsentation mit demselben Namen wie eine vorhandene Datei im Projekt erstellt, wird die vorhandene Datei überschrieben.",
+            "workaround": "Vorerst: Wählen Sie vor dem Erstellen einen anderen Namen. Wurde eine Datei bereits überschrieben, kehren Sie unter „Versionen“ zum Stand vor dem Erstellen zurück; dabei wird das ganze Projekt zurückgesetzt. Die Behebung ist für 0.99.0 geplant."
+          },
+          {
+            "what": "Wenn Sie eine Datei an einen Ort kopieren, verschieben, entpacken oder dort umbenennen und im Papierkorb eine gleichnamige Datei liegt, die sich vorher an diesem Ort befand, wird deren Inhalt überschrieben und lässt sich auch durch Wiederherstellen nicht zurückholen. Das gilt auch für eine gleichnamige Datei, die im Ordner auf Ihrem Computer liegt, im Projekt aber noch nicht angezeigt wird.",
+            "workaround": "Vorerst: Sehen Sie zuerst im Papierkorb nach. Liegt dort eine gleichnamige Datei, stellen Sie sie wieder her oder geben Sie der neuen Datei einen anderen Namen. Wenn Sie eine Datei in den Ordner auf Ihrem Computer gelegt haben, warten Sie, bis sie im Projekt angezeigt wird. Frühere Versionen haben dasselbe Problem. Die Behebung ist spätestens für 0.99.0 geplant."
+          }
+        ]
+      },
+      "items": [
+        "Neuer Bereich „Assistenten“: Über die linke Leiste chatten Sie mit einem Assistenten, geben ihm unter „Daueranweisungen“ fortlaufende Aufgaben, sehen unter „Ihre Entscheidung“, was auf Sie wartet, und verwalten sein Gedächtnis und sein Profil.",
+        "Auch unter Windows wechseln Sie jetzt zwischen „Unterhaltung“ und „Werkbank“: In der Unterhaltung sprechen Sie mit der KI und entwerfen Texte, in der Werkbank öffnen Sie Akten, Dateibaum und Editor.",
+        "Die KI kennt Ihre Entscheidungen: Bei der nächsten Antwort weiß sie, welche ihrer Änderungen Sie angenommen, abgelehnt, rückgängig gemacht oder angepasst haben, auch nach einem Neustart.",
+        "Word und Excel genauer: In bereinigten Word-Fassungen werden gelöschte Tabellenspalten korrekt entfernt und gelöschte Absatzmarken korrekt zusammengeführt. Eine Excel-Formel ohne gespeichertes Ergebnis gilt als unbekannt und nicht mehr als 0.",
+        "Sicherheit: strengere Zugriffsprüfungen für Projekte und Dateien. Wenn Sie einen eigenen Server mit mehreren Nutzern betreiben, aktualisieren Sie bitte bald."
+      ]
+    },
     "release0960": {
       "headline": "Aktualisierte Dokument-Engine mit Kommentar-Schattierung, Update-Fallback für Festlandchina und aufgeräumter KI-Arbeitsbereich",
       "items": [
@@ -1863,7 +1942,7 @@
       "wxFailed": "Das Miniprogramm konnte nicht geöffnet werden. Verifizieren Sie unten Ihre Kontaktdaten und erstellen Sie ein Passwort.",
       "wxOr": "Oder verifizieren Sie unten Ihre Kontaktdaten und erstellen Sie ein Passwort",
       "readyTitle": "Konto bereit",
-      "readyDesc": "[[brand]] wird auf Ihrem Computer installiert. Öffnen Sie die folgende Adresse in Ihrem Desktop-Browser und melden Sie sich zum Download an.",
+      "readyDesc": "[[brand]] läuft auf Ihrem Computer. Öffnen Sie die folgende Adresse auf Ihrem Computer, laden Sie die App herunter und melden Sie sich mit diesem Konto an.",
       "desktopStep": "In Ihrem Desktop-Browser öffnen",
       "copyLink": "Download-Link kopieren",
       "copied": "Kopiert",
@@ -1943,8 +2022,9 @@
       },
       "login": {
         "title": "Desktop-App öffnen und anmelden",
-        "descPhone": "Öffnen Sie [[brand]] – der Anmeldebildschirm erscheint zuerst. Melden Sie sich mit Ihrer Telefonnummer und Ihrem Passwort an. Neu hier? Wählen Sie „Noch kein Passwort? Jetzt festlegen“, bestätigen Sie Ihre Nummer und legen Sie ein Passwort fest.",
-        "descEmail": "Öffnen Sie [[brand]] – der Anmeldebildschirm erscheint zuerst. Melden Sie sich mit Ihrer E-Mail-Adresse und Ihrem Passwort an. Neu hier? Wählen Sie „Noch kein Passwort? Jetzt festlegen“, bestätigen Sie Ihre E-Mail-Adresse und legen Sie ein Passwort fest.",
+        "descPhone": "Öffnen Sie [[brand]]. Wenn Sie die KI zum ersten Mal nutzen, werden Sie zur Anmeldung aufgefordert. Melden Sie sich mit Ihrer Telefonnummer und Ihrem Passwort an. Neu hier? Wählen Sie „Erste Nutzung / Passwort erstellen“, bestätigen Sie Ihre Nummer und legen Sie ein Passwort fest.",
+        "descEmail": "Öffnen Sie [[brand]]. Wenn Sie die KI zum ersten Mal nutzen, werden Sie zur Anmeldung aufgefordert. Melden Sie sich mit Ihrer E-Mail-Adresse und Ihrem Passwort an. Neu hier? Wählen Sie „Erste Nutzung / Passwort erstellen“, bestätigen Sie Ihre E-Mail-Adresse und legen Sie ein Passwort fest.",
+        "firstTime": "Erste Nutzung / Passwort erstellen",
         "mockSubtitle": "Die KI-Werkbank für Juristen und Dokumentenprofis",
         "phonePlaceholder": "Telefonnummer",
         "emailPlaceholder": "E-Mail-Adresse",
@@ -2278,6 +2358,7 @@
       "footnote": "Das Kontingent läuft am Ende jedes Zeitraums ab und ist kein Guthaben. Bei zusätzlicher Nutzung stoppt der Dienst, sofern Sie die Wallet-Nutzung nicht aktivieren. Unbegrenzte lokale Funktionen heben die Cloud-Speicherlimits nicht auf.",
       "checkout": {
         "choosePlan": "Pro-Tarif wählen",
+        "pay": "Bezahlen:",
         "monthly": "Monatlich",
         "perMonth": "/ Monat",
         "continue": "Mit WeChat bezahlen",
@@ -2285,7 +2366,10 @@
         "scan": "WeChat Pay · Personal Pro",
         "qrHint": "Der Zugang beginnt direkt nach der Zahlung. Einmalkauf — keine automatische Verlängerung.",
         "amountLabel": "Betrag",
-        "timeout": "Die Zahlungsbestätigung hat ein Zeitüberschreitungsproblem. Falls Ihnen etwas belastet wurde, überprüfen Sie in Kürze Ihre Kontoseite.",
+        "timeout": "Zahlung noch nicht bestätigt. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Die Zahlung wird nach der Bestätigung automatisch verbucht. Andernfalls können Sie den Code oben weiterhin scannen.",
+        "expired": "Dieser Code ist abgelaufen. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Die Zahlung wird nach der Bestätigung automatisch verbucht. Andernfalls fordern Sie bitte einen neuen Code an.",
+        "expiredTitle": "Zahlung noch nicht bestätigt",
+        "newCode": "Neuen Code anfordern",
         "failed": "Bestellung konnte nicht erstellt werden",
         "retry": "Erneut versuchen",
         "close": "Nicht jetzt",
@@ -2687,7 +2771,7 @@
     "metaTitle": "Projekt-Arbeitsbereich & Werkzeuge auf der linken Seite",
     "metaDescription": "Erkunden Sie [[brand]]s Projektdateien, Suche, Schwärzung, Plugins, Skills, Zwischenablage und Favoriten anhand echter Desktop-Aufnahmen.",
     "backToHome": "Zurück zur Startseite",
-    "eyebrow": "[[brand]] / DIE LINKE SEITE",
+    "eyebrow": "[[brand.upper]] / DIE LINKE SEITE",
     "title": "Ihr Projekt, immer griffbereit.",
     "subtitle": "Explorer, Projektübersicht, Dateisuche, Schwärzung, Plugins und Skills. Jedes Bild ist ein echter Screenshot des Clients; die Akte ist fiktiv.",
     "closeLead": "Bringen Sie Quellen, Editor und KI zusammen.",
@@ -2736,7 +2820,7 @@
       "redaction": {
         "label": "Schwärzung",
         "title": "Sensible Details vor dem Teilen prüfen.",
-        "body": "Die Schwärzung öffnet sich im linken Bedienfeld. Wählen Sie eine Datei, prüfen Sie die Vorschau und erzeugen Sie eine Kopie. Fügen Sie sensible Begriffe hinzu und wählen Sie nummerierte Ersetzungen oder Sternchen-Maskierung.",
+        "body": "Die Schwärzung öffnet sich im linken Bedienfeld. Wählen Sie eine Datei, lesen Sie die Vorschau ganz durch und erzeugen Sie eine Kopie. Die automatische Erkennung kann etwas übersehen; fügen Sie Übersehenes als sensible Begriffe hinzu. Wählen Sie nummerierte Ersetzungen oder Sternchen-Maskierung.",
         "points": [
           "Lokale Verarbeitung, ohne LLM-Aufruf",
           "DOCX, textbasiertes PDF und UTF-8-Text",
@@ -2878,6 +2962,7 @@
       "ep-start-01": "installieren Berechtigungen anmelden Konto Mikrofon",
       "ep-start-03": "Layout Einstellungen Bereiche",
       "ep-start-04": "Feedback Fehler Support Kontakt",
+      "ep-start-05": "Assistent pünktlich feste Aufgaben Daueranweisungen wiederkehrend Fristen Gerichtstermin Erinnerung Entwurf",
       "ep-lit-01": "Handy Smartphone synchronisieren Foto hochladen",
       "ep-lit-02": "OCR Texterkennung Bild",
       "ep-lit-03": "aufnehmen Audio transkribieren Transkript Besprechung",
@@ -2921,6 +3006,9 @@
       "team": "Teamarbeit",
       "ext": "Erweiterungen"
     },
+    "episodeNotes": {
+      "ep-lit-09": "Die automatische Erkennung kann etwas übersehen. Lesen Sie die Kopie ganz durch, bevor Sie sie der AI geben."
+    },
     "episodes": {
       "ep-nonlit-01": "Due Diligence: Checkliste mit Originalanlagen abgleichen",
       "ep-nonlit-02": "Wesentliche Verträge: Klauseln und Belege prüfen",
@@ -2938,6 +3026,7 @@
       "ep-start-02": "So viele AI-Chats – warum ein Arbeitsplatz?",
       "ep-start-03": "Kann ich die Oberfläche selbst anordnen?",
       "ep-start-04": "Problem gefunden? So erreichen Sie die Entwickler",
+      "ep-start-05": "Viele Fälle, keine Frist verpassen: Kann jemand für Sie aufpassen?",
       "ep-lit-01": "Wie Fotos vom Ortstermin in die Akte gelangen",
       "ep-lit-02": "Text aus Fotos und Scans noch abtippen?",
       "ep-lit-03": "Interview-Aufnahmen schnell in Text verwandeln",
@@ -2973,18 +3062,24 @@
       "registryLinkLabel": "Nationales Unternehmens-Kreditinformationssystem",
       "registrationAuthority": "Registerbehörde",
       "legalRepresentative": "Gesetzlicher Vertreter",
-      "registryText": "Suchen Sie nach dem chinesischen Firmennamen oder dem einheitlichen Sozialkreditcode, um die Registrierung zu prüfen."
+      "registryText": "Suchen Sie nach dem chinesischen Firmennamen oder dem einheitlichen Sozialkreditcode, um die Registrierung zu prüfen.",
+      "intl": {
+        "intro": "[[brand]] ist ein Open-Source-KI-Arbeitsbereich. Die internationale Website wird von {company} betrieben.",
+        "companyName": "Firmenname",
+        "registeredOffice": "Eingetragener Sitz",
+        "registryLinkLabel": "Unternehmenssuche Delaware",
+        "registryText": "Suchen Sie nach Firmenname oder Registernummer, um die Eintragung des Unternehmens zu überprüfen."
+      }
     },
     "operator": "Dienstbetreiber",
     "controller": "Verantwortlicher für die Datenverarbeitung",
     "identity": "{role}: {company}, gegründet in Peking, China. Einheitlicher Sozialkreditcode: {number}. Eingetragene Anschrift: {address}. Kontakt: {email}.",
-    "separateServices": "{site} und {otherSite} werden vom selben Unternehmen betrieben. Infrastruktur, Datenbanken, Konten, Passwörter, Guthaben, erworbene Nutzungsrechte und Kontoschlüssel bleiben getrennt und sind nicht übertragbar. Für die andere Website müssen Sie sich gesondert registrieren und deren Bedingungen und Datenschutzerklärung beachten.",
-    "crossBorder": "Betreiber und Datenverantwortlicher befinden sich in Festlandchina; der internationale Dienst wird in Singapur gehostet und nutzt Anbieter in weiteren Ländern. Wenn Sie im EWR, im Vereinigten Königreich oder in einem anderen Land mit Übermittlungsvorschriften leben, werden Ihre Daten in folgenden Fällen außerhalb dieses Landes übertragen:",
+    "identityIntl": "{role}: {company}, eine in Delaware, Vereinigte Staaten, gegründete Kapitalgesellschaft (Corporation). Delaware-Registernummer (File Number): {number}. Eingetragener Sitz: {address}. Kontakt: {email}.",
+    "separateServices": "{site} wird von {mainlandCompany} betrieben. {otherSite} ist die internationale Website, die von {intlCompany} zu eigenen Bedingungen betrieben wird. Die Datenbanken, Konten, Passwörter, Guthaben, erworbenen Nutzungsrechte und Kontoschlüssel der beiden Dienste sind getrennt und nicht übertragbar. Um die andere Website zu nutzen, registrieren Sie sich dort und lesen Sie deren Nutzungsbedingungen und Datenschutzerklärung.",
     "controllerHosting": "Festlandchina (Verantwortlicher); Singapur (Hosting)",
     "revision": "Unternehmensangaben überarbeitet am {date}",
     "financialRetention": "Mindestens 7 Jahre ab Ende des betreffenden Geschäftsjahres, bei gesetzlichen Vorgaben länger. Eine Kontoschließung verkürzt diese Frist nicht; die Unterlagen werden ausschließlich für Buchhaltungszwecke mit eingeschränktem Zugriff aufbewahrt.",
-    "mobileHostingCn": "Server und Objektspeicher des China-Dienstes befinden sich in Festlandchina.",
-    "mobileHostingIntl": "Server und Objektspeicher des internationalen Dienstes befinden sich in Singapur."
+    "mobileHostingCn": "Server und Objektspeicher des China-Dienstes befinden sich in Festlandchina."
   },
   "contributorsPage": {
     "metaTitle": "Mitwirkende | [[brand]]",
@@ -3019,5 +3114,18 @@
     "dataCreditsTitle": "Datenquellen",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Die Länderzuordnung für KI-Modelle nutzt die Datenbank IP to Country Lite, lizenziert unter CC BY 4.0."
-  }
+  },
+  "accountReady": {
+    "title": "Ihr Konto ist bereit",
+    "signedInAs": "Konto: {account}",
+    "downloadMac": "Für Mac herunterladen",
+    "downloadWin": "Für Windows herunterladen",
+    "downloadOther": "Desktop-App herunterladen",
+    "downloading": "Download läuft",
+    "downloadingNext": "Öffnen Sie nach der Installation die App und melden Sie sich mit diesem Konto an.",
+    "web": "Jetzt im Browser starten",
+    "webNote": "Keine Installation nötig. Beim ersten Start werden etwa 100 MB geladen.",
+    "account": "Zu meinem Konto"
+  },
+  "tushareProRequired": "Tushare-Basisdaten sind in Pro enthalten, ohne Gebühren pro Abruf."
 }

@@ -1004,7 +1004,7 @@
   },
   "authPage": {
     "loginTitle": "Sign in",
-    "registerTitle": "Register",
+    "registerTitle": "Create an account",
     "loginTab": "Sign in",
     "registerTab": "Register",
     "account": "Username or email",
@@ -1022,6 +1022,7 @@
     "submitNew": "Submit new skill",
     "viewPublic": "View public profile",
     "errors": {
+      "terms_required": "The terms have been updated. Refresh the page and try again.",
       "invalid_credentials": "Incorrect username or password",
       "invalid_username": "Invalid username format",
       "invalid_email": "Enter a valid email address",
@@ -1070,6 +1071,9 @@
     "agreeMid": " and ",
     "privacyLink": "Privacy Policy",
     "agreeSuffix": ", which include a liability cap and an arbitration clause.",
+    "agreeBoxPrefix": "I have read and agree to the ",
+    "agreeBoxSuffix": ", which include a liability cap and an arbitration clause.",
+    "agreeBoxNeeded": "Tick this box to continue.",
     "siteNoticeBody": "This is your {site} account. {other} runs a separate account system: accounts, Credits balance, purchases and account keys are not shared, and you would need to register there separately.",
     "siteNoticeLink": "Go to {other}",
     "phoneTab": "Phone",
@@ -1174,6 +1178,7 @@
     "ledgerEmpty": "No transactions yet",
     "aiCarryLine": "Small charges are added up and taken from your balance in steps of {unit}. Not yet deducted: {amount}.",
     "searchPriceCorrection": "Web search price correction",
+    "backgroundModelRefund": "Background processing used a more expensive model; the difference has been returned",
     "colTime": "Time",
     "colKind": "Type",
     "colAmount": "Amount",
@@ -1206,7 +1211,9 @@
     "qrHint": "Payment is confirmed automatically after you pay",
     "rechargeSuccess": "Top-up successful, balance updated",
     "payConfirmed": "Payment confirmed, your order is complete",
-    "rechargeTimeout": "Payment timed out, please start over",
+    "rechargeTimeout": "Payment not confirmed yet. If you have already paid, don't pay again: it is credited automatically once confirmed. If not, you can still scan the code above.",
+    "codeExpired": "This code has expired. If you have already paid, don't pay again: it is credited automatically once confirmed. If not, please get a new code.",
+    "newCode": "Get a new code",
     "rechargeFailed": "Payment failed",
     "rechargePendingTitle": "Payment not confirmed yet",
     "rechargePendingHint": "If you have already paid, refresh this page in a moment to see the result. If it still does not arrive, contact us with your order number.",
@@ -1287,8 +1294,14 @@
       "Skills, plugins and features you have bought cannot be recovered, and do not transfer to the other site.",
       "Top-up balance is not refunded by deleting: while refundable balance remains, email us to arrange the refund first, then delete. Reward Credits are voided under the terms.",
       "Transaction records cannot be deleted, as retention is required by law, but they no longer carry your identity.",
+      "If we hold records of you agreeing, or withdrawing your agreement, that AI content may be processed outside mainland China, those records (account ID, what was answered and when for each consent or withdrawal, notice version and where the record came from) are kept for 3 years after deletion as proof, then deleted. If there is a complaint, a regulator's inquiry or a dispute, they are kept until that is resolved.",
+      "The address of your public profile stops working.",
+      "Your username can no longer be used, and nobody else can register it.",
       "Skills and plugins you submitted stay in the marketplace (credited to \"Deleted user\", and paid ones switched to free); copies already distributed are unaffected."
     ],
+    "dangerOpenRequest": "You still have an open request. We will keep it until it is closed and reply to you by email. After it is closed we keep only the request number, type, dates and status, and delete them 3 years after closure.",
+    "dangerOpenRequestNoEmail": "You still have an open request. We will keep it until it is closed. After it is closed we keep only the request number, type, dates and status, and delete them 3 years after closure.",
+    "dangerAppleRenew": "Deleting your account does not cancel Apple auto-renewing subscriptions. Cancel them in Apple subscription settings first.",
     "dangerConfirmHint": "To confirm, type your username exactly:",
     "dangerConfirmPlaceholder": "Type your username",
     "dangerCancel": "Cancel",
@@ -1296,10 +1309,12 @@
     "dangerDeleting": "Deleting…",
     "dangerMismatch": "That does not match. Type the username shown above, character for character.",
     "dangerUnauthorized": "Your session has expired. Refresh the page, sign in again and retry.",
-    "dangerFailed": "Deletion did not go through. Nothing was changed — please try again later.",
+    "dangerFailed": "Your account has not been deleted yet. Please try again.",
     "dangerBlockedTitle": "This account cannot be deleted by self-service right now",
     "dangerBlockedAction": "Email {email} and we will handle it",
     "dangerDoneTitle": "Account deleted",
+    "dangerClosedTitle": "Account closed",
+    "dangerCleaning": "Your account is closed. The remaining data is being cleaned up and will be gone in a few minutes. You do not need to do anything else.",
     "dangerDoneLead": "Here is what was done:",
     "dangerDoneBtn": "Got it",
     "joinedAt": "Joined",
@@ -1537,6 +1552,32 @@
     "rechargeProTipCta": "Get Personal Pro for [[price.intro]] instead ->",
     "dangerFactOneSite": "Skills, plugins and features you have bought cannot be recovered."
   },
+  "accountRequest": {
+    "title": "Submit a request",
+    "desc": "Ask for a refund, a copy of your data, or anything else about your personal information.",
+    "kindLabel": "Type of request",
+    "kindRefund": "Refund",
+    "kindExport": "Export my data",
+    "kindOther": "Other personal information request",
+    "detailsLabel": "Details (optional)",
+    "detailsHint": "Up to {n} characters, no attachments. Please leave out passwords.",
+    "submit": "Submit",
+    "doneNumber": "Request number {id}",
+    "doneKeep": "Please keep this number.",
+    "another": "Submit another",
+    "listTitle": "Your requests",
+    "statusReceived": "Received",
+    "statusProcessing": "In progress",
+    "statusDone": "Completed",
+    "deletePrompt": "Want to delete your account?",
+    "deleteLink": "Delete account",
+    "signedOutLink": "Can't sign in? Submit a request",
+    "signedOutDesc": "Enter the email you registered with. Once you confirm it with a code, you can submit without signing in.",
+    "backToSignIn": "Back to sign-in",
+    "tooLong": "Details can be up to {n} characters. Please shorten the text.",
+    "tooManyToday": "You have reached today's limit for requests. Please try again tomorrow.",
+    "codeCooldown": "Please wait a minute and try again."
+  },
   "purchase": {
     "buy": "Buy",
     "owned": "Owned",
@@ -1549,7 +1590,10 @@
     "success": "Purchase complete",
     "successHint": "The entitlement is on your account; connect the desktop app to use it.",
     "close": "Close",
-    "timeout": "Payment timed out, please start over",
+    "timeout": "Payment not confirmed yet. If you have already paid, don't pay again: it is credited automatically once confirmed. If not, you can still scan the code above.",
+    "expired": "This code has expired. If you have already paid, don't pay again: it is credited automatically once confirmed. If not, please get a new code.",
+    "expiredTitle": "Payment not confirmed yet",
+    "newCode": "Get a new code",
     "failed": "Payment failed",
     "retry": "Retry",
     "creating": "Creating order…",
@@ -1709,6 +1753,41 @@
         "0.97.1: the Marketplace is moving to a new security signature. Plugins you already have keep working. To install plugins released with the new signature, update to this version first."
       ]
     },
+    "release0980": {
+      "headline": "New Assistants area; Windows now has the Chat / Workbench switch",
+      "knownIssues": {
+        "title": "Known issues: content can be lost in these cases",
+        "items": [
+          {
+            "what": "Text you have just changed in a PowerPoint text box or an Excel cell may not be written to the file when you save, even though “Saved” is shown. This happens more often on Windows. In a presentation, if you type with an input method (such as Chinese pinyin) and close the tab right after the text appears, the last few characters can be lost, with no warning. In a spreadsheet, if you close the tab while still typing in a cell (before you press Enter), that text is lost, also with no warning.",
+            "workaround": "For now: do not rely on “Saved”. After closing the file, open it again, check the last characters you typed, and type them again if they are missing. Make important edits to presentations and spreadsheets in PowerPoint, Excel or WPS. Earlier versions have the same problem. The PowerPoint problem will be fixed in 0.98.1; Excel cells you are still typing in (before you press Enter) will be fixed in a later version."
+          },
+          {
+            "what": "On Mac and Windows, changing only the letter case of a file name, or importing, uploading, copying, moving or unzipping a file whose name differs only in case from an existing one, loses the original file.",
+            "workaround": "For now: to change the case, rename the file to a different name first, then to the name you want. Before adding files, make sure there is no file whose name differs only in case. Earlier versions have the same problem. A fix is planned for 0.98.1."
+          },
+          {
+            "what": "In projects whose files are kept inside the app, renaming a folder and then using its old name again can make files with the same name in the two folders overwrite each other. Projects opened from a folder on your computer are not affected.",
+            "workaround": "For now: after renaming a folder, do not create, import or name another folder with the old name. Earlier versions have the same problem. A fix is planned for 0.98.1."
+          },
+          {
+            "what": "When the AI creates a presentation with the same name as a file already in the project, the existing file is overwritten.",
+            "workaround": "For now: choose a different name before generating. If a file was already overwritten, go back to before the generation in Versions, which takes the whole project back. A fix is planned for 0.99.0."
+          },
+          {
+            "what": "When you copy, move, rename or unzip a file to a place where a file with the same name was before it went to the Recycle Bin, the content of that old file is overwritten, and restoring it does not bring it back. The same happens to a file with that name that is in the folder on your computer but does not show in the project yet.",
+            "workaround": "For now: check the Recycle Bin first. If it has a file with the same name, restore it, or give the new file a different name. After adding a file to the folder on your computer, wait until it shows in the project. Earlier versions have the same problem. A fix is planned for 0.99.0 at the latest."
+          }
+        ]
+      },
+      "items": [
+        "New Assistants area: open it from the left bar to chat with an assistant, give it ongoing work under “Standing Instructions”, see what is waiting for you under “Needs You”, and manage its memory and profile.",
+        "Windows now has the Chat / Workbench switch: use Chat to talk with the AI and draft, and Workbench to open matters, the file tree and the editor.",
+        "The AI knows what you decided: in its next answer it knows which of its edits you accepted, rejected, undid or changed, also after a restart.",
+        "More accurate Word and Excel handling: clean copies of Word documents correctly drop deleted table columns and merge deleted paragraph marks. An Excel formula with no saved result is treated as unknown, not 0.",
+        "Security: stronger access checks for projects and files. If you run your own server with several users, please update soon."
+      ]
+    },
     "release0960": {
       "headline": "Upgraded document engine with shaded comments, reliable updates from mainland China, and a cleaner AI workspace",
       "items": [
@@ -1863,7 +1942,7 @@
       "wxFailed": "Couldn't open the mini program. Verify your contact details and create a password below.",
       "wxOr": "Or verify your contact and create a password below",
       "readyTitle": "Account ready",
-      "readyDesc": "[[brand]] installs on your computer. Open the address below in your desktop browser and sign in to download.",
+      "readyDesc": "[[brand]] runs on your computer. Open the address below on your computer to download it, then sign in with this account.",
       "desktopStep": "Open on your desktop browser",
       "copyLink": "Copy download link",
       "copied": "Copied",
@@ -1943,8 +2022,9 @@
       },
       "login": {
         "title": "Open the desktop app and sign in",
-        "descPhone": "Open [[brand]] and the sign-in screen appears first. Sign in with your phone number and password. New here? Choose “No password yet? Set one up”, verify your number and set a password.",
-        "descEmail": "Open [[brand]] and the sign-in screen appears first. Sign in with your email and password. New here? Choose “No password yet? Set one up”, verify your email and set a password.",
+        "descPhone": "Open [[brand]]. It asks you to sign in when you first use AI. Sign in with your phone number and password. New here? Choose “First time / Create password”, verify your number and set a password.",
+        "descEmail": "Open [[brand]]. It asks you to sign in when you first use AI. Sign in with your email and password. New here? Choose “First time / Create password”, verify your email and set a password.",
+        "firstTime": "First time / Create password",
         "mockSubtitle": "The AI workbench for legal professionals",
         "phonePlaceholder": "Phone number",
         "emailPlaceholder": "Email address",
@@ -2278,6 +2358,7 @@
       "footnote": "Allowance expires each period and is not cash. Extra usage stops unless you enable wallet spending. Unlimited local features do not remove cloud storage limits.",
       "checkout": {
         "choosePlan": "Choose a Pro plan",
+        "pay": "Pay",
         "monthly": "Monthly",
         "perMonth": "/ month",
         "continue": "Pay with WeChat",
@@ -2285,7 +2366,10 @@
         "scan": "WeChat Pay · Personal Pro",
         "qrHint": "Access starts right after payment. One-time purchase — no auto-renewal.",
         "amountLabel": "Amount",
-        "timeout": "Payment confirmation timed out. If you were charged, check your account page shortly.",
+        "timeout": "Payment not confirmed yet. If you have already paid, don't pay again: it is credited automatically once confirmed. If not, you can still scan the code above.",
+        "expired": "This code has expired. If you have already paid, don't pay again: it is credited automatically once confirmed. If not, please get a new code.",
+        "expiredTitle": "Payment not confirmed yet",
+        "newCode": "Get a new code",
         "failed": "Could not create the order",
         "retry": "Retry",
         "close": "Not now",
@@ -2687,7 +2771,7 @@
     "metaTitle": "Project workspace & left-side tools",
     "metaDescription": "Explore [[brand]]’s project files, search, redaction, plugins, Skills, clipboard and favorites through real desktop captures.",
     "backToHome": "Back to home",
-    "eyebrow": "[[brand]] / THE LEFT SIDE",
+    "eyebrow": "[[brand.upper]] / THE LEFT SIDE",
     "title": "Your project, close at hand.",
     "subtitle": "Explorer, project overview, file search, redaction, plugins and Skills. Every image is a real desktop screenshot; the matter is fictional.",
     "closeLead": "Bring your sources, editor and AI together.",
@@ -2736,7 +2820,7 @@
       "redaction": {
         "label": "Redaction",
         "title": "Review sensitive details before sharing.",
-        "body": "Redaction opens in the left panel. Choose a file, review the preview and generate a copy. Add sensitive terms and choose numbered replacements or asterisk masking.",
+        "body": "Redaction opens in the left panel. Choose a file, read the preview through and generate a copy. Automatic detection can miss something; add what it missed as sensitive terms. Choose numbered replacements or asterisk masking.",
         "points": [
           "Local rules, without an LLM call",
           "DOCX, text-based PDF and UTF-8 text",
@@ -2878,6 +2962,7 @@
       "ep-start-01": "install permissions sign in login microphone",
       "ep-start-03": "layout settings panels",
       "ep-start-04": "feedback bug error support contact",
+      "ep-start-05": "assistant on schedule on time routine work standing instructions recurring tasks deadlines hearing dates reminder draft",
       "ep-lit-01": "phone mobile sync photo upload",
       "ep-lit-02": "OCR image to text recognize",
       "ep-lit-03": "record audio transcribe transcript meeting",
@@ -2921,6 +3006,9 @@
       "team": "Teamwork",
       "ext": "Extensions"
     },
+    "episodeNotes": {
+      "ep-lit-09": "Automatic detection can miss something. Read the copy through before giving it to the AI."
+    },
     "episodes": {
       "ep-nonlit-01": "Due diligence: match the checklist to source attachments",
       "ep-nonlit-02": "Material contracts: check key terms and supporting documents",
@@ -2938,6 +3026,7 @@
       "ep-start-02": "With so many AI chat apps, why a workspace?",
       "ep-start-03": "Can I arrange the interface my way?",
       "ep-start-04": "Found a problem? How to tell the developers",
+      "ep-start-05": "Many cases, dates you can't miss: can someone keep watch for you?",
       "ep-lit-01": "How site photos land in the case file on your computer",
       "ep-lit-02": "Do I still retype text from photos and scans?",
       "ep-lit-03": "Turning interview recordings into text, fast",
@@ -2973,18 +3062,24 @@
       "registryLinkLabel": "National Enterprise Credit Information Publicity System",
       "registrationAuthority": "Registration authority",
       "legalRepresentative": "Legal representative",
-      "registryText": "Search by the Chinese registered name or Unified Social Credit Code to verify the company registration."
+      "registryText": "Search by the Chinese registered name or Unified Social Credit Code to verify the company registration.",
+      "intl": {
+        "intro": "[[brand]] is an open-source AI workspace. The international site is operated by {company}.",
+        "companyName": "Company name",
+        "registeredOffice": "Registered office",
+        "registryLinkLabel": "Delaware entity search",
+        "registryText": "Search by company name or file number to verify the company registration."
+      }
     },
     "operator": "Service operator",
     "controller": "Data controller",
     "identity": "{role}: {company}, incorporated in Beijing, China. Unified Social Credit Code: {number}. Registered address: {address}. Contact: {email}.",
-    "separateServices": "{site} and {otherSite} are operated by the same company. Their infrastructure, databases, accounts, passwords, balances, purchased entitlements and account keys remain separate and are not transferable. To use the other site, register there and consult its terms and privacy policy.",
-    "crossBorder": "The operator and data controller is in mainland China; the international service is hosted in Singapore and uses providers in other countries. If you are in the EEA, the UK or another country with transfer rules, your personal data is transferred outside that country in the following cases:",
+    "identityIntl": "{role}: {company}, a corporation incorporated in Delaware, United States. Delaware File Number: {number}. Registered office: {address}. Contact: {email}.",
+    "separateServices": "{site} is operated by {mainlandCompany}. {otherSite} is the international site, operated by {intlCompany} under its own terms. The databases, accounts, passwords, balances, purchased entitlements and account keys of the two services are separate and are not transferable. To use the other site, register there and consult its terms and privacy policy.",
     "controllerHosting": "Mainland China (controller); Singapore (hosting)",
     "revision": "Company information revised {date}",
     "financialRetention": "At least 7 years from the end of the relevant financial year, or longer where applicable law requires. Closing your account does not shorten this period; these records are kept in a restricted form for accounting only.",
-    "mobileHostingCn": "China service uses servers and object storage in mainland China.",
-    "mobileHostingIntl": "International service uses servers and object storage in Singapore."
+    "mobileHostingCn": "China service uses servers and object storage in mainland China."
   },
   "contributorsPage": {
     "metaTitle": "Contributors | [[brand]]",
@@ -3019,5 +3114,18 @@
     "dataCreditsTitle": "Data credits",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Country lookup for AI models uses the IP to Country Lite database, licensed under CC BY 4.0."
-  }
+  },
+  "accountReady": {
+    "title": "Your account is ready",
+    "signedInAs": "Account: {account}",
+    "downloadMac": "Download for Mac",
+    "downloadWin": "Download for Windows",
+    "downloadOther": "Download the desktop app",
+    "downloading": "Downloading",
+    "downloadingNext": "When it is installed, open the app and sign in with this account.",
+    "web": "Start in the browser now",
+    "webNote": "Nothing to install. The first start downloads about 100 MB.",
+    "account": "Go to my account"
+  },
+  "tushareProRequired": "Basic Tushare data is included in Pro at no charge per call."
 }

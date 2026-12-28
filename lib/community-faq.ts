@@ -18,6 +18,7 @@ import faq_tr from '@/content/faq/tr.json';
 import faq_vi from '@/content/faq/vi.json';
 import { brandTexts } from '@/lib/brand-text';
 import { siteConfig, US_SITE_ORIGIN } from '@/lib/site-config';
+import { withIntlStorage } from '@/content/faq/storage-intl';
 
 
 interface Question {
@@ -202,7 +203,7 @@ const TRANSLATED: Partial<Record<Locale, FaqContent>> = {
 };
 
 export function communityFaq(lang: Locale): FaqContent {
-    const content = brandTexts(lang === 'zh-hant' ? zhHant : toBaseLocale(lang) === 'zh' ? zh : TRANSLATED[lang] ?? en, lang);
+    const content = brandTexts(withIntlStorage(lang === 'zh-hant' ? zhHant : toBaseLocale(lang) === 'zh' ? zh : TRANSLATED[lang] ?? en, lang), lang);
     // zh, zh-hant, en and 17 translations; a locale without one falls back to en. Links stay in the visitor's language.
     return {
         ...content,

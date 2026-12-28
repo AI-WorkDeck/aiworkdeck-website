@@ -9,6 +9,7 @@ import available from '@/lib/brand-legal.generated.json';
 import { brandTexts } from '@/lib/brand-text';
 import { SITE_ID, SITE_LEGAL_EFFECTIVE_DATE, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
+import { legalShownIn, legalShownNote } from './shown-language';
 
 export type LegalDocKind = 'privacy' | 'terms' | 'mobile-privacy';
 
@@ -47,12 +48,16 @@ export const hasLegalDoc = (kind: LegalDocKind): boolean => languagesOf(kind).le
 /** The text for a visitor's language; without one, Chinese for Traditional Chinese, then English, then Chinese. */
 export async function loadLegalDoc(kind: LegalDocKind, lang: Locale): Promise<{ doc: LegalDocument; referenceNotice?: string }> {
     const languages = languagesOf(kind);
-    const language = [lang, ...(lang === 'zh-hant' ? ['zh'] : []), 'en', 'zh', ...languages].find(l => languages.includes(l));
+    // 译文还没跟上：整页用英文（繁体用简体）
+    const shownIn = legalShownIn(lang);
+    const language = shownIn ?? [lang, ...(lang === 'zh-hant' ? ['zh'] : []), 'en', 'zh', ...languages].find(l => languages.includes(l));
     const file: { default: LegalDocument } = await import(`@/brand-assets/legal/${SITE_ID}/${kind}.${language}.json`);
     // Names in the language of the text, not of the visitor.
     const doc = brandTexts(file.default, language!);
+    const dated = { ...doc, effectiveLabel: doc.effectiveLabel || (kind === 'terms' ? SITE_LEGAL_EFFECTIVE_DATE : SITE_PRIVACY_EFFECTIVE_DATE) };
+    if (shownIn) return { doc: { ...dated, shownIn }, referenceNotice: legalShownNote(lang) };
     return {
-        doc: { ...doc, effectiveLabel: doc.effectiveLabel || (kind === 'terms' ? SITE_LEGAL_EFFECTIVE_DATE : SITE_PRIVACY_EFFECTIVE_DATE) },
+        doc: dated,
         ...(lang === 'zh' || lang === 'en' ? {} : { referenceNotice: LEGAL_REFERENCE_NOTICE[lang] }),
     };
 }

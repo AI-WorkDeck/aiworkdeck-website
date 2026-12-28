@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { Locale, LOCALE_META } from '@/i18n-config';
 import { Button } from '@/components/ui/button';
@@ -16,7 +16,7 @@ interface LedgerEntry {
     id: number;
     ts: string;
     kind: 'recharge' | 'ai_alloc' | 'purchase' | 'earning' | 'adjust';
-    note?: 'searchPriceCorrection';
+    note?: 'searchPriceCorrection' | 'backgroundModelRefund';
     amountCents: number;
     balanceAfterCents: number;
     subscriptionCents?: number;
@@ -75,13 +75,19 @@ interface WalletData {
 // （流水有负数，输出 -$12.00 而不是 $-12.00）。
 const formatYuan = formatSiteAmount;
 
-export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
+export function WalletSection({ lang, dict, paymentClosed }: {
+    lang: Locale;
+    dict: any;
+    /** 不能在网页上付款的账户：代替充值按钮和金额的一句 */
+    paymentClosed?: ReactNode;
+}) {
     const t = dict.accountPage;
     const router = useRouter();
     const [data, setData] = useState<WalletData | null>(null);
     const [page, setPage] = useState(0);
     const [error, setError] = useState(false);
     const [rechargeOpen, setRechargeOpen] = useState(false);
+    const [rechargeUnits, setRechargeUnits] = useState<string>();
     const [redeemCode, setRedeemCode] = useState('');
     const [redeemMsg, setRedeemMsg] = useState('');
     const [redeeming, setRedeeming] = useState(false);
@@ -110,6 +116,10 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
         const params = new URLSearchParams(window.location.search);
         if (params.get('recharge') !== '1') return;
         params.delete('recharge');
+        // 点「同意」后接着充值时带着原来的金额
+        const amount = params.get('amount') ?? '';
+        params.delete('amount');
+        if (/^[1-9]\d{0,5}$/.test(amount)) setRechargeUnits(amount);
         const qs = params.toString();
         window.history.replaceState(
             null,
@@ -229,7 +239,7 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
                             </p>
                         )}
                     </div>
-                    {SELLS_TOP_UP && <Button
+                    {paymentClosed ? <div className="max-w-xs">{paymentClosed}</div> : SELLS_TOP_UP && <Button
                         onClick={() => setRechargeOpen(true)}
                         className="bg-king-forest hover:bg-king-forest/90 font-bold"
                     >
@@ -423,6 +433,8 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
 
             <RechargeDialog
                 open={rechargeOpen}
+                initialUnits={rechargeUnits}
+                paymentClosed={paymentClosed}
                 onOpenChange={setRechargeOpen}
                 dict={dict}
                 onPaid={() => {

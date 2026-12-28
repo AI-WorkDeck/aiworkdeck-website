@@ -90,11 +90,12 @@ const CASES: Record<string, Case> = {
 
   'one site, admin address of the other': { base: 'onesite', site: 'cn', async check() {
     const { renderToStaticMarkup } = await react();
-    for (const page of [await import('@/app/[lang]/admin/page'), await import('@/app/[lang]/admin/telemetry/page')]) {
-      for (const adminSite of ['intl', 'bqt', 'circle', 'cn']) {
-        const props = { params: Promise.resolve({ lang: 'en' }), searchParams: Promise.resolve({ adminSite, circleSite: 'intl' }) };
-        assert.ok(renderToStaticMarkup(await (page.default as Json)(props)).length > 100, adminSite);
-      }
+    const admin = await import('@/app/[lang]/admin/page'), telemetry = await import('@/app/[lang]/admin/telemetry/page');
+    for (const adminSite of ['intl', 'bqt', 'circle', 'cn']) {
+      const props = { params: Promise.resolve({ lang: 'en' }), searchParams: Promise.resolve({ adminSite, circleSite: 'intl' }) };
+      assert.ok(renderToStaticMarkup(await (admin.default as Json)(props)).length > 100, adminSite);
+      // The old address of the statistics leads to the admin page, never to a site the brand does not have.
+      await assert.rejects((telemetry.default as Json)(props), { message: `redirect /en/admin?tab=telemetry${adminSite === 'cn' ? '&adminSite=cn' : ''}` });
     }
   } },
   'one site, admin tools for the other': { base: 'onesite', site: 'cn', async check() {
@@ -175,7 +176,7 @@ const CASES: Record<string, Case> = {
     assert.equal((await import('@/lib/appstore-subscription')).APPSTORE_PRO_MONTHLY, 'pro.monthly.cny.149');
     const { brand } = await import('@/lib/brand');
     assert.deepEqual(brand.pricing.cn!.topUp!.products!.wxvp, { credits_cny_10: 1000, credits_cny_50: 5000, credits_cny_100: 10000 });
-    assert.deepEqual([brand.pricing.cn!.topUp!.amounts, brand.pricing.intl!.topUp!.amounts], [[5000, 10000, 30000], [1000, 2000, 5000]]);
+    assert.deepEqual([brand.pricing.cn!.topUp!.amounts, brand.pricing.intl!.topUp!.amounts], [[1000, 5000, 10000, 30000], [1000, 2000, 5000]]);
     assert.deepEqual([brand.pricing.cn!.marketplace, brand.pricing.intl!.marketplace], [{ authorPercent: 70, paidSubmissions: true }, { authorPercent: 70, paidSubmissions: false }]);
     assert.deepEqual((await import('@/lib/products')).listFeatureProducts().map(f => f.priceCents), [1990, 1990]);
     const { computeSplit } = await import('@/lib/purchases');
@@ -200,11 +201,10 @@ const CASES: Record<string, Case> = {
     for (const p of ['/api/quiz/save', '/api/community/posts', '/api/community/chat', '/api/community/chat/stream']) assert.equal(status(p), 404, p);
     assert.doesNotMatch(JSON.stringify((await import('@/app/sitemap')).default()), /quiz|membership|community|pricing/);
     const { brand } = await import('@/lib/brand');
-    const { pickLocale } = await import('@/i18n-config');
     for (const lang of ['zh', 'en'] as const) {
       const html = `${await header(lang)}${await footer(lang)}`;
       assert.doesNotMatch(html, /\/(quiz|membership|community|pricing)\b|法人格|会员等级|聊天室|社区版|Community Edition/);
-      assert.ok(html.includes(`© ${new Date().getFullYear()} ${pickLocale(brand.company.legalName, lang)}`) && !/贡献者|contributors/i.test(html.slice(html.indexOf('©'))), 'the copyright names the company only');
+      assert.ok(html.includes(`© ${new Date().getFullYear()} ${lang === 'zh' ? brand.company.legalName.zh ?? brand.company.legalName.en : brand.company.legalName.en}`) && !/贡献者|contributors/i.test(html.slice(html.indexOf('©'))), 'the copyright names the company only');
       none(await render('start', lang), /社区版|Community Edition/, `${lang}: download page`);
       assert.ok((await render('about', lang)).includes('Based on AI WorkDeck.'), 'the line about the original project');
       assert.ok(html.includes(lang === 'zh' ? '单站版' : 'One-site Edition'), 'the edition stands in the footer');
@@ -635,6 +635,7 @@ async function copiedOrders() {
  */
 async function repeatedOrders() {
   const user = await signedIn();
+  (await import('./agreed-account.mjs' as string)).agreed('u1');
   const { getDb } = await import('@/lib/db');
   const { getOrder } = await import('@/lib/orders');
   const pay = await import('@/lib/payments');
@@ -724,14 +725,14 @@ async function ownPlugins() {
   const AdmZip = createRequire(path.join(ROOT, 'package.json'))('adm-zip') as Json;
   const key = crypto.generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }) as string;
   // The script runs as one bundled file.
-  const built = spawnSync(path.join(ROOT, 'node_modules/.bin/esbuild'), [path.join(ROOT, 'scripts/publish-plugin.mts'), '--bundle', '--platform=node', '--format=cjs', `--tsconfig=${path.join(ROOT, 'tsconfig.json')}`, `--outfile=${path.resolve('publish.cjs')}`, '--log-level=error'], { encoding: 'utf8' });
+  const built = spawnSync(path.join(ROOT, 'node_modules/.bin/esbuild'), [path.join(ROOT, 'scripts/publish-plugin.mts'), '--bundle', '--platform=node', '--format=cjs', '--external:better-sqlite3', `--tsconfig=${path.join(ROOT, 'tsconfig.json')}`, `--outfile=${path.resolve('publish.cjs')}`, '--log-level=error'], { encoding: 'utf8' });
   assert.equal(built.status, 0, `Error: ${built.stderr}`);
   const publish = (version: string, ...args: string[]) => {
     const zip = new AdmZip();
     zip.addFile('manifest.json', Buffer.from(JSON.stringify({ id: 'own', name: 'own', version, permissions: [], frontendEntry: 'web/index.html' })));
     zip.addFile('web/index.html', Buffer.from('<!doctype html><title>x</title>'));
     zip.writeZip('own.zip');
-    const r = spawnSync(process.execPath, ['publish.cjs', 'own.zip', ...args], { encoding: 'utf8', env: { ...process.env, BRAND_VARIANT: '', AWD_PLUGIN_SIGNING_KEY: key } });
+    const r = spawnSync(process.execPath, ['publish.cjs', 'own.zip', ...args], { encoding: 'utf8', env: { ...process.env, NODE_PATH: path.join(ROOT, 'node_modules'), BRAND_VARIANT: '', AWD_PLUGIN_SIGNING_KEY: key } });
     assert.equal(r.status, 0, `Error: ${r.stdout}${r.stderr}`);
     return r.stdout;
   };

@@ -194,12 +194,14 @@ function rtdnReq(notification: Record<string, unknown> | null, token: string | n
 }
 
 let seq = 0;
+const { agreedAccount } = await import('./agreed-account.mjs');
 async function newAccount(): Promise<string> {
   seq += 1;
   const identifier =
     siteConfig.id === 'intl'
       ? { email: `gp-${seq}@test.local` }
       : { phone: `1390015${String(8000 + seq).padStart(4, '0')}` };
+  agreedAccount(identifier);
   const res = await POST(req({ action: 'resolve', ...identifier, create: true }));
   assert.strictEqual(res.status, 200);
   return ((await res.json()) as { accountId: string }).accountId;

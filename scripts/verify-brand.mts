@@ -15,7 +15,7 @@ const { brand } = await import('@/lib/brand');
 const m = await import('@/lib/site-config');
 assert.equal(brand.isDefault, false, 'run this with AWD_BRAND_DIR set to another brand');
 
-const OURS = /aiworkdeck|workdeck\.ai|AI ?WorkDeck|公富|GONG FU|15041282/i; // brand-ok: what must be absent
+const OURS = /aiworkdeck|workdeck\.ai|AI ?WorkDeck|公富|GONG ?FU|15041282|Zhen Shan Mei|承澤|10745170/i; // brand-ok: what must be absent
 function clean(value: unknown) {
   const text = JSON.stringify(value);
   const hit = OURS.exec(text);

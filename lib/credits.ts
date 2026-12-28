@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3';
+import { assertAccountOpen } from './users';
 import { getDb } from './db';
 import { acceptsPostpaid, postpaidAvailable, reconcileCreditCase, postpaidPolicy } from './postpaid';
 import { captureServiceFunding, subscriptionFundingBudget, type ServiceFunding } from './subscription';
@@ -354,6 +355,7 @@ export function spendCredits(db: Database.Database, input: SpendInput): LedgerEn
     if (!Number.isInteger(amountCents) || amountCents <= 0) {
         throw new Error(`扣减金额必须为正整数（分）: ${amountCents}`);
     }
+    assertAccountOpen(userId);
     const nowIso = input.nowIso ?? new Date().toISOString();
     const excluded = new Set(input.excludeSourceKinds ?? []);
 
@@ -432,6 +434,7 @@ export function spendCredits(db: Database.Database, input: SpendInput): LedgerEn
  */
 export function recordZeroSpend(db: Database.Database, userId: string, meta: Record<string, unknown>, nowIso = new Date().toISOString()): LedgerEntry {
     assertTx(db);
+    assertAccountOpen(userId);
     return writeLedger(db, { userId, kind: 'service_spend', amountCents: 0, nowIso, meta: { ...meta, billedCents: 0 } });
 }
 

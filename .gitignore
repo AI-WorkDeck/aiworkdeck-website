@@ -93,6 +93,7 @@ secrets/
 *.generated.json
 /app/brand.generated.css
 /lib/fonts.generated.ts
+/lib/operator-change.generated.ts
 /app/icon.png
 /app/favicon.ico
 /brand-assets/

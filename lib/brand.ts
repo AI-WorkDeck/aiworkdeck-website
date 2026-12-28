@@ -9,8 +9,24 @@ import generated from './brand.generated.json';
 
 export interface ZhEn { zh: string; en: string; 'zh-Hant'?: string }
 
+/** A company that runs a site. */
+export interface BrandCompany {
+  legalName: { zh?: string; en: string };
+  shortName?: ZhEn;
+  registrationNo: string;
+  registrationLabel: ZhEn;
+  registeredAddress: ZhEn;
+  /** The parts of the address for structured data. */
+  postalAddress?: { streetAddress: string; addressLocality: string; addressRegion?: string; postalCode?: string; addressCountry: string };
+  incorporatedOn?: string;
+  registrationAuthority?: ZhEn;
+  legalRepresentative?: ZhEn;
+}
+
 export interface BrandSite {
   enabled: boolean;
+  /** Only where a site is run by another company than the brand's own. */
+  company?: BrandCompany;
   displayName: ZhEn;
   contactEmail: string;
   web: {
@@ -41,16 +57,7 @@ export interface Brand {
   names: Record<string, string | undefined>;
   /** The words next to the logo in the header, by URL code; none in the default brand, which has them in the dictionaries. */
   besideLogo: Record<string, string | undefined>;
-  company: {
-    legalName: ZhEn;
-    shortName: ZhEn;
-    registrationNo: string;
-    registrationLabel: ZhEn;
-    registeredAddress: ZhEn;
-    incorporatedOn?: string;
-    registrationAuthority: ZhEn;
-    legalRepresentative: ZhEn;
-  };
+  company: BrandCompany;
   contact: { supportEmail: string };
   sites: { default: 'cn' | 'intl'; cn?: BrandSite; intl?: BrandSite };
   ids: {

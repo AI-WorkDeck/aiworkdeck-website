@@ -7,13 +7,16 @@ import { i18n, isLocale, pickLocale } from '@/i18n-config';
 import { brand } from '@/lib/brand';
 import { SITE_PRICING } from '@/lib/saas-pricing';
 import { brandTexts } from '@/lib/brand-text';
+import type ownTexts from '@/content/legal/operator-change-texts/en.json';
+import { operatorChangeTexts } from '@/lib/operator-change.generated';
 
 const baseDictionaries = {
     en: () => import('@/dictionaries/en.json').then((module) => module.default),
     zh: () => import('@/dictionaries/zh.json').then((module) => module.default),
 };
 
-export type Dictionary = Awaited<ReturnType<typeof baseDictionaries.en>>;
+/** The entries of operator-change-texts are there for the default brand only. */
+export type Dictionary = Awaited<ReturnType<typeof baseDictionaries.en>> & typeof ownTexts;
 
 const PLURAL_CATEGORIES = new Set(['zero', 'one', 'two', 'few', 'many', 'other']);
 
@@ -79,13 +82,15 @@ function ownOffer(dictionary: Dictionary, locale: Locale): Dictionary {
 }
 
 async function build(locale: Locale): Promise<Dictionary> {
-    if (locale === 'en') return brandTexts(await baseDictionaries.en(), 'en');
-    if (locale === 'zh') return brandTexts(await baseDictionaries.zh(), 'zh') as unknown as Dictionary;
-    const base = await build(locale === 'zh-hant' ? 'zh' : 'en');
     // import() puts every dictionary into the build output. Reading the files from the checkout would let a running
     // server show the texts of a newer commit with older code while a deployment is under way.
-    const override: { default: unknown } = await import(`./dictionaries/${locale}.json`);
-    return deepMergeDictionary(base, brandTexts(override.default, locale));
+    const [texts, own] = await Promise.all([
+        locale === 'en' || locale === 'zh' ? baseDictionaries[locale]()
+            : import(`./dictionaries/${locale}.json`).then((module: { default: unknown }) => module.default),
+        operatorChangeTexts(locale),
+    ]);
+    const merged = deepMergeDictionary(brandTexts(texts, locale), brandTexts(own, locale)) as Dictionary;
+    return locale === 'en' || locale === 'zh' ? merged : deepMergeDictionary(await build(locale === 'zh-hant' ? 'zh' : 'en'), merged);
 }
 
 /** Dictionaries cannot change while the server runs, so each is built once, when its language is first asked for. */

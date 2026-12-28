@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Locale } from '@/i18n-config';
+import { privacyNotice, versionLinks } from '@/lib/operator-change.generated';
+import { VersionLinks } from '@/components/legal/VersionLinks';
 import { LegalDoc } from '@/components/legal/LegalDoc';
 import { hasLegalDoc, loadLegalDoc } from '@/content/legal';
+import { legalShownNote } from '@/content/legal/shown-language';
 import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy-links';
 import { pageAlternates } from '@/lib/page-metadata';
 import { crossSiteUrl, siteConfig } from '@/lib/site-config';
@@ -19,8 +22,9 @@ export default async function MobilePrivacyPage({ params }: { params: Promise<{ 
     if (!hasLegalDoc('mobile-privacy')) notFound();
     const { doc } = await loadLegalDoc('mobile-privacy', lang);
     const links = mobilePrivacyLinks(lang);
-    return <LegalDoc doc={doc} relatedResources={
+    return <LegalDoc doc={doc} notice={privacyNotice(lang)?.text} referenceNotice={legalShownNote(lang)} relatedResources={
         <nav aria-label={links.related} className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white">
+            <VersionLinks links={versionLinks('mobile-privacy', lang)} />
             <a className="underline" href={`/${lang}/legal/mobile-account-deletion`}>{links.deletion}</a>
             <a className="underline" href={`/${lang}/legal/privacy`}>{links.general}</a>
             {siteConfig.otherSite && <a className="underline" href={crossSiteUrl(siteConfig.otherSite.id, `/${lang}/legal/mobile-privacy`)}>{links.other}</a>}

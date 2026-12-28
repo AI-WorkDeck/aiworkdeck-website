@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { openWorkspace, adoptLegacyDatabase, listScopes, deleteScope, LEGACY_DATABASE_NAME } from "../src/storage.js";
-import { scopeForUser, resolveScope, exportScopeZip, countScopeFiles } from "../src/account-scope.js";
+import { scopeForUser, resolveScope, exportScopeZip, countScopeFiles, countGuestDocuments, guestNoticeDue } from "../src/account-scope.js";
 
 globalThis.IDBKeyRange ??= IDBKeyRange;
 globalThis.crypto ??= (await import("node:crypto")).webcrypto;
@@ -163,4 +163,40 @@ test("unsaved edits are never discarded without explicit confirmation", async ()
   assert.equal(await mayLeaveScope({ save: async () => {}, isDirty: () => true, confirmDiscard: confirm(null) }), false);
   assert.equal(await mayLeaveScope({ save: async () => {}, isDirty: () => true, confirmDiscard: confirm(true) }), true);
   assert.equal(asked, 3);
+});
+
+// dev-board#2607: after signing in, documents edited as a guest are not in the account's list. They are not
+// merged (that is the user's decision); the signed-in page says how many there are and how to get back to them.
+test("countGuestDocuments counts what a guest left, ignoring the untouched example, and never creates a guest store", async () => {
+  const indexedDB = new IDBFactory();
+  const sampleNames = ["服务合同（示例）.docx", "Service agreement (example).docx"];
+  assert.equal(await countGuestDocuments({ indexedDB, sampleNames }), 0);
+  assert.deepEqual(await listScopes({ indexedDB }), [], "counting must not create the guest database");
+
+  const guest = await openWorkspace({ indexedDB, scope: "guest" });
+  const temp = await guest.ensureTemporaryProject();
+  const sample = await guest.createFile({ projectId: temp.id, name: sampleNames[0], bytes: bytes(1) });
+  guest.close();
+  assert.equal(await countGuestDocuments({ indexedDB, sampleNames }), 0, "only the untouched example: nothing to mention");
+
+  const again = await openWorkspace({ indexedDB, scope: "guest" });
+  await again.createFile({ projectId: temp.id, name: "imported.docx", bytes: bytes(2) });
+  await again.saveFile(sample.id, bytes(3), 1);
+  again.close();
+  assert.equal(await countGuestDocuments({ indexedDB, sampleNames }), 2, "an imported document and an edited example both count");
+
+  // The account's own store is not read or changed.
+  const account = await scopeForUser({ id: 7 });
+  const wa = await openWorkspace({ indexedDB, scope: account });
+  assert.deepEqual(await wa.listProjects(), []);
+  wa.close();
+});
+
+test("guestNoticeDue: shown when guest documents exist, hidden once dismissed until more appear", () => {
+  assert.equal(guestNoticeDue({ scope: "guest", count: 3, dismissed: 0 }), false, "a guest is already looking at them");
+  assert.equal(guestNoticeDue({ scope: "u-1", count: 0, dismissed: 0 }), false);
+  assert.equal(guestNoticeDue({ scope: "u-1", count: 2, dismissed: 0 }), true);
+  assert.equal(guestNoticeDue({ scope: "u-1", count: 2, dismissed: 2 }), false);
+  assert.equal(guestNoticeDue({ scope: "u-1", count: 3, dismissed: 2 }), true);
+  assert.equal(guestNoticeDue({ scope: "u-1", count: 2, dismissed: Number.NaN }), true);
 });

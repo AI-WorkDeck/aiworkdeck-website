@@ -1,5 +1,9 @@
 import { type Locale } from '@/i18n-config';
+import { privacyNotice, versionLinks } from '@/lib/operator-change.generated';
+import { VersionLinks } from '@/components/legal/VersionLinks';
 import { LegalDoc } from '@/components/legal/LegalDoc';
+import { inAppLinks } from '@/content/legal/previous-link';
+import { legalShownNote } from '@/content/legal/shown-language';
 import { hasLegalDoc, loadLegalDoc } from '@/content/legal';
 import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy-links';
 import { crossSiteUrl, siteConfig } from '@/lib/site-config';
@@ -14,10 +18,11 @@ export default async function MobilePrivacyPage({ params, searchParams }: {
     const general = scope === 'general' || !hasLegalDoc('mobile-privacy');
     const { doc, referenceNotice } = general
         ? await loadLegalDoc('privacy', lang)
-        : { doc: (await loadLegalDoc('mobile-privacy', lang)).doc, referenceNotice: undefined };
+        : { doc: (await loadLegalDoc('mobile-privacy', lang)).doc, referenceNotice: legalShownNote(lang) };
     const links = mobilePrivacyLinks(lang);
-    return <LegalDoc doc={doc} referenceNotice={referenceNotice} relatedResources={
+    return <LegalDoc doc={inAppLinks(doc, lang)} notice={privacyNotice(lang, `/mobile-account/${lang}`)?.text} referenceNotice={referenceNotice} relatedResources={
         <nav aria-label={links.related} className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white">
+            <VersionLinks links={versionLinks(scope === 'general' ? 'privacy' : 'mobile-privacy', lang, `/mobile-account/${lang}`)} />
             <a className="underline" href={`/mobile-account/${lang}/deletion`}>{links.deletion}</a>
             {hasLegalDoc('mobile-privacy') && <a className="underline" href={`/mobile-account/${lang}/privacy${scope === 'general' ? '' : '?scope=general'}`}>{scope === 'general' ? links.mobile : links.general}</a>}
             {siteConfig.otherSite && <a className="underline" href={crossSiteUrl(siteConfig.otherSite.id, `/mobile-account/${lang}/privacy`)}>{links.other}</a>}

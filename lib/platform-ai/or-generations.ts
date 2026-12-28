@@ -22,6 +22,9 @@ import { getExchangeRateInfo } from '../ai-config';
 import { getSpendableBalance, spendCredits } from '../credits';
 import { captureServiceFunding, type ServiceFunding } from '../subscription';
 import { CIRCLE_DEEPSEEK_SOURCE_KIND, getCircleDeepseekBalanceCents, getUserMarginMultiplier } from '../circle-firms';
+import { isAccountClosed } from '../users';
+import { openReview } from '../closed-account-review';
+import { tombstoneUserId } from '../tombstone';
 import { decryptKeyMaterial, getActiveKeyRow, type OrKeyRow } from '../openrouter-keys';
 import * as mgmt from '../openrouter-mgmt';
 import { add, addAiCharge, exactCents, sub, toNumber, totalAiCarryAmount } from '../ai-carry';
@@ -134,6 +137,14 @@ export async function settlePendingGenerationsLocked(userId: string): Promise<{ 
     const remote = await mgmt.getKey(key.orKeyHash);
     withTransaction(tx => {
       const k = tx.prepare('SELECT * FROM openrouter_keys WHERE id=?').get(keyId) as KeyRow;
+      // 等外部查询期间账户注销了：不写回旧编号，这次用量由平台承担，登记给人核对
+      if (isAccountClosed(userId)) {
+        const costUsd = toNumber(add(...ready.map(g => g.costUsd)));
+        for (const g of ready) finalize(g, 'rejected', g.costUsd, g.createdAtProvider, null, tx);
+        openReview(tx, `usage:${ready[0].genId}`, 'usage', { account: tombstoneUserId(userId), calls: ready.length, providerCostUsd: costUsd });
+        out.rejected += ready.length;
+        return;
+      }
       const readAt = Date.parse(k.usageReadAt ?? k.createdAt);
       const keyBorn = Date.parse(k.createdAt) - SKEW_MS;
       let unbilled = remote.usageUsd - (k.settledUsageUsd ?? remote.usageUsd);

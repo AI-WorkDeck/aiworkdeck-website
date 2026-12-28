@@ -1,3 +1,4 @@
+import { withTransaction } from '@/lib/db';
 import fs from 'fs';
 import path from 'path';
 import { NextRequest, NextResponse } from 'next/server';
@@ -16,10 +17,10 @@ export async function GET(request: NextRequest) {
     const ref = request.nextUrl.searchParams.get('ref');
     if (ref) {
         try {
-            fs.appendFileSync(
+            withTransaction(() => fs.appendFileSync(
                 path.join(process.cwd(), 'data', 'start-refs.jsonl'),
                 JSON.stringify({ at: new Date().toISOString(), ref: ref.slice(0, 64), mobile: /Mobile|Android|iPhone|iPad/i.test(ua), app: true }) + '\n'
-            );
+            ));
         } catch { /* 统计尽力而为 */ }
     }
 

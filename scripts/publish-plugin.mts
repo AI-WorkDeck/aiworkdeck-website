@@ -11,6 +11,9 @@
  *   set -a && . ./.env.local && set +a
  *   node publish-plugin.mjs <插件.zip> [--price-cents N] [--dry-run]
  *
+ * 写 plugins.json 要与站点进程共用数据库锁，所以打包时加 `--external:better-sqlite3`（用站点目录自己的模块），
+ * 产物放在站点目录里，用 node v22 运行。
+ *
  * 本地自测（不碰真实数据）：在一个空目录里跑，data/ 会建在那个空目录下。
  */
 import fs from 'fs';

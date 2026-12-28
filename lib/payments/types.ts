@@ -94,6 +94,8 @@ export interface ChannelSettlement {
   channel: PaymentChannelId;
   outTradeNo: string;
   paid: boolean;
+  /** 通道说这张单已经关闭，再也付不了（微信：超过 7 天没付、或主动关单）。 */
+  closed?: boolean;
   amountMinor: number;
   currency: CurrencyCode;
   /** 通道侧收款流水号（微信 transaction_id / Stripe payment_intent）。 */
@@ -116,6 +118,8 @@ export interface PaymentChannelAdapter {
   parseWebhook(headers: Headers, rawBody: string): Promise<ChannelSettlement | null>;
   /** 主动回查。查不到（或本通道无从回查）返回 null。 */
   queryCharge(outTradeNo: string): Promise<ChannelSettlement | null>;
+  /** 关掉一张没付的单，之后不能再付。已付或关不了时抛错。通道没有这个能力就不实现。 */
+  cancelCharge?(outTradeNo: string): Promise<void>;
 }
 
 /**

@@ -148,9 +148,9 @@ export async function Footer({ lang, dict }: FooterProps) {
                         （国际站是 .ai 域名 + 境外服务器，不可备案，标了就是虚假标注）。 */}
                     <div className="flex flex-col items-start gap-1.5 leading-relaxed lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-4 lg:gap-y-0">
                         <p className="text-neutral-gray-medium">
-                            {brand.isDefault ? dict.common.footer.copyright.replace('{year}', new Date().getFullYear().toString()) : `© ${new Date().getFullYear()} ${pickLocale(brand.company.legalName, lang)}`}
+                            {brand.isDefault ? dict.common.footer.copyright.replace('{year}', new Date().getFullYear().toString()) : `© ${new Date().getFullYear()} ${(lang.startsWith('zh') && siteConfig.legalEntity.nameZh) || siteConfig.legalEntity.nameEn}`}
                         </p>
-                        {/* 国际站同时展示中文法定名称、英文名称与统一社会信用代码。 */}
+                        {/* 国际站展示运营公司的名称与登记号。 */}
                         {siteConfig.id === 'intl' ? (
                             <p className="text-neutral-gray-medium">
                                 {publicEntity.nameZh

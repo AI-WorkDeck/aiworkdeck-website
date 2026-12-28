@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
+import { withTransaction } from './db';
 import { findUserById, isDeletedUser, recordUserLogin, User } from './users';
 
 const SESSIONS_FILE = path.join(process.cwd(), 'data', 'sessions.json');
@@ -42,6 +43,7 @@ function writeSessions(sessions: Session[]) {
 }
 
 export function createSession(userId: string): { token: string; expiresAt: string } {
+  return withTransaction(() => {
   const now = Date.now();
   const token = crypto.randomBytes(32).toString('hex');
   const session: Session = {
@@ -57,19 +59,24 @@ export function createSession(userId: string): { token: string; expiresAt: strin
   writeSessions(sessions);
   recordUserLogin(userId, session.createdAt);
   return { token, expiresAt: session.expiresAt };
+  });
 }
 
 export function deleteSession(token: string) {
+  return withTransaction(() => {
   writeSessions(readSessions().filter(s => s.token !== token));
+  });
 }
 
 /** 注销账户：一次踢掉该用户的全部会话（不止当前这台设备）。返回删掉的条数。 */
 export function deleteSessionsByUser(userId: string): number {
+  return withTransaction(() => {
   const sessions = readSessions();
   const kept = sessions.filter(s => s.userId !== userId);
   const removed = sessions.length - kept.length;
   if (removed > 0) writeSessions(kept);
   return removed;
+  });
 }
 
 export function getUserByToken(token: string | undefined): User | undefined {

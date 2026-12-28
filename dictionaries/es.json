@@ -1014,7 +1014,7 @@
   },
   "authPage": {
     "loginTitle": "Iniciar sesión",
-    "registerTitle": "Registrarse",
+    "registerTitle": "Crear una cuenta",
     "loginTab": "Iniciar sesión",
     "registerTab": "Registro",
     "account": "Nombre de usuario o correo electrónico",
@@ -1032,6 +1032,7 @@
     "submitNew": "Enviar nueva habilidad",
     "viewPublic": "Ver perfil público",
     "errors": {
+      "terms_required": "Las condiciones se han actualizado. Actualice la página e inténtelo de nuevo.",
       "invalid_credentials": "Nombre de usuario o contraseña incorrectos",
       "invalid_username": "Formato de nombre de usuario no válido",
       "invalid_email": "Introduzca una dirección de correo electrónico válida",
@@ -1080,6 +1081,9 @@
     "agreeMid": " y la ",
     "privacyLink": "Política de Privacidad",
     "agreeSuffix": ", que incluyen un límite de responsabilidad y una cláusula de arbitraje.",
+    "agreeBoxPrefix": "He leído y acepto los ",
+    "agreeBoxSuffix": ", que incluyen un límite de responsabilidad y una cláusula de arbitraje.",
+    "agreeBoxNeeded": "Marque esta casilla para continuar.",
     "siteNoticeBody": "Esta es su cuenta de {site}. {other} utiliza un sistema de cuentas independiente: las cuentas, el saldo de Créditos, las compras y las claves de cuenta no se comparten, y tendría que registrarse allí por separado.",
     "siteNoticeLink": "Ir a {other}",
     "phoneTab": "Teléfono",
@@ -1184,6 +1188,7 @@
     "ledgerEmpty": "Aún no hay transacciones",
     "aiCarryLine": "Los cargos pequeños se suman y se descuentan de tu saldo en pasos de {unit}. Aún no descontado: {amount}.",
     "searchPriceCorrection": "Corrección del precio de la búsqueda web",
+    "backgroundModelRefund": "El procesamiento en segundo plano usó un modelo más caro; se ha devuelto la diferencia",
     "colTime": "Hora",
     "colKind": "Tipo",
     "colAmount": "Importe",
@@ -1216,7 +1221,9 @@
     "qrHint": "El pago se confirma automáticamente después de pagar",
     "rechargeSuccess": "Recarga realizada, saldo actualizado",
     "payConfirmed": "Pago confirmado, su pedido está completo",
-    "rechargeTimeout": "El pago ha superado el tiempo de espera, vuelve a empezar",
+    "rechargeTimeout": "El pago aún no está confirmado. Si ya ha pagado, no vuelva a pagar: se abonará automáticamente cuando se confirme. Si no, todavía puede escanear el código de arriba.",
+    "codeExpired": "Este código ha caducado. Si ya ha pagado, no vuelva a pagar: se abonará automáticamente cuando se confirme. Si no, solicite un código nuevo.",
+    "newCode": "Obtener un código nuevo",
     "rechargeFailed": "El pago ha fallado",
     "rechargePendingTitle": "Pago aún no confirmado",
     "rechargePendingHint": "Si ya ha pagado, actualice esta página en un momento para ver el resultado. Si aún no aparece, contáctenos con su número de pedido.",
@@ -1297,8 +1304,14 @@
       "Las habilidades, plugins y funciones que hayas comprado no se pueden recuperar y no se transfieren al otro sitio.",
       "El saldo recargado no se reembolsa al eliminar la cuenta: mientras quede saldo reembolsable, envíanos un correo para gestionar primero el reembolso y luego elimina. Los créditos de recompensa se anulan según los términos.",
       "Los registros de transacciones no se pueden eliminar, ya que la conservación es obligatoria por ley, pero ya no contienen tu identidad.",
+      "Si tenemos registros de que aceptaste que el contenido de IA pueda procesarse fuera de China continental, o de que retiraste esa aceptación, esos registros (ID de la cuenta, contenido y fecha de cada consentimiento o retirada, versión del aviso y origen del registro) se conservan como prueba durante 3 años tras la eliminación y después se borran. Si hay una reclamación, una consulta de un regulador o una disputa, se conservan hasta que se resuelva.",
+      "La dirección de tu perfil público dejará de funcionar.",
+      "Tu nombre de usuario ya no se podrá usar y nadie más podrá registrarlo.",
       "Las habilidades y plugins que hayas enviado permanecen en el marketplace (acreditados a «Usuario eliminado», y los de pago pasan a ser gratuitos); las copias ya distribuidas no se ven afectadas."
     ],
+    "dangerOpenRequest": "Todavía tiene una solicitud abierta. La conservaremos hasta que se cierre y le responderemos por correo electrónico. Una vez cerrada, solo conservamos el número, el tipo, las fechas y el estado de la solicitud, y los eliminamos 3 años después del cierre.",
+    "dangerOpenRequestNoEmail": "Todavía tiene una solicitud abierta. La conservaremos hasta que se cierre. Una vez cerrada, solo conservamos el número, el tipo, las fechas y el estado de la solicitud, y los eliminamos 3 años después del cierre.",
+    "dangerAppleRenew": "Eliminar la cuenta no cancela las suscripciones de Apple con renovación automática. Cancélalas primero en los ajustes de suscripciones de Apple.",
     "dangerConfirmHint": "Para confirmar, escribe tu nombre de usuario exactamente:",
     "dangerConfirmPlaceholder": "Escribe tu nombre de usuario",
     "dangerCancel": "Cancelar",
@@ -1306,10 +1319,12 @@
     "dangerDeleting": "Eliminando…",
     "dangerMismatch": "No coincide. Escribe el nombre de usuario mostrado arriba, carácter por carácter.",
     "dangerUnauthorized": "Tu sesión ha expirado. Actualiza la página, inicia sesión de nuevo y reintenta.",
-    "dangerFailed": "La eliminación no se completó. No se cambió nada; inténtalo de nuevo más tarde.",
+    "dangerFailed": "Tu cuenta aún no se ha eliminado. Inténtalo de nuevo.",
     "dangerBlockedTitle": "Esta cuenta no puede eliminarse por autoservicio en este momento",
     "dangerBlockedAction": "Escribe a {email} y nos encargaremos de ello",
     "dangerDoneTitle": "Cuenta eliminada",
+    "dangerClosedTitle": "Cuenta cerrada",
+    "dangerCleaning": "Tu cuenta está cerrada. Los datos restantes se eliminarán en unos minutos. No tienes que hacer nada más.",
     "dangerDoneLead": "Esto es lo que se ha hecho:",
     "dangerDoneBtn": "Entendido",
     "joinedAt": "Se unió",
@@ -1547,6 +1562,32 @@
     "rechargeProTipCta": "Activar Personal Pro por [[price.intro]] ->",
     "dangerFactOneSite": "Las habilidades, plugins y funciones que hayas comprado no se pueden recuperar."
   },
+  "accountRequest": {
+    "title": "Enviar una solicitud",
+    "desc": "Solicite aquí un reembolso, una copia de sus datos o cualquier otra gestión sobre su información personal.",
+    "kindLabel": "Tipo de solicitud",
+    "kindRefund": "Reembolso",
+    "kindExport": "Exportar mis datos",
+    "kindOther": "Otra solicitud sobre información personal",
+    "detailsLabel": "Detalles (opcional)",
+    "detailsHint": "Hasta {n} caracteres, sin archivos adjuntos. No incluya contraseñas.",
+    "submit": "Enviar",
+    "doneNumber": "Número de solicitud {id}",
+    "doneKeep": "Guarde este número.",
+    "another": "Enviar otra",
+    "listTitle": "Sus solicitudes",
+    "statusReceived": "Recibida",
+    "statusProcessing": "En curso",
+    "statusDone": "Completada",
+    "deletePrompt": "¿Quiere eliminar su cuenta?",
+    "deleteLink": "Eliminar cuenta",
+    "signedOutLink": "¿No puede iniciar sesión? Envíe una solicitud",
+    "signedOutDesc": "Escriba el correo con el que se registró. Cuando lo confirme con un código, podrá enviar la solicitud sin iniciar sesión.",
+    "backToSignIn": "Volver al inicio de sesión",
+    "tooLong": "Los detalles pueden tener hasta {n} caracteres. Acorte el texto.",
+    "tooManyToday": "Ha alcanzado el límite de solicitudes de hoy. Inténtelo de nuevo mañana.",
+    "codeCooldown": "Espere un minuto e inténtelo de nuevo."
+  },
   "purchase": {
     "buy": "Comprar",
     "owned": "En propiedad",
@@ -1559,7 +1600,10 @@
     "success": "Compra completada",
     "successHint": "El derecho está en tu cuenta; conecta la aplicación de escritorio para usarlo.",
     "close": "Cerrar",
-    "timeout": "El pago ha superado el tiempo de espera, vuelve a empezar",
+    "timeout": "El pago aún no está confirmado. Si ya ha pagado, no vuelva a pagar: se abonará automáticamente cuando se confirme. Si no, todavía puede escanear el código de arriba.",
+    "expired": "Este código ha caducado. Si ya ha pagado, no vuelva a pagar: se abonará automáticamente cuando se confirme. Si no, solicite un código nuevo.",
+    "expiredTitle": "Pago aún no confirmado",
+    "newCode": "Obtener un código nuevo",
     "failed": "El pago ha fallado",
     "retry": "Reintentar",
     "creating": "Creando el pedido…",
@@ -1719,6 +1763,41 @@
         "0.97.1: las extensiones pasarán a usar una nueva firma de seguridad. Las que ya tiene siguen funcionando. Para instalar extensiones publicadas con la nueva firma, actualice primero a esta versión."
       ]
     },
+    "release0980": {
+      "headline": "Nueva sección «Asistentes»; Windows también permite cambiar entre «Conversación» y «Banco de trabajo»",
+      "knownIssues": {
+        "title": "Problemas conocidos: en estos casos se puede perder contenido",
+        "items": [
+          {
+            "what": "El texto que acaba de cambiar en un cuadro de texto de PowerPoint o en una celda de Excel puede no escribirse en el archivo al guardar, aunque aparezca «Guardado». Ocurre con más frecuencia en Windows.",
+            "workaround": "Por ahora: después de guardar, cierre el archivo y vuelva a abrirlo para comprobarlo. Haga los cambios importantes de presentaciones y hojas de cálculo en PowerPoint, Excel o WPS. Las versiones anteriores tienen el mismo problema. La corrección para PowerPoint está prevista para la 0.98.1; el contenido de las celdas de Excel que aún no se ha confirmado con Intro se corregirá en una versión posterior."
+          },
+          {
+            "what": "En Mac y Windows, cambiar solo las mayúsculas o minúsculas del nombre de un archivo, o importar, subir, copiar, mover o descomprimir un archivo cuyo nombre solo se diferencia en eso de otro existente, hace que se pierda el archivo original.",
+            "workaround": "Por ahora: para cambiar mayúsculas o minúsculas, ponga primero otro nombre al archivo y después el que desea. Antes de añadir archivos, compruebe que no haya ninguno cuyo nombre solo se diferencie en eso. Las versiones anteriores tienen el mismo problema. La corrección está prevista para la 0.98.1."
+          },
+          {
+            "what": "En los proyectos cuyos archivos se guardan dentro de la aplicación, si cambia el nombre de una carpeta y vuelve a usar el nombre anterior, los archivos con el mismo nombre de las dos carpetas pueden sobrescribirse entre sí. Los proyectos abiertos desde una carpeta de su ordenador no se ven afectados.",
+            "workaround": "Por ahora: después de cambiar el nombre de una carpeta, no cree, importe ni nombre otra carpeta con el nombre anterior. Las versiones anteriores tienen el mismo problema. La corrección está prevista para la 0.98.1."
+          },
+          {
+            "what": "Cuando la IA crea una presentación con el mismo nombre que un archivo que ya está en el proyecto, el archivo existente se sobrescribe.",
+            "workaround": "Por ahora: elija otro nombre antes de generarla. Si ya se sobrescribió un archivo, vuelva en «Versiones» al estado anterior a la generación; todo el proyecto vuelve atrás. La corrección está prevista para la 0.99.0."
+          },
+          {
+            "what": "Al copiar, mover, renombrar o descomprimir un archivo en un lugar donde antes había otro con el mismo nombre que ahora está en la papelera de reciclaje, el contenido de ese archivo anterior se sobrescribe y no se recupera al restaurarlo. Ocurre lo mismo con un archivo de ese nombre que está en la carpeta de su ordenador pero aún no aparece en el proyecto.",
+            "workaround": "Por ahora: mire primero en la papelera de reciclaje. Si hay un archivo con el mismo nombre, restáurelo o ponga otro nombre al archivo nuevo. Después de añadir un archivo a la carpeta de su ordenador, espere a que aparezca en el proyecto. Las versiones anteriores tienen el mismo problema. La corrección está prevista, a más tardar, para la 0.99.0."
+          }
+        ]
+      },
+      "items": [
+        "Nueva sección «Asistentes»: desde la barra izquierda puede conversar con un asistente, encargarle trabajo continuado en «Instrucciones permanentes», ver lo que le espera en «Pendiente de decisión» y gestionar su memoria y su perfil.",
+        "En Windows ya puede cambiar entre «Conversación» y «Banco de trabajo»: en la primera habla con la IA y redacta; en el segundo abre los expedientes, el árbol de archivos y el editor.",
+        "La IA conoce sus decisiones: en la siguiente respuesta sabe cuáles de sus cambios aceptó, rechazó, deshizo o modificó usted, también después de reiniciar.",
+        "Word y Excel más precisos: en las copias limpias de Word se quitan bien las columnas de tabla eliminadas y se unen bien las marcas de párrafo eliminadas. Una fórmula de Excel sin resultado guardado se trata como desconocida, no como 0.",
+        "Seguridad: controles de acceso más estrictos para proyectos y archivos. Si tiene su propio servidor con varios usuarios, actualícelo cuanto antes."
+      ]
+    },
     "release0960": {
       "headline": "Motor de documentos mejorado con sombreado de comentarios, respaldo de actualizaciones desde China continental y espacio IA más limpio",
       "items": [
@@ -1873,7 +1952,7 @@
       "wxFailed": "No se pudo abrir el mini programa. Verifique su contacto y cree una contraseña a continuación.",
       "wxOr": "O verifique su contacto y cree una contraseña a continuación",
       "readyTitle": "Cuenta lista",
-      "readyDesc": "[[brand]] se instala en su ordenador. Abra la siguiente dirección en su navegador de escritorio e inicie sesión para descargarla.",
+      "readyDesc": "[[brand]] funciona en su ordenador. Abra la siguiente dirección en su ordenador para descargarlo y, después, inicie sesión con esta cuenta.",
       "desktopStep": "Abrir en su navegador de escritorio",
       "copyLink": "Copiar enlace de descarga",
       "copied": "Copiado",
@@ -1953,8 +2032,9 @@
       },
       "login": {
         "title": "Abrir la aplicación de escritorio e iniciar sesión",
-        "descPhone": "Abra [[brand]]: lo primero que verá es la pantalla de inicio de sesión. Inicie sesión con su número de teléfono y su contraseña. ¿Es nuevo? Elija «¿Aún sin contraseña? Crea una», verifique su número y establezca una contraseña.",
-        "descEmail": "Abra [[brand]]: lo primero que verá es la pantalla de inicio de sesión. Inicie sesión con su correo electrónico y su contraseña. ¿Es nuevo? Elija «¿Aún sin contraseña? Crea una», verifique su correo electrónico y establezca una contraseña.",
+        "descPhone": "Abra [[brand]]. Le pedirá que inicie sesión la primera vez que use la IA. Inicie sesión con su número de teléfono y su contraseña. ¿Es nuevo? Elija «Primera vez / Crear contraseña», verifique su número y establezca una contraseña.",
+        "descEmail": "Abra [[brand]]. Le pedirá que inicie sesión la primera vez que use la IA. Inicie sesión con su correo electrónico y su contraseña. ¿Es nuevo? Elija «Primera vez / Crear contraseña», verifique su correo electrónico y establezca una contraseña.",
+        "firstTime": "Primera vez / Crear contraseña",
         "mockSubtitle": "El banco de trabajo de IA para profesionales del Derecho",
         "phonePlaceholder": "Número de teléfono",
         "emailPlaceholder": "Dirección de correo electrónico",
@@ -2289,6 +2369,7 @@
       "footnote": "La asignación caduca en cada periodo y no es efectivo. El uso adicional se detiene a menos que active el gasto desde la cartera. Las funciones locales ilimitadas no eliminan los límites de almacenamiento en la nube.",
       "checkout": {
         "choosePlan": "Elija un plan Pro",
+        "pay": "Pagar",
         "monthly": "Mensual",
         "perMonth": "/ mes",
         "continue": "Pagar con WeChat",
@@ -2296,7 +2377,10 @@
         "scan": "WeChat Pay · Personal Pro",
         "qrHint": "El acceso empieza justo después del pago. Compra única, sin renovación automática.",
         "amountLabel": "Importe",
-        "timeout": "La confirmación del pago ha agotado el tiempo de espera. Si se le ha cobrado, consulte su página de cuenta en breve.",
+        "timeout": "El pago aún no está confirmado. Si ya ha pagado, no vuelva a pagar: se abonará automáticamente cuando se confirme. Si no, todavía puede escanear el código de arriba.",
+        "expired": "Este código ha caducado. Si ya ha pagado, no vuelva a pagar: se abonará automáticamente cuando se confirme. Si no, solicite un código nuevo.",
+        "expiredTitle": "Pago aún no confirmado",
+        "newCode": "Obtener un código nuevo",
         "failed": "No se ha podido crear el pedido",
         "retry": "Reintentar",
         "close": "Ahora no",
@@ -2699,7 +2783,7 @@
     "metaTitle": "Espacio de trabajo del proyecto y herramientas del lateral",
     "metaDescription": "Explore los archivos de proyecto, la búsqueda, la redacción, los plugins, los Skills, el portapapeles y los favoritos de [[brand]] mediante capturas reales del escritorio.",
     "backToHome": "Volver al inicio",
-    "eyebrow": "[[brand]] / EL LATERAL",
+    "eyebrow": "[[brand.upper]] / EL LATERAL",
     "title": "Tu proyecto, al alcance de la mano.",
     "subtitle": "Explorador, resumen del proyecto, búsqueda de archivos, anonimización, plugins y Skills. Cada imagen es una captura real del cliente; el expediente es ficticio.",
     "closeLead": "Reúne tus fuentes, tu editor y la IA en un solo lugar.",
@@ -2748,7 +2832,7 @@
       "redaction": {
         "label": "Redacción de datos sensibles",
         "title": "Revisa los detalles sensibles antes de compartir.",
-        "body": "La herramienta de redacción se abre en el panel izquierdo. Elige un archivo, revisa la vista previa y genera una copia. Añade términos sensibles y elige sustituciones numeradas o enmascaramiento con asteriscos.",
+        "body": "La herramienta de redacción se abre en el panel izquierdo. Elige un archivo, lee toda la vista previa y genera una copia. La detección automática puede pasar algo por alto; añade lo que falte como términos sensibles. Elige sustituciones numeradas o enmascaramiento con asteriscos.",
         "points": [
           "Reglas locales, sin llamadas al LLM",
           "DOCX, PDF basado en texto y texto UTF-8",
@@ -2890,6 +2974,7 @@
       "ep-start-01": "instalar permisos iniciar sesión cuenta micrófono",
       "ep-start-03": "diseño ajustes paneles",
       "ep-start-04": "comentarios error soporte contacto",
+      "ep-start-05": "asistente a su hora tareas fijas instrucciones permanentes periódicas plazos vista recordatorio borrador",
       "ep-lit-01": "teléfono móvil sincronizar foto subir",
       "ep-lit-02": "OCR reconocimiento de texto imagen",
       "ep-lit-03": "grabar audio transcribir transcripción reunión",
@@ -2934,6 +3019,9 @@
       "team": "Trabajo en equipo",
       "ext": "Extensiones"
     },
+    "episodeNotes": {
+      "ep-lit-09": "La detección automática puede pasar algo por alto. Lee toda la copia antes de dársela a la AI."
+    },
     "episodes": {
       "ep-nonlit-01": "Diligencia debida: cotejar la lista con los anexos originales",
       "ep-nonlit-02": "Contratos relevantes: revisar cláusulas y documentos de respaldo",
@@ -2951,6 +3039,7 @@
       "ep-start-02": "Con tantos chats de AI, ¿por qué un espacio de trabajo?",
       "ep-start-03": "¿Puedo organizar la interfaz a mi manera?",
       "ep-start-04": "¿Algún problema? Cómo avisar a los desarrolladores",
+      "ep-start-05": "Muchos casos, fechas que no se pueden olvidar: ¿puede alguien vigilarlas por ti?",
       "ep-lit-01": "Cómo llegan las fotos del lugar al expediente",
       "ep-lit-02": "¿Todavía transcribes a mano fotos y escaneos?",
       "ep-lit-03": "Convertir grabaciones de entrevistas en texto, rápido",
@@ -2986,18 +3075,24 @@
       "registryLinkLabel": "Sistema Nacional de Publicidad de Información Crediticia Empresarial",
       "registrationAuthority": "Autoridad de registro",
       "legalRepresentative": "Representante legal",
-      "registryText": "Busque el nombre registrado en chino o el código unificado de crédito social para verificar el registro de la empresa."
+      "registryText": "Busque el nombre registrado en chino o el código unificado de crédito social para verificar el registro de la empresa.",
+      "intl": {
+        "intro": "[[brand]] es un espacio de trabajo de IA de código abierto. El sitio internacional está operado por {company}.",
+        "companyName": "Denominación social",
+        "registeredOffice": "Domicilio registrado",
+        "registryLinkLabel": "Búsqueda de entidades de Delaware",
+        "registryText": "Busque por denominación social o número de expediente para verificar el registro de la empresa."
+      }
     },
     "operator": "Operador del servicio",
     "controller": "Responsable del tratamiento",
     "identity": "{role}: {company}, constituida en Pekín, China. Código unificado de crédito social: {number}. Domicilio registrado: {address}. Contacto: {email}.",
-    "separateServices": "{site} y {otherSite} son operados por la misma empresa. Sus infraestructuras, bases de datos, cuentas, contraseñas, saldos, derechos adquiridos y claves de cuenta siguen separados y no son transferibles. Para usar el otro sitio, regístrese allí y consulte sus condiciones y política de privacidad.",
-    "crossBorder": "El operador y responsable del tratamiento se encuentra en China continental; el servicio internacional se aloja en Singapur y utiliza proveedores de otros países. Si está en el EEE, Reino Unido u otro país con normas de transferencia, sus datos se transfieren fuera de ese país en los siguientes casos:",
+    "identityIntl": "{role}: {company}, sociedad (corporation) constituida en Delaware, Estados Unidos. Número de expediente (File Number) de Delaware: {number}. Domicilio registrado: {address}. Contacto: {email}.",
+    "separateServices": "{site} está operado por {mainlandCompany}. {otherSite} es el sitio internacional, operado por {intlCompany} conforme a sus propios términos. Las bases de datos, las cuentas, las contraseñas, los saldos, los derechos adquiridos y las claves de cuenta de los dos servicios son independientes y no son transferibles. Para utilizar el otro sitio, regístrese en él y consulte sus términos y su política de privacidad.",
     "controllerHosting": "China continental (responsable); Singapur (alojamiento)",
     "revision": "Datos de la empresa revisados el {date}",
     "financialRetention": "Al menos 7 años desde el cierre del ejercicio correspondiente, o más si lo exige la ley aplicable. Cerrar la cuenta no reduce ese plazo; los registros se conservan con acceso restringido únicamente para fines contables.",
-    "mobileHostingCn": "Los servidores y el almacenamiento de objetos del servicio de China están en China continental.",
-    "mobileHostingIntl": "Los servidores y el almacenamiento de objetos del servicio internacional están en Singapur."
+    "mobileHostingCn": "Los servidores y el almacenamiento de objetos del servicio de China están en China continental."
   },
   "contributorsPage": {
     "metaTitle": "Colaboradores | [[brand]]",
@@ -3035,5 +3130,18 @@
     "dataCreditsTitle": "Créditos de datos",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "La detección del país para los modelos de IA usa la base de datos IP to Country Lite, con licencia CC BY 4.0."
-  }
+  },
+  "accountReady": {
+    "title": "Tu cuenta está lista",
+    "signedInAs": "Cuenta: {account}",
+    "downloadMac": "Descargar para Mac",
+    "downloadWin": "Descargar para Windows",
+    "downloadOther": "Descargar la aplicación de escritorio",
+    "downloading": "Descargando",
+    "downloadingNext": "Cuando esté instalada, abre la aplicación e inicia sesión con esta cuenta.",
+    "web": "Empezar ahora en el navegador",
+    "webNote": "Sin instalar nada. El primer inicio descarga unos 100 MB.",
+    "account": "Ir a mi cuenta"
+  },
+  "tushareProRequired": "Los datos básicos de Tushare están incluidos en Pro, sin coste por consulta."
 }

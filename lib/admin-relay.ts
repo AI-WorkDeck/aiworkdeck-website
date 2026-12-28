@@ -5,9 +5,14 @@ import { SITE_ID, siteConfig, siteOrigins } from './site-config';
 // Explicit route/method allowlist: neither login nor another relay can be reached.
 const ROUTES: Array<[RegExp, string[]]> = [
   [/^admin\/(overview|quiz|telemetry)$/, ['GET']],
+  // 首屏：只有汇总数，不含任何账号信息（lib/admin-summary.ts）
+  [/^admin\/summary$/, ['GET']],
+  [/^admin\/(users|installs|charges)$/, ['GET']],
+  [/^admin\/users\/[\w-]+$/, ['GET']],
+  [/^admin\/(marks|groups)$/, ['POST']],
   [/^admin\/ai$/, ['GET', 'PUT', 'POST']],
   [/^admin\/costs$/, ['GET', 'PUT']],
-  [/^admin\/(commerce|pricing|community|developers)$/, ['GET', 'POST']],
+  [/^admin\/(commerce|pricing|community|developers|closed-payments)$/, ['GET', 'POST']],
   [/^admin\/gift-codes$/, ['GET', 'POST', 'PATCH']],
   [/^admin\/circle-firms$/, ['GET', 'POST', 'PATCH']],
   [/^admin\/circle-firms\/[\w.-]+\/users$/, ['GET']],

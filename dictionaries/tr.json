@@ -974,7 +974,7 @@
   },
   "authPage": {
     "loginTitle": "Giriş yap",
-    "registerTitle": "Kaydet",
+    "registerTitle": "Hesap oluştur",
     "loginTab": "Giriş yap",
     "registerTab": "Kaydet",
     "account": "Kullanıcı adı veya e-posta",
@@ -992,6 +992,7 @@
     "submitNew": "Yeni beceri gönder",
     "viewPublic": "Herkese açık profili görüntüle",
     "errors": {
+      "terms_required": "Şartlar güncellendi. Sayfayı yenileyip tekrar deneyin.",
       "invalid_credentials": "Hatalı kullanıcı adı veya şifre",
       "invalid_username": "Geçersiz kullanıcı adı biçimi",
       "invalid_email": "Geçerli bir e-posta adresi girin",
@@ -1040,6 +1041,9 @@
     "agreeMid": " ve ",
     "privacyLink": "Gizlilik Politikası",
     "agreeSuffix": "— sorumluluk sınırı ve hakem şartı içerir.",
+    "agreeBoxPrefix": "Okudum ve kabul ediyorum: ",
+    "agreeBoxSuffix": "— sorumluluk sınırı ve hakem şartı içerir.",
+    "agreeBoxNeeded": "Devam etmek için bu kutuyu işaretleyin.",
     "siteNoticeBody": "Bu sizin {site} hesabınız. {other} ayrı bir hesap sistemi kullanır: hesaplar, Credits bakiyesi, satın alımlar ve hesap anahtarları paylaşılmaz; orada ayrıca kayıt olmanız gerekir.",
     "siteNoticeLink": "{other} sitesine git",
     "phoneTab": "Telefon",
@@ -1144,6 +1148,7 @@
     "ledgerEmpty": "Henüz işlem yok",
     "aiCarryLine": "Küçük ücretler toplanır ve bakiyenizden {unit} adımlarla düşülür. Henüz düşülmedi: {amount}.",
     "searchPriceCorrection": "Web araması fiyat düzeltmesi",
+    "backgroundModelRefund": "Arka plan işlemlerinde daha pahalı bir model kullanıldı; aradaki fark iade edildi",
     "colTime": "Zaman",
     "colKind": "Tür",
     "colAmount": "Tutar",
@@ -1176,7 +1181,9 @@
     "qrHint": "Ödeme yaptıktan sonra otomatik olarak onaylanır",
     "rechargeSuccess": "Yükleme başarılı, bakiye güncellendi",
     "payConfirmed": "Ödeme onaylandı, siparişiniz tamamlandı",
-    "rechargeTimeout": "Ödeme zaman aşımına uğradı, lütfen yeniden başlayın",
+    "rechargeTimeout": "Ödeme henüz onaylanmadı. Zaten ödeme yaptıysanız tekrar ödemeyin: Onaylandığında tutar otomatik olarak yansıtılır. Ödemediyseniz yukarıdaki kodu hâlâ tarayabilirsiniz.",
+    "codeExpired": "Bu kodun süresi doldu. Zaten ödeme yaptıysanız tekrar ödemeyin: Ödeme onaylandığında otomatik olarak işlenir. Ödemediyseniz lütfen yeni bir kod alın.",
+    "newCode": "Yeni kod al",
     "rechargeFailed": "Ödeme başarısız oldu",
     "rechargePendingTitle": "Ödeme henüz onaylanmadı",
     "rechargePendingHint": "Ödemenizi yaptıysanız, sonucu görmek için bu sayfayı bir süre sonra yenileyin. Hâlâ görünmüyorsa, sipariş numaranızla birlikte bize ulaşın.",
@@ -1257,8 +1264,14 @@
       "Satın aldığınız Skill, eklenti ve özellikler kurtarılamaz ve diğer siteye aktarılmaz.",
       "Yükleme bakiyesi silinerek iade edilmez: iade edilebilir bakiye kaldığı sürece, önce iadeyi ayarlamak için bize e-posta gönderin, sonra silin. Ödül Credits koşullar gereği geçersiz olur.",
       "İşlem kayıtları, yasal saklama gereklilikleri nedeniyle silinemez, ancak artık kimliğinizi taşımaz.",
+      "AI içeriğinin Çin ana karası dışında işlenebileceğini kabul ettiğinize veya bu onayı geri çektiğinize ilişkin kayıtlar bizde varsa, bu kayıtlar (hesap kimliği, her onayın veya geri çekmenin içeriği ve zamanı, bildirim sürümü ve kaydın kaynağı) kanıt olarak hesabın silinmesinden sonra 3 yıl saklanır ve ardından silinir. Bir şikâyet, düzenleyici kurum sorgusu veya anlaşmazlık varsa çözülene kadar saklanır.",
+      "Herkese açık profilinizin adresi artık çalışmaz.",
+      "Kullanıcı adınız artık kullanılamaz ve başka kimse tarafından kaydedilemez.",
       "Gönderdiğiniz Skill ve eklentiler pazar yerinde kalır (\"Silinmiş kullanıcı\" adına atfedilir ve ücretli olanlar ücretsize çevrilir); halihazırda dağıtılmış kopyalar etkilenmez."
     ],
+    "dangerOpenRequest": "Henüz tamamlanmamış bir talebiniz var. Tamamlanana kadar saklayacağız ve size e-postayla yanıt vereceğiz. Tamamlandıktan sonra yalnızca talep numarasını, türünü, tarihlerini ve durumunu saklar, bunları tamamlanmasından 3 yıl sonra sileriz.",
+    "dangerOpenRequestNoEmail": "Henüz tamamlanmamış bir talebiniz var. Tamamlanana kadar saklayacağız. Tamamlandıktan sonra yalnızca talep numarasını, türünü, tarihlerini ve durumunu saklar, bunları tamamlanmasından 3 yıl sonra sileriz.",
+    "dangerAppleRenew": "Hesabınızı silmek Apple otomatik yenilenen aboneliklerini iptal etmez. Önce Apple abonelik ayarlarından iptal edin.",
     "dangerConfirmHint": "Onaylamak için kullanıcı adınızı tam olarak yazın:",
     "dangerConfirmPlaceholder": "Kullanıcı adınızı yazın",
     "dangerCancel": "İptal",
@@ -1266,10 +1279,12 @@
     "dangerDeleting": "Siliniyor…",
     "dangerMismatch": "Eşleşmiyor. Yukarıda gösterilen kullanıcı adını harfi harfine yazın.",
     "dangerUnauthorized": "Oturumunuzun süresi doldu. Sayfayı yenileyin, tekrar oturum açın ve yeniden deneyin.",
-    "dangerFailed": "Silme işlemi gerçekleşmedi. Hiçbir şey değişmedi — lütfen daha sonra tekrar deneyin.",
+    "dangerFailed": "Hesabınız henüz silinmedi. Lütfen tekrar deneyin.",
     "dangerBlockedTitle": "Bu hesap şu anda self-servis ile silinemez",
     "dangerBlockedAction": "{email} adresine e-posta gönderin, biz hallederiz",
     "dangerDoneTitle": "Hesap silindi",
+    "dangerClosedTitle": "Hesap kapatıldı",
+    "dangerCleaning": "Hesabınız kapatıldı. Kalan veriler birkaç dakika içinde silinecek. Başka bir şey yapmanız gerekmez.",
     "dangerDoneLead": "Yapılan işlemler şunlardır:",
     "dangerDoneBtn": "Anladım",
     "joinedAt": "Katıldı",
@@ -1507,6 +1522,32 @@
     "rechargeProTipCta": "[[price.intro]] ile Personal Pro Al ->",
     "dangerFactOneSite": "Satın aldığınız Skill, eklenti ve özellikler kurtarılamaz."
   },
+  "accountRequest": {
+    "title": "Talep gönder",
+    "desc": "Para iadesi, verilerinizin bir kopyası veya kişisel bilgilerinizle ilgili diğer konular için buradan talep gönderebilirsiniz.",
+    "kindLabel": "Talep türü",
+    "kindRefund": "Para iadesi",
+    "kindExport": "Verilerimi dışa aktar",
+    "kindOther": "Kişisel bilgilerle ilgili başka talep",
+    "detailsLabel": "Açıklama (isteğe bağlı)",
+    "detailsHint": "En fazla {n} karakter, dosya eklenemez. Lütfen parola yazmayın.",
+    "submit": "Gönder",
+    "doneNumber": "Talep numarası {id}",
+    "doneKeep": "Lütfen bu numarayı saklayın.",
+    "another": "Başka bir talep gönder",
+    "listTitle": "Talepleriniz",
+    "statusReceived": "Alındı",
+    "statusProcessing": "İşleniyor",
+    "statusDone": "Tamamlandı",
+    "deletePrompt": "Hesabınızı silmek mi istiyorsunuz?",
+    "deleteLink": "Hesabı sil",
+    "signedOutLink": "Oturum açamıyor musunuz? Talep gönderin",
+    "signedOutDesc": "Kayıt olurken kullandığınız e-postayı girin. Kodla doğruladıktan sonra oturum açmadan gönderebilirsiniz.",
+    "backToSignIn": "Oturum açmaya dön",
+    "tooLong": "Açıklama en fazla {n} karakter olabilir. Lütfen metni kısaltın.",
+    "tooManyToday": "Bugünkü talep sınırına ulaştınız. Lütfen yarın tekrar deneyin.",
+    "codeCooldown": "Lütfen bir dakika bekleyip tekrar deneyin."
+  },
   "purchase": {
     "buy": "Satın al",
     "owned": "Sahipsiniz",
@@ -1519,7 +1560,10 @@
     "success": "Satın alma tamamlandı",
     "successHint": "Yetki hesabınızda; kullanmak için masaüstü uygulamasını bağlayın.",
     "close": "Kapat",
-    "timeout": "Ödeme zaman aşımına uğradı, lütfen baştan başlayın",
+    "timeout": "Ödeme henüz onaylanmadı. Zaten ödeme yaptıysanız tekrar ödemeyin: Onaylandığında tutar otomatik olarak yansıtılır. Ödemediyseniz yukarıdaki kodu hâlâ tarayabilirsiniz.",
+    "expired": "Bu kodun süresi doldu. Zaten ödeme yaptıysanız tekrar ödemeyin: Ödeme onaylandığında otomatik olarak işlenir. Ödemediyseniz lütfen yeni bir kod alın.",
+    "expiredTitle": "Ödeme henüz onaylanmadı",
+    "newCode": "Yeni kod al",
     "failed": "Ödeme başarısız oldu",
     "retry": "Tekrar dene",
     "creating": "Sipariş oluşturuluyor…",
@@ -1679,6 +1723,41 @@
         "0.97.1: uzantılar yeni bir güvenlik imzasına geçiyor. Yüklü uzantılarınız çalışmaya devam eder. Yeni imzayla yayımlanan uzantıları yüklemek için önce bu sürüme güncelleyin."
       ]
     },
+    "release0980": {
+      "headline": "Yeni “Asistanlar” bölümü; Windows’ta da “Sohbet” / “Çalışma Alanı” geçişi",
+      "knownIssues": {
+        "title": "Bilinen sorunlar: bu durumlarda içerik kaybolabilir",
+        "items": [
+          {
+            "what": "PowerPoint metin kutusunda veya Excel hücresinde az önce değiştirdiğiniz metin, “Kaydedildi” yazsa bile kaydederken dosyaya yazılmayabilir. Bu, Windows’ta daha sık görülür.",
+            "workaround": "Şimdilik: kaydettikten sonra dosyayı kapatın ve kontrol etmek için yeniden açın. Önemli sunu ve tablolardaki değişiklikleri PowerPoint, Excel veya WPS’te yapın. Önceki sürümlerde de aynı sorun var. PowerPoint sorununun düzeltilmesi 0.98.1 için planlanıyor; Excel hücrelerinde henüz Enter ile onaylanmamış içerik daha sonraki bir sürümde düzeltilecek."
+          },
+          {
+            "what": "Mac ve Windows’ta bir dosya adının yalnızca büyük/küçük harflerini değiştirmek ya da adı mevcut bir dosyadan yalnızca büyük/küçük harfle ayrılan bir dosyayı içe aktarmak, yüklemek, kopyalamak, taşımak veya arşivden çıkarmak özgün dosyanın kaybolmasına yol açar.",
+            "workaround": "Şimdilik: harfleri değiştirmek için dosyaya önce başka bir ad, sonra istediğiniz adı verin. Dosya eklemeden önce, adı yalnızca büyük/küçük harfle ayrılan bir dosya olmadığından emin olun. Önceki sürümlerde de aynı sorun var. Düzeltme 0.98.1 için planlanıyor."
+          },
+          {
+            "what": "Dosyaları uygulamanın içinde tutulan projelerde, bir klasörü yeniden adlandırıp eski adını tekrar kullanmak, iki klasördeki aynı adlı dosyaların birbirinin üzerine yazılmasına neden olabilir. Bilgisayarınızdaki bir klasörden açılan projeler etkilenmez.",
+            "workaround": "Şimdilik: bir klasörü yeniden adlandırdıktan sonra eski adla başka bir klasör oluşturmayın, içe aktarmayın veya adlandırmayın. Önceki sürümlerde de aynı sorun var. Düzeltme 0.98.1 için planlanıyor."
+          },
+          {
+            "what": "Yapay zekâ, projede zaten bulunan bir dosyayla aynı adda bir sunu oluşturduğunda mevcut dosyanın üzerine yazılır.",
+            "workaround": "Şimdilik: oluşturmadan önce başka bir ad seçin. Bir dosyanın üzerine yazıldıysa “Sürümler” bölümünden oluşturma öncesine dönün; projenin tamamı geri döner. Düzeltme 0.99.0 için planlanıyor."
+          },
+          {
+            "what": "Bir dosyayı, daha önce aynı adlı bir dosyanın bulunduğu bir konuma kopyaladığınızda, taşıdığınızda, arşivden çıkardığınızda veya orada bu adı verdiğinizde, eski dosya geri dönüşüm kutusundaysa içeriğinin üzerine yazılır ve geri yüklemek içeriği geri getirmez. Bilgisayarınızdaki klasörde bulunan ama projede henüz görünmeyen aynı adlı dosyalar için de durum aynıdır.",
+            "workaround": "Şimdilik: önce geri dönüşüm kutusuna bakın. Aynı adlı bir dosya varsa onu geri yükleyin veya yeni dosyaya başka bir ad verin. Bilgisayarınızdaki klasöre bir dosya ekledikten sonra projede görünmesini bekleyin. Önceki sürümlerde de aynı sorun var. Düzeltme en geç 0.99.0 için planlanıyor."
+          }
+        ]
+      },
+      "items": [
+        "Yeni “Asistanlar” bölümü: sol çubuktan açıp bir asistanla sohbet edin, “Kalıcı Talimatlar” bölümünde ona sürekli iş verin, “Kararınızı bekliyor” bölümünde sizi bekleyenleri görün, belleğini ve profilini yönetin.",
+        "Windows’ta da artık “Sohbet” / “Çalışma Alanı” geçişi var: Sohbet’te yapay zekâ ile konuşup taslak hazırlar, Çalışma Alanı’nda dosyaları, dosya ağacını ve düzenleyiciyi açarsınız.",
+        "Yapay zekâ kararlarınızı bilir: sonraki yanıtında, yaptığı değişikliklerden hangilerini kabul ettiğinizi, reddettiğinizi, geri aldığınızı veya değiştirdiğinizi bilir; yeniden başlattıktan sonra da böyledir.",
+        "Word ve Excel’de daha doğru sonuçlar: temiz Word kopyalarında silinen tablo sütunları doğru biçimde çıkarılır, silinen paragraf işaretleri doğru biçimde birleştirilir. Kayıtlı sonucu olmayan bir Excel formülü artık 0 değil, bilinmiyor sayılır.",
+        "Güvenlik: projeler ve dosyalar için erişim denetimleri güçlendirildi. Birden çok kullanıcılı kendi sunucunuzu işletiyorsanız lütfen kısa sürede güncelleyin."
+      ]
+    },
     "release0960": {
       "headline": "Yorum gölgelendirmeli güncellenmiş belge motoru, Çin anakarası güncelleme yedeği ve daha sade AI çalışma alanı",
       "items": [
@@ -1833,7 +1912,7 @@
       "wxFailed": "Mini program açılamadı. İletişim bilgilerinizi doğrulayın ve aşağıda bir şifre oluşturun.",
       "wxOr": "Veya aşağıda iletişim bilgilerinizi doğrulayın ve bir şifre oluşturun",
       "readyTitle": "Hesap hazır",
-      "readyDesc": "[[brand]] bilgisayarınıza kurulur. Aşağıdaki adresi masaüstü tarayıcınızda açın ve indirmek için oturum açın.",
+      "readyDesc": "[[brand]] bilgisayarınızda çalışır. İndirmek için aşağıdaki adresi bilgisayarınızda açın, ardından bu hesapla oturum açın.",
       "desktopStep": "Masaüstü tarayıcınızda aç",
       "copyLink": "İndirme bağlantısını kopyala",
       "copied": "Kopyalandı",
@@ -1913,8 +1992,9 @@
       },
       "login": {
         "title": "Masaüstü uygulamasını açın ve oturum açın",
-        "descPhone": "[[brand:acc]] açın — ilk göreceğiniz şey oturum açma ekranıdır. Telefon numaranız ve şifrenizle oturum açın. Yeni misiniz? “Henüz şifreniz yok mu? Şifre belirleyin” seçeneğini seçin, numaranızı doğrulayın ve bir şifre belirleyin.",
-        "descEmail": "[[brand:acc]] açın — ilk göreceğiniz şey oturum açma ekranıdır. E-postanız ve şifrenizle oturum açın. Yeni misiniz? “Henüz şifreniz yok mu? Şifre belirleyin” seçeneğini seçin, e-postanızı doğrulayın ve bir şifre belirleyin.",
+        "descPhone": "[[brand]]'i açın. Yapay zekâyı ilk kullandığınızda oturum açmanız istenir. Telefon numaranız ve şifrenizle oturum açın. Yeni misiniz? “İlk kez / Şifre oluştur” seçeneğini seçin, numaranızı doğrulayın ve bir şifre belirleyin.",
+        "descEmail": "[[brand]]'i açın. Yapay zekâyı ilk kullandığınızda oturum açmanız istenir. E-postanız ve şifrenizle oturum açın. Yeni misiniz? “İlk kez / Şifre oluştur” seçeneğini seçin, e-postanızı doğrulayın ve bir şifre belirleyin.",
+        "firstTime": "İlk kez / Şifre oluştur",
         "mockSubtitle": "Hukuk profesyonelleri için yapay zeka çalışma tezgahı",
         "phonePlaceholder": "Telefon numarası",
         "emailPlaceholder": "E-posta adresi",
@@ -2245,6 +2325,7 @@
       "footnote": "Hak her dönem sonunda sona erer ve nakit değildir. Cüzdan harcamalarını etkinleştirmediğiniz sürece ek kullanım durur. Sınırsız yerel özellikler bulut depolama sınırlarını kaldırmaz.",
       "checkout": {
         "choosePlan": "Bir Pro planı seçin",
+        "pay": "Öde:",
         "monthly": "Aylık",
         "perMonth": "/ ay",
         "continue": "WeChat ile ödeyin",
@@ -2252,7 +2333,10 @@
         "scan": "WeChat Pay · Personal Pro",
         "qrHint": "Erişim, ödemeden hemen sonra başlar. Tek seferlik satın alma — otomatik yenileme yok.",
         "amountLabel": "Tutar",
-        "timeout": "Ödeme onayı zaman aşımına uğradı. Ücret tahsil edildiyse kısa süre içinde hesap sayfanızı kontrol edin.",
+        "timeout": "Ödeme henüz onaylanmadı. Zaten ödeme yaptıysanız tekrar ödemeyin: Onaylandığında tutar otomatik olarak yansıtılır. Ödemediyseniz yukarıdaki kodu hâlâ tarayabilirsiniz.",
+        "expired": "Bu kodun süresi doldu. Zaten ödeme yaptıysanız tekrar ödemeyin: Ödeme onaylandığında otomatik olarak işlenir. Ödemediyseniz lütfen yeni bir kod alın.",
+        "expiredTitle": "Ödeme henüz onaylanmadı",
+        "newCode": "Yeni kod al",
         "failed": "Sipariş oluşturulamadı",
         "retry": "Tekrar dene",
         "close": "Şimdi değil",
@@ -2651,7 +2735,7 @@
     "metaTitle": "Proje çalışma alanı ve sol taraftaki araçlar",
     "metaDescription": "[[brand:gen]] proje dosyalarını, arama, karartma, eklentiler, Skills, pano ve sık kullanılanları gerçek masaüstü ekran görüntüleriyle keşfedin.",
     "backToHome": "Ana sayfaya dön",
-    "eyebrow": "[[brand]] / SOL TARAF",
+    "eyebrow": "[[brand.upper]] / SOL TARAF",
     "title": "Projeniz her zaman elinizin altında.",
     "subtitle": "Gezgin, proje özeti, dosya arama, dosya maskeleme, eklentiler ve Skill'ler. Her görsel gerçek istemci ekran görüntüsüdür; dosya kurgusaldır.",
     "closeLead": "Kaynaklarınızı, düzenleyicinizi ve yapay zekayı bir araya getirin.",
@@ -2700,7 +2784,7 @@
       "redaction": {
         "label": "Redaksiyon",
         "title": "Paylaşmadan önce hassas bilgileri gözden geçirin.",
-        "body": "Redaksiyon sol panelde açılır. Bir dosya seçin, önizlemeyi inceleyin ve bir kopya oluşturun. Hassas terimler ekleyin ve numaralı değişimler veya yıldız maskeleme seçin.",
+        "body": "Redaksiyon sol panelde açılır. Bir dosya seçin, önizlemenin tamamını okuyun ve bir kopya oluşturun. Otomatik algılama bazı bilgileri atlayabilir; atlananları hassas terim olarak ekleyin. Numaralı değişimler veya yıldız maskeleme seçin.",
         "points": [
           "Yerel kurallarla, LLM çağrısı olmadan",
           "DOCX, metin tabanlı PDF ve UTF-8 metin",
@@ -2842,6 +2926,7 @@
       "ep-start-01": "kurulum izinler giriş hesap mikrofon",
       "ep-start-03": "düzen ayarlar paneller",
       "ep-start-04": "geri bildirim hata destek iletişim",
+      "ep-start-05": "asistan zamanında düzenli işler kalıcı talimatlar yinelenen süreler duruşma hatırlatma taslak",
       "ep-lit-01": "telefon mobil eşitleme fotoğraf yükleme",
       "ep-lit-02": "OCR metin tanıma görüntü",
       "ep-lit-03": "ses kaydı yazıya dökme deşifre toplantı",
@@ -2882,6 +2967,9 @@
       "team": "Ekip çalışması",
       "ext": "Uzantılar"
     },
+    "episodeNotes": {
+      "ep-lit-09": "Otomatik algılama bazı bilgileri atlayabilir. Kopyayı AI'ye vermeden önce tamamını okuyun."
+    },
     "episodes": {
       "ep-nonlit-01": "Hukuki inceleme: kontrol listesini asıl eklerle karşılaştırma",
       "ep-nonlit-02": "Önemli sözleşmeler: temel hükümleri ve dayanak belgeleri kontrol etme",
@@ -2899,6 +2987,7 @@
       "ep-start-02": "Bu kadar AI sohbet uygulaması varken neden çalışma alanı?",
       "ep-start-03": "Arayüzü kendime göre düzenleyebilir miyim?",
       "ep-start-04": "Sorun mu buldunuz? Geliştiricilere nasıl bildirilir",
+      "ep-start-05": "Dosya çok, tarih kaçırma korkusu var: sizin yerinize biri takip edebilir mi?",
       "ep-lit-01": "Keşif fotoğrafları bilgisayardaki dosyaya nasıl girer",
       "ep-lit-02": "Fotoğraf ve taramalardaki metni hâlâ elle mi yazıyorsunuz?",
       "ep-lit-03": "Görüşme kayıtlarını hızla metne dönüştürün",
@@ -2934,18 +3023,24 @@
       "registryLinkLabel": "Ulusal İşletme Kredi Bilgileri Kamuyu Aydınlatma Sistemi",
       "registrationAuthority": "Tescil makamı",
       "legalRepresentative": "Yasal temsilci",
-      "registryText": "Şirket kaydını doğrulamak için Çince tescilli ad veya birleşik sosyal kredi koduyla arayın."
+      "registryText": "Şirket kaydını doğrulamak için Çince tescilli ad veya birleşik sosyal kredi koduyla arayın.",
+      "intl": {
+        "intro": "[[brand]], açık kaynaklı bir yapay zekâ çalışma alanıdır. Uluslararası site {company} tarafından işletilir.",
+        "companyName": "Şirket unvanı",
+        "registeredOffice": "Kayıtlı adres",
+        "registryLinkLabel": "Delaware kuruluş sorgulama",
+        "registryText": "Şirket kaydını doğrulamak için şirket unvanı veya dosya numarasıyla arama yapın."
+      }
     },
     "operator": "Hizmet işletmecisi",
     "controller": "Veri sorumlusu",
     "identity": "{role}: {company}, Pekin, Çin’de kurulmuştur. Birleşik sosyal kredi kodu: {number}. Kayıtlı adres: {address}. İletişim: {email}.",
-    "separateServices": "{site} ve {otherSite} aynı şirket tarafından işletilir. Altyapı, veritabanları, hesaplar, parolalar, bakiyeler, satın alınan haklar ve hesap anahtarları ayrı kalır ve aktarılamaz. Diğer siteyi kullanmak için ayrıca kayıt olun ve o sitenin koşullarını ve gizlilik politikasını inceleyin.",
-    "crossBorder": "İşletmeci ve veri sorumlusu Çin anakarasındadır; uluslararası hizmet Singapur’da barındırılır ve diğer ülkelerdeki sağlayıcıları kullanır. AEA, Birleşik Krallık veya aktarım kuralları olan başka bir ülkedeyseniz verileriniz şu durumlarda o ülkenin dışına aktarılır:",
+    "identityIntl": "{role}: {company}, Amerika Birleşik Devletleri’nin Delaware eyaletinde kurulmuş bir şirkettir (corporation). Delaware dosya numarası (File Number): {number}. Kayıtlı adres: {address}. İletişim: {email}.",
+    "separateServices": "{site}, {mainlandCompany} tarafından işletilir. {otherSite}, {intlCompany} tarafından kendi şartları uyarınca işletilen uluslararası sitedir. İki hizmetin veritabanları, hesapları, parolaları, bakiyeleri, satın alınmış hakları ve hesap anahtarları ayrıdır ve aktarılamaz. Diğer siteyi kullanmak için orada kaydolun ve şartlarına ve gizlilik politikasına bakın.",
     "controllerHosting": "Çin anakarası (veri sorumlusu); Singapur (barındırma)",
     "revision": "Şirket bilgileri güncellendi: {date}",
     "financialRetention": "İlgili mali yılın sonundan itibaren en az 7 yıl veya yürürlükteki hukuk gerektiriyorsa daha uzun süre. Hesabın kapatılması bu süreyi kısaltmaz; kayıtlar yalnızca muhasebe amacıyla, erişimi sınırlandırılarak saklanır.",
-    "mobileHostingCn": "Çin hizmetinin sunucuları ve nesne depolaması Çin anakarasındadır.",
-    "mobileHostingIntl": "Uluslararası hizmetin sunucuları ve nesne depolaması Singapur’dadır."
+    "mobileHostingCn": "Çin hizmetinin sunucuları ve nesne depolaması Çin anakarasındadır."
   },
   "contributorsPage": {
     "metaTitle": "Katkıda bulunanlar | [[brand]]",
@@ -2971,5 +3066,18 @@
     "dataCreditsTitle": "Veri kaynakları",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Yapay zekâ modelleri için ülke tespiti, CC BY 4.0 lisanslı IP to Country Lite veritabanını kullanır."
-  }
+  },
+  "accountReady": {
+    "title": "Hesabınız hazır",
+    "signedInAs": "Hesap: {account}",
+    "downloadMac": "Mac için indir",
+    "downloadWin": "Windows için indir",
+    "downloadOther": "Masaüstü uygulamasını indir",
+    "downloading": "İndiriliyor",
+    "downloadingNext": "Kurulum bitince uygulamayı açın ve bu hesapla oturum açın.",
+    "web": "Hemen tarayıcıda başlayın",
+    "webNote": "Kurulum gerekmez. İlk açılışta yaklaşık 100 MB indirilir.",
+    "account": "Hesabıma git"
+  },
+  "tushareProRequired": "Temel Tushare verileri Pro kapsamındadır; istek başına ücret alınmaz."
 }

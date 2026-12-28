@@ -30,6 +30,7 @@ function priceCurrency(lang: string): Values {
 
 function tokenValue(key: string, lang: string): string {
   const table: Values = { ...common, ...(own[lang] ?? own.en), ...DEPLOYED, ...PRICES, ...priceCurrency(lang) };
+  if (key === 'brand.upper') return table.brand.toUpperCase();
   const value = table[key] ?? table[key.split(':')[0]];
   if (value === undefined) throw new Error(`Unknown brand token [[${key}]]`);
   return value;

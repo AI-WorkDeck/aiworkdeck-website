@@ -37,6 +37,7 @@ const createdUser = await createUser({
 });
 assert.ok(createdUser.user);
 const user = createdUser.user;
+(await import('./agreed-account.mjs')).agreed(user.id);
 const keyRes = generateApiKey(user.id);
 assert.ok(keyRes.key);
 const apiKey = keyRes.key.plaintextKey;

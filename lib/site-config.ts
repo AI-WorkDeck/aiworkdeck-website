@@ -3,7 +3,7 @@
  *
  * 一套代码、两个部署、两份数据：
  * - `cn`   国内站   北京 ECS，ICP 备案，人民币 / 微信支付，中国法
- * - `intl` 国际站   新加坡 ECS（.ai 不可备案，只能落境外），美元 / Stripe；两站由同一公司运营
+ * - `intl` 国际站   新加坡 ECS（.ai 不可备案，只能落境外），美元 / Stripe；两站可以由不同公司运营（品牌目录 sites.<站>.company）
  *
  * 两站**账户体系完全独立**：各自一个 `data/` 目录、一个 SQLite 库、一份 users.json。
  * 这是接受的代价，不是待修的缺陷；用户面的说明见 `/start` 与账户页的站点提示。
@@ -29,7 +29,7 @@
  * 名称、公司、域名、备案号、争议解决等品牌值全部来自品牌目录（`lib/brand.ts`），这里只留站点规则。
  */
 
-import { brand, type BrandSite } from '@/lib/brand';
+import { brand, type BrandCompany, type BrandSite } from '@/lib/brand';
 
 export type SiteId = 'cn' | 'intl';
 
@@ -37,11 +37,11 @@ export const SITE_ID: SiteId =
   process.env.NEXT_PUBLIC_AWD_SITE === 'intl' ? 'intl' : 'cn';
 
 export interface SiteLegalEntity {
-  /** 法定名称（中文）。 */
+  /** 法定名称（中文）。没有中文法定名称的主体留空串，展示处回落 nameEn。 */
   nameZh: string;
   /** 用户确认的英文名称。 */
   nameEn: string;
-  /** 统一社会信用代码。 */
+  /** 公司登记号；叫法见 registrationLabel。 */
   registrationNo: string;
   /** 注册号在法律文本里的称呼。 */
   registrationLabel: { zh: string; en: string; 'zh-hant'?: string };
@@ -60,6 +60,8 @@ export interface SiteLegalEntity {
   /** 登记机关与法定代表人，依据用户提供的公司登记资料。 */
   registrationAuthority?: { zh: string; en: string };
   legalRepresentative?: { zh: string; en: string };
+  /** schema.org PostalAddress 的分项。 */
+  postalAddress?: BrandCompany['postalAddress'];
   /** 争议解决机构与规则，法律文本正文引用。 */
   forum: { zh: string; en: string };
   /** 适用法。 */
@@ -103,28 +105,75 @@ export interface SiteConfig {
   offersWpsAddin: boolean;
 }
 
-const { company } = brand;
+/**
+ * 运营公司换过、要老账户同意新条款的站：只有默认品牌的国际站。下面几个日期和开关只对它有意义；
+ * 其他品牌没有这件事，相关文字也不进它们的构建（lib/operator-change.generated.ts）。
+ */
+export const TERMS_CHANGED: boolean = brand.isDefault && SITE_ID === 'intl';
+
+/**
+ * 国际站改由美国公司运营的上线日期，全站共用这一个值。
+ * 上线前改成真实日期（YYYY-MM-DD）；要用它的文字上线而它没填，正式构建失败，本地预览用 NEXT_PUBLIC_AWD_DRAFT=1 放行。
+ */
+export const INTL_LAUNCH_DATE: string = '2026-12-26';
+
+/**
+ * 国际站服务条款的版本号，记进每一条同意记录。首版与上线日期相同，但它是单独的值：
+ * 以后改条款只改这里，并用 scripts/snapshot-terms.mts 存下新版本的固定副本。
+ */
+export const INTL_TERMS_VERSION: string = '2026-12-26';
+
+/**
+ * 国际站原签约方是境内公司的老账户能不能换约。false：不显示同意卡片，换约请求拒绝，网页上也不收新的款；
+ * 改成 true 才放开，改后重新构建。网站和发通知邮件的脚本都只读这一处，不能用环境变量改。香港公司的账户不受影响。
+ * 写成对象，只为检查脚本能把两种状态都测到。
+ */
+export const INTL_GONGFU_MOVE: { allowed: boolean } = { allowed: false };
+export const gongfuCanMove = (): boolean => INTL_GONGFU_MOVE.allowed;
+
+/** 服务器日志里的提问和回答是否已经全部停止记录：false 时公告写「大部分已停止」，全部核实后改成 true。邮件稿也看这一处。 */
+export const INTL_LOGS_ALL_STOPPED: boolean = false;
+
+/** 国际站出境告知的版本，随单独同意一起记下；改告知内容时改它。 */
+export const INTL_CROSS_BORDER_VERSION: string = '2026-12-26';
+
+/** 给国际站老账户的邮件和网站公告都已发出的日期。与上线同一晚就不用改；提前通知时填实际日期。 */
+export const INTL_NOTICE_DATE: string = INTL_LAUNCH_DATE;
+
+/** 国际站原签约方由香港公司换成境内公司的时刻，北京时间：早于它注册的账户是香港公司版，等于或晚于它的是境内公司版。 */
+export const INTL_PREVIOUS_SWITCH: string = '2026-11-17 00:00';
+
+/** 国内站隐私政策更新：公告发布日，和新文字的生效日。生效日须晚于公告发布日。 */
+export const CN_PRIVACY_NOTICE_DATE: string = 'YYYY-MM-DD';
+export const CN_PRIVACY_NEW_DATE: string = '2027-01-12';
+
+/** YYYY-MM-DD 加减天数；还没填的日期原样返回。 */
+export function addDays(date: string, days: number): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
 
 /** Chinese or English for a text or link that exists in these two: the wanted one, or the other if the brand does not offer it. */
 export const offeredBase = (wanted: 'zh' | 'en'): 'zh' | 'en' => (brand.locales.includes(wanted) ? wanted : wanted === 'zh' ? 'en' : 'zh');
 const hostOf = (origin: string) => origin.replace(/^https:\/\//, '');
 const brandSite = (id: SiteId): BrandSite | undefined => (brand.sites[id]?.enabled ? brand.sites[id] : undefined);
 
-/** 公司登记资料，两站相同。 */
-const COMPANY = {
-  nameZh: company.legalName.zh,
-  nameEn: company.legalName.en,
-  registrationNo: company.registrationNo,
-  registrationLabel: {
-    zh: company.registrationLabel.zh,
-    ...(company.registrationLabel['zh-Hant'] ? { 'zh-hant': company.registrationLabel['zh-Hant'] } : {}),
-    en: company.registrationLabel.en,
-  },
-  registeredAddress: company.registeredAddress,
-  incorporatedOn: company.incorporatedOn,
-  registrationAuthority: company.registrationAuthority,
-  legalRepresentative: company.legalRepresentative,
-};
+/** 一个站的公司登记资料：站点另有公司时用它的，否则用品牌的公司。 */
+function companyOf(site: BrandSite | undefined) {
+  const company: BrandCompany = site?.company ?? brand.company;
+  const { zh, en, 'zh-Hant': zhHant } = company.registrationLabel;
+  return {
+    nameZh: company.legalName.zh ?? '',
+    nameEn: company.legalName.en,
+    registrationNo: company.registrationNo,
+    registrationLabel: { zh, ...(zhHant ? { 'zh-hant': zhHant } : {}), en },
+    registeredAddress: company.registeredAddress,
+    incorporatedOn: company.incorporatedOn,
+    registrationAuthority: company.registrationAuthority,
+    ...(company.legalRepresentative ? { legalRepresentative: company.legalRepresentative } : {}),
+    ...(company.postalAddress ? { postalAddress: company.postalAddress } : {}),
+  };
+}
 
 /** 两站的规则差异；与品牌无关。 */
 const SITE_RULES = {
@@ -167,7 +216,7 @@ function buildSite(id: SiteId): SiteConfig | undefined {
     icpFiling: site.filing?.icp ?? '',
     publicSecurityFiling: site.filing?.publicSecurity ?? '',
     legalEntity: {
-      ...COMPANY,
+      ...companyOf(site),
       contactEmail: (id === 'intl' ? process.env.NEXT_PUBLIC_AWD_INTL_CONTACT_EMAIL : undefined) ?? site.contactEmail,
       forum: site.legal.forum,
       governingLaw: site.legal.governingLaw,
@@ -241,6 +290,9 @@ const DOWNLOAD_SITE = SHARED_DOWNLOADS ?? brandSite(SITE_ID)!;
 export const DOWNLOADS_META_ORIGIN = DOWNLOAD_SITE.web.origin;
 export const DOWNLOADS_ORIGIN = DOWNLOAD_SITE.hosts.downloads ?? DOWNLOAD_SITE.web.origin;
 
+/** The sites this brand runs. */
+export const SITE_IDS: SiteId[] = (['cn', 'intl'] as const).filter(id => ALL[id]);
+
 export function siteConfigOf(id: SiteId): SiteConfig {
   const site = id === SITE_ID ? siteConfig : ALL[id];
   if (!site) throw new Error(`Brand "${brand.id}" has no "${id}" site.`);
@@ -254,9 +306,9 @@ export type SitePublicEntity = Omit<SiteLegalEntity, 'forum' | 'governingLaw'>;
 const US_HOST = brandSite('intl')?.web.altHosts?.[0];
 export const US_SITE_ORIGIN = US_HOST?.origin;
 
-/** 保留美国域名联系邮箱；主体与其他站点一致。兼容现有 Host 路由导出名。 */
+/** 保留美国域名联系邮箱；主体与国际站一致。兼容现有 Host 路由导出名。 */
 export const INTL_US_LEGAL_ENTITY: SitePublicEntity = {
-  ...COMPANY,
+  ...companyOf(brandSite('intl')),
   contactEmail: US_HOST?.contactEmail ?? siteConfig.legalEntity.contactEmail,
 };
 
@@ -315,6 +367,11 @@ export function publicEntityForHost(host: string | null | undefined): SitePublic
         '法律文本的缔约主体是用户据以起诉的对象，不允许留空或使用占位值。'
     );
   }
+}
+
+if (TERMS_CHANGED && process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_AWD_DRAFT !== '1'
+    && !/^\d{4}-\d{2}-\d{2}$/.test(INTL_LAUNCH_DATE)) {
+  throw new Error('INTL_LAUNCH_DATE（lib/site-config.ts）还没有填写上线日期。');
 }
 
 /** 本站生效日期。 */

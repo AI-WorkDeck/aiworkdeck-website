@@ -207,6 +207,11 @@ export function buildAppPayParams(
  * 回查订单。响应签名必须通过验签（公钥模式或平台证书模式），否则抛错（fail closed）——
  * 这条路径也会把订单置 paid，同样不能信任未验签的数据。
  */
+/** 关闭未支付的订单（商户号级别，Native 与 APP 通用）。已支付时微信回 400 ORDERPAID，这里照样抛错。 */
+export async function closeOrder(outTradeNo: string): Promise<void> {
+  await getWxPayAxios().post(`/v3/pay/transactions/out-trade-no/${encodeURIComponent(outTradeNo)}/close`, { mchid: wxpayConfig.mchid });
+}
+
 export async function queryOrder(outTradeNo: string) {
   const axios = getWxPayAxios();
 

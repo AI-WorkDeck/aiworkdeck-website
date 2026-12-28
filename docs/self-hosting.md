@@ -63,10 +63,13 @@ gift code in `/zh/admin`.
 |---|---|---|---|
 | `AWD_SMS_ACCESS_KEY_ID`, `AWD_SMS_ACCESS_KEY_SECRET` | `cn`: required | nobody new can sign up | Aliyun: a RAM user with the right `AliyunDysmsFullAccess` |
 | `AWD_SMS_SIGN_NAME`, `AWD_SMS_TEMPLATE_CODE` | `cn`: required, here or as `messaging.sms` in `brand.json` | the same | Aliyun SMS: a signature and a template for codes; the variable in the template is `${code}` |
-| `AWD_MAIL_RESEND_KEY`, `AWD_MAIL_FROM` | `intl`: required; `cn`: optional | `intl`: no code by email, people sign up with a password only and their address is not checked; no notices by email | resend.com: an API key, and a domain that Resend shows as verified; `Name <no-reply@send.example.com>` |
+| `AWD_MAIL_SMTP_USERNAME`, `AWD_MAIL_SMTP_PASSWORD`, `AWD_MAIL_SMTP_FROM` | `cn`: optional, all three | no code and no notices by email. The mainland site never sends through Resend | Aliyun DirectMail: a verified domain, a sender address and its SMTP password; `Name <no-reply@send.example.com>` |
+| `AWD_MAIL_RESEND_KEY`, `AWD_MAIL_FROM` | `intl`: required; `cn`: not used | `intl`: no code by email, people sign up with a password only and their address is not checked; no notices by email | resend.com: an API key, and a domain that Resend shows as verified; `Name <no-reply@send.example.com>` |
 | `NEXT_PUBLIC_AWD_ALIYUN_CAPTCHA_SCENE_ID`, `NEXT_PUBLIC_AWD_ALIYUN_CAPTCHA_PREFIX`, `AWD_ALIYUN_CAPTCHA_ACCESS_KEY_ID`, `AWD_ALIYUN_CAPTCHA_ACCESS_KEY_SECRET` | `cn`: strongly advised, all four | no human check. Programs can ask for codes and you pay for each SMS; only the limits per address and per day protect you | Aliyun Captcha 2.0: the scene from the list of scenes, the prefix from the card with the basic data of the instance on the overview page, and a RAM user with the right to use the captcha |
 | `NEXT_PUBLIC_AWD_TURNSTILE_SITE_KEY`, `AWD_TURNSTILE_SECRET` | `intl`: strongly advised, both | the same, with emails | Cloudflare Turnstile: add your domain; site key and secret key |
 | `NEXT_PUBLIC_AUTH_PHONE_BINDING_DEADLINE` | leave out | nothing for a new site | for old accounts without a phone number |
+| `ACCOUNT_REQUESTS_ENABLED` | optional | `intl`: people can send a request about their account, also when they cannot sign in; `cn`: they cannot | `true` or `false`; you answer in `/zh/admin` |
+| `ACCOUNT_REQUEST_RETENTION_YEARS` | optional | a completed request is deleted after 3 years | whole years, 1 to 99 |
 | `AUTH_REVIEW_ACCOUNT_IDENTITY`, `AUTH_REVIEW_ACCOUNT_CODE` | optional | no fixed code | an address and six digits for the people who check your app for a store; empty them afterwards |
 
 ### AI
@@ -108,7 +111,7 @@ Needed only if you have a `pricing.json`. Without these settings the prices are 
 | `AWD_SIGN_IN_CHANGE_READERS` | required with the cloud backend | a deleted account may stay on the backend | `cloud`, or `cloud,case` with a case library |
 | `AWD_FIRM_AUDIT_URL`, `AWD_FIRM_AUDIT_SECRET` | with a case library | it gets no record of changes in law firms | its internal address, and a secret as above |
 | `AWD_FEEDBACK_INBOX_BASE`, `AWD_FEEDBACK_INBOX_TOKEN` | optional | `/zh/admin` shows no feedback | the cloud backend; its `FEEDBACK_OPTIMIZER_TOKEN` |
-| `AWD_FEATURE_REQUEST_NOTIFY_TO`, `AWD_COST_ALERT_EMAIL` | optional | no email about wishes, or about costs | your address; needs Resend |
+| `AWD_FEATURE_REQUEST_NOTIFY_TO`, `AWD_COST_ALERT_EMAIL` | optional | no email about wishes, or about costs | your address; needs the email settings above |
 | `PLUGIN_ALLOWED_ORIGINS` | optional | the Office add-in from another address cannot ask the website | the addresses, with commas |
 | `AWD_REVALIDATE_TOKEN` | optional | a new version appears on the download page after five minutes | a random text, for a call after a release |
 | `AWD_DL_AUTH_KEY` | optional | download links without a signature | only if your CDN asks for signed addresses |
@@ -131,7 +134,8 @@ one, switch it on and set its price in `/zh/admin`.
 
 ### Only for our own servers
 
-Leave these out: `AWD_ADMIN_RELAY_TOKEN`, `AWD_TRANSPARENCY_SYNC_TOKEN` (two sites of one brand that share an admin page),
+Leave these out: `NEXT_PUBLIC_AWD_DRAFT`, `AWD_TERMS_CONSENT_KEEP_YEARS` (the change of company of our own international site),
+`AWD_ADMIN_RELAY_TOKEN`, `AWD_TRANSPARENCY_SYNC_TOKEN` (two sites of one brand that share an admin page),
 `GW_BILLING_AK_ID`, `GW_BILLING_AK_SECRET`, `GW_BILLING_GF_AK_ID`, `GW_BILLING_GF_AK_SECRET`, `AWD_RELAY_DATA_DIR`,
 `AWD_RELAY_OSS_AK_ID`, `AWD_RELAY_OSS_AK_SECRET`, `AWD_RELAY_OSS_BUCKET`, `AWD_RELAY_OSS_ENDPOINT` (what our servers cost),
 `PRIVATE_PLUGIN_ACCESS`, `AWD_BQT_SCAN_ENABLED`, `AWD_BQT_SCAN_AK`, `AWD_BQT_SCAN_SK`, `AWD_BQT_SCAN_SOURCE`,

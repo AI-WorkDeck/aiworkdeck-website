@@ -1061,6 +1061,14 @@ console.log('\n[24] asr 的凭证缺一不可：绝不半残执行');
 const adapters = await import('@/lib/gateway/adapters');
 
 /** 每家一次调用的完整参数，供下面几段循环复用。 */
+// Tushare adapter tests use active Pro with exhausted allowance and wallet fallback;
+// the real zero-price/non-Pro contract is covered by verify-exact-service-prices.
+getDb().prepare("INSERT INTO subscription_period(userId,outTradeNo,cycle,startsAt,endsAt,monthlyCents,weeklyCents) VALUES(?, 'synthetic-pro',0,?, ?,1,1)").run(userId,new Date(Date.now()-86400000).toISOString(),new Date(Date.now()+86400000).toISOString());
+getDb().prepare("INSERT INTO entitlements(userId,feature,orderId,createdAt) VALUES(?,'pro','synthetic-pro',?)").run(userId,new Date().toISOString());
+getDb().prepare("INSERT OR REPLACE INTO subscription_preferences(userId,walletFallbackEnabled) VALUES(?,1)").run(userId);
+getDb().prepare("INSERT INTO subscription_usage(ledgerId,periodId,weekStart,amountCents) SELECT (SELECT MIN(id) FROM wallet_ledger WHERE userId=?),id,startsAt,1 FROM subscription_period WHERE outTradeNo='synthetic-pro'").run(userId);
+// This suite deliberately uses legacy whole-cent fixtures; approved default tiers are tested separately.
+getDb().prepare("UPDATE service_pricing SET costCentsPerUnit=50,creditsPerUnit=60,exactPrice=0 WHERE service='pkulaw'").run();
 const FOUR: {
     service: string;
     op: string;
@@ -1713,11 +1721,11 @@ console.log('\n[35] 静态护栏：后台显示的派生单价与服务端同一
     // 抄的那份一旦漂回 Math.round，后台显示的单价就比实际扣的少一分，
     // 而调价的人只会相信自己屏幕上那个数。
     const panel = fs.readFileSync(
-        path.join(repoRoot, 'app', '[lang]', 'admin', 'AdminPanel.tsx'),
+        path.join(repoRoot, 'app', '[lang]', 'admin', 'sections', 'PricingSection.tsx'),
         'utf-8'
     );
     const start = panel.indexOf('function derivedCredits(');
-    assert.ok(start > 0, 'AdminPanel 缺少 derivedCredits——后台不显示派生单价，调价就成了盲调');
+    assert.ok(start > 0, 'PricingSection 缺少 derivedCredits——后台不显示派生单价，调价就成了盲调');
     const body = panel.slice(start, panel.indexOf('}', start));
     assert.ok(body.includes('Math.ceil'), '后台的派生单价必须向上取整，与 deriveCreditsPerUnit 一致');
     assert.ok(!body.includes('Math.round'), '后台派生单价用了四舍五入，会比实际扣费少一分');
