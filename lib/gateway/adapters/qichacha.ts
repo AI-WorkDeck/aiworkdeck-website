@@ -130,9 +130,16 @@ function withoutContacts(v: unknown): unknown {
  *
  * 不在原文上删改，而是只用认得的字段重新拼一个信封：structuredContent、_meta、SSE 里的其他消息
  * 都可能再带一份联系人。详情正文不是 JSON 时无从判断有没有联系人，当作没有有效结果，不扣费。
+ * 上游报错时同理：错误文本里可能写着联系人，只回我们自己的文案，上游的一个字都不带。
  */
 function tenderDetailResult(text: string, lang: Locale): AdapterResult {
     const { message, failed } = mcpOutcome(text, lang);
+    if (failed) {
+        const safe = pickLangText(lang,
+            '标讯详情查询失败，这次没有扣费，请稍后重试',
+            'Could not load the tender details. You were not charged. Please try again later.');
+        return { units: 0, data: { raw: JSON.stringify({ jsonrpc: '2.0', result: { content: [{ type: 'text', text: safe }], isError: true } }) } };
+    }
     const content: { type: 'text'; text: string }[] = [];
     for (const c of Array.isArray(message.result?.content) ? message.result.content : []) {
         if (typeof c?.text !== 'string') continue;
@@ -140,20 +147,13 @@ function tenderDetailResult(text: string, lang: Locale): AdapterResult {
         try {
             detail = JSON.parse(c.text);
         } catch {
-            // 不是 JSON，下面按成功与失败分别处理
+            // 不是 JSON，下面当作没有有效结果
         }
-        if (detail && typeof detail === 'object') content.push({ type: 'text', text: JSON.stringify(withoutContacts(detail)) });
-        else if (failed) content.push({ type: 'text', text: c.text });
-        else throw noMcpResult(lang);
+        if (!detail || typeof detail !== 'object') throw noMcpResult(lang);
+        content.push({ type: 'text', text: JSON.stringify(withoutContacts(detail)) });
     }
-    if (!failed && content.length === 0) throw noMcpResult(lang);
-    const error = message.error as { code?: unknown; message?: unknown } | undefined;
-    const clean = {
-        jsonrpc: '2.0',
-        id: message.id,
-        ...(error ? { error: { code: error.code, message: error.message } } : { result: { content, ...(failed ? { isError: true } : {}) } }),
-    };
-    return { units: failed ? 0 : 1, data: { raw: JSON.stringify(clean) } };
+    if (content.length === 0) throw noMcpResult(lang);
+    return { units: 1, data: { raw: JSON.stringify({ jsonrpc: '2.0', id: message.id, result: { content } }) } };
 }
 
 const DEFAULT_BASE_URL = 'https://api.qichacha.com';

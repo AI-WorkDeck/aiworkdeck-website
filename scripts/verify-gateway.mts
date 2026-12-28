@@ -1759,6 +1759,34 @@ console.log('\n[31b] 企查查标讯：两个 op 的开关、计费、入参白�
         }
         assert.ok(Math.abs(paid() - before - units * unit) < 1e-6, `${name}：扣 ${units} 次`);
     }
+    // 上游错误文本里写着联系人：只回我们自己的文案，按请求语言，不扣费，同键重放也一样
+    const LEAK = `请联系 ${CONTACT} ${PHONE}`;
+    for (const [name, message] of [
+        ['error.message', { jsonrpc: '2.0', id: LEAK, error: { code: LEAK, message: LEAK, data: LEAK } }],
+        ['isError 纯文本', { jsonrpc: '2.0', id: LEAK, result: { content: [{ type: 'text', text: LEAK }], isError: true } }],
+    ] as [string, unknown][]) {
+        for (const raw of [JSON.stringify(message), sse(message)]) {
+            for (const [lang, safe] of [
+                ['zh-CN', '标讯详情查询失败，这次没有扣费，请稍后重试'],
+                ['en-US', 'Could not load the tender details. You were not charged. Please try again later.'],
+            ]) {
+                rawBody = raw;
+                const key = newIdem(), before = paid();
+                const r = await call('get_tender_detail', { id: 'tender-1' }, key, lang);
+                assert.deepStrictEqual([r.status, r.body.billing.units, r.body.billing.chargedCents], [200, 0, 0], name);
+                assert.deepStrictEqual(JSON.parse(r.body.data.raw), { jsonrpc: '2.0', result: { content: [{ type: 'text', text: safe }], isError: true } }, `${name} ${lang}`);
+                assertSafeMessage(safe);
+                const replay = await call('get_tender_detail', { id: 'tender-1' }, key, lang);
+                const row = getDb().prepare('SELECT * FROM gateway_request WHERE userId = ? AND idempotencyKey = ?').get(userId, key);
+                assert.ok(row, `${name}：有幂等行`);
+                for (const text of [r.body, replay.body, row].map((v) => JSON.stringify(v))) {
+                    assert.ok(!text.includes(PHONE) && !text.includes(CONTACT), `${name}：联系人不出现在响应或库行`);
+                }
+                assert.strictEqual(paid(), before, `${name} 不扣费`);
+            }
+        }
+    }
+    ok('标讯详情上游报错（error.message / isError 纯文本带联系人）：只回中英文固定文案，响应与库行无联系人，不扣费');
     // 读不懂的详情无从确认有没有联系人：不放行，也不扣费
     for (const content of [[{ type: 'text', text: `联系人 ${CONTACT} ${PHONE}` }], []]) {
         rawBody = JSON.stringify({ jsonrpc: '2.0', id: '1', result: { content } });
