@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Wallet } from 'lucide-react';
 import { RechargeDialog } from './RechargeDialog';
 import { formatSiteAmount, siteConfig } from '@/lib/site-config';
+import { hasWeeklyLimit } from '@/lib/saas-pricing';
 import type { SubscriptionSnapshot } from '@/lib/subscription';
 
 const PAGE_SIZE = 10;
@@ -196,6 +197,8 @@ export function WalletSection({ lang, dict, paymentClosed }: {
         }
     };
     const dateLocale = LOCALE_META[lang].bcp47;
+    // The plan in force decides, not today's price list: a period bought earlier can still have a weekly limit.
+    const hasWeek = !!data?.subscription && hasWeeklyLimit({ monthlyCents: data.subscription.monthlyLimitCents, weeklyCents: data.subscription.weeklyLimitCents });
     const credits = (cents: number) => (cents / 100).toLocaleString(dateLocale, { maximumFractionDigits: 2 });
 
     const totalPages = data ? Math.max(Math.ceil(data.total / PAGE_SIZE), 1) : 1;
@@ -319,10 +322,10 @@ export function WalletSection({ lang, dict, paymentClosed }: {
                 <section className="mb-6 rounded-xl border border-king-forest/20 bg-king-forest/5 p-5" aria-label={t.proAllowanceTitle}>
                     <h3 className="font-semibold text-king-forest">{t.proAllowanceTitle}</h3>
                     <p className="mt-2 text-sm">{t.proPeriodUsedLabel.replace('{cap}', `${credits(data.subscription.monthlyLimitCents)} Credits`)}: {credits(data.subscription.monthlyUsedCents)} Credits</p>
-                    <p className="mt-1 text-sm">{t.proWeekUsedLabel.replace('{cap}', `${credits(data.subscription.weeklyLimitCents)} Credits`)}: {credits(data.subscription.weeklyUsedCents)} Credits</p>
+                    {hasWeek && <p className="mt-1 text-sm">{t.proWeekUsedLabel.replace('{cap}', `${credits(data.subscription.weeklyLimitCents)} Credits`)}: {credits(data.subscription.weeklyUsedCents)} Credits</p>}
                     <p className="mt-1 text-sm">{t.proAvailableNowLabel.replace('{avail}', `${credits(data.subscription.availableCents)} Credits`)}</p>
-                    <p className="mt-2 text-xs text-neutral-gray-medium">{t.proNextWeeklyResetLabel.replace('{date}', data.subscription.weeklyEnd ? new Date(data.subscription.weeklyEnd).toLocaleString(dateLocale) : '—')} · {t.proPeriodEndsLabel.replace('{date}', data.subscription.periodEnd ? new Date(data.subscription.periodEnd).toLocaleString(dateLocale) : '—')}</p>
-                    <p className="mt-2 text-xs text-neutral-gray-medium">{t.proAllowanceNote}</p>
+                    <p className="mt-2 text-xs text-neutral-gray-medium">{hasWeek && <>{t.proNextWeeklyResetLabel.replace('{date}', data.subscription.weeklyEnd ? new Date(data.subscription.weeklyEnd).toLocaleString(dateLocale) : '—')} · </>}{t.proPeriodEndsLabel.replace('{date}', data.subscription.periodEnd ? new Date(data.subscription.periodEnd).toLocaleString(dateLocale) : '—')}</p>
+                    <p className="mt-2 text-xs text-neutral-gray-medium">{hasWeek ? t.proAllowanceNote : t.proAllowanceNoteNoWeek}</p>
 
                 </section>
             )}

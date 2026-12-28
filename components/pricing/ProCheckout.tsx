@@ -6,7 +6,7 @@ import { Loader2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { formatPrice } from '@/lib/price';
-import { PRO_INTRO_MONTHS, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
+import { hasWeeklyLimit, PRO_INTRO_MONTHS, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
 import { proCheckoutMode } from '@/lib/pro-purchase-flag';
 import { goToTermsCard } from '@/lib/terms-required';
 import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
@@ -54,6 +54,8 @@ export interface ProCheckoutLabels {
     /** pricingPage.pro.introNote: why the full price applies once the introductory months are used */
     introNote: string;
     valueSummary?: string;
+    /** the same line where the plan has no weekly limit */
+    valueSummaryNoWeek?: string;
     /** 包晴天律师：Pro 权益随包晴天会员，到包晴天 App 续费 */
     bqtRenewHint?: string;
 }
@@ -262,7 +264,7 @@ function ProCheckoutModal({
 
     const currentAmount = skuAmount(activeSku);
     const isIntroActive = activeSku === 'pro_monthly_intro';
-    const valueLine = labels.valueSummary
+    const valueLine = (hasWeeklyLimit(SUBSCRIPTION_LIMITS) ? labels.valueSummary : labels.valueSummaryNoWeek)
         ?.replace('{monthlyCredits}', String(SUBSCRIPTION_LIMITS.monthlyCents / 100))
         .replace('{weeklyCredits}', String(SUBSCRIPTION_LIMITS.weeklyCents / 100));
     const introLine = labels.introSummary && introText(labels.introSummary);

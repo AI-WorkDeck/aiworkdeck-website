@@ -1514,6 +1514,7 @@
     "proNextWeeklyResetLabel": "Próxima redefinição semanal: {date}",
     "proPeriodEndsLabel": "Fim do período: {date}",
     "proAllowanceNote": "A cota inclusa é consumida primeiro. Ative a opção abaixo para usar o saldo de recarga quando o limite semanal ou do período for atingido.",
+    "proAllowanceNoteNoWeek": "A cota inclusa é consumida primeiro. Ative a opção abaixo para usar o saldo de recarga quando a cota acabar.",
     "proFallbackToggleLabel": "Usar o saldo de recarga quando a cota inclusa se esgotar",
     "subscriptionAllowanceEntryLabel": "Cota inclusa da assinatura",
     "developerCenterTitle": "Central do desenvolvedor de plugins e habilidades",
@@ -2386,6 +2387,7 @@
       "price": "{monthly} / mês",
       "trial": "Uma compra cobre 30 dias. Sem renovação automática.",
       "perk1": "{monthlyCredits} Credits a cada 30 dias, até {weeklyCredits} a cada 7 dias",
+      "perk1NoWeek": "{monthlyCredits} Credits a cada 30 dias",
       "perk2": "Histórico ilimitado da área de transferência e staging de arquivos",
       "perk3": "3GB de armazenamento em nuvem persistente com catálogo de projetos compartilhado",
       "perk4": "Veja o uso, a cota restante e os horários de renovação",
@@ -2422,7 +2424,8 @@
         "successUnknown": "Ainda não há resultado do pagamento. Se você foi cobrado, verifique sua página de conta em breve.",
         "bqtRenewHint": "Os benefícios Pro vêm com a assinatura Baoqingtian. Renove-a no app Baoqingtian.",
         "introSummary": "Valor inicial: {intro}/mês pelos primeiros {months} meses (normal {standard}/mês), sem renovação automática.",
-        "valueSummary": "Inclui {monthlyCredits} Credits / 30 dias (até {weeklyCredits} / 7 dias) + 3 GB na nuvem + área de transferência ilimitada"
+        "valueSummary": "Inclui {monthlyCredits} Credits / 30 dias (até {weeklyCredits} / 7 dias) + 3 GB na nuvem + área de transferência ilimitada",
+        "valueSummaryNoWeek": "Inclui {monthlyCredits} Credits / 30 dias + 3 GB na nuvem + área de transferência ilimitada"
       },
       "introBadge": "Oferta 3 meses",
       "introNote": "{intro}/mês nos primeiros {months} meses; depois {standard}/mês (sem renovação automática)",

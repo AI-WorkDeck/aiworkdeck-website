@@ -1506,6 +1506,7 @@
     "proNextWeeklyResetLabel": "Prossimo reset settimanale: {date}",
     "proPeriodEndsLabel": "Fine del periodo: {date}",
     "proAllowanceNote": "La quota inclusa viene consumata per prima. Attiva l'interruttore qui sotto per usare il saldo di ricarica quando viene raggiunto il limite settimanale o di periodo.",
+    "proAllowanceNoteNoWeek": "La quota inclusa viene consumata per prima. Attiva l'interruttore qui sotto per usare il saldo di ricarica quando la quota è esaurita.",
     "proFallbackToggleLabel": "Usa il saldo di ricarica quando la quota inclusa è esaurita",
     "subscriptionAllowanceEntryLabel": "Quota inclusa nell'abbonamento",
     "developerCenterTitle": "Centro sviluppatori di plugin e skill",
@@ -2378,6 +2379,7 @@
       "price": "{monthly} / mese",
       "trial": "Un unico acquisto copre 30 giorni. Nessun rinnovo automatico.",
       "perk1": "{monthlyCredits} Crediti ogni 30 giorni, fino a {weeklyCredits} ogni 7 giorni",
+      "perk1NoWeek": "{monthlyCredits} Crediti ogni 30 giorni",
       "perk2": "Cronologia degli appunti e area file temporanea illimitate",
       "perk3": "3GB di archiviazione cloud persistente con catalogo progetti condiviso",
       "perk4": "Vedi utilizzo, quota residua e tempi di azzeramento",
@@ -2414,7 +2416,8 @@
         "successUnknown": "Ancora nessun esito del pagamento. Se sei stato addebitato, controlla presto la pagina del tuo account.",
         "bqtRenewHint": "I vantaggi Pro sono inclusi nell’abbonamento Baoqingtian. Rinnovalo nell’app Baoqingtian.",
         "introSummary": "Tariffa lancio: {intro}/mese per {months} mesi (anziché {standard}/mese), senza rinnovo automatico.",
-        "valueSummary": "Include {monthlyCredits} Credits / 30 giorni (fino a {weeklyCredits} / 7 giorni) + 3 GB cloud + appunti illimitati"
+        "valueSummary": "Include {monthlyCredits} Credits / 30 giorni (fino a {weeklyCredits} / 7 giorni) + 3 GB cloud + appunti illimitati",
+        "valueSummaryNoWeek": "Include {monthlyCredits} Credits / 30 giorni + 3 GB cloud + appunti illimitati"
       },
       "introBadge": "Offerta 3 mesi",
       "introNote": "{intro}/mese per i primi {months} mesi, poi {standard}/mese (nessun rinnovo automatico)",

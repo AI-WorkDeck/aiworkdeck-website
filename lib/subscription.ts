@@ -9,7 +9,7 @@ import { appstoreRenewalSnapshot } from './appstore-subscription';
 import { bqtProRightsUntil } from './bqt-member';
 
 /** Retail-value allowance, never cash or refundable credit. Each paid period snapshots these limits. */
-import { SUBSCRIPTION_LIMITS } from './saas-pricing';
+import { hasWeeklyLimit, SUBSCRIPTION_LIMITS, SUBSCRIPTION_LIMITS_BEFORE_TERMS } from './saas-pricing';
 export { SUBSCRIPTION_LIMITS } from './saas-pricing';
 export const PRO_INCLUDED_FEATURES = ['plan.pro', 'clipboard.unlimited', 'stage.unlimited', 'cloud.storage.3gb'] as const;
 const DAY = 86400000;
@@ -41,7 +41,7 @@ export function provisionSubscriptionPeriods(d: Database.Database, userId: strin
     const insert = d.prepare('INSERT OR IGNORE INTO subscription_period (userId, outTradeNo, cycle, startsAt, endsAt, monthlyCents, weeklyCents) VALUES (?, ?, ?, ?, ?, ?, ?)');
     for (const p of payments) {
         // The credits that were sold with this order; older orders have no record of them.
-        const credits = (p.terms && (JSON.parse(p.terms) as OrderTerms).credits) || SUBSCRIPTION_LIMITS;
+        const credits = (p.terms && (JSON.parse(p.terms) as OrderTerms).credits) || SUBSCRIPTION_LIMITS_BEFORE_TERMS;
         const cycles = p.plan === 'yearly' ? 12 : 1;
         for (let cycle = 0; cycle < cycles; cycle++) {
             const start = new Date(Date.parse(p.periodStart) + cycle * 30 * DAY).toISOString();
@@ -64,8 +64,10 @@ export function subscriptionSnapshot(userId: string, now = new Date().toISOStrin
         // 包晴天来的 Pro 没有本站月度额度：花费一律可以走钱包（否则积分用完就什么都用不了）。
         return bqtUntil ? { ...base, active: true, expiresAt: bqtUntil, cloudStorageBytes: SUBSCRIPTION_LIMITS.cloudStorageBytes, walletFallbackEnabled: true, source: 'bqt' } : base;
     }
-    const weekStart = new Date(Date.parse(p.startsAt) + Math.floor((Date.parse(now) - Date.parse(p.startsAt)) / (7 * DAY)) * 7 * DAY).toISOString();
-    const weekEnd = new Date(Math.min(Date.parse(p.endsAt), Date.parse(weekStart) + 7 * DAY)).toISOString();
+    // Without a weekly limit the period is one window, so the weekly fields say the same as the period.
+    const weekly = hasWeeklyLimit(p);
+    const weekStart = !weekly ? p.startsAt : new Date(Date.parse(p.startsAt) + Math.floor((Date.parse(now) - Date.parse(p.startsAt)) / (7 * DAY)) * 7 * DAY).toISOString();
+    const weekEnd = !weekly ? p.endsAt : new Date(Math.min(Date.parse(p.endsAt), Date.parse(weekStart) + 7 * DAY)).toISOString();
     const sums = d.prepare('SELECT COALESCE(SUM(amountCents),0) AS monthly, COALESCE(SUM(CASE WHEN weekStart = ? THEN amountCents ELSE 0 END),0) AS weekly FROM subscription_usage WHERE periodId = ?').get(weekStart, p.id) as { monthly: number; weekly: number };
     return { ...base, monthlyUsedCents: sums.monthly, weeklyUsedCents: sums.weekly, weeklyStart: weekStart, weeklyEnd: weekEnd, availableCents: Math.max(0, Math.min(p.monthlyCents - sums.monthly, p.weeklyCents - sums.weekly)) };
 }

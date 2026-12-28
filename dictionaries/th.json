@@ -1474,6 +1474,7 @@
     "proNextWeeklyResetLabel": "รีเซ็ตรายสัปดาห์ครั้งถัดไป: {date}",
     "proPeriodEndsLabel": "สิ้นสุดช่วง: {date}",
     "proAllowanceNote": "โควตาที่รวมมาให้จะถูกใช้ก่อน เปิดสวิตช์ด้านล่างเพื่อใช้ยอดเงินเติมสำรองเมื่อถึงขีดจำกัดรายสัปดาห์หรือรายช่วง",
+    "proAllowanceNoteNoWeek": "โควตาที่รวมมาให้จะถูกใช้ก่อน เปิดสวิตช์ด้านล่างเพื่อใช้ยอดเงินเติมเมื่อโควตาหมด",
     "proFallbackToggleLabel": "ใช้ยอดเงินเติมสำรองเมื่อโควตาที่รวมมาให้หมด",
     "subscriptionAllowanceEntryLabel": "โควตาที่รวมมาให้ตามแพ็กเกจสมาชิก",
     "developerCenterTitle": "ศูนย์นักพัฒนาปลั๊กอินและสกิล",
@@ -2342,6 +2343,7 @@
       "price": "{monthly} / เดือน",
       "trial": "ชำระครั้งเดียวครอบคลุม 30 วัน ไม่มีการต่ออายุอัตโนมัติ",
       "perk1": "{monthlyCredits} เครดิตทุก 30 วัน สูงสุด {weeklyCredits} ทุก 7 วัน",
+      "perk1NoWeek": "{monthlyCredits} เครดิตทุก 30 วัน",
       "perk2": "ประวัติคลิปบอร์ดและการสเตจไฟล์แบบไม่จำกัด",
       "perk3": "พื้นที่จัดเก็บบนคลาวด์แบบถาวร 3GB พร้อมแคตตาล็อกโปรเจกต์ที่ใช้ร่วมกัน",
       "perk4": "ดูการใช้งาน วงเงินคงเหลือ และเวลารีเซ็ต",
@@ -2378,7 +2380,8 @@
         "successUnknown": "ยังไม่มีผลการชำระเงิน หากมีการหักเงินแล้ว กรุณาตรวจสอบที่หน้าบัญชีของคุณในภายหลัง",
         "bqtRenewHint": "สิทธิ์ Pro มาพร้อมสมาชิก Baoqingtian โปรดต่ออายุในแอป Baoqingtian",
         "introSummary": "ราคาโปร {intro}/เดือน สำหรับ {months} เดือนแรก (ปกติ {standard}/เดือน) ไม่ต่ออายุอัตโนมัติ",
-        "valueSummary": "รวม {monthlyCredits} Credits / 30 วัน (สูงสุด {weeklyCredits} / 7 วัน) + คลาวด์ 3GB + คลิปบอร์ดไม่จำกัด"
+        "valueSummary": "รวม {monthlyCredits} Credits / 30 วัน (สูงสุด {weeklyCredits} / 7 วัน) + คลาวด์ 3GB + คลิปบอร์ดไม่จำกัด",
+        "valueSummaryNoWeek": "รวม {monthlyCredits} Credits / 30 วัน + คลาวด์ 3GB + คลิปบอร์ดไม่จำกัด"
       },
       "introBadge": "โปร 3 เดือนแรก",
       "introNote": "เพียง {intro}/เดือน ใน {months} เดือนแรก จากนั้น {standard}/เดือน (ไม่ต่ออายุอัตโนมัติ)",

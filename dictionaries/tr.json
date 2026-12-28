@@ -1474,6 +1474,7 @@
     "proNextWeeklyResetLabel": "Sonraki haftalık sıfırlama: {date}",
     "proPeriodEndsLabel": "Dönem bitişi: {date}",
     "proAllowanceNote": "Dahili kota önce tüketilir. Haftalık veya dönem üst sınırına ulaşıldığında yükleme bakiyenizi kullanmak için aşağıdaki düğmeyi etkinleştirin.",
+    "proAllowanceNoteNoWeek": "Dahil olan kota önce tüketilir. Kota bittiğinde yükleme bakiyenizi kullanmak için aşağıdaki düğmeyi etkinleştirin.",
     "proFallbackToggleLabel": "Dahili kota tükendiğinde yükleme bakiyesini kullan",
     "subscriptionAllowanceEntryLabel": "Abonelik dahili kotası",
     "developerCenterTitle": "Eklenti ve Beceri geliştirici merkezi",
@@ -2342,6 +2343,7 @@
       "price": "{monthly} / ay",
       "trial": "Tek satın alma 30 gün geçerlidir. Otomatik yenileme yoktur.",
       "perk1": "30 günde {monthlyCredits} kredi, her 7 günde en fazla {weeklyCredits}",
+      "perk1NoWeek": "Her 30 günde {monthlyCredits} kredi",
       "perk2": "Sınırsız pan geçmişi ve dosya hazırlama",
       "perk3": "Paylaşımlı proje kataloğu ile 3 GB kalıcı bulut depolama",
       "perk4": "Kullanımı, kalan hakkı ve sıfırlama zamanlarını görün",
@@ -2378,7 +2380,8 @@
         "successUnknown": "Henüz ödeme sonucu yok. Ücret tahsil edildiyse kısa süre içinde hesap sayfanızı kontrol edin.",
         "bqtRenewHint": "Pro avantajları Baoqingtian üyeliğine dahildir. Üyeliği Baoqingtian uygulamasında yenileyin.",
         "introSummary": "İlk {months} ay {intro}/ay tanıtım fiyatı (normal {standard}/ay), otomatik yenileme yok.",
-        "valueSummary": "30 günde {monthlyCredits} Credits (7 günde maks. {weeklyCredits}) + 3GB bulut yedekleme + sınırsız pano"
+        "valueSummary": "30 günde {monthlyCredits} Credits (7 günde maks. {weeklyCredits}) + 3GB bulut yedekleme + sınırsız pano",
+        "valueSummaryNoWeek": "30 günde {monthlyCredits} Credits + 3GB bulut yedekleme + sınırsız pano"
       },
       "introBadge": "İlk 3 Ay Fırsatı",
       "introNote": "İlk {months} ay {intro}/ay, 4. aydan itibaren {standard}/ay (otomatik yenileme yok)",

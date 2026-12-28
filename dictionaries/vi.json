@@ -1474,6 +1474,7 @@
     "proNextWeeklyResetLabel": "Đặt lại tuần tiếp theo: {date}",
     "proPeriodEndsLabel": "Kết thúc kỳ: {date}",
     "proAllowanceNote": "Hạn mức đi kèm sẽ được sử dụng trước. Bật công tắc bên dưới để chuyển sang số dư nạp thêm khi đạt giới hạn theo tuần hoặc theo kỳ.",
+    "proAllowanceNoteNoWeek": "Hạn mức đi kèm sẽ được sử dụng trước. Bật công tắc bên dưới để dùng số dư nạp thêm khi hết hạn mức.",
     "proFallbackToggleLabel": "Sử dụng số dư nạp thêm khi hạn mức đi kèm hết",
     "subscriptionAllowanceEntryLabel": "Hạn mức đi kèm gói đăng ký",
     "developerCenterTitle": "Trung tâm nhà phát triển plugin & skill",
@@ -2342,6 +2343,7 @@
       "price": "{monthly} / tháng",
       "trial": "Một lần mua áp dụng trong 30 ngày. Không tự động gia hạn.",
       "perk1": "{monthlyCredits} Credits mỗi 30 ngày, tối đa {weeklyCredits} mỗi 7 ngày",
+      "perk1NoWeek": "{monthlyCredits} Credits mỗi 30 ngày",
       "perk2": "Lịch sử clipboard và file staging không giới hạn",
       "perk3": "3GB dung lượng đám mây bền vững với danh mục dự án dùng chung",
       "perk4": "Xem mức sử dụng, hạn mức còn lại và thời gian đặt lại",
@@ -2378,7 +2380,8 @@
         "successUnknown": "Chưa có kết quả thanh toán. Nếu bạn đã bị trừ tiền, vui lòng kiểm tra trang tài khoản của bạn trong ít phút nữa.",
         "bqtRenewHint": "Quyền lợi Pro đi kèm hội viên Baoqingtian. Hãy gia hạn trong ứng dụng Baoqingtian.",
         "introSummary": "Giá trải nghiệm {intro}/tháng trong {months} tháng đầu (giá gốc {standard}/tháng), không tự gia hạn.",
-        "valueSummary": "Gồm {monthlyCredits} Credits / 30 ngày (tối đa {weeklyCredits} / 7 ngày) + 3GB đám mây + clipboard không giới hạn"
+        "valueSummary": "Gồm {monthlyCredits} Credits / 30 ngày (tối đa {weeklyCredits} / 7 ngày) + 3GB đám mây + clipboard không giới hạn",
+        "valueSummaryNoWeek": "Gồm {monthlyCredits} Credits / 30 ngày + 3GB đám mây + clipboard không giới hạn"
       },
       "introBadge": "Ưu đãi 3 tháng",
       "introNote": "{intro}/tháng trong {months} tháng đầu, từ tháng thứ 4 trở về {standard}/tháng (không tự gia hạn)",

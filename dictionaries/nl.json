@@ -1504,6 +1504,7 @@
     "proNextWeeklyResetLabel": "Volgende wekelijkse herstelling: {date}",
     "proPeriodEndsLabel": "Einde van de periode: {date}",
     "proAllowanceNote": "Het inbegrepen quotum wordt eerst verbruikt. Schakel de optie hieronder in om terug te vallen op uw opwaardeersaldo wanneer de wekelijkse of periodieke limiet is bereikt.",
+    "proAllowanceNoteNoWeek": "Het inbegrepen tegoed wordt eerst verbruikt. Schakel de optie hieronder in om daarna uw opwaardeersaldo te gebruiken.",
     "proFallbackToggleLabel": "Opwaardeersaldo gebruiken wanneer het inbegrepen quotum is uitgeput",
     "subscriptionAllowanceEntryLabel": "Inbegrepen abonnementsquotum",
     "developerCenterTitle": "Plugin & Skill ontwikkelaarscentrum",
@@ -2375,6 +2376,7 @@
       "price": "{monthly} / maand",
       "trial": "Eén aankoop geldt voor 30 dagen. Geen automatische verlenging.",
       "perk1": "{monthlyCredits} credits per 30 dagen, maximaal {weeklyCredits} per 7 dagen",
+      "perk1NoWeek": "{monthlyCredits} credits per 30 dagen",
       "perk2": "Onbeperkte klembordgeschiedenis en bestandsopslag",
       "perk3": "3GB permanente cloudopslag met een gedeelde projectcatalogus",
       "perk4": "Bekijk verbruik, resterend tegoed en resetmomenten",
@@ -2411,7 +2413,8 @@
         "successUnknown": "Nog geen betalingsresultaat. Als je bent afgeschreven, controleer dan binnenkort je accountpagina.",
         "bqtRenewHint": "Pro-voordelen horen bij je Baoqingtian-lidmaatschap. Verleng het in de Baoqingtian-app.",
         "introSummary": "Introductietarief: {intro}/mnd voor {months} maanden (normaal {standard}/mnd), geen automatische verlenging.",
-        "valueSummary": "Inclusief {monthlyCredits} Credits / 30 dagen (tot {weeklyCredits} / 7 dagen) + 3GB cloudback-up + onbeperkt klembord"
+        "valueSummary": "Inclusief {monthlyCredits} Credits / 30 dagen (tot {weeklyCredits} / 7 dagen) + 3GB cloudback-up + onbeperkt klembord",
+        "valueSummaryNoWeek": "Inclusief {monthlyCredits} Credits / 30 dagen + 3GB cloudback-up + onbeperkt klembord"
       },
       "introBadge": "3 mnd intro",
       "introNote": "{intro}/mnd voor de eerste {months} maanden, daarna {standard}/mnd (geen automatische verlenging)",

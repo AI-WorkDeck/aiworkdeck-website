@@ -1504,6 +1504,7 @@
     "proNextWeeklyResetLabel": "Nächster wöchentlicher Reset: {date}",
     "proPeriodEndsLabel": "Ende des Zeitraums: {date}",
     "proAllowanceNote": "Das Habenkontingent wird zuerst verbraucht. Aktivieren Sie den Schalter unten, um bei Erreichen des Wochen- oder Zeitraumlimits auf Ihr Guthaben zurückzugreifen.",
+    "proAllowanceNoteNoWeek": "Das enthaltene Kontingent wird zuerst verbraucht. Aktivieren Sie den Schalter unten, um danach Ihr aufgeladenes Guthaben zu verwenden.",
     "proFallbackToggleLabel": "Guthaben verwenden, wenn das Habenkontingent aufgebraucht ist",
     "subscriptionAllowanceEntryLabel": "Inbegriffenes Abonnementkontingent",
     "developerCenterTitle": "Entwicklercenter für Plugins und Skills",
@@ -2375,6 +2376,7 @@
       "price": "{monthly} / Monat",
       "trial": "Ein Kauf deckt 30 Tage ab. Keine automatische Verlängerung.",
       "perk1": "{monthlyCredits} Credits pro 30 Tagen, bis zu {weeklyCredits} alle 7 Tage",
+      "perk1NoWeek": "{monthlyCredits} Credits alle 30 Tage",
       "perk2": "Unbegrenzter Zwischenablage-Verlauf und Datei-Ablage",
       "perk3": "3GB dauerhafter Cloud-Speicher mit gemeinsamem Projektkatalog",
       "perk4": "Verbrauch, verbleibendes Kontingent und Zurücksetzungszeiten einsehen",
@@ -2411,7 +2413,8 @@
         "successUnknown": "Noch kein Zahlergebnis vorhanden. Falls Ihnen etwas belastet wurde, überprüfen Sie in Kürze Ihre Kontoseite.",
         "bqtRenewHint": "Pro-Vorteile sind in der Baoqingtian-Mitgliedschaft enthalten. Verlängern Sie sie in der Baoqingtian-App.",
         "introSummary": "Einführungspreis: {intro}/Monat für {months} Monate (regulär {standard}/Monat), keine automatische Abbuchung.",
-        "valueSummary": "Inkl. {monthlyCredits} Credits / 30 Tage (bis {weeklyCredits} / 7 Tage) + 3 GB Cloud-Backup + unbegrenzte Zwischenablage"
+        "valueSummary": "Inkl. {monthlyCredits} Credits / 30 Tage (bis {weeklyCredits} / 7 Tage) + 3 GB Cloud-Backup + unbegrenzte Zwischenablage",
+        "valueSummaryNoWeek": "Inkl. {monthlyCredits} Credits / 30 Tage + 3 GB Cloud-Backup + unbegrenzte Zwischenablage"
       },
       "introBadge": "3 Monate Intro",
       "introNote": "{intro}/Monat für die ersten {months} Monate, danach {standard}/Monat (keine Auto-Verlängerung)",

@@ -1474,6 +1474,7 @@
     "proNextWeeklyResetLabel": "다음 주간 초기화: {date}",
     "proPeriodEndsLabel": "기간 종료: {date}",
     "proAllowanceNote": "포함된 제공량이 먼저 소진됩니다. 주간 또는 기간 한도에 도달하면 충전 잔액으로 전환되도록 아래 토글을 활성화하세요.",
+    "proAllowanceNoteNoWeek": "포함된 제공량이 먼저 소진됩니다. 제공량을 모두 사용한 뒤 충전 잔액을 사용하려면 아래 토글을 활성화하세요.",
     "proFallbackToggleLabel": "포함된 제공량 소진 시 충전 잔액 사용",
     "subscriptionAllowanceEntryLabel": "구독에 포함된 제공량",
     "developerCenterTitle": "플러그인 & 스킬 개발자 센터",
@@ -2342,6 +2343,7 @@
       "price": "{monthly} / 월",
       "trial": "한 번 구매로 30일간 이용할 수 있습니다. 자동 갱신되지 않습니다.",
       "perk1": "30일마다 {monthlyCredits} 크레딧, 7일마다 최대 {weeklyCredits} 크레딧",
+      "perk1NoWeek": "30일마다 {monthlyCredits} 크레딧",
       "perk2": "무제한 클립보드 기록 및 파일 임시 보관",
       "perk3": "공유 프로젝트 카탈로그가 포함된 3GB 영구 클라우드 스토리지",
       "perk4": "사용량, 남은 한도 및 초기화 시간 확인",
@@ -2378,7 +2380,8 @@
         "successUnknown": "아직 결제 결과가 없습니다. 결제가 완료되었다면 잠시 후 계정 페이지를 확인해 주세요.",
         "bqtRenewHint": "개인 Pro 혜택은 Baoqingtian 멤버십에 포함됩니다. Baoqingtian 앱에서 갱신하세요.",
         "introSummary": "첫 {months}개월 월 {intro} (정상가 {standard}/월), 자동 갱신 없음.",
-        "valueSummary": "30일당 {monthlyCredits} Credits (7일 최대 {weeklyCredits}) + 3GB 클라우드 백업 + 무제한 클립보드"
+        "valueSummary": "30일당 {monthlyCredits} Credits (7일 최대 {weeklyCredits}) + 3GB 클라우드 백업 + 무제한 클립보드",
+        "valueSummaryNoWeek": "30일당 {monthlyCredits} Credits + 3GB 클라우드 백업 + 무제한 클립보드"
       },
       "introBadge": "첫 3개월 특가",
       "introNote": "첫 {months}개월 월 {intro} (4개월 차부터 {standard}/월, 자동 결제 없음)",

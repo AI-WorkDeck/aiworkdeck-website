@@ -1504,6 +1504,7 @@
     "proNextWeeklyResetLabel": "Next weekly reset: {date}",
     "proPeriodEndsLabel": "Period ends: {date}",
     "proAllowanceNote": "Included allowance is consumed first. Enable the toggle below to fall back to your top-up balance when the weekly or period cap is reached.",
+    "proAllowanceNoteNoWeek": "The included Credits are used first. Turn on the switch below to use your top-up balance once they are used up.",
     "proFallbackToggleLabel": "Use top-up balance when included allowance is exhausted",
     "subscriptionAllowanceEntryLabel": "Included subscription allowance",
     "developerCenterTitle": "Plugin & Skill developer center",
@@ -2375,6 +2376,7 @@
       "price": "{monthly} / mo",
       "trial": "One purchase covers 30 days. No automatic renewal.",
       "perk1": "{monthlyCredits} Credits per 30 days, up to {weeklyCredits} every 7 days",
+      "perk1NoWeek": "{monthlyCredits} Credits every 30 days",
       "perk2": "Unlimited clipboard history and file staging",
       "perk3": "3GB persistent cloud storage with a shared project catalog",
       "perk4": "See usage, remaining allowance and reset times",
@@ -2411,7 +2413,8 @@
         "successUnknown": "No payment result yet. If you were charged, check your account page shortly.",
         "bqtRenewHint": "Pro benefits come with your Baoqingtian membership. Renew it in the Baoqingtian app.",
         "introSummary": "Intro rate: {intro}/mo for the first {months} months (regularly {standard}/mo), no auto-renewal.",
-        "valueSummary": "Includes {monthlyCredits} Credits / 30 days (up to {weeklyCredits} / 7 days) + 3GB cloud backup + unlimited clipboard & staging"
+        "valueSummary": "Includes {monthlyCredits} Credits / 30 days (up to {weeklyCredits} / 7 days) + 3GB cloud backup + unlimited clipboard & staging",
+        "valueSummaryNoWeek": "Includes {monthlyCredits} Credits / 30 days + 3GB cloud backup + unlimited clipboard & staging"
       },
       "introBadge": "Intro · 3 mo",
       "introNote": "{intro}/mo for your first {months} months, then {standard}/mo (one-time pass, no auto-renewal)",

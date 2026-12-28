@@ -895,6 +895,7 @@ npx --yes tsx scripts/verify-captcha-embed.mts http://localhost:3000
 
 - `balanceCents`（me/wallet/internal account balance）继续仅表示充值及奖励余额；既有充值批次有效期、可退款性质不变。
 - 这些接口以及 `GET /api/account/ai-usage` 新增 `subscription`。字段为 `active, expiresAt, periodId, periodStart, periodEnd, monthlyLimitCents, monthlyUsedCents, weeklyStart, weeklyEnd, weeklyLimitCents, weeklyUsedCents, availableCents, walletFallbackEnabled, cloudStorageBytes, relayBytes`。时间均为 UTC ISO，未生效时周期日期/ID为 null、用量额度为 0。`expiresAt` 为整个 Pro 权益期限，`periodEnd` 为当前消费周期末，两者在预续费时不同。
+- 国际站自 dev-board#2991 起为 20 Credits / 30 天，不设周上限：此时 `weeklyLimitCents` 等于 `monthlyLimitCents`，`weeklyStart/End` 等于周期起止，`weeklyUsedCents` 等于 `monthlyUsedCents`；客户端见两者相等就不显示「周」。改动前已付款的周期仍返回 10000 / 2700，直到该周期结束。
 - 周期从开通时刻起 30 天，周从周期开始起每 7 天重置，最后不足 7 天止于周期末；额度不结转。兼容旧年付 365 天订单：12 个周期，前 11 个 30 天、最后一个 35 天；年付仍不新售。
 - `ai-usage.creditsCents` 是本次可使用的服务额度，新增 `walletBalanceCents` 表示真实钱包余额。订阅有效且未同意超额扣费时，前者只含当前周和周期均允许使用的额度，不含钱包。上游不可达时有效订阅返回 `usageAvailable:false, creditsCents:0`，不会凭旧子 key 的额度继续放行。
 - `GET /api/account/subscription` 支持 Bearer/Cookie，返回 `{subscription}`；`PATCH` 接受严格布尔 `{walletFallbackEnabled}`。有效订阅默认不动钱包，用户明确开启后，先扣周期额度、再按现有单价扣充值/奖励钱包。订阅结束后，未开启钱包续用的原订阅 AI key 下调为已用量；后台轮询不能自动授权钱包，账户页到期后仍可明确开启钱包续用。新发起的网关随用随充调用沿原单价。变更同步 AI 上限失败返回 503 与已保存的 preference；客户端刷新后重试，不报告为同步成功。

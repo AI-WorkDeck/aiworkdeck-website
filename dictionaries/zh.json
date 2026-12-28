@@ -1476,6 +1476,7 @@
     "proNextWeeklyResetLabel": "下次周额度重置：{date}",
     "proPeriodEndsLabel": "本期截止：{date}",
     "proAllowanceNote": "订阅内含额度优先消耗；用尽或触发周上限后，开启下方开关可自动改扣上方充值余额。",
+    "proAllowanceNoteNoWeek": "订阅内含额度优先消耗；用尽后，开启下方开关可自动改扣上方充值余额。",
     "proFallbackToggleLabel": "订阅额度用尽后，自动使用充值余额继续调用",
     "subscriptionAllowanceEntryLabel": "订阅内含额度",
     "developerCenterTitle": "插件与 Skill 开发者中心",
@@ -2344,6 +2345,7 @@
       "price": "{monthly} / 月",
       "trial": "一次购买，享用 30 天；不自动扣款。",
       "perk1": "{monthlyCredits} Credits / 30 天，每 7 天最多 {weeklyCredits} Credits",
+      "perk1NoWeek": "{monthlyCredits} Credits / 30 天",
       "perk2": "无线剪贴板与文件暂存区不限量",
       "perk3": "3GB 持久云存储，项目目录跨端统一",
       "perk4": "周期用量、剩余额度与重置时间清楚可查",
@@ -2380,7 +2382,8 @@
         "successUnknown": "暂未查到支付结果，如已扣款请稍后在账户页查看。",
         "bqtRenewHint": "个人 Pro 权益随包晴天会员提供，请在包晴天 App 内续费会员。",
         "introSummary": "体验价限前 {months} 个月每月 {intro}（原价 {standard}/月），第 4 个月起恢复正价，不自动扣款。",
-        "valueSummary": "含 {monthlyCredits} Credits / 30 天（每周可用 {weeklyCredits}）+ 3GB 云备份 + 不限量剪贴板与暂存区"
+        "valueSummary": "含 {monthlyCredits} Credits / 30 天（每周可用 {weeklyCredits}）+ 3GB 云备份 + 不限量剪贴板与暂存区",
+        "valueSummaryNoWeek": "含 {monthlyCredits} Credits / 30 天 + 3GB 云备份 + 不限量剪贴板与暂存区"
       },
       "introBadge": "首 3 月 ¥9.9 / 月",
       "introNote": "前 {months} 个月仅 {intro}/月（第 4 个月起恢复 {standard}/月，一次性购买不自动扣款）",

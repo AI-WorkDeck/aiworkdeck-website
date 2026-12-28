@@ -1474,6 +1474,7 @@
     "proNextWeeklyResetLabel": "次の週間リセット: {date}",
     "proPeriodEndsLabel": "期間終了: {date}",
     "proAllowanceNote": "付属の無料枠が先に消費されます。週次または期間の上限に達した際にチャージ残高へフォールバックするには、下のトグルを有効にしてください。",
+    "proAllowanceNoteNoWeek": "プランに含まれる利用枠が先に消費されます。使い切った後にチャージ残高を使うには、下のトグルを有効にしてください。",
     "proFallbackToggleLabel": "付属の無料枠を使い切った際にチャージ残高を使用する",
     "subscriptionAllowanceEntryLabel": "サブスクリプション付属の無料枠",
     "developerCenterTitle": "プラグイン&スキル開発者センター",
@@ -2342,6 +2343,7 @@
       "price": "{monthly} / 月",
       "trial": "1回の購入で30日間利用可能。自動更新はありません。",
       "perk1": "30日ごとに{monthlyCredits}クレジット、7日ごとに最大{weeklyCredits}",
+      "perk1NoWeek": "30日ごとに{monthlyCredits}クレジット",
       "perk2": "無制限のクリップボード履歴とファイルステージング",
       "perk3": "共有プロジェクトカタログ付きの3GBの永続クラウドストレージ",
       "perk4": "使用量、残り枠、リセット時刻を確認",
@@ -2378,7 +2380,8 @@
         "successUnknown": "支払い結果はまだありません。請求が発生している場合は、まもなくアカウントページをご確認ください。",
         "bqtRenewHint": "個人 Pro の特典は Baoqingtian 会員に含まれます。Baoqingtian アプリで会員を更新してください。",
         "introSummary": "初回 {months} ヶ月は月額 {intro}（通常 {standard}/月）・都度払いで自動更新はありません。",
-        "valueSummary": "30日ごとに {monthlyCredits} Credits（週上限 {weeklyCredits}）+ 3GB クラウド + 無制限クリップボード"
+        "valueSummary": "30日ごとに {monthlyCredits} Credits（週上限 {weeklyCredits}）+ 3GB クラウド + 無制限クリップボード",
+        "valueSummaryNoWeek": "30日ごとに {monthlyCredits} Credits + 3GB クラウド + 無制限クリップボード"
       },
       "introBadge": "初回3ヶ月特典",
       "introNote": "最初の {months} ヶ月は {intro}/月（4ヶ月目から {standard}/月・自動更新なし）",

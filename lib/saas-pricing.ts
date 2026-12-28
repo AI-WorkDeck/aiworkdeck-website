@@ -70,7 +70,13 @@ export const COMMERCIAL_LICENSE_URL =
 
 /** Pro retail-value allowance; snapshotted per paid period, never wallet cash. Amounts are in the site currency's cents. */
 export const SUBSCRIPTION_LIMITS_CNY = { monthlyCents: 74500, weeklyCents: 20000, cloudStorageBytes: 3 * 1024 ** 3, relayBytes: 200 * 1024 ** 2 } as const;
-export const SUBSCRIPTION_LIMITS_USD = { monthlyCents: 10000, weeklyCents: 2700, cloudStorageBytes: 3 * 1024 ** 3, relayBytes: 200 * 1024 ** 2 } as const;
+/** No weekly limit: weeklyCents equal to monthlyCents means the whole allowance is there from the first day (dev-board#2991). */
+export const SUBSCRIPTION_LIMITS_USD = { monthlyCents: 2000, weeklyCents: 2000, cloudStorageBytes: 3 * 1024 ** 3, relayBytes: 200 * 1024 ** 2 } as const;
 /** This deployment's allowance: CNY fen on the mainland site, USD cents on the international site. */
 export const SUBSCRIPTION_LIMITS: { monthlyCents: number; weeklyCents: number; cloudStorageBytes: number; relayBytes: number } =
     IS_USD_SITE ? SUBSCRIPTION_LIMITS_USD : SUBSCRIPTION_LIMITS_CNY;
+/** What Pro included before orders kept their own terms, for those orders only. Never change these numbers. */
+export const SUBSCRIPTION_LIMITS_BEFORE_TERMS: { monthlyCents: number; weeklyCents: number } =
+    IS_USD_SITE ? { monthlyCents: 10000, weeklyCents: 2700 } : { monthlyCents: 74500, weeklyCents: 20000 };
+/** false when the weekly amount is the whole allowance: then no text names a week. */
+export const hasWeeklyLimit = ({ monthlyCents, weeklyCents }: { monthlyCents: number; weeklyCents: number }): boolean => weeklyCents < monthlyCents;

@@ -1489,6 +1489,7 @@
     "proNextWeeklyResetLabel": "अगली साप्ताहिक रीसेट: {date}",
     "proPeriodEndsLabel": "अवधि समाप्ति: {date}",
     "proAllowanceNote": "शामिल भत्ता पहले उपयोग होता है। साप्ताहिक या अवधि सीमा पूरी होने पर अपने रिचार्ज बैलेंस का उपयोग करने के लिए नीचे टॉगल सक्षम करें।",
+    "proAllowanceNoteNoWeek": "शामिल भत्ता पहले उपयोग होता है। भत्ता समाप्त होने पर अपने रिचार्ज बैलेंस का उपयोग करने के लिए नीचे टॉगल सक्षम करें।",
     "proFallbackToggleLabel": "शामिल भत्ता समाप्त होने पर रिचार्ज बैलेंस का उपयोग करें",
     "subscriptionAllowanceEntryLabel": "सदस्यता शामिल भत्ता",
     "developerCenterTitle": "प्लगइन और स्किल डेवलपर केंद्र",
@@ -2360,6 +2361,7 @@
       "price": "{monthly} / माह",
       "trial": "एक खरीद 30 दिनों तक मान्य है। कोई स्वतः नवीनीकरण नहीं।",
       "perk1": "प्रति 30 दिनों में {monthlyCredits} क्रेडिट, प्रत्येक 7 दिनों में {weeklyCredits} तक",
+      "perk1NoWeek": "हर 30 दिनों में {monthlyCredits} क्रेडिट",
       "perk2": "असीमित क्लिपबोर्ड इतिहास और फ़ाइल स्टेजिंग",
       "perk3": "साझा प्रोजेक्ट कैटलॉग के साथ 3GB स्थायी क्लाउड स्टोरेज",
       "perk4": "उपयोग, शेष भत्ता और रीसेट समय देखें",
@@ -2396,7 +2398,8 @@
         "successUnknown": "अभी तक कोई भुगतान परिणाम नहीं मिला। यदि आपसे शुल्क लिया गया है, तो थोड़ी देर में अपना खाता पेज देखें।",
         "bqtRenewHint": "Pro लाभ Baoqingtian सदस्यता के साथ आते हैं। Baoqingtian ऐप में नवीनीकरण करें।",
         "introSummary": "प्रारंभिक दर: पहले {months} महीनों के लिए {intro}/माह (नियमित {standard}/माह), कोई ऑटो-रिन्यूअल नहीं।",
-        "valueSummary": "शामिल: {monthlyCredits} Credits / 30 दिन (7 दिन में अधिकतम {weeklyCredits}) + 3GB क्लाउड बैकअप + असीमित क्लिपबोर्ड"
+        "valueSummary": "शामिल: {monthlyCredits} Credits / 30 दिन (7 दिन में अधिकतम {weeklyCredits}) + 3GB क्लाउड बैकअप + असीमित क्लिपबोर्ड",
+        "valueSummaryNoWeek": "शामिल: {monthlyCredits} Credits / 30 दिन + 3GB क्लाउड बैकअप + असीमित क्लिपबोर्ड"
       },
       "introBadge": "3 माह ऑफर",
       "introNote": "पहले {months} महीने {intro}/माह, फिर {standard}/माह (कोई ऑटो-रिन्यूअल नहीं)",

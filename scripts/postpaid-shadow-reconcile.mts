@@ -71,7 +71,8 @@ const report = [...users.values()].map(r => {
         AND EXISTS(SELECT 1 FROM entitlements e WHERE e.userId=p.userId AND e.feature IN ('pro','pro.appstore') AND (e.expiresAt IS NULL OR e.expiresAt>?)) ORDER BY p.startsAt LIMIT 1`, r.userId, at, at, at);
     let allowanceAvailableCents = 0;
     if (period) {
-        const weekStart = new Date(Date.parse(period.startsAt) + Math.floor((Date.parse(at) - Date.parse(period.startsAt)) / (7 * DAY * 1000)) * 7 * DAY * 1000).toISOString();
+        // Same rule as lib/subscription.ts: without a weekly limit the period is one window.
+        const weekStart = period.weeklyCents >= period.monthlyCents ? period.startsAt : new Date(Date.parse(period.startsAt) + Math.floor((Date.parse(at) - Date.parse(period.startsAt)) / (7 * DAY * 1000)) * 7 * DAY * 1000).toISOString();
         const used = one<{ monthly: number; weekly: number }>('SELECT COALESCE(SUM(amountCents),0) monthly, COALESCE(SUM(CASE WHEN weekStart=? THEN amountCents ELSE 0 END),0) weekly FROM subscription_usage WHERE periodId=?', weekStart, period.id);
         allowanceAvailableCents = Math.max(0, Math.min(period.monthlyCents - used.monthly, period.weeklyCents - used.weekly));
     }

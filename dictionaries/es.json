@@ -1514,6 +1514,7 @@
     "proNextWeeklyResetLabel": "Próximo reinicio semanal: {date}",
     "proPeriodEndsLabel": "Fin del periodo: {date}",
     "proAllowanceNote": "La franquicia incluida se consume primero. Activa el interruptor de abajo para usar tu saldo de recarga cuando se alcance el límite semanal o del periodo.",
+    "proAllowanceNoteNoWeek": "Los créditos incluidos se consumen primero. Activa el interruptor de abajo para usar tu saldo de recarga cuando se agoten.",
     "proFallbackToggleLabel": "Usar saldo de recarga cuando se agote la franquicia incluida",
     "subscriptionAllowanceEntryLabel": "Franquicia incluida en la suscripción",
     "developerCenterTitle": "Centro de desarrolladores de plugins y Skills",
@@ -2386,6 +2387,7 @@
       "price": "{monthly} / mes",
       "trial": "Una compra cubre 30 días. Sin renovación automática.",
       "perk1": "{monthlyCredits} créditos cada 30 días, hasta {weeklyCredits} cada 7 días",
+      "perk1NoWeek": "{monthlyCredits} créditos cada 30 días",
       "perk2": "Historial del portapapeles y preparación de archivos ilimitados",
       "perk3": "3 GB de almacenamiento en la nube persistente con un catálogo de proyectos compartido",
       "perk4": "Consulte el uso, la asignación restante y los tiempos de restablecimiento",
@@ -2422,7 +2424,8 @@
         "successUnknown": "Todavía no hay resultado del pago. Si se le ha cobrado, consulte su página de cuenta en breve.",
         "bqtRenewHint": "Las ventajas Pro vienen con tu membresía Baoqingtian. Renuévala en la app Baoqingtian.",
         "introSummary": "Tarifa inicial: {intro}/mes los primeros {months} meses (normal {standard}/mes), sin renovación automática.",
-        "valueSummary": "Incluye {monthlyCredits} Credits / 30 días (hasta {weeklyCredits} / 7 días) + 3 GB en la nube + portapapeles ilimitado"
+        "valueSummary": "Incluye {monthlyCredits} Credits / 30 días (hasta {weeklyCredits} / 7 días) + 3 GB en la nube + portapapeles ilimitado",
+        "valueSummaryNoWeek": "Incluye {monthlyCredits} Credits / 30 días + 3 GB en la nube + portapapeles ilimitado"
       },
       "introBadge": "Oferta 3 meses",
       "introNote": "{intro}/mes los primeros {months} meses; luego {standard}/mes (pago único, sin renovación automática)",

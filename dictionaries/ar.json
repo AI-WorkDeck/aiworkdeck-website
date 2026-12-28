@@ -1537,6 +1537,7 @@
     "proNextWeeklyResetLabel": "إعادة التعيين الأسبوعية التالية: {date}",
     "proPeriodEndsLabel": "نهاية الفترة: {date}",
     "proAllowanceNote": "تُستهلك الحصة المشمولة أولاً. فعّل المفتاح أدناه لاستخدام رصيد الشحن عند بلوغ الحد الأسبوعي أو حد الفترة.",
+    "proAllowanceNoteNoWeek": "تُستهلك الحصة المشمولة أولاً. فعّل المفتاح أدناه لاستخدام رصيد الشحن عند نفاد الحصة.",
     "proFallbackToggleLabel": "استخدام رصيد الشحن عند استنفاد الحصة المشمولة",
     "subscriptionAllowanceEntryLabel": "الحصة المشمولة في الاشتراك",
     "developerCenterTitle": "مركز مطوّري الإضافات والمهارات",
@@ -2405,6 +2406,7 @@
       "price": "{monthly} / شهريًا",
       "trial": "الشراء الواحد يغطي 30 يومًا. لا تجديد تلقائي.",
       "perk1": "{monthlyCredits} رصيدًا كل 30 يومًا، بحد أقصى {weeklyCredits} كل 7 أيام",
+      "perk1NoWeek": "{monthlyCredits} رصيدًا كل 30 يومًا",
       "perk2": "سجل حافظة غير محدود وتخزين مؤقت للملفات",
       "perk3": "3 جيجابايت من التخزين السحابي الدائم مع كتالوج مشاريع مشترك",
       "perk4": "اطّلع على الاستخدام والرصيد المتبقي ومواعيد التجديد",
@@ -2441,7 +2443,8 @@
         "successUnknown": "لا توجد نتيجة دفع بعد. إذا تم خصم المبلغ، تحقق من صفحة حسابك بعد قليل.",
         "bqtRenewHint": "مزايا Pro مضمّنة في عضوية Baoqingtian. جدّدها في تطبيق Baoqingtian.",
         "introSummary": "السعر الإطلاقي {intro}/شهر لأول {months} أشهر (بدلاً من {standard}/شهر) بدون تجديد تلقائي.",
-        "valueSummary": "يشمل {monthlyCredits} Credits / 30 يوماً (حتى {weeklyCredits} / 7 أيام) + 3GB سحابة + حافظة غير محدودة"
+        "valueSummary": "يشمل {monthlyCredits} Credits / 30 يوماً (حتى {weeklyCredits} / 7 أيام) + 3GB سحابة + حافظة غير محدودة",
+        "valueSummaryNoWeek": "يشمل {monthlyCredits} Credits / 30 يوماً + 3GB سحابة + حافظة غير محدودة"
       },
       "introBadge": "عرض 3 أشهر",
       "introNote": "{intro}/شهر لأول {months} أشهر، ثم {standard}/شهر (دفع لمرة واحدة بدون تجديد تلقائي)",

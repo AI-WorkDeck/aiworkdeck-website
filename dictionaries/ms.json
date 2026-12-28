@@ -1474,6 +1474,7 @@
     "proNextWeeklyResetLabel": "Set semula mingguan seterusnya: {date}",
     "proPeriodEndsLabel": "Tempoh tamat: {date}",
     "proAllowanceNote": "Elaun termasuk akan digunakan terlebih dahulu. Aktifkan suis di bawah untuk kembali kepada baki tambahan anda apabila had mingguan atau had tempoh dicapai.",
+    "proAllowanceNoteNoWeek": "Elaun termasuk akan digunakan terlebih dahulu. Aktifkan suis di bawah untuk menggunakan baki tambahan anda apabila elaun habis.",
     "proFallbackToggleLabel": "Guna baki tambahan apabila elaun termasuk telah habis",
     "subscriptionAllowanceEntryLabel": "Elaun langganan termasuk",
     "developerCenterTitle": "Pusat pembangun Plugin & Skill",
@@ -2342,6 +2343,7 @@
       "price": "{monthly} / bulan",
       "trial": "Satu pembelian meliputi 30 hari. Tiada pembaharuan automatik.",
       "perk1": "{monthlyCredits} Kredit setiap 30 hari, sehingga {weeklyCredits} setiap 7 hari",
+      "perk1NoWeek": "{monthlyCredits} Kredit setiap 30 hari",
       "perk2": "Sejarah papan klip dan staging fail tanpa had",
       "perk3": "Storan awan berterusan 3GB dengan katalog projek perkongsian",
       "perk4": "Lihat penggunaan, elaun berbaki dan masa tetapan semula",
@@ -2378,7 +2380,8 @@
         "successUnknown": "Tiada hasil pembayaran lagi. Jika anda telah dikenakan caj, semak halaman akaun anda sebentar lagi.",
         "bqtRenewHint": "Faedah Pro disertakan dengan keahlian Baoqingtian. Perbaharui dalam aplikasi Baoqingtian.",
         "introSummary": "Kadar pengenalan: {intro}/bln untuk {months} bulan pertama (biasa {standard}/bln), tiada pembaharuan automatik.",
-        "valueSummary": "Termasuk {monthlyCredits} Credits / 30 hari (had {weeklyCredits} / 7 hari) + sandaran awan 3GB + papan keratan tanpa had"
+        "valueSummary": "Termasuk {monthlyCredits} Credits / 30 hari (had {weeklyCredits} / 7 hari) + sandaran awan 3GB + papan keratan tanpa had",
+        "valueSummaryNoWeek": "Termasuk {monthlyCredits} Credits / 30 hari + sandaran awan 3GB + papan keratan tanpa had"
       },
       "introBadge": "Promo 3 Bln",
       "introNote": "{intro}/bln bagi {months} bulan pertama, kemudian {standard}/bln (bayaran sekali, tiada pembaharuan automatik)",

@@ -4,7 +4,7 @@ import { Locale } from '@/i18n-config';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { PerkList } from '@/components/pricing/PerkList';
-import { PRO_INTRO_MONTHS, SITE_SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
+import { hasWeeklyLimit, PRO_INTRO_MONTHS, SITE_SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
 import { ProCheckout } from '@/components/pricing/ProCheckout';
 import { isProPurchaseEnabled } from '@/lib/pro-purchase-flag';
 import { siteConfig } from '@/lib/site-config';
@@ -15,7 +15,7 @@ import { siteConfig } from '@/lib/site-config';
  */
 export function ProCard({ lang, p }: { lang: Locale; /** dict.pricingPage.pro */ p: any }) {
     const isWxpay = siteConfig.paymentChannel === 'wxpay';
-    const allowance = p.perk1.replace('{monthlyCredits}', String(SUBSCRIPTION_LIMITS.monthlyCents / 100))
+    const allowance = (hasWeeklyLimit(SUBSCRIPTION_LIMITS) ? p.perk1 : p.perk1NoWeek).replace('{monthlyCredits}', String(SUBSCRIPTION_LIMITS.monthlyCents / 100))
         .replace('{weeklyCredits}', String(SUBSCRIPTION_LIMITS.weeklyCents / 100));
     const introPriceLine = p.price.replace('{monthly}', SITE_SAAS_PRICING.proIntroMonthly);
     const standardPriceLine = p.price.replace('{monthly}', SITE_SAAS_PRICING.proMonthly);
