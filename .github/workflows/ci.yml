@@ -224,7 +224,11 @@ jobs:
         # 发版重新出现几分钟的冷路由 500，非常难归因。见 scripts/deploy-build-swap.sh。
         run: bash scripts/verify-deploy-swap.sh
 
+  charging:
+    uses: ./.github/workflows/charging.yml
+
   contracts:
+    needs: charging
     name: 契约脚本 (${{ matrix.site }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
