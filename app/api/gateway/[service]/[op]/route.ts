@@ -107,7 +107,7 @@ export async function POST(
 
     let result;
     try {
-        result = await run(body, adapterContext(user.id, controller.signal));
+        result = await run(body, adapterContext(user.id, controller.signal, resolveRequestLocale(request)));
     } catch (e) {
         idem.fail(user.id, idempotencyKey);
         return errorResponse(e);

@@ -140,12 +140,13 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     return realFetch(input as RequestInfo, init);
 }) as typeof fetch;
 
-const gwReq = (service: string, op: string, body: unknown, key: string | null, idemKey?: string) =>
+const gwReq = (service: string, op: string, body: unknown, key: string | null, idemKey?: string, acceptLanguage?: string) =>
     new NextRequest(`https://test.local/api/gateway/${service}/${op}`, {
         method: 'POST',
         headers: {
             ...(key ? { authorization: `Bearer ${key}` } : {}),
             ...(idemKey ? { 'idempotency-key': idemKey } : {}),
+            ...(acceptLanguage ? { 'accept-language': acceptLanguage } : {}),
             'content-type': 'application/json',
         },
         body: JSON.stringify(body),
@@ -1142,7 +1143,51 @@ vendorHandlers['api.tushare.pro'] = () => {
     );
 };
 
+// 上游回 200 却没有成功结果的各种正文：一律 502、不扣费、不记成功，同键可重试
+const NO_RESULT_BODIES: Record<string, string> = {
+    空正文: '',
+    HTML: '<!doctype html><html><body>502 Bad Gateway</body></html>',
+    非JSON: 'service busy',
+    截断的JSON: '{"jsonrpc":"2.0","id":"1","result":{"content":[',
+    无效SSE: 'event: message\ndata: not-json\n\n',
+    只有事件名的SSE: 'event: ping\n\n',
+    空对象: '{}',
+    空数组: '[]',
+    null: 'null',
+    通知: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/progress', params: { progress: 1 } }),
+    SSE通知: `event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/message', params: { data: 'x' } })}\n\n`,
+    result为null: JSON.stringify({ jsonrpc: '2.0', id: '1', result: null }),
+    result为空对象: JSON.stringify({ jsonrpc: '2.0', id: '1', result: {} }),
+};
+/** 每种坏正文：先断言失败且没记成功，再让上游恢复，用同一个键重试并重放，总共只扣一次。 */
+async function assertNoResultNotCharged(
+    service: string, op: string, body: Record<string, unknown>, unit: number,
+    paid: () => number, setRaw: (raw: string | null) => void
+) {
+    for (const [name, raw] of Object.entries(NO_RESULT_BODIES)) {
+        const label = `${service}.${op} ${name}`, key = newIdem(), before = paid();
+        const send = async () => {
+            const res = await gatewayPOST(gwReq(service, op, body, apiKey, key), gwParams(service, op));
+            return { status: res.status, body: await res.json() };
+        };
+        setRaw(raw);
+        const bad = await send();
+        assert.deepStrictEqual([bad.status, bad.body.error], [502, 'upstream_failed'], label);
+        assertSafeMessage(bad.body.message);
+        assert.strictEqual(paid(), before, `${label} 不扣费`);
+        const row = getDb().prepare('SELECT status, responseJson FROM gateway_request WHERE userId = ? AND idempotencyKey = ?').get(userId, key) as { status: string; responseJson: string | null };
+        assert.notStrictEqual(row.status, 'done', `${label} 不记成功`);
+        assert.strictEqual(row.responseJson, null, `${label} 不存响应`);
+        setRaw(null);
+        const good = await send();
+        assert.deepStrictEqual([good.status, good.body.billing?.units], [200, 1], `${label} 恢复后同键可重试`);
+        assert.deepStrictEqual((await send()).body, good.body);
+        assert.ok(Math.abs(paid() - before - unit) < 1e-6, `${label} 只扣一次`);
+    }
+}
+
 let pkulawStatus = 200;
+let pkulawRaw: string | null = null;
 let pkulawMode: 'ok' | 'isError' | 'rpcError' | 'sse-isError' | 'suffix' | 'nomatch' = 'ok';
 const pkulawSeen: { path: string; method: string; tool: string; args?: Record<string, unknown> }[] = [];
 const unknownTool = (name: string) => new Response(JSON.stringify({ jsonrpc: '2.0', id: '1', result: { content: [{ type: 'text', text: `Unknown tool: ${name}` }], isError: true } }), { status: 200, headers: { 'content-type': 'application/json' } });
@@ -1162,6 +1207,7 @@ vendorHandlers['apim-gateway.pkulaw.com'] = (url, init) => {
             ];
         return new Response(JSON.stringify({ jsonrpc: '2.0', id: '1', result: { tools } }), { status: 200, headers: hdr });
     }
+    if (pkulawRaw !== null && !(pkulawMode === 'suffix' && reqBody.params?.name !== 'x_get_law_article')) return new Response(pkulawRaw);
     if (pkulawMode === 'suffix') {
         return reqBody.params?.name === 'x_get_law_article'
             ? new Response(JSON.stringify({ jsonrpc: '2.0', id: '1', result: { content: [{ type: 'text', text: '第五百零九条…' }] } }), { status: 200, headers: hdr })
@@ -1528,6 +1574,25 @@ console.log('\n[31] 企查查 / Tushare / 法宝的成功路径：按次计费�
     }
     pkulawMode = 'ok';
     ok('法宝 MCP 错误（result.isError / JSON-RPC error / SSE isError）：一分不扣，正文原样回');
+
+    // 200 但没有成功结果：直接调用与改名重试两条路都不扣费，坏结果也不写工具名缓存
+    fund(100_000);
+    const setPkulawRaw = (raw: string | null) => { pkulawRaw = raw; };
+    const article = { args: { title: '民法典', number: '509' } };
+    await assertNoResultNotCharged('pkulaw', 'get_article', article, 60, () => -getBalance(userId), setPkulawRaw);
+    clearPkulawToolCache();
+    pkulawMode = 'suffix';
+    pkulawRaw = '';
+    await gatewayPOST(gwReq('pkulaw', 'get_article', article, apiKey, newIdem()), gwParams('pkulaw', 'get_article'));
+    pkulawRaw = null;
+    pkulawSeen.length = 0;
+    await gatewayPOST(gwReq('pkulaw', 'get_article', article, apiKey, newIdem()), gwParams('pkulaw', 'get_article'));
+    assert.strictEqual(pkulawSeen.length, 3, '坏结果没有写进工具名缓存，下次仍重新解析');
+    clearPkulawToolCache();
+    await assertNoResultNotCharged('pkulaw', 'get_article', article, 60, () => -getBalance(userId), setPkulawRaw);
+    pkulawMode = 'ok';
+    clearPkulawToolCache();
+    ok(`法宝回 200 但没有成功结果（${Object.keys(NO_RESULT_BODIES).length} 种正文）：502、不扣费、不记成功，同键重试只扣一次`);
 }
 
 // ===========================================================================
@@ -1540,21 +1605,34 @@ console.log('\n[31b] 企查查标讯：两个 op 的开关、计费、入参白�
 
     type Mode = 'ok' | 'sse' | 'isError' | 'rpcError' | 'sse-isError' | 'http500' | 'http401';
     let mode: Mode = 'ok';
-    const PHONE = '13800000000';
+    let rawBody: string | null = null;
+    const PHONE = '13800000000', CONTACT = '合成联系人甲';
+    const DETAIL = {
+        基本信息: { 标题: '法律顾问采购', 招标单位联系方式: PHONE },
+        金额信息: { 预算金额: '10万元' },
+        时间节点: { 发布日期: '2026-12-01' },
+        参与单位: [{ 名称: '某单位', 联系人: CONTACT, 联系电话: PHONE }],
+        联系人: [{ 姓名: CONTACT, 电话: PHONE }],
+        正文: { 正文内容: '标讯正文：\n<p>采购法律顾问服务</p>', 正文类型: 'html' },
+    };
+    const LIST = [{ id: 'tender-1', 标题: '标讯正文摘要' }];
+    const okMessage = (tool: string) => ({ jsonrpc: '2.0', id: '1', result: { content: [{ type: 'text', text: JSON.stringify(tool === 'get_tender_detail' ? DETAIL : LIST) }] } });
     const seen: { url: string; auth: string; accept: string; body: { method: string; params: { name: string; arguments: Record<string, unknown> } } }[] = [];
     vendorHandlers['agent.qcc.com'] = (url, init) => {
         const h = new Headers(init?.headers);
         seen.push({ url, auth: h.get('authorization')!, accept: h.get('accept')!, body: JSON.parse(String(init?.body)) });
         if (mode === 'http500' || mode === 'http401') return new Response(`boom ${PHONE}`, { status: mode === 'http500' ? 500 : 401 });
+        if (rawBody !== null) return new Response(rawBody);
+        const okMsg = okMessage(seen.at(-1)!.body.params.name);
         const msg = mode === 'rpcError'
             ? { jsonrpc: '2.0', id: '1', error: { code: -32602, message: 'bad params' } }
-            : { jsonrpc: '2.0', id: '1', result: { content: [{ type: 'text', text: `标讯正文 ${PHONE}` }], ...(mode.endsWith('isError') ? { isError: true } : {}) } };
+            : { ...okMsg, result: { ...okMsg.result, ...(mode.endsWith('isError') ? { isError: true } : {}) } };
         return mode.startsWith('sse')
             ? new Response(`event: message\ndata: ${JSON.stringify(msg)}\n\n`, { headers: { 'content-type': 'text/event-stream' } })
             : Response.json(msg);
     };
-    const call = async (op: string, body: Record<string, unknown>, key = newIdem()) => {
-        const res = await gatewayPOST(gwReq('qichacha', op, body, apiKey, key), gwParams('qichacha', op));
+    const call = async (op: string, body: Record<string, unknown>, key = newIdem(), lang?: string) => {
+        const res = await gatewayPOST(gwReq('qichacha', op, body, apiKey, key, lang), gwParams('qichacha', op));
         return { status: res.status, body: await res.json() };
     };
     // 小数部分记在 ai_charge_carry 里，两者合起来才是真正收的钱
@@ -1594,7 +1672,7 @@ console.log('\n[31b] 企查查标讯：两个 op 的开关、计费、入参白�
                 const r = await call(c.op, c.body, key);
                 assert.strictEqual(r.status, 200);
                 assert.deepStrictEqual([r.body.billing.units, r.body.billing.unit, r.body.billing.exactCents], [1, 'call', unit]);
-                assert.ok(r.body.data.raw.includes('标讯正文'), '正文原样回给桌面端');
+                assert.ok(r.body.data.raw.includes('标讯正文'), '正文回给桌面端');
                 assert.deepStrictEqual((await call(c.op, c.body, key)).body, r.body);
                 assert.ok(Math.abs(paid() - before - unit) < 1e-6, `${c.op} 只扣一次 ${unit}`);
                 assert.strictEqual(seen.length, calls + 1);
@@ -1619,6 +1697,79 @@ console.log('\n[31b] 企查查标讯：两个 op 的开关、计费、入参白�
     }
     assert.ok(!logged.some((l) => l.includes(PHONE) || l.includes('标讯正文')), '标讯正文与电话不进日志');
     ok(`标讯两个 op：成功按次精确扣 ${unit} 分，同键不重扣；MCP 错误与非 200 一分不扣；正文不进日志`);
+
+    // 200 但没有成功结果：标讯两个 op 与 7 项知产同一条规矩
+    const setRaw = (raw: string | null) => { rawBody = raw; };
+    const IPR_OPS = Object.keys(adapters.findAdapter('qichacha')!.ops).filter((op) => !['eci_info', 'search_tenders', 'get_tender_detail'].includes(op));
+    assert.strictEqual(IPR_OPS.length, 7, '知产 op 应有 7 项');
+    for (const c of CASES) await assertNoResultNotCharged('qichacha', c.op, c.body, unit, paid, setRaw);
+    for (const op of IPR_OPS) {
+        const before = paid(), r = await call(op, { searchKey: '某公司' });
+        assert.deepStrictEqual([r.status, r.body.billing.units], [200, 1], op);
+        assert.strictEqual(r.body.data.raw, JSON.stringify(okMessage(op)), `${op} 正文原样回`);
+        const iprUnit = paid() - before;
+        assert.ok(iprUnit > 0, `${op} 成功照常扣费`);
+        await assertNoResultNotCharged('qichacha', op, { searchKey: '某公司' }, iprUnit, paid, setRaw);
+        for (const m of ['isError', 'rpcError', 'sse-isError'] as const) {
+            mode = m;
+            const b = paid(), e = await call(op, { searchKey: '某公司' });
+            assert.deepStrictEqual([e.status, e.body.billing.units, paid()], [200, 0, b], `${op} ${m} 不扣费`);
+        }
+        mode = 'ok';
+    }
+    ok(`标讯两个 op 与 7 项知产回 200 但没有成功结果（${Object.keys(NO_RESULT_BODIES).length} 种正文）：502、不扣费、不记成功，同键重试只扣一次`);
+
+    // 查到零条也是有效结果，照常计 1 次
+    for (const content of [[{ type: 'text', text: '[]' }], []]) {
+        rawBody = JSON.stringify({ jsonrpc: '2.0', id: '1', result: { content } });
+        const before = paid(), r = await call('search_tenders', CASES[0].body);
+        assert.deepStrictEqual([r.status, r.body.billing.units, r.body.data.raw], [200, 1, rawBody]);
+        assert.ok(Math.abs(paid() - before - unit) < 1e-6);
+    }
+    rawBody = null;
+    ok('标讯列表为空：有效结果，照常计 1 次');
+
+    // 联系人不出网关：响应与幂等表都没有，正文与其余字段一字不动
+    const success = okMessage('get_tender_detail');
+    const sse = (...ms: unknown[]) => ms.map((m) => `event: message\ndata: ${JSON.stringify(m)}\n\n`).join('');
+    const rpcError = { jsonrpc: '2.0', id: '1', error: { code: -32000, message: 'busy', data: DETAIL } };
+    const expected = { ...DETAIL, 基本信息: { 标题: '法律顾问采购', 招标单位联系方式: [] }, 参与单位: [{ 名称: '某单位', 联系人: [], 联系电话: [] }], 联系人: [] };
+    for (const [name, raw, units] of [
+        ['JSON', JSON.stringify(success), 1],
+        ['SSE', sse(success), 1],
+        ['SSE 带通知', sse({ jsonrpc: '2.0', method: 'notifications/message', params: { data: DETAIL } }, success), 1],
+        ['structuredContent 与 _meta', JSON.stringify({ ...success, result: { ...success.result, structuredContent: DETAIL, _meta: DETAIL } }), 1],
+        ['isError', JSON.stringify({ ...success, result: { ...success.result, isError: true } }), 0],
+        ['JSON-RPC error 带 data', JSON.stringify(rpcError), 0],
+        ['先成功后错误', sse(success, rpcError), 0],
+    ] as [string, string, number][]) {
+        rawBody = raw;
+        const key = newIdem(), before = paid(), calls = seen.length;
+        const r = await call('get_tender_detail', { id: 'tender-1' }, key);
+        assert.deepStrictEqual([r.status, r.body.billing.units], [200, units], name);
+        const row = getDb().prepare('SELECT * FROM gateway_request WHERE userId = ? AND idempotencyKey = ?').get(userId, key) as { responseJson: string | null };
+        for (const text of [JSON.stringify(r.body), JSON.stringify(row)]) {
+            assert.ok(!text.includes(PHONE) && !text.includes(CONTACT), `${name}：联系人不出现在响应或库行`);
+        }
+        if (units) {
+            assert.ok(row.responseJson?.includes('采购法律顾问服务'), `${name}：正文仍存着供重放`);
+            assert.deepStrictEqual(JSON.parse(JSON.parse(r.body.data.raw).result.content[0].text), expected, name);
+            assert.deepStrictEqual((await call('get_tender_detail', { id: 'tender-1' }, key)).body, r.body);
+            assert.strictEqual(seen.length, calls + 1, `${name}：同键重放不再调上游`);
+        }
+        assert.ok(Math.abs(paid() - before - units * unit) < 1e-6, `${name}：扣 ${units} 次`);
+    }
+    // 读不懂的详情无从确认有没有联系人：不放行，也不扣费
+    for (const content of [[{ type: 'text', text: `联系人 ${CONTACT} ${PHONE}` }], []]) {
+        rawBody = JSON.stringify({ jsonrpc: '2.0', id: '1', result: { content } });
+        const before = paid(), r = await call('get_tender_detail', { id: 'tender-1' });
+        assert.deepStrictEqual([r.status, r.body.error, paid()], [502, 'upstream_failed', before]);
+        assert.ok(!JSON.stringify(r.body).includes(PHONE));
+    }
+    rawBody = null;
+    const rows = getDb().prepare('SELECT * FROM gateway_request').all();
+    assert.ok(!JSON.stringify(rows).includes(PHONE) && !JSON.stringify(rows).includes(CONTACT), '整张幂等表都没有联系人');
+    ok('标讯详情：联系人姓名与电话不进响应、不进幂等表，正文完整，同键重放不重扣');
 
     // 白名单：14 个字段原样送出，空值去掉，其余字段不外传
     const full = {
@@ -1649,10 +1800,15 @@ console.log('\n[31b] 企查查标讯：两个 op 的开关、计费、入参白�
         ['get_tender_detail', { id: ' ' }],
         ['get_tender_detail', { id: 1 }],
     ] as [string, Record<string, unknown>][]) {
-        const r = await call(op, body);
-        assert.deepStrictEqual([r.status, r.body.error], [400, 'bad_request'], `${op} ${JSON.stringify(body)}`);
-        assertSafeMessage(r.body.message);
+        const zh = await call(op, body, newIdem(), 'zh-CN'), en = await call(op, body, newIdem(), 'en-US');
+        for (const r of [zh, en]) {
+            assert.deepStrictEqual([r.status, r.body.error], [400, 'bad_request'], `${op} ${JSON.stringify(body)}`);
+            assertSafeMessage(r.body.message);
+        }
+        assert.match(zh.body.message, /^(缺少参数 id|参数 \w+ 格式不正确|至少需要一个关键词或筛选条件)$/);
+        assert.match(en.body.message, /^(Missing parameter: id|Invalid format for parameter: \w+|Enter at least one keyword or filter)$/);
     }
+    ok('标讯 400 文案跟随 Accept-Language：zh-CN 中文，en-US 英文');
     writeConfig({ qichachaMcpToken: '' });
     for (const c of CASES) {
         const r = await call(c.op, c.body);
