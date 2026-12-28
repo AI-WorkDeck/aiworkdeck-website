@@ -158,7 +158,7 @@ export async function POST(request: NextRequest) {
                     );
                 }
                 try {
-                    return NextResponse.json(idem.resultInstead(user.id, idempotencyKey, e, lang).response);
+                    return NextResponse.json(idem.resultInstead(user.id, idempotencyKey, 'transfer', 'charge', e, lang).response);
                 } catch (reason) {
                     if (isGatewayError(reason)) throw reason;
                     // 没扣成。云后端按 UNAVAILABLE 处理，会带同一个编号再来

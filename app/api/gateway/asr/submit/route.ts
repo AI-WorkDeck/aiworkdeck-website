@@ -153,7 +153,7 @@ export async function POST(request: NextRequest) {
             idem.fail(user.id, idempotencyKey, attempt);
         }); } catch { /* 库仍写不进去：预扣与编号都留着，重试会沿用，到期也会退回 */ }
         try {
-            return NextResponse.json(idem.resultInstead(user.id, idempotencyKey, e, lang).response, { headers: { 'x-gateway-replay': '1' } });
+            return NextResponse.json(idem.resultInstead(user.id, idempotencyKey, ASR_SERVICE, 'submit', e, lang).response, { headers: { 'x-gateway-replay': '1' } });
         } catch (reason) {
             return gatewayErrorResponse(reason);
         }

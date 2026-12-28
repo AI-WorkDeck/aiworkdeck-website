@@ -40,6 +40,8 @@ interface RequestRow {
     spendLedgerId: number | null;
     createdAt: string;
     completedAt: string | null;
+    /** 返回内容留到什么时候；没有内容可清的响应（以及已经清空的）是 null */
+    keepUntil: string | null;
 }
 
 export type ClaimResult =
@@ -72,11 +74,20 @@ export function assertValidKey(key: string | null | undefined): string {
     return key;
 }
 
-/** 已完成的那一次当时的响应。内容已清空就报「结果已过期」。 */
-function savedResponse(row: RequestRow, lang: Locale): unknown {
+/**
+ * 已完成的那一次当时的响应。所有回放都走这里：编号当时用在别的服务或操作上就拒绝；
+ * 内容已清空、或已经到期只是还没轮到清理，都报「结果已过期」。只读，不改这一行。
+ */
+function savedResponse(row: RequestRow, service: string, op: string, nowIso: string, lang: Locale): unknown {
+    if (row.service !== service || row.op !== op) {
+        throw new GatewayError('bad_request', pickLangText(lang,
+            '这个请求编号已经用于另一项操作，请换一个新的编号重新发起。这次没有扣费',
+            'This request number was already used for a different operation. Please start again with a new one. You were not charged for this request'),
+            { reason: 'key_reused' });
+    }
     const response = row.responseJson ? JSON.parse(row.responseJson) : null;
     // 已经扣过费，不能重跑，也不能回一份空结果。旧桌面版只原样显示 bad_request 的文案，换新错误码它们会显示成故障
-    if (response?.contentCleared) {
+    if (response?.contentCleared || (row.keepUntil && row.keepUntil <= nowIso)) {
         throw new GatewayError('bad_request', pickLangText(lang,
             `结果已过期，请重新发起。同一次操作的结果只保留 ${RESPONSE_KEEP_MINUTES} 分钟，这次没有再扣费`,
             `This result has expired. Please start again. Results are kept for ${RESPONSE_KEEP_MINUTES} minutes only, and you were not charged again`),
@@ -109,7 +120,7 @@ export function claim(
 
         if (existing) {
             if (existing.status === 'done') {
-                return { kind: 'replay' as const, response: savedResponse(existing, lang) };
+                return { kind: 'replay' as const, response: savedResponse(existing, service, op, nowIso, lang) };
             }
             if (existing.status === 'in_flight') {
                 throw inFlightError(idempotencyKey, lang);
@@ -131,9 +142,9 @@ export function claim(
 }
 
 /** 同一个编号之前已经完成过，就返回当时的响应；没有就返回 null，由调用方按新的一次处理。只读，不占编号。 */
-export function findCompleted(userId: string, idempotencyKey: string, lang: Locale = siteConfig.defaultLocale): { response: unknown } | null {
+export function findCompleted(userId: string, idempotencyKey: string, service: string, op: string, lang: Locale = siteConfig.defaultLocale): { response: unknown } | null {
     const row = findRequest(userId, idempotencyKey);
-    return row?.status === 'done' ? { response: savedResponse(row, lang) } : null;
+    return row?.status === 'done' ? { response: savedResponse(row, service, op, new Date().toISOString(), lang) } : null;
 }
 
 /** 这一次执行还作数吗：没被回收，也没被重试接手。要和扣款同时成立的，在扣款的事务里查。 */
@@ -155,8 +166,8 @@ export class SupersededError extends Error {
 /**
  * 这一次执行没成时，该回什么：同一个编号已有付过费的结果就还给它；否则，不作数的说明现状，其余按真实原因报错。
  */
-export function resultInstead(userId: string, idempotencyKey: string, error: unknown, lang: Locale): { response: unknown } {
-    const completed = findCompleted(userId, idempotencyKey, lang);
+export function resultInstead(userId: string, idempotencyKey: string, service: string, op: string, error: unknown, lang: Locale): { response: unknown } {
+    const completed = findCompleted(userId, idempotencyKey, service, op, lang);
     if (completed) return completed;
     if (!(error instanceof SupersededError)) throw error;
     if (findRequest(userId, idempotencyKey)?.status === 'in_flight') throw inFlightError(idempotencyKey, lang);

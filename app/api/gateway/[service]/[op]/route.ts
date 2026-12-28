@@ -77,7 +77,7 @@ export async function POST(
         body = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
 
         // 已经付过费的那一次先认出来，直接回放；余额和开关只管新的一次
-        const completed = idem.findCompleted(user.id, idempotencyKey, resolveRequestLocale(request));
+        const completed = idem.findCompleted(user.id, idempotencyKey, service, op, resolveRequestLocale(request));
         if (completed) {
             return NextResponse.json(completed.response, { headers: { 'x-gateway-replay': '1' } });
         }
@@ -112,7 +112,7 @@ export async function POST(
     const failed = (e: unknown) => {
         try { idem.fail(user.id, idempotencyKey, attempt); } catch { /* 库仍写不进去：这一行留在处理中，由回收任务放开 */ }
         try {
-            return replay(idem.resultInstead(user.id, idempotencyKey, e, lang).response);
+            return replay(idem.resultInstead(user.id, idempotencyKey, service, op, e, lang).response);
         } catch (reason) {
             return errorResponse(reason);
         }

@@ -20,7 +20,7 @@ Object.assign(process.env, { GW_BOCHA_API_KEY: 'x', AWD_TRANSFER_BILLING_SECRET:
 if (!mode) {
     assert.ok(!fs.existsSync('package.json'), 'Run in an isolated directory');
     fs.mkdirSync('data', { recursive: true });
-    fs.writeFileSync('data/gateway-config.json', JSON.stringify({ bochaApiKey: 'x', aliyunAccessKeyId: 'x', aliyunAccessKeySecret: 'x', tingwuAppKey: 'x', ossBucket: 'x', ossEndpoint: 'oss.test' }));
+    fs.writeFileSync('data/gateway-config.json', JSON.stringify({ bochaApiKey: 'x', tushareToken: 'x', aliyunAccessKeyId: 'x', aliyunAccessKeySecret: 'x', tingwuAppKey: 'x', ossBucket: 'x', ossEndpoint: 'oss.test' }));
     fs.writeFileSync('data/users.json', JSON.stringify([{ id: USER, username: 'once', email: 'o@once.test.local', displayName: 'O', passwordHash: '', createdAt: new Date().toISOString() }]));
 }
 
@@ -28,6 +28,7 @@ let calls = 0;
 /** 上游桩。gate 不为空时，请求要等放行才返回。 */
 let gate: ((n: number) => Promise<void>) | null = null;
 globalThis.fetch = (async (url: string | URL | Request) => {
+    if (String(url).includes('api.tushare.pro')) return Response.json({ code: 0, data: { items: [[`quote-${++calls}`]] } });
     if (!String(url).includes('bochaai')) throw new Error('offline');
     const n = ++calls;
     if (gate) await gate(n);
@@ -41,11 +42,12 @@ const { generateApiKey } = await import('@/lib/api-keys');
 const { claim, clearExpiredResponses, reclaimStaleInFlight } = await import('@/lib/gateway/idempotency');
 const { POST: gateway } = await import('@/app/api/gateway/[service]/[op]/route');
 
-const search = async (apiKey: string, idem: string) => {
-    const r = await gateway(new NextRequest('http://localhost/api/gateway/search/web', { method: 'POST', body: '{"query":"q"}', headers: { authorization: `Bearer ${apiKey}`, 'idempotency-key': idem, 'accept-language': 'zh-CN' } }),
-        { params: Promise.resolve({ service: 'search', op: 'web' }) });
+const call = async (apiKey: string, idem: string, service: string, op: string, body: unknown, lang = 'zh-CN') => {
+    const r = await gateway(new NextRequest(`http://localhost/api/gateway/${service}/${op}`, { method: 'POST', body: JSON.stringify(body), headers: { authorization: `Bearer ${apiKey}`, 'idempotency-key': idem, 'accept-language': lang } }),
+        { params: Promise.resolve({ service, op }) });
     return { status: r.status, replay: r.headers.get('x-gateway-replay'), body: await r.json() };
 };
+const search = (apiKey: string, idem: string) => call(apiKey, idem, 'search', 'web', { query: 'q' });
 const reclaimNow = () => reclaimStaleInFlight(new Date(Date.now() + 1000).toISOString());
 const spends = () => (getDb().prepare("SELECT COUNT(*) AS n FROM wallet_ledger WHERE kind = 'service_spend'").get() as { n: number }).n;
 const KEY = 'crash-and-retry-0001';
@@ -444,7 +446,99 @@ await check('传输：扣款与记结果之间编号失效或写不进去，扣�
     }
 });
 
-// ---- 4. 结果记不下来 ----
+// ---- 4. 回放只给同一项操作、没到期的结果 ----
+settleAll(); setBalance(10_000); taskGate = {}; onSubmit = {};
+const rowOf = (k: string) => db.prepare('SELECT * FROM gateway_request WHERE idempotencyKey = ?').get(k) as Record<string, unknown>;
+/** 到期了，但还没有轮到清理：内容仍在库里。 */
+const expire = (k: string) => {
+    assert.equal(db.prepare('UPDATE gateway_request SET keepUntil = ? WHERE idempotencyKey = ? AND keepUntil IS NOT NULL').run(new Date(Date.now() - 1).toISOString(), k).changes, 1);
+    assert.ok(JSON.parse(String(rowOf(k).responseJson)).data);
+};
+/** 被拒绝的请求：不调上游、不扣费、不预扣，原来那一行一个字段都不变。 */
+const refused = async (k: string, reason: string, run: () => Promise<{ status: number; body: Record<string, unknown> }>) => {
+    const state = () => ({ row: rowOf(k), calls, tasks, ledger: ledger(), holds: held(), balance: getBalance(USER) });
+    const before = state(), got = await run();
+    assert.deepEqual([got.status, got.body.error, got.body.reason, got.body.data], [400, 'bad_request', reason, undefined], JSON.stringify(got.body));
+    message(got as { body: { message?: string } });
+    assert.deepEqual(state(), before);
+};
+const quote = (k: string, lang?: string) => call(apiKey, k, 'tushare', 'query', { apiName: 'daily' }, lang);
+db.prepare("UPDATE service_pricing SET creditsPerUnit = 0, exactPrice = 0 WHERE service = 'tushare'").run();
+const pro = (on: boolean) => {
+    db.prepare("DELETE FROM entitlements WHERE userId = ?").run(USER);
+    db.prepare('DELETE FROM subscription_period WHERE userId = ?').run(USER);
+    if (!on) return;
+    const [from, to] = [new Date(Date.now() - 86_400_000).toISOString(), new Date(Date.now() + 86_400_000).toISOString()];
+    db.prepare('INSERT INTO subscription_period(userId,outTradeNo,cycle,startsAt,endsAt,monthlyCents,weeklyCents) VALUES(?,?,0,?,?,1,1)').run(USER, 'pro-1', from, to);
+    db.prepare("INSERT INTO entitlements(userId,feature,orderId,createdAt,expiresAt) VALUES(?,'pro','pro-1',?,NULL)").run(USER, from);
+};
+
+await check('3 分钟内同编号重试照常回放；到期未清理的一律拒绝，不重扣、不重调上游', async () => {
+    const k = newKey(), first = await search(apiKey, k), before = [calls, spends()];
+    db.prepare('UPDATE gateway_request SET keepUntil = ? WHERE idempotencyKey = ?').run(new Date(Date.now() + 5_000).toISOString(), k);
+    const again = await search(apiKey, k);
+    assert.deepEqual([again.status, again.replay, again.body], [200, '1', first.body]);
+    assert.deepEqual([calls, spends()], before);
+    expire(k);
+    await refused(k, 'result_expired', () => search(apiKey, k));
+});
+await check('占编号时也查到期：正好到期就拒绝，差 1 毫秒仍回放', async () => {
+    const k = newKey(); assert.equal((await search(apiKey, k)).status, 200);
+    const until = String(rowOf(k).keepUntil), early = new Date(Date.parse(until) - 1).toISOString();
+    assert.equal(claim(USER, k, 'search', 'web', early).kind, 'replay');
+    assert.throws(() => claim(USER, k, 'search', 'web', until), (e: { detail?: { reason?: string } }) => e.detail?.reason === 'result_expired');
+});
+await check('旧请求回来时结果已到期但还没清理：说明结果已过期，没有再扣费', async () => {
+    const k = newKey(), release = hold();
+    const a = search(apiKey, k); await tick();
+    reclaimNow();
+    const b = search(apiKey, k); await tick();
+    release[2](); assert.equal((await b).status, 200);
+    expire(k);
+    await refused(k, 'result_expired', () => { release[1](); return a; }).finally(() => { gate = null; });
+});
+await check('Pro 到期：没过期的结果仍能取回，过期未清理的拒绝，新的一次要求 Pro', async () => {
+    pro(true);
+    const k = newKey(), first = await quote(k);
+    assert.equal(first.status, 200, JSON.stringify(first.body));
+    pro(false);
+    assert.deepEqual((await quote(k)).body, first.body);
+    expire(k);
+    await refused(k, 'result_expired', () => quote(k));
+    const before = calls;
+    assert.equal((await quote(newKey())).body.error, 'pro_required');
+    assert.equal(calls, before);
+});
+await check('同一个编号换到别的服务或操作：三个入口都拒绝，不扣费，原结果仍可取回', async () => {
+    const uses: Record<string, (k: string) => Promise<{ status: number; body: Record<string, unknown> }>> = {
+        search: k => search(apiKey, k), tushare: async k => { pro(true); try { return await quote(k); } finally { pro(false); } }, asr: k => transcribe(k), transfer: k => send(k),
+    };
+    for (const [from, original] of Object.entries(uses)) {
+        const k = newKey(), first = await original(k);
+        assert.equal(first.status, 200, JSON.stringify(first.body));
+        for (const [to, other] of Object.entries(uses)) if (to !== from) await refused(k, 'key_reused', () => other(k)).catch(e => { throw new Error(`${from} -> ${to}: ${e.message}`); });
+        assert.deepEqual((await original(k)).body, first.body);
+    }
+});
+await check('同一个服务换操作、换成不存在的服务，也拿不到原结果；中英文各有说明', async () => {
+    const k = newKey(); assert.equal((await search(apiKey, k)).status, 200);
+    await refused(k, 'key_reused', () => call(apiKey, k, 'search', 'other', {}));
+    await refused(k, 'key_reused', () => call(apiKey, k, 'nope', 'web', {}));
+    assert.match((await quote(k, 'zh-CN')).body.message, /^这个请求编号已经用于另一项操作/);
+    const en = (await quote(k, 'en-US')).body.message;
+    assert.match(en, /^This request number was already used for a different operation/);
+    assert.doesNotMatch(en, /[\u4e00-\u9fff]/);
+    assert.throws(() => claim(USER, k, 'search', 'other'), (e: { detail?: { reason?: string } }) => e.detail?.reason === 'key_reused');
+});
+await check('旧请求回来时编号已被另一项操作用掉并完成：不把别的结果交给它，也不扣费', async () => {
+    const k = newKey(), release = hold();
+    const a = search(apiKey, k); await tick();
+    reclaimNow();
+    assert.equal((await send(k)).status, 200);
+    await refused(k, 'key_reused', async () => { const n = calls; release[1](); const r = await a; assert.equal(calls, n); return r; }).finally(() => { gate = null; });
+});
+
+// ---- 5. 结果记不下来 ----
 await check('结果写不进去：一分不扣、不留流水，同编号马上可以重试', async () => {
     const k = newKey(), before = getBalance(USER), rows = (db.prepare('SELECT COUNT(*) AS n FROM wallet_ledger').get() as { n: number }).n;
     db.exec("CREATE TEMP TRIGGER no_result BEFORE UPDATE ON gateway_request WHEN NEW.status = 'done' BEGIN SELECT RAISE(ABORT, 'disk full'); END");
