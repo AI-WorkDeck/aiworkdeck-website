@@ -11,7 +11,9 @@ const { company } = JSON.parse(fs.readFileSync('lib/brand.generated.json', 'utf8
 const EXEMPT = [company.legalName.zh, company.registeredAddress.zh, company.registrationAuthority.zh, '统一社会信用代码', '北京公富信息技术有限公司']; // brand-ok: named in a release note
 const strings = o => Array.isArray(o) ? o.flatMap(strings) : o && typeof o === 'object' ? Object.values(o).flatMap(strings) : typeof o === 'string' ? [o] : [];
 const files = { 'dictionaries/zh-hant.json': strings(JSON.parse(fs.readFileSync('dictionaries/zh-hant.json', 'utf8'))) };
+// A site without a text in Traditional Chinese shows the Simplified one; the China site has them.
 for (const site of ['cn', 'intl']) for (const kind of ['privacy', 'terms']) {
+  if (site !== 'cn' && !fs.existsSync(`brand-assets/legal/${site}/${kind}.zh-hant.json`)) continue;
   files[`${kind} ${site}`] = strings(JSON.parse(fs.readFileSync(`brand-assets/legal/${site}/${kind}.zh-hant.json`, 'utf8')));
 }
 {

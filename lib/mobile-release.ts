@@ -1,7 +1,7 @@
 import { brand } from './brand';
 import { DOWNLOADS_ORIGIN } from './site-config';
 
-const version = '1.9.0';
+const version = '1.10.0';
 
 /** Signed China Android artifact, verified against mobile CI and the existing download CDN. The default brand's app only. */
 export const CN_ANDROID_RELEASE = {

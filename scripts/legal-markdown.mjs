@@ -9,7 +9,9 @@ const joinLines = (lines) => lines.reduce((text, line) => (!text ? line : text +
 const cells = (row) => row.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
 
 export function parseLegal(source, file = 'legal text') {
-  const text = source.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->\n?/g, '');
+  let text = source.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+  // Removing one comment may leave another one behind.
+  for (let before = ''; before !== text;) { before = text; text = text.replace(/<!--[\s\S]*?-->\n?/g, ''); }
   const front = /^\s*---\n([\s\S]*?)\n---\n/.exec(text);
   const meta = Object.fromEntries((front?.[1] ?? '').split('\n').filter(Boolean).map((line) => {
     const at = line.indexOf(':');
@@ -52,18 +54,4 @@ export function parseLegal(source, file = 'legal text') {
   }
   if (!doc.title) throw new Error(`${file}: the first line must be the title, "# ..."`);
   return doc;
-}
-
-/** The Markdown form of a document. */
-export function renderLegal(doc) {
-  const cell = (c) => c.replace(/\|/g, '\\|');
-  const row = (r) => `| ${r.map(cell).join(' | ')} |`;
-  const block = (b) => (b.type === 'ul' ? b.items.map((i) => `- ${i}`).join('\n') : b.type === 'callout' ? `> ${b.text}`
-    : b.type === 'table' ? [row(b.head), `|${' --- |'.repeat(b.head.length)}`, ...b.rows.map(row)].join('\n') : b.text);
-  return `${[
-    ['---', `eyebrow: ${doc.eyebrow}`, `effective: ${doc.effectiveLabel}`, ...(doc.summaryLead ? [`summary: ${doc.summaryLead}`] : []), `contents: ${doc.tocTitle}`, '---'].join('\n'),
-    `# ${doc.title}`, doc.intro,
-    ...(doc.highlights.length ? [`## ${doc.highlightsTitle} {highlights}`, doc.highlights.map((h) => `- ${h}`).join('\n')] : []),
-    ...doc.sections.flatMap((s) => [`## ${s.title} {#${s.id}}`, ...s.blocks.map(block)]),
-  ].join('\n\n')}\n`;
 }

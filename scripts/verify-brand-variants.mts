@@ -528,7 +528,9 @@ async function ownPrices({ price, plan }: { price: string; plan: [string, string
     const texts = JSON.stringify({ ...dict, updatesPage: null });
     none(texts, /(?<![A-Za-z])Pro(?![A-Za-z])/, `${lang}: the plan has the brand's name`);
     const html = await render('pricing', lang, user) + await render('account', lang, user) + await render('marketplace/plugins', lang, user) + await render('start', lang, user);
-    const text = html.replace(/<(script|style)\b[^]*?<\/\1>/g, '').replace(/<[^>]*>/g, ' ');
+    let text = html;
+    for (let before = ''; before !== text;) { before = text; text = text.replace(/<(script|style)\b[^]*?<\/\1>/g, ''); }
+    text = text.replace(/<[^>]*>/g, ' ');
     assert.ok(text.includes(name), `${lang}: names the plan`);
     assert.ok(text.includes(priceLabel(price, pro.monthly)), `${lang}: ${priceLabel(price, pro.monthly)}`);
     if (pro.intro) assert.ok(text.includes(priceLabel(price, pro.intro)), `${lang}: ${priceLabel(price, pro.intro)}`);
