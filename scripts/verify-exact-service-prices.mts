@@ -32,8 +32,8 @@ type P = [string, string, number, number, boolean];
 const table = (d = db): P[] => (d.prepare('SELECT service,op,costCentsPerUnit c,creditsPerUnit p,exactPrice e FROM service_pricing ORDER BY service,op').all() as { service: string; op: string; c: number; p: number; e: number }[]).map(r => [r.service, r.op, r.c, r.p, r.e === 1]);
 const OLD: P[] = [['asr', 'transcribe', 2, 3, false], ['ocr', 'recognize', 8.25, 10, false], ['pkulaw', '*', 50, 60, false], ['qichacha', '*', 50, 60, false], ['qichacha', 'eci_info', 100, 120, false], ['search', 'web', 3.6, 5, false], ['transfer', 'relay', 50, 60, false], ['tushare', 'query', 2, 3, false]];
 const NEW: Record<string, P[]> = {
-  cn: OLD.map(r => r[0] === 'search' ? ['search', 'web', 3.6, 5, true] : r[0] === 'asr' ? ['asr', 'transcribe', 1.64, 2, true] : r[1] === 'eci_info' ? ['qichacha', 'eci_info', 200, 240, true] : r) as P[],
-  intl: [['asr', 'transcribe', 0.244557, 1, true], ['ocr', 'recognize', 3.355204, 5, true], ['pkulaw', '*', 7.45601, 9, true], ['qichacha', '*', 7.45601, 9, true], ['qichacha', 'eci_info', 29.824038, 36, true], ['search', 'web', 0.536833, 1, true], ['transfer', 'relay', 7.45601, 9, true], ['tushare', 'query', 0.3728, 1, true]],
+  cn: OLD.map(r => r[0] === 'ocr' ? ['ocr', 'recognize', 22.5, 27, true] : r[0] === 'qichacha' && r[1] === '*' ? ['qichacha', '*', 10, 12, true] : r[0] === 'search' ? ['search', 'web', 3.6, 5, true] : r[0] === 'asr' ? ['asr', 'transcribe', 1.64, 2, true] : r[1] === 'eci_info' ? ['qichacha', 'eci_info', 200, 240, true] : r) as P[],
+  intl: [['asr', 'transcribe', 0.244557, 1, true], ['ocr', 'recognize', 3.355204, 5, true], ['pkulaw', '*', 7.45601, 9, true], ['qichacha', '*', 1.491202, 2, true], ['qichacha', 'eci_info', 29.824038, 36, true], ['search', 'web', 0.536833, 1, true], ['transfer', 'relay', 7.45601, 9, true], ['tushare', 'query', 0.3728, 1, true]],
 };
 assert.deepEqual(table(), NEW[SITE_ID]);
 {
@@ -44,7 +44,7 @@ assert.deepEqual(table(), NEW[SITE_ID]);
   migrate(old); migrate(old);
   assert.deepEqual(table(old).find(r => r[0] === 'search'), ['search', 'web', 4, 5, false], 'an edited row is left alone');
   const log = old.prepare("SELECT detail FROM admin_audit WHERE action='service_pricing_update'").all() as { detail: string }[];
-  assert.equal(log.length, PRICE_CHANGES[SITE_ID].length + 1, 'one log line per row, once, and one for the speech correction'); assert.equal(log.filter(l => JSON.parse(l.detail).skipped).length, 1);
+  assert.equal(log.length, PRICE_CHANGES[SITE_ID].length + 3, 'one log line per row, once, and one for the speech correction'); assert.equal(log.filter(l => JSON.parse(l.detail).skipped).length, 1);
   const again = table(); applyServicePrices(db, SITE_ID); assert.deepEqual(table().filter(r => r[0] !== 'search'), again.filter(r => r[0] !== 'search'), 'running it again changes no converted row');
   // 66 lands after higher numbers, as on both live sites: only what 64 wrote is corrected; a speech row edited in between stays, and that is logged
   const live = new Database(':memory:'); migrate(live, MIGRATIONS.filter(m => m.version !== 66));
@@ -55,6 +55,17 @@ assert.deepEqual(table(), NEW[SITE_ID]);
   const last = JSON.parse((edited.prepare('SELECT detail FROM admin_audit ORDER BY id DESC').get() as { detail: string }).detail); assert.deepEqual([last.migration, last.skipped], [66, true]);
   migrate(live); assert.deepEqual(speech(), NEW[SITE_ID].find(r => r[0] === 'asr')); assert.deepEqual(table(live).filter(r => r[0] !== 'asr'), others);
   applyServicePrices(live, SITE_ID, SPEECH_CORRECTION[SITE_ID], 66); assert.deepEqual(speech(), NEW[SITE_ID].find(r => r[0] === 'asr'));
+}
+{ // Item 777: upgrade existing installations, preserve manual edits, and replay safely.
+  const { MIGRATIONS, migrate } = await import('@/lib/db'), { default: Database } = await import('better-sqlite3');
+  const old = new Database(':memory:'); migrate(old, MIGRATIONS.filter(m => m.version < 80));
+  const edited = new Database(old.serialize());
+  edited.prepare("UPDATE service_pricing SET costCentsPerUnit=99 WHERE service='ocr' OR (service='qichacha' AND op='*')").run();
+  migrate(edited);
+  assert.equal(table(edited).find(r => r[0] === 'ocr')![2], 99);
+  assert.equal(table(edited).find(r => r[0] === 'qichacha' && r[1] === '*')![2], 99);
+  migrate(old); migrate(old); assert.deepEqual(table(old), NEW[SITE_ID]);
+  assert.equal((old.prepare("SELECT COUNT(*) n FROM admin_audit WHERE json_extract(detail, '$.migration')=80").get() as { n: number }).n, 2);
 }
 assert.equal(newCost('intl', 200), 29.824038);
 if (SITE_ID === 'intl') { const r = findPricing('search', 'web')!; assert.deepEqual([r.vendorFenPerUnit, r.fxCnyPerUsd, r.fxAsOf], [3.6, 6.706, '2026-12-22']); }
@@ -69,6 +80,11 @@ if (SITE_ID === 'intl') { const r = findPricing('search', 'web')!; assert.deepEq
   const key = generateApiKey('xfer').key!.plaintextKey, { NextRequest } = await import('next/server');
   const body = await (await GET(new NextRequest('https://x.invalid/api/gateway/pricing', { headers: { Authorization: `Bearer ${key}` } }))).json(), asr = body.pricing.find((r: { service: string }) => r.service === 'asr');
   assert.deepEqual([asr.creditsPerUnit, asr.exactCentsPerUnit], SITE_ID === 'cn' ? [1.968, 1.968] : [1, 0.2934684]);
+  for (const [service, op, expected] of [['ocr', 'recognize', SITE_ID === 'cn' ? 27 : 4.0262448], ['qichacha', '*', SITE_ID === 'cn' ? 12 : 1.7894424]] as const) {
+    const row = body.pricing.find((r: { service: string; op: string }) => r.service === service && r.op === op);
+    assert.equal(row.exactCentsPerUnit, expected, `${service}: display API agrees with approved price`);
+    assert.equal(row.creditsPerUnit, expected);
+  }
 }
 
 { // a company record: 2.40 CNY in China, the same price in USD elsewhere

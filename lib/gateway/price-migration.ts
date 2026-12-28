@@ -47,6 +47,21 @@ export const SPEECH_CORRECTION: Record<'cn' | 'intl', Change[]> = {
   intl: [{ service: 'asr', op: 'transcribe', old: [0.14912, 1.2, 1], fen: 1.64, why: SPEECH_SOURCE }],
 };
 
+/** Owner approval, Item 777 (2026-12-28). The wildcard serves only the seven registered IPR tools;
+ * eci_info has its own row. Fresh databases replay this migration after the historical seeds too.
+ * Keep the existing six-decimal USD-cent conversion and carry; no historical refunds.
+ */
+export const OCR_IPR_PRICES: Record<'cn' | 'intl', Change[]> = {
+  cn: [
+    { service: 'ocr', op: 'recognize', old: [8.25, 1.2, 10], fen: 22.5, why: 'Owner Item 777: Alibaba Advanced OCR list price CNY 0.225/page, 2026-12-28' },
+    { service: 'qichacha', op: '*', old: [50, 1.2, 60], fen: 10, why: 'Owner Item 777: agent.qcc.com/api/tool-config/short-descriptions, seven IPR tools at 1 point; CNY 1 buys 10 points, 2026-12-28' },
+  ],
+  intl: [
+    { service: 'ocr', op: 'recognize', old: [3.355204, 1.2, 5], fen: 22.5, why: 'Owner Item 777: confirm existing USD Advanced OCR price, 2026-12-28' },
+    { service: 'qichacha', op: '*', old: [7.45601, 1.2, 9], fen: 10, why: 'Owner Item 777: seven IPR tools at CNY 0.10/call, converted to USD, 2026-12-28' },
+  ],
+};
+
 /** The new cost per unit in the site's own minor currency unit (fen, or US cents to 6 decimals). */
 export function newCost(site: 'cn' | 'intl', fen: number): number {
   return site === 'cn' ? fen : Number((fen / INTL_RATE.cnyPerUsd).toFixed(6));

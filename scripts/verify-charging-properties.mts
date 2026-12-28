@@ -62,9 +62,13 @@ if (child) {
   const due = (costMinor: number, thousandths: number) => integer(costMinor) * BigInt(thousandths) * BigInt(12) / BigInt(10000);
   let seed = 669;
   const random = (max: number) => { seed = seed * 48271 % 2147483647; return seed % max; };
-  const services = ['search/web', 'asr/transcribe', 'qichacha/eci_info'];
+  const services = ['search/web', 'asr/transcribe', 'qichacha/eci_info', 'ocr/recognize', 'qichacha/get_trademark_info', 'qichacha/get_patent_info', 'qichacha/get_international_patent', 'qichacha/get_software_copyright_info', 'qichacha/get_copyright_work_info', 'qichacha/get_internet_service_info', 'qichacha/get_ipr_pledge'];
   // Every current intl row is exact; unresolved CN rows are explicitly inventoried by verify-charge-sources.
-  if (SITE_ID === 'intl') services.push('ocr/recognize', 'pkulaw/*', 'qichacha/*', 'transfer/relay', 'tushare/query');
+  if (SITE_ID === 'intl') services.push('pkulaw/*', 'transfer/relay', 'tushare/query');
+  assert.equal(findPricing('ocr', 'recognize')!.costCentsPerUnit, SITE_ID === 'cn' ? 22.5 : 3.355204);
+  for (const key of services.filter(k => k.startsWith('qichacha/get_'))) {
+    assert.equal(findPricing('qichacha', key.split('/')[1])!.costCentsPerUnit, SITE_ID === 'cn' ? 10 : 1.491202);
+  }
   const prices = services.map(key => { const [service, op] = key.split('/'); const p = findPricing(service, op)!; assert.equal(p.exactPrice, true, key); return p; });
 
   const model = parseBailianModel({ model: 'synthetic', capabilities: ['TG'], inference_metadata: { response_modality: ['Text'] },

@@ -17,35 +17,32 @@ const { IMAGE_MODEL, parseImagePrices } = await import('@/lib/platform-ai/images
 const { parseBailianModel, usageCostCnyExact, platformModels, clearCatalogCache } = await import('@/lib/platform-ai/catalog');
 
 // Price sources already recorded in migration 64. Unestablished costs are named, never certified as real cost.
-// Owner decision 2026-12-23: OCR/PKULaw prices undecided. Changing this list needs a source and a price review.
+// Owner Item 777 (2026-12-28) approved OCR Advanced and seven Qichacha IPR list prices. Changing this list needs a source and a price review.
 assert.ok(getDb().prepare('SELECT 1 FROM schema_version WHERE version=66').get(), 'speech correction migration 66 is required');
 const sources: Record<string, { source: string; cn: number; intl: number; vendorFen: number }> = {
   'search/web': { source: 'https://docs.bocha.cn/pricing (2026-12-23)', cn: 3.6, intl: 0.536833, vendorFen: 3.6 },
   'asr/transcribe': { source: 'PR #269 / migration 66: Alibaba transcription + six AI features, CNY 0.984/hour; migration 64 omitted features', cn: 1.64, intl: 0.244557, vendorFen: 1.64 },
   'qichacha/eci_info': { source: 'https://openapi.qcc.com/dataApi/735 (2026-12-23)', cn: 200, intl: 29.824038, vendorFen: 200 },
-  'ocr/recognize': { source: 'UNRESOLVED: owner did not decide OCR; migration 64 cites Alibaba OCR high tier', cn: 8.25, intl: 3.355204, vendorFen: 22.5 },
+  'ocr/recognize': { source: 'Owner Item 777: help.aliyun.com/zh/ocr/product-overview/pay-as-you-go Advanced tier, 2026-12-28', cn: 22.5, intl: 3.355204, vendorFen: 22.5 },
   'pkulaw/*': { source: 'UNRESOLVED: vendor cost not established; migration 64 converts existing retail price', cn: 50, intl: 7.45601, vendorFen: 50 },
-  'qichacha/*': { source: 'UNRESOLVED: vendor cost not established; migration 64 converts existing retail price', cn: 50, intl: 7.45601, vendorFen: 50 },
+  'qichacha/*': { source: 'Owner Item 777: agent.qcc.com/api/tool-config/short-descriptions, seven IPR tools, 2026-12-28', cn: 10, intl: 1.491202, vendorFen: 10 },
   'tushare/query': { source: 'UNRESOLVED: vendor cost not established; migration 64 converts existing retail price', cn: 2, intl: 0.3728, vendorFen: 2.5 },
-  'transfer/relay': { source: 'Migration 64: Alibaba OSS November/December 2026 bills; CN retains legacy rounded units', cn: 50, intl: 7.45601, vendorFen: 50 },
+  'transfer/relay': { source: 'UNRESOLVED: migration 64 historical assumption; actual relay is OSS internal then server egress, pending direct links', cn: 50, intl: 7.45601, vendorFen: 50 },
 };
 // One explicit exception list, authorized by coordinator item 537 on 2026-12-27.
 // Service values: configured cost, whole-unit compatibility price, exact flag; cloud values: retail rate only.
 // Neither is proof of vendor cost.
 const exceptions: Record<string, { values: [number, number, boolean] | [number]; reason: string }> = {
-  'cn/cloud_storage': { values: [20], reason: '20 fen/GiB-month retail tariff; vendor cost unknown' },
-  'intl/cloud_storage': { values: [3], reason: '3 cents/GiB-month retail tariff; vendor cost unknown' },
-  'cn/cloud_egress': { values: [60], reason: '60 fen/GiB retail tariff; vendor cost unknown' },
-  'intl/cloud_egress': { values: [15], reason: '15 cents/GiB retail tariff; vendor cost unknown' },
-  'cn/ocr/recognize': { values: [8.25, 10, false], reason: 'OCR price undecided; configured cost is not established actual cost' },
-  'intl/ocr/recognize': { values: [3.355204, 5, true], reason: 'OCR price undecided; high-tier list price is not verified actual cost' },
-  'cn/pkulaw/*': { values: [50, 60, false], reason: 'PKULaw price undecided; vendor cost unknown' },
-  'intl/pkulaw/*': { values: [7.45601, 9, true], reason: 'PKULaw price undecided; converted retail price is not vendor cost' },
-  'cn/qichacha/*': { values: [50, 60, false], reason: 'No established vendor price for wildcard operations' },
-  'intl/qichacha/*': { values: [7.45601, 9, true], reason: 'No established vendor price for wildcard operations' },
-  'cn/tushare/query': { values: [2, 3, false], reason: 'Tushare price undecided; vendor cost unknown' },
-  'intl/tushare/query': { values: [0.3728, 1, true], reason: 'Tushare price undecided; converted retail price is not vendor cost' },
-  'cn/transfer/relay': { values: [50, 60, false], reason: 'Active legacy transfer path rounds each call; known OSS cost 50 fen/GiB' },
+  'cn/cloud_storage': { values: [20], reason: 'OFF pending 28-day full-backup refactor; local disk and OSS have different costs' },
+  'intl/cloud_storage': { values: [3], reason: 'OFF pending 28-day full-backup refactor; shared disk/OSS costs not allocated' },
+  'cn/cloud_egress': { values: [60], reason: 'OFF pending OSS presigned direct links; current CN ECS egress CNY 0.80/GB, GB/GiB basis unresolved' },
+  'intl/cloud_egress': { values: [15], reason: 'OFF pending OSS presigned direct links; intl shared server is monthly, no per-GB cost' },
+  'cn/pkulaw/*': { values: [50, 60, false], reason: 'PKULaw vendor-portal purchase and tool debit verification pending' },
+  'intl/pkulaw/*': { values: [7.45601, 9, true], reason: 'PKULaw vendor-portal verification pending; converted retail is not vendor cost' },
+  'cn/tushare/query': { values: [2, 3, false], reason: 'Tushare vendor-portal annual plan verification pending' },
+  'intl/tushare/query': { values: [0.3728, 1, true], reason: 'Tushare vendor-portal annual plan verification pending; converted retail is not vendor cost' },
+  'intl/transfer/relay': { values: [7.45601, 9, true], reason: 'Legacy converted retail rate; shared monthly server, OSS internal; presigned direct link refactor pending' },
+  'cn/transfer/relay': { values: [50, 60, false], reason: 'Legacy rate, not real cost: OSS internal to CN ECS CNY 0.80/GB; presigned direct link refactor pending' },
 };
 const { acceptPostpaid, registerCreditGrant, POSTPAID_VERSION } = await import('@/lib/postpaid');
 const { recordStorage } = await import('@/lib/postpaid-meter');
