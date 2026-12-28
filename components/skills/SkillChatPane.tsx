@@ -1,5 +1,6 @@
 'use client';
 
+import { aiModelsPath } from '@/content/legal/ai-models-cn';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -561,11 +562,11 @@ export function SkillChatPane({
           <span className="text-xs leading-relaxed text-neutral-gray-medium">
             {siteConfig.id === 'cn' ? tp.aiAssist.consentMainland : tp.aiAssist.consent}{' '}
             <Link
-              href={`/${lang}/legal/privacy#cross-border`}
+              href={siteConfig.id === 'cn' ? aiModelsPath(lang) : `/${lang}/legal/privacy#cross-border`}
               target="_blank"
               className="underline underline-offset-2 hover:text-neutral-gray-dark"
             >
-              {tp.aiAssist.consentLink}
+              {siteConfig.id === 'cn' ? tp.aiAssist.consentMainlandLink : tp.aiAssist.consentLink}
             </Link>
           </span>
         </label>
