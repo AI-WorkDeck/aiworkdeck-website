@@ -4,7 +4,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { generateJoinCode } from './join-code';
 import { SITE_ID } from './site-config';
-import { applyServicePrices, SPEECH_CORRECTION } from './gateway/price-migration';
+import { applyServicePrices, SPEECH_CORRECTION, OCR_IPR_PRICES } from './gateway/price-migration';
 
 /**
  * 统一 SQLite 存储层（PR-W0）。
@@ -2197,6 +2197,10 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
         updatedAt TEXT NOT NULL
       );
     `),
+  },
+  {
+    version: 80,
+    up: d => applyServicePrices(d, SITE_ID, OCR_IPR_PRICES[SITE_ID], 80),
   },
 ];
 
