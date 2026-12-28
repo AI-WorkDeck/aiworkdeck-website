@@ -1,7 +1,7 @@
 import { platformProvider, bailianConfigured, platformBaseUrl, bailianConfig } from '@/lib/platform-ai/config';
 import { issueRuntimeToken } from '@/lib/platform-ai/auth';
 import { retireOpenRouter, domesticQuota } from '@/lib/platform-ai/billing';
-import { platformModels, intlDefaultModel, domesticDefaultModel } from '@/lib/platform-ai/catalog';
+import { platformModels, intlDefaultModel, intlMainModel, domesticDefaultModel } from '@/lib/platform-ai/catalog';
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveKeyUser } from '@/lib/account-auth';
 import { getSessionUser } from '@/lib/sessions';
@@ -16,7 +16,8 @@ import { trialBlockReason } from '@/lib/trial';
 import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
 import { canCircleUserCallOverseasModel, getUserCircleFirm } from '@/lib/circle-firms';
 import { bqtLinkedLawyer } from '@/lib/bqt-member';
-import { aiRegion } from '@/lib/platform-ai/ai-region';
+import { aiRegion, modelAllowed } from '@/lib/platform-ai/ai-region';
+import { zeroRetentionFilter } from '@/lib/platform-ai/zero-retention';
 import { ensureClosedBlock, noteClosedBlockChecked } from '@/lib/platform-ai/closed-block';
 import { accountOfRow, keyAccountFor, twoAccountMode } from '@/lib/openrouter-account-routing';
 import { queueKeyReplacement } from '@/lib/openrouter-keys';
@@ -86,8 +87,10 @@ export async function POST(request: NextRequest) {
             const apiKey = issueRuntimeToken(user.id, request);
             const quota = domesticQuota(user.id);
             if (quota.creditsCents <= 0) return NextResponse.json({ error: 'no_credits' }, { status: 409, headers: responseHeaders });
-            const models = await platformModels();
-            const defaultModel = intlDefaultModel(models);
+            // The same list and default as /ai/v1/models: only models this region may use and a zero-retention host serves
+            const region = aiRegion(request.headers), kept = await zeroRetentionFilter();
+            const models = (await platformModels()).filter(m => modelAllowed(m.id, region) && kept(m.id));
+            const defaultModel = (canCircleUserCallOverseasModel(user.id) ? intlMainModel : intlDefaultModel)(models);
             return NextResponse.json({
                 provider: 'bailian',
                 apiKey,
@@ -95,7 +98,7 @@ export async function POST(request: NextRequest) {
                 defaultModel,
                 modelCatalogUrl: `${platformBaseUrl()}/models`,
                 limitUsd: quota.limitUsd,
-                aiRegion: aiRegion(request.headers),
+                aiRegion: region,
             }, { headers: responseHeaders });
         } catch (e) {
             return NextResponse.json({
