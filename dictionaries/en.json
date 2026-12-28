@@ -1213,6 +1213,7 @@
     "payConfirmed": "Payment confirmed, your order is complete",
     "rechargeTimeout": "Payment not confirmed yet. If you have already paid, don't pay again: it is credited automatically once confirmed. If not, you can still scan the code above.",
     "codeExpired": "This code has expired. If you have already paid, don't pay again: it is credited automatically once confirmed. If not, please get a new code.",
+    "newCode": "Get a new code",
     "rechargeFailed": "Payment failed",
     "rechargePendingTitle": "Payment not confirmed yet",
     "rechargePendingHint": "If you have already paid, refresh this page in a moment to see the result. If it still does not arrive, contact us with your order number.",
@@ -1617,6 +1618,8 @@
     "close": "Close",
     "timeout": "Payment not confirmed yet. If you have already paid, don't pay again: it is credited automatically once confirmed. If not, you can still scan the code above.",
     "expired": "This code has expired. If you have already paid, don't pay again: it is credited automatically once confirmed. If not, please get a new code.",
+    "expiredTitle": "Payment not confirmed yet",
+    "newCode": "Get a new code",
     "failed": "Payment failed",
     "retry": "Retry",
     "creating": "Creating order…",
@@ -1782,8 +1785,8 @@
         "title": "Known issues: content can be lost in these cases",
         "items": [
           {
-            "what": "Text you have just changed in a PowerPoint text box or an Excel cell may not be written to the file when you save, even though “Saved” is shown. This happens more often on Windows.",
-            "workaround": "For now: after saving, close the file and reopen it to check. Make important edits to presentations and spreadsheets in PowerPoint, Excel or WPS. Earlier versions have the same problem. A fix is planned for 0.98.1."
+            "what": "Text you have just changed in a PowerPoint text box or an Excel cell may not be written to the file when you save, even though “Saved” is shown. This happens more often on Windows. In a presentation, if you type with an input method (such as Chinese pinyin) and close the tab right after the text appears, the last few characters can be lost, with no warning. In a spreadsheet, if you close the tab while still typing in a cell (before you press Enter), that text is lost, also with no warning.",
+            "workaround": "For now: do not rely on “Saved”. After closing the file, open it again, check the last characters you typed, and type them again if they are missing. Make important edits to presentations and spreadsheets in PowerPoint, Excel or WPS. Earlier versions have the same problem. The PowerPoint problem will be fixed in 0.98.1; Excel cells you are still typing in (before you press Enter) will be fixed in a later version."
           },
           {
             "what": "On Mac and Windows, changing only the letter case of a file name, or importing, uploading, copying, moving or unzipping a file whose name differs only in case from an existing one, loses the original file.",
@@ -2381,6 +2384,7 @@
       "footnote": "Allowance expires each period and is not cash. Extra usage stops unless you enable wallet spending. Unlimited local features do not remove cloud storage limits.",
       "checkout": {
         "choosePlan": "Choose a Pro plan",
+        "pay": "Pay",
         "monthly": "Monthly",
         "perMonth": "/ month",
         "continue": "Pay with WeChat",
@@ -2390,6 +2394,8 @@
         "amountLabel": "Amount",
         "timeout": "Payment not confirmed yet. If you have already paid, don't pay again: it is credited automatically once confirmed. If not, you can still scan the code above.",
         "expired": "This code has expired. If you have already paid, don't pay again: it is credited automatically once confirmed. If not, please get a new code.",
+        "expiredTitle": "Payment not confirmed yet",
+        "newCode": "Get a new code",
         "failed": "Could not create the order",
         "retry": "Retry",
         "close": "Not now",
@@ -2982,6 +2988,7 @@
       "ep-start-01": "install permissions sign in login microphone",
       "ep-start-03": "layout settings panels",
       "ep-start-04": "feedback bug error support contact",
+      "ep-start-05": "assistant on schedule on time routine work standing instructions recurring tasks deadlines hearing dates reminder draft",
       "ep-lit-01": "phone mobile sync photo upload",
       "ep-lit-02": "OCR image to text recognize",
       "ep-lit-03": "record audio transcribe transcript meeting",
@@ -3045,6 +3052,7 @@
       "ep-start-02": "With so many AI chat apps, why a workspace?",
       "ep-start-03": "Can I arrange the interface my way?",
       "ep-start-04": "Found a problem? How to tell the developers",
+      "ep-start-05": "Many cases, dates you can't miss: can someone keep watch for you?",
       "ep-lit-01": "How site photos land in the case file on your computer",
       "ep-lit-02": "Do I still retype text from photos and scans?",
       "ep-lit-03": "Turning interview recordings into text, fast",

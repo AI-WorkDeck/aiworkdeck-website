@@ -8,7 +8,7 @@
 
 **2026-10-31 / #1648：以下旧服务器构建入口暂时停用。两部署job在首步明确失败，
 不读取部署凭据、不SSH；新手动Next产物工作流仅构建与验包。安全切换边界见文末
-「CI预构建Next产物」；上线改走带人工审批的 `promote-next-artifact.yml`，见文末
+「CI预构建Next产物」；上线改走只允许 master 的 `promote-next-artifact.yml`，见文末
 「门控 Next 产物上线」。不能照旧接管命令重跑高内存构建。**
 
 `.github/workflows/ci.yml` 在 PR 和 master push 时只运行检查。收到本次明确部署指示后，
@@ -1906,8 +1906,15 @@ better-sqlite3并核ABI；此目标原位检查不能证明CI捆绑native与SG�
    `next-build-artifact.yml`；按官方 artifact digest 下载；复用 `next-ci-artifact.py` 的
    `extract_tar`／`verify` 核源 SHA、站点、`buildMode: webpack`、公开配置指纹、lock、
    逐文件 SHA；再按 provenance 记录核 Web 工作台产物的 ZIP／tar 摘要。产出逐文件清单。
-2. `promote` 挂 `production-<site>` Environment，**审批通过才开始**，此后才拿得到
-   `DEPLOY_SSH_KEY`。SSH 用钉死的主机公钥（与 `ci.yml` 同两条）。
+2. `promote` 挂 `production-<site>` Environment，此后才拿得到 `DEPLOY_SSH_KEY`。
+   两个 Environment **没有 required reviewers**，只有「仅 master 分支」一条规则：
+   从 master 触发后 `verify` 一过就直接开始，**不等任何人批准**；从其他分支触发拿不到
+   Environment 与密钥。SSH 用钉死的主机公钥：新加坡那条写在工作流里；国内站目标机的
+   地址和主机公钥不进公开仓，放 `production-cn` 的 Environment secrets `CN_DEPLOY_HOST`
+   （IPv4）和 `CN_KNOWN_HOSTS`（一行 `<IP> ssh-ed25519 AAAA…`，IP 必须和 `CN_DEPLOY_HOST`
+   一致）。两者没设或为空时直接报错停下，不回落到任何写死的地址。换国内站目标机只换这两个
+   secret；主机公钥从已能登录的机器上读，不用 `ssh-keyscan`。用 secrets 不用 variables：
+   公开仓的运行日志谁都能看，secrets 在日志里打码，variables 不打码。
 3. 上传到 `$APP/.promote/<site>-<sha>-<run>-<attempt>/`：`rsync --partial --append-verify`
    断线续传、最多 6 次，服务器端 `sha256sum -c` 全量复核。
 4. `prepare`（后台跑 + 轮询状态文件，SSH 断了不影响；**不动线上**）：再核 tar 摘要、
@@ -1935,22 +1942,25 @@ ssh root@<IP> 'bash <APP>/.promote/<本次目录>/promote-next-artifact.sh rollb
 回到换入前的 `.next`／依赖／Web 版本，checkout 用 `git reset --keep` 退回（有本地改动
 会被覆盖时直接拒绝，不丢服务器上的未提交数据），然后重启 pm2。
 
-**一次性配置**（仓库管理员；私有仓库的 required reviewers 需 GitHub Team 及以上套餐）：
+**一次性配置**（仓库管理员）。现状：两个 Environment 只配了「仅 master 分支」，没有
+required reviewers，所以上线不经审批；能从 master 触发本工作流的人就能上线。
 
 ```bash
 R=AI-WorkDeck/aiworkdeck-website
-REVIEWER_ID=$(gh api users/zeweihan --jq .id)
 for env in production-cn production-intl; do
-  printf '{"prevent_self_review":false,"reviewers":[{"type":"User","id":%s}],"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' "$REVIEWER_ID" \
+  printf '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' \
     | gh api -X PUT "repos/$R/environments/$env" --input -
   gh api -X POST "repos/$R/environments/$env/deployment-branch-policies" -f name=master -f type=branch
   gh secret set DEPLOY_SSH_KEY --env "$env" --repo "$R" < ~/.ssh/id_ed25519
 done
+# 国内站目标机（只 production-cn）：值从本机文件经 stdin 读，不写在命令行上
+gh secret set CN_DEPLOY_HOST --env production-cn --repo "$R" < cn-deploy-host.txt
+gh secret set CN_KNOWN_HOSTS --env production-cn --repo "$R" < cn-known-hosts.txt
 ```
 
 两个 Environment 都配好后，删除仓库级 `DEPLOY_SSH_KEY`（`gh secret delete DEPLOY_SSH_KEY
---repo "$R"`）：只要仓库级那份还在，任何分支上改过的 workflow 都能不经审批读到它，审批门
-就只拦住了这一个工作流。旧 `ci.yml` 部署 job 首步即 exit 1，不需要它。
+--repo "$R"`）：只要仓库级那份还在，任何分支上改过的 workflow 都能读到它，「仅 master」
+这条规则就只拦住了这一个工作流。旧 `ci.yml` 部署 job 首步即 exit 1，不需要它。
 
 ## 条款同意记录的保留期（国际站）
 

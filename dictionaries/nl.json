@@ -1213,6 +1213,7 @@
     "payConfirmed": "Betaling bevestigd, je order is voltooid",
     "rechargeTimeout": "Betaling nog niet bevestigd. Heb je al betaald, betaal dan niet nog een keer: het bedrag wordt na bevestiging automatisch bijgeschreven. Zo niet, dan kun je de code hierboven nog steeds scannen.",
     "codeExpired": "Deze code is verlopen. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, vraag dan een nieuwe code aan.",
+    "newCode": "Nieuwe code aanvragen",
     "rechargeFailed": "Betaling mislukt",
     "rechargePendingTitle": "Betaling nog niet bevestigd",
     "rechargePendingHint": "Als je al hebt betaald, ververs deze pagina dan over een moment om het resultaat te zien. Als het nog steeds niet verschijnt, neem dan contact met ons op met je ordernummer.",
@@ -1615,8 +1616,10 @@
     "success": "Aankoop voltooid",
     "successHint": "De entitlement staat op je account; verbind de desktop-app om deze te gebruiken.",
     "close": "Sluiten",
-    "timeout": "Betaling nog niet bevestigd. Heb je al betaald, betaal dan niet nog een keer: het bedrag wordt na bevestiging automatisch bijgeschreven. Zo niet, dan kun je de code hierboven nog steeds scannen.",
+    "timeout": "Betaling nog niet bevestigd. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, dan kun je de code hierboven nog steeds scannen.",
     "expired": "Deze code is verlopen. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, vraag dan een nieuwe code aan.",
+    "expiredTitle": "Betaling nog niet bevestigd",
+    "newCode": "Nieuwe code aanvragen",
     "failed": "Betaling mislukt",
     "retry": "Opnieuw proberen",
     "creating": "Order wordt aangemaakt…",
@@ -1783,7 +1786,7 @@
         "items": [
           {
             "what": "Tekst die u net hebt gewijzigd in een PowerPoint-tekstvak of Excel-cel wordt bij het opslaan mogelijk niet in het bestand gezet, ook al staat er ‘Opgeslagen’. Op Windows komt dit vaker voor.",
-            "workaround": "Voorlopig: sluit het bestand na het opslaan en open het opnieuw ter controle. Doe belangrijke wijzigingen in presentaties en spreadsheets in PowerPoint, Excel of WPS. Eerdere versies hebben hetzelfde probleem. De oplossing staat gepland voor 0.98.1."
+            "workaround": "Voorlopig: sluit het bestand na het opslaan en open het opnieuw ter controle. Doe belangrijke wijzigingen in presentaties en spreadsheets in PowerPoint, Excel of WPS. Eerdere versies hebben hetzelfde probleem. De oplossing voor PowerPoint staat gepland voor 0.98.1; inhoud van Excel-cellen die nog niet met Enter is bevestigd, wordt in een latere versie opgelost."
           },
           {
             "what": "Als u op Mac of Windows alleen hoofdletters of kleine letters in een bestandsnaam wijzigt, of een bestand importeert, uploadt, kopieert, verplaatst of uitpakt waarvan de naam alleen daarin verschilt van een bestaand bestand, gaat het oorspronkelijke bestand verloren.",
@@ -2381,6 +2384,7 @@
       "footnote": "Het tegoed verloopt elke periode en is geen geld. Extra verbruik stopt, tenzij je wallet-betalingen inschakelt. Onbeperkte lokale functies heffen de limieten van cloudopslag niet op.",
       "checkout": {
         "choosePlan": "Kies een Pro-abonnement",
+        "pay": "Betalen:",
         "monthly": "Maandelijks",
         "perMonth": "/ maand",
         "continue": "Betalen met WeChat",
@@ -2388,8 +2392,10 @@
         "scan": "WeChat Pay · Persoonlijk Pro",
         "qrHint": "Toegang begint direct na betaling. Eenmalige aankoop — geen automatische verlenging.",
         "amountLabel": "Bedrag",
-        "timeout": "Betaling nog niet bevestigd. Heb je al betaald, betaal dan niet nog een keer: het bedrag wordt na bevestiging automatisch bijgeschreven. Zo niet, dan kun je de code hierboven nog steeds scannen.",
+        "timeout": "Betaling nog niet bevestigd. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, dan kun je de code hierboven nog steeds scannen.",
         "expired": "Deze code is verlopen. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, vraag dan een nieuwe code aan.",
+        "expiredTitle": "Betaling nog niet bevestigd",
+        "newCode": "Nieuwe code aanvragen",
         "failed": "Kan de bestelling niet aanmaken",
         "retry": "Opnieuw proberen",
         "close": "Niet nu",
@@ -2982,6 +2988,7 @@
       "ep-start-01": "installeren machtigingen inloggen account microfoon",
       "ep-start-03": "indeling instellingen panelen",
       "ep-start-04": "feedback fout ondersteuning contact",
+      "ep-start-05": "assistent op tijd vaste taken vaste opdrachten terugkerend termijnen zitting herinnering concept",
       "ep-lit-01": "telefoon mobiel synchroniseren foto uploaden",
       "ep-lit-02": "OCR tekstherkenning afbeelding",
       "ep-lit-03": "opnemen audio transcriberen uitschrijven vergadering",
@@ -3045,6 +3052,7 @@
       "ep-start-02": "Zoveel AI-chats, waarom dan een werkplek?",
       "ep-start-03": "Kan ik de interface naar eigen smaak indelen?",
       "ep-start-04": "Probleem gevonden? Zo meld je het aan de ontwikkelaars",
+      "ep-start-05": "Veel zaken, bang een datum te missen: kan iemand het voor je in de gaten houden?",
       "ep-lit-01": "Hoe foto's van de locatie in het dossier belanden",
       "ep-lit-02": "Nog steeds tekst uit foto's en scans overtypen?",
       "ep-lit-03": "Interviewopnames snel omzetten in tekst",

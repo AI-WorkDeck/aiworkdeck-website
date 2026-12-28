@@ -1223,6 +1223,7 @@
     "payConfirmed": "Pagamento confirmado, seu pedido está concluído",
     "rechargeTimeout": "Pagamento ainda não confirmado. Se você já pagou, não pague novamente: o valor é creditado automaticamente após a confirmação. Se ainda não pagou, você ainda pode escanear o código acima.",
     "codeExpired": "Este código expirou. Se você já pagou, não pague novamente: o pagamento é registrado automaticamente após a confirmação. Se ainda não pagou, gere um novo código.",
+    "newCode": "Gerar um novo código",
     "rechargeFailed": "Falha no pagamento",
     "rechargePendingTitle": "Pagamento ainda não confirmado",
     "rechargePendingHint": "Se você já pagou, atualize esta página em instantes para ver o resultado. Se ainda não aparecer, entre em contato conosco com seu número de pedido.",
@@ -1627,6 +1628,8 @@
     "close": "Fechar",
     "timeout": "Pagamento ainda não confirmado. Se você já pagou, não pague novamente: o valor é creditado automaticamente após a confirmação. Se ainda não pagou, você ainda pode escanear o código acima.",
     "expired": "Este código expirou. Se você já pagou, não pague novamente: o pagamento é registrado automaticamente após a confirmação. Se ainda não pagou, gere um novo código.",
+    "expiredTitle": "Pagamento ainda não confirmado",
+    "newCode": "Gerar um novo código",
     "failed": "Pagamento falhou",
     "retry": "Tentar novamente",
     "creating": "Criando pedido…",
@@ -1793,7 +1796,7 @@
         "items": [
           {
             "what": "O texto que você acabou de alterar em uma caixa de texto do PowerPoint ou em uma célula do Excel pode não ser gravado no arquivo ao salvar, mesmo que apareça “Salvo”. Isso é mais comum no Windows.",
-            "workaround": "Por enquanto: depois de salvar, feche o arquivo e abra-o de novo para conferir. Faça as alterações importantes em apresentações e planilhas no PowerPoint, no Excel ou no WPS. As versões anteriores têm o mesmo problema. A correção está prevista para a 0.98.1."
+            "workaround": "Por enquanto: depois de salvar, feche o arquivo e abra-o de novo para conferir. Faça as alterações importantes em apresentações e planilhas no PowerPoint, no Excel ou no WPS. As versões anteriores têm o mesmo problema. A correção para o PowerPoint está prevista para a 0.98.1; o conteúdo de células do Excel ainda não confirmado com Enter será corrigido em uma versão posterior."
           },
           {
             "what": "No Mac e no Windows, mudar apenas maiúsculas e minúsculas no nome de um arquivo, ou importar, enviar, copiar, mover ou descompactar um arquivo cujo nome só difere nisso de outro já existente, faz perder o arquivo original.",
@@ -2392,6 +2395,7 @@
       "footnote": "A cota expira a cada período e não é dinheiro. O uso adicional é interrompido, a menos que você ative o gasto da carteira. Os recursos locais ilimitados não removem os limites de armazenamento em nuvem.",
       "checkout": {
         "choosePlan": "Escolher um plano Pro",
+        "pay": "Pagar",
         "monthly": "Mensal",
         "perMonth": "/ mês",
         "continue": "Pagar com WeChat",
@@ -2401,6 +2405,8 @@
         "amountLabel": "Valor",
         "timeout": "Pagamento ainda não confirmado. Se você já pagou, não pague novamente: o valor é creditado automaticamente após a confirmação. Se ainda não pagou, você ainda pode escanear o código acima.",
         "expired": "Este código expirou. Se você já pagou, não pague novamente: o pagamento é registrado automaticamente após a confirmação. Se ainda não pagou, gere um novo código.",
+        "expiredTitle": "Pagamento ainda não confirmado",
+        "newCode": "Gerar um novo código",
         "failed": "Não foi possível criar o pedido",
         "retry": "Tentar novamente",
         "close": "Agora não",
@@ -2994,6 +3000,7 @@
       "ep-start-01": "instalar permissões entrar conta microfone",
       "ep-start-03": "layout configurações painéis",
       "ep-start-04": "comentários erro suporte contato",
+      "ep-start-05": "assistente na hora marcada tarefas de rotina instruções permanentes recorrentes prazos audiência lembrete rascunho",
       "ep-lit-01": "telefone celular sincronizar foto enviar",
       "ep-lit-02": "OCR reconhecimento de texto imagem",
       "ep-lit-03": "gravar áudio transcrever transcrição reunião",
@@ -3058,6 +3065,7 @@
       "ep-start-02": "Com tantos chats de AI, por que um espaço de trabalho?",
       "ep-start-03": "Posso organizar a interface do meu jeito?",
       "ep-start-04": "Encontrou um problema? Como avisar os desenvolvedores",
+      "ep-start-05": "Muitos casos, medo de perder uma data: alguém pode ficar de olho por você?",
       "ep-lit-01": "Como as fotos do local chegam aos autos no computador",
       "ep-lit-02": "Ainda redigita texto de fotos e digitalizações?",
       "ep-lit-03": "Transformar gravações de entrevistas em texto, rápido",

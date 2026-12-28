@@ -1183,6 +1183,7 @@
     "payConfirmed": "Bayaran disahkan, pesanan anda telah selesai",
     "rechargeTimeout": "Pembayaran belum disahkan. Jika anda sudah membayar, jangan bayar sekali lagi: jumlahnya dikreditkan secara automatik selepas disahkan. Jika belum, anda masih boleh mengimbas kod di atas.",
     "codeExpired": "Kod ini telah tamat tempoh. Jika anda sudah membayar, jangan bayar sekali lagi: bayaran direkodkan secara automatik selepas disahkan. Jika belum, dapatkan kod baharu.",
+    "newCode": "Dapatkan kod baharu",
     "rechargeFailed": "Pembayaran gagal",
     "rechargePendingTitle": "Bayaran belum disahkan",
     "rechargePendingHint": "Jika anda telah membayar, muat semula halaman ini sebentar lagi untuk melihat hasilnya. Jika masih belum diterima, hubungi kami dengan nombor pesanan anda.",
@@ -1587,6 +1588,8 @@
     "close": "Tutup",
     "timeout": "Pembayaran belum disahkan. Jika anda sudah membayar, jangan bayar sekali lagi: jumlahnya dikreditkan secara automatik selepas disahkan. Jika belum, anda masih boleh mengimbas kod di atas.",
     "expired": "Kod ini telah tamat tempoh. Jika anda sudah membayar, jangan bayar sekali lagi: bayaran direkodkan secara automatik selepas disahkan. Jika belum, dapatkan kod baharu.",
+    "expiredTitle": "Bayaran belum disahkan",
+    "newCode": "Dapatkan kod baharu",
     "failed": "Pembayaran gagal",
     "retry": "Cuba lagi",
     "creating": "Mencipta pesanan…",
@@ -1753,7 +1756,7 @@
         "items": [
           {
             "what": "Teks yang baru anda ubah dalam kotak teks PowerPoint atau sel Excel mungkin tidak ditulis ke dalam fail semasa disimpan, walaupun “Disimpan” dipaparkan. Ini lebih kerap berlaku di Windows.",
-            "workaround": "Buat masa ini: selepas menyimpan, tutup fail dan buka semula untuk menyemaknya. Buat perubahan penting pada pembentangan dan hamparan dalam PowerPoint, Excel atau WPS. Versi terdahulu juga mempunyai masalah ini. Pembaikan dirancang dalam 0.98.1."
+            "workaround": "Buat masa ini: selepas menyimpan, tutup fail dan buka semula untuk menyemaknya. Buat perubahan penting pada pembentangan dan hamparan dalam PowerPoint, Excel atau WPS. Versi terdahulu juga mempunyai masalah ini. Pembaikan untuk PowerPoint dirancang dalam 0.98.1; kandungan sel Excel yang belum disahkan dengan Enter akan dibaiki dalam versi akan datang."
           },
           {
             "what": "Di Mac dan Windows, fail asal akan hilang jika anda hanya menukar huruf besar/kecil pada nama fail, atau mengimport, memuat naik, menyalin, mengalihkan atau menyahzip fail yang namanya hanya berbeza huruf besar/kecil daripada fail sedia ada.",
@@ -2348,6 +2351,7 @@
       "footnote": "Kuota tamat setiap tempoh dan bukan wang tunai. Penggunaan tambahan berhenti melainkan anda mengaktifkan perbelanjaan dompet. Ciri tempatan tanpa had tidak menghapus had storan awan.",
       "checkout": {
         "choosePlan": "Pilih pelan Pro",
+        "pay": "Bayar",
         "monthly": "Bulanan",
         "perMonth": "/ bulan",
         "continue": "Bayar dengan WeChat",
@@ -2357,6 +2361,8 @@
         "amountLabel": "Jumlah",
         "timeout": "Pembayaran belum disahkan. Jika anda sudah membayar, jangan bayar sekali lagi: jumlahnya dikreditkan secara automatik selepas disahkan. Jika belum, anda masih boleh mengimbas kod di atas.",
         "expired": "Kod ini telah tamat tempoh. Jika anda sudah membayar, jangan bayar sekali lagi: bayaran direkodkan secara automatik selepas disahkan. Jika belum, dapatkan kod baharu.",
+        "expiredTitle": "Bayaran belum disahkan",
+        "newCode": "Dapatkan kod baharu",
         "failed": "Tidak dapat membuat pesanan",
         "retry": "Cuba lagi",
         "close": "Bukan sekarang",
@@ -2946,6 +2952,7 @@
       "ep-start-01": "pasang kebenaran log masuk daftar mikrofon",
       "ep-start-03": "susun atur tetapan panel",
       "ep-start-04": "maklum balas ralat sokongan hubungi",
+      "ep-start-05": "pembantu mengikut jadual kerja rutin arahan tetap berulang tarikh akhir perbicaraan peringatan draf",
       "ep-lit-01": "telefon mudah alih segerak foto muat naik",
       "ep-lit-02": "OCR pengecaman teks imej",
       "ep-lit-03": "rakam rakaman transkripsi audio mesyuarat",
@@ -3006,6 +3013,7 @@
       "ep-start-02": "Banyak aplikasi sembang AI, kenapa perlu ruang kerja?",
       "ep-start-03": "Boleh saya susun antara muka ikut cara sendiri?",
       "ep-start-04": "Jumpa masalah? Cara memaklumkan pembangun",
+      "ep-start-05": "Banyak kes, bimbang terlepas tarikh: bolehkah ada yang memantaunya untuk anda?",
       "ep-lit-01": "Bagaimana foto tapak masuk ke fail kes di komputer anda",
       "ep-lit-02": "Masih menaip semula teks daripada foto dan imbasan?",
       "ep-lit-03": "Tukar rakaman temu bual kepada teks dengan pantas",

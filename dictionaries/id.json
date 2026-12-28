@@ -1183,6 +1183,7 @@
     "payConfirmed": "Pembayaran dikonfirmasi, pesanan Anda telah selesai",
     "rechargeTimeout": "Pembayaran belum terkonfirmasi. Jika Anda sudah membayar, jangan membayar lagi: dana masuk otomatis setelah terkonfirmasi. Jika belum, Anda masih dapat memindai kode di atas.",
     "codeExpired": "Kode ini sudah kedaluwarsa. Jika Anda sudah membayar, jangan membayar lagi: pembayaran tercatat otomatis setelah terkonfirmasi. Jika belum, minta kode baru.",
+    "newCode": "Dapatkan kode baru",
     "rechargeFailed": "Pembayaran gagal",
     "rechargePendingTitle": "Pembayaran belum dikonfirmasi",
     "rechargePendingHint": "Jika Anda sudah membayar, segarkan halaman ini sebentar lagi untuk melihat hasilnya. Jika masih belum masuk, hubungi kami dengan nomor pesanan Anda.",
@@ -1587,6 +1588,8 @@
     "close": "Tutup",
     "timeout": "Pembayaran belum terkonfirmasi. Jika Anda sudah membayar, jangan membayar lagi: dana masuk otomatis setelah terkonfirmasi. Jika belum, Anda masih dapat memindai kode di atas.",
     "expired": "Kode ini sudah kedaluwarsa. Jika Anda sudah membayar, jangan membayar lagi: pembayaran tercatat otomatis setelah terkonfirmasi. Jika belum, minta kode baru.",
+    "expiredTitle": "Pembayaran belum dikonfirmasi",
+    "newCode": "Dapatkan kode baru",
     "failed": "Pembayaran gagal",
     "retry": "Coba lagi",
     "creating": "Membuat pesanan…",
@@ -1753,7 +1756,7 @@
         "items": [
           {
             "what": "Teks yang baru Anda ubah di kotak teks PowerPoint atau sel Excel mungkin tidak tertulis ke berkas saat disimpan, meskipun muncul “Tersimpan”. Ini lebih sering terjadi di Windows.",
-            "workaround": "Untuk saat ini: setelah menyimpan, tutup berkas lalu buka kembali untuk memeriksanya. Lakukan perubahan penting pada presentasi dan lembar kerja di PowerPoint, Excel, atau WPS. Versi sebelumnya juga memiliki masalah ini. Perbaikan direncanakan pada 0.98.1."
+            "workaround": "Untuk saat ini: setelah menyimpan, tutup berkas lalu buka kembali untuk memeriksanya. Lakukan perubahan penting pada presentasi dan lembar kerja di PowerPoint, Excel, atau WPS. Versi sebelumnya juga memiliki masalah ini. Perbaikan untuk PowerPoint direncanakan pada 0.98.1; isi sel Excel yang belum dikonfirmasi dengan Enter akan diperbaiki pada versi mendatang."
           },
           {
             "what": "Di Mac dan Windows, berkas asli akan hilang jika Anda hanya mengubah huruf besar/kecil pada nama berkas, atau mengimpor, mengunggah, menyalin, memindahkan, atau mengekstrak berkas yang namanya hanya berbeda huruf besar/kecil dari berkas yang sudah ada.",
@@ -2348,6 +2351,7 @@
       "footnote": "Kuota berakhir setiap periode dan bukan uang tunai. Penggunaan tambahan berhenti kecuali Anda mengaktifkan pengeluaran dompet. Fitur lokal tanpa batas tidak menghapus batas penyimpanan awan.",
       "checkout": {
         "choosePlan": "Pilih paket Pro",
+        "pay": "Bayar",
         "monthly": "Bulanan",
         "perMonth": "/ bulan",
         "continue": "Bayar dengan WeChat",
@@ -2357,6 +2361,8 @@
         "amountLabel": "Jumlah",
         "timeout": "Pembayaran belum terkonfirmasi. Jika Anda sudah membayar, jangan membayar lagi: dana masuk otomatis setelah terkonfirmasi. Jika belum, Anda masih dapat memindai kode di atas.",
         "expired": "Kode ini sudah kedaluwarsa. Jika Anda sudah membayar, jangan membayar lagi: pembayaran tercatat otomatis setelah terkonfirmasi. Jika belum, minta kode baru.",
+        "expiredTitle": "Pembayaran belum dikonfirmasi",
+        "newCode": "Dapatkan kode baru",
         "failed": "Tidak dapat membuat pesanan",
         "retry": "Coba lagi",
         "close": "Jangan sekarang",
@@ -2946,6 +2952,7 @@
       "ep-start-01": "instal pasang izin masuk daftar mikrofon",
       "ep-start-03": "tata letak pengaturan panel",
       "ep-start-04": "masukan kesalahan bantuan kontak",
+      "ep-start-05": "asisten sesuai jadwal tugas rutin instruksi tetap berulang tenggat sidang pengingat draf",
       "ep-lit-01": "ponsel HP sinkronisasi foto unggah",
       "ep-lit-02": "OCR pengenalan teks gambar",
       "ep-lit-03": "rekam rekaman transkripsi audio rapat",
@@ -3006,6 +3013,7 @@
       "ep-start-02": "Begitu banyak aplikasi obrolan AI, kenapa perlu ruang kerja?",
       "ep-start-03": "Bisakah saya atur antarmuka sesuai selera?",
       "ep-start-04": "Menemukan masalah? Cara memberi tahu pengembang",
+      "ep-start-05": "Banyak perkara, takut tanggal terlewat: bisakah ada yang memantaunya untuk Anda?",
       "ep-lit-01": "Bagaimana foto lapangan masuk ke berkas perkara di komputer",
       "ep-lit-02": "Masih mengetik ulang teks dari foto dan pindaian?",
       "ep-lit-03": "Mengubah rekaman wawancara menjadi teks dengan cepat",
