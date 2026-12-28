@@ -6,6 +6,7 @@ import { LegalDoc } from '@/components/legal/LegalDoc';
 import { inAppLinks } from '@/content/legal/previous-link';
 import { mobilePrivacy, mobilePrivacyLinks } from '@/content/legal/mobile-privacy';
 import { legalShownNote } from '@/content/legal/shown-language';
+import { cnUpdateNote } from '@/content/legal/update-note-cn';
 import { privacyNotice } from '@/content/legal/privacy-notice';
 import { loadLegalDoc } from '@/content/legal';
 import { crossSiteUrl, siteConfig } from '@/lib/site-config';
@@ -20,7 +21,7 @@ export default async function MobilePrivacyPage({ params, searchParams }: {
         ? await loadLegalDoc('privacy', lang)
         : { doc: mobilePrivacy(lang, await getDictionary(lang)), referenceNotice: legalShownNote(lang) };
     const links = mobilePrivacyLinks(lang);
-    return <LegalDoc doc={inAppLinks(doc, lang)} notice={privacyNotice(lang, `/mobile-account/${lang}`)?.text} referenceNotice={referenceNotice} relatedResources={
+    return <LegalDoc doc={inAppLinks(doc, lang)} notice={cnUpdateNote(scope === 'general' ? 'privacy' : 'mobile-privacy', lang, `/mobile-account/${lang}`) ?? privacyNotice(lang, `/mobile-account/${lang}`)?.text} referenceNotice={referenceNotice} relatedResources={
         <nav aria-label={links.related} className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white">
             <VersionLinks links={versionLinks(scope === 'general' ? 'privacy' : 'mobile-privacy', lang, `/mobile-account/${lang}`)} />
             <a className="underline" href={`/mobile-account/${lang}/deletion`}>{links.deletion}</a>

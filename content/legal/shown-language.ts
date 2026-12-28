@@ -10,8 +10,30 @@ import { SITE_ID } from '@/lib/site-config';
  */
 export const LEGAL_TRANSLATIONS_READY: boolean = false;
 
-/** [本页以英文显示, 以英文版为准] */
-const NOTES: Partial<Record<Locale, [string, string]>> = {
+/** 国内站：[本页以英文显示, 以中文版为准] */
+const CN_NOTES: Partial<Record<Locale, [string, string]>> = {
+    ja: ["このページは英語で表示しています。", "中国語版が優先されます。"],
+    ko: ["이 페이지는 영어로 표시됩니다.", "중국어본이 우선합니다."],
+    fr: ["Cette page est affichée en anglais.", "La version chinoise prévaut."],
+    de: ["Diese Seite wird auf Englisch angezeigt.", "Maßgeblich ist die chinesische Fassung."],
+    es: ["Esta página se muestra en inglés.", "Prevalece la versión en chino."],
+    it: ["Questa pagina è mostrata in inglese.", "Prevale la versione cinese."],
+    pt: ["Esta página é apresentada em inglês.", "Prevalece a versão em chinês."],
+    nl: ["Deze pagina wordt in het Engels weergegeven.", "De Chinese versie heeft voorrang."],
+    ru: ["Эта страница показана на английском языке.", "Преимущественную силу имеет китайская версия."],
+    id: ["Halaman ini ditampilkan dalam bahasa Inggris.", "Versi bahasa Mandarin yang berlaku."],
+    ms: ["Halaman ini dipaparkan dalam bahasa Inggeris.", "Versi bahasa Cina diguna pakai."],
+    vi: ["Trang này được hiển thị bằng tiếng Anh.", "Bản tiếng Trung được ưu tiên áp dụng."],
+    hi: ["यह पृष्ठ अंग्रेज़ी में दिखाया गया है।", "चीनी संस्करण मान्य होगा।"],
+    ar: ["تُعرض هذه الصفحة باللغة الإنجليزية.", "وتُرجَّح النسخة الصينية."],
+    el: ["Αυτή η σελίδα εμφανίζεται στα αγγλικά.", "Υπερισχύει η κινεζική έκδοση."],
+    tr: ["Bu sayfa İngilizce gösterilmektedir.", "Çince sürüm esas alınır."],
+    th: ["หน้านี้แสดงเป็นภาษาอังกฤษ", "ให้ยึดฉบับภาษาจีนเป็นหลัก"],
+    "zh-hant": ["本頁以簡體中文顯示。", "以簡體中文版為準。"],
+};
+
+/** 国际站：[本页以英文显示, 以英文版为准] */
+const INTL_NOTES: Partial<Record<Locale, [string, string]>> = {
     ja: ["このページは英語で表示しています。", "英語版が適用されます。"],
     ko: ["이 페이지는 영어로 표시됩니다.", "영어본이 적용됩니다."],
     fr: ["Cette page est affichée en anglais.", "La version anglaise fait foi."],
@@ -34,12 +56,11 @@ const NOTES: Partial<Record<Locale, [string, string]>> = {
 
 /** 这种语言的页面实际用哪种语言显示；用自己的译文时返回 null。 */
 export function legalShownIn(lang: Locale): 'zh' | 'en' | null {
-    // 国内站的译文与它现在的文字一致，不受影响
-    return SITE_ID !== 'intl' || LEGAL_TRANSLATIONS_READY || lang === 'zh' || lang === 'en' ? null : toBaseLocale(lang) === 'zh' ? 'zh' : 'en';
+    return LEGAL_TRANSLATIONS_READY || lang === 'zh' || lang === 'en' ? null : toBaseLocale(lang) === 'zh' ? 'zh' : 'en';
 }
 
 export function legalShownNote(lang: Locale): string | undefined {
-    const note = legalShownIn(lang) && NOTES[lang];
+    const note = legalShownIn(lang) && (SITE_ID === 'cn' ? CN_NOTES : INTL_NOTES)[lang];
     if (!note) return undefined;
     // 日文、泰文和中文句间不空格
     return [note[0], note[1]].join(['ja', 'zh-hant'].includes(lang) ? '' : ' ');
