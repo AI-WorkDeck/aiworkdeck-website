@@ -89,16 +89,16 @@ for (const arrival of [[66, 67], [67, 66]]) {
 // Real case (PR #305): 78 (account_group) arrives after 77 and 79 are live; 79 is held by another PR.
 {
     const sms = { version: 79, up: (d: Database.Database) => d.exec('CREATE TABLE arrived_first (id TEXT PRIMARY KEY)') };
-    const live = [...MIGRATIONS.filter(x => x.version < 78), sms];
+    const live = [...MIGRATIONS.filter(x => x.version !== 78 && x.version !== 79), sms];
     const d78 = new Database(':memory:');
     migrate(d78, live);
     const recorded = () => (d78.prepare('SELECT version FROM schema_version WHERE version >= 77 ORDER BY version').all() as { version: number }[]).map(r => r.version);
-    assert.deepEqual(recorded(), [77, 79]);
+    assert.deepEqual(recorded(), [77, 79, 80]);
     d78.exec("INSERT INTO internal_mark (kind, id, internal, markedAt) VALUES ('account', 'a', 1, 'x'); INSERT INTO arrived_first VALUES ('m')");
     const before = d78.prepare('SELECT * FROM schema_version ORDER BY version').all();
     const all = [...MIGRATIONS.filter(x => x.version !== 79), sms];
     migrate(d78, all);
-    assert.deepEqual(recorded(), [77, 78, 79], '78 runs although 79 is recorded');
+    assert.deepEqual(recorded(), [77, 78, 79, 80], '78 runs although 79 is recorded');
     d78.exec("INSERT INTO account_group (userId, name, updatedAt) VALUES ('a', 'g', 'x')");
     migrate(d78, all);
     for (const t of ['internal_mark', 'arrived_first', 'account_group']) assert.equal((d78.prepare(`SELECT COUNT(*) n FROM ${t}`).get() as { n: number }).n, 1, `${t} keeps its row`);
