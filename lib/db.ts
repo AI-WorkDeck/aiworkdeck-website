@@ -4,7 +4,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { generateJoinCode } from './join-code';
 import { SITE_ID } from './site-config';
-import { applyServicePrices, SPEECH_CORRECTION } from './gateway/price-migration';
+import { applyServicePrices, SPEECH_CORRECTION, OCR_IPR_PRICES, applyLegalDataPrices } from './gateway/price-migration';
 
 /**
  * 统一 SQLite 存储层（PR-W0）。
@@ -2187,6 +2187,22 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       );
     `),
   },
+  // 账号分组（例如「培训」），见 lib/account-marks.ts。一个账号最多在一个组里。
+  {
+    version: 78,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS account_group (
+        userId TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        updatedAt TEXT NOT NULL
+      );
+    `),
+  },
+  {
+    version: 80,
+    up: d => applyServicePrices(d, SITE_ID, OCR_IPR_PRICES[SITE_ID], 80),
+  },
+  { version: 81, up: d => applyLegalDataPrices(d, SITE_ID) },
 ];
 
 /**

@@ -8,7 +8,10 @@ import type { Locale } from '@/i18n-config';
 import { toBaseLocale } from '@/i18n-config';
 import { SITE_ID } from '@/lib/site-config';
 import type { LegalDocument } from './types';
+import { withCnRecords } from './records-cn';
 import { legalShownIn, legalShownNote } from './shown-language';
+import { cnCorrections } from './update-note-cn';
+import { withCnReturnedContent, withCnTerms } from './returned-content-cn';
 import { privacyZh } from './privacy-zh';
 import { privacyEn } from './privacy-en';
 import { privacyIntlZh } from './privacy-intl-zh';
@@ -73,12 +76,25 @@ function getBaseLegalDoc(kind: LegalDocKind, base: 'zh' | 'en'): LegalDocument {
  */
 export async function loadLegalDoc(
     kind: LegalDocKind,
+    lang: Locale,
+    /** current：国内站隐私政策、服务条款新文字生效前的现行版本 */
+    version: 'new' | 'current' = 'new'
+): Promise<{ doc: LegalDocument; referenceNotice?: string }> {
+    // 译文还没跟上：整页用英文（繁体用简体），内容与那种语言的页面完全相同
+    const shownIn = version === 'new' ? legalShownIn(lang) : null;
+    if (shownIn) return { doc: { ...(await loadLegalDoc(kind, shownIn)).doc, shownIn }, referenceNotice: legalShownNote(lang) };
+    const loaded = await loadDoc(kind, lang);
+    if (kind === 'terms' && version === 'new') return { ...loaded, doc: withCnTerms(loaded.doc, lang) };
+    if (kind !== 'privacy' || version !== 'new' || SITE_ID !== 'cn' || (lang !== 'zh' && lang !== 'en')) return loaded;
+    const doc = withCnReturnedContent(withCnRecords(loaded.doc, lang), lang);
+    return { ...loaded, doc: { ...doc, sections: [...doc.sections, cnCorrections(lang)] } };
+}
+
+async function loadDoc(
+    kind: LegalDocKind,
     lang: Locale
 ): Promise<{ doc: LegalDocument; referenceNotice?: string }> {
     if (SITE_ID === 'intl') requireFilled(`国际站的 ${kind}`, [getBaseLegalDoc(kind, 'zh'), getBaseLegalDoc(kind, 'en')]);
-    // 译文还没跟上：整页用英文（繁体用简体）
-    const shownIn = legalShownIn(lang);
-    if (shownIn) return { doc: { ...getBaseLegalDoc(kind, shownIn), shownIn }, referenceNotice: legalShownNote(lang) };
     if (lang === 'zh' || lang === 'en') {
         return { doc: getBaseLegalDoc(kind, lang) };
     }

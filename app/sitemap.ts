@@ -78,6 +78,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     for (const e of EPISODES) paths.push({ path: `/videos/${e.id}`, priority: 0.5, changeFrequency: 'yearly' });
     // 公司页两站都有（国内站只登主体）；社区版落地页只在国际站
     paths.push({ path: '/about', priority: 0.4, changeFrequency: 'yearly' });
+    if (SITE_ID === 'cn') paths.push({ path: '/legal/ai-models', priority: 0.3, changeFrequency: 'monthly' });
     if (SITE_ID === 'intl') {
         paths.push({ path: '/community-edition', priority: 0.9, changeFrequency: 'weekly' });
     }

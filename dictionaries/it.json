@@ -903,7 +903,8 @@
         "ai_cancelled": "Generazione annullata."
       },
       "consent": "Comprendo che questo brief sarà inviato a OpenRouter, Inc. (Stati Uniti) per generare la bozza, e acconsento a tale trasferimento.",
-      "consentMainland": "Comprendo che questo brief sarà inviato, tramite il server cinese di AI WorkDeck, al punto di accesso di Pechino di Alibaba Cloud Model Studio e trattato dal fornitore del modello scelto per generare la bozza. Vale il luogo di distribuzione del modello scelto; alcuni modelli possono trattare dati fuori dalla Cina continentale. Acconsento a tale trasferimento.",
+      "consentMainland": "Questo brief sarà inviato tramite il server cinese di AI WorkDeck ad Alibaba Cloud Model Studio, dove il modello scelto scrive la bozza. Può essere trattato fuori dalla Cina continentale (vedi l’elenco dei modelli e dei destinatari). Acconsento a questo trasferimento.",
+      "consentMainlandLink": "Elenco dei modelli e dei destinatari",
       "consentLink": "Informativa sulla privacy · trasferimenti transfrontalieri",
       "progress": "Generazione — {chars} caratteri finora, {seconds} s trascorsi",
       "cancel": "Annulla",
@@ -1179,6 +1180,7 @@
     "ledgerEmpty": "Nessuna transazione per il momento",
     "aiCarryLine": "I piccoli addebiti vengono sommati e detratti dal tuo saldo a scatti di {unit}. Non ancora detratto: {amount}.",
     "searchPriceCorrection": "Correzione del prezzo della ricerca web",
+    "backgroundModelRefund": "L'elaborazione in background ha usato un modello più costoso; la differenza è stata restituita",
     "colTime": "Ora",
     "colKind": "Tipo",
     "colAmount": "Importo",
@@ -1213,6 +1215,7 @@
     "payConfirmed": "Pagamento confermato, il tuo ordine è completato",
     "rechargeTimeout": "Pagamento non ancora confermato. Se hai già pagato, non pagare di nuovo: l'importo viene accreditato automaticamente dopo la conferma. Altrimenti puoi ancora scansionare il codice qui sopra.",
     "codeExpired": "Questo codice è scaduto. Se hai già pagato, non pagare di nuovo: il pagamento viene registrato automaticamente dopo la conferma. Altrimenti richiedi un nuovo codice.",
+    "newCode": "Ottieni un nuovo codice",
     "rechargeFailed": "Pagamento non riuscito",
     "rechargePendingTitle": "Pagamento non ancora confermato",
     "rechargePendingHint": "Se hai già pagato, aggiorna questa pagina tra un momento per vedere il risultato. Se non arriva ancora, contattaci con il tuo numero d'ordine.",
@@ -1617,6 +1620,8 @@
     "close": "Chiudi",
     "timeout": "Pagamento non ancora confermato. Se hai già pagato, non pagare di nuovo: l'importo viene accreditato automaticamente dopo la conferma. Altrimenti puoi ancora scansionare il codice qui sopra.",
     "expired": "Questo codice è scaduto. Se hai già pagato, non pagare di nuovo: il pagamento viene registrato automaticamente dopo la conferma. Altrimenti richiedi un nuovo codice.",
+    "expiredTitle": "Pagamento non ancora confermato",
+    "newCode": "Ottieni un nuovo codice",
     "failed": "Pagamento non riuscito",
     "retry": "Riprova",
     "creating": "Creazione dell'ordine…",
@@ -1783,7 +1788,7 @@
         "items": [
           {
             "what": "Il testo appena modificato in una casella di testo di PowerPoint o in una cella di Excel potrebbe non essere scritto nel file al salvataggio, anche se compare «Salvato». Succede più spesso su Windows.",
-            "workaround": "Per ora: dopo aver salvato, chiuda il file e lo riapra per controllare. Per presentazioni e fogli di calcolo importanti, faccia le modifiche in PowerPoint, Excel o WPS. Le versioni precedenti hanno lo stesso problema. La correzione è prevista per la 0.98.1."
+            "workaround": "Per ora: dopo aver salvato, chiuda il file e lo riapra per controllare. Per presentazioni e fogli di calcolo importanti, faccia le modifiche in PowerPoint, Excel o WPS. Le versioni precedenti hanno lo stesso problema. Per PowerPoint la correzione è prevista per la 0.98.1; il contenuto delle celle di Excel non ancora confermato con Invio sarà corretto in una versione successiva."
           },
           {
             "what": "Su Mac e Windows, cambiare solo maiuscole e minuscole nel nome di un file, oppure importare, caricare, copiare, spostare o decomprimere un file il cui nome differisce solo in questo da uno esistente, fa perdere il file originale.",
@@ -2382,6 +2387,7 @@
       "footnote": "La quota scade a ogni periodo e non è denaro. L'uso extra si interrompe a meno che tu non attivi la spesa dal portafoglio. Le funzionalità locali illimitate non eliminano i limiti di archiviazione cloud.",
       "checkout": {
         "choosePlan": "Scegli un piano Pro",
+        "pay": "Paga",
         "monthly": "Mensile",
         "perMonth": "/ mese",
         "continue": "Paga con WeChat",
@@ -2391,6 +2397,8 @@
         "amountLabel": "Importo",
         "timeout": "Pagamento non ancora confermato. Se hai già pagato, non pagare di nuovo: l'importo viene accreditato automaticamente dopo la conferma. Altrimenti puoi ancora scansionare il codice qui sopra.",
         "expired": "Questo codice è scaduto. Se hai già pagato, non pagare di nuovo: il pagamento viene registrato automaticamente dopo la conferma. Altrimenti richiedi un nuovo codice.",
+        "expiredTitle": "Pagamento non ancora confermato",
+        "newCode": "Ottieni un nuovo codice",
         "failed": "Impossibile creare l'ordine",
         "retry": "Riprova",
         "close": "Non ora",
@@ -2517,7 +2525,7 @@
       "users": "Utenti registrati",
       "usersNote": "Account combinati dei siti cinese e internazionale.",
       "installs": "Installazioni fino a oggi",
-      "installsNote": "Telemetria anonima. Può essere disattivata e viene conservata per 24 mesi, quindi questo è un limite inferiore.",
+      "installsNote": "Telemetria desktop. Può essere disattivata e viene conservata per 24 mesi, quindi questo è un limite inferiore.",
       "active": "Installazioni attive (30 giorni)",
       "activeNote": "Installazioni che hanno riportato telemetria negli ultimi 30 giorni.",
       "downloads": "Download del programma di installazione",
@@ -2984,6 +2992,7 @@
       "ep-start-01": "installare autorizzazioni accesso account microfono",
       "ep-start-03": "layout impostazioni pannelli",
       "ep-start-04": "feedback errore assistenza contatto",
+      "ep-start-05": "assistente all'ora stabilita attività fisse istruzioni permanenti ricorrenti scadenze udienza promemoria bozza",
       "ep-lit-01": "telefono cellulare sincronizzare foto caricare",
       "ep-lit-02": "OCR riconoscimento testo immagine",
       "ep-lit-03": "registrare audio trascrivere trascrizione riunione",
@@ -3048,6 +3057,7 @@
       "ep-start-02": "Con tante chat AI, perché uno spazio di lavoro?",
       "ep-start-03": "Posso organizzare l'interfaccia a modo mio?",
       "ep-start-04": "Trovato un problema? Come segnalarlo agli sviluppatori",
+      "ep-start-05": "Tanti casi, date da non dimenticare: qualcuno può tenerle d'occhio per te?",
       "ep-lit-01": "Come le foto del sopralluogo arrivano nel fascicolo",
       "ep-lit-02": "Ricopi ancora a mano il testo di foto e scansioni?",
       "ep-lit-03": "Trascrivere in fretta le registrazioni dei colloqui",
@@ -3141,5 +3151,6 @@
     "web": "Inizia ora nel browser",
     "webNote": "Niente da installare. Il primo avvio scarica circa 100 MB.",
     "account": "Vai al mio account"
-  }
+  },
+  "tushareProRequired": "I dati di base Tushare sono inclusi in Pro, senza costi per chiamata."
 }

@@ -875,7 +875,8 @@
         "ai_cancelled": "Đã hủy tạo nội dung."
       },
       "consent": "Tôi hiểu rằng bản tóm tắt này sẽ được gửi đến OpenRouter, Inc. (Hoa Kỳ) để tạo bản dự thảo, và tôi đồng ý với việc chuyển dữ liệu này.",
-      "consentMainland": "Tôi hiểu rằng bản tóm tắt này sẽ được gửi qua máy chủ Trung Quốc của AI WorkDeck tới điểm truy cập Bắc Kinh của Alibaba Cloud Model Studio và do nhà cung cấp mô hình đã chọn xử lý để tạo bản dự thảo. Nơi xử lý theo thông tin triển khai của mô hình đã chọn; một số mô hình có thể xử lý dữ liệu ngoài Trung Quốc đại lục. Tôi đồng ý với việc chuyển dữ liệu này.",
+      "consentMainland": "Bản mô tả này sẽ được gửi qua máy chủ của AI WorkDeck tại Trung Quốc đến Alibaba Cloud Model Studio, nơi mô hình được chọn soạn bản nháp. Nội dung có thể được xử lý bên ngoài Trung Quốc đại lục (xem danh sách mô hình và bên nhận). Tôi đồng ý với việc chuyển dữ liệu này.",
+      "consentMainlandLink": "Danh sách mô hình và bên nhận",
       "consentLink": "Chính sách Quyền riêng tư · chuyển dữ liệu xuyên biên giới",
       "progress": "Đang tạo — đã có {chars} ký tự, đã trôi qua {seconds} giây",
       "cancel": "Hủy",
@@ -1147,6 +1148,7 @@
     "ledgerEmpty": "Chưa có giao dịch nào",
     "aiCarryLine": "Các khoản phí nhỏ được cộng dồn và trừ vào số dư của bạn theo từng bước {unit}. Chưa trừ: {amount}.",
     "searchPriceCorrection": "Điều chỉnh giá tìm kiếm web",
+    "backgroundModelRefund": "Xử lý nền đã dùng mô hình đắt hơn; phần chênh lệch đã được hoàn lại",
     "colTime": "Thời gian",
     "colKind": "Loại",
     "colAmount": "Số tiền",
@@ -1181,6 +1183,7 @@
     "payConfirmed": "Thanh toán đã được xác nhận, đơn hàng của bạn hoàn tất",
     "rechargeTimeout": "Thanh toán chưa được xác nhận. Nếu bạn đã thanh toán, đừng thanh toán lại: số tiền sẽ được ghi có tự động sau khi xác nhận. Nếu chưa, bạn vẫn có thể quét mã ở trên.",
     "codeExpired": "Mã này đã hết hạn. Nếu bạn đã thanh toán, đừng thanh toán lại: khoản thanh toán sẽ được ghi nhận tự động sau khi xác nhận. Nếu chưa, vui lòng lấy mã mới.",
+    "newCode": "Lấy mã mới",
     "rechargeFailed": "Thanh toán thất bại",
     "rechargePendingTitle": "Thanh toán chưa được xác nhận",
     "rechargePendingHint": "Nếu bạn đã thanh toán, vui lòng làm mới trang này sau một lúc để xem kết quả. Nếu vẫn chưa thấy, hãy liên hệ với chúng tôi kèm theo số đơn hàng của bạn.",
@@ -1585,6 +1588,8 @@
     "close": "Đóng",
     "timeout": "Thanh toán chưa được xác nhận. Nếu bạn đã thanh toán, đừng thanh toán lại: số tiền sẽ được ghi có tự động sau khi xác nhận. Nếu chưa, bạn vẫn có thể quét mã ở trên.",
     "expired": "Mã này đã hết hạn. Nếu bạn đã thanh toán, đừng thanh toán lại: khoản thanh toán sẽ được ghi nhận tự động sau khi xác nhận. Nếu chưa, vui lòng lấy mã mới.",
+    "expiredTitle": "Thanh toán chưa được xác nhận",
+    "newCode": "Lấy mã mới",
     "failed": "Thanh toán thất bại",
     "retry": "Thử lại",
     "creating": "Đang tạo đơn hàng…",
@@ -1751,7 +1756,7 @@
         "items": [
           {
             "what": "Chữ vừa sửa trong hộp văn bản PowerPoint hoặc ô Excel có thể không được ghi vào tệp khi lưu, dù màn hình vẫn hiện “Đã lưu”. Lỗi này hay gặp hơn trên Windows.",
-            "workaround": "Cách tránh hiện nay: sau khi lưu, hãy đóng tệp rồi mở lại để kiểm tra. Với bản trình bày và bảng tính quan trọng, hãy sửa trong PowerPoint, Excel hoặc WPS. Các phiên bản trước cũng có lỗi này. Dự kiến sửa trong bản 0.98.1."
+            "workaround": "Cách tránh hiện nay: sau khi lưu, hãy đóng tệp rồi mở lại để kiểm tra. Với bản trình bày và bảng tính quan trọng, hãy sửa trong PowerPoint, Excel hoặc WPS. Các phiên bản trước cũng có lỗi này. Lỗi trong PowerPoint dự kiến sửa trong bản 0.98.1; nội dung ô Excel chưa nhấn Enter sẽ được sửa trong một bản sau."
           },
           {
             "what": "Trên Mac và Windows, nếu chỉ đổi chữ hoa, chữ thường trong tên tệp, hoặc nhập, tải lên, sao chép, di chuyển hay giải nén một tệp có tên chỉ khác tệp sẵn có ở chữ hoa, chữ thường, tệp gốc sẽ bị mất.",
@@ -2346,6 +2351,7 @@
       "footnote": "Hạn mức hết hiệu lực vào cuối mỗi kỳ và không quy đổi thành tiền. Việc sử dụng vượt hạn mức sẽ dừng lại trừ khi bạn bật chi tiêu từ ví. Các tính năng cục bộ không giới hạn không xóa bỏ giới hạn dung lượng đám mây.",
       "checkout": {
         "choosePlan": "Chọn gói Pro",
+        "pay": "Thanh toán",
         "monthly": "Hàng tháng",
         "perMonth": "/ tháng",
         "continue": "Thanh toán bằng WeChat",
@@ -2355,6 +2361,8 @@
         "amountLabel": "Số tiền",
         "timeout": "Thanh toán chưa được xác nhận. Nếu bạn đã thanh toán, đừng thanh toán lại: số tiền sẽ được ghi có tự động sau khi xác nhận. Nếu chưa, bạn vẫn có thể quét mã ở trên.",
         "expired": "Mã này đã hết hạn. Nếu bạn đã thanh toán, đừng thanh toán lại: khoản thanh toán sẽ được ghi nhận tự động sau khi xác nhận. Nếu chưa, vui lòng lấy mã mới.",
+        "expiredTitle": "Thanh toán chưa được xác nhận",
+        "newCode": "Lấy mã mới",
         "failed": "Không thể tạo đơn hàng",
         "retry": "Thử lại",
         "close": "Để sau",
@@ -2481,7 +2489,7 @@
       "users": "Người dùng đã đăng ký",
       "usersNote": "Tổng hợp từ trang Trung Quốc và trang quốc tế.",
       "installs": "Tổng số lượt cài đặt",
-      "installsNote": "Dữ liệu telemetry ẩn danh. Có thể tắt và được lưu giữ 24 tháng, nên đây là con số tối thiểu.",
+      "installsNote": "Dữ liệu telemetry của ứng dụng máy tính. Có thể tắt và được lưu giữ 24 tháng, nên đây là con số tối thiểu.",
       "active": "Lượt cài đặt đang hoạt động (30 ngày)",
       "activeNote": "Số lượt cài đặt đã báo cáo telemetry trong 30 ngày qua.",
       "downloads": "Lượt tải trình cài đặt",
@@ -2944,6 +2952,7 @@
       "ep-start-01": "cài đặt quyền đăng nhập đăng ký micrô",
       "ep-start-03": "bố cục thiết lập bảng",
       "ep-start-04": "phản hồi lỗi hỗ trợ liên hệ",
+      "ep-start-05": "trợ lý đúng giờ việc định kỳ chỉ thị thường trực lịch thời hạn phiên tòa nhắc nhở bản nháp",
       "ep-lit-01": "điện thoại di động đồng bộ ảnh tải lên",
       "ep-lit-02": "OCR nhận dạng chữ hình ảnh",
       "ep-lit-03": "ghi âm chép lời phiên âm cuộc họp",
@@ -3004,6 +3013,7 @@
       "ep-start-02": "Có cả tá ứng dụng chat AI, sao cần không gian làm việc?",
       "ep-start-03": "Có thể sắp xếp giao diện theo ý mình không?",
       "ep-start-04": "Gặp lỗi? Cách báo cho nhà phát triển",
+      "ep-start-05": "Nhiều vụ việc, sợ sót ngày: có ai theo dõi giúp bạn không?",
       "ep-lit-01": "Đưa ảnh chụp hiện trường vào hồ sơ trên máy tính",
       "ep-lit-02": "Vẫn gõ lại chữ từ ảnh chụp và bản scan?",
       "ep-lit-03": "Chuyển ghi âm phỏng vấn thành văn bản thật nhanh",
@@ -3097,5 +3107,6 @@
     "web": "Bắt đầu ngay trên trình duyệt",
     "webNote": "Không cần cài đặt. Lần mở đầu tiên tải khoảng 100 MB.",
     "account": "Đến tài khoản của tôi"
-  }
+  },
+  "tushareProRequired": "Dữ liệu cơ bản Tushare được bao gồm trong Pro, miễn phí mỗi lần gọi."
 }

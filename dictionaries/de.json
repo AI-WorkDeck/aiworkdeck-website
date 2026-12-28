@@ -902,7 +902,8 @@
         "ai_cancelled": "Generierung abgebrochen."
       },
       "consent": "Ich verstehe, dass dieses Briefing zur Erstellung des Entwurfs an OpenRouter, Inc. (USA) gesendet wird, und stimme dieser Übermittlung zu.",
-      "consentMainland": "Ich verstehe, dass dieses Briefing zur Erstellung des Entwurfs über den chinesischen Server von AI WorkDeck an den Pekinger Zugangspunkt von Alibaba Cloud Model Studio gesendet und vom Anbieter des gewählten Modells verarbeitet wird. Maßgeblich sind die Bereitstellungsangaben des gewählten Modells; einige Modelle können Daten außerhalb Festlandchinas verarbeiten. Ich stimme dieser Übermittlung zu.",
+      "consentMainland": "Dieses Briefing wird über den chinesischen Server von AI WorkDeck an Alibaba Cloud Model Studio gesendet, wo das gewählte Modell den Entwurf schreibt. Es kann außerhalb Festlandchinas verarbeitet werden (siehe Liste der Modelle und Empfänger). Ich stimme dieser Übermittlung zu.",
+      "consentMainlandLink": "Liste der Modelle und Empfänger",
       "consentLink": "Datenschutzerklärung · grenzüberschreitende Übermittlungen",
       "progress": "Generierung — {chars} Zeichen bisher, {seconds} s vergangen",
       "cancel": "Abbrechen",
@@ -1177,6 +1178,7 @@
     "ledgerEmpty": "Noch keine Transaktionen",
     "aiCarryLine": "Kleine Gebühren werden zusammengerechnet und in Schritten von {unit} von Ihrem Guthaben abgebucht. Noch nicht abgebucht: {amount}.",
     "searchPriceCorrection": "Preiskorrektur für die Websuche",
+    "backgroundModelRefund": "Die Hintergrundverarbeitung nutzte ein teureres Modell; die Differenz wurde gutgeschrieben",
     "colTime": "Zeit",
     "colKind": "Typ",
     "colAmount": "Betrag",
@@ -1211,6 +1213,7 @@
     "payConfirmed": "Zahlung bestätigt, Ihre Bestellung ist abgeschlossen",
     "rechargeTimeout": "Zahlung noch nicht bestätigt. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Der Betrag wird nach der Bestätigung automatisch gutgeschrieben. Andernfalls können Sie den Code oben weiterhin scannen.",
     "codeExpired": "Dieser Code ist abgelaufen. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Die Zahlung wird nach der Bestätigung automatisch verbucht. Andernfalls fordern Sie bitte einen neuen Code an.",
+    "newCode": "Neuen Code anfordern",
     "rechargeFailed": "Zahlung fehlgeschlagen",
     "rechargePendingTitle": "Zahlung noch nicht bestätigt",
     "rechargePendingHint": "Wenn Sie bereits bezahlt haben, aktualisieren Sie diese Seite in einem Moment, um das Ergebnis zu sehen. Wenn es immer noch nicht ankommt, kontaktieren Sie uns mit Ihrer Bestellnummer.",
@@ -1613,8 +1616,10 @@
     "success": "Kauf abgeschlossen",
     "successHint": "Die Berechtigung befindet sich in Ihrem Konto; verbinden Sie die Desktop-App, um sie zu nutzen.",
     "close": "Schließen",
-    "timeout": "Zahlung noch nicht bestätigt. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Der Betrag wird nach der Bestätigung automatisch gutgeschrieben. Andernfalls können Sie den Code oben weiterhin scannen.",
+    "timeout": "Zahlung noch nicht bestätigt. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Die Zahlung wird nach der Bestätigung automatisch verbucht. Andernfalls können Sie den Code oben weiterhin scannen.",
     "expired": "Dieser Code ist abgelaufen. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Die Zahlung wird nach der Bestätigung automatisch verbucht. Andernfalls fordern Sie bitte einen neuen Code an.",
+    "expiredTitle": "Zahlung noch nicht bestätigt",
+    "newCode": "Neuen Code anfordern",
     "failed": "Zahlung fehlgeschlagen",
     "retry": "Erneut versuchen",
     "creating": "Bestellung wird erstellt…",
@@ -1781,7 +1786,7 @@
         "items": [
           {
             "what": "Text, den Sie gerade in einem PowerPoint-Textfeld oder einer Excel-Zelle geändert haben, wird beim Speichern möglicherweise nicht in die Datei geschrieben, obwohl „Gespeichert“ angezeigt wird. Unter Windows kommt das häufiger vor.",
-            "workaround": "Vorerst: Schließen Sie die Datei nach dem Speichern und öffnen Sie sie zur Kontrolle erneut. Wichtige Präsentationen und Tabellen bearbeiten Sie bitte in PowerPoint, Excel oder WPS. Frühere Versionen haben dasselbe Problem. Die Behebung ist für 0.98.1 geplant."
+            "workaround": "Vorerst: Schließen Sie die Datei nach dem Speichern und öffnen Sie sie zur Kontrolle erneut. Wichtige Präsentationen und Tabellen bearbeiten Sie bitte in PowerPoint, Excel oder WPS. Frühere Versionen haben dasselbe Problem. Für PowerPoint ist die Behebung für 0.98.1 geplant; Inhalte in Excel-Zellen, die noch nicht mit der Eingabetaste bestätigt wurden, werden in einer späteren Version behoben."
           },
           {
             "what": "Wenn Sie auf Mac oder Windows nur die Groß- und Kleinschreibung eines Dateinamens ändern oder eine Datei importieren, hochladen, kopieren, verschieben oder entpacken, deren Name sich nur darin von einer vorhandenen Datei unterscheidet, geht die ursprüngliche Datei verloren.",
@@ -2379,6 +2384,7 @@
       "footnote": "Das Kontingent läuft am Ende jedes Zeitraums ab und ist kein Guthaben. Bei zusätzlicher Nutzung stoppt der Dienst, sofern Sie die Wallet-Nutzung nicht aktivieren. Unbegrenzte lokale Funktionen heben die Cloud-Speicherlimits nicht auf.",
       "checkout": {
         "choosePlan": "Pro-Tarif wählen",
+        "pay": "Bezahlen:",
         "monthly": "Monatlich",
         "perMonth": "/ Monat",
         "continue": "Mit WeChat bezahlen",
@@ -2386,8 +2392,10 @@
         "scan": "WeChat Pay · Personal Pro",
         "qrHint": "Der Zugang beginnt direkt nach der Zahlung. Einmalkauf — keine automatische Verlängerung.",
         "amountLabel": "Betrag",
-        "timeout": "Zahlung noch nicht bestätigt. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Der Betrag wird nach der Bestätigung automatisch gutgeschrieben. Andernfalls können Sie den Code oben weiterhin scannen.",
+        "timeout": "Zahlung noch nicht bestätigt. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Die Zahlung wird nach der Bestätigung automatisch verbucht. Andernfalls können Sie den Code oben weiterhin scannen.",
         "expired": "Dieser Code ist abgelaufen. Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Die Zahlung wird nach der Bestätigung automatisch verbucht. Andernfalls fordern Sie bitte einen neuen Code an.",
+        "expiredTitle": "Zahlung noch nicht bestätigt",
+        "newCode": "Neuen Code anfordern",
         "failed": "Bestellung konnte nicht erstellt werden",
         "retry": "Erneut versuchen",
         "close": "Nicht jetzt",
@@ -2514,7 +2522,7 @@
       "users": "Registrierte Benutzer",
       "usersNote": "Konten der chinesischen und der internationalen Website zusammen.",
       "installs": "Installationen bis heute",
-      "installsNote": "Anonyme Telemetrie. Sie kann deaktiviert werden und wird 24 Monate aufbewahrt, daher handelt es sich um eine Untergrenze.",
+      "installsNote": "Desktop-Telemetrie. Sie kann deaktiviert werden und wird 24 Monate aufbewahrt, daher handelt es sich um eine Untergrenze.",
       "active": "Aktive Installationen (30 Tage)",
       "activeNote": "Installationen, die in den letzten 30 Tagen Telemetriedaten gemeldet haben.",
       "downloads": "Installer-Downloads",
@@ -2980,6 +2988,7 @@
       "ep-start-01": "installieren Berechtigungen anmelden Konto Mikrofon",
       "ep-start-03": "Layout Einstellungen Bereiche",
       "ep-start-04": "Feedback Fehler Support Kontakt",
+      "ep-start-05": "Assistent pünktlich feste Aufgaben Daueranweisungen wiederkehrend Fristen Gerichtstermin Erinnerung Entwurf",
       "ep-lit-01": "Handy Smartphone synchronisieren Foto hochladen",
       "ep-lit-02": "OCR Texterkennung Bild",
       "ep-lit-03": "aufnehmen Audio transkribieren Transkript Besprechung",
@@ -3043,6 +3052,7 @@
       "ep-start-02": "So viele AI-Chats – warum ein Arbeitsplatz?",
       "ep-start-03": "Kann ich die Oberfläche selbst anordnen?",
       "ep-start-04": "Problem gefunden? So erreichen Sie die Entwickler",
+      "ep-start-05": "Viele Fälle, keine Frist verpassen: Kann jemand für Sie aufpassen?",
       "ep-lit-01": "Wie Fotos vom Ortstermin in die Akte gelangen",
       "ep-lit-02": "Text aus Fotos und Scans noch abtippen?",
       "ep-lit-03": "Interview-Aufnahmen schnell in Text verwandeln",
@@ -3145,5 +3155,6 @@
     "web": "Jetzt im Browser starten",
     "webNote": "Keine Installation nötig. Beim ersten Start werden etwa 100 MB geladen.",
     "account": "Zu meinem Konto"
-  }
+  },
+  "tushareProRequired": "Tushare-Basisdaten sind in Pro enthalten, ohne Gebühren pro Abruf."
 }

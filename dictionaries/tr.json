@@ -875,7 +875,8 @@
         "ai_cancelled": "Oluşturma iptal edildi."
       },
       "consent": "Bu özetin taslağı oluşturmak için OpenRouter, Inc.'e (ABD) gönderileceğini anlıyor ve bu aktarıma onay veriyorum.",
-      "consentMainland": "Bu özetin, taslağı oluşturmak için AI WorkDeck’in Çin sunucusu üzerinden Alibaba Cloud Model Studio’nun Pekin erişim noktasına gönderileceğini ve seçilen modelin sağlayıcısı tarafından işleneceğini anlıyorum. İşleme yeri seçilen modelin dağıtım bilgisine bağlıdır; bazı modeller verileri Çin ana karası dışında işleyebilir. Bu aktarıma onay veriyorum.",
+      "consentMainland": "Bu özet, AI WorkDeck'in Çin'deki sunucusu üzerinden Alibaba Cloud Model Studio'ya gönderilir ve taslağı seçilen model yazar. Çin ana karası dışında işlenebilir (modeller ve alıcılar listesine bakın). Bu aktarıma onay veriyorum.",
+      "consentMainlandLink": "Modeller ve alıcılar listesi",
       "consentLink": "Gizlilik Politikası · sınır ötesi veri aktarımları",
       "progress": "Oluşturuluyor — şu ana kadar {chars} karakter, {seconds} sn geçti",
       "cancel": "İptal",
@@ -1147,6 +1148,7 @@
     "ledgerEmpty": "Henüz işlem yok",
     "aiCarryLine": "Küçük ücretler toplanır ve bakiyenizden {unit} adımlarla düşülür. Henüz düşülmedi: {amount}.",
     "searchPriceCorrection": "Web araması fiyat düzeltmesi",
+    "backgroundModelRefund": "Arka plan işlemlerinde daha pahalı bir model kullanıldı; aradaki fark iade edildi",
     "colTime": "Zaman",
     "colKind": "Tür",
     "colAmount": "Tutar",
@@ -1181,6 +1183,7 @@
     "payConfirmed": "Ödeme onaylandı, siparişiniz tamamlandı",
     "rechargeTimeout": "Ödeme henüz onaylanmadı. Zaten ödeme yaptıysanız tekrar ödemeyin: Onaylandığında tutar otomatik olarak yansıtılır. Ödemediyseniz yukarıdaki kodu hâlâ tarayabilirsiniz.",
     "codeExpired": "Bu kodun süresi doldu. Zaten ödeme yaptıysanız tekrar ödemeyin: Ödeme onaylandığında otomatik olarak işlenir. Ödemediyseniz lütfen yeni bir kod alın.",
+    "newCode": "Yeni kod al",
     "rechargeFailed": "Ödeme başarısız oldu",
     "rechargePendingTitle": "Ödeme henüz onaylanmadı",
     "rechargePendingHint": "Ödemenizi yaptıysanız, sonucu görmek için bu sayfayı bir süre sonra yenileyin. Hâlâ görünmüyorsa, sipariş numaranızla birlikte bize ulaşın.",
@@ -1585,6 +1588,8 @@
     "close": "Kapat",
     "timeout": "Ödeme henüz onaylanmadı. Zaten ödeme yaptıysanız tekrar ödemeyin: Onaylandığında tutar otomatik olarak yansıtılır. Ödemediyseniz yukarıdaki kodu hâlâ tarayabilirsiniz.",
     "expired": "Bu kodun süresi doldu. Zaten ödeme yaptıysanız tekrar ödemeyin: Ödeme onaylandığında otomatik olarak işlenir. Ödemediyseniz lütfen yeni bir kod alın.",
+    "expiredTitle": "Ödeme henüz onaylanmadı",
+    "newCode": "Yeni kod al",
     "failed": "Ödeme başarısız oldu",
     "retry": "Tekrar dene",
     "creating": "Sipariş oluşturuluyor…",
@@ -1751,7 +1756,7 @@
         "items": [
           {
             "what": "PowerPoint metin kutusunda veya Excel hücresinde az önce değiştirdiğiniz metin, “Kaydedildi” yazsa bile kaydederken dosyaya yazılmayabilir. Bu, Windows’ta daha sık görülür.",
-            "workaround": "Şimdilik: kaydettikten sonra dosyayı kapatın ve kontrol etmek için yeniden açın. Önemli sunu ve tablolardaki değişiklikleri PowerPoint, Excel veya WPS’te yapın. Önceki sürümlerde de aynı sorun var. Düzeltme 0.98.1 için planlanıyor."
+            "workaround": "Şimdilik: kaydettikten sonra dosyayı kapatın ve kontrol etmek için yeniden açın. Önemli sunu ve tablolardaki değişiklikleri PowerPoint, Excel veya WPS’te yapın. Önceki sürümlerde de aynı sorun var. PowerPoint sorununun düzeltilmesi 0.98.1 için planlanıyor; Excel hücrelerinde henüz Enter ile onaylanmamış içerik daha sonraki bir sürümde düzeltilecek."
           },
           {
             "what": "Mac ve Windows’ta bir dosya adının yalnızca büyük/küçük harflerini değiştirmek ya da adı mevcut bir dosyadan yalnızca büyük/küçük harfle ayrılan bir dosyayı içe aktarmak, yüklemek, kopyalamak, taşımak veya arşivden çıkarmak özgün dosyanın kaybolmasına yol açar.",
@@ -2346,6 +2351,7 @@
       "footnote": "Hak her dönem sonunda sona erer ve nakit değildir. Cüzdan harcamalarını etkinleştirmediğiniz sürece ek kullanım durur. Sınırsız yerel özellikler bulut depolama sınırlarını kaldırmaz.",
       "checkout": {
         "choosePlan": "Bir Pro planı seçin",
+        "pay": "Öde:",
         "monthly": "Aylık",
         "perMonth": "/ ay",
         "continue": "WeChat ile ödeyin",
@@ -2355,6 +2361,8 @@
         "amountLabel": "Tutar",
         "timeout": "Ödeme henüz onaylanmadı. Zaten ödeme yaptıysanız tekrar ödemeyin: Onaylandığında tutar otomatik olarak yansıtılır. Ödemediyseniz yukarıdaki kodu hâlâ tarayabilirsiniz.",
         "expired": "Bu kodun süresi doldu. Zaten ödeme yaptıysanız tekrar ödemeyin: Ödeme onaylandığında otomatik olarak işlenir. Ödemediyseniz lütfen yeni bir kod alın.",
+        "expiredTitle": "Ödeme henüz onaylanmadı",
+        "newCode": "Yeni kod al",
         "failed": "Sipariş oluşturulamadı",
         "retry": "Tekrar dene",
         "close": "Şimdi değil",
@@ -2481,7 +2489,7 @@
       "users": "Kayıtlı kullanıcılar",
       "usersNote": "Çin ve uluslararası sitelerdeki hesaplar bir arada.",
       "installs": "Bugüne kadarki kurulumlar",
-      "installsNote": "Anonim telemetri. Kapatılabilir ve 24 ay saklanır, dolayısıyla bu bir alt sınırdır.",
+      "installsNote": "Masaüstü telemetrisi. Kapatılabilir ve 24 ay saklanır, dolayısıyla bu bir alt sınırdır.",
       "active": "Aktif kurulumlar (30 gün)",
       "activeNote": "Son 30 günde telemetri bildiren kurulumlar.",
       "downloads": "Kurulum dosyası indirmeleri",
@@ -2944,6 +2952,7 @@
       "ep-start-01": "kurulum izinler giriş hesap mikrofon",
       "ep-start-03": "düzen ayarlar paneller",
       "ep-start-04": "geri bildirim hata destek iletişim",
+      "ep-start-05": "asistan zamanında düzenli işler kalıcı talimatlar yinelenen süreler duruşma hatırlatma taslak",
       "ep-lit-01": "telefon mobil eşitleme fotoğraf yükleme",
       "ep-lit-02": "OCR metin tanıma görüntü",
       "ep-lit-03": "ses kaydı yazıya dökme deşifre toplantı",
@@ -3004,6 +3013,7 @@
       "ep-start-02": "Bu kadar AI sohbet uygulaması varken neden çalışma alanı?",
       "ep-start-03": "Arayüzü kendime göre düzenleyebilir miyim?",
       "ep-start-04": "Sorun mu buldunuz? Geliştiricilere nasıl bildirilir",
+      "ep-start-05": "Dosya çok, tarih kaçırma korkusu var: sizin yerinize biri takip edebilir mi?",
       "ep-lit-01": "Keşif fotoğrafları bilgisayardaki dosyaya nasıl girer",
       "ep-lit-02": "Fotoğraf ve taramalardaki metni hâlâ elle mi yazıyorsunuz?",
       "ep-lit-03": "Görüşme kayıtlarını hızla metne dönüştürün",
@@ -3097,5 +3107,6 @@
     "web": "Hemen tarayıcıda başlayın",
     "webNote": "Kurulum gerekmez. İlk açılışta yaklaşık 100 MB indirilir.",
     "account": "Hesabıma git"
-  }
+  },
+  "tushareProRequired": "Temel Tushare verileri Pro kapsamındadır; istek başına ücret alınmaz."
 }

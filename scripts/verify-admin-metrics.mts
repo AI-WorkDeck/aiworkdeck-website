@@ -242,6 +242,81 @@ assert.equal(withRequests.todo.find(t => t.kind === 'closedPayments')!.count, 1)
   fs.writeFileSync('data/users.json', JSON.stringify(file));
 }
 
+// ---- 分组：照常计入，漏斗可以不算某一组 ----
+{
+  const { POST } = await import('@/app/api/admin/groups/route');
+  const post = (body: unknown, authed = true) => POST(new NextRequest('https://console.example/api/admin/groups', { method: 'POST', headers: authed ? { cookie: `awd_admin=${process.env.AWD_ADMIN_TOKEN}` } : {}, body: JSON.stringify(body) }));
+  assert.equal((await post({ ids: ['lawyer1'], name: '培训' }, false)).status, 401);
+  assert.equal((await post({ ids: ['lawyer1', 'nobody'], name: '培训' })).status, 404);
+  assert.equal((await siteSummary(false, NOW)).groups.length, 0, '有一个不存在就整批不改');
+  assert.equal((await post({ ids: ['lawyer1'], name: 'x'.repeat(21) })).status, 400);
+  assert.equal((await post({ ids: ['lawyer1'], name: ' 培训 ' })).status, 200);
+  const g = await siteSummary(false, NOW);
+  assert.equal(g.funnel.now.registered, 1, '分组不影响总数');
+  assert.deepEqual(g.groups.map(x => [x.name, x.funnel.now.registered]), [['培训', 1]]);
+  assert.equal(m.without(g.funnel, g.groups[0].funnel).now.registered, 0);
+  const both = m.combine([g, { ...g, site: SITE_ID === 'cn' ? 'intl' : 'cn' }])!;
+  assert.equal(both.groups[0].funnel.now.registered, 2);
+  // 两站先后部署：另一站还是旧版时，它的回答里没有 groups
+  const { groups: _none, ...old } = g;
+  const mixed = [g, { ...old, site: SITE_ID === 'cn' ? 'intl' : 'cn' }] as Parameters<typeof m.combine>[0];
+  assert.deepEqual(m.combine(mixed)!.groups, g.groups);
+  assert.deepEqual(m.combine(mixed.slice(1))!.groups, []);
+  assert.equal((await post({ ids: ['lawyer1'], name: '' })).status, 200);
+  assert.equal((await siteSummary(false, NOW)).groups.length, 0);
+}
+
+// ---- 用户页：选中的组没有人了，就回到全部账号。真的组件，只换掉 React 的状态和外观部件 ----
+{
+  const { build } = await import('esbuild');
+  const user = (id: string, group: string | null) => ({ id, username: id, displayName: id, email: '', phone: '', group, internal: false, suggested: null, auto: null, registeredAt: '2026-12-01', lastLoginAt: null, lastWorkDay: null, activeDays: 0, costCents: 0 });
+  const states: unknown[] = [];
+  let index = 0, changed = false;
+  const page = {
+    data: { currency: 'CNY', days: 28, users: [user('a', '培训'), user('b', null)] },
+    fetch: async () => ({ ok: true }),
+    reload: async () => { page.data = { ...page.data, users: [user('a', null), user('b', null)] }; },
+    useState(initial: unknown) {
+      const i = index++;
+      if (!(i in states)) states[i] = initial;
+      return [states[i], (v: unknown) => { states[i] = typeof v === 'function' ? v(states[i]) : v; changed = true; }];
+    },
+  };
+  Object.assign(globalThis, { __usersPage: page });
+  const parts = (...names: string[]) => names.map(n => `export const ${n} = '${n}';`).join('');
+  const stubs: Record<string, string> = {
+    'react': 'export const useState = x => globalThis.__usersPage.useState(x); export const useMemo = f => f();',
+    'react/jsx-runtime': "export const Fragment = 'fragment'; export const jsx = (type, props) => ({ type, props }); export const jsxs = jsx;",
+    'lucide-react': parts('ArrowDown', 'ArrowUp', 'Users'),
+    '@/components/ui/button': parts('Button'), '@/components/ui/input': parts('Input'),
+    '../AdminWorkspace': 'export const useAdminSite = () => globalThis.__usersPage;',
+    '../useAdminData': "export const useAdminData = () => ({ ...globalThis.__usersPage, error: '' });",
+    '../Explain': parts('Explain'), '../LoadState': parts('LoadState'),
+    '../ui': parts('EmptyState', 'Notice', 'TableShell', 'TD', 'TD_NUM', 'TH', 'TH_RIGHT', 'TR'),
+  };
+  const bundle = await build({
+    entryPoints: [new URL('../app/[lang]/admin/sections/UsersSection.tsx', import.meta.url).pathname.replace(/%5B/g, '[').replace(/%5D/g, ']')],
+    bundle: true, write: false, format: 'esm', platform: 'node', jsx: 'automatic',
+    plugins: [{ name: 'stubs', setup(b) {
+      b.onResolve({ filter: /.*/ }, a => a.path in stubs ? { path: a.path, namespace: 'stub' } : undefined);
+      b.onLoad({ filter: /.*/, namespace: 'stub' }, a => ({ contents: stubs[a.path], loader: 'js' }));
+    } }],
+  });
+  const { UsersSection } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+  type Node = { type: string; props: Record<string, any> };
+  const nodes = (x: any): Node[] => Array.isArray(x) ? x.flatMap(nodes) : x?.props ? [x, ...nodes(x.props.children)] : [];
+  // 渲染中改了状态就再渲染一次，和 React 一样
+  const render = () => { let tree: Node[], n = 0; do { assert.ok(n++ < 10); changed = false; index = 0; tree = nodes(UsersSection({})); } while (changed); return tree; };
+  const boxes = (tree: Node[]) => tree.filter(n => n.type === 'input' && n.props['aria-label']?.startsWith('选中 ')).length;
+  assert.equal(boxes(render()), 2);
+  render().find(n => n.type === 'select')!.props.onChange({ target: { value: '培训' } });
+  assert.equal(boxes(render()), 1, '按组筛选');
+  render().find(n => n.type === 'input' && n.props['aria-label'] === '选中 a')!.props.onChange();
+  await render().find(n => n.type === 'Button' && n.props.children === '移出分组')!.props.onClick();
+  await new Promise(r => setTimeout(r, 20));
+  assert.equal(boxes(render()), 2, '组里没有人了，要回到全部账号');
+}
+
 // ---- 插件同步只在国际站有意义 ----
 if (SITE_ID === 'intl') {
   assert.equal(pluginSync()!.late, true, '没有目录文件 = 从未同步');

@@ -13,7 +13,7 @@ import { i18n, type Locale } from '@/i18n-config';
 import type { Dictionary } from '@/get-dictionary';
 import type { LegalDocument } from '@/content/legal/types';
 import {
-    SITE_ID, siteConfig, siteConfigOf, isUsHost, publicEntityForHost,
+    CN_PRIVACY_NEW_DATE, SITE_ID, siteConfig, siteConfigOf, isUsHost, publicEntityForHost,
     INTL_US_LEGAL_ENTITY, INTL_LAUNCH_DATE, US_SITE_ORIGIN, LEGAL_EFFECTIVE_DATE, PRIVACY_EFFECTIVE_DATE,
 } from '@/lib/site-config';
 import { companyAboutCopy, CN_REGISTRY_URL, US_REGISTRY_URL, formatIncorporationDate } from '@/content/about/company';
@@ -118,7 +118,8 @@ for (const lang of i18n.locales) {
         const file = await import(new URL(`../content/legal/${kind}${intl ? '-intl' : ''}-${lang}.ts`, import.meta.url).href);
         const own = Object.values(file).find((v): v is LegalDocument => typeof v === 'object' && v !== null && 'sections' in v);
         assert.ok(own, `${label}: the file exports a document`);
-        assert.deepEqual(doc, own, `${label}: the page shows this language's own file, not a fallback`);
+        // On the mainland site the page adds the new texts to this file; the version in force until then is the file itself.
+        assert.deepEqual((await loadLegalDoc(kind, lang, 'current')).doc, own, `${label}: the page shows this language's own file, not a fallback`);
         const text = JSON.stringify(doc);
         const section = doc.sections.find(s => s.id === (kind === 'terms' ? 'parties' : 'controller'));
         assert.ok(section, label);
@@ -150,7 +151,7 @@ for (const lang of i18n.locales) {
             if (lang !== 'zh' && lang !== 'en') assert.ok(referenceNotice, `${label}: reference notice`);
         } else {
             assert.ok(!text.includes(usNumber), `${label}: mainland text does not carry the US file number`);
-            assert.ok(doc.effectiveLabel.includes(kind === 'privacy' ? '2026-12-22' : '2026-08-08') && doc.effectiveLabel.includes('2026-11-16'));
+            assert.ok(own.effectiveLabel.includes(kind === 'privacy' ? '2026-12-22' : '2026-08-08') && doc.effectiveLabel.includes(CN_PRIVACY_NEW_DATE) && doc.effectiveLabel.includes('2026-11-16'));
         }
         legalCount++;
     }
