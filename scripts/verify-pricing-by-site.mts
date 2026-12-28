@@ -29,7 +29,7 @@ if (!site) {
     const getDictionary = async (lang: string) => JSON.parse(fs.readFileSync(path.join(repo, 'dictionaries', `${lang}.json`), 'utf8'));
     for (const lang of ['en', 'zh', 'ja'] as const) {
         const dict = await getDictionary(lang);
-        const html = renderToStaticMarkup(React.createElement(PricingPageView, { lang, t: dict.pricingPage, grantLabels: dict.common?.grant }));
+        const html = renderToStaticMarkup(React.createElement(PricingPageView, { lang, t: dict.pricingPage, download: dict.common.webWorkbench.download, grantLabels: dict.common?.grant }));
         const text = html.replace(/<[^>]+>/g, ' ');
         for (const jargon of ['MARKETPLACE-TERMS', '×1.2', 'counsel', '法务书面确认', 'gross×split', 'ARR']) {
             assert.ok(!text.includes(jargon), `${site}/${lang}: no internal jargon "${jargon}"`);

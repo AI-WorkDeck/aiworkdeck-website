@@ -1,6 +1,8 @@
 import {endPaymentReview} from '../postpaid';
 import { getOrder } from '../orders';
 import { settleOrderPaid } from '../wallet';
+import { soldHere, termsOf } from '../order-terms';
+import { reportPayment } from './report';
 import { ChannelSettlement } from './types';
 
 /**
@@ -35,7 +37,8 @@ export type SettleFailureReason =
   | 'not_found'
   | 'amount_mismatch'
   | 'currency_mismatch'
-  | 'channel_mismatch';
+  | 'channel_mismatch'
+  | 'sold_elsewhere';
 
 export type SettleResult =
   | { ok: true; alreadyPaid: boolean }
@@ -54,6 +57,12 @@ export function settleFromChannel(s: ChannelSettlement): SettleResult {
   if (order.channel !== s.channel) return { ok: false, reason: 'channel_mismatch' };
   if (order.currency !== s.currency) return { ok: false, reason: 'currency_mismatch' };
   if (s.amountMinor !== order.amount) return { ok: false, reason: 'amount_mismatch' };
+
+  const terms = termsOf(order);
+  if (!soldHere(terms)) {
+    reportPayment('paid_order_sold_elsewhere', { outTradeNo: order.outTradeNo, brand: terms.brand, site: terms.site, amountCents: order.amount, currency: order.currency, channel: order.channel });
+    return { ok: false, reason: 'sold_elsewhere' };
+  }
 
   const result = settleOrderPaid(s.outTradeNo, {
     transactionId: s.transactionId,
@@ -77,5 +86,7 @@ export function describeSettleFailure(reason: SettleFailureReason): string {
       return '通道币种与订单币种不符';
     case 'channel_mismatch':
       return '通道与订单记录的通道不符';
+    case 'sold_elsewhere':
+      return '订单属于别的品牌或站点，已记入管理日志，需人工退款或转交';
   }
 }

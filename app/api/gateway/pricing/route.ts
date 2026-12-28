@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveKeyUser } from '@/lib/account-auth';
-import { listPricing } from '@/lib/gateway/pricing';
+import { exactUnitPrice, listPricing } from '@/lib/gateway/pricing';
 import { pendingHoldCents } from '@/lib/gateway/spend';
 import { getBalance } from '@/lib/credits';
 import { accountBillingFields } from '@/lib/bqt-account';
@@ -30,9 +30,12 @@ export async function GET(request: NextRequest) {
         service: r.service,
         op: r.op,
         unit: r.unit,
-        creditsPerUnit: r.creditsPerUnit,
+        // 精确单价 ≥ 1 分时直接给小数（旧版桌面端按它估总价，结果就对）；不足 1 分给 1，免得旧版显示成 0.00
+        creditsPerUnit: r.exactPrice ? Math.max(1, exactUnitPrice(r)) : r.creditsPerUnit,
         maxUnitsPerCall: r.maxUnitsPerCall,
         enabled: r.enabled,
+        // 精确单价（分，带小数）。只在该行启用时出现
+        ...(r.exactPrice ? { exactCentsPerUnit: exactUnitPrice(r) } : {}),
     }));
 
     return NextResponse.json({

@@ -9,6 +9,11 @@ test('project controls cover every site locale with complete tokens',async()=>{
  assert.deepEqual(Object.keys(projectLocales).sort(),locales.sort());
  for(const locale of locales){assert.equal(projectLocale(locale),locale);assert.deepEqual(Object.keys(projectLocales[locale]),Object.keys(projectLocales.en));for(const value of Object.values(projectLocales[locale]))assert.ok(typeof value==='string'&&value.length)}
 });
+test('the consent card has every text in every site locale',async()=>{
+ const {consentLocales}=await import('../src/consent-locales.js');
+ assert.deepEqual(Object.keys(consentLocales).sort(),Object.keys(projectLocales).sort());
+ for(const texts of Object.values(consentLocales)){assert.deepEqual(Object.keys(texts),Object.keys(consentLocales.en));for(const value of Object.values(texts))assert.ok(typeof value==='string'&&value.length)}
+});
 test('first visit without ?lang= follows the site cookie, then the browser, and only then Chinese',async()=>{
  const {initialLocale}=await import('../src/project-locales.js');
  assert.equal(initialLocale({query:'ja',cookie:'awd_lang=en',languages:['de-DE']}),'ja','explicit ?lang= wins');

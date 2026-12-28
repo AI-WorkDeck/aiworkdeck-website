@@ -200,7 +200,6 @@
     },
     "pricing": {
       "title": "Eenvoudige, transparante prijzen",
-      "eyebrow": "Pricing",
       "subtitle": "Kies betalen per gebruik, een persoonlijk abonnement of een dedicated implementatie.",
       "community": {
         "title": "Community-editie",
@@ -330,9 +329,8 @@
       "submitCta": "Skill indienen"
     },
     "articlesPreview": {
-      "eyebrow": "ARTIKELEN",
       "title": "Bekijk het in de praktijk",
-      "desc": "We schrijven productuitwerkingen en notities op ons WeChat-officiële account. Elke kaart opent het volledige artikel op WeChat.",
+      "desc": "We schrijven productuitwerkingen en notities op ons WeChat-officiële account.",
       "readOnWechat": "Lezen op WeChat",
       "browseAll": "Alle artikelen"
     },
@@ -342,7 +340,7 @@
     "title": "Zo gebruiken we het bij zaken: verhalen uit WeChat",
     "metaDescription": "Productuitwerkingen en notities die AI WorkDeck publiceert op WeChat: procesvoering, due diligence en andere bureaubladworkflows uit de praktijk.",
     "eyebrow": "ARTIKELEN · WECHAT",
-    "subtitle": "Productuitwerkingen en notities die we publiceren op ons WeChat-officiële account. Elk artikel opent op WeChat.",
+    "subtitle": "Productuitwerkingen en notities die we publiceren op ons WeChat-officiële account.",
     "readOnWechat": "Lezen op WeChat",
     "sourceNote": "Artikelen worden gepubliceerd op ons WeChat-officiële account."
   },
@@ -904,6 +902,7 @@
         "ai_cancelled": "Generatie geannuleerd."
       },
       "consent": "Ik begrijp dat deze brief naar OpenRouter, Inc. (Verenigde Staten) wordt verzonden om het concept te genereren, en ik geef toestemming voor die overdracht.",
+      "consentMainland": "Ik begrijp dat deze brief via de Chinese server van AI WorkDeck naar het toegangspunt in Peking van Alibaba Cloud Model Studio wordt verzonden en door de aanbieder van het gekozen model wordt verwerkt om het concept te genereren. De implementatiegegevens van het gekozen model zijn bepalend; sommige modellen kunnen gegevens buiten het Chinese vasteland verwerken. Ik geef toestemming voor die overdracht.",
       "consentLink": "Privacybeleid · grensoverschrijdende overdrachten",
       "progress": "Genereren — {chars} tekens tot nu toe, {seconds} s verstreken",
       "cancel": "Annuleren",
@@ -911,7 +910,7 @@
       "progressReasoning": "Diep nadenken — {chars} redeneringstekens, {seconds} s verstreken",
       "modelLabel": "Model",
       "deepHint": "Modellen met diep nadenken zijn langzamer maar grondiger — heb geduld",
-      "billingCharged": "Deze uitvoering kostte {amount}, afgetrokken van uw saldo",
+      "billingCharged": "Deze uitvoering kostte ongeveer {amount}, gedekt door uw saldo",
       "billingOnHouse": "Deze uitvoering kostte {amount} — saldo onvoldoende, deze keer van het huis",
       "billingBalance": "Saldo {balance}"
     },
@@ -947,7 +946,7 @@
         "publishHint": "Publiceren plaatst deze op de Marktplaats."
       },
       "billing": {
-        "charged": "Deze beurt kostte {amount}, ingehouden van uw saldo",
+        "charged": "Deze beurt kostte ongeveer {amount}, gedekt door uw saldo",
         "onHouse": "Deze beurt kostte {amount} — saldo ontoereikend, deze keer van het huis"
       },
       "balanceLine": "Saldo {balance} · Generatie wordt afgerekend op werkelijke kosten, aanmeldkredieten worden eerst gebruikt",
@@ -1004,7 +1003,7 @@
   },
   "authPage": {
     "loginTitle": "Inloggen",
-    "registerTitle": "Registreren",
+    "registerTitle": "Account aanmaken",
     "loginTab": "Inloggen",
     "registerTab": "Registratie",
     "account": "Gebruikersnaam of e-mailadres",
@@ -1022,6 +1021,7 @@
     "submitNew": "Nieuwe vaardigheid indienen",
     "viewPublic": "Openbaar profiel bekijken",
     "errors": {
+      "terms_required": "De voorwaarden zijn bijgewerkt. Vernieuw de pagina en probeer het opnieuw.",
       "invalid_credentials": "Onjuiste gebruikersnaam of wachtwoord",
       "invalid_username": "Ongeldig gebruikersnaamformaat",
       "invalid_email": "Voer een geldig e-mailadres in",
@@ -1070,6 +1070,9 @@
     "agreeMid": " en ",
     "privacyLink": "Privacybeleid",
     "agreeSuffix": ", die een aansprakelijkheidsplafond en een arbitrageclausule bevatten.",
+    "agreeBoxPrefix": "Ik heb deze gelezen en ga ermee akkoord: ",
+    "agreeBoxSuffix": ", die een aansprakelijkheidsplafond en een arbitrageclausule bevatten.",
+    "agreeBoxNeeded": "Vink dit vakje aan om door te gaan.",
     "siteNoticeBody": "Dit is uw {site}-account. {other} gebruikt een apart accountsysteem: accounts, Credits-saldo, aankopen en accountsleutels worden niet gedeeld en u zou zich daar apart moeten registreren.",
     "siteNoticeLink": "Ga naar {other}",
     "phoneTab": "Telefoon",
@@ -1172,7 +1175,9 @@
     "recharge": "Opwaarderen",
     "ledgerTitle": "Transacties",
     "ledgerEmpty": "Nog geen transacties",
-    "aiCarryLine": "Kleine AI-kosten worden opgeteld en in hele centen van uw saldo afgeschreven. Nog niet afgeschreven: {amount}.",
+    "aiCarryLine": "Kleine kosten worden opgeteld en in stappen van {unit} van uw saldo afgeschreven. Nog niet afgeschreven: {amount}.",
+    "searchPriceCorrection": "Prijscorrectie voor zoeken op het web",
+    "backgroundModelRefund": "Achtergrondverwerking gebruikte een duurder model; het verschil is teruggegeven",
     "colTime": "Tijd",
     "colKind": "Type",
     "colAmount": "Bedrag",
@@ -1205,7 +1210,9 @@
     "qrHint": "De betaling wordt automatisch bevestigd nadat je hebt betaald",
     "rechargeSuccess": "Opwaarderen geslaagd, saldo bijgewerkt",
     "payConfirmed": "Betaling bevestigd, je order is voltooid",
-    "rechargeTimeout": "Betaling time-out, begin opnieuw",
+    "rechargeTimeout": "Betaling nog niet bevestigd. Heb je al betaald, betaal dan niet nog een keer: het bedrag wordt na bevestiging automatisch bijgeschreven. Zo niet, dan kun je de code hierboven nog steeds scannen.",
+    "codeExpired": "Deze code is verlopen. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, vraag dan een nieuwe code aan.",
+    "newCode": "Nieuwe code aanvragen",
     "rechargeFailed": "Betaling mislukt",
     "rechargePendingTitle": "Betaling nog niet bevestigd",
     "rechargePendingHint": "Als je al hebt betaald, ververs deze pagina dan over een moment om het resultaat te zien. Als het nog steeds niet verschijnt, neem dan contact met ons op met je ordernummer.",
@@ -1286,8 +1293,14 @@
       "Vaardigheden, plug-ins en functies die u heeft gekocht, kunnen niet worden hersteld en worden niet overgedragen naar de andere site.",
       "Opwaardeerbaar saldo wordt niet terugbetaald bij verwijdering: zolang er terugbetaalbaar saldo overblijft, stuurt u eerst een e-mail om de terugbetaling te regelen en verwijdert u daarna. Beloningscredits vervallen volgens de voorwaarden.",
       "Transactieregisters kunnen niet worden verwijderd, omdat bewaring wettelijk verplicht is, maar ze dragen niet langer uw identiteit.",
+      "Als wij gegevens hebben waaruit blijkt dat u hebt ingestemd met mogelijke verwerking van AI-inhoud buiten het Chinese vasteland, of die toestemming hebt ingetrokken, worden die gegevens (account-ID, inhoud en tijdstip van elke toestemming of intrekking, versie van de kennisgeving en herkomst van de registratie) na de verwijdering 3 jaar als bewijs bewaard en daarna gewist. Bij een klacht, een vraag van een toezichthouder of een geschil worden ze bewaard totdat dit is opgelost.",
+      "Het adres van uw openbare profiel werkt niet meer.",
+      "Uw gebruikersnaam kan niet meer worden gebruikt en ook niemand anders kan deze registreren.",
       "Skills en plugins die u heeft ingediend blijven in de marketplace (vermeld onder \"Verwijderde gebruiker\", en betaalde worden gratis); reeds verspreide kopieën worden niet beïnvloed."
     ],
+    "dangerOpenRequest": "U hebt nog een openstaand verzoek. We bewaren het tot het is afgerond en antwoorden u per e-mail. Na afronding bewaren we alleen het verzoeknummer, de soort, de datums en de status, en verwijderen we die 3 jaar na de afronding.",
+    "dangerOpenRequestNoEmail": "U hebt nog een openstaand verzoek. We bewaren het tot het is afgerond. Na afronding bewaren we alleen het verzoeknummer, de soort, de datums en de status, en verwijderen we die 3 jaar na de afronding.",
+    "dangerAppleRenew": "Het verwijderen van uw account beëindigt geen automatisch verlengde Apple-abonnementen. Zeg deze eerst op in de abonnementsinstellingen van Apple.",
     "dangerConfirmHint": "Typ ter bevestiging uw gebruikersnaam exact over:",
     "dangerConfirmPlaceholder": "Typ uw gebruikersnaam",
     "dangerCancel": "Annuleren",
@@ -1295,10 +1308,12 @@
     "dangerDeleting": "Verwijderen…",
     "dangerMismatch": "Dat klopt niet. Typ de hierboven getoonde gebruikersnaam teken voor teken over.",
     "dangerUnauthorized": "Uw sessie is verlopen. Ververs de pagina, log opnieuw in en probeer het opnieuw.",
-    "dangerFailed": "De verwijdering is niet gelukt. Er is niets gewijzigd — probeer het later opnieuw.",
+    "dangerFailed": "Uw account is nog niet verwijderd. Probeer het opnieuw.",
     "dangerBlockedTitle": "Dit account kan momenteel niet via self-service worden verwijderd",
     "dangerBlockedAction": "E-mail {email} en wij regelen het voor u",
     "dangerDoneTitle": "Account verwijderd",
+    "dangerClosedTitle": "Account gesloten",
+    "dangerCleaning": "Uw account is gesloten. De resterende gegevens worden binnen enkele minuten verwijderd. U hoeft verder niets te doen.",
     "dangerDoneLead": "Dit is er gedaan:",
     "dangerDoneBtn": "Begrepen",
     "joinedAt": "Lid geworden",
@@ -1413,6 +1428,11 @@
     "teamFirmRemoveTeamConfirm": "Dit team telt niet langer mee in het kantoordashboard. Verwijderen?",
     "teamFirmLeave": "Kantoor verlaten",
     "teamFirmLeaveConfirm": "Dit team telt niet langer mee in het kantoordashboard. Kantoor verlaten?",
+    "teamRemoveCodeNote": "De huidige uitnodigingscode werkt straks niet meer; stuur de nieuwe naar iedereen die nog niet lid is.",
+    "teamFirmRemoveCodeNote": "De huidige uitnodigingscode van het kantoor werkt straks niet meer; stuur de nieuwe naar teams die nog niet zijn toegetreden.",
+    "teamRemoveInvitesNote": "Openstaande uitnodigingen van deze persoon worden gesloten: {n}.",
+    "teamRemoveDone": "Verwijderd",
+    "teamRemoveDoneDesc": "Oude uitnodigingscodes werken niet meer. Gebruik voortaan:",
     "teamDashboardTitle": "Gebruiksdashboard",
     "teamRange7": "7 dagen",
     "teamRange30": "30 dagen",
@@ -1443,7 +1463,8 @@
     "teamMinutesOnly": "{m} min",
     "teamActionFailed": "Er is iets misgegaan, probeer het opnieuw",
     "teamErrors": {
-      "bad_code": "Die uitnodigingscode is onjuist of verlopen. Controleer de code en probeer het opnieuw.",
+      "bad_code": "Die uitnodigingscode is onjuist of niet meer geldig. Controleer de code of vraag om de nieuwe.",
+      "invite_not_found": "Deze uitnodiging is niet meer geldig. Vraag een teambeheerder om u opnieuw uit te nodigen.",
       "already_in_team": "U zit al in een team — verlaat het voordat u aan een ander deelneemt.",
       "forbidden": "U heeft geen toestemming om dat te doen.",
       "owner_cannot_leave": "Een teameigenaar kan het team niet verlaten. Draag eerst het team over.",
@@ -1527,7 +1548,60 @@
       "fetchedAt": "Bijgewerkt {time}"
     },
     "rechargeProTip": "Tip: Personal Pro is nu {intro}/mnd (normaal {monthly}/mnd) en bevat {monthlyCredits} Credits per 30 dagen en 3GB cloud.",
-    "rechargeProTipCta": "Kies Personal Pro voor ¥9.9 ->"
+    "rechargeProTipCta": "Kies Personal Pro voor ¥9.9 ->",
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    }
+  },
+  "accountRequest": {
+    "title": "Verzoek indienen",
+    "desc": "Vraag hier om een terugbetaling, een kopie van uw gegevens of iets anders over uw persoonlijke gegevens.",
+    "kindLabel": "Soort verzoek",
+    "kindRefund": "Terugbetaling",
+    "kindExport": "Mijn gegevens exporteren",
+    "kindOther": "Ander verzoek over persoonlijke gegevens",
+    "detailsLabel": "Toelichting (optioneel)",
+    "detailsHint": "Maximaal {n} tekens, geen bijlagen. Vermeld geen wachtwoorden.",
+    "submit": "Indienen",
+    "doneNumber": "Verzoeknummer {id}",
+    "doneKeep": "Bewaar dit nummer.",
+    "another": "Nog een verzoek indienen",
+    "listTitle": "Uw verzoeken",
+    "statusReceived": "Ontvangen",
+    "statusProcessing": "In behandeling",
+    "statusDone": "Afgerond",
+    "deletePrompt": "Wilt u uw account verwijderen?",
+    "deleteLink": "Account verwijderen",
+    "signedOutLink": "Kunt u niet inloggen? Dien een verzoek in",
+    "signedOutDesc": "Vul het e-mailadres in waarmee u zich hebt geregistreerd. Na bevestiging met een code kunt u het verzoek indienen zonder in te loggen.",
+    "backToSignIn": "Terug naar inloggen",
+    "tooLong": "De toelichting mag maximaal {n} tekens lang zijn. Maak de tekst korter.",
+    "tooManyToday": "U hebt de limiet voor vandaag bereikt. Probeer het morgen opnieuw.",
+    "codeCooldown": "Wacht een minuut en probeer het opnieuw."
   },
   "purchase": {
     "buy": "Kopen",
@@ -1541,7 +1615,10 @@
     "success": "Aankoop voltooid",
     "successHint": "De entitlement staat op je account; verbind de desktop-app om deze te gebruiken.",
     "close": "Sluiten",
-    "timeout": "Betaling time-out, begin opnieuw",
+    "timeout": "Betaling nog niet bevestigd. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, dan kun je de code hierboven nog steeds scannen.",
+    "expired": "Deze code is verlopen. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, vraag dan een nieuwe code aan.",
+    "expiredTitle": "Betaling nog niet bevestigd",
+    "newCode": "Nieuwe code aanvragen",
     "failed": "Betaling mislukt",
     "retry": "Opnieuw proberen",
     "creating": "Order wordt aangemaakt…",
@@ -1593,7 +1670,7 @@
     "subtitle": "Vertel ons wat u wilt dat AI WorkDeck voor u doet",
     "intro": "Beschrijf een probleem dat het product moet oplossen of een functie die volgens u zou moeten bestaan. Elke inzending gaat direct naar onze triage-wachtrij en wordt door de beheerders gelezen; als u contactgegevens achterlaat, nemen we contact op zodra deze wordt overgenomen of verduidelijking nodig heeft.",
     "fields": {
-      "text": "Wat heeft u nodig?",
+      "text": "Wat heeft u nodig? (verplicht)",
       "textPlaceholder": "bijv. Ik wil dat contractbeoordeling de checklist van mijn kantoor punt voor punt volgt… Hoe concreter het scenario, hoe makkelijker het te prioriteren is.",
       "contact": "Contact (optioneel)",
       "contactPlaceholder": "E-mail / telefoon / WeChat",
@@ -1610,7 +1687,8 @@
       "invalid": "De beschrijving is te kort of onjuist geformatteerd. Breid deze uit en probeer het opnieuw.",
       "rate_limited": "Te veel inzendingen. Probeer het over een uur opnieuw.",
       "quota": "U heeft het dagelijkse limiet voor inzendingen bereikt. Kom morgen terug.",
-      "server": "Inzending mislukt. Probeer het later opnieuw."
+      "server": "Inzending mislukt. Probeer het later opnieuw.",
+      "missing": "Beschrijf wat u nodig heeft in minimaal 5 tekens."
     }
   },
   "updatesPage": {
@@ -1698,6 +1776,41 @@
         "Dossierarchief: bundel de bestanden en versiegeschiedenis van een dossier in één archief en controleer op elk moment of een bestand is gewijzigd.",
         "Soepeler bewerken: documenten blijven bij het openen niet meer af en toe hangen. Word-documenten openen zonder verspringen of flikkeren en u kunt bladeren met Page Up en Page Down.",
         "0.97.1: extensies krijgen een nieuwe beveiligingshandtekening. Extensies die u al hebt, blijven werken. Werk eerst bij naar deze versie om extensies met de nieuwe handtekening te installeren."
+      ]
+    },
+    "release0980": {
+      "headline": "Nieuw onderdeel ‘Assistenten’; ook op Windows schakelen tussen ‘Gesprek’ en ‘Werkbank’",
+      "knownIssues": {
+        "title": "Bekende problemen: in deze gevallen kan inhoud verloren gaan",
+        "items": [
+          {
+            "what": "Tekst die u net hebt gewijzigd in een PowerPoint-tekstvak of Excel-cel wordt bij het opslaan mogelijk niet in het bestand gezet, ook al staat er ‘Opgeslagen’. Op Windows komt dit vaker voor.",
+            "workaround": "Voorlopig: sluit het bestand na het opslaan en open het opnieuw ter controle. Doe belangrijke wijzigingen in presentaties en spreadsheets in PowerPoint, Excel of WPS. Eerdere versies hebben hetzelfde probleem. De oplossing voor PowerPoint staat gepland voor 0.98.1; inhoud van Excel-cellen die nog niet met Enter is bevestigd, wordt in een latere versie opgelost."
+          },
+          {
+            "what": "Als u op Mac of Windows alleen hoofdletters of kleine letters in een bestandsnaam wijzigt, of een bestand importeert, uploadt, kopieert, verplaatst of uitpakt waarvan de naam alleen daarin verschilt van een bestaand bestand, gaat het oorspronkelijke bestand verloren.",
+            "workaround": "Voorlopig: geef het bestand eerst een andere naam en daarna pas de gewenste naam. Controleer voordat u bestanden toevoegt of er geen bestand is waarvan de naam alleen in hoofdletters verschilt. Eerdere versies hebben hetzelfde probleem. De oplossing staat gepland voor 0.98.1."
+          },
+          {
+            "what": "In projecten waarvan de bestanden in de app worden bewaard: als u een map hernoemt en daarna de oude naam opnieuw gebruikt, kunnen bestanden met dezelfde naam in de twee mappen elkaar overschrijven. Projecten die u opent vanuit een map op uw computer hebben hier geen last van.",
+            "workaround": "Voorlopig: gebruik na het hernoemen van een map de oude naam niet voor een andere map, ook niet bij aanmaken of importeren. Eerdere versies hebben hetzelfde probleem. De oplossing staat gepland voor 0.98.1."
+          },
+          {
+            "what": "Als de AI een presentatie maakt met dezelfde naam als een bestand dat al in het project staat, wordt het bestaande bestand overschreven.",
+            "workaround": "Voorlopig: kies vóór het maken een andere naam. Is een bestand al overschreven, ga dan bij ‘Versies’ terug naar het moment vóór het maken; het hele project gaat dan terug. De oplossing staat gepland voor 0.99.0."
+          },
+          {
+            "what": "Als u een bestand kopieert, verplaatst, hernoemt of uitpakt naar een plek waar eerder een bestand met dezelfde naam stond dat nu in de prullenbak ligt, wordt de inhoud van dat oude bestand overschreven en krijgt u die met herstellen niet terug. Hetzelfde geldt voor een bestand met die naam dat wel in de map op uw computer staat, maar nog niet in het project te zien is.",
+            "workaround": "Voorlopig: kijk eerst in de prullenbak. Ligt daar een bestand met dezelfde naam, herstel het dan of geef het nieuwe bestand een andere naam. Hebt u een bestand in de map op uw computer gezet, wacht dan tot het in het project te zien is. Eerdere versies hebben hetzelfde probleem. De oplossing staat uiterlijk voor 0.99.0 gepland."
+          }
+        ]
+      },
+      "items": [
+        "Nieuw onderdeel ‘Assistenten’: open het via de linkerbalk om met een assistent te chatten, doorlopend werk te geven onder ‘Vaste opdrachten’, te zien wat op u wacht onder ‘Ter beslissing’ en het geheugen en profiel te beheren.",
+        "Ook op Windows schakelt u nu tussen ‘Gesprek’ en ‘Werkbank’: in Gesprek praat u met de AI en stelt u teksten op, in Werkbank opent u dossiers, de bestandsstructuur en de editor.",
+        "De AI kent uw keuzes: bij het volgende antwoord weet de AI welke wijzigingen u hebt geaccepteerd, afgewezen, ongedaan gemaakt of aangepast, ook na opnieuw opstarten.",
+        "Word en Excel nauwkeuriger: in schone Word-versies worden verwijderde tabelkolommen correct weggelaten en verwijderde alineamarkeringen correct samengevoegd. Een Excel-formule zonder opgeslagen resultaat geldt als onbekend en niet meer als 0.",
+        "Beveiliging: strengere toegangscontroles voor projecten en bestanden. Beheert u een eigen server met meerdere gebruikers, werk die dan snel bij."
       ]
     },
     "release0960": {
@@ -1854,7 +1967,7 @@
       "wxFailed": "Kon het miniprogramma niet openen. Verifieer hieronder je contactgegevens en maak een wachtwoord aan.",
       "wxOr": "Of verifieer hieronder je contactgegevens en maak een wachtwoord aan",
       "readyTitle": "Account gereed",
-      "readyDesc": "AI WorkDeck is op je computer geïnstalleerd. Open het onderstaande adres in je desktopbrowser en meld je aan om te downloaden.",
+      "readyDesc": "AI WorkDeck werkt op je computer. Open het onderstaande adres op je computer om de app te downloaden en meld je daarna aan met dit account.",
       "desktopStep": "Openen in je desktopbrowser",
       "copyLink": "Downloadlink kopiëren",
       "copied": "Gekopieerd",
@@ -1934,8 +2047,9 @@
       },
       "login": {
         "title": "Open de desktopapp en meld u aan",
-        "descPhone": "Open AI WorkDeck — het aanmeldscherm is het eerste wat u ziet. Meld u aan met uw telefoonnummer en wachtwoord. Nieuw hier? Kies ‘Nog geen wachtwoord? Stel er een in’, verifieer uw nummer en stel een wachtwoord in.",
-        "descEmail": "Open AI WorkDeck — het aanmeldscherm is het eerste wat u ziet. Meld u aan met uw e-mailadres en wachtwoord. Nieuw hier? Kies ‘Nog geen wachtwoord? Stel er een in’, verifieer uw e-mailadres en stel een wachtwoord in.",
+        "descPhone": "Open AI WorkDeck. U wordt gevraagd u aan te melden wanneer u AI voor het eerst gebruikt. Meld u aan met uw telefoonnummer en wachtwoord. Nieuw hier? Kies ‘Eerste keer / Wachtwoord aanmaken’, verifieer uw nummer en stel een wachtwoord in.",
+        "descEmail": "Open AI WorkDeck. U wordt gevraagd u aan te melden wanneer u AI voor het eerst gebruikt. Meld u aan met uw e-mailadres en wachtwoord. Nieuw hier? Kies ‘Eerste keer / Wachtwoord aanmaken’, verifieer uw e-mailadres en stel een wachtwoord in.",
+        "firstTime": "Eerste keer / Wachtwoord aanmaken",
         "mockSubtitle": "De AI-werkbank voor juridische professionals",
         "phonePlaceholder": "Telefoonnummer",
         "emailPlaceholder": "E-mailadres",
@@ -2031,7 +2145,6 @@
       "deleteConfirm": "Verwijderen maakt dit bericht permanent onzichtbaar voor iedereen. Doorgaan?"
     },
     "composer": {
-      "eyebrow": "Nieuw bericht",
       "title": "Nieuw bericht",
       "typeLabel": "Type",
       "typeThread": "Discussie",
@@ -2060,7 +2173,6 @@
       }
     },
     "chat": {
-      "eyebrow": "Chatroom",
       "title": "Chatruimte",
       "metaDescription": "De AI WorkDeck-chatruimte: één live ruimte waar juristen en legal-tech-bouwers praten over opstellen, plugins en Skills. Log in om mee te discussiëren.",
       "subtitle": "Eén ruimte voor de hele site. Alleen de laatste 500 berichten worden bewaard — woorden vervliegen.",
@@ -2254,7 +2366,6 @@
       "agplNeed": "WorkDeck of afgeleiden aanbieden als closed-source product/SaaS; netwerkdiensten leveren zonder te voldoen aan de openbaarmakingsverplichting van de AGPL voor netwerkinteractie; propriëtaire plugins/aanpassingen binnen hetzelfde proces leveren voor gesloten zakelijke distributie; handelsmerken, certificeringsmerken of officiële Certified-goedkeuring nodig hebben.",
       "agplFootnote": "Niet-uitputtende lijst; details in legal/ in de repo (inclusief COMMERCIAL-LICENSE). Vragen: hi@aiworkdeck.com.",
       "agplLegalLink": "Bekijk COMMERCIAL-LICENSE",
-      "ctaPrimary": "Gratis downloaden",
       "ctaSecondary": "Opwaarderen en ontgrendelen"
     },
     "pro": {
@@ -2272,6 +2383,7 @@
       "footnote": "Het tegoed verloopt elke periode en is geen geld. Extra verbruik stopt, tenzij je wallet-betalingen inschakelt. Onbeperkte lokale functies heffen de limieten van cloudopslag niet op.",
       "checkout": {
         "choosePlan": "Kies een Pro-abonnement",
+        "pay": "Betalen:",
         "monthly": "Maandelijks",
         "perMonth": "/ maand",
         "continue": "Betalen met WeChat",
@@ -2279,7 +2391,10 @@
         "scan": "WeChat Pay · Persoonlijk Pro",
         "qrHint": "Toegang begint direct na betaling. Eenmalige aankoop — geen automatische verlenging.",
         "amountLabel": "Bedrag",
-        "timeout": "Time-out bij de betalingsbevestiging. Als je bent afgeschreven, controleer dan binnenkort je accountpagina.",
+        "timeout": "Betaling nog niet bevestigd. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, dan kun je de code hierboven nog steeds scannen.",
+        "expired": "Deze code is verlopen. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, vraag dan een nieuwe code aan.",
+        "expiredTitle": "Betaling nog niet bevestigd",
+        "newCode": "Nieuwe code aanvragen",
         "failed": "Kan de bestelling niet aanmaken",
         "retry": "Opnieuw proberen",
         "close": "Niet nu",
@@ -2317,11 +2432,10 @@
       "leadNote": "Mail ons om je implementatie te definiëren en een offerte te ontvangen."
     },
     "commercialBrief": {
-      "eyebrow": "Licensing",
       "title": "Commerciële licenties & certificering",
       "body": "Naast AGPL: heb je closed-source levering, propriëtaire plugins, SaaS-exploitatie of officiële certificeringskeurmerken nodig, neem dan contact met ons op over commerciële licenties en Certified-programma's (trajecten voor implementatie, plugins en partners).",
       "disclaimer": "Deze pagina verleent geen handelsmerken of certificering; gebruik van Certified / handelsmerken vereist een schriftelijke overeenkomst.",
-      "cta": "Mail naar hi@aiworkdeck.com",
+      "cta": "Mail naar {email}",
       "mailSubject": "Vraag informatie aan over AI WorkDeck commerciële licenties / Certified"
     },
     "marketplaceAuthor": {
@@ -2349,7 +2463,7 @@
       },
       "refund": {
         "q": "Wat is het restitutiebeleid?",
-        "a": "Terugbetalingen volgen de koopovereenkomst. Mail hi@aiworkdeck.com om er een aan te vragen."
+        "a": "Terugbetalingen volgen de koopovereenkomst. Mail {email} om er een aan te vragen."
       },
       "regions": {
         "q": "Mainland versus internationale site?",
@@ -2412,7 +2526,8 @@
       "activeNote": "Installaties die in de afgelopen 30 dagen telemetrie hebben gerapporteerd.",
       "downloads": "Installatieprogramma-downloads",
       "downloadsNote": "Totaal aantal downloads van alle installatiebestanden op GitHub Releases.",
-      "asOf": "Stand per {time}"
+      "asOf": "Stand per {time}",
+      "usageStatsStopped": "De internationale site ontvangt geen gebruiksstatistieken van de desktopapplicatie meer."
     },
     "reports": {
       "eyebrow": "Halfjaarlijks",
@@ -2499,7 +2614,6 @@
         "title": "De IDE voor advocaten.",
         "tagline": "Minder ruis. Meer recht.",
         "lead": "Programmeurs hebben al lang hun IDE: bestanden, bewerken, zoeken, versies en AI in één venster. AI WorkDeck brengt die infrastructuur naar advocaten — geordend per zaak, elk antwoord met bron, elke wijziging vastgelegd.",
-        "download": "Download voor desktop",
         "star": "Geef een Star op GitHub",
         "meta": "Gratis community-editie · Windows / macOS · {count} interfacetalen",
         "watch": "Bekijk de film",
@@ -2528,7 +2642,10 @@
       },
       "zoom": {
         "label": "Schermafbeelding van het product. Beweeg de muis erover om in te zoomen en rond te kijken; Ctrl + scrollen of knijpen om verder in te zoomen. Toetsenbord: + en − om te zoomen, pijltjestoetsen om te bewegen, Esc om terug te gaan.",
-        "hint": "Sleep om te verkennen · klik om los te laten"
+        "hint": "Sleep om te verkennen · klik om los te laten",
+        "labelTouch": "Schermafbeelding van het product. Tik op Inzoomen voor details en sleep met één vinger, of knijp met twee vingers.",
+        "zoomIn": "Inzoomen",
+        "zoomOut": "Uitzoomen"
       },
       "why": {
         "eyebrow": "Waarom een IDE",
@@ -2595,7 +2712,6 @@
       "final": {
         "line1": "Geef je tijd terug aan het vak.",
         "line2": "Breng het werk samen op één plek.",
-        "download": "Gratis downloaden",
         "star": "Geef een Star op GitHub"
       }
     }
@@ -2729,7 +2845,7 @@
       "redaction": {
         "label": "Redactie (zwartmakering)",
         "title": "Controleer gevoelige gegevens voordat u deelt.",
-        "body": "Redactie opent in het linkerpaneel. Kies een bestand, bekijk de voorvertoning en genereer een kopie. Voeg gevoelige termen toe en kies genummerde vervangingen of sterretjemaskering.",
+        "body": "Redactie opent in het linkerpaneel. Kies een bestand, lees de voorvertoning helemaal door en genereer een kopie. De automatische herkenning kan iets missen; voeg wat ontbreekt toe als gevoelige termen. Kies genummerde vervangingen of sterretjemaskering.",
         "points": [
           "Lokale regels, zonder een LLM-aanroep",
           "DOCX, tekstgebaseerd PDF en UTF-8-tekst",
@@ -2776,6 +2892,8 @@
     }
   },
   "adminSites": {
+    "priorityReview": "Met voorrang beoordelen",
+    "reviewOverdue": "Langer dan 30 dagen",
     "lastLoginAt": "Laatste aanmelding",
     "lastLoginUnknown": "Niet vastgelegd",
     "lastLoginHint": "Geslaagde aanmelding op de website of in de client; eerdere niet vastgelegde aanmeldingen kunnen niet worden hersteld.",
@@ -2851,6 +2969,7 @@
     "retention": "Samenvattingen, vragen, antwoorden en bronverwijzingen worden in uw cloudaccount opgeslagen. Uitschakelen verwijdert samenvattingen en assistentgesprekken, niet de oorspronkelijke bestanden. Een nieuw gesprek verwijdert eerdere gegevens niet. U kunt ook verwijdering aanvragen via het account- en gegevenskanaal op deze pagina.",
     "report": "Inhoudsmeldingen bevatten uw vrijwillige beschrijving en noodzakelijke account-, platform-, gespreks- en verwerkingsgegevens. Ze ondersteunen onderzoek en kunnen bij ingeschakelde automatische triage door ingestelde AI-diensten worden verwerkt. Volledige chats, projectbestanden of uitvoerlogboeken worden niet automatisch bijgevoegd.",
     "relayInbox": "**Mobiele inbox voor vaste opdrachten (live doorgifte uitsluitend in het geheugen, geen cloudopslag).** Wanneer u vanaf een mobiel apparaat vermeldingen van vaste opdrachten bekijkt of daarop handelt, lopen de verzoeken in het geheugen via onze bestaande cloudbackend voor de invoegtoepassing (addin.aiworkdeck.com / addin.workdeck.ai) naar uw online desktop, die de samenvatting van het rapport teruggeeft en uw beslissing lokaal toepast; er wordt niets bewaard in de clouddatabase, op schijf of in logboeken.",
+    "relayInboxIntl": "**Mobiele inbox voor vaste opdrachten (live doorgifte uitsluitend in het geheugen, geen cloudopslag).** Wanneer u vanaf een mobiel apparaat vermeldingen van vaste opdrachten bekijkt of daarop handelt, lopen de verzoeken in het geheugen via onze bestaande cloudbackend voor de invoegtoepassing (addin.aiworkdeck.com / addin.workdeck.ai) naar uw online desktop, die de samenvatting van het rapport teruggeeft en uw beslissing lokaal toepast; de inhoud wordt niet blijvend opgeslagen in de clouddatabase of op schijf en niet in logboeken geschreven.",
     "relayAssistants": "**Met assistenten praten en vaste opdrachten bekijken vanaf mobiel (live doorgifte, geen cloudopslag).** Wanneer u op uw telefoon uw assistenten en de status van vaste opdrachten bekijkt, of met een assistent chat, worden wat u zegt, de antwoorden van de assistent, de namen, inhoud, dossiernamen, voortgang en kosten van assistenten en vaste opdrachten, en de naam van het bestand waaraan wordt gewerkt, via onze cloud live doorgegeven tussen uw telefoon en uw computer die op dat moment online is. Het gesprek wordt door uw computer verwerkt en op die computer opgeslagen; de cloud geeft het alleen in het geheugen door en schrijft het niet naar een database, slaat het niet op schijf op en legt de inhoud niet vast. Wanneer uw computer offline is, toont uw telefoon alleen dat deze offline is.",
     "assistantContext": "Het profiel en de herinneringen van een assistent worden alleen op uw computer opgeslagen. Wanneer u met die assistent chat, of wanneer deze een vaste opdracht uitvoert, worden ze als context verstuurd naar het AI-model dat u hebt gekozen."
   },
@@ -2861,6 +2980,32 @@
   "videosPage": {
     "nonlitLangNote": "Engelse gesproken tekst met Chinese ondertitels in het videobeeld.",
     "episodeEyebrow": "{series} · Aflevering {n}",
+    "searchPlaceholder": "Wat wilt u doen? Bijv. een opname uitschrijven",
+    "searchEmpty": "Geen video gevonden. Probeer andere woorden.",
+    "searchClear": "Wissen",
+    "searchWords": {
+      "ep-start-01": "installeren machtigingen inloggen account microfoon",
+      "ep-start-03": "indeling instellingen panelen",
+      "ep-start-04": "feedback fout ondersteuning contact",
+      "ep-lit-01": "telefoon mobiel synchroniseren foto uploaden",
+      "ep-lit-02": "OCR tekstherkenning afbeelding",
+      "ep-lit-03": "opnemen audio transcriberen uitschrijven vergadering",
+      "ep-lit-04": "koppeling bijlage bron citaat",
+      "ep-lit-05": "chronologie tijdlijn grafiek",
+      "ep-lit-06": "bedrijf wet zoeken",
+      "ep-lit-07": "browser web internet",
+      "ep-lit-08": "klembord kopiëren plakken",
+      "ep-lit-09": "weglakken anonimiseren privacy verbergen",
+      "ep-lit-10": "versie geschiedenis herstellen ongedaan maken",
+      "ep-lit-11": "converteren exporteren Word naar PDF",
+      "ep-nonlit-08": "wijzigingen bijhouden controleren accepteren weigeren contract",
+      "ep-nonlit-12": "onderzoek bulk tabel",
+      "ep-team-01": "agenda planning werkdruk",
+      "ep-team-02": "werklogboek uren facturering tijd",
+      "ep-team-03": "cliëntportaal uploaden documenten opvragen",
+      "ep-ext-01": "marktplaats installeren extensie",
+      "ep-ext-02": "notulen vergadering transcriptie Tencent Meeting"
+    },
     "backToAll": "Alle video's",
     "prev": "Vorige",
     "next": "Volgende",
@@ -2884,6 +3029,9 @@
       "lit": "Procederen in de praktijk",
       "team": "Samenwerken",
       "ext": "Uitbreidingen"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "De automatische herkenning kan iets missen. Lees de kopie helemaal door voordat u die aan de AI geeft."
     },
     "episodes": {
       "ep-nonlit-01": "Due diligence: de checklist vergelijken met originele bijlagen",
@@ -2937,18 +3085,27 @@
       "registryLinkLabel": "Nationaal openbaar informatiesysteem voor bedrijfskrediet",
       "registrationAuthority": "Registratieautoriteit",
       "legalRepresentative": "Wettelijke vertegenwoordiger",
-      "registryText": "Zoek op de Chinese bedrijfsnaam of de uniforme sociale kredietcode om de registratie te controleren."
+      "registryText": "Zoek op de Chinese bedrijfsnaam of de uniforme sociale kredietcode om de registratie te controleren.",
+      "intl": {
+        "intro": "AI WorkDeck is een open-source AI-werkruimte. De internationale site wordt beheerd door {company}.",
+        "companyName": "Bedrijfsnaam",
+        "registeredOffice": "Statutair adres",
+        "registryLinkLabel": "Delaware-bedrijfsregister",
+        "registryText": "Zoek op bedrijfsnaam of dossiernummer om de inschrijving van de vennootschap te controleren."
+      }
     },
     "operator": "Dienstverlener",
     "controller": "Verwerkingsverantwoordelijke",
     "identity": "{role}: {company}, opgericht in Beijing, China. Uniforme sociale kredietcode: {number}. Geregistreerd adres: {address}. Contact: {email}.",
-    "separateServices": "{site} en {otherSite} worden door hetzelfde bedrijf beheerd. Infrastructuur, databases, accounts, wachtwoorden, tegoeden, gekochte rechten en accountsleutels blijven gescheiden en zijn niet overdraagbaar. Registreer u afzonderlijk voor de andere site en lees de voorwaarden en het privacybeleid daarvan.",
-    "crossBorder": "De dienstverlener en verwerkingsverantwoordelijke zijn gevestigd op het Chinese vasteland; de internationale dienst wordt gehost in Singapore en gebruikt aanbieders in andere landen. Als u in de EER, het VK of een ander land met overdrachtsregels woont, worden uw persoonsgegevens in de volgende gevallen buiten dat land doorgegeven:",
+    "identityIntl": "{role}: {company}, een in Delaware, Verenigde Staten, opgerichte vennootschap (corporation). Delaware-dossiernummer: {number}. Statutair adres: {address}. Contact: {email}.",
+    "separateServices": "{site} wordt beheerd door {mainlandCompany}. {otherSite} is de internationale site, die door {intlCompany} onder eigen voorwaarden wordt beheerd. De databases, accounts, wachtwoorden, tegoeden, gekochte rechten en accountsleutels van de twee diensten zijn gescheiden en niet overdraagbaar. Om de andere site te gebruiken, registreert u zich daar en raadpleegt u de voorwaarden en het privacybeleid van die site.",
+    "separateServicesIntl": "{site} is de internationale site, die wij beheren. {otherSite} is een andere dienst voor het Chinese vasteland, die door {mainlandCompany} (“Beijing Gongfu”) onder eigen voorwaarden wordt beheerd. De databases, accounts, wachtwoorden, tegoeden, gekochte rechten en accountsleutels van de twee diensten zijn gescheiden en niet overdraagbaar. Om de andere site te gebruiken, registreert u zich daar en raadpleegt u de voorwaarden en het privacybeleid van die site.",
+    "crossBorder": "Wij zijn een vennootschap uit de Verenigde Staten. De belangrijkste diensten en databases van de internationale site worden in Singapore gehost. Beijing Gongfu bevindt zich op het Chinese vasteland, is houder van de server- en back-upopslagaccounts en kan vanaf het Chinese vasteland toegang krijgen tot de gegevens aldaar. Wij maken ook gebruik van de in clausule 6 vermelde aanbieders in andere landen en regio’s. Wanneer GitHub niet bereikbaar is, downloadt de desktopapplicatie updatebestanden van www.aiworkdeck.com, een server in Beijing, die uw IP-adres, het tijdstip van het verzoek en de opgevraagde URL ontvangt.",
     "controllerHosting": "Chinees vasteland (verantwoordelijke); Singapore (hosting)",
     "revision": "Bedrijfsgegevens bijgewerkt op {date}",
     "financialRetention": "Minimaal 7 jaar na het einde van het betreffende boekjaar, of langer indien de toepasselijke wet dit vereist. Het sluiten van uw account verkort deze termijn niet; de gegevens worden met beperkte toegang uitsluitend voor de boekhouding bewaard.",
     "mobileHostingCn": "De servers en objectopslag van de Chinese dienst bevinden zich op het Chinese vasteland.",
-    "mobileHostingIntl": "De servers en objectopslag van de internationale dienst bevinden zich in Singapore."
+    "mobileHostingIntl": "De internationale dienst gebruikt servers en objectopslag in Singapore. Beijing Gongfu is houder van de server- en back-upopslagaccounts, en Zhen Shan Mei Grace Legacy Limited (Hongkong) is houder van het opslagaccount voor uploads vanaf de telefoon; zie clausule 6 van het Privacybeleid van de website."
   },
   "contributorsPage": {
     "metaTitle": "Bijdragers | AI WorkDeck",
@@ -2983,5 +3140,17 @@
     "dataCreditsTitle": "Gegevensbronnen",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "De landbepaling voor AI-modellen gebruikt de database IP to Country Lite, gelicentieerd onder CC BY 4.0."
+  },
+  "accountReady": {
+    "title": "Je account is klaar",
+    "signedInAs": "Account: {account}",
+    "downloadMac": "Downloaden voor Mac",
+    "downloadWin": "Downloaden voor Windows",
+    "downloadOther": "De desktop-app downloaden",
+    "downloading": "Bezig met downloaden",
+    "downloadingNext": "Open na de installatie de app en log in met dit account.",
+    "web": "Nu in de browser beginnen",
+    "webNote": "Niets te installeren. De eerste keer wordt ongeveer 100 MB gedownload.",
+    "account": "Naar mijn account"
   }
 }

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { add, mul, type Dec } from '../ai-carry';
 import { bailianConfig, bailianAuthorizedModels, bailianAvailableModels } from './config';
 export const IMAGE_MODEL = 'qwen-image-3.0';
 export interface ImagePrices { input1k:number; input2k:number; output1k:number; output2k:number }
@@ -36,11 +37,11 @@ export function maximumImageCost(prices:ImagePrices,inputs:number):number {
   return inputs*Math.max(prices.input1k,prices.input2k)+Math.max(prices.output1k,prices.output2k);
 }
 /** Trust only the provider receipt, never a client-supplied image count or cost. */
-export function imageUsageCost(prices:ImagePrices,usage:any,expectedInputs:number):number {
+export function imageUsageCost(prices:ImagePrices,usage:any,expectedInputs:number):Dec {
   if(!usage||usage.input_image_count!==expectedInputs||usage.output_image_count!==1 || !Number.isSafeInteger(usage.output_width)||!Number.isSafeInteger(usage.output_height))throw new Error('usage_pending');
   const area=usage.output_width*usage.output_height;
   if(usage.output_width<1||usage.output_height<1||area<512*512||area>2048*2048)throw new Error('usage_pending');
   const tier=area<=2_250_000?'1k':'2k';
   if(usage.input_image_type!==`qima_input_${tier}`||usage.output_image_type!==`qima_output_${tier}`)throw new Error('usage_pending');
-  return expectedInputs*(tier==='1k'?prices.input1k:prices.input2k)+(tier==='1k'?prices.output1k:prices.output2k);
+  return add(mul(expectedInputs,tier==='1k'?prices.input1k:prices.input2k),tier==='1k'?prices.output1k:prices.output2k);
 }

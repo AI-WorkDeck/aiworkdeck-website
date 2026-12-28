@@ -37,13 +37,14 @@ interface Row {
     refunded: number;
 }
 
-function rawBody(responseJson: string | null): string | null {
-    if (!responseJson) return null;
+/** 正文是不是 MCP 层错误；正文已清空的看清空时记下的结果。 */
+function upstreamFailed(responseJson: string | null): boolean {
+    if (!responseJson) return false;
     try {
-        const raw = (JSON.parse(responseJson) as { data?: { raw?: unknown } })?.data?.raw;
-        return typeof raw === 'string' ? raw : null;
+        const r = JSON.parse(responseJson) as { data?: { raw?: unknown }; upstreamError?: boolean } | null;
+        return r?.upstreamError === true || (typeof r?.data?.raw === 'string' && isMcpErrorBody(r.data.raw));
     } catch {
-        return null;
+        return false;
     }
 }
 
@@ -71,8 +72,7 @@ export function failedChargeReport(service: string, from?: string | null, to?: s
     let calls = 0, amount = 0, refundedCalls = 0;
     let first: string | null = null, last: string | null = null;
     for (const r of rows) {
-        const body = rawBody(r.responseJson);
-        if (body === null || !isMcpErrorBody(body)) continue;
+        if (!upstreamFailed(r.responseJson)) continue;
         if (r.refunded) { refundedCalls++; continue; }
         const cents = r.chargedCents ?? 0;
         calls++; amount += cents;

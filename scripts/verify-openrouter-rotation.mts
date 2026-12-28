@@ -31,7 +31,7 @@ fs.writeFileSync(
 
 const mgmt = await import('@/lib/openrouter-mgmt');
 (await import('@/lib/fx-rate')).__setFxFetchForTests(async () => { throw new Error('fx offline'); });
-const { syncAiQuota, reconcileAllQuotas, usdFromCents, centsFromUsd } = await import('@/lib/ai-quota');
+const { syncAiQuota, reconcileAllQuotas, usdFromCents } = await import('@/lib/ai-quota');
 const { getActiveKeyRow } = await import('@/lib/openrouter-keys');
 const { getBalance, grantCredits } = await import('@/lib/wallet');
 const { withTransaction, getDb } = await import('@/lib/db');
@@ -135,7 +135,9 @@ assert.deepStrictEqual(result.items.map(i => i.action), ['rotated', 'rotated']);
 const oldA = accounts[OLD].get(rowA0.orKeyHash)!;
 assert.strictEqual(oldA.disabled, true, '旧账号上的 key 已禁用');
 assert.strictEqual(oldA.usage, 2.5);
-const owedA = centsFromUsd(2.0, RATE, MARGIN) + centsFromUsd(0.5, RATE, MARGIN);
+// whole cents of an exact charge; the rest is carried (lib/ai-carry.ts)
+const wholeCents = (usd: number, rate: number, margin: number) => Math.floor(usd * rate * margin * 100 + 1e-6);
+const owedA = wholeCents(2.5, RATE, MARGIN);
 assert.strictEqual(balA0 - getBalance(ids.A), owedA, '禁用前后两段用量都按真实用量结算');
 const rA = rowOf(ids.A)[0];
 assert.ok(rA.disabledAt, '行已退役');
@@ -170,9 +172,9 @@ ok('下一次 sync 在新账号铸造，limit = 剩余');
 oldA.usage = 3.5; // 退役后又到账 1.0
 const beforeLate = getBalance(ids.A);
 await reconcileAllQuotas();
-assert.strictEqual(beforeLate - getBalance(ids.A), centsFromUsd(1.0, RATE, MARGIN), '迟到用量经对账回读，扣一次');
+assert.strictEqual(beforeLate - getBalance(ids.A), wholeCents(1.0, RATE, MARGIN), '迟到用量经对账回读，扣一次');
 await reconcileAllQuotas(); await rot.settleRotatedKeys();
-assert.strictEqual(beforeLate - getBalance(ids.A), centsFromUsd(1.0, RATE, MARGIN), '重复回读不重复扣');
+assert.strictEqual(beforeLate - getBalance(ids.A), wholeCents(1.0, RATE, MARGIN), '重复回读不重复扣');
 assert.strictEqual(getActiveKeyRow(ids.A)!.id, newA.id, '对账不重复铸 key');
 ok('退役 key 的迟到用量精确扣一次');
 

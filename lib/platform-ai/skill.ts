@@ -3,11 +3,12 @@
 import { randomUUID } from 'node:crypto';
 import type { UpstreamRequest, UpstreamResult } from '../ai-stream';
 import { bailianConfig } from './config';
-import { platformModels, usageCostCny } from './catalog';
+import { platformModels, usageCostCnyExact } from './catalog';
 import { validateChat } from './proxy';
 import { getDb, withTransaction } from '../db';
 import { captureServiceFunding } from '../subscription';
 import { getUserMarginMultiplier } from '../circle-firms';
+import { toNumber } from '../ai-carry';
 import { settleAiUsage, type AiUsageSettleResult } from '../ai-usage';
 /** Skill remains free when the allowance is insufficient. Its receipt is tracked independently of paid reservations. */
 export async function connectBailianSkill(req:UpstreamRequest,service:string):Promise<UpstreamResult> {
@@ -44,12 +45,12 @@ export async function connectBailianSkill(req:UpstreamRequest,service:string):Pr
         try {
           while(true){const chunk=await reader.read();if(chunk.done)break;bytes+=chunk.value.length;if(bytes>32_000_000)throw new Error('upstream_failed');buffer+=decoder.decode(chunk.value,{stream:true});let at;while((at=buffer.indexOf('\n'))>=0){consume(buffer.slice(0,at).replace(/\r$/,''));buffer=buffer.slice(at+1);}}
           buffer+=decoder.decode();if(buffer.trim())consume(buffer.trim());if(!done||!usage)throw new Error('usage_pending');
-          const cost=usageCostCny(model,usage,body.enable_thinking===true,createdAt);
+          const cost=usageCostCnyExact(model,usage,body.enable_thinking===true,createdAt);
           bill=withTransaction(db=>{
             const row=db.prepare('SELECT state,resultJson FROM skill_ai_request WHERE requestId=?').get(id) as {state:string;resultJson:string|null};
             if(row.state==='settled')return JSON.parse(row.resultJson!);
             const result=settleAiUsage({userId,funding,costUsd:0,costCny:cost,marginMultiplier:margin,nowIso:createdAt,model:model.id,service:service==='skill-chat'?'skill_chat':'skill_draft'});
-            db.prepare("UPDATE skill_ai_request SET state='settled',usageJson=?,costCny=?,resultJson=? WHERE requestId=?").run(JSON.stringify(usage),cost,JSON.stringify(result),id);return result;
+            db.prepare("UPDATE skill_ai_request SET state='settled',usageJson=?,costCny=?,resultJson=? WHERE requestId=?").run(JSON.stringify(usage),toNumber(cost),JSON.stringify(result),id);return result;
           });
           send('data: [DONE]\n\n');
         }catch{markPending();send('data: {"error":{"code":"usage_pending"}}\n\ndata: [DONE]\n\n');}

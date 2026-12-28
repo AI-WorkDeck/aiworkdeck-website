@@ -134,7 +134,7 @@ export function SupportDialog({ open, onOpenChange, t }: SupportDialogProps) {
   };
 
   return <Dialog open={open} onOpenChange={handleClose}>
-    <DialogContent className="sm:max-w-md">
+    <DialogContent closeLabel={t.close} className="sm:max-w-md">
       <DialogHeader><DialogTitle className="pr-6 text-center text-xl">{status === 'success' ? t.titleSuccess : t.title}</DialogTitle></DialogHeader>
       {status === 'idle' && <div className="space-y-6 py-4">
         <div className="text-center text-neutral-gray-medium"><p>{t.motto}</p><p className="mt-2 text-sm">{t.anonymousHint}</p></div>

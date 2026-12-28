@@ -1,12 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { Locale, LOCALE_META } from '@/i18n-config';
 import { Button } from '@/components/ui/button';
 import { Wallet } from 'lucide-react';
 import { RechargeDialog } from './RechargeDialog';
-import { formatSiteAmount } from '@/lib/site-config';
+import { formatSiteAmount, siteConfig } from '@/lib/site-config';
 import type { SubscriptionSnapshot } from '@/lib/subscription';
 
 const PAGE_SIZE = 10;
@@ -15,6 +15,7 @@ interface LedgerEntry {
     id: number;
     ts: string;
     kind: 'recharge' | 'ai_alloc' | 'purchase' | 'earning' | 'adjust';
+    note?: 'searchPriceCorrection' | 'backgroundModelRefund';
     amountCents: number;
     balanceAfterCents: number;
     subscriptionCents?: number;
@@ -31,7 +32,7 @@ interface WalletData {
         nextExpiry: { at: string; amountCents: number } | null;
     };
     /** W21-post: sub-cent AI charges carried until they reach a cent (intl, per-request settlement on) */
-    aiCarryUsd?: number;
+    aiCarryAmount?: number;
     circleFirm?: {
         code: string;
         country: string;
@@ -73,13 +74,19 @@ interface WalletData {
 // （流水有负数，输出 -$12.00 而不是 $-12.00）。
 const formatYuan = formatSiteAmount;
 
-export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
+export function WalletSection({ lang, dict, paymentClosed }: {
+    lang: Locale;
+    dict: any;
+    /** 不能在网页上付款的账户：代替充值按钮和金额的一句 */
+    paymentClosed?: ReactNode;
+}) {
     const t = dict.accountPage;
     const router = useRouter();
     const [data, setData] = useState<WalletData | null>(null);
     const [page, setPage] = useState(0);
     const [error, setError] = useState(false);
     const [rechargeOpen, setRechargeOpen] = useState(false);
+    const [rechargeUnits, setRechargeUnits] = useState<string>();
     const [redeemCode, setRedeemCode] = useState('');
     const [redeemMsg, setRedeemMsg] = useState('');
     const [redeeming, setRedeeming] = useState(false);
@@ -108,6 +115,10 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
         const params = new URLSearchParams(window.location.search);
         if (params.get('recharge') !== '1') return;
         params.delete('recharge');
+        // 点「同意」后接着充值时带着原来的金额
+        const amount = params.get('amount') ?? '';
+        params.delete('amount');
+        if (/^[1-9]\d{0,5}$/.test(amount)) setRechargeUnits(amount);
         const qs = params.toString();
         window.history.replaceState(
             null,
@@ -227,12 +238,12 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
                             </p>
                         )}
                     </div>
-                    <Button
+                    {paymentClosed ? <div className="max-w-xs">{paymentClosed}</div> : <Button
                         onClick={() => setRechargeOpen(true)}
                         className="bg-king-forest hover:bg-king-forest/90 font-bold"
                     >
                         {t.recharge}
-                    </Button>
+                    </Button>}
                 </div>
             </div>
 
@@ -346,9 +357,9 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
             </div>
 
             <h3 className="text-sm font-semibold text-neutral-gray-dark mb-3">{t.ledgerTitle}</h3>
-            {typeof data?.aiCarryUsd === 'number' && (
+            {typeof data?.aiCarryAmount === 'number' && (
                 <p className="text-xs text-neutral-gray-medium mb-3">
-                    {t.aiCarryLine.replace('{amount}', data.aiCarryUsd.toLocaleString(dateLocale, { style: 'currency', currency: 'USD', minimumFractionDigits: 4, maximumFractionDigits: 4 }))}
+                    {t.aiCarryLine.replaceAll('{unit}', formatSiteAmount(1)).replace('{amount}', data.aiCarryAmount.toLocaleString(dateLocale, { style: 'currency', currency: siteConfig.currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: 4, maximumFractionDigits: 4 }))}
                 </p>
             )}
             {error ? (
@@ -374,7 +385,7 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
                                             {new Date(entry.ts).toLocaleString(dateLocale)}
                                         </td>
                                         <td className="py-2.5 pr-4 text-neutral-gray-dark">
-                                            {t.kinds[entry.kind] ?? entry.kind}
+                                            {entry.note ? t[entry.note] : t.kinds[entry.kind] ?? entry.kind}
                                             {!!entry.subscriptionCents && <span className="block text-xs text-neutral-gray-medium">{t.subscriptionAllowanceEntryLabel}: {credits(entry.subscriptionCents)} Credits</span>}
                                         </td>
                                         <td
@@ -421,6 +432,8 @@ export function WalletSection({ lang, dict }: { lang: Locale; dict: any }) {
 
             <RechargeDialog
                 open={rechargeOpen}
+                initialUnits={rechargeUnits}
+                paymentClosed={paymentClosed}
                 onOpenChange={setRechargeOpen}
                 dict={dict}
                 onPaid={() => {

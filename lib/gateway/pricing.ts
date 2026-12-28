@@ -1,6 +1,7 @@
 import type Database from 'better-sqlite3';
 import { getDb, withTransaction } from '@/lib/db';
 import { GatewayError } from './errors';
+import { ceilCents, mul, toNumber, type Dec } from '@/lib/ai-carry';
 
 /**
  * 计价：service_pricing 表是**唯一权威**。
@@ -25,14 +26,22 @@ export interface PricingRow {
     maxUnitsPerCall: number;
     enabled: boolean;
     updatedAt: string;
+    /** true：单价 = 成本 × 加价率，精确计，不足一分的累计（lib/ai-carry.ts）。缺省 false：按 creditsPerUnit 整分扣。 */
+    exactPrice?: boolean;
+    /** 成本由人民币折成美元的行（国际站）：供应商的人民币原价（分），只给成本台账用。 */
+    vendorFenPerUnit?: number | null;
+    /** 折算用的固定汇率（人民币 / 美元）与它的日期，后台展示 */
+    fxCnyPerUsd?: number | null;
+    fxAsOf?: string | null;
 }
 
-interface RawRow extends Omit<PricingRow, 'enabled'> {
+interface RawRow extends Omit<PricingRow, 'enabled' | 'exactPrice'> {
     enabled: number;
+    exactPrice: number;
 }
 
 function toRow(r: RawRow): PricingRow {
-    return { ...r, enabled: r.enabled === 1 };
+    return { ...r, enabled: r.enabled === 1, exactPrice: r.exactPrice === 1 };
 }
 
 /**
@@ -86,7 +95,18 @@ export function requireEnabledPricing(service: string, op: string, d: Database.D
  */
 export function creditsFor(row: PricingRow, units: number): number {
     if (!Number.isFinite(units) || units <= 0) return 0;
+    if (row.exactPrice) return ceilCents(exactCreditsFor(row, units));
     return Math.ceil(units * row.creditsPerUnit);
+}
+
+/** exactPrice 行这一次的精确应扣额（分，带小数）。 */
+export function exactCreditsFor(row: PricingRow, units: number): Dec {
+    return mul(units > 0 ? units : 0, row.costCentsPerUnit, row.marginMultiplier);
+}
+
+/** exactPrice 行的单价（分，带小数），展示用。 */
+export function exactUnitPrice(row: PricingRow): number {
+    return toNumber(mul(row.costCentsPerUnit, row.marginMultiplier));
 }
 
 /**
@@ -117,6 +137,8 @@ export interface UpsertPricingInput {
     marginMultiplier: number;
     maxUnitsPerCall: number;
     enabled: boolean;
+    /** 不传 = 保持原值 */
+    exactPrice?: boolean;
     nowIso?: string;
 }
 
@@ -142,10 +164,14 @@ export function upsertPricing(input: UpsertPricingInput): PricingRow {
     const creditsPerUnit = deriveCreditsPerUnit(input.costCentsPerUnit, input.marginMultiplier);
     const nowIso = input.nowIso ?? new Date().toISOString();
     return withTransaction((d) => {
+        const current = d.prepare('SELECT exactPrice, vendorFenPerUnit, fxCnyPerUsd, fxAsOf FROM service_pricing WHERE service = ? AND op = ?')
+            .get(input.service, op) as { exactPrice: number; vendorFenPerUnit: number | null; fxCnyPerUsd: number | null; fxAsOf: string | null } | undefined;
+        // 手工改了成本，就不再是按汇率折算来的那个数
+        const converted = d.prepare('SELECT 1 FROM service_pricing WHERE service = ? AND op = ? AND costCentsPerUnit = ?').get(input.service, op, input.costCentsPerUnit) ? current : undefined;
         d.prepare(
             `INSERT INTO service_pricing
-               (service, op, unit, costCentsPerUnit, marginMultiplier, creditsPerUnit, maxUnitsPerCall, enabled, updatedAt)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+               (service, op, unit, costCentsPerUnit, marginMultiplier, creditsPerUnit, maxUnitsPerCall, enabled, updatedAt, exactPrice, vendorFenPerUnit, fxCnyPerUsd, fxAsOf)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT (service, op) DO UPDATE SET
                unit = excluded.unit,
                costCentsPerUnit = excluded.costCentsPerUnit,
@@ -153,7 +179,11 @@ export function upsertPricing(input: UpsertPricingInput): PricingRow {
                creditsPerUnit = excluded.creditsPerUnit,
                maxUnitsPerCall = excluded.maxUnitsPerCall,
                enabled = excluded.enabled,
-               updatedAt = excluded.updatedAt`
+               updatedAt = excluded.updatedAt,
+               exactPrice = excluded.exactPrice,
+               vendorFenPerUnit = excluded.vendorFenPerUnit,
+               fxCnyPerUsd = excluded.fxCnyPerUsd,
+               fxAsOf = excluded.fxAsOf`
         ).run(
             input.service,
             op,
@@ -163,7 +193,11 @@ export function upsertPricing(input: UpsertPricingInput): PricingRow {
             creditsPerUnit,
             input.maxUnitsPerCall,
             input.enabled ? 1 : 0,
-            nowIso
+            nowIso,
+            input.exactPrice === undefined ? (current?.exactPrice ?? 0) : input.exactPrice ? 1 : 0,
+            converted?.vendorFenPerUnit ?? null,
+            converted?.fxCnyPerUsd ?? null,
+            converted?.fxAsOf ?? null
         );
         return findPricing(input.service, op, d)!;
     });

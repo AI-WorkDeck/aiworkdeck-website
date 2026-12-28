@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { animate } from 'animejs';
+import { cn } from '@/lib/utils';
 
 interface RevealProps {
     children: React.ReactNode;
@@ -81,7 +82,7 @@ export function Reveal({ children, delay = 0, y = 22, className }: RevealProps) 
     }, [delay, y]);
 
     return (
-        <div ref={ref} className={className}>
+        <div ref={ref} className={cn('gs-reveal', className)}>
             {children}
         </div>
     );

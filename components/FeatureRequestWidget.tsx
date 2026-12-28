@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { CheckCircle2, MessageSquarePlus } from 'lucide-react';
@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { FormNotice } from '@/components/ui/notice';
 
+const TEXT_MIN = 5;
 const TEXT_MAX = 2000;
 const CONTACT_MAX = 120;
 /** 手机（含横屏）与平板上没有浮钮（会盖住下载键，V02）：导航菜单里的「提交需求」发这个事件打开同一个弹窗 */
@@ -26,6 +27,7 @@ export const OPEN_FEATURE_REQUEST_EVENT = 'awd:open-feature-request';
  */
 interface FeatureRequestWidgetProps {
     lang: string;
+    closeLabel: string;
     t: {
         title: string;
         intro: string;
@@ -48,7 +50,7 @@ interface FeatureRequestWidgetProps {
     };
 }
 
-export function FeatureRequestWidget({ lang, t }: FeatureRequestWidgetProps) {
+export function FeatureRequestWidget({ lang, t, closeLabel }: FeatureRequestWidgetProps) {
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const [open, setOpen] = useState(false);
@@ -58,6 +60,8 @@ export function FeatureRequestWidget({ lang, t }: FeatureRequestWidgetProps) {
     const [submitting, setSubmitting] = useState(false);
     const [done, setDone] = useState(false);
     const [error, setError] = useState('');
+    const [missing, setMissing] = useState(false);
+    const textRef = useRef<HTMLTextAreaElement>(null);
 
     // 深链自动弹开（/feature-request 301 过来的落点）
     useEffect(() => {
@@ -65,7 +69,7 @@ export function FeatureRequestWidget({ lang, t }: FeatureRequestWidgetProps) {
     }, [searchParams]);
 
     useEffect(() => {
-        const onOpen = () => { setDone(false); setError(''); setOpen(true); };
+        const onOpen = () => { setDone(false); setError(''); setMissing(false); setOpen(true); };
         window.addEventListener(OPEN_FEATURE_REQUEST_EVENT, onOpen);
         return () => window.removeEventListener(OPEN_FEATURE_REQUEST_EVENT, onOpen);
     }, []);
@@ -75,12 +79,18 @@ export function FeatureRequestWidget({ lang, t }: FeatureRequestWidgetProps) {
     function openDialog() {
         setDone(false);
         setError('');
+        setMissing(false);
         setOpen(true);
     }
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
         if (submitting) return;
+        if (text.trim().length < TEXT_MIN) {
+            setMissing(true);
+            textRef.current?.focus();
+            return;
+        }
         setError('');
         setSubmitting(true);
         try {
@@ -119,7 +129,7 @@ export function FeatureRequestWidget({ lang, t }: FeatureRequestWidgetProps) {
             </button>
 
             <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="mx-4 max-h-[85vh] overflow-y-auto">
+                <DialogContent closeLabel={closeLabel} className="mx-4 max-h-[85vh] overflow-y-auto">
                     {done ? (
                         <div className="flex flex-col items-center gap-4 py-6 text-center">
                             <CheckCircle2 className="h-10 w-10 text-king-forest" strokeWidth={1.75} />
@@ -128,7 +138,7 @@ export function FeatureRequestWidget({ lang, t }: FeatureRequestWidgetProps) {
                             <Button variant="outline" onClick={() => setDone(false)}>{t.submitAnother}</Button>
                         </div>
                     ) : (
-                        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                        <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
                             <div className="flex flex-col gap-2 pr-8">
                                 <h2 className="text-xl font-bold text-neutral-gray-dark">{t.title}</h2>
                                 <p className="text-sm leading-relaxed text-neutral-gray-medium">{t.intro}</p>
@@ -138,15 +148,20 @@ export function FeatureRequestWidget({ lang, t }: FeatureRequestWidgetProps) {
                                 <Label className="text-neutral-gray-dark" htmlFor="frw-text">{t.fields.text}</Label>
                                 <Textarea
                                     id="frw-text"
+                                    ref={textRef}
                                     value={text}
-                                    onChange={e => setText(e.target.value)}
+                                    onChange={e => { setText(e.target.value); setMissing(false); }}
                                     placeholder={t.fields.textPlaceholder}
                                     required
-                                    minLength={5}
+                                    aria-invalid={missing}
+                                    aria-describedby={missing ? 'frw-text-error' : undefined}
                                     maxLength={TEXT_MAX}
                                     rows={5}
                                 />
-                                <span className="self-end text-xs text-neutral-gray-medium">{text.length}/{TEXT_MAX}</span>
+                                <div className="flex items-start justify-between gap-4 text-xs">
+                                    <p id="frw-text-error" role="alert" className="text-red-700">{missing && t.errors.missing}</p>
+                                    <span className="shrink-0 text-neutral-gray-medium">{text.length}/{TEXT_MAX}</span>
+                                </div>
                             </div>
 
                             <div className="flex flex-col gap-2">
@@ -182,7 +197,7 @@ export function FeatureRequestWidget({ lang, t }: FeatureRequestWidgetProps) {
                                     {t.privacyNote}{' '}
                                     <Link href={`/${lang}/legal/privacy`} className="underline hover:text-king-forest">{t.privacyLink}</Link>
                                 </p>
-                                <Button type="submit" disabled={submitting || text.trim().length < 5} className="min-w-28 font-bold">
+                                <Button type="submit" disabled={submitting} className="min-w-28 font-bold">
                                     {submitting ? t.submitting : t.submit}
                                 </Button>
                             </div>

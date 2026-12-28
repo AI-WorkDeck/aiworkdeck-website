@@ -1,6 +1,6 @@
 import QRCode from 'qrcode';
 import {
-  createNativeOrder,
+  closeOrder, createNativeOrder,
   decryptNotify,
   queryOrder as queryWxOrder,
   verifyWechatpayMessage,
@@ -92,6 +92,10 @@ export const wxpayAdapter: PaymentChannelAdapter = {
     };
   },
 
+  async cancelCharge(outTradeNo: string): Promise<void> {
+    await closeOrder(outTradeNo);
+  },
+
   async queryCharge(outTradeNo: string): Promise<ChannelSettlement | null> {
     // queryOrder 内部已对响应验签，验签失败直接抛错（fail closed）
     const wxOrder = await queryWxOrder(outTradeNo);
@@ -102,6 +106,7 @@ export const wxpayAdapter: PaymentChannelAdapter = {
       channel: 'wxpay',
       outTradeNo,
       paid: wxOrder.trade_state === 'SUCCESS',
+      closed: wxOrder.trade_state === 'CLOSED',
       amountMinor: wxOrder.amount?.total,
       currency: 'CNY',
       transactionId: wxOrder.transaction_id,

@@ -1,7 +1,7 @@
 import { findUserById, isDeletedUser } from '@/lib/users';
 import { Environment } from '@apple/app-store-server-library';
 import { SandboxSubscriptionRejected, sandboxMappedUserId, applySandboxSubscription } from '@/lib/appstore-sandbox-subscription';
-import { APPSTORE_PRO_MONTHLY, applyAppstoreSubscription, SubscriptionRejected } from '@/lib/appstore-subscription';
+import { APPSTORE_PRO_MONTHLY, isSoldSubscription, applyAppstoreSubscription, SubscriptionRejected } from '@/lib/appstore-subscription';
 import { appstoreEnv, verifyTransaction, verifySubscriptionRenewal } from '@/lib/payments/appstore-adapter';
 import { NextRequest, NextResponse } from 'next/server';
 import {
@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
   if (payload.data?.signedTransactionInfo && environment === appstoreEnv()) {
     try {
       const tx = await verifyTransaction(payload.data.signedTransactionInfo);
-      if (tx.productId === APPSTORE_PRO_MONTHLY) {
+      if (isSoldSubscription(tx)) {
         if (REFUND_TYPES.has(type) && !tx.revocationDate) return NextResponse.json({ error: 'missing_revocation' }, { status: 400 });
         const renewal = payload.data.signedRenewalInfo
           ? await verifySubscriptionRenewal(payload.data.signedRenewalInfo) : undefined;

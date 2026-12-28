@@ -2,6 +2,7 @@ import { acceptsPostpaid } from '../postpaid';
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { createHash } from 'crypto';
+import type Database from 'better-sqlite3';
 import { getDb, withTransaction } from '../db';
 import { spendCredits, refundSpend, getSpendableBalance } from '../credits';
 import { captureAiFunding, settleUsage, usdFromCents } from '../ai-quota';
@@ -10,15 +11,17 @@ import type { ServiceFunding } from '../subscription';
 import type { OrKeyRow } from '../openrouter-keys';
 import * as mgmt from '../openrouter-mgmt';
 import { bailianConfigured, deepseekConfigured, isDeepSeekModelId } from './config';
-import { usageCostCny, type PlatformModel } from './catalog';
-import { CIRCLE_DEEPSEEK_SOURCE_KIND, getUserMarginMultiplier } from '../circle-firms';
+import { hasCacheWrite, usageCostCnyExact, type PlatformModel } from './catalog';
+import { addAiCharge, ceilCents, dec, decString, exactCents, sub, toNumber, type Dec } from '../ai-carry';
+import { CIRCLE_DEEPSEEK_SOURCE_KIND, getCircleDeepseekBalanceCents, getUserMarginMultiplier } from '../circle-firms';
+import { LANES, laneOf, runningIn } from './queue';
 import { bqtLinkedLawyer, bqtMarginMultiplier, enqueueConsume } from '../bqt-member';
 import { isBqtEligibleModel, bqtAiCreditsCents, bqtAuthorize, bqtFunding, bqtFundingJson, bqtHasActiveRequest, bqtReserveLedgerId, bqtTakeApproval, dispatchBqtConsume } from '../bqt-ai';
 export interface PlatformRequest {
   userId:string; requestId:string; payloadHash:string; state:string; model:string;
   reserveCents:number; reserveLedgerId:number; fundingJson:string; priceJson:string; thinking:number;
   exchangeRate:number; margin:number; createdAt:string; updatedAt:string; costCny:number|null; costUsd:number|null;
-  chargedCents:number|null; usageJson:string|null; errorCode:string|null; turnTag?:string|null; settleLedgerId?:number|null;
+  chargedCents:number|null; usageJson:string|null; errorCode:string|null; turnTag?:string|null; settleLedgerId?:number|null; chargeExact?:string|null;
 }
 export const requestRow=(userId:string,id:string)=>getDb().prepare('SELECT * FROM platform_ai_request WHERE userId=? AND requestId=?').get(userId,id) as PlatformRequest|undefined;
 /** Q24: `X-AWD-Turn` is a 32-hex opaque hash from the desktop. Anything else is ignored, never rejected. */
@@ -32,8 +35,8 @@ const PENDING_RECOVERY_MS=15*60_000;
 export function retireOpenRouter(userId:string,includeRetired=false):Promise<void> {
   const prior=retirement.get(userId);
   const next=(prior?prior.catch(()=>undefined):Promise.resolve()).then(async()=>{
-    const rows=getDb().prepare(`SELECT k.* FROM openrouter_keys k WHERE k.userId=? AND
-      (k.disabledAt IS NULL OR EXISTS(SELECT 1 FROM bailian_retired_key r WHERE r.keyId=k.id AND (r.lastCheckedAt IS NULL OR ?=1)))`).all(userId,includeRetired?1:0) as OrKeyRow[];
+    const rows=getDb().prepare(`SELECT k.*, k.disabledAt < (SELECT appliedAt FROM schema_version WHERE version=63) closedBefore FROM openrouter_keys k WHERE k.userId=? AND
+      (k.disabledAt IS NULL OR EXISTS(SELECT 1 FROM bailian_retired_key r WHERE r.keyId=k.id AND (r.lastCheckedAt IS NULL OR ?=1)))`).all(userId,includeRetired?1:0) as (OrKeyRow&{closedBefore:number|null})[];
     for(const row of rows) {
       if(!row.disabledAt) {
         await mgmt.disableKey(row.orKeyHash);
@@ -43,25 +46,77 @@ export function retireOpenRouter(userId:string,includeRetired=false):Promise<voi
         });
       }
       const remote=await mgmt.getKey(row.orKeyHash);
-      settleUsage(row,remote.usageUsd,getExchangeRateInfo().rate,getUserMarginMultiplier(userId));
+      settleUsage(row,remote.usageUsd,getExchangeRateInfo().rate,getUserMarginMultiplier(userId),undefined,!!row.closedBefore);
       getDb().prepare('UPDATE bailian_retired_key SET lastCheckedAt=? WHERE keyId=?').run(new Date().toISOString(),row.id);
     }
   });
   retirement.set(userId,next);void next.finally(()=>{if(retirement.get(userId)===next)retirement.delete(userId);}).catch(()=>undefined);return next;
 }
-/** Unknown accepted calls are never assumed free. Refund unresolved usage and retain the incident without blocking users. */
+type Receipt=Record<string,unknown>;
+/** How recovery concludes an open call whose receipt was saved: kept in errorCode, which an open call does not use otherwise. */
+const DELIVERED='receipt_delivered',UNDELIVERED='receipt_undelivered',OPEN=['submitted','usage_pending'];
+/** Keeps a receipt the moment it arrives, whatever happens to the reply afterwards. `cost` null = it cannot be priced. Never changes state, and never forgets a delivery. */
+export function saveReceipt(userId:string,id:string,usage:Receipt,cost:number|Dec|null,delivered:boolean) {
+  const cny=cost===null||typeof cost==='number'?cost:toNumber(cost);
+  getDb().prepare(`UPDATE platform_ai_request SET usageJson=?,costCny=?,costUsd=?/exchangeRate,updatedAt=?,
+    errorCode=CASE WHEN errorCode='${DELIVERED}' THEN errorCode WHEN state='submitted' OR errorCode='${UNDELIVERED}' THEN ? ELSE errorCode END WHERE userId=? AND requestId=? AND state NOT IN ('settled','released')`)
+    .run(JSON.stringify(usage),cny,cny,new Date().toISOString(),delivered?DELIVERED:UNDELIVERED,userId,id);
+}
+/** We paid the supplier and the user does not pay: hold returned, receipt kept, entry in the admin log. */
+function absorbCost(db:Database.Database,row:PlatformRequest,reason:'nothing_delivered'|'cache_write_receipt') {
+  const {userId,requestId:id}=row,now=new Date().toISOString();
+  if(!bqtFunding(row.fundingJson))refundSpend(db,row.reserveLedgerId,{meta:{service:'platform_ai',phase:'release',requestId:id,reason}});
+  db.prepare("UPDATE platform_ai_request SET state='released',chargedCents=0,errorCode=?,updatedAt=? WHERE userId=? AND requestId=?").run(reason,now,userId,id);
+  db.prepare('INSERT INTO admin_audit(ts,action,detail) VALUES (?,?,?)').run(now,'platform_ai_cost_absorbed',JSON.stringify({userId,requestId:id,model:row.model,reason,costCny:row.costCny,usage:JSON.parse(row.usageJson!)}));
+}
+type Concluded={row:PlatformRequest;requestNo?:string};
+/** Inside a write transaction: decides by the row as it is now. `cost` is the exact amount; recovery only has the stored one. */
+function concludeSaved(db:Database.Database,userId:string,id:string,cost?:number|Dec|null):Concluded {
+  const row=requestRow(userId,id)!;
+  // Above the hold the call stays open for recovery to refund, as before.
+  if(!OPEN.includes(row.state)||!row.usageJson||row.errorCode==='cost_cap_exceeded')return {row};
+  const usage=JSON.parse(row.usageJson) as Receipt,price=cost===undefined?row.costCny:cost;
+  if(price===null&&hasCacheWrite(usage))absorbCost(db,row,'cache_write_receipt');
+  else if(price===null)pending(userId,id);
+  else if(row.errorCode===DELIVERED)return settleIn(db,userId,id,price,usage);
+  else absorbCost(db,row,'nothing_delivered');
+  return {row:requestRow(userId,id)!};
+}
+/**
+ * Ends an open call whose receipt arrived. Answer text or a tool call reached the user: charge exactly the receipt.
+ * Nothing did: our cost. A cache write has its own price: charged when the supplier reports the cost (OpenRouter), otherwise flagged, not charged.
+ * Safe to repeat: a settled, released or refunded call is never charged again.
+ */
+export function concludeReceipt(userId:string,id:string,usage:Receipt,cost:number|Dec|null,delivered:boolean) {
+  const {row,requestNo}=withTransaction(db=>{saveReceipt(userId,id,usage,cost,delivered);return concludeSaved(db,userId,id,cost);});
+  dispatchBqtConsume(requestNo);
+  return row;
+}
+/**
+ * Calls still open after 15 minutes. With a saved receipt (the server stopped before settling): concluded by it.
+ * Without one, or if that is impossible: unknown accepted calls are never assumed free, refund and retain the incident without blocking users.
+ * Each call is read again and ended in one write transaction, so a receipt saved by another process in the meantime counts.
+ */
 export function recoverPending(now=new Date().toISOString()) {
-  return withTransaction(db=>{
-    const rows=db.prepare("SELECT * FROM platform_ai_request WHERE state IN ('reserved','submitted','usage_pending') AND createdAt<?")
-      .all(new Date(Date.parse(now)-PENDING_RECOVERY_MS).toISOString()) as PlatformRequest[];
-    for(const row of rows) {
+  const before=new Date(Date.parse(now)-PENDING_RECOVERY_MS).toISOString();
+  const old=getDb().prepare("SELECT userId,requestId FROM platform_ai_request WHERE state IN ('reserved','submitted','usage_pending') AND createdAt<?").all(before) as {userId:string;requestId:string}[];
+  let refunded=0;
+  for(const {userId,requestId} of old) {
+    const requestNo=withTransaction(db=>{
+      let row=requestRow(userId,requestId)!,charge:string|undefined;
+      if(row.errorCode===DELIVERED||row.errorCode===UNDELIVERED)
+        try{({row,requestNo:charge}=db.transaction(()=>concludeSaved(db,userId,requestId))());}
+        catch(e){console.warn(`[platform-ai] saved receipt not concluded requestId=${requestId}: ${e instanceof Error?e.message:'unknown'}`);}
+      if(row.state!=='reserved'&&!OPEN.includes(row.state))return charge;
       // BQT rows never debited the wallet; preserve recovery and audit semantics without a local refund.
-      if(!bqtFunding(row.fundingJson))refundSpend(db,row.reserveLedgerId,{meta:{service:'platform_ai',phase:'incident_refund',requestId:row.requestId,reason:'unverified_usage'}});
+      if(!bqtFunding(row.fundingJson))refundSpend(db,row.reserveLedgerId,{meta:{service:'platform_ai',phase:'incident_refund',requestId,reason:'unverified_usage'}});
       db.prepare('UPDATE platform_ai_request SET state=?,chargedCents=0,errorCode=?,updatedAt=? WHERE userId=? AND requestId=?')
-        .run(row.state==='reserved'?'released':'refunded_pending',row.state==='reserved'?'not_submitted':'refunded_unverified',now,row.userId,row.requestId);
-    }
-    return rows.length;
-  });
+        .run(row.state==='reserved'?'released':'refunded_pending',row.state==='reserved'?'not_submitted':'refunded_unverified',now,userId,requestId);
+      refunded++;return undefined;
+    });
+    dispatchBqtConsume(requestNo);
+  }
+  return refunded;
 }
 function maxCostCnyFor(model:PlatformModel,inputTokens:number,outputTokens:number,thinking:boolean) {
   const prices=model.priceTiers;
@@ -93,19 +148,28 @@ export async function authorizeCostCny(userId:string,id:string,maxCostCny:number
 export function authorizeReserve(userId:string,id:string,model:PlatformModel,inputTokens:number,outputTokens:number,thinking:boolean) {
   return authorizeCostCny(userId,id,maxCostCnyFor(model,inputTokens,outputTokens,thinking),model.id);
 }
+export const payloadHash=(payload:unknown)=>createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+/** A request number is used once: the same content again is a repeat, other content is a conflict. */
+function assertNewRequest(userId:string,id:string,hash:string|(()=>string)) {
+  const previous=requestRow(userId,id);
+  if(previous)throw new Error(previous.payloadHash===(typeof hash==='string'?hash:hash())?'request_already_submitted':'request_id_conflict');
+}
+/** Before a request may queue: repeats are answered at once, and calls left open too long stop counting. */
+export function prepareToQueue(userId:string,id:string,payload:unknown) {
+  assertNewRequest(userId,id,()=>payloadHash(payload));
+  recoverPending();
+}
 export function reserveCostCny(userId:string,id:string,payload:unknown,modelId:string,maxCostCny:number,priceSnapshot:unknown,thinking=false,turnTag:string|null=null) {
-  const hash=createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+  const hash=payloadHash(payload);
   const linked=isBqtEligibleModel(modelId)?bqtLinkedLawyer(userId):null;
   const bqtTerms=linked?reserveTerms(userId,maxCostCny,true):null;
   const bqt=linked&&bqtTakeApproval(userId,`platform_ai:${id}`,bqtTerms!.cents)?linked:null;
   const walletTerms=reserveTerms(userId,maxCostCny,false);
   recoverPending();
   return withTransaction(db=>{
-    const previous=requestRow(userId,id);
-    if(previous)throw new Error(previous.payloadHash===hash?'request_already_submitted':'request_id_conflict');
-    const active=db.prepare("SELECT COUNT(*) n FROM platform_ai_request WHERE state IN ('reserved','submitted','usage_pending')").get() as {n:number};
-    const own=db.prepare("SELECT COUNT(*) n FROM platform_ai_request WHERE userId=? AND state IN ('reserved','submitted','usage_pending')").get(userId) as {n:number};
-    if(active.n>=32||own.n>=4)throw new Error('busy');
+    assertNewRequest(userId,id,hash);
+    const lane=laneOf(modelId),running=runningIn(lane);
+    if(running.total>=LANES[lane].total||running.own(userId)>=LANES[lane].own)throw new Error('busy');
     // Points first. A second concurrent points request (check-then-deduct race) goes to the wallet instead.
     if(bqt&&!bqtHasActiveRequest(db,userId)) {
       const {cents,margin,exchangeRate}=bqtTerms!, now=new Date().toISOString();
@@ -140,37 +204,56 @@ export function release(userId:string,id:string,definitiveRejection=false) {
 }
 export function settle(userId:string,id:string,usage:Record<string,unknown>) {
   const row=requestRow(userId,id)!;
-  const cost=usageCostCny(JSON.parse(row.priceJson),usage,!!row.thinking,row.createdAt);
+  const cost=usageCostCnyExact(JSON.parse(row.priceJson),usage,!!row.thinking,row.createdAt);
   return settleCostCny(userId,id,cost,usage);
 }
-export function settleCostCny(userId:string,id:string,cost:number,usage:Record<string,unknown>) {
+/** Charges exactly cost × margin: whole cents now, the rest carried on the account (lib/ai-carry.ts). */
+export function settleCostCny(userId:string,id:string,exactCost:number|Dec,usage:Record<string,unknown>) {
+  const {row,requestNo}=withTransaction(db=>settleIn(db,userId,id,exactCost,usage));
+  dispatchBqtConsume(requestNo);
+  return row;
+}
+/** The settlement itself, inside the caller's write transaction. The caller dispatches requestNo after the commit. */
+function settleIn(db:Database.Database,userId:string,id:string,exactCost:number|Dec,usage:Record<string,unknown>):Concluded {
+  const cost=typeof exactCost==='number'?exactCost:toNumber(exactCost);
   if(!Number.isFinite(cost)||cost<0)throw new Error('usage_pending');
   let requestNo:string|undefined;
-  const settled=withTransaction(db=>{
+  const settled=(()=>{
     const row=requestRow(userId,id)!;
     if(row.state==='settled')return row;
-    if(!['submitted','usage_pending'].includes(row.state))throw new Error('uncertain_request');
-    const cents=Math.ceil(cost*row.margin*100);
+    if(!OPEN.includes(row.state))throw new Error('uncertain_request');
+    const exact=exactCents(dec(exactCost),row.margin), cap=ceilCents(exact);
     db.prepare('UPDATE platform_ai_request SET usageJson=?,costCny=?,costUsd=? WHERE userId=? AND requestId=?').run(JSON.stringify(usage),cost,cost/row.exchangeRate,userId,id);
     const bqt=bqtFunding(row.fundingJson);
     if(bqt) {
       // Never bill points beyond the preflighted ceiling; same incident path as wallet rows.
-      if(cents>row.reserveCents){pending(userId,id,'cost_cap_exceeded');return requestRow(userId,id)!;}
+      if(cap>row.reserveCents){pending(userId,id,'cost_cap_exceeded');return requestRow(userId,id)!;}
+      const cents=addAiCharge(db,userId,exact,'bqt');
       // requestId is client-chosen and only unique per user, so the BQT refId includes the user.
       if(cents>0)requestNo=enqueueConsume(db,{userId,lawyerId:bqt.lawyerId,cents,service:'platform_ai',refId:`${userId}:${id}`}).requestNo;
-      db.prepare("UPDATE platform_ai_request SET state='settled',chargedCents=?,errorCode=NULL,updatedAt=? WHERE userId=? AND requestId=?").run(cents,new Date().toISOString(),userId,id);
+      db.prepare("UPDATE platform_ai_request SET state='settled',chargedCents=?,chargeExact=?,errorCode=NULL,updatedAt=? WHERE userId=? AND requestId=?").run(cents,decString(exact),new Date().toISOString(),userId,id);
       return requestRow(userId,id)!;
     }
-    if(cents>row.reserveCents&&!acceptsPostpaid(userId,JSON.parse(row.fundingJson) as ServiceFunding)){pending(userId,id,'cost_cap_exceeded');return requestRow(userId,id)!;}
+    const funding=JSON.parse(row.fundingJson) as ServiceFunding,over=cap>row.reserveCents&&!acceptsPostpaid(userId,funding);
+    // Overseas calls are charged by the reported cost, which can hold fees nobody can know beforehand (searches).
+    if(over&&!JSON.parse(row.priceJson).international){pending(userId,id,'cost_cap_exceeded');return requestRow(userId,id)!;}
     refundSpend(db,row.reserveLedgerId,{meta:{service:'platform_ai',phase:'unreserve',requestId:id}});
+    const owed=addAiCharge(db,userId,exact);
+    let cents=owed;
+    if(over) { // The balance pays what is above the hold, down to zero; the rest is ours, recorded and not carried.
+      const circleOnly=funding.walletAllowed&&!isDeepSeekModelId(row.model)?getCircleDeepseekBalanceCents(userId,row.createdAt):0;
+      cents=Math.min(owed,Math.max(0,getSpendableBalance(userId,row.createdAt,funding)-circleOnly));
+      if(cents<owed)db.prepare('INSERT INTO admin_audit(ts,action,detail) VALUES (?,?,?)').run(new Date().toISOString(),'ai_usage_shortfall',
+        JSON.stringify({userId,requestId:id,owedCents:owed,takenCents:cents,shortfallCents:owed-cents,phase:'platform_ai'}));
+    }
+    const paid=sub(exact,owed-cents),chargeExact=toNumber(paid)<0?'0':decString(paid);
     const excludeSourceKinds=isDeepSeekModelId(row.model)?undefined:[CIRCLE_DEEPSEEK_SOURCE_KIND];
-    const spend=cents>0?spendCredits(db,{userId,amountCents:cents,funding:JSON.parse(row.fundingJson) as ServiceFunding,delivered:true,ledgerKind:'ai_alloc',nowIso:row.createdAt,excludeSourceKinds,
+    const spend=cents>0?spendCredits(db,{userId,amountCents:cents,funding,delivered:true,ledgerKind:'ai_alloc',nowIso:row.createdAt,excludeSourceKinds,
       meta:{service:'platform_ai',provider:'bailian',phase:'settle',requestId:id,model:row.model,costCny:cost,exchangeRate:row.exchangeRate,margin:row.margin}}):null;
-    db.prepare("UPDATE platform_ai_request SET state='settled',chargedCents=?,settleLedgerId=?,errorCode=NULL,updatedAt=? WHERE userId=? AND requestId=?").run(cents,spend?.id??null,new Date().toISOString(),userId,id);
+    db.prepare("UPDATE platform_ai_request SET state='settled',chargedCents=?,chargeExact=?,settleLedgerId=?,errorCode=NULL,updatedAt=? WHERE userId=? AND requestId=?").run(cents,chargeExact,spend?.id??null,new Date().toISOString(),userId,id);
     return requestRow(userId,id)!;
-  });
-  dispatchBqtConsume(requestNo);
-  return settled;
+  })();
+  return {row:settled,requestNo};
 }
 /** Wallet credits plus, for a linked BQT lawyer, their BQT points (snapshot; refresh with refreshBqtSnapshot first). */
 export function domesticQuota(userId:string) {

@@ -10,6 +10,7 @@ import { authorize,failure,json,languageOf } from '@/lib/web-ai/http';
 import { AGENT_LIMITS } from '@/web-workbench/src/agent-contract.js';
 import { LIMITS,reserveUsd,WEB_MODEL,WebError } from '@/lib/web-ai/contract';
 import { reservePrice } from '@/lib/web-ai/provider';
+import { consentState } from '@/lib/web-ai/consent';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
 export async function GET(request:NextRequest) {
@@ -28,6 +29,7 @@ export async function GET(request:NextRequest) {
     try {user=authorize(request);}catch(e){if(e instanceof WebError && e.code==='unauthorized')return json({...common,authenticated:false,aiEnabled:false,agentEnabled:false,reason:'unauthorized',agentReason:'unauthorized'});throw e;}
     const spendableCents=getSpendableBalance(user.id);
     const active=getDb().prepare("SELECT requestId,state FROM web_ai_request WHERE userId=? AND state IN ('reserved','submitted','usage_pending')").get(user.id);
-    return json({...common,authenticated:true,agentEnabled:enabled&&spendableCents>=agentMaxChargeCents&&!active,agentReason:!enabled?'ai_unavailable':active?'busy':spendableCents<agentMaxChargeCents?'no_credits':null,aiEnabled:enabled&&spendableCents>=maxChargeCents&&!active,reason:!enabled?'ai_unavailable':active?'busy':spendableCents<maxChargeCents?'no_credits':null,spendableCents,trial:getTrialBalance(user.id),activeRequest:active??null});
+    const consent=consentState(user.id),blocked=consent?.required===true;
+    return json({...common,authenticated:true,consent,agentEnabled:enabled&&!blocked&&spendableCents>=agentMaxChargeCents&&!active,agentReason:!enabled?'ai_unavailable':blocked?'consent_required':active?'busy':spendableCents<agentMaxChargeCents?'no_credits':null,aiEnabled:enabled&&!blocked&&spendableCents>=maxChargeCents&&!active,reason:!enabled?'ai_unavailable':blocked?'consent_required':active?'busy':spendableCents<maxChargeCents?'no_credits':null,spendableCents,trial:getTrialBalance(user.id),activeRequest:active??null});
   }catch(e){return failure(e,lang);}
 }

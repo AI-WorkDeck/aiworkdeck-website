@@ -194,7 +194,6 @@
     },
     "pricing": {
       "title": "간단하고 투명한 요금제",
-      "eyebrow": "요금제",
       "subtitle": "종량제, 개인 구독 또는 전용 배포 중에서 선택하세요.",
       "community": {
         "title": "커뮤니티 에디션",
@@ -324,9 +323,8 @@
       "submitCta": "Skill 제출하기"
     },
     "articlesPreview": {
-      "eyebrow": "아티클",
       "title": "실제 사건에서의 활용 사례",
-      "desc": "WeChat 공식 계정에서 제품 사용 가이드와 노트를 발행하고 있습니다. 각 카드를 클릭하면 WeChat의 전체 글이 열립니다.",
+      "desc": "WeChat 공식 계정에서 제품 사용 가이드와 노트를 발행하고 있습니다.",
       "readOnWechat": "WeChat에서 읽기",
       "browseAll": "모든 아티클"
     },
@@ -336,7 +334,7 @@
     "title": "실제 사건에서 이렇게 씁니다: 위챗 공식계정 기록",
     "metaDescription": "AI WorkDeck이 WeChat에 발행하는 제품 가이드와 노트: 소송, 실사 등 실제 사건을 위한 데스크톱 워크플로.",
     "eyebrow": "아티클 · WECHAT",
-    "subtitle": "저희 WeChat 공식 계정에 게시한 제품 워크스루 및 노트입니다. 각 항목은 WeChat에서 열립니다.",
+    "subtitle": "저희 WeChat 공식 계정에 게시한 제품 워크스루 및 노트입니다.",
     "readOnWechat": "WeChat에서 읽기",
     "sourceNote": "아티클은 저희 WeChat 공식 계정에 게시됩니다."
   },
@@ -877,6 +875,7 @@
         "ai_cancelled": "생성이 취소되었습니다."
       },
       "consent": "이 브리프가 초안 생성을 위해 OpenRouter, Inc.(미국)로 전송되며, 해당 데이터 이전에 동의합니다.",
+      "consentMainland": "이 브리프가 초안 생성을 위해 AI WorkDeck 중국 서버에서 Alibaba Cloud Model Studio의 베이징 접속 지점으로 전송되고, 선택한 모델의 실제 제공업체가 처리한다는 점을 이해합니다. 처리 지역은 선택한 모델의 배포 정보에 따르며 일부 모델은 중국 본토 밖에서 처리할 수 있습니다. 이 데이터 이전에 동의합니다.",
       "consentLink": "개인정보 처리방침 · 국경 간 데이터 이전",
       "progress": "생성 중 — 지금까지 {chars}자, {seconds}초 경과",
       "cancel": "취소",
@@ -884,7 +883,7 @@
       "progressReasoning": "심층 사고 — 추론 {chars}자, {seconds}초 경과",
       "modelLabel": "모델",
       "deepHint": "심층 사고 모델은 느리지만 더 철저합니다 — 잠시만 기다려 주세요",
-      "billingCharged": "이번 실행 비용은 {amount}이며 잔액에서 차감되었습니다",
+      "billingCharged": "이번 실행 비용은 약 {amount}이며 잔액으로 결제됩니다",
       "billingOnHouse": "이번 실행 비용은 {amount}입니다 — 잔액이 부족하여 이번에는 무료로 제공됩니다",
       "billingBalance": "잔액 {balance}"
     },
@@ -920,7 +919,7 @@
         "publishHint": "게시하면 마켓플레이스에 등록됩니다"
       },
       "billing": {
-        "charged": "이번 턴 비용은 {amount}이며 잔액에서 차감됩니다",
+        "charged": "이번 턴 비용은 약 {amount}이며 잔액으로 결제됩니다",
         "onHouse": "이번 턴 비용은 {amount} — 잔액이 부족하지만, 이번에는 무료로 제공합니다"
       },
       "balanceLine": "잔액 {balance} · 생성은 실제 비용 기준으로 과금되며, 가입 크레딧이 먼저 사용됩니다",
@@ -974,7 +973,7 @@
   },
   "authPage": {
     "loginTitle": "로그인",
-    "registerTitle": "등록",
+    "registerTitle": "계정 만들기",
     "loginTab": "로그인",
     "registerTab": "등록",
     "account": "사용자 이름 또는 이메일",
@@ -992,6 +991,7 @@
     "submitNew": "새 스킬 제출",
     "viewPublic": "공개 프로필 보기",
     "errors": {
+      "terms_required": "약관이 업데이트되었습니다. 페이지를 새로 고친 후 다시 시도해 주세요.",
       "invalid_credentials": "사용자 이름 또는 비밀번호가 올바르지 않습니다",
       "invalid_username": "사용자 이름 형식이 잘못되었습니다",
       "invalid_email": "유효한 이메일 주소를 입력하세요",
@@ -1040,6 +1040,9 @@
     "agreeMid": " 및 ",
     "privacyLink": "개인정보처리방침",
     "agreeSuffix": ", 여기에는 책임 한도 및 중재 조항이 포함됩니다.",
+    "agreeBoxPrefix": "다음 내용을 읽었으며 이에 동의합니다: ",
+    "agreeBoxSuffix": ", 여기에는 책임 한도 및 중재 조항이 포함됩니다.",
+    "agreeBoxNeeded": "계속하려면 이 항목을 선택해 주세요.",
     "siteNoticeBody": "이것은 귀하의 {site} 계정입니다. {other}는 별도의 계정 시스템을 운영합니다. 계정, 크레딧 잔액, 구매 내역 및 계정 키는 공유되지 않으며, 해당 서비스에서 별도로 가입해야 합니다.",
     "siteNoticeLink": "{other}(으)로 이동",
     "phoneTab": "전화번호",
@@ -1142,7 +1145,9 @@
     "recharge": "충전",
     "ledgerTitle": "거래 내역",
     "ledgerEmpty": "아직 거래 내역이 없습니다",
-    "aiCarryLine": "소액의 AI 요금은 합산되어 잔액에서 1센트 단위로 차감됩니다. 아직 차감되지 않은 금액: {amount}",
+    "aiCarryLine": "소액 요금은 합산되어 잔액에서 {unit} 단위로 차감됩니다. 아직 차감되지 않은 금액: {amount}",
+    "searchPriceCorrection": "웹 검색 요금 정정",
+    "backgroundModelRefund": "백그라운드 처리에 더 비싼 모델이 사용되어 차액을 돌려드렸습니다",
     "colTime": "시간",
     "colKind": "유형",
     "colAmount": "금액",
@@ -1175,7 +1180,9 @@
     "qrHint": "결제 후 자동으로 결제가 확인됩니다",
     "rechargeSuccess": "충전이 완료되었으며 잔액이 업데이트되었습니다",
     "payConfirmed": "결제가 확인되었으며 주문이 완료되었습니다",
-    "rechargeTimeout": "결제 시간이 초과되었습니다. 다시 시작해 주세요",
+    "rechargeTimeout": "결제가 아직 확인되지 않았습니다. 이미 결제하셨다면 다시 결제하지 마세요. 확인되면 자동으로 반영됩니다. 아직 결제하지 않으셨다면 위 코드를 계속 스캔할 수 있습니다.",
+    "codeExpired": "이 코드는 만료되었습니다. 이미 결제하셨다면 다시 결제하지 마세요. 확인되면 자동으로 반영됩니다. 아직 결제하지 않으셨다면 새 코드를 받으세요.",
+    "newCode": "새 코드 받기",
     "rechargeFailed": "결제에 실패했습니다",
     "rechargePendingTitle": "결제가 아직 확인되지 않았습니다",
     "rechargePendingHint": "결제하셨다면 잠시 후 이 페이지를 새로고침하여 결과를 확인해 주세요. 그래도 확인되지 않으면 주문 번호와 함께 문의해 주세요.",
@@ -1256,8 +1263,14 @@
       "구매한 스킬, 플러그인 및 기능은 복구할 수 없으며 다른 사이트로 이전되지 않습니다.",
       "충전 잔액은 삭제 시 환불되지 않습니다. 환불 가능한 잔액이 남아 있는 경우, 먼저 이메일로 환불을 요청한 후 삭제하세요. 리워드 크레딧은 약관에 따라 소멸됩니다.",
       "거래 기록은 법률상 보존 의무가 있어 삭제할 수 없지만, 더 이상 귀하의 신원 정보를 포함하지 않습니다.",
+      "AI 콘텐츠가 중국 본토 외에서 처리될 수 있다는 점에 동의하거나 동의를 철회한 기록이 당사에 있는 경우, 그 기록(계정 ID, 동의 또는 철회할 때마다의 내용과 시각, 고지 버전, 기록 출처)은 증빙을 위해 삭제 후 3년간 보관한 뒤 삭제합니다. 민원, 규제 기관의 문의 또는 분쟁이 있으면 해결될 때까지 보관합니다.",
+      "공개 프로필 주소는 더 이상 작동하지 않습니다.",
+      "기존 사용자 이름은 더 이상 사용할 수 없으며, 다른 사람도 등록할 수 없습니다.",
       "제출한 스킬과 플러그인은 마켓플레이스에 남아 있습니다(\"삭제된 사용자\"로 표시되며, 유료 항목은 무료로 전환됨). 이미 배포된 사본은 영향을 받지 않습니다."
     ],
+    "dangerOpenRequest": "아직 완료되지 않은 요청이 있습니다. 완료될 때까지 보관하고 이메일로 답변해 드립니다. 완료 후에는 요청 번호, 유형, 날짜, 상태만 남기며, 완료 후 3년이 지나면 삭제합니다.",
+    "dangerOpenRequestNoEmail": "아직 완료되지 않은 요청이 있습니다. 완료될 때까지 보관합니다. 완료 후에는 요청 번호, 유형, 날짜, 상태만 남기며, 완료 후 3년이 지나면 삭제합니다.",
+    "dangerAppleRenew": "계정을 삭제해도 Apple 자동 갱신 구독은 취소되지 않습니다. 먼저 Apple 구독 설정에서 취소하세요.",
     "dangerConfirmHint": "확인을 위해 사용자 이름을 정확히 입력하세요:",
     "dangerConfirmPlaceholder": "사용자 이름 입력",
     "dangerCancel": "취소",
@@ -1265,10 +1278,12 @@
     "dangerDeleting": "삭제 중…",
     "dangerMismatch": "일치하지 않습니다. 위에 표시된 사용자 이름을 한 글자씩 정확히 입력하세요.",
     "dangerUnauthorized": "세션이 만료되었습니다. 페이지를 새로고침하고 다시 로그인한 후 재시도하세요.",
-    "dangerFailed": "삭제가 완료되지 않았습니다. 아무것도 변경되지 않았습니다 — 나중에 다시 시도해 주세요.",
+    "dangerFailed": "계정이 아직 삭제되지 않았습니다. 다시 시도해 주세요.",
     "dangerBlockedTitle": "이 계정은 현재 셀프 서비스로 삭제할 수 없습니다",
     "dangerBlockedAction": "{email} 로 이메일을 보내주시면 처리해 드리겠습니다",
     "dangerDoneTitle": "계정이 삭제되었습니다",
+    "dangerClosedTitle": "계정이 폐쇄되었습니다",
+    "dangerCleaning": "계정이 폐쇄되었습니다. 남은 데이터는 몇 분 안에 삭제됩니다. 더 이상 하실 일은 없습니다.",
     "dangerDoneLead": "처리된 내용은 다음과 같습니다:",
     "dangerDoneBtn": "확인",
     "joinedAt": "가입함",
@@ -1383,6 +1398,11 @@
     "teamFirmRemoveTeamConfirm": "이 팀은 더 이상 로펌 대시보드에 집계되지 않습니다. 삭제하시겠습니까?",
     "teamFirmLeave": "로펌 나가기",
     "teamFirmLeaveConfirm": "이 팀은 더 이상 로펌 대시보드에 집계되지 않습니다. 로펌에서 나가시겠습니까?",
+    "teamRemoveCodeNote": "기존 초대 코드는 더 이상 사용할 수 없게 되므로 아직 참여하지 않은 사람에게 새 코드를 보내 주세요.",
+    "teamFirmRemoveCodeNote": "기존 사무소 초대 코드는 더 이상 사용할 수 없게 되므로 아직 참여하지 않은 팀에 새 코드를 보내 주세요.",
+    "teamRemoveInvitesNote": "이 멤버가 보낸 대기 중인 초대도 취소됩니다: {n}건.",
+    "teamRemoveDone": "제거되었습니다",
+    "teamRemoveDoneDesc": "이전 초대 코드는 더 이상 사용할 수 없습니다. 아래의 새 코드를 사용하세요.",
     "teamDashboardTitle": "사용량 대시보드",
     "teamRange7": "7일",
     "teamRange30": "30일",
@@ -1413,7 +1433,8 @@
     "teamMinutesOnly": "{m}분",
     "teamActionFailed": "문제가 발생했습니다. 다시 시도해 주세요.",
     "teamErrors": {
-      "bad_code": "초대 코드가 잘못되었거나 만료되었습니다. 확인 후 다시 시도해 주세요.",
+      "bad_code": "초대 코드가 잘못되었거나 더 이상 유효하지 않습니다. 코드를 확인하거나 새 코드를 요청해 주세요.",
+      "invite_not_found": "이 초대는 더 이상 유효하지 않습니다. 팀 관리자에게 다시 초대해 달라고 요청하세요.",
       "already_in_team": "이미 팀에 소속되어 있습니다 — 다른 팀에 가입하기 전에 먼저 탈퇴해 주세요.",
       "forbidden": "해당 작업을 수행할 권한이 없습니다.",
       "owner_cannot_leave": "팀 소유자는 팀을 탈퇴할 수 없습니다. 먼저 팀을 넘겨 주세요.",
@@ -1497,7 +1518,60 @@
       "fetchedAt": "{time} 업데이트"
     },
     "rechargeProTip": "팁: Personal Pro는 지금 월 {intro}(정상가 {monthly}/월)로 30일 {monthlyCredits} Credits와 3GB 클라우드를 포함합니다.",
-    "rechargeProTipCta": "¥9.9로 Personal Pro 시작하기 ->"
+    "rechargeProTipCta": "¥9.9로 Personal Pro 시작하기 ->",
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    }
+  },
+  "accountRequest": {
+    "title": "요청 제출",
+    "desc": "환불, 데이터 내보내기 및 기타 개인정보 관련 요청을 여기에서 제출할 수 있습니다.",
+    "kindLabel": "요청 유형",
+    "kindRefund": "환불",
+    "kindExport": "내 데이터 내보내기",
+    "kindOther": "기타 개인정보 요청",
+    "detailsLabel": "설명(선택 사항)",
+    "detailsHint": "최대 {n}자, 파일 첨부 불가. 비밀번호는 입력하지 마세요.",
+    "submit": "제출",
+    "doneNumber": "요청 번호 {id}",
+    "doneKeep": "이 번호를 보관해 주세요.",
+    "another": "다른 요청 제출",
+    "listTitle": "내가 제출한 요청",
+    "statusReceived": "접수됨",
+    "statusProcessing": "처리 중",
+    "statusDone": "완료됨",
+    "deletePrompt": "계정을 삭제하시겠습니까?",
+    "deleteLink": "계정 삭제",
+    "signedOutLink": "로그인할 수 없나요? 요청 제출",
+    "signedOutDesc": "가입할 때 사용한 이메일을 입력하세요. 인증 코드로 확인하면 로그인하지 않고도 제출할 수 있습니다.",
+    "backToSignIn": "로그인으로 돌아가기",
+    "tooLong": "설명은 최대 {n}자입니다. 내용을 줄여 주세요.",
+    "tooManyToday": "오늘 제출할 수 있는 요청 수를 모두 사용했습니다. 내일 다시 시도해 주세요.",
+    "codeCooldown": "1분 후에 다시 시도해 주세요."
   },
   "purchase": {
     "buy": "구매",
@@ -1511,7 +1585,10 @@
     "success": "구매 완료",
     "successHint": "권한이 계정에 등록되었습니다. 사용하려면 데스크톱 앱을 연결하세요.",
     "close": "닫기",
-    "timeout": "결제 시간이 초과되었습니다. 다시 시작해 주세요",
+    "timeout": "결제가 아직 확인되지 않았습니다. 이미 결제하셨다면 다시 결제하지 마세요. 확인되면 자동으로 반영됩니다. 아직 결제하지 않으셨다면 위 코드를 계속 스캔할 수 있습니다.",
+    "expired": "이 코드는 만료되었습니다. 이미 결제하셨다면 다시 결제하지 마세요. 확인되면 자동으로 반영됩니다. 아직 결제하지 않으셨다면 새 코드를 받으세요.",
+    "expiredTitle": "결제가 아직 확인되지 않았습니다",
+    "newCode": "새 코드 받기",
     "failed": "결제 실패",
     "retry": "재시도",
     "creating": "주문 생성 중…",
@@ -1563,7 +1640,7 @@
     "subtitle": "AI WorkDeck이 무엇을 해주길 원하는지 알려주세요",
     "intro": "제품이 해결해 주었으면 하는 문제나 있었으면 하는 기능을 설명해 주세요. 모든 제출 내용은 바로 분류 대기열에 들어가며 관리자가 직접 확인합니다. 연락처를 남겨주시면 아이디어가 채택되거나 추가 설명이 필요할 때 연락드리겠습니다.",
     "fields": {
-      "text": "무엇이 필요하신가요?",
+      "text": "무엇이 필요하신가요? (필수)",
       "textPlaceholder": "예: 계약 검토가 저희 사무실의 체크리스트를 항목별로 따르길 원합니다… 시나리오가 구체적일수록 우선순위를 정하기가 쉬워집니다.",
       "contact": "연락처 (선택)",
       "contactPlaceholder": "이메일 / 전화 / WeChat",
@@ -1580,7 +1657,8 @@
       "invalid": "설명이 너무 짧거나 형식이 잘못되었습니다. 내용을 보완한 후 다시 시도해 주세요.",
       "rate_limited": "제출 횟수가 너무 많습니다. 1시간 후에 다시 시도해 주세요.",
       "quota": "오늘의 제출 한도에 도달했습니다. 내일 다시 방문해 주세요.",
-      "server": "제출에 실패했습니다. 나중에 다시 시도해 주세요."
+      "server": "제출에 실패했습니다. 나중에 다시 시도해 주세요.",
+      "missing": "필요한 내용을 5자 이상 입력해 주세요."
     }
   },
   "updatesPage": {
@@ -1668,6 +1746,41 @@
         "사건 보관: 사건의 파일과 버전 기록을 하나로 묶어 보관하고, 파일이 변경되었는지 언제든 확인할 수 있습니다.",
         "더 매끄러운 편집: 문서를 열 때 가끔 멈추던 문제를 고쳤습니다. Word 문서를 열 때 화면이 흔들리거나 깜박이지 않으며, Page Up/Page Down 키로 스크롤할 수 있습니다.",
         "0.97.1: 확장 기능 배포에 새 보안 서명을 사용하게 됩니다. 이미 설치한 확장 기능은 그대로 쓸 수 있습니다. 새 서명으로 배포된 확장 기능을 설치하려면 먼저 이 버전으로 업데이트하세요."
+      ]
+    },
+    "release0980": {
+      "headline": "‘어시스턴트’ 영역 추가, Windows에서도 ‘채팅 / 작업대’ 전환",
+      "knownIssues": {
+        "title": "알려진 문제: 다음 경우 내용이 사라질 수 있습니다",
+        "items": [
+          {
+            "what": "PowerPoint 텍스트 상자나 Excel 셀에서 방금 고친 글자가 ‘저장됨’으로 표시되어도 저장할 때 파일에 기록되지 않을 수 있습니다. Windows에서 더 자주 발생합니다.",
+            "workaround": "지금 피하는 방법: 저장한 뒤 파일을 닫고 다시 열어 확인하세요. 중요한 프레젠테이션과 스프레드시트는 PowerPoint, Excel 또는 WPS에서 수정하세요. 이전 버전에도 같은 문제가 있습니다. PowerPoint 문제는 0.98.1에서 수정할 예정이며, Excel 셀에서 아직 Enter 키를 누르지 않은 내용은 이후 버전에서 수정합니다."
+          },
+          {
+            "what": "Mac과 Windows에서 파일 이름의 대소문자만 바꾸거나, 기존 파일과 대소문자만 다른 파일을 가져오기, 업로드, 복사, 이동, 압축 해제하면 원래 파일이 사라집니다.",
+            "workaround": "지금 피하는 방법: 대소문자를 바꿀 때는 먼저 다른 이름으로 바꾼 다음 원하는 이름으로 바꾸세요. 파일을 추가하기 전에 대소문자만 다른 같은 이름의 파일이 없는지 확인하세요. 이전 버전에도 같은 문제가 있습니다. 0.98.1에서 수정할 예정입니다."
+          },
+          {
+            "what": "파일을 앱 안에 보관하는 프로젝트에서 폴더 이름을 바꾼 뒤 원래 이름을 다시 쓰면, 두 폴더에 있는 같은 이름의 파일이 서로 덮어쓸 수 있습니다. 컴퓨터의 폴더를 직접 연 프로젝트는 영향을 받지 않습니다.",
+            "workaround": "지금 피하는 방법: 폴더 이름을 바꾼 뒤에는 원래 이름으로 다른 폴더를 만들거나 가져오거나 이름을 붙이지 마세요. 이전 버전에도 같은 문제가 있습니다. 0.98.1에서 수정할 예정입니다."
+          },
+          {
+            "what": "AI가 만드는 프레젠테이션의 이름이 프로젝트에 이미 있는 파일과 같으면 기존 파일을 덮어씁니다.",
+            "workaround": "지금 피하는 방법: 만들기 전에 다른 이름을 정하세요. 이미 덮어썼다면 ‘버전’에서 만들기 전으로 되돌릴 수 있으며, 프로젝트 전체가 함께 되돌아갑니다. 0.99.0에서 수정할 예정입니다."
+          },
+          {
+            "what": "파일을 복사, 이동, 이름 변경 또는 압축 해제할 때, 원래 같은 위치에 있던 같은 이름의 파일이 휴지통에 있으면 그 파일의 내용이 덮어써지고, 나중에 복원해도 되찾을 수 없습니다. 컴퓨터 폴더에는 있지만 프로젝트에 아직 표시되지 않은 같은 이름의 파일도 마찬가지입니다.",
+            "workaround": "지금 피하는 방법: 작업하기 전에 휴지통을 확인하고, 같은 이름의 파일이 있으면 먼저 복원하거나 새 파일에 다른 이름을 붙이세요. 컴퓨터 폴더에 방금 넣은 파일은 프로젝트에 표시된 뒤에 작업하세요. 이전 버전에도 같은 문제가 있습니다. 늦어도 0.99.0에서 수정할 예정입니다."
+          }
+        ]
+      },
+      "items": [
+        "‘어시스턴트’ 영역 추가: 왼쪽 막대에서 열어 어시스턴트와 대화하고, ‘상시 지시’에서 계속할 일을 맡기고, ‘결정 필요’에서 처리할 일을 확인하고, 메모리와 프로필을 관리할 수 있습니다.",
+        "이제 Windows에서도 ‘채팅 / 작업대’를 전환할 수 있습니다. ‘채팅’에서는 AI와 대화하며 초안을 쓰고, ‘작업대’에서는 사건, 파일 트리, 편집기를 엽니다.",
+        "AI가 내 결정을 압니다: AI가 수정한 내용 중 무엇을 수락, 거절, 실행 취소하거나 고쳤는지 다음 답변에서 알고 있으며, 다시 시작한 뒤에도 마찬가지입니다.",
+        "더 정확해진 Word와 Excel: Word 정리본을 만들 때 삭제된 표 열을 올바르게 없애고 삭제된 단락 기호를 올바르게 합칩니다. 저장된 결과가 없는 Excel 수식은 0이 아니라 ‘알 수 없음’으로 처리합니다.",
+        "보안 수정: 프로젝트와 파일의 접근 권한 확인을 강화했습니다. 여러 사람이 함께 쓰는 서버를 직접 운영한다면 빨리 업데이트해 주세요."
       ]
     },
     "release0960": {
@@ -1824,7 +1937,7 @@
       "wxFailed": "미니 프로그램을 열 수 없습니다. 아래에서 연락처를 인증하고 비밀번호를 생성해 주세요.",
       "wxOr": "또는 아래에서 연락처를 인증하고 비밀번호를 생성하세요",
       "readyTitle": "계정 준비 완료",
-      "readyDesc": "AI WorkDeck이 컴퓨터에 설치됩니다. 데스크톱 브라우저에서 아래 주소를 열고 로그인하여 다운로드하세요.",
+      "readyDesc": "AI WorkDeck은 컴퓨터에서 사용하는 앱입니다. 컴퓨터에서 아래 주소를 열어 다운로드한 다음 이 계정으로 로그인하세요.",
       "desktopStep": "데스크톱 브라우저에서 열기",
       "copyLink": "다운로드 링크 복사",
       "copied": "복사됨",
@@ -1904,8 +2017,9 @@
       },
       "login": {
         "title": "데스크톱 앱을 열고 로그인하세요",
-        "descPhone": "AI WorkDeck을 열면 로그인 화면이 가장 먼저 나타납니다. 전화번호와 비밀번호로 로그인하세요. 처음 사용하시나요? ‘아직 비밀번호가 없나요? 설정하기’를 선택하고 전화번호를 인증한 뒤 비밀번호를 설정하세요.",
-        "descEmail": "AI WorkDeck을 열면 로그인 화면이 가장 먼저 나타납니다. 이메일과 비밀번호로 로그인하세요. 처음 사용하시나요? ‘아직 비밀번호가 없나요? 설정하기’를 선택하고 이메일을 인증한 뒤 비밀번호를 설정하세요.",
+        "descPhone": "AI WorkDeck을 여세요. AI를 처음 사용할 때 로그인하라는 안내가 나타납니다. 전화번호와 비밀번호로 로그인하세요. 처음 사용하시나요? ‘처음 사용 / 비밀번호 생성’을 선택하고 전화번호를 인증한 뒤 비밀번호를 설정하세요.",
+        "descEmail": "AI WorkDeck을 여세요. AI를 처음 사용할 때 로그인하라는 안내가 나타납니다. 이메일과 비밀번호로 로그인하세요. 처음 사용하시나요? ‘처음 사용 / 비밀번호 생성’을 선택하고 이메일을 인증한 뒤 비밀번호를 설정하세요.",
+        "firstTime": "처음 사용 / 비밀번호 생성",
         "mockSubtitle": "법률 전문가를 위한 AI 워크벤치",
         "phonePlaceholder": "전화번호",
         "emailPlaceholder": "이메일 주소",
@@ -2001,7 +2115,6 @@
       "deleteConfirm": "삭제하면 이 게시물은 모든 사람에게 영구적으로 보이지 않게 됩니다. 계속하시겠습니까?"
     },
     "composer": {
-      "eyebrow": "새 게시물",
       "title": "새 게시물",
       "typeLabel": "유형",
       "typeThread": "토론",
@@ -2030,7 +2143,6 @@
       }
     },
     "chat": {
-      "eyebrow": "채팅방",
       "title": "채팅방",
       "metaDescription": "AI WorkDeck 채팅방: 변호사와 리걸텍 개발자가 문서 작성, 플러그인, 스킬에 대해 이야기하는 실시간 채팅방입니다. 로그인하여 대화에 참여하세요.",
       "subtitle": "사이트 전체가 함께 사용하는 하나의 채팅방입니다. 최근 500개의 메시지만 보관됩니다 — 말은 흘러가는 법이죠.",
@@ -2221,7 +2333,6 @@
       "agplNeed": "WorkDeck 또는 그 파생물을 클로즈드 소스 제품/SaaS로 제공; AGPL 네트워크 상호작용 공개 의무를 준수하지 않고 네트워크 서비스 제공; 클로즈드 상용 배포를 위한 독점 같은 프로세스 플러그인/커스터마이징 탑재; 상표, 인증 마크 또는 공식 Certified 인증이 필요한 경우.",
       "agplFootnote": "전체 목록이 아니며, 자세한 내용은 저장소의 legal/ 폴더(COMMERCIAL-LICENSE 포함)를 참고하세요. 문의: hi@aiworkdeck.com.",
       "agplLegalLink": "COMMERCIAL-LICENSE 보기",
-      "ctaPrimary": "무료 다운로드",
       "ctaSecondary": "충전하고 잠금 해제"
     },
     "pro": {
@@ -2239,6 +2350,7 @@
       "footnote": "한도는 각 기간이 끝나면 소멸되며 현금으로 전환되지 않습니다. 지갑 결제를 활성화하지 않으면 추가 사용이 중단됩니다. 무제한 로컬 기능은 클라우드 스토리지 제한을 없애주지 않습니다.",
       "checkout": {
         "choosePlan": "프로 플랜 선택",
+        "pay": "결제하기",
         "monthly": "월간",
         "perMonth": "/ 월",
         "continue": "WeChat으로 결제",
@@ -2246,7 +2358,10 @@
         "scan": "위챗페이 · 퍼스널 프로",
         "qrHint": "결제 후 바로 이용이 시작됩니다. 일회성 구매 — 자동 갱신 없음.",
         "amountLabel": "금액",
-        "timeout": "결제 확인 시간이 초과되었습니다. 결제가 완료되었다면 잠시 후 계정 페이지를 확인해 주세요.",
+        "timeout": "결제가 아직 확인되지 않았습니다. 이미 결제하셨다면 다시 결제하지 마세요. 확인되면 자동으로 반영됩니다. 아직 결제하지 않으셨다면 위 코드를 계속 스캔할 수 있습니다.",
+        "expired": "이 코드는 만료되었습니다. 이미 결제하셨다면 다시 결제하지 마세요. 확인되면 자동으로 반영됩니다. 아직 결제하지 않으셨다면 새 코드를 받으세요.",
+        "expiredTitle": "결제가 아직 확인되지 않았습니다",
+        "newCode": "새 코드 받기",
         "failed": "주문을 생성할 수 없습니다",
         "retry": "재시도",
         "close": "나중에",
@@ -2284,11 +2399,10 @@
       "leadNote": "배포 범위를 정의하고 견적을 받으려면 이메일로 문의해 주세요."
     },
     "commercialBrief": {
-      "eyebrow": "Licensing",
       "title": "상업용 라이선스 및 인증",
       "body": "AGPL 외에 폐쇄형 소스 제공, 독점 플러그인, SaaS 운영, 공식 인증 마크가 필요하시다면, 상용 라이선스 및 인증(Certified) 프로그램(배포, 플러그인, 파트너 트랙)에 대해 저희와 상담해 주세요.",
       "disclaimer": "이 페이지는 상표권이나 인증을 부여하지 않습니다. 인증(Certified)/상표 사용은 서면 계약이 필요합니다.",
-      "cta": "이메일 hi@aiworkdeck.com",
+      "cta": "이메일 {email}",
       "mailSubject": "AI WorkDeck 상용 라이선스 / 인증(Certified) 문의"
     },
     "marketplaceAuthor": {
@@ -2316,7 +2430,7 @@
       },
       "refund": {
         "q": "환불 정책은 어떻게 되나요?",
-        "a": "환불은 구매 약관에 따릅니다. 환불을 원하시면 hi@aiworkdeck.com으로 이메일을 보내 주세요."
+        "a": "환불은 구매 약관에 따릅니다. 환불을 원하시면 {email}으로 이메일을 보내 주세요."
       },
       "regions": {
         "q": "중국 본토 사이트와 국제 사이트의 차이는?",
@@ -2379,7 +2493,8 @@
       "activeNote": "최근 30일 동안 텔레메트리를 보고한 설치입니다.",
       "downloads": "설치 프로그램 다운로드 수",
       "downloadsNote": "GitHub Releases의 모든 설치 프로그램 자산의 총 다운로드 수입니다.",
-      "asOf": "{time} 기준"
+      "asOf": "{time} 기준",
+      "usageStatsStopped": "국제 사이트는 더 이상 데스크톱 사용 통계를 받지 않습니다."
     },
     "reports": {
       "eyebrow": "반기별",
@@ -2466,7 +2581,6 @@
         "title": "변호사를 위한 IDE",
         "tagline": "잡무는 덜고, 법률 업무에 집중하세요.",
         "lead": "프로그래머에게는 오래전부터 IDE가 있었습니다. 파일, 편집, 검색, 버전 관리, AI가 한 창에 모여 있죠. AI WorkDeck은 이 인프라를 변호사에게 가져옵니다. 사건 단위로 정리하고, 모든 답변에 출처를 달고, 모든 변경을 기록으로 남깁니다.",
-        "download": "데스크톱 앱 다운로드",
         "star": "GitHub에서 Star",
         "meta": "커뮤니티 에디션 무료 · Windows / macOS · {count}개 인터페이스 언어",
         "watch": "소개 영상 보기",
@@ -2492,7 +2606,10 @@
       },
       "zoom": {
         "label": "제품 화면 스크린샷. 마우스를 올리면 확대되고, 움직이면 곳곳을 볼 수 있습니다. Ctrl을 누른 채 스크롤하거나 두 손가락으로 벌리면 더 확대됩니다. 키보드: + / − 확대·축소, 화살표 키 이동, Esc 원래대로.",
-        "hint": "드래그해서 살펴보기 · 다시 클릭하면 해제"
+        "hint": "드래그해서 살펴보기 · 다시 클릭하면 해제",
+        "labelTouch": "제품 화면 스크린샷. \"확대\"를 탭하면 자세히 볼 수 있습니다. 확대한 뒤 한 손가락으로 움직이거나 두 손가락으로 확대·축소하세요.",
+        "zoomIn": "확대",
+        "zoomOut": "원래대로"
       },
       "why": {
         "eyebrow": "왜 IDE인가",
@@ -2559,7 +2676,6 @@
       "final": {
         "line1": "시간은 본업에게 돌려주고,",
         "line2": "일은 한곳에 모으세요.",
-        "download": "무료 다운로드",
         "star": "GitHub에서 Star"
       }
     }
@@ -2693,7 +2809,7 @@
       "redaction": {
         "label": "마스킹(비공개 처리)",
         "title": "공유 전에 민감한 정보를 확인하세요.",
-        "body": "마스킹은 왼쪽 패널에서 열립니다. 파일을 선택하고 미리보기를 검토한 뒤 복사본을 생성하세요. 민감한 용어를 추가하고 번호 대체 또는 별표 마스킹 방식을 선택할 수 있습니다.",
+        "body": "마스킹은 왼쪽 패널에서 열립니다. 파일을 선택하고 미리보기를 끝까지 읽은 뒤 복사본을 생성하세요. 자동 인식에서 누락되는 항목이 있을 수 있으니, 빠진 내용은 민감한 용어로 추가하세요. 번호 대체 또는 별표 마스킹 방식을 선택할 수 있습니다.",
         "points": [
           "LLM 호출 없이 로컬 규칙으로 처리",
           "DOCX, 텍스트 기반 PDF 및 UTF-8 텍스트",
@@ -2740,6 +2856,8 @@
     }
   },
   "adminSites": {
+    "priorityReview": "우선 검토 필요",
+    "reviewOverdue": "30일 초과",
     "lastLoginAt": "마지막 로그인",
     "lastLoginUnknown": "기록 없음",
     "lastLoginHint": "웹사이트 또는 클라이언트 로그인 성공 시간입니다. 기록되지 않은 이전 로그인은 복원할 수 없습니다.",
@@ -2815,6 +2933,7 @@
     "retention": "요약, 질문, 답변 및 출처 연결은 클라우드 계정에 저장됩니다. 도우미를 끄면 요약과 도우미 대화가 삭제되지만 원본 파일은 삭제되지 않습니다. 새 대화를 시작해도 이전 기록은 삭제되지 않습니다. 이 페이지의 계정 및 데이터 삭제 창구로 삭제를 요청할 수도 있습니다.",
     "report": "콘텐츠 신고에는 직접 제출한 설명과 필요한 계정, 플랫폼, 대화 식별 및 처리 기록이 포함됩니다. 지원 처리에 사용되며 자동 분류가 활성화되면 설정된 AI 서비스에서 처리할 수 있습니다. 이 신고 기능은 전체 대화, 프로젝트 파일 또는 실행 로그를 자동 첨부하지 않습니다.",
     "relayInbox": "**모바일 상시 지시 수신함(실시간 메모리 중계, 클라우드에 저장하지 않음).** 모바일에서 상시 지시 항목을 보거나 처리하면 요청은 기존 애드인 클라우드 백엔드(addin.aiworkdeck.com / addin.workdeck.ai)를 메모리상으로만 거쳐 온라인 상태인 귀하의 데스크톱으로 전달됩니다. 데스크톱은 보고 요약을 반환하고 귀하의 결정을 로컬에서 적용합니다. 클라우드 데이터베이스, 디스크, 로그에는 아무것도 저장되지 않습니다.",
+    "relayInboxIntl": "**모바일 상시 지시 수신함(실시간 메모리 중계, 클라우드에 저장하지 않음).** 모바일에서 상시 지시 항목을 보거나 처리하면 요청은 당사의 기존 애드인 클라우드 백엔드(addin.aiworkdeck.com / addin.workdeck.ai)를 메모리상으로만 거쳐 온라인 상태인 귀하의 데스크톱으로 전달됩니다. 데스크톱은 보고 요약을 반환하고 귀하의 결정을 로컬에서 적용합니다. 해당 내용은 클라우드 데이터베이스나 디스크에 저장되지 않으며 로그에도 기록되지 않습니다.",
     "relayAssistants": "**모바일에서 어시스턴트와 대화하고 상시 지시 보기(실시간 중계, 클라우드에 저장하지 않음).** 휴대폰에서 어시스턴트와 상시 지시의 상태를 보거나 어시스턴트와 대화할 때, 귀하가 한 말, 어시스턴트의 답변, 어시스턴트와 상시 지시의 이름·내용·사건명·진행 상황·비용, 그리고 작업 중인 파일 이름은 당사 클라우드를 통해 귀하의 휴대폰과 현재 온라인 상태인 귀하의 컴퓨터 사이에서 실시간으로 중계됩니다. 대화는 귀하의 컴퓨터에서 처리되고 컴퓨터에 저장되며, 클라우드는 메모리상으로만 중계할 뿐 데이터베이스에 기록하거나 디스크에 저장하거나 내용을 로그로 남기지 않습니다. 컴퓨터가 오프라인이면 휴대폰에는 오프라인이라는 표시만 나타납니다.",
     "assistantContext": "어시스턴트의 프로필과 기억은 귀하의 컴퓨터에만 저장됩니다. 해당 어시스턴트와 대화하거나 어시스턴트가 상시 지시를 수행할 때, 이는 컨텍스트로서 귀하가 선택한 AI 모델로 전송됩니다."
   },
@@ -2825,6 +2944,32 @@
   "videosPage": {
     "nonlitLangNote": "영어 내레이션과 영상에 포함된 중국어 자막이 제공됩니다.",
     "episodeEyebrow": "{series} · {n}화",
+    "searchPlaceholder": "무엇을 하고 싶으세요? 예: 녹음을 텍스트로",
+    "searchEmpty": "영상을 찾지 못했습니다. 다른 말로 검색해 보세요.",
+    "searchClear": "지우기",
+    "searchWords": {
+      "ep-start-01": "설치 권한 로그인 가입 마이크",
+      "ep-start-03": "레이아웃 설정 패널",
+      "ep-start-04": "피드백 오류 문의",
+      "ep-lit-01": "휴대폰 모바일 동기화 사진 업로드",
+      "ep-lit-02": "OCR 문자 인식 이미지",
+      "ep-lit-03": "녹음 전사 받아쓰기 회의 음성",
+      "ep-lit-04": "근거 자료 연결 링크 인용",
+      "ep-lit-05": "타임라인 연표 차트",
+      "ep-lit-06": "기업 회사 법령 법률 검색",
+      "ep-lit-07": "브라우저 웹",
+      "ep-lit-08": "클립보드 복사 붙여넣기",
+      "ep-lit-09": "비식별화 개인정보 가리기",
+      "ep-lit-10": "버전 기록 복원 실행 취소",
+      "ep-lit-11": "변환 내보내기 Word PDF",
+      "ep-nonlit-08": "변경 내용 추적 검토 수락 거부 계약",
+      "ep-nonlit-12": "실사 일괄 표",
+      "ep-team-01": "캘린더 일정 업무량",
+      "ep-team-02": "업무 기록 시간 청구",
+      "ep-team-03": "자료 수집 업로드 고객 포털",
+      "ep-ext-01": "마켓 설치",
+      "ep-ext-02": "회의록 전사 텐센트 미팅"
+    },
     "backToAll": "전체 영상",
     "prev": "이전 화",
     "next": "다음 화",
@@ -2845,6 +2990,9 @@
       "lit": "소송 실무",
       "team": "팀 협업",
       "ext": "확장 기능"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "자동 인식에서 누락되는 항목이 있을 수 있습니다. 사본을 끝까지 읽어 본 후 AI에 맡기세요."
     },
     "episodes": {
       "ep-nonlit-01": "실사: 체크리스트와 원본 첨부자료 대조",
@@ -2898,18 +3046,27 @@
       "registryLinkLabel": "국가기업신용정보공시시스템",
       "registrationAuthority": "등록 기관",
       "legalRepresentative": "법정 대표자",
-      "registryText": "중국어 등록 명칭 또는 통합사회신용코드로 회사 등록 정보를 확인할 수 있습니다."
+      "registryText": "중국어 등록 명칭 또는 통합사회신용코드로 회사 등록 정보를 확인할 수 있습니다.",
+      "intl": {
+        "intro": "AI WorkDeck은 오픈 소스 AI 작업 공간입니다. 국제 사이트는 {company}에서 운영합니다.",
+        "companyName": "회사명",
+        "registeredOffice": "등록 사무소",
+        "registryLinkLabel": "델라웨어주 법인 검색",
+        "registryText": "회사명 또는 파일 번호로 검색하여 회사 등록 사항을 확인할 수 있습니다."
+      }
     },
     "operator": "서비스 운영자",
     "controller": "개인정보 처리자",
     "identity": "{role}: {company}. 중국 베이징에 설립되었습니다. 통합사회신용코드: {number}. 등록 주소: {address}. 연락처: {email}.",
-    "separateServices": "{site} 및 {otherSite}는 동일한 회사에서 운영하지만 인프라, 데이터베이스, 계정, 비밀번호, 잔액, 구매한 이용 권한 및 계정 키는 분리되어 있으며 이전할 수 없습니다. 다른 사이트를 이용하려면 별도로 가입하고 해당 이용약관과 개인정보 처리방침을 확인하세요.",
-    "crossBorder": "운영자 및 개인정보 처리자는 중국 본토에 있으며 국제 서비스는 싱가포르에서 호스팅되고 다른 국가의 공급업체도 이용합니다. EEA, 영국 또는 이전 규정이 있는 다른 국가에 거주하는 경우 다음과 같은 상황에서 개인정보가 국외로 이전됩니다.",
+    "identityIntl": "{role}: {company}. 미국 델라웨어주에서 설립된 법인(corporation)입니다. 델라웨어주 파일 번호: {number}. 등록 사무소: {address}. 연락처: {email}.",
+    "separateServices": "{site} 사이트는 {mainlandCompany}에서 운영합니다. {otherSite} 사이트는 국제 사이트로, {intlCompany}에서 자체 약관에 따라 운영합니다. 두 서비스의 데이터베이스, 계정, 비밀번호, 잔액, 구매한 이용 권한 및 계정 키는 서로 분리되어 있으며 이전할 수 없습니다. 다른 사이트를 이용하려면 해당 사이트에서 가입하고 그 사이트의 이용약관과 개인정보처리방침을 확인하십시오.",
+    "separateServicesIntl": "{site} 사이트는 당사가 운영하는 국제 사이트입니다. {otherSite} 사이트는 중국 본토를 위한 별도의 서비스로, {mainlandCompany}(“Beijing Gongfu”)에서 자체 약관에 따라 운영합니다. 두 서비스의 데이터베이스, 계정, 비밀번호, 잔액, 구매한 이용 권한 및 계정 키는 서로 분리되어 있으며 이전할 수 없습니다. 다른 사이트를 이용하려면 해당 사이트에서 가입하고 그 사이트의 이용약관과 개인정보처리방침을 확인하십시오.",
+    "crossBorder": "당사는 미국 회사입니다. 국제 사이트의 주요 서비스와 데이터베이스는 싱가포르에서 호스팅됩니다. Beijing Gongfu는 중국 본토에 있고, 서버 및 백업 저장소 계정을 보유하며, 중국 본토에서 그곳의 데이터에 접근할 수 있습니다. 당사는 또한 제6조에 열거된 다른 국가 및 지역의 제공업체를 이용합니다. GitHub에 연결할 수 없으면 데스크톱 애플리케이션은 베이징에 있는 서버인 www.aiworkdeck.com에서 업데이트 파일을 내려받으며, 이 서버는 귀하의 IP 주소, 요청 시각 및 요청 URL을 수신합니다.",
     "controllerHosting": "중국 본토(처리자); 싱가포르(호스팅)",
     "revision": "회사 정보 수정일: {date}",
     "financialRetention": "해당 회계연도 말일부터 최소 7년간 보관하며, 적용 법률이 요구하면 더 오래 보관합니다. 계정을 폐쇄해도 이 기간은 단축되지 않습니다. 기록은 회계 목적으로만 접근을 제한하여 보관합니다.",
     "mobileHostingCn": "중국 서비스의 서버와 객체 저장소는 중국 본토에 있습니다.",
-    "mobileHostingIntl": "국제 서비스의 서버와 객체 저장소는 싱가포르에 있습니다."
+    "mobileHostingIntl": "국제 서비스는 싱가포르에 있는 서버와 객체 저장소를 사용합니다. 서버 및 백업 저장소 계정은 Beijing Gongfu가 보유하고, 휴대폰 업로드 저장소 계정은 Zhen Shan Mei Grace Legacy Limited(홍콩)가 보유합니다. 웹사이트 개인정보처리방침 제6조를 참조하십시오."
   },
   "contributorsPage": {
     "metaTitle": "기여자 | AI WorkDeck",
@@ -2935,5 +3092,17 @@
     "dataCreditsTitle": "데이터 출처",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "AI 모델 이용 가능 지역 판단에는 CC BY 4.0 라이선스의 IP to Country Lite 데이터베이스를 사용합니다."
+  },
+  "accountReady": {
+    "title": "계정이 준비되었습니다",
+    "signedInAs": "계정: {account}",
+    "downloadMac": "Mac용 다운로드",
+    "downloadWin": "Windows용 다운로드",
+    "downloadOther": "데스크톱 앱 다운로드",
+    "downloading": "다운로드 중",
+    "downloadingNext": "설치가 끝나면 앱을 열고 이 계정으로 로그인하세요.",
+    "web": "지금 브라우저에서 시작하기",
+    "webNote": "설치가 필요 없습니다. 처음 열 때 약 100MB를 내려받습니다.",
+    "account": "내 계정으로 가기"
   }
 }

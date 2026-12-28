@@ -30,7 +30,7 @@ fs.writeFileSync(path.join(cwd, 'data', 'users.json'), JSON.stringify(
 const mgmt = await import('@/lib/openrouter-mgmt');
 (await import('@/lib/fx-rate')).__setFxFetchForTests(async () => { throw new Error('fx offline'); });
 const quota = await import('@/lib/ai-quota');
-const { getAiSpendableBalance, centsFromUsd } = quota;
+const { getAiSpendableBalance } = quota;
 const { grantCredits } = await import('@/lib/credits');
 const { getBalance } = await import('@/lib/wallet');
 const { withTransaction } = await import('@/lib/db');
@@ -166,7 +166,9 @@ console.log('  OK  upstream error within budget: same responses as before');
 
 // --- F: money: A's usage 0 -> 3 USD charged exactly once despite all the overlapping reads ---
 await settle();
-const owed = centsFromUsd(3, RATE, MARGIN);
+// whole cents of an exact charge; the rest is carried (lib/ai-carry.ts)
+const wholeCents = (usd: number, rate: number, margin: number) => Math.floor(usd * rate * margin * 100 + 1e-6);
+const owed = wholeCents(3, RATE, MARGIN);
 assert.strictEqual(bal0A + 500 - getBalance(aId), owed, `charged once: ${owed} cents`);
 // --- H (dev-board#2138): production budget. A last sync minutes old answers at once (was: wait on OpenRouter
 // after 60 s, ~1 s from SG); past 10 min the read waits for the fresh sync again. Money is unaffected (F above).

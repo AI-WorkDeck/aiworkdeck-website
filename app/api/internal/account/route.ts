@@ -1,3 +1,5 @@
+import { isReviewIdentity } from '@/lib/review-account';
+import { CONSENT_WITHDRAWN, consentWithdrawn, newPaymentRefusal, TERMS_VERSION } from '@/lib/terms-consent';
 import { egressQuote,reserveEgress,settleEgress,type EgressRequest } from '@/lib/postpaid-egress';
 import { cloudState, acceptPostpaid, acknowledgeNotification, claimCleanup, completeCleanup, finishCleanup, resumeCloud, beginPaymentReview, endPaymentReview, reconcileCleanup, acknowledgeCleanupReconciled } from '@/lib/postpaid';
 import { recordStorage, storageBaseline, type StorageEvent } from '@/lib/postpaid-meter';
@@ -221,7 +223,8 @@ function handleResolve(body: Record<string, unknown>): NextResponse {
   const email = typeof body.email === 'string' ? body.email.trim() : '';
   // **只认布尔 true**（见文件头红线一）。漏传、传字符串 "true"、传 1，
   // 一律当没传——这个默认值站在「不建号」那边是本口子最重要的一条约束。
-  const create = body.create === true;
+  // 国际站不在这里建号：手机充值页没有展示条款。查无账户时按「只查」回 404，手机端提示还没有关联账户，此时还没有下单付款
+  const create = body.create === true && (TERMS_VERSION === null || isReviewIdentity(email.trim().toLowerCase()));
 
   // 恰好给一个。两个都给意味着调用方自己都没想清楚这个用户是谁——
   // 静默挑一个会让「同一个人建出两个账号」这类事故只在事后才浮现。
@@ -407,19 +410,23 @@ async function handleCreateRecharge(
 
   let productId = '';
   let wxCode = '';
+  // 重放同一张单时不看今天的档位表：App 被杀后要拿回原来那张单，哪怕档位已改价或下架。
+  const existing = findOrderByIdempotencyKey(userId, idempotencyKey);
+  const replay = !!existing && existing.kind === 'recharge' && existing.amount === amountCents &&
+    (existing.terms?.shopProductId ?? existing.skuId ?? '') === (typeof body.productId === 'string' && (isNativeIap || isWxvp) ? body.productId : '');
   if (isAppstore) {
     // Apple 内购的档位表在 `lib/payments/appstore-catalog.ts`（官网是价格权威，
     // ASC 上的商品与手机端契约是另外两份拷贝）。校验口径与 wxvp 那支逐条相同：
     // 档位必须存在、金额必须严格相等，绝不按请求体给的金额建单。
     productId = typeof body.productId === 'string' ? body.productId : '';
     const expected = appstoreFaceValue(productId);
-    if (expected === undefined || expected !== amountCents) {
+    if (!replay && (expected === undefined || expected !== amountCents)) {
       return fail(400, 'product_mismatch');
     }
   } else if (isGooglePlay) {
     productId = typeof body.productId === 'string' ? body.productId : '';
     const expected = googleplayFaceValue(siteConfig.currency, productId);
-    if (expected === null || expected !== amountCents) {
+    if (!replay && (expected === null || expected !== amountCents)) {
       return fail(400, 'product_mismatch');
     }
   } else if (isWxvp) {
@@ -431,7 +438,7 @@ async function handleCreateRecharge(
       : undefined;
     // 档位与金额必须严格相等。**官网是价格权威**：小程序旧版本上的过期档位、
     // 或被改过的请求，都在这里被拦下，绝不按请求体给的金额建单。
-    if (expected === undefined || expected !== amountCents) {
+    if (!replay && (expected === undefined || expected !== amountCents)) {
       return fail(400, 'product_mismatch');
     }
     wxCode = typeof body.wxCode === 'string' ? body.wxCode.trim() : '';
@@ -448,7 +455,6 @@ async function handleCreateRecharge(
           ? wxpayAppAdapter
           : getPaymentAdapter();
 
-  const existing = findOrderByIdempotencyKey(userId, idempotencyKey);
   if (existing) {
     // 已付的单没有二维码可给了，回放一张过期的收款码只会让用户再付一次。
     // 带上 outTradeNo：App 被杀后重放时它可能没存下单号，靠这个才能转去 query。
@@ -506,6 +512,7 @@ async function handleCreateRecharge(
       currency: adapter.currency,
       // 内购单把 productId 落进 skuId：确认时要拿它跟回执里的 productId 对。
       ...(isNativeIap ? { skuId: productId } : {}),
+      ...(productId ? { shopProductId: productId } : {}),
       idempotencyKey,
     });
   }
@@ -557,6 +564,12 @@ async function handleCreateRecharge(
       amountCents,
       ...charge.appPay,
     });
+  }
+
+  if (charge.channel === 'stripe' && charge.present === 'finished') {
+    // 已付过的收银台：到账就结算，在途就等，绝不再开一个
+    const paid = charge.settlement.paid && settleFromChannel(charge.settlement).ok;
+    return fail(409, paid ? 'order_already_paid' : 'payment_processing', { outTradeNo });
   }
 
   if (charge.channel === 'stripe') {
@@ -667,7 +680,7 @@ const MAX_SIGNED_TRANSACTION_LEN = 32 * 1024;
  * 3. **productId == order.skuId**。防「买 50 的档、拿去结 300 的单」。
  * 4. **transactionId 没被用过**。苹果的收据可以无限次重放（客户端确认成功前
  *    不该 finish，所以重放本来就是正常流程），一张收据只许结一张单。
- * 5. **面值取目录表**，不取苹果 JWS 里的 price/currency（见 appstore-catalog.ts
+ * 5. **金额取订单上的**（建单时按目录表核过），不取苹果 JWS 里的 price/currency（见 appstore-catalog.ts
  *    的币种坑）；苹果实收的那几个字段只落 `orders.providerMeta` 作对账。
  *
  * `outTradeNo` 可省：App 被杀、换设备重装后 `Transaction.unfinished` 里的交易
@@ -730,12 +743,7 @@ async function handleConfirmAppstore(
     return fail(400, 'transaction_invalid');
   }
 
-  // 目录表面值必须与订单金额一致。建单时校过一次，这里再校一次是因为
-  // 档位表可能在建单之后改过——那种情况下宁可人工处理，也不按新价结旧单。
-  if (appstoreFaceValue(productId) !== order.amount) {
-    console.error(`[internal account] 档位面值与订单金额不符 ${order.outTradeNo}: ${productId}`);
-    return fail(400, 'transaction_invalid');
-  }
+  // 不再跟今天的档位表比面值：档位与金额在建单时已核过，订单保持那时的金额；收据只证明买的是这一档。
 
   // 一张收据只许结一张单。已经挂在**别的**单上 → 409。
   const owner = findOrderByTransactionId('appstore', transactionId);
@@ -916,7 +924,7 @@ async function handleDeleteAccount(userId: string): Promise<NextResponse> {
     return fail(502, 'key_disable_failed', { message: result.message });
   }
 
-  return NextResponse.json({ deleted: true, deletedAt: result.deletedAt, notes: result.notes });
+  return NextResponse.json({ deleted: true, deletedAt: result.deletedAt, cleaning: result.cleaning, message: result.message, notes: result.notes });
 }
 
 // ---------------------------------------------------------------------------
@@ -977,6 +985,17 @@ export async function POST(request: NextRequest) {
 
     // 绑定了包晴天的律师：读余额/云状态前刷新积分快照（展示用；充值、订阅照常）。
     if (action === 'balance' || action === 'cloud-state') await refreshBqtSnapshot(user.id);
+
+    // 撤回出境同意以后不再收款或出售，手机应用商店的也不建单
+    if ((action === 'create-recharge' || action === 'create-pro') && consentWithdrawn(user.id)) return fail(409, CONSENT_WITHDRAWN.code);
+
+    // 国际站没有点「同意换约」的老账户：手机上经应用商店的充值照常（款项进商店原来的卖家账户），
+    // 只拦走官网收款通道的单。已付款的那笔照常回放
+    if (action === 'create-recharge' && body.channel !== 'appstore' && body.channel !== 'googleplay'
+      && !(typeof body.idempotencyKey === 'string' && findOrderByIdempotencyKey(user.id, body.idempotencyKey)?.status === 'paid')) {
+      const refusal = newPaymentRefusal(user);
+      if (refusal) return fail(409, refusal.code);
+    }
 
     if (action === 'egress-quote') return NextResponse.json(egressQuote(String(body.bytes??''),user.id,typeof body.resourceHash==='string'?body.resourceHash:undefined,typeof body.exportCaseId==='string'?body.exportCaseId:undefined));
     if (action === 'egress-reserve') return NextResponse.json(reserveEgress(user.id,body as unknown as EgressRequest));

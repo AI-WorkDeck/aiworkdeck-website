@@ -281,3 +281,21 @@ test('automatically retries recoverable stream errors and pre-mutation tool erro
   });
 });
 
+
+test('a step refused for a withdrawn consent is no open charge; the paid step before it keeps its receipt (dev-board#2650)', async () => {
+  const refusal = status => { const err = Error('consent_required'); err.code = 'consent_required'; if (status) err.status = status; return err; };
+  const twoSteps = status => {
+    let step = 0;
+    return run({ uuid: () => `request-${++step}`, stream: async (payload, { onEvent }) => {
+      if (payload.agentStep === 1) throw refusal(status);
+      for (const [name, value] of settledEvents(payload, { kind: 'tool' })) onEvent(name, name === 'tool_calls' ? { ...value, requestId: payload.requestId } : value);
+    } });
+  };
+  const refused = await twoSteps(403);
+  assert.equal(refused.error.code, 'consent_required');
+  assert.equal(refused.requests.length, 1);
+  assert.equal(refused.requests[0].receipt.chargedCents, 4);
+  assert.equal(refused.chargeStatus, 'settled');
+  assert.equal(refused.chargedCents, 4);
+  assert.equal((await twoSteps()).requests.length, 2, 'refused after the reservation: that call still has to be looked up');
+});

@@ -105,6 +105,11 @@ export function posterSrc(id: string): string {
     return findEpisode(id)?.poster ?? `/api/video?id=${encodeURIComponent(id)}&kind=poster`;
 }
 
+/** 列表封面：800×450 的小图，随仓库发布。换片子的封面时，同时更新 public/images/videos/thumbs/<id>.webp */
+export function posterThumbSrc(id: string): string {
+    return `/images/videos/thumbs/${id}.webp`;
+}
+
 export function formatDuration(sec: number): string {
     return `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
 }

@@ -269,6 +269,7 @@ console.log('\n[6] 支持订单不会充值，Stripe 回跳和异步到账');
   const originalRequest = proto._makeRequest;
   let checkout: any;
   proto._makeRequest = async (method: string, endpoint: string, params: unknown) => {
+    if (method === 'GET') throw Object.assign(new Error('No such checkout.session'), { code: 'resource_missing' });
     assert.strictEqual(method, 'POST');
     assert.strictEqual(endpoint, '/v1/checkout/sessions');
     checkout = params;
@@ -316,6 +317,8 @@ console.log('\n[6] 支持订单不会充值，Stripe 回跳和异步到账');
     ok('金额安全整数、匿名限额币种正确、充值仍要求登录');
 
     const { generateApiKey } = await import('@/lib/api-keys');
+    const { agreed } = await import('./agreed-account.mjs');
+    agreed(userId);
     const authorization = `Bearer ${generateApiKey(userId).key!.plaintextKey}`;
     const { getPaymentAdapter } = await import('@/lib/payments');
     const adapter = getPaymentAdapter();

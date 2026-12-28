@@ -28,6 +28,7 @@ const billing = await import('@/lib/platform-ai/billing');
 const m = await import('@/lib/bqt-member');
 const { settleAiUsage } = await import('@/lib/ai-usage');
 const webStore = await import('@/lib/web-ai/store');
+const { giveConsent } = await import('@/lib/web-ai/consent');
 const { validateInput } = await import('@/lib/web-ai/contract');
 const { POST: chat } = await import('@/app/api/account/ai/v1/chat/completions/route');
 const { POST: keyRoute } = await import('@/app/api/account/ai-key/route');
@@ -202,6 +203,7 @@ await check('one in-flight points request per lawyer; a concurrent one is paid f
 await check('Web AI (fixed Qwen model) is paid from the wallet for linked lawyers', async () => {
   const input = validateInput({ requestId: randomUUID(), language: 'zh', mode: 'chat', message: 'hi', history: [], document: { id: randomUUID(), version: 0, name: 'a', text: '' } });
   const cents = webStore.webReserveCents(input, 10, 1);
+  giveConsent(lawyer.id);
   const row = webStore.reserveRequest(lawyer.id, input, 10, 1);
   assert.equal(row.reserveCents, cents); assert.notEqual(JSON.parse(row.fundingJson)?.line, 'bqt');
   assert.equal(getBalance(lawyer.id), 10000 - cents);
@@ -229,6 +231,17 @@ await check('non-DeepSeek models are paid from the wallet at the wallet margin (
   assert.equal(getBalance(lawyer.id), 10000 - 50);
   assert.equal(count('SELECT COUNT(*) n FROM bqt_consume'), n);
   withTransaction(d => grantCredits(d, { userId: lawyer.id, pool: 'topup', amountCents: 50, ledgerKind: 'recharge' }));
+});
+
+await check('a linked lawyer never gets qwen4-max as the default: their DeepSeek ID is not a Bailian model, and Bailian lists qwen4-max first', async () => {
+  const { GET: modelsRoute } = await import('@/app/api/account/ai/v1/models/route');
+  const { clearCatalogCache } = await import('@/lib/platform-ai/catalog');
+  const ids = ['qwen4-max', 'qwen3.8-max', 'deepseek-v4.1-flash-1017'], saved = globalThis.fetch;
+  const snapshot = (models: string[]) => { for (const f of ['authorized.json', 'available.json']) fs.writeFileSync(f, JSON.stringify({ workspaceId: 'ws-test', models })); clearCatalogCache(); };
+  snapshot(ids);
+  globalThis.fetch = async () => Response.json({ success: true, output: { total: 3, models: ids.map(model => ({ ...rawModel, model })) } });
+  try { assert.equal((await (await modelsRoute(callRequest(lawyerToken))).json()).defaultModel, 'qwen3.8-max'); }
+  finally { globalThis.fetch = saved; snapshot(['deepseek-v4.1-flash-1017']); }
 });
 
 await check('tunnel off: the lawyer is back on the original wallet path', async () => {

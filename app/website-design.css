@@ -27,7 +27,7 @@
 .site-shell :focus-visible { outline: 2px solid var(--king-forest); outline-offset: 4px; }
 .site-shell main { min-width: 0; }
 .site-shell section[id] { scroll-margin-top: 96px; }
-.skip-link { position: fixed; left: 16px; top: -64px; padding: 12px 20px; z-index: 100; background: var(--neutral-white); color: var(--ink); border: 1px solid var(--king-forest); border-radius: 6px; }
+.skip-link { position: fixed; inset-inline-start: 16px; top: -64px; padding: 12px 20px; z-index: 100; background: var(--neutral-white); color: var(--ink); border: 1px solid var(--king-forest); border-radius: 6px; }
 .skip-link:focus { top: 12px; }
 .edition-container { width: min(1120px, calc(100% - 80px)); margin-inline: auto; }
 .edition-home { background: var(--neutral-white); }

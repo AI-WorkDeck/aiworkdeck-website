@@ -7,9 +7,10 @@ import { getSpendableBalance,spendCredits,refundSpend } from './credits';
 import { captureServiceFunding,type ServiceFunding } from './subscription';
 import { getExchangeRateInfo } from './ai-config';
 import { getUserMarginMultiplier,CIRCLE_DEEPSEEK_SOURCE_KIND,getCircleDeepseekBalanceCents } from './circle-firms';
-import { getActiveKeyRow,encryptKeyMaterial,queueKeyReplacement } from './openrouter-keys';
+import { getActiveKeyRow,encryptKeyMaterial,holdForClosedAccount,queueKeyReplacement } from './openrouter-keys';
 import { lastFullSignOut } from './sign-in-changes';
 import * as mgmt from './openrouter-mgmt';
+import { addAiCharge,exactCents,sub } from './ai-carry';
 import { cloudState } from './postpaid';
 import { settleUsage,type QuotaState } from './ai-quota';
 interface Budget {userId:string;ledgerId:number|null;remainingCents:number;state:string;generation:string;expiresAt:string;keyHash:string|null;settledUsageUsd:number;usageBaseUsd:number;chargedCents:number;fundingJson:string;exchangeRate:number;margin:number}
@@ -20,15 +21,15 @@ const row=(userId:string)=>getDb().prepare('SELECT * FROM postpaid_external_budg
  */
 export function settleBudgetUsage(db:Database.Database,current:Budget,usageUsd:number):void {
     if(!(usageUsd>current.settledUsageUsd))return;
-    const {userId}=current,cumulative=Math.ceil((usageUsd-current.usageBaseUsd)*current.exchangeRate*current.margin*100);
-    const cents=Math.max(0,cumulative-current.chargedCents);
+    const {userId}=current,cents=addAiCharge(db,userId,exactCents(sub(usageUsd,current.settledUsageUsd),current.exchangeRate,current.margin));
     if(current.ledgerId)refundSpend(db,current.ledgerId);
     const funding=JSON.parse(current.fundingJson) as ServiceFunding;
     if(cents)spendCredits(db,{userId,amountCents:cents,ledgerKind:'ai_alloc',funding,delivered:true,excludeSourceKinds:[CIRCLE_DEEPSEEK_SOURCE_KIND],meta:{service:'openrouter',phase:'settle',keyHash:current.keyHash,usageFrom:current.settledUsageUsd,usageTo:usageUsd}});
     const left=Math.max(0,current.remainingCents-cents);
+    // usageBaseUsd / chargedCents are read only by builds before migration 63: rebased here so a rollback never recharges the carried fraction.
     // Still-open provider capacity retains its ORIGINAL funding authorization, even across expiry.
     const hold=left?spendCredits(db,{userId,amountCents:left,ledgerKind:'ai_alloc',funding,delivered:true,excludeSourceKinds:[CIRCLE_DEEPSEEK_SOURCE_KIND],meta:{service:'openrouter',phase:'external_reserve'}}):null;
-    db.prepare('UPDATE postpaid_external_budget SET ledgerId=?,remainingCents=?,settledUsageUsd=?,chargedCents=? WHERE userId=?').run(hold?.id??null,left,usageUsd,cumulative,userId);
+    db.prepare('UPDATE postpaid_external_budget SET ledgerId=?,remainingCents=?,settledUsageUsd=?,usageBaseUsd=?,chargedCents=0 WHERE userId=?').run(hold?.id??null,left,usageUsd,usageUsd,userId);
     db.prepare('UPDATE openrouter_keys SET settledUsageUsd=?,usageReadAt=? WHERE userId=? AND orKeyHash=?').run(usageUsd,new Date().toISOString(),userId,current.keyHash);
 }
 /** A replaced key: settle its final usage, then unbind it. The reservation stays and moves to the next key. False = the budget uses another key. */
@@ -97,11 +98,12 @@ export async function syncPostpaidOpenRouter(userId:string):Promise<QuotaState> 
             const superseded=withTransaction(db=>{
                 db.prepare('INSERT INTO openrouter_keys(userId,orKeyHash,limitUsd,createdAt,encKey,settledUsageUsd,fundingJson,mgmtAccount) VALUES(?,?,?,?,?,0,?,?)').run(userId,created.hash,created.limitUsd,now,encryptKeyMaterial(created.key),budget.fundingJson,mgmt.currentMgmtAccount());
                 db.prepare('UPDATE postpaid_external_budget SET keyHash=? WHERE userId=? AND generation=?').run(created.hash,userId,generation);
-                if(lastFullSignOut(userId)===signedOut)return false;
-                queueKeyReplacement(db,userId,new Date().toISOString());return true;
+                if(holdForClosedAccount(db,userId))return 'account_closed';
+                if(lastFullSignOut(userId)===signedOut)return null;
+                queueKeyReplacement(db,userId,new Date().toISOString());return 'key_superseded';
             });
-            // The password changed while the key was being made: never hand it out, replace it on the next sync.
-            if(superseded){wroteProvider=false;throw new Error('key_superseded');}
+            // The password changed or the account closed while the key was being made: never hand it out. The next sync replaces it, or the closing disables it.
+            if(superseded){wroteProvider=false;throw new Error(superseded);}
             budget=row(userId)!;key=getActiveKeyRow(userId);
         } else if(budget.keyHash) {
             wroteProvider=true;await mgmt.setPostpaidKeyBudget(budget.keyHash,budget.settledUsageUsd+remainingUsd,disable);

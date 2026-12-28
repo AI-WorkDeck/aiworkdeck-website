@@ -10,7 +10,7 @@ import { formatSiteAmount } from '@/lib/site-config';
 import { signupGrantDisplay, signupGrantLine } from '@/lib/signup-grant-display';
 
 /** 按需使用方案：本地免费起步、充值和功能解锁，保留开源许可入口。 */
-export function OpenSourceCard({ lang, p, grantLabels }: { lang: Locale; /** dict.pricingPage.openSource */ p: any; grantLabels?: any }) {
+export function OpenSourceCard({ lang, p, download, grantLabels }: { lang: Locale; /** dict.pricingPage.openSource */ p: any; download: string; grantLabels?: any }) {
     const grant = signupGrantDisplay(lang);
     const grantLine = grant && grantLabels ? signupGrantLine(grant, grantLabels) : null;
 
@@ -32,7 +32,7 @@ export function OpenSourceCard({ lang, p, grantLabels }: { lang: Locale; /** dic
             <CardFooter className="flex flex-col gap-2.5 pt-2">
                 <Link href={`/${lang}/start`} className="w-full">
                     <Button className="w-full gap-2 bg-neutral-dark-bg font-bold text-white shadow-sm hover:bg-neutral-dark-bg/90">
-                        <Download className="h-4 w-4" /> {p.ctaPrimary}
+                        <Download className="h-4 w-4" /> {download}
                     </Button>
                 </Link>
                 <Link href={`/${lang}/account`} className="w-full">

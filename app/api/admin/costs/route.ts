@@ -1,5 +1,7 @@
+import { siteConfig } from '@/lib/site-config';
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/admin';
+import { mailConfigured } from '@/lib/mail-transport';
 import {
     listCostAccounts,
     gatewayCostDetail,
@@ -20,11 +22,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
         accounts: listCostAccounts(),
         gatewayDetail: gatewayCostDetail(),
-        alertMailConfigured: !!(
-            process.env.AWD_COST_ALERT_EMAIL &&
-            process.env.AWD_MAIL_RESEND_KEY &&
-            process.env.AWD_MAIL_FROM
-        ),
+        gatewayCurrency: siteConfig.currency,
+        alertMailConfigured: !!process.env.AWD_COST_ALERT_EMAIL && mailConfigured(),
         storage: { relay: await relayStorageUsage(), oss: await relayOssUsage() },
         // W21-post: intl per-request settlement vs the aggregate backstop (empty on cn).
         openrouterSettlement: perRequestSettlementSummary(),

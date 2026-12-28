@@ -5,12 +5,14 @@ import { siteConfig } from '@/lib/site-config';
 import { createHash } from 'crypto';
 import { getDb, withTransaction } from '@/lib/db';
 import { spendCredits, refundSpend, InsufficientCreditsError } from '@/lib/credits';
+import { addAiCharge, ceilCents, decString, exactCents } from '@/lib/ai-carry';
 import { captureServiceFunding, type ServiceFunding } from '@/lib/subscription';
+import { requireConsent } from './consent';
 import { WebError, WEB_MODEL, PRICE_CAP, reserveUsdFor, type WebInput, type WebPrice } from './contract';
 export interface WebRequestRow {
   userId: string; requestId: string; payloadHash: string; state: 'reserved' | 'submitted' | 'usage_pending' | 'settled' | 'released' | 'refunded_pending';
   model: string; reserveCents: number; reserveLedgerId: number; fundingJson: string; exchangeRate: number; margin: number;
-  createdAt: string; updatedAt: string; generationId: string | null; costUsd: number | null; chargedCents: number | null; chargeLedgerId: number | null; errorCode: string | null;
+  createdAt: string; updatedAt: string; generationId: string | null; costUsd: number | null; chargedCents: number | null; chargeLedgerId: number | null; chargeExact?: string | null; errorCode: string | null;
 }
 
 interface AgentRunRow {
@@ -42,6 +44,19 @@ function stopAgentRun(userId: string, requestId: string) {
   getDb().prepare('UPDATE web_ai_agent_run SET stopped=1 WHERE userId=? AND lastRequestId=?').run(userId,requestId);
 }
 export const payloadHash = (input: WebInput) => createHash('sha256').update(JSON.stringify(input)).digest('hex');
+/**
+ * Got an answer from the AI in the web version at least once, whatever happens to the billing later.
+ * Not an answer: the provider never replied (no generation id and no cost), a reply that was waived (it has a cost,
+ * charged exactly 0), and an agent step whose cost stayed open (it stops the run and nothing is sent).
+ * What is stored does not tell whether a chat reply had text: one that came without any still counts.
+ */
+export function hasUsedWebAi(userId: string): boolean {
+  return !!getDb().prepare(`SELECT 1 FROM web_ai_request r WHERE userId = ? AND (
+      (state = 'settled' AND NOT (costUsd > 0 AND COALESCE(chargeExact, '') = '0'))
+      OR (state IN ('usage_pending','refunded_pending') AND generationId IS NOT NULL))
+    AND NOT EXISTS (SELECT 1 FROM web_ai_agent_run a WHERE a.userId = r.userId AND a.lastRequestId = r.requestId AND a.stopped = 1) LIMIT 1`).get(userId);
+}
+
 export function getRequest(userId: string, requestId: string) { return getDb().prepare('SELECT * FROM web_ai_request WHERE userId=? AND requestId=?').get(userId, requestId) as WebRequestRow | undefined; }
 export const webReserveCents = (input: WebInput, exchangeRate: number, margin: number, price: WebPrice = PRICE_CAP) => Math.ceil(reserveUsdFor(input, price) * exchangeRate * margin * 100);
 export function reserveRequest(userId: string, input: WebInput, exchangeRate: number, margin: number, now = new Date().toISOString(), price: WebPrice = PRICE_CAP): WebRequestRow {
@@ -50,13 +65,14 @@ export function reserveRequest(userId: string, input: WebInput, exchangeRate: nu
   if (!Number.isSafeInteger(reserveCents) || reserveCents < 1 || reserveCents > 10000) throw new WebError('ai_unavailable', 503);
   if (input.mode === 'agent' && (!input.agentBudget || input.agentBudget.currency !== siteConfig.currency || reserveCents > input.agentBudget.perGenerationMaxChargeCents || (input.agentStep === 0 && reserveCents !== input.agentBudget.perGenerationMaxChargeCents))) throw new WebError('price_changed', 409);
   return withTransaction(db => {
+    requireConsent(userId);
     const prior = getRequest(userId, input.requestId);
     if (prior) throw new WebError(prior.payloadHash === hash ? 'request_exists' : 'request_conflict', 409);
     const globalActive = db.prepare("SELECT COUNT(*) n FROM web_ai_request WHERE state IN ('reserved','submitted','usage_pending')").get() as { n:number };
     if (globalActive.n >= 8) throw new WebError('busy',429);
     if (db.prepare("SELECT 1 FROM web_ai_request WHERE userId=? AND state IN ('reserved','submitted','usage_pending')").get(userId)) throw new WebError('busy', 409);
     const minute = new Date(Date.parse(now) - 60_000).toISOString(), day = now.slice(0, 10);
-    const counts = db.prepare('SELECT SUM(createdAt >= ?) minute, COUNT(*) day FROM web_ai_request WHERE userId=? AND createdAt>=?').get(minute, userId, day) as { minute: number; day: number };
+    const counts = db.prepare('SELECT SUM(createdAt >= ?) minute, COUNT(*) day FROM web_ai_request WHERE userId=? AND createdAt>=? AND COALESCE(errorCode,\'\')<>\'consent_required\'').get(minute, userId, day) as { minute: number; day: number };
     const minuteLimit = input.mode === 'agent' ? 24 : 6, dayLimit = input.mode === 'agent' ? 160 : 80;
     if (counts.minute >= minuteLimit || counts.day >= dayLimit) throw new WebError('rate_limited', 429);
     reserveAgentStep(db,userId,input,reserveCents,now);
@@ -100,27 +116,27 @@ export function settleRequest(userId: string, requestId: string, costUsd: number
     const row = getRequest(userId,requestId)!;
     if (row.state === 'settled') return row;
     if (!['submitted','usage_pending'].includes(row.state)) throw new Error('Request has not been submitted');
-    const cents = Math.ceil(costUsd * row.exchangeRate * row.margin * 100);
+    const exact = exactCents(costUsd, row.exchangeRate, row.margin);
     // Provider price/token cap violation is NOT permission to bill above the displayed ceiling.
-    if (cents > row.reserveCents) {
+    if (ceilCents(exact) > row.reserveCents) {
       db.prepare('UPDATE web_ai_request SET costUsd=? WHERE userId=? AND requestId=?').run(costUsd,userId,requestId);
       markPending(userId,requestId,'cost_cap_exceeded'); return getRequest(userId,requestId)!;
     }
     const settledAt = new Date().toISOString();
     refundSpend(db,row.reserveLedgerId,{ meta: { service: 'web_ai',phase: 'unreserve',requestId } });
-    const charge = waive ? 0 : cents;
+    const charge = waive ? 0 : addAiCharge(db, userId, exact);
     const ledger = charge > 0 ? spendCredits(db,{ userId,amountCents:charge,funding:JSON.parse(row.fundingJson) as ServiceFunding,ledgerKind:'service_spend',
       // Re-debit at original authorization time, including lots that expired during generation.
       // Transaction contains both operations; other spends never see the released funds.
       nowIso:row.createdAt,meta:{service:'web_ai',phase:'settle',requestId,model:row.model,costUsd,exchangeRate:row.exchangeRate,margin:row.margin,settledAt} }) : null;
-    db.prepare("UPDATE web_ai_request SET state='settled',costUsd=?,chargedCents=?,chargeLedgerId=?,errorCode=NULL,updatedAt=? WHERE userId=? AND requestId=?").run(costUsd,charge,ledger?.id ?? null,settledAt,userId,requestId);
+    db.prepare("UPDATE web_ai_request SET state='settled',costUsd=?,chargedCents=?,chargeExact=?,chargeLedgerId=?,errorCode=NULL,updatedAt=? WHERE userId=? AND requestId=?").run(costUsd,charge,waive ? '0' : decString(exact),ledger?.id ?? null,settledAt,userId,requestId);
     return getRequest(userId,requestId)!;
   });
 }
 export function receipt(row: WebRequestRow) {
   return { requestId:row.requestId,state:row.state,model:row.model,reservedCents:row.reserveCents,
     ...(row.costUsd!==null ? {costUsd:row.costUsd} : {}),
-    ...(row.state==='settled' ? {chargedCents:row.chargedCents,ledgerId:row.chargeLedgerId} : {}),
+    ...(row.state==='settled' ? {chargedCents:row.chargedCents,...(row.chargeExact!=null ? {chargeExact:Number(row.chargeExact)} : {}),ledgerId:row.chargeLedgerId} : {}),
     ...(['released','refunded_pending'].includes(row.state) ? {chargedCents:0} : {}), ...(row.errorCode ? {errorCode:row.errorCode} : {}),updatedAt:row.updatedAt };
 }
 

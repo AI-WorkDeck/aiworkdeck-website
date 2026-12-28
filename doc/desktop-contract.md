@@ -10,7 +10,7 @@
 | 站点 | 地址 | 币种 | 支付 | 缔约主体 |
 |---|---|---|---|---|
 | 国内站 `cn` | `https://www.aiworkdeck.com` | CNY | 微信支付 | 北京公富信息技术有限公司 |
-| 国际站 `intl` | `https://www.workdeck.ai` | USD | Stripe | 北京公富信息技术有限公司 |
+| 国际站 `intl` | `https://www.workdeck.ai` | USD | Stripe | Zhen Shan Mei Grace Legacy US Limited |
 
 **两站的本契约逐字相同**——端点集合、字段名、类型、状态码语义完全一致，
 差异只体现在**值**上（`amountCents` 的币种含义、ai-usage 的 `exchangeRate` 与 `currency`）。
@@ -27,7 +27,7 @@
 
 ### 账户不互通
 
-两站由**同一缔约主体运营，账户体系仍独立**：各自一份 `data/`、一个 SQLite 库、一份 users.json。
+两站由**不同缔约主体运营，账户体系各自独立**：各自一份 `data/`、一个 SQLite 库、一份 users.json。
 `awdk_` Key、Credits 余额、entitlement、per-user 平台 AI 密钥全部按站。
 桌面端靠 `~/.aiworkdeck/site.json` 决定打向哪个站（机器级状态，与 license/account 同目录）。
 
@@ -237,6 +237,25 @@ trialStartedAt, trialEndsAt, region, serverTime`（字段集由 `scripts/verify-
 `POST /api/account/ai-key` 返回 **409** `{"error":"trial_exhausted"}` / `{"error":"trial_expired"}`。
 有 Credits（如注册赠额）的账户照常放行，按 Credits 计费。
 
+### POST /api/account/ai-consent（Bearer awdk_）
+
+桌面端把「AI 内容可能在境外处理」的每一次同意、每一次撤回各发一条，官网只增不改地存下来作为证明。
+只作证明：不影响 Web 客户端自己的同意，官网也不拿它判断桌面端能不能用 AI。
+
+请求只能有这五项，都是字符串；多一项就 400，保证不会存进别的信息：
+
+| 字段 | 说明 |
+|---|---|
+| id | 随机 UUID（小写），每次回答生成一次；重发用同一个 |
+| answer | `yes` 同意；`no` 撤回。从来没有同意过、被问到时选「不」的，桌面端不发：没有可证明的同意，注销告知里也只写了同意与撤回 |
+| answeredAt | 用户作出回答的时间，UTC，固定写到毫秒（`2026-12-28T01:02:03.004Z`）。重发、补记都填原来的时间 |
+| noticeVersion | 当时那版告知，`YYYY-MM-DD` |
+| kind | `live` 第一次发送；`retry` 之前发过、没有收到回复，重发；`backfill` 升级前只存在本机的记录，升级后补记（重发也不变） |
+
+- **200** `{ recorded, duplicate }`：新存一条 `true/false`；同一条重发 `false/true`；国际站不存，`false/false`。
+- **400** `invalid_body`、**409** `id_conflict`（编号已被另一条记录使用）：重发也不会成功，桌面端不再重试。
+- **401** Key 无效；**429** `too_many`（一个账户 24 小时内 200 条）；5xx、断网：保留在本机，以后重发。
+
 ### POST /api/account/ai-key（Bearer 或 Cookie）
 
 请求体为空。响应 **200**：
@@ -426,7 +445,7 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| pricing | array | 每项 `{ service, op, unit, creditsPerUnit, maxUnitsPerCall, enabled }` |
+| pricing | array | 每项 `{ service, op, unit, creditsPerUnit, exactCentsPerUnit?, maxUnitsPerCall, enabled }`。`exactCentsPerUnit` 只在精确单价的行出现：单价（分，带小数），不足一分的累计后再扣；这时 `creditsPerUnit` 可能带小数，最小为 1 |
 | balanceCents | number | 当前余额（分） |
 | pendingHoldCents | number | 正被未结算的长任务占用的金额（分）。账户页要能解释这笔钱去哪了 |
 
@@ -459,6 +478,9 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 ```
 
 重复请求（同一 `Idempotency-Key` 且上次已完成）回放原响应，并带响应头 `x-gateway-replay: 1`。
+返回内容（`data`）只保留到重试所需的时间（`lib/gateway/idempotency.ts` 的 `RESPONSE_KEEP_MINUTES`），过后清空，`billing` 一直保留。
+清空后同一个键再来回 `400 bad_request`，带 `reason: "result_expired"`，不重扣、不重调上游；要重做就换新键。
+语音转写与跨设备传输的响应没有 `data`，不受影响。
 
 失败 `{ error, message }`：
 
@@ -663,19 +685,19 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 | POST | `/api/account/team/firm/join` | 团队 OWNER 且本队未入所 | `{ code }` → `{ firm }`，团队并入律所 |
 | PATCH | `/api/account/team/firm` | 总部 OWNER/ADMIN | `{ name?, workloadBoardEnabled? }` → `{ firm }` |
 | POST | `/api/account/team/firm/join-code/regenerate` | 总部 OWNER/ADMIN | → `{ joinCode }` |
-| DELETE | `/api/account/team/firm/teams/{teamId}` | 总部 OWNER/ADMIN，或该团队 OWNER 自退 | → `{ ok: true }`；**总部团队不可退出** |
+| DELETE | `/api/account/team/firm/teams/{teamId}` | 总部 OWNER/ADMIN，或该团队 OWNER 自退 | → `{ ok: true, firmJoinCode? }`：总部移除时换律所邀请码并带回新码，自退不换；**总部团队不可退出** |
 | POST | `/api/account/team/invites` | OWNER/ADMIN | `{ phone, role }` → `{ invite }`，7 天有效 |
 | DELETE | `/api/account/team/invites/{id}` | OWNER/ADMIN | 撤销（删行）→ `{ ok: true }` |
 | POST | `/api/account/team/invites/{id}/accept` | 被邀请手机号本人（已绑手机号） | → `{ team }` |
-| PATCH | `/api/account/team/members/{accountId}` | OWNER / ADMIN | `{ role?, title? }`（至少一项）→ `{ member }`；`title` 见下 |
-| DELETE | `/api/account/team/members/{accountId}` | OWNER/ADMIN 或本人退出 | → `{ ok: true }` |
+| PATCH | `/api/account/team/members/{accountId}` | OWNER / ADMIN | `{ role?, title? }`（至少一项）→ `{ member, firmJoinCode? }`；ADMIN 降为 MEMBER 时关闭他发出的未接受邀请，总部 ADMIN 另换律所邀请码并带回新码；`title` 见下 |
+| DELETE | `/api/account/team/members/{accountId}` | OWNER/ADMIN 或本人退出 | → `{ ok: true, joinCode?, firmJoinCode? }`：移除他人时换团队邀请码、关闭发给他的和他发出的未接受邀请并带回新码；移除之前（含同一秒）发的邀请这个账号不能再接受，404 `invite_not_found`，移除总部 ADMIN 时律所邀请码一起换；本人退出不换 |
 | POST | `/api/account/team/usage` | 团队成员 | 日聚合上报 → `{ date, projects }` |
 | GET | `/api/account/team/summary?range=7\|30\|90&scope=team\|firm` | 团队成员 | 见下；`scope` 缺省 `team` |
 | PUT | `/api/account/team/projects/{projectKey}/alias` | OWNER/ADMIN | `{ label }` → `{ ok: true }` |
 
 `team` = `{ id, name, ownerAccountId, shareProjectNames, firmId, createdAt, workloadBoardEnabled }`（`firmId` 未入所为 null；
 `workloadBoardEnabled` 是算好的看板开关：入所 = 律所的开关，未入所 = 本团队的开关，默认 false）；
-`members[]` = `{ accountId, displayName, role, title, joinedAt }`（`title` 职务，未设为 null）；
+`members[]` = `{ accountId, displayName, role, title, joinedAt, openInvites? }`（`title` 职务，未设为 null；`openInvites` = 他发出的未接受邀请数，仅 OWNER/ADMIN 看得到，为 0 时缺字段，移除或降级他时会一并关闭）；
 `invite` / `pendingInvites[]` / `invites[]` = `{ id, teamId, teamName, phone, role, createdAt, expiresAt }`；
 `firm` = `null` 或 `{ id, name, headTeamId, isHead, joinCode?, teams[] }`（`PATCH`/`POST` 回的 `firm` 另带 `workloadBoardEnabled`），
 `teams[]` = `{ id, name, memberCount, isHead }`（总部排在最前）。
@@ -901,8 +923,20 @@ AI 继续桌面直连 OpenRouter：官网按可用额度设置子 key 累计 lim
 
 国内目录取工作空间推理授权与实测可用快照的交集。部署必须提供 BAILIAN_AVAILABLE_MODELS_FILE，格式为 {workspaceId, models, checkedAt, constraints?}；缺失或工作空间不符时拒绝展示。constraints 按模型 ID 记录实测的 {thinking:true, temperature?:1}，在预留计费前规范化请求，计价仍使用原模型，禁止把第三方直供 ID 静默替换为阿里托管 ID。新增模型须先验证普通/流式请求、支持的工具调用及用量回执，再原子更新快照；授权同步不能替代核验。图像模型单独验证。
 
-上游未开通、权限、限流、参数及服务异常返回安全的对应文案；HTTP 200 内错误也分类。流内失败的用量仍保留待核对。
+上游未开通、权限、限流、参数及服务异常返回安全的对应文案；HTTP 200 内错误也分类。流内失败但已收到用量回执的，按回执了结：已送达正文或工具调用的照扣一次，什么都没送达的不扣；没有回执的仍保留待核对。流在中途断开且已有回执时，错误码为 `upstream_failed`。
+
+### 模型处理地点（dev-board#2650，2026-12-23）
+
+`GET /api/account/ai/v1/models` 在国内站多带一个 `mainlandModels: string[]`：供应商已书面确认只在中国内地推理的模型 ID，包括不在菜单里的后台、听写与图像模型。它来自 BAILIAN_AVAILABLE_MODELS_FILE 里的 `mainlandModels`，改文件即生效，不用发版；未确认的一律不写。客户端规则：不在名单里、没有这个字段、名单为空，都按「可能离开中国内地」处理；名单为空时界面不显示任何处理地点。国际站不带这个字段。
 
 ### 国内精简模型名单（#1667，2026-11-03）
 
 用户要求仅保留五个系列的最新主力，DeepSeek分Pro/Flash两档。聊天候选固定为 qwen3.8-max、deepseek-v4-pro-0813、deepseek-v4.1-flash-1017、kimi/kimi-k3.1-pro、glm-5.3、MiniMax/MiniMax-M3.1-Flash，默认Qwen Max。仍与授权、实测可用、价格和能力目录取交集；未验证或供应商停用则隐藏，不用旧版本补位。新版本必须审阅名单、实际调用和用量回执后才纳入，不能按字符串排序自动选latest。百炼未提供DeepSeek V4.1 Pro，不得给V4 Pro贴4.1标签。此限制仅国内聊天模型；图片/语音专属功能及国际站保持原契约。本次仅合并，不部署。
+
+2026-12-26：国际站 `GET /api/account/ai/v1/models` 里 `moonshotai/kimi-k3`、`deepseek/deepseek-v4-pro`、`z-ai/glm-5.2`、`moonshotai/kimi-k3.1-pro` 的单价改为可用供应方标准档最常见的价，不再是 OpenRouter 目录价。字段不变，只供显示和估算；其他模型和国内站不变。
+
+2026-12-24：国内站 `GET /api/account/ai/v1/models` 追加 `helperModels`（与 `models` 同形，目前是 `qwen3.8-flash`、`qwen3.8-omni-flash`）。它们不进菜单、不作默认，但可以按名字调用，按实际用量计费。没有这个字段的旧官网按空列表处理；名单里没有的调用回 404 `model_unavailable`。
+
+2026-12-23：候选增加 `qwen4-max`（只作可选项）。默认模型、自动档和自动补全的两路审读模型不变。`GET /api/account/ai/v1/models` 的模型行可带 `note`（提示键，目前只有 `long_files`），文案由客户端按自己的语言显示；不认识的键忽略，旧客户端不受影响。显式缓存的两种标记（`cache_control`、`prompt_cache_breakpoint`）一律拒绝。推理地点：百炼上架条目写「服务部署范围：中国内地」，但北京地域总规则写 2026-10-13 起上线的模型默认使用中国弹性区；未取得书面确认前，不承诺仅在境内推理。
+
+2026-12-23（国际站）：`GET /api/account/ai/v1/models` 只列出有不留存供应方的模型，字段不变；网关聊天按供应商报回的实际成本结算，不按菜单价。国内站不变。

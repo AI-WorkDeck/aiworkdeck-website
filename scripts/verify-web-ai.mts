@@ -17,6 +17,7 @@ fs.writeFileSync('data/users.json', '[]');
 fs.writeFileSync('data/ai-config.json', JSON.stringify({ exchangeRateMode: 'manual', exchangeRate: 1, marginMultiplier: 1 }));
 Object.assign(process.env, { NEXT_PUBLIC_AWD_SITE: 'intl', NODE_ENV: 'production', WEB_AI_ENABLED: '1', OPENROUTER_API_KEY: 'synthetic-web-test-key', AWD_KEY_ENCRYPTION_SECRET: 'synthetic-web-test-encryption' });
 const originalFetch = globalThis.fetch;
+const WEB_MODEL_ID = 'qwen/qwen3-235b-a22b-2507';
 let providerCalls = 0, generationCalls = 0;
 let providerReply: () => Promise<Response> = async () => { throw new Error('Unexpected provider request'); };
 let generationReply: (id: string) => Response = () => new Response('{}', { status: 404 });
@@ -30,6 +31,7 @@ globalThis.fetch = async (resource, init) => {
     assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer synthetic-web-test-key');
     return providerReply();
   }
+  if (url.pathname === '/api/v1/endpoints/zdr') return Response.json({ data: [{ model_id: WEB_MODEL_ID, provider_name: 'DeepInfra', tag: 'deepinfra/fp8', safety_retention: false, pricing: { prompt: '0.0000001', completion: '0.0000004' } }] });
   if (url.pathname === '/api/v1/generation') { generationCalls++; return generationReply(url.searchParams.get('id')!); }
   throw new Error(`Unexpected network blocked: ${url.pathname}`);
 };
@@ -42,7 +44,7 @@ const { createSession, SESSION_COOKIE, getUserByToken } = await import('@/lib/se
 const { deleteAccount, findDeletionBlocker, tombstoneUserId } = await import('@/lib/account-deletion');
 const { __setFetchForTests: setMgmtFetch } = await import('@/lib/openrouter-mgmt');
 const { LIMITS, WEB_MODEL, PRICE_CAP, AGENT_RESERVE_USD, validateInput, messagesFor, WebError } = await import('@/lib/web-ai/contract');
-const { reserveRequest, getRequest, markSubmitted, markPending, settleRequest, releaseRequest, refundUnverified, RECONCILIATION_DEADLINE_MS } = await import('@/lib/web-ai/store');
+const { reserveRequest, getRequest, markSubmitted, markPending, settleRequest, releaseRequest, refundUnverified, hasUsedWebAi, RECONCILIATION_DEADLINE_MS } = await import('@/lib/web-ai/store');
 const { validateToolCall, validateToolResult } = await import('@/web-workbench/src/agent-contract.js');
 const { streamCompletion, generationCost, ProviderRejected } = await import('@/lib/web-ai/provider');
 const { POST } = await import('@/app/api/web/chat/route');
@@ -179,7 +181,7 @@ try {
     const result = await streamCompletion('synthetic-web-test-key', b, { onDelta: t => { observed += t; }, onId: v => { id = v; } });
     assert.equal(result.complete, true); assert.equal(result.text, '你好🙂 fragment'); assert.equal(observed, result.text); assert.equal(id, 'gen-synthetic');
     assert.equal(lastProviderBody.model, WEB_MODEL); assert.equal(lastProviderBody.max_tokens, LIMITS.outputTokens);
-    assert.deepEqual(lastProviderBody.provider, { max_price: PRICE_CAP, allow_fallbacks: true, require_parameters: true, data_collection: 'deny' });
+    assert.deepEqual(lastProviderBody.provider, { zdr: true, data_collection: 'deny', ignore: ['DeepSeek', 'Moonshot AI', 'Alibaba', 'Baidu', 'SiliconFlow', 'StreamLake'], max_price: { prompt: 0.1, completion: 0.4, request: 0 }, allow_fallbacks: true, require_parameters: true });
     assert.equal(lastProviderBody.tools, undefined);
     assert.equal(lastProviderBody.models, undefined, 'Provider fallback must not introduce model fallback');
     assert.equal(lastProviderBody.route, undefined, 'No alternate model router');
@@ -278,7 +280,9 @@ try {
     const current = db.prepare('INSERT INTO subscription_period(userId,outTradeNo,cycle,startsAt,endsAt,monthlyCents,weeklyCents) VALUES (?, ?,0,?,?,1000,100)').run(a.id, randomUUID(), '2025-02-01T00:00:00.000Z', '2099-01-01T00:00:00.000Z').lastInsertRowid;
     const reserved = reserveRequest(a.id, b, 1, 1, t0);
     assert.equal(JSON.parse(reserved.fundingJson).periodId, Number(old)); assert.equal(JSON.parse(reserved.fundingJson).walletAllowed, false);
+    assert.equal(hasUsedWebAi(a.id), false, 'a reservation is not a use');
     markSubmitted(a.id, b.requestId); const settled = settleRequest(a.id, b.requestId, 0.02);
+    assert.equal(hasUsedWebAi(a.id), true);
     assert.equal(settled.chargedCents, 2); assert.equal(getBalance(a.id), 500);
     assert.deepEqual(db.prepare('SELECT periodId,weekStart,SUM(amountCents) amount FROM subscription_usage GROUP BY periodId,weekStart HAVING periodId=?').get(old), { periodId: Number(old), weekStart: '2025-01-01T00:00:00.000Z', amount: 2 });
     assert.equal((db.prepare('SELECT COUNT(*) n FROM subscription_usage WHERE periodId=?').get(current) as { n: number }).n, 0);
@@ -348,7 +352,8 @@ try {
   await check('Deletion tombstones settled/released/refunded Web receipts and retains accounting links and incident audit', async () => {
     const a=user(),before=providerCalls;
     withTransaction(d=>grantCredits(d,{userId:a.id,pool:'reward',amountCents:100,ledgerKind:'gift'}));
-    const first=input();reserveRequest(a.id,first,1,1);markSubmitted(a.id,first.requestId);settleRequest(a.id,first.requestId,0.01);
+    const first=input();reserveRequest(a.id,first,1,1);markSubmitted(a.id,first.requestId);settleRequest(a.id,first.requestId,0.0105);
+    assert.equal((db.prepare('SELECT COUNT(*) n FROM ai_charge_carry WHERE userId=?').get(a.id) as {n:number}).n,1);
     const second=input();reserveRequest(a.id,second,1,1);releaseRequest(a.id,second.requestId,'synthetic-release');
     const third=input(),reserved=reserveRequest(a.id,third,1,1);markSubmitted(a.id,third.requestId);
     refundUnverified(a.id,third.requestId,new Date(Date.parse(reserved.createdAt)+RECONCILIATION_DEADLINE_MS+1).toISOString());
@@ -357,6 +362,7 @@ try {
       assert.equal(findDeletionBlocker(a.id),null);
       const result=await deleteAccount(a.id);assert.ok('deletedAt' in result);assert.equal(getUserByToken(a.token),undefined);
       assert.equal((db.prepare('SELECT COUNT(*) n FROM web_ai_request WHERE userId=?').get(a.id) as {n:number}).n,0);
+      assert.equal((db.prepare('SELECT COUNT(*) n FROM ai_charge_carry WHERE userId IN (?,?)').get(a.id,tombstone) as {n:number}).n,0,'the waiting fraction goes with the account');
       for(const row of rows){
         assert.deepEqual(getRequest(tombstone,row.requestId),{...row,userId:tombstone});
         for(const id of [row.reserveLedgerId,row.chargeLedgerId].filter(v=>v!==null))assert.equal((db.prepare('SELECT userId FROM wallet_ledger WHERE id=?').get(id) as {userId:string}).userId,tombstone);
@@ -377,7 +383,7 @@ try {
   await check('Existing migration37 receipts survive migrations38..53 and repeated database opens', () => {
     const requests = db.prepare('SELECT * FROM web_ai_request ORDER BY userId,requestId').all();
     const ledgers = db.prepare('SELECT COUNT(*) n FROM wallet_ledger').get();
-    const laterTables = ['plugin_subscription_payment', 'bqt_entitlement_snapshot', 'bqt_consume', 'bqt_settings_audit', 'bqt_settings', 'postpaid_shadow_event', 'postpaid_shadow_meter', 'postpaid_shadow_unmapped', 'postpaid_repayment_reversal', 'postpaid_repayment', 'postpaid_debt', 'postpaid_cleanup_claim', 'postpaid_case', 'postpaid_payment_review', 'postpaid_policy', 'postpaid_grant', 'postpaid_meter', 'postpaid_usage', 'postpaid_egress', 'postpaid_export', 'postpaid_external_budget', 'bqt_monthly_grant', 'bqt_user_binding', 'bqt_scan_session', 'user_circle_binding', 'circle_firms', 'appstore_subscription_transaction', 'appstore_subscription', 'appstore_subscription_account', 'skill_ai_request', 'platform_ai_request', 'bailian_retired_key', 'openrouter_rotated_key', 'plugin_submission_token', 'developer_review', 'developer_profile', 'captcha_challenge', 'web_ai_agent_run', 'password_setup_ticket', 'password_credential'];
+    const laterTables = ['web_ai_consent', 'plugin_subscription_payment', 'bqt_entitlement_snapshot', 'bqt_consume', 'bqt_settings_audit', 'bqt_settings', 'postpaid_shadow_event', 'postpaid_shadow_meter', 'postpaid_shadow_unmapped', 'postpaid_repayment_reversal', 'postpaid_repayment', 'postpaid_debt', 'postpaid_cleanup_claim', 'postpaid_case', 'postpaid_payment_review', 'postpaid_policy', 'postpaid_grant', 'postpaid_meter', 'postpaid_usage', 'postpaid_egress', 'postpaid_export', 'postpaid_external_budget', 'bqt_monthly_grant', 'bqt_user_binding', 'bqt_scan_session', 'user_circle_binding', 'circle_firms', 'appstore_subscription_transaction', 'appstore_subscription', 'appstore_subscription_account', 'skill_ai_request', 'platform_ai_request', 'bailian_retired_key', 'openrouter_rotated_key', 'plugin_submission_token', 'developer_review', 'developer_profile', 'captcha_challenge', 'web_ai_agent_run', 'password_setup_ticket', 'password_credential'];
     // Recreate a real v37 boundary: remove every later table along with its version marker.
     // All tables here belong to this script's guarded synthetic temporary cwd.
     db.transaction(() => {
@@ -393,7 +399,7 @@ try {
     try {
       assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as {v:number}).v, 37);
       closeDb(); db = getDb();
-      assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as {v:number}).v, 62);
+      assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as {v:number}).v, 78);
       assert.deepEqual(db.prepare('SELECT * FROM web_ai_request ORDER BY userId,requestId').all(), requests);
       assert.deepEqual(db.prepare('SELECT COUNT(*) n FROM wallet_ledger').get(), ledgers);
       for (const table of laterTables) {
@@ -543,6 +549,42 @@ try {
     deliver(toolSse());
     for (let i = 0; i < 100 && getRequest(a.id, b.requestId)!.state !== 'settled'; i++) await new Promise(resolve => setTimeout(resolve, 2));
     assert.equal(getRequest(a.id, b.requestId)!.state, 'settled'); assert.equal(getBalance(a.id), 99);
+  });
+  await check('The first answer counts for good, whatever happens to its cost; a request without an answer never does', async () => {
+    // Asks for the status after the reconciliation deadline: a cost that is still unknown is refunded.
+    const afterDeadline = async (a: Account, requestId: string) => {
+      const old = new Date(Date.now() - RECONCILIATION_DEADLINE_MS - 1000).toISOString();
+      db.prepare('UPDATE web_ai_request SET createdAt=?,updatedAt=? WHERE userId=? AND requestId=?').run(old, old, a.id, requestId);
+      return (await (await status(getReq(`/api/web/requests/${requestId}`, a), { params: Promise.resolve({ requestId }) })).json()).state;
+    };
+    const answered = user(100), b = input();
+    providerReply = async () => sse('Here is the answer.', null);
+    assert.ok((await events(await POST(request(b, answered)))).some(e => e.event === 'delta'));
+    assert.equal(getRequest(answered.id, b.requestId)!.state, 'usage_pending'); assert.equal(hasUsedWebAi(answered.id), true);
+    assert.equal(await afterDeadline(answered, b.requestId), 'refunded_pending');
+    assert.equal(hasUsedWebAi(answered.id), true, 'the refund does not take the answer back');
+
+    const cutOff = user(100), c = input();
+    providerReply = async () => { throw new Error('connection lost'); };
+    assert.ok(!(await events(await POST(request(c, cutOff)))).some(e => e.event === 'delta'));
+    assert.equal(getRequest(cutOff.id, c.requestId)!.state, 'usage_pending'); assert.equal(hasUsedWebAi(cutOff.id), false, 'the provider never replied');
+    assert.equal(await afterDeadline(cutOff, c.requestId), 'refunded_pending'); assert.equal(hasUsedWebAi(cutOff.id), false);
+
+    const waived = user(100), d = agentInput();
+    providerReply = async () => toolSse(nativeCall('execute_code', {}));
+    await events(await POST(request(d, waived)));
+    assert.equal(getRequest(waived.id, d.requestId)!.state, 'settled'); assert.equal(hasUsedWebAi(waived.id), false, 'an unusable agent step is free and shows nothing');
+
+    // The cost of an agent step arrives late: it is settled then, but its tool calls were never sent.
+    const late = user(100), e = agentInput();
+    providerReply = async () => toolSse(nativeCall(), { cost: null });
+    assert.ok(!(await events(await POST(request(e, late)))).some(v => v.event === 'tool_calls')); assert.equal(hasUsedWebAi(late.id), false);
+    generationReply = id => new Response(JSON.stringify({ data: { id, total_cost: 0.01 } }));
+    assert.equal(await afterDeadline(late, e.requestId), 'settled'); assert.equal(hasUsedWebAi(late.id), false);
+
+    const agent = user(100), f = agentInput();
+    providerReply = async () => toolSse();
+    assert.ok((await events(await POST(request(f, agent)))).some(v => v.event === 'tool_calls')); assert.equal(hasUsedWebAi(agent.id), true);
   });
   await check('Agent whole provider context and quote caps reject before reservation or network', async () => {
     const a = user(100), before = providerCalls, b = agentInput();
