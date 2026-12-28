@@ -73,7 +73,7 @@ export function intlDefaultModel(models: PlatformModel[]): string | undefined {
 export const INTL_MAIN_MODEL = 'anthropic/claude-opus-5.5';
 /** `models` must already be limited by the region rule and the zero-retention list. */
 export function intlMainModel(models: PlatformModel[]): string | undefined {
-  return models.find(m => m.id === INTL_MAIN_MODEL && m.supportsTools)?.id ?? intlDefaultModel(models);
+  return models.find(m => m.id === INTL_MAIN_MODEL && m.supportsTools)?.id;
 }
 /** Mainland default: the preferred model, else the first other tool model that is not choice-only (the supplier decides the order). */
 export function domesticDefaultModel(models: PlatformModel[], preferred: string): string {

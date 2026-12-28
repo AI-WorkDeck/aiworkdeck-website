@@ -212,6 +212,11 @@ await covered('listed');
   assert.equal(Number(settled('opus-allowed').chargeExact),1.476,'0.0123 USD x 1.2');
   await assert.rejects(send('opus-blocked',OPUS,{'x-real-ip':fixtureIp('CN')}),/model_unavailable/);
   await assert.rejects(send('opus-unknown',OPUS,{}),/model_unavailable/);
+  // the region answer is lost while the request waits for its turn: nothing is sent, nothing is charged
+  const untouched=relayed={};
+  await assert.rejects(chatCompletion('opus',new Request('https://www.workdeck.ai/api/account/ai/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','x-request-id':'opus-waited','x-real-ip':fixtureIp('US')},
+    body:JSON.stringify({model:OPUS,messages:[{role:'user',content:'hi'}],max_tokens:1000})}),upstream,()=>{process.env.AI_CLOSED_WEIGHT_FAMILIES='';return true;}),/model_unavailable/);
+  assert.equal(relayed,untouched);process.env.AI_CLOSED_WEIGHT_FAMILIES='anthropic';
   await send('no-markers-1',V4,{'x-real-ip':fixtureIp('US')});assert.deepEqual(relayed.messages,[{role:'system',content:'rules'},{role:'user',content:'hi'}],'other models are sent as they came');
   for(const k of ['AI_REGION_COUNTRY_SOURCE','AI_CLOSED_WEIGHT_FAMILIES'])if(saved[k]===undefined)delete process.env[k];else process.env[k]=saved[k];
   menu=menu.filter(m=>m.id!==OPUS);hosts=hosts.filter(h=>h.model_id!==OPUS);reset();await platformModels();

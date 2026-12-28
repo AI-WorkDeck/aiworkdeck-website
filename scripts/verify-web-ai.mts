@@ -727,8 +727,10 @@ try {
   };
   const switchOn = () => Object.assign(process.env, { AI_REGION_COUNTRY_SOURCE: 'geoip', AI_CLOSED_WEIGHT_FAMILIES: 'anthropic' });
   switchOn();
+  const HOLD = Math.ceil((LIMITS.contextBytes + 4096) * 4 / 1e4 + 4096 * 20 / 1e4), quoted = () => input({ quotedMaxCents: HOLD });
   await check('Allowed region: Opus answers with its own caps and settings; hold, quote, receipt and charge agree', async () => {
-    const a = user(1000), b = input(), cap = await caps(a, from('US'));
+    const a = user(1000), cap = await caps(a, from('US')), b = quoted();
+    assert.equal(cap.sendQuote, true); assert.equal(cap.maxChargeCents, b.quotedMaxCents);
     assert.equal(cap.model, OPUS); assert.equal(cap.limits.outputTokens, 4096); assert.equal(cap.limits.agentOutputTokens, 6144);
     assert.equal(cap.maxChargeCents, Math.ceil((LIMITS.contextBytes + 4096) * 4 / 1e4 + 4096 * 20 / 1e4));
     assert.equal((await caps(undefined, from('US'))).model, OPUS, 'the page before sign-in shows the same model');
@@ -758,21 +760,31 @@ try {
     try { assert.equal((await caps(a, from('US'))).model, WEB_MODEL, 'no host that keeps nothing'); } finally { opusListed = true; clearZeroRetentionCache(); }
   });
   await check('Opus refused by the supplier: the present model answers once, and receipt and charge name it', async () => {
-    const a = user(1000), b = input(), start = sentModels.length; let n = 0;
+    const a = user(1000), b = quoted(), start = sentModels.length; let n = 0;
     providerReply = async () => ++n === 1 ? new Response('{}', { status: 404 }) : sse('A completed answer.', 0.01);
     const frames = await events(await POST(request(b, a, from('US')))), row = getRequest(a.id, b.requestId)!;
     assert.deepEqual(sentModels.slice(start), [OPUS, WEB_MODEL]);
     assert.deepEqual([row.model, row.state, row.chargedCents], [WEB_MODEL, 'settled', 1]); assert.equal(getBalance(a.id), 999);
     assert.equal(frames.find(e => e.event === 'usage')?.data.model, WEB_MODEL); assert.equal(frames.at(-1)?.event, 'done');
-    const c = input(), again = sentModels.length; providerReply = async () => new Response('{}', { status: 403 });
+    const c = quoted(), again = sentModels.length; providerReply = async () => new Response('{}', { status: 403 });
     await events(await POST(request(c, a, from('US'))));
     assert.deepEqual(sentModels.slice(again), [OPUS, WEB_MODEL], 'never more than one other try');
     assert.equal(getRequest(a.id, c.requestId)!.state, 'released'); assert.equal(getBalance(a.id), 999);
   });
   await check('An uncertain Opus failure is not sent to another model', async () => {
-    const a = user(1000), b = input(), start = sentModels.length; providerReply = async () => new Response('{}', { status: 500 });
+    const a = user(1000), b = quoted(), start = sentModels.length; providerReply = async () => new Response('{}', { status: 500 });
     await events(await POST(request(b, a, from('US'))));
     assert.deepEqual(sentModels.slice(start), [OPUS]); assert.equal(getRequest(a.id, b.requestId)!.state, 'usage_pending');
+  });
+  await check('A page that showed a lower price is never held for more: the present model answers at its own price', async () => {
+    const usual = (await caps(undefined, from('CN'))); assert.ok(!('sendQuote' in usual));
+    for (const extra of [{}, { quotedMaxCents: usual.maxChargeCents }, { quotedMaxCents: HOLD - 1 }]) {
+      const a = user(1000), b = input(extra); providerReply = async () => sse('An answer.', 0.01);
+      await events(await POST(request(b, a, from('US'))));
+      const row = getRequest(a.id, b.requestId)!;
+      assert.equal(lastProviderBody.model, WEB_MODEL, JSON.stringify(extra)); assert.ok(row.reserveCents <= usual.maxChargeCents);
+    }
+    for (const bad of [0, -1, 1.5, '35', 10001, null]) assert.throws(() => validateInput(input({ quotedMaxCents: bad as number })), /invalid_request/, String(bad));
   });
   await check('Permission withdrawn between reservation and sending: Opus is not asked at all', async () => {
     const { responseStream } = await import('@/lib/web-ai/service'), { priceCapFor } = await import('@/lib/web-ai/contract');

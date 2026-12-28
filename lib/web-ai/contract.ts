@@ -28,6 +28,8 @@ export interface WebInput {
   history: { role: 'user' | 'assistant'; content: string }[];
   document: { id: string; version: number; name: string; text: string };
   selection?: { text: string };
+  /** chat/rewrite: the highest hold the page showed. The main model answers only when its hold fits. */
+  quotedMaxCents?: number;
   agentBudget?: { currency: string; perGenerationMaxChargeCents: number }; agentStep?: number; agentHistory?: (AgentAssistant | AgentResult)[]; agentContext?: Record<string, unknown>;
 }
 export class WebError extends Error {
@@ -40,11 +42,15 @@ export function validateInput(raw: unknown): WebInput {
   const b = object(raw), d = object(b.document);
   if (!validId(b.requestId) || !validId(d.id) || !Number.isSafeInteger(d.version) || Number(d.version) < 0 || !['zh', 'en'].includes(String(b.language)) || !['chat', 'rewrite', 'agent'].includes(String(b.mode))) throw new WebError('invalid_request');
   // Ignore no untrusted provider/model/account settings: reject unexpected top-level keys.
-  if (Object.keys(b).some(k => !['requestId', 'language', 'mode', 'message', 'history', 'document', 'selection', ...(b.mode === 'agent' ? ['agentStep', 'agentHistory', 'agentContext', 'agentBudget'] : [])].includes(k))) throw new WebError('invalid_request');
+  if (Object.keys(b).some(k => !['requestId', 'language', 'mode', 'message', 'history', 'document', 'selection', ...(b.mode === 'agent' ? ['agentStep', 'agentHistory', 'agentContext', 'agentBudget'] : ['quotedMaxCents'])].includes(k))) throw new WebError('invalid_request');
   const history = b.history ?? [];
   if (!Array.isArray(history) || history.length > LIMITS.history) throw new WebError('input_too_large', 413);
   const result: WebInput = { requestId: b.requestId, language: b.language as WebInput['language'], mode: b.mode as WebInput['mode'], message: str(b.message, LIMITS.messageChars), document: { id: d.id, version: Number(d.version), name: str(d.name, 255), text: str(d.text, LIMITS.contextBytes, true) }, history: history.map(v => { const m = object(v); if (m.role !== 'user' && m.role !== 'assistant') throw new WebError('invalid_request'); return { role: m.role, content: str(m.content, 4000) }; }) };
   if (b.selection !== undefined) result.selection = { text: str(object(b.selection).text, LIMITS.selectionChars) };
+  if (b.quotedMaxCents !== undefined) {
+    if (!Number.isSafeInteger(b.quotedMaxCents) || Number(b.quotedMaxCents) < 1 || Number(b.quotedMaxCents) > 10000) throw new WebError('invalid_request');
+    result.quotedMaxCents = Number(b.quotedMaxCents);
+  }
   if (result.mode === 'rewrite') {
     const s = result.selection?.text, t = result.document.text;
     if (!s || t.indexOf(s) < 0 || t.indexOf(s) !== t.lastIndexOf(s)) throw new WebError('selection_not_unique');

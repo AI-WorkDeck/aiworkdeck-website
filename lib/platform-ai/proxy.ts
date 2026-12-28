@@ -206,6 +206,8 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
   let priceOf!:(usage:Obj)=>Dec;
   const turn=await reserveInTurn({userId,id,hash:payloadHash(input.body),lane:'text',bytes:Buffer.byteLength(JSON.stringify(input.body)),signal:request.signal},async()=>{
     if(!stillAllowed())throw new AiGatewayError('unauthorized',401);
+    // the region answer can change or expire while the request waits
+    if(!isBailian&&!modelAllowed(model.id,aiRegion(request.headers)))throw new AiGatewayError('model_unavailable',404);
     if(viaOpenRouter) {
       // 按 OpenRouter 报回的实际成本结算，和付费 Skill 一样；预留按可能用到的最高单价，不够时结算从余额补扣
       const exchange=getExchangeRateInfo().rate;

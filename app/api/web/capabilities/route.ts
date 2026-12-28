@@ -8,7 +8,7 @@ import { getDb } from '@/lib/db';
 import { siteConfig } from '@/lib/site-config';
 import { authorize,failure,json,languageOf } from '@/lib/web-ai/http';
 import { AGENT_LIMITS } from '@/web-workbench/src/agent-contract.js';
-import { LIMITS,outputTokensFor,reserveUsd,WebError } from '@/lib/web-ai/contract';
+import { LIMITS,outputTokensFor,reserveUsd,WEB_MAIN_MODEL,WebError } from '@/lib/web-ai/contract';
 import { reservePrice,webModelFor } from '@/lib/web-ai/provider';
 import { consentState } from '@/lib/web-ai/consent';
 export const dynamic='force-dynamic';
@@ -24,7 +24,7 @@ export async function GET(request:NextRequest) {
       const maxChargeCents=Math.ceil(reserveUsd('chat',price,model)*rate*margin*100);
       const agentMaxChargeCents=Math.ceil(reserveUsd('agent',price,model)*rate*margin*100);
       const agent={limits:AGENT_LIMITS,maxGenerations:AGENT_LIMITS.maxGenerations,maxChargeCents:agentMaxChargeCents,maxRunChargeCents:agentMaxChargeCents*AGENT_LIMITS.maxGenerations};
-      return {maxChargeCents,agentMaxChargeCents,common:{agent,model,limits:{...LIMITS,outputTokens:outputTokensFor('chat',model),agentOutputTokens:outputTokensFor('agent',model)},currency:siteConfig.currency,maxChargeCents,webTrialSupported:false,loginUrl}};
+      return {maxChargeCents,agentMaxChargeCents,common:{agent,model,limits:{...LIMITS,outputTokens:outputTokensFor('chat',model),agentOutputTokens:outputTokensFor('agent',model)},currency:siteConfig.currency,maxChargeCents,...(model===WEB_MAIN_MODEL?{sendQuote:true}:{}),webTrialSupported:false,loginUrl}};
     };
     const {maxChargeCents,agentMaxChargeCents,common}=quote(config.marginMultiplier);
     if(!user)return json({...common,authenticated:false,aiEnabled:false,agentEnabled:false,reason:'unauthorized',agentReason:'unauthorized'});

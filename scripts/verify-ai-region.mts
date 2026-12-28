@@ -190,7 +190,11 @@ try {
     });
     await check('intl main model: Claude Opus where the region rule allows it, DeepSeek V4 Pro everywhere else (dev-board#2989)', async () => {
         const saved = catalogue, OPUS = 'anthropic/claude-opus-5.5', PRO = 'deepseek/deepseek-v4-pro';
-        const shown = async (hs: Record<string, string>) => (await (await modelsGET(call(hs))).json()).defaultModel;
+        const shown = async (hs: Record<string, string>) => {
+            const body = await (await modelsGET(call(hs))).json();
+            assert.equal(body.defaultModel, PRO, 'the default never changes: the caller can be a server in another country');
+            return body.mainModel ?? PRO;
+        };
         try {
             catalogue = [PRO, 'anthropic/claude-sonnet-5.5', OPUS];
             clearCatalogCache();
