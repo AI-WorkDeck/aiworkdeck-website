@@ -9,7 +9,7 @@ export const operatorAnnouncement: typeof own.operatorAnnouncement = () => null;
 export const privacyNotice: typeof own.privacyNotice = () => null;
 export const versionLinks: typeof own.versionLinks = () => [];
 export const operatorLine: typeof own.operatorLine = () => '';
-export const operatorChangeTexts = async (): Promise<Record<string, never>> => ({});
+export const operatorChangeTexts = async (..._: Parameters<typeof own.operatorChangeTexts>): Promise<Record<string, never>> => ({});
 
 // Only pages and accounts of a site with changed terms get here (TERMS_CHANGED in lib/site-config.ts).
 const never = (): never => { throw new Error('The company that runs this site has not changed.'); };
