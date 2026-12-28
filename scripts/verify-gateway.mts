@@ -1531,6 +1531,140 @@ console.log('\n[31] 企查查 / Tushare / 法宝的成功路径：按次计费�
 }
 
 // ===========================================================================
+console.log('\n[31b] 企查查标讯：两个 op 的开关、计费、入参白名单与失败不扣费（dev-board#2934）');
+// ===========================================================================
+{
+    const { SITE_ID } = await import('@/lib/site-config');
+    const savedConfig = fs.readFileSync(configPath, 'utf-8');
+    writeConfig({ qichachaMcpToken: 'test-qcc-mcp-token' });
+
+    type Mode = 'ok' | 'sse' | 'isError' | 'rpcError' | 'sse-isError' | 'http500' | 'http401';
+    let mode: Mode = 'ok';
+    const PHONE = '13800000000';
+    const seen: { url: string; auth: string; accept: string; body: { method: string; params: { name: string; arguments: Record<string, unknown> } } }[] = [];
+    vendorHandlers['agent.qcc.com'] = (url, init) => {
+        const h = new Headers(init?.headers);
+        seen.push({ url, auth: h.get('authorization')!, accept: h.get('accept')!, body: JSON.parse(String(init?.body)) });
+        if (mode === 'http500' || mode === 'http401') return new Response(`boom ${PHONE}`, { status: mode === 'http500' ? 500 : 401 });
+        const msg = mode === 'rpcError'
+            ? { jsonrpc: '2.0', id: '1', error: { code: -32602, message: 'bad params' } }
+            : { jsonrpc: '2.0', id: '1', result: { content: [{ type: 'text', text: `标讯正文 ${PHONE}` }], ...(mode.endsWith('isError') ? { isError: true } : {}) } };
+        return mode.startsWith('sse')
+            ? new Response(`event: message\ndata: ${JSON.stringify(msg)}\n\n`, { headers: { 'content-type': 'text/event-stream' } })
+            : Response.json(msg);
+    };
+    const call = async (op: string, body: Record<string, unknown>, key = newIdem()) => {
+        const res = await gatewayPOST(gwReq('qichacha', op, body, apiKey, key), gwParams('qichacha', op));
+        return { status: res.status, body: await res.json() };
+    };
+    // 小数部分记在 ai_charge_carry 里，两者合起来才是真正收的钱
+    const paid = () => {
+        const carried = (getDb().prepare("SELECT carryCents c FROM ai_charge_carry WHERE userId = ? AND payer = 'wallet'").get(userId) as { c: string } | undefined)?.c ?? '0';
+        return Number(carried) - getBalance(userId);
+    };
+    const CASES = [
+        { op: 'search_tenders', body: { keywords: ['法律顾问'] } },
+        { op: 'get_tender_detail', body: { id: 'tender-1' } },
+    ];
+    fund(100_000);
+
+    // 开关：国内站开、国际站关；关着时一次上游都不打
+    if (SITE_ID === 'intl') {
+        const before = paid();
+        for (const c of CASES) {
+            const r = await call(c.op, c.body);
+            assert.deepStrictEqual([r.status, r.body.error], [409, 'service_disabled']);
+        }
+        assert.deepStrictEqual([seen.length, paid()], [0, before]);
+        getDb().prepare("UPDATE service_pricing SET enabled = 1 WHERE service = 'qichacha' AND op IN ('search_tenders', 'get_tender_detail')").run();
+        ok('国际站两个标讯 op 默认 409 service_disabled，不调上游、不扣费；只改 enabled 即可打开');
+    }
+
+    // 成功：JSON 与 SSE 各扣一次精确价，同键重试不重复扣
+    const unit = SITE_ID === 'cn' ? 36 : 5.3683272;
+    const logged: string[] = [];
+    const levels = ['log', 'info', 'warn', 'error', 'debug'] as const;
+    const original = levels.map((l) => console[l]);
+    levels.forEach((l) => { console[l] = (...a: unknown[]) => { logged.push(a.map(String).join(' ')); }; });
+    try {
+        for (const c of CASES) {
+            for (const m of ['ok', 'sse'] as const) {
+                mode = m;
+                const before = paid(), calls = seen.length, key = newIdem();
+                const r = await call(c.op, c.body, key);
+                assert.strictEqual(r.status, 200);
+                assert.deepStrictEqual([r.body.billing.units, r.body.billing.unit, r.body.billing.exactCents], [1, 'call', unit]);
+                assert.ok(r.body.data.raw.includes('标讯正文'), '正文原样回给桌面端');
+                assert.deepStrictEqual((await call(c.op, c.body, key)).body, r.body);
+                assert.ok(Math.abs(paid() - before - unit) < 1e-6, `${c.op} 只扣一次 ${unit}`);
+                assert.strictEqual(seen.length, calls + 1);
+                const sent = seen.at(-1)!;
+                assert.deepStrictEqual([sent.url, sent.auth, sent.accept, sent.body.method], ['https://agent.qcc.com/mcp/tender/stream', 'Bearer test-qcc-mcp-token', 'application/json, text/event-stream', 'tools/call']);
+                assert.deepStrictEqual(sent.body.params, { name: c.op, arguments: c.body });
+            }
+            // 失败一律不扣：MCP 层错误回 200 + units 0，非 200 回 502（上游的 401 也不外传）
+            for (const m of ['isError', 'rpcError', 'sse-isError', 'http500', 'http401'] as const) {
+                mode = m;
+                const before = paid(), r = await call(c.op, c.body);
+                if (m.startsWith('http')) {
+                    assert.deepStrictEqual([r.status, r.body.error], [502, 'upstream_failed']);
+                    assert.ok(!JSON.stringify(r.body).includes(PHONE), '上游错误正文不外传');
+                } else assert.deepStrictEqual([r.status, r.body.billing.units, r.body.billing.chargedCents], [200, 0, 0], `${c.op} ${m}`);
+                assert.strictEqual(paid(), before, `${c.op} ${m} 不扣费`);
+            }
+            mode = 'ok';
+        }
+    } finally {
+        levels.forEach((l, i) => { console[l] = original[i]; });
+    }
+    assert.ok(!logged.some((l) => l.includes(PHONE) || l.includes('标讯正文')), '标讯正文与电话不进日志');
+    ok(`标讯两个 op：成功按次精确扣 ${unit} 分，同键不重扣；MCP 错误与非 200 一分不扣；正文不进日志`);
+
+    // 白名单：14 个字段原样送出，空值去掉，其余字段不外传
+    const full = {
+        keywords: ['法律顾问'], infoTypes: ['招标公告'], bidStatuses: ['招标'], beginDate: '2026-11-28', endDate: '2026-12-28',
+        regions: ['江苏省苏州市'], procurementMethods: ['公开招标'], procurementTypes: ['服务'], TenderIndustries: ['服务采购'],
+        budgetMin: 0, budgetMax: 100, winningAmountMin: 1, winningAmountMax: 2, smartSort: false,
+    };
+    assert.strictEqual(Object.keys(full).length, 14);
+    await call('search_tenders', { ...full, cursor: 'x', limit: 50, pageSize: 50, userRequest: '对话原文', priceCents: 1 });
+    assert.deepStrictEqual(seen.at(-1)!.body.params.arguments, full);
+    await call('search_tenders', { keywords: ['', ' ', '律所'], regions: [], beginDate: '', endDate: null });
+    assert.deepStrictEqual(seen.at(-1)!.body.params.arguments, { keywords: ['律所'] });
+    await call('get_tender_detail', { id: 'tender-2', userRequest: '对话原文', cursor: 'x' });
+    assert.deepStrictEqual(seen.at(-1)!.body.params.arguments, { id: 'tender-2' });
+    ok('标讯入参只送白名单字段：cursor / limit / userRequest 等一律不外传，空值去掉');
+
+    // 参数不合法：400，不调上游，不扣费
+    const calls = seen.length, before = paid();
+    for (const [op, body] of [
+        ['search_tenders', {}],
+        ['search_tenders', { keywords: [], regions: [''], beginDate: ' ', endDate: null }],
+        ['search_tenders', { smartSort: true }],
+        ['search_tenders', { cursor: 'x', limit: 20, userRequest: '找标讯' }],
+        ['search_tenders', { keywords: '法律顾问' }],
+        ['search_tenders', { keywords: [{ secret: 1 }] }],
+        ['search_tenders', { budgetMin: '100' }],
+        ['get_tender_detail', {}],
+        ['get_tender_detail', { id: ' ' }],
+        ['get_tender_detail', { id: 1 }],
+    ] as [string, Record<string, unknown>][]) {
+        const r = await call(op, body);
+        assert.deepStrictEqual([r.status, r.body.error], [400, 'bad_request'], `${op} ${JSON.stringify(body)}`);
+        assertSafeMessage(r.body.message);
+    }
+    writeConfig({ qichachaMcpToken: '' });
+    for (const c of CASES) {
+        const r = await call(c.op, c.body);
+        assert.deepStrictEqual([r.status, r.body.error, r.body.missing], [503, 'not_configured', ['qichachaMcpToken']]);
+        assertSafeMessage(r.body.message);
+    }
+    assert.deepStrictEqual([seen.length, paid()], [calls, before]);
+    ok('标讯空筛选、缺 id、类型不对 400，缺 qichachaMcpToken 503：都不调上游、不扣费');
+    fs.writeFileSync(configPath, savedConfig);
+}
+
+// ===========================================================================
 console.log('\n[32] 注册表：未知服务与未知操作分得开，法宝的端点由服务端定死');
 // ===========================================================================
 {

@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { GatewayError } from '../errors';
-import { mcpRawResult, requireString, requireVendorFields, type ServiceAdapter } from './types';
+import { mcpRawResult, requireString, requireVendorFields, type AdapterContext, type AdapterResult, type ServiceAdapter } from './types';
 
 /**
  * 企查查企业工商详情。
@@ -39,34 +39,81 @@ const IPR_MCP_TOOLS = [
 
 const IPR_MCP_URL = 'https://agent.qcc.com/mcp/ipr/stream';
 
+/** 标讯（招投标）服务器，与知产共用同一把 qichachaMcpToken（dev-board#2934）。 */
+const TENDER_MCP_URL = 'https://agent.qcc.com/mcp/tender/stream';
+
+async function callMcpTool(url: string, tool: string, args: Record<string, unknown>, ctx: AdapterContext): Promise<AdapterResult> {
+    const cfg = requireVendorFields(ctx.vendor, QICHACHA_SERVICE, ['qichachaMcpToken']);
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${cfg.qichachaMcpToken}`,
+            Accept: 'application/json, text/event-stream',
+        },
+        body: JSON.stringify({
+            jsonrpc: '2.0',
+            method: 'tools/call',
+            params: { name: tool, arguments: args },
+            id: crypto.randomUUID(),
+        }),
+        signal: ctx.signal,
+    });
+    const text = await res.text();
+    if (!res.ok) {
+        throw new GatewayError('upstream_failed', `企业数据服务返回 ${res.status}`, {
+            upstreamStatus: res.status,
+        });
+    }
+    // 一次查询 = 一次计费，与 service_pricing.unit='call' 对应；MCP 层错误不计费
+    return mcpRawResult(text);
+}
+
 function iprOp(tool: string): ServiceAdapter['ops'][string] {
     return async (params, ctx) => {
-        const cfg = requireVendorFields(ctx.vendor, QICHACHA_SERVICE, ['qichachaMcpToken']);
-        const searchKey = requireString(params, 'searchKey');
-        const res = await fetch(IPR_MCP_URL, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${cfg.qichachaMcpToken}`,
-                Accept: 'application/json, text/event-stream',
-            },
-            body: JSON.stringify({
-                jsonrpc: '2.0',
-                method: 'tools/call',
-                params: { name: tool, arguments: { searchKey } },
-                id: crypto.randomUUID(),
-            }),
-            signal: ctx.signal,
-        });
-        const text = await res.text();
-        if (!res.ok) {
-            throw new GatewayError('upstream_failed', `企业数据服务返回 ${res.status}`, {
-                upstreamStatus: res.status,
-            });
-        }
-        // 一次查询 = 一次计费，与 service_pricing.unit='call' 对应；MCP 层错误不计费
-        return mcpRawResult(text);
+        // 缺凭证先于缺参数报出
+        requireVendorFields(ctx.vendor, QICHACHA_SERVICE, ['qichachaMcpToken']);
+        return callMcpTool(IPR_MCP_URL, tool, { searchKey: requireString(params, 'searchKey') }, ctx);
     };
+}
+
+/** `search_tenders` 的 14 个业务字段及类型，名字与上游逐字一致（`TenderIndustries` 首字母大写）。 */
+const TENDER_SEARCH_FIELDS: Record<string, 'string[]' | 'string' | 'number' | 'boolean'> = {
+    keywords: 'string[]',
+    infoTypes: 'string[]',
+    bidStatuses: 'string[]',
+    beginDate: 'string',
+    endDate: 'string',
+    regions: 'string[]',
+    procurementMethods: 'string[]',
+    procurementTypes: 'string[]',
+    TenderIndustries: 'string[]',
+    budgetMin: 'number',
+    budgetMax: 'number',
+    winningAmountMin: 'number',
+    winningAmountMax: 'number',
+    smartSort: 'boolean',
+};
+
+/**
+ * 只取白名单字段，其余一律丢弃：上游没有 `cursor` / `limit`（固定回前 20 条），传了会被拒；
+ * `userRequest` 是用户的对话原文，上游不需要它就能查，所以不外传。
+ */
+function tenderSearchArgs(params: Record<string, unknown>): Record<string, unknown> {
+    const args: Record<string, unknown> = {};
+    for (const [name, type] of Object.entries(TENDER_SEARCH_FIELDS)) {
+        let v = params[name];
+        if (Array.isArray(v)) v = v.filter((x) => typeof x !== 'string' || x.trim() !== '');
+        if (v === undefined || v === null || (typeof v === 'string' && v.trim() === '') || (Array.isArray(v) && v.length === 0)) continue;
+        const valid = type === 'string[]' ? Array.isArray(v) && v.every((x) => typeof x === 'string') : typeof v === type;
+        if (!valid) throw new GatewayError('bad_request', `参数 ${name} 格式不正确`);
+        args[name] = v;
+    }
+    // smartSort 只管排序，单独传它等于没有条件
+    if (!Object.keys(args).some((name) => name !== 'smartSort')) {
+        throw new GatewayError('bad_request', '至少需要一个关键词或筛选条件');
+    }
+    return args;
 }
 
 const DEFAULT_BASE_URL = 'https://api.qichacha.com';
@@ -122,5 +169,8 @@ export const qichachaAdapter: ServiceAdapter = {
             return { units: 1, data: body };
         },
         ...Object.fromEntries(IPR_MCP_TOOLS.map((t) => [t, iprOp(t)])),
+        // 详情正文带联系人电话：原样回给桌面端，不打日志
+        search_tenders: async (params, ctx) => callMcpTool(TENDER_MCP_URL, 'search_tenders', tenderSearchArgs(params), ctx),
+        get_tender_detail: async (params, ctx) => callMcpTool(TENDER_MCP_URL, 'get_tender_detail', { id: requireString(params, 'id') }, ctx),
     },
 };
