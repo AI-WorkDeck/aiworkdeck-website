@@ -3106,5 +3106,6 @@
     "web": "現在就在瀏覽器裡用",
     "webNote": "不用安裝。首次開啟約需下載 100 MB。",
     "account": "前往帳戶頁"
-  }
+  },
+  "tushareProRequired": "Tushare 基礎資料包含在 Pro 中，每次呼叫免費。"
 }

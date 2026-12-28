@@ -3106,5 +3106,6 @@
     "web": "Hemen tarayıcıda başlayın",
     "webNote": "Kurulum gerekmez. İlk açılışta yaklaşık 100 MB indirilir.",
     "account": "Hesabıma git"
-  }
+  },
+  "tushareProRequired": "Temel Tushare verileri Pro kapsamındadır; istek başına ücret alınmaz."
 }

@@ -3154,5 +3154,6 @@
     "web": "Start in the browser now",
     "webNote": "Nothing to install. The first start downloads about 100 MB.",
     "account": "Go to my account"
-  }
+  },
+  "tushareProRequired": "Basic Tushare data is included in Pro at no charge per call."
 }

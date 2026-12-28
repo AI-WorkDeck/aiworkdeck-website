@@ -62,6 +62,24 @@ export const OCR_IPR_PRICES: Record<'cn' | 'intl', Change[]> = {
   ],
 };
 
+/** Item 777: first paid PKULaw tier, CNY18/6000 points; Tushare basic access included in Pro. */
+export const PKULAW_KEYWORD_OPS = ['get_article', 'get_law_item_content', 'get_law_list'] as const;
+export function applyLegalDataPrices(d: Database.Database, site: 'cn' | 'intl'): void {
+  // Clone before changing the wildcard: an admin override also remains effective for keyword tools.
+  for (const op of PKULAW_KEYWORD_OPS) {
+    d.prepare(`INSERT OR IGNORE INTO service_pricing
+      (service,op,unit,costCentsPerUnit,marginMultiplier,creditsPerUnit,maxUnitsPerCall,enabled,updatedAt,exactPrice,vendorFenPerUnit,fxCnyPerUsd,fxAsOf)
+      SELECT service,?,unit,costCentsPerUnit,marginMultiplier,creditsPerUnit,maxUnitsPerCall,enabled,updatedAt,exactPrice,vendorFenPerUnit,fxCnyPerUsd,fxAsOf
+      FROM service_pricing WHERE service='pkulaw' AND op='*'`).run(op);
+  }
+  const old: Old = site === 'cn' ? [50, 1.2, 60] : [7.45601, 1.2, 9];
+  applyServicePrices(d, site, [
+    ...PKULAW_KEYWORD_OPS.map(op => ({ service: 'pkulaw', op, old, fen: 7.5, why: 'Item777: PKULaw 25 points at CNY0.003/point, 2026-12-28' })),
+    { service: 'pkulaw', op: '*', old, fen: 37.5, why: 'Item777: PKULaw 125 points at CNY0.003/point, 2026-12-28' },
+    { service: 'tushare', op: 'query', old: site === 'cn' ? [2, 1.2, 3] : [0.3728, 1.2, 1], fen: 0, why: 'Item777: no paid renewal; free basic endpoints included in Pro, 2026-12-28' },
+  ], 81);
+}
+
 /** The new cost per unit in the site's own minor currency unit (fen, or US cents to 6 decimals). */
 export function newCost(site: 'cn' | 'intl', fen: number): number {
   return site === 'cn' ? fen : Number((fen / INTL_RATE.cnyPerUsd).toFixed(6));

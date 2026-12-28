@@ -3150,5 +3150,6 @@
     "web": "Inizia ora nel browser",
     "webNote": "Niente da installare. Il primo avvio scarica circa 100 MB.",
     "account": "Vai al mio account"
-  }
+  },
+  "tushareProRequired": "I dati di base Tushare sono inclusi in Pro, senza costi per chiamata."
 }

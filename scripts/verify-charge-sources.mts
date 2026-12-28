@@ -24,9 +24,12 @@ const sources: Record<string, { source: string; cn: number; intl: number; vendor
   'asr/transcribe': { source: 'PR #269 / migration 66: Alibaba transcription + six AI features, CNY 0.984/hour; migration 64 omitted features', cn: 1.64, intl: 0.244557, vendorFen: 1.64 },
   'qichacha/eci_info': { source: 'https://openapi.qcc.com/dataApi/735 (2026-12-23)', cn: 200, intl: 29.824038, vendorFen: 200 },
   'ocr/recognize': { source: 'Owner Item 777: help.aliyun.com/zh/ocr/product-overview/pay-as-you-go Advanced tier, 2026-12-28', cn: 22.5, intl: 3.355204, vendorFen: 22.5 },
-  'pkulaw/*': { source: 'UNRESOLVED: vendor cost not established; migration 64 converts existing retail price', cn: 50, intl: 7.45601, vendorFen: 50 },
+  'pkulaw/get_article': { source: 'Item777: PKULaw 25 points at CNY18/6000 points, 2026-12-28', cn: 7.5, intl: 1.118401, vendorFen: 7.5 },
+  'pkulaw/get_law_item_content': { source: 'Item777: PKULaw 25 points at CNY18/6000 points, 2026-12-28', cn: 7.5, intl: 1.118401, vendorFen: 7.5 },
+  'pkulaw/get_law_list': { source: 'Item777: PKULaw 25 points at CNY18/6000 points, 2026-12-28', cn: 7.5, intl: 1.118401, vendorFen: 7.5 },
+  'pkulaw/*': { source: 'Item777: PKULaw 125 points at CNY18/6000 points, 2026-12-28', cn: 37.5, intl: 5.592007, vendorFen: 37.5 },
   'qichacha/*': { source: 'Owner Item 777: agent.qcc.com/api/tool-config/short-descriptions, seven IPR tools, 2026-12-28', cn: 10, intl: 1.491202, vendorFen: 10 },
-  'tushare/query': { source: 'UNRESOLVED: vendor cost not established; migration 64 converts existing retail price', cn: 2, intl: 0.3728, vendorFen: 2.5 },
+  'tushare/query': { source: 'Item777: free basic endpoints included in Pro; no paid renewal', cn: 0, intl: 0, vendorFen: 0 },
   'transfer/relay': { source: 'UNRESOLVED: migration 64 historical assumption; actual relay is OSS internal then server egress, pending direct links', cn: 50, intl: 7.45601, vendorFen: 50 },
 };
 // One explicit exception list, authorized by coordinator item 537 on 2026-12-27.
@@ -37,10 +40,6 @@ const exceptions: Record<string, { values: [number, number, boolean] | [number];
   'intl/cloud_storage': { values: [3], reason: 'OFF pending 28-day full-backup refactor; shared disk/OSS costs not allocated' },
   'cn/cloud_egress': { values: [60], reason: 'OFF pending OSS presigned direct links; current CN ECS egress CNY 0.80/GB, GB/GiB basis unresolved' },
   'intl/cloud_egress': { values: [15], reason: 'OFF pending OSS presigned direct links; intl shared server is monthly, no per-GB cost' },
-  'cn/pkulaw/*': { values: [50, 60, false], reason: 'PKULaw vendor-portal purchase and tool debit verification pending' },
-  'intl/pkulaw/*': { values: [7.45601, 9, true], reason: 'PKULaw vendor-portal verification pending; converted retail is not vendor cost' },
-  'cn/tushare/query': { values: [2, 3, false], reason: 'Tushare vendor-portal annual plan verification pending' },
-  'intl/tushare/query': { values: [0.3728, 1, true], reason: 'Tushare vendor-portal annual plan verification pending; converted retail is not vendor cost' },
   'intl/transfer/relay': { values: [7.45601, 9, true], reason: 'Legacy converted retail rate; shared monthly server, OSS internal; presigned direct link refactor pending' },
   'cn/transfer/relay': { values: [50, 60, false], reason: 'Legacy rate, not real cost: OSS internal to CN ECS CNY 0.80/GB; presigned direct link refactor pending' },
 };
@@ -73,6 +72,11 @@ for (const service of registeredServices()) {
   }
 }
 assert.throws(() => requireEnabledPricing('unpriced-synthetic', 'new'), /配置/);
+for (const op of operations.pkulaw) {
+  const keyword = ['get_article', 'get_law_item_content', 'get_law_list'].includes(op);
+  assert.equal(findPricing('pkulaw', op)!.costCentsPerUnit, SITE_ID === 'cn' ? (keyword ? 7.5 : 37.5) : (keyword ? 1.118401 : 5.592007), `PKULaw tier: ${op}`);
+}
+assert.equal(findPricing('tushare', 'query')!.creditsPerUnit, 0);
 const rows = listPricing();
 assert.deepEqual(rows.map(r => `${r.service}/${r.op}`).sort(), Object.keys(sources).sort(), 'new pricing row requires a source');
 for (const row of rows) {

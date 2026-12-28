@@ -3106,5 +3106,6 @@
     "web": "Bắt đầu ngay trên trình duyệt",
     "webNote": "Không cần cài đặt. Lần mở đầu tiên tải khoảng 100 MB.",
     "account": "Đến tài khoản của tôi"
-  }
+  },
+  "tushareProRequired": "Dữ liệu cơ bản Tushare được bao gồm trong Pro, miễn phí mỗi lần gọi."
 }

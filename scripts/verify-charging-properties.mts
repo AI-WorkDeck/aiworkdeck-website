@@ -64,11 +64,12 @@ if (child) {
   const random = (max: number) => { seed = seed * 48271 % 2147483647; return seed % max; };
   const services = ['search/web', 'asr/transcribe', 'qichacha/eci_info', 'ocr/recognize', 'qichacha/get_trademark_info', 'qichacha/get_patent_info', 'qichacha/get_international_patent', 'qichacha/get_software_copyright_info', 'qichacha/get_copyright_work_info', 'qichacha/get_internet_service_info', 'qichacha/get_ipr_pledge'];
   // Every current intl row is exact; unresolved CN rows are explicitly inventoried by verify-charge-sources.
-  if (SITE_ID === 'intl') services.push('pkulaw/*', 'transfer/relay', 'tushare/query');
+  if (SITE_ID === 'intl') services.push('transfer/relay');
   assert.equal(findPricing('ocr', 'recognize')!.costCentsPerUnit, SITE_ID === 'cn' ? 22.5 : 3.355204);
   for (const key of services.filter(k => k.startsWith('qichacha/get_'))) {
     assert.equal(findPricing('qichacha', key.split('/')[1])!.costCentsPerUnit, SITE_ID === 'cn' ? 10 : 1.491202);
   }
+  services.push('tushare/query', ...['get_article', 'get_law_item_content', 'get_law_list', 'search_article', 'law_recognition', 'search_case', 'anhao_recognition', 'adjust_provisions'].map(op => `pkulaw/${op}`));
   const prices = services.map(key => { const [service, op] = key.split('/'); const p = findPricing(service, op)!; assert.equal(p.exactPrice, true, key); return p; });
 
   const model = parseBailianModel({ model: 'synthetic', capabilities: ['TG'], inference_metadata: { response_modality: ['Text'] },
@@ -81,7 +82,7 @@ if (child) {
   for (let i = 0; i < 1500; i++) {
     const pricing = prices[random(prices.length)], units = 1 + random(1000), amount = due(pricing.costCentsPerUnit, units);
     const taskId = `hold-${i}`;
-    if (i % 3 === 0) {
+    if (i % 3 === 0 && pricing.costCentsPerUnit > 0) {
       const before = [getBalance(u), carried(u)];
       openHold({ userId: u, taskId, pricing, estimatedUnits: 1, nowMs: Date.now() });
       assert.equal(carried(u), before[1], 'pre-hold does not consume a fraction');
@@ -98,7 +99,9 @@ if (child) {
     } else {
       const result = chargeAfterSuccess({ userId: u, pricing, actualUnits: units / 1000 }); expected += amount;
       if (i % 7 === 0) {
-        refundCharge(u, result.ledgerId!); refundCharge(u, result.ledgerId!); expected -= amount;
+        if (result.ledgerId !== null) { refundCharge(u, result.ledgerId); refundCharge(u, result.ledgerId); }
+        else assert.equal(amount, BigInt(0), 'only a zero charge may have no refund ledger');
+        expected -= amount;
       }
     }
     holds(u, expected, `service sequence prefix ${i}`);

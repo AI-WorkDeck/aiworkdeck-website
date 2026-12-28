@@ -1,3 +1,4 @@
+import { subscriptionSnapshot } from '@/lib/subscription';
 import type { ServiceFunding } from '@/lib/subscription';
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveRequestLocale } from '@/lib/api-locale';
@@ -76,6 +77,10 @@ export async function POST(
 
         const { adapter } = resolveOp(service, op);
         pricing = requireEnabledPricing(service, op);
+        if (service === 'tushare' && !subscriptionSnapshot(user.id).active) {
+            const dictionary = (await import(`@/dictionaries/${resolveRequestLocale(request)}.json`)).default;
+            return NextResponse.json({ error: 'pro_required', message: dictionary.tushareProRequired }, { status: 409 });
+        }
 
         estimatedUnits = adapter.estimateUnits ? adapter.estimateUnits(op, body) : 1;
         assertUnitsWithinCap(pricing, estimatedUnits);
