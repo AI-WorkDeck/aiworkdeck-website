@@ -67,7 +67,9 @@ const AWD_ACCOUNT_ALLOWED_HOSTS = new Set(['ai-firm.aiworkdeck.com', 'aifirm.aiw
  */
 export const PLUGIN_PERMISSIONS = ['file_read', 'file_write', 'network', 'editor', 'ai', 'im', 'notifications', 'lawfirm', 'speech', 'tasks', 'clipboard',
   // Host 0.86.0 (aiworkdeck #1565): read-only summary of the caller's own work log; older hosts warn and ignore it.
-  'worklog_read'] as const;
+  'worklog_read',
+  // aiworkdeck #2786: create a project after the user's own click.
+  'project_create'] as const;
 const PERMISSIONS: readonly string[] = PLUGIN_PERMISSIONS;
 
 /** Exact reviewed MCP schema subset supported by the host, not arbitrary JSON Schema. */

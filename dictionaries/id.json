@@ -537,7 +537,8 @@
       "speech": "Percakapan dan perekaman",
       "tasks": "Kalender dan tugas",
       "clipboard": "Papan Klip",
-      "worklog_read": "Ringkasan catatan kerja Anda sendiri"
+      "worklog_read": "Ringkasan catatan kerja Anda sendiri",
+      "project_create": "Membuat proyek (memerlukan klik Anda)"
     }
   },
   "developPage": {
