@@ -3154,5 +3154,6 @@
     "web": "Nu in de browser beginnen",
     "webNote": "Niets te installeren. De eerste keer wordt ongeveer 100 MB gedownload.",
     "account": "Naar mijn account"
-  }
+  },
+  "tushareProRequired": "Basisgegevens van Tushare zijn inbegrepen bij Pro, zonder kosten per aanvraag."
 }

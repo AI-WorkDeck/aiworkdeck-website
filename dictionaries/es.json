@@ -3170,5 +3170,6 @@
     "web": "Empezar ahora en el navegador",
     "webNote": "Sin instalar nada. El primer inicio descarga unos 100 MB.",
     "account": "Ir a mi cuenta"
-  }
+  },
+  "tushareProRequired": "Los datos básicos de Tushare están incluidos en Pro, sin coste por consulta."
 }

@@ -3170,5 +3170,6 @@
     "web": "Commencer dans le navigateur",
     "webNote": "Rien à installer. Le premier démarrage télécharge environ 100 Mo.",
     "account": "Aller à mon compte"
-  }
+  },
+  "tushareProRequired": "Les données de base Tushare sont incluses dans Pro, sans frais par appel."
 }

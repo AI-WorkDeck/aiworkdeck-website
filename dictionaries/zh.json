@@ -3108,5 +3108,6 @@
     "web": "现在就在浏览器里用",
     "webNote": "不用安装。首次打开约需下载 100 MB。",
     "account": "去账户页"
-  }
+  },
+  "tushareProRequired": "Tushare 基础数据包含在 Pro 中，每次调用免费。"
 }

@@ -3106,5 +3106,6 @@
     "web": "Mulai sekarang di browser",
     "webNote": "Tidak perlu memasang apa pun. Pembukaan pertama mengunduh sekitar 100 MB.",
     "account": "Ke akun saya"
-  }
+  },
+  "tushareProRequired": "Data dasar Tushare termasuk dalam Pro tanpa biaya per permintaan."
 }

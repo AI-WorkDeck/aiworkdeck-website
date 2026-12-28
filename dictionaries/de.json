@@ -3154,5 +3154,6 @@
     "web": "Jetzt im Browser starten",
     "webNote": "Keine Installation nötig. Beim ersten Start werden etwa 100 MB geladen.",
     "account": "Zu meinem Konto"
-  }
+  },
+  "tushareProRequired": "Tushare-Basisdaten sind in Pro enthalten, ohne Gebühren pro Abruf."
 }

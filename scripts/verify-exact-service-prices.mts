@@ -35,6 +35,11 @@ const NEW: Record<string, P[]> = {
   cn: OLD.map(r => r[0] === 'ocr' ? ['ocr', 'recognize', 22.5, 27, true] : r[0] === 'qichacha' && r[1] === '*' ? ['qichacha', '*', 10, 12, true] : r[0] === 'search' ? ['search', 'web', 3.6, 5, true] : r[0] === 'asr' ? ['asr', 'transcribe', 1.64, 2, true] : r[1] === 'eci_info' ? ['qichacha', 'eci_info', 200, 240, true] : r) as P[],
   intl: [['asr', 'transcribe', 0.244557, 1, true], ['ocr', 'recognize', 3.355204, 5, true], ['pkulaw', '*', 7.45601, 9, true], ['qichacha', '*', 1.491202, 2, true], ['qichacha', 'eci_info', 29.824038, 36, true], ['search', 'web', 0.536833, 1, true], ['transfer', 'relay', 7.45601, 9, true], ['tushare', 'query', 0.3728, 1, true]],
 };
+for (const site of ['cn', 'intl']) {
+  NEW[site] = NEW[site].map(r => r[0] === 'pkulaw' ? ['pkulaw', '*', site === 'cn' ? 37.5 : 5.592007, site === 'cn' ? 45 : 7, true] : r[0] === 'tushare' ? ['tushare', 'query', 0, 0, true] : r) as P[];
+  for (const op of ['get_article', 'get_law_item_content', 'get_law_list']) NEW[site].push(['pkulaw', op, site === 'cn' ? 7.5 : 1.118401, site === 'cn' ? 9 : 2, true]);
+  NEW[site].sort((a,b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
+}
 assert.deepEqual(table(), NEW[SITE_ID]);
 {
   const { MIGRATIONS, migrate } = await import('@/lib/db'), { default: Database } = await import('better-sqlite3');
@@ -44,7 +49,7 @@ assert.deepEqual(table(), NEW[SITE_ID]);
   migrate(old); migrate(old);
   assert.deepEqual(table(old).find(r => r[0] === 'search'), ['search', 'web', 4, 5, false], 'an edited row is left alone');
   const log = old.prepare("SELECT detail FROM admin_audit WHERE action='service_pricing_update'").all() as { detail: string }[];
-  assert.equal(log.length, PRICE_CHANGES[SITE_ID].length + 3, 'one log line per row, once, and one for the speech correction'); assert.equal(log.filter(l => JSON.parse(l.detail).skipped).length, 1);
+  assert.equal(log.length, PRICE_CHANGES[SITE_ID].length + 8, 'one log line per row, once, and one for the speech correction'); assert.equal(log.filter(l => JSON.parse(l.detail).skipped).length, 1);
   const again = table(); applyServicePrices(db, SITE_ID); assert.deepEqual(table().filter(r => r[0] !== 'search'), again.filter(r => r[0] !== 'search'), 'running it again changes no converted row');
   // 66 lands after higher numbers, as on both live sites: only what 64 wrote is corrected; a speech row edited in between stays, and that is logged
   const live = new Database(':memory:'); migrate(live, MIGRATIONS.filter(m => m.version !== 66));
@@ -67,6 +72,15 @@ assert.deepEqual(table(), NEW[SITE_ID]);
   migrate(old); migrate(old); assert.deepEqual(table(old), NEW[SITE_ID]);
   assert.equal((old.prepare("SELECT COUNT(*) n FROM admin_audit WHERE json_extract(detail, '$.migration')=80").get() as { n: number }).n, 2);
 }
+{ // New tiers inherit manual wildcard overrides; exact overrides also survive, with audit.
+  const { MIGRATIONS, migrate } = await import('@/lib/db'), { default: Database } = await import('better-sqlite3');
+  const old = new Database(':memory:'); migrate(old, MIGRATIONS.filter(m => m.version <= 75 && m.version !== 66));
+  old.prepare("UPDATE service_pricing SET costCentsPerUnit=99 WHERE service IN ('pkulaw','tushare')").run();
+  old.prepare("INSERT INTO service_pricing(service,op,unit,costCentsPerUnit,marginMultiplier,creditsPerUnit,maxUnitsPerCall,enabled,updatedAt) SELECT service,'get_article',unit,77,marginMultiplier,creditsPerUnit,maxUnitsPerCall,enabled,updatedAt FROM service_pricing WHERE service='pkulaw' AND op='*'").run();
+  migrate(old); migrate(old);
+  for (const r of table(old).filter(r => ['pkulaw','tushare'].includes(r[0]))) assert.equal(r[2],r[1] === 'get_article' ? 77 : 99);
+  assert.equal((old.prepare("SELECT COUNT(*) n FROM admin_audit WHERE json_extract(detail,'$.migration')=81 AND json_extract(detail,'$.skipped')=1").get() as {n:number}).n,5);
+}
 assert.equal(newCost('intl', 200), 29.824038);
 if (SITE_ID === 'intl') { const r = findPricing('search', 'web')!; assert.deepEqual([r.vendorFenPerUnit, r.fxCnyPerUsd, r.fxAsOf], [3.6, 6.706, '2026-12-22']); }
 { // a row that is off charges whole cents as before; saving other fields keeps the switch and the rate
@@ -80,7 +94,7 @@ if (SITE_ID === 'intl') { const r = findPricing('search', 'web')!; assert.deepEq
   const key = generateApiKey('xfer').key!.plaintextKey, { NextRequest } = await import('next/server');
   const body = await (await GET(new NextRequest('https://x.invalid/api/gateway/pricing', { headers: { Authorization: `Bearer ${key}` } }))).json(), asr = body.pricing.find((r: { service: string }) => r.service === 'asr');
   assert.deepEqual([asr.creditsPerUnit, asr.exactCentsPerUnit], SITE_ID === 'cn' ? [1.968, 1.968] : [1, 0.2934684]);
-  for (const [service, op, expected] of [['ocr', 'recognize', SITE_ID === 'cn' ? 27 : 4.0262448], ['qichacha', '*', SITE_ID === 'cn' ? 12 : 1.7894424]] as const) {
+  for (const [service, op, expected] of [['pkulaw', '*', SITE_ID === 'cn' ? 45 : 6.7104084], ['pkulaw', 'get_article', SITE_ID === 'cn' ? 9 : 1.3420812], ['pkulaw', 'get_law_item_content', SITE_ID === 'cn' ? 9 : 1.3420812], ['pkulaw', 'get_law_list', SITE_ID === 'cn' ? 9 : 1.3420812], ['tushare', 'query', 0], ['ocr', 'recognize', SITE_ID === 'cn' ? 27 : 4.0262448], ['qichacha', '*', SITE_ID === 'cn' ? 12 : 1.7894424]] as const) {
     const row = body.pricing.find((r: { service: string; op: string }) => r.service === service && r.op === op);
     assert.equal(row.exactCentsPerUnit, expected, `${service}: display API agrees with approved price`);
     assert.equal(row.creditsPerUnit, expected);
@@ -90,6 +104,34 @@ if (SITE_ID === 'intl') { const r = findPricing('search', 'web')!; assert.deepEq
 { // a company record: 2.40 CNY in China, the same price in USD elsewhere
   const u = user(1000), r = chargeAfterSuccess({ userId: u, pricing: findPricing('qichacha', 'eci_info')!, actualUnits: 1 });
   assert.deepEqual([r.exactCents, r.chargedCents], SITE_ID === 'cn' ? [240, 240] : [35.7888456, 35]);
+}
+
+// Tushare: anonymous/free/expired blocked before vendor call; active Pro is free even with no funds.
+{
+  const { POST } = await import('@/app/api/gateway/[service]/[op]/route');
+  const { NextRequest } = await import('next/server');
+  const { generateApiKey } = await import('@/lib/api-keys');
+  const key = generateApiKey('xfer').key!.plaintextKey;
+  fs.writeFileSync('data/gateway-config.json', JSON.stringify({tushareToken:'synthetic-token'}));
+  let calls = 0;
+  const off = globalThis.fetch;
+  globalThis.fetch = async () => { calls++; return Response.json({code:0,data:{fields:[],items:[]}}); };
+  const request = (auth = true, idem = randomUUID()) => POST(new NextRequest('https://x.invalid/api/gateway/tushare/query', {method:'POST',headers:{...(auth?{authorization:`Bearer ${key}`} : {}),'idempotency-key':idem},body:JSON.stringify({apiName:'stock_basic'})}), {params:Promise.resolve({service:'tushare',op:'query'})});
+  assert.equal((await request(false)).status,401);
+  assert.equal((await request()).status,409); assert.equal(calls,0);
+  db.prepare("INSERT INTO subscription_period(userId,outTradeNo,cycle,startsAt,endsAt,monthlyCents,weeklyCents) VALUES('xfer','free-pro',0,?,?,1,1)").run(new Date(Date.now()-86400000).toISOString(),new Date(Date.now()+86400000).toISOString());
+  db.prepare("INSERT INTO entitlements(userId,feature,orderId,createdAt,expiresAt) VALUES('xfer','pro','free-pro',?,?)").run(new Date().toISOString(),new Date(Date.now()-1000).toISOString());
+  assert.equal((await request()).status,409); assert.equal(calls,0);
+  db.prepare("UPDATE entitlements SET expiresAt=NULL WHERE userId='xfer'").run();
+  const before = getBalance('xfer'), id = randomUUID();
+  const first = await request(true,id); assert.equal(first.status,200); assert.equal((await first.json()).billing.chargedCents,0);
+  assert.equal((await request(true,id)).status,200); assert.equal(calls,1); assert.equal(getBalance('xfer'),before);
+  assert.equal((db.prepare("SELECT COUNT(*) n FROM subscription_usage WHERE periodId IN (SELECT id FROM subscription_period WHERE userId='xfer')").get() as {n:number}).n,0);
+  globalThis.fetch = async () => Response.json({code:40203,msg:'synthetic rate limit'});
+  assert.equal((await request()).status,502); assert.equal(getBalance('xfer'),before);
+  globalThis.fetch=off;
+  db.prepare("DELETE FROM entitlements WHERE userId='xfer' AND orderId='free-pro'").run();
+  db.prepare("DELETE FROM subscription_period WHERE outTradeNo='free-pro'").run();
 }
 
 // [2] switched on: many calls add up to cost x margin exactly, mixed with AI charges on the same account

@@ -1061,6 +1061,14 @@ console.log('\n[24] asr 的凭证缺一不可：绝不半残执行');
 const adapters = await import('@/lib/gateway/adapters');
 
 /** 每家一次调用的完整参数，供下面几段循环复用。 */
+// Tushare adapter tests use active Pro with exhausted allowance and wallet fallback;
+// the real zero-price/non-Pro contract is covered by verify-exact-service-prices.
+getDb().prepare("INSERT INTO subscription_period(userId,outTradeNo,cycle,startsAt,endsAt,monthlyCents,weeklyCents) VALUES(?, 'synthetic-pro',0,?, ?,1,1)").run(userId,new Date(Date.now()-86400000).toISOString(),new Date(Date.now()+86400000).toISOString());
+getDb().prepare("INSERT INTO entitlements(userId,feature,orderId,createdAt) VALUES(?,'pro','synthetic-pro',?)").run(userId,new Date().toISOString());
+getDb().prepare("INSERT OR REPLACE INTO subscription_preferences(userId,walletFallbackEnabled) VALUES(?,1)").run(userId);
+getDb().prepare("INSERT INTO subscription_usage(ledgerId,periodId,weekStart,amountCents) SELECT (SELECT MIN(id) FROM wallet_ledger WHERE userId=?),id,startsAt,1 FROM subscription_period WHERE outTradeNo='synthetic-pro'").run(userId);
+// This suite deliberately uses legacy whole-cent fixtures; approved default tiers are tested separately.
+getDb().prepare("UPDATE service_pricing SET costCentsPerUnit=50,creditsPerUnit=60,exactPrice=0 WHERE service='pkulaw'").run();
 const FOUR: {
     service: string;
     op: string;
