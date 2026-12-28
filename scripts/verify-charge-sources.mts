@@ -18,10 +18,10 @@ const { parseBailianModel, usageCostCnyExact, platformModels, clearCatalogCache 
 
 // Price sources already recorded in migration 64. Unestablished costs are named, never certified as real cost.
 // Owner decision 2026-12-23: OCR/PKULaw prices undecided. Changing this list needs a source and a price review.
-const speechCorrected = !!getDb().prepare('SELECT 1 FROM schema_version WHERE version=66').get();
+assert.ok(getDb().prepare('SELECT 1 FROM schema_version WHERE version=66').get(), 'speech correction migration 66 is required');
 const sources: Record<string, { source: string; cn: number; intl: number; vendorFen: number }> = {
   'search/web': { source: 'https://docs.bocha.cn/pricing (2026-12-23)', cn: 3.6, intl: 0.536833, vendorFen: 3.6 },
-  'asr/transcribe': { source: 'PR #269 / migration 66: Alibaba transcription + six AI features, CNY 0.984/hour; migration 64 omitted features', cn: speechCorrected ? 1.64 : 1, intl: speechCorrected ? 0.244557 : 0.14912, vendorFen: speechCorrected ? 1.64 : 1 },
+  'asr/transcribe': { source: 'PR #269 / migration 66: Alibaba transcription + six AI features, CNY 0.984/hour; migration 64 omitted features', cn: 1.64, intl: 0.244557, vendorFen: 1.64 },
   'qichacha/eci_info': { source: 'https://openapi.qcc.com/dataApi/735 (2026-12-23)', cn: 200, intl: 29.824038, vendorFen: 200 },
   'ocr/recognize': { source: 'UNRESOLVED: owner did not decide OCR; migration 64 cites Alibaba OCR high tier', cn: 8.25, intl: 3.355204, vendorFen: 22.5 },
   'pkulaw/*': { source: 'UNRESOLVED: vendor cost not established; migration 64 converts existing retail price', cn: 50, intl: 7.45601, vendorFen: 50 },
@@ -47,8 +47,6 @@ const exceptions: Record<string, { values: [number, number, boolean] | [number];
   'intl/tushare/query': { values: [0.3728, 1, true], reason: 'Tushare price undecided; converted retail price is not vendor cost' },
   'cn/transfer/relay': { values: [50, 60, false], reason: 'Active legacy transfer path rounds each call; known OSS cost 50 fen/GiB' },
 };
-if (!speechCorrected) console.log(`NOT VERIFIED ${SITE_ID} asr/transcribe: migration 66 (PR #269) absent; six AI features omitted`);
-// Remove the pre-66 speech branch when PR #269 merges (scheduled 2026-12-29 21:00 Beijing).
 const { acceptPostpaid, registerCreditGrant, POSTPAID_VERSION } = await import('@/lib/postpaid');
 const { recordStorage } = await import('@/lib/postpaid-meter');
 const { egressQuote } = await import('@/lib/postpaid-egress');
