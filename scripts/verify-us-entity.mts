@@ -11,12 +11,13 @@ import { i18n } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import type { LegalDocument } from '@/content/legal/types';
 import {
-    SITE_ID, siteConfig, siteConfigOf, isUsHost, publicEntityForHost,
+    CN_PRIVACY_NEW_DATE, SITE_ID, siteConfig, siteConfigOf, isUsHost, publicEntityForHost,
     INTL_US_LEGAL_ENTITY, INTL_LAUNCH_DATE, US_SITE_ORIGIN, SITE_LEGAL_EFFECTIVE_DATE, SITE_PRIVACY_EFFECTIVE_DATE,
 } from '@/lib/site-config';
 import { companyAboutCopy, CN_REGISTRY_URL, US_REGISTRY_URL, formatIncorporationDate } from '@/content/about/company';
 import { mobileDeletionCopy } from '@/content/legal/mobile-account-deletion';
 import { mobileAccountCopy } from '@/content/mobile-account';
+import { brandTexts } from '@/lib/brand-text';
 import { loadLegalDoc } from '@/content/legal';
 import legalLanguages from '@/lib/brand-legal.generated.json';
 import { legalShownIn, legalShownNote } from '@/content/legal/shown-language';
@@ -114,6 +115,10 @@ for (const lang of i18n.locales) {
         }
         const label = `${kind} ${SITE_ID} ${lang}`;
         assert.ok(legalLanguages[SITE_ID][kind].includes(lang), `${label}: the page shows this language's own text, not a fallback`);
+        // On the mainland site the page adds the new texts to this file; the version in force until then is the file itself.
+        const own = (await loadLegalDoc(kind, lang, 'current')).doc;
+        const file = JSON.parse(fs.readFileSync(`brand-assets/legal/${SITE_ID}/${kind}.${lang}.json`, 'utf8')) as LegalDocument;
+        assert.deepEqual(own, brandTexts(file, lang), `${label}: the version in force is the brand's own text`);
         const text = JSON.stringify(doc);
         const section = doc.sections.find(s => s.id === (kind === 'terms' ? 'parties' : 'controller'));
         assert.ok(section, label);
@@ -145,7 +150,7 @@ for (const lang of i18n.locales) {
             if (lang !== 'zh' && lang !== 'en') assert.ok(referenceNotice, `${label}: reference notice`);
         } else {
             assert.ok(!text.includes(usNumber), `${label}: mainland text does not carry the US file number`);
-            assert.ok(doc.effectiveLabel.includes(kind === 'privacy' ? '2026-12-22' : '2026-08-08') && doc.effectiveLabel.includes('2026-11-16'));
+            assert.ok(own.effectiveLabel.includes(kind === 'privacy' ? '2026-12-22' : '2026-08-08') && doc.effectiveLabel.includes(CN_PRIVACY_NEW_DATE) && doc.effectiveLabel.includes('2026-11-16'));
         }
         legalCount++;
     }

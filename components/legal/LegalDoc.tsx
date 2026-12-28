@@ -107,7 +107,7 @@ export function LegalDoc({ doc, notice, referenceNotice, relatedResources }: { d
                 {notice && (
                     <aside
                         role="note"
-                        className="mb-8 max-w-3xl rounded-xl border border-king-forest/25 bg-white px-5 py-3.5 text-[13.5px] leading-relaxed text-neutral-dark-bg"
+                        className="mb-8 max-w-3xl whitespace-pre-line rounded-xl border border-king-forest/25 bg-white px-5 py-3.5 text-[13.5px] leading-relaxed text-neutral-dark-bg"
                     >
                         <Inline text={notice} />
                     </aside>

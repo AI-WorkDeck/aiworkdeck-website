@@ -6,6 +6,7 @@ import { VersionLinks } from '@/components/legal/VersionLinks';
 import { LegalDoc } from '@/components/legal/LegalDoc';
 import { hasLegalDoc, loadLegalDoc } from '@/content/legal';
 import { legalShownNote } from '@/content/legal/shown-language';
+import { cnUpdateNote } from '@/lib/changes-cn.generated';
 import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy-links';
 import { pageAlternates } from '@/lib/page-metadata';
 import { crossSiteUrl, siteConfig } from '@/lib/site-config';
@@ -22,7 +23,7 @@ export default async function MobilePrivacyPage({ params }: { params: Promise<{ 
     if (!hasLegalDoc('mobile-privacy')) notFound();
     const { doc } = await loadLegalDoc('mobile-privacy', lang);
     const links = mobilePrivacyLinks(lang);
-    return <LegalDoc doc={doc} notice={privacyNotice(lang)?.text} referenceNotice={legalShownNote(lang)} relatedResources={
+    return <LegalDoc doc={doc} notice={cnUpdateNote('mobile-privacy', lang) ?? privacyNotice(lang)?.text} referenceNotice={legalShownNote(lang)} relatedResources={
         <nav aria-label={links.related} className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white">
             <VersionLinks links={versionLinks('mobile-privacy', lang)} />
             <a className="underline" href={`/${lang}/legal/mobile-account-deletion`}>{links.deletion}</a>

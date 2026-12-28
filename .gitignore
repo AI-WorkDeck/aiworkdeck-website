@@ -94,6 +94,7 @@ secrets/
 /app/brand.generated.css
 /lib/fonts.generated.ts
 /lib/operator-change.generated.ts
+/lib/changes-cn.generated.ts
 /app/icon.png
 /app/favicon.ico
 /brand-assets/

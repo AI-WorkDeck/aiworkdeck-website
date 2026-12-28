@@ -44,6 +44,18 @@ for (const lang of i18n.locales) {
 }
 const { hasLegalDoc, loadLegalDoc } = await import('@/content/legal');
 for (const kind of ['terms', 'privacy', 'mobile-privacy'] as const) if (hasLegalDoc(kind)) for (const lang of i18n.locales) clean(await loadLegalDoc(kind, lang));
+// The default brand's own changes to its mainland texts and its list of AI models are not in this build.
+const cnChanges = await import('@/lib/changes-cn.generated');
+for (const lang of i18n.locales) {
+  for (const kind of ['terms', 'privacy', 'mobile-privacy'] as const) if (hasLegalDoc(kind)) {
+    const text = await loadLegalDoc(kind, lang);
+    clean(await loadLegalDoc(kind, lang, 'current'));
+    if (!text.doc.shownIn) assert.deepEqual(text, await loadLegalDoc(kind, lang, 'current'), `${lang} ${kind}: the text of the brand folder, unchanged`);
+  }
+  assert.ok(!cnChanges.cnCurrentVersionLabel(lang) && !cnChanges.cnUpdateNote('terms', lang));
+}
+for (const lang of ['zh', 'en'] as const) assert.ok(!cnChanges.cnCorrections(lang) && !cnChanges.cnFaq(lang) && !cnChanges.aiModels(lang));
+assert.equal((await import('@/lib/features')).MODEL_LIST, false);
 clean(RELEASES);
 assert.equal(m.isUsHost('www.aiworkdeck.us'), false, 'the default brand\'s US domain means nothing here'); // brand-ok: must be unknown
 assert.equal(!!m.siteConfig.otherSite, !!(brand.sites.cn?.enabled && brand.sites.intl?.enabled));

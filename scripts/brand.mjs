@@ -3,7 +3,8 @@
 // npm run brand: writes the values of the brand being built to lib/*.generated.json (ignored; read by lib/brand.ts) and
 // its colours, fonts and pictures (scripts/brand-look.mjs).
 // The brand is AWD_BRAND_DIR, or the default brand of the kit. Runs before dev, build and typecheck.
-// lib/operator-change.generated.ts leads to the default brand's texts about its own change of operator, or to nothing.
+// lib/operator-change.generated.ts and lib/changes-cn.generated.ts lead to the default brand's texts about its own
+// change of operator and its mainland changes, or to nothing.
 // After a build, --keep-in-build puts a copy next to the build output: the server gets that output from CI, builds
 // nothing itself, and its maintenance scripts import lib/ (scripts/promote-next-artifact.sh copies the file back).
 import fs from 'node:fs';
@@ -17,7 +18,7 @@ const LIB = path.join(ROOT, 'lib');
 if (process.argv.includes('--keep-in-build')) {
   const kept = path.join(ROOT, process.env.AWD_BUILD_DIST_DIR || '.next', 'brand');
   fs.mkdirSync(kept, { recursive: true });
-  for (const f of fs.readdirSync(LIB).filter((f) => f.endsWith('.generated.json') || f === 'operator-change.generated.ts')) fs.copyFileSync(path.join(LIB, f), path.join(kept, f));
+  for (const f of fs.readdirSync(LIB).filter((f) => f.endsWith('.generated.json') || ['operator-change.generated.ts', 'changes-cn.generated.ts'].includes(f))) fs.copyFileSync(path.join(LIB, f), path.join(kept, f));
   process.exit(0);
 }
 
@@ -42,8 +43,8 @@ function write(name, value) {
 const fonts = process.env.AWD_WEB_FONTS || 'google';
 if (!['google', 'npm'].includes(fonts)) throw new Error(`AWD_WEB_FONTS is ${fonts}: use npm, or leave it out for Google Fonts`);
 fs.writeFileSync(path.join(LIB, 'fonts.generated.ts'), `export { fontClasses } from './fonts/${fonts}';\n`);
-// Which company ran the default brand's sites before, and the texts about it: no other brand ships them.
-fs.writeFileSync(path.join(LIB, 'operator-change.generated.ts'), `export * from '@/content/legal/operator-change${loaded.isDefault ? '' : '-none'}';\n`);
+// Which company ran the default brand's sites before, its mainland changes and list of AI models: no other brand ships them.
+for (const texts of ['operator-change', 'changes-cn']) fs.writeFileSync(path.join(LIB, `${texts}.generated.ts`), `export * from '@/content/legal/${texts}${loaded.isDefault ? '' : '-none'}';\n`);
 const pick = (object, ...keys) => object && Object.fromEntries(keys.filter((k) => object[k] !== undefined).map((k) => [k, object[k]]));
 
 // Token values per site and website language (lib/brand-text.ts). Most are the same in every language: written once.

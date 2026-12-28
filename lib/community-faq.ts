@@ -1,3 +1,5 @@
+import { aiModelsPath } from '@/content/legal/ai-models-path';
+import { cnFaq } from '@/lib/changes-cn.generated';
 import { toBaseLocale, type Locale } from '@/i18n-config';
 import faq_ar from '@/content/faq/ar.json';
 import faq_de from '@/content/faq/de.json';
@@ -17,7 +19,7 @@ import faq_th from '@/content/faq/th.json';
 import faq_tr from '@/content/faq/tr.json';
 import faq_vi from '@/content/faq/vi.json';
 import { brandTexts } from '@/lib/brand-text';
-import { siteConfig, US_SITE_ORIGIN } from '@/lib/site-config';
+import { SITE_ID, siteConfig, US_SITE_ORIGIN } from '@/lib/site-config';
 import { withIntlStorage } from '@/content/faq/storage-intl';
 
 
@@ -204,12 +206,23 @@ const TRANSLATED: Partial<Record<Locale, FaqContent>> = {
 
 export function communityFaq(lang: Locale): FaqContent {
     const content = brandTexts(withIntlStorage(lang === 'zh-hant' ? zhHant : toBaseLocale(lang) === 'zh' ? zh : TRANSLATED[lang] ?? en, lang), lang);
+    const mainland = SITE_ID === 'cn' ? cnFaq(lang) : null;
     // zh, zh-hant, en and 17 translations; a locale without one falls back to en. Links stay in the visitor's language.
     return {
         ...content,
         sections: content.sections.map(section => ({
             ...section,
-            items: section.items.filter(item => item.id !== 'regions' || (siteConfig.otherSite && US_SITE_ORIGIN)).map(item => (item.href ? { ...item, href: item.href.replace(/^\/(zh|en)(?=\/|$)/, `/${lang}`) } : item)),
+            items: section.items.filter(item => item.id !== 'regions' || (siteConfig.otherSite && US_SITE_ORIGIN)).map(item => ({
+                ...item,
+                ...(item.href ? { href: item.href.replace(/^\/(zh|en)(?=\/|$)/, `/${lang}`) } : {}),
+                ...(item.id === 'local-storage' && mainland ? { a: item.a.replace(mainland.local[0], () => mainland.local[1]) } : {}),
+                ...(item.id === 'retention' && mainland ? { a: mainland.retention } : {}),
+                ...(item.id === 'training' && mainland ? {
+                    a: mainland.training.reduce((t, [from, to]) => t.replace(from, () => to), item.a),
+                    href: aiModelsPath(lang),
+                    linkLabel: mainland.list,
+                } : {}),
+            })),
         })),
     };
 }

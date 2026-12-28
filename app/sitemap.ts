@@ -4,7 +4,7 @@ import { i18n, LOCALE_META } from '@/i18n-config';
 import { SITE_ID, siteConfig } from '@/lib/site-config';
 import { listSkills } from '@/lib/skills-store';
 import { listPosts } from '@/lib/forum';
-import { isOffered } from '@/lib/features';
+import { isOffered, MODEL_LIST } from '@/lib/features';
 
 /**
  * sitemap.xml。
@@ -79,6 +79,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     if (isOffered('/videos')) for (const e of EPISODES) paths.push({ path: `/videos/${e.id}`, priority: 0.5, changeFrequency: 'yearly' });
     // 公司页两站都有（国内站只登主体）；社区版落地页只在国际站
     paths.push({ path: '/about', priority: 0.4, changeFrequency: 'yearly' });
+    if (MODEL_LIST) paths.push({ path: '/legal/ai-models', priority: 0.3, changeFrequency: 'monthly' });
     if (SITE_ID === 'intl') {
         paths.push({ path: '/community-edition', priority: 0.9, changeFrequency: 'weekly' });
     }

@@ -17,6 +17,9 @@ export const WEB_EDITOR = brand.webEditor;
 /** Ask before a text goes to a model that may run abroad (crossBorderConsent, on unless it is switched off). The default brand asks on both sites. */
 export const ASKS_CROSS_BORDER = brand.isDefault || (brand.sites[SITE_ID]?.legal.crossBorderConsent ?? true);
 
+/** The public list of AI models and who runs them (/legal/ai-models): the default brand's mainland site. The consent texts link to it. */
+export const MODEL_LIST = brand.isDefault && SITE_ID === 'cn';
+
 export const COMMUNITY = !!brand.features.community;
 export const CHAT_ROOM = !!brand.features.chatRoom;
 export const QUIZ = !!brand.features.quiz;

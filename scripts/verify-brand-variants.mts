@@ -881,9 +881,11 @@ async function asksCrossBorder(asks: boolean) {
   const { getDictionary } = await import('@/get-dictionary');
   const { siteConfig } = await import('@/lib/site-config');
   const html = await render('skills/submit', siteConfig.defaultLocale, await signedIn());
-  const { consent: abroad, consentMainland } = (await getDictionary(siteConfig.defaultLocale) as Json).submitPage.aiAssist;
-  const consent = siteConfig.id === 'cn' ? consentMainland : abroad;
+  const { consent: abroad, consentMainland, consentMainlandGeneral } = (await getDictionary(siteConfig.defaultLocale) as Json).submitPage.aiAssist;
+  const consent = siteConfig.id === 'cn' ? consentMainlandGeneral : abroad;
   assert.equal(html.includes(consent), asks);
+  // This wording points to the default brand's list of AI models.
+  assert.ok(!html.includes(consentMainland) && !html.includes('/legal/ai-models'));
 }
 
 async function footer(lang: Locale) {

@@ -1,6 +1,7 @@
 'use client';
 
-import { ASKS_CROSS_BORDER } from '@/lib/features';
+import { ASKS_CROSS_BORDER, MODEL_LIST } from '@/lib/features';
+import { aiModelsPath } from '@/content/legal/ai-models-path';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -560,13 +561,13 @@ export function SkillChatPane({
             className="mt-0.5 h-4 w-4 flex-shrink-0 accent-king-forest"
           />
           <span className="text-xs leading-relaxed text-neutral-gray-medium">
-            {siteConfig.id === 'cn' ? tp.aiAssist.consentMainland : tp.aiAssist.consent}{' '}
+            {MODEL_LIST ? tp.aiAssist.consentMainland : siteConfig.id === 'cn' ? tp.aiAssist.consentMainlandGeneral : tp.aiAssist.consent}{' '}
             <Link
-              href={`/${lang}/legal/privacy#cross-border`}
+              href={MODEL_LIST ? aiModelsPath(lang) : `/${lang}/legal/privacy#cross-border`}
               target="_blank"
               className="underline underline-offset-2 hover:text-neutral-gray-dark"
             >
-              {tp.aiAssist.consentLink}
+              {MODEL_LIST ? tp.aiAssist.consentMainlandLink : tp.aiAssist.consentLink}
             </Link>
           </span>
         </label>}
