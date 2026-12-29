@@ -28,6 +28,7 @@ hosts=[host('a/only-excluded','Alibaba'),host('a/only-excluded','SiliconFlow'),h
   host('a/two-prices','xAI',false,'0.000002','xai'),host('a/two-prices','xAI',false,'0.000004','xai','priority'),host('a/priority-only','Parasail',false,'0.000001','parasail','ultrafast'),host('a/flex-only','Parasail',false,'0.000001','parasail','flex'),host('a/good','Together',false,'0.000009','together','flex')];
 reset();
 assert.deepEqual((await listAiModels()).map(m=>m.id),['a/only-safety','a/mixed','a/good','deepseek/deepseek-v4-pro','a/two-prices']);
+assert.deepEqual((await listAiModels()).filter(m=>m.safetyRetention).map(m=>m.id),['a/only-safety'],'only where every usable provider may keep parts for safety review');
 assert.equal((await defaultAiModel()).id,'deepseek/deepseek-v4-pro','a configured model without such a provider falls back to the platform default');
 for(const id of ['a/none','a/only-excluded','x-ai/grok-4.3'])assert.equal((await resolveAiModel(id)).id,'deepseek/deepseek-v4-pro',id);
 assert.deepEqual(await zeroRetentionRouting('a/good'),{provider:{zdr:true,data_collection:'deny',ignore:IGNORE,max_price:{prompt:1,completion:3}},service_tier:'default'},'always the standard tier by name');
@@ -79,8 +80,9 @@ await assert.rejects(relay('a/two-prices',{},'relay-no-cost'),/usage_pending/);a
 const {GET:relayModels}=await import('@/app/api/account/ai/v1/models/route');
 const {generateApiKey}=await import('@/lib/api-keys');
 const key=generateApiKey('relay').key!.plaintextKey;
-const listed=async()=>{const res=await relayModels(new Request('https://www.workdeck.ai/api/account/ai/v1/models',{headers:{authorization:`Bearer ${key}`}}));return await res.json() as {defaultModel:string;models:{id:string}[]};};
+const listed=async()=>{const res=await relayModels(new Request('https://www.workdeck.ai/api/account/ai/v1/models',{headers:{authorization:`Bearer ${key}`}}));return await res.json() as {defaultModel:string;models:{id:string;note?:string}[]};};
 assert.deepEqual((await listed()).models.map(m=>m.id),['a/only-safety','a/mixed','a/good','deepseek/deepseek-v4-pro','a/two-prices']);
+assert.deepEqual((await listed()).models.filter(m=>m.note).map(m=>[m.id,m.note]),[['a/only-safety','safety_retention']]);
 assert.equal((await listed()).defaultModel,'deepseek/deepseek-v4-pro');
 
 // The hold covers a long-prompt price and, for models that search by themselves, one search.

@@ -886,6 +886,7 @@
       "progressThinking": "思考中、まだ出力なし — 経過 {seconds} 秒",
       "progressReasoning": "深い思考 — 推理 {chars} 文字、経過 {seconds} 秒",
       "modelLabel": "モデル",
+      "safetyRetentionNote": "提供元が安全性の確認のため内容の一部を保持することがあります",
       "deepHint": "深い思考モデルは遅いですが、より綿密です — しばらくお待ちください",
       "billingCharged": "今回の実行の費用は約{amount}で、残高から支払われます",
       "billingOnHouse": "今回の実行には {amount} がかかりました — 残高不足のため、今回は無料です",
@@ -902,6 +903,7 @@
       "deleteConversation": "会話を削除",
       "publishedTag": "公開済み",
       "modelLabel": "モデル",
+      "safetyRetentionNote": "提供元が安全性の確認のため内容の一部を保持することがあります",
       "intro": "どんなスキルが必要か AI に伝えてください。重要な質問をした後、完全なドラフトを作成します。会話は自動保存されるので、いつでも再開できます。",
       "starters": [
         "雇用契約書をレビューするスキル",

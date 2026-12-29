@@ -922,6 +922,7 @@
       "progressThinking": "Réflexion en cours, aucune sortie pour l'instant — {seconds} s écoulées",
       "progressReasoning": "Réflexion approfondie — {chars} caractères de raisonnement, {seconds} s écoulées",
       "modelLabel": "Modèle",
+      "safetyRetentionNote": "Le fournisseur peut conserver une partie du contenu à des fins de contrôle de sécurité",
       "deepHint": "Les modèles de réflexion approfondie sont plus lents mais plus minutieux — merci de patienter",
       "billingCharged": "Cette exécution a coûté environ {amount}, couverts par votre solde",
       "billingOnHouse": "Cette exécution a coûté {amount} — solde insuffisant, offerte cette fois",
@@ -938,6 +939,7 @@
       "deleteConversation": "Supprimer la conversation",
       "publishedTag": "Publié",
       "modelLabel": "Modèle",
+      "safetyRetentionNote": "Le fournisseur peut conserver une partie du contenu à des fins de contrôle de sécurité",
       "intro": "Décrivez à l'IA le type de compétence que vous souhaitez. Elle pose les questions clés, puis produit un brouillon complet. Les conversations sont enregistrées automatiquement — revenez quand vous voulez.",
       "starters": [
         "Une compétence qui examine les contrats de travail",

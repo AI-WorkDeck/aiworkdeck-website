@@ -914,6 +914,7 @@
       "progressThinking": "Sta ragionando, nessun output per ora — {seconds} s trascorsi",
       "progressReasoning": "Ragionamento approfondito — {chars} caratteri di ragionamento, {seconds} s trascorsi",
       "modelLabel": "Modello",
+      "safetyRetentionNote": "Il fornitore può conservare parte dei contenuti per verifiche di sicurezza",
       "deepHint": "I modelli con ragionamento approfondito sono più lenti ma più accurati — attendere con pazienza",
       "billingCharged": "Questa esecuzione è costata circa {amount}, a carico del tuo saldo",
       "billingOnHouse": "Questa esecuzione è costata {amount} — saldo insufficiente, per conto nostro questa volta",
@@ -930,6 +931,7 @@
       "deleteConversation": "Elimina conversazione",
       "publishedTag": "Pubblicato",
       "modelLabel": "Modello",
+      "safetyRetentionNote": "Il fornitore può conservare parte dei contenuti per verifiche di sicurezza",
       "intro": "Descrivi all'IA il tipo di skill che desideri. Fa le domande chiave e poi produce una bozza completa. Le conversazioni vengono salvate automaticamente — torna quando vuoi.",
       "starters": [
         "Una skill che esamina i contratti di lavoro",

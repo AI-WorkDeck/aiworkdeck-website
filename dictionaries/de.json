@@ -913,6 +913,7 @@
       "progressThinking": "Denkt nach, noch keine Ausgabe — {seconds} s vergangen",
       "progressReasoning": "Tiefes Nachdenken — {chars} Reasoning-Zeichen, {seconds} s vergangen",
       "modelLabel": "Modell",
+      "safetyRetentionNote": "Der Anbieter kann einen Teil der Inhalte für Sicherheitsprüfungen aufbewahren",
       "deepHint": "Modelle mit vertieftem Nachdenken sind langsamer, aber gründlicher — bitte haben Sie Geduld",
       "billingCharged": "Dieser Durchlauf hat etwa {amount} gekostet, gedeckt durch Ihr Guthaben",
       "billingOnHouse": "Dieser Durchlauf hat {amount} gekostet — Guthaben unzureichend, diesmal auf Kosten des Hauses",
@@ -929,6 +930,7 @@
       "deleteConversation": "Unterhaltung löschen",
       "publishedTag": "Veröffentlicht",
       "modelLabel": "Modell",
+      "safetyRetentionNote": "Der Anbieter kann einen Teil der Inhalte für Sicherheitsprüfungen aufbewahren",
       "intro": "Beschreiben Sie der KI, welche Art von Skill Sie möchten. Sie stellt die wichtigsten Fragen und erstellt dann einen vollständigen Entwurf. Unterhaltungen werden automatisch gespeichert — kehren Sie jederzeit zurück.",
       "starters": [
         "Ein Skill, der Arbeitsverträge prüft",

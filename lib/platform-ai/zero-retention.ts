@@ -5,7 +5,7 @@
  * （backend 的 application.yml `platform.intl`、PlatformIntlProperties），那边改了这里要跟着改。
  *
  * 「不留存」以 OpenRouter 自己的 `zdr` 开关为准，与桌面、云端同一标准。它按账户设置还可能包含「安全留存」的供应方
- * （为防滥用可能留存请求）；要更严的话三处一起改。
+ * （为防滥用可能留存请求）；要更严的话三处一起改。能用的供应方全是「安全留存」的模型照常提供，菜单里加一句说明（safetyRetentionOnly）。
  * 同一家供应方常有几档价：标准、低优先级（便宜）、优先处理（常常贵一倍）。OpenRouter 默认可能分到优先处理档，所以带上
  * `max_price`（上限是标准档最高的价），并一律用 `service_tier: default` 指定标准档：标准档都走不到就报错，不会悄悄按贵的收。
  * 没有标准档的模型因此发不出去，也不放进菜单。被拒的请求不得去掉上限重发。
@@ -47,9 +47,11 @@ let listed = new Map<string, Entry>();
 /** 只用来算预留：长文本等加价（从多少输入 token 起），以及每次调用另收的钱（美元）。 */
 interface Extra { overrides: (Entry & { from: number })[]; perCall: number }
 let extras = new Map<string, Extra>();
+/** 能用的供应方全是「安全留存」的模型。与 extras 一样，取不到名单时用上一次的。 */
+let safetyOnly = new Set<string>();
 let cache: { until: number; models: Map<string, Entry> } | undefined;
 let pending: Promise<Map<string, Entry> | undefined> | undefined;
-export function clearZeroRetentionCache() { cache = undefined; pending = undefined; listed = new Map(); }
+export function clearZeroRetentionCache() { cache = undefined; pending = undefined; listed = new Map(); safetyOnly = new Set(); }
 
 const has = (names: string[], name: string) => names.some(n => n.toLowerCase() === name.toLowerCase());
 
@@ -62,13 +64,14 @@ function mostCommon(prices: Entry[]): Entry {
 }
 
 function parse(data: unknown): Map<string, Entry> {
-  const models = new Map<string, Entry>(), standard = new Map<string, Entry[]>(), added = new Map<string, Extra>(), rows = (data as { data?: unknown })?.data;
+  const models = new Map<string, Entry>(), standard = new Map<string, Entry[]>(), added = new Map<string, Extra>(), clean = new Set<string>(), rows = (data as { data?: unknown })?.data;
   if (!Array.isArray(rows)) return models;
   for (const e of rows) {
     const provider = e?.provider_name, id = e?.model_id, prompt = perMillion(e?.pricing?.prompt), completion = perMillion(e?.pricing?.completion);
     if (typeof id !== 'string' || typeof provider !== 'string' || !(prompt >= 0) || !(completion >= 0)) continue;
     if (has(IGNORE, provider) || (ONLY[id] && !has(ONLY[id], provider))) continue;
     if (e.service_tier && e.service_tier !== 'default' && e.service_tier !== 'standard') continue;
+    if (e.safety_retention !== true) clean.add(id);
     const known = models.get(id);
     models.set(id, { prompt: Math.max(prompt, known?.prompt ?? 0), completion: Math.max(completion, known?.completion ?? 0) });
     if (id in LISTED) standard.set(id, [...standard.get(id) ?? [], { prompt, completion }]);
@@ -82,6 +85,7 @@ function parse(data: unknown): Map<string, Entry> {
   }
   if (models.size) {
     extras = added;
+    safetyOnly = new Set([...models.keys()].filter(id => !clean.has(id)));
     listed = new Map([...standard].map(([id, prices]) => [id, mostCommon(prices)]));
   }
   return models;
@@ -106,6 +110,12 @@ async function endpoints(): Promise<Map<string, Entry> | undefined> {
 export async function zeroRetentionFilter(): Promise<(modelId: string) => boolean> {
   const models = await endpoints();
   return id => models ? models.has(id) : id in ONLY;
+}
+
+/** 这个模型是不是只有「安全留存」的供应方：能用，菜单里要说明供应商可能为安全审查保留部分内容。 */
+export async function safetyRetentionOnly(): Promise<(modelId: string) => boolean> {
+  await endpoints();
+  return id => safetyOnly.has(id);
 }
 
 async function priceCap(modelId: string): Promise<Entry | undefined> {

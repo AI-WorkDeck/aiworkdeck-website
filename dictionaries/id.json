@@ -886,6 +886,7 @@
       "progressThinking": "Sedang berpikir, belum ada output — {seconds} detik berlalu",
       "progressReasoning": "Pemikiran mendalam — {chars} karakter penalaran, {seconds} detik berlalu",
       "modelLabel": "Model",
+      "safetyRetentionNote": "Penyedia mungkin menyimpan sebagian konten untuk peninjauan keamanan",
       "deepHint": "Model berpikir mendalam lebih lambat tetapi lebih menyeluruh — mohon bersabar",
       "billingCharged": "Penggunaan ini menelan biaya sekitar {amount}, ditanggung saldo Anda",
       "billingOnHouse": "Penggunaan ini menelan biaya {amount} — saldo tidak cukup, kali ini gratis dari kami",
@@ -902,6 +903,7 @@
       "deleteConversation": "Hapus percakapan",
       "publishedTag": "Diterbitkan",
       "modelLabel": "Model",
+      "safetyRetentionNote": "Penyedia mungkin menyimpan sebagian konten untuk peninjauan keamanan",
       "intro": "Beri tahu AI keterampilan jenis apa yang Anda inginkan. AI akan mengajukan pertanyaan-pertanyaan penting, lalu menyusun draf lengkap. Percakapan tersimpan otomatis — kembali kapan saja.",
       "starters": [
         "Keterampilan untuk meninjau kontrak kerja",

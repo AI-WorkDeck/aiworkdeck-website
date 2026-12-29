@@ -922,6 +922,7 @@
       "progressThinking": "Pensando, ainda sem saída — {seconds} s decorridos",
       "progressReasoning": "Pensamento profundo — {chars} caracteres de raciocínio, {seconds} s decorridos",
       "modelLabel": "Modelo",
+      "safetyRetentionNote": "O provedor pode reter parte do conteúdo para análise de segurança",
       "deepHint": "Modelos de raciocínio profundo são mais lentos, porém mais completos — tenha paciência",
       "billingCharged": "Esta execução custou cerca de {amount}, cobertos pelo seu saldo",
       "billingOnHouse": "Esta execução custou {amount} — saldo insuficiente, por nossa conta desta vez",
@@ -938,6 +939,7 @@
       "deleteConversation": "Excluir conversa",
       "publishedTag": "Publicado",
       "modelLabel": "Modelo",
+      "safetyRetentionNote": "O provedor pode reter parte do conteúdo para análise de segurança",
       "intro": "Diga à IA que tipo de skill você deseja. Ela faz as perguntas-chave e depois produz um rascunho completo. As conversas são salvas automaticamente — volte quando quiser.",
       "starters": [
         "Uma skill que analisa contratos de trabalho",

@@ -913,6 +913,7 @@
       "progressThinking": "Aan het nadenken, nog geen uitvoer — {seconds} s verstreken",
       "progressReasoning": "Diep nadenken — {chars} redeneringstekens, {seconds} s verstreken",
       "modelLabel": "Model",
+      "safetyRetentionNote": "De aanbieder kan een deel van de inhoud bewaren voor veiligheidscontrole",
       "deepHint": "Modellen met diep nadenken zijn langzamer maar grondiger — heb geduld",
       "billingCharged": "Deze uitvoering kostte ongeveer {amount}, gedekt door uw saldo",
       "billingOnHouse": "Deze uitvoering kostte {amount} — saldo onvoldoende, deze keer van het huis",
@@ -929,6 +930,7 @@
       "deleteConversation": "Gesprek verwijderen",
       "publishedTag": "Gepubliceerd",
       "modelLabel": "Model",
+      "safetyRetentionNote": "De aanbieder kan een deel van de inhoud bewaren voor veiligheidscontrole",
       "intro": "Vertel de AI welk soort skill u wilt. Het stelt de belangrijke vragen en maakt vervolgens een volledig ontwerp. Gesprekken worden automatisch opgeslagen — kom op elk moment terug.",
       "starters": [
         "Een skill die arbeidsovereenkomsten beoordeelt",

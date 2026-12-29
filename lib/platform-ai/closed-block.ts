@@ -16,18 +16,26 @@
  *   - `OPENROUTER_CLOSED_BLOCK_DEFAULT_POLICY_ID`: the combined policy, the workspace default, blocks all three families;
  *   - `OPENROUTER_CLOSED_BLOCK_POLICIES`: JSON keyed by the sorted, comma-joined set of BLOCKED families, all six
  *     non-empty proper subsets: anthropic, openai, google, "anthropic,google", "anthropic,openai", "google,openai".
- *     None of them is a workspace default (a workspace has only one).
+ *     None of them is a workspace default (a workspace has only one). A seventh key "none" switches the retention lock
+ *     on (below); without it only regions are handled, as before;
  *   - `OPENROUTER_CLOSED_BLOCK_WORKSPACE_ID`.
  *
  * Per key, B = families whose region verdict (lib/platform-ai/ai-region.ts `closedWeight`) is not true:
  *   - B = all three → under the default with no explicit policy and not opted out (PUT default assigned:true);
- *   - B = empty → opted out with no explicit policy (explicit present: PUT default true, re-read, PUT default false);
+ *   - B = empty → with the retention lock: the explicit policy "none" (one PUT). Without it: opted out with no explicit
+ *     policy (explicit present: PUT default true, re-read, PUT default false);
  *   - otherwise → the explicit policy POLICIES[B] (one PUT assigned:true, atomic from any state).
  * The state is re-read before every PUT and passed as expected_assignment; a 409 gets one re-read and retry per step.
  *
+ * Retention lock (dev-board#2286): the user holds the key, so what our clients send cannot be relied on. The policies
+ * themselves force zero-retention endpoints (`enforce_zdr_*`) and allow the ones that may keep parts for safety review
+ * (`allow_safety_retention_*`): see RETENTION_LOCK. A key has one policy at a time, so all eight carry it, also "none",
+ * which blocks no family. With the lock on, a key is handed out only when the policy in effect has been read back with
+ * every one of these fields, whatever the region. New keys: see `releaseNewKey`. Keys on the old account are not covered.
+ *
  * Fail closed: after the steps the state is read and must block every family in B. A failed step toward more access
  * leaves the key as it was (still blocking at least B) and is only logged; if B is not fully blocked (a step toward
- * less access failed, or the state cannot be read while B is non-empty) `ensureClosedBlock` returns ok:false and the
+ * less access failed, or the state cannot be read while B is non-empty or the lock is on) `ensureClosedBlock` returns ok:false and the
  * caller must not hand the key out. Logs carry the policy label and the error kind/status only: never a key, key hash,
  * IP or country.
  */
@@ -42,7 +50,16 @@ export interface ClosedBlockConfig {
     defaultPolicyId: string;
     /** sorted comma-joined blocked set → policy id (the six non-empty proper subsets) */
     policies: Record<string, string>;
+    /** The policy that blocks no family and only carries the retention lock ("none"). Set = the lock is on. */
+    openPolicyId?: string;
 }
+
+/** What every policy must carry when the lock is on. OpenRouter has no safety-retention field for the other two groups. */
+export const RETENTION_LOCK: Record<string, true> = {
+    enforce_zdr_anthropic: true, enforce_zdr_openai: true, enforce_zdr_google: true, enforce_zdr_xai: true, enforce_zdr_other: true,
+    allow_safety_retention_google: true, allow_safety_retention_openai: true, allow_safety_retention_other: true,
+};
+export const hasRetentionLock = (config: Record<string, unknown>) => Object.keys(RETENTION_LOCK).every(k => config[k] === true);
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const warned = new Set<string>();
@@ -67,6 +84,7 @@ export function closedBlockConfig(env: Env = process.env): ClosedBlockConfig | n
     let parsed: unknown;
     try { parsed = JSON.parse(raw); } catch { parsed = null; }
     const policies: Record<string, string> = {};
+    const open = (parsed as { none?: unknown } | null)?.none;
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
         for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
             const key = setKey(k.split(','));
@@ -75,12 +93,14 @@ export function closedBlockConfig(env: Env = process.env): ClosedBlockConfig | n
     }
     const ids = SUBSET_KEYS.map(k => policies[k]);
     const valid = UUID.test(workspaceId) && UUID.test(defaultPolicyId) && ids.every(Boolean)
-        && new Set([defaultPolicyId, ...ids]).size === SUBSET_KEYS.length + 1;
+        && (open === undefined || (typeof open === 'string' && UUID.test(open)))
+        && new Set([defaultPolicyId, ...ids, ...(open === undefined ? [] : [open])]).size === SUBSET_KEYS.length + (open === undefined ? 1 : 2);
     if (!valid) {
         warnOnce('[closed-block] OPENROUTER_CLOSED_BLOCK_* incomplete or malformed: feature off');
         return null;
     }
-    return { workspaceId, defaultPolicyId, policies };
+    if (open === undefined) warnOnce('[closed-block] no "none" policy: keys are set by region only, without the retention lock');
+    return { workspaceId, defaultPolicyId, policies, ...(open === undefined ? {} : { openPolicyId: open as string }) };
 }
 
 const errInfo = (e: unknown) => e instanceof mgmt.OpenRouterMgmtError ? `${e.kind}${e.status ? ` ${e.status}` : ''}` : 'error';
@@ -95,6 +115,11 @@ export function effectiveBlocked(state: mgmt.PolicyAssignmentState, cfg: ClosedB
         return new Set((key ? key.split(',') : []) as ClosedFamily[]);
     }
     return !state.opted_out && state.workspace_default_policy_ids.includes(cfg.defaultPolicyId) ? new Set(CLOSED_FAMILIES) : new Set();
+}
+
+/** The policy that governs the key now: the explicit one, else the workspace default unless opted out, else none. */
+export function effectivePolicyId(state: mgmt.PolicyAssignmentState, cfg: ClosedBlockConfig): string | null {
+    return state.policy_ids[0] ?? (!state.opted_out && state.workspace_default_policy_ids.includes(cfg.defaultPolicyId) ? cfg.defaultPolicyId : null);
 }
 
 /** The blocked set B of a region verdict: every family whose verdict is not true (a disabled family is blocked). */
@@ -112,6 +137,7 @@ export function nextStep(state: mgmt.PolicyAssignmentState, cfg: ClosedBlockConf
         return hasExplicit || state.opted_out ? { policyId: D, label: 'default', assign: true } : null;
     }
     if (blocked.length === 0) {
+        if (cfg.openPolicyId) return state.policy_ids.length === 1 && state.policy_ids[0] === cfg.openPolicyId ? null : { policyId: cfg.openPolicyId, label: 'none', assign: true };
         if (hasExplicit) return { policyId: D, label: 'default', assign: true }; // never unassign an explicit policy
         return state.opted_out ? null : { policyId: D, label: 'default', assign: false };
     }
@@ -121,7 +147,7 @@ export function nextStep(state: mgmt.PolicyAssignmentState, cfg: ClosedBlockConf
 }
 
 export interface ClosedBlockResult {
-    /** false = a family in B is not (or cannot be shown to be) blocked: do not hand the key out. */
+    /** false = a family in B is not (or cannot be shown to be) blocked, or the retention lock is not confirmed: do not hand the key out. */
     ok: boolean;
     status: 'off' | 'other_account' | 'in_sync' | 'changed' | 'failed';
     calls: number;
@@ -157,16 +183,70 @@ export async function ensureClosedBlock(hash: string, region: AiRegion, env: Env
     try { return await run; } finally { if (running.get(hash) === run) running.delete(hash); }
 }
 
+/** Policies read with the full lock, for a few minutes. Only a yes is kept. */
+const LOCK_FRESH_MS = 5 * 60_000;
+async function policyLocked(policyId: string | null, cfg: ClosedBlockConfig): Promise<boolean> {
+    if (!policyId) return false;
+    if (Date.now() - (lockSeen.get(policyId) ?? 0) < LOCK_FRESH_MS) return true;
+    lockSeen.delete(policyId);
+    try {
+        if (!hasRetentionLock((await mgmt.getModelAvailabilityPolicy(policyId, cfg.workspaceId)).config)) return false;
+    } catch (e) {
+        console.warn(`[closed-block] policy read failed (${errInfo(e)})`);
+        return false;
+    }
+    lockSeen.set(policyId, Date.now());
+    return true;
+}
+
+export const UNCONFIRMED = 'closed_block_unconfirmed';
+
+/** Whether a key minted on this account must go through `confirmDefaultLock` and `releaseNewKey`. */
+export function lockNewKeys(account: string | null, env: Env = process.env): boolean {
+    return !!account && account === mgmt.currentMgmtAccount() && !!closedBlockConfig(env)?.openPolicyId;
+}
+
+/**
+ * Before a key is made: a new key starts under the workspace default, so that policy must be the default and carry the
+ * lock. Always read afresh. Checked first so that retries during a fault do not leave a row of stopped keys.
+ */
+export async function confirmDefaultLock(env: Env = process.env): Promise<void> {
+    const cfg = closedBlockConfig(env);
+    try {
+        const policy = await mgmt.getModelAvailabilityPolicy(cfg!.defaultPolicyId, cfg!.workspaceId);
+        if (policy.isWorkspaceDefault === true && hasRetentionLock(policy.config)) return;
+        console.warn('[closed-block] the workspace default does not carry the retention lock: no key made');
+    } catch (e) { console.warn(`[closed-block] default policy read failed (${errInfo(e)}): no key made`); }
+    throw new Error(UNCONFIRMED);
+}
+
+/**
+ * A key just made: OpenRouter cannot create one stopped, so stop it, read back that the (locked) default governs it, then
+ * start it. Throws on any failure; the caller has not handed the key out and keeps it queued for replacement.
+ */
+export async function releaseNewKey(hash: string, env: Env = process.env): Promise<void> {
+    try {
+        const cfg = closedBlockConfig(env)!;
+        await mgmt.setKeyDisabled(hash, true);
+        if (effectivePolicyId(await mgmt.getKeyPolicyAssignment(hash, cfg.workspaceId), cfg) !== cfg.defaultPolicyId) throw new Error('not_default');
+        await mgmt.setKeyDisabled(hash, false);
+    } catch (e) {
+        console.warn(`[closed-block] new key not confirmed (${errInfo(e)}): it stays unused`);
+        throw new Error(UNCONFIRMED);
+    }
+}
+
 async function applyClosedBlock(hash: string, region: AiRegion, cfg: ClosedBlockConfig): Promise<ClosedBlockResult> {
     const B = blockedSet(region);
     let calls = 0;
+    const unread = B.length === 0 && !cfg.openPolicyId; // may the key go out when its state cannot be read
     const read = async () => { calls++; return mgmt.getKeyPolicyAssignment(hash, cfg.workspaceId); };
     const covered = (s: mgmt.PolicyAssignmentState) => { const eb = effectiveBlocked(s, cfg); return B.every(f => eb.has(f)); };
 
     let state: mgmt.PolicyAssignmentState;
     try { state = await read(); } catch (e) {
-        console.warn(`[closed-block] assignment read failed (${errInfo(e)})${B.length ? ': key withheld' : ''}`);
-        return { ok: B.length === 0, status: 'failed', calls };
+        console.warn(`[closed-block] assignment read failed (${errInfo(e)})${unread ? '' : ': key withheld'}`);
+        return { ok: unread, status: 'failed', calls };
     }
     let changed = false, failed = false;
     // at most two PUTs are ever needed (explicit → default → opted out); four bounds a misbehaving upstream
@@ -191,12 +271,16 @@ async function applyClosedBlock(hash: string, region: AiRegion, cfg: ClosedBlock
         } catch (e) {
             console.warn(`[closed-block] ${step.assign ? 'assign' : 'opt-out of'} ${step.label} failed (${errInfo(e)})`);
             failed = true;
-            try { state = await read(); } catch { return { ok: B.length === 0, status: 'failed', calls }; }
+            try { state = await read(); } catch { return { ok: unread, status: 'failed', calls }; }
             break; // leave the key as it is; the coverage check below decides whether it may be handed out
         }
     }
     if (!covered(state)) {
         console.warn('[closed-block] key does not block every ineligible family: key withheld');
+        return { ok: false, status: 'failed', calls };
+    }
+    if (cfg.openPolicyId && !(await policyLocked(effectivePolicyId(state, cfg), cfg))) {
+        console.warn('[closed-block] retention lock not confirmed: key withheld');
         return { ok: false, status: 'failed', calls };
     }
     return { ok: true, status: failed ? 'failed' : changed ? 'changed' : 'in_sync', calls };
@@ -210,8 +294,10 @@ const shared = <T>(name: string): Map<string, T> =>
     ((globalThis as unknown as Record<symbol, Map<string, T> | undefined>)[Symbol.for(name)] ??= new Map());
 const last = shared<Check>('awd.closed-block.last');
 const running = shared<Promise<ClosedBlockResult>>('awd.closed-block.running');
+/** policy id → when it was last read with the full retention lock */
+const lockSeen = shared<number>('awd.closed-block.lock');
 /** Test only. */
-export function __resetClosedBlockThrottleForTests() { last.clear(); }
+export function __resetClosedBlockThrottleForTests() { last.clear(); lockSeen.clear(); }
 
 const sigOf = (region: AiRegion) => JSON.stringify(region.closedWeight);
 function note(hash: string, region: AiRegion, confirmed: boolean) { last.set(hash, { sig: sigOf(region), at: Date.now(), confirmed }); }
@@ -308,7 +394,8 @@ export async function refreshClosedBlockPolicies(fetcher: typeof fetch = fetch, 
             const next = [...policy.ignoredModels, ...missing];
             // keep every other stored config field; drop nulls (the authoring schema takes values, not cleared fields)
             const config = Object.fromEntries(Object.entries(policy.config).filter(([, v]) => v !== null && v !== undefined));
-            await mgmt.putModelAvailabilityPolicy(t.policyId, cfg.workspaceId, policy.name, { ...config, ignored_models: next }, policy.isWorkspaceDefault);
+            const id = await mgmt.putModelAvailabilityPolicy(t.policyId, cfg.workspaceId, policy.name, { ...config, ignored_models: next }, policy.isWorkspaceDefault);
+            if (id && id !== t.policyId) console.error(`[closed-block] ${t.label} policy now has another id: update OPENROUTER_CLOSED_BLOCK_*`);
             policies[t.label] = { status: 'updated', models: next.length, added: missing.length };
         } catch (e) {
             console.warn(`[closed-block] ${t.label} policy refresh failed (${errInfo(e)})`);

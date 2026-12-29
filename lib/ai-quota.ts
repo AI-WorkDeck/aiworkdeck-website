@@ -13,7 +13,10 @@ import {
     holdForClosedAccount,
     type OrKeyRow,
     queueKeyReplacement,
+    activateNewKey,
+    requeueNewKey,
 } from './openrouter-keys';
+import { confirmDefaultLock, lockNewKeys, releaseNewKey } from './platform-ai/closed-block';
 import { lastFullSignOut } from './sign-in-changes';
 import * as mgmt from './openrouter-mgmt';
 import { addAiCharge, exactCents, sub, toNumber } from './ai-carry';
@@ -193,6 +196,22 @@ export function openRouterAllowanceUsd(userId: string): number {
 }
 
 /**
+ * 不留存总闸打开时，新 key 先落库并排进更换队列（谁也拿不到），远端停用、读回策略、启用都确认了才从这里开始使用。
+ * 任何一步不成就抛错，这一行留在队列里：下次同步或每分钟的定时任务把它停掉再说，不会攒下没人管的 key。
+ */
+export async function confirmNewKey(userId: string, hash: string, signedOut: ReturnType<typeof lastFullSignOut>): Promise<void> {
+    await releaseNewKey(hash);
+    const refused = withTransaction(db => {
+        const why = holdForClosedAccount(db, userId) ? 'account_closed'
+            : lastFullSignOut(userId) === signedOut && activateNewKey(db, hash) ? null : 'key_superseded';
+        // 远端刚启用过：注销收尾可能已经停过它一次，重新排队再停
+        if (why) requeueNewKey(db, hash, new Date().toISOString());
+        return why;
+    });
+    if (refused) throw new Error(refused);
+}
+
+/**
  * 同步该用户的 AI 额度：回抄用量 → 按余额重设 limit。没有 key 且有 Credits 时自动开一把。
  *
  * 幂等且可反复调用；上游失败时不抛错，返回当前已知状态并带 configured/hasKey，
@@ -247,6 +266,8 @@ async function syncAiQuotaOnce(userId: string, mintAccount?: KeyAccount): Promis
         // 重试会建出一堆带 limit 的孤儿 key，全计入平台超卖告警却无人可用。
         // item 302: which OpenRouter account mints this key (the region-checked ai-key request chooses; others default)
         const mintFp = accountFingerprintOf(mintAccount ?? defaultMintAccount());
+        const locked = lockNewKeys(mintFp);
+        if (locked) await confirmDefaultLock();
         const created = await mgmt.createKey(`awd-user-${userId}`, limitUsd, mintFp);
         const superseded = withTransaction(db => {
             db.prepare(
@@ -262,12 +283,13 @@ async function syncAiQuotaOnce(userId: string, mintAccount?: KeyAccount): Promis
                 mintFp
             );
             if (holdForClosedAccount(db, userId)) return 'account_closed';
-            if (lastFullSignOut(userId) === signedOut) return null;
-            queueKeyReplacement(db, userId, new Date().toISOString());
-            return 'key_superseded';
+            const same = lastFullSignOut(userId) === signedOut;
+            if (!same || locked) queueKeyReplacement(db, userId, new Date().toISOString());
+            return same ? null : 'key_superseded';
         });
         // 铸 key 途中改了密码或注销了账户：这把不能发出去。改密码的，下次同步先停用它再铸新的；注销的由收尾停用
         if (superseded) throw new Error(superseded);
+        if (locked) await confirmNewKey(userId, created.hash, signedOut);
         const dsUsd = usdFromCents(circleDeepseekCents, exchangeRate, marginMultiplier);
         return {
             ...base,

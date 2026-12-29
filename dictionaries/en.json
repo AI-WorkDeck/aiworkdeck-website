@@ -913,6 +913,7 @@
       "progressThinking": "Thinking it through, no output yet — {seconds}s elapsed",
       "progressReasoning": "Deep thinking — {chars} reasoning characters, {seconds}s elapsed",
       "modelLabel": "Model",
+      "safetyRetentionNote": "The provider may keep some content for safety review",
       "deepHint": "Deep-thinking models are slower but more thorough — please be patient",
       "billingCharged": "This run cost about {amount}, covered by your balance",
       "billingOnHouse": "This run cost {amount} — balance insufficient, on the house this time",
@@ -929,6 +930,7 @@
       "deleteConversation": "Delete conversation",
       "publishedTag": "Published",
       "modelLabel": "Model",
+      "safetyRetentionNote": "The provider may keep some content for safety review",
       "intro": "Tell the AI what kind of skill you want. It asks the key questions, then produces a full draft. Conversations save automatically — come back anytime.",
       "starters": [
         "A skill that reviews employment contracts",

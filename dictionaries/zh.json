@@ -888,6 +888,7 @@
       "progressThinking": "正在构思，尚未开始下笔 · 用时 {seconds} 秒",
       "progressReasoning": "正在深度思考，已推理 {chars} 字 · 用时 {seconds} 秒",
       "modelLabel": "模型",
+      "safetyRetentionNote": "供应商可能为安全审查保留部分内容",
       "deepHint": "深度思考模型更慢但更周全，请耐心等待",
       "billingCharged": "本轮消耗约 {amount}，由你的余额支付",
       "billingOnHouse": "本轮消耗 {amount}，余额不足，此次由平台承担",
@@ -904,6 +905,7 @@
       "deleteConversation": "删除对话",
       "publishedTag": "已发布",
       "modelLabel": "模型",
+      "safetyRetentionNote": "供应商可能为安全审查保留部分内容",
       "intro": "说说你想做一个什么样的 Skill，AI 会追问关键细节，聊清楚后生成完整草稿。对话自动暂存，随时可以回来继续。",
       "starters": [
         "我想做一个审查劳动合同的 Skill",

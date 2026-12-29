@@ -9,7 +9,7 @@ import { AiGatewayError, gatewayError } from '@/lib/platform-ai/proxy';
 import { getUserMarginMultiplier } from '@/lib/circle-firms';
 import { modelAllowed } from '@/lib/platform-ai/ai-region';
 import { requestRegion } from '@/lib/platform-ai/person-region';
-import { withStandardPrices, zeroRetentionFilter } from '@/lib/platform-ai/zero-retention';
+import { safetyRetentionOnly, withStandardPrices, zeroRetentionFilter } from '@/lib/platform-ai/zero-retention';
 export const dynamic='force-dynamic';
 export async function GET(request:Request) {
   try {
@@ -20,7 +20,7 @@ export async function GET(request:Request) {
     // intl: closed-weight families only where the region rule allows them (item 302); cn unchanged
     const region=platformProvider()==='bailian'?null:requestRegion(request);
     // intl: and only models with a zero-retention provider, as in the Skill menu; the others can only fail
-    const kept=region?await zeroRetentionFilter():()=>true;
+    const kept=region?await zeroRetentionFilter():()=>true,safety=region?await safetyRetentionOnly():()=>false;
     const all=await platformModels(fetch,true),helper=(m:{id:string})=>!region&&BAILIAN_HELPER_MODELS.some(id=>id===m.id);
     const models=all.filter(m=>!helper(m)&&(!region||modelAllowed(m.id,region)&&kept(m.id)));
     if(!models.length)throw new Error('catalog_unavailable');
@@ -29,6 +29,6 @@ export async function GET(request:Request) {
     const defaultModel=platformProvider()==='bailian'?domesticDefaultModel(models,preferred):!bqt?intlDefaultModel(models)
       :models.find(m=>m.id===preferred&&m.supportsTools)?.id??models.find(m=>m.supportsTools)?.id;
     return Response.json({defaultModel,provider:platformProvider(),currency:platformProvider()==='bailian'?'CNY':'USD',marginMultiplier:getUserMarginMultiplier(user.id),
-      models:region?await withStandardPrices(models):models.map(m=>BAILIAN_MODEL_NOTES[m.id]?{...m,note:BAILIAN_MODEL_NOTES[m.id]}:m),...(region?{aiRegion:region}:{helperModels:all.filter(helper),mainlandModels:[...bailianMainlandModels()]})},{headers:{'Cache-Control':'no-store'}});
+      models:region?(await withStandardPrices(models)).map(m=>safety(m.id)?{...m,note:'safety_retention'}:m):models.map(m=>BAILIAN_MODEL_NOTES[m.id]?{...m,note:BAILIAN_MODEL_NOTES[m.id]}:m),...(region?{aiRegion:region}:{helperModels:all.filter(helper),mainlandModels:[...bailianMainlandModels()]})},{headers:{'Cache-Control':'no-store'}});
   }catch(e){return gatewayError(e,request);}
 }

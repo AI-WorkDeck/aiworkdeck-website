@@ -886,6 +886,7 @@
       "progressThinking": "Düşünüyor, henüz çıktı yok — {seconds} sn geçti",
       "progressReasoning": "Derin düşünme — {chars} akıl yürütme karakteri, {seconds} sn geçti",
       "modelLabel": "Model",
+      "safetyRetentionNote": "Sağlayıcı, güvenlik incelemesi için içeriğin bir kısmını saklayabilir",
       "deepHint": "Derin düşünen modeller daha yavaş ama daha kapsamlıdır — lütfen sabırlı olun",
       "billingCharged": "Bu çalıştırma yaklaşık {amount} tuttu, bakiyenizden ödenir",
       "billingOnHouse": "Bu çalıştırma {amount} tutarındaydı — bakiye yetersiz, bu sefer bizden",
@@ -902,6 +903,7 @@
       "deleteConversation": "Konuşmayı sil",
       "publishedTag": "Yayında",
       "modelLabel": "Model",
+      "safetyRetentionNote": "Sağlayıcı, güvenlik incelemesi için içeriğin bir kısmını saklayabilir",
       "intro": "Yapay zekâya ne tür bir beceri istediğinizi anlatın. Önce temel soruları sorar, sonra eksiksiz bir taslak hazırlar. Konuşmalar otomatik kaydedilir — istediğiniz zaman geri gelebilirsiniz.",
       "starters": [
         "İş sözleşmelerini inceleyen bir beceri",
