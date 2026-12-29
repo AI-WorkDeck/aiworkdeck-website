@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Locale } from '@/i18n-config';
-import { addDays, CN_PRIVACY_NEW_DATE, SITE_ID, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
+import { addDays, CN_AI_LABEL, CN_PRIVACY_NEW_DATE, SITE_ID, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
+import { aiLabelOn } from './ai-label-cn';
 import { mobileAssistantPrivacy } from './mobile-assistant-privacy';
 import type { LegalBlock, LegalDocument } from './types';
+import type { LegalPage } from './version-links';
 
 /**
  * 国内站隐私政策的新文字，写成对现行版本的补充，不另存整份政策：
@@ -87,9 +89,10 @@ export function hasCnRecords(lang: Locale): boolean {
     return SITE_ID === 'cn' && !!RECORDS[lang];
 }
 
-/** 「现行版本」链接的文字；日期是新文字生效的前一天。 */
-export function cnCurrentVersionLabel(lang: Locale): string | undefined {
-    return SITE_ID === 'cn' ? RECORDS[RECORDS[lang] ? lang : lang === 'zh-hant' ? 'zh' : 'en']?.currentLink.replace('{date}', addDays(CN_PRIVACY_NEW_DATE, -1)) : undefined;
+/** 「现行版本」链接的文字；日期是新文字生效的前一天。服务条款加了标识一段后，按那次的生效日算。 */
+export function cnCurrentVersionLabel(lang: Locale, page?: LegalPage): string | undefined {
+    const from = page === 'terms' && aiLabelOn() ? CN_AI_LABEL.effective : CN_PRIVACY_NEW_DATE;
+    return SITE_ID === 'cn' ? RECORDS[RECORDS[lang] ? lang : lang === 'zh-hant' ? 'zh' : 'en']?.currentLink.replace('{date}', addDays(from, -1)) : undefined;
 }
 
 const insertAfter = (text: string, add: { after: string; text: string }) => text.replace(add.after, () => add.after + add.text);

@@ -11,7 +11,7 @@ export const metadata: Metadata = { robots: NOINDEX };
 
 export default async function CurrentInAppTermsPage({ params }: { params: Promise<{ lang: Locale }> }) {
     const { lang } = await params;
-    const label = cnCurrentVersionLabel(lang);
+    const label = cnCurrentVersionLabel(lang, 'terms');
     if (!label) notFound();
     const { doc } = await loadLegalDoc('terms', lang, 'current');
     return <LegalDoc doc={doc} referenceNotice={label} relatedResources={

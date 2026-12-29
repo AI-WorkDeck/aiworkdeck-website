@@ -3,6 +3,8 @@
 /** For a brand other than the default one: its legal texts stay as they are in its brand folder. */
 import type * as own from './changes-cn';
 
+export const aiLabelOn: typeof own.aiLabelOn = () => false;
+export const withAiLabel: typeof own.withAiLabel = (doc) => doc;
 export const withCnRecords: typeof own.withCnRecords = (doc) => doc;
 export const withCnReturnedContent: typeof own.withCnReturnedContent = (doc) => doc;
 export const withCnTerms: typeof own.withCnTerms = (doc) => doc;

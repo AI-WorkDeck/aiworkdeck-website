@@ -13,16 +13,22 @@ import { AI_MODELS_ABROAD, AI_MODELS_MAINLAND, aiModels, aiModelsPath } from '@/
 import { BAILIAN_CHAT_MODELS } from '@/lib/platform-ai/config';
 import { CN_ADDED, CN_FAQ_LOCAL, CN_FAQ_RETENTION, CN_FAQ_TRAINING, CN_TERMS_CHANGES, cnFaq, RETURNED_CONTENT } from '@/content/legal/returned-content-cn';
 import { legalShownIn, legalShownNote } from '@/content/legal/shown-language';
+import { checkAiLabelDates } from '@/content/legal/ai-label-cn';
 import { cnCorrections, cnUpdateNote } from '@/content/legal/update-note-cn';
 import { versionLinks } from '@/content/legal/version-links';
 import { communityFaq } from '@/lib/community-faq';
-import { addDays, CN_LEGAL_PUBLISHED_DATE, CN_PRIVACY_NEW_DATE, SITE_ID } from '@/lib/site-config';
+import { addDays, CN_AI_LABEL, CN_LEGAL_PUBLISHED_DATE, CN_PRIVACY_NEW_DATE, SITE_ID } from '@/lib/site-config';
 
 const cn = SITE_ID === 'cn';
 assert.ok(CN_PRIVACY_NEW_DATE >= addDays(CN_LEGAL_PUBLISHED_DATE, 1), 'in force the day after publication at the earliest');
 const part = (d: LegalDocument, where: string) => JSON.stringify(where === 'highlights' || where === 'summaryLead' ? d[where] : d.sections.find(s => s.id === where));
 const count = (d: LegalDocument, where: string, text: string) => part(d, where).split(JSON.stringify(text).slice(1, -1)).length - 1;
 const rows = (d: LegalDocument, where: string) => d.sections.find(s => s.id === where)!.blocks.flatMap(b => b.type === 'table' ? b.rows : []);
+
+const labelDates = { ...CN_AI_LABEL };
+checkAiLabelDates(labelDates);
+// The clause on AI labels (dev-board#3046): without its dates nothing of it shows; the rest of this file checks that state.
+Object.assign(CN_AI_LABEL, { published: '', effective: '' });
 
 for (const lang of i18n.locales) {
     // The brand's own texts. The international ones exist in Chinese and English; every other language shows one of these.
@@ -119,5 +125,40 @@ for (const lang of i18n.locales) {
     assert.ok(!/OpenRouter/.test(a('training').a + a('retention').a) && /MiniMax/.test(a('training').a) && a('training').a.split('\n\n').length === 2, `${lang}: training`);
     assert.ok(/2026/.test(change.retention) && /24/.test(change.retention) && /Model Studio|百炼|百煉/.test(change.retention) && change.retention.split('\n\n').length === 2, `${lang}: retention`);
     assert.equal(a('training').href, aiModelsPath(lang)); assert.ok(a('training').linkLabel);
+}
+// With its dates, the terms get the clause and nothing else changes; the version in force until then is the text without it.
+{
+    const [published, effective] = ['2027-01-11', '2027-01-20'];
+    for (const bad of [[published, ''], ['', effective], [published, addDays(published, 7)], [CN_LEGAL_PUBLISHED_DATE, effective]]) {
+        assert.throws(() => checkAiLabelDates({ published: bad[0], effective: bad[1] }), /CN_AI_LABEL/, `refused dates: ${bad}`);
+    }
+    checkAiLabelDates({ published, effective: addDays(published, 8) });
+    const kinds = ['terms', 'privacy', 'mobile-privacy'] as const;
+    const all = async (lang: (typeof i18n.locales)[number]) => ({
+        docs: Object.fromEntries(await Promise.all(kinds.flatMap(k => (['new', 'current'] as const).map(async v => [`${k} ${v}`, await loadLegalDoc(k, lang, v)] as const)))),
+        notes: kinds.map(k => cnUpdateNote(k, lang)), links: kinds.map(k => versionLinks(k, lang)),
+    });
+    for (const lang of i18n.locales) {
+        Object.assign(CN_AI_LABEL, { published: '', effective: '' });
+        const off = await all(lang);
+        assert.ok(!/标识的含义|read these labels/.test(JSON.stringify(off)), `${lang}: no dates, no clause`);
+        Object.assign(CN_AI_LABEL, { published, effective });
+        const on = await all(lang);
+        if (!cn) { assert.deepEqual(on, off, `${lang}: the international site does not change`); continue; }
+        const doc = on.docs['terms new'].doc, before = off.docs['terms new'].doc, zh = (legalShownIn(lang) ?? lang) === 'zh';
+        assert.deepEqual(on.docs['terms current'].doc, before, `${lang}: in force until then is the text without the clause`);
+        assert.deepEqual({ ...doc, effectiveLabel: '', sections: doc.sections.map(s => s.id === 'ai' ? { ...s, blocks: s.blocks.slice(0, -9) } : s) }, { ...before, effectiveLabel: '' }, `${lang}: only clause 4 gets text, at its end`);
+        assert.equal(doc.effectiveLabel, before.effectiveLabel.replace(CN_PRIVACY_NEW_DATE, effective));
+        assert.ok(doc.effectiveLabel.includes(effective));
+        const added = JSON.stringify(doc.sections.find(s => s.id === 'ai')!.blocks.slice(-9));
+        for (const words of zh ? ['AI生成内容', 'AI 生成内容，请核实后使用。', 'AI生成内容仅供参考，不构成正式意见，请自负责任使用。', '服务提供者名称和内容编号', '请您仔细阅读'] : ['AI-generated content', 'Verify before use.', 'Use at your own risk.', 'a content number', 'Please read these labels carefully']) assert.ok(added.includes(words), `${lang}: ${words}`);
+        assert.ok(!added.includes('京微资易'), `${lang}: no second company in the terms`);
+        assert.ok(on.notes[0]!.includes(`(/${lang}/legal/terms/current)`) && on.notes[0]!.includes(zh ? '2027 年 1 月 20 日' : '20 January 2027') && on.notes[0]!.includes(zh ? '2027 年 1 月 11 日' : '11 January 2027') && !/[{}]/.test(on.notes[0]!), `${lang}: note`);
+        assert.ok(cnUpdateNote('terms', lang, `/mobile-account/${lang}`)!.includes(`(/mobile-account/${lang}/terms/current)`), `${lang}: note inside the apps`);
+        assert.ok(on.links[0][0].label.includes('2027-01-19'), `${lang}: last day of the version in force`);
+        for (const k of ['privacy', 'mobile-privacy']) for (const v of ['new', 'current']) assert.deepEqual(on.docs[`${k} ${v}`], off.docs[`${k} ${v}`], `${lang}: ${k} ${v} does not change`);
+        assert.deepEqual([on.notes.slice(1), on.links.slice(1)], [off.notes.slice(1), off.links.slice(1)], `${lang}: privacy notes and links do not change`);
+    }
+    Object.assign(CN_AI_LABEL, labelDates);
 }
 console.log(`PASS mainland legal texts (${SITE_ID}): published ${CN_LEGAL_PUBLISHED_DATE}, in force ${CN_PRIVACY_NEW_DATE}`);

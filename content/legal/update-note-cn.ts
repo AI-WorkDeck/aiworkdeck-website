@@ -3,6 +3,7 @@
 
 import type { Locale } from '@/i18n-config';
 import { isDate, longDate } from '@/lib/long-date';
+import { aiLabelNote, aiLabelOn } from './ai-label-cn';
 import { fillOpen, requireFilled } from './open-values';
 import { CN_LEGAL_PUBLISHED_DATE, CN_MAIL_MOVED_DATE, CN_PRIVACY_NEW_DATE, SITE_ID } from '@/lib/site-config';
 import { legalShownIn } from './shown-language';
@@ -52,6 +53,7 @@ const dates = (text: string, lang: 'zh' | 'en') => text.replaceAll('{published}'
 export function cnUpdateNote(page: LegalPage, lang: Locale, base = `/${lang}/legal`): string | undefined {
     if (SITE_ID !== 'cn') return undefined;
     const as = shown(lang);
+    if (page === 'terms' && aiLabelOn()) return aiLabelNote(as, currentVersionPath(page, base));
     const corrections = base.startsWith('/mobile-account/') ? `${base}/privacy?scope=general#corrections` : `${base}/privacy#corrections`;
     return dates(TEXT[as].note, as).replace('{corrections}', corrections).replace('{current}', currentVersionPath(page, base));
 }
