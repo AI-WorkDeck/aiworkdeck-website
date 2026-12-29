@@ -486,7 +486,7 @@ async function sendAgent(message){
   if(record.error?.code==='consent_required'&&record.requests.length<=1&&!record.requests.some(r=>r.receipt?.state==='settled')&&!record.steps.length){keepDraft(message,reply);reply=null;return}
   reply.agent=record;reply.error=agentFailure(record);reply.auth=record.error?.status===401;
   if(record.steps.some(s=>s.editCount>0&&s.result?.saved)&&!record.steps.some(s=>s.status==='unknown'||s.result?.verification==='unknown'))restorableAgentRun=record.runId;
- }catch(e){if(reply)reply.error=errorText(e);else fail(e)}
+ }catch(e){if(reply)reply.error=errorText(e);else if(!controller.signal.aborted)fail(e)}
  finally{
   if(initial)state.session.endAgent(initial.runId);
   activeAgentRun=null;state.aiRunning=false;state.controller=null;

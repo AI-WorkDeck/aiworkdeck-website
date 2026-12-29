@@ -85,6 +85,21 @@ async function whileWorking(){
  console.log(`${ok?'ok  ':'FAIL'} the AI goes on when the width changes: ${text.slice(-120).replace(/\s+/g,' ')}`);if(!ok)failures.push('running AI');
  await page.browserContext().close();
 }
+/** The width changes without a pause, as while a divider is dragged: Stop must still end the run at once. */
+async function stop(name,working){
+ const page=await open(),before=await versions(page);
+ const drag=()=>page.evaluate(()=>{const box=document.querySelector('#editor-container');let n=0;setInterval(()=>{box.style.maxWidth=600+(n++%2)*40+'px'},50)});
+ await page.evaluate(()=>{const real=window.fetch;window.steps=0;window.fetch=async(url,...rest)=>{if(String(url).includes('/api/web/chat')){window.steps++;await new Promise(r=>setTimeout(r,1500))}return real(url,...rest)}});
+ if(!working){await drag();await wait(500)}
+ await ask(page);
+ if(working){await page.waitForFunction(()=>window.steps===1,{timeout:15000});await drag();await wait(2500)}else await wait(700);
+ const running=await page.$eval('#stop-button',e=>!e.hidden),t=Date.now();await click(page,'#stop-button');
+ const ended=await page.waitForFunction(()=>document.querySelector('#stop-button').hidden,{timeout:4000}).then(()=>true,()=>false),ms=Date.now()-t;
+ const [steps,toast]=await page.evaluate(()=>[window.steps,document.querySelector('#toast').hidden?'':document.querySelector('#toast').textContent]),after=await versions(page);
+ const ok=running&&ended&&ms<1500&&!toast&&before===after&&steps===(working?1:0);
+ console.log(`${ok?'ok  ':'FAIL'} ${name}: running ${running}, ended ${ended} after ${ms} ms, AI requests ${steps}, message [${toast}], versions ${before} -> ${after}`);if(!ok)failures.push(name);
+ await page.browserContext().close();
+}
 /** Changes the width, adds a letter without a key press while nothing has compared the document yet, and really reloads. */
 async function leave(name,compare){
  const page=await open();let asked=0;page.on('dialog',d=>{asked++;return d.dismiss()});
@@ -126,6 +141,7 @@ const parts={
  },
  unsaved:async()=>{await unsaved('new width after opening',async()=>{});await unsaved('new width after an AI edit',async page=>{await ask(page);await edited(page)})},
  whileWorking,
+ stop:async()=>{await stop('Stop while the run is starting and the width keeps changing',false);await stop('Stop while a step waits and the width keeps changing',true)},
  leave:async()=>{
   await leave('narrower, a letter at once, reload');
   await leave('a letter while the comparison is still waiting, reload','hold');
