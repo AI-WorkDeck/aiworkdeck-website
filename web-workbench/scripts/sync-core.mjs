@@ -12,7 +12,7 @@ import path from 'node:path';
 import os from 'node:os';
 import {execFileSync} from 'node:child_process';
 import {CACHE,ROOT,VENDOR,fetchAsset,loadCommonJs,sha256} from './editor-assets.mjs';
-const REPOSITORY='https://github.com/AI-WorkDeck/aiworkdeck';
+const REPOSITORY='https://github.com/AI-WorkDeck/aiworkdeck'; // brand-ok: where the vendored files come from
 const EDITOR='frontend/src/zetaoffice/';
 const FONTS='desktop/scripts/fonts/';
 const FETCH='desktop/scripts/fetch-lowa-assets.js';
