@@ -20,6 +20,29 @@ test('the folder of an embedded file does not matter, nor does a missing relatio
  assert.equal(await hasEmbeddedFiles(await change('contract',zip=>zip.file('word/_rels/header9.xml.rels','<Relationships><Relationship Id="r" Type="http://purl.oclc.org/ooxml/officeDocument/relationships/package" Target="../other/a.bin"/></Relationships>'))),true);
  assert.equal(await hasEmbeddedFiles(await change('contract',zip=>zip.file('word/embeddings/a.bin','x'))),true);
 });
+// A chart whose workbook is kept elsewhere; the relationship is the only thing that names it.
+const movedWorkbook=(type,{payload,encode=xml=>xml,head=''}={})=>change('chart-workbook',async zip=>{
+ const [name]=Object.keys(zip.files).filter(n=>/^word\/embeddings\/.+/.test(n)),bytes=payload||await zip.file(name).async('uint8array');zip.remove('word/embeddings');
+ zip.file('word/attached-parts/data.bin',bytes);
+ zip.file('word/charts/_rels/chart1.xml.rels',encode(`${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r" Type="${type}" Target="../attached-parts/data.bin"/></Relationships>`));
+});
+const PACKAGE='http://schemas.openxmlformats.org/officeDocument/2006/relationships/package',unknown={payload:'no known file type'};
+test('a relationship is read as XML: character references, encodings and entities do not hide it',async()=>{
+ assert.equal(await hasEmbeddedFiles(await movedWorkbook(PACKAGE,unknown)),true,'plain');
+ for(const type of [PACKAGE.replace('package','p&#97;ckage'),PACKAGE.replace('package','p&#x61;ckage'),PACKAGE.replace(/\//g,'&#47;')])assert.equal(await hasEmbeddedFiles(await movedWorkbook(type,unknown)),true,type);
+ const utf16=xml=>new Uint8Array(Buffer.from('\ufeff'+xml,'utf16le'));
+ assert.equal(await hasEmbeddedFiles(await movedWorkbook(PACKAGE,{...unknown,encode:utf16})),true,'UTF-16');
+ assert.equal(await hasEmbeddedFiles(await movedWorkbook(PACKAGE.replace('package','&p;'),{...unknown,head:'<!DOCTYPE Relationships [<!ENTITY p "package">]>'})),true,'entity');
+ assert.equal(await hasEmbeddedFiles(await movedWorkbook('http://example.test/other',unknown)),false,'the test file has nothing else that is found');
+});
+test('an Office file or PDF is found by its own first bytes, whatever points to it',async()=>{
+ assert.equal(await hasEmbeddedFiles(await movedWorkbook('http://example.test/other')),true,'xlsx');
+ for(const payload of [new Uint8Array([0xd0,0xcf,0x11,0xe0,0xa1]),'%PDF-1.7'])assert.equal(await hasEmbeddedFiles(await movedWorkbook('http://example.test/other',{payload})),true);
+});
+test('an embedded object is found under any namespace prefix',async()=>{
+ for(const tag of ['<文:OLEObject/>','<x:object/>','<x:control/>','<altChunk/>'])assert.equal(await hasEmbeddedFiles(await change('contract',zip=>zip.file('word/header9.xml','<a>'+tag+'</a>'))),true,tag);
+ assert.equal(await hasEmbeddedFiles(await change('contract',zip=>zip.file('word/header9.xml','<a><a:objectDefaults/><w:t>package &#38; control</w:t></a>'))),false);
+});
 test('a file that cannot be judged counts as having one',async()=>{
  assert.equal(await hasEmbeddedFiles(new Uint8Array([1,2,3])),true);
  assert.equal(await hasEmbeddedFiles(await change('contract',zip=>zip.remove('word/document.xml'))),true);
