@@ -2,10 +2,8 @@
 @source "../components/**/*.{js,ts,jsx,tsx}";
 @source "../app/**/*.{js,ts,jsx,tsx}";
 
+/* The look of the default brand. Another brand replaces these values in brand.generated.css (scripts/brand-look.mjs). */
 :root {
-  /* AWD-TOKENS:BEGIN website-root */
-  /* 此段由 scripts/generate-tokens.mjs 生成，勿手改。改色改 design/tokens/awd-palette.json */
-
   /* King Forest Palette · 墨竹青族（原深松绿族；令牌名是公开契约，只换值） */
   --king-forest: #2E5A50;
   --king-forest-darker: #203F38;
@@ -41,7 +39,6 @@
   --danger-soft: #FAF0EE;
   --warning-text: #8A6320;
   --warning-soft: #F8F1E2;
-  /* AWD-TOKENS:END website-root */
   /* Website paper-and-ink ramp (marketing pages only; lane X token map, POLISH X30). Product colours use the
      palette tokens above; these six carry the 纸与墨 look and replace the raw hex that drifted into components. */
   --paper: #F6F4EE;     /* page background of marketing pages; light text on ink/pine */
@@ -56,8 +53,7 @@
 }
 
 /* Obsidian Pine for website text + buttons (owner decision 2026-12-11; the glass glow and surfaces stay).
-   design/tokens/awd-palette.json is shared byte-for-byte with the desktop and mobile repos, so the website
-   remaps the brand text/button roles here instead of changing the shared palette. */
+   palette.web of the default brand holds the result; scripts/brand-look.mjs --check compares. */
 :root {
   --king-forest: #1E4D45;        /* Pine: brand text, links, primary buttons */
   --king-forest-darker: #163B35; /* Pine 70% + Obsidian 30%: hover/pressed */
@@ -98,9 +94,6 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  /* AWD-TOKENS:BEGIN website-theme */
-  /* 此段由 scripts/generate-tokens.mjs 生成，勿手改。改色改 design/tokens/awd-palette.json */
-
   --color-king-forest: var(--king-forest);
   --color-king-forest-darker: var(--king-forest-darker);
   --color-king-forest-lighter: var(--king-forest-lighter);
@@ -131,7 +124,6 @@
   --color-danger-soft: var(--danger-soft);
   --color-warning-text: var(--warning-text);
   --color-warning-soft: var(--warning-soft);
-  /* AWD-TOKENS:END website-theme */
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-ink-body: var(--ink-body);

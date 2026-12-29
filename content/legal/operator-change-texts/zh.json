@@ -1,0 +1,48 @@
+{
+  "accountPage": {
+    "termsConsent": {
+      "title": "转到美国公司，由你决定",
+      "operator": "国际站的新服务由美国公司 {company}（{address}；{email}）提供。",
+      "agreeLead": "点「同意换约」，",
+      "agreeBody": "即表示你接受新的{terms}，并已阅读新的{privacy}和{mobilePrivacy}。你与原签约方{original}的服务关系随即结束，账户、余额、已购权益和继续服务所需的数据转由美国公司负责。北京公富持有服务器账号。美国公司和北京公富的人员从中国内地访问，也可能从美国访问。原签约方此前的责任和你已有的权利不受影响。",
+      "declineLead": "不点，",
+      "declineBody": "一切照旧，仍由原签约方按{previousTexts}负责。只有在网页上新付款时，才需要先同意。用已有余额购买服务，照旧。退款、导出和注销不受影响。",
+      "crossBorder": "上述数据会由北京公富提供给美国公司，详见{transferNotice}。",
+      "termsLink": "服务条款",
+      "privacyLink": "隐私政策",
+      "mobilePrivacyLink": "手机隐私政策",
+      "previousLink": "此前适用文本",
+      "transferNoticeLink": "出境告知",
+      "agree": "同意换约",
+      "later": "暂不同意，继续使用",
+      "error": "没有保存成功，请重试。",
+      "ownTerms": "你注册时的条款",
+      "required": "在网页上付款前，请先点「同意换约」。其他功能不受影响。",
+      "staysPut": "你的账户由北京公富信息技术有限公司提供服务，照旧使用；网页上暂不能新付款。你可以继续使用账户里已有的余额。",
+      "crossBorderBox": "我同意北京公富信息技术有限公司将出境告知所列的个人信息（包括其中可能含有的敏感个人信息）提供给境外的 Zhen Shan Mei Grace Legacy US Limited。",
+      "crossBorderSee": "详见{transferNotice}。",
+      "crossBorderNeeded": "不勾选则不能换约，原账户和服务照旧。",
+      "withdraw": "撤回同意",
+      "keep": "取消",
+      "afterWithdrawal": "**撤回以后：** 继续服务必须处理上述信息，因此撤回后美国公司无法继续为你的账户提供服务，原服务关系也不会自动恢复。你可以先导出数据；有可退余额的，先退款再注销账户。",
+      "withdrawnOn": "已于 {date} 撤回同意。"
+    }
+  },
+  "companyEntity": {
+    "separateServicesIntl": "{site} 是国际站。自 2026 年 12 月 26 日 21:00（北京时间）起，国际站的新服务由美国公司运营；未换约旧账户的原合同和数据责任按第一条所述分别办理。国内站仍是独立服务。{otherSite} 是面向中国内地的另一项服务，由{mainlandCompany}（下称「北京公富」）按其自己的条款运营。两项服务的数据库、账户、密码、余额、已购权益和账户 Key 各自独立，不能相互转移。使用另一站点须另行注册，并查阅该站点的条款和隐私政策。",
+    "crossBorder": "本政策中作为新服务控制者的“我们”是美国公司；未换约旧账户的处理者身份见第一条。主要服务和数据库存放在新加坡，北京公富持有服务器和备份账户。美国公司和北京公富的人员从中国内地访问，也可能从美国访问。其他路径见第六条。连不上 GitHub 时，桌面端从位于北京的服务器 www.aiworkdeck.com 下载更新文件，该服务器会收到你的 IP 地址、请求时间和请求网址。",
+    "mobileHostingIntl": "国际区服务器和对象存储位于新加坡；服务器和备份存储账号由北京公富持有，手机上传存储账号由 Zhen Shan Mei Grace Legacy Limited（香港公司）持有，见网站隐私政策第六条。"
+  },
+  "mobileAssistantPrivacy": {
+    "relayInboxIntl": "**手机查看与处理交办回报（实时转发，不落库）。** 你在手机端查看待处理交办或点击接受、忽略时，请求经既有的插件云后端（addin.aiworkdeck.com / addin.workdeck.ai）向你当前在线的桌面端实时转发；桌面端返回回报摘要（标题、做了什么、需要你决定什么、助理说明、草稿文件名、费用与时间）并本地执行你的决定，云端仅在内存中中转，不写入数据库、不存磁盘、不记正文日志；桌面端离线时仅提示未在线。"
+  },
+  "updatesPage": {
+    "release0870": {
+      "items": [
+        "AI WorkDeck 的运营与版权主体统一为北京公富信息技术有限公司。",
+        "桌面端、官网及 Office/WPS 插件中的关于、版权和法律信息统一采用同一主体。",
+        "本次通过新版完整安装包更新，安装后可在关于页面查看更新后的主体信息。"
+      ]
+    }
+  }
+}

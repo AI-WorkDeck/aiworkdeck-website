@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { siteDomain } from '@/lib/site-config';
+
 /** Static admission checks shared by all marketplace submissions. Network/DNS and
  * current-user authorization remain host checks; this function never calls a service. */
 type Obj = Record<string, unknown>;
@@ -59,14 +61,14 @@ const VIEW_ID = /^[a-z][a-z0-9-]{0,49}$/;
 const OP_ID = /^[a-zA-Z][a-zA-Z0-9._-]{0,63}$/;
 const KEY = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 /** Official first-party plugin hosts permitted to declare auth.type = 'awd-account' (mirrors host PluginConnectionService). */
-const AWD_ACCOUNT_ALLOWED_HOSTS = new Set(['ai-firm.aiworkdeck.com', 'aifirm.aiworkdeck.com']);
+const AWD_ACCOUNT_ALLOWED_HOSTS = new Set([`ai-firm.${siteDomain('cn')}`, `aifirm.${siteDomain('cn')}`]);
 /**
  * Every manifest permission the desktop host knows and enforces. Pinned by scripts/verify-plugin-permissions.mts,
  * which mirrors the main repo's backend/src/test/java/com/checkba/service/ai/PluginPermissionParityTest.java
  * (host PluginService.KNOWN_PERMISSIONS + SDK schema). Change both repos together.
  */
 export const PLUGIN_PERMISSIONS = ['file_read', 'file_write', 'network', 'editor', 'ai', 'im', 'notifications', 'lawfirm', 'speech', 'tasks', 'clipboard',
-  // Host 0.86.0 (aiworkdeck #1565): read-only summary of the caller's own work log; older hosts warn and ignore it.
+  // Host 0.86.0 (desktop repo #1565): read-only summary of the caller's own work log; older hosts warn and ignore it.
   'worklog_read'] as const;
 const PERMISSIONS: readonly string[] = PLUGIN_PERMISSIONS;
 

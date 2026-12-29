@@ -2075,7 +2075,7 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       CREATE INDEX IF NOT EXISTS idx_terms_agreement_user ON terms_agreement(userId);
       CREATE TRIGGER IF NOT EXISTS terms_agreement_no_update BEFORE UPDATE ON terms_agreement
         BEGIN SELECT RAISE(ABORT, 'terms_agreement rows are never changed'); END;
-      -- 北京公富的老账户换约时对个人信息出境的单独同意和撤回：每次一行，与换约记录分开，只加不改，注销后仍保留。
+      -- 境内公司的老账户换约时对个人信息出境的单独同意和撤回：每次一行，与换约记录分开，只加不改，注销后仍保留。
       CREATE TABLE IF NOT EXISTS cross_border_consent (
         id            INTEGER PRIMARY KEY AUTOINCREMENT,
         userId        TEXT NOT NULL,
