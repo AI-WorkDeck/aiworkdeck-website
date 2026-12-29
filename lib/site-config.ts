@@ -147,6 +147,12 @@ export const INTL_PREVIOUS_SWITCH: string = '2026-11-17 00:00';
 export const CN_LEGAL_PUBLISHED_DATE: string = '2026-12-29';
 export const CN_PRIVACY_NEW_DATE: string = '2026-12-30';
 
+/**
+ * 国内站隐私政策和手机隐私政策写明「删除的备份文件在云端最多再保留 30 天」的生效日期（content/legal/deleted-backups.ts）。
+ * 随服务器更新（12-30 夜里）上线；服务器更新改期，这里跟着改，不要让文字先于服务器生效。
+ */
+export const DELETED_BACKUPS_DATE: string = '2026-12-31';
+
 /** 国内站邮件全部改由境内的阿里云邮件推送发送的日期，写进更正说明。 */
 export const CN_MAIL_MOVED_DATE: string = '2026-12-29';
 
