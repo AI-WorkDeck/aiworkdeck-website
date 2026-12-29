@@ -7,6 +7,7 @@ const DELETED_ID = "recently-deleted";
 export const KEEP_DELETED_DAYS = 30;
 const DAY = 24 * 60 * 60 * 1000;
 const isExpired = (file, now) => now - file.deletedAt >= KEEP_DELETED_DAYS * DAY;
+const statesOf = async (store) => JSON.stringify((await requestResult(store.getAll())).map((file) => [file.id, file.projectId, file.version, file.deletion]));
 
 // Before per-account scoping every user shared this single database name.
 export const LEGACY_DATABASE_NAME = "ai-workdeck-web-workbench";
@@ -282,22 +283,21 @@ export async function openWorkspace({ indexedDB = globalThis.indexedDB, scope = 
         return { ...file, bytes: new Uint8Array(file.bytes) };
       });
     },
-    /** Moves a document to "recently deleted"; only eraseFile and purgeExpiredFiles remove its content. */
+    /** Moves a document to "recently deleted"; only eraseDeleted and clearAll remove its content. */
     deleteFile(fileId, now = Date.now()) {
       return run(FILES, "readwrite", async (tx) => {
         const store = tx.objectStore(FILES);
         const file = await requestResult(store.get(fileId));
         if (!file || file.deletedAt) return false;
-        store.put({ ...file, projectId: DELETED_ID, deletedFrom: file.projectId, deletedAt: now });
+        store.put({ ...file, projectId: DELETED_ID, deletedFrom: file.projectId, deletedAt: now, deletion: crypto.randomUUID() });
         return true;
       });
     },
-    /** Newest first. */
+    /** Newest first. `expired` only marks: clocks can be wrong, so nothing is removed until the user says so. */
     listDeletedFiles(now = Date.now()) {
       return run(FILES, "readonly", async (tx) => (await requestResult(tx.objectStore(FILES).index("projectId").getAll(DELETED_ID)))
-        .filter((file) => !isExpired(file, now))
         .sort((a, b) => b.deletedAt - a.deletedAt)
-        .map((file) => ({ ...file, daysLeft: Math.min(KEEP_DELETED_DAYS, Math.ceil(KEEP_DELETED_DAYS - (now - file.deletedAt) / DAY)) })));
+        .map((file) => ({ ...file, expired: isExpired(file, now), daysLeft: Math.max(0, Math.min(KEEP_DELETED_DAYS, Math.ceil(KEEP_DELETED_DAYS - (now - file.deletedAt) / DAY))) })));
     },
     /** Puts a document back where it was, or in the temporary project when that is gone. Null when it is not deleted. */
     restoreFile(fileId) {
@@ -305,21 +305,48 @@ export async function openWorkspace({ indexedDB = globalThis.indexedDB, scope = 
         const store = tx.objectStore(FILES);
         const found = await requestResult(store.get(fileId));
         if (!found?.deletedAt) return null;
-        const { deletedFrom, deletedAt, ...file } = found;
+        const { deletedFrom, deletedAt, deletion, ...file } = found;
         file.projectId = await requestResult(tx.objectStore(PROJECTS).get(deletedFrom)) ? deletedFrom : TEMPORARY_PROJECT_ID;
         store.put(file);
         return { ...file, bytes: new Uint8Array(file.bytes) };
       });
     },
-    eraseFile(fileId) {
-      return run(FILES, "readwrite", (tx) => { tx.objectStore(FILES).delete(fileId); });
+    /**
+     * Deletes for good the entries the user was asked about, as listed then ({id, deletion}). One that has been restored
+     * since, or restored and deleted again, is another matter and stays. Returns the ids that were deleted.
+     */
+    eraseDeleted(entries) {
+      return run(FILES, "readwrite", async (tx) => {
+        const store = tx.objectStore(FILES), erased = [];
+        for (const { id, deletion } of entries) {
+          const file = await requestResult(store.get(id));
+          if (!file?.deletedAt || file.deletion !== deletion) continue;
+          store.delete(id);
+          erased.push(id);
+        }
+        return erased;
+      });
     },
-    purgeExpiredFiles(now = Date.now()) {
+    /** Deletes for good a document that is still in its project, when there is no room to move it: only the version the user was asked about. */
+    eraseInPlace(fileId, version) {
       return run(FILES, "readwrite", async (tx) => {
         const store = tx.objectStore(FILES);
-        const expired = (await requestResult(store.index("projectId").getAll(DELETED_ID))).filter((file) => isExpired(file, now));
-        for (const file of expired) store.delete(file.id);
-        return expired.length;
+        const file = await requestResult(store.get(fileId));
+        if (!file || file.deletedAt || file.version !== version) return false;
+        store.delete(fileId);
+        return true;
+      });
+    },
+    /** What is stored now, to tell later whether it is still the same. */
+    fileStates() {
+      return run(FILES, "readonly", (tx) => statesOf(tx.objectStore(FILES)));
+    },
+    /** Empties this database, unless its documents are no longer those of `states`. */
+    clearAll(states) {
+      return run([PROJECTS, FILES, SETTINGS], "readwrite", async (tx) => {
+        if (await statesOf(tx.objectStore(FILES)) !== states) return false;
+        for (const name of [PROJECTS, FILES, SETTINGS]) tx.objectStore(name).clear();
+        return true;
       });
     },
     saveFile(fileId, bytes, expectedVersion) {

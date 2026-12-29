@@ -14,6 +14,7 @@
     "test:short-document-browser": "node tests/short-document-browser.mjs",
     "test:width-change-browser": "node tests/width-change-browser.mjs",
     "test:dialog-answer-browser": "node tests/dialog-answer-browser.mjs",
+    "test:browser-cleanup-browser": "node tests/browser-cleanup-browser.mjs",
     "test:recently-deleted-browser": "node tests/recently-deleted-browser.mjs",
     "test:preview-browser": "node tests/preview-browser.mjs",
     "test:queued-send-browser": "node tests/queued-send-browser.mjs",

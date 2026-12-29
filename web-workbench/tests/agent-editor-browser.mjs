@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import JSZip from 'jszip';
 import {mapReadOnlyLoad} from '../scripts/runtime-transform.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
@@ -57,7 +57,7 @@ let browser,page,watchdog;
 const pass=name=>{console.log('PASS',name);evidence.steps.push(name)};
 try{
  const work=async()=>{
-  browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',userDataDir:profile,protocolTimeout:45000,args:['--no-sandbox','--disable-dev-shm-usage']});
+  browser=await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',userDataDir:profile,protocolTimeout:45000,args:['--no-sandbox','--disable-dev-shm-usage']});
   evidence.ownedBrowserPid=browser.process().pid;
   page=await browser.newPage();await page.setViewport({width:1440,height:1000});
   page.on('pageerror',e=>evidence.errors.push(e.message));

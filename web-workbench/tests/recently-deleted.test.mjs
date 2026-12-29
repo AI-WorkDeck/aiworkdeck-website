@@ -51,27 +51,69 @@ test("a document whose project is gone comes back in the temporary project", asy
   db.close();
 });
 
-test("only documents deleted 30 days ago or more are removed for good", async () => {
-  const { db, project, file } = await setup();
+test("a document deleted 30 days ago is marked, and nothing removes it unasked", async () => {
+  const { indexedDB, db, project, file } = await setup();
   const second = await db.createFile({ projectId: project.id, name: "b.docx", bytes: new Uint8Array([7]) });
-  const kept = await db.createFile({ projectId: project.id, name: "c.docx", bytes: new Uint8Array([8]) });
   const now = Date.now();
   await db.deleteFile(file.id, now - 30 * DAY);
   await db.deleteFile(second.id, now - 30 * DAY + 60000);
-  assert.deepEqual((await db.listDeletedFiles(now)).map((f) => [f.name, f.daysLeft]), [["b.docx", 1]]);
-  assert.equal(await db.purgeExpiredFiles(now), 1);
+  db.close();
+  const again = await openWorkspace({ indexedDB });
+  await again.ensureTemporaryProject();
+  assert.deepEqual((await again.listDeletedFiles(now)).map((f) => [f.name, f.daysLeft, f.expired]), [["b.docx", 1, false], ["a.docx", 0, true]]);
+  assert.deepEqual((await again.listDeletedFiles(now + 3650 * DAY)).map((f) => f.expired), [true, true], "a clock far ahead marks them all, no more");
+  assert.deepEqual([...(await again.restoreFile(file.id)).bytes], [1, 2]);
+  again.close();
+});
+
+test("deleting for good removes only the deletions the user was asked about", async () => {
+  const { db, project, file } = await setup();
+  const add = (name) => db.createFile({ projectId: project.id, name, bytes: new Uint8Array([7]) });
+  const restored = await add("restored.docx"), again = await add("again.docx");
+  // Deleted again in the very same millisecond: the time alone would not tell the two deletions apart
+  const now = Date.now();
+  for (const f of [file, restored, again]) await db.deleteFile(f.id, now);
+  const listed = await db.listDeletedFiles();
+  await db.restoreFile(restored.id);
+  await db.restoreFile(again.id);
+  await db.deleteFile(again.id, now);
+  assert.deepEqual(await db.eraseDeleted(listed), [file.id]);
+  assert.equal((await db.getFile(restored.id)).name, "restored.docx");
+  assert.deepEqual((await db.listDeletedFiles()).map((f) => f.id), [again.id]);
   assert.equal(await db.restoreFile(file.id), null);
-  assert.equal((await db.restoreFile(second.id)).name, "b.docx");
-  assert.equal((await db.getFile(kept.id)).name, "c.docx");
+  assert.deepEqual(await db.eraseDeleted(listed), [], "asking twice removes nothing more");
   db.close();
 });
 
-test("deleting for good removes the content", async () => {
+test("without room to move it, only the version the user was asked about is deleted", async () => {
   const { db, file } = await setup();
+  const { version } = await db.getFile(file.id);
+  await db.saveFile(file.id, new Uint8Array([3]), version);
+  assert.equal(await db.eraseInPlace(file.id, version), false, "saved again since");
   await db.deleteFile(file.id);
-  await db.eraseFile(file.id);
-  assert.deepEqual(await db.listDeletedFiles(), []);
-  assert.equal(await db.restoreFile(file.id), null);
+  assert.equal(await db.eraseInPlace(file.id, version + 1), false, "moved to recently deleted since");
+  await db.restoreFile(file.id);
+  assert.equal(await db.eraseInPlace(file.id, version + 1), true);
+  assert.equal(await db.getFile(file.id), undefined);
+  db.close();
+});
+
+test("clearing everything stops when a document changed after the question", async () => {
+  const { db, project, file } = await setup();
+  const changes = [
+    () => db.saveFile(file.id, new Uint8Array([3]), 1),
+    () => db.deleteFile(file.id),
+    () => db.restoreFile(file.id),
+    () => db.createFile({ projectId: project.id, name: "new.docx", bytes: new Uint8Array([4]) }),
+  ];
+  for (const change of changes) {
+    const seen = await db.fileStates();
+    await change();
+    assert.equal(await db.clearAll(seen), false);
+  }
+  assert.equal((await db.listFiles(project.id)).length, 2);
+  assert.equal(await db.clearAll(await db.fileStates()), true);
+  assert.deepEqual([await db.listProjects(), await db.listDeletedFiles()], [[], []]);
   db.close();
 });
 
@@ -109,6 +151,11 @@ test("storage is low when the browser says so, or refuses the space when asked",
   assert.equal(await storageLow(storage(10240, { limit: 90 })), true, "Chrome reports 10 GB free but has less");
   assert.deepEqual(calls, ["abort", "remove", "abort", "remove"], "nothing is left behind");
   assert.equal(await storageLow(storage(10240, { limit: 90, error: "SecurityError" })), false, "any other refusal is not a full storage");
+  const full = storage(10240), dir = await full.getDirectory();
+  full.getDirectory = async () => ({ ...dir, getFileHandle: async () => ({ createWritable: async () => { throw Object.assign(new Error(), { name: "QuotaExceededError" }); } }) });
+  calls.length = 0;
+  assert.equal(await storageLow(full), true, "refused before writing starts");
+  assert.deepEqual(calls, ["remove"], "the empty file goes too");
   assert.equal(await storageLow({ estimate: async () => ({ usage: 0, quota: 10240 * MB }) }), false, "no private files: trust the estimate");
   assert.equal(await storageLow(undefined), false);
 });

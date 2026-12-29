@@ -11,8 +11,10 @@ export async function storageLow(storage = globalThis.navigator?.storage) {
   if (quota > 0 && quota - usage < LOW_STORAGE_BYTES) return true;
   try {
     const name = 'space-check-' + crypto.randomUUID(), dir = await storage.getDirectory();
-    const writable = await (await dir.getFileHandle(name, {create: true})).createWritable();
-    try { await writable.truncate(LOW_STORAGE_BYTES); return false; }
-    finally { await writable.abort().catch(() => {}); await dir.removeEntry(name).catch(() => {}); }
+    let writable;
+    try {
+      writable = await (await dir.getFileHandle(name, {create: true})).createWritable();
+      await writable.truncate(LOW_STORAGE_BYTES); return false;
+    } finally { await writable?.abort().catch(() => {}); await dir.removeEntry(name).catch(() => {}); }
   } catch (error) { return error?.name === 'QuotaExceededError'; }
 }

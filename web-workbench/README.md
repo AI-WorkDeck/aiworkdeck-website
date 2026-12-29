@@ -16,7 +16,7 @@ npm run preview
 
 Open the printed localhost URL in current Chrome or Edge. The asset preparation script downloads exact pinned files and rejects SHA-256 or length mismatches. No credentials are needed to build or edit documents. The production AI endpoints are separate website services; local preview has AI disabled. Tests optionally use an explicitly labeled synthetic response and never imply a live model call.
 
-`npm test` runs storage, version binding and SSE parser tests. `npm run test:browser` needs Microsoft Edge at the default macOS path, or `PUPPETEER_EXECUTABLE_PATH` pointing to Chrome/Edge. It uses a separate temporary browser profile, synthetic documents and random localhost port.
+`npm test` runs storage, version binding and SSE parser tests. `npm run test:browser` needs Microsoft Edge at the default macOS path, or `PUPPETEER_EXECUTABLE_PATH` pointing to Chrome/Edge. It uses a separate temporary browser profile, synthetic documents and random localhost port. Browser tests start their browser with `launchBrowser` from `tests/launch-browser.mjs`, which also stops it when the test is killed or times out (`npm run test:browser-cleanup-browser`).
 
 After building, `node tests/build-output.mjs` verifies the actual source archive against working sources and pinned vendor hashes. `node tests/runtime-browser.mjs` checks immediate runtime consumption, full-font readiness, explicit delivery failures and canceled transfers using the real built iframe. `node tests/fonts-browser.mjs` verifies four complete font families, original-font fallback, Chinese input, saved reload and actual DOCX download. Browser tests use local assets; they do not establish production latency or HTTP/2 behavior.
 
@@ -77,8 +77,9 @@ including legacy history, is retained. This is browser-local storage, not Java/c
 synchronization. New controls have tokens for all 20 website locales; existing editor text
 continues to use its current Chinese/English support.
 
-Deleting a document moves it to “Recently deleted” for 30 days (`storage.js`); expired ones are removed when the
-workspace opens. “Clear my local data” removes them too, and the ZIP backup contains them in their own folder. A low
+Deleting a document moves it to “Recently deleted” for 30 days (`storage.js`). Older ones are only
+marked: nothing is removed until the user asks for it, because the computer's clock can be wrong. Deleting for good
+checks, in the same transaction, that the document is still in the state the user was asked about. “Clear my local data” removes them too, and the ZIP backup contains them in their own folder. A low
 storage warning never deletes anything. Browser test: `npm run test:recently-deleted-browser`.
 
 Regression: `npm test`; after preparing assets and building, run

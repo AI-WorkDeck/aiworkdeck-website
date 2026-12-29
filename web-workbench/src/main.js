@@ -328,12 +328,13 @@ async function fileMenu(id){const f=state.files.find(f=>f.id===id);if(!f)return;
 }
 const fill=(text,values)=>text.replace(/\{(\w+)\}/g,(_,key)=>values[key]);
 async function deleteDocument(id,name){
- await closeFile(id);let kept=true;
+ await closeFile(id);let kept=true;const asked=await state.store.getFile(id);
  try{await state.store.deleteFile(id)}catch(e){
   // Moving it needs room of its own. Without any, deleting for good is the only way to free some: that needs its own answer.
   if(e?.name!=='QuotaExceededError')throw e;
   if(!await modal({title:deletedText.erase,description:fill(deletedText.noRoom,{name}),confirm:deletedText.erase,danger:true}))return;
-  await state.store.eraseFile(id);kept=false;
+  if(!asked||!await state.store.eraseInPlace(id,asked.version)){state.files=await state.store.listFiles(state.projectId);render();toast(deletedText.changed);return}
+  kept=false;
  }
  state.files=state.files.filter(f=>f.id!==id);render();if(kept)toast(fill(deletedText.moved,{name}),id);void checkStorage();
 }
@@ -347,12 +348,24 @@ async function restoreDocument(id){
 }
 async function eraseDocument(id){
  const file=(await state.store.listDeletedFiles()).find(f=>f.id===id);
- if(file&&await modal({title:deletedText.erase,description:fill(deletedText.eraseHint,{name:file.name}),confirm:deletedText.erase,danger:true})){await state.store.eraseFile(id);void checkStorage()}
- await showDeleted();
+ await eraseEntries(file?[file]:[],{title:deletedText.erase,description:file&&fill(deletedText.eraseHint,{name:file.name})});
+}
+async function clearExpired(){
+ const files=(await state.store.listDeletedFiles()).filter(f=>f.expired),count=files.length;
+ await eraseEntries(files,{title:fill(deletedText.clearExpired,{count}),description:fill(deletedText.clearExpiredHint,{count})});
+}
+/** Another tab can restore a document while the question is open: only what was asked about, and still is as listed, goes. */
+async function eraseEntries(files,question){
+ let status=files.length?'':deletedText.changed;
+ if(files.length&&await modal({...question,confirm:deletedText.erase,danger:true})){
+  if((await state.store.eraseDeleted(files)).length<files.length)status=deletedText.changed;
+  void checkStorage();
+ }
+ await showDeleted(status);
 }
 async function showDeleted(status=''){
- const files=await state.store.listDeletedFiles();
- openDialog(`<form method="dialog"><h2>${esc(deletedText.title)}</h2><p>${esc(deletedText.description)}</p><p role="status">${esc(status)}</p><div class="deleted-list">${files.map(f=>`<div class="deleted-item"><span><bdi>${esc(f.name)}</bdi><small>${esc(fill(deletedText.daysLeft,{count:f.daysLeft}))}</small></span><button type="button" class="text-button" data-restore-file="${esc(f.id)}">${esc(deletedText.restore)}</button><button type="button" class="text-button danger-text" data-erase-file="${esc(f.id)}">${esc(deletedText.erase)}</button></div>`).join('')||`<p>${esc(deletedText.empty)}</p>`}</div><div class="dialog-actions"><button value="close" class="secondary-button">${esc(deletedText.close)}</button></div></form>`).querySelector('[value=close]').focus();
+ const files=await state.store.listDeletedFiles(),expired=files.filter(f=>f.expired).length;
+ openDialog(`<form method="dialog"><h2>${esc(deletedText.title)}</h2><p>${esc(deletedText.description)}</p><p role="status">${esc(status)}</p><div class="deleted-list">${files.map(f=>`<div class="deleted-item"><span><bdi>${esc(f.name)}</bdi><small>${esc(f.expired?deletedText.expired:fill(deletedText.daysLeft,{count:f.daysLeft}))}</small></span><button type="button" class="text-button" data-restore-file="${esc(f.id)}">${esc(deletedText.restore)}</button><button type="button" class="text-button danger-text" data-erase-file="${esc(f.id)}">${esc(deletedText.erase)}</button></div>`).join('')||`<p>${esc(deletedText.empty)}</p>`}</div><div class="dialog-actions">${expired?`<button type="button" class="secondary-button" data-action="clear-expired">${esc(fill(deletedText.clearExpired,{count:expired}))}</button>`:''}<button value="close" class="secondary-button">${esc(deletedText.close)}</button></div></form>`).querySelector('[value=close]').focus();
 }
 // Warns while there is still room to act; what to delete is always the user's choice.
 let storageChecked=0,storageNoticeDismissed=false;
@@ -581,7 +594,7 @@ const actions={
  'toggle-files':()=>document.body.classList.toggle('files-hidden'),'toggle-ai':()=>document.body.classList.toggle('ai-hidden'),
  'clear-chat':()=>conversationAction('new'),history:()=>{$('#conversation-history').hidden=!$('#conversation-history').hidden;renderHistory()},
  'cancel-import':()=>importing?.controller.abort(),'retry-import':()=>{if(importRetry)return importFiles(importRetry.files,importRetry.saved)},'dismiss-import':()=>{$('#import-status').hidden=true;importRetry=null},
- 'clear-local':clearLocalData,'recently-deleted':()=>showDeleted(),'dismiss-storage-notice':()=>{storageNoticeDismissed=true;$('#storage-notice').hidden=true},'dismiss-guest-notice':()=>{const box=$('#guest-notice');try{localStorage.setItem(guestNoticeKey(),box.dataset.count||'0')}catch{}box.hidden=true},'preview-download':()=>{if(preview)downloadFile(preview.file.name,preview.file.bytes)},
+ 'clear-local':()=>clearLocalData(),'recently-deleted':()=>showDeleted(),'clear-expired':clearExpired,'dismiss-storage-notice':()=>{storageNoticeDismissed=true;$('#storage-notice').hidden=true},'dismiss-guest-notice':()=>{const box=$('#guest-notice');try{localStorage.setItem(guestNoticeKey(),box.dataset.count||'0')}catch{}box.hidden=true},'preview-download':()=>{if(preview)downloadFile(preview.file.name,preview.file.bytes)},
  persist:async()=>{const granted=await navigator.storage?.persist?.();$('#persist-status').textContent=granted?t('已获得持久存储权限','Persistent storage granted'):t('浏览器未授予权限，请继续下载备份。','Not granted by this browser. Keep downloaded backups.')},
 };
 document.addEventListener('click',e=>{
@@ -646,18 +659,20 @@ async function showGuestNotice(){
  box.hidden=false;
 }
 // Self-service wipe of the CURRENT account's (or guest's) local data, with a backup offer first.
-async function clearLocalData(){
+async function clearLocalData(note=''){
  if(state.booting||state.aiRunning||activeAgentRun||importing)return;
  try{await state.session?.save()}catch{}
- const dialog=openDialog(`<form method="dialog"><h2>${t('清除本浏览器中我的本地数据','Clear my local data in this browser')}</h2><p>${t('将永久删除此浏览器中当前账户的全部项目、文档和对话，且无法恢复；其他设备和其他账户不受影响。建议先下载备份。','This permanently deletes all projects, documents and chats of the current account in this browser and cannot be undone. Other devices and accounts are not affected. Download a backup first.')}</p><p>${esc(deletedText.clearHint)}</p><p id="cleanup-note" role="status"></p><div class="dialog-actions"><button type="button" value="backup" class="secondary-button">${t('先下载备份（ZIP）','Download backup first (ZIP)')}</button><button value="cancel" class="secondary-button">${t('取消','Cancel')}</button><button value="delete" class="danger-button">${t('清除','Clear')}</button></div></form>`);
+ const seen=await state.store.fileStates(); // what the answer is about; another tab may change it meanwhile
+ const dialog=openDialog(`<form method="dialog"><h2>${t('清除本浏览器中我的本地数据','Clear my local data in this browser')}</h2><p>${t('将永久删除此浏览器中当前账户的全部项目、文档和对话，且无法恢复；其他设备和其他账户不受影响。建议先下载备份。','This permanently deletes all projects, documents and chats of the current account in this browser and cannot be undone. Other devices and accounts are not affected. Download a backup first.')}</p><p>${esc(deletedText.clearHint)}</p><p id="cleanup-note" role="status">${esc(note)}</p><div class="dialog-actions"><button type="button" value="backup" class="secondary-button">${t('先下载备份（ZIP）','Download backup first (ZIP)')}</button><button value="cancel" class="secondary-button">${t('取消','Cancel')}</button><button value="delete" class="danger-button">${t('清除','Clear')}</button></div></form>`);
  dialog.querySelector('[value=backup]').addEventListener('click',async()=>{
   try{const {bytes}=await exportScopeZip(state.scope);if(bytes){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));a.download='workbench-backup.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);$('#cleanup-note').textContent=t('备份已下载。','Backup downloaded.')}else $('#cleanup-note').textContent=t('没有可备份的文档。','No documents to back up.')}
   catch(e){$('#cleanup-note').textContent=errorText(e)}
  });
  await new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));
  if(dialog.returnValue!=='delete')return;
- leavingScope=true;state.store.close();
- try{await deleteScope(state.scope);location.reload()}catch(e){fail(e);setTimeout(()=>location.reload(),1500)}
+ if(!await state.store.clearAll(seen))return clearLocalData(deletedText.changed);
+ // The emptied database stays: deleting it would wait for every other tab to close, and so would opening it again.
+ leavingScope=true;state.store.close();location.reload();
 }
 // Moving between the page and the editor frame also fires focus: ask the server again only after the user really left (to sign in, for example).
 let away=document.hidden;
@@ -669,7 +684,7 @@ async function start(){
  const unsupported=!window.isSecureContext||!window.crossOriginIsolated||typeof SharedArrayBuffer==='undefined';
  state.scope=await resolveScope();
  if(state.scope!==GUEST_SCOPE)await adoptLegacyDatabase(state.scope);
- state.store=await openWorkspace({scope:state.scope});await state.store.purgeExpiredFiles();historyStore=new ConversationStore(state.store);state.projects=await state.store.listProjects();
+ state.store=await openWorkspace({scope:state.scope});historyStore=new ConversationStore(state.store);state.projects=await state.store.listProjects();
  const firstVisit=!state.projects.length;
  const temporary=await state.store.ensureTemporaryProject();
  state.projects=[temporary,...state.projects.filter(p=>p.id!==temporary.id)];
