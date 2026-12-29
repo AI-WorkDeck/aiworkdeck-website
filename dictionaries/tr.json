@@ -1675,7 +1675,7 @@
     },
     "cloudBackupNote": {
       "title": "Yanlışlıkla silinen bulut yedekleri kurtarılabilir",
-      "body": "Bilgisayarınızda yedeklenmiş bir dosyayı sildiğinizde, bulut yedeği artık yanlışlıkla silme durumunda kurtarılabilmesi için sunucularımızda en fazla 30 gün daha tutulur. Bu süre boyunca yedeği görmezsiniz ve sizden bunun için ücret alınmaz. Süre dolunca yedek otomatik olarak silinir."
+      "body": "Bilgisayarınız tek bir dosyanın silinmesini bulutla eşitledikten sonra, dosyanın bulut yedeği artık kurtarılması gerekebileceği için en fazla 30 gün daha saklanır. Bu süre boyunca telefonunuzda görünmez ve kullandığınız bulut alanına dahil edilmez; ardından silme işlemi başlar ve başarılı olmazsa yeniden denenir. Dosyalar için bulut yedeklemeyi kapatırsanız, projenin tamamını silerseniz veya hesabınızı silerseniz bu süre uygulanmaz ve temizleme hemen başlar."
     },
     "mechanicsTitle": "Güncellemeler nasıl çalışır",
     "release0870": {

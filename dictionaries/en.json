@@ -1705,7 +1705,7 @@
     },
     "cloudBackupNote": {
       "title": "Cloud backups deleted by mistake can be recovered",
-      "body": "When you delete a backed-up file on your computer, its cloud backup now stays on our servers for up to 30 more days, so it can be recovered if you deleted it by mistake. During that time you will not see it and are not charged for it. It is then removed automatically."
+      "body": "After your computer syncs the deletion of a single file to the cloud, its cloud backup is now kept for up to 30 more days in case it has to be recovered. During that time it is not shown on your phone and does not count toward the cloud space you have used; removal then begins, and is retried if it does not succeed. Turning off cloud file backup, deleting the whole project or deleting your account skips this period and starts cleanup at once."
     },
     "mechanicsTitle": "How updates work",
     "release0870": {

@@ -1705,7 +1705,7 @@
     },
     "cloudBackupNote": {
       "title": "Per ongeluk verwijderde cloudback-ups kunnen worden hersteld",
-      "body": "Wanneer u op uw computer een bestand verwijdert waarvan een back-up bestaat, blijft de cloudback-up nu nog maximaal 30 dagen op onze servers staan, zodat deze kan worden hersteld als u het bestand per ongeluk hebt verwijderd. In die periode ziet u de back-up niet en betaalt u er niet voor. Daarna wordt deze automatisch verwijderd."
+      "body": "Nadat uw computer het verwijderen van één bestand met de cloud heeft gesynchroniseerd, wordt de cloudback-up ervan nu nog maximaal 30 dagen bewaard voor het geval deze moet worden hersteld. In die periode is de back-up niet zichtbaar op uw telefoon en telt deze niet mee voor uw gebruikte cloudruimte; daarna begint het verwijderen, dat opnieuw wordt geprobeerd als het niet lukt. Als u cloudback-up van bestanden uitschakelt, het hele project verwijdert of uw account verwijdert, geldt deze termijn niet en begint het opruimen meteen."
     },
     "mechanicsTitle": "Hoe updates werken",
     "release0870": {

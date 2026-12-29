@@ -1715,7 +1715,7 @@
     },
     "cloudBackupNote": {
       "title": "Os backups na nuvem excluídos por engano podem ser recuperados",
-      "body": "Quando você exclui no computador um arquivo com backup, o backup na nuvem agora permanece em nossos servidores por até mais 30 dias, para que possa ser recuperado em caso de exclusão por engano. Durante esse período, você não o vê nem é cobrado por ele. Depois, ele é removido automaticamente."
+      "body": "Depois que o computador sincroniza com a nuvem a exclusão de um único arquivo, o backup dele na nuvem agora é mantido por até mais 30 dias, caso precise ser recuperado. Durante esse período, ele não aparece no seu telefone nem conta no espaço em nuvem que você já usou; depois a remoção começa e é tentada novamente se não for concluída. Se você desativar o backup de arquivos na nuvem, excluir o projeto inteiro ou excluir sua conta, esse prazo não se aplica e a limpeza começa imediatamente."
     },
     "mechanicsTitle": "Como funcionam as atualizações",
     "release0870": {

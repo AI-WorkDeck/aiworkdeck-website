@@ -1715,7 +1715,7 @@
     },
     "cloudBackupNote": {
       "title": "Les sauvegardes cloud supprimées par erreur peuvent être récupérées",
-      "body": "Lorsque vous supprimez un fichier sauvegardé sur votre ordinateur, sa sauvegarde cloud reste désormais sur nos serveurs jusqu’à 30 jours de plus, afin de pouvoir être récupérée en cas de suppression par erreur. Pendant ce temps, vous ne la voyez pas et elle ne vous est pas facturée. Elle est ensuite effacée automatiquement."
+      "body": "Une fois que votre ordinateur a synchronisé avec le cloud la suppression d’un fichier individuel, sa sauvegarde cloud est désormais conservée jusqu’à 30 jours de plus, au cas où il faudrait la récupérer. Pendant ce temps, elle n’apparaît pas sur votre téléphone et n’est pas comptée dans l’espace cloud que vous utilisez ; son effacement commence ensuite et est retenté en cas d’échec. Si vous désactivez la sauvegarde cloud des fichiers, supprimez tout le projet ou supprimez votre compte, ce délai ne s’applique pas et le nettoyage commence immédiatement."
     },
     "mechanicsTitle": "Comment fonctionnent les mises à jour",
     "release0870": {

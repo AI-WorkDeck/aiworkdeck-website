@@ -1707,7 +1707,7 @@
     },
     "cloudBackupNote": {
       "title": "I backup cloud eliminati per errore possono essere recuperati",
-      "body": "Quando elimini dal computer un file di cui esiste un backup, il backup cloud resta ora sui nostri server fino a 30 giorni in più, così può essere recuperato in caso di eliminazione per errore. Durante questo periodo non lo vedi e non ti viene addebitato. Poi viene rimosso automaticamente."
+      "body": "Dopo che il computer ha sincronizzato con il cloud l’eliminazione di un singolo file, il suo backup cloud viene ora conservato fino a 30 giorni in più, nel caso debba essere recuperato. Durante questo periodo non compare sul telefono e non rientra nello spazio cloud che hai utilizzato; poi inizia la rimozione, che viene ritentata se non riesce. Se disattivi il backup cloud dei file, elimini l’intero progetto o elimini il tuo account, questo periodo non si applica e la pulizia inizia subito."
     },
     "mechanicsTitle": "Come funzionano gli aggiornamenti",
     "release0870": {
