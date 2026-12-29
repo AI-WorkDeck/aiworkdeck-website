@@ -47,7 +47,7 @@ const parts={
  async undo(){
   const page=await open(),id=(await stored(page))[0].id;
   // Deleted in the same moment as the last keystroke: that keystroke comes back too
-  await page.mouse.click(520,643);await wait(300);await page.keyboard.type('KEPT');await remove(page);
+  await page.mouse.click(520,617);await wait(300);await page.keyboard.type('KEPT');await remove(page);
   assert.equal(await page.$eval('#toast',e=>e.hidden),false,'the message offers Undo');
   await page.click('#toast [data-restore-file]');await rowsBecome(page,1);await ready(page);
   assert.equal((await stored(page))[0].id,id);assert.match(await text(page),/KEPT/);

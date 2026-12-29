@@ -32,9 +32,11 @@ try{
  const read=()=>page.evaluate(async()=>{const r=await engine.executeCommand('get_document_text',{__agent:true,maxParagraphs:500});return {revision:r.revision,text:r.paragraphs.map(p=>p.text).join('\n')}});
  const chord=(modifier,key)=>async()=>{await page.keyboard.down(modifier);await page.keyboard.press(key);await page.keyboard.up(modifier)};
  const drag=async(x1,y1,x2,y2)=>{await page.mouse.move(x1,y1);await page.mouse.down();await wait(150);await page.mouse.move(x2,y2,{steps:8});await wait(150);await page.mouse.up()};
- const LINE=643; // 「甲方应在交付后30日内支付全部服务费用。」
- const menu=async select=>{await page.mouse.click(700,900);await wait(700);await page.mouse.click(420,LINE,{count:select?2:1});await wait(300);await page.mouse.click(420,LINE,{button:'right'});await wait(400)};
- const firstItem=()=>page.mouse.click(470,LINE-12); // Cut with a selection, Paste without one
+ const LINE=617; // 「甲方应在交付后30日内支付全部服务费用。」
+ // Near the top, so that the menu always opens downwards; another word each time, since a cut word stays, struck through.
+ const TOP=367;let word=0; // 「本文件为虚构示例，用于体验文档编辑与审阅。」
+ const menu=async select=>{word=(word+1)%3;const x=[420,480,560][word];await page.mouse.click(700,900);await wait(700);await page.mouse.click(x,TOP,{count:select?2:1});await wait(300);await page.mouse.click(x,TOP,{button:'right'});await wait(400)};
+ const firstItem=()=>page.mouse.click([420,480,560][word]+50,TOP+14); // Cut with a selection, Paste without one
 
  await page.goto(`http://127.0.0.1:${server.address().port}/web/?lang=zh`,{waitUntil:'domcontentloaded'});await ready();
 
@@ -82,7 +84,7 @@ try{
  if(only!=='unchanged'){
  let edge=948;const edited=new Set();
  for(const [name,prepare,act]of [
-  ['drag on the ruler',async()=>{await page.mouse.click(520,LINE);await wait(700)},async()=>{const to=edge===948?900:948;await drag(edge,216,to,216);edge=to}],
+  ['drag on the ruler',async()=>{await page.mouse.click(520,LINE);await wait(700)},async()=>{const to=edge===948?900:948;await drag(edge,190,to,190);edge=to}],
   ['cut from the menu',()=>menu(true),firstItem],
   ['paste from the menu',()=>menu(false),firstItem],
   ['Alt+Backspace',()=>page.mouse.click(560,LINE).then(()=>wait(700)),chord('Alt','Backspace')],

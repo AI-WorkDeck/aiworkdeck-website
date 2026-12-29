@@ -32,7 +32,7 @@ const wouldAsk=page=>page.evaluate(()=>{const e=new Event('beforeunload',{cancel
 /** Click without moving the focus: the page itself has to finish the text, not a side effect of where the click landed. */
 const press=(page,selector)=>page.$eval(selector,e=>e.click());
 async function compose(page){
- await page.mouse.click(560,643);await wait(700);await page.keyboard.type(TYPED);
+ await page.mouse.click(560,617);await wait(700);await page.keyboard.type(TYPED);
  for(let n=1;n<=COMPOSED.length;n++){await page.cdp.send('Input.imeSetComposition',{text:COMPOSED.slice(0,n),selectionStart:n,selectionEnd:n});await wait(60)}
 }
 /** The text of a document.xml. */
@@ -56,7 +56,7 @@ const parts={
   await page.cdp.send('Input.insertText',{text:COMPOSED});await wait(300);await saved(page);assert.equal(await wouldAsk(page),false);await kept(page,'finished');
   await page.reload({waitUntil:'domcontentloaded'});await ready(page);assert.equal(page.asked,1);
   // Cancelled text leaves nothing behind that would ask
-  await page.mouse.click(560,643);await wait(700);await page.cdp.send('Input.imeSetComposition',{text:'取消',selectionStart:2,selectionEnd:2});await wait(300);assert.equal(await wouldAsk(page),true);
+  await page.mouse.click(560,617);await wait(700);await page.cdp.send('Input.imeSetComposition',{text:'取消',selectionStart:2,selectionEnd:2});await wait(300);assert.equal(await wouldAsk(page),true);
   await page.cdp.send('Input.imeSetComposition',{text:'',selectionStart:0,selectionEnd:0});await wait(1500);await saved(page);
   assert.equal(await wouldAsk(page),false,'cancelled text does not ask');assert.ok(!(await stored(page)).some(f=>f.text.includes('取消')));
  },
@@ -108,7 +108,7 @@ const parts={
  },
  /** Only the width moved in the document, but text is still being composed: the comparison must not call that saved. */
  async narrower(){
-  const page=await open();await page.mouse.click(560,643);await wait(700);await page.cdp.send('Input.imeSetComposition',{text:COMPOSED,selectionStart:4,selectionEnd:4});
+  const page=await open();await page.mouse.click(560,617);await wait(700);await page.cdp.send('Input.imeSetComposition',{text:COMPOSED,selectionStart:4,selectionEnd:4});
   await page.setViewport({width:1000,height:1000});await wait(3500);
   assert.notEqual(await status(page),'saved','not shown as saved after the width changed');assert.equal(await wouldAsk(page),true,'leaving asks after the width changed');
   await page.evaluate(()=>{window.stayed=true;setTimeout(()=>location.reload())});await wait(1500);
