@@ -147,6 +147,7 @@ JS
   const files = {'package.json': '{"name":"fixture"}\n', 'package-lock.json': '{"lockfileVersion":3}\n', 'next.config.ts': 'export default {}\n',
     'scripts/seed.mjs': "import fs from 'fs';fs.mkdirSync('data',{recursive:true});fs.appendFileSync('data/seeded','1');\n",
     'scripts/web-install-artifact.mjs': "import fs from 'fs';const [stage,id]=process.argv.slice(2);fs.mkdirSync('.web-releases',{recursive:true});fs.renameSync(stage,'.web-releases/'+id);fs.symlinkSync('../.web-releases/'+id,'public/.web-next');fs.renameSync('public/.web-next','public/web');\n",
+    'scripts/web-rollback-artifact.mjs': fs.readFileSync(path.join(repo, 'scripts/web-rollback-artifact.mjs'), 'utf8'),
     'lib/brand.ts': '//\n', 'content.txt': 'old\n', '.gitignore': '*.generated.json\n/node_modules\n/.next/\n/.next-old/\n/.node_modules-old/\n/.promote/\n/data/*\n.env*.local\n/public/web/\n/.web-releases/\n'};
   for (const [name, text] of Object.entries(files)) write(path.join(app, name), text);
   sh('git', ['add', '-A'], app); sh('git', ['commit', '-qm', 'prev'], app, gitEnv);
@@ -164,6 +165,7 @@ JS
   write(path.join(app, '.env.local'), 'SECRET=keep\n');
   write(path.join(app, 'data/awd.db'), 'db');
   write(path.join(app, '.web-releases/old/index.html'), 'old-web');
+  write(path.join(app, '.web-releases/old/assets/old-aaa.js'), 'old-asset');
   fs.mkdirSync(path.join(app, 'public'), {recursive: true});
   fs.symlinkSync('../.web-releases/old', path.join(app, 'public/web'));
 
@@ -176,6 +178,8 @@ JS
   const abi = process.versions.modules;
   write(path.join(bundle, 'provenance.json'), JSON.stringify({sourceSha: target, site: 'intl', buildMode: 'webpack', nodeAbi: abi}));
   write(path.join(web, 'index.html'), 'new-web');
+  write(path.join(web, 'assets/new-bbb.js'), 'new-asset');
+  write(path.join(web, 'editor/assets/editor-new-bbb.js'), 'new-editor-asset');
   fs.mkdirSync(rel, {recursive: true});
   sh('tar', ['-czf', path.join(rel, 'next-artifact.tar.gz'), '-C', bundle, '.'], root);
   sh('tar', ['-czf', path.join(rel, 'web-workbench.tar.gz'), '-C', web, '.'], root);
@@ -220,6 +224,9 @@ test('promote swaps artifact in, keeps rollback copies, preserves env/data, neve
     assert.match(s.at('node_modules/better-sqlite3/index.js'), /"old"/);
     assert.equal(s.head(), s.prev);
     assert.equal(s.at('public/web/index.html'), 'old-web');
+    assert.equal(s.at('public/web/assets/old-aaa.js'), 'old-asset');
+    assert.equal(s.at('public/web/assets/new-bbb.js'), 'new-asset', 'rollback must preserve new-only hashed assets');
+    assert.equal(s.at('public/web/editor/assets/editor-new-bbb.js'), 'new-editor-asset', 'rollback must preserve new-only editor hashed assets');
     assert.equal(s.at('.env.local'), 'SECRET=keep\n');
   } finally { s.cleanup(); }
 });

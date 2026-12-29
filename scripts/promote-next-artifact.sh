@@ -188,7 +188,7 @@ rollback() {
   fi
   use_built_brand .next
   if has_step web && [ -n "$prev_web" ] && [ "$(readlink public/web || true)" != "$prev_web" ]; then
-    ln -s "$prev_web" "public/.web-next-rollback-$$" && mv -T "public/.web-next-rollback-$$" public/web
+    node scripts/web-rollback-artifact.mjs "$prev_web"
   fi
   if has_step git && [ "$(git rev-parse HEAD)" != "$prev_head" ]; then
     git checkout -- package-lock.json 2>/dev/null || true

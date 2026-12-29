@@ -157,13 +157,11 @@ const nextConfig: NextConfig = {
         source: "/web/editor/assets/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
-      // Pinned / versioned LOWA engine directory (/web/editor/lowa/* and future /web/editor/lowa/<ver>/*)
-      // and compressed font directory (/web/editor/compressed/*). Match by directory pattern rather than
-      // hardcoding engine versions or font filenames so engine/font upgrades keep 1-year immutable caching
-      // without serving stale files; .encodings.json stays no-cache via the explicit overrides below.
+      // Current engine/font URLs are unversioned. Revalidate until a coordinated
+      // versioned-URL migration also preserves old assets across deploys and rollback.
       {
         source: "/web/editor/lowa/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
       },
       {
         source: "/web/editor/lowa/.encodings.json",
@@ -175,7 +173,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/web/editor/compressed/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
       },
       // Manifest pins these bytes as Brotli, not an uncompressed WASM/data file.
       {
