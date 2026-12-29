@@ -9,6 +9,7 @@ import path from 'node:path';
 import JSZip from 'jszip';
 import puppeteer from 'puppeteer-core';
 import {createPreviewServer} from '../scripts/preview.mjs';
+import {FONT_URLS} from '../src/engine.js';
 import {createDocument} from '../src/docx.js';
 import {waitForSavedEditor} from './browser-observation.mjs';
 
@@ -25,7 +26,8 @@ async function open(){
  page.cdp=await page.createCDPSession();return page;
 }
 const ready=async page=>{await waitForSavedEditor(page);await page.waitForFunction(()=>document.querySelector('#preview-badge').hidden);await wait(1200)};
-const field=page=>page.frames().find(f=>f.url().includes('/editor/editor.html')&&!f.detached);
+const FANGSONG=FONT_URLS['cjk-fangsong.ttf'];
+const field=page=>page.frames().find(f=>f.url().includes('/editor.html')&&!f.detached);
 const status=page=>page.$eval('#save-button',e=>e.dataset.status);
 const saved=page=>page.waitForFunction(()=>document.querySelector('#save-button').dataset.status==='saved'&&!document.querySelector('#editor-container').inert,{timeout:30000});
 const wouldAsk=page=>page.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});dispatchEvent(e);return e.defaultPrevented});
@@ -49,7 +51,7 @@ async function openWithFonts(broken){
   zip.file('word/document.xml',xml.replace(/<w:rFonts[^>]+\/>/g,'<w:rFonts w:ascii="仿宋" w:eastAsia="仿宋"/>'));const file=path.join(dir,'fangsong.docx');await fs.writeFile(file,await zip.generateAsync({type:'nodebuffer'}));
   const page=await open();await compose(page);await wait(1300);if(broken){
    let bad=0;await page.setRequestInterception(true);
-   page.on('request',r=>{const p=new URL(r.url()).pathname;if(p.endsWith('/compressed/cjk-fangsong.ttf')&&!bad++)return r.respond({status:200,headers:{'content-encoding':'identity'},body:'x'});if(p==='/web/editor/cjk-fangsong.ttf'&&bad===1){bad++;return r.respond({status:200,body:'not a font'})}return r.continue()});
+   page.on('request',r=>{const p=new URL(r.url()).pathname;if(p===FANGSONG&&!bad++)return r.respond({status:200,headers:{'content-encoding':'identity'},body:'x'});if(p===FANGSONG.replace('/compressed/','/')&&bad===1){bad++;return r.respond({status:200,body:'not a font'})}return r.continue()});
   }
   await page.evaluate(()=>{window.oldFrame=document.querySelector('#editor-container iframe')});
   await (await page.$('#file-input')).uploadFile(file);

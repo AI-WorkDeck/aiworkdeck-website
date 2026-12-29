@@ -11,6 +11,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import {execFileSync} from 'node:child_process';
+import {addressModule} from './published-names.mjs';
 import {CACHE,ROOT,VENDOR,fetchAsset,loadCommonJs,sha256} from './editor-assets.mjs';
 const REPOSITORY='https://github.com/AI-WorkDeck/aiworkdeck'; // brand-ok: where the vendored files come from
 const EDITOR='frontend/src/zetaoffice/';
@@ -91,7 +92,7 @@ try{
  const names=[...files.keys()].sort();
  await fs.writeFile(manifestFile,JSON.stringify({repository:REPOSITORY,commit,version:tag.slice(1),files:Object.fromEntries(names.map(n=>[n,sha256(files.get(n))]))},null,2)+'\n');
  await fs.writeFile(path.join(ROOT,'asset-manifest.json'),JSON.stringify(assets,null,2)+'\n');
- await fs.writeFile(path.join(ROOT,'src/engine.js'),`// SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors\n// SPDX-License-Identifier: AGPL-3.0-or-later\n// Written by scripts/sync-core.mjs. The version is part of the address, so a new engine never replaces the bytes behind an old one.\nexport const ENGINE_BASE='/web/editor/lowa/${engineVersion}/';\n`);
+ await fs.writeFile(path.join(ROOT,'src/engine.js'),addressModule(assets));
  await fs.writeFile(noticesFile,notices);
  const count=(label,list)=>list.length&&console.log(`${label} (${list.length}):\n  ${list.join('\n  ')}`);
  count('Changed',names.filter(n=>before.files[n]&&before.files[n]!==sha256(files.get(n))));

@@ -58,7 +58,7 @@ try{
  await page.screenshot({path:path.join(out,'03-late-ready-opened.png')});evidence.steps.push('slow warning retains same iframe and offers refresh','real boot milestones remain visible while waiting','late real ready opens persisted sample and hides retry');
  // Terminal UI is tested separately, with no engine substitution or big asset load.
  await closeAllTabs(browser,origin+'/web/?lang=en');const failPage=await browser.newPage();await failPage.setViewport({width:1440,height:1000});
- await failPage.setRequestInterception(true);failPage.on('request',r=>new URL(r.url()).pathname==='/web/editor/editor.html'?r.respond({status:200,contentType:'text/html',headers:{'Cross-Origin-Embedder-Policy':'require-corp'},body:'<!doctype html><title>Silent startup fixture</title>'}):r.continue());
+ await failPage.setRequestInterception(true);failPage.on('request',r=>new URL(r.url()).pathname.endsWith('/editor.html')?r.respond({status:200,contentType:'text/html',headers:{'Cross-Origin-Embedder-Policy':'require-corp'},body:'<!doctype html><title>Silent startup fixture</title>'}):r.continue());
  await failPage.evaluateOnNewDocument(()=>{if(window!==window.top)return;const schedule=window.setTimeout.bind(window);window.setTimeout=(fn,ms,...args)=>schedule(fn,ms===180000?30:ms===600000?120:ms,...args)});
  await failPage.goto(origin+'/web/?lang=en',{waitUntil:'domcontentloaded'});await failPage.waitForFunction(()=>document.querySelector('#editor-cover').dataset.bootStatus==='error');
  assert.match(await failPage.$eval('#cover-detail',e=>e.textContent),/ten minutes/);assert.equal(await failPage.$eval('#cover-retry',e=>e.hidden),false);assert.equal(await failPage.$('#editor-container iframe'),null);

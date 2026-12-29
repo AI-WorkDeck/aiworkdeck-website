@@ -1,4 +1,4 @@
-import { ENGINE_BASE } from '@/web-workbench/src/engine.js';
+import { ENGINE_BASE, FONT_URLS } from '@/web-workbench/src/engine.js';
 
 /**
  * Warm the browser cache with the web editor engine before a visitor opens /web/ (POLISH W6 step 4).
@@ -8,7 +8,7 @@ import { ENGINE_BASE } from '@/web-workbench/src/engine.js';
 export const WEB_ENGINE_PREFETCH_URLS = [
     `${ENGINE_BASE}soffice.wasm`,
     `${ENGINE_BASE}soffice.data`,
-    '/web/editor/compressed/cjk-sans-faces.ttc',
+    FONT_URLS['cjk-sans-faces.ttc'],
 ];
 
 type Connection = { saveData?: boolean; effectiveType?: string } | undefined;

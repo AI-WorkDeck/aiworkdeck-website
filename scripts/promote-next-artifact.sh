@@ -104,6 +104,10 @@ local_health() {
     code="$(lcurl -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"key":"promote-healthcheck"}' "http://127.0.0.1:$PORT/api/license/verify-key" || true)"
     [ "$code" = 200 ] || { echo "verify-key = $code"; return 1; }
   fi
+  # 逐字节核对编辑器的每个文件与响应头（外网那一遍大文件只核头和长度）；回滚到更早的 checkout 时可能没有这个脚本
+  if [ -f scripts/web-check-files.mjs ] && [ -f public/web/release-manifest.json ]; then
+    node scripts/web-check-files.mjs "http://127.0.0.1:$PORT" "$HOST" public/web/release-manifest.json --full || return 1
+  fi
   sqlite_probe "$APP" || return 1
   # pm2 实际解释器与上面探针用的 node 必须同版本（ABI 坑）；pm2 没报版本时只告警
   local pm2v
@@ -189,13 +193,18 @@ rollback() {
   use_built_brand .next
   if has_step web && [ -n "$prev_web" ] && [ "$(readlink public/web || true)" != "$prev_web" ]; then
     if ! node scripts/web-rollback-artifact.mjs "$prev_web"; then
-      echo "WARN: web-rollback-artifact.mjs 补入新版哈希资产失败（可能存在同名内容冲突、磁盘满或权限异常）；紧急回滚改为直接切回旧 Web 目录 ${prev_web} 并继续后续步骤，请回滚后人工核查" >&2
+      # 会删掉嵌入文件的旧版（dev-board#2999）任何情况下都不许切回去
+      if ! grep -qsE 'readOnlyModel|embeddedOfficeReadOnlyReason' "public/$prev_web"/editor/office_thread.js "public/$prev_web"/editor/v/*/office_thread.js; then
+        echo "WARN: 旧 Web 目录 ${prev_web} 没有嵌入文件保护，不切换" >&2
+      else
+      echo "WARN: web-rollback-artifact.mjs 补入新版文件失败（可能存在同名内容冲突、磁盘满或权限异常）；紧急回滚改为直接切回旧 Web 目录 ${prev_web} 并继续后续步骤，请回滚后人工核查" >&2
       local tmp_web_link="public/.web-next-rollback-$$"
       rm -f "$tmp_web_link" || true
       if ln -s "$prev_web" "$tmp_web_link"; then
         if ! mv -T "$tmp_web_link" public/web; then
           rm -f "$tmp_web_link" || true
         fi
+      fi
       fi
     fi
     local actual_web

@@ -13,14 +13,15 @@ import {createPreviewServer} from '../scripts/preview.mjs';
 import {createDocument} from '../src/docx.js';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const assetRoot=path.resolve(process.env.AWD_EDITOR_ASSET_ROOT||path.join(root,'../public/web/editor'));
-await fs.access(path.join(assetRoot,'editor.html'));
+const versions=await fs.readdir(path.join(assetRoot,'v'));assert.equal(versions.length,1);const pageFolder=path.join(assetRoot,'v',versions[0]);
+await fs.access(path.join(pageFolder,'editor.html'));
 const assetManifest=JSON.parse(await fs.readFile(path.join(root,'asset-manifest.json'),'utf8'));
 const representations=JSON.parse(await fs.readFile(path.join(assetRoot,'../representation-manifest.json'),'utf8'));
 const out=path.resolve(process.env.AWD_AGENT_TEST_OUTPUT||path.join(root,'test-results/agent-editor-native'));
 await fs.mkdir(out,{recursive:true});
 const profile=await fs.mkdtemp(path.join(os.tmpdir(),'awd-agent-editor-'));
 const evidence={assetRoot,realModel:false,synthetic:true,steps:[],errors:[],started:new Date().toISOString(),sourceHashes:{}};
-const nativeHash=createHash('sha256').update(await fs.readFile(path.join(assetRoot,'office_thread.js'))).digest('hex');
+const nativeHash=createHash('sha256').update(await fs.readFile(path.join(pageFolder,'office_thread.js'))).digest('hex');
 assert.equal(nativeHash,createHash('sha256').update(await fs.readFile(path.join(root,'vendor/core/frontend/src/zetaoffice/public/office_thread.js'))).digest('hex'));
 evidence.nativeWorkerHash=nativeHash;
 for(const name of ['editor.js','agent-editor.js','agent-contract.js'])evidence.sourceHashes[name]=createHash('sha256').update(await fs.readFile(path.join(root,'src',name))).digest('hex');
@@ -49,6 +50,7 @@ server.on('request',async(req,res)=>{
   if(name==='jszip.js'){res.setHeader('Content-Type','text/javascript');res.end(await fs.readFile(path.join(root,'node_modules/jszip/dist/jszip.min.js'),'utf8')+'\n;export default window.JSZip;');return}
   if(!['editor.js','agent-editor.js','agent-contract.js','proposal.js','storage.js','same-document.js','engine.js','font-transport.js','load-progress.js'].includes(name)){res.writeHead(404);res.end();return}
   let source=await fs.readFile(path.join(root,'src',name),'utf8');
+  if(name==='editor.js')source=`const __EDITOR_PAGE__='/web/editor/v/${versions[0]}/editor.html';\n`+source;
   source=source.replaceAll('../vendor/core/frontend/src/composables/','/test-support/');
   if(name==='same-document.js')source=source.replace("from 'jszip'","from '/agent-test/jszip.js'");
   res.setHeader('Content-Type','text/javascript');res.end(source);

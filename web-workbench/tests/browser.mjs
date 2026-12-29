@@ -28,7 +28,7 @@ try{
  assert.equal(await page.evaluate(()=>crossOriginIsolated),true);assert.match(await text(),/付款安排/);pass('classic IDE opens editable sample through real iframe');
  await page.waitForFunction(()=>document.querySelector('#ai-account-status').textContent.includes('TEST 1.00'));assert.match(await page.$eval('#account-link',e=>e.getAttribute('href')),/next=/);pass('capabilities controls AI eligibility, server login URL and maximum reservation');
  await page.screenshot({path:path.join(out,'desktop-zh.png')});
- await cmd('goto',{type:'end'});await cmd('insert_paragraph');const frame=page.frames().find(f=>f.url().includes('/editor/editor.html'));
+ await cmd('goto',{type:'end'});await cmd('insert_paragraph');const frame=page.frames().find(f=>f.url().includes('/editor.html'));
  await frame.$eval('[data-lo-ime]',e=>e.focus());const cdp=await page.createCDPSession();await cdp.send('Input.imeSetComposition',{text:'zhongwen',selectionStart:8,selectionEnd:8});await cdp.send('Input.insertText',{text:'浏览器编辑验收。'});
  await page.waitForFunction(()=>document.querySelector('#save-button')?.dataset.status==='dirty'||document.querySelector('#save-button')?.dataset.status==='saving',{timeout:10000});await waitSaved();assert.match(await text(),/浏览器编辑验收/);pass('Chinese browser input saved after IndexedDB transaction');
  await page.click('[data-action="new-file"]');await page.waitForSelector('dialog[open] input');await page.$eval('#dialog-input',e=>e.value='第二份文档.docx');await page.click('dialog button[value="ok"]');await page.waitForFunction(()=>document.querySelectorAll('.tab').length===2&&document.querySelector('.tab.active')?.textContent.includes('第二份'),{timeout:20000});await waitSaved();

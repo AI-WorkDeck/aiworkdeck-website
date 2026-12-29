@@ -25,7 +25,7 @@ export async function waitForSavedEditor(page){
 /** With a document open, the read-only preview covers the loading screen. Leave a workspace with no open tab. */
 export async function closeAllTabs(browser,url){
  const page=await browser.newPage();await page.setRequestInterception(true);
- page.on('request',r=>new URL(r.url()).pathname==='/web/editor/editor.html'?r.abort():r.continue());
+ page.on('request',r=>new URL(r.url()).pathname.endsWith('/editor.html')?r.abort():r.continue());
  await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>document.querySelector('#doc-preview')?.hidden===false);
  await page.evaluate(()=>new Promise((resolve,reject)=>{
   const open=indexedDB.open('ai-workdeck-web-workbench:guest');open.onerror=()=>reject(open.error);

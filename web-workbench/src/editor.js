@@ -3,7 +3,6 @@
 import {createIframeEditorExecutor,iframeTransport} from '../vendor/core/frontend/src/composables/useZetaOfficeWebview.js';
 import {validateProposal} from './proposal.js';
 import {AgentEditor,editRevision} from './agent-editor.js';
-import {ENGINE_BASE} from './engine.js';
 import {SCRIPT_FONT_CATEGORIES} from './font-transport.js';
 import {sameDocument} from './same-document.js';
 
@@ -87,7 +86,7 @@ export class EditorSession{
    this.detachInput=()=>{for(const type of ['input','compositionend','paste','cut','drop'])doc.removeEventListener(type,this.inputChanged,true);doc.removeEventListener('keydown',this.inputKey,true);for(const [type,listener] of gestures)doc.removeEventListener(type,listener,true)};
   };
   this.frame.addEventListener('load',this.attachInput);
-  this.frame.src=`/web/editor/editor.html?lowa=${ENGINE_BASE}&uilang=${language==='en'?'en-US':'zh-CN'}${fonts?`&fonts=${encodeURIComponent([...fonts,...SCRIPT_FONT_CATEGORIES].join(','))}`:''}`;container.append(this.frame);
+  this.frame.src=`${__EDITOR_PAGE__}?uilang=${language==='en'?'en-US':'zh-CN'}${fonts?`&fonts=${encodeURIComponent([...fonts,...SCRIPT_FONT_CATEGORIES].join(','))}`:''}`;container.append(this.frame);
   this.widthObserver=globalThis.ResizeObserver&&new ResizeObserver(()=>{this.viewChangedAt=Date.now()});this.widthObserver?.observe(this.frame);
   this.reportBoot();
  }

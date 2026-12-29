@@ -39,7 +39,7 @@ try {
   assert.equal(value.success,true);return value;
  };
  await command('goto',{type:'end'});
- const frame=page.frames().find(candidate=>candidate.url().includes('/editor/editor.html'));
+ const frame=page.frames().find(candidate=>candidate.url().includes('/editor.html'));
  await frame.$eval('[data-lo-ime]',input=>input.focus());
  const cdp=await page.createCDPSession();
  const preedit='zhongwenshurufa'.repeat(18);

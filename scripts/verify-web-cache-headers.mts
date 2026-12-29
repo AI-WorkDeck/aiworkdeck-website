@@ -48,6 +48,9 @@ const IMMUTABLE = 'public, max-age=31536000, immutable';
 const LONG_TERM_WEB_ALLOWLIST = new Set([
   '/web/assets/:path*',
   '/web/editor/assets/:path*',
+  '/web/editor/v/:id([a-f0-9]{16})/:path*',
+  '/web/editor/lowa/:id([a-f0-9]{16})/:path*',
+  '/web/editor/compressed/:font([\\w-]+-[a-f0-9]{12}\\.(?:ttf|otf|ttc))',
 ]);
 for (const rule of rules) {
   if (!rule.source.startsWith('/web')) continue;
@@ -65,6 +68,12 @@ const immutablePaths = [
   '/web/assets/index-cfJr_POW.js',
   '/web/assets/index-a4DUhsE-.css',
   '/web/editor/assets/editor-CTHG5cm5.js',
+  '/web/editor/v/2889388ca21d8b2c/editor.html',
+  '/web/editor/v/2889388ca21d8b2c/office_thread.js',
+  '/web/editor/v/2889388ca21d8b2c/assets/editor-CTHG5cm5.js',
+  '/web/editor/lowa/3c6b92b7988f1561/soffice.wasm',
+  '/web/editor/lowa/3c6b92b7988f1561/soffice.data.js.metadata',
+  '/web/editor/compressed/cjk-kai-0123456789ab.ttf',
 ];
 
 for (const p of immutablePaths) {
@@ -81,14 +90,13 @@ assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.wasm')['content-enc
 assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.wasm')['content-type'], 'application/wasm');
 assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.data')['content-encoding'], 'br');
 assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.data')['content-type'], 'application/octet-stream');
-// The next editor's addresses: a rollback to this release must still serve them to pages that are already open.
 const FONT_TYPES: Record<string, string> = { ttf: 'font/ttf', otf: 'font/otf', ttc: 'font/collection' };
-assert.equal(resolveHeaders(rules, '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.wasm')['content-encoding'], 'br');
-assert.equal(resolveHeaders(rules, '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.wasm')['content-type'], 'application/wasm');
-assert.equal(resolveHeaders(rules, '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.data')['content-encoding'], 'br');
-assert.equal(resolveHeaders(rules, '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.data')['content-type'], 'application/octet-stream');
-assert.equal(resolveHeaders(rules, '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.js')['content-encoding'], undefined);
-for (const font of ['cjk.ttc', 'cjk-serif.otf', 'cjk-kai.ttf', 'cjk-fangsong.ttf', 'cjk-sans-faces.ttc', 'cjk-thai.ttf']) {
+assert.equal(resolveHeaders(rules, '/web/editor/lowa/3c6b92b7988f1561/soffice.wasm')['content-encoding'], 'br');
+assert.equal(resolveHeaders(rules, '/web/editor/lowa/3c6b92b7988f1561/soffice.wasm')['content-type'], 'application/wasm');
+assert.equal(resolveHeaders(rules, '/web/editor/lowa/3c6b92b7988f1561/soffice.data')['content-encoding'], 'br');
+assert.equal(resolveHeaders(rules, '/web/editor/lowa/3c6b92b7988f1561/soffice.data')['content-type'], 'application/octet-stream');
+assert.equal(resolveHeaders(rules, '/web/editor/lowa/3c6b92b7988f1561/soffice.js')['content-encoding'], undefined);
+for (const font of ['cjk.ttc', 'cjk-serif.otf', 'cjk-kai.ttf', 'cjk-fangsong.ttf', 'cjk-sans-faces.ttc', 'cjk-thai.ttf', 'cjk-kai-0123456789ab.ttf', 'cjk-sans-faces-0123456789ab.ttc']) {
   const h = resolveHeaders(rules, `/web/editor/compressed/${font}`);
   assert.equal(h['content-encoding'], 'br', `${font}: br preserved`);
   assert.equal(h['content-type'], FONT_TYPES[font.split('.').pop()!], `${font}: MIME`);

@@ -15,6 +15,7 @@ for(const [file,hash] of Object.entries(manifest.files)) {
   const bytes=await zip.file('web-workbench/vendor/core/'+file).async('nodebuffer');
   assert.equal(createHash('sha256').update(bytes).digest('hex'),hash,file);
 }
-const html=await fs.readFile(new URL('editor/editor.html',out),'utf8');
+const versions=await fs.readdir(new URL('editor/v/',out));assert.equal(versions.length,1);
+const html=await fs.readFile(new URL(`editor/v/${versions[0]}/editor.html`,out),'utf8');
 assert.doesNotMatch(html,/<link[^>]+rel=["'](?:preload|prefetch)["'][^>]+(?:soffice|cjk)/i);
 console.log('PASS corresponding source archive, pinned vendor hashes and no runtime/font preload hints');

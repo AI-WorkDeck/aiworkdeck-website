@@ -13,8 +13,10 @@ import puppeteer from 'puppeteer-core';
 import {createPreviewServer} from '../scripts/preview.mjs';
 import {createDocument} from '../src/docx.js';
 import {SCRIPT_FONT_CATEGORIES} from '../src/font-transport.js';
+import {FONT_URLS} from '../src/engine.js';
+const fontFile=name=>FONT_URLS[name].split('/').at(-1);
 // The small script fonts come with every boot; the test is about the CJK ones.
-const scriptFont=name=>SCRIPT_FONT_CATEGORIES.some(c=>name===`cjk-${c}.ttf`);
+const scriptFont=name=>SCRIPT_FONT_CATEGORIES.some(c=>name===fontFile(`cjk-${c}.ttf`));
 
 const server=createPreviewServer();
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -27,7 +29,7 @@ try{
  const ready=async label=>{for(let i=0;i<360;i++){await new Promise(r=>setTimeout(r,500));if(await page.evaluate(()=>{const c=document.querySelector('#editor-cover');return !!c&&c.hidden&&!/Preparing|正在准备|Opening|正在打开/.test(document.body.innerText)}))return}throw Error('editor not ready: '+label)};
  await page.goto(`${base}/web/`,{waitUntil:'load'});
  await ready('first visit');
- assert.deepEqual([...new Set(fonts)].sort(),['cjk-sans-faces.ttc'],'English first visit loads only the base CJK font');
+ assert.deepEqual([...new Set(fonts)].sort(),[fontFile('cjk-sans-faces.ttc')],'English first visit loads only the base CJK font');
  const firstSrc=await page.$eval('#editor-container iframe',f=>f.src);
  assert.match(firstSrc,new RegExp('[?&]fonts='+encodeURIComponent(['sans',...SCRIPT_FONT_CATEGORIES].join(','))+'(&|$)'));
 
@@ -38,7 +40,7 @@ try{
  await (await page.$('input[type=file]')).uploadFile(file);
  for(let i=0;i<120;i++){await new Promise(r=>setTimeout(r,500));if(await page.evaluate(()=>document.querySelector('#import-status')?.dataset.phase==='complete'))break}
  await ready('after import');
- assert.deepEqual([...new Set(fonts)].sort(),['cjk-fangsong.ttf'],'only the newly needed fonts are fetched');
+ assert.deepEqual([...new Set(fonts)].sort(),[fontFile('cjk-fangsong.ttf')],'only the newly needed fonts are fetched');
  const src=await page.$eval('#editor-container iframe',f=>f.src);
  assert.equal(src,firstSrc,'the editor was not restarted');
  assert.equal(await page.$$eval('#editor-container iframe',f=>f.length),1,'one editor frame');

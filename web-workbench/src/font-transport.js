@@ -7,7 +7,9 @@ import {trackResourceResponse} from './load-progress.js';
 /** Thai, Khmer, Lao, Burmese, Arabic and Hindi: 353 KB together, so every boot loads them. Few documents need
     them, so a missing one is skipped instead of stopping the editor. */
 export const SCRIPT_FONT_CATEGORIES=Object.freeze(['thai','thai-serif','khmer','lao','myanmar','arabic','devanagari']);
-const isScriptFont=url=>SCRIPT_FONT_CATEGORIES.some(c=>url.endsWith(`/cjk-${c}.ttf`));
+/** cjk-kai-<content id>.ttf (scripts/published-names.mjs) → cjk-kai.ttf */
+const fontName=url=>url.split('/').at(-1).replace(/-[0-9a-f]{12}(?=\.\w+$)/,'');
+const isScriptFont=url=>SCRIPT_FONT_CATEGORIES.some(c=>fontName(url)===`cjk-${c}.ttf`);
 export async function fetchFontBytes(url,log=()=>{}){
  const compressed=/^(?:\.|\/web\/editor)\/compressed\/[\w.-]+$/.test(url);
  const read=async(target,requireBrotli)=>{
@@ -15,7 +17,7 @@ export async function fetchFontBytes(url,log=()=>{}){
   if(!response.ok||(requireBrotli&&response.headers.get('content-encoding')?.trim().toLowerCase()!=='br')){
    await response.body?.cancel().catch(()=>{});throw Error('FONT_RESPONSE_UNAVAILABLE');
   }
-  return new Uint8Array(await (compressed?trackResourceResponse(response,url.split('/').at(-1)):response).arrayBuffer());
+  return new Uint8Array(await (compressed?trackResourceResponse(response,fontName(url)):response).arrayBuffer());
  };
  if(!compressed)return read(url,false);
  try{return await read(url,true)}catch{

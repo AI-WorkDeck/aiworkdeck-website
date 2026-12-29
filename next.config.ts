@@ -157,8 +157,7 @@ const nextConfig: NextConfig = {
         source: "/web/editor/assets/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
-      // Current engine/font URLs are unversioned. Revalidate until a coordinated
-      // versioned-URL migration also preserves old assets across deploys and rollback.
+      // Pages from before content names (web-workbench/scripts/published-names.mjs) use fixed engine and font addresses.
       {
         source: "/web/editor/lowa/:path*",
         headers: [{ key: "Cache-Control", value: "no-cache" }],
@@ -175,6 +174,12 @@ const nextConfig: NextConfig = {
         source: "/web/editor/compressed/:path*",
         headers: [{ key: "Cache-Control", value: "no-cache" }],
       },
+      // Names made from the content: the bytes behind them never change, and every release keeps those of the one before.
+      // Without this a release that changes only scripts would make everyone download the engine again.
+      ...["/web/editor/v/:id([a-f0-9]{16})/:path*", "/web/editor/lowa/:id([a-f0-9]{16})/:path*", "/web/editor/compressed/:font([\\w-]+-[a-f0-9]{12}\\.(?:ttf|otf|ttc))"].map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      })),
       // Manifest pins these bytes as Brotli, not an uncompressed WASM/data file.
       {
         source: "/web/editor/lowa/soffice.wasm",
@@ -190,8 +195,6 @@ const nextConfig: NextConfig = {
           { key: "Content-Encoding", value: "br" },
         ],
       },
-      // The next editor puts the engine version into the address. This release does not use these addresses itself:
-      // after a rollback to it, pages opened before the rollback still load that engine from them.
       {
         source: "/web/editor/lowa/:version/soffice.wasm",
         headers: [

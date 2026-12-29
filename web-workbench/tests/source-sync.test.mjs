@@ -7,7 +7,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
-import {ENGINE_BASE} from '../src/engine.js';
+import {addressModule} from '../scripts/published-names.mjs';
 import {BUNDLED_FONTS} from '../vendor/core/frontend/src/zetaoffice/bundled-fonts.js';
 import {fontNames} from '../scripts/asset-representations.mjs';
 
@@ -25,7 +25,7 @@ test('the vendor folder is exactly what the source manifest pins',async()=>{
 });
 test('engine address, asset manifest and bundled font list agree',async()=>{
  const assets=await json('asset-manifest.json');
- assert.equal(ENGINE_BASE,`/web/editor/lowa/${assets.engineVersion}/`);
+ assert.equal(await fs.readFile(path.join(root,'src/engine.js'),'utf8'),addressModule(assets));
  assert.ok((await fs.readFile(path.join(root,'UPSTREAM.md'),'utf8')).includes(assets.engineVersion),'UPSTREAM.md names the engine');
  const engine=Object.keys(assets.files).filter(name=>name.includes('/'));
  assert.deepEqual(engine.map(name=>path.posix.dirname(name)).filter(dir=>dir!=='lowa/'+assets.engineVersion),[]);

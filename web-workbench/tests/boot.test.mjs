@@ -19,6 +19,7 @@ function fixture(t){
  const tick=async ms=>{const until=now+ms;while(true){const entry=[...timers].sort((a,b)=>a[1].at-b[1].at)[0];if(!entry||entry[1].at>until)break;now=entry[1].at;timers.delete(entry[0]);entry[1].fn();await Promise.resolve()}now=until;await Promise.resolve()};
  return {s,states,message,tick,timers,listeners,frameListeners,outcome:()=>outcome,removed:()=>removed};
 }
+globalThis.__EDITOR_PAGE__='/web/editor/v/test/editor.html'; // scripts/build.mjs writes the real address
 test('three minutes warns without rejecting; late ready resolves the same startup',async t=>{
  const f=fixture(t);await f.tick(180001);assert.equal(f.outcome(),'pending');assert.equal(f.states.at(-1).status,'slow');
  f.message('boot-log',{msg:'soffice.js loaded — initializing office thread…'});assert.equal(f.states.at(-1).phase,'starting');assert.equal(f.states.at(-1).status,'slow');

@@ -4,16 +4,22 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {brotliCompressSync,brotliDecompressSync,constants} from 'node:zlib';
-/** Bundled fonts in the asset manifest: the entries next to editor.html, not the versioned engine folder. */
+/** Bundled fonts in the asset manifest: the entries next to editor.html, not the engine folder. */
 export const fontNames=assets=>Object.keys(assets.files).filter(name=>!name.includes('/'));
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const mime=name=>'font/'+({'.ttf':'ttf','.ttc':'collection'}[path.extname(name)]??'otf');
-/** bundled-fonts.js: every font URL to its Brotli copy. Fails when the vendored list and the asset manifest differ. */
-export function mapFontRequests(code,names){
+/** bundled-fonts.js: every font to the address of its Brotli copy. Fails when the vendored list and `urls` differ. */
+export function mapFontRequests(code,urls){
  const found=[];
- code=code.replace(/\burl: '\.\/([^'/]+)'/g,(_,name)=>{found.push(name);return `url: './compressed/${name}'`});
- if(JSON.stringify([...found].sort())!==JSON.stringify([...names].sort()))throw Error('Bundled font list differs from asset-manifest.json: '+found.join(', '));
+ code=code.replace(/\burl: '\.\/([^'/]+)'/g,(_,name)=>{found.push(name);return `url: '${urls[name]}'`});
+ if(JSON.stringify([...found].sort())!==JSON.stringify(Object.keys(urls).sort()))throw Error('Bundled font list differs from asset-manifest.json: '+found.join(', '));
  return code;
+}
+// The engine address is part of the page, so a page opened before a release keeps its own engine.
+export function mapEngineAddress(code,base){
+ const start="sofficeBaseUrl: q.get('lowa') || 'https://cdn.zetaoffice.net/zetaoffice_latest/'";
+ if(code.split(start).length!==2)throw Error('Expected exactly one engine address');
+ return code.replace(start,`sofficeBaseUrl: '${base}'`);
 }
 // The shared editor asks the desktop app for local system fonts before it boots. The web has none: skip the request.
 export function mapSystemFonts(code){

@@ -11,6 +11,7 @@ import path from 'node:path';
 import JSZip from 'jszip';
 import puppeteer from 'puppeteer-core';
 import {createPreviewServer} from '../scripts/preview.mjs';
+import {FONT_URLS} from '../src/engine.js';
 import {createDocument} from '../src/docx.js';
 
 const only=process.argv[2],shots=process.env.SHOTS;if(shots)await fs.mkdir(shots,{recursive:true});
@@ -19,6 +20,7 @@ const zip=await JSZip.loadAsync(await createDocument(LINES,{title:true}));let n=
 zip.file('word/document.xml',(await zip.file('word/document.xml').async('string')).replace(/w:eastAsia="[^"]*"/g,()=>`w:eastAsia="${FONTS[n++]}"`));assert.equal(n,4);
 const contract=await zip.generateAsync({type:'nodebuffer'});
 
+const FANGSONG=FONT_URLS['cjk-fangsong.ttf'];
 async function run(label,intercept,check){
  if(only&&only!==label)return;
  const server=createPreviewServer({testSupport:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -26,7 +28,7 @@ async function run(label,intercept,check){
  const browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:process.env.PUPPETEER_HEADLESS==='shell'?'shell':'new',userDataDir:path.join(dir,'profile'),protocolTimeout:180000,args:['--use-mock-keychain','--password-store=basic','--no-first-run']});
  try{
   const page=await browser.newPage();await page.setViewport({width:1440,height:900});const boots=[];
-  page.on('request',r=>{if(r.url().includes('/editor/editor.html'))boots.push(r.url())});
+  page.on('request',r=>{if(r.url().includes('/editor.html'))boots.push(r.url())});
   if(intercept){await page.setRequestInterception(true);page.on('request',r=>intercept(r,new URL(r.url()).pathname)||r.continue())}
   await page.evaluateOnNewDocument(()=>{if(window===top)setInterval(()=>{const p=document.querySelector('#doc-preview');if(p&&!p.hidden)(window.__seen??=new Set()).add(p.innerText.trim().slice(0,6)+'|'+document.querySelector('#prep-text').textContent)},20)});
   const t={page,boots,
@@ -62,7 +64,7 @@ await run('no-restart',null,async t=>{
  const share=await difference(t.page,late,await t.sheet('boot'));console.log('  pixels different from a boot with the fonts:',(share*100).toFixed(3)+'%');assert.ok(share<0.002);
 });
 let bad=0;
-await run('restart-fallback',(r,p)=>{if(p.endsWith('/compressed/cjk-fangsong.ttf')&&!bad++){r.respond({status:200,headers:{'content-encoding':'identity'},body:'x'});return true}if(p==='/web/editor/cjk-fangsong.ttf'&&bad===1){bad++;r.respond({status:200,body:'not a font'});return true}},async t=>{
+await run('restart-fallback',(r,p)=>{if(p===FANGSONG&&!bad++){r.respond({status:200,headers:{'content-encoding':'identity'},body:'x'});return true}if(p===FANGSONG.replace('/compressed/','/')&&bad===1){bad++;r.respond({status:200,body:'not a font'});return true}},async t=>{
  await t.type('TYPEDJUSTBEFORE');await t.upload();await t.opened('技术服务合同');
  assert.equal(t.boots.length,2,'restarted once');
  await t.page.evaluate(()=>[...document.querySelectorAll('#tabs [data-file]')].find(b=>!b.textContent.includes('技术服务合同')).click());await t.page.waitForFunction(()=>!document.querySelector('.tab.active')?.textContent.includes('技术服务合同')&&document.querySelector('#save-button').dataset.status==='saved');

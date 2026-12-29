@@ -6,6 +6,7 @@
 // 仿宋, FangSong, 仿宋_GB2312… to it.
 import JSZip from 'jszip';
 import {fetchFontBytes} from './font-transport.js';
+import {FONT_URLS} from './engine.js';
 import {BUNDLED_FONTS} from '../vendor/core/frontend/src/zetaoffice/bundled-fonts.js';
 
 /** Every family the bundled fonts register. A collection carries more than one: 宋体 asks for "AWD Song Metric". */
@@ -15,7 +16,7 @@ const facesOf=category=>BUNDLED_FACES.filter(face=>face.file===category);
  *  carrier looks up more made-up names than that. */
 const FLUSH_LOOKUPS=300;
 
-export const downloadFont=async category=>({category,bytes:await fetchFontBytes('/web/editor/compressed/'+BUNDLED_FONTS.find(f=>f.category===category).url.replace('./',''))});
+export const downloadFont=async category=>({category,bytes:await fetchFontBytes(FONT_URLS[BUNDLED_FONTS.find(f=>f.category===category).url.replace('./','')])});
 
 /** One face of a font collection as a font file of its own: the engine gives all faces of an embedded file one name. */
 export function singleFace(bytes,index){
