@@ -60,7 +60,16 @@ try{
  await page.screenshot({path:path.join(out,'read-only-ai.png')});
  console.log('PASS no AI request');
 
+ // The engine calls a new width an edit. The page must not wait for a save that never comes: the next document still opens.
+ const width=()=>page.$eval('#editor-container iframe',e=>e.clientWidth),wide=await width();
+ for(const next of [1000,1300]){
+  await page.setViewport({width:next,height:1000});await wait(1200);
+  assert.equal(await page.$eval('#save-button',e=>e.dataset.status),'saved');
+  assert.equal(await page.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});dispatchEvent(e);return e.defaultPrevented}),false,'leaving does not ask');
+ }
+ assert.notEqual(await width(),wide);
  await (await page.$('#file-input')).uploadFile(fixture('contract.docx'));await shown('contract.docx');await idle();
+ console.log('PASS the next document opens after the width changed');
  assert.equal(await note(),null);await type('ABC');await waitForSavedEditor(page);
  const edited=await stored('contract.docx');assert.ok(edited.version>1,'the edit was saved');
  for(const bytes of [Uint8Array.from(edited.bytes),await downloaded()])assert.match(await (await JSZip.loadAsync(bytes)).file('word/document.xml').async('string'),/ABC/);

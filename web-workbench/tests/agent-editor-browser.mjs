@@ -46,8 +46,8 @@ server.on('request',async(req,res)=>{
    res.setHeader('Content-Type','text/html');res.end('<!doctype html><meta charset="utf-8"><title>Native agent synthetic fixture</title><style>iframe{width:100%;height:920px;border:0}body{margin:0}</style><div id="editor"></div>');return;
   }
   const name=url.pathname.slice('/agent-test/'.length);
-  if(!['editor.js','agent-editor.js','agent-contract.js','proposal.js','storage.js'].includes(name)){res.writeHead(404);res.end();return}
-  let source=await fs.readFile(path.join(root,'src',name),'utf8');
+  if(!['editor.js','agent-editor.js','agent-contract.js','proposal.js','storage.js','embedded-files.js','same-document.js','jszip.js'].includes(name)){res.writeHead(404);res.end();return}
+  let source=name==='jszip.js'?await fs.readFile(path.join(root,'node_modules/jszip/dist/jszip.min.js'),'utf8')+'\nexport default window.JSZip;':(await fs.readFile(path.join(root,'src',name),'utf8')).replace("from 'jszip'","from './jszip.js'");
   if(name==='editor.js')source=source.replace('../vendor/core/frontend/src/composables/useZetaOfficeWebview.js','/test-support/useZetaOfficeWebview.js');
   res.setHeader('Content-Type','text/javascript');res.end(source);
  }catch(error){res.writeHead(500);res.end('Fixture error')}

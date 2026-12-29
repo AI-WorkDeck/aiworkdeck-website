@@ -26,12 +26,17 @@ test('a file that cannot be judged counts as having one',async()=>{
  assert.equal(await hasEmbeddedFiles(await change('contract',zip=>zip.file('word/_rels/document.xml.rels',new Uint8Array([255,254,60,0])))),true);
 });
 
-test('a document with an embedded file is never changed, exported by the engine or written back',async()=>{
+function openSession(){
  const s=Object.create(EditorSession.prototype),commands=[],states=[];
- Object.assign(s,{file:null,readOnly:false,dirty:false,generation:0,queue:Promise.resolve(),ready:Promise.resolve(),disposed:false,loading:false,
+ Object.assign(s,{file:null,readOnly:false,dirty:false,unverified:false,changes:0,viewChangedAt:0,exported:null,generation:0,queue:Promise.resolve(),ready:Promise.resolve(),disposed:false,loading:false,
   frame:{hidden:true,inert:false,contentWindow:{blur(){}}},onBusy(){},onState:v=>states.push(v),store:{saveFile:()=>assert.fail('written back')}});
  s.agent=new AgentEditor(s);
- s.exec=async(action,p)=>{commands.push({action,p});return {success:true,revision:commands.length,paragraphs:[]}};
+ s.exec=async(action,p)=>{commands.push({action,p});return {success:true,revision:1,paragraphs:[],bytes:[1]}};
+ return {s,commands,states};
+}
+
+test('a document with an embedded file is never changed, exported by the engine or written back',async()=>{
+ const {s,commands,states}=openSession();
  const bytes=new Uint8Array(await fixture('xlsx-footnote'));
  await s.show({id:'a',version:1,name:'a.docx',bytes});
  assert.equal(commands.find(c=>c.action==='load_document').p.readOnly,true);assert.equal(states.at(-1).readOnly,true);
@@ -45,6 +50,29 @@ test('a document with an embedded file is never changed, exported by the engine 
  assert.deepEqual(commands,[]);
  await s.show({id:'b',version:1,name:'b.docx',bytes:new Uint8Array(await fixture('contract'))});
  assert.equal(commands.find(c=>c.action==='load_document').p.readOnly,false);assert.equal(states.at(-1).readOnly,false);
+});
+
+// The engine reports a new width or zoom as an edit. Nothing in a read-only document is ever saved, so nothing may wait for that.
+const readOnlySession=async()=>{const o=openSession();await o.s.show({id:'a',version:1,name:'a.docx',bytes:new Uint8Array(await fixture('xlsx-body'))});await o.s.queue;return o};
+test('read-only: neither typing nor a change reported by the engine marks the document or starts a save',async()=>{
+ const {s,commands}=await readOnlySession();commands.length=0;
+ s.scheduleSave();assert.equal(s.dirty,false,'typing');assert.equal(s.timer,undefined);
+ for(const viewChangedAt of [0,Date.now()]){s.viewChangedAt=viewChangedAt;s.engineChanged();assert.equal(s.atRisk,false,'engine');assert.equal(s.timer,undefined)}
+ assert.deepEqual(commands,[]);
+});
+test('read-only: after a new width or zoom the next document opens',async()=>{
+ const {s}=await readOnlySession();
+ await s.zoom(80);s.engineChanged();
+ let turns=0;const flush=s.flush;s.flush=function(){if(++turns>5)throw Error('waits for ever');return flush.call(this)};
+ await s.show({id:'b',version:1,name:'b.docx',bytes:new Uint8Array(await fixture('contract'))});
+ assert.equal(s.file.id,'b');assert.equal(s.readOnly,false);
+});
+test('read-only: the engine is not asked for a copy to compare with; for other documents it is',async()=>{
+ const {s,commands}=await readOnlySession();
+ assert.equal(commands.some(c=>c.action==='export_document'),false);assert.equal(s.exported,null);
+ s.exec=async action=>{commands.push({action});return {success:true,revision:1,bytes:[1]}};
+ await s.show({id:'b',version:1,name:'b.docx',bytes:new Uint8Array(await fixture('contract'))});await s.queue;
+ assert.equal(commands.some(c=>c.action==='export_document'),true);
 });
 
 test('the editor worker loads read-only and refuses every command that changes or exports the document',async()=>{
