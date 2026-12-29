@@ -18,7 +18,8 @@ export function mapRuntimeTransport(code, transportModule) {
   // Firefox takes long to set up the worker's first frame. A resize handled meanwhile makes the page and the worker
   // wait for each other for good. openInEditor sends one after the document is loaded, so this early one can go.
   replace("        resizeCanvas(true)\n","        if (isFirefox) { lastWidth = canvas.clientWidth; lastHeight = canvas.clientHeight } else resizeCanvas(true)\n");
-  return `import {startRuntimeTransport, enginePrelude, isFirefox} from ${JSON.stringify(transportModule)};\n` + code;
+  replace("        log('soffice.js loaded", "        guardEvents(globalThis)\n        log('soffice.js loaded");
+  return `import {startRuntimeTransport, enginePrelude, isFirefox, guardEvents} from ${JSON.stringify(transportModule)};\n` + code;
 }
 
 /** The editor worker's copy of the rule in src/embedded-files.js: a document loaded with `readOnly` opens in the

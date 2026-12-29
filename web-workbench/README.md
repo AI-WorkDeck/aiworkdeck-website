@@ -62,7 +62,11 @@ Native edits are read back and saved through the IndexedDB version check. Stop p
 
 `node tests/agent-editor-browser.mjs` checks native tools against real LOWA with local assets and no model. `node tests/agent-ui-browser.mjs` exercises the full UI using explicitly synthetic SSE and real editing/storage. `node tests/agent-live-browser.mjs` defaults to a dry-run plan; opt-in live acceptance requires a dedicated account, explicit per-run spend limit and authorization flags. It makes no automatic retries and never treats fixture tests as evidence of real AI success.
 
+`node tests/event-freeze-browser.mjs` checks that the page survives the first event sent to the engine while a worker is allocating memory. `src/event-guard.js` holds the address it relies on; a new `soffice.wasm` needs a new address, and `npm test` fails until it has one.
+
 `node tests/ime-preedit-browser.mjs` checks the real built DOCX iframe using Chromium CDP composition: visible native preedit text/caret, selection and horizontal scrolling, Chinese text commit, save and reload. Requests are restricted to local read-only preview resources; it makes no AI calls. This verifies browser composition handling, not a physical operating-system IME. The selected upstream patch and base snapshot are recorded separately in `source-manifest.json` and `UPSTREAM.md`.
+
+`npm run test:caret-box-browser` checks that this box sits under the caret and leaves the line being typed readable, and that the size menu works. The box is placed by `scripts/ime-caret-transform.mjs`, which changes the pinned editor while building. The system candidate window itself is not visible to the test.
 
 ### Temporary project and local copies
 
