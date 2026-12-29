@@ -81,7 +81,9 @@ const parts={
   const page=await (await browser.createBrowserContext()).newPage();await page.setViewport({width:1440,height:500});
   // The preview stays until the page reads the editor as painted: hold that until released.
   await page.evaluateOnNewDocument(()=>{const read=CanvasRenderingContext2D.prototype.getImageData;window.hold=true;CanvasRenderingContext2D.prototype.getImageData=function(...a){const r=read.apply(this,a);if(window.hold&&a[2]===160)r.data.fill(0);return r}});
-  await page.goto(`http://127.0.0.1:${server.address().port}/web/?lang=zh`,{waitUntil:'domcontentloaded'});await waitForSavedEditor(page);page.cdp=await page.createCDPSession();
+  await page.goto(`http://127.0.0.1:${server.address().port}/web/?lang=zh`,{waitUntil:'domcontentloaded'});
+  // Not waitForSavedEditor: that also waits for the preview to go.
+  await page.waitForFunction(()=>document.querySelector('#save-button')?.dataset.status==='saved'&&document.querySelector('#editor-cover').hidden,{timeout:90000});page.cdp=await page.createCDPSession();
   const covered=()=>page.$eval('#doc-preview',e=>!e.hidden),composing=()=>field(page).$eval('[data-lo-ime]',e=>e.value);
   await page.$eval('#doc-preview',e=>{e.scrollTop=300});assert.ok(await page.$eval('#doc-preview',e=>e.scrollTop>0),'the reader has scrolled');
   await page.waitForFunction(()=>document.activeElement?.tagName==='IFRAME'&&!document.activeElement.inert);await wait(500);

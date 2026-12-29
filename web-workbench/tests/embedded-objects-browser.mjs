@@ -36,7 +36,7 @@ try{
  const stored=name=>page.evaluate(name=>new Promise((resolve,reject)=>{const open=indexedDB.open('ai-workdeck-web-workbench:guest');open.onerror=()=>reject(open.error);open.onsuccess=()=>{const request=open.result.transaction('files').objectStore('files').getAll();request.onsuccess=()=>{open.result.close();const f=request.result.find(f=>f.name===name);resolve(f&&{version:f.version,bytes:Array.from(f.bytes)})}}}),name);
  const note=()=>page.$eval('#format-note',e=>e.hidden?null:e.textContent);
  const downloaded=async()=>{await page.evaluate(()=>{window.saved=null});await page.click('[data-action="download"]');await page.waitForFunction(()=>window.saved,{timeout:20000});return Buffer.from(await page.evaluate(()=>window.saved))};
- const type=async text=>{const box=await (await page.$('#editor-container iframe')).boundingBox();await page.mouse.click(box.x+300,box.y+150);await wait(300);await page.keyboard.type(text);await page.keyboard.press('Enter');await page.keyboard.press('Backspace');await wait(1500)};
+ const type=async(text,y=150)=>{const box=await (await page.$('#editor-container iframe')).boundingBox();await page.mouse.click(box.x+300,box.y+y);await wait(300);await page.keyboard.type(text);await page.keyboard.press('Enter');await page.keyboard.press('Backspace');await wait(1500)};
  const unchanged=async name=>{
   const original=await fs.readFile(fixture(name));
   assert.match(await note(),/只能阅读/,name);
@@ -53,15 +53,22 @@ try{
  const embedded=async bytes=>{const zip=await JSZip.loadAsync(bytes),found=[];for(const n of Object.keys(zip.files))if(/^word\/embeddings\/./.test(n))found.push(createHash('sha256').update(await zip.file(n).async('uint8array')).digest('hex'));return found.sort()};
  for(const name of ['xlsx-body.docx','pdf-body.docx','xlsx-footer.docx','docx-header.docx','chart-workbook.docx']){
   await open(name);assert.equal(await note(),null,name);
-  await type('ABC');await page.click('#save-button');await waitForSavedEditor(page);
+  await type('ABC',name.startsWith('chart')?600:150);await page.click('#save-button');await waitForSavedEditor(page); // below the chart
   const before=await embedded(await fs.readFile(fixture(name))),edited=await stored(name);
   assert.ok(before.length&&edited.version>1,name+': the edit was saved');
   for(const bytes of [Uint8Array.from(edited.bytes),await downloaded()]){
    assert.match(await (await JSZip.loadAsync(bytes)).file('word/document.xml').async('string'),/ABC/,name);
-   assert.deepEqual(await embedded(bytes),before,name+': the embedded file is still there, byte for byte');
+   // The engine writes a header or footer once for the first page and once for the others, each with its own copy of the file.
+   const kept=await embedded(bytes);assert.deepEqual([...new Set(kept)],[...new Set(before)],name+': the embedded file is still there, byte for byte');
+   assert.ok(kept.length>=before.length&&kept.length<=before.length*(/header|footer/.test(name)?2:1),name+': no further copies');
   }
   console.log('PASS '+name+': edited and saved, the embedded file is unchanged');
  }
+ // An equation is not an embedded file: the document opens for editing and keeps it.
+ await open('equation.docx');assert.equal(await note(),null);await type('ABC');await page.click('#save-button');await waitForSavedEditor(page);
+ const equation=await (await JSZip.loadAsync(Uint8Array.from((await stored('equation.docx')).bytes))).file('word/document.xml').async('string');
+ assert.match(equation,/ABC/);assert.equal((equation.match(/<m:sSup>/g)||[]).length,3,'the equation is still there');
+ console.log('PASS equation.docx: edited and saved, the equation is unchanged');
  const names=['xlsx-footnote.docx','xlsx-endnote.docx','xlsx-grouped-textbox.docx'];
  for(const name of names){
   await open(name);assert.match(await page.$eval('#import-detail',e=>e.textContent),/只能阅读/);
