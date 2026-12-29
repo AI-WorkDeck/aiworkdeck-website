@@ -18,4 +18,8 @@ for(const [file,hash] of Object.entries(manifest.files)) {
 const versions=await fs.readdir(new URL('editor/v/',out));assert.equal(versions.length,1);
 const html=await fs.readFile(new URL(`editor/v/${versions[0]}/editor.html`,out),'utf8');
 assert.doesNotMatch(html,/<link[^>]+rel=["'](?:preload|prefetch)["'][^>]+(?:soffice|cjk)/i);
+// Every licence file the font notice names is there under that name.
+const notice=await fs.readFile(new URL('licenses/cjk-metric-fonts-NOTICE.txt',out),'utf8'),named=notice.match(/[\w.-]+-OFL\.txt/g);
+assert.ok(named?.length);
+for(const file of named)assert.match(await fs.readFile(new URL('licenses/'+file,out),'utf8'),/SIL OPEN FONT LICENSE/i,file);
 console.log('PASS corresponding source archive, pinned vendor hashes and no runtime/font preload hints');

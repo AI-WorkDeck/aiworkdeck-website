@@ -47,7 +47,10 @@ await fs.copyFile(path.join(root,'source-manifest.json'),path.join(out,'source-m
 // Where the engine was fetched from matters while building only; another brand does not publish our address.
 await fs.writeFile(path.join(out,'asset-manifest.json'),JSON.stringify(brand.isDefault?published:{...published,files:Object.fromEntries(Object.entries(published.files).map(([name,{url,mirror,...entry}])=>[name,entry]))},null,2)+'\n');
 await fs.cp(path.join(root,'licenses'),path.join(out,'licenses'),{recursive:true});
-await fs.cp(path.join(root,'vendor/core/desktop/scripts/fonts'),path.join(out,'licenses'),{recursive:true});
+// The licence gets the name the notice gives it, as in the desktop build (fetch-lowa-assets.js, METRIC_FONT_TEXTS).
+const fontTexts=path.join(root,'vendor/core/desktop/scripts/fonts');
+await fs.copyFile(path.join(fontTexts,'cjk-metric-fonts-NOTICE.txt'),path.join(out,'licenses/cjk-metric-fonts-NOTICE.txt'));
+await fs.copyFile(path.join(fontTexts,'OFL-1.1-noto-cjk.txt'),path.join(out,'licenses/cjk-metric-fonts-OFL.txt'));
 // Explicit allowlist: never archive the private website, credentials or generated data.
 const archive=new JSZip();
 async function addSource(relative){
