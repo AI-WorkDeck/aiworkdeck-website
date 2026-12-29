@@ -102,7 +102,7 @@ function showOpenSlow(on){
  $('#prep-error').hidden=!on;$('#prep-desktop').hidden=true;if(on)$('#prep-error-text').textContent=$('#cover-detail').textContent;
 }
 // What is typed for the AI belongs to the document on screen: it waits there while another document is shown.
-const drafts={};let draftOwner=null,openingId=null,retrying=false;
+const drafts={};let draftOwner=null,openingId=null,retryAsked=false,retrying=false;
 function showDraft(id){
  if(id===draftOwner)return;
  const box=$('#chat-input');
@@ -113,7 +113,8 @@ function showDraft(id){
 }
 /** Reloads into the document that is opening, keeping what was typed for the AI but not sent. */
 const retryKey=()=>'awd-web-retry:'+state.scope;
-function retryPage(){retrying=true;location.reload()}
+function retryPage(){retryAsked=true;location.reload()}
+window.addEventListener('beforeunload',()=>{retrying=retryAsked;retryAsked=false}); // a retry the user cancels must not count for a later refresh
 window.addEventListener('pagehide',()=>{
  if(!retrying||!state.scope)return;
  if(draftOwner)drafts[draftOwner]=$('#chat-input').value;
@@ -297,7 +298,7 @@ async function openFile(id){if(activeAgentRun)return;if(state.busy||id===state.a
  }finally{openingId=null}
  if(!covered)await swapPreview()}
 async function closeFile(id){if(activeAgentRun)return;if(state.busy)return;if(id===state.activeId){const next=state.tabs.filter(x=>x!==id).at(-1);if(next)await openFile(next);if(id===state.activeId){await openInEditor(null);state.activeId=null;clearSelection()}}state.tabs=state.tabs.filter(x=>x!==id);render();await rememberTabs()}
-async function selectProject(id){if(state.busy||importing||historyBusy)return;if(state.aiRunning)throw Error(t('请先停止当前 AI 请求，再切换项目。','Stop the current AI request before switching projects.'));await state.session.show(null);importRetry=null;rememberUnread([]);$('#import-status').hidden=true;state.projectId=id;state.files=await state.store.listFiles(id);await loadMessages();const remembered=await state.store.getSetting('tabs:'+id);state.tabs=(remembered?.tabs||[]).filter(id=>state.files.some(f=>f.id===id));state.activeId=null;render();const target=state.tabs.includes(remembered?.activeId)?remembered.activeId:state.tabs.at(-1);if(target)await openFile(target);await rememberTabs()}
+async function selectProject(id){if(state.busy||importing||historyBusy)return;if(state.aiRunning)throw Error(t('请先停止当前 AI 请求，再切换项目。','Stop the current AI request before switching projects.'));await state.session?.show(null);importRetry=null;rememberUnread([]);$('#import-status').hidden=true;state.projectId=id;state.files=await state.store.listFiles(id);await loadMessages();const remembered=await state.store.getSetting('tabs:'+id);state.tabs=(remembered?.tabs||[]).filter(id=>state.files.some(f=>f.id===id));state.activeId=null;render();const target=state.tabs.includes(remembered?.activeId)?remembered.activeId:state.tabs.at(-1);if(target)await openFile(target);await rememberTabs()}
 // Every question gets its own <dialog>: the result and the late close event of an earlier one stay on the element it leaves behind.
 function openDialog(html){
  const old=$('#dialog'),dialog=document.createElement('dialog');dialog.id='dialog';dialog.innerHTML=html;
@@ -412,7 +413,7 @@ async function copyProject(){
   copying=true;historyBusy=true;$('#editor-container').inert=true;
   dialog.querySelectorAll('button,input,select').forEach(e=>e.disabled=true);status.textContent=projectText.busy;
   try{
-   await state.session.save();await saveMessages();
+   await state.session?.save();await saveMessages();
    await state.store.copyToProject({sourceId,targetId,fileIds,conversationIds});
    dialog.close();toast(projectText.done);
   }catch{ status.textContent=projectText.failed }

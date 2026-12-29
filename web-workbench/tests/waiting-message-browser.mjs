@@ -56,8 +56,10 @@ async function otherDocument(){
  await page.evaluate(()=>{window.__hold=false});
  await page.waitForFunction(()=>document.querySelector('#ai-waiting').hidden,{timeout:40000});await new Promise(r=>setTimeout(r,1500));
  assert.equal(chats.length,0,'nothing goes to the other document');assert.equal(await page.$$eval('.chat-message',e=>e.length),0);
- assert.deepEqual(await page.$eval('#chat-input',e=>[e.value,e.readOnly]),['Meant for the first document.',false],'it stays in the box');
- assert.match(await page.$eval('#toast',e=>e.innerText),/not sent/);await close();
+ assert.deepEqual(await page.$eval('#chat-input',e=>[e.value,e.readOnly]),['',false],'it does not follow to the other document');
+ assert.match(await page.$eval('#toast',e=>e.innerText),/not sent/);
+ await page.click('#tabs .tab .tab-label, #tabs .tab');await page.waitForFunction(()=>document.querySelector('#chat-input').value==='Meant for the first document.',{timeout:30000});
+ assert.equal(chats.length,0,'it waits with its own document');await close();
 }
 async function nameDialog(){
  const {page,close}=await open({});
