@@ -5,6 +5,7 @@ import {validateProposal} from './proposal.js';
 import {AgentEditor} from './agent-editor.js';
 import {ENGINE_BASE} from './engine.js';
 import {SCRIPT_FONT_CATEGORIES} from './font-transport.js';
+import {sameDocxContent} from './docx.js';
 
 export function documentText(result){
  if(Array.isArray(result.paragraphs))return result.paragraphs.map(p=>p.text||'').join('\n');
@@ -16,7 +17,7 @@ export class EditorSession{
  constructor({container,store,onState,onBusy,onBoot=()=>{},language='zh',fonts=null}){
   this.fonts=fonts;
   this.agent=new AgentEditor(this);
-  this.store=store;this.onState=onState;this.onBusy=onBusy;this.file=null;this.dirty=false;this.generation=0;this.loading=false;this.queue=Promise.resolve();this.recoveryBytes=null;this.savedRevision=null;
+  this.store=store;this.onState=onState;this.onBusy=onBusy;this.file=null;this.dirty=false;this.signalled=false;this.generation=0;this.loading=false;this.queue=Promise.resolve();this.recoveryBytes=null;this.savedRevision=null;
   this.frame=document.createElement('iframe');this.frame.title=language==='en'?'Document editor':'文档编辑器';this.frame.allow='clipboard-read; clipboard-write';
   this.onBoot=onBoot;this.bootPhase='resources';this.bootSlow=false;this.bootSettled=false;this.disposed=false;
   this.ready=new Promise((resolve,reject)=>{this.resolveBoot=resolve;this.rejectBoot=reject});
@@ -43,7 +44,7 @@ export class EditorSession{
     const phases=['resources','fonts','starting','opening'];
     if(!this.bootProgress&&phase&&phases.indexOf(phase)>phases.indexOf(this.bootPhase)){this.bootPhase=phase;this.reportBoot()}
    }
-   if(m?.__lo==='lo-relay'&&m.type==='modified')this.scheduleSave();
+   if(m?.__lo==='lo-relay'&&m.type==='modified')this.engineModified();
    if(m.type==='boot-failed'||m.type==='engine-failed'){
     const code=m.type==='engine-failed'?'EDITOR_ENGINE_FAILED':'EDITOR_BOOT_FAILED';
     if(!this.bootSettled)this.finishBoot(code);else this.emit('error',code);
@@ -54,11 +55,28 @@ export class EditorSession{
   // an independent autosave signal; revision checks below remain authoritative.
   this.inputChanged=()=>{this.agent.invalidate();this.scheduleSave()};
   this.inputKey=e=>{const plain=!e.metaKey&&!e.ctrlKey&&!e.altKey;const editShortcut=(e.metaKey||e.ctrlKey)&&['x','v','z','y','b','i','u'].includes(e.key.toLowerCase());if(plain&&(e.key.length===1||['Backspace','Delete','Enter','Tab'].includes(e.key))||editShortcut){this.agent.invalidate();this.scheduleSave()}};
+  // Edits the lists above do not cover (menu commands, other shortcuts, dragging on the ruler) are only known once the
+  // engine says so, up to half a second later. Until a revision check settles it, leaving must ask (dev-board#2812).
+  this.gestureKey=e=>{
+   const key=e.key.toLowerCase(),still=['shift','control','alt','meta','capslock','escape'].includes(key)||!e.altKey&&/^(arrow|home$|end$|page)/.test(key)||(e.metaKey||e.ctrlKey)&&!e.altKey&&['a','c'].includes(key);
+   // Keys the engine does not take, such as the browser's own reload shortcut, are not cancelled.
+   if(!still)setTimeout(()=>{if(e.defaultPrevented)this.suspectEdit()});
+  };
+  let pressed=null,menuClicks=0;
+  this.gesturePointer=e=>{
+   if(e.type==='pointerdown'){if(e.button===2)menuClicks=3;pressed={x:e.clientX,y:e.clientY,menu:e.button===0&&menuClicks-->0};return}
+   // Paste from the menu waits for the clipboard: measured 0.5 to 0.8 s before it reaches the document.
+   if(pressed?.menu)this.suspectEdit(1200);
+   else if(pressed&&Math.hypot(e.clientX-pressed.x,e.clientY-pressed.y)>3)this.suspectEdit();
+   pressed=null;
+  };
+  const gestures=[['keydown',this.gestureKey],['pointerdown',this.gesturePointer],['pointerup',this.gesturePointer],['pointercancel',this.gesturePointer]];
   this.attachInput=()=>{
    this.detachInput?.();const doc=this.frame.contentDocument;if(!doc)return;
    for(const type of ['input','compositionend','paste','cut','drop'])doc.addEventListener(type,this.inputChanged,true);
    doc.addEventListener('keydown',this.inputKey,true);
-   this.detachInput=()=>{for(const type of ['input','compositionend','paste','cut','drop'])doc.removeEventListener(type,this.inputChanged,true);doc.removeEventListener('keydown',this.inputKey,true)};
+   for(const [type,listener] of gestures)doc.addEventListener(type,listener,true);
+   this.detachInput=()=>{for(const type of ['input','compositionend','paste','cut','drop'])doc.removeEventListener(type,this.inputChanged,true);doc.removeEventListener('keydown',this.inputKey,true);for(const [type,listener] of gestures)doc.removeEventListener(type,listener,true)};
   };
   this.frame.addEventListener('load',this.attachInput);
   this.frame.src=`/web/editor/editor.html?lowa=${ENGINE_BASE}&uilang=${language==='en'?'en-US':'zh-CN'}${fonts?`&fonts=${encodeURIComponent([...fonts,...SCRIPT_FONT_CATEGORIES].join(','))}`:''}`;container.append(this.frame);
@@ -71,10 +89,27 @@ export class EditorSession{
   if(error){this.rejectBoot(Error(error));this.onBoot({status:error==='EDITOR_DISPOSED'?'disposed':'error',phase:this.bootPhase,error});this.releaseFrame()}
   else{this.onBoot({status:'ready',phase:this.bootPhase});this.resolveBoot()}
  }
- releaseFrame(){if(this.disposed)return;this.disposed=true;clearTimeout(this.timer);this.detachInput?.();this.frame.removeEventListener('load',this.attachInput);this.unsubscribe?.();this.executor.dispose();this.frame.remove()}
+ releaseFrame(){if(this.disposed)return;this.disposed=true;clearTimeout(this.timer);clearTimeout(this.suspectTimer);this.detachInput?.();this.frame.removeEventListener('load',this.attachInput);this.unsubscribe?.();this.executor.dispose();this.frame.remove()}
  emit(status,error=null){this.status=status;this.error=error;this.onState({status,error,file:this.file,dirty:this.dirty})}
- scheduleSave(){if(this.loading||!this.file)return;this.markDirty();clearTimeout(this.timer);if(this.agent?.current?.unknown)return;this.timer=setTimeout(()=>this.save().catch(()=>{}),900)}
- markDirty(){this.dirty=true;this.generation++;this.emit('dirty')}
+ scheduleSave({notice=false}={}){if(this.loading||!this.file)return;this.markDirty({notice});clearTimeout(this.timer);if(this.agent?.current?.unknown)return;this.timer=setTimeout(()=>this.save().catch(()=>{}),900)}
+ engineModified(){this.scheduleSave({notice:true})}
+ /** True while leaving could lose something: unsaved, or a gesture that may have edited is still being checked. */
+ get atRisk(){return !!(this.dirty||this.suspected)}
+ // Changes nothing the user or an AI run can see: only the check below may mark the document unsaved.
+ suspectEdit(settle=150){
+  if(this.loading||!this.file||this.disposed)return;
+  const now=Date.now();this.suspectUntil=Math.max(this.suspected?this.suspectUntil:0,now+settle);this.suspected=true;
+  clearTimeout(this.suspectTimer);const timer=this.suspectTimer=setTimeout(()=>void this.checkSuspected(timer).catch(()=>{}),this.suspectUntil-now);
+ }
+ checkSuspected(timer=this.suspectTimer){return this.run(async()=>{
+  if(timer!==this.suspectTimer||this.disposed||!this.file)return;
+  const moved=await this.readRevision().then(revision=>revision!==this.savedRevision,()=>true);
+  if(moved&&!this.dirty&&!this.disposed)this.engineModified();
+  if(timer===this.suspectTimer)this.suspected=false;
+ })}
+ // Every change marks the document unsaved at once. `signalled` records whether anything other than the engine's own
+ // "modified" notice did so: the engine also sends that notice when only the window size changed (dev-board#2794).
+ markDirty({notice=false}={}){if(!notice)this.signalled=true;this.dirty=true;this.generation++;this.emit('dirty')}
  run(fn,{busy=false}={}){
   const job=this.queue.then(async()=>{if(busy){this.onBusy(true);this.frame.inert=true;this.frame.contentWindow?.blur()}try{await this.ready;return await fn()}finally{if(busy){this.frame.inert=false;this.onBusy(false)}}});
   this.queue=job.catch(()=>{});return job;
@@ -104,16 +139,25 @@ export class EditorSession{
    // A read barrier catches native changes even if the asynchronous modified
    // relay was delayed/dropped. Never trust the old "saved" label alone.
    const revision=await this.readRevision();
-   if(revision!==this.savedRevision&&!this.dirty)this.markDirty();
+   if(revision!==this.savedRevision&&!this.dirty)this.markDirty({notice:true});
    if(!this.dirty)return this.file;
+   // Only the engine said "modified" (or only its revision moved): compare the content before saving a new version.
+   const unsignalled=!this.signalled;
    const generation=this.generation;this.emit('saving');
    const output=await this.exec('export_document',{name:file.name});
    const bytes=new Uint8Array(output.bytes);if(bytes.length<100)throw Error('EMPTY_EXPORT');
+   // Same content as the saved file: keep its version, so an AI run stays undoable after a resize (dev-board#2794).
+   if(unsignalled&&this.generation===generation&&await sameDocxContent(bytes,file.bytes)){
+    const previous=this.savedRevision;this.savedRevision=revision;
+    this.dirty=this.generation!==generation||(await this.readRevision())!==revision;
+    if(!this.dirty)this.signalled=false;
+    this.emit(this.dirty?'dirty':'saved');if(!this.dirty)this.agent?.unchanged(previous,revision);return this.file;
+   }
    this.recoveryBytes=bytes;
    const saved=await this.store.saveFile(file.id,bytes,file.version);
    this.file=saved;this.savedRevision=revision;
    this.dirty=this.generation!==generation||(await this.readRevision())!==revision;
-   if(!this.dirty)this.recoveryBytes=null;
+   if(!this.dirty){this.recoveryBytes=null;this.signalled=false}
    this.emit(this.dirty?'dirty':'saved');if(!this.dirty)this.agent?.saved(saved,revision);return saved;
   }catch(e){this.dirty=true;this.emit('error',e.code||e.message);throw e}
  }
@@ -128,11 +172,12 @@ export class EditorSession{
    if(!file){this.file=null;this.savedRevision=null;this.frame.hidden=true;this.emit('empty');return}
    this.frame.hidden=false;this.emit('loading');
    await this.exec('load_document',{name:file.name,bytes:Array.from(file.bytes),authorName:'Web user'});
-   this.file=file;this.dirty=false;this.generation=0;this.recoveryBytes=null;
+   this.file=file;this.dirty=false;this.signalled=false;this.generation=0;this.recoveryBytes=null;
    await this.exec('set_chrome',{all:false});
    await this.exec('set_zoom',{value:fitZoom(this.frame.clientWidth)});
    await this.exec('set_revision_view',{mode:'all'});
    this.savedRevision=await this.readRevision();
+   clearTimeout(this.suspectTimer);this.suspected=false;
    this.emit('saved');
   }catch(e){this.file=null;this.savedRevision=null;this.dirty=false;this.recoveryBytes=null;this.frame.hidden=true;this.emit('error',e.message);throw e}finally{this.loading=false}
  },{busy:true})}

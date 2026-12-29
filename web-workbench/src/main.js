@@ -148,8 +148,8 @@ async function previewImported(file){
 }
 function previewFailed(code){
  state.engineFailed=true;unqueue(); // nothing will be sent any more: give the text back
- $('#prep-bar').hidden=true;$('#prep-error').hidden=false;const unsupported=code==='EDITOR_UNSUPPORTED';$('#prep-desktop').hidden=!unsupported;
- $('#prep-error-text').textContent=unsupported?t('当前浏览器无法运行在线编辑器。请用最新版 Chrome、Edge 或 Safari，或下载桌面版。',"This browser can't run the online editor. Use the latest Chrome, Edge or Safari, or get the desktop app."):t('编辑器没能启动，文档仍可阅读。可以重试，或下载文件用本机软件编辑。',"The editor couldn't start, but you can still read the document. Retry, or download the file to edit it on your computer.");
+ $('#prep-bar').hidden=true;$('#prep-error').hidden=false;const noWebGL=code==='EDITOR_NO_WEBGL',unsupported=noWebGL||code==='EDITOR_UNSUPPORTED';$('#prep-desktop').hidden=!unsupported;
+ $('#prep-error-text').textContent=noWebGL?projectText.noWebGL:unsupported?t('当前浏览器无法运行在线编辑器。请用最新版 Chrome、Edge 或 Safari，或下载桌面版。',"This browser can't run the online editor. Use the latest Chrome, Edge or Safari, or get the desktop app."):t('编辑器没能启动，文档仍可阅读。可以重试，或下载文件用本机软件编辑。',"The editor couldn't start, but you can still read the document. Retry, or download the file to edit it on your computer.");
 }
 /** The editor canvas shows the page: a large white sheet on its gray surround (no paint event exists). Until then
     the canvas is transparent. Text is not a sign: a blank or one-line document has next to none. */
@@ -559,7 +559,7 @@ $('#file-input').addEventListener('change',e=>importFiles([...e.target.files]).c
 $('#project-select').addEventListener('change',e=>selectProject(e.target.value).catch(e=>{render();fail(e)}));
 $('#font-size').addEventListener('change',e=>{if(!activeAgentRun&&!importing&&e.target.value)state.session.command('format_selection',{sizePt:Number(e.target.value),atCursor:true}).catch(fail)});
 $('#review-mode').addEventListener('change',e=>!activeAgentRun&&!importing&&state.session.run(()=>state.session.exec('set_revision_view',{mode:e.target.value})).catch(fail));
-window.addEventListener('beforeunload',e=>{if(!leavingScope&&(state.session?.dirty||activeAgentRun||importing)){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(!leavingScope&&(state.session?.atRisk||activeAgentRun||importing)){e.preventDefault();e.returnValue=''}});
 window.addEventListener('pagehide',()=>state.session?.save().catch(()=>{}));
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!activeAgentRun&&!importing)state.session?.save().catch(fail)}});
 for(const [selector,variable,min,max,inverse] of [['.left-resize','--files-width',180,360,false],['.right-resize','--ai-width',280,540,true]]){
@@ -618,9 +618,15 @@ let away=document.hidden;
 const noteLeave=()=>setTimeout(()=>{if(!document.hasFocus())away=true});
 window.addEventListener('blur',noteLeave);document.addEventListener('visibilitychange',()=>{if(document.hidden)away=true});
 window.addEventListener('focus',()=>{if(!state.aiRunning){if(away){away=false;refreshCapabilities()}void checkScope()}});
+// The editor engine draws through WebGL. Without any WebGL (graphics acceleration off or blocklisted) it shows a
+// blank page and crashes on the next document load (e.g. undoing an AI run), so say so up front (dev-board#2794).
+function hasWebGL(){
+ for(const make of [()=>document.createElement('canvas'),()=>new OffscreenCanvas(1,1)])try{const c=make();if(c.getContext('webgl2')||c.getContext('webgl'))return true}catch{}
+ return false;
+}
 async function start(){
  void refreshCapabilities();
- const unsupported=!window.isSecureContext||!window.crossOriginIsolated||typeof SharedArrayBuffer==='undefined';
+ const noWebGL=!hasWebGL(),unsupported=!window.isSecureContext||!window.crossOriginIsolated||typeof SharedArrayBuffer==='undefined'||noWebGL;
  state.scope=await resolveScope();
  if(state.scope!==GUEST_SCOPE)await adoptLegacyDatabase(state.scope);
  state.store=await openWorkspace({scope:state.scope});historyStore=new ConversationStore(state.store);state.projects=await state.store.listProjects();
@@ -640,7 +646,7 @@ async function start(){
  state.tabs=(firstTabs?.tabs||[]).filter(id=>state.files.some(f=>f.id===id));if(firstFile&&!state.tabs.includes(firstFile.id))state.tabs.push(firstFile.id);
  state.fonts=await fontCategoriesForFile(firstFile);
  if(firstFile)await showPreview(firstFile);
- if(unsupported){if(state.previewing){state.booting=false;previewFailed('EDITOR_UNSUPPORTED');return}throw Error(t('浏览器无法启用文档编辑器。请使用最新版 Edge 或 Chrome，并确认站点的跨源隔离配置。','The editor needs a current Edge or Chrome browser and correctly configured cross-origin isolation.'))}
+ if(unsupported){if(state.previewing){state.booting=false;previewFailed(noWebGL?'EDITOR_NO_WEBGL':'EDITOR_UNSUPPORTED');return}if(noWebGL)throw Error(projectText.noWebGL);throw Error(t('浏览器无法启用文档编辑器。请使用最新版 Edge 或 Chrome，并确认站点的跨源隔离配置。','The editor needs a current Edge or Chrome browser and correctly configured cross-origin isolation.'))}
  state.session=newSession();
  render();await state.session.ready;state.booting=false;
  const tabs=await state.store.getSetting('tabs:'+state.projectId);state.tabs=(tabs?.tabs||[]).filter(id=>state.files.some(f=>f.id===id));const active=state.tabs.includes(tabs?.activeId)?tabs.activeId:state.tabs.at(-1);
