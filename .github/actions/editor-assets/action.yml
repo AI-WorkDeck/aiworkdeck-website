@@ -1,4 +1,4 @@
-# The pinned editor files (about 100 MB from our own server), kept between CI runs. Without this every run downloads
+# The pinned editor files (about 120 MB), kept between CI runs. Without this every run downloads
 # them again, and a few runs at once slow each other down past the job limit (dev-board#2999).
 # The cache is never trusted: prepare-assets.mjs checks the size and SHA-256 of every file, cached or not, and
 # downloads the ones that do not match.
@@ -15,6 +15,34 @@ runs:
         key: editor-assets-${{ hashFiles('web-workbench/asset-manifest.json') }}
         # A run that was cut off leaves the files it did finish under this prefix.
         restore-keys: editor-assets-${{ hashFiles('web-workbench/asset-manifest.json') }}-
+    # From GitHub's machines our own server is far too slow (45 MB did not arrive in 25 minutes), so the four engine files
+    # come from a prerelease in this repository first. A new engineVersion needs its own prerelease, tagged
+    # editor-assets-<engineVersion> and holding the same four files, uploaded before the pull request that changes it.
+    # Nothing here can fail the job: what is missing or wrong is found by the next step and fetched from the original address.
+    - name: Fetch the engine files from the GitHub release
+      if: steps.restore.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: web-workbench
+      run: |
+        dir=.cache/editor-assets/lowa
+        mkdir -p "$dir"
+        version=$(node -p "require('./asset-manifest.json').engineVersion")
+        fetch() {
+          if DIR="$dir" NAME="$1" node -e '
+            const {readFileSync} = require("fs"), {DIR, NAME} = process.env;
+            const want = require("./asset-manifest.json").files["lowa/" + NAME], have = readFileSync(DIR + "/" + NAME);
+            process.exit(require("crypto").createHash("sha256").update(have).digest("hex") === want.sha256 ? 0 : 1)' 2>/dev/null; then
+            echo "Already have $1"
+          elif timeout 110s curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 --connect-timeout 15 -o "$dir/$1.part" \
+              "https://github.com/AI-WorkDeck/aiworkdeck-website/releases/download/editor-assets-$version/$1"; then
+            mv "$dir/$1.part" "$dir/$1" && echo "Fetched $1 from the GitHub release"
+          else
+            rm -f "$dir/$1.part"
+            echo "::warning::$1 did not come from the GitHub release; using the original address"
+          fi
+        }
+        for name in soffice.js soffice.wasm soffice.data soffice.data.js.metadata; do fetch "$name" & done
+        wait
     - name: Check and download editor assets
       id: prepare
       shell: bash
