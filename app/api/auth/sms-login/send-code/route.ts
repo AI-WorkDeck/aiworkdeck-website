@@ -1,4 +1,3 @@
-import { findUserByPhone } from '@/lib/users';
 import { NextRequest, NextResponse } from 'next/server';
 import { normalizePhone, sendCode, smsEnabled, SmsError, SCENE_SIGNIN } from '@/lib/sms-auth';
 import { phoneIsAccount } from '@/lib/phone-policy';
@@ -41,7 +40,7 @@ export async function POST(request: NextRequest) {
   try {
     // 人机验证在**发送之前**：没过就不该产生任何外发调用，也不该占配额
     await verifyCaptcha(captchaToken, clientIp(request), { account: normalizePhone(phone, lang), purpose: 'login' });
-    if (findUserByPhone(normalizePhone(phone, lang))?.passwordHash) return NextResponse.json({ error: 'password_login_required' }, { status: 409 });
+    // 已设密码的也照发、回同一句：该用密码登录这件事，核对通过后由 verify 告知（password_login_required）
     await sendCode(SCENE_SIGNIN, phone, clientIp(request), lang);
     return NextResponse.json({ ok: true });
   } catch (e) {

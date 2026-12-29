@@ -93,10 +93,34 @@ let deliveries = 0;
 globalThis.fetch = (async () => { deliveries++; return new Response(JSON.stringify({ Code: 'OK' }), { status: 200 }); }) as typeof fetch;
 const mailService = await fakeMail();
 const sentCodes = () => deliveries + mailService.mails.length;
-const existingSend = await call(send, contact); assert.equal(existingSend.response.status, 409); assert.equal(sentCodes(), 0);
-assert.equal((await call(sendReset, contact)).response.status, 200); assert.equal(sentCodes(), 1);
-assert.equal((await call(sendReset, contact)).response.status, 400); assert.equal(sentCodes(), 1);
-ok('daily OTP send blocked, reset uses delivery service with cooldown');
+const existingSend = await call(send, contact), unknownSend = await call(send, phone ? { phone: '13800007199' } : { email: 'nobody@example.invalid' });
+assert.deepEqual([existingSend.response.status, existingSend.data], [unknownSend.response.status, unknownSend.data]);
+assert.equal(existingSend.response.status, 200); assert.equal(sentCodes(), 2);
+ok('asking for a code answers the same with and without an account');
+if (!phone) {
+  const zhCooldown = await call(send, { ...contact, lang: 'zh' });
+  const enCooldown = await call(send, { ...contact, lang: 'en' });
+  assert.equal(zhCooldown.response.status, 400); assert.match(zhCooldown.data.message, /请求太频繁/);
+  assert.equal(enCooldown.response.status, 400); assert.match(enCooldown.data.message, /Too many requests/);
+  assert.equal(sentCodes(), 2);
+  ok('reserved mail cooldown preserves the requested Chinese or English language');
+}
+// Only someone who holds the code learns that the account has a password, and nothing about the account changes.
+db.prepare("INSERT OR IGNORE INTO circle_firms(code,country,name,suffix,createdAt,updatedAt) VALUES('TESTFIRM','CN','F','f',?,?)").run('2026-01-01', '2026-01-01');
+const bound = () => (db.prepare('SELECT COUNT(*) AS n FROM user_circle_binding').get() as { n: number }).n;
+for (const handler of [verify, exchange]) {
+  seed();
+  const guess = await call(handler, { ...contact, code: '000000' }), stranger = await call(handler, { ...(phone ? { phone: '13800007198' } : { email: 'nobody2@example.invalid' }), code: '000000' });
+  assert.deepEqual([guess.response.status, guess.data], [stranger.response.status, stranger.data]);
+  const proven = await call(handler, { ...contact, code: '123456', inviteCode: 'TESTFIRM' });
+  assert.equal(proven.response.status, 409); assert.equal(proven.data.error, 'password_login_required'); assert.equal(proven.response.headers.get('set-cookie'), null);
+  assert.equal(bound(), 0);
+}
+ok('the password hint comes only after the code is confirmed');
+assert.equal((await call(sendReset, contact)).response.status, 200); assert.equal(sentCodes(), 3);
+assert.equal((await call(sendReset, contact)).response.status, 400); assert.equal(sentCodes(), 3);
+ok('reset uses delivery service with cooldown');
+
 const session = sessions.createSession(originalId); assert.ok(sessions.getUserByToken(session.token));
 seed('signin', '222222');
 assert.equal((await call(reset, { ...contact, code: '222222', password: 'New synthetic password' })).response.status, 401);
@@ -199,4 +223,5 @@ if(phone) {
   assert.equal(await users.verifyPassword('Legacy numeric password',users.findUserById(numericLegacy.user!.id)!.passwordHash),true);
 }
 ok('phone identity wins over numeric username; reset keeps its id and legacy owner retains verified-email login');
+mailService.stop();
 console.log(`PASS ${site}: ${count} password-flow contract groups`);
