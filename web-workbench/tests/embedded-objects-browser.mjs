@@ -75,6 +75,26 @@ try{
  for(const bytes of [Uint8Array.from(edited.bytes),await downloaded()])assert.match(await (await JSZip.loadAsync(bytes)).file('word/document.xml').async('string'),/ABC/);
  console.log('PASS a document without embedded files is edited, saved and downloaded as before');
 
+ // Text an input method has not finished is stored before a read-only document takes the editor, and is there on coming back.
+ const cdp=await page.createCDPSession(),compose=text=>cdp.send('Input.imeSetComposition',{text,selectionStart:text.length,selectionEnd:text.length});
+ const asks=()=>page.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});dispatchEvent(e);return e.defaultPrevented});
+ const open=async name=>{await page.evaluate(name=>[...document.querySelectorAll('.tab [data-file]')].find(e=>e.textContent.includes(name)).click(),name);await page.waitForFunction(name=>document.querySelector('.tab.active').textContent.includes(name),{timeout:60000},name);await idle()};
+ const xml=async bytes=>(await (await JSZip.loadAsync(bytes)).file('word/document.xml').async('string')).replace(/<[^>]+>/g,'');
+ await compose('候选文字');await wait(300);assert.equal(await asks(),true,'unfinished text asks before leaving');
+ await open(names[0]);
+ assert.match(await xml(Uint8Array.from((await stored('contract.docx')).bytes)),/候选文字/,'stored before the switch');
+ // The same things in the read-only document: typing, composing, a shortcut that edits, the menu.
+ const box=await (await page.$('#editor-container iframe')).boundingBox(),before=await stored(names[0]);
+ await page.mouse.click(box.x+300,box.y+150);await page.keyboard.type('ABC');await compose('只读');await wait(300);
+ assert.equal(await asks(),false,'composing in a read-only document does not ask');await compose('');
+ await page.keyboard.down('Control');await page.keyboard.press('Enter');await page.keyboard.up('Control');assert.equal(await asks(),false);
+ await page.mouse.click(box.x+300,box.y+150,{button:'right'});await wait(300);await page.mouse.click(box.x+330,box.y+165);
+ for(let i=0;i<10;i++){assert.equal(await asks(),false,'a gesture in a read-only document does not ask');await wait(150)}
+ assert.equal(await page.$eval('#save-button',e=>e.dataset.status),'saved');assert.deepEqual(await stored(names[0]),before);
+ await open('contract.docx');assert.equal(await note(),null);
+ assert.match(await xml(await downloaded()),/候选文字/,'the text is still in the document');assert.equal(await asks(),false);
+ console.log('PASS unfinished text survives a visit to a read-only document, which never asks before leaving');
+
  // Files that were already in this browser when the page opens.
  await start();
  for(const name of [names[0],names[2]]){

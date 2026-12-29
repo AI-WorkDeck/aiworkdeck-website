@@ -97,6 +97,29 @@ test('read-only: the engine is not asked for a copy to compare with; for other d
  await s.show({id:'b',version:1,name:'b.docx',bytes:new Uint8Array(await fixture('contract'))});await s.queue;
  assert.equal(commands.some(c=>c.action==='export_document'),true);
 });
+test('read-only: a gesture that could edit is not checked and leaving does not ask',async()=>{
+ const {s,commands}=await readOnlySession();commands.length=0;const timer=s.suspectTimer;
+ s.suspectEdit();
+ assert.equal(s.atRisk,false);assert.equal(s.suspectTimer,timer);await s.checkSuspected();
+ assert.equal(s.dirty,false);assert.equal(s.timer,undefined);assert.equal(commands.some(c=>c.action==='export_document'),false);
+});
+test('text still being composed is stored before a read-only document opens, and is there again afterwards',async()=>{
+ const {s}=openSession(),words=[],saves=[];let revision=1,open;
+ const plain=new Uint8Array(await fixture('contract'));
+ s.exec=async(action,p)=>{
+  if(action==='load_document'){open=p;words.length=0}
+  return {success:true,revision,paragraphs:[],bytes:Array.from(new TextEncoder().encode('x'.repeat(100)+words.join('')))};
+ };
+ s.store={saveFile:async(id,bytes,version)=>{saves.push({id,bytes});return {id,version:version+1,name:id+'.docx',bytes}}};
+ s.commitComposition=()=>{if(s.composing){s.composing=false;words.push('候选');revision++}};
+ await s.show({id:'b',version:1,name:'b.docx',bytes:plain});await s.queue;
+ s.composing=true;s.suspected=true;assert.equal(s.atRisk,true);
+ await s.show({id:'a',version:1,name:'a.docx',bytes:new Uint8Array(await fixture('xlsx-body'))});await s.queue;
+ assert.equal(s.readOnly,true);assert.equal(s.atRisk,false);
+ assert.deepEqual(saves.map(f=>f.id),['b']);assert.match(new TextDecoder().decode(saves[0].bytes),/候选$/);
+ await s.show({id:'b',version:2,name:'b.docx',bytes:saves[0].bytes});await s.queue;
+ assert.match(new TextDecoder().decode(Uint8Array.from(open.bytes)),/候选$/);assert.equal(saves.length,1);
+});
 
 test('the editor worker loads read-only and refuses every command that changes or exports the document',async()=>{
  const code=mapReadOnlyLoad(await fs.readFile(new URL('../vendor/core/frontend/src/zetaoffice/public/office_thread.js',import.meta.url),'utf8'));
