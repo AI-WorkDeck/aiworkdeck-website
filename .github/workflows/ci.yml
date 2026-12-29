@@ -210,10 +210,10 @@ jobs:
         # 从第一天起就是红的，而长期红着的 CI 等于没有 CI。先让它可见，清完再收紧。
         run: npm run lint
         continue-on-error: true
-      - name: Web workbench dependencies and pinned editor assets
-        run: |
-          npm ci --prefix web-workbench
-          npm run prepare:assets --prefix web-workbench
+      - name: Web workbench dependencies
+        run: npm ci --prefix web-workbench
+      - name: Pinned editor assets
+        uses: ./.github/actions/editor-assets
       - name: Web workbench tests and standalone build
         run: |
           npm test --prefix web-workbench
@@ -311,7 +311,7 @@ jobs:
   test-brands:
     name: Test brand (${{ matrix.brand }}, ${{ matrix.site }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -356,11 +356,15 @@ jobs:
           name: test-brand-${{ matrix.brand }}-${{ matrix.site }}
           path: ${{ runner.temp }}/shots
           retention-days: 3
+      - name: Browser editor dependencies
+        if: matrix.brand == 'acme' && matrix.site == 'cn'
+        run: npm ci --prefix web-workbench
+      - name: Browser editor assets
+        if: matrix.brand == 'acme' && matrix.site == 'cn'
+        uses: ./.github/actions/editor-assets
       - name: Browser editor
         if: matrix.brand == 'acme' && matrix.site == 'cn'
         run: |
-          npm ci --prefix web-workbench
-          npm run prepare:assets --prefix web-workbench
           npm run build:web
           node scripts/web-artifact.mjs pack
           node scripts/web-artifact.mjs verify
