@@ -11,6 +11,7 @@ import {
   isVersionedWebAssetPath,
   verifyAssetBytes,
 } from './asset-origin.js';
+export {guardEvents} from './event-guard.js';
 
 // Start consuming runtime bodies while the complete fonts load. The pinned runtime
 // later consumes these results through its Emscripten hooks; no preload cache.

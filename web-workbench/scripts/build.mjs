@@ -8,7 +8,8 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {encodeFontRepresentations,mapAssetOrigin,mapFontRequests,mapFontFetching,mapLateFontAliases,mapFontSelection,mapSystemFonts} from './asset-representations.mjs';
 import {computeAssetBundleFromSource,engineManifestKey,ENGINE_FILES} from './asset-bundle.mjs';
-import {mapRuntimeTransport} from './runtime-transform.mjs';
+import {mapReadOnlyLoad,mapRuntimeTransport} from './runtime-transform.mjs';
+import {mapCaretLineHeight,mapImeCaret} from './ime-caret-transform.mjs';
 import {resourceSizes} from './progress-sizes.mjs';
 import {brandEditor,brandPlugin,readBrand} from './brand.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -53,6 +54,7 @@ await build({
    transform(code,id){
     if(id===path.join(root,'vendor/core/frontend/src/zetaoffice/editor-main.js'))return bundleInit+`import {configureBootProgress} from ${JSON.stringify(path.join(root,'src/load-progress.js'))};\nimport {bootProgressSizesFromBundle as __bootProgressSizesFromBundle} from ${JSON.stringify(bundleStateModule)};\nconst __fallbackBootSizes=${JSON.stringify(sizes)};\nconst __configureEditorBootProgress=(b)=>configureBootProgress(__bootProgressSizesFromBundle(b,__fallbackBootSizes));\n`+mapSystemFonts(mapAssetOrigin(mapFontSelection(mapFontRequests(code,assetBundle.setId)),path.join(root,'src/asset-origin.js'),bundleStateModule),{syncBundle:true,onBundleReady:'__configureEditorBootProgress(__activeBundle)'});
     if(id===path.join(root,'vendor/core/frontend/src/composables/zetaOfficeBoot.js'))return mapRuntimeTransport(mapFontFetching(mapLateFontAliases(code),path.join(root,'src/font-transport.js'),bundleStateModule),path.join(root,'src/runtime-transport.js'),bundleStateModule);
+    if(id===path.join(root,'vendor/core/frontend/src/composables/zetaOfficeImeOverlay.js'))return mapImeCaret(code);
    },
   },
  ],
@@ -72,7 +74,7 @@ for(const entry of await fs.readdir(engineSrcDir,{withFileTypes:true})){
  if(entry.isFile())await fs.copyFile(path.join(engineSrcDir,entry.name),path.join(versionedLowaOut,entry.name));
 }
 const thread=path.join(out,'editor','office_thread.js');
-await fs.writeFile(thread,brandEditor(await fs.readFile(thread,'utf8'),brand));
+await fs.writeFile(thread,brandEditor(mapCaretLineHeight(mapReadOnlyLoad(await fs.readFile(thread,'utf8'))),brand));
 await encodeFontRepresentations(out,assets,{setId:assetBundle.setId});
 const bundleJson=JSON.stringify(assetBundle,null,2)+'\n';
 await fs.writeFile(path.join(out,'asset-bundle.json'),bundleJson);
