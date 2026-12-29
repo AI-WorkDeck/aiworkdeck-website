@@ -34,10 +34,12 @@ concurrency:
 jobs:
   validate:
     # Only the reviewed workflow on master can access the existing deployment key.
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
+    if: github.repository_owner == 'AI-WorkDeck' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    environment: production-cn
     env:
+      CN_DEPLOY_HOST: ${{ secrets.CN_DEPLOY_HOST }}
       BAILIAN_ENV_FILE: ${{ inputs.bailian_env_file }}
       REVIEWED_SHA: ${{ inputs.reviewed_sha }}
       BUDGET_CONFIRMATION: ${{ inputs.budget_confirmation }}
@@ -64,32 +66,41 @@ jobs:
           test -f scripts/web-ai-live-smoke.mts
           # Only tracked source is transferred: no .env, local data, .git, token,
           # production checkout, or user documents are downloaded or copied.
-          git archive --format=tar.gz --output="$RUNNER_TEMP/web-ai-source.tar.gz" "$REVIEWED_SHA"
+          # The brand folder is added at the commit named in brand-kit.lock, so the
+          # server does not have to fetch it.
+          node scripts/fetch-brand-kit.mjs
+          git archive --format=tar --output="$RUNNER_TEMP/web-ai-source.tar" "$REVIEWED_SHA"
+          tar -rf "$RUNNER_TEMP/web-ai-source.tar" .brand-kit
+          gzip -n "$RUNNER_TEMP/web-ai-source.tar"
           sha256sum "$RUNNER_TEMP/web-ai-source.tar.gz" | awk '{print $1}' > "$RUNNER_TEMP/web-ai-source.sha256"
       - name: Configure the existing Actions SSH identity
         env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          CN_KNOWN_HOSTS: ${{ secrets.CN_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' '8.152.169.44 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGb3UVXZt2RBAHmh0odOP2sC17iqYW0jUrt6loT68dNM' > ~/.ssh/known_hosts
+          [[ "$CN_DEPLOY_HOST" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || exit 1
+          line=$(printf "%s\n" "$CN_KNOWN_HOSTS" | head -n1)
+          case "$line" in "$CN_DEPLOY_HOST ssh-ed25519 AAAA"*) ;; *) exit 1 ;; esac
+          printf "%s\n" "$line" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
       - name: Upload into a new private server temporary directory
         run: |
           set -euo pipefail
           [[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ ]]
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.152.169.44 \
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes "root@$CN_DEPLOY_HOST" \
             "umask 077; mkdir /tmp/awd-web-ai-$GITHUB_RUN_ID"
           scp -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes "$RUNNER_TEMP/web-ai-source.tar.gz" \
-            "root@8.152.169.44:/tmp/awd-web-ai-$GITHUB_RUN_ID/source.tar.gz"
+            "root@$CN_DEPLOY_HOST:/tmp/awd-web-ai-$GITHUB_RUN_ID/source.tar.gz"
       - name: Validate once against the real provider in isolated synthetic storage
         run: |
           set -euo pipefail
           digest=$(cat "$RUNNER_TEMP/web-ai-source.sha256")
           [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o ServerAliveInterval=30 root@8.152.169.44 \
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o ServerAliveInterval=30 "root@$CN_DEPLOY_HOST" \
             bash -s -- "$GITHUB_RUN_ID" "$REVIEWED_SHA" "$digest" "$BAILIAN_ENV_FILE" <<'REMOTE'
           set -euo pipefail
           umask 077
@@ -111,6 +122,9 @@ jobs:
             npm ci --include=dev --cache "$work/npm-cache" --no-audit --no-fund >"$work/install.log" 2>&1; then
             echo 'Isolated dependency installation failed; no provider request made. Raw logs intentionally withheld.'
             exit 1
+          fi
+          if ! env -i PATH="$PATH" TMPDIR="$work/runtime" node scripts/brand.mjs >"$work/brand.log" 2>&1; then
+            echo 'Brand values could not be generated; no provider request made.'; exit 1
           fi
           if ! env -i PATH="$PATH" TMPDIR="$work/runtime" \
             node node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/web-ai-live-smoke.mts --dry-run >"$work/plan.json" 2>"$work/plan.err"; then
@@ -181,6 +195,6 @@ jobs:
           set -euo pipefail
           [[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ ]]
           if [ -f ~/.ssh/id_ed25519 ]; then
-            ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o ConnectTimeout=15 root@8.152.169.44 \
+            ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o ConnectTimeout=15 "root@$CN_DEPLOY_HOST" \
               "rm -rf -- /tmp/awd-web-ai-$GITHUB_RUN_ID"
           fi

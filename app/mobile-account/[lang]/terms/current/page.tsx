@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Locale } from '@/i18n-config';
 import { LegalDoc } from '@/components/legal/LegalDoc';
 import { loadLegalDoc } from '@/content/legal';
-import { cnCurrentVersionLabel } from '@/content/legal/records-cn';
+import { cnCurrentVersionLabel } from '@/lib/changes-cn.generated';
 import { NOINDEX } from '@/lib/page-metadata';
 
 /** 应用内打开的服务条款：国内站新文字生效前的现行版本。国际站和没有新文字的语言没有这一页。 */

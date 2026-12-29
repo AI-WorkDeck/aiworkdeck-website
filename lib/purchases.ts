@@ -1,4 +1,5 @@
 import { PRO_INCLUDED_FEATURES } from './subscription';
+import { SELLS_ITEMS } from './features';
 import type Database from 'better-sqlite3';
 import { getDb, withTransaction } from './db';
 import { getSkill } from './skills-store';
@@ -75,7 +76,7 @@ export function resolveSku(skuId: string): ResolvedSku | null {
       skuId,
       itemName: skill.name,
       itemNameEn: localizeSkill(skill, 'en').name,
-      priceCents: skill.priceCents ?? 0,
+      priceCents: SELLS_ITEMS ? skill.priceCents ?? 0 : 0,
       creatorUserId: skill.authorId,
     };
   }
@@ -87,7 +88,7 @@ export function resolveSku(skuId: string): ResolvedSku | null {
       skuId,
       itemName: plugin.name,
       itemNameEn: plugin.name,
-      priceCents: plugin.priceCents ?? 0,
+      priceCents: SELLS_ITEMS ? plugin.priceCents ?? 0 : 0,
       creatorUserId: plugin.authorId,
     };
   }
@@ -127,7 +128,7 @@ export function validatePurchaseSku(
 }
 
 /**
- * 分成：创作者按百分比（默认 70%）向下取整（分），余数归平台，两者之和恒等于总价。
+ * 分成：创作者得 pricing.json 的 authorPercent（默认品牌 70%），向下取整（分），余数归平台，两者之和恒等于总价。
  * 全程整数运算，无浮点误差。feature 类无创作者 → 平台 100%。
  */
 export function computeSplit(

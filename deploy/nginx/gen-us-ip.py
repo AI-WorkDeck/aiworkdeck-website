@@ -10,7 +10,7 @@ import sys
 
 OUT = "/www/server/nginx/conf/us_ip.conf"
 MUST_HIT = ["8.8.8.8", "66.249.66.1", "104.16.0.1"]        # Google DNS / Googlebot / Cloudflare（美国登记）
-MUST_MISS = ["8.222.164.103", "8.152.169.44", "223.5.5.5"]  # 本机（新加坡）、北京 ECS、阿里 DNS
+MUST_MISS = ["8.222.164.103", "39.97.39.231", "223.5.5.5"]  # 本机（新加坡）、北京 ECS、阿里 DNS
 
 
 def fetch(url):

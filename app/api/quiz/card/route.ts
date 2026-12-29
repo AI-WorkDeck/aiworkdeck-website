@@ -7,6 +7,7 @@ import {
     type QuizCardLayout, type QuizCardPalette,
 } from '@/lib/quiz-card';
 import { QUIZ_TYPE_MAP, sanitizeNickname } from '@/lib/quiz-data';
+import { brand } from '@/lib/brand';
 
 /**
  * 「法人格」结果卡 PNG（dev-board#329）。结果是公开分享物，不鉴权、不落库：
@@ -59,7 +60,7 @@ export async function GET(request: NextRequest) {
                 ? `Legal Persona - ${type.nameEn}.png`
                 : `法人格 - ${lang === 'zh-hant' ? QUIZ_ZH_HANT[type.nameZh] ?? type.nameZh : type.nameZh}.png`;
         headers['Content-Disposition'] =
-            `attachment; filename="AI-WorkDeck-persona-${type.id}.png"; filename*=UTF-8''${encodeURIComponent(displayFile)}`;
+            `attachment; filename="${brand.ids.desktop.artifactBaseName}-persona-${type.id}.png"; filename*=UTF-8''${encodeURIComponent(displayFile)}`;
     }
     return new NextResponse(new Uint8Array(png), { headers });
 }

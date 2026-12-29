@@ -6,6 +6,7 @@ import { Locale, LOCALE_META } from '@/i18n-config';
 import { Button } from '@/components/ui/button';
 import { Wallet } from 'lucide-react';
 import { RechargeDialog } from './RechargeDialog';
+import { SELLS_TOP_UP } from '@/lib/features';
 import { formatSiteAmount, siteConfig } from '@/lib/site-config';
 import { hasWeeklyLimit } from '@/lib/saas-pricing';
 import type { SubscriptionSnapshot } from '@/lib/subscription';
@@ -126,7 +127,7 @@ export function WalletSection({ lang, dict, paymentClosed }: {
             '',
             window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash
         );
-        setRechargeOpen(true);
+        if (SELLS_TOP_UP) setRechargeOpen(true);
     }, []);
 
     // 兄弟卡片扣款后广播此事件，钱包余额与流水随之刷新
@@ -241,7 +242,7 @@ export function WalletSection({ lang, dict, paymentClosed }: {
                             </p>
                         )}
                     </div>
-                    {paymentClosed ? <div className="max-w-xs">{paymentClosed}</div> : <Button
+                    {paymentClosed ? <div className="max-w-xs">{paymentClosed}</div> : SELLS_TOP_UP && <Button
                         onClick={() => setRechargeOpen(true)}
                         className="bg-king-forest hover:bg-king-forest/90 font-bold"
                     >
