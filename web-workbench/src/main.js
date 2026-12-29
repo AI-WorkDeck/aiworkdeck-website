@@ -193,8 +193,12 @@ async function selectProject(id){if(state.busy||importing||historyBusy)return;if
 // Every question gets its own <dialog>: the result and the late close event of an earlier one stay on the element it leaves behind.
 function openDialog(html){
  const old=$('#dialog'),dialog=document.createElement('dialog');dialog.id='dialog';dialog.innerHTML=html;
- // The second half of a double click that opened this question is not an answer to it
- dialog.addEventListener('click',e=>{if(e.detail>1&&e.target.closest('.danger-button'))e.preventDefault()});
+ dialog.querySelector('h2').id='dialog-title';dialog.setAttribute('aria-labelledby','dialog-title');
+ // The rest of a double click that opened this question is not an answer to it, whichever button it lands on
+ let clicked=false;
+ dialog.addEventListener('click',e=>{if(e.detail>1&&!clicked){e.preventDefault();e.stopPropagation()}else clicked=true},true);
+ // Enter that picks an input method candidate does not submit the form (Safari reports it after compositionend, as 229)
+ dialog.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.isComposing||e.keyCode===229))e.preventDefault()});
  if(old.open)old.close('cancel');old.replaceWith(dialog);dialog.showModal();return dialog;
 }
 function modal({title,description='',value=null,confirm=t('确定','Confirm'),danger=false}){
