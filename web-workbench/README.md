@@ -64,6 +64,8 @@ Native edits are read back and saved through the IndexedDB version check. Stop p
 
 `node tests/ime-preedit-browser.mjs` checks the real built DOCX iframe using Chromium CDP composition: visible native preedit text/caret, selection and horizontal scrolling, Chinese text commit, save and reload. Requests are restricted to local read-only preview resources; it makes no AI calls. This verifies browser composition handling, not a physical operating-system IME. The selected upstream patch and base snapshot are recorded separately in `source-manifest.json` and `UPSTREAM.md`.
 
+`npm run test:caret-box-browser` checks that this box sits under the caret and leaves the line being typed readable, and that the size menu works. The box is placed by `scripts/ime-caret-transform.mjs`, which changes the pinned editor while building. The system candidate window itself is not visible to the test.
+
 ### Temporary project and local copies
 
 A stable temporary project is always available in the project picker. Existing projects,
