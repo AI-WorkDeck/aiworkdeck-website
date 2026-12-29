@@ -225,7 +225,17 @@ jobs:
           shasum -a 256 "$RUNNER_TEMP/web-workbench.tar.gz" | awk '{print $1}' > "$RUNNER_TEMP/web-workbench.sha256"
       - name: Web workbench in Firefox
         timeout-minutes: 5
+        env:
+          ARTIFACT_DIR: ${{ runner.temp }}/firefox-browser
         run: firefox --version && npm run test:firefox-browser --prefix web-workbench
+      - name: Screenshot and console log of a failed Firefox run
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: firefox-browser
+          path: ${{ runner.temp }}/firefox-browser
+          if-no-files-found: ignore
+          retention-days: 3
       # Only deployment jobs consume this package. PR/push still run every build and verification below.
       # master push also uploads (1-day retention) so ship.sh reuses the merge's run instead of dispatching a duplicate CI.
       - name: Upload reviewed Web package for deployment

@@ -124,9 +124,10 @@ test('build adaptation composes with fonts and rejects every changed pinned inse
   assert.ok(mapped.indexOf('await runtimeTransport.ready') > mapped.indexOf('await Promise.all(fontList'));
   assert.match(mapped,/onRuntimeInitialized: function/);
   assert.match(mapped,/runtimeTransport\.dispose\(\); resizeObserver\.disconnect/);
-  assert.match(mapped,/new Blob\(\s*\[enginePrelude \+ langShim/);
+  assert.match(mapped,/new Blob\(\s*\[langShim \+/); // workers keep Atomics.waitAsync
+  assert.match(mapped,/ready = true\n\s+if \(isFirefox\) \{[^}]+\} else resizeCanvas\(true\)/);
   assert.ok(mapped.indexOf('(0, eval)(enginePrelude)') < mapped.indexOf("s.src = sofficeBaseUrl + 'soffice.js'"));
-  for (const marker of ['    let dispose = () => {}','    const injections = []','    const Module = {','dispose = () => { if (disposed) return; disposed = true; resizeObserver.disconnect() }']) {
+  for (const marker of ['    let dispose = () => {}','    const injections = []','    const Module = {','dispose = () => { if (disposed) return; disposed = true; resizeObserver.disconnect() }','        resizeCanvas(true)\n']) {
     assert.throws(() => mapRuntimeTransport(source.replace(marker,marker + '\n' + marker),'/runtime.js'),/pinned runtime boot block/);
     assert.throws(() => mapRuntimeTransport(source.replace(marker,''),'/runtime.js'),/pinned runtime boot block/);
   }
