@@ -26,7 +26,8 @@ ok http://127.0.0.1:3000/zh/start
 
 # --- Behind nginx
 sudo apt-get install -y -qq nginx > /dev/null
-block nginx proxy_pass | sed -e 's|# ssl_certificate and ssl_certificate_key|ssl_certificate /tmp/site.crt; ssl_certificate_key /tmp/site.key;|' -e "s|www.example.com|$site $files|" | sudo tee /etc/nginx/sites-enabled/default > /dev/null
+# GitHub runners may run an outbound proxy on 127.0.0.2:443, so a wildcard listen cannot bind; listen on 127.0.0.1 only.
+block nginx proxy_pass | sed -e 's|listen 443 ssl;|listen 127.0.0.1:443 ssl;|' -e 's|# ssl_certificate and ssl_certificate_key|ssl_certificate /tmp/site.crt; ssl_certificate_key /tmp/site.key;|' -e "s|www.example.com|$site $files|" | sudo tee /etc/nginx/sites-enabled/default > /dev/null
 sudo nginx -t
 sudo systemctl restart nginx || { sudo journalctl -u nginx --no-pager -n 40; sudo tail -20 /var/log/nginx/error.log; sudo ss -ltnp; exit 1; }
 ok https://$site/zh/start
