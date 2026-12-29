@@ -2,6 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 export const TEMPORARY_PROJECT_ID = "temporary-project";
+// Deleted documents wait under this project id, which is never listed, and remember where they came from.
+const DELETED_ID = "recently-deleted";
+export const KEEP_DELETED_DAYS = 30;
+const DAY = 24 * 60 * 60 * 1000;
+const isExpired = (file, now) => now - file.deletedAt >= KEEP_DELETED_DAYS * DAY;
 
 // Before per-account scoping every user shared this single database name.
 export const LEGACY_DATABASE_NAME = "ai-workdeck-web-workbench";
@@ -251,7 +256,7 @@ export async function openWorkspace({ indexedDB = globalThis.indexedDB, scope = 
     getFile(fileId) {
       return run(FILES, "readonly", async (tx) => {
         const file = await requestResult(tx.objectStore(FILES).get(fileId));
-        if (!file) return undefined;
+        if (!file || file.deletedAt) return undefined;
         return { ...file, bytes: new Uint8Array(file.bytes) };
       });
     },
@@ -270,20 +275,51 @@ export async function openWorkspace({ indexedDB = globalThis.indexedDB, scope = 
       return run(FILES, "readwrite", async (tx) => {
         const store = tx.objectStore(FILES);
         const file = await requestResult(store.get(fileId));
-        if (!file) throw new Error("File not found");
+        if (!file || file.deletedAt) throw new Error("File not found");
         file.name = nextName;
         file.updatedAt = new Date().toISOString();
         store.put(file);
         return { ...file, bytes: new Uint8Array(file.bytes) };
       });
     },
-    deleteFile(fileId) {
+    /** Moves a document to "recently deleted"; only eraseFile and purgeExpiredFiles remove its content. */
+    deleteFile(fileId, now = Date.now()) {
       return run(FILES, "readwrite", async (tx) => {
         const store = tx.objectStore(FILES);
         const file = await requestResult(store.get(fileId));
-        if (!file) return false;
-        store.delete(fileId);
+        if (!file || file.deletedAt) return false;
+        store.put({ ...file, projectId: DELETED_ID, deletedFrom: file.projectId, deletedAt: now });
         return true;
+      });
+    },
+    /** Newest first. */
+    listDeletedFiles(now = Date.now()) {
+      return run(FILES, "readonly", async (tx) => (await requestResult(tx.objectStore(FILES).index("projectId").getAll(DELETED_ID)))
+        .filter((file) => !isExpired(file, now))
+        .sort((a, b) => b.deletedAt - a.deletedAt)
+        .map((file) => ({ ...file, daysLeft: Math.min(KEEP_DELETED_DAYS, Math.ceil(KEEP_DELETED_DAYS - (now - file.deletedAt) / DAY)) })));
+    },
+    /** Puts a document back where it was, or in the temporary project when that is gone. Null when it is not deleted. */
+    restoreFile(fileId) {
+      return run([PROJECTS, FILES], "readwrite", async (tx) => {
+        const store = tx.objectStore(FILES);
+        const found = await requestResult(store.get(fileId));
+        if (!found?.deletedAt) return null;
+        const { deletedFrom, deletedAt, ...file } = found;
+        file.projectId = await requestResult(tx.objectStore(PROJECTS).get(deletedFrom)) ? deletedFrom : TEMPORARY_PROJECT_ID;
+        store.put(file);
+        return { ...file, bytes: new Uint8Array(file.bytes) };
+      });
+    },
+    eraseFile(fileId) {
+      return run(FILES, "readwrite", (tx) => { tx.objectStore(FILES).delete(fileId); });
+    },
+    purgeExpiredFiles(now = Date.now()) {
+      return run(FILES, "readwrite", async (tx) => {
+        const store = tx.objectStore(FILES);
+        const expired = (await requestResult(store.index("projectId").getAll(DELETED_ID))).filter((file) => isExpired(file, now));
+        for (const file of expired) store.delete(file.id);
+        return expired.length;
       });
     },
     saveFile(fileId, bytes, expectedVersion) {
@@ -291,7 +327,7 @@ export async function openWorkspace({ indexedDB = globalThis.indexedDB, scope = 
       return run(FILES, "readwrite", async (tx) => {
         const store = tx.objectStore(FILES);
         const file = await requestResult(store.get(fileId));
-        if (!file) throw new Error("File not found");
+        if (!file || file.deletedAt) throw new Error("File not found");
         if (!Number.isInteger(expectedVersion) || file.version !== expectedVersion) {
           const error = new Error("File version conflict");
           error.code = "VERSION_CONFLICT";

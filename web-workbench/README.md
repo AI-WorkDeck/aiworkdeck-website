@@ -77,6 +77,10 @@ including legacy history, is retained. This is browser-local storage, not Java/c
 synchronization. New controls have tokens for all 20 website locales; existing editor text
 continues to use its current Chinese/English support.
 
+Deleting a document moves it to “Recently deleted” for 30 days (`storage.js`); expired ones are removed when the
+workspace opens. “Clear my local data” removes them too, and the ZIP backup contains them in their own folder. A low
+storage warning never deletes anything. Browser test: `npm run test:recently-deleted-browser`.
+
 Regression: `npm test`; after preparing assets and building, run
 `node tests/project-copy-browser.mjs` with an isolated Edge profile (created by the test).
 The browser regression uses synthetic local data and makes no paid AI calls.

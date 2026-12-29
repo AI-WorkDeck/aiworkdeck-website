@@ -1,0 +1,128 @@
+// SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import test from "node:test";
+import assert from "node:assert/strict";
+import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
+import JSZip from "jszip";
+import { openWorkspace, TEMPORARY_PROJECT_ID, KEEP_DELETED_DAYS } from "../src/storage.js";
+import { countScopeFiles, countGuestDocuments, exportScopeZip } from "../src/account-scope.js";
+import { storageLow } from "../src/storage-space.js";
+import { projectLocales } from "../src/project-locales.js";
+
+globalThis.IDBKeyRange ??= IDBKeyRange;
+const DAY = 86400000;
+
+async function setup(scope = "guest") {
+  const indexedDB = new IDBFactory(), db = await openWorkspace({ indexedDB, scope });
+  await db.ensureTemporaryProject();
+  const project = await db.createProject("Drafts");
+  const file = await db.createFile({ projectId: project.id, name: "a.docx", bytes: new Uint8Array([1, 2]) });
+  return { indexedDB, db, project, file };
+}
+
+test("a deleted document leaves its project and comes back unchanged", async () => {
+  const { db, project, file } = await setup();
+  await db.saveFile(file.id, new Uint8Array([3, 4]), 1);
+  assert.equal(await db.deleteFile(file.id), true);
+  assert.equal(await db.deleteFile(file.id), false, "deleting twice changes nothing");
+  assert.deepEqual(await db.listFiles(project.id), []);
+  assert.equal(await db.getFile(file.id), undefined);
+  await assert.rejects(db.renameFile(file.id, "b.docx"), /File not found/);
+  await assert.rejects(db.saveFile(file.id, new Uint8Array([9]), 2), /File not found/);
+  const target = await db.createProject("Target");
+  await assert.rejects(db.copyToProject({ sourceId: project.id, targetId: target.id, fileIds: [file.id] }), /Source file not found/);
+  const [entry] = await db.listDeletedFiles();
+  assert.deepEqual([entry.id, entry.name, entry.daysLeft], [file.id, "a.docx", KEEP_DELETED_DAYS]);
+  const restored = await db.restoreFile(file.id);
+  assert.deepEqual([restored.id, restored.projectId, restored.name, restored.version, [...restored.bytes]], [file.id, project.id, "a.docx", 2, [3, 4]]);
+  assert.equal("deletedAt" in restored || "deletedFrom" in restored, false);
+  assert.equal(await db.restoreFile(file.id), null, "restoring twice changes nothing");
+  assert.equal((await db.listFiles(project.id)).length, 1);
+  assert.deepEqual(await db.listDeletedFiles(), []);
+  assert.equal((await db.saveFile(file.id, new Uint8Array([5]), 2)).version, 3);
+  db.close();
+});
+
+test("a document whose project is gone comes back in the temporary project", async () => {
+  const { db, project, file } = await setup();
+  await db.deleteFile(file.id);
+  await db.deleteProject(project.id);
+  assert.equal((await db.restoreFile(file.id)).projectId, TEMPORARY_PROJECT_ID);
+  db.close();
+});
+
+test("only documents deleted 30 days ago or more are removed for good", async () => {
+  const { db, project, file } = await setup();
+  const second = await db.createFile({ projectId: project.id, name: "b.docx", bytes: new Uint8Array([7]) });
+  const kept = await db.createFile({ projectId: project.id, name: "c.docx", bytes: new Uint8Array([8]) });
+  const now = Date.now();
+  await db.deleteFile(file.id, now - 30 * DAY);
+  await db.deleteFile(second.id, now - 30 * DAY + 60000);
+  assert.deepEqual((await db.listDeletedFiles(now)).map((f) => [f.name, f.daysLeft]), [["b.docx", 1]]);
+  assert.equal(await db.purgeExpiredFiles(now), 1);
+  assert.equal(await db.restoreFile(file.id), null);
+  assert.equal((await db.restoreFile(second.id)).name, "b.docx");
+  assert.equal((await db.getFile(kept.id)).name, "c.docx");
+  db.close();
+});
+
+test("deleting for good removes the content", async () => {
+  const { db, file } = await setup();
+  await db.deleteFile(file.id);
+  await db.eraseFile(file.id);
+  assert.deepEqual(await db.listDeletedFiles(), []);
+  assert.equal(await db.restoreFile(file.id), null);
+  db.close();
+});
+
+test("another account's store with only recently deleted documents is not empty, and the backup has them", async () => {
+  const { indexedDB, db, file } = await setup("u-aaaaaaaaaaaaaaaa");
+  await db.deleteFile(file.id);
+  db.close();
+  assert.equal(await countScopeFiles("u-aaaaaaaaaaaaaaaa", { indexedDB }), 1, "it would otherwise be tidied away silently");
+  const { count, bytes } = await exportScopeZip("u-aaaaaaaaaaaaaaaa", { indexedDB });
+  assert.equal(count, 1);
+  assert.deepEqual(Object.keys((await JSZip.loadAsync(bytes)).files), ["Recently deleted/", "Recently deleted/a.docx"]);
+});
+
+test("the guest notice does not count documents the guest deleted", async () => {
+  const { indexedDB, db, file } = await setup();
+  await db.deleteFile(file.id);
+  db.close();
+  assert.equal(await countGuestDocuments({ indexedDB }), 0);
+});
+
+test("storage is low when the browser says so, or refuses the space when asked", async () => {
+  const MB = 1024 * 1024, calls = [];
+  const storage = (left, { limit = Infinity, error = "QuotaExceededError" } = {}) => ({
+    estimate: async () => ({ usage: 5 * MB, quota: (5 + left) * MB }),
+    getDirectory: async () => ({
+      getFileHandle: async () => ({ createWritable: async () => ({
+        truncate: async (size) => { if (size > limit * MB) throw Object.assign(new Error(), { name: error }); },
+        abort: async () => { calls.push("abort"); },
+      }) }),
+      removeEntry: async () => { calls.push("remove"); },
+    }),
+  });
+  assert.equal(await storageLow(storage(99)), true);
+  assert.equal(await storageLow(storage(10240)), false);
+  assert.equal(await storageLow(storage(10240, { limit: 90 })), true, "Chrome reports 10 GB free but has less");
+  assert.deepEqual(calls, ["abort", "remove", "abort", "remove"], "nothing is left behind");
+  assert.equal(await storageLow(storage(10240, { limit: 90, error: "SecurityError" })), false, "any other refusal is not a full storage");
+  assert.equal(await storageLow({ estimate: async () => ({ usage: 0, quota: 10240 * MB }) }), false, "no private files: trust the estimate");
+  assert.equal(await storageLow(undefined), false);
+});
+
+test("recently deleted has every text in every site locale", async () => {
+  const { deletedLocales } = await import("../src/deleted-locales.js");
+  assert.deepEqual(Object.keys(deletedLocales).sort(), Object.keys(projectLocales).sort());
+  const slots = (s) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
+  for (const [locale, texts] of Object.entries(deletedLocales)) {
+    assert.deepEqual(Object.keys(texts), Object.keys(deletedLocales.en));
+    for (const [key, value] of Object.entries(texts)) {
+      assert.ok(typeof value === "string" && value.length, `${locale}.${key}`);
+      assert.deepEqual(slots(value), slots(deletedLocales.en[key]), `${locale}.${key}`);
+    }
+    for (const key of ["deleteHint", "description"]) assert.match(texts[key], new RegExp(`\\b${KEEP_DELETED_DAYS}|${KEEP_DELETED_DAYS}`), `${locale}.${key}`);
+  }
+});
