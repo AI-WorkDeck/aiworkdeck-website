@@ -17,6 +17,7 @@ export async function launchBrowser(options={}){
  const browser=await puppeteer.launch({...options,args:[...(options.args||[]),tag]}),close=browser.close.bind(browser);
  // On a busy computer Chrome sometimes never answers "close"; the test is over by then, so do not wait for it.
  browser.close=async()=>{let timer;await Promise.race([close().catch(()=>{}),new Promise(resolve=>{timer=setTimeout(resolve,5000)})]);clearTimeout(timer);
-  const chrome=browser.process();if(chrome.exitCode===null&&chrome.signalCode===null){const gone=once(chrome,'exit');chrome.kill('SIGKILL');await gone}};
+  const chrome=browser.process();if(chrome.exitCode===null&&chrome.signalCode===null){const gone=once(chrome,'exit');chrome.kill('SIGKILL');await gone}
+  for(const pipe of chrome.stdio)pipe?.destroy()}; // a killed browser's helpers can keep these open, and the test would never end
  return browser;
 }

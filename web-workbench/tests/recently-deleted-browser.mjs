@@ -51,7 +51,8 @@ const settings=page=>page.evaluate(async()=>{const db=await new Promise(ok=>{ind
  const all=await new Promise(ok=>{db.transaction('settings').objectStore('settings').getAll().onsuccess=e=>ok(e.target.result)});db.close();return JSON.stringify(all)});
 const clearAll=async page=>{await page.bringToFront();await page.$eval('[data-action="clear-local"]',e=>e.click());await page.waitForSelector('dialog[open] [value=delete]',{visible:true});await wait(200);
  await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),page.click('dialog[open] [value=delete]')]);await ready(page)};
-const saysCleared=page=>page.waitForFunction(()=>!document.querySelector('#toast').hidden&&/cleared in another tab/.test(document.querySelector('#toast').textContent),{timeout:30000});
+// Asked while the page is loading again: there may be no toast yet, and waiting by animation frame then sometimes never answers
+const saysCleared=page=>page.waitForFunction(()=>{const toast=document.querySelector('#toast');return !!toast&&!toast.hidden&&/cleared in another tab/.test(toast.textContent)},{timeout:30000,polling:100});
 const text=async page=>{await page.waitForFunction(()=>document.querySelector('#save-button').dataset.status==='saved');return page.evaluate(async()=>{
  const {createIframeEditorExecutor}=await import('/test-support/useZetaOfficeWebview.js');window.engine??=createIframeEditorExecutor(document.querySelector('#editor-container iframe'));
  return (await engine.executeCommand('get_document_text',{__agent:true,maxParagraphs:500})).paragraphs.map(p=>p.text).join('\n')})};
