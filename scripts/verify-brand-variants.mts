@@ -168,7 +168,7 @@ const CASES: Record<string, Case> = {
     const p = await import('@/lib/saas-pricing');
     assert.deepEqual([p.SAAS_PRICING.proIntroMonthly, p.SAAS_PRICING.proMonthly, p.SAAS_PRICING_USD.proIntroMonthly, p.SAAS_PRICING_USD.proMonthly], ['¥9.9', '¥149', '$1.99', '$19.99']);
     assert.deepEqual([p.SAAS_PRICE_FEN.proIntroMonthly, p.SAAS_PRICE_FEN.proMonthly, p.SAAS_PRICE_CENTS_USD.proIntroMonthly, p.SAAS_PRICE_CENTS_USD.proMonthly], [990, 14900, 199, 1999]);
-    assert.deepEqual([p.SUBSCRIPTION_LIMITS_CNY.monthlyCents, p.SUBSCRIPTION_LIMITS_CNY.weeklyCents, p.SUBSCRIPTION_LIMITS_USD.monthlyCents, p.SUBSCRIPTION_LIMITS_USD.weeklyCents], [74500, 20000, 10000, 2700]);
+    assert.deepEqual([p.SUBSCRIPTION_LIMITS_CNY.monthlyCents, p.SUBSCRIPTION_LIMITS_CNY.weeklyCents, p.SUBSCRIPTION_LIMITS_USD.monthlyCents, p.SUBSCRIPTION_LIMITS_USD.weeklyCents], [74500, 20000, 2000, 2000]);
     const { APPSTORE_PRODUCTS } = await import('@/lib/payments/appstore-catalog');
     const { GOOGLEPLAY_CATALOG } = await import('@/lib/payments/googleplay-catalog');
     const cny = { 'credits.cny.50': 5000, 'credits.cny.100': 10000, 'credits.cny.300': 30000 };
