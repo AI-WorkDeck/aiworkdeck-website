@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import { getDb } from '../db';
 import * as mgmt from '../openrouter-mgmt';
-import { closedBlockConfig, effectivePolicyId, hasRetentionLock, RETENTION_LOCK, type ClosedBlockConfig } from './closed-block';
+import { closedBlockConfig, effectivePolicyId, hasRetentionLock, keyAccountFingerprint, RETENTION_LOCK, type ClosedBlockConfig } from './closed-block';
 
 type State = mgmt.PolicyAssignmentState;
 interface Target { label: string; id: string; config: Record<string, unknown> }
@@ -70,7 +70,7 @@ export async function bindRetentionLock(opts: { apply?: boolean; userIds?: strin
     if (opts.apply && !opts.record) throw new Error('record_required: --apply needs --record=<new file>');
     const all = getDb().prepare('SELECT userId, orKeyHash, mgmtAccount FROM openrouter_keys WHERE disabledAt IS NULL ORDER BY id').all() as { userId: string; orKeyHash: string; mgmtAccount: string | null }[];
     const wanted = all.filter(r => !opts.userIds || opts.userIds.includes(r.userId));
-    const rows = wanted.filter(r => r.mgmtAccount === mgmt.currentMgmtAccount());
+    const rows = wanted.filter(r => keyAccountFingerprint(r.mgmtAccount) === mgmt.currentMgmtAccount());
     const { targets, problems } = await readTargets(cfg);
     const report: BindReport = { problems, lines: [], otherAccount: wanted.length - rows.length, stopped: false };
     const line = (r: { userId: string; orKeyHash: string }, action: BindLine['action'], more: Partial<BindLine> = {}) => ({ userId: r.userId, key: short(r.orKeyHash), action, ...more });
@@ -108,10 +108,15 @@ export async function bindRetentionLock(opts: { apply?: boolean; userIds?: strin
     return report;
 }
 
-/** Put the keys in a record file back as they were, last one first. A key changed since then stops the run. */
-export async function restoreBindings(file: string, opts: { apply?: boolean } = {}): Promise<BindReport> {
-    const cfg = config();
-    const entries = fs.readFileSync(file, 'utf-8').split('\n').filter(Boolean).map(l => JSON.parse(l) as Entry).reverse();
+/**
+ * Put the keys in a record file back as they were, last one first; `userIds` limits it to those users. A key changed since
+ * then stops the run. "none" is not needed: it is taken out of the configuration first, or the next request binds again.
+ */
+export async function restoreBindings(file: string, opts: { apply?: boolean; userIds?: string[] } = {}): Promise<BindReport> {
+    const cfg = closedBlockConfig();
+    if (!cfg || !mgmt.currentMgmtAccount()) throw new Error('not_configured: OPENROUTER_CLOSED_BLOCK_* and OPENROUTER_PROVISIONING_KEY are required');
+    const entries = fs.readFileSync(file, 'utf-8').split('\n').filter(Boolean).map(l => JSON.parse(l) as Entry)
+        .filter(e => !opts.userIds || opts.userIds.includes(e.userId)).reverse();
     const report: BindReport = { problems: [], lines: [], otherAccount: 0, stopped: false };
     for (const e of entries) {
         const line = (action: BindLine['action'], reason?: string) => { report.lines.push({ userId: e.userId, key: short(e.hash), action, ...(reason ? { reason } : {}) }); };

@@ -17,7 +17,7 @@ import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
 import { canCircleUserCallOverseasModel, getUserCircleFirm } from '@/lib/circle-firms';
 import { bqtLinkedLawyer } from '@/lib/bqt-member';
 import { requestRegion } from '@/lib/platform-ai/person-region';
-import { ensureClosedBlock, noteClosedBlockChecked, UNCONFIRMED } from '@/lib/platform-ai/closed-block';
+import { ensureClosedBlock, noteClosedBlockChecked, releasedFor, UNCONFIRMED } from '@/lib/platform-ai/closed-block';
 import { accountOfRow, keyAccountFor, twoAccountMode } from '@/lib/openrouter-account-routing';
 import { queueKeyReplacement } from '@/lib/openrouter-keys';
 import { withQuotaLock } from '@/lib/ai-quota';
@@ -184,7 +184,7 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-        const state = await syncAiQuota(user.id, mintOpts);
+        const state = await syncAiQuota(user.id, { ...mintOpts, region });
         if (!(await stillSignedIn())) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
         const row = getActiveKeyRow(user.id);
         if (!state.hasKey || !row?.encKey || wrongAccount(row)) {
@@ -193,8 +193,9 @@ export async function POST(request: NextRequest) {
                 { status: 409 }
             );
         }
-        // item 302: a new key starts under the workspace default block; opt it out per family where this region allows
-        if (!(await ensureClosedBlock(row.orKeyHash, region)).ok) throw new Error(UNCONFIRMED);
+        // item 302: a new key starts under the workspace default block; opt it out per family where this region allows.
+        // With the retention lock on that was done and read back before the key was started
+        if (!releasedFor(row.orKeyHash, region) && !(await ensureClosedBlock(row.orKeyHash, region)).ok) throw new Error(UNCONFIRMED);
         noteClosedBlockChecked(row.orKeyHash, region);
         return NextResponse.json({
             provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1',

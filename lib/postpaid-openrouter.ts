@@ -14,6 +14,7 @@ import { addAiCharge,exactCents,sub } from './ai-carry';
 import { cloudState } from './postpaid';
 import { confirmNewKey,settleUsage,type QuotaState } from './ai-quota';
 import { confirmDefaultLock,lockNewKeys } from './platform-ai/closed-block';
+import type { AiRegion } from './platform-ai/ai-region';
 interface Budget {userId:string;ledgerId:number|null;remainingCents:number;state:string;generation:string;expiresAt:string;keyHash:string|null;settledUsageUsd:number;usageBaseUsd:number;chargedCents:number;fundingJson:string;exchangeRate:number;margin:number}
 const row=(userId:string)=>getDb().prepare('SELECT * FROM postpaid_external_budget WHERE userId=?').get(userId) as Budget|undefined;
 /**
@@ -42,7 +43,7 @@ export function releaseBudgetKey(db:Database.Database,userId:string,keyHash:stri
     return true;
 }
 /** A provider limit is an external reservation, never a second copy of available wallet funds. */
-export async function syncPostpaidOpenRouter(userId:string):Promise<QuotaState> {
+export async function syncPostpaidOpenRouter(userId:string,region?:AiRegion):Promise<QuotaState> {
     if(!mgmt.isMgmtConfigured())throw new Error('not_configured');
     const signedOut=lastFullSignOut(userId);
     const generation=randomUUID(),now=new Date().toISOString();
@@ -95,7 +96,7 @@ export async function syncPostpaidOpenRouter(userId:string):Promise<QuotaState> 
         const remainingUsd=Math.floor(budget.remainingCents/(budget.exchangeRate*budget.margin))/100;
         const disable=!!state.billing.overLimitAt||state.cloudAccess.frozen||remainingUsd<=0;
         if(!budget.keyHash&&remainingUsd>0&&!disable) {
-            const locked=lockNewKeys(mgmt.currentMgmtAccount());if(locked)await confirmDefaultLock();
+            const locked=lockNewKeys(mgmt.currentMgmtAccount());if(locked)await confirmDefaultLock(region);
             wroteProvider=true;const created=await mgmt.createKey(`awd-user-${userId}`,remainingUsd);
             const superseded=withTransaction(db=>{
                 db.prepare('INSERT INTO openrouter_keys(userId,orKeyHash,limitUsd,createdAt,encKey,settledUsageUsd,fundingJson,mgmtAccount) VALUES(?,?,?,?,?,0,?,?)').run(userId,created.hash,created.limitUsd,now,encryptKeyMaterial(created.key),budget.fundingJson,mgmt.currentMgmtAccount());
@@ -108,7 +109,7 @@ export async function syncPostpaidOpenRouter(userId:string):Promise<QuotaState> 
             // The password changed or the account closed while the key was being made: never hand it out. The next sync replaces it, or the closing disables it.
             if(superseded){wroteProvider=false;throw new Error(superseded);}
             // Not confirmed: the key stays queued, so the next sync stops it and the reservation moves on, as above
-            if(locked)try{await confirmNewKey(userId,created.hash,signedOut);}catch(error){wroteProvider=false;throw error;}
+            if(locked)try{await confirmNewKey(userId,created.hash,signedOut,region);}catch(error){wroteProvider=false;throw error;}
             budget=row(userId)!;key=getActiveKeyRow(userId);
         } else if(budget.keyHash) {
             wroteProvider=true;await mgmt.setPostpaidKeyBudget(budget.keyHash,budget.settledUsageUsd+remainingUsd,disable);

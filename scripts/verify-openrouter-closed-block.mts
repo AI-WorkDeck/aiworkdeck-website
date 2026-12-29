@@ -683,6 +683,45 @@ await check('lock: a new key is stopped, read back, then started; the default is
     }
 });
 
+await check('lock: the policy for the region is set and read back while the new key is still stopped; calls per case', async () => {
+    const CASES: [string, string, string[], string[]][] = [ // country, target, before the key is made (cold), after it is stopped
+        ['US', 'none', ['GET policy default', 'GET policy none'], ['GET assignment', 'PUT assignment', 'GET assignment']],
+        ['VE', 'anthropic,openai', ['GET policy default', 'GET policy anthropic,openai'], ['GET assignment', 'PUT assignment', 'GET assignment']],
+        ['CN', 'default', ['GET policy default'], ['GET assignment']],
+    ];
+    const counts: string[] = [];
+    for (const [country, target, first, bind] of CASES) {
+        lockOff(); steps = [];
+        assert.equal((await from(user(), country)).status, 200);
+        const off = steps.length;
+        lockOn();
+        for (const warm of [false, true]) {
+            const u = user(); steps = []; let atStart: string | null = null;
+            fault = (m, _p, b) => { if (m === 'PATCH' && b.disabled === false) atStart = governing([...remote.values()].at(-1)!.a)!.name; return null; };
+            assert.equal((await from(u, country)).status, 200);
+            fault = null;
+            assert.equal(atStart, target, 'already under its policy when it is started');
+            assert.deepEqual(steps, [...(warm ? first.slice(0, 1) : first), 'POST key', 'PATCH disabled true', ...bind, 'PATCH disabled false']);
+            counts.push(`${country} ${warm ? 'warm' : 'cold'}: ${off} -> ${steps.length}`);
+        }
+    }
+    console.log(`  calls for a first key, lock off -> on: ${counts.join('; ')}`);
+    // the policy for the region has no lock: nothing is made
+    lockOn(); policies.get(O)!.config.enforce_zdr_xai = false; steps = [];
+    const u = user();
+    assert.equal((await from(u, 'US')).status, 502); assert.equal(rowsOf(u.id).length, 0);
+    // the read-back after the PUT fails: never started
+    lockOn(); let reads = 0;
+    const v = user();
+    fault = (m, p) => m === 'GET' && p.includes('/assignments/') && ++reads > 1 ? 503 : null;
+    steps = [];
+    assert.equal((await from(v, 'US')).status, 502); fault = null;
+    assert.ok(!steps.includes('PATCH disabled false')); assert.equal(usable(v.id).length, 0); assert.equal(pendingOf(v.id), 1);
+    // two first requests at once from different regions: one key, and each answer only after its own verdict was read back
+    const w = user(), both = await Promise.all([from(w, 'US'), from(w, 'CN')]);
+    assert.ok(both.every(r => r.status === 200)); assert.equal(usable(w.id).length, 1);
+});
+
 /** each way the sequence after "POST key" can break; `n` counts matching calls */
 const breaks: [string, (m: string, p: string, body: Record<string, unknown>) => boolean][] = [
     ['stop', (m, _p, b) => m === 'PATCH' && b.disabled === true],
@@ -768,6 +807,66 @@ await check('lock: password change, account closing or the queue job while a key
     assert.equal((getDb().prepare('SELECT encKey FROM openrouter_keys WHERE orKeyHash = ?').get(made[0][0]) as { encKey: string | null }).encKey, null);
 });
 
+/** Run `fn` when our start of a new key reaches OpenRouter, while the user is asking for it. Returns the key it was about. */
+async function atStart(fn: (id: string, hash: string) => Promise<void> | void, wait = true) {
+    lockOn();
+    const u = user(), known = new Set(remote.keys()); let hit = '', reached = () => {};
+    const seen = new Promise<void>(r => { reached = r; });
+    fault = async (m, p, b) => {
+        if (hit || m !== 'PATCH' || b.disabled !== false) return null;
+        hit = decodeURIComponent(p.split('/').pop()!);
+        assert.ok(!known.has(hit));
+        try { await fn(u.id, hit); } finally { reached(); }
+        return wait ? null : new Promise<null>(() => {}); // the process ends here: no answer, and nothing after it runs
+    };
+    const asked = from(u, 'CN');
+    if (wait) assert.equal((await asked).status, 502); else await seen;
+    fault = null;
+    return remote.get(hit)!;
+}
+const closeAccount = async (id: string) => {
+    getDb().prepare('UPDATE credit_lots SET remainingCents = 0 WHERE userId = ?').run(id);
+    assert.ok('deletedAt' in await deleteAccount(id));
+};
+const lost = () => { throw new TypeError('socket hang up'); };
+const minutes = (m: number) => new Date(Date.now() + m * 60_000);
+
+await check('lock: account closed while the start is under way and its answer is lost → stopped for good', async () => {
+    const k = await atStart(async (id, hash) => { await closeAccount(id); remote.get(hash)!.disabled = false; lost(); });
+    assert.equal(k.disabled, false, 'started at OpenRouter although we got no answer');
+    await finishKeyReplacements();
+    assert.equal(k.disabled, true, 'the every-minute job stops it');
+});
+
+await check('lock: closing done first, the start takes effect only later, even after the queue job confirmed the stop', async () => {
+    const soon = await atStart(async id => { await closeAccount(id); await finishClosings(); lost(); });
+    soon.disabled = false; // arrives before the next run of the job
+    await finishKeyReplacements();
+    assert.equal(soon.disabled, true);
+    const late = await atStart(async id => { await closeAccount(id); await finishClosings(); lost(); });
+    await finishKeyReplacements();
+    assert.equal(late.disabled, true);
+    for (const at of [2, 4]) { // each time after the stop was confirmed
+        late.disabled = false;
+        await finishKeyReplacements(minutes(at));
+        assert.equal(late.disabled, true, `read again and stopped (${at} min)`);
+    }
+});
+
+await check('lock: the same without closing: the user got an error, the start takes effect later', async () => {
+    const k = await atStart(lost);
+    await finishKeyReplacements();
+    k.disabled = false;
+    await finishKeyReplacements(minutes(2));
+    assert.equal(k.disabled, true);
+});
+
+await check('lock: the process ends between the start and its answer while the account is being closed', async () => {
+    const k = await atStart(async (id, hash) => { await closeAccount(id); remote.get(hash)!.disabled = false; }, false);
+    await finishKeyReplacements(); await finishKeyReplacements(minutes(2));
+    assert.equal(k.disabled, true);
+});
+
 await check('lock: a key stopped by hand is not started again by a sync', async () => {
     lockOn();
     const u = user();
@@ -849,6 +948,28 @@ await check('bind script: read only by default; conflicts and unready policies s
     assert.equal(no.stopped, true); assert.equal(no.lines[0].action, 'conflict'); assert.deepEqual(keyOf(open.id).a.policy_ids, [P.google]);
     lockOff();
     await assert.rejects(bindRetentionLock({}), /not_configured/);
+
+    // as in the handbook: "none" is taken out first, then the keys go back; --users limits that too
+    lockOn(); keyOf(open.id).a = JSON.parse(start)[0]; policies.set(X, { name: 'older', is_workspace_default: false, config: { ignored_models: [...BASE.openai] } });
+    assert.equal(state(), start);
+    await bindRetentionLock({ userIds: four, apply: true, record: 'r4.jsonl' });
+    lockOff();
+    const one = await restoreBindings('r4.jsonl', { apply: true, userIds: [own.id] });
+    assert.deepEqual(one.lines.map(l => [l.userId, l.action]), [[own.id, 'restored']]);
+    assert.deepEqual(keyOf(open.id).a.policy_ids, [O], 'not asked for: left alone');
+    assert.deepEqual((await restoreBindings('r4.jsonl', { apply: true })).lines.map(l => l.action), ['none', 'restored']);
+    assert.equal(state(), start);
+
+    // a key from before accounts were recorded belongs to the only account there is, or to the retired one if configured
+    lockOn();
+    getDb().prepare('UPDATE openrouter_keys SET mgmtAccount = NULL WHERE userId = ?').run(open.id);
+    const old = await bindRetentionLock({ userIds: [open.id] });
+    assert.deepEqual([old.lines.map(l => l.action), old.otherAccount], [['bind'], 0]);
+    process.env.OPENROUTER_PROVISIONING_KEY_RETIRED = 'mgmt-synthetic-old';
+    const other = await bindRetentionLock({ userIds: [open.id] });
+    assert.deepEqual([other.lines.length, other.otherAccount], [0, 1]);
+    delete process.env.OPENROUTER_PROVISIONING_KEY_RETIRED;
+    lockOff();
 });
 
 await check('no key, key hash, IP or country in any log line', async () => {

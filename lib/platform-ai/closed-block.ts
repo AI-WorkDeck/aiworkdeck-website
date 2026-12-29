@@ -123,7 +123,7 @@ export function effectivePolicyId(state: mgmt.PolicyAssignmentState, cfg: Closed
 }
 
 /** The blocked set B of a region verdict: every family whose verdict is not true (a disabled family is blocked). */
-export function blockedSet(region: AiRegion): ClosedFamily[] {
+export function blockedSet(region: Pick<AiRegion, 'closedWeight'>): ClosedFamily[] {
     return CLOSED_FAMILIES.filter(f => region.closedWeight[f] !== true);
 }
 
@@ -153,6 +153,9 @@ export interface ClosedBlockResult {
     calls: number;
 }
 
+/** NULL = minted before tagging: the retired account when one is configured, otherwise the only (current) account. */
+export const keyAccountFingerprint = (account: string | null | undefined) => account ?? mgmt.retiredMgmtAccount() ?? mgmt.currentMgmtAccount();
+
 /** The block policies live on the current account; a key minted on another (retired) account is not ours to manage. */
 function onCurrentAccount(hash: string): boolean {
     const current = mgmt.currentMgmtAccount();
@@ -162,9 +165,7 @@ function onCurrentAccount(hash: string): boolean {
         account = (getDb().prepare('SELECT mgmtAccount FROM openrouter_keys WHERE orKeyHash = ? ORDER BY id DESC LIMIT 1')
             .get(hash) as { mgmtAccount: string | null } | undefined)?.mgmtAccount;
     } catch { account = undefined; }
-    // NULL = minted before tagging: the retired account when one is configured, otherwise the only (current) account
-    const fp = account ?? (mgmt.retiredMgmtAccount() ?? current);
-    return fp === current;
+    return keyAccountFingerprint(account) === current;
 }
 
 /** Bring one key's assignment in line with the region verdict of this request. One at a time per key, in the order asked. */
@@ -206,37 +207,57 @@ export function lockNewKeys(account: string | null, env: Env = process.env): boo
     return !!account && account === mgmt.currentMgmtAccount() && !!closedBlockConfig(env)?.openPolicyId;
 }
 
+/** Without a verdict a new key keeps the default, which blocks all three families. */
+type Verdict = Pick<AiRegion, 'closedWeight'>;
+const ALL_BLOCKED: Verdict = { closedWeight: { anthropic: false, openai: false, google: false } };
+
 /**
  * Before a key is made: a new key starts under the workspace default, so that policy must be the default and carry the
- * lock. Always read afresh. Checked first so that retries during a fault do not leave a row of stopped keys.
+ * lock. Always read afresh, together with the policy the key will get for this region (kept a few minutes, `policyLocked`).
+ * Checked first so that retries during a fault do not leave a row of stopped keys.
  */
-export async function confirmDefaultLock(env: Env = process.env): Promise<void> {
+export async function confirmDefaultLock(region: Verdict = ALL_BLOCKED, env: Env = process.env): Promise<void> {
     const cfg = closedBlockConfig(env);
     try {
-        const policy = await mgmt.getModelAvailabilityPolicy(cfg!.defaultPolicyId, cfg!.workspaceId);
-        if (policy.isWorkspaceDefault === true && hasRetentionLock(policy.config)) return;
+        const B = blockedSet(region), other = B.length === CLOSED_FAMILIES.length ? null : cfg!.policies[setKey(B)] ?? cfg!.openPolicyId!;
+        const [policy, otherLocked] = await Promise.all([mgmt.getModelAvailabilityPolicy(cfg!.defaultPolicyId, cfg!.workspaceId), other ? policyLocked(other, cfg!) : true]);
+        if (policy.isWorkspaceDefault === true && hasRetentionLock(policy.config)) {
+            lockSeen.set(cfg!.defaultPolicyId, Date.now());
+            if (otherLocked) return;
+            console.warn('[closed-block] the policy for this request does not carry the retention lock: no key made');
+            throw new Error(UNCONFIRMED);
+        }
         console.warn('[closed-block] the workspace default does not carry the retention lock: no key made');
-    } catch (e) { console.warn(`[closed-block] default policy read failed (${errInfo(e)}): no key made`); }
+    } catch (e) {
+        if (e instanceof Error && e.message === UNCONFIRMED) throw e;
+        console.warn(`[closed-block] default policy read failed (${errInfo(e)}): no key made`);
+    }
     throw new Error(UNCONFIRMED);
 }
 
 /**
- * A key just made: OpenRouter cannot create one stopped, so stop it, read back that the (locked) default governs it, then
- * start it. Throws on any failure; the caller has not handed the key out and keeps it queued for replacement.
+ * A key just made: OpenRouter cannot create one stopped, so stop it, read back that the (locked) default governs it, set
+ * and read back the policy for this region while it is still stopped, then start it. Throws on any failure; the caller has
+ * not handed the key out and queues it for replacement: a start without an answer may still take effect.
  */
-export async function releaseNewKey(hash: string, env: Env = process.env): Promise<void> {
+export async function releaseNewKey(hash: string, region: Verdict = ALL_BLOCKED, env: Env = process.env): Promise<void> {
     try {
         const cfg = closedBlockConfig(env)!;
         await mgmt.setKeyDisabled(hash, true);
-        if (effectivePolicyId(await mgmt.getKeyPolicyAssignment(hash, cfg.workspaceId), cfg) !== cfg.defaultPolicyId) throw new Error('not_default');
+        const state = await mgmt.getKeyPolicyAssignment(hash, cfg.workspaceId);
+        if (effectivePolicyId(state, cfg) !== cfg.defaultPolicyId) throw new Error('not_default');
+        const set = await applyClosedBlock(hash, region, cfg, state);
+        if (!set.ok) throw new Error('not_set');
         await mgmt.setKeyDisabled(hash, false);
+        if (set.status !== 'failed') note(hash, region, true);
     } catch (e) {
         console.warn(`[closed-block] new key not confirmed (${errInfo(e)}): it stays unused`);
         throw new Error(UNCONFIRMED);
     }
 }
 
-async function applyClosedBlock(hash: string, region: AiRegion, cfg: ClosedBlockConfig): Promise<ClosedBlockResult> {
+/** `known`: the state just read by the caller. */
+async function applyClosedBlock(hash: string, region: Verdict, cfg: ClosedBlockConfig, known?: mgmt.PolicyAssignmentState): Promise<ClosedBlockResult> {
     const B = blockedSet(region);
     let calls = 0;
     const unread = B.length === 0 && !cfg.openPolicyId; // may the key go out when its state cannot be read
@@ -244,7 +265,7 @@ async function applyClosedBlock(hash: string, region: AiRegion, cfg: ClosedBlock
     const covered = (s: mgmt.PolicyAssignmentState) => { const eb = effectiveBlocked(s, cfg); return B.every(f => eb.has(f)); };
 
     let state: mgmt.PolicyAssignmentState;
-    try { state = await read(); } catch (e) {
+    try { state = known ?? await read(); } catch (e) {
         console.warn(`[closed-block] assignment read failed (${errInfo(e)})${unread ? '' : ': key withheld'}`);
         return { ok: unread, status: 'failed', calls };
     }
@@ -299,9 +320,9 @@ const lockSeen = shared<number>('awd.closed-block.lock');
 /** Test only. */
 export function __resetClosedBlockThrottleForTests() { last.clear(); lockSeen.clear(); }
 
-const sigOf = (region: AiRegion) => JSON.stringify(region.closedWeight);
-function note(hash: string, region: AiRegion, confirmed: boolean) { last.set(hash, { sig: sigOf(region), at: Date.now(), confirmed }); }
-function recent(hash: string, region: AiRegion): Check | null {
+const sigOf = (region: Verdict) => JSON.stringify(region.closedWeight);
+function note(hash: string, region: Verdict, confirmed: boolean) { last.set(hash, { sig: sigOf(region), at: Date.now(), confirmed }); }
+function recent(hash: string, region: Verdict): Check | null {
     const prev = last.get(hash);
     return prev && prev.sig === sigOf(region) && Date.now() - prev.at < THROTTLE_MS ? prev : null;
 }
@@ -309,6 +330,11 @@ function recent(hash: string, region: AiRegion): Check | null {
 /** After ai-key: the next periodic read within the throttle window does not re-check the key. */
 export function noteClosedBlockChecked(hash: string, region: AiRegion) {
     if (!recent(hash, region)) note(hash, region, false);
+}
+
+/** With the lock on: `releaseNewKey` (or a check since) has read this key back with exactly this verdict. */
+export function releasedFor(hash: string, region: AiRegion, env: Env = process.env): boolean {
+    return !!closedBlockConfig(env)?.openPolicyId && !!recent(hash, region)?.confirmed;
 }
 
 /** Set the key to this verdict unless that was confirmed within the throttle window. Confirmed means `in_sync` or `changed`. */

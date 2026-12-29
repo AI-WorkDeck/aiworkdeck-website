@@ -62,10 +62,14 @@ async function disableLateKeys(userId: string, tombstone: string): Promise<void>
   }
 }
 
-/** 只用于远端已确认停用的 Key。本地的 disabledAt 不算数：那只表示不再发给客户端。 */
+/**
+ * 只用于远端已确认停用的 Key。本地的 disabledAt 不算数：那只表示不再发给客户端。
+ * 还在更换队列里的，可能有一个启用请求正在路上（lib/platform-ai/closed-block.ts 的 releaseNewKey），晚到会把它重新启用：放进回读清单，由定时任务再核对。
+ */
 export function retireStoppedKey(db: Database.Database, keyId: number, tombstone: string, at: string): void {
   db.transaction(() => {
     db.prepare('UPDATE openrouter_keys SET userId = ?, encKey = NULL, disabledAt = COALESCE(disabledAt, ?) WHERE id = ?').run(tombstone, at, keyId);
+    db.prepare('INSERT OR IGNORE INTO openrouter_rotated_key (keyId, retiredAt, lastCheckedAt, lastChangedAt) SELECT keyId, ?, ?, ? FROM openrouter_key_replacement WHERE keyId = ? AND doneAt IS NULL').run(at, at, at, keyId);
     db.prepare('UPDATE openrouter_key_replacement SET doneAt = COALESCE(doneAt, ?) WHERE keyId = ?').run(at, keyId);
   })();
 }
