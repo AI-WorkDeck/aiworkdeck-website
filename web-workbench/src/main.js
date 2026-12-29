@@ -578,7 +578,7 @@ async function restoreAgent(id){
  const m=state.messages.find(m=>m.agent?.runId===id);if(!m||m.copiedHistory)return;
  if(!await modal({title:t('撤销本轮文档改动？','Undo this run’s changes?'),description:t('恢复到本轮 AI 开始前的文档。若此后已修改文档，恢复会被拒绝，避免覆盖你的改动。','Restore the document from before this AI run. If it has changed since, restoration is refused to protect your edits.'),confirm:t('恢复文档','Restore document')}))return;
  if(state.aiRunning||state.busy||restorableAgentRun!==id)return;
- await state.session.restoreAgent(id);layOut();void state.session.repaint().catch(()=>{});m.restored=true;restorableAgentRun=null;renderMessages();await saveMessages();
+ await state.session.restoreAgent(id);m.restored=true;restorableAgentRun=null;renderMessages();await saveMessages();
 }
 
 async function sendChat(message){

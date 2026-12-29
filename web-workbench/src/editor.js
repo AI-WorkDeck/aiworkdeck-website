@@ -225,8 +225,8 @@ export class EditorSession{
    this.emit('saved');if(!readOnly)void this.rememberOpened();
   }catch(e){this.file=null;this.savedRevision=null;this.dirty=this.unverified=false;this.recoveryBytes=null;this.frame.hidden=true;this.emit('error',e.message);throw e}finally{this.loading=false}
  },{busy:true})}
- /** Paints the whole window again. The engine puts a paint on screen only while it handles the commands that follow. */
- async repaint(){await this.exec('set_chrome',{repaint:true});for(let i=0;i<5;i++){await new Promise(r=>setTimeout(r,100));await this.exec('set_chrome',{})}}
+ /** After a reload: lays the window out again and paints it until the bars that went have given their place to the page. */
+ async repaint(){this.frame.contentWindow?.dispatchEvent(new Event('resize'));for(let i=0;i<6;i++){await this.exec('set_chrome',{repaint:true});await new Promise(r=>setTimeout(r,100))}}
  assertWritable(){if(this.readOnly)throw Error('FORMAT_READ_ONLY')}
  command(action,params={}){this.agent?.invalidate();return this.run(async()=>{if(!this.file)throw Error('NO_DOCUMENT');this.assertWritable();const r=await this.exec(action,params);this.markDirty();await this.flush();return r},{busy:true})}
  snapshot(){return this.run(async()=>{

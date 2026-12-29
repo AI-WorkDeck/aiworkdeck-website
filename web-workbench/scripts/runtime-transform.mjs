@@ -40,9 +40,10 @@ export function mapReadOnlyLoad(code) {
     "    const bytes = Array.from(new Int8Array(u8.buffer, u8.byteOffset, u8.byteLength));\n    let view = null;\n    if (p.keepView) try { view = ctrl.getViewData(); } catch (e) { log('load_document: view not kept: ' + errStr(e)); }\n\n    // Retarget");
   replace("        catch (e) { log('load_document: previous model close failed: ' + errStr(e)); }\n      }",
     "        catch (e) { log('load_document: previous model close failed: ' + errStr(e)); }\n      }\n      if (view) try { returnToPlace(view); } catch (e) {\n        log('load_document: view not restored: ' + errStr(e));\n        try { ctrl.getViewCursor().gotoStart(false); } catch (e2) {}\n      }");
-  // Marks the whole window as needing paint. Without it a reload can leave the status bar or the previous page on screen.
+  // Paints the whole window now. Without it a reload can leave the status bar or the previous page on screen: the engine
+  // queues the paint behind other idle work, and got to it up to seven seconds later.
   replace("    const anyField = ['all',",
-    "    if (req.repaint) try { ctrl.getFrame().getContainerWindow().invalidate(1 | 8); } catch (e) { log('repaint failed: ' + errStr(e)); } // CHILDREN | UPDATE\n    const anyField = ['all',");
+    "    if (req.repaint) try { ctrl.getFrame().getContainerWindow().invalidate(1 | 8); css.awt.Toolkit.create(context).processEventsToIdle(); } catch (e) { log('repaint failed: ' + errStr(e)); } // CHILDREN | UPDATE\n    const anyField = ['all',");
   replace('function execCommand(reqId, action, params) {', `// Puts a reloaded document back where the one it replaces stood: "caret x;caret y;zoom;left;top;right;bottom" in twips.
 function returnToPlace(data) {
   const v = String(data).split(';').map(Number), cursor = ctrl.getViewCursor();
