@@ -1791,6 +1791,138 @@
         "Sicherheit: strengere Zugriffsprüfungen für Projekte und Dateien. Wenn Sie einen eigenen Server mit mehreren Nutzern betreiben, aktualisieren Sie bitte bald."
       ]
     },
+    "release0990": {
+      "headline": "Eine neue Projektübersicht, und die KI fragt, bevor sie eine Word-Datei direkt ändert, wenn eine Änderung nicht nachverfolgt werden kann",
+      "knownIssues": {
+        "title": "Bekannte Probleme",
+        "items": [
+          {
+            "what": "Wenn Sie nach dem Umbenennen eines Ordners einen neuen Ordner mit dem alten Namen anlegen, kann beim Hinzufügen einer Datei, deren Name im umbenannten Ordner schon verwendet wird, „Eine Datei mit diesem Namen ist bereits vorhanden“ erscheinen.",
+            "workaround": "Geben Sie der Datei einen anderen Namen, dann wird sie hinzugefügt. (Nur bei Projekten, deren Dateien in der App gespeichert sind.)"
+          },
+          {
+            "what": "Wenn Sie bei aktivierter Änderungsverfolgung einige Buchstaben innerhalb eines Hyperlinks ändern, ist der Rest dieses Links nach dem Speichern des Word-Dokuments möglicherweise nicht mehr anklickbar.",
+            "workaround": "Der Text selbst bleibt erhalten; fügen Sie den Link erneut hinzu."
+          },
+          {
+            "what": "Wenn Sie in einem Word-Dokument mit Änderungsverfolgung eine Seitenzahl oder ein anderes automatisches Feld direkt neben einem Hyperlink löschen und dann speichern, kann in seltenen Fällen eine Datei entstehen, die sich nicht öffnen lässt.",
+            "workaround": "Dies wird in einer späteren Version behoben."
+          },
+          {
+            "what": "Wenn ein Dokument so eingestellt ist, dass nur Kommentare erlaubt sind, schlagen Änderungen der KI fehl, und der Aufgabenbereich zeigt nur eine englische Fehlermeldung.",
+            "workaround": "Der Text wird nicht geändert."
+          },
+          {
+            "what": "Wenn Sie bei derselben Cloud-Datei erneut auf „Datei abrufen“ klicken, wird eine weitere Kopie gespeichert und die Übertragung erneut berechnet.",
+            "workaround": "Die erste Kopie bleibt unverändert."
+          },
+          {
+            "what": "Wenn die Abfrage zur Einwilligung in die grenzüberschreitende Übermittlung erscheint und Sie statt zuzustimmen eine neue Unterhaltung beginnen, bleibt Ihr geschriebener Text im Eingabefeld der neuen Unterhaltung stehen.",
+            "workaround": "Er wurde weder gesendet noch berechnet; löschen Sie ihn, wenn Sie ihn nicht brauchen."
+          },
+          {
+            "what": "Solange die Projektübersicht „Nicht gespeichert“ anzeigt, existiert das gerade Getippte nur im aktuellen Fenster. Wird die App zwangsweise beendet, friert der Computer ein oder fällt der Strom aus, geht es verloren.",
+            "workaround": "Klicken Sie zuerst auf „Erneut speichern“ oder kopieren Sie den Text an eine andere Stelle."
+          },
+          {
+            "what": "Wenn Sie den alten nächsten Schritt als erledigt markieren, während Ihr neuer noch nicht gespeichert ist, zeigt die Projektübersicht fälschlich „Nicht gespeichert: anderswo geändert“ an.",
+            "workaround": "Ihr neuer Text ist noch da; klicken Sie auf „Erneut speichern“, um ihn zu speichern."
+          },
+          {
+            "what": "Nachdem ein in Word bearbeitetes Dokument an Ihren Computer zurückgesendet wurde, zeigt das Projekt es als eine seit der letzten Version geänderte Datei an.",
+            "workaround": "Der Inhalt ist nicht betroffen."
+          },
+          {
+            "what": "Wenn beim Speichern weiterhin „Eine Zelle wird noch bearbeitet. Drücken Sie die Eingabetaste und speichern Sie dann erneut“ angezeigt wird",
+            "workaround": "Schließen Sie die Eingabe ab, drücken Sie die Eingabetaste, speichern Sie dann und schließen Sie die Datei."
+          },
+          {
+            "what": "In KI-Antworten ist der neben einem Datum genannte Wochentag manchmal falsch.",
+            "workaround": "Verlassen Sie sich auf das Datum und prüfen Sie wichtige Fristen anhand eines Kalenders oder des Originaldokuments."
+          },
+          {
+            "what": "Beträge, die die KI selbst berechnet, etwa Vertragsstrafen oder Zinsen, können falsch sein und erscheinen manchmal in einem Entwurf, ohne dass danach gefragt wurde.",
+            "workaround": "Prüfen Sie die Berechnung, bevor Sie sie verwenden."
+          },
+          {
+            "what": "Das Ergebnis einer geplanten Aufgabe kann ein nur entworfenes Schreiben als versendet darstellen oder daraus eine Frist berechnen.",
+            "workaround": "Prüfen Sie zuerst den Zugangsnachweis oder das Original."
+          },
+          {
+            "what": "Eine geplante Aufgabe ist erst eingerichtet, wenn ihre Karte erscheint und Sie sie bestätigen.",
+            "workaround": "Erscheint keine Karte, ist nichts geplant worden; bitte fragen Sie erneut mit anderen Worten."
+          },
+          {
+            "what": "Geplante Aufgaben lesen vorerst weder das Projektgedächtnis noch die Wissensdatenbank des Teams.",
+            "workaround": "Damit eine Aufgabe weiß, welche Seite Sie vertreten, schreiben Sie es in das „Profil“ des Assistenten oder in den Aufgabentext auf der Seite der Aufgabe."
+          },
+          {
+            "what": "Der Assistent sagt manchmal, er habe sich etwas gemerkt, das nicht gespeichert wurde.",
+            "workaround": "Damit er sich etwas merkt, schreiben Sie „Merke dir: …“; was gespeichert wurde, sehen Sie auf der Seite Gedächtnis."
+          },
+          {
+            "what": "In einem temporären Projekt angelegte Aufgaben erscheinen noch nicht unter Meine Aufgaben oder im Kalender und erinnern Sie nicht.",
+            "workaround": "Sie funktionieren normal, sobald das temporäre Projekt in ein reguläres Projekt umgewandelt wurde."
+          },
+          {
+            "what": "Nachdem die KI eine Präsentation fertiggestellt hat, werden der Chat und die Dateiliste möglicherweise nicht von selbst aktualisiert, sodass es aussehen kann, als arbeite sie noch.",
+            "workaround": "Öffnen Sie die Unterhaltung erneut über den Unterhaltungsverlauf, klicken Sie dann auf Übersicht und gehen Sie zurück zu Dateien, um das Ergebnis zu sehen."
+          },
+          {
+            "what": "Auf der internationalen Website können vorerst keine Präsentationen mit Bildern erstellt werden: Die Auswahl von „HD-Bild (empfohlen)“ oder „Bearbeitbar (Beta)“ auf der Bestätigungskarte bleibt in Bearbeitung.",
+            "workaround": "Um eine Präsentation zu erhalten, sagen Sie der KI: „Erstelle eine Präsentation ohne Bilder, Folie für Folie, mit dem Folieneditor.“"
+          },
+          {
+            "what": "Auf der China-Website wird, wenn Ihr Konto keinen Cloud-Speicher hat, im Word-Aufgabenbereich das Holen einer Datei von einem anderen Computer oder das Senden an einen anderen Computer abgelehnt.",
+            "workaround": ""
+          },
+          {
+            "what": "Wenn Ihr Word-Aufgabenbereich seit vor dem 30. Dezember geöffnet ist, schließen Sie ihn und öffnen Sie ihn erneut, bevor Sie eine Datei von einem anderen Computer holen.",
+            "workaround": "In einem solchen alten Aufgabenbereich kann ein erneuter Klick während einer Übertragung dazu führen, dass die Übertragung ein zweites Mal berechnet wird; die nicht gespeicherte wird nach 7 Tagen automatisch erstattet."
+          }
+        ]
+      },
+      "items": [
+        "Eine neue Projektübersicht: Oben steht die eine Sache, die jetzt zu tun ist (eine Ihrer offenen Aufgaben, Ihr „Nächster Schritt“ oder die neueste Datei). Darunter erscheinen „Weitere Aufgaben“, „Letzte Dateien“ und „Letzte Unterhaltungen“ je nach Inhalt des Projekts, wobei jede Liste zunächst bis zu 5 Einträge zeigt. Die linke Spalte enthält nur noch die Mandatsdaten und die Aktivitäten. Ein noch leeres Projekt zeigt nur eine Ablagefläche.",
+        "Wenn ein Projekt bereits Dateien enthält, können Sie Dateien oder Ordner auf die Projektübersicht ziehen, um sie in das aktuelle Projekt zu importieren. Sie werden kopiert; die Originale bleiben, wo sie sind. Ist bereits eine Datei mit demselben Namen im Projekt, wird Ihnen dies mitgeteilt, und nichts wird überschrieben.",
+        "Sind Mandatsdaten nicht gespeichert, werden Sie vor dem Verlassen der Seite oder dem Beenden gefragt: „Hier bleiben“ oder „Nicht speichern, verlassen“.",
+        "Unter Einstellungen › Konto gibt es eine neue Liste „Letzte Nutzung“. Beträge, die aus den tatsächlichen Abbuchungen der Website stammen, werden als berechnet angezeigt; die übrigen sind als Schätzungen gekennzeichnet. Eine gerade beendete Nutzung ohne Betrag zeigt „Abrechnung ausstehend“; liegt auch später kein Betrag vor, zeigt sie „Kein Betrag verfügbar“.",
+        "Wenn die KI eine Word-Datei bearbeitet und eine Änderung keine Änderungsmarkierung behalten kann, fragt sie, ob direkt bearbeitet werden soll, statt stillschweigend zu ändern. Das gilt im Word-Aufgabenbereich ebenso wie im eigenen Editor der App. Beim Löschen von Tabellenzeilen oder -spalten im Editor der App weist die Bestätigungskarte darauf hin, dass dieser Schritt nicht nachverfolgt wird und vor dem Schließen der Datei rückgängig gemacht werden kann.",
+        "Lässt sich ein von der KI geschriebener Betrag einer Vertragsstrafe oder von Zinsen weder in den Dateien, die sie lesen konnte, noch in Ihren eigenen Worten finden, weist ein Hinweis darauf hin, dass er möglicherweise von der KI berechnet wurde und vor der Verwendung geprüft werden sollte. Bei geplanten Aufgaben und Änderungsvorschlägen steht der Hinweis am Anfang des Berichts, nicht im Entwurf.",
+        "(Nur China-Website) Wenn die Website die Liste der Verarbeitungsorte bereitstellt, werden die Modelle unter „Inhalte bleiben in Festlandchina“ und „Inhalte können Festlandchina verlassen“ gruppiert. Die Einwilligung wird nur abgefragt, wenn Sie ein Modell wählen, bei dem Inhalte Festlandchina verlassen können, und Sie noch nicht zugestimmt haben, und nicht mehr bei der Anmeldung. Das Office-Add-in funktioniert ebenso.",
+        "(Nur China-Website) Ab dieser Version wird Ihre Einwilligung in „KI-Inhalte können außerhalb Festlandchinas verarbeitet werden“ oder deren Widerruf zusätzlich als Nachweis auf der Website erfasst. Wenn Sie auf diesem Computer bereits zugestimmt haben, wird dies einmal erfasst.",
+        "(Nur internationale Website) In der Regel wird Ihnen nicht mehr berechnet als der in der Modellliste angezeigte Preis. Mit „Richtpreis“ gekennzeichnete Modelle können mehr kosten.",
+        "In eine Word-Datei eingebettete Excel-Tabellen und Word-Dateien gehen beim Speichern nicht mehr verloren. Die wenigen Fälle, in denen sie noch nicht erhalten werden können, sowie Dateien mit Makros und Vorlagen werden schreibgeschützt geöffnet, mit Angabe des Grundes.",
+        "PowerPoint und Excel zeigen „Gespeichert“ erst an, nachdem der Inhalt tatsächlich in die Datei geschrieben wurde. Kann die Eingabe in einer Excel-Zelle beim Speichern nicht übernommen werden, erscheint „Eine Zelle wird noch bearbeitet. Drücken Sie die Eingabetaste und speichern Sie dann erneut“. Das Anklicken eines leeren Platzhalters auf einer Folie zählt nicht mehr als Änderung.",
+        "Eine Vertragsprüfung, die nur das Markieren von Problemen verlangt, ändert den Text nicht mehr.",
+        "Die Schwärzung hält gewöhnliche Vertragsformulierungen seltener fälschlich für zu schwärzende Angaben, erkennt mehr Parteibezeichnungen und liest Bekanntmachungen und PDFs genauer. Unsichere Punkte werden in der Vorschau gesondert zur Prüfung aufgeführt.",
+        "Vorschlagsschaltflächen unter einer Antwort werden auf konkrete Namen und Zahlen anhand der Unterhaltung und des aktuellen Materials geprüft, und Vorschläge ohne Grundlage werden herausgefiltert. Wenn Sie eine KI-Änderung rückgängig machen, werden die alten Vorschläge verworfen.",
+        "Daten mit Uhrzeit werden jetzt in Dateien erkannt, und die App ermittelt ihren Wochentag für die KI. „Die kommende Woche“ bedeutet die sieben Tage ab heute; „nächste Woche“ bedeutet weiterhin Montag bis Sonntag.",
+        "Geplante Aufgaben laufen mit dem auf der Aufgabenkarte gewählten Modell und wechseln das Modell nicht mehr stillschweigend. Wird dieses Modell auf Ihrer Website nicht mehr angeboten, pausiert die Aufgabe und nennt den Grund. Ausnahme: Beim Upgrade auf diese Version wechseln ältere Aufgaben, die auf ein von Ihrer Website nicht mehr angebotenes Modell eingestellt sind, zum Standardmodell, statt zu pausieren.",
+        "Wenn Sie den Assistenten im Chat ausdrücklich bitten, sich etwas zu merken, und es nicht im Gedächtnis gespeichert wird, steht der Hinweis „nicht gespeichert“ nach Möglichkeit am Anfang der Antwort. Was in einem Mandat gelernt wird, bleibt in diesem Mandat, und gelöschte Erinnerungen werden nicht mehr verwendet. Kurzbezeichnungen für Mandate und Parteien werden erkannt; ohne eine solche bleibt der vollständige Name erhalten.",
+        "Rechnungen in KI-Antworten werden nachgeprüft: Liegt eine vollständig lesbare Berechnung um den Faktor zehn daneben, wird die KI aufgefordert, sie zu korrigieren; ist sie dann noch falsch, bittet Sie das Ende der Antwort, sie zu prüfen.",
+        "Kostenschätzungen verwenden das Modell, an das tatsächlich gesendet wird. Ist das Modell unbekannt, wird Ihnen mitgeteilt, dass keine Schätzung möglich ist.",
+        "Kein zusätzlicher Modellaufruf und keine zusätzlichen Kosten mehr, nur um die Art des Mandats zu erraten.",
+        "Ohne LibreOffice wird beim Umwandeln einer einzelnen Word-, Excel- oder PowerPoint-Datei in PDF die integrierte Engine der App verwendet.",
+        "Wenn Sie die Transkription der Plattform nutzen und den Transkriptionshinweis noch nicht bestätigt haben, zeigt „Untertitel generieren“ ihn sofort an.",
+        "Die automatische Vervollständigung beim Schreiben verwirft weniger korrekte chinesische Vorschläge. (Nur internationale Website) Die automatische Vervollständigung über den Plattformkanal funktioniert wieder.",
+        "In Projekten in der offiziellen Cloud wird Ihr Cloud-Speicher geprüft, bevor die KI eine Datei erstellt; schlägt das Erstellen fehl, bleibt keine halbfertige Datei zurück, und ohne Cloud-Speicher wird Ihnen dies mitgeteilt.",
+        "Beim Schließen Ihres Kontos oder beim Löschen eines Projekts werden auch die von Plugins gespeicherten Verknüpfungen zu GitHub- oder Gitee-Repositorys und die Zugriffstoken entfernt.",
+        "Wenn ein aus dem Word-Aufgabenbereich zurückgesendetes Dokument die Kopie im Projekt ersetzt, gibt es einen neuen Schutz, der den alten Inhalt aufbewahrt. Pro Datei wird nur eine Kopie behalten, und wenn Dokumente kurz nacheinander zurückgesendet werden, wird die gerade ersetzte Kopie möglicherweise nicht behalten. Dies ist kein vollständiger Versionsverlauf.",
+        "(Nur China-Website) Das Sortieren von Fotos vom Telefon und die automatische Schreibprüfung funktionieren wieder.",
+        "(Nur internationale Website) Die Datenschutzeinstellungen umfassen jetzt die Vorauswahl von Werkzeugen, die Einordnung von Feedback und Referenzbilder zur Due Diligence. Referenzbilder zur Due Diligence werden auf dem internationalen Plattformkanal noch nicht angeboten.",
+        "Web- und Teamserver-Versionen: Favoriten und Arbeitsprotokolle folgen den Projektberechtigungen, und Administratoren verwalten Statistiken und Einstellungen. Mandanten-Mitglieder sehen nur Titel, Status und Datum der Aufgaben. Auf der Seite steht, dass Arbeitsprotokolle 180 Tage auf dem Server aufbewahrt werden. Ein Server ohne eingerichtetes Modell weist darauf hin.",
+        "Die Datenschutzhinweise erläutern, was sich die KI merkt.",
+        "Vom Telefon oder einem anderen Gerät empfangene Dateien überschreiben keine gleichnamige Datei im Projekt mehr, und auch „Datei abrufen“ überschreibt nicht mehr. Kommt dieselbe Übertragung zweimal an, wird sie nur einmal gespeichert.",
+        "Nach „Datei abrufen“ in das aktuelle Projekt wird die Dateiliste sofort aktualisiert.",
+        "Das Lesen eines Besprechungstranskripts über ein Besprechungs-Plugin bricht nicht mehr auf halbem Weg ab.",
+        "Unter Windows heißt es im Dateimenü zum Öffnen des übergeordneten Ordners jetzt „Im Explorer anzeigen“ statt der Mac-Bezeichnung. Lässt sich der Ordner nicht öffnen, verwendet auch die Meldung den für Ihr System richtigen Namen.",
+        "Beim Bearbeiten einer Excel-Datei während des Hochladens wird jetzt der tatsächliche Speicherstatus angezeigt.",
+        "Die App lässt sich auch dann beenden, wenn ihr lokaler Dienst angehalten hat.",
+        "Bei von 0.96.0 aktualisierten Daten schlug die Extraktion mit vielen Spalten mit einem Serverfehler fehl. Behoben.",
+        "Eine durch die Einwilligungsabfrage zur grenzüberschreitenden Übermittlung zurückgehaltene Frage wird nicht mehr als fehlgeschlagen angezeigt."
+      ]
+    },
     "release0960": {
       "headline": "Aktualisierte Dokument-Engine mit Kommentar-Schattierung, Update-Fallback für Festlandchina und aufgeräumter KI-Arbeitsbereich",
       "items": [

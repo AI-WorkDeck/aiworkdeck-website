@@ -1791,6 +1791,138 @@
         "Beveiliging: strengere toegangscontroles voor projecten en bestanden. Beheert u een eigen server met meerdere gebruikers, werk die dan snel bij."
       ]
     },
+    "release0990": {
+      "headline": "Een nieuw projectoverzicht, en de AI vraagt eerst om Word direct te bewerken wanneer een wijziging niet kan worden bijgehouden",
+      "knownIssues": {
+        "title": "Bekende problemen",
+        "items": [
+          {
+            "what": "Als u na het hernoemen van een map een nieuwe map met de oude naam maakt, kan bij het toevoegen van een bestand met een naam die al in de hernoemde map voorkomt de melding verschijnen dat er al een bestand met deze naam bestaat.",
+            "workaround": "Geef het bestand een andere naam, dan wordt het toegevoegd. (Alleen projecten waarvan de bestanden in de app worden bewaard.)"
+          },
+          {
+            "what": "Als u met ‘Wijzigingen bijhouden’ aan enkele letters binnen een hyperlink wijzigt, is de rest van die koppeling na het opslaan van het Word-document mogelijk niet meer aanklikbaar.",
+            "workaround": "De tekst zelf blijft behouden; voeg de koppeling opnieuw toe."
+          },
+          {
+            "what": "Als u in een Word-document met bijgehouden wijzigingen een paginanummer of ander automatisch veld direct naast een hyperlink verwijdert en daarna opslaat, kan in zeldzame gevallen een bestand ontstaan dat niet opent.",
+            "workaround": "Dit wordt in een latere versie opgelost."
+          },
+          {
+            "what": "Wanneer een document zo is ingesteld dat alleen opmerkingen zijn toegestaan, mislukken AI-bewerkingen en toont het deelvenster alleen een Engelse foutmelding.",
+            "workaround": "De tekst wordt niet gewijzigd."
+          },
+          {
+            "what": "Als u voor hetzelfde cloudbestand opnieuw op ‘Bestand ophalen’ klikt, wordt nog een kopie opgeslagen en wordt de overdracht opnieuw in rekening gebracht.",
+            "workaround": "De eerste kopie blijft ongewijzigd."
+          },
+          {
+            "what": "Als de vraag om toestemming voor grensoverschrijdende verwerking verschijnt en u een nieuw gesprek begint in plaats van akkoord te gaan, blijft de tekst die u had geschreven in het invoervak van het nieuwe gesprek staan.",
+            "workaround": "Hij is niet verzonden en niet in rekening gebracht; verwijder hem als u hem niet nodig hebt."
+          },
+          {
+            "what": "Zolang het projectoverzicht ‘Niet opgeslagen’ toont, bestaat wat u zojuist hebt getypt alleen in het huidige venster. Als de app geforceerd wordt afgesloten, de computer vastloopt of de stroom uitvalt, gaat het verloren.",
+            "workaround": "Klik eerst op ‘Opnieuw opslaan’ of kopieer de tekst naar een andere plek."
+          },
+          {
+            "what": "Als u de oude volgende stap als voltooid markeert terwijl uw nieuwe nog niet is opgeslagen, meldt het projectoverzicht ten onrechte ‘Niet opgeslagen: elders gewijzigd’.",
+            "workaround": "Uw nieuwe tekst staat er nog; klik op ‘Opnieuw opslaan’ om hem op te slaan."
+          },
+          {
+            "what": "Nadat een document dat u in Word hebt bewerkt naar uw computer is teruggestuurd, toont het project het als één bestand dat sinds de laatste versie is gewijzigd.",
+            "workaround": "De inhoud wordt niet beïnvloed."
+          },
+          {
+            "what": "Als bij het opslaan nog steeds ‘Er wordt nog in een cel getypt. Druk op Enter en sla daarna opnieuw op’ verschijnt",
+            "workaround": "Maak uw invoer af, druk op Enter en sla het bestand daarna op en sluit het."
+          },
+          {
+            "what": "In AI-antwoorden klopt de weekdag die naast een datum staat soms niet.",
+            "workaround": "Ga uit van de datum en controleer belangrijke termijnen aan de hand van een kalender of het originele document."
+          },
+          {
+            "what": "Bedragen die de AI zelf berekent, zoals boetes of rente, kunnen onjuist zijn en verschijnen soms ongevraagd in een concept.",
+            "workaround": "Controleer de berekening voordat u ze gebruikt."
+          },
+          {
+            "what": "Het resultaat van een geplande taak kan een opgestelde brief als verzonden beschrijven of er een termijn vanaf rekenen.",
+            "workaround": "Controleer eerst de ontvangstbevestiging of het origineel."
+          },
+          {
+            "what": "Een geplande taak is pas ingesteld nadat de kaart ervan verschijnt en u die bevestigt.",
+            "workaround": "Als er geen kaart verschijnt, is er niets ingepland; vraag het opnieuw in andere woorden."
+          },
+          {
+            "what": "Geplande taken lezen voorlopig het projectgeheugen en de teamkennisbank niet.",
+            "workaround": "Om aan te geven welke partij u vertegenwoordigt, schrijft u dit in het ‘Profiel’ van de assistent of in de tekst van de taak op de pagina van de taak."
+          },
+          {
+            "what": "De assistent zegt soms iets te hebben onthouden dat niet is opgeslagen.",
+            "workaround": "Schrijf ‘Onthoud: …’ om de assistent iets te laten onthouden; wat is opgeslagen, staat op de pagina ‘Geheugen’."
+          },
+          {
+            "what": "Taken die in een tijdelijk project zijn gemaakt, verschijnen nog niet in ‘Mijn taken’ of de agenda en geven geen herinneringen.",
+            "workaround": "Ze werken normaal zodra het tijdelijke project is omgezet in een gewoon project."
+          },
+          {
+            "what": "Nadat de AI een presentatie heeft voltooid, worden de chat en de bestandenlijst mogelijk niet vanzelf bijgewerkt, waardoor het lijkt alsof de AI nog bezig is.",
+            "workaround": "Open het gesprek opnieuw vanuit ‘Gespreksgeschiedenis’, klik daarna op ‘Overzicht’ en ga terug naar ‘Bestanden’ om het resultaat te zien."
+          },
+          {
+            "what": "Op de internationale site kunnen presentaties met afbeeldingen voorlopig niet worden gemaakt: of u op de bevestigingskaart nu ‘HD-afbeelding (aanbevolen)’ of ‘Bewerkbaar (Beta)’ kiest, het blijft bezig.",
+            "workaround": "Zeg voor een presentatie tegen de AI: ‘Maak een presentatie zonder afbeeldingen, dia voor dia, met de dia-editor.’"
+          },
+          {
+            "what": "Op de Chinese site wordt, als uw account geen cloudruimte heeft, het ophalen van een bestand van een andere computer of het versturen ervan naar een andere computer vanuit het Word-deelvenster geweigerd.",
+            "workaround": ""
+          },
+          {
+            "what": "Als uw Word-deelvenster al sinds vóór 30 december openstaat, sluit het dan en open het opnieuw voordat u een bestand van een andere computer ophaalt.",
+            "workaround": "In zo'n oud deelvenster kan opnieuw klikken tijdens een overdracht ertoe leiden dat de overdracht een tweede keer in rekening wordt gebracht; de overdracht die niet is opgeslagen, wordt na 7 dagen automatisch terugbetaald."
+          }
+        ]
+      },
+      "items": [
+        "Een nieuw projectoverzicht: bovenaan staat het ene ding dat u nu moet doen (een van uw openstaande taken, uw ‘Volgende stap’ of het nieuwste bestand). Daaronder verschijnen ‘Andere taken’, ‘Recente bestanden’ en ‘Recente gesprekken’, afhankelijk van wat het project bevat; elke lijst toont in eerste instantie maximaal 5 items. In de linkerkolom staan alleen nog de dossiergegevens en de activiteit. Een project waar nog niets in staat, toont alleen een sleepgebied.",
+        "Als een project al bestanden bevat, kunt u bestanden of mappen naar het projectoverzicht slepen om ze in het huidige project te importeren. Ze worden gekopieerd; de originelen blijven waar ze zijn. Als er al een bestand met dezelfde naam in het project staat, wordt u daarover geïnformeerd en wordt er niets overschreven.",
+        "Als dossiergegevens niet zijn opgeslagen, wordt u vóór het verlaten van de pagina of het afsluiten gevraagd: ‘Hier blijven’ of ‘Niet opslaan, verlaten’.",
+        "Instellingen › Account heeft een nieuwe lijst ‘Recent gebruik’. Bedragen die uit de werkelijke afschrijvingen van de website komen, worden getoond zoals in rekening gebracht; de andere zijn als schatting aangeduid. Gebruik dat net is beëindigd en nog geen bedrag heeft, toont ‘Afrekening in behandeling’; is er later nog steeds geen bedrag, dan staat er ‘Geen bedrag beschikbaar’.",
+        "Wanneer de AI een Word-bestand bewerkt en een wijziging geen markering als bijgehouden wijziging kan krijgen, vraagt de AI of er direct moet worden bewerkt, in plaats van het stilzwijgend te wijzigen. Dit werkt hetzelfde in het Word-deelvenster en in de eigen editor van de app. Bij het verwijderen van tabelrijen of -kolommen in de eigen editor van de app vermeldt de bevestigingskaart dat deze stap niet wordt bijgehouden en ongedaan kan worden gemaakt voordat u het bestand sluit.",
+        "Als een door de AI geschreven boete- of rentebedrag niet te vinden is in de bestanden die de AI kon lezen of in uw eigen woorden, meldt een opmerking dat het mogelijk door de AI is berekend en vóór gebruik moet worden gecontroleerd. Bij geplande taken en voorgestelde bewerkingen staat de opmerking bovenaan het rapport, niet in het concept.",
+        "(Alleen Chinese site) Wanneer de website de lijst met verwerkingslocaties levert, worden modellen gegroepeerd als ‘Inhoud blijft op het Chinese vasteland’ en ‘Inhoud kan het Chinese vasteland verlaten’. Toestemming wordt alleen gevraagd wanneer u een model kiest waarvan de inhoud het Chinese vasteland kan verlaten en u nog niet akkoord bent gegaan, en niet meer bij het inloggen. De Office-invoegtoepassing werkt op dezelfde manier.",
+        "(Alleen Chinese site) Vanaf deze versie wordt uw toestemming voor, of intrekking van, ‘AI-inhoud kan buiten het Chinese vasteland worden verwerkt’ ook als bewijs op de website vastgelegd. Als u op deze computer al akkoord was gegaan, wordt dat één keer vastgelegd.",
+        "(Alleen internationale site) Meestal wordt niet meer in rekening gebracht dan de prijs in de modellenlijst. Modellen met de aanduiding ‘Richtprijs’ kunnen meer kosten.",
+        "Excel-tabellen en Word-bestanden die in een Word-bestand zijn ingesloten, gaan niet meer verloren bij het opslaan. De weinige onderdelen die nog niet kunnen worden behouden, en bestanden met macro's en sjablonen, worden alleen-lezen geopend met vermelding van de reden.",
+        "PowerPoint en Excel tonen ‘Opgeslagen’ pas nadat de inhoud daadwerkelijk in het bestand is geschreven. Als de invoer in een Excel-cel bij het opslaan niet kan worden vastgelegd, verschijnt ‘Er wordt nog in een cel getypt. Druk op Enter en sla daarna opnieuw op’. Klikken op een lege tijdelijke aanduiding in een dia telt niet meer als wijziging.",
+        "Een contractbeoordeling die alleen vraagt om problemen te markeren, wijzigt de tekst niet meer.",
+        "Anonimisering vergist zich minder vaak bij gewone contractformuleringen, herkent meer partijaanduidingen en leest aankondigingen en PDF’s nauwkeuriger. Twijfelgevallen staan in het voorbeeld apart vermeld zodat u ze kunt controleren.",
+        "Suggestieknoppen onder een antwoord worden op specifieke namen en cijfers getoetst aan het gesprek en het huidige materiaal, en suggesties zonder onderbouwing worden eruit gefilterd. Wanneer u een AI-bewerking ongedaan maakt, vervallen de oude suggesties.",
+        "Datums met een tijdstip worden nu herkend in bestanden, en de app berekent de bijbehorende weekdag voor gebruik door de AI. ‘De komende week’ betekent de zeven dagen vanaf vandaag; ‘volgende week’ betekent nog steeds maandag tot en met zondag.",
+        "Geplande taken draaien op het model dat op de taakkaart is gekozen en wisselen niet meer stilzwijgend van model. Als dat model niet meer op uw site wordt aangeboden, wordt de taak gepauzeerd met vermelding van de reden. Uitzondering: wanneer u naar deze versie bijwerkt, schakelen oudere taken die zijn ingesteld op een model dat uw site niet meer aanbiedt over op het standaardmodel in plaats van te pauzeren.",
+        "Wanneer u in de chat met de assistent uitdrukkelijk vraagt iets te onthouden en het niet in het geheugen wordt opgeslagen, staat de melding ‘niet opgeslagen’ waar mogelijk bovenaan het antwoord. Wat in de ene zaak is geleerd, blijft in die zaak, en verwijderde herinneringen worden niet meer gebruikt. Verkorte namen van zaken en partijen worden herkend; zonder verkorte naam blijft de volledige naam behouden.",
+        "Rekenwerk in AI-antwoorden wordt opnieuw gecontroleerd: als een berekening die volledig te lezen is er een factor tien naast zit, wordt de AI gevraagd deze te corrigeren; klopt die dan nog niet, dan wordt u aan het einde van het antwoord gevraagd het te controleren.",
+        "Kostenramingen gebruiken het model waarnaar daadwerkelijk wordt verzonden. Is het model onbekend, dan wordt u meegedeeld dat er geen raming mogelijk is.",
+        "Geen extra modelaanroep en geen extra kosten meer alleen om het soort zaak te raden.",
+        "Zonder LibreOffice gebruikt het omzetten van één Word-, Excel- of PowerPoint-bestand naar PDF de ingebouwde engine van de app.",
+        "Als u platformtranscriptie gebruikt en de transcriptiemelding nog niet hebt bevestigd, toont ‘Ondertitels genereren’ die direct.",
+        "Automatisch aanvullen tijdens het schrijven laat minder juiste Chinese suggesties vallen. (Alleen internationale site) Automatisch aanvullen via het platformkanaal werkt weer.",
+        "In projecten in de officiële cloud controleert de AI uw cloudruimte voordat een bestand wordt gemaakt; mislukt dit, dan blijft er geen half bestand achter, en zonder cloudruimte wordt u daarover geïnformeerd.",
+        "Als u uw account sluit of een project verwijdert, worden ook de door plug-ins opgeslagen koppelingen naar GitHub- of Gitee-repository's en tokens verwijderd.",
+        "Wanneer een uit het Word-deelvenster teruggestuurd document de kopie in het project vervangt, is er nieuwe bescherming die de oude inhoud bewaart. Per bestand wordt slechts één kopie bewaard, en als documenten snel na elkaar worden teruggestuurd, wordt de zojuist vervangen kopie mogelijk niet bewaard. Dit is geen volledige versiegeschiedenis.",
+        "(Alleen Chinese site) Het ordenen van foto's van de telefoon en de automatische tekstcontrole werken weer.",
+        "(Alleen internationale site) De privacy-instellingen omvatten nu de voorselectie van hulpmiddelen, de triage van feedback en referentieafbeeldingen voor due diligence. Referentieafbeeldingen voor due diligence worden nog niet aangeboden via het internationale platformkanaal.",
+        "Web- en teamserverversies: favorieten en werkregistraties volgen de projectrechten, en beheerders beheren statistieken en instellingen. Klantleden zien alleen de titels, status en datums van taken. De pagina vermeldt dat werkregistraties 180 dagen op de server worden bewaard. Een server zonder ingesteld model meldt dat.",
+        "De privacyverklaring legt uit wat de AI onthoudt.",
+        "Bestanden die van de telefoon of een ander apparaat worden ontvangen, overschrijven niet meer een bestand met dezelfde naam in het project, en ‘Bestand ophalen’ overschrijft ook niet meer. Als dezelfde overdracht twee keer aankomt, wordt die maar één keer opgeslagen.",
+        "Na ‘Bestand ophalen’ naar het huidige project wordt de bestandenlijst meteen vernieuwd.",
+        "Het lezen van een vergadertranscript via een vergaderplug-in stopt niet meer halverwege.",
+        "In Windows staat in het bestandsmenu voor het openen van de bovenliggende map nu ‘Toon in Verkenner’ in plaats van de Mac-formulering. Als het openen van de map mislukt, gebruikt de melding ook de juiste naam voor uw systeem.",
+        "Als u een Excel-bestand bewerkt terwijl het wordt geüpload, ziet u nu de werkelijke opslagstatus.",
+        "De app kan worden afgesloten, ook als de lokale service is gestopt.",
+        "Bij gegevens die vanaf 0.96.0 zijn bijgewerkt, mislukte extractie met veel kolommen met een serverfout. Opgelost.",
+        "Een vraag die door de toestemmingsvraag voor grensoverschrijdende verwerking is tegengehouden, wordt niet meer als niet verzonden door een fout weergegeven."
+      ]
+    },
     "release0960": {
       "headline": "Vernieuwde documentengine met gearceerde opmerkingen, update-fallback vanuit vasteland China en een overzichtelijkere AI-werkruimte",
       "items": [

@@ -1791,6 +1791,138 @@
         "Security: stronger access checks for projects and files. If you run your own server with several users, please update soon."
       ]
     },
+    "release0990": {
+      "headline": "A new project overview, and AI asks before editing Word directly when a change cannot be tracked",
+      "knownIssues": {
+        "title": "Known issues",
+        "items": [
+          {
+            "what": "After a folder is renamed, if you create a new folder with the old name, adding a file with a name already used in the renamed folder may say \"a file with this name already exists\".",
+            "workaround": "Give the file another name and it goes in. (Only projects whose files are stored in the app.)"
+          },
+          {
+            "what": "If you change a few letters inside a hyperlink with tracked changes on, the rest of that link may no longer be clickable after you save the Word document.",
+            "workaround": "The text itself is kept; add the link again."
+          },
+          {
+            "what": "In a Word document with tracked changes, deleting a page number or other automatic field right next to a hyperlink and then saving can, in rare cases, produce a file that will not open.",
+            "workaround": "This will be fixed in a later version."
+          },
+          {
+            "what": "When a document is set to allow comments only, AI edits fail and the pane shows only an English error message.",
+            "workaround": "The text is not changed."
+          },
+          {
+            "what": "Clicking \"Retrieve file\" again for the same cloud file saves another copy and charges the transfer again.",
+            "workaround": "The first copy is unchanged."
+          },
+          {
+            "what": "If the cross-border consent prompt appears and you start a new conversation instead of agreeing, the text you had written stays in the new conversation's input box.",
+            "workaround": "It was not sent or charged; delete it if you do not need it."
+          },
+          {
+            "what": "While the project overview shows \"Not saved\", what you just typed exists only in the current window. If the app is force-quit, the computer freezes or the power goes off, it is lost.",
+            "workaround": "Click \"Save again\" first, or copy the text somewhere else."
+          },
+          {
+            "what": "If you mark the old next step as done while your new one is still unsaved, the project overview wrongly says \"Not saved: changed elsewhere\".",
+            "workaround": "Your new text is still there; click \"Save again\" to save it."
+          },
+          {
+            "what": "After a document you edited in Word is sent back to your computer, the project shows it as one changed file since the last version.",
+            "workaround": "The content is not affected."
+          },
+          {
+            "what": "If saving still shows \"A cell is still being edited. Press Enter, then save again\"",
+            "workaround": "Finish typing, press Enter, then save and close the file."
+          },
+          {
+            "what": "In AI answers, the weekday written next to a date is sometimes wrong.",
+            "workaround": "Rely on the date, and check important deadlines against a calendar or the original document."
+          },
+          {
+            "what": "Amounts the AI calculates itself, such as penalties or interest, can be wrong, and sometimes appear in a draft without being asked for.",
+            "workaround": "Check the calculation before you use them."
+          },
+          {
+            "what": "A scheduled result may describe a drafted letter as sent, or count a deadline from it.",
+            "workaround": "Check the receipt or original first."
+          },
+          {
+            "what": "A scheduled task is set only after its card appears and you confirm it.",
+            "workaround": "If no card appears, nothing has been scheduled; please ask again in other words."
+          },
+          {
+            "what": "Scheduled tasks do not read project memory or the team knowledge base for now.",
+            "workaround": "To tell one which side you represent, write it in the assistant's \"Profile\" or in the task's text on the task's page."
+          },
+          {
+            "what": "The assistant sometimes says it has remembered something that was not saved.",
+            "workaround": "To have it remember something, write \"Remember: …\"; what was saved is shown on the Memory page."
+          },
+          {
+            "what": "To-dos created in a temporary project do not yet appear in My To-dos or the calendar and do not remind you.",
+            "workaround": "They work normally once the temporary project is turned into a regular project."
+          },
+          {
+            "what": "After the AI finishes a presentation, the chat and the file list may not update on their own, so it can look as if it is still working.",
+            "workaround": "Open the conversation again from Conversation History, then click Overview and go back to Files to see the result."
+          },
+          {
+            "what": "On the international site, decks with pictures cannot be created for now: choosing either \"HD Image (Recommended)\" or \"Editable (Beta)\" on the confirmation card stays in progress.",
+            "workaround": "To get a deck, tell the AI: \"Make a presentation without images, one slide at a time, with the slide editor.\""
+          },
+          {
+            "what": "On the China site, if your account has no cloud space, pulling a file from another computer or sending one to another computer inside the Word pane is refused.",
+            "workaround": ""
+          },
+          {
+            "what": "If your Word pane has been open since before December 30, close it and open it again before pulling a file from another computer.",
+            "workaround": "In such an old pane, clicking again during a transfer may charge the transfer a second time; the one that was not saved is refunded automatically after 7 days."
+          }
+        ]
+      },
+      "items": [
+        "A new project overview: at the top is the one thing to do now (one of your open tasks, your \"Next step\", or the latest file). Below it, \"Other tasks\", \"Recent files\" and \"Recent chats\" appear according to what the project has, each list showing up to 5 items at first. The left column keeps only case details and activity. A project with nothing in it yet shows just a drop area.",
+        "When a project already has files, you can drag files or folders onto the project overview to import them into the current project. They are copied; the originals stay where they are. If a file with the same name is already in the project, you are told so and nothing is overwritten.",
+        "If case details are not saved, you are asked before leaving the page or quitting: \"Stay here\" or \"Don't save, leave\".",
+        "Settings › Account has a new \"Recent Usage\" list. Amounts that come from the website's actual charges are shown as charged; the others are labelled as estimates. A use that has just ended and has no amount yet shows \"Pending settlement\"; if there is still no amount later, it shows \"No amount available\".",
+        "When AI edits a Word file and a change cannot keep a tracked-change mark, it asks whether to edit directly instead of changing it silently. This works the same in the Word pane and in the app's own editor. When deleting table rows or columns in the app's own editor, the confirmation card says this step is not tracked and can be undone before you close the file.",
+        "If a penalty or interest amount written by AI cannot be found in the files it could read or in your own words, a note says it may have been calculated by AI and should be checked before use. In scheduled tasks and suggested edits, the note goes at the top of the report, not into the draft.",
+        "(China site only) When the website provides the list of processing locations, models are grouped as \"Content stays in mainland China\" and \"Content may leave mainland China\". Consent is asked only when you choose a model whose content may leave mainland China and you have not agreed yet, and no longer at sign-in. The Office add-in works the same way.",
+        "(China site only) From this version, your consent to or withdrawal from \"AI content may be processed outside mainland China\" is also recorded on the website as proof. If you already agreed on this computer, that is recorded once.",
+        "(International site only) You are usually charged no more than the price shown in the model list. Models marked \"Reference price\" can cost more.",
+        "Excel tables and Word files embedded in a Word file are no longer lost when you save. The few places that still cannot be kept, and files with macros and templates, open read-only with the reason shown.",
+        "PowerPoint and Excel show \"Saved\" only after the content is actually written to the file. If an Excel cell's input cannot be committed when you save, it says \"A cell is still being edited. Press Enter, then save again\". Clicking an empty placeholder in a slide no longer counts as a change.",
+        "A contract review that only asks for issues to be marked no longer changes the text.",
+        "Redaction mistakes ordinary contract wording less often, recognises more party labels, and reads announcements and PDFs more accurately. Uncertain items are listed separately in the preview for you to check.",
+        "Suggestion buttons under a reply are checked against the conversation and the current material for specific names and figures, and suggestions without support are filtered out. When you undo an AI edit, the old suggestions are dropped.",
+        "Dates written with a time of day are now recognised in files, and the app works out their weekday for the AI to use. \"The coming week\" means the seven days from today; \"next week\" still means Monday to Sunday.",
+        "Scheduled tasks run on the model chosen on the task card and no longer switch models quietly. If that model is no longer offered on your site, the task pauses and says why. Exception: when you upgrade to this version, older tasks set to a model your site no longer offers switch to the default model instead of pausing.",
+        "In the assistant chat, when you explicitly ask it to remember something and it is not saved to memory, the \"not saved\" note comes at the top of the reply where possible. What is learned in one matter stays in that matter, and deleted memories are no longer used. Short names for matters and parties are recognised; without one, the full name is kept.",
+        "Arithmetic in AI answers is checked again: if a calculation that can be read in full is off by a factor of ten, the AI is asked to correct it; if it is still wrong, the end of the answer asks you to check it.",
+        "Cost estimates use the model actually sent to. If the model is unknown, you are told it cannot be estimated.",
+        "No extra model call, and no extra charge, just to guess the matter type.",
+        "Without LibreOffice, converting a single Word, Excel or PowerPoint file to PDF uses the app's built-in engine.",
+        "If you use platform transcription and have not yet confirmed the transcription notice, \"Generate captions\" shows it right away.",
+        "Autocomplete while writing drops fewer correct Chinese suggestions. (International site only) Autocomplete on the platform channel works again.",
+        "In projects on the official cloud, before AI creates a file it checks your cloud space; if it fails, no half-made file is left behind, and without cloud space you are told so.",
+        "Closing your account or deleting a project also removes the GitHub or Gitee repository links and tokens stored by plugins.",
+        "When a document sent back from the Word pane replaces the project's copy, there is new protection that keeps the old content. Only one copy is kept per file, and when documents are sent back in quick succession the copy just replaced may not be kept. This is not a full version history.",
+        "(China site only) Photo sorting from the phone and automatic writing review work again.",
+        "(International site only) Privacy settings now cover tool preselection, feedback triage and due diligence reference images. Due diligence reference images are not yet offered on the international platform channel.",
+        "Web and team-server versions: favourites and work records follow project permissions, and administrators manage statistics and settings. Client members see only task titles, status and dates. The page says work records are kept on the server for 180 days. A server with no model set up says so.",
+        "The privacy notice explains what AI remembers.",
+        "Files received from the phone or another device no longer overwrite a file with the same name in the project, and \"Retrieve file\" no longer overwrites either. If the same transfer arrives twice, it is saved only once.",
+        "After \"Retrieve file\" into the current project, the file list refreshes at once.",
+        "Reading a meeting transcript through a meeting plugin no longer stops halfway.",
+        "On Windows, the file menu now says \"Show in Explorer\" for opening the containing folder, instead of the Mac wording. If opening the folder fails, the message also uses the right name for your system.",
+        "Editing an Excel file while it uploads now shows the true save status.",
+        "The app can quit even when its local service has stopped.",
+        "On data upgraded from 0.96.0, extraction with many columns failed with a server error. Fixed.",
+        "A question held back by the cross-border consent prompt no longer shows as failed to send."
+      ]
+    },
     "release0960": {
       "headline": "Upgraded document engine with shaded comments, reliable updates from mainland China, and a cleaner AI workspace",
       "items": [

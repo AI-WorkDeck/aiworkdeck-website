@@ -1761,6 +1761,138 @@
         "Güvenlik: projeler ve dosyalar için erişim denetimleri güçlendirildi. Birden çok kullanıcılı kendi sunucunuzu işletiyorsanız lütfen kısa sürede güncelleyin."
       ]
     },
+    "release0990": {
+      "headline": "Yeni bir proje genel bakışı; bir değişiklik izlenemiyorsa yapay zekâ Word’ü doğrudan düzenlemeden önce soruyor",
+      "knownIssues": {
+        "title": "Bilinen sorunlar",
+        "items": [
+          {
+            "what": "Bir klasör yeniden adlandırıldıktan sonra eski adla yeni bir klasör oluşturursanız, yeniden adlandırılan klasörde zaten kullanılan bir adla dosya eklediğinizde bu adda bir dosya zaten var denebilir.",
+            "workaround": "Dosyaya başka bir ad verin, eklenir. (Yalnızca dosyaları uygulamada tutulan projeler.)"
+          },
+          {
+            "what": "Değişiklik izleme açıkken bir bağlantının içindeki birkaç harfi değiştirirseniz, Word belgesini kaydettikten sonra bağlantının geri kalanı artık tıklanamayabilir.",
+            "workaround": "Metnin kendisi korunur; bağlantıyı yeniden ekleyin."
+          },
+          {
+            "what": "Değişiklik izlemeli bir Word belgesinde, bir bağlantının hemen yanındaki sayfa numarasını veya başka bir otomatik alanı silip kaydetmek, nadir durumlarda açılmayan bir dosya oluşturabilir.",
+            "workaround": "Bu, daha sonraki bir sürümde düzeltilecek."
+          },
+          {
+            "what": "Bir belge yalnızca açıklamaya izin verecek şekilde ayarlandığında, yapay zekâ düzenlemeleri başarısız olur ve bölme yalnızca İngilizce bir hata iletisi gösterir.",
+            "workaround": "Metin değiştirilmez."
+          },
+          {
+            "what": "Aynı bulut dosyası için yeniden “Dosyayı al” düğmesine tıklamak bir kopya daha kaydeder ve aktarımı yeniden ücretlendirir.",
+            "workaround": "İlk kopya değişmez."
+          },
+          {
+            "what": "Sınır ötesi onay istemi göründüğünde onay vermek yerine yeni bir konuşma başlatırsanız, yazdığınız metin yeni konuşmanın giriş kutusunda kalır.",
+            "workaround": "Gönderilmedi ve ücretlendirilmedi; gerekmiyorsa silin."
+          },
+          {
+            "what": "Proje genel bakışında “Kaydedilmedi” yazarken az önce yazdıklarınız yalnızca mevcut pencerede bulunur. Uygulama zorla kapatılır, bilgisayar donar veya elektrik kesilirse kaybolur.",
+            "workaround": "Önce “Tekrar kaydet” düğmesine tıklayın veya metni başka bir yere kopyalayın."
+          },
+          {
+            "what": "Yenisi henüz kaydedilmemişken eski sonraki adımı tamamlandı olarak işaretlerseniz, proje genel bakışı yanlışlıkla “Kaydedilmedi: başka yerde değiştirildi” der.",
+            "workaround": "Yeni metniniz hâlâ orada; kaydetmek için “Tekrar kaydet” düğmesine tıklayın."
+          },
+          {
+            "what": "Word’de düzenlediğiniz bir belge bilgisayarınıza geri gönderildikten sonra proje, onu son sürümden bu yana değişmiş bir dosya olarak gösterir.",
+            "workaround": "İçerik etkilenmez."
+          },
+          {
+            "what": "Kaydederken hâlâ “Bir hücre hâlâ düzenleniyor. Enter tuşuna basın, ardından yeniden kaydedin” iletisi görünüyorsa",
+            "workaround": "Yazmayı bitirin, Enter tuşuna basın, ardından dosyayı kaydedip kapatın."
+          },
+          {
+            "what": "Yapay zekâ yanıtlarında bir tarihin yanında yazılan haftanın günü bazen yanlıştır.",
+            "workaround": "Tarihi esas alın ve önemli süreleri bir takvimden veya özgün belgeden kontrol edin."
+          },
+          {
+            "what": "Yapay zekânın kendisinin hesapladığı cezai şart veya faiz gibi tutarlar yanlış olabilir ve bazen istenmediği hâlde bir taslakta yer alır.",
+            "workaround": "Kullanmadan önce hesaplamayı kontrol edin."
+          },
+          {
+            "what": "Zamanlanmış bir görevin sonucu, yalnızca taslağı hazırlanmış bir yazıyı gönderilmiş gibi anlatabilir veya bir süreyi ondan itibaren hesaplayabilir.",
+            "workaround": "Önce alındı belgesini veya aslını kontrol edin."
+          },
+          {
+            "what": "Zamanlanmış bir görev ancak kartı göründükten ve siz onayladıktan sonra kurulur.",
+            "workaround": "Kart görünmezse hiçbir şey zamanlanmamıştır; lütfen başka sözcüklerle yeniden isteyin."
+          },
+          {
+            "what": "Zamanlanmış görevler şimdilik proje belleğini veya ekip bilgi tabanını okumuyor.",
+            "workaround": "Hangi tarafı temsil ettiğinizi bildirmek için bunu asistanın “Profil” bölümüne veya görevin sayfasındaki görev metnine yazın."
+          },
+          {
+            "what": "Asistan bazen kaydedilmemiş bir şeyi hatırladığını söyler.",
+            "workaround": "Bir şeyi hatırlamasını istiyorsanız “Hatırla: …” yazın; nelerin kaydedildiği “Bellek” sayfasında gösterilir."
+          },
+          {
+            "what": "Geçici bir projede oluşturulan yapılacaklar henüz “Yapılacaklarım” listesinde veya takvimde görünmez ve size hatırlatma yapmaz.",
+            "workaround": "Geçici proje normal bir projeye dönüştürüldüğünde normal çalışır."
+          },
+          {
+            "what": "Yapay zekâ bir sunuyu bitirdikten sonra sohbet ve dosya listesi kendiliğinden güncellenmeyebilir; bu yüzden hâlâ çalışıyor gibi görünebilir.",
+            "workaround": "Sonucu görmek için konuşmayı “Konuşma Geçmişi” bölümünden yeniden açın, ardından “Genel” seçeneğine tıklayıp “Dosyalar”a dönün."
+          },
+          {
+            "what": "Uluslararası sitede resimli sunular şimdilik oluşturulamıyor: onay kartında “HD Görüntü (Önerilen)” veya “Düzenlenebilir (Beta)” seçeneklerinden hangisini seçerseniz seçin, işlem sürüyor durumunda kalır.",
+            "workaround": "Sunu elde etmek için yapay zekâya şunu söyleyin: “Slayt düzenleyiciyle, her seferinde bir slayt olacak şekilde, görselsiz bir sunu hazırla.”"
+          },
+          {
+            "what": "Çin sitesinde hesabınızda bulut alanı yoksa, Word bölmesi içinde başka bir bilgisayardan dosya çekme veya başka bir bilgisayara dosya gönderme reddedilir.",
+            "workaround": ""
+          },
+          {
+            "what": "Word bölmeniz 30 Aralık'tan önce açılmış ve o zamandan beri açık kalmışsa, başka bir bilgisayardan dosya çekmeden önce kapatıp yeniden açın.",
+            "workaround": "Böyle eski bir bölmede aktarım sırasında yeniden tıklamak, aktarım ücretinin ikinci kez alınmasına yol açabilir; kaydedilmeyen aktarımın ücreti 7 gün sonra otomatik olarak iade edilir."
+          }
+        ]
+      },
+      "items": [
+        "Yeni bir proje genel bakışı: en üstte şu anda yapılacak tek şey bulunur (açık görevlerinizden biri, “Sonraki adım”ınız veya en son dosya). Altında, projede ne olduğuna göre “Diğer görevler”, “Son dosyalar” ve “Son konuşmalar” görünür; her liste başlangıçta en fazla 5 öğe gösterir. Sol sütunda yalnızca dosya ayrıntıları ve etkinlik kalır. İçinde henüz hiçbir şey olmayan bir projede yalnızca bir bırakma alanı gösterilir.",
+        "Projede zaten dosya varsa, dosya veya klasörleri proje genel bakışına sürükleyerek mevcut projeye aktarabilirsiniz. Kopyalanırlar; asılları yerinde kalır. Projede aynı adda bir dosya zaten varsa size bildirilir ve hiçbir şeyin üzerine yazılmaz.",
+        "Dosya ayrıntıları kaydedilmemişse, sayfadan ayrılmadan veya uygulamadan çıkmadan önce size sorulur: “Burada kal” veya “Kaydetme, çık”.",
+        "Ayarlar › Hesap bölümünde yeni bir “Son Kullanım” listesi var. Web sitesindeki gerçek tahsilatlardan gelen tutarlar tahsil edildiği gibi gösterilir; diğerleri tahmin olarak etiketlenir. Yeni bitmiş ve henüz tutarı olmayan bir kullanım “Mutabakat bekliyor” gösterir; daha sonra da tutar yoksa “Tutar yok” gösterir.",
+        "Yapay zekâ bir Word dosyasını düzenlerken bir değişiklik izlenen değişiklik işareti taşıyamıyorsa, sessizce değiştirmek yerine doğrudan düzenlenip düzenlenmeyeceğini sorar. Bu, Word bölmesinde ve uygulamanın kendi düzenleyicisinde aynı şekilde çalışır. Uygulamanın kendi düzenleyicisinde tablo satırı veya sütunu silinirken onay kartı bu adımın izlenmediğini ve dosyayı kapatmadan önce geri alınabileceğini belirtir.",
+        "Yapay zekânın yazdığı bir cezai şart veya faiz tutarı, okuyabildiği dosyalarda veya sizin kendi sözlerinizde bulunamıyorsa, bir not bunun yapay zekâ tarafından hesaplanmış olabileceğini ve kullanılmadan önce kontrol edilmesi gerektiğini belirtir. Zamanlanmış görevlerde ve önerilen düzenlemelerde not taslağın içine değil, raporun en üstüne konur.",
+        "(Yalnızca Çin sitesi) Web sitesi işleme konumlarının listesini sağladığında modeller “İçerik Çin anakarasında kalır” ve “İçerik Çin anakarasından çıkabilir” olarak gruplanır. Onay yalnızca içeriği Çin anakarasından çıkabilecek bir model seçtiğinizde ve henüz onay vermemişseniz istenir; artık oturum açarken istenmez. Office eklentisi de aynı şekilde çalışır.",
+        "(Yalnızca Çin sitesi) Bu sürümden itibaren “yapay zekâ içeriği Çin anakarası dışında işlenebilir” konusundaki onayınız veya onayınızı geri çekmeniz kanıt olarak web sitesine de kaydedilir. Bu bilgisayarda daha önce onay verdiyseniz, bu bir kez kaydedilir.",
+        "(Yalnızca uluslararası site) Genellikle model listesinde gösterilen fiyattan fazlası tahsil edilmez. “Referans fiyat” olarak işaretlenen modeller daha pahalıya gelebilir.",
+        "Bir Word dosyasına gömülü Excel tabloları ve Word dosyaları artık kaydettiğinizde kaybolmuyor. Hâlâ korunamayan az sayıdaki yer ile makrolu dosyalar ve şablonlar, nedeni gösterilerek salt okunur açılır.",
+        "PowerPoint ve Excel, “Kaydedildi” ibaresini yalnızca içerik dosyaya gerçekten yazıldıktan sonra gösterir. Kaydederken bir Excel hücresindeki giriş tamamlanamıyorsa “Bir hücre hâlâ düzenleniyor. Enter tuşuna basın, ardından yeniden kaydedin” iletisi çıkar. Slayttaki boş bir yer tutucuya tıklamak artık değişiklik sayılmaz.",
+        "Yalnızca sorunların işaretlenmesini isteyen bir sözleşme incelemesi artık metni değiştirmiyor.",
+        "Anonimleştirme olağan sözleşme ifadelerini daha az karıştırıyor, daha fazla taraf unvanını tanıyor ve duyuru ile PDF’leri daha doğru okuyor. Kesin olmayan öğeler kontrol etmeniz için önizlemede ayrı listelenir.",
+        "Bir yanıtın altındaki öneri düğmeleri, belirli adlar ve rakamlar bakımından konuşmayla ve mevcut materyalle karşılaştırılır; dayanağı olmayan öneriler elenir. Bir yapay zekâ düzenlemesini geri aldığınızda eski öneriler kaldırılır.",
+        "Günün saatiyle birlikte yazılan tarihler artık dosyalarda tanınıyor ve uygulama yapay zekânın kullanması için haftanın gününü hesaplıyor. “Önümüzdeki bir hafta” bugünden itibaren yedi gün demektir; “gelecek hafta” yine pazartesiden pazara kadardır.",
+        "Zamanlanmış görevler görev kartında seçilen modelle çalışır ve artık sessizce model değiştirmez. O model sitenizde artık sunulmuyorsa görev duraklatılır ve nedeni belirtilir. İstisna: bu sürüme yükselttiğinizde, sitenizin artık sunmadığı bir modele ayarlı eski görevler duraklatılmak yerine varsayılan modele geçer.",
+        "Asistan sohbetinde, bir şeyi hatırlamasını açıkça istediğinizde ve bu belleğe kaydedilmediğinde, “kaydedilmedi” notu mümkün olduğunda yanıtın en başında yer alır. Bir dosyada öğrenilen o dosyada kalır ve silinen anılar artık kullanılmaz. Dosyaların ve tarafların kısa adları tanınır; kısa ad yoksa tam ad korunur.",
+        "Yapay zekâ yanıtlarındaki aritmetik yeniden kontrol ediliyor: tamamı okunabilen bir hesap on kat yanlışsa yapay zekâdan düzeltmesi istenir; hâlâ yanlışsa yanıtın sonunda sizden kontrol etmeniz istenir.",
+        "Maliyet tahminlerinde gerçekten gönderim yapılan model kullanılır. Model bilinmiyorsa tahmin edilemeyeceği size bildirilir.",
+        "Yalnızca dosya türünü tahmin etmek için artık fazladan model çağrısı ve fazladan ücret yok.",
+        "LibreOffice olmadan, tek bir Word, Excel veya PowerPoint dosyasını PDF’ye dönüştürmek için uygulamanın yerleşik motoru kullanılır.",
+        "Platform transkripsiyonunu kullanıyorsanız ve transkripsiyon bildirimini henüz onaylamadıysanız, “Altyazı oluştur” bildirimi hemen gösterir.",
+        "Yazarken otomatik tamamlama daha az sayıda doğru Çince öneriyi eliyor. (Yalnızca uluslararası site) Platform kanalındaki otomatik tamamlama yeniden çalışıyor.",
+        "Resmî buluttaki projelerde yapay zekâ bir dosya oluşturmadan önce bulut alanınızı kontrol eder; başarısız olursa yarım kalmış dosya bırakılmaz ve bulut alanı yoksa bu size bildirilir.",
+        "Hesabınızı kapatmak veya bir projeyi silmek, eklentilerin sakladığı GitHub veya Gitee depo bağlantılarını ve belirteçlerini de kaldırır.",
+        "Word bölmesinden geri gönderilen bir belge projedeki kopyanın yerini aldığında, eski içeriği saklayan yeni bir koruma devreye girer. Dosya başına yalnızca bir kopya tutulur ve belgeler art arda hızlıca geri gönderildiğinde az önce değiştirilen kopya tutulmayabilir. Bu, tam bir sürüm geçmişi değildir.",
+        "(Yalnızca Çin sitesi) Telefondan fotoğraf düzenleme ve otomatik yazı incelemesi yeniden çalışıyor.",
+        "(Yalnızca uluslararası site) Gizlilik ayarları artık araç ön seçimini, geri bildirim ayıklamayı ve hukuki inceleme (due diligence) referans görsellerini kapsıyor. Hukuki inceleme referans görselleri uluslararası platform kanalında henüz sunulmuyor.",
+        "Web ve ekip sunucusu sürümleri: sık kullanılanlar ve çalışma kayıtları proje izinlerine uyar; istatistikleri ve ayarları yöneticiler yönetir. Müşteri üyeler yalnızca görev başlıklarını, durumunu ve tarihlerini görür. Sayfa, çalışma kayıtlarının sunucuda 180 gün saklandığını belirtir. Model kurulmamış bir sunucu bunu söyler.",
+        "Gizlilik bildirimi yapay zekânın neleri hatırladığını açıklar.",
+        "Telefondan veya başka bir cihazdan alınan dosyalar artık projedeki aynı adlı dosyanın üzerine yazmıyor; “Dosyayı al” da artık üzerine yazmıyor. Aynı aktarım iki kez gelirse yalnızca bir kez kaydedilir.",
+        "Mevcut projeye “Dosyayı al” işleminden sonra dosya listesi hemen yenilenir.",
+        "Bir toplantı eklentisi aracılığıyla toplantı dökümünü okumak artık yarıda kesilmiyor.",
+        "Windows’ta dosya menüsü, bulunduğu klasörü açmak için artık Mac ifadesi yerine “Gezgin'de göster” diyor. Klasör açılamazsa ileti de sisteminize uygun adı kullanır.",
+        "Bir Excel dosyasını yüklenirken düzenlemek artık gerçek kaydetme durumunu gösteriyor.",
+        "Yerel hizmeti durmuş olsa bile uygulamadan çıkılabiliyor.",
+        "0.96.0’dan yükseltilen verilerde çok sütunlu ayıklama sunucu hatasıyla başarısız oluyordu. Düzeltildi.",
+        "Sınır ötesi onay istemi tarafından bekletilen bir soru artık gönderilemedi olarak görünmüyor."
+      ]
+    },
     "release0960": {
       "headline": "Yorum gölgelendirmeli güncellenmiş belge motoru, Çin anakarası güncelleme yedeği ve daha sade AI çalışma alanı",
       "items": [

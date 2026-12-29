@@ -1801,6 +1801,138 @@
         "Sécurité : contrôles d’accès renforcés pour les projets et les fichiers. Si vous exploitez votre propre serveur à plusieurs utilisateurs, mettez-le à jour rapidement."
       ]
     },
+    "release0990": {
+      "headline": "Une nouvelle vue d'ensemble du projet, et l'IA demande avant de modifier directement un fichier Word quand une modification ne peut pas être suivie",
+      "knownIssues": {
+        "title": "Problèmes connus",
+        "items": [
+          {
+            "what": "Après avoir renommé un dossier, si vous créez un nouveau dossier avec l'ancien nom, ajouter un fichier portant un nom déjà utilisé dans le dossier renommé peut afficher « un fichier portant ce nom existe déjà ».",
+            "workaround": "Donnez un autre nom au fichier et il sera ajouté. (Uniquement les projets dont les fichiers sont conservés dans l'application.)"
+          },
+          {
+            "what": "Si vous changez quelques lettres à l'intérieur d'un lien hypertexte avec le suivi des modifications activé, le reste de ce lien peut ne plus être cliquable après l'enregistrement du document Word.",
+            "workaround": "Le texte lui-même est conservé ; ajoutez de nouveau le lien."
+          },
+          {
+            "what": "Dans un document Word avec suivi des modifications, supprimer un numéro de page ou un autre champ automatique juste à côté d'un lien hypertexte puis enregistrer peut, dans de rares cas, produire un fichier qui ne s'ouvre pas.",
+            "workaround": "Ce sera corrigé dans une version ultérieure."
+          },
+          {
+            "what": "Quand un document est réglé pour n'autoriser que les commentaires, les modifications de l'IA échouent et le volet n'affiche qu'un message d'erreur en anglais.",
+            "workaround": "Le texte n'est pas modifié."
+          },
+          {
+            "what": "Cliquer de nouveau sur « Récupérer le fichier » pour le même fichier du cloud enregistre une autre copie et facture de nouveau le transfert.",
+            "workaround": "La première copie reste inchangée."
+          },
+          {
+            "what": "Si la demande de consentement au transfert transfrontalier apparaît et que vous ouvrez une nouvelle conversation au lieu d'accepter, le texte que vous aviez écrit reste dans la zone de saisie de la nouvelle conversation.",
+            "workaround": "Il n'a été ni envoyé ni facturé ; supprimez-le si vous n'en avez pas besoin."
+          },
+          {
+            "what": "Tant que la vue d'ensemble du projet affiche « Non enregistré », ce que vous venez de taper n'existe que dans la fenêtre actuelle. Si l'application est fermée de force, si l'ordinateur se fige ou si le courant est coupé, ce texte est perdu.",
+            "workaround": "Cliquez d'abord sur « Enregistrer à nouveau », ou copiez le texte ailleurs."
+          },
+          {
+            "what": "Si vous marquez l'ancienne étape suivante comme terminée alors que la nouvelle n'est pas encore enregistrée, la vue d'ensemble du projet affiche à tort « Non enregistré : modifié ailleurs ».",
+            "workaround": "Votre nouveau texte est toujours là ; cliquez sur « Enregistrer à nouveau » pour l'enregistrer."
+          },
+          {
+            "what": "Après qu'un document modifié dans Word est renvoyé sur votre ordinateur, le projet l'indique comme un fichier modifié depuis la dernière version.",
+            "workaround": "Le contenu n'est pas affecté."
+          },
+          {
+            "what": "Si l'enregistrement affiche encore « Une cellule est encore en cours de saisie. Appuyez sur Entrée, puis enregistrez à nouveau »",
+            "workaround": "Terminez la saisie, appuyez sur Entrée, puis enregistrez et fermez le fichier."
+          },
+          {
+            "what": "Dans les réponses de l'IA, le jour de la semaine écrit à côté d'une date est parfois faux.",
+            "workaround": "Fiez-vous à la date et vérifiez les échéances importantes dans un calendrier ou dans le document original."
+          },
+          {
+            "what": "Les montants que l'IA calcule elle-même, comme des pénalités ou des intérêts, peuvent être faux, et apparaissent parfois dans un projet de document sans avoir été demandés.",
+            "workaround": "Vérifiez le calcul avant de les utiliser."
+          },
+          {
+            "what": "Le résultat d'une tâche planifiée peut présenter comme envoyé un courrier seulement rédigé, ou calculer un délai à partir de celui-ci.",
+            "workaround": "Vérifiez d'abord l'accusé de réception ou l'original."
+          },
+          {
+            "what": "Une tâche planifiée n'est créée qu'après l'apparition de sa fiche et votre confirmation.",
+            "workaround": "Si aucune fiche n'apparaît, rien n'a été planifié ; veuillez redemander en d'autres termes."
+          },
+          {
+            "what": "Pour l'instant, les tâches planifiées ne lisent ni la mémoire du projet ni la base de connaissances de l'équipe.",
+            "workaround": "Pour indiquer à une tâche quelle partie vous représentez, écrivez-le dans le « Profil » de l'assistant ou dans le texte de la tâche, sur la page de la tâche."
+          },
+          {
+            "what": "L'assistant dit parfois avoir retenu quelque chose qui n'a pas été enregistré.",
+            "workaround": "Pour qu'il retienne une information, écrivez « Retiens : … » ; ce qui a été enregistré est affiché sur la page Mémoire."
+          },
+          {
+            "what": "Les tâches créées dans un projet temporaire n'apparaissent pas encore dans Mes tâches ni dans le calendrier et ne vous envoient pas de rappel.",
+            "workaround": "Elles fonctionnent normalement une fois le projet temporaire transformé en projet ordinaire."
+          },
+          {
+            "what": "Après que l'IA a terminé une présentation, la conversation et la liste des fichiers peuvent ne pas se mettre à jour d'elles-mêmes, ce qui peut donner l'impression qu'elle travaille encore.",
+            "workaround": "Rouvrez la conversation depuis l'Historique des conversations, puis cliquez sur Aperçu et revenez à Fichiers pour voir le résultat."
+          },
+          {
+            "what": "Sur le site international, il est pour l'instant impossible de créer des présentations avec des images : choisir « Image HD (recommandé) » ou « Modifiable (Bêta) » sur la fiche de confirmation reste en cours.",
+            "workaround": "Pour obtenir une présentation, dites à l'IA : « Crée une présentation sans images, une diapositive à la fois, avec l'éditeur de diapositives. »"
+          },
+          {
+            "what": "Sur le site chinois, si votre compte n'a pas d'espace cloud, il est refusé de récupérer un fichier depuis un autre ordinateur ou d'en envoyer un vers un autre ordinateur dans le volet Word.",
+            "workaround": ""
+          },
+          {
+            "what": "Si votre volet Word est resté ouvert depuis avant le 30 décembre, fermez-le puis rouvrez-le avant de récupérer un fichier depuis un autre ordinateur.",
+            "workaround": "Dans un tel ancien volet, cliquer à nouveau pendant un transfert peut entraîner une seconde facturation du transfert ; celui qui n'a pas été enregistré est remboursé automatiquement au bout de 7 jours."
+          }
+        ]
+      },
+      "items": [
+        "Une nouvelle vue d'ensemble du projet : en haut se trouve la seule chose à faire maintenant (l'une de vos tâches ouvertes, votre « Étape suivante » ou le dernier fichier). En dessous, « Autres tâches », « Fichiers récents » et « Conversations récentes » apparaissent selon ce que contient le projet, chaque liste affichant d'abord jusqu'à 5 éléments. La colonne de gauche ne garde que les infos du dossier et l'activité. Un projet encore vide ne montre qu'une zone de dépôt.",
+        "Quand un projet contient déjà des fichiers, vous pouvez faire glisser des fichiers ou des dossiers sur la vue d'ensemble du projet pour les importer dans le projet actuel. Ils sont copiés ; les originaux restent où ils sont. Si un fichier du même nom est déjà dans le projet, vous en êtes informé et rien n'est écrasé.",
+        "Si les infos du dossier ne sont pas enregistrées, une question vous est posée avant de quitter la page ou l'application : « Rester ici » ou « Ne pas enregistrer et quitter ».",
+        "Paramètres › Compte comporte une nouvelle liste « Utilisation récente ». Les montants issus des débits réels du site web sont indiqués comme facturés ; les autres sont signalés comme des estimations. Une utilisation qui vient de se terminer et n'a pas encore de montant affiche « Règlement en attente » ; s'il n'y a toujours pas de montant plus tard, elle affiche « Montant non disponible ».",
+        "Quand l'IA modifie un fichier Word et qu'une modification ne peut pas garder une marque de suivi, elle demande s'il faut modifier directement au lieu de le faire sans le dire. Il en va de même dans le volet Word et dans l'éditeur de l'application. Lors de la suppression de lignes ou de colonnes d'un tableau dans l'éditeur de l'application, la fiche de confirmation indique que cette étape n'est pas suivie et peut être annulée avant la fermeture du fichier.",
+        "Si un montant de pénalité ou d'intérêts écrit par l'IA ne se retrouve ni dans les fichiers qu'elle a pu lire ni dans vos propres mots, une note indique qu'il a peut-être été calculé par l'IA et doit être vérifié avant usage. Pour les tâches planifiées et les propositions de modification, la note est placée en tête du rapport, et non dans le projet de document.",
+        "(Site chinois uniquement) Quand le site web fournit la liste des lieux de traitement, les modèles sont regroupés sous « Le contenu reste en Chine continentale » et « Le contenu peut quitter la Chine continentale ». Le consentement n'est demandé que lorsque vous choisissez un modèle dont le contenu peut quitter la Chine continentale et que vous n'avez pas encore accepté, et non plus à la connexion. Le complément Office fonctionne de la même façon.",
+        "(Site chinois uniquement) À partir de cette version, votre consentement à « Le contenu soumis à l'IA peut être traité hors de Chine continentale », ou son retrait, est aussi enregistré sur le site web à titre de preuve. Si vous avez déjà donné votre accord sur cet ordinateur, cela est enregistré une fois.",
+        "(Site international uniquement) En général, vous n'êtes pas facturé plus que le prix affiché dans la liste des modèles. Les modèles marqués « Prix indicatif » peuvent coûter davantage.",
+        "Les tableaux Excel et les fichiers Word incorporés dans un fichier Word ne sont plus perdus à l'enregistrement. Les quelques cas où ils ne peuvent toujours pas être conservés, ainsi que les fichiers avec macros et les modèles de document, s'ouvrent en lecture seule avec la raison affichée.",
+        "PowerPoint et Excel n'affichent « Enregistré » qu'une fois le contenu réellement écrit dans le fichier. Si la saisie d'une cellule Excel ne peut pas être validée au moment de l'enregistrement, le message « Une cellule est encore en cours de saisie. Appuyez sur Entrée, puis enregistrez à nouveau » s'affiche. Cliquer sur un espace réservé vide d'une diapositive ne compte plus comme une modification.",
+        "Une revue de contrat qui demande seulement de signaler les problèmes ne modifie plus le texte.",
+        "L'anonymisation prend moins souvent à tort des formulations contractuelles ordinaires, reconnaît davantage de désignations des parties et lit plus précisément les annonces et les PDF. Les éléments incertains sont listés à part dans l'aperçu pour que vous les vérifiiez.",
+        "Les boutons de suggestion sous une réponse sont vérifiés par rapport à la conversation et aux documents en cours pour les noms et les chiffres précis, et les suggestions sans appui sont écartées. Quand vous annulez une modification de l'IA, les anciennes suggestions sont abandonnées.",
+        "Les dates écrites avec une heure sont désormais reconnues dans les fichiers, et l'application calcule leur jour de la semaine pour que l'IA l'utilise. « La semaine à venir » désigne les sept jours à partir d'aujourd'hui ; « la semaine prochaine » reste du lundi au dimanche.",
+        "Les tâches planifiées s'exécutent avec le modèle choisi sur la fiche de la tâche et ne changent plus de modèle sans le dire. Si ce modèle n'est plus proposé sur votre site, la tâche est suspendue et en indique la raison. Exception : lorsque vous passez à cette version, les anciennes tâches réglées sur un modèle que votre site ne propose plus basculent sur le modèle par défaut au lieu d'être suspendues.",
+        "Dans la conversation avec l'assistant, quand vous lui demandez explicitement de retenir quelque chose et que ce n'est pas enregistré en mémoire, la mention « non enregistré » figure en tête de la réponse lorsque c'est possible. Ce qui est appris dans un dossier reste dans ce dossier, et les souvenirs supprimés ne sont plus utilisés. Les noms abrégés des dossiers et des parties sont reconnus ; à défaut, le nom complet est conservé.",
+        "Les calculs dans les réponses de l'IA sont revérifiés : si un calcul lisible en entier est faux d'un facteur dix, il est demandé à l'IA de le corriger ; s'il reste faux, la fin de la réponse vous demande de le vérifier.",
+        "Les estimations de coût utilisent le modèle auquel la demande est réellement envoyée. Si le modèle est inconnu, il vous est indiqué que le coût ne peut pas être estimé.",
+        "Plus d'appel supplémentaire à un modèle, ni de frais supplémentaires, uniquement pour deviner le type de dossier.",
+        "Sans LibreOffice, la conversion d'un seul fichier Word, Excel ou PowerPoint en PDF utilise le moteur intégré de l'application.",
+        "Si vous utilisez la transcription de la plateforme et n'avez pas encore confirmé l'avis de transcription, « Générer les sous-titres » l'affiche immédiatement.",
+        "La saisie automatique pendant la rédaction écarte moins de suggestions correctes en chinois. (Site international uniquement) La saisie automatique sur le canal de la plateforme fonctionne de nouveau.",
+        "Dans les projets sur le cloud officiel, avant que l'IA crée un fichier, votre espace cloud est vérifié ; si la création échoue, aucun fichier inachevé n'est laissé, et sans espace cloud, vous en êtes informé.",
+        "La clôture de votre compte ou la suppression d'un projet supprime aussi les liens vers les dépôts GitHub ou Gitee et les jetons d'accès enregistrés par les extensions.",
+        "Quand un document renvoyé depuis le volet Word remplace la copie du projet, une nouvelle protection conserve l'ancien contenu. Une seule copie est gardée par fichier, et quand des documents sont renvoyés coup sur coup, la copie qui vient d'être remplacée peut ne pas être gardée. Il ne s'agit pas d'un historique complet des versions.",
+        "(Site chinois uniquement) Le tri des photos depuis le téléphone et la relecture automatique de la rédaction fonctionnent de nouveau.",
+        "(Site international uniquement) Les réglages de confidentialité couvrent désormais la présélection des outils, le tri des retours et les images de référence de l'audit préalable. Les images de référence de l'audit préalable ne sont pas encore proposées sur le canal de la plateforme internationale.",
+        "Versions web et serveur d'équipe : les favoris et les relevés de travail suivent les droits du projet, et les administrateurs gèrent les statistiques et les réglages. Les membres clients ne voient que les titres, l'état et les dates des tâches. La page indique que les relevés de travail sont conservés sur le serveur pendant 180 jours. Un serveur sans modèle configuré le signale.",
+        "La notice de confidentialité explique ce que l'IA retient.",
+        "Les fichiers reçus du téléphone ou d'un autre appareil n'écrasent plus un fichier du même nom dans le projet, et « Récupérer le fichier » n'écrase plus non plus. Si le même transfert arrive deux fois, il n'est enregistré qu'une fois.",
+        "Après « Récupérer le fichier » dans le projet actuel, la liste des fichiers s'actualise immédiatement.",
+        "La lecture d'une transcription de réunion via une extension de réunion ne s'arrête plus à mi-chemin.",
+        "Sous Windows, le menu des fichiers indique désormais « Afficher dans l'Explorateur » pour ouvrir le dossier contenant le fichier, au lieu de la formulation du Mac. Si l'ouverture du dossier échoue, le message emploie aussi le nom adapté à votre système.",
+        "La modification d'un fichier Excel pendant son téléversement affiche désormais le véritable état d'enregistrement.",
+        "L'application peut se fermer même lorsque son service local s'est arrêté.",
+        "Sur des données mises à niveau depuis la version 0.96.0, l'extraction avec de nombreuses colonnes échouait avec une erreur du serveur. C'est corrigé.",
+        "Une question retenue par la demande de consentement au transfert transfrontalier n'apparaît plus comme un envoi échoué."
+      ]
+    },
     "release0960": {
       "headline": "Moteur documentaire amélioré avec surlignage des commentaires, repli des mises à jour depuis la Chine continentale et espace IA épuré",
       "items": [
