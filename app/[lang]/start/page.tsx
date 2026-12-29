@@ -22,6 +22,7 @@ import { MobileAppSection } from './MobileAppSection';
 import { pageAlternates } from '@/lib/page-metadata';
 import { WebVersionLink } from '@/components/WebVersionLink';
 import { WEB_EDITOR } from '@/lib/features';
+import { getWebAssetOrigin } from '@/lib/web-asset-origin';
 
 /** 来源统计（dev-board#304）：作者主页 CTA 带 ref=u-<username>，落地记一笔评估转化 */
 function logStartRef(ref: string, mobile: boolean) {
@@ -129,7 +130,7 @@ export default async function StartPage({
                 {!isMobile && WEB_EDITOR && (
                     <p className="mt-8 mb-16 text-[13.5px] leading-relaxed text-neutral-gray-medium">
                         {t.webFallback.text}{' '}
-                        <WebVersionLink href={`/web?lang=${lang}`} className="font-semibold text-king-forest underline decoration-king-gold underline-offset-4 hover:decoration-king-forest">{t.webFallback.link}</WebVersionLink>
+                        <WebVersionLink href={`/web?lang=${lang}`} assetOrigin={getWebAssetOrigin()} className="font-semibold text-king-forest underline decoration-king-gold underline-offset-4 hover:decoration-king-forest">{t.webFallback.link}</WebVersionLink>
                     </p>
                 )}
             </div>

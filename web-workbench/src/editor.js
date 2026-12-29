@@ -11,8 +11,9 @@ export function documentText(result){
 /** W29: 90 % on desktop; on narrow screens zoom so an A4 page (about 820 px wide at 100 %, with margins) fits the frame. */
 export function fitZoom(width){if(!(width>0)||width>=760)return 90;return Math.max(30,Math.min(90,Math.floor((width-24)/8.2)))}
 export class EditorSession{
- constructor({container,store,onState,onBusy,onBoot=()=>{},language='zh',fonts=null}){
+ constructor({container,store,onState,onBusy,onBoot=()=>{},language='zh',fonts=null,assetOrigin=''}){
   this.fonts=fonts;
+  this.assetOrigin=assetOrigin;
   this.agent=new AgentEditor(this);
   this.store=store;this.onState=onState;this.onBusy=onBusy;this.file=null;this.dirty=false;this.generation=0;this.loading=false;this.queue=Promise.resolve();this.recoveryBytes=null;this.savedRevision=null;
   this.frame=document.createElement('iframe');this.frame.title=language==='en'?'Document editor':'文档编辑器';this.frame.allow='clipboard-read; clipboard-write';
@@ -59,7 +60,8 @@ export class EditorSession{
    this.detachInput=()=>{for(const type of ['input','compositionend','paste','cut','drop'])doc.removeEventListener(type,this.inputChanged,true);doc.removeEventListener('keydown',this.inputKey,true)};
   };
   this.frame.addEventListener('load',this.attachInput);
-  this.frame.src=`/web/editor/editor.html?lowa=/web/editor/lowa/&uilang=${language==='en'?'en-US':'zh-CN'}${fonts?`&fonts=${encodeURIComponent(fonts.join(','))}`:''}`;container.append(this.frame);
+  const lowaBase=`${assetOrigin}/web/editor/lowa/`;
+  this.frame.src=`/web/editor/editor.html?lowa=${encodeURIComponent(lowaBase)}&uilang=${language==='en'?'en-US':'zh-CN'}${fonts?`&fonts=${encodeURIComponent(fonts.join(','))}`:''}${assetOrigin?`&assets=${encodeURIComponent(assetOrigin)}`:''}`;container.append(this.frame);
   this.reportBoot();
  }
  reportBoot(){this.onBoot({status:this.bootSlow?'slow':'loading',phase:this.bootPhase,...(this.bootProgress?{progress:this.bootProgress}:{})})}

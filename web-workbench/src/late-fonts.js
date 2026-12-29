@@ -13,7 +13,7 @@ const FILES={sans:'cjk.ttc',serif:'cjk-serif.otf',kai:'cjk-kai.ttf',fangsong:'cj
  *  carrier looks up more made-up names than that. */
 const FLUSH_LOOKUPS=300;
 
-export const downloadFont=async category=>({category,bytes:await fetchFontBytes('/web/editor/compressed/'+FILES[category])});
+export const downloadFont=async(category,assetOrigin='')=>({category,bytes:await fetchFontBytes(`${assetOrigin}/web/editor/compressed/${FILES[category]}`)});
 
 /** `fonts`: [{category,bytes}]. Stored, not compressed: it never leaves this page. */
 export async function fontCarrier(fonts){

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { NextConfig } from "next";
+import { webEditorCsp, webShellCsp } from "./lib/web-asset-origin";
 
 /**
  * Hosts of the brand being built, for the CSP. Read inside headers(), which runs at build time only: `next start`
@@ -135,7 +136,7 @@ const nextConfig: NextConfig = {
       {
         source: "/web/:path*",
         headers: [
-          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" },
+          { key: "Content-Security-Policy", value: webShellCsp() },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
           { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
@@ -146,7 +147,7 @@ const nextConfig: NextConfig = {
       // Limit that permission to the editor iframe and its workers, never the IDE or login.
       {
         source: "/web/editor/:path*",
-        headers: [{ key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" }],
+        headers: [{ key: "Content-Security-Policy", value: webEditorCsp() }],
       },
       // Content-hashed Vite bundles (old hashes are retained across releases by scripts/web-install-artifact.mjs).
       {

@@ -24,6 +24,15 @@ export function mapFontSelection(code){
   .replace(open,open+"    ...[\n")
   .replace(close,"    ].filter(f => __fontCategories == null || __fontCategories.includes(f.category)),\n"+close);
 }
+// Optional ?assets=<origin> prefixes compressed font URLs with a validated CDN origin.
+export function mapAssetOrigin(code,assetOriginModule){
+ const query="const q = new URLSearchParams(location.search)\n";
+ const filter="    ].filter(f => __fontCategories == null || __fontCategories.includes(f.category)),\n";
+ for(const [label,needle] of [['query',query],['font filter',filter]])if(code.split(needle).length!==2)throw Error('Expected exactly one '+label+' anchor for asset origin');
+ return `import {normalizeAssetOrigin} from ${JSON.stringify(assetOriginModule)};\n`
+  +code.replace(query,query+"const __assetOrigin = normalizeAssetOrigin(q.get('assets'))\n")
+   .replace(filter,"    ].filter(f => __fontCategories == null || __fontCategories.includes(f.category)).map(f => __assetOrigin && f.url.startsWith('./compressed/') ? { ...f, url: __assetOrigin + '/web/editor/' + f.url.slice(2) } : f),\n");
+}
 // The shared editor asks the desktop app for local system fonts before it boots. The web has none: skip the request.
 export function mapSystemFonts(code){
  const start='loadSystemFonts().then((systemFonts) => startEditorEndpoint({';
