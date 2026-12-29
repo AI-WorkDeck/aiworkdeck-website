@@ -215,6 +215,76 @@ export function teamConsentEpoch(team: Pick<Team, 'id' | 'firmId' | 'firmJoinedA
     return team.firmId ? `firm:${team.firmId}:${team.firmJoinedAt ?? ''}` : `team:${team.id}`;
 }
 
+/** 成员曾在其他团队上报过数据、加入新团队后的待重同意占位纪元（非 NULL，与回滚期旧代码写入的 NULL 区分）。 */
+const PENDING_TEAM_SWITCH_EPOCH = 'pending:team-switch';
+
+/** 国内站按北京时间（UTC+8）换算起算日；国际站不让客户端发时区，按全球最早进入新一天的 UTC+14 换算。 */
+const SITE_CALENDAR_OFFSET_MS = (siteConfig.id === 'cn' ? 8 : 14) * 60 * 60 * 1000;
+
+/** 将 ISO 时刻按本站口径转为 YYYY-MM-DD。 */
+export function siteCalendarDate(iso: string | null | undefined): string | null {
+    if (!iso) return null;
+    const ms = Date.parse(iso);
+    if (!Number.isFinite(ms)) return null;
+    return new Date(ms + SITE_CALENDAR_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+/** 某时刻在本站口径下的「第二天」（YYYY-MM-DD）。 */
+export function nextSiteDayAfter(iso: string | null | undefined): string | null {
+    const day = siteCalendarDate(iso);
+    return day ? addDaysUtc(day, 1) : null;
+}
+
+/**
+ * 成员在当前团队/律所的统一起算日（dev-board#1890 复核必改 3、4）：
+ * 取「看板开启、本人入队、团队并入律所」三者最晚时刻的第二天（当天混着前后两段，整天不算）。
+ * 看板关闭时返回 null。
+ */
+export function computeUsageStartDate(
+    team: Pick<Team, 'id' | 'firmId' | 'firmJoinedAt'>,
+    member: Pick<TeamMember, 'joinedAt'>,
+    board: { enabled: boolean; enabledAt: string | null }
+): string | null {
+    if (!board.enabled) return null;
+    let maxMs = -Infinity;
+    let maxIso: string | null = null;
+    for (const candidate of [board.enabledAt, member.joinedAt, team.firmJoinedAt]) {
+        if (!candidate) continue;
+        const ms = Date.parse(candidate);
+        if (Number.isFinite(ms) && ms > maxMs) {
+            maxMs = ms;
+            maxIso = candidate;
+        }
+    }
+    return nextSiteDayAfter(maxIso);
+}
+
+function hasPriorOtherTeamUsage(
+    d: ReturnType<typeof getDb>,
+    accountId: string,
+    currentTeamId: string
+): boolean {
+    return !!d
+        .prepare('SELECT 1 FROM team_usage_daily_device WHERE accountId = ? AND teamId != ? LIMIT 1')
+        .get(accountId, currentTeamId);
+}
+
+/**
+ * 成员是否已同意当前归属纪元（复核必改 6）：
+ * - `firm_consent_epoch === currentEpoch`：已同意；
+ * - `firm_consent_epoch === null`（回滚旧版期间由 v82 代码写入）：团队不在任何律所（`!team.firmId`）时视为已同意；
+ *   团队在律所里一律仍须重新同意（不因 `firm_joined_at` 为空而放行，避免漏掉回滚期间并入律所的团队）。
+ */
+function isMemberEpochConsented(
+    team: Pick<Team, 'id' | 'firmId' | 'firmJoinedAt'>,
+    member: Pick<TeamMember, 'firmConsentEpoch'>,
+    currentEpoch: string
+): boolean {
+    if (member.firmConsentEpoch === currentEpoch) return true;
+    if (member.firmConsentEpoch === null && !team.firmId) return true;
+    return false;
+}
+
 function rowToInvite(r: InviteRow): TeamInvite {
     return {
         id: r.id,
@@ -529,6 +599,7 @@ export function createTeam(user: User, rawName: unknown): Team {
     };
     const epoch = teamConsentEpoch(team);
     withTransaction(d => {
+        const initialEpoch = hasPriorOtherTeamUsage(d, user.id, team.id) ? PENDING_TEAM_SWITCH_EPOCH : epoch;
         d.prepare(
             `INSERT INTO team (id, name, ownerAccountId, shareProjectNames, firmId, joinCode, createdAt)
              VALUES (?, ?, ?, 1, NULL, ?, ?)`
@@ -536,7 +607,7 @@ export function createTeam(user: User, rawName: unknown): Team {
         d.prepare(
             `INSERT INTO team_member (teamId, accountId, role, joinedAt, invitedBy, firm_consent_epoch)
              VALUES (?, ?, 'OWNER', ?, NULL, ?)`
-        ).run(team.id, user.id, now, epoch);
+        ).run(team.id, user.id, now, initialEpoch);
     });
     return team;
 }
@@ -616,7 +687,9 @@ export function joinByCode(user: User, rawCode: unknown): Team {
         if (getMembership(user.id)) throw new TeamError(409, 'already_in_team');
         const team = d.prepare('SELECT * FROM team WHERE joinCode = ?').get(code) as TeamRow | undefined;
         if (!team) throw new TeamError(404, 'bad_code');
-        const epoch = teamConsentEpoch(rowToTeam(team));
+        const epoch = hasPriorOtherTeamUsage(d, user.id, team.id)
+            ? PENDING_TEAM_SWITCH_EPOCH
+            : teamConsentEpoch(rowToTeam(team));
         d.prepare(
             `INSERT INTO team_member (teamId, accountId, role, joinedAt, invitedBy, firm_consent_epoch)
              VALUES (?, ?, 'MEMBER', ?, NULL, ?)`
@@ -699,7 +772,9 @@ export type MyTeamView =
           myRole: TeamRole;
           /** 我加入当前团队的时刻（ISO-8601）。 */
           myJoinedAt: string;
-          /** 团队并入或更换律所后我尚未重新确认同意（服务端将拒收上报）。 */
+          /** 官网统一算好的起算日期（YYYY-MM-DD）；看板关着时为 null。 */
+          usageStartDate: string | null;
+          /** 团队并入或更换律所、或跨团队换队后我尚未重新确认同意（服务端将拒收上报）。 */
           memberConsentRequired: boolean;
           /** 团队邀请码，仅 OWNER/ADMIN 有。 */
           joinCode?: string;
@@ -805,13 +880,20 @@ export function getMyTeamView(user: User, lang: Locale = siteConfig.defaultLocal
     const team = getTeam(me.teamId);
     if (!team) throw new TeamError(404, 'no_team');
     const pending = me.role === 'MEMBER' ? [] : listPendingInvites(me.teamId);
-    const teamView = toTeamView(team);
+    const board = getWorkloadBoardState(team.id);
+    const teamView: TeamView = {
+        ...team,
+        workloadBoardEnabled: board.enabled,
+        workloadBoardEnabledAt: board.enabledAt,
+        consentEpoch: teamConsentEpoch(team),
+    };
     const view: MyTeamView = {
         team: teamView,
         myAccountId: user.id,
         myRole: me.role,
         myJoinedAt: me.joinedAt,
-        memberConsentRequired: me.firmConsentEpoch !== teamView.consentEpoch,
+        usageStartDate: computeUsageStartDate(team, me, board),
+        memberConsentRequired: !isMemberEpochConsented(team, me, teamView.consentEpoch),
         members: toMemberViews(listMembers(me.teamId), lang).map(m => {
             const openInvites = pending.filter(i => i.createdBy === m.accountId).length;
             return openInvites ? { ...m, openInvites } : m;
@@ -957,7 +1039,9 @@ export function acceptInvite(user: User, inviteId: string): Team {
         if (getMembership(user.id)) throw new TeamError(409, 'already_in_team');
         const team = getTeam(row.teamId);
         if (!team) throw new TeamError(404, 'team_not_found');
-        const epoch = teamConsentEpoch(team);
+        const epoch = hasPriorOtherTeamUsage(d, user.id, team.id)
+            ? PENDING_TEAM_SWITCH_EPOCH
+            : teamConsentEpoch(team);
         d.prepare(
             `INSERT INTO team_member (teamId, accountId, role, joinedAt, invitedBy, firm_consent_epoch)
              VALUES (?, ?, ?, ?, ?, ?)`
@@ -1276,7 +1360,10 @@ export function removeTeamFromFirm(accountId: string, teamId: string): string | 
         const isFirmManager = firm.headTeamId === me.teamId && me.role !== 'MEMBER';
         if (!isSelfLeave && !isFirmManager) throw new TeamError(403, 'forbidden');
 
-        d.prepare('UPDATE team SET firmId = NULL, firm_joined_at = NULL WHERE id = ?').run(teamId);
+        // 退所后看板保持关闭，由原团队管理者重新打开（小问题 5）。
+        d.prepare(
+            'UPDATE team SET firmId = NULL, firm_joined_at = NULL, workload_board_enabled = 0, workload_board_enabled_at = NULL WHERE id = ?'
+        ).run(teamId);
         d.prepare('UPDATE team_member SET firm_consent_epoch = ? WHERE teamId = ?').run(`team:${teamId}`, teamId);
         return { firm, target, isSelfLeave, newCode: isSelfLeave ? undefined : replaceFirmJoinCode(firm.id) };
     });
@@ -1327,6 +1414,8 @@ export interface UsagePayload {
     deviceId?: string;
     /** 成员确认过的当前团队/律所归属纪元（dev-board#1890 第 3 条）。 */
     consentEpoch?: string;
+    /** 同机老版本升级后显式重传某天时置 true：官网在同一事务里删掉这个人这一天的 legacy 行再写入新设备行。 */
+    replaceLegacy?: boolean;
     appStarts?: number;
     activeMinutes?: number;
     aiTurns?: number;
@@ -1384,12 +1473,16 @@ function count(v: unknown, max = Number.MAX_SAFE_INTEGER): number {
  * - 换律所保护：成员 `firm_consent_epoch` 与当前归属纪元不符时，未带匹配的 `consentEpoch` 一律 403 `firm_reconsent_required`；
  *   并入律所的非总部团队，拒收早于 `firm_joined_at` 日期的上报（403 `date_before_firm_join`）。
  */
-export function recordUsage(accountId: string, body: unknown): { date: string; projects: number } {
+export function recordUsage(
+    accountId: string,
+    body: unknown
+): { date: string; projects: number; ignored?: boolean } {
     const me = requireMembership(accountId);
     const team = getTeam(me.teamId);
     if (!team) throw new TeamError(404, 'no_team');
     // 服务端兜底（dev-board#1890）：看板没开就不收，不指望客户端自己守规矩。
-    if (!isWorkloadBoardEnabled(team.id)) throw new TeamError(403, 'workload_board_off');
+    const board = getWorkloadBoardState(team.id);
+    if (!board.enabled) throw new TeamError(403, 'workload_board_off');
 
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
         throw new TeamError(400, 'bad_request');
@@ -1400,6 +1493,12 @@ export function recordUsage(accountId: string, body: unknown): { date: string; p
     }
     const date = payload.date;
 
+    const hasNewClientFields =
+        (typeof payload.deviceId === 'string' && payload.deviceId.trim().length > 0) ||
+        (typeof payload.consentEpoch === 'string' && payload.consentEpoch.trim().length > 0) ||
+        typeof payload.replaceLegacy === 'boolean';
+
+    const db = getDb();
     const currentEpoch = teamConsentEpoch(team);
     const suppliedEpoch =
         typeof payload.consentEpoch === 'string' && payload.consentEpoch.trim()
@@ -1408,19 +1507,35 @@ export function recordUsage(accountId: string, body: unknown): { date: string; p
     if (suppliedEpoch !== null && suppliedEpoch !== currentEpoch) {
         throw new TeamError(403, 'firm_reconsent_required');
     }
-    const needsConsentUpdate = me.firmConsentEpoch !== currentEpoch;
-    if (needsConsentUpdate && suppliedEpoch !== currentEpoch) {
+    // 以前在别的团队传过数据、本次上报又没带同意编号的，一律要求重新同意（必改 4 / 一.6）。
+    if (suppliedEpoch === null && hasPriorOtherTeamUsage(db, accountId, me.teamId)) {
         throw new TeamError(403, 'firm_reconsent_required');
     }
+    const consented = isMemberEpochConsented(team, me, currentEpoch);
+    if (!consented && suppliedEpoch !== currentEpoch) {
+        throw new TeamError(403, 'firm_reconsent_required');
+    }
+    const needsConsentUpdate = me.firmConsentEpoch !== currentEpoch;
 
-    if (team.firmId && team.firmJoinedAt) {
-        const firm = getFirm(team.firmId);
-        if (firm && firm.headTeamId !== team.id && date < team.firmJoinedAt.slice(0, 10)) {
-            throw new TeamError(403, 'date_before_firm_join');
+    // 统一起算日拦截（必改 3、4）：新桌面回 403；老桌面（不带新字段）回 200 ignored 不落库，避免老桌面 30 天循环卡死。
+    const usageStartDate = computeUsageStartDate(team, me, board);
+    const firm = team.firmId ? getFirm(team.firmId) : null;
+    const firmStartDate =
+        team.firmId && team.firmJoinedAt && (!firm || firm.headTeamId !== team.id)
+            ? nextSiteDayAfter(team.firmJoinedAt)
+            : null;
+    if (usageStartDate && date < usageStartDate) {
+        if (hasNewClientFields) {
+            if (firmStartDate && date < firmStartDate) {
+                throw new TeamError(403, 'date_before_firm_join');
+            }
+            throw new TeamError(403, 'date_before_usage_start');
         }
+        return { date, projects: 0, ignored: true };
     }
 
     const deviceId = normalizeDeviceId(payload.deviceId);
+    const replaceLegacy = payload.replaceLegacy === true && deviceId !== LEGACY_DEVICE_ID;
 
     const rawProjects = Array.isArray(payload.projects) ? payload.projects : [];
     if (rawProjects.length > USAGE_MAX_PROJECTS) throw new TeamError(400, 'too_many_projects');
@@ -1468,6 +1583,14 @@ export function recordUsage(accountId: string, body: unknown): { date: string; p
                 me.teamId,
                 accountId
             );
+        }
+        if (replaceLegacy) {
+            d.prepare(
+                'DELETE FROM team_usage_daily_device WHERE teamId = ? AND accountId = ? AND date = ? AND deviceId = ?'
+            ).run(me.teamId, accountId, date, LEGACY_DEVICE_ID);
+            d.prepare(
+                'DELETE FROM team_project_daily_device WHERE teamId = ? AND accountId = ? AND date = ? AND deviceId = ?'
+            ).run(me.teamId, accountId, date, LEGACY_DEVICE_ID);
         }
         d.prepare(
             `INSERT INTO team_usage_daily_device (teamId, accountId, date, deviceId, firmId, payload, receivedAt)
@@ -1715,20 +1838,31 @@ export function summarizeTeam(
                 )
                 .all(...scopeTeamIds, from, to) as ProjectRow[]);
 
-    // 换律所隔离（dev-board#1890 第 3 条）：除 firmId 匹配外，非总部团队还须满足并入当前律所之后。
+    // 换律所隔离（dev-board#1890 必改 3）：除 firmId 匹配外，非总部团队还须满足并入当前律所的次日起算（与 recordUsage 同一口径）。
     const scopeTeamById = new Map(scopeTeams.map(t => [t.id, t]));
     const allowedInFirmScope = (teamId: string, date: string, receivedAt: string): boolean => {
         if (!firm || teamId === firm.headTeamId) return true;
         const t = scopeTeamById.get(teamId);
         if (!t?.firmJoinedAt) return true;
-        return receivedAt >= t.firmJoinedAt && date >= t.firmJoinedAt.slice(0, 10);
+        const firmStart = nextSiteDayAfter(t.firmJoinedAt);
+        return receivedAt >= t.firmJoinedAt && (!firmStart || date >= firmStart);
     };
     const usageRows = rawUsageRows.filter(r => allowedInFirmScope(r.teamId, r.date, r.receivedAt));
     const projectRows = rawProjectRows.filter(r => allowedInFirmScope(r.teamId, r.date, r.receivedAt));
 
+    // 名册与明细范围先定，避免跨子团队明细越权（必改 1）。
+    const roster = scopeTeams.flatMap(t => listMembers(t.id));
+    const detailTeamIds =
+        me.role === 'MEMBER' ? [] : isHeadManager ? scopeTeamIds : [me.teamId];
+    const detailTeams = new Set(detailTeamIds);
+    const isDetailRow = (r: { teamId: string; accountId: string }): boolean =>
+        me.role === 'MEMBER'
+            ? r.accountId === accountId && r.teamId === me.teamId
+            : detailTeams.has(r.teamId);
+
     const kpi = {
         activeMembers: 0,
-        memberCount: 0,
+        memberCount: roster.length,
         appStarts: 0,
         projectsCreated: 0,
         activeMinutes: 0,
@@ -1761,10 +1895,9 @@ export function summarizeTeam(
     }
     const perTeam = new Map<string, TeamAgg>();
 
-    // 第一步：按 (teamId, accountId, date) 合并同一人多台设备的日聚合（dev-board#1890 第 7 条）。
-    // 单日工时跨设备相加后仍受 16 小时上限封顶；未分派待办按 (accountId, deviceId) 取最新一次快照再相加。
+    // 第一步：分别按 (teamId, accountId, date)（供 teams[]）、(accountId, date)（供全所 kpi/daily）
+    // 以及明细可见范围内的 (accountId, date)（供 members[]）合并多设备与跨子团队同日工时，均受 16h 上限封顶（必改 1、7）。
     interface CombinedDay {
-        teamId: string;
         accountId: string;
         date: string;
         activeMinutes: number;
@@ -1773,25 +1906,22 @@ export function summarizeTeam(
         projectsCreated: number;
         agentEditActions: number;
     }
-    const combinedDays = new Map<string, CombinedDay>();
-    const latestUnassignedByDevice = new Map<string, { date: string; receivedAt: string; value: number }>();
+    interface TeamCombinedDay extends CombinedDay {
+        teamId: string;
+    }
+    const combinedByTeamDay = new Map<string, TeamCombinedDay>();
+    const combinedByAccountDay = new Map<string, CombinedDay>();
+    const detailCombinedByAccountDay = new Map<string, CombinedDay>();
+    const latestUnassignedByDevice = new Map<string, { accountId: string; deviceId: string; date: string; receivedAt: string; value: number }>();
 
-    for (const row of usageRows) {
-        let p: UsagePayload;
-        try {
-            p = JSON.parse(row.payload) as UsagePayload;
-        } catch {
-            continue;
-        }
-        const dayKey = `${row.teamId}\0${row.accountId}\0${row.date}`;
-        let c = combinedDays.get(dayKey);
+    const mergeInto = (map: Map<string, CombinedDay>, key: string, accId: string, date: string, p: UsagePayload) => {
+        let c = map.get(key);
         if (!c) {
-            combinedDays.set(
-                dayKey,
+            map.set(
+                key,
                 (c = {
-                    teamId: row.teamId,
-                    accountId: row.accountId,
-                    date: row.date,
+                    accountId: accId,
+                    date,
                     activeMinutes: 0,
                     aiTurns: 0,
                     appStarts: 0,
@@ -1808,6 +1938,46 @@ export function summarizeTeam(
         c.appStarts += count(p.appStarts);
         c.projectsCreated += count(p.projectsCreated);
         c.agentEditActions += count(p.agentEditActions);
+    };
+
+    for (const row of usageRows) {
+        let p: UsagePayload;
+        try {
+            p = JSON.parse(row.payload) as UsagePayload;
+        } catch {
+            continue;
+        }
+        const teamDayKey = `${row.teamId}\0${row.accountId}\0${row.date}`;
+        let tc = combinedByTeamDay.get(teamDayKey);
+        if (!tc) {
+            combinedByTeamDay.set(
+                teamDayKey,
+                (tc = {
+                    teamId: row.teamId,
+                    accountId: row.accountId,
+                    date: row.date,
+                    activeMinutes: 0,
+                    aiTurns: 0,
+                    appStarts: 0,
+                    projectsCreated: 0,
+                    agentEditActions: 0,
+                })
+            );
+        }
+        tc.activeMinutes = Math.min(
+            tc.activeMinutes + count(p.activeMinutes, ACTIVE_MINUTES_MAX_PER_DAY),
+            ACTIVE_MINUTES_MAX_PER_DAY
+        );
+        tc.aiTurns += count(p.aiTurns);
+        tc.appStarts += count(p.appStarts);
+        tc.projectsCreated += count(p.projectsCreated);
+        tc.agentEditActions += count(p.agentEditActions);
+
+        const accDayKey = `${row.accountId}\0${row.date}`;
+        mergeInto(combinedByAccountDay, accDayKey, row.accountId, row.date, p);
+        if (isDetailRow(row)) {
+            mergeInto(detailCombinedByAccountDay, accDayKey, row.accountId, row.date, p);
+        }
 
         const devKey = `${row.accountId}\0${row.deviceId}`;
         const prevSnap = latestUnassignedByDevice.get(devKey);
@@ -1817,6 +1987,8 @@ export function summarizeTeam(
             (row.date === prevSnap.date && row.receivedAt >= prevSnap.receivedAt)
         ) {
             latestUnassignedByDevice.set(devKey, {
+                accountId: row.accountId,
+                deviceId: row.deviceId,
                 date: row.date,
                 receivedAt: row.receivedAt,
                 value: count(p.unassignedTasks),
@@ -1824,13 +1996,10 @@ export function summarizeTeam(
         }
     }
 
-    const sortedCombined = [...combinedDays.values()].sort((a, b) =>
+    for (const row of [...combinedByAccountDay.values()].sort((a, b) =>
         a.date < b.date ? -1 : a.date > b.date ? 1 : 0
-    );
-
-    for (const row of sortedCombined) {
+    )) {
         const { activeMinutes, aiTurns, appStarts, projectsCreated, agentEditActions: agentEdits } = row;
-
         activeAccounts.add(row.accountId);
         kpi.appStarts += appStarts;
         kpi.projectsCreated += projectsCreated;
@@ -1846,7 +2015,11 @@ export function summarizeTeam(
         day.accounts.add(row.accountId);
         day.aiTurns += aiTurns;
         day.activeMinutes += activeMinutes;
+    }
 
+    for (const row of [...detailCombinedByAccountDay.values()].sort((a, b) =>
+        a.date < b.date ? -1 : a.date > b.date ? 1 : 0
+    )) {
         let agg = perAccount.get(row.accountId);
         if (!agg) {
             perAccount.set(
@@ -1863,13 +2036,15 @@ export function summarizeTeam(
             );
         }
         agg.activeDays += 1;
-        agg.activeMinutes += activeMinutes;
-        agg.aiTurns += aiTurns;
-        agg.agentEditActions += agentEdits;
-        agg.projectsCreated += projectsCreated;
-        agg.daily.push({ date: row.date, activeMinutes });
+        agg.activeMinutes += row.activeMinutes;
+        agg.aiTurns += row.aiTurns;
+        agg.agentEditActions += row.agentEditActions;
+        agg.projectsCreated += row.projectsCreated;
+        agg.daily.push({ date: row.date, activeMinutes: row.activeMinutes });
         if (!agg.lastActiveDate || row.date > agg.lastActiveDate) agg.lastActiveDate = row.date;
+    }
 
+    for (const row of combinedByTeamDay.values()) {
         let tagg = perTeam.get(row.teamId);
         if (!tagg) {
             perTeam.set(
@@ -1878,48 +2053,57 @@ export function summarizeTeam(
             );
         }
         tagg.accounts.add(row.accountId);
-        tagg.activeMinutes += activeMinutes;
-        tagg.aiTurns += aiTurns;
-        tagg.projectsCreated += projectsCreated;
+        tagg.activeMinutes += row.activeMinutes;
+        tagg.aiTurns += row.aiTurns;
+        tagg.projectsCreated += row.projectsCreated;
     }
+
     kpi.activeMembers = activeAccounts.size;
-    for (const snap of latestUnassignedByDevice.values()) kpi.unassignedTasks += snap.value;
+    // 未分派待办去重（必改 2）：同一个人只要有新设备的快照且不早于 legacy 快照，就不再加 legacy 那份。
+    const snapsByAccount = new Map<string, Array<{ deviceId: string; date: string; receivedAt: string; value: number }>>();
+    for (const snap of latestUnassignedByDevice.values()) {
+        let list = snapsByAccount.get(snap.accountId);
+        if (!list) snapsByAccount.set(snap.accountId, (list = []));
+        list.push(snap);
+    }
+    for (const snaps of snapsByAccount.values()) {
+        const named = snaps.filter(s => s.deviceId !== LEGACY_DEVICE_ID);
+        for (const s of named) kpi.unassignedTasks += s.value;
+        const legacy = snaps.find(s => s.deviceId === LEGACY_DEVICE_ID);
+        if (legacy) {
+            const superseded = named.some(
+                s => s.date > legacy.date || (s.date === legacy.date && s.receivedAt >= legacy.receivedAt)
+            );
+            if (!superseded) kpi.unassignedTasks += legacy.value;
+        }
+    }
     kpi.activeProjects = new Set(
         projectRows.filter(r => r.minutes > 0).map(r => r.projectKey)
     ).size;
 
-    // 名册按 scope 取：全所口径下 memberCount 必须是全所人数，
-    // 否则「活跃 6 人 / 共 3 人」这种自相矛盾的数字会出现在总部面板上。
-    const roster = scopeTeams.flatMap(t => listMembers(t.id));
-    kpi.memberCount = roster.length;
-
-    // 明细范围：MEMBER 永远只看自己；管理者在 firm scope 下，总部看全所、子团队看本队。
-    const detailTeamIds =
-        me.role === 'MEMBER' ? [] : isHeadManager ? scopeTeamIds : [me.teamId];
-    const detailTeams = new Set(detailTeamIds);
     const visibleRoster =
         me.role === 'MEMBER'
             ? roster.filter(m => m.accountId === accountId)
             : roster.filter(m => detailTeams.has(m.teamId));
     const names = mapDisplayNamesByIds(visibleRoster.map(m => m.accountId));
     const fallbackName = toBaseLocale(lang) === 'en' ? 'Unknown user' : '未知用户';
-    // 别名按 scope 内的团队一起取：全所面板上一个项目可能被总部起过名。
+    const aliasTeamIds = isHeadManager ? scopeTeamIds : firm ? [me.teamId, firm.headTeamId] : [me.teamId];
+    const aliasPlaceholders = aliasTeamIds.map(() => '?').join(',');
     const aliasRows = db
         .prepare(
-            `SELECT projectKey, label FROM team_project_alias WHERE teamId IN (${placeholders})`
+            `SELECT projectKey, label FROM team_project_alias WHERE teamId IN (${aliasPlaceholders})`
         )
-        .all(...scopeTeamIds) as Array<{ projectKey: string; label: string }>;
+        .all(...aliasTeamIds) as Array<{ projectKey: string; label: string }>;
     const aliases = new Map(aliasRows.map(r => [r.projectKey, r.label]));
 
-    // 「正在处理」：每人最近一个有项目明细的日子里分钟数最多的项目（先跨设备按 (accountId, date, projectKey) 相加）。
-    // 只给本来就能看到其明细的成员算（visibleRoster），口径与 projects[] 一致。
+    // 「正在处理」：每人最近一个有项目明细的日子里分钟数最多的项目（先按明细可见范围过滤，再跨设备相加，必改 1）。
     const visibleIds = new Set(visibleRoster.map(m => m.accountId));
     const combinedProjectsByDay = new Map<
         string,
         { accountId: string; date: string; projectKey: string; projectLabel: string | null; minutes: number }
     >();
     for (const r of projectRows) {
-        if (!visibleIds.has(r.accountId) || r.minutes <= 0) continue;
+        if (!isDetailRow(r) || !visibleIds.has(r.accountId) || r.minutes <= 0) continue;
         const pk = `${r.accountId}\0${r.date}\0${r.projectKey}`;
         const cur = combinedProjectsByDay.get(pk);
         if (!cur) {
@@ -1970,10 +2154,7 @@ export function summarizeTeam(
         };
     });
 
-    const visibleProjectRows =
-        me.role === 'MEMBER'
-            ? projectRows.filter(r => r.accountId === accountId)
-            : projectRows.filter(r => detailTeams.has(r.teamId));
+    const visibleProjectRows = projectRows.filter(isDetailRow);
     const projectMap = new Map<
         string,
         { minutes: number; aiTurns: number; accounts: Set<string>; reported: string | null }

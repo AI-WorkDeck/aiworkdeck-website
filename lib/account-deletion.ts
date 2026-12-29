@@ -50,7 +50,7 @@ import { toBaseLocale, type Locale } from '@/i18n-config';
  * | users.json 的 username | 换成匿名代号 | 旧名只留指纹，见 lib/retired-usernames.ts |
  * | web_ai_consent | 原样保留，满 3 年由定期清理删除 | AI 出境同意的证明 |
  * | team_removal | 真删 | 只为挡住移除前发出的邀请，注销后无用 |
- * | team_usage_daily / team_project_daily | accountId → 墓碑 | 隐私政策「注销后 30 日内删除或匿名化」；团队看板只剩不具名合计（dev-board#1913） |
+ * | team_usage_daily / team_project_daily / team_usage_daily_device / team_project_daily_device | accountId → 墓碑 | 隐私政策「注销后 30 日内删除或匿名化」；团队看板只剩不具名合计（dev-board#1913 / #1890） |
  *
  * ## 墓碑值为什么必须是稳定确定值
  *

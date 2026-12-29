@@ -712,14 +712,14 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 | POST | `/api/account/team/invites/{id}/accept` | 被邀请手机号本人（已绑手机号） | → `{ team }` |
 | PATCH | `/api/account/team/members/{accountId}` | OWNER / ADMIN | `{ role?, title? }`（至少一项）→ `{ member, firmJoinCode? }`；ADMIN 降为 MEMBER 时关闭他发出的未接受邀请，总部 ADMIN 另换律所邀请码并带回新码；`title` 见下 |
 | DELETE | `/api/account/team/members/{accountId}` | OWNER/ADMIN 或本人退出 | → `{ ok: true, joinCode?, firmJoinCode? }`：移除他人时换团队邀请码、关闭发给他的和他发出的未接受邀请并带回新码；移除之前（含同一秒）发的邀请这个账号不能再接受，404 `invite_not_found`，移除总部 ADMIN 时律所邀请码一起换；本人退出不换 |
-| POST | `/api/account/team/usage` | 团队成员 | 日聚合上报（支持可选 `deviceId`、`consentEpoch`）→ `{ date, projects }` |
+| POST | `/api/account/team/usage` | 团队成员 | 日聚合上报（支持可选 `deviceId`、`consentEpoch`、`replaceLegacy`）→ `{ date, projects, ignored? }` |
 | POST | `/api/account/team/consent` | 团队成员 | `{ consentEpoch }` → `{ consentEpoch, memberConsentRequired: false }`，成员确认当前归属纪元（入所/换所后重新同意） |
 | GET | `/api/account/team/summary?range=7\|30\|90&scope=team\|firm` | 团队成员 | 见下；`scope` 缺省 `team` |
 | PUT | `/api/account/team/projects/{projectKey}/alias` | OWNER/ADMIN | `{ label }` → `{ ok: true }` |
 
 `team` = `{ id, name, ownerAccountId, shareProjectNames, firmId, firmJoinedAt, createdAt, workloadBoardEnabled, workloadBoardEnabledAt, consentEpoch }`（`firmId` / `firmJoinedAt` 未入所为 null；
 `workloadBoardEnabled` 是算好的看板开关：入所 = 律所的开关，未入所 = 本团队的开关，默认 false；`workloadBoardEnabledAt` 为最近一次开启时刻，关闭为 null；`consentEpoch` 为当前归属纪元）；
-`GET /api/account/team` 有团队时另带 `myJoinedAt`（成员入队时刻）与 `memberConsentRequired`（团队并入或换所后须重新同意）；
+`GET /api/account/team` 有团队时另带 `myJoinedAt`（成员入队时刻）、`usageStartDate`（官网算好的起算日期 `YYYY-MM-DD`，看板关着为 null）与 `memberConsentRequired`（入所/换所或曾在他队上报过数据后须重新同意）；
 `members[]` = `{ accountId, displayName, role, title, joinedAt, openInvites? }`（`title` 职务，未设为 null；`openInvites` = 他发出的未接受邀请数，仅 OWNER/ADMIN 看得到，为 0 时缺字段，移除或降级他时会一并关闭）；
 `invite` / `pendingInvites[]` / `invites[]` = `{ id, teamId, teamName, phone, role, createdAt, expiresAt }`；
 `firm` = `null` 或 `{ id, name, headTeamId, isHead, joinCode?, teams[] }`（`PATCH`/`POST` 回的 `firm` 另带 `workloadBoardEnabled`），
@@ -773,14 +773,20 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
   未入所团队由本队开关决定（OWNER/ADMIN 经 `PATCH /team`）。开关关时 `POST /usage` 403 `workload_board_off`，
   `summary` 不读任何上报数据（KPI/`daily`/`members[].daily`/`projects` 全为 0 或空，名册照常）；
   已存的数据不删，重新打开后照常展示。开启时刻记在 `workloadBoardEnabledAt`，关闭清回 null。
-- **换律所隔离与重新同意（dev-board#1890 复核第 3 条）**：团队并入/更换律所时写入 `team.firm_joined_at`，旧律所或独立团队期间的
-  历史行不改挂到新律所，新律所 `scope=firm` 汇总只算并入之后且归属本所的记录；同时团队所有成员的 `memberConsentRequired`
-  变为 true，上报未携带匹配的 `consentEpoch` 一律 403 `firm_reconsent_required`，早于 `firm_joined_at` 日期的上报 403 `date_before_firm_join`。
-- **多设备与换队隔离（dev-board#1890 复核第 2、7 条，部署顺序：官网先上线，数据库只加不删）**：
-  主键为 `(teamId, accountId, date, deviceId)`。换团队后重传同一天不会挪走旧团队的历史行；
-  同一成员两台电脑各传各自的 `deviceId`，汇总时按日相加（单日工时仍受 16 小时上限封顶）；
-  旧桌面省略 `deviceId` 时统一归入 `'legacy'`，重传幂等覆盖不重复相加。
-  **上线顺序**：官网先部署（迁移 83 只加不删，兼容旧桌面与新桌面），桌面端后上线。
+- **统一起算日与时区口径（dev-board#1890 复核必改 3、4）**：由官网算出 `usageStartDate` 下发给桌面端，避免两边各算各的。
+  `usageStartDate` =「看板开启时刻、本人入队时刻、团队并入律所时刻」三者最晚时刻在本站日历下的**第二天**（国内站按北京时间 UTC+8，国际站按全球最早进入新一天的 UTC+14，不要求客户端发时区）。
+  当天混着前后两段，整天不算；重新开启看板后起算日随新开启时刻推进，撤回期间不补。
+  早于 `usageStartDate` 的上报：带新字段（`deviceId`/`consentEpoch`/`replaceLegacy`）的新桌面回 403（`date_before_firm_join` 或 `date_before_usage_start`）；
+  不带新字段的老桌面回 200 `{ date, projects: 0, ignored: true }` 且不落库，让老桌面继续传后续合法日期不卡死。
+  曾在别的团队上传过数据、换队后上报又没带 `consentEpoch` 的一律回 403 `firm_reconsent_required`。
+- **换律所隔离与重新同意（dev-board#1890 复核第 3 条 / 小问题 5）**：团队并入/更换律所时写入 `team.firm_joined_at`，旧律所或独立团队期间的
+  历史行不改挂到新律所，新律所 `scope=firm` 汇总只算并入次日起（同 `usageStartDate` 口径）且归属本所的记录；同时团队所有成员的 `memberConsentRequired`
+  变为 true，上报未携带匹配的 `consentEpoch` 一律 403 `firm_reconsent_required`。退出律所后本团队看板保持关闭，由原团队管理者重新打开。
+- **多设备、老桌面升级去重与换队隔离（dev-board#1890 复核必改 1、2、6、7，部署顺序：官网先上线，数据库只加不删）**：
+  主键为 `(teamId, accountId, date, deviceId)`。换团队后重传同一天不会挪走旧团队的历史行；同律所换子团队时，子团队管理者在 `scope=firm` 下仅看得到本团队明细，总部管理者按 `(accountId, date)` 合并跨子团队工时（同日计 1 天、受 16h 上限）。
+  同一成员两台电脑各传各自的 `deviceId`，汇总时按日相加（单日工时仍受 16 小时上限封顶）；旧桌面省略 `deviceId` 时统一归入 `'legacy'`。
+  老桌面升级到新桌面：同一个人只要有新设备的 `unassignedTasks` 快照且不早于 `legacy` 快照，汇总不再叠加 `legacy` 快照；新桌面沿用本机已上报日期台账不重传旧日，若确实要重传某天可带 `replaceLegacy: true`，官网在同一事务里替换该人当日 `legacy` 行（没带标记时照旧相加，兼顾两台电脑）。
+  **上线与回滚说明**：官网先部署（迁移 83 只加不删，兼容旧桌面与新桌面），桌面端后上线。回滚至旧版官网期间，旧版读写旧表 `team_usage_daily` / `team_project_daily`，新版读写新表 `team_usage_daily_device` / `team_project_daily_device`，回滚期间新旧表数据互相不可见；回滚期间在独立团队新建的成员（`firm_consent_epoch` 为 NULL）再次升级后照常上报，律所内团队仍须重新同意。
 - 上报限制：body ≤ 64KB（超出 413 `payload_too_large`）、同 accountId 每分钟 ≤ 60 次
   （超出 429 `rate_limited`，进程内计数）、`activeMinutes` 超 16 小时截断而不是拒收。
 - **`shareProjectNames` 默认 true，项目名随上报直接落库**（律所内部共享项目名默认视为
@@ -803,7 +809,7 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 - 用码加入一律是 **MEMBER**：码是公开传播的，凭一个码就能当管理员的团队没法要。
 - 用码加入/并入时**先判「我已经有队/有所了」再判码对不对**：反过来的话，已经在队里的人
   拿一堆码来试，能靠 404/409 的差别把哪些码有效摸出来。
-- 错误码：401 `unauthorized`；403 `forbidden` / `phone_required` / `owner_cannot_leave` / `head_cannot_leave` / `workload_board_off` / `firm_reconsent_required` / `date_before_firm_join`；
+- 错误码：401 `unauthorized`；403 `forbidden` / `phone_required` / `owner_cannot_leave` / `head_cannot_leave` / `workload_board_off` / `firm_reconsent_required` / `date_before_firm_join` / `date_before_usage_start`；
   404 `no_team` / `no_firm` / `bad_code` / `member_not_found` / `invite_not_found` / `team_not_found`；
   409 `already_in_team` / `already_in_firm` / `invite_accepted` / `invite_expired` / `firm_managed` / `stale_consent_epoch`；
   400 `bad_request` / `bad_name` / `bad_role` / `bad_title` / `bad_phone` / `bad_date` / `bad_shareProjectNames` / `bad_workloadBoardEnabled`；
