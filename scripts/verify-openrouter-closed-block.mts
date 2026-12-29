@@ -38,12 +38,15 @@ for (const m of ['log', 'warn', 'error', 'info'] as const) {
 
 const { withTransaction } = await import('@/lib/db');
 const { grantCredits } = await import('@/lib/credits');
-const { generateApiKey } = await import('@/lib/api-keys');
+const { generateApiKey, issueLoginKey } = await import('@/lib/api-keys');
 const { getActiveKeyRow } = await import('@/lib/openrouter-keys');
 const mgmt = await import('@/lib/openrouter-mgmt');
 const { NextRequest } = await import('next/server');
 const { POST: aiKeyPOST } = await import('@/app/api/account/ai-key/route');
 const { GET: aiUsageGET } = await import('@/app/api/account/ai-usage/route');
+const { POST: regionPOST } = await import('@/app/api/account/ai-key/region/route');
+const { requestRegion } = await import('@/lib/platform-ai/person-region');
+const { issueRuntimeToken } = await import('@/lib/platform-ai/auth');
 const cb = await import('@/lib/platform-ai/closed-block');
 (await import('@/lib/ai-quota')).__setQuotaReadDefaultsForTests({ maxAgeMs: 0, waitMs: 60_000 });
 (await import('@/lib/fx-rate')).__setFxFetchForTests(async () => { throw new Error('offline'); });
@@ -58,6 +61,8 @@ let trace: string[] = [];
 const label = (id: string) => id === D ? 'default' : (Object.entries(P).find(([, v]) => v === id)?.[0] ?? id);
 /** fault injection for the next matching assignment PUT */
 let failNext: { policy: string; assigned: boolean; status: number } | null = null;
+/** assignment PUTs wait for this */
+let hold: Promise<void> | null = null;
 // policies for the refresh: config + default status as stored
 const policies = new Map<string, { name: string; is_workspace_default: boolean; config: Record<string, unknown> }>();
 const policyPuts: { id: string; body: Record<string, unknown> }[] = [];
@@ -94,6 +99,7 @@ const fakeFetch = (async (url: string | URL | Request, init?: RequestInit) => {
         const body = JSON.parse(String(init?.body));
         trace.push(`PUT ${label(body.policy_id)} ${body.assigned}`);
         assert.equal(body.policy_type, 'model_availability'); assert.equal(body.workspace_id, WS);
+        await hold;
         if (failNext && failNext.policy === body.policy_id && failNext.assigned === body.assigned) {
             const s = failNext.status; failNext = null;
             return new Response(JSON.stringify({ error: { message: 'Policy is not assigned to this subject' } }), { status: s });
@@ -364,6 +370,141 @@ await check('the desktop\'s periodic ai-usage read re-syncs in the background (t
     await usage();
     await new Promise(r => setTimeout(r, 50));
     assert.ok(!trace.includes('GET'), 'same verdict within the throttle window: no guardrail call');
+});
+
+// ---- requests our app server sends for a person (lib/platform-ai/person-region.ts) ----
+const COUNTRY = 'x-awd-person-country';
+/** the key our app server gets when a person signs in on the phone or in an add-in */
+const serverKey = (id: string, bridge = true, name = 'Office Add-in') => ({ id, awdk: issueLoginKey(id, name, bridge).plaintextKey });
+const fromServer = (u: { awdk: string }, stated?: string, server = 'US') => askKey(u, { ...at(server), ...(stated === undefined ? {} : { [COUNTRY]: stated }) });
+
+await check('app server: closed families only with a stated country on the list', async () => {
+    for (const bridge of [true, false]) {
+        for (const stated of [undefined, '', 'unknown', 'CN', 'HK', 'MO', 'US,CN', 'US,unknown', 'US,', 'USA', 'US;JP', 'us']) {
+            const u = user();
+            const r = await fromServer(serverKey(u.id, bridge), stated);
+            assert.equal(r.status, 200, 'the key is still handed out');
+            assert.deepEqual(r.body.aiRegion.closedWeight, { anthropic: false, openai: false, google: false }, `stated ${stated}`);
+            assert.deepEqual(sorted(blockedNow(keyOf(u.id).a)), sorted([...ALL]), `stated ${stated}`);
+        }
+        const u = user();
+        const r = await fromServer(serverKey(u.id, bridge), 'US');
+        assert.deepEqual(r.body.aiRegion.closedWeight, { anthropic: true, openai: true, google: true });
+        assert.deepEqual(blockedNow(keyOf(u.id).a), [], 'a person in a supported country keeps every family');
+        assert.equal((await fromServer(serverKey(u.id, bridge), 'US,VE')).status, 200);
+        assert.deepEqual(sorted(blockedNow(keyOf(u.id).a)), ['anthropic', 'openai'], 'every stated country must be on the list');
+    }
+    keep();
+});
+
+await check('a stated country narrows only', async () => {
+    const u = user();
+    await fromServer(serverKey(u.id), 'US', 'CN');
+    assert.deepEqual(sorted(blockedNow(keyOf(u.id).a)), sorted([...ALL]));
+    const v = user();
+    await askKey(v, { ...at('CN'), [COUNTRY]: 'US' });
+    assert.deepEqual(sorted(blockedNow(keyOf(v.id).a)), sorted([...ALL]));
+    await askKey(v, { ...at('US'), [COUNTRY]: 'CN' });
+    assert.deepEqual(sorted(blockedNow(keyOf(v.id).a)), sorted([...ALL]));
+    await from(v, 'US');
+    assert.deepEqual(blockedNow(keyOf(v.id).a), [], 'a device that asks for itself is unchanged');
+    keep();
+});
+
+await check('ai-usage from the app server follows the stated country', async () => {
+    const u = user(), s = serverKey(u.id);
+    await from(u, 'US');
+    const usage = (stated?: string) => aiUsageGET(new NextRequest('http://localhost/api/account/ai-usage', { headers: { authorization: `Bearer ${s.awdk}`, ...at('US'), ...(stated ? { [COUNTRY]: stated } : {}) } }));
+    const settled = async (blocked: number) => { for (let i = 0; i < 100 && blockedNow(keyOf(u.id).a).length !== blocked; i++) await new Promise(r => setTimeout(r, 10)); assert.equal(blockedNow(keyOf(u.id).a).length, blocked); };
+    await usage('US'); await settled(0);
+    await usage(); await settled(3);
+    await usage('US'); await settled(0);
+    await usage('CN'); await settled(3);
+    keep();
+});
+
+const update = async (bearer: string, accountId: unknown, stated?: string, server = 'US') => {
+    const res = await regionPOST(new NextRequest('http://localhost/api/account/ai-key/region', { method: 'POST', body: JSON.stringify({ accountId }),
+        headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json', ...at(server), ...(stated === undefined ? {} : { [COUNTRY]: stated }) } }));
+    return { status: res.status, body: await res.json() };
+};
+const NONE = { anthropic: false, openai: false, google: false }, EVERY = { anthropic: true, openai: true, google: true };
+
+await check('ai-key/region: an existing key follows the person on its next use, without a new sign-in', async () => {
+    const u = user();
+    await from(u, 'US');
+    const key = keyOf(u.id).plaintext;
+    for (const stated of ['CN', undefined, 'unknown', 'US,HK']) {
+        assert.deepEqual((await update(key, u.id, 'US')).body.aiRegion.closedWeight, EVERY);
+        assert.deepEqual(blockedNow(keyOf(u.id).a), []);
+        const r = await update(key, u.id, stated);
+        assert.equal(r.status, 200);
+        assert.deepEqual(r.body.aiRegion.closedWeight, NONE);
+        assert.deepEqual(sorted(blockedNow(keyOf(u.id).a)), sorted([...ALL]), `stated ${stated}`);
+        assert.equal(keyOf(u.id).plaintext, key, 'same key');
+        assert.ok(!JSON.stringify(r.body).includes('sk-or-'));
+    }
+    keep(); trace = [];
+    await update(key, u.id, 'US,HK');
+    assert.deepEqual(trace, [], 'same verdict within the throttle window: no guardrail call');
+    // a block that cannot be confirmed is an error, never a yes
+    await update(key, u.id, 'US');
+    failNext = { policy: D, assigned: true, status: 500 };
+    assert.equal((await update(key, u.id, 'CN')).status, 502);
+    assert.equal((await update(key, u.id, 'CN')).status, 200, 'retried on the next call');
+    assert.equal(blockedNow(keyOf(u.id).a).length, 3);
+    keep();
+});
+
+await check('ai-key/region: yes only once OpenRouter has confirmed the setting', async () => {
+    // an earlier attempt of ai-key that did not go through
+    const u = user();
+    failNext = { policy: D, assigned: false, status: 500 };
+    await from(u, 'US');
+    assert.equal(blockedNow(keyOf(u.id).a).length, 3);
+    assert.deepEqual((await update(keyOf(u.id).plaintext, u.id, 'US')).body.aiRegion.closedWeight, EVERY);
+    assert.deepEqual(blockedNow(keyOf(u.id).a), []);
+    // one still under way in the background, which then fails
+    await from(u, 'CN');
+    let release = () => {}, answered = false;
+    hold = new Promise<void>(r => { release = r; });
+    failNext = { policy: D, assigned: false, status: 500 };
+    await aiUsageGET(new NextRequest('http://localhost/api/account/ai-usage', { headers: { authorization: `Bearer ${u.awdk}`, ...at('US') } }));
+    const asked = update(keyOf(u.id).plaintext, u.id, 'US').then(r => { answered = true; return r; });
+    await new Promise(r => setTimeout(r, 50));
+    assert.equal(answered, false);
+    release(); hold = null;
+    assert.deepEqual((await asked).body.aiRegion.closedWeight, EVERY);
+    assert.deepEqual(blockedNow(keyOf(u.id).a), []);
+    // overlapping requests are applied in the order they came
+    await Promise.all([update(keyOf(u.id).plaintext, u.id, 'US'), update(keyOf(u.id).plaintext, u.id, 'CN')]);
+    assert.equal(blockedNow(keyOf(u.id).a).length, 3);
+    // settings that are not managed here: no family
+    delete process.env.OPENROUTER_CLOSED_BLOCK_DEFAULT_POLICY_ID;
+    assert.deepEqual((await update(keyOf(u.id).plaintext, u.id, 'US')).body.aiRegion.closedWeight, NONE);
+    Object.assign(process.env, FEATURE_ENV);
+    keep();
+});
+
+await check('ai-key/region: only the holder of the key', async () => {
+    const u = user(), v = user();
+    await from(u, 'US'); await from(v, 'US');
+    const key = keyOf(u.id).plaintext;
+    for (const [bearer, id] of [[key, v.id], [key + 'x', u.id], ['x', u.id], [u.awdk, u.id], [key, 'nobody'], [key, null], [key, { a: 1 }]] as [string, unknown][])
+        assert.equal((await update(bearer, id, 'CN')).status, 401);
+    assert.deepEqual(blockedNow(keyOf(u.id).a), []); assert.deepEqual(blockedNow(keyOf(v.id).a), []);
+});
+
+await check('gateway credential: the listing and ai-key/region follow the same rule', async () => {
+    const u = user(), s = serverKey(u.id);
+    const token = (awdk: string) => issueRuntimeToken(u.id, new Request('http://localhost', { headers: { authorization: `Bearer ${awdk}` } }));
+    const region = (bearer: string, stated?: string) => requestRegion(new Request('http://localhost', { headers: { authorization: `Bearer ${bearer}`, ...at('US'), ...(stated ? { [COUNTRY]: stated } : {}) } })).closedWeight;
+    assert.deepEqual(region(token(u.awdk)), EVERY, 'desktop');
+    assert.deepEqual(region(token(s.awdk)), NONE);
+    assert.deepEqual(region(token(s.awdk), 'CN'), NONE);
+    assert.deepEqual(region(token(s.awdk), 'US'), EVERY);
+    assert.deepEqual((await update(token(s.awdk), u.id, 'US')).body.aiRegion.closedWeight, EVERY);
+    assert.deepEqual((await update(token(s.awdk), u.id)).body.aiRegion.closedWeight, NONE);
 });
 
 await check('never assigned:false for a non-default policy (whole run)', async () => {

@@ -129,7 +129,7 @@ export default async function StartPage({
                 {!isMobile && WEB_EDITOR && (
                     <p className="mt-8 mb-16 text-[13.5px] leading-relaxed text-neutral-gray-medium">
                         {t.webFallback.text}{' '}
-                        <WebVersionLink href={`/web/?lang=${lang}`} className="font-semibold text-king-forest underline decoration-king-gold underline-offset-4 hover:decoration-king-forest">{t.webFallback.link}</WebVersionLink>
+                        <WebVersionLink href={`/web?lang=${lang}`} className="font-semibold text-king-forest underline decoration-king-gold underline-offset-4 hover:decoration-king-forest">{t.webFallback.link}</WebVersionLink>
                     </p>
                 )}
             </div>
