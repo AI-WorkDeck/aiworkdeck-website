@@ -14,5 +14,5 @@ assert.equal(shouldPrefetchWebEngine({ effectiveType: '4g' }), true);
 assert.equal(shouldPrefetchWebEngine({ saveData: true, effectiveType: '4g' }), false, 'respect Save-Data');
 for (const slow of ['slow-2g', '2g', '3g']) assert.equal(shouldPrefetchWebEngine({ effectiveType: slow }), false, `no 70 MB prefetch on ${slow}`);
 const start = fs.readFileSync('app/[lang]/start/page.tsx', 'utf8');
-assert.match(start, /<WebVersionLink href=\{`\/web\/\?lang=\$\{lang\}`\}/, '/start uses the prefetching link');
+assert.match(start, /<WebVersionLink href=\{`\/web\?lang=\$\{lang\}`\}/, '/start uses the prefetching link');
 console.log('PASS web engine prefetch targets real assets and respects data-saving connections');
