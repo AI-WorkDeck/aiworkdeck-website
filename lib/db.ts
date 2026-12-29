@@ -2204,6 +2204,15 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
   },
   { version: 81, up: d => applyLegalDataPrices(d, SITE_ID) },
   { version: 82, up: d => applyQichachaTenderPrices(d, SITE_ID) },
+  {
+    version: 83,
+    // One answer at a time per user; a request that only waits for its cost no longer counts (lib/web-ai/store.ts).
+    up: d => d.exec(`
+      DROP INDEX IF EXISTS idx_web_ai_active;
+      CREATE UNIQUE INDEX idx_web_ai_active ON web_ai_request(userId) WHERE state IN ('reserved','submitted');
+      CREATE INDEX IF NOT EXISTS idx_web_ai_open ON web_ai_request(state) WHERE state IN ('reserved','submitted','usage_pending');
+    `),
+  },
 ];
 
 /**

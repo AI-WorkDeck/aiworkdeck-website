@@ -58,6 +58,19 @@ export function hasUsedWebAi(userId: string): boolean {
 }
 
 export function getRequest(userId: string, requestId: string) { return getDb().prepare('SELECT * FROM web_ai_request WHERE userId=? AND requestId=?').get(userId, requestId) as WebRequestRow | undefined; }
+/**
+ * Answers being generated at once on the whole site. Requests whose answer is over and only the cost is open do not count:
+ * they use nothing at the provider, and their users' holds stay in place until the cost is settled or refunded.
+ */
+export const SITE_RUNNING_LIMIT = 32;
+/** Open costs one user may have before new requests wait. Bounds what the platform may have to absorb for one account. */
+export const USER_PENDING_LIMIT = 3;
+/** What is still open for a user: the running request if there is one, otherwise the latest whose cost is open. */
+export function openRequest(userId: string) {
+  const rows = getDb().prepare(`SELECT requestId,state FROM web_ai_request WHERE userId=? AND state IN ('reserved','submitted','usage_pending')
+    ORDER BY state='usage_pending', createdAt DESC`).all(userId) as Pick<WebRequestRow,'requestId'|'state'>[];
+  return { active: rows[0] ?? null, busy: rows.some(r => r.state !== 'usage_pending') || rows.length >= USER_PENDING_LIMIT };
+}
 export const webReserveCents = (input: WebInput, exchangeRate: number, margin: number, price: WebPrice = PRICE_CAP) => Math.ceil(reserveUsdFor(input, price) * exchangeRate * margin * 100);
 export function reserveRequest(userId: string, input: WebInput, exchangeRate: number, margin: number, now = new Date().toISOString(), price: WebPrice = PRICE_CAP): WebRequestRow {
   if (![exchangeRate, margin].every(n => Number.isFinite(n) && n > 0)) throw new WebError('ai_unavailable', 503);
@@ -68,9 +81,9 @@ export function reserveRequest(userId: string, input: WebInput, exchangeRate: nu
     requireConsent(userId);
     const prior = getRequest(userId, input.requestId);
     if (prior) throw new WebError(prior.payloadHash === hash ? 'request_exists' : 'request_conflict', 409);
-    const globalActive = db.prepare("SELECT COUNT(*) n FROM web_ai_request WHERE state IN ('reserved','submitted','usage_pending')").get() as { n:number };
-    if (globalActive.n >= 8) throw new WebError('busy',429);
-    if (db.prepare("SELECT 1 FROM web_ai_request WHERE userId=? AND state IN ('reserved','submitted','usage_pending')").get(userId)) throw new WebError('busy', 409);
+    const running = db.prepare("SELECT COUNT(*) n FROM web_ai_request WHERE state IN ('reserved','submitted')").get() as { n:number };
+    if (running.n >= SITE_RUNNING_LIMIT) throw new WebError('busy',429);
+    if (openRequest(userId).busy) throw new WebError('busy', 409);
     const minute = new Date(Date.parse(now) - 60_000).toISOString(), day = now.slice(0, 10);
     const counts = db.prepare('SELECT SUM(createdAt >= ?) minute, COUNT(*) day FROM web_ai_request WHERE userId=? AND createdAt>=? AND COALESCE(errorCode,\'\')<>\'consent_required\'').get(minute, userId, day) as { minute: number; day: number };
     const minuteLimit = input.mode === 'agent' ? 24 : 6, dayLimit = input.mode === 'agent' ? 160 : 80;
