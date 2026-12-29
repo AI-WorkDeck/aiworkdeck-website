@@ -14,7 +14,7 @@ import { consentState } from '@/lib/web-ai/consent';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
 export async function GET(request:NextRequest) {
-  const lang=languageOf(request), loginUrl=`/${lang}/account?next=${encodeURIComponent(`/web/?lang=${lang}`)}`;
+  const lang=languageOf(request), loginUrl=`/${lang}/account?next=${encodeURIComponent(`/web?lang=${lang}`)}`;
   try {
     const config=getAiConfig(),enabled=process.env.WEB_AI_ENABLED==='1'&&!!config.apiKey;
     const rate=getExchangeRateInfo().rate,price=await reservePrice(rate);
