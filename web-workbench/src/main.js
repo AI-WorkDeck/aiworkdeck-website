@@ -196,10 +196,10 @@ async function swapPreview(){
 function newSession(){const session=new EditorSession({container:$('#editor-container'),store:state.store,onState:sessionState,onBusy:setBusy,onBoot:bootState,language,fonts:state.fonts});session.frame.addEventListener('load',()=>session.frame.contentWindow?.addEventListener('blur',noteLeave));return session}
 let shownZoom=0;
 /** After every load, nudges the engine to lay out its window again: it opens with a dark strip above the menu. */
-function layOut(){shownZoom=fitZoom(state.session.frame.clientWidth);state.session.frame.contentWindow?.dispatchEvent(new Event('resize'))}
+function layOut(){state.session.frame.contentWindow?.dispatchEvent(new Event('resize'))}
 async function openInEditor(file){
  await state.session.show(file);
- if(file)layOut();
+ if(file){shownZoom=fitZoom(state.session.frame.clientWidth);layOut()}
 }
 // The page was fitted to the width it opened at: fit it again when the pane or the phone turns.
 // Zooming counts as a revision, which would stop a running AI edit, so it waits for that to end.
@@ -503,7 +503,7 @@ async function restoreAgent(id){
  const m=state.messages.find(m=>m.agent?.runId===id);if(!m||m.copiedHistory)return;
  if(!await modal({title:t('撤销本轮文档改动？','Undo this run’s changes?'),description:t('恢复到本轮 AI 开始前的文档。若此后已修改文档，恢复会被拒绝，避免覆盖你的改动。','Restore the document from before this AI run. If it has changed since, restoration is refused to protect your edits.'),confirm:t('恢复文档','Restore document')}))return;
  if(state.aiRunning||state.busy||restorableAgentRun!==id)return;
- await state.session.restoreAgent(id);layOut();m.restored=true;restorableAgentRun=null;renderMessages();await saveMessages();
+ await state.session.restoreAgent(id);layOut();void state.session.repaint().catch(()=>{});m.restored=true;restorableAgentRun=null;renderMessages();await saveMessages();
 }
 
 async function sendChat(message){
