@@ -29,6 +29,7 @@ try {
  });
  await page.goto(origin+'/web/?lang=zh',{waitUntil:'domcontentloaded'});
  await waitForSavedEditor(page);
+ await page.waitForFunction(()=>document.querySelector('#doc-preview').hidden);
  const attach=()=>page.evaluate(async()=>{
   const {createIframeEditorExecutor}=await import('/test-support/useZetaOfficeWebview.js');
   window.imeEditor=createIframeEditorExecutor(document.querySelector('#editor-container iframe'));

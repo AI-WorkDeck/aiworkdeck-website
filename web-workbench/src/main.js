@@ -182,8 +182,9 @@ async function swapPreview(){
  el.dataset.swapReason=editorPainted()?'painted':'timeout';
  for(let i=0;i<10&&darkStrip();i++)await new Promise(r=>setTimeout(r,100));
  // Keep the reader's place: bring the paragraph that was at the top into view, caret only (no highlight), while still covered.
- const text=(preview?.paragraphs[index]||'').trim();state.session.commitComposition({refocus:true});
- if(index>0&&text.length>=4)try{const found=await state.session.exec('find_text_locations',{keyword:text.slice(0,40),matchCase:true});const hit=found.matches?.find(m=>m.anchorId);if(hit){await state.session.exec('set_selection',{anchor:hit.anchorId});await state.session.exec('collapse_selection',{to:'start'})}}catch{}
+ const text=(preview?.paragraphs[index]||'').trim(),session=state.session;
+ // The editor already has the keyboard here. Once the reader has typed, the cursor stays where the text is going.
+ if(index>0&&text.length>=4&&!session.typing)try{const found=await state.session.exec('find_text_locations',{keyword:text.slice(0,40),matchCase:true});const hit=found.matches?.find(m=>m.anchorId);if(hit&&!session.typing){await session.exec('set_selection',{anchor:hit.anchorId});await session.exec('collapse_selection',{to:'start'})}}catch{}
  for(let i=0;i<20&&previewPointerDown;i++)await new Promise(r=>setTimeout(r,100));
  endPreview();
  if(Date.now()-blockedAt<10000){clearTimeout(toastTimer);$('#toast').hidden=true}

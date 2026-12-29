@@ -75,6 +75,23 @@ const parts={
   await page.cdp.send('Input.imeSetComposition',{text:'',selectionStart:0,selectionEnd:0});await wait(1500);await saved(page);
   assert.equal(await wouldAsk(page),false,'cancelled text does not ask');assert.ok(!(await stored(page)).some(f=>f.text.includes('取消')));
  },
+ /** The editor takes the keyboard before the preview over it goes away, so text can already be on its way in by then. */
+ async preview(){
+  const page=await (await browser.createBrowserContext()).newPage();await page.setViewport({width:1440,height:500});
+  // The preview stays until the page reads the editor as painted: hold that until released.
+  await page.evaluateOnNewDocument(()=>{const read=CanvasRenderingContext2D.prototype.getImageData;window.hold=true;CanvasRenderingContext2D.prototype.getImageData=function(...a){const r=read.apply(this,a);if(window.hold&&a[2]===160)r.data.fill(0);return r}});
+  await page.goto(`http://127.0.0.1:${server.address().port}/web/?lang=zh`,{waitUntil:'domcontentloaded'});await waitForSavedEditor(page);page.cdp=await page.createCDPSession();
+  const covered=()=>page.$eval('#doc-preview',e=>!e.hidden),composing=()=>field(page).$eval('[data-lo-ime]',e=>e.value);
+  await page.$eval('#doc-preview',e=>{e.scrollTop=300});assert.ok(await page.$eval('#doc-preview',e=>e.scrollTop>0),'the reader has scrolled');
+  await page.waitForFunction(()=>document.activeElement?.tagName==='IFRAME'&&!document.activeElement.inert);await wait(500);
+  await page.keyboard.type(TYPED);await page.cdp.send('Input.imeSetComposition',{text:COMPOSED,selectionStart:1,selectionEnd:3});await wait(200);
+  assert.equal(await covered(),true);assert.equal(await composing(),COMPOSED);
+  await page.evaluate(()=>{window.hold=false});await page.waitForFunction(()=>document.querySelector('#doc-preview').hidden);await wait(500);
+  assert.equal(await composing(),COMPOSED,'the text is still being composed after the preview has gone');
+  assert.deepEqual(await field(page).$eval('[data-lo-ime]',e=>[e.selectionStart,e.selectionEnd]),[1,3]);
+  await page.cdp.send('Input.insertText',{text:COMPOSED});await wait(300);await saved(page);await kept(page,'typed under the preview');
+  assert.equal((await stored(page)).map(f=>f.text.split(COMPOSED).length-1).reduce((a,b)=>a+b),1,'in the document once');
+ },
  async switch(){
   const page=await open(),first=await page.$eval('.tab.active [data-file]',e=>e.dataset.file);
   await page.click('#tabs [data-action="new-file"]');await page.waitForSelector('dialog[open] input');await page.keyboard.press('Enter');await page.waitForFunction(()=>document.querySelectorAll('.tab').length===2);await saved(page);
@@ -90,6 +107,23 @@ const parts={
  // Fonts are normally added to the running editor; if one cannot be registered, the editor restarts.
  fonts:()=>openWithFonts(false),
  fontsRestart:()=>openWithFonts(true),
+ /** A press beside the editor: Safari would drop the text when the focus goes, so the page puts it in first. */
+ async outside(){
+  const page=await open();await compose(page);await wait(300);
+  // No browser takes the focus for an event made by script, so only the page itself can have finished the text.
+  await page.evaluate(()=>document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})));
+  await wait(300);assert.equal(await field(page).$eval('[data-lo-ime]',e=>e.value),'','the text left the input field');
+  await saved(page);await kept(page,'pressing beside the editor');assert.equal(await wouldAsk(page),false);
+ },
+ /** Only the width moved in the document, but text is still being composed: the comparison must not call that saved. */
+ async narrower(){
+  const page=await open();await page.mouse.click(560,619);await wait(700);await page.cdp.send('Input.imeSetComposition',{text:COMPOSED,selectionStart:4,selectionEnd:4});
+  await page.setViewport({width:1000,height:1000});await wait(3500);
+  assert.notEqual(await status(page),'saved','not shown as saved after the width changed');assert.equal(await wouldAsk(page),true,'leaving asks after the width changed');
+  await page.evaluate(()=>{window.stayed=true;setTimeout(()=>location.reload())});await wait(1500);
+  assert.equal(await page.evaluate(()=>window.stayed===true).catch(()=>false),true,'reload asks first');assert.equal(page.asked,1);
+  await press(page,'#save-button');await wait(300);await saved(page);assert.ok((await stored(page)).some(f=>f.text.includes(COMPOSED)),'the text is saved');assert.equal(await wouldAsk(page),false);
+ },
  async save(){
   const page=await open();await compose(page);await wait(1300);await press(page,'#save-button');await wait(300);await saved(page);await kept(page,'Save');
   // The cursor stays in the document
