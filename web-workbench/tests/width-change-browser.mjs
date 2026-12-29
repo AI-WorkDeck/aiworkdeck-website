@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // The engine counts a new window width or zoom as an edit. It is not one: undoing an AI run, the "unsaved" mark,
-// the leave warning and a running AI must not mind. A real edit, however small, must still stop the undo. Synthetic AI only.
+// and a running AI must not mind; leaving may ask until the comparison is done. A real edit, however small, must still
+// stop the undo and must never be lost by leaving. Synthetic AI only.
 import assert from 'node:assert/strict';
 import puppeteer from 'puppeteer-core';
 import {createPreviewServer} from '../scripts/preview.mjs';
@@ -13,6 +14,18 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),failures=[];
 const desktop={width:1440,height:900},phone={width:390,height:844,isMobile:true,hasTouch:true},turned={width:844,height:390,isMobile:true,hasTouch:true};
 async function open(viewport=desktop){
  const page=await (await browser.createBrowserContext()).newPage();await page.setViewport(viewport);
+ // Lets a test hold, fail or lose the engine's next export on its way to the page
+ await page.evaluateOnNewDocument(()=>{
+  if(window!==top)return;const real=window.setTimeout;
+  window.setTimeout=(f,ms,...rest)=>real(f,window.onExport==='timeout'&&ms===180000?1500:ms,...rest);
+  window.addEventListener('message',e=>{
+   if(!window.onExport||e.data?.type!=='result'||!e.data.result?.bytes)return;
+   const mode=window.onExport,{source,origin,data}=e;window.onExport=null;window.exportSeen=true;e.stopImmediatePropagation();
+   const send=data=>window.dispatchEvent(new MessageEvent('message',{data,source,origin}));
+   if(mode==='hold')window.heldExport=()=>send(data);
+   if(mode==='fail')send({...data,result:{success:false,error:'EXPORT_FAILED'}});
+  });
+ });
  await page.goto(`http://127.0.0.1:${server.address().port}/web/?lang=zh`,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>document.querySelector('.tree-row.selected')&&document.querySelector('#doc-preview').hidden&&document.querySelector('#save-button')?.dataset.status==='saved'&&!document.querySelector('#editor-container').inert,{timeout:90000});
  await wait(1500);return page;
@@ -52,11 +65,10 @@ async function unsaved(name,prepare){
  const page=await open();await prepare(page);
  await page.evaluate(()=>{
   const button=document.querySelector('#save-button');window.seen=new Set();new MutationObserver(()=>window.seen.add(button.dataset.status)).observe(button,{attributes:true});
-  window.asked=setInterval(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);if(e.defaultPrevented)window.seen.add('leave warning')},50);
  });
  const before=await versions(page);await resize(1000,1300,900)(page);await wait(1500);
- const seen=(await page.evaluate(()=>{clearInterval(window.asked);return [...window.seen]})).filter(x=>x!=='saved'),after=await versions(page),ok=!seen.length&&before===after;
- console.log(`${ok?'ok  ':'FAIL'} ${name}: shown [${seen}], versions ${before} -> ${after}`);if(!ok)failures.push(name);
+ const seen=(await page.evaluate(()=>[...window.seen])).filter(x=>x!=='saved'),asks=await page.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented}),after=await versions(page),ok=!seen.length&&!asks&&before===after;
+ console.log(`${ok?'ok  ':'FAIL'} ${name}: shown [${seen}], asks before leaving ${asks}, versions ${before} -> ${after}`);if(!ok)failures.push(name);
  // A real edit is still noticed and kept
  await insert(page);await page.waitForFunction(()=>document.querySelector('#save-button').dataset.status==='saved');await wait(2500);
  if(await versions(page)===after)failures.push(`${name}: a real edit was not saved`);
@@ -71,6 +83,29 @@ async function whileWorking(){
  await page.waitForFunction(()=>document.querySelector('#stop-button').hidden,{timeout:60000});await wait(500);
  const text=await page.$eval('#chat-messages, .chat-messages, [role=log]',e=>e.textContent).catch(()=>page.$$eval('.chat-message',e=>e.map(x=>x.textContent).join(' '))),ok=text.includes('已将付款期限改为45日');
  console.log(`${ok?'ok  ':'FAIL'} the AI goes on when the width changes: ${text.slice(-120).replace(/\s+/g,' ')}`);if(!ok)failures.push('running AI');
+ await page.browserContext().close();
+}
+/** Changes the width, adds a letter without a key press while nothing has compared the document yet, and really reloads. */
+async function leave(name,compare){
+ const page=await open();let asked=0;page.on('dialog',d=>{asked++;return d.dismiss()});
+ // The browser only asks on a page that was used, and a click changes nothing.
+ await page.click('#save-button');await wait(1200);const before=await versions(page);
+ await page.evaluate(compare=>{
+  window.wouldAsk=()=>{const e=new Event('beforeunload',{cancelable:true});dispatchEvent(e);return e.defaultPrevented};
+  if(compare)window.onExport=compare;
+ },compare);
+ await page.setViewport({...desktop,width:1000});
+ if(compare){await page.waitForFunction(()=>window.exportSeen,{timeout:15000})}
+ const lost=compare==='fail'||compare==='timeout';
+ if(lost)await page.waitForFunction(()=>document.querySelector('#save-button').dataset.status==='error',{timeout:15000});else await insert(page);
+ const risk=await page.evaluate(()=>wouldAsk());
+ if(!lost){await Promise.race([page.reload({waitUntil:'domcontentloaded',timeout:4000}).catch(()=>{}),wait(4500)]);if(!asked)failures.push(`${name}: the browser did not ask`)}
+ // Staying: the letter is stored, after a failed comparison by saving again, and leaving is free again
+ const stayed=await page.evaluate(()=>{window.onExport=null;const held=window.heldExport;window.heldExport=null;held?.();return !!window.wouldAsk}).catch(()=>false);
+ if(lost)await click(page,'#save-button');
+ let settled=false;if(stayed)settled=await page.waitForFunction(()=>document.querySelector('#save-button').dataset.status==='saved'&&!wouldAsk(),{timeout:15000}).then(()=>true,()=>false);
+ const after=await versions(page),ok=risk&&stayed&&settled&&after!==before;
+ console.log(`${ok?'ok  ':'FAIL'} ${name}: would ask ${risk}, asked ${asked}, still here ${stayed}, settled ${settled}, versions ${before} -> ${after}`);if(!ok)failures.push(name);
  await page.browserContext().close();
 }
 const parts={
@@ -91,7 +126,13 @@ const parts={
  },
  unsaved:async()=>{await unsaved('new width after opening',async()=>{});await unsaved('new width after an AI edit',async page=>{await ask(page);await edited(page)})},
  whileWorking,
+ leave:async()=>{
+  await leave('narrower, a letter at once, reload');
+  await leave('a letter while the comparison is still waiting, reload','hold');
+  await leave('the comparison fails','fail');
+  await leave('the comparison gets no answer in time','timeout');
+ },
 };
 try{for(const [name,run]of Object.entries(parts))if(process.argv.length<3||process.argv.includes(name))await run()}
 finally{await Promise.race([browser.close(),wait(5000)]);browser.process()?.kill('SIGKILL');server.close()}
-assert.deepEqual(failures,[]);console.log('PASS');
+assert.deepEqual(failures,[]);console.log('PASS');process.exit(0); // a killed browser can leave its pipes open
