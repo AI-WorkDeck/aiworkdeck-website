@@ -3,7 +3,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import {LATE_FONT_FAMILIES} from '../src/late-fonts.js';
+import {LATE_FONT_FAMILIES} from '../src/late-font-families.js';
 import {brotliCompressSync,brotliDecompressSync,constants} from 'node:zlib';
 export const FONT_NAMES=['cjk.ttc','cjk-serif.otf','cjk-kai.ttf','cjk-fangsong.ttf'];
 const hash=b=>createHash('sha256').update(b).digest('hex');

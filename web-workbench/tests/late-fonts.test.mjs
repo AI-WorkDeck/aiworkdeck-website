@@ -7,7 +7,8 @@ import os from 'node:os';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import JSZip from 'jszip';
-import {fontCarrier,registerFonts,LATE_FONT_FAMILIES} from '../src/late-fonts.js';
+import {fontCarrier,registerFonts} from '../src/late-fonts.js';
+import {LATE_FONT_FAMILIES} from '../src/late-font-families.js';
 import {mapLateFontAliases} from '../scripts/asset-representations.mjs';
 
 const vendor=new URL('../vendor/core/frontend/src/',import.meta.url),read=p=>fs.readFile(new URL(p,vendor),'utf8');

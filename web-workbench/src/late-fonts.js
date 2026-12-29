@@ -6,9 +6,8 @@
 // 仿宋, FangSong, 仿宋_GB2312… to it.
 import JSZip from 'jszip';
 import {fetchFontBytes} from './font-transport.js';
+import {LATE_FONT_FAMILIES} from './late-font-families.js';
 
-/** The families the engine registers for these files, as in the vendored editor-main.js. */
-export const LATE_FONT_FAMILIES={sans:'Noto Sans SC',serif:'Noto Serif SC',kai:'霞鹜文楷',fangsong:'朱雀仿宋（预览测试版）'};
 const FILES={sans:'cjk.ttc',serif:'cjk-serif.otf',kai:'cjk-kai.ttf',fangsong:'cjk-fangsong.ttf'};
 /** The engine remembers its last 256 font lookups. A name used before the font arrived would keep its stand-in, so the
  *  carrier looks up more made-up names than that. */
