@@ -16,7 +16,7 @@ fs.writeFileSync('data/users.json', '[]');
 for (const [prefix, who] of [['AWD_SMS', 'ziyi'], ['AWD_SMS_GF', 'gongfu']]) {
   for (const key of ['ACCESS_KEY_ID', 'ACCESS_KEY_SECRET', 'SIGN_NAME', 'TEMPLATE_CODE']) process.env[`${prefix}_${key}`] = who;
 }
-Object.assign(process.env, { AWD_MAIL_RESEND_KEY: 'synthetic', AWD_MAIL_FROM: 'from@example.invalid', AWD_COST_ALERT_EMAIL: 'ops@example.invalid' });
+process.env.AWD_COST_ALERT_EMAIL = 'ops@example.invalid';
 
 mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() });
 AbortSignal.timeout = ms => {
@@ -31,12 +31,10 @@ const advance = async (ms: number) => { for (let t = 0; t < ms; t += 500) { mock
 type Answer = 'ok' | 'refuse' | 'hang' | 'garbage';
 const sent: { who: string; phone: string; code: string }[] = [];
 const queries: { at: number; params: URLSearchParams }[] = [];
-let mails = 0;
 let answers: Record<string, Answer> = {};
 let receipt: () => unknown = () => null;
 const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
 globalThis.fetch = (async (url: string | URL, init: RequestInit) => {
-  if (String(url) === 'https://api.resend.com/emails') { mails++; return json({ id: 'x' }); }
   assert.equal(String(url), 'https://dysmsapi.aliyuncs.com/');
   const params = new URLSearchParams(String(init.body));
   const who = params.get('AccessKeyId')!;
@@ -55,6 +53,9 @@ globalThis.fetch = (async (url: string | URL, init: RequestInit) => {
   if (answer === 'garbage') return new Response('<html>', { status: 200 });
   return json(answer === 'ok' ? { Code: 'OK', BizId: `biz-${who}-${sent.length}` } : { Code: 'isv.AMOUNT_NOT_ENOUGH', Message: 'no' });
 }) as typeof fetch;
+// 告警信：国内站走本机假 SMTP，国际站拦下 Resend 请求（scripts/fake-mail.mts）。
+const { fakeMail } = await import('./fake-mail.mjs');
+const mail = await fakeMail();
 
 const logs: string[] = [];
 for (const level of ['warn', 'error'] as const) console[level] = (...args: unknown[]) => { logs.push(args.map(String).join(' ')); };
@@ -68,7 +69,7 @@ const ok = (label: string) => { passed++; console.log('  ok -', label); };
 let n = 0;
 /** 每一项用一个新号码、干净的桩。 */
 function fresh(): string {
-  sent.length = 0; queries.length = 0; logs.length = 0; mails = 0; answers = {}; receipt = () => null;
+  sent.length = 0; queries.length = 0; logs.length = 0; mail.mails.length = 0; answers = {}; receipt = () => null;
   getDb().exec('DELETE FROM sms_dispatch');
   return `1380000${String(++n).padStart(4, '0')}`;
 }
@@ -321,7 +322,10 @@ console.log('--- 告警与记录 ---');
   await advance(5_000);
   assert.deepEqual(rows().map(r => r.resendResult), ['failed', 'failed']);
   assert.equal(logs.filter(l => l.includes('资易补发失败')).length, 2);
-  assert.equal(mails, 1);
+  // 国内站的信走真的本机连接，时钟是假的：按真实时间最多等 5 秒让它到。
+  for (const end = performance.now() + 5000; mail.mails.length < 1 && performance.now() < end;) await new Promise(r => setImmediate(r));
+  assert.equal(mail.mails.length, 1);
+  assert.deepEqual(mail.leaks, []);
   assert.ok(!logs.join().includes(phone));
   ok('资易补发也失败：每次写错误日志，一小时只发一封信');
 }
