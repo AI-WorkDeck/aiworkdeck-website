@@ -101,6 +101,17 @@ export default async function UpdatesPage({
             </PageHero>
 
             <div className="container mx-auto max-w-4xl px-4 pt-10 md:px-8">
+                {CLOUD_BACKUP_NOTE_DATE && (
+                    <Card variant="outline" className="mb-10 rounded-2xl border-neutral-gray-light bg-white">
+                        <CardHeader className="pb-3">
+                            <CardTitle className="text-base font-bold text-neutral-dark-bg">{t.cloudBackupNote.title}</CardTitle>
+                            <span className="font-mono text-xs tabular-nums text-neutral-gray-medium">{CLOUD_BACKUP_NOTE_DATE}</span>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-sm leading-relaxed text-neutral-gray-medium">{t.cloudBackupNote.body}</p>
+                        </CardContent>
+                    </Card>
+                )}
                 {announcement && (
                     <Card variant="outline" className="mb-10 rounded-2xl border-neutral-gray-light bg-white">
                         <CardHeader className="pb-3">
@@ -124,17 +135,6 @@ export default async function UpdatesPage({
                         </CardHeader>
                         <CardContent>
                             <p className="text-sm leading-relaxed text-neutral-gray-medium">{notice.text}</p>
-                        </CardContent>
-                    </Card>
-                )}
-                {CLOUD_BACKUP_NOTE_DATE && (
-                    <Card variant="outline" className="mb-10 rounded-2xl border-neutral-gray-light bg-white">
-                        <CardHeader className="pb-3">
-                            <CardTitle className="text-base font-bold text-neutral-dark-bg">{t.cloudBackupNote.title}</CardTitle>
-                            <span className="font-mono text-xs tabular-nums text-neutral-gray-medium">{CLOUD_BACKUP_NOTE_DATE}</span>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-sm leading-relaxed text-neutral-gray-medium">{t.cloudBackupNote.body}</p>
                         </CardContent>
                     </Card>
                 )}
