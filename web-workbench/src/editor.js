@@ -64,7 +64,7 @@ export class EditorSession{
   };
   let pressed=null,menuClicks=0;
   this.gesturePointer=e=>{
-   if(e.type==='pointerdown'){if(e.button===2)menuClicks=3;pressed={x:e.clientX,y:e.clientY,menu:e.button===0&&menuClicks-->0};return}
+   if(e.type==='pointerdown'){if(e.button===2)menuClicks=3;else if(e.button===0)menuClicks-=1;pressed={x:e.clientX,y:e.clientY,menu:e.button===0&&menuClicks>=0};return}
    // Paste from the menu waits for the clipboard: measured 0.5 to 0.8 s before it reaches the document.
    if(pressed?.menu)this.suspectEdit(1200);
    else if(pressed&&Math.hypot(e.clientX-pressed.x,e.clientY-pressed.y)>3)this.suspectEdit();
