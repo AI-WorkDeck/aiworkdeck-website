@@ -1811,6 +1811,10 @@
             "workaround": "Attendez que tous les fichiers aient été copiés avant d'ouvrir [[brand]]. Si un projet se trouve sur un disque externe, branchez d'abord le disque."
           },
           {
+            "what": "Si vous n'êtes pas connecté à votre compte [[brand]], la base de données juridique n'est pas consultée, et les textes de loi cités dans une réponse peuvent ne pas être signalés comme « non vérifiés » ; la réponse peut même indiquer qu'ils ont été « vérifiés ».",
+            "workaround": "La mention peut aussi manquer lorsque votre solde est épuisé, que votre connexion a expiré ou que le réseau est coupé. Vérifiez les textes de loi dans leur version originale avant de vous y fier. Ce problème sera corrigé dans la prochaine version."
+          },
+          {
             "what": "Après avoir renommé un dossier, si vous créez un nouveau dossier avec l'ancien nom, ajouter un fichier portant un nom déjà utilisé dans le dossier renommé peut afficher « un fichier portant ce nom existe déjà ».",
             "workaround": "Donnez un autre nom au fichier et il sera ajouté. (Uniquement les projets dont les fichiers sont conservés dans l'application.)"
           },

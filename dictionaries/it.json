@@ -1803,6 +1803,10 @@
             "workaround": "Attenda che tutti i file siano stati copiati prima di aprire [[brand]]. Se un progetto si trova su un'unità esterna, colleghi prima l'unità."
           },
           {
+            "what": "Se non ha effettuato l'accesso al suo account [[brand]], la banca dati giuridica non viene consultata, e le norme citate in una risposta potrebbero non essere contrassegnate come «non verificate»; la risposta potrebbe persino indicarle come «verificate».",
+            "workaround": "Il contrassegno può mancare anche quando il saldo è esaurito, l'accesso è scaduto o la rete non funziona. Controlli le norme sul testo originale prima di farvi affidamento. Il problema sarà corretto nella prossima versione."
+          },
+          {
             "what": "Dopo aver rinominato una cartella, se crea una nuova cartella con il vecchio nome, l'aggiunta di un file con un nome già usato nella cartella rinominata può mostrare «esiste già un file con questo nome».",
             "workaround": "Dia al file un altro nome e verrà aggiunto. (Solo per i progetti i cui file sono conservati nell'app.)"
           },

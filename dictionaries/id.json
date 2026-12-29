@@ -1771,6 +1771,10 @@
             "workaround": "Tunggu hingga semua berkas selesai disalin sebelum membuka [[brand]]. Jika proyek berada di drive eksternal, sambungkan drive tersebut terlebih dahulu."
           },
           {
+            "what": "Jika Anda belum masuk ke akun [[brand]] Anda, basis data hukum tidak ditelusuri, dan ketentuan perundang-undangan yang dikutip dalam jawaban mungkin tidak ditandai sebagai “belum diverifikasi”; jawaban itu bahkan mungkin menyatakan bahwa ketentuan tersebut “sudah diverifikasi”.",
+            "workaround": "Tanda tersebut juga bisa tidak muncul saat saldo Anda habis, sesi masuk Anda kedaluwarsa, atau jaringan terputus. Periksa ketentuan dengan teks aslinya sebelum Anda mengandalkannya. Ini akan diperbaiki di versi berikutnya."
+          },
+          {
             "what": "Setelah folder diganti namanya, jika Anda membuat folder baru dengan nama lama, menambahkan berkas dengan nama yang sudah dipakai di folder yang diganti namanya mungkin memunculkan “berkas dengan nama ini sudah ada”.",
             "workaround": "Beri nama lain pada berkas itu dan berkas akan bisa masuk. (Hanya proyek yang berkasnya disimpan di dalam aplikasi.)"
           },

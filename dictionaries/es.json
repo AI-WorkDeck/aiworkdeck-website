@@ -1811,6 +1811,10 @@
             "workaround": "Espere a que se hayan copiado todos los archivos antes de abrir [[brand]]. Si un proyecto está en una unidad externa, conecte primero la unidad."
           },
           {
+            "what": "Si no ha iniciado sesión en su cuenta de [[brand]], no se consulta la base de datos jurídica, y es posible que las normas citadas en una respuesta no aparezcan marcadas como «sin verificar»; la respuesta puede incluso afirmar que están «verificadas».",
+            "workaround": "La marca también puede faltar cuando se ha agotado su saldo, su sesión ha caducado o no hay red. Compruebe las normas con el texto original antes de basarse en ellas. Se corregirá en la próxima versión."
+          },
+          {
             "what": "Después de cambiar el nombre de una carpeta, si crea una carpeta nueva con el nombre anterior, al añadir un archivo con un nombre ya usado en la carpeta renombrada puede aparecer «ya existe un archivo con este nombre».",
             "workaround": "Ponga otro nombre al archivo y se añadirá. (Solo en proyectos cuyos archivos se guardan dentro de la aplicación.)"
           },

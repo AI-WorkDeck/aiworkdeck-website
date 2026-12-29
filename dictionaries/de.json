@@ -1801,6 +1801,10 @@
             "workaround": "Warten Sie, bis alle Dateien kopiert sind, bevor Sie [[brand]] öffnen. Liegt ein Projekt auf einem externen Laufwerk, schließen Sie zuerst das Laufwerk an."
           },
           {
+            "what": "Wenn Sie nicht bei Ihrem [[brand]]-Konto angemeldet sind, wird die Rechtsdatenbank nicht durchsucht, und in einer Antwort zitierte Gesetzesvorschriften werden möglicherweise nicht als „ungeprüft“ gekennzeichnet; die Antwort kann sie sogar als „geprüft“ bezeichnen.",
+            "workaround": "Die Kennzeichnung kann auch fehlen, wenn Ihr Guthaben aufgebraucht ist, Ihre Anmeldung abgelaufen ist oder das Netzwerk ausgefallen ist. Prüfen Sie die Vorschriften anhand des Originaltexts, bevor Sie sich darauf stützen. Dies wird in der nächsten Version behoben."
+          },
+          {
             "what": "Wenn Sie nach dem Umbenennen eines Ordners einen neuen Ordner mit dem alten Namen anlegen, kann beim Hinzufügen einer Datei, deren Name im umbenannten Ordner schon verwendet wird, „Eine Datei mit diesem Namen ist bereits vorhanden“ erscheinen.",
             "workaround": "Geben Sie der Datei einen anderen Namen, dann wird sie hinzugefügt. (Nur bei Projekten, deren Dateien in der App gespeichert sind.)"
           },

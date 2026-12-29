@@ -1811,6 +1811,10 @@
             "workaround": "Espere até que todos os arquivos tenham sido copiados antes de abrir o [[brand]]. Se um projeto estiver em um disco externo, conecte o disco primeiro."
           },
           {
+            "what": "Se você não tiver feito login na sua conta do [[brand]], a base de dados jurídica não é consultada, e os dispositivos legais citados em uma resposta podem não ser marcados como “não verificados”; a resposta pode até afirmar que foram “verificados”.",
+            "workaround": "A marcação também pode faltar quando seu saldo acabou, seu login expirou ou a rede está fora do ar. Confira os dispositivos legais no texto original antes de se basear neles. Isso será corrigido na próxima versão."
+          },
+          {
             "what": "Depois de renomear uma pasta, se você criar uma nova pasta com o nome antigo, adicionar um arquivo com um nome já usado na pasta renomeada pode mostrar “já existe um arquivo com este nome”.",
             "workaround": "Dê outro nome ao arquivo e ele será adicionado. (Apenas em projetos cujos arquivos ficam guardados no aplicativo.)"
           },

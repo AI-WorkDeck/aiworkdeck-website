@@ -1801,6 +1801,10 @@
             "workaround": "Wait until every file has been copied before you open [[brand]]. If a project is on an external drive, connect the drive first."
           },
           {
+            "what": "If you are not signed in to your platform account, the legal database is not searched, and statutes cited in an answer may not be marked as unverified; the answer may even say they were verified.",
+            "workaround": "The mark can also be missing when your balance has run out, your sign-in has expired or the network is down. Check statutes against the original text before you rely on them. This will be fixed in the next version."
+          },
+          {
             "what": "After a folder is renamed, if you create a new folder with the old name, adding a file with a name already used in the renamed folder may say \"a file with this name already exists\".",
             "workaround": "Give the file another name and it goes in. (Only projects whose files are stored in the app.)"
           },
