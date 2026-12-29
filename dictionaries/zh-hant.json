@@ -502,7 +502,7 @@
       "mail_send_failed": "郵件未能發送，請稍後重試",
       "missing_fields": "請填寫完整",
       "not_found": "帳戶不存在",
-      "password_login_required": "此帳號已設定密碼，請返回密碼登入；忘記密碼請使用重置入口。",
+      "password_login_required": "此帳號已設定密碼，請使用密碼登入；忘記密碼請使用重置入口。",
       "password_mismatch": "兩次密碼不一致。",
       "phone_binding_required": "該帳戶尚未綁定手機號碼，已超過綁定期限。請郵件聯絡 [[support.main]] 處理",
       "phone_password_required": "請先驗證手機號碼、建立密碼並登入，再驗證原電子郵件。",

@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Counts decoded resource content, never Content-Length (compressed wire bytes).
-export function createLoadProgress(sizes, emit, now = () => performance.now()) {
+// `skipped` resources are never requested by this boot: they count as done and stay out of the total.
+export function createLoadProgress(sizes, emit, now = () => performance.now(), skipped = []) {
   const entries = new Map(Object.entries(sizes).map(([name, size]) => [name, {size, loaded: 0, complete: false}]));
+  if (entries.size !== 6 || ![...entries.values()].every(item => Number.isSafeInteger(item.size) && item.size > 0) ) throw Error('Invalid resource sizes');
+  for (const name of skipped) entries.set(name, {size: 0, loaded: 0, complete: true});
   const total = [...entries.values()].reduce((sum, item) => sum + item.size, 0);
-  if (entries.size !== 6 || ![...entries.values()].every(item => Number.isSafeInteger(item.size) && item.size > 0) || !Number.isSafeInteger(total)) throw Error('Invalid resource sizes');
   let last = -Infinity, reliable = true;
   function publish(force = false) {
     const time = now();
@@ -40,8 +42,14 @@ export function createLoadProgress(sizes, emit, now = () => performance.now()) {
     return new Response(body, {status: response.status, statusText: response.statusText, headers: response.headers});
   };
 }
+const FONT_FILES = {sans: 'cjk.ttc', serif: 'cjk-serif.otf', kai: 'cjk-kai.ttf', fangsong: 'cjk-fangsong.ttf'};
+/** Fonts left out by ?fonts=… (see mapFontSelection); without the parameter every font is loaded. */
+export function skippedFonts(search) {
+  const wanted = new URLSearchParams(search).get('fonts')?.split(',').map(name => name.trim());
+  return wanted ? Object.keys(FONT_FILES).filter(name => !wanted.includes(name)).map(name => FONT_FILES[name]) : [];
+}
 let track;
 export function configureBootProgress(sizes) {
-  track = createLoadProgress(sizes, progress => parent.postMessage({__lo: 'lo-relay', type: 'boot-progress', ...progress}, location.origin));
+  track = createLoadProgress(sizes, progress => parent.postMessage({__lo: 'lo-relay', type: 'boot-progress', ...progress}, location.origin), undefined, skippedFonts(location.search));
 }
 export function trackResourceResponse(response, name) { return track ? track(response, name) : response; }

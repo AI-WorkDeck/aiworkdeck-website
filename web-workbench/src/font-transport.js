@@ -5,7 +5,7 @@ import {trackResourceResponse} from './load-progress.js';
 // During that window the new URL may be served without its Brotli header.
 // Preserve full fonts via retained original URLs instead of passing encoded bytes to LO.
 export async function fetchFontBytes(url,log=()=>{}){
- const compressed=/^\.\/compressed\/(cjk\.ttc|cjk-serif\.otf|cjk-kai\.ttf|cjk-fangsong\.ttf)$/.test(url);
+ const compressed=/^(?:\.|\/web\/editor)\/compressed\/(cjk\.ttc|cjk-serif\.otf|cjk-kai\.ttf|cjk-fangsong\.ttf)$/.test(url);
  const read=async(target,requireBrotli)=>{
   const response=await fetch(target);
   if(!response.ok||(requireBrotli&&response.headers.get('content-encoding')?.trim().toLowerCase()!=='br')){
@@ -16,7 +16,7 @@ export async function fetchFontBytes(url,log=()=>{}){
  if(!compressed)return read(url,false);
  try{return await read(url,true)}catch{
   log('Font delivery fallback: using original font');
-  try{return await read(url.replace('./compressed/','./'),false)}
+  try{return await read(url.replace('/compressed/','/'),false)}
   catch{throw Object.assign(Error('Required font could not load'),{code:'REQUIRED_FONT_UNAVAILABLE'})}
  }
 }

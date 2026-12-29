@@ -19,13 +19,13 @@ async function docx({fontTable=[],themeEa=null,runFont=null,text='第一条 合�
 test('a Latin-only document boots with the small sans fallback only',async()=>{
  assert.deepEqual(await fontCategoriesForFile({bytes:await docx({fontTable:['Calibri','宋体','仿宋'],text:'Service Agreement'})}),['sans'],'CJK fonts listed but no CJK text: base only');
  assert.deepEqual(await fontCategoriesForFile({bytes:await createDocument(['Service Agreement · Example'])}),['sans'],'the English sample');
- assert.deepEqual(await fontCategoriesForFile({bytes:await createDocument(['服务合同（示例）'])}),['sans','serif'],'the Chinese sample uses Noto Serif SC');
+ assert.deepEqual(await fontCategoriesForFile({bytes:await createDocument(['服务合同（示例）'])}),['sans'],'the Chinese sample needs no font beyond the base one');
  assert.deepEqual(await fontCategoriesForFile(null),['sans'],'no document yet: base font so typed Chinese never shows as boxes');
 });
 test('fonts named anywhere in the document map to their category, never to a substitute',async()=>{
  assert.deepEqual(await fontCategoriesForFile({bytes:await docx({fontTable:['仿宋_GB2312','宋体']})}),['sans','serif','fangsong']);
  assert.deepEqual(await fontCategoriesForFile({bytes:await docx({themeEa:'宋体'})}),['sans','serif'],'theme East Asian font counts');
- assert.deepEqual(await fontCategoriesForFile({bytes:await docx({runFont:'楷体'})}),['sans','serif','kai'],'run-level eastAsia font counts (the generated runs also name Noto Serif SC)');
+ assert.deepEqual(await fontCategoriesForFile({bytes:await docx({runFont:'楷体'})}),['sans','kai'],'run-level eastAsia font counts over the base one');
  assert.ok((await docxFontFamilies(await docx({fontTable:['Microsoft YaHei']}))).includes('Microsoft YaHei'));
  assert.deepEqual(fontCategoriesFor([['microsoft  yahei','FANGSONG']]),['sans','fangsong'],'case and spacing insensitive');
 });
@@ -38,4 +38,12 @@ test('the editor transform filters bundled fonts by ?fonts= and leaves the list 
  assert.match(out,/const __fontCategories = q\.get\('fonts'\) == null \? null :/);
  assert.match(out,/\]\.filter\(f => __fontCategories == null \|\| __fontCategories\.includes\(f\.category\)\),\n {4}\/\/ 本机字体/);
  assert.throws(()=>mapFontSelection(out.replace('  fontUrls: [\n','  fonts: [\n')),/fontUrls anchor/);
+});
+test('a new document is plain body text in the base font; only the sample gets a heading',async()=>{
+ const read=async(bytes,name)=>(await JSZip.loadAsync(bytes)).file(name).async('string');
+ const blank=await createDocument(['']),sample=await createDocument(['服务合同','正文'],{title:true});
+ assert.deepEqual(await fontCategoriesForFile({bytes:await createDocument(['新建文档'])}),['sans']);
+ assert.doesNotMatch(await read(blank,'word/document.xml'),/<w:jc|<w:b\/>|w:val="32"/);
+ assert.match(await read(blank,'word/styles.xml'),/w:eastAsia="Noto Sans SC"/);
+ assert.equal((await read(sample,'word/document.xml')).match(/<w:b\/>/g).length,1);
 });
