@@ -15,7 +15,16 @@ const revision = execFileSync('git', ['rev-parse', 'HEAD'], {encoding:'utf8'}).t
 const execute = (name, args, cwd = repo) => spawnSync(process.execPath, [path.join(cwd, 'scripts', name), ...args], {cwd, encoding:'utf8'});
 const hash = b => createHash('sha256').update(b).digest('hex');
 
-async function makeArtifact(root, assetName, {engineVersion = 'test-v1', seed = 'v1'} = {}) {
+async function makeArtifact(
+  root,
+  assetName,
+  {
+    editorAssetName = 'editor-' + assetName,
+    indexHtml = '<html>Workbench</html>',
+    engineVersion = 'test-v1',
+    seed = 'v1',
+  } = {},
+) {
   const srcDir = path.join(root, '.tmp-src');
   const wasmRaw = brotliCompressSync(Buffer.from('synthetic-wasm-' + seed));
   const dataRaw = brotliCompressSync(Buffer.from('synthetic-data-' + seed));
@@ -43,12 +52,13 @@ async function makeArtifact(root, assetName, {engineVersion = 'test-v1', seed = 
   const paths = assetBundlePaths(manifest);
 
   const staticFiles = {
-    'index.html': '<html>Workbench</html>',
+    'index.html': indexHtml,
     'editor/editor.html': '<html>Editor</html>',
     'source-manifest.json': '{}',
     LICENSE: 'test-license',
     'UPSTREAM.md': 'test-source',
     ['assets/' + assetName]: 'bundle-' + assetName,
+    ['editor/assets/' + editorAssetName]: 'editor-bundle-' + editorAssetName,
   };
   for (const [name, content] of Object.entries(staticFiles)) {
     await fs.mkdir(path.dirname(path.join(root, name)), {recursive: true});
@@ -114,4 +124,57 @@ test('artifact verification rejects corruption and installer preserves old hashe
     await fs.symlink('/etc/passwd',path.join(third,'unexpected-link'));
     assert.notEqual(execute('web-artifact.mjs',['verify',third,revision]).status,0);
   } finally { await fs.rm(root,{recursive:true,force:true}); }
+});
+
+test('rollback preserves new-only hashed assets add-only and aborts on same-name content collision', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'web-rollback-test-'));
+  try {
+    for (const dir of ['scripts', 'web-workbench/scripts', 'web-workbench/src']) {
+      await fs.cp(path.join(repo, dir), path.join(root, dir), { recursive: true });
+    }
+    await fs.copyFile(path.join(repo, 'web-workbench/package.json'), path.join(root, 'web-workbench/package.json'));
+
+    // Install release A (old)
+    const first = path.join(root, 'first');
+    await makeArtifact(first, 'old-aaa.js', { editorAssetName: 'editor-old-aaa.js', indexHtml: '<html>Old</html>' });
+    let res = execute('web-install-artifact.mjs', [first, revision + '-' + 'a'.repeat(16), revision], root);
+    assert.equal(res.status, 0, res.stderr);
+    const oldTarget = await fs.realpath(path.join(root, 'public/web'));
+
+    // Install release B (new)
+    const second = path.join(root, 'second');
+    await makeArtifact(second, 'new-bbb.js', { editorAssetName: 'editor-new-bbb.js', indexHtml: '<html>New</html>' });
+    res = execute('web-install-artifact.mjs', [second, revision + '-' + 'b'.repeat(16), revision], root);
+    assert.equal(res.status, 0, res.stderr);
+    const newTarget = await fs.realpath(path.join(root, 'public/web'));
+    assert.notEqual(newTarget, oldTarget);
+
+    // Roll back B -> A: new-only hashed assets in both assets/ and editor/assets/ must be added to A
+    // while A's index.html and existing files stay untouched.
+    res = execute('web-rollback-artifact.mjs', ['.web-previous'], root);
+    assert.equal(res.status, 0, res.stderr);
+    assert.equal(await fs.realpath(path.join(root, 'public/web')), oldTarget);
+    assert.equal(await fs.readFile(path.join(root, 'public/web/index.html'), 'utf8'), '<html>Old</html>');
+    assert.equal(await fs.readFile(path.join(root, 'public/web/assets/old-aaa.js'), 'utf8'), 'bundle-old-aaa.js');
+    assert.equal(await fs.readFile(path.join(root, 'public/web/assets/new-bbb.js'), 'utf8'), 'bundle-new-bbb.js');
+    assert.equal(await fs.readFile(path.join(root, 'public/web/editor/assets/editor-old-aaa.js'), 'utf8'), 'editor-bundle-editor-old-aaa.js');
+    assert.equal(await fs.readFile(path.join(root, 'public/web/editor/assets/editor-new-bbb.js'), 'utf8'), 'editor-bundle-editor-new-bbb.js');
+
+    // Re-switch live symlink to B and introduce a same-name hashed asset with DIFFERENT bytes:
+    // rollback MUST stop with non-zero exit, leave A unmutated (no partial copy), and keep public/web on B.
+    const tmp = path.join(root, 'public/.web-switch-test');
+    await fs.symlink(path.relative(path.join(root, 'public'), newTarget), tmp);
+    await fs.rename(tmp, path.join(root, 'public/web'));
+    await fs.writeFile(path.join(newTarget, 'assets/only-on-b.js'), 'only-on-b');
+    await fs.writeFile(path.join(newTarget, 'assets/old-aaa.js'), 'CORRUPTED-DIFFERENT-BYTES');
+
+    res = execute('web-rollback-artifact.mjs', ['../.web-releases/' + path.basename(oldTarget)], root);
+    assert.notEqual(res.status, 0, 'rollback must abort on same-name content collision');
+    assert.match(res.stderr, /collision with different content.*assets\/old-aaa\.js/);
+    assert.equal(await fs.realpath(path.join(root, 'public/web')), newTarget, 'symlink must NOT switch on collision');
+    assert.equal(await fs.readFile(path.join(oldTarget, 'assets/old-aaa.js'), 'utf8'), 'bundle-old-aaa.js', 'old asset must NOT be overwritten');
+    await assert.rejects(fs.access(path.join(oldTarget, 'assets/only-on-b.js')), 'pre-flight check must prevent partial copies');
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
 });
