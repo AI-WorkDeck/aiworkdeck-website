@@ -29,6 +29,9 @@ hosts=[host('a/only-excluded','Alibaba'),host('a/only-excluded','SiliconFlow'),h
 reset();
 assert.deepEqual((await listAiModels()).map(m=>m.id),['a/only-safety','a/mixed','a/good','deepseek/deepseek-v4-pro','a/two-prices']);
 assert.deepEqual((await listAiModels()).filter(m=>m.safetyRetention).map(m=>m.id),['a/only-safety'],'only where every usable provider may keep parts for safety review');
+// The public list for desktops that talk to OpenRouter directly: the same check, no sign-in, no wording.
+const {GET:offered}=await import('@/app/api/ai/offered-models/route');
+assert.deepEqual(await (await offered()).json(),{models:[{id:'a/only-safety',note:'safety_retention'},{id:'a/mixed'},{id:'a/good'},{id:'deepseek/deepseek-v4-pro'},{id:'a/two-prices'}]});
 assert.equal((await defaultAiModel()).id,'deepseek/deepseek-v4-pro','a configured model without such a provider falls back to the platform default');
 for(const id of ['a/none','a/only-excluded','x-ai/grok-4.3'])assert.equal((await resolveAiModel(id)).id,'deepseek/deepseek-v4-pro',id);
 assert.deepEqual(await zeroRetentionRouting('a/good'),{provider:{zdr:true,data_collection:'deny',ignore:IGNORE,max_price:{prompt:1,completion:3}},service_tier:'default'},'always the standard tier by name');
@@ -38,6 +41,10 @@ assert.deepEqual((await zeroRetentionRouting('a/two-prices')).provider.max_price
 assert.ok(!(await listAiModels()).some(m=>['a/priority-only','a/flex-only'].includes(m.id)),'a model without a standard tier is not offered: the request asks for that tier');
 assert.deepEqual(await zeroRetentionMaxPrice('a/mixed'),{prompt:5,completion:3},'the dearest provider that may be used');
 assert.equal(listCalls,2,'the list is kept for a few minutes');
+// Provider list down: the last one is still served; never read at all: 503, so that the desktop keeps its own last list.
+listUp=false;{const now=Date.now;Date.now=()=>now()+600_000;assert.equal((await (await offered()).json()).models.length,5);Date.now=now;}
+reset();assert.equal((await offered()).status,503);
+listUp=true;reset();
 
 // The AI relay carries the same limits, which the caller cannot set. It charges what OpenRouter reports, not the menu price.
 fs.mkdirSync('data',{recursive:true});fs.writeFileSync('data/users.json',JSON.stringify([{id:'relay',username:'relay',email:'relay@example.test',displayName:'R',passwordHash:'',createdAt:'2026-01-01'}]));

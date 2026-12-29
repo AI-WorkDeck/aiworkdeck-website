@@ -376,4 +376,5 @@ await check('Q24: subscription-funded settle is reported as subscriptionCents',a
   reserve(b.id,id,{x:'q24-sub'},model,100,10,false,tag);submitted(b.id,id);const row=settle(b.id,id,{prompt_tokens:100,completion_tokens:10});
   const t=turnCost(b.id,tag);assert.equal(row.chargedCents,0);assert.equal(t.cents,1);assert.equal(t.subscriptionCents,1);assert.equal(t.walletCents,0);
 });
+await check('the public model list exists on the international site only',async()=>{const {GET}=await import('@/app/api/ai/offered-models/route');assert.equal((await GET()).status,404);});
 globalThis.fetch=originalFetch;closeDb();console.log(`PASS ${counted} platform AI checks; isolated synthetic data only`);

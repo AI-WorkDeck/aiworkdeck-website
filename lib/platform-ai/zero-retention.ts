@@ -118,6 +118,12 @@ export async function safetyRetentionOnly(): Promise<(modelId: string) => boolea
   return id => safetyOnly.has(id);
 }
 
+/** 同一份判断的完整清单，给直连 OpenRouter 的桌面用（/api/ai/offered-models）。一次都没取到过返回 null，不拿写死的几个充数。 */
+export async function offeredModels(): Promise<{ id: string; note?: 'safety_retention' }[] | null> {
+  const models = await endpoints();
+  return models ? [...models.keys()].map(id => safetyOnly.has(id) ? { id, note: 'safety_retention' } : { id }) : null;
+}
+
 async function priceCap(modelId: string): Promise<Entry | undefined> {
   const max = (await endpoints())?.get(modelId), top = CEILING[modelId];
   return max && top ? { prompt: Math.min(max.prompt, top.prompt), completion: Math.min(max.completion, top.completion) } : max ?? top;
