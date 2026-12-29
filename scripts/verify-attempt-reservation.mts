@@ -212,6 +212,7 @@ const others: number[] = [];
 for (let i = 0; i < 10; i++) others.push((await call(i % 2 ? exchange : login, { account: `try-${['ben', 'cara', 'dan', 'eva'][i % 4]}`, password: PASSWORD }, `10.9.1.${i}`)).status);
 on = false; await Promise.all(busy);
 assert.deepEqual(others, Array(10).fill(200));
+console.log('crew counts', JSON.stringify(tally(crewStatus)), 'limit', 18 * throttle.MAX_SIGN_INS + 18 * users.MAX_PLACES_PER_ACCOUNT);
 assert.ok((tally(crewStatus)[200] ?? 0) <= 18 * throttle.MAX_SIGN_INS + 18 * users.MAX_PLACES_PER_ACCOUNT);
 ok('one account and one address have a few places each; others sign in meanwhile');
 
