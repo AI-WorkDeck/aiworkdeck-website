@@ -80,11 +80,13 @@ try{
  const asks=()=>page.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});dispatchEvent(e);return e.defaultPrevented});
  const open=async name=>{await page.evaluate(name=>[...document.querySelectorAll('.tab [data-file]')].find(e=>e.textContent.includes(name)).click(),name);await page.waitForFunction(name=>document.querySelector('.tab.active').textContent.includes(name),{timeout:60000},name);await idle()};
  const xml=async bytes=>(await (await JSZip.loadAsync(bytes)).file('word/document.xml').async('string')).replace(/<[^>]+>/g,'');
+ const box=await (await page.$('#editor-container iframe')).boundingBox();
+ await page.mouse.click(box.x+300,box.y+150);await wait(500);
  await compose('候选文字');await wait(300);assert.equal(await asks(),true,'unfinished text asks before leaving');
  await open(names[0]);
  assert.match(await xml(Uint8Array.from((await stored('contract.docx')).bytes)),/候选文字/,'stored before the switch');
  // The same things in the read-only document: typing, composing, a shortcut that edits, the menu.
- const box=await (await page.$('#editor-container iframe')).boundingBox(),before=await stored(names[0]);
+ const before=await stored(names[0]);
  await page.mouse.click(box.x+300,box.y+150);await page.keyboard.type('ABC');await compose('只读');await wait(300);
  assert.equal(await asks(),false,'composing in a read-only document does not ask');await compose('');
  await page.keyboard.down('Control');await page.keyboard.press('Enter');await page.keyboard.up('Control');assert.equal(await asks(),false);
