@@ -31,6 +31,9 @@ for (const required of ['index.html', 'editor/editor.html', 'asset-manifest.json
 }
 const assets = JSON.parse(await fs.readFile(path.join(root, 'asset-manifest.json'), 'utf8'));
 const bundlePaths = assetBundlePaths(assets);
+if (!files[bundlePaths.lowaRel + 'bundle.json']) {
+  throw Error(`Incomplete editor artifact: ${bundlePaths.lowaRel}bundle.json`);
+}
 for (const name of ENGINE_FILES) {
   const key = engineManifestKey(assets, name);
   const pinned = key ? assets.files[key] : null;

@@ -2,11 +2,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Real headless Chromium browser tests for CDN timeout/stall fallback and
 // same-origin asset-set integrity enforcement (dev-board#2999 / PR #371):
+//   0. empty-switch: WEB_ASSET_ORIGIN="" -> 0 requests to /api/web/asset-config, same-origin versioned boot
 //   1. cdn-happy: versioned setId loads via CDN + SHA-256 verified + edit/save/export DOCX
-//   2. cdn-stall-no-headers: CDN accepts socket and never sends headers -> aborts, destroys iframe, retries same-origin
-//   3. cdn-stall-mid-body: CDN sends headers + partial body then stalls -> aborts, destroys iframe, retries same-origin
-//   4. cdn-late-font-stall: after CDN boot, CDN stalls on late kai/fangsong font -> falls back to same-origin & opens doc
-//   5. cdn-stale-font-integrity: CDN serves wrong valid font at cjk.ttc -> rejects & falls back ENTIRE set to same-origin
+//   2. cdn-http-614: CDN returns Aliyun usage-cap HTTP 614 -> auto-falls back to same-origin; subsequent late fonts stay same-origin (0 new CDN calls)
+//   3. cdn-connection-refused: CDN port unreachable (simulates DNS/connect failure) -> auto-falls back immediately; subsequent late fonts stay same-origin
+//   4. cdn-mid-disconnect: CDN sends headers + 16 KB then resets TCP socket -> auto-falls back to same-origin
+//   5. cdn-slow-trickle: CDN trickles soffice.wasm at ~10 KB/s wire (cold-L2 slow-to-a-crawl) -> aborts at ~10s CDN_SLOW_TIMEOUT, falls back to same-origin; subsequent late fonts stay same-origin
+//   6. cdn-stall-no-headers: CDN accepts socket and never sends headers -> aborts, destroys iframe, retries same-origin
+//   7. cdn-stall-mid-body: CDN sends headers + partial body then stalls -> aborts, destroys iframe, retries same-origin
+//   8. cdn-late-font-stall: after CDN boot, CDN stalls on late kai/fangsong font -> falls back to same-origin & opens doc
+//   9. cdn-late-font-614-sticky: after CDN boot, kai returns HTTP 614 while fangsong hangs on CDN -> fangsong aborts immediately (< 4s) and switches to same-origin
+//  10. cdn-stale-font-integrity: CDN serves wrong valid font at cjk.ttc -> rejects & falls back ENTIRE set to same-origin
 //
 // Requires `npm --prefix web-workbench run build` first.
 // Output defaults to /Volumes/AgentScratch/Builds/web-speed-cache-20261229/cdn-fallback-browser
@@ -63,10 +69,16 @@ await fs.writeFile(lateDocxPath, lateDocxBytes);
 
 const onlyCase = process.argv[2] || '';
 const allCases = [
+  'empty-switch',
   'cdn-happy',
+  'cdn-http-614',
+  'cdn-connection-refused',
+  'cdn-mid-disconnect',
+  'cdn-slow-trickle',
   'cdn-stall-no-headers',
   'cdn-stall-mid-body',
   'cdn-late-font-stall',
+  'cdn-late-font-614-sticky',
   'cdn-stale-font-integrity',
 ];
 const selected = onlyCase ? allCases.filter(c => c === onlyCase) : allCases;
@@ -97,6 +109,7 @@ async function runCase(mode) {
 
   let stallLateFontsNow = false;
   const heldResponses = new Set();
+  const trickleTimers = new Set();
 
   // 1. Cross-origin CDN server (bound to localhost so origin != 127.0.0.1)
   const cdnBackend = createPreviewServer({ testSupport: false });
@@ -125,6 +138,56 @@ async function runCase(mode) {
     }
 
     // Inject scenario-specific CDN faults
+    if (mode === 'cdn-http-614' && pathname.startsWith('/web/editor/')) {
+      res.writeHead(614, { ...corsHeaders, 'Content-Type': 'text/plain' });
+      res.end('Aliyun CDN domain offline (usage cap)');
+      return;
+    }
+
+    if (mode === 'cdn-mid-disconnect' && pathname === `${bundle.lowaDir}soffice.data`) {
+      const diskBytes = await fs.readFile(path.join(publicWeb, bundle.lowaDir.slice('/web/'.length), 'soffice.data'));
+      res.writeHead(200, {
+        ...corsHeaders,
+        'Content-Type': 'application/octet-stream',
+        'Content-Encoding': 'br',
+        'Content-Length': String(diskBytes.length),
+      });
+      res.write(diskBytes.subarray(0, 16384), () => {
+        setTimeout(() => { try { res.socket?.destroy(); } catch { /* ignore */ } }, 50);
+      });
+      return;
+    }
+
+    if (mode === 'cdn-slow-trickle' && pathname === `${bundle.lowaDir}soffice.wasm`) {
+      // Simulate cold-L2 ~10 KB/s wire trickle (1 KB every 100 ms): headers arrive immediately
+      // and chunks arrive constantly so the 8 s idle timer NEVER fires; the 10 s / 20 KB/s
+      // slow-throughput monitor MUST abort this stream and fall back to same-origin.
+      const diskBytes = await fs.readFile(path.join(publicWeb, bundle.lowaDir.slice('/web/'.length), 'soffice.wasm'));
+      res.writeHead(200, {
+        ...corsHeaders,
+        'Content-Type': 'application/wasm',
+        'Content-Encoding': 'br',
+        'Content-Length': String(diskBytes.length),
+      });
+      let offset = 0;
+      const chunkSize = 1024;
+      const timer = setInterval(() => {
+        if (res.writableEnded || res.destroyed || offset >= diskBytes.length) {
+          clearInterval(timer);
+          trickleTimers.delete(timer);
+          if (!res.writableEnded && !res.destroyed) res.end();
+          return;
+        }
+        res.write(diskBytes.subarray(offset, offset + chunkSize));
+        offset += chunkSize;
+      }, 100);
+      trickleTimers.add(timer);
+      res.on('close', () => { clearInterval(timer); trickleTimers.delete(timer); });
+      heldResponses.add(res);
+      res.on('close', () => heldResponses.delete(res));
+      return;
+    }
+
     if (mode === 'cdn-stall-no-headers' && pathname.startsWith(bundle.lowaDir)) {
       heldResponses.add(res);
       res.on('close', () => heldResponses.delete(res));
@@ -145,9 +208,14 @@ async function runCase(mode) {
       return; // Stop sending body bytes mid-stream
     }
 
-    if (mode === 'cdn-late-font-stall' && stallLateFontsNow && pathname.startsWith(bundle.compressedDir)) {
+    if ((mode === 'cdn-late-font-stall' || mode === 'cdn-late-font-614-sticky') && stallLateFontsNow && pathname.startsWith(bundle.compressedDir)) {
       const fontName = path.basename(pathname);
       if (fontName === 'cjk-kai.ttf') {
+        if (mode === 'cdn-late-font-614-sticky') {
+          res.writeHead(614, { ...corsHeaders, 'Content-Type': 'text/plain' });
+          res.end('Aliyun CDN domain offline');
+          return;
+        }
         // Stall with headers sent + partial chunk
         const diskBytes = await fs.readFile(path.join(publicWeb, bundle.compressedDir.slice('/web/'.length), fontName));
         res.writeHead(200, {
@@ -188,10 +256,11 @@ async function runCase(mode) {
     cdnBackend.emit('request', req, res);
   });
 
-  // 2. Origin server (127.0.0.1) serving /web + /api/web/asset-config + strict CSP
+  // 2. Origin server (127.0.0.1) serving /web with Server-Timing/cookie switch + strict CSP
   const originBackend = createPreviewServer({ testSupport: true });
   let cdnOrigin = '';
   let originUrl = '';
+  const activeCdnOrigin = () => (mode === 'empty-switch' ? '' : cdnOrigin);
 
   const originServer = http.createServer((req, res) => {
     const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
@@ -201,7 +270,7 @@ async function runCase(mode) {
     }
     if (pathname === '/api/web/asset-config') {
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-      res.end(JSON.stringify({ assetOrigin: cdnOrigin }));
+      res.end(JSON.stringify({ assetOrigin: activeCdnOrigin() }));
       return;
     }
     if (pathname === '/api/web/capabilities') {
@@ -212,10 +281,15 @@ async function runCase(mode) {
     const origWriteHead = res.writeHead.bind(res);
     res.writeHead = (status, hdrs = {}) => {
       const next = { ...hdrs };
+      const configured = activeCdnOrigin();
       if (pathname === '/web' || pathname === '/web/' || pathname === '/web/index.html') {
-        next['Content-Security-Policy'] = webShellCsp(cdnOrigin);
+        next['Content-Security-Policy'] = webShellCsp(configured);
+        if (configured) {
+          next['Server-Timing'] = `awd-asset-origin;desc="${configured}"`;
+          next['Set-Cookie'] = `awd_web_asset_origin=${encodeURIComponent(configured)}; Path=/web; SameSite=Lax`;
+        }
       } else if (pathname.startsWith('/web/editor/')) {
-        next['Content-Security-Policy'] = webEditorCsp(cdnOrigin);
+        next['Content-Security-Policy'] = webEditorCsp(configured);
       }
       return origWriteHead(status, next);
     };
@@ -226,6 +300,10 @@ async function runCase(mode) {
   await new Promise(r => originServer.listen(0, '127.0.0.1', r));
   cdnOrigin = `http://localhost:${cdnServer.address().port}`;
   originUrl = `http://127.0.0.1:${originServer.address().port}`;
+  if (mode === 'cdn-connection-refused') {
+    // Close the CDN listener before navigation so every CDN request fails with ERR_CONNECTION_REFUSED.
+    await new Promise(r => cdnServer.close(r));
+  }
 
   const profileDir = await fs.mkdtemp(path.join(outDir, `profile-${mode}-`));
   let browser = null;
@@ -291,8 +369,23 @@ async function runCase(mode) {
 
     const cdnPaths = result.cdnRequests.map(r => r.path);
     const originPaths = result.originRequests.map(r => r.path);
+    const configCalls = originPaths.filter(p => p === '/api/web/asset-config').length;
+    result.assetConfigCalls = configCalls;
+    assert.equal(configCalls, 0, `${mode}: startup must make ZERO /api/web/asset-config requests (got ${configCalls})`);
+    // Every CDN request made MUST be a strictly versioned path containing bundle.setId!
+    for (const p of cdnPaths) {
+      assert.ok(
+        p.startsWith(bundle.lowaDir) || p.startsWith(bundle.compressedDir),
+        `${mode}: CDN request ${p} must be strictly versioned under ${bundle.setId}`,
+      );
+    }
 
-    if (mode === 'cdn-happy') {
+    if (mode === 'empty-switch') {
+      assert.equal(result.editorIframeLoads, 1, 'empty-switch must boot in 1 iframe');
+      assert.equal(cdnPaths.length, 0, 'empty-switch must make 0 CDN requests');
+      assert.ok(originPaths.includes(`${bundle.lowaDir}soffice.wasm`), 'empty-switch loads versioned wasm from same-origin');
+      assert.ok(originPaths.includes(`${bundle.compressedDir}cjk.ttc`), 'empty-switch loads versioned font from same-origin');
+    } else if (mode === 'cdn-happy') {
       assert.equal(result.editorIframeLoads, 1, 'cdn-happy must boot in 1 iframe without fallback');
       assert.ok(cdnPaths.includes(`${bundle.lowaDir}soffice.wasm`), 'wasm must load from CDN versioned path');
       assert.ok(cdnPaths.includes(`${bundle.lowaDir}soffice.data`), 'data must load from CDN versioned path');
@@ -300,6 +393,36 @@ async function runCase(mode) {
       assert.ok(cdnPaths.includes(`${bundle.lowaDir}soffice.data.js.metadata`), 'metadata must load from CDN versioned path');
       assert.ok(cdnPaths.includes(`${bundle.compressedDir}cjk.ttc`), 'startup font must load from CDN versioned path');
       assert.ok(!originPaths.includes(`${bundle.lowaDir}soffice.wasm`), 'origin must not serve wasm in cdn-happy');
+    } else if (['cdn-http-614', 'cdn-connection-refused', 'cdn-mid-disconnect', 'cdn-slow-trickle'].includes(mode)) {
+      assert.equal(result.editorIframeLoads, 2, `${mode}: must destroy failed CDN iframe and boot once on same-origin`);
+      assert.ok(originPaths.includes(`${bundle.lowaDir}soffice.wasm`), `${mode}: same-origin fallback must load versioned wasm`);
+      assert.ok(originPaths.includes(`${bundle.lowaDir}soffice.data`), `${mode}: same-origin fallback must load versioned data`);
+      assert.ok(originPaths.includes(`${bundle.compressedDir}cjk.ttc`), `${mode}: same-origin fallback must load versioned font`);
+      const iframeStarts = result.originRequests.filter(r => r.path === '/web/editor/editor.html').map(r => r.start);
+      result.fallbackTriggerMs = iframeStarts[1] - iframeStarts[0];
+      if (mode === 'cdn-slow-trickle') {
+        assert.ok(result.cdnAbortedSockets >= 1, 'slow trickle CDN socket must be aborted');
+        assert.ok(result.fallbackTriggerMs >= 9000 && result.fallbackTriggerMs <= 16000, `cdn-slow-trickle fallback ${result.fallbackTriggerMs}ms should trigger at ~10s window`);
+      } else if (mode === 'cdn-http-614' || mode === 'cdn-connection-refused') {
+        assert.ok(result.fallbackTriggerMs < 5000, `${mode}: fast failure should trigger fallback quickly (got ${result.fallbackTriggerMs}ms)`);
+      }
+      // Verify sticky same-session fallback: uploading a doc needing kai+fangsong makes ZERO new CDN requests!
+      const cdnCountBeforeLate = result.cdnRequests.length;
+      await (await page.$('#file-input')).uploadFile(lateDocxPath);
+      await page.waitForFunction(
+        () => document.querySelector('.tab.active')?.textContent?.includes('late-font-stall-fixture')
+          && document.querySelector('#doc-preview')?.hidden === true
+          && document.querySelector('#save-button')?.dataset.status === 'saved',
+        { timeout: 45000, polling: 100 },
+      );
+      assert.equal(
+        result.cdnRequests.length,
+        cdnCountBeforeLate,
+        `${mode}: after fallback, subsequent late fonts in same open must make ZERO CDN requests`,
+      );
+      const postOriginPaths = result.originRequests.map(r => r.path);
+      assert.ok(postOriginPaths.includes(`${bundle.compressedDir}cjk-kai.ttf`), `${mode}: late kai must go directly to same-origin`);
+      assert.ok(postOriginPaths.includes(`${bundle.compressedDir}cjk-fangsong.ttf`), `${mode}: late fangsong must go directly to same-origin`);
     } else if (mode === 'cdn-stall-no-headers' || mode === 'cdn-stall-mid-body') {
       assert.equal(result.editorIframeLoads, 2, `${mode}: must destroy failed CDN iframe and boot once on same-origin`);
       assert.ok(result.cdnAbortedSockets >= 1, `${mode}: stalled CDN socket must be aborted`);
@@ -318,9 +441,8 @@ async function runCase(mode) {
       assert.ok(originPaths.includes(`${bundle.compressedDir}cjk.ttc`), 'whole-set fallback must reload cjk.ttc from same-origin');
       const iframeStarts = result.originRequests.filter(r => r.path === '/web/editor/editor.html').map(r => r.start);
       result.fallbackTriggerMs = iframeStarts[1] - iframeStarts[0];
-    } else if (mode === 'cdn-late-font-stall') {
+    } else if (mode === 'cdn-late-font-stall' || mode === 'cdn-late-font-614-sticky') {
       assert.equal(result.editorIframeLoads, 1, 'initial CDN boot must succeed in 1 iframe');
-      // Now stall CDN on late fonts (kai = mid-body stall, fangsong = no headers) and import a kai+fangsong DOCX!
       stallLateFontsNow = true;
       const lateStart = Date.now();
       await (await page.$('#file-input')).uploadFile(lateDocxPath);
@@ -331,8 +453,14 @@ async function runCase(mode) {
         { timeout: 45000, polling: 100 },
       );
       result.lateFontOpenMs = Date.now() - lateStart;
-      assert.equal(result.editorIframeLoads, 1, 'late font stall fallback must not restart the editor iframe');
-      assert.ok(result.cdnAbortedSockets >= 2, `both stalled late-font CDN requests must be aborted (got ${result.cdnAbortedSockets})`);
+      assert.equal(result.editorIframeLoads, 1, 'late font fallback must not restart the editor iframe');
+      if (mode === 'cdn-late-font-stall') {
+        assert.ok(result.cdnAbortedSockets >= 2, `both stalled late-font CDN requests must be aborted (got ${result.cdnAbortedSockets})`);
+      } else {
+        // kai returned 614 fast while fangsong hung without headers -> shared cdnAbort must cancel fangsong immediately (< 7s, not 8s timeout!)
+        assert.ok(result.cdnAbortedSockets >= 1, 'hanging fangsong CDN socket must be aborted by sibling 614 fallback');
+        assert.ok(result.lateFontOpenMs < 7500, `sibling abort should avoid 8s wait (got ${result.lateFontOpenMs}ms)`);
+      }
       const postOriginPaths = result.originRequests.map(r => r.path);
       assert.ok(postOriginPaths.includes(`${bundle.compressedDir}cjk-kai.ttf`), 'kai must fall back to same-origin versioned set');
       assert.ok(postOriginPaths.includes(`${bundle.compressedDir}cjk-fangsong.ttf`), 'fangsong must fall back to same-origin versioned set');
@@ -359,6 +487,8 @@ async function runCase(mode) {
     result.error = String(err?.stack || err);
     throw err;
   } finally {
+    for (const t of trickleTimers) clearInterval(t);
+    trickleTimers.clear();
     for (const r of heldResponses) { try { r.destroy(); } catch { /* ignore */ } }
     heldResponses.clear();
     if (browser) {
@@ -367,9 +497,11 @@ async function runCase(mode) {
         try { process.kill(browserPid, 'SIGKILL'); } catch { /* already exited */ }
       }
     }
-    cdnServer.closeAllConnections();
+    if (cdnServer.listening) {
+      cdnServer.closeAllConnections();
+      await new Promise(r => cdnServer.close(r));
+    }
     originServer.closeAllConnections();
-    await new Promise(r => cdnServer.close(r));
     await new Promise(r => originServer.close(r));
     await fs.rm(profileDir, { recursive: true, force: true, maxRetries: 3 });
   }

@@ -26,19 +26,38 @@ export function mapFontSelection(code){
   .replace(close,"    ].filter(f => __fontCategories == null || __fontCategories.includes(f.category)),\n"+close);
 }
 // Optional ?assets=<origin> prefixes compressed font URLs with a validated CDN origin.
-export function mapAssetOrigin(code,assetOriginModule){
+// When bundleStateModule is provided, font URLs derive from the active synchronized
+// asset bundle so cross-release boots (old shell + new editor.html, or rollback)
+// stay bound to a single setId instead of mixing two generations.
+export function mapAssetOrigin(code,assetOriginModule,bundleStateModule=''){
  const query="const q = new URLSearchParams(location.search)\n";
  const filter="    ].filter(f => __fontCategories == null || __fontCategories.includes(f.category)),\n";
  for(const [label,needle] of [['query',query],['font filter',filter]])if(code.split(needle).length!==2)throw Error('Expected exactly one '+label+' anchor for asset origin');
- return `import {normalizeAssetOrigin} from ${JSON.stringify(assetOriginModule)};\n`
+ const originImports=bundleStateModule
+  ? `import {normalizeAssetOrigin, isVersionedWebAssetPath as __isVersionedWebAssetPath} from ${JSON.stringify(assetOriginModule)};\n`
+  : `import {normalizeAssetOrigin} from ${JSON.stringify(assetOriginModule)};\n`;
+ const bundleImport=bundleStateModule
+  ? `import {getAssetBundle as __getEditorAssetBundle, syncRequestedAssetBundle as __syncRequestedAssetBundle} from ${JSON.stringify(bundleStateModule)};\n`
+  : '';
+ const mappedFilter=bundleStateModule
+  ? "    ].filter(f => __fontCategories == null || __fontCategories.includes(f.category)).map(f => { const __name = f.url.split('/').pop(); const __dir = __getEditorAssetBundle().compressedDir || '/web/editor/compressed/'; const __rel = __dir.startsWith('/web/editor/') ? './' + __dir.slice('/web/editor/'.length) : __dir; const __target = __dir + __name; return { ...f, url: __assetOrigin && __isVersionedWebAssetPath(__target) ? __assetOrigin + __target : __rel + __name }; }),\n"
+  : "    ].filter(f => __fontCategories == null || __fontCategories.includes(f.category)).map(f => __assetOrigin && f.url.startsWith('./compressed/') ? { ...f, url: __assetOrigin + '/web/editor/' + f.url.slice(2) } : f),\n";
+ return originImports
+  +bundleImport
   +code.replace(query,query+"const __assetOrigin = normalizeAssetOrigin(q.get('assets'))\n")
-   .replace(filter,"    ].filter(f => __fontCategories == null || __fontCategories.includes(f.category)).map(f => __assetOrigin && f.url.startsWith('./compressed/') ? { ...f, url: __assetOrigin + '/web/editor/' + f.url.slice(2) } : f),\n");
+   .replace(filter,mappedFilter);
 }
 // The shared editor asks the desktop app for local system fonts before it boots. The web has none: skip the request.
-export function mapSystemFonts(code){
+// When syncBundle is enabled, first synchronize the active asset bundle with ?set= / ?lowa= before booting.
+export function mapSystemFonts(code,{syncBundle=false,onBundleReady=''}={}){
  const start='loadSystemFonts().then((systemFonts) => startEditorEndpoint({';
  if(code.split(start).length!==2)throw Error('Expected exactly one system font query');
- return code.replace(start,'Promise.resolve([]).then((systemFonts) => startEditorEndpoint({');
+ if(!syncBundle)return code.replace(start,'Promise.resolve([]).then((systemFonts) => startEditorEndpoint({');
+ const hook=onBundleReady?`${onBundleReady}; `:'';
+ return code.replace(
+  start,
+  `__syncRequestedAssetBundle(q.get('set'), q.get('lowa')).then((__activeBundle) => { ${hook}return []; }).then((systemFonts) => startEditorEndpoint({`,
+ );
 }
 // A font added after boot (src/late-fonts.js) must win over the stand-in chosen at boot, so each alias lists the
 // wanted families first and ends at the first one this boot really has. With every font booted nothing changes.

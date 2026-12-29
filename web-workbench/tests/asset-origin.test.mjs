@@ -4,14 +4,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   bootWithAssetFallback,
+  CDN_MIN_BYTES_PER_SEC,
+  CDN_SLOW_WINDOW_MS,
   fetchAssetOrigin,
   fetchWithCdnTimeouts,
   isCrossOriginUrl,
+  isVersionedWebAssetPath,
   normalizeAssetOrigin,
+  readAssetOrigin,
   sha256Hex,
   verifyAssetBytes,
   webEditorAssetUrl,
 } from '../src/asset-origin.js';
+import {
+  bootProgressSizesFromBundle,
+  configureAssetBundle,
+  getAssetBundle,
+  syncRequestedAssetBundle,
+} from '../src/asset-bundle-state.js';
 
 test('normalizeAssetOrigin accepts clean HTTPS origins and rejects unsafe or redundant values', () => {
   assert.equal(normalizeAssetOrigin('', 'https://site.example.test'), '');
@@ -31,13 +41,32 @@ test('isCrossOriginUrl distinguishes CDN URLs from relative and same-origin URLs
   assert.equal(isCrossOriginUrl('https://cdn.example.test/web/editor/lowa/soffice.wasm', 'https://site.example.test'), true);
 });
 
-test('webEditorAssetUrl prefixes /web/* paths only when origin is non-empty', () => {
-  assert.equal(webEditorAssetUrl('/web/editor/lowa/soffice.wasm', ''), '/web/editor/lowa/soffice.wasm');
+test('webEditorAssetUrl prefixes ONLY strictly versioned /web/editor/{lowa,compressed}/<setId>/* paths', () => {
+  assert.equal(isVersionedWebAssetPath('/web/editor/lowa/24.2.8-r5-a1b2c3d4e5f6/soffice.wasm'), true);
+  assert.equal(isVersionedWebAssetPath('/web/editor/lowa/24.2.8-r5-a1b2c3d4e5f6/'), true);
+  assert.equal(isVersionedWebAssetPath('/web/editor/compressed/24.2.8-r5-a1b2c3d4e5f6/cjk.ttc'), true);
   assert.equal(
-    webEditorAssetUrl('/web/editor/lowa/soffice.wasm', 'https://cdn.example.test'),
-    'https://cdn.example.test/web/editor/lowa/soffice.wasm',
+    webEditorAssetUrl('/web/editor/lowa/24.2.8-r5-a1b2c3d4e5f6/soffice.wasm', ''),
+    '/web/editor/lowa/24.2.8-r5-a1b2c3d4e5f6/soffice.wasm',
   );
-  assert.equal(webEditorAssetUrl('./zeta.js', 'https://cdn.example.test'), './zeta.js');
+  assert.equal(
+    webEditorAssetUrl('/web/editor/lowa/24.2.8-r5-a1b2c3d4e5f6/soffice.wasm', 'https://cdn.example.test'),
+    'https://cdn.example.test/web/editor/lowa/24.2.8-r5-a1b2c3d4e5f6/soffice.wasm',
+  );
+  // Unversioned paths and descriptors MUST NEVER be sent to CDN!
+  for (const unversioned of [
+    '/web/editor/lowa/',
+    '/web/editor/lowa/soffice.wasm',
+    '/web/editor/compressed/',
+    '/web/editor/compressed/cjk.ttc',
+    '/web/editor/editor.html',
+    '/web/editor/lowa/24.2.8-r5-a1b2c3d4e5f6/bundle.json',
+    '/web/editor/lowa/24.2.8-r5-a1b2c3d4e5f6/.encodings.json',
+    './zeta.js',
+  ]) {
+    assert.equal(isVersionedWebAssetPath(unversioned), false, `${unversioned} must not be treated as versioned CDN path`);
+    assert.equal(webEditorAssetUrl(unversioned, 'https://cdn.example.test'), unversioned, `${unversioned} must stay same-origin`);
+  }
 });
 
 test('verifyAssetBytes validates exact length and SHA-256 and rejects same-length substitution', async () => {
@@ -109,6 +138,7 @@ test('fetchWithCdnTimeouts resets idle timer on every chunk so healthy slow stre
     {
       connectTimeoutMs: 200,
       idleTimeoutMs: 80,
+      slowWindowMs: 0,
       fetchImpl: async () => {
         let count = 0;
         const body = new ReadableStream({
@@ -125,6 +155,113 @@ test('fetchWithCdnTimeouts resets idle timer on every chunk so healthy slow stre
   );
   const buf = new Uint8Array(await res.arrayBuffer());
   assert.deepEqual([...buf], [1, 2, 3, 4]);
+});
+
+test('fetchWithCdnTimeouts aborts continuous slow-to-a-crawl trickles (CDN_SLOW_TIMEOUT) and normalizes Brotli wireScale while allowing >=20 KB/s streams', async () => {
+  assert.equal(CDN_SLOW_WINDOW_MS, 10000);
+  assert.equal(CDN_MIN_BYTES_PER_SEC, 20 * 1024);
+
+  // 1. Continuous 10 KB/s trickle: chunks arrive every 20 ms (idle timer never fires),
+  //    but 10 KB/s < 20 KB/s threshold -> must abort at slowWindowMs with CDN_SLOW_TIMEOUT.
+  let trickleAborted = false;
+  const slowRes = await fetchWithCdnTimeouts(
+    'https://cdn.example.test/web/editor/lowa/set1/soffice.wasm',
+    {},
+    {
+      connectTimeoutMs: 500,
+      idleTimeoutMs: 500,
+      slowWindowMs: 120,
+      minBytesPerSec: 20 * 1024, // requires 2457.6 B per 120 ms window
+      fetchImpl: async (_url, init) => {
+        init.signal.addEventListener('abort', () => { trickleAborted = true; });
+        const body = new ReadableStream({
+          async pull(controller) {
+            await new Promise(r => setTimeout(r, 20));
+            controller.enqueue(new Uint8Array(200)); // 10 KB/s (~1200 B per 120 ms)
+          },
+        });
+        return new Response(body, { status: 200 });
+      },
+    },
+  );
+  await assert.rejects(slowRes.arrayBuffer(), (e) => e.code === 'CDN_SLOW_TIMEOUT');
+  assert.equal(trickleAborted, true);
+
+  // 2. Burst-then-trickle: window 1 bursts 5 KB (>= 2458 B), window 2 trickles at 5 KB/s -> aborts in window 2.
+  let burstTick = 0;
+  const burstSlowRes = await fetchWithCdnTimeouts(
+    'https://cdn.example.test/web/editor/lowa/set1/soffice.wasm',
+    {},
+    {
+      connectTimeoutMs: 500,
+      idleTimeoutMs: 500,
+      slowWindowMs: 100,
+      minBytesPerSec: 20 * 1024, // requires 2048 B per 100 ms window
+      fetchImpl: async () => {
+        const body = new ReadableStream({
+          async pull(controller) {
+            if (burstTick === 0) {
+              burstTick += 1;
+              controller.enqueue(new Uint8Array(5000)); // passes window 1
+              return;
+            }
+            await new Promise(r => setTimeout(r, 25));
+            controller.enqueue(new Uint8Array(100)); // 4 KB/s -> fails window 2
+          },
+        });
+        return new Response(body, { status: 200 });
+      },
+    },
+  );
+  await assert.rejects(burstSlowRes.arrayBuffer(), (e) => e.code === 'CDN_SLOW_TIMEOUT');
+
+  // 3. Healthy slow user network at ~28 KB/s (>= 20 KB/s) completes cleanly without false abort.
+  let fastCount = 0;
+  const healthySlowRes = await fetchWithCdnTimeouts(
+    'https://cdn.example.test/web/editor/lowa/set1/soffice.data',
+    {},
+    {
+      connectTimeoutMs: 500,
+      idleTimeoutMs: 500,
+      slowWindowMs: 100,
+      minBytesPerSec: 20 * 1024,
+      fetchImpl: async () => {
+        const body = new ReadableStream({
+          async pull(controller) {
+            if (fastCount >= 12) { controller.close(); return; }
+            fastCount += 1;
+            await new Promise(r => setTimeout(r, 20));
+            controller.enqueue(new Uint8Array(700)); // ~35 KB/s > 20 KB/s
+          },
+        });
+        return new Response(body, { status: 200 });
+      },
+    },
+  );
+  assert.equal((await healthySlowRes.arrayBuffer()).byteLength, 12 * 700);
+
+  // 4. Brotli wireScale (0.28 for ~3.56x wasm): 40 KB/s decoded (~11.2 KB/s wire) MUST abort as CDN_SLOW_TIMEOUT.
+  const scaledSlowRes = await fetchWithCdnTimeouts(
+    'https://cdn.example.test/web/editor/lowa/set1/soffice.wasm',
+    {},
+    {
+      connectTimeoutMs: 500,
+      idleTimeoutMs: 500,
+      slowWindowMs: 100,
+      minBytesPerSec: 20 * 1024,
+      wireScale: 0.28,
+      fetchImpl: async () => {
+        const body = new ReadableStream({
+          async pull(controller) {
+            await new Promise(r => setTimeout(r, 20));
+            controller.enqueue(new Uint8Array(800)); // 40 KB/s decoded -> 11.2 KB/s wire < 20 KB/s
+          },
+        });
+        return new Response(body, { status: 200, headers: { 'content-encoding': 'br' } });
+      },
+    },
+  );
+  await assert.rejects(scaledSlowRes.arrayBuffer(), (e) => e.code === 'CDN_SLOW_TIMEOUT');
 });
 
 test('fetchAssetOrigin reads /api/web/asset-config and fails safe to empty string', async () => {
@@ -208,4 +345,114 @@ test('bootWithAssetFallback does not retry when already same-origin and surfaces
     /ORIGIN_500/,
   );
   assert.deepEqual(dualAttempts, ['https://cdn.example.test', '']);
+});
+
+test('readAssetOrigin reads Server-Timing synchronously without fetch and falls back to cookie only when timing is absent', () => {
+  const perfWith = (entries) => ({ getEntriesByType: (type) => (type === 'navigation' ? [{ serverTiming: entries }] : []) });
+  assert.equal(readAssetOrigin({ performanceImpl: perfWith([]), cookie: '', currentOrigin: 'https://site.example.test' }), '');
+  assert.equal(
+    readAssetOrigin({
+      performanceImpl: perfWith([{ name: 'awd-asset-origin', description: 'https://cdn.example.test' }]),
+      cookie: '',
+      currentOrigin: 'https://site.example.test',
+    }),
+    'https://cdn.example.test',
+  );
+  // Explicit empty Server-Timing overrides any stale cookie immediately.
+  assert.equal(
+    readAssetOrigin({
+      performanceImpl: perfWith([{ name: 'awd-asset-origin', description: '' }]),
+      cookie: 'awd_web_asset_origin=https%3A%2F%2Fcdn.example.test',
+      currentOrigin: 'https://site.example.test',
+    }),
+    '',
+  );
+  // Cookie fallback when browser/proxy omits Server-Timing.
+  assert.equal(
+    readAssetOrigin({
+      performanceImpl: perfWith([]),
+      cookie: 'other=1; awd_web_asset_origin=https%3A%2F%2Fcdn.example.test%2F',
+      currentOrigin: 'https://site.example.test',
+    }),
+    'https://cdn.example.test',
+  );
+  // Unsafe cookie/timing values still fail safe to ''.
+  assert.equal(
+    readAssetOrigin({
+      performanceImpl: perfWith([{ name: 'awd-asset-origin', description: 'http://cdn.example.test' }]),
+      cookie: '',
+      currentOrigin: 'https://site.example.test',
+    }),
+    '',
+  );
+});
+
+test('syncRequestedAssetBundle binds cross-release boots to a single setId and fails closed on missing or conflicting sets', async () => {
+  const makeBundle = (setId, sizeOffset) => ({
+    version: 1,
+    setId,
+    engineVersion: setId,
+    lowaDir: `/web/editor/lowa/${setId}/`,
+    compressedDir: `/web/editor/compressed/${setId}/`,
+    files: {
+      'soffice.wasm': { decodedBytes: 100 + sizeOffset, decodedSha256: 'a'.repeat(64) },
+      'soffice.data': { decodedBytes: 200 + sizeOffset, decodedSha256: 'b'.repeat(64) },
+      'soffice.js': { bytes: 30, sha256: 'c'.repeat(64), sri: 'sha256-x' },
+      'soffice.data.js.metadata': { bytes: 40, sha256: 'd'.repeat(64) },
+      'cjk.ttc': { decodedBytes: 50 + sizeOffset, decodedSha256: 'e'.repeat(64) },
+      'cjk-serif.otf': { decodedBytes: 60 + sizeOffset, decodedSha256: 'f'.repeat(64) },
+      'cjk-kai.ttf': { decodedBytes: 70 + sizeOffset, decodedSha256: '1'.repeat(64) },
+      'cjk-fangsong.ttf': { decodedBytes: 80 + sizeOffset, decodedSha256: '2'.repeat(64) },
+    },
+  });
+  const bundleA = makeBundle('24.2.8-r5-aaaaaaaaaaaa', 1);
+  const bundleB = makeBundle('24.2.8-r16-bbbbbbbbbbbb', 9);
+  const previous = getAssetBundle();
+  try {
+    configureAssetBundle(bundleB);
+    let fetchCount = 0;
+    const same = await syncRequestedAssetBundle(bundleB.setId, bundleB.lowaDir, {
+      fetchImpl: async () => { fetchCount += 1; throw new Error('must not fetch'); },
+    });
+    assert.equal(same.setId, bundleB.setId);
+    assert.equal(fetchCount, 0, 'matching setId makes zero network requests');
+
+    // Old shell A loading new editor.html B: fetches trusted same-origin /web/editor/lowa/<setIdA>/bundle.json
+    const fetchedUrls = [];
+    const switched = await syncRequestedAssetBundle(
+      bundleA.setId,
+      `https://cdn.example.test${bundleA.lowaDir}`,
+      {
+        fetchImpl: async (url, init) => {
+          fetchedUrls.push({ url, credentials: init.credentials });
+          return new Response(JSON.stringify(bundleA), { status: 200 });
+        },
+      },
+    );
+    assert.equal(switched.setId, bundleA.setId);
+    assert.equal(getAssetBundle().compressedDir, bundleA.compressedDir);
+    assert.deepEqual(fetchedUrls, [{ url: `/web/editor/lowa/${bundleA.setId}/bundle.json`, credentials: 'same-origin' }]);
+    assert.equal(bootProgressSizesFromBundle(switched, {})['soffice.wasm'], 101);
+
+    // Conflicting ?set= vs ?lowa= must fail closed without fetching
+    configureAssetBundle(bundleB);
+    await assert.rejects(
+      syncRequestedAssetBundle(bundleA.setId, bundleB.lowaDir, { fetchImpl: async () => new Response('{}') }),
+      (e) => e.code === 'ASSET_SET_MISMATCH',
+    );
+
+    // Missing same-origin descriptor must fail closed instead of mixing A lowa + B fonts
+    await assert.rejects(
+      syncRequestedAssetBundle(bundleA.setId, bundleA.lowaDir, { fetchImpl: async () => new Response('missing', { status: 404 }) }),
+      (e) => e.code === 'ASSET_SET_MISMATCH',
+    );
+
+    // Legacy pre-versioned shell (?lowa=/web/editor/lowa/ with no ?set=) falls back to legacy compressedDir
+    configureAssetBundle(bundleB);
+    const legacy = await syncRequestedAssetBundle('', '/web/editor/lowa/');
+    assert.equal(legacy.setId, '');
+    assert.equal(legacy.compressedDir, '/web/editor/compressed/');
+  } finally {
+    configureAssetBundle(previous);
+  }
 });

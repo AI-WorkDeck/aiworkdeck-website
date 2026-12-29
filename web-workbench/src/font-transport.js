@@ -4,18 +4,24 @@ import {trackResourceResponse} from './load-progress.js';
 import {
   CDN_CONNECT_TIMEOUT_MS,
   CDN_IDLE_TIMEOUT_MS,
+  CDN_MIN_BYTES_PER_SEC,
+  CDN_SLOW_WINDOW_MS,
   fetchWithCdnTimeouts,
   isCrossOriginUrl,
+  isVersionedWebAssetPath,
   verifyAssetBytes,
 } from './asset-origin.js';
 // The release symlink can switch before the previous Next process restarts.
 // During that window the new URL may be served without its Brotli header.
 // Preserve full fonts via retained original URLs instead of passing encoded bytes to LO.
-// Cross-origin CDN URLs enforce connect + body-stall timeouts and SHA-256 identity
+// Cross-origin CDN URLs MUST be strictly versioned (`/web/editor/compressed/<setId>/<file>`)
+// and enforce connect + idle + slow-throughput timeouts, exact HTTP 200, and SHA-256 identity
 // verification; during boot (`allowSameOriginFallback: false`) any CDN failure aborts
 // boot so the whole asset set falls back atomically to same-origin without mixing generations.
-// For late fonts (`allowSameOriginFallback: true`), CDN failures fall back to the same
-// versioned set on same-origin compressed first, then same-origin original.
+// For late fonts (`allowSameOriginFallback: true`), CDN failures notify `onCdnFallback`
+// (which clears session assetOrigin and aborts any sibling in-flight CDN font requests via
+// `cdnSignal`) and fall back to the same versioned set on same-origin compressed first,
+// then same-origin original.
 const COMPRESSED_RE=/^(?:(https?:\/\/[^/?#]+))?(?:\.|\/web\/editor)\/compressed\/(?:([^/?#]+)\/)?(cjk[^/?#]*\.(?:ttc|otf|ttf))$/;
 export async function fetchFontBytes(url,log=()=>{},options={}){
  const {
@@ -23,6 +29,9 @@ export async function fetchFontBytes(url,log=()=>{},options={}){
   allowSameOriginFallback=true,
   connectTimeoutMs=CDN_CONNECT_TIMEOUT_MS,
   idleTimeoutMs=CDN_IDLE_TIMEOUT_MS,
+  slowWindowMs=CDN_SLOW_WINDOW_MS,
+  minBytesPerSec=CDN_MIN_BYTES_PER_SEC,
+  cdnSignal=undefined,
   onCdnFallback=null,
   fetchImpl=undefined,
  }=options||{};
@@ -33,10 +42,28 @@ export async function fetchFontBytes(url,log=()=>{},options={}){
  const fontName=match?.[3]??url.split('?')[0].split('/').at(-1);
  const doFetch=fetchImpl||globalThis.fetch;
  const read=async(target,requireBrotli,useCdnTimeout)=>{
+  if(useCdnTimeout){
+   let pathname='';
+   try{pathname=new URL(target).pathname}catch{pathname=''}
+   if(!isVersionedWebAssetPath(pathname)){
+    throw Error('UNVERSIONED_CDN_FONT_REFUSED');
+   }
+  }
   const response=useCdnTimeout
-   ? await fetchWithCdnTimeouts(target,{credentials:'same-origin'},{connectTimeoutMs,idleTimeoutMs,fetchImpl:doFetch})
+   ? await fetchWithCdnTimeouts(
+      target,
+      {credentials:'same-origin',...(cdnSignal?{signal:cdnSignal}:{})},
+      {
+       connectTimeoutMs,
+       idleTimeoutMs,
+       slowWindowMs,
+       minBytesPerSec,
+       expectedDecodedBytes:expected?.decodedBytes||0,
+       fetchImpl:doFetch,
+      },
+     )
    : await doFetch(target);
-  if(!response.ok||(requireBrotli&&response.headers.get('content-encoding')?.trim().toLowerCase()!=='br')){
+  if(response.status!==200||(requireBrotli&&response.headers.get('content-encoding')?.trim().toLowerCase()!=='br')){
    await response.body?.cancel().catch(()=>{});throw Error('FONT_RESPONSE_UNAVAILABLE');
   }
   const bytes=new Uint8Array(await (compressed?trackResourceResponse(response,fontName):response).arrayBuffer());

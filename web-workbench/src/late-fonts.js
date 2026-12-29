@@ -7,6 +7,7 @@
 import JSZip from 'jszip';
 import {fetchFontBytes} from './font-transport.js';
 import {getAssetBundle} from './asset-bundle-state.js';
+import {webEditorAssetUrl} from './asset-origin.js';
 import {LATE_FONT_FAMILIES} from './late-font-families.js';
 
 const FILES={sans:'cjk.ttc',serif:'cjk-serif.otf',kai:'cjk-kai.ttf',fangsong:'cjk-fangsong.ttf'};
@@ -20,12 +21,15 @@ export const downloadFont=async(category,assetOrigin='',options={})=>{
  const dir=bundle.compressedDir||'/web/editor/compressed/';
  return {
   category,
-  bytes:await fetchFontBytes(`${assetOrigin}${dir}${fileName}`,()=>{},{
+  bytes:await fetchFontBytes(webEditorAssetUrl(`${dir}${fileName}`,assetOrigin),()=>{},{
    expected:bundle.files?.[fileName]||null,
    allowSameOriginFallback:true,
+   cdnSignal:options?.cdnSignal,
    onCdnFallback:options?.onCdnFallback,
    connectTimeoutMs:options?.connectTimeoutMs,
    idleTimeoutMs:options?.idleTimeoutMs,
+   slowWindowMs:options?.slowWindowMs,
+   minBytesPerSec:options?.minBytesPerSec,
   }),
  };
 };

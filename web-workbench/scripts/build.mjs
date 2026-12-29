@@ -12,16 +12,17 @@ import {mapRuntimeTransport} from './runtime-transform.mjs';
 import {resourceSizes} from './progress-sizes.mjs';
 import {brandEditor,brandPlugin,readBrand} from './brand.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
-const out=path.resolve(root,'../public/web');
+const out=process.env.AWD_WEB_BUILD_OUT?path.resolve(process.env.AWD_WEB_BUILD_OUT):path.resolve(root,'../public/web');
 const brand=await readBrand(root);
 const source=JSON.parse(await fs.readFile(path.join(root,'source-manifest.json'),'utf8'));
 for(const [name,hash] of Object.entries(source.files)){
  const bytes=await fs.readFile(path.join(root,'vendor/core',name));
  if(createHash('sha256').update(bytes).digest('hex')!==hash)throw Error('Vendored source changed: '+name);
 }
-const assetDir=path.join(root,'.cache/editor-assets');
+const assetDir=process.env.AWD_WEB_BUILD_ASSETS?path.resolve(process.env.AWD_WEB_BUILD_ASSETS):path.join(root,'.cache/editor-assets');
+const manifestPath=process.env.AWD_WEB_BUILD_MANIFEST?path.resolve(process.env.AWD_WEB_BUILD_MANIFEST):path.join(root,'asset-manifest.json');
 try{await fs.access(path.join(assetDir,'lowa/soffice.wasm'))}catch{throw Error('Editor assets missing. Run npm run prepare:assets in web-workbench first.')}
-const assets=JSON.parse(await fs.readFile(path.join(root,'asset-manifest.json'),'utf8'));
+const assets=JSON.parse(await fs.readFile(manifestPath,'utf8'));
 const sizes=await resourceSizes(assetDir,assets);
 const assetBundle=await computeAssetBundleFromSource(assetDir,assets);
 const bundleStateModule=path.join(root,'src/asset-bundle-state.js');
@@ -50,7 +51,7 @@ await build({
   {
    name:'web-editor-transport',
    transform(code,id){
-    if(id===path.join(root,'vendor/core/frontend/src/zetaoffice/editor-main.js'))return bundleInit+`import {configureBootProgress} from ${JSON.stringify(path.join(root,'src/load-progress.js'))};\nconfigureBootProgress(${JSON.stringify(sizes)});\n`+mapSystemFonts(mapAssetOrigin(mapFontSelection(mapFontRequests(code,assetBundle.setId)),path.join(root,'src/asset-origin.js')));
+    if(id===path.join(root,'vendor/core/frontend/src/zetaoffice/editor-main.js'))return bundleInit+`import {configureBootProgress} from ${JSON.stringify(path.join(root,'src/load-progress.js'))};\nimport {bootProgressSizesFromBundle as __bootProgressSizesFromBundle} from ${JSON.stringify(bundleStateModule)};\nconst __fallbackBootSizes=${JSON.stringify(sizes)};\nconst __configureEditorBootProgress=(b)=>configureBootProgress(__bootProgressSizesFromBundle(b,__fallbackBootSizes));\n`+mapSystemFonts(mapAssetOrigin(mapFontSelection(mapFontRequests(code,assetBundle.setId)),path.join(root,'src/asset-origin.js'),bundleStateModule),{syncBundle:true,onBundleReady:'__configureEditorBootProgress(__activeBundle)'});
     if(id===path.join(root,'vendor/core/frontend/src/composables/zetaOfficeBoot.js'))return mapRuntimeTransport(mapFontFetching(mapLateFontAliases(code),path.join(root,'src/font-transport.js'),bundleStateModule),path.join(root,'src/runtime-transport.js'),bundleStateModule);
    },
   },
@@ -73,12 +74,14 @@ for(const entry of await fs.readdir(engineSrcDir,{withFileTypes:true})){
 const thread=path.join(out,'editor','office_thread.js');
 await fs.writeFile(thread,brandEditor(await fs.readFile(thread,'utf8'),brand));
 await encodeFontRepresentations(out,assets,{setId:assetBundle.setId});
-await fs.writeFile(path.join(out,'asset-bundle.json'),JSON.stringify(assetBundle,null,2)+'\n');
+const bundleJson=JSON.stringify(assetBundle,null,2)+'\n';
+await fs.writeFile(path.join(out,'asset-bundle.json'),bundleJson);
+await fs.writeFile(path.join(versionedLowaOut,'bundle.json'),bundleJson);
 await fs.copyFile(path.join(root,'UPSTREAM.md'),path.join(out,'UPSTREAM.md'));
 await fs.copyFile(path.join(root,'vendor/core/LICENSE'),path.join(out,'LICENSE'));
 await fs.copyFile(path.join(root,'source-manifest.json'),path.join(out,'source-manifest.json'));
 // Where the engine was fetched from matters while building only; another brand does not publish our address.
-if(brand.isDefault)await fs.copyFile(path.join(root,'asset-manifest.json'),path.join(out,'asset-manifest.json'));
+if(brand.isDefault)await fs.copyFile(manifestPath,path.join(out,'asset-manifest.json'));
 else await fs.writeFile(path.join(out,'asset-manifest.json'),JSON.stringify({...assets,files:Object.fromEntries(Object.entries(assets.files).map(([name,{url,...entry}])=>[name,entry]))},null,2)+'\n');
 await fs.cp(path.join(root,'licenses'),path.join(out,'licenses'),{recursive:true});
 // Explicit allowlist: never archive the private website, credentials or generated data.

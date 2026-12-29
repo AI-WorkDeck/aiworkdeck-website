@@ -4,7 +4,7 @@ import {createIframeEditorExecutor,iframeTransport} from '../vendor/core/fronten
 import {validateProposal} from './proposal.js';
 import {AgentEditor} from './agent-editor.js';
 import {getAssetBundle} from './asset-bundle-state.js';
-import {CDN_BOOT_STALL_TIMEOUT_MS} from './asset-origin.js';
+import {CDN_BOOT_STALL_TIMEOUT_MS,isVersionedWebAssetPath,webEditorAssetUrl} from './asset-origin.js';
 import {sameDocument} from './same-document.js';
 
 export function documentText(result){
@@ -45,7 +45,7 @@ export class EditorSession{
     const advanced=!previous||m.loaded>previous.loaded||m.completed>previous.completed;
     this.bootProgress={loaded:m.loaded,total:m.total,reliable:m.reliable,completed:m.completed};
     this.bootPhase=m.completed===6?'starting':'resources';
-    if(advanced)this.armCdnWatchdog();
+    if(m.completed===6){clearTimeout(this.cdnWatchdogTimer);this.cdnWatchdogTimer=null}else if(advanced)this.armCdnWatchdog();
     this.reportBoot();
    }
    if(m.type==='boot-log'&&!this.bootSettled){
@@ -75,9 +75,11 @@ export class EditorSession{
    this.detachInput=()=>{for(const type of ['input','compositionend','paste','cut','drop'])doc.removeEventListener(type,this.inputChanged,true);doc.removeEventListener('keydown',this.inputKey,true)};
   };
   this.frame.addEventListener('load',this.attachInput);
-  const lowaDir=getAssetBundle().lowaDir||'/web/editor/lowa/';
-  const lowaBase=`${assetOrigin}${lowaDir}`;
-  this.frame.src=`/web/editor/editor.html?lowa=${encodeURIComponent(lowaBase)}&uilang=${language==='en'?'en-US':'zh-CN'}${fonts?`&fonts=${encodeURIComponent(fonts.join(','))}`:''}${assetOrigin?`&assets=${encodeURIComponent(assetOrigin)}`:''}`;container.append(this.frame);
+  const bundle=getAssetBundle();
+  const lowaDir=bundle.lowaDir||'/web/editor/lowa/';
+  const effectiveOrigin=assetOrigin&&isVersionedWebAssetPath(lowaDir)?assetOrigin:'';
+  const lowaBase=webEditorAssetUrl(lowaDir,effectiveOrigin);
+  this.frame.src=`/web/editor/editor.html?lowa=${encodeURIComponent(lowaBase)}&uilang=${language==='en'?'en-US':'zh-CN'}${fonts?`&fonts=${encodeURIComponent(fonts.join(','))}`:''}${bundle.setId?`&set=${encodeURIComponent(bundle.setId)}`:''}${effectiveOrigin?`&assets=${encodeURIComponent(effectiveOrigin)}`:''}`;container.append(this.frame);
   this.widthObserver=globalThis.ResizeObserver&&new ResizeObserver(()=>{this.viewChangedAt=Date.now()});this.widthObserver?.observe(this.frame);
   this.reportBoot();
  }

@@ -4,8 +4,11 @@ import {trackResourceResponse} from './load-progress.js';
 import {
   CDN_CONNECT_TIMEOUT_MS,
   CDN_IDLE_TIMEOUT_MS,
+  CDN_MIN_BYTES_PER_SEC,
+  CDN_SLOW_WINDOW_MS,
   fetchWithCdnTimeouts,
   isCrossOriginUrl,
+  isVersionedWebAssetPath,
   verifyAssetBytes,
 } from './asset-origin.js';
 
@@ -20,6 +23,8 @@ export function startRuntimeTransport({
   assetBundle = null,
   connectTimeoutMs = CDN_CONNECT_TIMEOUT_MS,
   idleTimeoutMs = CDN_IDLE_TIMEOUT_MS,
+  slowWindowMs = CDN_SLOW_WINDOW_MS,
+  minBytesPerSec = CDN_MIN_BYTES_PER_SEC,
   fetchImpl = undefined,
 }) {
   const controller = new AbortController();
@@ -61,19 +66,42 @@ export function startRuntimeTransport({
   globalThis.addEventListener?.('pagehide', onPageHide, {once: true});
 
   async function response(name, allowedMimes, {requireBrotli = true, trackProgress = true} = {}) {
+    if (crossOrigin) {
+      let pathname = '';
+      try { pathname = new URL(baseUrl + name).pathname; } catch { pathname = ''; }
+      if (!isVersionedWebAssetPath(pathname)) {
+        throw unavailable('Refusing unversioned CDN runtime path: ' + name);
+      }
+    }
     const doFetch = fetchImpl || globalThis.fetch;
+    const expectedEntry = bundleFiles?.[name];
+    const wireScale = requireBrotli
+      && Number.isSafeInteger(expectedEntry?.encodedBytes)
+      && Number.isSafeInteger(expectedEntry?.decodedBytes)
+      && expectedEntry.encodedBytes > 0
+      && expectedEntry.decodedBytes > 0
+      ? expectedEntry.encodedBytes / expectedEntry.decodedBytes
+      : 0;
     const result = crossOrigin
       ? await fetchWithCdnTimeouts(
           baseUrl + name,
           {credentials: 'same-origin', signal: controller.signal},
-          {connectTimeoutMs, idleTimeoutMs, fetchImpl: doFetch},
+          {
+            connectTimeoutMs,
+            idleTimeoutMs,
+            slowWindowMs,
+            minBytesPerSec,
+            wireScale,
+            expectedDecodedBytes: expectedEntry?.decodedBytes || 0,
+            fetchImpl: doFetch,
+          },
         )
       : await doFetch(baseUrl + name, {credentials: 'same-origin', signal: controller.signal});
     const contentType = result.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() || '';
     const mimeList = Array.isArray(allowedMimes) ? allowedMimes : [allowedMimes];
-    // These existing runtime URLs contain pinned Brotli representations. Fail
-    // explicitly on invalid delivery; do not retry a 162 MB raw WASM download.
-    if (stopped || !result.ok
+    // Require exact HTTP 200 (rejecting 614, 204, 206, 4xx, 5xx) and pinned Brotli
+    // representations. Fail explicitly on invalid delivery; never retry a 162 MB raw WASM.
+    if (stopped || result.status !== 200
       || (requireBrotli && result.headers.get('content-encoding')?.trim().toLowerCase() !== 'br')
       || !mimeList.includes(contentType)) {
       void result.body?.cancel().catch(() => {});

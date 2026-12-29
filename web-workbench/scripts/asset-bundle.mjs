@@ -143,7 +143,8 @@ export async function computeAssetBundleFromSource(assetDir, manifest) {
  * files on disk under `editor/lowa/<setId>/` and `editor/compressed/<setId>/`.
  */
 export async function verifyAssetBundle(root, manifest) {
-  const bundle = JSON.parse(await fs.readFile(path.join(root, 'asset-bundle.json'), 'utf8'));
+  const rawBundle = await fs.readFile(path.join(root, 'asset-bundle.json'), 'utf8');
+  const bundle = JSON.parse(rawBundle);
   const expected = assetBundlePaths(manifest);
   if (
     bundle.version !== 1 ||
@@ -152,6 +153,11 @@ export async function verifyAssetBundle(root, manifest) {
     bundle.compressedDir !== expected.compressedDir
   ) {
     throw Error(`Invalid asset-bundle.json identity (expected ${expected.setId})`);
+  }
+
+  const versionedRaw = await fs.readFile(path.join(root, expected.lowaRel, 'bundle.json'), 'utf8');
+  if (versionedRaw !== rawBundle) {
+    throw Error(`Versioned boot descriptor mismatch: ${expected.lowaRel}bundle.json != asset-bundle.json`);
   }
 
   const representations = JSON.parse(

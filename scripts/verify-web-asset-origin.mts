@@ -16,6 +16,7 @@ import { NextRequest } from 'next/server';
 import nextConfig from '@/next.config';
 import {
   getWebAssetOrigin,
+  isVersionedWebAssetPath,
   parseWebAssetOrigin,
   webAssetUrl,
   webEditorCsp,
@@ -47,11 +48,32 @@ assert.equal(parseWebAssetOrigin('https://cdn.example.test/#hash'), '', 'reject 
 assert.equal(parseWebAssetOrigin('https://user:pass@cdn.example.test'), '', 'reject credentials');
 assert.equal(parseWebAssetOrigin('not a url'), '', 'reject garbage');
 
-// 2. URL rewriting & /start prefetch (disabled when CDN enabled so site-wide CSP is never widened/violated)
-assert.equal(webAssetUrl('/web/editor/lowa/soffice.wasm', ''), '/web/editor/lowa/soffice.wasm');
+// 2. URL rewriting (strictly versioned paths ONLY!) & /start prefetch (disabled when CDN enabled so site-wide CSP is never widened/violated and files are never downloaded twice)
+assert.equal(isVersionedWebAssetPath('/web/editor/lowa/24.2.8-r5-a1b2c3d4e5f6/soffice.wasm'), true);
+assert.equal(isVersionedWebAssetPath('/web/editor/lowa/24.2.8-r5-a1b2c3d4e5f6/'), true);
+assert.equal(isVersionedWebAssetPath('/web/editor/compressed/24.2.8-r5-a1b2c3d4e5f6/cjk.ttc'), true);
+for (const unversioned of [
+  '/web/editor/lowa/',
+  '/web/editor/lowa/soffice.wasm',
+  '/web/editor/compressed/',
+  '/web/editor/compressed/cjk.ttc',
+  '/web/editor/editor.html',
+  '/web/editor/zeta.js',
+  '/web/index.html',
+  '/web/assets/index-abc.js',
+  '/web/editor/lowa/24.2.8-r5-a1b2c3d4e5f6/bundle.json',
+  '/web/editor/lowa/24.2.8-r5-a1b2c3d4e5f6/.encodings.json',
+]) {
+  assert.equal(isVersionedWebAssetPath(unversioned), false, `${unversioned} must NEVER use CDN`);
+  assert.equal(webAssetUrl(unversioned, 'https://cdn.example.test'), unversioned, `${unversioned} must stay same-origin`);
+}
 assert.equal(
-  webAssetUrl('/web/editor/lowa/soffice.wasm', 'https://cdn.example.test'),
-  'https://cdn.example.test/web/editor/lowa/soffice.wasm',
+  webAssetUrl('/web/editor/lowa/24.2.8-r5-a1b2c3d4e5f6/soffice.wasm', ''),
+  '/web/editor/lowa/24.2.8-r5-a1b2c3d4e5f6/soffice.wasm',
+);
+assert.equal(
+  webAssetUrl('/web/editor/lowa/24.2.8-r5-a1b2c3d4e5f6/soffice.wasm', 'https://cdn.example.test'),
+  'https://cdn.example.test/web/editor/lowa/24.2.8-r5-a1b2c3d4e5f6/soffice.wasm',
 );
 assert.equal(webAssetUrl('/api/web/capabilities', 'https://cdn.example.test'), '/api/web/capabilities');
 assert.deepEqual(resolvePrefetchUrls(''), [...WEB_ENGINE_PREFETCH_URLS]);
@@ -61,8 +83,9 @@ assert.equal(shouldPrefetchWebEngine({ effectiveType: '4g' }, 'https://cdn.examp
 assert.equal(getServerWebPrefetchUrls('https://cdn.example.test').length, 0);
 const serverPrefetchEmpty = getServerWebPrefetchUrls('');
 assert.equal(serverPrefetchEmpty.length, 3);
-assert.ok(serverPrefetchEmpty[0].startsWith('/web/editor/lowa/') && serverPrefetchEmpty[0].endsWith('/soffice.wasm'));
-assert.ok(serverPrefetchEmpty[2].startsWith('/web/editor/compressed/'));
+assert.ok(isVersionedWebAssetPath(serverPrefetchEmpty[0]) && serverPrefetchEmpty[0].endsWith('/soffice.wasm'));
+assert.ok(isVersionedWebAssetPath(serverPrefetchEmpty[1]) && serverPrefetchEmpty[1].endsWith('/soffice.data'));
+assert.ok(isVersionedWebAssetPath(serverPrefetchEmpty[2]) && serverPrefetchEmpty[2].endsWith('/cjk.ttc'));
 
 // 3. CSP strings (empty = exact same-origin baseline; non-empty = allows configured CDN origin only)
 const baseShellCsp = webShellCsp('');
@@ -91,6 +114,8 @@ try {
 
   let mwWeb = middleware(new NextRequest('https://site.example.test/web?lang=zh'));
   assert.equal(mwWeb?.headers.get('content-security-policy'), baseShellCsp, 'empty switch must explicitly write same-origin shell CSP');
+  assert.equal(mwWeb?.headers.get('server-timing'), null, 'empty switch without stale cookie must not emit Server-Timing');
+  assert.equal(mwWeb?.cookies.get('awd_web_asset_origin'), undefined, 'empty switch without stale cookie must not emit Set-Cookie');
   let mwEditor = middleware(new NextRequest('https://site.example.test/web/editor/editor.html?lowa=/web/editor/lowa/'));
   assert.equal(mwEditor?.headers.get('content-security-policy'), baseEditorCsp, 'empty switch must explicitly write same-origin editor CSP');
 
@@ -109,16 +134,24 @@ try {
 
   mwWeb = middleware(new NextRequest('https://site.example.test/web?lang=zh'));
   assert.equal(mwWeb?.headers.get('content-security-policy'), cdnShellCsp);
+  assert.equal(mwWeb?.headers.get('server-timing'), 'awd-asset-origin;desc="https://cdn.example.test"');
+  assert.equal(mwWeb?.cookies.get('awd_web_asset_origin')?.value, 'https://cdn.example.test');
 
   mwEditor = middleware(new NextRequest('https://site.example.test/web/editor/editor.html?lowa=/web/editor/lowa/'));
   assert.equal(mwEditor?.headers.get('content-security-policy'), cdnEditorCsp);
+  assert.equal(mwEditor?.headers.get('server-timing'), null, 'editor iframe does not need Server-Timing');
 
-  // Clearing env rolls back immediately in the same process and overwrites CSP back to same-origin.
+  // Clearing env rolls back immediately in the same process, overwrites CSP back to same-origin,
+  // and clears any stale awd_web_asset_origin cookie without requiring /api/web/asset-config.
   process.env.WEB_ASSET_ORIGIN = '';
   res = await getAssetConfig();
   assert.deepEqual(await res.json(), { assetOrigin: '' });
-  mwWeb = middleware(new NextRequest('https://site.example.test/web?lang=zh'));
+  mwWeb = middleware(new NextRequest('https://site.example.test/web?lang=zh', {
+    headers: { cookie: 'awd_web_asset_origin=https%3A%2F%2Fcdn.example.test' },
+  }));
   assert.equal(mwWeb?.headers.get('content-security-policy'), baseShellCsp);
+  assert.equal(mwWeb?.headers.get('server-timing'), 'awd-asset-origin;desc=""');
+  assert.equal(mwWeb?.cookies.get('awd_web_asset_origin')?.value, '');
   mwEditor = middleware(new NextRequest('https://site.example.test/web/editor/editor.html?lowa=/web/editor/lowa/'));
   assert.equal(mwEditor?.headers.get('content-security-policy'), baseEditorCsp);
 } finally {

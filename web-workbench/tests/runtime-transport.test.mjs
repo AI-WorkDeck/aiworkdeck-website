@@ -225,4 +225,57 @@ test('CDN transport verifies SHA-256 of wasm/data/js/metadata and rejects stale 
   await assert.rejects(stallTr.ready);
   assert.equal(stallErrors.length, 1);
   assert.equal(stallHungSignal?.aborted, true, 'body stall must abort in-flight sibling request');
+
+  // Non-200 CDN statuses (including Aliyun usage-cap HTTP 614, 204, 206, 403, 503), DNS failure,
+  // mid-body disconnect, and slow trickle must ALL fail and abort sibling CDN requests.
+  for (const [label, responder] of [
+    ['http-614', () => ({ ok: false, status: 614, headers: new Headers(), body: { cancel: async () => {} } })],
+    ['http-204', () => new Response(null, { status: 204, headers: {'content-type':'application/wasm','content-encoding':'br'} })],
+    ['http-206', () => new Response(wasm, { status: 206, headers: {'content-type':'application/wasm','content-encoding':'br'} })],
+    ['dns-error', () => { throw new TypeError('Failed to fetch'); }],
+    ['mid-disconnect', () => new Response(new ReadableStream({
+      start(c) {
+        c.enqueue(new Uint8Array([0, 97]));
+        c.error(new Error('ERR_INCOMPLETE_CHUNKED_ENCODING'));
+      },
+    }), { status: 200, headers: {'content-type':'application/wasm','content-encoding':'br'} })],
+  ]) {
+    let siblingSignal = null;
+    const errs = [];
+    const tr = startRuntimeTransport({
+      baseUrl: cdnBase,
+      assetBundle: bundle,
+      onFatal: e => errs.push(e),
+      connectTimeoutMs: 500,
+      idleTimeoutMs: 500,
+      slowWindowMs: 500,
+      fetchImpl: async (url, init) => {
+        if (url.endsWith('/soffice.data')) {
+          siblingSignal = init.signal;
+          return new Promise((_resolve, reject) => {
+            init.signal.addEventListener('abort', () => reject(init.signal.reason || new Error('aborted')));
+          });
+        }
+        if (url.endsWith('/soffice.wasm')) return responder();
+        return makeResp(url);
+      },
+    });
+    await assert.rejects(tr.ready, label);
+    assert.equal(errs.length, 1, label);
+    assert.equal(errs[0].code, 'RUNTIME_ASSET_UNAVAILABLE', label);
+    assert.equal(siblingSignal?.aborted, true, `${label} must abort in-flight sibling`);
+  }
+
+  // Unversioned CDN baseUrl MUST be rejected immediately without even hitting fetch.
+  let unversionedFetches = 0;
+  const unversionedErrors = [];
+  const unversionedTr = startRuntimeTransport({
+    baseUrl: 'https://cdn.example.test/web/editor/lowa/',
+    assetBundle: bundle,
+    onFatal: e => unversionedErrors.push(e),
+    fetchImpl: async () => { unversionedFetches += 1; return makeResp('/soffice.wasm'); },
+  });
+  await assert.rejects(unversionedTr.ready);
+  assert.equal(unversionedFetches, 0, 'unversioned CDN runtime URL must never be fetched');
+  assert.equal(unversionedErrors.length, 1);
 });

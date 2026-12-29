@@ -11,7 +11,7 @@ import {resolveScope,exportScopeZip,countScopeFiles,mayLeaveScope,countGuestDocu
 import {projectLocales,initialLocale} from './project-locales.js';
 import {consentLocales} from './consent-locales.js';
 import {EditorSession,fitZoom} from './editor.js';
-import {bootWithAssetFallback,fetchAssetOrigin} from './asset-origin.js';
+import {bootWithAssetFallback,readAssetOrigin} from './asset-origin.js';
 import {fontCategoriesForFile,ALL_FONT_CATEGORIES} from './font-needs.js';
 import {downloadFont,registerFonts} from './late-fonts.js';
 import {docxPreview} from './docx-preview.js';
@@ -228,7 +228,9 @@ async function ensureFonts(file){
  state.booting=true;prepLabel=t('正在加载这份文档的字体…','Loading fonts for this document…');renderPrep();
  try{
   let fonts;
-  try{fonts=await Promise.all(missing.map(c=>downloadFont(c,state.assetOrigin||'',{onCdnFallback:()=>{state.assetOrigin=''}})))}
+  const cdnAbort=typeof AbortController==='function'?new AbortController():null;
+  const onFontCdnFallback=()=>{state.assetOrigin='';cdnAbort?.abort()};
+  try{fonts=await Promise.all(missing.map(c=>downloadFont(c,state.assetOrigin||'',{cdnSignal:cdnAbort?.signal,onCdnFallback:onFontCdnFallback})))}
   catch{toast(t('字体没有下载成功，先用其他字体显示，文档内容不变。重新打开文档可再试。','The fonts did not download, so other fonts are shown; the document itself is unchanged. Open it again to retry.'));return}
   const added=await registerFonts(state.session,fonts);
   state.fonts=ALL_FONT_CATEGORIES.filter(c=>missing.includes(c)||state.fonts.includes(c));
@@ -632,7 +634,7 @@ const noteLeave=()=>setTimeout(()=>{if(!document.hasFocus())away=true});
 window.addEventListener('blur',noteLeave);document.addEventListener('visibilitychange',()=>{if(document.hidden)away=true});
 window.addEventListener('focus',()=>{if(!state.aiRunning){if(away){away=false;refreshCapabilities()}void checkScope()}});
 async function start(){
- const assetOriginPromise=fetchAssetOrigin();
+ state.assetOrigin=readAssetOrigin();
  void refreshCapabilities();
  const unsupported=!window.isSecureContext||!window.crossOriginIsolated||typeof SharedArrayBuffer==='undefined';
  state.scope=await resolveScope();
@@ -655,7 +657,6 @@ async function start(){
  state.fonts=await fontCategoriesForFile(firstFile);
  if(firstFile)await showPreview(firstFile);
  if(unsupported){if(state.previewing){state.booting=false;previewFailed('EDITOR_UNSUPPORTED');return}throw Error(t('浏览器无法启用文档编辑器。请使用最新版 Edge 或 Chrome，并确认站点的跨源隔离配置。','The editor needs a current Edge or Chrome browser and correctly configured cross-origin isolation.'))}
- state.assetOrigin=await assetOriginPromise;
  render();await bootSession();state.booting=false;
  const tabs=await state.store.getSetting('tabs:'+state.projectId);state.tabs=(tabs?.tabs||[]).filter(id=>state.files.some(f=>f.id===id));const active=state.tabs.includes(tabs?.activeId)?tabs.activeId:state.tabs.at(-1);
  if(active)await openFile(active);else{await state.session.show(null);setBusy(false);render()}

@@ -171,6 +171,22 @@ export function middleware(request: NextRequest) {
                 'Content-Security-Policy',
                 pathname.startsWith('/web/editor/') ? webEditorCsp(assetOrigin) : webShellCsp(assetOrigin),
             );
+            if (pathname === '/web' || pathname === '/web/' || pathname === '/web/index.html') {
+                if (assetOrigin) {
+                    response.headers.set('Server-Timing', `awd-asset-origin;desc="${assetOrigin}"`);
+                    response.cookies.set('awd_web_asset_origin', assetOrigin, {
+                        path: '/web',
+                        sameSite: 'lax',
+                    });
+                } else if (request.cookies.has('awd_web_asset_origin')) {
+                    response.headers.set('Server-Timing', 'awd-asset-origin;desc=""');
+                    response.cookies.set('awd_web_asset_origin', '', {
+                        path: '/web',
+                        maxAge: 0,
+                        sameSite: 'lax',
+                    });
+                }
+            }
         }
         return response;
     }
