@@ -11,6 +11,7 @@ import {resolveScope,exportScopeZip,countScopeFiles,mayLeaveScope,countGuestDocu
 import {projectLocales,initialLocale} from './project-locales.js';
 import {consentLocales} from './consent-locales.js';
 import {EditorSession,fitZoom} from './editor.js';
+import {isFirefox} from './firefox.js';
 import {fontCategoriesForFile,ALL_FONT_CATEGORIES} from './font-needs.js';
 import {downloadFont,registerFonts} from './late-fonts.js';
 import {docxPreview} from './docx-preview.js';
@@ -87,7 +88,25 @@ function bootState(s){
  $('#cover-detail').textContent=s.status==='error'?errorText({code:s.error}):phases[s.phase]+(s.status==='slow'?t(' 仍在等待加载完成，可继续等待；十分钟内未完成会停止。也可刷新重试。',' Still waiting for loading to finish. You can keep waiting, up to ten minutes in total, or refresh to retry.'):'');
  $('#cover-retry').textContent=t('刷新重试','Refresh and retry');
 }
+// Opening can hang inside the engine. By then the file is saved in this browser, so retrying loses nothing.
+const OPEN_SLOW_MS=45000;let openTimer=null,openSlow=false;
+function watchOpening(opening){
+ clearTimeout(openTimer);
+ if(opening){openTimer=setTimeout(()=>showOpenSlow(true),OPEN_SLOW_MS);return}
+ if(openSlow)showOpenSlow(false);
+}
+function showOpenSlow(on){
+ openSlow=on;$('#cover-retry').hidden=!on;
+ if(on)$('#cover-detail').textContent=t('打开的时间比平时长，可以继续等，也可以重试。文档已保存在此浏览器中。','This is taking longer than usual. You can keep waiting or retry. The document is saved in this browser.');
+ if(!state.previewing||state.engineFailed)return;
+ $('#prep-error').hidden=!on;$('#prep-desktop').hidden=true;if(on)$('#prep-error-text').textContent=$('#cover-detail').textContent;
+}
+/** Reloads, keeping what was typed for the AI but not sent. */
+const draftKey=()=>'awd-web-draft:'+state.scope;
+function retryPage(){const text=$('#chat-input').value;if(text)sessionStorage.setItem(draftKey(),text);location.reload()}
+function restoreDraft(){const text=sessionStorage.getItem(draftKey());sessionStorage.removeItem(draftKey());if(text&&!$('#chat-input').value)$('#chat-input').value=text}
 function sessionState(s){
+ watchOpening(s.status==='loading');
  if(s.status==='error'&&!s.file){state.activeId=null;clearSelection();render()}
  if(s.file){const i=state.files.findIndex(f=>f.id===s.file.id);if(i>=0)state.files[i]=s.file}
  const labels={dirty:t('尚未保存','Unsaved'),saving:t('正在保存','Saving'),saved:t('已保存','Saved'),loading:t('正在打开','Opening'),error:t('保存未完成','Not saved'),empty:t('无打开文档','No document')};
@@ -177,9 +196,16 @@ async function swapPreview(){
  const el=$('#doc-preview'),top=el.getBoundingClientRect().top;
  const anchor=[...el.querySelectorAll('[data-p]')].find(p=>p.getBoundingClientRect().bottom>top+1),index=anchor?Number(anchor.dataset.p):0;
  // Spec §3.1: swap only once the engine has painted the page; never onto an empty canvas.
- const waitStart=Date.now();while(!editorPainted()&&Date.now()-waitStart<30000)await new Promise(r=>setTimeout(r,100));
- el.dataset.swapReason=editorPainted()?'painted':'timeout';
- for(let i=0;i<10&&darkStrip();i++)await new Promise(r=>setTimeout(r,100));
+ if(isFirefox){
+  // Reading the editor canvas freezes Firefox for ten seconds each time. The engine draws and answers in turn, so
+  // two answers after the last resize, and a moment to show the frame, stand in for looking at the page.
+  for(let i=0;i<2;i++)await state.session.exec('get_ui_state').catch(()=>{});
+  await new Promise(r=>setTimeout(r,1000));el.dataset.swapReason='answered';
+ }else{
+  const waitStart=Date.now();while(!editorPainted()&&Date.now()-waitStart<30000)await new Promise(r=>setTimeout(r,100));
+  el.dataset.swapReason=editorPainted()?'painted':'timeout';
+  for(let i=0;i<10&&darkStrip();i++)await new Promise(r=>setTimeout(r,100));
+ }
  // Keep the reader's place: bring the paragraph that was at the top into view, caret only (no highlight), while still covered.
  const text=(preview?.paragraphs[index]||'').trim();
  if(index>0&&text.length>=4)try{const found=await state.session.exec('find_text_locations',{keyword:text.slice(0,40),matchCase:true});const hit=found.matches?.find(m=>m.anchorId);if(hit){await state.session.exec('set_selection',{anchor:hit.anchorId});await state.session.exec('collapse_selection',{to:'start'})}}catch{}
@@ -526,7 +552,7 @@ async function sendChat(message){
 async function applySuggestion(index){const m=state.messages[index];if(!m?.proposal||m.copiedHistory||m.applied||m.pending||state.busy)return;await state.session.apply(m.proposal,m.selectionText);m.applied=true;clearSelection();renderMessages();await saveMessages();toast(t('修订已应用并保存，可在文档中核对。','Tracked change applied and saved. Review it in the document.'))}
 const actions={
  'consent-accept':()=>changeConsent('POST'),'consent-withdraw':()=>changeConsent('DELETE'),'consent-notice':toggleConsentNotice,'refresh-ai':refreshCapabilities,'unqueue':()=>{unqueue();$('#chat-input').focus()},'check-active':checkActiveRequest,
- 'copy-project':copyProject,'new-project':newProject,'new-file':newFile,import:()=>$('#file-input').click(),'project-menu':projectMenu,download,save:()=>state.session.save(),undo:()=>state.session.command('undo',{steps:1}),redo:()=>state.session.command('redo',{steps:1}),bold:()=>state.session.command('ui_command',{name:'bold'}),italic:()=>state.session.command('ui_command',{name:'italic'}),underline:()=>state.session.command('ui_command',{name:'underline'}),'capture-selection':captureSelection,'clear-selection':clearSelection,'mode-chat':()=>setMode('chat'),'mode-agent':()=>setMode('agent'),'stop-ai':()=>{state.controller?.abort();if(activeAgentRun)state.session.endAgent(activeAgentRun)},reload:()=>location.reload(),
+ 'copy-project':copyProject,'new-project':newProject,'new-file':newFile,import:()=>$('#file-input').click(),'project-menu':projectMenu,download,save:()=>state.session.save(),undo:()=>state.session.command('undo',{steps:1}),redo:()=>state.session.command('redo',{steps:1}),bold:()=>state.session.command('ui_command',{name:'bold'}),italic:()=>state.session.command('ui_command',{name:'italic'}),underline:()=>state.session.command('ui_command',{name:'underline'}),'capture-selection':captureSelection,'clear-selection':clearSelection,'mode-chat':()=>setMode('chat'),'mode-agent':()=>setMode('agent'),'stop-ai':()=>{state.controller?.abort();if(activeAgentRun)state.session.endAgent(activeAgentRun)},reload:retryPage,
  'toggle-files':()=>document.body.classList.toggle('files-hidden'),'toggle-ai':()=>document.body.classList.toggle('ai-hidden'),
  'clear-chat':()=>conversationAction('new'),history:()=>{$('#conversation-history').hidden=!$('#conversation-history').hidden;renderHistory()},
  'cancel-import':()=>importing?.controller.abort(),'retry-import':()=>{if(importRetry)return importFiles(importRetry.files,importRetry.saved)},'dismiss-import':()=>{$('#import-status').hidden=true;importRetry=null},
@@ -538,7 +564,7 @@ document.addEventListener('click',e=>{
  const task=target.dataset.conversation?()=>conversationAction('switch',target.dataset.conversation):target.dataset.renameConversation?()=>conversationAction('rename',target.dataset.renameConversation):target.dataset.deleteConversation?()=>conversationAction('delete',target.dataset.deleteConversation):target.dataset.restoreAgent?()=>restoreAgent(target.dataset.restoreAgent):target.dataset.checkRequest?()=>checkReceipt(target.dataset.checkRequest):target.dataset.file?()=>openFile(target.dataset.file):target.dataset.close?()=>closeFile(target.dataset.close):target.dataset.fileMenu?()=>fileMenu(target.dataset.fileMenu):target.dataset.apply!==undefined?()=>applySuggestion(Number(target.dataset.apply)):target.dataset.prompt?()=>{if(state.queued)return;$('#chat-input').value=target.dataset.prompt;$('#chat-input').focus()}:actions[target.dataset.action];
  if((state.previewing||state.booting)&&target.dataset.action==='import'&&!importing){$('#file-input').click();return}
  if(state.previewing){if(['download','preview-download'].includes(target.dataset.action)){downloadFile(preview.file.name,preview.file.bytes);return}if(target.getAttribute('aria-disabled')==='true'){blockedToast();return}}
- if(task){if(historyBusy){toast(t('正在保存对话，请稍候。','Saving conversation. Please wait.'));return}if(importing&&!['cancel-import','toggle-files','toggle-ai'].includes(target.dataset.action)){toast(t('正在导入文件，请稍候。','Importing files. Please wait.'));return}if(activeAgentRun&&!target.dataset.checkRequest&&!['stop-ai','toggle-files','toggle-ai','refresh-ai','check-active','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action)){toast(t('AI 正在操作当前文档，请先停止。','AI is working on this document. Stop it before another operation.'));return}if(state.booting&&!target.dataset.prompt&&!['reload','unqueue','toggle-files','toggle-ai','mode-agent','mode-chat','refresh-ai','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action))return;if(state.busy&&!['unqueue','stop-ai','toggle-files','toggle-ai','reload','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action))return;Promise.resolve().then(task).catch(fail)}
+ if(task){if(historyBusy){toast(t('正在保存对话，请稍候。','Saving conversation. Please wait.'));return}if(importing&&!(openSlow&&target.dataset.action==='reload')&&!['cancel-import','toggle-files','toggle-ai'].includes(target.dataset.action)){toast(t('正在导入文件，请稍候。','Importing files. Please wait.'));return}if(activeAgentRun&&!target.dataset.checkRequest&&!['stop-ai','toggle-files','toggle-ai','refresh-ai','check-active','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action)){toast(t('AI 正在操作当前文档，请先停止。','AI is working on this document. Stop it before another operation.'));return}if(state.booting&&!target.dataset.prompt&&!['reload','unqueue','toggle-files','toggle-ai','mode-agent','mode-chat','refresh-ai','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action))return;if(state.busy&&!['unqueue','stop-ai','toggle-files','toggle-ai','reload','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action))return;Promise.resolve().then(task).catch(fail)}
 });
 $('#tabs').addEventListener('mousedown',e=>{if(e.button===1&&e.target.closest('.tab'))e.preventDefault()});
 $('#tabs').addEventListener('auxclick',e=>{
@@ -631,7 +657,7 @@ async function start(){
   const sample=await state.store.createFile({projectId:project.id,name:t(...SAMPLE_NAMES),bytes:await createDocument(lines,{title:true})});
   await state.store.setSetting('tabs:'+project.id,{tabs:[sample.id],activeId:sample.id});
  }
- const last=await state.store.getSetting('activeProject');state.projectId=state.projects.some(p=>p.id===last)?last:state.projects[0].id;state.files=await state.store.listFiles(state.projectId);state.messages=await historyStore.load(state.projectId);renderHistory();
+ const last=await state.store.getSetting('activeProject');state.projectId=state.projects.some(p=>p.id===last)?last:state.projects[0].id;state.files=await state.store.listFiles(state.projectId);state.messages=await historyStore.load(state.projectId);renderHistory();restoreDraft();
  // Start with what the first document needs (POLISH W6), not all ~33 MB.
  const firstTabs=await state.store.getSetting('tabs:'+state.projectId);const firstId=firstTabs?.activeId??firstTabs?.tabs?.at(-1);
  const firstFile=firstId?await state.store.getFile(firstId):null;

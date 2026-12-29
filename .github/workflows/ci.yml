@@ -221,6 +221,9 @@ jobs:
           node scripts/web-artifact.mjs verify public/web "$GITHUB_SHA"
           tar -czf "$RUNNER_TEMP/web-workbench.tar.gz" -C public/web .
           shasum -a 256 "$RUNNER_TEMP/web-workbench.tar.gz" | awk '{print $1}' > "$RUNNER_TEMP/web-workbench.sha256"
+      - name: Web workbench in Firefox
+        timeout-minutes: 5
+        run: firefox --version && npm run test:firefox-browser --prefix web-workbench
       # Only deployment jobs consume this package. PR/push still run every build and verification below.
       # master push also uploads (1-day retention) so ship.sh reuses the merge's run instead of dispatching a duplicate CI.
       - name: Upload reviewed Web package for deployment
