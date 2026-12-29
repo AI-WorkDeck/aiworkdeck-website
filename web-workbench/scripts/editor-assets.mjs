@@ -34,6 +34,10 @@ export async function fetchAsset(name,entry,vendor=VENDOR){
  try{bytes=check(await download(entry.url))}
  catch(error){if(!entry.mirror)throw error;console.warn(`${name}: ${error.message}; trying the mirror`);bytes=check(await download(entry.mirror))}
  if(entry.zipEntrySuffix){const zip=await JSZip.loadAsync(bytes);const match=Object.values(zip.files).find(f=>!f.dir&&f.name.endsWith(entry.zipEntrySuffix)&&!f.name.includes('__MACOSX'));if(!match)throw Error('Font archive entry missing');bytes=await match.async('nodebuffer')}
+ return deriveAsset(name,entry,bytes,vendor);
+}
+/** The served bytes of an entry made from its published file; an entry without `derive` is served as published. */
+export async function deriveAsset(name,entry,bytes,vendor=VENDOR){
  if(entry.derive==='metric-faces'){
   const {buildCollection,METRIC_COLLECTIONS}=await loadCommonJs(path.join(vendor,'desktop/scripts/cjk-metric-fonts.js'));
   bytes=buildCollection(bytes,METRIC_COLLECTIONS.find(c=>c.dest===name).faces);

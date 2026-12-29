@@ -17,7 +17,8 @@ runs:
         restore-keys: editor-assets-${{ hashFiles('web-workbench/asset-manifest.json') }}-
     # From GitHub's machines our own server is far too slow (45 MB did not arrive in 25 minutes), so the four engine files
     # come from a prerelease in this repository first. A new engineVersion needs its own prerelease, tagged
-    # editor-assets-<engineVersion> and holding the same four files (as in .cache/editor-assets/lowa/<engineVersion>), uploaded before the pull request that changes it.
+    # editor-assets-<engineVersion> and holding the four files exactly as published, uploaded before the pull request that changes it.
+    # prepare-assets.mjs makes the served soffice.js from the published one.
     # Nothing here can fail the job: what is missing or wrong is found by the next step and fetched from the original address.
     - name: Fetch the engine files from the GitHub release
       if: steps.restore.outputs.cache-hit != 'true'
