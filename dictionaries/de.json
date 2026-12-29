@@ -1797,6 +1797,10 @@
         "title": "Bekannte Probleme",
         "items": [
           {
+            "what": "Wenn die Cloud-Sicherung eingeschaltet ist und Sie beim Wechseln des Computers oder Verschieben eines Projektordners [[brand]] öffnen, bevor alle Dateien kopiert sind, oder wenn Sie es öffnen, ohne zuerst das externe Laufwerk anzuschließen, auf dem ein Projekt liegt, wird auch die Cloud-Sicherung jeder fehlenden Datei gelöscht und kann nicht wiederhergestellt werden.",
+            "workaround": "Warten Sie, bis alle Dateien kopiert sind, bevor Sie [[brand]] öffnen. Liegt ein Projekt auf einem externen Laufwerk, schließen Sie zuerst das Laufwerk an."
+          },
+          {
             "what": "Wenn Sie nach dem Umbenennen eines Ordners einen neuen Ordner mit dem alten Namen anlegen, kann beim Hinzufügen einer Datei, deren Name im umbenannten Ordner schon verwendet wird, „Eine Datei mit diesem Namen ist bereits vorhanden“ erscheinen.",
             "workaround": "Geben Sie der Datei einen anderen Namen, dann wird sie hinzugefügt. (Nur bei Projekten, deren Dateien in der App gespeichert sind.)"
           },

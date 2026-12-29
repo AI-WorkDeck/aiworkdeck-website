@@ -1767,6 +1767,10 @@
         "title": "Masalah yang diketahui",
         "items": [
           {
+            "what": "Jika pencadangan cloud aktif dan Anda membuka [[brand]] sebelum semua berkas selesai disalin saat berganti komputer atau memindahkan folder proyek, atau tanpa terlebih dahulu menyambungkan drive eksternal tempat proyek berada, cadangan cloud dari berkas yang tidak ada juga akan dihapus dan tidak dapat dipulihkan.",
+            "workaround": "Tunggu hingga semua berkas selesai disalin sebelum membuka [[brand]]. Jika proyek berada di drive eksternal, sambungkan drive tersebut terlebih dahulu."
+          },
+          {
             "what": "Setelah folder diganti namanya, jika Anda membuat folder baru dengan nama lama, menambahkan berkas dengan nama yang sudah dipakai di folder yang diganti namanya mungkin memunculkan “berkas dengan nama ini sudah ada”.",
             "workaround": "Beri nama lain pada berkas itu dan berkas akan bisa masuk. (Hanya proyek yang berkasnya disimpan di dalam aplikasi.)"
           },

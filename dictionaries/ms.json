@@ -1767,6 +1767,10 @@
         "title": "Isu yang diketahui",
         "items": [
           {
+            "what": "Jika sandaran awan dihidupkan dan anda membuka [[brand]] sebelum semua fail selesai disalin apabila anda menukar komputer atau memindahkan folder projek, atau tanpa menyambungkan dahulu pemacu luaran tempat projek berada, sandaran awan bagi mana-mana fail yang tiada turut dipadam dan tidak boleh dipulihkan.",
+            "workaround": "Tunggu sehingga semua fail selesai disalin sebelum membuka [[brand]]. Jika projek berada pada pemacu luaran, sambungkan pemacu itu dahulu."
+          },
+          {
             "what": "Selepas folder dinamakan semula, jika anda mencipta folder baharu dengan nama lama, menambah fail dengan nama yang sudah digunakan dalam folder yang dinamakan semula itu mungkin memaparkan “fail dengan nama ini sudah wujud”.",
             "workaround": "Beri fail itu nama lain dan ia akan dapat dimasukkan. (Hanya projek yang failnya disimpan di dalam aplikasi.)"
           },

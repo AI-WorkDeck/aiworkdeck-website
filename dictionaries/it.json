@@ -1799,6 +1799,10 @@
         "title": "Problemi noti",
         "items": [
           {
+            "what": "Se il backup su cloud è attivo e apre [[brand]] prima che tutti i file siano stati copiati quando cambia computer o sposta la cartella di un progetto, oppure senza aver prima collegato l'unità esterna su cui si trova un progetto, viene eliminato anche il backup su cloud di ogni file mancante e non è possibile recuperarlo.",
+            "workaround": "Attenda che tutti i file siano stati copiati prima di aprire [[brand]]. Se un progetto si trova su un'unità esterna, colleghi prima l'unità."
+          },
+          {
             "what": "Dopo aver rinominato una cartella, se crea una nuova cartella con il vecchio nome, l'aggiunta di un file con un nome già usato nella cartella rinominata può mostrare «esiste già un file con questo nome».",
             "workaround": "Dia al file un altro nome e verrà aggiunto. (Solo per i progetti i cui file sono conservati nell'app.)"
           },

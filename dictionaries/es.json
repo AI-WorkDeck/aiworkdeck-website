@@ -1807,6 +1807,10 @@
         "title": "Problemas conocidos",
         "items": [
           {
+            "what": "Si la copia de seguridad en la nube está activada y abre [[brand]] antes de que se hayan copiado todos los archivos al cambiar de equipo o mover la carpeta de un proyecto, o sin conectar primero la unidad externa en la que está un proyecto, la copia en la nube de cualquier archivo que falte también se elimina y no se puede recuperar.",
+            "workaround": "Espere a que se hayan copiado todos los archivos antes de abrir [[brand]]. Si un proyecto está en una unidad externa, conecte primero la unidad."
+          },
+          {
             "what": "Después de cambiar el nombre de una carpeta, si crea una carpeta nueva con el nombre anterior, al añadir un archivo con un nombre ya usado en la carpeta renombrada puede aparecer «ya existe un archivo con este nombre».",
             "workaround": "Ponga otro nombre al archivo y se añadirá. (Solo en proyectos cuyos archivos se guardan dentro de la aplicación.)"
           },

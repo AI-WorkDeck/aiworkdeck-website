@@ -1797,6 +1797,10 @@
         "title": "Bekende problemen",
         "items": [
           {
+            "what": "Als cloudback-up aanstaat en u [[brand]] opent voordat alle bestanden zijn gekopieerd wanneer u van computer wisselt of een projectmap verplaatst, of zonder eerst de externe schijf aan te sluiten waarop een project staat, wordt ook de cloudback-up van elk ontbrekend bestand verwijderd en kan die niet worden hersteld.",
+            "workaround": "Wacht tot alle bestanden zijn gekopieerd voordat u [[brand]] opent. Staat een project op een externe schijf, sluit dan eerst de schijf aan."
+          },
+          {
             "what": "Als u na het hernoemen van een map een nieuwe map met de oude naam maakt, kan bij het toevoegen van een bestand met een naam die al in de hernoemde map voorkomt de melding verschijnen dat er al een bestand met deze naam bestaat.",
             "workaround": "Geef het bestand een andere naam, dan wordt het toegevoegd. (Alleen projecten waarvan de bestanden in de app worden bewaard.)"
           },

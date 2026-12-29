@@ -1797,6 +1797,10 @@
         "title": "Known issues",
         "items": [
           {
+            "what": "If cloud backup is on and you open [[brand]] before every file has been copied when you change computers or move a project folder, or without first connecting the external drive a project is on, the cloud backup of any missing file is deleted too and cannot be recovered.",
+            "workaround": "Wait until every file has been copied before you open [[brand]]. If a project is on an external drive, connect the drive first."
+          },
+          {
             "what": "After a folder is renamed, if you create a new folder with the old name, adding a file with a name already used in the renamed folder may say \"a file with this name already exists\".",
             "workaround": "Give the file another name and it goes in. (Only projects whose files are stored in the app.)"
           },

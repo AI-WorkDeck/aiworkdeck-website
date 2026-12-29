@@ -1767,6 +1767,10 @@
         "title": "Sự cố đã biết",
         "items": [
           {
+            "what": "Nếu đang bật sao lưu đám mây mà bạn mở [[brand]] khi chưa sao chép xong mọi tệp lúc đổi máy tính hoặc di chuyển thư mục dự án, hoặc khi chưa kết nối trước ổ đĩa ngoài chứa dự án, bản sao lưu đám mây của các tệp bị thiếu cũng sẽ bị xóa và không thể khôi phục.",
+            "workaround": "Hãy đợi đến khi mọi tệp đã được sao chép xong rồi mới mở [[brand]]. Nếu dự án nằm trên ổ đĩa ngoài, hãy kết nối ổ đĩa trước."
+          },
+          {
             "what": "Sau khi đổi tên một thư mục, nếu bạn tạo thư mục mới bằng tên cũ, việc thêm một tệp có tên đã dùng trong thư mục đã đổi tên có thể báo “đã có tệp trùng tên”.",
             "workaround": "Đặt tên khác cho tệp là thêm được. (Chỉ áp dụng cho dự án lưu tệp bên trong ứng dụng.)"
           },

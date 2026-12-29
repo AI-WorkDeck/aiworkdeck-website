@@ -1807,6 +1807,10 @@
         "title": "Problèmes connus",
         "items": [
           {
+            "what": "Si la sauvegarde cloud est activée et que vous ouvrez [[brand]] avant que tous les fichiers aient été copiés lorsque vous changez d'ordinateur ou déplacez un dossier de projet, ou sans avoir d'abord branché le disque externe où se trouve un projet, la sauvegarde cloud de tout fichier manquant est elle aussi supprimée et ne peut pas être récupérée.",
+            "workaround": "Attendez que tous les fichiers aient été copiés avant d'ouvrir [[brand]]. Si un projet se trouve sur un disque externe, branchez d'abord le disque."
+          },
+          {
             "what": "Après avoir renommé un dossier, si vous créez un nouveau dossier avec l'ancien nom, ajouter un fichier portant un nom déjà utilisé dans le dossier renommé peut afficher « un fichier portant ce nom existe déjà ».",
             "workaround": "Donnez un autre nom au fichier et il sera ajouté. (Uniquement les projets dont les fichiers sont conservés dans l'application.)"
           },

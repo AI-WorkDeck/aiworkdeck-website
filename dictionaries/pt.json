@@ -1807,6 +1807,10 @@
         "title": "Problemas conhecidos",
         "items": [
           {
+            "what": "Se o backup na nuvem estiver ativado e você abrir o [[brand]] antes de todos os arquivos terem sido copiados ao trocar de computador ou mover a pasta de um projeto, ou sem antes conectar o disco externo em que um projeto está, o backup na nuvem de qualquer arquivo ausente também é excluído e não pode ser recuperado.",
+            "workaround": "Espere até que todos os arquivos tenham sido copiados antes de abrir o [[brand]]. Se um projeto estiver em um disco externo, conecte o disco primeiro."
+          },
+          {
             "what": "Depois de renomear uma pasta, se você criar uma nova pasta com o nome antigo, adicionar um arquivo com um nome já usado na pasta renomeada pode mostrar “já existe um arquivo com este nome”.",
             "workaround": "Dê outro nome ao arquivo e ele será adicionado. (Apenas em projetos cujos arquivos ficam guardados no aplicativo.)"
           },

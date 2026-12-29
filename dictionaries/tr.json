@@ -1767,6 +1767,10 @@
         "title": "Bilinen sorunlar",
         "items": [
           {
+            "what": "Bulut yedekleme açıkken, bilgisayar değiştirirken veya bir proje klasörünü taşırken tüm dosyalar kopyalanmadan [[brand:acc]] açarsanız ya da projenin bulunduğu harici sürücüyü önce bağlamadan açarsanız, eksik olan her dosyanın buluttaki yedeği de silinir ve geri getirilemez.",
+            "workaround": "[[brand:acc]] açmadan önce tüm dosyaların kopyalanmasını bekleyin. Proje harici bir sürücüdeyse önce sürücüyü bağlayın."
+          },
+          {
             "what": "Bir klasör yeniden adlandırıldıktan sonra eski adla yeni bir klasör oluşturursanız, yeniden adlandırılan klasörde zaten kullanılan bir adla dosya eklediğinizde bu adda bir dosya zaten var denebilir.",
             "workaround": "Dosyaya başka bir ad verin, eklenir. (Yalnızca dosyaları uygulamada tutulan projeler.)"
           },
