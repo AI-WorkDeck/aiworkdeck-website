@@ -130,8 +130,8 @@ function sandbox(extraWebFiles = {}) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'awd-promote-')));
   const bin = path.join(root, 'bin'), app = path.join(root, 'app'), log = path.join(root, 'calls.log');
   const stub = (name, body) => { write(path.join(bin, name), `#!/usr/bin/env bash\necho "${name} $*" >> ${log}\n${body}\n`); fs.chmodSync(path.join(bin, name), 0o755); };
-  const realLn = sh('bash', ['-c', 'type -P ln'], root).trim();
-  const realMv = sh('bash', ['-c', 'type -P mv'], root).trim();
+  const onPath = name => process.env.PATH.split(':').map(dir => path.join(dir, name)).find(file => fs.existsSync(file));
+  const realLn = onPath('ln'), realMv = onPath('mv');
   stub('ln', `if [ -f ${root}/fail-ln ] && [[ " $* " == *".web-next-rollback-"* ]]; then echo "injected ln failure" >&2; exit 1; fi\nexec ${JSON.stringify(realLn)} "$@"`);
   stub('mv', `if [ -f ${root}/fail-mv-web ] && [[ " $* " == *" public/web"* ]] && [[ " $* " == *".web-next-rollback-"* ]]; then echo "injected mv failure" >&2; exit 1; fi\nexec ${JSON.stringify(realMv)} "$@"`);
   stub('pm2', `[ "$1" = jlist ] && echo "[{\\"name\\":\\"app\\",\\"pm2_env\\":{\\"node_version\\":\\"$(node -v | tr -d v)\\"}}]"; exit 0`);
