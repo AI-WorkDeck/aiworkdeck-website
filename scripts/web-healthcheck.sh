@@ -6,7 +6,7 @@ set -euo pipefail
 host="${1:?host}"; ip="${2:?origin IP}"; revision="${3:?git SHA}"
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
-for page in /web/ /web/editor/editor.html; do
+for page in /web /web/ /web/editor/editor.html; do
   curl --fail --silent --show-error --location --max-redirs 5 --cookie awd_site=intl --max-time 30 --resolve "$host:443:$ip" \
     -D "$scratch/headers" -o "$scratch/body" "https://$host$page"
   node - "$scratch/headers" <<'NODE'
