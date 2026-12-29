@@ -19,7 +19,10 @@
     "test:queued-send-browser": "node tests/queued-send-browser.mjs",
     "test:leave-warning-browser": "node tests/leave-warning-browser.mjs",
     "test:unfinished-text-browser": "node tests/unfinished-text-browser.mjs",
+    "test:caret-box-browser": "node tests/caret-box-browser.mjs",
     "test:waiting-message-browser": "node tests/waiting-message-browser.mjs",
+    "test:firefox-browser": "node tests/firefox-browser.mjs",
+    "test:event-freeze-browser": "node tests/event-freeze-browser.mjs",
     "preview": "node scripts/preview.mjs"
   },
   "dependencies": {"jszip": "3.10.1"},
