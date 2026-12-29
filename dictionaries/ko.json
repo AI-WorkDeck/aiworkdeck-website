@@ -537,7 +537,8 @@
       "speech": "음성 및 녹음",
       "tasks": "캘린더 및 작업",
       "clipboard": "클립보드",
-      "worklog_read": "본인 작업 기록 요약"
+      "worklog_read": "본인 작업 기록 요약",
+      "project_create": "프로젝트 생성(사용자 클릭 필요)"
     }
   },
   "developPage": {

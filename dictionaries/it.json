@@ -565,7 +565,8 @@
       "speech": "Voce e registrazione",
       "tasks": "Calendario e attività",
       "clipboard": "Appunti",
-      "worklog_read": "Riepilogo dei tuoi registri di lavoro"
+      "worklog_read": "Riepilogo dei tuoi registri di lavoro",
+      "project_create": "Crea progetti (richiede il tuo clic)"
     }
   },
   "developPage": {

@@ -564,7 +564,8 @@
       "speech": "Spraak en opname",
       "tasks": "Agenda en taken",
       "clipboard": "Klembord",
-      "worklog_read": "Overzicht van je eigen werkregistraties"
+      "worklog_read": "Overzicht van je eigen werkregistraties",
+      "project_create": "Projecten aanmaken (vereist uw klik)"
     }
   },
   "developPage": {

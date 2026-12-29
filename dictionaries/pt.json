@@ -573,7 +573,8 @@
       "speech": "Fala e gravação",
       "tasks": "Calendário e tarefas",
       "clipboard": "Área de transferência",
-      "worklog_read": "Resumo dos seus próprios registros de trabalho"
+      "worklog_read": "Resumo dos seus próprios registros de trabalho",
+      "project_create": "Criar projetos (requer seu clique)"
     }
   },
   "developPage": {

@@ -539,7 +539,8 @@
       "speech": "语音合成与录音",
       "tasks": "日程与事项",
       "clipboard": "剪贴板",
-      "worklog_read": "本人工作记录汇总"
+      "worklog_read": "本人工作记录汇总",
+      "project_create": "新建项目（需点击确认）"
     }
   },
   "developPage": {

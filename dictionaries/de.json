@@ -564,7 +564,8 @@
       "speech": "Sprache und Aufnahme",
       "tasks": "Kalender und Aufgaben",
       "clipboard": "Zwischenablage",
-      "worklog_read": "Zusammenfassung Ihrer eigenen Arbeitsprotokolle"
+      "worklog_read": "Zusammenfassung Ihrer eigenen Arbeitsprotokolle",
+      "project_create": "Projekte erstellen (erfordert Ihren Klick)"
     }
   },
   "developPage": {

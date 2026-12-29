@@ -1501,7 +1501,8 @@
       "speech": "語音合成與錄音",
       "tasks": "日程與事項",
       "clipboard": "剪貼板",
-      "worklog_read": "本人工作紀錄彙總"
+      "worklog_read": "本人工作紀錄彙總",
+      "project_create": "新建專案（需點擊確認）"
     },
     "signed": "已簽名",
     "submit": "提交外掛",

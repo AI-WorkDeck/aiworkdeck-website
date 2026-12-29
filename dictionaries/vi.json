@@ -537,7 +537,8 @@
       "speech": "Ghi âm và ghi hình",
       "tasks": "Lịch và công việc",
       "clipboard": "Bộ nhớ tạm (Clipboard)",
-      "worklog_read": "Tóm tắt nhật ký công việc của chính bạn"
+      "worklog_read": "Tóm tắt nhật ký công việc của chính bạn",
+      "project_create": "Tạo dự án (yêu cầu bạn nhấp chuột)"
     }
   },
   "developPage": {

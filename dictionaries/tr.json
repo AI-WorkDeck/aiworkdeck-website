@@ -537,7 +537,8 @@
       "speech": "Konuşma ve kayıt",
       "tasks": "Takvim ve görevler",
       "clipboard": "Pano",
-      "worklog_read": "Kendi çalışma kayıtlarınızın özeti"
+      "worklog_read": "Kendi çalışma kayıtlarınızın özeti",
+      "project_create": "Proje oluşturma (tıklamanızı gerektirir)"
     }
   },
   "developPage": {
