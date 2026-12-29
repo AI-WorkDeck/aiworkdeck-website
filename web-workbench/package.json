@@ -9,6 +9,7 @@
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:font-subset-browser": "node tests/font-subset-browser.mjs",
+    "test:embedded-objects-browser": "node tests/embedded-objects-browser.mjs",
     "test:late-fonts-browser": "node tests/late-fonts-browser.mjs",
     "test:short-document-browser": "node tests/short-document-browser.mjs",
     "test:width-change-browser": "node tests/width-change-browser.mjs",
