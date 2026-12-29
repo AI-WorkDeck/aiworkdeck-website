@@ -167,7 +167,7 @@ async function swapPreview(){
  const waitStart=Date.now();while(!editorPainted()&&Date.now()-waitStart<30000)await new Promise(r=>setTimeout(r,100));
  el.dataset.swapReason=editorPainted()?'painted':'timeout';
  // Keep the reader's place: bring the paragraph that was at the top into view, caret only (no highlight), while still covered.
- const text=(preview?.paragraphs[index]||'').trim();
+ const text=(preview?.paragraphs[index]||'').trim();state.session.commitComposition({refocus:true});
  if(index>0&&text.length>=4)try{const found=await state.session.exec('find_text_locations',{keyword:text.slice(0,40),matchCase:true});const hit=found.matches?.find(m=>m.anchorId);if(hit){await state.session.exec('set_selection',{anchor:hit.anchorId});await state.session.exec('collapse_selection',{to:'start'})}}catch{}
  for(let i=0;i<20&&previewPointerDown;i++)await new Promise(r=>setTimeout(r,100));
  state.previewing=false;preview=null;setAsleep(false);$('#preview-badge').hidden=true;
