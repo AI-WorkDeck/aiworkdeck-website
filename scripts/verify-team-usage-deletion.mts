@@ -40,8 +40,12 @@ upload('owner', 60, 5);
 upload('member', 90, 7);
 upload('legacy', 30, 2);
 const rowsOf = (id: string) => ({
-    daily: (getDb().prepare('SELECT COUNT(*) n FROM team_usage_daily WHERE accountId = ?').get(id) as { n: number }).n,
-    projects: (getDb().prepare('SELECT COUNT(*) n FROM team_project_daily WHERE accountId = ?').get(id) as { n: number }).n,
+    daily:
+        (getDb().prepare('SELECT COUNT(*) n FROM team_usage_daily WHERE accountId = ?').get(id) as { n: number }).n +
+        (getDb().prepare('SELECT COUNT(*) n FROM team_usage_daily_device WHERE accountId = ?').get(id) as { n: number }).n,
+    projects:
+        (getDb().prepare('SELECT COUNT(*) n FROM team_project_daily WHERE accountId = ?').get(id) as { n: number }).n +
+        (getDb().prepare('SELECT COUNT(*) n FROM team_project_daily_device WHERE accountId = ?').get(id) as { n: number }).n,
 });
 const before = summarizeTeam('owner', 7);
 assert.equal(before.kpi.activeMinutes, 180);

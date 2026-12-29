@@ -76,6 +76,8 @@ const RULES: Rule[] = [
   unlink('team_invite', 'createdBy'),
   unlink('team_usage_daily', 'accountId'),
   unlink('team_project_daily', 'accountId'),
+  unlink('team_usage_daily_device', 'accountId'),
+  unlink('team_project_daily_device', 'accountId'),
   remove('vault_idempotency', 'accountId = @id'),
   unlink('forum_reports', 'reporterUserId'),
   // 付费与计量记录：保留，不再指向本人

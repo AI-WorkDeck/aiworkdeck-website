@@ -712,12 +712,14 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 | POST | `/api/account/team/invites/{id}/accept` | 被邀请手机号本人（已绑手机号） | → `{ team }` |
 | PATCH | `/api/account/team/members/{accountId}` | OWNER / ADMIN | `{ role?, title? }`（至少一项）→ `{ member, firmJoinCode? }`；ADMIN 降为 MEMBER 时关闭他发出的未接受邀请，总部 ADMIN 另换律所邀请码并带回新码；`title` 见下 |
 | DELETE | `/api/account/team/members/{accountId}` | OWNER/ADMIN 或本人退出 | → `{ ok: true, joinCode?, firmJoinCode? }`：移除他人时换团队邀请码、关闭发给他的和他发出的未接受邀请并带回新码；移除之前（含同一秒）发的邀请这个账号不能再接受，404 `invite_not_found`，移除总部 ADMIN 时律所邀请码一起换；本人退出不换 |
-| POST | `/api/account/team/usage` | 团队成员 | 日聚合上报 → `{ date, projects }` |
+| POST | `/api/account/team/usage` | 团队成员 | 日聚合上报（支持可选 `deviceId`、`consentEpoch`）→ `{ date, projects }` |
+| POST | `/api/account/team/consent` | 团队成员 | `{ consentEpoch }` → `{ consentEpoch, memberConsentRequired: false }`，成员确认当前归属纪元（入所/换所后重新同意） |
 | GET | `/api/account/team/summary?range=7\|30\|90&scope=team\|firm` | 团队成员 | 见下；`scope` 缺省 `team` |
 | PUT | `/api/account/team/projects/{projectKey}/alias` | OWNER/ADMIN | `{ label }` → `{ ok: true }` |
 
-`team` = `{ id, name, ownerAccountId, shareProjectNames, firmId, createdAt, workloadBoardEnabled }`（`firmId` 未入所为 null；
-`workloadBoardEnabled` 是算好的看板开关：入所 = 律所的开关，未入所 = 本团队的开关，默认 false）；
+`team` = `{ id, name, ownerAccountId, shareProjectNames, firmId, firmJoinedAt, createdAt, workloadBoardEnabled, workloadBoardEnabledAt, consentEpoch }`（`firmId` / `firmJoinedAt` 未入所为 null；
+`workloadBoardEnabled` 是算好的看板开关：入所 = 律所的开关，未入所 = 本团队的开关，默认 false；`workloadBoardEnabledAt` 为最近一次开启时刻，关闭为 null；`consentEpoch` 为当前归属纪元）；
+`GET /api/account/team` 有团队时另带 `myJoinedAt`（成员入队时刻）与 `memberConsentRequired`（团队并入或换所后须重新同意）；
 `members[]` = `{ accountId, displayName, role, title, joinedAt, openInvites? }`（`title` 职务，未设为 null；`openInvites` = 他发出的未接受邀请数，仅 OWNER/ADMIN 看得到，为 0 时缺字段，移除或降级他时会一并关闭）；
 `invite` / `pendingInvites[]` / `invites[]` = `{ id, teamId, teamName, phone, role, createdAt, expiresAt }`；
 `firm` = `null` 或 `{ id, name, headTeamId, isHead, joinCode?, teams[] }`（`PATCH`/`POST` 回的 `firm` 另带 `workloadBoardEnabled`），
@@ -770,9 +772,16 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 - **团队工作量看板开关（dev-board#1890，默认关）**：入所团队由律所开关决定（总部 OWNER/ADMIN 经 `PATCH /team/firm`），
   未入所团队由本队开关决定（OWNER/ADMIN 经 `PATCH /team`）。开关关时 `POST /usage` 403 `workload_board_off`，
   `summary` 不读任何上报数据（KPI/`daily`/`members[].daily`/`projects` 全为 0 或空，名册照常）；
-  已存的数据不删，重新打开后照常展示。
-- 上报幂等：主键 `(accountId, date)`，同日重传整天覆盖，项目明细**整天替换**（重传里少掉的项目行会消失）。
-- 上报限制：body ≤ 64KB（超出 413 `payload_too_large`）、同 accountId 每分钟 ≤ 10 次
+  已存的数据不删，重新打开后照常展示。开启时刻记在 `workloadBoardEnabledAt`，关闭清回 null。
+- **换律所隔离与重新同意（dev-board#1890 复核第 3 条）**：团队并入/更换律所时写入 `team.firm_joined_at`，旧律所或独立团队期间的
+  历史行不改挂到新律所，新律所 `scope=firm` 汇总只算并入之后且归属本所的记录；同时团队所有成员的 `memberConsentRequired`
+  变为 true，上报未携带匹配的 `consentEpoch` 一律 403 `firm_reconsent_required`，早于 `firm_joined_at` 日期的上报 403 `date_before_firm_join`。
+- **多设备与换队隔离（dev-board#1890 复核第 2、7 条，部署顺序：官网先上线，数据库只加不删）**：
+  主键为 `(teamId, accountId, date, deviceId)`。换团队后重传同一天不会挪走旧团队的历史行；
+  同一成员两台电脑各传各自的 `deviceId`，汇总时按日相加（单日工时仍受 16 小时上限封顶）；
+  旧桌面省略 `deviceId` 时统一归入 `'legacy'`，重传幂等覆盖不重复相加。
+  **上线顺序**：官网先部署（迁移 83 只加不删，兼容旧桌面与新桌面），桌面端后上线。
+- 上报限制：body ≤ 64KB（超出 413 `payload_too_large`）、同 accountId 每分钟 ≤ 60 次
   （超出 429 `rate_limited`，进程内计数）、`activeMinutes` 超 16 小时截断而不是拒收。
 - **`shareProjectNames` 默认 true，项目名随上报直接落库**（律所内部共享项目名默认视为
   正常协作，维护者裁决 dev-board#496）；团队可以随时 PATCH 关掉，关掉后项目名一律不落库
@@ -794,9 +803,9 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 - 用码加入一律是 **MEMBER**：码是公开传播的，凭一个码就能当管理员的团队没法要。
 - 用码加入/并入时**先判「我已经有队/有所了」再判码对不对**：反过来的话，已经在队里的人
   拿一堆码来试，能靠 404/409 的差别把哪些码有效摸出来。
-- 错误码：401 `unauthorized`；403 `forbidden` / `phone_required` / `owner_cannot_leave` / `head_cannot_leave` / `workload_board_off`；
+- 错误码：401 `unauthorized`；403 `forbidden` / `phone_required` / `owner_cannot_leave` / `head_cannot_leave` / `workload_board_off` / `firm_reconsent_required` / `date_before_firm_join`；
   404 `no_team` / `no_firm` / `bad_code` / `member_not_found` / `invite_not_found` / `team_not_found`；
-  409 `already_in_team` / `already_in_firm` / `invite_accepted` / `invite_expired` / `firm_managed`；
+  409 `already_in_team` / `already_in_firm` / `invite_accepted` / `invite_expired` / `firm_managed` / `stale_consent_epoch`；
   400 `bad_request` / `bad_name` / `bad_role` / `bad_title` / `bad_phone` / `bad_date` / `bad_shareProjectNames` / `bad_workloadBoardEnabled`；
   413 `payload_too_large`；429 `rate_limited`。**服务端故障照常 5xx**，不要降级成 4xx——
   桌面端把 4xx 判为「凭据/请求明确有问题」。

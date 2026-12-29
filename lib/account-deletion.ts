@@ -88,7 +88,9 @@ export function appleAutoRenews(...userIds: string[]): boolean {
 export function anonymiseTeamUsage(db: ReturnType<typeof getDb>, userId: string, tombstone = tombstoneUserId(userId)): number {
   const daily = db.prepare('UPDATE team_usage_daily SET accountId = ? WHERE accountId = ?').run(tombstone, userId).changes;
   const projects = db.prepare('UPDATE team_project_daily SET accountId = ? WHERE accountId = ?').run(tombstone, userId).changes;
-  return daily + projects;
+  const dailyDev = db.prepare('UPDATE team_usage_daily_device SET accountId = ? WHERE accountId = ?').run(tombstone, userId).changes;
+  const projectsDev = db.prepare('UPDATE team_project_daily_device SET accountId = ? WHERE accountId = ?').run(tombstone, userId).changes;
+  return daily + projects + dailyDev + projectsDev;
 }
 
 export type DeletionBlockerCode =
