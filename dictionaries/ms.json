@@ -1149,7 +1149,7 @@
     "recharge": "Tambah nilai",
     "ledgerTitle": "Transaksi",
     "ledgerEmpty": "Tiada transaksi lagi",
-    "ledgerSettling": "Sedang dijelaskan",
+    "ledgerSettling": "Sedang diselesaikan (lebihan pegangan akan dipulangkan)",
     "aiCarryLine": "Caj kecil dijumlahkan dan ditolak daripada baki anda dalam gandaan {unit}. Belum ditolak: {amount}.",
     "searchPriceCorrection": "Pembetulan harga carian web",
     "backgroundModelRefund": "Pemprosesan latar belakang menggunakan model yang lebih mahal; perbezaannya telah dikembalikan",
@@ -1524,7 +1524,8 @@
     },
     "rechargeProTip": "Tip: Personal Pro kini {intro}/bln (biasa {monthly}/bln) termasuk {monthlyCredits} Credits setiap 30 hari dan storan awan 3GB.",
     "rechargeProTipCta": "Dapatkan Personal Pro dengan [[price.intro]] ->",
-    "dangerFactOneSite": "Kemahiran, pemalam dan ciri yang anda beli tidak boleh dipulihkan."
+    "dangerFactOneSite": "Kemahiran, pemalam dan ciri yang anda beli tidak boleh dipulihkan.",
+    "ledgerRecordedAsDebt": "Direkodkan sebagai hutang {amount}"
   },
   "accountRequest": {
     "title": "Hantar permintaan",

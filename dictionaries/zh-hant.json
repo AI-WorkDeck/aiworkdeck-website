@@ -112,7 +112,7 @@
       "service_spend": "平台服務消費"
     },
     "ledgerEmpty": "暫無流水記錄",
-    "ledgerSettling": "結算中",
+    "ledgerSettling": "結算中，多扣的會退回",
     "aiCarryLine": "不足 {unit} 的費用會先累計，湊滿 {unit} 再從餘額扣除。尚未扣除：{amount}。",
     "searchPriceCorrection": "網頁搜尋價格更正",
     "backgroundModelRefund": "背景處理用了較貴的模型，差額退回",
@@ -402,7 +402,8 @@
     },
     "rechargeProTip": "小提示：目前個人 Pro 首月僅 {intro}（原價 {monthly}/月），即享每 30 天 {monthlyCredits} Credits、3GB 雲空間及不限量剪貼簿，比單純儲值更划算。",
     "rechargeProTipCta": "改為 [[price.intro]] 開通個人 Pro →",
-    "dangerFactOneSite": "已購的 Skill、外掛與功能無法再取回。"
+    "dangerFactOneSite": "已購的 Skill、外掛與功能無法再取回。",
+    "ledgerRecordedAsDebt": "記為欠款 {amount}"
   },
   "accountRequest": {
     "title": "提交申請",

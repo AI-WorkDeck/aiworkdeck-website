@@ -38,6 +38,8 @@ export interface DisplayLedgerEntry {
     amountCents: number;
     balanceAfterCents: number;
     subscriptionCents: number;
+    /** 本笔记录的后付费净欠款金额（分）；0 表示未记欠款 */
+    debtCents: number;
     billedCents: number;
     /** 预扣尚未结清（仅有 reserve，尚无 unreserve/release/incident_refund/settle） */
     settling?: boolean;
@@ -62,6 +64,11 @@ function subCentsOf(entry: LedgerEntry): number {
     return typeof raw === 'number' && Number.isFinite(raw) ? raw : 0;
 }
 
+function debtCentsOf(entry: LedgerEntry): number {
+    const raw = entry.meta?.debtCents;
+    return typeof raw === 'number' && Number.isFinite(raw) ? raw : 0;
+}
+
 function billedCentsOf(entry: LedgerEntry): number {
     const raw = entry.meta?.billedCents;
     return typeof raw === 'number' && Number.isFinite(raw) ? raw : Math.abs(entry.amountCents);
@@ -74,7 +81,7 @@ function noteOf(entry: LedgerEntry): DisplayLedgerEntry['note'] {
 }
 
 function isHiddenZeroSpend(entry: LedgerEntry): boolean {
-    return entry.amountCents === 0 && (entry.meta?.billedCents ?? 1) === 0;
+    return entry.amountCents === 0 && (entry.meta?.billedCents ?? 1) === 0 && debtCentsOf(entry) === 0;
 }
 
 /** 纯函数：将按 `id ASC` 排列的原始账本行合并为账户页展示行（同样返回 `id ASC` 顺序）。 */
@@ -83,6 +90,11 @@ export function mergeLedgerForDisplay(rawAsc: LedgerEntry[]): DisplayLedgerEntry
 
     // 原始第一行之前的基线余额（新账户恒为 0；存量迁移账户亦能对齐）
     const initialBalance = rawAsc[0].balanceAfterCents - rawAsc[0].amountCents;
+
+    const byId = new Map<number, LedgerEntry>();
+    for (const entry of rawAsc) {
+        byId.set(entry.id, entry);
+    }
 
     const groups = new Map<string, { entries: LedgerEntry[]; phases: string[]; lastIndex: number }>();
     const items: Array<{ sortIndex: number; kind: 'single'; entry: LedgerEntry } | { sortIndex: number; kind: 'group'; key: string }> = [];
@@ -127,6 +139,7 @@ export function mergeLedgerForDisplay(rawAsc: LedgerEntry[]): DisplayLedgerEntry
                 amountCents: e.amountCents,
                 balanceAfterCents: runningBalance,
                 subscriptionCents: subCentsOf(e),
+                debtCents: debtCentsOf(e),
                 billedCents: billedCentsOf(e),
             });
             continue;
@@ -135,6 +148,7 @@ export function mergeLedgerForDisplay(rawAsc: LedgerEntry[]): DisplayLedgerEntry
         const bucket = groups.get(item.key)!;
         let netAmountCents = 0;
         let netSubCents = 0;
+        let netDebtCents = 0;
         let hasReserve = false;
         let hasRefund = false;
         let hasSettle = false;
@@ -149,6 +163,15 @@ export function mergeLedgerForDisplay(rawAsc: LedgerEntry[]): DisplayLedgerEntry
             if (REFUND_PHASES.has(phase)) {
                 hasRefund = true;
                 netSubCents -= sub;
+                // 退回行本身没有 debtCents 字段：优先按 refundOf 对应原始预扣行减去，缺省退回首个预扣行
+                const directDebt = debtCentsOf(e);
+                if (directDebt > 0) {
+                    netDebtCents -= directDebt;
+                } else {
+                    const refundOf = typeof e.meta?.refundOf === 'number' ? e.meta.refundOf : null;
+                    const origin = refundOf !== null ? byId.get(refundOf) : reserveEntry;
+                    if (origin) netDebtCents -= debtCentsOf(origin);
+                }
             } else {
                 if (phase === 'reserve') {
                     hasReserve = true;
@@ -158,14 +181,16 @@ export function mergeLedgerForDisplay(rawAsc: LedgerEntry[]): DisplayLedgerEntry
                     settleEntry = e;
                 }
                 netSubCents += sub;
+                netDebtCents += debtCentsOf(e);
             }
         }
 
         const settling = hasReserve && !hasRefund && !hasSettle;
         const subscriptionCents = Math.max(0, netSubCents);
+        const debtCents = Math.max(0, netDebtCents);
 
-        // 已退清或不足一分结转（净变动为 0 且无订阅额度消费）：不展示 0 元噪声行
-        if (!settling && netAmountCents === 0 && subscriptionCents === 0) {
+        // 已退清或不足一分结转（净余额变动、订阅额度、后付费欠款均为 0）：不展示 0 元噪声行
+        if (!settling && netAmountCents === 0 && subscriptionCents === 0 && debtCents === 0) {
             continue;
         }
 
@@ -179,7 +204,8 @@ export function mergeLedgerForDisplay(rawAsc: LedgerEntry[]): DisplayLedgerEntry
             amountCents: netAmountCents,
             balanceAfterCents: runningBalance,
             subscriptionCents,
-            billedCents: Math.abs(netAmountCents) + subscriptionCents,
+            debtCents,
+            billedCents: Math.abs(netAmountCents) + subscriptionCents + debtCents,
             ...(settling ? { settling: true } : {}),
         });
     }

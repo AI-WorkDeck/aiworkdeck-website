@@ -1189,7 +1189,7 @@
     "recharge": "Recargar",
     "ledgerTitle": "Transacciones",
     "ledgerEmpty": "Aún no hay transacciones",
-    "ledgerSettling": "Liquidando",
+    "ledgerSettling": "Liquidando (el excedente retenido se reembolsará)",
     "aiCarryLine": "Los cargos pequeños se suman y se descuentan de tu saldo en pasos de {unit}. Aún no descontado: {amount}.",
     "searchPriceCorrection": "Corrección del precio de la búsqueda web",
     "backgroundModelRefund": "El procesamiento en segundo plano usó un modelo más caro; se ha devuelto la diferencia",
@@ -1564,7 +1564,8 @@
     },
     "rechargeProTip": "Consejo: Personal Pro cuesta ahora {intro}/mes (normal {monthly}/mes) e incluye {monthlyCredits} Credits cada 30 días y 3 GB en la nube.",
     "rechargeProTipCta": "Activar Personal Pro por [[price.intro]] ->",
-    "dangerFactOneSite": "Las habilidades, plugins y funciones que hayas comprado no se pueden recuperar."
+    "dangerFactOneSite": "Las habilidades, plugins y funciones que hayas comprado no se pueden recuperar.",
+    "ledgerRecordedAsDebt": "Registrado como deuda: {amount}"
   },
   "accountRequest": {
     "title": "Enviar una solicitud",

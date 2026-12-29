@@ -1212,7 +1212,7 @@
     "recharge": "إعادة الشحن",
     "ledgerTitle": "المعاملات",
     "ledgerEmpty": "لا توجد معاملات بعد",
-    "ledgerSettling": "قيد التسوية",
+    "ledgerSettling": "قيد التسوية (سيُرد أي مبلغ محجوز زائد)",
     "aiCarryLine": "تُجمع الرسوم الصغيرة وتُخصم من رصيدك بخطوات قدرها {unit}. لم يُخصم بعد: {amount}.",
     "searchPriceCorrection": "تصحيح سعر البحث على الويب",
     "backgroundModelRefund": "استخدمت المعالجة في الخلفية نموذجًا أعلى تكلفة، وأُعيد الفرق",
@@ -1587,7 +1587,8 @@
     },
     "rechargeProTip": "نصيحة: يتوفر Personal Pro الآن بسعر {intro}/شهر (بدلاً من {monthly}/شهر) ويشمل {monthlyCredits} Credits كل 30 يوماً و3GB سحابة.",
     "rechargeProTipCta": "احصل على Personal Pro مقابل [[price.intro]] ->",
-    "dangerFactOneSite": "لا يمكن استرداد المهارات والإضافات والميزات التي اشتريتها."
+    "dangerFactOneSite": "لا يمكن استرداد المهارات والإضافات والميزات التي اشتريتها.",
+    "ledgerRecordedAsDebt": "مسجل كرصيد مستحق {amount}"
   },
   "accountRequest": {
     "title": "إرسال طلب",

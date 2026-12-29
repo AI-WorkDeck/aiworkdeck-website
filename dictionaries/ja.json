@@ -1149,7 +1149,7 @@
     "recharge": "チャージ",
     "ledgerTitle": "取引履歴",
     "ledgerEmpty": "取引はまだありません",
-    "ledgerSettling": "精算中",
+    "ledgerSettling": "精算中（超過分は返金されます）",
     "aiCarryLine": "少額の料金は合算され、残高から{unit}単位で差し引かれます。未差し引き額：{amount}",
     "searchPriceCorrection": "ウェブ検索料金の訂正",
     "backgroundModelRefund": "バックグラウンド処理で高額なモデルが使われたため、差額を返還しました",
@@ -1524,7 +1524,8 @@
     },
     "rechargeProTip": "ヒント：Personal Pro は今だけ初月 {intro}（通常 {monthly}/月）で、30日 {monthlyCredits} Credits と 3GB クラウドが付きます。",
     "rechargeProTipCta": "[[price.intro]] で Personal Pro を開始 →",
-    "dangerFactOneSite": "購入済みのSkill、プラグイン、機能は復元できません。"
+    "dangerFactOneSite": "購入済みのSkill、プラグイン、機能は復元できません。",
+    "ledgerRecordedAsDebt": "未払い額として記録 {amount}"
   },
   "accountRequest": {
     "title": "リクエストを送信",

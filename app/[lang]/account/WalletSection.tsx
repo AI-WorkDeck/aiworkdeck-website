@@ -20,6 +20,7 @@ interface LedgerEntry {
     amountCents: number;
     balanceAfterCents: number;
     subscriptionCents?: number;
+    debtCents?: number;
     settling?: boolean;
 }
 
@@ -394,6 +395,7 @@ export function WalletSection({ lang, dict, paymentClosed }: {
                                                 </span>
                                             )}
                                             {!!entry.subscriptionCents && <span className="block text-xs text-neutral-gray-medium">{t.subscriptionAllowanceEntryLabel}: {credits(entry.subscriptionCents)} Credits</span>}
+                                            {!!entry.debtCents && <span className="block text-xs text-neutral-gray-medium">{t.ledgerRecordedAsDebt.replace('{amount}', formatYuan(entry.debtCents))}</span>}
                                         </td>
                                         <td
                                             className={`py-2.5 pr-4 text-right font-mono ${
