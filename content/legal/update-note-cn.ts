@@ -53,7 +53,7 @@ const dates = (text: string, lang: 'zh' | 'en') => text.replaceAll('{published}'
 export function cnUpdateNote(page: LegalPage, lang: Locale, base = `/${lang}/legal`): string | undefined {
     if (SITE_ID !== 'cn') return undefined;
     const as = shown(lang);
-    if (page === 'terms' && aiLabelOn()) return aiLabelNote(as, currentVersionPath(page, base));
+    if ((page === 'terms' || page === 'mobile-privacy') && aiLabelOn(page)) return aiLabelNote(page, as, currentVersionPath(page, base));
     const corrections = base.startsWith('/mobile-account/') ? `${base}/privacy?scope=general#corrections` : `${base}/privacy#corrections`;
     return dates(TEXT[as].note, as).replace('{corrections}', corrections).replace('{current}', currentVersionPath(page, base));
 }

@@ -148,8 +148,8 @@ export const CN_LEGAL_PUBLISHED_DATE: string = '2026-12-29';
 export const CN_PRIVACY_NEW_DATE: string = '2026-12-30';
 
 /**
- * 国内站服务条款第四条增加「AI 生成内容的标识」（content/legal/ai-label-cn.ts）的发布日和生效日，YYYY-MM-DD。
- * 留空就不显示，条款不变。两个日期要一起填，中间要有完整的七天。填之前先确认：
+ * 国内站服务条款增加「AI 生成内容的标识」那次更新（content/legal/ai-label-cn.ts）的发布日和生效日，YYYY-MM-DD，都从北京时间 0 点算。
+ * 留空就不显示，条款和手机隐私政策不变。两个日期要一起填，中间要有完整的七天。填之前先确认：
  * 1. 回答带 AIGC 信息的后端（dev-board#3046）已在国内站上线并核对，第（5）项说的就是它；
  * 2. 微信小程序的回答已带「AI生成内容」字样并上线，否则把第（1）项改成「苹果、安卓、鸿蒙客户端」。
  */

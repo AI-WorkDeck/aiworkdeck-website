@@ -3,7 +3,7 @@
 
 import type { Locale } from '@/i18n-config';
 import { addDays, CN_AI_LABEL, CN_PRIVACY_NEW_DATE, SITE_ID, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
-import { aiLabelOn } from './ai-label-cn';
+import { aiLabelOn, aiLabelPhase, aiLabelPreviousLink } from './ai-label-cn';
 import { mobileAssistantPrivacy } from './mobile-assistant-privacy';
 import type { LegalBlock, LegalDocument } from './types';
 import type { LegalPage } from './version-links';
@@ -89,10 +89,12 @@ export function hasCnRecords(lang: Locale): boolean {
     return SITE_ID === 'cn' && !!RECORDS[lang];
 }
 
-/** 「现行版本」链接的文字；日期是新文字生效的前一天。服务条款加了标识一段后，按那次的生效日算。 */
+/** 旧版链接的文字；日期是旧版适用的最后一天。服务条款和手机隐私政策有标识那次更新时，按那次的生效日算，生效后叫「上一版本」。 */
 export function cnCurrentVersionLabel(lang: Locale, page?: LegalPage): string | undefined {
-    const from = page === 'terms' && aiLabelOn() ? CN_AI_LABEL.effective : CN_PRIVACY_NEW_DATE;
-    return SITE_ID === 'cn' ? RECORDS[RECORDS[lang] ? lang : lang === 'zh-hant' ? 'zh' : 'en']?.currentLink.replace('{date}', addDays(from, -1)) : undefined;
+    if (SITE_ID !== 'cn') return undefined;
+    const as = lang === 'zh' || lang === 'zh-hant' ? 'zh' : 'en', later = aiLabelOn(page);
+    if (later && aiLabelPhase() === 'effective') return aiLabelPreviousLink(as);
+    return RECORDS[as]?.currentLink.replace('{date}', addDays(later ? CN_AI_LABEL.effective : CN_PRIVACY_NEW_DATE, -1));
 }
 
 const insertAfter = (text: string, add: { after: string; text: string }) => text.replace(add.after, () => add.after + add.text);
