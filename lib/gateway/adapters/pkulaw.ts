@@ -237,17 +237,21 @@ async function rpcRaw(
     return { ok: res.ok, status: res.status, text: await res.text() };
 }
 
+function safeRecordPkulawCreditsExhausted(op: string): void {
+    try {
+        recordPkulawCreditsExhausted(op);
+    } catch {
+        // 监控写库失败不得影响用户侧脱敏返回与零扣费（避免变成 502）
+    }
+}
+
 function finalizePkulawResult(
     res: { ok: boolean; status: number; text: string },
     op: string,
     lang: Locale
 ): AdapterResult {
     if (isPkulawCreditsExhausted(res.text, res.status)) {
-        try {
-            recordPkulawCreditsExhausted(op);
-        } catch {
-            // 监控写库失败不得影响用户侧脱敏返回与零扣费
-        }
+        safeRecordPkulawCreditsExhausted(op);
         return pkulawCreditsExhaustedResult(lang);
     }
     if (!res.ok) {
@@ -270,7 +274,7 @@ function callOp(op: string): ServiceAdapter['ops'][string] {
 
         const first = await call(cached ?? tool);
         if (isPkulawCreditsExhausted(first.text, first.status)) {
-            recordPkulawCreditsExhausted(op);
+            safeRecordPkulawCreditsExhausted(op);
             return pkulawCreditsExhaustedResult(ctx.lang);
         }
         if (!first.ok) {
@@ -284,7 +288,7 @@ function callOp(op: string): ServiceAdapter['ops'][string] {
         resolvedTools.delete(key);
         const listRes = await rpcRaw(target.url, cfg.pkulawToken, 'tools/list', {}, ctx.signal);
         if (isPkulawCreditsExhausted(listRes.text, listRes.status)) {
-            recordPkulawCreditsExhausted(op);
+            safeRecordPkulawCreditsExhausted(op);
             return pkulawCreditsExhaustedResult(ctx.lang);
         }
         if (!listRes.ok) {

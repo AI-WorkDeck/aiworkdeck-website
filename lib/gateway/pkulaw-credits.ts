@@ -628,8 +628,11 @@ export function recordPkulawCreditsExhausted(op: string, nowIso = new Date().toI
 }
 
 /**
- * 仅依据北大法宝官方免费余额查询结果判定是否「已恢复」：
- * 必须未冻结且可用积分严格高于提醒底线（`!info.frozen && info.availablePoints > floor`）。
+ * 依据北大法宝官方免费余额查询结果结束本轮故障或发送「已恢复」通知：
+ * - 余额 > 0 且未冻结（`!info.frozen && info.availablePoints > 0`）即结束本轮故障、撤掉后台红条，
+ *   避免充回底线以下（如 3000/5000）后本轮永远不结束导致下次用完无即时提醒；
+ * - 仅当同时高于提醒底线（`info.availablePoints > floor`）且本轮曾发过告警邮件时，才发送 1 封「已恢复」通知
+ *   （低于底线的提醒交由成本台账低余额预警处理）。
  * 单次法条检索成功不再触发恢复。
  */
 export function applyPkulawBalanceCheck(
@@ -644,13 +647,14 @@ export function applyPkulawBalanceCheck(
         const parsed = latest ? parseExhaustedDetail(latest.detail) : null;
         if (!latest || !parsed || parsed.recoveredAt !== null) return null;
 
-        const isRecovered = !info.frozen && info.availablePoints > floor;
-        if (!isRecovered) {
+        const canCloseRound = !info.frozen && info.availablePoints > 0;
+        if (!canCloseRound) {
             const touched: ExhaustedDetail = { ...parsed, lastBalanceCheckAt: nowIso };
             db.prepare('UPDATE admin_audit SET detail = ? WHERE id = ?').run(JSON.stringify(touched), latest.id);
             return null;
         }
 
+        const aboveFloor = info.availablePoints > floor;
         const closed: ExhaustedDetail = {
             ...parsed,
             lastBalanceCheckAt: nowIso,
@@ -668,7 +672,7 @@ export function applyPkulawBalanceCheck(
             recoveredAt: nowIso,
             recoveredBalance: info.availablePoints,
             floorPoints: floor,
-            shouldNotify: closed.alertedAt !== null,
+            shouldNotify: closed.alertedAt !== null && aboveFloor,
             recoveryAlertedAt: null,
             recoveryAlertAttempts: 0,
             nextRecoveryRetryAt: null,
