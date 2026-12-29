@@ -174,14 +174,15 @@ export class EditorSession{
    }
    if(revision!==this.savedRevision&&!this.dirty)this.markDirty();
    if(!this.dirty){this.verified(changes);return this.file}
-   const generation=this.generation;this.edited=false;this.emit('saving');
+   // Changes reported up to here are in the export below: the revision is checked again after it.
+   const generation=this.generation,exported=this.changes;this.edited=false;this.emit('saving');
    const output=await this.exec('export_document',{name:file.name});
    const bytes=new Uint8Array(output.bytes);if(bytes.length<100)throw Error('EMPTY_EXPORT');
    this.recoveryBytes=bytes;
    const saved=await this.store.saveFile(file.id,bytes,file.version);
    this.file=saved;this.savedRevision=revision;this.exported=bytes;
    this.dirty=this.generation!==generation||(await this.readRevision())!==revision;
-   if(!this.dirty){this.recoveryBytes=null;this.verified(changes)}
+   if(!this.dirty){this.recoveryBytes=null;this.verified(exported)}
    this.emit(this.dirty||this.composing?'dirty':'saved');if(!this.dirty)this.agent?.saved(saved,revision);return saved;
   }catch(e){this.dirty=true;this.edited=true;this.emit('error',e.code||e.message);throw e}
  }
