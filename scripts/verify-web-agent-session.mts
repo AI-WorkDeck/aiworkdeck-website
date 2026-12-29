@@ -38,7 +38,8 @@ for (const level of ['log', 'info', 'warn', 'error', 'debug'] as const) {
 // The cloud backend, as AuthController does it: reads the account with the key, binds the user's one AI token to it, issues awdt_.
 const bearer = (token: string) => new NextRequest('https://site.example/', { headers: { authorization: `Bearer ${token}` } });
 const backend = {
-  mode: 'up' as 'up' | 'down' | 'refuses' | 'broken',
+  mode: 'up' as 'up' | 'down' | 'refuses' | 'broken' | 'fails' | 'half',
+  cursor: 0,
   calls: [] as string[],
   tokens: new Map<string, { user: string; keyHash: string }>(),
   ai: new Map<string, string>(),
@@ -52,6 +53,9 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   await new Promise(r => setTimeout(r, 5));
   if (backend.mode === 'down') throw new TypeError('fetch failed');
   if (backend.mode === 'broken') return new Response('<html>502</html>', { status: 502 });
+  // GlobalExceptionHandler: an internal error is HTTP 200 with code 1.
+  if (backend.mode === 'fails') return Response.json({ code: 1, message: 'Internal server error' });
+  if (backend.mode === 'half') return Response.json({ code: 0 }, { status: 500 });
   const token = new Headers(init?.headers).get('x-session-id') ?? '';
   if (url.endsWith('/me')) return Response.json(backend.tokens.has(token) ? { code: 0, data: { id: 1 } } : { code: 4010, message: 'Not signed in' });
   if (url.endsWith('/logout')) { backend.tokens.delete(token); return Response.json({ code: 0 }); }
@@ -67,6 +71,15 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   backend.duringLogin?.();
   return Response.json({ code: 0, data: { token: issued, userId: 1, username: 'x', tokenId: 1 } });
 }) as typeof fetch;
+
+/** SignInChangeService: the backend is back, reads the changes it has not seen and ends the tokens of the keys in them. */
+const catchUp = () => {
+  backend.mode = 'up';
+  const { changes, last } = listSignInChanges(backend.cursor);
+  backend.cursor = last;
+  const hashes = new Set(changes.flatMap(c => c.keys.map(k => k.hash)));
+  for (const [token, t] of backend.tokens) if (hashes.has(t.keyHash)) backend.tokens.delete(token);
+};
 
 let phoneNumber = 0;
 const newUser = async (name: string, phone = true) => {
@@ -106,6 +119,14 @@ class Browser {
     return res;
   }
 }
+/** The website session runs out by itself. The browser drops an expired cookie; one with a wrong clock still sends it. */
+const expireSession = (b: Browser, cookieStays: boolean) => {
+  const sessions = JSON.parse(fs.readFileSync('data/sessions.json', 'utf8'));
+  sessions.find((s: { token: string }) => s.token === b.jar.get(SESSION_COOKIE)).expiresAt = new Date(Date.now() - 1000).toISOString();
+  fs.writeFileSync('data/sessions.json', JSON.stringify(sessions));
+  if (!cookieStays) b.jar.delete(SESSION_COOKIE);
+};
+const restart = () => (globalThis as unknown as { __awdRemoteTurns: Map<string, unknown> }).__awdRemoteTurns.clear();
 const works = (token: string) => backend.tokens.has(token);
 const aiWorks = (userId: string) => resolveRuntimeUser(bearer(backend.ai.get(userId)!))?.id === userId;
 
@@ -139,7 +160,7 @@ assert.equal(countActiveKeys(alice), 1);
 // 4. Ten reloads: same token, same key. Every other one after a server restart, with nothing left but the cookie.
 const keyId = listApiKeys(alice)[0].id;
 for (let i = 0; i < 10; i++) {
-  if (i % 2) (globalThis as unknown as { __awdRemoteTurns: Map<string, unknown> }).__awdRemoteTurns.clear();
+  if (i % 2) restart();
   assert.equal((await browser.open()).body.token, first.body.token);
 }
 assert.deepEqual(listApiKeys(alice).map(k => k.id), [keyId], 'Reloading issues no further key');
@@ -259,6 +280,68 @@ assert.deepEqual(listSignInChanges(0).changes.filter(c => c.accountId === mallor
 for (const junk of ['x', '..', `${mallory}.1.awdk_no`, `${mallory}.NaN.awdt_x`]) {
   const b = new Browser(mallory); b.jar.set(COOKIE, junk);
   assert.equal((await b.open()).status, 200, junk);
+}
+
+// 16a. The backend answers, but does not say that the token was ended: it is ended through the list of sign-in changes.
+let n = 0;
+const twoBrowsers = async () => {
+  const user = await newUser(`pair${++n}`);
+  const [b, elsewhere] = [new Browser(user), new Browser(user)];
+  return { user, b, token: (await b.open()).body.token as string, elsewhere, kept: (await elsewhere.open()).body.token as string };
+};
+for (const mode of ['fails', 'half', 'broken'] as const) {
+  const { b, token, kept } = await twoBrowsers();
+  backend.mode = mode;
+  assert.equal((await b.signOut()).status, 200);
+  assert.ok(works(token), 'The backend did not end it');
+  catchUp();
+  assert.ok(!works(token), `Sign-out answered with "${mode}": the token is dead once the backend has caught up`);
+  assert.ok(works(kept), 'The other browser stays signed in');
+}
+
+// 16b. The website session ran out before signing out, with the backend up, away or failing.
+for (const cookieStays of [false, true]) for (const mode of ['up', 'down', 'fails'] as const) {
+  const { b, token, elsewhere, kept } = await twoBrowsers();
+  expireSession(b, cookieStays);
+  restart();
+  backend.mode = mode;
+  assert.equal((await b.signOut()).status, 200);
+  assert.ok(!b.jar.has(COOKIE));
+  if (mode === 'up') assert.ok(!works(token), 'Ended at once');
+  catchUp();
+  assert.ok(!works(token), `Session ran out, backend "${mode}", cookieStays=${cookieStays}: the token is dead`);
+  assert.ok(works(kept));
+  assert.equal((await elsewhere.open()).body.token, kept, 'The other browser goes on with its token');
+}
+
+// 16c. Somebody else has signed in on this browser: the previous person's token ends all the same.
+for (const opens of [false, true]) {
+  const { b, token, kept } = await twoBrowsers();
+  b.signIn(await newUser(`next${opens}`));
+  backend.mode = 'fails';
+  if (opens) await b.open(); else await b.signOut();
+  catchUp();
+  assert.ok(!works(token), `opens=${opens}`);
+  assert.ok(works(kept));
+}
+
+// 16d. The ids in the cookie are the browser's word only: changed ones reach nobody's key, with or without a session.
+for (const signedIn of [true, false]) {
+  const victim = await twoBrowsers();
+  const thief = await twoBrowsers();
+  const [vUser, vKey, ...vRest] = victim.b.jar.get(COOKIE)!.split('.');
+  const [tUser, , ...tRest] = thief.b.jar.get(COOKIE)!.split('.');
+  const changes = listSignInChanges(0).changes.length;
+  for (const forged of [[vUser, vKey, ...tRest], [tUser, vKey, ...tRest], [vUser, vKey, 'awdt_made-up'], [vUser, vKey, 'awdt_made-up', ...vRest.slice(1)]]) {
+    const b = new Browser(signedIn ? thief.user : undefined);
+    b.jar.set(COOKIE, forged.join('.'));
+    backend.mode = 'down';
+    await b.signOut();
+    catchUp();
+  }
+  assert.ok(works(victim.token) && works(victim.kept));
+  assert.equal(countActiveKeys(victim.user), 2);
+  assert.equal(listSignInChanges(0).changes.length, changes);
 }
 
 // 17. No account key in any response, header, log line or address.

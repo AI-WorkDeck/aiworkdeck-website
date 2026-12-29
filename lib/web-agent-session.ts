@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import crypto from 'node:crypto';
 import { countActiveKeys, issueLoginKey, revokeApiKey } from './api-keys';
-import { withTransaction } from './db';
+import { getDb, withTransaction } from './db';
 import { auditLoginKey } from './firm-audit-account';
 import { getUserByToken } from './sessions';
 import { recordSignInChange } from './sign-in-changes';
@@ -17,8 +18,12 @@ import type { User } from './users';
  *
  * Signing out ends the token on the backend and leaves the key row alone. The backend keeps one AI token per person, bound
  * to the key of the newest sign-in; revoking that key would switch off AI on the phone and in the Office add-in. The key
- * itself is a bridge key, useless after ten minutes. It is revoked only when the backend cannot be reached: the backend
- * then ends the token when it next reads the list of sign-in changes.
+ * itself is a bridge key, useless after ten minutes. It is revoked only when the backend does not confirm that the token
+ * has ended: the backend then ends the token when it next reads the list of sign-in changes.
+ *
+ * The website session may have run out by then, so whose token it is comes from the cookie. The browser can edit that, so
+ * the cookie carries a proof made with the hash in the key's own row, which never leaves the servers. Without a matching
+ * row and proof the cookie counts for nothing.
  */
 export const REMOTE_COOKIE = 'awd_remote';
 export const remoteCookieOptions = {
@@ -33,10 +38,18 @@ export const remoteWorkbenchEnabled = () => process.env.AWD_REMOTE_WORKBENCH_ENA
 export class BackendUnavailable extends Error {}
 
 interface Held { userId: string; keyId: number; token: string }
-export const writeRemoteCookie = (h: Held) => `${h.userId}.${h.keyId}.${h.token}`;
+const TOKEN = /^awdt_[\w-]{1,200}$/;
+function proof(h: Held): string | undefined {
+  const row = getDb().prepare('SELECT keyHash FROM api_keys WHERE id = ? AND userId = ?').get(h.keyId, h.userId) as { keyHash: string } | undefined;
+  return row && crypto.createHmac('sha256', row.keyHash).update(`awd_remote.${h.userId}.${h.keyId}.${h.token}`).digest('base64url');
+}
+export const writeRemoteCookie = (h: Held) => `${h.userId}.${h.keyId}.${h.token}.${proof(h) ?? ''}`;
 function readRemoteCookie(value: string | undefined): Held | undefined {
-  const m = /^([\w-]+)\.(\d{1,15})\.(awdt_[\w-]{1,200})$/.exec(value ?? '');
-  return m ? { userId: m[1], keyId: Number(m[2]), token: m[3] } : undefined;
+  const [userId, keyId, token, given, ...rest] = (value ?? '').split('.');
+  if (rest.length || !given || !/^\d{1,15}$/.test(keyId) || !TOKEN.test(token)) return undefined;
+  const held = { userId, keyId: Number(keyId), token };
+  const [a, b] = [Buffer.from(proof(held) ?? ''), Buffer.from(given)];
+  return a.length === b.length && crypto.timingSafeEqual(a, b) ? held : undefined;
 }
 
 /** A reload can leave before the answer with the cookie arrives; for this long the next one finds the token here. */
@@ -51,7 +64,7 @@ async function backend(path: string, init: RequestInit, timeoutMs: number): Prom
       ...init, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(timeoutMs),
     });
     const body = await res.json();
-    if (typeof body?.code === 'number') return body;
+    if (typeof body?.code === 'number' && (res.ok || body.code !== 0)) return body;
   } catch { /* the reason may repeat the request; it is neither logged nor passed on */ }
   throw new BackendUnavailable();
 }
@@ -62,20 +75,16 @@ async function stillValid(token: string): Promise<boolean> {
   return code === 0;
 }
 
-const endToken = (token: string) => backend('logout', { method: 'POST', headers: { 'X-Session-Id': token } }, 5_000);
-
-/** @param userId from the website session, never from the cookie */
-async function end(held: Held, userId: string | undefined) {
+/** Ends the token now, or leaves it to the list of sign-in changes unless the backend says that it has ended. */
+async function end({ userId, keyId, token }: Held) {
   try {
-    await endToken(held.token);
-  } catch {
-    if (held.userId !== userId) return;
-    withTransaction(db => {
-      // A key pushed out by a later sign-in is revoked already, but the backend was not told.
-      if (!revokeApiKey(userId, held.keyId) && db.prepare('SELECT 1 FROM api_keys WHERE id = ? AND userId = ?').get(held.keyId, userId))
-        recordSignInChange(db, userId, held.keyId, new Date().toISOString());
-    });
-  }
+    if ((await backend('logout', { method: 'POST', headers: { 'X-Session-Id': token } }, 5_000)).code === 0) return;
+  } catch { /* not confirmed either */ }
+  withTransaction(db => {
+    // A key pushed out by a later sign-in is revoked already, but the backend was not told.
+    if (!revokeApiKey(userId, keyId) && db.prepare('SELECT 1 FROM api_keys WHERE id = ? AND userId = ?').get(keyId, userId))
+      recordSignInChange(db, userId, keyId, new Date().toISOString());
+  });
 }
 
 async function exchange(user: User, deviceName: string, request: Request): Promise<Held> {
@@ -86,9 +95,8 @@ async function exchange(user: User, deviceName: string, request: Request): Promi
     const { code, data } = await backend('awdk-login', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: key.plaintextKey, deviceName }),
     }, 30_000);
-    const held = readRemoteCookie(`${user.id}.${key.info.id}.${code === 0 ? data?.token : ''}`);
-    if (!held) throw new BackendUnavailable();
-    return held;
+    if (code !== 0 || typeof data?.token !== 'string' || !TOKEN.test(data.token)) throw new BackendUnavailable();
+    return { userId: user.id, keyId: key.info.id, token: data.token };
   } catch (e) {
     revokeApiKey(user.id, key.info.id);
     throw e;
@@ -106,13 +114,13 @@ export async function openRemoteSession(o: { user: User; session: string; cookie
   const run = async () => {
     let held = turn.held ?? readRemoteCookie(o.cookie);
     if (held && held.userId !== o.user.id) {
-      await endToken(held.token);
+      await end(held);
       held = undefined;
     }
     if (held && !await stillValid(held.token)) held = undefined;
-    if (!signedIn()) return void (held && await end(held, o.user.id));
+    if (!signedIn()) return void (held && await end(held));
     held ??= await exchange(o.user, o.deviceName, o.request);
-    if (!signedIn()) return void await end(held, o.user.id);
+    if (!signedIn()) return void await end(held);
     turn.held = held;
     return held;
   };
@@ -127,9 +135,9 @@ export async function openRemoteSession(o: { user: User; session: string; cookie
 }
 
 /** Website sign-out. Call it after the session is deleted, so that an exchange still running ends its own token. */
-export async function endRemoteSession(session: string | undefined, userId: string | undefined, cookie: string | undefined): Promise<void> {
+export async function endRemoteSession(session: string | undefined, cookie: string | undefined): Promise<void> {
   const kept = readRemoteCookie(cookie);
   const recent = session ? turns.get(session)?.held : undefined;
   if (session) turns.delete(session);
-  await Promise.all([kept, recent?.token === kept?.token ? undefined : recent].map(h => h && end(h, userId)));
+  await Promise.all([kept, recent?.token === kept?.token ? undefined : recent].map(h => h && end(h)));
 }
