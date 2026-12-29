@@ -17,6 +17,7 @@
     "test:queued-send-browser": "node tests/queued-send-browser.mjs",
     "test:embedded-objects-browser": "node tests/embedded-objects-browser.mjs",
     "test:leave-warning-browser": "node tests/leave-warning-browser.mjs",
+    "test:unfinished-text-browser": "node tests/unfinished-text-browser.mjs",
     "test:waiting-message-browser": "node tests/waiting-message-browser.mjs",
     "preview": "node scripts/preview.mjs"
   },
