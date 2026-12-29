@@ -151,7 +151,7 @@ for (const lang of i18n.locales) {
         assert.equal(doc.effectiveLabel, before.effectiveLabel.replace(CN_PRIVACY_NEW_DATE, effective));
         assert.ok(doc.effectiveLabel.includes(effective));
         const added = JSON.stringify(doc.sections.find(s => s.id === 'ai')!.blocks.slice(-9));
-        for (const words of zh ? ['AI生成内容', 'AI 生成内容，请核实后使用。', 'AI生成内容仅供参考，不构成正式意见，请自负责任使用。', '服务提供者名称和内容编号', '请您仔细阅读'] : ['AI-generated content', 'Verify before use.', 'Use at your own risk.', 'a content number', 'Please read these labels carefully']) assert.ok(added.includes(words), `${lang}: ${words}`);
+        for (const words of zh ? ['AI生成内容', 'AI 生成内容，请核实后使用。', 'AI生成内容仅供参考，不构成正式意见，请自负责任使用。', '服务提供者名称和内容编号', '请你仔细阅读'] : ['AI-generated content', 'Verify before use.', 'Use at your own risk.', 'a content number', 'Please read these labels carefully']) assert.ok(added.includes(words), `${lang}: ${words}`);
         assert.ok(!added.includes('京微资易'), `${lang}: no second company in the terms`);
         assert.ok(on.notes[0]!.includes(`(/${lang}/legal/terms/current)`) && on.notes[0]!.includes(zh ? '2027 年 1 月 20 日' : '20 January 2027') && on.notes[0]!.includes(zh ? '2027 年 1 月 11 日' : '11 January 2027') && !/[{}]/.test(on.notes[0]!), `${lang}: note`);
         assert.ok(cnUpdateNote('terms', lang, `/mobile-account/${lang}`)!.includes(`(/mobile-account/${lang}/terms/current)`), `${lang}: note inside the apps`);
