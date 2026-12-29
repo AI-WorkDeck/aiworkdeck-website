@@ -23,6 +23,11 @@ export function issueRuntimeToken(userId: string, request: Request): string {
   const payload = Buffer.from(JSON.stringify({ v: 1, userId, keyId: row.id })).toString('base64url');
   return `awdai_${payload}.${signature(payload)}`;
 }
+/** Parent account key of a runtime token, unverified: callers have authenticated the request already. Null = no such token. */
+export function runtimeTokenKeyId(authorization: string): number | null {
+  const payload = /^Bearer\s+awdai_([A-Za-z0-9_-]+)\./i.exec(authorization.trim())?.[1];
+  try { const id = payload && JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')).keyId; return Number.isSafeInteger(id) ? id : null; } catch { return null; }
+}
 export function resolveRuntimeUser(request: Request) {
   const token = /^Bearer\s+awdai_([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/i.exec(request.headers.get('authorization') || '');
   if (!token || token[0].length > 1024) return null;

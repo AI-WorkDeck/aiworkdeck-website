@@ -14,7 +14,7 @@ import { getUserCircleFirm, getUserMarginMultiplier } from '@/lib/circle-firms';
 import { getBqtQingtianStatus } from '@/lib/bqt-auth';
 import { accountBillingFields, refreshBqtSnapshot } from '@/lib/bqt-account';
 import { createServerTiming, type ServerTiming } from '@/lib/server-timing';
-import { aiRegion } from '@/lib/platform-ai/ai-region';
+import { requestRegion } from '@/lib/platform-ai/person-region';
 import { syncClosedBlockInBackground } from '@/lib/platform-ai/closed-block';
 
 export const dynamic = 'force-dynamic';
@@ -86,7 +86,7 @@ async function handle(request: NextRequest, st: ServerTiming) {
         }
         // item 302: the desktop's periodic read keeps the key's per-family guardrail in line with where it is used now.
         // Background and throttled per key: never delays this answer (dev-board#2138); a no-op when the feature is off.
-        syncClosedBlockInBackground(existing.orKeyHash, aiRegion(request.headers));
+        syncClosedBlockInBackground(existing.orKeyHash, requestRegion(request));
     }
 
     // Degraded shape (usage unknown): upstream failed, or no OpenRouter read has succeeded yet in this process.

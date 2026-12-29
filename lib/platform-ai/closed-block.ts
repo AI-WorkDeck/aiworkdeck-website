@@ -146,6 +146,7 @@ export async function ensureClosedBlock(hash: string, region: AiRegion, env: Env
     const cfg = closedBlockConfig(env);
     if (!cfg) return { ok: true, status: 'off', calls: 0 };
     if (!onCurrentAccount(hash)) return { ok: true, status: 'other_account', calls: 0 };
+    last.delete(hash); // an earlier check no longer counts once the state may change
     const B = blockedSet(region);
     let calls = 0;
     const read = async () => { calls++; return mgmt.getKeyPolicyAssignment(hash, cfg.workspaceId); };
@@ -202,14 +203,20 @@ export function noteClosedBlockChecked(hash: string, region: AiRegion) {
     last.set(hash, { sig: JSON.stringify(region.closedWeight), at: Date.now() });
 }
 
+/** Whether this verdict was applied to the key within the throttle window. */
+export function closedBlockRecentlyChecked(hash: string, region: AiRegion): boolean {
+    const prev = last.get(hash);
+    return !!prev && prev.sig === JSON.stringify(region.closedWeight) && Date.now() - prev.at < THROTTLE_MS;
+}
+
 /** Fire-and-forget sync; returns the promise only so tests can await it (null = skipped). */
 export function syncClosedBlockInBackground(hash: string, region: AiRegion, env: Env = process.env): Promise<ClosedBlockResult> | null {
     if (!closedBlockConfig(env)) return null;
     const sig = JSON.stringify(region.closedWeight);
-    const prev = last.get(hash);
-    if (prev && prev.sig === sig && Date.now() - prev.at < THROTTLE_MS) return null;
+    if (closedBlockRecentlyChecked(hash, region)) return null;
+    const run = ensureClosedBlock(hash, region, env);
     last.set(hash, { sig, at: Date.now() });
-    return ensureClosedBlock(hash, region, env).then(r => {
+    return run.then(r => {
         if (r.status === 'failed') last.delete(hash); // retry on the next read
         return r;
     }, () => { last.delete(hash); return { ok: false, status: 'failed', calls: 0 } as ClosedBlockResult; });

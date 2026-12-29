@@ -288,6 +288,23 @@ trialStartedAt, trialEndsAt, region, serverTime`（字段集由 `scripts/verify-
 **未采纳**——一把长期主凭据泄露即可拉取全站 key。若将来出现第二方托管的 server 实例，
 再单独立项做「per-account 授权 + 撤销」。
 
+**云端后端替用户请求时的国家说明（`X-AWD-Person-Country`，2026-12-28 追加，国际站）**：云端后端调用 `ai-key`、`ai-usage`、
+`ai/v1/models`、`ai/v1/chat/completions` 与下面的 `ai-key/region` 时，用这个请求头写明用户所在国家：两位大写代码，多个用逗号分隔，不知道就写 `unknown`。
+
+- 官网对带这个请求头的请求，以及用手机 / Office 插件登录 Key（含由它换出的 `awdai_` 令牌）发来的请求，只在「看到的地址允许，且写明的每个国家都在该族清单上」时把
+  `closedWeight` 判为真；没写、写空、写 `unknown` 或格式不对，一律为假。它只能收窄结果，不能放宽。
+- 桌面端本机发来的请求不带这个请求头，照旧按自己的地址判断。
+- 国家不落库、不记日志。实现见 `lib/platform-ai/person-region.ts`。
+
+### POST /api/account/ai-key/region（Bearer：已经发出的平台 AI key 或 `awdai_` 令牌，国际站，2026-12-28 追加）
+
+云端后端手里只有 runtime key、没有 awdk_ 时，用它把这把 key 的模型设置更新到用户当前的国家，用户不用重新登录。
+请求头 `X-AWD-Person-Country` 同上；请求体 `{ "accountId": "<account/me 的 accountId>" }`，只用来找到要比对的记录，凭据是 key 本身。
+
+- **200** `{ aiRegion }`：字段同 `ai-key`。返回时 key 的设置已与 `closedWeight` 一致；结果相同的重复请求 10 分钟内不再访问 OpenRouter。
+- **401** key 与账户不符、已停用或账户已注销；**502** `upstream_failed` 设置未能确认，按「都不允许」处理，稍后重试；**404** 国内站没有这个端点。
+- 旧的 key 不需要重发：下一次使用时由云端后端调用本端点，或下一次 `ai-key` / `ai-usage` 请求时，设置自动更正。
+
 ### GET /api/account/ai-usage（Bearer 或 Cookie）
 
 **读取即同步**：把远端新增用量折成 Credits 扣减，并把 key 的 limit 重设为

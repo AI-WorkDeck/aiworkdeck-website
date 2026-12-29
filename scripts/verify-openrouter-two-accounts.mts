@@ -23,11 +23,12 @@ const at = (country: string): Record<string, string> => ({ 'x-real-ip': fixtureI
 
 const { withTransaction, getDb } = await import('@/lib/db');
 const { grantCredits, getBalance } = await import('@/lib/credits');
-const { generateApiKey } = await import('@/lib/api-keys');
+const { generateApiKey, issueLoginKey } = await import('@/lib/api-keys');
 const { getActiveKeyRow } = await import('@/lib/openrouter-keys');
 const mgmt = await import('@/lib/openrouter-mgmt');
 const { NextRequest } = await import('next/server');
 const { POST: aiKeyPOST } = await import('@/app/api/account/ai-key/route');
+const { POST: regionPOST } = await import('@/app/api/account/ai-key/region/route');
 const { migrateToNewAccount } = await import('@/lib/openrouter-new-account-migration');
 const { syncAiQuota } = await import('@/lib/ai-quota');
 (await import('@/lib/ai-quota')).__setQuotaReadDefaultsForTests({ maxAgeMs: 0, waitMs: 60_000 });
@@ -99,6 +100,23 @@ await check('CN, HK, MO, unknown and missing address → never a new-account key
         assert.equal(accountOfPlaintext(r.body.openrouterKey), 'OLD', JSON.stringify(headers));
     }
     assert.equal(created.NEW, before, 'no new-account mint');
+});
+
+await check('app server: the account follows the stated country of the person', async () => {
+    const forPerson = (stated?: string) => ({ ...at('US'), ...(stated ? { 'x-awd-person-country': stated } : {}) });
+    for (const [stated, account] of [['US', 'NEW'], ['US,JP', 'NEW'], ['CN', 'OLD'], ['US,HK', 'OLD'], ['unknown', 'OLD'], [undefined, 'OLD']] as [string | undefined, string][]) {
+        const u = user();
+        const r = await askKey({ awdk: issueLoginKey(u.id, 'Office Add-in', true).plaintextKey }, forPerson(stated));
+        assert.equal(accountOfPlaintext(r.body.openrouterKey), account, `stated ${stated}`);
+        // the key on the open-weight account never gets a yes
+        process.env.AI_CLOSED_WEIGHT_FAMILIES = 'anthropic';
+        try {
+            const res = await regionPOST(new NextRequest('http://localhost/api/account/ai-key/region', { method: 'POST', body: JSON.stringify({ accountId: u.id }),
+                headers: { authorization: `Bearer ${r.body.openrouterKey}`, ...forPerson('US') } }));
+            assert.equal(res.status, 200);
+            assert.equal((await res.json()).aiRegion.closedWeight.anthropic, account === 'NEW');
+        } finally { delete process.env.AI_CLOSED_WEIGHT_FAMILIES; }
+    }
 });
 
 await check('Beijing QA machine (CN address) asking repeatedly never gets a new-account key', async () => {
