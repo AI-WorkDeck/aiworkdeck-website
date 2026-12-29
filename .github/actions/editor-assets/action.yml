@@ -1,0 +1,35 @@
+# The pinned editor files (about 100 MB from our own server), kept between CI runs. Without this every run downloads
+# them again, and a few runs at once slow each other down past the job limit (dev-board#2999).
+# The cache is never trusted: prepare-assets.mjs checks the size and SHA-256 of every file, cached or not, and
+# downloads the ones that do not match.
+name: Editor assets
+description: Restore, check and download the pinned editor assets, then save them for later runs
+runs:
+  using: composite
+  steps:
+    - name: Restore editor assets
+      id: restore
+      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      with:
+        path: web-workbench/.cache/editor-assets
+        key: editor-assets-${{ hashFiles('web-workbench/asset-manifest.json') }}
+        # A run that was cut off leaves the files it did finish under this prefix.
+        restore-keys: editor-assets-${{ hashFiles('web-workbench/asset-manifest.json') }}-
+    - name: Check and download editor assets
+      id: prepare
+      shell: bash
+      # Stops before the job limit does, so that there is time left to save what arrived.
+      run: timeout 25m npm run prepare:assets --prefix web-workbench
+    - name: Save editor assets
+      if: steps.restore.outputs.cache-hit != 'true'
+      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      with:
+        path: web-workbench/.cache/editor-assets
+        key: editor-assets-${{ hashFiles('web-workbench/asset-manifest.json') }}
+    # A saved key can never be overwritten, so an incomplete set gets a key of its own.
+    - name: Save the editor assets finished so far
+      if: always() && steps.prepare.outcome != 'success' && steps.prepare.outcome != 'skipped' && hashFiles('web-workbench/.cache/editor-assets/**') != ''
+      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      with:
+        path: web-workbench/.cache/editor-assets
+        key: editor-assets-${{ hashFiles('web-workbench/asset-manifest.json') }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
