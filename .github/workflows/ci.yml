@@ -227,12 +227,11 @@ jobs:
         timeout-minutes: 5
         env:
           ARTIFACT_DIR: ${{ runner.temp }}/firefox-browser
-          LIBGL_ALWAYS_SOFTWARE: '1'
-        # The runner has no graphics card; the engine needs WebGL, so Mesa draws in software.
+        # The engine draws with WebGL. The runner has no graphics card: headless Firefox only gets (software) WebGL
+        # when there is an X display, so xvfb-run provides one. No window is opened.
         run: |
-          sudo apt-get update -qq && sudo apt-get install -yqq --no-install-recommends libegl1 libgl1-mesa-dri libgles2 >/dev/null
           firefox --version
-          npm run test:firefox-browser --prefix web-workbench
+          xvfb-run -a npm run test:firefox-browser --prefix web-workbench
       - name: Screenshot and console log of a failed Firefox run
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
