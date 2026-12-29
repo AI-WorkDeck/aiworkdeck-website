@@ -44,9 +44,19 @@ const LAST_USED_RESOLUTION_MS = 60 * 60 * 1000;
 /** 有 `bridge` 标记之前，云端后端替手机 / 插件登录时固定用的设备名；桌面端报的是主机名加系统后缀，不会与此相同。 */
 const CLOUD_SIGN_IN_LABELS = ['Office 插件', 'Office Add-in'];
 
-/** 手机端 / Office 插件登录留下的 Key。按名字认旧 Key 只用于决定满额时先挤谁，不影响它能访问什么。 */
+/** 手机端 / Office 插件登录留下的 Key。按名字认旧 Key 用于决定满额时先挤谁，以及按谁的国家判断模型（platform-ai/person-region.ts），不影响它能访问哪些接口。 */
 function isPhoneOrAddinKey(key: { bridge: number; label: string | null }): boolean {
   return !!key.bridge || CLOUD_SIGN_IN_LABELS.includes(key.label ?? '');
+}
+
+/** 这次请求带的账户 Key（或 `runtimeKeyId`：AI 令牌所属的 Key）是不是云端后端替手机 / 插件登录拿到的那种。 */
+export function bearerIsAppServerKey(authorization: string, runtimeKeyId: number | null): boolean {
+  const awdk = /^Bearer\s+(awdk_\S+)$/i.exec(authorization.trim())?.[1];
+  if (!awdk && runtimeKeyId === null) return false;
+  const row = (awdk
+    ? getDb().prepare('SELECT bridge, label FROM api_keys WHERE keyHash = ?').get(hashApiKey(awdk))
+    : getDb().prepare('SELECT bridge, label FROM api_keys WHERE id = ?').get(runtimeKeyId)) as { bridge: number; label: string | null } | undefined;
+  return !!row && isPhoneOrAddinKey(row);
 }
 
 /** 桥接 Key 的明文是否已过可用时间；由它换出的 AI 令牌不受此限，只随 Key 吊销。 */

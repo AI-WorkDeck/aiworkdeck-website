@@ -426,7 +426,7 @@ async function sourceLinks(repo: string) {
     for (const href of hrefs) assert.ok(/^(https:\/\/|mailto:|#|\/zh|\/web|\/api\/)/.test(href), `${name}: broken link "${href}"`);
     if (!repo) assert.doesNotMatch(hrefs.join('\n'), /github\.com/, `${name}: names the repository`);
     if (name === 'home') assert.ok(!html.includes('git clone') && !html.includes(dict.home.ide.hero.star), 'the home page has no repository card or star button');
-    if (name === 'home' || name === 'start') assert.equal(html.includes('href="/web/'), fs.existsSync(path.join(ROOT, 'public/web/index.html')), `${name}: link to the browser editor`);
+    if (name === 'home' || name === 'start') assert.equal(html.includes('href="/web?'), fs.existsSync(path.join(ROOT, 'public/web/index.html')), `${name}: link to the browser editor`);
   }
 }
 
@@ -447,6 +447,14 @@ async function allPages() {
   const server = http.createServer((req, res) => {
     void (async () => {
       const { pathname } = new URL(req.url!, 'http://x');
+      // Mirror next.config.ts rewrite: /web (and legacy /web/) serve public/web/index.html when built, else 404.
+      if (pathname === '/web' || pathname === '/web/') {
+        const webIndex = path.join(ROOT, 'public/web/index.html');
+        if (!fs.existsSync(webIndex)) { res.statusCode = 404; res.end(); return; }
+        res.setHeader('content-type', 'text/html; charset=utf-8');
+        res.end(fs.readFileSync(webIndex));
+        return;
+      }
       if (path.extname(pathname) && fs.existsSync(path.join(ROOT, 'public', pathname))) { res.end(); return; }
       const [, lang, ...rest] = pathname.split('/');
       const page = middleware(new NextRequest(`https://www.solodesk.example${pathname}`))?.headers.get('x-middleware-rewrite') ? null : find(rest);

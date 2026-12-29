@@ -110,7 +110,7 @@ try {
     assert.equal(providerCalls, before); assert.equal(rowCount(), rows); assert.equal(getBalance(a.id), 100);
     const anonymous = await (await capabilities(getReq('/api/web/capabilities'))).json();
     assert.equal(anonymous.authenticated, false); assert.equal(anonymous.aiEnabled, false);
-    assert.equal(anonymous.loginUrl, `/en/account?next=${encodeURIComponent('/web/?lang=en')}`);
+    assert.equal(anonymous.loginUrl, `/en/account?next=${encodeURIComponent('/web?lang=en')}`);
   });
   await check('Input/model/body/selection limits reject before any provider call', async () => {
     const a = user(100), before = providerCalls;

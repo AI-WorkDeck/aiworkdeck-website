@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createLoadProgress} from '../src/load-progress.js';
+import {createLoadProgress,skippedFonts} from '../src/load-progress.js';
 import {progressView} from '../src/boot-progress-view.js';
 const sizes={wasm:4,data:4,sans:4,serif:4,kai:4,fangsong:4};
 function fixture(){const events=[];let clock=0;return {events,track:createLoadProgress(sizes,p=>events.push(p),()=>clock+=101)}}
@@ -54,4 +54,11 @@ test('resource completion, engine ready, document opening and failure never clai
  assert.equal(progressView({...state,status:'error'}).hidden,true);assert.equal(progressView({...state,status:'error'}).percent,null);
  assert.equal(progressView({...state,status:'ready'}).percent,null);assert.equal(progressView({...state,status:'ready'},true).label,'Opening your document');
  assert.equal(progressView({status:'loading',phase:'resources'}).percent,null);
+});
+test('fonts this boot does not request stay out of the total, so the bar can reach its end',async()=>{
+ const events=[];const track=createLoadProgress(sizes,p=>events.push(p),()=>0,['serif','kai','fangsong']);
+ assert.equal(events[0].total,12);assert.equal(events[0].completed,3);
+ for(const name of ['wasm','data','sans'])await track(new Response(new Uint8Array(4)),name).arrayBuffer();
+ assert.equal(events.at(-1).loaded,12);assert.equal(events.at(-1).completed,6);assert.equal(events.at(-1).reliable,true);
+ assert.deepEqual(skippedFonts('?fonts=sans,serif'),['cjk-kai.ttf','cjk-fangsong.ttf']);assert.deepEqual(skippedFonts('?lowa=x'),[]);
 });
