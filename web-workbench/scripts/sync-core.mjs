@@ -3,8 +3,8 @@
 // Brings vendor/core, source-manifest.json, asset-manifest.json, src/engine.js and the versions named in
 // UPSTREAM.md to a desktop release.
 //   npm run sync:core                          the latest published release
-//   npm run sync:core -- v0.98.1               that release
-//   npm run sync:core -- v0.98.1 --repo DIR    read it from a local clone of the desktop repository (read only)
+//   npm run sync:core -- v0.99.0               that release
+//   npm run sync:core -- v0.99.0 --repo DIR    read it from a local clone of the desktop repository (read only)
 // The website keeps no edits inside vendor/core: its adaptations are build-time transforms, which fail when
 // their anchor is gone. Run npm test and npm run build afterwards.
 import fs from 'node:fs/promises';

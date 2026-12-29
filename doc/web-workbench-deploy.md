@@ -100,7 +100,7 @@ Host、客户端地址链及原始 scheme 传给 Next。代理缓存与二次 gz
 
 ## 0.76.0 发布：固定隐藏元数据的公开副本
 
-> 编辑器升到 0.98.1 起，产物不再包含 `.encodings.json`。第一次发布该版本后，按本节末尾的规则删除两区这条精确 alias 和对应副本；若回滚到更早的版本，再恢复。
+> 编辑器升到 0.99.0 起，产物不再包含 `.encodings.json`。第一次发布该版本后，按本节末尾的规则删除两区这条精确 alias 和对应副本；若回滚到更早的版本，再恢复。
 
 2026-11-03 实测：官方 Web 清单包含 `editor/lowa/.encodings.json`（50 字节），但 Next 的静态文件处理不公开该点号文件，原 URL 落入页面路由并返回 500。两区只为 `/web/editor/lowa/.encodings.json` 增加精确 Nginx `location =`，没有放开其他隐藏文件。该规则直接读取当前站点 `public/web-encoding-0760.json` 的公开副本：
 

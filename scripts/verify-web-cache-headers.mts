@@ -45,7 +45,7 @@ const immutablePaths = [
   '/web/editor/lowa/soffice.data',
   '/web/editor/lowa/soffice.js',
   '/web/editor/lowa/soffice.data.js.metadata',
-  // Versioned engine subdirectories (since the 0.98.1 editor)
+  // Versioned engine subdirectories (since the 0.99.0 editor)
   `${engine}/soffice.wasm`,
   `${engine}/soffice.data`,
   `${engine}/soffice.js`,

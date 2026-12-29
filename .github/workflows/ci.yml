@@ -218,6 +218,7 @@ jobs:
         run: |
           npm test --prefix web-workbench
           node --test scripts/web-artifact.test.mjs
+          node --test scripts/web-healthcheck.test.mjs
           npm run build:web
           node scripts/web-artifact.mjs pack
           node scripts/web-artifact.mjs verify public/web "$GITHUB_SHA"

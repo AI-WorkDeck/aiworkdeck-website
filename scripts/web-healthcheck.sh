@@ -24,11 +24,21 @@ node - "$scratch/manifest" "$revision" <<'NODE'
 const manifest = JSON.parse(require('node:fs').readFileSync(process.argv[2], 'utf8'));
 if (manifest.revision !== process.argv[3]) throw Error('Wrong Web release served');
 NODE
-engine=$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).engineVersion' "$scratch/manifest")
-[[ "$engine" =~ ^[A-Za-z0-9.-]+$ ]] || { echo 'Invalid engine version in the release manifest' >&2; exit 1; }
-for asset in soffice.wasm soffice.data; do
+# The paths come from the served release itself: a rollback may bring back one whose engine address had no version.
+assets=$(node - "$scratch/manifest" <<'NODE'
+const {files = {}, engineVersion} = JSON.parse(require('node:fs').readFileSync(process.argv[2], 'utf8'));
+for (const asset of ['soffice.wasm', 'soffice.data']) {
+  const listed = Object.keys(files).filter(name => /^editor\/lowa\/([A-Za-z0-9.-]+\/)?[^/]+$/.test(name) && name.endsWith('/' + asset));
+  if (listed.length !== 1) throw Error(`The release manifest must list ${asset} once, found ${listed.length}`);
+  const version = listed[0].split('/').slice(2, -1)[0];
+  if (version !== undefined && version !== engineVersion) throw Error(`Engine ${engineVersion} is listed under ${listed[0]}`);
+  console.log(listed[0]);
+}
+NODE
+)
+for asset in $assets; do
   curl --fail --silent --show-error --location --max-redirs 5 --cookie awd_site=intl --head --max-time 30 --resolve "$host:443:$ip" \
-    "https://$host/web/editor/lowa/$engine/$asset" -o "$scratch/headers"
+    "https://$host/web/$asset" -o "$scratch/headers"
   node - "$scratch/headers" "$asset" <<'NODE'
 const headers = require('node:fs').readFileSync(process.argv[2], 'utf8').trim().split(/\r?\n\r?\n/).at(-1).toLowerCase();
 if (!/^http\/[^ ]+ 200\b/m.test(headers) || !/^content-encoding:\s*br\s*$/m.test(headers)) throw Error('Compressed engine response is invalid');

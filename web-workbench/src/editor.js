@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {createIframeEditorExecutor,iframeTransport} from '../vendor/core/frontend/src/composables/useZetaOfficeWebview.js';
 import {validateProposal} from './proposal.js';
-import {AgentEditor} from './agent-editor.js';
+import {AgentEditor,editRevision} from './agent-editor.js';
 import {ENGINE_BASE} from './engine.js';
 import {SCRIPT_FONT_CATEGORIES} from './font-transport.js';
 import {sameDocxContent} from './docx.js';
@@ -17,7 +17,7 @@ export class EditorSession{
  constructor({container,store,onState,onBusy,onBoot=()=>{},language='zh',fonts=null}){
   this.fonts=fonts;
   this.agent=new AgentEditor(this);
-  this.store=store;this.onState=onState;this.onBusy=onBusy;this.file=null;this.dirty=false;this.signalled=false;this.generation=0;this.loading=false;this.queue=Promise.resolve();this.recoveryBytes=null;this.savedRevision=null;
+  this.store=store;this.onState=onState;this.onBusy=onBusy;this.file=null;this.readOnly='';this.dirty=false;this.signalled=false;this.generation=0;this.loading=false;this.queue=Promise.resolve();this.recoveryBytes=null;this.savedRevision=null;
   this.frame=document.createElement('iframe');this.frame.title=language==='en'?'Document editor':'文档编辑器';this.frame.allow='clipboard-read; clipboard-write';
   this.onBoot=onBoot;this.bootPhase='resources';this.bootSlow=false;this.bootSettled=false;this.disposed=false;
   this.ready=new Promise((resolve,reject)=>{this.resolveBoot=resolve;this.rejectBoot=reject});
@@ -90,14 +90,14 @@ export class EditorSession{
   else{this.onBoot({status:'ready',phase:this.bootPhase});this.resolveBoot()}
  }
  releaseFrame(){if(this.disposed)return;this.disposed=true;clearTimeout(this.timer);clearTimeout(this.suspectTimer);this.detachInput?.();this.frame.removeEventListener('load',this.attachInput);this.unsubscribe?.();this.executor.dispose();this.frame.remove()}
- emit(status,error=null){this.status=status;this.error=error;this.onState({status,error,file:this.file,dirty:this.dirty})}
- scheduleSave({notice=false}={}){if(this.loading||!this.file)return;this.markDirty({notice});clearTimeout(this.timer);if(this.agent?.current?.unknown)return;this.timer=setTimeout(()=>this.save().catch(()=>{}),900)}
+ emit(status,error=null){this.status=status;this.error=error;this.onState({status,error,file:this.file,dirty:this.dirty,readOnly:!!this.file&&!!this.readOnly})}
+ scheduleSave({notice=false}={}){if(this.loading||!this.file||this.readOnly)return;this.markDirty({notice});clearTimeout(this.timer);if(this.agent?.current?.unknown)return;this.timer=setTimeout(()=>this.save().catch(()=>{}),900)}
  engineModified(){this.scheduleSave({notice:true})}
  /** True while leaving could lose something: unsaved, or a gesture that may have edited is still being checked. */
  get atRisk(){return !!(this.dirty||this.suspected)}
  // Changes nothing the user or an AI run can see: only the check below may mark the document unsaved.
  suspectEdit(settle=150){
-  if(this.loading||!this.file||this.disposed)return;
+  if(this.loading||!this.file||this.readOnly||this.disposed)return;
   const now=Date.now();this.suspectUntil=Math.max(this.suspected?this.suspectUntil:0,now+settle);this.suspected=true;
   clearTimeout(this.suspectTimer);const timer=this.suspectTimer=setTimeout(()=>void this.checkSuspected(timer).catch(()=>{}),this.suspectUntil-now);
  }
@@ -128,11 +128,11 @@ export class EditorSession{
   }
  }
  async readRevision(){
-  const {revision}=await this.exec('get_document_text',{__agent:true,maxParagraphs:1});
+  const revision=editRevision(await this.exec('get_document_text',{__agent:true,maxParagraphs:1}));
   if(!Number.isSafeInteger(revision))throw Error('INCOMPLETE_DOCUMENT');return revision;
  }
  async flush(){
-  if(!this.file)return this.file;
+  if(!this.file||this.readOnly)return this.file;
   if(this.agent?.current?.unknown)throw Error('UNKNOWN_NATIVE_OUTCOME');
   const file=this.file;
   try{
@@ -171,7 +171,9 @@ export class EditorSession{
   try{
    if(!file){this.file=null;this.savedRevision=null;this.frame.hidden=true;this.emit('empty');return}
    this.frame.hidden=false;this.emit('loading');
-   await this.exec('load_document',{name:file.name,bytes:Array.from(file.bytes),authorName:'Web user'});
+   const loaded=await this.exec('load_document',{name:file.name,bytes:Array.from(file.bytes),authorName:'Web user'});
+   // Saving would lose something in this file (an object embedded in a footnote, say): the engine refuses edits.
+   this.readOnly=loaded.readOnlyReason||'';
    this.file=file;this.dirty=false;this.signalled=false;this.generation=0;this.recoveryBytes=null;
    await this.exec('set_chrome',{all:false});
    await this.exec('set_zoom',{value:fitZoom(this.frame.clientWidth)});
@@ -181,7 +183,7 @@ export class EditorSession{
    this.emit('saved');
   }catch(e){this.file=null;this.savedRevision=null;this.dirty=false;this.recoveryBytes=null;this.frame.hidden=true;this.emit('error',e.message);throw e}finally{this.loading=false}
  },{busy:true})}
- command(action,params={}){this.agent?.invalidate();return this.run(async()=>{if(!this.file)throw Error('NO_DOCUMENT');const r=await this.exec(action,params);this.markDirty();await this.flush();return r},{busy:true})}
+ command(action,params={}){this.agent?.invalidate();return this.run(async()=>{if(!this.file)throw Error('NO_DOCUMENT');const r=await this.exec(action,params);if(!this.readOnly)this.markDirty();await this.flush();return r},{busy:true})}
  snapshot(){return this.run(async()=>{
   if(!this.file)throw Error('NO_DOCUMENT');
   await this.flush();
@@ -194,6 +196,7 @@ export class EditorSession{
  apply(proposal,selectionText){this.agent?.invalidate();return this.run(async()=>{
   await this.flush();
   if(!this.file)throw Error('STALE_PROPOSAL');
+  if(this.readOnly)throw Error('FORMAT_READ_ONLY');
   const before=await this.readText();
   const validation=validateProposal(proposal,{fileId:this.file.id,version:this.file.version,text:before,selectionText});
   if(!validation.ok)throw Error('STALE_PROPOSAL');
@@ -204,7 +207,7 @@ export class EditorSession{
   try{const after=await this.readText();const expected=before.replace(proposal.original,()=>proposal.replacement);if(after!==expected)throw Error('REPLACEMENT_VERIFICATION_FAILED')}catch(e){await this.exec('undo',{steps:1});this.markDirty();await this.flush();throw e}
   await this.flush();return this.file;
  },{busy:true})}
- exportBytes(){return this.run(async()=>{if(!this.file)throw Error('NO_DOCUMENT');const r=await this.exec('export_document',{name:this.file.name});return {name:this.file.name,bytes:new Uint8Array(r.bytes)}})}
+ exportBytes(){return this.run(async()=>{if(!this.file)throw Error('NO_DOCUMENT');if(this.readOnly)return {name:this.file.name,bytes:this.file.bytes};const r=await this.exec('export_document',{name:this.file.name});return {name:this.file.name,bytes:new Uint8Array(r.bytes)}})}
  beginAgent(){return this.agent.begin()}
  agentContext(runId,options){return this.agent.context(runId,options)}
  executeAgentTool(runId,callId,name,args){return this.agent.execute(runId,callId,name,args)}

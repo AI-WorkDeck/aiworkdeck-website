@@ -192,7 +192,7 @@ const nextConfig: NextConfig = {
           { key: "Content-Encoding", value: "br" },
         ],
       },
-      // Since the 0.98.1 editor the engine version is part of the address. The two rules above serve the
+      // Since the 0.99.0 editor the engine version is part of the address. The two rules above serve the
       // previous engine to pages opened before that release.
       {
         source: "/web/editor/lowa/:version/soffice.wasm",

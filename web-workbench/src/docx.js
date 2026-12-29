@@ -24,7 +24,8 @@ export function downloadFile(name,bytes){const url=URL.createObjectURL(new Blob(
 // every other part and property, e.g. title, subject or author, counts as a change.
 const VOLATILE={
  'docProps/core.xml':[/<dcterms:modified\b[^>]*>[^<]*<\/dcterms:modified>/g,/<cp:revision\b[^>]*>[^<]*<\/cp:revision>/g,/<cp:lastModifiedBy\b[^>]*>[^<]*<\/cp:lastModifiedBy>/g],
- 'docProps/app.xml':[/<TotalTime\b[^>]*>[^<]*<\/TotalTime>/g]
+ 'docProps/app.xml':[/<TotalTime\b[^>]*>[^<]*<\/TotalTime>/g],
+ 'word/settings.xml':[/<w:zoom\b[^>]*\/>/g] // the page is fitted again whenever the pane changes width
 };
 const stable=(name,text)=>(VOLATILE[name]||[]).reduce((t,re)=>t.replace(re,''),text);
 // Two DOCX files with the same content apart from those fields.

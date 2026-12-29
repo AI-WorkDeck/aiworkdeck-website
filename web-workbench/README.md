@@ -28,8 +28,8 @@ After building, `node tests/build-output.mjs` verifies the actual source archive
 
 ```
 npm run sync:core                 # the latest published release
-npm run sync:core -- v0.98.1      # that release
-npm run sync:core -- v0.98.1 --repo DIR   # read it from a local clone of the desktop repository
+npm run sync:core -- v0.99.0      # that release
+npm run sync:core -- v0.99.0 --repo DIR   # read it from a local clone of the desktop repository
 npm test && npm run build
 ```
 
