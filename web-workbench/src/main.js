@@ -111,6 +111,8 @@ function showDraft(id){
  else if(!id)box.value='';
  draftOwner=id;
 }
+/** A sent message leaves the box it was written in, also when another document was opened meanwhile. */
+function clearSent(id){if(id===draftOwner)$('#chat-input').value='';else delete drafts[id]}
 /** Reloads into the document that is opening, keeping what was typed for the AI but not sent. */
 const retryKey=()=>'awd-web-retry:'+state.scope;
 function retryPage(){retryAsked=true;location.reload()}
@@ -123,7 +125,7 @@ window.addEventListener('pagehide',()=>{
 async function resumeRetry(){
  const retry=JSON.parse(sessionStorage.getItem(retryKey())||'null');sessionStorage.removeItem(retryKey());if(!retry)return;
  Object.assign(drafts,retry.drafts);
- if((await state.store.getFile(retry.fileId))?.projectId!==retry.projectId)return;
+ if(!retry.fileId||(await state.store.getFile(retry.fileId))?.projectId!==retry.projectId)return;
  const tabs=(await state.store.getSetting('tabs:'+retry.projectId))?.tabs||[];
  await state.store.setSetting('tabs:'+retry.projectId,{tabs:[...new Set([...tabs,retry.fileId])],activeId:retry.fileId});
  await state.store.setSetting('activeProject',retry.projectId);
@@ -551,7 +553,7 @@ async function sendAgent(message){
   const history=state.messages.filter(m=>m.fileId===initial.document.id&&!m.error&&!m.proposal&&!m.pending).slice(-8).filter(m=>m.content?.length<=4000).map(m=>({role:m.role,content:m.content}));
   reply={role:'assistant',content:'',pending:true,fileId:initial.document.id,fileName:initial.document.name};
   state.messages.push({role:'user',content:message.trim(),fileId:initial.document.id,fileName:initial.document.name},reply);
-  await saveMessages();$('#chat-input').value='';renderMessages();
+  await saveMessages();clearSent(reply.fileId);renderMessages();
   const record=await runDocumentAgent({initial,instruction:message.trim(),language,history,capabilities,signal:controller.signal,
    execute:(...args)=>state.session.executeAgentTool(...args),refreshContext:(id,opts)=>state.session.agentContext(id,opts),
    onUpdate:async record=>{reply.agent=structuredClone(record);reply.content=record.text;await saveMessages();renderMessages()}
@@ -587,7 +589,7 @@ async function sendChat(message){
  if(mode==='rewrite'&&(!selection||selection.fileId!==snapshot.document.id||selection.version!==snapshot.document.version)){state.aiRunning=false;clearSelection();renderMessages();throw Error('STALE_PROPOSAL')}
  const payload={requestId,language,mode,message:message.trim(),document:snapshot.document,history:state.messages.filter(m=>m.fileId===snapshot.document.id&&!m.error&&!m.proposal).slice(-8).filter(m=>m.content?.length<=4000).map(m=>({role:m.role,content:m.content})),...(selection?{selection:{text:selection.text}}:{})};
  if(new TextEncoder().encode(JSON.stringify(payload)).length>48000){state.aiRunning=false;renderMessages();throw Error('DOCUMENT_TOO_LARGE')}
- const user={role:'user',content:message.trim(),fileId:snapshot.document.id,fileName:snapshot.document.name};const reply={role:'assistant',content:'',pending:true,fileId:snapshot.document.id,fileName:snapshot.document.name,requestId,selectionText:selection?.text};state.messages.push(user,reply);try{await saveMessages()}catch(e){state.messages.splice(-2);state.aiRunning=false;renderMessages();throw e}state.aiRunning=true;$('#chat-input').value='';renderMessages();
+ const user={role:'user',content:message.trim(),fileId:snapshot.document.id,fileName:snapshot.document.name};const reply={role:'assistant',content:'',pending:true,fileId:snapshot.document.id,fileName:snapshot.document.name,requestId,selectionText:selection?.text};state.messages.push(user,reply);try{await saveMessages()}catch(e){state.messages.splice(-2);state.aiRunning=false;renderMessages();throw e}state.aiRunning=true;clearSent(user.fileId);renderMessages();
  try{
   await streamChat(payload,{signal:controller.signal,onEvent:(event,data)=>{
    if(event==='delta'&&typeof data.text==='string'){reply.content+=data.text;const node=document.querySelector(`[data-message-index="${state.messages.indexOf(reply)}"] .message-body`);if(node){const atEnd=$('#chat-messages').scrollHeight-$('#chat-messages').scrollTop-$('#chat-messages').clientHeight<80;if(!node.firstChild||node.firstChild.nodeType!==Node.TEXT_NODE)node.prepend(document.createTextNode(''));node.firstChild.textContent=reply.content;if(atEnd)$('#chat-messages').scrollTop=$('#chat-messages').scrollHeight}return}
