@@ -72,7 +72,44 @@ async function otherQuestions(){
  }
  console.log('other questions: undo of an AI run, delete a conversation, clear local data');
 }
+// In a narrow window the question can open right under the button that asked it.
+async function narrowUndo(){
+ const page=await open('zh');await page.setViewport({width:600,height:900});
+ const undo='[data-restore-agent]',visible=selector=>page.$eval(selector,e=>e.checkVisibility()).catch(()=>false),box=async selector=>(await page.$(selector)).boundingBox();
+ if(!await visible('#chat-input'))await page.click('[data-action="toggle-ai"]');
+ await page.type('#chat-input','请把合同付款期限调整为45日，直接修改并保存。');await page.click('#send-button');
+ await page.waitForSelector(undo,{timeout:60000});await page.waitForFunction(()=>document.querySelector('#stop-button').hidden);await wait(500);
+ await page.$eval(undo,e=>e.scrollIntoView({block:'center'}));await page.click(undo);await page.waitForSelector('dialog[open] [value=ok]',{visible:true});const ok=await box('dialog[open] [value=ok]');await cancel(page);
+ const y=ok.y+ok.height/2;await page.$eval(undo,(e,y)=>{const r=e.getBoundingClientRect();document.querySelector('#chat-messages').scrollTop+=r.y+r.height/2-y},y);await wait(200);
+ const at=await box(undo),x=(Math.max(at.x,ok.x)+Math.min(at.x+at.width,ok.x+ok.width))/2;
+ assert.ok(x>at.x&&x<at.x+at.width&&x>ok.x&&x<ok.x+ok.width&&y>at.y&&y<at.y+at.height,'the undo button is not under the confirm button, so this proves nothing');
+ await page.evaluate(()=>{window.hits=[];document.addEventListener('click',e=>window.hits.push(e.detail+' '+e.target.textContent),true)});
+ await page.mouse.click(x,y,{count:2,delay:40});await wait(4000);
+ console.log('narrow window, double click on undo:',JSON.stringify(await page.evaluate(()=>window.hits)));
+ if(!await page.$(undo))failures.push('undo of an AI run: a double click in a narrow window restored the document');
+ else if(!await isOpen(page))failures.push('undo of an AI run: a double click closed the question');
+ else{await page.mouse.click(x,y);await page.waitForFunction(s=>!document.querySelector(s),{timeout:20000},undo).catch(()=>failures.push('Restore does not restore'))}
+}
+async function nameField(){
+ const page=await open('zh'),cdp=await page.createCDPSession(),projects=()=>page.$$eval('#project-select option',e=>e.length),before=await projects();
+ const ask=async()=>{await page.click('[data-action="new-project"]');await page.waitForSelector('dialog[open] input',{visible:true})};
+ // A double click elsewhere must not press OK in a name question either
+ await ask();const b=await (await page.$('dialog[open] [value=ok]')).boundingBox();await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down({clickCount:2});await page.mouse.up({clickCount:2});await wait(500);
+ if(!await isOpen(page)||await projects()!==before)failures.push('name: the second half of a double click counted as OK');
+ await cancel(page);
+ // Enter that picks a candidate of the input method belongs to the input method
+ await ask();const named=await projects();await page.$eval('#dialog-input',e=>{e.value=''});await cdp.send('Input.imeSetComposition',{text:'中文候选',selectionStart:4,selectionEnd:4});await page.keyboard.press('Enter');await wait(500);
+ if(!await isOpen(page)||await projects()!==named)failures.push('name: Enter submitted text that was still being composed');
+ else{
+  await cdp.send('Input.insertText',{text:'中文候选'});await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>document.querySelector('#project-select').selectedOptions[0].textContent==='中文候选',{timeout:10000}).catch(()=>failures.push('name: Enter does not submit the finished name'));
+ }
+ // Screen readers announce the question by its title
+ await page.waitForFunction(()=>!document.querySelector('#editor-container').inert);await cancel(page);await ask();
+ const node=(await cdp.send('Accessibility.getFullAXTree')).nodes.find(n=>n.role?.value==='dialog');
+ if(node?.name?.value!=='新建项目')failures.push(`name: a screen reader hears "${node?.name?.value||''}" instead of the title`);
+}
 try{
- const only=process.argv[2];for(const [name,run]of Object.entries({deleteDocument,otherQuestions}))if(!only||only===name)await run();
+ const only=process.argv[2];for(const [name,run]of Object.entries({deleteDocument,otherQuestions,narrowUndo,nameField}))if(!only||only===name)await run();
  assert.deepEqual(failures,[]);console.log('PASS every question waits for its own answer');
 }finally{browser.process()?.kill();server.close()}
