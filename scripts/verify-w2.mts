@@ -215,6 +215,48 @@ assert.strictEqual(bd12.topupCents, 5000);
 assert.strictEqual(bd12.rewardCents, 0);
 ok('遗留退款按原批次还原，不产生额外可提现额度');
 
+// ---------- 12b. 超时 AI 预扣：每小时对账（国内站与国际站）退回且只退一次（dev-board#2840） ----------
+console.log('\n[12b] 超时 AI 预扣对账回收');
+{
+  const { reserveCostCny, submitted, requestRow } = await import('@/lib/platform-ai/billing');
+  const before = getBalance(user2Id);
+  const reqId = `reconcile-timeout-${crypto.randomUUID()}`;
+  const reserved = reserveCostCny(user2Id, reqId, { prompt: 'synthetic' }, 'synthetic-model', 1, {});
+  submitted(user2Id, reqId);
+  assert.ok(reserved.reserveCents > 0, '预扣金额必须大于 0');
+  assert.strictEqual(getBalance(user2Id), before - reserved.reserveCents, '预扣后余额减少');
+
+  // 未满 15 分钟：对账不提前退回
+  await reconcileAllQuotas();
+  assert.strictEqual(getBalance(user2Id), before - reserved.reserveCents, '未超时预扣不得提前退回');
+  assert.strictEqual(requestRow(user2Id, reqId)?.state, 'submitted');
+
+  // 超过 15 分钟后：第一次对账退回，第二次对账不重复退
+  const timedOutAt = new Date(Date.now() - 16 * 60 * 1000).toISOString();
+  getDb()
+    .prepare('UPDATE platform_ai_request SET createdAt = ? WHERE userId = ? AND requestId = ?')
+    .run(timedOutAt, user2Id, reqId);
+
+  await reconcileAllQuotas();
+  assert.strictEqual(getBalance(user2Id), before, '超时预扣对账后应退回原余额');
+  assert.strictEqual(requestRow(user2Id, reqId)?.state, 'refunded_pending');
+  const countRefunds = () =>
+    (getDb()
+      .prepare(
+        `SELECT COUNT(*) AS c FROM wallet_ledger
+         WHERE userId = ? AND kind = 'adjust'
+           AND json_extract(meta, '$.requestId') = ?
+           AND json_extract(meta, '$.phase') = 'incident_refund'`
+      )
+      .get(user2Id, reqId) as { c: number }).c;
+  assert.strictEqual(countRefunds(), 1, '应有且仅有一笔超时退回流水');
+
+  await reconcileAllQuotas();
+  assert.strictEqual(getBalance(user2Id), before, '再次对账不得重复退回');
+  assert.strictEqual(countRefunds(), 1, '再次对账后退回流水仍只记一次');
+  ok(`超时 AI 预扣对账后退回且只退一次（${IS_CN ? 'cn' : 'intl'}）`);
+}
+
 if (IS_CN) {
   // cn 的平台 AI 走百炼，以下 OpenRouter 自动开 key / 回抄 / 降额 / 对账扫描在 cn 不再可达
   console.log(`\n全部通过（cn：OpenRouter 自动预留段仅 intl 跑）：${passed} 项`);
