@@ -18,11 +18,13 @@ const say=text=>console.log(`${((Date.now()-began)/1000).toFixed(1)}s ${text}`);
 /** One named step: prints when it starts and ends, and never outlives its limit. */
 async function step(name,ms,run){say(`start ${name}`);const at=Date.now();const result=await within(run(),ms,name);say(`done ${name} (${Date.now()-at} ms)`);return result}
 async function withPage(name,run){
- const browser=await step(`${name}: start Firefox`,40000,()=>puppeteer.launch({browser:'firefox',executablePath:process.env.FIREFOX_PATH||'/usr/bin/firefox',headless:true}));
+ const browser=await step(`${name}: start Firefox`,40000,()=>puppeteer.launch({browser:'firefox',executablePath:process.env.FIREFOX_PATH||'/usr/bin/firefox',headless:true,extraPrefsFirefox:{'webgl.force-enabled':true}}));
  const log=[];let page;
  try{
   page=await step(`${name}: new page`,15000,async()=>{const p=await browser.newPage();await p.setViewport({width:1440,height:900});return p});
   page.on('console',m=>log.push(`${((Date.now()-began)/1000).toFixed(1)}s ${m.type()} ${m.text()}`));page.on('pageerror',e=>log.push(`page error ${e.message}`));
+  // The engine draws with WebGL; without it the editor stays blank and stops at the first click.
+  assert.equal(await step(`${name}: WebGL`,20000,()=>page.evaluate(()=>!!new OffscreenCanvas(1,1).getContext('webgl'))),true,'this machine gives Firefox no WebGL');
   return await run(page);
  }catch(error){
   say(`FAILED ${name}: ${error.message}`);
