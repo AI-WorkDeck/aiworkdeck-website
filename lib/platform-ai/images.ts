@@ -1,15 +1,25 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { randomUUID } from 'crypto';
-import { classifyUpstreamError } from './proxy';
+import { classifyUpstreamError, receiptKeeper } from './proxy';
 import { bailianConfig, platformProvider } from './config';
-import { retireOpenRouter, authorizeCostCny, reserveCostCny, submitted, pending, settleCostCny, release, turnTagFrom } from './billing';
+import { retireOpenRouter, authorizeCostCny, reserveCostCny, submitted, pending, prepareToQueue, payloadHash, turnTagFrom } from './billing';
+import { reserveInTurn, sendInTurn } from './queue';
 import { trialBlockReason } from '../trial';
 import { bqtLinkedLawyer } from '../bqt-member';
 import { IMAGE_MODEL, imagePrices, maximumImageCost, imageUsageCost } from './images-billing';
 type Obj=Record<string,any>;
 const MAX_IMAGE_BYTES=10*1024*1024;
-const RESULT_HOSTS=new Set(['dashscope-result-sz.oss-cn-shenzhen.aliyuncs.com','dashscope-a717.oss-accelerate.aliyuncs.com']);
+/**
+ * Exact storage hosts Aliyun documents for Qwen image results (read 2026-12-23), never a wildcard: anyone can own a bucket on aliyuncs.com.
+ * The FAQ of https://help.aliyun.com/zh/model-studio/qwen-image-api lists the 14 buckets and says they may change at any time; the regional
+ * hosts are in the samples there and on /qwen-image-edit-api. A host that is missing here shows up in the log as "result host not on the list".
+ */
+const RESULT_HOSTS=new Set([
+  ...['a717','66f3','7c2c','2522','c72b','0484','7e0f','5859','5496','35f9','31d9','7f1f','cc75','64e9'].map(id=>`dashscope-${id}.oss-accelerate.aliyuncs.com`),
+  'dashscope-result-sz.oss-cn-shenzhen.aliyuncs.com','dashscope-result-bj.oss-cn-beijing.aliyuncs.com','dashscope-result-hz.oss-cn-hangzhou.aliyuncs.com',
+  'dashscope-result-sh.oss-cn-shanghai.aliyuncs.com','dashscope-result-wlcb.oss-cn-wulanchabu.aliyuncs.com',
+]);
 export function validateImageChat(raw:Obj) {
   const allowed=new Set(['model','messages','modalities','image_config','stream']);
   if(!raw||raw.model!==IMAGE_MODEL||Object.keys(raw).some(k=>!allowed.has(k))||raw.stream===true||raw.stream!==undefined&&raw.stream!==false
@@ -44,7 +54,9 @@ export function validateImageChat(raw:Obj) {
 export function validatedResultUrl(raw:unknown):string {
   if(typeof raw!=='string')throw new Error('upstream_failed');
   let url:URL;try{url=new URL(raw);}catch{throw new Error('upstream_failed');}
-  if(url.protocol!=='https:'||url.username||url.password||url.port||url.hash||!RESULT_HOSTS.has(url.hostname))throw new Error('upstream_failed');
+  // The host name only: the link itself carries a signature.
+  if(!RESULT_HOSTS.has(url.hostname)){console.warn(`[platform-images] result host not on the list: ${url.hostname.slice(0,253)}`);throw new Error('upstream_failed');}
+  if(url.protocol!=='https:'||url.username||url.password||url.port||url.hash)throw new Error('upstream_failed');
   return url.toString();
 }
 async function readLimited(response:Response,max:number):Promise<Buffer> {
@@ -55,8 +67,8 @@ async function readLimited(response:Response,max:number):Promise<Buffer> {
   finally{await reader.cancel().catch(()=>undefined);reader.releaseLock();}
   return Buffer.concat(chunks);
 }
-/** A paid image request is issued once. Disconnect never discards its billing receipt. */
-export async function imageCompletion(userId:string,request:Request,raw:Obj,fetcher:typeof fetch=fetch):Promise<Response> {
+/** A paid image request is issued once; only a refusal that cost nothing is sent again. Disconnect never discards its billing receipt. */
+export async function imageCompletion(userId:string,request:Request,raw:Obj,fetcher:typeof fetch=fetch,stillAllowed:()=>boolean=()=>true):Promise<Response> {
   if(platformProvider()!=='bailian')throw new Error('model_unavailable');
   const input=validateImageChat(raw),config=bailianConfig();
   if(!config.apiKey||!config.baseUrl)throw new Error('not_configured');
@@ -64,20 +76,26 @@ export async function imageCompletion(userId:string,request:Request,raw:Obj,fetc
   const prices=await imagePrices(fetcher),id=request.headers.get('x-request-id')||randomUUID();
   if(!/^[A-Za-z0-9_-]{8,128}$/.test(id))throw new Error('invalid_request');
   await retireOpenRouter(userId);
-  await authorizeCostCny(userId,id,maximumImageCost(prices,input.inputCount),IMAGE_MODEL);
-  reserveCostCny(userId,id,input.body,IMAGE_MODEL,maximumImageCost(prices,input.inputCount),{...prices,inputCount:input.inputCount},false,turnTagFrom(request));
-  submitted(userId,id);
+  prepareToQueue(userId,id,input.body);
+  const turn=await reserveInTurn({userId,id,hash:payloadHash(input.body),lane:'image',bytes:Buffer.byteLength(JSON.stringify(input.body)),signal:request.signal},async()=>{
+    if(!stillAllowed())throw new Error('unauthorized');
+    await authorizeCostCny(userId,id,maximumImageCost(prices,input.inputCount),IMAGE_MODEL);
+    if(request.signal.aborted)throw new Error('busy');
+    reserveCostCny(userId,id,input.body,IMAGE_MODEL,maximumImageCost(prices,input.inputCount),{...prices,inputCount:input.inputCount},false,turnTagFrom(request));
+    submitted(userId,id);
+  });
+  const keeper=receiptKeeper(userId,id,usage=>imageUsageCost(prices,usage,input.inputCount));
   let upstream:Response;
-  try{upstream=await fetcher(`${new URL(config.baseUrl).origin}/api/v1/services/aigc/multimodal-generation/generation`,{method:'POST',headers:{Authorization:`Bearer ${config.apiKey}`,'Content-Type':'application/json'},body:JSON.stringify(input.body),signal:AbortSignal.timeout(600_000),redirect:'error'});}
+  try{upstream=await sendInTurn(turn,()=>fetcher(`${new URL(config.baseUrl).origin}/api/v1/services/aigc/multimodal-generation/generation`,{method:'POST',headers:{Authorization:`Bearer ${config.apiKey}`,'Content-Type':'application/json'},body:JSON.stringify(input.body),signal:AbortSignal.timeout(600_000),redirect:'error'}));}
   catch{pending(userId,id);throw new Error('upstream_failed');}
-  if(!upstream.ok){const failure=await classifyUpstreamError(upstream);if([400,401,402,403,404,413,422,429].includes(upstream.status))release(userId,id,true);else pending(userId,id);throw failure;}
+  if(!upstream.ok){const failure=await classifyUpstreamError(upstream,keeper.receipt);keeper.reject([400,401,402,403,404,413,422,429].includes(upstream.status));throw failure;}
   let result:Obj;
   try{
     result=JSON.parse((await readLimited(upstream,1_000_000)).toString('utf8'));
+    if(result.usage)keeper.receipt({...result.usage,request_id:result.request_id});
     if(result.code||result.error)throw new Error('usage_pending');
-    const cost=imageUsageCost(prices,result.usage,input.inputCount);
-    if(settleCostCny(userId,id,cost,{...result.usage,request_id:result.request_id}).state!=='settled')throw new Error('usage_pending');
-  }catch{pending(userId,id);throw new Error('usage_pending');}
+    if(keeper.conclude(true).state!=='settled')throw new Error('usage_pending');
+  }catch{keeper.fail();throw new Error('usage_pending');}
   const choices=result.output?.choices,parts=choices?.[0]?.message?.content;
   if(!Array.isArray(choices)||choices.length!==1||!Array.isArray(parts)||parts.length!==1)throw new Error('upstream_failed');
   const url=validatedResultUrl(parts[0]?.image);

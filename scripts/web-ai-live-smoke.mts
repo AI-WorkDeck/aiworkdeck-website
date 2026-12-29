@@ -78,6 +78,7 @@ try {
   assert.equal(WEB_MODEL,plan.model);
   assert.equal(RESERVE_USD,plan.maxProviderUsdPerRequest);
   withTransaction(db=>grantCredits(db,{userId,pool:'topup',amountCents:1000,ledgerKind:'recharge',meta:{synthetic:true}}));
+  const {giveConsent}=await import('../lib/web-ai/consent');giveConsent(userId); // Synthetic account in an isolated database.
   const session=createSession(userId);
   for(const mode of ['chat','rewrite'] as const){
     const requestId=crypto.randomUUID(), body={requestId,language:'zh',mode,message:mode==='chat'?'请说明这份测试文档的主题，只回复一句话。':'请把选中文本改得更简洁，保持中文。',history:[],document:{id:crypto.randomUUID(),version:1,name:'synthetic.docx',text:'这是一份合成测试文档。项目计划在周五进行测试。'},...(mode==='rewrite'?{selection:{text:'项目计划在周五进行测试。'}}:{})};

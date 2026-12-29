@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { BAILIAN_CHAT_MODELS, bailianConfig, bailianAuthorizedModels, bailianAvailableModels, deepseekConfig, deepseekConfigured, platformProvider } from './config';
+import { add, mul, toNumber, type Dec } from '../ai-carry';
+import { BAILIAN_CHAT_MODELS, BAILIAN_HELPER_MODELS, BAILIAN_CHOICE_ONLY, bailianConfig, bailianAuthorizedModels, bailianAvailableModels, deepseekConfig, deepseekConfigured, platformProvider } from './config';
 export interface PriceTier { min: number; max: number; input: number; output: number; cache?: number; thinkingInput?: number; thinkingOutput?: number; thinkingCache?: number }
 export interface PlatformModel {
   id: string; name: string; contextLength: number; maxInputTokens: number; maxOutputTokens: number;
@@ -65,6 +66,13 @@ export function intlDefaultModel(models: PlatformModel[]): string | undefined {
     ?? models.find(m => m.supportsTools)?.id
     ?? models[0]?.id;
 }
+/** Mainland default: the preferred model, else the first other tool model that is not choice-only (the supplier decides the order). */
+export function domesticDefaultModel(models: PlatformModel[], preferred: string): string {
+  const id = models.find(m => m.id === preferred && m.supportsTools)?.id
+    ?? models.find(m => m.supportsTools && !BAILIAN_CHOICE_ONLY.has(m.id))?.id;
+  if (!id) throw new Error('catalog_unavailable');
+  return id;
+}
 export function clearCatalogCache() { cache=undefined; pending=undefined; }
 export async function platformModels(fetcher: typeof fetch = fetch, includeInternal = false): Promise<PlatformModel[]> {
   const config=bailianConfig(), provider=platformProvider();
@@ -74,7 +82,7 @@ export async function platformModels(fetcher: typeof fetch = fetch, includeInter
 
   const granted=(models:PlatformModel[])=>{
     if(provider!=='bailian')return models;
-    const current=allowed(),result=models.filter(m=>current.has(m.id) && (BAILIAN_CHAT_MODELS.some(id=>id===m.id) || includeInternal && m.id==='qwen3.8-flash'));
+    const current=allowed(),result=models.filter(m=>current.has(m.id) && (BAILIAN_CHAT_MODELS.some(id=>id===m.id) || includeInternal && BAILIAN_HELPER_MODELS.some(id=>id===m.id)));
     if(!result.length)throw new Error('catalog_unavailable');return result;
   };
   if(cache?.source===source && cache.until>Date.now())return granted(cache.models);
@@ -128,7 +136,12 @@ export async function platformModels(fetcher: typeof fetch = fetch, includeInter
   })();
   try{return granted(await pending);}finally{pending=undefined;}
 }
-export function usageCostCny(model:PlatformModel, usage:Obj, thinking:boolean, requestedAt:string = new Date().toISOString()):number {
+/** Tokens written to an explicit cache; Bailian reports them under either of the last two names. */
+export const hasCacheWrite=(usage:Obj|undefined)=>['cache_creation_tokens','cache_write_tokens','cache_creation_input_tokens'].some(k=>usage?.prompt_tokens_details?.[k]>0);
+export function usageCostCny(model:PlatformModel, usage:Obj, thinking:boolean, requestedAt?:string):number {
+  return toNumber(usageCostCnyExact(model,usage,thinking,requestedAt));
+}
+export function usageCostCnyExact(model:PlatformModel, usage:Obj, thinking:boolean, requestedAt:string = new Date().toISOString()):Dec {
   const prompt=usage?.prompt_tokens,completion=usage?.completion_tokens;
   const cached=usage?.prompt_tokens_details?.cached_tokens ?? usage?.prompt_cache_hit_tokens ?? 0;
   if(!Number.isSafeInteger(prompt)||prompt<0||!Number.isSafeInteger(completion)||completion<0||!Number.isSafeInteger(cached)||cached<0||cached>prompt)throw new Error('usage_pending');
@@ -142,6 +155,6 @@ export function usageCostCny(model:PlatformModel, usage:Obj, thinking:boolean, r
   const cachePrice=thinking?(tier.thinkingCache??tier.cache):tier.cache;
   if(cached>0&&cachePrice===undefined)throw new Error('usage_pending');
   // Explicit cache creation has a separate price and is not enabled by this gateway.
-  if(usage?.prompt_tokens_details?.cache_creation_tokens>0)throw new Error('usage_pending');
-  return ((prompt-cached)*input+cached*(cachePrice??input)+completion*output)/1e6;
+  if(hasCacheWrite(usage))throw new Error('usage_pending');
+  return mul(add(mul(prompt-cached,input),mul(cached,cachePrice??input),mul(completion,output)),'0.000001');
 }

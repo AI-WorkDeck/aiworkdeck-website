@@ -42,13 +42,19 @@ export async function POST(request: NextRequest) {
   let brief = '';
   let lang = 'zh';
   let requestedModel: unknown;
+  let consented = false;
   try {
     const body = await request.json();
     brief = String(body.brief || '').trim();
     lang = toBaseLocale(typeof body.lang === 'string' ? body.lang : 'zh');
     requestedModel = body.model;
+    consented = body.crossBorderConsent === true;
   } catch {
     return NextResponse.json({ error: 'bad_request' }, { status: 400 });
+  }
+  // The separate consent is ticked beside the button; without it nothing goes to a model, whoever calls (dev-board#2650).
+  if (!consented) {
+    return NextResponse.json({ error: 'consent_required' }, { status: 403 });
   }
   if (!brief || brief.length > 1000) {
     return NextResponse.json({ error: 'invalid_brief' }, { status: 400 });
@@ -88,12 +94,11 @@ export async function POST(request: NextRequest) {
       if (draft) {
         send({ type: 'draft', draft });
       } else {
-        // 此前这条路径不落日志，pm2 里查无此事，排障只能翻 nginx——必须留现场
+        // 此前这条路径不落日志，pm2 里查无此事，排障只能翻 nginx——必须留现场。只写长度，不写回答内容
         console.error(`[skill-draft] ${completed ? 'bad output' : 'stream interrupted'}`, {
           model: model.id,
           contentChars: content.length,
           reasoningChars: reasoning.length,
-          head: content.slice(0, 200),
         });
         send({ type: 'error', error: completed ? 'ai_bad_output' : 'ai_upstream_error' });
       }

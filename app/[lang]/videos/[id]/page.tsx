@@ -6,6 +6,7 @@ import { toBaseLocale, type Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import { pageAlternates } from '@/lib/page-metadata';
 import { siteConfig } from '@/lib/site-config';
+import { videoNotes } from '@/content/video-notes';
 import {
     EPISODES,
     episodeNumber,
@@ -13,6 +14,7 @@ import {
     findEpisode,
     formatDuration,
     posterSrc,
+    posterThumbSrc,
     seriesEpisodes,
     videoSrc,
 } from '@/lib/videos';
@@ -46,6 +48,7 @@ export default async function EpisodePage({ params }: { params: Params }) {
     const dict = await getDictionary(lang);
     const t = dict.videosPage;
     const title = (e: typeof ep) => t.episodes[e.id as keyof typeof t.episodes];
+    const note = (t.episodeNotes as Record<string, string>)[ep.id];
     const siblings = seriesEpisodes(ep.series);
     const idx = siblings.indexOf(ep);
     const prev = siblings[idx - 1];
@@ -53,6 +56,7 @@ export default async function EpisodePage({ params }: { params: Params }) {
     const n = episodeNumber(ep);
     const others = siblings.filter(e => e !== ep);
     const videoCopy = videoCopyFor(dict);
+    const notes = videoNotes(ep.id, lang);
 
     // 机器可读：让搜索引擎把这页认成一条视频（缩略图与播放地址都走本站 /api/video）
     const jsonLd = {
@@ -77,6 +81,7 @@ export default async function EpisodePage({ params }: { params: Params }) {
                     </Link>
                     <p className="ide-eyebrow">{t.episodeEyebrow.replace('{series}', t.series[ep.series]).replace('{n}', String(n))} · {formatDuration(ep.durationSec)}</p>
                     <h1 className="ide-display ide-h2">{title(ep)}</h1>
+                    {note && <p className="ide-note">{note}</p>}
                     {(ep.series === 'nonlit' || toBaseLocale(lang) !== 'zh') && <p className="ide-note">{ep.series === 'nonlit' ? t.nonlitLangNote : t.langNote}</p>}
                 </div>
                 <div className="ide-wrap ide-videos-promo">
@@ -87,6 +92,16 @@ export default async function EpisodePage({ params }: { params: Params }) {
                             <img src={posterSrc(ep.id)} alt="" width={1280} height={720} className="ide-window-img" />
                         </VideoPoster>
                     </div>
+                    {notes.length > 0 && (
+                        <div className="my-10 grid gap-8">
+                            {notes.map(n => (
+                                <div key={n.heading}>
+                                    <h2 className="text-xl font-semibold text-neutral-dark-bg">{n.heading}</h2>
+                                    <p className="ide-body">{n.body}</p>
+                                </div>
+                            ))}
+                        </div>
+                    )}
                     <nav className="ide-episode-nav" aria-label={t.moreInSeries}>
                         {prev ? (
                             <Link href={episodePath(lang, prev.id)} className="ide-episode-step">
@@ -117,7 +132,7 @@ export default async function EpisodePage({ params }: { params: Params }) {
                                     <Link href={episodePath(lang, e.id)} className="ide-episode-link">
                                         <span className="ide-episode-media ide-episode-thumb">
                                             {/* eslint-disable-next-line @next/next/no-img-element -- 同上 */}
-                                            <img src={posterSrc(e.id)} alt="" loading="lazy" width={1280} height={720} />
+                                            <img src={posterThumbSrc(e.id)} alt="" loading="lazy" width={800} height={450} />
                                         </span>
                                         <span className="ide-episode-meta">{t.episodeEyebrow.replace('{series}', t.series[e.series]).replace('{n}', String(episodeNumber(e)))} · {formatDuration(e.durationSec)}</span>
                                         <span className="ide-episode-title">{title(e)}</span>

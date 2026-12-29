@@ -185,7 +185,8 @@ export function VideoPoster({ src, label, duration, videoLabel, copy, children, 
                     </div>
                 </dialog>
             )}
-            {children}
+            {/* 整张封面都能点开播放；可放大的截图除外（单击、双击归放大用）。键盘与读屏走下面的按钮 */}
+            <div className="ide-video-cover" onClick={e => { if (!(e.target as Element).closest('[data-zoom]')) start(); }}>{children}</div>
             <button ref={buttonRef} type="button" className={cn('ide-play', variant === 'card' && 'ide-play-card')} onClick={start}>
                 <span className="ide-play-icon"><Play aria-hidden size={variant === 'card' ? 14 : 16} fill="currentColor" /></span>
                 {variant === 'hero' ? <span>{label}<span className="ide-play-time">{duration}</span></span> : <span className="sr-only">{label}</span>}

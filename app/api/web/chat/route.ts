@@ -8,12 +8,14 @@ import { reserveRequest } from '@/lib/web-ai/store';
 import { AGENT_LIMITS } from '@/web-workbench/src/agent-contract.js';
 import { responseStream } from '@/lib/web-ai/service';
 import { reservePrice } from '@/lib/web-ai/provider';
+import { requireConsent } from '@/lib/web-ai/consent';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
 export async function POST(request:NextRequest) {
   let lang=languageOf(request);
   try {
     const user=authorize(request,true);
+    requireConsent(user.id);
     const input=validateInput(await readBody(request, AGENT_LIMITS.bodyBytes));lang=input.language;
     const config=getAiConfig();
     if(process.env.WEB_AI_ENABLED!=='1'||!config.apiKey)throw new WebError('ai_unavailable',503);

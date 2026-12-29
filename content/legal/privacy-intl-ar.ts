@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { siteConfig, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
+import { siteConfig, siteConfigOf, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 
 import dictionary from '@/dictionaries/ar.json';
@@ -10,6 +10,8 @@ const C = companyLegalContent(dictionary.companyEntity, 'ar');
 
 const E = siteConfig.legalEntity;
 const TOKENS: Record<string, string> = {
+  G_nameEn: siteConfigOf('cn').legalEntity.nameEn,
+  G_nameZh: siteConfigOf('cn').legalEntity.nameZh,
   C_operator: C.operator,
   C_controller: C.controller,
   C_separateServices: C.separateServices,
@@ -53,16 +55,17 @@ export const legalDoc: LegalDocument = hydrate({
   "eyebrow": "الشؤون القانونية",
   "title": "سياسة الخصوصية",
   "effectiveLabel": "Effective {__T_SITE_LEGAL_EFFECTIVE_DATE__} · {__T_C_revision__}",
-  "intro": "This policy explains how {__T_E_nameEn__} collects, uses, stores and discloses personal data when you use {__T_siteConfig_host__} and the AI WorkDeck desktop application, and what rights you have. We suggest reading it in full; if you only want the gist, the summary below covers it.",
+  "summaryLead": "تبقى مستندات سطح المكتب ومشاريعه وسجل العمل على جهازك الخاص بشكل افتراضي؛ ولا يغادره المحتوى إلا عندما تختار استخدام ميزات عبر الإنترنت مثل الذكاء الاصطناعي أو إضافة Office/WPS. لا نستخدم محتواك لتدريب النماذج، ولا نبيع البيانات الشخصية.",
+  "intro": "توضح هذه السياسة كيف تجمع {__T_E_nameEn__} البيانات الشخصية وتستخدمها وتخزنها وتفصح عنها عند استخدامك www.workdeck.ai وتطبيق AI WorkDeck لسطح المكتب، وما حقوقك. نقترح قراءتها كاملة؛ وإذا أردت الخلاصة فقط فالملخص أدناه يغطيها.",
   "highlightsTitle": "The short version",
   "highlights": [
     "**The Office/WPS add-in uses cloud processing.** The current document, necessary conversation history and references you select reach our hosted backend, then OpenRouter and the inference provider serving your selected model. Raw document bodies use transient memory; user messages, AI replies and reasoning remain until you delete the conversation. See clauses 6 and 8.",
-    "**The desktop application is local-first:** your documents, projects and work history stay on your own machine. They are not uploaded, not retained, and never used to train models.",
-    "**The site sets exactly one cookie** (`awd_session`, to keep you signed in). It is strictly necessary, so there is no consent banner to click through. No third-party analytics, no advertising, no tracking, and web fonts are self-hosted.",
-    "**Desktop telemetry is anonymous**: a random install identifier, the app version and whitelisted event names. No IP address is stored, nothing is linked to your account, no document content is included, and it can be switched off in settings.",
-    "**Three things leave the country you are in.** Content you send to the AI goes to OpenRouter in the United States. Payments go to Stripe. **Product feedback you choose to send goes to a server we operate in mainland China** — clause 7 explains why and what that means.",
-    "**You can delete your account yourself** from your account page. We delete or anonymise your data within 30 days, except transaction records we are legally required to keep — see clause 8.",
-    "**Your rights** — access, rectification, erasure, portability, restriction, objection, withdrawal of consent — are set out in clause 10. Write to ; we respond within one month. You may also complain to the data protection authority where you live.",
+    "**يخزن تطبيق سطح المكتب البيانات محليًا بشكل افتراضي.** عندما تستخدم ميزات عبر الإنترنت، يُرسل المحتوى الذي تحتاجه إلى الخادم أو المزود المعني؛ راجع البند 6. ولا نستخدم محتواك لتدريب النماذج.",
+    "**ملفات تعريف الارتباط.** لا يستخدم الموقع ملفات تعريف الارتباط إلا لإبقائك مسجلًا الدخول ولتذكر الموقع واللغة اللذين اخترتهما. ولا توجد ملفات تعريف ارتباط للتحليلات أو الإعلانات؛ راجع البند 4.",
+    "**إحصاءات استخدام سطح المكتب**: لا يقبل الموقع الدولي حاليًا إحصاءات الاستخدام من تطبيق سطح المكتب. وسيطلب إصدار مستقبلي إذنك أولًا ولن يرسلها إلا إذا وافقت.",
+    "**قد تُعالَج بياناتك خارج البلد الذي توجد فيه**، بما في ذلك في سنغافورة والولايات المتحدة والبر الرئيسي للصين؛ راجع البندين 6 و7.",
+    "**يمكنك حذف حسابك بنفسك** من صفحة حسابك. نحذف بياناتك أو نجعلها مجهولة الهوية خلال 30 يومًا، باستثناء سجلات المعاملات التي يلزمنا القانون بالاحتفاظ بها والنسخ الموجودة في النسخ الاحتياطية — راجع البند 8.",
+    "**حقوقك** — الوصول والتصحيح والمحو وقابلية النقل وتقييد المعالجة والاعتراض وسحب الموافقة — مبينة في البند 10. راسل {__T_E_contactEmail__}؛ ونرد خلال شهر واحد. ويجوز لك أيضًا تقديم شكوى إلى سلطة حماية البيانات في مكان إقامتك.",
     "{__T_C_separateServices__}"
   ],
   "tocTitle": "Contents",
@@ -77,7 +80,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "For anything concerning privacy or data protection — including exercising your rights — write to . That address reaches the person responsible for data protection at our company."
+          "text": "لأي أمر يتعلق بالخصوصية أو حماية البيانات — بما في ذلك ممارسة حقوقك — راسل {__T_E_contactEmail__}. يصل هذا العنوان إلى الشخص المسؤول عن حماية البيانات."
         },
         {
           "type": "p",
@@ -86,6 +89,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "callout",
           "text": "{__T_C_separateServices__}"
+        },
+        {
+          "type": "p",
+          "text": "اعتبارًا من تاريخ سريان هذه السياسة، نحن المتحكم في البيانات للموقع الدولي. وقبل ذلك التاريخ كانت Beijing Gongfu هي المتحكم. ونواصل معالجة بيانات الحساب والمعاملات والمحتوى التي جُمعت قبل ذلك بموجب هذه السياسة. ولا تتأثر حقوقك."
         },
         {
           "type": "p",
@@ -106,7 +113,7 @@ export const legalDoc: LegalDocument = hydrate({
           "head": [
             "Context",
             "البيانات",
-            "Purpose",
+            "الغرض",
             "Legal basis"
           ],
           "rows": [
@@ -153,54 +160,60 @@ export const legalDoc: LegalDocument = hydrate({
               "Performance of a contract (Art. 6(1)(b))"
             ],
             [
-              "Plaza submissions",
+              "مشاركات Plaza",
               "The Skill or plugin you submit and your author identity",
               "Review, publication, distribution, settlement",
               "Performance of a contract (Art. 6(1)(b))"
             ],
             [
-              "Product feedback",
+              "استخدام الذكاء الاصطناعي أو الرفع أو المشاركة أو النسخ الاحتياطي",
+              "المحتوى الذي ترسله والسياق الذي تحتاجه الميزة",
+              "تقديم الميزة التي تستخدمها",
+              "للبيانات المتعلقة بك: تنفيذ عقد (المادة 6(1)(b))"
+            ],
+            [
+              "ملاحظات المنتج",
               "The text you write, any file or screenshot you attach, app version, and an installation identifier",
               "Diagnose the problem, fix it, and reply to you",
               "Your consent, given by choosing to send it (Art. 6(1)(a))"
             ],
             [
-              "Desktop telemetry",
-              "Random install identifier (UUID), app version, whitelisted event names, a session sequence key, a small set of non-sensitive attributes",
+              "إحصاءات استخدام سطح المكتب",
+              "معرّف تثبيت عشوائي، والتاريخ، وإصدار التطبيق والمنصة؛ وأعداد الاستخدام حسب الميزة وحسب مزود الذكاء الاصطناعي والنموذج والأداة وSkill ونوع المسألة؛ واستخدام الرموز (tokens) والتكلفة ودقائق النشاط. ويجب تفعيل الأحداث التفصيلية بشكل منفصل",
               "Measure activity and feature use, diagnose crashes",
-              "Your consent (Art. 6(1)(a)); can be switched off at any time"
+              "موافقتك (المادة 6(1)(a)). لا يقبلها الموقع الدولي إلى أن يطلب إصدار جديد من تطبيق سطح المكتب موافقتك؛ وبعد منحها يمكنك إيقافها في أي وقت"
             ],
             [
-              "Server logs",
-              "Timestamp, request path, status code, IP address, user agent",
+              "سجلات الخادم",
+              "عنوان IP ووقت الوصول وعنوان URL للطلب (وقد يحتوي على اسم مستخدم أو معرّف جهاز أو معرّف محادثة أو رقم طلب) ورمز الحالة وحجم الاستجابة والصفحة المُحيلة ومعلومات المتصفح",
               "Keep the service secure, mitigate attacks, diagnose faults",
               "Our legitimate interest in operating a secure service (Art. 6(1)(f))"
             ],
             [
-                "مزامنة مستودع المعرفة للفريق/المكتب (Team Vault)",
-                "ملاحظات Markdown والمرفقات وأسماء الملفات والمجلدات التي يضعها الأعضاء في مستودع الفريق أو المكتب؛ معرّف حساب المؤلف ووقت كل نسخة؛ أقفال المجلدات",
-                "مزامنة المستودع بين أعضاء الفريق، والاحتفاظ بسجل النسخ وإتاحة الاستعادة، وتطبيق أقفال المجلدات",
-                "Performance of a contract (Art. 6(1)(b))",
+              "مزامنة مستودع المعرفة للفريق/المكتب (Team Vault)",
+              "ملاحظات Markdown والمرفقات وأسماء الملفات والمجلدات التي يضعها الأعضاء في مستودع الفريق أو المكتب؛ معرّف حساب المؤلف ووقت كل نسخة؛ أقفال المجلدات",
+              "مزامنة المستودع بين أعضاء الفريق، والاحتفاظ بسجل النسخ وإتاحة الاستعادة، وتطبيق أقفال المجلدات",
+              "Performance of a contract (Art. 6(1)(b))"
             ],
             [
-                "لوحة عبء عمل الفريق (اختيارية)",
-                "لكل عضو ولكل يوم: دقائق النشاط، ومرات فتح التطبيق، وجولات الذكاء الاصطناعي، واستدعاءات أدواته، وعدد التعديلات بالذكاء الاصطناعي واليدوية، والمشاريع المنشأة، والمهام غير المسندة؛ ولكل مشروع: الدقائق وجولات الذكاء الاصطناعي والتعديلات، مع اسم المشروع فقط إذا كان الفريق يشارك أسماء المشاريع (وإلا رمز مجهول)",
-                "عرض لوحة عبء العمل على مديري الفريق والمكتب",
-                "Performance of a contract (Art. 6(1)(b))",
-            ],
+              "لوحة عبء عمل الفريق (اختيارية)",
+              "لكل عضو ولكل يوم: دقائق النشاط، ومرات فتح التطبيق، وجولات الذكاء الاصطناعي، واستدعاءات أدواته، وعدد التعديلات بالذكاء الاصطناعي واليدوية، والمشاريع المنشأة، والمهام غير المسندة؛ ولكل مشروع: الدقائق وجولات الذكاء الاصطناعي والتعديلات، مع اسم المشروع فقط إذا كان الفريق يشارك أسماء المشاريع (وإلا رمز مجهول)",
+              "عرض لوحة عبء العمل على مديري الفريق والمكتب",
+              "Performance of a contract (Art. 6(1)(b))"
+            ]
           ]
         },
         {
           "type": "callout",
-          "text": "**About telemetry:** the IP address of a telemetry request is used in memory for rate limiting only and is **never written to the database**. Nothing records a link between the random install identifier and your account, so we cannot trace telemetry back to a person. Turning telemetry off in settings stops it entirely; nothing else about the product changes."
+          "text": "**حول إحصاءات الاستخدام:** اعتبارًا من تاريخ سريان هذه السياسة، لا يقبل الموقع الدولي إحصاءات الاستخدام من تطبيق سطح المكتب ويتخلص من أي إحصاءات يتلقاها؛ ويبيّن الجدول أعلاه ما تسجله سجلات الخادم. وسيوضح إصدار مستقبلي من تطبيق سطح المكتب أولًا أننا نتلقى هذه الإحصاءات ولماذا، ويسألك إن كنت تريد تفعيلها. وبعد تفعيلها يمكنك إيقافها من الإعدادات في أي وقت، ولا يتغير أي شيء آخر في المنتج. ولا نقبل الإحصاءات المتراكمة قبل أن تتخذ ذلك الاختيار. تستخدم الإحصاءات معرّف تثبيت عشوائيًا، ولا ترتبط بحسابك، ولا تتضمن أي محتوى من المستندات."
         },
         {
           "type": "p",
-          "text": "Where we rely on legitimate interests, we have weighed that interest against your rights and concluded it does not override them; the processing is limited to security and fault diagnosis, and you may object at any time under clause 10."
+          "text": "حيثما نعتمد على المصالح المشروعة، تقتصر المعالجة على الأمن وتشخيص الأعطال، ويمكنك الاعتراض في أي وقت بموجب البند 10."
         },
         {
           "type": "p",
-          "text": "Providing the data marked as necessary for the contract is a condition of having an account: without it we cannot create or run one. Everything based on consent is genuinely optional."
+          "text": "يجب عليك تقديم البيانات اللازمة لإنشاء الحساب وتشغيله. أما البيانات اللازمة للميزات الأخرى فلا تُطلب إلا عند استخدامها. وكل ما يقوم على الموافقة اختياري."
         }
       ]
     },
@@ -215,10 +228,10 @@ export const legalDoc: LegalDocument = hydrate({
         {
           "type": "ul",
           "items": [
-            "Your documents, case files or project files and their contents — the desktop application is local-first and these stay on your device;",
+            "مستنداتك أو ملفات قضاياك أو ملفات مشاريعك ومحتوياتها — تبقى هذه على جهازك بشكل افتراضي، باستثناء ما ترسله عند استخدام الميزات عبر الإنترنت؛",
             "Your desktop AI conversations — the desktop application talks to the model provider directly; hosted processing and retention for the Office/WPS add-in are covered separately in clauses 6 and 8;",
             "Special category data under Art. 9 GDPR: we neither ask for nor want data revealing health, ethnicity, political opinions, religion, trade union membership, sex life or biometric identifiers;",
-            "Government identifiers, payment card numbers (Stripe handles those and we never see them), location, contacts, call logs, messages or photo libraries;",
+            "أرقام الهوية الحكومية، وأرقام بطاقات الدفع (تتولاها Stripe ولا نراها أبدًا)، والموقع الجغرافي، وجهات الاتصال، وسجلات المكالمات، والرسائل أو مكتبات الصور (باستثناء الملفات التي تختار رفعها)؛",
             "Your browsing outside this service — we run no third-party analytics or advertising SDK, and we do not buy data about you from anyone."
           ]
         },
@@ -234,13 +247,13 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "The site sets one cookie:"
+          "text": "يضع الموقع ملفات تعريف الارتباط التالية. ويمكنك حظرها أو حذفها من متصفحك:"
         },
         {
           "type": "table",
           "head": [
             "Name",
-            "Purpose",
+            "الغرض",
             "Attributes",
             "Lifetime"
           ],
@@ -250,16 +263,24 @@ export const legalDoc: LegalDocument = hydrate({
               "Keeps you signed in",
               "HttpOnly, SameSite=Lax, Secure",
               "30 days"
+            ],
+            [
+              "awd_site",
+              "يتذكر الموقع الذي تختاره",
+              "SameSite=Lax",
+              "سنة واحدة"
+            ],
+            [
+              "awd_lang",
+              "يتذكر اللغة التي تختارها",
+              "SameSite=Lax",
+              "سنة واحدة"
             ]
           ]
         },
         {
-          "type": "callout",
-          "text": "**This is why there is no cookie banner.** Under the ePrivacy Directive, consent is required for cookies that are not strictly necessary. Ours is strictly necessary — it exists only to keep you signed in and cannot be switched off while you stay signed in. We use no analytics, advertising or cross-site tracking cookies, so there is nothing to ask you about."
-        },
-        {
           "type": "p",
-          "text": "Web fonts are bundled into the site at build time, so loading a page makes no request to any third-party host. You can delete the cookie in your browser; the effect is the same as signing out."
+          "text": "يحتفظ الموقع أيضًا في التخزين المحلي لمتصفحك بمسودة Skill غير مكتملة وبعلامة تفيد أنك ثبّتّ تطبيق سطح المكتب. وترسل الصفحات التي فيها تحقق بشري عنوان IP الخاص بك وإشارات المتصفح والجهاز إلى Cloudflare، لأغراض التحقق ولتحسين قدرة Cloudflare على كشف الروبوتات."
         }
       ]
     },
@@ -272,7 +293,7 @@ export const legalDoc: LegalDocument = hydrate({
           "items": [
             "Running the service: identifying accounts, checking entitlements, settling charges, delivering what you bought;",
             "Security: spotting anomalous sign-ins and abuse, rate limiting, mitigating attacks, diagnosing faults;",
-            "Improving the product: aggregate statistics from anonymous telemetry showing which features get used and where people drop off;",
+            "تحسين المنتج: بيانات مجمّعة من إحصاءات الاستخدام تبيّن الميزات المستخدمة والمواضع التي يتوقف عندها المستخدمون؛",
             "Handling your feedback: reading what you send, reproducing the problem, fixing it and replying to you;",
             "Legal obligations: keeping the tax and accounting records the law requires;",
             "Communicating with you: service changes, security incidents, changes to the terms."
@@ -294,7 +315,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "لا نقدم بياناتك الشخصية إلى أطراف ثالثة إلا في الحالات التالية. ويعمل كل من هذه الجهات بصفته معالجًا لنا أو متحكمًا مستقلًا لأغراضه الخاصة، وفقًا لشروطه المنشورة الخاصة."
+          "text": "لا نقدم بياناتك الشخصية إلى أطراف ثالثة إلا في الحالات التالية."
         },
         {
           "type": "table",
@@ -306,16 +327,28 @@ export const legalDoc: LegalDocument = hydrate({
           ],
           "rows": [
             [
-              "Stripe, Inc. وStripe Payments Europe, Ltd.",
+              "Stripe",
               "رقم الطلب والمبلغ والعملة ووصف المنتج وبلد الفوترة الخاص بك وأي رقم تسجيل ضريبي تدخله؛ وتذهب تفاصيل البطاقة إلى Stripe مباشرةً ولا تصل إلينا أبدًا",
               "استلام المدفوعات وحساب الضرائب وتحصيلها ومعالجة المبالغ المستردة ونزلات الاحتياط",
-              "أيرلندا والولايات المتحدة"
+              "الولايات المتحدة ومواقع أخرى تنشرها Stripe"
             ],
             [
-              "OpenRouter, Inc.",
+              "{__T_G_nameEn__}",
+              "البيانات المحفوظة على خوادم الموقع الدولي وفي نسخه الاحتياطية",
+              "تحوز حسابات الخادم وتخزين النسخ الاحتياطية",
+              "البر الرئيسي للصين؛ وتُخزَّن البيانات في سنغافورة"
+            ],
+            [
+              "Zhen Shan Mei Grace Legacy Limited (هونغ كونغ)",
+              "الملفات المرحّلة عبر الرفع من الهاتف",
+              "تحوز حساب تخزين الملفات المرفوعة من الهاتف",
+              "هونغ كونغ؛ وتُخزَّن الملفات في سنغافورة"
+            ],
+            [
+              "OpenRouter, Inc. ومزود الاستدلال للنموذج الذي تختاره",
               "المحتوى الذي ترسله إلى الذكاء الاصطناعي؛ ومفتاح الحصة المخصص لك",
               "توجيه استدعاءات النماذج وقياس الاستخدام",
-              "الولايات المتحدة"
+              "الولايات المتحدة؛ ويتوقف مزود الاستدلال على النموذج"
             ],
             [
               "GitHub, Inc.",
@@ -324,38 +357,74 @@ export const legalDoc: LegalDocument = hydrate({
               "الولايات المتحدة"
             ],
             [
-              "Alibaba Cloud (Singapore) Private Limited",
-              "البيانات التقنية على مستوى الخادم والشبكة لهذا الموقع",
-              "الاستضافة والشبكة لهذا الموقع",
+              "Alibaba Cloud",
+              "البيانات المخزنة في الموقع وقواعد البيانات والنسخ الاحتياطية والملفات المرفوعة",
+              "الاستضافة والتخزين",
               "سنغافورة"
             ],
             [
-              "صندوق بريد الملاحظات الخاص بنا",
+              "Resend",
+              "عنوان البريد الإلكتروني والرسالة",
+              "إرسال الرموز والإشعارات",
+              "الولايات المتحدة"
+            ],
+            [
+              "Alibaba Cloud Direct Mail",
+              "عنوان البريد الإلكتروني والرمز",
+              "إرسال الرموز إلى صناديق البريد في البر الرئيسي للصين",
+              "البر الرئيسي للصين"
+            ],
+            [
+              "Cloudflare",
+              "عنوان IP وإشارات المتصفح والجهاز",
+              "التحقق البشري",
+              "الولايات المتحدة وشبكة Cloudflare العالمية"
+            ],
+            [
+              "Bocha, Qichacha, Tushare, PKULaw",
+              "عبارات البحث عند استخدامك البحث",
+              "البحث في الويب والشركات والأوراق المالية والقانون",
+              "البر الرئيسي للصين"
+            ],
+            [
+              "Alibaba Cloud OCR وTingwu",
+              "الصور أو التسجيلات التي ترسلها",
+              "التعرف على النصوص، وتحويل الكلام إلى نص",
+              "البر الرئيسي للصين"
+            ],
+            [
+              "App Store وبائعه المسجل Beijing Jingwei Zi Yi Technology Co Ltd؛ وGoogle Play ومطوره المسجل Zhen Shan Mei Grace Legacy Limited",
+              "سجلات مشترياتك من المتجر",
+              "معالجة مشتريات المتجر",
+              "الولايات المتحدة، البر الرئيسي للصين، هونغ كونغ"
+            ],
+            [
+              "صندوق الملاحظات",
               "الملاحظات التي تختار إرسالها بنفسك فقط، مع أي مرفقات تضيفها إليها",
               "Diagnose and fix the problem you reported",
-              "Mainland China — see clause 7"
+              "سنغافورة؛ والبر الرئيسي للصين للإصدارات السابقة لـ 0.93.0"
             ]
           ]
         },
         {
           "type": "callout",
-          "text": "**Where AI content actually goes deserves a note.** The direct desktop connection described below does not apply to the Office/WPS add-in, which uses the hosted route set out in this clause. When you use the platform AI channel in the desktop application, your content goes **directly** from your machine to OpenRouter and never passes through our servers — we only issue the quota key and cannot see your conversations. When you use the website's \"AI-assisted Skill drafting\", the brief you type is relayed to OpenRouter by our server. Either way, the content leaves the country you are in. When the international site issues your platform AI key and model list, it looks up your country or region from your IP address in a database kept on our own server, to decide which models are available in your region; the lookup is not sent to any third party, neither your IP address nor the result is stored, and the code is cached only on your device for up to 24 hours."
+          "text": "**تستحق الوجهة الفعلية لمحتوى الذكاء الاصطناعي توضيحًا.** لا ينطبق الاتصال المباشر من سطح المكتب الموصوف أدناه على إضافة Office/WPS، التي تستخدم المسار المستضاف المبين في هذا البند. عندما تستخدم قناة الذكاء الاصطناعي الخاصة بالمنصة في تطبيق سطح المكتب، ينتقل محتواك **مباشرةً** من جهازك إلى OpenRouter ولا يمر بخوادمنا أبدًا — فنحن لا نصدر سوى مفتاح الحصة ولا يمكننا رؤية محادثاتك. وعندما تستخدم «صياغة Skill بمساعدة الذكاء الاصطناعي» في الموقع، يرحّل خادمنا الوصف الموجز الذي تكتبه إلى OpenRouter. وقد يُعالَج المحتوى خارج البلد الذي توجد فيه. وعندما يصدر الموقع الدولي مفتاح الذكاء الاصطناعي الخاص بالمنصة وقائمة النماذج لك، فإنه يستعلم عن بلدك أو منطقتك من عنوان IP الخاص بك في قاعدة بيانات محفوظة على خادمنا الخاص، ليقرر النماذج المتاحة في منطقتك؛ ولا يُرسل هذا الاستعلام إلى أي طرف ثالث، ولا يُخزَّن عنوان IP الخاص بك ولا النتيجة، ولا يُخزَّن الرمز مؤقتًا إلا على جهازك لمدة تصل إلى 24 ساعة."
         },
         {
           "type": "p",
-          "text": "**التحقق من تحديثات التطبيق.** بعد اختيار الموقع، ينزّل تطبيق سطح المكتب بشكل دوري بيان تحديث موقّعًا، وعند توفر إصدار أحدث ينزّل حزمة التحديث أو برنامج التثبيت المطابق. ويُتحقق من كل ما يُنزَّل قبل استخدامه بواسطة المفتاح العام المضمّن في التطبيق وقيم التجزئة الواردة في البيان. تقتصر هذه الطلبات على جلب الملفات؛ فلا تُرفع أي بيانات للمستندات أو المشروعات أو الحساب، ويرى الخادم عنوان IP الخاص بك ووقت الطلب. المضيفات المستخدمة: مصدر التحديثات الخاص بنا www.aiworkdeck.com (المسار /update/desktop/) وتنزيلات GitHub Release على github.com (يعيد GitHub التوجيه إلى مضيف تخزين الملفات الخاص به لتقديم الملف). يحاول الموقع الصيني مصدر التحديثات الخاص بنا أولًا ثم GitHub؛ ويحاول الموقع الدولي GitHub أولًا، **وإذا تعذّر الوصول إلى GitHub (على سبيل المثال على شبكة في البر الرئيسي للصين) يلجأ إلى مصدر التحديثات الخاص بنا**، الذي يقدم الملفات الموقّعة نفسها. تستخدم الإصدارات النظيفة (clean builds) مصدر التحديثات المثبت في برنامج التثبيت فقط، ولا تتحقق النسخ المعزولة (على سبيل المثال عند تعيين AWD_HOME) من التحديثات."
+          "text": "**التحقق من تحديثات التطبيق.** بعد اختيار الموقع، ينزّل تطبيق سطح المكتب دوريًا بيان تحديث موقّعًا، وعند وجود إصدار أحدث ينزّل حزمة التحديث أو برنامج التثبيت المطابق. ويُتحقق من كل ما يُنزَّل قبل استخدامه بمقارنته بالمفتاح العام المدمج في التطبيق وبقيم التجزئة في البيان. ولا تقوم هذه الطلبات إلا بجلب الملفات؛ فلا تُرفع أي بيانات مستندات أو مشاريع أو حسابات، ويتلقى الخادم عنوان IP الخاص بك ووقت الطلب وعنوان URL للطلب. المضيفون المستخدمون: مصدر التحديث www.aiworkdeck.com (تشغله Beijing Gongfu، المسار /update/desktop/) وتنزيلات GitHub Release على github.com (يعيد GitHub التوجيه إلى مضيف تخزين الملفات الخاص به لتقديم الملف). يجرّب موقع الصين مصدر التحديث ذلك أولًا ثم GitHub؛ ويجرّب الموقع الدولي GitHub أولًا، **وإذا تعذر الوصول إلى GitHub (مثلًا على شبكة في البر الرئيسي للصين)، يلجأ إلى مصدر التحديث ذلك**، الذي يقدم الملفات الموقعة نفسها. وتستخدم البنيات النظيفة مصدر التحديث المثبت في برنامج التثبيت فقط، ولا تتحقق النسخ المعزولة (مثلًا عند ضبط AWD_HOME) من التحديثات."
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.relayInbox,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.relayInboxIntl
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.relayAssistants,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.relayAssistants
         },
         {
-            type: 'p',
-            text: dictionary.mobileAssistantPrivacy.assistantContext,
+          "type": "p",
+          "text": dictionary.mobileAssistantPrivacy.assistantContext
         },
         {
           "type": "p",
@@ -372,56 +441,12 @@ export const legalDoc: LegalDocument = hydrate({
           "text": "{__T_C_crossBorder__}"
         },
         {
-          "type": "table",
-          "head": [
-            "Transfer",
-            "Destination",
-            "Safeguard we rely on"
-          ],
-          "rows": [
-            [
-              "Running your account, wallet and the website itself",
-              "{__T_C_controllerHosting__}",
-              "Necessary for performance of your contract with us (Art. 49(1)(b) GDPR); contractual commitments with the hosting provider"
-            ],
-            [
-              "Content you send through the platform AI channel, the Office/WPS add-in or AI-assisted Skill drafting",
-              "United States (OpenRouter, Inc.)",
-              "Standard Contractual Clauses in the provider's terms, and necessity for performance of the feature you asked for"
-            ],
-            [
-              "Payments",
-              "Ireland and United States (Stripe)",
-              "Standard Contractual Clauses in Stripe's data processing agreement; EU-US Data Privacy Framework where applicable"
-            ],
-            [
-              "Installer downloads",
-              "United States (GitHub, Inc.)",
-              "Necessary for performance; Standard Contractual Clauses in the provider's terms"
-            ],
-            [
-              "ملفات تحديث التطبيق عند تعذّر الوصول إلى GitHub",
-              "البر الرئيسي للصين (خادمنا في بكين، www.aiworkdeck.com)",
-              "ضروري لوظيفة التحديث التي تستخدمها؛ ولا يرى الخادم سوى عنوان IP الخاص بك ووقت الطلب"
-            ],
-            [
-              "Product feedback you choose to send",
-              "Mainland China (our own server)",
-              "Your explicit consent, given by sending the feedback (Art. 49(1)(a) GDPR)"
-            ]
-          ]
-        },
-        {
-          "type": "callout",
-          "text": "**Feedback you send reaches a server in mainland China. We want you to know that before you press send.** The feedback inbox is a machine we operate in Beijing, shared with our China service. Chinese law gives state authorities powers to compel access to data held there that are broader than those in the EEA, the UK or Hong Kong, and no contractual safeguard we could offer would change that. We therefore treat feedback as consent-based and entirely optional: the product works exactly the same if you never send any. **Do not paste client material, case details or anything confidential into a feedback message.** If you want to report a problem without that transfer, email us instead and say so."
-        },
-        {
-          "type": "callout",
-          "text": "**يمكن أن يبقى محتوى الذكاء الاصطناعي في منطقتك الجغرافية — أو على جهازك الخاص.** يتيح لك تطبيق سطح المكتب إعداد مزوّد النماذج الخاص بك بدلاً من قناة المنصة، بما في ذلك المزوّدين في بلدك والنماذج التي تعمل محلياً بالكامل. وبمجرد القيام بذلك، لن يمرّ محتوى الذكاء الاصطناعي عبر OpenRouter بعد الآن. تُقدَّم عمليات تنزيل المُثبِّت من هذا الموقع حالياً عبر GitHub فقط، وهو أمر لا يمكن تجنّبه. وعند تعذّر الوصول إلى GitHub، تأتي ملفات تحديث تطبيق سطح المكتب من خادمنا في بكين www.aiworkdeck.com، الذي لا يرى سوى عنوان IP الخاص بك ووقت الطلب."
+          "type": "p",
+          "text": "ملاحظات المنتج اختيارية تمامًا. لا تضمّنها مواد العملاء أو تفاصيل القضايا أو معلومات سرية."
         },
         {
           "type": "p",
-          "text": "حيث يستند نقل البيانات إلى موافقتك، يمكنك سحبها في أي وقت — بإيقاف إرسال الملاحظات أو تغيير قناة الذكاء الاصطناعي — وسنوقف النقل المقابل. لا يؤثر السحب على مشروعية ما حدث قبله. يمكنك أن تطلب منا عبر البريد الإلكتروني نسخة من ضمانات النقل ذات الصلة."
+          "text": "يمكن لتطبيق سطح المكتب استخدام مزود النماذج الخاص بك أو نموذج محلي بدلًا من ذلك؛ وعندئذ لا يمر محتوى الذكاء الاصطناعي عبر OpenRouter."
         }
       ]
     },
@@ -431,7 +456,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "callout",
-          "text": "**الاحتفاظ بمستندات الإضافة والمحادثات ومحتواها.** تُستخدم نصوص المستندات المضمّنة ووسائط الأدوات ونتائجها الخام في الدورة الحالية وذاكرات التخزين المؤقتة فقط، ولا تُخزَّن في قائمة انتظار الطلبات أو سجل المحادثات. لا تنشئ الإضافة تلقائياً ملخصات محادثات دائمة. تنتهي صلاحية نصوص المدخلات في قائمة الانتظار بعد 30 دقيقة كحد أقصى، وقد تُحذف قبل ذلك أو تُفقد عند إعادة التشغيل؛ وعندها يلزم رفع جديد. تبقى رسائل المستخدم وردود الذكاء الاصطناعي والاستدلالات في سجل المحادثات **حتى يحذف المستخدم المحادثة، دون انتهاء تلقائي منفصل للصلاحية**. ويشمل ذلك نصوص المستندات التي ألصقها المستخدم أو اقتبسها الذكاء الاصطناعي. كما يؤدي حذف المحادثة إلى إزالة طلبات قائمة الانتظار والملخصات المشتقة ومسح ذاكرات المستندات المؤقتة؛ وتبقى سجلات استخدام الفوترة قائمة. وتخضع النسخ المنسوخة بالفعل إلى مشروع على سطح المكتب لقواعد ذلك المشروع، ولا تُمحى عن بُعد بحذف المحادثة السحابية. كانت الإصدارات السابقة تخزّن النصوص المضمّنة في قائمة الانتظار ومقتطفات الأدوات والملخصات في تخزين المحادثات. ويزيل هذا التحديث النصوص المضمّنة التاريخية من قائمة انتظار الطلبات الفعّالة، كما يزيل مقتطفات الأدوات الخام والملخصات المشتقة من المحادثات التي يمكن التعرف عليها بعد أنها محادثات إضافات Office/WPS من خلال سجلات مصدر الطلب الخاصة بها. أما المحادثات التاريخية التي لا تتضمن تلك السجلات فلا يمكن تصنيفها بشكل موثوق، ولا يشملها هذا التنظيف الخاص بـ Office. النسخ الاحتياطية التشغيلية والمواد المُرسَلة بالفعل إلى أطراف ثالثة شأن منفصل؛ وهذا ليس وعداً بمحو كل نسخة بأثر رجعي."
+          "text": "**الاحتفاظ بمستندات الإضافة ومحادثاتها.** تُستخدم نصوص المستندات المضمّنة والوسائط والنتائج الخام للأدوات في الدور الحالي وفي ذاكرة التخزين المؤقت العابرة، ولا تُخزَّن في قائمة انتظار الطلبات أو سجل المحادثة. ولا تنشئ الإضافة تلقائيًا ملخصات دائمة للمحادثات. وتنتهي صلاحية نصوص الإدخال الموضوعة في قائمة الانتظار بعد 30 دقيقة على الأكثر، وقد تُزال قبل ذلك أو تُفقد عند إعادة التشغيل؛ وعندئذ يلزم رفع جديد. وتبقى رسائل المستخدم وردود الذكاء الاصطناعي واستدلاله ضمن سجل المحادثة **إلى أن يحذف المستخدم المحادثة، دون انتهاء صلاحية تلقائي منفصل**. ويشمل ذلك نص المستندات الذي لصقه المستخدم أو اقتبسه الذكاء الاصطناعي. كما يزيل حذف المحادثة طلبات قائمة الانتظار والملخصات المشتقة ويمسح ذاكرة التخزين المؤقت للمستندات؛ وتبقى سجلات الاستخدام الخاصة بالفوترة. أما النسخ التي سبق نسخها إلى مشروع على سطح المكتب فتتبع قواعد ذلك المشروع ولا تُمحى عن بُعد بحذف المحادثة السحابية. وكانت الإصدارات السابقة تخزن النصوص المضمّنة في قائمة الانتظار ومقتطفات الأدوات والملخصات في تخزين المحادثات. والنسخ الاحتياطية التشغيلية والمواد التي أُرسلت بالفعل إلى أطراف ثالثة أمر منفصل؛ وهذا ليس وعدًا بالمحو بأثر رجعي لكل نسخة."
         },
         {
           "type": "table",
@@ -465,30 +490,34 @@ export const legalDoc: LegalDocument = hydrate({
               "24 شهراً، أو إلى أن تُغلق المشكلة المبلَّغ عنها ويُرسَل إليك أي رد، أيّهما أحدث؛ وتُحذف عند الطلب في أي وقت"
             ],
             [
-              "بيانات القياس عن بُعد المجهولة",
+              "إحصاءات الاستخدام",
               "24 شهراً، ثم تُحذف على أساس متجدد"
             ],
             [
               "سجلات الخادم",
-              "90 يوماً"
+              "ستة أشهر تقويمية"
             ],
             [
-                "مزامنة مستودع المعرفة للفريق/المكتب (Team Vault)",
-                "يُحتفظ به طالما بقي الفريق أو المكتب قائمًا؛ تُحفظ الملفات المحذوفة والنسخ السابقة في السجل لإمكان استعادتها؛ يبقى المحتوى الذي كتبه العضو في مستودع الفريق بعد مغادرته. تواصل معنا لحذف مستودع فريق أو مكتب بالكامل. لا يُرسل محتوى المستودع إلى نماذج الذكاء الاصطناعي إلا عندما يستخدم أحد الأعضاء ميزة ذكاء اصطناعي تقرؤه (مثل ذاكرة الفريق في محادثة الذكاء الاصطناعي)؛ ولا نستخدمه لتدريب النماذج",
+              "مزامنة مستودع المعرفة للفريق/المكتب (Team Vault)",
+              "يُحتفظ به طالما بقي الفريق أو المكتب قائمًا؛ تُحفظ الملفات المحذوفة والنسخ السابقة في السجل لإمكان استعادتها؛ يبقى المحتوى الذي كتبه العضو في مستودع الفريق بعد مغادرته. تواصل معنا لحذف مستودع فريق أو مكتب بالكامل. لا يُرسل محتوى المستودع إلى نماذج الذكاء الاصطناعي إلا عندما يستخدم أحد الأعضاء ميزة ذكاء اصطناعي تقرؤه (مثل ذاكرة الفريق في محادثة الذكاء الاصطناعي)؛ ولا نستخدمه لتدريب النماذج"
             ],
             [
-                "لوحة عبء عمل الفريق (اختيارية)",
-                "لا يُقبل أي شيء حتى يشغّل مسؤول المكتب (أو مسؤول الفريق للفريق غير التابع لمكتب) اللوحة؛ وعند تشغيلها يمكن لتطبيقات سطح المكتب إرسال ما يصل إلى آخر 30 يومًا. يؤدي إيقافها إلى إخفاء البيانات مع الاحتفاظ بها. تُحفظ طالما بقي الفريق قائمًا؛ والفريق الذي ينتقل إلى مكتب آخر يأخذ سجله معه، ويمكن لمسؤولي الفريق الرئيسي لذلك المكتب رؤيته. عندما يحذف عضو حسابه تُجعل بياناته مجهولة الهوية فورًا ولا يبقى لدى الفريق سوى مجاميع مجهولة؛ ويمكنك أيضًا أن تطلب منا حذفها",
-            ],
+              "لوحة عبء عمل الفريق (اختيارية)",
+              "لا يُقبل أي شيء حتى يشغّل مسؤول المكتب (أو مسؤول الفريق للفريق غير التابع لمكتب) اللوحة؛ وعند تشغيلها يمكن لتطبيقات سطح المكتب إرسال ما يصل إلى آخر 30 يومًا. يؤدي إيقافها إلى إخفاء البيانات مع الاحتفاظ بها. تُحفظ طالما بقي الفريق قائمًا؛ والفريق الذي ينتقل إلى مكتب آخر يأخذ سجله معه، ويمكن لمسؤولي الفريق الرئيسي لذلك المكتب رؤيته. عندما يحذف عضو حسابه تُجعل بياناته مجهولة الهوية فورًا ولا يبقى لدى الفريق سوى مجاميع مجهولة؛ ويمكنك أيضًا أن تطلب منا حذفها"
+            ]
           ]
         },
         {
           "type": "callout",
-          "text": "**عند الحذف.** يمكنك إغلاق حسابك بنفسك من صفحة حسابك. خلال 30 يوماً نحذف ملفك الشخصي وبيانات الاعتماد وتجزئات مفتاح الحساب وبيانات الجلسة، ونُجهِّل هوية كل ما عدا ذلك ولم تشمله قاعدة الاحتفاظ المذكورة أعلاه. ما يتبقى هو السجل المالي: صفوف الطلبات ودفتر الحسابات، مُختزَلةً في معرّف المعاملة والمبلغ وبيانات الضريبة والتواريخ اللازمة للامتثال لقوانين الضرائب والشركات. هذا الجزء المحدود ليس مما يُسمح لنا بحذفه عند الطلب، ولا يمكن لأي مزوّد في هذا الموقف أن يَعِد بغير ذلك بصدق."
+          "text": "**بشأن الحذف.** يمكنك إغلاق حسابك بنفسك من صفحة حسابك. وخلال 30 يومًا نحذف ملفك الشخصي وبيانات اعتمادك وقيم تجزئة مفاتيح حسابك وبيانات الجلسات، ونجعل كل ما عدا ذلك مما لا تشمله قاعدة الاحتفاظ أعلاه مجهول الهوية. وباستثناء سجلات الخادم والنسخ الاحتياطية، التي تتبع الجدول أعلاه والفقرة التالية، فإن ما يبقى هو السجل المالي: صفوف الطلبات ودفتر الحسابات، مجردةً إلى معرّف المعاملة والمبلغ وبيانات الضريبة والتواريخ اللازمة للامتثال لقانون الضرائب وقانون الشركات. وهذه المجموعة الجزئية لا يُسمح لنا بحذفها عند الطلب، ولا يستطيع أي مزود في هذا الوضع أن يعد بغير ذلك بأمانة."
         },
         {
           "type": "p",
-          "text": "**سجل المشروعات في النسخ الاحتياطي السحابي.** يؤدي إيقاف سجل الإصدارات لمشروع ما (بحذف سجله) أو حذف المشروع إلى حذف نسخ سجل ذلك المشروع من النسخ الاحتياطي السحابي أيضًا (وعند عدم الاتصال، يتم ذلك عند الاتصال التالي)؛ أما النسخ الموجودة في النسخ الاحتياطية المشفرة على خوادمنا فتنتهي صلاحيتها خلال 28 يومًا."
+          "text": "**سجل المشاريع في النسخ الاحتياطي السحابي.** يؤدي إيقاف سجل الإصدارات لمشروع ما (حذف سجله) أو حذف المشروع أيضًا إلى حذف نسخ سجل ذلك المشروع من النسخ الاحتياطي السحابي (وعند عدم الاتصال، في الاتصال التالي)؛ أما النسخ الموجودة في النسخ الاحتياطية للخادم فتشملها الفقرة التالية."
+        },
+        {
+          "type": "p",
+          "text": "**النسخ الموجودة في النسخ الاحتياطية.** لا تختفي النسخ الموجودة في النسخ الاحتياطية فورًا عند حذفك محتوى أو إغلاقك حسابك. تُحذف النسخ الاحتياطية الدورية في تخزين النسخ الاحتياطية وفق قاعدة انتهاء صلاحية مدتها 21 يومًا، مع الاحتفاظ بالإصدارات الأقدم 7 أيام إضافية، وتحل نسخ جديدة محل النسخ الاحتياطية الدورية على الخادم بالتتابع."
         },
         {
           "type": "p",
@@ -542,7 +571,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "How to exercise them: edit your details, revoke account keys, switch telemetry off, and close your account yourself from your account page. For anything else, write to  saying which account you mean and what you want. We may ask you to verify your identity, and we will not ask for more identifying data than necessary to do so."
+          "text": "كيفية ممارستها: عدّل بياناتك وألغِ مفاتيح الحساب وأغلق حسابك من صفحة حسابك؛ وأوقف إحصاءات الاستخدام من إعدادات سطح المكتب. ولأي أمر آخر، راسل {__T_E_contactEmail__} مع ذكر الحساب المقصود وما تريده. وقد نطلب منك التحقق من هويتك، ولن نطلب من البيانات التعريفية أكثر مما يلزم لذلك."
         },
         {
           "type": "callout",
@@ -560,7 +589,7 @@ export const legalDoc: LegalDocument = hydrate({
         },
         {
           "type": "p",
-          "text": "A parent or guardian who becomes aware of such a case can reach us at  and we will act on it without delay."
+          "text": "يمكن لأحد الوالدين أو الوصي الذي يعلم بحالة كهذه أن يتواصل معنا على {__T_E_contactEmail__} وسنتخذ الإجراء اللازم دون تأخير."
         }
       ]
     },
@@ -584,7 +613,7 @@ export const legalDoc: LegalDocument = hydrate({
       "blocks": [
         {
           "type": "p",
-          "text": "For any question, request or complaint about this policy or our handling of your personal data, write to . We reply within one month."
+          "text": "لأي سؤال أو طلب أو شكوى بشأن هذه السياسة أو تعاملنا مع بياناتك الشخصية، راسل {__T_E_contactEmail__}. ونرد خلال شهر واحد."
         },
         {
           "type": "p",

@@ -1,9 +1,11 @@
 import crypto from 'crypto';
+import fs from 'fs';
 
 /**
  * 插件包签名（Ed25519）。契约见桌面端仓库 docs/PLUGIN_DISTRIBUTION.md §5。
  *
- * 平台私钥仅存在于服务器环境变量 AWD_PLUGIN_SIGNING_KEY（PKCS#8 PEM），
+ * 平台私钥仅存在于服务器：AWD_PLUGIN_SIGNING_KEY_FILE 指向的单独文件（PKCS#8 PEM，推荐），
+ * 或旧的环境变量 AWD_PLUGIN_SIGNING_KEY，
  * 对应公钥硬编码在桌面端配置里。签名覆盖包内每个文件的 SHA-256——manifest 与
  * JAR 同等关键，manifest 决定加载哪些 JAR、声明什么权限。
  *
@@ -37,8 +39,26 @@ export function canonicalPayload(payload: SignedPayload): string {
   });
 }
 
+/**
+ * 私钥来源：优先 AWD_PLUGIN_SIGNING_KEY_FILE 指向的单独文件（只对服务用户可读，不进 .env），
+ * 其次才是旧的 AWD_PLUGIN_SIGNING_KEY 多行变量。多行私钥放在 env 文件里会被列变量的命令
+ * 整段打印出来（item 131 三次泄露都是这样），新密钥一律走文件。文件读不到时不回退到变量，
+ * 免得以为在用新钥、实际还在用旧钥。
+ */
+function readSigningPem(): string | undefined {
+  const file = process.env.AWD_PLUGIN_SIGNING_KEY_FILE?.trim();
+  if (file) {
+    try {
+      return fs.readFileSync(file, 'utf-8').trim() || undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  return process.env.AWD_PLUGIN_SIGNING_KEY?.trim() || undefined;
+}
+
 function getPrivateKey(): crypto.KeyObject | undefined {
-  const pem = process.env.AWD_PLUGIN_SIGNING_KEY?.trim();
+  const pem = readSigningPem();
   if (!pem) return undefined;
   try {
     return crypto.createPrivateKey(pem);

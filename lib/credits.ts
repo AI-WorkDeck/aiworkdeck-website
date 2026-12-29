@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3';
+import { assertAccountOpen } from './users';
 import { getDb } from './db';
 import { acceptsPostpaid, postpaidAvailable, reconcileCreditCase, postpaidPolicy } from './postpaid';
 import { captureServiceFunding, subscriptionFundingBudget, type ServiceFunding } from './subscription';
@@ -354,6 +355,7 @@ export function spendCredits(db: Database.Database, input: SpendInput): LedgerEn
     if (!Number.isInteger(amountCents) || amountCents <= 0) {
         throw new Error(`扣减金额必须为正整数（分）: ${amountCents}`);
     }
+    assertAccountOpen(userId);
     const nowIso = input.nowIso ?? new Date().toISOString();
     const excluded = new Set(input.excludeSourceKinds ?? []);
 
@@ -424,6 +426,16 @@ export function spendCredits(db: Database.Database, input: SpendInput): LedgerEn
         if(!reserved)reconcileCreditCase(userId,new Date().toISOString(),db);
     }
     return entry;
+}
+
+/**
+ * A delivered call whose cost is still below one cent: a zero-amount row, so units, cost and reports stay complete.
+ * No money moves. listLedger does not show it.
+ */
+export function recordZeroSpend(db: Database.Database, userId: string, meta: Record<string, unknown>, nowIso = new Date().toISOString()): LedgerEntry {
+    assertTx(db);
+    assertAccountOpen(userId);
+    return writeLedger(db, { userId, kind: 'service_spend', amountCents: 0, nowIso, meta: { ...meta, billedCents: 0 } });
 }
 
 /**
@@ -547,6 +559,8 @@ export function expireCredits(
  */
 export const APPSTORE_SOURCE_KIND = 'appstore';
 export const GOOGLEPLAY_SOURCE_KIND = 'googleplay';
+/** 多收更正（scripts/price-correction-search.mts）：不过期；更正的是赠额里多扣的钱，所以不可退现。 */
+export const PRICE_CORRECTION_SOURCE_KIND = 'price_correction';
 
 /**
  * 某用户可退现的部分（topup 批次，**扣掉 Apple / Google Play 商店内购那些**）。注销退款用。
@@ -563,9 +577,9 @@ export function getRefundableCents(userId: string, nowIso = new Date().toISOStri
                 AND pool = 'topup'
                 AND remainingCents > 0
                 AND (expiresAt IS NULL OR expiresAt > ?)
-                AND sourceKind NOT IN (?, ?)`
+                AND sourceKind NOT IN (?, ?, ?)`
         )
-        .get(userId, nowIso, APPSTORE_SOURCE_KIND, GOOGLEPLAY_SOURCE_KIND) as { total: number };
+        .get(userId, nowIso, APPSTORE_SOURCE_KIND, GOOGLEPLAY_SOURCE_KIND, PRICE_CORRECTION_SOURCE_KIND) as { total: number };
     return row.total;
 }
 

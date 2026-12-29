@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import JSZip from 'jszip';
-import {GUEST_SCOPE, openWorkspace} from './storage.js';
+import {GUEST_SCOPE, openWorkspace, listScopes} from './storage.js';
 
 /**
  * Local data is partitioned by signed-in account. The partition name is a salted SHA-256
@@ -60,6 +60,28 @@ export async function countScopeFiles(scope, {indexedDB} = {}) {
     for (const project of await workspace.listProjects()) count += (await workspace.listFiles(project.id)).length;
     return count;
   } finally { workspace.close(); }
+}
+
+/**
+ * Documents a guest left in this browser (dev-board#2607), not counting the example the workbench
+ * creates on a first visit while it is still untouched. Read-only; never creates the guest store.
+ * Guest documents are not merged into an account: the signed-in page only says they exist.
+ */
+export async function countGuestDocuments({indexedDB, sampleNames = []} = {}) {
+  if (!(await listScopes({indexedDB})).includes(GUEST_SCOPE)) return 0;
+  const workspace = await openWorkspace({indexedDB, scope: GUEST_SCOPE});
+  try {
+    let count = 0;
+    for (const project of await workspace.listProjects()) {
+      for (const file of await workspace.listFiles(project.id)) if (!(file.version === 1 && sampleNames.includes(file.name))) count++;
+    }
+    return count;
+  } finally { workspace.close(); }
+}
+
+/** Whether a signed-in page should say that guest documents exist: yes, unless dismissed at this count or more. */
+export function guestNoticeDue({scope, count, dismissed}) {
+  return scope !== GUEST_SCOPE && count > 0 && !(count <= dismissed);
 }
 
 /**

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/admin';
-import { listCostAccounts, refreshAutoBalances, maybeSendCostAlert } from '@/lib/cost-ledger';
+import { listCostAccounts, refreshAutoBalances, maybeSendCostAlert, maybeSendExpiryAlert } from '@/lib/cost-ledger';
 import { checkGeoipAlarm } from '@/lib/platform-ai/geoip-alert';
 import { refreshClosedBlockPolicies } from '@/lib/platform-ai/closed-block';
 
@@ -27,6 +27,11 @@ export async function POST(request: NextRequest) {
         sent: false,
         reason: `alert_error:${e instanceof Error ? e.message : String(e)}`,
     }));
+    // prepaid servers and disks without auto-renewal: one mail 14 days and one 3 days before the end (item 322)
+    const expiry = await maybeSendExpiryAlert().catch((e) => ({
+        sent: false,
+        reason: `alert_error:${e instanceof Error ? e.message : String(e)}`,
+    }));
     // intl GeoIP database older than 35 days / missing (item 302); a no-op unless AI_REGION_COUNTRY_SOURCE=geoip
     const geoip = await checkGeoipAlarm().catch((e) => ({
         status: null, alarm: true, mail: { sent: false, reason: `geoip_error:${e instanceof Error ? e.message : String(e)}` },
@@ -42,6 +47,7 @@ export async function POST(request: NextRequest) {
         at: new Date().toISOString(),
         ...refresh,
         alert,
+        expiry,
         accounts,
     });
 }

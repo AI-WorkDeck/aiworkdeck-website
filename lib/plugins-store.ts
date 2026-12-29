@@ -1,3 +1,4 @@
+import { withTransaction } from './db';
 import { publicHttpsUrl, validatePluginPlatformManifest } from './plugin-manifest-platform';
 import { toZhHant } from '@/lib/zh-hant';
 import fs from 'fs';
@@ -304,9 +305,11 @@ export function submitPlugin(
   // 定价缺省继承（PR-W3 审查修复）：新版本漏传价格时沿用上一版本标价，
   // 防止付费插件因脚本/旧表单漏传 priceCents 在审核通过后静默变免费；显式传 0 才是改为免费
   let priceCents = opts?.priceCents;
-  if (priceCents === undefined && existing.length) {
-    const prev = [...existing].sort((a, b) => compareSemver(a.version, b.version)).pop()!;
-    priceCents = prev.priceCents ?? 0;
+  // 只看上架过的版本：试跑、签名失败或被驳回的版本没有人能买，它的价格不算数。
+  // 从未上架过时，用户投稿沿用上一次提交的价格（表单这样承诺）；官方插件按免费算。
+  if (priceCents === undefined) {
+    const base = [existing.filter((p) => p.status === 'approved'), existing.filter((p) => p.publishedAt), author.id === 'awd-official' ? [] : existing].find((l) => l.length) ?? [];
+    priceCents = [...base].sort((a, b) => compareSemver(a.version, b.version)).pop()?.priceCents ?? 0;
   }
   let openSource = false;
   try {
@@ -415,9 +418,7 @@ export function submitPlugin(
     fs.writeFileSync(dest, buf);
   }
 
-  const all = readPlugins();
-  all.push(entry);
-  writePlugins(all);
+  withTransaction(() => writePlugins([...readPlugins(), entry]));
   return { plugin: entry };
 }
 
@@ -461,6 +462,7 @@ function expandJarClasses(files: Map<string, Buffer>, jarNames: string[]): Map<s
 
 /** 审核通过：生成签名并上架。未配置签名私钥时返回 false，调用方须提示配置。 */
 export function approvePlugin(id: string, version: string): { ok: boolean; reason?: string } {
+  return withTransaction(() => {
   const all = readPlugins();
   const entry = all.find((p) => p.id === id && p.version === version);
   if (!entry) return { ok: false, reason: 'not_found' };
@@ -478,9 +480,11 @@ export function approvePlugin(id: string, version: string): { ok: boolean; reaso
   entry.updatedAt = publishedAt;
   writePlugins(all);
   return { ok: true };
+  });
 }
 
 export function rejectPlugin(id: string, version: string, note: string): boolean {
+  return withTransaction(() => {
   const all = readPlugins();
   const entry = all.find((p) => p.id === id && p.version === version);
   if (!entry) return false;
@@ -492,10 +496,12 @@ export function rejectPlugin(id: string, version: string, note: string): boolean
   entry.signature = undefined;
   writePlugins(all);
   return true;
+  });
 }
 
 /** 封禁一个已上架版本；version 传 '*' 封禁该 id 全部版本 */
 export function revokePlugin(id: string, version: string, reason: string): boolean {
+  return withTransaction(() => {
   const all = readPlugins();
   const targets = version === '*' ? all.filter((p) => p.id === id) : all.filter((p) => p.id === id && p.version === version);
   if (!targets.length) return false;
@@ -508,14 +514,17 @@ export function revokePlugin(id: string, version: string, reason: string): boole
   }
   writePlugins(all);
   return true;
+  });
 }
 
 export function incrementDownloads(id: string, version: string) {
+  return withTransaction(() => {
   const all = readPlugins();
   const entry = all.find((p) => p.id === id && p.version === version);
   if (!entry) return;
   entry.downloads += 1;
   writePlugins(all);
+  });
 }
 
 /** 读取某版本包内的一个文件；path 必须是该版本 files 里登记过的键 */

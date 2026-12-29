@@ -14,7 +14,7 @@ import type { getDictionary } from '@/get-dictionary';
 import { cn } from '@/lib/utils';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, X, Heart, CodeXml, ChevronDown, Globe, Check, MessageSquarePlus, Search, Star } from 'lucide-react';
+import { ChevronLeft, Menu, X, Heart, CodeXml, ChevronDown, Globe, Check, MessageSquarePlus, Search, Star } from 'lucide-react';
 import { OPEN_FEATURE_REQUEST_EVENT } from '@/components/FeatureRequestWidget';
 import { SupportDialog } from '@/components/SupportDialog';
 import { GithubStarCount } from '@/components/layout/GithubStarCount';
@@ -24,6 +24,24 @@ import { REPO_URL } from '@/lib/structured-data';
 // Donations use the configured payment channel and do not require an account.
 const showSupport = true;
 const linkStyle = 'inline-flex min-h-11 items-center rounded-md px-2 2xl:px-3 text-sm font-medium text-neutral-gray-dark transition-colors hover:text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2';
+
+/**
+ * 导航在 1024 以上放不放得下，取决于各语种文案长短（dev-board#2842）。按实测宽度分三档，宽度不够时
+ * 依次收起版本标签、Star 数、「支持」的文字；「下载」和「登录」始终在栏内。改导航文案或加语种后跑
+ * scripts/verify-nav-fit.mjs。类名必须写全，Tailwind 才扫得到。
+ */
+const NAV_FIT = {
+    /** 1280 起全部放得下 */
+    short: { version: 'lg:block', menuUntil: 1280, nav: 'xl:flex', actions: 'xl:ms-0 xl:gap-2', donate: 'xl:inline-flex', donateText: '', star: '', menuOnly: 'xl:hidden', menuDonate: 'md:max-xl:inline-flex' },
+    /** 1280 起展开导航，1440 起加 Star 数与「支持」文字 */
+    medium: { version: 'min-[1920px]:block', menuUntil: 1280, nav: 'xl:flex', actions: 'xl:ms-0 xl:gap-2', donate: 'xl:inline-flex', donateText: 'hidden min-[1440px]:inline', star: 'xl:max-[1440px]:hidden', menuOnly: 'xl:hidden', menuDonate: 'md:max-xl:inline-flex' },
+    /** 1440 以下用菜单 */
+    long: { version: 'min-[1920px]:block', menuUntil: 1440, nav: 'min-[1440px]:flex', actions: 'min-[1440px]:ms-0 min-[1440px]:gap-2', donate: 'min-[1440px]:inline-flex', donateText: 'hidden min-[1920px]:inline', star: '', menuOnly: 'min-[1440px]:hidden', menuDonate: 'md:max-[1440px]:inline-flex' },
+};
+const NAV_FIT_BY_LOCALE: Partial<Record<Locale, keyof typeof NAV_FIT>> = {
+    zh: 'short', 'zh-hant': 'short', ko: 'short', ar: 'short',
+    es: 'long', nl: 'long', pt: 'long', vi: 'long',
+};
 
 function setLangCookie(value: string) {
     if (typeof document === 'undefined') return;
@@ -80,6 +98,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
     const pickerLabels = LOCALE_PICKER_LABELS[lang];
     const currentMeta = LOCALE_META[lang];
     const communityLabel = nav.communityEdition;
+    const fit = NAV_FIT[NAV_FIT_BY_LOCALE[lang] ?? 'medium'];
 
     useEffect(() => {
         setCookieMode(readLangCookie());
@@ -154,6 +173,24 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
         };
     }, [isMobileMenuOpen, isExploreOpen, isLangOpen]);
 
+    // 手机菜单打开时，菜单以外的内容不可聚焦；点到外面、或窗口变宽到不再有这个菜单时关闭它
+    useEffect(() => {
+        if (!isMobileMenuOpen) return;
+        const header = mobileToggle.current?.closest('header');
+        const outside = document.querySelectorAll<HTMLElement>('.skip-link, #main-content, .site-footer, [data-feedback-float]');
+        const wide = window.matchMedia(`(min-width: ${fit.menuUntil}px)`);
+        const close = () => setIsMobileMenuOpen(false);
+        const onPointerDown = (event: PointerEvent) => { if (!header?.contains(event.target as Node)) close(); };
+        outside.forEach(el => { el.inert = true; });
+        wide.addEventListener('change', close);
+        document.addEventListener('pointerdown', onPointerDown);
+        return () => {
+            outside.forEach(el => { el.inert = false; });
+            wide.removeEventListener('change', close);
+            document.removeEventListener('pointerdown', onPointerDown);
+        };
+    }, [isMobileMenuOpen, fit.menuUntil]);
+
     // 两个下拉菜单的 onBlur 只在 relatedTarget 存在且落在菜单外时关闭：Safari/WebKit 点击按钮不给焦点，
     // relatedTarget 为 null，若照样关闭，菜单会在 click 之前消失、选项永远点不中（2026-11-06 线上语言切换失灵）。
     // 鼠标/触摸点到菜单外由上面的 pointerdown 监听关闭。
@@ -188,9 +225,25 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
         { href: REPO_URL, label: nav.github, external: true },
     ];
     const openSupport = () => {
+        // 手机菜单里的「支持」随菜单一起消失：先把焦点交回菜单键，弹窗关闭时才有处可还
+        if (isMobileMenuOpen) mobileToggle.current?.focus();
         closeMenus();
         setIsSupportOpen(true);
     };
+
+    // 后台里不放宣传导航，只留标志回官网
+    if (/^\/[^/]+\/admin(\/|$)/.test(pathname)) {
+        return (
+            <header className="fixed inset-x-0 top-0 z-50 border-b border-king-forest/10 bg-white/95 backdrop-blur-xl" data-site-header>
+                <div className="mx-auto flex h-18 max-w-[1160px] items-center px-5 lg:px-10">
+                    <Link href={`/${lang}`} className="flex min-h-11 items-center gap-2 rounded-md text-sm text-neutral-gray-dark hover:text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest">
+                        <ChevronLeft aria-hidden className="h-4 w-4" strokeWidth={1.75} />
+                        <img src="/logo.png" alt={nav.homeAria} className="max-h-7 w-auto" />
+                    </Link>
+                </div>
+            </header>
+        );
+    }
 
     return (
         <header className="fixed inset-x-0 top-0 z-50 border-b border-king-forest/10 bg-white/95 backdrop-blur-xl" data-site-header>
@@ -199,11 +252,11 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                 <Link href={`/${lang}`} className="flex min-h-11 min-w-0 items-center md:shrink-0 gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest" aria-label={nav.homeAria}>
                     <img src="/logo.png" alt="AI WorkDeck" className="max-h-7 w-auto max-w-full" />
                 </Link>
-                <span className={cn("max-w-20 shrink-0 border-s border-king-forest/15 ps-3 text-xs font-medium text-king-forest min-[360px]:max-w-none", showSupport && "hidden lg:block")}>
+                <span className={cn("max-w-20 shrink-0 border-s border-king-forest/15 ps-3 text-xs font-medium text-king-forest min-[360px]:max-w-none", showSupport && "hidden", showSupport && fit.version)}>
                     {communityLabel}
                 </span>
 
-                <nav aria-label={nav.mainNavAria} className="ms-auto hidden items-center gap-1 xl:flex">
+                <nav aria-label={nav.mainNavAria} className={cn('ms-auto hidden items-center gap-1', fit.nav)}>
                     {navLinks.map(link => (
                         <Link key={link.href} href={link.href} onClick={closeMenus} className={cn(linkStyle, 'whitespace-nowrap')} aria-current={pathname === link.href ? 'page' : undefined}>
                             {link.label}
@@ -212,7 +265,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                     <div ref={exploreContainer} className="relative" onBlur={event => {
                         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setIsExploreOpen(false);
                     }}>
-                        <button ref={exploreToggle} type="button" className={cn(linkStyle, 'gap-1')} aria-expanded={isExploreOpen} aria-controls="explore-navigation" onClick={() => setIsExploreOpen(!isExploreOpen)}>
+                        <button ref={exploreToggle} type="button" className={cn(linkStyle, 'gap-1 whitespace-nowrap')} aria-expanded={isExploreOpen} aria-controls="explore-navigation" onClick={() => setIsExploreOpen(!isExploreOpen)}>
                             {nav.explore}
                             <ChevronDown aria-hidden className={cn('h-3.5 w-3.5 transition-transform', isExploreOpen && 'rotate-180')} />
                         </button>
@@ -228,8 +281,8 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                     </div>
                 </nav>
 
-                <div className="ms-auto flex shrink-0 items-center gap-1 xl:ms-0 xl:gap-2">
-                    {showSupport && <button type="button" className={cn(linkStyle, 'hidden gap-2 xl:inline-flex')} onClick={openSupport}><Heart aria-hidden className="h-4 w-4" />{nav.donate}</button>}
+                <div className={cn('ms-auto flex shrink-0 items-center gap-1', fit.actions)}>
+                    {showSupport && <button type="button" aria-label={nav.donateAria} title={nav.donateAria} className={cn(linkStyle, 'hidden min-w-11 justify-center gap-2 whitespace-nowrap', fit.donate)} onClick={openSupport}><Heart aria-hidden className="h-4 w-4" /><span className={fit.donateText}>{nav.donate}</span></button>}
                     <div
                         ref={langContainer}
                         className="relative"
@@ -271,7 +324,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                                         }}
                                         placeholder={pickerLabels.searchPlaceholder}
                                         aria-label={pickerLabels.searchPlaceholder}
-                                        className="h-9 w-full rounded-lg border border-king-forest/15 bg-neutral-gray-pale/50 ps-8 pe-2.5 text-xs text-neutral-dark-bg placeholder:text-neutral-gray-medium focus:border-king-forest focus:bg-white focus:outline-none"
+                                        className="h-11 w-full rounded-lg border border-king-forest/15 bg-neutral-gray-pale/50 ps-8 pe-2.5 text-xs text-neutral-dark-bg placeholder:text-neutral-gray-medium focus:border-king-forest focus:bg-white focus:outline-none"
                                     />
                                 </div>
                                 <div className="max-h-72 overflow-y-auto">
@@ -281,7 +334,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                                         role="option"
                                         aria-selected={cookieMode === 'system'}
                                         onClick={() => selectLocale('system')}
-                                        className="flex min-h-9 w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs font-medium text-neutral-gray-dark transition-colors hover:bg-neutral-gray-pale focus-visible:bg-neutral-gray-pale focus-visible:outline-none"
+                                        className="flex min-h-11 w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs font-medium text-neutral-gray-dark transition-colors hover:bg-neutral-gray-pale focus-visible:bg-neutral-gray-pale focus-visible:outline-none"
                                     >
                                         <span>{pickerLabels.followSystem}</span>
                                         {cookieMode === 'system' && <Check aria-hidden className="h-3.5 w-3.5 shrink-0 text-king-forest" />}
@@ -306,7 +359,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                                                     dir={meta.dir}
                                                     onClick={() => selectLocale(code)}
                                                     className={cn(
-                                                        'flex min-h-9 w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs transition-colors hover:bg-neutral-gray-pale focus-visible:bg-neutral-gray-pale focus-visible:outline-none',
+                                                        'flex min-h-11 w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs transition-colors hover:bg-neutral-gray-pale focus-visible:bg-neutral-gray-pale focus-visible:outline-none',
                                                         isCurrent ? 'font-semibold text-king-forest' : 'text-neutral-gray-dark'
                                                     )}
                                                 >
@@ -320,29 +373,29 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                             </div>
                         )}
                     </div>
-                    <div className="hidden xl:block [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:justify-center [&_a]:rounded-md [&_a]:focus-visible:outline-none [&_a]:focus-visible:ring-2 [&_a]:focus-visible:ring-king-forest"><NavAuth lang={lang} onDark={false} signInLabel={nav.signIn} /></div>
+                    <div className="hidden whitespace-nowrap lg:block [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:justify-center [&_a]:rounded-md [&_a]:focus-visible:outline-none [&_a]:focus-visible:ring-2 [&_a]:focus-visible:ring-king-forest"><NavAuth lang={lang} onDark={false} signInLabel={nav.signIn} /></div>
                 </div>
 
                 <div className="hidden shrink-0 items-center gap-2 md:flex">
                     {/* 开源项目的导航右上放 GitHub 与实时 Star 数（所有者 2026-12-11 恢复；拿不到就只显示「GitHub」）。
                         在线试用仍在首页 Hero 与手机菜单里，这里只留一个主行动。 */}
-                    <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={nav.starAria} className="inline-flex h-9 items-center gap-2 rounded-lg border border-king-forest/15 bg-white px-3 text-[13px] font-medium text-neutral-dark-bg transition-colors hover:border-king-forest/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2">
+                    <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={nav.starAria} className="inline-flex h-11 items-center gap-2 rounded-lg border border-king-forest/15 bg-white px-3 text-[13px] font-medium text-neutral-dark-bg transition-colors hover:border-king-forest/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2">
                         <Star aria-hidden className="h-3.5 w-3.5" />
                         GitHub
-                        <GithubStarCount initial={githubStars} bcp47={currentMeta.bcp47} className="border-s border-king-forest/15 ps-2 font-mono text-[12px] text-king-forest" />
+                        <GithubStarCount initial={githubStars} bcp47={currentMeta.bcp47} className={cn('border-s border-king-forest/15 ps-2 font-mono text-[12px] text-king-forest', fit.star)} />
                     </a>
                     <Button asChild size="sm"><Link href={`/${lang}/start`}>{nav.download}</Link></Button>
                 </div>
 
-                {showSupport && <button type="button" onClick={openSupport} aria-label={nav.donateAria} title={nav.donateAria} className={cn(linkStyle, 'hidden min-w-11 shrink-0 justify-center gap-2 md:max-xl:inline-flex')}><Heart aria-hidden className="h-4 w-4" /><span className="hidden min-[360px]:inline">{nav.donate}</span></button>}
+                {showSupport && <button type="button" onClick={openSupport} aria-label={nav.donateAria} title={nav.donateAria} className={cn(linkStyle, 'hidden min-w-11 shrink-0 justify-center gap-2', fit.menuDonate)}><Heart aria-hidden className="h-4 w-4" /><span className="hidden min-[360px]:inline">{nav.donate}</span></button>}
                 <Button asChild size="sm" className="hidden shrink-0 min-[360px]:inline-flex md:hidden"><Link href={`/${lang}/start`}>{nav.download}</Link></Button>
-                <button ref={mobileToggle} type="button" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest xl:hidden" aria-label={isMobileMenuOpen ? nav.closeNavAria : nav.openNavAria} aria-expanded={isMobileMenuOpen} aria-controls="mobile-navigation" onClick={() => { setIsMobileMenuOpen(!isMobileMenuOpen); setIsLangOpen(false); }}>
+                <button ref={mobileToggle} type="button" className={cn('inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest', fit.menuOnly)} aria-label={isMobileMenuOpen ? nav.closeNavAria : nav.openNavAria} aria-expanded={isMobileMenuOpen} aria-controls="mobile-navigation" onClick={() => { setIsMobileMenuOpen(!isMobileMenuOpen); setIsLangOpen(false); }}>
                     {isMobileMenuOpen ? <X aria-hidden /> : <Menu aria-hidden />}
                 </button>
             </div>
 
             {isMobileMenuOpen && (
-                <nav id="mobile-navigation" aria-label={nav.mobileNavAria} className="absolute inset-x-0 top-18 max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-king-forest/10 bg-white px-4 pb-6 pt-2 shadow-lg shadow-king-forest/5 xl:hidden">
+                <nav id="mobile-navigation" aria-label={nav.mobileNavAria} className={cn('absolute inset-x-0 top-18 max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-king-forest/10 bg-white px-4 pb-6 pt-2 shadow-lg shadow-king-forest/5', fit.menuOnly)}>
                     {/* 网页版降为 /start 页的次要选项（首次加载约 100MB、AI 需登录，不适合作为首印象入口） */}
                     <div className="mb-3 border-b border-king-forest/10 pb-4">
                         <Button asChild className="w-full"><Link href={`/${lang}/start`} onClick={closeMenus}>{dict.common.webWorkbench.download}</Link></Button>
@@ -378,14 +431,14 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                                         onChange={e => setLangQuery(e.target.value)}
                                         placeholder={pickerLabels.searchPlaceholder}
                                         aria-label={pickerLabels.searchPlaceholder}
-                                        className="h-9 w-full rounded-lg border border-king-forest/15 bg-white ps-8 pe-2.5 text-xs text-neutral-dark-bg placeholder:text-neutral-gray-medium focus:border-king-forest focus:outline-none"
+                                        className="h-11 w-full rounded-lg border border-king-forest/15 bg-white ps-8 pe-2.5 text-xs text-neutral-dark-bg placeholder:text-neutral-gray-medium focus:border-king-forest focus:outline-none"
                                     />
                                 </div>
                                 <div className="grid max-h-60 grid-cols-1 gap-0.5 overflow-y-auto min-[420px]:grid-cols-2">
                                     <button
                                         type="button"
                                         onClick={() => selectLocale('system')}
-                                        className="flex min-h-9 items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs font-medium text-neutral-gray-dark transition-colors hover:bg-white min-[420px]:col-span-2"
+                                        className="flex min-h-11 items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs font-medium text-neutral-gray-dark transition-colors hover:bg-white min-[420px]:col-span-2"
                                     >
                                         <span>{pickerLabels.followSystem}</span>
                                         {cookieMode === 'system' && <Check aria-hidden className="h-3.5 w-3.5 shrink-0 text-king-forest" />}
@@ -401,7 +454,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                                                 dir={meta.dir}
                                                 onClick={() => selectLocale(code)}
                                                 className={cn(
-                                                    'flex min-h-9 items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs transition-colors hover:bg-white',
+                                                    'flex min-h-11 items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs transition-colors hover:bg-white',
                                                     isCurrent ? 'font-semibold text-king-forest' : 'text-neutral-gray-dark'
                                                 )}
                                             >

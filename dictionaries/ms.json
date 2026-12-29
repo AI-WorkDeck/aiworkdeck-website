@@ -194,7 +194,6 @@
     },
     "pricing": {
       "title": "Harga yang Ringkas dan Telus",
-      "eyebrow": "Harga",
       "subtitle": "Pilih bayar sewaktu guna, langganan peribadi atau pelaksanaan khusus.",
       "community": {
         "title": "Edisi Komuniti",
@@ -324,9 +323,8 @@
       "submitCta": "Hantar Skill"
     },
     "articlesPreview": {
-      "eyebrow": "ARTIKEL",
       "title": "Lihat penggunaannya dalam perkara sebenar",
-      "desc": "Kami menulis panduan produk dan nota di Akaun Rasmi WeChat kami. Setiap kad membuka artikel penuh di WeChat.",
+      "desc": "Kami menulis panduan produk dan nota di Akaun Rasmi WeChat kami.",
       "readOnWechat": "Baca di WeChat",
       "browseAll": "Semua artikel"
     },
@@ -336,7 +334,7 @@
     "title": "Cara kami menggunakannya dalam kes: catatan WeChat",
     "metaDescription": "Panduan produk dan nota yang diterbitkan AI WorkDeck di WeChat: litigasi, usaha wajar dan aliran kerja desktop untuk perkara sebenar yang lain.",
     "eyebrow": "ARTIKEL · WECHAT",
-    "subtitle": "Tinjauan produk dan nota yang kami terbitkan di Akaun Rasmi WeChat kami. Setiap satu akan dibuka dalam WeChat.",
+    "subtitle": "Tinjauan produk dan nota yang kami terbitkan di Akaun Rasmi WeChat kami.",
     "readOnWechat": "Baca di WeChat",
     "sourceNote": "Artikel diterbitkan di Akaun Rasmi WeChat kami."
   },
@@ -877,6 +875,8 @@
         "ai_cancelled": "Penjanaan dibatalkan."
       },
       "consent": "Saya memahami bahwa ringkasan ini akan dihantar ke OpenRouter, Inc. (Amerika Syarikat) untuk menjana draf, dan saya bersetuju dengan pemindahan tersebut.",
+      "consentMainland": "Ringkasan ini akan dihantar melalui pelayan AI WorkDeck di China ke Alibaba Cloud Model Studio, tempat model yang dipilih menulis draf. Ia mungkin diproses di luar tanah besar China (lihat senarai model dan penerima). Saya bersetuju dengan penghantaran ini.",
+      "consentMainlandLink": "Senarai model dan penerima",
       "consentLink": "Dasar Privasi · pemindahan merentasi sempadan",
       "progress": "Sedang menjana — {chars} aksara setakat ini, {seconds} saat berlalu",
       "cancel": "Batal",
@@ -884,7 +884,7 @@
       "progressReasoning": "Fikiran mendalam — {chars} aksara penaakulan, {seconds} saat berlalu",
       "modelLabel": "Model",
       "deepHint": "Model fikiran mendalam lebih perlahan tetapi lebih menyeluruh — sila bersabar",
-      "billingCharged": "Penggunaan ini menelan kos {amount}, ditolak daripada baki anda",
+      "billingCharged": "Penggunaan ini menelan kos kira-kira {amount}, ditanggung oleh baki anda",
       "billingOnHouse": "Penggunaan ini menelan kos {amount} — baki tidak mencukupi, kali ini percuma daripada kami",
       "billingBalance": "Baki {balance}"
     },
@@ -920,7 +920,7 @@
         "publishHint": "Penerbitan akan menyenaraikannya di Pasaran."
       },
       "billing": {
-        "charged": "Pusingan ini menelan kos {amount}, ditolak daripada baki anda",
+        "charged": "Pusingan ini menelan kos kira-kira {amount}, ditanggung oleh baki anda",
         "onHouse": "Pusingan ini menelan kos {amount} — baki tidak mencukupi, kali ini percuma"
       },
       "balanceLine": "Baki {balance} · Penjanaan dikenakan mengikut kos sebenar, kredit pendaftaran digunakan dahulu",
@@ -974,7 +974,7 @@
   },
   "authPage": {
     "loginTitle": "Daftar masuk",
-    "registerTitle": "Daftar",
+    "registerTitle": "Cipta akaun",
     "loginTab": "Daftar masuk",
     "registerTab": "Daftar",
     "account": "Nama pengguna atau e-mel",
@@ -992,6 +992,7 @@
     "submitNew": "Hantar Skill baharu",
     "viewPublic": "Lihat profil awam",
     "errors": {
+      "terms_required": "Terma telah dikemas kini. Muat semula halaman dan cuba lagi.",
       "invalid_credentials": "Nama pengguna atau kata laluan tidak betul",
       "invalid_username": "Format nama pengguna tidak sah",
       "invalid_email": "Masukkan alamat e-mel yang sah",
@@ -1040,6 +1041,9 @@
     "agreeMid": " dan ",
     "privacyLink": "Dasar Privasi",
     "agreeSuffix": ", yang termasuk had liabiliti dan klausa timbang tara.",
+    "agreeBoxPrefix": "Saya telah membaca dan bersetuju dengan ",
+    "agreeBoxSuffix": ", yang termasuk had liabiliti dan klausa timbang tara.",
+    "agreeBoxNeeded": "Tandakan kotak ini untuk meneruskan.",
     "siteNoticeBody": "Ini adalah akaun {site} anda. {other} menjalankan sistem akaun yang berasingan: baki akaun, Credits, pembelian dan kunci akaun tidak dikongsi, dan anda perlu mendaftar di sana secara berasingan.",
     "siteNoticeLink": "Pergi ke {other}",
     "phoneTab": "Telefon",
@@ -1142,7 +1146,9 @@
     "recharge": "Tambah nilai",
     "ledgerTitle": "Transaksi",
     "ledgerEmpty": "Tiada transaksi lagi",
-    "aiCarryLine": "Caj AI yang kecil dijumlahkan dan ditolak daripada baki anda dalam sen penuh. Belum ditolak: {amount}.",
+    "aiCarryLine": "Caj kecil dijumlahkan dan ditolak daripada baki anda dalam gandaan {unit}. Belum ditolak: {amount}.",
+    "searchPriceCorrection": "Pembetulan harga carian web",
+    "backgroundModelRefund": "Pemprosesan latar belakang menggunakan model yang lebih mahal; perbezaannya telah dikembalikan",
     "colTime": "Masa",
     "colKind": "Jenis",
     "colAmount": "Jumlah",
@@ -1175,7 +1181,9 @@
     "qrHint": "Bayaran disahkan secara automatik selepas anda membayar",
     "rechargeSuccess": "Tambah nilai berjaya, baki dikemas kini",
     "payConfirmed": "Bayaran disahkan, pesanan anda telah selesai",
-    "rechargeTimeout": "Pembayaran tamat masa, sila mula semula",
+    "rechargeTimeout": "Pembayaran belum disahkan. Jika anda sudah membayar, jangan bayar sekali lagi: jumlahnya dikreditkan secara automatik selepas disahkan. Jika belum, anda masih boleh mengimbas kod di atas.",
+    "codeExpired": "Kod ini telah tamat tempoh. Jika anda sudah membayar, jangan bayar sekali lagi: bayaran direkodkan secara automatik selepas disahkan. Jika belum, dapatkan kod baharu.",
+    "newCode": "Dapatkan kod baharu",
     "rechargeFailed": "Pembayaran gagal",
     "rechargePendingTitle": "Bayaran belum disahkan",
     "rechargePendingHint": "Jika anda telah membayar, muat semula halaman ini sebentar lagi untuk melihat hasilnya. Jika masih belum diterima, hubungi kami dengan nombor pesanan anda.",
@@ -1256,8 +1264,14 @@
       "Kemahiran, pemalam dan ciri yang anda beli tidak boleh dipulihkan, dan tidak akan dipindahkan ke laman lain.",
       "Baki tambah nilai tidak dikembalikan semasa pemadaman: selagi baki boleh dikembalikan masih ada, e-mel kami untuk mengaturkan bayaran balik dahulu, kemudian padam. Kredit Ganjaran terbatal mengikut terma.",
       "Rekod transaksi tidak boleh dipadam kerana penyimpanan diwajibkan oleh undang-undang, tetapi rekod tersebut tidak lagi mengandungi identiti anda.",
+      "Jika kami menyimpan rekod bahawa anda bersetuju, atau menarik balik persetujuan, bahawa kandungan AI mungkin diproses di luar tanah besar China, rekod itu (ID akaun, kandungan dan masa setiap persetujuan atau penarikan balik, versi notis dan sumber rekod) disimpan sebagai bukti selama 3 tahun selepas pemadaman, kemudian dipadamkan. Jika ada aduan, pertanyaan pengawal selia atau pertikaian, rekod disimpan sehingga selesai.",
+      "Alamat profil awam anda tidak akan berfungsi lagi.",
+      "Nama pengguna anda tidak boleh digunakan lagi, dan orang lain juga tidak boleh mendaftarkannya.",
       "Kemahiran dan pemalam yang anda hantar kekal di marketplace (dikreditkan kepada \"Pengguna yang dipadam\", dan yang berbayar ditukar kepada percuma); salinan yang telah diedarkan tidak terjejas."
     ],
+    "dangerOpenRequest": "Anda masih mempunyai permintaan yang belum selesai. Kami akan menyimpannya sehingga selesai dan membalas anda melalui e-mel. Selepas selesai, kami hanya menyimpan nombor permintaan, jenis, tarikh dan status, dan memadamnya 3 tahun selepas permintaan selesai.",
+    "dangerOpenRequestNoEmail": "Anda masih mempunyai permintaan yang belum selesai. Kami akan menyimpannya sehingga selesai. Selepas selesai, kami hanya menyimpan nombor permintaan, jenis, tarikh dan status, dan memadamnya 3 tahun selepas permintaan selesai.",
+    "dangerAppleRenew": "Memadam akaun tidak membatalkan langganan Apple yang diperbaharui secara automatik. Batalkan dahulu dalam tetapan langganan Apple.",
     "dangerConfirmHint": "Untuk pengesahan, taip nama pengguna anda dengan tepat:",
     "dangerConfirmPlaceholder": "Taip nama pengguna anda",
     "dangerCancel": "Batal",
@@ -1265,10 +1279,12 @@
     "dangerDeleting": "Memadam…",
     "dangerMismatch": "Tidak sepadan. Taip nama pengguna yang ditunjukkan di atas, aksara demi aksara.",
     "dangerUnauthorized": "Sesi anda telah tamat. Muat semula halaman, log masuk semula dan cuba lagi.",
-    "dangerFailed": "Pemadaman tidak berjaya. Tiada apa-apa yang berubah — sila cuba lagi nanti.",
+    "dangerFailed": "Akaun anda belum dipadam. Sila cuba lagi.",
     "dangerBlockedTitle": "Akaun ini tidak boleh dipadam secara layan diri buat masa ini",
     "dangerBlockedAction": "E-mel {email} dan kami akan mengurusnya",
     "dangerDoneTitle": "Akaun telah dipadam",
+    "dangerClosedTitle": "Akaun ditutup",
+    "dangerCleaning": "Akaun anda telah ditutup. Data yang tinggal akan dipadam dalam beberapa minit. Anda tidak perlu berbuat apa-apa lagi.",
     "dangerDoneLead": "Berikut ialah apa yang telah dilakukan:",
     "dangerDoneBtn": "Baik, faham",
     "joinedAt": "Telah menyertai",
@@ -1383,6 +1399,11 @@
     "teamFirmRemoveTeamConfirm": "Pasukan ini tidak lagi dikira dalam papan pemuka firma. Buang pasukan ini?",
     "teamFirmLeave": "Keluar dari firma",
     "teamFirmLeaveConfirm": "Pasukan ini tidak lagi dikira dalam papan pemuka firma. Keluar dari firma?",
+    "teamRemoveCodeNote": "Kod jemputan semasa tidak akan berfungsi lagi, jadi hantarkan kod baharu kepada sesiapa yang belum menyertai.",
+    "teamFirmRemoveCodeNote": "Kod jemputan firma semasa tidak akan berfungsi lagi, jadi hantarkan kod baharu kepada pasukan yang belum menyertai.",
+    "teamRemoveInvitesNote": "Jemputan belum diterima yang dihantar oleh orang ini akan dibatalkan: {n}.",
+    "teamRemoveDone": "Telah dibuang",
+    "teamRemoveDoneDesc": "Kod jemputan lama tidak lagi berfungsi. Gunakan kod baharu ini.",
     "teamDashboardTitle": "Papan pemuka penggunaan",
     "teamRange7": "7 hari",
     "teamRange30": "30 hari",
@@ -1413,7 +1434,8 @@
     "teamMinutesOnly": "{m} min",
     "teamActionFailed": "Sesuatu telah berlaku, sila cuba lagi",
     "teamErrors": {
-      "bad_code": "Kod jemputan itu salah atau telah tamat tempoh. Sila semak dan cuba lagi.",
+      "bad_code": "Kod jemputan itu salah atau tidak lagi sah. Semak kod itu atau minta kod baharu.",
+      "invite_not_found": "Jemputan ini tidak lagi sah. Minta pentadbir pasukan menjemput anda semula.",
       "already_in_team": "Anda sudah berada dalam satu pasukan — keluar dahulu sebelum menyertai pasukan lain.",
       "forbidden": "Anda tidak mempunyai kebenaran untuk melakukan itu.",
       "owner_cannot_leave": "Pemilik pasukan tidak boleh keluar dari pasukan. Serahkan pasukan tersebut terlebih dahulu.",
@@ -1497,7 +1519,60 @@
       "fetchedAt": "Dikemas kini {time}"
     },
     "rechargeProTip": "Tip: Personal Pro kini {intro}/bln (biasa {monthly}/bln) termasuk {monthlyCredits} Credits setiap 30 hari dan storan awan 3GB.",
-    "rechargeProTipCta": "Dapatkan Personal Pro dengan ¥9.9 ->"
+    "rechargeProTipCta": "Dapatkan Personal Pro dengan ¥9.9 ->",
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    }
+  },
+  "accountRequest": {
+    "title": "Hantar permintaan",
+    "desc": "Minta bayaran balik, salinan data anda, atau perkara lain tentang maklumat peribadi anda di sini.",
+    "kindLabel": "Jenis permintaan",
+    "kindRefund": "Bayaran balik",
+    "kindExport": "Eksport data saya",
+    "kindOther": "Permintaan maklumat peribadi lain",
+    "detailsLabel": "Butiran (pilihan)",
+    "detailsHint": "Sehingga {n} aksara, tanpa lampiran. Jangan masukkan kata laluan.",
+    "submit": "Hantar",
+    "doneNumber": "Nombor permintaan {id}",
+    "doneKeep": "Sila simpan nombor ini.",
+    "another": "Hantar satu lagi",
+    "listTitle": "Permintaan anda",
+    "statusReceived": "Diterima",
+    "statusProcessing": "Sedang diproses",
+    "statusDone": "Selesai",
+    "deletePrompt": "Mahu memadam akaun anda?",
+    "deleteLink": "Padam akaun",
+    "signedOutLink": "Tidak dapat log masuk? Hantar permintaan",
+    "signedOutDesc": "Masukkan e-mel yang anda gunakan semasa mendaftar. Selepas mengesahkannya dengan kod, anda boleh menghantar tanpa log masuk.",
+    "backToSignIn": "Kembali ke log masuk",
+    "tooLong": "Butiran boleh mengandungi sehingga {n} aksara. Sila pendekkan teks.",
+    "tooManyToday": "Anda telah mencapai had permintaan hari ini. Sila cuba lagi esok.",
+    "codeCooldown": "Sila tunggu seminit dan cuba lagi."
   },
   "purchase": {
     "buy": "Beli",
@@ -1511,7 +1586,10 @@
     "success": "Pembelian selesai",
     "successHint": "Hak tersebut berada dalam akaun anda; sambungkan aplikasi desktop untuk menggunakannya.",
     "close": "Tutup",
-    "timeout": "Pembayaran tamat masa, sila mula semula",
+    "timeout": "Pembayaran belum disahkan. Jika anda sudah membayar, jangan bayar sekali lagi: jumlahnya dikreditkan secara automatik selepas disahkan. Jika belum, anda masih boleh mengimbas kod di atas.",
+    "expired": "Kod ini telah tamat tempoh. Jika anda sudah membayar, jangan bayar sekali lagi: bayaran direkodkan secara automatik selepas disahkan. Jika belum, dapatkan kod baharu.",
+    "expiredTitle": "Bayaran belum disahkan",
+    "newCode": "Dapatkan kod baharu",
     "failed": "Pembayaran gagal",
     "retry": "Cuba lagi",
     "creating": "Mencipta pesanan…",
@@ -1563,7 +1641,7 @@
     "subtitle": "Beritahu kami apa yang anda mahu AI WorkDeck lakukan untuk anda",
     "intro": "Terangkan masalah yang anda mahu produk selesaikan atau ciri yang anda harapkan wujud. Setiap cadangan terus masuk ke barisan tapisan kami dan dibaca oleh penyelenggara; jika anda tinggalkan maklumat kontak, kami akan menghubungi anda apabila ia diterima pakai atau memerlukan penjelasan.",
     "fields": {
-      "text": "Apa yang anda perlukan?",
+      "text": "Apa yang anda perlukan? (wajib)",
       "textPlaceholder": "cth. Saya mahu semakan kontrak mengikut senarai semak firma saya satu demi satu… Semakin konkrit senario, semakin mudah untuk diberi keutamaan.",
       "contact": "Kontak (pilihan)",
       "contactPlaceholder": "E-mel / telefon / WeChat",
@@ -1580,7 +1658,8 @@
       "invalid": "Penerangan terlalu pendek atau tidak sah. Sila kembangkan dan cuba lagi.",
       "rate_limited": "Terlalu banyak penyerahan. Sila cuba lagi dalam satu jam.",
       "quota": "Anda telah mencapai had penyerahan hari ini. Sila kembali esok.",
-      "server": "Penyerahan gagal. Sila cuba lagi kemudian."
+      "server": "Penyerahan gagal. Sila cuba lagi kemudian.",
+      "missing": "Sila terangkan keperluan anda, sekurang-kurangnya 5 aksara."
     }
   },
   "updatesPage": {
@@ -1668,6 +1747,41 @@
         "Arkib kes: himpunkan fail dan sejarah versi sesuatu kes dalam satu arkib, dan semak pada bila-bila masa sama ada sesuatu fail telah diubah.",
         "Penyuntingan lebih lancar: dokumen tidak lagi sekali-sekala tersekat semasa dibuka. Dokumen Word dibuka tanpa melompat atau berkelip, dan anda boleh menatal dengan Page Up dan Page Down.",
         "0.97.1: sambungan akan beralih kepada tandatangan keselamatan baharu. Sambungan yang sudah dipasang terus berfungsi. Untuk memasang sambungan dengan tandatangan baharu, kemas kini kepada versi ini dahulu."
+      ]
+    },
+    "release0980": {
+      "headline": "Ruang “Pembantu” baharu; Windows kini juga boleh bertukar antara “Sembang” dan “Meja Kerja”",
+      "knownIssues": {
+        "title": "Isu yang diketahui: kandungan boleh hilang dalam keadaan berikut",
+        "items": [
+          {
+            "what": "Teks yang baru anda ubah dalam kotak teks PowerPoint atau sel Excel mungkin tidak ditulis ke dalam fail semasa disimpan, walaupun “Disimpan” dipaparkan. Ini lebih kerap berlaku di Windows.",
+            "workaround": "Buat masa ini: selepas menyimpan, tutup fail dan buka semula untuk menyemaknya. Buat perubahan penting pada pembentangan dan hamparan dalam PowerPoint, Excel atau WPS. Versi terdahulu juga mempunyai masalah ini. Pembaikan untuk PowerPoint dirancang dalam 0.98.1; kandungan sel Excel yang belum disahkan dengan Enter akan dibaiki dalam versi akan datang."
+          },
+          {
+            "what": "Di Mac dan Windows, fail asal akan hilang jika anda hanya menukar huruf besar/kecil pada nama fail, atau mengimport, memuat naik, menyalin, mengalihkan atau menyahzip fail yang namanya hanya berbeza huruf besar/kecil daripada fail sedia ada.",
+            "workaround": "Buat masa ini: untuk menukar huruf besar/kecil, tukar dahulu kepada nama lain, kemudian kepada nama yang dikehendaki. Sebelum menambah fail, pastikan tiada fail yang namanya hanya berbeza huruf besar/kecil. Versi terdahulu juga mempunyai masalah ini. Pembaikan dirancang dalam 0.98.1."
+          },
+          {
+            "what": "Dalam projek yang failnya disimpan di dalam aplikasi, menamakan semula folder dan kemudian menggunakan semula nama lamanya boleh menyebabkan fail yang sama nama dalam kedua-dua folder saling menimpa. Projek yang dibuka daripada folder pada komputer anda tidak terjejas.",
+            "workaround": "Buat masa ini: selepas menamakan semula folder, jangan cipta, import atau namakan folder lain dengan nama lama. Versi terdahulu juga mempunyai masalah ini. Pembaikan dirancang dalam 0.98.1."
+          },
+          {
+            "what": "Apabila AI mencipta pembentangan dengan nama yang sama seperti fail yang sudah ada dalam projek, fail sedia ada akan ditimpa.",
+            "workaround": "Buat masa ini: pilih nama lain sebelum menciptanya. Jika fail sudah ditimpa, kembali kepada keadaan sebelum penciptaan melalui “Versi”; seluruh projek akan turut kembali. Pembaikan dirancang dalam 0.99.0."
+          },
+          {
+            "what": "Apabila anda menyalin, mengalihkan, menamakan semula atau menyahzip fail ke lokasi yang dahulunya mempunyai fail yang sama nama dan kini berada dalam tong kitar semula, kandungan fail lama itu akan ditimpa, dan memulihkannya tidak mengembalikan kandungan tersebut. Perkara yang sama berlaku pada fail yang sama nama yang ada dalam folder pada komputer anda tetapi belum dipaparkan dalam projek.",
+            "workaround": "Buat masa ini: semak tong kitar semula dahulu. Jika ada fail yang sama nama, pulihkan fail itu atau beri nama lain kepada fail baharu. Selepas menambah fail ke dalam folder pada komputer anda, tunggu sehingga fail itu dipaparkan dalam projek. Versi terdahulu juga mempunyai masalah ini. Pembaikan dirancang selewat-lewatnya dalam 0.99.0."
+          }
+        ]
+      },
+      "items": [
+        "Ruang “Pembantu” baharu: buka dari bar kiri untuk bersembang dengan pembantu, memberinya kerja berterusan di “Arahan Tetap”, melihat perkara yang menunggu anda di “Perlu keputusan anda”, serta mengurus memori dan profilnya.",
+        "Di Windows, anda kini juga boleh bertukar antara “Sembang” dan “Meja Kerja”: gunakan Sembang untuk berbual dengan AI dan membuat draf, dan Meja Kerja untuk membuka fail kes, pepohon fail dan editor.",
+        "AI tahu keputusan anda: dalam jawapan seterusnya, AI tahu perubahan mana yang anda terima, tolak, buat asal atau ubah, termasuk selepas dimulakan semula.",
+        "Word dan Excel lebih tepat: dalam salinan bersih Word, lajur jadual yang dipadam dibuang dengan betul dan tanda perenggan yang dipadam digabungkan dengan betul. Formula Excel tanpa hasil yang disimpan dianggap tidak diketahui, bukan lagi 0.",
+        "Keselamatan: semakan hak akses projek dan fail diperketat. Jika anda mengendalikan pelayan sendiri dengan beberapa pengguna, sila kemas kini segera."
       ]
     },
     "release0960": {
@@ -1824,7 +1938,7 @@
       "wxFailed": "Tidak dapat membuka program mini. Sahkan maklumat hubungan anda dan cipta kata laluan di bawah.",
       "wxOr": "Atau sahkan maklumat hubungan anda dan cipta kata laluan di bawah",
       "readyTitle": "Akaun sedia",
-      "readyDesc": "AI WorkDeck dipasang pada komputer anda. Buka alamat di bawah dalam pelayar desktop anda dan log masuk untuk memuat turun.",
+      "readyDesc": "AI WorkDeck berfungsi pada komputer anda. Buka alamat di bawah pada komputer anda untuk memuat turunnya, kemudian log masuk dengan akaun ini.",
       "desktopStep": "Buka dalam pelayar desktop anda",
       "copyLink": "Salin pautan muat turun",
       "copied": "Disalin",
@@ -1904,8 +2018,9 @@
       },
       "login": {
         "title": "Buka aplikasi desktop dan log masuk",
-        "descPhone": "Buka AI WorkDeck — skrin log masuk adalah perkara pertama yang anda lihat. Log masuk dengan nombor telefon dan kata laluan anda. Pengguna baharu? Pilih “Belum ada kata laluan? Tetapkan satu”, sahkan nombor anda dan tetapkan kata laluan.",
-        "descEmail": "Buka AI WorkDeck — skrin log masuk adalah perkara pertama yang anda lihat. Log masuk dengan e-mel dan kata laluan anda. Pengguna baharu? Pilih “Belum ada kata laluan? Tetapkan satu”, sahkan e-mel anda dan tetapkan kata laluan.",
+        "descPhone": "Buka AI WorkDeck. Anda akan diminta log masuk apabila menggunakan AI buat kali pertama. Log masuk dengan nombor telefon dan kata laluan anda. Pengguna baharu? Pilih “Pertama kali / Cipta kata laluan”, sahkan nombor anda dan tetapkan kata laluan.",
+        "descEmail": "Buka AI WorkDeck. Anda akan diminta log masuk apabila menggunakan AI buat kali pertama. Log masuk dengan e-mel dan kata laluan anda. Pengguna baharu? Pilih “Pertama kali / Cipta kata laluan”, sahkan e-mel anda dan tetapkan kata laluan.",
+        "firstTime": "Pertama kali / Cipta kata laluan",
         "mockSubtitle": "Meja kerja AI untuk profesional undang-undang",
         "phonePlaceholder": "Nombor telefon",
         "emailPlaceholder": "Alamat e-mel",
@@ -2001,7 +2116,6 @@
       "deleteConfirm": "Pemadaman menjadikan hantaran ini tidak kelihatan kepada semua orang, secara kekal. Teruskan?"
     },
     "composer": {
-      "eyebrow": "Hantaran baharu",
       "title": "Hantaran baharu",
       "typeLabel": "Jenis",
       "typeThread": "Perbincangan",
@@ -2030,7 +2144,6 @@
       }
     },
     "chat": {
-      "eyebrow": "Bilik Sembang",
       "title": "Bilik Sembang",
       "metaDescription": "Bilik sembang AI WorkDeck: satu bilik langsung di mana peguam dan pembina teknologi undang-undang membincangkan draf, plugin dan Skill. Log masuk untuk menyertai perbualan.",
       "subtitle": "Satu bilik untuk seluruh tapak. Hanya 500 mesej terkini disimpan — perkataan hilang ditarik masa.",
@@ -2221,7 +2334,6 @@
       "agplNeed": "menawarkan WorkDeck atau terbitannya sebagai produk sumber tertutup/SaaS; menyediakan perkhidmatan rangkaian tanpa memenuhi pendedahan interaksi rangkaian AGPL; menghantar pemalam/penyesuaian proses sama milik eksklusif untuk penghantaran komersial tertutup; memerlukan tanda dagang, tanda pensijilan, atau sokongan rasmi Certified.",
       "agplFootnote": "Senarai tidak menyeluruh; butiran dalam legal/ repo (termasuk COMMERCIAL-LICENSE). Soalan: hi@aiworkdeck.com.",
       "agplLegalLink": "Lihat COMMERCIAL-LICENSE",
-      "ctaPrimary": "Muat turun percuma",
       "ctaSecondary": "Tambah nilai dan buka kunci"
     },
     "pro": {
@@ -2239,6 +2351,7 @@
       "footnote": "Kuota tamat setiap tempoh dan bukan wang tunai. Penggunaan tambahan berhenti melainkan anda mengaktifkan perbelanjaan dompet. Ciri tempatan tanpa had tidak menghapus had storan awan.",
       "checkout": {
         "choosePlan": "Pilih pelan Pro",
+        "pay": "Bayar",
         "monthly": "Bulanan",
         "perMonth": "/ bulan",
         "continue": "Bayar dengan WeChat",
@@ -2246,7 +2359,10 @@
         "scan": "WeChat Pay · Personal Pro",
         "qrHint": "Akses bermula serta-merta selepas pembayaran. Pembelian sekali sahaja — tiada pembaruan automatik.",
         "amountLabel": "Jumlah",
-        "timeout": "Pengesahan pembayaran tamat masa. Jika anda telah dicaj, semak halaman akaun anda sebentar lagi.",
+        "timeout": "Pembayaran belum disahkan. Jika anda sudah membayar, jangan bayar sekali lagi: jumlahnya dikreditkan secara automatik selepas disahkan. Jika belum, anda masih boleh mengimbas kod di atas.",
+        "expired": "Kod ini telah tamat tempoh. Jika anda sudah membayar, jangan bayar sekali lagi: bayaran direkodkan secara automatik selepas disahkan. Jika belum, dapatkan kod baharu.",
+        "expiredTitle": "Bayaran belum disahkan",
+        "newCode": "Dapatkan kod baharu",
         "failed": "Tidak dapat membuat pesanan",
         "retry": "Cuba lagi",
         "close": "Bukan sekarang",
@@ -2284,11 +2400,10 @@
       "leadNote": "E-mel kami untuk menentukan skop pelaksanaan anda dan menerima sebut harga."
     },
     "commercialBrief": {
-      "eyebrow": "Pelesenan",
       "title": "Pelesenan komersial & pensijilan",
       "body": "Melebihi AGPL, jika anda memerlukan penyampaian sumber tertutup, plugin proprietari, operasi SaaS, atau tanda pensijilan rasmi, hubungi kami mengenai pelesenan komersial dan program Certified (laluan pelaksanaan, plugin dan rakan kongsi).",
       "disclaimer": "Halaman ini tidak memberikan cap dagang atau pensijilan; penggunaan Certified / cap dagang memerlukan perjanjian bertulis.",
-      "cta": "E-mel hi@aiworkdeck.com",
+      "cta": "E-mel {email}",
       "mailSubject": "Pertanyaan mengenai pelesenan komersial / Certified AI WorkDeck"
     },
     "marketplaceAuthor": {
@@ -2316,7 +2431,7 @@
       },
       "refund": {
         "q": "Apakah polisi bayaran balik?",
-        "a": "Bayaran balik mengikut perjanjian pembelian. Untuk memohon, e-mel hi@aiworkdeck.com."
+        "a": "Bayaran balik mengikut perjanjian pembelian. Untuk memohon, e-mel {email}."
       },
       "regions": {
         "q": "Laman tanah besar vs antarabangsa?",
@@ -2374,12 +2489,13 @@
       "users": "Pengguna berdaftar",
       "usersNote": "Akaun gabungan laman China dan laman antarabangsa.",
       "installs": "Jumlah pemasangan setakat ini",
-      "installsNote": "Telemetri tanpa nama. Boleh dimatikan dan disimpan selama 24 bulan, jadi ini adalah anggaran minimum.",
+      "installsNote": "Telemetri desktop. Boleh dimatikan dan disimpan selama 24 bulan, jadi ini adalah anggaran minimum.",
       "active": "Pemasangan aktif (30 hari)",
       "activeNote": "Pemasangan yang melaporkan telemetri dalam 30 hari terakhir.",
       "downloads": "Muat turun pemasang",
       "downloadsNote": "Jumlah muat turun semua aset pemasang di GitHub Releases.",
-      "asOf": "Setakat {time}"
+      "asOf": "Setakat {time}",
+      "usageStatsStopped": "Laman antarabangsa tidak lagi menerima statistik penggunaan desktop."
     },
     "reports": {
       "eyebrow": "Separuh tahunan",
@@ -2466,7 +2582,6 @@
         "title": "IDE untuk peguam.",
         "tagline": "Ketepikan kekusutan. Kembali kepada undang-undang.",
         "lead": "Pengaturcara sudah lama ada IDE sendiri: fail, penyuntingan, carian, versi dan AI dalam satu tetingkap. AI WorkDeck membawa infrastruktur ini kepada peguam — disusun mengikut perkara, setiap jawapan bersumber, setiap perubahan direkodkan.",
-        "download": "Muat turun untuk desktop",
         "star": "Beri Star di GitHub",
         "meta": "Edisi komuniti percuma · Windows / macOS · {count} bahasa antara muka",
         "watch": "Tonton filem",
@@ -2492,7 +2607,10 @@
       },
       "zoom": {
         "label": "Tangkapan skrin produk. Halakan tetikus untuk mengezum dan meninjau; Ctrl + tatal atau cubit untuk mengezum lagi. Papan kekunci: + dan − untuk zum, kekunci anak panah untuk bergerak, Esc untuk kembali.",
-        "hint": "Seret untuk meninjau · klik untuk melepaskan"
+        "hint": "Seret untuk meninjau · klik untuk melepaskan",
+        "labelTouch": "Tangkapan skrin produk. Ketik Zum masuk untuk butiran, kemudian seret dengan satu jari, atau cubit.",
+        "zoomIn": "Zum masuk",
+        "zoomOut": "Zum keluar"
       },
       "why": {
         "eyebrow": "Mengapa IDE",
@@ -2559,7 +2677,6 @@
       "final": {
         "line1": "Kembalikan masa anda kepada amalan.",
         "line2": "Himpunkan kerja di satu tempat.",
-        "download": "Muat turun percuma",
         "star": "Beri Star di GitHub"
       }
     }
@@ -2693,7 +2810,7 @@
       "redaction": {
         "label": "Penyuntingan",
         "title": "Semak butiran sensitif sebelum berkongsi.",
-        "body": "Penyuntingan dibuka dalam panel kiri. Pilih fail, semak pratonton dan jana salinan. Tambah istilah sensitif dan pilih penggantian bernombor atau penutupan dengan tanda bintang.",
+        "body": "Penyuntingan dibuka dalam panel kiri. Pilih fail, baca keseluruhan pratonton dan jana salinan. Pengesanan automatik mungkin terlepas sesuatu; tambah apa yang terlepas sebagai istilah sensitif. Pilih penggantian bernombor atau penutupan dengan tanda bintang.",
         "points": [
           "Peraturan setempat, tanpa panggilan LLM",
           "DOCX, PDF berasaskan teks dan teks UTF-8",
@@ -2740,6 +2857,8 @@
     }
   },
   "adminSites": {
+    "priorityReview": "Perlu semakan keutamaan",
+    "reviewOverdue": "Lebih 30 hari",
     "lastLoginAt": "Log masuk terakhir",
     "lastLoginUnknown": "Tiada rekod",
     "lastLoginHint": "Log masuk berjaya ke laman web atau klien; log masuk terdahulu yang tidak direkodkan tidak dapat dipulihkan.",
@@ -2815,6 +2934,7 @@
     "retention": "Ringkasan, soalan, jawapan dan rujukan sumber disimpan dalam akaun awan anda. Menyahaktifkan pembantu memadam ringkasan dan perbualannya, bukan fail asal. Perbualan baharu tidak memadam rekod lama. Pemadaman juga boleh diminta melalui saluran pemadaman akaun dan data pada halaman ini.",
     "report": "Laporan kandungan mengandungi teks yang anda hantar secara sukarela serta rekod akaun, platform, perbualan dan pengendalian yang diperlukan. Laporan menyokong siasatan dan boleh diproses oleh perkhidmatan AI yang ditetapkan jika pengelasan automatik diaktifkan. Ciri ini tidak melampirkan keseluruhan perbualan, fail projek atau log masa jalan secara automatik.",
     "relayInbox": "**Peti masuk arahan tetap mudah alih (penyampaian secara langsung dalam memori sahaja, tiada storan awan).** Apabila anda melihat atau bertindak ke atas entri arahan tetap daripada telefon, permintaan dihantar dalam memori melalui bahagian belakang awan alat tambah kami yang sedia ada (addin.aiworkdeck.com / addin.workdeck.ai) kepada desktop anda yang dalam talian, yang mengembalikan ringkasan laporan dan melaksanakan keputusan anda secara setempat; tiada apa-apa disimpan dalam pangkalan data awan, pada cakera atau dalam log.",
+    "relayInboxIntl": "**Peti masuk arahan tetap mudah alih (penyampaian secara langsung dalam memori, tiada storan awan).** Apabila anda melihat atau bertindak ke atas entri arahan tetap daripada telefon, permintaan dihantar dalam memori melalui bahagian belakang awan alat tambah kami yang sedia ada (addin.aiworkdeck.com / addin.workdeck.ai) kepada desktop anda yang dalam talian, yang mengembalikan ringkasan laporan dan melaksanakan keputusan anda secara setempat; kandungannya tidak disimpan secara kekal dalam pangkalan data awan atau pada cakera, dan tidak ditulis ke log.",
     "relayAssistants": "**Berbual dengan pembantu dan melihat arahan tetap daripada telefon (penyampaian secara langsung, tiada storan awan).** Apabila anda melihat pembantu dan status arahan tetap pada telefon, atau berbual dengan pembantu, apa yang anda katakan, jawapan pembantu, serta nama, kandungan, nama kes, kemajuan dan perbelanjaan pembantu dan arahan tetap, termasuk nama fail yang sedang diusahakan, disampaikan secara langsung melalui awan kami antara telefon anda dengan komputer anda yang sedang dalam talian. Perbualan diproses oleh komputer anda dan disimpan padanya; awan hanya menghantarnya dalam memori dan tidak menulisnya ke pangkalan data, tidak menyimpannya pada cakera dan tidak merekodkan kandungannya. Apabila komputer anda di luar talian, telefon anda hanya menunjukkan bahawa ia di luar talian.",
     "assistantContext": "Profil dan memori pembantu hanya disimpan pada komputer anda. Apabila anda berbual dengan pembantu itu, atau apabila ia melaksanakan arahan tetap, kedua-duanya dihantar sebagai konteks kepada model AI yang anda pilih."
   },
@@ -2825,6 +2945,33 @@
   "videosPage": {
     "nonlitLangNote": "Narasi bahasa Inggeris dengan sari kata bahasa Cina terbenam dalam video.",
     "episodeEyebrow": "{series} · Episod {n}",
+    "searchPlaceholder": "Apa yang anda mahu lakukan? Cth. transkripsi rakaman",
+    "searchEmpty": "Tiada video ditemui. Cuba perkataan lain.",
+    "searchClear": "Kosongkan",
+    "searchWords": {
+      "ep-start-01": "pasang kebenaran log masuk daftar mikrofon",
+      "ep-start-03": "susun atur tetapan panel",
+      "ep-start-04": "maklum balas ralat sokongan hubungi",
+      "ep-start-05": "pembantu mengikut jadual kerja rutin arahan tetap berulang tarikh akhir perbicaraan peringatan draf",
+      "ep-lit-01": "telefon mudah alih segerak foto muat naik",
+      "ep-lit-02": "OCR pengecaman teks imej",
+      "ep-lit-03": "rakam rakaman transkripsi audio mesyuarat",
+      "ep-lit-04": "pautan dokumen sokongan petikan",
+      "ep-lit-05": "kronologi carta garis masa",
+      "ep-lit-06": "syarikat undang-undang carian",
+      "ep-lit-07": "pelayar web internet",
+      "ep-lit-08": "papan klip salin tampal",
+      "ep-lit-09": "sunting sembunyi privasi tanpa nama",
+      "ep-lit-10": "versi sejarah pulih buat asal",
+      "ep-lit-11": "tukar eksport Word ke PDF",
+      "ep-nonlit-08": "jejak perubahan semakan terima tolak kontrak",
+      "ep-nonlit-12": "usaha wajar pukal jadual",
+      "ep-team-01": "kalendar jadual beban kerja",
+      "ep-team-02": "log kerja jam bil masa",
+      "ep-team-03": "portal klien muat naik kumpul dokumen",
+      "ep-ext-01": "pasaran pasang",
+      "ep-ext-02": "minit mesyuarat transkripsi Tencent Meeting"
+    },
     "backToAll": "Semua video",
     "prev": "Sebelumnya",
     "next": "Seterusnya",
@@ -2846,6 +2993,9 @@
       "team": "Kerja berpasukan",
       "ext": "Sambungan"
     },
+    "episodeNotes": {
+      "ep-lit-09": "Pengesanan automatik mungkin terlepas sesuatu. Baca keseluruhan salinan sebelum memberikannya kepada AI."
+    },
     "episodes": {
       "ep-nonlit-01": "Usaha wajar: padankan senarai dengan lampiran asal",
       "ep-nonlit-02": "Kontrak material: semak terma utama dan dokumen sokongan",
@@ -2863,6 +3013,7 @@
       "ep-start-02": "Banyak aplikasi sembang AI, kenapa perlu ruang kerja?",
       "ep-start-03": "Boleh saya susun antara muka ikut cara sendiri?",
       "ep-start-04": "Jumpa masalah? Cara memaklumkan pembangun",
+      "ep-start-05": "Banyak kes, bimbang terlepas tarikh: bolehkah ada yang memantaunya untuk anda?",
       "ep-lit-01": "Bagaimana foto tapak masuk ke fail kes di komputer anda",
       "ep-lit-02": "Masih menaip semula teks daripada foto dan imbasan?",
       "ep-lit-03": "Tukar rakaman temu bual kepada teks dengan pantas",
@@ -2898,18 +3049,27 @@
       "registryLinkLabel": "Sistem Pendedahan Maklumat Kredit Perusahaan Kebangsaan",
       "registrationAuthority": "Pihak berkuasa pendaftaran",
       "legalRepresentative": "Wakil sah",
-      "registryText": "Cari nama berdaftar dalam bahasa Cina atau kod kredit sosial bersepadu untuk menyemak pendaftaran syarikat."
+      "registryText": "Cari nama berdaftar dalam bahasa Cina atau kod kredit sosial bersepadu untuk menyemak pendaftaran syarikat.",
+      "intl": {
+        "intro": "AI WorkDeck ialah ruang kerja AI sumber terbuka. Laman antarabangsa dikendalikan oleh {company}.",
+        "companyName": "Nama syarikat",
+        "registeredOffice": "Pejabat berdaftar",
+        "registryLinkLabel": "Carian entiti Delaware",
+        "registryText": "Cari mengikut nama syarikat atau nombor fail untuk mengesahkan pendaftaran syarikat."
+      }
     },
     "operator": "Pengendali perkhidmatan",
     "controller": "Pengawal data",
     "identity": "{role}: {company}, ditubuhkan di Beijing, China. Kod kredit sosial bersepadu: {number}. Alamat berdaftar: {address}. Hubungan: {email}.",
-    "separateServices": "{site} dan {otherSite} dikendalikan oleh syarikat yang sama. Infrastruktur, pangkalan data, akaun, kata laluan, baki, hak yang dibeli dan kunci akaun kekal berasingan dan tidak boleh dipindahkan. Untuk menggunakan laman lain, daftar secara berasingan dan rujuk terma serta dasar privasinya.",
-    "crossBorder": "Pengendali dan pengawal data berada di tanah besar China; perkhidmatan antarabangsa dihoskan di Singapura dan menggunakan pembekal dari negara lain. Jika anda berada di EEA, United Kingdom atau negara lain dengan peraturan pemindahan, data anda dipindahkan ke luar negara tersebut dalam keadaan berikut:",
+    "identityIntl": "{role}: {company}, sebuah perbadanan yang diperbadankan di Delaware, Amerika Syarikat. Nombor Fail Delaware: {number}. Pejabat berdaftar: {address}. Hubungan: {email}.",
+    "separateServices": "{site} dikendalikan oleh {mainlandCompany}. {otherSite} ialah laman antarabangsa, yang dikendalikan oleh {intlCompany} di bawah termanya sendiri. Pangkalan data, akaun, kata laluan, baki, hak yang dibeli dan kunci akaun bagi kedua-dua perkhidmatan itu adalah berasingan dan tidak boleh dipindah milik. Untuk menggunakan laman yang satu lagi, daftar di sana dan rujuk terma serta dasar privasinya.",
+    "separateServicesIntl": "{site} ialah laman antarabangsa, yang kami kendalikan. {otherSite} ialah perkhidmatan berbeza untuk tanah besar China, yang dikendalikan oleh {mainlandCompany} (“Beijing Gongfu”) di bawah termanya sendiri. Pangkalan data, akaun, kata laluan, baki, hak yang dibeli dan kunci akaun bagi kedua-dua perkhidmatan itu adalah berasingan dan tidak boleh dipindah milik. Untuk menggunakan laman yang satu lagi, daftar di sana dan rujuk terma serta dasar privasinya.",
+    "crossBorder": "Kami ialah sebuah syarikat Amerika Syarikat. Perkhidmatan utama dan pangkalan data laman antarabangsa dihoskan di Singapura. Beijing Gongfu berada di tanah besar China, memegang akaun pelayan dan akaun storan sandaran, dan dapat mengakses data di sana dari tanah besar China. Kami juga menggunakan penyedia di negara dan wilayah lain yang disenaraikan dalam klausa 6. Apabila GitHub tidak dapat dicapai, aplikasi desktop memuat turun fail kemas kini daripada www.aiworkdeck.com, sebuah pelayan di Beijing, yang menerima alamat IP anda, masa permintaan dan URL permintaan.",
     "controllerHosting": "Tanah besar China (pengawal); Singapura (pengehosan)",
     "revision": "Maklumat syarikat disemak {date}",
     "financialRetention": "Sekurang-kurangnya 7 tahun dari akhir tahun kewangan berkaitan, atau lebih lama jika dikehendaki undang-undang yang terpakai. Penutupan akaun tidak memendekkan tempoh ini; rekod disimpan dengan akses terhad untuk tujuan perakaunan sahaja.",
     "mobileHostingCn": "Pelayan dan storan objek perkhidmatan China berada di tanah besar China.",
-    "mobileHostingIntl": "Pelayan dan storan objek perkhidmatan antarabangsa berada di Singapura."
+    "mobileHostingIntl": "Perkhidmatan antarabangsa menggunakan pelayan dan storan objek di Singapura. Beijing Gongfu memegang akaun pelayan dan akaun storan sandaran, dan Zhen Shan Mei Grace Legacy Limited (Hong Kong) memegang akaun storan muat naik telefon; lihat klausa 6 Dasar Privasi laman web."
   },
   "contributorsPage": {
     "metaTitle": "Penyumbang | AI WorkDeck",
@@ -2935,5 +3095,18 @@
     "dataCreditsTitle": "Kredit data",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Penentuan negara untuk model AI menggunakan pangkalan data IP to Country Lite, dilesenkan di bawah CC BY 4.0."
-  }
+  },
+  "accountReady": {
+    "title": "Akaun anda sudah sedia",
+    "signedInAs": "Akaun: {account}",
+    "downloadMac": "Muat turun untuk Mac",
+    "downloadWin": "Muat turun untuk Windows",
+    "downloadOther": "Muat turun apl desktop",
+    "downloading": "Memuat turun",
+    "downloadingNext": "Selepas dipasang, buka apl dan log masuk dengan akaun ini.",
+    "web": "Mula sekarang dalam pelayar",
+    "webNote": "Tiada apa-apa perlu dipasang. Pembukaan pertama memuat turun kira-kira 100 MB.",
+    "account": "Pergi ke akaun saya"
+  },
+  "tushareProRequired": "Data asas Tushare disertakan dalam Pro tanpa caj bagi setiap permintaan."
 }

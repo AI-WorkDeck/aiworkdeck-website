@@ -194,7 +194,6 @@
     },
     "pricing": {
       "title": "Giá đơn giản, minh bạch",
-      "eyebrow": "Bảng giá",
       "subtitle": "Chọn trả theo mức dùng, gói đăng ký cá nhân hoặc triển khai riêng.",
       "community": {
         "title": "Bản Cộng đồng",
@@ -324,9 +323,8 @@
       "submitCta": "Gửi Skill"
     },
     "articlesPreview": {
-      "eyebrow": "BÀI VIẾT",
       "title": "Xem ứng dụng trong vụ việc thực tế",
-      "desc": "Chúng tôi viết hướng dẫn sản phẩm và ghi chú trên Tài khoản chính thức WeChat. Mỗi thẻ sẽ mở bài viết đầy đủ trên WeChat.",
+      "desc": "Chúng tôi viết hướng dẫn sản phẩm và ghi chú trên Tài khoản chính thức WeChat.",
       "readOnWechat": "Đọc trên WeChat",
       "browseAll": "Tất cả bài viết"
     },
@@ -336,7 +334,7 @@
     "title": "Chúng tôi dùng nó vào vụ việc thế nào: bài viết trên WeChat",
     "metaDescription": "Hướng dẫn sản phẩm và ghi chú mà AI WorkDeck đăng trên WeChat: kiện tụng, thẩm định và các quy trình làm việc trên máy tính cho vụ việc thực tế khác.",
     "eyebrow": "BÀI VIẾT · WECHAT",
-    "subtitle": "Các bài hướng dẫn sản phẩm và ghi chú chúng tôi đăng trên Kênh WeChat chính thức. Mỗi bài sẽ mở trong WeChat.",
+    "subtitle": "Các bài hướng dẫn sản phẩm và ghi chú chúng tôi đăng trên Kênh WeChat chính thức.",
     "readOnWechat": "Đọc trên WeChat",
     "sourceNote": "Các bài viết được đăng trên Kênh WeChat chính thức của chúng tôi."
   },
@@ -877,6 +875,8 @@
         "ai_cancelled": "Đã hủy tạo nội dung."
       },
       "consent": "Tôi hiểu rằng bản tóm tắt này sẽ được gửi đến OpenRouter, Inc. (Hoa Kỳ) để tạo bản dự thảo, và tôi đồng ý với việc chuyển dữ liệu này.",
+      "consentMainland": "Bản mô tả này sẽ được gửi qua máy chủ của AI WorkDeck tại Trung Quốc đến Alibaba Cloud Model Studio, nơi mô hình được chọn soạn bản nháp. Nội dung có thể được xử lý bên ngoài Trung Quốc đại lục (xem danh sách mô hình và bên nhận). Tôi đồng ý với việc chuyển dữ liệu này.",
+      "consentMainlandLink": "Danh sách mô hình và bên nhận",
       "consentLink": "Chính sách Quyền riêng tư · chuyển dữ liệu xuyên biên giới",
       "progress": "Đang tạo — đã có {chars} ký tự, đã trôi qua {seconds} giây",
       "cancel": "Hủy",
@@ -884,7 +884,7 @@
       "progressReasoning": "Suy nghĩ sâu — {chars} ký tự suy luận, đã trôi qua {seconds} giây",
       "modelLabel": "Mô hình",
       "deepHint": "Mô hình suy nghĩ sâu chậm hơn nhưng kỹ lưỡng hơn — vui lòng kiên nhẫn",
-      "billingCharged": "Lần chạy này tốn {amount}, đã được trừ từ số dư của bạn",
+      "billingCharged": "Lần chạy này tốn khoảng {amount}, tính vào số dư của bạn",
       "billingOnHouse": "Lần chạy này tốn {amount} — số dư không đủ, lần này miễn phí cho bạn",
       "billingBalance": "Số dư {balance}"
     },
@@ -920,7 +920,7 @@
         "publishHint": "Việc xuất bản sẽ đưa nó lên Chợ ứng dụng."
       },
       "billing": {
-        "charged": "Lượt này tốn {amount}, được trừ từ số dư của bạn",
+        "charged": "Lượt này tốn khoảng {amount}, tính vào số dư của bạn",
         "onHouse": "Lượt này tốn {amount} — số dư không đủ, lần này chúng tôi mời"
       },
       "balanceLine": "Số dư {balance} · Việc tạo nội dung được tính theo chi phí thực tế, tín dụng đăng ký được dùng trước",
@@ -974,7 +974,7 @@
   },
   "authPage": {
     "loginTitle": "Đăng nhập",
-    "registerTitle": "Đăng ký",
+    "registerTitle": "Tạo tài khoản",
     "loginTab": "Đăng nhập",
     "registerTab": "Đăng ký",
     "account": "Tên người dùng hoặc email",
@@ -992,6 +992,7 @@
     "submitNew": "Gửi Skill mới",
     "viewPublic": "Xem hồ sơ công khai",
     "errors": {
+      "terms_required": "Điều khoản đã được cập nhật. Hãy tải lại trang rồi thử lại.",
       "invalid_credentials": "Tên người dùng hoặc mật khẩu không đúng",
       "invalid_username": "Định dạng tên người dùng không hợp lệ",
       "invalid_email": "Nhập địa chỉ email hợp lệ",
@@ -1040,6 +1041,9 @@
     "agreeMid": " và ",
     "privacyLink": "Chính sách Bảo mật",
     "agreeSuffix": ", bao gồm giới hạn trách nhiệm và điều khoản trọng tài.",
+    "agreeBoxPrefix": "Tôi đã đọc và đồng ý với ",
+    "agreeBoxSuffix": ", bao gồm giới hạn trách nhiệm và điều khoản trọng tài.",
+    "agreeBoxNeeded": "Vui lòng đánh dấu vào ô này để tiếp tục.",
     "siteNoticeBody": "Đây là tài khoản {site} của bạn. {other} vận hành hệ thống tài khoản riêng biệt: tài khoản, số dư Credit, giao dịch mua và khóa tài khoản không được dùng chung, và bạn cần đăng ký riêng tại đó.",
     "siteNoticeLink": "Đi đến {other}",
     "phoneTab": "Số điện thoại",
@@ -1142,7 +1146,9 @@
     "recharge": "Nạp tiền",
     "ledgerTitle": "Giao dịch",
     "ledgerEmpty": "Chưa có giao dịch nào",
-    "aiCarryLine": "Các khoản phí AI nhỏ được cộng dồn và trừ vào số dư của bạn theo từng xu tròn. Chưa trừ: {amount}.",
+    "aiCarryLine": "Các khoản phí nhỏ được cộng dồn và trừ vào số dư của bạn theo từng bước {unit}. Chưa trừ: {amount}.",
+    "searchPriceCorrection": "Điều chỉnh giá tìm kiếm web",
+    "backgroundModelRefund": "Xử lý nền đã dùng mô hình đắt hơn; phần chênh lệch đã được hoàn lại",
     "colTime": "Thời gian",
     "colKind": "Loại",
     "colAmount": "Số tiền",
@@ -1175,7 +1181,9 @@
     "qrHint": "Thanh toán được xác nhận tự động sau khi bạn thanh toán",
     "rechargeSuccess": "Nạp tiền thành công, số dư đã được cập nhật",
     "payConfirmed": "Thanh toán đã được xác nhận, đơn hàng của bạn hoàn tất",
-    "rechargeTimeout": "Thanh toán quá thời gian, vui lòng bắt đầu lại",
+    "rechargeTimeout": "Thanh toán chưa được xác nhận. Nếu bạn đã thanh toán, đừng thanh toán lại: số tiền sẽ được ghi có tự động sau khi xác nhận. Nếu chưa, bạn vẫn có thể quét mã ở trên.",
+    "codeExpired": "Mã này đã hết hạn. Nếu bạn đã thanh toán, đừng thanh toán lại: khoản thanh toán sẽ được ghi nhận tự động sau khi xác nhận. Nếu chưa, vui lòng lấy mã mới.",
+    "newCode": "Lấy mã mới",
     "rechargeFailed": "Thanh toán thất bại",
     "rechargePendingTitle": "Thanh toán chưa được xác nhận",
     "rechargePendingHint": "Nếu bạn đã thanh toán, vui lòng làm mới trang này sau một lúc để xem kết quả. Nếu vẫn chưa thấy, hãy liên hệ với chúng tôi kèm theo số đơn hàng của bạn.",
@@ -1256,8 +1264,14 @@
       "Kỹ năng, plugin và tính năng bạn đã mua không thể khôi phục và không được chuyển sang trang web khác.",
       "Số dư nạp thêm sẽ không được hoàn lại khi xóa: trong khi còn số dư có thể hoàn lại, hãy gửi email cho chúng tôi để sắp xếp hoàn tiền trước, sau đó mới xóa. Tín dụng thưởng sẽ mất hiệu lực theo điều khoản.",
       "Bản ghi giao dịch không thể xóa vì luật yêu cầu phải lưu giữ, nhưng chúng sẽ không còn chứa danh tính của bạn.",
+      "Nếu chúng tôi có bản ghi về việc bạn đồng ý, hoặc rút lại sự đồng ý, rằng nội dung AI có thể được xử lý bên ngoài Trung Quốc đại lục, các bản ghi đó (mã tài khoản, nội dung và thời điểm của mỗi lần đồng ý hoặc rút lại, phiên bản thông báo và nguồn của bản ghi) được giữ làm bằng chứng trong 3 năm sau khi xóa, rồi bị xóa. Nếu có khiếu nại, yêu cầu của cơ quan quản lý hoặc tranh chấp, các bản ghi được giữ cho đến khi giải quyết xong.",
+      "Địa chỉ hồ sơ công khai của bạn sẽ không còn hoạt động.",
+      "Tên người dùng của bạn sẽ không thể sử dụng được nữa và không ai khác có thể đăng ký tên này.",
       "Kỹ năng và plugin bạn đã gửi sẽ vẫn còn trong marketplace (được ghi cho \"Người dùng đã xóa\", các mục trả phí sẽ chuyển thành miễn phí); các bản sao đã được phân phối không bị ảnh hưởng."
     ],
+    "dangerOpenRequest": "Bạn vẫn còn yêu cầu chưa hoàn tất. Chúng tôi sẽ giữ yêu cầu đó cho đến khi hoàn tất và trả lời bạn qua email. Sau khi hoàn tất, chúng tôi chỉ giữ mã yêu cầu, loại, ngày và trạng thái, và xóa sau 3 năm kể từ khi hoàn tất.",
+    "dangerOpenRequestNoEmail": "Bạn vẫn còn yêu cầu chưa hoàn tất. Chúng tôi sẽ giữ yêu cầu đó cho đến khi hoàn tất. Sau khi hoàn tất, chúng tôi chỉ giữ mã yêu cầu, loại, ngày và trạng thái, và xóa sau 3 năm kể từ khi hoàn tất.",
+    "dangerAppleRenew": "Xóa tài khoản không hủy đăng ký Apple tự động gia hạn. Hãy hủy trước trong cài đặt đăng ký Apple.",
     "dangerConfirmHint": "Để xác nhận, hãy nhập tên người dùng của bạn chính xác:",
     "dangerConfirmPlaceholder": "Nhập tên người dùng của bạn",
     "dangerCancel": "Hủy",
@@ -1265,10 +1279,12 @@
     "dangerDeleting": "Đang xóa…",
     "dangerMismatch": "Không khớp. Hãy nhập tên người dùng hiển thị ở trên, chính xác từng ký tự.",
     "dangerUnauthorized": "Phiên của bạn đã hết hạn. Hãy làm mới trang, đăng nhập lại và thử lại.",
-    "dangerFailed": "Xóa không thành công. Không có gì thay đổi — vui lòng thử lại sau.",
+    "dangerFailed": "Tài khoản của bạn vẫn chưa được xóa. Vui lòng thử lại.",
     "dangerBlockedTitle": "Tài khoản này hiện không thể tự xóa bằng dịch vụ tự động",
     "dangerBlockedAction": "Gửi email tới {email} và chúng tôi sẽ xử lý giúp bạn",
     "dangerDoneTitle": "Đã xóa tài khoản",
+    "dangerClosedTitle": "Tài khoản đã đóng",
+    "dangerCleaning": "Tài khoản của bạn đã được đóng. Dữ liệu còn lại sẽ được xóa trong vài phút. Bạn không cần làm gì thêm.",
     "dangerDoneLead": "Dưới đây là những gì đã được thực hiện:",
     "dangerDoneBtn": "Đã hiểu",
     "joinedAt": "Đã tham gia",
@@ -1383,6 +1399,11 @@
     "teamFirmRemoveTeamConfirm": "Nhóm này sẽ không còn được tính vào bảng điều khiển của công ty. Xóa nhóm này?",
     "teamFirmLeave": "Rời công ty",
     "teamFirmLeaveConfirm": "Nhóm này sẽ không còn được tính vào bảng điều khiển của công ty. Rời khỏi công ty?",
+    "teamRemoveCodeNote": "Mã lời mời hiện tại sẽ không còn dùng được, vì vậy hãy gửi mã mới cho những người chưa tham gia.",
+    "teamFirmRemoveCodeNote": "Mã lời mời hiện tại của công ty sẽ không còn dùng được, vì vậy hãy gửi mã mới cho những nhóm chưa tham gia.",
+    "teamRemoveInvitesNote": "Các lời mời đang chờ do người này gửi sẽ bị hủy: {n}.",
+    "teamRemoveDone": "Đã xóa",
+    "teamRemoveDoneDesc": "Mã lời mời cũ không còn dùng được. Hãy dùng mã mới này.",
     "teamDashboardTitle": "Bảng điều khiển mức sử dụng",
     "teamRange7": "7 ngày",
     "teamRange30": "30 ngày",
@@ -1413,7 +1434,8 @@
     "teamMinutesOnly": "{m} phút",
     "teamActionFailed": "Đã xảy ra lỗi, vui lòng thử lại",
     "teamErrors": {
-      "bad_code": "Mã lời mời không đúng hoặc đã hết hạn. Vui lòng kiểm tra và thử lại.",
+      "bad_code": "Mã lời mời không đúng hoặc không còn hiệu lực. Hãy kiểm tra lại hoặc xin mã mới.",
+      "invite_not_found": "Lời mời này không còn hiệu lực. Hãy nhờ quản trị viên nhóm mời bạn lại.",
       "already_in_team": "Bạn đã ở trong một nhóm — hãy rời nhóm trước khi tham gia nhóm khác.",
       "forbidden": "Bạn không có quyền thực hiện hành động đó.",
       "owner_cannot_leave": "Chủ nhóm không thể rời khỏi nhóm. Hãy bàn giao nhóm trước.",
@@ -1497,7 +1519,60 @@
       "fetchedAt": "Cập nhật {time}"
     },
     "rechargeProTip": "Mẹo: Personal Pro hiện chỉ {intro}/tháng (giá gốc {monthly}/tháng), có {monthlyCredits} Credits/30 ngày và 3GB đám mây.",
-    "rechargeProTipCta": "Chọn Personal Pro với ¥9.9 ->"
+    "rechargeProTipCta": "Chọn Personal Pro với ¥9.9 ->",
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    }
+  },
+  "accountRequest": {
+    "title": "Gửi yêu cầu",
+    "desc": "Yêu cầu hoàn tiền, xuất dữ liệu hoặc các yêu cầu khác về thông tin cá nhân của bạn tại đây.",
+    "kindLabel": "Loại yêu cầu",
+    "kindRefund": "Hoàn tiền",
+    "kindExport": "Xuất dữ liệu của tôi",
+    "kindOther": "Yêu cầu khác về thông tin cá nhân",
+    "detailsLabel": "Mô tả (không bắt buộc)",
+    "detailsHint": "Tối đa {n} ký tự, không đính kèm tệp. Vui lòng không ghi mật khẩu.",
+    "submit": "Gửi",
+    "doneNumber": "Mã yêu cầu {id}",
+    "doneKeep": "Vui lòng lưu lại mã này.",
+    "another": "Gửi yêu cầu khác",
+    "listTitle": "Yêu cầu của bạn",
+    "statusReceived": "Đã nhận",
+    "statusProcessing": "Đang xử lý",
+    "statusDone": "Đã hoàn tất",
+    "deletePrompt": "Bạn muốn xóa tài khoản?",
+    "deleteLink": "Xóa tài khoản",
+    "signedOutLink": "Không đăng nhập được? Gửi yêu cầu",
+    "signedOutDesc": "Nhập email bạn đã dùng để đăng ký. Sau khi xác nhận bằng mã, bạn có thể gửi mà không cần đăng nhập.",
+    "backToSignIn": "Quay lại đăng nhập",
+    "tooLong": "Mô tả tối đa {n} ký tự. Vui lòng rút ngắn.",
+    "tooManyToday": "Bạn đã đạt giới hạn yêu cầu trong hôm nay. Vui lòng thử lại vào ngày mai.",
+    "codeCooldown": "Vui lòng chờ một phút rồi thử lại."
   },
   "purchase": {
     "buy": "Mua",
@@ -1511,7 +1586,10 @@
     "success": "Hoàn tất mua hàng",
     "successHint": "Quyền sử dụng đã được ghi vào tài khoản của bạn; hãy kết nối ứng dụng máy tính để sử dụng.",
     "close": "Đóng",
-    "timeout": "Thanh toán quá thời gian, vui lòng bắt đầu lại",
+    "timeout": "Thanh toán chưa được xác nhận. Nếu bạn đã thanh toán, đừng thanh toán lại: số tiền sẽ được ghi có tự động sau khi xác nhận. Nếu chưa, bạn vẫn có thể quét mã ở trên.",
+    "expired": "Mã này đã hết hạn. Nếu bạn đã thanh toán, đừng thanh toán lại: khoản thanh toán sẽ được ghi nhận tự động sau khi xác nhận. Nếu chưa, vui lòng lấy mã mới.",
+    "expiredTitle": "Thanh toán chưa được xác nhận",
+    "newCode": "Lấy mã mới",
     "failed": "Thanh toán thất bại",
     "retry": "Thử lại",
     "creating": "Đang tạo đơn hàng…",
@@ -1563,7 +1641,7 @@
     "subtitle": "Hãy cho chúng tôi biết bạn muốn AI WorkDeck làm gì cho bạn",
     "intro": "Hãy mô tả vấn đề bạn muốn sản phẩm giải quyết hoặc tính năng bạn mong muốn. Mỗi đóng góp sẽ được đưa thẳng vào hàng chờ phân loại và được người duy trì đọc; nếu bạn để lại thông tin liên hệ, chúng tôi sẽ liên hệ khi đề xuất được chấp nhận hoặc cần làm rõ.",
     "fields": {
-      "text": "Bạn cần gì?",
+      "text": "Bạn cần gì? (bắt buộc)",
       "textPlaceholder": "Ví dụ: Tôi muốn việc rà soát hợp đồng tuân theo checklist của công ty từng mục một… Tình huống càng cụ thể, việc ưu tiên càng dễ dàng.",
       "contact": "Liên hệ (không bắt buộc)",
       "contactPlaceholder": "Email / điện thoại / WeChat",
@@ -1580,7 +1658,8 @@
       "invalid": "Mô tả quá ngắn hoặc không hợp lệ. Vui lòng mở rộng nội dung và thử lại.",
       "rate_limited": "Quá nhiều đề xuất. Vui lòng thử lại sau một giờ.",
       "quota": "Bạn đã đạt giới hạn gửi trong ngày. Vui lòng quay lại vào ngày mai.",
-      "server": "Gửi thất bại. Vui lòng thử lại sau."
+      "server": "Gửi thất bại. Vui lòng thử lại sau.",
+      "missing": "Vui lòng mô tả nhu cầu của bạn, ít nhất 5 ký tự."
     }
   },
   "updatesPage": {
@@ -1668,6 +1747,41 @@
         "Lưu trữ hồ sơ vụ việc: đóng gói các tệp và lịch sử phiên bản của một vụ việc thành một bản lưu trữ, và kiểm tra bất cứ lúc nào xem tệp có bị thay đổi hay không.",
         "Chỉnh sửa mượt hơn: tài liệu không còn thỉnh thoảng bị treo khi mở. Tài liệu Word mở ra không bị giật hay nhấp nháy, và bạn có thể cuộn bằng phím Page Up và Page Down.",
         "0.97.1: tiện ích mở rộng sẽ chuyển sang chữ ký bảo mật mới. Các tiện ích đã cài vẫn dùng bình thường. Để cài tiện ích phát hành với chữ ký mới, hãy cập nhật lên phiên bản này trước."
+      ]
+    },
+    "release0980": {
+      "headline": "Thêm khu vực “Trợ lý”; Windows cũng có nút chuyển “Trò chuyện / Bàn làm việc”",
+      "knownIssues": {
+        "title": "Sự cố đã biết: nội dung có thể bị mất trong các trường hợp sau",
+        "items": [
+          {
+            "what": "Chữ vừa sửa trong hộp văn bản PowerPoint hoặc ô Excel có thể không được ghi vào tệp khi lưu, dù màn hình vẫn hiện “Đã lưu”. Lỗi này hay gặp hơn trên Windows.",
+            "workaround": "Cách tránh hiện nay: sau khi lưu, hãy đóng tệp rồi mở lại để kiểm tra. Với bản trình bày và bảng tính quan trọng, hãy sửa trong PowerPoint, Excel hoặc WPS. Các phiên bản trước cũng có lỗi này. Lỗi trong PowerPoint dự kiến sửa trong bản 0.98.1; nội dung ô Excel chưa nhấn Enter sẽ được sửa trong một bản sau."
+          },
+          {
+            "what": "Trên Mac và Windows, nếu chỉ đổi chữ hoa, chữ thường trong tên tệp, hoặc nhập, tải lên, sao chép, di chuyển hay giải nén một tệp có tên chỉ khác tệp sẵn có ở chữ hoa, chữ thường, tệp gốc sẽ bị mất.",
+            "workaround": "Cách tránh hiện nay: khi muốn đổi chữ hoa, chữ thường, hãy đổi sang một tên khác trước, rồi mới đổi sang tên mong muốn. Trước khi thêm tệp, hãy kiểm tra không có tệp nào trùng tên mà chỉ khác chữ hoa, chữ thường. Các phiên bản trước cũng có lỗi này. Dự kiến sửa trong bản 0.98.1."
+          },
+          {
+            "what": "Trong các dự án lưu tệp bên trong ứng dụng, nếu đổi tên một thư mục rồi dùng lại tên cũ, các tệp trùng tên trong hai thư mục có thể ghi đè lên nhau. Dự án mở từ thư mục trên máy tính của bạn không bị ảnh hưởng.",
+            "workaround": "Cách tránh hiện nay: sau khi đổi tên thư mục, đừng dùng tên cũ để tạo, nhập hoặc đặt tên cho thư mục khác. Các phiên bản trước cũng có lỗi này. Dự kiến sửa trong bản 0.98.1."
+          },
+          {
+            "what": "Khi AI tạo bản trình bày trùng tên với một tệp đã có trong dự án, tệp đó sẽ bị ghi đè.",
+            "workaround": "Cách tránh hiện nay: chọn tên khác trước khi tạo. Nếu tệp đã bị ghi đè, hãy vào “Phiên bản” để quay lại thời điểm trước khi tạo; toàn bộ dự án sẽ cùng quay lại. Dự kiến sửa trong bản 0.99.0."
+          },
+          {
+            "what": "Khi sao chép, di chuyển, đổi tên hoặc giải nén một tệp vào vị trí mà trước đây có tệp trùng tên, nay đang nằm trong thùng rác, nội dung của tệp cũ đó sẽ bị ghi đè và khôi phục cũng không lấy lại được. Tệp trùng tên có trong thư mục trên máy tính nhưng chưa hiển thị trong dự án cũng bị như vậy.",
+            "workaround": "Cách tránh hiện nay: hãy xem thùng rác trước. Nếu có tệp trùng tên, hãy khôi phục tệp đó hoặc đặt tên khác cho tệp mới. Với tệp vừa thêm vào thư mục trên máy tính, hãy đợi tệp hiển thị trong dự án rồi mới thao tác. Các phiên bản trước cũng có lỗi này. Dự kiến sửa chậm nhất trong bản 0.99.0."
+          }
+        ]
+      },
+      "items": [
+        "Khu vực “Trợ lý” mới: mở từ thanh bên trái để trò chuyện với trợ lý, giao việc lâu dài trong “Chỉ thị thường trực”, xem những việc đang chờ bạn trong “Cần bạn quyết định”, và quản lý bộ nhớ cùng hồ sơ của trợ lý.",
+        "Windows nay cũng có nút chuyển “Trò chuyện / Bàn làm việc”: ở “Trò chuyện”, bạn trao đổi với AI và soạn thảo; ở “Bàn làm việc”, bạn mở hồ sơ vụ việc, cây tệp và trình soạn thảo.",
+        "AI biết lựa chọn của bạn: ở câu trả lời tiếp theo, AI biết bạn đã chấp nhận, từ chối, hoàn tác hay sửa lại những thay đổi nào của nó, kể cả sau khi khởi động lại.",
+        "Word và Excel chính xác hơn: khi tạo bản sạch Word, các cột bảng đã xóa được bỏ đúng và các dấu đoạn đã xóa được gộp đúng. Công thức Excel chưa có kết quả được lưu sẽ được coi là không xác định, không còn là 0.",
+        "Bảo mật: tăng cường kiểm tra quyền truy cập dự án và tệp. Nếu bạn tự vận hành máy chủ nhiều người dùng, vui lòng cập nhật sớm."
       ]
     },
     "release0960": {
@@ -1824,7 +1938,7 @@
       "wxFailed": "Không thể mở chương trình mini. Hãy xác minh thông tin liên hệ và tạo mật khẩu bên dưới.",
       "wxOr": "Hoặc xác minh thông tin liên hệ và tạo mật khẩu bên dưới",
       "readyTitle": "Tài khoản đã sẵn sàng",
-      "readyDesc": "AI WorkDeck cài đặt trên máy tính của bạn. Mở địa chỉ bên dưới trong trình duyệt máy tính và đăng nhập để tải xuống.",
+      "readyDesc": "AI WorkDeck chạy trên máy tính của bạn. Mở địa chỉ bên dưới trên máy tính để tải xuống, sau đó đăng nhập bằng tài khoản này.",
       "desktopStep": "Mở trong trình duyệt máy tính của bạn",
       "copyLink": "Sao chép liên kết tải xuống",
       "copied": "Đã sao chép",
@@ -1904,8 +2018,9 @@
       },
       "login": {
         "title": "Mở ứng dụng máy tính và đăng nhập",
-        "descPhone": "Mở AI WorkDeck — màn hình đăng nhập là thứ đầu tiên bạn thấy. Đăng nhập bằng số điện thoại và mật khẩu. Người dùng mới? Chọn “Chưa có mật khẩu? Đặt mật khẩu”, xác minh số điện thoại và đặt mật khẩu.",
-        "descEmail": "Mở AI WorkDeck — màn hình đăng nhập là thứ đầu tiên bạn thấy. Đăng nhập bằng email và mật khẩu. Người dùng mới? Chọn “Chưa có mật khẩu? Đặt mật khẩu”, xác minh email và đặt mật khẩu.",
+        "descPhone": "Mở AI WorkDeck. Ứng dụng sẽ yêu cầu bạn đăng nhập khi dùng AI lần đầu. Đăng nhập bằng số điện thoại và mật khẩu. Người dùng mới? Chọn “Lần đầu sử dụng / Tạo mật khẩu”, xác minh số điện thoại và đặt mật khẩu.",
+        "descEmail": "Mở AI WorkDeck. Ứng dụng sẽ yêu cầu bạn đăng nhập khi dùng AI lần đầu. Đăng nhập bằng email và mật khẩu. Người dùng mới? Chọn “Lần đầu sử dụng / Tạo mật khẩu”, xác minh email và đặt mật khẩu.",
+        "firstTime": "Lần đầu sử dụng / Tạo mật khẩu",
         "mockSubtitle": "Bàn làm việc AI dành cho chuyên gia pháp lý",
         "phonePlaceholder": "Số điện thoại",
         "emailPlaceholder": "Địa chỉ email",
@@ -2001,7 +2116,6 @@
       "deleteConfirm": "Xóa sẽ khiến bài đăng này biến mất vĩnh viễn với mọi người. Tiếp tục?"
     },
     "composer": {
-      "eyebrow": "New post",
       "title": "Bài đăng mới",
       "typeLabel": "Loại",
       "typeThread": "Thảo luận",
@@ -2030,7 +2144,6 @@
       }
     },
     "chat": {
-      "eyebrow": "Phòng chat",
       "title": "Phòng chat",
       "metaDescription": "Phòng chat của AI WorkDeck: một không gian trực tuyến nơi các luật sư và những người xây dựng legal-tech trao đổi về soạn thảo văn bản, plugin và Skill. Đăng nhập để tham gia trò chuyện.",
       "subtitle": "Một phòng duy nhất cho cả trang web. Chỉ giữ lại 500 tin nhắn mới nhất — lời nói sẽ dần trôi qua.",
@@ -2221,7 +2334,6 @@
       "agplNeed": "cung cấp WorkDeck hoặc sản phẩm phái sinh dưới dạng sản phẩm mã nguồn đóng/SaaS; cung cấp dịch vụ mạng mà không đáp ứng nghĩa vụ công bố tương tác mạng của AGPL; phát hành plugin/tùy chỉnh độc quyền cùng tiến trình cho giao thương mã nguồn đóng; cần nhãn hiệu, nhãn chứng nhận hoặc xác nhận Certified chính thức.",
       "agplFootnote": "Danh sách chưa đầy đủ; chi tiết trong thư mục legal/ của repo (bao gồm COMMERCIAL-LICENSE). Câu hỏi: hi@aiworkdeck.com.",
       "agplLegalLink": "Xem COMMERCIAL-LICENSE",
-      "ctaPrimary": "Tải xuống miễn phí",
       "ctaSecondary": "Nạp và mở khóa"
     },
     "pro": {
@@ -2239,6 +2351,7 @@
       "footnote": "Hạn mức hết hiệu lực vào cuối mỗi kỳ và không quy đổi thành tiền. Việc sử dụng vượt hạn mức sẽ dừng lại trừ khi bạn bật chi tiêu từ ví. Các tính năng cục bộ không giới hạn không xóa bỏ giới hạn dung lượng đám mây.",
       "checkout": {
         "choosePlan": "Chọn gói Pro",
+        "pay": "Thanh toán",
         "monthly": "Hàng tháng",
         "perMonth": "/ tháng",
         "continue": "Thanh toán bằng WeChat",
@@ -2246,7 +2359,10 @@
         "scan": "WeChat Pay · Personal Pro",
         "qrHint": "Quyền truy cập bắt đầu ngay sau khi thanh toán. Mua một lần — không tự động gia hạn.",
         "amountLabel": "Số tiền",
-        "timeout": "Xác nhận thanh toán đã hết thời gian chờ. Nếu bạn đã bị trừ tiền, vui lòng kiểm tra trang tài khoản của bạn trong ít phút nữa.",
+        "timeout": "Thanh toán chưa được xác nhận. Nếu bạn đã thanh toán, đừng thanh toán lại: số tiền sẽ được ghi có tự động sau khi xác nhận. Nếu chưa, bạn vẫn có thể quét mã ở trên.",
+        "expired": "Mã này đã hết hạn. Nếu bạn đã thanh toán, đừng thanh toán lại: khoản thanh toán sẽ được ghi nhận tự động sau khi xác nhận. Nếu chưa, vui lòng lấy mã mới.",
+        "expiredTitle": "Thanh toán chưa được xác nhận",
+        "newCode": "Lấy mã mới",
         "failed": "Không thể tạo đơn hàng",
         "retry": "Thử lại",
         "close": "Để sau",
@@ -2284,11 +2400,10 @@
       "leadNote": "Gửi email cho chúng tôi để xác định phạm vi triển khai và nhận báo giá."
     },
     "commercialBrief": {
-      "eyebrow": "Licensing",
       "title": "Cấp phép thương mại & chứng nhận",
       "body": "Ngoài AGPL, nếu bạn cần giao hàng dạng mã nguồn đóng, plugin độc quyền, vận hành SaaS, hoặc nhãn chứng nhận chính thức, hãy trao đổi với chúng tôi về cấp phép thương mại và các chương trình Certified (hướng triển khai, plugin và đối tác).",
       "disclaimer": "Trang này không cấp nhãn hiệu hay chứng nhận; việc sử dụng Certified / nhãn hiệu yêu cầu thỏa thuận bằng văn bản.",
-      "cta": "Gửi email tới hi@aiworkdeck.com",
+      "cta": "Gửi email tới {email}",
       "mailSubject": "Tư vấn về cấp phép thương mại / Certified của AI WorkDeck"
     },
     "marketplaceAuthor": {
@@ -2316,7 +2431,7 @@
       },
       "refund": {
         "q": "Chính sách hoàn tiền là gì?",
-        "a": "Hoàn tiền theo thỏa thuận mua hàng. Để yêu cầu hoàn tiền, hãy gửi email tới hi@aiworkdeck.com."
+        "a": "Hoàn tiền theo thỏa thuận mua hàng. Để yêu cầu hoàn tiền, hãy gửi email tới {email}."
       },
       "regions": {
         "q": "Trang phiên bản nội địa hay quốc tế?",
@@ -2374,12 +2489,13 @@
       "users": "Người dùng đã đăng ký",
       "usersNote": "Tổng hợp từ trang Trung Quốc và trang quốc tế.",
       "installs": "Tổng số lượt cài đặt",
-      "installsNote": "Dữ liệu telemetry ẩn danh. Có thể tắt và được lưu giữ 24 tháng, nên đây là con số tối thiểu.",
+      "installsNote": "Dữ liệu telemetry của ứng dụng máy tính. Có thể tắt và được lưu giữ 24 tháng, nên đây là con số tối thiểu.",
       "active": "Lượt cài đặt đang hoạt động (30 ngày)",
       "activeNote": "Số lượt cài đặt đã báo cáo telemetry trong 30 ngày qua.",
       "downloads": "Lượt tải trình cài đặt",
       "downloadsNote": "Tổng số lượt tải tất cả tài nguyên trình cài đặt trên GitHub Releases.",
-      "asOf": "Tính đến {time}"
+      "asOf": "Tính đến {time}",
+      "usageStatsStopped": "Trang quốc tế không còn nhận thống kê sử dụng từ ứng dụng máy tính."
     },
     "reports": {
       "eyebrow": "Nửa năm một lần",
@@ -2466,7 +2582,6 @@
         "title": "IDE dành cho luật sư.",
         "tagline": "Gạt bỏ bộn bề. Trở về với nghề luật.",
         "lead": "Lập trình viên từ lâu đã có IDE: tệp, soạn thảo, tìm kiếm, phiên bản và AI trong cùng một cửa sổ. AI WorkDeck mang hạ tầng đó đến cho luật sư — sắp xếp theo vụ việc, mọi câu trả lời đều có nguồn, mọi thay đổi đều được ghi lại.",
-        "download": "Tải bản desktop",
         "star": "Gắn Star trên GitHub",
         "meta": "Bản cộng đồng miễn phí · Windows / macOS · {count} ngôn ngữ giao diện",
         "watch": "Xem phim giới thiệu",
@@ -2492,7 +2607,10 @@
       },
       "zoom": {
         "label": "Ảnh chụp màn hình sản phẩm. Di chuột lên để phóng to và xem quanh; Ctrl + cuộn hoặc chụm hai ngón để phóng to thêm. Bàn phím: + và − để thu phóng, phím mũi tên để di chuyển, Esc để trở lại.",
-        "hint": "Kéo để xem · nhấp để thả"
+        "hint": "Kéo để xem · nhấp để thả",
+        "labelTouch": "Ảnh chụp màn hình sản phẩm. Chạm Phóng to để xem chi tiết, rồi kéo bằng một ngón, hoặc chụm hai ngón.",
+        "zoomIn": "Phóng to",
+        "zoomOut": "Thu nhỏ"
       },
       "why": {
         "eyebrow": "Vì sao là IDE",
@@ -2559,7 +2677,6 @@
       "final": {
         "line1": "Trả thời gian về cho chuyên môn.",
         "line2": "Đưa công việc về một nơi.",
-        "download": "Tải miễn phí",
         "star": "Gắn Star trên GitHub"
       }
     }
@@ -2693,7 +2810,7 @@
       "redaction": {
         "label": "Che giấu thông tin",
         "title": "Xem lại thông tin nhạy cảm trước khi chia sẻ.",
-        "body": "Tính năng che giấu thông tin mở ở bảng bên trái. Chọn một tệp, xem lại bản xem trước và tạo bản sao. Thêm các thuật ngữ nhạy cảm và chọn thay thế bằng số hoặc che bằng dấu sao.",
+        "body": "Tính năng che giấu thông tin mở ở bảng bên trái. Chọn một tệp, đọc hết bản xem trước và tạo bản sao. Nhận dạng tự động có thể bỏ sót; hãy thêm phần bị sót làm thuật ngữ nhạy cảm. Chọn thay thế bằng số hoặc che bằng dấu sao.",
         "points": [
           "Xử lý cục bộ, không cần gọi LLM",
           "DOCX, PDF dạng văn bản và văn bản UTF-8",
@@ -2740,6 +2857,8 @@
     }
   },
   "adminSites": {
+    "priorityReview": "Cần xem xét trước",
+    "reviewOverdue": "Quá 30 ngày",
     "lastLoginAt": "Đăng nhập gần nhất",
     "lastLoginUnknown": "Chưa ghi nhận",
     "lastLoginHint": "Đăng nhập thành công vào trang web hoặc ứng dụng; không thể khôi phục các lần đăng nhập trước chưa được ghi nhận.",
@@ -2815,6 +2934,7 @@
     "retention": "Tóm tắt, câu hỏi, câu trả lời và liên kết nguồn được lưu trong tài khoản đám mây. Tắt trợ lý sẽ xóa tóm tắt và hội thoại của trợ lý, không xóa tệp gốc. Tạo hội thoại mới không xóa bản ghi cũ. Bạn cũng có thể yêu cầu xóa qua kênh xóa tài khoản và dữ liệu trên trang này.",
     "report": "Báo cáo nội dung gồm phần mô tả bạn chủ động gửi và thông tin tài khoản, nền tảng, hội thoại, xử lý cần thiết. Báo cáo phục vụ việc xem xét và có thể được dịch vụ AI đã cấu hình xử lý khi bật phân loại tự động. Tính năng này không tự đính kèm toàn bộ hội thoại, tệp dự án hay nhật ký chạy.",
     "relayInbox": "**Hộp thư chỉ thị thường trực trên di động (chuyển tiếp trực tiếp chỉ trong bộ nhớ, không lưu trên đám mây).** Khi bạn xem hoặc xử lý các mục chỉ thị thường trực từ di động, yêu cầu được chuyển tiếp trong bộ nhớ qua backend đám mây tiện ích bổ sung hiện có của chúng tôi (addin.aiworkdeck.com / addin.workdeck.ai) đến máy tính để bàn đang trực tuyến của bạn; máy này trả về bản tóm tắt báo cáo và áp dụng quyết định của bạn tại chỗ; không có gì được lưu vào cơ sở dữ liệu đám mây, trên đĩa hoặc trong nhật ký.",
+    "relayInboxIntl": "**Hộp thư chỉ thị thường trực trên di động (chuyển tiếp trực tiếp trong bộ nhớ, không lưu trên đám mây).** Khi bạn xem hoặc xử lý các mục chỉ thị thường trực từ di động, yêu cầu được chuyển tiếp trong bộ nhớ qua backend đám mây tiện ích bổ sung hiện có của chúng tôi (addin.aiworkdeck.com / addin.workdeck.ai) đến máy tính đang trực tuyến của bạn; máy này trả về bản tóm tắt báo cáo và áp dụng quyết định của bạn tại chỗ; nội dung không được lưu bền vững vào cơ sở dữ liệu đám mây hay đĩa, cũng không được ghi vào nhật ký.",
     "relayAssistants": "**Trò chuyện với trợ lý và xem chỉ thị thường trực trên di động (chuyển tiếp trực tiếp, không lưu trên đám mây).** Khi bạn xem các trợ lý và trạng thái của chỉ thị thường trực trên điện thoại, hoặc trò chuyện với một trợ lý, những gì bạn nói, câu trả lời của trợ lý, cùng tên, nội dung, tên vụ việc, tiến độ và chi phí của trợ lý và chỉ thị thường trực, cũng như tên tệp đang được xử lý, được chuyển tiếp trực tiếp qua đám mây của chúng tôi giữa điện thoại của bạn và máy tính của bạn đang trực tuyến. Cuộc trò chuyện được máy tính của bạn xử lý và lưu trên đó; đám mây chỉ chuyển tiếp trong bộ nhớ và không ghi vào cơ sở dữ liệu, không lưu trên đĩa, không ghi nhật ký nội dung. Khi máy tính của bạn ngoại tuyến, điện thoại chỉ hiển thị rằng máy ngoại tuyến.",
     "assistantContext": "Hồ sơ và bộ nhớ của trợ lý chỉ được lưu trên máy tính của bạn. Khi bạn trò chuyện với trợ lý đó, hoặc khi trợ lý thực hiện một chỉ thị thường trực, chúng được gửi làm ngữ cảnh đến mô hình AI mà bạn đã chọn."
   },
@@ -2825,6 +2945,33 @@
   "videosPage": {
     "nonlitLangNote": "Thuyết minh tiếng Anh với phụ đề tiếng Trung được chèn sẵn trong video.",
     "episodeEyebrow": "{series} · Tập {n}",
+    "searchPlaceholder": "Bạn muốn làm gì? Ví dụ: chuyển ghi âm thành văn bản",
+    "searchEmpty": "Không tìm thấy video. Hãy thử từ khác.",
+    "searchClear": "Xóa",
+    "searchWords": {
+      "ep-start-01": "cài đặt quyền đăng nhập đăng ký micrô",
+      "ep-start-03": "bố cục thiết lập bảng",
+      "ep-start-04": "phản hồi lỗi hỗ trợ liên hệ",
+      "ep-start-05": "trợ lý đúng giờ việc định kỳ chỉ thị thường trực lịch thời hạn phiên tòa nhắc nhở bản nháp",
+      "ep-lit-01": "điện thoại di động đồng bộ ảnh tải lên",
+      "ep-lit-02": "OCR nhận dạng chữ hình ảnh",
+      "ep-lit-03": "ghi âm chép lời phiên âm cuộc họp",
+      "ep-lit-04": "liên kết tài liệu nguồn trích dẫn",
+      "ep-lit-05": "dòng thời gian biểu đồ niên biểu",
+      "ep-lit-06": "công ty pháp luật tra cứu",
+      "ep-lit-07": "trình duyệt web internet",
+      "ep-lit-08": "bảng nhớ tạm sao chép dán",
+      "ep-lit-09": "che thông tin ẩn danh riêng tư",
+      "ep-lit-10": "phiên bản lịch sử khôi phục hoàn tác",
+      "ep-lit-11": "chuyển đổi xuất Word sang PDF",
+      "ep-nonlit-08": "theo dõi thay đổi xem xét chấp nhận từ chối hợp đồng",
+      "ep-nonlit-12": "thẩm định hàng loạt bảng",
+      "ep-team-01": "lịch lịch trình khối lượng công việc",
+      "ep-team-02": "nhật ký công việc giờ tính phí",
+      "ep-team-03": "cổng khách hàng tải lên thu thập tài liệu",
+      "ep-ext-01": "chợ tiện ích cài đặt",
+      "ep-ext-02": "biên bản cuộc họp chép lời Tencent Meeting"
+    },
     "backToAll": "Tất cả video",
     "prev": "Tập trước",
     "next": "Tập sau",
@@ -2846,6 +2993,9 @@
       "team": "Làm việc nhóm",
       "ext": "Tiện ích mở rộng"
     },
+    "episodeNotes": {
+      "ep-lit-09": "Nhận dạng tự động có thể bỏ sót. Hãy đọc hết bản sao trước khi giao cho AI."
+    },
     "episodes": {
       "ep-nonlit-01": "Thẩm định: đối chiếu danh mục với phụ lục gốc",
       "ep-nonlit-02": "Hợp đồng trọng yếu: kiểm tra điều khoản và tài liệu căn cứ",
@@ -2863,6 +3013,7 @@
       "ep-start-02": "Có cả tá ứng dụng chat AI, sao cần không gian làm việc?",
       "ep-start-03": "Có thể sắp xếp giao diện theo ý mình không?",
       "ep-start-04": "Gặp lỗi? Cách báo cho nhà phát triển",
+      "ep-start-05": "Nhiều vụ việc, sợ sót ngày: có ai theo dõi giúp bạn không?",
       "ep-lit-01": "Đưa ảnh chụp hiện trường vào hồ sơ trên máy tính",
       "ep-lit-02": "Vẫn gõ lại chữ từ ảnh chụp và bản scan?",
       "ep-lit-03": "Chuyển ghi âm phỏng vấn thành văn bản thật nhanh",
@@ -2898,18 +3049,27 @@
       "registryLinkLabel": "Hệ thống công khai thông tin tín dụng doanh nghiệp quốc gia",
       "registrationAuthority": "Cơ quan đăng ký",
       "legalRepresentative": "Người đại diện theo pháp luật",
-      "registryText": "Tra cứu bằng tên tiếng Trung hoặc mã tín dụng xã hội thống nhất để xác minh đăng ký công ty."
+      "registryText": "Tra cứu bằng tên tiếng Trung hoặc mã tín dụng xã hội thống nhất để xác minh đăng ký công ty.",
+      "intl": {
+        "intro": "AI WorkDeck là một không gian làm việc AI mã nguồn mở. Trang quốc tế do {company} vận hành.",
+        "companyName": "Tên công ty",
+        "registeredOffice": "Trụ sở đăng ký",
+        "registryLinkLabel": "Tra cứu pháp nhân Delaware",
+        "registryText": "Tìm theo tên công ty hoặc số hồ sơ để xác minh việc đăng ký công ty."
+      }
     },
     "operator": "Đơn vị vận hành dịch vụ",
     "controller": "Bên kiểm soát dữ liệu",
     "identity": "{role}: {company}, thành lập tại Bắc Kinh, Trung Quốc. Mã tín dụng xã hội thống nhất: {number}. Địa chỉ đăng ký: {address}. Liên hệ: {email}.",
-    "separateServices": "{site} và {otherSite} do cùng một công ty vận hành. Hạ tầng, cơ sở dữ liệu, tài khoản, mật khẩu, số dư, quyền đã mua và khóa tài khoản vẫn riêng biệt và không thể chuyển giữa hai trang. Để dùng trang còn lại, hãy đăng ký riêng và đọc điều khoản cùng chính sách quyền riêng tư của trang đó.",
-    "crossBorder": "Đơn vị vận hành và bên kiểm soát dữ liệu ở Trung Quốc đại lục; dịch vụ quốc tế được lưu trữ tại Singapore và sử dụng nhà cung cấp tại các quốc gia khác. Nếu bạn ở EEA, Vương quốc Anh hoặc quốc gia khác có quy định chuyển dữ liệu, dữ liệu được chuyển ra ngoài quốc gia đó trong các trường hợp sau:",
+    "identityIntl": "{role}: {company}, một công ty cổ phần được thành lập tại Delaware, Hoa Kỳ. Số hồ sơ Delaware: {number}. Trụ sở đăng ký: {address}. Liên hệ: {email}.",
+    "separateServices": "{site} do {mainlandCompany} vận hành. {otherSite} là trang quốc tế, do {intlCompany} vận hành theo điều khoản riêng. Cơ sở dữ liệu, tài khoản, mật khẩu, số dư, quyền lợi đã mua và khóa tài khoản của hai dịch vụ là tách biệt và không thể chuyển nhượng. Để sử dụng trang kia, hãy đăng ký tại đó và tham khảo điều khoản cũng như chính sách bảo mật của trang đó.",
+    "separateServicesIntl": "{site} là trang quốc tế, do chúng tôi vận hành. {otherSite} là một dịch vụ khác dành cho Trung Quốc đại lục, do {mainlandCompany} (“Beijing Gongfu”) vận hành theo điều khoản riêng. Cơ sở dữ liệu, tài khoản, mật khẩu, số dư, quyền lợi đã mua và khóa tài khoản của hai dịch vụ là tách biệt và không thể chuyển nhượng. Để sử dụng trang kia, hãy đăng ký tại đó và tham khảo điều khoản cũng như chính sách bảo mật của trang đó.",
+    "crossBorder": "Chúng tôi là một công ty Hoa Kỳ. Các dịch vụ chính và cơ sở dữ liệu của trang quốc tế được lưu trữ tại Singapore. Beijing Gongfu ở Trung Quốc đại lục, nắm giữ tài khoản máy chủ và tài khoản lưu trữ bản sao lưu, và có thể truy cập dữ liệu tại đó từ Trung Quốc đại lục. Chúng tôi cũng sử dụng các nhà cung cấp ở những quốc gia và khu vực khác được liệt kê tại điều khoản 6. Khi không thể kết nối đến GitHub, ứng dụng máy tính tải tệp cập nhật từ www.aiworkdeck.com, một máy chủ tại Bắc Kinh, máy chủ này nhận địa chỉ IP của bạn, thời điểm yêu cầu và URL yêu cầu.",
     "controllerHosting": "Trung Quốc đại lục (bên kiểm soát); Singapore (lưu trữ)",
     "revision": "Thông tin công ty sửa đổi ngày {date}",
     "financialRetention": "Ít nhất 7 năm kể từ cuối năm tài chính liên quan, hoặc lâu hơn nếu pháp luật áp dụng yêu cầu. Đóng tài khoản không rút ngắn thời hạn này; hồ sơ được giữ với quyền truy cập hạn chế chỉ cho mục đích kế toán.",
     "mobileHostingCn": "Máy chủ và kho lưu trữ đối tượng của dịch vụ Trung Quốc nằm tại Trung Quốc đại lục.",
-    "mobileHostingIntl": "Máy chủ và kho lưu trữ đối tượng của dịch vụ quốc tế nằm tại Singapore."
+    "mobileHostingIntl": "Dịch vụ quốc tế sử dụng máy chủ và kho lưu trữ đối tượng tại Singapore. Beijing Gongfu nắm giữ tài khoản máy chủ và tài khoản lưu trữ bản sao lưu, còn Zhen Shan Mei Grace Legacy Limited (Hồng Kông) nắm giữ tài khoản lưu trữ tệp tải lên từ điện thoại; xem điều khoản 6 của Chính sách Bảo mật trên trang web."
   },
   "contributorsPage": {
     "metaTitle": "Người đóng góp | AI WorkDeck",
@@ -2935,5 +3095,18 @@
     "dataCreditsTitle": "Nguồn dữ liệu",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Việc xác định quốc gia cho các mô hình AI sử dụng cơ sở dữ liệu IP to Country Lite, theo giấy phép CC BY 4.0."
-  }
+  },
+  "accountReady": {
+    "title": "Tài khoản của bạn đã sẵn sàng",
+    "signedInAs": "Tài khoản: {account}",
+    "downloadMac": "Tải cho Mac",
+    "downloadWin": "Tải cho Windows",
+    "downloadOther": "Tải ứng dụng máy tính",
+    "downloading": "Đang tải xuống",
+    "downloadingNext": "Cài xong, hãy mở ứng dụng và đăng nhập bằng tài khoản này.",
+    "web": "Bắt đầu ngay trên trình duyệt",
+    "webNote": "Không cần cài đặt. Lần mở đầu tiên tải khoảng 100 MB.",
+    "account": "Đến tài khoản của tôi"
+  },
+  "tushareProRequired": "Dữ liệu cơ bản Tushare được bao gồm trong Pro, miễn phí mỗi lần gọi."
 }

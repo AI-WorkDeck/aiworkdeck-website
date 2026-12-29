@@ -1,5 +1,6 @@
 'use client';
 
+import { aiModelsPath } from '@/content/legal/ai-models-cn';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -15,7 +16,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { Locale } from '@/i18n-config';
-import { formatSiteAmount } from '@/lib/site-config';
+import { formatSiteAmount, siteConfig } from '@/lib/site-config';
 import { slugFromName } from '@/lib/skill-slug';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -208,7 +209,7 @@ export function SkillChatPane({
       const res = await fetch('/api/ai/skill-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ conversationId: activeId || undefined, message: text, model, lang }),
+        body: JSON.stringify({ conversationId: activeId || undefined, message: text, model, lang, crossBorderConsent: crossBorderOk }),
         signal: ac.signal,
       });
       if (!res.ok || !res.headers.get('content-type')?.includes('text/event-stream')) {
@@ -559,13 +560,13 @@ export function SkillChatPane({
             className="mt-0.5 h-4 w-4 flex-shrink-0 accent-king-forest"
           />
           <span className="text-xs leading-relaxed text-neutral-gray-medium">
-            {tp.aiAssist.consent}{' '}
+            {siteConfig.id === 'cn' ? tp.aiAssist.consentMainland : tp.aiAssist.consent}{' '}
             <Link
-              href={`/${lang}/legal/privacy#cross-border`}
+              href={siteConfig.id === 'cn' ? aiModelsPath(lang) : `/${lang}/legal/privacy#cross-border`}
               target="_blank"
               className="underline underline-offset-2 hover:text-neutral-gray-dark"
             >
-              {tp.aiAssist.consentLink}
+              {siteConfig.id === 'cn' ? tp.aiAssist.consentMainlandLink : tp.aiAssist.consentLink}
             </Link>
           </span>
         </label>

@@ -3,6 +3,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { findUserById, isDeletedUser } from './users';
 import { sendNotifyMail } from './mail-notify';
+import { siteConfig } from './site-config';
 
 /**
  * 作者主页评论系统（dev-board#306）。Reddit 式多层级：一条评论可回复另一条评论
@@ -151,7 +152,7 @@ function shouldNotify(userId: string): boolean {
 }
 
 function profileUrl(username: string): string {
-    return `https://www.aiworkdeck.com/zh/u/${username}`;
+    return `${siteConfig.origin}/${siteConfig.defaultLocale}/u/${username}`; // 账号两站独立
 }
 
 /**

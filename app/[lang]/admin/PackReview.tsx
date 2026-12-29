@@ -5,6 +5,7 @@ import { useAdminSite } from './AdminWorkspace';
 import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, Download, Layers, RefreshCw, ShieldX, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { T } from './text';
 import { EmptyState, Notice, StatusDot, type Tone } from './ui';
 
 /**
@@ -85,7 +86,7 @@ function formatSize(bytes: number): string {
 }
 
 export function PackReview() {
-    const { fetch, url } = useAdminSite();
+    const { fetch, url, site, adminUrl } = useAdminSite();
     const [packs, setPacks] = useState<PackEntry[]>([]);
     const [signingConfigured, setSigningConfigured] = useState(true);
     const [filter, setFilter] = useState<'pending' | 'all'>('pending');
@@ -132,9 +133,9 @@ export function PackReview() {
         } else if (
             !window.confirm(
                 `确认通过 ${p.id} v${p.version}？\n\n` +
-                    '通过即对该版本的 manifest 定稿字节签名，并在服务器上生成发布件。\n' +
+                    '通过后会给这个版本签名，并在服务器上生成发布文件。\n' +
                     '上架仍需人工执行 publish-pack-outbox.sh 推镜像并切指针。\n' +
-                    'pack 里的脚本与原生二进制会被宿主 spawn，请确认已核对来源与条目清单。'
+                    '里面的程序会在用户电脑上运行，请确认已经核对过来源和文件清单。'
             )
         ) {
             return;
@@ -190,13 +191,15 @@ export function PackReview() {
                 </span>
             </div>
 
-            {!signingConfigured && (
-                <Notice tone="danger">
-                    服务器未配置 <code className="font-mono">AWD_PLUGIN_SIGNING_KEY</code>，无法签名上架。
-                    pack 与 JAR 插件共用同一对 Ed25519 密钥，公钥即桌面端的{' '}
-                    <code className="font-mono">ai.plugins.registry-public-key</code>。
+            {!signingConfigured && (site === 'intl' ? (
+                <Notice>
+                    {T.mirror.packs} <a href={adminUrl('packs', 'cn')} className="font-medium text-king-forest underline underline-offset-4">{T.mirror.open}</a>
                 </Notice>
-            )}
+            ) : (
+                <Notice tone="danger">
+                    这台服务器缺少签名密钥（AWD_PLUGIN_SIGNING_KEY），现在不能通过资源包。请技术同事处理。
+                </Notice>
+            ))}
             {msg && <Notice tone="danger">{msg}</Notice>}
 
             {packs.length === 0 && (
@@ -204,7 +207,7 @@ export function PackReview() {
                     <EmptyState
                         icon={Layers}
                         title={filter === 'pending' ? '没有待审核的资源包' : '还没有资源包提交'}
-                        hint="开发者提交 manifest 草案并上传组件归档后，会在这里排队等待人工审核与签名。"
+                        hint="开发者提交后会出现在这里。"
                     />
                 </div>
             )}
@@ -308,13 +311,13 @@ export function PackReview() {
                                     <div className="flex flex-col gap-6 border-t border-neutral-gray-light/70 bg-neutral-gray-pale/60 p-5 text-sm">
                                         <section>
                                             <h4 className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-gray-medium">
-                                                manifest 草案
+                                                开发者提交的说明文件
                                             </h4>
                                             <pre className="overflow-x-auto rounded-lg border border-neutral-gray-light/70 bg-white/70 p-4 font-mono text-xs leading-relaxed text-neutral-gray-dark">
                                                 {JSON.stringify(p.manifest, null, 2)}
                                             </pre>
                                             <p className="mt-2 text-xs leading-relaxed text-neutral-gray-medium">
-                                                通过时平台会补 publishedAt 并对重排后的定稿字节签名，旁挂 manifest.json.sig。
+                                                通过时会补上发布时间，再签名。
                                             </p>
                                         </section>
 

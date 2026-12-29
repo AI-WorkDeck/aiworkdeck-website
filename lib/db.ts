@@ -3,6 +3,8 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { generateJoinCode } from './join-code';
+import { SITE_ID } from './site-config';
+import { applyServicePrices, SPEECH_CORRECTION, OCR_IPR_PRICES, applyLegalDataPrices } from './gateway/price-migration';
 
 /**
  * 统一 SQLite 存储层（PR-W0）。
@@ -724,8 +726,8 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
     //
     // 为什么这次是 UPDATE 而不是 INSERT OR IGNORE：迁移 13 刻意不覆盖手工调过的行，
     // 但在本次改动之前**根本没有调价的正路**（admin 定价页与这条迁移同一个 PR），
-    // 生产库里的值只能是迁移 13 那批占位值。这是最后一次由迁移改价；此后单价的唯一
-    // 权威变更入口是 admin 页，不会再有迁移来盖掉人调的数。
+    // 生产库里的值只能是迁移 13 那批占位值。此后单价由 admin 页改；
+    // 迁移再改价（迁移 64，机主 2026-12-23 批准）只动仍是记录在案旧值的行，人调过的行一律不碰，只留日志。
     //
     // tts/voices 不在列内：它是「列一次音色」的 0 价行，成本恒 0，加价率对它没有意义。
     version: 14,
@@ -1978,6 +1980,229 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
         );`);
     },
   },
+  {
+    // 成本台账：最近一次拉到的阿里云按量日账单与自动续费清单（JSON，见 lib/cost-ledger.ts 的 AliyunBilling）
+    version: 62,
+    up(d) {
+      if (!(d.prepare('PRAGMA table_info(cost_account)').all() as { name: string }[]).some(c => c.name === 'billingJson')) {
+        d.exec('ALTER TABLE cost_account ADD COLUMN billingJson TEXT');
+      }
+    },
+  },
+  {
+    // AI charges at exactly cost × margin (lib/ai-carry.ts). ai_charge_carry: what is left below one cent, per account
+    // and payer, as an exact decimal string of cents. chargeExact: one call's exact charge in cents (NULL = settled
+    // before this version, when chargedCents was the call's own rounded-up charge). Additive: older code ignores both.
+    version: 63,
+    up(d) {
+      d.exec(`CREATE TABLE IF NOT EXISTS ai_charge_carry (
+        userId TEXT NOT NULL, payer TEXT NOT NULL CHECK (payer IN ('wallet','bqt')),
+        carryCents TEXT NOT NULL, updatedAt TEXT NOT NULL, PRIMARY KEY (userId, payer)
+      );`);
+      for (const table of ['platform_ai_request', 'web_ai_request']) {
+        if (!(d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).some(c => c.name === 'chargeExact')) {
+          d.exec(`ALTER TABLE ${table} ADD COLUMN chargeExact TEXT`);
+        }
+      }
+    },
+  },
+  {
+    // Exact unit prices for fixed-price services. exactPrice=1: a call costs units × cost × margin exactly and uses the
+    // account remainder (lib/ai-carry.ts); 0 (default, every row): whole creditsPerUnit as before.
+    // vendorFenPerUnit / fxCnyPerUsd / fxAsOf: the CNY price and the fixed rate behind a cost converted to USD
+    // (international site). Additive: older code ignores these columns and keeps charging creditsPerUnit.
+    // The prices themselves (owner's decision of 2026-12-23) are in lib/gateway/price-migration.ts.
+    version: 64,
+    up(d) {
+      const cols = (d.prepare('PRAGMA table_info(service_pricing)').all() as { name: string }[]).map(c => c.name);
+      if (!cols.includes('exactPrice')) d.exec('ALTER TABLE service_pricing ADD COLUMN exactPrice INTEGER NOT NULL DEFAULT 0');
+      if (!cols.includes('vendorFenPerUnit')) d.exec('ALTER TABLE service_pricing ADD COLUMN vendorFenPerUnit REAL');
+      if (!cols.includes('fxCnyPerUsd')) d.exec('ALTER TABLE service_pricing ADD COLUMN fxCnyPerUsd REAL');
+      if (!cols.includes('fxAsOf')) d.exec('ALTER TABLE service_pricing ADD COLUMN fxAsOf TEXT');
+      applyServicePrices(d, SITE_ID);
+    },
+  },
+  {
+    // What was sold, written down when the order or the App Store subscription is made (lib/order-terms.ts). JSON;
+    // NULL = from before this column. Additive: older code ignores these columns.
+    version: 65,
+    up(d) {
+      for (const [table, column] of [['orders', 'terms'], ['appstore_subscription_account', 'offers'], ['appstore_subscription', 'terms']]) {
+        const cols = (d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map(c => c.name);
+        if (!cols.includes(column)) d.exec(`ALTER TABLE ${table} ADD COLUMN ${column} TEXT`);
+      }
+    },
+  },
+  {
+    // Speech: the cost in migration 64 left out the AI features, which are billed separately.
+    version: 66,
+    up: (d) => applyServicePrices(d, SITE_ID, SPEECH_CORRECTION[SITE_ID], 66),
+  },
+  {
+    // 谁在什么时候被移出团队（或从 ADMIN 降级）：在那之前发出的邀请，这个账号不能再接受（lib/team.ts 的 shutOut）。
+    // 只记账号不记手机号；行只留到邀请的有效期（7 天）为止。纯新增：旧代码不认识这张表，照常运行。
+    // 66、67 留给别的 PR，可能晚于本条上线：migrate 按「没登记过的都跑」，后到的小号照样会跑。
+    version: 68,
+    up(d) {
+      d.exec(`CREATE TABLE IF NOT EXISTS team_removal (
+          teamId    TEXT NOT NULL,
+          accountId TEXT NOT NULL,
+          removedAt TEXT NOT NULL,
+          PRIMARY KEY (teamId, accountId)
+        );`);
+    },
+  },
+  {
+    // 国际站同意卡片的「以后再说」：只在本次登录内收起（lib/terms-consent.ts）。存会话令牌的哈希，不是同意记录；
+    // 单独成表，免得为收起一张卡片去整份重写登录会话。旧代码不读这张表。
+    // 65–69 留给同时在审的其他 PR：编号相同的话，后上线的那一条会被跳过。
+    version: 70,
+    up(d) {
+      d.exec(`CREATE TABLE IF NOT EXISTS terms_card_hidden (
+        sessionHash TEXT PRIMARY KEY,
+        expiresAt   TEXT NOT NULL
+      );
+      -- 同意国际站条款的记录：每次同意一行，只加不改，注销后仍保留（lib/terms-consent.ts）。
+      CREATE TABLE IF NOT EXISTS terms_agreement (
+        id           INTEGER PRIMARY KEY AUTOINCREMENT,
+        userId       TEXT NOT NULL,
+        termsVersion TEXT NOT NULL,
+        textLang     TEXT,
+        agreedAt     TEXT NOT NULL,
+        company      TEXT NOT NULL,
+        source       TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_terms_agreement_user ON terms_agreement(userId);
+      CREATE TRIGGER IF NOT EXISTS terms_agreement_no_update BEFORE UPDATE ON terms_agreement
+        BEGIN SELECT RAISE(ABORT, 'terms_agreement rows are never changed'); END;
+      -- 北京公富的老账户换约时对个人信息出境的单独同意和撤回：每次一行，与换约记录分开，只加不改，注销后仍保留。
+      CREATE TABLE IF NOT EXISTS cross_border_consent (
+        id            INTEGER PRIMARY KEY AUTOINCREMENT,
+        userId        TEXT NOT NULL,
+        action        TEXT NOT NULL CHECK (action IN ('given', 'withdrawn')),
+        noticeVersion TEXT NOT NULL,
+        textLang      TEXT,
+        at            TEXT NOT NULL,
+        recipient     TEXT NOT NULL,
+        source        TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_cross_border_consent_user ON cross_border_consent(userId);
+      CREATE TRIGGER IF NOT EXISTS cross_border_consent_no_update BEFORE UPDATE ON cross_border_consent
+        BEGIN SELECT RAISE(ABORT, 'cross_border_consent rows are never changed'); END;`);
+    },
+  },
+  {
+    // Web client: separate consent to possible processing outside mainland China (dev-board#2650), one row per account.
+    // 65, 68 and 70 are taken by other open changes; the runner applies any missing number, so a gap is harmless.
+    version: 71,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS web_ai_consent (
+        userId TEXT PRIMARY KEY, noticeVersion TEXT NOT NULL, consentAt TEXT NOT NULL, withdrawnAt TEXT
+      );
+    `),
+  },
+  {
+    // Closing an account. 65-71 and 73 are used by other changes.
+    version: 72,
+    up: d => d.exec(`
+      -- Usernames of closed accounts, as keyed fingerprints only (lib/retired-usernames.ts). No account id, no time;
+      -- WITHOUT ROWID so that even the order of insertion is not kept.
+      CREATE TABLE IF NOT EXISTS retired_username (fingerprint TEXT PRIMARY KEY) WITHOUT ROWID;
+      -- One row while a closed account is still being cleaned up (lib/account-closing.ts); deleted when done.
+      CREATE TABLE IF NOT EXISTS account_closing (
+        userId TEXT PRIMARY KEY, startedAt TEXT NOT NULL, username TEXT NOT NULL, displayName TEXT NOT NULL,
+        material TEXT, attempts INTEGER NOT NULL DEFAULT 0, lastError TEXT, alertedAt TEXT
+      );
+      -- What happened to a closed account afterwards and needs a person (lib/closed-account-review.ts).
+      CREATE TABLE IF NOT EXISTS closed_account_review (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, ref TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, detail TEXT NOT NULL,
+        createdAt TEXT NOT NULL, mailedAt TEXT, handledAt TEXT, note TEXT
+      );
+    `),
+  },
+  {
+    // When the returned content of a gateway call is cleared (lib/gateway/idempotency.ts). NULL = nothing to clear, or a
+    // row from before this column: those are only cleared by hand. 65-72 are used by other open changes.
+    version: 73,
+    up(d) {
+      const cols = (d.prepare('PRAGMA table_info(gateway_request)').all() as { name: string }[]).map(c => c.name);
+      if (!cols.includes('keepUntil')) d.exec('ALTER TABLE gateway_request ADD COLUMN keepUntil TEXT');
+      d.exec('CREATE INDEX IF NOT EXISTS idx_gr_keep ON gateway_request (keepUntil) WHERE keepUntil IS NOT NULL');
+    },
+  },
+  {
+    // Consent to possible AI processing outside mainland China: one row per answer instead of one per account, because
+    // the history is the proof (dev-board#2650). Rows are added and, three years after closing, deleted; never changed.
+    version: 74,
+    up: d => d.exec(`
+      CREATE TABLE web_ai_consent_history (
+        id            TEXT PRIMARY KEY,                                     -- random per record, only to recognise a repeated send; never referred to elsewhere
+        userId        TEXT NOT NULL,
+        answer        TEXT NOT NULL CHECK (answer IN ('yes', 'no')),        -- no: withdrawn
+        answeredAt    TEXT NOT NULL,
+        receivedAt    TEXT NOT NULL,
+        noticeVersion TEXT NOT NULL,
+        source        TEXT NOT NULL CHECK (source IN ('web', 'desktop')),
+        kind          TEXT NOT NULL CHECK (kind IN ('live', 'retry', 'backfill'))
+      );
+      INSERT INTO web_ai_consent_history SELECT lower(hex(randomblob(16))), userId, 'yes', consentAt, consentAt, noticeVersion, 'web', 'live' FROM web_ai_consent;
+      INSERT INTO web_ai_consent_history SELECT lower(hex(randomblob(16))), userId, 'no', withdrawnAt, withdrawnAt, noticeVersion, 'web', 'live' FROM web_ai_consent WHERE withdrawnAt IS NOT NULL;
+      DROP TABLE web_ai_consent;
+      ALTER TABLE web_ai_consent_history RENAME TO web_ai_consent;
+      CREATE INDEX idx_web_ai_consent_user ON web_ai_consent(userId, source);
+      CREATE TRIGGER web_ai_consent_fixed BEFORE UPDATE ON web_ai_consent BEGIN SELECT RAISE(ABORT, 'consent records are never changed'); END;
+    `),
+  },
+  {
+    // Refund, data export and other personal-data requests (lib/account-requests.ts). The sender is either an account
+    // id or, for someone who could not sign in, an email address proven by a code. The visitor's address is not stored.
+    // 73 is taken by another open change.
+    version: 75,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS account_request (
+        id        TEXT PRIMARY KEY,
+        userId    TEXT,
+        email     TEXT,
+        emailVerified INTEGER NOT NULL DEFAULT 0, -- 0 with an address: copied from an account that never confirmed it
+        kind      TEXT NOT NULL CHECK (kind IN ('refund','export','other')),
+        details   TEXT,
+        status    TEXT NOT NULL DEFAULT 'received' CHECK (status IN ('received','processing','done')),
+        note      TEXT,
+        createdAt TEXT NOT NULL,
+        doneAt    TEXT,
+        CHECK (userId IS NOT NULL OR email IS NOT NULL)
+      );
+    `),
+  },
+  // 「内部 / 测试」标记，见 lib/account-marks.ts。只存 id 与真假，不存姓名、原因等文字。
+  {
+    version: 77,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS internal_mark (
+        kind TEXT NOT NULL CHECK (kind IN ('account','install')),
+        id TEXT NOT NULL,
+        internal INTEGER NOT NULL CHECK (internal IN (0,1)),
+        markedAt TEXT NOT NULL,
+        PRIMARY KEY (kind, id)
+      );
+    `),
+  },
+  // 账号分组（例如「培训」），见 lib/account-marks.ts。一个账号最多在一个组里。
+  {
+    version: 78,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS account_group (
+        userId TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        updatedAt TEXT NOT NULL
+      );
+    `),
+  },
+  {
+    version: 80,
+    up: d => applyServicePrices(d, SITE_ID, OCR_IPR_PRICES[SITE_ID], 80),
+  },
+  { version: 81, up: d => applyLegalDataPrices(d, SITE_ID) },
 ];
 
 /**
@@ -1996,14 +2221,16 @@ export function migrate(d: Database.Database, migrations = MIGRATIONS) {
   const applied = new Set((d.prepare('SELECT version FROM schema_version').all() as { version: number }[]).map(r => r.version));
   for (const m of [...migrations].sort((a, b) => a.version - b.version)) {
     if (applied.has(m.version)) continue;
+    // Another process may be migrating the same file: wait for its write lock, then look again. One of them runs it.
     const run = d.transaction(() => {
+      if (d.prepare('SELECT 1 FROM schema_version WHERE version = ?').get(m.version)) return;
       m.up(d);
       d.prepare('INSERT INTO schema_version (version, appliedAt) VALUES (?, ?)').run(
         m.version,
         new Date().toISOString()
       );
     });
-    run();
+    run.immediate();
   }
 }
 
@@ -2013,13 +2240,19 @@ export function getDb(): Database.Database {
   if (!fs.existsSync(dataDir)) {
     fs.mkdirSync(dataDir, { recursive: true });
   }
-  const d = new Database(DB_FILE);
+  db = openDb(DB_FILE);
+  return db;
+}
+
+/** Opens and migrates a database file. Exported for scripts/verify-migrate-gaps.mts. */
+export function openDb(file: string): Database.Database {
+  const d = new Database(file);
+  d.pragma('busy_timeout = 60000'); // a migration of another process may take longer than ordinary writes
   d.pragma('journal_mode = WAL');
   d.pragma('foreign_keys = ON');
-  d.pragma('busy_timeout = 5000');
   migrate(d);
-  db = d;
-  return db;
+  d.pragma('busy_timeout = 5000');
+  return d;
 }
 
 /**

@@ -29,10 +29,19 @@ test('workflow is dispatch-only, gated per site, never cancelled mid-deploy', ()
   assert.doesNotMatch(verify, /secrets\.|environment:|ssh /, 'pre-gate job must not see secrets or SSH');
   assert.match(promote, /\n    needs: verify\n/);
   assert.match(promote, /\n    environment: production-\$\{\{ inputs\.site \}\}\n/);
-  assert.equal(workflow.match(/secrets\./g).length, 1, 'only the gated job reads DEPLOY_SSH_KEY');
+  assert.equal(workflow.match(/secrets\./g).length, 3, 'only the gated job reads secrets');
+  assert.equal(promote.match(/secrets\./g).length, 3);
   assert.match(promote, /DEPLOY_SSH_KEY: \$\{\{ secrets\.DEPLOY_SSH_KEY \}\}/);
   assert.match(promote, /StrictHostKeyChecking yes/);
-  assert.match(promote, /39\.97\.39\.231 ssh-ed25519 AAAA/);
+  // 国内站目标机地址和主机公钥只从 production-cn 的 Environment secret 来，没设就报错，不回落写死的地址
+  assert.match(promote, /CN_DEPLOY_HOST: \$\{\{ secrets\.CN_DEPLOY_HOST \}\}/);
+  assert.match(promote, /CN_KNOWN_HOSTS: \$\{\{ secrets\.CN_KNOWN_HOSTS \}\}/);
+  assert.match(promote, /Environment 缺 CN_DEPLOY_HOST"; exit 1/);
+  assert.match(promote, /Environment 缺 CN_KNOWN_HOSTS"; exit 1/);
+  assert.match(promote, /ip=\$CN_DEPLOY_HOST;/);
+  const cnTarget = promote.split('if [ "$SITE" = cn ]; then')[1].split('\n          else\n')[0];
+  assert.doesNotMatch(cnTarget, /[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+/, 'cn target address must not be inline');
+  assert.equal(promote.match(/ssh-ed25519 AAAA[A-Za-z0-9+\/]/g).length, 1, 'only the intl host key stays inline');
   assert.match(promote, /8\.222\.164\.103 ssh-ed25519 AAAA/);
   assert.doesNotMatch(workflow, /ssh-keyscan|StrictHostKeyChecking[= ]no/);
 });

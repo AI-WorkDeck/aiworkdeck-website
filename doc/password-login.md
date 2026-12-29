@@ -18,6 +18,10 @@ All regular clients use the existing account + password exchange. A contact OTP 
 
 An ordinary OTP for an account with a password returns HTTP 409 `password_login_required`; first-contact send also rejects that account. Invalid/used/expired setup tickets return 401 `invalid_setup_token`; invalid OTPs return 401 `invalid_code`; password policy returns 400 `invalid_password`; login/reset throttling returns 429 `too_many_attempts`. CAPTCHA and delivery retain the existing regional configuration and error contracts.
 
+On the international site an account is created only when the current Terms were shown and accepted; otherwise a verified first contact gets 409 `terms_required`. The website form has a required box and sends `termsVersion`. The desktop sign-in window requires the Terms box, so `/api/auth/exchange-key` accepts it. An Office pane has to send `termsShown: true`. A phone top-up no longer creates an account there: `resolve` with `create: true` only looks up, and answers 404 before any order or payment. Store review accounts are the exception. Every agreement is one row in `terms_agreement` (version, time, company and where it was given); rows are never changed and stay after the account is closed.
+
+An earlier account that has not selected Agree gets 409 `terms_required` when the website would take a new payment (`/api/payment/create`, and `create-recharge` on the internal route when it uses the website's own payment channel). Purchases from the balance, App Store and Google Play payments on phones, donations, payment confirmation and queries are not affected. The website opens the Agree card and returns to the same order afterwards. The mainland site has none of this.
+
 Website handoffs use `/{lang}/account?flow=register` or `?flow=reset`. Only these flow names are accepted, including when a browser already has a session. Successful setup/reset explicitly invites users arriving from an app to return to that app and sign in. No credential or ticket is placed in a URL. Existing WeChat referral tags matching `^u-[a-z0-9][a-z0-9-]{2,29}$` (maximum 64 characters) pass through registration only; successful first-contact verification records the existing conversion-log fields without contact data or credentials.
 
 ## Persistence and security boundaries
@@ -63,6 +67,6 @@ Repeat for `intl`. The script uses synthetic accounts, intercepted delivery and 
 - 绑定保留 website ID、phone、密码 hash/version，写入规范化 email 和 emailVerifiedAt。邮箱已属另一活跃官网 ID（含未验证记录）返回 `409 email_conflict`；本账号已有不同已验证邮箱返回 `409 verified_email_conflict`，不自动合并或换绑。无会话 401；无手机号/密码 403。
 - 用户 JSON 的同步读改写函数均使用同一 SQLite immediate 锁，防止并发 profile/avatar/create/delete 写回旧快照丢失绑定。验证码消费与绑定在锁内完成；JSON 文件与 SQLite 不是跨存储崩溃原子事务，因此进程在文件写入后、SQLite提交前异常退出时需重新验证，不能声称具有分布式事务保证。
 
-国内邮件需 `AWD_MAIL_RESEND_KEY`、`AWD_MAIL_FROM`。2026-10-15 主任务只读核实 CN 主机 `.env.local` 两项非空；未读取或复制内容，未验证运行时加载或真实投递。部署前仍需用隔离验收账号完成真实验证码收发和旧邮箱数据复用验收。
+国内邮件走阿里云邮件推送，需要 `AWD_MAIL_SMTP_USERNAME`、`AWD_MAIL_SMTP_PASSWORD`、`AWD_MAIL_SMTP_FROM`（DEPLOY.md 7.2a）。部署前仍需用隔离验收账号完成真实验证码收发和旧邮箱数据复用验收。
 
 `verify-legacy-email-migration.mts` 在独立临时目录使用合成用户/会话、种入测试验证码及内存拦截的 CAPTCHA/邮件响应，覆盖 CN/INTL 站点隔离、认证、用途、冲突、稳定身份、两进程争绑、profile/create 并发写和注销；不表示真实邮件交付已验收。

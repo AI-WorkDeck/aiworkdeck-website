@@ -1,5 +1,7 @@
+import { subscriptionSnapshot } from '@/lib/subscription';
 import type { ServiceFunding } from '@/lib/subscription';
 import { NextRequest, NextResponse } from 'next/server';
+import { resolveRequestLocale } from '@/lib/api-locale';
 import { resolveKeyUser } from '@/lib/account-auth';
 import { gatewayErrorResponse as errorResponse } from '@/lib/gateway/errors';
 import { requireEnabledPricing, creditsFor, assertUnitsWithinCap } from '@/lib/gateway/pricing';
@@ -75,6 +77,10 @@ export async function POST(
 
         const { adapter } = resolveOp(service, op);
         pricing = requireEnabledPricing(service, op);
+        if (service === 'tushare' && !subscriptionSnapshot(user.id).active) {
+            const dictionary = (await import(`@/dictionaries/${resolveRequestLocale(request)}.json`)).default;
+            return NextResponse.json({ error: 'pro_required', message: dictionary.tushareProRequired }, { status: 409 });
+        }
 
         estimatedUnits = adapter.estimateUnits ? adapter.estimateUnits(op, body) : 1;
         assertUnitsWithinCap(pricing, estimatedUnits);
@@ -86,7 +92,7 @@ export async function POST(
     // 占键。已完成的同键请求在这里直接回放，不重调上游、不重扣费。
     let claimed: idem.ClaimResult;
     try {
-        claimed = idem.claim(user.id, idempotencyKey, service, op);
+        claimed = idem.claim(user.id, idempotencyKey, service, op, undefined, resolveRequestLocale(request));
     } catch (e) {
         return errorResponse(e);
     }
@@ -126,6 +132,7 @@ export async function POST(
             units: result.units,
             unit: pricing.unit,
             chargedCents: charge.chargedCents,
+            ...(charge.exactCents !== undefined ? { exactCents: charge.exactCents } : {}),
         },
     };
 

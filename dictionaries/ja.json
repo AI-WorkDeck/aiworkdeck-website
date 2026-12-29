@@ -194,7 +194,6 @@
     },
     "pricing": {
       "title": "シンプルで透明な料金プラン",
-      "eyebrow": "料金",
       "subtitle": "従量課金、個人サブスクリプション、または専用デプロイメントからお選びいただけます。",
       "community": {
         "title": "コミュニティエディション",
@@ -324,9 +323,8 @@
       "submitCta": "Skillを投稿する"
     },
     "articlesPreview": {
-      "eyebrow": "記事",
       "title": "実際の案件での活用例",
-      "desc": "製品の使い方ガイドやノートをWeChat公式アカウントで発信しています。各カードをクリックすると、WeChat上の記事全文が開きます。",
+      "desc": "製品の使い方ガイドやノートをWeChat公式アカウントで発信しています。",
       "readOnWechat": "WeChatで読む",
       "browseAll": "すべての記事"
     },
@@ -336,7 +334,7 @@
     "title": "実際の案件での使い方：公式アカウント記事より",
     "metaDescription": "AI WorkDeckがWeChatで発信している製品ガイドやノート：訴訟、デューデリジェンスなどの実案件デスクトップワークフロー。",
     "eyebrow": "記事 · WeChat",
-    "subtitle": "当社のWeChat公式アカウントで公開している製品の解説とノートです。各項目はWeChatで開きます。",
+    "subtitle": "当社のWeChat公式アカウントで公開している製品の解説とノートです。",
     "readOnWechat": "WeChatで読む",
     "sourceNote": "記事は当社のWeChat公式アカウントで公開されています。"
   },
@@ -877,6 +875,8 @@
         "ai_cancelled": "生成をキャンセルしました。"
       },
       "consent": "このブリーフがドラフト生成のために OpenRouter, Inc.(米国)に送信されることを理解し、その移送に同意します。",
+      "consentMainland": "このブリーフは AI WorkDeck の中国サーバーを経由して Alibaba Cloud Model Studio（百錬）に送信され、選択したモデルが下書きを作成します。中国本土外で処理される場合があります（モデルと受領者の一覧を参照）。この送信に同意します。",
+      "consentMainlandLink": "モデルと受領者の一覧",
       "consentLink": "プライバシーポリシー · 越境データ移転",
       "progress": "生成中 — 現在 {chars} 文字、経過 {seconds} 秒",
       "cancel": "キャンセル",
@@ -884,7 +884,7 @@
       "progressReasoning": "深い思考 — 推理 {chars} 文字、経過 {seconds} 秒",
       "modelLabel": "モデル",
       "deepHint": "深い思考モデルは遅いですが、より綿密です — しばらくお待ちください",
-      "billingCharged": "今回の実行には {amount} がかかり、残高から差し引かれました",
+      "billingCharged": "今回の実行の費用は約{amount}で、残高から支払われます",
       "billingOnHouse": "今回の実行には {amount} がかかりました — 残高不足のため、今回は無料です",
       "billingBalance": "残高 {balance}"
     },
@@ -920,7 +920,7 @@
         "publishHint": "公開するとマーケットプレイスに掲載されます"
       },
       "billing": {
-        "charged": "このターンの費用は{amount}で、残高から差し引かれます",
+        "charged": "このターンの費用は約{amount}で、残高から支払われます",
         "onHouse": "このターンの費用は{amount} — 残高が不足していますが、今回はサービスで対応します"
       },
       "balanceLine": "残高 {balance} · 生成は実費用に応じて計測され、登録クレジットが優先的に使用されます",
@@ -974,7 +974,7 @@
   },
   "authPage": {
     "loginTitle": "サインイン",
-    "registerTitle": "登録",
+    "registerTitle": "アカウントを作成",
     "loginTab": "サインイン",
     "registerTab": "登録",
     "account": "ユーザー名またはメールアドレス",
@@ -992,6 +992,7 @@
     "submitNew": "新しいスキルを提出",
     "viewPublic": "公開プロフィールを見る",
     "errors": {
+      "terms_required": "規約が更新されました。ページを再読み込みしてから、もう一度お試しください。",
       "invalid_credentials": "ユーザー名またはパスワードが正しくありません",
       "invalid_username": "ユーザー名の形式が無効です",
       "invalid_email": "有効なメールアドレスを入力してください",
@@ -1040,6 +1041,9 @@
     "agreeMid": " と ",
     "privacyLink": "プライバシーポリシー",
     "agreeSuffix": "。これには責任上限条項および仲裁条項が含まれます。",
+    "agreeBoxPrefix": "次の内容を読み、同意します：",
+    "agreeBoxSuffix": "。これには責任上限条項および仲裁条項が含まれます。",
+    "agreeBoxNeeded": "続けるには、ここにチェックを入れてください。",
     "siteNoticeBody": "これはあなたの{site}アカウントです。{other}は別のアカウントシステムを運用しています。アカウント、クレジット残高、購入履歴、アカウントキーは共有されないため、そちらで別途登録する必要があります。",
     "siteNoticeLink": "{other} に移動",
     "phoneTab": "電話番号",
@@ -1142,7 +1146,9 @@
     "recharge": "チャージ",
     "ledgerTitle": "取引履歴",
     "ledgerEmpty": "取引はまだありません",
-    "aiCarryLine": "少額のAI料金は合算され、残高から1セント単位で差し引かれます。未差し引き額：{amount}",
+    "aiCarryLine": "少額の料金は合算され、残高から{unit}単位で差し引かれます。未差し引き額：{amount}",
+    "searchPriceCorrection": "ウェブ検索料金の訂正",
+    "backgroundModelRefund": "バックグラウンド処理で高額なモデルが使われたため、差額を返還しました",
     "colTime": "日時",
     "colKind": "種類",
     "colAmount": "金額",
@@ -1175,7 +1181,9 @@
     "qrHint": "お支払い後、自動的に確認されます",
     "rechargeSuccess": "チャージが完了し、残高を更新しました",
     "payConfirmed": "お支払いが確認され、注文が完了しました",
-    "rechargeTimeout": "支払いがタイムアウトしました。最初からやり直してください",
+    "rechargeTimeout": "お支払いはまだ確認されていません。すでにお支払い済みの場合は、もう一度支払わないでください。確認され次第、自動的に反映されます。まだの場合は、上のコードを引き続き読み取れます。",
+    "codeExpired": "このコードの有効期限が切れました。すでにお支払い済みの場合は、もう一度支払わないでください。確認され次第、自動的に反映されます。まだの場合は、新しいコードを発行してください。",
+    "newCode": "新しいコードを発行",
     "rechargeFailed": "支払いに失敗しました",
     "rechargePendingTitle": "お支払いはまだ確認されていません",
     "rechargePendingHint": "すでにお支払い済みの場合は、しばらくしてからこのページを更新すると結果が表示されます。それでも反映されない場合は、注文番号を添えてお問い合わせください。",
@@ -1256,8 +1264,14 @@
       "購入済みのSkill、プラグイン、機能は復元できず、他のサイトにも引き継がれません。",
       "アカウントを削除してもチャージ残高は返金されません。返金可能な残高が残っている場合は、先にメールで返金の手続きをご依頼いただき、その後削除してください。報酬のCreditsは規約に基づき失効します。",
       "取引記録は法令により保存が義務付けられているため削除できませんが、お客様の個人情報は紐付けられなくなります。",
+      "「AI に送信する内容が中国本土外で処理される場合があること」への同意または撤回の記録が当社にある場合、その記録（アカウント ID、同意または撤回ごとの内容と日時、通知のバージョン、記録元）は、証明のため削除後 3 年間保存し、その後削除します。苦情、監督機関からの照会、紛争がある場合は、解決するまで保存します。",
+      "公開プロフィールのURLは使用できなくなります。",
+      "現在のユーザー名は今後使用できず、他の人が登録することもできません。",
       "ご提出いただいたSkillやプラグインはマーケットプレイスに残ります（作成者は「削除済みユーザー」と表示され、有料のものは無料に切り替わります）。すでに配布されたコピーには影響ありません。"
     ],
+    "dangerOpenRequest": "対応が終わっていないリクエストがあります。完了するまで保管し、メールで回答します。完了後は受付番号、種類、日付、状態だけを残し、完了から 3 年後に削除します。",
+    "dangerOpenRequestNoEmail": "対応が終わっていないリクエストがあります。完了するまで保管します。完了後は受付番号、種類、日付、状態だけを残し、完了から 3 年後に削除します。",
+    "dangerAppleRenew": "アカウントを削除してもAppleの自動更新サブスクリプションは解約されません。先にAppleのサブスクリプション設定で解約してください。",
     "dangerConfirmHint": "確認のため、ユーザー名を正確に入力してください：",
     "dangerConfirmPlaceholder": "ユーザー名を入力",
     "dangerCancel": "キャンセル",
@@ -1265,10 +1279,12 @@
     "dangerDeleting": "削除中…",
     "dangerMismatch": "一致しません。上記に表示されたユーザー名を一字一句そのまま入力してください。",
     "dangerUnauthorized": "セッションの有効期限が切れました。ページを更新して再度サインインし、もう一度お試しください。",
-    "dangerFailed": "削除は実行されませんでした。変更は一切ありません。しばらくしてからもう一度お試しください。",
+    "dangerFailed": "アカウントはまだ削除されていません。もう一度お試しください。",
     "dangerBlockedTitle": "現在、このアカウントはセルフサービスで削除できません",
     "dangerBlockedAction": "{email} にメールにてご連絡ください。対応いたします",
     "dangerDoneTitle": "アカウントが削除されました",
+    "dangerClosedTitle": "アカウントは閉鎖されました",
+    "dangerCleaning": "アカウントは閉鎖されました。残りのデータは数分以内に削除されます。これ以上の操作は必要ありません。",
     "dangerDoneLead": "実行された内容は以下のとおりです：",
     "dangerDoneBtn": "了解しました",
     "joinedAt": "参加日",
@@ -1383,6 +1399,11 @@
     "teamFirmRemoveTeamConfirm": "このチームはファームのダッシュボードに反映されなくなります。削除しますか?",
     "teamFirmLeave": "ファームから退出",
     "teamFirmLeaveConfirm": "このチームはファームのダッシュボードに反映されなくなります。ファームから退出しますか?",
+    "teamRemoveCodeNote": "現在の招待コードは無効になります。まだ参加していない人には新しいコードを送ってください。",
+    "teamFirmRemoveCodeNote": "現在の事務所招待コードは無効になります。まだ参加していないチームには新しいコードを送ってください。",
+    "teamRemoveInvitesNote": "このメンバーが送った未承諾の招待も無効になります：{n} 件。",
+    "teamRemoveDone": "削除しました",
+    "teamRemoveDoneDesc": "以前の招待コードは無効になりました。次の新しいコードをお使いください。",
     "teamDashboardTitle": "使用状況ダッシュボード",
     "teamRange7": "7日間",
     "teamRange30": "30日間",
@@ -1413,7 +1434,8 @@
     "teamMinutesOnly": "{m}分",
     "teamActionFailed": "問題が発生しました。もう一度お試しください",
     "teamErrors": {
-      "bad_code": "招待コードが間違っているか、有効期限が切れています。確認してもう一度お試しください。",
+      "bad_code": "招待コードが間違っているか、無効になっています。コードを確認するか、新しいコードを受け取ってください。",
+      "invite_not_found": "この招待は無効になっています。チームの管理者に再度招待を依頼してください。",
       "already_in_team": "すでにチームに参加しています — 他のチームに参加する前に、まず脱退してください。",
       "forbidden": "その操作を行う権限がありません。",
       "owner_cannot_leave": "チームのオーナーはチームを脱退できません。先にチームを引き継いでください。",
@@ -1497,7 +1519,60 @@
       "fetchedAt": "{time} 更新"
     },
     "rechargeProTip": "ヒント：Personal Pro は今だけ初月 {intro}（通常 {monthly}/月）で、30日 {monthlyCredits} Credits と 3GB クラウドが付きます。",
-    "rechargeProTipCta": "¥9.9 で Personal Pro を開始 →"
+    "rechargeProTipCta": "¥9.9 で Personal Pro を開始 →",
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    }
+  },
+  "accountRequest": {
+    "title": "リクエストを送信",
+    "desc": "返金、データのエクスポート、その他の個人情報に関するご依頼をこちらから送信できます。",
+    "kindLabel": "リクエストの種類",
+    "kindRefund": "返金",
+    "kindExport": "自分のデータをエクスポート",
+    "kindOther": "その他の個人情報に関する依頼",
+    "detailsLabel": "詳細（任意）",
+    "detailsHint": "{n} 文字まで、ファイルは添付できません。パスワードは入力しないでください。",
+    "submit": "送信",
+    "doneNumber": "受付番号 {id}",
+    "doneKeep": "この番号を控えておいてください。",
+    "another": "別のリクエストを送信",
+    "listTitle": "送信したリクエスト",
+    "statusReceived": "受付済み",
+    "statusProcessing": "対応中",
+    "statusDone": "完了",
+    "deletePrompt": "アカウントを削除しますか？",
+    "deleteLink": "アカウントを削除",
+    "signedOutLink": "サインインできない場合はこちら",
+    "signedOutDesc": "登録時のメールアドレスを入力してください。認証コードで確認すれば、サインインせずに送信できます。",
+    "backToSignIn": "サインインに戻る",
+    "tooLong": "詳細は {n} 文字までです。短くしてください。",
+    "tooManyToday": "本日のリクエスト数の上限に達しました。明日もう一度お試しください。",
+    "codeCooldown": "1 分ほど待ってから、もう一度お試しください。"
   },
   "purchase": {
     "buy": "購入",
@@ -1511,7 +1586,10 @@
     "success": "購入が完了しました",
     "successHint": "権利はアカウントに付与されています。ご利用にはデスクトップアプリの接続が必要です。",
     "close": "閉じる",
-    "timeout": "支払いがタイムアウトしました。最初からやり直してください",
+    "timeout": "お支払いはまだ確認されていません。すでにお支払い済みの場合は、もう一度支払わないでください。確認され次第、自動的に反映されます。まだの場合は、上のコードを引き続き読み取れます。",
+    "expired": "このコードの有効期限が切れました。すでにお支払い済みの場合は、もう一度支払わないでください。確認され次第、自動的に反映されます。まだの場合は、新しいコードを発行してください。",
+    "expiredTitle": "お支払いはまだ確認されていません",
+    "newCode": "新しいコードを発行",
     "failed": "支払いに失敗しました",
     "retry": "再試行",
     "creating": "注文を作成しています…",
@@ -1563,7 +1641,7 @@
     "subtitle": "AI WorkDeckにどんなことをしてほしいかお聞かせください",
     "intro": "解決してほしい課題や、あれば便利だと思う機能をお知らせください。すべての投稿はそのままトリアージキューに入り、開発チームが目を通します。連絡先をご記入いただいた場合、採用時や確認が必要な際にご連絡いたします。",
     "fields": {
-      "text": "どのようなご要望ですか?",
+      "text": "どのようなご要望ですか?(必須)",
       "textPlaceholder": "例:契約書レビューが弊所独自のチェックリスト項目に沿って順に進むようにしたい… 具体的なシナリオであるほど優先順位付けがしやすくなります。",
       "contact": "連絡先(任意)",
       "contactPlaceholder": "メール / 電話 / WeChat",
@@ -1580,7 +1658,8 @@
       "invalid": "説明が短すぎるか、不正な形式です。内容を充実させてからもう一度お試しください。",
       "rate_limited": "送信回数が多すぎます。1時間後にもう一度お試しください。",
       "quota": "本日の送信上限に達しました。明日またお越しください。",
-      "server": "送信に失敗しました。後でもう一度お試しください。"
+      "server": "送信に失敗しました。後でもう一度お試しください。",
+      "missing": "ご要望を5文字以上で入力してください。"
     }
   },
   "updatesPage": {
@@ -1668,6 +1747,41 @@
         "案件のアーカイブ：案件のファイルとバージョン履歴を 1 つにまとめて保存し、ファイルが改変されていないかをいつでも確認できます。",
         "編集がよりスムーズに：文書を開くときにまれに止まる問題を修正しました。Word 文書を開くときの画面のずれやちらつきがなくなり、Page Up / Page Down キーでスクロールできます。",
         "0.97.1：拡張機能の配布に使うセキュリティ署名が新しくなります。インストール済みの拡張機能はそのまま使えます。新しい署名の拡張機能をインストールするには、先にこの版へ更新してください。"
+      ]
+    },
+    "release0980": {
+      "headline": "「アシスタント」を新設。Windows でも「チャット / ワークベンチ」を切り替えられます",
+      "knownIssues": {
+        "title": "既知の問題：次の場合、内容が失われることがあります",
+        "items": [
+          {
+            "what": "PowerPoint のテキストボックスや Excel のセルで変更したばかりの文字が、「保存済み」と表示されていても、保存時にファイルへ書き込まれないことがあります。Windows で起こりやすい問題です。",
+            "workaround": "当面の対処：保存後にファイルを閉じ、開き直して確認してください。重要なプレゼンテーションや表は、PowerPoint、Excel、または WPS で編集してください。以前のバージョンにも同じ問題があります。PowerPoint の問題は 0.98.1 で修正する予定です。Excel のセルでまだ Enter キーを押していない内容は、今後のバージョンで修正します。"
+          },
+          {
+            "what": "Mac と Windows で、ファイル名の大文字と小文字だけを変更したり、大文字と小文字だけが違う同名ファイルをインポート、アップロード、コピー、移動、解凍したりすると、元のファイルが失われます。",
+            "workaround": "当面の対処：大文字と小文字を変えるときは、いったん別の名前にしてから、希望の名前に変更してください。ファイルを追加する前に、大文字と小文字だけが違う同名ファイルがないことを確認してください。以前のバージョンにも同じ問題があります。0.98.1 で修正する予定です。"
+          },
+          {
+            "what": "ファイルをアプリ内に保存しているプロジェクトで、フォルダー名を変更した後に元の名前をもう一度使うと、2 つのフォルダーにある同名ファイルが互いに上書きされることがあります。パソコン上のフォルダーを直接開いたプロジェクトには影響しません。",
+            "workaround": "当面の対処：フォルダー名を変更した後は、元の名前で別のフォルダーを作成、インポート、命名しないでください。以前のバージョンにも同じ問題があります。0.98.1 で修正する予定です。"
+          },
+          {
+            "what": "AI が作成するプレゼンテーションの名前が、プロジェクト内の既存ファイルと同じ場合、既存のファイルは上書きされます。",
+            "workaround": "当面の対処：作成前に別の名前にしてください。すでに上書きされた場合は、「バージョン」で作成前の状態に戻せます。プロジェクト全体が一緒に戻ります。0.99.0 で修正する予定です。"
+          },
+          {
+            "what": "ファイルをコピー、移動、名前変更、解凍する先に、以前同じ場所にあった同名ファイルがごみ箱に残っていると、そのファイルの内容が上書きされ、復元しても元に戻りません。パソコンのフォルダーにはあるものの、プロジェクトにまだ表示されていない同名ファイルも同じです。",
+            "workaround": "当面の対処：操作の前にごみ箱を確認し、同名ファイルがあれば先に復元するか、新しいファイルを別の名前にしてください。パソコンのフォルダーに入れたばかりのファイルは、プロジェクトに表示されてから操作してください。以前のバージョンにも同じ問題があります。遅くとも 0.99.0 で修正する予定です。"
+          }
+        ]
+      },
+      "items": [
+        "「アシスタント」を新設：左側のバーから開き、アシスタントとチャットしたり、「継続指示」で続けてほしい仕事を任せたり、「確認待ち」で対応が必要なことを確認したりできます。メモリとプロフィールも管理できます。",
+        "Windows 版でも「チャット / ワークベンチ」を切り替えられるようになりました。「チャット」では AI との会話と下書き、「ワークベンチ」では案件、ファイルツリー、エディターを使えます。",
+        "AI があなたの判断を把握：前回の変更のうち、どれを承諾、却下、取り消し、または修正したかを、次の回答のときに把握しています。再起動後も同じです。",
+        "Word と Excel がより正確に：Word のクリーン版では、削除された表の列を正しく取り除き、削除された段落記号を正しく結合します。Excel で計算結果が保存されていない数式は、0 ではなく「不明」として扱います。",
+        "セキュリティ修正：プロジェクトとファイルのアクセス権の確認を強化しました。複数人で使うサーバーを自社で運用している場合は、早めに更新してください。"
       ]
     },
     "release0960": {
@@ -1824,7 +1938,7 @@
       "wxFailed": "ミニプログラムを開けませんでした。下記でご連絡先の認証とパスワードの作成を行ってください。",
       "wxOr": "または、下記でご連絡先の認証とパスワードの作成を行ってください",
       "readyTitle": "アカウントの準備ができました",
-      "readyDesc": "AI WorkDeck はお使いのコンピューターにインストールされます。下記のアドレスをデスクトップのブラウザーで開き、サインインしてダウンロードしてください。",
+      "readyDesc": "AI WorkDeck はコンピューターで使うアプリです。下記のアドレスをコンピューターで開いてダウンロードし、このアカウントでサインインしてください。",
       "desktopStep": "デスクトップのブラウザーで開く",
       "copyLink": "ダウンロードリンクをコピー",
       "copied": "コピーしました",
@@ -1904,8 +2018,9 @@
       },
       "login": {
         "title": "デスクトップアプリを開いてサインイン",
-        "descPhone": "AI WorkDeckを開くと、最初にサインイン画面が表示されます。電話番号とパスワードでサインインしてください。初めての方は「パスワード未設定ですか？設定する」を選び、電話番号を認証してパスワードを設定してください。",
-        "descEmail": "AI WorkDeckを開くと、最初にサインイン画面が表示されます。メールアドレスとパスワードでサインインしてください。初めての方は「パスワード未設定ですか？設定する」を選び、メールアドレスを認証してパスワードを設定してください。",
+        "descPhone": "AI WorkDeckを開いてください。初めてAIを使うときにサインインを求められます。電話番号とパスワードでサインインしてください。初めての方は「初回利用 / パスワードを作成」を選び、電話番号を認証してパスワードを設定してください。",
+        "descEmail": "AI WorkDeckを開いてください。初めてAIを使うときにサインインを求められます。メールアドレスとパスワードでサインインしてください。初めての方は「初回利用 / パスワードを作成」を選び、メールアドレスを認証してパスワードを設定してください。",
+        "firstTime": "初回利用 / パスワードを作成",
         "mockSubtitle": "法務プロフェッショナルのためのAIワークベンチ",
         "phonePlaceholder": "電話番号",
         "emailPlaceholder": "メールアドレス",
@@ -2001,7 +2116,6 @@
       "deleteConfirm": "削除すると、この投稿は完全に非表示になり、元に戻せません。続行しますか？"
     },
     "composer": {
-      "eyebrow": "新規投稿",
       "title": "新規投稿",
       "typeLabel": "種類",
       "typeThread": "ディスカッション",
@@ -2030,7 +2144,6 @@
       }
     },
     "chat": {
-      "eyebrow": "チャットルーム",
       "title": "チャットルーム",
       "metaDescription": "AI WorkDeckのチャットルーム：法律家とリーガルテック開発者が、ドラフティング、プラグイン、Skillについて語り合うライブルーム。サインインして会話に参加しましょう。",
       "subtitle": "サイト全体で1つの部屋。最新の500件のメッセージのみ保持され、古い書き込みは流れていきます。",
@@ -2221,7 +2334,6 @@
       "agplNeed": "WorkDeckまたはその派生物をクローズドソースの製品/SaaSとして提供すること。AGPLのネットワーク相互作用開示義務を満たさずにネットワークサービスを提供すること。クローズドな商用提供のためにプロプライエタリな同一プロセスのプラグイン/カスタマイズを出荷すること。商標、認証マーク、または公式の認定承認が必要なこと。",
       "agplFootnote": "網羅的なリストではありません。詳細はリポジトリの legal/ をご覧ください（COMMERCIAL-LICENSE を含む）。ご質問：hi@aiworkdeck.com。",
       "agplLegalLink": "COMMERCIAL-LICENSEを見る",
-      "ctaPrimary": "無料でダウンロード",
       "ctaSecondary": "チャージしてアンロック"
     },
     "pro": {
@@ -2239,6 +2351,7 @@
       "footnote": "利用枠は各期間で失効し、現金ではありません。ウォレット支払いを有効にしない限り、追加利用は停止します。ローカル機能の無制限利用はクラウドストレージの上限を解除するものではありません。",
       "checkout": {
         "choosePlan": "Proプランを選択",
+        "pay": "支払う",
         "monthly": "月払い",
         "perMonth": "/ 月",
         "continue": "WeChat Payで支払う",
@@ -2246,7 +2359,10 @@
         "scan": "WeChat Pay · Personal Pro",
         "qrHint": "支払い後すぐにアクセス可能。一回限りの購入 — 自動更新なし。",
         "amountLabel": "金額",
-        "timeout": "支払い確認がタイムアウトしました。請求が発生している場合は、まもなくアカウントページをご確認ください。",
+        "timeout": "お支払いはまだ確認されていません。すでにお支払い済みの場合は、もう一度支払わないでください。確認され次第、自動的に反映されます。まだの場合は、上のコードを引き続き読み取れます。",
+        "expired": "このコードの有効期限が切れました。すでにお支払い済みの場合は、もう一度支払わないでください。確認され次第、自動的に反映されます。まだの場合は、新しいコードを発行してください。",
+        "expiredTitle": "お支払いはまだ確認されていません",
+        "newCode": "新しいコードを発行",
         "failed": "注文を作成できませんでした",
         "retry": "再試行",
         "close": "後で",
@@ -2284,11 +2400,10 @@
       "leadNote": "導入要件をすり合わせるため、メールでお問い合わせください。お見積りをお送りします。"
     },
     "commercialBrief": {
-      "eyebrow": "Licensing",
       "title": "商用ライセンス & 認証",
       "body": "AGPLを超えて、クローズドソースでの提供、独自プラグイン、SaaS運用、公式認証マークが必要な場合は、商用ライセンスおよびCertifiedプログラム（導入、プラグイン、パートナーの各トラック）についてご相談ください。",
       "disclaimer": "このページは商標や認証を付与するものではありません。Certified / 商標の使用には書面による契約が必要です。",
-      "cta": "hi@aiworkdeck.com までメールしてください",
+      "cta": "{email} までメールしてください",
       "mailSubject": "AI WorkDeck商用ライセンス / 認定に関するお問い合わせ"
     },
     "marketplaceAuthor": {
@@ -2316,7 +2431,7 @@
       },
       "refund": {
         "q": "返金ポリシーは何ですか?",
-        "a": "返金は購入契約に従います。返金のご依頼は hi@aiworkdeck.com までメールでお知らせください。"
+        "a": "返金は購入契約に従います。返金のご依頼は {email} までメールでお知らせください。"
       },
       "regions": {
         "q": "中国本土版サイトと国際版サイトの違いは?",
@@ -2374,12 +2489,13 @@
       "users": "登録ユーザー数",
       "usersNote": "中国サイトと国際サイトの合計です。",
       "installs": "累計インストール数",
-      "installsNote": "匿名テレメトリです。オフにでき、24か月間保持されるため、これは下限値です。",
+      "installsNote": "デスクトップ版のテレメトリです。オフにでき、24か月間保持されるため、これは下限値です。",
       "active": "アクティブなインストール（30日間）",
       "activeNote": "過去30日間にテレメトリを報告したインストールです。",
       "downloads": "インストーラーのダウンロード数",
       "downloadsNote": "GitHub Releases 上のすべてのインストーラーアセットの合計ダウンロード数です。",
-      "asOf": "{time} 時点"
+      "asOf": "{time} 時点",
+      "usageStatsStopped": "国際版サイトは、デスクトップの利用統計を受け取らなくなりました。"
     },
     "reports": {
       "eyebrow": "半期ごと",
@@ -2466,7 +2582,6 @@
         "title": "弁護士のための IDE",
         "tagline": "雑務を手放し、法律の仕事へ。",
         "lead": "プログラマーには以前から IDE がありました。ファイル、編集、検索、バージョン管理、AI がひとつのウィンドウに。AI WorkDeck はこの基盤を弁護士に届けます。案件単位で整理し、回答には必ず出典を示し、すべての変更を記録に残します。",
-        "download": "デスクトップ版をダウンロード",
         "star": "GitHub で Star",
         "meta": "コミュニティ版は無料 · Windows / macOS · {count} の表示言語",
         "watch": "紹介映像を見る",
@@ -2492,7 +2607,10 @@
       },
       "zoom": {
         "label": "製品画面のスクリーンショット。マウスを重ねると拡大し、動かすと各部を見られます。Ctrl を押しながらスクロール、またはピンチでさらに拡大できます。キーボード：+ / − で拡大縮小、矢印キーで移動、Esc で元に戻ります。",
-        "hint": "ドラッグで見回す · もう一度クリックで解除"
+        "hint": "ドラッグで見回す · もう一度クリックで解除",
+        "labelTouch": "製品画面のスクリーンショット。「拡大」をタップすると細部を確認できます。拡大後は1本指で移動、ピンチでも拡大できます。",
+        "zoomIn": "拡大",
+        "zoomOut": "元に戻す"
       },
       "why": {
         "eyebrow": "なぜ IDE なのか",
@@ -2559,7 +2677,6 @@
       "final": {
         "line1": "時間を、本来の仕事へ。",
         "line2": "仕事を、ひとつの場所へ。",
-        "download": "無料でダウンロード",
         "star": "GitHub で Star"
       }
     }
@@ -2693,7 +2810,7 @@
       "redaction": {
         "label": "墨消し",
         "title": "共有前に機密情報を確認。",
-        "body": "墨消しは左パネルで開きます。ファイルを選択し、プレビューを確認してコピーを生成します。機密語句を追加し、番号付き置換またはアスタリスクマスキングを選択できます。",
+        "body": "墨消しは左パネルで開きます。ファイルを選択し、プレビューを通読してからコピーを生成します。自動検出では見落としが生じることがあります。見落とされた語句は機密語句として追加できます。番号付き置換またはアスタリスクマスキングを選択できます。",
         "points": [
           "ローカルで処理、LLM呼び出しは不要",
           "DOCX、テキストベースのPDF、UTF-8テキスト",
@@ -2740,6 +2857,8 @@
     }
   },
   "adminSites": {
+    "priorityReview": "優先して確認",
+    "reviewOverdue": "30日超過",
     "lastLoginAt": "最終ログイン",
     "lastLoginUnknown": "記録なし",
     "lastLoginHint": "ウェブサイトまたはクライアントへのログイン成功時刻。未記録の過去のログインは復元できません。",
@@ -2815,6 +2934,7 @@
     "retention": "要約、質問、回答、出典の関連情報はクラウドアカウントに保存されます。アシスタントを無効にすると要約と会話は削除されますが、元のファイルは削除されません。新しい会話を始めても過去の記録は削除されません。本ページのアカウント・データ削除窓口からも削除を申請できます。",
     "report": "コンテンツ報告には、自分で入力した説明と、必要なアカウント、プラットフォーム、会話識別子、対応記録が含まれます。サポート対応に利用し、自動分類が有効な場合は設定済みの AI サービスで処理することがあります。この報告機能は会話全文、プロジェクトファイル、実行ログを自動添付しません。",
     "relayInbox": "**モバイルの継続指示受信箱（リアルタイム中継・メモリ上のみ・クラウドには保存しません）。** モバイルから継続指示の項目を表示または操作すると、リクエストは既存のアドイン用クラウドバックエンド（addin.aiworkdeck.com / addin.workdeck.ai）をメモリ上でのみ経由して、オンラインのお客様のデスクトップに届きます。デスクトップは報告の要約を返し、お客様の判断をローカルで実行します。クラウドのデータベース、ディスク、ログには何も保存されません。",
+    "relayInboxIntl": "**モバイルの継続指示受信箱（リアルタイム中継・メモリ上のみ・クラウドには保存しません）。** モバイルから継続指示の項目を表示または操作すると、リクエストは当社の既存のアドイン用クラウドバックエンド（addin.aiworkdeck.com / addin.workdeck.ai）をメモリ上でのみ経由して、オンラインのお客様のデスクトップに届きます。デスクトップは報告の要約を返し、お客様の判断をローカルで適用します。内容はクラウドのデータベースやディスクに保存されず、ログにも書き込まれません。",
     "relayAssistants": "**モバイルでのアシスタントとの会話と継続指示の表示（リアルタイム中継・クラウドには保存しません）。** スマートフォンでアシスタントや継続指示の状況を表示するとき、またはアシスタントと会話するときは、お客様の発言、アシスタントの回答、アシスタントと継続指示の名称・内容・案件名・進捗・費用、および処理中のファイル名が、当社のクラウドを経由して、お客様のスマートフォンと現在オンラインのお客様のパソコンとの間でリアルタイムに中継されます。会話はパソコンで処理され、パソコン上に保存されます。クラウドはメモリ上でのみ中継し、データベースへの書き込み、ディスクへの保存、内容のログ記録は行いません。パソコンがオフラインの場合、スマートフォンにはオフラインであることのみが表示されます。",
     "assistantContext": "アシスタントのプロフィールと記憶は、お客様のパソコンにのみ保存されます。そのアシスタントと会話するとき、またはアシスタントが継続指示を実行するときは、コンテキストとして、お客様が選択した AI モデルに送信されます。"
   },
@@ -2825,6 +2945,33 @@
   "videosPage": {
     "nonlitLangNote": "英語ナレーション、中国語字幕は映像に焼き込み済みです。",
     "episodeEyebrow": "{series} · 第 {n} 話",
+    "searchPlaceholder": "何をしたいですか？例：録音の文字起こし",
+    "searchEmpty": "動画が見つかりません。別の言葉でお試しください。",
+    "searchClear": "クリア",
+    "searchWords": {
+      "ep-start-01": "インストール 権限 ログイン 登録 マイク",
+      "ep-start-03": "レイアウト 設定 パネル",
+      "ep-start-04": "フィードバック エラー 問い合わせ",
+      "ep-start-05": "アシスタント 時間どおり 決まった仕事 継続指示 定期 期限 期日 リマインダー 下書き",
+      "ep-lit-01": "スマホ 携帯 同期 撮影 アップロード",
+      "ep-lit-02": "OCR 文字認識 画像",
+      "ep-lit-03": "録音 文字起こし 会議 音声",
+      "ep-lit-04": "根拠資料 関連付け 引用",
+      "ep-lit-05": "タイムライン 年表 図",
+      "ep-lit-06": "企業 会社 法令 法律 検索",
+      "ep-lit-07": "ブラウザー ウェブ",
+      "ep-lit-08": "クリップボード 貼り付け",
+      "ep-lit-09": "匿名化 マスキング 個人情報",
+      "ep-lit-10": "バージョン 履歴 復元 元に戻す",
+      "ep-lit-11": "変換 書き出し Word から PDF",
+      "ep-nonlit-08": "変更履歴 校閲 承認 却下 契約",
+      "ep-nonlit-12": "一括 表",
+      "ep-team-01": "カレンダー 予定 作業量",
+      "ep-team-02": "作業記録 時間 請求",
+      "ep-team-03": "資料収集 アップロード 依頼者ポータル",
+      "ep-ext-01": "マーケット インストール",
+      "ep-ext-02": "議事録 文字起こし テンセントミーティング"
+    },
     "backToAll": "すべての動画",
     "prev": "前の話",
     "next": "次の話",
@@ -2846,6 +2993,9 @@
       "team": "チーム連携",
       "ext": "拡張機能"
     },
+    "episodeNotes": {
+      "ep-lit-09": "自動検出では見落としが生じることがあります。コピーを通読してから AI に渡してください。"
+    },
     "episodes": {
       "ep-nonlit-01": "デューデリジェンス：一覧と添付原本を照合",
       "ep-nonlit-02": "重要契約：主要条項と根拠資料を確認",
@@ -2863,6 +3013,7 @@
       "ep-start-02": "AI チャットが山ほどあるのに、なぜワークスペース？",
       "ep-start-03": "画面は自分好みに配置できる？",
       "ep-start-04": "不具合を見つけたら、開発者にどう伝える？",
+      "ep-start-05": "案件が多くて期日を見落としそう。誰かに見ておいてもらえる？",
       "ep-lit-01": "現場の写真を PC の事件記録に取り込むには",
       "ep-lit-02": "写真やスキャンの文字、まだ手で打ち直す？",
       "ep-lit-03": "聴取の録音をすばやく文字にする",
@@ -2898,18 +3049,27 @@
       "registryLinkLabel": "国家企業信用情報公示システム",
       "registrationAuthority": "登記機関",
       "legalRepresentative": "法定代表者",
-      "registryText": "中国語の登記名称または統一社会信用コードで会社の登記情報を確認できます。"
+      "registryText": "中国語の登記名称または統一社会信用コードで会社の登記情報を確認できます。",
+      "intl": {
+        "intro": "AI WorkDeck はオープンソースの AI ワークスペースです。国際版サイトは {company} が運営しています。",
+        "companyName": "会社名",
+        "registeredOffice": "登記上の事務所",
+        "registryLinkLabel": "デラウェア州法人検索",
+        "registryText": "会社名またはファイル番号で検索して、会社の登記を確認できます。"
+      }
     },
     "operator": "サービス運営者",
     "controller": "個人データ管理者",
     "identity": "{role}：{company}。中国北京市に設立。統一社会信用コード：{number}。登記住所：{address}。連絡先：{email}。",
-    "separateServices": "{site} と {otherSite} は同じ会社が運営しますが、インフラ、データベース、アカウント、パスワード、残高、購入済み権利およびアカウントキーは別々で、移転できません。他方のサイトを利用するには別途登録し、その利用規約とプライバシーポリシーをご確認ください。",
-    "crossBorder": "運営者およびデータ管理者は中国本土に所在し、国際サービスはシンガポールでホストされ、他国の事業者も利用します。EEA、英国、その他移転規則のある国にお住まいの場合、次の場合に個人データが国外へ移転されます。",
+    "identityIntl": "{role}：{company}。米国デラウェア州で設立された法人（corporation）です。デラウェア州ファイル番号：{number}。登記上の事務所：{address}。連絡先：{email}。",
+    "separateServices": "{site} は {mainlandCompany} が運営しています。{otherSite} は国際版サイトであり、{intlCompany} が独自の規約に基づいて運営しています。両サービスのデータベース、アカウント、パスワード、残高、購入済みの利用権およびアカウントキーは別々のものであり、移転することはできません。もう一方のサイトを利用するには、そのサイトで登録し、その利用規約とプライバシーポリシーをご確認ください。",
+    "separateServicesIntl": "{site} は国際版サイトであり、当社が運営しています。{otherSite} は中国本土向けの別のサービスであり、{mainlandCompany}（「Beijing Gongfu」）が独自の規約に基づいて運営しています。両サービスのデータベース、アカウント、パスワード、残高、購入済みの利用権およびアカウントキーは別々のものであり、移転することはできません。もう一方のサイトを利用するには、そのサイトで登録し、その利用規約とプライバシーポリシーをご確認ください。",
+    "crossBorder": "当社は米国の会社です。国際版サイトの主なサービスとデータベースはシンガポールでホスティングされています。Beijing Gongfu は中国本土にあり、サーバーおよびバックアップストレージのアカウントを保有しており、中国本土からそこにあるデータにアクセスできます。当社はまた、第6条に記載する、その他の国と地域の事業者を利用しています。GitHub に接続できない場合、デスクトップアプリケーションは北京にあるサーバー www.aiworkdeck.com から更新ファイルをダウンロードします。このサーバーは、お客様の IP アドレス、リクエスト時刻、リクエスト URL を受け取ります。",
     "controllerHosting": "中国本土（管理者）；シンガポール（ホスティング）",
     "revision": "会社情報の改訂日：{date}",
     "financialRetention": "該当会計年度末から最低7年間、適用法が求める場合はそれ以上保持します。アカウントの閉鎖によりこの期間は短縮されません。記録は会計目的に限り、アクセスを制限して保管します。",
     "mobileHostingCn": "中国向けサービスのサーバーとオブジェクトストレージは中国本土にあります。",
-    "mobileHostingIntl": "国際サービスのサーバーとオブジェクトストレージはシンガポールにあります。"
+    "mobileHostingIntl": "国際版サービスは、シンガポールにあるサーバーとオブジェクトストレージを使用します。サーバーおよびバックアップストレージのアカウントは Beijing Gongfu が保有し、スマートフォンアップロード用ストレージのアカウントは Zhen Shan Mei Grace Legacy Limited（香港）が保有しています。ウェブサイトのプライバシーポリシー第6条をご覧ください。"
   },
   "contributorsPage": {
     "metaTitle": "貢献者 | AI WorkDeck",
@@ -2935,5 +3095,18 @@
     "dataCreditsTitle": "データの出典",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "AI モデルの利用可能地域の判定には、CC BY 4.0 ライセンスの IP to Country Lite データベースを使用しています。"
-  }
+  },
+  "accountReady": {
+    "title": "アカウントの準備ができました",
+    "signedInAs": "アカウント：{account}",
+    "downloadMac": "Mac 版をダウンロード",
+    "downloadWin": "Windows 版をダウンロード",
+    "downloadOther": "デスクトップ版をダウンロード",
+    "downloading": "ダウンロード中",
+    "downloadingNext": "インストールしたらアプリを開き、このアカウントでログインしてください。",
+    "web": "今すぐブラウザで使う",
+    "webNote": "インストール不要。初回は約 100 MB をダウンロードします。",
+    "account": "アカウントページへ"
+  },
+  "tushareProRequired": "Tushare の基本データは Pro に含まれ、呼び出しごとの料金はかかりません。"
 }
