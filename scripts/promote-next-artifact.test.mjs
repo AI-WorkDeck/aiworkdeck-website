@@ -126,7 +126,7 @@ const gitEnv = {GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.invalid', GIT
 const write = (file, text) => { fs.mkdirSync(path.dirname(file), {recursive: true}); fs.writeFileSync(file, text); };
 const fakeSqlite = marker => `const fs=require('fs');if(fs.existsSync(__dirname+'/BROKEN'))throw Error('dlopen GLIBC');module.exports=class{exec(){}prepare(){return{run(){}}}close(){}};module.exports.marker=${JSON.stringify(marker)};`;
 
-function sandbox() {
+function sandbox(extraWebFiles = {}) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'awd-promote-')));
   const bin = path.join(root, 'bin'), app = path.join(root, 'app'), log = path.join(root, 'calls.log');
   const stub = (name, body) => { write(path.join(bin, name), `#!/usr/bin/env bash\necho "${name} $*" >> ${log}\n${body}\n`); fs.chmodSync(path.join(bin, name), 0o755); };
@@ -180,6 +180,7 @@ JS
   write(path.join(web, 'index.html'), 'new-web');
   write(path.join(web, 'assets/new-bbb.js'), 'new-asset');
   write(path.join(web, 'editor/assets/editor-new-bbb.js'), 'new-editor-asset');
+  for (const [relPath, text] of Object.entries(extraWebFiles)) write(path.join(web, relPath), text);
   fs.mkdirSync(rel, {recursive: true});
   sh('tar', ['-czf', path.join(rel, 'next-artifact.tar.gz'), '-C', bundle, '.'], root);
   sh('tar', ['-czf', path.join(rel, 'web-workbench.tar.gz'), '-C', web, '.'], root);
@@ -265,5 +266,27 @@ test('prepare rejects tampering and unloadable better-sqlite3 without touching l
     assert.notEqual(s.run('activate').status, 0, 'activate requires a successful prepare');
     assert.equal(s.at('.next/BUILD_ID'), 'old');
     assert.equal(s.head(), s.prev);
+  } finally { s.cleanup(); }
+});
+
+test('rollback warns and still completes full rollback on same-name hashed asset collision', {skip: !linux && 'needs Linux'}, () => {
+  // Same-name hashed file with different bytes in new release triggers web-rollback-artifact.mjs error;
+  // emergency rollback must emit WARN, switch public/web back directly, and finish git/pm2 rollback.
+  const s = sandbox({ 'assets/old-aaa.js': 'CORRUPTED-DIFFERENT-BYTES', 'assets/only-new.js': 'only-new' });
+  try {
+    ok(s.run('prepare'), 'prepare');
+    ok(s.run('activate'), 'activate');
+    assert.equal(s.at('public/web/index.html'), 'new-web');
+
+    const rb = s.run('rollback');
+    ok(rb, 'emergency rollback must succeed even on hashed-asset collision');
+    assert.match(rb.stderr, /WARN:.*web-rollback-artifact\.mjs/, 'must log visible WARN on preserve failure');
+    assert.equal(s.at('.next/BUILD_ID'), 'old');
+    assert.match(s.at('node_modules/better-sqlite3/index.js'), /"old"/);
+    assert.equal(s.head(), s.prev);
+    assert.equal(s.at('public/web/index.html'), 'old-web');
+    assert.equal(s.at('public/web/assets/old-aaa.js'), 'old-asset', 'old hashed asset must not be overwritten');
+    assert.equal(fs.existsSync(path.join(s.app, 'public/web/assets/only-new.js')), false, 'pre-flight failure must not partially copy');
+    assert.match(s.at('.promote/state'), /phase=rolled-back/);
   } finally { s.cleanup(); }
 });

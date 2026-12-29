@@ -188,7 +188,11 @@ rollback() {
   fi
   use_built_brand .next
   if has_step web && [ -n "$prev_web" ] && [ "$(readlink public/web || true)" != "$prev_web" ]; then
-    node scripts/web-rollback-artifact.mjs "$prev_web"
+    if ! node scripts/web-rollback-artifact.mjs "$prev_web"; then
+      echo "WARN: web-rollback-artifact.mjs 补入新版哈希资产失败（可能存在同名内容冲突、磁盘满或权限异常）；紧急回滚改为直接切回旧 Web 目录 ${prev_web} 并继续后续步骤，请回滚后人工核查" >&2
+      rm -f "public/.web-next-rollback-$$"
+      ln -s "$prev_web" "public/.web-next-rollback-$$" && mv -T "public/.web-next-rollback-$$" public/web
+    fi
   fi
   if has_step git && [ "$(git rev-parse HEAD)" != "$prev_head" ]; then
     git checkout -- package-lock.json 2>/dev/null || true
