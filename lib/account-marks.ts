@@ -13,7 +13,7 @@ import path from 'path';
 import { getDb, withTransaction } from './db';
 import { isReviewIdentity } from './review-account';
 import { REVIEW_IDENTITY } from './review-access';
-import { siteConfigOf } from './site-config';
+import { SITE_IDS, siteConfigOf } from './site-config';
 import { tombstoneUserId } from './tombstone';
 import type { User } from './users';
 
@@ -22,7 +22,7 @@ export type AutoReason = 'seed' | 'ownMail' | 'review' | 'devBuild';
 /** decided：有人明确标过（标成内部，或标成不是内部） */
 export interface Mark { internal: boolean; decided: boolean; auto: AutoReason | null }
 
-const OWN_DOMAINS = (['cn', 'intl'] as const).map(id => new URL(siteConfigOf(id).origin).hostname.replace(/^www\./, ''));
+const OWN_DOMAINS = SITE_IDS.map(id => new URL(siteConfigOf(id).origin).hostname.replace(/^www\./, ''));
 
 function autoAccount(u: User): AutoReason | null {
   const email = (u.email ?? '').toLowerCase();

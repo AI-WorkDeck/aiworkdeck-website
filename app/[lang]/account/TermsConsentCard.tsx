@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { FormNotice } from '@/components/ui/notice';
 import { interpolate } from '@/components/ui/interpolate';
 import { readApiJson } from '@/lib/api-result';
-import { crossBorderPath } from '@/content/legal/cross-border-intl';
+import { crossBorderPath } from '@/content/legal/cross-border-path';
 import { previousTextsPath } from '@/content/legal/previous-link';
 import { legalShownIn } from '@/content/legal/shown-language';
 import { siteConfig } from '@/lib/site-config';
@@ -27,7 +27,7 @@ export function TermsConsentCard({ lang, copy, update, version, required, back, 
     back?: string;
     /** 这个账户的原签约方。 */
     original: string;
-    /** 原签约方是北京公富时要单独同意的出境告知版本；其他账户没有这一项。 */
+    /** 原签约方是境内公司时要单独同意的出境告知版本；其他账户没有这一项。 */
     crossBorder?: string;
 }) {
     const [hidden, setHidden] = useState(false);

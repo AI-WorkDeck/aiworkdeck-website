@@ -19,6 +19,7 @@
  * CI 合并即部署而密钥要人上服务器写，「代码已到、密钥未到」是必然的中间态。
  */
 
+import { brandMail, type MailTemplate } from '@/lib/mail-template';
 import { deliver, mailConfigured } from './mail-transport';
 
 /**
@@ -51,12 +52,14 @@ export interface NotifyMail {
     subject: string;
     /** 纯文本正文。刻意不做 HTML 模板：通知信的信息量撑不起一套模板系统。 */
     text: string;
+    /** 品牌自带这封邮件的模板时用模板，否则用上面的正文。 */
+    template?: MailTemplate;
 }
 
 /**
  * 发一封通知邮件。成功返回 true；未配置、没有收件地址、被拒或网络故障都返回 false。
  */
-export async function sendNotifyMail({ to, subject, text }: NotifyMail): Promise<boolean> {
+export async function sendNotifyMail({ to, subject, text, template }: NotifyMail): Promise<boolean> {
     const address = (to || '').trim();
     if (!address) return false;
 
@@ -64,7 +67,7 @@ export async function sendNotifyMail({ to, subject, text }: NotifyMail): Promise
 
     for (let attempt = 1; ; attempt++) {
         await nextSlot();
-        const result = await deliver({ kind: 'notice', to: address, subject, text });
+        const result = await deliver({ kind: 'notice', to: address, subject, text, ...(template && brandMail(template)) });
         if (result.ok) return true;
         if (result.reason !== 'busy' || attempt >= MAX_ATTEMPTS) return false;
         await new Promise(r => setTimeout(r, Math.min(result.retryAfterMs ?? 1000, 5000)));

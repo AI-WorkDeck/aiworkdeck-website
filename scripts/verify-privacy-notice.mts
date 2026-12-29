@@ -8,7 +8,7 @@ import { privacyNotice, PRIVACY_NOTICES } from '@/content/legal/privacy-notice';
 import { loadLegalDoc } from '@/content/legal';
 import { mobileAssistantPrivacy } from '@/content/legal/mobile-assistant-privacy';
 import { operatorAnnouncement } from '@/content/legal/announcement-intl';
-import { addDays, INTL_GONGFU_MOVE, SITE_ID } from '@/lib/site-config';
+import { addDays, INTL_GONGFU_MOVE, INTL_LAUNCH_DATE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
 
 assert.equal(addDays('2026-12-25', 31), '2027-01-25', 'sent on the evening of 25 December, 30 full days end on 25 January');
 assert.equal(addDays('2027-01-01', -1), '2026-12-31');
@@ -31,6 +31,22 @@ for (const lang of i18n.locales) {
     const notice = privacyNotice(lang);
     assert.equal(notice !== null, PRIVACY_NOTICES[SITE_ID].text.zh !== '', `${SITE_ID} ${lang}`);
     if (notice) assert.ok(!/[{}]|undefined|Invalid/.test(notice.text), `${SITE_ID} ${lang}: dates filled in`);
+}
+// How the server finds the country or region: the international site only, right after the note on where AI content goes.
+for (const lang of ['zh', 'en'] as const) {
+    const { doc } = await loadLegalDoc('privacy', lang), old = (await loadLegalDoc('privacy', lang, 'current')).doc;
+    const texts = doc.sections.flatMap(s => s.blocks.map(b => 'text' in b ? b.text : ''));
+    const at = texts.findIndex(t => /^\*\*(怎样决定可以提供哪些 AI 模型。|How we decide which AI models to offer\.)\*\*/.test(t));
+    assert.equal(at > 0, SITE_ID === 'intl', `${SITE_ID} ${lang}: region paragraph`);
+    if (at > 0) {
+        assert.match(texts[at - 1], /^\*\*(AI 内容的流向需要特别说明。|Where AI content actually goes deserves a note\.)\*\*/);
+        assert.ok(/只把国家代码.*最多 6 小时/.test(texts[at]) || /only the country code.*up to 6 hours/.test(texts[at]));
+        assert.match(texts[at], /不会为此保存完整的 IP 地址|do not store the full IP address/);
+        assert.equal(doc.effectiveLabel, old.effectiveLabel.replace(INTL_LAUNCH_DATE, MATTER_MEMORY_DATE));
+    }
+    const count = (d: typeof doc) => d.sections.reduce((n, s) => n + s.blocks.length, 0);
+    if (SITE_ID === 'intl') assert.equal(count(doc), count(old) + 2);
+    assert.ok(doc.effectiveLabel.includes(MATTER_MEMORY_DATE) && !old.effectiveLabel.includes(MATTER_MEMORY_DATE));
 }
 // The announcement: everyone reads it, so while Beijing Gongfu accounts cannot move it says so and speaks of moving only for the other company.
 for (const allowed of [false, true]) {

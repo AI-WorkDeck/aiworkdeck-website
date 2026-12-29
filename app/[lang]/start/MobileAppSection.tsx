@@ -1,4 +1,5 @@
 import QRCode from 'qrcode';
+import { brand } from '@/lib/brand';
 import { SITE_ID, siteConfig } from '@/lib/site-config';
 import { CN_ANDROID_RELEASE } from '@/lib/mobile-release';
 import { MOBILE_STORES } from '@/lib/mobile-stores';
@@ -22,7 +23,8 @@ export async function MobileAppSection({ t, ua, showQr = false, hideTitle = fals
     const androidStore = cn
         ? { key: 'android', label: `${t.tencentMyApp} · Android`, href: MOBILE_STORES.tencentMyApp }
         : { key: 'android', label: 'Google Play · Android', href: MOBILE_STORES.googlePlay };
-    const buttons = android && !ios ? [androidStore, appStore] : [appStore, androidStore];
+    const buttons = (android && !ios ? [androidStore, appStore] : [appStore, androidStore]).filter(b => b.href);
+    if (!buttons.length) return null;
 
     const qrSvg = showQr ? await QRCode.toString(`${siteConfig.origin}/app`, { type: 'svg', margin: 1, width: 132 }) : null;
 
@@ -51,7 +53,7 @@ export async function MobileAppSection({ t, ua, showQr = false, hideTitle = fals
                     </figure>
                 )}
             </div>
-            {cn && (
+            {cn && brand.isDefault && (
                 <div className="mt-4 text-xs text-neutral-gray-medium">
                     <a href="/api/download?target=android-cn" className="underline underline-offset-4 hover:text-neutral-dark-bg">{t.apkLink}</a>
                     <span className="ml-2">{t.details.replace('{version}', CN_ANDROID_RELEASE.version).replace('{size}', (CN_ANDROID_RELEASE.bytes / 1_000_000).toFixed(1))}</span>

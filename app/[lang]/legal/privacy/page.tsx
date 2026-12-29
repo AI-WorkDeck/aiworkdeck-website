@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { Locale } from '@/i18n-config';
-import { versionLinks } from '@/content/legal/version-links';
+import { privacyNotice, versionLinks } from '@/lib/operator-change.generated';
 import { VersionLinks } from '@/components/legal/VersionLinks';
 import { LegalDoc } from '@/components/legal/LegalDoc';
-import { loadLegalDoc } from '@/content/legal';
-import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy';
-import { privacyNotice } from '@/content/legal/privacy-notice';
+import { hasLegalDoc, loadLegalDoc } from '@/content/legal';
+import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy-links';
+import { cnUpdateNote } from '@/lib/changes-cn.generated';
 import { pageAlternates } from '@/lib/page-metadata';
 
 /**
@@ -38,10 +38,10 @@ export default async function PrivacyPage({
     const { lang } = await params;
     const { doc, referenceNotice } = await loadLegalDoc('privacy', lang);
     const links = mobilePrivacyLinks(lang);
-    return <LegalDoc doc={doc} notice={privacyNotice(lang)?.text} referenceNotice={referenceNotice} relatedResources={
+    return <LegalDoc doc={doc} notice={cnUpdateNote('privacy', lang) ?? privacyNotice(lang)?.text} referenceNotice={referenceNotice} relatedResources={
         <nav aria-label={links.related} className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-king-forest">
             <VersionLinks links={versionLinks('privacy', lang)} />
-            <a className="underline" href={`/${lang}/legal/mobile-privacy`}>{links.mobile}</a>
+            {hasLegalDoc('mobile-privacy') && <a className="underline" href={`/${lang}/legal/mobile-privacy`}>{links.mobile}</a>}
             <a className="underline" href={`/${lang}/legal/mobile-account-deletion`}>{links.deletion}</a>
         </nav>
     } />;

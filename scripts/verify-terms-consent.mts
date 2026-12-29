@@ -284,7 +284,7 @@ if (!intl) {
   // The card says what changed, in every language of the site.
   {
     const { i18n } = await import('../i18n-config');
-    const texts = i18n.locales.map(l => JSON.parse(fs.readFileSync(new URL(`../dictionaries/${l}.json`, import.meta.url), 'utf8')).accountPage.termsUpdate as Record<string, string>);
+    const texts = i18n.locales.map(l => JSON.parse(fs.readFileSync(new URL(`../content/legal/operator-change-texts/${l}.json`, import.meta.url), 'utf8')).accountPage.termsUpdate as Record<string, string>);
     assert.equal(texts.length, 20);
     for (const key of ['title', 'change', 'agreeBody']) assert.equal(new Set(texts.map(t => t[key])).size, 20, `${key}: its own words in each language`);
     for (const t of texts) assert.ok(t.agreeBody.includes(t.agree) && t.required.includes(t.agree), `the text names the button: ${t.agree}`);

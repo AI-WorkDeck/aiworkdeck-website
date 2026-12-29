@@ -3,6 +3,7 @@ import { resolveKeyUser } from '@/lib/account-auth';
 import { getSessionUser } from '@/lib/sessions';
 import { getDb } from '@/lib/db';
 import { membershipSnapshot } from '@/lib/membership';
+import { MEMBERSHIP_TIERS } from '@/lib/features';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,6 +12,7 @@ export const dynamic = 'force-dynamic';
  * 响应字段集是契约面（doc/desktop-contract.md），两站逐字相同。
  */
 export async function GET(request: NextRequest) {
+    if (!MEMBERSHIP_TIERS) return NextResponse.json({ error: 'not_found' }, { status: 404 });
     const user = resolveKeyUser(request) ?? (await getSessionUser());
     if (!user) {
         // The public /membership page asks with ?optional=1: a signed-out visitor is a normal state there,
