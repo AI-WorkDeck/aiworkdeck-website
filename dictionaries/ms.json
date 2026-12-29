@@ -3082,5 +3082,114 @@
     "webNote": "Tiada apa-apa perlu dipasang. Pembukaan pertama memuat turun kira-kira 100 MB.",
     "account": "Pergi ke akaun saya"
   },
-  "tushareProRequired": "Data asas Tushare disertakan dalam Pro tanpa caj bagi setiap permintaan."
+  "tushareProRequired": "Data asas Tushare disertakan dalam Pro tanpa caj bagi setiap permintaan.",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "Panduan",
+      "inApp": "Caranya dalam [[brand]]",
+      "limits": "Perkara yang perlu diketahui",
+      "tryWeb": "Cuba dalam pelayar",
+      "pricing": "Lihat harga",
+      "next": "Baca seterusnya",
+      "endTitle": "Cuba dengan kontrak anda"
+    },
+    "hideNames": {
+      "metaTitle": "Sembunyikan nama klien sebelum AI",
+      "metaDescription": "Cara menggantikan nama, nombor dan alamat dengan kod sebelum memberi kontrak kepada AI, kemudian memulihkannya. Empat langkah dan tangkapan skrin sebenar dengan kontrak rekaan.",
+      "title": "Sembunyikan nama klien sebelum guna AI",
+      "subtitle": "Gantikan nama, nombor dan alamat dengan kod. AI masih memahami kontrak, dan nama sebenar dipulihkan selepas siap.",
+      "stepsTitle": "Empat langkah untuk mana-mana perisian",
+      "steps": [
+        {
+          "title": "Buat salinan dan ubah salinan sahaja",
+          "body": "Jangan sentuh fail asal. Nama fail salinan juga jangan mengandungi nama klien."
+        },
+        {
+          "title": "Satu kod untuk setiap orang",
+          "body": "Sentiasa tulis “Syarikat B” dan “Orang B” supaya AI tahu siapa yang dimaksudkan. Simpan senarai kod dan nama sebenar secara berasingan."
+        },
+        {
+          "title": "Gantikan nombor dan alamat juga",
+          "body": "Gantikan nombor telefon, e-mel, nombor pengenalan, akaun dan alamat penuh. Nama juga boleh ada dalam pengepala, komen, gambar dan sifat fail."
+        },
+        {
+          "title": "Baca semuanya sebelum menghantar",
+          "body": "Penggantian pukal terlepas singkatan dan salah taip. Butiran yang luar biasa juga boleh mendedahkan klien. Buang seluruh bahagian itu."
+        }
+      ],
+      "exampleTitle": "Hasilnya begini",
+      "example": [
+        {
+          "label": "Sebelum",
+          "text": "Di Farhill Sample Design Ltd., Daniel Whitmore bertanggungjawab. Bayaran dibuat ke akaun 6222020200001234567."
+        },
+        {
+          "label": "Selepas",
+          "text": "Di Syarikat B, Orang B bertanggungjawab. Bayaran dibuat ke [Akaun 1]."
+        }
+      ],
+      "appSteps": [
+        "Dalam alat redaksi, pilih fail dengan “Layari”. Jangan buka fail asal dahulu. Jika anda sudah log masuk, semakan AI menghantar teks fail yang dibuka kepada AI secara automatik. Ciri ini hidup dari awal dan boleh dimatikan.",
+        "Taip nama orang dan singkatan dalam “Istilah Sensitif Tambahan (Pilihan)”, kemudian pilih “Pratonton redak”. Nama, nombor dan alamat yang dijumpai menjadi kod, dan orang yang sama sentiasa mendapat kod yang sama.",
+        "Baca pratonton, tetapkan kata laluan dan buat salinan. Fail asal tidak berubah.",
+        "Buat projek baharu yang hanya mengandungi salinan ini, kemudian berikan kepada AI. Selepas itu, letakkan semula fail dalam projek pertama dan masukkan kata laluan untuk memulihkan nama. Nama projek juga jangan mengandungi nama klien."
+      ],
+      "imageAlt": "Pratonton kontrak rekaan: dua nama orang ditaip sendiri, manakala syarikat, orang dan e-mel sudah menjadi kod",
+      "caption": "Skrin sebenar (bahasa Inggeris) dengan kontrak rekaan. Dua nama orang ditaip sendiri. Label dalam kod adalah dalam bahasa Cina bagi semua bahasa.",
+      "limits": [
+        "Pengesanan automatik boleh terlepas sesuatu dan kadangkala silap. Sentiasa baca pratonton sendiri sebelum membuat salinan.",
+        "Nama Inggeris tidak dikenali secara automatik. Taip semua nama yang bukan nama Cina.",
+        "Gambar, fail terbenam, nama pembuat perubahan dan sifat fail tidak diproses. Imbasan dan fail DOC lama tidak disokong.",
+        "Salinan mengekalkan nama fail asal, jadi tukar namanya sebelum dihantar. Jika kod diubah, nama sebenar mungkin tidak dapat dipulihkan."
+      ],
+      "webNote": "Versi pelayar belum boleh menyembunyikan nama. Muat turun aplikasi desktop untuk ciri ini. Dalam pelayar, anda boleh mencuba perubahan yang dijejaki."
+    },
+    "trackedChanges": {
+      "metaTitle": "Jejaki perubahan oleh AI",
+      "metaDescription": "Cara meminta AI menyunting kontrak dengan setiap perubahan dijejaki dalam Word, untuk diterima atau ditolak. Empat langkah, permintaan yang boleh disalin dan tangkapan skrin sebenar.",
+      "title": "AI menyunting, setiap perubahan kelihatan",
+      "subtitle": "Anda melihat setiap perubahan dan memutuskan sama ada menerima atau menolaknya.",
+      "stepsTitle": "Empat langkah untuk mana-mana perisian",
+      "steps": [
+        {
+          "title": "Hidupkan penjejakan perubahan sebelum AI",
+          "body": "Dalam Word, ia ada pada tab “Semakan”. Jika AI hanya memberi teks siap, gunakan “Bandingkan” dalam Word untuk mencari perbezaan."
+        },
+        {
+          "title": "Nyatakan siapa yang anda wakili dan apa yang tidak boleh diubah",
+          "body": "Bagi jumlah wang, tempoh dan bidang kuasa, minta cadangan sahaja."
+        },
+        {
+          "title": "Semak perubahan satu demi satu",
+          "body": "Tolak yang anda tidak setuju. Jangan bergantung pada ringkasan AI kerana mungkin ada yang tertinggal."
+        },
+        {
+          "title": "Semak nombor sendiri",
+          "body": "Jumlah, tarikh dan tempoh boleh salah tetapi nampak betul. Bandingkan dengan fail asal."
+        }
+      ],
+      "exampleTitle": "Permintaan yang boleh disalin",
+      "example": [
+        {
+          "label": "Hantar kepada AI",
+          "text": "Saya mewakili Pihak B. Sunting kontrak ini dengan perubahan dijejaki. Ubah perkataan yang perlu sahaja dan tulis sebab setiap perubahan dalam komen. Bagi jumlah wang, tempoh dan bidang kuasa, beri cadangan tanpa mengubah. Jika perubahan tidak boleh dijejaki, tanya saya dahulu."
+        }
+      ],
+      "appSteps": [
+        "Dalam panel AI, pilih “Semak kontrak dengan pindaan”, kemudian pilih kontrak.",
+        "Pilih pihak yang anda wakili. Bagi jumlah wang, tempoh dan bidang kuasa, anda boleh memilih “Cadangan sahaja, saya putuskan”.",
+        "Perubahan masuk ke fail baharu sebagai perubahan yang dijejaki, dengan sebabnya dalam komen. Draf pihak lain tidak berubah.",
+        "Terima atau tolak setiap perubahan, kemudian hantar fail Word. Pihak lain juga melihat perubahan itu dalam Word."
+      ],
+      "imageAlt": "Kontrak rekaan dalam editor dengan tiga perubahan pada tempoh bayaran, tempoh maklum balas dan liabiliti: teks dipadam dicoret, teks baharu digariskan",
+      "caption": "Skrin sebenar (bahasa Inggeris) dengan kontrak rekaan. Tiga perubahan itu ditulis lebih awal untuk gambar ini, bukan hasil semakan AI.",
+      "limits": [
+        "Sesetengah perubahan tidak boleh dijejaki, seperti memadam baris jadual. Anda akan ditanya sama ada mahu mengubah terus.",
+        "Hanya perkataan yang berubah ditandakan, bukan seluruh perenggan. Kadangkala satu perkataan ditandakan secara berpecah.",
+        "AI boleh silap. Semak sendiri jumlah wang, tarikh dan hari.",
+        "AI membaca teks kontrak. Jika kontrak itu sulit, sembunyikan nama klien dahulu."
+      ],
+      "webNote": "Versi pelayar tidak perlu dipasang dan turut menjejaki perubahan. Kali pertama dibuka, kira-kira 100 MB dimuat turun dan AI memerlukan log masuk. Lebih selesa digunakan di komputer berbanding telefon."
+    }
+  }
 }

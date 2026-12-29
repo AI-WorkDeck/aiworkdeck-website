@@ -3126,5 +3126,114 @@
     "webNote": "Niente da installare. Il primo avvio scarica circa 100 MB.",
     "account": "Vai al mio account"
   },
-  "tushareProRequired": "I dati di base Tushare sono inclusi in Pro, senza costi per chiamata."
+  "tushareProRequired": "I dati di base Tushare sono inclusi in Pro, senza costi per chiamata.",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "Guida",
+      "inApp": "Come si fa in [[brand]]",
+      "limits": "Da sapere prima",
+      "tryWeb": "Prova nel browser",
+      "pricing": "Vedi i prezzi",
+      "next": "Continua a leggere",
+      "endTitle": "Prova con un tuo contratto"
+    },
+    "hideNames": {
+      "metaTitle": "Nascondere i nomi prima dell’IA",
+      "metaDescription": "Come sostituire nomi, numeri e indirizzi con codici prima di dare un contratto all’IA, e poi ripristinarli. Quattro passaggi e una schermata reale con un contratto inventato.",
+      "title": "Nascondi i nomi dei clienti prima dell’IA",
+      "subtitle": "Sostituisci nomi, numeri e indirizzi con codici. L’IA capisce comunque il contratto e alla fine rimetti i nomi veri.",
+      "stepsTitle": "Quattro passaggi con qualsiasi programma",
+      "steps": [
+        {
+          "title": "Fai una copia e modifica solo quella",
+          "body": "Non toccare l’originale. Anche il nome del file copiato non deve citare il cliente."
+        },
+        {
+          "title": "Un solo codice per ogni persona",
+          "body": "Scrivi sempre “Società B” e “Persona B”, così l’IA sa chi è chi. Conserva a parte l’elenco dei codici e dei nomi veri."
+        },
+        {
+          "title": "Sostituisci anche numeri e indirizzi",
+          "body": "Sostituisci telefoni, e-mail, documenti, conti e indirizzi completi. I nomi possono trovarsi anche in intestazioni, commenti, immagini e proprietà del file."
+        },
+        {
+          "title": "Rileggi tutto prima di inviare",
+          "body": "La sostituzione automatica salta abbreviazioni ed errori di battitura. Anche un dettaglio insolito può rivelare il cliente. In quel caso togli tutto il passaggio."
+        }
+      ],
+      "exampleTitle": "Ecco il risultato",
+      "example": [
+        {
+          "label": "Prima",
+          "text": "Farhill Sample Design Ltd. affida il lavoro a Daniel Whitmore. Il pagamento va sul conto 6222020200001234567."
+        },
+        {
+          "label": "Dopo",
+          "text": "La Società B affida il lavoro alla Persona B. Il pagamento va sul [Conto 1]."
+        }
+      ],
+      "appSteps": [
+        "Nello strumento di oscuramento scegli il file con “Sfoglia”. Non aprire prima l’originale. Se hai effettuato l’accesso, la revisione IA invia da sola all’IA il testo del file aperto. È attiva all’inizio e si può disattivare.",
+        "Scrivi i nomi di persona e le abbreviazioni in “Termini sensibili aggiuntivi (facoltativo)”, poi scegli “Anteprima oscuramento”. Nomi, numeri e indirizzi trovati diventano codici, sempre lo stesso per la stessa persona.",
+        "Rileggi l’anteprima, imposta una password e crea la copia. L’originale resta com’è.",
+        "Crea un nuovo progetto con questa sola copia e dalla all’IA. Poi rimetti il file nel primo progetto e inserisci la password per ripristinare i nomi veri. Non citare il cliente nemmeno nel nome del progetto."
+      ],
+      "imageAlt": "Anteprima di un contratto inventato: due nomi di persona sono stati scritti a mano, società, persone ed e-mail sono diventati codici",
+      "caption": "Schermata reale (in inglese) con un contratto inventato. I due nomi di persona sono stati scritti a mano. Le etichette nei codici sono in cinese in tutte le lingue.",
+      "limits": [
+        "Il riconoscimento automatico salta qualcosa e a volte sbaglia. Rileggi sempre l’anteprima prima di creare la copia.",
+        "Non riconosce da solo i nomi inglesi. Scrivi tutti i nomi che non sono cinesi.",
+        "Non tratta immagini, file incorporati, autori delle revisioni e proprietà del file. Scansioni e vecchi file DOC non sono supportati.",
+        "La copia mantiene il nome del file originale: cambialo prima di inviarla. Se un codice viene modificato, il nome vero potrebbe non tornare."
+      ],
+      "webNote": "La versione browser non può ancora nascondere i nomi. Per farlo scarica l’app desktop. Nel browser puoi provare le revisioni."
+    },
+    "trackedChanges": {
+      "metaTitle": "Modifiche dell’IA come revisioni",
+      "metaDescription": "Come far modificare un contratto all’IA lasciando ogni modifica tra le revisioni di Word, da accettare o rifiutare. Quattro passaggi, una richiesta da copiare e una schermata reale.",
+      "title": "L’IA modifica, le revisioni restano visibili",
+      "subtitle": "Vedi ogni modifica e decidi se accettarla o rifiutarla.",
+      "stepsTitle": "Quattro passaggi con qualsiasi programma",
+      "steps": [
+        {
+          "title": "Attiva le revisioni prima dell’IA",
+          "body": "In Word si trovano nella scheda Revisione. Se la tua IA restituisce solo un testo finito, usa “Confronta” in Word per vedere cosa è cambiato."
+        },
+        {
+          "title": "Di’ chi rappresenti e che cosa non va toccato",
+          "body": "Per importi, termini e foro competente chiedi solo suggerimenti."
+        },
+        {
+          "title": "Controlla le modifiche una per una",
+          "body": "Rifiuta ciò che non condividi. Non fidarti del riassunto dell’IA, può mancare qualcosa."
+        },
+        {
+          "title": "Verifica tu i numeri",
+          "body": "Importi, date e termini possono essere sbagliati e sembrare giusti. Confrontali con l’originale."
+        }
+      ],
+      "exampleTitle": "Una richiesta da copiare",
+      "example": [
+        {
+          "label": "Da inviare all’IA",
+          "text": "Rappresento la Parte B. Modifica questo contratto con le revisioni attive. Cambia solo le parole necessarie e spiega ogni modifica in un commento. Per importi, termini e foro competente suggerisci senza modificare. Se una modifica non può restare tra le revisioni, chiedimelo prima."
+        }
+      ],
+      "appSteps": [
+        "Nel pannello IA scegli “Rivedere un contratto con revisioni” e poi un contratto.",
+        "Scegli quale parte rappresenti. Per importi, termini e foro competente puoi scegliere “Solo suggerimenti, decido io”.",
+        "Le modifiche vanno in un nuovo file come revisioni, con i motivi nei commenti. La bozza della controparte non cambia.",
+        "Accetta o rifiuta ogni modifica, poi invia il file Word. Anche la controparte vede le revisioni in Word."
+      ],
+      "imageAlt": "Contratto inventato nell’editor con tre revisioni su termine di pagamento, termine per le osservazioni e responsabilità: il testo tolto è barrato, quello nuovo sottolineato",
+      "caption": "Schermata reale (in inglese) con un contratto inventato. Le tre modifiche sono state preparate per questa immagine. Non sono il risultato di una revisione dell’IA.",
+      "limits": [
+        "Alcune modifiche non possono restare tra le revisioni, come eliminare la riga di una tabella. In quel caso ti chiede se modificare direttamente.",
+        "Sono segnate solo le parole cambiate, non tutto il paragrafo. A volte una parola viene segnata a pezzi.",
+        "L’IA sbaglia. Controlla tu importi, date e giorni della settimana.",
+        "L’IA legge il testo del contratto. Se è riservato, nascondi prima il nome del cliente."
+      ],
+      "webNote": "La versione browser non richiede installazione e conserva anche le revisioni. La prima apertura scarica circa 100 MB e per l’IA serve l’accesso. Funziona meglio al computer che sul telefono."
+    }
+  }
 }

@@ -3146,5 +3146,114 @@
     "webNote": "Rien à installer. Le premier démarrage télécharge environ 100 Mo.",
     "account": "Aller à mon compte"
   },
-  "tushareProRequired": "Les données de base Tushare sont incluses dans Pro, sans frais par appel."
+  "tushareProRequired": "Les données de base Tushare sont incluses dans Pro, sans frais par appel.",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "Mode d’emploi",
+      "inApp": "Comment faire dans [[brand]]",
+      "limits": "À savoir avant",
+      "tryWeb": "Essayer dans le navigateur",
+      "pricing": "Voir les tarifs",
+      "next": "À lire ensuite",
+      "endTitle": "Essayez avec un de vos contrats"
+    },
+    "hideNames": {
+      "metaTitle": "Masquer les noms avant l’IA",
+      "metaDescription": "Comment remplacer les noms, numéros et adresses par des codes avant de confier un contrat à l’IA, puis les rétablir. Quatre étapes et une vraie capture d’écran d’un contrat fictif.",
+      "title": "Masquez les noms des clients avant l’IA",
+      "subtitle": "Remplacez les noms, les numéros et les adresses par des codes. L’IA comprend toujours le contrat, et vous rétablissez les vrais noms à la fin.",
+      "stepsTitle": "Quatre étapes, quel que soit le logiciel",
+      "steps": [
+        {
+          "title": "Faites une copie et ne modifiez qu’elle",
+          "body": "Ne touchez pas à l’original. Le nom du fichier copié ne doit pas citer le client non plus."
+        },
+        {
+          "title": "Un seul code par personne",
+          "body": "Écrivez toujours « Société B » et « Personne B » pour que l’IA sache qui est qui. Gardez à part la liste des codes et des vrais noms."
+        },
+        {
+          "title": "Remplacez aussi les numéros et les adresses",
+          "body": "Remplacez téléphones, e-mails, numéros d’identité et de compte, adresses complètes. Des noms peuvent aussi rester dans les en-têtes, commentaires, images et propriétés du fichier."
+        },
+        {
+          "title": "Relisez tout avant l’envoi",
+          "body": "Le remplacement automatique oublie les abréviations et les fautes de frappe. Un détail rare peut aussi trahir le client. Retirez alors tout le passage."
+        }
+      ],
+      "exampleTitle": "Voici le résultat",
+      "example": [
+        {
+          "label": "Avant",
+          "text": "Farhill Sample Design Ltd. confie le travail à Daniel Whitmore. Le paiement est versé sur le compte 6222020200001234567."
+        },
+        {
+          "label": "Après",
+          "text": "La Société B confie le travail à la Personne B. Le paiement est versé sur le [Compte 1]."
+        }
+      ],
+      "appSteps": [
+        "Dans l’outil d’anonymisation, choisissez le fichier avec « Parcourir ». N’ouvrez pas l’original avant. Si vous êtes connecté, la révision IA envoie automatiquement à l’IA le texte d’un fichier ouvert. Elle est activée par défaut et peut être désactivée.",
+        "Saisissez les noms de personnes et les abréviations dans « Termes sensibles supplémentaires (facultatif) », puis choisissez « Aperçu de l'anonymisation ». Les noms, numéros et adresses trouvés deviennent des codes, toujours le même pour une même personne.",
+        "Relisez l’aperçu, choisissez un mot de passe et créez la copie. L’original ne change pas.",
+        "Créez un nouveau projet avec cette seule copie, puis confiez-la à l’IA. Ensuite, remettez le fichier dans le premier projet et saisissez le mot de passe pour rétablir les vrais noms. Ne citez pas le client dans le nom du projet."
+      ],
+      "imageAlt": "Aperçu de l’anonymisation d’un contrat fictif : deux noms de personnes ont été saisis, les sociétés, personnes et e-mails sont remplacés par des codes",
+      "caption": "Interface réelle (en anglais) avec un contrat fictif. Les deux noms de personnes ont été saisis à la main. Les libellés dans les codes sont en chinois, quelle que soit la langue.",
+      "limits": [
+        "La détection automatique oublie des éléments et se trompe parfois. Relisez toujours l’aperçu avant de créer la copie.",
+        "Elle ne repère pas seule les noms anglais. Saisissez tous les noms qui ne sont pas chinois.",
+        "Les images, fichiers intégrés, auteurs des révisions et propriétés du fichier ne sont pas traités. Les scans et les anciens fichiers DOC ne sont pas pris en charge.",
+        "La copie garde le nom du fichier d’origine : renommez-la avant l’envoi. Si un code est modifié, le vrai nom peut ne plus revenir."
+      ],
+      "webNote": "La version navigateur ne masque pas encore les noms. Il faut pour cela l’application de bureau. Vous pouvez y essayer le suivi des modifications."
+    },
+    "trackedChanges": {
+      "metaTitle": "L’IA en suivi des modifications",
+      "metaDescription": "Comment faire modifier un contrat par l’IA en gardant chaque changement en suivi des modifications Word, à accepter ou refuser. Quatre étapes, une consigne à copier et une vraie capture.",
+      "title": "L’IA modifie, le suivi garde la trace",
+      "subtitle": "Vous voyez chaque modification et décidez de l’accepter ou de la refuser.",
+      "stepsTitle": "Quatre étapes, quel que soit le logiciel",
+      "steps": [
+        {
+          "title": "Activez le suivi avant l’IA",
+          "body": "Dans Word, il se trouve sous l’onglet Révision. Si votre IA ne rend qu’un texte fini, utilisez « Comparer » dans Word pour voir ce qui a changé."
+        },
+        {
+          "title": "Dites qui vous représentez et ce qu’il ne faut pas toucher",
+          "body": "Pour les montants, les délais et la compétence, demandez seulement des suggestions."
+        },
+        {
+          "title": "Examinez les modifications une par une",
+          "body": "Refusez ce qui ne convient pas. Ne vous fiez pas au résumé de l’IA, il peut être incomplet."
+        },
+        {
+          "title": "Vérifiez vous-même les chiffres",
+          "body": "Les montants, dates et délais peuvent être faux tout en paraissant justes. Comparez avec l’original."
+        }
+      ],
+      "exampleTitle": "Une consigne à copier",
+      "example": [
+        {
+          "label": "À envoyer à l’IA",
+          "text": "Je représente la partie B. Modifie ce contrat en suivi des modifications. Ne change que les mots nécessaires et explique chaque modification dans un commentaire. Pour les montants, les délais et la compétence, propose sans modifier. Si un changement ne peut pas être suivi, demande-moi d’abord."
+        }
+      ],
+      "appSteps": [
+        "Dans le panneau IA, choisissez « Relire un contrat en mode révision », puis un contrat.",
+        "Indiquez la partie que vous représentez. Pour les montants, délais et compétence, vous pouvez choisir « Suggestions seulement, je décide ».",
+        "Les modifications vont dans un nouveau fichier, en suivi, avec les raisons en commentaire. Le projet de l’autre partie ne change pas.",
+        "Acceptez ou refusez chaque modification, puis envoyez le fichier Word. L’autre partie voit aussi le suivi dans Word."
+      ],
+      "imageAlt": "Contrat fictif dans l’éditeur avec trois modifications suivies sur le délai de paiement, le délai de réponse et la responsabilité : texte supprimé barré, texte ajouté souligné",
+      "caption": "Interface réelle (en anglais) avec un contrat fictif. Les trois modifications ont été préparées pour cette image. Elles ne viennent pas d’une analyse par l’IA.",
+      "limits": [
+        "Certains changements ne peuvent pas être suivis, comme la suppression d’une ligne de tableau. On vous demande alors si vous voulez modifier directement.",
+        "Seuls les mots modifiés sont marqués, pas tout le paragraphe. Il arrive qu’un mot soit marqué en plusieurs morceaux.",
+        "L’IA se trompe parfois. Vérifiez vous-même les montants, les dates et les jours de la semaine.",
+        "L’IA lit le texte du contrat. S’il est confidentiel, masquez d’abord le nom du client."
+      ],
+      "webNote": "La version navigateur ne demande aucune installation et garde aussi le suivi. La première ouverture télécharge environ 100 Mo et l’IA demande une connexion. Elle convient mieux à un ordinateur qu’à un téléphone."
+    }
+  }
 }

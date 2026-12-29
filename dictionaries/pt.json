@@ -3146,5 +3146,114 @@
     "webNote": "Nada para instalar. O primeiro acesso baixa cerca de 100 MB.",
     "account": "Ir para minha conta"
   },
-  "tushareProRequired": "Os dados básicos do Tushare estão incluídos no Pro, sem custo por consulta."
+  "tushareProRequired": "Os dados básicos do Tushare estão incluídos no Pro, sem custo por consulta.",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "Como fazer",
+      "inApp": "Como fazer no [[brand]]",
+      "limits": "Saiba antes",
+      "tryWeb": "Testar no navegador",
+      "pricing": "Ver preços",
+      "next": "Leia também",
+      "endTitle": "Teste com um contrato seu"
+    },
+    "hideNames": {
+      "metaTitle": "Ocultar nomes antes da IA",
+      "metaDescription": "Como trocar nomes, números e endereços por códigos antes de entregar um contrato à IA e depois trazê-los de volta. Quatro passos e uma tela real com um contrato fictício.",
+      "title": "Oculte os nomes dos clientes antes da IA",
+      "subtitle": "Troque nomes, números e endereços por códigos. A IA ainda entende o contrato e, no fim, você recupera os nomes reais.",
+      "stepsTitle": "Quatro passos em qualquer programa",
+      "steps": [
+        {
+          "title": "Faça uma cópia e altere só a cópia",
+          "body": "Não mexa no original. O nome do arquivo copiado também não deve citar o cliente."
+        },
+        {
+          "title": "Um código para cada pessoa",
+          "body": "Escreva sempre “Empresa B” e “Pessoa B” para que a IA saiba quem é quem. Guarde à parte a lista de códigos e nomes reais."
+        },
+        {
+          "title": "Troque também números e endereços",
+          "body": "Troque telefones, e-mails, documentos, contas e endereços completos. Também pode haver nomes em cabeçalhos, comentários, imagens e propriedades do arquivo."
+        },
+        {
+          "title": "Leia tudo antes de enviar",
+          "body": "A substituição automática deixa passar abreviações e erros de digitação. Um detalhe incomum também pode revelar o cliente. Nesse caso, retire o trecho inteiro."
+        }
+      ],
+      "exampleTitle": "Veja como fica",
+      "example": [
+        {
+          "label": "Antes",
+          "text": "A Farhill Sample Design Ltd. deixa Daniel Whitmore como responsável. O pagamento vai para a conta 6222020200001234567."
+        },
+        {
+          "label": "Depois",
+          "text": "A Empresa B deixa a Pessoa B como responsável. O pagamento vai para a [Conta 1]."
+        }
+      ],
+      "appSteps": [
+        "Na ferramenta de anonimização, escolha o arquivo em “Explorar”. Não abra o original antes. Com a conta conectada, a revisão por IA envia sozinha à IA o texto do arquivo aberto. Ela vem ativada e pode ser desativada.",
+        "Digite nomes de pessoas e abreviações em “Termos Sensíveis Adicionais (opcional)” e escolha “Pré-visualizar anonimização”. Os nomes, números e endereços encontrados viram códigos, sempre o mesmo para a mesma pessoa.",
+        "Leia a prévia, defina uma senha e crie a cópia. O original não muda.",
+        "Crie um novo projeto só com essa cópia e entregue-a à IA. Depois, devolva o arquivo ao primeiro projeto e digite a senha para recuperar os nomes reais. Não cite o cliente no nome do projeto."
+      ],
+      "imageAlt": "Prévia de um contrato fictício anonimizado: dois nomes de pessoas foram digitados, e empresas, pessoas e e-mails viraram códigos",
+      "caption": "Tela real (em inglês) com um contrato fictício. Os dois nomes de pessoas foram digitados à mão. Os rótulos dos códigos aparecem em chinês em qualquer idioma.",
+      "limits": [
+        "A detecção automática deixa passar itens e às vezes erra. Leia sempre a prévia antes de criar a cópia.",
+        "Ela não reconhece sozinha nomes em inglês. Digite todos os nomes que não sejam chineses.",
+        "Imagens, arquivos incorporados, autores das alterações e propriedades do arquivo não são tratados. Digitalizações e arquivos DOC antigos não são aceitos.",
+        "A cópia mantém o nome do arquivo original, então renomeie antes de enviar. Se um código for alterado, o nome real pode não voltar."
+      ],
+      "webNote": "A versão do navegador ainda não oculta nomes. Para isso, baixe o aplicativo para computador. No navegador, você pode testar as alterações controladas."
+    },
+    "trackedChanges": {
+      "metaTitle": "IA com alterações controladas",
+      "metaDescription": "Como fazer a IA editar um contrato e deixar cada mudança nas alterações controladas do Word, para aceitar ou rejeitar. Quatro passos, um pedido para copiar e uma tela real.",
+      "title": "A IA edita e as alterações ficam à vista",
+      "subtitle": "Você vê cada alteração e decide se aceita ou rejeita.",
+      "stepsTitle": "Quatro passos em qualquer programa",
+      "steps": [
+        {
+          "title": "Ative o controle de alterações antes da IA",
+          "body": "No Word, fica na guia Revisão. Se a sua IA só entrega um texto pronto, use “Comparar” no Word para ver o que mudou."
+        },
+        {
+          "title": "Diga quem você representa e o que não pode mudar",
+          "body": "Para valores, prazos e foro, peça apenas sugestões."
+        },
+        {
+          "title": "Confira as alterações uma a uma",
+          "body": "Rejeite o que não aceitar. Não confie só no resumo da IA, porque pode faltar algo."
+        },
+        {
+          "title": "Confira você os números",
+          "body": "Valores, datas e prazos podem estar errados e parecer certos. Compare com o original."
+        }
+      ],
+      "exampleTitle": "Um pedido para copiar",
+      "example": [
+        {
+          "label": "Envie isto à IA",
+          "text": "Represento a Parte B. Edite este contrato com controle de alterações. Mude só as palavras necessárias e explique cada alteração em um comentário. Em valores, prazos e foro, sugira sem editar. Se uma mudança não puder ser registrada, pergunte antes."
+        }
+      ],
+      "appSteps": [
+        "No painel de IA, escolha “Revisar um contrato com alterações” e um contrato.",
+        "Escolha qual parte você representa. Para valores, prazos e foro, há a opção “Só sugerir, eu decido”.",
+        "As mudanças vão para um novo arquivo como alterações controladas, com os motivos em comentários. A minuta da outra parte não muda.",
+        "Aceite ou rejeite cada alteração e envie o arquivo do Word. A outra parte também vê as alterações no Word."
+      ],
+      "imageAlt": "Contrato fictício no editor com três alterações controladas no prazo de pagamento, no prazo de comentários e na responsabilidade: texto excluído riscado e texto novo sublinhado",
+      "caption": "Tela real (em inglês) com um contrato fictício. As três alterações foram preparadas para esta imagem. Não são o resultado de uma revisão por IA.",
+      "limits": [
+        "Algumas mudanças não podem ser registradas, como excluir uma linha de tabela. Nesse caso, ele pergunta se deve alterar diretamente.",
+        "Só as palavras alteradas são marcadas, não o parágrafo todo. Às vezes uma palavra é marcada em partes.",
+        "A IA erra. Confira você os valores, as datas e os dias da semana.",
+        "A IA lê o texto do contrato. Se ele for confidencial, oculte antes o nome do cliente."
+      ],
+      "webNote": "A versão do navegador não precisa de instalação e também registra as alterações. A primeira abertura baixa cerca de 100 MB, e a IA exige login. Funciona melhor no computador do que no celular."
+    }
+  }
 }
