@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { toBaseLocale, type Locale } from '@/i18n-config';
+import { brandText, brandTexts } from '@/lib/brand-text';
 import type { LegalBlock } from './types';
 
 /**
@@ -11,14 +12,14 @@ import type { LegalBlock } from './types';
 export const AI_MODELS_MAINLAND = ['qwen3.8-max', 'qwen4-max', 'deepseek-v4-pro-0813', 'glm-5.3', 'qwen3.8-flash', 'qwen3.8-omni-flash', 'qwen-image-3.0'];
 export const AI_MODELS_ABROAD = ['deepseek-v4.1-flash-1017', 'kimi/kimi-k3.1-pro', 'MiniMax/MiniMax-M3.1-Flash'];
 
-export const aiModelsPath = (lang: Locale): string => `/${lang}/legal/ai-models`;
+export { aiModelsPath } from './ai-models-path';
 
 const PAGE: Record<'zh' | 'en', { title: string; updated: string; blocks: LegalBlock[] }> = {
     zh: {
         title: '平台 AI 模型与接收方名单',
         updated: '更新日期：2026 年 12 月 29 日',
         blocks: [
-            { type: 'p', text: '适用于 AI WorkDeck 国内站的平台 AI。由北京公富信息技术有限公司负责，联系邮箱 hi@aiworkdeck.com。' },
+            { type: 'p', text: '适用于 [[brand]] 国内站的平台 AI。由[[company]]负责，联系邮箱 [[support.main]]。' },
             { type: 'p', text: '**发送什么：** 你的提问、必要的历史对话、文件片段、图片和听写录音，其中可能有你和他人的个人信息。用途是生成回答、转写和计费。请求经我们的国内服务器发送至阿里云百炼的北京接入点。' },
             { type: 'p', text: '**第一类：内容留在中国内地。** qwen3.8-max、qwen4-max、deepseek-v4-pro-0813、glm-5.3、qwen3.8-flash、qwen3.8-omni-flash、qwen-image-3.0。阿里云已书面确认，这些模型只在中国内地推理。' },
             {
@@ -40,7 +41,7 @@ const PAGE: Record<'zh' | 'en', { title: string; updated: string; blocks: LegalB
             ] },
             { type: 'p', text: '后两家公司作为服务销售方，见阿里云《三方模型服务协议和使用条款清单》：https://terms.alicdn.com/legal-agreement/terms/common_product_agreement/20260207131114217/20260207131114217.html' },
             { type: 'p', text: '**保存多久：** 这三个模型的接收方没有公布适用于这些请求的具体期限。我们自己的保存期限见《隐私政策》第八条。' },
-            { type: 'p', text: '**你的权利：** 你可以要求查阅、复制、更正或删除接收方处理的你的个人信息。写信到 hi@aiworkdeck.com，我们在十五个工作日内答复，并把请求转给接收方；你也可以直接联系接收方。同意可以随时撤回。' },
+            { type: 'p', text: '**你的权利：** 你可以要求查阅、复制、更正或删除接收方处理的你的个人信息。写信到 [[support.main]]，我们在十五个工作日内答复，并把请求转给接收方；你也可以直接联系接收方。同意可以随时撤回。' },
             { type: 'p', text: '**变更：** 增加第二类模型、接收方或处理地点之前，我们会更新这份名单和同意告知，并重新征得你的同意。' },
         ],
     },
@@ -48,7 +49,7 @@ const PAGE: Record<'zh' | 'en', { title: string; updated: string; blocks: LegalB
         title: 'Platform AI models and recipients',
         updated: 'Updated 29 December 2026',
         blocks: [
-            { type: 'p', text: 'This list covers platform AI on the China site of AI WorkDeck. 北京公富信息技术有限公司 (BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED) is responsible. Contact: hi@aiworkdeck.com.' },
+            { type: 'p', text: `This list covers platform AI on the China site of [[brand]]. ${brandText('[[company]]', 'zh')} ([[company]]) is responsible. Contact: [[support.main]].` },
             { type: 'p', text: '**What is sent:** your question, necessary conversation history, file excerpts, images and dictation audio, which may include personal information about you and others. It is used to generate answers and transcripts and for billing. Requests go through our server in China to the Beijing endpoint of Alibaba Cloud Model Studio.' },
             { type: 'p', text: '**Group 1: content stays in mainland China.** qwen3.8-max, qwen4-max, deepseek-v4-pro-0813, glm-5.3, qwen3.8-flash, qwen3.8-omni-flash, qwen-image-3.0. Alibaba Cloud has confirmed in writing that these models run only in mainland China.' },
             {
@@ -70,7 +71,7 @@ const PAGE: Record<'zh' | 'en', { title: string; updated: string; blocks: LegalB
             ] },
             { type: 'p', text: 'Alibaba Cloud lists the last two companies as sellers of the service: https://terms.alicdn.com/legal-agreement/terms/common_product_agreement/20260207131114217/20260207131114217.html' },
             { type: 'p', text: '**How long it is kept:** the recipients of these three models have published no specific period for these requests. Our own periods are in clause 8 of the Privacy Policy.' },
-            { type: 'p', text: '**Your rights:** you may ask to access, copy, correct or delete your personal information held by a recipient. Write to hi@aiworkdeck.com; we reply within fifteen working days and pass the request on. You may also contact the recipient directly. You can withdraw consent at any time.' },
+            { type: 'p', text: '**Your rights:** you may ask to access, copy, correct or delete your personal information held by a recipient. Write to [[support.main]]; we reply within fifteen working days and pass the request on. You may also contact the recipient directly. You can withdraw consent at any time.' },
             { type: 'p', text: '**Changes:** before adding a Group 2 model, a recipient or a place of processing, we will update this list and the consent notice and ask for your consent again.' },
         ],
     },
@@ -79,5 +80,5 @@ const PAGE: Record<'zh' | 'en', { title: string; updated: string; blocks: LegalB
 /** 只有中英文；繁体显示简体，其他语言显示英文。 */
 export function aiModels(lang: Locale): { title: string; updated: string; textLang: 'zh' | 'en'; blocks: LegalBlock[] } {
     const textLang = toBaseLocale(lang) === 'zh' ? 'zh' : 'en';
-    return { ...PAGE[textLang], textLang };
+    return { ...brandTexts(PAGE[textLang], textLang), textLang };
 }

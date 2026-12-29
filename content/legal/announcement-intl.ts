@@ -11,7 +11,7 @@ const LOGS = {
     en: INTL_LOGS_ALL_STOPPED ? 'this has stopped' : 'this has mostly stopped',
 };
 
-/** 国际站换运营公司的公告，显示在更新页；北京公富的老账户能不能换约，各有一版。国内站返回 null。 */
+/** 国际站换运营公司的公告，显示在更新页；境内公司的老账户能不能换约，各有一版。国内站返回 null。 */
 export function operatorAnnouncement(lang: Locale): { title: string; date: string; textLang: 'zh' | 'en'; paragraphs: string[] } | null {
     if (SITE_ID !== 'intl') return null;
     const textLang = toBaseLocale(lang) === 'zh' ? 'zh' : 'en';

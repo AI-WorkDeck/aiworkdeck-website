@@ -34,7 +34,7 @@ concurrency:
 jobs:
   validate:
     # Only the reviewed workflow on master can access the existing deployment key.
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
+    if: github.repository_owner == 'AI-WorkDeck' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -64,7 +64,12 @@ jobs:
           test -f scripts/web-ai-live-smoke.mts
           # Only tracked source is transferred: no .env, local data, .git, token,
           # production checkout, or user documents are downloaded or copied.
-          git archive --format=tar.gz --output="$RUNNER_TEMP/web-ai-source.tar.gz" "$REVIEWED_SHA"
+          # The brand folder is added at the commit named in brand-kit.lock, so the
+          # server does not have to fetch it.
+          node scripts/fetch-brand-kit.mjs
+          git archive --format=tar --output="$RUNNER_TEMP/web-ai-source.tar" "$REVIEWED_SHA"
+          tar -rf "$RUNNER_TEMP/web-ai-source.tar" .brand-kit
+          gzip -n "$RUNNER_TEMP/web-ai-source.tar"
           sha256sum "$RUNNER_TEMP/web-ai-source.tar.gz" | awk '{print $1}' > "$RUNNER_TEMP/web-ai-source.sha256"
       - name: Configure the existing Actions SSH identity
         env:
@@ -111,6 +116,9 @@ jobs:
             npm ci --include=dev --cache "$work/npm-cache" --no-audit --no-fund >"$work/install.log" 2>&1; then
             echo 'Isolated dependency installation failed; no provider request made. Raw logs intentionally withheld.'
             exit 1
+          fi
+          if ! env -i PATH="$PATH" TMPDIR="$work/runtime" node scripts/brand.mjs >"$work/brand.log" 2>&1; then
+            echo 'Brand values could not be generated; no provider request made.'; exit 1
           fi
           if ! env -i PATH="$PATH" TMPDIR="$work/runtime" \
             node node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/web-ai-live-smoke.mts --dry-run >"$work/plan.json" 2>"$work/plan.err"; then

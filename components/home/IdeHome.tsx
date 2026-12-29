@@ -5,6 +5,7 @@ import { i18n, LOCALE_META, pickLocale, toBaseLocale, type Locale } from '@/i18n
 import type { getDictionary } from '@/get-dictionary';
 import { RELEASES } from '@/content/releases';
 import { REPO_URL } from '@/lib/structured-data';
+import { OPEN_SOURCE_CARDS, WEB_EDITOR } from '@/lib/features';
 import { getGithubStars } from '@/lib/github-stars';
 import { getLatestVersion } from '@/lib/latest-release';
 import { plural } from '@/lib/plural';
@@ -29,8 +30,8 @@ import { GlassMotion } from '@/components/home/GlassMotion';
 type Dict = Awaited<ReturnType<typeof getDictionary>>;
 
 /**
- * 首页「律师的 IDE」（官网升级 2026-11，方向 A「纸与墨」，用户批准）。
- * 定位与文案对齐整体介绍视频 T99：律师的 IDE → 对话框是命令行 → 以案为单位 / 答案有出处 / 全程留痕。
+ * 首页（官网升级 2026-11，方向 A「纸与墨」，用户批准）。
+ * 定位与文案对齐整体介绍视频 T99：对话框是命令行 → 以案为单位 / 答案有出处 / 全程留痕。
  * 设计与取舍见 DESIGN.md「首页 · 纸与墨」与 /Users/Shared/claude-work/官网升级/01-诊断与方案.md。
  */
 
@@ -123,19 +124,19 @@ export async function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                             {dict.common.webWorkbench.download}
                             <ArrowRight aria-hidden size={16} className="rtl:-scale-x-100" />
                         </Link>
-                        <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="gx-btn gx-glass" data-shine>
+                        {OPEN_SOURCE_CARDS && <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="gx-btn gx-glass" data-shine>
                             <GithubMark />
                             {t.hero.star}
                             {stars !== null && stars > 0 && <span className="ide-btn-count">{stars.toLocaleString(LOCALE_META[lang].bcp47)}</span>}
-                        </a>
+                        </a>}
                     </div>
                     <div className="gx-sublinks" data-reveal>
                         {/* W35: the no-install web version, for locked-down work computers. Plain link: no engine prefetch on the home page. */}
-                        <a href={`/web/?lang=${lang}`} className="gx-link">{dict.startPage.webFallback.link}</a>
+                        {WEB_EDITOR && <a href={`/web/?lang=${lang}`} className="gx-link">{dict.startPage.webFallback.link}</a>}
                         {(siteConfig.paymentChannel === 'wxpay' || signupGrantDisplay(lang)) && (() => {
                             const grant = signupGrantDisplay(lang);
                             const grantLine = grant && dict.common?.grant ? signupGrantLine(grant, dict.common.grant) : null;
-                            if (siteConfig.paymentChannel === 'wxpay' && t.hero.introOffer) {
+                            if (siteConfig.paymentChannel === 'wxpay' && t.hero.introOffer && SAAS_PRICING.proIntroMonthly) {
                                 return (
                                     <Link href={`/${lang}/pricing?checkout=pro`} className="gx-link gx-link-quiet">
                                         {t.hero.introOffer
@@ -302,7 +303,7 @@ export async function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
             </section>
 
             {/* ── 开源（深色舞台，玻璃仓库卡浮在光晕上） ── */}
-            <section className="gx-section gx-open">
+            {OPEN_SOURCE_CARDS && <section className="gx-section gx-open">
                 <div className="gx-open-glow" aria-hidden />
                 <div className="ide-wrap gx-open-grid">
                     <div data-reveal>
@@ -319,18 +320,18 @@ export async function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                         </div>
                     </div>
                     <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="gx-repo gx-glass-dark" data-shine data-reveal="zoom">
-                        <span className="gx-repo-name"><GithubMark size={18} />AI-WorkDeck / aiworkdeck</span>
+                        <span className="gx-repo-name"><GithubMark size={18} />{REPO_URL.replace('https://github.com/', '').replace('/', ' / ')}</span>
                         <span className="gx-repo-stats">
                             <span>{t.openSource.license} AGPL-3.0</span>
                             {latestVersion && <span>{t.openSource.latest} v{latestVersion}</span>}
                         </span>
                         <span className="gx-repo-term" dir="ltr">
                             <span className="gx-repo-term-label">{t.openSource.runFromSource}</span>
-                            <code>$ git clone https://github.com/AI-WorkDeck/aiworkdeck</code>
+                            <code>$ git clone {REPO_URL}</code>
                         </span>
                     </a>
                 </div>
-            </section>
+            </section>}
 
             {/* ── 更新日志 ── */}
             <section className="gx-section gx-changelog">
@@ -368,7 +369,7 @@ export function IdeFinal({ lang, dict }: { lang: Locale; dict: Dict }) {
                     <h2 className="gx-final-title">{t.line1}<br /><em>{t.line2}</em></h2>
                     <div className="gx-ctas">
                         <Link href={`/${lang}/start`} className="gx-btn gx-btn-primary" data-shine>{dict.common.webWorkbench.download}<ArrowRight aria-hidden size={16} className="rtl:-scale-x-100" /></Link>
-                        <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="gx-btn gx-glass" data-shine><Star aria-hidden size={16} />{t.star}</a>
+                        {OPEN_SOURCE_CARDS && <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="gx-btn gx-glass" data-shine><Star aria-hidden size={16} />{t.star}</a>}
                     </div>
                 </div>
             </div>

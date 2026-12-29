@@ -8,6 +8,7 @@ import { useAdminSite } from '../AdminWorkspace';
 import { EmptyState, Notice, Panel, SectionHeader, TableSkeleton } from '../ui';
 import { useAdminData } from '../useAdminData';
 import { LoadState } from '../LoadState';
+import { AUTHOR_PERCENT } from '@/lib/features';
 
 interface CommerceData {
     purchases: Array<{
@@ -79,7 +80,7 @@ export function EarningsSection() {
         <>
             <SectionHeader
                 title="收益结算"
-                description="卖出后，作者马上得到 70% 的 Credits，不能提现，24 个月有效，不用人工打款。下面只用来对账；万一有以前没发的，会显示「待结算」，可以在这里补发，操作会留记录。"
+                description={`卖出后，作者马上得到 ${AUTHOR_PERCENT}% 的 Credits，不能提现，24 个月有效，不用人工打款。下面只用来对账；万一有以前没发的，会显示「待结算」，可以在这里补发，操作会留记录。`}
             />
             {settleMsg && <Notice>{settleMsg}</Notice>}
             {!commerce ? (

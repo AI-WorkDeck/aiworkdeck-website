@@ -26,7 +26,8 @@ assert.match(fs.readFileSync('app/[lang]/membership/page.tsx', 'utf8'), /SITE_ID
 // W27: the Pro-allowance footnote is cn-only
 assert.match(fs.readFileSync('components/pricing/PricingPageView.tsx', 'utf8'), /t\.heroAside && !isIntl &&/);
 // W31: German terms heading is nominative
-for (const f of ['content/legal/terms-de.ts', 'content/legal/terms-intl-de.ts']) assert.match(fs.readFileSync(f, 'utf8'), /"title": "Allgemeine Geschäftsbedingungen"/);
+// (a site without a German text shows the English one)
+for (const site of ['cn', 'intl']) if (site === 'cn' || fs.existsSync(`brand-assets/legal/${site}/terms.de.json`)) assert.equal(JSON.parse(fs.readFileSync(`brand-assets/legal/${site}/terms.de.json`, 'utf8')).title, 'Allgemeine Geschäftsbedingungen');
 assert.ok(!fs.readFileSync('dictionaries/de.json', 'utf8').includes('"terms": "Allgemeinen'), 'de standalone terms label is nominative');
 // W26: a single chart board is centred, not stranded in a two-column grid; the lead promises no hidden boards
 const charts = fs.readFileSync('app/[lang]/skills/charts/page.tsx', 'utf8');
