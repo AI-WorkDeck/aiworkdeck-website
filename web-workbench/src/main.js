@@ -11,6 +11,7 @@ import {resolveScope,exportScopeZip,countScopeFiles,mayLeaveScope,countGuestDocu
 import {projectLocales,initialLocale} from './project-locales.js';
 import {consentLocales} from './consent-locales.js';
 import {EditorSession,fitZoom} from './editor.js';
+import {isFirefox} from './firefox.js';
 import {fontCategoriesForFile,ALL_FONT_CATEGORIES} from './font-needs.js';
 import {downloadFont,registerFonts} from './late-fonts.js';
 import {docxPreview} from './docx-preview.js';
@@ -88,7 +89,50 @@ function bootState(s){
  $('#cover-detail').textContent=s.status==='error'?errorText({code:s.error}):phases[s.phase]+(s.status==='slow'?t(' 仍在等待加载完成，可继续等待；十分钟内未完成会停止。也可刷新重试。',' Still waiting for loading to finish. You can keep waiting, up to ten minutes in total, or refresh to retry.'):'');
  $('#cover-retry').textContent=t('刷新重试','Refresh and retry');
 }
+// Opening can hang inside the engine. By then the file is saved in this browser, so retrying loses nothing.
+const OPEN_SLOW_MS=45000;let openTimer=null,openSlow=false;
+function watchOpening(opening){
+ clearTimeout(openTimer);
+ if(opening){openTimer=setTimeout(()=>showOpenSlow(true),OPEN_SLOW_MS);return}
+ if(openSlow)showOpenSlow(false);
+}
+function showOpenSlow(on){
+ openSlow=on;$('#cover-retry').hidden=!on;
+ if(on)$('#cover-detail').textContent=t('打开的时间比平时长，可以继续等，也可以重试。文档已保存在此浏览器中。','This is taking longer than usual. You can keep waiting or retry. The document is saved in this browser.');
+ if(!state.previewing||state.engineFailed)return;
+ $('#prep-error').hidden=!on;$('#prep-desktop').hidden=true;if(on)$('#prep-error-text').textContent=$('#cover-detail').textContent;
+}
+// What is typed for the AI belongs to the document on screen: it waits there while another document is shown.
+const drafts={};let draftOwner=null,openingId=null,retryAsked=false,retrying=false;
+function showDraft(id){
+ if(id===draftOwner)return;
+ const box=$('#chat-input');
+ if(draftOwner)drafts[draftOwner]=box.value;
+ if(id&&(draftOwner||drafts[id]))box.value=drafts[id]||''; // typed before any document was shown: goes with the first one
+ else if(!id)box.value='';
+ draftOwner=id;
+}
+/** A sent message leaves the box it was written in, also when another document was opened meanwhile. */
+function clearSent(id){if(id===draftOwner)$('#chat-input').value='';else delete drafts[id]}
+/** Reloads into the document that is opening, keeping what was typed for the AI but not sent. */
+const retryKey=()=>'awd-web-retry:'+state.scope;
+function retryPage(){retryAsked=true;location.reload()}
+window.addEventListener('beforeunload',()=>{retrying=retryAsked;retryAsked=false}); // a retry the user cancels must not count for a later refresh
+window.addEventListener('pagehide',()=>{
+ if(!retrying||!state.scope)return;
+ if(draftOwner)drafts[draftOwner]=$('#chat-input').value;
+ sessionStorage.setItem(retryKey(),JSON.stringify({projectId:state.projectId,fileId:openingId??state.activeId??preview?.file.id,drafts}));
+});
+async function resumeRetry(){
+ const retry=JSON.parse(sessionStorage.getItem(retryKey())||'null');sessionStorage.removeItem(retryKey());if(!retry)return;
+ Object.assign(drafts,retry.drafts);
+ if(!retry.fileId||(await state.store.getFile(retry.fileId))?.projectId!==retry.projectId)return;
+ const tabs=(await state.store.getSetting('tabs:'+retry.projectId))?.tabs||[];
+ await state.store.setSetting('tabs:'+retry.projectId,{tabs:[...new Set([...tabs,retry.fileId])],activeId:retry.fileId});
+ await state.store.setSetting('activeProject',retry.projectId);
+}
 function sessionState(s){
+ watchOpening(s.status==='loading');
  if(s.status==='error'&&!s.file){state.activeId=null;clearSelection();render()}
  if(s.file){const i=state.files.findIndex(f=>f.id===s.file.id);if(i>=0)state.files[i]=s.file}
  const labels={dirty:t('尚未保存','Unsaved'),saving:t('正在保存','Saving'),saved:t('已保存','Saved'),loading:t('正在打开','Opening'),error:t('保存未完成','Not saved'),empty:t('无打开文档','No document')};
@@ -106,6 +150,7 @@ function render(){
  $('#file-tree').innerHTML=state.files.length?`<div class="tree-project">${icon('chevron')}<span>${t('文档','Documents')}</span><small>${state.files.length}</small></div>`+state.files.map(f=>`<div class="tree-row ${f.id===state.activeId?'selected':''}" role="treeitem" aria-selected="${f.id===state.activeId}"><button class="file-open" data-file="${esc(f.id)}" title="${esc(f.name)}"><span class="doc-icon">W</span><span>${esc(f.name)}</span></button><button class="file-menu icon-button" data-file-menu="${esc(f.id)}" aria-label="${esc(t('文档操作：','Document actions: ')+f.name)}">${icon('more')}</button></div>`).join(''):`<div class="tree-empty">${t('这个项目还没有文档。','No documents in this project yet.')}<button data-action="import">${t('导入第一份文档','Import your first document')}</button></div>`;
  const shownId=state.activeId??(state.previewing?preview?.file?.id:null);
  $('#tabs').innerHTML=state.tabs.map(id=>state.files.find(f=>f.id===id)).filter(Boolean).map(f=>`<div class="tab ${f.id===shownId?'active':''} ${f.id===state.activeId&&state.session?.dirty?'dirty':''}"><button role="tab" aria-selected="${f.id===state.activeId}" data-file="${esc(f.id)}"><span class="doc-icon">W</span><span>${esc(f.name)}</span><i class="dirty-dot"></i></button><button data-close="${esc(f.id)}" class="tab-close" aria-label="${esc(t('关闭 ','Close ')+f.name)}">${icon('close')}</button></div>`).join('')+button('new-file','plus',t('新建文档','New document'));
+ showDraft(shownId);
  const f=currentFile(),project=state.projects.find(p=>p.id===state.projectId);
  const shown=f||(state.previewing?preview?.file:null);$('#breadcrumb').textContent=project?projectName(project)+(shown?' / '+shown.name:''):t('工作区','Workspace');$('#ai-document').textContent=(f||(state.previewing?preview?.file:null))?.name||t('尚未打开文档','No document open');$('#doc-kind').hidden=!f;$('#empty-editor').hidden=!!f||!!state.previewing;
  $('.document-toolbar').classList.toggle('disabled',!f&&!state.previewing);renderSelection();
@@ -115,7 +160,7 @@ async function rememberTabs(){await state.store.setSetting('tabs:'+state.project
 let preview=null,prepStarted=0,prepPct=0,prepLabel='',blockedAt=0,previewPointerDown=false;
 const prepText=pct=>Date.now()-prepStarted>30000?t(`网络较慢，还在下载编辑器… ${pct}%`,`Slow network; still downloading… ${pct}%`):t(`正在准备编辑器… ${pct}%`,`Preparing editor… ${pct}%`);
 function renderPrep(pct){if(Number.isFinite(pct))prepPct=Math.max(prepPct,Math.min(98,Math.round(pct)));$('#prep-text').textContent=prepLabel||prepText(prepPct);$('#prep-fill').style.width=prepLabel?'':prepPct+'%';$('#prep-bar').classList.toggle('indeterminate',!!prepLabel)}
-function blockedToast(){if(Date.now()-blockedAt<10000)return;blockedAt=Date.now();toast(t('编辑器准备好后就能编辑，请稍候。','You can edit as soon as the editor is ready.'))}
+function blockedToast(){if(state.engineFailed){toast($('#prep-error-text').textContent);return}if(Date.now()-blockedAt<10000)return;blockedAt=Date.now();toast(t('编辑器准备好后就能编辑，请稍候。','You can edit as soon as the editor is ready.'))}
 function setAsleep(on){for(const n of document.querySelectorAll('.document-toolbar button:not(.download-button),.document-toolbar select'))on?n.setAttribute('aria-disabled','true'):n.removeAttribute('aria-disabled');$('.document-toolbar').classList.toggle('asleep',on);renderWaiting()}
 // A message sent while the editor loads goes out by itself once the editor is ready.
 const aiEnabled=()=>!!(mode==='agent'?state.capabilities?.agentEnabled:state.capabilities?.aiEnabled);
@@ -129,8 +174,9 @@ function unqueue(){state.queued=null;renderCapabilities()}
 /** Goes out only to the document it was written for; otherwise it stays in the box. */
 function sendQueued(){
  const queued=state.queued;unqueue();
- if(!queued||$('#chat-input').value!==queued.message)return;
+ if(!queued)return;
  if(state.activeId!==queued.fileId){toast(t('现在打开的是另一份文档，消息没有发送。','Another document is open now. Your message was not sent.'));return}
+ if($('#chat-input').value!==queued.message)return;
  sendChat(queued.message).catch(fail);
 }
 async function showPreview(file){
@@ -138,7 +184,7 @@ async function showPreview(file){
 
  try{const p=await docxPreview(file.bytes);preview={file,paragraphs:p.paragraphs};el.innerHTML=p.html;$('#preview-badge').hidden=false}
  catch{preview={file,paragraphs:[]};el.innerHTML=`<article class="pv-sheet pv-message"><p>${esc(t('这份文档无法预览，编辑器准备好后会直接打开。',"This document can't be previewed; it will open as soon as the editor is ready."))}</p></article>`}
- const first=!prepStarted;el.scrollTop=0;el.hidden=false;$('#editor-cover').hidden=true;$('#prep-bar').hidden=false;
+ const first=!prepStarted;el.scrollTop=0;el.hidden=false;$('#editor-cover').hidden=true;$('#prep-bar').hidden=!!state.engineFailed;
  if(first){prepStarted=Date.now();renderPrep(0);setTimeout(()=>{if(state.previewing&&!state.engineFailed)renderPrep()},30050)} // once, for the slow-connection wording
  setAsleep(true);render();renderCapabilities();
 }
@@ -150,8 +196,8 @@ async function previewImported(file){
 }
 function previewFailed(code){
  state.engineFailed=true;unqueue(); // nothing will be sent any more: give the text back
- $('#prep-bar').hidden=true;$('#prep-error').hidden=false;const unsupported=code==='EDITOR_UNSUPPORTED';$('#prep-desktop').hidden=!unsupported;
- $('#prep-error-text').textContent=unsupported?t('当前浏览器无法运行在线编辑器。请用最新版 Chrome、Edge 或 Safari，或下载桌面版。',"This browser can't run the online editor. Use the latest Chrome, Edge or Safari, or get the desktop app."):t('编辑器没能启动，文档仍可阅读。可以重试，或下载文件用本机软件编辑。',"The editor couldn't start, but you can still read the document. Retry, or download the file to edit it on your computer.");
+ $('#prep-bar').hidden=true;$('#prep-error').hidden=false;const noWebGL=code==='EDITOR_NO_WEBGL',unsupported=noWebGL||code==='EDITOR_UNSUPPORTED';$('#prep-desktop').hidden=!unsupported;
+ $('#prep-error-text').textContent=noWebGL?projectText.noWebGL:unsupported?t('当前浏览器无法运行在线编辑器。请用最新版 Chrome、Edge 或 Safari，或下载桌面版。',"This browser can't run the online editor. Use the latest Chrome, Edge or Safari, or get the desktop app."):t('编辑器没能启动，文档仍可阅读。可以重试，或下载文件用本机软件编辑。',"The editor couldn't start, but you can still read the document. Retry, or download the file to edit it on your computer.");
 }
 /** The editor canvas shows the page: a large white sheet on its gray surround (no paint event exists). Until then
     the canvas is transparent. Text is not a sign: a blank or one-line document has next to none. */
@@ -179,9 +225,16 @@ async function swapPreview(){
  const el=$('#doc-preview'),top=el.getBoundingClientRect().top;
  const anchor=[...el.querySelectorAll('[data-p]')].find(p=>p.getBoundingClientRect().bottom>top+1),index=anchor?Number(anchor.dataset.p):0;
  // Spec §3.1: swap only once the engine has painted the page; never onto an empty canvas.
- const waitStart=Date.now();while(!editorPainted()&&Date.now()-waitStart<30000)await new Promise(r=>setTimeout(r,100));
- el.dataset.swapReason=editorPainted()?'painted':'timeout';
- for(let i=0;i<10&&darkStrip();i++)await new Promise(r=>setTimeout(r,100));
+ if(isFirefox){
+  // Reading the editor canvas freezes Firefox for ten seconds each time. The engine draws and answers in turn, so
+  // two answers after the last resize, and a moment to show the frame, stand in for looking at the page.
+  for(let i=0;i<2;i++)await state.session.exec('get_ui_state').catch(()=>{});
+  await new Promise(r=>setTimeout(r,1000));el.dataset.swapReason='answered';
+ }else{
+  const waitStart=Date.now();while(!editorPainted()&&Date.now()-waitStart<30000)await new Promise(r=>setTimeout(r,100));
+  el.dataset.swapReason=editorPainted()?'painted':'timeout';
+  for(let i=0;i<10&&darkStrip();i++)await new Promise(r=>setTimeout(r,100));
+ }
  // Keep the reader's place: bring the paragraph that was at the top into view, caret only (no highlight), while still covered.
  const text=(preview?.paragraphs[index]||'').trim(),session=state.session;
  // The editor already has the keyboard here. Once the reader has typed, the cursor stays where the text is going.
@@ -239,13 +292,18 @@ function prefetchFonts(){
   for(const c of wanted)await downloadFont(c);
  }catch{/* fetched again when the document is opened */}});
 }
-async function openFile(id){if(activeAgentRun)return;if(state.busy||id===state.activeId)return;let f=await state.store.getFile(id);if(!f)return;const covered=state.previewing;let seen=covered?preview.file.id:id;await ensureFonts(f);
- // Another file imported while the fonts were loading is the one now on screen.
- while(state.previewing&&preview.file.id!==seen){f=preview.file;id=seen=f.id;await ensureFonts(f)}
- try{await openInEditor(f)}catch(e){if(!covered&&state.previewing){endPreview();$('#prep-bar').hidden=true;render();renderCapabilities()}throw e}
- state.activeId=id;if(!state.tabs.includes(id))state.tabs.push(id);clearSelection();render();await rememberTabs();if(!covered)await swapPreview()}
+async function openFile(id){if(activeAgentRun)return;if(state.busy||id===state.activeId)return;let f=await state.store.getFile(id);if(!f)return;if(state.engineFailed)return previewImported(f);
+ const covered=state.previewing;let seen=covered?preview.file.id:id;openingId=id;
+ try{
+  await ensureFonts(f);
+  // Another file imported while the fonts were loading is the one now on screen.
+  while(state.previewing&&preview.file.id!==seen){f=preview.file;openingId=id=seen=f.id;await ensureFonts(f)}
+  try{await openInEditor(f)}catch(e){if(!covered&&state.previewing){endPreview();$('#prep-bar').hidden=true;render();renderCapabilities()}throw e}
+  state.activeId=id;if(!state.tabs.includes(id))state.tabs.push(id);clearSelection();render();await rememberTabs();
+ }finally{openingId=null}
+ if(!covered)await swapPreview()}
 async function closeFile(id){if(activeAgentRun)return;if(state.busy)return;if(id===state.activeId){const next=state.tabs.filter(x=>x!==id).at(-1);if(next)await openFile(next);if(id===state.activeId){await openInEditor(null);state.activeId=null;clearSelection()}}state.tabs=state.tabs.filter(x=>x!==id);render();await rememberTabs()}
-async function selectProject(id){if(state.busy||importing||historyBusy)return;if(state.aiRunning)throw Error(t('请先停止当前 AI 请求，再切换项目。','Stop the current AI request before switching projects.'));await state.session.show(null);importRetry=null;$('#import-status').hidden=true;state.projectId=id;state.files=await state.store.listFiles(id);await loadMessages();const remembered=await state.store.getSetting('tabs:'+id);state.tabs=(remembered?.tabs||[]).filter(id=>state.files.some(f=>f.id===id));state.activeId=null;render();const target=state.tabs.includes(remembered?.activeId)?remembered.activeId:state.tabs.at(-1);if(target)await openFile(target);await rememberTabs()}
+async function selectProject(id){if(state.busy||importing||historyBusy)return;if(state.aiRunning)throw Error(t('请先停止当前 AI 请求，再切换项目。','Stop the current AI request before switching projects.'));await state.session?.show(null);importRetry=null;rememberUnread([]);$('#import-status').hidden=true;state.projectId=id;state.files=await state.store.listFiles(id);await loadMessages();const remembered=await state.store.getSetting('tabs:'+id);state.tabs=(remembered?.tabs||[]).filter(id=>state.files.some(f=>f.id===id));state.activeId=null;render();const target=state.tabs.includes(remembered?.activeId)?remembered.activeId:state.tabs.at(-1);if(target)await openFile(target);await rememberTabs()}
 // Every question gets its own <dialog>: the result and the late close event of an earlier one stay on the element it leaves behind.
 function openDialog(html){
  const old=$('#dialog'),dialog=document.createElement('dialog');dialog.id='dialog';dialog.innerHTML=html;
@@ -277,41 +335,57 @@ function importStatus(phase,input,index,total,percent){
  $('[data-action="cancel-import"]').hidden=!['reading','validating'].includes(phase);
 }
 const IMPORT_DONE_VISIBLE_MS=4000;
+// A page cannot keep a chosen file it has not read yet. Their names outlive a refresh, so the next page can say which to choose again.
+const unreadKey=()=>'awd-web-unread:'+state.scope;
+function rememberUnread(files){if(files.length)sessionStorage.setItem(unreadKey(),JSON.stringify(files.map(f=>f.name)));else sessionStorage.removeItem(unreadKey())}
+function reportUnread(){
+ const names=JSON.parse(sessionStorage.getItem(unreadKey())||'[]');rememberUnread([]);if(!names.length)return;
+ $('#import-status').hidden=false;$('#import-status').dataset.phase='error';$('#import-progress').hidden=true;$('[data-action="dismiss-import"]').hidden=false;
+ $('#import-title').textContent=t(`有 ${names.length} 份文件没有导入`,`${names.length} file(s) were not imported`);$('#import-detail').textContent=names.join(' · ');
+ $('#import-safety').textContent=t('页面刷新时还没读完这些文件，请重新选择它们。原文件没有改变。','The page was refreshed before these files were read. Please choose them again. The originals are unchanged.');
+}
 async function importFiles(files,retrySaved=null){
  if(!files.length)return;
  if(importing||state.busy||activeAgentRun){toast(t('当前操作完成后，请重新选择文件。','Please select files again after the current operation finishes.'));return}
- const job={controller:new AbortController(),saved:retrySaved};importing=job;importRetry=null;
+ const job={controller:new AbortController()};importing=job;importRetry=null;
  $('#file-input').value='';$('#project-select').disabled=true;$('#editor-container').inert=true;
- let index=0,readOnly=false;const started=Date.now();
+ let index=0,saved=retrySaved,failure=null,readOnly=false;const started=Date.now(),added=[];
  const slow=setInterval(()=>{if(Date.now()-started>10000)$('#import-safety').textContent=t('仍在处理，请保持此页面打开。云盘文件可能需要先下载到本机；原文件不会被更改。','Still working. Keep this page open. Cloud-drive files may need downloading first; the original stays unchanged.')},1000);
  try{
-  for(;index<files.length;index++){
+  // Save every file before opening one: opening can take long or hang, and what is saved survives a refresh.
+  try{for(;index<files.length;index++){
    const input=files[index];
-   importStatus('reading',input,index,files.length,0);
-   if(!/\.docx$/i.test(input.name))throw Error('INVALID_DOCX');
-   if(input.size>20*1024*1024)throw Error('FILE_TOO_LARGE');
-   if(!job.saved){
+   if(!(index===0&&retrySaved)){
+    rememberUnread(files.slice(index));
+    importStatus('reading',input,index,files.length,0);
+    if(!/\.docx$/i.test(input.name))throw Error('INVALID_DOCX');
+    if(input.size>20*1024*1024)throw Error('FILE_TOO_LARGE');
     const bytes=await readLocalFile(input,{signal:job.controller.signal,onProgress:p=>importStatus('reading',input,index,files.length,p)});
     importStatus('validating',input,index,files.length);
     await validateDocx(bytes);job.controller.signal.throwIfAborted();
     importStatus('saving',input,index,files.length);
-    job.saved=await state.store.createFile({projectId:state.projectId,name:input.name,bytes});
-    state.files.push(job.saved);render();
+    saved=await state.store.createFile({projectId:state.projectId,name:input.name,bytes});
+    rememberUnread(files.slice(index+1));state.files.push(saved);render();
    }
-   importStatus('opening',input,index,files.length);readOnly=await hasEmbeddedFiles(job.saved.bytes);
-   if(state.booting||state.previewing)await previewImported(job.saved);else await openFile(job.saved.id);job.saved=null;
+   added.push(saved.id);
+  }}catch(e){failure=e}
+  if(saved){
+   importStatus('opening',saved,added.length-1,files.length);readOnly=await hasEmbeddedFiles(saved.bytes);
+   state.tabs=[...new Set([...state.tabs,...added])];
+   try{if(state.booting||state.previewing)await previewImported(saved);else{await rememberTabs();await openFile(saved.id)}saved=null}catch(e){if(!failure){index--;throw e}saved=null}
   }
+  if(failure)throw failure;
   $('#import-status').dataset.phase='complete';$('#import-title').textContent=t(`已导入 ${files.length} 份文档`,`Imported ${files.length} document(s)`);
-  $('#import-detail').textContent=readOnly?projectText.embeddedReadOnly:state.previewing?t('已保存到此浏览器。现在可以阅读，编辑器准备好后即可编辑。','Saved in this browser. You can read it now and edit it once the editor is ready.'):t('已保存到此浏览器，文档已打开，可以开始编辑。','Saved in this browser. The document is open and ready to edit.');
+  $('#import-detail').textContent=state.engineFailed?$('#prep-error-text').textContent:readOnly?projectText.embeddedReadOnly:state.previewing?t('已保存到此浏览器。现在可以阅读，编辑器准备好后即可编辑。','Saved in this browser. You can read it now and edit it once the editor is ready.'):t('已保存到此浏览器，文档已打开，可以开始编辑。','Saved in this browser. The document is open and ready to edit.');
   // Replace the 'still working' note; the success box then gets out of the way of the page.
   $('#import-safety').textContent=t('在此浏览器本地导入，原文件未上传、未改变。','Imported locally in this browser; the original file was not uploaded or changed.');
   setTimeout(()=>{if($('#import-status').dataset.phase==='complete')$('#import-status').hidden=true},IMPORT_DONE_VISIBLE_MS);
  }catch(e){
-  if(!state.session.file){state.activeId=null;render()}
+  if(!state.session?.file){state.activeId=null;render()}
   $('#import-status').dataset.phase='error';$('#import-title').textContent=e.name==='AbortError'?t('已取消导入','Import cancelled'):t('导入未完成','Import did not finish');
   $('#import-detail').textContent=files[index].name+' · '+(e.name==='AbortError'?t('尚未保存当前文件，可以重新选择。','The current file was not saved. You can select it again.'):errorText(e));
-  if(e.name!=='AbortError'){importRetry={files:files.slice(index),saved:job.saved};$('[data-action="retry-import"]').hidden=false}
-  $('#import-safety').textContent=job.saved?t('文件已保存在左侧列表。重试只会重新打开，不会重复导入。','The file is saved in the file list. Retry opens it without importing a duplicate.'):t(`原文件未改变。此前已导入 ${index} 份文档保留在列表中。`,`Your original is unchanged. ${index} earlier imported document(s) remain in the file list.`);
+  if(e.name!=='AbortError'){importRetry={files:files.slice(index),saved};$('[data-action="retry-import"]').hidden=false}else rememberUnread([]);
+  $('#import-safety').textContent=saved?t('文件已保存在左侧列表。重试只会重新打开，不会重复导入。','The file is saved in the file list. Retry opens it without importing a duplicate.'):t(`原文件未改变。此前已导入 ${index} 份文档保留在列表中。`,`Your original is unchanged. ${index} earlier imported document(s) remain in the file list.`);
  }finally{
   clearInterval(slow);importing=null;$('#import-status').setAttribute('aria-busy','false');$('#import-progress').hidden=true;
   $('[data-action="cancel-import"]').hidden=true;$('[data-action="dismiss-import"]').hidden=false;
@@ -344,7 +418,7 @@ async function copyProject(){
   copying=true;historyBusy=true;$('#editor-container').inert=true;
   dialog.querySelectorAll('button,input,select').forEach(e=>e.disabled=true);status.textContent=projectText.busy;
   try{
-   await state.session.save();await saveMessages();
+   await state.session?.save();await saveMessages();
    await state.store.copyToProject({sourceId,targetId,fileIds,conversationIds});
    dialog.close();toast(projectText.done);
   }catch{ status.textContent=projectText.failed }
@@ -467,7 +541,8 @@ function agentFailure(record){
 // Refused for a missing consent before anything ran: the typed text goes back to the box, no message stays behind.
 function keepDraft(message,reply){
  const at=state.messages.indexOf(reply);if(at>0)state.messages.splice(at-1,2);
- if(!$('#chat-input').value.trim())$('#chat-input').value=message;
+ if(reply.fileId!==draftOwner)drafts[reply.fileId]||=message;
+ else if(!$('#chat-input').value.trim())$('#chat-input').value=message;
 }
 async function sendAgent(message){
  if(state.aiRunning||state.busy||importing||historyBusy||!message.trim())return;
@@ -481,7 +556,7 @@ async function sendAgent(message){
   const history=state.messages.filter(m=>m.fileId===initial.document.id&&!m.error&&!m.proposal&&!m.pending).slice(-8).filter(m=>m.content?.length<=4000).map(m=>({role:m.role,content:m.content}));
   reply={role:'assistant',content:'',pending:true,fileId:initial.document.id,fileName:initial.document.name};
   state.messages.push({role:'user',content:message.trim(),fileId:initial.document.id,fileName:initial.document.name},reply);
-  await saveMessages();$('#chat-input').value='';renderMessages();
+  await saveMessages();clearSent(reply.fileId);renderMessages();
   const record=await runDocumentAgent({initial,instruction:message.trim(),language,history,capabilities,signal:controller.signal,
    execute:(...args)=>state.session.executeAgentTool(...args),refreshContext:(id,opts)=>state.session.agentContext(id,opts),
    onUpdate:async record=>{reply.agent=structuredClone(record);reply.content=record.text;await saveMessages();renderMessages()}
@@ -517,7 +592,7 @@ async function sendChat(message){
  if(mode==='rewrite'&&(!selection||selection.fileId!==snapshot.document.id||selection.version!==snapshot.document.version)){state.aiRunning=false;clearSelection();renderMessages();throw Error('STALE_PROPOSAL')}
  const payload={requestId,language,mode,message:message.trim(),document:snapshot.document,history:state.messages.filter(m=>m.fileId===snapshot.document.id&&!m.error&&!m.proposal).slice(-8).filter(m=>m.content?.length<=4000).map(m=>({role:m.role,content:m.content})),...(selection?{selection:{text:selection.text}}:{})};
  if(new TextEncoder().encode(JSON.stringify(payload)).length>48000){state.aiRunning=false;renderMessages();throw Error('DOCUMENT_TOO_LARGE')}
- const user={role:'user',content:message.trim(),fileId:snapshot.document.id,fileName:snapshot.document.name};const reply={role:'assistant',content:'',pending:true,fileId:snapshot.document.id,fileName:snapshot.document.name,requestId,selectionText:selection?.text};state.messages.push(user,reply);try{await saveMessages()}catch(e){state.messages.splice(-2);state.aiRunning=false;renderMessages();throw e}state.aiRunning=true;$('#chat-input').value='';renderMessages();
+ const user={role:'user',content:message.trim(),fileId:snapshot.document.id,fileName:snapshot.document.name};const reply={role:'assistant',content:'',pending:true,fileId:snapshot.document.id,fileName:snapshot.document.name,requestId,selectionText:selection?.text};state.messages.push(user,reply);try{await saveMessages()}catch(e){state.messages.splice(-2);state.aiRunning=false;renderMessages();throw e}state.aiRunning=true;clearSent(user.fileId);renderMessages();
  try{
   await streamChat(payload,{signal:controller.signal,onEvent:(event,data)=>{
    if(event==='delta'&&typeof data.text==='string'){reply.content+=data.text;const node=document.querySelector(`[data-message-index="${state.messages.indexOf(reply)}"] .message-body`);if(node){const atEnd=$('#chat-messages').scrollHeight-$('#chat-messages').scrollTop-$('#chat-messages').clientHeight<80;if(!node.firstChild||node.firstChild.nodeType!==Node.TEXT_NODE)node.prepend(document.createTextNode(''));node.firstChild.textContent=reply.content;if(atEnd)$('#chat-messages').scrollTop=$('#chat-messages').scrollHeight}return}
@@ -538,10 +613,10 @@ async function sendChat(message){
 async function applySuggestion(index){const m=state.messages[index];if(!m?.proposal||m.copiedHistory||m.applied||m.pending||state.busy)return;await state.session.apply(m.proposal,m.selectionText);m.applied=true;clearSelection();renderMessages();await saveMessages();toast(t('修订已应用并保存，可在文档中核对。','Tracked change applied and saved. Review it in the document.'))}
 const actions={
  'consent-accept':()=>changeConsent('POST'),'consent-withdraw':()=>changeConsent('DELETE'),'consent-notice':toggleConsentNotice,'refresh-ai':refreshCapabilities,'unqueue':()=>{unqueue();$('#chat-input').focus()},'check-active':checkActiveRequest,
- 'copy-project':copyProject,'new-project':newProject,'new-file':newFile,import:()=>$('#file-input').click(),'project-menu':projectMenu,download,save:()=>state.session.save(),undo:()=>state.session.command('undo',{steps:1}),redo:()=>state.session.command('redo',{steps:1}),bold:()=>state.session.command('ui_command',{name:'bold'}),italic:()=>state.session.command('ui_command',{name:'italic'}),underline:()=>state.session.command('ui_command',{name:'underline'}),'capture-selection':captureSelection,'clear-selection':clearSelection,'mode-chat':()=>setMode('chat'),'mode-agent':()=>setMode('agent'),'stop-ai':()=>{state.controller?.abort();if(activeAgentRun)state.session.endAgent(activeAgentRun)},reload:()=>location.reload(),
+ 'copy-project':copyProject,'new-project':newProject,'new-file':newFile,import:()=>$('#file-input').click(),'project-menu':projectMenu,download,save:()=>state.session.save(),undo:()=>state.session.command('undo',{steps:1}),redo:()=>state.session.command('redo',{steps:1}),bold:()=>state.session.command('ui_command',{name:'bold'}),italic:()=>state.session.command('ui_command',{name:'italic'}),underline:()=>state.session.command('ui_command',{name:'underline'}),'capture-selection':captureSelection,'clear-selection':clearSelection,'mode-chat':()=>setMode('chat'),'mode-agent':()=>setMode('agent'),'stop-ai':()=>{state.controller?.abort();if(activeAgentRun)state.session.endAgent(activeAgentRun)},reload:retryPage,
  'toggle-files':()=>document.body.classList.toggle('files-hidden'),'toggle-ai':()=>document.body.classList.toggle('ai-hidden'),
  'clear-chat':()=>conversationAction('new'),history:()=>{$('#conversation-history').hidden=!$('#conversation-history').hidden;renderHistory()},
- 'cancel-import':()=>importing?.controller.abort(),'retry-import':()=>{if(importRetry)return importFiles(importRetry.files,importRetry.saved)},'dismiss-import':()=>{$('#import-status').hidden=true;importRetry=null},
+ 'cancel-import':()=>importing?.controller.abort(),'retry-import':()=>{if(importRetry)return importFiles(importRetry.files,importRetry.saved)},'dismiss-import':()=>{$('#import-status').hidden=true;importRetry=null;rememberUnread([])},
  'clear-local':clearLocalData,'dismiss-guest-notice':()=>{const box=$('#guest-notice');try{localStorage.setItem(guestNoticeKey(),box.dataset.count||'0')}catch{}box.hidden=true},'preview-download':()=>{if(preview)downloadFile(preview.file.name,preview.file.bytes)},
  persist:async()=>{const granted=await navigator.storage?.persist?.();$('#persist-status').textContent=granted?t('已获得持久存储权限','Persistent storage granted'):t('浏览器未授予权限，请继续下载备份。','Not granted by this browser. Keep downloaded backups.')},
 };
@@ -549,8 +624,8 @@ document.addEventListener('click',e=>{
  const target=e.target.closest('button');if(!target)return;
  const task=target.dataset.conversation?()=>conversationAction('switch',target.dataset.conversation):target.dataset.renameConversation?()=>conversationAction('rename',target.dataset.renameConversation):target.dataset.deleteConversation?()=>conversationAction('delete',target.dataset.deleteConversation):target.dataset.restoreAgent?()=>restoreAgent(target.dataset.restoreAgent):target.dataset.checkRequest?()=>checkReceipt(target.dataset.checkRequest):target.dataset.file?()=>openFile(target.dataset.file):target.dataset.close?()=>closeFile(target.dataset.close):target.dataset.fileMenu?()=>fileMenu(target.dataset.fileMenu):target.dataset.apply!==undefined?()=>applySuggestion(Number(target.dataset.apply)):target.dataset.prompt?()=>{if(state.queued)return;$('#chat-input').value=target.dataset.prompt;$('#chat-input').focus()}:actions[target.dataset.action];
  if((state.previewing||state.booting)&&target.dataset.action==='import'&&!importing){$('#file-input').click();return}
- if(state.previewing){if(['download','preview-download'].includes(target.dataset.action)){downloadFile(preview.file.name,preview.file.bytes);return}if(target.getAttribute('aria-disabled')==='true'){blockedToast();return}}
- if(task){if(historyBusy){toast(t('正在保存对话，请稍候。','Saving conversation. Please wait.'));return}if(importing&&!['cancel-import','toggle-files','toggle-ai'].includes(target.dataset.action)){toast(t('正在导入文件，请稍候。','Importing files. Please wait.'));return}if(activeAgentRun&&!target.dataset.checkRequest&&!['stop-ai','toggle-files','toggle-ai','refresh-ai','check-active','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action)){toast(t('AI 正在操作当前文档，请先停止。','AI is working on this document. Stop it before another operation.'));return}if(state.booting&&!target.dataset.prompt&&!['reload','unqueue','toggle-files','toggle-ai','mode-agent','mode-chat','refresh-ai','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action))return;if(state.busy&&!['unqueue','stop-ai','toggle-files','toggle-ai','reload','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action))return;Promise.resolve().then(task).catch(fail)}
+ if(state.previewing){if(['download','preview-download'].includes(target.dataset.action)){downloadFile(preview.file.name,preview.file.bytes);return}if(target.getAttribute('aria-disabled')==='true'||state.engineFailed&&target.dataset.action==='capture-selection'){blockedToast();return}}
+ if(task){if(historyBusy){toast(t('正在保存对话，请稍候。','Saving conversation. Please wait.'));return}if(importing&&!(openSlow&&target.dataset.action==='reload')&&!['cancel-import','toggle-files','toggle-ai'].includes(target.dataset.action)){toast(t('正在导入文件，请稍候。','Importing files. Please wait.'));return}if(activeAgentRun&&!target.dataset.checkRequest&&!['stop-ai','toggle-files','toggle-ai','refresh-ai','check-active','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action)){toast(t('AI 正在操作当前文档，请先停止。','AI is working on this document. Stop it before another operation.'));return}if(state.booting&&!target.dataset.prompt&&!['reload','unqueue','toggle-files','toggle-ai','mode-agent','mode-chat','refresh-ai','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action))return;if(state.busy&&!['unqueue','stop-ai','toggle-files','toggle-ai','reload','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action))return;Promise.resolve().then(task).catch(fail)}
 });
 $('#tabs').addEventListener('mousedown',e=>{if(e.button===1&&e.target.closest('.tab'))e.preventDefault()});
 $('#tabs').addEventListener('auxclick',e=>{
@@ -564,7 +639,9 @@ $('#chat-form').addEventListener('submit',e=>{e.preventDefault();submitChat($('#
 $('#chat-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();if(!$('#send-button').disabled)submitChat(e.currentTarget.value)}});
 $('#file-input').addEventListener('change',e=>importFiles([...e.target.files]).catch(fail));
 $('#project-select').addEventListener('change',e=>selectProject(e.target.value).catch(e=>{render();fail(e)}));
-$('#font-size').addEventListener('change',e=>{if(!activeAgentRun&&!importing&&e.target.value)state.session.command('format_selection',{sizePt:Number(e.target.value),atCursor:true}).catch(fail)});
+$('#font-size').addEventListener('change',e=>{if(!activeAgentRun&&!importing&&e.target.value)state.session.command('format_selection',{fontSize:Number(e.target.value),atCursor:true}).catch(fail)});
+// The menu does not follow the caret: left on 16, choosing 16 for the next passage would do nothing.
+$('#font-size').addEventListener('blur',e=>{e.target.value=''});
 $('#review-mode').addEventListener('change',e=>!activeAgentRun&&!importing&&state.session.run(()=>state.session.exec('set_revision_view',{mode:e.target.value})).catch(fail));
 window.addEventListener('beforeunload',e=>{if(!leavingScope&&(state.session?.atRisk||activeAgentRun||importing)){e.preventDefault();e.returnValue=''}});
 window.addEventListener('pagehide',()=>state.session?.save().catch(()=>{}));
@@ -625,9 +702,15 @@ let away=document.hidden;
 const noteLeave=()=>setTimeout(()=>{if(!document.hasFocus())away=true});
 window.addEventListener('blur',noteLeave);document.addEventListener('visibilitychange',()=>{if(document.hidden)away=true});
 window.addEventListener('focus',()=>{if(!state.aiRunning){if(away){away=false;refreshCapabilities()}void checkScope()}});
+// The editor engine draws through WebGL. Without any WebGL (graphics acceleration off or blocklisted) it shows a
+// blank page and crashes on the next document load (e.g. undoing an AI run), so say so up front (dev-board#2794).
+function hasWebGL(){
+ for(const make of [()=>document.createElement('canvas'),()=>new OffscreenCanvas(1,1)])try{const c=make();if(c.getContext('webgl2')||c.getContext('webgl'))return true}catch{}
+ return false;
+}
 async function start(){
  void refreshCapabilities();
- const unsupported=!window.isSecureContext||!window.crossOriginIsolated||typeof SharedArrayBuffer==='undefined';
+ const noWebGL=!hasWebGL(),unsupported=!window.isSecureContext||!window.crossOriginIsolated||typeof SharedArrayBuffer==='undefined'||noWebGL;
  state.scope=await resolveScope();
  if(state.scope!==GUEST_SCOPE)await adoptLegacyDatabase(state.scope);
  state.store=await openWorkspace({scope:state.scope});historyStore=new ConversationStore(state.store);state.projects=await state.store.listProjects();
@@ -640,14 +723,15 @@ async function start(){
   const sample=await state.store.createFile({projectId:project.id,name:t(...SAMPLE_NAMES),bytes:await createDocument(lines,{title:true})});
   await state.store.setSetting('tabs:'+project.id,{tabs:[sample.id],activeId:sample.id});
  }
- const last=await state.store.getSetting('activeProject');state.projectId=state.projects.some(p=>p.id===last)?last:state.projects[0].id;state.files=await state.store.listFiles(state.projectId);state.messages=await historyStore.load(state.projectId);renderHistory();
+ await resumeRetry();
+ const last=await state.store.getSetting('activeProject');state.projectId=state.projects.some(p=>p.id===last)?last:state.projects[0].id;state.files=await state.store.listFiles(state.projectId);state.messages=await historyStore.load(state.projectId);renderHistory();reportUnread();
  // Start with what the first document needs (POLISH W6), not all ~33 MB.
  const firstTabs=await state.store.getSetting('tabs:'+state.projectId);const firstId=firstTabs?.activeId??firstTabs?.tabs?.at(-1);
  const firstFile=firstId?await state.store.getFile(firstId):null;
  state.tabs=(firstTabs?.tabs||[]).filter(id=>state.files.some(f=>f.id===id));if(firstFile&&!state.tabs.includes(firstFile.id))state.tabs.push(firstFile.id);
  state.fonts=await fontCategoriesForFile(firstFile);
  if(firstFile)await showPreview(firstFile);
- if(unsupported){if(state.previewing){state.booting=false;previewFailed('EDITOR_UNSUPPORTED');return}throw Error(t('浏览器无法启用文档编辑器。请使用最新版 Edge 或 Chrome，并确认站点的跨源隔离配置。','The editor needs a current Edge or Chrome browser and correctly configured cross-origin isolation.'))}
+ if(unsupported){if(state.previewing){state.booting=false;previewFailed(noWebGL?'EDITOR_NO_WEBGL':'EDITOR_UNSUPPORTED');return}if(noWebGL)throw Error(projectText.noWebGL);throw Error(t('浏览器无法启用文档编辑器。请使用最新版 Edge 或 Chrome，并确认站点的跨源隔离配置。','The editor needs a current Edge or Chrome browser and correctly configured cross-origin isolation.'))}
  state.session=newSession();
  render();await state.session.ready;state.booting=false;
  const tabs=await state.store.getSetting('tabs:'+state.projectId);state.tabs=(tabs?.tabs||[]).filter(id=>state.files.some(f=>f.id===id));const active=state.tabs.includes(tabs?.activeId)?tabs.activeId:state.tabs.at(-1);

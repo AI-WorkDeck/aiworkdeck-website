@@ -451,10 +451,10 @@ export async function readAiQuota(
 export async function reconcileAllQuotas(
     limit = 200
 ): Promise<{ scanned: number; settledCents: number; failed: number }> {
-    if (platformProvider() === 'bailian') {
-        const { recoverPending } = await import('./platform-ai/billing');
-        recoverPending();
-    }
+    // 无论国内站还是国际站，平台 AI 中转与付费 Skill 都会在 platform_ai_request 预扣余额，
+    // 每小时对账都必须回收超时未结清的预扣，不能只在国内站调用（dev-board#2840）。
+    const { recoverPending } = await import('./platform-ai/billing');
+    recoverPending();
     if (!isAiQuotaConfigured()) return { scanned: 0, settledCents: 0, failed: 0 };
     const rows = getDb()
         .prepare(
