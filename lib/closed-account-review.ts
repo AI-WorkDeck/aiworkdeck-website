@@ -3,6 +3,7 @@
 import type Database from 'better-sqlite3';
 import { getDb } from './db';
 import { mailMaintainer } from './cost-ledger';
+import { brand } from './brand';
 import { siteConfig } from './site-config';
 
 /**
@@ -42,7 +43,7 @@ export async function sendClosedAccountAlerts(nowMs = Date.now()): Promise<void>
   const db = getDb(), now = new Date(nowMs).toISOString();
   const due = db.prepare('SELECT id, ref, detail FROM closed_account_review WHERE mailedAt IS NULL AND handledAt IS NULL ORDER BY id LIMIT 50').all() as { id: number; ref: string; detail: string }[];
   if (due.length) {
-    const { sent } = await mailMaintainer(`[AI WorkDeck] ${siteConfig.id} 站：已注销账户有 ${due.length} 件事要处理`,
+    const { sent } = await mailMaintainer(`[${brand.name.full}] ${siteConfig.id} 站：已注销账户有 ${due.length} 件事要处理`,
       `下面这些发生在账户注销之后，没有入账，需要人工核对或退款：\n\n${due.map(r => `- ${r.ref}  ${r.detail}`).join('\n')}\n\n处理完在官网后台「注销后付款」标为已处理。\n`,
       'closed_account_review_emailed', { ids: due.map(r => r.id) }, nowMs);
     if (sent) for (const r of due) db.prepare('UPDATE closed_account_review SET mailedAt = ? WHERE id = ?').run(now, r.id);
@@ -50,7 +51,7 @@ export async function sendClosedAccountAlerts(nowMs = Date.now()): Promise<void>
   const stuck = db.prepare('SELECT userId, attempts, lastError FROM account_closing WHERE startedAt < ? AND (alertedAt IS NULL OR alertedAt < ?)')
     .all(new Date(nowMs - DAY_MS).toISOString(), new Date(nowMs - DAY_MS).toISOString()) as { userId: string; attempts: number; lastError: string | null }[];
   if (stuck.length) {
-    const { sent } = await mailMaintainer(`[AI WorkDeck] ${siteConfig.id} 站：${stuck.length} 个注销账户超过 24 小时没清完`,
+    const { sent } = await mailMaintainer(`[${brand.name.full}] ${siteConfig.id} 站：${stuck.length} 个注销账户超过 24 小时没清完`,
       `这些账户已经关闭，但剩余资料超过 24 小时还没清完，系统仍在每分钟重试，请查原因：\n\n${stuck.map(r => `- 账户 ${r.userId}，已试 ${r.attempts} 次，卡在 ${r.lastError ?? '未知'}`).join('\n')}\n`,
       'account_closing_stuck_emailed', { count: stuck.length }, nowMs);
     if (sent) for (const r of stuck) db.prepare('UPDATE account_closing SET alertedAt = ? WHERE userId = ?').run(now, r.userId);

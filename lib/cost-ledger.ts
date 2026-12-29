@@ -8,6 +8,8 @@ import { getVendorConfig } from '@/lib/gateway/config';
 import { findPricing } from '@/lib/gateway/pricing';
 import { signedForm } from '@/lib/sms-auth';
 import { SITE_ID } from '@/lib/site-config';
+import { brand, brandName } from '@/lib/brand';
+import { deliver } from './mail-transport';
 
 /**
  * 成本台账（dev-board#219）：外部服务的余额、日耗与「还能撑几天」。
@@ -79,14 +81,14 @@ export const COST_CATALOG: CostCatalogEntry[] = [
     },
     {
         service: 'aliyun-gongfu',
-        name: '阿里云大陆站·公富（百炼 / 听悟 / OCR / 验证码 / OSS）',
+        name: `阿里云大陆站·${brand.company.shortName?.zh}（百炼 / 听悟 / OCR / 验证码 / OSS）`,
         kind: 'prepaid',
         currency: 'CNY',
         autoSource: 'aliyun_bss_gongfu',
         gatewayServices: ['asr', 'ocr'],
         // 新服务器按流量计费，账户一欠费就断网
         balanceFloorMinor: 30_000,
-        checkHint: '账户 1325564230108790（北京公富）：百炼、听悟、OCR、验证码与中转/备份 OSS 从此余额扣。充值：usercenter2.aliyun.com',
+        checkHint: `账户 1325564230108790（北京${brand.company.shortName?.zh}）：百炼、听悟、OCR、验证码与中转/备份 OSS 从此余额扣。充值：usercenter2.aliyun.com`,
     },
     {
         service: 'pkulaw',
@@ -776,9 +778,9 @@ const ALERT_THROTTLE_MS = 72 * 3_600_000;
 const yuan = (minor: number | null | undefined) => (minor == null ? '未知' : `¥${(minor / 100).toFixed(2)}`);
 
 /**
- * 有账户跌破阈值时给维护者发一封提醒（Resend，与邮箱验证码同通道）。
+ * 有账户跌破阈值时给维护者发一封提醒（与邮箱验证码同通道，见 lib/mail-transport.ts）。
  *
- * 未配 AWD_COST_ALERT_EMAIL 或本站没有 Resend 密钥就静默跳过——预警的主战场是
+ * 未配 AWD_COST_ALERT_EMAIL 或本站没配好发信就静默跳过——预警的主战场是
  * cron + 邮件，但后台页上的红色行不依赖这里，邮件只是「没人开后台也能知道」的兜底。
  * 同一项 72 小时内不重发：余额见底后每天一封只会被当垃圾邮件屏蔽，反而错过真正的变化。
  * 但新冒出来的一项不受别家刚发过的那封压制，立刻发。
@@ -824,8 +826,8 @@ export async function maybeSendCostAlert(
     );
     const subject =
         alerting.length > 0
-            ? `[AI WorkDeck] 外部服务余额预警：${alerting.length} 项需要充值/续费`
-            : `[AI WorkDeck] 即将自动续费：${renewalLines.length} 项，请确认余额够扣`;
+            ? `[${brandName('zh')}] 外部服务余额预警：${alerting.length} 项需要充值/续费`
+            : `[${brandName('zh')}] 即将自动续费：${renewalLines.length} 项，请确认余额够扣`;
     const text =
         (lines.length > 0
             ? `以下外部服务即将见底或到期，请尽快充值/续费，避免用户侧服务中断：\n\n${lines.join('\n')}\n\n`
@@ -845,20 +847,10 @@ export async function mailMaintainer(
     nowMs: number
 ): Promise<{ sent: boolean; reason: string }> {
     const to = process.env.AWD_COST_ALERT_EMAIL || '';
-    const apiKey = process.env.AWD_MAIL_RESEND_KEY || '';
-    const from = process.env.AWD_MAIL_FROM || '';
-    if (!to || !apiKey || !from) return { sent: false, reason: 'not_configured' };
+    if (!to) return { sent: false, reason: 'not_configured' };
 
-    const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from, to: [to], subject, text }),
-        signal: AbortSignal.timeout(10_000),
-    });
-    if (res.status < 200 || res.status >= 300) {
-        const body = await res.text().catch(() => '');
-        return { sent: false, reason: `send_failed_${res.status}:${body.slice(0, 200)}` };
-    }
+    const result = await deliver({ kind: 'alert', to, subject, text });
+    if (!result.ok) return { sent: false, reason: result.reason === 'not_configured' ? 'not_configured' : `send_failed_${result.status ?? result.reason}` };
     getDb().prepare('INSERT INTO admin_audit (ts, action, detail) VALUES (?, ?, ?)').run(
         new Date(nowMs).toISOString(),
         action,
@@ -874,7 +866,7 @@ const EXPIRY_NOTICE_DAYS = [3, 14];
  * 没开自动续费的服务器与磁盘快到期时提醒。每个实例在每个提醒点只发一次，不天天发；
  * 某天 cron 没跑或邮件没发出去，下次补发。同一天要提醒的合在一封里。
  *
- * 只由国内站发：两站都跑这个 cron、都能读资易账户，各发一封就重复了；公富账户只有国内站读得到。
+ * 只由国内站发：两站都跑这个 cron、都能读资易账户，各发一封就重复了；运营公司的账户只有国内站读得到。
  */
 export async function maybeSendExpiryAlert(
     nowMs = Date.now(),
@@ -905,7 +897,7 @@ export async function maybeSendExpiryAlert(
         return `- ${x.name} ${x.id}：北京时间 ${date} 到期（还有约 ${Math.floor(x.left)} 天），账户「${x.account}」`;
     });
     return mailMaintainer(
-        `[AI WorkDeck] ${due.length} 台服务器/磁盘即将到期，没有开自动续费`,
+        `[${brandName('zh')}] ${due.length} 台服务器/磁盘即将到期，没有开自动续费`,
         `以下包年包月服务器或磁盘不会自动续费，到期就停机。随服务器一起买的磁盘与它同日到期。\n\n${lines.join('\n')}\n\n` +
             `要继续用，请在到期前到阿里云控制台续费；不再用的可以不管。到期前 14 天和 3 天各提醒一次。\n`,
         'cost_expiry_emailed',

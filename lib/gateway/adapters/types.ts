@@ -1,5 +1,7 @@
 import { GatewayError } from '../errors';
 import { type GatewayVendorConfig } from '../config';
+import { pickLangText } from '@/lib/api-locale';
+import type { Locale } from '@/i18n-config';
 
 /**
  * 供应商适配层的公共类型与参数校验。
@@ -27,6 +29,8 @@ export interface AdapterContext {
     userId: string;
     vendor: GatewayVendorConfig;
     signal: AbortSignal;
+    /** 请求语言，用于返回给用户的错误文案 */
+    lang: Locale;
 }
 
 export type AdapterOp = (params: Record<string, unknown>, ctx: AdapterContext) => Promise<AdapterResult>;
@@ -40,10 +44,10 @@ export interface ServiceAdapter {
     timeoutMs?: (op: string) => number;
 }
 
-export function requireString(params: Record<string, unknown>, name: string): string {
+export function requireString(params: Record<string, unknown>, name: string, lang: Locale = 'zh'): string {
     const v = params[name];
     if (typeof v !== 'string' || v.trim() === '') {
-        throw new GatewayError('bad_request', `缺少参数 ${name}`);
+        throw new GatewayError('bad_request', pickLangText(lang, `缺少参数 ${name}`, `Missing parameter: ${name}`));
     }
     return v;
 }
@@ -83,31 +87,70 @@ export function requireVendorFields<K extends keyof GatewayVendorConfig>(
     return Object.fromEntries(fields.map((f) => [f, String(vendor[f])])) as { [P in K]: string };
 }
 
-/**
- * MCP 供应商（法宝 / 企查查 MCP）的响应是否是 MCP 层错误：
- * JSON-RPC `error` 对象，或 `result.isError === true`（如 "Unknown tool: xxx"）。
- * 正文可能是 JSON，也可能是 SSE（`data: {...}` 行），两种都认。
- */
-export function isMcpErrorBody(text: string): boolean {
+export interface McpMessage {
+    id?: unknown;
+    method?: unknown;
+    error?: unknown;
+    result?: { isError?: unknown; content?: unknown; structuredContent?: unknown } | null;
+}
+
+/** 正文里的全部 JSON-RPC 消息。正文可能是 JSON，也可能是 SSE（`data: {...}` 行，一个事件可以分多行），两种都认。 */
+function mcpMessages(text: string): McpMessage[] {
     const candidates: string[] = [text];
-    for (const line of text.split(/\r?\n/)) {
-        if (line.startsWith('data:')) candidates.push(line.slice(5).trim());
+    for (const event of text.split(/(?:\r?\n){2,}/)) {
+        const data = event.split(/\r?\n/).filter((l) => l.startsWith('data:')).map((l) => l.slice(5).trim());
+        candidates.push(...data);
+        if (data.length > 1) candidates.push(data.join('\n'));
     }
+    const messages: McpMessage[] = [];
     for (const c of candidates) {
         try {
-            const msg = JSON.parse(c) as { error?: unknown; result?: { isError?: unknown } };
-            if (msg && typeof msg === 'object' && (msg.error || msg.result?.isError === true)) return true;
+            const v = JSON.parse(c) as unknown;
+            messages.push(...(Array.isArray(v) ? v : [v]).filter((m) => m && typeof m === 'object'));
         } catch {
             // 不是 JSON，试下一个候选
         }
     }
-    return false;
+    return messages;
+}
+
+const isErrorMessage = (m: McpMessage) => !!m.error || m.result?.isError === true;
+
+/** 明确成功的工具结果：是响应而不是通知，没有错误，且 result 里真有内容字段（空列表也算）。 */
+function isSuccessMessage(m: McpMessage): boolean {
+    const r = m.result;
+    return m.method === undefined && !isErrorMessage(m) && !!r && typeof r === 'object'
+        && (Array.isArray(r.content) || (!!r.structuredContent && typeof r.structuredContent === 'object'));
 }
 
 /**
- * MCP 供应商成功交付的结果。MCP 层错误时 units=0 → 不计费，
+ * MCP 供应商（法宝 / 企查查 MCP）的响应是否是 MCP 层错误：
+ * JSON-RPC `error` 对象，或 `result.isError === true`（如 "Unknown tool: xxx"）。
+ */
+export function isMcpErrorBody(text: string): boolean {
+    return mcpMessages(text).some(isErrorMessage);
+}
+
+/** 上游回了 200，却没有能交付的结果：抛错，不扣费、不记成功，同一个幂等键可以重试。 */
+export function noMcpResult(lang: Locale): GatewayError {
+    return new GatewayError('upstream_failed', pickLangText(lang,
+        '数据服务没有返回有效结果，这次没有扣费，请稍后重试',
+        'The data service returned no valid result. You were not charged. Please try again later.'));
+}
+
+/** 正文里算数的那条消息：有错误取错误，否则取成功结果；两样都没有就抛 {@link noMcpResult}。 */
+export function mcpOutcome(text: string, lang: Locale): { message: McpMessage; failed: boolean } {
+    const messages = mcpMessages(text);
+    const error = messages.find(isErrorMessage);
+    const message = error ?? messages.find(isSuccessMessage);
+    if (!message) throw noMcpResult(lang);
+    return { message, failed: !!error };
+}
+
+/**
+ * MCP 供应商的结果。只有明确成功的结果才计 1 次；MCP 层错误时 units=0 → 不计费，
  * 但正文仍原样放在 data.raw，桌面端解析器照常把错误文本展示给用户。
  */
-export function mcpRawResult(text: string): AdapterResult {
-    return { units: isMcpErrorBody(text) ? 0 : 1, data: { raw: text } };
+export function mcpRawResult(text: string, lang: Locale): AdapterResult {
+    return { units: mcpOutcome(text, lang).failed ? 0 : 1, data: { raw: text } };
 }

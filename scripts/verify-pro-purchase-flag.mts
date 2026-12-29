@@ -38,6 +38,8 @@ fs.writeFileSync(
 );
 
 const { siteConfig } = await import('@/lib/site-config');
+const { agreed } = await import('./agreed-account.mjs');
+agreed(userId);
 const flag = await import('@/lib/pro-purchase-flag');
 const { getOrder, createOrder } = await import('@/lib/orders');
 const { settleFromChannel } = await import('@/lib/payments/settle');
@@ -96,6 +98,11 @@ console.log('\n[2] 按钮模式');
   assert.match(src.slice(soon, fetchCreate), /disabled/, '即将开放按钮必须 disabled');
   assert.doesNotMatch(src, /planButton\('yearly'/, '结账弹窗不显示年付');
   assert.doesNotMatch(src, /'pro_yearly'/, '前端不建年付单');
+  // 打开窗口只看价格，点「付款」才建单（dev-board#2797）
+  const open = src.slice(src.indexOf('const handleOpen'), src.indexOf('const handleClose'));
+  assert.ok(open.includes("setStep('offer')") && !open.includes('createOrder'), '打开窗口（含 ?checkout=pro 自动打开）不建单');
+  assert.match(src, /intro_quota_exhausted'\) \{[^}]*setStep\('offer'\);\s*return;/, '体验价用完：先显示新价格，不直接按新价格下单');
+  assert.doesNotMatch(src, /setErrorMsg\(result\.data\.error\)/, '新价格的理由取字典文案，不用服务端只有中英文的那句');
   const card = fs.readFileSync(path.join(repo, 'components/pricing/ProCard.tsx'), 'utf8');
   assert.match(card, /purchaseEnabled=\{isProPurchaseEnabled\(\)\}/);
   assert.doesNotMatch(card, /proYearly|\{yearly\}/, 'Pro 卡不渲染年付价');
@@ -106,7 +113,7 @@ console.log('\n[2] 按钮模式');
     const txt = JSON.stringify(d.pricingPage);
     assert.doesNotMatch(txt, /1490|1,490|298|\{yearly\}/, `${lang} 定价页正文不得含年付价 / 省 ¥298`);
     assert.doesNotMatch(d.pricingPage.metaDescription, /1490|298/, `${lang} meta 不得含 1490 / 298`);
-    assert.ok(d.pricingPage.metaDescription.includes('149'), `${lang} meta retains the monthly price`);
+    assert.ok(d.pricingPage.metaDescription.includes('[[price.standard]]'), `${lang} meta retains the monthly price`);
     assert.strictEqual(d.pricingPage.pro.price, lang === 'zh' ? '{monthly} / 月' : '{monthly} / mo');
     assert.strictEqual(d.pricingPage.team.title, lang === 'zh' ? '独立部署' : 'Dedicated deployment');
     assert.ok(d.pricingPage.pro.perk1.includes('{monthlyCredits}') && d.pricingPage.pro.perk1.includes('{weeklyCredits}'));
@@ -228,6 +235,7 @@ try {
     const uList = JSON.parse(fs.readFileSync(usersPath, 'utf8'));
     uList.push({ id: introUid, username: 'intro-flag', email: 'intro-flag@test.local', passwordHash: 'x:y', displayName: 'IntroFlag', createdAt: new Date().toISOString() });
     fs.writeFileSync(usersPath, JSON.stringify(uList));
+    agreed(introUid);
     const introAuth = `Bearer ${generateApiKey(introUid).key!.plaintextKey}`;
     const createAs = (uidAuth: string, body: Record<string, unknown>) =>
       workAsyncStorage.run({ url: { pathname: '/api/payment/create', search: '' }, page: '/api/payment/create', fallbackRouteParams: null, afterCbs: [] }, () =>

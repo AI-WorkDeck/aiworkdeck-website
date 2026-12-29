@@ -4,6 +4,7 @@ import {
   createOrder,
   findOrderByIdempotencyKey,
   generateOrderNo,
+  retireClosedOrder,
   updateOrder,
   OrderKind,
 } from '@/lib/orders';
@@ -13,21 +14,34 @@ import { hasEntitlement, parseSkuId, validatePurchaseSku } from '@/lib/purchases
 import { getProIntroQuote, isProSku, validateProPurchase } from '@/lib/pro-products';
 import { isPluginSubSku, validatePluginSubPurchase } from '@/lib/plugin-subscriptions';
 import { checkProPurchaseGate, normalizeLegacyProSku } from '@/lib/pro-purchase-flag';
-import { getPaymentAdapter, settleFromChannel } from '@/lib/payments';
-import { siteConfig } from '@/lib/site-config';
+import { describeSettleFailure, getPaymentAdapter, settleFromChannel } from '@/lib/payments';
+import { payableHere } from '@/lib/order-terms';
+import { siteConfig, brandOrigins } from '@/lib/site-config';
 import { getDb } from '@/lib/db';
+import { newPaymentRefusal } from '@/lib/terms-consent';
 import { toBaseLocale } from '@/i18n-config';
 import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
 import { SITE_SAAS_PRICING } from '@/lib/saas-pricing';
+import { brandName } from '@/lib/brand';
+import { DONATIONS, SELLS_TOP_UP } from '@/lib/features';
 
 const VALID_KINDS: OrderKind[] = ['recharge', 'purchase', 'support', 'subscription'];
 const ANON_SUPPORT_MAX_CENTS = 50000; // 匿名打赏上限 500 本站货币单位；登录用户打赏不设上限（dev-board#761）
 // ORDER_MAX_CENTS 搬去了 lib/orders.ts：手机端内部建单口也要认同一个上限
 
 export async function POST(request: NextRequest) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: pickLangText(resolveRequestLocale(request), '创建支付订单失败', 'Failed to create payment order') }, { status: 400 });
+  }
+  return create(request, body);
+}
+
+async function create(request: NextRequest, body: any, again = false): Promise<NextResponse> {
   const defaultLang = resolveRequestLocale(request);
   try {
-    const body = await request.json();
     const lang = resolveRequestLocale(request, body?.lang);
     const t = (zh: string, en: string) => pickLangText(lang, zh, en);
     const { amount } = body;
@@ -36,7 +50,7 @@ export async function POST(request: NextRequest) {
     // 桌面端充值不带 description：缺省文案按类型给，充值不能显示成打赏（dev-board#1951）。
     let description: string = body.description ?? (kind === 'recharge'
       ? t('钱包充值', 'Wallet top-up')
-      : t('支持 AI WorkDeck', 'Support AI WorkDeck'));
+      : t(`支持 ${brandName('zh')}`, `Support ${brandName('en')}`));
     const idempotencyKey: string | null =
       typeof body.idempotencyKey === 'string' &&
       body.idempotencyKey.length > 0 &&
@@ -48,11 +62,11 @@ export async function POST(request: NextRequest) {
     if (!Number.isSafeInteger(amount) || amount <= 0) {
       return NextResponse.json({ error: t('金额必须为正整数（单位分）', 'Amount must be a positive integer (in minor units)') }, { status: 400 });
     }
+    if (!VALID_KINDS.includes(kind) || (kind === 'support' && !DONATIONS) || (kind === 'recharge' && !SELLS_TOP_UP)) {
+      return NextResponse.json({ error: t('无效的订单类型', 'Invalid order kind') }, { status: 400 });
+    }
     if (kind === 'support' && siteConfig.paymentChannel === 'stripe' && amount < 100) {
       return NextResponse.json({ error: 'Minimum donation is USD $1.00' }, { status: 400 });
-    }
-    if (!VALID_KINDS.includes(kind)) {
-      return NextResponse.json({ error: t('无效的订单类型', 'Invalid order kind') }, { status: 400 });
     }
     if (typeof description !== 'string' || description.length === 0 || description.length > 127) {
       return NextResponse.json({ error: t('无效的订单描述', 'Invalid order description') }, { status: 400 });
@@ -96,6 +110,12 @@ export async function POST(request: NextRequest) {
     const existing = idempotencyKey
       ? findOrderByIdempotencyKey(user?.id ?? null, idempotencyKey)
       : undefined;
+    // 通道是部署级常量（siteConfig.paymentChannel），不按请求来源判定
+    const adapter = getPaymentAdapter();
+    // 别的品牌、站点、币种或通道的单（例如整库复制过来的）收了钱也不会履约，所以连付款都不提供
+    if (existing && existing.status !== 'paid' && !payableHere(existing, adapter)) {
+      return NextResponse.json({ code: 'order_sold_elsewhere', error: t('这张订单不是在本站下的，无法在这里付款，请联系我们。', 'This order was not placed on this site and cannot be paid here. Please contact us.') }, { status: 409 });
+    }
     const applePro = kind === 'subscription' && !isPluginSubSku(skuId) &&
       !!getDb().prepare("SELECT 1 FROM entitlements WHERE userId=? AND feature='pro.appstore' AND expiresAt>?").get(user!.id, new Date().toISOString());
     // 同一张待付单重放时不看今天的标价：标价只管新单，已下的单保持建单时的价格。已经有了的东西仍走下面的检查，不让人再付一次。
@@ -155,7 +175,7 @@ export async function POST(request: NextRequest) {
       const checked = validatePurchaseSku(user!.id, skuId, amount);
       if ('error' in checked) {
         if (checked.error === 'already_owned') {
-          return NextResponse.json({ error: t('已拥有该商品，无需重复购买', 'You already own this item.') }, { status: 409 });
+          return NextResponse.json({ code: 'already_owned', error: t('已拥有该商品，无需重复购买', 'You already own this item.') }, { status: 409 });
         }
         const messages = {
           invalid_sku: t('商品不存在', 'Item not found'),
@@ -190,10 +210,11 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    const refusal = kind !== 'support' && user ? newPaymentRefusal(user) : null;
+    if (refusal) return NextResponse.json({ error: t(refusal.zh, refusal.en), code: refusal.code }, { status: 409 });
+
     const outTradeNo = existing?.outTradeNo ?? generateOrderNo(kind.toUpperCase());
 
-    // 通道是部署级常量（siteConfig.paymentChannel），不按请求来源判定
-    const adapter = getPaymentAdapter();
     if (!adapter.isConfigured()) {
       console.error(`[payment] 支付通道 ${adapter.id} 密钥不全，无法建单`);
       return NextResponse.json({ error: t('支付通道暂不可用，请稍后重试', 'Payment channel is temporarily unavailable. Please try again later.') }, { status: 503 });
@@ -222,11 +243,28 @@ export async function POST(request: NextRequest) {
     // Pro / 插件周期通行证同理：付完要回到建单时的账户页，才能确认订单、看到权益。
     if ((kind === 'support' || kind === 'subscription') && adapter.id === 'stripe') {
       const host = request.headers.get('host')?.toLowerCase();
-      if (host && ['workdeck.ai', 'www.workdeck.ai', 'aiworkdeck.us', 'www.aiworkdeck.us'].includes(host)) {
+      if (host && brandOrigins('intl').includes(`https://${host}`)) {
         baseUrl = `https://${host}`;
       }
     }
-    const charge = await adapter.createCharge({ outTradeNo, description, amountMinor: amount, baseUrl });
+    let charge;
+    try {
+      charge = await adapter.createCharge({ outTradeNo, description, amountMinor: amount, baseUrl });
+    } catch (error) {
+      // 沿用旧单时通道不收，可能是已经付过（通知还没到），也可能是放太久被通道关了：问清楚再答
+      if (!existing || adapter.id !== 'wxpay') throw error;
+      const state = await adapter.queryCharge(outTradeNo);
+      if (state?.paid) {
+        const result = settleFromChannel(state);
+        if (result.ok) return NextResponse.json({ success: true, outTradeNo, amount, status: 'paid' });
+        // 与 /api/payment/query 同口径：付了但对不上，不结算，留人工核查
+        console.error('[payment create] 拒绝结算', { outTradeNo, reason: describeSettleFailure(result.reason) }, { channelAmount: state.amountMinor, channelCurrency: state.currency });
+        return NextResponse.json({ error: t('订单待人工核查', 'Order requires manual verification') }, { status: 409 });
+      }
+      if (!state?.closed || again) throw error; // 最多重来一次
+      retireClosedOrder(outTradeNo);
+      return await create(request, body, true); // 重新走一遍：新单号，并按现在的标价和权益检查
+    }
 
     // 判别联合逼着每种形态各自显式展开，不用「哪个字段非空」反推
     if (charge.channel === 'stripe' && charge.present === 'finished') {

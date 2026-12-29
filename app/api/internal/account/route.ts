@@ -1,3 +1,5 @@
+import { isReviewIdentity } from '@/lib/review-account';
+import { CONSENT_WITHDRAWN, consentWithdrawn, newPaymentRefusal, TERMS_VERSION } from '@/lib/terms-consent';
 import { egressQuote,reserveEgress,settleEgress,type EgressRequest } from '@/lib/postpaid-egress';
 import { cloudState, acceptPostpaid, acknowledgeNotification, claimCleanup, completeCleanup, finishCleanup, resumeCloud, beginPaymentReview, endPaymentReview, reconcileCleanup, acknowledgeCleanupReconciled } from '@/lib/postpaid';
 import { recordStorage, storageBaseline, type StorageEvent } from '@/lib/postpaid-meter';
@@ -5,8 +7,10 @@ import { recordShadowStorage, recordShadowEgress, recordShadowUnmapped, type Sha
 import { SandboxSubscriptionRejected, sandboxMappedUserId, sandboxAllowed, prepareSandboxSubscription, applySandboxSubscription } from '@/lib/appstore-sandbox-subscription';
 import { accountSubscriptionView } from '@/lib/account-subscription-view';
 import { verifySubscriptionTransaction, appstoreEnv } from '@/lib/payments/appstore-adapter';
-import { prepareAppstoreSubscription, appstoreAccountToken, applyAppstoreSubscription, appstoreSubscriptionCapability, SubscriptionRejected } from '@/lib/appstore-subscription';
+import { APPSTORE_PRO_MONTHLY, prepareAppstoreSubscription, appstoreAccountToken, applyAppstoreSubscription, appstoreSubscriptionCapability, SubscriptionRejected } from '@/lib/appstore-subscription';
 import { subscriptionSnapshot } from '@/lib/subscription';
+import { brand } from '@/lib/brand';
+import { SELLS_TOP_UP } from '@/lib/features';
 import { mobileProQuote } from '@/lib/mobile-pro';
 import { getDb } from '@/lib/db';
 import { getProProduct } from '@/lib/pro-products';
@@ -52,6 +56,7 @@ import {
   wxvpAdapter,
 } from '@/lib/payments';
 import { deleteAccount } from '@/lib/account-deletion';
+import { payableHere } from '@/lib/order-terms';
 import { siteConfig } from '@/lib/site-config';
 import { phoneIsAccount } from '@/lib/phone-policy';
 import { emailIsAccount } from '@/lib/mail-policy';
@@ -221,7 +226,8 @@ function handleResolve(body: Record<string, unknown>): NextResponse {
   const email = typeof body.email === 'string' ? body.email.trim() : '';
   // **只认布尔 true**（见文件头红线一）。漏传、传字符串 "true"、传 1，
   // 一律当没传——这个默认值站在「不建号」那边是本口子最重要的一条约束。
-  const create = body.create === true;
+  // 国际站不在这里建号：手机充值页没有展示条款。查无账户时按「只查」回 404，手机端提示还没有关联账户，此时还没有下单付款
+  const create = body.create === true && (TERMS_VERSION === null || isReviewIdentity(email.trim().toLowerCase()));
 
   // 恰好给一个。两个都给意味着调用方自己都没想清楚这个用户是谁——
   // 静默挑一个会让「同一个人建出两个账号」这类事故只在事后才浮现。
@@ -346,16 +352,13 @@ async function handleWxPhone(body: Record<string, unknown>): Promise<NextRespons
  * 三档价格半年也不动一次，漂了会被 `product_mismatch` 当场抓住。
  * 微信单个道具上限 100 元，所以没有更高的档。
  */
-const WXVP_PRODUCT_PRICES: Readonly<Record<string, number>> = {
-  credits_cny_10: 1000,
-  credits_cny_50: 5000,
-  credits_cny_100: 10000,
-};
+const WXVP_PRODUCT_PRICES: Readonly<Record<string, number>> = brand.pricing.cn?.topUp?.products?.wxvp ?? {};
 
 async function handleCreateRecharge(
   userId: string,
   body: Record<string, unknown>
 ): Promise<NextResponse> {
+  if (!SELLS_TOP_UP) return fail(503, 'channel_unavailable');
   const amountCents = body.amountCents;
   // 金额校验与 `/api/payment/create` 逐条相同：正整数分 + 单笔上限。
   // **不接受档位 id**：档位是客户端概念，服务端只认金额，少一层可被伪造的映射。
@@ -461,10 +464,11 @@ async function handleCreateRecharge(
     // 同一把键换个金额 = 调用方的键复用错了，不能让它复用出一张金额不符的单。
     // 换个通道同理：订单上记的 channel 决定回调/回查走哪条路，中途改它等于
     // 让一张扫码单去认虚拟支付的结算（settleFromChannel 会拦，但那已经太晚）。
+    // 别的品牌、站点或币种的单（整库复制过来的）同样不再提供付款；调用方会让用户重新下单。
     if (
       existing.amount !== amountCents ||
       existing.kind !== 'recharge' ||
-      existing.channel !== adapter.id ||
+      !payableHere(existing, adapter) ||
       // 内购单的档位也钉在幂等键上：同一把键换个 productId，回来确认时
       // `productId == order.skuId` 那条校验必然失败，与其让它在付完钱之后炸，
       // 不如在这里就说清楚是键复用错了。
@@ -623,7 +627,7 @@ async function handleCreatePro(userId: string, body: Record<string, unknown>): P
     if (
       existing.amount !== quote.amountCents ||
       existing.kind !== 'subscription' ||
-      existing.channel !== wxpayAppAdapter.id ||
+      !payableHere(existing, wxpayAppAdapter) ||
       existing.skuId !== quote.skuId
     ) {
       return fail(409, 'idempotency_conflict', { outTradeNo: existing.outTradeNo });
@@ -967,7 +971,7 @@ export async function POST(request: NextRequest) {
     if (action === 'appstore-subscription-capability') {
       const account = typeof body.accountId === 'string' ? findUserById(body.accountId) : undefined;
       if (account && !isDeletedUser(account) && siteConfig.currency === 'CNY' && sandboxAllowed(account.id) && appstoreAdapter.isConfigured()) {
-        return NextResponse.json({ available: true, productId: 'pro.monthly.cny.149', environment: 'Sandbox' });
+        return NextResponse.json({ available: true, productId: APPSTORE_PRO_MONTHLY, environment: 'Sandbox' });
       }
       return NextResponse.json(appstoreSubscriptionCapability());
     }
@@ -982,6 +986,17 @@ export async function POST(request: NextRequest) {
 
     // 绑定了包晴天的律师：读余额/云状态前刷新积分快照（展示用；充值、订阅照常）。
     if (action === 'balance' || action === 'cloud-state') await refreshBqtSnapshot(user.id);
+
+    // 撤回出境同意以后不再收款或出售，手机应用商店的也不建单
+    if ((action === 'create-recharge' || action === 'create-pro') && consentWithdrawn(user.id)) return fail(409, CONSENT_WITHDRAWN.code);
+
+    // 国际站没有点「同意换约」的老账户：手机上经应用商店的充值照常（款项进商店原来的卖家账户），
+    // 只拦走官网收款通道的单。已付款的那笔照常回放
+    if (action === 'create-recharge' && body.channel !== 'appstore' && body.channel !== 'googleplay'
+      && !(typeof body.idempotencyKey === 'string' && findOrderByIdempotencyKey(user.id, body.idempotencyKey)?.status === 'paid')) {
+      const refusal = newPaymentRefusal(user);
+      if (refusal) return fail(409, refusal.code);
+    }
 
     if (action === 'egress-quote') return NextResponse.json(egressQuote(String(body.bytes??''),user.id,typeof body.resourceHash==='string'?body.resourceHash:undefined,typeof body.exportCaseId==='string'?body.exportCaseId:undefined));
     if (action === 'egress-reserve') return NextResponse.json(reserveEgress(user.id,body as unknown as EgressRequest));

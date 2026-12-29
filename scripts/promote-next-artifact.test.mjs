@@ -29,10 +29,19 @@ test('workflow is dispatch-only, gated per site, never cancelled mid-deploy', ()
   assert.doesNotMatch(verify, /secrets\.|environment:|ssh /, 'pre-gate job must not see secrets or SSH');
   assert.match(promote, /\n    needs: verify\n/);
   assert.match(promote, /\n    environment: production-\$\{\{ inputs\.site \}\}\n/);
-  assert.equal(workflow.match(/secrets\./g).length, 1, 'only the gated job reads DEPLOY_SSH_KEY');
+  assert.equal(workflow.match(/secrets\./g).length, 3, 'only the gated job reads secrets');
+  assert.equal(promote.match(/secrets\./g).length, 3);
   assert.match(promote, /DEPLOY_SSH_KEY: \$\{\{ secrets\.DEPLOY_SSH_KEY \}\}/);
   assert.match(promote, /StrictHostKeyChecking yes/);
-  assert.match(promote, /8\.152\.169\.44 ssh-ed25519 AAAA/);
+  // 国内站目标机地址和主机公钥只从 production-cn 的 Environment secret 来，没设就报错，不回落写死的地址
+  assert.match(promote, /CN_DEPLOY_HOST: \$\{\{ secrets\.CN_DEPLOY_HOST \}\}/);
+  assert.match(promote, /CN_KNOWN_HOSTS: \$\{\{ secrets\.CN_KNOWN_HOSTS \}\}/);
+  assert.match(promote, /Environment 缺 CN_DEPLOY_HOST"; exit 1/);
+  assert.match(promote, /Environment 缺 CN_KNOWN_HOSTS"; exit 1/);
+  assert.match(promote, /ip=\$CN_DEPLOY_HOST;/);
+  const cnTarget = promote.split('if [ "$SITE" = cn ]; then')[1].split('\n          else\n')[0];
+  assert.doesNotMatch(cnTarget, /[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+/, 'cn target address must not be inline');
+  assert.equal(promote.match(/ssh-ed25519 AAAA[A-Za-z0-9+\/]/g).length, 1, 'only the intl host key stays inline');
   assert.match(promote, /8\.222\.164\.103 ssh-ed25519 AAAA/);
   assert.doesNotMatch(workflow, /ssh-keyscan|StrictHostKeyChecking[= ]no/);
 });
@@ -138,7 +147,7 @@ JS
   const files = {'package.json': '{"name":"fixture"}\n', 'package-lock.json': '{"lockfileVersion":3}\n', 'next.config.ts': 'export default {}\n',
     'scripts/seed.mjs': "import fs from 'fs';fs.mkdirSync('data',{recursive:true});fs.appendFileSync('data/seeded','1');\n",
     'scripts/web-install-artifact.mjs': "import fs from 'fs';const [stage,id]=process.argv.slice(2);fs.mkdirSync('.web-releases',{recursive:true});fs.renameSync(stage,'.web-releases/'+id);fs.symlinkSync('../.web-releases/'+id,'public/.web-next');fs.renameSync('public/.web-next','public/web');\n",
-    'content.txt': 'old\n', '.gitignore': '/node_modules\n/.next/\n/.next-old/\n/.node_modules-old/\n/.promote/\n/data/*\n.env*.local\n/public/web/\n/.web-releases/\n'};
+    'lib/brand.ts': '//\n', 'content.txt': 'old\n', '.gitignore': '*.generated.json\n/node_modules\n/.next/\n/.next-old/\n/.node_modules-old/\n/.promote/\n/data/*\n.env*.local\n/public/web/\n/.web-releases/\n'};
   for (const [name, text] of Object.entries(files)) write(path.join(app, name), text);
   sh('git', ['add', '-A'], app); sh('git', ['commit', '-qm', 'prev'], app, gitEnv);
   const prev = sh('git', ['rev-parse', 'HEAD'], app).trim();
@@ -149,6 +158,7 @@ JS
   sh('git', ['reset', '-q', '--hard', prev], app);   // 沙箱初始化：「服务器」停在上一版
   // 线上现状：旧 .next / 旧依赖 / env / 数据 / 旧 Web 版本
   write(path.join(app, '.next/BUILD_ID'), 'old');
+  write(path.join(app, '.next/brand/brand.generated.json'), 'old-brand');
   write(path.join(app, '.next/static/chunks/old.js'), 'old-chunk');
   write(path.join(app, 'node_modules/better-sqlite3/index.js'), fakeSqlite('old'));
   write(path.join(app, '.env.local'), 'SECRET=keep\n');
@@ -160,6 +170,7 @@ JS
   // 产物（与 CI promote-next-artifact.py 输出同形）
   const rel = path.join(app, '.promote', 'rel1'), bundle = path.join(root, 'bundle'), web = path.join(root, 'web');
   write(path.join(bundle, '.next/BUILD_ID'), 'new');
+  write(path.join(bundle, '.next/brand/brand.generated.json'), 'new-brand');
   write(path.join(bundle, '.next/static/chunks/new.js'), 'new-chunk');
   for (const name of ['package.json', 'package-lock.json', 'next.config.ts']) write(path.join(bundle, name), files[name]);
   const abi = process.versions.modules;
@@ -189,6 +200,7 @@ test('promote swaps artifact in, keeps rollback copies, preserves env/data, neve
     assert.equal(s.head(), s.prev, 'prepare must not move the checkout');
     ok(s.run('activate'), 'activate');
     assert.equal(s.at('.next/BUILD_ID'), 'new');
+    assert.equal(s.at('lib/brand.generated.json'), 'new-brand', 'server scripts read the brand values of the build');
     assert.equal(s.at('.next/static/chunks/old.js'), 'old-chunk', 'previous static chunks retained');
     assert.equal(s.at('.next-old/BUILD_ID'), 'old');
     assert.match(s.at('node_modules/better-sqlite3/index.js'), /"new"/);
@@ -204,6 +216,7 @@ test('promote swaps artifact in, keeps rollback copies, preserves env/data, neve
     // 发现问题后的人工回滚
     ok(s.run('rollback'), 'manual rollback');
     assert.equal(s.at('.next/BUILD_ID'), 'old');
+    assert.equal(s.at('lib/brand.generated.json'), 'old-brand');
     assert.match(s.at('node_modules/better-sqlite3/index.js'), /"old"/);
     assert.equal(s.head(), s.prev);
     assert.equal(s.at('public/web/index.html'), 'old-web');

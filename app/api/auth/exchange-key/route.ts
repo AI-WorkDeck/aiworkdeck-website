@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyFirstContact, passwordError, reviewLoginUser } from '@/lib/password-flow';
+import { acceptedInClient, TERMS_VERSION } from '@/lib/terms-consent';
 import { withTransaction } from '@/lib/db';
 import { findUserById, type User } from '@/lib/users';
 import { findUserByAccount, verifyPassword, PasswordCheckBusy } from '@/lib/users';
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest) {
   if ((phone || email) && code) {
     try {
       const review = reviewLoginUser(body);
-      if (!review) return NextResponse.json(verifyFirstContact(body));
+      if (!review) return NextResponse.json(verifyFirstContact({ ...body, termsVersion: TERMS_VERSION }, acceptedInClient(body)));
       user = review;
     }
     catch (e) { return passwordError(e); }

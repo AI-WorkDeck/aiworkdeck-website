@@ -1,8 +1,9 @@
 import type Database from 'better-sqlite3';
-import { PRO_INTRO_MONTHS, SAAS_PRICE_CENTS_USD, SAAS_PRICE_FEN, SITE_PRO_PRICE_MINOR } from './saas-pricing';
+import { PRO_INTRO_MONTHS, SAAS_PRICE_CENTS_USD, SAAS_PRICE_FEN, SITE_PRICING, SITE_PRO_PRICE_MINOR } from './saas-pricing';
 import type { Order } from './orders';
 import { provisionSubscriptionPeriods } from './subscription';
 import { termsOf } from './order-terms';
+import { brand, brandName } from '@/lib/brand';
 
 /**
  * 个人 Pro 商品（微信 Native 一次性购买，非自动续费）。
@@ -31,12 +32,16 @@ export interface ProProduct {
   plan: ProPlan;
   name: string;
   nameEn: string;
-  priceCents: number;
+  /** 国内站实扣价（分）；缺省 = 国内站不卖该 SKU */
+  priceCents?: number;
   /** 国际站美元实扣价（美分）；缺省 = 国际站不卖该 SKU */
   priceCentsUsd?: number;
   /** 支付成功起算的权益天数（月付 30 / 年付 365） */
   days: number;
 }
+
+/** The plan's name on orders. The default brand's orders say "Pro" in English, not "Personal Pro". */
+const PRO_NAME = brand.isDefault || !SITE_PRICING.pro ? { zh: '个人 Pro', en: 'Pro' } : SITE_PRICING.pro.name;
 
 export const PRO_ENTITLEMENT_FEATURE = 'pro';
 export const SUBSCRIPTION_PAID_EVENT = 'subscription_paid';
@@ -46,8 +51,8 @@ export const PRO_PRODUCTS: readonly ProProduct[] = [
   {
     skuId: 'pro_monthly_intro',
     plan: 'monthly',
-    name: 'AI WorkDeck 个人 Pro（首 3 个月特惠）',
-    nameEn: 'AI WorkDeck Pro (first 3 months intro)',
+    name: `${brandName('zh')} ${PRO_NAME.zh}（首 3 个月特惠）`,
+    nameEn: `${brandName('en')} ${PRO_NAME.en} (first 3 months intro)`,
     priceCents: SAAS_PRICE_FEN.proIntroMonthly,
     priceCentsUsd: SAAS_PRICE_CENTS_USD.proIntroMonthly,
     days: 30,
@@ -55,8 +60,8 @@ export const PRO_PRODUCTS: readonly ProProduct[] = [
   {
     skuId: 'pro_monthly',
     plan: 'monthly',
-    name: 'AI WorkDeck 个人 Pro（月付）',
-    nameEn: 'AI WorkDeck Pro (monthly)',
+    name: `${brandName('zh')} ${PRO_NAME.zh}（月付）`,
+    nameEn: `${brandName('en')} ${PRO_NAME.en} (monthly)`,
     priceCents: SAAS_PRICE_FEN.proMonthly,
     priceCentsUsd: SAAS_PRICE_CENTS_USD.proMonthly,
     days: 30,
@@ -64,8 +69,8 @@ export const PRO_PRODUCTS: readonly ProProduct[] = [
   {
     skuId: 'pro_yearly',
     plan: 'yearly',
-    name: 'AI WorkDeck 个人 Pro（年付）',
-    nameEn: 'AI WorkDeck Pro (yearly)',
+    name: `${brandName('zh')} ${PRO_NAME.zh}（年付）`,
+    nameEn: `${brandName('en')} ${PRO_NAME.en} (yearly)`,
     priceCents: SAAS_PRICE_FEN.proYearly,
     days: 365,
   },
@@ -76,11 +81,11 @@ export const PRO_PRODUCTS: readonly ProProduct[] = [
  * the website checkout (isProSku) rejects it; it is quoted only to accounts listed in MOBILE_WXPAY_PRO_TEST_ACCOUNTS
  * (lib/mobile-pro.ts) and does not use up an intro month.
  */
-export const PRO_TEST_PRODUCT: ProProduct = {
+export const PRO_TEST_PRODUCT: ProProduct & { priceCents: number } = {
   skuId: 'pro_test',
   plan: 'monthly',
-  name: 'AI WorkDeck 个人 Pro（支付测试，1 天）',
-  nameEn: 'AI WorkDeck Pro (payment test, 1 day)',
+  name: `${brandName('zh')} ${PRO_NAME.zh}（支付测试，1 天）`,
+  nameEn: `${brandName('en')} ${PRO_NAME.en} (payment test, 1 day)`,
   priceCents: 1,
   days: 1,
 };
@@ -122,16 +127,17 @@ export function getProIntroQuote(db: Database.Database, userId: string): ProIntr
   const paidCycles = Number(wechatRow?.n ?? 0) + appStoreCycles;
   const usedMonths = Math.min(PRO_INTRO_MONTHS, Math.max(0, paidCycles));
   const remainingMonths = Math.max(0, PRO_INTRO_MONTHS - usedMonths);
-  const eligible = remainingMonths > 0;
+  const { proIntroMonthly: intro, proMonthly: standard = 0 } = SITE_PRO_PRICE_MINOR;
+  const eligible = intro !== undefined && remainingMonths > 0;
   return {
     eligible,
-    priceCents: SITE_PRO_PRICE_MINOR.proIntroMonthly,
-    standardPriceCents: SITE_PRO_PRICE_MINOR.proMonthly,
+    priceCents: intro ?? standard,
+    standardPriceCents: standard,
     totalMonths: PRO_INTRO_MONTHS,
     usedMonths,
     remainingMonths,
     recommendedSkuId: eligible ? 'pro_monthly_intro' : 'pro_monthly',
-    recommendedAmountCents: eligible ? SITE_PRO_PRICE_MINOR.proIntroMonthly : SITE_PRO_PRICE_MINOR.proMonthly,
+    recommendedAmountCents: eligible ? intro : standard,
   };
 }
 
