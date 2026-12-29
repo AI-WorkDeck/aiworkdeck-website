@@ -1801,8 +1801,8 @@
             "workaround": "Wacht tot alle bestanden zijn gekopieerd voordat u [[brand]] opent. Staat een project op een externe schijf, sluit dan eerst de schijf aan."
           },
           {
-            "what": "Als u niet bent ingelogd bij uw [[brand]]-account, wordt de juridische databank niet doorzocht en worden wetsbepalingen die in een antwoord worden aangehaald mogelijk niet als ‘ongeverifieerd’ gemarkeerd; in het antwoord kan zelfs staan dat ze ‘geverifieerd’ zijn.",
-            "workaround": "De markering kan ook ontbreken wanneer uw saldo op is, uw aanmelding is verlopen of het netwerk niet werkt. Controleer wetsbepalingen aan de hand van de originele tekst voordat u erop vertrouwt. Dit wordt in de volgende versie verholpen."
+            "what": "Wanneer een AI-antwoord zegt dat een wetsbepaling ‘geverifieerd’ is, betekent dat niet dat elke bepaling is gevonden, of dat wat het antwoord zegt overeenkomt met de originele tekst.",
+            "workaround": "Wetsbepalingen worden mogelijk niet als ‘ongeverifieerd’ gemarkeerd wanneer u niet bent ingelogd bij uw [[brand]]-account (de juridische databank wordt dan niet doorzocht), wanneer uw saldo op is, uw aanmelding is verlopen of het netwerk niet werkt, of wanneer de zoekopdracht niets vindt. Controleer wetsbepalingen aan de hand van de originele tekst voordat u erop vertrouwt. De volgende versie vult de meeste ontbrekende markeringen aan, maar vergelijkt de inhoud nog niet met de originele tekst."
           },
           {
             "what": "Als u na het hernoemen van een map een nieuwe map met de oude naam maakt, kan bij het toevoegen van een bestand met een naam die al in de hernoemde map voorkomt de melding verschijnen dat er al een bestand met deze naam bestaat.",

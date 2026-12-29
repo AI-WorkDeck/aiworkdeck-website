@@ -1803,8 +1803,8 @@
             "workaround": "Attenda che tutti i file siano stati copiati prima di aprire [[brand]]. Se un progetto si trova su un'unità esterna, colleghi prima l'unità."
           },
           {
-            "what": "Se non ha effettuato l'accesso al suo account [[brand]], la banca dati giuridica non viene consultata, e le norme citate in una risposta potrebbero non essere contrassegnate come «non verificate»; la risposta potrebbe persino indicarle come «verificate».",
-            "workaround": "Il contrassegno può mancare anche quando il saldo è esaurito, l'accesso è scaduto o la rete non funziona. Controlli le norme sul testo originale prima di farvi affidamento. Il problema sarà corretto nella prossima versione."
+            "what": "Quando una risposta dell'IA indica le norme come «verificate», ciò non significa che tutte siano state trovate, né che quanto dice la risposta corrisponda al testo originale.",
+            "workaround": "Le norme potrebbero non essere contrassegnate come «non verificate» quando non ha effettuato l'accesso al suo account [[brand]] (in tal caso la banca dati giuridica non viene consultata), quando il saldo è esaurito, l'accesso è scaduto o la rete non funziona, oppure quando la ricerca non trova nulla. Controlli le norme sul testo originale prima di farvi affidamento. La prossima versione aggiungerà la maggior parte dei contrassegni mancanti, ma non confronterà ancora il contenuto con il testo originale."
           },
           {
             "what": "Dopo aver rinominato una cartella, se crea una nuova cartella con il vecchio nome, l'aggiunta di un file con un nome già usato nella cartella rinominata può mostrare «esiste già un file con questo nome».",

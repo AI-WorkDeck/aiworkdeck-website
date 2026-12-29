@@ -1771,8 +1771,8 @@
             "workaround": "Hãy đợi đến khi mọi tệp đã được sao chép xong rồi mới mở [[brand]]. Nếu dự án nằm trên ổ đĩa ngoài, hãy kết nối ổ đĩa trước."
           },
           {
-            "what": "Nếu bạn chưa đăng nhập vào tài khoản [[brand]], cơ sở dữ liệu pháp luật sẽ không được tra cứu, và các điều luật được trích dẫn trong câu trả lời có thể không được đánh dấu là “chưa xác minh”; câu trả lời thậm chí có thể ghi là “đã xác minh”.",
-            "workaround": "Dấu này cũng có thể bị thiếu khi số dư đã hết, phiên đăng nhập đã hết hạn hoặc mất mạng. Hãy đối chiếu điều luật với văn bản gốc trước khi dựa vào đó. Lỗi này sẽ được sửa trong phiên bản tiếp theo."
+            "what": "Khi câu trả lời của AI ghi một điều luật là “đã xác minh”, điều đó không có nghĩa là mọi điều luật đều đã được tìm thấy, hay nội dung khớp với văn bản gốc.",
+            "workaround": "Điều luật có thể không được đánh dấu là “chưa xác minh” khi bạn chưa đăng nhập vào tài khoản [[brand]] (khi đó cơ sở dữ liệu pháp luật không được tra cứu), khi số dư đã hết, phiên đăng nhập đã hết hạn hoặc mất mạng, hoặc khi việc tra cứu không tìm thấy gì. Hãy đối chiếu điều luật với văn bản gốc trước khi dựa vào đó. Phiên bản tiếp theo sẽ bổ sung phần lớn các dấu còn thiếu, nhưng vẫn chưa so sánh nội dung với văn bản gốc."
           },
           {
             "what": "Sau khi đổi tên một thư mục, nếu bạn tạo thư mục mới bằng tên cũ, việc thêm một tệp có tên đã dùng trong thư mục đã đổi tên có thể báo “đã có tệp trùng tên”.",

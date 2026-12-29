@@ -1801,8 +1801,8 @@
             "workaround": "Warten Sie, bis alle Dateien kopiert sind, bevor Sie [[brand]] öffnen. Liegt ein Projekt auf einem externen Laufwerk, schließen Sie zuerst das Laufwerk an."
           },
           {
-            "what": "Wenn Sie nicht bei Ihrem [[brand]]-Konto angemeldet sind, wird die Rechtsdatenbank nicht durchsucht, und in einer Antwort zitierte Gesetzesvorschriften werden möglicherweise nicht als „ungeprüft“ gekennzeichnet; die Antwort kann sie sogar als „geprüft“ bezeichnen.",
-            "workaround": "Die Kennzeichnung kann auch fehlen, wenn Ihr Guthaben aufgebraucht ist, Ihre Anmeldung abgelaufen ist oder das Netzwerk ausgefallen ist. Prüfen Sie die Vorschriften anhand des Originaltexts, bevor Sie sich darauf stützen. Dies wird in der nächsten Version behoben."
+            "what": "Wenn eine KI-Antwort eine Gesetzesvorschrift als „geprüft“ bezeichnet, bedeutet das nicht, dass jede Vorschrift gefunden wurde oder dass die Angaben der Antwort mit dem Originaltext übereinstimmen.",
+            "workaround": "Gesetzesvorschriften werden möglicherweise nicht als „ungeprüft“ gekennzeichnet, wenn Sie nicht bei Ihrem [[brand]]-Konto angemeldet sind (die Rechtsdatenbank wird dann nicht durchsucht), wenn Ihr Guthaben aufgebraucht ist, Ihre Anmeldung abgelaufen oder das Netzwerk ausgefallen ist, oder wenn die Suche nichts findet. Prüfen Sie die Vorschriften anhand des Originaltexts, bevor Sie sich darauf stützen. Die nächste Version ergänzt die meisten fehlenden Kennzeichnungen, vergleicht den Inhalt aber noch nicht mit dem Originaltext."
           },
           {
             "what": "Wenn Sie nach dem Umbenennen eines Ordners einen neuen Ordner mit dem alten Namen anlegen, kann beim Hinzufügen einer Datei, deren Name im umbenannten Ordner schon verwendet wird, „Eine Datei mit diesem Namen ist bereits vorhanden“ erscheinen.",

@@ -1771,8 +1771,8 @@
             "workaround": "Tunggu sehingga semua fail selesai disalin sebelum membuka [[brand]]. Jika projek berada pada pemacu luaran, sambungkan pemacu itu dahulu."
           },
           {
-            "what": "Jika anda tidak log masuk ke akaun [[brand]] anda, pangkalan data undang-undang tidak dicari, dan peruntukan undang-undang yang dipetik dalam jawapan mungkin tidak ditandakan sebagai “belum disahkan”; jawapan itu mungkin menyatakan bahawa peruntukan tersebut “telah disahkan”.",
-            "workaround": "Tanda itu juga mungkin tiada apabila baki anda telah habis, log masuk anda telah tamat tempoh atau rangkaian terputus. Semak peruntukan undang-undang dengan teks asal sebelum anda bergantung padanya. Ini akan dibaiki dalam versi seterusnya."
+            "what": "Apabila jawapan AI menyatakan bahawa sesuatu peruntukan undang-undang “telah disahkan”, itu tidak bermakna setiap peruntukan telah ditemui, atau bahawa kandungannya sepadan dengan teks asal.",
+            "workaround": "Peruntukan undang-undang mungkin tidak ditandakan sebagai “belum disahkan” apabila anda tidak log masuk ke akaun [[brand]] anda (pangkalan data undang-undang tidak dicari dalam keadaan ini), apabila baki anda telah habis, log masuk anda telah tamat tempoh atau rangkaian terputus, atau apabila carian tidak menemui apa-apa. Semak peruntukan undang-undang dengan teks asal sebelum anda bergantung padanya. Versi seterusnya akan menambah kebanyakan tanda yang tertinggal, tetapi belum akan membandingkan kandungannya dengan teks asal."
           },
           {
             "what": "Selepas folder dinamakan semula, jika anda mencipta folder baharu dengan nama lama, menambah fail dengan nama yang sudah digunakan dalam folder yang dinamakan semula itu mungkin memaparkan “fail dengan nama ini sudah wujud”.",

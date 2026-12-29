@@ -1811,8 +1811,8 @@
             "workaround": "Espere a que se hayan copiado todos los archivos antes de abrir [[brand]]. Si un proyecto está en una unidad externa, conecte primero la unidad."
           },
           {
-            "what": "Si no ha iniciado sesión en su cuenta de [[brand]], no se consulta la base de datos jurídica, y es posible que las normas citadas en una respuesta no aparezcan marcadas como «sin verificar»; la respuesta puede incluso afirmar que están «verificadas».",
-            "workaround": "La marca también puede faltar cuando se ha agotado su saldo, su sesión ha caducado o no hay red. Compruebe las normas con el texto original antes de basarse en ellas. Se corregirá en la próxima versión."
+            "what": "Cuando una respuesta de la IA dice que las normas están «verificadas», eso no significa que se hayan encontrado todas, ni que lo que dice la respuesta coincida con el texto original.",
+            "workaround": "Es posible que las normas no aparezcan marcadas como «sin verificar» cuando no ha iniciado sesión en su cuenta de [[brand]] (en ese caso no se consulta la base de datos jurídica), cuando se ha agotado su saldo, su sesión ha caducado o no hay red, o cuando la búsqueda no encuentra nada. Compruebe las normas con el texto original antes de basarse en ellas. La próxima versión añadirá la mayoría de las marcas que faltan, pero todavía no comparará el contenido con el texto original."
           },
           {
             "what": "Después de cambiar el nombre de una carpeta, si crea una carpeta nueva con el nombre anterior, al añadir un archivo con un nombre ya usado en la carpeta renombrada puede aparecer «ya existe un archivo con este nombre».",

@@ -1771,8 +1771,8 @@
             "workaround": "Tunggu hingga semua berkas selesai disalin sebelum membuka [[brand]]. Jika proyek berada di drive eksternal, sambungkan drive tersebut terlebih dahulu."
           },
           {
-            "what": "Jika Anda belum masuk ke akun [[brand]] Anda, basis data hukum tidak ditelusuri, dan ketentuan perundang-undangan yang dikutip dalam jawaban mungkin tidak ditandai sebagai “belum diverifikasi”; jawaban itu bahkan mungkin menyatakan bahwa ketentuan tersebut “sudah diverifikasi”.",
-            "workaround": "Tanda tersebut juga bisa tidak muncul saat saldo Anda habis, sesi masuk Anda kedaluwarsa, atau jaringan terputus. Periksa ketentuan dengan teks aslinya sebelum Anda mengandalkannya. Ini akan diperbaiki di versi berikutnya."
+            "what": "Ketika jawaban AI menyatakan bahwa suatu ketentuan perundang-undangan “sudah diverifikasi”, itu tidak berarti setiap ketentuan telah ditemukan, atau bahwa isinya sesuai dengan teks aslinya.",
+            "workaround": "Ketentuan perundang-undangan mungkin tidak ditandai sebagai “belum diverifikasi” saat Anda belum masuk ke akun [[brand]] Anda (dalam kondisi ini basis data hukum tidak ditelusuri), saat saldo Anda habis, sesi masuk Anda kedaluwarsa, atau jaringan terputus, atau saat pencarian tidak menemukan apa pun. Periksa ketentuan dengan teks aslinya sebelum Anda mengandalkannya. Versi berikutnya akan menambahkan sebagian besar tanda yang terlewat, tetapi belum akan membandingkan isinya dengan teks asli."
           },
           {
             "what": "Setelah folder diganti namanya, jika Anda membuat folder baru dengan nama lama, menambahkan berkas dengan nama yang sudah dipakai di folder yang diganti namanya mungkin memunculkan “berkas dengan nama ini sudah ada”.",

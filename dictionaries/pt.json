@@ -1811,8 +1811,8 @@
             "workaround": "Espere até que todos os arquivos tenham sido copiados antes de abrir o [[brand]]. Se um projeto estiver em um disco externo, conecte o disco primeiro."
           },
           {
-            "what": "Se você não tiver feito login na sua conta do [[brand]], a base de dados jurídica não é consultada, e os dispositivos legais citados em uma resposta podem não ser marcados como “não verificados”; a resposta pode até afirmar que foram “verificados”.",
-            "workaround": "A marcação também pode faltar quando seu saldo acabou, seu login expirou ou a rede está fora do ar. Confira os dispositivos legais no texto original antes de se basear neles. Isso será corrigido na próxima versão."
+            "what": "Quando uma resposta da IA afirma que dispositivos legais foram “verificados”, isso não significa que todos tenham sido encontrados, nem que o que a resposta diz corresponda ao texto original.",
+            "workaround": "Os dispositivos legais podem não ser marcados como “não verificados” quando você não tiver feito login na sua conta do [[brand]] (nesse caso a base de dados jurídica não é consultada), quando seu saldo acabou, seu login expirou ou a rede está fora do ar, ou quando a busca não encontra nada. Confira os dispositivos legais no texto original antes de se basear neles. A próxima versão acrescentará a maior parte das marcações que faltam, mas ainda não comparará o conteúdo com o texto original."
           },
           {
             "what": "Depois de renomear uma pasta, se você criar uma nova pasta com o nome antigo, adicionar um arquivo com um nome já usado na pasta renomeada pode mostrar “já existe um arquivo com este nome”.",
