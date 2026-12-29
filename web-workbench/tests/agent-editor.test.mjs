@@ -198,3 +198,23 @@ test('arbitrary native messages become bounded error messages rather than invali
  const f=fixture(t),ctx=await f.begin();f.engine.hook=async action=>action==='replace_selection'?{success:false,error:'中文原生错误',message:'中文原生错误'}:undefined;
  const result=await f.execute(ctx,[{type:'replace_text',targetId:paragraph(ctx,0),newText:'x'}]);assert.equal(result.error.code,'AGENT_TOOL_FAILED');validateToolResult(result);
 });
+/** A width that never settles, as while the panel divider is being dragged. */
+function dragging(t,f){f.s.viewChangedAt=Date.now();const timer=setInterval(()=>{f.s.viewChangedAt=Date.now()},50);t.after(()=>clearInterval(timer))}
+const within=(promise,ms)=>Promise.race([promise,new Promise(resolve=>setTimeout(resolve,ms,'still waiting'))]);
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+test('Stop ends a step at once while the width keeps changing, and nothing is edited',async t=>{
+ const f=fixture(t),ctx=await f.begin();dragging(t,f);
+ const step=f.execute(ctx,[{type:'replace_text',targetId:paragraph(ctx,0),newText:'x'}]);
+ await pause(300);f.s.endAgent(ctx.runId);const result=await within(step,300);
+ assert.equal(result.error?.code,'AGENT_STOPPED',String(result));assert.equal(result.partial,false);assert.equal(f.engine.paragraphs[0],'甲方30日付款。');
+});
+test('the time limit ends a step while the width keeps changing, and nothing is edited',async t=>{
+ const f=fixture(t),ctx=await f.begin();dragging(t,f);f.s.agent.current.deadline=Date.now()+200;
+ const result=await within(f.execute(ctx,[{type:'replace_text',targetId:paragraph(ctx,0),newText:'x'}]),500);
+ assert.equal(result.error?.code,'AGENT_DEADLINE',String(result));assert.equal(result.partial,false);assert.equal(f.engine.paragraphs[0],'甲方30日付款。');
+});
+test('Stop and the time limit also end a run that is still starting',async t=>{
+ const f=fixture(t);dragging(t,f);
+ const stopped=f.begin().catch(e=>e.code);await pause(300);f.s.endAgent('preparing');assert.equal(await within(stopped,300),'AGENT_STOPPED');
+ const late=f.begin().catch(e=>e.code);if(f.s.agent.starting)f.s.agent.starting.deadline=Date.now()+200;assert.equal(await within(late,500),'AGENT_DEADLINE');
+});

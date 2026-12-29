@@ -206,7 +206,7 @@ function refit(){clearTimeout(zoomTimer);zoomTimer=setTimeout(()=>{
  if(activeAgentRun)return refit();
  const session=state.session,value=fitZoom(session?.frame.clientWidth);
  if(!session?.file||!session.frame.clientWidth||value===shownZoom)return;
- shownZoom=value;session.run(()=>session.file&&session.exec('set_zoom',{value})).catch(()=>{});
+ shownZoom=value;session.zoom(value).catch(()=>{});
 },300)}
 new ResizeObserver(refit).observe($('#editor-container'));
 /** Gets the fonts this file needs into the editor. The open document is saved first; the new one can be read meanwhile. */
@@ -300,7 +300,7 @@ async function importFiles(files,retrySaved=null){
    if(state.booting||state.previewing)await previewImported(job.saved);else await openFile(job.saved.id);job.saved=null;
   }
   $('#import-status').dataset.phase='complete';$('#import-title').textContent=t(`已导入 ${files.length} 份文档`,`Imported ${files.length} document(s)`);
-  $('#import-detail').textContent=state.previewing?t('已保存到此浏览器。现在可以阅读，编辑器准备好后即可编辑。','Saved in this browser. You can read it now and edit it once the editor is ready.'):t('已保存到此浏览器，文档已打开，可以开始编辑。','Saved in this browser. The document is open and ready to edit.');
+  $('#import-detail').textContent=!state.previewing&&state.session?.readOnly?projectText.embeddedReadOnly:state.previewing?t('已保存到此浏览器。现在可以阅读，编辑器准备好后即可编辑。','Saved in this browser. You can read it now and edit it once the editor is ready.'):t('已保存到此浏览器，文档已打开，可以开始编辑。','Saved in this browser. The document is open and ready to edit.');
   // Replace the 'still working' note; the success box then gets out of the way of the page.
   $('#import-safety').textContent=t('在此浏览器本地导入，原文件未上传、未改变。','Imported locally in this browser; the original file was not uploaded or changed.');
   setTimeout(()=>{if($('#import-status').dataset.phase==='complete')$('#import-status').hidden=true},IMPORT_DONE_VISIBLE_MS);
@@ -487,7 +487,7 @@ async function sendAgent(message){
   if(record.error?.code==='consent_required'&&record.requests.length<=1&&!record.requests.some(r=>r.receipt?.state==='settled')&&!record.steps.length){keepDraft(message,reply);reply=null;return}
   reply.agent=record;reply.error=agentFailure(record);reply.auth=record.error?.status===401;
   if(record.steps.some(s=>s.editCount>0&&s.result?.saved)&&!record.steps.some(s=>s.status==='unknown'||s.result?.verification==='unknown'))restorableAgentRun=record.runId;
- }catch(e){if(reply)reply.error=errorText(e);else fail(e)}
+ }catch(e){if(reply)reply.error=errorText(e);else if(!controller.signal.aborted)fail(e)}
  finally{
   if(initial)state.session.endAgent(initial.runId);
   activeAgentRun=null;state.aiRunning=false;state.controller=null;
@@ -583,7 +583,7 @@ async function checkScope(){
  try{
   let scope;try{scope=await resolveScope()}catch{return}
   if(scope===state.scope)return;
-  if(!await mayLeaveScope({save:()=>state.session?.save(),isDirty:()=>!!state.session?.dirty,confirmDiscard:()=>modal({title:t('账户已变化，最近的修改未能保存','Account changed; latest edits could not be saved'),description:t('继续将关闭此账户的工作区并丢弃未保存的修改。如需保留，请先取消并下载文档。','Continuing closes this account\'s workspace and discards the unsaved edits. Cancel first to download the document if you want to keep them.'),confirm:t('继续并丢弃','Continue and discard'),danger:true})}))return;
+  if(!await mayLeaveScope({save:()=>state.session?.save(),isDirty:()=>!!state.session?.atRisk,confirmDiscard:()=>modal({title:t('账户已变化，最近的修改未能保存','Account changed; latest edits could not be saved'),description:t('继续将关闭此账户的工作区并丢弃未保存的修改。如需保留，请先取消并下载文档。','Continuing closes this account\'s workspace and discards the unsaved edits. Cancel first to download the document if you want to keep them.'),confirm:t('继续并丢弃','Continue and discard'),danger:true})}))return;
   leavingScope=true;location.reload();
  }finally{scopeChecking=false}
 }

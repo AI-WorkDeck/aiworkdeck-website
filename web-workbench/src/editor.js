@@ -5,7 +5,7 @@ import {validateProposal} from './proposal.js';
 import {AgentEditor,editRevision} from './agent-editor.js';
 import {ENGINE_BASE} from './engine.js';
 import {SCRIPT_FONT_CATEGORIES} from './font-transport.js';
-import {sameDocxContent} from './docx.js';
+import {sameDocument} from './same-document.js';
 
 export function documentText(result){
  if(Array.isArray(result.paragraphs))return result.paragraphs.map(p=>p.text||'').join('\n');
@@ -17,7 +17,9 @@ export class EditorSession{
  constructor({container,store,onState,onBusy,onBoot=()=>{},language='zh',fonts=null}){
   this.fonts=fonts;
   this.agent=new AgentEditor(this);
-  this.store=store;this.onState=onState;this.onBusy=onBusy;this.file=null;this.readOnly='';this.dirty=false;this.signalled=false;this.generation=0;this.loading=false;this.queue=Promise.resolve();this.recoveryBytes=null;this.savedRevision=null;
+  this.store=store;this.onState=onState;this.onBusy=onBusy;this.file=null;this.dirty=false;this.generation=0;this.loading=false;this.queue=Promise.resolve();this.recoveryBytes=null;this.savedRevision=null;this.exported=null;this.edited=false;this.viewChangedAt=0;this.unverified=false;this.changes=0;
+  /** Why the engine opened the document read-only: saving would lose something in it. Nothing may change or be written back. */
+  this.readOnly='';
   this.frame=document.createElement('iframe');this.frame.title=language==='en'?'Document editor':'文档编辑器';this.frame.allow='clipboard-read; clipboard-write';
   this.onBoot=onBoot;this.bootPhase='resources';this.bootSlow=false;this.bootSettled=false;this.disposed=false;
   this.ready=new Promise((resolve,reject)=>{this.resolveBoot=resolve;this.rejectBoot=reject});
@@ -44,7 +46,7 @@ export class EditorSession{
     const phases=['resources','fonts','starting','opening'];
     if(!this.bootProgress&&phase&&phases.indexOf(phase)>phases.indexOf(this.bootPhase)){this.bootPhase=phase;this.reportBoot()}
    }
-   if(m?.__lo==='lo-relay'&&m.type==='modified')this.engineModified();
+   if(m?.__lo==='lo-relay'&&m.type==='modified')this.engineChanged();
    if(m.type==='boot-failed'||m.type==='engine-failed'){
     const code=m.type==='engine-failed'?'EDITOR_ENGINE_FAILED':'EDITOR_BOOT_FAILED';
     if(!this.bootSettled)this.finishBoot(code);else this.emit('error',code);
@@ -54,7 +56,10 @@ export class EditorSession{
   // including input immediately after load. Capture same-origin user input as
   // an independent autosave signal; revision checks below remain authoritative.
   this.inputChanged=()=>{this.agent.invalidate();this.scheduleSave()};
-  this.inputKey=e=>{const plain=!e.metaKey&&!e.ctrlKey&&!e.altKey;const editShortcut=(e.metaKey||e.ctrlKey)&&['x','v','z','y','b','i','u'].includes(e.key.toLowerCase());if(plain&&(e.key.length===1||['Backspace','Delete','Enter','Tab'].includes(e.key))||editShortcut){this.agent.invalidate();this.scheduleSave()}};
+  this.inputKey=e=>{
+   // A read-only page has no context menu for Escape to close: the engine would leave full screen and show a window with a close button.
+   if(this.readOnly&&e.key==='Escape'&&e.target.id==='qtcanvas'){e.stopImmediatePropagation();return}
+   const plain=!e.metaKey&&!e.ctrlKey&&!e.altKey;const editShortcut=(e.metaKey||e.ctrlKey)&&['x','v','z','y','b','i','u'].includes(e.key.toLowerCase());if(plain&&(e.key.length===1||['Backspace','Delete','Enter','Tab'].includes(e.key))||editShortcut){this.agent.invalidate();this.scheduleSave()}};
   // Edits the lists above do not cover (menu commands, other shortcuts, dragging on the ruler) are only known once the
   // engine says so, up to half a second later. Until a revision check settles it, leaving must ask (dev-board#2812).
   this.gestureKey=e=>{
@@ -83,6 +88,7 @@ export class EditorSession{
   };
   this.frame.addEventListener('load',this.attachInput);
   this.frame.src=`/web/editor/editor.html?lowa=${ENGINE_BASE}&uilang=${language==='en'?'en-US':'zh-CN'}${fonts?`&fonts=${encodeURIComponent([...fonts,...SCRIPT_FONT_CATEGORIES].join(','))}`:''}`;container.append(this.frame);
+  this.widthObserver=globalThis.ResizeObserver&&new ResizeObserver(()=>{this.viewChangedAt=Date.now()});this.widthObserver?.observe(this.frame);
   this.reportBoot();
  }
  reportBoot(){this.onBoot({status:this.bootSlow?'slow':'loading',phase:this.bootPhase,...(this.bootProgress?{progress:this.bootProgress}:{})})}
@@ -92,12 +98,24 @@ export class EditorSession{
   if(error){this.rejectBoot(Error(error));this.onBoot({status:error==='EDITOR_DISPOSED'?'disposed':'error',phase:this.bootPhase,error});this.releaseFrame()}
   else{this.onBoot({status:'ready',phase:this.bootPhase});this.resolveBoot()}
  }
- releaseFrame(){if(this.disposed)return;this.disposed=true;this.composing=false;clearTimeout(this.timer);clearTimeout(this.suspectTimer);this.detachInput?.();this.frame.removeEventListener('load',this.attachInput);this.unsubscribe?.();this.executor.dispose();this.frame.remove()}
+ releaseFrame(){if(this.disposed)return;this.disposed=true;this.composing=false;clearTimeout(this.timer);clearTimeout(this.suspectTimer);this.widthObserver?.disconnect();this.detachInput?.();this.frame.removeEventListener('load',this.attachInput);this.unsubscribe?.();this.executor.dispose();this.frame.remove()}
  emit(status,error=null){this.status=status;this.error=error;this.onState({status,error,file:this.file,dirty:!!(this.dirty||this.composing),readOnly:!!this.file&&!!this.readOnly})}
- scheduleSave({notice=false}={}){if(this.loading||!this.file||this.readOnly)return;this.markDirty({notice});clearTimeout(this.timer);if(this.agent?.current?.unknown)return;this.timer=setTimeout(()=>this.run(()=>this.flush()).catch(()=>{}),900)}
- engineModified(){this.scheduleSave({notice:true})}
- /** True while leaving could lose something: unsaved, still being composed, or a gesture that may have edited is being checked. */
- get atRisk(){return !!(this.dirty||this.composing||this.suspected)}
+ // The timer does not go through save(): that would end what an input method is still composing.
+ saveSoon(){clearTimeout(this.timer);if(this.agent?.current?.unknown)return;this.timer=setTimeout(()=>this.run(()=>this.flush()).catch(()=>{}),900)}
+ scheduleSave(edited=true){if(this.loading||!this.file||this.readOnly)return;this.markDirty(edited);this.saveSoon()}
+ /** The engine reports a new width or zoom as an edit too. Right after one, compare before calling the document unsaved.
+  *  A real edit may hide behind it, so until a comparison has settled that, leaving must ask. */
+ engineChanged(){
+  if(this.loading||!this.file||this.readOnly)return;
+  this.unverified=true;this.changes++;
+  if(this.dirty||Date.now()-this.viewChangedAt>1500)return this.scheduleSave(false);
+  this.saveSoon();
+ }
+ /** Everything up to `changes` is stored; anything the engine reported since then still has to be looked at. */
+ verified(changes){if(this.changes===changes)this.unverified=false}
+ /** True while leaving could lose something: unsaved, not compared yet, still being composed, or a gesture that may have edited is being checked. */
+ get atRisk(){return !!(this.dirty||this.unverified||this.composing||this.suspected)}
+ zoom(value){return this.run(async()=>{if(!this.file)return;this.viewChangedAt=Date.now();await this.exec('set_zoom',{value});this.viewChangedAt=Date.now()})}
  /** Puts text that is still being composed into the document. Only its own input field losing focus does that, the window's does not. */
  commitComposition({refocus=false}={}){
   if(!this.composing)return;
@@ -113,12 +131,11 @@ export class EditorSession{
  checkSuspected(timer=this.suspectTimer){return this.run(async()=>{
   if(timer!==this.suspectTimer||this.disposed||!this.file)return;
   const moved=await this.readRevision().then(revision=>revision!==this.savedRevision,()=>true);
-  if(moved&&!this.dirty&&!this.disposed)this.engineModified();
+  if(moved&&!this.dirty&&!this.disposed)this.engineChanged();
   if(timer===this.suspectTimer)this.suspected=false;
  })}
- // Every change marks the document unsaved at once. `signalled` records whether anything other than the engine's own
- // "modified" notice did so: the engine also sends that notice when only the window size changed (dev-board#2794).
- markDirty({notice=false}={}){if(!notice)this.signalled=true;this.dirty=true;this.generation++;this.emit('dirty')}
+ /** `edited`: known to be an edit, so it is saved without comparing. */
+ markDirty(edited=true){this.dirty=true;this.edited||=edited;this.generation++;this.emit('dirty')}
  run(fn,{busy=false}={}){
   const job=this.queue.then(async()=>{if(busy){this.commitComposition();this.onBusy(true);this.frame.inert=true;this.frame.contentWindow?.blur()}try{await this.ready;return await fn()}finally{if(busy){this.frame.inert=false;this.onBusy(false)}}});
   this.queue=job.catch(()=>{});return job;
@@ -143,55 +160,67 @@ export class EditorSession{
  async flush(){
   if(!this.file||this.readOnly)return this.file;
   if(this.agent?.current?.unknown)throw Error('UNKNOWN_NATIVE_OUTCOME');
-  const file=this.file;
+  const file=this.file,changes=this.changes;
   try{
    // A read barrier catches native changes even if the asynchronous modified
    // relay was delayed/dropped. Never trust the old "saved" label alone.
    const revision=await this.readRevision();
-   if(revision!==this.savedRevision&&!this.dirty)this.markDirty({notice:true});
-   if(!this.dirty)return this.file;
-   // Only the engine said "modified" (or only its revision moved): compare the content before saving a new version.
-   const unsignalled=!this.signalled;
-   const generation=this.generation;this.emit('saving');
+   if((this.dirty||revision!==this.savedRevision)&&await this.unchanged()){
+    // Only the width or the zoom moved. The document is the stored one under a newer revision number.
+    if(await this.readRevision()!==revision)return this.flush();
+    if(!this.edited){
+     this.agent?.sameContent(this.savedRevision,revision);this.savedRevision=revision;
+     this.verified(changes);if(this.dirty){this.dirty=false;this.emit(this.composing?'dirty':'saved')}
+     return this.file;
+    }
+   }
+   if(revision!==this.savedRevision&&!this.dirty)this.markDirty();
+   if(!this.dirty){this.verified(changes);return this.file}
+   const generation=this.generation;this.edited=false;this.emit('saving');
    const output=await this.exec('export_document',{name:file.name});
    const bytes=new Uint8Array(output.bytes);if(bytes.length<100)throw Error('EMPTY_EXPORT');
-   // Same content as the saved file: keep its version, so an AI run stays undoable after a resize (dev-board#2794).
-   if(unsignalled&&this.generation===generation&&await sameDocxContent(bytes,file.bytes)){
-    const previous=this.savedRevision;this.savedRevision=revision;
-    this.dirty=this.generation!==generation||(await this.readRevision())!==revision;
-    if(!this.dirty)this.signalled=false;
-    this.emit(this.dirty||this.composing?'dirty':'saved');if(!this.dirty)this.agent?.unchanged(previous,revision);return this.file;
-   }
    this.recoveryBytes=bytes;
    const saved=await this.store.saveFile(file.id,bytes,file.version);
-   this.file=saved;this.savedRevision=revision;
+   this.file=saved;this.savedRevision=revision;this.exported=bytes;
    this.dirty=this.generation!==generation||(await this.readRevision())!==revision;
-   if(!this.dirty){this.recoveryBytes=null;this.signalled=false}
+   if(!this.dirty){this.recoveryBytes=null;this.verified(changes)}
    this.emit(this.dirty||this.composing?'dirty':'saved');if(!this.dirty)this.agent?.saved(saved,revision);return saved;
-  }catch(e){this.dirty=true;this.emit('error',e.code||e.message);throw e}
+  }catch(e){this.dirty=true;this.edited=true;this.emit('error',e.code||e.message);throw e}
  }
+ /** Whether the document still is what was last stored, by its content; false when that cannot be told. */
+ async unchanged(){
+  if(this.edited||!this.exported)return false;
+  const output=await this.exec('export_document',{name:this.file.name});
+  return sameDocument(this.exported,new Uint8Array(output.bytes)).catch(()=>false);
+ }
+ /** The engine writes a file its own way, so an opened file can only be compared with a first export of it. */
+ rememberOpened(){const file=this.file;return this.run(async()=>{
+  if(this.file!==file||this.dirty||this.exported||await this.readRevision()!==this.savedRevision)return;
+  const output=await this.exec('export_document',{name:file.name});
+  if(!this.dirty&&await this.readRevision()===this.savedRevision)this.exported=new Uint8Array(output.bytes);
+ }).catch(()=>{})}
  save(){return this.run(()=>{this.commitComposition({refocus:true});return this.flush()})}
  async show(file){if(this.file?.id!==file?.id)this.agent?.switched();return this.run(async()=>{
   clearTimeout(this.timer);
   await this.flush();
-  while(this.dirty)await this.flush();
+  // Not atRisk: a gesture or a composition is settled elsewhere and must not keep this loop going.
+  while(this.dirty||this.unverified)await this.flush();
   if(this.file?.id===file?.id){if(!file){this.frame.hidden=true;this.emit('empty')}return;}
   this.loading=true;
   try{
    if(!file){this.file=null;this.savedRevision=null;this.frame.hidden=true;this.emit('empty');return}
    this.frame.hidden=false;this.emit('loading');
    const loaded=await this.exec('load_document',{name:file.name,bytes:Array.from(file.bytes),authorName:'Web user'});
-   // Saving would lose something in this file (an object embedded in a footnote, say): the engine refuses edits.
-   this.readOnly=loaded.readOnlyReason||'';
-   this.file=file;this.dirty=false;this.signalled=false;this.generation=0;this.recoveryBytes=null;
+   this.file=file;this.readOnly=loaded.readOnlyReason||'';this.dirty=this.unverified=false;this.edited=false;this.exported=null;this.generation=0;this.recoveryBytes=null;
    await this.exec('set_chrome',{all:false});
    await this.exec('set_zoom',{value:fitZoom(this.frame.clientWidth)});
    await this.exec('set_revision_view',{mode:'all'});
    this.savedRevision=await this.readRevision();
    clearTimeout(this.suspectTimer);this.suspected=this.composing=false;
-   this.emit('saved');
-  }catch(e){this.file=null;this.savedRevision=null;this.dirty=false;this.recoveryBytes=null;this.frame.hidden=true;this.emit('error',e.message);throw e}finally{this.loading=false}
+   this.emit('saved');if(!this.readOnly)void this.rememberOpened();
+  }catch(e){this.file=null;this.savedRevision=null;this.dirty=this.unverified=false;this.recoveryBytes=null;this.frame.hidden=true;this.emit('error',e.message);throw e}finally{this.loading=false}
  },{busy:true})}
+ // Runs on a read-only file too: the engine refuses what would change it.
  command(action,params={}){this.agent?.invalidate();return this.run(async()=>{if(!this.file)throw Error('NO_DOCUMENT');const r=await this.exec(action,params);if(!this.readOnly)this.markDirty();await this.flush();return r},{busy:true})}
  snapshot(){return this.run(async()=>{
   if(!this.file)throw Error('NO_DOCUMENT');
