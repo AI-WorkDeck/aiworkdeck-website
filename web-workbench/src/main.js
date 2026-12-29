@@ -74,7 +74,7 @@ function renderBootProgress(s){
  if(announcement!==lastBootAnnouncement){$('#boot-progress-live').textContent=announcement;lastBootAnnouncement=announcement}
 }
 function bootState(s){
- if(state.previewing){if(s.status==='error'){previewFailed(s.error);return}const v=progressView(s,en);renderPrep(v.percent??undefined);return}
+ if(state.previewing){if(s.status==='error'){previewFailed(s.error);return}const v=progressView(s,en);prepLabel=v.percent===null&&(s.progress||s.status==='ready')?v.label:'';renderPrep(v.percent??undefined);return}
  const cover=$('#editor-cover');cover.dataset.bootStatus=s.status;
  renderBootProgress(s);
  $('#cover-retry').hidden=!['slow','error'].includes(s.status);
@@ -109,9 +109,9 @@ function render(){
 }
 async function rememberTabs(){await state.store.setSetting('tabs:'+state.projectId,{tabs:state.tabs,activeId:state.activeId});await state.store.setSetting('activeProject',state.projectId)}
 // Read-only preview while the editor engine downloads (POLISH W6 step 5; spec readiness/w6/preview-spec.md).
-let preview=null,prepStarted=0,prepPct=0,blockedAt=0,previewPointerDown=false;
+let preview=null,prepStarted=0,prepPct=0,prepLabel='',blockedAt=0,previewPointerDown=false;
 const prepText=pct=>Date.now()-prepStarted>30000?t(`网络较慢，还在下载编辑器… ${pct}%`,`Slow connection; still downloading the editor… ${pct}%`):t(`正在准备编辑器… ${pct}%`,`Preparing editor… ${pct}%`);
-function renderPrep(pct){if(Number.isFinite(pct))prepPct=Math.max(prepPct,Math.min(98,Math.round(pct)));$('#prep-text').textContent=prepText(prepPct);$('#prep-fill').style.width=prepPct+'%'}
+function renderPrep(pct){if(Number.isFinite(pct))prepPct=Math.max(prepPct,Math.min(98,Math.round(pct)));$('#prep-text').textContent=prepLabel||prepText(prepPct);$('#prep-fill').style.width=prepLabel?'':prepPct+'%';$('#prep-bar').classList.toggle('indeterminate',!!prepLabel)}
 function blockedToast(){if(Date.now()-blockedAt<10000)return;blockedAt=Date.now();toast(t('编辑器准备好后就能编辑，请稍候。','You can edit as soon as the editor is ready.'))}
 function setAsleep(on){for(const n of document.querySelectorAll('.document-toolbar button:not(.download-button),.document-toolbar select'))on?n.setAttribute('aria-disabled','true'):n.removeAttribute('aria-disabled');$('.document-toolbar').classList.toggle('asleep',on);renderWaiting()}
 // A message sent while the editor loads goes out by itself once the editor is ready.
@@ -136,7 +136,7 @@ async function showPreview(file){
  try{const p=await docxPreview(file.bytes);preview={file,paragraphs:p.paragraphs};el.innerHTML=p.html;$('#preview-badge').hidden=false}
  catch{preview={file,paragraphs:[]};el.innerHTML=`<article class="pv-sheet pv-message"><p>${esc(t('这份文档无法预览，编辑器准备好后会直接打开。',"This document can't be previewed; it will open as soon as the editor is ready."))}</p></article>`}
  const first=!prepStarted;el.scrollTop=0;el.hidden=false;$('#editor-cover').hidden=true;$('#prep-bar').hidden=false;
- if(first){prepStarted=Date.now();renderPrep(0);setInterval(()=>{if(state.previewing)renderPrep()},5000)}
+ if(first){prepStarted=Date.now();renderPrep(0);setTimeout(()=>{if(state.previewing&&!state.engineFailed)renderPrep()},30050)} // once, for the slow-connection wording
  setAsleep(true);render();renderCapabilities();
 }
 /** Imported while the engine loads: preview it now and make it the tab the editor opens when ready. */
@@ -174,10 +174,10 @@ async function swapPreview(){
  if(Date.now()-blockedAt<10000){clearTimeout(toastTimer);$('#toast').hidden=true}
  render();renderCapabilities();
  el.classList.add('fading');setTimeout(()=>{el.hidden=true;el.classList.remove('fading');el.innerHTML=''},matchMedia('(prefers-reduced-motion: reduce)').matches?0:150);
- $('#prep-text').textContent=t('编辑器已就绪','Editor ready');$('#prep-fill').style.width='100%';setTimeout(()=>{$('#prep-bar').hidden=true},1500);
+ $('#prep-bar').classList.remove('indeterminate');$('#prep-text').textContent=t('编辑器已就绪','Editor ready');$('#prep-fill').style.width='100%';setTimeout(()=>{$('#prep-bar').hidden=true},1500);
  sendQueued();
 }
-function newSession(){return new EditorSession({container:$('#editor-container'),store:state.store,onState:sessionState,onBusy:setBusy,onBoot:bootState,language,fonts:state.fonts})}
+function newSession(){const session=new EditorSession({container:$('#editor-container'),store:state.store,onState:sessionState,onBusy:setBusy,onBoot:bootState,language,fonts:state.fonts});session.frame.addEventListener('load',()=>session.frame.contentWindow?.addEventListener('blur',noteLeave));return session}
 /** A document naming a font category this boot didn't load: save, restart the editor with the union (engine is cached). */
 async function ensureFonts(file){
  const need=await fontCategoriesForFile(file);
@@ -558,7 +558,11 @@ async function clearLocalData(){
  leavingScope=true;state.store.close();
  try{await deleteScope(state.scope);location.reload()}catch(e){fail(e);setTimeout(()=>location.reload(),1500)}
 }
-window.addEventListener('focus',()=>{if(!state.aiRunning){refreshCapabilities();void checkScope()}});
+// Moving between the page and the editor frame also fires focus: ask the server again only after the user really left (to sign in, for example).
+let away=document.hidden;
+const noteLeave=()=>setTimeout(()=>{if(!document.hasFocus())away=true});
+window.addEventListener('blur',noteLeave);document.addEventListener('visibilitychange',()=>{if(document.hidden)away=true});
+window.addEventListener('focus',()=>{if(!state.aiRunning){if(away){away=false;refreshCapabilities()}void checkScope()}});
 async function start(){
  void refreshCapabilities();
  const unsupported=!window.isSecureContext||!window.crossOriginIsolated||typeof SharedArrayBuffer==='undefined';
@@ -571,7 +575,7 @@ async function start(){
  if(firstVisit){
   const project=temporary;
   const lines=en?['Service Agreement · Example','This fictional document is provided for editing and review practice.','Client: Northstar Design Studio','Provider: Cedar Consulting','1. Scope of services','The Provider shall deliver a project proposal and two rounds of revisions.','2. Payment','The Client shall pay the full fee within 30 days after delivery.','3. Acceptance','The Client shall confirm acceptance after receiving the deliverables.','4. Confidentiality','Both parties shall keep confidential information received during this engagement.','Try it: edit a clause, or select a sentence and ask AI for a clearer version.']:['服务合同 · 示例','本文件为虚构示例，用于体验文档编辑与审阅。','甲方：星河设计工作室','乙方：云杉咨询服务有限公司','第一条  服务内容','乙方向甲方提供项目方案及两轮修改服务。','第二条  付款安排','甲方应在交付后30日内支付全部服务费用。','第三条  交付与验收','甲方收到服务成果后进行验收并确认。','第四条  保密义务','双方对合作过程中获知的保密信息承担保密义务。','试一试：直接修改条款，或选中一句话，请 AI 提出更清晰的写法。'];
-  const sample=await state.store.createFile({projectId:project.id,name:t(...SAMPLE_NAMES),bytes:await createDocument(lines)});
+  const sample=await state.store.createFile({projectId:project.id,name:t(...SAMPLE_NAMES),bytes:await createDocument(lines,{title:true})});
   await state.store.setSetting('tabs:'+project.id,{tabs:[sample.id],activeId:sample.id});
  }
  const last=await state.store.getSetting('activeProject');state.projectId=state.projects.some(p=>p.id===last)?last:state.projects[0].id;state.files=await state.store.listFiles(state.projectId);state.messages=await historyStore.load(state.projectId);renderHistory();

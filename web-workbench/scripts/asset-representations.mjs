@@ -23,6 +23,12 @@ export function mapFontSelection(code){
   .replace(open,open+"    ...[\n")
   .replace(close,"    ].filter(f => __fontCategories == null || __fontCategories.includes(f.category)),\n"+close);
 }
+// The shared editor asks the desktop app for local system fonts before it boots. The web has none: skip the request.
+export function mapSystemFonts(code){
+ const start='loadSystemFonts().then((systemFonts) => startEditorEndpoint({';
+ if(code.split(start).length!==2)throw Error('Expected exactly one system font query');
+ return code.replace(start,'Promise.resolve([]).then((systemFonts) => startEditorEndpoint({');
+}
 export function mapFontFetching(code,transportModule){
  const original=`        const r = await fetch(f.url)
         if (!r.ok) { log('CJK font not found at ' + f.url + ' (skipping)'); return null }

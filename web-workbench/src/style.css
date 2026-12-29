@@ -61,7 +61,7 @@
 .preview-badge{margin-inline-start:8px;padding:1px 6px;border:1px solid var(--line);border-radius:var(--radius-4);font-size:var(--font-micro);color:var(--text-muted)}
 .prep-bar{display:flex;flex-direction:column;gap:3px;width:220px;margin-inline-end:8px}
 .prep-text{font-size:var(--font-tiny);color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.prep-line{height:2px;background:var(--line);border-radius:1px;overflow:hidden}.prep-line i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.prep-line{height:2px;background:var(--line);border-radius:1px;overflow:hidden}.prep-line i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}.prep-bar.indeterminate .prep-line i{width:35%;animation:boot-progress-slide 1.6s ease-in-out infinite}
 .prep-error{position:absolute;inset-inline:0;top:0;z-index:6;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;background:var(--danger-surface);border-bottom:1px solid var(--danger-line);font-size:var(--font-small);color:var(--danger-text)}
 .prep-error span{flex:1;min-width:240px}
 .prep-error button,.prep-error a{border:1px solid var(--danger-line);background:var(--surface);border-radius:var(--radius-4);padding:3px 6px;color:var(--danger-text);font-size:var(--font-tiny);white-space:nowrap}
