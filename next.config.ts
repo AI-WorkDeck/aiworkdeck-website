@@ -144,11 +144,6 @@ const nextConfig: NextConfig = {
           { key: "Cache-Control", value: "no-cache" },
         ],
       },
-      // The remote workbench page talks to this site's own cloud backend; the rest of /web stays local (dev-board#1918).
-      {
-        source: "/web/remote",
-        headers: [{ key: "Content-Security-Policy", value: `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: ${brandHosts().addin}; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'` }],
-      },
       // Pinned LOWA's Emscripten bindings generate JavaScript wrappers at runtime.
       // Limit that permission to the editor iframe and its workers, never the IDE or login.
       {
@@ -207,6 +202,11 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: contentSecurityPolicy("* file:") },
           { key: "X-Frame-Options", value: "ALLOWALL" },
         ],
+      },
+      // The remote workbench page talks to this site's own cloud backend; the rest of /web stays local (dev-board#1918).
+      {
+        source: "/web/remote",
+        headers: [{ key: "Content-Security-Policy", value: `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: ${brandHosts().addin}; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'` }],
       },
     ];
   },
