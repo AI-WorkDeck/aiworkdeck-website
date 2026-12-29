@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {validateToolCall,AGENT_LIMITS} from './agent-contract.js';
+import {fitZoom} from './editor.js';
 const byteLength=value=>new TextEncoder().encode(typeof value==='string'?value:JSON.stringify(value)).length;
 const bodyText=paragraphs=>paragraphs.map(p=>p.text).join('\n');
 const fail=code=>Object.assign(new Error(code),{code});
@@ -412,7 +413,7 @@ export class AgentEditor{
    // show(file) deliberately skips an already-open id. Restoration must force
    // a native load and use the CURRENT persisted version for the following CAS.
    await s.exec('load_document',{name:file.name,bytes:Array.from(run.checkpoint.bytes),authorName:'Web user'});
-   await s.exec('set_chrome',{all:false});await s.exec('set_zoom',{value:90});await s.exec('set_revision_view',{mode:'all'});
+   await s.exec('set_chrome',{all:false});await s.exec('set_zoom',{value:fitZoom(s.frame.clientWidth)});await s.exec('set_revision_view',{mode:'all'});
    const body=await this.body(run);
    if(body.text!==run.checkpoint.body)throw fail('RESTORE_VERIFICATION_FAILED');
    const tableState=await this.tableState(run);

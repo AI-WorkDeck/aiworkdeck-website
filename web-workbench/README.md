@@ -20,6 +20,8 @@ Open the printed localhost URL in current Chrome or Edge. The asset preparation 
 
 After building, `node tests/build-output.mjs` verifies the actual source archive against working sources and pinned vendor hashes. `node tests/runtime-browser.mjs` checks immediate runtime consumption, full-font readiness, explicit delivery failures and canceled transfers using the real built iframe. `node tests/fonts-browser.mjs` verifies four complete font families, original-font fallback, Chinese input, saved reload and actual DOCX download. Browser tests use local assets; they do not establish production latency or HTTP/2 behavior.
 
+`npm run test:undo-layout-browser` checks that undoing an AI run leaves the page where it was, at the same zoom and without a dark strip above it. It needs `npm run build` and `PUPPETEER_EXECUTABLE_PATH`.
+
 `npm run test:width-change-browser` checks that a new window width or zoom, which the engine counts as an edit, does not block undoing an AI run, mark the document unsaved, ask before leaving or stop a running AI, while a real edit still blocks the undo. Parts can be named: `undo refuse unsaved whileWorking`.
 
 `npm run test:late-fonts-browser` checks that fonts a document needs are added to the running editor without a restart, with nothing typed lost, and covers a failed download and the restart fallback. `npm run test:embedded-objects-browser` checks documents with embedded files (see below): read-only, nothing written back, the download is the original, also for files already stored in the browser. `npm run test:short-document-browser` checks that blank and one-line documents can be edited within seconds of a reload.

@@ -163,7 +163,7 @@ function editorPainted(){
  for(let k=0;k<d.length;k+=4){const v=d[k]+d[k+1]+d[k+2];if(v>735)white++;else if(d[k+3]===255)surround++}
  const n=d.length/4;return white/n>0.2&&surround/n>0.02;
 }
-/** The strip the engine leaves unpainted above its menu until the first resize (see openInEditor). */
+/** The strip the engine leaves unpainted above its menu until the first resize (see layOut). */
 function darkStrip(){
  const c=$('#editor-container iframe')?.contentDocument?.querySelector('#qtcanvas');if(!c?.width)return false;
  const g=new OffscreenCanvas(1,1).getContext('2d');
@@ -194,12 +194,12 @@ async function swapPreview(){
  sendQueued();
 }
 function newSession(){const session=new EditorSession({container:$('#editor-container'),store:state.store,onState:sessionState,onBusy:setBusy,onBoot:bootState,language,fonts:state.fonts});session.frame.addEventListener('load',()=>session.frame.contentWindow?.addEventListener('blur',noteLeave));return session}
-/** Shows a file, then nudges the engine to lay out its window again: it opens with a dark strip above the menu. */
 let shownZoom=0;
+/** After every load, nudges the engine to lay out its window again: it opens with a dark strip above the menu. */
+function layOut(){shownZoom=fitZoom(state.session.frame.clientWidth);state.session.frame.contentWindow?.dispatchEvent(new Event('resize'))}
 async function openInEditor(file){
  await state.session.show(file);
- if(!file)return;
- shownZoom=fitZoom(state.session.frame.clientWidth);state.session.frame.contentWindow?.dispatchEvent(new Event('resize'));
+ if(file)layOut();
 }
 // The page was fitted to the width it opened at: fit it again when the pane or the phone turns.
 // Zooming counts as a revision, which would stop a running AI edit, so it waits for that to end.
@@ -503,7 +503,7 @@ async function restoreAgent(id){
  const m=state.messages.find(m=>m.agent?.runId===id);if(!m||m.copiedHistory)return;
  if(!await modal({title:t('撤销本轮文档改动？','Undo this run’s changes?'),description:t('恢复到本轮 AI 开始前的文档。若此后已修改文档，恢复会被拒绝，避免覆盖你的改动。','Restore the document from before this AI run. If it has changed since, restoration is refused to protect your edits.'),confirm:t('恢复文档','Restore document')}))return;
  if(state.aiRunning||state.busy||restorableAgentRun!==id)return;
- await state.session.restoreAgent(id);m.restored=true;restorableAgentRun=null;renderMessages();await saveMessages();
+ await state.session.restoreAgent(id);layOut();m.restored=true;restorableAgentRun=null;renderMessages();await saveMessages();
 }
 
 async function sendChat(message){
