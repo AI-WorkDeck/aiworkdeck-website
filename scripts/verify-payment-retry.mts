@@ -32,7 +32,7 @@ const orders = (id: string) => getDb().prepare('SELECT outTradeNo, status, idemp
 
 // WeChat: a number is open until it is paid or closed; then it takes no new order with that number
 type State = 'NOTPAY' | 'SUCCESS' | 'CLOSED';
-const wechat = new Map<string, State>(); let down = false, asked = 0;
+const wechat = new Map<string, State>(); let down = false, asked = 0, received = price;
 wxpayAdapter.isConfigured = () => true;
 wxpayAdapter.createCharge = async ({ outTradeNo }) => {
   if (down) throw new Error('unreachable');
@@ -45,7 +45,7 @@ wxpayAdapter.queryCharge = async no => {
   if (++asked > 200) throw new Error('asks WeChat without an end');
   if (down) throw new Error('unreachable');
   const state = wechat.get(no);
-  return { channel: 'wxpay', outTradeNo: no, paid: state === 'SUCCESS', closed: state === 'CLOSED', amountMinor: price, currency: 'CNY', transactionId: `t-${no}` };
+  return { channel: 'wxpay', outTradeNo: no, paid: state === 'SUCCESS', closed: state === 'CLOSED', amountMinor: received, currency: 'CNY', transactionId: `t-${no}` };
 };
 
 { // asked again while it is open: the same order, so nobody can pay twice
@@ -97,8 +97,12 @@ wxpayAdapter.queryCharge = async no => {
 { // paid, but our own checks refuse it: a person has to look, nothing is credited and no second order made
   const u = await newUser('refused');
   const a = await buy(u.auth); wechat.set(a.outTradeNo, 'SUCCESS');
-  getDb().prepare('UPDATE orders SET currency = ? WHERE outTradeNo = ?').run('USD', a.outTradeNo);
+  received = price - 1;
   const b = await buy(u.auth); assert.equal(b.status, 409); assert.match(b.error, /manual verification/);
+  received = price;
+  // an order in another currency was not placed here: no payment is offered, WeChat is not asked
+  getDb().prepare('UPDATE orders SET currency = ? WHERE outTradeNo = ?').run('USD', a.outTradeNo); asked = 0;
+  const c = await buy(u.auth); assert.equal(c.status, 409); assert.equal(c.code, 'order_sold_elsewhere'); assert.equal(asked, 0);
   assert.equal(hasEntitlement(u.id, 'clipboard.unlimited'), false); assert.deepEqual(orders(u.id).map(o => o.status), ['pending']);
 }
 console.log('PASS asking again for a payment code: open, closed, new price, paid, WeChat down, closed by hand, no endless loop, needs a person');

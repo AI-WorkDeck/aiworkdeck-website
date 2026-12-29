@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
- * 国内站验证码的选路：公富账号先发，看回执，没送达就由资易账号用同一个码补发。
+ * 国内站验证码的选路：第二账号先发，看回执，没送达就由原账号用同一个码补发。
  *
  * 开关是 `data/sms-route.json`：`{"gongfuPercent":100,"receiptTimeoutSec":15}`，每次请求现读，改完即生效。
  * 文件缺失或写坏 = 0，全部走资易，与没有这个功能时一样。
@@ -13,6 +13,7 @@ import fs from 'fs';
 import path from 'path';
 import { getDb } from './db';
 import { sendNotifyMail } from './mail-notify';
+import { brandName } from './brand';
 
 const CONFIG_FILE = path.join(process.cwd(), 'data', 'sms-route.json');
 const DEFAULT_RECEIPT_TIMEOUT_SEC = 15;
@@ -82,8 +83,8 @@ function alertResendFailed(id: number | null): void {
   lastAlertAt = Date.now();
   void sendNotifyMail({
     to: process.env.AWD_COST_ALERT_EMAIL,
-    subject: '[AI WorkDeck] 验证码补发失败',
-    text: '公富账号没有送达，资易账号补发也失败了，用户可能收不到验证码。请检查两个短信账号的余额与状态。\n',
+    subject: `[${brandName('zh')}] 验证码补发失败`,
+    text: '第二账号没有送达，原账号补发也失败了，用户可能收不到验证码。请检查两个短信账号的余额与状态。\n',
   });
 }
 

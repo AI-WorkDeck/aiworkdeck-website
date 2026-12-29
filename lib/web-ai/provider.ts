@@ -7,6 +7,7 @@ import { getExchangeRateInfo } from '../ai-config';
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { LIMITS, PRICE_CAP, WEB_MODEL, WebError, messagesFor, validateAgentCall, type AgentToolCall, type WebInput, type WebPrice } from './contract';
 import { AGENT_LIMITS, AGENT_TOOLS } from '../../web-workbench/src/agent-contract.js';
+import { brandHeaderName } from '@/lib/brand';
 const API = 'https://openrouter.ai/api/v1';
 /** Dependency injection exists only for isolated tests; never selected by request/env URL. */
 /** onSubmit runs after all preparation, directly before the request leaves; throwing there means nothing was sent. */
@@ -37,7 +38,7 @@ export async function streamCompletion(apiKey: string, input: WebInput, hooks: P
   if(domestic&&(!model||model.priceTiers.some(t=>t.input>PRICE_CAP.prompt*exchangeRate||t.output>PRICE_CAP.completion*exchangeRate)))throw new ProviderRejected(400);
   const routing=domestic?undefined:(await zeroRetentionRouting(WEB_MODEL)).provider;
   hooks.onSubmit?.();
-  let response = await fetcher(`${domestic?bailianConfig().baseUrl:API}/chat/completions`, { method:'POST',headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json','X-OpenRouter-Title':'AI WorkDeck Web'},
+  let response = await fetcher(`${domestic?bailianConfig().baseUrl:API}/chat/completions`, { method:'POST',headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json','X-OpenRouter-Title':`${brandHeaderName} Web`},
     signal:AbortSignal.timeout(LIMITS.timeoutMs), body:JSON.stringify({model:WEB_MODEL,messages:messagesFor(input),max_tokens:maxTokens,temperature:0.3,stream:true,stream_options:{include_usage:true},...(domestic?{enable_thinking:false}:{provider:{...routing,max_price:{prompt:Math.min(PRICE_CAP.prompt,routing!.max_price?.prompt??PRICE_CAP.prompt),completion:Math.min(PRICE_CAP.completion,routing!.max_price?.completion??PRICE_CAP.completion),request:PRICE_CAP.request},allow_fallbacks:true,require_parameters:true}}),...(input.mode==='rewrite'?{response_format:{type:'json_object'}}:{}),...(input.mode==='agent'?{tools:AGENT_TOOLS,tool_choice:input.agentStep===3?'none':'auto'}:{})}) });
   // Only definitive request rejection is known to be unbilled. 5xx/408/connection loss are uncertain.
   if ([400,401,402,403,404,413,422,429].includes(response.status)) { await response.body?.cancel(); throw new ProviderRejected(response.status); }

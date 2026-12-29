@@ -38,7 +38,7 @@ import { RequestSection } from './RequestSection';
 import { TermsConsentCard } from './TermsConsentCard';
 import { CrossBorderConsent } from './CrossBorderConsent';
 import { consentCard, crossBorderState, needsCrossBorderConsent, needsTermsConsent, termsCardHidden, TERMS_VERSION, websitePaymentClosed } from '@/lib/terms-consent';
-import { PREVIOUS_COMPANY, previousVersionOf } from '@/content/legal/previous-intl';
+import { PREVIOUS_COMPANY, previousVersionOf } from '@/lib/operator-change.generated';
 import { previousTextsPath } from '@/content/legal/previous-link';
 import { legalShownIn } from '@/content/legal/shown-language';
 import { BindPhoneGate } from './BindPhoneGate';
@@ -50,6 +50,8 @@ import { codeChannelReady } from '@/lib/login-channel';
 import { captchaClientConfig } from '@/lib/captcha';
 import { NOINDEX } from '@/lib/page-metadata';
 import { refreshBqtSnapshot } from '@/lib/bqt-account';
+import { brand } from '@/lib/brand';
+import { MEMBERSHIP_TIERS, SELLS_ITEMS, SELLS_PRO, SELLS_TOP_UP, SELLS_UNLOCKS } from '@/lib/features';
 import { bqtProRightsUntil } from '@/lib/bqt-member';
 import { accountRequestsEnabled } from '@/lib/account-request-policy';
 import { listOwnRequests, openRequestNotice } from '@/lib/account-requests';
@@ -144,6 +146,8 @@ export default async function AccountPage({
     const mustBindPhone = gateForUser(user) === 'must_bind';
     const postpaid = cloudState(user.id);
     const postpaidNeedsAttention = postpaid.cloudAccess.frozen || postpaid.billing.debtCents > 0 || postpaid.billing.accepted;
+    // Another brand shows the terms for paid cloud space only when its server sells it (AWD_POSTPAID_ENABLED).
+    const offersPostpaid = brand.isDefault || (SELLS_TOP_UP && postpaid.billing.acceptEnabled);
     const introOffer = getProIntroQuote(getDb(), user.id);
 
     const transfer = crossBorderState(user.id);
@@ -174,7 +178,7 @@ export default async function AccountPage({
 
                 {transfer && <CrossBorderConsent lang={lang} copy={ta.termsConsent} withdrawnOn={transfer.action === 'withdrawn' ? formatJoined(transfer.at, lang) : undefined} />}
 
-                {/* 北京公富的老账户暂不开放换约时，代替同意卡片的一句 */}
+                {/* 境内公司的老账户暂不开放换约时，代替同意卡片的一句 */}
                 {!card && needsCrossBorderConsent(user) && (
                     <p lang={legalShownIn(lang) ? 'en' : undefined} dir={legalShownIn(lang) ? 'ltr' : undefined} className="mb-6 max-w-3xl rounded-xl border border-king-forest/25 bg-white p-5 text-sm leading-relaxed text-neutral-gray-dark">{ta.termsConsent.staysPut}</p>
                 )}
@@ -218,7 +222,7 @@ export default async function AccountPage({
 
                 {postpaidNeedsAttention && <PostpaidSection lang={lang} dict={dict} initial={postpaid} />}
 
-                <SubscriptionSection
+                {(SELLS_PRO || bqtMember) && <SubscriptionSection
                     lang={lang}
                     dict={dict}
                     entitlement={listEntitlements(user.id).find(e => e.feature === 'pro') ?? null}
@@ -227,7 +231,7 @@ export default async function AccountPage({
                     bqtMember={bqtMember}
                     introOffer={introOffer}
                     paymentClosed={paymentClosed}
-                />
+                />}
 
                 {/* 桌面连接（AWD Key）：新用户登录后唯一必须做的事，排在最前，
                     别让人为了拿一把 Key 先滚过钱包 */}
@@ -249,15 +253,15 @@ export default async function AccountPage({
                     <WalletSection lang={lang} dict={dict} paymentClosed={paymentClosed} />
                 </div>
                 {/* 会员等级：紧邻钱包，同属「资产」分组 */}
-                <MembershipSection lang={lang} dict={dict} />
+                {MEMBERSHIP_TIERS && <MembershipSection lang={lang} dict={dict} />}
                 {/* 已购与创作者收益（PR-W3） */}
-                <PurchasesSection lang={lang} dict={dict} />
-                {!postpaidNeedsAttention && <PostpaidSection lang={lang} dict={dict} initial={postpaid} />}
+                {(SELLS_ITEMS || SELLS_UNLOCKS) && <PurchasesSection lang={lang} dict={dict} />}
+                {!postpaidNeedsAttention && offersPostpaid && <PostpaidSection lang={lang} dict={dict} initial={postpaid} />}
 
                 <GroupHeading>{ta.groupCreate}</GroupHeading>
                 <div className="mb-6 rounded-xl border border-neutral-gray-light bg-white p-5">
                     <h2 className="text-xl font-semibold text-neutral-dark-bg">{ta.developerCenterTitle}</h2>
-                    <p className="my-3 text-sm text-neutral-gray-medium">{ta.developerCenterDesc}</p>
+                    {SELLS_ITEMS ? <p className="my-3 text-sm text-neutral-gray-medium">{ta.developerCenterDesc}</p> : <div className="my-3" />}
                     <Link href={`/${lang}/plugins/developer`}><Button variant="accent" size="sm">{ta.developerCenterCta}</Button></Link>
                 </div>
                 <div id="creations" className="scroll-mt-28">

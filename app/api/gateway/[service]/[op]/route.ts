@@ -125,7 +125,7 @@ export async function POST(
 
     let result: Awaited<ReturnType<typeof run>>;
     try {
-        result = await run(body, adapterContext(user.id, controller.signal));
+        result = await run(body, adapterContext(user.id, controller.signal, resolveRequestLocale(request)));
     } catch (e) {
         return failed(e);
     } finally {

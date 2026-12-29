@@ -6,8 +6,8 @@
         "我們不會。"
       ],
       [
-        "國內版平台模型請求經 AI WorkDeck 伺服器轉發至阿里雲百鍊；國際版使用 OpenRouter。模型服務商按各自的隱私權政策處理請求，具體處理地域以所選模型的服務說明為準。",
-        "平台 AI 的請求經 AI WorkDeck 伺服器轉發至阿里雲百煉。阿里雲說明不會用你的資料訓練模型；MiniMax 公布的隱私權政策寫明，去識別化後的輸入和輸出可能用於訓練。一部分模型可能在中國內地以外處理，使用前會單獨徵得你同意。各模型的情況見模型與接收方名單。"
+        "國內版平台模型請求經 [[brand]] 伺服器轉發至阿里雲百鍊；國際版使用 OpenRouter。模型服務商按各自的隱私權政策處理請求，具體處理地域以所選模型的服務說明為準。",
+        "平台 AI 的請求經 [[brand]] 伺服器轉發至阿里雲百煉。阿里雲說明不會用你的資料訓練模型；MiniMax 公布的隱私權政策寫明，去識別化後的輸入和輸出可能用於訓練。一部分模型可能在中國內地以外處理，使用前會單獨徵得你同意。各模型的情況見模型與接收方名單。"
       ]
     ],
     "local": [
@@ -24,8 +24,8 @@
         "当社が学習に使うことはありません。"
       ],
       [
-        "中国本土向けサイトでは、プラットフォームのAIリクエストはAI WorkDeckのサーバーを経由してAlibaba Cloud Model Studio (Bailian)に送信されます。国際向けサイトでは、プラットフォームのAIにOpenRouterを使用しています。各サービスは、それぞれのプライバシーポリシーおよびモデルごとの処理地域に関する条件に従ってリクエストを処理します。",
-        "プラットフォーム AI へのリクエストは、AI WorkDeck のサーバーを経由して Alibaba Cloud Model Studio（百錬）に送信されます。Alibaba Cloud は、お客様のデータをモデルの学習に使用しないと説明しています。MiniMax が公開しているプライバシーポリシーには、個人を特定できないよう処理した入力と出力を学習に使用する場合があると記載されています。一部のモデルは中国本土外で処理される場合があり、使用前にお客様の個別の同意をいただきます。各モデルについては、モデルと受領者の一覧をご覧ください。"
+        "中国本土向けサイトでは、プラットフォームのAIリクエストは[[brand]]のサーバーを経由してAlibaba Cloud Model Studio (Bailian)に送信されます。国際向けサイトでは、プラットフォームのAIにOpenRouterを使用しています。各サービスは、それぞれのプライバシーポリシーおよびモデルごとの処理地域に関する条件に従ってリクエストを処理します。",
+        "プラットフォーム AI へのリクエストは、[[brand]] のサーバーを経由して Alibaba Cloud Model Studio（百錬）に送信されます。Alibaba Cloud は、お客様のデータをモデルの学習に使用しないと説明しています。MiniMax が公開しているプライバシーポリシーには、個人を特定できないよう処理した入力と出力を学習に使用する場合があると記載されています。一部のモデルは中国本土外で処理される場合があり、使用前にお客様の個別の同意をいただきます。各モデルについては、モデルと受領者の一覧をご覧ください。"
       ]
     ],
     "local": [
@@ -42,8 +42,8 @@
         "당사는 사용하지 않습니다."
       ],
       [
-        "중국 본토 사이트에서는 플랫폼 AI 요청이 AI WorkDeck 서버를 거쳐 Alibaba Cloud Model Studio (Bailian)로 전달되며, 국제 사이트에서는 플랫폼 AI가 OpenRouter를 사용합니다. 각 서비스는 자체 개인정보처리방침과 모델별 처리 지역 조건에 따라 요청을 처리합니다.",
-        "플랫폼 AI 요청은 AI WorkDeck 서버를 거쳐 Alibaba Cloud Model Studio(Bailian)로 전송됩니다. Alibaba Cloud는 귀하의 데이터로 모델을 학습시키지 않는다고 밝히고 있습니다. MiniMax가 공개한 개인정보 처리방침에는 비식별 처리된 입력과 출력이 학습에 사용될 수 있다고 적혀 있습니다. 일부 모델은 중국 본토 밖에서 처리될 수 있으며, 사용하기 전에 귀하의 별도 동의를 받습니다. 모델별 내용은 모델 및 수신자 목록을 참조하십시오."
+        "중국 본토 사이트에서는 플랫폼 AI 요청이 [[brand]] 서버를 거쳐 Alibaba Cloud Model Studio (Bailian)로 전달되며, 국제 사이트에서는 플랫폼 AI가 OpenRouter를 사용합니다. 각 서비스는 자체 개인정보처리방침과 모델별 처리 지역 조건에 따라 요청을 처리합니다.",
+        "플랫폼 AI 요청은 [[brand]] 서버를 거쳐 Alibaba Cloud Model Studio(Bailian)로 전송됩니다. Alibaba Cloud는 귀하의 데이터로 모델을 학습시키지 않는다고 밝히고 있습니다. MiniMax가 공개한 개인정보 처리방침에는 비식별 처리된 입력과 출력이 학습에 사용될 수 있다고 적혀 있습니다. 일부 모델은 중국 본토 밖에서 처리될 수 있으며, 사용하기 전에 귀하의 별도 동의를 받습니다. 모델별 내용은 모델 및 수신자 목록을 참조하십시오."
       ]
     ],
     "local": [
@@ -60,8 +60,8 @@
         "Pas par nous."
       ],
       [
-        "Sur le site de Chine continentale, les requêtes d’IA de la plateforme transitent par les serveurs d’AI WorkDeck vers Alibaba Cloud Model Studio (Bailian) ; sur les sites internationaux, l’IA de la plateforme utilise OpenRouter. Chaque service traite les requêtes conformément à sa propre politique de confidentialité et aux conditions relatives à la région de traitement propres à chaque modèle.",
-        "Les requêtes adressées à l’IA de la plateforme passent par les serveurs d’AI WorkDeck vers Alibaba Cloud Model Studio (Bailian). Alibaba Cloud déclare ne pas entraîner de modèles avec vos données ; la politique de confidentialité publiée par MiniMax indique que les entrées et sorties dépersonnalisées peuvent servir à l’entraînement. Certains modèles peuvent être traités hors de Chine continentale ; nous vous demandons un consentement distinct avant de les utiliser. Pour chaque modèle, consultez la liste des modèles et des destinataires."
+        "Sur le site de Chine continentale, les requêtes d’IA de la plateforme transitent par les serveurs d’[[brand]] vers Alibaba Cloud Model Studio (Bailian) ; sur les sites internationaux, l’IA de la plateforme utilise OpenRouter. Chaque service traite les requêtes conformément à sa propre politique de confidentialité et aux conditions relatives à la région de traitement propres à chaque modèle.",
+        "Les requêtes adressées à l’IA de la plateforme passent par les serveurs d’[[brand]] vers Alibaba Cloud Model Studio (Bailian). Alibaba Cloud déclare ne pas entraîner de modèles avec vos données ; la politique de confidentialité publiée par MiniMax indique que les entrées et sorties dépersonnalisées peuvent servir à l’entraînement. Certains modèles peuvent être traités hors de Chine continentale ; nous vous demandons un consentement distinct avant de les utiliser. Pour chaque modèle, consultez la liste des modèles et des destinataires."
       ]
     ],
     "local": [
@@ -78,8 +78,8 @@
         "Durch uns nicht."
       ],
       [
-        "Auf der Website für das chinesische Festland werden KI-Anfragen der Plattform über AI WorkDeck-Server an Alibaba Cloud Model Studio (Bailian) weitergeleitet; auf den internationalen Websites nutzt die Plattform-KI OpenRouter. Jeder Dienst verarbeitet Anfragen nach seiner eigenen Datenschutzerklärung und den modellspezifischen Bedingungen zur Verarbeitungsregion.",
-        "Anfragen an die Plattform-KI laufen über die Server von AI WorkDeck zu Alibaba Cloud Model Studio (Bailian). Alibaba Cloud erklärt, keine Modelle mit Ihren Daten zu trainieren; in der veröffentlichten Datenschutzerklärung von MiniMax steht, dass de-identifizierte Ein- und Ausgaben für das Training verwendet werden können. Einige Modelle können außerhalb Festlandchinas verarbeitet werden; vor ihrer Nutzung bitten wir Sie um Ihre gesonderte Einwilligung. Angaben zu jedem Modell finden Sie in der Liste der Modelle und Empfänger."
+        "Auf der Website für das chinesische Festland werden KI-Anfragen der Plattform über [[brand]]-Server an Alibaba Cloud Model Studio (Bailian) weitergeleitet; auf den internationalen Websites nutzt die Plattform-KI OpenRouter. Jeder Dienst verarbeitet Anfragen nach seiner eigenen Datenschutzerklärung und den modellspezifischen Bedingungen zur Verarbeitungsregion.",
+        "Anfragen an die Plattform-KI laufen über die Server von [[brand]] zu Alibaba Cloud Model Studio (Bailian). Alibaba Cloud erklärt, keine Modelle mit Ihren Daten zu trainieren; in der veröffentlichten Datenschutzerklärung von MiniMax steht, dass de-identifizierte Ein- und Ausgaben für das Training verwendet werden können. Einige Modelle können außerhalb Festlandchinas verarbeitet werden; vor ihrer Nutzung bitten wir Sie um Ihre gesonderte Einwilligung. Angaben zu jedem Modell finden Sie in der Liste der Modelle und Empfänger."
       ]
     ],
     "local": [
@@ -96,8 +96,8 @@
         "Nosotros no lo hacemos."
       ],
       [
-        "En el sitio de China continental, las solicitudes de IA de la plataforma pasan por los servidores de AI WorkDeck hacia Alibaba Cloud Model Studio (Bailian); en los sitios internacionales, la IA de la plataforma utiliza OpenRouter. Cada servicio trata las solicitudes conforme a su propia política de privacidad y a las condiciones de región de procesamiento específicas de cada modelo.",
-        "Las solicitudes a la IA de la plataforma pasan por los servidores de AI WorkDeck hacia Alibaba Cloud Model Studio (Bailian). Alibaba Cloud declara que no entrena modelos con sus datos; la política de privacidad publicada por MiniMax indica que las entradas y salidas desidentificadas pueden utilizarse para el entrenamiento. Algunos modelos pueden procesarse fuera de China continental, y le pedimos su consentimiento por separado antes de utilizarlos. Para cada modelo, consulte la lista de modelos y destinatarios."
+        "En el sitio de China continental, las solicitudes de IA de la plataforma pasan por los servidores de [[brand]] hacia Alibaba Cloud Model Studio (Bailian); en los sitios internacionales, la IA de la plataforma utiliza OpenRouter. Cada servicio trata las solicitudes conforme a su propia política de privacidad y a las condiciones de región de procesamiento específicas de cada modelo.",
+        "Las solicitudes a la IA de la plataforma pasan por los servidores de [[brand]] hacia Alibaba Cloud Model Studio (Bailian). Alibaba Cloud declara que no entrena modelos con sus datos; la política de privacidad publicada por MiniMax indica que las entradas y salidas desidentificadas pueden utilizarse para el entrenamiento. Algunos modelos pueden procesarse fuera de China continental, y le pedimos su consentimiento por separado antes de utilizarlos. Para cada modelo, consulte la lista de modelos y destinatarios."
       ]
     ],
     "local": [
@@ -114,8 +114,8 @@
         "Noi no."
       ],
       [
-        "Sul sito per la Cina continentale, le richieste AI della piattaforma transitano attraverso i server di AI WorkDeck verso Alibaba Cloud Model Studio (Bailian); sui siti internazionali, l’AI della piattaforma utilizza OpenRouter. Ciascun servizio tratta le richieste secondo la propria informativa sulla privacy e le condizioni sulla regione di elaborazione specifiche di ogni modello.",
-        "Le richieste all’IA della piattaforma passano dai server di AI WorkDeck ad Alibaba Cloud Model Studio (Bailian). Alibaba Cloud dichiara di non addestrare modelli con i Suoi dati; l’informativa sulla privacy pubblicata da MiniMax indica che input e output deidentificati possono essere usati per l’addestramento. Alcuni modelli possono essere elaborati fuori dalla Cina continentale e, prima di usarli, Le chiediamo un consenso separato. Per ciascun modello, consulti l’elenco dei modelli e dei destinatari."
+        "Sul sito per la Cina continentale, le richieste AI della piattaforma transitano attraverso i server di [[brand]] verso Alibaba Cloud Model Studio (Bailian); sui siti internazionali, l’AI della piattaforma utilizza OpenRouter. Ciascun servizio tratta le richieste secondo la propria informativa sulla privacy e le condizioni sulla regione di elaborazione specifiche di ogni modello.",
+        "Le richieste all’IA della piattaforma passano dai server di [[brand]] ad Alibaba Cloud Model Studio (Bailian). Alibaba Cloud dichiara di non addestrare modelli con i Suoi dati; l’informativa sulla privacy pubblicata da MiniMax indica che input e output deidentificati possono essere usati per l’addestramento. Alcuni modelli possono essere elaborati fuori dalla Cina continentale e, prima di usarli, Le chiediamo un consenso separato. Per ciascun modello, consulti l’elenco dei modelli e dei destinatari."
       ]
     ],
     "local": [
@@ -132,8 +132,8 @@
         "Nós, não."
       ],
       [
-        "No site da China continental, as solicitações de IA da plataforma passam pelos servidores do AI WorkDeck até o Alibaba Cloud Model Studio (Bailian); nos sites internacionais, a IA da plataforma usa o OpenRouter. Cada serviço trata as solicitações de acordo com a sua própria política de privacidade e com os termos de região de processamento específicos de cada modelo.",
-        "As solicitações à IA da plataforma passam pelos servidores do AI WorkDeck até o Alibaba Cloud Model Studio (Bailian). A Alibaba Cloud declara que não treina modelos com os seus dados; a política de privacidade publicada pela MiniMax informa que entradas e saídas desidentificadas podem ser usadas para treinamento. Alguns modelos podem ser processados fora da China continental, e pedimos o seu consentimento separado antes de usá-los. Para cada modelo, consulte a lista de modelos e destinatários."
+        "No site da China continental, as solicitações de IA da plataforma passam pelos servidores do [[brand]] até o Alibaba Cloud Model Studio (Bailian); nos sites internacionais, a IA da plataforma usa o OpenRouter. Cada serviço trata as solicitações de acordo com a sua própria política de privacidade e com os termos de região de processamento específicos de cada modelo.",
+        "As solicitações à IA da plataforma passam pelos servidores do [[brand]] até o Alibaba Cloud Model Studio (Bailian). A Alibaba Cloud declara que não treina modelos com os seus dados; a política de privacidade publicada pela MiniMax informa que entradas e saídas desidentificadas podem ser usadas para treinamento. Alguns modelos podem ser processados fora da China continental, e pedimos o seu consentimento separado antes de usá-los. Para cada modelo, consulte a lista de modelos e destinatários."
       ]
     ],
     "local": [
@@ -150,8 +150,8 @@
         "Wij doen dat niet."
       ],
       [
-        "Op de site voor het Chinese vasteland lopen AI-verzoeken van het platform via de servers van AI WorkDeck naar Alibaba Cloud Model Studio (Bailian); op de internationale sites gebruikt de platform-AI OpenRouter. Elke dienst verwerkt verzoeken volgens zijn eigen privacybeleid en de modelspecifieke voorwaarden voor de verwerkingsregio.",
-        "Verzoeken aan de platform-AI lopen via de servers van AI WorkDeck naar Alibaba Cloud Model Studio (Bailian). Alibaba Cloud verklaart dat het geen modellen traint met uw gegevens; in het gepubliceerde privacybeleid van MiniMax staat dat gede-identificeerde invoer en uitvoer voor training kunnen worden gebruikt. Sommige modellen kunnen buiten het Chinese vasteland worden verwerkt; voordat u ze gebruikt, vragen wij uw afzonderlijke toestemming. Zie voor elk model de lijst van modellen en ontvangers."
+        "Op de site voor het Chinese vasteland lopen AI-verzoeken van het platform via de servers van [[brand]] naar Alibaba Cloud Model Studio (Bailian); op de internationale sites gebruikt de platform-AI OpenRouter. Elke dienst verwerkt verzoeken volgens zijn eigen privacybeleid en de modelspecifieke voorwaarden voor de verwerkingsregio.",
+        "Verzoeken aan de platform-AI lopen via de servers van [[brand]] naar Alibaba Cloud Model Studio (Bailian). Alibaba Cloud verklaart dat het geen modellen traint met uw gegevens; in het gepubliceerde privacybeleid van MiniMax staat dat gede-identificeerde invoer en uitvoer voor training kunnen worden gebruikt. Sommige modellen kunnen buiten het Chinese vasteland worden verwerkt; voordat u ze gebruikt, vragen wij uw afzonderlijke toestemming. Zie voor elk model de lijst van modellen en ontvangers."
       ]
     ],
     "local": [
@@ -168,8 +168,8 @@
         "Мы — нет."
       ],
       [
-        "На сайте для материкового Китая запросы к AI платформы проходят через серверы AI WorkDeck в Alibaba Cloud Model Studio (Bailian); на международных сайтах AI платформы использует OpenRouter. Каждый сервис обрабатывает запросы в соответствии со своей политикой конфиденциальности и условиями о регионе обработки для конкретной модели.",
-        "Запросы к ИИ платформы проходят через серверы AI WorkDeck в Alibaba Cloud Model Studio (Bailian). Alibaba Cloud заявляет, что не обучает модели на ваших данных; в опубликованной политике конфиденциальности MiniMax указано, что обезличенные входные и выходные данные могут использоваться для обучения. Некоторые модели могут обрабатывать данные за пределами материкового Китая, и перед их использованием мы запрашиваем ваше отдельное согласие. Сведения о каждой модели приведены в списке моделей и получателей."
+        "На сайте для материкового Китая запросы к AI платформы проходят через серверы [[brand]] в Alibaba Cloud Model Studio (Bailian); на международных сайтах AI платформы использует OpenRouter. Каждый сервис обрабатывает запросы в соответствии со своей политикой конфиденциальности и условиями о регионе обработки для конкретной модели.",
+        "Запросы к ИИ платформы проходят через серверы [[brand]] в Alibaba Cloud Model Studio (Bailian). Alibaba Cloud заявляет, что не обучает модели на ваших данных; в опубликованной политике конфиденциальности MiniMax указано, что обезличенные входные и выходные данные могут использоваться для обучения. Некоторые модели могут обрабатывать данные за пределами материкового Китая, и перед их использованием мы запрашиваем ваше отдельное согласие. Сведения о каждой модели приведены в списке моделей и получателей."
       ]
     ],
     "local": [
@@ -186,8 +186,8 @@
         "Kami tidak melakukannya."
       ],
       [
-        "Di situs Tiongkok daratan, permintaan AI platform melewati server AI WorkDeck menuju Alibaba Cloud Model Studio (Bailian); di situs internasional, AI platform menggunakan OpenRouter. Setiap layanan menangani permintaan berdasarkan kebijakan privasinya sendiri dan ketentuan wilayah pemrosesan yang spesifik untuk tiap model.",
-        "Permintaan ke AI platform diteruskan melalui server AI WorkDeck ke Alibaba Cloud Model Studio (Bailian). Alibaba Cloud menyatakan tidak melatih model dengan data Anda; kebijakan privasi yang diterbitkan MiniMax menyebutkan bahwa masukan dan keluaran yang telah dihilangkan identitasnya dapat digunakan untuk pelatihan. Beberapa model dapat diproses di luar Tiongkok daratan, dan kami meminta persetujuan terpisah dari Anda sebelum menggunakannya. Untuk setiap model, lihat daftar model dan penerima."
+        "Di situs Tiongkok daratan, permintaan AI platform melewati server [[brand]] menuju Alibaba Cloud Model Studio (Bailian); di situs internasional, AI platform menggunakan OpenRouter. Setiap layanan menangani permintaan berdasarkan kebijakan privasinya sendiri dan ketentuan wilayah pemrosesan yang spesifik untuk tiap model.",
+        "Permintaan ke AI platform diteruskan melalui server [[brand]] ke Alibaba Cloud Model Studio (Bailian). Alibaba Cloud menyatakan tidak melatih model dengan data Anda; kebijakan privasi yang diterbitkan MiniMax menyebutkan bahwa masukan dan keluaran yang telah dihilangkan identitasnya dapat digunakan untuk pelatihan. Beberapa model dapat diproses di luar Tiongkok daratan, dan kami meminta persetujuan terpisah dari Anda sebelum menggunakannya. Untuk setiap model, lihat daftar model dan penerima."
       ]
     ],
     "local": [
@@ -204,8 +204,8 @@
         "Kami tidak berbuat demikian."
       ],
       [
-        "Di laman tanah besar China, permintaan AI platform melalui pelayan AI WorkDeck ke Alibaba Cloud Model Studio (Bailian); di laman antarabangsa, AI platform menggunakan OpenRouter. Setiap perkhidmatan mengendalikan permintaan di bawah dasar privasinya sendiri dan terma wilayah pemprosesan khusus bagi setiap model.",
-        "Permintaan kepada AI platform dihantar melalui pelayan AI WorkDeck ke Alibaba Cloud Model Studio (Bailian). Alibaba Cloud menyatakan bahawa ia tidak melatih model dengan data anda; dasar privasi yang diterbitkan oleh MiniMax menyebut bahawa input dan output yang telah dinyahkenal pasti boleh digunakan untuk latihan. Sesetengah model mungkin diproses di luar tanah besar China, dan kami meminta persetujuan berasingan anda sebelum menggunakannya. Untuk setiap model, lihat senarai model dan penerima."
+        "Di laman tanah besar China, permintaan AI platform melalui pelayan [[brand]] ke Alibaba Cloud Model Studio (Bailian); di laman antarabangsa, AI platform menggunakan OpenRouter. Setiap perkhidmatan mengendalikan permintaan di bawah dasar privasinya sendiri dan terma wilayah pemprosesan khusus bagi setiap model.",
+        "Permintaan kepada AI platform dihantar melalui pelayan [[brand]] ke Alibaba Cloud Model Studio (Bailian). Alibaba Cloud menyatakan bahawa ia tidak melatih model dengan data anda; dasar privasi yang diterbitkan oleh MiniMax menyebut bahawa input dan output yang telah dinyahkenal pasti boleh digunakan untuk latihan. Sesetengah model mungkin diproses di luar tanah besar China, dan kami meminta persetujuan berasingan anda sebelum menggunakannya. Untuk setiap model, lihat senarai model dan penerima."
       ]
     ],
     "local": [
@@ -222,8 +222,8 @@
         "Chúng tôi thì không."
       ],
       [
-        "Trên trang dành cho Trung Quốc đại lục, các yêu cầu AI của nền tảng đi qua máy chủ AI WorkDeck đến Alibaba Cloud Model Studio (Bailian); trên các trang quốc tế, AI của nền tảng sử dụng OpenRouter. Mỗi dịch vụ xử lý yêu cầu theo chính sách quyền riêng tư của mình và các điều khoản về khu vực xử lý riêng cho từng mô hình.",
-        "Yêu cầu gửi tới AI của nền tảng đi qua máy chủ của AI WorkDeck đến Alibaba Cloud Model Studio (Bailian). Alibaba Cloud tuyên bố không dùng dữ liệu của bạn để huấn luyện mô hình; chính sách quyền riêng tư do MiniMax công bố nêu rằng dữ liệu đầu vào và đầu ra đã khử định danh có thể được dùng để huấn luyện. Một số mô hình có thể được xử lý bên ngoài Trung Quốc đại lục, và chúng tôi xin sự đồng ý riêng của bạn trước khi sử dụng. Với từng mô hình, hãy xem danh sách mô hình và bên nhận."
+        "Trên trang dành cho Trung Quốc đại lục, các yêu cầu AI của nền tảng đi qua máy chủ [[brand]] đến Alibaba Cloud Model Studio (Bailian); trên các trang quốc tế, AI của nền tảng sử dụng OpenRouter. Mỗi dịch vụ xử lý yêu cầu theo chính sách quyền riêng tư của mình và các điều khoản về khu vực xử lý riêng cho từng mô hình.",
+        "Yêu cầu gửi tới AI của nền tảng đi qua máy chủ của [[brand]] đến Alibaba Cloud Model Studio (Bailian). Alibaba Cloud tuyên bố không dùng dữ liệu của bạn để huấn luyện mô hình; chính sách quyền riêng tư do MiniMax công bố nêu rằng dữ liệu đầu vào và đầu ra đã khử định danh có thể được dùng để huấn luyện. Một số mô hình có thể được xử lý bên ngoài Trung Quốc đại lục, và chúng tôi xin sự đồng ý riêng của bạn trước khi sử dụng. Với từng mô hình, hãy xem danh sách mô hình và bên nhận."
       ]
     ],
     "local": [
@@ -240,8 +240,8 @@
         "Biz kullanmıyoruz."
       ],
       [
-        "Çin anakarası sitesinde platform yapay zeka istekleri AI WorkDeck sunucuları üzerinden Alibaba Cloud Model Studio (Bailian) hizmetine iletilir; uluslararası sitelerde platform yapay zekası OpenRouter kullanır. Her hizmet, istekleri kendi gizlilik politikasına ve modele özgü işleme bölgesi koşullarına göre işler.",
-        "Platform yapay zekâsına gönderilen istekler AI WorkDeck sunucularından geçerek Alibaba Cloud Model Studio’ya (Bailian) iletilir. Alibaba Cloud, verilerinizle model eğitmediğini belirtir; MiniMax’in yayımladığı gizlilik politikasında, kimliksizleştirilmiş girdi ve çıktıların eğitim için kullanılabileceği yazar. Bazı modeller Çin ana karası dışında işlenebilir; bunları kullanmadan önce sizden ayrıca onay isteriz. Her model için modeller ve alıcılar listesine bakın."
+        "Çin anakarası sitesinde platform yapay zeka istekleri [[brand]] sunucuları üzerinden Alibaba Cloud Model Studio (Bailian) hizmetine iletilir; uluslararası sitelerde platform yapay zekası OpenRouter kullanır. Her hizmet, istekleri kendi gizlilik politikasına ve modele özgü işleme bölgesi koşullarına göre işler.",
+        "Platform yapay zekâsına gönderilen istekler [[brand]] sunucularından geçerek Alibaba Cloud Model Studio’ya (Bailian) iletilir. Alibaba Cloud, verilerinizle model eğitmediğini belirtir; MiniMax’in yayımladığı gizlilik politikasında, kimliksizleştirilmiş girdi ve çıktıların eğitim için kullanılabileceği yazar. Bazı modeller Çin ana karası dışında işlenebilir; bunları kullanmadan önce sizden ayrıca onay isteriz. Her model için modeller ve alıcılar listesine bakın."
       ]
     ],
     "local": [
@@ -258,8 +258,8 @@
         "Εμείς όχι."
       ],
       [
-        "Στον ιστότοπο για την ηπειρωτική Κίνα, τα αιτήματα AI της πλατφόρμας διέρχονται από τους διακομιστές του AI WorkDeck προς το Alibaba Cloud Model Studio (Bailian)· στους διεθνείς ιστότοπους, η AI της πλατφόρμας χρησιμοποιεί το OpenRouter. Κάθε υπηρεσία επεξεργάζεται τα αιτήματα σύμφωνα με τη δική της πολιτική απορρήτου και τους όρους περιοχής επεξεργασίας που ισχύουν για κάθε μοντέλο.",
-        "Τα αιτήματα προς την AI της πλατφόρμας περνούν από τους διακομιστές της AI WorkDeck προς το Alibaba Cloud Model Studio (Bailian). Η Alibaba Cloud δηλώνει ότι δεν εκπαιδεύει μοντέλα με τα δεδομένα σας· η δημοσιευμένη πολιτική απορρήτου της MiniMax αναφέρει ότι είσοδοι και έξοδοι από τις οποίες έχουν αφαιρεθεί τα στοιχεία ταυτοποίησης μπορεί να χρησιμοποιηθούν για εκπαίδευση. Ορισμένα μοντέλα μπορεί να υποβάλλονται σε επεξεργασία εκτός ηπειρωτικής Κίνας, και ζητούμε τη χωριστή συγκατάθεσή σας πριν τα χρησιμοποιήσετε. Για κάθε μοντέλο, δείτε τη λίστα μοντέλων και αποδεκτών."
+        "Στον ιστότοπο για την ηπειρωτική Κίνα, τα αιτήματα AI της πλατφόρμας διέρχονται από τους διακομιστές του [[brand]] προς το Alibaba Cloud Model Studio (Bailian)· στους διεθνείς ιστότοπους, η AI της πλατφόρμας χρησιμοποιεί το OpenRouter. Κάθε υπηρεσία επεξεργάζεται τα αιτήματα σύμφωνα με τη δική της πολιτική απορρήτου και τους όρους περιοχής επεξεργασίας που ισχύουν για κάθε μοντέλο.",
+        "Τα αιτήματα προς την AI της πλατφόρμας περνούν από τους διακομιστές της [[brand]] προς το Alibaba Cloud Model Studio (Bailian). Η Alibaba Cloud δηλώνει ότι δεν εκπαιδεύει μοντέλα με τα δεδομένα σας· η δημοσιευμένη πολιτική απορρήτου της MiniMax αναφέρει ότι είσοδοι και έξοδοι από τις οποίες έχουν αφαιρεθεί τα στοιχεία ταυτοποίησης μπορεί να χρησιμοποιηθούν για εκπαίδευση. Ορισμένα μοντέλα μπορεί να υποβάλλονται σε επεξεργασία εκτός ηπειρωτικής Κίνας, και ζητούμε τη χωριστή συγκατάθεσή σας πριν τα χρησιμοποιήσετε. Για κάθε μοντέλο, δείτε τη λίστα μοντέλων και αποδεκτών."
       ]
     ],
     "local": [
@@ -276,8 +276,8 @@
         "نحن لا نفعل ذلك."
       ],
       [
-        "في موقع البر الرئيسي الصيني، تمر طلبات الذكاء الاصطناعي الخاصة بالمنصة عبر خوادم AI WorkDeck إلى Alibaba Cloud Model Studio (Bailian)؛ وفي المواقع الدولية، يستخدم الذكاء الاصطناعي الخاص بالمنصة OpenRouter. وتعالج كل خدمة الطلبات وفقًا لسياسة الخصوصية الخاصة بها وشروط منطقة المعالجة الخاصة بكل نموذج.",
-        "تمر الطلبات الموجهة إلى الذكاء الاصطناعي للمنصة عبر خوادم AI WorkDeck إلى Alibaba Cloud Model Studio (Bailian). وتصرّح Alibaba Cloud بأنها لا تدرّب النماذج على بياناتك؛ أما سياسة الخصوصية التي نشرتها MiniMax فتذكر أن المدخلات والمخرجات بعد إزالة ما يحدد الهوية قد تُستخدم في التدريب. وقد تجري معالجة بعض النماذج خارج بر الصين الرئيسي، ونطلب منك موافقة منفصلة قبل استخدامها. ولمعرفة تفاصيل كل نموذج، انظر قائمة النماذج والجهات المستلمة."
+        "في موقع البر الرئيسي الصيني، تمر طلبات الذكاء الاصطناعي الخاصة بالمنصة عبر خوادم [[brand]] إلى Alibaba Cloud Model Studio (Bailian)؛ وفي المواقع الدولية، يستخدم الذكاء الاصطناعي الخاص بالمنصة OpenRouter. وتعالج كل خدمة الطلبات وفقًا لسياسة الخصوصية الخاصة بها وشروط منطقة المعالجة الخاصة بكل نموذج.",
+        "تمر الطلبات الموجهة إلى الذكاء الاصطناعي للمنصة عبر خوادم [[brand]] إلى Alibaba Cloud Model Studio (Bailian). وتصرّح Alibaba Cloud بأنها لا تدرّب النماذج على بياناتك؛ أما سياسة الخصوصية التي نشرتها MiniMax فتذكر أن المدخلات والمخرجات بعد إزالة ما يحدد الهوية قد تُستخدم في التدريب. وقد تجري معالجة بعض النماذج خارج بر الصين الرئيسي، ونطلب منك موافقة منفصلة قبل استخدامها. ولمعرفة تفاصيل كل نموذج، انظر قائمة النماذج والجهات المستلمة."
       ]
     ],
     "local": [
@@ -294,8 +294,8 @@
         "हम ऐसा नहीं करते।"
       ],
       [
-        "मुख्यभूमि चीन की साइट पर, प्लेटफ़ॉर्म AI अनुरोध AI WorkDeck सर्वरों से होकर Alibaba Cloud Model Studio (Bailian) तक जाते हैं; अंतरराष्ट्रीय साइटों पर प्लेटफ़ॉर्म AI, OpenRouter का उपयोग करता है। प्रत्येक सेवा अनुरोधों को अपनी गोपनीयता नीति और मॉडल-विशिष्ट प्रसंस्करण-क्षेत्र शर्तों के अनुसार संभालती है।",
-        "प्लेटफ़ॉर्म AI के अनुरोध AI WorkDeck के सर्वरों से होकर Alibaba Cloud Model Studio (Bailian) तक जाते हैं। Alibaba Cloud का कहना है कि वह आपके डेटा पर मॉडल प्रशिक्षित नहीं करता; MiniMax की प्रकाशित गोपनीयता नीति में लिखा है कि पहचान हटाए गए इनपुट और आउटपुट का उपयोग प्रशिक्षण के लिए हो सकता है। कुछ मॉडल चीन की मुख्य भूमि के बाहर संसाधित हो सकते हैं, और उनका उपयोग करने से पहले हम आपसे अलग सहमति लेते हैं। हर मॉडल के बारे में मॉडल और प्राप्तकर्ताओं की सूची देखें।"
+        "मुख्यभूमि चीन की साइट पर, प्लेटफ़ॉर्म AI अनुरोध [[brand]] सर्वरों से होकर Alibaba Cloud Model Studio (Bailian) तक जाते हैं; अंतरराष्ट्रीय साइटों पर प्लेटफ़ॉर्म AI, OpenRouter का उपयोग करता है। प्रत्येक सेवा अनुरोधों को अपनी गोपनीयता नीति और मॉडल-विशिष्ट प्रसंस्करण-क्षेत्र शर्तों के अनुसार संभालती है।",
+        "प्लेटफ़ॉर्म AI के अनुरोध [[brand]] के सर्वरों से होकर Alibaba Cloud Model Studio (Bailian) तक जाते हैं। Alibaba Cloud का कहना है कि वह आपके डेटा पर मॉडल प्रशिक्षित नहीं करता; MiniMax की प्रकाशित गोपनीयता नीति में लिखा है कि पहचान हटाए गए इनपुट और आउटपुट का उपयोग प्रशिक्षण के लिए हो सकता है। कुछ मॉडल चीन की मुख्य भूमि के बाहर संसाधित हो सकते हैं, और उनका उपयोग करने से पहले हम आपसे अलग सहमति लेते हैं। हर मॉडल के बारे में मॉडल और प्राप्तकर्ताओं की सूची देखें।"
       ]
     ],
     "local": [
@@ -308,12 +308,12 @@
   "th": {
     "training": [
       [
-        "ไม่ AI WorkDeck",
-        "เราไม่นำไปฝึกโมเดล AI WorkDeck"
+        "ไม่ [[brand]]",
+        "เราไม่นำไปฝึกโมเดล [[brand]]"
       ],
       [
-        "บนเว็บไซต์สำหรับจีนแผ่นดินใหญ่ คำขอ AI ของแพลตฟอร์มจะผ่านเซิร์ฟเวอร์ของ AI WorkDeck ไปยัง Alibaba Cloud Model Studio (Bailian) ส่วนบนเว็บไซต์สากล AI ของแพลตฟอร์มใช้ OpenRouter แต่ละบริการจัดการคำขอตามนโยบายความเป็นส่วนตัวของตนและเงื่อนไขภูมิภาคการประมวลผลเฉพาะของแต่ละโมเดล",
-        "คำขอที่ส่งถึง AI ของแพลตฟอร์มจะผ่านเซิร์ฟเวอร์ของ AI WorkDeck ไปยัง Alibaba Cloud Model Studio (Bailian) โดย Alibaba Cloud ระบุว่าไม่ใช้ข้อมูลของคุณฝึกโมเดล ส่วนนโยบายความเป็นส่วนตัวที่ MiniMax เผยแพร่ระบุว่าข้อมูลนำเข้าและผลลัพธ์ที่ลบข้อมูลระบุตัวตนแล้วอาจถูกใช้ในการฝึก บางโมเดลอาจถูกประมวลผลนอกจีนแผ่นดินใหญ่ และเราจะขอความยินยอมแยกต่างหากจากคุณก่อนใช้งาน ดูรายละเอียดของแต่ละโมเดลได้ที่รายการโมเดลและผู้รับข้อมูล"
+        "บนเว็บไซต์สำหรับจีนแผ่นดินใหญ่ คำขอ AI ของแพลตฟอร์มจะผ่านเซิร์ฟเวอร์ของ [[brand]] ไปยัง Alibaba Cloud Model Studio (Bailian) ส่วนบนเว็บไซต์สากล AI ของแพลตฟอร์มใช้ OpenRouter แต่ละบริการจัดการคำขอตามนโยบายความเป็นส่วนตัวของตนและเงื่อนไขภูมิภาคการประมวลผลเฉพาะของแต่ละโมเดล",
+        "คำขอที่ส่งถึง AI ของแพลตฟอร์มจะผ่านเซิร์ฟเวอร์ของ [[brand]] ไปยัง Alibaba Cloud Model Studio (Bailian) โดย Alibaba Cloud ระบุว่าไม่ใช้ข้อมูลของคุณฝึกโมเดล ส่วนนโยบายความเป็นส่วนตัวที่ MiniMax เผยแพร่ระบุว่าข้อมูลนำเข้าและผลลัพธ์ที่ลบข้อมูลระบุตัวตนแล้วอาจถูกใช้ในการฝึก บางโมเดลอาจถูกประมวลผลนอกจีนแผ่นดินใหญ่ และเราจะขอความยินยอมแยกต่างหากจากคุณก่อนใช้งาน ดูรายละเอียดของแต่ละโมเดลได้ที่รายการโมเดลและผู้รับข้อมูล"
       ]
     ],
     "local": [

@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, CheckCircle, XCircle, BadgeCheck } from 'lucide-react';
 import { formatPrice } from '@/lib/price';
 import { siteConfig } from '@/lib/site-config';
+import { SELLS_ITEMS, SELLS_UNLOCKS } from '@/lib/features';
 import { goToTermsCard } from '@/lib/terms-required';
 import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
 
@@ -116,6 +117,8 @@ export function BuyButton({
             </span>
         );
     }
+
+    if (skuId.startsWith('feature:') ? !SELLS_UNLOCKS : !SELLS_ITEMS) return null;
 
     if (!loggedIn) {
         return (

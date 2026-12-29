@@ -212,7 +212,7 @@ function callOp(op: string): ServiceAdapter['ops'][string] {
 
         const text = await call(cached ?? tool);
         if (!isMcpErrorBody(text) || !/Unknown tool/i.test(errorText(text))) {
-            return mcpRawResult(text);
+            return mcpRawResult(text, ctx.lang);
         }
 
         // 法宝各服务的工具名会带前缀/后缀（server.tool 等）。tools/list 不计费，唯一匹配则改名重试一次。
@@ -227,8 +227,9 @@ function callOp(op: string): ServiceAdapter['ops'][string] {
         );
         if (matches.length === 1 && matches[0] !== (cached ?? tool)) {
             const retry = await call(matches[0]);
-            if (!isMcpErrorBody(retry)) resolvedTools.set(key, { name: matches[0], at: Date.now() });
-            return mcpRawResult(retry);
+            const result = mcpRawResult(retry, ctx.lang);
+            if (result.units > 0) resolvedTools.set(key, { name: matches[0], at: Date.now() });
+            return result;
         }
         return { units: 0, data: { raw: appendAvailable(text, tools) } };
     };

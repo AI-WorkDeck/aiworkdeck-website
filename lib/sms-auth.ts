@@ -30,6 +30,7 @@ export {
 import {
   CODE_TTL_MS, RESEND_COOLDOWN_MS, MAX_ATTEMPTS, MAX_PER_PHONE_PER_DAY, DAY_WINDOW_MS,
 } from './sms-constants';
+import { brand, SUPPORT_EMAIL } from '@/lib/brand';
 
 const ENDPOINT = 'https://dysmsapi.aliyuncs.com/';
 const API_VERSION = '2017-05-25';
@@ -104,12 +105,12 @@ interface SmsConfig {
   templateCode: string;
 }
 
-/** `AWD_SMS_*` 是资易账号（主配置，没有它短信就不启用），`AWD_SMS_GF_*` 是公富账号。 */
+/** `AWD_SMS_*` 是原账号（主配置，没有它短信就不启用），`AWD_SMS_GF_*` 是优先发送的第二账号。 */
 function smsConfig(prefix: 'AWD_SMS' | 'AWD_SMS_GF' = 'AWD_SMS'): SmsConfig | null {
   const accessKeyId = process.env[`${prefix}_ACCESS_KEY_ID`] || '';
   const accessKeySecret = process.env[`${prefix}_ACCESS_KEY_SECRET`] || '';
-  const signName = process.env[`${prefix}_SIGN_NAME`] || '';
-  const templateCode = process.env[`${prefix}_TEMPLATE_CODE`] || '';
+  const signName = process.env[`${prefix}_SIGN_NAME`] || (prefix === 'AWD_SMS' ? brand.sms?.signName : '') || '';
+  const templateCode = process.env[`${prefix}_TEMPLATE_CODE`] || (prefix === 'AWD_SMS' ? brand.sms?.templateCode : '') || '';
   if (!accessKeyId || !accessKeySecret || !signName || !templateCode) return null;
   return { accessKeyId, accessKeySecret, signName, templateCode };
 }
@@ -212,7 +213,7 @@ async function queryReceipt(cfg: SmsConfig, phone: string, bizId: string, sendDa
 }
 
 /**
- * 选账号发出去（规则见 lib/sms-route.ts）。公富受理了就返回一个「开始等回执」的函数，
+ * 选账号发出去（规则见 lib/sms-route.ts）。第二账号受理了就返回一个「开始等回执」的函数，
  * 由调用方在验证码落库之后调；其余情况返回 null。
  */
 async function sendRouted(scene: string, phone: string, code: string, now: number, lang: Locale): Promise<(() => void) | null> {
@@ -293,8 +294,8 @@ function checkSendAllowed(scene: string, phone: string, now: number, lang: Local
     throw new SmsError(
       pickLangText(
         lang,
-        '该号码今日获取验证码次数已达上限，请明天再试或邮件联系 hi@aiworkdeck.com',
-        'Daily verification code limit reached for this number. Please try again tomorrow or email hi@aiworkdeck.com'
+        `该号码今日获取验证码次数已达上限，请明天再试或邮件联系 ${SUPPORT_EMAIL}`,
+        `Daily verification code limit reached for this number. Please try again tomorrow or email ${SUPPORT_EMAIL}`
       )
     );
   }

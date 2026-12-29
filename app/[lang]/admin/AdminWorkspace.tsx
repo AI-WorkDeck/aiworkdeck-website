@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { ChevronDown, LogOut } from 'lucide-react';
 import type { Dictionary } from '@/get-dictionary';
 import { LOCALE_META, type Locale } from '@/i18n-config';
-import { SITE_ID, siteConfigOf, type SiteId } from '@/lib/site-config';
+import { SITE_ID, SITE_IDS, siteConfigOf, type SiteId } from '@/lib/site-config';
 import { AccountRequests } from './AccountRequests';
 import { BqtAdmin } from './BqtAdmin';
 import { ChargesPanel } from './ChargesPanel';
@@ -47,6 +47,7 @@ export function siteClient(site: SiteId, copy: Dictionary['adminSites'], lang: L
     };
 }
 export type SiteClient = ReturnType<typeof siteClient>;
+export type SiteClients = Partial<Record<SiteId, SiteClient>>;
 const AdminSite = createContext<SiteClient | null>(null);
 export function useAdminSite() {
     const value = useContext(AdminSite);
@@ -59,13 +60,12 @@ export function AdminWorkspace({ initial, copy, lang }: { initial: View; copy: D
     const [authed, setAuthed] = useState<'checking' | 'yes' | 'no' | 'offline'>('checking');
     const [menuOpen, setMenuOpen] = useState(false);
     const needLogin = useCallback(() => setAuthed('no'), []);
-    const clients = useMemo(() => ({
-        cn: siteClient('cn', copy, lang, needLogin), intl: siteClient('intl', copy, lang, needLogin),
-    }), [copy, lang, needLogin]);
+    const clients = useMemo<SiteClients>(() => Object.fromEntries(
+        SITE_IDS.map(id => [id, siteClient(id, copy, lang, needLogin)])), [copy, lang, needLogin]);
 
     const check = useCallback(async () => {
         try {
-            const res = await clients[SITE_ID].fetch('/api/admin/charges');
+            const res = await clients[SITE_ID]!.fetch('/api/admin/charges');
             setAuthed(res.status === 401 ? 'no' : res.ok ? 'yes' : 'offline');
         } catch {
             setAuthed('offline');
@@ -97,7 +97,7 @@ export function AdminWorkspace({ initial, copy, lang }: { initial: View; copy: D
     const group = MENU.find(g => g.tabs.some(t => t.key === tab))!;
     // 包晴天只在国内站运行；除概览外，其余页面一次只看一个站
     const site: SiteId = tab === 'bqt' ? 'cn' : view.scope === 'all' ? SITE_ID : view.scope;
-    const scopes: Scope[] = tab === 'overview' ? ['all', 'cn', 'intl'] : tab === 'bqt' ? [] : ['cn', 'intl'];
+    const scopes: Scope[] = tab === 'bqt' || SITE_IDS.length < 2 ? [] : tab === 'overview' ? ['all', ...SITE_IDS] : SITE_IDS;
 
     return (
         <div dir="ltr" className="lg:grid lg:grid-cols-[9rem_minmax(0,1fr)] lg:gap-12">
@@ -182,7 +182,7 @@ export function AdminWorkspace({ initial, copy, lang }: { initial: View; copy: D
                 {tab === 'overview' ? (
                     <Overview scope={view.scope} clients={clients} open={go} />
                 ) : (
-                    <AdminSite.Provider key={`${tab}:${site}`} value={clients[site]}>
+                    <AdminSite.Provider key={`${tab}:${site}`} value={clients[site]!}>
                         <div className="flex flex-col gap-6"><Page tab={tab} feedbackId={view.feedbackId} toCheck={view.toCheck} /></div>
                     </AdminSite.Provider>
                 )}

@@ -20,4 +20,4 @@ export function emailIsAccount(): boolean {
 }
 
 /** 人工通道。与 cn 站共用同一个信箱。 */
-export const SUPPORT_EMAIL = 'hi@aiworkdeck.com';
+export { SUPPORT_EMAIL } from './brand';
