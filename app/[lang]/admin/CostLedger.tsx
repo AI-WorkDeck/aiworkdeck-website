@@ -49,7 +49,12 @@ interface PkulawCreditsAlertStatus {
     totalCount: number;
     lastOp: string | null;
     alertedAt: string | null;
+    alertAttempts?: number;
+    nextAlertRetryAt?: string | null;
+    lastAlertError?: string | null;
+    lastBalanceCheckAt?: string | null;
     recoveredAt: string | null;
+    recoveredBalance?: number | null;
 }
 
 interface CostAccountView {
@@ -71,6 +76,9 @@ interface CostAccountView {
     burnBasis: BurnBasis | null;
     daysLeft: number | null;
     alerting: boolean;
+    balanceExhausted?: boolean;
+    lastRefreshError?: { at: string; message: string } | null;
+    accountFrozen?: boolean;
     renewals: { name: string; id: string; endsAt: string }[];
     autoConfigured: boolean;
     creditAlert?: PkulawCreditsAlertStatus;
@@ -288,6 +296,7 @@ export function CostLedger() {
 
     const alerting = data.accounts.filter((a) => a.alerting);
     const pkulawAlert = data.pkulawCreditsAlert;
+    const pkulawAccount = data.accounts.find((a) => a.service === 'pkulaw');
     const needInit = data.accounts.filter(
         (a) => a.kind === 'prepaid' && a.balanceMinor === null && !a.autoConfigured
     );
@@ -297,8 +306,16 @@ export function CostLedger() {
             {pkulawAlert?.active && (
                 <Notice tone="danger">
                     北大法宝平台积分不足（900001）：本轮已发生 {pkulawAlert.count} 次，最近一次于{' '}
-                    {fmtTime(pkulawAlert.lastSeenAt)}。用户侧法条与案例检索当前不可用，请尽快在
-                    mcp.pkulaw.com 补充积分。
+                    {fmtTime(pkulawAlert.lastSeenAt)}。
+                    {pkulawAlert.alertedAt
+                        ? `提醒已发出（${fmtTime(pkulawAlert.alertedAt)}）。`
+                        : '提醒尚未发出（后台 60 秒定时器将按退避自动补发）。'}
+                    用户侧法条与案例检索当前不可用，请尽快在 mcp.pkulaw.com 补充积分。
+                </Notice>
+            )}
+            {pkulawAccount?.accountFrozen && (
+                <Notice tone="danger">
+                    北大法宝账户已冻结：即使显示仍有积分余额也无法正常调用，请尽快登录 mcp.pkulaw.com 检查并解冻。
                 </Notice>
             )}
             {alerting.length > 0 && (
@@ -344,14 +361,22 @@ export function CostLedger() {
                     <tbody>
                         {data.accounts.map((a) => {
                             const creditExhausted = a.creditAlert?.active === true;
+                            const frozen = a.accountFrozen === true;
+                            const exhausted = a.balanceExhausted === true;
                             const tone: Tone = a.alerting ? 'danger' : a.daysLeft === null ? 'muted' : 'ok';
-                            const statusText = creditExhausted
-                                ? '积分不足 (900001)'
-                                : a.alerting
-                                  ? '需要充值/续费'
-                                  : a.daysLeft === null
-                                    ? '缺数据'
-                                    : '正常';
+                            const statusText = frozen
+                                ? '账户已冻结'
+                                : creditExhausted
+                                  ? '积分不足 (900001)'
+                                  : exhausted
+                                    ? a.currency === 'POINT'
+                                        ? '积分已用尽'
+                                        : '余额已用尽'
+                                    : a.alerting
+                                      ? '需要充值/续费'
+                                      : a.daysLeft === null
+                                        ? '缺数据'
+                                        : '正常';
                             const isOpen = open === a.service;
                             return (
                                 <Fragment key={a.service}>
@@ -366,6 +391,16 @@ export function CostLedger() {
                                                     ? ` · 手动记于 ${fmtDate(a.balanceAt)}`
                                                     : ''}
                                             </span>
+                                            {frozen && (
+                                                <span className="block text-[11px] text-red-600 font-medium mt-0.5">
+                                                    账户已冻结（显示有余额也不可用）
+                                                </span>
+                                            )}
+                                            {a.lastRefreshError && (
+                                                <span className="block text-[11px] text-amber-700 font-medium mt-0.5">
+                                                    刷新失败（{fmtTime(a.lastRefreshError.at)}）：{a.lastRefreshError.message}
+                                                </span>
+                                            )}
                                             {a.creditAlert?.lastSeenAt && (
                                                 <span
                                                     className={`block text-[11px] mt-0.5 ${
@@ -373,7 +408,7 @@ export function CostLedger() {
                                                     }`}
                                                 >
                                                     {a.creditAlert.active
-                                                        ? `900001 积分不足：最近 ${fmtTime(a.creditAlert.lastSeenAt)} · 本轮 ${a.creditAlert.count} 次（累计 ${a.creditAlert.totalCount} 次）`
+                                                        ? `900001 积分不足：最近 ${fmtTime(a.creditAlert.lastSeenAt)} · 本轮 ${a.creditAlert.count} 次（累计 ${a.creditAlert.totalCount} 次）· ${a.creditAlert.alertedAt ? '提醒已发出' : '提醒尚未发出'}`
                                                         : `最近 900001：${fmtTime(a.creditAlert.lastSeenAt)}（共 ${a.creditAlert.count} 次，已于 ${fmtTime(a.creditAlert.recoveredAt)} 恢复）`}
                                                 </span>
                                             )}

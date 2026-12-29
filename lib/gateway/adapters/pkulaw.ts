@@ -5,7 +5,6 @@ import { GatewayError, assertSafeMessage } from '../errors';
 import {
     isPkulawCreditsExhausted,
     recordPkulawCreditsExhausted,
-    recordPkulawCreditsRecovered,
 } from '../pkulaw-credits';
 import { isMcpErrorBody, mcpRawResult, objectParam, requireVendorFields, type AdapterResult, type ServiceAdapter } from './types';
 
@@ -244,17 +243,18 @@ function finalizePkulawResult(
     lang: Locale
 ): AdapterResult {
     if (isPkulawCreditsExhausted(res.text, res.status)) {
-        recordPkulawCreditsExhausted(op);
+        try {
+            recordPkulawCreditsExhausted(op);
+        } catch {
+            // 监控写库失败不得影响用户侧脱敏返回与零扣费
+        }
         return pkulawCreditsExhaustedResult(lang);
     }
     if (!res.ok) {
         throw pkulawUnavailableError(lang, { upstreamStatus: res.status });
     }
-    const result = mcpRawResult(res.text, lang);
-    if (result.units > 0) {
-        recordPkulawCreditsRecovered(op);
-    }
-    return result;
+    // 恢复必须由免费余额查询确认高于底线（lib/gateway/pkulaw-credits.ts），单次检索成功不算已恢复
+    return mcpRawResult(res.text, lang);
 }
 
 function callOp(op: string): ServiceAdapter['ops'][string] {
