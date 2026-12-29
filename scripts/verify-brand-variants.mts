@@ -362,6 +362,7 @@ async function links(offered: 'zh' | 'en', not: 'zh' | 'en') {
   assert.equal(go('/start').location, `${o}/${offered}/start`);
   assert.equal(go(`/${not}/account?checkout=success`).location, `${o}/${offered}/account?checkout=success`, 'an old link in a language that is not offered');
   assert.equal(go(`/${not}`).location, `${o}/${offered}`);
+  for (const tag of ['en-US', 'zh-TW']) assert.equal(go(`/${tag}/account`).location, `${o}/${offered}/account`, `/${tag} is a language, not a page`);
   assert.equal(go('/pt/pricing').location, `${o}/${offered}/pricing`);
   assert.equal(go(`/${offered}/account`).location, null);
 
