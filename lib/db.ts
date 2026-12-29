@@ -2217,7 +2217,6 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
   },
   { version: 81, up: d => applyLegalDataPrices(d, SITE_ID) },
   { version: 82, up: d => applyQichachaTenderPrices(d, SITE_ID) },
-
 ];
 
 /**

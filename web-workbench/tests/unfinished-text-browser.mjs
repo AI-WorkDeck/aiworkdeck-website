@@ -35,8 +35,8 @@ async function compose(page){
  await page.mouse.click(560,643);await wait(700);await page.keyboard.type(TYPED);
  for(let n=1;n<=COMPOSED.length;n++){await page.cdp.send('Input.imeSetComposition',{text:COMPOSED.slice(0,n),selectionStart:n,selectionEnd:n});await wait(60)}
 }
-/** The text of a document.xml. */
-const textOf=xml=>[...xml.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)/g)].map(m=>m[1]).join('');
+/** The text of a document.xml, tracked deletions too. */
+const textOf=xml=>[...xml.matchAll(/<w:(?:t|delText)(?:\s[^>]*)?>([^<]*)/g)].map(m=>m[1]).join('');
 /** What a reopened document would contain: the stored files, not the screen. */
 async function stored(page){
  const files=await page.evaluate(()=>new Promise((resolve,reject)=>{const r=indexedDB.open('ai-workdeck-web-workbench:guest');r.onerror=()=>reject(r.error);r.onsuccess=()=>{const q=r.result.transaction('files').objectStore('files').getAll();q.onsuccess=()=>{r.result.close();resolve(q.result.map(f=>({name:f.name,bytes:Array.from(new Uint8Array(f.bytes))})))}}}));
@@ -48,7 +48,8 @@ const parts={
  async leave(){
   const page=await open();await compose(page);await wait(1300);
   assert.notEqual(await status(page),'saved','not shown as saved while text is being composed');
-  assert.match(await page.$eval('#status-text',e=>e.textContent),/尚未保存/);
+  // A save that started before the last letter may still be running: once it ends the label says unsaved, not saved.
+  await page.waitForFunction(()=>document.querySelector('#status-text').textContent.includes('尚未保存'),{timeout:10000});
   await wait(2500);assert.notEqual(await status(page),'saved','still not shown as saved later');
   await page.evaluate(()=>{window.stayed=true;setTimeout(()=>location.reload())});await wait(1500);
   assert.equal(await page.evaluate(()=>window.stayed===true).catch(()=>false),true,'reload asks first');assert.equal(page.asked,1);
@@ -130,6 +131,6 @@ const parts={
 let failed=0;
 try{
  const only=process.argv.slice(2);
- for(const [name,run]of Object.entries(parts))if(!only.length||only.includes(name))try{await run();console.log('PASS',name)}catch(error){failed++;console.log('FAIL',name+':',String(error.message).split('\n')[0])}
+ for(const [name,run]of Object.entries(parts))if(!only.length||only.includes(name))try{await run();console.log('PASS',name)}catch(error){failed++;console.log('FAIL',name+':',[error.message,error.cause].filter(Boolean).join(' ').replace(/\s+/g,' '))}
 }finally{await browser.close();server.close();await fs.rm(dir,{recursive:true,force:true})}
 if(failed)process.exit(1);
