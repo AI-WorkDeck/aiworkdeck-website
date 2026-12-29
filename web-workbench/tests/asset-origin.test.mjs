@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchAssetOrigin, normalizeAssetOrigin, webEditorAssetUrl } from '../src/asset-origin.js';
+import { bootWithAssetFallback, fetchAssetOrigin, normalizeAssetOrigin, webEditorAssetUrl } from '../src/asset-origin.js';
 
 test('normalizeAssetOrigin accepts clean HTTPS origins and rejects unsafe or redundant values', () => {
   assert.equal(normalizeAssetOrigin('', 'https://site.example.test'), '');
@@ -53,4 +53,57 @@ test('fetchAssetOrigin reads /api/web/asset-config and fails safe to empty strin
     fetchImpl: async () => new Response('err', { status: 500 }),
   });
   assert.equal(http500, '');
+});
+
+test('bootWithAssetFallback automatically retries once on same-origin when CDN boot fails', async () => {
+  const attempts = [];
+  let released = 0;
+  let fallbackNotified = 0;
+  const res = await bootWithAssetFallback({
+    assetOrigin: 'https://cdn.example.test',
+    startSession(origin) {
+      attempts.push(origin);
+      if (origin) {
+        return {
+          ready: Promise.reject(new Error('EDITOR_ENGINE_FAILED')),
+          releaseFrame() { released += 1; },
+        };
+      }
+      return { ready: Promise.resolve(), releaseFrame() {} };
+    },
+    onFallback() { fallbackNotified += 1; },
+  });
+  assert.deepEqual(attempts, ['https://cdn.example.test', '']);
+  assert.equal(released, 1);
+  assert.equal(fallbackNotified, 1);
+  assert.equal(res.fellBack, true);
+  assert.equal(res.assetOrigin, '');
+});
+
+test('bootWithAssetFallback does not retry when already same-origin and surfaces dual failure', async () => {
+  const attempts = [];
+  await assert.rejects(
+    bootWithAssetFallback({
+      assetOrigin: '',
+      startSession(origin) {
+        attempts.push(origin);
+        return { ready: Promise.reject(new Error('EDITOR_BOOT_FAILED')), releaseFrame() {} };
+      },
+    }),
+    /EDITOR_BOOT_FAILED/,
+  );
+  assert.deepEqual(attempts, ['']);
+
+  const dualAttempts = [];
+  await assert.rejects(
+    bootWithAssetFallback({
+      assetOrigin: 'https://cdn.example.test',
+      startSession(origin) {
+        dualAttempts.push(origin);
+        return { ready: Promise.reject(new Error(origin ? 'CDN_403' : 'ORIGIN_500')), releaseFrame() {} };
+      },
+    }),
+    /ORIGIN_500/,
+  );
+  assert.deepEqual(dualAttempts, ['https://cdn.example.test', '']);
 });

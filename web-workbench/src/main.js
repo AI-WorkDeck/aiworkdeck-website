@@ -11,7 +11,7 @@ import {resolveScope,exportScopeZip,countScopeFiles,mayLeaveScope,countGuestDocu
 import {projectLocales,initialLocale} from './project-locales.js';
 import {consentLocales} from './consent-locales.js';
 import {EditorSession,fitZoom} from './editor.js';
-import {fetchAssetOrigin} from './asset-origin.js';
+import {bootWithAssetFallback,fetchAssetOrigin} from './asset-origin.js';
 import {fontCategoriesForFile,ALL_FONT_CATEGORIES} from './font-needs.js';
 import {downloadFont,registerFonts} from './late-fonts.js';
 import {docxPreview} from './docx-preview.js';
@@ -191,7 +191,15 @@ async function swapPreview(){
  $('#prep-bar').classList.remove('indeterminate');$('#prep-text').textContent=t('编辑器已就绪','Editor ready');$('#prep-fill').style.width='100%';setTimeout(()=>{if(!state.previewing)$('#prep-bar').hidden=true},1500);
  sendQueued();
 }
-function newSession(){const session=new EditorSession({container:$('#editor-container'),store:state.store,onState:sessionState,onBusy:setBusy,onBoot:bootState,language,fonts:state.fonts,assetOrigin:state.assetOrigin||''});session.frame.addEventListener('load',()=>session.frame.contentWindow?.addEventListener('blur',noteLeave));return session}
+function newSession(assetOrigin=state.assetOrigin||''){const session=new EditorSession({container:$('#editor-container'),store:state.store,onState:sessionState,onBusy:setBusy,onBoot:s=>{if(s.status==='error'&&assetOrigin)return;bootState(s)},language,fonts:state.fonts,assetOrigin});session.frame.addEventListener('load',()=>session.frame.contentWindow?.addEventListener('blur',noteLeave));return session}
+async function bootSession(){
+ const result=await bootWithAssetFallback({
+  assetOrigin:state.assetOrigin||'',
+  startSession:origin=>{state.session=newSession(origin);return state.session},
+  onFallback:()=>{state.assetOrigin='';prepPct=0;prepLabel='';renderPrep(0)},
+ });
+ state.session=result.session;state.assetOrigin=result.assetOrigin;
+}
 /** Shows a file, then nudges the engine to lay out its window again: it opens with a dark strip above the menu. */
 let shownZoom=0;
 async function openInEditor(file){
@@ -225,7 +233,7 @@ async function ensureFonts(file){
   const added=await registerFonts(state.session,fonts);
   state.fonts=ALL_FONT_CATEGORIES.filter(c=>missing.includes(c)||state.fonts.includes(c));
   // Last resort: restart the editor with every font needed so far (the engine itself is cached).
-  if(!added){state.session.dispose();state.session=newSession();await state.session.ready}
+  if(!added){state.session.releaseFrame();await bootSession()}
  }finally{state.booting=false;prepLabel=t('正在打开文档','Opening your document');renderPrep()}
 }
 /** Fonts of the other open tabs, fetched into the browser cache while nothing else is going on. */
@@ -642,8 +650,7 @@ async function start(){
  if(firstFile)await showPreview(firstFile);
  if(unsupported){if(state.previewing){state.booting=false;previewFailed('EDITOR_UNSUPPORTED');return}throw Error(t('浏览器无法启用文档编辑器。请使用最新版 Edge 或 Chrome，并确认站点的跨源隔离配置。','The editor needs a current Edge or Chrome browser and correctly configured cross-origin isolation.'))}
  state.assetOrigin=await assetOriginPromise;
- state.session=newSession();
- render();await state.session.ready;state.booting=false;
+ render();await bootSession();state.booting=false;
  const tabs=await state.store.getSetting('tabs:'+state.projectId);state.tabs=(tabs?.tabs||[]).filter(id=>state.files.some(f=>f.id===id));const active=state.tabs.includes(tabs?.activeId)?tabs.activeId:state.tabs.at(-1);
  if(active)await openFile(active);else{await state.session.show(null);setBusy(false);render()}
  await swapPreview();

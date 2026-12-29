@@ -67,3 +67,23 @@ export async function fetchAssetOrigin({
     if (timer) clearTimeout(timer);
   }
 }
+
+/**
+ * Boots an editor session using `assetOrigin`, and if booting with a cross-origin CDN
+ * fails (e.g. CDN traffic cap auto-stopped the domain, 403/503, or network error),
+ * automatically retries once on same-origin ('') so users can still open documents.
+ */
+export async function bootWithAssetFallback({ assetOrigin = '', startSession, onFallback = () => {} }) {
+  const first = startSession(assetOrigin);
+  try {
+    await first.ready;
+    return { session: first, assetOrigin, fellBack: false };
+  } catch (error) {
+    if (!assetOrigin) throw error;
+    first.releaseFrame?.();
+    onFallback(error);
+    const retry = startSession('');
+    await retry.ready;
+    return { session: retry, assetOrigin: '', fellBack: true };
+  }
+}
