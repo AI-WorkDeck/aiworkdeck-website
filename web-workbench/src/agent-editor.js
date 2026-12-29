@@ -73,6 +73,7 @@ export class AgentEditor{
   await this.widthSettled(()=>{if(starting.stopped)throw fail('AGENT_STOPPED');if(Date.now()>starting.deadline)throw fail('AGENT_DEADLINE')});
   await this.session.flush();
   if(!this.session.file||this.session.dirty)throw fail('NO_STABLE_DOCUMENT');
+  if(this.session.readOnly)throw fail('FORMAT_READ_ONLY');
   const initialId=id();
   const run={id:initialId,ids:new Set([initialId]),fileId:this.session.file.id,name:this.session.file.name,epoch:this.epoch,version:this.session.file.version,
    revision:this.session.savedRevision,generation:this.session.generation,targets:new Map(),calls:new Map(),
