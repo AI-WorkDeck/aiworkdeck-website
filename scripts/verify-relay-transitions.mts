@@ -14,6 +14,21 @@ const db = getDb(), ip = '2001:db8:51:2::9';
 const on = () => Object.assign(process.env, { AWD_RELAY_SECRET: 'synthetic '.repeat(4), AWD_RELAY_SOURCE_IPS: '198.51.100.7' });
 const off = () => { delete process.env.AWD_RELAY_SECRET; delete process.env.AWD_RELAY_SOURCE_IPS; };
 const clear = () => db.exec('DELETE FROM sms_send_log; DELETE FROM mail_send_log; DELETE FROM login_attempt; DELETE FROM captcha_challenge');
+// Fully configured website alone must not change unsigned/invalid/expired requests.
+const { codeSource, relaySignature } = await import('@/lib/relay-source');
+for (const mode of ['absent', 'invalid', 'expired']) {
+  clear(); on(); process.env.AWD_RELAY_SOURCE_IPS = ip;
+  const timestamp = String(Date.now() - (mode === 'expired' ? 61_000 : 0));
+  const headers: Record<string, string> = { 'x-real-ip': ip };
+  if (mode !== 'absent') {
+    headers['X-AWD-Relay-Client-IP'] = '203.0.113.9';
+    headers['X-AWD-Relay-Sig'] = `v1:${timestamp}:${relaySignature(mode === 'invalid' ? 'wrong'.repeat(9) : process.env.AWD_RELAY_SECRET!, timestamp, '203.0.113.9', '/api/auth/captcha-challenge', mode)}`;
+  }
+  const source = codeSource(new Request('http://localhost/api/auth/captcha-challenge', { headers }), mode);
+  assert.deepEqual(source, { ip, relayed: false });
+  const issued = await issueChallenge({ account: mode, purpose: 'login' }, source);
+  assert.equal((db.prepare('SELECT ip FROM captcha_challenge WHERE id=?').get(issued.id) as { ip: string }).ip, ip, `${mode}: configured website retains the complete source address`);
+}
 // Legacy and new records each represent one operation, never duplicate rows.
 for (const table of ['sms_send_log', 'mail_send_log']) {
   clear(); off();
