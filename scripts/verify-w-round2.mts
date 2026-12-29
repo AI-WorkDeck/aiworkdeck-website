@@ -42,6 +42,6 @@ assert.match(widget, /addEventListener\(OPEN_FEATURE_REQUEST_EVENT/);
 assert.match(fs.readFileSync('components/layout/Navbar.tsx', 'utf8'), /dispatchEvent\(new Event\(OPEN_FEATURE_REQUEST_EVENT\)\)[^\n]*lg:hidden[^\n]*featureRequestPage\.floatLabel/);
 // W35: the home hero links the no-install web version (plain link, no engine prefetch)
 const home = fs.readFileSync('components/home/IdeHome.tsx', 'utf8');
-assert.match(home, /href=\{`\/web\/\?lang=\$\{lang\}`\}/);
+assert.match(home, /href=\{`\/web\?lang=\$\{lang\}`\}/);
 assert.ok(!/WebVersionLink/.test(home), 'home does not prefetch the engine');
 console.log('PASS round-2 fixes: W23, W26, W27, W30, W31, W32, W35');

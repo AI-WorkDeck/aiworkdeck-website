@@ -6,7 +6,7 @@ import { returnPath } from '../lib/return-path';
 const HOME = '/en/account';
 for (const origin of ['https://www.workdeck.ai', 'https://www.aiworkdeck.com', 'http://localhost:3000']) {
   const go = (next: unknown) => returnPath(next, origin, HOME);
-  for (const ok of ['/en/start', '/web/?lang=en', '/zh/skills/submit?a=1&b=/x#top', '/en/pricing?checkout=pro', '/zh/plugins/%E4%B8%AD', '/a?u=https://other.example/'])
+  for (const ok of ['/en/start', '/web?lang=en', '/web/?lang=en', '/zh/skills/submit?a=1&b=/x#top', '/en/pricing?checkout=pro', '/zh/plugins/%E4%B8%AD', '/a?u=https://other.example/'])
     assert.equal(go(ok), ok, `kept: ${ok}`);
   assert.equal(go('/en/x/../start'), '/en/start');
   const other = ['//other.example', '///other.example', '\\\\other.example', 'https://other.example', 'https:other.example', 'javascript:alert(1)', 'other.example', '', undefined, null, ['/en/a', '/en/b'], 7,

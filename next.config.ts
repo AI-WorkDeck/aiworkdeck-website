@@ -148,6 +148,33 @@ const nextConfig: NextConfig = {
         source: "/web/editor/:path*",
         headers: [{ key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" }],
       },
+      // Content-hashed Vite bundles (old hashes are retained across releases by scripts/web-install-artifact.mjs).
+      {
+        source: "/web/assets/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/web/editor/assets/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      // Current engine/font URLs are unversioned. Revalidate until a coordinated
+      // versioned-URL migration also preserves old assets across deploys and rollback.
+      {
+        source: "/web/editor/lowa/:path*",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
+      {
+        source: "/web/editor/lowa/.encodings.json",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
+      {
+        source: "/web/editor/lowa/:version/.encodings.json",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
+      {
+        source: "/web/editor/compressed/:path*",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
       // Manifest pins these bytes as Brotli, not an uncompressed WASM/data file.
       {
         source: "/web/editor/lowa/soffice.wasm",
