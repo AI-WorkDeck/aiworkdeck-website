@@ -1179,6 +1179,7 @@
     "recharge": "Aufladen",
     "ledgerTitle": "Transaktionen",
     "ledgerEmpty": "Noch keine Transaktionen",
+    "ledgerSettling": "Wird abgerechnet",
     "aiCarryLine": "Kleine Gebühren werden zusammengerechnet und in Schritten von {unit} von Ihrem Guthaben abgebucht. Noch nicht abgebucht: {amount}.",
     "searchPriceCorrection": "Preiskorrektur für die Websuche",
     "backgroundModelRefund": "Die Hintergrundverarbeitung nutzte ein teureres Modell; die Differenz wurde gutgeschrieben",

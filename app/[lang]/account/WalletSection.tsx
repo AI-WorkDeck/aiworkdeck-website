@@ -15,11 +15,12 @@ const PAGE_SIZE = 10;
 interface LedgerEntry {
     id: number;
     ts: string;
-    kind: 'recharge' | 'ai_alloc' | 'purchase' | 'earning' | 'adjust';
+    kind: 'recharge' | 'ai_alloc' | 'purchase' | 'earning' | 'adjust' | 'gift' | 'expire' | 'service_spend';
     note?: 'searchPriceCorrection' | 'backgroundModelRefund';
     amountCents: number;
     balanceAfterCents: number;
     subscriptionCents?: number;
+    settling?: boolean;
 }
 
 interface WalletData {
@@ -386,7 +387,12 @@ export function WalletSection({ lang, dict, paymentClosed }: {
                                             {new Date(entry.ts).toLocaleString(dateLocale)}
                                         </td>
                                         <td className="py-2.5 pr-4 text-neutral-gray-dark">
-                                            {entry.note ? t[entry.note] : t.kinds[entry.kind] ?? entry.kind}
+                                            <span>{entry.note ? t[entry.note] : t.kinds[entry.kind] ?? entry.kind}</span>
+                                            {entry.settling && (
+                                                <span className="ms-2 inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">
+                                                    {t.ledgerSettling}
+                                                </span>
+                                            )}
                                             {!!entry.subscriptionCents && <span className="block text-xs text-neutral-gray-medium">{t.subscriptionAllowanceEntryLabel}: {credits(entry.subscriptionCents)} Credits</span>}
                                         </td>
                                         <td

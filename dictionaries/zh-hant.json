@@ -112,6 +112,7 @@
       "service_spend": "平台服務消費"
     },
     "ledgerEmpty": "暫無流水記錄",
+    "ledgerSettling": "結算中",
     "aiCarryLine": "不足 {unit} 的費用會先累計，湊滿 {unit} 再從餘額扣除。尚未扣除：{amount}。",
     "searchPriceCorrection": "網頁搜尋價格更正",
     "backgroundModelRefund": "背景處理用了較貴的模型，差額退回",

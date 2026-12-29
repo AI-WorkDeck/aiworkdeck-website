@@ -1151,6 +1151,7 @@
     "recharge": "充值",
     "ledgerTitle": "余额流水",
     "ledgerEmpty": "暂无流水记录",
+    "ledgerSettling": "结算中",
     "aiCarryLine": "不足 {unit} 的费用会先累计，凑满 {unit} 再从余额扣除。尚未扣除：{amount}。",
     "searchPriceCorrection": "网页搜索价格更正",
     "backgroundModelRefund": "后台处理用了较贵的模型，差额退回",

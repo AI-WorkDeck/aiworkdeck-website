@@ -1149,6 +1149,7 @@
     "recharge": "チャージ",
     "ledgerTitle": "取引履歴",
     "ledgerEmpty": "取引はまだありません",
+    "ledgerSettling": "精算中",
     "aiCarryLine": "少額の料金は合算され、残高から{unit}単位で差し引かれます。未差し引き額：{amount}",
     "searchPriceCorrection": "ウェブ検索料金の訂正",
     "backgroundModelRefund": "バックグラウンド処理で高額なモデルが使われたため、差額を返還しました",

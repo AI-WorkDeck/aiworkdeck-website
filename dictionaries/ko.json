@@ -1149,6 +1149,7 @@
     "recharge": "충전",
     "ledgerTitle": "거래 내역",
     "ledgerEmpty": "아직 거래 내역이 없습니다",
+    "ledgerSettling": "정산 중",
     "aiCarryLine": "소액 요금은 합산되어 잔액에서 {unit} 단위로 차감됩니다. 아직 차감되지 않은 금액: {amount}",
     "searchPriceCorrection": "웹 검색 요금 정정",
     "backgroundModelRefund": "백그라운드 처리에 더 비싼 모델이 사용되어 차액을 돌려드렸습니다",

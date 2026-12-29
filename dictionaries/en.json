@@ -1179,6 +1179,7 @@
     "recharge": "Top up",
     "ledgerTitle": "Transactions",
     "ledgerEmpty": "No transactions yet",
+    "ledgerSettling": "Settling",
     "aiCarryLine": "Small charges are added up and taken from your balance in steps of {unit}. Not yet deducted: {amount}.",
     "searchPriceCorrection": "Web search price correction",
     "backgroundModelRefund": "Background processing used a more expensive model; the difference has been returned",

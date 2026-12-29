@@ -1149,6 +1149,7 @@
     "recharge": "Bakiye yükle",
     "ledgerTitle": "İşlemler",
     "ledgerEmpty": "Henüz işlem yok",
+    "ledgerSettling": "Hesaplanıyor",
     "aiCarryLine": "Küçük ücretler toplanır ve bakiyenizden {unit} adımlarla düşülür. Henüz düşülmedi: {amount}.",
     "searchPriceCorrection": "Web araması fiyat düzeltmesi",
     "backgroundModelRefund": "Arka plan işlemlerinde daha pahalı bir model kullanıldı; aradaki fark iade edildi",

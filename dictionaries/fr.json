@@ -1189,6 +1189,7 @@
     "recharge": "Recharger",
     "ledgerTitle": "Transactions",
     "ledgerEmpty": "Aucune transaction pour le moment",
+    "ledgerSettling": "En cours de règlement",
     "aiCarryLine": "Les petits frais sont additionnés et prélevés sur votre solde par tranches de {unit}. Pas encore prélevé : {amount}.",
     "searchPriceCorrection": "Correction du prix de la recherche web",
     "backgroundModelRefund": "Le traitement en arrière-plan a utilisé un modèle plus cher ; la différence a été restituée",
