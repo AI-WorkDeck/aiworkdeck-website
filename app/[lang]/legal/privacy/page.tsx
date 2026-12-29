@@ -5,7 +5,9 @@ import { VersionLinks } from '@/components/legal/VersionLinks';
 import { LegalDoc } from '@/components/legal/LegalDoc';
 import { hasLegalDoc, loadLegalDoc } from '@/content/legal';
 import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy-links';
+import { transcriptionNames } from '@/content/legal/transcription-names';
 import { cnUpdateNote } from '@/lib/changes-cn.generated';
+import { isOffered } from '@/lib/features';
 import { pageAlternates } from '@/lib/page-metadata';
 
 /**
@@ -43,6 +45,7 @@ export default async function PrivacyPage({
             <VersionLinks links={versionLinks('privacy', lang)} />
             {hasLegalDoc('mobile-privacy') && <a className="underline" href={`/${lang}/legal/mobile-privacy`}>{links.mobile}</a>}
             <a className="underline" href={`/${lang}/legal/mobile-account-deletion`}>{links.deletion}</a>
+            {isOffered('/legal/transcription-names') && <a className="underline" href={`/${lang}/legal/transcription-names`}>{transcriptionNames[lang][0]}</a>}
         </nav>
     } />;
 }
