@@ -52,7 +52,7 @@ This table is complete. `DEPLOY.md` is the log of our own servers; you do not ne
 | `NEXT_PUBLIC_AWD_ORIGIN_OVERRIDE`, `NEXT_PUBLIC_AWD_ADDIN_ORIGIN_OVERRIDE`, `NEXT_PUBLIC_AWD_INTL_CONTACT_EMAIL` | optional | the addresses of `brand.json` | only for a test server with another address |
 | `NEXT_PUBLIC_BASE_URL` | optional | the address of the site | only if payment answers must go to another address |
 | `AWD_WEB_FONTS` | optional | the build downloads the fonts from Google Fonts | set `npm` in the environment of the build, not in `.env.local`, where Google cannot be reached, for example in mainland China; the same fonts then come from npm packages |
-| `WEB_ASSET_ORIGIN` | optional | browser editor engine and fonts are served from this site itself | an `https://` CDN origin (no path) serving `/web/editor/lowa/*` and `/web/editor/compressed/*` with `Cross-Origin-Resource-Policy: cross-origin`, CORS, and `Access-Control-Expose-Headers: Content-Encoding`; clear it and restart to fall back to same-origin |
+| `WEB_ASSET_ORIGIN` | optional | browser editor engine and fonts are served from this site itself | an `https://` CDN origin (no path) serving `/web/editor/lowa/*` and `/web/editor/compressed/*` with `Cross-Origin-Resource-Policy: cross-origin`, CORS, `Access-Control-Expose-Headers: Content-Encoding`, and browser `Cache-Control: no-cache` while URLs are unversioned (CDN edge may cache with purge on upgrade, but never send long-term browser `immutable` for unversioned URLs); clear it and restart to fall back to same-origin |
 | `AWD_CODE_SEND_DAILY_CAP` | optional | at most 2000 sign-in codes a day | raise it when you grow |
 
 If nobody can buy credits on your site, the gift is all a new user has: with `0` they cannot use AI until you give them a

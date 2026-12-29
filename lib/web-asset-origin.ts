@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
- * Single nullable origin switch for heavy immutable /web/editor/* assets (LOWA engine + Brotli fonts).
+ * Single nullable origin switch for heavy /web/editor/* static assets (LOWA engine + Brotli fonts).
+ * Unversioned URLs must keep browser Cache-Control: no-cache (304 revalidation); only versioned/hashed URLs may use long-term browser caching.
  *
  * Set `WEB_ASSET_ORIGIN` in server `.env.local` (for example `https://cdn.example.com`) to serve heavy
  * static assets from a CDN subdomain; leave empty or unset to serve 100% same-origin (instant rollback).
