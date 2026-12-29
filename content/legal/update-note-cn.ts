@@ -47,8 +47,8 @@ if (SITE_ID === 'cn' && process.env.NODE_ENV === 'production' && process.env.NEX
 
 /** 隐私政策和手机隐私政策之后的一次更新（deleted-backups.ts），接在说明后面。 */
 const LATER: Record<'zh' | 'en', (date: string) => string> = {
-    zh: date => `${date}又更新：写明你在电脑上删除的备份文件在云端最多再保留 30 天。`,
-    en: date => ` Updated again on ${date}: it now says that backed-up files you delete on your computer are kept in the cloud for up to 30 more days.`,
+    zh: date => `${date}又更新：写明电脑把文件的删除同步到云端后，云端副本最多再保留 30 天。`,
+    en: date => ` Updated again on ${date}: it now says that after your computer syncs a file's deletion to the cloud, the cloud copy is kept for up to 30 more days.`,
 };
 
 const shown = (lang: Locale): 'zh' | 'en' => legalShownIn(lang) ?? (lang === 'zh' ? 'zh' : 'en');
