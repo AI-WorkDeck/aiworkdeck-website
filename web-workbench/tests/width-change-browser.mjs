@@ -39,7 +39,7 @@ const native=(page,action,params)=>page.evaluate(async(action,params)=>{
  const result=await editor.executeCommand(action,params);if(!result?.success)throw Error(`${action}: ${JSON.stringify(result)}`);
 },action,params);
 const ask=async page=>{await page.$eval('#chat-input',e=>{e.value='请把合同付款期限调整为45日，直接修改并保存。';e.dispatchEvent(new Event('input',{bubbles:true}))});await click(page,'#send-button')};
-const edited=async page=>{await page.waitForSelector('[data-restore-agent]',{timeout:60000});await page.waitForFunction(()=>document.querySelector('#stop-button').hidden);await wait(1000)};
+const edited=async page=>{await page.waitForSelector('[data-restore-agent]',{timeout:60000}).catch(async e=>{throw Error(`no AI edit to undo: ${(await page.$$eval('.chat-message,#status-text,#toast',e=>e.map(x=>x.textContent.replace(/\s+/g,' ')).join(' | ')))}`,{cause:e})});await page.waitForFunction(()=>document.querySelector('#stop-button').hidden);await wait(1000)};
 const resize=(...widths)=>async page=>{const seen=new Set([await width(page)]);for(const next of widths){await page.setViewport(typeof next==='number'?{...desktop,width:next}:next);await wait(900);seen.add(await width(page))}assert.ok(seen.size>1,`the editor width changed: ${[...seen]}`);await wait(1200)};
 const type=async page=>{const b=await (await page.$('#editor-container iframe')).boundingBox();await page.mouse.click(b.x+b.width/2,b.y+b.height/2);await wait(300);await page.keyboard.type('X');await wait(300)};
 const insert=page=>native(page,'insert_at_cursor',{text:'X'});
@@ -114,8 +114,8 @@ const parts={
   await undo('narrower',true,desktop,resize(1000));
   await undo('several widths',true,desktop,resize(1000,1300,900,1440));
   await undo('phone turned',true,phone,resize(turned));
-  await undoAfterNarrowing();
  },
+ undoAtOnce:undoAfterNarrowing,
  refuse:async()=>{
   await undo('narrower, then a letter typed',false,desktop,resize(1000),type);
   await undo('a letter typed, then narrower',false,desktop,type,resize(1000));

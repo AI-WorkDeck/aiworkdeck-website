@@ -51,8 +51,10 @@ export class AgentEditor{
    start=result.nextStartParagraph;
   }
  }
+ /** The engine counts a new width as a revision up to 0.6 s later. In the middle of a step that would pass for an edit. */
+ async widthSettled(){while(Date.now()-this.session.viewChangedAt<1000)await new Promise(resolve=>setTimeout(resolve,100))}
  async guard(run){
-  this.active(run);
+  this.active(run);await this.widthSettled();this.active(run);
   if(this.session.file.version!==run.version)throw fail('STALE_DOCUMENT_VERSION');
   let revision=await this.session.readRevision();this.active(run);
   if(revision!==run.revision&&run.revision===this.session.savedRevision){
@@ -66,6 +68,7 @@ export class AgentEditor{
  }
  begin(){return this.session.run(async()=>{
   this.invalidate('SUPERSEDED_RUN');
+  await this.widthSettled();
   await this.session.flush();
   if(!this.session.file||this.session.dirty)throw fail('NO_STABLE_DOCUMENT');
   const initialId=id();
