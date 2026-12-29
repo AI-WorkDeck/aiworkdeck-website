@@ -81,3 +81,4 @@ try{
  await Promise.all([0,1].map(async()=>{while(queue.length)await check(...queue.shift())}));
  assert.deepEqual(failures,[]);console.log('PASS undo layout');
 }finally{server.close();server.closeAllConnections();await fs.rm(temp,{recursive:true,force:true})}
+process.exit(0); // a killed browser can leave its pipes open
