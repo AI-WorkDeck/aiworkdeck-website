@@ -426,7 +426,7 @@ async function sourceLinks(repo: string) {
     for (const href of hrefs) assert.ok(/^(https:\/\/|mailto:|#|\/zh|\/web|\/api\/)/.test(href), `${name}: broken link "${href}"`);
     if (!repo) assert.doesNotMatch(hrefs.join('\n'), /github\.com/, `${name}: names the repository`);
     if (name === 'home') assert.ok(!html.includes('git clone') && !html.includes(dict.home.ide.hero.star), 'the home page has no repository card or star button');
-    if (name === 'home' || name === 'start') assert.equal(html.includes('href="/web/'), fs.existsSync(path.join(ROOT, 'public/web/index.html')), `${name}: link to the browser editor`);
+    if (name === 'home' || name === 'start') assert.equal(html.includes('href="/web?'), fs.existsSync(path.join(ROOT, 'public/web/index.html')), `${name}: link to the browser editor`);
   }
 }
 
