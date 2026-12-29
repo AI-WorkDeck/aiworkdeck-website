@@ -31,11 +31,24 @@ const reset = (await import('@/app/api/auth/password/reset/route')).POST as Hand
 const verify = (phoneSite ? (await import('@/app/api/auth/sms-login/verify/route')).POST : (await import('@/app/api/auth/mail-login/verify/route')).POST) as Handler;
 const PASSWORD = 'Synthetic right password';
 const { relaySignature } = await import('@/lib/relay-source');
-let signedClock = 0;
+// The positive load fixture must never turn into an unsigned request through replay.
+// Keep a clock per signed payload, so wall-clock advances cannot reuse a timestamp.
+const signedClocks = new Map<string, number>();
+let ignoredRelay = 0;
+const originalWarn = console.warn;
+console.warn = (...args: unknown[]) => {
+    if (String(args[0]).startsWith('[relay] ignored:')) ignoredRelay++;
+    originalWarn(...args);
+};
 async function call(handler: Handler, body: object, ip = '192.0.2.1', cookie = '') {
-    const timestamp = String(Date.now() - (++signedClock % 50000));
     const fields = body as Record<string, unknown>;
     const account = String(fields.phone || fields.email || fields.account || '');
+    const clockKey = JSON.stringify([ip, account]);
+    const now = Date.now();
+    const next = Math.max(now, (signedClocks.get(clockKey) ?? 0) + 1);
+    assert.ok(next - now <= 60_000, 'fixture exceeded the signature time window');
+    signedClocks.set(clockKey, next);
+    const timestamp = String(next);
     const signature = relaySignature(process.env.AWD_RELAY_SECRET!, timestamp, ip, '/api/test', account);
     const res = await handler(new NextRequest('http://localhost/api/test', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '198.51.100.7', 'X-AWD-Relay-Client-IP': ip, 'X-AWD-Relay-Sig': `v1:${timestamp}:${signature}`, ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) }));
     return { status: res.status, error: (await res.json()).error as string | undefined };
@@ -212,7 +225,8 @@ const others: number[] = [];
 for (let i = 0; i < 10; i++) others.push((await call(i % 2 ? exchange : login, { account: `try-${['ben', 'cara', 'dan', 'eva'][i % 4]}`, password: PASSWORD }, `10.9.1.${i}`)).status);
 on = false; await Promise.all(busy);
 assert.deepEqual(others, Array(10).fill(200));
-console.log('crew counts', JSON.stringify(tally(crewStatus)), 'limit', 18 * throttle.MAX_SIGN_INS + 18 * users.MAX_PLACES_PER_ACCOUNT);
+console.log('crew counts', JSON.stringify(tally(crewStatus)), 'ignored relay', ignoredRelay, 'limit', 18 * throttle.MAX_SIGN_INS + 18 * users.MAX_PLACES_PER_ACCOUNT);
+assert.equal(ignoredRelay, 0, 'all positive load requests must pass relay verification');
 assert.ok((tally(crewStatus)[200] ?? 0) <= 18 * throttle.MAX_SIGN_INS + 18 * users.MAX_PLACES_PER_ACCOUNT);
 ok('one account and one address have a few places each; others sign in meanwhile');
 
