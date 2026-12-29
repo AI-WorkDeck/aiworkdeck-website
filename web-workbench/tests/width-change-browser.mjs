@@ -35,10 +35,18 @@ const bold=async page=>{await native(page,'select_paragraph',{index:2});await na
 async function undo(name,expected,viewport,...steps){
  const page=await open(viewport);await ask(page);await edited(page);
  for(const step of steps)await step(page);
+ await undoNow(page,name,expected);
+}
+async function undoNow(page,name,expected){
  await click(page,'[data-restore-agent]');await page.waitForSelector('dialog[open] [value=ok]',{visible:true});await wait(400);await page.click('dialog[open] [value=ok]');
  const restored=await page.waitForFunction(()=>!document.querySelector('[data-restore-agent]'),{timeout:6000}).then(()=>true,()=>false);
  console.log(`${restored===expected?'ok  ':'FAIL'} undo ${restored?'done':'refused'}: ${name}`);if(restored!==expected)failures.push(`undo, ${name}`);
  await page.browserContext().close();
+}
+/** The page is fitted to the new width only when the AI has ended, so the zoom changes between its edit and the undo. */
+async function undoAfterNarrowing(){
+ const page=await open();await page.setViewport({...desktop,width:600});await ask(page);await edited(page);await wait(1500);
+ await undoNow(page,'narrower, then an AI edit at once',true);
 }
 async function unsaved(name,prepare){
  const page=await open();await prepare(page);
@@ -71,6 +79,7 @@ const parts={
   await undo('narrower',true,desktop,resize(1000));
   await undo('several widths',true,desktop,resize(1000,1300,900,1440));
   await undo('phone turned',true,phone,resize(turned));
+  await undoAfterNarrowing();
  },
  refuse:async()=>{
   await undo('narrower, then a letter typed',false,desktop,resize(1000),type);
