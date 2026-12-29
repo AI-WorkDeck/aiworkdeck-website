@@ -12,21 +12,15 @@
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import nextConfig from '@/next.config';
 import { config as middlewareConfig } from '@/middleware';
 
 type HeaderRule = { source: string; headers: Array<{ key: string; value: string }> };
 
-function matchSource(pattern: string, pathname: string): boolean {
-  if (pattern === pathname) return true;
-  // Convert Next.js :param* wildcard and :param single-segment tokens into a regex.
-  const escaped = pattern
-    .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-    .replace(/\/:[a-zA-Z0-9_]+\*$/, '(?:/.*)?')
-    .replace(/:[a-zA-Z0-9_]+\*/g, '.*')
-    .replace(/:[a-zA-Z0-9_]+/g, '[^/]+');
-  return new RegExp(`^${escaped}$`).test(pathname);
-}
+// Next's own matcher, so patterns such as `:font([\\w-]+\\.ttc)` mean here what they mean on the server.
+const { pathToRegexp } = createRequire(import.meta.url)('next/dist/compiled/path-to-regexp') as { pathToRegexp: (path: string, keys: unknown[], options: object) => RegExp };
+const matchSource = (pattern: string, pathname: string): boolean => pathToRegexp(pattern, [], { strict: true, sensitive: false, delimiter: '/' }).test(pathname);
 
 function resolveHeaders(rules: HeaderRule[], pathname: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -87,10 +81,17 @@ assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.wasm')['content-enc
 assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.wasm')['content-type'], 'application/wasm');
 assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.data')['content-encoding'], 'br');
 assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.data')['content-type'], 'application/octet-stream');
-for (const font of ['cjk.ttc', 'cjk-serif.otf', 'cjk-kai.ttf', 'cjk-fangsong.ttf']) {
+// The next editor's addresses: a rollback to this release must still serve them to pages that are already open.
+const FONT_TYPES: Record<string, string> = { ttf: 'font/ttf', otf: 'font/otf', ttc: 'font/collection' };
+assert.equal(resolveHeaders(rules, '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.wasm')['content-encoding'], 'br');
+assert.equal(resolveHeaders(rules, '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.wasm')['content-type'], 'application/wasm');
+assert.equal(resolveHeaders(rules, '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.data')['content-encoding'], 'br');
+assert.equal(resolveHeaders(rules, '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.data')['content-type'], 'application/octet-stream');
+assert.equal(resolveHeaders(rules, '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.js')['content-encoding'], undefined);
+for (const font of ['cjk.ttc', 'cjk-serif.otf', 'cjk-kai.ttf', 'cjk-fangsong.ttf', 'cjk-sans-faces.ttc', 'cjk-thai.ttf']) {
   const h = resolveHeaders(rules, `/web/editor/compressed/${font}`);
   assert.equal(h['content-encoding'], 'br', `${font}: br preserved`);
-  assert.equal(h['content-type'], font.endsWith('.ttf') ? 'font/ttf' : 'font/otf', `${font}: MIME preserved`);
+  assert.equal(h['content-type'], FONT_TYPES[font.split('.').pop()!], `${font}: MIME`);
 }
 
 // 3. All unversioned / unhashed /web paths (including current unversioned engine & fonts) must revalidate (no-cache).
