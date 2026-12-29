@@ -14,10 +14,12 @@ for (const lang of i18n.locales) {
     texts.forEach((text, i) => {
         assert.ok(text.trim(), `${lang}[${i}] is empty`);
         assert.doesNotMatch(text, /\[\[|\{|TODO|undefined/, `${lang}[${i}] has a placeholder`);
+        assert.doesNotMatch(text, /\bOCR\b/, `${lang}[${i}] has a technical term`);
         assert.ok(!seen.has(text), `${lang}[${i}] repeats ${seen.get(text)}`);
         seen.set(text, lang);
     });
     assert.match(texts[2], /100/, `${lang}: limit of 100 terms`);
     assert.match(texts[3], /Tingwu|听悟|聽悟/i, `${lang}: who receives the terms`);
+    assert.match(texts[3], /第六条|第六條|6/, `${lang}: section 6 of the Privacy Policy says where they are processed`);
 }
 console.log(`${i18n.locales.length} languages, 7 texts each`);
