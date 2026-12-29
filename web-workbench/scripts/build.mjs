@@ -79,7 +79,7 @@ await fs.copyFile(path.join(root,'vendor/core/LICENSE'),path.join(out,'LICENSE')
 await fs.copyFile(path.join(root,'source-manifest.json'),path.join(out,'source-manifest.json'));
 // Where the engine was fetched from matters while building only; another brand does not publish our address.
 if(brand.isDefault)await fs.copyFile(path.join(root,'asset-manifest.json'),path.join(out,'asset-manifest.json'));
-else await fs.writeFile(path.join(root,'asset-manifest.json'),JSON.stringify({...assets,files:Object.fromEntries(Object.entries(assets.files).map(([name,{url,...entry}])=>[name,entry]))},null,2)+'\n');
+else await fs.writeFile(path.join(out,'asset-manifest.json'),JSON.stringify({...assets,files:Object.fromEntries(Object.entries(assets.files).map(([name,{url,...entry}])=>[name,entry]))},null,2)+'\n');
 await fs.cp(path.join(root,'licenses'),path.join(out,'licenses'),{recursive:true});
 // Explicit allowlist: never archive the private website, credentials or generated data.
 const archive=new JSZip();
