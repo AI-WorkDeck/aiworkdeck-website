@@ -5,10 +5,17 @@ const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
 export const ASSET_ORIGIN_COOKIE = 'awd_web_asset_origin';
 export const ASSET_ORIGIN_TIMING = 'awd-asset-origin';
 
-/** CDN connect / response-header deadline (ms). Same-origin loads keep their longer default budget. */
+/** CDN aggregate connect / response-header deadline (ms) when no stream in the boot is receiving bytes. */
 export const CDN_CONNECT_TIMEOUT_MS = 8000;
-/** CDN no-progress body stall deadline (ms) between incoming chunks while reading response body. */
+/** CDN aggregate no-progress body stall deadline (ms) when ALL active streams in the boot are silent. */
 export const CDN_IDLE_TIMEOUT_MS = 8000;
+/**
+ * Per-stream long backstop (ms) used when a shared boot throughputMonitor is active.
+ * Under HTTP/2 priority queuing at 200 KB/s, 4 files can take ~370 s sequentially before the
+ * 5th file receives its first byte; 420 s avoids false fallbacks while still aborting a truly
+ * wedged individual stream well before the 600 s final boot deadline.
+ */
+export const CDN_STREAM_STALL_TIMEOUT_MS = 420000;
 /**
  * CDN aggregate sliding-window throughput monitor (ms) and minimum wire-equivalent rate (B/s).
  * Rationale (web-cdn-intl-20261229/report.md, overseas-speed-report.md & review r3):
@@ -147,25 +154,40 @@ export async function verifyAssetBytes(input, expected, label = 'asset') {
 }
 
 /**
- * Shared sliding-window aggregate throughput monitor for all concurrent CDN
- * downloads belonging to one editor boot (or one parallel late-font batch).
- * Prevents false fallbacks when several files share a healthy slow link while
- * still aborting cold-L2 7-15 KB/s trickles after a full `windowMs` window.
+ * Shared aggregate monitor for all concurrent CDN downloads belonging to one editor
+ * boot (or one parallel late-font batch):
+ * 1. Aggregate silence check (`connectTimeoutMs` / `idleTimeoutMs`): while ANY active
+ *    stream is making progress, queued HTTP/2 sibling streams waiting for headers or
+ *    body are NOT aborted at 8 s; if ALL active streams are silent for 8 s, every
+ *    stream aborts promptly (`CDN_CONNECT_TIMEOUT` / `CDN_STALL_TIMEOUT`).
+ * 2. Aggregate sliding-window throughput check (`windowMs` / `minBytesPerSec`):
+ *    aborts cold-L2 7-15 KB/s trickles (`CDN_SLOW_TIMEOUT`) while multiple concurrent
+ *    downloads sharing a healthy slow link do not false-trigger.
  */
 export function createCdnThroughputMonitor({
   windowMs = CDN_SLOW_WINDOW_MS,
   minBytesPerSec = CDN_MIN_BYTES_PER_SEC,
+  idleTimeoutMs = CDN_IDLE_TIMEOUT_MS,
+  connectTimeoutMs = CDN_CONNECT_TIMEOUT_MS,
   onSlow = () => {},
   now = () => Date.now(),
 } = {}) {
-  const enabled = windowMs > 0 && minBytesPerSec > 0;
-  const minWindowBytes = enabled ? (minBytesPerSec * windowMs) / 1000 : 0;
-  const checkIntervalMs = enabled ? Math.min(1000, Math.max(20, Math.floor(windowMs / 5))) : 0;
-  const sampleGranularityMs = enabled ? Math.min(250, Math.max(10, Math.floor(windowMs / 20))) : 0;
+  const slowEnabled = windowMs > 0 && minBytesPerSec > 0;
+  const silenceEnabled = idleTimeoutMs > 0 || connectTimeoutMs > 0;
+  const enabled = slowEnabled || silenceEnabled;
+  const minWindowBytes = slowEnabled ? (minBytesPerSec * windowMs) / 1000 : 0;
+  const shortestLimit = Math.min(
+    slowEnabled ? windowMs : Infinity,
+    idleTimeoutMs > 0 ? idleTimeoutMs : Infinity,
+    connectTimeoutMs > 0 ? connectTimeoutMs : Infinity,
+  );
+  const checkIntervalMs = enabled ? Math.min(250, Math.max(20, Math.floor(shortestLimit / 4))) : 0;
+  const sampleGranularityMs = slowEnabled ? Math.min(250, Math.max(10, Math.floor(windowMs / 20))) : 0;
 
   const active = new Map();
   const samples = [];
   let firstActiveAt = 0;
+  let lastActivityAt = 0;
   let timer = null;
   let stopped = false;
 
@@ -177,29 +199,50 @@ export function createCdnThroughputMonitor({
   };
 
   const prune = (t) => {
+    if (!slowEnabled) return;
     const cutoff = t - windowMs;
     while (samples.length > 0 && samples[0].t < cutoff) {
       samples.shift();
     }
   };
 
+  const triggerAll = (code) => {
+    stopped = true;
+    stopTimer();
+    const err = makeTimeoutError(code, 'aggregate-cdn');
+    const listeners = [...active.values()].map(entry => entry.onAbort);
+    active.clear();
+    for (const abortFn of listeners) {
+      try { abortFn(err); } catch { /* ignore */ }
+    }
+    try { onSlow(err); } catch { /* ignore */ }
+  };
+
   const check = () => {
     if (stopped || !enabled || active.size === 0 || !firstActiveAt) return;
     const t = now();
-    if (t - firstActiveAt < windowMs) return;
-    prune(t);
-    let total = 0;
-    for (let i = 0; i < samples.length; i++) total += samples[i].bytes;
-    if (total < minWindowBytes) {
-      stopped = true;
-      stopTimer();
-      const err = makeTimeoutError('CDN_SLOW_TIMEOUT', 'aggregate-cdn');
-      const listeners = [...active.values()];
-      active.clear();
-      for (const abortFn of listeners) {
-        try { abortFn(err); } catch { /* ignore */ }
+
+    // 1. Aggregate silence: abort if NO active stream has received headers/bytes for 8 s.
+    if (silenceEnabled && lastActivityAt) {
+      let allConnecting = true;
+      for (const entry of active.values()) {
+        if (entry.phase !== 'connect') { allConnecting = false; break; }
       }
-      try { onSlow(err); } catch { /* ignore */ }
+      const silenceLimit = allConnecting ? connectTimeoutMs : idleTimeoutMs;
+      if (silenceLimit > 0 && t - lastActivityAt >= silenceLimit) {
+        triggerAll(allConnecting ? 'CDN_CONNECT_TIMEOUT' : 'CDN_STALL_TIMEOUT');
+        return;
+      }
+    }
+
+    // 2. Aggregate 30 s sliding-window throughput check.
+    if (slowEnabled && t - firstActiveAt >= windowMs) {
+      prune(t);
+      let total = 0;
+      for (let i = 0; i < samples.length; i++) total += samples[i].bytes;
+      if (total < minWindowBytes) {
+        triggerAll('CDN_SLOW_TIMEOUT');
+      }
     }
   };
 
@@ -209,30 +252,44 @@ export function createCdnThroughputMonitor({
   };
 
   return {
-    register(onAbort) {
+    register(onAbort, { phase = 'body' } = {}) {
       if (!enabled) {
-        return { record() {}, finish() {} };
+        return { noteActivity() {}, setPhase() {}, record() {}, finish() {} };
       }
       if (stopped) {
-        const err = makeTimeoutError('CDN_SLOW_TIMEOUT', 'aggregate-cdn');
+        const err = makeTimeoutError('CDN_STALL_TIMEOUT', 'aggregate-cdn');
         try { onAbort(err); } catch { /* ignore */ }
-        return { record() {}, finish() {} };
+        return { noteActivity() {}, setPhase() {}, record() {}, finish() {} };
       }
       const token = Symbol('cdn-stream');
-      if (!firstActiveAt) firstActiveAt = now();
-      active.set(token, onAbort);
+      const t = now();
+      if (!firstActiveAt) firstActiveAt = t;
+      if (active.size === 0) lastActivityAt = t;
+      const entry = { onAbort, phase };
+      active.set(token, entry);
       ensureTimer();
       return {
+        noteActivity() {
+          if (stopped) return;
+          lastActivityAt = now();
+        },
+        setPhase(nextPhase) {
+          if (stopped) return;
+          entry.phase = nextPhase;
+        },
         record(wireBytes) {
           if (stopped || !(wireBytes > 0)) return;
-          const t = now();
-          const last = samples.length ? samples[samples.length - 1] : null;
-          if (last && t - last.t < sampleGranularityMs) {
-            last.bytes += wireBytes;
-          } else {
-            samples.push({ t, bytes: wireBytes });
+          const ts = now();
+          lastActivityAt = ts;
+          if (slowEnabled) {
+            const last = samples.length ? samples[samples.length - 1] : null;
+            if (last && ts - last.t < sampleGranularityMs) {
+              last.bytes += wireBytes;
+            } else {
+              samples.push({ t: ts, bytes: wireBytes });
+            }
+            prune(ts);
           }
-          prune(t);
         },
         finish() {
           active.delete(token);
@@ -250,14 +307,14 @@ export function createCdnThroughputMonitor({
 }
 
 /**
- * Fetches a CDN resource with three bounded deadlines:
- * 1. `connectTimeoutMs`: aborts if response headers do not arrive in time.
- * 2. `idleTimeoutMs`: aborts and errors the wrapped ReadableStream if no new
- *    body bytes arrive within `idleTimeoutMs` while consuming the response body.
- * 3. `throughputMonitor` (or standalone `slowWindowMs` + `minBytesPerSec`):
- *    sliding-window aggregate wire-equivalent rate check so a 7-15 KB/s trickle
- *    aborts (`CDN_SLOW_TIMEOUT`) while multiple concurrent downloads sharing a
- *    healthy slow network do not false-trigger.
+ * Fetches a CDN resource with bounded deadlines:
+ * - When a shared `throughputMonitor` is supplied (normal boot & parallel late-font batches):
+ *   * Aggregate 8 s connect/idle silence and aggregate 30 s throughput are enforced across
+ *     ALL concurrent downloads in the monitor so HTTP/2 queued sibling streams do not false-abort
+ *     while another file is actively streaming.
+ *   * Individual streams keep a longer `streamStallTimeoutMs` (default 420 s) backstop.
+ * - When called standalone without `throughputMonitor`:
+ *   * Enforces per-request `connectTimeoutMs` (8 s), `idleTimeoutMs` (8 s), and `slowWindowMs`.
  */
 export async function fetchWithCdnTimeouts(
   url,
@@ -265,6 +322,7 @@ export async function fetchWithCdnTimeouts(
   {
     connectTimeoutMs = CDN_CONNECT_TIMEOUT_MS,
     idleTimeoutMs = CDN_IDLE_TIMEOUT_MS,
+    streamStallTimeoutMs = CDN_STREAM_STALL_TIMEOUT_MS,
     slowWindowMs = CDN_SLOW_WINDOW_MS,
     minBytesPerSec = CDN_MIN_BYTES_PER_SEC,
     brotliHeadroom = CDN_BROTLI_HEADROOM,
@@ -292,12 +350,24 @@ export async function fetchWithCdnTimeouts(
     }
   }
 
+  const sharedMode = Boolean(throughputMonitor);
+  let externalAbortErr = null;
+  let streamAbortHandler = null;
+  let monitorHandle = sharedMode
+    ? throughputMonitor.register((err) => {
+        externalAbortErr = err;
+        if (streamAbortHandler) streamAbortHandler(err);
+        else reqCtrl.abort(err);
+      }, { phase: 'connect' })
+    : null;
+
+  const effectiveConnectMs = sharedMode ? streamStallTimeoutMs : connectTimeoutMs;
   let connectTimedOut = false;
-  const connectTimer = connectTimeoutMs > 0
+  const connectTimer = effectiveConnectMs > 0
     ? setTimeout(() => {
         connectTimedOut = true;
         reqCtrl.abort(makeTimeoutError('CDN_CONNECT_TIMEOUT', url));
-      }, connectTimeoutMs)
+      }, effectiveConnectMs)
     : null;
 
   let res;
@@ -305,18 +375,31 @@ export async function fetchWithCdnTimeouts(
     res = await fetchImpl(url, { ...init, signal: reqCtrl.signal });
   } catch (err) {
     if (connectTimer) clearTimeout(connectTimer);
+    monitorHandle?.finish();
+    monitorHandle = null;
     cleanupParent();
+    if (externalAbortErr) throw externalAbortErr;
     if (connectTimedOut) throw makeTimeoutError('CDN_CONNECT_TIMEOUT', url);
     throw err;
   }
   if (connectTimer) clearTimeout(connectTimer);
 
-  const useIdle = idleTimeoutMs > 0;
-  const ownsMonitor = !throughputMonitor && slowWindowMs > 0 && minBytesPerSec > 0;
-  const monitor = throughputMonitor || (ownsMonitor ? createCdnThroughputMonitor({ windowMs: slowWindowMs, minBytesPerSec }) : null);
+  const effectiveIdleMs = sharedMode ? streamStallTimeoutMs : idleTimeoutMs;
+  const useIdle = effectiveIdleMs > 0;
+  const ownsMonitor = !sharedMode && slowWindowMs > 0 && minBytesPerSec > 0;
+  const monitor = sharedMode
+    ? throughputMonitor
+    : (ownsMonitor ? createCdnThroughputMonitor({ windowMs: slowWindowMs, minBytesPerSec, idleTimeoutMs: 0, connectTimeoutMs: 0 }) : null);
   if (!res || res.status !== 200 || !res.body || (!useIdle && !monitor)) {
+    monitorHandle?.finish();
+    monitorHandle = null;
     cleanupParent();
     return res;
+  }
+
+  if (monitorHandle) {
+    monitorHandle.setPhase('body');
+    monitorHandle.noteActivity();
   }
 
   // Fetch API streams yield decompressed bytes when Content-Encoding: br is set.
@@ -343,7 +426,6 @@ export async function fetchWithCdnTimeouts(
   let idleTimer = null;
   let finished = false;
   let activeStreamCtrl = null;
-  let monitorHandle = null;
 
   const clearTimers = () => {
     if (idleTimer) {
@@ -367,22 +449,26 @@ export async function fetchWithCdnTimeouts(
     void reader.cancel(err).catch(() => {});
     cleanupParent();
   };
+  streamAbortHandler = abortStream;
   const armIdle = () => {
     if (!useIdle) return;
     if (idleTimer) clearTimeout(idleTimer);
     idleTimer = setTimeout(() => {
       abortStream(makeTimeoutError('CDN_STALL_TIMEOUT', url));
-    }, idleTimeoutMs);
+    }, effectiveIdleMs);
   };
 
   const stream = new ReadableStream({
     start(streamCtrl) {
       activeStreamCtrl = streamCtrl;
       armIdle();
-      if (monitor) {
+      if (ownsMonitor && monitor) {
         monitorHandle = monitor.register((err) => {
           abortStream(err || makeTimeoutError('CDN_SLOW_TIMEOUT', url));
-        });
+        }, { phase: 'body' });
+      }
+      if (externalAbortErr) {
+        abortStream(externalAbortErr);
       }
     },
     async pull(streamCtrl) {

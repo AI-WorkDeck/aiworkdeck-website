@@ -7,6 +7,7 @@ import {
   CDN_BROTLI_HEADROOM,
   CDN_MIN_BYTES_PER_SEC,
   CDN_SLOW_WINDOW_MS,
+  CDN_STREAM_STALL_TIMEOUT_MS,
   createCdnThroughputMonitor,
   fetchAssetOrigin,
   fetchWithCdnTimeouts,
@@ -163,6 +164,7 @@ test('fetchWithCdnTimeouts aborts continuous slow-to-a-crawl trickles (CDN_SLOW_
   assert.equal(CDN_SLOW_WINDOW_MS, 30000);
   assert.equal(CDN_MIN_BYTES_PER_SEC, 15 * 1024);
   assert.equal(CDN_BROTLI_HEADROOM, 1.4);
+  assert.equal(CDN_STREAM_STALL_TIMEOUT_MS, 420000);
 
   // 1. Continuous 10 KB/s trickle: chunks arrive every 20 ms (idle timer never fires),
   //    but 10 KB/s < 15 KB/s threshold -> must abort at slowWindowMs with CDN_SLOW_TIMEOUT.
@@ -324,6 +326,173 @@ test('fetchWithCdnTimeouts aborts continuous slow-to-a-crawl trickles (CDN_SLOW_
     },
   );
   await assert.rejects(scaledSlowRes.arrayBuffer(), (e) => e.code === 'CDN_SLOW_TIMEOUT');
+});
+
+test('shared monitor keeps queued HTTP/2 streams alive while a sibling streams, aborts when ALL streams go silent, and enforces long per-stream backstop', async () => {
+  // 1. Sequential HTTP/2 queue: Stream A streams chunks for 240 ms while Stream B waits
+  //    200 ms for headers and Stream C receives headers immediately then waits 200 ms for body.
+  //    Aggregate idle/connect limit is 80 ms (< 200 ms!), yet because Stream A keeps making
+  //    progress, Streams B and C MUST NOT abort!
+  const seqMonitor = createCdnThroughputMonitor({
+    windowMs: 0,
+    minBytesPerSec: 0,
+    idleTimeoutMs: 80,
+    connectTimeoutMs: 80,
+  });
+  let releaseBHeaders;
+  let releaseCBody;
+  const bGate = new Promise(r => { releaseBHeaders = r; });
+  const cGate = new Promise(r => { releaseCBody = r; });
+
+  const streamA = (async () => {
+    let ticks = 0;
+    const res = await fetchWithCdnTimeouts(
+      'https://cdn.example.test/web/editor/lowa/set1/soffice.wasm',
+      {},
+      {
+        throughputMonitor: seqMonitor,
+        streamStallTimeoutMs: 2000,
+        fetchImpl: async () => new Response(new ReadableStream({
+          async pull(controller) {
+            if (ticks >= 12) {
+              releaseBHeaders();
+              releaseCBody();
+              controller.close();
+              return;
+            }
+            ticks += 1;
+            await new Promise(r => setTimeout(r, 20)); // 240 ms total > 80 ms idle/connect!
+            controller.enqueue(new Uint8Array(1024));
+          },
+        }), { status: 200 }),
+      },
+    );
+    return (await res.arrayBuffer()).byteLength;
+  })();
+
+  const streamB = (async () => {
+    const res = await fetchWithCdnTimeouts(
+      'https://cdn.example.test/web/editor/compressed/set1/cjk.ttc',
+      {},
+      {
+        throughputMonitor: seqMonitor,
+        streamStallTimeoutMs: 2000,
+        fetchImpl: async (_url, init) => {
+          await Promise.race([
+            bGate,
+            new Promise((_r, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason))),
+          ]);
+          return new Response(new Uint8Array(512), { status: 200 });
+        },
+      },
+    );
+    return (await res.arrayBuffer()).byteLength;
+  })();
+
+  const streamC = (async () => {
+    const res = await fetchWithCdnTimeouts(
+      'https://cdn.example.test/web/editor/lowa/set1/soffice.data',
+      {},
+      {
+        throughputMonitor: seqMonitor,
+        streamStallTimeoutMs: 2000,
+        fetchImpl: async () => new Response(new ReadableStream({
+          async pull(controller) {
+            await cGate;
+            controller.enqueue(new Uint8Array(256));
+            controller.close();
+          },
+        }), { status: 200 }),
+      },
+    );
+    return (await res.arrayBuffer()).byteLength;
+  })();
+
+  assert.deepEqual(await Promise.all([streamA, streamB, streamC]), [12 * 1024, 512, 256]);
+  seqMonitor.dispose();
+
+  // 2. All streams truly silent (Stream A finishes immediately; Stream B waits for headers forever):
+  //    aggregate silence limit (80 ms) MUST abort Stream B promptly!
+  let allSilentFired = 0;
+  const silentMonitor = createCdnThroughputMonitor({
+    windowMs: 0,
+    minBytesPerSec: 0,
+    idleTimeoutMs: 80,
+    connectTimeoutMs: 80,
+    onSlow: () => { allSilentFired += 1; },
+  });
+  const doneFast = (async () => {
+    const res = await fetchWithCdnTimeouts(
+      'https://cdn.example.test/web/editor/compressed/set1/cjk.ttc',
+      {},
+      {
+        throughputMonitor: silentMonitor,
+        streamStallTimeoutMs: 5000,
+        fetchImpl: async () => new Response(new Uint8Array(64), { status: 200 }),
+      },
+    );
+    return (await res.arrayBuffer()).byteLength;
+  })();
+  const hungConnect = fetchWithCdnTimeouts(
+    'https://cdn.example.test/web/editor/lowa/set1/soffice.wasm',
+    {},
+    {
+      throughputMonitor: silentMonitor,
+      streamStallTimeoutMs: 5000,
+      fetchImpl: (_url, init) => new Promise((_r, reject) => {
+        init.signal.addEventListener('abort', () => reject(init.signal.reason || new Error('aborted')));
+      }),
+    },
+  );
+  assert.equal(await doneFast, 64);
+  const startSilent = Date.now();
+  await assert.rejects(hungConnect, (e) => e.code === 'CDN_CONNECT_TIMEOUT');
+  assert.equal(allSilentFired, 1);
+  assert.ok(Date.now() - startSilent < 1000, 'all-silent connect stall must abort promptly');
+  silentMonitor.dispose();
+
+  // 3. Long per-stream backstop: even while Stream A keeps streaming, a permanently wedged
+  //    Stream B still aborts when `streamStallTimeoutMs` expires.
+  const backstopMonitor = createCdnThroughputMonitor({
+    windowMs: 0,
+    minBytesPerSec: 0,
+    idleTimeoutMs: 80,
+    connectTimeoutMs: 80,
+  });
+  let keepStreaming = true;
+  const activeTicker = (async () => {
+    const res = await fetchWithCdnTimeouts(
+      'https://cdn.example.test/web/editor/lowa/set1/soffice.wasm',
+      {},
+      {
+        throughputMonitor: backstopMonitor,
+        streamStallTimeoutMs: 2000,
+        fetchImpl: async () => new Response(new ReadableStream({
+          async pull(controller) {
+            if (!keepStreaming) { controller.close(); return; }
+            await new Promise(r => setTimeout(r, 20));
+            controller.enqueue(new Uint8Array(128));
+          },
+        }), { status: 200 }),
+      },
+    );
+    return (await res.arrayBuffer()).byteLength;
+  })();
+  const wedgedStream = fetchWithCdnTimeouts(
+    'https://cdn.example.test/web/editor/lowa/set1/soffice.data',
+    {},
+    {
+      throughputMonitor: backstopMonitor,
+      streamStallTimeoutMs: 140,
+      fetchImpl: (_url, init) => new Promise((_r, reject) => {
+        init.signal.addEventListener('abort', () => reject(init.signal.reason || new Error('aborted')));
+      }),
+    },
+  );
+  await assert.rejects(wedgedStream, (e) => e.code === 'CDN_CONNECT_TIMEOUT');
+  keepStreaming = false;
+  await activeTicker;
+  backstopMonitor.dispose();
 });
 
 test('fetchAssetOrigin reads /api/web/asset-config and fails safe to empty string', async () => {

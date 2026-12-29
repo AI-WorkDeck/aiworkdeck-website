@@ -6,6 +6,7 @@ import {
   CDN_IDLE_TIMEOUT_MS,
   CDN_MIN_BYTES_PER_SEC,
   CDN_SLOW_WINDOW_MS,
+  CDN_STREAM_STALL_TIMEOUT_MS,
   createCdnThroughputMonitor,
   fetchWithCdnTimeouts,
   isCrossOriginUrl,
@@ -25,6 +26,7 @@ export function startRuntimeTransport({
   assetBundle = null,
   connectTimeoutMs = CDN_CONNECT_TIMEOUT_MS,
   idleTimeoutMs = CDN_IDLE_TIMEOUT_MS,
+  streamStallTimeoutMs = CDN_STREAM_STALL_TIMEOUT_MS,
   slowWindowMs = CDN_SLOW_WINDOW_MS,
   minBytesPerSec = CDN_MIN_BYTES_PER_SEC,
   fetchImpl = undefined,
@@ -41,6 +43,8 @@ export function startRuntimeTransport({
     ? createCdnThroughputMonitor({
         windowMs: slowWindowMs,
         minBytesPerSec,
+        idleTimeoutMs,
+        connectTimeoutMs,
         onSlow: err => fail(err),
       })
     : null;
@@ -99,6 +103,7 @@ export function startRuntimeTransport({
           {
             connectTimeoutMs,
             idleTimeoutMs,
+            streamStallTimeoutMs,
             slowWindowMs,
             minBytesPerSec,
             wireScale,

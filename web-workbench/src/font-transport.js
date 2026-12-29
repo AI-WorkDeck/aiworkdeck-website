@@ -6,6 +6,7 @@ import {
   CDN_IDLE_TIMEOUT_MS,
   CDN_MIN_BYTES_PER_SEC,
   CDN_SLOW_WINDOW_MS,
+  CDN_STREAM_STALL_TIMEOUT_MS,
   fetchWithCdnTimeouts,
   isCrossOriginUrl,
   isVersionedWebAssetPath,
@@ -29,6 +30,7 @@ export async function fetchFontBytes(url,log=()=>{},options={}){
   allowSameOriginFallback=true,
   connectTimeoutMs=CDN_CONNECT_TIMEOUT_MS,
   idleTimeoutMs=CDN_IDLE_TIMEOUT_MS,
+  streamStallTimeoutMs=CDN_STREAM_STALL_TIMEOUT_MS,
   slowWindowMs=CDN_SLOW_WINDOW_MS,
   minBytesPerSec=CDN_MIN_BYTES_PER_SEC,
   throughputMonitor=null,
@@ -57,6 +59,7 @@ export async function fetchFontBytes(url,log=()=>{},options={}){
       {
        connectTimeoutMs,
        idleTimeoutMs,
+       streamStallTimeoutMs,
        slowWindowMs,
        minBytesPerSec,
        expectedDecodedBytes:expected?.decodedBytes||0,
