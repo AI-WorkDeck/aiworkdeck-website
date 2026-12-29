@@ -29,6 +29,8 @@ const sources: Record<string, { source: string; cn: number; intl: number; vendor
   'pkulaw/get_law_list': { source: 'Item777: PKULaw 25 points at CNY18/6000 points, 2026-12-28', cn: 7.5, intl: 1.118401, vendorFen: 7.5 },
   'pkulaw/*': { source: 'Item777: PKULaw 125 points at CNY18/6000 points, 2026-12-28', cn: 37.5, intl: 5.592007, vendorFen: 37.5 },
   'qichacha/*': { source: 'Owner Item 777: agent.qcc.com/api/tool-config/short-descriptions, seven IPR tools, 2026-12-28', cn: 10, intl: 1.491202, vendorFen: 10 },
+  'qichacha/search_tenders': { source: 'https://agent.qcc.com/credits: 3 points per call = CNY 0.30 (2026-12-28)', cn: 30, intl: 4.473606, vendorFen: 30 },
+  'qichacha/get_tender_detail': { source: 'https://agent.qcc.com/credits: 3 points per call = CNY 0.30 (2026-12-28)', cn: 30, intl: 4.473606, vendorFen: 30 },
   'tushare/query': { source: 'Item777: free basic endpoints included in Pro; no paid renewal', cn: 0, intl: 0, vendorFen: 0 },
   'transfer/relay': { source: 'UNRESOLVED: migration 64 historical assumption; actual relay is OSS internal then server egress, pending direct links', cn: 50, intl: 7.45601, vendorFen: 50 },
 };
@@ -60,7 +62,7 @@ for (const [key, price] of [['cloud_storage', storage], ['cloud_egress', egressQ
 }
 const operations: Record<string, string[]> = {
   search: ['web'], ocr: ['recognize'], tushare: ['query'],
-  qichacha: ['eci_info', 'get_trademark_info', 'get_patent_info', 'get_international_patent', 'get_software_copyright_info', 'get_copyright_work_info', 'get_internet_service_info', 'get_ipr_pledge'],
+  qichacha: ['eci_info', 'get_trademark_info', 'get_patent_info', 'get_international_patent', 'get_software_copyright_info', 'get_copyright_work_info', 'get_internet_service_info', 'get_ipr_pledge', 'search_tenders', 'get_tender_detail'],
   pkulaw: ['search_article', 'get_article', 'get_law_item_content', 'get_law_list', 'law_recognition', 'search_case', 'anhao_recognition', 'adjust_provisions'],
 };
 assert.deepEqual(registeredServices(), Object.keys(operations).sort(), 'new service requires a price source');
