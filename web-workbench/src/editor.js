@@ -3,6 +3,7 @@
 import {createIframeEditorExecutor,iframeTransport} from '../vendor/core/frontend/src/composables/useZetaOfficeWebview.js';
 import {validateProposal} from './proposal.js';
 import {AgentEditor} from './agent-editor.js';
+import {sameDocument} from './same-document.js';
 
 export function documentText(result){
  if(Array.isArray(result.paragraphs))return result.paragraphs.map(p=>p.text||'').join('\n');
@@ -14,7 +15,7 @@ export class EditorSession{
  constructor({container,store,onState,onBusy,onBoot=()=>{},language='zh',fonts=null}){
   this.fonts=fonts;
   this.agent=new AgentEditor(this);
-  this.store=store;this.onState=onState;this.onBusy=onBusy;this.file=null;this.dirty=false;this.generation=0;this.loading=false;this.queue=Promise.resolve();this.recoveryBytes=null;this.savedRevision=null;
+  this.store=store;this.onState=onState;this.onBusy=onBusy;this.file=null;this.dirty=false;this.generation=0;this.loading=false;this.queue=Promise.resolve();this.recoveryBytes=null;this.savedRevision=null;this.exported=null;this.edited=false;this.viewChangedAt=0;this.unverified=false;this.changes=0;
   this.frame=document.createElement('iframe');this.frame.title=language==='en'?'Document editor':'文档编辑器';this.frame.allow='clipboard-read; clipboard-write';
   this.onBoot=onBoot;this.bootPhase='resources';this.bootSlow=false;this.bootSettled=false;this.disposed=false;
   this.ready=new Promise((resolve,reject)=>{this.resolveBoot=resolve;this.rejectBoot=reject});
@@ -41,7 +42,7 @@ export class EditorSession{
     const phases=['resources','fonts','starting','opening'];
     if(!this.bootProgress&&phase&&phases.indexOf(phase)>phases.indexOf(this.bootPhase)){this.bootPhase=phase;this.reportBoot()}
    }
-   if(m?.__lo==='lo-relay'&&m.type==='modified')this.scheduleSave();
+   if(m?.__lo==='lo-relay'&&m.type==='modified')this.engineChanged();
    if(m.type==='boot-failed'||m.type==='engine-failed'){
     const code=m.type==='engine-failed'?'EDITOR_ENGINE_FAILED':'EDITOR_BOOT_FAILED';
     if(!this.bootSettled)this.finishBoot(code);else this.emit('error',code);
@@ -60,6 +61,7 @@ export class EditorSession{
   };
   this.frame.addEventListener('load',this.attachInput);
   this.frame.src=`/web/editor/editor.html?lowa=/web/editor/lowa/&uilang=${language==='en'?'en-US':'zh-CN'}${fonts?`&fonts=${encodeURIComponent(fonts.join(','))}`:''}`;container.append(this.frame);
+  this.widthObserver=globalThis.ResizeObserver&&new ResizeObserver(()=>{this.viewChangedAt=Date.now()});this.widthObserver?.observe(this.frame);
   this.reportBoot();
  }
  reportBoot(){this.onBoot({status:this.bootSlow?'slow':'loading',phase:this.bootPhase,...(this.bootProgress?{progress:this.bootProgress}:{})})}
@@ -69,10 +71,24 @@ export class EditorSession{
   if(error){this.rejectBoot(Error(error));this.onBoot({status:error==='EDITOR_DISPOSED'?'disposed':'error',phase:this.bootPhase,error});this.releaseFrame()}
   else{this.onBoot({status:'ready',phase:this.bootPhase});this.resolveBoot()}
  }
- releaseFrame(){if(this.disposed)return;this.disposed=true;clearTimeout(this.timer);this.detachInput?.();this.frame.removeEventListener('load',this.attachInput);this.unsubscribe?.();this.executor.dispose();this.frame.remove()}
+ releaseFrame(){if(this.disposed)return;this.disposed=true;clearTimeout(this.timer);this.widthObserver?.disconnect();this.detachInput?.();this.frame.removeEventListener('load',this.attachInput);this.unsubscribe?.();this.executor.dispose();this.frame.remove()}
  emit(status,error=null){this.status=status;this.error=error;this.onState({status,error,file:this.file,dirty:this.dirty})}
- scheduleSave(){if(this.loading||!this.file)return;this.markDirty();clearTimeout(this.timer);if(this.agent?.current?.unknown)return;this.timer=setTimeout(()=>this.save().catch(()=>{}),900)}
- markDirty(){this.dirty=true;this.generation++;this.emit('dirty')}
+ scheduleSave(edited=true){if(this.loading||!this.file)return;this.markDirty(edited);clearTimeout(this.timer);if(this.agent?.current?.unknown)return;this.timer=setTimeout(()=>this.save().catch(()=>{}),900)}
+ /** The engine reports a new width or zoom as an edit too. Right after one, compare before calling the document unsaved.
+  *  A real edit may hide behind it, so until a comparison has settled that, leaving must ask. */
+ engineChanged(){
+  if(this.loading||!this.file)return;
+  this.unverified=true;this.changes++;
+  if(this.dirty||Date.now()-this.viewChangedAt>1500)return this.scheduleSave(false);
+  clearTimeout(this.timer);if(this.agent?.current?.unknown)return;this.timer=setTimeout(()=>this.save().catch(()=>{}),900);
+ }
+ /** Everything up to `changes` is stored; anything the engine reported since then still has to be looked at. */
+ verified(changes){if(this.changes===changes)this.unverified=false}
+ /** True while leaving could lose something. */
+ get atRisk(){return !!(this.dirty||this.unverified)}
+ zoom(value){return this.run(async()=>{if(!this.file)return;this.viewChangedAt=Date.now();await this.exec('set_zoom',{value});this.viewChangedAt=Date.now()})}
+ /** `edited`: known to be an edit, so it is saved without comparing. */
+ markDirty(edited=true){this.dirty=true;this.edited||=edited;this.generation++;this.emit('dirty')}
  run(fn,{busy=false}={}){
   const job=this.queue.then(async()=>{if(busy){this.onBusy(true);this.frame.inert=true;this.frame.contentWindow?.blur()}try{await this.ready;return await fn()}finally{if(busy){this.frame.inert=false;this.onBusy(false)}}});
   this.queue=job.catch(()=>{});return job;
@@ -97,42 +113,63 @@ export class EditorSession{
  async flush(){
   if(!this.file)return this.file;
   if(this.agent?.current?.unknown)throw Error('UNKNOWN_NATIVE_OUTCOME');
-  const file=this.file;
+  const file=this.file,changes=this.changes;
   try{
    // A read barrier catches native changes even if the asynchronous modified
    // relay was delayed/dropped. Never trust the old "saved" label alone.
    const revision=await this.readRevision();
+   if((this.dirty||revision!==this.savedRevision)&&await this.unchanged()){
+    // Only the width or the zoom moved. The document is the stored one under a newer revision number.
+    if(await this.readRevision()!==revision)return this.flush();
+    if(!this.edited){
+     this.agent?.sameContent(this.savedRevision,revision);this.savedRevision=revision;
+     this.verified(changes);if(this.dirty){this.dirty=false;this.emit('saved')}
+     return this.file;
+    }
+   }
    if(revision!==this.savedRevision&&!this.dirty)this.markDirty();
-   if(!this.dirty)return this.file;
-   const generation=this.generation;this.emit('saving');
+   if(!this.dirty){this.verified(changes);return this.file}
+   const generation=this.generation;this.edited=false;this.emit('saving');
    const output=await this.exec('export_document',{name:file.name});
    const bytes=new Uint8Array(output.bytes);if(bytes.length<100)throw Error('EMPTY_EXPORT');
    this.recoveryBytes=bytes;
    const saved=await this.store.saveFile(file.id,bytes,file.version);
-   this.file=saved;this.savedRevision=revision;
+   this.file=saved;this.savedRevision=revision;this.exported=bytes;
    this.dirty=this.generation!==generation||(await this.readRevision())!==revision;
-   if(!this.dirty)this.recoveryBytes=null;
+   if(!this.dirty){this.recoveryBytes=null;this.verified(changes)}
    this.emit(this.dirty?'dirty':'saved');if(!this.dirty)this.agent?.saved(saved,revision);return saved;
-  }catch(e){this.dirty=true;this.emit('error',e.code||e.message);throw e}
+  }catch(e){this.dirty=true;this.edited=true;this.emit('error',e.code||e.message);throw e}
  }
+ /** Whether the document still is what was last stored, by its content; false when that cannot be told. */
+ async unchanged(){
+  if(this.edited||!this.exported)return false;
+  const output=await this.exec('export_document',{name:this.file.name});
+  return sameDocument(this.exported,new Uint8Array(output.bytes)).catch(()=>false);
+ }
+ /** The engine writes a file its own way, so an opened file can only be compared with a first export of it. */
+ rememberOpened(){const file=this.file;return this.run(async()=>{
+  if(this.file!==file||this.dirty||this.exported||await this.readRevision()!==this.savedRevision)return;
+  const output=await this.exec('export_document',{name:file.name});
+  if(!this.dirty&&await this.readRevision()===this.savedRevision)this.exported=new Uint8Array(output.bytes);
+ }).catch(()=>{})}
  save(){return this.run(()=>this.flush())}
  async show(file){if(this.file?.id!==file?.id)this.agent?.switched();return this.run(async()=>{
   clearTimeout(this.timer);
   await this.flush();
-  while(this.dirty)await this.flush();
+  while(this.atRisk)await this.flush();
   if(this.file?.id===file?.id){if(!file){this.frame.hidden=true;this.emit('empty')}return;}
   this.loading=true;
   try{
    if(!file){this.file=null;this.savedRevision=null;this.frame.hidden=true;this.emit('empty');return}
    this.frame.hidden=false;this.emit('loading');
    await this.exec('load_document',{name:file.name,bytes:Array.from(file.bytes),authorName:'Web user'});
-   this.file=file;this.dirty=false;this.generation=0;this.recoveryBytes=null;
+   this.file=file;this.dirty=this.unverified=false;this.edited=false;this.exported=null;this.generation=0;this.recoveryBytes=null;
    await this.exec('set_chrome',{all:false});
    await this.exec('set_zoom',{value:fitZoom(this.frame.clientWidth)});
    await this.exec('set_revision_view',{mode:'all'});
    this.savedRevision=await this.readRevision();
-   this.emit('saved');
-  }catch(e){this.file=null;this.savedRevision=null;this.dirty=false;this.recoveryBytes=null;this.frame.hidden=true;this.emit('error',e.message);throw e}finally{this.loading=false}
+   this.emit('saved');void this.rememberOpened();
+  }catch(e){this.file=null;this.savedRevision=null;this.dirty=this.unverified=false;this.recoveryBytes=null;this.frame.hidden=true;this.emit('error',e.message);throw e}finally{this.loading=false}
  },{busy:true})}
  command(action,params={}){this.agent?.invalidate();return this.run(async()=>{if(!this.file)throw Error('NO_DOCUMENT');const r=await this.exec(action,params);this.markDirty();await this.flush();return r},{busy:true})}
  snapshot(){return this.run(async()=>{
