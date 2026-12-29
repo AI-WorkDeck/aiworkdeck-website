@@ -132,7 +132,7 @@ export async function IdeHome({ lang, dict }: { lang: Locale; dict: Dict }) {
                     </div>
                     <div className="gx-sublinks" data-reveal>
                         {/* W35: the no-install web version, for locked-down work computers. Plain link: no engine prefetch on the home page. */}
-                        {WEB_EDITOR && <a href={`/web/?lang=${lang}`} className="gx-link">{dict.startPage.webFallback.link}</a>}
+                        {WEB_EDITOR && <a href={`/web?lang=${lang}`} className="gx-link">{dict.startPage.webFallback.link}</a>}
                         {(siteConfig.paymentChannel === 'wxpay' || signupGrantDisplay(lang)) && (() => {
                             const grant = signupGrantDisplay(lang);
                             const grantLine = grant && dict.common?.grant ? signupGrantLine(grant, dict.common.grant) : null;

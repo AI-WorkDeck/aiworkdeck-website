@@ -100,6 +100,8 @@ jobs:
         run: npx tsx --tsconfig tsconfig.json scripts/verify-video-notes.mts
       - name: Web engine prefetch targets real assets
         run: npx tsx --tsconfig tsconfig.json scripts/verify-web-engine-prefetch.mts
+      - name: Web cache headers, middleware bypass, and canonical entry links
+        run: npx tsx --tsconfig tsconfig.json scripts/verify-web-cache-headers.mts
       - name: Marketplace terminology (X-S3)
         run: node scripts/verify-marketplace-terms.mjs
       - name: Pricing card buttons stack
