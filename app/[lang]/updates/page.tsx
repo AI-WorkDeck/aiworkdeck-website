@@ -10,6 +10,10 @@ import { operatorAnnouncement, privacyNotice } from '@/lib/operator-change.gener
 import { Inline } from '@/components/legal/LegalDoc';
 import { REPO_URL } from '@/lib/structured-data';
 import { pageAlternates } from '@/lib/page-metadata';
+import { cnAnnouncement } from '@/lib/changes-cn.generated';
+
+/** 到发布日和生效日的北京时间 0 点要自己变，不能停在构建那一刻。 */
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({
     params,
@@ -66,7 +70,7 @@ export default async function UpdatesPage({
         ? { ...r, ...t[r.contentKey] }
         : { ...r, headline: pickLocale(r.headline, lang), items: r.items.map(item => pickLocale(item, lang)) });
     const latest = releases[0];
-    const announcement = operatorAnnouncement(lang);
+    const announcement = operatorAnnouncement(lang) ?? cnAnnouncement(lang);
     const notice = announcement ? null : privacyNotice(lang);
     const featuredReleases = releases.slice(0, 3);
     const archivedReleases = releases.slice(3);

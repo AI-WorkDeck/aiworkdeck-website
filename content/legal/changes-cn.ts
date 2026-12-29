@@ -4,6 +4,7 @@
  * The default brand's December 2026 changes to its mainland texts, and its list of AI models. `npm run brand` writes
  * lib/changes-cn.generated.ts, which leads here for the default brand and to changes-cn-none.ts for every other one.
  */
+export { aiLabelOn, cnAnnouncement, withAiLabel } from './ai-label-cn';
 export { cnCurrentVersionLabel, withCnRecords } from './records-cn';
 export { cnFaq, withCnMobile, withCnReturnedContent, withCnTerms } from './returned-content-cn';
 export { cnCorrections, cnUpdateNote } from './update-note-cn';
