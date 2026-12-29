@@ -3,33 +3,15 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 /**
- * Keep self-contained (no ./lib/* imports): packaged `next start` copies `.next` + `next.config.ts` without `lib/`.
- * Mirrors `lib/web-asset-origin.ts`; runtime switches are also enforced per-request in `middleware.ts`.
+ * Keep build-time /web CSP headers strictly same-origin regardless of any
+ * build-environment WEB_ASSET_ORIGIN value. Runtime CDN origins are written
+ * per-request in `middleware.ts` (including empty string to guarantee clean rollback).
  */
-function buildTimeWebAssetOrigin(): string {
-  const raw = process.env.WEB_ASSET_ORIGIN?.trim() || "";
-  if (!raw) return "";
-  try {
-    const u = new URL(raw);
-    const allowHttp = process.env.NODE_ENV !== "production" && ["127.0.0.1", "localhost", "[::1]"].includes(u.hostname);
-    if (u.protocol !== "https:" && !(u.protocol === "http:" && allowHttp)) return "";
-    if (u.username || u.password || (u.pathname !== "/" && u.pathname !== "") || u.search || u.hash) return "";
-    return u.origin;
-  } catch {
-    return "";
-  }
-}
+const WEB_SHELL_SAME_ORIGIN_CSP =
+  "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
 
-function webShellCsp(assetOrigin = buildTimeWebAssetOrigin()): string {
-  const connectSrc = assetOrigin ? `'self' blob: ${assetOrigin}` : `'self' blob:`;
-  return `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src ${connectSrc}; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'`;
-}
-
-function webEditorCsp(assetOrigin = buildTimeWebAssetOrigin()): string {
-  const scriptSrc = assetOrigin ? `'self' 'unsafe-inline' 'unsafe-eval' ${assetOrigin}` : `'self' 'unsafe-inline' 'unsafe-eval'`;
-  const connectSrc = assetOrigin ? `'self' blob: ${assetOrigin}` : `'self' blob:`;
-  return `default-src 'self'; script-src ${scriptSrc}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src ${connectSrc}; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'`;
-}
+const WEB_EDITOR_SAME_ORIGIN_CSP =
+  "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
 
 /**
  * Hosts of the brand being built, for the CSP. Read inside headers(), which runs at build time only: `next start`
@@ -164,7 +146,7 @@ const nextConfig: NextConfig = {
       {
         source: "/web/:path*",
         headers: [
-          { key: "Content-Security-Policy", value: webShellCsp() },
+          { key: "Content-Security-Policy", value: WEB_SHELL_SAME_ORIGIN_CSP },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
           { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
@@ -175,7 +157,7 @@ const nextConfig: NextConfig = {
       // Limit that permission to the editor iframe and its workers, never the IDE or login.
       {
         source: "/web/editor/:path*",
-        headers: [{ key: "Content-Security-Policy", value: webEditorCsp() }],
+        headers: [{ key: "Content-Security-Policy", value: WEB_EDITOR_SAME_ORIGIN_CSP }],
       },
       // Content-hashed Vite bundles (old hashes are retained across releases by scripts/web-install-artifact.mjs).
       {
@@ -219,12 +201,34 @@ const nextConfig: NextConfig = {
           { key: "Content-Encoding", value: "br" },
         ],
       },
+      // Versioned engine & compressed font sets (/web/editor/lowa/<setId>/* and /web/editor/compressed/<setId>/*).
+      {
+        source: "/web/editor/lowa/:version/soffice.wasm",
+        headers: [
+          { key: "Content-Type", value: "application/wasm" },
+          { key: "Content-Encoding", value: "br" },
+        ],
+      },
+      {
+        source: "/web/editor/lowa/:version/soffice.data",
+        headers: [
+          { key: "Content-Type", value: "application/octet-stream" },
+          { key: "Content-Encoding", value: "br" },
+        ],
+      },
       // Explicit compressed paths keep original font URLs safe during upgrades/rollback.
       ...["cjk.ttc", "cjk-serif.otf", "cjk-kai.ttf", "cjk-fangsong.ttf"].map((font) => ({
         source: `/web/editor/compressed/${font}`,
         headers: [
           { key: "Content-Encoding", value: "br" },
           { key: "Content-Type", value: font.endsWith(".ttf") ? "font/ttf" : "font/otf" },
+        ],
+      })),
+      ...(["ttf", "otf", "ttc"] as const).map((ext) => ({
+        source: `/web/editor/compressed/:version/:font([\\w-]+\\.${ext})`,
+        headers: [
+          { key: "Content-Encoding", value: "br" },
+          { key: "Content-Type", value: ext === "ttf" ? "font/ttf" : "font/otf" },
         ],
       })),
       // 头像是匿名公开图片（见 app/api/avatar/[userId]/route.ts 顶部注释），

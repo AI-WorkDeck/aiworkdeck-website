@@ -9,8 +9,10 @@ if (expected) {
   const actual = execFileSync('git', ['rev-parse', 'HEAD'], {encoding:'utf8'}).trim();
   const manifest = JSON.parse(fs.readFileSync('public/web/release-manifest.json', 'utf8'));
   if (actual !== expected || manifest.revision !== expected) throw Error('Refusing build/restart: checkout and staged Web artifact must match the reviewed SHA');
-  for (const file of ['public/web/index.html', 'public/web/editor/editor.html', 'public/web/editor/lowa/soffice.wasm', 'public/web/editor/lowa/soffice.data']) {
+  const bundle = JSON.parse(fs.readFileSync('public/web/asset-bundle.json', 'utf8'));
+  const lowaRel = String(bundle.lowaDir || '/web/editor/lowa/').replace(/^\/web\//, '');
+  for (const file of ['public/web/index.html', 'public/web/editor/editor.html', `public/web/${lowaRel}soffice.wasm`, `public/web/${lowaRel}soffice.data`]) {
     if (!fs.statSync(file).isFile()) throw Error('Staged Web artifact is incomplete: ' + file);
   }
-  console.log(`Web release ${expected} is ready before Next build/restart`);
+  console.log(`Web release ${expected} (set ${bundle.setId}) is ready before Next build/restart`);
 }

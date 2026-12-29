@@ -3,6 +3,8 @@
 import {createIframeEditorExecutor,iframeTransport} from '../vendor/core/frontend/src/composables/useZetaOfficeWebview.js';
 import {validateProposal} from './proposal.js';
 import {AgentEditor} from './agent-editor.js';
+import {getAssetBundle} from './asset-bundle-state.js';
+import {CDN_BOOT_STALL_TIMEOUT_MS} from './asset-origin.js';
 
 export function documentText(result){
  if(Array.isArray(result.paragraphs))return result.paragraphs.map(p=>p.text||'').join('\n');
@@ -11,9 +13,10 @@ export function documentText(result){
 /** W29: 90 % on desktop; on narrow screens zoom so an A4 page (about 820 px wide at 100 %, with margins) fits the frame. */
 export function fitZoom(width){if(!(width>0)||width>=760)return 90;return Math.max(30,Math.min(90,Math.floor((width-24)/8.2)))}
 export class EditorSession{
- constructor({container,store,onState,onBusy,onBoot=()=>{},language='zh',fonts=null,assetOrigin=''}){
+ constructor({container,store,onState,onBusy,onBoot=()=>{},language='zh',fonts=null,assetOrigin='',cdnStallTimeoutMs=CDN_BOOT_STALL_TIMEOUT_MS}){
   this.fonts=fonts;
   this.assetOrigin=assetOrigin;
+  this.cdnStallTimeoutMs=cdnStallTimeoutMs;
   this.agent=new AgentEditor(this);
   this.store=store;this.onState=onState;this.onBusy=onBusy;this.file=null;this.dirty=false;this.generation=0;this.loading=false;this.queue=Promise.resolve();this.recoveryBytes=null;this.savedRevision=null;
   this.frame=document.createElement('iframe');this.frame.title=language==='en'?'Document editor':'文档编辑器';this.frame.allow='clipboard-read; clipboard-write';
@@ -24,6 +27,13 @@ export class EditorSession{
   void this.ready.catch(()=>{});
   this.slowBootTimer=setTimeout(()=>{if(!this.bootSettled){this.bootSlow=true;this.reportBoot()}},180000);
   this.finalBootTimer=setTimeout(()=>this.finishBoot('EDITOR_BOOT_TIMEOUT'),600000);
+  this.cdnWatchdogTimer=null;
+  this.armCdnWatchdog=()=>{
+   if(!this.assetOrigin||this.bootSettled||!(this.cdnStallTimeoutMs>0))return;
+   clearTimeout(this.cdnWatchdogTimer);
+   this.cdnWatchdogTimer=setTimeout(()=>this.finishBoot('EDITOR_CDN_TIMEOUT'),this.cdnStallTimeoutMs);
+  };
+  this.armCdnWatchdog();
   this.executor=createIframeEditorExecutor(this.frame,{onReady:()=>this.finishBoot()});
   this.unsubscribe=iframeTransport(this.frame).subscribe(m=>{
    if(m?.__lo!=='lo-relay'||this.disposed)return;
@@ -31,13 +41,17 @@ export class EditorSession{
     const previous=this.bootProgress;
     if(m.version!==1||typeof m.reliable!=='boolean'||!Number.isSafeInteger(m.total)||m.total<=0||!Number.isSafeInteger(m.loaded)||m.loaded<0||m.loaded>m.total||!Number.isInteger(m.completed)||m.completed<0||m.completed>6)return;
     if(previous&&(m.total!==previous.total||m.loaded<previous.loaded||m.completed<previous.completed||!previous.reliable&&m.reliable))return;
+    const advanced=!previous||m.loaded>previous.loaded||m.completed>previous.completed;
     this.bootProgress={loaded:m.loaded,total:m.total,reliable:m.reliable,completed:m.completed};
-    this.bootPhase=m.completed===6?'starting':'resources';this.reportBoot();
+    this.bootPhase=m.completed===6?'starting':'resources';
+    if(advanced)this.armCdnWatchdog();
+    this.reportBoot();
    }
    if(m.type==='boot-log'&&!this.bootSettled){
     // Only known milestones become product copy; raw engine logs/URLs stay out
     // of the UI. These are stages, never a fabricated download percentage.
     const msg=String(m.msg||'');
+    if(/^soffice\.js loaded/.test(msg)){clearTimeout(this.cdnWatchdogTimer);this.cdnWatchdogTimer=null}else{this.armCdnWatchdog()}
     const phase=/^CJK font fetched:/.test(msg)?'fonts':/^soffice\.js loaded/.test(msg)?'starting':/^(thread port ready|UI ready|MEMFS injected )/.test(msg)?'opening':null;
     const phases=['resources','fonts','starting','opening'];
     if(!this.bootProgress&&phase&&phases.indexOf(phase)>phases.indexOf(this.bootPhase)){this.bootPhase=phase;this.reportBoot()}
@@ -60,18 +74,19 @@ export class EditorSession{
    this.detachInput=()=>{for(const type of ['input','compositionend','paste','cut','drop'])doc.removeEventListener(type,this.inputChanged,true);doc.removeEventListener('keydown',this.inputKey,true)};
   };
   this.frame.addEventListener('load',this.attachInput);
-  const lowaBase=`${assetOrigin}/web/editor/lowa/`;
+  const lowaDir=getAssetBundle().lowaDir||'/web/editor/lowa/';
+  const lowaBase=`${assetOrigin}${lowaDir}`;
   this.frame.src=`/web/editor/editor.html?lowa=${encodeURIComponent(lowaBase)}&uilang=${language==='en'?'en-US':'zh-CN'}${fonts?`&fonts=${encodeURIComponent(fonts.join(','))}`:''}${assetOrigin?`&assets=${encodeURIComponent(assetOrigin)}`:''}`;container.append(this.frame);
   this.reportBoot();
  }
  reportBoot(){this.onBoot({status:this.bootSlow?'slow':'loading',phase:this.bootPhase,...(this.bootProgress?{progress:this.bootProgress}:{})})}
  finishBoot(error){
   if(this.bootSettled)return;
-  this.bootSettled=true;clearTimeout(this.slowBootTimer);clearTimeout(this.finalBootTimer);
+  this.bootSettled=true;clearTimeout(this.slowBootTimer);clearTimeout(this.finalBootTimer);clearTimeout(this.cdnWatchdogTimer);
   if(error){this.rejectBoot(Error(error));this.onBoot({status:error==='EDITOR_DISPOSED'?'disposed':'error',phase:this.bootPhase,error});this.releaseFrame()}
   else{this.onBoot({status:'ready',phase:this.bootPhase});this.resolveBoot()}
  }
- releaseFrame(){if(this.disposed)return;this.disposed=true;clearTimeout(this.timer);this.detachInput?.();this.frame.removeEventListener('load',this.attachInput);this.unsubscribe?.();this.executor.dispose();this.frame.remove()}
+ releaseFrame(){if(this.disposed)return;this.disposed=true;clearTimeout(this.timer);clearTimeout(this.cdnWatchdogTimer);this.detachInput?.();this.frame.removeEventListener('load',this.attachInput);this.unsubscribe?.();this.executor.dispose();this.frame.remove()}
  emit(status,error=null){this.status=status;this.error=error;this.onState({status,error,file:this.file,dirty:this.dirty})}
  scheduleSave(){if(this.loading||!this.file)return;this.markDirty();clearTimeout(this.timer);if(this.agent?.current?.unknown)return;this.timer=setTimeout(()=>this.save().catch(()=>{}),900)}
  markDirty(){this.dirty=true;this.generation++;this.emit('dirty')}

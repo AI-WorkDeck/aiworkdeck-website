@@ -9,6 +9,8 @@ import { hasEverSignedInToApp } from '@/lib/api-keys';
 import { getSessionUser } from '@/lib/sessions';
 import { maskPhoneForName } from '@/lib/users';
 import { NOINDEX } from '@/lib/page-metadata';
+import { getWebAssetOrigin } from '@/lib/web-asset-origin';
+import { getServerWebPrefetchUrls } from '@/lib/web-asset-bundle-server';
 import { ReadyStep } from './ReadyStep';
 
 export const dynamic = 'force-dynamic';
@@ -34,6 +36,7 @@ export default async function AccountReadyPage({ params }: { params: Promise<{ l
                 <h1 className="text-3xl font-semibold text-neutral-dark-bg">{t.title}</h1>
                 {account && <p className="mt-3 break-all text-sm text-neutral-gray-medium">{t.signedInAs.replace('{account}', account)}</p>}
                 <ReadyStep t={t} webUrl={`/web?lang=${lang}`} phoneUrl={`/${lang}/start?view=phone`}
+                    assetOrigin={getWebAssetOrigin()} prefetchUrls={getServerWebPrefetchUrls()}
                     releasesUrl={RELEASES_PAGE_URL} mac={release?.mac ? `${size(release.mac.sizeMb)} · ${steps.macNote}` : null}
                     win={release?.win ? `${size(release.win.sizeMb)} · ${steps.win}` : null} />
                 <p className="mt-12 text-sm">

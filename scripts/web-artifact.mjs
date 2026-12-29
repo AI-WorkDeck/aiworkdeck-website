@@ -6,6 +6,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {verifyFontRepresentations} from '../web-workbench/scripts/asset-representations.mjs';
+import {assetBundlePaths,engineManifestKey,ENGINE_FILES,fontManifestNames,verifyAssetBundle} from '../web-workbench/scripts/asset-bundle.mjs';
 const [mode, directory = 'public/web', expectedRevision] = process.argv.slice(2);
 const root = path.resolve(directory);
 const manifestName = 'release-manifest.json';
@@ -25,26 +26,39 @@ async function inventory(dir = root, prefix = '') {
 }
 if (!['pack', 'verify'].includes(mode)) throw Error('Usage: node scripts/web-artifact.mjs pack|verify [directory] [expected git SHA]');
 const files = await inventory();
-for (const required of ['index.html', 'editor/editor.html', 'editor/lowa/soffice.wasm', 'editor/lowa/soffice.data', 'asset-manifest.json', 'source-manifest.json', 'LICENSE', 'UPSTREAM.md']) {
+for (const required of ['index.html', 'editor/editor.html', 'asset-manifest.json', 'asset-bundle.json', 'source-manifest.json', 'LICENSE', 'UPSTREAM.md']) {
   if (!files[required]) throw Error(`Incomplete editor artifact: ${required}`);
 }
 const assets = JSON.parse(await fs.readFile(path.join(root, 'asset-manifest.json'), 'utf8'));
-for (const [name, pinned] of Object.entries(assets.files)) {
-  const actual = files['editor/' + name];
-  if (!actual || actual.bytes !== pinned.bytes || actual.sha256 !== pinned.sha256) throw Error(`Pinned asset mismatch: ${name}`);
+const bundlePaths = assetBundlePaths(assets);
+for (const name of ENGINE_FILES) {
+  const key = engineManifestKey(assets, name);
+  const pinned = key ? assets.files[key] : null;
+  const actual = files[bundlePaths.lowaRel + name];
+  if (!pinned || !actual || actual.bytes !== pinned.bytes || actual.sha256 !== pinned.sha256) {
+    throw Error(`Pinned engine asset mismatch: ${bundlePaths.lowaRel}${name}`);
+  }
+}
+for (const fontName of fontManifestNames(assets)) {
+  const pinned = assets.files[fontName];
+  const actual = files['editor/' + fontName];
+  if (!pinned || !actual || actual.bytes !== pinned.bytes || actual.sha256 !== pinned.sha256) {
+    throw Error(`Pinned font asset mismatch: ${fontName}`);
+  }
 }
 // Inventory hashes describe transmitted files; original font pins describe decoded bytes.
 // Verification checks both representations and never relabels one hash as the other.
-await verifyFontRepresentations(root,assets);
+await verifyFontRepresentations(root, assets, {setId: bundlePaths.setId});
+await verifyAssetBundle(root, assets);
 if (mode === 'pack') {
   const revision = execFileSync('git', ['rev-parse', 'HEAD'], {encoding:'utf8'}).trim();
-  const manifest = {version:1, revision, node: process.version, engineVersion: assets.engineVersion, files};
+  const manifest = {version:1, revision, node: process.version, engineVersion: assets.engineVersion, assetSetId: bundlePaths.setId, files};
   await fs.writeFile(path.join(root, manifestName), JSON.stringify(manifest, null, 2) + '\n');
-  console.log(`Packaged ${Object.keys(files).length} files for ${revision}`);
+  console.log(`Packaged ${Object.keys(files).length} files for ${revision} (set ${bundlePaths.setId})`);
 } else {
   const manifest = JSON.parse(await fs.readFile(path.join(root, manifestName), 'utf8'));
   if (manifest.version !== 1 || !/^[a-f0-9]{40}$/.test(manifest.revision)) throw Error('Invalid release manifest');
   if (expectedRevision && manifest.revision !== expectedRevision) throw Error('Artifact does not match reviewed commit');
   if (JSON.stringify(manifest.files) !== JSON.stringify(files)) throw Error('Artifact file inventory/hash mismatch');
-  console.log(`Verified ${Object.keys(files).length} files for ${manifest.revision}`);
+  console.log(`Verified ${Object.keys(files).length} files for ${manifest.revision} (set ${bundlePaths.setId})`);
 }

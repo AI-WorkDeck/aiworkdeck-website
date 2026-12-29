@@ -28,3 +28,46 @@ test('cross-origin CDN compressed font succeeds with exposed br header and falls
  assert.equal(new TextDecoder().decode(await fetchFontBytes('https://cdn.example.test/web/editor/compressed/cjk-kai.ttf')),'same-origin-raw');
  assert.deepEqual(calls,['https://cdn.example.test/web/editor/compressed/cjk-kai.ttf','/web/editor/compressed/cjk-kai.ttf','/web/editor/cjk-kai.ttf']);
 });
+
+test('versioned CDN font enforces SHA-256 integrity, aborts whole boot when allowSameOriginFallback=false, and falls back to same versioned set for late fonts',async t=>{
+ const {sha256Hex}=await import('../src/asset-origin.js');
+ const expectedBytes=new TextEncoder().encode('real-kai-font-v1');
+ const staleBytes=new TextEncoder().encode('old-font-v0-xxxx');
+ const expected={decodedBytes:expectedBytes.length,decodedSha256:await sha256Hex(expectedBytes)};
+
+ // Boot mode (allowSameOriginFallback: false): stale CDN font aborts without mixing same-origin font
+ const bootCalls=[];
+ t.mock.method(globalThis,'fetch',async url=>{bootCalls.push(url);return new Response(staleBytes,{headers:{'content-encoding':'br'}})});
+ await assert.rejects(
+  fetchFontBytes('https://cdn.example.test/web/editor/compressed/set-v1/cjk.ttc',()=>{},{expected,allowSameOriginFallback:false}),
+  e=>e.code==='REQUIRED_FONT_UNAVAILABLE'
+ );
+ assert.deepEqual(bootCalls,['https://cdn.example.test/web/editor/compressed/set-v1/cjk.ttc']);
+
+ // Late font mode (allowSameOriginFallback: true): stale CDN font triggers onCdnFallback and loads same set-v1 from same-origin
+ const lateCalls=[];let fellBack=0;
+ t.mock.method(globalThis,'fetch',async url=>{
+  lateCalls.push(url);
+  if(url.startsWith('https://'))return new Response(staleBytes,{headers:{'content-encoding':'br'}});
+  return new Response(expectedBytes,{headers:{'content-encoding':'br'}});
+ });
+ const got=await fetchFontBytes('https://cdn.example.test/web/editor/compressed/set-v1/cjk-kai.ttf',()=>{},{expected,allowSameOriginFallback:true,onCdnFallback:()=>{fellBack+=1}});
+ assert.deepEqual(got,expectedBytes);
+ assert.equal(fellBack,1);
+ assert.deepEqual(lateCalls,['https://cdn.example.test/web/editor/compressed/set-v1/cjk-kai.ttf','/web/editor/compressed/set-v1/cjk-kai.ttf']);
+
+ // Late font CDN body stall times out and falls back to same-origin
+ const stallCalls=[];let stallFellBack=0;
+ t.mock.method(globalThis,'fetch',async url=>{
+  stallCalls.push(url);
+  if(url.startsWith('https://')){
+   const body=new ReadableStream({start(c){c.enqueue(new Uint8Array([1,2,3]))}});
+   return new Response(body,{headers:{'content-encoding':'br'}});
+  }
+  return new Response(expectedBytes,{headers:{'content-encoding':'br'}});
+ });
+ const gotAfterStall=await fetchFontBytes('https://cdn.example.test/web/editor/compressed/set-v1/cjk-kai.ttf',()=>{},{expected,allowSameOriginFallback:true,connectTimeoutMs:200,idleTimeoutMs:50,onCdnFallback:()=>{stallFellBack+=1}});
+ assert.deepEqual(gotAfterStall,expectedBytes);
+ assert.equal(stallFellBack,1);
+ assert.deepEqual(stallCalls,['https://cdn.example.test/web/editor/compressed/set-v1/cjk-kai.ttf','/web/editor/compressed/set-v1/cjk-kai.ttf']);
+});

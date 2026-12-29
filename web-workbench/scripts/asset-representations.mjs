@@ -8,8 +8,9 @@ import {brotliCompressSync,brotliDecompressSync,constants} from 'node:zlib';
 export const FONT_NAMES=['cjk.ttc','cjk-serif.otf','cjk-kai.ttf','cjk-fangsong.ttf'];
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const mime=name=>name.endsWith('.ttf')?'font/ttf':'font/otf'; // cjk.ttc is pinned Noto Sans OTF bytes.
-export function mapFontRequests(code){
- for(const name of FONT_NAMES){const old=`'./${name}'`;if(code.split(old).length!==2)throw Error('Expected exactly one pinned font URL: '+name);code=code.replace(old,`'./compressed/${name}'`)}
+export function mapFontRequests(code, setId = ''){
+ const prefix = setId ? `./compressed/${setId}/` : './compressed/';
+ for(const name of FONT_NAMES){const old=`'./${name}'`;if(code.split(old).length!==2)throw Error('Expected exactly one pinned font URL: '+name);code=code.replace(old,`'${prefix}${name}'`)}
  return code;
 }
 // ?fonts=sans,serif boots with only those bundled font categories (website adapter; same contract as
@@ -50,34 +51,44 @@ export function mapLateFontAliases(code){
   .replace(target,"' + g.chain.map((f) => '<string>' + esc(f) + '</string>').join('') + '")
   +`\nconst LATE_FAMILIES = ${JSON.stringify(LATE_FONT_FAMILIES)}\nfunction lateFontChain(cats, avail) { const chain = []; for (const c of cats) { chain.push(avail[c] || LATE_FAMILIES[c]); if (avail[c]) break } return chain }\n`;
 }
-export function mapFontFetching(code,transportModule){
+export function mapFontFetching(code,transportModule,bundleStateModule){
  const original=`        const r = await fetch(f.url)
         if (!r.ok) { log('CJK font not found at ' + f.url + ' (skipping)'); return null }
         const bytes = new Uint8Array(await r.arrayBuffer())`;
  if(code.split(original).length!==2)throw Error('Expected pinned font fetch block');
  const failure="        log('CJK font fetch failed: ' + f.url + ' — ' + e + ' (skipping)')";
  if(code.split(failure).length!==2)throw Error('Expected pinned font failure block');
- return `import {fetchFontBytes} from ${JSON.stringify(transportModule)};\n`+code.replace(original,'        const bytes = await fetchFontBytes(f.url, log)').replace(failure,"        if(e?.code==='REQUIRED_FONT_UNAVAILABLE')throw e\n"+failure);
+ const bundleImport = bundleStateModule
+  ? `import {getAssetBundle as __getFontAssetBundle} from ${JSON.stringify(bundleStateModule)};\n`
+  : '';
+ const fetchCall = bundleStateModule
+  ? `        const __fontName = String(f.url).split('?')[0].split('/').pop()\n        const bytes = await fetchFontBytes(f.url, log, { expected: __getFontAssetBundle().files?.[__fontName] || null, allowSameOriginFallback: false })`
+  : `        const bytes = await fetchFontBytes(f.url, log)`;
+ return `import {fetchFontBytes} from ${JSON.stringify(transportModule)};\n`+bundleImport+code.replace(original,fetchCall).replace(failure,"        if(e?.code==='REQUIRED_FONT_UNAVAILABLE')throw e\n"+failure);
 }
-export async function encodeFontRepresentations(root,assets){
- const files={};await fs.mkdir(path.join(root,'editor/compressed'),{recursive:true});
+export async function encodeFontRepresentations(root,assets,{setId=''}={}){
+ const relDir = setId ? `editor/compressed/${setId}` : 'editor/compressed';
+ const files={};await fs.mkdir(path.join(root,relDir),{recursive:true});
  for(const name of FONT_NAMES){
   const decoded=await fs.readFile(path.join(root,'editor',name)),pinned=assets.files[name];
   if(!pinned||decoded.length!==pinned.bytes||hash(decoded)!==pinned.sha256)throw Error('Original font hash mismatch: '+name);
   const encoded=brotliCompressSync(decoded,{params:{[constants.BROTLI_PARAM_QUALITY]:6}});
-  const target='editor/compressed/'+name;
+  const target=`${relDir}/${name}`;
   files[target]={originalPath:'editor/'+name,contentEncoding:'br',contentType:mime(name),encoded:{bytes:encoded.length,sha256:hash(encoded)},decoded:{bytes:decoded.length,sha256:hash(decoded)}};
   await fs.writeFile(path.join(root,target),encoded);
  }
- await fs.writeFile(path.join(root,'representation-manifest.json'),JSON.stringify({version:1,files},null,2)+'\n');
- return verifyFontRepresentations(root,assets);
+ await fs.writeFile(path.join(root,'representation-manifest.json'),JSON.stringify({version:1,...(setId?{setId}:{}),files},null,2)+'\n');
+ return verifyFontRepresentations(root,assets,{setId});
 }
-export async function verifyFontRepresentations(root,assets){
+export async function verifyFontRepresentations(root,assets,{setId}={}){
  const manifest=JSON.parse(await fs.readFile(path.join(root,'representation-manifest.json'),'utf8'));
- const expected=FONT_NAMES.map(name=>'editor/compressed/'+name).sort();
+ const resolvedSetId = setId !== undefined ? setId : (manifest.setId || '');
+ if(setId !== undefined && (manifest.setId || '') !== setId)throw Error(`Unexpected font representation setId: ${manifest.setId || '(empty)'} != ${setId}`);
+ const relDir = resolvedSetId ? `editor/compressed/${resolvedSetId}` : 'editor/compressed';
+ const expected=FONT_NAMES.map(name=>`${relDir}/${name}`).sort();
  if(manifest.version!==1||JSON.stringify(Object.keys(manifest.files||{}).sort())!==JSON.stringify(expected))throw Error('Unexpected font representation set');
  for(const name of FONT_NAMES){
-  const key='editor/compressed/'+name,r=manifest.files[key],pinned=assets.files[name];
+  const key=`${relDir}/${name}`,r=manifest.files[key],pinned=assets.files[name];
   if(r.originalPath!=='editor/'+name||r.contentEncoding!=='br'||r.contentType!==mime(name)||!pinned||r.decoded.bytes!==pinned.bytes||r.decoded.sha256!==pinned.sha256)throw Error('Invalid font representation contract: '+name);
   const encoded=await fs.readFile(path.join(root,key));
   if(encoded.length!==r.encoded.bytes||hash(encoded)!==r.encoded.sha256)throw Error('Encoded font mismatch: '+name);

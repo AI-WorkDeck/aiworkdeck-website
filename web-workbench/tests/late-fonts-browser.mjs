@@ -62,7 +62,7 @@ await run('no-restart',null,async t=>{
  const share=await difference(t.page,late,await t.sheet('boot'));console.log('  pixels different from a boot with the fonts:',(share*100).toFixed(3)+'%');assert.ok(share<0.002);
 });
 let bad=0;
-await run('restart-fallback',(r,p)=>{if(p.endsWith('/compressed/cjk-fangsong.ttf')&&!bad++){r.respond({status:200,headers:{'content-encoding':'identity'},body:'x'});return true}if(p==='/web/editor/cjk-fangsong.ttf'&&bad===1){bad++;r.respond({status:200,body:'not a font'});return true}},async t=>{
+await run('restart-fallback',(r,p)=>{if(p.includes('/compressed/')&&p.endsWith('/cjk-fangsong.ttf')&&!bad++){r.respond({status:200,headers:{'content-encoding':'identity'},body:'x'});return true}if(p==='/web/editor/cjk-fangsong.ttf'&&bad===1){bad++;r.respond({status:200,body:'not a font'});return true}},async t=>{
  await t.type('TYPEDJUSTBEFORE');await t.upload();await t.opened('技术服务合同');
  assert.equal(t.boots.length,2,'restarted once');
  await t.page.evaluate(()=>[...document.querySelectorAll('#tabs [data-file]')].find(b=>!b.textContent.includes('技术服务合同')).click());await t.page.waitForFunction(()=>!document.querySelector('.tab.active')?.textContent.includes('技术服务合同')&&document.querySelector('#save-button').dataset.status==='saved');

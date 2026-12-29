@@ -228,7 +228,7 @@ async function ensureFonts(file){
  state.booting=true;prepLabel=t('正在加载这份文档的字体…','Loading fonts for this document…');renderPrep();
  try{
   let fonts;
-  try{fonts=await Promise.all(missing.map(c=>downloadFont(c,state.assetOrigin||'')))}
+  try{fonts=await Promise.all(missing.map(c=>downloadFont(c,state.assetOrigin||'',{onCdnFallback:()=>{state.assetOrigin=''}})))}
   catch{toast(t('字体没有下载成功，先用其他字体显示，文档内容不变。重新打开文档可再试。','The fonts did not download, so other fonts are shown; the document itself is unchanged. Open it again to retry.'));return}
   const added=await registerFonts(state.session,fonts);
   state.fonts=ALL_FONT_CATEGORIES.filter(c=>missing.includes(c)||state.fonts.includes(c));
@@ -242,7 +242,7 @@ function prefetchFonts(){
  (window.requestIdleCallback??(f=>setTimeout(f,2000)))(async()=>{try{
   const wanted=new Set();
   for(const id of state.tabs)if(id!==state.activeId)for(const c of await fontCategoriesForFile(await state.store.getFile(id)))if(!state.fonts.includes(c))wanted.add(c);
-  for(const c of wanted)await downloadFont(c,state.assetOrigin||'');
+  for(const c of wanted)await downloadFont(c,state.assetOrigin||'',{onCdnFallback:()=>{state.assetOrigin=''}});
  }catch{/* fetched again when the document is opened */}});
 }
 async function openFile(id){if(activeAgentRun)return;if(state.busy||id===state.activeId)return;let f=await state.store.getFile(id);if(!f)return;const covered=state.previewing;let seen=covered?preview.file.id:id;await ensureFonts(f);

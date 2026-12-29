@@ -19,12 +19,23 @@ type HeaderRule = { source: string; headers: Array<{ key: string; value: string 
 
 function matchSource(pattern: string, pathname: string): boolean {
   if (pattern === pathname) return true;
-  // Convert Next.js :param* wildcard and :param single-segment tokens into a regex.
-  const escaped = pattern
+  // Convert Next.js :param(regex), :param* wildcard, and :param single-segment tokens into a regex.
+  const regexSlots: string[] = [];
+  const withPlaceholders = pattern.replace(
+    /:[a-zA-Z0-9_]+\(([^)]+)\)/g,
+    (_m, inner: string) => {
+      const idx = regexSlots.push(`(?:${inner})`) - 1;
+      return `__REGEX_SLOT_${idx}__`;
+    },
+  );
+  let escaped = withPlaceholders
     .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
     .replace(/\/:[a-zA-Z0-9_]+\*$/, '(?:/.*)?')
     .replace(/:[a-zA-Z0-9_]+\*/g, '.*')
     .replace(/:[a-zA-Z0-9_]+/g, '[^/]+');
+  for (let i = 0; i < regexSlots.length; i++) {
+    escaped = escaped.replace(`__REGEX_SLOT_${i}__`, regexSlots[i]);
+  }
   return new RegExp(`^${escaped}$`).test(pathname);
 }
 
@@ -82,15 +93,19 @@ for (const p of immutablePaths) {
   assert.ok(h['content-security-policy'], `${p}: CSP preserved`);
 }
 
-// 2. Encoding & MIME headers for precompressed engine/font representations remain intact.
-assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.wasm')['content-encoding'], 'br');
-assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.wasm')['content-type'], 'application/wasm');
-assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.data')['content-encoding'], 'br');
-assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.data')['content-type'], 'application/octet-stream');
-for (const font of ['cjk.ttc', 'cjk-serif.otf', 'cjk-kai.ttf', 'cjk-fangsong.ttf']) {
-  const h = resolveHeaders(rules, `/web/editor/compressed/${font}`);
-  assert.equal(h['content-encoding'], 'br', `${font}: br preserved`);
-  assert.equal(h['content-type'], font.endsWith('.ttf') ? 'font/ttf' : 'font/otf', `${font}: MIME preserved`);
+// 2. Encoding & MIME headers for precompressed engine/font representations remain intact (both legacy & versioned).
+for (const lowaPrefix of ['/web/editor/lowa', '/web/editor/lowa/24.2.8-zhcn-r5-a1b2c3d4e5f6']) {
+  assert.equal(resolveHeaders(rules, `${lowaPrefix}/soffice.wasm`)['content-encoding'], 'br');
+  assert.equal(resolveHeaders(rules, `${lowaPrefix}/soffice.wasm`)['content-type'], 'application/wasm');
+  assert.equal(resolveHeaders(rules, `${lowaPrefix}/soffice.data`)['content-encoding'], 'br');
+  assert.equal(resolveHeaders(rules, `${lowaPrefix}/soffice.data`)['content-type'], 'application/octet-stream');
+}
+for (const compPrefix of ['/web/editor/compressed', '/web/editor/compressed/24.2.8-zhcn-r5-a1b2c3d4e5f6']) {
+  for (const font of ['cjk.ttc', 'cjk-serif.otf', 'cjk-kai.ttf', 'cjk-fangsong.ttf']) {
+    const h = resolveHeaders(rules, `${compPrefix}/${font}`);
+    assert.equal(h['content-encoding'], 'br', `${compPrefix}/${font}: br preserved`);
+    assert.equal(h['content-type'], font.endsWith('.ttf') ? 'font/ttf' : 'font/otf', `${compPrefix}/${font}: MIME preserved`);
+  }
 }
 
 // 3. All unversioned / unhashed /web paths (including current unversioned engine & fonts) must revalidate (no-cache).
@@ -107,12 +122,18 @@ const revalidatePaths = [
   '/web/editor/lowa/soffice.data',
   '/web/editor/lowa/soffice.js',
   '/web/editor/lowa/soffice.data.js.metadata',
+  '/web/editor/lowa/24.2.8-zhcn-r5-a1b2c3d4e5f6/soffice.wasm',
+  '/web/editor/lowa/24.2.8-zhcn-r5-a1b2c3d4e5f6/soffice.data',
+  '/web/editor/lowa/24.2.8-zhcn-r5-a1b2c3d4e5f6/soffice.js',
+  '/web/editor/lowa/24.2.8-zhcn-r5-a1b2c3d4e5f6/soffice.data.js.metadata',
   '/web/editor/lowa/.encodings.json',
   '/web/editor/lowa/24.2.8-zh-r16-1g/.encodings.json',
   '/web/editor/compressed/cjk.ttc',
   '/web/editor/compressed/cjk-serif.otf',
   '/web/editor/compressed/cjk-kai.ttf',
   '/web/editor/compressed/cjk-fangsong.ttf',
+  '/web/editor/compressed/24.2.8-zhcn-r5-a1b2c3d4e5f6/cjk.ttc',
+  '/web/asset-bundle.json',
   '/web/release-manifest.json',
   '/web/asset-manifest.json',
   '/web/source-manifest.json',

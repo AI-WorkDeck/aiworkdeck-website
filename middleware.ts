@@ -165,8 +165,8 @@ export function middleware(request: NextRequest) {
 
     if (LOCALE_FREE_PAGES.some(p => pathname === p || pathname.startsWith(`${p}/`))) {
         const response = NextResponse.next();
-        const assetOrigin = getWebAssetOrigin();
-        if (assetOrigin && (pathname === '/web' || pathname.startsWith('/web/'))) {
+        if (pathname === '/web' || pathname.startsWith('/web/')) {
+            const assetOrigin = getWebAssetOrigin();
             response.headers.set(
                 'Content-Security-Policy',
                 pathname.startsWith('/web/editor/') ? webEditorCsp(assetOrigin) : webShellCsp(assetOrigin),
