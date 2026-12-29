@@ -42,6 +42,19 @@ async function stored(page){
 }
 const kept=async(page,what)=>assert.ok((await stored(page)).some(f=>f.text.includes(TYPED+COMPOSED)),what+': the text being composed is in the saved document');
 
+async function openWithFonts(broken){
+  const zip=await JSZip.loadAsync(await createDocument(['仿宋文档'])),xml=await zip.file('word/document.xml').async('string');
+  zip.file('word/document.xml',xml.replace(/<w:rFonts[^>]+\/>/g,'<w:rFonts w:ascii="仿宋" w:eastAsia="仿宋"/>'));const file=path.join(dir,'fangsong.docx');await fs.writeFile(file,await zip.generateAsync({type:'nodebuffer'}));
+  const page=await open();await compose(page);await wait(1300);if(broken){
+   let bad=0;await page.setRequestInterception(true);
+   page.on('request',r=>{const p=new URL(r.url()).pathname;if(p.endsWith('/compressed/cjk-fangsong.ttf')&&!bad++)return r.respond({status:200,headers:{'content-encoding':'identity'},body:'x'});if(p==='/web/editor/cjk-fangsong.ttf'&&bad===1){bad++;return r.respond({status:200,body:'not a font'})}return r.continue()});
+  }
+  await page.evaluate(()=>{window.oldFrame=document.querySelector('#editor-container iframe')});
+  await (await page.$('#file-input')).uploadFile(file);
+  await page.waitForFunction(()=>document.querySelector('.tab.active')?.textContent.includes('fangsong'),{timeout:90000});await saved(page);
+  assert.equal(await page.evaluate(()=>window.oldFrame.isConnected),!broken,broken?'the editor restarted for the font':'the editor was not restarted');await kept(page,broken?'restarting for a font':'adding a font');
+}
+
 const parts={
  async leave(){
   const page=await open();await compose(page);await wait(1300);
@@ -70,14 +83,9 @@ const parts={
   const page=await open();await compose(page);await wait(1300);await press(page,'.tab.active [data-close]');
   await page.waitForFunction(()=>!document.querySelector('.tab'),{timeout:20000});await wait(300);await kept(page,'closing the tab');assert.equal(await wouldAsk(page),false);
  },
- async fonts(){
-  const zip=await JSZip.loadAsync(await createDocument(['仿宋文档'])),xml=await zip.file('word/document.xml').async('string');
-  zip.file('word/document.xml',xml.replace(/<w:rFonts[^>]+\/>/g,'<w:rFonts w:ascii="仿宋" w:eastAsia="仿宋"/>'));const file=path.join(dir,'fangsong.docx');await fs.writeFile(file,await zip.generateAsync({type:'nodebuffer'}));
-  const page=await open();await compose(page);await wait(1300);await page.evaluate(()=>{window.oldFrame=document.querySelector('#editor-container iframe')});
-  await (await page.$('#file-input')).uploadFile(file);
-  await page.waitForFunction(()=>document.querySelector('.tab.active')?.textContent.includes('fangsong'),{timeout:90000});await saved(page);
-  assert.equal(await page.evaluate(()=>window.oldFrame.isConnected),false,'the editor restarted for the font');await kept(page,'restarting for a font');
- },
+ // Fonts are normally added to the running editor; if one cannot be registered, the editor restarts.
+ fonts:()=>openWithFonts(false),
+ fontsRestart:()=>openWithFonts(true),
  async save(){
   const page=await open();await compose(page);await wait(1300);await press(page,'#save-button');await wait(300);await saved(page);await kept(page,'Save');
   // The cursor stays in the document
