@@ -7,12 +7,13 @@
 //   2. cdn-http-614: CDN returns Aliyun usage-cap HTTP 614 -> auto-falls back to same-origin; subsequent late fonts stay same-origin (0 new CDN calls)
 //   3. cdn-connection-refused: CDN port unreachable (simulates DNS/connect failure) -> auto-falls back immediately; subsequent late fonts stay same-origin
 //   4. cdn-mid-disconnect: CDN sends headers + 16 KB then resets TCP socket -> auto-falls back to same-origin
-//   5. cdn-slow-trickle: CDN trickles soffice.wasm at ~10 KB/s wire (cold-L2 slow-to-a-crawl) -> aborts at ~10s CDN_SLOW_TIMEOUT, falls back to same-origin; subsequent late fonts stay same-origin
-//   6. cdn-stall-no-headers: CDN accepts socket and never sends headers -> aborts, destroys iframe, retries same-origin
-//   7. cdn-stall-mid-body: CDN sends headers + partial body then stalls -> aborts, destroys iframe, retries same-origin
-//   8. cdn-late-font-stall: after CDN boot, CDN stalls on late kai/fangsong font -> falls back to same-origin & opens doc
-//   9. cdn-late-font-614-sticky: after CDN boot, kai returns HTTP 614 while fangsong hangs on CDN -> fangsong aborts immediately (< 4s) and switches to same-origin
-//  10. cdn-stale-font-integrity: CDN serves wrong valid font at cjk.ttc -> rejects & falls back ENTIRE set to same-origin
+//   5. cdn-slow-trickle: CDN trickles soffice.wasm at ~10 KB/s wire (cold-L2 slow-to-a-crawl) -> aborts at ~31s CDN_SLOW_TIMEOUT, falls back to same-origin; subsequent late fonts stay same-origin
+//   6. cdn-shared-slow-no-fallback: 5 concurrent boot files share 200 KB/s total CDN link for 40s (no fault, covers full 30s window & soffice.data 1.08x prefix) -> MUST NOT fall back to origin!
+//   7. cdn-stall-no-headers: CDN accepts socket and never sends headers -> aborts, destroys iframe, retries same-origin
+//   8. cdn-stall-mid-body: CDN sends headers + partial body then stalls -> aborts, destroys iframe, retries same-origin
+//   9. cdn-late-font-stall: after CDN boot, CDN stalls on late kai/fangsong font -> falls back to same-origin & opens doc
+//  10. cdn-late-font-614-sticky: after CDN boot, kai returns HTTP 614 while fangsong hangs on CDN -> fangsong aborts immediately (< 4s) and switches to same-origin
+//  11. cdn-stale-font-integrity: CDN serves wrong valid font at cjk.ttc -> rejects & falls back ENTIRE set to same-origin
 //
 // Requires `npm --prefix web-workbench run build` first.
 // Output defaults to /Volumes/AgentScratch/Builds/web-speed-cache-20261229/cdn-fallback-browser
@@ -75,6 +76,7 @@ const allCases = [
   'cdn-connection-refused',
   'cdn-mid-disconnect',
   'cdn-slow-trickle',
+  'cdn-shared-slow-no-fallback',
   'cdn-stall-no-headers',
   'cdn-stall-mid-body',
   'cdn-late-font-stall',
@@ -110,6 +112,39 @@ async function runCase(mode) {
   let stallLateFontsNow = false;
   const heldResponses = new Set();
   const trickleTimers = new Set();
+
+  // Shared total-bandwidth pacer for cdn-shared-slow-no-fallback (200 KB/s shared across all
+  // concurrent boot files for 40 s — past the full 30 s aggregate window — then uncapped).
+  const sharedPaceActive = new Set();
+  let sharedPaceStart = 0;
+  let sharedPaceLast = Date.now();
+  const sharedPaceTimer = mode === 'cdn-shared-slow-no-fallback'
+    ? setInterval(() => {
+        const now = Date.now();
+        const dt = Math.max(0.001, (now - sharedPaceLast) / 1000);
+        sharedPaceLast = now;
+        const list = [...sharedPaceActive];
+        if (!list.length) return;
+        const uncapped = sharedPaceStart > 0 && now - sharedPaceStart >= 40000;
+        const perStream = uncapped ? 64 * 1024 * 1024 : Math.max(1, Math.floor((200 * 1024 * dt) / list.length));
+        for (const item of list) {
+          let budget = perStream;
+          while (budget > 0 && item.q.length) {
+            const head = item.q[0];
+            const take = Math.min(budget, head.length);
+            item.write(head.subarray(0, take));
+            budget -= take;
+            if (take === head.length) item.q.shift();
+            else item.q[0] = head.subarray(take);
+          }
+          if (!item.q.length && item.ended) {
+            sharedPaceActive.delete(item);
+            item.end();
+          }
+        }
+      }, 50)
+    : null;
+  if (sharedPaceTimer) trickleTimers.add(sharedPaceTimer);
 
   // 1. Cross-origin CDN server (bound to localhost so origin != 127.0.0.1)
   const cdnBackend = createPreviewServer({ testSupport: false });
@@ -253,6 +288,13 @@ async function runCase(mode) {
     // Normal CDN serving: wrap writeHead to attach CORS/CORP/no-cache headers
     const origWriteHead = res.writeHead.bind(res);
     res.writeHead = (status, hdrs = {}) => origWriteHead(status, { ...hdrs, ...corsHeaders });
+    if (mode === 'cdn-shared-slow-no-fallback' && (pathname.startsWith(bundle.lowaDir) || pathname.startsWith(bundle.compressedDir))) {
+      if (!sharedPaceStart) sharedPaceStart = Date.now();
+      const item = { q: [], ended: false, write: res.write.bind(res), end: res.end.bind(res) };
+      res.write = (chunk) => { item.q.push(Buffer.from(chunk)); return true; };
+      res.end = (chunk) => { if (chunk) item.q.push(Buffer.from(chunk)); item.ended = true; sharedPaceActive.add(item); return res; };
+      res.on('close', () => sharedPaceActive.delete(item));
+    }
     cdnBackend.emit('request', req, res);
   });
 
@@ -331,7 +373,7 @@ async function runCase(mode) {
       () => document.querySelector('#save-button')?.dataset.status === 'saved'
         && document.querySelector('#doc-preview')?.hidden === true
         && document.querySelector('#editor-cover')?.hidden === true,
-      { timeout: 60000, polling: 100 },
+      { timeout: 90000, polling: 100 },
     );
 
     const execCmd = (action, params = {}) => page.evaluate(async (a, p) => {
@@ -393,6 +435,15 @@ async function runCase(mode) {
       assert.ok(cdnPaths.includes(`${bundle.lowaDir}soffice.data.js.metadata`), 'metadata must load from CDN versioned path');
       assert.ok(cdnPaths.includes(`${bundle.compressedDir}cjk.ttc`), 'startup font must load from CDN versioned path');
       assert.ok(!originPaths.includes(`${bundle.lowaDir}soffice.wasm`), 'origin must not serve wasm in cdn-happy');
+    } else if (mode === 'cdn-shared-slow-no-fallback') {
+      assert.equal(result.editorIframeLoads, 1, '200 KB/s shared across 5 files (no fault) MUST NOT fall back to origin');
+      assert.equal(result.cdnAbortedSockets, 0, '200 KB/s shared across 5 files must NOT abort any CDN socket');
+      assert.ok(result.readyMs >= 38000, `expected >=38s paced window before uncapping (got ${result.readyMs}ms)`);
+      assert.ok(cdnPaths.includes(`${bundle.lowaDir}soffice.wasm`), 'wasm must finish from CDN');
+      assert.ok(cdnPaths.includes(`${bundle.lowaDir}soffice.data`), 'data must finish from CDN');
+      assert.ok(cdnPaths.includes(`${bundle.compressedDir}cjk.ttc`), 'startup font must finish from CDN');
+      assert.ok(!originPaths.includes(`${bundle.lowaDir}soffice.wasm`), 'origin must NOT serve wasm');
+      assert.ok(!originPaths.includes(`${bundle.lowaDir}soffice.data`), 'origin must NOT serve data');
     } else if (['cdn-http-614', 'cdn-connection-refused', 'cdn-mid-disconnect', 'cdn-slow-trickle'].includes(mode)) {
       assert.equal(result.editorIframeLoads, 2, `${mode}: must destroy failed CDN iframe and boot once on same-origin`);
       assert.ok(originPaths.includes(`${bundle.lowaDir}soffice.wasm`), `${mode}: same-origin fallback must load versioned wasm`);
@@ -402,7 +453,7 @@ async function runCase(mode) {
       result.fallbackTriggerMs = iframeStarts[1] - iframeStarts[0];
       if (mode === 'cdn-slow-trickle') {
         assert.ok(result.cdnAbortedSockets >= 1, 'slow trickle CDN socket must be aborted');
-        assert.ok(result.fallbackTriggerMs >= 9000 && result.fallbackTriggerMs <= 16000, `cdn-slow-trickle fallback ${result.fallbackTriggerMs}ms should trigger at ~10s window`);
+        assert.ok(result.fallbackTriggerMs >= 28000 && result.fallbackTriggerMs <= 42000, `cdn-slow-trickle fallback ${result.fallbackTriggerMs}ms should trigger after 30s sliding window`);
       } else if (mode === 'cdn-http-614' || mode === 'cdn-connection-refused') {
         assert.ok(result.fallbackTriggerMs < 5000, `${mode}: fast failure should trigger fallback quickly (got ${result.fallbackTriggerMs}ms)`);
       }

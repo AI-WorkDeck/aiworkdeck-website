@@ -6,6 +6,7 @@ import {
   CDN_IDLE_TIMEOUT_MS,
   CDN_MIN_BYTES_PER_SEC,
   CDN_SLOW_WINDOW_MS,
+  createCdnThroughputMonitor,
   fetchWithCdnTimeouts,
   isCrossOriginUrl,
   isVersionedWebAssetPath,
@@ -36,6 +37,13 @@ export function startRuntimeTransport({
   const stoppedPromise = new Promise((_, reject) => { rejectStopped = reject; });
   const unavailable = message => Object.assign(new Error(message), {code: 'RUNTIME_ASSET_UNAVAILABLE'});
   const onPageHide = () => dispose();
+  const throughputMonitor = crossOrigin
+    ? createCdnThroughputMonitor({
+        windowMs: slowWindowMs,
+        minBytesPerSec,
+        onSlow: err => fail(err),
+      })
+    : null;
   function revokeBlobs() {
     if (metadataBlobUrl) {
       try { URL.revokeObjectURL(metadataBlobUrl); } catch { /* ignore */ }
@@ -45,6 +53,7 @@ export function startRuntimeTransport({
   function stop(reason) {
     if (stopped) return;
     stopped = true;
+    throughputMonitor?.dispose();
     controller.abort();
     compiled = undefined;
     data = undefined;
@@ -94,6 +103,7 @@ export function startRuntimeTransport({
             minBytesPerSec,
             wireScale,
             expectedDecodedBytes: expectedEntry?.decodedBytes || 0,
+            throughputMonitor,
             fetchImpl: doFetch,
           },
         )
@@ -177,6 +187,7 @@ export function startRuntimeTransport({
   return {
     ready,
     dispose,
+    throughputMonitor,
     getMetadataUrl() { return stopped ? null : (metadataBlobUrl || null); },
     getScriptBytes() { return stopped ? null : (scriptBytes || null); },
     getScriptSri() { return bundleFiles?.['soffice.js']?.sri || ''; },

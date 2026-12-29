@@ -5,6 +5,8 @@
 // queue locked, gets it 50 ms later, and then finds the memory lock taken for 300 ms while it holds the queue.
 // Requires `npm run build` first. PUPPETEER_EXECUTABLE_PATH is Chrome; with BROWSER=firefox it is Firefox.
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import puppeteer from 'puppeteer-core';
 import {createPreviewServer} from '../scripts/preview.mjs';
 
@@ -20,16 +22,33 @@ const w=new Worker(URL.createObjectURL(new Blob([${JSON.stringify(worker)}])));w
 __emscripten_run_callback_on_thread=(...event)=>{
  if(first&&ready){first=false;while(Atomics.compareExchange(HEAP32,60479300>>2,0,10)!==0);w.postMessage(HEAP32.buffer)}
  return send(...event)}}`;
+// Keep strict production SRI verification active while instrumenting soffice.js:
+// compute the exact SHA-256 SRI of the instrumented soffice.js and substitute only
+// that pinned digest in the test server's editor bundle response.
+const publicWeb=new URL('../../public/web/',import.meta.url);
+const bundle=JSON.parse(await fs.readFile(new URL('asset-bundle.json',publicWeb),'utf8'));
+const origSri=bundle.files?.['soffice.js']?.sri||'';
+const origSoffice=await fs.readFile(new URL(`${bundle.lowaDir.slice('/web/'.length)}soffice.js`,publicWeb));
+const patchedSri='sha256-'+createHash('sha256').update(Buffer.concat([origSoffice,Buffer.from(holdLock)])).digest('base64');
 let caught=0;
 const server=createPreviewServer({testSupport:true}),app=server.listeners('request')[0];
 server.removeAllListeners('request');
 server.on('request',(q,s)=>{
  if(q.url==='/__caught'){caught++;s.writeHead(204);return s.end()}
- if(!/\/soffice\.js(\?|$)/.test(q.url))return app(q,s);
+ const isSoffice=/\/soffice\.js(\?|$)/.test(q.url);
+ const isEditorJs=Boolean(origSri)&&/^\/web\/editor\/assets\/editor-.*\.js(\?|$)/.test(q.url);
+ if(!isSoffice&&!isEditorJs)return app(q,s);
  const {end,writeHead}=s,parts=[];
  s.writeHead=(code,...rest)=>{const headers=rest.at(-1);if(headers&&typeof headers==='object')for(const k of Object.keys(headers))if(k.toLowerCase()==='content-length')delete headers[k];s.removeHeader('content-length');return writeHead.call(s,code,...rest)};
  s.write=c=>{parts.push(Buffer.from(c));return true};
- s.end=c=>{if(c)parts.push(Buffer.from(c));return end.call(s,Buffer.concat([...parts,Buffer.from(holdLock)]))};
+ s.end=c=>{
+  if(c)parts.push(Buffer.from(c));
+  const body=Buffer.concat(parts);
+  if(isSoffice)return end.call(s,Buffer.concat([body,Buffer.from(holdLock)]));
+  const text=body.toString('utf8');
+  assert.ok(text.includes(origSri),'editor bundle must carry pinned soffice.js SRI');
+  return end.call(s,Buffer.from(text.replaceAll(origSri,patchedSri),'utf8'));
+ };
  return app(q,s);
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));

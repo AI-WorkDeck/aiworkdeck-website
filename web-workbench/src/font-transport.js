@@ -31,6 +31,7 @@ export async function fetchFontBytes(url,log=()=>{},options={}){
   idleTimeoutMs=CDN_IDLE_TIMEOUT_MS,
   slowWindowMs=CDN_SLOW_WINDOW_MS,
   minBytesPerSec=CDN_MIN_BYTES_PER_SEC,
+  throughputMonitor=null,
   cdnSignal=undefined,
   onCdnFallback=null,
   fetchImpl=undefined,
@@ -59,6 +60,7 @@ export async function fetchFontBytes(url,log=()=>{},options={}){
        slowWindowMs,
        minBytesPerSec,
        expectedDecodedBytes:expected?.decodedBytes||0,
+       throughputMonitor,
        fetchImpl:doFetch,
       },
      )

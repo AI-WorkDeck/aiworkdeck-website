@@ -10,18 +10,24 @@ export const CDN_CONNECT_TIMEOUT_MS = 8000;
 /** CDN no-progress body stall deadline (ms) between incoming chunks while reading response body. */
 export const CDN_IDLE_TIMEOUT_MS = 8000;
 /**
- * CDN tumbling throughput-measurement window (ms) and minimum wire-equivalent rate (B/s).
- * Rationale (web-cdn-intl-20261229/report.md & overseas-speed-report.md):
- * - Cold-L2 CDN origin-pull trickle measured 7-15 KB/s wire (51-108 min for 45.46 MB wasm).
- * - Direct-to-origin baseline measured 21-121 KB/s wire; falling back when CDN is >= 21 KB/s
- *   would not beat origin and could false-trigger on slow 512 kbps-1 Mbps user connections.
- * - Requiring >= 20 KB/s (200 KB wire-equivalent per 10 s tumbling window, normalizing Brotli
- *   decompressed stream chunks back to wire bytes) aborts 7-15 KB/s cold-L2 trickles within
- *   10-20 s (including mid-stream drops after an initial partial-cache burst) while leaving
- *   >= 21 KB/s slow networks untouched.
+ * CDN aggregate sliding-window throughput monitor (ms) and minimum wire-equivalent rate (B/s).
+ * Rationale (web-cdn-intl-20261229/report.md, overseas-speed-report.md & review r3):
+ * - At boot, 5 CDN files download concurrently (wasm, data, js, metadata, startup font).
+ *   Measuring per-stream rate falsely aborted healthy 1.6-2 Mbps links (~200-250 KB/s total)
+ *   because each stream got only ~40-50 KB/s AND local Brotli prefixes (e.g. soffice.data
+ *   starting at 1.08x vs 4.95x whole-file average) caused average-ratio scaling to underestimate
+ *   real wire throughput by >4x.
+ * - Summing wire-equivalent bytes across ALL concurrent downloads in a 30-second sliding window
+ *   with a 1.4x Brotli local-variance headroom factor (`Math.min(1, avgScale * 1.4)`) and a
+ *   15 KB/s aggregate threshold (450 KB per 30 s):
+ *     * Catches cold-L2 7-15 KB/s trickles (including single-file 10 KB/s trickle after sibling
+ *       files finish, once the initial burst ages out of the 30 s sliding window at ~31 s).
+ *     * Never false-triggers on 50-250 KB/s shared slow links (even if soffice.data runs alone
+ *       in its worst 1.08x incompressible prefix at 50-60 KB/s -> ~15.3-18.3 KB/s > 15 KB/s).
  */
-export const CDN_SLOW_WINDOW_MS = 10000;
-export const CDN_MIN_BYTES_PER_SEC = 20 * 1024;
+export const CDN_SLOW_WINDOW_MS = 30000;
+export const CDN_MIN_BYTES_PER_SEC = 15 * 1024;
+export const CDN_BROTLI_HEADROOM = 1.4;
 /** CDN outer boot watchdog (ms) if no progress or boot milestone advances (e.g. script tag stall). */
 export const CDN_BOOT_STALL_TIMEOUT_MS = 12000;
 
@@ -141,13 +147,117 @@ export async function verifyAssetBytes(input, expected, label = 'asset') {
 }
 
 /**
+ * Shared sliding-window aggregate throughput monitor for all concurrent CDN
+ * downloads belonging to one editor boot (or one parallel late-font batch).
+ * Prevents false fallbacks when several files share a healthy slow link while
+ * still aborting cold-L2 7-15 KB/s trickles after a full `windowMs` window.
+ */
+export function createCdnThroughputMonitor({
+  windowMs = CDN_SLOW_WINDOW_MS,
+  minBytesPerSec = CDN_MIN_BYTES_PER_SEC,
+  onSlow = () => {},
+  now = () => Date.now(),
+} = {}) {
+  const enabled = windowMs > 0 && minBytesPerSec > 0;
+  const minWindowBytes = enabled ? (minBytesPerSec * windowMs) / 1000 : 0;
+  const checkIntervalMs = enabled ? Math.min(1000, Math.max(20, Math.floor(windowMs / 5))) : 0;
+  const sampleGranularityMs = enabled ? Math.min(250, Math.max(10, Math.floor(windowMs / 20))) : 0;
+
+  const active = new Map();
+  const samples = [];
+  let firstActiveAt = 0;
+  let timer = null;
+  let stopped = false;
+
+  const stopTimer = () => {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  };
+
+  const prune = (t) => {
+    const cutoff = t - windowMs;
+    while (samples.length > 0 && samples[0].t < cutoff) {
+      samples.shift();
+    }
+  };
+
+  const check = () => {
+    if (stopped || !enabled || active.size === 0 || !firstActiveAt) return;
+    const t = now();
+    if (t - firstActiveAt < windowMs) return;
+    prune(t);
+    let total = 0;
+    for (let i = 0; i < samples.length; i++) total += samples[i].bytes;
+    if (total < minWindowBytes) {
+      stopped = true;
+      stopTimer();
+      const err = makeTimeoutError('CDN_SLOW_TIMEOUT', 'aggregate-cdn');
+      const listeners = [...active.values()];
+      active.clear();
+      for (const abortFn of listeners) {
+        try { abortFn(err); } catch { /* ignore */ }
+      }
+      try { onSlow(err); } catch { /* ignore */ }
+    }
+  };
+
+  const ensureTimer = () => {
+    if (!enabled || stopped || timer || active.size === 0) return;
+    timer = setInterval(check, checkIntervalMs);
+  };
+
+  return {
+    register(onAbort) {
+      if (!enabled) {
+        return { record() {}, finish() {} };
+      }
+      if (stopped) {
+        const err = makeTimeoutError('CDN_SLOW_TIMEOUT', 'aggregate-cdn');
+        try { onAbort(err); } catch { /* ignore */ }
+        return { record() {}, finish() {} };
+      }
+      const token = Symbol('cdn-stream');
+      if (!firstActiveAt) firstActiveAt = now();
+      active.set(token, onAbort);
+      ensureTimer();
+      return {
+        record(wireBytes) {
+          if (stopped || !(wireBytes > 0)) return;
+          const t = now();
+          const last = samples.length ? samples[samples.length - 1] : null;
+          if (last && t - last.t < sampleGranularityMs) {
+            last.bytes += wireBytes;
+          } else {
+            samples.push({ t, bytes: wireBytes });
+          }
+          prune(t);
+        },
+        finish() {
+          active.delete(token);
+          if (active.size === 0) stopTimer();
+        },
+      };
+    },
+    dispose() {
+      stopped = true;
+      stopTimer();
+      active.clear();
+      samples.length = 0;
+    },
+  };
+}
+
+/**
  * Fetches a CDN resource with three bounded deadlines:
  * 1. `connectTimeoutMs`: aborts if response headers do not arrive in time.
  * 2. `idleTimeoutMs`: aborts and errors the wrapped ReadableStream if no new
  *    body bytes arrive within `idleTimeoutMs` while consuming the response body.
- * 3. `slowWindowMs` + `minBytesPerSec`: tumbling window check on wire-equivalent
- *    throughput so a 7-15 KB/s trickle that keeps resetting the idle timer still
- *    aborts (`CDN_SLOW_TIMEOUT`) and falls back to same-origin.
+ * 3. `throughputMonitor` (or standalone `slowWindowMs` + `minBytesPerSec`):
+ *    sliding-window aggregate wire-equivalent rate check so a 7-15 KB/s trickle
+ *    aborts (`CDN_SLOW_TIMEOUT`) while multiple concurrent downloads sharing a
+ *    healthy slow network do not false-trigger.
  */
 export async function fetchWithCdnTimeouts(
   url,
@@ -157,8 +267,10 @@ export async function fetchWithCdnTimeouts(
     idleTimeoutMs = CDN_IDLE_TIMEOUT_MS,
     slowWindowMs = CDN_SLOW_WINDOW_MS,
     minBytesPerSec = CDN_MIN_BYTES_PER_SEC,
+    brotliHeadroom = CDN_BROTLI_HEADROOM,
     wireScale = 0,
     expectedDecodedBytes = 0,
+    throughputMonitor = null,
     fetchImpl = globalThis.fetch,
   } = {},
 ) {
@@ -200,18 +312,20 @@ export async function fetchWithCdnTimeouts(
   if (connectTimer) clearTimeout(connectTimer);
 
   const useIdle = idleTimeoutMs > 0;
-  const useSlow = slowWindowMs > 0 && minBytesPerSec > 0;
-  if (!res || res.status !== 200 || !res.body || (!useIdle && !useSlow)) {
+  const ownsMonitor = !throughputMonitor && slowWindowMs > 0 && minBytesPerSec > 0;
+  const monitor = throughputMonitor || (ownsMonitor ? createCdnThroughputMonitor({ windowMs: slowWindowMs, minBytesPerSec }) : null);
+  if (!res || res.status !== 200 || !res.body || (!useIdle && !monitor)) {
     cleanupParent();
     return res;
   }
 
   // Fetch API streams yield decompressed bytes when Content-Encoding: br is set.
-  // Normalize decoded chunk counts back to wire-equivalent bytes so a 10 KB/s wire
-  // trickle on a 3.5x Brotli WASM file (~35 KB/s decoded) is accurately detected.
-  let effectiveWireScale = 1;
+  // Scale decoded chunk bytes back toward wire bytes with headroom (`brotliHeadroom`)
+  // so local low-compressibility prefixes (e.g. soffice.data 1.08x vs 4.95x average)
+  // are not severely underestimated while 7-15 KB/s trickles are still caught.
+  let baseWireScale = 1;
   if (Number.isFinite(wireScale) && wireScale > 0 && wireScale <= 1) {
-    effectiveWireScale = wireScale;
+    baseWireScale = wireScale;
   } else if (
     res.headers?.get?.('content-encoding')?.trim().toLowerCase() === 'br'
     && Number.isSafeInteger(expectedDecodedBytes)
@@ -219,26 +333,29 @@ export async function fetchWithCdnTimeouts(
   ) {
     const contentLength = Number(res.headers.get('content-length'));
     if (Number.isFinite(contentLength) && contentLength > 0 && contentLength <= expectedDecodedBytes) {
-      effectiveWireScale = contentLength / expectedDecodedBytes;
+      baseWireScale = contentLength / expectedDecodedBytes;
     }
   }
-  const minWindowBytes = useSlow ? (minBytesPerSec * slowWindowMs) / 1000 : 0;
+  const headroom = Number.isFinite(brotliHeadroom) && brotliHeadroom >= 1 ? brotliHeadroom : 1;
+  const effectiveWireScale = baseWireScale < 1 ? Math.min(1, baseWireScale * headroom) : 1;
 
   const reader = res.body.getReader();
   let idleTimer = null;
-  let slowTimer = null;
-  let windowWireBytes = 0;
   let finished = false;
   let activeStreamCtrl = null;
+  let monitorHandle = null;
 
   const clearTimers = () => {
     if (idleTimer) {
       clearTimeout(idleTimer);
       idleTimer = null;
     }
-    if (slowTimer) {
-      clearInterval(slowTimer);
-      slowTimer = null;
+    if (monitorHandle) {
+      monitorHandle.finish();
+      monitorHandle = null;
+    }
+    if (ownsMonitor && monitor) {
+      monitor.dispose();
     }
   };
   const abortStream = (err) => {
@@ -257,23 +374,16 @@ export async function fetchWithCdnTimeouts(
       abortStream(makeTimeoutError('CDN_STALL_TIMEOUT', url));
     }, idleTimeoutMs);
   };
-  const armSlow = () => {
-    if (!useSlow) return;
-    slowTimer = setInterval(() => {
-      if (finished) return;
-      if (windowWireBytes < minWindowBytes) {
-        abortStream(makeTimeoutError('CDN_SLOW_TIMEOUT', url));
-        return;
-      }
-      windowWireBytes = 0;
-    }, slowWindowMs);
-  };
 
   const stream = new ReadableStream({
     start(streamCtrl) {
       activeStreamCtrl = streamCtrl;
       armIdle();
-      armSlow();
+      if (monitor) {
+        monitorHandle = monitor.register((err) => {
+          abortStream(err || makeTimeoutError('CDN_SLOW_TIMEOUT', url));
+        });
+      }
     },
     async pull(streamCtrl) {
       activeStreamCtrl = streamCtrl;
@@ -289,7 +399,7 @@ export async function fetchWithCdnTimeouts(
           return;
         }
         if (value && value.byteLength > 0) {
-          windowWireBytes += value.byteLength * effectiveWireScale;
+          monitorHandle?.record(value.byteLength * effectiveWireScale);
           armIdle();
         }
         streamCtrl.enqueue(value);

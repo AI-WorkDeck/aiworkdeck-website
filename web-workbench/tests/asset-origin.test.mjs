@@ -4,8 +4,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   bootWithAssetFallback,
+  CDN_BROTLI_HEADROOM,
   CDN_MIN_BYTES_PER_SEC,
   CDN_SLOW_WINDOW_MS,
+  createCdnThroughputMonitor,
   fetchAssetOrigin,
   fetchWithCdnTimeouts,
   isCrossOriginUrl,
@@ -157,12 +159,13 @@ test('fetchWithCdnTimeouts resets idle timer on every chunk so healthy slow stre
   assert.deepEqual([...buf], [1, 2, 3, 4]);
 });
 
-test('fetchWithCdnTimeouts aborts continuous slow-to-a-crawl trickles (CDN_SLOW_TIMEOUT) and normalizes Brotli wireScale while allowing >=20 KB/s streams', async () => {
-  assert.equal(CDN_SLOW_WINDOW_MS, 10000);
-  assert.equal(CDN_MIN_BYTES_PER_SEC, 20 * 1024);
+test('fetchWithCdnTimeouts aborts continuous slow-to-a-crawl trickles (CDN_SLOW_TIMEOUT) and applies Brotli headroom while allowing shared slow links', async () => {
+  assert.equal(CDN_SLOW_WINDOW_MS, 30000);
+  assert.equal(CDN_MIN_BYTES_PER_SEC, 15 * 1024);
+  assert.equal(CDN_BROTLI_HEADROOM, 1.4);
 
   // 1. Continuous 10 KB/s trickle: chunks arrive every 20 ms (idle timer never fires),
-  //    but 10 KB/s < 20 KB/s threshold -> must abort at slowWindowMs with CDN_SLOW_TIMEOUT.
+  //    but 10 KB/s < 15 KB/s threshold -> must abort at slowWindowMs with CDN_SLOW_TIMEOUT.
   let trickleAborted = false;
   const slowRes = await fetchWithCdnTimeouts(
     'https://cdn.example.test/web/editor/lowa/set1/soffice.wasm',
@@ -171,7 +174,7 @@ test('fetchWithCdnTimeouts aborts continuous slow-to-a-crawl trickles (CDN_SLOW_
       connectTimeoutMs: 500,
       idleTimeoutMs: 500,
       slowWindowMs: 120,
-      minBytesPerSec: 20 * 1024, // requires 2457.6 B per 120 ms window
+      minBytesPerSec: 15 * 1024, // requires ~1843 B per 120 ms window
       fetchImpl: async (_url, init) => {
         init.signal.addEventListener('abort', () => { trickleAborted = true; });
         const body = new ReadableStream({
@@ -187,7 +190,8 @@ test('fetchWithCdnTimeouts aborts continuous slow-to-a-crawl trickles (CDN_SLOW_
   await assert.rejects(slowRes.arrayBuffer(), (e) => e.code === 'CDN_SLOW_TIMEOUT');
   assert.equal(trickleAborted, true);
 
-  // 2. Burst-then-trickle: window 1 bursts 5 KB (>= 2458 B), window 2 trickles at 5 KB/s -> aborts in window 2.
+  // 2. Burst-then-trickle: initial 5 KB burst ages out of the 120 ms sliding window,
+  //    then 4 KB/s trickle aborts cleanly.
   let burstTick = 0;
   const burstSlowRes = await fetchWithCdnTimeouts(
     'https://cdn.example.test/web/editor/lowa/set1/soffice.wasm',
@@ -195,18 +199,18 @@ test('fetchWithCdnTimeouts aborts continuous slow-to-a-crawl trickles (CDN_SLOW_
     {
       connectTimeoutMs: 500,
       idleTimeoutMs: 500,
-      slowWindowMs: 100,
-      minBytesPerSec: 20 * 1024, // requires 2048 B per 100 ms window
+      slowWindowMs: 120,
+      minBytesPerSec: 15 * 1024,
       fetchImpl: async () => {
         const body = new ReadableStream({
           async pull(controller) {
             if (burstTick === 0) {
               burstTick += 1;
-              controller.enqueue(new Uint8Array(5000)); // passes window 1
+              controller.enqueue(new Uint8Array(5000));
               return;
             }
             await new Promise(r => setTimeout(r, 25));
-            controller.enqueue(new Uint8Array(100)); // 4 KB/s -> fails window 2
+            controller.enqueue(new Uint8Array(100)); // 4 KB/s after burst ages out
           },
         });
         return new Response(body, { status: 200 });
@@ -215,50 +219,108 @@ test('fetchWithCdnTimeouts aborts continuous slow-to-a-crawl trickles (CDN_SLOW_
   );
   await assert.rejects(burstSlowRes.arrayBuffer(), (e) => e.code === 'CDN_SLOW_TIMEOUT');
 
-  // 3. Healthy slow user network at ~28 KB/s (>= 20 KB/s) completes cleanly without false abort.
-  let fastCount = 0;
-  const healthySlowRes = await fetchWithCdnTimeouts(
+  // 3. Multiple concurrent streams sharing a slow link (5 streams * 8 KB/s = 40 KB/s aggregate > 15 KB/s):
+  //    each individual stream is below 15 KB/s, yet aggregate is healthy -> MUST NOT abort!
+  const sharedHealthyMonitor = createCdnThroughputMonitor({
+    windowMs: 120,
+    minBytesPerSec: 15 * 1024,
+  });
+  const sharedHealthyPromises = Array.from({ length: 5 }, (_, idx) => (async () => {
+    let ticks = 0;
+    const res = await fetchWithCdnTimeouts(
+      `https://cdn.example.test/web/editor/lowa/set1/file-${idx}.bin`,
+      {},
+      {
+        connectTimeoutMs: 500,
+        idleTimeoutMs: 500,
+        throughputMonitor: sharedHealthyMonitor,
+        fetchImpl: async () => new Response(new ReadableStream({
+          async pull(controller) {
+            if (ticks >= 12) { controller.close(); return; }
+            ticks += 1;
+            await new Promise(r => setTimeout(r, 20));
+            controller.enqueue(new Uint8Array(160)); // 8 KB/s per stream * 5 = 40 KB/s aggregate
+          },
+        }), { status: 200 }),
+      },
+    );
+    return (await res.arrayBuffer()).byteLength;
+  })());
+  const sharedSizes = await Promise.all(sharedHealthyPromises);
+  assert.deepEqual(sharedSizes, [1920, 1920, 1920, 1920, 1920], '5 slow streams sharing 40 KB/s aggregate must all finish without fallback');
+  sharedHealthyMonitor.dispose();
+
+  // 4. Multiple concurrent streams whose AGGREGATE is truly too slow (5 * 2 KB/s = 10 KB/s < 15 KB/s):
+  //    MUST abort ALL concurrent streams with CDN_SLOW_TIMEOUT!
+  let slowFired = 0;
+  const sharedTooSlowMonitor = createCdnThroughputMonitor({
+    windowMs: 120,
+    minBytesPerSec: 15 * 1024,
+    onSlow: () => { slowFired += 1; },
+  });
+  const sharedTooSlowPromises = Array.from({ length: 5 }, (_, idx) => (async () => {
+    const res = await fetchWithCdnTimeouts(
+      `https://cdn.example.test/web/editor/lowa/set1/slow-${idx}.bin`,
+      {},
+      {
+        connectTimeoutMs: 500,
+        idleTimeoutMs: 500,
+        throughputMonitor: sharedTooSlowMonitor,
+        fetchImpl: async () => new Response(new ReadableStream({
+          async pull(controller) {
+            await new Promise(r => setTimeout(r, 20));
+            controller.enqueue(new Uint8Array(40)); // 2 KB/s * 5 = 10 KB/s aggregate < 15 KB/s
+          },
+        }), { status: 200 }),
+      },
+    );
+    return res.arrayBuffer();
+  })());
+  const settled = await Promise.allSettled(sharedTooSlowPromises);
+  assert.equal(slowFired, 1);
+  assert.ok(settled.every(r => r.status === 'rejected' && r.reason?.code === 'CDN_SLOW_TIMEOUT'));
+  sharedTooSlowMonitor.dispose();
+
+  // 5. Brotli 1.4x headroom: soffice.data alone at ~75 KB/s wire in its worst 1.08x prefix
+  //    (avgScale=0.202 -> effectiveScale=0.283 -> estWire ~23 KB/s > 15 KB/s) MUST NOT abort;
+  //    while 10 KB/s wire on soffice.wasm (2.36x prefix, avgScale=0.281 -> effectiveScale=0.394 -> estWire ~9.3 KB/s < 15 KB/s) MUST abort.
+  let dataTicks = 0;
+  const dataPrefixRes = await fetchWithCdnTimeouts(
     'https://cdn.example.test/web/editor/lowa/set1/soffice.data',
     {},
     {
       connectTimeoutMs: 500,
       idleTimeoutMs: 500,
-      slowWindowMs: 100,
-      minBytesPerSec: 20 * 1024,
-      fetchImpl: async () => {
-        const body = new ReadableStream({
-          async pull(controller) {
-            if (fastCount >= 12) { controller.close(); return; }
-            fastCount += 1;
-            await new Promise(r => setTimeout(r, 20));
-            controller.enqueue(new Uint8Array(700)); // ~35 KB/s > 20 KB/s
-          },
-        });
-        return new Response(body, { status: 200 });
-      },
+      slowWindowMs: 120,
+      minBytesPerSec: 15 * 1024,
+      wireScale: 0.202,
+      fetchImpl: async () => new Response(new ReadableStream({
+        async pull(controller) {
+          if (dataTicks >= 12) { controller.close(); return; }
+          dataTicks += 1;
+          await new Promise(r => setTimeout(r, 20));
+          controller.enqueue(new Uint8Array(1800)); // ~80 KB/s decoded (~74 KB/s wire at 1.08x) -> ~22.6 KB/s estWire > 15 KB/s
+        },
+      }), { status: 200, headers: { 'content-encoding': 'br' } }),
     },
   );
-  assert.equal((await healthySlowRes.arrayBuffer()).byteLength, 12 * 700);
+  assert.equal((await dataPrefixRes.arrayBuffer()).byteLength, 12 * 1800);
 
-  // 4. Brotli wireScale (0.28 for ~3.56x wasm): 40 KB/s decoded (~11.2 KB/s wire) MUST abort as CDN_SLOW_TIMEOUT.
   const scaledSlowRes = await fetchWithCdnTimeouts(
     'https://cdn.example.test/web/editor/lowa/set1/soffice.wasm',
     {},
     {
       connectTimeoutMs: 500,
       idleTimeoutMs: 500,
-      slowWindowMs: 100,
-      minBytesPerSec: 20 * 1024,
-      wireScale: 0.28,
-      fetchImpl: async () => {
-        const body = new ReadableStream({
-          async pull(controller) {
-            await new Promise(r => setTimeout(r, 20));
-            controller.enqueue(new Uint8Array(800)); // 40 KB/s decoded -> 11.2 KB/s wire < 20 KB/s
-          },
-        });
-        return new Response(body, { status: 200, headers: { 'content-encoding': 'br' } });
-      },
+      slowWindowMs: 120,
+      minBytesPerSec: 15 * 1024,
+      wireScale: 0.281,
+      fetchImpl: async () => new Response(new ReadableStream({
+        async pull(controller) {
+          await new Promise(r => setTimeout(r, 20));
+          controller.enqueue(new Uint8Array(480)); // 24 KB/s decoded (~10 KB/s wire at 2.36x) -> ~9.4 KB/s estWire < 15 KB/s
+        },
+      }), { status: 200, headers: { 'content-encoding': 'br' } }),
     },
   );
   await assert.rejects(scaledSlowRes.arrayBuffer(), (e) => e.code === 'CDN_SLOW_TIMEOUT');

@@ -11,7 +11,7 @@ import {resolveScope,exportScopeZip,countScopeFiles,mayLeaveScope,countGuestDocu
 import {projectLocales,initialLocale} from './project-locales.js';
 import {consentLocales} from './consent-locales.js';
 import {EditorSession,fitZoom} from './editor.js';
-import {bootWithAssetFallback,readAssetOrigin} from './asset-origin.js';
+import {bootWithAssetFallback,createCdnThroughputMonitor,readAssetOrigin} from './asset-origin.js';
 import {fontCategoriesForFile,ALL_FONT_CATEGORIES} from './font-needs.js';
 import {downloadFont,registerFonts} from './late-fonts.js';
 import {docxPreview} from './docx-preview.js';
@@ -232,9 +232,11 @@ async function ensureFonts(file){
  try{
   let fonts;
   const cdnAbort=typeof AbortController==='function'?new AbortController():null;
-  const onFontCdnFallback=()=>{state.assetOrigin='';cdnAbort?.abort()};
-  try{fonts=await Promise.all(missing.map(c=>downloadFont(c,state.assetOrigin||'',{cdnSignal:cdnAbort?.signal,onCdnFallback:onFontCdnFallback})))}
+  const fontMonitor=state.assetOrigin?createCdnThroughputMonitor({onSlow:()=>{state.assetOrigin='';cdnAbort?.abort()}}):null;
+  const onFontCdnFallback=()=>{state.assetOrigin='';fontMonitor?.dispose();cdnAbort?.abort()};
+  try{fonts=await Promise.all(missing.map(c=>downloadFont(c,state.assetOrigin||'',{cdnSignal:cdnAbort?.signal,throughputMonitor:fontMonitor,onCdnFallback:onFontCdnFallback})))}
   catch{toast(t('字体没有下载成功，先用其他字体显示，文档内容不变。重新打开文档可再试。','The fonts did not download, so other fonts are shown; the document itself is unchanged. Open it again to retry.'));return}
+  finally{fontMonitor?.dispose()}
   const added=await registerFonts(state.session,fonts);
   state.fonts=ALL_FONT_CATEGORIES.filter(c=>missing.includes(c)||state.fonts.includes(c));
   // Last resort: restart the editor with every font needed so far (the engine itself is cached).

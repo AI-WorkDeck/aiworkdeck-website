@@ -81,7 +81,7 @@ export function mapFontFetching(code,transportModule,bundleStateModule){
   ? `import {getAssetBundle as __getFontAssetBundle} from ${JSON.stringify(bundleStateModule)};\n`
   : '';
  const fetchCall = bundleStateModule
-  ? `        const __fontName = String(f.url).split('?')[0].split('/').pop()\n        const bytes = await fetchFontBytes(f.url, log, { expected: __getFontAssetBundle().files?.[__fontName] || null, allowSameOriginFallback: false })`
+  ? `        const __fontName = String(f.url).split('?')[0].split('/').pop()\n        const bytes = await fetchFontBytes(f.url, log, { expected: __getFontAssetBundle().files?.[__fontName] || null, allowSameOriginFallback: false, throughputMonitor: runtimeTransport?.throughputMonitor || null })`
   : `        const bytes = await fetchFontBytes(f.url, log)`;
  return `import {fetchFontBytes} from ${JSON.stringify(transportModule)};\n`+bundleImport+code.replace(original,fetchCall).replace(failure,"        if(e?.code==='REQUIRED_FONT_UNAVAILABLE')throw e\n"+failure);
 }

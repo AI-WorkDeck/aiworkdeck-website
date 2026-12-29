@@ -30,6 +30,7 @@ export const downloadFont=async(category,assetOrigin='',options={})=>{
    idleTimeoutMs:options?.idleTimeoutMs,
    slowWindowMs:options?.slowWindowMs,
    minBytesPerSec:options?.minBytesPerSec,
+   throughputMonitor:options?.throughputMonitor||null,
   }),
  };
 };
