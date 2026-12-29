@@ -11,14 +11,14 @@ import {FONT_NAMES,encodeFontRepresentations} from '../web-workbench/scripts/ass
 const repo = process.cwd();
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], {encoding:'utf8'}).trim();
 const execute = (name, args, cwd = repo) => spawnSync(process.execPath, [path.join(cwd, 'scripts', name), ...args], {cwd, encoding:'utf8'});
-async function makeArtifact(root, assetName) {
-  const contents = {'index.html':'<html>Workbench</html>', 'editor/editor.html':'<html>Editor</html>', 'editor/lowa/soffice.wasm':'synthetic-wasm', 'editor/lowa/soffice.data':'synthetic-data', 'source-manifest.json':'{}', LICENSE:'test-license', 'UPSTREAM.md':'test-source', ['assets/'+assetName]:'bundle-'+assetName};
+async function makeArtifact(root, assetName, editorAssetName = 'editor-' + assetName, indexHtml = '<html>Workbench</html>') {
+  const contents = {'index.html':indexHtml, 'editor/editor.html':'<html>Editor</html>', 'editor/lowa/soffice.wasm':'synthetic-wasm', 'editor/lowa/soffice.data':'synthetic-data', 'source-manifest.json':'{}', LICENSE:'test-license', 'UPSTREAM.md':'test-source', ['assets/'+assetName]:'bundle-'+assetName, ['editor/assets/'+editorAssetName]:'editor-bundle-'+editorAssetName};
   for(const name of FONT_NAMES)contents['editor/'+name]='synthetic-font-'+name;
   const files = {};
   for (const [name, content] of Object.entries(contents)) {
     await fs.mkdir(path.dirname(path.join(root,name)), {recursive:true});
     await fs.writeFile(path.join(root,name),content);
-    if (name.startsWith('editor/')&&name!=='editor/editor.html') files[name.slice(7)]={bytes:Buffer.byteLength(content),sha256:createHash('sha256').update(content).digest('hex')};
+    if (name.startsWith('editor/')&&name!=='editor/editor.html'&&!name.startsWith('editor/assets/')) files[name.slice(7)]={bytes:Buffer.byteLength(content),sha256:createHash('sha256').update(content).digest('hex')};
   }
   await fs.writeFile(path.join(root,'asset-manifest.json'), JSON.stringify({engineVersion:'test', files}));
   await encodeFontRepresentations(root,{files});
@@ -58,4 +58,57 @@ test('artifact verification rejects corruption and installer preserves old hashe
     await fs.symlink('/etc/passwd',path.join(third,'unexpected-link'));
     assert.notEqual(execute('web-artifact.mjs',['verify',third,revision]).status,0);
   } finally { await fs.rm(root,{recursive:true,force:true}); }
+});
+
+test('rollback preserves new-only hashed assets add-only and aborts on same-name content collision', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'web-rollback-test-'));
+  try {
+    for (const dir of ['scripts', 'web-workbench/scripts', 'web-workbench/src']) {
+      await fs.cp(path.join(repo, dir), path.join(root, dir), { recursive: true });
+    }
+    await fs.copyFile(path.join(repo, 'web-workbench/package.json'), path.join(root, 'web-workbench/package.json'));
+
+    // Install release A (old)
+    const first = path.join(root, 'first');
+    await makeArtifact(first, 'old-aaa.js', 'editor-old-aaa.js', '<html>Old</html>');
+    let res = execute('web-install-artifact.mjs', [first, revision + '-' + 'a'.repeat(16), revision], root);
+    assert.equal(res.status, 0, res.stderr);
+    const oldTarget = await fs.realpath(path.join(root, 'public/web'));
+
+    // Install release B (new)
+    const second = path.join(root, 'second');
+    await makeArtifact(second, 'new-bbb.js', 'editor-new-bbb.js', '<html>New</html>');
+    res = execute('web-install-artifact.mjs', [second, revision + '-' + 'b'.repeat(16), revision], root);
+    assert.equal(res.status, 0, res.stderr);
+    const newTarget = await fs.realpath(path.join(root, 'public/web'));
+    assert.notEqual(newTarget, oldTarget);
+
+    // Roll back B -> A: new-only hashed assets in both assets/ and editor/assets/ must be added to A
+    // while A's index.html and existing files stay untouched.
+    res = execute('web-rollback-artifact.mjs', ['.web-previous'], root);
+    assert.equal(res.status, 0, res.stderr);
+    assert.equal(await fs.realpath(path.join(root, 'public/web')), oldTarget);
+    assert.equal(await fs.readFile(path.join(root, 'public/web/index.html'), 'utf8'), '<html>Old</html>');
+    assert.equal(await fs.readFile(path.join(root, 'public/web/assets/old-aaa.js'), 'utf8'), 'bundle-old-aaa.js');
+    assert.equal(await fs.readFile(path.join(root, 'public/web/assets/new-bbb.js'), 'utf8'), 'bundle-new-bbb.js');
+    assert.equal(await fs.readFile(path.join(root, 'public/web/editor/assets/editor-old-aaa.js'), 'utf8'), 'editor-bundle-editor-old-aaa.js');
+    assert.equal(await fs.readFile(path.join(root, 'public/web/editor/assets/editor-new-bbb.js'), 'utf8'), 'editor-bundle-editor-new-bbb.js');
+
+    // Re-switch live symlink to B and introduce a same-name hashed asset with DIFFERENT bytes:
+    // rollback MUST stop with non-zero exit, leave A unmutated (no partial copy), and keep public/web on B.
+    const tmp = path.join(root, 'public/.web-switch-test');
+    await fs.symlink(path.relative(path.join(root, 'public'), newTarget), tmp);
+    await fs.rename(tmp, path.join(root, 'public/web'));
+    await fs.writeFile(path.join(newTarget, 'assets/only-on-b.js'), 'only-on-b');
+    await fs.writeFile(path.join(newTarget, 'assets/old-aaa.js'), 'CORRUPTED-DIFFERENT-BYTES');
+
+    res = execute('web-rollback-artifact.mjs', ['../.web-releases/' + path.basename(oldTarget)], root);
+    assert.notEqual(res.status, 0, 'rollback must abort on same-name content collision');
+    assert.match(res.stderr, /collision with different content.*assets\/old-aaa\.js/);
+    assert.equal(await fs.realpath(path.join(root, 'public/web')), newTarget, 'symlink must NOT switch on collision');
+    assert.equal(await fs.readFile(path.join(oldTarget, 'assets/old-aaa.js'), 'utf8'), 'bundle-old-aaa.js', 'old asset must NOT be overwritten');
+    await assert.rejects(fs.access(path.join(oldTarget, 'assets/only-on-b.js')), 'pre-flight check must prevent partial copies');
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
 });
