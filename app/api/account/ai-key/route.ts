@@ -16,7 +16,7 @@ import { trialBlockReason } from '@/lib/trial';
 import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
 import { canCircleUserCallOverseasModel, getUserCircleFirm } from '@/lib/circle-firms';
 import { bqtLinkedLawyer } from '@/lib/bqt-member';
-import { aiRegion } from '@/lib/platform-ai/ai-region';
+import { requestRegion } from '@/lib/platform-ai/person-region';
 import { ensureClosedBlock, noteClosedBlockChecked } from '@/lib/platform-ai/closed-block';
 import { accountOfRow, keyAccountFor, twoAccountMode } from '@/lib/openrouter-account-routing';
 import { queueKeyReplacement } from '@/lib/openrouter-keys';
@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
                 defaultModel,
                 modelCatalogUrl: `${platformBaseUrl()}/models`,
                 limitUsd: quota.limitUsd,
-                aiRegion: aiRegion(request.headers),
+                aiRegion: requestRegion(request),
             }, { headers: responseHeaders });
         } catch (e) {
             return NextResponse.json({
@@ -121,7 +121,7 @@ export async function POST(request: NextRequest) {
 
     // item 302: which OpenRouter account serves this request. A new-account key only for a supported country; a
     // denied/unknown country gets the old (open-weight) account, never a new-account key it may already hold.
-    const region = aiRegion(request.headers);
+    const region = requestRegion(request);
     const keyAccount = keyAccountFor(user.id, region);
     const twoAccounts = twoAccountMode();
     const mintOpts = twoAccounts ? { mintAccount: keyAccount } : {};
