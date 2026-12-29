@@ -406,8 +406,14 @@ export class AgentEditor{
   this.identity(run);
   if(run.unknown)throw fail('UNKNOWN_NATIVE_OUTCOME');
   clearTimeout(this.session.timer);
-  await this.session.flush();
-  if(this.session.file.version!==run.version||await this.session.readRevision()!==run.revision)throw fail('CHECKPOINT_CONFLICT');
+  // A new width can move the revision a moment later, just after the save has compared. Let the save compare again: it
+  // moves the run along if nothing changed, and stores a new version if something did.
+  for(let tries=0;;tries++){
+   await this.session.flush();
+   if(this.session.file.version!==run.version)throw fail('CHECKPOINT_CONFLICT');
+   if(await this.session.readRevision()===run.revision)break;
+   if(tries===2)throw fail('CHECKPOINT_CONFLICT');
+  }
   this.identity(run);
   const s=this.session,file=s.file;
   s.loading=true;

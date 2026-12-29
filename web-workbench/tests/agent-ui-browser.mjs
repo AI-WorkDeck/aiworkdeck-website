@@ -62,11 +62,11 @@ try{
  await page.screenshot({path:path.join(out,'agent-complete-desktop.png'),fullPage:true});
 
  const usage=await page.$$eval('.agent-billing summary',nodes=>nodes.at(-1)?.textContent||'');assert.match(usage,/TEST 0\.03/);assert.doesNotMatch(usage,/待核对/);pass('per-generation settled fees aggregate from the fixture receipts');
- // Resizing the window makes the engine report a change without one; it must neither re-save nor block the undo,
+ // Resizing the window can make the engine report a change without one; it must neither re-save nor block the undo,
  // also when undo is clicked right after a resize, before the autosave check has run.
  await page.setViewport({width:1200,height:900});await waitSettled();
  assert.equal((await inspectDocx()).file.version,doc.file.version,'a window resize does not save a new version');
- await page.setViewport({width:1440,height:1000});await page.waitForFunction(()=>document.querySelector('#save-button')?.dataset.status==='dirty',{timeout:5000});
+ await page.setViewport({width:1440,height:1000});
  await page.click('[data-restore-agent]');await page.waitForSelector('dialog[open]');await page.click('dialog button[value="ok"]');
  await page.waitForFunction(()=>[...document.querySelectorAll('.agent-record')].at(-1)?.textContent.includes('已恢复本轮开始前的文档'),{timeout:30000});
  actual=await text();assert.match(actual,/甲方应在交付后30日内支付全部服务费用/);assert.doesNotMatch(actual,/甲方应在交付后45日内支付全部服务费用/);await waitReady();doc=await inspectDocx();assert.ok(/<w:t>30<\/w:t>/.test(doc.xml),'restored DOCX retains the original 30-day value');pass('guarded whole-run restore returns the saved document to its pre-run text');

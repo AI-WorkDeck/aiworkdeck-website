@@ -175,6 +175,16 @@ test('formatting by the user after the run moves only the edit count, and also p
  edits++;const loads=()=>f.engine.commands.filter(c=>c.action==='load_document').length,before=loads();
  await assert.rejects(f.s.restoreAgent(ctx.runId),/CHECKPOINT_CONFLICT/);assert.equal(f.engine.paragraphs[0],'AI');assert.equal(loads(),before);
 });
+test('a new width that moves the revision right after the check does not refuse the restore; an edit there still does',async t=>{
+ for(const edit of [false,true]){
+  const f=fixture(t),ctx=await f.begin();await f.execute(ctx,[{type:'replace_text',targetId:paragraph(ctx,0),newText:'AI'}]);
+  f.s.unchanged=async()=>f.engine.paragraphs[0]==='AI';
+  // The first read belongs to the save, the second to the restore: the engine moves on in between.
+  let reads=0;f.engine.hook=async action=>{if(action==='get_document_text'&&++reads===2){f.engine.revision++;if(edit)f.engine.paragraphs[0]='人工'}};
+  if(edit){await assert.rejects(f.s.restoreAgent(ctx.runId),/CHECKPOINT_CONFLICT/);assert.equal(f.engine.paragraphs[0],'人工')}
+  else{await f.s.restoreAgent(ctx.runId);assert.equal(f.engine.paragraphs[0],'甲方30日付款。')}
+ }
+});
 test('save CAS failure never advertises durable success or destroys the checkpoint',async t=>{
  const f=fixture(t),ctx=await f.begin();f.s.store.saveFile=async()=>{throw new Error('FILE_CONFLICT')};
  const result=await f.execute(ctx,[{type:'replace_text',targetId:paragraph(ctx,0),newText:'待恢复'}]);assert.equal(result.ok,false);assert.equal(result.saved,false);assert.equal(f.s.dirty,true);assert.ok(f.s.recoveryBytes);assert.ok(f.s.agent.current.checkpoint);
