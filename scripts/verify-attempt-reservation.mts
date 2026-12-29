@@ -40,18 +40,23 @@ console.warn = (...args: unknown[]) => {
     if (String(args[0]).startsWith('[relay] ignored:')) ignoredRelay++;
     originalWarn(...args);
 };
-async function call(handler: Handler, body: object, ip = '192.0.2.1', cookie = '') {
-    const fields = body as Record<string, unknown>;
-    const account = String(fields.phone || fields.email || fields.account || '');
+type Signed = Record<string, string>;
+function sign(ip: string, account: string): Signed {
     const clockKey = JSON.stringify([ip, account]);
     const now = Date.now();
     const next = Math.max(now, (signedClocks.get(clockKey) ?? 0) + 1);
     assert.ok(next - now <= 60_000, 'fixture exceeded the signature time window');
     signedClocks.set(clockKey, next);
     const timestamp = String(next);
-    const signature = relaySignature(process.env.AWD_RELAY_SECRET!, timestamp, ip, '/api/test', account);
-    const res = await handler(new NextRequest('http://localhost/api/test', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '198.51.100.7', 'X-AWD-Relay-Client-IP': ip, 'X-AWD-Relay-Sig': `v1:${timestamp}:${signature}`, ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) }));
+    return { 'X-AWD-Relay-Client-IP': ip, 'X-AWD-Relay-Sig': `v1:${timestamp}:${relaySignature(process.env.AWD_RELAY_SECRET!, timestamp, ip, '/api/test', account)}` };
+}
+async function send(handler: Handler, body: object, signed: Signed, cookie = '') {
+    const res = await handler(new NextRequest('http://localhost/api/test', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '198.51.100.7', ...signed, ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) }));
     return { status: res.status, error: (await res.json()).error as string | undefined };
+}
+async function call(handler: Handler, body: object, ip = '192.0.2.1', cookie = '') {
+    const fields = body as Record<string, unknown>;
+    return send(handler, body, sign(ip, String(fields.phone || fields.email || fields.account || '')), cookie);
 }
 const tally = (list: { status: number }[]) => list.reduce<Record<number, number>>((t, r) => ({ ...t, [r.status]: (t[r.status] ?? 0) + 1 }), {});
 
@@ -229,6 +234,56 @@ console.log('crew counts', JSON.stringify(tally(crewStatus)), 'ignored relay', i
 assert.equal(ignoredRelay, 0, 'all positive load requests must pass relay verification');
 assert.ok((tally(crewStatus)[200] ?? 0) <= 18 * throttle.MAX_SIGN_INS + 18 * users.MAX_PLACES_PER_ACCOUNT);
 ok('one account and one address have a few places each; others sign in meanwhile');
+
+// ---- The same signature sent again ----
+// It counts as a request without a signature: under the address of the source, in the limits from before the relay.
+// It is never a new place under the user's address, and never a way past the failures of an account or of the source.
+const SOURCE = '198.51.100.7';
+const failures = (scope: string, key: string) => (db.prepare('SELECT COUNT(*) AS n FROM login_attempt WHERE scope=? AND key=?').get(scope, key) as { n: number }).n;
+for (const [name, route] of [['login', login], ['exchange-key', exchange]] as const) {
+    // One signature sent many times at once is believed once.
+    clear();
+    let before: number = ignoredRelay;
+    const once = sign('10.30.0.1', 'nobody');
+    await Promise.all(Array.from({ length: 8 }, () => send(route, { account: 'nobody', password: 'wrong' }, once)));
+    assert.deepEqual([failures('ip', '10.30.0.1'), failures('ip', SOURCE), ignoredRelay - before], [1, 7, 7]);
+
+    // By address: all replays together have the one limit of the source, exactly as requests without a signature.
+    const people = Array.from({ length: MAX_IP_FAILURES + 10 }, (_, i) => ({ account: `replay-${i}`, signed: sign(`10.31.0.${i}`, `replay-${i}`) }));
+    const everybody = (signed: boolean) => Promise.all(people.map(p => send(route, { account: p.account, password: 'wrong' }, signed ? p.signed : {})));
+    clear();
+    const unsigned = tally(await everybody(false));
+    assert.deepEqual(unsigned, { 401: MAX_IP_FAILURES, 429: 10 });
+    clear();
+    for (const p of people) assert.equal((await send(route, { account: p.account, password: 'wrong' }, p.signed)).status, 401);
+    assert.equal(failures('ip', SOURCE), 0);
+    before = ignoredRelay;
+    assert.deepEqual(tally(await everybody(true)), unsigned);
+    assert.deepEqual(tally(await everybody(true)), { 429: people.length }, 'sending them once more gives nothing');
+    assert.equal(ignoredRelay - before, 2 * people.length);
+    assert.equal(failures('ip', SOURCE), MAX_IP_FAILURES);
+    assert.ok(people.every((_, i) => failures('ip', `10.31.0.${i}`) === 1), 'nothing more under the address of the user');
+
+    // By account: verified and repeated requests share the failures, and then the right password does not help either.
+    clear();
+    const kept = Array.from({ length: MAX_ACCOUNT_FAILURES / 2 }, (_, i) => sign(`10.32.0.${i}`, 'try-anna'));
+    for (const signed of [...kept, ...kept]) assert.equal((await send(route, { account: 'try-anna', password: 'wrong' }, signed)).status, 401);
+    for (const signed of kept) assert.equal((await send(route, { account: 'try-anna', password: PASSWORD }, signed)).status, 429);
+    assert.equal((await call(route, { account: 'try-anna', password: PASSWORD }, '10.32.1.1')).status, 429);
+    assert.equal(failures('account', 'try-anna'), MAX_ACCOUNT_FAILURES);
+
+    // Sign-ins: their limit is one of verified requests. A replay with the right password is answered like a request
+    // without a signature; it neither uses that limit nor gives anything back to it.
+    clear();
+    const used: Signed[] = [];
+    for (let i = 0; i < throttle.MAX_SIGN_INS; i++) { used.push(sign('10.33.0.1', 'try-ben')); assert.equal((await send(route, { account: 'try-ben', password: PASSWORD }, used[i])).status, 200); }
+    assert.equal((await call(route, { account: 'try-ben', password: PASSWORD }, '10.33.0.1')).status, 429);
+    const plain = await send(route, { account: 'try-ben', password: PASSWORD }, {});
+    for (const signed of used.slice(0, 3)) assert.deepEqual(await send(route, { account: 'try-ben', password: PASSWORD }, signed), plain);
+    assert.equal(signIns(), throttle.MAX_SIGN_INS);
+    assert.equal((await call(route, { account: 'try-ben', password: PASSWORD }, '10.33.0.1')).status, 429, 'still at the limit after the replays');
+    ok(`${name}: a repeated signature counts as none and gets past no limit of failures`);
+}
 
 // ---- Resetting a password ----
 clear();
