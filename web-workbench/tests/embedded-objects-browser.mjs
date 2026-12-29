@@ -79,7 +79,7 @@ try{
  const cdp=await page.createCDPSession(),compose=text=>cdp.send('Input.imeSetComposition',{text,selectionStart:text.length,selectionEnd:text.length});
  const asks=()=>page.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});dispatchEvent(e);return e.defaultPrevented});
  const open=async name=>{await page.evaluate(name=>[...document.querySelectorAll('.tab [data-file]')].find(e=>e.textContent.includes(name)).click(),name);await page.waitForFunction(name=>document.querySelector('.tab.active').textContent.includes(name),{timeout:60000},name);await idle()};
- const xml=async bytes=>(await (await JSZip.loadAsync(bytes)).file('word/document.xml').async('string')).replace(/<[^>]+>/g,'');
+ const xml=async bytes=>[...(await (await JSZip.loadAsync(bytes)).file('word/document.xml').async('string')).matchAll(/<w:t(?:\s[^>]*)?>([^<]*)/g)].map(m=>m[1]).join('');
  const box=await (await page.$('#editor-container iframe')).boundingBox();
  await page.mouse.click(box.x+300,box.y+150);await wait(500);
  await compose('候选文字');await wait(300);assert.equal(await asks(),true,'unfinished text asks before leaving');
