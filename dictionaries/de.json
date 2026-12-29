@@ -1703,6 +1703,10 @@
       "eyebrow": "Versionsverlauf",
       "title": "Was sich in jeder Version geändert hat"
     },
+    "cloudBackupNote": {
+      "title": "Versehentlich gelöschte Cloud-Backups lassen sich wiederherstellen",
+      "body": "Wenn Sie eine gesicherte Datei auf Ihrem Computer löschen, bleibt ihr Cloud-Backup jetzt noch bis zu 30 Tage auf unseren Servern, damit es bei versehentlichem Löschen wiederhergestellt werden kann. In dieser Zeit sehen Sie es nicht und es wird Ihnen nicht berechnet. Danach wird es automatisch entfernt."
+    },
     "mechanicsTitle": "So funktionieren Updates",
     "release0870": {
       "headline": "Einheitliche Betreiber- und Rechtsangaben",

@@ -1673,6 +1673,10 @@
       "eyebrow": "Lịch sử phát hành",
       "title": "Những gì thay đổi trong từng phiên bản"
     },
+    "cloudBackupNote": {
+      "title": "Có thể khôi phục bản sao lưu đám mây bị xóa nhầm",
+      "body": "Khi bạn xóa một tệp đã sao lưu trên máy tính, bản sao lưu đám mây của tệp đó giờ đây được giữ trên máy chủ của chúng tôi thêm tối đa 30 ngày để có thể khôi phục nếu bạn xóa nhầm. Trong thời gian này, bạn không nhìn thấy bản sao lưu và không bị tính phí. Sau đó bản sao lưu được tự động xóa."
+    },
     "mechanicsTitle": "Cách cập nhật hoạt động",
     "release0870": {
       "headline": "Thống nhất đơn vị vận hành và thông tin pháp lý",

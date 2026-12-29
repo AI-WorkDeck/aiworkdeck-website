@@ -1673,6 +1673,10 @@
       "eyebrow": "Sejarah keluaran",
       "title": "Apa yang berubah pada setiap versi"
     },
+    "cloudBackupNote": {
+      "title": "Sandaran awan yang terpadam secara tidak sengaja boleh dipulihkan",
+      "body": "Apabila anda memadam fail yang telah disandarkan pada komputer, sandaran awannya kini kekal di pelayan kami sehingga 30 hari lagi supaya boleh dipulihkan jika terpadam secara tidak sengaja. Dalam tempoh itu, anda tidak akan melihatnya dan tidak dikenakan bayaran. Selepas itu, sandaran dipadamkan secara automatik."
+    },
     "mechanicsTitle": "Cara kemas kini berfungsi",
     "release0870": {
       "headline": "Penyelarasan pengendali dan maklumat undang-undang",

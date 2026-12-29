@@ -1703,6 +1703,10 @@
       "eyebrow": "Release history",
       "title": "What changed in each version"
     },
+    "cloudBackupNote": {
+      "title": "Cloud backups deleted by mistake can be recovered",
+      "body": "When you delete a backed-up file on your computer, its cloud backup now stays on our servers for up to 30 more days, so it can be recovered if you deleted it by mistake. During that time you will not see it and are not charged for it. It is then removed automatically."
+    },
     "mechanicsTitle": "How updates work",
     "release0870": {
       "headline": "Unified operator and legal information",

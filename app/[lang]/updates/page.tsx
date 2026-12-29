@@ -9,6 +9,7 @@ import { RELEASES } from '@/content/releases';
 import { operatorAnnouncement, privacyNotice } from '@/lib/operator-change.generated';
 import { Inline } from '@/components/legal/LegalDoc';
 import { REPO_URL } from '@/lib/structured-data';
+import { CLOUD_BACKUP_NOTE_DATE } from '@/lib/site-config';
 import { pageAlternates } from '@/lib/page-metadata';
 
 export async function generateMetadata({
@@ -123,6 +124,17 @@ export default async function UpdatesPage({
                         </CardHeader>
                         <CardContent>
                             <p className="text-sm leading-relaxed text-neutral-gray-medium">{notice.text}</p>
+                        </CardContent>
+                    </Card>
+                )}
+                {CLOUD_BACKUP_NOTE_DATE && (
+                    <Card variant="outline" className="mb-10 rounded-2xl border-neutral-gray-light bg-white">
+                        <CardHeader className="pb-3">
+                            <CardTitle className="text-base font-bold text-neutral-dark-bg">{t.cloudBackupNote.title}</CardTitle>
+                            <span className="font-mono text-xs tabular-nums text-neutral-gray-medium">{CLOUD_BACKUP_NOTE_DATE}</span>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-sm leading-relaxed text-neutral-gray-medium">{t.cloudBackupNote.body}</p>
                         </CardContent>
                     </Card>
                 )}

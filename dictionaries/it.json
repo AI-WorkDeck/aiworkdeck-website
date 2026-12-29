@@ -1705,6 +1705,10 @@
       "eyebrow": "Cronologia dei rilasci",
       "title": "Cosa è cambiato in ogni versione"
     },
+    "cloudBackupNote": {
+      "title": "I backup cloud eliminati per errore possono essere recuperati",
+      "body": "Quando elimini dal computer un file di cui esiste un backup, il backup cloud resta ora sui nostri server fino a 30 giorni in più, così può essere recuperato in caso di eliminazione per errore. Durante questo periodo non lo vedi e non ti viene addebitato. Poi viene rimosso automaticamente."
+    },
     "mechanicsTitle": "Come funzionano gli aggiornamenti",
     "release0870": {
       "headline": "Unificazione del gestore e delle informazioni legali",

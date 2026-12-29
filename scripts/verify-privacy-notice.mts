@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { i18n } from '@/i18n-config';
 import { privacyNotice, PRIVACY_NOTICES } from '@/content/legal/privacy-notice';
 import { operatorAnnouncement } from '@/content/legal/announcement-intl';
-import { addDays, INTL_GONGFU_MOVE, SITE_ID } from '@/lib/site-config';
+import { addDays, CLOUD_BACKUP_NOTE_DATE, INTL_GONGFU_MOVE, SITE_ID } from '@/lib/site-config';
 
 assert.equal(addDays('2026-12-25', 31), '2027-01-25', 'sent on the evening of 25 December, 30 full days end on 25 January');
 assert.equal(addDays('2027-01-01', -1), '2026-12-31');
@@ -37,4 +37,6 @@ for (const allowed of [false, true]) {
     }
 }
 INTL_GONGFU_MOVE.allowed = false;
+// The update note about deleted cloud backups is for the international site only (dev-board#3025).
+assert.match(CLOUD_BACKUP_NOTE_DATE, SITE_ID === 'intl' ? /^\d{4}-\d{2}-\d{2}$/ : /^$/);
 console.log(`PASS privacy notice (${SITE_ID}): ${privacyNotice('en')?.date ?? 'no notice'}`);

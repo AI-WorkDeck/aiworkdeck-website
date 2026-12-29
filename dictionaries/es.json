@@ -1713,6 +1713,10 @@
       "eyebrow": "Historial de versiones",
       "title": "Qué ha cambiado en cada versión"
     },
+    "cloudBackupNote": {
+      "title": "Las copias de seguridad en la nube eliminadas por error se pueden recuperar",
+      "body": "Cuando elimina en su ordenador un archivo con copia de seguridad, su copia en la nube permanece ahora en nuestros servidores hasta 30 días más, para poder recuperarla si la eliminó por error. Durante ese tiempo no la verá ni se le cobrará por ella. Después se elimina automáticamente."
+    },
     "mechanicsTitle": "Cómo funcionan las actualizaciones",
     "release0870": {
       "headline": "Unificación de la entidad operadora y la información legal",

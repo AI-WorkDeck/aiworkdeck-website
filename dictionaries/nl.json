@@ -1703,6 +1703,10 @@
       "eyebrow": "Releasegeschiedenis",
       "title": "Wat er in elke versie is gewijzigd"
     },
+    "cloudBackupNote": {
+      "title": "Per ongeluk verwijderde cloudback-ups kunnen worden hersteld",
+      "body": "Wanneer u op uw computer een bestand verwijdert waarvan een back-up bestaat, blijft de cloudback-up nu nog maximaal 30 dagen op onze servers staan, zodat deze kan worden hersteld als u het bestand per ongeluk hebt verwijderd. In die periode ziet u de back-up niet en betaalt u er niet voor. Daarna wordt deze automatisch verwijderd."
+    },
     "mechanicsTitle": "Hoe updates werken",
     "release0870": {
       "headline": "Eenduidige bedrijfs- en juridische informatie",
