@@ -45,9 +45,12 @@ server.on('request',async(req,res)=>{
    res.setHeader('Content-Type','text/html');res.end('<!doctype html><meta charset="utf-8"><title>Native agent synthetic fixture</title><style>iframe{width:100%;height:920px;border:0}body{margin:0}</style><div id="editor"></div>');return;
   }
   const name=url.pathname.slice('/agent-test/'.length);
-  if(!['editor.js','agent-editor.js','agent-contract.js','proposal.js','storage.js'].includes(name)){res.writeHead(404);res.end();return}
+  // docx.js imports jszip by name, which a browser cannot resolve without the bundler
+  if(name==='jszip.js'){res.setHeader('Content-Type','text/javascript');res.end(await fs.readFile(path.join(root,'node_modules/jszip/dist/jszip.min.js'),'utf8')+'\n;export default window.JSZip;');return}
+  if(!['editor.js','agent-editor.js','agent-contract.js','proposal.js','storage.js','docx.js'].includes(name)){res.writeHead(404);res.end();return}
   let source=await fs.readFile(path.join(root,'src',name),'utf8');
   if(name==='editor.js')source=source.replace('../vendor/core/frontend/src/composables/useZetaOfficeWebview.js','/test-support/useZetaOfficeWebview.js');
+  if(name==='docx.js')source=source.replace("from 'jszip'","from '/agent-test/jszip.js'");
   res.setHeader('Content-Type','text/javascript');res.end(source);
  }catch(error){res.writeHead(500);res.end('Fixture error')}
 });
