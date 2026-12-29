@@ -301,7 +301,7 @@ trialStartedAt, trialEndsAt, region, serverTime`（字段集由 `scripts/verify-
 云端后端手里只有 runtime key、没有 awdk_ 时，用它把这把 key 的模型设置更新到用户当前的国家，用户不用重新登录。
 请求头 `X-AWD-Person-Country` 同上；请求体 `{ "accountId": "<account/me 的 accountId>" }`，只用来找到要比对的记录，凭据是 key 本身。
 
-- **200** `{ aiRegion }`：字段同 `ai-key`。返回时 key 的设置已与 `closedWeight` 一致；结果相同的重复请求 10 分钟内不再访问 OpenRouter。
+- **200** `{ aiRegion }`：字段同 `ai-key`。返回时 OpenRouter 已确认 key 的设置与 `closedWeight` 一致，设置不归本站管理的 key 三个族都为假；结果相同的重复请求 10 分钟内不再访问 OpenRouter。
 - **401** key 与账户不符、已停用或账户已注销；**502** `upstream_failed` 设置未能确认，按「都不允许」处理，稍后重试；**404** 国内站没有这个端点。
 - 旧的 key 不需要重发：下一次使用时由云端后端调用本端点，或下一次 `ai-key` / `ai-usage` 请求时，设置自动更正。
 

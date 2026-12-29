@@ -61,6 +61,8 @@ let trace: string[] = [];
 const label = (id: string) => id === D ? 'default' : (Object.entries(P).find(([, v]) => v === id)?.[0] ?? id);
 /** fault injection for the next matching assignment PUT */
 let failNext: { policy: string; assigned: boolean; status: number } | null = null;
+/** assignment PUTs wait for this */
+let hold: Promise<void> | null = null;
 // policies for the refresh: config + default status as stored
 const policies = new Map<string, { name: string; is_workspace_default: boolean; config: Record<string, unknown> }>();
 const policyPuts: { id: string; body: Record<string, unknown> }[] = [];
@@ -97,6 +99,7 @@ const fakeFetch = (async (url: string | URL | Request, init?: RequestInit) => {
         const body = JSON.parse(String(init?.body));
         trace.push(`PUT ${label(body.policy_id)} ${body.assigned}`);
         assert.equal(body.policy_type, 'model_availability'); assert.equal(body.workspace_id, WS);
+        await hold;
         if (failNext && failNext.policy === body.policy_id && failNext.assigned === body.assigned) {
             const s = failNext.status; failNext = null;
             return new Response(JSON.stringify({ error: { message: 'Policy is not assigned to this subject' } }), { status: s });
@@ -450,6 +453,36 @@ await check('ai-key/region: an existing key follows the person on its next use, 
     assert.equal((await update(key, u.id, 'CN')).status, 502);
     assert.equal((await update(key, u.id, 'CN')).status, 200, 'retried on the next call');
     assert.equal(blockedNow(keyOf(u.id).a).length, 3);
+    keep();
+});
+
+await check('ai-key/region: yes only once OpenRouter has confirmed the setting', async () => {
+    // an earlier attempt of ai-key that did not go through
+    const u = user();
+    failNext = { policy: D, assigned: false, status: 500 };
+    await from(u, 'US');
+    assert.equal(blockedNow(keyOf(u.id).a).length, 3);
+    assert.deepEqual((await update(keyOf(u.id).plaintext, u.id, 'US')).body.aiRegion.closedWeight, EVERY);
+    assert.deepEqual(blockedNow(keyOf(u.id).a), []);
+    // one still under way in the background, which then fails
+    await from(u, 'CN');
+    let release = () => {}, answered = false;
+    hold = new Promise<void>(r => { release = r; });
+    failNext = { policy: D, assigned: false, status: 500 };
+    await aiUsageGET(new NextRequest('http://localhost/api/account/ai-usage', { headers: { authorization: `Bearer ${u.awdk}`, ...at('US') } }));
+    const asked = update(keyOf(u.id).plaintext, u.id, 'US').then(r => { answered = true; return r; });
+    await new Promise(r => setTimeout(r, 50));
+    assert.equal(answered, false);
+    release(); hold = null;
+    assert.deepEqual((await asked).body.aiRegion.closedWeight, EVERY);
+    assert.deepEqual(blockedNow(keyOf(u.id).a), []);
+    // overlapping requests are applied in the order they came
+    await Promise.all([update(keyOf(u.id).plaintext, u.id, 'US'), update(keyOf(u.id).plaintext, u.id, 'CN')]);
+    assert.equal(blockedNow(keyOf(u.id).a).length, 3);
+    // settings that are not managed here: no family
+    delete process.env.OPENROUTER_CLOSED_BLOCK_DEFAULT_POLICY_ID;
+    assert.deepEqual((await update(keyOf(u.id).plaintext, u.id, 'US')).body.aiRegion.closedWeight, NONE);
+    Object.assign(process.env, FEATURE_ENV);
     keep();
 });
 

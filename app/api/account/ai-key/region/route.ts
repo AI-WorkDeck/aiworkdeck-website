@@ -7,7 +7,7 @@ import { decryptKeyMaterial, getActiveKeyRow, type OrKeyRow } from '@/lib/openro
 import { accountOfRow } from '@/lib/openrouter-account-routing';
 import { platformProvider } from '@/lib/platform-ai/config';
 import { resolveRuntimeUser } from '@/lib/platform-ai/auth';
-import { closedBlockRecentlyChecked, ensureClosedBlock, noteClosedBlockChecked } from '@/lib/platform-ai/closed-block';
+import { confirmClosedBlock } from '@/lib/platform-ai/closed-block';
 import { personRegion } from '@/lib/platform-ai/person-region';
 import { findUserById, isDeletedUser } from '@/lib/users';
 
@@ -30,14 +30,12 @@ export async function POST(request: NextRequest) {
 
     const row = typeof accountId === 'string' ? keyRowOfBearer(accountId, request) : null;
     if (!row) return reply({ error: 'unauthorized' }, 401);
-    if (accountOfRow(row) === 'retired') {
-        return reply({ aiRegion: { ...region, closedWeight: { anthropic: false, openai: false, google: false } } });
-    }
-    if (!closedBlockRecentlyChecked(row.orKeyHash, region)) {
-        if ((await ensureClosedBlock(row.orKeyHash, region)).status === 'failed') return reply({ error: 'upstream_failed' }, 502);
-        noteClosedBlockChecked(row.orKeyHash, region);
-    }
-    return reply({ aiRegion: region });
+    const none = { aiRegion: { ...region, closedWeight: { anthropic: false, openai: false, google: false } } };
+    if (accountOfRow(row) === 'retired') return reply(none);
+    const status = await confirmClosedBlock(row.orKeyHash, region);
+    if (status === 'failed') return reply({ error: 'upstream_failed' }, 502);
+    // a key whose settings are not managed here gets no family
+    return reply(status === 'in_sync' || status === 'changed' ? { aiRegion: region } : none);
 }
 
 /** The account's active key row, if the bearer is exactly that key. */

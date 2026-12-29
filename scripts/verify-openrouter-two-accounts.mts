@@ -108,13 +108,13 @@ await check('app server: the account follows the stated country of the person', 
         const u = user();
         const r = await askKey({ awdk: issueLoginKey(u.id, 'Office Add-in', true).plaintextKey }, forPerson(stated));
         assert.equal(accountOfPlaintext(r.body.openrouterKey), account, `stated ${stated}`);
-        // the key on the open-weight account never gets a yes
+        // no yes for a key on the open-weight account, nor for one whose settings are not managed (as in this script)
         process.env.AI_CLOSED_WEIGHT_FAMILIES = 'anthropic';
         try {
             const res = await regionPOST(new NextRequest('http://localhost/api/account/ai-key/region', { method: 'POST', body: JSON.stringify({ accountId: u.id }),
                 headers: { authorization: `Bearer ${r.body.openrouterKey}`, ...forPerson('US') } }));
             assert.equal(res.status, 200);
-            assert.equal((await res.json()).aiRegion.closedWeight.anthropic, account === 'NEW');
+            assert.equal((await res.json()).aiRegion.closedWeight.anthropic, false);
         } finally { delete process.env.AI_CLOSED_WEIGHT_FAMILIES; }
     }
 });

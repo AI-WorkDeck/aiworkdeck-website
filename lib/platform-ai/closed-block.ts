@@ -141,12 +141,23 @@ function onCurrentAccount(hash: string): boolean {
     return fp === current;
 }
 
-/** Bring one key's assignment in line with the region verdict of this request. */
+/** Bring one key's assignment in line with the region verdict of this request. One at a time per key, in the order asked. */
 export async function ensureClosedBlock(hash: string, region: AiRegion, env: Env = process.env): Promise<ClosedBlockResult> {
     const cfg = closedBlockConfig(env);
     if (!cfg) return { ok: true, status: 'off', calls: 0 };
     if (!onCurrentAccount(hash)) return { ok: true, status: 'other_account', calls: 0 };
-    last.delete(hash); // an earlier check no longer counts once the state may change
+    const apply = async () => {
+        note(hash, region, false); // an earlier check no longer counts once the state may change
+        const result = await applyClosedBlock(hash, region, cfg);
+        if (result.status === 'failed') last.delete(hash); else note(hash, region, true);
+        return result;
+    };
+    const run = (running.get(hash) ?? Promise.resolve()).then(apply, apply);
+    running.set(hash, run);
+    try { return await run; } finally { if (running.get(hash) === run) running.delete(hash); }
+}
+
+async function applyClosedBlock(hash: string, region: AiRegion, cfg: ClosedBlockConfig): Promise<ClosedBlockResult> {
     const B = blockedSet(region);
     let calls = 0;
     const read = async () => { calls++; return mgmt.getKeyPolicyAssignment(hash, cfg.workspaceId); };
@@ -193,33 +204,40 @@ export async function ensureClosedBlock(hash: string, region: AiRegion, env: Env
 
 // ---- background variant for the desktop's periodic ai-usage read: never delays the answer, throttled per key ----
 const THROTTLE_MS = 10 * 60_000;
-const lastKey = Symbol.for('awd.closed-block.last');
-const last = ((globalThis as unknown as Record<symbol, Map<string, { sig: string; at: number }> | undefined>)[lastKey] ??= new Map());
+/** `confirmed`: OpenRouter has answered that the key is set to this verdict; false while that is under way or unknown. */
+interface Check { sig: string; at: number; confirmed: boolean }
+const shared = <T>(name: string): Map<string, T> =>
+    ((globalThis as unknown as Record<symbol, Map<string, T> | undefined>)[Symbol.for(name)] ??= new Map());
+const last = shared<Check>('awd.closed-block.last');
+const running = shared<Promise<ClosedBlockResult>>('awd.closed-block.running');
 /** Test only. */
 export function __resetClosedBlockThrottleForTests() { last.clear(); }
 
-/** Record a verified state (ai-key) so the next periodic read within the throttle window does not re-check it. */
-export function noteClosedBlockChecked(hash: string, region: AiRegion) {
-    last.set(hash, { sig: JSON.stringify(region.closedWeight), at: Date.now() });
+const sigOf = (region: AiRegion) => JSON.stringify(region.closedWeight);
+function note(hash: string, region: AiRegion, confirmed: boolean) { last.set(hash, { sig: sigOf(region), at: Date.now(), confirmed }); }
+function recent(hash: string, region: AiRegion): Check | null {
+    const prev = last.get(hash);
+    return prev && prev.sig === sigOf(region) && Date.now() - prev.at < THROTTLE_MS ? prev : null;
 }
 
-/** Whether this verdict was applied to the key within the throttle window. */
-export function closedBlockRecentlyChecked(hash: string, region: AiRegion): boolean {
-    const prev = last.get(hash);
-    return !!prev && prev.sig === JSON.stringify(region.closedWeight) && Date.now() - prev.at < THROTTLE_MS;
+/** After ai-key: the next periodic read within the throttle window does not re-check the key. */
+export function noteClosedBlockChecked(hash: string, region: AiRegion) {
+    if (!recent(hash, region)) note(hash, region, false);
+}
+
+/** Set the key to this verdict unless that was confirmed within the throttle window. Confirmed means `in_sync` or `changed`. */
+export async function confirmClosedBlock(hash: string, region: AiRegion, env: Env = process.env): Promise<ClosedBlockResult['status']> {
+    if (closedBlockConfig(env) && recent(hash, region)?.confirmed) return 'in_sync';
+    return (await ensureClosedBlock(hash, region, env)).status;
 }
 
 /** Fire-and-forget sync; returns the promise only so tests can await it (null = skipped). */
 export function syncClosedBlockInBackground(hash: string, region: AiRegion, env: Env = process.env): Promise<ClosedBlockResult> | null {
     if (!closedBlockConfig(env)) return null;
-    const sig = JSON.stringify(region.closedWeight);
-    if (closedBlockRecentlyChecked(hash, region)) return null;
-    const run = ensureClosedBlock(hash, region, env);
-    last.set(hash, { sig, at: Date.now() });
-    return run.then(r => {
-        if (r.status === 'failed') last.delete(hash); // retry on the next read
-        return r;
-    }, () => { last.delete(hash); return { ok: false, status: 'failed', calls: 0 } as ClosedBlockResult; });
+    if (recent(hash, region)) return null;
+    note(hash, region, false);
+    // a failed one is forgotten there: retry on the next read
+    return ensureClosedBlock(hash, region, env).catch(() => { last.delete(hash); return { ok: false, status: 'failed', calls: 0 } as ClosedBlockResult; });
 }
 
 // ---- daily refresh of the policies' ignored_models from the OpenRouter catalogue (cost-ledger cron) ----
