@@ -50,7 +50,7 @@ const VALUES: [string, string | null][] = [
     // 国内站 2026-12-30 起用 AI 归类反馈；这是前一天，当天及以前提交的不交给 AI
     ['【启用日】', ' 2026 年 12 月 29 日'],
     ['【start date】', '29 December 2026'],
-    // hi@workdeck.ai 的邮箱
+    // 国际站客服 的邮箱
     ['【核实后填写】', '中国内地'],
     ['【complete after verification】', 'mainland China'],
 ];

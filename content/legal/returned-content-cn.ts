@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Locale } from '@/i18n-config';
-import { CN_PRIVACY_NEW_DATE, LEGAL_EFFECTIVE_DATE, SITE_ID } from '@/lib/site-config';
+import { brandTexts } from '@/lib/brand-text';
+import { CN_PRIVACY_NEW_DATE, SITE_ID, SITE_LEGAL_EFFECTIVE_DATE } from '@/lib/site-config';
 import { mobileAssistantPrivacy } from './mobile-assistant-privacy';
 import { fillOpen, requireFilled } from './open-values';
+import { withCnMobileRecords } from './records-cn';
 import faqChanges from '../faq/mainland/changes.json';
 import { aiModels } from './ai-models-cn';
 import type { LegalBlock, LegalDocument } from './types';
@@ -13,7 +15,7 @@ import type { LegalBlock, LegalDocument } from './types';
  * 国内站隐私政策新文字的另外几处：平台代采服务的返回内容短时保存；境外访问直连北京，不再经新加坡缓存节点；第九条的补救与通知。
  * 每项是 [条, 现行文字, 新文字]，新文字为空就是删去；`summaryLead` 和 `highlights` 是摘要。只改新版，`/current` 不变。
  */
-export const RETURNED_CONTENT: Partial<Record<Locale, [string, string, string][]>> = {
+export const RETURNED_CONTENT: Partial<Record<Locale, [string, string, string][]>> = brandTexts({
     zh: [
         ['collect', '用户名、邮箱、密码、显示名称、个人简介（选填）', '用户名、手机号、邮箱、密码、显示名称、个人简介（选填）'],
         ['collect', '创建并识别账户、找回账户、展示公开主页', '创建并识别账户、接收验证码、找回账户、展示公开主页'],
@@ -48,7 +50,7 @@ export const RETURNED_CONTENT: Partial<Record<Locale, [string, string, string][]
         ['retention', '账户存续期间；注销后 30 日内删除或匿名化', '注销后 30 日内删除或匿名化，本表另有规定的除外。云端插件服务器上的文件和对话，注销时暂不会一并删除，可以先在插件里删除或向我们提出删除请求'],
         ['third-parties', '下载安装包时的网络请求信息', '改从 GitHub 下载时的网络请求信息；你选择连接 GitHub 时，仓库地址、文件路径、访问令牌和当次调用内容中该功能所需的部分'],
         ['third-parties', '托管安装包与开源代码', '国内下载源读不到安装包清单，或更新源连不上、下载过慢时，提供安装包和更新文件；提供你选择的 GitHub 功能'],
-        ['third-parties', '隔离实例（设了 AWD_HOME 等）不检查更新。', '隔离实例（设了 AWD_HOME 等）不检查更新。更新包从官网下载过慢时，也会改从 GitHub 下载。组件包先从官网下载，失败时改从国际站 workdeck.ai 下载；请求只取文件，对方会看到你的 IP 地址和请求时间。'],
+        ['third-parties', '隔离实例（设了 AWD_HOME 等）不检查更新。', '隔离实例（设了 AWD_HOME 等）不检查更新。更新包从官网下载过慢时，也会改从 GitHub 下载。组件包先从官网下载，失败时改从国际站 [[web.intl]] 下载；请求只取文件，对方会看到你的 IP 地址和请求时间。'],
         ['cross-border', '你从网站下载桌面端安装包时，请求指向位于美国的 GitHub, Inc.；', '你从网站下载桌面端安装包，通常经阿里云 CDN；只有读不到安装包清单时，请求才转到位于美国的 GitHub, Inc.；'],
         ['cross-border', '官网更新源连不上时，桌面应用会改从位于美国的 GitHub, Inc. 获取同一份签名更新文件；', '官网更新源连不上或下载过慢时，桌面应用会改从位于美国的 GitHub, Inc. 获取同一份签名更新文件；'],
         ['cross-border', '安装包仍由 GitHub 分发。', '安装包通常经阿里云 CDN 分发。'],
@@ -97,7 +99,7 @@ export const RETURNED_CONTENT: Partial<Record<Locale, [string, string, string][]
         ['retention', 'While the account exists; deleted or anonymised within 30 days of closure', 'deleted or anonymised within 30 days after account closure, except as otherwise stated in this table. Files and conversations on the cloud plugin server are not yet deleted when you close your account; you can delete them in the add-in first or ask us to delete them'],
         ['third-parties', 'Network request data when downloading installers', 'Network request data when files are downloaded from GitHub instead; when you choose to connect to GitHub, whichever of the repository address, file paths, access token and content of that call the feature needs'],
         ['third-parties', 'Host installers and open-source code', 'Provide installers when the mainland installer list cannot be read, and update files when our update source cannot be reached or is too slow; provide the GitHub features you choose'],
-        ['third-parties', 'Clean builds use only the update source stamped into the installer, and isolated instances (for example with AWD_HOME set) do not check for updates.', 'Clean builds use only the update source stamped into the installer, and isolated instances (for example with AWD_HOME set) do not check for updates. Update packages are also downloaded from GitHub if our site is too slow. Component packages are downloaded from our site first and, if that fails, from the international site workdeck.ai; the request only fetches files, and the other side sees your IP address and the time of the request.'],
+        ['third-parties', 'Clean builds use only the update source stamped into the installer, and isolated instances (for example with AWD_HOME set) do not check for updates.', 'Clean builds use only the update source stamped into the installer, and isolated instances (for example with AWD_HOME set) do not check for updates. Update packages are also downloaded from GitHub if our site is too slow. Component packages are downloaded from our site first and, if that fails, from the international site [[web.intl]]; the request only fetches files, and the other side sees your IP address and the time of the request.'],
         ['cross-border', 'Downloading a desktop installer sends your request to GitHub, Inc. in the United States;', 'Desktop installers downloaded from the website normally come through Alibaba Cloud CDN; only if the installer list cannot be read does your request go to GitHub, Inc. in the United States;'],
         ['cross-border', 'When our update source cannot be reached, the desktop app fetches the same signed update files from GitHub, Inc. in the United States;', 'When our update source cannot be reached or is too slow, the desktop app fetches the same signed update files from GitHub, Inc. in the United States;'],
         ['cross-border', 'Installers remain distributed through GitHub.', 'Installers are normally distributed through Alibaba Cloud CDN.'],
@@ -111,7 +113,7 @@ export const RETURNED_CONTENT: Partial<Record<Locale, [string, string, string][]
         ['retention', 'Anonymous telemetry', 'Desktop telemetry'],
         ['security', 'Access control: production access is limited to those who need it;', 'Access control: production access must be assigned to specified personnel, with its scope and duration set for the relevant operations, development or technical-support task, and withdrawn when the task ends or access is no longer needed;'],
     ],
-};
+}, 'zh');
 
 /** 国内站服务条款要改的几句：[现行文字, 新文字]，本地优先、第三方服务和开头提示各一句。生效日与隐私政策相同。 */
 export const CN_TERMS_CHANGES: Partial<Record<Locale, [string, string][]>> = {
@@ -135,7 +137,7 @@ export function withCnTerms(doc: LegalDocument, lang: Locale): LegalDocument {
     const change = (text: string) => changes.reduce((t, [from, to]) => t.replace(from, () => to), text);
     return {
         ...doc,
-        effectiveLabel: doc.effectiveLabel.replace(LEGAL_EFFECTIVE_DATE.cn, CN_PRIVACY_NEW_DATE),
+        effectiveLabel: doc.effectiveLabel.replace(SITE_LEGAL_EFFECTIVE_DATE, CN_PRIVACY_NEW_DATE),
         highlights: doc.highlights.map(change),
         sections: doc.sections.map(section => ({ ...section, blocks: section.blocks.map(b => 'text' in b ? { ...b, text: change(b.text) } : b) })),
     };
@@ -154,16 +156,16 @@ export const CN_FAQ_LOCAL: Partial<Record<Locale, [string, string]>> = {
 };
 
 /** 国内站常见问题「会拿我的案件材料训练模型吗」里的两处：[原文字, 新文字]。 */
-export const CN_FAQ_TRAINING: Partial<Record<Locale, [string, string][]>> = {
+export const CN_FAQ_TRAINING: Partial<Record<Locale, [string, string][]>> = brandTexts({
     zh: [
-        ['不会。AI WorkDeck 调用的是现成的大模型', '我们不会。AI WorkDeck 调用的是现成的大模型'],
-        ['国内版平台模型请求经 AI WorkDeck 服务器转发至阿里云百炼；国际版使用 OpenRouter。模型服务商按各自的隐私政策处理请求，具体处理地域以所选模型的服务说明为准。', '平台 AI 的请求经 AI WorkDeck 服务器转发至阿里云百炼。阿里云说明不会用你的数据训练模型；MiniMax 公布的隐私政策写明，去标识化后的输入和输出可能用于训练。一部分模型可能在中国内地以外处理，使用前会单独征得你同意。各模型的情况见《平台 AI 模型与接收方名单》。'],
+        ['不会。[[brand]] 调用的是现成的大模型', '我们不会。[[brand]] 调用的是现成的大模型'],
+        ['国内版平台模型请求经 [[brand]] 服务器转发至阿里云百炼；国际版使用 OpenRouter。模型服务商按各自的隐私政策处理请求，具体处理地域以所选模型的服务说明为准。', '平台 AI 的请求经 [[brand]] 服务器转发至阿里云百炼。阿里云说明不会用你的数据训练模型；MiniMax 公布的隐私政策写明，去标识化后的输入和输出可能用于训练。一部分模型可能在中国内地以外处理，使用前会单独征得你同意。各模型的情况见《平台 AI 模型与接收方名单》。'],
     ],
     en: [
-        ['No. AI WorkDeck uses existing AI models', 'We do not. AI WorkDeck uses existing AI models'],
-        ['On the mainland China site, platform AI requests pass through AI WorkDeck servers to Alibaba Cloud Model Studio (Bailian); on the international sites, platform AI uses OpenRouter. Each service handles requests under its own privacy policy and model-specific processing-region terms.', 'Platform AI requests pass through AI WorkDeck servers to Alibaba Cloud Model Studio (Bailian). Alibaba Cloud states that it does not train models on your data; MiniMax\'s published privacy policy says that de-identified input and output may be used for training. Some models may be processed outside mainland China, and we ask for your separate consent before using them. For each model, see the Platform AI models and recipients list.'],
+        ['No. [[brand]] uses existing AI models', 'We do not. [[brand]] uses existing AI models'],
+        ['On the mainland China site, platform AI requests pass through [[brand]] servers to Alibaba Cloud Model Studio (Bailian); on the international sites, platform AI uses OpenRouter. Each service handles requests under its own privacy policy and model-specific processing-region terms.', 'Platform AI requests pass through [[brand]] servers to Alibaba Cloud Model Studio (Bailian). Alibaba Cloud states that it does not train models on your data; MiniMax\'s published privacy policy says that de-identified input and output may be used for training. Some models may be processed outside mainland China, and we ask for your separate consent before using them. For each model, see the Platform AI models and recipients list.'],
     ],
-};
+}, 'zh');
 
 /** 国内站常见问题这三条在各语言里的改动；中英文在上面，其他语言在 content/faq/mainland/changes.json。 */
 export interface CnFaq { training: [string, string][]; local: [string, string]; retention: string; list: string }
@@ -171,7 +173,7 @@ export interface CnFaq { training: [string, string][]; local: [string, string]; 
 export function cnFaq(lang: Locale): CnFaq {
     const own = CN_FAQ_TRAINING[lang], local = CN_FAQ_LOCAL[lang], retention = CN_FAQ_RETENTION[lang];
     if (own && local && retention) return { training: own, local, retention, list: aiModels(lang).title };
-    return (faqChanges as unknown as Record<string, CnFaq>)[lang];
+    return brandTexts((faqChanges as unknown as Record<string, CnFaq>)[lang], lang);
 }
 
 interface CnAdded {
@@ -194,7 +196,7 @@ interface CnAdded {
 }
 
 /** 现行版本没有对应文字的内容：产品反馈、项目目录、出境同意记录。 */
-export const CN_ADDED: Partial<Record<Locale, CnAdded>> = {
+export const CN_ADDED: Partial<Record<Locale, CnAdded>> = brandTexts({
     zh: {
         collect: [
             ['产品反馈', '你填写的正文、选择附上的文件、截图或语音、软件版本与安装标识；发送时随附运行环境、所在页面等诊断信息、最近的界面报错及桌面端日志末尾，日志可能含有最近的 AI 回答。', '定位问题、修复问题、给你回复。我们可能用 AI 协助归类和概括反馈。交给 AI 之前，程序会去掉日志、附件和安装标识，并遮盖识别到的邮箱、电话、证件号码、网址和文件路径。姓名、公司名称和案情无法可靠遮盖，可能随反馈文字一并交给 AI，请不要在反馈中填写。AI 写出概括后，程序会去除其中识别到的人名、公司名称和案情，但不能保证没有遗漏。AI 内容举报、来自国际站或来源不明的反馈，以及【启用日】当天及以前提交的反馈，不交给 AI，由人工查看。', '你的同意'],
@@ -209,13 +211,13 @@ export const CN_ADDED: Partial<Record<Locale, CnAdded>> = {
         ],
         recipients: {
             '阿里云百炼及实际模型供应商': [['阿里云百炼（受我们委托处理）', '去掉日志、附件和安装标识，并遮盖识别到的邮箱、电话、证件号码、网址和文件路径后的反馈文字及语音转写（可能仍含姓名、公司名称和案情），软件版本、平台和所在页面', '协助归类和概括产品反馈', '北京']],
-            'GitHub, Inc.': [['国际站服务器（workdeck.ai）', '下载组件包时的 IP 地址和请求时间', '官网下载失败时提供组件包', '新加坡'], ['阿里云（短信服务）', '手机号和验证码', '发送注册、登录、找回密码和绑定手机号的验证码', '中国境内'], ['阿里云（邮件推送）', '邮箱地址与邮件内容（评论和回复通知含评论全文，帖子通知另含标题；插件、资源包审核通知含名称和驳回原因）', '发送验证码和通知；评论通知发给帖子作者或主页主人以及被回复的人，审核结果发给提交人', '中国境内']],
+            'GitHub, Inc.': [['国际站服务器（[[web.intl]]）', '下载组件包时的 IP 地址和请求时间', '官网下载失败时提供组件包', '新加坡'], ['阿里云（短信服务）', '手机号和验证码', '发送注册、登录、找回密码和绑定手机号的验证码', '中国境内'], ['阿里云（邮件推送）', '邮箱地址与邮件内容（评论和回复通知含评论全文，帖子通知另含标题；插件、资源包审核通知含名称和驳回原因）', '发送验证码和通知；评论通知发给帖子作者或主页主人以及被回复的人，审核结果发给提交人', '中国境内']],
         },
         afterRecipients: '反馈归类所用模型为阿里云百炼北京接入点提供的模型；按阿里云公布的说明，该模型在中国内地完成推理。',
         transfers: [
             '你主动使用下列功能时，会连接位于美国的 GitHub, Inc.：粘贴 GitHub 链接安装能力包（发送仓库地址）；在 Office/WPS 插件中关联 GitHub 仓库（由我们的服务器发送你提供的访问令牌、仓库地址、分支和文件路径）；在外部连接中选用 GitHub（发送你的访问令牌和当次调用内容）；',
             '你在桌面端启用 Tavily、Notion 或 CourtListener 外部连接时，你的密钥或授权令牌、AI 填写的查询和内容（可能含有对话或文件文字）及 IP 地址，会从你的电脑直接发送给美国的 AlphaAI Technologies Inc.（Tavily）、Notion Labs, Inc. 或 Free Law Project（CourtListener）；这些连接默认关闭；',
-            '桌面应用下载组件包，官网失败时，改从位于新加坡的国际站 workdeck.ai 下载；请求只取文件，对方会看到你的 IP 地址和请求时间。',
+            '桌面应用下载组件包，官网失败时，改从位于新加坡的国际站 [[web.intl]] 下载；请求只取文件，对方会看到你的 IP 地址和请求时间。',
         ],
         afterTransfers: '**平台 AI 的两类模型。** 第一类是阿里云书面确认只在中国内地推理的模型，其余都是第二类，没有确认处理地点的也归入第二类。',
     },
@@ -233,17 +235,17 @@ export const CN_ADDED: Partial<Record<Locale, CnAdded>> = {
         ],
         recipients: {
             'Alibaba Cloud Model Studio and actual model providers': [['Alibaba Cloud Bailian (processing on our behalf)', 'Feedback text and voice transcript, after logs, attachments and the installation identifier are removed and detected email addresses, phone numbers, ID numbers, URLs and file paths are masked (may still contain personal names, company names and case facts); app version, platform and current page', 'Helping to classify and summarise product feedback', 'Beijing']],
-            'GitHub, Inc.': [['International site servers (workdeck.ai)', 'IP address and request time when component packages are downloaded', 'Provide component packages when our mainland site fails', 'Singapore'], ['Alibaba Cloud (SMS)', 'Phone number and verification code', 'Send verification codes for registration, sign-in, password reset and linking a phone number', 'Mainland China'], ['Alibaba Cloud (Direct Mail)', 'Email address and message (comment and reply notices contain the full comment, and post notices also the title; plugin and resource-pack review notices contain the name and reason for rejection)', 'Send verification codes and notices; comment notices go to the post author or page owner and the person replied to, and review results to the submitter', 'Mainland China']],
+            'GitHub, Inc.': [['International site servers ([[web.intl]])', 'IP address and request time when component packages are downloaded', 'Provide component packages when our mainland site fails', 'Singapore'], ['Alibaba Cloud (SMS)', 'Phone number and verification code', 'Send verification codes for registration, sign-in, password reset and linking a phone number', 'Mainland China'], ['Alibaba Cloud (Direct Mail)', 'Email address and message (comment and reply notices contain the full comment, and post notices also the title; plugin and resource-pack review notices contain the name and reason for rejection)', 'Send verification codes and notices; comment notices go to the post author or page owner and the person replied to, and review results to the submitter', 'Mainland China']],
         },
         afterRecipients: 'The model used to classify feedback is provided through the Beijing access point of Alibaba Cloud Bailian; according to information published by Alibaba Cloud, it runs in mainland China.',
         transfers: [
             'When you choose to use the following features, a connection is made to GitHub, Inc. in the United States: installing a capability pack from a pasted GitHub link (sends the repository address); linking a GitHub repository in the Office/WPS add-in (our server sends the access token you provide, the repository address, branch and file paths); using GitHub in external connections (sends your access token and the content of that call);',
             'When you enable the Tavily, Notion or CourtListener external connection in the desktop app, your key or authorisation token, the queries and content filled in by the AI (which may contain text from your conversations or files) and your IP address are sent directly from your computer to AlphaAI Technologies Inc. (Tavily), Notion Labs, Inc. or Free Law Project (CourtListener) in the United States; these connections are off by default;',
-            'When the desktop app downloads component packages and our site fails, it downloads them from the international site workdeck.ai in Singapore; the request only fetches files, and the other side sees your IP address and the time of the request.',
+            'When the desktop app downloads component packages and our site fails, it downloads them from the international site [[web.intl]] in Singapore; the request only fetches files, and the other side sees your IP address and the time of the request.',
         ],
         afterTransfers: '**The two groups of platform AI models.** Group 1 consists of models that Alibaba Cloud has confirmed in writing run only in mainland China. All others are Group 2, including any whose place of processing is not confirmed.',
     },
-};
+}, 'zh');
 
 export function withCnReturnedContent(doc: LegalDocument, lang: Locale): LegalDocument {
     const changes = RETURNED_CONTENT[lang], added = fillOpen(CN_ADDED[lang]);
@@ -279,14 +281,37 @@ const CN_MOBILE: Partial<Record<Locale, [string, string]>> = {
     en: ['They support investigation and, where automated triage is enabled, may be processed by configured AI services.', 'They support investigation, are read by people and are not passed to AI.'],
 };
 
-export function withCnMobileContent<T extends { report: string }>(copy: T, lang: Locale): T {
+function withCnMobileContent<T extends { report: string }>(copy: T, lang: Locale): T {
     const add = CN_MOBILE[lang];
     if (SITE_ID !== 'cn' || !add) return copy;
     return { ...copy, report: copy.report.replace(add[0], () => add[1]) };
 }
 
-export function cnMobileCatalogue(lang: Locale): string {
+function cnMobileCatalogue(lang: Locale): string {
     return SITE_ID === 'cn' ? CN_ADDED[lang]?.catalogue ?? '' : '';
+}
+
+/** 手机隐私政策的新版。原文来自品牌文件夹，这里按整段换成新文字。 */
+export function withCnMobile(doc: LegalDocument, lang: Locale): LegalDocument {
+    const old = mobileAssistantPrivacy[lang], add = cnMobileCatalogue(lang);
+    if (SITE_ID !== 'cn' || !add) return doc;
+    const now = withCnMobileContent(withCnMobileRecords(old, lang), lang);
+    const provider = (text: string) => text.replace('{provider}', old.providerCn);
+    const changed = new Map((['retention', 'processing', 'relayAssistants', 'report'] as const).map(key => [provider(old[key]), provider(now[key])]));
+    const [, revision] = doc.effectiveLabel.split(' · ');
+    return {
+        ...doc,
+        effectiveLabel: `${now.effective} · ${revision}`,
+        sections: doc.sections.map(section => ({
+            ...section,
+            blocks: section.blocks.map((block): LegalBlock => {
+                if ('text' in block) return { ...block, text: changed.get(block.text) ?? block.text };
+                if (section.id !== 'data' || block.type !== 'table') return block;
+                // 「项目与文件访问」一行
+                return { ...block, rows: block.rows.map((row, i) => i === 3 ? [row[0], row[1] + (lang === 'zh' ? add : ` ${add}`), ...row.slice(2)] : row) };
+            }),
+        })),
+    };
 }
 
 if (SITE_ID === 'cn') requireFilled('国内站的新文字', fillOpen([RETURNED_CONTENT, CN_ADDED, CN_FAQ_RETENTION]));

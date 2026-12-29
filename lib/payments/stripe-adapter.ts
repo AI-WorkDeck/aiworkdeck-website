@@ -10,6 +10,7 @@ import {
   PaymentChannelAdapter,
   WebhookVerificationError,
 } from './types';
+import { brand } from '@/lib/brand';
 
 /**
  * Stripe Checkout 适配器（国际站）。
@@ -35,7 +36,7 @@ function webhookSecret(): string {
  * Checkout event on it. Our sessions carry metadata.app = APP_TAG; events without it are ignored (2xx, no
  * settlement), so another product's payments can never be matched to our orders.
  */
-export const APP_TAG = 'aiworkdeck';
+export const APP_TAG = brand.id;
 
 let cached: { key: string; client: Stripe } | null = null;
 

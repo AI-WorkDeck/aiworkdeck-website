@@ -52,7 +52,7 @@
         {
           "id": "training",
           "q": "Wird mein Mandatsmaterial zum Training eines Modells verwendet?",
-          "a": "Nein. AI WorkDeck verwendet bestehende KI-Modelle, und wir trainieren keine Modelle mit Ihrem Material. Das „Gedächtnis“ ist lediglich eine lesbare, bearbeitbare Notiz zu Ihren Präferenzen, Sachverhalten und Arbeitserfahrungen, die dem Modell beim nächsten Mal als Referenz übergeben wird. Das Modell selbst verändert sich nicht.\n\nAuf der Website für das chinesische Festland werden KI-Anfragen der Plattform über AI WorkDeck-Server an Alibaba Cloud Model Studio (Bailian) weitergeleitet; auf den internationalen Websites nutzt die Plattform-KI OpenRouter. Jeder Dienst verarbeitet Anfragen nach seiner eigenen Datenschutzerklärung und den modellspezifischen Bedingungen zur Verarbeitungsregion. Für hochsensibles Material können Sie zu einem lokalen Modell wechseln oder ein Selbst-Hosting in Betracht ziehen.",
+          "a": "Nein. [[brand]] verwendet bestehende KI-Modelle, und wir trainieren keine Modelle mit Ihrem Material. Das „Gedächtnis“ ist lediglich eine lesbare, bearbeitbare Notiz zu Ihren Präferenzen, Sachverhalten und Arbeitserfahrungen, die dem Modell beim nächsten Mal als Referenz übergeben wird. Das Modell selbst verändert sich nicht.\n\nAuf der Website für das chinesische Festland werden KI-Anfragen der Plattform über [[brand]]-Server an Alibaba Cloud Model Studio (Bailian) weitergeleitet; auf den internationalen Websites nutzt die Plattform-KI OpenRouter. Jeder Dienst verarbeitet Anfragen nach seiner eigenen Datenschutzerklärung und den modellspezifischen Bedingungen zur Verarbeitungsregion. Für hochsensibles Material können Sie zu einem lokalen Modell wechseln oder ein Selbst-Hosting in Betracht ziehen.",
           "href": "/en/legal/privacy",
           "linkLabel": "Informationen zu Datenschutz und Modelldiensten"
         },
@@ -123,7 +123,7 @@
         {
           "id": "regions",
           "q": "Teilen sich die Websites für das Festland, die internationale Website und die US-Website Konten und Daten?",
-          "a": "Die Website für das Festland, aiworkdeck.com, wird getrennt von den Websites außerhalb Chinas betrieben; Konten und Online-Daten werden nicht geteilt. workdeck.ai und aiworkdeck.us sind dasselbe System außerhalb Chinas und teilen sich die Nutzerdaten.\n\nVerbinden Sie die Desktop-App mit der Website, auf der Sie sich registriert und Guthaben aufgeladen haben. Ein Wechsel der Website-Sprache verschiebt weder Ihr Konto noch Ihr Guthaben noch Ihre lokalen Projekte.",
+          "a": "Die Website für das Festland, [[web.cn]], wird getrennt von den Websites außerhalb Chinas betrieben; Konten und Online-Daten werden nicht geteilt. [[web.intl]] und [[web.us]] sind dasselbe System außerhalb Chinas und teilen sich die Nutzerdaten.\n\nVerbinden Sie die Desktop-App mit der Website, auf der Sie sich registriert und Guthaben aufgeladen haben. Ein Wechsel der Website-Sprache verschiebt weder Ihr Konto noch Ihr Guthaben noch Ihre lokalen Projekte.",
           "href": "/en/start",
           "linkLabel": "Installation und Auswahl der Region"
         }

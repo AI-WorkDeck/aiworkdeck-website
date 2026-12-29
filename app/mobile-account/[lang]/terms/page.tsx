@@ -1,12 +1,11 @@
 import { type Locale } from '@/i18n-config';
-import { versionLinks } from '@/content/legal/version-links';
-import { privacyNotice } from '@/content/legal/privacy-notice';
+import { privacyNotice, versionLinks } from '@/lib/operator-change.generated';
 import { VersionLinks } from '@/components/legal/VersionLinks';
 import { LegalDoc } from '@/components/legal/LegalDoc';
-import { cnUpdateNote } from '@/content/legal/update-note-cn';
+import { cnUpdateNote } from '@/lib/changes-cn.generated';
 import { SITE_ID } from '@/lib/site-config';
 import { loadLegalDoc } from '@/content/legal';
-import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy';
+import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy-links';
 
 export default async function MobileTermsPage({ params }: { params: Promise<{ lang: Locale }> }) {
     const { lang } = await params;

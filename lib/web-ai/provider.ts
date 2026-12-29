@@ -9,6 +9,7 @@ import { getExchangeRateInfo } from '../ai-config';
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { LIMITS, PRICE_CAP, WEB_MAIN_MODEL, WEB_MODEL, WebError, outputTokensFor, priceCapFor, messagesFor, validateAgentCall, type AgentToolCall, type WebInput, type WebPrice } from './contract';
 import { AGENT_LIMITS, AGENT_TOOLS } from '../../web-workbench/src/agent-contract.js';
+import { brandHeaderName } from '@/lib/brand';
 const API = 'https://openrouter.ai/api/v1';
 /** Dependency injection exists only for isolated tests; never selected by request/env URL. */
 /** onSubmit runs after all preparation, directly before the request leaves; throwing there means nothing was sent. */
@@ -46,7 +47,7 @@ export async function streamCompletion(apiKey: string, input: WebInput, hooks: P
   if(domestic&&(!model||model.priceTiers.some(t=>t.input>PRICE_CAP.prompt*exchangeRate||t.output>PRICE_CAP.completion*exchangeRate)))throw new ProviderRejected(400);
   const routing=domestic?undefined:(await zeroRetentionRouting(webModel)).provider;
   hooks.onSubmit?.();
-  let response = await fetcher(`${domestic?bailianConfig().baseUrl:API}/chat/completions`, { method:'POST',headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json','X-OpenRouter-Title':'AI WorkDeck Web'},
+  let response = await fetcher(`${domestic?bailianConfig().baseUrl:API}/chat/completions`, { method:'POST',headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json','X-OpenRouter-Title':`${brandHeaderName} Web`},
     signal:AbortSignal.timeout(LIMITS.timeoutMs), body:JSON.stringify({model:webModel,messages:messagesFor(input),max_tokens:maxTokens,
       // Claude Opus always thinks and its hosts take no temperature; require_parameters would leave none.
       ...(webModel===WEB_MAIN_MODEL?{reasoning:{effort:'low'}}:{temperature:0.3}),stream:true,stream_options:{include_usage:true},...(domestic?{enable_thinking:false}:{provider:{...routing,max_price:{prompt:Math.min(cap.prompt,routing!.max_price?.prompt??cap.prompt),completion:Math.min(cap.completion,routing!.max_price?.completion??cap.completion),request:cap.request},allow_fallbacks:true,require_parameters:true}}),...(input.mode==='rewrite'?{response_format:{type:'json_object'}}:{}),...(input.mode==='agent'?{tools:AGENT_TOOLS,tool_choice:input.agentStep===3?'none':'auto'}:{})}) });

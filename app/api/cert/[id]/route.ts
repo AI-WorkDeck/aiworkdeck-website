@@ -6,6 +6,7 @@ import {
     CERT_LAYOUTS, CERT_PALETTES,
     type CertLayout, type CertPalette,
 } from '@/lib/certificate';
+import { brand, brandName } from '@/lib/brand';
 
 /**
  * 徽章证书 PNG（dev-board#300）。证书是公开的分享物（用户本来就要发朋友圈），
@@ -39,10 +40,10 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
         const def = BADGE_DEFS[award.badgeId];
         const displayFile =
             lang === 'en'
-                ? `AI WorkDeck Certificate - ${def.nameEn}.png`
-                : `AI WorkDeck 证书 - ${def.nameZh}.png`;
+                ? `${brandName('en')} Certificate - ${def.nameEn}.png`
+                : `${brandName('zh')} 证书 - ${def.nameZh}.png`;
         headers['Content-Disposition'] =
-            `attachment; filename="AI-WorkDeck-${def.id}.png"; filename*=UTF-8''${encodeURIComponent(displayFile)}`;
+            `attachment; filename="${brand.ids.desktop.artifactBaseName}-${def.id}.png"; filename*=UTF-8''${encodeURIComponent(displayFile)}`;
     }
     return new NextResponse(new Uint8Array(png), { headers });
 }

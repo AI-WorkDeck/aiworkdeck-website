@@ -6,16 +6,17 @@ import { PageHero } from '@/components/layout/PageHero';
 import { loadLegalDoc } from '@/content/legal';
 import {
     loadPreviousTexts, PREVIOUS_COMPANY, PREVIOUS_VERSIONS, previousNote, previousTitle, correctionsBlocks, correctionsTitle, type PreviousVersion,
-} from '@/content/legal/previous-intl';
+} from '@/lib/operator-change.generated';
+import { brandName } from '@/lib/brand';
 import { previousTextsPath } from '@/content/legal/previous-link';
-import { SITE_ID } from '@/lib/site-config';
+import { TERMS_CHANGED } from '@/lib/site-config';
 
 const DOCS = ['terms', 'privacy', 'mobile-privacy'] as const;
 type Doc = (typeof DOCS)[number];
 
 /** 国际站两版原文本和更正说明，网站与应用内两个地址共用：入口页、`/{版本}/{文本}`、`/corrections`。国内站没有。 */
 export async function PreviousText({ path = [], lang, base, privacyHref }: { path?: string[]; lang: Locale; base: string; privacyHref: string }) {
-    if (SITE_ID !== 'intl') notFound();
+    if (!TERMS_CHANGED) notFound();
     const root = previousTextsPath(lang, base);
     const [first, second] = path;
 
@@ -31,7 +32,7 @@ export async function PreviousText({ path = [], lang, base, privacyHref }: { pat
     }
 
     if (path.length === 2 && PREVIOUS_VERSIONS.includes(first as PreviousVersion) && second === 'corrections') {
-        return <Page title={correctionsTitle(lang)} nav={<nav className="flex flex-wrap gap-x-6 gap-y-2">
+        return <Page lang={lang} title={correctionsTitle(lang)} nav={<nav className="flex flex-wrap gap-x-6 gap-y-2">
             <a className="text-sm text-king-forest underline" href={root}>{previousTitle(lang)}</a>
             <span className="text-sm">{PREVIOUS_COMPANY[first as PreviousVersion][lang === 'zh' ? 'zh' : 'en']}</span>
         </nav>}>{correctionsBlocks(first as PreviousVersion, lang).map((block, i) => <Block key={i} block={block} />)}</Page>;
@@ -41,7 +42,7 @@ export async function PreviousText({ path = [], lang, base, privacyHref }: { pat
 
     const versions = await Promise.all(PREVIOUS_VERSIONS.map(async v => ({ version: v, texts: await loadPreviousTexts(v, lang) })));
     return (
-        <Page title={previousTitle(lang)} nav={privacy}>
+        <Page lang={lang} title={previousTitle(lang)} nav={privacy}>
             <p className="text-[15px] leading-[1.95] text-neutral-gray-dark">{previousNote(lang)}</p>
             {versions.map(({ version, texts }) => (
                 <section key={version} className="border-b border-neutral-gray-light pb-8">
@@ -56,10 +57,10 @@ export async function PreviousText({ path = [], lang, base, privacyHref }: { pat
     );
 }
 
-function Page({ title, nav, children }: { title: string; nav: ReactNode; children: ReactNode }) {
+function Page({ lang, title, nav, children }: { lang: Locale; title: string; nav: ReactNode; children: ReactNode }) {
     return (
         <div className="min-h-screen bg-neutral-gray-pale pb-24">
-            <PageHero size="compact" width="6xl" eyebrow="AI WorkDeck" title={title}>{nav}</PageHero>
+            <PageHero size="compact" width="6xl" eyebrow={brandName(lang)} title={title}>{nav}</PageHero>
             <div className="container mx-auto max-w-6xl px-4 pt-10 md:px-8 md:pt-12">
                 <article className="flex max-w-3xl flex-col gap-5">{children}</article>
             </div>

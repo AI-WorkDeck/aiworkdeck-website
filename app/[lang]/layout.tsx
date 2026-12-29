@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Inter, Instrument_Serif, Noto_Serif_SC } from 'next/font/google';
+import { fontClasses } from '@/lib/fonts.generated';
 import '../globals.css';
 import '../website-design.css';
 import '../workspace-tour.css';
 import '../ide-home.css';
 import '../glass-home.css';
 import '../glass-site.css';
+import '../brand.generated.css'; // last: another brand's values win
 import { i18n, isLocale, LOCALE_META, type Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import { Suspense } from 'react';
@@ -18,12 +19,9 @@ import { siteConfig } from '@/lib/site-config';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { organizationJsonLd, webSiteJsonLd } from '@/lib/structured-data';
 import { getGithubStars } from '@/lib/github-stars';
-
-const inter = Inter({ subsets: ['latin'], variable: '--font-interface' });
-// 首页「纸与墨」展示字体（官网升级/01-诊断与方案.md）：西文 Instrument Serif，
-// 中文宋体用 Noto Serif SC。中文字体不预加载——按 unicode-range 分片，只下载标题用到的字。
-const displaySerif = Instrument_Serif({ subsets: ['latin', 'latin-ext'], weight: '400', style: ['normal', 'italic'], variable: '--font-display-serif' });
-const displaySerifCjk = Noto_Serif_SC({ weight: ['500', '600'], variable: '--font-display-serif-cjk', preload: false });
+import { brandName } from '@/lib/brand';
+import { MARKETING } from '@/lib/features';
+import { brandCopy } from '@/lib/brand-copy';
 
 export async function generateMetadata({
   params,
@@ -33,19 +31,20 @@ export async function generateMetadata({
   const { lang } = await params;
   const resolvedLang: Locale = isLocale(lang) ? lang : i18n.defaultLocale;
   const dict = await getDictionary(resolvedLang);
-  const seo = dict.common.seo;
+  const own = brandCopy(resolvedLang);
+  const seo = MARKETING ? dict.common.seo : { homeTitle: `${brandName(resolvedLang)} · ${own.tagline}`, homeDescription: own.lead };
   return {
     // 裸品牌名做 title 是零区分度的（"workdeck" 已被西班牙 Workdeck Solutions SL
     // 等实体占据）。default 换成带品类词的首页标题，template 让子页自报的短标题
-    // 统一挂上品牌后缀——各页因此**不再自己拼 " · AI WorkDeck"**，拼了就是双重后缀。
+    // 统一挂上品牌后缀——各页因此**不再自己拼品牌后缀**，拼了就是双重后缀。
     title: {
       default: seo.homeTitle,
-      template: '%s · AI WorkDeck',
+      template: `%s · ${brandName(resolvedLang)}`,
     },
     // productTagline 是产品口号（还留给各处 UI 用），不是给搜索引擎的自述：
     // 它一个品类词都没有。这里改用 seo.homeDescription。
     description: seo.homeDescription,
-    // 社交与 IM 分享卡片。图是静态 public/og.png（源文件 design/og/og-card.html，渲染后入库）——
+    // 社交与 IM 分享卡片。图来自品牌目录 art/og.png（默认品牌的源文件是 design/og/og-card.html），由 app/brand/og.png 提供——
     // 生产机 1.8G 内存，不用 ImageResponse 每次请求现渲染。
     //
     // 这里刻意**不写** title / description / url：布局层的 openGraph 对象会被子页整体继承
@@ -53,13 +52,13 @@ export async function generateMetadata({
     // 留空让 Next 按各页自己解析出的 title / description 回填。
     openGraph: {
       type: 'website',
-      siteName: 'AI WorkDeck',
+      siteName: brandName(resolvedLang),
       locale: LOCALE_META[resolvedLang].ogLocale,
-      images: ['/og.png'],
+      images: ['/brand/og.png'],
     },
     twitter: {
       card: 'summary_large_image',
-      images: ['/og.png'],
+      images: ['/brand/og.png'],
     },
     // 双站：两站内容高度相似但**不是**互为镜像（不同缔约主体、不同币种、不同适用法）。
     // 所以用 hreflang 互指、canonical 指向自己，而不是把国际站 canonical 到国内站——
@@ -124,8 +123,8 @@ export default async function RootLayout({
 
   return (
     <html lang={meta.bcp47} dir={meta.dir} className="scroll-smooth">
-      <body className={`site-shell ${inter.className} ${inter.variable} ${displaySerif.variable} ${displaySerifCjk.variable}`}>
-        {/* 实体锚点：全站每页都发，告诉搜索引擎与 AI「AI WorkDeck 是谁、官网是哪个」。
+      <body className={`site-shell ${fontClasses}`}>
+        {/* 实体锚点：全站每页都发，告诉搜索引擎与 AI「我们是谁、官网是哪个」。
             页面级的 SoftwareApplication / Skill 节点由各页自己补。 */}
         <JsonLd data={organizationJsonLd()} />
         <JsonLd data={webSiteJsonLd(lang)} />

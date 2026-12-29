@@ -4,6 +4,7 @@ import { i18n, LOCALE_META } from '@/i18n-config';
 import { SITE_ID, siteConfig } from '@/lib/site-config';
 import { listSkills } from '@/lib/skills-store';
 import { listPosts } from '@/lib/forum';
+import { isOffered, MODEL_LIST } from '@/lib/features';
 
 /**
  * sitemap.xml。
@@ -73,12 +74,12 @@ function entry(
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-    const paths = [...STATIC_PATHS];
+    const paths = STATIC_PATHS.filter(p => isOffered(p.path));
     // 视频单集页（lib/videos.ts）
-    for (const e of EPISODES) paths.push({ path: `/videos/${e.id}`, priority: 0.5, changeFrequency: 'yearly' });
+    if (isOffered('/videos')) for (const e of EPISODES) paths.push({ path: `/videos/${e.id}`, priority: 0.5, changeFrequency: 'yearly' });
     // 公司页两站都有（国内站只登主体）；社区版落地页只在国际站
     paths.push({ path: '/about', priority: 0.4, changeFrequency: 'yearly' });
-    if (SITE_ID === 'cn') paths.push({ path: '/legal/ai-models', priority: 0.3, changeFrequency: 'monthly' });
+    if (MODEL_LIST) paths.push({ path: '/legal/ai-models', priority: 0.3, changeFrequency: 'monthly' });
     if (SITE_ID === 'intl') {
         paths.push({ path: '/community-edition', priority: 0.9, changeFrequency: 'weekly' });
     }
@@ -103,7 +104,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
 
     // 只列公开可见的帖子：listPosts 默认已排除软删与隐藏帖，limit 给大一点兜住增长
-    for (const post of listPosts({ limit: 1000 }).posts) {
+    if (isOffered('/community')) for (const post of listPosts({ limit: 1000 }).posts) {
         for (const lang of i18n.locales) {
             items.push(
                 entry(`/community/post/${post.id}`, lang, {

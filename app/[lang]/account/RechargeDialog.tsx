@@ -13,6 +13,8 @@ import { Label } from '@/components/ui/label';
 import { Loader2, CheckCircle, XCircle, Info } from 'lucide-react';
 import { siteConfig, formatSiteAmount } from '@/lib/site-config';
 import { SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
+import { amountMinor, amountText, TOP_UP_AMOUNTS, TOP_UP_DEFAULT } from '@/lib/top-up';
+import { SELLS_TOP_UP } from '@/lib/features';
 import { goToTermsCard } from '@/lib/terms-required';
 import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
 
@@ -25,11 +27,9 @@ import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
  * 回跳后仍然只认 /api/payment/query 的结论——那条路径背后是通道回查 + 验签。
  */
 
-/** 快捷档位（本币整数单位）。美元档不按汇率折算人民币档，各取本地习惯的心理价位。 */
-const PRESET_UNITS: number[] = siteConfig.currency === 'USD' ? [10, 20, 50] : [50, 100, 300];
 /** 单笔上限，与服务端 ORDER_MAX_CENTS（1,000,000 个最小单位）保持同一个数。 */
 const MAX_UNITS = 10000;
-const DEFAULT_UNITS = siteConfig.currency === 'USD' ? '20' : '100';
+const DEFAULT_UNITS = amountText(TOP_UP_DEFAULT);
 /** 回跳落地后的确认窗口：webhook 与回跳并行，落地那一刻可能还没入账。 */
 const RETURN_CONFIRM_TRIES = 10;
 const SCAN_CONFIRM_TRIES = 60;
@@ -174,8 +174,8 @@ export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid,
     }, [returnOrder]);
 
     const handleCreateOrder = async () => {
-        const unitsNum = Number(units);
-        if (!Number.isInteger(unitsNum) || unitsNum <= 0 || unitsNum > MAX_UNITS) {
+        const minor = amountMinor(units);
+        if (minor === null || minor > MAX_UNITS * 100) {
             setErrorMsg(
                 t.rechargeInvalid.replace('{max}', String(MAX_UNITS)).replace('{currency}', siteConfig.currency)
             );
@@ -192,7 +192,7 @@ export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid,
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    amount: unitsNum * 100,
+                    amount: minor,
                     kind: 'recharge',
                     description: t.rechargeOrderDesc || t.rechargeTitle,
                     idempotencyKey: crypto.randomUUID(),
@@ -201,7 +201,7 @@ export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid,
             const data = await res.json();
             // 等建单时窗口已经关了：这张单不显示，也不去等它
             if (!wanted()) return;
-            if (goToTermsCard(data, `${window.location.pathname}?recharge=1&amount=${unitsNum}`)) return;
+            if (goToTermsCard(data, `${window.location.pathname}?recharge=1&amount=${minor / 100}`)) return;
             if (!data.success) {
                 setStatus('error');
                 setErrorMsg(data.error || t.rechargeFailed);
@@ -220,7 +220,7 @@ export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid,
                 return;
             }
             setQrCode(data.qrCode);
-            setCodeCents(unitsNum * 100);
+            setCodeCents(minor);
             setUnconfirmed(false);
             setStatus('pending');
             // 两分钟没确认到，码照样能付：码留着，只改说法，别让人再付一次
@@ -256,13 +256,13 @@ export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid,
 
                 {status === 'idle' && paymentClosed && <div className="py-4">{paymentClosed}</div>}
 
-                {status === 'idle' && !paymentClosed && (
+                {status === 'idle' && !paymentClosed && SELLS_TOP_UP && (
                     <div className="space-y-6 py-4">
                         <p className="text-center text-sm text-neutral-gray-medium">
                             {isRedirectChannel ? t.rechargeHintRedirect : t.rechargeHint}
                         </p>
 
-                        {!isRedirectChannel && t.rechargeProTip && (
+                        {!isRedirectChannel && t.rechargeProTip && SAAS_PRICING.proIntroMonthly && (
                             <div className="rounded-lg border border-king-forest/25 bg-king-mint-lightest/50 p-3.5 text-xs leading-relaxed text-neutral-dark-bg">
                                 <p className="font-medium text-king-forest">
                                     {t.rechargeProTip
@@ -285,15 +285,15 @@ export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid,
                         )}
 
                         <div className="flex flex-wrap gap-2 justify-center">
-                            {PRESET_UNITS.map(preset => (
+                            {TOP_UP_AMOUNTS.map(amountText).map((preset, i) => (
                                 <Button
                                     key={preset}
-                                    variant={units === String(preset) ? 'default' : 'outline'}
+                                    variant={units === preset ? 'default' : 'outline'}
                                     size="sm"
-                                    onClick={() => setUnits(String(preset))}
-                                    className={units === String(preset) ? 'bg-king-forest' : ''}
+                                    onClick={() => setUnits(preset)}
+                                    className={units === preset ? 'bg-king-forest' : ''}
                                 >
-                                    {formatSiteAmount(preset * 100)}
+                                    {formatSiteAmount(TOP_UP_AMOUNTS[i])}
                                 </Button>
                             ))}
                         </div>
@@ -307,7 +307,7 @@ export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid,
                                 type="number"
                                 min="1"
                                 max={MAX_UNITS}
-                                step="1"
+                                step={TOP_UP_AMOUNTS.some(minor => minor % 100) ? '0.01' : '1'}
                                 value={units}
                                 onChange={e => setUnits(e.target.value)}
                                 placeholder={t.customPlaceholder.replace('{max}', String(MAX_UNITS))}
@@ -398,7 +398,7 @@ export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid,
                         <div className="flex flex-wrap gap-2 justify-center">
                             {expired ? (
                                 <Button variant="outline" disabled={loading} onClick={handleCreateOrder}>{t.newCode}</Button>
-                            ) : (
+                            ) : SELLS_TOP_UP && (
                                 <Button variant="outline" onClick={() => { setStatus('idle'); setErrorMsg(''); }}>
                                     {t.retryInput}
                                 </Button>

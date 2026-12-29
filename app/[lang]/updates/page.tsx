@@ -6,8 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageHero } from '@/components/layout/PageHero';
 import Link from 'next/link';
 import { RELEASES } from '@/content/releases';
-import { privacyNotice } from '@/content/legal/privacy-notice';
-import { operatorAnnouncement } from '@/content/legal/announcement-intl';
+import { operatorAnnouncement, privacyNotice } from '@/lib/operator-change.generated';
 import { Inline } from '@/components/legal/LegalDoc';
 import { REPO_URL } from '@/lib/structured-data';
 import { pageAlternates } from '@/lib/page-metadata';
@@ -90,13 +89,13 @@ export default async function UpdatesPage({
                         <Download className="h-4 w-4" strokeWidth={2} />
                         {dict.common.nav.download}
                     </Link>
-                    <Link
+                    {REPO_URL && <Link
                         href={`${REPO_URL}/releases`}
                         target="_blank"
                         className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-neutral-gray-light bg-neutral-white px-4 text-sm font-medium text-pine transition-colors hover:border-king-gold-line hover:bg-white"
                     >
                         {t.releasesLink} ↗
-                    </Link>
+                    </Link>}
                 </div>
             </PageHero>
 
@@ -220,16 +219,16 @@ export default async function UpdatesPage({
                     )}
                 </div>
 
-                <p className="mt-6 text-xs text-neutral-gray-medium">
+                {REPO_URL && <p className="mt-6 text-xs text-neutral-gray-medium">
                     {t.releasesHint}{' '}
                     <Link
-                        href="https://github.com/AI-WorkDeck/aiworkdeck/releases"
+                        href={`${REPO_URL}/releases`}
                         target="_blank"
                         className="font-semibold text-king-forest hover:underline"
                     >
                         {t.releasesLink}
                     </Link>
-                </p>
+                </p>}
 
                 {/* 更新机制说明：版本号规则 + 四个机制块 */}
                 <div className="mt-14">

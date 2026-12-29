@@ -1,4 +1,5 @@
 import { toBaseLocale, type Locale } from '@/i18n-config';
+import { SELLS_PRO } from './features';
 
 /**
  * 个人 Pro 购买开关（PRO_PURCHASE_ENABLED，两站各自读本站环境变量）+ monthly-only 闸门。
@@ -18,6 +19,7 @@ export const PRO_PURCHASE_FLAG_ENV = 'PRO_PURCHASE_ENABLED';
 export const PRO_PURCHASE_ENABLED_DEFAULT = true;
 
 export function isProPurchaseEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  if (!SELLS_PRO) return false; // no price in pricing.json
   const raw = env[PRO_PURCHASE_FLAG_ENV];
   if (typeof raw !== 'string') return PRO_PURCHASE_ENABLED_DEFAULT;
   const v = raw.trim().toLowerCase();

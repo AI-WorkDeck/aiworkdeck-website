@@ -52,7 +52,7 @@
         {
           "id": "training",
           "q": "Apakah materi perkara saya akan digunakan untuk melatih model?",
-          "a": "Tidak. AI WorkDeck menggunakan model AI yang sudah ada, dan kami tidak pernah melatih model dengan materi Anda. “Memori” hanyalah catatan yang dapat dibaca dan diedit mengenai preferensi, fakta perkara, dan pengalaman kerja Anda, yang diberikan kepada model sebagai referensi pada kesempatan berikutnya. Model itu sendiri tidak berubah.\n\nDi situs Tiongkok daratan, permintaan AI platform melewati server AI WorkDeck menuju Alibaba Cloud Model Studio (Bailian); di situs internasional, AI platform menggunakan OpenRouter. Setiap layanan menangani permintaan berdasarkan kebijakan privasinya sendiri dan ketentuan wilayah pemrosesan yang spesifik untuk tiap model. Untuk materi yang sangat sensitif, Anda dapat beralih ke model lokal atau mempertimbangkan self-hosting.",
+          "a": "Tidak. [[brand]] menggunakan model AI yang sudah ada, dan kami tidak pernah melatih model dengan materi Anda. “Memori” hanyalah catatan yang dapat dibaca dan diedit mengenai preferensi, fakta perkara, dan pengalaman kerja Anda, yang diberikan kepada model sebagai referensi pada kesempatan berikutnya. Model itu sendiri tidak berubah.\n\nDi situs Tiongkok daratan, permintaan AI platform melewati server [[brand]] menuju Alibaba Cloud Model Studio (Bailian); di situs internasional, AI platform menggunakan OpenRouter. Setiap layanan menangani permintaan berdasarkan kebijakan privasinya sendiri dan ketentuan wilayah pemrosesan yang spesifik untuk tiap model. Untuk materi yang sangat sensitif, Anda dapat beralih ke model lokal atau mempertimbangkan self-hosting.",
           "href": "/en/legal/privacy",
           "linkLabel": "Informasi privasi dan layanan model"
         },
@@ -123,7 +123,7 @@
         {
           "id": "regions",
           "q": "Apakah situs Tiongkok daratan, internasional, dan AS berbagi akun dan data?",
-          "a": "Situs Tiongkok daratan, aiworkdeck.com, beroperasi terpisah dari situs luar negeri; akun dan data daring tidak dibagikan. workdeck.ai dan aiworkdeck.us merupakan sistem luar negeri yang sama dan berbagi data pengguna.\n\nHubungkan aplikasi desktop ke situs tempat Anda mendaftar dan melakukan isi ulang saldo. Mengganti bahasa situs web tidak memindahkan akun, saldo, atau proyek lokal Anda.",
+          "a": "Situs Tiongkok daratan, [[web.cn]], beroperasi terpisah dari situs luar negeri; akun dan data daring tidak dibagikan. [[web.intl]] dan [[web.us]] merupakan sistem luar negeri yang sama dan berbagi data pengguna.\n\nHubungkan aplikasi desktop ke situs tempat Anda mendaftar dan melakukan isi ulang saldo. Mengganti bahasa situs web tidak memindahkan akun, saldo, atau proyek lokal Anda.",
           "href": "/en/start",
           "linkLabel": "Instalasi dan pemilihan wilayah"
         }
