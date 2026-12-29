@@ -214,7 +214,7 @@ function refit(){clearTimeout(zoomTimer);zoomTimer=setTimeout(()=>{
  if(activeAgentRun)return refit();
  const session=state.session,value=fitZoom(session?.frame.clientWidth);
  if(!session?.file||!session.frame.clientWidth||value===shownZoom)return;
- shownZoom=value;session.run(()=>session.file&&session.exec('set_zoom',{value})).catch(()=>{});
+ shownZoom=value;session.zoom(value).catch(()=>{});
 },300)}
 new ResizeObserver(refit).observe($('#editor-container'));
 /** Gets the fonts this file needs into the editor. The open document is saved first; the new one can be read meanwhile. */
@@ -495,7 +495,7 @@ async function sendAgent(message){
   if(record.error?.code==='consent_required'&&record.requests.length<=1&&!record.requests.some(r=>r.receipt?.state==='settled')&&!record.steps.length){keepDraft(message,reply);reply=null;return}
   reply.agent=record;reply.error=agentFailure(record);reply.auth=record.error?.status===401;
   if(record.steps.some(s=>s.editCount>0&&s.result?.saved)&&!record.steps.some(s=>s.status==='unknown'||s.result?.verification==='unknown'))restorableAgentRun=record.runId;
- }catch(e){if(reply)reply.error=errorText(e);else fail(e)}
+ }catch(e){if(reply)reply.error=errorText(e);else if(!controller.signal.aborted)fail(e)}
  finally{
   if(initial)state.session.endAgent(initial.runId);
   activeAgentRun=null;state.aiRunning=false;state.controller=null;
@@ -572,7 +572,7 @@ $('#file-input').addEventListener('change',e=>importFiles([...e.target.files]).c
 $('#project-select').addEventListener('change',e=>selectProject(e.target.value).catch(e=>{render();fail(e)}));
 $('#font-size').addEventListener('change',e=>{if(!activeAgentRun&&!importing&&e.target.value)state.session.command('format_selection',{sizePt:Number(e.target.value),atCursor:true}).catch(fail)});
 $('#review-mode').addEventListener('change',e=>!activeAgentRun&&!importing&&state.session.run(()=>state.session.exec('set_revision_view',{mode:e.target.value})).catch(fail));
-window.addEventListener('beforeunload',e=>{if(!leavingScope&&(state.session?.dirty||activeAgentRun||importing)){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(!leavingScope&&(state.session?.atRisk||activeAgentRun||importing)){e.preventDefault();e.returnValue=''}});
 window.addEventListener('pagehide',()=>state.session?.save().catch(()=>{}));
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!activeAgentRun&&!importing)state.session?.save().catch(fail)}});
 for(const [selector,variable,min,max,inverse] of [['.left-resize','--files-width',180,360,false],['.right-resize','--ai-width',280,540,true]]){
@@ -591,7 +591,7 @@ async function checkScope(){
  try{
   let scope;try{scope=await resolveScope()}catch{return}
   if(scope===state.scope)return;
-  if(!await mayLeaveScope({save:()=>state.session?.save(),isDirty:()=>!!state.session?.dirty,confirmDiscard:()=>modal({title:t('账户已变化，最近的修改未能保存','Account changed; latest edits could not be saved'),description:t('继续将关闭此账户的工作区并丢弃未保存的修改。如需保留，请先取消并下载文档。','Continuing closes this account\'s workspace and discards the unsaved edits. Cancel first to download the document if you want to keep them.'),confirm:t('继续并丢弃','Continue and discard'),danger:true})}))return;
+  if(!await mayLeaveScope({save:()=>state.session?.save(),isDirty:()=>!!state.session?.atRisk,confirmDiscard:()=>modal({title:t('账户已变化，最近的修改未能保存','Account changed; latest edits could not be saved'),description:t('继续将关闭此账户的工作区并丢弃未保存的修改。如需保留，请先取消并下载文档。','Continuing closes this account\'s workspace and discards the unsaved edits. Cancel first to download the document if you want to keep them.'),confirm:t('继续并丢弃','Continue and discard'),danger:true})}))return;
   leavingScope=true;location.reload();
  }finally{scopeChecking=false}
 }
