@@ -24,6 +24,8 @@ export class AgentEditor{
    run.version=file.version;run.generation=this.session.generation;
   }
  }
+ /** The engine moved to a newer revision without a change to the document (window width, zoom). */
+ sameContent(from,to){if(this.current?.revision===from)this.current.revision=to}
  identity(run){
   if(this.current!==run||run.epoch!==this.epoch||this.session.disposed||this.session.file?.id!==run.fileId)throw fail('STALE_DOCUMENT');
   if(run.invalid)throw fail(run.invalid);
@@ -52,7 +54,11 @@ export class AgentEditor{
  async guard(run){
   this.active(run);
   if(this.session.file.version!==run.version)throw fail('STALE_DOCUMENT_VERSION');
-  const revision=await this.session.readRevision();this.active(run);
+  let revision=await this.session.readRevision();this.active(run);
+  if(revision!==run.revision&&run.revision===this.session.savedRevision){
+   // Tells a new window width from an edit: an edit is saved here and stays a conflict.
+   await this.session.flush();revision=await this.session.readRevision();this.active(run);
+  }
   if(revision!==run.revision)throw fail('DOCUMENT_CHANGED');
  }
  target(run,value){
@@ -391,6 +397,7 @@ export class AgentEditor{
   this.identity(run);
   if(run.unknown)throw fail('UNKNOWN_NATIVE_OUTCOME');
   clearTimeout(this.session.timer);
+  await this.session.flush();
   if(this.session.file.version!==run.version||await this.session.readRevision()!==run.revision)throw fail('CHECKPOINT_CONFLICT');
   this.identity(run);
   const s=this.session,file=s.file;

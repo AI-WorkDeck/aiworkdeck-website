@@ -205,7 +205,7 @@ function refit(){clearTimeout(zoomTimer);zoomTimer=setTimeout(()=>{
  if(activeAgentRun)return refit();
  const session=state.session,value=fitZoom(session?.frame.clientWidth);
  if(!session?.file||!session.frame.clientWidth||value===shownZoom)return;
- shownZoom=value;session.run(()=>session.file&&session.exec('set_zoom',{value})).catch(()=>{});
+ shownZoom=value;session.zoom(value).catch(()=>{});
 },300)}
 new ResizeObserver(refit).observe($('#editor-container'));
 /** Gets the fonts this file needs into the editor. The open document is saved first; the new one can be read meanwhile. */
