@@ -9,6 +9,8 @@
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:font-subset-browser": "node tests/font-subset-browser.mjs",
+    "test:late-fonts-browser": "node tests/late-fonts-browser.mjs",
+    "test:short-document-browser": "node tests/short-document-browser.mjs",
     "test:preview-browser": "node tests/preview-browser.mjs",
     "test:queued-send-browser": "node tests/queued-send-browser.mjs",
     "test:waiting-message-browser": "node tests/waiting-message-browser.mjs",

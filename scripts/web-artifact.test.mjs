@@ -10,7 +10,7 @@ import {execFileSync, spawnSync} from 'node:child_process';
 import {FONT_NAMES,encodeFontRepresentations} from '../web-workbench/scripts/asset-representations.mjs';
 const repo = process.cwd();
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], {encoding:'utf8'}).trim();
-const execute = (name, args, cwd = repo) => spawnSync(process.execPath, [path.join(repo, 'scripts', name), ...args], {cwd, encoding:'utf8'});
+const execute = (name, args, cwd = repo) => spawnSync(process.execPath, [path.join(cwd, 'scripts', name), ...args], {cwd, encoding:'utf8'});
 async function makeArtifact(root, assetName) {
   const contents = {'index.html':'<html>Workbench</html>', 'editor/editor.html':'<html>Editor</html>', 'editor/lowa/soffice.wasm':'synthetic-wasm', 'editor/lowa/soffice.data':'synthetic-data', 'source-manifest.json':'{}', LICENSE:'test-license', 'UPSTREAM.md':'test-source', ['assets/'+assetName]:'bundle-'+assetName};
   for(const name of FONT_NAMES)contents['editor/'+name]='synthetic-font-'+name;
@@ -28,10 +28,10 @@ async function makeArtifact(root, assetName) {
 test('artifact verification rejects corruption and installer preserves old hashes atomically', async () => {
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'web-release-test-'));
   try {
-    await fs.mkdir(path.join(root,'scripts'));
-    for (const file of ['web-artifact.mjs','web-install-artifact.mjs']) await fs.copyFile(path.join(repo,'scripts',file),path.join(root,'scripts',file));
-    await fs.mkdir(path.join(root,'web-workbench/scripts'),{recursive:true});
-    await fs.copyFile(path.join(repo,'web-workbench/scripts/asset-representations.mjs'),path.join(root,'web-workbench/scripts/asset-representations.mjs'));
+    // Like the server: the checked-out sources, but no web-workbench/node_modules (promote-next-artifact.sh installs
+    // only the root dependencies). Everything the installer loads must work from these files alone.
+    for (const dir of ['scripts','web-workbench/scripts','web-workbench/src']) await fs.cp(path.join(repo,dir),path.join(root,dir),{recursive:true});
+    await fs.copyFile(path.join(repo,'web-workbench/package.json'),path.join(root,'web-workbench/package.json'));
     const first=path.join(root,'first'); await makeArtifact(first,'old-aaa.js');
     assert.equal(execute('web-artifact.mjs',['verify',first,revision]).status,0);
     assert.notEqual(execute('web-artifact.mjs',['verify',first,'f'.repeat(40)]).status,0);

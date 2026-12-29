@@ -10,8 +10,9 @@ import {openWorkspace,TEMPORARY_PROJECT_ID,GUEST_SCOPE,adoptLegacyDatabase,listS
 import {resolveScope,exportScopeZip,countScopeFiles,mayLeaveScope,countGuestDocuments,guestNoticeDue} from './account-scope.js';
 import {projectLocales,initialLocale} from './project-locales.js';
 import {consentLocales} from './consent-locales.js';
-import {EditorSession} from './editor.js';
+import {EditorSession,fitZoom} from './editor.js';
 import {fontCategoriesForFile,ALL_FONT_CATEGORIES} from './font-needs.js';
+import {downloadFont,registerFonts} from './late-fonts.js';
 import {docxPreview} from './docx-preview.js';
 import {createDocument,validateDocx,downloadFile} from './docx.js';
 import {streamChat} from './chat.js';
@@ -74,7 +75,7 @@ function renderBootProgress(s){
  if(announcement!==lastBootAnnouncement){$('#boot-progress-live').textContent=announcement;lastBootAnnouncement=announcement}
 }
 function bootState(s){
- if(state.previewing){if(s.status==='error'){previewFailed(s.error);return}const v=progressView(s,en);renderPrep(v.percent??undefined);return}
+ if(state.previewing){if(s.status==='error'){previewFailed(s.error);return}const v=progressView(s,en);prepLabel=v.percent===null&&(s.progress||s.status==='ready')?v.label:'';renderPrep(v.percent??undefined);return}
  const cover=$('#editor-cover');cover.dataset.bootStatus=s.status;
  renderBootProgress(s);
  $('#cover-retry').hidden=!['slow','error'].includes(s.status);
@@ -109,9 +110,9 @@ function render(){
 }
 async function rememberTabs(){await state.store.setSetting('tabs:'+state.projectId,{tabs:state.tabs,activeId:state.activeId});await state.store.setSetting('activeProject',state.projectId)}
 // Read-only preview while the editor engine downloads (POLISH W6 step 5; spec readiness/w6/preview-spec.md).
-let preview=null,prepStarted=0,prepPct=0,blockedAt=0,previewPointerDown=false;
-const prepText=pct=>Date.now()-prepStarted>30000?t(`网络较慢，还在下载编辑器… ${pct}%`,`Slow connection; still downloading the editor… ${pct}%`):t(`正在准备编辑器… ${pct}%`,`Preparing editor… ${pct}%`);
-function renderPrep(pct){if(Number.isFinite(pct))prepPct=Math.max(prepPct,Math.min(98,Math.round(pct)));$('#prep-text').textContent=prepText(prepPct);$('#prep-fill').style.width=prepPct+'%'}
+let preview=null,prepStarted=0,prepPct=0,prepLabel='',blockedAt=0,previewPointerDown=false;
+const prepText=pct=>Date.now()-prepStarted>30000?t(`网络较慢，还在下载编辑器… ${pct}%`,`Slow network; still downloading… ${pct}%`):t(`正在准备编辑器… ${pct}%`,`Preparing editor… ${pct}%`);
+function renderPrep(pct){if(Number.isFinite(pct))prepPct=Math.max(prepPct,Math.min(98,Math.round(pct)));$('#prep-text').textContent=prepLabel||prepText(prepPct);$('#prep-fill').style.width=prepLabel?'':prepPct+'%';$('#prep-bar').classList.toggle('indeterminate',!!prepLabel)}
 function blockedToast(){if(Date.now()-blockedAt<10000)return;blockedAt=Date.now();toast(t('编辑器准备好后就能编辑，请稍候。','You can edit as soon as the editor is ready.'))}
 function setAsleep(on){for(const n of document.querySelectorAll('.document-toolbar button:not(.download-button),.document-toolbar select'))on?n.setAttribute('aria-disabled','true'):n.removeAttribute('aria-disabled');$('.document-toolbar').classList.toggle('asleep',on);renderWaiting()}
 // A message sent while the editor loads goes out by itself once the editor is ready.
@@ -136,7 +137,7 @@ async function showPreview(file){
  try{const p=await docxPreview(file.bytes);preview={file,paragraphs:p.paragraphs};el.innerHTML=p.html;$('#preview-badge').hidden=false}
  catch{preview={file,paragraphs:[]};el.innerHTML=`<article class="pv-sheet pv-message"><p>${esc(t('这份文档无法预览，编辑器准备好后会直接打开。',"This document can't be previewed; it will open as soon as the editor is ready."))}</p></article>`}
  const first=!prepStarted;el.scrollTop=0;el.hidden=false;$('#editor-cover').hidden=true;$('#prep-bar').hidden=false;
- if(first){prepStarted=Date.now();renderPrep(0);setInterval(()=>{if(state.previewing)renderPrep()},5000)}
+ if(first){prepStarted=Date.now();renderPrep(0);setTimeout(()=>{if(state.previewing&&!state.engineFailed)renderPrep()},30050)} // once, for the slow-connection wording
  setAsleep(true);render();renderCapabilities();
 }
 /** Imported while the engine loads: preview it now and make it the tab the editor opens when ready. */
@@ -150,14 +151,26 @@ function previewFailed(code){
  $('#prep-bar').hidden=true;$('#prep-error').hidden=false;const unsupported=code==='EDITOR_UNSUPPORTED';$('#prep-desktop').hidden=!unsupported;
  $('#prep-error-text').textContent=unsupported?t('当前浏览器无法运行在线编辑器。请用最新版 Chrome、Edge 或 Safari，或下载桌面版。',"This browser can't run the online editor. Use the latest Chrome, Edge or Safari, or get the desktop app."):t('编辑器没能启动，文档仍可阅读。可以重试，或下载文件用本机软件编辑。',"The editor couldn't start, but you can still read the document. Retry, or download the file to edit it on your computer.");
 }
-/** The editor canvas shows the page: a large white sheet with some dark text pixels (no paint event exists). */
+/** The editor canvas shows the page: a large white sheet on its gray surround (no paint event exists). Until then
+    the canvas is transparent. Text is not a sign: a blank or one-line document has next to none. */
 function editorPainted(){
  const c=$('#editor-container iframe')?.contentDocument?.querySelector('#qtcanvas');if(!c?.width)return false;
  const off=document.createElement('canvas');off.width=160;off.height=120;const g=off.getContext('2d',{willReadFrequently:true});
  try{g.drawImage(c,0,0,160,120)}catch{return false}
- const d=g.getImageData(0,0,160,120).data;let white=0,dark=0;
- for(let k=0;k<d.length;k+=4){const v=d[k]+d[k+1]+d[k+2];if(v>735)white++;else if(v<300)dark++}
- const n=d.length/4;return white/n>0.2&&dark/n>0.001;
+ const d=g.getImageData(0,0,160,120).data;let white=0,surround=0;
+ for(let k=0;k<d.length;k+=4){const v=d[k]+d[k+1]+d[k+2];if(v>735)white++;else if(d[k+3]===255)surround++}
+ const n=d.length/4;return white/n>0.2&&surround/n>0.02;
+}
+/** The strip the engine leaves unpainted above its menu until the first resize (see openInEditor). */
+function darkStrip(){
+ const c=$('#editor-container iframe')?.contentDocument?.querySelector('#qtcanvas');if(!c?.width)return false;
+ const g=new OffscreenCanvas(1,1).getContext('2d');
+ try{g.drawImage(c,c.width>>1,4,1,1,0,0,1,1)}catch{return false}
+ const [red,green,blue]=g.getImageData(0,0,1,1).data;return red+green+blue<300;
+}
+function endPreview(){
+ const el=$('#doc-preview');state.previewing=false;preview=null;setAsleep(false);$('#preview-badge').hidden=true;
+ el.hidden=true;el.innerHTML=''; // at once: a fade would show both pages on top of each other
 }
 async function swapPreview(){
  if(!state.previewing)return;
@@ -166,29 +179,69 @@ async function swapPreview(){
  // Spec §3.1: swap only once the engine has painted the page; never onto an empty canvas.
  const waitStart=Date.now();while(!editorPainted()&&Date.now()-waitStart<30000)await new Promise(r=>setTimeout(r,100));
  el.dataset.swapReason=editorPainted()?'painted':'timeout';
+ for(let i=0;i<10&&darkStrip();i++)await new Promise(r=>setTimeout(r,100));
  // Keep the reader's place: bring the paragraph that was at the top into view, caret only (no highlight), while still covered.
  const text=(preview?.paragraphs[index]||'').trim();
  if(index>0&&text.length>=4)try{const found=await state.session.exec('find_text_locations',{keyword:text.slice(0,40),matchCase:true});const hit=found.matches?.find(m=>m.anchorId);if(hit){await state.session.exec('set_selection',{anchor:hit.anchorId});await state.session.exec('collapse_selection',{to:'start'})}}catch{}
  for(let i=0;i<20&&previewPointerDown;i++)await new Promise(r=>setTimeout(r,100));
- state.previewing=false;preview=null;setAsleep(false);$('#preview-badge').hidden=true;
+ endPreview();
  if(Date.now()-blockedAt<10000){clearTimeout(toastTimer);$('#toast').hidden=true}
  render();renderCapabilities();
- el.classList.add('fading');setTimeout(()=>{el.hidden=true;el.classList.remove('fading');el.innerHTML=''},matchMedia('(prefers-reduced-motion: reduce)').matches?0:150);
- $('#prep-text').textContent=t('编辑器已就绪','Editor ready');$('#prep-fill').style.width='100%';setTimeout(()=>{$('#prep-bar').hidden=true},1500);
+ $('#prep-bar').classList.remove('indeterminate');$('#prep-text').textContent=t('编辑器已就绪','Editor ready');$('#prep-fill').style.width='100%';setTimeout(()=>{if(!state.previewing)$('#prep-bar').hidden=true},1500);
  sendQueued();
 }
-function newSession(){return new EditorSession({container:$('#editor-container'),store:state.store,onState:sessionState,onBusy:setBusy,onBoot:bootState,language,fonts:state.fonts})}
-/** A document naming a font category this boot didn't load: save, restart the editor with the union (engine is cached). */
-async function ensureFonts(file){
- const need=await fontCategoriesForFile(file);
- if(need.every(c=>state.fonts.includes(c)))return;
- await state.session.show(null);state.activeId=null;
- state.fonts=ALL_FONT_CATEGORIES.filter(c=>need.includes(c)||state.fonts.includes(c));
- state.session.dispose();state.booting=true;state.session=newSession();render();
- try{await state.session.ready}finally{state.booting=false}
+function newSession(){const session=new EditorSession({container:$('#editor-container'),store:state.store,onState:sessionState,onBusy:setBusy,onBoot:bootState,language,fonts:state.fonts});session.frame.addEventListener('load',()=>session.frame.contentWindow?.addEventListener('blur',noteLeave));return session}
+/** Shows a file, then nudges the engine to lay out its window again: it opens with a dark strip above the menu. */
+let shownZoom=0;
+async function openInEditor(file){
+ await state.session.show(file);
+ if(!file)return;
+ shownZoom=fitZoom(state.session.frame.clientWidth);state.session.frame.contentWindow?.dispatchEvent(new Event('resize'));
 }
-async function openFile(id){if(activeAgentRun)return;if(state.busy||id===state.activeId)return;const f=await state.store.getFile(id);if(!f)return;await ensureFonts(f);await state.session.show(f);state.activeId=id;if(!state.tabs.includes(id))state.tabs.push(id);clearSelection();render();await rememberTabs()}
-async function closeFile(id){if(activeAgentRun)return;if(state.busy)return;if(id===state.activeId){const others=state.tabs.filter(x=>x!==id);const next=others.at(-1);await state.session.show(next?await state.store.getFile(next):null);state.activeId=next||null;clearSelection()}state.tabs=state.tabs.filter(x=>x!==id);render();await rememberTabs()}
+// The page was fitted to the width it opened at: fit it again when the pane or the phone turns.
+// Zooming counts as a revision, which would stop a running AI edit, so it waits for that to end.
+let zoomTimer;
+function refit(){clearTimeout(zoomTimer);zoomTimer=setTimeout(()=>{
+ if(activeAgentRun)return refit();
+ const session=state.session,value=fitZoom(session?.frame.clientWidth);
+ if(!session?.file||!session.frame.clientWidth||value===shownZoom)return;
+ shownZoom=value;session.run(()=>session.file&&session.exec('set_zoom',{value})).catch(()=>{});
+},300)}
+new ResizeObserver(refit).observe($('#editor-container'));
+/** Gets the fonts this file needs into the editor. The open document is saved first; the new one can be read meanwhile. */
+async function ensureFonts(file){
+ const missing=(await fontCategoriesForFile(file)).filter(c=>!state.fonts.includes(c));
+ if(!missing.length)return;
+ if(!state.previewing){
+  await openInEditor(null);state.activeId=null; // saves, or throws and leaves the document open
+  prepStarted=0;prepPct=0;await showPreview(file);
+ }
+ state.booting=true;prepLabel=t('正在加载这份文档的字体…','Loading fonts for this document…');renderPrep();
+ try{
+  let fonts;
+  try{fonts=await Promise.all(missing.map(downloadFont))}
+  catch{toast(t('字体没有下载成功，先用其他字体显示，文档内容不变。重新打开文档可再试。','The fonts did not download, so other fonts are shown; the document itself is unchanged. Open it again to retry.'));return}
+  const added=await registerFonts(state.session,fonts);
+  state.fonts=ALL_FONT_CATEGORIES.filter(c=>missing.includes(c)||state.fonts.includes(c));
+  // Last resort: restart the editor with every font needed so far (the engine itself is cached).
+  if(!added){state.session.dispose();state.session=newSession();await state.session.ready}
+ }finally{state.booting=false;prepLabel=t('正在打开文档','Opening your document');renderPrep()}
+}
+/** Fonts of the other open tabs, fetched into the browser cache while nothing else is going on. */
+function prefetchFonts(){
+ if(navigator.connection?.saveData)return;
+ (window.requestIdleCallback??(f=>setTimeout(f,2000)))(async()=>{try{
+  const wanted=new Set();
+  for(const id of state.tabs)if(id!==state.activeId)for(const c of await fontCategoriesForFile(await state.store.getFile(id)))if(!state.fonts.includes(c))wanted.add(c);
+  for(const c of wanted)await downloadFont(c);
+ }catch{/* fetched again when the document is opened */}});
+}
+async function openFile(id){if(activeAgentRun)return;if(state.busy||id===state.activeId)return;let f=await state.store.getFile(id);if(!f)return;const covered=state.previewing;let seen=covered?preview.file.id:id;await ensureFonts(f);
+ // Another file imported while the fonts were loading is the one now on screen.
+ while(state.previewing&&preview.file.id!==seen){f=preview.file;id=seen=f.id;await ensureFonts(f)}
+ try{await openInEditor(f)}catch(e){if(!covered&&state.previewing){endPreview();$('#prep-bar').hidden=true;render();renderCapabilities()}throw e}
+ state.activeId=id;if(!state.tabs.includes(id))state.tabs.push(id);clearSelection();render();await rememberTabs();if(!covered)await swapPreview()}
+async function closeFile(id){if(activeAgentRun)return;if(state.busy)return;if(id===state.activeId){const next=state.tabs.filter(x=>x!==id).at(-1);if(next)await openFile(next);if(id===state.activeId){await openInEditor(null);state.activeId=null;clearSelection()}}state.tabs=state.tabs.filter(x=>x!==id);render();await rememberTabs()}
 async function selectProject(id){if(state.busy||importing||historyBusy)return;if(state.aiRunning)throw Error(t('请先停止当前 AI 请求，再切换项目。','Stop the current AI request before switching projects.'));await state.session.show(null);importRetry=null;$('#import-status').hidden=true;state.projectId=id;state.files=await state.store.listFiles(id);await loadMessages();const remembered=await state.store.getSetting('tabs:'+id);state.tabs=(remembered?.tabs||[]).filter(id=>state.files.some(f=>f.id===id));state.activeId=null;render();const target=state.tabs.includes(remembered?.activeId)?remembered.activeId:state.tabs.at(-1);if(target)await openFile(target);await rememberTabs()}
 function modal({title,description='',value=null,confirm=t('确定','Confirm'),danger=false}){
  const dialog=$('#dialog');dialog.innerHTML=`<form method="dialog"><h2>${esc(title)}</h2>${description?`<p>${esc(description)}</p>`:''}${value!==null?`<label for="dialog-input">${t('名称','Name')}</label><input id="dialog-input" name="name" maxlength="150" value="${esc(value)}" required>`:''}<div class="dialog-actions"><button ${value!==null?'type="button" ':''}value="cancel" class="secondary-button">${t('取消','Cancel')}</button><button value="ok" class="${danger?'danger-button':'primary-button'}">${esc(confirm)}</button></div></form>`;
@@ -558,7 +611,11 @@ async function clearLocalData(){
  leavingScope=true;state.store.close();
  try{await deleteScope(state.scope);location.reload()}catch(e){fail(e);setTimeout(()=>location.reload(),1500)}
 }
-window.addEventListener('focus',()=>{if(!state.aiRunning){refreshCapabilities();void checkScope()}});
+// Moving between the page and the editor frame also fires focus: ask the server again only after the user really left (to sign in, for example).
+let away=document.hidden;
+const noteLeave=()=>setTimeout(()=>{if(!document.hasFocus())away=true});
+window.addEventListener('blur',noteLeave);document.addEventListener('visibilitychange',()=>{if(document.hidden)away=true});
+window.addEventListener('focus',()=>{if(!state.aiRunning){if(away){away=false;refreshCapabilities()}void checkScope()}});
 async function start(){
  void refreshCapabilities();
  const unsupported=!window.isSecureContext||!window.crossOriginIsolated||typeof SharedArrayBuffer==='undefined';
@@ -571,11 +628,11 @@ async function start(){
  if(firstVisit){
   const project=temporary;
   const lines=en?['Service Agreement · Example','This fictional document is provided for editing and review practice.','Client: Northstar Design Studio','Provider: Cedar Consulting','1. Scope of services','The Provider shall deliver a project proposal and two rounds of revisions.','2. Payment','The Client shall pay the full fee within 30 days after delivery.','3. Acceptance','The Client shall confirm acceptance after receiving the deliverables.','4. Confidentiality','Both parties shall keep confidential information received during this engagement.','Try it: edit a clause, or select a sentence and ask AI for a clearer version.']:['服务合同 · 示例','本文件为虚构示例，用于体验文档编辑与审阅。','甲方：星河设计工作室','乙方：云杉咨询服务有限公司','第一条  服务内容','乙方向甲方提供项目方案及两轮修改服务。','第二条  付款安排','甲方应在交付后30日内支付全部服务费用。','第三条  交付与验收','甲方收到服务成果后进行验收并确认。','第四条  保密义务','双方对合作过程中获知的保密信息承担保密义务。','试一试：直接修改条款，或选中一句话，请 AI 提出更清晰的写法。'];
-  const sample=await state.store.createFile({projectId:project.id,name:t(...SAMPLE_NAMES),bytes:await createDocument(lines)});
+  const sample=await state.store.createFile({projectId:project.id,name:t(...SAMPLE_NAMES),bytes:await createDocument(lines,{title:true})});
   await state.store.setSetting('tabs:'+project.id,{tabs:[sample.id],activeId:sample.id});
  }
  const last=await state.store.getSetting('activeProject');state.projectId=state.projects.some(p=>p.id===last)?last:state.projects[0].id;state.files=await state.store.listFiles(state.projectId);state.messages=await historyStore.load(state.projectId);renderHistory();
- // Fonts register only at boot: start with what the first document needs (POLISH W6), not all ~33 MB.
+ // Start with what the first document needs (POLISH W6), not all ~33 MB.
  const firstTabs=await state.store.getSetting('tabs:'+state.projectId);const firstId=firstTabs?.activeId??firstTabs?.tabs?.at(-1);
  const firstFile=firstId?await state.store.getFile(firstId):null;
  state.tabs=(firstTabs?.tabs||[]).filter(id=>state.files.some(f=>f.id===id));if(firstFile&&!state.tabs.includes(firstFile.id))state.tabs.push(firstFile.id);
@@ -592,6 +649,7 @@ async function start(){
  for(const m of state.messages.filter(m=>m.role==='assistant')){if(m.requestId&&!m.receipt)void checkReceipt(m.requestId);for(const r of m.agent?.requests||[])if(!r.receipt)void checkReceipt(r.requestId)}
  void removeEmptyForeignStores().catch(()=>{});
  if(state.scope!==GUEST_SCOPE)void showGuestNotice().catch(()=>{});
+ prefetchFonts();
 }
 $('#doc-preview').addEventListener('pointerdown',()=>{previewPointerDown=true});addEventListener('pointerup',()=>{previewPointerDown=false});
 start().catch(e=>{if(state.previewing){state.booting=false;previewFailed(e?.code);return}renderBootProgress({status:'error'});state.booting=false;$('#editor-cover').dataset.bootStatus='error';$('#cover-title').textContent=t('暂时无法打开工作区','Workspace could not open');$('#cover-detail').textContent=errorText(e);$('#editor-cover').hidden=false;$('#editor-cover .spinner').hidden=true;$('#cover-retry').hidden=false;fail(e)});
