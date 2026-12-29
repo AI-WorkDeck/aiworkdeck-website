@@ -38,6 +38,7 @@
     "test:transparency": "REPO=\"$PWD\" D=\"$(mktemp -d)\" sh -c 'cd \"$D\" && npx --yes tsx --tsconfig \"$REPO/tsconfig.json\" \"$REPO/scripts/verify-transparency.mts\"'",
     "test:key-self-revoke": "REPO=\"$PWD\" D=\"$(mktemp -d)\" sh -c 'cd \"$D\" && npx --yes tsx --tsconfig \"$REPO/tsconfig.json\" \"$REPO/scripts/verify-key-self-revoke.mts\"'",
     "test:bridge-key": "REPO=\"$PWD\" D=\"$(mktemp -d)\" sh -c 'cd \"$D\" && npx --yes tsx --tsconfig \"$REPO/tsconfig.json\" \"$REPO/scripts/verify-bridge-key.mts\"'",
+    "test:web-agent-session": "REPO=\"$PWD\" D=\"$(mktemp -d)\" sh -c 'cd \"$D\" && npx --yes tsx --tsconfig \"$REPO/tsconfig.json\" \"$REPO/scripts/verify-web-agent-session.mts\"'",
     "test:sign-in-changes": "REPO=\"$PWD\" D=\"$(mktemp -d)\" sh -c 'cd \"$D\" && npx --yes tsx --tsconfig \"$REPO/tsconfig.json\" \"$REPO/scripts/verify-sign-in-changes.mts\"'",
     "test:account-requests": "REPO=\"$PWD\" D=\"$(mktemp -d)\" sh -c 'cd \"$D\" && npx --yes tsx --tsconfig \"$REPO/tsconfig.json\" \"$REPO/scripts/verify-account-requests.mts\"'",
     "test:review-account": "REPO=\"$PWD\" D=\"$(mktemp -d)\" sh -c 'cd \"$D\" && npx --yes tsx --tsconfig \"$REPO/tsconfig.json\" \"$REPO/scripts/verify-review-account.mts\"'",
