@@ -1,7 +1,35 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { NextConfig } from "next";
-import { webEditorCsp, webShellCsp } from "./lib/web-asset-origin";
+
+/**
+ * Keep self-contained (no ./lib/* imports): packaged `next start` copies `.next` + `next.config.ts` without `lib/`.
+ * Mirrors `lib/web-asset-origin.ts`; runtime switches are also enforced per-request in `middleware.ts`.
+ */
+function buildTimeWebAssetOrigin(): string {
+  const raw = process.env.WEB_ASSET_ORIGIN?.trim() || "";
+  if (!raw) return "";
+  try {
+    const u = new URL(raw);
+    const allowHttp = process.env.NODE_ENV !== "production" && ["127.0.0.1", "localhost", "[::1]"].includes(u.hostname);
+    if (u.protocol !== "https:" && !(u.protocol === "http:" && allowHttp)) return "";
+    if (u.username || u.password || (u.pathname !== "/" && u.pathname !== "") || u.search || u.hash) return "";
+    return u.origin;
+  } catch {
+    return "";
+  }
+}
+
+function webShellCsp(assetOrigin = buildTimeWebAssetOrigin()): string {
+  const connectSrc = assetOrigin ? `'self' blob: ${assetOrigin}` : `'self' blob:`;
+  return `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src ${connectSrc}; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'`;
+}
+
+function webEditorCsp(assetOrigin = buildTimeWebAssetOrigin()): string {
+  const scriptSrc = assetOrigin ? `'self' 'unsafe-inline' 'unsafe-eval' ${assetOrigin}` : `'self' 'unsafe-inline' 'unsafe-eval'`;
+  const connectSrc = assetOrigin ? `'self' blob: ${assetOrigin}` : `'self' blob:`;
+  return `default-src 'self'; script-src ${scriptSrc}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src ${connectSrc}; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'`;
+}
 
 /**
  * Hosts of the brand being built, for the CSP. Read inside headers(), which runs at build time only: `next start`
