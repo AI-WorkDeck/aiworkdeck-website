@@ -51,8 +51,10 @@ CI 用 `release-manifest.json` 记录提交、Node 版本、引擎版本及每�
 
 ```sh
 # 已进入正确站点根目录；确认 .web-previous 指向预期上一版后运行。
+# 脚本会先把新版独有的带哈希 assets/ 与 editor/assets/ 文件只增不覆盖地补入旧目录
+# （同名内容不同则中止且不切链），再原子切回 public/web 软链。
 test -d .web-previous
-node --input-type=module -e 'import fs from "node:fs/promises"; import path from "node:path"; const target=await fs.realpath(".web-previous"); const temp="public/.web-rollback-"+process.pid; await fs.symlink(path.relative(path.resolve("public"),target),temp); await fs.rename(temp,"public/web");'
+node scripts/web-rollback-artifact.mjs .web-previous
 # 按原有流程恢复 .next-old，再 pm2 restart <该站进程> --update-env。
 ```
 
