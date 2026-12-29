@@ -564,7 +564,9 @@ $('#chat-form').addEventListener('submit',e=>{e.preventDefault();submitChat($('#
 $('#chat-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();if(!$('#send-button').disabled)submitChat(e.currentTarget.value)}});
 $('#file-input').addEventListener('change',e=>importFiles([...e.target.files]).catch(fail));
 $('#project-select').addEventListener('change',e=>selectProject(e.target.value).catch(e=>{render();fail(e)}));
-$('#font-size').addEventListener('change',e=>{if(!activeAgentRun&&!importing&&e.target.value)state.session.command('format_selection',{sizePt:Number(e.target.value),atCursor:true}).catch(fail)});
+$('#font-size').addEventListener('change',e=>{if(!activeAgentRun&&!importing&&e.target.value)state.session.command('format_selection',{fontSize:Number(e.target.value),atCursor:true}).catch(fail)});
+// The menu does not follow the caret: left on 16, choosing 16 for the next passage would do nothing.
+$('#font-size').addEventListener('blur',e=>{e.target.value=''});
 $('#review-mode').addEventListener('change',e=>!activeAgentRun&&!importing&&state.session.run(()=>state.session.exec('set_revision_view',{mode:e.target.value})).catch(fail));
 window.addEventListener('beforeunload',e=>{if(!leavingScope&&(state.session?.atRisk||activeAgentRun||importing)){e.preventDefault();e.returnValue=''}});
 window.addEventListener('pagehide',()=>state.session?.save().catch(()=>{}));
