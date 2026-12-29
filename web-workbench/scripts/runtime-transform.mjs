@@ -14,5 +14,6 @@ export function mapRuntimeTransport(code, transportModule) {
     '    await runtimeTransport.ready\n    if (disposed) return\n    const Module = {\n      ...runtimeTransport.hooks,');
   replace('dispose = () => { if (disposed) return; disposed = true; resizeObserver.disconnect() }',
     'dispose = () => { if (disposed) return; disposed = true; runtimeTransport.dispose(); resizeObserver.disconnect() }');
-  return `import {startRuntimeTransport} from ${JSON.stringify(transportModule)};\n` + code;
+  replace("        log('soffice.js loaded", "        guardEvents(globalThis)\n        log('soffice.js loaded");
+  return `import {startRuntimeTransport, guardEvents} from ${JSON.stringify(transportModule)};\n` + code;
 }
