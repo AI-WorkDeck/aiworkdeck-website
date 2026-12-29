@@ -29,7 +29,7 @@
     },
     "termsUpdate": {
       "title": "Kebijakan Privasi telah berubah",
-      "change": "Yang berubah: Kebijakan Privasi kini menjelaskan di mana hal-hal yang diingat AI dalam suatu perkara disimpan, dan bahwa kebiasaan pribadi yang memuat nama atau nomor perkara disimpan di memori perkara tersebut, tempat anggota proyek lainnya, kecuali klien, dapat melihatnya. Kebijakan ini juga menjelaskan cara server kami mencari negara atau wilayah Anda dari alamat permintaan untuk menentukan model AI yang boleh ditawarkan: hanya kode negara yang disimpan, di memori, paling lama 6 jam.",
+      "change": "Yang berubah: Kebijakan Privasi kini menjelaskan di mana hal-hal yang diingat AI dalam suatu perkara disimpan, dan bahwa kebiasaan pribadi yang memuat nama atau nomor perkara disimpan di memori perkara tersebut, tempat anggota proyek lainnya, kecuali klien, dapat melihatnya. Kebijakan ini juga menjelaskan cara server kami mencari negara atau wilayah Anda dari alamat permintaan untuk menentukan model AI yang boleh ditawarkan: hanya kode negara, beserta nomor akun Anda dan waktunya, yang disimpan di memori, paling lama 6 jam.",
       "agreeBody": "Dengan memilih \"Setuju\", Anda menerima {terms} yang berlaku dan menyatakan telah membaca {privacy} yang baru.",
       "declineBody": "Anda juga dapat memutuskan nanti: persetujuan hanya diperlukan sebelum melakukan pembayaran baru di situs web. Semua yang lain tetap berfungsi.",
       "required": "Pilih \"Setuju\" sebelum membayar di situs web. Semua yang lain tetap berfungsi.",

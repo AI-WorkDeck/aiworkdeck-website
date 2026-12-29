@@ -29,7 +29,7 @@
     },
     "termsUpdate": {
       "title": "Het Privacybeleid is gewijzigd",
-      "change": "Wat er is gewijzigd: in het Privacybeleid staat nu waar wordt opgeslagen wat de AI in een zaak onthoudt, en dat een persoonlijke gewoonte met de naam of een nummer van de zaak wordt opgeslagen in het geheugen van die zaak, waar de andere leden van het project, behalve cliënten, die kunnen zien. Ook staat erin hoe onze server aan de hand van het adres van een verzoek uw land of regio opzoekt om te bepalen welke AI-modellen mogen worden aangeboden: alleen de landcode wordt bewaard, in het werkgeheugen, maximaal 6 uur.",
+      "change": "Wat er is gewijzigd: in het Privacybeleid staat nu waar wordt opgeslagen wat de AI in een zaak onthoudt, en dat een persoonlijke gewoonte met de naam of een nummer van de zaak wordt opgeslagen in het geheugen van die zaak, waar de andere leden van het project, behalve cliënten, die kunnen zien. Ook staat erin hoe onze server aan de hand van het adres van een verzoek uw land of regio opzoekt om te bepalen welke AI-modellen mogen worden aangeboden: alleen de landcode wordt bewaard, met uw accountnummer en het tijdstip, in het werkgeheugen, maximaal 6 uur.",
       "agreeBody": "Als u ‘Akkoord’ kiest, accepteert u de huidige {terms} en bevestigt u dat u het nieuwe {privacy} hebt gelezen.",
       "declineBody": "U kunt ook later beslissen: u hoeft alleen akkoord te gaan voordat u op de website een nieuwe betaling doet. Al het andere blijft werken.",
       "required": "Kies ‘Akkoord’ voordat u op de website betaalt. Al het andere blijft werken.",

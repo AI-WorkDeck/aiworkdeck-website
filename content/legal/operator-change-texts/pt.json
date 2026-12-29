@@ -29,7 +29,7 @@
     },
     "termsUpdate": {
       "title": "A Política de Privacidade mudou",
-      "change": "O que mudou: a Política de Privacidade agora informa onde fica salvo o que a AI memoriza em um caso e que um hábito pessoal que menciona o nome ou os números do caso é salvo na memória desse caso, onde os outros membros do projeto, exceto os clientes, podem vê-lo. Também explica como o nosso servidor identifica o seu país ou região a partir do endereço de um pedido para decidir que modelos de IA pode oferecer: guarda apenas o código do país, em memória, durante um máximo de 6 horas.",
+      "change": "O que mudou: a Política de Privacidade agora informa onde fica salvo o que a AI memoriza em um caso e que um hábito pessoal que menciona o nome ou os números do caso é salvo na memória desse caso, onde os outros membros do projeto, exceto os clientes, podem vê-lo. Também explica como o nosso servidor identifica o seu país ou região a partir do endereço de um pedido para decidir que modelos de IA pode oferecer: guarda apenas o código do país, com o número da sua conta e a hora, em memória, durante um máximo de 6 horas.",
       "agreeBody": "Ao escolher “Concordar”, você aceita os {terms} em vigor e confirma que leu a nova {privacy}.",
       "declineBody": "Você também pode decidir depois: só é preciso concordar antes de fazer um novo pagamento no site. Todo o resto continua funcionando.",
       "required": "Escolha “Concordar” antes de pagar no site. Todo o resto continua funcionando.",
