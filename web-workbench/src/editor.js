@@ -53,11 +53,28 @@ export class EditorSession{
   // an independent autosave signal; revision checks below remain authoritative.
   this.inputChanged=()=>{this.agent.invalidate();this.scheduleSave()};
   this.inputKey=e=>{const plain=!e.metaKey&&!e.ctrlKey&&!e.altKey;const editShortcut=(e.metaKey||e.ctrlKey)&&['x','v','z','y','b','i','u'].includes(e.key.toLowerCase());if(plain&&(e.key.length===1||['Backspace','Delete','Enter','Tab'].includes(e.key))||editShortcut){this.agent.invalidate();this.scheduleSave()}};
+  // Edits the lists above do not cover (menu commands, other shortcuts, dragging on the ruler) are only known once the
+  // engine says so, up to half a second later. Until a revision check settles it, leaving must ask (dev-board#2812).
+  this.gestureKey=e=>{
+   const key=e.key.toLowerCase(),still=['shift','control','alt','meta','capslock','escape'].includes(key)||!e.altKey&&/^(arrow|home$|end$|page)/.test(key)||(e.metaKey||e.ctrlKey)&&!e.altKey&&['a','c'].includes(key);
+   // Keys the engine does not take, such as the browser's own reload shortcut, are not cancelled.
+   if(!still)setTimeout(()=>{if(e.defaultPrevented)this.suspectEdit()});
+  };
+  let pressed=null,menuClicks=0;
+  this.gesturePointer=e=>{
+   if(e.type==='pointerdown'){if(e.button===2)menuClicks=3;pressed={x:e.clientX,y:e.clientY,menu:e.button===0&&menuClicks-->0};return}
+   // Paste from the menu waits for the clipboard: measured 0.5 to 0.8 s before it reaches the document.
+   if(pressed?.menu)this.suspectEdit(1200);
+   else if(pressed&&Math.hypot(e.clientX-pressed.x,e.clientY-pressed.y)>3)this.suspectEdit();
+   pressed=null;
+  };
+  const gestures=[['keydown',this.gestureKey],['pointerdown',this.gesturePointer],['pointerup',this.gesturePointer],['pointercancel',this.gesturePointer]];
   this.attachInput=()=>{
    this.detachInput?.();const doc=this.frame.contentDocument;if(!doc)return;
    for(const type of ['input','compositionend','paste','cut','drop'])doc.addEventListener(type,this.inputChanged,true);
    doc.addEventListener('keydown',this.inputKey,true);
-   this.detachInput=()=>{for(const type of ['input','compositionend','paste','cut','drop'])doc.removeEventListener(type,this.inputChanged,true);doc.removeEventListener('keydown',this.inputKey,true)};
+   for(const [type,listener] of gestures)doc.addEventListener(type,listener,true);
+   this.detachInput=()=>{for(const type of ['input','compositionend','paste','cut','drop'])doc.removeEventListener(type,this.inputChanged,true);doc.removeEventListener('keydown',this.inputKey,true);for(const [type,listener] of gestures)doc.removeEventListener(type,listener,true)};
   };
   this.frame.addEventListener('load',this.attachInput);
   this.frame.src=`/web/editor/editor.html?lowa=/web/editor/lowa/&uilang=${language==='en'?'en-US':'zh-CN'}${fonts?`&fonts=${encodeURIComponent(fonts.join(','))}`:''}`;container.append(this.frame);
@@ -70,10 +87,24 @@ export class EditorSession{
   if(error){this.rejectBoot(Error(error));this.onBoot({status:error==='EDITOR_DISPOSED'?'disposed':'error',phase:this.bootPhase,error});this.releaseFrame()}
   else{this.onBoot({status:'ready',phase:this.bootPhase});this.resolveBoot()}
  }
- releaseFrame(){if(this.disposed)return;this.disposed=true;clearTimeout(this.timer);this.detachInput?.();this.frame.removeEventListener('load',this.attachInput);this.unsubscribe?.();this.executor.dispose();this.frame.remove()}
+ releaseFrame(){if(this.disposed)return;this.disposed=true;clearTimeout(this.timer);clearTimeout(this.suspectTimer);this.detachInput?.();this.frame.removeEventListener('load',this.attachInput);this.unsubscribe?.();this.executor.dispose();this.frame.remove()}
  emit(status,error=null){this.status=status;this.error=error;this.onState({status,error,file:this.file,dirty:this.dirty})}
  scheduleSave({notice=false}={}){if(this.loading||!this.file)return;this.markDirty({notice});clearTimeout(this.timer);if(this.agent?.current?.unknown)return;this.timer=setTimeout(()=>this.save().catch(()=>{}),900)}
  engineModified(){this.scheduleSave({notice:true})}
+ /** True while leaving could lose something: unsaved, or a gesture that may have edited is still being checked. */
+ get atRisk(){return !!(this.dirty||this.suspected)}
+ // Changes nothing the user or an AI run can see: only the check below may mark the document unsaved.
+ suspectEdit(settle=150){
+  if(this.loading||!this.file||this.disposed)return;
+  const now=Date.now();this.suspectUntil=Math.max(this.suspected?this.suspectUntil:0,now+settle);this.suspected=true;
+  clearTimeout(this.suspectTimer);const timer=this.suspectTimer=setTimeout(()=>void this.checkSuspected(timer).catch(()=>{}),this.suspectUntil-now);
+ }
+ checkSuspected(timer=this.suspectTimer){return this.run(async()=>{
+  if(timer!==this.suspectTimer||this.disposed||!this.file)return;
+  const moved=await this.readRevision().then(revision=>revision!==this.savedRevision,()=>true);
+  if(moved&&!this.dirty&&!this.disposed)this.engineModified();
+  if(timer===this.suspectTimer)this.suspected=false;
+ })}
  // Every change marks the document unsaved at once. `signalled` records whether anything other than the engine's own
  // "modified" notice did so: the engine also sends that notice when only the window size changed (dev-board#2794).
  markDirty({notice=false}={}){if(!notice)this.signalled=true;this.dirty=true;this.generation++;this.emit('dirty')}
@@ -144,6 +175,7 @@ export class EditorSession{
    await this.exec('set_zoom',{value:fitZoom(this.frame.clientWidth)});
    await this.exec('set_revision_view',{mode:'all'});
    this.savedRevision=await this.readRevision();
+   clearTimeout(this.suspectTimer);this.suspected=false;
    this.emit('saved');
   }catch(e){this.file=null;this.savedRevision=null;this.dirty=false;this.recoveryBytes=null;this.frame.hidden=true;this.emit('error',e.message);throw e}finally{this.loading=false}
  },{busy:true})}
