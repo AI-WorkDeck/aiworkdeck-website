@@ -362,7 +362,14 @@ async function links(offered: 'zh' | 'en', not: 'zh' | 'en') {
   assert.equal(go('/start').location, `${o}/${offered}/start`);
   assert.equal(go(`/${not}/account?checkout=success`).location, `${o}/${offered}/account?checkout=success`, 'an old link in a language that is not offered');
   assert.equal(go(`/${not}`).location, `${o}/${offered}`);
-  for (const tag of ['en-US', 'zh-TW']) assert.equal(go(`/${tag}/account`).location, `${o}/${offered}/account`, `/${tag} is a language, not a page`);
+  for (const tag of ['en-US', 'zh-TW', 'EN-us', 'zh_HK', 'zh-Hant-TW', 'pt-BR', 'es-419', not.toUpperCase()]) {
+    assert.equal(go(`/${tag}/account?tab=billing`).location, `${o}/${offered}/account?tab=billing`, `/${tag} is a language, not a page`);
+    assert.equal(go(`/${tag}`).location, `${o}/${offered}`, `/${tag} alone`);
+  }
+  // Pages whose name only starts like a language keep their whole address.
+  for (const page of ['it-support', 'it-guide/setup', 'id-card', 'ms-word', 'ms-office/addin', 'de-facto', 'de-dup', 'hi-fi', 'ar-vr', 'ko-fi', 'tr-2026', 'fr-101', 'nl-query', offered === 'zh' ? 'en-route' : 'zh-guide']) {
+    assert.equal(go(`/${page}`).location, `${o}/${offered}/${page}`, `/${page} is a page, not a language`);
+  }
   assert.equal(go('/pt/pricing').location, `${o}/${offered}/pricing`);
   assert.equal(go(`/${offered}/account`).location, null);
 

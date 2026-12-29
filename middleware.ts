@@ -4,6 +4,7 @@ import {
     extractGeoCountry,
     i18n,
     isLocaleNotOffered,
+    isRealLanguageTag,
     LANG_COOKIE,
     matchCountryToLocale,
     matchLanguageTagToLocale,
@@ -189,7 +190,7 @@ export function middleware(request: NextRequest) {
             return NextResponse.redirect(url, 308);
         }
         // Old or foreign links to a language the brand does not offer (/en, /en-US). Not permanent: it may offer it later.
-        if (isLocaleNotOffered(isTag ? first.toLowerCase().split(/[-_]/)[0] : first)) {
+        if (isLocaleNotOffered((isRealLanguageTag(first) ? first.split(/[-_]/)[0] : first).toLowerCase())) {
             const url = request.nextUrl.clone();
             url.pathname = `/${[resolveRequestLocale(request), ...rest].join('/')}`;
             return NextResponse.redirect(url);
