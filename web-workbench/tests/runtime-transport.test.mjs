@@ -124,8 +124,20 @@ test('build adaptation composes with fonts and rejects every changed pinned inse
   assert.ok(mapped.indexOf('await runtimeTransport.ready') > mapped.indexOf('await Promise.all(fontList'));
   assert.match(mapped,/onRuntimeInitialized: function/);
   assert.match(mapped,/runtimeTransport\.dispose\(\); resizeObserver\.disconnect/);
-  for (const marker of ['    let dispose = () => {}','    const injections = []','    const Module = {','dispose = () => { if (disposed) return; disposed = true; resizeObserver.disconnect() }']) {
+  assert.match(mapped,/new Blob\(\s*\[(?:(?!enginePrelude)[^\]])*\+ langShim \+ "importScripts/); // workers keep Atomics.waitAsync
+  assert.match(mapped,/ready = true\n\s+if \(isFirefox\) \{[^}]+\} else resizeCanvas\(true\)/);
+  assert.ok(mapped.indexOf('(0, eval)(enginePrelude)') < mapped.indexOf("s.src = sofficeBaseUrl + 'soffice.js'"));
+  for (const marker of ['    let dispose = () => {}','    const injections = []','    const Module = {','dispose = () => { if (disposed) return; disposed = true; resizeObserver.disconnect() }','        resizeCanvas(true)\n']) {
     assert.throws(() => mapRuntimeTransport(source.replace(marker,marker + '\n' + marker),'/runtime.js'),/pinned runtime boot block/);
     assert.throws(() => mapRuntimeTransport(source.replace(marker,''),'/runtime.js'),/pinned runtime boot block/);
+  }
+});
+
+test('only Firefox loses Atomics.waitAsync', async t => {
+  const own = Object.getOwnPropertyDescriptor(globalThis,'navigator');
+  t.after(() => own ? Object.defineProperty(globalThis,'navigator',own) : delete globalThis.navigator);
+  for (const [name,userAgent,prelude] of [['firefox','Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0','Atomics.waitAsync=undefined;'],['chrome','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36','']]) {
+    Object.defineProperty(globalThis,'navigator',{value:{userAgent},configurable:true});
+    assert.equal((await import('../src/firefox.js?' + name)).enginePrelude,prelude);
   }
 });

@@ -10,7 +10,9 @@ function brandHosts() {
   const { sites } = JSON.parse(fs.readFileSync(path.join(process.cwd(), "lib/brand.generated.json"), "utf8"));
   const enabled = [sites.cn, sites.intl].filter((site) => site?.enabled);
   const download = enabled.filter((site) => site.hosts.downloads);
+  const own = process.env.NEXT_PUBLIC_AWD_SITE === "intl" ? sites.intl : sites.cn; // SITE_ID of lib/site-config.ts
   return {
+    addin: process.env.NEXT_PUBLIC_AWD_ADDIN_ORIGIN_OVERRIDE?.trim() || own?.hosts?.cloudBackend || "",
     sites: enabled.flatMap((site) => [site.web.origin, ...(site.web.aliases ?? [])]).join(" "),
     downloads: download.map((site) => ` ${site.hosts.downloads}`).join(""),
     media: download.map((site) => ` ${site.hosts.downloads} ${site.web.origin}`).join(""),
@@ -247,6 +249,11 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: contentSecurityPolicy("* file:") },
           { key: "X-Frame-Options", value: "ALLOWALL" },
         ],
+      },
+      // The remote workbench page talks to this site's own cloud backend; the rest of /web stays local (dev-board#1918).
+      {
+        source: "/web/remote",
+        headers: [{ key: "Content-Security-Policy", value: `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: ${brandHosts().addin}; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'` }],
       },
     ];
   },

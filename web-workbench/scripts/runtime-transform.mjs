@@ -14,5 +14,9 @@ export function mapRuntimeTransport(code, transportModule) {
     '    await runtimeTransport.ready\n    if (disposed) return\n    const Module = {\n      ...runtimeTransport.hooks,');
   replace('dispose = () => { if (disposed) return; disposed = true; resizeObserver.disconnect() }',
     'dispose = () => { if (disposed) return; disposed = true; runtimeTransport.dispose(); resizeObserver.disconnect() }');
-  return `import {startRuntimeTransport} from ${JSON.stringify(transportModule)};\n` + code;
+  replace("    const s = document.createElement('script')","    if (enginePrelude) (0, eval)(enginePrelude)\n    const s = document.createElement('script')");
+  // Firefox takes long to set up the worker's first frame. A resize handled meanwhile makes the page and the worker
+  // wait for each other for good. openInEditor sends one after the document is loaded, so this early one can go.
+  replace("        resizeCanvas(true)\n","        if (isFirefox) { lastWidth = canvas.clientWidth; lastHeight = canvas.clientHeight } else resizeCanvas(true)\n");
+  return `import {startRuntimeTransport, enginePrelude, isFirefox} from ${JSON.stringify(transportModule)};\n` + code;
 }

@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {encodeFontRepresentations,mapEngineAddress,mapFontRequests,mapFontFetching,mapLateFontAliases,mapSystemFonts} from './asset-representations.mjs';
 import {mapRuntimeTransport} from './runtime-transform.mjs';
+import {mapCaretLineHeight,mapImeCaret} from './ime-caret-transform.mjs';
 import {resourceSizes} from './progress-sizes.mjs';
 import {ENGINE_BASE,FONT_URLS} from '../src/engine.js';
 import {addressModule,contentId,publishedAssets,publishedNames} from './published-names.mjs';
@@ -31,8 +32,8 @@ for(const [name,pin] of Object.entries(assets.files)){
 const sizes=await resourceSizes(assetDir,assets);
 // The editor page first: the workbench opens it under a name made from everything in its folder.
 const editorDir=path.join(root,'.cache/editor-page');
-await build({configFile:false,root:path.join(root,'vendor/core/frontend/src/zetaoffice'),base:'./',plugins:[brandPlugin(brand),{name:'web-editor-transport',transform(code,id){if(id===path.join(root,'vendor/core/frontend/src/zetaoffice/editor-main.js'))return `import {configureBootProgress} from ${JSON.stringify(path.join(root,'src/load-progress.js'))};\nconfigureBootProgress(${JSON.stringify(sizes)});\n`+mapEngineAddress(mapSystemFonts(code),ENGINE_BASE);if(id===path.join(root,'vendor/core/frontend/src/zetaoffice/bundled-fonts.js'))return mapFontRequests(code,FONT_URLS);if(id===path.join(root,'vendor/core/frontend/src/composables/zetaOfficeBoot.js'))return mapRuntimeTransport(mapFontFetching(mapLateFontAliases(code,BUNDLED_FACES),path.join(root,'src/font-transport.js')),path.join(root,'src/runtime-transport.js'))}}],build:{outDir:editorDir,emptyOutDir:true,target:'esnext',rollupOptions:{input:path.join(root,'vendor/core/frontend/src/zetaoffice/editor.html')}}});
-for(const name of ['office_thread.js','zeta.js']){const file=path.join(editorDir,name);await fs.writeFile(file,brandEditor(await fs.readFile(file,'utf8'),brand))}
+await build({configFile:false,root:path.join(root,'vendor/core/frontend/src/zetaoffice'),base:'./',plugins:[brandPlugin(brand),{name:'web-editor-transport',transform(code,id){if(id===path.join(root,'vendor/core/frontend/src/zetaoffice/editor-main.js'))return `import {configureBootProgress} from ${JSON.stringify(path.join(root,'src/load-progress.js'))};\nconfigureBootProgress(${JSON.stringify(sizes)});\n`+mapEngineAddress(mapSystemFonts(code),ENGINE_BASE);if(id===path.join(root,'vendor/core/frontend/src/zetaoffice/bundled-fonts.js'))return mapFontRequests(code,FONT_URLS);if(id===path.join(root,'vendor/core/frontend/src/composables/zetaOfficeBoot.js'))return mapRuntimeTransport(mapFontFetching(mapLateFontAliases(code,BUNDLED_FACES),path.join(root,'src/font-transport.js')),path.join(root,'src/runtime-transport.js'));if(id===path.join(root,'vendor/core/frontend/src/composables/zetaOfficeImeOverlay.js'))return mapImeCaret(code)}}],build:{outDir:editorDir,emptyOutDir:true,target:'esnext',rollupOptions:{input:path.join(root,'vendor/core/frontend/src/zetaoffice/editor.html')}}});
+for(const name of ['office_thread.js','zeta.js']){const file=path.join(editorDir,name);const code=await fs.readFile(file,'utf8');await fs.writeFile(file,brandEditor(name==='office_thread.js'?mapCaretLineHeight(code):code,brand))}
 const pageFiles=(await fs.readdir(editorDir,{recursive:true,withFileTypes:true})).filter(e=>e.isFile()).map(e=>path.relative(editorDir,path.join(e.parentPath,e.name)));
 const pageHashes={};for(const name of pageFiles)pageHashes[name.replaceAll(path.sep,'/')]=sha256(await fs.readFile(path.join(editorDir,name)));
 const pageFolder=`editor/v/${contentId(pageHashes)}`;
