@@ -14,11 +14,12 @@ type HeaderRule = { source: string; headers: Array<{ key: string; value: string 
 
 function matchSource(pattern: string, pathname: string): boolean {
   if (pattern === pathname) return true;
-  // Convert Next.js :path* wildcard segments into a regex.
+  // Convert Next.js :param* wildcard and :param single-segment tokens into a regex.
   const escaped = pattern
     .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-    .replace(/\/:path\*$/, '(?:/.*)?')
-    .replace(/:path\*/g, '.*');
+    .replace(/\/:[a-zA-Z0-9_]+\*$/, '(?:/.*)?')
+    .replace(/:[a-zA-Z0-9_]+\*/g, '.*')
+    .replace(/:[a-zA-Z0-9_]+/g, '[^/]+');
   return new RegExp(`^${escaped}$`).test(pathname);
 }
 
@@ -44,10 +45,18 @@ const immutablePaths = [
   '/web/editor/lowa/soffice.data',
   '/web/editor/lowa/soffice.js',
   '/web/editor/lowa/soffice.data.js.metadata',
+  // Versioned engine subdirectories (future core upgrades, without hardcoding any version)
+  '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.wasm',
+  '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.data',
+  '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.js',
+  '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.worker.js',
+  '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.data.js.metadata',
   '/web/editor/compressed/cjk.ttc',
   '/web/editor/compressed/cjk-serif.otf',
   '/web/editor/compressed/cjk-kai.ttf',
   '/web/editor/compressed/cjk-fangsong.ttf',
+  // Future versioned/renamed compressed fonts under /web/editor/compressed/
+  '/web/editor/compressed/v2/cjk.ttc',
 ];
 
 for (const p of immutablePaths) {
@@ -79,6 +88,7 @@ const mutablePaths = [
   '/web/editor/house-default.json',
   '/web/editor/sysfonts/enabled.json',
   '/web/editor/lowa/.encodings.json',
+  '/web/editor/lowa/24.2.8-zh-r16-1g/.encodings.json',
   '/web/release-manifest.json',
   '/web/asset-manifest.json',
   '/web/source-manifest.json',

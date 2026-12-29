@@ -157,17 +157,32 @@ const nextConfig: NextConfig = {
         source: "/web/editor/assets/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      // Pinned / versioned LOWA engine directory (/web/editor/lowa/* and future /web/editor/lowa/<ver>/*)
+      // and compressed font directory (/web/editor/compressed/*). Match by directory pattern rather than
+      // hardcoding engine versions or font filenames so engine/font upgrades keep 1-year immutable caching
+      // without serving stale files; .encodings.json stays no-cache via the explicit overrides below.
+      {
+        source: "/web/editor/lowa/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/web/editor/lowa/.encodings.json",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
+      {
+        source: "/web/editor/lowa/:version/.encodings.json",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
+      {
+        source: "/web/editor/compressed/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
       // Manifest pins these bytes as Brotli, not an uncompressed WASM/data file.
-      // All four engine assets and four compressed fonts below are SHA-256 pinned in
-      // web-workbench/asset-manifest.json and deploy-locked by scripts/web-install-artifact.mjs
-      // (engine/font changes must move to new versioned URLs). Unhashed editor scripts
-      // (office_thread.js, zeta.js, house-default.js), HTML, and manifests keep no-cache.
       {
         source: "/web/editor/lowa/soffice.wasm",
         headers: [
           { key: "Content-Type", value: "application/wasm" },
           { key: "Content-Encoding", value: "br" },
-          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
         ],
       },
       {
@@ -175,16 +190,7 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Content-Type", value: "application/octet-stream" },
           { key: "Content-Encoding", value: "br" },
-          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
         ],
-      },
-      {
-        source: "/web/editor/lowa/soffice.js",
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
-      },
-      {
-        source: "/web/editor/lowa/soffice.data.js.metadata",
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       // Explicit compressed paths keep original font URLs safe during upgrades/rollback.
       ...["cjk.ttc", "cjk-serif.otf", "cjk-kai.ttf", "cjk-fangsong.ttf"].map((font) => ({
@@ -192,7 +198,6 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Content-Encoding", value: "br" },
           { key: "Content-Type", value: font.endsWith(".ttf") ? "font/ttf" : "font/otf" },
-          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
         ],
       })),
       // 头像是匿名公开图片（见 app/api/avatar/[userId]/route.ts 顶部注释），
