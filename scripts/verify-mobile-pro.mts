@@ -93,6 +93,8 @@ function verifyAppSign(p: { appId: string; timeStamp: string; nonceStr: string; 
 
 
 const resolveBody = siteConfig.id === 'intl' ? { email: 'mobile-pro@test.local' } : { phone: '13800138777' };
+const { agreedAccount } = await import('./agreed-account.mjs');
+agreedAccount(resolveBody);
 const accountId = (await (await POST(req({ action: 'resolve', ...resolveBody, create: true }))).json()).accountId as string;
 assert.ok(accountId);
 const quote = async () => (await POST(req({ action: 'pro-quote', accountId }))).json();

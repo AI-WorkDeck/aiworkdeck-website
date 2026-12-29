@@ -160,7 +160,6 @@ export function CircleAdmin({ onNeedLogin }: { onNeedLogin: () => void }) {
     return (
         <div className="flex flex-col gap-8">
             <SectionHeader
-                eyebrow={`计费线 · Circle · ${copy[site]}`}
                 title="Circle 联盟律所"
                 description="律所用户凭邀请码绑定：显示名加后缀、按律所毛利计费、绑定时送一笔仅限 DeepSeek 的额度。毛利 1.0 = 按成本价、不加价（Circle 律所通常如此）。"
                 actions={<>

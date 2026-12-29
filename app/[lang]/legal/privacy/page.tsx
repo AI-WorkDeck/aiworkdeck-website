@@ -1,12 +1,16 @@
 import type { Metadata } from 'next';
 import { Locale } from '@/i18n-config';
+import { versionLinks } from '@/content/legal/version-links';
+import { VersionLinks } from '@/components/legal/VersionLinks';
 import { LegalDoc } from '@/components/legal/LegalDoc';
 import { loadLegalDoc } from '@/content/legal';
 import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy';
+import { cnUpdateNote } from '@/content/legal/update-note-cn';
+import { privacyNotice } from '@/content/legal/privacy-notice';
 import { pageAlternates } from '@/lib/page-metadata';
 
 /**
- * 先按站点、再按语言。两站的数据控制者相同，法律框架（个人信息保护法 / GDPR）
+ * 先按站点、再按语言。两站的数据控制者、法律框架（个人信息保护法 / GDPR）
  * 与跨境传输事实都不同——`generateMetadata` 与页面本体必须走同一个出口。
  *
  * 四份文本的 section id 跨站点保持一致，尤其 `cross-border`：
@@ -35,8 +39,9 @@ export default async function PrivacyPage({
     const { lang } = await params;
     const { doc, referenceNotice } = await loadLegalDoc('privacy', lang);
     const links = mobilePrivacyLinks(lang);
-    return <LegalDoc doc={doc} referenceNotice={referenceNotice} relatedResources={
+    return <LegalDoc doc={doc} notice={cnUpdateNote('privacy', lang) ?? privacyNotice(lang)?.text} referenceNotice={referenceNotice} relatedResources={
         <nav aria-label={links.related} className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-king-forest">
+            <VersionLinks links={versionLinks('privacy', lang)} />
             <a className="underline" href={`/${lang}/legal/mobile-privacy`}>{links.mobile}</a>
             <a className="underline" href={`/${lang}/legal/mobile-account-deletion`}>{links.deletion}</a>
         </nav>

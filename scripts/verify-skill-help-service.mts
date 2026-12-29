@@ -29,7 +29,7 @@ const serverOnly = require.resolve('server-only');
 require.cache[serverOnly] = { id: serverOnly, filename: serverOnly, loaded: true, exports: {} } as NodeJS.Module;
 
 const asked: string[] = [];
-let body: { provider?: unknown } = {};
+let body: { provider?: unknown; service_tier?: unknown } = {};
 /** What the service answers next; undefined = an ordinary short answer. */
 let reply: (() => Response | Promise<Response>) | undefined;
 const price = (type: string, value: number) => ({ type, price: value, price_unit: '每百万tokens' });
@@ -70,6 +70,7 @@ for (const user of ['ordinary', 'postpaid']) for (const [name, { post, body: sen
     assert.equal(res.status, 200, `${user} ${name}: ${text.slice(0, 200)}`);
     assert.equal(asked.length, before + 1, `${user} ${name}: one request`);
     assert.deepEqual(body.provider, PROVIDER, `${user} ${name}`);
+    assert.equal(body.service_tier, cn ? undefined : 'default', `${user} ${name}`);
 }
 // ---- Nothing that was asked or answered reaches the log ----
 const QUESTION = 'question-text-marker', ANSWER = 'answer-text-marker';
@@ -151,7 +152,7 @@ const { SubmitForm } = await import('@/app/[lang]/skills/submit/SubmitForm');
 for (const lang of i18n.locales) {
     const dict = await getDictionary(lang);
     const html = renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: {} as never }, createElement(SubmitForm, { lang, dict } as never)));
-    const sentences = [...html.matchAll(/<label\b[^>]*>(?:(?!<\/label>)[^])*?<a [^>]*href="[^"]*\/legal\/privacy#cross-border"/g)].map(m => m[0]);
+    const sentences = [...html.matchAll(cn ? /<label\b[^>]*>(?:(?!<\/label>)[^])*?<a [^>]*href="[^"]*\/legal\/ai-models"/g : /<label\b[^>]*>(?:(?!<\/label>)[^])*?<a [^>]*href="[^"]*\/legal\/privacy#cross-border"/g)].map(m => m[0]);
     assert.equal(sentences.length, 2, `${lang}: one sentence for the draft and one for the chat`);
     for (const sentence of sentences) for (const service of SERVICES) assert.equal(service.name.test(sentence), service === used[0], `${lang}: ${sentence}`);
 }

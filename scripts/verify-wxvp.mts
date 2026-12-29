@@ -75,8 +75,11 @@ function identifier(): Record<string, string> {
         : { phone: `1380013${String(8000 + seq).padStart(4, '0')}` };
 }
 
+const { agreedAccount } = await import('./agreed-account.mjs');
 async function newAccount(): Promise<string> {
-    const res = await POST(req({ action: 'resolve', ...identifier(), create: true }));
+    const who = identifier();
+    agreedAccount(who);
+    const res = await POST(req({ action: 'resolve', ...who, create: true }));
     assert.strictEqual(res.status, 200);
     return (await res.json()).accountId as string;
 }

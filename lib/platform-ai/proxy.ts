@@ -1,18 +1,19 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { randomUUID } from 'crypto';
-import { zeroRetentionRouting } from './zero-retention';
+import { zeroRetentionCallPrice, zeroRetentionRouting } from './zero-retention';
 import { hasCacheWrite, platformModels, usageCostCnyExact, type PlatformModel } from './catalog';
 import { bailianModelConstraints, bailianConfig, deepseekConfig, deepseekConfigured, isDeepSeekModelId, mapToDeepSeekUpstreamModel, platformProvider } from './config';
-import { retireOpenRouter, reserve, turnTagFrom, authorizeReserve, submitted, pending, saveReceipt, concludeReceipt, requestRow, release } from './billing';
+import { retireOpenRouter, reserve, reserveCostCny, turnTagFrom, authorizeCostCny, authorizeReserve, submitted, pending, prepareToQueue, payloadHash, saveReceipt, concludeReceipt, requestRow, release } from './billing';
+import { reserveInTurn, sendInTurn } from './queue';
 import { trialBlockReason } from '../trial';
 import { InsufficientCreditsError } from '../credits';
 import { pickLangText, resolveRequestLocale } from '../api-locale';
 import { canCircleUserCallOverseasModel } from '../circle-firms';
-import { getAiConfig } from '../ai-config';
+import { getAiConfig, getExchangeRateInfo } from '../ai-config';
 import { bqtLinkedLawyer } from '../bqt-member';
 import { aiRegion, modelAllowed } from './ai-region';
-import { toNumber, type Dec } from '../ai-carry';
+import { mul, toNumber, type Dec } from '../ai-carry';
 type Obj=Record<string,any>;
 export class AiGatewayError extends Error { constructor(public code:string,public status=400){super(code);} }
 const errors:Record<string,[string,string]>={
@@ -143,8 +144,11 @@ export function receiptKeeper(userId:string,id:string,priceOf:(usage:Obj)=>Dec) 
     fail(){try{conclude(false);}catch(e){console.warn(`[platform-ai] receipt not concluded requestId=${id}: ${e instanceof Error?e.message:'unknown'}`);}},
   };
 }
-/** Disconnect detaches delivery but continues the bounded upstream read to obtain the receipt. */
-export async function chatCompletion(userId:string,request:Request,fetcher:typeof fetch=fetch):Promise<Response> {
+/**
+ * Disconnect detaches delivery but continues the bounded upstream read to obtain the receipt. `stillAllowed` is asked again when the turn
+ * comes: the account can be closed or its key revoked while the request waits.
+ */
+export async function chatCompletion(userId:string,request:Request,fetcher:typeof fetch=fetch,stillAllowed:()=>boolean=()=>true):Promise<Response> {
   const isBailian=platformProvider()==='bailian';
   // BQT lawyers are gated by BQT preflight, not by the local-credits trial.
   if(!bqtLinkedLawyer(userId)&&trialBlockReason(userId))throw new AiGatewayError('no_credits',402);
@@ -152,7 +156,7 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
   if(isBailian&&raw?.model==='qwen-image-3.0') {
     const config=bailianConfig();if(!config.apiKey||!config.baseUrl)throw new AiGatewayError('not_configured',503);
     const { imageCompletion }=await import('./images');
-    return imageCompletion(userId,request,raw,fetcher);
+    return imageCompletion(userId,request,raw,fetcher,stillAllowed);
   }
   const requestedModelId=typeof raw?.model==='string'?raw.model:'';
   const useDedicatedDeepseek=!isBailian&&isDeepSeekModelId(requestedModelId)&&deepseekConfigured();
@@ -177,24 +181,45 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
   if(!model||!isBailian&&!modelAllowed(model.id,aiRegion(request.headers)))throw new AiGatewayError('model_unavailable',404);
   const input=validateChat({...raw,model:model.id},model);
   // 国际站：只走不留存的供应方，不走更贵的优先处理档。先取好，预留额度之后不再等网络
-  const routing=!isBailian&&!useDedicatedDeepseek?await zeroRetentionRouting(model.id):undefined;
+  const viaOpenRouter=!isBailian&&!useDedicatedDeepseek;
+  const routing=viaOpenRouter?await zeroRetentionRouting(model.id):undefined,dearest=viaOpenRouter?await zeroRetentionCallPrice(model.id,input.inputTokens):null;
   const id=request.headers.get('x-request-id')||randomUUID();
   if(!/^[A-Za-z0-9_-]{8,128}$/.test(id))throw new AiGatewayError('invalid_request');
   if(isBailian)await retireOpenRouter(userId);
-  await authorizeReserve(userId,id,model,input.inputTokens,input.outputTokens,input.thinking);
-  const {createdAt}=reserve(userId,id,input.body,model,input.inputTokens,input.outputTokens,input.thinking,turnTagFrom(request));
-  submitted(userId,id);
-  const keeper=receiptKeeper(userId,id,usage=>usageCostCnyExact(model,usage,input.thinking,createdAt));
+  prepareToQueue(userId,id,input.body);
+  let priceOf!:(usage:Obj)=>Dec;
+  const turn=await reserveInTurn({userId,id,hash:payloadHash(input.body),lane:'text',bytes:Buffer.byteLength(JSON.stringify(input.body)),signal:request.signal},async()=>{
+    if(!stillAllowed())throw new AiGatewayError('unauthorized',401);
+    if(viaOpenRouter) {
+      // 按 OpenRouter 报回的实际成本结算，和付费 Skill 一样；预留按可能用到的最高单价，不够时结算从余额补扣
+      const exchange=getExchangeRateInfo().rate;
+      const inputPrice=Math.max(...model.priceTiers.map(t=>t.input),dearest?.prompt??0),outputPrice=Math.max(...model.priceTiers.map(t=>t.output),dearest?.completion??0);
+      const maxCostCny=((input.inputTokens*inputPrice+input.outputTokens*outputPrice)/1e6+(dearest?.perCall??0))*exchange;
+      await authorizeCostCny(userId,id,maxCostCny,model.id);
+      if(request.signal.aborted)throw new Error('busy');
+      reserveCostCny(userId,id,input.body,model.id,maxCostCny,{model,exchange,international:true},input.thinking,turnTagFrom(request));
+      priceOf=usage=>mul(usage.cost,exchange);
+    } else {
+      await authorizeReserve(userId,id,model,input.inputTokens,input.outputTokens,input.thinking);
+      if(request.signal.aborted)throw new Error('busy');
+      const {createdAt}=reserve(userId,id,input.body,model,input.inputTokens,input.outputTokens,input.thinking,turnTagFrom(request));
+      priceOf=usage=>usageCostCnyExact(model,usage,input.thinking,createdAt);
+    }
+    submitted(userId,id);
+  });
+  const keeper=receiptKeeper(userId,id,priceOf);
   const upstreamPayload:Obj={...input.body};
   if(!isBailian) {
     delete upstreamPayload.enable_thinking;
     delete upstreamPayload.thinking_budget;
     if(useDedicatedDeepseek)upstreamPayload.model=mapToDeepSeekUpstreamModel(model.id);
-    else Object.assign(upstreamPayload,routing);
+    else Object.assign(upstreamPayload,{usage:{include:true}},routing);
   }
   let upstream:Response;
   try {
-    upstream=await fetcher(`${upstreamBaseUrl}/chat/completions`,{method:'POST',headers:{Authorization:`Bearer ${upstreamApiKey}`,'Content-Type':'application/json'},body:JSON.stringify(upstreamPayload),signal:AbortSignal.timeout(600_000),redirect:'error'});
+    const send=()=>fetcher(`${upstreamBaseUrl}/chat/completions`,{method:'POST',headers:{Authorization:`Bearer ${upstreamApiKey}`,'Content-Type':'application/json'},body:JSON.stringify(upstreamPayload),signal:AbortSignal.timeout(600_000),redirect:'error'});
+    // Bailian documents that a refused request is not billed; the other suppliers are asked once, as before.
+    upstream=isBailian?await sendInTurn(turn,send):await send();
   } catch {pending(userId,id);throw new AiGatewayError('upstream_failed',502);}
   if(!upstream.ok||!upstream.body) {
     const failure=await classifyUpstreamError(upstream,keeper.receipt);

@@ -911,7 +911,8 @@
         "ai_cancelled": "Génération annulée."
       },
       "consent": "Je comprends que ce brief sera envoyé à OpenRouter, Inc. (États-Unis) pour générer le brouillon, et j'accepte ce transfert.",
-      "consentMainland": "Je comprends que ce brief sera envoyé, via le serveur chinois d’AI WorkDeck, au point d’accès de Pékin d’Alibaba Cloud Model Studio, puis traité par le fournisseur du modèle choisi pour générer le brouillon. Le lieu de traitement dépend du déploiement du modèle choisi ; certains modèles peuvent traiter les données hors de Chine continentale. J’accepte ce transfert.",
+      "consentMainland": "Ce brief sera transmis par le serveur chinois d’AI WorkDeck à Alibaba Cloud Model Studio, où le modèle choisi rédige le brouillon. Il peut être traité hors de Chine continentale (voir la liste des modèles et des destinataires). J’accepte ce transfert.",
+      "consentMainlandLink": "Liste des modèles et des destinataires",
       "consentLink": "Politique de confidentialité · transferts transfrontaliers",
       "progress": "Génération — {chars} caractères à ce jour, {seconds} s écoulées",
       "cancel": "Annuler",
@@ -1013,7 +1014,7 @@
   },
   "authPage": {
     "loginTitle": "Se connecter",
-    "registerTitle": "S'inscrire",
+    "registerTitle": "Créer un compte",
     "loginTab": "Se connecter",
     "registerTab": "S'inscrire",
     "account": "Nom d'utilisateur ou e-mail",
@@ -1031,6 +1032,7 @@
     "submitNew": "Soumettre une nouvelle Skill",
     "viewPublic": "Voir le profil public",
     "errors": {
+      "terms_required": "Les conditions ont été mises à jour. Actualisez la page, puis réessayez.",
       "invalid_credentials": "Nom d'utilisateur ou mot de passe incorrect",
       "invalid_username": "Format de nom d'utilisateur invalide",
       "invalid_email": "Saisissez une adresse e-mail valide",
@@ -1079,6 +1081,9 @@
     "agreeMid": " et la ",
     "privacyLink": "Politique de confidentialité",
     "agreeSuffix": ", qui incluent un plafond de responsabilité et une clause d'arbitrage.",
+    "agreeBoxPrefix": "J’ai lu et j’accepte les ",
+    "agreeBoxSuffix": ", qui incluent un plafond de responsabilité et une clause d'arbitrage.",
+    "agreeBoxNeeded": "Cochez cette case pour continuer.",
     "siteNoticeBody": "Ceci est votre compte {site}. {other} utilise un système de comptes distinct : les comptes, le solde de Crédits, les achats et les clés de compte ne sont pas partagés, et vous devrez vous y inscrire séparément.",
     "siteNoticeLink": "Aller à {other}",
     "phoneTab": "Téléphone",
@@ -1183,6 +1188,7 @@
     "ledgerEmpty": "Aucune transaction pour le moment",
     "aiCarryLine": "Les petits frais sont additionnés et prélevés sur votre solde par tranches de {unit}. Pas encore prélevé : {amount}.",
     "searchPriceCorrection": "Correction du prix de la recherche web",
+    "backgroundModelRefund": "Le traitement en arrière-plan a utilisé un modèle plus cher ; la différence a été restituée",
     "colTime": "Heure",
     "colKind": "Type",
     "colAmount": "Montant",
@@ -1215,7 +1221,9 @@
     "qrHint": "Le paiement est confirmé automatiquement après votre règlement",
     "rechargeSuccess": "Recharge réussie, solde mis à jour",
     "payConfirmed": "Paiement confirmé, votre commande est terminée",
-    "rechargeTimeout": "Délai de paiement dépassé, veuillez recommencer",
+    "rechargeTimeout": "Paiement pas encore confirmé. Si vous avez déjà payé, ne payez pas une seconde fois : le montant est crédité automatiquement après confirmation. Sinon, vous pouvez toujours scanner le code ci-dessus.",
+    "codeExpired": "Ce code a expiré. Si vous avez déjà payé, ne payez pas une seconde fois : le paiement est pris en compte automatiquement après confirmation. Sinon, demandez un nouveau code.",
+    "newCode": "Obtenir un nouveau code",
     "rechargeFailed": "Échec du paiement",
     "rechargePendingTitle": "Paiement pas encore confirmé",
     "rechargePendingHint": "Si vous avez déjà payé, actualisez cette page dans un instant pour voir le résultat. S'il n'apparaît toujours pas, contactez-nous avec votre numéro de commande.",
@@ -1551,7 +1559,34 @@
       "fetchedAt": "Mis à jour {time}"
     },
     "rechargeProTip": "Astuce : Personal Pro est à {intro}/mois actuellement (au lieu de {monthly}/mois) avec {monthlyCredits} Credits/30 jours et 3 Go cloud.",
-    "rechargeProTipCta": "Choisir Personal Pro à ¥9.9 ->"
+    "rechargeProTipCta": "Choisir Personal Pro à ¥9.9 ->",
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    }
   },
   "accountRequest": {
     "title": "Envoyer une demande",
@@ -1591,7 +1626,10 @@
     "success": "Achat terminé",
     "successHint": "L'autorisation est sur votre compte ; connectez l'application de bureau pour l'utiliser.",
     "close": "Fermer",
-    "timeout": "Le paiement a expiré, veuillez recommencer",
+    "timeout": "Paiement pas encore confirmé. Si vous avez déjà payé, ne payez pas une seconde fois : le paiement est pris en compte automatiquement après confirmation. Sinon, vous pouvez toujours scanner le code ci-dessus.",
+    "expired": "Ce code a expiré. Si vous avez déjà payé, ne payez pas une seconde fois : le paiement est pris en compte automatiquement après confirmation. Sinon, demandez un nouveau code.",
+    "expiredTitle": "Paiement pas encore confirmé",
+    "newCode": "Obtenir un nouveau code",
     "failed": "Le paiement a échoué",
     "retry": "Réessayer",
     "creating": "Création de la commande…",
@@ -1751,6 +1789,41 @@
         "0.97.1 : les extensions vont utiliser une nouvelle signature de sécurité. Celles que vous avez déjà continuent de fonctionner. Pour installer des extensions publiées avec la nouvelle signature, mettez d’abord à jour vers cette version."
       ]
     },
+    "release0980": {
+      "headline": "Nouvel espace « Assistants » ; Windows propose aussi le choix « Discussion » / « Plan de travail »",
+      "knownIssues": {
+        "title": "Problèmes connus : du contenu peut être perdu dans ces cas",
+        "items": [
+          {
+            "what": "Le texte que vous venez de modifier dans une zone de texte PowerPoint ou une cellule Excel peut ne pas être écrit dans le fichier à l’enregistrement, même si « Enregistré » s’affiche. C’est plus fréquent sous Windows.",
+            "workaround": "En attendant : après l’enregistrement, fermez le fichier et rouvrez-le pour vérifier. Pour les présentations et les tableurs importants, faites vos modifications dans PowerPoint, Excel ou WPS. Les versions précédentes ont le même problème. La correction pour PowerPoint est prévue pour la version 0.98.1 ; le contenu des cellules Excel pas encore validé avec Entrée sera corrigé dans une version ultérieure."
+          },
+          {
+            "what": "Sur Mac et Windows, changer seulement les majuscules ou minuscules d’un nom de fichier, ou importer, téléverser, copier, déplacer ou décompresser un fichier dont le nom ne diffère que par la casse d’un fichier existant, fait perdre le fichier d’origine.",
+            "workaround": "En attendant : pour changer la casse, donnez d’abord au fichier un autre nom, puis le nom voulu. Avant d’ajouter des fichiers, vérifiez qu’aucun nom existant ne diffère seulement par la casse. Les versions précédentes ont le même problème. La correction est prévue pour la version 0.98.1."
+          },
+          {
+            "what": "Dans les projets dont les fichiers sont conservés dans l’application, renommer un dossier puis réutiliser son ancien nom peut amener les fichiers de même nom des deux dossiers à s’écraser mutuellement. Les projets ouverts depuis un dossier de votre ordinateur ne sont pas concernés.",
+            "workaround": "En attendant : après avoir renommé un dossier, ne créez pas, n’importez pas et ne nommez pas un autre dossier avec l’ancien nom. Les versions précédentes ont le même problème. La correction est prévue pour la version 0.98.1."
+          },
+          {
+            "what": "Lorsque l’IA crée une présentation portant le même nom qu’un fichier déjà présent dans le projet, le fichier existant est écrasé.",
+            "workaround": "En attendant : choisissez un autre nom avant la création. Si un fichier a déjà été écrasé, revenez à l’état antérieur dans « Versions » ; c’est tout le projet qui revient en arrière. La correction est prévue pour la version 0.99.0."
+          },
+          {
+            "what": "Lorsque vous copiez, déplacez, renommez ou décompressez un fichier à un emplacement où se trouvait un fichier de même nom, désormais dans la corbeille, le contenu de cet ancien fichier est écrasé et le restaurer ne permet pas de le récupérer. Il en va de même pour un fichier de ce nom présent dans le dossier de votre ordinateur mais pas encore affiché dans le projet.",
+            "workaround": "En attendant : regardez d’abord dans la corbeille. Si elle contient un fichier de même nom, restaurez-le ou donnez un autre nom au nouveau fichier. Après avoir ajouté un fichier dans le dossier de votre ordinateur, attendez qu’il s’affiche dans le projet. Les versions précédentes ont le même problème. La correction est prévue au plus tard pour la version 0.99.0."
+          }
+        ]
+      },
+      "items": [
+        "Nouvel espace « Assistants » : depuis la barre de gauche, échangez avec un assistant, confiez-lui un travail suivi dans « Instructions permanentes », voyez ce qui vous attend dans « À décider » et gérez sa mémoire et son profil.",
+        "Sous Windows, vous pouvez désormais passer de « Discussion » à « Plan de travail » : le premier sert à échanger avec l’IA et à rédiger, le second à ouvrir les dossiers, l’arborescence des fichiers et l’éditeur.",
+        "L’IA connaît vos choix : à la réponse suivante, elle sait lesquelles de ses modifications vous avez acceptées, refusées, annulées ou retouchées, même après un redémarrage.",
+        "Word et Excel plus fiables : dans les versions Word au propre, les colonnes de tableau supprimées sont bien retirées et les marques de paragraphe supprimées bien fusionnées. Une formule Excel sans résultat enregistré est traitée comme inconnue, et non plus comme 0.",
+        "Sécurité : contrôles d’accès renforcés pour les projets et les fichiers. Si vous exploitez votre propre serveur à plusieurs utilisateurs, mettez-le à jour rapidement."
+      ]
+    },
     "release0960": {
       "headline": "Moteur documentaire amélioré avec surlignage des commentaires, repli des mises à jour depuis la Chine continentale et espace IA épuré",
       "items": [
@@ -1905,7 +1978,7 @@
       "wxFailed": "Impossible d'ouvrir le mini-programme. Vérifiez votre contact et créez un mot de passe ci-dessous.",
       "wxOr": "Ou vérifiez votre contact et créez un mot de passe ci-dessous",
       "readyTitle": "Compte prêt",
-      "readyDesc": "AI WorkDeck s'installe sur votre ordinateur. Ouvrez l'adresse ci-dessous dans votre navigateur de bureau et connectez-vous pour télécharger.",
+      "readyDesc": "AI WorkDeck fonctionne sur votre ordinateur. Ouvrez l'adresse ci-dessous sur votre ordinateur pour le télécharger, puis connectez-vous avec ce compte.",
       "desktopStep": "Ouvrir dans votre navigateur de bureau",
       "copyLink": "Copier le lien de téléchargement",
       "copied": "Copié",
@@ -1985,8 +2058,9 @@
       },
       "login": {
         "title": "Ouvrir l'application de bureau et se connecter",
-        "descPhone": "Ouvrez AI WorkDeck — l'écran de connexion s'affiche en premier. Connectez-vous avec votre numéro de téléphone et votre mot de passe. Nouvel utilisateur ? Choisissez « Pas encore de mot de passe ? Créez-en un », vérifiez votre numéro et définissez un mot de passe.",
-        "descEmail": "Ouvrez AI WorkDeck — l'écran de connexion s'affiche en premier. Connectez-vous avec votre e-mail et votre mot de passe. Nouvel utilisateur ? Choisissez « Pas encore de mot de passe ? Créez-en un », vérifiez votre e-mail et définissez un mot de passe.",
+        "descPhone": "Ouvrez AI WorkDeck. L'application vous demande de vous connecter lorsque vous utilisez l'IA pour la première fois. Connectez-vous avec votre numéro de téléphone et votre mot de passe. Nouvel utilisateur ? Choisissez « Première utilisation / Créer un mot de passe », vérifiez votre numéro et définissez un mot de passe.",
+        "descEmail": "Ouvrez AI WorkDeck. L'application vous demande de vous connecter lorsque vous utilisez l'IA pour la première fois. Connectez-vous avec votre e-mail et votre mot de passe. Nouvel utilisateur ? Choisissez « Première utilisation / Créer un mot de passe », vérifiez votre e-mail et définissez un mot de passe.",
+        "firstTime": "Première utilisation / Créer un mot de passe",
         "mockSubtitle": "L'atelier IA pour les professionnels du droit",
         "phonePlaceholder": "Numéro de téléphone",
         "emailPlaceholder": "Adresse e-mail",
@@ -2321,6 +2395,7 @@
       "footnote": "Le quota expire à chaque période et n'est pas monétaire. L'usage supplémentaire s'arrête, sauf si vous activez les dépenses via portefeuille. Les fonctionnalités locales illimitées ne suppriment pas les limites de stockage cloud.",
       "checkout": {
         "choosePlan": "Choisir une formule Pro",
+        "pay": "Payer",
         "monthly": "Mensuel",
         "perMonth": "/ mois",
         "continue": "Payer avec WeChat",
@@ -2328,7 +2403,10 @@
         "scan": "WeChat Pay · Personnel Pro",
         "qrHint": "L'accès démarre dès le paiement. Achat unique — sans renouvellement automatique.",
         "amountLabel": "Montant",
-        "timeout": "Le délai de confirmation du paiement est écoulé. Si vous avez été débité, consultez votre page de compte dans quelques instants.",
+        "timeout": "Paiement pas encore confirmé. Si vous avez déjà payé, ne payez pas une seconde fois : le paiement est pris en compte automatiquement après confirmation. Sinon, vous pouvez toujours scanner le code ci-dessus.",
+        "expired": "Ce code a expiré. Si vous avez déjà payé, ne payez pas une seconde fois : le paiement est pris en compte automatiquement après confirmation. Sinon, demandez un nouveau code.",
+        "expiredTitle": "Paiement pas encore confirmé",
+        "newCode": "Obtenir un nouveau code",
         "failed": "Impossible de créer la commande",
         "retry": "Réessayer",
         "close": "Pas maintenant",
@@ -2455,7 +2533,7 @@
       "users": "Utilisateurs inscrits",
       "usersNote": "Comptes combinés des sites chinois et international.",
       "installs": "Installations à ce jour",
-      "installsNote": "Télémétrie anonyme. Elle peut être désactivée et est conservée pendant 24 mois, ce chiffre est donc une limite inférieure.",
+      "installsNote": "Télémétrie de l’application de bureau. Elle peut être désactivée et est conservée pendant 24 mois, ce chiffre est donc une limite inférieure.",
       "active": "Installations actives (30 jours)",
       "activeNote": "Installations ayant rapporté des données de télémétrie au cours des 30 derniers jours.",
       "downloads": "Téléchargements de l'installateur",
@@ -2780,7 +2858,7 @@
       "redaction": {
         "label": "Caviardage",
         "title": "Vérifiez les informations sensibles avant de partager.",
-        "body": "Le caviardage s'ouvre dans le panneau de gauche. Choisissez un fichier, examinez l'aperçu et générez une copie. Ajoutez des termes sensibles et choisissez des remplacements numérotés ou un masquage par astérisques.",
+        "body": "Le caviardage s'ouvre dans le panneau de gauche. Choisissez un fichier, relisez tout l'aperçu et générez une copie. La détection automatique peut omettre des éléments ; ajoutez-les comme termes sensibles. Choisissez des remplacements numérotés ou un masquage par astérisques.",
         "points": [
           "Règles locales, sans appel à un LLM",
           "DOCX, PDF textuel et texte UTF-8",
@@ -2904,6 +2982,7 @@
     "retention": "Les résumés, questions, réponses et références sont conservés dans votre compte cloud. Désactiver l’assistant supprime ses résumés et conversations, pas les fichiers originaux. Une nouvelle conversation ne supprime pas les anciennes. Vous pouvez demander leur suppression via le canal de suppression des comptes et données de cette page.",
     "report": "Les signalements comprennent votre description volontaire et les informations nécessaires sur le compte, la plateforme, la conversation et le traitement. Ils servent à l’assistance et peuvent être traités par les services d’IA configurés si le tri automatique est activé. Cette entrée ne joint pas automatiquement les conversations complètes, fichiers de projet ou journaux d’exécution.",
     "relayInbox": "**Boîte de réception mobile des instructions permanentes (relais en direct en mémoire, aucun stockage dans le cloud).** Lorsque vous consultez des instructions permanentes depuis votre mobile ou agissez dessus, les requêtes transitent en mémoire par notre backend cloud de module complémentaire existant (addin.aiworkdeck.com / addin.workdeck.ai) vers votre application de bureau en ligne, qui renvoie le résumé du rapport et applique votre décision localement ; rien n’est conservé dans une base de données cloud, sur disque ni dans des journaux.",
+    "relayInboxIntl": "**Boîte de réception mobile des instructions permanentes (relais en direct en mémoire, aucun stockage dans le cloud).** Lorsque vous consultez des entrées d’instructions permanentes depuis votre mobile ou agissez sur elles, les requêtes transitent en mémoire par notre backend cloud existant du complément (addin.aiworkdeck.com / addin.workdeck.ai) vers votre application de bureau en ligne, qui renvoie le résumé du rapport et applique votre décision localement ; le contenu n’est pas conservé dans une base de données cloud ni sur disque, et n’est pas écrit dans les journaux.",
     "relayAssistants": "**Discuter avec les assistants et consulter les instructions permanentes depuis le mobile (relais en direct, aucun stockage dans le cloud).** Lorsque vous consultez vos assistants et l’état des instructions permanentes sur votre téléphone, ou que vous discutez avec un assistant, ce que vous dites, les réponses de l’assistant, ainsi que les noms, le contenu, les noms des dossiers, l’avancement et les dépenses des assistants et des instructions permanentes, de même que le nom du fichier en cours de traitement, sont relayés en direct par notre cloud entre votre téléphone et votre ordinateur actuellement en ligne. La conversation est traitée par votre ordinateur et enregistrée sur celui-ci ; le cloud ne la relaie qu’en mémoire et ne l’écrit pas dans une base de données, ne la stocke pas sur disque et n’en enregistre pas le contenu. Lorsque votre ordinateur est hors ligne, votre téléphone indique seulement qu’il est hors ligne.",
     "assistantContext": "Le profil et les mémoires d’un assistant sont enregistrés uniquement sur votre ordinateur. Lorsque vous discutez avec cet assistant, ou lorsqu’il exécute une instruction permanente, ils sont envoyés comme contexte au modèle d’IA que vous avez choisi."
   },
@@ -2921,6 +3000,7 @@
       "ep-start-01": "installer autorisations connexion compte microphone",
       "ep-start-03": "disposition réglages panneaux",
       "ep-start-04": "commentaire bug erreur assistance contact",
+      "ep-start-05": "assistant à l'heure prévue tâches régulières instructions permanentes récurrent échéances audience rappel brouillon",
       "ep-lit-01": "téléphone mobile synchroniser photo envoyer",
       "ep-lit-02": "OCR reconnaissance image en texte",
       "ep-lit-03": "enregistrer audio transcrire transcription réunion",
@@ -2965,6 +3045,9 @@
       "team": "Travail en équipe",
       "ext": "Extensions"
     },
+    "episodeNotes": {
+      "ep-lit-09": "La détection automatique peut omettre des éléments. Relisez toute la copie avant de la confier à l'AI."
+    },
     "episodes": {
       "ep-nonlit-01": "Audit juridique : rapprocher la liste des pièces originales",
       "ep-nonlit-02": "Contrats importants : vérifier les clauses et leurs justificatifs",
@@ -2982,6 +3065,7 @@
       "ep-start-02": "Tant de chats AI : pourquoi un espace de travail ?",
       "ep-start-03": "Puis-je organiser l'interface à ma façon ?",
       "ep-start-04": "Un problème ? Comment prévenir les développeurs",
+      "ep-start-05": "Beaucoup de dossiers, peur d'oublier une date : quelqu'un peut-il veiller pour vous ?",
       "ep-lit-01": "Les photos de terrain directement dans le dossier",
       "ep-lit-02": "Encore ressaisir le texte des photos et scans ?",
       "ep-lit-03": "Transcrire rapidement un entretien enregistré",
@@ -3017,18 +3101,27 @@
       "registryLinkLabel": "Système national de publicité des informations de crédit des entreprises",
       "registrationAuthority": "Autorité d’enregistrement",
       "legalRepresentative": "Représentant légal",
-      "registryText": "Recherchez la dénomination chinoise ou le code unifié de crédit social pour vérifier l’enregistrement de la société."
+      "registryText": "Recherchez la dénomination chinoise ou le code unifié de crédit social pour vérifier l’enregistrement de la société.",
+      "intl": {
+        "intro": "AI WorkDeck est un espace de travail IA open source. Le site international est exploité par {company}.",
+        "companyName": "Dénomination sociale",
+        "registeredOffice": "Adresse enregistrée",
+        "registryLinkLabel": "Recherche d’entités du Delaware",
+        "registryText": "Effectuez une recherche par dénomination sociale ou numéro de dossier pour vérifier l’immatriculation de la société."
+      }
     },
     "operator": "Exploitant du service",
     "controller": "Responsable du traitement",
     "identity": "{role} : {company}, société constituée à Pékin, en Chine. Code unifié de crédit social : {number}. Adresse enregistrée : {address}. Contact : {email}.",
-    "separateServices": "{site} et {otherSite} sont exploités par la même société. Leurs infrastructures, bases de données, comptes, mots de passe, soldes, droits achetés et clés de compte restent distincts et ne sont pas transférables. Pour utiliser l’autre site, inscrivez-vous séparément et consultez ses conditions et sa politique de confidentialité.",
-    "crossBorder": "L’exploitant et responsable du traitement se trouve en Chine continentale ; le service international est hébergé à Singapour et utilise des prestataires dans d’autres pays. Si vous résidez dans l’EEE, au Royaume-Uni ou dans un autre pays ayant des règles de transfert, vos données sont transférées hors de ce pays dans les cas suivants :",
+    "identityIntl": "{role} : {company}, société (corporation) constituée dans le Delaware, aux États-Unis. Numéro de dossier (File Number) du Delaware : {number}. Adresse enregistrée : {address}. Contact : {email}.",
+    "separateServices": "{site} est exploité par {mainlandCompany}. {otherSite} est le site international, exploité par {intlCompany} selon ses propres conditions. Les bases de données, les comptes, les mots de passe, les soldes, les droits achetés et les clés de compte des deux services sont distincts et ne sont pas transférables. Pour utiliser l’autre site, inscrivez-vous sur celui-ci et consultez ses conditions et sa politique de confidentialité.",
+    "separateServicesIntl": "{site} est le site international, que nous exploitons. {otherSite} est un service différent destiné à la Chine continentale, exploité par {mainlandCompany} (« Beijing Gongfu ») selon ses propres conditions. Les bases de données, les comptes, les mots de passe, les soldes, les droits achetés et les clés de compte des deux services sont distincts et ne sont pas transférables. Pour utiliser l’autre site, inscrivez-vous sur celui-ci et consultez ses conditions et sa politique de confidentialité.",
+    "crossBorder": "Nous sommes une société des États-Unis. Les principaux services et les bases de données du site international sont hébergés à Singapour. Beijing Gongfu se trouve en Chine continentale, détient les comptes des serveurs et du stockage de sauvegarde, et est en mesure d’accéder depuis la Chine continentale aux données qui s’y trouvent. Nous recourons également aux prestataires situés dans d’autres pays et régions énumérés à la clause 6. Lorsque GitHub est inaccessible, l’application de bureau télécharge les fichiers de mise à jour depuis www.aiworkdeck.com, un serveur situé à Pékin, qui reçoit votre adresse IP, l’heure de la requête et l’URL de la requête.",
     "controllerHosting": "Chine continentale (responsable du traitement) ; Singapour (hébergement)",
     "revision": "Informations sur la société révisées le {date}",
     "financialRetention": "Au moins 7 ans à compter de la fin de l’exercice concerné, ou davantage si le droit applicable l’exige. La fermeture du compte ne réduit pas cette durée ; ces documents sont conservés avec un accès restreint à des fins comptables uniquement.",
     "mobileHostingCn": "Les serveurs et le stockage objet du service Chine se trouvent en Chine continentale.",
-    "mobileHostingIntl": "Les serveurs et le stockage objet du service international se trouvent à Singapour."
+    "mobileHostingIntl": "Le service international utilise des serveurs et un stockage objet à Singapour. Beijing Gongfu détient les comptes des serveurs et du stockage de sauvegarde, et Zhen Shan Mei Grace Legacy Limited (Hong Kong) détient le compte de stockage des envois depuis le téléphone ; voir la clause 6 de la Politique de confidentialité du site web."
   },
   "contributorsPage": {
     "metaTitle": "Contributeurs | AI WorkDeck",
@@ -3066,5 +3159,18 @@
     "dataCreditsTitle": "Crédits des données",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "La détermination du pays pour les modèles d'IA utilise la base de données IP to Country Lite, sous licence CC BY 4.0."
-  }
+  },
+  "accountReady": {
+    "title": "Votre compte est prêt",
+    "signedInAs": "Compte : {account}",
+    "downloadMac": "Télécharger pour Mac",
+    "downloadWin": "Télécharger pour Windows",
+    "downloadOther": "Télécharger l’application de bureau",
+    "downloading": "Téléchargement en cours",
+    "downloadingNext": "Une fois installée, ouvrez l’application et connectez-vous avec ce compte.",
+    "web": "Commencer dans le navigateur",
+    "webNote": "Rien à installer. Le premier démarrage télécharge environ 100 Mo.",
+    "account": "Aller à mon compte"
+  },
+  "tushareProRequired": "Les données de base Tushare sont incluses dans Pro, sans frais par appel."
 }

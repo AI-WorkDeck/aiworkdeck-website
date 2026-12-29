@@ -4,7 +4,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { generateJoinCode } from './join-code';
 import { SITE_ID } from './site-config';
-import { applyServicePrices } from './gateway/price-migration';
+import { applyServicePrices, SPEECH_CORRECTION, OCR_IPR_PRICES, applyLegalDataPrices } from './gateway/price-migration';
 
 /**
  * 统一 SQLite 存储层（PR-W0）。
@@ -2034,6 +2034,11 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
     },
   },
   {
+    // Speech: the cost in migration 64 left out the AI features, which are billed separately.
+    version: 66,
+    up: (d) => applyServicePrices(d, SITE_ID, SPEECH_CORRECTION[SITE_ID], 66),
+  },
+  {
     // 谁在什么时候被移出团队（或从 ADMIN 降级）：在那之前发出的邀请，这个账号不能再接受（lib/team.ts 的 shutOut）。
     // 只记账号不记手机号；行只留到邀请的有效期（7 天）为止。纯新增：旧代码不认识这张表，照常运行。
     // 66、67 留给别的 PR，可能晚于本条上线：migrate 按「没登记过的都跑」，后到的小号照样会跑。
@@ -2045,6 +2050,45 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
           removedAt TEXT NOT NULL,
           PRIMARY KEY (teamId, accountId)
         );`);
+    },
+  },
+  {
+    // 国际站同意卡片的「以后再说」：只在本次登录内收起（lib/terms-consent.ts）。存会话令牌的哈希，不是同意记录；
+    // 单独成表，免得为收起一张卡片去整份重写登录会话。旧代码不读这张表。
+    // 65–69 留给同时在审的其他 PR：编号相同的话，后上线的那一条会被跳过。
+    version: 70,
+    up(d) {
+      d.exec(`CREATE TABLE IF NOT EXISTS terms_card_hidden (
+        sessionHash TEXT PRIMARY KEY,
+        expiresAt   TEXT NOT NULL
+      );
+      -- 同意国际站条款的记录：每次同意一行，只加不改，注销后仍保留（lib/terms-consent.ts）。
+      CREATE TABLE IF NOT EXISTS terms_agreement (
+        id           INTEGER PRIMARY KEY AUTOINCREMENT,
+        userId       TEXT NOT NULL,
+        termsVersion TEXT NOT NULL,
+        textLang     TEXT,
+        agreedAt     TEXT NOT NULL,
+        company      TEXT NOT NULL,
+        source       TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_terms_agreement_user ON terms_agreement(userId);
+      CREATE TRIGGER IF NOT EXISTS terms_agreement_no_update BEFORE UPDATE ON terms_agreement
+        BEGIN SELECT RAISE(ABORT, 'terms_agreement rows are never changed'); END;
+      -- 北京公富的老账户换约时对个人信息出境的单独同意和撤回：每次一行，与换约记录分开，只加不改，注销后仍保留。
+      CREATE TABLE IF NOT EXISTS cross_border_consent (
+        id            INTEGER PRIMARY KEY AUTOINCREMENT,
+        userId        TEXT NOT NULL,
+        action        TEXT NOT NULL CHECK (action IN ('given', 'withdrawn')),
+        noticeVersion TEXT NOT NULL,
+        textLang      TEXT,
+        at            TEXT NOT NULL,
+        recipient     TEXT NOT NULL,
+        source        TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_cross_border_consent_user ON cross_border_consent(userId);
+      CREATE TRIGGER IF NOT EXISTS cross_border_consent_no_update BEFORE UPDATE ON cross_border_consent
+        BEGIN SELECT RAISE(ABORT, 'cross_border_consent rows are never changed'); END;`);
     },
   },
   {
@@ -2130,6 +2174,30 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       );
     `),
   },
+  // 「内部 / 测试」标记，见 lib/account-marks.ts。只存 id 与真假，不存姓名、原因等文字。
+  {
+    version: 77,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS internal_mark (
+        kind TEXT NOT NULL CHECK (kind IN ('account','install')),
+        id TEXT NOT NULL,
+        internal INTEGER NOT NULL CHECK (internal IN (0,1)),
+        markedAt TEXT NOT NULL,
+        PRIMARY KEY (kind, id)
+      );
+    `),
+  },
+  // 账号分组（例如「培训」），见 lib/account-marks.ts。一个账号最多在一个组里。
+  {
+    version: 78,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS account_group (
+        userId TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        updatedAt TEXT NOT NULL
+      );
+    `),
+  },
   {
     // One row per login code sent while the Gongfu account is switched on (lib/sms-route.ts): which account sent it first,
     // what the receipt said, whether it was sent again. No phone number. 76-78 are used by other open changes.
@@ -2141,6 +2209,11 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       );
     `),
   },
+  {
+    version: 80,
+    up: d => applyServicePrices(d, SITE_ID, OCR_IPR_PRICES[SITE_ID], 80),
+  },
+  { version: 81, up: d => applyLegalDataPrices(d, SITE_ID) },
 ];
 
 /**

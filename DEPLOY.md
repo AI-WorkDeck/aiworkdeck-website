@@ -8,7 +8,7 @@
 
 **2026-10-31 / #1648：以下旧服务器构建入口暂时停用。两部署job在首步明确失败，
 不读取部署凭据、不SSH；新手动Next产物工作流仅构建与验包。安全切换边界见文末
-「CI预构建Next产物」；上线改走带人工审批的 `promote-next-artifact.yml`，见文末
+「CI预构建Next产物」；上线改走只允许 master 的 `promote-next-artifact.yml`，见文末
 「门控 Next 产物上线」。不能照旧接管命令重跑高内存构建。**
 
 `.github/workflows/ci.yml` 在 PR 和 master push 时只运行检查。收到本次明确部署指示后，
@@ -289,8 +289,8 @@ AWD_ADMIN_TOKEN=<随机长口令>
 # AWD_FEEDBACK_INBOX_BASE=https://addin.aiworkdeck.com   # 默认值，通常不用配
 
 # 官网「提交需求」表单（/feature-request，dev-board#240）：提交投进云端反馈收件箱
-# （公开 ingest 端点，无需密钥），同时给这个邮箱发一封即时通知（发信走 AWD_MAIL_* 那套
-# Resend 凭据）。不配置 = 不发通知邮件，提交本身不受影响。
+# （公开 ingest 端点，无需密钥），同时给这个邮箱发一封即时通知（发信走本站的
+# 邮件设置，见 7.2 与 7.2a）。不配置 = 不发通知邮件，提交本身不受影响。
 # AWD_FEATURE_REQUEST_NOTIFY_TO=<优化者/维护者邮箱>
 ```
 
@@ -392,8 +392,33 @@ AWD_MAIL_FROM="AI WorkDeck <no-reply@send.workdeck.ai>"
 （口令登录不受影响，存量用户仍能进来，影响面是新注册）。
 **注入密钥之前先确认发信域名在 Resend 里是 verified。**
 
-**大陆站不要配这一组**：那边账号本体是手机号，端点存在但会明确回
-「本站不使用邮箱验证码」。
+**大陆站不用这一组**，发信走 7.2a；配了也不会用。
+
+### 7.2a 大陆站发信（阿里云邮件推送）
+
+大陆站的所有邮件（绑定原邮箱的验证码、评论与审核通知、徽章、下载链接、「提交需求」提醒、余额与到期告警）
+都走阿里云邮件推送，**不走 Resend**。通道只由站点决定（`lib/mail-transport.ts`），不看哪一套设置在：
+大陆站就算还留着 `AWD_MAIL_RESEND_KEY`，也不会用它。服务器固定是 `smtpdm.aliyun.com:465`（TLS），写在代码里，不是设置。
+
+三项缺一项就是「邮件未配置」：验证码接口回 `mail_not_configured`，通知与告警不发，后台「成本台账」会提示。
+
+```bash
+AWD_MAIL_SMTP_USERNAME=<控制台里建好的发信地址>
+AWD_MAIL_SMTP_PASSWORD=<该发信地址的 SMTP 密码>
+AWD_MAIL_SMTP_FROM="AI WorkDeck <与上面相同的发信地址>"   # 尖括号里必须与 USERNAME 相同，否则会被拒
+```
+
+- **先配好这三项再部署这个版本**，否则部署后大陆站一封邮件都发不出去（不会退回 Resend）。
+- `AWD_MAIL_FROM` 与 `AWD_MAIL_RESEND_KEY` 官网不再读，但服务器上的巡检脚本可能还在读，确认它们也换掉之前不要删、也不要改值。
+- 收件人 `AWD_COST_ALERT_EMAIL`、`AWD_FEATURE_REQUEST_NOTIFY_TO` 不变。
+- 部署后的检查：后台「成本台账」不再提示未配置；用一个设了密码、还没绑过邮箱的手机号验收账号登录，
+  打开 `/zh/account?legacyEmail=1`（绑定原邮箱），填邮箱点「获取验证码」，确认收到信、发件地址正确。
+  不要用「忘记密码」来验：大陆站那里只发短信，不发邮件。
+- 发不出去时日志里是 `[mail] not sent: kind=… via=directmail reason=… status=… code=…`，不含收件人和内容。
+  `rejected` + `EAUTH` 是账号或密码不对；**`busy` + `status=436` 是发信地址与账号不一致**，检查 `AWD_MAIL_SMTP_FROM`；
+  **`rejected` + `status=552` 是额度用完**；`rejected` 其他多半是内容被拒；`busy` 其他是发得太快或对方暂时不收；
+  `bad_address` 是对方不收这个地址；`unreachable` 是连不上（检查 465 出口），或 `AWD_MAIL_SMTP_FROM` 里没写邮箱地址。
+- 回退到旧版本会重新走 Resend。
 
 ### 7.3 人机验证（两站都要，供应商不同）
 
@@ -595,7 +620,7 @@ AUTH_REVIEW_ACCOUNT_CODE=246813
 # GW_BILLING_AK_ID=LTAI...
 # GW_BILLING_AK_SECRET=...
 
-# 成本预警邮件收件人（配了且本站有 Resend 密钥才会发；72 小时内不重发）
+# 成本预警邮件收件人（配了且本站的邮件设置齐全才会发；72 小时内不重发）
 # AWD_COST_ALERT_EMAIL=...
 
 # 新用户注册赠额（限时活动）。默认 1990 分 = 19.9 元，落 reward 批次。
@@ -640,7 +665,7 @@ RAM 子用户的权限按最小给：OSS 侧只需要该 bucket 的
 ### 7.3.1 账目公开（dev-board#611 / #612）
 
 「每半年公布一次账目与使用情况」这个承诺的落点：官网 `/transparency` 公开页 +
-后台「商业化 → 账目公开」编辑器 + 导出给 GitHub 的 Markdown。
+后台「收入与成本 → 账目公开」编辑器 + 导出给 GitHub 的 Markdown。
 
 ```bash
 # 跨站取数共享密钥（openssl rand -base64 32）。**两台服务器必须配同一个值**——
@@ -1046,8 +1071,8 @@ npm run seed
 
 ## 9. 国际站 workdeck.ai（新加坡 ECS）
 
-同一份代码、两个部署、**两份数据**。两站的运营和缔约主体统一为北京公富信息技术有限公司：
-国际站保留美元计价、Stripe 支付通道、香港法及 HKIAC 约定、无 ICP 备案、默认英文。支付账户与域名等平台登记须另行迁移，不因展示主体改变而视为已过户。
+同一份代码、两个部署、**两份数据**。国内站的运营和缔约主体是北京公富信息技术有限公司，国际站是 Zhen Shan Mei Grace Legacy US Limited：
+国际站保留美元计价、Stripe 支付通道、香港法及 HKIAC 约定、无 ICP 备案、默认英文。上线日期填在 `lib/site-config.ts` 的 `INTL_LAUNCH_DATE`，未填时国际站生产构建会失败。workdeck.ai 域名、服务器与备份存储账号仍在公富名下。
 **两站账户不互通**（各自一份 `data/`、一个 SQLite 库、一份 users.json），这是接受的代价。
 
 设计文档在桌面仓 `docs/superpowers/specs/2026-08-08-dual-site-architecture.md`。
@@ -1185,9 +1210,8 @@ nginx vhost 的源本在本仓库 `doc/nginx-workdeck-ai.conf`（**已与线上�
 NEXT_PUBLIC_AWD_SITE=intl
 
 # 国际站对外联系邮箱（可选，默认 hi@workdeck.ai）
-# 缔约主体本身（北京公富信息技术有限公司 / BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED、
-# 统一社会信用代码 911101053483482356、住所）已集中在 lib/site-config.ts——
-# 公司登记资料是公开记录不是密钥，与国内站主体同一形态。
+# 缔约主体本身（Zhen Shan Mei Grace Legacy US Limited、特拉华州公司档案号 10745170、
+# 注册办事处）已集中在 lib/site-config.ts——公司登记资料是公开记录不是密钥。
 NEXT_PUBLIC_AWD_INTL_CONTACT_EMAIL=hi@workdeck.ai
 
 # 管理后台口令（与国内站**必须不同**，两站是两套数据）
@@ -1253,8 +1277,8 @@ cron（只挂在新加坡机，DB-IP 每月初发布，每天跑一次：已是�
 
 **过期告警**（超过 35 天或缺失）：
 1. 复用 9.5 的成本台账 cron（`POST /api/admin/costs/refresh`，每天 8:30）：`AI_REGION_COUNTRY_SOURCE=geoip` 时
-   它会检查库的年龄，超过 35 天或缺失就用成本预警同一通道（Resend，`AWD_COST_ALERT_EMAIL` / `AWD_MAIL_RESEND_KEY` /
-   `AWD_MAIL_FROM`）给维护者发信，72 小时内不重发；结果也写在该 cron 的 JSON 里，即 `/var/log/awd-cost-refresh.log`
+   它会检查库的年龄，超过 35 天或缺失就用成本预警同一通道（收件人 `AWD_COST_ALERT_EMAIL`，发信设置见 7.2 与 7.2a）
+   给维护者发信，72 小时内不重发；结果也写在该 cron 的 JSON 里，即 `/var/log/awd-cost-refresh.log`
    的 `geoip` 字段（`alarm: true` 即告警）。没配邮件时只有日志。
 2. 站点进程在库超过 35 天后每天在 `pm2 logs` 里写一行 `[ai-region] GeoIP database is N days old`；超过 45 天
    该行写明「not used, closed-weight models are denied」。
@@ -1370,8 +1394,8 @@ npx tsx --tsconfig tsconfig.json scripts/clean-closed-accounts.mts --site intl -
 | 同上，后面有 `LATE_KEY` 或 `ai-keys` | 注销前后刚签发的 AI Key 还没在远端停掉 | 等它重试；一直不好就查 OpenRouter 是否连得上 |
 | `a closed account needs a manual check` | 注销后又收到付款，或有用量没能扣费 | 看下一段 |
 
-**注销后付款**：钱没有入账到任何账户。同时发到 `AWD_COST_ALERT_EMAIL`（要配了 Resend 才发得出，与成本预警同一套），
-并列在官网后台「商业化 → 注销后付款」。按交易号到支付方退款，再标为已处理。`channel` 是 `appstore-subscription` 的是苹果续订，
+**注销后付款**：钱没有入账到任何账户。同时发到 `AWD_COST_ALERT_EMAIL`（要本站的邮件设置齐全才发得出，与成本预警同一套），
+并列在官网后台「收入与成本 → 注销后付款」。按交易号到支付方退款，再标为已处理。`channel` 是 `appstore-subscription` 的是苹果续订，
 只有本人能向 Apple 申请退款和取消；苹果退款后这一条会自动结掉。两样都没配的站点，每天看一次后台。
 
 **回退到不认识 `account_closing` 的版本，按这个顺序做**（只在线上查一次 0 不够：查完到切换之间还可能有人点注销）：
@@ -1432,12 +1456,12 @@ curl -s --resolve www.workdeck.ai:443:8.222.164.103 https://www.workdeck.ai/ -o 
    桌面端 JDK HttpClient 默认不跟随重定向，一个 301 会被判成「预期外状态」。
    从境内 IP 复验这一条（这正是 geo 分流最容易做错的地方）。
 2. 页脚**不出现任何 ICP 备案号**（.ai 不可备案，渲染备案号是虚假标注）。
-3. `/en/legal/terms` 的缔约主体是北京公富信息技术有限公司，国际站争议解决仍为 HKIAC；国内站保留北京仲裁委员会。
+3. `/en/legal/terms` 的缔约主体是 Zhen Shan Mei Grace Legacy US Limited，国际站争议解决仍为 HKIAC；国内站保留北京仲裁委员会。
 4. 价格显示是 `$` 不是 `¥`。
 5. `GET https://workdeck.ai/api/registry/plugins` **返回非空**（与国内站条目一致）。
    空数组说明 §9.7 的镜像没挂或没跑过——国际站插件广场会是空的（dev-board#136）。
-6. **美国分站 aiworkdeck.us 也要过一遍**（§9.8）：`/en` 200、页脚、`/en/about` 与 `/en/legal/terms` 均为公富；
-   公司登记号为 `911101053483482356`，不得残留旧香港/特拉华州公司地址、登记号或人员身份。
+6. **美国分站 aiworkdeck.us 也要过一遍**（§9.8）：`/en` 200、页脚、`/en/about` 与 `/en/legal/terms` 均为
+   Zhen Shan Mei Grace Legacy US Limited，登记号 `10745170`，不得出现 `911101053483482356`。
    两个 Host 打的是同一个进程，代码坏了两边一起坏，nginx 坏了只坏一边——所以要分别看。
 
 ### 9.8 美国分站 aiworkdeck.us（dev-board#569，2026-09-10 上线）
@@ -1447,8 +1471,8 @@ curl -s --resolve www.workdeck.ai:443:8.222.164.103 https://www.workdeck.ai/ -o 
 同一个 `NEXT_PUBLIC_AWD_SITE=intl` 构建。与 workdeck.ai 的域名及联系邮箱差别按请求的 Host 判断
 （`lib/site-config.ts` 的 `publicEntityForHost` + `lib/request-entity.ts`）：
 
-- 页脚、公司页与法律文本统一展示公富主体；.us 保留原联系邮箱，不再登载旧美国公司的发起人身份。
-- Stripe 实际账户仍待平台迁移；canonical / hreflang /
+- 页脚、公司页与法律文本展示美国公司，与 workdeck.ai 相同；.us 保留原联系邮箱，不登载发起人身份。
+- canonical / hreflang /
   sitemap / robots 全部仍指 workdeck.ai——.us 对搜索引擎是国际站的**别名**，不是第二个站。
 
 分流：`workdeck.ai` 对**美国 IP** 的访客 301 到 `www.aiworkdeck.us`（`/api/`、`/update/`、`/_next/`
@@ -1687,10 +1711,14 @@ OpenRouter 桌面直连保留既有子key机制：按可用金额设limit，并�
 
 ### 维护者后台双站切换（dev-board#1596）
 
-`/zh/admin` 与 `/zh/admin/telemetry` 顶部可选择国内站/国际站，选项保存在当前页面
-`adminSite=cn|intl` 参数中。登录只校验入口站的 `AWD_ADMIN_TOKEN`；所有远端管理请求
+`/zh/admin` 的概览把两站相加（另一站经转发接口只取汇总数），其余页面右上角选择国内站/国际站，
+选项保存在 `adminSite=cn|intl` 参数中。登录只校验入口站的 `AWD_ADMIN_TOKEN`；所有远端管理请求
 （含社区管理、反馈附件、账本票据和 CSV/资源包下载）由入口站服务器受限转发。
 两站数据库、用户登录、账务及币种保持分离，不做数据合库或同步。
+
+首屏数字的口径只在 `lib/admin-metrics.ts`，取数在 `lib/admin-summary.ts`。「内部 / 测试」账号不计入：
+公司域名邮箱、种子账号、配置里的商店审核账号和 `dev` 版本的电脑自动认定，其余在「用户」页标记，
+或部署后在站点目录运行 `scripts/mark-internal.mts`（先不加 `--apply` 看个数）。
 
 启用前需先将本版本部署到两站，以提供 `X-AWD-Admin-Site` 响应标识。仅需要国内入口时，
 只在北京官网原有 `.env.local` 新增 `AWD_ADMIN_RELAY_TOKEN`，值对应国际站现有
@@ -1814,7 +1842,7 @@ NEXT_PUBLIC_AWD_SITE=cn "$task_review_root/node_modules/.bin/tsx" --tsconfig "$t
 
 验证范围：上述顺序与恢复边界基于 `ai-key`、额度同步和 `retireOpenRouter` 的源码契约核查，不是生产迁移完成的证明。实际部署、退役/结清、隔离付费验收和旧手机重新登录恢复的已验/未验范围，应分别记录在当次发布回执；没有真实回执不得标为已验证。
 
-运维工具必须在目标站原 cwd 和环境运行（不输出供应商凭据）：`list` 查看未决记录，`reconcile` 回收超时预占并复查旧 Key；已收到回执的请求按回执了结：用户已收到正文或工具调用的照回执扣一次，什么都没收到的不扣、退回预扣，记 `released`（`errorCode=nothing_delivered`，成本留在 `costCny`，并写 `admin_audit` 的 `platform_ai_cost_absorbed`）；带显式缓存写入的回执同样不扣，记 `cache_write_receipt`；上游以 HTTP 错误返回但带有计费回执的，也按「什么都没收到」处理。两种例外照旧：成本超出预扣上限的（`cost_cap_exceeded`）和退款之后才到的回执，都只留档，不补扣；已发上游但 15 分钟没有可核实回执的请求原路退款并记 `refunded_pending`，未核实成本由平台承担，不阻断任何新平台 AI 请求，禁止把未知用量认作零。维护者核实供应商账单后，用 `close-refunded-incident USER_ID REQUEST_ID INCIDENT_REFERENCE` 留审计引用关闭记录；此动作不追扣已退款用户。旧 Web AI 同样保留独立退款和审计机制，但不因对账异常暂停新请求。
+运维工具必须在目标站原 cwd 和环境运行（不输出供应商凭据）：`list` 查看未决记录，`reconcile` 回收超时预占并复查旧 Key；已收到回执的请求按回执了结：用户已收到正文或工具调用的照回执扣一次，什么都没收到的不扣、退回预扣，记 `released`（`errorCode=nothing_delivered`，成本留在 `costCny`，并写 `admin_audit` 的 `platform_ai_cost_absorbed`）；带缓存写入的回执：供应商报了实际成本的（OpenRouter）照常按成本扣，没报的（百炼）不扣，记 `cache_write_receipt`；上游以 HTTP 错误返回但带有计费回执的，也按「什么都没收到」处理。国际站按供应商报回的成本结算，超出预扣的部分从余额补扣，余额不够就扣到零，差额由平台承担并写 `admin_audit` 的 `ai_usage_shortfall`。两种例外照旧：国内站成本超出预扣上限的（`cost_cap_exceeded`）和退款之后才到的回执，都只留档，不补扣；已发上游但 15 分钟没有可核实回执的请求原路退款并记 `refunded_pending`，未核实成本由平台承担，不阻断任何新平台 AI 请求，禁止把未知用量认作零。维护者核实供应商账单后，用 `close-refunded-incident USER_ID REQUEST_ID INCIDENT_REFERENCE` 留审计引用关闭记录；此动作不追扣已退款用户。旧 Web AI 同样保留独立退款和审计机制，但不因对账异常暂停新请求。
 
 北京接入点不等于所有模型均只在中国大陆推理；数据处理范围按百炼各模型当前服务说明，不对用户承诺全模型境内或零留存。
 
@@ -1892,8 +1920,15 @@ better-sqlite3并核ABI；此目标原位检查不能证明CI捆绑native与SG�
    `next-build-artifact.yml`；按官方 artifact digest 下载；复用 `next-ci-artifact.py` 的
    `extract_tar`／`verify` 核源 SHA、站点、`buildMode: webpack`、公开配置指纹、lock、
    逐文件 SHA；再按 provenance 记录核 Web 工作台产物的 ZIP／tar 摘要。产出逐文件清单。
-2. `promote` 挂 `production-<site>` Environment，**审批通过才开始**，此后才拿得到
-   `DEPLOY_SSH_KEY`。SSH 用钉死的主机公钥（与 `ci.yml` 同两条）。
+2. `promote` 挂 `production-<site>` Environment，此后才拿得到 `DEPLOY_SSH_KEY`。
+   两个 Environment **没有 required reviewers**，只有「仅 master 分支」一条规则：
+   从 master 触发后 `verify` 一过就直接开始，**不等任何人批准**；从其他分支触发拿不到
+   Environment 与密钥。SSH 用钉死的主机公钥：新加坡那条写在工作流里；国内站目标机的
+   地址和主机公钥不进公开仓，放 `production-cn` 的 Environment secrets `CN_DEPLOY_HOST`
+   （IPv4）和 `CN_KNOWN_HOSTS`（一行 `<IP> ssh-ed25519 AAAA…`，IP 必须和 `CN_DEPLOY_HOST`
+   一致）。两者没设或为空时直接报错停下，不回落到任何写死的地址。换国内站目标机只换这两个
+   secret；主机公钥从已能登录的机器上读，不用 `ssh-keyscan`。用 secrets 不用 variables：
+   公开仓的运行日志谁都能看，secrets 在日志里打码，variables 不打码。
 3. 上传到 `$APP/.promote/<site>-<sha>-<run>-<attempt>/`：`rsync --partial --append-verify`
    断线续传、最多 6 次，服务器端 `sha256sum -c` 全量复核。
 4. `prepare`（后台跑 + 轮询状态文件，SSH 断了不影响；**不动线上**）：再核 tar 摘要、
@@ -1921,19 +1956,42 @@ ssh root@<IP> 'bash <APP>/.promote/<本次目录>/promote-next-artifact.sh rollb
 回到换入前的 `.next`／依赖／Web 版本，checkout 用 `git reset --keep` 退回（有本地改动
 会被覆盖时直接拒绝，不丢服务器上的未提交数据），然后重启 pm2。
 
-**一次性配置**（仓库管理员；私有仓库的 required reviewers 需 GitHub Team 及以上套餐）：
+**一次性配置**（仓库管理员）。现状：两个 Environment 只配了「仅 master 分支」，没有
+required reviewers，所以上线不经审批；能从 master 触发本工作流的人就能上线。
 
 ```bash
 R=AI-WorkDeck/aiworkdeck-website
-REVIEWER_ID=$(gh api users/zeweihan --jq .id)
 for env in production-cn production-intl; do
-  printf '{"prevent_self_review":false,"reviewers":[{"type":"User","id":%s}],"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' "$REVIEWER_ID" \
+  printf '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' \
     | gh api -X PUT "repos/$R/environments/$env" --input -
   gh api -X POST "repos/$R/environments/$env/deployment-branch-policies" -f name=master -f type=branch
   gh secret set DEPLOY_SSH_KEY --env "$env" --repo "$R" < ~/.ssh/id_ed25519
 done
+# 国内站目标机（只 production-cn）：值从本机文件经 stdin 读，不写在命令行上
+gh secret set CN_DEPLOY_HOST --env production-cn --repo "$R" < cn-deploy-host.txt
+gh secret set CN_KNOWN_HOSTS --env production-cn --repo "$R" < cn-known-hosts.txt
 ```
 
 两个 Environment 都配好后，删除仓库级 `DEPLOY_SSH_KEY`（`gh secret delete DEPLOY_SSH_KEY
---repo "$R"`）：只要仓库级那份还在，任何分支上改过的 workflow 都能不经审批读到它，审批门
-就只拦住了这一个工作流。旧 `ci.yml` 部署 job 首步即 exit 1，不需要它。
+--repo "$R"`）：只要仓库级那份还在，任何分支上改过的 workflow 都能读到它，「仅 master」
+这条规则就只拦住了这一个工作流。旧 `ci.yml` 部署 job 首步即 exit 1，不需要它。
+
+## 条款同意记录的保留期（国际站）
+
+`terms_agreement` 表每次同意存一行，注销账户后保留 6 年，到期由站点进程自动删除。要改年数，在 `.env.local` 写整数，例如：
+
+```
+AWD_TERMS_CONSENT_KEEP_YEARS=6
+```
+
+`cross_border_consent` 表记北京公富老账户对个人信息出境的单独同意和撤回，保留期相同。
+
+写错时不删除，日志里会出现 `[terms] clean-up skipped`。有投诉或争议、暂时不能删的账户，把账户编号写进 `data/consent-hold.txt`，一行一个。
+
+## 北京公富的老账户能不能换约（国际站）
+
+默认不能：账户页没有同意卡片，换约请求拒绝，网页上不收新的款，余额和手机应用商店照常。要放开时，把 `lib/site-config.ts` 里 `INTL_GONGFU_MOVE` 的 `allowed` 改成 `true`，重新构建并部署；发通知邮件的脚本读同一个值，邮件正文会跟着用对应的一版。没有环境变量可以改它。香港公司的老账户不受影响。
+
+## 两站的部署次序
+
+国际站换成美国公司运营的这批改动，先部署国际站，再部署国内站，不能反过来：两站共用的手机隐私政策里，关于两站由哪家公司运营的那一句随这批改动一起变了，国内站先上线就会说得比实际早。
