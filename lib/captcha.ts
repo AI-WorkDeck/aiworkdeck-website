@@ -23,6 +23,7 @@
  * 必须真的把 token 透传过来（桌面端那条链见 AccountService.sendLoginCode）。
  */
 import { consumeChallenge, type ChallengeContext } from './captcha-challenge';
+import type { CodeSource } from './relay-source';
 import { signedForm } from './sms-auth';
 import { captchaProvider, turnstileSiteKey, aliyunSceneId, aliyunPrefix, publicConfigReady } from './captcha-config';
 
@@ -135,8 +136,10 @@ async function verifyAliyun(token: string, ip: string): Promise<void> {
 /**
  * 校验一枚 token。未启用时直接返回（不做任何网络调用）。
  * 失败抛 {@link CaptchaRejected}，调用方回 403。
+ * 云端代报的用户地址只在本站用，不附给验证服务。
  */
-export async function verifyCaptcha(token: string | undefined | null, ip: string, context?: ChallengeContext): Promise<void> {
+export async function verifyCaptcha(token: string | undefined | null, from: string | CodeSource, context?: ChallengeContext): Promise<void> {
+  const { ip, relayed } = typeof from === 'string' ? { ip: from, relayed: false } : from;
   const value = typeof token === 'string' ? token.trim() : '';
   if (value.startsWith('local:')) {
     if (!consumeChallenge(value, context, ip)) throw new CaptchaRejected('Incorrect or expired security check');
@@ -145,5 +148,5 @@ export async function verifyCaptcha(token: string | undefined | null, ip: string
   if (!captchaEnabled()) return;
   // 决定③：缺 token 就是没通过，不能因为「老客户端不带」而放行
   if (!value) throw new CaptchaRejected('Please complete the verification first');
-  return captchaProvider() === 'turnstile' ? verifyTurnstile(value, ip) : verifyAliyun(value, ip);
+  return captchaProvider() === 'turnstile' ? verifyTurnstile(value, relayed ? '' : ip) : verifyAliyun(value, ip);
 }

@@ -19,6 +19,7 @@ export async function register() {
         const { clearExpiredResponses } = await import('@/lib/gateway/idempotency');
         const { purgeFinishedRequests } = await import('@/lib/account-requests');
         const { purgeTermsAgreements } = await import('@/lib/terms-consent');
+        const { purgeCodeSendRecords } = await import('@/lib/code-send-guard');
         setInterval(() => {
             // 接着做没做完的注销收尾，并发出相关告警
             finishClosings().catch(() => {});
@@ -33,6 +34,8 @@ export async function register() {
             try { purgeFinishedRequests(); } catch { /* next minute */ }
             // 注销满保留期的条款同意记录
             try { purgeTermsAgreements(); } catch (e) { console.error('[terms] clean-up skipped:', e instanceof Error ? e.message : 'error'); }
+            // 发码记录满 24 小时、登录失败记录满 15 分钟就删（里面有网络地址），不等下一次触发
+            try { purgeCodeSendRecords(); } catch (e) { console.error('[code-send-guard] clean-up skipped:', (e as { code?: string })?.code ?? 'error'); }
         }, 60_000).unref();
     }
 }

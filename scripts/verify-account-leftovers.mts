@@ -109,7 +109,7 @@ const NO_ACCOUNT: Record<string, string[]> = {
     '团队与团队知识库，属于团队': ['firm', 'team_project_alias', 'vault', 'vault_file', 'vault_content', 'vault_legacy_import', 'vault_legacy_path'],
     '按手机号、邮箱、外部编号清理': ['sms_code', 'mail_code', 'sms_send_log', 'mail_send_log', 'login_attempt', 'bqt_entitlement_snapshot'],
     '账户编号在 id 列，按类型清理（verify-admin-metrics 里测）': ['internal_mark'],
-    '几分钟内过期': ['captcha_challenge'],
+    '几分钟内过期': ['captcha_challenge', 'relay_signature'],
     '只有登录会话的哈希，30 天内过期': ['terms_card_hidden'],
     '审计记录不改写': ['admin_audit'],
     '旧用户名的指纹，不连到账户': ['retired_username'],
