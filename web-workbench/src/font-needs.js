@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Which bundled CJK fonts a DOCX needs (POLISH W6 step 2). The engine registers fonts only at boot, so the
-// host decides before creating the editor and passes ?fonts=… (see scripts/asset-representations.mjs).
+// Which bundled CJK fonts a DOCX needs (POLISH W6 step 2). The host decides before
+// creating the editor and passes ?fonts=… (see scripts/asset-representations.mjs); late-fonts.js adds more later.
 // Families mirror buildCjkAliasConf in vendor/core/frontend/src/composables/zetaOfficeBoot.js; a document
 // naming 宋体 must get the serif font, never the sans one (different metrics move line breaks and pages).
 import JSZip from 'jszip';

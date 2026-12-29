@@ -3,6 +3,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {LATE_FONT_FAMILIES} from '../src/late-fonts.js';
 import {brotliCompressSync,brotliDecompressSync,constants} from 'node:zlib';
 export const FONT_NAMES=['cjk.ttc','cjk-serif.otf','cjk-kai.ttf','cjk-fangsong.ttf'];
 const hash=b=>createHash('sha256').update(b).digest('hex');
@@ -28,6 +29,17 @@ export function mapSystemFonts(code){
  const start='loadSystemFonts().then((systemFonts) => startEditorEndpoint({';
  if(code.split(start).length!==2)throw Error('Expected exactly one system font query');
  return code.replace(start,'Promise.resolve([]).then((systemFonts) => startEditorEndpoint({');
+}
+// A font added after boot (src/late-fonts.js) must win over the stand-in chosen at boot, so each alias lists the
+// wanted families first and ends at the first one this boot really has. With every font booted nothing changes.
+export function mapLateFontAliases(code){
+ const group=/\{ target: pickFamily\(([^)]*)\), families: \[/g;
+ if([...code.matchAll(group)].length!==4)throw Error('Expected four pinned font alias groups');
+ const target="<string>' + esc(g.target) + '</string>";
+ if(code.split(target).length!==2)throw Error('Expected exactly one pinned font alias target');
+ return code.replace(group,'{ target: pickFamily($1), chain: lateFontChain([$1], avail), families: [')
+  .replace(target,"' + g.chain.map((f) => '<string>' + esc(f) + '</string>').join('') + '")
+  +`\nconst LATE_FAMILIES = ${JSON.stringify(LATE_FONT_FAMILIES)}\nfunction lateFontChain(cats, avail) { const chain = []; for (const c of cats) { chain.push(avail[c] || LATE_FAMILIES[c]); if (avail[c]) break } return chain }\n`;
 }
 export function mapFontFetching(code,transportModule){
  const original=`        const r = await fetch(f.url)
