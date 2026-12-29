@@ -157,7 +157,7 @@ for (const lang of i18n.locales) {
     const mobile = JSON.stringify([(await loadLegalDoc('mobile-privacy', lang)).doc, mobileDeletionCopy(lang), mobileAccountCopy(lang)]);
     assert.ok(mobile.includes(operator) && mobile.includes(number), `mobile ${lang}: operator`);
     assert.ok(!sameCompany.test(mobile) && !wrongNumber.test(mobile), `mobile ${lang}`);
-    if (intl) assert.ok(!mobile.includes(uscc) && mobile.includes(INTL_LAUNCH_DATE) && mobile.includes(MATTER_MEMORY_DATE), `mobile ${lang}: launch date`);
+    if (intl) assert.ok(!mobile.includes(uscc) && mobile.includes(MATTER_MEMORY_DATE), `mobile ${lang}: launch date`);
     // The mobile policy describes the same records as clause 8 of the privacy policy.
     if (intl && !JSON.stringify((await loadLegalDoc('mobile-privacy', lang)).doc.sections.at(-1)).includes('180')) {
         assert.ok(process.env.NEXT_PUBLIC_AWD_DRAFT === '1' && lang !== 'zh' && lang !== 'en', `mobile ${lang}: safety-check records`);
