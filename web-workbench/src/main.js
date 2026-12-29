@@ -269,11 +269,22 @@ async function openFile(id){if(activeAgentRun)return;if(state.busy||id===state.a
  state.activeId=id;if(!state.tabs.includes(id))state.tabs.push(id);clearSelection();render();await rememberTabs();if(!covered)await swapPreview()}
 async function closeFile(id){if(activeAgentRun)return;if(state.busy)return;if(id===state.activeId){const next=state.tabs.filter(x=>x!==id).at(-1);if(next)await openFile(next);if(id===state.activeId){await openInEditor(null);state.activeId=null;clearSelection()}}state.tabs=state.tabs.filter(x=>x!==id);render();await rememberTabs()}
 async function selectProject(id){if(state.busy||importing||historyBusy)return;if(state.aiRunning)throw Error(t('请先停止当前 AI 请求，再切换项目。','Stop the current AI request before switching projects.'));await state.session.show(null);importRetry=null;$('#import-status').hidden=true;state.projectId=id;state.files=await state.store.listFiles(id);await loadMessages();const remembered=await state.store.getSetting('tabs:'+id);state.tabs=(remembered?.tabs||[]).filter(id=>state.files.some(f=>f.id===id));state.activeId=null;render();const target=state.tabs.includes(remembered?.activeId)?remembered.activeId:state.tabs.at(-1);if(target)await openFile(target);await rememberTabs()}
+// Every question gets its own <dialog>: the result and the late close event of an earlier one stay on the element it leaves behind.
+function openDialog(html){
+ const old=$('#dialog'),dialog=document.createElement('dialog');dialog.id='dialog';dialog.innerHTML=html;
+ dialog.querySelector('h2').id='dialog-title';dialog.setAttribute('aria-labelledby','dialog-title');
+ // The rest of a double click that opened this question is not an answer to it, whichever button it lands on
+ let clicked=false;
+ dialog.addEventListener('click',e=>{if(e.detail>1&&!clicked){e.preventDefault();e.stopPropagation()}else clicked=true},true);
+ // Enter that picks an input method candidate does not submit the form (Safari reports it after compositionend, as 229)
+ dialog.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.isComposing||e.keyCode===229))e.preventDefault()});
+ if(old.open)old.close('cancel');old.replaceWith(dialog);dialog.showModal();return dialog;
+}
 function modal({title,description='',value=null,confirm=t('确定','Confirm'),danger=false}){
- const dialog=$('#dialog');dialog.innerHTML=`<form method="dialog"><h2>${esc(title)}</h2>${description?`<p>${esc(description)}</p>`:''}${value!==null?`<label for="dialog-input">${t('名称','Name')}</label><input id="dialog-input" name="name" maxlength="150" value="${esc(value)}" required>`:''}<div class="dialog-actions"><button ${value!==null?'type="button" ':''}value="cancel" class="secondary-button">${t('取消','Cancel')}</button><button value="ok" class="${danger?'danger-button':'primary-button'}">${esc(confirm)}</button></div></form>`;
+ const dialog=openDialog(`<form method="dialog"><h2>${esc(title)}</h2>${description?`<p>${esc(description)}</p>`:''}${value!==null?`<label for="dialog-input">${t('名称','Name')}</label><input id="dialog-input" name="name" maxlength="150" value="${esc(value)}" required>`:''}<div class="dialog-actions"><button ${value!==null?'type="button" ':''}value="cancel" class="secondary-button">${t('取消','Cancel')}</button><button value="ok" class="${danger?'danger-button':'primary-button'}">${esc(confirm)}</button></div></form>`),input=dialog.querySelector('#dialog-input');
  // Enter presses the first submit button: in a name field that must be "OK"; without a field it stays "Cancel"
- dialog.querySelector('[value=cancel]').addEventListener('click',()=>dialog.close('cancel'));dialog.showModal();if(value!==null){$('#dialog-input').focus();$('#dialog-input').select()}
- return new Promise(resolve=>{dialog.addEventListener('close',()=>resolve(dialog.returnValue==='ok'?(value!==null?$('#dialog-input').value:true):null),{once:true})});
+ dialog.querySelector('[value=cancel]').addEventListener('click',()=>dialog.close('cancel'));if(input){input.focus();input.select()}
+ return new Promise(resolve=>{dialog.addEventListener('close',()=>resolve(dialog.returnValue==='ok'?(input?input.value:true):null),{once:true})});
 }
 async function newProject(){const name=await modal({title:t('新建项目','New project'),value:t('未命名项目','Untitled project')});if(!name)return;const p=await state.store.createProject(name);state.projects.push(p);await selectProject(p.id)}
 async function newFile(){const name=await modal({title:t('新建文档','New document'),value:t('未命名文档.docx','Untitled document.docx')});if(!name)return;const f=await state.store.createFile({projectId:state.projectId,name:docxName(name),bytes:await createDocument([''])});state.files.push(f);await openFile(f.id)}
@@ -330,7 +341,7 @@ async function importFiles(files,retrySaved=null){
   $('#project-select').disabled=state.aiRunning;$('#editor-container').inert=false;render();
  }
 }
-async function fileMenu(id){const f=state.files.find(f=>f.id===id);if(!f)return;const dialog=$('#dialog');dialog.innerHTML=`<h2>${esc(f.name)}</h2><div class="action-menu"><button data-menu-choice="rename">${t('重命名','Rename')}</button><button data-menu-choice="download">${t('下载 DOCX','Download DOCX')}</button><button data-menu-choice="delete" class="danger-text">${t('删除文档','Delete document')}</button></div><form method="dialog"><button class="secondary-button">${t('取消','Cancel')}</button></form>`;dialog.showModal();const choice=await new Promise(resolve=>{dialog.addEventListener('click',function listener(e){const b=e.target.closest('[data-menu-choice]');if(b){dialog.removeEventListener('click',listener);dialog.close();resolve(b.dataset.menuChoice)}},{once:false});dialog.addEventListener('close',()=>resolve(null),{once:true})});
+async function fileMenu(id){const f=state.files.find(f=>f.id===id);if(!f)return;const dialog=openDialog(`<h2>${esc(f.name)}</h2><div class="action-menu"><button data-menu-choice="rename">${t('重命名','Rename')}</button><button data-menu-choice="download">${t('下载 DOCX','Download DOCX')}</button><button data-menu-choice="delete" class="danger-text">${t('删除文档','Delete document')}</button></div><form method="dialog"><button class="secondary-button">${t('取消','Cancel')}</button></form>`);const choice=await new Promise(resolve=>{dialog.addEventListener('click',function listener(e){const b=e.target.closest('[data-menu-choice]');if(b){dialog.removeEventListener('click',listener);dialog.close();resolve(b.dataset.menuChoice)}},{once:false});dialog.addEventListener('close',()=>resolve(null),{once:true})});
  if(choice==='rename'){const name=await modal({title:t('重命名文档','Rename document'),value:f.name});if(name){const updated=await state.store.renameFile(id,docxName(name));state.files[state.files.findIndex(f=>f.id===id)]=updated;if(state.session.file?.id===id)state.session.file.name=updated.name;render()}}
  if(choice==='download'){if(id===state.activeId)await download();else downloadFile(f.name,(await state.store.getFile(id)).bytes)}
  if(choice==='delete'&&await modal({title:t('删除文档？','Delete this document?'),description:t('此操作会删除本浏览器中的文档。建议先下载备份。','This removes the document from this browser. Download a backup first.'),confirm:t('删除','Delete'),danger:true})){await closeFile(id);await state.store.deleteFile(id);state.files=state.files.filter(f=>f.id!==id);render()}
@@ -341,10 +352,8 @@ async function copyProject(){
  const projects=(await state.store.listProjects()).filter(p=>p.id!==sourceId&&p.id!==TEMPORARY_PROJECT_ID);
  if(!projects.length){toast(projectText.noProjects);return}
  const conversations=historyStore.data(sourceId).items.filter(c=>c.messages.length);
- const dialog=$('#dialog');dialog.returnValue='';
  const options=(items,kind,title)=>`<fieldset><legend>${esc(title)}</legend>${items.map(item=>`<label class="copy-item"><input type="checkbox" name="${kind}" value="${esc(item.id)}"><span>${esc(item.name||item.title||item.messages?.find(m=>m.role==='user')?.content?.slice(0,60)||projectText.untitled)}</span></label>`).join('')}</fieldset>`;
- dialog.innerHTML=`<form method="dialog" class="copy-form" dir="${requestedLocale==='ar'?'rtl':'ltr'}"><h2>${esc(projectText.copy)}</h2><p>${esc(projectText.description)}</p><label for="copy-target">${esc(projectText.target)}</label><select id="copy-target">${projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select><div class="copy-items">${options(state.files,'file',projectText.files)}${options(conversations,'conversation',projectText.conversations)}</div><p id="copy-status" role="status" aria-live="polite"></p><div class="dialog-actions"><button value="cancel" class="secondary-button">${esc(projectText.cancel)}</button><button value="ok" class="primary-button">${esc(projectText.copy)}</button></div></form>`;
- dialog.showModal();
+ const dialog=openDialog(`<form method="dialog" class="copy-form" dir="${requestedLocale==='ar'?'rtl':'ltr'}"><h2>${esc(projectText.copy)}</h2><p>${esc(projectText.description)}</p><label for="copy-target">${esc(projectText.target)}</label><select id="copy-target">${projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select><div class="copy-items">${options(state.files,'file',projectText.files)}${options(conversations,'conversation',projectText.conversations)}</div><p id="copy-status" role="status" aria-live="polite"></p><div class="dialog-actions"><button value="cancel" class="secondary-button">${esc(projectText.cancel)}</button><button value="ok" class="primary-button">${esc(projectText.copy)}</button></div></form>`),status=dialog.querySelector('#copy-status');
  let copying=false;
  const preventCancel=e=>{if(copying)e.preventDefault()};dialog.addEventListener('cancel',preventCancel);
  dialog.addEventListener('close',()=>dialog.removeEventListener('cancel',preventCancel),{once:true});
@@ -353,15 +362,15 @@ async function copyProject(){
   e.preventDefault();if(copying)return;
   const fileIds=[...dialog.querySelectorAll('[name="file"]:checked')].map(e=>e.value);
   const conversationIds=[...dialog.querySelectorAll('[name="conversation"]:checked')].map(e=>e.value);
-  if(!fileIds.length&&!conversationIds.length){$('#copy-status').textContent=projectText.choose;return}
-  const targetId=$('#copy-target').value;
+  if(!fileIds.length&&!conversationIds.length){status.textContent=projectText.choose;return}
+  const targetId=dialog.querySelector('#copy-target').value;
   copying=true;historyBusy=true;$('#editor-container').inert=true;
-  dialog.querySelectorAll('button,input,select').forEach(e=>e.disabled=true);$('#copy-status').textContent=projectText.busy;
+  dialog.querySelectorAll('button,input,select').forEach(e=>e.disabled=true);status.textContent=projectText.busy;
   try{
    await state.session.save();await saveMessages();
    await state.store.copyToProject({sourceId,targetId,fileIds,conversationIds});
    dialog.close();toast(projectText.done);
-  }catch{ $('#copy-status').textContent=projectText.failed }
+  }catch{ status.textContent=projectText.failed }
   finally{copying=false;historyBusy=false;$('#editor-container').inert=false;dialog.querySelectorAll('button,input,select').forEach(e=>e.disabled=false)}
  });
 }
@@ -624,14 +633,11 @@ async function showGuestNotice(){
 async function clearLocalData(){
  if(state.booting||state.aiRunning||activeAgentRun||importing)return;
  try{await state.session?.save()}catch{}
- const dialog=$('#dialog');
- dialog.innerHTML=`<form method="dialog"><h2>${t('清除本浏览器中我的本地数据','Clear my local data in this browser')}</h2><p>${t('将永久删除此浏览器中当前账户的全部项目、文档和对话，且无法恢复；其他设备和其他账户不受影响。建议先下载备份。','This permanently deletes all projects, documents and chats of the current account in this browser and cannot be undone. Other devices and accounts are not affected. Download a backup first.')}</p><p id="cleanup-note" role="status"></p><div class="dialog-actions"><button type="button" value="backup" class="secondary-button">${t('先下载备份（ZIP）','Download backup first (ZIP)')}</button><button value="cancel" class="secondary-button">${t('取消','Cancel')}</button><button value="delete" class="danger-button">${t('清除','Clear')}</button></div></form>`;
- dialog.returnValue='';
+ const dialog=openDialog(`<form method="dialog"><h2>${t('清除本浏览器中我的本地数据','Clear my local data in this browser')}</h2><p>${t('将永久删除此浏览器中当前账户的全部项目、文档和对话，且无法恢复；其他设备和其他账户不受影响。建议先下载备份。','This permanently deletes all projects, documents and chats of the current account in this browser and cannot be undone. Other devices and accounts are not affected. Download a backup first.')}</p><p id="cleanup-note" role="status"></p><div class="dialog-actions"><button type="button" value="backup" class="secondary-button">${t('先下载备份（ZIP）','Download backup first (ZIP)')}</button><button value="cancel" class="secondary-button">${t('取消','Cancel')}</button><button value="delete" class="danger-button">${t('清除','Clear')}</button></div></form>`);
  dialog.querySelector('[value=backup]').addEventListener('click',async()=>{
   try{const {bytes}=await exportScopeZip(state.scope);if(bytes){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));a.download='workbench-backup.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);$('#cleanup-note').textContent=t('备份已下载。','Backup downloaded.')}else $('#cleanup-note').textContent=t('没有可备份的文档。','No documents to back up.')}
   catch(e){$('#cleanup-note').textContent=errorText(e)}
  });
- dialog.showModal();
  await new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));
  if(dialog.returnValue!=='delete')return;
  leavingScope=true;state.store.close();
