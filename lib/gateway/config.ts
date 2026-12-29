@@ -44,7 +44,7 @@ export interface GatewayVendorConfig {
     /** 账单查询（成本台账拉阿里云账户余额用，RAM 子用户只挂 AliyunBSSReadOnlyAccess） */
     billingAccessKeyId?: string;
     billingAccessKeySecret?: string;
-    /** 第二个大陆站账号（北京公富 1325564230108790）的账单查询凭证，成本台账单列一行余额 */
+    /** 第二个大陆站账号（1325564230108790）的账单查询凭证，成本台账单列一行余额 */
     billingGongfuAccessKeyId?: string;
     billingGongfuAccessKeySecret?: string;
 }

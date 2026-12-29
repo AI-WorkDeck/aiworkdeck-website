@@ -1,0 +1,51 @@
+{
+  "accountPage": {
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    }
+  },
+  "companyEntity": {
+    "separateServicesIntl": "{site}, bizim işlettiğimiz uluslararası sitedir. {otherSite}, Çin anakarasına yönelik, {mainlandCompany} (“Beijing Gongfu”) tarafından kendi şartları uyarınca işletilen farklı bir hizmettir. İki hizmetin veritabanları, hesapları, parolaları, bakiyeleri, satın alınmış hakları ve hesap anahtarları ayrıdır ve aktarılamaz. Diğer siteyi kullanmak için orada kaydolun ve şartlarına ve gizlilik politikasına bakın.",
+    "crossBorder": "Biz bir Amerika Birleşik Devletleri şirketiyiz. Uluslararası sitenin ana hizmetleri ve veritabanları Singapur’da barındırılır. Beijing Gongfu Çin anakarasındadır, sunucu ve yedek depolama hesaplarını elinde bulundurur ve oradaki verilere Çin anakarasından erişebilecek durumdadır. Ayrıca 6. maddede listelenen diğer ülke ve bölgelerdeki sağlayıcıları kullanırız. GitHub’a ulaşılamadığında masaüstü uygulaması güncelleme dosyalarını Pekin’deki bir sunucu olan www.aiworkdeck.com adresinden indirir; bu sunucu IP adresinizi, istek zamanını ve istek URL’sini alır.",
+    "mobileHostingIntl": "Uluslararası hizmet, Singapur’daki sunucuları ve nesne depolamasını kullanır. Sunucu ve yedek depolama hesaplarını Beijing Gongfu, telefondan yükleme depolama hesabını ise Zhen Shan Mei Grace Legacy Limited (Hong Kong) elinde bulundurur; web sitesi Gizlilik Politikasının 6. maddesine bakın."
+  },
+  "mobileAssistantPrivacy": {
+    "relayInboxIntl": "**Mobil kalıcı talimat gelen kutusu (bellekte canlı aktarım, bulutta depolama yok).** Mobilden kalıcı talimat girdilerini görüntülediğinizde veya bunlar üzerinde işlem yaptığınızda, istekler mevcut eklenti bulut arka uç sistemimiz (addin.aiworkdeck.com / addin.workdeck.ai) üzerinden yalnızca bellekte geçerek çevrimiçi masaüstü uygulamanıza iletilir; masaüstü uygulaması rapor özetini döndürür ve kararınızı yerel olarak uygular; içerik bulut veritabanında veya diskte kalıcı olarak saklanmaz ve günlüklere yazılmaz."
+  },
+  "updatesPage": {
+    "release0870": {
+      "items": [
+        "AI WorkDeck’in işletmecisi ve telif hakkı sahibi BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED şirketidir.",
+        "Masaüstü uygulaması, web sitesi ve Office/WPS eklentilerindeki Hakkında, telif hakkı ve yasal bilgiler artık aynı şirketi belirtir.",
+        "Bu güncelleme yeni bir tam kurulum paketiyle sunulur. Kurulumdan sonra Hakkında sayfasında güncel şirket bilgileri görüntülenir."
+      ]
+    }
+  },
+  "contributorsPage": {
+    "metaDescription": "Kod, Skill ve eklentilerle AI WorkDeck’i geliştiren herkesi takdir ediyoruz."
+  }
+}

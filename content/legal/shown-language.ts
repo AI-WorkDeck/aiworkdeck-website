@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { toBaseLocale, type Locale } from '@/i18n-config';
+import { brand } from '@/lib/brand';
 import { SITE_ID } from '@/lib/site-config';
 
 /**
@@ -56,7 +57,8 @@ const INTL_NOTES: Partial<Record<Locale, [string, string]>> = {
 
 /** 这种语言的页面实际用哪种语言显示；用自己的译文时返回 null。 */
 export function legalShownIn(lang: Locale): 'zh' | 'en' | null {
-    return LEGAL_TRANSLATIONS_READY || lang === 'zh' || lang === 'en' ? null : toBaseLocale(lang) === 'zh' ? 'zh' : 'en';
+    // 其他品牌的译文由它们自己提供，不受影响
+    return !brand.isDefault || LEGAL_TRANSLATIONS_READY || lang === 'zh' || lang === 'en' ? null : toBaseLocale(lang) === 'zh' ? 'zh' : 'en';
 }
 
 export function legalShownNote(lang: Locale): string | undefined {

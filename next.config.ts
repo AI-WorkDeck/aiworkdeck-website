@@ -1,4 +1,21 @@
+import fs from "node:fs";
+import path from "node:path";
 import type { NextConfig } from "next";
+
+/**
+ * Hosts of the brand being built, for the CSP. Read inside headers(), which runs at build time only: `next start`
+ * loads this file on the server too, where the generated brand values may not exist.
+ */
+function brandHosts() {
+  const { sites } = JSON.parse(fs.readFileSync(path.join(process.cwd(), "lib/brand.generated.json"), "utf8"));
+  const enabled = [sites.cn, sites.intl].filter((site) => site?.enabled);
+  const download = enabled.filter((site) => site.hosts.downloads);
+  return {
+    sites: enabled.flatMap((site) => [site.web.origin, ...(site.web.aliases ?? [])]).join(" "),
+    downloads: download.map((site) => ` ${site.hosts.downloads}`).join(""),
+    media: download.map((site) => ` ${site.hosts.downloads} ${site.web.origin}`).join(""),
+  };
+}
 
 /**
  * 全站 CSP。口径说明见下方 headers() 的注释；这里只把 `frame-ancestors` 留成参数，
@@ -6,18 +23,19 @@ import type { NextConfig } from "next";
  * 不许为那一页另抄一份（抄了就会有一天两份不同步）。
  */
 function contentSecurityPolicy(frameAncestors: string): string {
+  const hosts = brandHosts();
   return [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://*.alicdn.com",
     // 阿里云验证码 2.0 的 CSS 从 g.alicdn.com 动态注入（2026-08-24 上线后生产实测抓到被拦），style 也要放行 *.alicdn.com
     "style-src 'self' 'unsafe-inline' https://*.alicdn.com",
     // 双主站互引（互跳横幅的对侧 logo、Next Link 跨站预取）：两站域名互放
-    // dl.aiworkdeck.com：首页与 /videos 的视频封面（经 /api/video 302 到 CDN 签名链接）
-    "img-src 'self' data: blob: https://*.alicdn.com https://*.aliyuncs.com https://www.aiworkdeck.com https://aiworkdeck.com https://www.workdeck.ai https://workdeck.ai https://dl.aiworkdeck.com",
-    // 宣传片与操作教程托管在 CDN dl.aiworkdeck.com（lib/videos.ts）
-    "media-src 'self' https://dl.aiworkdeck.com https://www.aiworkdeck.com",
+    // CDN 域名：首页与 /videos 的视频封面（经 /api/video 302 到 CDN 签名链接）
+    `img-src 'self' data: blob: https://*.alicdn.com https://*.aliyuncs.com ${hosts.sites}${hosts.downloads}`,
+    // 宣传片与操作教程托管在 CDN（lib/videos.ts）
+    `media-src 'self'${hosts.media}`,
     "font-src 'self' data:",
-    "connect-src 'self' https://challenges.cloudflare.com https://*.aliyuncs.com https://*.alicdn.com https://www.aiworkdeck.com https://aiworkdeck.com https://www.workdeck.ai https://workdeck.ai",
+    `connect-src 'self' https://challenges.cloudflare.com https://*.aliyuncs.com https://*.alicdn.com ${hosts.sites}`,
     "frame-src https://challenges.cloudflare.com https://*.aliyuncs.com",
     "worker-src 'self' blob:",
     "object-src 'none'",
@@ -86,7 +104,7 @@ const nextConfig: NextConfig = {
   //
   // 只覆盖走到 Next 进程的请求；nginx 直出的静态段（/update/desktop/、/plugin-packs/、
   // /lowa-engine/）不经过这里，需要的话在 nginx 各自 location 里补。
-  // addin.aiworkdeck.com / addin.workdeck.ai 是另一个应用（Office 插件宿主，
+  // hosts.cloudBackend（addin 域名）是另一个应用（Office 插件宿主，
   // 必须允许被 Office iframe），不走本配置，别把 frame-ancestors 抄过去。
   //
   // CSP 口径：站点外部资源面很小——脚本只有 Cloudflare Turnstile（国际站验证码）

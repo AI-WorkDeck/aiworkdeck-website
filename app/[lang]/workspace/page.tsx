@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
+import { brand, brandName } from '@/lib/brand';
 import { pageAlternates } from '@/lib/page-metadata';
 import { WorkspaceTools } from '@/components/sections/WorkspaceTools';
 

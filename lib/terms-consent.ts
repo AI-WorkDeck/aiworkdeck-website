@@ -8,15 +8,15 @@ import { getDb, withTransaction } from './db';
 import { isReviewIdentity } from './review-account';
 import { i18n } from '@/i18n-config';
 import { legalShownIn } from '@/content/legal/shown-language';
-import { previousVersionOf } from '@/content/legal/previous-intl';
-import { gongfuCanMove, INTL_CROSS_BORDER_VERSION, INTL_TERMS_VERSION, SITE_ID, siteConfig } from './site-config';
+import { previousVersionOf } from '@/lib/operator-change.generated';
+import { gongfuCanMove, INTL_CROSS_BORDER_VERSION, INTL_TERMS_VERSION, siteConfig, TERMS_CHANGED } from './site-config';
 import { closedAccounts, findUserById, updateTermsAcceptance, type TermsAgreement, type User } from './users';
 
 /**
  * 现行条款的版本（lib/site-config.ts 的 INTL_TERMS_VERSION），与上线日期分开，改条款时只改它。只有国际站要求同意（运营者换成了美国公司）；
  * 国内站为 null，不记录也不显示卡片。
  */
-export const TERMS_VERSION: string | null = SITE_ID === 'intl' ? INTL_TERMS_VERSION : null;
+export const TERMS_VERSION: string | null = TERMS_CHANGED ? INTL_TERMS_VERSION : null;
 
 export function needsTermsConsent(user: User): boolean {
   return TERMS_VERSION !== null && user.termsVersion !== TERMS_VERSION;
@@ -78,7 +78,7 @@ export function agreementFor(version: unknown, source: TermsSource, lang: unknow
 }
 
 /**
- * 老账户点「同意换约」；版本不符不记录。原签约方是北京公富的，还要带上单独勾选的出境告知版本，
+ * 老账户点「同意换约」；版本不符不记录。原签约方是境内公司的，还要带上单独勾选的出境告知版本，
  * 没有就不换约；两条记录分开存，一起写成。
  */
 export function acceptTerms(userId: string, version: unknown, source: TermsSource, lang?: unknown, crossBorder?: unknown): 'ok' | 'refused' | 'cannot_move' | 'cross_border_required' {
@@ -95,7 +95,7 @@ export function acceptTerms(userId: string, version: unknown, source: TermsSourc
 type Db = ReturnType<typeof getDb>;
 export const CROSS_BORDER_VERSION: string = INTL_CROSS_BORDER_VERSION;
 
-/** 从没同意过条款、原签约方是北京公富的老账户，换约时个人信息由境内公司提供给境外，要单独同意。 */
+/** 从没同意过条款、原签约方是境内公司的老账户，换约时个人信息由境内公司提供给境外，要单独同意。 */
 export function needsCrossBorderConsent(user: User): boolean {
   return needsTermsConsent(user) && !user.termsVersion && previousVersionOf(user.createdAt) === 'gongfu';
 }

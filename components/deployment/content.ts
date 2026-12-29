@@ -1,9 +1,11 @@
 import type { BudgetKey, ModelMode, OptionId } from '@/lib/deployment-planner';
 import { toBaseLocale, type Locale } from '@/i18n-config';
 import { DEPLOYMENT_ZH_HANT } from './content.zh-hant';
+import { brandText } from '@/lib/brand-text';
 
 export type Copy = readonly [string, string];
-export const pick = (lang: Locale, copy: Copy) => lang === 'zh-hant' ? (DEPLOYMENT_ZH_HANT[copy[0]] ?? copy[0]) : copy[toBaseLocale(lang) === 'zh' ? 0 : 1];
+export const pick = (lang: Locale, copy: Copy) =>
+    brandText(lang === 'zh-hant' ? (DEPLOYMENT_ZH_HANT[copy[0]] ?? copy[0]) : copy[toBaseLocale(lang) === 'zh' ? 0 : 1], lang);
 export const modelNames: Record<ModelMode, Copy> = {
     cloud: ['云端模型 API', 'Cloud model API'],
     hybrid: ['本地 + 云端混合', 'Local + cloud models'],
@@ -23,7 +25,7 @@ export const plannerCopy = {
     warnScale: ['此规模需专项容量评估；多实例与高可用不是现成开关。', 'This scale needs a capacity review; multi-instance / HA is not a ready-made toggle.'],
     reportTitle: ['本地部署需求与预算', 'Deployment requirements & budget'],
     reportRevision: ['方案版本', 'Plan revision'],
-    reportDisclaimer: ['这是预算测算，不是订单。服务器、存储、GPU、模型和第三方服务由客户自行采购、支付并承担运维费用，不包含在 AI WorkDeck 收费中。金额为人民币未税预算，正式合同确认税费、范围与验收。', 'Planning estimate, not an order. Customers purchase and pay for servers, storage, GPUs, models and third-party services, including their operation. These are excluded from AI WorkDeck charges. CNY estimates exclude tax; scope, tax and acceptance are agreed in the contract.'],
+    reportDisclaimer: ['这是预算测算，不是订单。服务器、存储、GPU、模型和第三方服务由客户自行采购、支付并承担运维费用，不包含在 [[brand]] 收费中。金额为人民币未税预算，正式合同确认税费、范围与验收。', 'Planning estimate, not an order. Customers purchase and pay for servers, storage, GPUs, models and third-party services, including their operation. These are excluded from [[brand]] charges. CNY estimates exclude tax; scope, tax and acceptance are agreed in the contract.'],
     reportConfig: ['配置', 'Configuration'],
     reportUsersConcurrency: ['可访问人数 / 同时 AI 请求', 'Users / simultaneous AI requests'],
     reportOffline: ['完全离线', 'Fully isolated'],
@@ -35,7 +37,7 @@ export const plannerCopy = {
     reuseServerYes: ['是，仅新增采购计零', 'yes; zero incremental purchase only'],
     reportOptions: ['选配', 'Options'],
     none: ['无', 'none'],
-    payableToUs: ['支付给 AI WorkDeck', 'Payable to AI WorkDeck'],
+    payableToUs: ['支付给 [[brand]]', 'Payable to [[brand]]'],
     knownOurSubtotal: ['已知首年服务与许可小计', 'Known first-year services & license subtotal'],
     customerProcurement: ['客户自行采购并承担', 'Customer procurement & costs'],
     knownCustomerSubtotal: ['已知首年自付资源小计', 'Known first-year customer resource subtotal'],
@@ -62,9 +64,9 @@ export const plannerCopy = {
     scopeOfferReportBody: ['标准部署限单环境、现有组件、基础联调、一次备份恢复演示、一次管理员培训与 30 天交付问题跟进；不含驻场、长期运维、定制开发或高可用承诺。许可按总人数和年度计费，续年按同范围当前优惠年费测算，不重复收初次部署费。', 'Standard deployment covers one environment, existing components, basic integration, one restore demonstration, one admin training and 30 days of delivery-issue follow-up. On-site work, ongoing operations, custom development and HA are excluded. Licensing is annual by total users; recurring estimates use the current same-scope offer without repeating initial deployment.'],
     heroEyebrow: ['部署预算', 'Deployment planner'],
     heroTitle: ['所内部署：你出服务器，我们出许可和部署。', 'On-premises: you supply the servers, we supply the license and deployment.'],
-    heroSubtitle: ['按团队规模和模型位置选服务，算出首年付给 AI WorkDeck 的许可费与部署费；服务器、GPU、模型 API 由你自行采购，本页只做整体投入估算。', 'Pick services by team size and model location to see your first-year license and deployment fees to AI WorkDeck. Servers, GPUs and model APIs are yours to buy; this page only estimates the overall investment.'],
+    heroSubtitle: ['按团队规模和模型位置选服务，算出首年付给 [[brand]] 的许可费与部署费；服务器、GPU、模型 API 由你自行采购，本页只做整体投入估算。', 'Pick services by team size and model location to see your first-year license and deployment fees to [[brand]]. Servers, GPUs and model APIs are yours to buy; this page only estimates the overall investment.'],
     whoPaysTitle: ['费用由谁承担', 'Who pays for what'],
-    whoPaysBody: ['您向 AI WorkDeck 支付许可费与部署服务费。服务器、GPU、存储、模型 API 及第三方服务由您自行采购并支付；本页将其列入整体投入估算，不包含在我们的服务收费中。', 'You pay AI WorkDeck for licensing and deployment services. You purchase and pay for servers, GPUs, storage, model APIs and third-party services yourself. They appear here only to estimate your overall investment and are excluded from our service fees.'],
+    whoPaysBody: ['您向 [[brand]] 支付许可费与部署服务费。服务器、GPU、存储、模型 API 及第三方服务由您自行采购并支付；本页将其列入整体投入估算，不包含在我们的服务收费中。', 'You pay [[brand]] for licensing and deployment services. You purchase and pay for servers, GPUs, storage, model APIs and third-party services yourself. They appear here only to estimate your overall investment and are excluded from our service fees.'],
     s1Title: ['团队与使用规模', 'Team & workload'],
     presetUsersSuffix: ['人方案', 'users'],
     fieldTotalUsers: ['可访问系统的总人数', 'Total users with access'],
@@ -121,7 +123,7 @@ export const plannerCopy = {
     usersUnit: ['人', 'users'],
     subtotalOurs: ['首年已知服务与许可费', 'Known first-year service & license fees'],
     purchasedByYou: ['客户自行采购并承担', 'Purchased & paid by you'],
-    customerExcludedNote: ['以下资源费用不支付给 AI WorkDeck，不包含在上方收费中。', 'Resource costs below are not payable to AI WorkDeck and are excluded from the fees above.'],
+    customerExcludedNote: ['以下资源费用不支付给 [[brand]]，不包含在上方收费中。', 'Resource costs below are not payable to [[brand]] and are excluded from the fees above.'],
     subtotalCustomer: ['首年已知自付资源费', 'Known first-year resource costs'],
     totalConfirmed: ['首年整体投入参考', 'Estimated total first-year investment'],
     totalPartial: ['首年整体投入 · 已知项小计', 'First-year investment · known subtotal'],

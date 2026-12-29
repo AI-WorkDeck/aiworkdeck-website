@@ -6,10 +6,9 @@ import assert from 'node:assert/strict';
 import { fillOpen } from '@/content/legal/open-values';
 import fs from 'node:fs';
 import { i18n } from '@/i18n-config';
-import type { Dictionary } from '@/get-dictionary';
 import type { LegalDocument } from '@/content/legal/types';
 import { loadLegalDoc } from '@/content/legal';
-import { mobilePrivacy } from '@/content/legal/mobile-privacy';
+import { brandTexts } from '@/lib/brand-text';
 import { AI_MODELS_ABROAD, AI_MODELS_MAINLAND, aiModels, aiModelsPath } from '@/content/legal/ai-models-cn';
 import { BAILIAN_CHAT_MODELS } from '@/lib/platform-ai/config';
 import { CN_ADDED, CN_FAQ_LOCAL, CN_FAQ_RETENTION, CN_FAQ_TRAINING, CN_TERMS_CHANGES, cnFaq, RETURNED_CONTENT } from '@/content/legal/returned-content-cn';
@@ -26,12 +25,16 @@ const count = (d: LegalDocument, where: string, text: string) => part(d, where).
 const rows = (d: LegalDocument, where: string) => d.sections.find(s => s.id === where)!.blocks.flatMap(b => b.type === 'table' ? b.rows : []);
 
 for (const lang of i18n.locales) {
-    const dictionary = JSON.parse(fs.readFileSync(new URL(`../dictionaries/${lang}.json`, import.meta.url), 'utf8')) as Dictionary;
-    const files = await Promise.all((['terms', 'privacy'] as const).map(async kind => Object.values(await import(new URL(`../content/legal/${kind}${cn ? '' : '-intl'}-${lang}.ts`, import.meta.url).href)).find((v): v is LegalDocument => typeof v === 'object' && v !== null && 'sections' in v)));
+    // The brand's own texts. The international ones exist in Chinese and English; every other language shows one of these.
+    const files = (['terms', 'privacy'] as const).map(kind => {
+        const file = new URL(`../brand-assets/legal/${SITE_ID}/${kind}.${lang}.json`, import.meta.url);
+        assert.ok(fs.existsSync(file) || (!cn && legalShownIn(lang)), `${kind} ${lang}: the brand has this text`);
+        return fs.existsSync(file) ? brandTexts(JSON.parse(fs.readFileSync(file, 'utf8')) as LegalDocument, lang) : undefined;
+    });
     for (const [i, kind] of (['terms', 'privacy'] as const).entries()) {
         const { doc, referenceNotice } = await loadLegalDoc(kind, lang);
         const label = `${kind} ${lang}`;
-        assert.deepEqual((await loadLegalDoc(kind, lang, 'current')).doc, files[i], `${label}: the version in force is the file itself`);
+        if (files[i]) assert.deepEqual((await loadLegalDoc(kind, lang, 'current')).doc, files[i], `${label}: the version in force is the file itself`);
         if (!cn) {
             const as = legalShownIn(lang);
             assert.deepEqual(doc, as ? { ...(await loadLegalDoc(kind, as)).doc, shownIn: as } : files[i], `${label}: the international site shows its own text`);
@@ -90,7 +93,7 @@ for (const lang of i18n.locales) {
         assert.deepEqual(doc.sections.at(-1), cnCorrections(lang));
         assert.ok(!/新加坡缓存|Singapore cache/.test(JSON.stringify(doc)));
 
-        const mobile = [mobilePrivacy(lang, dictionary, 'current'), mobilePrivacy(lang, dictionary)].map(d => JSON.stringify(d));
+        const mobile = [(await loadLegalDoc('mobile-privacy', lang, 'current')).doc, (await loadLegalDoc('mobile-privacy', lang)).doc].map(d => JSON.stringify(d));
         const catalogue = JSON.stringify(added.catalogue).slice(1, -1);
         assert.ok(!mobile[0].includes(catalogue) && mobile[1].includes(catalogue) && mobile[1].includes(CN_PRIVACY_NEW_DATE));
         assert.ok(/自动分类|automated triage/.test(mobile[0]) && !/自动分类|automated triage/.test(mobile[1]));

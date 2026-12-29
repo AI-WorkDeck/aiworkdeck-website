@@ -1,6 +1,7 @@
 'use client';
 
-import { aiModelsPath } from '@/content/legal/ai-models-cn';
+import { ASKS_CROSS_BORDER, MODEL_LIST } from '@/lib/features';
+import { aiModelsPath } from '@/content/legal/ai-models-path';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -552,7 +553,7 @@ export function SkillChatPane({
         )}
 
         {/* 出境告知与单独同意：与 Tab A 同一份勾选状态，勾一次两边都算数 */}
-        <label className="mt-3 flex cursor-pointer items-start gap-2.5">
+        {ASKS_CROSS_BORDER && <label className="mt-3 flex cursor-pointer items-start gap-2.5">
           <input
             type="checkbox"
             checked={crossBorderOk}
@@ -560,16 +561,16 @@ export function SkillChatPane({
             className="mt-0.5 h-4 w-4 flex-shrink-0 accent-king-forest"
           />
           <span className="text-xs leading-relaxed text-neutral-gray-medium">
-            {siteConfig.id === 'cn' ? tp.aiAssist.consentMainland : tp.aiAssist.consent}{' '}
+            {MODEL_LIST ? tp.aiAssist.consentMainland : siteConfig.id === 'cn' ? tp.aiAssist.consentMainlandGeneral : tp.aiAssist.consent}{' '}
             <Link
-              href={siteConfig.id === 'cn' ? aiModelsPath(lang) : `/${lang}/legal/privacy#cross-border`}
+              href={MODEL_LIST ? aiModelsPath(lang) : `/${lang}/legal/privacy#cross-border`}
               target="_blank"
               className="underline underline-offset-2 hover:text-neutral-gray-dark"
             >
-              {siteConfig.id === 'cn' ? tp.aiAssist.consentMainlandLink : tp.aiAssist.consentLink}
+              {MODEL_LIST ? tp.aiAssist.consentMainlandLink : tp.aiAssist.consentLink}
             </Link>
           </span>
-        </label>
+        </label>}
         {balanceCents !== null && (
           <p className="mt-2 text-[11px] text-neutral-gray-medium">
             {t.balanceLine.replace('{balance}', formatSiteAmount(balanceCents))}

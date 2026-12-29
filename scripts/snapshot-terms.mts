@@ -6,18 +6,13 @@
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import enDictionary from '@/dictionaries/en.json';
-import zhDictionary from '@/dictionaries/zh.json';
-import type { Dictionary } from '@/get-dictionary';
 import { loadLegalDoc } from '@/content/legal';
-import { mobilePrivacy } from '@/content/legal/mobile-privacy';
 import { INTL_TERMS_VERSION, SITE_ID } from '@/lib/site-config';
 
 assert.equal(SITE_ID, 'intl');
 const dir = new URL(`../content/legal/agreed-intl/${INTL_TERMS_VERSION}/`, import.meta.url);
-const texts = { zh: zhDictionary as unknown as Dictionary, en: enDictionary as unknown as Dictionary };
 for (const lang of ['zh', 'en'] as const) {
-    const now = `${JSON.stringify({ terms: (await loadLegalDoc('terms', lang)).doc, privacy: (await loadLegalDoc('privacy', lang)).doc, 'mobile-privacy': mobilePrivacy(lang, texts[lang]) }, null, 1)}\n`;
+    const now = `${JSON.stringify({ terms: (await loadLegalDoc('terms', lang)).doc, privacy: (await loadLegalDoc('privacy', lang)).doc, 'mobile-privacy': (await loadLegalDoc('mobile-privacy', lang)).doc }, null, 1)}\n`;
     const file = new URL(`${lang}.json`, dir);
     if (process.argv.includes('--write')) {
         assert.ok(!fs.existsSync(file), `${INTL_TERMS_VERSION} ${lang} already has its copy; a changed text needs a new INTL_TERMS_VERSION`);

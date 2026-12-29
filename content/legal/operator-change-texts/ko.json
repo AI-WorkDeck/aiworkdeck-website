@@ -1,0 +1,48 @@
+{
+  "accountPage": {
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    }
+  },
+  "companyEntity": {
+    "separateServicesIntl": "{site} 사이트는 당사가 운영하는 국제 사이트입니다. {otherSite} 사이트는 중국 본토를 위한 별도의 서비스로, {mainlandCompany}(“Beijing Gongfu”)에서 자체 약관에 따라 운영합니다. 두 서비스의 데이터베이스, 계정, 비밀번호, 잔액, 구매한 이용 권한 및 계정 키는 서로 분리되어 있으며 이전할 수 없습니다. 다른 사이트를 이용하려면 해당 사이트에서 가입하고 그 사이트의 이용약관과 개인정보처리방침을 확인하십시오.",
+    "crossBorder": "당사는 미국 회사입니다. 국제 사이트의 주요 서비스와 데이터베이스는 싱가포르에서 호스팅됩니다. Beijing Gongfu는 중국 본토에 있고, 서버 및 백업 저장소 계정을 보유하며, 중국 본토에서 그곳의 데이터에 접근할 수 있습니다. 당사는 또한 제6조에 열거된 다른 국가 및 지역의 제공업체를 이용합니다. GitHub에 연결할 수 없으면 데스크톱 애플리케이션은 베이징에 있는 서버인 www.aiworkdeck.com에서 업데이트 파일을 내려받으며, 이 서버는 귀하의 IP 주소, 요청 시각 및 요청 URL을 수신합니다.",
+    "mobileHostingIntl": "국제 서비스는 싱가포르에 있는 서버와 객체 저장소를 사용합니다. 서버 및 백업 저장소 계정은 Beijing Gongfu가 보유하고, 휴대폰 업로드 저장소 계정은 Zhen Shan Mei Grace Legacy Limited(홍콩)가 보유합니다. 웹사이트 개인정보처리방침 제6조를 참조하십시오."
+  },
+  "mobileAssistantPrivacy": {
+    "relayInboxIntl": "**모바일 상시 지시 수신함(실시간 메모리 중계, 클라우드에 저장하지 않음).** 모바일에서 상시 지시 항목을 보거나 처리하면 요청은 당사의 기존 애드인 클라우드 백엔드(addin.aiworkdeck.com / addin.workdeck.ai)를 메모리상으로만 거쳐 온라인 상태인 귀하의 데스크톱으로 전달됩니다. 데스크톱은 보고 요약을 반환하고 귀하의 결정을 로컬에서 적용합니다. 해당 내용은 클라우드 데이터베이스나 디스크에 저장되지 않으며 로그에도 기록되지 않습니다."
+  },
+  "updatesPage": {
+    "release0870": {
+      "items": [
+        "AI WorkDeck의 운영 주체와 저작권자를 BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED로 통일했습니다.",
+        "데스크톱 앱, 웹사이트 및 Office/WPS 추가 기능의 앱 정보, 저작권 및 법적 정보에 동일한 회사를 표시합니다.",
+        "이번 업데이트는 새로운 전체 설치 패키지로 제공됩니다. 설치 후 앱 정보 페이지에서 갱신된 회사 정보를 확인할 수 있습니다."
+      ]
+    }
+  }
+}

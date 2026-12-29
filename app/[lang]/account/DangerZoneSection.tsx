@@ -51,7 +51,8 @@ export function DangerZoneSection({ lang, dict, openRequest }: { lang: Locale; d
     /** 账户已关闭，但剩余资料还在清理：标题与说明换一套，不说「已注销」 */
     const [cleaning, setCleaning] = useState(false);
 
-    const facts = closingFacts(Array.isArray(t.dangerFacts) ? t.dangerFacts : [], lang);
+    const facts = closingFacts((Array.isArray(t.dangerFacts) ? t.dangerFacts : [])
+        .map((fact: string, i: number) => (i === 1 && !siteConfig.otherSite ? t.dangerFactOneSite : fact)), lang);
 
     const leave = () => window.location.assign(`/${lang}`);
 
