@@ -3204,7 +3204,7 @@
         "A detecção automática deixa passar itens e às vezes erra. Leia sempre a prévia antes de criar a cópia.",
         "Ela não reconhece sozinha nomes em inglês. Digite todos os nomes que não sejam chineses.",
         "Imagens, arquivos incorporados, autores das alterações e propriedades do arquivo não são tratados. Digitalizações e arquivos DOC antigos não são aceitos.",
-        "A cópia mantém o nome do arquivo original, então renomeie antes de enviar. Se um código for alterado, o nome real pode não voltar."
+        "Os nomes encontrados no nome do arquivo também viram códigos, mas os que escaparem continuam lá. Confira o nome do arquivo antes de enviar. Se um código for alterado, o nome real pode não voltar."
       ],
       "webNote": "A versão do navegador ainda não oculta nomes. Para isso, baixe o aplicativo para computador. No navegador, você pode testar as alterações controladas."
     },

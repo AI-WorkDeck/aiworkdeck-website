@@ -3140,7 +3140,7 @@
         "Deteksi otomatis bisa melewatkan sesuatu dan kadang keliru. Selalu baca sendiri pratinjau sebelum membuat salinan.",
         "Nama berbahasa Inggris tidak dikenali otomatis. Ketik semua nama yang bukan nama Tionghoa.",
         "Gambar, berkas tersemat, nama pembuat perubahan, dan properti berkas tidak diproses. Hasil pindai dan berkas DOC lama tidak didukung.",
-        "Salinan memakai nama berkas asli, jadi ubah dulu sebelum dikirim. Jika kode berubah, nama asli mungkin tidak bisa dipulihkan."
+        "Nama yang dikenali di nama berkas juga diganti dengan kode, tetapi yang terlewat tetap ada. Periksa nama berkas sebelum dikirim. Jika kode berubah, nama asli mungkin tidak bisa dipulihkan."
       ],
       "webNote": "Versi browser belum bisa menyembunyikan nama. Unduh aplikasi desktop untuk itu. Di browser Anda bisa mencoba pelacakan perubahan."
     },

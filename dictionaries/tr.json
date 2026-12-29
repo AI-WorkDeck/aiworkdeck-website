@@ -3140,7 +3140,7 @@
         "Otomatik tanıma bazı şeyleri kaçırır, bazen de yanılır. Kopyayı oluşturmadan önce önizlemeyi mutlaka kendiniz okuyun.",
         "İngilizce adları kendiliğinden bulmaz. Çince olmayan bütün adları elle yazın.",
         "Resimlere, gömülü dosyalara, değişikliği yapanların adlarına ve dosya özelliklerine dokunmaz. Taranmış belgeler ve eski DOC dosyaları desteklenmez.",
-        "Kopya, asıl dosyanın adını korur. Göndermeden önce adını değiştirin. Bir kod değişirse gerçek ad geri gelmeyebilir."
+        "Dosya adında bulunan isimler de koda dönüşür, gözden kaçanlar ise kalır. Göndermeden önce dosya adını kontrol edin. Bir kod değişirse gerçek ad geri gelmeyebilir."
       ],
       "webNote": "Tarayıcı sürümü henüz adları gizleyemez. Bunun için masaüstü uygulamasını indirin. Tarayıcıda değişiklik izlemeyi deneyebilirsiniz."
     },

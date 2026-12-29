@@ -3140,7 +3140,7 @@
         "Nhận diện tự động có thể bỏ sót và nhận sai. Luôn tự đọc bản xem trước trước khi tạo bản sao.",
         "Tên tiếng Anh không được tự nhận ra. Hãy nhập mọi tên không phải tiếng Trung.",
         "Hình ảnh, tệp nhúng, tên người sửa và thuộc tính tệp không được xử lý. Không hỗ trợ bản quét và tệp DOC cũ.",
-        "Bản sao giữ tên tệp gốc, nên hãy đổi tên trước khi gửi. Nếu mã bị sửa, có thể không lấy lại được tên thật."
+        "Tên nhận ra được trong tên tệp cũng được đổi thành mã, nhưng tên bị sót vẫn còn đó. Hãy kiểm tra tên tệp trước khi gửi. Nếu mã bị sửa, có thể không lấy lại được tên thật."
       ],
       "webNote": "Bản trình duyệt chưa che được tên. Hãy tải ứng dụng máy tính để dùng tính năng này. Trên trình duyệt, bạn có thể thử theo dõi thay đổi."
     },

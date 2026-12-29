@@ -3188,7 +3188,7 @@
         "Automatische herkenning mist dingen en zit er soms naast. Lees het voorbeeld altijd zelf voordat u de kopie maakt.",
         "Engelse namen worden niet vanzelf herkend. Typ alle namen in die niet Chinees zijn.",
         "Afbeeldingen, ingesloten bestanden, namen bij wijzigingen en bestandseigenschappen blijven ongewijzigd. Scans en oude DOC-bestanden worden niet ondersteund.",
-        "De kopie houdt de oorspronkelijke bestandsnaam, dus hernoem haar vóór verzending. Als een code is gewijzigd, komt de echte naam mogelijk niet terug."
+        "Namen die in de bestandsnaam worden herkend, worden ook codes, maar gemiste namen blijven staan. Controleer de bestandsnaam vóór verzending. Als een code is gewijzigd, komt de echte naam mogelijk niet terug."
       ],
       "webNote": "De browserversie kan nog geen namen verbergen. Download daarvoor de desktop-app. In de browser kunt u bijgehouden wijzigingen proberen."
     },

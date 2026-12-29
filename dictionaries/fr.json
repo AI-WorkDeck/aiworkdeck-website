@@ -3204,7 +3204,7 @@
         "La détection automatique oublie des éléments et se trompe parfois. Relisez toujours l’aperçu avant de créer la copie.",
         "Elle ne repère pas seule les noms anglais. Saisissez tous les noms qui ne sont pas chinois.",
         "Les images, fichiers intégrés, auteurs des révisions et propriétés du fichier ne sont pas traités. Les scans et les anciens fichiers DOC ne sont pas pris en charge.",
-        "La copie garde le nom du fichier d’origine : renommez-la avant l’envoi. Si un code est modifié, le vrai nom peut ne plus revenir."
+        "Les noms repérés dans le nom du fichier sont aussi remplacés par des codes, mais ceux qui échappent à la détection y restent. Vérifiez le nom du fichier avant l’envoi. Si un code est modifié, le vrai nom peut ne plus revenir."
       ],
       "webNote": "La version navigateur ne masque pas encore les noms. Il faut pour cela l’application de bureau. Vous pouvez y essayer le suivi des modifications."
     },

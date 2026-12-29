@@ -3188,7 +3188,7 @@
         "Automatic detection misses things and sometimes gets them wrong. Always read the preview yourself before you create the copy.",
         "It does not pick up English names on its own. Type in every name that is not Chinese.",
         "It does not touch pictures, embedded files, the names of people who made tracked changes, or file properties. Scans and old DOC files are not supported.",
-        "The copy keeps the original file name, so rename it before you send it. If a code gets edited, the real name may not come back."
+        "Names it finds in the file name turn into codes too, but any it misses stay there. Check the file name before you send the copy. If a code gets edited, the real name may not come back."
       ],
       "webNote": "The browser version can’t hide names yet. Download the desktop app for that. You can use the browser version to try tracked changes."
     },

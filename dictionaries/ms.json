@@ -3140,7 +3140,7 @@
         "Pengesanan automatik boleh terlepas sesuatu dan kadangkala silap. Sentiasa baca pratonton sendiri sebelum membuat salinan.",
         "Nama Inggeris tidak dikenali secara automatik. Taip semua nama yang bukan nama Cina.",
         "Gambar, fail terbenam, nama pembuat perubahan dan sifat fail tidak diproses. Imbasan dan fail DOC lama tidak disokong.",
-        "Salinan mengekalkan nama fail asal, jadi tukar namanya sebelum dihantar. Jika kod diubah, nama sebenar mungkin tidak dapat dipulihkan."
+        "Nama yang dikesan dalam nama fail juga ditukar kepada kod, tetapi yang terlepas akan kekal. Semak nama fail sebelum dihantar. Jika kod diubah, nama sebenar mungkin tidak dapat dipulihkan."
       ],
       "webNote": "Versi pelayar belum boleh menyembunyikan nama. Muat turun aplikasi desktop untuk ciri ini. Dalam pelayar, anda boleh mencuba perubahan yang dijejaki."
     },

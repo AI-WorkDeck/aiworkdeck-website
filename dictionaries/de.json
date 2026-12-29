@@ -3188,7 +3188,7 @@
         "Die automatische Erkennung übersieht manches und irrt sich auch. Lesen Sie die Vorschau immer selbst, bevor Sie die Kopie erstellen.",
         "Englische Namen erkennt sie nicht von selbst. Tragen Sie alle nicht chinesischen Namen ein.",
         "Bilder, eingebettete Dateien, Namen der Bearbeiter von Änderungen und Dateieigenschaften bleiben unverändert. Scans und alte DOC-Dateien werden nicht unterstützt.",
-        "Die Kopie behält den ursprünglichen Dateinamen. Benennen Sie sie vor dem Senden um. Wird ein Kürzel verändert, lässt sich der echte Name eventuell nicht wiederherstellen."
+        "Auch im Dateinamen erkannte Namen werden durch Kürzel ersetzt, übersehene bleiben stehen. Prüfen Sie den Dateinamen vor dem Senden. Wird ein Kürzel verändert, lässt sich der echte Name eventuell nicht wiederherstellen."
       ],
       "webNote": "Die Browserversion kann noch keine Namen verbergen. Laden Sie dafür die Desktop-App. Im Browser können Sie die Änderungsverfolgung testen."
     },

@@ -3184,7 +3184,7 @@
         "Il riconoscimento automatico salta qualcosa e a volte sbaglia. Rileggi sempre l’anteprima prima di creare la copia.",
         "Non riconosce da solo i nomi inglesi. Scrivi tutti i nomi che non sono cinesi.",
         "Non tratta immagini, file incorporati, autori delle revisioni e proprietà del file. Scansioni e vecchi file DOC non sono supportati.",
-        "La copia mantiene il nome del file originale: cambialo prima di inviarla. Se un codice viene modificato, il nome vero potrebbe non tornare."
+        "Anche i nomi riconosciuti nel nome del file diventano codici, ma quelli sfuggiti restano. Controlla il nome del file prima di inviare la copia. Se un codice viene modificato, il nome vero potrebbe non tornare."
       ],
       "webNote": "La versione browser non può ancora nascondere i nomi. Per farlo scarica l’app desktop. Nel browser puoi provare le revisioni."
     },
