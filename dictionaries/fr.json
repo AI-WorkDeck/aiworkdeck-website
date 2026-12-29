@@ -573,7 +573,8 @@
       "speech": "Voix et enregistrement",
       "tasks": "Calendrier et tâches",
       "clipboard": "Presse-papiers",
-      "worklog_read": "Synthèse de vos propres relevés de travail"
+      "worklog_read": "Synthèse de vos propres relevés de travail",
+      "project_create": "Créer des projets (nécessite votre clic)"
     }
   },
   "developPage": {

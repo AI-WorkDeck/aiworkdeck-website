@@ -564,7 +564,8 @@
       "speech": "Speech and recording",
       "tasks": "Calendar and tasks",
       "clipboard": "Clipboard",
-      "worklog_read": "Summary of your own work records"
+      "worklog_read": "Summary of your own work records",
+      "project_create": "Create projects (requires your click)"
     }
   },
   "developPage": {

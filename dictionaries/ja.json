@@ -537,7 +537,8 @@
       "speech": "音声と録音",
       "tasks": "カレンダーとタスク",
       "clipboard": "クリップボード",
-      "worklog_read": "自分の作業記録の集計"
+      "worklog_read": "自分の作業記録の集計",
+      "project_create": "プロジェクトの作成（クリック操作が必要）"
     }
   },
   "developPage": {

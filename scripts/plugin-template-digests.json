@@ -2,6 +2,6 @@
   "scripts/plugin-dev.mjs": "26699d39e03dcc4745a00ad5ea8ae50609ab9d7e58c9e8e228e5f8b07837282d",
   "sdk/plugin-sdk/awd-plugin-sdk.js": "e644b6b333e789f0799ae38652b2f49cf54aedbd16b660bb00bf28e814057f0b",
   "sdk/plugin-sdk/awd-plugin-sdk.d.ts": "b16c854fddc7b76d8458e7b159a3a6c59a5ca0871a803f3643e2e1e5c3f187d4",
-  "sdk/plugin-sdk/manifest.d.ts": "c776f3834f8ae7a10887e10754f840ebd0491925e33e0fff0e58bfaead23b54d",
-  "sdk/plugin-sdk/manifest.schema.json": "182978d675bac65694cbf6010f814ef0204f4dca06cff9c9646c83f882beba31"
+  "sdk/plugin-sdk/manifest.d.ts": "66ff4964ec324bfae907d9a3d519f3f6e043587dd6f466a3b63f4b554e71ac9b",
+  "sdk/plugin-sdk/manifest.schema.json": "31e1a79b860db6e322715295ebbb4584b371561dfb687f7aab47cec30c5cf485"
 }
