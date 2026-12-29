@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Locale } from '@/i18n-config';
-import { CN_PRIVACY_NEW_DATE, INTL_LAUNCH_DATE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
+import { DELETED_BACKUPS_DATE, INTL_LAUNCH_DATE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
 import { mobileAssistantPrivacy } from './mobile-assistant-privacy';
 import type { LegalBlock, LegalDocument } from './types';
 
@@ -31,7 +31,7 @@ export function withPrivacyAdditions(doc: LegalDocument, lang: Locale): LegalDoc
     return {
         ...doc,
         // 只换第一个日期；后面的「公司信息更新」日期不动
-        effectiveLabel: doc.effectiveLabel.replace(SITE_ID === 'cn' ? CN_PRIVACY_NEW_DATE : INTL_LAUNCH_DATE, MATTER_MEMORY_DATE),
+        effectiveLabel: doc.effectiveLabel.replace(SITE_ID === 'cn' ? DELETED_BACKUPS_DATE : INTL_LAUNCH_DATE, MATTER_MEMORY_DATE),
         sections: doc.sections.map(section => ({ ...section, blocks: section.blocks.flatMap(block => [block, ...after(block)]) })),
     };
 }

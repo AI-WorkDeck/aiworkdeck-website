@@ -10,10 +10,12 @@ import {openWorkspace,TEMPORARY_PROJECT_ID,GUEST_SCOPE,adoptLegacyDatabase,listS
 import {resolveScope,exportScopeZip,countScopeFiles,mayLeaveScope,countGuestDocuments,guestNoticeDue} from './account-scope.js';
 import {projectLocales,initialLocale} from './project-locales.js';
 import {consentLocales} from './consent-locales.js';
-import {EditorSession} from './editor.js';
+import {EditorSession,fitZoom} from './editor.js';
 import {fontCategoriesForFile,ALL_FONT_CATEGORIES} from './font-needs.js';
+import {downloadFont,registerFonts} from './late-fonts.js';
 import {docxPreview} from './docx-preview.js';
 import {createDocument,validateDocx,downloadFile} from './docx.js';
+import {hasEmbeddedFiles} from './embedded-files.js';
 import {streamChat} from './chat.js';
 import {runDocumentAgent} from './agent-runner.js';
 import {countLiteralMatches,validateProposal} from './proposal.js';
@@ -37,7 +39,7 @@ document.querySelector('#app').innerHTML=`
  <aside class="files-panel"><div class="panel-heading"><span>${t('项目文件','EXPLORER')}</span>${button('new-project','plus',t('新建项目','New project'))}</div><div class="project-picker"><label class="sr-only" for="project-select">${t('当前项目','Current project')}</label><select id="project-select"></select>${button('project-menu','more',t('项目操作','Project actions'))}</div><button class="subtle-button copy-project" data-action="copy-project">${esc(projectText.copy)}</button><div id="guest-notice" class="guest-notice" role="status" hidden></div><div class="file-actions">${button('new-file','plus',t('新建文档','New document'),'subtle-button')}${button('import','upload',t('导入','Import'),'subtle-button')}</div><div id="file-tree" class="file-tree" role="tree" aria-label="${t('文件','Files')}"></div><div class="storage-note"><span class="storage-symbol">${icon('save')}</span><strong>${t('你的浏览器，你的工作区','Your browser. Your workspace.')}</strong><p>${t('文档保存在此浏览器，不会自动同步到其他设备。重要文件请下载备份。','Documents stay in this browser and do not sync across devices. Download important files as a backup.')}</p><button class="text-button" data-action="persist">${t('保护本地存储','Protect local storage')}</button><span id="persist-status"></span><button class="text-button" data-action="clear-local">${t('清除本浏览器中我的本地数据','Clear my local data in this browser')}</button></div></aside>
  <div class="resize-handle left-resize" role="separator" aria-label="${t('调整文件面板宽度','Resize file panel')}" aria-orientation="vertical" tabindex="0"></div>
  <main class="document-pane"><div class="tabs" id="tabs" role="tablist" aria-label="${t('打开的文档','Open documents')}"></div><div class="document-toolbar"><div class="toolbar-group">${button('undo','undo',t('撤销','Undo'))}${button('redo','redo',t('重做','Redo'))}</div><div class="toolbar-group format-group"><button class="format-button" data-action="bold" title="${t('加粗','Bold')}" aria-label="${t('加粗','Bold')}"><b>B</b></button><button class="format-button" data-action="italic" title="${t('斜体','Italic')}" aria-label="${t('斜体','Italic')}"><i>I</i></button><button class="format-button" data-action="underline" title="${t('下划线','Underline')}" aria-label="${t('下划线','Underline')}"><u>U</u></button><label class="sr-only" for="font-size">${t('字号','Font size')}</label><select id="font-size" title="${t('字号','Font size')}"><option value="">${t('字号','Size')}</option><option>10</option><option>12</option><option>14</option><option>16</option><option>20</option><option>24</option></select></div><div class="toolbar-group review-group"><label class="sr-only" for="review-mode">${t('修订显示','Revision display')}</label><select id="review-mode"><option value="all">${t('显示修订','Show changes')}</option><option value="final">${t('最终正文','Final text')}</option></select></div><div class="toolbar-spacer"></div><div id="prep-bar" class="prep-bar" hidden><span id="prep-text" class="prep-text" title="${t('首次打开需要下载编辑组件，之后会快很多。现在可以先阅读文档。','First open downloads the editor; later opens are much faster. You can read the document now.')}"></span><span class="prep-line"><i id="prep-fill"></i></span></div><button id="save-button" class="save-button" data-action="save">${icon('check')}<span>${t('正在准备','Preparing')}</span></button>${button('download','download',t('下载 DOCX','Download DOCX'),'download-button')}</div>
- <div class="document-breadcrumb"><span id="breadcrumb">${t('工作区','Workspace')}</span><span id="preview-badge" class="preview-badge" hidden>${t('只读预览','Read-only preview')}</span><span id="doc-kind">DOCX</span></div><div class="editor-stage"><div id="editor-container"></div><div id="doc-preview" class="doc-preview" hidden></div><div id="prep-error" class="prep-error" role="alert" hidden><span id="prep-error-text"></span><button data-action="reload">${t('重试','Retry')}</button><button data-action="preview-download">${t('下载 DOCX','Download DOCX')}</button><a id="prep-desktop" href="/${requestedLocale}/get-app" hidden>${t('下载桌面版','Get the desktop app')}</a></div><div id="empty-editor" class="empty-editor" hidden><div class="empty-icon">${icon('file')}</div><h1>${t('让工作从这里开始','Make room for your work')}</h1><p>${t('新建文档，或导入一份 DOCX。你可以直接编辑，也可以邀请 AI 一起审阅。','Create a document or import a DOCX. Edit it directly, then invite AI to help you review.')}</p><div>${button('new-file','plus',t('新建文档','New document'),'primary-button')}${button('import','upload',t('导入 DOCX','Import DOCX'),'secondary-button')}</div></div><div id="editor-cover" class="editor-cover"><span class="spinner"></span><strong id="cover-title">${t('正在准备文档编辑器','Preparing your document editor')}</strong><p id="cover-detail">${t('首次加载需要一点时间。文档在此浏览器中编辑。','The first load may take a moment. Your document is edited in this browser.')}</p><div id="boot-progress" class="boot-progress" role="progressbar" aria-labelledby="boot-progress-label" aria-valuemin="0" aria-valuemax="100"><span></span></div><span id="boot-progress-label" class="boot-progress-label"></span><span id="boot-progress-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span><button id="cover-retry" class="secondary-button" data-action="reload" hidden>${t('重试','Retry')}</button></div></div><section id="import-status" class="import-status" hidden aria-labelledby="import-title"><strong id="import-title" role="status" aria-live="polite"></strong><p id="import-detail"></p><progress id="import-progress" max="100" aria-labelledby="import-title"></progress><p id="import-safety"></p><div><button class="secondary-button" data-action="cancel-import" hidden>${t('取消读取','Cancel reading')}</button><button class="secondary-button" data-action="retry-import" hidden>${t('重试','Retry')}</button><button class="secondary-button" data-action="dismiss-import" hidden>${t('关闭提示','Dismiss')}</button></div></section><div id="save-error" class="save-error" role="alert" hidden><span></span><button data-action="save">${t('重试保存','Retry save')}</button><button data-action="download">${t('下载当前稿','Download current draft')}</button></div></main>
+ <div class="document-breadcrumb"><span id="breadcrumb">${t('工作区','Workspace')}</span><span id="preview-badge" class="preview-badge" hidden>${t('只读预览','Read-only preview')}</span><span id="doc-kind">DOCX</span></div><p id="format-note" class="format-note" role="status" hidden>${esc(projectText.embeddedReadOnly)}</p><div class="editor-stage"><div id="editor-container"></div><div id="doc-preview" class="doc-preview" hidden></div><div id="prep-error" class="prep-error" role="alert" hidden><span id="prep-error-text"></span><button data-action="reload">${t('重试','Retry')}</button><button data-action="preview-download">${t('下载 DOCX','Download DOCX')}</button><a id="prep-desktop" href="/${requestedLocale}/get-app" hidden>${t('下载桌面版','Get the desktop app')}</a></div><div id="empty-editor" class="empty-editor" hidden><div class="empty-icon">${icon('file')}</div><h1>${t('让工作从这里开始','Make room for your work')}</h1><p>${t('新建文档，或导入一份 DOCX。你可以直接编辑，也可以邀请 AI 一起审阅。','Create a document or import a DOCX. Edit it directly, then invite AI to help you review.')}</p><div>${button('new-file','plus',t('新建文档','New document'),'primary-button')}${button('import','upload',t('导入 DOCX','Import DOCX'),'secondary-button')}</div></div><div id="editor-cover" class="editor-cover"><span class="spinner"></span><strong id="cover-title">${t('正在准备文档编辑器','Preparing your document editor')}</strong><p id="cover-detail">${t('首次加载需要一点时间。文档在此浏览器中编辑。','The first load may take a moment. Your document is edited in this browser.')}</p><div id="boot-progress" class="boot-progress" role="progressbar" aria-labelledby="boot-progress-label" aria-valuemin="0" aria-valuemax="100"><span></span></div><span id="boot-progress-label" class="boot-progress-label"></span><span id="boot-progress-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span><button id="cover-retry" class="secondary-button" data-action="reload" hidden>${t('重试','Retry')}</button></div></div><section id="import-status" class="import-status" hidden aria-labelledby="import-title"><strong id="import-title" role="status" aria-live="polite"></strong><p id="import-detail"></p><progress id="import-progress" max="100" aria-labelledby="import-title"></progress><p id="import-safety"></p><div><button class="secondary-button" data-action="cancel-import" hidden>${t('取消读取','Cancel reading')}</button><button class="secondary-button" data-action="retry-import" hidden>${t('重试','Retry')}</button><button class="secondary-button" data-action="dismiss-import" hidden>${t('关闭提示','Dismiss')}</button></div></section><div id="save-error" class="save-error" role="alert" hidden><span></span><button data-action="save">${t('重试保存','Retry save')}</button><button data-action="download">${t('下载当前稿','Download current draft')}</button></div></main>
  <div class="resize-handle right-resize" role="separator" aria-label="${t('调整 AI 面板宽度','Resize AI panel')}" aria-orientation="vertical" tabindex="0"></div>
  <aside class="ai-panel"><div class="panel-heading ai-heading"><span>${icon('spark')} AI ${t('助手','ASSISTANT')}</span><div class="ai-heading-actions">${button('history','chat',t('历史对话','History'),'subtle-button')}${button('clear-chat','plus',t('新对话','New conversation'))}</div></div><section id="conversation-history" class="conversation-history" hidden><strong>${t('本项目的历史对话','Conversations in this project')}</strong><p>${t('仅保存在此浏览器。新对话会保留旧记录。','Stored in this browser only. New conversations keep previous history.')}</p><div id="conversation-list"></div></section><div id="conversation-error" class="save-error" role="alert" hidden></div><div id="conversation-current" class="conversation-current" role="status"></div><div class="ai-context">${icon('file')}<span id="ai-document">${t('尚未打开文档','No document open')}</span><span class="context-dot"></span></div><div id="chat-messages" class="chat-messages"><div id="ai-welcome" class="ai-welcome"><span class="ai-orbit">${icon('spark')}</span><h2>${t('与你一起，把细节做好','A second pair of eyes')}</h2><p>${t('直接告诉 AI 要改什么，它会定位正文、修改内容和格式，并保存到当前文档。也可以切换为只解释和审阅。','Tell AI what to change. It can locate text, edit content and formatting, and save the current document. Switch modes for review only.')}</p><div class="prompt-cards"><button data-prompt="${t('请概括这份合同的主要义务，并指出需要我进一步确认的信息。','Summarize the main obligations and identify information I should confirm.')}"><strong>${t('梳理合同要点','Summarize key terms')}</strong><span>${t('主体、义务与重要期限','Parties, obligations and deadlines')} →</span></button><button data-prompt="${t('请审阅当前合同，说明关键风险、对应原文及修改方向。无法核实的法律依据请明确标注。','Review this contract. Explain key risks, quote the relevant text, and suggest improvements. Clearly identify unverified legal references.')}"><strong>${t('检查风险与遗漏','Review risks and omissions')}</strong><span>${t('结合原文，逐项解释','Explain each point with its source')} →</span></button></div></div></div>
  <div class="composer-wrap"><p id="ai-waiting" class="ai-waiting" role="status" hidden></p><div class="consent-card" id="consent-card" role="group" hidden></div><div class="ai-account-status" id="ai-account-status" role="status"></div><div id="selection-chip" class="selection-chip" hidden><span></span>${button('clear-selection','close',t('清除选区快照','Clear selection snapshot'))}</div><div class="composer-modes"><button class="mode-button active" data-action="mode-agent" id="mode-agent">${t('直接修改文档','Edit document')}</button><button class="mode-button" data-action="mode-chat" id="mode-chat">${t('解释 / 审阅','Explain / review')}</button><button class="mode-button" data-action="capture-selection" id="mode-rewrite">${t('修改选中文字','Revise selection')}</button></div><form id="chat-form"><label class="sr-only" for="chat-input">${t('给 AI 的要求','Instructions for AI')}</label><textarea id="chat-input" rows="3" placeholder="${t('例如：把付款期限改为45日，并加粗付款条款标题…','For example: change payment to 45 days and bold its heading…')}" maxlength="4000"></textarea><div class="composer-bottom"><span>${t('直接修改模式会保存文档改动','Edit mode saves document changes')}</span><button type="submit" id="send-button" class="send-button" aria-label="${t('发送','Send')}">${icon('send')}</button><button type="button" id="stop-button" class="stop-button" data-action="stop-ai" hidden>${t('停止','Stop')}</button></div></form><p class="ai-disclosure">${t('发送会提交正文；直接修改模式还可按需读取基础表格。不含页眉页脚和脚注。最多4轮 AI 调用，按实际用量使用 Credits / Pro。停止不会撤回已完成的修改或费用。','Sends body paragraphs; edit mode can also read basic tables as needed. Excludes headers, footers and footnotes. Up to 4 AI calls, billed to Credits / Pro. Stopping does not undo completed changes or charges.')}</p></div></aside></div>
@@ -49,7 +51,7 @@ let activeAgentRun=null,restorableAgentRun=null;
 let importing=null,importRetry=null,historyStore=null,historyBusy=false;
 const errorText=e=>{
  const code=e?.name==='QuotaExceededError'?e.name:e?.code||e?.message||'';
- const map={SESSION_UNVERIFIED:t('无法确认登录状态，为保护本机文档暂不打开工作区。请检查网络后重试。','Could not verify who is signed in, so the workspace stays closed to protect local documents. Check your connection and retry.'),QuotaExceededError:t('浏览器存储空间不足。请先备份重要文档，再释放空间后重试。','Browser storage is full. Back up important documents, free space, and retry.'),FILE_READ_TIMEOUT:t('读取超时。若文件在 iCloud 或其他云盘，请先下载到本机后重试。','Reading timed out. Download cloud-drive files to this device, then retry.'),FILE_READ_FAILED:t('无法读取文件，请确认文件已下载到本机且有读取权限。','Cannot read the file. Make sure it is downloaded and readable.'),DOCUMENT_TOO_LARGE:t('正文超过首版 AI 上下文限制；手动编辑和下载仍可用。','The body text exceeds this version’s AI context limit. Manual editing and download remain available.'),INCOMPLETE_DOCUMENT:t('正文未能完整读取，未发送给 AI。','The body text could not be read completely and was not sent to AI.'),VERSION_CONFLICT:t('此文档已在另一个窗口更新。当前稿仍在编辑器中，请先下载备份，再重新打开。','This document changed in another window. Download your current draft before reopening.'),STALE_PROPOSAL:t('文档或选区已变化。请重新选择文字并请求建议。','The document or selection has changed. Select the passage and request a new suggestion.'),AMBIGUOUS_SELECTION:t('无法唯一定位这段文字。请只选择同一段落中唯一的一处内容。','The passage could not be located uniquely. Select unique text within a single paragraph.'),REPLACEMENT_VERIFICATION_FAILED:t('修改回读未通过，已撤销本次修改。请核对文档后重试。','The change could not be verified and was undone. Check the document before retrying.'),DOCUMENT_CHANGED:t('读取期间文档发生变化，请稍后重试。','The document changed while reading. Please try again.'),NO_DOCUMENT:t('请先打开一份文档。','Open a document first.'),INVALID_DOCX:t('这不是可读取的 DOCX 文件。请检查文件格式或是否加密。','This is not a readable DOCX. Check its format or encryption.'),FILE_TOO_LARGE:t('首版支持 20 MB 以内的 DOCX。','This version supports DOCX files up to 20 MB.'),AI_STREAM_INTERRUPTED:t('连接中断，回复尚未完成。请核对文档改动记录和费用状态。','The connection ended before the reply completed. Check document changes and billing status before another request.'),EDITOR_BOOT_TIMEOUT:t('编辑器在十分钟内未能完成加载。请检查网络后重试。','The editor could not finish loading within ten minutes. Check your connection and retry.'),EDITOR_BOOT_FAILED:t('编辑器未能加载。请检查网络后重试。','The editor could not load. Check your connection and retry.'),EDITOR_ENGINE_FAILED:t('编辑器已停止响应。请重新加载工作区。','The editor stopped responding. Reload the workspace.'),INVALID_AI_RESPONSE:t('AI 响应格式不正确，请稍后重试。','The AI response could not be read. Please retry.')};
+ const map={FORMAT_READ_ONLY:projectText.embeddedReadOnly,SESSION_UNVERIFIED:t('无法确认登录状态，为保护本机文档暂不打开工作区。请检查网络后重试。','Could not verify who is signed in, so the workspace stays closed to protect local documents. Check your connection and retry.'),QuotaExceededError:t('浏览器存储空间不足。请先备份重要文档，再释放空间后重试。','Browser storage is full. Back up important documents, free space, and retry.'),FILE_READ_TIMEOUT:t('读取超时。若文件在 iCloud 或其他云盘，请先下载到本机后重试。','Reading timed out. Download cloud-drive files to this device, then retry.'),FILE_READ_FAILED:t('无法读取文件，请确认文件已下载到本机且有读取权限。','Cannot read the file. Make sure it is downloaded and readable.'),DOCUMENT_TOO_LARGE:t('正文超过首版 AI 上下文限制；手动编辑和下载仍可用。','The body text exceeds this version’s AI context limit. Manual editing and download remain available.'),INCOMPLETE_DOCUMENT:t('正文未能完整读取，未发送给 AI。','The body text could not be read completely and was not sent to AI.'),VERSION_CONFLICT:t('此文档已在另一个窗口更新。当前稿仍在编辑器中，请先下载备份，再重新打开。','This document changed in another window. Download your current draft before reopening.'),STALE_PROPOSAL:t('文档或选区已变化。请重新选择文字并请求建议。','The document or selection has changed. Select the passage and request a new suggestion.'),AMBIGUOUS_SELECTION:t('无法唯一定位这段文字。请只选择同一段落中唯一的一处内容。','The passage could not be located uniquely. Select unique text within a single paragraph.'),REPLACEMENT_VERIFICATION_FAILED:t('修改回读未通过，已撤销本次修改。请核对文档后重试。','The change could not be verified and was undone. Check the document before retrying.'),DOCUMENT_CHANGED:t('读取期间文档发生变化，请稍后重试。','The document changed while reading. Please try again.'),NO_DOCUMENT:t('请先打开一份文档。','Open a document first.'),INVALID_DOCX:t('这不是可读取的 DOCX 文件。请检查文件格式或是否加密。','This is not a readable DOCX. Check its format or encryption.'),FILE_TOO_LARGE:t('首版支持 20 MB 以内的 DOCX。','This version supports DOCX files up to 20 MB.'),AI_STREAM_INTERRUPTED:t('连接中断，回复尚未完成。请核对文档改动记录和费用状态。','The connection ended before the reply completed. Check document changes and billing status before another request.'),EDITOR_BOOT_TIMEOUT:t('编辑器在十分钟内未能完成加载。请检查网络后重试。','The editor could not finish loading within ten minutes. Check your connection and retry.'),EDITOR_BOOT_FAILED:t('编辑器未能加载。请检查网络后重试。','The editor could not load. Check your connection and retry.'),EDITOR_ENGINE_FAILED:t('编辑器已停止响应。请重新加载工作区。','The editor stopped responding. Reload the workspace.'),INVALID_AI_RESPONSE:t('AI 响应格式不正确，请稍后重试。','The AI response could not be read. Please retry.')};
  return map[code]||e?.message||t('操作未完成，请重试。','The operation did not complete. Please retry.');
 };
 function toast(message){clearTimeout(toastTimer);$('#toast').textContent=message;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,5000)}
@@ -74,7 +76,7 @@ function renderBootProgress(s){
  if(announcement!==lastBootAnnouncement){$('#boot-progress-live').textContent=announcement;lastBootAnnouncement=announcement}
 }
 function bootState(s){
- if(state.previewing){if(s.status==='error'){previewFailed(s.error);return}const v=progressView(s,en);renderPrep(v.percent??undefined);return}
+ if(state.previewing){if(s.status==='error'){previewFailed(s.error);return}const v=progressView(s,en);prepLabel=v.percent===null&&(s.progress||s.status==='ready')?v.label:'';renderPrep(v.percent??undefined);return}
  const cover=$('#editor-cover');cover.dataset.bootStatus=s.status;
  renderBootProgress(s);
  $('#cover-retry').hidden=!['slow','error'].includes(s.status);
@@ -93,6 +95,7 @@ function sessionState(s){
  $('#save-button').innerHTML=icon(s.status==='saved'?'check':'save')+`<span>${labels[s.status]||''}</span>`;
  $('#save-button').dataset.status=s.status;$('#status-text').textContent=labels[s.status]||'';
  const err=$('#save-error');err.hidden=s.status!=='error';if(s.status==='error')err.querySelector('span').textContent=errorText({message:s.error});
+ $('#format-note').hidden=!s.readOnly;
  const active=$('#tabs .tab.active');if(active)active.classList.toggle('dirty',s.dirty);
 }
 function currentFile(){return state.files.find(f=>f.id===state.activeId)}
@@ -109,9 +112,9 @@ function render(){
 }
 async function rememberTabs(){await state.store.setSetting('tabs:'+state.projectId,{tabs:state.tabs,activeId:state.activeId});await state.store.setSetting('activeProject',state.projectId)}
 // Read-only preview while the editor engine downloads (POLISH W6 step 5; spec readiness/w6/preview-spec.md).
-let preview=null,prepStarted=0,prepPct=0,blockedAt=0,previewPointerDown=false;
-const prepText=pct=>Date.now()-prepStarted>30000?t(`网络较慢，还在下载编辑器… ${pct}%`,`Slow connection; still downloading the editor… ${pct}%`):t(`正在准备编辑器… ${pct}%`,`Preparing editor… ${pct}%`);
-function renderPrep(pct){if(Number.isFinite(pct))prepPct=Math.max(prepPct,Math.min(98,Math.round(pct)));$('#prep-text').textContent=prepText(prepPct);$('#prep-fill').style.width=prepPct+'%'}
+let preview=null,prepStarted=0,prepPct=0,prepLabel='',blockedAt=0,previewPointerDown=false;
+const prepText=pct=>Date.now()-prepStarted>30000?t(`网络较慢，还在下载编辑器… ${pct}%`,`Slow network; still downloading… ${pct}%`):t(`正在准备编辑器… ${pct}%`,`Preparing editor… ${pct}%`);
+function renderPrep(pct){if(Number.isFinite(pct))prepPct=Math.max(prepPct,Math.min(98,Math.round(pct)));$('#prep-text').textContent=prepLabel||prepText(prepPct);$('#prep-fill').style.width=prepLabel?'':prepPct+'%';$('#prep-bar').classList.toggle('indeterminate',!!prepLabel)}
 function blockedToast(){if(Date.now()-blockedAt<10000)return;blockedAt=Date.now();toast(t('编辑器准备好后就能编辑，请稍候。','You can edit as soon as the editor is ready.'))}
 function setAsleep(on){for(const n of document.querySelectorAll('.document-toolbar button:not(.download-button),.document-toolbar select'))on?n.setAttribute('aria-disabled','true'):n.removeAttribute('aria-disabled');$('.document-toolbar').classList.toggle('asleep',on);renderWaiting()}
 // A message sent while the editor loads goes out by itself once the editor is ready.
@@ -136,7 +139,7 @@ async function showPreview(file){
  try{const p=await docxPreview(file.bytes);preview={file,paragraphs:p.paragraphs};el.innerHTML=p.html;$('#preview-badge').hidden=false}
  catch{preview={file,paragraphs:[]};el.innerHTML=`<article class="pv-sheet pv-message"><p>${esc(t('这份文档无法预览，编辑器准备好后会直接打开。',"This document can't be previewed; it will open as soon as the editor is ready."))}</p></article>`}
  const first=!prepStarted;el.scrollTop=0;el.hidden=false;$('#editor-cover').hidden=true;$('#prep-bar').hidden=false;
- if(first){prepStarted=Date.now();renderPrep(0);setInterval(()=>{if(state.previewing)renderPrep()},5000)}
+ if(first){prepStarted=Date.now();renderPrep(0);setTimeout(()=>{if(state.previewing&&!state.engineFailed)renderPrep()},30050)} // once, for the slow-connection wording
  setAsleep(true);render();renderCapabilities();
 }
 /** Imported while the engine loads: preview it now and make it the tab the editor opens when ready. */
@@ -150,14 +153,26 @@ function previewFailed(code){
  $('#prep-bar').hidden=true;$('#prep-error').hidden=false;const unsupported=code==='EDITOR_UNSUPPORTED';$('#prep-desktop').hidden=!unsupported;
  $('#prep-error-text').textContent=unsupported?t('当前浏览器无法运行在线编辑器。请用最新版 Chrome、Edge 或 Safari，或下载桌面版。',"This browser can't run the online editor. Use the latest Chrome, Edge or Safari, or get the desktop app."):t('编辑器没能启动，文档仍可阅读。可以重试，或下载文件用本机软件编辑。',"The editor couldn't start, but you can still read the document. Retry, or download the file to edit it on your computer.");
 }
-/** The editor canvas shows the page: a large white sheet with some dark text pixels (no paint event exists). */
+/** The editor canvas shows the page: a large white sheet on its gray surround (no paint event exists). Until then
+    the canvas is transparent. Text is not a sign: a blank or one-line document has next to none. */
 function editorPainted(){
  const c=$('#editor-container iframe')?.contentDocument?.querySelector('#qtcanvas');if(!c?.width)return false;
  const off=document.createElement('canvas');off.width=160;off.height=120;const g=off.getContext('2d',{willReadFrequently:true});
  try{g.drawImage(c,0,0,160,120)}catch{return false}
- const d=g.getImageData(0,0,160,120).data;let white=0,dark=0;
- for(let k=0;k<d.length;k+=4){const v=d[k]+d[k+1]+d[k+2];if(v>735)white++;else if(v<300)dark++}
- const n=d.length/4;return white/n>0.2&&dark/n>0.001;
+ const d=g.getImageData(0,0,160,120).data;let white=0,surround=0;
+ for(let k=0;k<d.length;k+=4){const v=d[k]+d[k+1]+d[k+2];if(v>735)white++;else if(d[k+3]===255)surround++}
+ const n=d.length/4;return white/n>0.2&&surround/n>0.02;
+}
+/** The strip the engine leaves unpainted above its menu until the first resize (see openInEditor). */
+function darkStrip(){
+ const c=$('#editor-container iframe')?.contentDocument?.querySelector('#qtcanvas');if(!c?.width)return false;
+ const g=new OffscreenCanvas(1,1).getContext('2d');
+ try{g.drawImage(c,c.width>>1,4,1,1,0,0,1,1)}catch{return false}
+ const [red,green,blue]=g.getImageData(0,0,1,1).data;return red+green+blue<300;
+}
+function endPreview(){
+ const el=$('#doc-preview');state.previewing=false;preview=null;setAsleep(false);$('#preview-badge').hidden=true;
+ el.hidden=true;el.innerHTML=''; // at once: a fade would show both pages on top of each other
 }
 async function swapPreview(){
  if(!state.previewing)return;
@@ -166,35 +181,87 @@ async function swapPreview(){
  // Spec §3.1: swap only once the engine has painted the page; never onto an empty canvas.
  const waitStart=Date.now();while(!editorPainted()&&Date.now()-waitStart<30000)await new Promise(r=>setTimeout(r,100));
  el.dataset.swapReason=editorPainted()?'painted':'timeout';
+ for(let i=0;i<10&&darkStrip();i++)await new Promise(r=>setTimeout(r,100));
  // Keep the reader's place: bring the paragraph that was at the top into view, caret only (no highlight), while still covered.
- const text=(preview?.paragraphs[index]||'').trim();
- if(index>0&&text.length>=4)try{const found=await state.session.exec('find_text_locations',{keyword:text.slice(0,40),matchCase:true});const hit=found.matches?.find(m=>m.anchorId);if(hit){await state.session.exec('set_selection',{anchor:hit.anchorId});await state.session.exec('collapse_selection',{to:'start'})}}catch{}
+ const text=(preview?.paragraphs[index]||'').trim(),session=state.session;
+ // The editor already has the keyboard here. Once the reader has typed, the cursor stays where the text is going.
+ if(index>0&&text.length>=4&&!session.typing)try{const found=await state.session.exec('find_text_locations',{keyword:text.slice(0,40),matchCase:true});const hit=found.matches?.find(m=>m.anchorId);if(hit&&!session.typing){await session.exec('set_selection',{anchor:hit.anchorId});await session.exec('collapse_selection',{to:'start'})}}catch{}
  for(let i=0;i<20&&previewPointerDown;i++)await new Promise(r=>setTimeout(r,100));
- state.previewing=false;preview=null;setAsleep(false);$('#preview-badge').hidden=true;
+ endPreview();
  if(Date.now()-blockedAt<10000){clearTimeout(toastTimer);$('#toast').hidden=true}
  render();renderCapabilities();
- el.classList.add('fading');setTimeout(()=>{el.hidden=true;el.classList.remove('fading');el.innerHTML=''},matchMedia('(prefers-reduced-motion: reduce)').matches?0:150);
- $('#prep-text').textContent=t('编辑器已就绪','Editor ready');$('#prep-fill').style.width='100%';setTimeout(()=>{$('#prep-bar').hidden=true},1500);
+ $('#prep-bar').classList.remove('indeterminate');$('#prep-text').textContent=t('编辑器已就绪','Editor ready');$('#prep-fill').style.width='100%';setTimeout(()=>{if(!state.previewing)$('#prep-bar').hidden=true},1500);
  sendQueued();
 }
-function newSession(){return new EditorSession({container:$('#editor-container'),store:state.store,onState:sessionState,onBusy:setBusy,onBoot:bootState,language,fonts:state.fonts})}
-/** A document naming a font category this boot didn't load: save, restart the editor with the union (engine is cached). */
-async function ensureFonts(file){
- const need=await fontCategoriesForFile(file);
- if(need.every(c=>state.fonts.includes(c)))return;
- await state.session.show(null);state.activeId=null;
- state.fonts=ALL_FONT_CATEGORIES.filter(c=>need.includes(c)||state.fonts.includes(c));
- state.session.dispose();state.booting=true;state.session=newSession();render();
- try{await state.session.ready}finally{state.booting=false}
+function newSession(){const session=new EditorSession({container:$('#editor-container'),store:state.store,onState:sessionState,onBusy:setBusy,onBoot:bootState,language,fonts:state.fonts});session.frame.addEventListener('load',()=>session.frame.contentWindow?.addEventListener('blur',noteLeave));return session}
+/** Shows a file, then nudges the engine to lay out its window again: it opens with a dark strip above the menu. */
+let shownZoom=0;
+async function openInEditor(file){
+ await state.session.show(file);
+ if(!file)return;
+ shownZoom=fitZoom(state.session.frame.clientWidth);state.session.frame.contentWindow?.dispatchEvent(new Event('resize'));
 }
-async function openFile(id){if(activeAgentRun)return;if(state.busy||id===state.activeId)return;const f=await state.store.getFile(id);if(!f)return;await ensureFonts(f);await state.session.show(f);state.activeId=id;if(!state.tabs.includes(id))state.tabs.push(id);clearSelection();render();await rememberTabs()}
-async function closeFile(id){if(activeAgentRun)return;if(state.busy)return;if(id===state.activeId){const others=state.tabs.filter(x=>x!==id);const next=others.at(-1);await state.session.show(next?await state.store.getFile(next):null);state.activeId=next||null;clearSelection()}state.tabs=state.tabs.filter(x=>x!==id);render();await rememberTabs()}
+// The page was fitted to the width it opened at: fit it again when the pane or the phone turns.
+// Zooming counts as a revision, which would stop a running AI edit, so it waits for that to end.
+let zoomTimer;
+function refit(){clearTimeout(zoomTimer);zoomTimer=setTimeout(()=>{
+ if(activeAgentRun)return refit();
+ const session=state.session,value=fitZoom(session?.frame.clientWidth);
+ if(!session?.file||!session.frame.clientWidth||value===shownZoom)return;
+ shownZoom=value;session.zoom(value).catch(()=>{});
+},300)}
+new ResizeObserver(refit).observe($('#editor-container'));
+/** Gets the fonts this file needs into the editor. The open document is saved first; the new one can be read meanwhile. */
+async function ensureFonts(file){
+ const missing=(await fontCategoriesForFile(file)).filter(c=>!state.fonts.includes(c));
+ if(!missing.length)return;
+ if(!state.previewing){
+  await openInEditor(null);state.activeId=null; // saves, or throws and leaves the document open
+  prepStarted=0;prepPct=0;await showPreview(file);
+ }
+ state.booting=true;prepLabel=t('正在加载这份文档的字体…','Loading fonts for this document…');renderPrep();
+ try{
+  let fonts;
+  try{fonts=await Promise.all(missing.map(downloadFont))}
+  catch{toast(t('字体没有下载成功，先用其他字体显示，文档内容不变。重新打开文档可再试。','The fonts did not download, so other fonts are shown; the document itself is unchanged. Open it again to retry.'));return}
+  const added=await registerFonts(state.session,fonts);
+  state.fonts=ALL_FONT_CATEGORIES.filter(c=>missing.includes(c)||state.fonts.includes(c));
+  // Last resort: restart the editor with every font needed so far (the engine itself is cached).
+  if(!added){state.session.dispose();state.session=newSession();await state.session.ready}
+ }finally{state.booting=false;prepLabel=t('正在打开文档','Opening your document');renderPrep()}
+}
+/** Fonts of the other open tabs, fetched into the browser cache while nothing else is going on. */
+function prefetchFonts(){
+ if(navigator.connection?.saveData)return;
+ (window.requestIdleCallback??(f=>setTimeout(f,2000)))(async()=>{try{
+  const wanted=new Set();
+  for(const id of state.tabs)if(id!==state.activeId)for(const c of await fontCategoriesForFile(await state.store.getFile(id)))if(!state.fonts.includes(c))wanted.add(c);
+  for(const c of wanted)await downloadFont(c);
+ }catch{/* fetched again when the document is opened */}});
+}
+async function openFile(id){if(activeAgentRun)return;if(state.busy||id===state.activeId)return;let f=await state.store.getFile(id);if(!f)return;const covered=state.previewing;let seen=covered?preview.file.id:id;await ensureFonts(f);
+ // Another file imported while the fonts were loading is the one now on screen.
+ while(state.previewing&&preview.file.id!==seen){f=preview.file;id=seen=f.id;await ensureFonts(f)}
+ try{await openInEditor(f)}catch(e){if(!covered&&state.previewing){endPreview();$('#prep-bar').hidden=true;render();renderCapabilities()}throw e}
+ state.activeId=id;if(!state.tabs.includes(id))state.tabs.push(id);clearSelection();render();await rememberTabs();if(!covered)await swapPreview()}
+async function closeFile(id){if(activeAgentRun)return;if(state.busy)return;if(id===state.activeId){const next=state.tabs.filter(x=>x!==id).at(-1);if(next)await openFile(next);if(id===state.activeId){await openInEditor(null);state.activeId=null;clearSelection()}}state.tabs=state.tabs.filter(x=>x!==id);render();await rememberTabs()}
 async function selectProject(id){if(state.busy||importing||historyBusy)return;if(state.aiRunning)throw Error(t('请先停止当前 AI 请求，再切换项目。','Stop the current AI request before switching projects.'));await state.session.show(null);importRetry=null;$('#import-status').hidden=true;state.projectId=id;state.files=await state.store.listFiles(id);await loadMessages();const remembered=await state.store.getSetting('tabs:'+id);state.tabs=(remembered?.tabs||[]).filter(id=>state.files.some(f=>f.id===id));state.activeId=null;render();const target=state.tabs.includes(remembered?.activeId)?remembered.activeId:state.tabs.at(-1);if(target)await openFile(target);await rememberTabs()}
+// Every question gets its own <dialog>: the result and the late close event of an earlier one stay on the element it leaves behind.
+function openDialog(html){
+ const old=$('#dialog'),dialog=document.createElement('dialog');dialog.id='dialog';dialog.innerHTML=html;
+ dialog.querySelector('h2').id='dialog-title';dialog.setAttribute('aria-labelledby','dialog-title');
+ // The rest of a double click that opened this question is not an answer to it, whichever button it lands on
+ let clicked=false;
+ dialog.addEventListener('click',e=>{if(e.detail>1&&!clicked){e.preventDefault();e.stopPropagation()}else clicked=true},true);
+ // Enter that picks an input method candidate does not submit the form (Safari reports it after compositionend, as 229)
+ dialog.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.isComposing||e.keyCode===229))e.preventDefault()});
+ if(old.open)old.close('cancel');old.replaceWith(dialog);dialog.showModal();return dialog;
+}
 function modal({title,description='',value=null,confirm=t('确定','Confirm'),danger=false}){
- const dialog=$('#dialog');dialog.innerHTML=`<form method="dialog"><h2>${esc(title)}</h2>${description?`<p>${esc(description)}</p>`:''}${value!==null?`<label for="dialog-input">${t('名称','Name')}</label><input id="dialog-input" name="name" maxlength="150" value="${esc(value)}" required>`:''}<div class="dialog-actions"><button ${value!==null?'type="button" ':''}value="cancel" class="secondary-button">${t('取消','Cancel')}</button><button value="ok" class="${danger?'danger-button':'primary-button'}">${esc(confirm)}</button></div></form>`;
+ const dialog=openDialog(`<form method="dialog"><h2>${esc(title)}</h2>${description?`<p>${esc(description)}</p>`:''}${value!==null?`<label for="dialog-input">${t('名称','Name')}</label><input id="dialog-input" name="name" maxlength="150" value="${esc(value)}" required>`:''}<div class="dialog-actions"><button ${value!==null?'type="button" ':''}value="cancel" class="secondary-button">${t('取消','Cancel')}</button><button value="ok" class="${danger?'danger-button':'primary-button'}">${esc(confirm)}</button></div></form>`),input=dialog.querySelector('#dialog-input');
  // Enter presses the first submit button: in a name field that must be "OK"; without a field it stays "Cancel"
- dialog.querySelector('[value=cancel]').addEventListener('click',()=>dialog.close('cancel'));dialog.showModal();if(value!==null){$('#dialog-input').focus();$('#dialog-input').select()}
- return new Promise(resolve=>{dialog.addEventListener('close',()=>resolve(dialog.returnValue==='ok'?(value!==null?$('#dialog-input').value:true):null),{once:true})});
+ dialog.querySelector('[value=cancel]').addEventListener('click',()=>dialog.close('cancel'));if(input){input.focus();input.select()}
+ return new Promise(resolve=>{dialog.addEventListener('close',()=>resolve(dialog.returnValue==='ok'?(input?input.value:true):null),{once:true})});
 }
 async function newProject(){const name=await modal({title:t('新建项目','New project'),value:t('未命名项目','Untitled project')});if(!name)return;const p=await state.store.createProject(name);state.projects.push(p);await selectProject(p.id)}
 async function newFile(){const name=await modal({title:t('新建文档','New document'),value:t('未命名文档.docx','Untitled document.docx')});if(!name)return;const f=await state.store.createFile({projectId:state.projectId,name:docxName(name),bytes:await createDocument([''])});state.files.push(f);await openFile(f.id)}
@@ -215,7 +282,7 @@ async function importFiles(files,retrySaved=null){
  if(importing||state.busy||activeAgentRun){toast(t('当前操作完成后，请重新选择文件。','Please select files again after the current operation finishes.'));return}
  const job={controller:new AbortController(),saved:retrySaved};importing=job;importRetry=null;
  $('#file-input').value='';$('#project-select').disabled=true;$('#editor-container').inert=true;
- let index=0;const started=Date.now();
+ let index=0,readOnly=false;const started=Date.now();
  const slow=setInterval(()=>{if(Date.now()-started>10000)$('#import-safety').textContent=t('仍在处理，请保持此页面打开。云盘文件可能需要先下载到本机；原文件不会被更改。','Still working. Keep this page open. Cloud-drive files may need downloading first; the original stays unchanged.')},1000);
  try{
   for(;index<files.length;index++){
@@ -231,11 +298,11 @@ async function importFiles(files,retrySaved=null){
     job.saved=await state.store.createFile({projectId:state.projectId,name:input.name,bytes});
     state.files.push(job.saved);render();
    }
-   importStatus('opening',input,index,files.length);
+   importStatus('opening',input,index,files.length);readOnly=await hasEmbeddedFiles(job.saved.bytes);
    if(state.booting||state.previewing)await previewImported(job.saved);else await openFile(job.saved.id);job.saved=null;
   }
   $('#import-status').dataset.phase='complete';$('#import-title').textContent=t(`已导入 ${files.length} 份文档`,`Imported ${files.length} document(s)`);
-  $('#import-detail').textContent=state.previewing?t('已保存到此浏览器。现在可以阅读，编辑器准备好后即可编辑。','Saved in this browser. You can read it now and edit it once the editor is ready.'):t('已保存到此浏览器，文档已打开，可以开始编辑。','Saved in this browser. The document is open and ready to edit.');
+  $('#import-detail').textContent=readOnly?projectText.embeddedReadOnly:state.previewing?t('已保存到此浏览器。现在可以阅读，编辑器准备好后即可编辑。','Saved in this browser. You can read it now and edit it once the editor is ready.'):t('已保存到此浏览器，文档已打开，可以开始编辑。','Saved in this browser. The document is open and ready to edit.');
   // Replace the 'still working' note; the success box then gets out of the way of the page.
   $('#import-safety').textContent=t('在此浏览器本地导入，原文件未上传、未改变。','Imported locally in this browser; the original file was not uploaded or changed.');
   setTimeout(()=>{if($('#import-status').dataset.phase==='complete')$('#import-status').hidden=true},IMPORT_DONE_VISIBLE_MS);
@@ -251,7 +318,7 @@ async function importFiles(files,retrySaved=null){
   $('#project-select').disabled=state.aiRunning;$('#editor-container').inert=false;render();
  }
 }
-async function fileMenu(id){const f=state.files.find(f=>f.id===id);if(!f)return;const dialog=$('#dialog');dialog.innerHTML=`<h2>${esc(f.name)}</h2><div class="action-menu"><button data-menu-choice="rename">${t('重命名','Rename')}</button><button data-menu-choice="download">${t('下载 DOCX','Download DOCX')}</button><button data-menu-choice="delete" class="danger-text">${t('删除文档','Delete document')}</button></div><form method="dialog"><button class="secondary-button">${t('取消','Cancel')}</button></form>`;dialog.showModal();const choice=await new Promise(resolve=>{dialog.addEventListener('click',function listener(e){const b=e.target.closest('[data-menu-choice]');if(b){dialog.removeEventListener('click',listener);dialog.close();resolve(b.dataset.menuChoice)}},{once:false});dialog.addEventListener('close',()=>resolve(null),{once:true})});
+async function fileMenu(id){const f=state.files.find(f=>f.id===id);if(!f)return;const dialog=openDialog(`<h2>${esc(f.name)}</h2><div class="action-menu"><button data-menu-choice="rename">${t('重命名','Rename')}</button><button data-menu-choice="download">${t('下载 DOCX','Download DOCX')}</button><button data-menu-choice="delete" class="danger-text">${t('删除文档','Delete document')}</button></div><form method="dialog"><button class="secondary-button">${t('取消','Cancel')}</button></form>`);const choice=await new Promise(resolve=>{dialog.addEventListener('click',function listener(e){const b=e.target.closest('[data-menu-choice]');if(b){dialog.removeEventListener('click',listener);dialog.close();resolve(b.dataset.menuChoice)}},{once:false});dialog.addEventListener('close',()=>resolve(null),{once:true})});
  if(choice==='rename'){const name=await modal({title:t('重命名文档','Rename document'),value:f.name});if(name){const updated=await state.store.renameFile(id,docxName(name));state.files[state.files.findIndex(f=>f.id===id)]=updated;if(state.session.file?.id===id)state.session.file.name=updated.name;render()}}
  if(choice==='download'){if(id===state.activeId)await download();else downloadFile(f.name,(await state.store.getFile(id)).bytes)}
  if(choice==='delete'&&await modal({title:t('删除文档？','Delete this document?'),description:t('此操作会删除本浏览器中的文档。建议先下载备份。','This removes the document from this browser. Download a backup first.'),confirm:t('删除','Delete'),danger:true})){await closeFile(id);await state.store.deleteFile(id);state.files=state.files.filter(f=>f.id!==id);render()}
@@ -262,10 +329,8 @@ async function copyProject(){
  const projects=(await state.store.listProjects()).filter(p=>p.id!==sourceId&&p.id!==TEMPORARY_PROJECT_ID);
  if(!projects.length){toast(projectText.noProjects);return}
  const conversations=historyStore.data(sourceId).items.filter(c=>c.messages.length);
- const dialog=$('#dialog');dialog.returnValue='';
  const options=(items,kind,title)=>`<fieldset><legend>${esc(title)}</legend>${items.map(item=>`<label class="copy-item"><input type="checkbox" name="${kind}" value="${esc(item.id)}"><span>${esc(item.name||item.title||item.messages?.find(m=>m.role==='user')?.content?.slice(0,60)||projectText.untitled)}</span></label>`).join('')}</fieldset>`;
- dialog.innerHTML=`<form method="dialog" class="copy-form" dir="${requestedLocale==='ar'?'rtl':'ltr'}"><h2>${esc(projectText.copy)}</h2><p>${esc(projectText.description)}</p><label for="copy-target">${esc(projectText.target)}</label><select id="copy-target">${projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select><div class="copy-items">${options(state.files,'file',projectText.files)}${options(conversations,'conversation',projectText.conversations)}</div><p id="copy-status" role="status" aria-live="polite"></p><div class="dialog-actions"><button value="cancel" class="secondary-button">${esc(projectText.cancel)}</button><button value="ok" class="primary-button">${esc(projectText.copy)}</button></div></form>`;
- dialog.showModal();
+ const dialog=openDialog(`<form method="dialog" class="copy-form" dir="${requestedLocale==='ar'?'rtl':'ltr'}"><h2>${esc(projectText.copy)}</h2><p>${esc(projectText.description)}</p><label for="copy-target">${esc(projectText.target)}</label><select id="copy-target">${projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select><div class="copy-items">${options(state.files,'file',projectText.files)}${options(conversations,'conversation',projectText.conversations)}</div><p id="copy-status" role="status" aria-live="polite"></p><div class="dialog-actions"><button value="cancel" class="secondary-button">${esc(projectText.cancel)}</button><button value="ok" class="primary-button">${esc(projectText.copy)}</button></div></form>`),status=dialog.querySelector('#copy-status');
  let copying=false;
  const preventCancel=e=>{if(copying)e.preventDefault()};dialog.addEventListener('cancel',preventCancel);
  dialog.addEventListener('close',()=>dialog.removeEventListener('cancel',preventCancel),{once:true});
@@ -274,15 +339,15 @@ async function copyProject(){
   e.preventDefault();if(copying)return;
   const fileIds=[...dialog.querySelectorAll('[name="file"]:checked')].map(e=>e.value);
   const conversationIds=[...dialog.querySelectorAll('[name="conversation"]:checked')].map(e=>e.value);
-  if(!fileIds.length&&!conversationIds.length){$('#copy-status').textContent=projectText.choose;return}
-  const targetId=$('#copy-target').value;
+  if(!fileIds.length&&!conversationIds.length){status.textContent=projectText.choose;return}
+  const targetId=dialog.querySelector('#copy-target').value;
   copying=true;historyBusy=true;$('#editor-container').inert=true;
-  dialog.querySelectorAll('button,input,select').forEach(e=>e.disabled=true);$('#copy-status').textContent=projectText.busy;
+  dialog.querySelectorAll('button,input,select').forEach(e=>e.disabled=true);status.textContent=projectText.busy;
   try{
    await state.session.save();await saveMessages();
    await state.store.copyToProject({sourceId,targetId,fileIds,conversationIds});
    dialog.close();toast(projectText.done);
-  }catch{ $('#copy-status').textContent=projectText.failed }
+  }catch{ status.textContent=projectText.failed }
   finally{copying=false;historyBusy=false;$('#editor-container').inert=false;dialog.querySelectorAll('button,input,select').forEach(e=>e.disabled=false)}
  });
 }
@@ -424,7 +489,7 @@ async function sendAgent(message){
   if(record.error?.code==='consent_required'&&record.requests.length<=1&&!record.requests.some(r=>r.receipt?.state==='settled')&&!record.steps.length){keepDraft(message,reply);reply=null;return}
   reply.agent=record;reply.error=agentFailure(record);reply.auth=record.error?.status===401;
   if(record.steps.some(s=>s.editCount>0&&s.result?.saved)&&!record.steps.some(s=>s.status==='unknown'||s.result?.verification==='unknown'))restorableAgentRun=record.runId;
- }catch(e){if(reply)reply.error=errorText(e);else fail(e)}
+ }catch(e){if(reply)reply.error=errorText(e);else if(!controller.signal.aborted)fail(e)}
  finally{
   if(initial)state.session.endAgent(initial.runId);
   activeAgentRun=null;state.aiRunning=false;state.controller=null;
@@ -501,7 +566,7 @@ $('#file-input').addEventListener('change',e=>importFiles([...e.target.files]).c
 $('#project-select').addEventListener('change',e=>selectProject(e.target.value).catch(e=>{render();fail(e)}));
 $('#font-size').addEventListener('change',e=>{if(!activeAgentRun&&!importing&&e.target.value)state.session.command('format_selection',{sizePt:Number(e.target.value),atCursor:true}).catch(fail)});
 $('#review-mode').addEventListener('change',e=>!activeAgentRun&&!importing&&state.session.run(()=>state.session.exec('set_revision_view',{mode:e.target.value})).catch(fail));
-window.addEventListener('beforeunload',e=>{if(!leavingScope&&(state.session?.dirty||activeAgentRun||importing)){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(!leavingScope&&(state.session?.atRisk||activeAgentRun||importing)){e.preventDefault();e.returnValue=''}});
 window.addEventListener('pagehide',()=>state.session?.save().catch(()=>{}));
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!activeAgentRun&&!importing)state.session?.save().catch(fail)}});
 for(const [selector,variable,min,max,inverse] of [['.left-resize','--files-width',180,360,false],['.right-resize','--ai-width',280,540,true]]){
@@ -520,7 +585,7 @@ async function checkScope(){
  try{
   let scope;try{scope=await resolveScope()}catch{return}
   if(scope===state.scope)return;
-  if(!await mayLeaveScope({save:()=>state.session?.save(),isDirty:()=>!!state.session?.dirty,confirmDiscard:()=>modal({title:t('账户已变化，最近的修改未能保存','Account changed; latest edits could not be saved'),description:t('继续将关闭此账户的工作区并丢弃未保存的修改。如需保留，请先取消并下载文档。','Continuing closes this account\'s workspace and discards the unsaved edits. Cancel first to download the document if you want to keep them.'),confirm:t('继续并丢弃','Continue and discard'),danger:true})}))return;
+  if(!await mayLeaveScope({save:()=>state.session?.save(),isDirty:()=>!!state.session?.atRisk,confirmDiscard:()=>modal({title:t('账户已变化，最近的修改未能保存','Account changed; latest edits could not be saved'),description:t('继续将关闭此账户的工作区并丢弃未保存的修改。如需保留，请先取消并下载文档。','Continuing closes this account\'s workspace and discards the unsaved edits. Cancel first to download the document if you want to keep them.'),confirm:t('继续并丢弃','Continue and discard'),danger:true})}))return;
   leavingScope=true;location.reload();
  }finally{scopeChecking=false}
 }
@@ -545,20 +610,21 @@ async function showGuestNotice(){
 async function clearLocalData(){
  if(state.booting||state.aiRunning||activeAgentRun||importing)return;
  try{await state.session?.save()}catch{}
- const dialog=$('#dialog');
- dialog.innerHTML=`<form method="dialog"><h2>${t('清除本浏览器中我的本地数据','Clear my local data in this browser')}</h2><p>${t('将永久删除此浏览器中当前账户的全部项目、文档和对话，且无法恢复；其他设备和其他账户不受影响。建议先下载备份。','This permanently deletes all projects, documents and chats of the current account in this browser and cannot be undone. Other devices and accounts are not affected. Download a backup first.')}</p><p id="cleanup-note" role="status"></p><div class="dialog-actions"><button type="button" value="backup" class="secondary-button">${t('先下载备份（ZIP）','Download backup first (ZIP)')}</button><button value="cancel" class="secondary-button">${t('取消','Cancel')}</button><button value="delete" class="danger-button">${t('清除','Clear')}</button></div></form>`;
- dialog.returnValue='';
+ const dialog=openDialog(`<form method="dialog"><h2>${t('清除本浏览器中我的本地数据','Clear my local data in this browser')}</h2><p>${t('将永久删除此浏览器中当前账户的全部项目、文档和对话，且无法恢复；其他设备和其他账户不受影响。建议先下载备份。','This permanently deletes all projects, documents and chats of the current account in this browser and cannot be undone. Other devices and accounts are not affected. Download a backup first.')}</p><p id="cleanup-note" role="status"></p><div class="dialog-actions"><button type="button" value="backup" class="secondary-button">${t('先下载备份（ZIP）','Download backup first (ZIP)')}</button><button value="cancel" class="secondary-button">${t('取消','Cancel')}</button><button value="delete" class="danger-button">${t('清除','Clear')}</button></div></form>`);
  dialog.querySelector('[value=backup]').addEventListener('click',async()=>{
   try{const {bytes}=await exportScopeZip(state.scope);if(bytes){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));a.download='workbench-backup.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);$('#cleanup-note').textContent=t('备份已下载。','Backup downloaded.')}else $('#cleanup-note').textContent=t('没有可备份的文档。','No documents to back up.')}
   catch(e){$('#cleanup-note').textContent=errorText(e)}
  });
- dialog.showModal();
  await new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));
  if(dialog.returnValue!=='delete')return;
  leavingScope=true;state.store.close();
  try{await deleteScope(state.scope);location.reload()}catch(e){fail(e);setTimeout(()=>location.reload(),1500)}
 }
-window.addEventListener('focus',()=>{if(!state.aiRunning){refreshCapabilities();void checkScope()}});
+// Moving between the page and the editor frame also fires focus: ask the server again only after the user really left (to sign in, for example).
+let away=document.hidden;
+const noteLeave=()=>setTimeout(()=>{if(!document.hasFocus())away=true});
+window.addEventListener('blur',noteLeave);document.addEventListener('visibilitychange',()=>{if(document.hidden)away=true});
+window.addEventListener('focus',()=>{if(!state.aiRunning){if(away){away=false;refreshCapabilities()}void checkScope()}});
 async function start(){
  void refreshCapabilities();
  const unsupported=!window.isSecureContext||!window.crossOriginIsolated||typeof SharedArrayBuffer==='undefined';
@@ -571,11 +637,11 @@ async function start(){
  if(firstVisit){
   const project=temporary;
   const lines=en?['Service Agreement · Example','This fictional document is provided for editing and review practice.','Client: Northstar Design Studio','Provider: Cedar Consulting','1. Scope of services','The Provider shall deliver a project proposal and two rounds of revisions.','2. Payment','The Client shall pay the full fee within 30 days after delivery.','3. Acceptance','The Client shall confirm acceptance after receiving the deliverables.','4. Confidentiality','Both parties shall keep confidential information received during this engagement.','Try it: edit a clause, or select a sentence and ask AI for a clearer version.']:['服务合同 · 示例','本文件为虚构示例，用于体验文档编辑与审阅。','甲方：星河设计工作室','乙方：云杉咨询服务有限公司','第一条  服务内容','乙方向甲方提供项目方案及两轮修改服务。','第二条  付款安排','甲方应在交付后30日内支付全部服务费用。','第三条  交付与验收','甲方收到服务成果后进行验收并确认。','第四条  保密义务','双方对合作过程中获知的保密信息承担保密义务。','试一试：直接修改条款，或选中一句话，请 AI 提出更清晰的写法。'];
-  const sample=await state.store.createFile({projectId:project.id,name:t(...SAMPLE_NAMES),bytes:await createDocument(lines)});
+  const sample=await state.store.createFile({projectId:project.id,name:t(...SAMPLE_NAMES),bytes:await createDocument(lines,{title:true})});
   await state.store.setSetting('tabs:'+project.id,{tabs:[sample.id],activeId:sample.id});
  }
  const last=await state.store.getSetting('activeProject');state.projectId=state.projects.some(p=>p.id===last)?last:state.projects[0].id;state.files=await state.store.listFiles(state.projectId);state.messages=await historyStore.load(state.projectId);renderHistory();
- // Fonts register only at boot: start with what the first document needs (POLISH W6), not all ~33 MB.
+ // Start with what the first document needs (POLISH W6), not all ~33 MB.
  const firstTabs=await state.store.getSetting('tabs:'+state.projectId);const firstId=firstTabs?.activeId??firstTabs?.tabs?.at(-1);
  const firstFile=firstId?await state.store.getFile(firstId):null;
  state.tabs=(firstTabs?.tabs||[]).filter(id=>state.files.some(f=>f.id===id));if(firstFile&&!state.tabs.includes(firstFile.id))state.tabs.push(firstFile.id);
@@ -592,6 +658,7 @@ async function start(){
  for(const m of state.messages.filter(m=>m.role==='assistant')){if(m.requestId&&!m.receipt)void checkReceipt(m.requestId);for(const r of m.agent?.requests||[])if(!r.receipt)void checkReceipt(r.requestId)}
  void removeEmptyForeignStores().catch(()=>{});
  if(state.scope!==GUEST_SCOPE)void showGuestNotice().catch(()=>{});
+ prefetchFonts();
 }
 $('#doc-preview').addEventListener('pointerdown',()=>{previewPointerDown=true});addEventListener('pointerup',()=>{previewPointerDown=false});
 start().catch(e=>{if(state.previewing){state.booting=false;previewFailed(e?.code);return}renderBootProgress({status:'error'});state.booting=false;$('#editor-cover').dataset.bootStatus='error';$('#cover-title').textContent=t('暂时无法打开工作区','Workspace could not open');$('#cover-detail').textContent=errorText(e);$('#editor-cover').hidden=false;$('#editor-cover .spinner').hidden=true;$('#cover-retry').hidden=false;fail(e)});

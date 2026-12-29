@@ -29,7 +29,7 @@
     },
     "termsUpdate": {
       "title": "Chính sách Bảo mật đã thay đổi",
-      "change": "Điểm thay đổi: Chính sách Bảo mật nay nêu rõ những gì AI ghi nhớ trong một vụ việc được lưu ở đâu, và thói quen cá nhân có nêu tên hoặc số hiệu của vụ việc được lưu vào bộ nhớ của vụ việc đó, nơi các thành viên khác của dự án, trừ khách hàng, có thể xem được. Chính sách cũng nêu rõ cách máy chủ của chúng tôi tra cứu quốc gia hoặc khu vực của bạn từ địa chỉ của yêu cầu để quyết định có thể cung cấp mô hình AI nào: chỉ lưu mã quốc gia, cùng số tài khoản của bạn và thời điểm, trong bộ nhớ, tối đa 6 giờ.",
+      "change": "Điểm thay đổi: Chính sách Bảo mật nay nêu rõ những gì AI ghi nhớ trong một vụ việc được lưu ở đâu, và thói quen cá nhân có nêu tên hoặc số hiệu của vụ việc được lưu vào bộ nhớ của vụ việc đó, nơi các thành viên khác của dự án, trừ khách hàng, có thể xem được. Chính sách cũng nêu rõ cách máy chủ của chúng tôi tra cứu quốc gia hoặc khu vực của bạn từ địa chỉ của yêu cầu để quyết định có thể cung cấp mô hình AI nào: chỉ lưu mã quốc gia, cùng số tài khoản của bạn và thời điểm, trong bộ nhớ, tối đa 6 giờ. Chính sách cũng nêu rõ: sau khi máy tính của bạn đồng bộ việc xóa một tệp lên đám mây, bản sao trên đám mây được giữ thêm tối đa 30 ngày để có thể khôi phục khi cần.",
       "agreeBody": "Khi chọn \"Đồng ý\", bạn chấp nhận {terms} hiện hành và xác nhận đã đọc {privacy} mới.",
       "declineBody": "Bạn cũng có thể quyết định sau: chỉ cần đồng ý trước khi thực hiện thanh toán mới trên trang web. Mọi thứ khác vẫn hoạt động.",
       "required": "Chọn \"Đồng ý\" trước khi thanh toán trên trang web. Mọi thứ khác vẫn hoạt động.",

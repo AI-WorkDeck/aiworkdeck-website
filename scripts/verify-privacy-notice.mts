@@ -45,7 +45,7 @@ for (const lang of ['zh', 'en'] as const) {
         assert.equal(doc.effectiveLabel, old.effectiveLabel.replace(INTL_LAUNCH_DATE, MATTER_MEMORY_DATE));
     }
     const count = (d: typeof doc) => d.sections.reduce((n, s) => n + s.blocks.length, 0);
-    if (SITE_ID === 'intl') assert.equal(count(doc), count(old) + 2);
+    if (SITE_ID === 'intl') assert.equal(count(doc), count(old) + 3);
     assert.ok(doc.effectiveLabel.includes(MATTER_MEMORY_DATE) && !old.effectiveLabel.includes(MATTER_MEMORY_DATE));
 }
 // The announcement: everyone reads it, so while Beijing Gongfu accounts cannot move it says so and speaks of moving only for the other company.
