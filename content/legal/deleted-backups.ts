@@ -6,19 +6,19 @@ import { CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, INTL_LAUNCH_DATE, MATTER_MEM
 import type { LegalBlock, LegalDocument } from './types';
 
 /**
- * 在电脑上删除的备份文件，云端最多再保留 30 天（dev-board#3025）：隐私政策第八条加一段，手机隐私政策「持久云备份」一行改一句。
+ * 电脑把文件的删除同步到云端后，云端副本最多再保留 30 天（dev-board#3025）：隐私政策第八条加一段，手机隐私政策「持久云备份」一行改一句。
  * 与产品仓 brand/aiworkdeck/legal 的文字一字不差；brand-kit.lock 指到含这段的提交后，品牌正文已有，这里就不再加。
  */
 export const DELETED_BACKUPS: Record<'zh' | 'en', { before: string; text: string; row: [string, string] }> = {
     zh: {
         before: '**云端备份中的项目历史。**',
-        text: '**删除的备份文件。** 你在电脑上删除已备份的文件后，删除的文件在云端最多再保留 30 天，供误删时恢复；这期间手机上看不到它，也不占用云端空间，到期后清除。关闭文件云端备份、删除整个项目或注销账户时不保留，直接进入清理。',
-        row: ['进入清理流程；存储服务暂时失败时保留删除任务重试。', '进入清理流程；其中，在电脑上删除的单个文件在云端最多再保留 30 天，供误删时恢复。存储服务暂时失败时保留删除任务重试。'],
+        text: '**删除的备份文件。** 电脑把文件的删除同步到云端后，云端副本最多再保留 30 天，供误删时恢复。这期间手机上看不到它，也不计入你已用的云端空间；到期后开始清除，没清成会继续重试。关闭文件云端备份、删除整个项目或注销账户时不保留，直接进入清理。',
+        row: ['进入清理流程；存储服务暂时失败时保留删除任务重试。', '进入清理流程；其中，电脑把单个文件的删除同步到云端后，云端副本最多再保留 30 天，供误删时恢复。存储服务暂时失败时保留删除任务重试。'],
     },
     en: {
         before: '**Project history in cloud backup.**',
-        text: '**Deleted backup files.** After you delete a backed-up file on your computer, the deleted file is kept in the cloud for up to 30 more days in case it has to be recovered. During that time it is not shown on your phone and takes no cloud space; it is then removed. Turning off cloud file backup, deleting the whole project or deleting your account skips this period and starts cleanup at once.',
-        row: ['queues cleanup; failed storage deletion is retried.', 'queues cleanup; a single file deleted on the computer is kept in the cloud for up to 30 more days in case it has to be recovered. Failed storage deletion is retried.'],
+        text: '**Deleted backup files.** After your computer syncs a file\'s deletion to the cloud, the cloud copy is kept for up to 30 more days in case it has to be recovered. During that time it is not shown on your phone and does not count toward the cloud space you have used; removal then begins, and is retried if it does not succeed. Turning off cloud file backup, deleting the whole project or deleting your account skips this period and starts cleanup at once.',
+        row: ['queues cleanup; failed storage deletion is retried.', 'queues cleanup; after the computer syncs the deletion of a single file to the cloud, the cloud copy is kept for up to 30 more days in case it has to be recovered. Failed storage deletion is retried.'],
     },
 };
 
