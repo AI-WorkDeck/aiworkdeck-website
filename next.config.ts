@@ -190,8 +190,8 @@ const nextConfig: NextConfig = {
           { key: "Content-Encoding", value: "br" },
         ],
       },
-      // Since the 0.99.0 editor the engine version is part of the address. The two rules above serve the
-      // previous engine to pages opened before that release.
+      // The next editor puts the engine version into the address. This release does not use these addresses itself:
+      // after a rollback to it, pages opened before the rollback still load that engine from them.
       {
         source: "/web/editor/lowa/:version/soffice.wasm",
         headers: [
