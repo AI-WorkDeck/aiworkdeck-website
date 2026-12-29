@@ -7,21 +7,15 @@
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import nextConfig from '@/next.config';
 import { config as middlewareConfig } from '@/middleware';
 
 type HeaderRule = { source: string; headers: Array<{ key: string; value: string }> };
 
-function matchSource(pattern: string, pathname: string): boolean {
-  if (pattern === pathname) return true;
-  // Convert Next.js :param* wildcard and :param single-segment tokens into a regex.
-  const escaped = pattern
-    .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-    .replace(/\/:[a-zA-Z0-9_]+\*$/, '(?:/.*)?')
-    .replace(/:[a-zA-Z0-9_]+\*/g, '.*')
-    .replace(/:[a-zA-Z0-9_]+/g, '[^/]+');
-  return new RegExp(`^${escaped}$`).test(pathname);
-}
+// Next's own matcher, so patterns such as `:font([\\w-]+\\.ttc)` mean here what they mean on the server.
+const { pathToRegexp } = createRequire(import.meta.url)('next/dist/compiled/path-to-regexp') as { pathToRegexp: (path: string, keys: unknown[], options: object) => RegExp };
+const matchSource = (pattern: string, pathname: string): boolean => pathToRegexp(pattern, [], { strict: true, sensitive: false, delimiter: '/' }).test(pathname);
 
 function resolveHeaders(rules: HeaderRule[], pathname: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -36,6 +30,12 @@ function resolveHeaders(rules: HeaderRule[], pathname: string): Record<string, s
 const resolvedConfig = ((nextConfig as { default?: typeof nextConfig }).default ?? nextConfig);
 const rules = (await resolvedConfig.headers!()) as HeaderRule[];
 
+// What this release serves, and the addresses of the previous one, which pages opened before the release still request.
+const assets = JSON.parse(fs.readFileSync('web-workbench/asset-manifest.json', 'utf8')) as { engineVersion: string; files: Record<string, unknown> };
+const engine = `/web/editor/lowa/${assets.engineVersion}`;
+const fonts = [...new Set([...Object.keys(assets.files).filter((name) => !name.includes('/')), 'cjk.ttc', 'cjk-serif.otf'])];
+const FONT_TYPES: Record<string, string> = { ttf: 'font/ttf', otf: 'font/otf', ttc: 'font/collection' };
+
 const IMMUTABLE = 'public, max-age=31536000, immutable';
 const immutablePaths = [
   '/web/assets/index-cfJr_POW.js',
@@ -45,18 +45,12 @@ const immutablePaths = [
   '/web/editor/lowa/soffice.data',
   '/web/editor/lowa/soffice.js',
   '/web/editor/lowa/soffice.data.js.metadata',
-  // Versioned engine subdirectories (future core upgrades, without hardcoding any version)
-  '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.wasm',
-  '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.data',
-  '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.js',
-  '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.worker.js',
-  '/web/editor/lowa/24.2.8-zh-r16-1g/soffice.data.js.metadata',
-  '/web/editor/compressed/cjk.ttc',
-  '/web/editor/compressed/cjk-serif.otf',
-  '/web/editor/compressed/cjk-kai.ttf',
-  '/web/editor/compressed/cjk-fangsong.ttf',
-  // Future versioned/renamed compressed fonts under /web/editor/compressed/
-  '/web/editor/compressed/v2/cjk.ttc',
+  // Versioned engine subdirectories (since the 0.98.1 editor)
+  `${engine}/soffice.wasm`,
+  `${engine}/soffice.data`,
+  `${engine}/soffice.js`,
+  `${engine}/soffice.data.js.metadata`,
+  ...fonts.map((font) => `/web/editor/compressed/${font}`),
 ];
 
 for (const p of immutablePaths) {
@@ -68,14 +62,19 @@ for (const p of immutablePaths) {
   assert.ok(h['content-security-policy'], `${p}: CSP preserved`);
 }
 
-assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.wasm')['content-encoding'], 'br');
-assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.wasm')['content-type'], 'application/wasm');
-assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.data')['content-encoding'], 'br');
-assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.data')['content-type'], 'application/octet-stream');
-for (const font of ['cjk.ttc', 'cjk-serif.otf', 'cjk-kai.ttf', 'cjk-fangsong.ttf']) {
+for (const folder of ['/web/editor/lowa', engine]) {
+  for (const [file, type] of [['soffice.wasm', 'application/wasm'], ['soffice.data', 'application/octet-stream']]) {
+    const h = resolveHeaders(rules, `${folder}/${file}`);
+    assert.equal(h['content-encoding'], 'br', `${folder}/${file}: br`);
+    assert.equal(h['content-type'], type, `${folder}/${file}: MIME`);
+  }
+  assert.equal(resolveHeaders(rules, `${folder}/soffice.js`)['content-encoding'], undefined, `${folder}/soffice.js is not Brotli`);
+}
+for (const font of fonts) {
   const h = resolveHeaders(rules, `/web/editor/compressed/${font}`);
   assert.equal(h['content-encoding'], 'br', `${font}: br preserved`);
-  assert.equal(h['content-type'], font.endsWith('.ttf') ? 'font/ttf' : 'font/otf', `${font}: MIME preserved`);
+  assert.equal(h['content-type'], FONT_TYPES[font.split('.').pop()!], `${font}: MIME`);
+  assert.equal(resolveHeaders(rules, `/web/editor/${font}`)['content-encoding'], undefined, `${font}: the original is not Brotli`);
 }
 
 const mutablePaths = [
@@ -88,7 +87,7 @@ const mutablePaths = [
   '/web/editor/house-default.json',
   '/web/editor/sysfonts/enabled.json',
   '/web/editor/lowa/.encodings.json',
-  '/web/editor/lowa/24.2.8-zh-r16-1g/.encodings.json',
+  `${engine}/.encodings.json`,
   '/web/release-manifest.json',
   '/web/asset-manifest.json',
   '/web/source-manifest.json',
