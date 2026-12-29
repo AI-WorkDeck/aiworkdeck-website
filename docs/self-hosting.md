@@ -53,6 +53,9 @@ This table is complete. `DEPLOY.md` is the log of our own servers; you do not ne
 | `NEXT_PUBLIC_BASE_URL` | optional | the address of the site | only if payment answers must go to another address |
 | `AWD_WEB_FONTS` | optional | the build downloads the fonts from Google Fonts | set `npm` in the environment of the build, not in `.env.local`, where Google cannot be reached, for example in mainland China; the same fonts then come from npm packages |
 | `AWD_CODE_SEND_DAILY_CAP` | optional | at most 2000 sign-in codes a day | raise it when you grow |
+| `AWD_RELAY_SOURCE_IPS` | optional | signed client-address forwarding is off | comma-separated exact backend source addresses; requires the relay secret too |
+| `AWD_RELAY_SECRET` | optional | relay headers are ignored; existing limits and password queues stay unchanged | at least 32 characters, shared only with your own backend; enable only after the privacy notice covers forwarding client addresses |
+| `AWD_RELAY_SEND_CAP` | optional | 200 relayed codes per 10 minutes when forwarding is enabled | a positive integer; per-user limits still apply; signature format and examples: `doc/relay-client-ip.md` |
 
 If nobody can buy credits on your site, the gift is all a new user has: with `0` they cannot use AI until you give them a
 gift code in `/zh/admin`.
