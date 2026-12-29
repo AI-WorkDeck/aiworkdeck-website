@@ -720,8 +720,9 @@ remote addr 恒是 nginx 自己，判它等于没判），所以这条 404 与�
 
 手机端（iOS / 小程序 / 安卓 / 鸿蒙）登录的是 Java 云后端，与官网账户是两个身份空间；
 官网这边开一条窄口子让云后端代用户解析账号、读余额、下充值单、查单、销号，走
-`POST /api/internal/account`。八个 action：`resolve` / `wx-phone` / `balance` /
-`create-recharge` / `confirm-appstore` / `query` / `delete-account` / `sign-in-changes`
+`POST /api/internal/account`。十个 action：`resolve` / `wx-phone` / `balance` /
+`create-recharge` / `confirm-appstore` / `query` / `delete-account` / `sign-in-changes` /
+`content-check` / `waive-turn`（后两个只供国内站的个人助理做内容检查，见本节末）
 （`sign-in-changes` 见 doc/password-login.md；env `AWD_SIGN_IN_CHANGE_READERS` 列出要确认读过注销行的服务器：国内站 `cloud,case`，国际站 `cloud`，国际站的案件库服务器上线时加上 `case`；名字要与各服务器的 `account.sign-in-changes.reader` 一致，一个名字只给一台服务器用，测试机不要用生产的名字；不配则注销行最多留 7 天。**先升级云端与案件库服务器、再上这一版官网**：不报 reader 的旧版服务器读不到注销行，会停在那里等升级，`delete-account` 见 §7.6，`confirm-appstore` 与 `create-recharge` 的 iOS 内购分叉见 §7.8）。
 同 §7.4，鉴权是共享密钥，不是 Bearer awdk_：
 
@@ -801,6 +802,20 @@ curl -sS -i -X POST -H 'content-type: application/json' -d '{}' \
 
 密钥配错一个字符就会让全量用户被告知「还没关联统一账户」、而日志里一条痕迹都没有——
 这是第一版真实存在的形态，两种 404 分开就是为了堵它。
+
+**个人助理的内容检查（dev-board#3046，只在国内站）**：
+
+- `{"action":"content-check","stage":"question|answer","text":"…"}` → `200 {"verdict":"ALLOW|BLOCK|REVIEW"}`。
+  用平台现有的默认模型判断，不接新的供应商，也不需要新的 env。每次调用在 `admin_audit` 追加一行
+  `content_check_cost`（阶段、模型、耗时、费用、token 数，不含文字和账户），费用由平台承担，用户的用量里看不到。
+  国际站或模型没配置回 503 `not_available`；超时、供应商报错、模型回了三个词以外的内容回 503 `check_failed`。
+- `{"action":"waive-turn","accountId":…,"turnTag":"<32 位小写十六进制>"}` → `200 {"waived":n,"pending":n}`。
+  检查没能完成、用户没看到回答时，云后端用它把这一轮的模型费用转为平台承担。`pending` 是还没有用量凭据的调用，
+  由恢复任务退还。重复调用没有影响。
+
+每月费用：`SELECT substr(ts,1,7), count(*), sum(json_extract(detail,'$.costCny')) FROM admin_audit WHERE action='content_check_cost' GROUP BY 1;`
+
+**先上这一版官网，再升级云后端**：反过来的话，新的云后端调不到检查，个人助理会一直提示稍后重试。
 
 ### 7.6 小程序虚拟支付充值与注销传导（dev-board#427 / #434，**仅大陆站**）
 

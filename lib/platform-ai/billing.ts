@@ -4,7 +4,7 @@ import { acceptsPostpaid } from '../postpaid';
 import { createHash } from 'crypto';
 import type Database from 'better-sqlite3';
 import { getDb, withTransaction } from '../db';
-import { spendCredits, refundSpend, getSpendableBalance } from '../credits';
+import { spendCredits, refundSpend, getSpendableBalance, grantCredits, PRICE_CORRECTION_SOURCE_KIND } from '../credits';
 import { captureAiFunding, settleUsage, usdFromCents } from '../ai-quota';
 import { getAiConfig, getExchangeRateInfo } from '../ai-config';
 import type { ServiceFunding } from '../subscription';
@@ -12,7 +12,7 @@ import type { OrKeyRow } from '../openrouter-keys';
 import * as mgmt from '../openrouter-mgmt';
 import { bailianConfigured, deepseekConfigured, isDeepSeekModelId } from './config';
 import { hasCacheWrite, usageCostCnyExact, type PlatformModel } from './catalog';
-import { addAiCharge, ceilCents, dec, decString, exactCents, sub, toNumber, type Dec } from '../ai-carry';
+import { addAiCharge, reverseAiCharge, ceilCents, dec, decString, exactCents, sub, toNumber, type Dec } from '../ai-carry';
 import { CIRCLE_DEEPSEEK_SOURCE_KIND, getCircleDeepseekBalanceCents, getUserMarginMultiplier } from '../circle-firms';
 import { LANES, laneOf, runningIn } from './queue';
 import { bqtLinkedLawyer, bqtMarginMultiplier, enqueueConsume } from '../bqt-member';
@@ -63,11 +63,35 @@ export function saveReceipt(userId:string,id:string,usage:Receipt,cost:number|De
     .run(JSON.stringify(usage),cny,cny,new Date().toISOString(),delivered?DELIVERED:UNDELIVERED,userId,id);
 }
 /** We paid the supplier and the user does not pay: hold returned, receipt kept, entry in the admin log. */
-function absorbCost(db:Database.Database,row:PlatformRequest,reason:'nothing_delivered'|'cache_write_receipt') {
+function absorbCost(db:Database.Database,row:PlatformRequest,reason:'nothing_delivered'|'cache_write_receipt'|'check_unfinished') {
+  if(!bqtFunding(row.fundingJson))refundSpend(db,row.reserveLedgerId,{meta:{service:'platform_ai',phase:'release',requestId:row.requestId,reason}});
+  markAbsorbed(db,row,reason);
+}
+function markAbsorbed(db:Database.Database,row:PlatformRequest,reason:string) {
   const {userId,requestId:id}=row,now=new Date().toISOString();
-  if(!bqtFunding(row.fundingJson))refundSpend(db,row.reserveLedgerId,{meta:{service:'platform_ai',phase:'release',requestId:id,reason}});
   db.prepare("UPDATE platform_ai_request SET state='released',chargedCents=0,errorCode=?,updatedAt=? WHERE userId=? AND requestId=?").run(reason,now,userId,id);
   db.prepare('INSERT INTO admin_audit(ts,action,detail) VALUES (?,?,?)').run(now,'platform_ai_cost_absorbed',JSON.stringify({userId,requestId:id,model:row.model,reason,costCny:row.costCny,usage:JSON.parse(row.usageJson!)}));
+}
+/**
+ * The phone assistant could not finish its content check, so the user never saw this turn's answer (dev-board#3046): every
+ * model call of the turn becomes our cost. A settled call is refunded to where it was paid from; points already sent to BQT
+ * cannot be taken back, so the same amount is given as Credits. A call without a receipt stays open and is refunded by
+ * recoverPending. Safe to repeat: a waived call is no longer settled or open.
+ */
+export function waiveTurn(userId:string,tag:string):{waived:number;pending:number} {
+  return withTransaction(db=>{
+    const rows=db.prepare("SELECT * FROM platform_ai_request WHERE userId=? AND turnTag=? AND state IN ('settled','submitted','usage_pending')").all(userId,tag) as PlatformRequest[];
+    let waived=0;
+    for(const row of rows) {
+      if(row.state!=='settled') { if(row.usageJson){absorbCost(db,row,'check_unfinished');waived++;} continue; }
+      const cents=row.chargedCents??0,bqt=!!bqtFunding(row.fundingJson),meta={service:'platform_ai',phase:'check_unfinished',requestId:row.requestId};
+      if(row.settleLedgerId)refundSpend(db,row.settleLedgerId,{meta});
+      else if(bqt&&cents>0)grantCredits(db,{userId,pool:'topup',amountCents:cents,ledgerKind:'adjust',sourceKind:PRICE_CORRECTION_SOURCE_KIND,meta:{...meta,note:'内容检查未完成，费用退回'}});
+      reverseAiCharge(db,userId,dec(row.chargeExact??cents),cents,bqt?'bqt':'wallet');
+      markAbsorbed(db,row,'check_unfinished');waived++;
+    }
+    return {waived,pending:rows.length-waived};
+  });
 }
 type Concluded={row:PlatformRequest;requestNo?:string};
 /** Inside a write transaction: decides by the row as it is now. `cost` is the exact amount; recovery only has the stored one. */

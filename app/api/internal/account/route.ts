@@ -12,6 +12,8 @@ import { subscriptionSnapshot } from '@/lib/subscription';
 import { brand } from '@/lib/brand';
 import { SELLS_TOP_UP } from '@/lib/features';
 import { mobileProQuote } from '@/lib/mobile-pro';
+import { checkContent, ContentCheckError } from '@/lib/platform-ai/content-check';
+import { waiveTurn } from '@/lib/platform-ai/billing';
 import { getDb } from '@/lib/db';
 import { getProProduct } from '@/lib/pro-products';
 import { accountBillingFields, refreshBqtSnapshot } from '@/lib/bqt-account';
@@ -98,6 +100,8 @@ export const dynamic = 'force-dynamic';
  *   `wx-phone` 只把微信换号的 code 换成手机号回给云后端（dev-board#534），
  *   **不建账户、不发赠额、不签任何会话**——它只是借用本站的 AppSecret 做一次
  *   换号，账号与会话仍然由云后端自己按短信登录那套口径去建。
+ *   `content-check`（dev-board#3046，只在国内站）判断一段提问或回答能否继续，费用由平台承担；
+ *   不带 accountId，文字不落库、不进日志。`waive-turn` 把一轮没能完成检查、没给用户看的回答免费。
  *   `delete-account`（dev-board#434）是 `create=true` 的对偶：能在这里建号，
  *   就必须能在这里销号，否则 App 内建出来的账户在 App 内没有任何路径删得掉。
  *
@@ -966,6 +970,7 @@ export async function POST(request: NextRequest) {
     }
     // Shadow report about cloud users that have no account mapping; carries cloud ids only.
     if (action === 'shadow-unmapped') return NextResponse.json(recordShadowUnmapped(body as unknown as {observedAt:string;users:number;bytes:string;sample?:unknown}));
+    if (action === 'content-check') return NextResponse.json({ verdict: await checkContent(body.stage, body.text) });
     // Like the App Store capability, a Pro quote may be read without an account (a new user sees the intro offer).
     if (action === 'pro-quote' && !body.accountId) return handleProQuote(null);
     if (action === 'appstore-subscription-capability') {
@@ -1068,11 +1073,16 @@ export async function POST(request: NextRequest) {
     if (action === 'pro-quote') return handleProQuote(user.id);
     if (action === 'create-pro') return await handleCreatePro(user.id, body);
 
+    if (action === 'waive-turn') {
+      if (typeof body.turnTag !== 'string' || !/^[0-9a-f]{32}$/.test(body.turnTag)) return fail(400, 'bad_request');
+      return NextResponse.json(waiveTurn(user.id, body.turnTag));
+    }
     if (action === 'delete-account') return await handleDeleteAccount(user.id);
 
     return fail(400, 'unknown_action');
   } catch (error) {
     if (error instanceof SubscriptionRejected || error instanceof SandboxSubscriptionRejected) return fail(409, error.code);
+    if (error instanceof ContentCheckError) return fail(error.code === 'bad_request' ? 400 : 503, error.code);
     if (error instanceof AppstoreVerificationError) return fail(400, 'invalid_transaction');
     if (typeof action === 'string' && ['egress-quote','egress-reserve','egress-settle','cloud-state','postpaid-accept','resume-cloud','storage-baseline','storage-usage','notification-ack','cleanup-claim','cleanup-complete','cleanup-finish','cleanup-reconcile','cleanup-reconciled','shadow-storage','shadow-egress','shadow-unmapped'].includes(action) && error instanceof Error) return fail(409,error.message);
     console.error('[internal account] 处理失败:', error);
