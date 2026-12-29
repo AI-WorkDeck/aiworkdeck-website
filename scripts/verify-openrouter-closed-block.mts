@@ -74,6 +74,8 @@ let steps: string[] = [];
 /** a status to answer with instead; null = carry on */
 let fault: ((method: string, path: string, body: Record<string, unknown>) => number | null | Promise<number | null>) | null = null;
 let onCreate: ((k: Remote) => void) | null = null, ignoreStart = false;
+/** a stop or start has taken effect at OpenRouter; its answer waits for this */
+let onSwitched: ((k: Remote, disabled: boolean) => Promise<unknown> | void) | null = null;
 /** assignment PUTs wait for this */
 let hold: Promise<void> | null = null;
 // policies for the refresh: config + default status as stored
@@ -162,6 +164,7 @@ const fakeFetch = (async (url: string | URL | Request, init?: RequestInit) => {
         const body = JSON.parse(String(init?.body));
         if (typeof body.limit === 'number') k.limit = body.limit;
         if (typeof body.disabled === 'boolean' && !(ignoreStart && !body.disabled)) k.disabled = body.disabled;
+        if (typeof body.disabled === 'boolean') await onSwitched?.(k, body.disabled);
     }
     return Response.json({ data: { hash: m[1], limit: k.limit, usage: k.usage, limit_remaining: k.limit - k.usage, disabled: k.disabled } });
 }) as typeof fetch;
@@ -851,6 +854,61 @@ await check('lock: closing done first, the start takes effect only later, even a
         await finishKeyReplacements(minutes(at));
         assert.equal(late.disabled, true, `read again and stopped (${at} min)`);
     }
+});
+
+/** Closing stops a new key, our start takes effect right after it, and `first` is answered first. */
+async function overlap(first: 'start' | 'stop', afterwards?: (k: Remote, stops: number) => void) {
+    lockOn();
+    const u = user(), known = new Set(remote.keys());
+    const gate = () => { let open = () => {}; const done = new Promise<void>(r => { open = r; }); return { open, done }; };
+    const stopped = gate(), started = gate(), asked = gate();
+    let closing: ReturnType<typeof deleteAccount> | null = null, stops = 0;
+    fault = async (m, _p, b) => {
+        if (closing || m !== 'PATCH' || b.disabled !== false) return null;
+        getDb().prepare('UPDATE credit_lots SET remainingCents = 0 WHERE userId = ?').run(u.id);
+        closing = deleteAccount(u.id);
+        await stopped.done;
+        return null;
+    };
+    onSwitched = (k, disabled) => {
+        if (!closing) return;
+        if (!disabled) { started.open(); return first === 'stop' ? closing : undefined; }
+        if (++stops === 1) { stopped.open(); return first === 'start' ? asked.done : started.done; }
+        afterwards?.(k, stops);
+    };
+    try {
+        const status = (await from(u, 'CN')).status;
+        asked.open();
+        const result = await closing!;
+        assert.ok('deletedAt' in result);
+        const [hash, key] = [...remote].find(([h]) => !known.has(h))!;
+        const count = (sql: string) => (getDb().prepare(sql).get(u.id) as { n: number }).n;
+        return { status, cleaning: result.cleaning, key,
+            row: getDb().prepare('SELECT userId, encKey, disabledAt FROM openrouter_keys WHERE orKeyHash = ?').get(hash) as { userId: string; encKey: string | null; disabledAt: string | null }, id: u.id,
+            closing: () => count('SELECT COUNT(*) AS n FROM account_closing WHERE userId = ?') };
+    } finally { fault = null; onSwitched = null; }
+}
+
+await check('lock: closing stops a new key, our start lands after it and is answered first → closing stops it again', async () => {
+    const r = await overlap('start');
+    assert.equal(r.status, 200, 'the key was already in use');
+    assert.equal(r.key.disabled, true, 'stopped before the closing answers');
+    assert.equal(r.cleaning, false); assert.equal(r.closing(), 0);
+    assert.notEqual(r.row.userId, r.id); assert.equal(r.row.encKey, null); assert.ok(r.row.disabledAt);
+    // the second stop is answered but did not take: not reported as finished, and tried again
+    const again = await overlap('start', (k, stops) => { if (stops === 2) k.disabled = false; });
+    assert.equal(again.key.disabled, false);
+    assert.equal(again.cleaning, true); assert.equal(again.closing(), 1); assert.equal(again.row.userId, again.id);
+    await finishClosings();
+    assert.equal(again.key.disabled, true); assert.equal(again.closing(), 0);
+});
+
+await check('lock: the same, but the start is answered after the closing is done → refused, then stopped by the job', async () => {
+    const r = await overlap('stop');
+    assert.equal(r.status, 502);
+    assert.equal(r.key.disabled, false, 'our start took effect last');
+    await finishKeyReplacements();
+    assert.equal(r.key.disabled, true);
 });
 
 await check('lock: the same without closing: the user got an error, the start takes effect later', async () => {

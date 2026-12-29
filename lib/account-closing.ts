@@ -51,13 +51,13 @@ function unpriceSubmissions(name: string, userId: string): { total: number; unpr
 }
 
 /**
- * 停掉还挂在原账户上的 AI Key：注销前后才签发的（之后才签发的，由 openrouter-keys.ts 的 holdForClosedAccount 重新登记收尾）。
+ * 停掉还挂在原账户上的 AI Key：注销前后才签发或才启用的（之后才签发的，由 openrouter-keys.ts 的 holdForClosedAccount 重新登记收尾）。
  * 远端确认停用后，才改挂占位编号、抹掉密文、结掉更换队列里的那一行。
  */
 async function disableLateKeys(userId: string, tombstone: string): Promise<void> {
   const keys = getDb().prepare('SELECT id, orKeyHash FROM openrouter_keys WHERE userId = ?').all(userId) as { id: number; orKeyHash: string }[];
   for (const key of keys) {
-    await disableRemoteKey(key.orKeyHash);
+    await disableRemoteKey(key.orKeyHash, true);
     retireStoppedKey(getDb(), key.id, tombstone, new Date().toISOString());
   }
 }
@@ -74,10 +74,11 @@ export function retireStoppedKey(db: Database.Database, keyId: number, tombstone
   })();
 }
 
-/** 远端停用一把 Key。404 = 远端已经没有，等同于已停用。 */
-export async function disableRemoteKey(hash: string): Promise<void> {
+/** 远端停用一把 Key。404 = 远端已经没有，等同于已停用。`readBack`：再读一次，确认真的停了，没停就抛错。 */
+export async function disableRemoteKey(hash: string, readBack = false): Promise<void> {
   try {
     await mgmt.disableKey(hash);
+    if (readBack && !(await mgmt.getKey(hash)).disabled) throw Object.assign(new Error('disable_unconfirmed'), { code: 'NOT_DISABLED' });
   } catch (e) {
     if (!(e instanceof mgmt.OpenRouterMgmtError && e.kind === 'client_error' && e.status === 404)) throw e;
   }
