@@ -14,8 +14,12 @@ export function mapRuntimeTransport(code, transportModule) {
     '    await runtimeTransport.ready\n    if (disposed) return\n    const Module = {\n      ...runtimeTransport.hooks,');
   replace('dispose = () => { if (disposed) return; disposed = true; resizeObserver.disconnect() }',
     'dispose = () => { if (disposed) return; disposed = true; runtimeTransport.dispose(); resizeObserver.disconnect() }');
+  replace("    const s = document.createElement('script')","    if (enginePrelude) (0, eval)(enginePrelude)\n    const s = document.createElement('script')");
+  // Firefox takes long to set up the worker's first frame. A resize handled meanwhile makes the page and the worker
+  // wait for each other for good. openInEditor sends one after the document is loaded, so this early one can go.
+  replace("        resizeCanvas(true)\n","        if (isFirefox) { lastWidth = canvas.clientWidth; lastHeight = canvas.clientHeight } else resizeCanvas(true)\n");
   replace("        log('soffice.js loaded", "        guardEvents(globalThis)\n        log('soffice.js loaded");
-  return `import {startRuntimeTransport, guardEvents} from ${JSON.stringify(transportModule)};\n` + code;
+  return `import {startRuntimeTransport, enginePrelude, isFirefox, guardEvents} from ${JSON.stringify(transportModule)};\n` + code;
 }
 
 /** The editor worker's copy of the rule in src/embedded-files.js: a document loaded with `readOnly` opens in the
