@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { groupRevisions } from '../utils/reviewGrouping.js'
+import { reviewLabels } from './reviewLabels.js'
 
 // Keep collision layout in document space. Re-running it in viewport space
 // would pin cards to the top when the document scrolls underneath them.
@@ -13,11 +14,9 @@ export function positionReviewCards(items, gap = 12) {
   })
 }
 
-export function attachReviewBalloons({ canvas, execute, transport, locale = 'zh' }) {
-  const doc = canvas.ownerDocument, win = doc.defaultView, en = locale.startsWith('en')
-  const labels = en
-    ? { title: 'Comments & changes', overview: 'Review list', moveFrom: 'Moved from', moveTo: 'Moved to', insert: 'Inserted', delete: 'Deleted', table: 'Table', comment: 'Comment', accept: 'Accept', reject: 'Reject', resolve: 'Resolve', reopen: 'Reopen', edit: 'Edit', remove: 'Delete', save: 'Save', cancel: 'Cancel', more: 'Some review items are not displayed.', failed: 'Could not update review. Try again.', empty: 'No comments or changes', other: 'Change', format: 'Formatting', paraFormat: 'Paragraph formatting', unknown: 'Unknown author' }
-    : { title: '批注与修订', overview: '审阅列表', moveFrom: '移出', moveTo: '移入', insert: '插入', delete: '删除', table: '表格', comment: '批注', accept: '接受', reject: '拒绝', resolve: '解决', reopen: '重新打开', edit: '编辑', remove: '删除', save: '保存', cancel: '取消', more: '部分审阅条目暂未显示。', failed: '审阅更新失败，请重试。', empty: '暂无批注或修订', other: '更改', format: '格式', paraFormat: '段落格式', unknown: '未知作者' }
+export function attachReviewBalloons({ canvas, execute, transport, locale = 'zh', dictionary = null }) {
+  const doc = canvas.ownerDocument, win = doc.defaultView
+  const labels = reviewLabels(locale, dictionary)
   const root = doc.createElement('div'); root.className = 'awd-review-balloons'; root.hidden = true
   const style = doc.createElement('style'); style.textContent = `
     /* 色值全部走 editor.html 头部那套 --awd-*（本页是独立 document，宿主令牌继承不过来，
@@ -45,25 +44,52 @@ export function attachReviewBalloons({ canvas, execute, transport, locale = 'zh'
     .awd-rb-actions { display:flex;gap:6px;flex-wrap:wrap; }.awd-rb-actions button:disabled { opacity:.45;cursor:wait; }
     .awd-rb-lines { position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none; }
     .awd-rb-lines path { fill:none;stroke:var(--awd-bamboo);stroke-width:1;stroke-dasharray:4 4;opacity:.65; }
-    .awd-rb-notice { position:absolute;bottom:8px;right:8px;max-width:260px;padding:5px 10px;background:var(--awd-warning-soft);color:var(--awd-warning-text);z-index:3; }
+    .awd-rb-notice { position:absolute;bottom:8px;right:8px;max-width:260px;padding:5px 10px;background:var(--awd-warning-soft);color:var(--awd-warning-text);z-index:3;pointer-events:auto; }
+    .awd-rb-notice button { margin-left:8px;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-decoration:underline;cursor:pointer; }
   `
   const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.classList.add('awd-rb-lines')
   const list = doc.createElement('aside'); list.className = 'awd-rb-list'; list.setAttribute('aria-label', labels.title)
   const notice = doc.createElement('div'); notice.className = 'awd-rb-notice'; notice.hidden = true
+  notice.setAttribute('role', 'status')
+  const noticeText = doc.createElement('span'); noticeText.className = 'awd-rb-notice-text'
+  const retry = doc.createElement('button'); retry.textContent = labels.refresh
+  retry.onclick = () => { actionFailure = ''; showNotice(''); refreshNow() }
+  notice.append(noticeText, retry)
   root.append(svg, list, notice); doc.head.append(style); doc.body.append(root)
   let suspended = 0, generation = 0
   let disposed = false, timer = null, inFlight = false, again = false, snapshot = null
-  let viewportTimer = null
+  let viewportTimer = null, actionFailure = ''
   // Typing must never wait for review metadata (several UNO round trips per
   // item on the office thread). Edits refresh positions from cached metadata;
   // metadata is re-read once the document has been quiet for FRESH_DELAY.
   const EDIT_DELAY = 250, FRESH_DELAY = 900
-  let wantFresh = true, freshTimer = null, lastAction = '', pendingPolls = 0
+  let wantFresh = true, freshTimer = null, refreshAfterSuspend = false, pendingPolls = 0
+  // A failed layout read is usually transient: the office thread was busy with a
+  // long AI command on a big document and the read timed out behind it. Nothing
+  // else re-reads until the next edit or scroll, so 「审阅更新失败」 used to stay
+  // up indefinitely (dev-board#1903). Retry a few times with backoff instead.
+  const FAIL_RETRY_DELAYS = [1000, 2000, 4000, 8000]
+  let failStreak = 0
+  function readFailed() {
+    showNotice(labels.failed)
+    if (failStreak < FAIL_RETRY_DELAYS.length) schedule(FAIL_RETRY_DELAYS[failStreak++])
+  }
   let enabled = false, cards = [], focusKey = '', busy = false, editingKey = '', pointerDown = false
+  // 引擎回过 available:false（非 Writer 文档 / 无几何契约）：本文档内不再逐键问，换文档时复位（office-tier1 O8）
+  let unsupported = false
   // Last read's gutter conclusion; the width only moves once two reads agree.
   let lastWantGutter = false
   const pageLayers = new Map()
-  function showNotice(text) { notice.textContent = text; notice.hidden = !text }
+  function showNotice(text) { noticeText.textContent = text; notice.hidden = !text }
+  function showActionFailure(result) {
+    const failed = result?.results?.find(x => !x.success)
+    const reason = [failed?.error, failed?.message, result?.error, result?.message]
+      .find(value => typeof value === 'string' && value.trim())
+    // Only display a bounded message line, never serialize objects or a stack.
+    const message = reason?.trim().split(/[\r\n]/, 1)[0].trim()
+    actionFailure = message && message.length <= 300 && !/^(at\s|wasm-function\[)/.test(message) ? message : labels.failed
+    showNotice(actionFailure)
+  }
   function makeCard(item) {
     const node = doc.createElement('article'); node.className = 'awd-rb-card'
     node.dataset.key = item.key; node.tabIndex = 0
@@ -71,11 +97,11 @@ export function attachReviewBalloons({ canvas, execute, transport, locale = 'zh'
     node.classList.toggle('moved', item.kind === 'revision' && item.data.movedId > 1)
     node.classList.toggle('resolved', !!item.data.resolved)
     const r = item.data, meta = doc.createElement('div'); meta.className = 'awd-rb-meta'
-    const type = doc.createElement('strong'); type.textContent = item.kind === 'comment' ? labels.comment : (r.inTable ? labels.table + ' · ' : '') + (r.typeKey === 'moveFrom' ? labels.moveFrom : r.typeKey === 'moveTo' ? labels.moveTo : r.type === 'Delete' ? labels.delete : r.type === 'Insert' ? labels.insert : r.type === 'Format' ? labels.format : r.type === 'ParagraphFormat' ? labels.paraFormat : r.type || labels.other)
+    const type = doc.createElement('strong'); type.textContent = item.kind === 'comment' ? labels.comment : (r.inTable ? labels.table + ' · ' : '') + (r.typeKey === 'moveFrom' ? labels.moveFrom : r.typeKey === 'moveTo' ? labels.moveTo : r.typeKey === 'replace' ? labels.replace : r.type === 'Delete' ? labels.delete : r.type === 'Insert' ? labels.insert : r.type === 'Format' ? labels.format : r.type === 'ParagraphFormat' ? labels.paraFormat : r.type || labels.other)
     const author = doc.createElement('span'); author.textContent = r.author || labels.unknown
     const date = doc.createElement('span'); date.textContent = r.date || ''
     meta.append(type, author, date)
-    const content = doc.createElement('div'); content.className = 'awd-rb-content'; content.textContent = r.content || r.text || r.description || ''
+    const content = doc.createElement('div'); content.className = 'awd-rb-content'; content.textContent = r.content || (r.typeKey === 'replace' ? (r.text || '') + ' → ' + (r.insText || '') : r.text) || r.description || ''
     node.append(meta, content)
     if (r.anchorText) { const quote = doc.createElement('div'); quote.className = 'awd-rb-quote'; quote.textContent = r.anchorText; node.append(quote) }
     // Cards survive index shifts (see reconcile): handlers read the current data.
@@ -93,6 +119,7 @@ export function attachReviewBalloons({ canvas, execute, transport, locale = 'zh'
       b.onclick = async e => {
         const r = item.data
         e.stopPropagation(); if (busy) return
+        actionFailure = ''; showNotice('')
         if (action === 'edit') {
           if (node.querySelector('textarea')) return
           const input = doc.createElement('textarea'); input.className = 'awd-rb-editor'; input.value = r.content || ''; input.setAttribute('aria-label', labels.edit)
@@ -123,9 +150,9 @@ export function attachReviewBalloons({ canvas, execute, transport, locale = 'zh'
           const result = await execute(item.kind === 'comment' ? (action === 'remove' ? 'delete_comment' : 'set_comment_resolved') : 'resolve_revisions', item.kind === 'comment'
             ? { id: r.id, index: r.index, resolved: action === 'resolve', revision: item.revision, documentSeq: item.documentSeq, expectedComment: r }
             : { indices: r.items.map(x => x.index).sort((a, b) => b - a), action, revision: item.revision, documentSeq: item.documentSeq, expectedRevisions: r.items })
-          if (!result?.success || result.results?.some(x => !x.success)) throw new Error()
+          if (!result?.success || result.results?.some(x => !x.success)) { showActionFailure(result); return }
           transport.send({ __lo: 'lo-relay', type: 'modified' })
-        } catch { showNotice(labels.failed) }
+        } catch { showActionFailure(null) }
         finally { busy = false; root.querySelectorAll('.awd-rb-actions button').forEach(b => { b.disabled = false }); refreshNow() }
       }
       actions.append(b)
@@ -145,7 +172,7 @@ export function attachReviewBalloons({ canvas, execute, transport, locale = 'zh'
   const cardSignature = (item, writable) => JSON.stringify(item.kind === 'comment'
     ? [item.kind, writable, ...['id', 'author', 'date', 'timestamp', 'content', 'anchorText', 'resolved'].map(k => item.data[k])]
     : [item.kind, writable, item.data.type, item.data.movedId, item.data.inTable, item.data.author, item.data.date, item.data.text, item.data.description,
-      item.data.items.map(r => [r.identifier, r.type, r.text, r.author, r.timestamp])])
+      item.data.typeKey, item.data.insText, item.data.items.map(r => [r.identifier, r.type, r.text, r.author, r.timestamp])])
   function reconcile(data, items) {
     if (!data.writable && editingKey) { editingKey = ''; busy = false }
     const previous = new Map(cards.map(c => [c.key, c]))
@@ -170,7 +197,7 @@ export function attachReviewBalloons({ canvas, execute, transport, locale = 'zh'
       if (card.key === editingKey) { editingKey = ''; busy = false }
       card.node.remove()
     })
-    showNotice(data.truncated ? labels.more : '')
+    showNotice(actionFailure || (data.truncated ? labels.more : ''))
   }
   function pageLayer(page) {
     let layer = pageLayers.get(page.number)
@@ -284,8 +311,10 @@ export function attachReviewBalloons({ canvas, execute, transport, locale = 'zh'
       const data = await execute('get_review_layout', { fresh })
       if (disposed || suspended || capturedGeneration !== generation) return
       if (pointerDown) { again = true; return }
-      if (!data?.success) { showNotice(labels.failed); return }
+      if (!data?.success) { readFailed(); return }
+      failStreak = 0
       if (data.available === false) {
+        unsupported = true
         root.hidden = true; snapshot = null
         // An unsupported engine retains its own notes. Do not keep probing or
         // reserve an empty gutter when the geometry contract is unavailable.
@@ -327,7 +356,7 @@ export function attachReviewBalloons({ canvas, execute, transport, locale = 'zh'
       reconcile(data, items)
       root.hidden = !enabled
       if (enabled) place(data)
-    } catch { if (!disposed) showNotice(labels.failed) }
+    } catch { if (!disposed && !suspended && capturedGeneration === generation) readFailed() }
     finally { inFlight = false; if (again && !suspended && !pointerDown && (!busy || editingKey)) { again = false; schedule(0) } }
   }
   function schedule(delay = 80) { if (disposed) return; clearTimeout(timer); timer = setTimeout(refresh, delay) }
@@ -337,8 +366,8 @@ export function attachReviewBalloons({ canvas, execute, transport, locale = 'zh'
     freshTimer = setTimeout(() => { freshTimer = null; wantFresh = true; schedule(0) }, FRESH_DELAY)
   }
   // After a card action the content itself changed: read it back at once.
-  function refreshNow() { wantFresh = true; schedule(0) }
-  const edited = () => { schedule(EDIT_DELAY); armFresh() }
+  function refreshNow() { failStreak = 0; wantFresh = true; schedule(0) }
+  const edited = () => { if (unsupported) return; failStreak = 0; schedule(EDIT_DELAY); armFresh() }
   const scheduleViewport = () => {
     // Nothing is shown: a scroll or resize has nothing to move.
     if (disposed || viewportTimer || !enabled) return
@@ -362,9 +391,14 @@ export function attachReviewBalloons({ canvas, execute, transport, locale = 'zh'
   schedule(0)
   return {
     suspend(action) {
-      suspended++; generation++; clearTimeout(timer); lastAction = action
-      if (action === 'load_document') {
-        busy = false; editingKey = ''; pointerDown = false; snapshot = null; cards = []; focusKey = ''; enabled = false; lastWantGutter = false
+      suspended++; generation++; clearTimeout(timer)
+      // Comparisons build a different review snapshot just like document import.
+      // Do not leave cards or partial-list notices from the previous snapshot
+      // over the host's loading screen while the engine is still generating it.
+      if (['load_document', 'compare_document', 'build_comparison_document', 'build_merge_draft'].includes(action)) {
+        refreshAfterSuspend = true
+        unsupported = false
+        actionFailure = ''; busy = false; editingKey = ''; pointerDown = false; snapshot = null; cards = []; focusKey = ''; enabled = false; lastWantGutter = false
         list.replaceChildren(); pageLayers.clear(); svg.replaceChildren(); root.hidden = true
       }
     },
@@ -372,7 +406,7 @@ export function attachReviewBalloons({ canvas, execute, transport, locale = 'zh'
       suspended = Math.max(0, suspended - 1)
       if (suspended) return
       // Content edits also arrive as documentChanged; a command alone only moves things.
-      if (lastAction === 'load_document') refreshNow(); else schedule(EDIT_DELAY)
+      if (refreshAfterSuspend) { refreshAfterSuspend = false; refreshNow() } else if (!unsupported) schedule(EDIT_DELAY)
     },
     documentChanged: edited,
     cursorMoved() { if (enabled) schedule(200) },

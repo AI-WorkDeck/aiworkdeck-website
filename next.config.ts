@@ -163,12 +163,29 @@ const nextConfig: NextConfig = {
           { key: "Content-Encoding", value: "br" },
         ],
       },
+      // Since the 0.98.1 editor the engine version is part of the address. The two rules above serve the
+      // previous engine to pages opened before that release.
+      {
+        source: "/web/editor/lowa/:version/soffice.wasm",
+        headers: [
+          { key: "Content-Type", value: "application/wasm" },
+          { key: "Content-Encoding", value: "br" },
+        ],
+      },
+      {
+        source: "/web/editor/lowa/:version/soffice.data",
+        headers: [
+          { key: "Content-Type", value: "application/octet-stream" },
+          { key: "Content-Encoding", value: "br" },
+        ],
+      },
       // Explicit compressed paths keep original font URLs safe during upgrades/rollback.
-      ...["cjk.ttc", "cjk-serif.otf", "cjk-kai.ttf", "cjk-fangsong.ttf"].map((font) => ({
-        source: `/web/editor/compressed/${font}`,
+      // Everything in this folder is Brotli (web-workbench/scripts/asset-representations.mjs).
+      ...[["ttf", "font/ttf"], ["otf", "font/otf"], ["ttc", "font/collection"]].map(([extension, type]) => ({
+        source: `/web/editor/compressed/:font([\\w-]+\\.${extension})`,
         headers: [
           { key: "Content-Encoding", value: "br" },
-          { key: "Content-Type", value: font.endsWith(".ttf") ? "font/ttf" : "font/otf" },
+          { key: "Content-Type", value: type },
         ],
       })),
       // 头像是匿名公开图片（见 app/api/avatar/[userId]/route.ts 顶部注释），

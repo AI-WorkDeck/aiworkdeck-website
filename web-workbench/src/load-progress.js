@@ -42,8 +42,8 @@ export function createLoadProgress(sizes, emit, now = () => performance.now(), s
     return new Response(body, {status: response.status, statusText: response.statusText, headers: response.headers});
   };
 }
-const FONT_FILES = {sans: 'cjk.ttc', serif: 'cjk-serif.otf', kai: 'cjk-kai.ttf', fangsong: 'cjk-fangsong.ttf'};
-/** Fonts left out by ?fonts=… (see mapFontSelection); without the parameter every font is loaded. */
+const FONT_FILES = {sans: 'cjk-sans-faces.ttc', serif: 'cjk-serif-faces.ttc', kai: 'cjk-kai.ttf', fangsong: 'cjk-fangsong.ttf'};
+/** Fonts left out by ?fonts=… (bundled-fonts.js); without the parameter every font is loaded. */
 export function skippedFonts(search) {
   const wanted = new URLSearchParams(search).get('fonts')?.split(',').map(name => name.trim());
   return wanted ? Object.keys(FONT_FILES).filter(name => !wanted.includes(name)).map(name => FONT_FILES[name]) : [];

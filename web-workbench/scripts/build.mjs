@@ -6,9 +6,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
-import {encodeFontRepresentations,mapFontRequests,mapFontFetching,mapLateFontAliases,mapFontSelection,mapSystemFonts} from './asset-representations.mjs';
+import {encodeFontRepresentations,fontNames,mapFontRequests,mapFontFetching,mapLateFontAliases,mapSystemFonts} from './asset-representations.mjs';
 import {mapRuntimeTransport} from './runtime-transform.mjs';
 import {resourceSizes} from './progress-sizes.mjs';
+import {ENGINE_BASE} from '../src/engine.js';
+import {BUNDLED_FACES} from '../src/late-fonts.js';
 import {brandEditor,brandPlugin,readBrand} from './brand.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const out=path.resolve(root,'../public/web');
@@ -19,12 +21,13 @@ for(const [name,hash] of Object.entries(source.files)){
  if(createHash('sha256').update(bytes).digest('hex')!==hash)throw Error('Vendored source changed: '+name);
 }
 const assetDir=path.join(root,'.cache/editor-assets');
-try{await fs.access(path.join(assetDir,'lowa/soffice.wasm'))}catch{throw Error('Editor assets missing. Run npm run prepare:assets in web-workbench first.')}
 const assets=JSON.parse(await fs.readFile(path.join(root,'asset-manifest.json'),'utf8'));
+if(ENGINE_BASE!==`/web/editor/lowa/${assets.engineVersion}/`)throw Error('src/engine.js and asset-manifest.json name different engines');
+for(const name of Object.keys(assets.files))try{await fs.access(path.join(assetDir,name))}catch{throw Error('Editor assets missing. Run npm run prepare:assets in web-workbench first.')}
 const sizes=await resourceSizes(assetDir,assets);
 await build({configFile:false,root,base:'/web/',plugins:[brandPlugin(brand)],build:{outDir:out,emptyOutDir:true,target:'es2022'}});
-await build({configFile:false,root:path.join(root,'vendor/core/frontend/src/zetaoffice'),base:'./',plugins:[brandPlugin(brand),{name:'web-editor-transport',transform(code,id){if(id===path.join(root,'vendor/core/frontend/src/zetaoffice/editor-main.js'))return `import {configureBootProgress} from ${JSON.stringify(path.join(root,'src/load-progress.js'))};\nconfigureBootProgress(${JSON.stringify(sizes)});\n`+mapSystemFonts(mapFontSelection(mapFontRequests(code)));if(id===path.join(root,'vendor/core/frontend/src/composables/zetaOfficeBoot.js'))return mapRuntimeTransport(mapFontFetching(mapLateFontAliases(code),path.join(root,'src/font-transport.js')),path.join(root,'src/runtime-transport.js'))}}],build:{outDir:path.join(out,'editor'),emptyOutDir:true,target:'esnext',rollupOptions:{input:path.join(root,'vendor/core/frontend/src/zetaoffice/editor.html')}}});
-await fs.cp(assetDir,path.join(out,'editor'),{recursive:true});
+await build({configFile:false,root:path.join(root,'vendor/core/frontend/src/zetaoffice'),base:'./',plugins:[brandPlugin(brand),{name:'web-editor-transport',transform(code,id){if(id===path.join(root,'vendor/core/frontend/src/zetaoffice/editor-main.js'))return `import {configureBootProgress} from ${JSON.stringify(path.join(root,'src/load-progress.js'))};\nconfigureBootProgress(${JSON.stringify(sizes)});\n`+mapSystemFonts(code);if(id===path.join(root,'vendor/core/frontend/src/zetaoffice/bundled-fonts.js'))return mapFontRequests(code,fontNames(assets));if(id===path.join(root,'vendor/core/frontend/src/composables/zetaOfficeBoot.js'))return mapRuntimeTransport(mapFontFetching(mapLateFontAliases(code,BUNDLED_FACES),path.join(root,'src/font-transport.js')),path.join(root,'src/runtime-transport.js'))}}],build:{outDir:path.join(out,'editor'),emptyOutDir:true,target:'esnext',rollupOptions:{input:path.join(root,'vendor/core/frontend/src/zetaoffice/editor.html')}}});
+for(const name of Object.keys(assets.files))await fs.cp(path.join(assetDir,name),path.join(out,'editor',name));
 const thread=path.join(out,'editor','office_thread.js');
 await fs.writeFile(thread,brandEditor(await fs.readFile(thread,'utf8'),brand));
 await encodeFontRepresentations(out,assets);
@@ -33,8 +36,9 @@ await fs.copyFile(path.join(root,'vendor/core/LICENSE'),path.join(out,'LICENSE')
 await fs.copyFile(path.join(root,'source-manifest.json'),path.join(out,'source-manifest.json'));
 // Where the engine was fetched from matters while building only; another brand does not publish our address.
 if(brand.isDefault)await fs.copyFile(path.join(root,'asset-manifest.json'),path.join(out,'asset-manifest.json'));
-else await fs.writeFile(path.join(out,'asset-manifest.json'),JSON.stringify({...assets,files:Object.fromEntries(Object.entries(assets.files).map(([name,{url,...entry}])=>[name,entry]))},null,2)+'\n');
+else await fs.writeFile(path.join(out,'asset-manifest.json'),JSON.stringify({...assets,files:Object.fromEntries(Object.entries(assets.files).map(([name,{url,mirror,...entry}])=>[name,entry]))},null,2)+'\n');
 await fs.cp(path.join(root,'licenses'),path.join(out,'licenses'),{recursive:true});
+await fs.cp(path.join(root,'vendor/core/desktop/scripts/fonts'),path.join(out,'licenses'),{recursive:true});
 // Explicit allowlist: never archive the private website, credentials or generated data.
 const archive=new JSZip();
 async function addSource(relative){

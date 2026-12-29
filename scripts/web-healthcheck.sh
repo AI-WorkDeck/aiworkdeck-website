@@ -24,9 +24,11 @@ node - "$scratch/manifest" "$revision" <<'NODE'
 const manifest = JSON.parse(require('node:fs').readFileSync(process.argv[2], 'utf8'));
 if (manifest.revision !== process.argv[3]) throw Error('Wrong Web release served');
 NODE
+engine=$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).engineVersion' "$scratch/manifest")
+[[ "$engine" =~ ^[A-Za-z0-9.-]+$ ]] || { echo 'Invalid engine version in the release manifest' >&2; exit 1; }
 for asset in soffice.wasm soffice.data; do
   curl --fail --silent --show-error --location --max-redirs 5 --cookie awd_site=intl --head --max-time 30 --resolve "$host:443:$ip" \
-    "https://$host/web/editor/lowa/$asset" -o "$scratch/headers"
+    "https://$host/web/editor/lowa/$engine/$asset" -o "$scratch/headers"
   node - "$scratch/headers" "$asset" <<'NODE'
 const headers = require('node:fs').readFileSync(process.argv[2], 'utf8').trim().split(/\r?\n\r?\n/).at(-1).toLowerCase();
 if (!/^http\/[^ ]+ 200\b/m.test(headers) || !/^content-encoding:\s*br\s*$/m.test(headers)) throw Error('Compressed engine response is invalid');

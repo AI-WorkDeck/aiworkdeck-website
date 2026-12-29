@@ -25,10 +25,11 @@ async function inventory(dir = root, prefix = '') {
 }
 if (!['pack', 'verify'].includes(mode)) throw Error('Usage: node scripts/web-artifact.mjs pack|verify [directory] [expected git SHA]');
 const files = await inventory();
-for (const required of ['index.html', 'editor/editor.html', 'editor/lowa/soffice.wasm', 'editor/lowa/soffice.data', 'asset-manifest.json', 'source-manifest.json', 'LICENSE', 'UPSTREAM.md']) {
+for (const required of ['index.html', 'editor/editor.html', 'asset-manifest.json', 'source-manifest.json', 'LICENSE', 'UPSTREAM.md']) {
   if (!files[required]) throw Error(`Incomplete editor artifact: ${required}`);
 }
 const assets = JSON.parse(await fs.readFile(path.join(root, 'asset-manifest.json'), 'utf8'));
+for (const name of ['soffice.js', 'soffice.wasm', 'soffice.data']) if (!assets.files[`lowa/${assets.engineVersion}/${name}`]) throw Error(`Incomplete engine in asset-manifest.json: ${name}`);
 for (const [name, pinned] of Object.entries(assets.files)) {
   const actual = files['editor/' + name];
   if (!actual || actual.bytes !== pinned.bytes || actual.sha256 !== pinned.sha256) throw Error(`Pinned asset mismatch: ${name}`);

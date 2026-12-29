@@ -30,7 +30,17 @@ if (previous === release) {
 if (previous) {
   const oldManifest = JSON.parse(await fs.readFile(path.join(previous, 'asset-manifest.json'), 'utf8'));
   const newManifest = JSON.parse(await fs.readFile(path.join(stage, 'asset-manifest.json'), 'utf8'));
-  if (JSON.stringify(oldManifest) !== JSON.stringify(newManifest)) throw Error('Engine/font change needs versioned editor URLs and separate migration review');
+  // A new engine or font comes under a new name; the bytes behind an existing address never change.
+  for (const [name, old] of Object.entries(oldManifest.files)) {
+    const next = newManifest.files[name];
+    if (next && next.sha256 !== old.sha256) throw Error(`Engine/font bytes changed behind the same address: ${name}. Give the new file a new name`);
+    if (next) continue;
+    // A page opened before this release still asks for the previous engine and fonts. Keep them for one release.
+    for (const relative of ['editor/' + name, 'editor/compressed/' + name]) {
+      try { await fs.cp(path.join(previous, relative), path.join(stage, relative), {force:false}); }
+      catch (error) { if (error.code !== 'ENOENT') throw error; }
+    }
+  }
   // Retain hashes referenced by already-open IDE and editor HTML. Never overwrite
   // a new asset with old bytes, including in the unlikely event of a collision.
   for (const relative of ['assets', 'editor/assets']) {

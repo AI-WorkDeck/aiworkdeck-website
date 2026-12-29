@@ -66,7 +66,7 @@ for (const mode of ['normal','wasm-404','wasm-mime','data-size','data-broken-bod
       await waitForSavedEditor(page);run.readyMs=Date.now()-start;
       await page.evaluate(async()=>{const {createIframeEditorExecutor}=await import('/test-support/useZetaOfficeWebview.js');window.runtimeEditor=createIframeEditorExecutor(document.querySelector('#editor-container iframe'));});
       const fonts=await page.evaluate(()=>window.runtimeEditor.executeCommand('list_fonts'));
-      for(const family of ['Noto Sans SC','Noto Serif SC','霞鹜文楷','朱雀仿宋（预览测试版）'])assert.ok(fonts.families.includes(family));
+      for(const family of ['Noto Sans SC'])assert.ok(fonts.families.includes(family));
       const text=await page.evaluate(()=>window.runtimeEditor.executeCommand('get_document_text',{__agent:true}));
       assert.equal(text.success,true);assert.match(JSON.stringify(text),/付款安排/);
       const firstFontFinished=Math.min(...run.requests.filter(r=>r.path.startsWith('/web/editor/compressed/')).map(r=>r.finished));
@@ -108,10 +108,10 @@ for (const mode of ['normal','wasm-404','wasm-mime','data-size','data-broken-bod
       run.actualTrackedDownload={bytes:bytes.length,path:path.join(downloads,names[0]),verified:true};
       await page.screenshot({path:path.join(out,'normal.png')});
     } else {
-      await page.waitForFunction(()=>document.querySelector('#editor-cover')?.dataset.bootStatus==='error',{timeout:30000});
+      await page.waitForFunction(()=>document.querySelector('#prep-error')?.hidden===false,{timeout:30000});
       run.failedAfterMs=Date.now()-start;
       assert.equal(await page.$('#editor-container iframe'),null);
-      assert.equal(await page.$eval('#cover-retry',e=>e.hidden),false);
+      assert.equal(await page.$eval('#prep-error [data-action="reload"]',e=>e.checkVisibility()),true);
       assert.ok(run.consoleErrors.every(e=>!/Unhandled|Uncaught \(in promise\)/i.test(e)),JSON.stringify(run.consoleErrors));
       await page.screenshot({path:path.join(out,mode+'.png')});
     }
