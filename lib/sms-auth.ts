@@ -19,7 +19,7 @@ import crypto from 'crypto';
 import type { Locale } from '@/i18n-config';
 import { getDb, withTransaction } from './db';
 import { assertCodeSendAllowed } from './code-send-guard';
-import { ipBucket, type CodeSource } from './relay-source';
+import { type CodeSource } from './relay-source';
 import { isReviewIdentity, reviewCodeAccepts } from './review-account';
 import { pickLangText } from './api-locale';
 
@@ -257,7 +257,7 @@ export async function sendCode(scene: string, rawPhone: string, from: string | C
   const reserved = withTransaction(db => {
     assertCodeSendAllowed(from, now, lang);
     checkSendAllowed(scene, phone, now, lang);
-    return db.prepare('INSERT INTO sms_send_log (scene, phone, sentAt, ip, relayed) VALUES (?, ?, ?, ?, ?)').run(scene, phone, now, ipBucket(source.ip) || null, source.relayed ? 1 : 0).lastInsertRowid;
+    return db.prepare('INSERT INTO sms_send_log (scene, phone, sentAt, ip, relayed) VALUES (?, ?, ?, ?, ?)').run(scene, phone, now, source.ip || null, source.relayed ? 1 : 0).lastInsertRowid;
   });
 
   const code = newCode();

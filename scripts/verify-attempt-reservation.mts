@@ -30,8 +30,14 @@ const exchange = (await import('@/app/api/auth/exchange-key/route')).POST as Han
 const reset = (await import('@/app/api/auth/password/reset/route')).POST as Handler;
 const verify = (phoneSite ? (await import('@/app/api/auth/sms-login/verify/route')).POST : (await import('@/app/api/auth/mail-login/verify/route')).POST) as Handler;
 const PASSWORD = 'Synthetic right password';
+const { relaySignature } = await import('@/lib/relay-source');
+let signedClock = 0;
 async function call(handler: Handler, body: object, ip = '192.0.2.1', cookie = '') {
-    const res = await handler(new NextRequest('http://localhost/api/test', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip, ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) }));
+    const timestamp = String(Date.now() - (++signedClock % 50000));
+    const fields = body as Record<string, unknown>;
+    const account = String(fields.phone || fields.email || fields.account || '');
+    const signature = relaySignature(process.env.AWD_RELAY_SECRET!, timestamp, ip, '/api/test', account);
+    const res = await handler(new NextRequest('http://localhost/api/test', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': '198.51.100.7', 'X-AWD-Relay-Client-IP': ip, 'X-AWD-Relay-Sig': `v1:${timestamp}:${signature}`, ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) }));
     return { status: res.status, error: (await res.json()).error as string | undefined };
 }
 const tally = (list: { status: number }[]) => list.reduce<Record<number, number>>((t, r) => ({ ...t, [r.status]: (t[r.status] ?? 0) + 1 }), {});
@@ -191,9 +197,9 @@ ok('an unknown account and one without a password: same work, same answers');
 // ---- Nobody fills the queue alone ----
 clear();
 const settle = (list: Promise<unknown>[]) => Promise.allSettled(list).then(r => [r.filter(x => x.status === 'fulfilled').length, r.filter(x => x.status === 'rejected' && x.reason instanceof users.PasswordCheckBusy).length]);
-assert.deepEqual(await settle(Array.from({ length: 20 }, (_, i) => users.verifyPassword('x', hash, { account: 'one', address: `10.8.0.${i}` }))), [users.MAX_PLACES_PER_ACCOUNT, 20 - users.MAX_PLACES_PER_ACCOUNT]);
-assert.deepEqual(await settle(Array.from({ length: 50 }, (_, i) => users.verifyPassword('x', hash, { account: `a${i}`, address: '10.8.0.1' }))), [users.MAX_PLACES_PER_ADDRESS, 50 - users.MAX_PLACES_PER_ADDRESS]);
-assert.deepEqual(await settle(Array.from({ length: 50 }, (_, i) => users.hashPassword('x', { account: `a${i}`, address: '10.8.0.1' }))), [users.MAX_PLACES_PER_ADDRESS, 50 - users.MAX_PLACES_PER_ADDRESS]);
+assert.deepEqual(await settle(Array.from({ length: 20 }, (_, i) => users.verifyPassword('x', hash, { relayed: true, account: 'one', address: `10.8.0.${i}` }))), [users.MAX_PLACES_PER_ACCOUNT, 20 - users.MAX_PLACES_PER_ACCOUNT]);
+assert.deepEqual(await settle(Array.from({ length: 50 }, (_, i) => users.verifyPassword('x', hash, { relayed: true, account: `a${i}`, address: '10.8.0.1' }))), [users.MAX_PLACES_PER_ADDRESS, 50 - users.MAX_PLACES_PER_ADDRESS]);
+assert.deepEqual(await settle(Array.from({ length: 50 }, (_, i) => users.hashPassword('x', { relayed: true, account: `a${i}`, address: '10.8.0.1' }))), [users.MAX_PLACES_PER_ADDRESS, 50 - users.MAX_PLACES_PER_ADDRESS]);
 assert.equal(places().size, 0, 'every place is given back');
 // 18 accounts from 6 addresses sign in over and over; somebody else signs in as usual.
 const crew = Array.from({ length: 18 }, (_, i) => ({ id: crypto.randomUUID(), username: `crew-${i}`, email: `crew-${i}@example.invalid`, phone: `137000001${String(i).padStart(2, '0')}`, passwordHash: hash, displayName: 'c', createdAt: '2026-01-01T00:00:00.000Z' }));

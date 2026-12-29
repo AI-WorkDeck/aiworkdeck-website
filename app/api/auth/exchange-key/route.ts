@@ -42,19 +42,19 @@ export async function POST(request: NextRequest) {
     // 匿名端点 + 验对就发 Key = 无限次数的口令试探口，必须计次。
     // 手机号那条不走这里：验证码自带 5 次作废 + 冷却 + 日配额。
     // 云端替手机与 Office 用户转交时，按用户的真实地址计，不让一个人输错连累所有人
-    const { ip } = codeSource(request, phone || email || account);
-    const attempt = reserveAttempt(account, ip);
+    const { ip, relayed } = codeSource(request, phone || email || account);
+    const attempt = reserveAttempt(account, ip, relayed);
     if (!attempt) {
       return NextResponse.json({ error: 'too_many_attempts' }, { status: 429 });
     }
     const found = findUserByAccount(account);
-    if (found && !signInAllowed(found.id)) {
+    if (found && !signInAllowed(found.id, relayed)) {
       attempt.release();
       return NextResponse.json({ error: 'too_many_attempts' }, { status: 429 });
     }
     let right: boolean;
     try {
-      right = await verifySignIn(found, password, account, ipBucket(ip));
+      right = await verifySignIn(found, password, account, ipBucket(ip), relayed);
     } catch (e) {
       attempt.release();
       if (e instanceof PasswordCheckBusy) return NextResponse.json({ error: 'service_unavailable' }, { status: 503 });
@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'invalid_credentials' }, { status: 401 });
     }
     attempt.succeed();
-    recordSignIn(found.id);
+    recordSignIn(found.id, relayed);
     user = found;
   } else {
     return NextResponse.json({ error: 'missing_fields' }, { status: 400 });

@@ -196,9 +196,9 @@ ok('200 in ten minutes for the backend, adjustable, also with simultaneous reque
 for (const [ip, want] of [['203.0.113.9', '203.0.113.9'], ['2001:DB8:1:2:3:4:5:6', '2001:db8:1:2::/64'], ['2001:db8:1:2::9', '2001:db8:1:2::/64'], ['2001:0db8:0001:0002::', '2001:db8:1:2::/64'], ['2001:db8:1:3::9', '2001:db8:1:3::/64'],
     ['2001:db8::1', '2001:db8:0:0::/64'], ['::1', '0:0:0:0::/64'], ['::ffff:203.0.113.9', '203.0.113.9'], ['::ffff:cb00:7109', '203.0.113.9'], ['', ''], ['unknown', 'unknown']]) assert.equal(ipBucket(ip), want, ip);
 clear();
-for (let i = 1; i <= MAX_PER_IP_PER_WINDOW; i++) { a = contact(); assert.equal((await call(SEND, a, sign(`2001:db8:1:2::${i}`, a))).status, 200); }
+for (let i = 1; i <= MAX_PER_IP_PER_WINDOW; i++) { a = contact(); assert.equal((await call(SEND, a, sign(`2001:db8:1:2::${i}`, a))).status, 200); assert.deepEqual(last(), { ip: `2001:db8:1:2::${i}`, relayed: 1 }, 'new writes remain readable by #294'); }
 a = contact(); assert.equal((await call(SEND, a, sign('2001:db8:1:2:ffff::1', a))).status, 429, 'another address of the same network');
-assert.equal((await call(SEND, a, {}, { from: '2001:db8:1:2::77' })).status, 429, 'also without the backend');
+assert.equal((await call(SEND, contact(), {}, { from: '2001:db8:1:2::77' })).status, 200, 'unsigned requests keep their full address');
 assert.equal((await call(SEND, a, sign('2001:db8:1:3::1', a))).status, 200);
 a = contact(); await call(SEND, a, sign('203.0.113.9', a), { from: '2001:0DB8:c:0::1' });
 assert.deepEqual(last(), { ip: '203.0.113.9', relayed: 1 }, 'the list accepts any spelling of an address');
@@ -214,7 +214,7 @@ const { consumeChallenge } = await import('@/lib/captcha-challenge');
 a = contact();
 const picture = await call(CHALLENGE, a, sign('2001:db8:1:2::9', a, { path: CHALLENGE }), { more: { purpose: 'login' } });
 assert.equal(picture.status, 200);
-assert.equal((db.prepare('SELECT ip FROM captcha_challenge WHERE id = ?').get(picture.data.id) as { ip: string }).ip, '2001:db8:1:2::/64');
+assert.equal((db.prepare('SELECT ip FROM captcha_challenge WHERE id = ?').get(picture.data.id) as { ip: string }).ip, '2001:db8:1:2::9');
 db.prepare('UPDATE captcha_challenge SET answerHash = ? WHERE id = ?').run(crypto.createHash('sha256').update(`${picture.data.id}:ABC234`).digest('hex'), picture.data.id);
 assert.equal((await call(SEND, a, sign('2001:db8:1:2::10', a), { more: { captchaToken: `local:${picture.data.id}:abc234` } })).status, 200);
 const other = await call(CHALLENGE, a, sign('203.0.113.9', a, { path: CHALLENGE }), { more: { purpose: 'login' } });

@@ -1,5 +1,4 @@
 import type Database from 'better-sqlite3';
-import { relayEnabled } from './relay-source';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -142,13 +141,13 @@ export const MAX_PASSWORD_QUEUE = 100;
 export const MAX_PLACES_PER_ACCOUNT = 2;
 export const MAX_PLACES_PER_ADDRESS = 10;
 /** 谁在排队。account 是填写的账号；address 用归并后的地址（ipBucket），没有就不限。 */
-export interface PasswordCheckFor { account?: string; address?: string }
+export interface PasswordCheckFor { account?: string; address?: string; relayed?: boolean }
 export class PasswordCheckBusy extends Error {}
 // 挂在 globalThis 上：构建后各接口可能各有一份本模块，计数要全进程共用
 interface PasswordChecks { running: number; queue: (() => void)[]; places: Map<string, number> }
 const checks: PasswordChecks = ((globalThis as { __awdPasswordChecks?: PasswordChecks }).__awdPasswordChecks ??= { running: 0, queue: [], places: new Map() });
 async function derive(password: string, salt: string, by: PasswordCheckFor = {}): Promise<Buffer> {
-  if (!relayEnabled()) by = {};
+  if (!by.relayed) by = {};
   const { places } = checks;
   const mine = ([['account', by.account, MAX_PLACES_PER_ACCOUNT], ['address', by.address, MAX_PLACES_PER_ADDRESS]] as const)
     .flatMap(([kind, who, max]) => (who ? [{ key: `${kind}:${who}`, max }] : []));
@@ -191,9 +190,9 @@ const NO_PASSWORD = `${'0'.repeat(32)}:${'0'.repeat(128)}`;
  * 登录时核对口令。账号不存在、没设口令的也照样算一次、占同样的位置，快慢和「太忙」的答复都看不出差别。
  * 位置按填写的账号算，不按账户编号：否则同一个人的用户名和邮箱会互相影响，看得出是同一个人。
  */
-export async function verifySignIn(user: User | undefined, password: string, account: string, address: string): Promise<boolean> {
-  if (!relayEnabled()) return !!user && verifyPassword(password, user.passwordHash);
-  const right = await verifyPassword(password, user?.passwordHash || NO_PASSWORD, { account: normalizeLoginAccount(account), address });
+export async function verifySignIn(user: User | undefined, password: string, account: string, address: string, relayed = false): Promise<boolean> {
+  if (!relayed) return !!user && verifyPassword(password, user.passwordHash);
+  const right = await verifyPassword(password, user?.passwordHash || NO_PASSWORD, { account: normalizeLoginAccount(account), address, relayed });
   return right && !!user?.passwordHash;
 }
 

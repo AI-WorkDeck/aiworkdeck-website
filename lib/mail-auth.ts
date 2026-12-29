@@ -17,7 +17,7 @@
 import crypto from 'crypto';
 import { getDb, withTransaction } from './db';
 import { assertCodeSendAllowed } from './code-send-guard';
-import { ipBucket, type CodeSource } from './relay-source';
+import { type CodeSource } from './relay-source';
 import { isReviewIdentity, reviewCodeAccepts } from './review-account';
 import { deliver, mailConfigured } from './mail-transport';
 import { pickLangText } from './api-locale';
@@ -182,7 +182,7 @@ export async function sendCode(scene: string, rawEmail: string, from: string | C
   const reserved = withTransaction(db => {
     assertCodeSendAllowed(from, now, lang);
     checkSendAllowed(scene, email, now, lang);
-    return db.prepare('INSERT INTO mail_send_log (scene, email, sentAt, ip, relayed) VALUES (?, ?, ?, ?, ?)').run(scene, email, now, ipBucket(source.ip) || null, source.relayed ? 1 : 0).lastInsertRowid;
+    return db.prepare('INSERT INTO mail_send_log (scene, email, sentAt, ip, relayed) VALUES (?, ?, ?, ?, ?)').run(scene, email, now, source.ip || null, source.relayed ? 1 : 0).lastInsertRowid;
   });
 
   const code = newCode();

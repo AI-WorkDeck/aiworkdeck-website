@@ -18,7 +18,7 @@ const { NextRequest } = await import('next/server');
 const { getDb } = await import('@/lib/db');
 const users = await import('@/lib/users');
 const { MAX_SIGN_INS } = await import('@/lib/login-throttle');
-const { ipBucket, relaySignature, relayEnabled } = await import('@/lib/relay-source');
+const { relaySignature, relayEnabled } = await import('@/lib/relay-source');
 const { purgeCodeSendRecords } = await import('@/lib/code-send-guard');
 const db = getDb();
 console.log('fixture database ready');
@@ -37,12 +37,13 @@ const SOURCE = '2001:db8:41:2::1', OTHER = '2001:db8:41:2::2', CLAIMED = '203.0.
 const table = phoneSite ? 'sms_send_log' : 'mail_send_log';
 const contact = (i: number) => phoneSite ? { phone: `139${String(i).padStart(8, '0')}` } : { email: `disabled${i}@example.invalid` };
 const clear = () => db.exec('DELETE FROM sms_send_log; DELETE FROM mail_send_log; DELETE FROM captcha_challenge; DELETE FROM login_attempt; DELETE FROM relay_signature; DELETE FROM sms_code; DELETE FROM mail_code');
+let headerMode = 'invalid';
 async function call(route: string, body: Record<string, unknown>, from = SOURCE, withHeaders = true) {
   const account = String(body.phone || body.email || body.account || '');
-  const time = String(Date.now());
-  const headers: Record<string, string> = withHeaders ? {
+  const time = String(Date.now() - (headerMode === 'expired' ? 61_000 : 0));
+  const headers: Record<string, string> = withHeaders && headerMode !== 'absent' ? {
     'X-AWD-Relay-Client-IP': CLAIMED,
-    'X-AWD-Relay-Sig': `v1:${time}:${relaySignature('synthetic '.repeat(4), time, CLAIMED, route, account)}`,
+    'X-AWD-Relay-Sig': `v1:${time}:${relaySignature(headerMode === 'invalid' ? 'wrong'.repeat(9) : 'synthetic '.repeat(4), time, CLAIMED, route, account)}`,
   } : {};
   const response = await routes[route](new NextRequest(`http://localhost${route}`, {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': from, ...headers }, body: JSON.stringify(body),
@@ -50,11 +51,10 @@ async function call(route: string, body: Record<string, unknown>, from = SOURCE,
   return { status: response.status, body: await response.json() };
 }
 console.log('fixture routes ready');
-for (const settings of [{}, { AWD_RELAY_SOURCE_IPS: SOURCE }, { AWD_RELAY_SECRET: 'synthetic '.repeat(4) }, { AWD_RELAY_SOURCE_IPS: SOURCE, AWD_RELAY_SECRET: 'short' }]) {
+for (headerMode of ['absent', 'invalid', 'expired']) for (const settings of [{}, { AWD_RELAY_SOURCE_IPS: SOURCE }, { AWD_RELAY_SECRET: 'synthetic '.repeat(4) }, { AWD_RELAY_SOURCE_IPS: SOURCE, AWD_RELAY_SECRET: 'short' }, { AWD_RELAY_SOURCE_IPS: SOURCE, AWD_RELAY_SECRET: 'synthetic '.repeat(4) }]) {
   delete process.env.AWD_RELAY_SECRET; delete process.env.AWD_RELAY_SOURCE_IPS;
   Object.assign(process.env, settings);
-  assert.equal(relayEnabled(), false);
-  assert.equal(ipBucket(SOURCE), SOURCE);
+  assert.equal(relayEnabled(), 'AWD_RELAY_SECRET' in settings && settings.AWD_RELAY_SECRET === 'synthetic '.repeat(4) && 'AWD_RELAY_SOURCE_IPS' in settings);
   for (const route of [SEND, RESET]) {
     clear();
     const plain = await call(route, contact(1), SOURCE, false);
@@ -80,12 +80,13 @@ for (const settings of [{}, { AWD_RELAY_SOURCE_IPS: SOURCE }, { AWD_RELAY_SECRET
   console.log('ok - absent/incomplete configuration ignores relay headers on every route, preserving original IP quotas');
 }
 // Successful sign-ins and the original shared queue remain unrestricted by the optional relay limits.
-delete process.env.AWD_RELAY_SECRET; delete process.env.AWD_RELAY_SOURCE_IPS;
+process.env.AWD_RELAY_SECRET = 'synthetic '.repeat(4); process.env.AWD_RELAY_SOURCE_IPS = SOURCE;
+headerMode = 'absent';
 clear();
 const password = 'Synthetic disabled password';
 const user = (await users.createUser({ username: 'disabled-login', email: 'disabled-login@example.invalid', password, displayName: 'Synthetic' })).user!;
 if (phoneSite) users.bindPhone(user.id, '13900000999');
-for (const route of [LOGIN, EXCHANGE]) {
+for (headerMode of ['absent', 'invalid', 'expired']) for (const route of [LOGIN, EXCHANGE]) {
   for (let i = 0; i <= MAX_SIGN_INS; i++) assert.equal((await call(route, { account: user.username, password })).status, 200);
   const concurrent = await Promise.all(Array.from({ length: 4 }, () => call(route, { account: user.username, password })));
   assert.ok(concurrent.every(r => r.status === 200));
@@ -98,6 +99,7 @@ await call(LOGIN, { account: 'does-not-exist', password });
 crypto.scrypt = original;
 assert.equal(derived, 0, 'disabled unknown-account handling retains the original path');
 db.prepare('INSERT INTO captcha_challenge(id,answerHash,account,purpose,ip,createdAt,expiresAt) VALUES(?,?,?,?,?,?,?)').run('old', 'synthetic', 'synthetic', 'login', SOURCE, 0, 0);
+delete process.env.AWD_RELAY_SECRET;
 assert.equal(purgeCodeSendRecords(), 0, 'optional cleanup is off; master contact-log cleanup remains responsible');
 assert.ok(db.prepare("SELECT 1 FROM captcha_challenge WHERE id='old'").get());
 mail.stop();

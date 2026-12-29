@@ -61,8 +61,12 @@ const TABLES = {
 
 export type CodeChannel = keyof typeof TABLES;
 
-function countSince(table: string, since: number, ip?: string): number {
+function countSince(table: string, since: number, ip?: string, relayed = false): number {
   const db = getDb();
+  if (ip && relayed) {
+    const rows = db.prepare(`SELECT ip, COUNT(*) AS n FROM ${table} WHERE sentAt > ? GROUP BY ip`).all(since) as { ip: string | null; n: number }[];
+    return rows.reduce((n, row) => n + (row.ip && ipBucket(row.ip) === ipBucket(ip) ? row.n : 0), 0);
+  }
   const row = ip
     ? db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ip = ? AND sentAt > ?`).get(ip, since)
     : db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE sentAt > ?`).get(since);
@@ -70,8 +74,8 @@ function countSince(table: string, since: number, ip?: string): number {
 }
 
 /** 两条通道相加——攻击者不会因为我们分了两张表就只刷一条。 */
-function countAllChannels(since: number, ip?: string): number {
-  return countSince(TABLES.sms.table, since, ip) + countSince(TABLES.mail.table, since, ip);
+function countAllChannels(since: number, ip?: string, relayed = false): number {
+  return countSince(TABLES.sms.table, since, ip, relayed) + countSince(TABLES.mail.table, since, ip, relayed);
 }
 
 /**
@@ -87,7 +91,7 @@ export function assertCodeSendAllowed(
   lang: Locale = siteConfig.defaultLocale
 ): void {
   const { ip: address, relayed } = typeof from === 'string' ? { ip: from, relayed: false } : from;
-  const ip = ipBucket(address);
+  const ip = address;
   const cap = globalDailyCap();
   if (cap > 0 && countAllChannels(now - DAY_MS) >= cap) {
     console.error(
@@ -117,7 +121,7 @@ export function assertCodeSendAllowed(
 
   if (!ip) return;
 
-  if (countAllChannels(now - IP_WINDOW_MS, ip) >= MAX_PER_IP_PER_WINDOW) {
+  if (countAllChannels(now - IP_WINDOW_MS, ip, relayed) >= MAX_PER_IP_PER_WINDOW) {
     throw new CodeSendBlocked(
       pickLangText(
         lang,
@@ -126,7 +130,7 @@ export function assertCodeSendAllowed(
       )
     );
   }
-  if (countAllChannels(now - DAY_MS, ip) >= MAX_PER_IP_PER_DAY) {
+  if (countAllChannels(now - DAY_MS, ip, relayed) >= MAX_PER_IP_PER_DAY) {
     throw new CodeSendBlocked(
       pickLangText(
         lang,

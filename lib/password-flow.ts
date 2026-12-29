@@ -127,12 +127,12 @@ export async function completeSetup(body: Record<string, unknown>, ip = '') {
     bindCircleFirm(targetUserId, rawInviteCode);
   }
 }
-export async function resetPassword(body: Record<string, unknown>, ip = '') {
+export async function resetPassword(body: Record<string, unknown>, ip = '', relayed = false) {
   assertPassword(body.password);
   const contact = contactFrom(body);
   const code = typeof body.code === 'string' ? body.code : '';
   if (!/^\d{6}$/.test(code)) throw new PasswordFlowError('invalid_code', 401);
-  const passwordHash = await hashPassword(body.password, { account: `reset:${contact.account}`, address: ipBucket(ip) });
+  const passwordHash = await hashPassword(body.password, { account: `reset:${contact.account}`, address: ipBucket(ip), relayed });
   // Return failures instead of throwing inside the transaction: failed-code counters must commit.
   const error = withTransaction(db => {
     try {

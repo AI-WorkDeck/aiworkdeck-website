@@ -142,7 +142,7 @@ export async function verifyCaptcha(token: string | undefined | null, from: stri
   const { ip, relayed } = typeof from === 'string' ? { ip: from, relayed: false } : from;
   const value = typeof token === 'string' ? token.trim() : '';
   if (value.startsWith('local:')) {
-    if (!consumeChallenge(value, context, ip)) throw new CaptchaRejected('Incorrect or expired security check');
+    if (!consumeChallenge(value, context, ip, relayed)) throw new CaptchaRejected('Incorrect or expired security check');
     return;
   }
   if (!captchaEnabled()) return;

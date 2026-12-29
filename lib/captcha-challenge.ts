@@ -13,7 +13,8 @@ const hash = (id: string, answer: string) => crypto.createHash('sha256').update(
 
 /** Persist issuance quotas as well as consumed challenges, shared across server workers. */
 export async function issueChallenge(context: ChallengeContext, from: string | CodeSource) {
-  const ip = ipBucket(typeof from === 'string' ? from : from.ip);
+  const ip = typeof from === 'string' ? from : from.ip;
+  const relayed = typeof from !== 'string' && from.relayed;
   const now = Date.now();
   const id = crypto.randomBytes(24).toString('base64url');
   const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -22,7 +23,10 @@ export async function issueChallenge(context: ChallengeContext, from: string | C
     assertCodeSendAllowed(from);
     db.prepare('DELETE FROM captcha_challenge WHERE createdAt < ?').run(now - WINDOW);
     const count = (where: string, key?: string) => (db.prepare(`SELECT COUNT(*) AS n FROM captcha_challenge WHERE createdAt > ? ${where}`).get(...(key === undefined ? [now - WINDOW] : [now - WINDOW, key])) as { n: number }).n;
-    if (count('') >= 1000 || count('AND ip = ?', ip) >= 30 || count('AND account = ?', context.account) >= 10) {
+    const ipCount = relayed
+      ? (db.prepare('SELECT ip, COUNT(*) AS n FROM captcha_challenge WHERE createdAt > ? GROUP BY ip').all(now - WINDOW) as { ip: string; n: number }[]).reduce((n, row) => n + (ipBucket(row.ip) === ipBucket(ip) ? row.n : 0), 0)
+      : count('AND ip = ?', ip);
+    if (count('') >= 1000 || ipCount >= 30 || count('AND account = ?', context.account) >= 10) {
       throw new CodeSendBlocked('Too many verification attempts');
     }
     db.prepare('INSERT INTO captcha_challenge(id,answerHash,account,purpose,ip,createdAt,expiresAt) VALUES(?,?,?,?,?,?,?)')
@@ -36,7 +40,7 @@ export async function issueChallenge(context: ChallengeContext, from: string | C
 }
 
 /** Every attempt consumes the challenge, including a wrong answer or mismatched binding. */
-export function consumeChallenge(token: string, context: ChallengeContext | undefined, ip: string): boolean {
+export function consumeChallenge(token: string, context: ChallengeContext | undefined, ip: string, relayed = false): boolean {
   const match = /^local:([A-Za-z0-9_-]{32}):([A-Za-z0-9]{1,12})$/.exec(token);
   if (!match || !context) return false;
   const [, id, answer] = match;
@@ -44,6 +48,6 @@ export function consumeChallenge(token: string, context: ChallengeContext | unde
     const row = db.prepare('SELECT * FROM captcha_challenge WHERE id = ?').get(id) as { answerHash: string; account: string; purpose: string; ip: string; expiresAt: number; consumed: number } | undefined;
     if (!row || row.consumed) return false;
     db.prepare('UPDATE captcha_challenge SET consumed = 1 WHERE id = ?').run(id);
-    return row.expiresAt > Date.now() && row.account === context.account && row.purpose === context.purpose && row.ip === ipBucket(ip) && row.answerHash === hash(id, answer.toUpperCase());
+    return row.expiresAt > Date.now() && row.account === context.account && row.purpose === context.purpose && (relayed ? ipBucket(row.ip) === ipBucket(ip) : row.ip === ip) && row.answerHash === hash(id, answer.toUpperCase());
   });
 }

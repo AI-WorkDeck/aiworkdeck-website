@@ -39,7 +39,6 @@ function ipv6Groups(ip: string): string[] {
  * 不是地址的（空串、测试用的字样）原样返回。
  */
 export function ipBucket(ip: string): string {
-  if (!relayEnabled()) return ip;
   if (net.isIP(ip) !== 6 || ip.includes('%')) return ip;
   const g = ipv6Groups(ip);
   if (g.slice(0, 5).every(x => x === '0') && g[5] === 'ffff') { // ::ffff:1.2.3.4 就是 IPv4
