@@ -15,6 +15,8 @@
     "test:dialog-answer-browser": "node tests/dialog-answer-browser.mjs",
     "test:preview-browser": "node tests/preview-browser.mjs",
     "test:queued-send-browser": "node tests/queued-send-browser.mjs",
+    "test:leave-warning-browser": "node tests/leave-warning-browser.mjs",
+    "test:unfinished-text-browser": "node tests/unfinished-text-browser.mjs",
     "test:waiting-message-browser": "node tests/waiting-message-browser.mjs",
     "preview": "node scripts/preview.mjs"
   },
