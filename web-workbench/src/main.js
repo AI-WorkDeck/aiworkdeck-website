@@ -53,11 +53,11 @@ let activeAgentRun=null,restorableAgentRun=null;
 let importing=null,importRetry=null,historyStore=null,historyBusy=false;
 const errorText=e=>{
  const code=e?.name==='QuotaExceededError'?e.name:e?.code||e?.message||'';
- const map={FORMAT_READ_ONLY:projectText.embeddedReadOnly,SESSION_UNVERIFIED:t('无法确认登录状态，为保护本机文档暂不打开工作区。请检查网络后重试。','Could not verify who is signed in, so the workspace stays closed to protect local documents. Check your connection and retry.'),QuotaExceededError:t('浏览器存储空间不足。请先备份重要文档，再到“最近删除”中彻底删除不需要的文档，然后重试。','Browser storage is full. Back up important documents, permanently delete the ones you no longer need in Recently deleted, and retry.'),FILE_READ_TIMEOUT:t('读取超时。若文件在 iCloud 或其他云盘，请先下载到本机后重试。','Reading timed out. Download cloud-drive files to this device, then retry.'),FILE_READ_FAILED:t('无法读取文件，请确认文件已下载到本机且有读取权限。','Cannot read the file. Make sure it is downloaded and readable.'),DOCUMENT_TOO_LARGE:t('正文超过首版 AI 上下文限制；手动编辑和下载仍可用。','The body text exceeds this version’s AI context limit. Manual editing and download remain available.'),INCOMPLETE_DOCUMENT:t('正文未能完整读取，未发送给 AI。','The body text could not be read completely and was not sent to AI.'),VERSION_CONFLICT:t('此文档已在另一个窗口更新。当前稿仍在编辑器中，请先下载备份，再重新打开。','This document changed in another window. Download your current draft before reopening.'),STALE_PROPOSAL:t('文档或选区已变化。请重新选择文字并请求建议。','The document or selection has changed. Select the passage and request a new suggestion.'),AMBIGUOUS_SELECTION:t('无法唯一定位这段文字。请只选择同一段落中唯一的一处内容。','The passage could not be located uniquely. Select unique text within a single paragraph.'),REPLACEMENT_VERIFICATION_FAILED:t('修改回读未通过，已撤销本次修改。请核对文档后重试。','The change could not be verified and was undone. Check the document before retrying.'),DOCUMENT_CHANGED:t('读取期间文档发生变化，请稍后重试。','The document changed while reading. Please try again.'),NO_DOCUMENT:t('请先打开一份文档。','Open a document first.'),INVALID_DOCX:t('这不是可读取的 DOCX 文件。请检查文件格式或是否加密。','This is not a readable DOCX. Check its format or encryption.'),FILE_TOO_LARGE:t('首版支持 20 MB 以内的 DOCX。','This version supports DOCX files up to 20 MB.'),AI_STREAM_INTERRUPTED:t('连接中断，回复尚未完成。请核对文档改动记录和费用状态。','The connection ended before the reply completed. Check document changes and billing status before another request.'),EDITOR_BOOT_TIMEOUT:t('编辑器在十分钟内未能完成加载。请检查网络后重试。','The editor could not finish loading within ten minutes. Check your connection and retry.'),EDITOR_BOOT_FAILED:t('编辑器未能加载。请检查网络后重试。','The editor could not load. Check your connection and retry.'),EDITOR_ENGINE_FAILED:t('编辑器已停止响应。请重新加载工作区。','The editor stopped responding. Reload the workspace.'),INVALID_AI_RESPONSE:t('AI 响应格式不正确，请稍后重试。','The AI response could not be read. Please retry.')};
+ const map={CLEARED_ELSEWHERE:deletedText.cleared,CONVERSATION_DELETED:deletedText.chatDeleted,FORMAT_READ_ONLY:projectText.embeddedReadOnly,SESSION_UNVERIFIED:t('无法确认登录状态，为保护本机文档暂不打开工作区。请检查网络后重试。','Could not verify who is signed in, so the workspace stays closed to protect local documents. Check your connection and retry.'),QuotaExceededError:t('浏览器存储空间不足。请先备份重要文档，再到“最近删除”中彻底删除不需要的文档，然后重试。','Browser storage is full. Back up important documents, permanently delete the ones you no longer need in Recently deleted, and retry.'),FILE_READ_TIMEOUT:t('读取超时。若文件在 iCloud 或其他云盘，请先下载到本机后重试。','Reading timed out. Download cloud-drive files to this device, then retry.'),FILE_READ_FAILED:t('无法读取文件，请确认文件已下载到本机且有读取权限。','Cannot read the file. Make sure it is downloaded and readable.'),DOCUMENT_TOO_LARGE:t('正文超过首版 AI 上下文限制；手动编辑和下载仍可用。','The body text exceeds this version’s AI context limit. Manual editing and download remain available.'),INCOMPLETE_DOCUMENT:t('正文未能完整读取，未发送给 AI。','The body text could not be read completely and was not sent to AI.'),VERSION_CONFLICT:t('此文档已在另一个窗口更新。当前稿仍在编辑器中，请先下载备份，再重新打开。','This document changed in another window. Download your current draft before reopening.'),STALE_PROPOSAL:t('文档或选区已变化。请重新选择文字并请求建议。','The document or selection has changed. Select the passage and request a new suggestion.'),AMBIGUOUS_SELECTION:t('无法唯一定位这段文字。请只选择同一段落中唯一的一处内容。','The passage could not be located uniquely. Select unique text within a single paragraph.'),REPLACEMENT_VERIFICATION_FAILED:t('修改回读未通过，已撤销本次修改。请核对文档后重试。','The change could not be verified and was undone. Check the document before retrying.'),DOCUMENT_CHANGED:t('读取期间文档发生变化，请稍后重试。','The document changed while reading. Please try again.'),NO_DOCUMENT:t('请先打开一份文档。','Open a document first.'),INVALID_DOCX:t('这不是可读取的 DOCX 文件。请检查文件格式或是否加密。','This is not a readable DOCX. Check its format or encryption.'),FILE_TOO_LARGE:t('首版支持 20 MB 以内的 DOCX。','This version supports DOCX files up to 20 MB.'),AI_STREAM_INTERRUPTED:t('连接中断，回复尚未完成。请核对文档改动记录和费用状态。','The connection ended before the reply completed. Check document changes and billing status before another request.'),EDITOR_BOOT_TIMEOUT:t('编辑器在十分钟内未能完成加载。请检查网络后重试。','The editor could not finish loading within ten minutes. Check your connection and retry.'),EDITOR_BOOT_FAILED:t('编辑器未能加载。请检查网络后重试。','The editor could not load. Check your connection and retry.'),EDITOR_ENGINE_FAILED:t('编辑器已停止响应。请重新加载工作区。','The editor stopped responding. Reload the workspace.'),INVALID_AI_RESPONSE:t('AI 响应格式不正确，请稍后重试。','The AI response could not be read. Please retry.')};
  return map[code]||e?.message||t('操作未完成，请重试。','The operation did not complete. Please retry.');
 };
-function toast(message,undoId){clearTimeout(toastTimer);$('#toast').textContent=message;if(undoId)$('#toast').insertAdjacentHTML('beforeend',` <button type="button" data-restore-file="${esc(undoId)}">${esc(deletedText.undo)}</button>`);$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,undoId?15000:5000)}
-function fail(e){console.error('Workbench operation failed:',e?.code||e?.name||'Error');toast(errorText(e))}
+function toast(message,undoId,ms=undoId?15000:5000){clearTimeout(toastTimer);$('#toast').textContent=message;if(undoId)$('#toast').insertAdjacentHTML('beforeend',` <button type="button" data-restore-file="${esc(undoId)}">${esc(deletedText.undo)}</button>`);$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,ms)}
+function fail(e){console.error('Workbench operation failed:',e?.code||e?.name||'Error');toast(errorText(e));if(e?.code==='CONVERSATION_DELETED')void loadMessages().catch(()=>{})}
 function setBusy(value){
  state.busy=value;$('#editor-cover').hidden=!value;
  if(!state.booting){$('#boot-progress').hidden=true;$('#boot-progress-label').hidden=true;$('#boot-progress-live').textContent='';lastBootAnnouncement='';$('#editor-cover .spinner').hidden=false}
@@ -483,7 +483,7 @@ async function conversationAction(kind,id){
  if(state.aiRunning||historyBusy||state.projectId!==projectId)return;
  historyBusy=true;$('#project-select').disabled=true;$('#conversation-error').hidden=true;$('#conversation-current').textContent=t('正在保存对话…','Saving conversation…');
  try{await saveMessages();state.messages=await historyStore.change(projectId,kind,id,title);restorableAgentRun=null;renderMessages();renderHistory()}
- catch(e){$('#conversation-error').hidden=false;$('#conversation-error').textContent=t('对话未能保存，旧记录已保留。请重试刚才的操作。','Conversation could not be saved. Previous history is retained. Please retry the action.')+' '+errorText(e)}
+ catch(e){if(e.code==='CONVERSATION_DELETED'){fail(e);return}$('#conversation-error').hidden=false;$('#conversation-error').textContent=t('对话未能保存，旧记录已保留。请重试刚才的操作。','Conversation could not be saved. Previous history is retained. Please retry the action.')+' '+errorText(e)}
  finally{historyBusy=false;$('#project-select').disabled=state.aiRunning||!!importing;renderHistory()}
 }
 
@@ -674,17 +674,45 @@ async function clearLocalData(note=''){
  // The emptied database stays: deleting it would wait for every other tab to close, and so would opening it again.
  leavingScope=true;state.store.close();location.reload();
 }
+// Another tab emptied this browser's data: nothing held here may be stored again, so start over from what is there now.
+// Only what was never stored is kept: the message being written comes back, and a changed document is offered as a download.
+const CLEARED_KEY='awd-web-cleared';
+let clearedSeen=false;
+async function clearedElsewhere(){
+ if(clearedSeen||leavingScope)return;clearedSeen=true;
+ if(!state.booting){
+  while(state.aiRunning||importing||historyBusy)await new Promise(r=>setTimeout(r,100));
+  if(state.session?.file)await state.session.save().catch(()=>{}); // takes in the last keystrokes; storing them is refused
+  if(state.session?.atRisk&&!await discardAfterCleared()){clearedSeen=false;return}
+ }
+ try{sessionStorage.setItem(CLEARED_KEY,JSON.stringify({draft:$('#chat-input').value}))}catch{}
+ leavingScope=true;state.store.close();location.reload();
+}
+async function discardAfterCleared(){
+ const dialog=openDialog(`<form method="dialog"><h2>${esc(deletedText.cleared)}</h2><p>${esc(fill(deletedText.clearedUnsaved,{name:state.session.file.name}))}</p><p role="status"></p><div class="dialog-actions"><button value="cancel" class="secondary-button">${esc(deletedText.close)}</button><button value="proceed" class="danger-button">${esc(deletedText.proceed)}</button><button type="button" value="copy" class="primary-button">${esc(deletedText.downloadCopy)}</button></div></form>`);
+ const copy=dialog.querySelector('[value=copy]');copy.focus();
+ copy.addEventListener('click',()=>download().catch(e=>{dialog.querySelector('[role=status]').textContent=errorText(e)}));
+ await new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));
+ return dialog.returnValue==='proceed';
+}
+function afterCleared(){
+ let kept;try{kept=JSON.parse(sessionStorage.getItem(CLEARED_KEY));sessionStorage.removeItem(CLEARED_KEY)}catch{}
+ if(!kept)return;
+ toast(deletedText.cleared,null,15000);if(kept.draft)$('#chat-input').value=kept.draft;
+}
 // Moving between the page and the editor frame also fires focus: ask the server again only after the user really left (to sign in, for example).
 let away=document.hidden;
 const noteLeave=()=>setTimeout(()=>{if(!document.hasFocus())away=true});
 window.addEventListener('blur',noteLeave);document.addEventListener('visibilitychange',()=>{if(document.hidden)away=true});
-window.addEventListener('focus',()=>{if(!state.aiRunning){if(away){away=false;refreshCapabilities()}void checkScope()}});
+window.addEventListener('focus',()=>{void state.store?.getSetting('activeProject').catch(()=>{}); // finds out whether another tab cleared everything
+ if(!state.aiRunning){if(away){away=false;refreshCapabilities()}void checkScope()}});
 async function start(){
+ afterCleared();
  void refreshCapabilities();
  const unsupported=!window.isSecureContext||!window.crossOriginIsolated||typeof SharedArrayBuffer==='undefined';
  state.scope=await resolveScope();
  if(state.scope!==GUEST_SCOPE)await adoptLegacyDatabase(state.scope);
- state.store=await openWorkspace({scope:state.scope});historyStore=new ConversationStore(state.store);state.projects=await state.store.listProjects();
+ state.store=await openWorkspace({scope:state.scope,onCleared:()=>void clearedElsewhere()});historyStore=new ConversationStore(state.store);state.projects=await state.store.listProjects();
  const firstVisit=!state.projects.length;
  const temporary=await state.store.ensureTemporaryProject();
  state.projects=[temporary,...state.projects.filter(p=>p.id!==temporary.id)];

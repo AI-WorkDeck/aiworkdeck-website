@@ -18,6 +18,8 @@ const DATABASE_VERSION = 1;
 const PROJECTS = "projects";
 const FILES = "files";
 const SETTINGS = "settings";
+// Which time this database was emptied last. A tab opened before that still holds what was removed: see run().
+const CLEARED = "cleared";
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
 function validateName(name, label = "name") {
@@ -137,28 +139,33 @@ export async function adoptLegacyDatabase(scope, { indexedDB = globalThis.indexe
   return stores.some((n) => rows[n].length > 0);
 }
 
-export async function openWorkspace({ indexedDB = globalThis.indexedDB, scope = GUEST_SCOPE } = {}) {
+/** `onCleared` is called when another tab turns out to have emptied this database since it was opened here. */
+export async function openWorkspace({ indexedDB = globalThis.indexedDB, scope = GUEST_SCOPE, onCleared } = {}) {
   if (!indexedDB) throw new Error("IndexedDB is unavailable");
   const db = await openDatabase(indexedDB, databaseName(validateScope(scope)));
   let closed = false;
+  let cleared = (await requestResult(db.transaction(SETTINGS).objectStore(SETTINGS).get(CLEARED)))?.value;
 
+  /** Every read and write goes through here, and is refused in its own transaction once another tab has emptied the database. */
   function run(stores, mode, work) {
     if (closed) return Promise.reject(new Error("Workspace is closed"));
-    let tx;
-    try { tx = db.transaction(stores, mode); }
-    catch (error) { return Promise.reject(error); }
-    let result;
-    let workError;
-    try { result = work(tx); }
-    catch (error) {
-      workError = error;
-      try { tx.abort(); } catch { /* transaction may already be inactive */ }
-    }
+    const known = cleared;
+    let tx, result, workError;
+    try {
+      tx = db.transaction([...new Set([SETTINGS, ...[stores].flat()])], mode);
+      result = requestResult(tx.objectStore(SETTINGS).get(CLEARED)).then((row) => {
+        if (row?.value !== known) throw Object.assign(new Error("Cleared in another tab"), { code: "CLEARED_ELSEWHERE" });
+        return work(tx);
+      });
+    } catch (error) { return Promise.reject(error); }
     return new Promise((resolve, reject) => {
       let value;
       Promise.resolve(result).then((v) => { value = v; }, (error) => { workError ||= error; try { tx.abort(); } catch { /* inactive */ } });
       tx.oncomplete = () => workError ? reject(workError) : resolve(value);
-      tx.onabort = () => reject(workError || tx.error || new Error("IndexedDB transaction aborted"));
+      tx.onabort = () => {
+        reject(workError || tx.error || new Error("IndexedDB transaction aborted"));
+        if (workError?.code === "CLEARED_ELSEWHERE") onCleared?.();
+      };
       tx.onerror = () => { workError ||= tx.error; };
     });
   }
@@ -341,13 +348,17 @@ export async function openWorkspace({ indexedDB = globalThis.indexedDB, scope = 
     fileStates() {
       return run(FILES, "readonly", (tx) => statesOf(tx.objectStore(FILES)));
     },
-    /** Empties this database, unless its documents are no longer those of `states`. */
-    clearAll(states) {
-      return run([PROJECTS, FILES, SETTINGS], "readwrite", async (tx) => {
+    /** Empties this database, unless its documents are no longer those of `states`. No tab can put anything back afterwards. */
+    async clearAll(states) {
+      const mark = id();
+      const done = await run([PROJECTS, FILES, SETTINGS], "readwrite", async (tx) => {
         if (await statesOf(tx.objectStore(FILES)) !== states) return false;
         for (const name of [PROJECTS, FILES, SETTINGS]) tx.objectStore(name).clear();
+        tx.objectStore(SETTINGS).put({ key: CLEARED, value: mark });
         return true;
       });
+      if (done) cleared = mark;
+      return done;
     },
     saveFile(fileId, bytes, expectedVersion) {
       const fileBytes = normalizeBytes(bytes);
@@ -374,6 +385,15 @@ export async function openWorkspace({ indexedDB = globalThis.indexedDB, scope = 
     setSetting(key, value) {
       if (typeof key !== "string" || !key) return Promise.reject(new TypeError("setting key must be a non-empty string"));
       return run(SETTINGS, "readwrite", (tx) => { tx.objectStore(SETTINGS).put({ key, value }); return value; });
+    },
+    /** Changes a setting from what is stored at that moment, which another tab may have changed since it was read here. */
+    changeSetting(key, change) {
+      return run(SETTINGS, "readwrite", async (tx) => {
+        const store = tx.objectStore(SETTINGS);
+        const value = change((await requestResult(store.get(key)))?.value);
+        store.put({ key, value });
+        return value;
+      });
     },
     close() { if (!closed) { closed = true; db.close(); } },
   };

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // A deleted document can be brought back at once or for 30 days, and nothing else removes it silently (dev-board#3008).
 import assert from 'node:assert/strict';
+import JSZip from 'jszip';
 import {launchBrowser} from './launch-browser.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
 
@@ -39,6 +40,18 @@ const stored=(page,edit)=>page.evaluate(async edit=>{
  if(edit)for(const f of all)if(f.deletedAt)store.put({...f,deletedAt:Date.now()-edit*86400000});
  await new Promise(ok=>{tx.oncomplete=ok});db.close();return all.map(f=>({id:f.id,version:f.version,deleted:!!f.deletedAt}));
 },edit);
+/** Two conversations, as stored by earlier visits; `old` is the one that gets deleted. */
+const chats=async page=>{
+ await page.evaluate(async()=>{const db=await new Promise(ok=>{indexedDB.open('ai-workdeck-web-workbench:guest').onsuccess=e=>ok(e.target.result)}),tx=db.transaction('settings','readwrite');
+  const chat=(id,content)=>({id,title:id,updatedAt:new Date().toISOString(),messages:[{role:'user',content}]});
+  tx.objectStore('settings').put({key:'conversations:temporary-project',value:{version:1,activeId:'open',items:[chat('old','OLD CHAT'),chat('open','OPEN CHAT')]}});await new Promise(ok=>{tx.oncomplete=ok});db.close()});
+ await page.reload();await started(page);await page.waitForFunction(()=>/OPEN CHAT/.test(document.querySelector('#chat-messages').textContent),{timeout:15000});
+};
+const settings=page=>page.evaluate(async()=>{const db=await new Promise(ok=>{indexedDB.open('ai-workdeck-web-workbench:guest').onsuccess=e=>ok(e.target.result)});
+ const all=await new Promise(ok=>{db.transaction('settings').objectStore('settings').getAll().onsuccess=e=>ok(e.target.result)});db.close();return JSON.stringify(all)});
+const clearAll=async page=>{await page.bringToFront();await page.$eval('[data-action="clear-local"]',e=>e.click());await page.waitForSelector('dialog[open] [value=delete]',{visible:true});await wait(200);
+ await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),page.click('dialog[open] [value=delete]')]);await ready(page)};
+const saysCleared=page=>page.waitForFunction(()=>!document.querySelector('#toast').hidden&&/cleared in another tab/.test(document.querySelector('#toast').textContent),{timeout:30000});
 const text=async page=>{await page.waitForFunction(()=>document.querySelector('#save-button').dataset.status==='saved');return page.evaluate(async()=>{
  const {createIframeEditorExecutor}=await import('/test-support/useZetaOfficeWebview.js');window.engine??=createIframeEditorExecutor(document.querySelector('#editor-container iframe'));
  return (await engine.executeCommand('get_document_text',{__agent:true,maxParagraphs:500})).paragraphs.map(p=>p.text).join('\n')})};
@@ -108,6 +121,44 @@ const parts={
   // Asked again, and nothing changed since: cleared, while the other tab is still open
   await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),confirm(page)]);await ready(page);
   assert.equal((await stored(page)).some(f=>f.id===id),false);
+ },
+ /** Everything is cleared in one tab; the other still shows the old conversations and starts a new one. */
+ async 'cleared-chat'(){
+  const page=await open();await chats(page);const other=await secondTab(page);await ready(other);await wait(1000);await other.$eval('#chat-input',e=>{e.value='NOT SENT YET'});
+  await clearAll(page);assert.doesNotMatch(await settings(page),/OLD CHAT|OPEN CHAT/);
+  await other.evaluate(()=>{window.stale=true;document.querySelector('[data-action="clear-chat"]').click()});await wait(1500);
+  assert.doesNotMatch(await settings(page),/OLD CHAT|OPEN CHAT/,'the old conversations are not stored again');
+  await other.bringToFront();await other.waitForFunction(()=>!window.stale,{timeout:15000});await saysCleared(other);
+  if(process.env.AWD_SHOT)await other.screenshot({path:process.env.AWD_SHOT+'-cleared.png'});
+  await started(other);assert.equal(await other.$eval('#chat-input',e=>e.value),'NOT SENT YET','what was being written is still there');
+  assert.doesNotMatch(await other.$eval('#chat-messages',e=>e.textContent),/OPEN CHAT/);
+  await other.$eval('#chat-input',e=>{e.value=''});await wait(500);assert.doesNotMatch(await settings(page),/OLD CHAT|OPEN CHAT/);
+ },
+ /** Same, but the other tab has a document that is changed after the clearing. */
+ async 'cleared-edit'(){
+  const page=await open(),old=(await stored(page))[0].id,other=await secondTab(page);await ready(other);await wait(1000);await clearAll(page);
+  // Changes keep coming before that tab has noticed anything
+  await other.evaluate(()=>{window.stale=true;window.saved=[];const make=URL.createObjectURL;URL.createObjectURL=blob=>{saved.push(blob);return make(blob)}});
+  await other.bringToFront();
+  if(await other.evaluate(()=>window.stale===true).catch(()=>false)){await other.mouse.click(520,617);await wait(200);await other.keyboard.type('UNSAVED').catch(()=>{})}
+  await other.waitForSelector('dialog[open] [value=copy]',{visible:true,timeout:30000});if(process.env.AWD_SHOT)await other.screenshot({path:process.env.AWD_SHOT+'-unsaved.png'});
+  await wait(300);await other.click('dialog[open] [value=copy]');await other.waitForFunction(()=>saved.length,{timeout:15000});
+  const copy=await JSZip.loadAsync(Buffer.from(await other.evaluate(async()=>{const bytes=new Uint8Array(await saved[0].arrayBuffer());let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s)}),'base64'));
+  assert.match((await copy.file('word/document.xml').async('string')).replace(/<[^>]+>/g,''),/UNSAVED/,'the downloaded copy has the changes');
+  assert.equal(await other.evaluate(()=>window.stale),true,'nothing is given up before the answer');
+  await other.click('dialog[open] [value=proceed]');await other.waitForFunction(()=>!window.stale,{timeout:15000});await saysCleared(other);await ready(other);
+  assert.equal((await stored(page)).some(f=>f.id===old),false);assert.doesNotMatch(await text(other),/UNSAVED/);
+ },
+ async 'deleted-chat'(){
+  const page=await open();await chats(page);const other=await secondTab(page);await ready(other);const remove=async id=>{await page.bringToFront();await page.$eval(`[data-delete-conversation="${id}"]`,e=>e.click());await confirm(page);await page.waitForFunction(id=>!document.querySelector(`[data-delete-conversation="${id}"]`),{timeout:15000},id)};
+  await remove('old');await other.bringToFront();await other.$eval('[data-action="clear-chat"]',e=>e.click());await wait(1000);
+  assert.doesNotMatch(await settings(page),/OLD CHAT/,'deleted in the other tab: stays deleted');assert.match(await settings(page),/OPEN CHAT/);
+  // The one shown here is deleted there
+  await other.$eval('[data-conversation="open"]',e=>e.click());await other.waitForFunction(()=>/OPEN CHAT/.test(document.querySelector('#chat-messages').textContent));
+  await remove('open');await other.bringToFront();await other.$eval('#chat-input',e=>{e.value='NOT SENT YET'});await other.$eval('[data-action="clear-chat"]',e=>e.click());
+  await other.waitForFunction(()=>/conversation was deleted in another tab/.test(document.querySelector('#toast').textContent),{timeout:10000});
+  await other.waitForFunction(()=>!/OPEN CHAT/.test(document.querySelector('#chat-messages').textContent),{timeout:10000});
+  assert.doesNotMatch(await settings(page),/OLD CHAT|OPEN CHAT/);assert.equal(await other.$eval('#chat-input',e=>e.value),'NOT SENT YET');
  },
  async clear(){
   const page=await open(),old=(await stored(page))[0].id;await remove(page);

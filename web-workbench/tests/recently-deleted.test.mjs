@@ -6,6 +6,7 @@ import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import JSZip from "jszip";
 import { openWorkspace, TEMPORARY_PROJECT_ID, KEEP_DELETED_DAYS } from "../src/storage.js";
 import { countScopeFiles, countGuestDocuments, exportScopeZip } from "../src/account-scope.js";
+import { ConversationStore } from "../src/conversations.js";
 import { storageLow } from "../src/storage-space.js";
 import { projectLocales } from "../src/project-locales.js";
 
@@ -171,5 +172,49 @@ test("recently deleted has every text in every site locale", async () => {
       assert.deepEqual(slots(value), slots(deletedLocales.en[key]), `${locale}.${key}`);
     }
     for (const key of ["deleteHint", "description"]) assert.match(texts[key], new RegExp(`\\b${KEEP_DELETED_DAYS}|${KEEP_DELETED_DAYS}`), `${locale}.${key}`);
+  }
+});
+
+test("after everything is cleared, a tab that was already open can store nothing it still holds", async () => {
+  const { indexedDB, db, project, file } = await setup(); let told = 0;
+  const other = await openWorkspace({ indexedDB, onCleared: () => { told += 1; } });
+  const gone = await db.createFile({ projectId: project.id, name: "gone.docx", bytes: new Uint8Array([5]) }); await db.deleteFile(gone.id);
+  const chat = new ConversationStore(other); await chat.load(TEMPORARY_PROJECT_ID); await chat.save(TEMPORARY_PROJECT_ID, [{ role: "user", content: "OLD" }]);
+  const deleted = await other.listDeletedFiles(), states = await db.fileStates();
+  const late = [];
+  const clearing = db.clearAll(states);
+  late.push(db.setSetting("late", "OLD")); // asked for in the clearing tab itself while it was being cleared
+  const refused = assert.rejects(late[0], { code: "CLEARED_ELSEWHERE" });
+  assert.equal(await clearing, true); await refused;
+  assert.equal(told, 0);
+  const { bytes } = file, projectId = TEMPORARY_PROJECT_ID;
+  const attempts = {
+    chat: () => chat.save(projectId, [{ role: "user", content: "OLD" }]), newChat: () => chat.change(projectId, "new"),
+    loadChat: () => chat.load(projectId), receipt: () => chat.updateReceipt(projectId, chat.data(projectId).activeId, "r", {}),
+    setting: () => other.setSetting("tabs:" + projectId, { tabs: [file.id] }), project: () => other.createProject("OLD"),
+    temporary: () => other.ensureTemporaryProject(), rename: () => other.renameProject(project.id, "OLD"), save: () => other.saveFile(file.id, bytes, 1),
+    renameFile: () => other.renameFile(file.id, "OLD.docx"), restore: () => other.restoreFile(gone.id), erase: () => other.eraseDeleted(deleted),
+    list: () => other.listProjects(), clear: () => other.clearAll(states),
+  };
+  for (const [name, attempt] of Object.entries(attempts)) await assert.rejects(attempt(), { code: "CLEARED_ELSEWHERE" }, name);
+  // Also once the tab that cleared has started over and there is a project to put things in again
+  await db.ensureTemporaryProject();
+  await assert.rejects(other.createFile({ projectId, name: "OLD.docx", bytes }), { code: "CLEARED_ELSEWHERE" });
+  assert.equal(told, Object.keys(attempts).length + 1);
+  assert.deepEqual([await db.listFiles(projectId), await db.listDeletedFiles(), await db.getSetting("conversations:" + projectId), await db.getSetting("late")], [[], [], undefined, undefined]);
+  // Opened again it works, and clearing a second time shuts out that generation too
+  const reopened = await openWorkspace({ indexedDB }); await reopened.createFile({ projectId, name: "new.docx", bytes });
+  assert.equal(await db.clearAll(await db.fileStates()), true); await assert.rejects(reopened.ensureTemporaryProject(), { code: "CLEARED_ELSEWHERE" });
+});
+
+test("a tab that still holds a document deleted for good elsewhere cannot store it again", async () => {
+  for (const erase of [(db, files) => db.eraseDeleted(files), (db, files) => db.eraseDeleted(files.filter((f) => f.expired))]) {
+    const { indexedDB, db, file } = await setup(), other = await openWorkspace({ indexedDB });
+    await db.deleteFile(file.id, Date.now() - 31 * DAY);
+    assert.deepEqual(await erase(db, await db.listDeletedFiles()), [file.id]);
+    await assert.rejects(other.saveFile(file.id, file.bytes, 1), /File not found/);
+    await assert.rejects(other.renameFile(file.id, "b.docx"), /File not found/);
+    assert.equal(await other.restoreFile(file.id), null);
+    assert.deepEqual(await db.listDeletedFiles(), []); assert.equal(await db.getFile(file.id), undefined);
   }
 });
