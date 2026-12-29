@@ -6,6 +6,12 @@ import { getDb, withTransaction } from '@/lib/db';
 import { getCredits, isMgmtConfigured } from '@/lib/openrouter-mgmt';
 import { getVendorConfig } from '@/lib/gateway/config';
 import { findPricing } from '@/lib/gateway/pricing';
+import {
+    fetchPkulawPointsBalance,
+    getPkulawCreditsAlertStatus,
+    pkulawLowBalanceFloorPoints,
+    type PkulawCreditsAlertStatus,
+} from '@/lib/gateway/pkulaw-credits';
 import { signedForm } from '@/lib/sms-auth';
 import { SITE_ID } from '@/lib/site-config';
 import { brand, brandName } from '@/lib/brand';
@@ -38,7 +44,7 @@ import { deliver } from './mail-transport';
 export type CostKind = 'prepaid' | 'subscription';
 /** POINT/CALL 是「点数/次数」型余额：minor 值就是整数个数，没有小数位 */
 export type CostCurrency = 'CNY' | 'USD' | 'POINT' | 'CALL';
-export type AutoSource = 'openrouter' | 'aliyun_bss' | 'aliyun_bss_gongfu';
+export type AutoSource = 'openrouter' | 'aliyun_bss' | 'aliyun_bss_gongfu' | 'pkulaw_account';
 
 export interface CostCatalogEntry {
     service: string;
@@ -95,9 +101,10 @@ export const COST_CATALOG: CostCatalogEntry[] = [
         name: '北大法宝（MCP 点数）',
         kind: 'prepaid',
         currency: 'POINT',
-        autoSource: null,
+        autoSource: 'pkulaw_account',
         gatewayServices: ['pkulaw'],
-        checkHint: '剩余点数看 mcp.pkulaw.com 控制台（无查询接口，需手动记录）',
+        balanceFloorMinor: pkulawLowBalanceFloorPoints(),
+        checkHint: '剩余积分通过 pkulaw-account/mcp（get_points_balance，0 积分消耗）自动拉取；充值与明细见 mcp.pkulaw.com 控制台',
     },
     {
         service: 'qichacha',
@@ -444,8 +451,10 @@ export interface CostAccountView extends CostCatalogEntry {
     belowFloor: boolean;
     /** 预警窗口（alertDays）内将自动续费、或到期后仍未续上的实例；续费从本账户余额扣 */
     renewals: { name: string; id: string; endsAt: string }[];
-    /** 自动取数是否已配好（openrouter：Management Key；aliyun：账单子用户 AK） */
+    /** 自动取数是否已配好（openrouter：Management Key；aliyun：账单子用户 AK；pkulaw：平台 Token） */
     autoConfigured: boolean;
+    /** 仅 pkulaw：最近一次 900001 积分用尽告警状态 */
+    creditAlert?: PkulawCreditsAlertStatus;
     snapshots: SnapshotView[];
 }
 
@@ -459,11 +468,15 @@ function autoConfigured(entry: CostCatalogEntry): boolean {
         const cfg = getVendorConfig();
         return !!(cfg.billingGongfuAccessKeyId && cfg.billingGongfuAccessKeySecret);
     }
+    if (entry.autoSource === 'pkulaw_account') {
+        return !!getVendorConfig().pkulawToken;
+    }
     return false;
 }
 
 export function listCostAccounts(nowMs = Date.now()): CostAccountView[] {
     const d = getDb();
+    const pkulawAlert = getPkulawCreditsAlertStatus();
     return COST_CATALOG.map((entry) => {
         const row = readRow(d, entry.service);
         const burn = estimateBurn(d, entry, row, nowMs);
@@ -478,8 +491,10 @@ export function listCostAccounts(nowMs = Date.now()): CostAccountView[] {
         }
 
         const alertDays = row?.alertDays ?? EMPTY_ROW.alertDays;
+        const floorMinor = entry.service === 'pkulaw' ? pkulawLowBalanceFloorPoints() : entry.balanceFloorMinor;
         const belowFloor =
-            entry.balanceFloorMinor !== undefined && balanceMinor !== null && balanceMinor <= entry.balanceFloorMinor;
+            floorMinor !== undefined && balanceMinor !== null && balanceMinor <= floorMinor;
+        const creditExhausted = entry.service === 'pkulaw' && pkulawAlert.active;
         const snapshots = d
             .prepare(
                 'SELECT ts, balanceMinor, usageMinor, source FROM cost_snapshot WHERE service = ? ORDER BY ts DESC LIMIT 12'
@@ -488,6 +503,7 @@ export function listCostAccounts(nowMs = Date.now()): CostAccountView[] {
 
         return {
             ...entry,
+            ...(floorMinor !== undefined ? { balanceFloorMinor: floorMinor } : {}),
             balanceMinor,
             balanceAt: row?.balanceAt ?? null,
             balanceSource: row?.balanceSource ?? null,
@@ -499,12 +515,13 @@ export function listCostAccounts(nowMs = Date.now()): CostAccountView[] {
             burnMinorPerDay: burn?.minorPerDay ?? null,
             burnBasis: burn?.basis ?? null,
             daysLeft,
-            alerting: belowFloor || (daysLeft !== null && daysLeft <= alertDays),
+            alerting: creditExhausted || belowFloor || (daysLeft !== null && daysLeft <= alertDays),
             belowFloor,
             renewals: (readBilling(row, nowMs)?.renewals ?? []).filter(
                 (r) => Date.parse(r.endsAt) - nowMs <= alertDays * DAY_MS
             ),
             autoConfigured: autoConfigured(entry),
+            ...(entry.service === 'pkulaw' ? { creditAlert: pkulawAlert } : {}),
             snapshots,
         };
     });
@@ -752,12 +769,14 @@ export async function refreshAutoBalances(nowMs = Date.now()): Promise<RefreshRe
                 const credits = await getCredits();
                 balanceMinor = Math.round(credits.remainingUsd * 100);
                 usageMinor = Math.round(credits.totalUsageUsd * 100);
+            } else if (entry.autoSource === 'pkulaw_account') {
+                balanceMinor = await fetchPkulawPointsBalance();
             } else {
                 balanceMinor = await fetchAliyunBalanceCents(entry.autoSource === 'aliyun_bss_gongfu' ? 'gongfu' : 'primary');
             }
             withTransaction((d) => recordBalance(d, entry.service, balanceMinor, usageMinor, 'auto', nowIso));
             refreshed.push({ service: entry.service, balanceMinor });
-            if (entry.autoSource !== 'openrouter') {
+            if (entry.autoSource === 'aliyun_bss' || entry.autoSource === 'aliyun_bss_gongfu') {
                 const billing = await fetchAliyunBilling(entry.autoSource === 'aliyun_bss_gongfu' ? 'gongfu' : 'primary', nowMs);
                 getDb().prepare('UPDATE cost_account SET billingJson = ? WHERE service = ?')
                     .run(JSON.stringify(billing), entry.service);
@@ -776,6 +795,14 @@ export async function refreshAutoBalances(nowMs = Date.now()): Promise<RefreshRe
 const ALERT_THROTTLE_MS = 72 * 3_600_000;
 
 const yuan = (minor: number | null | undefined) => (minor == null ? '未知' : `¥${(minor / 100).toFixed(2)}`);
+
+function formatAccountBalance(minor: number | null | undefined, currency: CostCurrency): string {
+    if (minor == null) return '未知';
+    if (currency === 'CNY') return yuan(minor);
+    if (currency === 'USD') return `US$${(minor / 100).toFixed(2)}`;
+    if (currency === 'POINT') return `${minor} 点`;
+    return `${minor} 次`;
+}
 
 /**
  * 有账户跌破阈值时给维护者发一封提醒（与邮箱验证码同通道，见 lib/mail-transport.ts）。
@@ -810,9 +837,12 @@ export async function maybeSendCostAlert(
     const lines = alerting.map((a) => {
         const days = a.daysLeft === null ? '?' : String(Math.max(0, Math.floor(a.daysLeft)));
         const what = a.kind === 'subscription' ? '距到期' : '按当前日耗预计可用';
+        if (a.creditAlert?.active) {
+            return `- ${a.name}：已返回 900001（积分不足），本轮累计 ${a.creditAlert.count} 次，最近发生于 ${a.creditAlert.lastSeenAt ?? '未知'}。${a.checkHint}`;
+        }
         if (a.belowFloor) {
             const estimate = a.daysLeft === null ? '' : `，${what}约 ${days} 天`;
-            return `- ${a.name}：余额 ${yuan(a.balanceMinor)}，已到底线 ${yuan(a.balanceFloorMinor)} 或更低${estimate}。${a.checkHint}`;
+            return `- ${a.name}：余额 ${formatAccountBalance(a.balanceMinor, a.currency)}，已到底线 ${formatAccountBalance(a.balanceFloorMinor, a.currency)} 或更低${estimate}。${a.checkHint}`;
         }
         return `- ${a.name}：${what}约 ${days} 天（阈值 ${a.alertDays} 天）。${a.checkHint}`;
     });

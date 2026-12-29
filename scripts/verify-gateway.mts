@@ -1593,6 +1593,214 @@ console.log('\n[31] 企查查 / Tushare / 法宝的成功路径：按次计费�
     pkulawMode = 'ok';
     clearPkulawToolCache();
     ok(`法宝回 200 但没有成功结果（${Object.keys(NO_RESULT_BODIES).length} 种正文）：502、不扣费、不记成功，同键重试只扣一次`);
+
+    // =========================================================================
+    // [31a] 北大法宝 900001 积分不足监控、内部告警去重、恢复与白话提示（dev-board#1926）
+    // =========================================================================
+    {
+        const { fakeMail } = await import('./fake-mail.mjs');
+        const {
+            isPkulawCreditsExhausted,
+            getPkulawCreditsAlertStatus,
+            waitForPkulawNotifications,
+            resetPkulawAlertStateForTests,
+            AUDIT_EXHAUSTED,
+            AUDIT_RECOVERED,
+        } = await import('@/lib/gateway/pkulaw-credits');
+        const { GET: adminCostsGET } = await import('@/app/api/admin/costs/route');
+
+        const prevAlertEmail = process.env.AWD_COST_ALERT_EMAIL;
+        const prevAdminToken = process.env.AWD_ADMIN_TOKEN;
+        process.env.AWD_COST_ALERT_EMAIL = 'ops@test.local';
+        process.env.AWD_ADMIN_TOKEN = 'test-admin-token-1926';
+        const mailMock = await fakeMail();
+
+        try {
+            resetPkulawAlertStateForTests();
+            getDb().prepare('DELETE FROM admin_audit WHERE action IN (?, ?)').run(AUDIT_EXHAUSTED, AUDIT_RECOVERED);
+
+            // 普通法条/案例正文偶发数字 900001 不误判
+            assert.strictEqual(
+                isPkulawCreditsExhausted(JSON.stringify({
+                    jsonrpc: '2.0',
+                    id: '1',
+                    result: { content: [{ type: 'text', text: '（2026）京01民终900001号民事判决书' }] },
+                }), 200),
+                false,
+                '普通检索结果里的案号数字 900001 不得误判为积分不足'
+            );
+
+            // 1) MCP isError=true 携带 900001 → 返回脱敏后的 MCP isError 包（200, units=0, 0 扣费）、记账并发一次内部提醒
+            const SECRET_QUERY = '机密客户合同纠纷关键词-TOP-SECRET-1926';
+            const parseSanitizedErrorText = (raw: string): string => {
+                const msg = JSON.parse(raw) as { result?: { isError?: boolean; content?: { type?: string; text?: string }[] } };
+                assert.strictEqual(msg.result?.isError, true, '必须保持 MCP isError=true，以便桌面端触发 [pkulaw_unavailable] 与未核实标注');
+                const text = msg.result?.content?.[0]?.text ?? '';
+                assert.ok(text.length > 0);
+                assertSafeMessage(text);
+                assert.ok(!/900001|MCP|mcp\.pkulaw\.com/.test(text), '不把内部码或第三方充值页甩给平台用户');
+                return text;
+            };
+            pkulawRaw = JSON.stringify({
+                jsonrpc: '2.0',
+                id: '1',
+                result: {
+                    isError: true,
+                    content: [{
+                        type: 'text',
+                        text: 'Error from MCP server: {"code":900001,"message":"法宝 MCP 积分不足，请前往https://mcp.pkulaw.com/console进行积分充值"}',
+                    }],
+                },
+            });
+            balBefore = getBalance(userId);
+            res = await gatewayPOST(
+                gwReq('pkulaw', 'search_article', { args: { text: SECRET_QUERY } }, apiKey, newIdem(), 'zh-CN'),
+                gwParams('pkulaw', 'search_article')
+            );
+            assert.strictEqual(res.status, 200);
+            body = await res.json();
+            assert.strictEqual(body.billing.units, 0);
+            assert.strictEqual(body.billing.chargedCents, 0, '900001 一分不扣');
+            assert.ok(parseSanitizedErrorText(body.data.raw).includes('未扣费'), '中文提示应说清本次未扣费');
+            assert.strictEqual(getBalance(userId), balBefore, '900001 余额不变');
+            await waitForPkulawNotifications();
+
+            assert.strictEqual(mailMock.mails.length, 1, '首笔 900001 应发出 1 封内部提醒');
+            const firstMailText = `${mailMock.mails[0].subject}\n${mailMock.mails[0].text}`;
+            assert.ok(firstMailText.includes('900001'), '内部提醒应写明 900001');
+            assert.ok(!firstMailText.includes(SECRET_QUERY), '内部提醒严禁带用户检索内容');
+            assert.ok(!firstMailText.includes('test-pku-token'), '内部提醒严禁带密钥');
+
+            // 2) 同轮再次命中（无 isError 标记的 200 正文 + JSON-RPC error + SSE）→ 均不扣费、累计次数、不重复发信
+            const variants: { label: string; raw: string; lang?: string }[] = [
+                {
+                    label: 'no-isError-200',
+                    raw: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: '1',
+                        result: { content: [{ type: 'text', text: '{"code":900001,"message":"法宝 MCP 积分不足"}' }] },
+                    }),
+                    lang: 'en-US',
+                },
+                {
+                    label: 'jsonrpc-error',
+                    raw: JSON.stringify({ jsonrpc: '2.0', id: '1', error: { code: 900001, message: '积分不足' } }),
+                },
+                {
+                    label: 'sse-900001',
+                    raw: 'event: message\ndata: ' + JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: '1',
+                        result: { isError: true, content: [{ type: 'text', text: '{"code":900001,"message":"积分不足"}' }] },
+                    }) + '\n\n',
+                },
+            ];
+            for (const v of variants) {
+                pkulawRaw = v.raw;
+                balBefore = getBalance(userId);
+                res = await gatewayPOST(
+                    gwReq('pkulaw', 'get_article', { args: { title: SECRET_QUERY, number: '1' } }, apiKey, newIdem(), v.lang),
+                    gwParams('pkulaw', 'get_article')
+                );
+                assert.strictEqual(res.status, 200, `${v.label} 应返回脱敏后的 MCP 错误包`);
+                body = await res.json();
+                assert.strictEqual(body.billing.units, 0, `${v.label} 计量为 0`);
+                assert.strictEqual(body.billing.chargedCents, 0, `${v.label} 不扣费`);
+                const msgText = parseSanitizedErrorText(body.data.raw);
+                if (v.lang === 'en-US') {
+                    assert.ok(/not charged/i.test(msgText), '英文提示应说清未扣费');
+                }
+                assert.strictEqual(getBalance(userId), balBefore, `${v.label} 余额不变`);
+            }
+            await waitForPkulawNotifications();
+            assert.strictEqual(mailMock.mails.length, 1, '同一轮不反复发送提醒邮件');
+
+            const statusActive = getPkulawCreditsAlertStatus();
+            assert.strictEqual(statusActive.active, true);
+            assert.strictEqual(statusActive.count, 4);
+            assert.strictEqual(statusActive.totalCount, 4);
+            assert.ok(statusActive.lastSeenAt && statusActive.alertedAt);
+
+            // 后台 /api/admin/costs 可见最近发生时间与次数，且账目不含用户检索词/密钥
+            const adminRes = await adminCostsGET(new NextRequest('https://test.local/api/admin/costs', {
+                headers: { cookie: `awd_admin=${process.env.AWD_ADMIN_TOKEN}` },
+            }));
+            assert.strictEqual(adminRes.status, 200);
+            const adminJson = await adminRes.json();
+            assert.strictEqual(adminJson.pkulawCreditsAlert.active, true);
+            assert.strictEqual(adminJson.pkulawCreditsAlert.count, 4);
+            assert.ok(adminJson.pkulawCreditsAlert.lastSeenAt);
+            assert.strictEqual(adminJson.accounts.find((a: { service: string }) => a.service === 'pkulaw').alerting, true);
+            const auditDump = JSON.stringify(getDb().prepare('SELECT detail FROM admin_audit WHERE action = ?').all(AUDIT_EXHAUSTED));
+            assert.ok(!auditDump.includes(SECRET_QUERY) && !auditDump.includes('test-pku-token'), '审计记录不含检索词和密钥');
+
+            // 3) 恢复：下一笔检索成功 → 写一条 pkulaw_credits_recovered，并发一封已恢复通知；再成功一次不重复写
+            pkulawRaw = null;
+            res = await gatewayPOST(
+                gwReq('pkulaw', 'get_article', { args: { title: '民法典', number: '509' } }, apiKey, newIdem()),
+                gwParams('pkulaw', 'get_article')
+            );
+            assert.strictEqual(res.status, 200);
+            await waitForPkulawNotifications();
+            const statusRecovered = getPkulawCreditsAlertStatus();
+            assert.strictEqual(statusRecovered.active, false);
+            assert.ok(statusRecovered.recoveredAt);
+            const recoveredRows = getDb().prepare('SELECT detail FROM admin_audit WHERE action = ?').all(AUDIT_RECOVERED);
+            assert.strictEqual(recoveredRows.length, 1, '恢复后应写一条已恢复记录');
+            assert.strictEqual(mailMock.mails.length, 2, '恢复后应发 1 封已恢复通知');
+            assert.ok(mailMock.mails[1].subject.includes('已恢复'));
+
+            // 再成功一次：不再重复写恢复记录或发信
+            res = await gatewayPOST(
+                gwReq('pkulaw', 'get_article', { args: { title: '民法典', number: '510' } }, apiKey, newIdem()),
+                gwParams('pkulaw', 'get_article')
+            );
+            assert.strictEqual(res.status, 200);
+            await waitForPkulawNotifications();
+            assert.strictEqual(
+                (getDb().prepare('SELECT COUNT(*) AS c FROM admin_audit WHERE action = ?').get(AUDIT_RECOVERED) as { c: number }).c,
+                1
+            );
+            assert.strictEqual(mailMock.mails.length, 2);
+
+            // 4) 恢复后再次出现 900001（新的一轮，HTTP 402）→ 开启新一轮并重新发出提醒，同样返回脱敏 MCP 错误包
+            pkulawStatus = 402;
+            const prevHandler = vendorHandlers['apim-gateway.pkulaw.com'];
+            vendorHandlers['apim-gateway.pkulaw.com'] = () =>
+                new Response('{"code":900001,"message":"法宝 MCP 积分不足"}', { status: 402 });
+            try {
+                res = await gatewayPOST(
+                    gwReq('pkulaw', 'search_article', { args: { text: '新一轮测试' } }, apiKey, newIdem()),
+                    gwParams('pkulaw', 'search_article')
+                );
+                assert.strictEqual(res.status, 200);
+                body = await res.json();
+                assert.strictEqual(body.billing.chargedCents, 0);
+                parseSanitizedErrorText(body.data.raw);
+                await waitForPkulawNotifications();
+                const round2 = getPkulawCreditsAlertStatus();
+                assert.strictEqual(round2.active, true);
+                assert.strictEqual(round2.count, 1, '新一轮计数重新从 1 开始');
+                assert.strictEqual(round2.totalCount, 5, '历史总次数累计');
+                assert.strictEqual(mailMock.mails.length, 3, '新一轮应再次发出内部提醒');
+            } finally {
+                vendorHandlers['apim-gateway.pkulaw.com'] = prevHandler;
+                pkulawStatus = 200;
+            }
+            // 清理回干净状态，免影响后续用例
+            getDb().prepare('DELETE FROM admin_audit WHERE action IN (?, ?)').run(AUDIT_EXHAUSTED, AUDIT_RECOVERED);
+            resetPkulawAlertStateForTests();
+            ok('法宝 900001 监控：全形态识别不扣费、中英白话提示、同轮去重、后台可见时间与次数、恢复写已恢复、不含检索词与密钥');
+        } finally {
+            pkulawRaw = null;
+            pkulawStatus = 200;
+            mailMock.stop();
+            if (prevAlertEmail === undefined) delete process.env.AWD_COST_ALERT_EMAIL;
+            else process.env.AWD_COST_ALERT_EMAIL = prevAlertEmail;
+            if (prevAdminToken === undefined) delete process.env.AWD_ADMIN_TOKEN;
+            else process.env.AWD_ADMIN_TOKEN = prevAdminToken;
+        }
+    }
 }
 
 // ===========================================================================

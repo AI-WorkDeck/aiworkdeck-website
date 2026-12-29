@@ -40,12 +40,24 @@ interface SnapshotView {
     source: 'auto' | 'manual';
 }
 
+interface PkulawCreditsAlertStatus {
+    active: boolean;
+    roundId: string | null;
+    firstSeenAt: string | null;
+    lastSeenAt: string | null;
+    count: number;
+    totalCount: number;
+    lastOp: string | null;
+    alertedAt: string | null;
+    recoveredAt: string | null;
+}
+
 interface CostAccountView {
     service: string;
     name: string;
     kind: 'prepaid' | 'subscription';
     currency: CostCurrency;
-    autoSource: 'openrouter' | 'aliyun_bss' | 'aliyun_bss_gongfu' | null;
+    autoSource: 'openrouter' | 'aliyun_bss' | 'aliyun_bss_gongfu' | 'pkulaw_account' | null;
     checkHint: string;
     balanceMinor: number | null;
     balanceAt: string | null;
@@ -61,6 +73,7 @@ interface CostAccountView {
     alerting: boolean;
     renewals: { name: string; id: string; endsAt: string }[];
     autoConfigured: boolean;
+    creditAlert?: PkulawCreditsAlertStatus;
     snapshots: SnapshotView[];
 }
 
@@ -102,6 +115,7 @@ interface CostsData {
     gatewayDetail: GatewayCostRow[];
     gatewayCurrency: CostCurrency;
     openrouterSettlement?: OpenrouterSettlement;
+    pkulawCreditsAlert?: PkulawCreditsAlertStatus;
     alertMailConfigured: boolean;
     storage: { relay: RelayStorageUsage | null; oss: RelayOssUsage | null };
 }
@@ -273,12 +287,20 @@ export function CostLedger() {
     }
 
     const alerting = data.accounts.filter((a) => a.alerting);
+    const pkulawAlert = data.pkulawCreditsAlert;
     const needInit = data.accounts.filter(
         (a) => a.kind === 'prepaid' && a.balanceMinor === null && !a.autoConfigured
     );
 
     return (
         <>
+            {pkulawAlert?.active && (
+                <Notice tone="danger">
+                    北大法宝平台积分不足（900001）：本轮已发生 {pkulawAlert.count} 次，最近一次于{' '}
+                    {fmtTime(pkulawAlert.lastSeenAt)}。用户侧法条与案例检索当前不可用，请尽快在
+                    mcp.pkulaw.com 补充积分。
+                </Notice>
+            )}
             {alerting.length > 0 && (
                 <Notice tone="danger">
                     {alerting.length} 项快用完或快到期：
@@ -321,12 +343,15 @@ export function CostLedger() {
                     </Thead>
                     <tbody>
                         {data.accounts.map((a) => {
+                            const creditExhausted = a.creditAlert?.active === true;
                             const tone: Tone = a.alerting ? 'danger' : a.daysLeft === null ? 'muted' : 'ok';
-                            const statusText = a.alerting
-                                ? '需要充值/续费'
-                                : a.daysLeft === null
-                                  ? '缺数据'
-                                  : '正常';
+                            const statusText = creditExhausted
+                                ? '积分不足 (900001)'
+                                : a.alerting
+                                  ? '需要充值/续费'
+                                  : a.daysLeft === null
+                                    ? '缺数据'
+                                    : '正常';
                             const isOpen = open === a.service;
                             return (
                                 <Fragment key={a.service}>
@@ -341,6 +366,17 @@ export function CostLedger() {
                                                     ? ` · 手动记于 ${fmtDate(a.balanceAt)}`
                                                     : ''}
                                             </span>
+                                            {a.creditAlert?.lastSeenAt && (
+                                                <span
+                                                    className={`block text-[11px] mt-0.5 ${
+                                                        a.creditAlert.active ? 'text-red-600 font-medium' : 'text-neutral-gray-medium'
+                                                    }`}
+                                                >
+                                                    {a.creditAlert.active
+                                                        ? `900001 积分不足：最近 ${fmtTime(a.creditAlert.lastSeenAt)} · 本轮 ${a.creditAlert.count} 次（累计 ${a.creditAlert.totalCount} 次）`
+                                                        : `最近 900001：${fmtTime(a.creditAlert.lastSeenAt)}（共 ${a.creditAlert.count} 次，已于 ${fmtTime(a.creditAlert.recoveredAt)} 恢复）`}
+                                                </span>
+                                            )}
                                             {a.renewals.map((r) => (
                                                 <span key={r.id} className="block text-[11px] text-red-600 mt-0.5">
                                                     {fmtDate(r.endsAt)} 自动续费：{r.name} {r.id}

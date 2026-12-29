@@ -230,4 +230,55 @@ await check('expiry: first seen 2 days before the end gives one mail, and more t
     assert.match(sent[0].text, /yundisk cn-beijing d-late/);
 });
 
+await check('pkulaw free balance inquiry (get_points_balance): auto refresh and low-balance alert in points', async () => {
+    const prevFetch = globalThis.fetch;
+    const PKU_TOKEN = 'synthetic-pkulaw-token-never-leak';
+    process.env.GW_PKULAW_TOKEN = PKU_TOKEN;
+    let pkuResponse = () =>
+        new Response(JSON.stringify({ jsonrpc: '2.0', id: '1', result: { structuredContent: { available_points: 8000 } } }), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+        });
+    globalThis.fetch = (async (url: string | URL, init?: RequestInit) => {
+        if (String(url) === 'https://apim-gateway.pkulaw.com/pkulaw-account/mcp') {
+            const h = new Headers(init?.headers);
+            assert.equal(h.get('authorization'), `Bearer ${PKU_TOKEN}`);
+            return pkuResponse();
+        }
+        return prevFetch(url, init);
+    }) as typeof fetch;
+
+    try {
+        reset(quiet(), quiet());
+        const r1 = await refreshAutoBalances(NOW);
+        assert.ok(r1.refreshed.some((x) => x.service === 'pkulaw' && x.balanceMinor === 8000));
+        assert.equal(view('pkulaw').alerting, false);
+        assert.equal((await maybeSendCostAlert(listCostAccounts(NOW), NOW)).reason, 'no_alerts');
+
+        // SSE + 低于 5000 点底线 → 触发预警，邮件按「点」展示而不是「¥」
+        pkuResponse = () =>
+            new Response(
+                'event: message\ndata: ' +
+                    JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: '1',
+                        result: { content: [{ type: 'text', text: JSON.stringify({ balance: 4500 }) }] },
+                    }) +
+                    '\n\n',
+                { status: 200, headers: { 'content-type': 'text/event-stream' } }
+            );
+        const r2 = await refreshAutoBalances(NOW + HOUR);
+        assert.ok(r2.refreshed.some((x) => x.service === 'pkulaw' && x.balanceMinor === 4500));
+        assert.equal(view('pkulaw').belowFloor, true);
+        assert.equal(view('pkulaw').alerting, true);
+        const alertRes = await maybeSendCostAlert(listCostAccounts(NOW + HOUR), NOW + HOUR);
+        assert.equal(alertRes.sent, true);
+        assert.match(mails[0].text, /北大法宝[^\n]*余额 4500 点，已到底线 5000 点/);
+        assert.doesNotMatch(mails[0].text, new RegExp(PKU_TOKEN));
+    } finally {
+        delete process.env.GW_PKULAW_TOKEN;
+        globalThis.fetch = prevFetch;
+    }
+});
+
 console.log(`PASS ${passed} cost-burn checks; Aliyun and mail are faked`);
