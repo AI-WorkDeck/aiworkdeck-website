@@ -16,7 +16,7 @@ import { currentVersionPath } from './version-links-cn';
  */
 const TEXT: Record<'zh' | 'en', { note: string; title: string; corrections: string[] }> = {
     zh: {
-        note: '更新日期：{published}；生效日期：{effective}。本次更正了服务器日志、联网服务返回结果、产品反馈处理和出境情形的说明，补充了云端使用记录的说明，补充了保存期限，并写明自生效日起用 AI 协助归类产品反馈；详见[更正说明]({corrections})，生效前适用[现行版本]({current})。',
+        note: '更新日期：{published}；生效日期：{effective}。本次更正了服务器日志、联网服务返回结果、产品反馈处理和出境情形的说明，补充了云端使用记录的说明，补充了保存期限，并写明自生效日起用 AI 协助归类产品反馈；详见[更正说明]({corrections})，生效前适用[此前版本]({current})。',
         title: '更正说明',
         corrections: [
             '{published}更正：2026 年 12 月 24 日以前，你使用 Office 插件或通过接口（API）调用云端 AI 时，部分提问、AI 回答和对话标题的文字曾写入我们的服务器运行日志，表格搜索文字和查找词也可能曾写入；删除会话时，日志里的这些文字没有同时删除。案件库自动标签功能的部分 AI 结果也曾写入。除表格搜索文字和查找替换中的查找词（将于【表格及查找词停止日】停止）外，2026 年 12 月 24 日起已停止记录这些内容；此前已记下的尚未删除，按日志期限删除，因必要核查暂时保留的除外，见隐私政策第八条。仍有三处：官网「AI 帮写 Skill」的结果未通过检查或中途中断时，回答前 200 字仍会进入出错日志，将于【帮写停止日】停止。工具参数格式出错时，会把参数的前 200 字写入日志，将于【工具参数停止日】停止。桌面版写在你电脑上的日志，自 0.98.0 版起不再记录提问和 AI 回答，旧版本不变。',
@@ -26,7 +26,7 @@ const TEXT: Record<'zh' | 'en', { note: string; title: string; corrections: stri
         ],
     },
     en: {
-        note: 'Updated: {published}. Effective: {effective}. This update corrects how we describe server logs, results returned by online services, the handling of product feedback and cross-border transfers, describes cloud usage records, adds retention periods, and states that AI will help classify product feedback from the effective date. See the [corrections]({corrections}); the [current version]({current}) applies until then.',
+        note: 'Updated: {published}. Effective: {effective}. This update corrects how we describe server logs, results returned by online services, the handling of product feedback and cross-border transfers, describes cloud usage records, adds retention periods, and states that AI will help classify product feedback from the effective date. See the [corrections]({corrections}); the [earlier version]({current}) applied until then.',
         title: 'Corrections',
         corrections: [
             'Correction dated {published}: before 24 December 2026, when you used the Office add-in or called our cloud AI through the API, the text of some questions, AI answers and conversation titles was written to our server operating logs, and spreadsheet search and find terms may also have been written there. Deleting a conversation did not remove that text from the logs. Some AI results from automatic tagging in the case library were also written to the logs. Apart from spreadsheet search terms and find-and-replace search terms (until 【spreadsheet and find terms stop date】), this stopped on 24 December 2026. Entries already recorded have not been deleted and will be deleted under the log retention periods, except those kept temporarily for a necessary review; see clause 8 of the Privacy Policy. Three exceptions remain. When a result from "AI-assisted Skill drafting" on the website fails checks or is interrupted, the first 200 characters of the answer still go into the error log, until 【Skill drafting stop date】. When a tool\'s parameters are malformed, the first 200 characters of the parameters are written to the log, until 【tool parameters stop date】. The desktop app\'s logs on your own computer stop recording questions and AI answers from version 0.98.0; older versions are unchanged.',
