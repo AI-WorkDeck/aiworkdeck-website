@@ -1851,6 +1851,10 @@
             "workaround": "Une version ultérieure corrigera ce problème et supprimera ce qui est resté. D'ici là, pensez-y avant de céder l'ordinateur ou de vous en débarrasser."
           },
           {
+            "what": "Sous Windows, quittez [[brand]] avant d'éteindre ou de redémarrer l'ordinateur, ou d'installer une nouvelle version.",
+            "workaround": "Si vous le faites alors que l'application est ouverte, dans de rares cas, les enregistrements de projets qu'elle conserve sur cet ordinateur peuvent être endommagés, et l'application peut ne plus s'ouvrir ou ne plus afficher votre liste de fichiers. Les fichiers déjà enregistrés dans les dossiers de projet que vous avez choisis vous-même ne sont pas affectés. Les fichiers d'un « Projet temporaire » restent aussi sur cet ordinateur, mais l'application peut ne pas les afficher. Dans ce cas, ne supprimez pas les données de l'application et contactez-nous d'abord."
+          },
+          {
             "what": "Après avoir renommé un dossier, si vous créez un nouveau dossier avec l'ancien nom, ajouter un fichier portant un nom déjà utilisé dans le dossier renommé peut afficher « un fichier portant ce nom existe déjà ».",
             "workaround": "Donnez un autre nom au fichier et il sera ajouté. (Uniquement les projets dont les fichiers sont conservés dans l'application.)"
           },

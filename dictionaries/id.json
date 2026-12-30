@@ -1811,6 +1811,10 @@
             "workaround": "Versi mendatang akan memperbaiki hal ini dan menghapus yang tertinggal. Sampai saat itu, ingatlah hal ini sebelum Anda menyerahkan komputer kepada orang lain atau membuangnya."
           },
           {
+            "what": "Di Windows, keluar dari [[brand]] sebelum Anda mematikan atau memulai ulang komputer, atau memasang versi baru.",
+            "workaround": "Jika Anda melakukannya saat aplikasi terbuka, dalam kasus yang jarang terjadi catatan proyek yang disimpan aplikasi di komputer ini dapat rusak, dan aplikasi mungkin tidak dapat dibuka atau tidak menampilkan daftar berkas Anda. Berkas yang sudah tersimpan di folder proyek yang Anda pilih sendiri tidak terpengaruh. Berkas di “Proyek sementara” juga tetap ada di komputer ini, tetapi aplikasi mungkin tidak menampilkannya. Jika ini terjadi, jangan hapus data aplikasi. Hubungi kami terlebih dahulu."
+          },
+          {
             "what": "Setelah folder diganti namanya, jika Anda membuat folder baru dengan nama lama, menambahkan berkas dengan nama yang sudah dipakai di folder yang diganti namanya mungkin memunculkan “berkas dengan nama ini sudah ada”.",
             "workaround": "Beri nama lain pada berkas itu dan berkas akan bisa masuk. (Hanya proyek yang berkasnya disimpan di dalam aplikasi.)"
           },

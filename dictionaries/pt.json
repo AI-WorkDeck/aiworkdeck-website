@@ -1851,6 +1851,10 @@
             "workaround": "Uma versão posterior corrigirá isso e removerá o que ficou para trás. Até lá, lembre-se disso antes de entregar o computador a outra pessoa ou de se desfazer dele."
           },
           {
+            "what": "No Windows, saia do [[brand]] antes de desligar ou reiniciar o computador ou de instalar uma nova versão.",
+            "workaround": "Se você fizer isso com o aplicativo aberto, em casos raros os registros de projetos que ele mantém neste computador podem ser danificados, e o aplicativo pode não abrir ou não mostrar sua lista de arquivos. Os arquivos já salvos nas pastas de projeto que você mesmo escolheu não são afetados. Os arquivos de um “Projeto temporário” também permanecem neste computador, mas o aplicativo pode não mostrá-los. Se isso acontecer, não exclua os dados do aplicativo. Fale conosco primeiro."
+          },
+          {
             "what": "Depois de renomear uma pasta, se você criar uma nova pasta com o nome antigo, adicionar um arquivo com um nome já usado na pasta renomeada pode mostrar “já existe um arquivo com este nome”.",
             "workaround": "Dê outro nome ao arquivo e ele será adicionado. (Apenas em projetos cujos arquivos ficam guardados no aplicativo.)"
           },

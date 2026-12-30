@@ -1841,6 +1841,10 @@
             "workaround": "Eine spätere Version wird dies beheben und das Zurückgebliebene entfernen. Denken Sie bis dahin daran, bevor Sie den Computer weitergeben oder entsorgen."
           },
           {
+            "what": "Beenden Sie [[brand]] unter Windows, bevor Sie den Computer herunterfahren, neu starten oder eine neue Version installieren.",
+            "workaround": "Wenn Sie dies bei geöffneter App tun, können in seltenen Fällen die Projektaufzeichnungen beschädigt werden, die die App auf diesem Computer speichert. Die App lässt sich dann möglicherweise nicht öffnen oder zeigt Ihre Dateiliste nicht an. Dateien, die bereits in von Ihnen selbst gewählten Projektordnern gespeichert sind, sind nicht betroffen. Auch Dateien in einem „Temporären Projekt“ bleiben auf diesem Computer, werden in der App aber möglicherweise nicht angezeigt. Löschen Sie in diesem Fall nicht die Daten der App, sondern wenden Sie sich zuerst an uns."
+          },
+          {
             "what": "Wenn Sie nach dem Umbenennen eines Ordners einen neuen Ordner mit dem alten Namen anlegen, kann beim Hinzufügen einer Datei, deren Name im umbenannten Ordner schon verwendet wird, „Eine Datei mit diesem Namen ist bereits vorhanden“ erscheinen.",
             "workaround": "Geben Sie der Datei einen anderen Namen, dann wird sie hinzugefügt. (Nur bei Projekten, deren Dateien in der App gespeichert sind.)"
           },

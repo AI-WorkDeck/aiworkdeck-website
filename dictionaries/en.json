@@ -1841,6 +1841,10 @@
             "workaround": "A later version will fix this and remove what was left behind. Until then, keep this in mind before you hand over or dispose of the computer."
           },
           {
+            "what": "On Windows, quit [[brand]] before you shut down, restart or install a new version.",
+            "workaround": "If you do any of these while the app is open, in rare cases the project records it keeps on this computer may be damaged, and the app may not open or may not show your file list. Files already saved in project folders you chose yourself are not affected. Files in a Temporary project also stay on this computer, but the app may not show them. If this happens, do not delete the app's data. Contact us first."
+          },
+          {
             "what": "After a folder is renamed, if you create a new folder with the old name, adding a file with a name already used in the renamed folder may say \"a file with this name already exists\".",
             "workaround": "Give the file another name and it goes in. (Only projects whose files are stored in the app.)"
           },

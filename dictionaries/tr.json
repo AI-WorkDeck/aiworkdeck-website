@@ -1811,6 +1811,10 @@
             "workaround": "Sonraki bir sürüm bunu düzeltecek ve geride kalanları kaldıracak. O zamana kadar, bilgisayarı başkasına vermeden veya elden çıkarmadan önce bunu göz önünde bulundurun."
           },
           {
+            "what": "Windows’ta bilgisayarı kapatmadan, yeniden başlatmadan veya yeni bir sürüm yüklemeden önce [[brand]] uygulamasından çıkın.",
+            "workaround": "Bunlardan birini uygulama açıkken yaparsanız, nadir durumlarda uygulamanın bu bilgisayarda tuttuğu proje kayıtları zarar görebilir ve uygulama açılmayabilir ya da dosya listenizi göstermeyebilir. Kendi seçtiğiniz proje klasörlerine önceden kaydedilmiş dosyalar etkilenmez. “Geçici proje” içindeki dosyalar da bu bilgisayarda kalır, ancak uygulama bunları göstermeyebilir. Böyle bir durumda uygulamanın verilerini silmeyin, önce bizimle iletişime geçin."
+          },
+          {
             "what": "Bir klasör yeniden adlandırıldıktan sonra eski adla yeni bir klasör oluşturursanız, yeniden adlandırılan klasörde zaten kullanılan bir adla dosya eklediğinizde bu adda bir dosya zaten var denebilir.",
             "workaround": "Dosyaya başka bir ad verin, eklenir. (Yalnızca dosyaları uygulamada tutulan projeler.)"
           },
