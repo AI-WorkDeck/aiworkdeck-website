@@ -3,6 +3,8 @@ import type { NextRequest } from 'next/server';
 import {
     extractGeoCountry,
     i18n,
+    isLocaleNotOffered,
+    isRealLanguageTag,
     LANG_COOKIE,
     matchCountryToLocale,
     matchLanguageTagToLocale,
@@ -10,6 +12,7 @@ import {
 import Negotiator from 'negotiator';
 import { SITE_ID } from '@/lib/site-config';
 import { isWishPath, WISH_URL } from '@/lib/wish-link';
+import { isOffered } from '@/lib/features';
 
 export function resolveRequestLocale(request: NextRequest): string {
     const cookieLang = request.cookies.get(LANG_COOKIE)?.value;
@@ -93,7 +96,8 @@ function handleApiCors(request: NextRequest): NextResponse {
  * 被 locale 重定向补成 `/zh/captcha-embed` 会落进 `[lang]` 路由 404，
  * 而且 iframe 里跟随的每一跳都是桌面端登录页上的一次白屏。
  */
-const LOCALE_FREE_PAGES = ['/captcha-embed', '/mobile-account', '/web', '/app'];
+// /update/ holds files for installed apps, served by nginx (docs/self-hosting.md). A request that arrives here gets a plain 404.
+const LOCALE_FREE_PAGES = ['/captcha-embed', '/mobile-account', '/web', '/app', '/update'];
 
 /** 跨站链接带的参数：?site=<id>。命中即种 cookie；手机公开页面保留参数。 */
 const SITE_COOKIE = 'awd_site';
@@ -132,6 +136,10 @@ function handleSiteOptIn(request: NextRequest) {
 export function middleware(request: NextRequest) {
     const pathname = request.nextUrl.pathname;
 
+    // A part the brand leaves out has no API either.
+    if (/^\/api\/(community|quiz)\//.test(pathname) && !isOffered(pathname.slice(4))) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+    if (pathname.startsWith('/api/quiz/')) return NextResponse.next();
+
     // Relay verifies the serving deployment before displaying any remote admin data.
     // 裸 /api/transparency 也要在这里放行：matcher 的 /api/transparency/:path* 会匹配它，漏掉就会被下面的
     // locale 重定向 307 到 /zh/api/transparency，国际站就永远读不到国内站的报表。
@@ -159,6 +167,12 @@ export function middleware(request: NextRequest) {
         return NextResponse.next();
     }
 
+    // Pages the brand leaves out (lib/features.ts): show the site's own 404 page.
+    const [, first = '', ...tail] = pathname.split('/');
+    if ((i18n.locales as readonly string[]).includes(first) && !isOffered(`/${tail.join('/')}`)) {
+        return NextResponse.rewrite(new URL(`/${first}/not-offered`, request.url));
+    }
+
     // Check if there is any supported locale in the pathname
     const pathnameIsMissingLocale = i18n.locales.every(
         (locale) => !pathname.startsWith(`/${locale}/`) && pathname !== `/${locale}`
@@ -168,11 +182,18 @@ export function middleware(request: NextRequest) {
     // locale instead of a 404 (POLISH Q16). Only tag-shaped first segments, so ordinary paths are untouched.
     if (pathnameIsMissingLocale) {
         const [first = '', ...rest] = pathname.slice(1).split('/');
-        const alias = /^[a-z]{2,3}(?:[-_][a-z0-9]{2,8})+$/i.test(first) ? matchLanguageTagToLocale(first) : null;
+        const isTag = /^[a-z]{2,3}(?:[-_][a-z0-9]{2,8})+$/i.test(first);
+        const alias = isTag ? matchLanguageTagToLocale(first) : null;
         if (alias) {
             const url = request.nextUrl.clone();
             url.pathname = `/${alias}${rest.length ? `/${rest.join('/')}` : ''}`;
             return NextResponse.redirect(url, 308);
+        }
+        // Old or foreign links to a language the brand does not offer (/en, /en-US). Not permanent: it may offer it later.
+        if (isLocaleNotOffered((isRealLanguageTag(first) ? first.split(/[-_]/)[0] : first).toLowerCase())) {
+            const url = request.nextUrl.clone();
+            url.pathname = `/${[resolveRequestLocale(request), ...rest].join('/')}`;
+            return NextResponse.redirect(url);
         }
     }
 
@@ -203,11 +224,14 @@ export function middleware(request: NextRequest) {
 // 被 locale 重定向后爬虫只能拿到 307（`/sitemap.xml` 从前就是 307 → `/zh/sitemap.xml` → 404）。
 // og.png 其实已被下面的图片扩展名规则兜住，仍显式列出——它是分享卡片的唯一图源，
 // 将来有人改那条扩展名正则时，这一行是提醒。
+// /web/assets/、/web/editor/、/web/licenses/ 为网页版静态子资源，直接跳过中间件，避免大文件
+// 每次穿过 Edge/Node 中间件；入口 /web 与 /web/ 仍经过中间件，保证 ?site=intl 跨站 cookie 正常落盘。
 export const config = {
     matcher: [
-        '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|llms.txt|og.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4|webm)$).*)',
+        '/((?!api|_next/static|_next/image|web/assets/|web/editor/|web/licenses/|favicon.ico|robots.txt|sitemap.xml|llms.txt|og.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4|webm)$).*)',
         '/api/admin/:path*',
         '/api/community/:path*',
+        '/api/quiz/:path*',
         '/api/transparency/:path*',
         // Vault attachments (up to 50 MiB) bypass middleware: Next buffers proxied bodies and truncates them at 10 MB.
         // No CORS is lost: the plugin CORS here only allows GET/POST, and the upload is a PUT from the desktop backend.

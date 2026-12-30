@@ -1,0 +1,10 @@
+/* SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The same variables that next/font sets in google.ts. */
+.npm-fonts {
+  --font-interface: 'Inter Variable';
+  --font-display-serif: 'Instrument Serif';
+  --font-display-serif-cjk: 'Noto Serif SC Variable';
+  font-family: 'Inter Variable';
+  font-style: normal;
+}

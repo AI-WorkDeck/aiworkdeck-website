@@ -1,24 +1,19 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
-
-import { requireFilled } from './open-values';
-import fs from 'node:fs';
-import path from 'node:path';
+/**
+ * Legal texts come from the brand folder (legal/<site>/<language>/*.md; the README in the default brand's legal folder
+ * describes the format). `npm run brand` turns them into JSON files that become part of the build.
+ */
 import type { Locale } from '@/i18n-config';
-import { toBaseLocale } from '@/i18n-config';
-import { SITE_ID } from '@/lib/site-config';
+import available from '@/lib/brand-legal.generated.json';
+import { brandTexts } from '@/lib/brand-text';
+import { SITE_ID, SITE_LEGAL_EFFECTIVE_DATE, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
+import { cnCorrections, withCnMobile, withCnRecords, withCnReturnedContent, withCnTerms, withDeletedBackups } from '@/lib/changes-cn.generated';
+import { withFreeCreditRule, withPrivacyAdditions } from '@/lib/operator-change.generated';
 import type { LegalDocument } from './types';
 import { legalShownIn, legalShownNote } from './shown-language';
-import { privacyZh } from './privacy-zh';
-import { privacyEn } from './privacy-en';
-import { privacyIntlZh } from './privacy-intl-zh';
-import { privacyIntlEn } from './privacy-intl-en';
-import { termsZh } from './terms-zh';
-import { termsEn } from './terms-en';
-import { termsIntlZh } from './terms-intl-zh';
-import { termsIntlEn } from './terms-intl-en';
 
-export type LegalDocKind = 'privacy' | 'terms';
+export type LegalDocKind = 'privacy' | 'terms' | 'mobile-privacy';
 
 /**
  * Reference-translation disclaimer shown on legal pages whenever rendered in a
@@ -47,67 +42,37 @@ export const LEGAL_REFERENCE_NOTICE: Record<Locale, string> = {
     ar: 'تُقدَّم هذه الوثيقة القانونية كمرجع فقط. وفي حال وجود أي تعارض، يُعتد بالنسخة الصينية أو الإنجليزية.',
 };
 
-function isLegalDocument(val: unknown): val is LegalDocument {
-    if (!val || typeof val !== 'object') return false;
-    const doc = val as Record<string, unknown>;
-    return (
-        typeof doc.title === 'string' &&
-        typeof doc.intro === 'string' &&
-        Array.isArray(doc.highlights) &&
-        Array.isArray(doc.sections)
-    );
-}
+const languagesOf = (kind: LegalDocKind): string[] => (available as Record<string, Record<string, string[]>>)[SITE_ID]?.[kind] ?? [];
 
-function getBaseLegalDoc(kind: LegalDocKind, base: 'zh' | 'en'): LegalDocument {
-    if (SITE_ID === 'intl') {
-        if (kind === 'privacy') return base === 'zh' ? privacyIntlZh : privacyIntlEn;
-        return base === 'zh' ? termsIntlZh : termsIntlEn;
-    }
-    if (kind === 'privacy') return base === 'zh' ? privacyZh : privacyEn;
-    return base === 'zh' ? termsZh : termsEn;
+/** terms and privacy always exist; mobile-privacy only if the brand has it. */
+export const hasLegalDoc = (kind: LegalDocKind): boolean => languagesOf(kind).length > 0;
+
+/** The default brand's new mainland text; it exists in Chinese and English. */
+function withCnChanges(kind: LegalDocKind, doc: LegalDocument, lang: Locale): LegalDocument {
+    if (SITE_ID !== 'cn' || (lang !== 'zh' && lang !== 'en')) return doc;
+    if (kind === 'terms') return withCnTerms(doc, lang);
+    if (kind === 'mobile-privacy') return withDeletedBackups(withCnMobile(doc, lang), lang);
+    const changed = withDeletedBackups(withCnReturnedContent(withCnRecords(doc, lang), lang), lang), corrections = cnCorrections(lang);
+    return corrections ? { ...changed, sections: [...changed.sections, corrections] } : changed;
 }
 
 /**
- * Lookup chain:
- *   `<doc>-<slug>` (or `<doc>-intl-<slug>` on intl site) -> (`zh-hant` -> `zh`) -> `en`
+ * The text for a visitor's language; without one, Chinese for Traditional Chinese, then English, then Chinese.
+ * version `current`: the text in force until the default brand's new mainland text applies.
  */
-export async function loadLegalDoc(
-    kind: LegalDocKind,
-    lang: Locale
-): Promise<{ doc: LegalDocument; referenceNotice?: string }> {
-    if (SITE_ID === 'intl') requireFilled(`国际站的 ${kind}`, [getBaseLegalDoc(kind, 'zh'), getBaseLegalDoc(kind, 'en')]);
-    // 译文还没跟上：整页用英文（繁体用简体）
-    const shownIn = legalShownIn(lang);
-    if (shownIn) return { doc: { ...getBaseLegalDoc(kind, shownIn), shownIn }, referenceNotice: legalShownNote(lang) };
-    if (lang === 'zh' || lang === 'en') {
-        return { doc: getBaseLegalDoc(kind, lang) };
-    }
-
-    const candidates =
-        SITE_ID === 'intl'
-            ? [`${kind}-intl-${lang}`, `${kind}-${lang}`]
-            : [`${kind}-${lang}`];
-
-    for (const fileKey of candidates) {
-        const absPath = path.join(process.cwd(), 'content', 'legal', `${fileKey}.ts`);
-        if (!fs.existsSync(absPath)) continue;
-        try {
-            const mod = (await import(`./${fileKey}`)) as Record<string, unknown>;
-            const found = [mod.default, ...Object.values(mod)].find(isLegalDocument);
-            if (found) {
-                return {
-                    doc: found,
-                    referenceNotice: LEGAL_REFERENCE_NOTICE[lang],
-                };
-            }
-        } catch {
-            // Fall through to base locale fallback
-        }
-    }
-
-    const fallbackBase = toBaseLocale(lang);
+export async function loadLegalDoc(kind: LegalDocKind, lang: Locale, version: 'new' | 'current' = 'new'): Promise<{ doc: LegalDocument; referenceNotice?: string }> {
+    // 译文还没跟上：整页用英文（繁体用简体），内容与那种语言的页面完全相同
+    const shownIn = version === 'new' ? legalShownIn(lang) : null;
+    if (shownIn) return { doc: { ...(await loadLegalDoc(kind, shownIn)).doc, shownIn }, referenceNotice: legalShownNote(lang) };
+    const languages = languagesOf(kind);
+    const language = [lang, ...(lang === 'zh-hant' ? ['zh'] : []), 'en', 'zh', ...languages].find(l => languages.includes(l));
+    const file: { default: LegalDocument } = await import(`@/brand-assets/legal/${SITE_ID}/${kind}.${language}.json`);
+    // Names in the language of the text, not of the visitor.
+    const doc = brandTexts(file.default, language!);
+    const dated = { ...doc, effectiveLabel: doc.effectiveLabel || (kind === 'terms' ? SITE_LEGAL_EFFECTIVE_DATE : SITE_PRIVACY_EFFECTIVE_DATE) };
+    const changed = version === 'new' ? withCnChanges(kind, dated, lang) : dated;
     return {
-        doc: getBaseLegalDoc(kind, fallbackBase),
-        referenceNotice: LEGAL_REFERENCE_NOTICE[lang],
+        doc: version === 'new' && kind === 'privacy' ? withPrivacyAdditions(changed, lang) : version === 'new' && kind === 'terms' ? withFreeCreditRule(changed, lang) : changed,
+        ...(lang === 'zh' || lang === 'en' ? {} : { referenceNotice: LEGAL_REFERENCE_NOTICE[lang] }),
     };
 }

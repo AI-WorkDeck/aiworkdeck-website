@@ -29,7 +29,7 @@ const userId = crypto.randomUUID();
 // 会员成长值算术专用账户：流水是手工种的精确数，不与共享账户的余额断言互扰
 const memberId = crypto.randomUUID();
 const createdAt = new Date().toISOString();
-// The accounts are from before 2027-01-05: only those have levels
+// The accounts are from before FREE_CREDIT_RULE_DATE: only those have levels
 fs.writeFileSync(
   path.join(cwd, 'data', 'users.json'),
   JSON.stringify([
@@ -632,7 +632,7 @@ console.log('\n[7] POST /api/account/redeem');
     assert.ok(c.origin.startsWith('https://'), `${id} origin 必须是 https`);
     assert.ok(['CNY', 'USD'].includes(c.currency), `${id} 币种取值非法`);
     assert.ok(['wxpay', 'stripe'].includes(c.paymentChannel), `${id} 支付通道取值非法`);
-    assert.ok(c.otherSite.id !== id, `${id} 的 otherSite 不能指向自己`);
+    assert.ok(c.otherSite!.id !== id, `${id} 的 otherSite 不能指向自己`);
   }
   ok('两站配置结构完整，互指对方');
 

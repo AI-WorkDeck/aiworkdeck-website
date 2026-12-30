@@ -4,7 +4,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { generateJoinCode } from './join-code';
 import { SITE_ID } from './site-config';
-import { applyServicePrices, SPEECH_CORRECTION } from './gateway/price-migration';
+import { applyServicePrices, SPEECH_CORRECTION, OCR_IPR_PRICES, applyLegalDataPrices, applyQichachaTenderPrices } from './gateway/price-migration';
 
 /**
  * 统一 SQLite 存储层（PR-W0）。
@@ -2075,7 +2075,7 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       CREATE INDEX IF NOT EXISTS idx_terms_agreement_user ON terms_agreement(userId);
       CREATE TRIGGER IF NOT EXISTS terms_agreement_no_update BEFORE UPDATE ON terms_agreement
         BEGIN SELECT RAISE(ABORT, 'terms_agreement rows are never changed'); END;
-      -- 北京公富的老账户换约时对个人信息出境的单独同意和撤回：每次一行，与换约记录分开，只加不改，注销后仍保留。
+      -- 境内公司的老账户换约时对个人信息出境的单独同意和撤回：每次一行，与换约记录分开，只加不改，注销后仍保留。
       CREATE TABLE IF NOT EXISTS cross_border_consent (
         id            INTEGER PRIMARY KEY AUTOINCREMENT,
         userId        TEXT NOT NULL,
@@ -2198,6 +2198,23 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       );
     `),
   },
+  {
+    // One row per login code sent while the Gongfu account is switched on (lib/sms-route.ts): which account sent it first,
+    // what the receipt said, whether it was sent again. No phone number. 76-78 are used by other open changes.
+    version: 79,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS sms_dispatch (
+        id INTEGER PRIMARY KEY, sentAt INTEGER NOT NULL, scene TEXT NOT NULL, carrier TEXT NOT NULL, channel TEXT NOT NULL,
+        bizId TEXT, receiptStatus TEXT, errCode TEXT, receiptMs INTEGER, resent INTEGER NOT NULL DEFAULT 0, resendResult TEXT
+      );
+    `),
+  },
+  {
+    version: 80,
+    up: d => applyServicePrices(d, SITE_ID, OCR_IPR_PRICES[SITE_ID], 80),
+  },
+  { version: 81, up: d => applyLegalDataPrices(d, SITE_ID) },
+  { version: 82, up: d => applyQichachaTenderPrices(d, SITE_ID) },
 ];
 
 /**

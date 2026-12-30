@@ -3,13 +3,13 @@
 // While the editor loads: the notice can be agreed to, a failed start gives the message back, and a waiting message
 // never reaches another document. In a name field Enter means OK. Synthetic AI only.
 import assert from 'node:assert/strict';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
 
 const server=createPreviewServer({mockAI:true,testSupport:true});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const base=`http://127.0.0.1:${server.address().port}`;
-const browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:process.env.PUPPETEER_HEADLESS==='shell'?'shell':true});
+const browser=await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:process.env.PUPPETEER_HEADLESS==='shell'?'shell':true});
 const hint=page=>page.$eval('#ai-waiting',e=>e.hidden?'':e.innerText);
 const canSend=page=>page.$eval('#send-button',b=>!b.disabled);
 async function open({slow,intercept,before,lang='en'}){
@@ -56,8 +56,10 @@ async function otherDocument(){
  await page.evaluate(()=>{window.__hold=false});
  await page.waitForFunction(()=>document.querySelector('#ai-waiting').hidden,{timeout:40000});await new Promise(r=>setTimeout(r,1500));
  assert.equal(chats.length,0,'nothing goes to the other document');assert.equal(await page.$$eval('.chat-message',e=>e.length),0);
- assert.deepEqual(await page.$eval('#chat-input',e=>[e.value,e.readOnly]),['Meant for the first document.',false],'it stays in the box');
- assert.match(await page.$eval('#toast',e=>e.innerText),/not sent/);await close();
+ assert.deepEqual(await page.$eval('#chat-input',e=>[e.value,e.readOnly]),['',false],'it does not follow to the other document');
+ assert.match(await page.$eval('#toast',e=>e.innerText),/not sent/);
+ await page.click('#tabs .tab .tab-label, #tabs .tab');await page.waitForFunction(()=>document.querySelector('#chat-input').value==='Meant for the first document.',{timeout:30000});
+ assert.equal(chats.length,0,'it waits with its own document');await close();
 }
 async function nameDialog(){
  const {page,close}=await open({});

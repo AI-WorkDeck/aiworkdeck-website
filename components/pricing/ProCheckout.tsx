@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { PRO_VALUES, proRenewal, proText, sentences, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
+import { PRO_VALUES, proName, proPerks, proRenewal, proText, sentences, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
 import { PaneText } from '@/components/pricing/PaneText';
 import { proCheckoutMode } from '@/lib/pro-purchase-flag';
 import { goToTermsCard } from '@/lib/terms-required';
@@ -32,6 +32,8 @@ export interface ProIntroOfferState {
 
 /** dict.pricingPage.pro */
 export interface ProTexts {
+    title: string;
+    perk2: string;
     trial: string;
     iphone: string;
     footnote: string;
@@ -114,6 +116,10 @@ export function ProCheckout({
     return <ProCheckoutModal lang={lang} ctaLabel={ctaLabel} pro={pro} panes={panes} buttonClassName={buttonClassName} introOffer={introOffer} />;
 }
 
+/** The intro price while the account may still have it and the brand has one. */
+const firstSku = (offer?: ProIntroOfferState): ProSkuId =>
+    (offer ? offer.eligible : SITE_PRO_PRICE_MINOR.proIntroMonthly !== undefined) ? 'pro_monthly_intro' : 'pro_monthly';
+
 function ProCheckoutModal({
     lang,
     ctaLabel,
@@ -134,7 +140,7 @@ function ProCheckoutModal({
     const [open, setOpen] = useState(false);
     const [step, setStep] = useState<Step>('offer');
     const [activeSku, setActiveSku] = useState<ProSkuId>(
-        introOffer && !introOffer.eligible ? 'pro_monthly' : 'pro_monthly_intro'
+        firstSku(introOffer)
     );
     const [qrCode, setQrCode] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
@@ -154,7 +160,7 @@ function ProCheckoutModal({
     }, [orders]);
 
     const skuAmount = (sku: ProSkuId) =>
-        sku === 'pro_monthly_intro' ? SITE_PRO_PRICE_MINOR.proIntroMonthly : SITE_PRO_PRICE_MINOR.proMonthly;
+        (sku === 'pro_monthly_intro' ? SITE_PRO_PRICE_MINOR.proIntroMonthly : SITE_PRO_PRICE_MINOR.proMonthly) ?? 0;
 
     const successUrl = (orderNo: string) =>
         `/${lang}/pricing/pro/success?order=${encodeURIComponent(orderNo)}`;
@@ -198,7 +204,7 @@ function ProCheckoutModal({
         setQrCode('');
         setUnconfirmed(false);
         setExpired(false);
-        const targetSku: ProSkuId = initialSku ?? (introOffer && !introOffer.eligible ? 'pro_monthly' : 'pro_monthly_intro');
+        const targetSku: ProSkuId = initialSku ?? firstSku(introOffer);
         try {
             const result = await requestOrder(targetSku);
             if (result.redirected || !wanted()) return;
@@ -242,7 +248,7 @@ function ProCheckoutModal({
 
     const handleOpen = useCallback(() => {
         nonce.current = crypto.randomUUID();
-        setActiveSku(introOffer && !introOffer.eligible ? 'pro_monthly' : 'pro_monthly_intro');
+        setActiveSku(firstSku(introOffer));
         setErrorMsg('');
         setStep('offer');
         setOpen(true);
@@ -290,7 +296,7 @@ function ProCheckoutModal({
             <Dialog open={open} onOpenChange={(v) => (v ? setOpen(true) : handleClose())}>
                 <DialogContent closeLabel={labels.close} sheet>
                     <DialogTitle className="gp-sheet-title">
-                        {step !== 'pending' ? 'Pro' : expired ? labels.expiredTitle : labels.scan}
+                        {step !== 'pending' ? proName(pro) : expired ? labels.expiredTitle : labels.scan}
                     </DialogTitle>
 
                     {step === 'offer' && (
@@ -298,7 +304,7 @@ function ProCheckoutModal({
                             {price}
                             {errorMsg && <p role="status" className="mt-3 text-sm text-ink">{errorMsg}</p>}
                             <ul className="gp-lines">
-                                {[panes.aiUse, panes.weekly, panes.storage].map(text => <li key={text}><PaneText text={text} values={PRO_VALUES} /></li>)}
+                                {proPerks(pro, panes).map(text => <li key={text}><PaneText text={text} values={PRO_VALUES} /></li>)}
                             </ul>
                             <button type="button" className="gp-btn gp-btn-main" onClick={() => void createOrder(activeSku)}>
                                 {labels.pay} <bdi>{currentPrice}</bdi>

@@ -5,6 +5,7 @@ import { useAdminSite } from '../AdminWorkspace';
 import { EmptyState, Panel, SectionHeader, TableShell, TableSkeleton, Thead, TD, TD_NUM, TH, TH_RIGHT, TR } from '../ui';
 import { useAdminData } from '../useAdminData';
 import { LoadState } from '../LoadState';
+import { AUTHOR_PERCENT } from '@/lib/features';
 
 interface CommerceData {
     purchases: Array<{
@@ -40,7 +41,7 @@ export function CommerceSection() {
         <>
             <SectionHeader
                 title="商品与购买"
-                description="最近 50 笔成交流水，含创作者与平台的七三分成拆账。"
+                description={`最近 50 笔成交流水，含创作者与平台的${AUTHOR_PERCENT === 70 ? '七三' : ''}分成拆账。`}
             />
             <Panel padded={false}>
                 {!commerce ? (

@@ -119,7 +119,12 @@ ok('没有定时任务时，下一次调用顺带清掉过期内容');
 const source = (f: string) => fs.readFileSync(path.join(import.meta.dirname, '..', f), 'utf8');
 assert.match(source('instrumentation.ts'), /setInterval\([\s\S]*clearExpiredResponses\([\s\S]*60_000/);
 const { default: nextConfig } = await import('@/next.config');
-const gatewayHeaders = (await nextConfig.headers!()).find(h => h.source === '/api/gateway/:path*');
+// next.config.ts reads the brand values from the project folder, where a build runs.
+const work = process.cwd();
+process.chdir(path.join(import.meta.dirname, '..'));
+const allHeaders = await nextConfig.headers!();
+process.chdir(work);
+const gatewayHeaders = allHeaders.find(h => h.source === '/api/gateway/:path*');
 assert.deepEqual(gatewayHeaders?.headers, [{ key: 'Cache-Control', value: 'private, no-store' }]);
 ok('站点进程每分钟清一次；这组接口的回应不许任何代理缓存');
 
@@ -137,7 +142,7 @@ const scanned = await scan(o1);
 assert.equal(scanned.status, 200, JSON.stringify(scanned.body).slice(0, 300));
 assert.ok(scanned.body.data.raw.length > 100_000);
 const afterScan = getBalance(userId);
-assert.deepEqual(claim(otherId, o1, 'ocr', 'recognize'), { kind: 'claimed' }, '键按账户隔离');
+assert.equal(claim(otherId, o1, 'ocr', 'recognize').kind, 'claimed', '键按账户隔离');
 db.prepare('DELETE FROM gateway_request WHERE userId = ?').run(otherId);
 later(42 * MIN);
 assert.deepEqual((await scan(o1)).body, scanned.body, '重试时间内原样回放，含坐标和表格');

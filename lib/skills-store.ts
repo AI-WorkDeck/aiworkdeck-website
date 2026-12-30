@@ -1,3 +1,4 @@
+import { SELLS_ITEMS } from '@/lib/features';
 import fs from 'fs';
 import path from 'path';
 import { withTransaction } from './db';
@@ -90,7 +91,7 @@ export interface SkillInput {
 }
 
 /** 定价上限：¥1999，与 lib/products.ts 保持一致 */
-export const MAX_SKILL_PRICE_CENTS = 199900;
+export const MAX_SKILL_PRICE_CENTS = SELLS_ITEMS ? 199900 : 0;
 
 /** `current`: the price the skill has now. On a site without paid submissions it may stay, but not be set or changed. */
 export function validateSkillInput(input: SkillInput, current = 0): string | undefined {

@@ -289,6 +289,23 @@ trialStartedAt, trialEndsAt, region, serverTime`（字段集由 `scripts/verify-
 **未采纳**——一把长期主凭据泄露即可拉取全站 key。若将来出现第二方托管的 server 实例，
 再单独立项做「per-account 授权 + 撤销」。
 
+**云端后端替用户请求时的国家说明（`X-AWD-Person-Country`，2026-12-28 追加，国际站）**：云端后端调用 `ai-key`、`ai-usage`、
+`ai/v1/models`、`ai/v1/chat/completions` 与下面的 `ai-key/region` 时，用这个请求头写明用户所在国家：两位大写代码，多个用逗号分隔，不知道就写 `unknown`。
+
+- 官网对带这个请求头的请求，以及用手机 / Office 插件登录 Key（含由它换出的 `awdai_` 令牌）发来的请求，只在「看到的地址允许，且写明的每个国家都在该族清单上」时把
+  `closedWeight` 判为真；没写、写空、写 `unknown` 或格式不对，一律为假。它只能收窄结果，不能放宽。
+- 桌面端本机发来的请求不带这个请求头，照旧按自己的地址判断。
+- 国家不落库、不记日志。实现见 `lib/platform-ai/person-region.ts`。
+
+### POST /api/account/ai-key/region（Bearer：已经发出的平台 AI key 或 `awdai_` 令牌，国际站，2026-12-28 追加）
+
+云端后端手里只有 runtime key、没有 awdk_ 时，用它把这把 key 的模型设置更新到用户当前的国家，用户不用重新登录。
+请求头 `X-AWD-Person-Country` 同上；请求体 `{ "accountId": "<account/me 的 accountId>" }`，只用来找到要比对的记录，凭据是 key 本身。
+
+- **200** `{ aiRegion }`：字段同 `ai-key`。返回时 OpenRouter 已确认 key 的设置与 `closedWeight` 一致，设置不归本站管理的 key 三个族都为假；结果相同的重复请求 10 分钟内不再访问 OpenRouter。
+- **401** key 与账户不符、已停用或账户已注销；**502** `upstream_failed` 设置未能确认，按「都不允许」处理，稍后重试；**404** 国内站没有这个端点。
+- 旧的 key 不需要重发：下一次使用时由云端后端调用本端点，或下一次 `ai-key` / `ai-usage` 请求时，设置自动更正。
+
 ### GET /api/account/ai-usage（Bearer 或 Cookie）
 
 **读取即同步**：把远端新增用量折成 Credits 扣减，并把 key 的 limit 重设为
@@ -482,9 +499,13 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 { "ok": true, "data": { }, "billing": { "service": "search", "op": "web", "units": 1, "unit": "call", "chargedCents": 30 } }
 ```
 
-重复请求（同一 `Idempotency-Key` 且上次已完成）回放原响应，并带响应头 `x-gateway-replay: 1`。
+重复请求（同一 `Idempotency-Key`、同一服务与操作，且上次已完成）回放原响应，并带响应头 `x-gateway-replay: 1`。余额用完或服务已关闭时也一样回放，只有新的一次才查余额与开关。
+处理超过 15 分钟的请求可能被回收，之后它不能再扣费：同一个键已有结果就回放那份结果；重试正在处理时回 `409 in_flight`；
+都没有时回 `502 upstream_failed`，带 `reason: "attempt_expired"`，没有扣费，可以用同一个键重试。
+语音转写提交用同一个键重试时，沿用原来那笔预扣和任务号，不会另占一笔。
 返回内容（`data`）只保留到重试所需的时间（`lib/gateway/idempotency.ts` 的 `RESPONSE_KEEP_MINUTES`），过后清空，`billing` 一直保留。
-清空后同一个键再来回 `400 bad_request`，带 `reason: "result_expired"`，不重扣、不重调上游；要重做就换新键。
+到期后（不论是否已经清空）同一个键再来回 `400 bad_request`，带 `reason: "result_expired"`，不重扣、不重调上游；要重做就换新键。
+已完成的键再用于别的服务或操作，回 `400 bad_request`，带 `reason: "key_reused"`，不扣费、不调上游，原来的结果不变。
 语音转写与跨设备传输的响应没有 `data`，不受影响。
 
 失败 `{ error, message }`：
@@ -937,6 +958,8 @@ AI 继续桌面直连 OpenRouter：官网按可用额度设置子 key 累计 lim
 ### 国内精简模型名单（#1667，2026-11-03）
 
 用户要求仅保留五个系列的最新主力，DeepSeek分Pro/Flash两档。聊天候选固定为 qwen3.8-max、deepseek-v4-pro-0813、deepseek-v4.1-flash-1017、kimi/kimi-k3.1-pro、glm-5.3、MiniMax/MiniMax-M3.1-Flash，默认Qwen Max。仍与授权、实测可用、价格和能力目录取交集；未验证或供应商停用则隐藏，不用旧版本补位。新版本必须审阅名单、实际调用和用量回执后才纳入，不能按字符串排序自动选latest。百炼未提供DeepSeek V4.1 Pro，不得给V4 Pro贴4.1标签。此限制仅国内聊天模型；图片/语音专属功能及国际站保持原契约。本次仅合并，不部署。
+
+2026-12-29（dev-board#2989）：国际站 `GET /api/account/ai/v1/models` 追加可选字段 `mainModel`：回答人提问的模型，目前是 `anthropic/claude-opus-5.5`。只有请求地址所在地区允许 Claude、零留存名单里有供应方、账户可以调用海外模型时才有这个字段。`defaultModel` 不变，仍是 `deepseek/deepseek-v4-pro`：请求可能来自应用服务器，那时官网看到的是服务器的地区，不是用户的。客户端必须先过自己的地区判定才能用 `mainModel`；没有这个字段就照旧用 `defaultModel`。经网关调用 Claude 时，网关在发往供应方的那一份上加缓存标记；调用方自带标记仍一律 400。排队等到位置、真正发出之前再判一次地区。付费与免费 Skill 的默认、国内站都不变。
 
 2026-12-26：国际站 `GET /api/account/ai/v1/models` 里 `moonshotai/kimi-k3`、`deepseek/deepseek-v4-pro`、`z-ai/glm-5.2`、`moonshotai/kimi-k3.1-pro` 的单价改为可用供应方标准档最常见的价，不再是 OpenRouter 目录价。字段不变，只供显示和估算；其他模型和国内站不变。
 

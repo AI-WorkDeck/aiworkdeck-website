@@ -30,10 +30,10 @@ if (!site) {
     const getDictionary = async (lang: string) => JSON.parse(fs.readFileSync(path.join(repo, 'dictionaries', `${lang}.json`), 'utf8'));
     for (const lang of ['en', 'zh', 'ja'] as const) {
         const dict = await getDictionary(lang);
-        const html = renderToStaticMarkup(React.createElement(PricingPageView, { lang, t: dict.pricingPage, grantLabels: dict.common?.grant }));
+        const html = renderToStaticMarkup(React.createElement(PricingPageView, { lang, t: dict.pricingPage, unlocks: 'unlocks', grantLabels: dict.common?.grant }));
         const text = html.replace(/<[^>]+>/g, ' ');
         // An account that cannot pay on the website: the sentence instead of the two buttons, the same prices.
-        const closed = renderToStaticMarkup(React.createElement(PricingPageView, { lang, t: dict.pricingPage, grantLabels: dict.common?.grant, paymentClosed: React.createElement('p', null, 'CLOSED-SENTENCE') }));
+        const closed = renderToStaticMarkup(React.createElement(PricingPageView, { lang, t: dict.pricingPage, unlocks: 'unlocks', grantLabels: dict.common?.grant, paymentClosed: React.createElement('p', null, 'CLOSED-SENTENCE') }));
         const panes = (page: string) => page.slice(page.indexOf('gp-panes'), page.indexOf('gp-fold'));
         const count = (page: string, part: RegExp) => (panes(page).match(part) ?? []).length;
         assert.deepEqual([count(html, /<button/g), count(html, /recharge=1/g), count(html, /CLOSED-SENTENCE/g)], [1, 1, 0], `${site}/${lang}: everybody else has both buttons`);

@@ -1,15 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Blocks, ShieldCheck, Wrench, Download, Code2 } from 'lucide-react';
-import { LOCALE_META, type Locale } from '@/i18n-config';
+import { toBaseLocale, LOCALE_META, type Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import { listStorePlugins, MIN_SHOWN_INSTALLS, type StorePlugin } from '@/lib/store-plugins';
+import { isFreeFeature, listFeatureProducts } from '@/lib/products';
 import { hasEntitlement } from '@/lib/purchases';
 import { getSessionUser } from '@/lib/sessions';
 import { Reveal } from '@/components/motion/Reveal';
 import { Button } from '@/components/ui/button';
 import { BuyButton } from '@/components/purchase/BuyButton';
 import { formatPrice } from '@/lib/price';
+import { SELLS_ITEMS } from '@/lib/features';
 import { MarketplaceHero } from '../MarketplaceHero';
 import { PluginMarketTags } from '@/components/plugins/PluginMarketTags';
 import { pageAlternates } from '@/lib/page-metadata';
@@ -50,7 +52,13 @@ export default async function MarketplacePluginsPage({ params }: { params: Promi
     const { lang } = await params;
     const dict = await getDictionary(lang);
     const t = dict.pluginsPage;
+    const en = toBaseLocale(lang) === 'en';
     const me = await getSessionUser();
+    // 包晴天律师（积分通道开着）：购买按钮改为扣包晴天积分
+    const featureProducts = listFeatureProducts().filter(p => p.priceCents > 0 && !isFreeFeature(p.key)).map(p => ({
+        ...p,
+        owned: !!me && hasEntitlement(me.id, p.key),
+    }));
     // One list from the registry: official plugins first, then community ones. No hand-written duplicates.
     const all = listStorePlugins(lang);
     const official = all.filter(p => p.official);
@@ -76,7 +84,7 @@ export default async function MarketplacePluginsPage({ params }: { params: Promi
                         </p>
                         <PluginMarketTags plugin={p} labels={t.detail} />
                     </div>
-                    {(p.priceCents ?? 0) > 0 && (
+                    {SELLS_ITEMS && (p.priceCents ?? 0) > 0 && (
                         <span className="shrink-0 text-lg font-bold text-king-forest">
                             {formatPrice(p.priceCents!)}
                         </span>
@@ -210,6 +218,51 @@ export default async function MarketplacePluginsPage({ params }: { params: Promi
                 ) : (
                     <div className="mt-6 grid gap-5 md:grid-cols-2">{plugins.map(card)}</div>
                 )}
+
+                {/* 功能解锁 SKU（PR-W3）：桌面端本地小功能的一次性解锁，购买后写入账户权益，
+                    桌面端连接账户（awdk_ Key）即生效。 */}
+                {featureProducts.length > 0 && <>
+                <Reveal delay={200}>
+                    <div className="mt-14">
+                        <SectionHead title={t.featureTitle} tag={t.featureTag} />
+                        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-gray-dark">
+                            {t.featureIntro}
+                        </p>
+                    </div>
+                </Reveal>
+
+                <div className="mt-6 grid gap-5 md:grid-cols-2">
+                    {featureProducts.map((p, i) => (
+                        <Reveal key={p.key} delay={240 + i * 55} className="h-full">
+                            <article className={`${CARD} flex flex-col`}>
+                                <div className="flex items-start justify-between gap-4">
+                                    <h3 className="text-lg font-semibold text-neutral-dark-bg">
+                                        {en ? p.nameEn : p.name}
+                                    </h3>
+                                    <span className="shrink-0 text-lg font-bold text-king-forest">
+                                        {formatPrice(p.priceCents)}
+                                    </span>
+                                </div>
+                                <p className="mt-3 flex-1 text-sm leading-relaxed text-neutral-gray-dark">
+                                    {en ? p.descriptionEn : p.description}
+                                </p>
+                                <div className="mt-5 border-t border-neutral-gray-light/70 pt-4">
+                                    <BuyButton
+                                        lang={lang}
+                                        labels={dict.purchase}
+                                        skuId={`feature:${p.key}`}
+                                        priceCents={p.priceCents}
+                                        itemName={en ? p.nameEn : p.name}
+                                        owned={p.owned}
+                                        loggedIn={!!me}
+                                        compact
+                                    />
+                                </div>
+                            </article>
+                        </Reveal>
+                    ))}
+                </div>
+                </>}
 
                 <Reveal delay={260}>
                     <p className="mt-12 text-center text-xs leading-relaxed text-neutral-gray-medium">

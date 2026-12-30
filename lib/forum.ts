@@ -5,6 +5,7 @@ import { findUserById, isDeletedUser } from './users';
 import { deletedDisplayName } from './account-deletion';
 import { siteConfig } from './site-config';
 import { sendNotifyMail } from './mail-notify';
+import { brandName } from '@/lib/brand';
 
 /**
  * 社区论坛数据层（dev-board#310/#316）。
@@ -401,14 +402,18 @@ function shouldNotify(userId: string): boolean {
     return true;
 }
 
+/** A post exists only on the site where it was written. */
+export function postUrl(id: string): string {
+    return `${siteConfig.origin}/${siteConfig.defaultLocale}/community/post/${id}`;
+}
+
 /** 顶层评论通知帖子作者；回复通知被回复者（两者不同则都通知）。自评/自回复不发。 */
 function notifyPostComment(post: ForumPost, comment: ForumComment, parent: ForumComment | undefined) {
     const recipients = new Set<string>([post.authorUserId]);
     if (parent) recipients.add(parent.authorUserId);
     recipients.delete(comment.authorUserId);
 
-    // 帖子只存在发信的这个站，另一个站打不开
-    const url = `${siteConfig.origin}/${siteConfig.defaultLocale}/community/post/${post.id}`;
+    const url = postUrl(post.id);
     for (const userId of recipients) {
         if (!shouldNotify(userId)) continue;
         const user = findUserById(userId);
@@ -416,13 +421,15 @@ function notifyPostComment(post: ForumPost, comment: ForumComment, parent: Forum
 
         const isAuthorNotice = userId === post.authorUserId;
         const subject = isAuthorNotice
-            ? '[AI WorkDeck] 你的帖子有新评论 / New comment on your post'
-            : '[AI WorkDeck] 有人回复了你的评论 / Someone replied to your comment';
+            ? `[${brandName('zh')}] 你的帖子有新评论 / New comment on your post`
+            : `[${brandName('zh')}] 有人回复了你的评论 / Someone replied to your comment`;
         const text =
             `${isAuthorNotice ? `你的帖子「${post.title}」收到一条新评论` : '你的评论收到一条新回复'}：\n${comment.content}\n\n` +
             `查看：${url}\n\n---\n\n` +
             `${isAuthorNotice ? `Your post "${post.title}" received a new comment` : 'Someone replied to your comment'}:\n${comment.content}\n\n` +
             `View: ${url}\n`;
-        void sendNotifyMail({ to: user.email, subject, text });
+        void sendNotifyMail({ to: user.email, subject, text, template: isAuthorNotice
+            ? { name: 'new-comment', vars: { title: post.title, comment: comment.content, url } }
+            : { name: 'new-reply', vars: { comment: comment.content, url } } });
     }
 }
