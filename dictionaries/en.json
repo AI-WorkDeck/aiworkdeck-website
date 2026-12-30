@@ -1349,7 +1349,7 @@
     "dangerInviteChooseFor": "Choose a colleague to take over “{project}”",
     "dangerInviteChoose": "Choose a colleague",
     "dangerInvite": "Ask to take over",
-    "dangerProjectsAccepted": "The deletion of your cloud projects has been accepted and is being processed.",
+    "dangerProjectsAccepted": "Your request about your cloud projects has been accepted and is being processed.",
     "joinedAt": "Joined",
     "editProfile": "Edit profile",
     "nameDefaultBanner": "Add your name. It is what colleagues see on shared cases",

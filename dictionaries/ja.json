@@ -1319,7 +1319,7 @@
     "dangerInviteChooseFor": "「{project}」を引き継ぐ同僚を選択",
     "dangerInviteChoose": "同僚を選択",
     "dangerInvite": "引き継ぎを依頼",
-    "dangerProjectsAccepted": "クラウド上のプロジェクトの削除を受け付け、処理しています。",
+    "dangerProjectsAccepted": "クラウド上のプロジェクトに関する手続きを受け付け、処理しています。",
     "joinedAt": "参加日",
     "editProfile": "プロフィールを編集",
     "nameDefaultBanner": "名前を追加しましょう。共有ケースで同僚に表示される名前です",

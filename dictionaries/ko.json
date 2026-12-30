@@ -1319,7 +1319,7 @@
     "dangerInviteChooseFor": "“{project}”을(를) 인수할 동료 선택",
     "dangerInviteChoose": "동료 선택",
     "dangerInvite": "인수 요청",
-    "dangerProjectsAccepted": "클라우드 프로젝트 삭제가 접수되어 처리 중입니다.",
+    "dangerProjectsAccepted": "클라우드 프로젝트에 관한 요청이 접수되어 처리 중입니다.",
     "joinedAt": "가입함",
     "editProfile": "프로필 편집",
     "nameDefaultBanner": "이름을 추가하세요. 공유된 케이스에서 동료들에게 표시되는 이름입니다",

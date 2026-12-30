@@ -1364,7 +1364,7 @@
     "dangerInviteChooseFor": "Выберите коллегу, который примет «{project}»",
     "dangerInviteChoose": "Выберите коллегу",
     "dangerInvite": "Предложить принять",
-    "dangerProjectsAccepted": "Запрос на удаление облачных проектов принят и обрабатывается.",
+    "dangerProjectsAccepted": "Ваш запрос по облачным проектам принят и обрабатывается.",
     "joinedAt": "Дата присоединения",
     "editProfile": "Редактировать профиль",
     "nameDefaultBanner": "Укажите своё имя. Его увидят коллеги в общих делах",

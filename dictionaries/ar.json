@@ -1382,7 +1382,7 @@
     "dangerInviteChooseFor": "اختر زميلًا لتولي «{project}»",
     "dangerInviteChoose": "اختر زميلًا",
     "dangerInvite": "طلب التولي",
-    "dangerProjectsAccepted": "تم قبول طلب حذف مشاريعك السحابية وهو قيد المعالجة.",
+    "dangerProjectsAccepted": "تم قبول طلبك بشأن مشاريعك السحابية وهو قيد المعالجة.",
     "joinedAt": "تاريخ الانضمام",
     "editProfile": "تعديل الملف الشخصي",
     "nameDefaultBanner": "أضف اسمك، فهو ما يراه زملاؤك في الحالات المشتركة",
