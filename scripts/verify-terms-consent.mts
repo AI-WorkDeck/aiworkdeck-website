@@ -251,12 +251,11 @@ if (!intl) {
   assert.equal(stored(old.id)[1], at, 'agreeing twice keeps the first time');
   assert.deepEqual(records(old.id), [[TERMS_VERSION, at, COMPANY, 'account_card']], 'agreeing twice is one record');
   assert.deepEqual(await asked(old), [], 'payments work again after agreeing');
-  // Agreed to the version before this one, already with the US company: asked once more, with the reason for this update instead of the move (dev-board#2673).
-  {
-    const EARLIER = '2026-12-26';
+  // Agreed to a version before this one, already with the US company: asked once more, with the reason for this update instead of the move (dev-board#2673).
+  for (const EARLIER of ['2026-12-26', '2026-12-30']) {
     assert.notEqual(TERMS_VERSION, EARLIER, 'the text changed, so the version did');
     const { consentCard: cardOf, websitePaymentClosed: closedFor } = await import('../lib/terms-consent');
-    const { user: created } = await users.createUser({ username: 'earlier', email: 'earlier@example.test', password: 'test-password-only', displayName: 'Earlier' });
+    const { user: created } = await users.createUser({ username: `earlier-${EARLIER}`, email: `earlier-${EARLIER}@example.test`, password: 'test-password-only', displayName: 'Earlier' });
     const id = created!.id, now = () => users.findUserById(id)!;
     assert.ok(users.updateTermsAcceptance(id, { version: EARLIER, company: COMPANY, source: 'signup_page', textLang: 'en' }));
     const first = records(id);
@@ -288,6 +287,7 @@ if (!intl) {
     assert.equal(texts.length, 20);
     for (const key of ['title', 'change', 'agreeBody']) assert.equal(new Set(texts.map(t => t[key])).size, 20, `${key}: its own words in each language`);
     for (const t of texts) assert.ok(t.agreeBody.includes(t.agree) && t.required.includes(t.agree), `the text names the button: ${t.agree}`);
+    for (const t of texts) assert.ok(t.change.includes('Credits') && t.change.includes('Skill'), 'it also names what the sign-up credit does not buy');
   }
   ok('an account that agreed to the version before is asked once more and told what changed');
   // Which text was on the page: Japanese pages show the English one for now; the desktop app cannot tell.
