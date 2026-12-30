@@ -1785,6 +1785,18 @@
             "workaround": "Dosya değiştirdikten sonra önce metnin içine tıklayın ve yazdıklarınızı görene kadar bekleyip sonra devam edin. Eksik bir şey varsa açık olan diğer dosyalarınızı da kontrol edin. Sonraki sürüm bunu iyileştirecek."
           },
           {
+            "what": "Yapay zekâ bir belgeyi düzenlerken başka bir konuşmaya geçerseniz, bu sırada yapılan düzenlemelerin bir kısmı dosyaya yazılmayabilir ve bununla ilgili bir uyarı görmeyebilirsiniz.",
+            "workaround": "Başka bir konuşmaya geçmeden önce yapay zekânın bitirmesini bekleyin. Yapay zekânın değişikliklerini geri almak için konuşma değiştirmeden önce “Bu yapay zekâ çalıştırmasını geri al” seçeneğine tıklayın; aksi hâlde geri alma işlemi çalışmayabilir. Zaten başka bir konuşmaya geçtiyseniz, yapay zekânın yaptığını söylediği değişiklikleri dosyada kontrol edin."
+          },
+          {
+            "what": "Bir Word dosyasını [[brand:loc]] düzenleyip kaydettikten sonra, değiştirmediğiniz bazı içerikler kaybolabilir veya farklı görünebilir ve bununla ilgili bir uyarı görmeyebilirsiniz. Bilinen durumlar: çapraz başvurular; sayfa numarası, tarih veya başvuru numarasıyla başlayan bağlantılar; açıklamaların içindeki otomatik sayfa numaraları; üst bilgilerdeki tablolar; üst ve alt bilgilerdeki otomatik bölüm başlıkları; bölümden bölüme değişen üst veya alt bilgiler. Bir dosyayı okumak için açmak dosyayı değiştirmez.",
+            "workaround": "Önemli bir Word dosyasını düzenlemeden önce aslının bir kopyasını kaydedin. Kaydettikten sonra bu yerleri asıl dosyayla karşılaştırın ve yanlış olanları düzeltin."
+          },
+          {
+            "what": "Aynı dosya masaüstü uygulamasında açıkken onu Word, Excel veya PowerPoint içindeki [[brand]] eklentisiyle düzenlerseniz, masaüstü uygulamasının otomatik kaydı eklentinin yazdıklarının üzerine yazabilir. Bir uyarı görmeyebilir ve bu düzenlemeleri geri getiremeyebilirsiniz.",
+            "workaround": "Bir dosyayı eklentiyle düzenlemeden önce aynı dosyayı masaüstü uygulamasında kapatın. Zaten bu şekilde çalıştıysanız, eklentinin yaptığı değişiklikleri dosyada kontrol edin."
+          },
+          {
             "what": "Bir klasör yeniden adlandırıldıktan sonra eski adla yeni bir klasör oluşturursanız, yeniden adlandırılan klasörde zaten kullanılan bir adla dosya eklediğinizde bu adda bir dosya zaten var denebilir.",
             "workaround": "Dosyaya başka bir ad verin, eklenir. (Yalnızca dosyaları uygulamada tutulan projeler.)"
           },

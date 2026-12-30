@@ -1825,6 +1825,18 @@
             "workaround": "Después de cambiar de archivo, haga clic primero en el texto y espere a ver lo que escribe antes de continuar. Si falta algo, compruebe también sus otros archivos abiertos. La próxima versión lo mejorará."
           },
           {
+            "what": "Si cambia a otra conversación mientras la IA está editando un documento, es posible que algunas de las ediciones hechas entretanto no se escriban en el archivo, y puede que no vea ningún aviso.",
+            "workaround": "Espere a que termine antes de cambiar a otra conversación. Para deshacer los cambios de la IA, haga clic en «Deshacer esta ejecución de la IA» antes de cambiar de conversación; de lo contrario, es posible que no se puedan deshacer. Si ya ha cambiado de conversación, compruebe en el archivo los cambios que la IA dice haber hecho."
+          },
+          {
+            "what": "Después de editar y guardar un archivo de Word en [[brand]], parte del contenido que usted no ha cambiado puede desaparecer o verse distinto, y puede que no vea ningún aviso. Casos conocidos: referencias cruzadas; hipervínculos que empiezan con un número de página, una fecha o un número de referencia; números de página automáticos dentro de los comentarios; tablas en los encabezados; títulos de sección automáticos en encabezados y pies de página; y encabezados o pies de página que varían entre secciones. Abrir un archivo para leerlo no modifica el archivo.",
+            "workaround": "Antes de editar un archivo de Word importante, guarde una copia del original. Después de guardar, compare estos lugares con el original y restaure lo que esté mal."
+          },
+          {
+            "what": "Si edita un archivo con el complemento de [[brand]] en Word, Excel o PowerPoint mientras el mismo archivo está abierto en la aplicación de escritorio, el guardado automático de la aplicación de escritorio puede sobrescribir lo que escribió el complemento. Puede que no vea ningún aviso y que no pueda recuperar esas ediciones.",
+            "workaround": "Antes de editar un archivo con el complemento, cierre ese mismo archivo en la aplicación de escritorio. Si ya ha trabajado así, compruebe en el archivo los cambios que hizo el complemento."
+          },
+          {
             "what": "Después de cambiar el nombre de una carpeta, si crea una carpeta nueva con el nombre anterior, al añadir un archivo con un nombre ya usado en la carpeta renombrada puede aparecer «ya existe un archivo con este nombre».",
             "workaround": "Ponga otro nombre al archivo y se añadirá. (Solo en proyectos cuyos archivos se guardan dentro de la aplicación.)"
           },

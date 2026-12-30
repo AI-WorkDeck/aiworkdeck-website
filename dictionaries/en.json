@@ -1815,6 +1815,18 @@
             "workaround": "After you switch files, click in the text first and wait until you see your typing before you go on. If something is missing, check your other open files too. The next version will improve this."
           },
           {
+            "what": "If you switch to another conversation while the AI is editing a document, some of the edits made in the meantime may not be written to the file, and you may not see a notice.",
+            "workaround": "Wait for it to finish before you switch to another conversation. To undo the AI's changes, click \"Undo this AI run\" before you switch conversations; otherwise the undo may not work. If you have already switched away, check the file against the changes the AI says it made."
+          },
+          {
+            "what": "After you edit and save a Word file in [[brand]], some content you did not change may disappear or look different, and you may not see a notice. Known cases: cross-references; hyperlinks that begin with a page number, date or reference number; automatic page numbers inside comments; tables in headers; automatic section titles in headers and footers; and headers or footers that differ between sections. Opening a file to read it does not change the file.",
+            "workaround": "Before you edit an important Word file, save a copy of the original. After saving, check these places against the original and restore anything that is wrong."
+          },
+          {
+            "what": "If you edit a file with the [[brand]] add-in in Word, Excel or PowerPoint while the same file is open in the desktop app, the desktop app's autosave may overwrite what the add-in wrote. You may not see a notice, and you may not be able to get those edits back.",
+            "workaround": "Before you edit a file with the add-in, close the same file in the desktop app. If you have already worked this way, check the file for the changes the add-in made."
+          },
+          {
             "what": "After a folder is renamed, if you create a new folder with the old name, adding a file with a name already used in the renamed folder may say \"a file with this name already exists\".",
             "workaround": "Give the file another name and it goes in. (Only projects whose files are stored in the app.)"
           },

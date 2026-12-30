@@ -1825,6 +1825,18 @@
             "workaround": "Depois de mudar de arquivo, clique primeiro no texto e espere até ver o que você digitou antes de continuar. Se faltar algo, confira também os seus outros arquivos abertos. A próxima versão melhorará isso."
           },
           {
+            "what": "Se você mudar para outra conversa enquanto a IA estiver editando um documento, algumas das edições feitas nesse meio-tempo podem não ser gravadas no arquivo, e talvez nenhum aviso apareça.",
+            "workaround": "Espere a IA terminar antes de mudar para outra conversa. Para desfazer as alterações da IA, clique em “Desfazer esta execução da IA” antes de mudar de conversa; caso contrário, talvez não seja possível desfazê-las. Se você já mudou de conversa, confira no arquivo as alterações que a IA diz ter feito."
+          },
+          {
+            "what": "Depois que você edita e salva um arquivo do Word no [[brand]], parte do conteúdo que você não alterou pode desaparecer ou ficar diferente, e talvez nenhum aviso apareça. Casos conhecidos: referências cruzadas; hiperlinks que começam com um número de página, uma data ou um número de referência; números de página automáticos dentro dos comentários; tabelas em cabeçalhos; títulos de seção automáticos em cabeçalhos e rodapés; e cabeçalhos ou rodapés que mudam de uma seção para outra. Abrir um arquivo para ler não altera o arquivo.",
+            "workaround": "Antes de editar um arquivo do Word importante, salve uma cópia do original. Depois de salvar, compare esses pontos com o original e restaure o que estiver errado."
+          },
+          {
+            "what": "Se você editar um arquivo com o suplemento do [[brand]] no Word, no Excel ou no PowerPoint enquanto o mesmo arquivo estiver aberto no aplicativo de desktop, o salvamento automático do aplicativo de desktop pode sobrescrever o que o suplemento gravou. Talvez nenhum aviso apareça, e talvez não seja possível recuperar essas edições.",
+            "workaround": "Antes de editar um arquivo com o suplemento, feche o mesmo arquivo no aplicativo de desktop. Se você já trabalhou assim, confira no arquivo as alterações feitas pelo suplemento."
+          },
+          {
             "what": "Depois de renomear uma pasta, se você criar uma nova pasta com o nome antigo, adicionar um arquivo com um nome já usado na pasta renomeada pode mostrar “já existe um arquivo com este nome”.",
             "workaround": "Dê outro nome ao arquivo e ele será adicionado. (Apenas em projetos cujos arquivos ficam guardados no aplicativo.)"
           },
