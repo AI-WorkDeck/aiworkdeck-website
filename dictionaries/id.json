@@ -189,8 +189,8 @@
       "demoDisclaimer": "UI ilustrasi — bukan data klien sungguhan"
     },
     "grant": {
-      "withDeadline": "Daftar sebelum {deadline} dan dapatkan {amount} dalam Credits pendaftaran",
-      "noDeadline": "Daftar dan dapatkan {amount} dalam Credits pendaftaran"
+      "withDeadline": "Daftar sebelum {deadline}: {amount} gratis untuk mencoba AI. Setelah itu isi saldo sesuai kebutuhan, tanpa langganan.",
+      "noDeadline": "{amount} gratis untuk mencoba AI. Setelah itu isi saldo sesuai kebutuhan, tanpa langganan."
     },
     "pricing": {
       "title": "Harga yang Sederhana dan Transparan",
@@ -202,15 +202,15 @@
         "perk1": "Set fitur inti lengkap di bawah lisensi AGPLv3, aplikasi desktop gratis digunakan",
         "perk2": "Obrolan AI, transkripsi suara, dan OCR disediakan terpusat oleh platform, tanpa perlu akun vendor terpisah",
         "perk3": "Tarif flat 20% meratakan biaya kanal pembayaran; top-up di situs kami paling murah",
-        "perk4": "Bayar sesuai pemakaian dengan Credits, termasuk kredit pendaftaran",
+        "perk4": "Bayar sesuai pemakaian dengan Credits",
         "perk4Grant": "Bayar sesuai pemakaian dengan Credits. {grant}",
         "cta": "Mulai gratis"
       },
       "teaser": {
-        "line": "{price}/bulan untuk jatah AI, clipboard, staging, dan penyimpanan awan 3GB.",
+        "line": "Perangkat lunaknya gratis. Bayar AI yang Anda pakai.",
         "primary": "Jelajahi manfaat Pro",
         "secondary": "Mulai gratis",
-        "introOffer": "Harga perkenalan: {intro}/bln untuk {months} bulan pertama (normal {standard}/bln), tanpa auto-debet."
+        "introOffer": "Personal Pro · {intro} untuk 30 hari ({months} kali pertama), lalu {standard} per 30 hari."
       },
       "internal": {
         "badge": "Direkomendasikan",
@@ -303,7 +303,6 @@
       "ecosystem": "Ekosistem Skill",
       "charts": "Grafik Skill",
       "forum": "Diskusi",
-      "membership": "Keanggotaan",
       "submitPlugin": "Kirim Plugin",
       "allArticles": "Semua artikel",
       "quiz": "Uji Legal Persona",
@@ -1119,7 +1118,8 @@
     "bqtScanHint": "Hanya untuk pengacara Baoqingtian terverifikasi. Qingtian Coins bulanan diberikan secara otomatis saat masuk.",
     "bqtScanExpired": "Kode QR kedaluwarsa",
     "bqtScanRefresh": "Segarkan Kode QR",
-    "bqtScanBackPassword": "Kembali ke login dengan kata sandi / kode"
+    "bqtScanBackPassword": "Kembali ke login dengan kata sandi / kode",
+    "topUpNext": "Masuk untuk melanjutkan isi saldo {amount}"
   },
   "accountPage": {
     "postpaid": {
@@ -1140,7 +1140,10 @@
       "error": "Gagal menyimpan. Coba lagi.",
       "terms": "Biaya memakai hadiah yang memenuhi syarat, lalu dompet, lalu kredit senilai hadiah periode berjalan. Manfaat langganan tetap, termasuk 3 GiB Pro. Unggah gratis; penyimpanan dihitung per 30 hari, unduhan dan percobaan ulang berdasarkan byte terkirim. Melebihi batas menghentikan pekerjaan berbayar baru. Pengingat setelah 72 jam; jika belum lunas pada 120 jam, data cloud pribadi termasuk file tanpa salinan lokal dihapus permanen. File lokal tidak diubah. Pembayaran sebagian tidak mengulang tenggat; isi saldo melunasi utang dahulu. Setiap kasus memberi satu ekspor gratis berhasil per objek; trafik gagal maksimal tiga kali ukuran. Pembayaran tidak memulihkan data terhapus; pencadangan harus diaktifkan kembali secara eksplisit.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Ruang terpakai",
+      "price": "Harga",
+      "rules": "Aturan"
     },
     "devicesTitle": "Perangkat terhubung",
     "devicesGuide": "Perangkat akan muncul di sini setelah Anda masuk melalui aplikasi desktop atau add-in Office. Mencabut akses akan memutuskan perangkat tersebut; ia perlu masuk kembali. Login dari aplikasi seluler juga ditampilkan sebagai add-in Office.",
@@ -1149,6 +1152,7 @@
     "recharge": "Isi saldo",
     "ledgerTitle": "Transaksi",
     "ledgerEmpty": "Belum ada transaksi",
+    "ledgerSettling": "Sedang diselesaikan (kelebihan penahanan akan dikembalikan)",
     "aiCarryLine": "Biaya kecil dijumlahkan dan dipotong dari saldo Anda per kelipatan {unit}. Belum dipotong: {amount}.",
     "searchPriceCorrection": "Koreksi harga pencarian web",
     "backgroundModelRefund": "Pemrosesan latar belakang memakai model yang lebih mahal; selisihnya telah dikembalikan",
@@ -1170,9 +1174,9 @@
     "nextPage": "Berikutnya",
     "rechargeTitle": "Isi saldo dompet",
     "paymentResultTitle": "Hasil pembayaran",
-    "rechargeHint": "Pilih jumlah dan bayar melalui kode QR WeChat; saldo Anda akan diperbarui setelah dikonfirmasi",
-    "rechargeHintRedirect": "Pilih jumlah dan bayar di halaman checkout Stripe; saldo Anda akan diperbarui segera setelah Anda kembali",
-    "customAmount": "Jumlah kustom ({currency})",
+    "rechargeHint": "Pilih jumlah dan bayar melalui kode QR WeChat; saldo Anda akan diperbarui setelah dikonfirmasi.",
+    "rechargeHintRedirect": "Pilih jumlah dan bayar di halaman checkout Stripe; saldo Anda akan diperbarui segera setelah Anda kembali.",
+    "customAmount": "Jumlah lain",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Buat kode QR pembayaran",
     "rechargeCreateRedirect": "Lanjutkan ke pembayaran",
@@ -1207,7 +1211,6 @@
     "aiKeyLabel": "Kunci yang disediakan",
     "aiKeyDesktopHint": "Aplikasi desktop akan mengambil kunci ini secara otomatis setelah terhubung; Anda juga dapat menyalinnya untuk konfigurasi manual.",
     "purchasesTitle": "Pembelian saya",
-    "purchasesEmpty": "Belum ada pembelian",
     "colItem": "Item",
     "colPrice": "Harga",
     "colPurchasedAt": "Waktu pembelian",
@@ -1223,6 +1226,7 @@
     "earningsTotal": "Total",
     "earningsPending": "Tertunda",
     "earningsSettled": "Selesai",
+    "redeemAsk": "Punya kode hadiah?",
     "redeemTitle": "Kode hadiah",
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeem": "Tukar",
@@ -1242,6 +1246,9 @@
       "bqt_recharge_via_bqt": "Akun Baoqingtian membayar dengan poin Baoqingtian, jadi kode hadiah kredit tidak berlaku. Kode tidak dipakai.",
       "bqt_member": "Akun Baoqingtian ditagih melalui Baoqingtian dan tidak dapat menautkan kode firma Circle."
     },
+    "creditExpiry": "Tanggal kedaluwarsa",
+    "freeLeft": "{total} untuk mencoba AI, sisa {left}",
+    "freeFirst": "AI memakai saldo gratis dulu, lalu uang yang Anda isi.",
     "rewardPortion": "{amount} dari pendapatan atau hadiah",
     "nextExpiry": "{amount} kedaluwarsa {date}",
     "membershipTitle": "Tingkat Keanggotaan",
@@ -1317,7 +1324,7 @@
     "editProfile": "Edit profil",
     "nameDefaultBanner": "Tambahkan nama Anda. Nama inilah yang dilihat rekan kerja pada kasus yang dibagikan",
     "nameDefaultBannerCta": "Tambah nama",
-    "statBalance": "Saldo Kredit",
+    "statBalance": "Saldo saat ini",
     "statSkills": "Skill yang dipublikasikan",
     "statDownloads": "Total instalasi",
     "groupStart": "Mulai sekarang",
@@ -1489,7 +1496,7 @@
       "details": "Lihat paket dan manfaat",
       "bqtSource": "disediakan oleh keanggotaan Baoqingtian",
       "bqtRenewHint": "Manfaat Pro disertakan dalam keanggotaan Baoqingtian. Perpanjang di aplikasi Baoqingtian.",
-      "introEligible": "Harga promo tersedia ({remaining} dari {total} bulan tersisa)"
+      "introEligible": "Harga {total} kali pertama masih berlaku {remaining} kali."
     },
     "rechargeOrderDesc": "Isi ulang dompet",
     "quotaSyncFailed": "Sinkronisasi kuota belum selesai. Silakan muat ulang sebentar lagi.",
@@ -1544,9 +1551,10 @@
       "priorityHint": "Penggunaan DeepSeek dibayar lebih dulu dengan poin Baoqingtian Anda; jika poin habis, saldo akun otomatis digunakan. Model dan layanan lain menggunakan saldo akun.",
       "fetchedAt": "Diperbarui {time}"
     },
-    "rechargeProTip": "Tips: Personal Pro saat ini hanya {intro}/bln (normal {monthly}/bln) dengan {monthlyCredits} Credits/30 hari dan cloud 3GB.",
-    "rechargeProTipCta": "Pilih Personal Pro [[price.intro]] saja ->",
-    "dangerFactOneSite": "Skill, plugin, dan fitur yang sudah Anda beli tidak dapat dipulihkan."
+    "rechargeProTipCta": "Lihat Personal Pro",
+    "paymentClosed": "Untuk saat ini, akun Anda tidak dapat melakukan pembayaran di situs web. Anda tetap dapat menggunakan saldo yang sudah ada.",
+    "dangerFactOneSite": "Skill, plugin, dan fitur yang sudah Anda beli tidak dapat dipulihkan.",
+    "ledgerRecordedAsDebt": "Dicatat sebagai utang {amount}"
   },
   "accountRequest": {
     "title": "Kirim permintaan",
@@ -1696,6 +1704,10 @@
       "eyebrow": "Riwayat rilis",
       "title": "Apa yang berubah di setiap versi"
     },
+    "cloudBackupNote": {
+      "title": "Cadangan cloud yang terhapus tanpa sengaja dapat dipulihkan",
+      "body": "Setelah komputer Anda menyinkronkan penghapusan satu file ke cloud, cadangan cloud-nya kini disimpan hingga 30 hari lagi untuk berjaga-jaga jika perlu dipulihkan. Selama masa itu cadangan tidak ditampilkan di ponsel Anda dan tidak dihitung dalam ruang cloud yang telah Anda gunakan; setelah itu penghapusan dimulai, dan dicoba lagi jika tidak berhasil. Jika Anda menonaktifkan pencadangan file ke cloud, menghapus seluruh proyek, atau menghapus akun Anda, masa ini tidak berlaku dan pembersihan langsung dimulai."
+    },
     "mechanicsTitle": "Cara kerja pembaruan",
     "release0870": {
       "headline": "Penyelarasan operator dan informasi hukum",
@@ -1800,6 +1812,18 @@
           {
             "what": "Jika Anda mulai mengetik tepat setelah membuka atau beralih ke suatu berkas, atau saat komputer Anda lambat merespons, huruf-huruf pertama atau bahkan satu kata utuh mungkin tidak masuk, atau malah masuk ke berkas lain yang sedang terbuka dan tersimpan otomatis di sana. Tidak ada pesan yang muncul.",
             "workaround": "Setelah beralih berkas, klik dulu di dalam teks dan tunggu hingga ketikan Anda terlihat sebelum melanjutkan. Jika ada yang hilang, periksa juga berkas lain yang sedang terbuka. Versi berikutnya akan menyempurnakan hal ini."
+          },
+          {
+            "what": "Jika Anda beralih ke percakapan lain saat AI sedang mengedit dokumen, sebagian pengeditan yang dilakukan selama itu mungkin tidak ditulis ke berkas, dan Anda mungkin tidak melihat pemberitahuan.",
+            "workaround": "Tunggu hingga AI selesai sebelum beralih ke percakapan lain. Untuk membatalkan perubahan AI, klik “Batalkan proses AI ini” sebelum beralih percakapan; jika tidak, pembatalan mungkin tidak berhasil. Jika Anda sudah terlanjur beralih, periksa di berkas perubahan yang menurut AI telah dibuatnya."
+          },
+          {
+            "what": "Setelah Anda mengedit dan menyimpan berkas Word di [[brand]], sebagian konten yang tidak Anda ubah mungkin hilang atau tampak berbeda, dan Anda mungkin tidak melihat pemberitahuan. Kasus yang diketahui: referensi silang; hyperlink yang diawali nomor halaman, tanggal, atau nomor referensi; nomor halaman otomatis di dalam komentar; rumus dalam tabel; sebagian daftar isi; konten yang diisi dari properti dokumen, seperti judul halaman sampul; pilihan tarik-turun dan teks yang diisi otomatis dalam templat kontrak; tabel di header; judul bagian otomatis di header dan footer; header atau footer yang berbeda antarbagian; serta teks yang dihapus dengan pelacakan perubahan aktif, yang mungkin muncul kembali sebagai teks biasa. Membuka berkas untuk membacanya tidak mengubah berkas.",
+            "workaround": "Sebelum mengedit berkas Word yang penting, simpan salinan berkas asli. Setelah menyimpan, periksa bagian-bagian ini terhadap berkas asli dan pulihkan yang salah."
+          },
+          {
+            "what": "Jika Anda mengedit berkas dengan add-in [[brand]] di Word, Excel, atau PowerPoint saat berkas yang sama terbuka di aplikasi desktop, simpan otomatis di aplikasi desktop dapat menimpa apa yang ditulis add-in. Anda mungkin tidak melihat pemberitahuan, dan hasil pengeditan itu mungkin tidak dapat dikembalikan.",
+            "workaround": "Sebelum mengedit berkas dengan add-in, tutup berkas yang sama di aplikasi desktop. Jika Anda sudah terlanjur bekerja dengan cara ini, periksa di berkas perubahan yang dibuat add-in."
           },
           {
             "what": "Setelah folder diganti namanya, jika Anda membuat folder baru dengan nama lama, menambahkan berkas dengan nama yang sudah dipakai di folder yang diganti namanya mungkin memunculkan “berkas dengan nama ini sudah ada”.",
@@ -2149,7 +2173,7 @@
         "missingPlatform": "Rilis ini tidak memiliki build untuk {platform}.",
         "allReleases": "Temukan build sebelumnya di halaman rilis",
         "whatsNew": "Apa yang baru di versi ini",
-        "openSourceNote": "Yang Anda unduh adalah Community Edition: aplikasi desktop bersifat open source di bawah lisensi AGPLv3, dan kode sumbernya tersedia di {repo}. Fitur premium seperti AI chat, OCR, dan transkripsi menggunakan layanan pihak ketiga berbayar, sehingga memerlukan Credits terlebih dahulu — {pricing} menjelaskan cara kerja penagihannya.",
+        "openSourceNote": "Yang Anda unduh adalah Community Edition: aplikasi desktop bersumber terbuka dengan lisensi AGPLv3, dan kodenya ada di {repo}. Obrolan AI, pengenalan teks, dan transkripsi dibayar menurut pemakaian; saldo gratis saat pendaftaran bisa dipakai untuk mencobanya dulu. Harga: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "halaman harga",
         "bilingualNote": "Satu installer mencakup semua bahasa antarmuka. Setelah memasang, Anda dapat beralih bahasa melalui Pengaturan › Bahasa; antarmuka, editor dokumen, dan balasan AI semuanya akan mengikuti. Tidak ada unduhan terpisah untuk bahasa Inggris.",
@@ -2207,7 +2231,7 @@
     "colBonus": "Bonus top-up",
     "colBenefits": "Keuntungan",
     "benefitBadge": "Lencana tingkatan di profil Anda",
-    "benefitBonus": "Bonus tambahan {bonus}‰ untuk pengisian ulang",
+    "benefitBonus": "Bonus tambahan {bonus}% untuk pengisian ulang",
     "benefitEarlyAccess": "Akses awal ke fitur baru",
     "benefitSupportChannel": "Saluran dukungan khusus",
     "benefitNoneYet": "—",
@@ -2218,8 +2242,7 @@
     "yourStatusNext": "{points} poin pertumbuhan lagi menuju {name}",
     "yourStatusMax": "Anda telah mencapai tingkatan tertinggi",
     "footerNote": "Bonus pengisian ulang dikreditkan sebagai Kredit hadiah, berlaku selama 24 bulan sejak tanggal dikreditkan, dan tidak dapat ditukar dengan uang tunai atau dikembalikan.",
-    "ctaTopup": "Isi ulang sekarang",
-    "yourStatusLoginHint": "Masuk untuk melihat tingkatan dan kemajuan pertumbuhan Anda"
+    "ctaTopup": "Isi ulang sekarang"
   },
   "communityPage": {
     "eyebrow": "Komunitas",
@@ -2362,9 +2385,7 @@
   "pricingPage": {
     "eyebrow": "Harga",
     "title": "Harga",
-    "metaDescription": "Bayar sesuai pemakaian, Personal Pro seharga CNY [[price.standard]] per bulan, atau penerapan khusus. Pro mencakup Kredit berkala, papan klip dan staging tanpa batas, serta penyimpanan awan permanen 3GB.",
-    "heroTitle": "Edisi Komunitas gratis. Pro Pribadi {price} per bulan.",
-    "heroSubtitle": "Aplikasi desktop bersumber terbuka dan gratis, file Anda tetap di komputer Anda. Pro menambah Credits per periode, penyimpanan awan 3GB, dan clipboard tanpa batas. Satu pembelian mencakup 30 hari, tanpa perpanjangan otomatis.",
+    "heroTitle": "Perangkat lunaknya gratis. Bayar AI yang Anda pakai.",
     "why": {
       "title": "Jika proyeknya open source, mengapa ada biaya?",
       "steps": [
@@ -2432,8 +2453,8 @@
       },
       "topup": {
         "q": "Apa yang terjadi jika kredit pendaftaran habis?",
-        "aWxpay": "Isi ulang dengan jumlah berapa pun di halaman akun Anda melalui WeChat Pay. Tidak ada minimum dan tidak ada yang diperpanjang otomatis. Kredit kemudian dipotong per panggilan sebesar biaya vendor × 1,2 — Anda hanya membayar sesuai penggunaan, sisanya tetap tersimpan. Isi ulang di situs kami sendiri memiliki biaya kanal terendah, dan itulah cara yang kami rekomendasikan.",
-        "aStripe": "Isi ulang dengan jumlah berapa pun di halaman akun Anda melalui Stripe. Tidak ada minimum dan tidak ada yang diperpanjang otomatis. Kredit kemudian dipotong per panggilan sebesar biaya vendor × 1,2 — Anda hanya membayar sesuai penggunaan, sisanya tetap tersimpan. Isi ulang di situs kami sendiri memiliki biaya kanal terendah, dan itulah cara yang kami rekomendasikan."
+        "aWxpay": "Saldo gratis untuk mencoba AI, bukan untuk membeli plugin. Isi ulang dengan jumlah berapa pun di halaman akun Anda melalui WeChat Pay. Tidak ada minimum dan tidak ada yang diperpanjang otomatis. Kredit kemudian dipotong per panggilan sebesar biaya vendor × 1,2 — Anda hanya membayar sesuai penggunaan, sisanya tetap tersimpan. Isi ulang di situs kami sendiri memiliki biaya kanal terendah, dan itulah cara yang kami rekomendasikan.",
+        "aStripe": "Saldo gratis untuk mencoba AI, bukan untuk membeli plugin. Isi ulang dengan jumlah berapa pun di halaman akun Anda melalui Stripe. Tidak ada minimum dan tidak ada yang diperpanjang otomatis. Kredit kemudian dipotong per panggilan sebesar biaya vendor × 1,2 — Anda hanya membayar sesuai penggunaan, sisanya tetap tersimpan. Isi ulang di situs kami sendiri memiliki biaya kanal terendah, dan itulah cara yang kami rekomendasikan."
       },
       "negotiate": {
         "q": "Apakah harga bisa dinegosiasikan?",
@@ -2450,7 +2471,7 @@
       },
       "vendors": {
         "q": "Berapa biaya layanan upstream?",
-        "a": "Harga satuan mengikuti apa pun yang tercantum saat ini oleh masing-masing vendor di halaman harga resminya; kami tidak menerbitkan daftar harga sendiri, dan kredit Anda dipotong sebesar biaya vendor × 1,2. Berikut adalah layanan eksternal yang dipanggil oleh aplikasi, beserta halaman harga resminya."
+        "a": "Kami mengenakan harga penyedia dikali 1,2. Harga saat ini:"
       }
     },
     "heroAside": "Saldo isi ulang tetap tersimpan. Jatah langganan direset setiap periode. Keduanya dilacak secara terpisah.",
@@ -2460,49 +2481,28 @@
     "faqPricesBriefBody": "Jika Anda membutuhkan distribusi closed-source, plugin proprietary, operasi SaaS, atau tanda sertifikasi resmi, hubungi kami mengenai lisensi komersial dan program Certified. Tabel jumlah karyawan dan detail OEM dipindahkan ke pertanyaan melalui email dan tidak lagi menempati halaman ini.",
     "faqPricesBriefCta": "Email tentang lisensi komersial",
     "creditsCrossLink": {
-      "before": "Untuk cara Kredit ditagihkan dan biaya setiap layanan AI, lihat",
+      "before": "Cara harga dihitung:",
       "label": "FAQ · Cara kami menagih"
     },
     "openSource": {
-      "title": "Bayar sesuai pemakaian",
-      "price": "Mulai gratis",
-      "desc": "Isi ulang saat dibutuhkan dan buka fitur satu per satu.",
-      "perk1": "Proyek lokal, pengeditan dokumen, dan pengorganisasian file",
-      "perk2": "Isi ulang {topup} = 100 Kredit, ditagih sesuai penggunaan layanan",
-      "perk3": "Buka clipboard dan staging secara terpisah",
-      "perk4": "Penyimpanan relai sementara 200MB, dibersihkan setelah diterima",
-      "agplTitle": "Batasan AGPL (tidak lengkap)",
-      "agplCanLabel": "Anda boleh: ",
-      "agplCan": "penelitian, penggunaan pribadi, dan self-host/distribusi ulang dengan kewajiban AGPL-3.0 (termasuk pengungkapan kode sumber yang sesuai).",
-      "agplNeedLabel": "Kasus tipikal yang memerlukan lisensi komersial: ",
-      "agplNeed": "menawarkan WorkDeck atau turunannya sebagai produk/SaaS closed-source; menyediakan layanan jaringan tanpa memenuhi pengungkapan interaksi jaringan AGPL; merilis plugin/kustomisasi proprietary dalam proses yang sama untuk pengiriman komersial closed-source; membutuhkan merek dagang, tanda sertifikasi, atau dukungan resmi Certified.",
-      "agplFootnote": "Daftar ini tidak lengkap; detail ada di repo legal/ (termasuk COMMERCIAL-LICENSE). Pertanyaan: [[support.main]].",
-      "agplLegalLink": "Lihat COMMERCIAL-LICENSE",
-      "ctaSecondary": "Isi ulang dan buka"
+      "title": "Isi saldo",
+      "desc": "Tidak kedaluwarsa. Anda membayar yang dipakai.",
+      "perk1": "{amount} cukup untuk meninjau sekitar {count} kontrak 10 halaman."
     },
     "pro": {
-      "badge": "Direkomendasikan",
       "title": "Personal Pro",
-      "price": "{monthly} / bln",
-      "trial": "Satu pembelian mencakup 30 hari. Tidak ada perpanjangan otomatis.",
-      "perk1": "{monthlyCredits} Kredit per 30 hari, hingga {weeklyCredits} setiap 7 hari",
+      "price": "{monthly} / 30 hari",
+      "trial": "Tanpa perpanjangan otomatis.",
+      "perk1": "Pemakaian AI senilai {monthly}, paling banyak {weekly} per minggu",
       "perk2": "Riwayat clipboard dan file staging tanpa batas",
-      "perk3": "Penyimpanan awan persisten 3GB dengan katalog proyek bersama",
-      "perk4": "Lihat penggunaan, sisa jatah, dan waktu reset",
       "excludes": "Tidak termasuk: paket firma multi-pengguna, on-prem, lisensi komersial closed-source, deployment Certified; Skills marketplace berbayar ditagih per listing.",
-      "ctaPrimary": "Coba sebelum berlangganan",
-      "ctaSecondary": "Dapatkan Personal Pro",
-      "footnote": "Kuota berakhir setiap periode dan bukan uang tunai. Penggunaan tambahan berhenti kecuali Anda mengaktifkan pengeluaran dompet. Fitur lokal tanpa batas tidak menghapus batas penyimpanan awan.",
+      "ctaSecondary": "Dapatkan Pro",
+      "footnote": "AI yang tidak terpakai tidak dibawa ke periode berikutnya. Jika habis, AI berhenti kecuali Anda memilih memakai saldo.",
       "checkout": {
-        "choosePlan": "Pilih paket Pro",
         "pay": "Bayar",
-        "monthly": "Bulanan",
-        "perMonth": "/ bulan",
-        "continue": "Bayar dengan WeChat",
         "creating": "Membuat pesanan…",
         "scan": "WeChat Pay · Personal Pro",
-        "qrHint": "Akses dimulai tepat setelah pembayaran. Pembelian sekali bayar — tanpa perpanjangan otomatis.",
-        "amountLabel": "Jumlah",
+        "qrHint": "Akses dimulai tepat setelah pembayaran.",
         "timeout": "Pembayaran belum terkonfirmasi. Jika Anda sudah membayar, jangan membayar lagi: dana masuk otomatis setelah terkonfirmasi. Jika belum, Anda masih dapat memindai kode di atas.",
         "expired": "Kode ini sudah kedaluwarsa. Jika Anda sudah membayar, jangan membayar lagi: pembayaran tercatat otomatis setelah terkonfirmasi. Jika belum, minta kode baru.",
         "expiredTitle": "Pembayaran belum dikonfirmasi",
@@ -2511,22 +2511,19 @@
         "retry": "Coba lagi",
         "close": "Jangan sekarang",
         "back": "Kembali",
-        "terms": "Pembelian sekali bayar, tanpa perpanjangan otomatis. Pengembalian dana dan faktur mengikuti perjanjian.",
+        "terms": "Pengembalian dana dan faktur mengikuti perjanjian.",
         "comingSoon": "Pembelian Pro tidak tersedia saat ini",
         "successTitle": "Selamat datang di Personal Pro",
-        "successBody": "Pembayaran berhasil. Personal Pro aktif hingga {date}. Cloud AI tetap tersedia. Pembelian sekali bayar — tanpa perpanjangan otomatis.",
-        "successBodyPending": "Pembayaran berhasil. Personal Pro aktif; lihat akun Anda untuk tanggal berakhir. Cloud AI tetap tersedia. Pembelian sekali bayar — tanpa perpanjangan otomatis.",
+        "successBody": "Pembayaran berhasil. Personal Pro aktif hingga {date}. Cloud AI tetap tersedia. Tanpa perpanjangan otomatis.",
+        "successBodyPending": "Pembayaran berhasil. Personal Pro aktif; lihat akun Anda untuk tanggal berakhir. Cloud AI tetap tersedia. Tanpa perpanjangan otomatis.",
         "successAccount": "Lihat paket Pro",
         "successDownload": "Kembali ke proyek / Unduh",
         "successPending": "Mengonfirmasi pembayaran…",
         "successUnknown": "Belum ada hasil pembayaran. Jika Anda telah ditagih, periksa halaman akun Anda sebentar lagi.",
-        "bqtRenewHint": "Manfaat Pro disertakan dalam keanggotaan Baoqingtian. Perpanjang di aplikasi Baoqingtian.",
-        "introSummary": "Tarif promo: {intro}/bln untuk {months} bulan pertama (normal {standard}/bln), tanpa perpanjangan otomatis.",
-        "valueSummary": "Termasuk {monthlyCredits} Credits / 30 hari (maks. {weeklyCredits} / 7 hari) + cloud 3GB + papan klip tanpa batas"
+        "bqtRenewHint": "Manfaat Pro disertakan dalam keanggotaan Baoqingtian. Perpanjang di aplikasi Baoqingtian."
       },
-      "introBadge": "Promo 3 Bln",
-      "introNote": "{intro}/bln untuk {months} bulan pertama, lalu {standard}/bln (sekali bayar, tanpa perpanjangan otomatis)",
-      "ctaIntro": "Aktifkan Pro {price}"
+      "introNote": "{intro} untuk 30 hari ({months} kali pertama), lalu {standard} per 30 hari.",
+      "iphone": "Jika dibeli di iPhone, diperpanjang otomatis."
     },
     "team": {
       "title": "Deployment khusus",
@@ -2561,10 +2558,6 @@
     },
     "saasFaq": {
       "title": "Tanya Jawab (FAQ)",
-      "trial": {
-        "q": "Apa aturan uji coba?",
-        "a": "Uji coba pengguna baru adalah 14 hari atau 80 putaran AI, mana yang lebih dulu. Progres terlihat di dalam aplikasi; setelah uji coba Anda dapat meningkatkan ke Personal Pro atau terus menggunakan fitur lokal yang tidak memerlukan cloud AI (sesuai produk). Satu \"panggilan\" = satu putaran AI yang dimulai pengguna yang menghasilkan hasil asisten yang dapat ditampilkan (seluruh stream dihitung sebagai 1); kegagalan tanpa hasil dan tindakan lokal murni tidak dihitung. Detail mengikuti perjanjian pembelian/uji coba dan pemberitahuan di dalam aplikasi."
-      },
       "seats": {
         "q": "Bagaimana cara menghitung kursi (seat)?",
         "a": "Personal Pro adalah satu akun berbayar. Paket firma dan perusahaan dihitung per kursi berbayar yang diaktifkan: 5 kursi berarti 5 orang dapat masuk."
@@ -2583,15 +2576,14 @@
       },
       "allowance": {
         "q": "Apa perbedaan antara jatah (allowance) dan saldo dompet?",
-        "a": "CNY 1 membeli 1 Kredit pada harga layanan saat ini. Pro mencakup {monthlyCredits} Kredit per 30 hari, dibatasi maksimal {weeklyCredits} setiap 7 hari sejak awal periode; pekan terakhir berakhir bersama periode. Jatah tidak dapat digulirkan dan tidak dapat digunakan untuk membeli pembukaan permanen atau ditarik. Pengeluaran dompet melebihi jatah memerlukan persetujuan (opt-in)."
+        "a": "Saldo yang diisi tidak kedaluwarsa dan Anda membayar yang dipakai. Pro mencakup pemakaian AI senilai {monthly} per 30 hari, paling banyak {weekly} per minggu; sisanya tidak dibawa ke periode berikutnya."
       },
       "storage": {
         "q": "Apa perbedaan antara penyimpanan relai dan penyimpanan awan?",
         "a": "200MB adalah penggunaan sementara, bukan trafik bulanan. Ruang dibebaskan setelah diterima; berkas yang tidak diambil kedaluwarsa setelah 30 hari. Pro juga mencakup 3GB penyimpanan permanen secara terpisah. Berkas di desktop Anda mengharuskan desktop tersebut daring. Setelah kedaluwarsa, berkas awan yang sudah ada tetap dapat diunduh atau dihapus, tetapi unggahan baru diblokir."
       },
       "intro": {
-        "q": "Bagaimana cara kerja promo {intro}/bln untuk {months} bulan? Apakah otomatis diperpanjang?",
-        "a": "{months} pembelian bulanan pertama (masing-masing 30 hari) mendapat harga {intro}/bln, lalu mulai bulan ke-4 berlaku {standard}/bln. Pembayaran satu kali tanpa perpanjangan otomatis."
+        "q": "Berapa harga Pro? Apakah diperpanjang otomatis?"
       }
     },
     "deploymentBanner": {
@@ -2600,8 +2592,31 @@
       "body": "Perkirakan server, personel, dan anggaran tahun pertama berdasarkan ukuran tim, mode model, dan layanan opsional.",
       "cta": "Buka perencana penerapan"
     },
-    "heroSubtitleIntro": "Aplikasi desktop sumber terbuka gratis. Personal Pro cukup {intro}/bln selama {months} bulan pertama (normal {standard}/bln) termasuk Credits, penyimpanan cloud 3GB, dan papan klip tanpa batas untuk 30 hari.",
-    "metaDescriptionIntl": "[[brand]] gratis dan sumber terbuka. Bayar AI sesuai pemakaian dari dompet USD, atau hosting sendiri dan gunakan model Anda sendiri. Penerapan khusus untuk firma ditawarkan secara terpisah."
+    "use": {
+      "title": "Berapa biaya tiap layanan",
+      "law": "Pencarian hukum atau perkara",
+      "ocr": "Halaman hasil pindai",
+      "asr": "Suara ke teks",
+      "company": "Data perusahaan",
+      "perCall": "{price} per pencarian",
+      "perPage": "{price} per halaman",
+      "perHour": "{price} per jam",
+      "fromPrice": "mulai {price}",
+      "ai": "Obrolan AI dihitung menurut pemakaian nyata, dan aplikasi menampilkan biayanya setelah setiap jawaban.",
+      "rounded": "Jumlah dibulatkan ke sen."
+    },
+    "panes": {
+      "orMore": "atau lebih",
+      "never": "Tidak kedaluwarsa.",
+      "questions": "Sekitar {count} pertanyaan",
+      "law": "*atau* {count} pencarian hukum",
+      "contracts": "*atau* tinjauan {count} kontrak 10 halaman",
+      "days": "30 hari",
+      "after": "{months} kali pertama, lalu {standard} per 30 hari.",
+      "aiUse": "Pemakaian AI senilai {monthly}",
+      "weekly": "pakai paling banyak {weekly} per minggu",
+      "storage": "{size} penyimpanan cloud"
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2738,7 +2753,7 @@
         "videoLoading": "Memuat video…",
         "videoError": "Video belum bisa diputar — koneksi mungkin lambat atau tautan sudah kedaluwarsa.",
         "videoRetry": "Coba lagi",
-        "introOffer": "Promo awal: Personal Pro {intro}/bln untuk {months} bulan pertama (normal {standard}/bln, tanpa perpanjangan otomatis) ->"
+        "introOffer": "Personal Pro · {intro} untuk 30 hari ({months} kali pertama), lalu {standard} per 30 hari. →"
       },
       "facts": {
         "license": "lisensi sumber terbuka",
@@ -3080,7 +3095,8 @@
     "report": "Laporan konten berisi teks yang Anda kirim secara sukarela serta catatan akun, platform, percakapan, dan penanganan yang diperlukan. Laporan mendukung pemeriksaan dan dapat diproses oleh layanan AI yang dikonfigurasi jika triase otomatis diaktifkan. Fitur ini tidak otomatis melampirkan percakapan lengkap, berkas proyek, atau log runtime.",
     "relayInbox": "**Kotak masuk instruksi tetap di ponsel (relai langsung hanya di memori, tanpa penyimpanan cloud).** Saat Anda melihat atau menindaklanjuti entri instruksi tetap dari ponsel, permintaan diteruskan di memori melalui backend cloud add-in kami yang sudah ada ([[web.backends]]) ke desktop Anda yang sedang online, yang mengembalikan ringkasan laporan dan menerapkan keputusan Anda secara lokal; tidak ada yang disimpan di basis data cloud, di disk, atau di log.",
     "relayAssistants": "**Berbicara dengan asisten dan melihat instruksi tetap dari ponsel (relai langsung, tanpa penyimpanan cloud).** Saat Anda melihat asisten dan status instruksi tetap di ponsel, atau mengobrol dengan asisten, apa yang Anda ucapkan, jawaban asisten, serta nama, isi, nama perkara, kemajuan, dan biaya asisten dan instruksi tetap, beserta nama berkas yang sedang dikerjakan, diteruskan secara langsung melalui cloud kami antara ponsel Anda dan komputer Anda yang sedang online. Percakapan diproses oleh komputer Anda dan disimpan di sana; cloud hanya meneruskannya di memori dan tidak menuliskannya ke basis data, tidak menyimpannya di disk, serta tidak mencatat isinya. Saat komputer Anda offline, ponsel Anda hanya menampilkan bahwa komputer sedang offline.",
-    "assistantContext": "Profil dan memori asisten hanya disimpan di komputer Anda. Saat Anda mengobrol dengan asisten tersebut, atau saat asisten menjalankan instruksi tetap, keduanya dikirim sebagai konteks ke model AI yang Anda pilih."
+    "assistantContext": "Profil dan memori asisten hanya disimpan di komputer Anda. Saat Anda mengobrol dengan asisten tersebut, atau saat asisten menjalankan instruksi tetap, keduanya dikirim sebagai konteks ke model AI yang Anda pilih.",
+    "matterMemory": "Kebiasaan dan rincian yang diingat AI dalam suatu perkara disimpan di komputer Anda; untuk proyek di server tim, disimpan di server tersebut. Saat Anda mengobrol, semuanya dikirim ke model AI yang Anda pilih. Jika kebiasaan pribadi yang Anda minta diingat AI memuat nama atau nomor perkara tersebut, kebiasaan itu disimpan di memori perkara tersebut, bukan di memori pribadi Anda, dan anggota proyek lainnya, kecuali klien, dapat melihatnya. Sebagian besar dapat dilihat, diubah, dan dihapus di halaman memori perkara tersebut. Beberapa hal tidak memiliki halaman: para pihak, tanggal, dan ketentuan yang dikutip yang dikumpulkan sendiri oleh versi lama dari percakapan, serta nama proyek, jenis, perusahaan terkait, struktur transaksi, dan jumlah yang diisi langsung oleh AI."
   },
   "communityFaq": {
     "scope": "Jawaban ini mencakup aplikasi desktop, aplikasi seluler, add-in Office, dan situs komunitas Edisi Komunitas.",
@@ -3249,5 +3265,114 @@
     "webNote": "Tidak perlu memasang apa pun. Pembukaan pertama mengunduh sekitar 100 MB.",
     "account": "Ke akun saya"
   },
-  "tushareProRequired": "Data dasar Tushare termasuk dalam Pro tanpa biaya per permintaan."
+  "tushareProRequired": "Data dasar Tushare termasuk dalam Pro tanpa biaya per permintaan.",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "Panduan",
+      "inApp": "Caranya di [[brand]]",
+      "limits": "Yang perlu diketahui",
+      "tryWeb": "Coba di browser",
+      "pricing": "Lihat harga",
+      "next": "Baca berikutnya",
+      "endTitle": "Coba dengan kontrak Anda"
+    },
+    "hideNames": {
+      "metaTitle": "Sembunyikan nama klien sebelum AI",
+      "metaDescription": "Cara mengganti nama, nomor, dan alamat dengan kode sebelum memberi kontrak kepada AI, lalu mengembalikannya. Empat langkah dan tangkapan layar asli dengan kontrak fiktif.",
+      "title": "Sembunyikan nama klien sebelum memakai AI",
+      "subtitle": "Ganti nama, nomor, dan alamat dengan kode. AI tetap memahami kontrak, dan nama asli Anda kembalikan setelah selesai.",
+      "stepsTitle": "Empat langkah untuk program apa pun",
+      "steps": [
+        {
+          "title": "Buat salinan dan ubah salinannya saja",
+          "body": "Biarkan dokumen asli. Nama berkas salinan juga jangan memuat nama klien."
+        },
+        {
+          "title": "Satu kode untuk satu orang",
+          "body": "Selalu tulis “Perusahaan B” dan “Orang B” agar AI tahu siapa itu siapa. Simpan daftar kode dan nama asli secara terpisah."
+        },
+        {
+          "title": "Ganti juga nomor dan alamat",
+          "body": "Ganti nomor telepon, email, nomor identitas, nomor rekening, dan alamat lengkap. Nama juga bisa ada di header, komentar, gambar, dan properti berkas."
+        },
+        {
+          "title": "Baca semuanya sebelum dikirim",
+          "body": "Penggantian massal melewatkan singkatan dan salah ketik. Rincian yang tidak lazim juga bisa membuka identitas klien. Keluarkan seluruh bagian itu."
+        }
+      ],
+      "exampleTitle": "Hasilnya seperti ini",
+      "example": [
+        {
+          "label": "Sebelum",
+          "text": "Di Farhill Sample Design Ltd., Daniel Whitmore yang bertanggung jawab. Pembayaran masuk ke rekening 6222020200001234567."
+        },
+        {
+          "label": "Sesudah",
+          "text": "Di Perusahaan B, Orang B yang bertanggung jawab. Pembayaran masuk ke [Rekening 1]."
+        }
+      ],
+      "appSteps": [
+        "Di alat penyamaran, pilih berkas lewat “Telusuri”. Jangan buka dokumen asli dulu. Jika Anda sudah masuk, tinjauan AI otomatis mengirim teks berkas yang dibuka ke AI. Fitur ini aktif sejak awal dan bisa dimatikan.",
+        "Ketik nama orang dan singkatan di “Istilah Sensitif Tambahan (Opsional)”, lalu pilih “Pratinjau redaksi”. Nama, nomor, dan alamat yang ditemukan menjadi kode, dan orang yang sama selalu mendapat kode yang sama.",
+        "Baca pratinjau, tentukan kata sandi, lalu buat salinannya. Dokumen asli tidak berubah.",
+        "Buat proyek baru yang hanya berisi salinan ini, lalu berikan kepada AI. Setelah itu kembalikan berkas ke proyek pertama dan masukkan kata sandi untuk memulihkan nama asli. Nama proyek juga jangan memuat nama klien."
+      ],
+      "imageAlt": "Pratinjau kontrak fiktif: dua nama orang diketik manual, sedangkan perusahaan, orang, dan email sudah menjadi kode",
+      "caption": "Tampilan asli (bahasa Inggris) dengan kontrak fiktif. Dua nama orang diketik manual. Label di dalam kode memakai bahasa Tionghoa di semua bahasa.",
+      "limits": [
+        "Deteksi otomatis bisa melewatkan sesuatu dan kadang keliru. Selalu baca sendiri pratinjau sebelum membuat salinan.",
+        "Nama berbahasa Inggris tidak dikenali otomatis. Ketik semua nama yang bukan nama Tionghoa.",
+        "Gambar, berkas tersemat, nama pembuat perubahan, dan properti berkas tidak diproses. Hasil pindai dan berkas DOC lama tidak didukung.",
+        "Nama yang dikenali di nama berkas juga diganti dengan kode, tetapi yang terlewat tetap ada. Periksa nama berkas sebelum dikirim. Jika kode berubah, nama asli mungkin tidak bisa dipulihkan."
+      ],
+      "webNote": "Versi browser belum bisa menyembunyikan nama. Unduh aplikasi desktop untuk itu. Di browser Anda bisa mencoba pelacakan perubahan."
+    },
+    "trackedChanges": {
+      "metaTitle": "Lacak perubahan dari AI",
+      "metaDescription": "Cara meminta AI mengedit kontrak dan menyimpan setiap perubahan sebagai perubahan terlacak di Word, untuk diterima atau ditolak. Empat langkah, permintaan siap salin, dan tangkapan layar asli.",
+      "title": "AI mengedit, setiap perubahan terlihat",
+      "subtitle": "Anda melihat setiap perubahan dan memutuskan menerima atau menolaknya.",
+      "stepsTitle": "Empat langkah untuk program apa pun",
+      "steps": [
+        {
+          "title": "Aktifkan pelacakan perubahan sebelum AI",
+          "body": "Di Word, letaknya di tab “Tinjau”. Jika AI hanya memberi teks jadi, pakai “Bandingkan” di Word untuk melihat bedanya."
+        },
+        {
+          "title": "Sebutkan siapa yang Anda wakili dan apa yang tidak boleh diubah",
+          "body": "Untuk jumlah uang, tenggat, dan yurisdiksi, minta saran saja."
+        },
+        {
+          "title": "Periksa perubahan satu per satu",
+          "body": "Tolak yang tidak Anda setujui. Jangan hanya mengandalkan ringkasan AI karena bisa ada yang terlewat."
+        },
+        {
+          "title": "Periksa sendiri angkanya",
+          "body": "Jumlah, tanggal, dan tenggat bisa salah tetapi tampak benar. Bandingkan dengan dokumen asli."
+        }
+      ],
+      "exampleTitle": "Permintaan siap salin",
+      "example": [
+        {
+          "label": "Kirim ke AI",
+          "text": "Saya mewakili Pihak B. Edit kontrak ini dengan pelacakan perubahan. Ubah kata yang perlu saja dan tulis alasan setiap perubahan di komentar. Untuk jumlah uang, tenggat, dan yurisdiksi, beri saran tanpa mengubah. Jika perubahan tidak bisa dilacak, tanyakan dulu kepada saya."
+        }
+      ],
+      "appSteps": [
+        "Di panel AI, pilih “Tinjau kontrak dengan revisi”, lalu pilih kontrak.",
+        "Pilih pihak yang Anda wakili. Untuk jumlah uang, tenggat, dan yurisdiksi, Anda bisa memilih “Saran saja, saya yang memutuskan”.",
+        "Perubahan masuk ke berkas baru sebagai perubahan terlacak, dengan alasan di komentar. Naskah pihak lain tidak berubah.",
+        "Terima atau tolak setiap perubahan, lalu kirim berkas Word. Pihak lain juga melihat perubahannya di Word."
+      ],
+      "imageAlt": "Kontrak fiktif di editor dengan tiga perubahan terlacak pada tenggat bayar, tenggat tanggapan, dan tanggung jawab: teks yang dihapus dicoret, teks baru digarisbawahi",
+      "caption": "Tampilan asli (bahasa Inggris) dengan kontrak fiktif. Tiga perubahan itu ditulis lebih dulu untuk gambar ini, bukan hasil tinjauan AI.",
+      "limits": [
+        "Sebagian perubahan tidak bisa dilacak, misalnya menghapus baris tabel. Anda akan ditanya apakah ingin mengubah langsung.",
+        "Hanya kata yang berubah yang ditandai, bukan seluruh paragraf. Kadang satu kata ditandai per bagian.",
+        "AI bisa salah. Periksa sendiri jumlah uang, tanggal, dan hari.",
+        "AI membaca isi kontrak. Jika kontraknya rahasia, sembunyikan dulu nama klien."
+      ],
+      "webNote": "Versi browser tidak perlu dipasang dan juga melacak perubahan. Saat pertama dibuka, sekitar 100 MB diunduh, dan AI perlu login. Lebih nyaman di komputer daripada di ponsel."
+    }
+  }
 }

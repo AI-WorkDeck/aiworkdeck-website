@@ -18,7 +18,10 @@
       "error": "儲存失敗，請重試。",
       "terms": "按量費用先用適用贈額，再用錢包餘額，最後使用與當期合格贈額等額的授信。訂閱權益保留，Pro 包含 3 GiB。上傳免費；儲存按 30 天累計，下載按實際傳送位元組計費，重試也會產生流量。超限後停止新增付費操作，72 小時後提醒，120 小時仍未付清則永久清理個人雲端資料，包括僅存雲端的檔案；不動本機。部分還款不重置期限，儲值先還欠款。每次欠費事件每物件可免費成功匯出一次，失敗嘗試流量最多累計該物件大小的三倍。付款不能恢復已刪除雲端資料，重新備份須主動開啟。",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "已用空間",
+      "price": "價格",
+      "rules": "規則"
     },
     "aiCreditsHint": "Credits 可直接用於 AI，無需再做一次「分配」。額度上限會隨餘額自動調整，用量按實際消耗從 Credits 扣減。",
     "aiDisabled": "該密鑰已被止損禁用，請聯絡維護者。",
@@ -42,7 +45,7 @@
     "copied": "已複製",
     "copy": "複製",
     "creating": "建立訂單中…",
-    "customAmount": "自定義金額（{currency}）",
+    "customAmount": "其他金額",
     "customPlaceholder": "1 - {max}",
     "dangerBlockedAction": "寫信給 {email} 由人工辦理",
     "dangerBlockedTitle": "這個帳戶暫時不能自助註銷",
@@ -129,12 +132,13 @@
       "ai_alloc": "AI 使用",
       "earning": "創作分成",
       "expire": "到期作廢",
-      "gift": "兌換碼入帳",
+      "gift": "贈送入帳",
       "purchase": "購買",
       "recharge": "儲值",
       "service_spend": "平台服務消費"
     },
     "ledgerEmpty": "暫無流水記錄",
+    "ledgerSettling": "結算中，多扣的會退回",
     "aiCarryLine": "不足 {unit} 的費用會先累計，湊滿 {unit} 再從餘額扣除。尚未扣除：{amount}。",
     "searchPriceCorrection": "網頁搜尋價格更正",
     "backgroundModelRefund": "背景處理用了較貴的模型，差額退回",
@@ -185,7 +189,6 @@
     "proPeriodEndsLabel": "本期截止：{date}",
     "proPeriodUsedLabel": "本期已用（上限 {cap}）",
     "proWeekUsedLabel": "本週已用（週上限 {cap}）",
-    "purchasesEmpty": "還沒有購買記錄",
     "purchasesTitle": "我的已購",
     "qrHint": "支付完成後將自動確認到帳",
     "quotaSyncFailed": "額度同步未完成，請稍後重新整理。",
@@ -197,8 +200,8 @@
     "rechargeCreate": "生成付款二維碼",
     "rechargeCreateRedirect": "前往支付",
     "rechargeFailed": "支付遇到問題",
-    "rechargeHint": "選擇充值金額，微信掃碼支付，到帳後餘額即時更新",
-    "rechargeHintRedirect": "選擇充值金額，跳轉至 Stripe 收銀臺完成支付，回到本站後餘額即時更新",
+    "rechargeHint": "選擇充值金額，微信掃碼支付，到帳後餘額即時更新。",
+    "rechargeHintRedirect": "選擇充值金額，跳轉至 Stripe 收銀臺完成支付，回到本站後餘額即時更新。",
     "rechargeInvalid": "請輸入 1 到 {max} 之間的整數金額（{currency}）",
     "rechargeOrderDesc": "錢包充值",
     "rechargePendingHint": "如果你已完成支付，稍後重新整理本頁即可看到結果；長時間未到帳請聯絡我們並提供訂單號。",
@@ -228,10 +231,14 @@
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeemSuccess": "兌換成功，已入帳",
     "redeemSuccessFeature": "兌換成功，已開通",
+    "redeemAsk": "有兌換碼？",
     "redeemTitle": "兌換碼",
     "retryInput": "重新輸入",
     "revoke": "吊銷",
     "revokeConfirm": "吊銷後這台裝置會登出，需要重新登入。這不會更換 AI Key。手機和 Office 可能需要約一分鐘生效。如果裝置遺失，請改用重設密碼：所有裝置都會登出，AI Key 也會更換。確定吊銷？",
+    "creditExpiry": "有效期",
+    "freeLeft": "試 AI 的 {total}，還剩 {left}",
+    "freeFirst": "用 AI 時先用送的，再用你充的錢。",
     "rewardPortion": "其中 {amount} 為分成/贈送",
     "siteNotice": {
       "summaryCn": "你正在使用中國大陸站（[[web.cn]]）。這裡的帳號和餘額與國際站（[[web.intl]]）互不相通。",
@@ -241,7 +248,7 @@
       "detail2": "桌面端請連接你註冊並充值的那個站點；切換網站語言不會遷移帳號、餘額或本機專案。",
       "detailsToggle": "詳情"
     },
-    "statBalance": "Credits 餘額",
+    "statBalance": "當前餘額",
     "statDownloads": "總安裝",
     "statSkills": "已發佈 Skill",
     "subscription": {
@@ -257,7 +264,7 @@
       "title": "個人 Pro 訂閱",
       "bqtSource": "由包晴天會員提供",
       "bqtRenewHint": "個人 Pro 權益隨包晴天會員提供，請在包晴天 App 內續費會員。",
-      "introEligible": "目前可享首 3 月特惠價（剩餘 {remaining} / {total} 個月）"
+      "introEligible": "前 {total} 次的價格還能用 {remaining} 次。"
     },
     "subscriptionAllowanceEntryLabel": "訂閱內含額度",
     "teamAcceptBtn": "接受邀請",
@@ -422,9 +429,10 @@
       "priorityHint": "DeepSeek 模型的用量優先扣包晴天積分，積分不夠時自動改用帳戶餘額；其他模型和服務使用帳戶餘額。",
       "fetchedAt": "更新於 {time}"
     },
-    "rechargeProTip": "小提示：目前個人 Pro 首月僅 {intro}（原價 {monthly}/月），即享每 30 天 {monthlyCredits} Credits、3GB 雲空間及不限量剪貼簿，比單純儲值更划算。",
-    "rechargeProTipCta": "改為 [[price.intro]] 開通個人 Pro →",
-    "dangerFactOneSite": "已購的 Skill、外掛與功能無法再取回。"
+    "rechargeProTipCta": "看看個人 Pro",
+    "paymentClosed": "你的帳戶暫時不能在網頁上付款。你可以繼續使用帳戶裡已有的餘額。",
+    "dangerFactOneSite": "已購的 Skill、外掛與功能無法再取回。",
+    "ledgerRecordedAsDebt": "記為欠款 {amount}"
   },
   "accountRequest": {
     "title": "提交申請",
@@ -604,7 +612,8 @@
     "username": "使用者名稱（3-30 位小寫字母/數字/連字符）",
     "verifyContinue": "驗證並繼續",
     "viewPublic": "查看公開主頁",
-    "welcome": "你好，"
+    "welcome": "你好，",
+    "topUpNext": "登入後繼續儲值 {amount}"
   },
   "certPage": {
     "awardedTo": "授予 {name}",
@@ -721,7 +730,6 @@
       "features": "特性",
       "forum": "討論區",
       "legal": "法律資訊",
-      "membership": "會員等級",
       "more": "更多",
       "pricing": "定價",
       "privacy": "隱私權政策",
@@ -739,8 +747,8 @@
       "contributors": "貢獻者"
     },
     "grant": {
-      "noDeadline": "註冊即得 {amount} 贈額",
-      "withDeadline": "{deadline}前註冊，即得 {amount} 註冊贈額"
+      "noDeadline": "送你 {amount}，用來試 AI。用完再充值，不用訂閱。",
+      "withDeadline": "{deadline}前註冊，送你 {amount}，用來試 AI。用完再充值，不用訂閱。"
     },
     "hero": {
       "capabilities": [
@@ -838,7 +846,7 @@
         "perk1": "全部內核功能開放，AGPLv3 許可，桌面端免費使用",
         "perk2": "AI 對話、語音轉寫、OCR 等由平台統一採購，無需自備各家帳號",
         "perk3": "統一加收 20%：折中覆蓋各支付渠道手續費，官網充值最划算",
-        "perk4": "Credits 充值隨用隨付，註冊即得贈額",
+        "perk4": "Credits 充值隨用隨付",
         "perk4Grant": "Credits 充值隨用隨付；{grant}",
         "price": "免費",
         "title": "社區版"
@@ -879,10 +887,10 @@
       },
       "subtitle": "按需充值、個人訂閱或獨立部署，選擇適合你的工作方式。",
       "teaser": {
-        "line": "{price}/月，把 AI 額度、剪貼板、暫存區與 3GB 雲空間一起帶走。",
+        "line": "軟體免費。AI 用多少，付多少。",
         "primary": "查看 Pro 訂閱權益",
         "secondary": "免費開始使用",
-        "introOffer": "限時體驗價：前 {months} 個月 {intro}/月（原價 {standard}/月），第 4 個月起恢復正價，不自動扣款。"
+        "introOffer": "個人 Pro · 30 天 {intro}（前 {months} 次），之後每 30 天 {standard}。"
       },
       "tiers": {
         "colFee": "年費",
@@ -1306,7 +1314,7 @@
         "videoLoading": "正在載入影片…",
         "videoError": "影片暫時無法播放，可能是網路較慢或連結已過期。",
         "videoRetry": "重試",
-        "introOffer": "新使用者專享：個人 Pro 首 {months} 個月 {intro}/月（原價 {standard}/月，不自動扣款） →"
+        "introOffer": "個人 Pro · 30 天 {intro}（前 {months} 次），之後每 30 天 {standard}。 →"
       },
       "facts": {
         "license": "開源授權",
@@ -1416,7 +1424,7 @@
     "algoTitle": "成長值怎麼算",
     "algoTopup": "充值 1 {unit} = 10 成長值",
     "benefitBadge": "等級徽章展示",
-    "benefitBonus": "充值額外贈送 {bonus}‰",
+    "benefitBonus": "充值額外贈送 {bonus}%",
     "benefitEarlyAccess": "新功能優先體驗",
     "benefitNoneYet": "—",
     "benefitSupportChannel": "專屬支持通道",
@@ -1435,7 +1443,6 @@
     "title": "充得多、用得多，等級越高送得越多。",
     "yourStatusGrowth": "成長值",
     "yourStatusLevel": "當前等級",
-    "yourStatusLoginHint": "登入後查看你的等級與成長進度",
     "yourStatusMax": "已是最高等級",
     "yourStatusNext": "距離{name}還需 {points} 成長值",
     "yourStatusTitle": "你的當前等級"
@@ -1609,7 +1616,7 @@
       "title": "商業授權與認證"
     },
     "creditsCrossLink": {
-      "before": "Credits 如何扣費、各項 AI 服務的價格，請見",
+      "before": "價格怎麼算，見",
       "label": "常見問題 · 怎麼收費"
     },
     "deploymentBanner": {
@@ -1633,8 +1640,8 @@
         "q": "我可以自己編譯、自己部署嗎？"
       },
       "topup": {
-        "aStripe": "在帳戶頁用 Stripe 充值即可，金額自定，沒有最低門檻，也不會自動續費。充值進來的 Credits 按「上游扣款 × 1.2」逐次扣減，用多少扣多少，不用就一直留著。官網充值的渠道成本最低，也是我們最推薦的方式。",
-        "aWxpay": "在帳戶頁用微信支付充值即可，金額自定，沒有最低門檻，也不會自動續費。充值進來的 Credits 按「上游扣款 × 1.2」逐次扣減，用多少扣多少，不用就一直留著。官網充值的渠道成本最低，也是我們最推薦的方式。",
+        "aStripe": "送的額度用來試 AI，不能買外掛。在帳戶頁用 Stripe 充值即可，金額自定，沒有最低門檻，也不會自動續費。充值進來的 Credits 按「上游扣款 × 1.2」逐次扣減，用多少扣多少，不用就一直留著。官網充值的渠道成本最低，也是我們最推薦的方式。",
+        "aWxpay": "送的額度用來試 AI，不能買外掛。在帳戶頁用微信支付充值即可，金額自定，沒有最低門檻，也不會自動續費。充值進來的 Credits 按「上游扣款 × 1.2」逐次扣減，用多少扣多少，不用就一直留著。官網充值的渠道成本最低，也是我們最推薦的方式。",
         "q": "贈送的額度用完了怎麼辦？"
       },
       "transparency": {
@@ -1643,7 +1650,7 @@
         "q": "帳目公開嗎？"
       },
       "vendors": {
-        "a": "以各服務商官方價格頁上的即時價格為準，我們不另行標價，實際扣款為上游扣款 × 1.2。軟體會調用的外部服務及其官方價格頁如下。",
+        "a": "服務商怎麼收，我們就按它的 1.2 倍扣。現在的價格：",
         "q": "外部服務的單價是多少？"
       }
     },
@@ -1651,8 +1658,7 @@
     "faqPricesBriefCta": "郵件諮詢商業授權",
     "faqPricesBriefTitle": "商業授權詢價",
     "heroAside": "充值餘額長期保留；訂閱額度按週期重置，兩筆帳分開看。",
-    "heroSubtitle": "桌面軟體開源免費、檔案在本機。Pro 加週期 Credits、3GB 雲端空間和不限量剪貼簿，一次買 30 天，不自動扣款。",
-    "heroTitle": "社群版免費，個人 Pro {price} / 月。",
+    "heroTitle": "軟體免費。AI 用多少，付多少。",
     "marketplaceAuthor": {
       "titleIntl": "在外掛市集發佈技能與外掛",
       "body": "為律師與文書情境上架付費工作流程。付費條目成交後，你按成交金額的 [[share.author]]% 獲得 Credits（不可提現）。{terms}",
@@ -1662,71 +1668,46 @@
       "ctaTerms": "瞭解市集條款",
       "title": "在市集出售技能 / 外掛"
     },
-    "metaDescription": "按需充值、個人 Pro [[price.standard]] 元/月、獨立部署。Pro 含週期 Credits、不限量剪貼板與暫存區、3GB 持久雲空間。",
     "openSource": {
-      "agplCan": "研究、個人使用、按 AGPL-3.0 義務自託管與再分發（含相應源程式碼披露義務）。",
-      "agplCanLabel": "可以：",
-      "agplFootnote": "以上為不完全列舉；細節以倉庫 legal/（含 COMMERCIAL-LICENSE）為準；有疑義請郵件 [[support.main]]。",
-      "agplLegalLink": "查看 COMMERCIAL-LICENSE",
-      "agplNeed": "將 WorkDeck 或其衍生作為閉源產品/SaaS 對外提供；在不遵守 AGPL 網路交互披露義務的前提下提供網路服務；開發需保持專有的同進程外掛/二次開發並用於商業閉源交付；需要商標、認證標識或官方「Certified」背書。",
-      "agplNeedLabel": "需要商業授權的典型情形：",
-      "agplTitle": "AGPL 邊界（不完全列舉）",
-      "ctaSecondary": "充值與解鎖",
-      "desc": "隨用隨充，需要哪項再解鎖。",
-      "perk1": "本地專案、文件編輯與資料整理",
-      "perk2": "充值 {topup} = 100 Credits，按服務用量扣除",
-      "perk3": "剪貼板與暫存區可單獨解鎖",
-      "perk4": "200MB 雲中轉空間，取件確認後釋放",
-      "price": "免費起步",
-      "title": "按需使用"
+      "desc": "不過期，用多少扣多少。",
+      "perk1": "{amount} 大約能審 {count} 份 10 頁的合同。",
+      "title": "充值"
     },
     "pro": {
-      "badge": "推薦 · 高頻工作",
       "checkout": {
-        "amountLabel": "應付",
         "back": "回傳",
-        "choosePlan": "選擇 Pro 方案",
         "pay": "付款",
         "close": "暫不支付",
         "comingSoon": "Pro 購買暫未開放",
-        "continue": "微信支付",
         "creating": "正在建立訂單…",
         "failed": "下單失敗",
-        "monthly": "月付",
-        "perMonth": "/ 月",
-        "qrHint": "支付成功後權益立即到帳；一次性購買，不會自動扣款。",
+        "qrHint": "支付成功後權益立即到帳。",
         "retry": "重試",
         "scan": "微信掃碼支付 · 個人 Pro",
         "successAccount": "查看 Pro 權益",
-        "successBody": "支付成功。個人 Pro 已開通，有效期至 {date}。雲端 AI 可繼續使用。一次性購買，不會自動扣款。",
-        "successBodyPending": "支付成功。個人 Pro 已開通，有效期見帳戶頁。雲端 AI 可繼續使用。一次性購買，不會自動扣款。",
+        "successBody": "支付成功。個人 Pro 已開通，有效期至 {date}。雲端 AI 可繼續使用。不自動扣款。",
+        "successBodyPending": "支付成功。個人 Pro 已開通，有效期見帳戶頁。雲端 AI 可繼續使用。不自動扣款。",
         "successDownload": "回到專案 / 下載桌面端",
         "successPending": "正在確認支付結果…",
         "successTitle": "歡迎使用個人 Pro",
         "successUnknown": "暫未查到支付結果，如已扣款請稍後在帳戶頁查看。",
-        "terms": "一次性購買，不會自動扣款；退款與發票以協議為準。",
+        "terms": "退款與發票以協議為準。",
         "timeout": "還沒有確認到付款。已經付過的，請不要再付，確認後會自動到帳。還沒付的，仍可以掃上面的碼。",
         "expired": "QR 碼已經過期。已經付過的，請不要再付，確認後會自動到帳。還沒付的，請重新產生 QR 碼。",
         "expiredTitle": "支付結果尚未確認",
         "newCode": "重新產生 QR 碼",
-        "bqtRenewHint": "個人 Pro 權益隨包晴天會員提供，請在包晴天 App 內續費會員。",
-        "introSummary": "體驗價限前 {months} 個月每月 {intro}（原價 {standard}/月），第 4 個月起恢復正價，不自動扣款。",
-        "valueSummary": "含 {monthlyCredits} Credits / 30 天（每週可用 {weeklyCredits}）+ 3GB 雲端備份 + 不限量剪貼簿與暫存區"
+        "bqtRenewHint": "個人 Pro 權益隨包晴天會員提供，請在包晴天 App 內續費會員。"
       },
-      "ctaPrimary": "先試用，再訂閱",
-      "ctaSecondary": "開通個人 Pro",
+      "ctaSecondary": "開通 Pro",
       "excludes": "不含：律所多人席位、私有化、商業閉源授權、Certified 部署；市集付費技能 按 listing 另計。",
-      "footnote": "訂閱額度不結轉、不提現；超額預設暫停，可自行開啟使用充值餘額。不限量指本地功能，雲空間按配額。",
-      "perk1": "{monthlyCredits} Credits / 30 天，每 7 天最多 {weeklyCredits} Credits",
+      "footnote": "沒用完的 AI 用量不留到下次。用完後預設停用，也可以改用充值餘額。",
+      "perk1": "{monthly} 的 AI 用量，每週最多用 {weekly}",
       "perk2": "無線剪貼板與文件暫存區不限量",
-      "perk3": "3GB 持久雲存儲，專案目錄跨端統一",
-      "perk4": "週期用量、剩餘額度與重置時間清楚可查",
-      "price": "{monthly} / 月",
+      "price": "{monthly} / 30 天",
       "title": "個人 Pro",
-      "trial": "一次購買，享用 30 天；不自動扣款。",
-      "introBadge": "首 3 月 [[price.intro]] / 月",
-      "introNote": "前 {months} 個月僅 {intro}/月（第 4 個月起恢復 {standard}/月，一次性購買不自動扣款）",
-      "ctaIntro": "立即 {price} 開通 Pro"
+      "trial": "不自動扣款。",
+      "introNote": "30 天 {intro}（前 {months} 次），之後每 30 天 {standard}。",
+      "iphone": "在 iPhone 上買的會自動續費。"
     },
     "saasFaq": {
       "agpl": {
@@ -1734,7 +1715,7 @@
         "q": "AGPL 與商業授權有何區別？"
       },
       "allowance": {
-        "a": "充值 1 元對應 1 Credit，按現行服務價扣除。Pro 每 30 天含 {monthlyCredits} Credits，每 7 天上限 {weeklyCredits} Credits，均從訂閱週期開通時計時，最後一週在週期結束時截止。訂閱額度到期不結轉、不能購買永久解鎖或提現。超額預設暫停，開啟後才會扣充值餘額。",
+        "a": "充值的錢不過期，用多少扣多少。Pro 每 30 天含 {monthly} 的 AI 用量，每週最多用 {weekly}，沒用完的不留到下次。",
         "q": "訂閱額度與充值餘額有什麼區別？"
       },
       "refund": {
@@ -1754,13 +1735,8 @@
         "q": "200MB 中轉與 3GB 雲空間如何計算？"
       },
       "title": "常見問題",
-      "trial": {
-        "a": "新使用者試用為 14 天或 80 次 AI 調用，以先到者為準。進度在應用內可見；用盡或到期後可升級個人 Pro，或繼續使用不依賴雲 AI 的本地能力（以產品實際為準）。「1 次」= 一次使用者發起的 AI 回合且返回了可展示的助手結果（流式整段算 1 次）；失敗未出結果、純本地操作不計。細則以購買/試用協議與應用內說明為準。",
-        "q": "試用規則是什麼？"
-      },
       "intro": {
-        "q": "首 {months} 個月 {intro}/月體驗價怎麼算？到期會自動扣款嗎？",
-        "a": "每個帳號前 {months} 次按月購買個人 Pro 均享 {intro}/月體驗價（每次 30 天），第 4 次起恢復正價 {standard}/月。微信掃碼為一次性付款，到期前不會自動扣款。"
+        "q": "Pro 怎麼收費？會自動扣款嗎？"
       }
     },
     "subscriptionCrossLinkLabel": "三檔方案：按需使用 / 個人 Pro / 獨立部署",
@@ -1840,8 +1816,31 @@
       "title": "既然是開源專案，為什麼還要收費？",
       "transparencyLine": "每半年在 GitHub 與官網公佈一次帳目與使用情況"
     },
-    "heroSubtitleIntro": "桌面軟體開源免費、檔案在本機。個人 Pro 前 {months} 個月享 {intro}/月體驗價（原價 {standard}/月），含週期 Credits、3GB 雲空間與不限量剪貼簿，一次買 30 天，不自動扣款。",
-    "metaDescriptionIntl": "[[brand]] 免費開源。AI 從美元錢包依用量付費，也可自行部署、使用自己的模型。事務所專屬部署另行報價。"
+    "use": {
+      "title": "每項多少錢",
+      "law": "法規、案例檢索",
+      "ocr": "掃描件識別",
+      "asr": "錄音轉文字",
+      "company": "企業資訊",
+      "perCall": "{price} / 次",
+      "perPage": "{price} / 頁",
+      "perHour": "{price} / 小時",
+      "fromPrice": "{price} 起",
+      "ai": "AI 對話按實際用量收費，每次用完都會顯示花了多少。",
+      "rounded": "金額四捨五入到分。"
+    },
+    "panes": {
+      "orMore": "起",
+      "never": "不過期。",
+      "questions": "大約問 {count} 個問題",
+      "law": "*或*查 {count} 次法規",
+      "contracts": "*或*審 {count} 份 10 頁的合同",
+      "days": "30 天",
+      "after": "前 {months} 次，之後每 30 天 {standard}。",
+      "aiUse": "{monthly} 的 AI 用量",
+      "weekly": "每週最多用 {weekly}",
+      "storage": "{size} 雲端空間"
+    }
   },
   "purchase": {
     "amountLabel": "金額",
@@ -2161,7 +2160,7 @@
         "mac": "macOS（Apple 芯片）",
         "macNote": "Mac 僅支援 Apple 晶片，需要 macOS 13 以上",
         "missingPlatform": "這一版沒有出「{platform}」的安裝包。",
-        "openSourceNote": "下載的是社區版：桌面端以 AGPLv3 開源，源碼見 {repo}；AI 對話、OCR、語音轉寫等高級功能會調用第三方付費服務，需先充值，計費方式見{pricing}。",
+        "openSourceNote": "下載的是社區版：桌面端以 AGPLv3 開源，源碼見 {repo}。AI 對話、識別和轉寫按用量付費，註冊送的額度可以先試，價格見{pricing}。",
         "openSourcePricing": "定價頁",
         "openSourceRepo": "GitHub 倉庫",
         "sizeHint": "約 {size} MB",
@@ -2522,6 +2521,10 @@
       "body": "大版本涉及運行時與核心組件變更，需要下載完整安裝包覆蓋安裝。您的文件、專案與設定保存在使用者目錄中，覆蓋安裝不會丟失任何資料。軟體檢測到新大版本時會在應用內提示並引導下載。",
       "title": "大版本更新（完整安裝包）"
     },
+    "cloudBackupNote": {
+      "title": "誤刪的雲端備份可以找回",
+      "body": "電腦把單個檔案的刪除同步到雲端後，它的雲端備份現在最多再保留 30 天，供誤刪時恢復。這段期間手機上看不到它，也不計入你已用的雲端空間；到期後開始清除，沒清成會繼續重試。關閉檔案雲端備份、刪除整個專案或註銷帳戶時不保留，直接進入清理。"
+    },
     "mechanicsTitle": "更新機制說明",
     "metaDescription": "[[brand]] 桌面端版本與更新說明：每一版為法律起草、外掛與載入項帶來的改動，以及小版本應用內補丁、大版本全量安裝包的更新方式。",
     "minor": {
@@ -2645,6 +2648,18 @@
           {
             "what": "剛開啟或切換到一個檔案後馬上打字，或在電腦卡頓時打字，開頭幾個字甚至整個詞可能沒有輸進去，也可能進到另一個開啟中的檔案裡並自動儲存，而且沒有提示。",
             "workaround": "切換檔案後，請先點一下正文，看到字出現後再接著打；發現少了字，請也看一眼其他開啟中的檔案。下一版會改進。"
+          },
+          {
+            "what": "AI 正在修改文件時切換到別的對話，期間的部分修改可能沒有寫進檔案，而且不一定有提示。",
+            "workaround": "請等它寫完，再切換到別的對話。想撤銷 AI 的修改，也請在切換對話之前點「復原本次 AI 修改」，否則可能無法撤銷。如果已經切走過，請對照檔案，檢查 AI 說改了的地方。"
+          },
+          {
+            "what": "在 [[brand]] 裡修改並儲存 Word 檔案後，有些你沒有改過的內容可能會消失或變樣，而且沒有提示。已知會受影響的有：交互參照，以頁碼、日期或編號開頭的超連結，註解裡自動產生的頁碼，表格裡的計算公式，部分目錄，封面標題等由文件屬性自動填入的內容，合約範本裡的下拉選項和自動填入的文字，頁首裡的表格，頁首頁尾裡自動顯示的章節名，各節不同的頁首頁尾，以及用追蹤修訂方式刪除的文字（儲存後可能重新變成正文）。只開啟檢視不會改動檔案。",
+            "workaround": "改重要的 Word 檔案之前，請先另存一份原件；儲存以後，請對照原件檢查這些地方，不對的從原件補回。"
+          },
+          {
+            "what": "用 Word、Excel、PPT 裡的 [[brand]] 增益集改檔案，桌面端同時開著同一份檔案時，桌面端自動儲存可能會蓋掉增益集寫進去的內容，而且沒有提示，之後也可能無法找回。",
+            "workaround": "用增益集改檔案之前，請先在桌面端關閉同一份檔案。已經這樣改過的，請對照檔案檢查增益集改過的地方。"
           },
           {
             "what": "資料夾改名後，如果又新建一個舊名稱的資料夾，新增檔案時若檔名和改名後資料夾裡用過的相同，可能會提示「已存在同名檔案」。",
@@ -3080,7 +3095,8 @@
     "report": "內容檢舉由你主動填寫，用於支援處理，並儲存必要帳戶、平台、對話識別及處理紀錄。啟用自動分類時，必要說明可能交由已設定的 AI 服務處理。此檢舉入口不會自動附帶完整聊天、專案檔案或執行日誌。",
     "relayInbox": "**手機查看與處理交辦回報（即時轉發，不落庫）。** 你在手機端查看待處理交辦或點擊接受、忽略時，請求經既有的外掛雲後端（[[web.backends]]）向你當前在線的桌面端即時轉發；桌面端返回回報摘要（標題、做了什麼、需要你決定什麼、助理說明、草稿檔名、費用與時間）並本地執行你的決定，雲端僅在記憶體中中轉，不寫入資料庫、不存磁碟、不記正文日誌；桌面端離線時僅提示未在線。",
     "relayAssistants": "**手機與助理對話、查看交辦（即時轉發，不落庫）。** 你在手機端查看助理列表與交辦狀態，或與某個助理對話時，你發的話、助理的回答，以及助理與交辦的名稱、內容、所屬案件名稱、進展、花費和正在處理的檔名，經我們的雲端在你的手機與你當前在線的電腦之間即時轉發；對話由電腦處理並保存在電腦本機，雲端只在記憶體中中轉，不寫入資料庫、不存磁碟、不記錄內容；電腦不在線時手機上只提示未在線。",
-    "assistantContext": "助理的設定與記憶只保存在你的電腦上；與該助理對話或它執行交辦時，會作為上下文發給你選用的 AI 模型。"
+    "assistantContext": "助理的設定與記憶只保存在你的電腦上；與該助理對話或它執行交辦時，會作為上下文發給你選用的 AI 模型。",
+    "matterMemory": "AI 在案件裡記住的習慣和事項，存在你的電腦上；專案在團隊伺服器上的，存在那台伺服器上。對話時會發給你選用的 AI 模型。你讓 AI 記住的個人習慣裡如果寫有該案件的名稱或編號，會存進該案件的記憶，不進你的個人記憶，專案裡除客戶外的其他成員都能看到。其中多數可以在該案件的記憶頁查看、修改和刪除；少數沒有對應的頁面：舊版本從對話中自動整理的當事人、日期和法條引用，以及 AI 直接填寫的專案名稱、類型、相關公司、交易結構和金額。"
   },
   "communityFaq": {
     "scope": "以下回答適用於社群版桌面端、手機端、Office 增益集和官網社群。",
@@ -3249,5 +3265,114 @@
     "webNote": "不用安裝。首次開啟約需下載 100 MB。",
     "account": "前往帳戶頁"
   },
-  "tushareProRequired": "Tushare 基礎資料包含在 Pro 中，每次呼叫免費。"
+  "tushareProRequired": "Tushare 基礎資料包含在 Pro 中，每次呼叫免費。",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "用法",
+      "inApp": "在 [[brand]] 裡這樣做",
+      "limits": "先知道這些",
+      "tryWeb": "在網頁裡試試",
+      "pricing": "查看價格",
+      "next": "接著看",
+      "endTitle": "拿一份自己的合約試試"
+    },
+    "hideNames": {
+      "metaTitle": "先隱去客戶名字",
+      "metaDescription": "把合約交給 AI 之前，怎樣把名字、號碼和地址換成代號，改完再換回來。附四步做法和一份虛構合約的真實截圖。",
+      "title": "用 AI 之前，先隱去客戶名字",
+      "subtitle": "把名字、號碼和地址換成代號，AI 照樣能看懂合約。改完再換回來。",
+      "stepsTitle": "用什麼軟體，都先做這四步",
+      "steps": [
+        {
+          "title": "先複製一份，只改副本",
+          "body": "原件留著不動。副本的檔名也別帶客戶名字。"
+        },
+        {
+          "title": "同一個人，始終用同一個代號",
+          "body": "公司寫成「乙公司」，人寫成「乙某」，前後一致，AI 才分得清誰是誰。代號和真名的對照表單獨存好。"
+        },
+        {
+          "title": "號碼和地址也要換",
+          "body": "電話、電子郵件、證件號、帳號和詳細地址都換掉。頁首、註解、圖片和檔案屬性裡也可能有名字。"
+        },
+        {
+          "title": "自己通讀一遍再發",
+          "body": "批次取代會漏掉簡稱和寫錯的名字。少見的交易細節也能讓人猜出是誰，這種要整段拿掉。"
+        }
+      ],
+      "exampleTitle": "換好以後是這樣",
+      "example": [
+        {
+          "label": "換之前",
+          "text": "遠山示例設計有限公司由周予安負責，款項匯至 6222020200001234567。"
+        },
+        {
+          "label": "換之後",
+          "text": "乙公司由乙某負責，款項匯至【帳號1】。"
+        }
+      ],
+      "appSteps": [
+        "在檔案脫敏裡點「瀏覽」選檔案，先別開啟原件。登入後開啟檔案，AI 審校會自動把正文發給 AI。它預設開著，可以關掉。",
+        "把簡稱和外文人名填進「補充敏感詞（可選）」，再點「預覽脫敏結果」。認出來的名稱、號碼和地址會換成編號，同一個人用同一個編號。",
+        "通讀預覽，設一個密碼，產生副本。原件不動。",
+        "新建一個專案，只放這份副本，再交給 AI。改完放回原來的專案，輸入密碼，就能換回真名。專案名也別帶客戶名字。"
+      ],
+      "imageAlt": "檔案脫敏的預覽：虛構合約裡的公司、人名、電話、電子郵件和地址都換成了編號，一個卡號沒有取代，單獨列在下面",
+      "caption": "真實介面（簡體中文），合約是虛構的。圖裡的卡號沒通過校驗，所以沒有取代，單獨列出來由你決定。",
+      "limits": [
+        "自動識別會漏，也會認錯。產生之前，一定要自己讀一遍。",
+        "英文等外文人名要自己填進去，不會自動認出來。",
+        "圖片、嵌入的附件、修訂作者和檔案屬性不處理。掃描件和舊版 DOC 檔案不支援。",
+        "檔名裡認出來的名字也會換成編號，沒認出來的會留著，發出去前先看一眼檔名。編號被改動過，就可能換不回真名。"
+      ],
+      "webNote": "網頁版還不能隱去名字，要用這個功能請下載桌面版。網頁版可以先用來試試修訂。"
+    },
+    "trackedChanges": {
+      "metaTitle": "AI 改合約，留下修訂",
+      "metaDescription": "怎樣讓 AI 改合約時把每一處改動都留成 Word 修訂，再逐處接受或拒絕。附四步做法、一段可以直接用的要求和真實截圖。",
+      "title": "讓 AI 改合約，並留下修訂痕跡",
+      "subtitle": "每一處改動都看得見，接受還是拒絕由你決定。",
+      "stepsTitle": "用什麼軟體，都先做這四步",
+      "steps": [
+        {
+          "title": "先開啟追蹤修訂，再讓 AI 改",
+          "body": "在 Word 的「校閱」裡開啟「追蹤修訂」。如果 AI 只能給你一份改好的全文，就用 Word 的「比較」找出差別。"
+        },
+        {
+          "title": "說清楚你代表誰，哪些不能動",
+          "body": "金額、期限和管轄這類條款，讓它只提建議，先別改。"
+        },
+        {
+          "title": "一處一處看",
+          "body": "不同意就拒絕。別只看 AI 寫的總結，它可能漏說。"
+        },
+        {
+          "title": "數字自己再算一遍",
+          "body": "金額、日期和期限都可能寫錯，而且看著很像真的。對照原件核一遍。"
+        }
+      ],
+      "exampleTitle": "這段要求可以直接用",
+      "example": [
+        {
+          "label": "發給 AI",
+          "text": "我代表乙方。請用追蹤修訂改這份合約，只改必須改的字，每處用註解寫明理由。金額、期限和管轄只提建議，不要改。留不下修訂的地方，先問我。"
+        }
+      ],
+      "appSteps": [
+        "在 AI 面板裡點「審合約並修訂」，選一份合約。",
+        "選你代表哪一方。金額、期限和管轄這類條款，可以選「只提建議，由我來定」。",
+        "改動寫進一份新檔案，以修訂顯示，理由寫成註解。對方的原稿不動。",
+        "逐處接受或拒絕，再把 Word 檔案發給對方。對方用 Word 開啟，看到的也是修訂。"
+      ],
+      "imageAlt": "編輯器裡的虛構合約：付款期限、提意見的期限和賠償範圍三處改動都顯示為修訂，刪去的字帶刪除線，新加的字帶底線",
+      "caption": "真實介面，合約是虛構的。三處改動是為示範預先寫好的，不是 AI 審出來的結果。",
+      "limits": [
+        "有些改動留不下修訂，比如刪掉表格的一列。這時它會先問你要不要直接改。",
+        "修訂標在改動的字詞上，不會整段標紅。個別英文單字可能會被拆開來標。",
+        "AI 會出錯。金額、日期和星期幾，都要自己核對。",
+        "AI 會讀到合約正文。要保密的合約，先隱去客戶名字。"
+      ],
+      "webNote": "網頁版不用安裝，也能留下修訂。首次開啟約需下載 100 MB，用 AI 要先登入，在電腦上開啟更合適。"
+    }
+  }
 }

@@ -4,7 +4,7 @@
 import type { Locale } from '@/i18n-config';
 import { isDate, longDate } from '@/lib/long-date';
 import { fillOpen, requireFilled } from './open-values';
-import { CN_LEGAL_PUBLISHED_DATE, CN_MAIL_MOVED_DATE, CN_PRIVACY_NEW_DATE, SITE_ID } from '@/lib/site-config';
+import { CN_LEGAL_PUBLISHED_DATE, CN_MAIL_MOVED_DATE, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, FREE_CREDIT_RULE_DATE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
 import { legalShownIn } from './shown-language';
 import type { LegalSection } from './types';
 import type { LegalPage } from './version-links';
@@ -45,6 +45,24 @@ if (SITE_ID === 'cn' && process.env.NODE_ENV === 'production' && process.env.NEX
     }
 }
 
+/** 隐私政策之后的一次更新（privacy-additions.ts），接在说明后面。 */
+const MATTER_MEMORY_LATER: Record<'zh' | 'en', (date: string) => string> = {
+    zh: date => `${date}又更新：写明 AI 在案件里记住的内容存在哪里。`,
+    en: date => ` Updated again on ${date}: it now says where the things the AI remembers in a matter are stored.`,
+};
+
+/** 隐私政策和手机隐私政策之后的一次更新（deleted-backups.ts），接在说明后面。 */
+const DELETED_BACKUPS_LATER: Record<'zh' | 'en', (date: string) => string> = {
+    zh: date => `${date}又更新：写明电脑把文件的删除同步到云端后，云端副本最多再保留 30 天。`,
+    en: date => ` Updated again on ${date}: it now says that after your computer syncs a file's deletion to the cloud, the cloud copy is kept for up to 30 more days.`,
+};
+
+/** 服务条款之后的一次更新（free-credit-rule.ts），接在说明后面。 */
+const FREE_CREDIT_LATER: Record<'zh' | 'en', (date: string) => string> = {
+    zh: date => `${date}又更新：写明新用户注册时赠送的 Credits 只用于 AI 等按用量计费的服务。`,
+    en: date => ` Updated again on ${date}: it now says that Credits given to new users at sign-up are only for the AI and other services charged by use.`,
+};
+
 const shown = (lang: Locale): 'zh' | 'en' => legalShownIn(lang) ?? (lang === 'zh' ? 'zh' : 'en');
 const dates = (text: string, lang: 'zh' | 'en') => text.replaceAll('{published}', longDate(CN_LEGAL_PUBLISHED_DATE, lang)).replaceAll('{effective}', longDate(CN_PRIVACY_NEW_DATE, lang)).replaceAll('{mailMoved}', longDate(CN_MAIL_MOVED_DATE, lang));
 
@@ -53,7 +71,9 @@ export function cnUpdateNote(page: LegalPage, lang: Locale, base = `/${lang}/leg
     if (SITE_ID !== 'cn') return undefined;
     const as = shown(lang);
     const corrections = base.startsWith('/mobile-account/') ? `${base}/privacy?scope=general#corrections` : `${base}/privacy#corrections`;
-    return dates(TEXT[as].note, as).replace('{corrections}', corrections).replace('{current}', currentVersionPath(page, base));
+    const matterLater = page === 'privacy' ? MATTER_MEMORY_LATER[as](longDate(MATTER_MEMORY_DATE, as)) : '';
+    const lastLater = page === 'terms' ? FREE_CREDIT_LATER[as](longDate(FREE_CREDIT_RULE_DATE, as)) : DELETED_BACKUPS_LATER[as](longDate(DELETED_BACKUPS_DATE, as));
+    return dates(TEXT[as].note, as).replace('{corrections}', corrections).replace('{current}', currentVersionPath(page, base)) + matterLater + lastLater;
 }
 
 export function cnCorrections(lang: 'zh' | 'en'): LegalSection {

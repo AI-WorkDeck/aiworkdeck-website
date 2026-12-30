@@ -3,7 +3,8 @@ import { accountSubscriptionView } from '@/lib/account-subscription-view';
 import { subscriptionSnapshot } from '@/lib/subscription';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/sessions';
-import { getBalance, getBalanceBreakdown, listLedger } from '@/lib/wallet';
+import { getBalance, getBalanceBreakdown } from '@/lib/wallet';
+import { listDisplayLedger } from '@/lib/wallet-display-ledger';
 import { getUserCircleFirm } from '@/lib/circle-firms';
 import { getBqtQingtianStatus } from '@/lib/bqt-auth';
 import { accountBillingFields, refreshBqtSnapshot } from '@/lib/bqt-account';
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
   await refreshBqtSnapshot(user.id);
   const circleFirm = getUserCircleFirm(user.id);
   const bqtQingtian = getBqtQingtianStatus(user.id);
-  const { entries, total } = listLedger(user.id, {
+  const { entries, total } = listDisplayLedger(user.id, {
     limit: Number.isInteger(limitRaw) && limitRaw >= 1 ? limitRaw : 10,
     offset: Number.isInteger(offsetRaw) && offsetRaw >= 0 ? offsetRaw : 0,
   });
@@ -43,16 +44,6 @@ export async function GET(request: NextRequest) {
     // AI charges below one cent, not yet deducted (site currency)
     aiCarryAmount: aiCarryAmount(user.id),
     total,
-    entries: entries.map(e => ({
-      id: e.id,
-      ts: e.ts,
-      kind: e.kind,
-      ...(e.meta?.reason === 'price_correction' ? { note: 'searchPriceCorrection' as const } : {}),
-      ...(e.meta?.reason === 'background_model_refund' ? { note: 'backgroundModelRefund' as const } : {}),
-      amountCents: e.amountCents,
-      balanceAfterCents: e.balanceAfterCents,
-      subscriptionCents: e.meta?.subscriptionCents ?? 0,
-      billedCents: e.meta?.billedCents ?? Math.abs(e.amountCents),
-    })),
+    entries,
   });
 }

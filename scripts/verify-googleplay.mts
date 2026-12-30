@@ -567,6 +567,8 @@ console.log('\n[5] 可退现排除 + 零会员赠送（vs 对照组） + 省缺 
     channel: siteConfig.paymentChannel,
     currency: siteConfig.currency,
   });
+  // Only accounts from before FREE_CREDIT_RULE_DATE have levels and the bonus
+  fs.writeFileSync('data/users.json', JSON.stringify(JSON.parse(fs.readFileSync('data/users.json', 'utf8')).map((u: { id: string }) => u.id === accountB ? { ...u, createdAt: '2026-12-01T00:00:00.000Z' } : u)));
   settleOrderPaid(ctrlNo, { transactionId: 'ctrl-gp-1' });
   const ctrlGift = getDb()
     .prepare("SELECT originalCents FROM credit_lots WHERE userId = ? AND sourceKind = 'membership_bonus'")

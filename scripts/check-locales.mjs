@@ -211,7 +211,9 @@ function validateAdditionalDictionary(baseNode, targetNode, locale, keyPath, req
     if (isPluralLeaf(targetNode)) {
         // 每个复数形式都按普通字符串校验（占位符、汉字）
         for (const [k, form] of Object.entries(targetNode)) {
-            validateAdditionalDictionary(baseNode, form, locale, `${keyPath}.${k}`, requireFullParity, errors);
+            // Arabic has a word for exactly one and exactly two of a thing, so these two forms may leave the number out
+            const wordsOnly = locale === 'ar' && (k === 'one' || k === 'two') && typeof baseNode === 'string' && !/\{(n|count)\}/.test(form);
+            validateAdditionalDictionary(wordsOnly ? baseNode.replace(/\{(n|count)\}/g, '') : baseNode, form, locale, `${keyPath}.${k}`, requireFullParity, errors);
         }
         return;
     }

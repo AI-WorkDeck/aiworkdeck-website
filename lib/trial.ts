@@ -8,7 +8,7 @@ import { siteConfig } from './site-config';
  * 策略 `min_of_days_or_calls`：14 天或 80 次 AI 回合，先到为准。桌面端只代理、缓存、展示，
  * **不判定、不扣减**；判定全在这里。
  *
- * - 发放（grantTrial）：注册 / 每次建会话时幂等调用。真付过钱的账户不发放；已有行（含 converted）不动。
+ * - 不再发放（业主 2026-12-26，item 722：新用户只有免费额度这一种）。已有的试用照旧用到结束。
  * - 计次（recordTrialTurn）：按 (accountId, turnId) 幂等，ai_turn_ledger UNIQUE 兜底，同一事务内 +1。
  *   awaiting_input 与 completed 一样算 1 次（总经理 2026-10-10 决定：上报与否由桌面判定）。
  *   上报失败桌面不重试（v0.1.1），所以这里不做补账。
@@ -87,8 +87,8 @@ function shape(row: TrialRow | undefined, now: string): TrialBalance {
       daysQuota: TRIAL_DAYS,
       callsQuota: TRIAL_CALLS,
       callsUsed: 0,
-      remainingDays: TRIAL_DAYS,
-      remainingCalls: TRIAL_CALLS,
+      remainingDays: 0,
+      remainingCalls: 0,
       trialStartedAt: null,
       trialEndsAt: null,
     };
@@ -113,10 +113,8 @@ function shape(row: TrialRow | undefined, now: string): TrialBalance {
 }
 
 /**
- * 发放资格只看「真付过钱」：成功的 recharge/purchase/subscription 订单，或有效期内的权益。
- * **刻意不用 getPlan**：注册赠额（signup-grant 写 gift 账本行）会让 getPlan 报 paid，
- * 用它判资格等于注册赠额活动期间的新用户一个都拿不到试用。赠额用户在用尽 / 到期后
- * 仍可凭 Credits 用平台 AI（见 trialBlockReason）。曾买过 Pro（含已到期）也不再发放。
+ * 真付过钱：成功的 recharge/purchase/subscription 订单，或有效期内的权益。
+ * **刻意不用 getPlan**：免费额度写 gift 账本行，会让 getPlan 报 paid。
  */
 function hasPaidBefore(accountId: string, now: string): boolean {
   const row = getDb()
@@ -128,34 +126,6 @@ function hasPaidBefore(accountId: string, now: string): boolean {
     )
     .get({ id: accountId, now }) as { paid: number };
   return !!row.paid;
-}
-
-/**
- * 幂等发放。已有行（任何状态）→ 不动；真付过钱的账户 → 不发放。
- * 返回 true 表示本次新发放。
- */
-export function grantTrial(accountId: string, now: string = new Date().toISOString()): boolean {
-  if (readRow(accountId)) return false;
-  if (hasPaidBefore(accountId, now)) return false;
-  const endsAt = new Date(Date.parse(now) + TRIAL_DAYS * DAY_MS).toISOString();
-  const r = getDb()
-    .prepare(
-      `INSERT INTO trial_balance
-         (accountId, status, daysQuota, callsQuota, callsUsed, trialStartedAt, trialEndsAt, region, updatedAt)
-       VALUES (?, 'active', ?, ?, 0, ?, ?, ?, ?)
-       ON CONFLICT (accountId) DO NOTHING`
-    )
-    .run(accountId, TRIAL_DAYS, TRIAL_CALLS, now, endsAt, siteConfig.id, now);
-  return r.changes > 0;
-}
-
-/** 发放失败绝不能挡住登录：调用方（建会话）只吞错记日志。 */
-export function grantTrialSafely(accountId: string): void {
-  try {
-    grantTrial(accountId);
-  } catch (e) {
-    console.error('[trial] 发放失败（不影响登录）:', accountId, e);
-  }
 }
 
 export function getTrialBalance(accountId: string, now: string = new Date().toISOString()): TrialBalance {
