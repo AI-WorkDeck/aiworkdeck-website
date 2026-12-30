@@ -100,6 +100,8 @@ jobs:
         run: npx tsx --tsconfig tsconfig.json scripts/verify-video-notes.mts
       - name: Web engine prefetch targets real assets
         run: npx tsx --tsconfig tsconfig.json scripts/verify-web-engine-prefetch.mts
+      - name: Web cache headers, middleware bypass, and canonical entry links
+        run: npx tsx --tsconfig tsconfig.json scripts/verify-web-cache-headers.mts
       - name: Marketplace terminology (X-S3)
         run: node scripts/verify-marketplace-terms.mjs
       - name: Pricing card buttons stack
@@ -208,10 +210,10 @@ jobs:
         # 从第一天起就是红的，而长期红着的 CI 等于没有 CI。先让它可见，清完再收紧。
         run: npm run lint
         continue-on-error: true
-      - name: Web workbench dependencies and pinned editor assets
-        run: |
-          npm ci --prefix web-workbench
-          npm run prepare:assets --prefix web-workbench
+      - name: Web workbench dependencies
+        run: npm ci --prefix web-workbench
+      - name: Pinned editor assets
+        uses: ./.github/actions/editor-assets
       - name: Web workbench tests and standalone build
         run: |
           npm test --prefix web-workbench
@@ -221,6 +223,23 @@ jobs:
           node scripts/web-artifact.mjs verify public/web "$GITHUB_SHA"
           tar -czf "$RUNNER_TEMP/web-workbench.tar.gz" -C public/web .
           shasum -a 256 "$RUNNER_TEMP/web-workbench.tar.gz" | awk '{print $1}' > "$RUNNER_TEMP/web-workbench.sha256"
+      - name: Web workbench in Firefox
+        timeout-minutes: 5
+        env:
+          ARTIFACT_DIR: ${{ runner.temp }}/firefox-browser
+        # The engine draws with WebGL. The runner has no graphics card: headless Firefox only gets (software) WebGL
+        # when there is an X display, so xvfb-run provides one. No window is opened.
+        run: |
+          firefox --version
+          xvfb-run -a npm run test:firefox-browser --prefix web-workbench
+      - name: Screenshot and console log of a failed Firefox run
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: firefox-browser
+          path: ${{ runner.temp }}/firefox-browser
+          if-no-files-found: ignore
+          retention-days: 3
       # Only deployment jobs consume this package. PR/push still run every build and verification below.
       # master push also uploads (1-day retention) so ship.sh reuses the merge's run instead of dispatching a duplicate CI.
       - name: Upload reviewed Web package for deployment
@@ -288,7 +307,7 @@ jobs:
         run: |
           set -e
           REPO="$PWD"
-          for s in verify-last-login verify-skill-help-service verify-contributors verify-mobile-download verify-appstore-sandbox verify-circle-bqt verify-admin-relay contract-check verify-gateway-retention verify-gateway-charge-once verify-payments verify-plugin-billing verify-publish-plugin verify-plugin-submission-region verify-credits verify-w2 verify-w3 verify-w4 verify-profile verify-gateway verify-sms verify-mail verify-mail-notify-throttle verify-notice-links verify-password-flow verify-legacy-email-migration verify-code-throttle verify-captcha verify-captcha-challenge verify-packs verify-plugin-file-paths verify-plugin-scan verify-security-boundaries verify-web-plugins verify-mobile-billing verify-wxvp verify-wxpay-app verify-wxpay-pubkey verify-wxpay-query verify-payment-retry verify-mobile-pro verify-appstore verify-googleplay verify-wx-phone verify-team verify-team-race verify-team-usage-deletion verify-account-leftovers verify-account-closing verify-account-closing-recovery verify-account-closing-races verify-firm-audit verify-client-ip verify-attempt-reservation verify-ai-region verify-openrouter-two-accounts verify-openrouter-closed-block verify-geoip-update verify-cost-burn verify-skill-submit verify-collab-directory verify-shared-memory verify-vault verify-migrate-gaps verify-us-entity verify-transparency verify-review-account verify-review-access verify-key-self-revoke verify-bridge-key verify-sign-in-changes verify-account-requests verify-edition-routing verify-fx-rate verify-pro-subscription verify-pro-purchase-flag verify-intl-pro verify-subscription-allowance verify-trial-api verify-pricing-click-tracking verify-web-ai verify-consent-history verify-platform-ai verify-platform-ai-queue verify-bqt-ai verify-lost-receipts verify-platform-images verify-platform-catalog-intl verify-postpaid-services verify-postpaid-shadow verify-locale-alias-and-membership verify-registry-skills-zh-hant verify-w24-w25 verify-registry-min-host-version verify-registry-en verify-intl-per-request verify-ai-carry verify-exact-service-prices verify-quota-sync-coalesce verify-quota-fast-reads verify-edit-actions-hidden verify-admin-metrics verify-migration-versions verify-background-model-refund; do
+          for s in verify-last-login verify-skill-help-service verify-contributors verify-mobile-download verify-appstore-sandbox verify-circle-bqt verify-admin-relay contract-check verify-gateway-retention verify-sms-fallback verify-gateway-charge-once verify-payments verify-plugin-billing verify-publish-plugin verify-plugin-submission-region verify-credits verify-w2 verify-w3 verify-w4 verify-profile verify-gateway verify-sms verify-mail verify-mail-notify-throttle verify-notice-links verify-password-flow verify-legacy-email-migration verify-code-throttle verify-captcha verify-captcha-challenge verify-packs verify-plugin-file-paths verify-plugin-scan verify-security-boundaries verify-web-plugins verify-mobile-billing verify-wxvp verify-wxpay-app verify-wxpay-pubkey verify-wxpay-query verify-payment-retry verify-mobile-pro verify-appstore verify-googleplay verify-wx-phone verify-team verify-team-race verify-team-usage-deletion verify-account-leftovers verify-account-closing verify-account-closing-recovery verify-account-closing-races verify-firm-audit verify-client-ip verify-attempt-reservation verify-ai-region verify-openrouter-two-accounts verify-openrouter-closed-block verify-geoip-update verify-cost-burn verify-skill-submit verify-collab-directory verify-shared-memory verify-vault verify-migrate-gaps verify-us-entity verify-transparency verify-review-account verify-review-access verify-key-self-revoke verify-bridge-key verify-sign-in-changes verify-web-agent-session verify-account-requests verify-edition-routing verify-fx-rate verify-pro-subscription verify-pro-purchase-flag verify-intl-pro verify-subscription-allowance verify-trial-api verify-pricing-click-tracking verify-web-ai verify-consent-history verify-platform-ai verify-platform-ai-queue verify-bqt-ai verify-lost-receipts verify-platform-images verify-platform-catalog-intl verify-postpaid-services verify-postpaid-shadow verify-locale-alias-and-membership verify-registry-skills-zh-hant verify-w24-w25 verify-registry-min-host-version verify-registry-en verify-intl-per-request verify-ai-carry verify-exact-service-prices verify-quota-sync-coalesce verify-quota-fast-reads verify-edit-actions-hidden verify-admin-metrics verify-migration-versions verify-background-model-refund; do
             # 每个脚本都要一个全新空目录：它们在 cwd 下建 data/awd.db，且用固定的
             # outTradeNo。复用目录第二次必报 UNIQUE constraint failed —— 那是脏目录
             # 的假失败，不是代码坏了（DEPLOY.md 记着这个坑）。
@@ -309,7 +328,7 @@ jobs:
   test-brands:
     name: Test brand (${{ matrix.brand }}, ${{ matrix.site }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -354,11 +373,15 @@ jobs:
           name: test-brand-${{ matrix.brand }}-${{ matrix.site }}
           path: ${{ runner.temp }}/shots
           retention-days: 3
+      - name: Browser editor dependencies
+        if: matrix.brand == 'acme' && matrix.site == 'cn'
+        run: npm ci --prefix web-workbench
+      - name: Browser editor assets
+        if: matrix.brand == 'acme' && matrix.site == 'cn'
+        uses: ./.github/actions/editor-assets
       - name: Browser editor
         if: matrix.brand == 'acme' && matrix.site == 'cn'
         run: |
-          npm ci --prefix web-workbench
-          npm run prepare:assets --prefix web-workbench
           npm run build:web
           node scripts/web-artifact.mjs pack
           node scripts/web-artifact.mjs verify

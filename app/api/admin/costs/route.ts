@@ -11,6 +11,7 @@ import {
     relayOssUsage,
 } from '@/lib/cost-ledger';
 import { perRequestSettlementSummary } from '@/lib/platform-ai/or-generations';
+import { getPkulawCreditsAlertStatus } from '@/lib/gateway/pkulaw-credits';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +28,8 @@ export async function GET(request: NextRequest) {
         storage: { relay: await relayStorageUsage(), oss: await relayOssUsage() },
         // W21-post: intl per-request settlement vs the aggregate backstop (empty on cn).
         openrouterSettlement: perRequestSettlementSummary(),
+        // dev-board#1926: 平台北大法宝 900001 积分不足最近发生时间、次数与恢复状态
+        pkulawCreditsAlert: getPkulawCreditsAlertStatus(),
     });
 }
 

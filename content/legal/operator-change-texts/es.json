@@ -26,6 +26,18 @@
       "keep": "Cancel",
       "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
       "withdrawnOn": "Consent withdrawn on {date}."
+    },
+    "termsUpdate": {
+      "title": "La Política de Privacidad ha cambiado",
+      "change": "Qué ha cambiado: la Política de Privacidad indica ahora dónde se guarda lo que la AI recuerda en un asunto y que un hábito personal que menciona el nombre o los números del asunto se guarda en la memoria de ese asunto, donde los demás miembros del proyecto, salvo los clientes, pueden verlo. También explica cómo nuestro servidor averigua tu país o región a partir de la dirección de una solicitud para decidir qué modelos de IA puede ofrecer: solo conserva el código del país, junto con tu número de cuenta y la hora, en memoria, durante un máximo de 6 horas.",
+      "agreeBody": "Si eliges «Aceptar», aceptas los {terms} vigentes y confirmas que has leído la nueva {privacy}.",
+      "declineBody": "También puedes decidirlo más tarde: solo tienes que aceptar antes de hacer un nuevo pago en el sitio web. Todo lo demás sigue funcionando.",
+      "required": "Elige «Aceptar» antes de pagar en el sitio web. Todo lo demás sigue funcionando.",
+      "termsLink": "Términos del Servicio",
+      "privacyLink": "Política de Privacidad",
+      "agree": "Aceptar",
+      "later": "Ahora no",
+      "error": "No se ha guardado. Inténtalo de nuevo."
     }
   },
   "companyEntity": {

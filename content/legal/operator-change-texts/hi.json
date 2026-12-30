@@ -26,6 +26,18 @@
       "keep": "Cancel",
       "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
       "withdrawnOn": "Consent withdrawn on {date}."
+    },
+    "termsUpdate": {
+      "title": "गोपनीयता नीति बदल गई है",
+      "change": "क्या बदला: गोपनीयता नीति में अब लिखा है कि किसी मामले में AI जो बातें याद रखता है वे कहाँ सहेजी जाती हैं, और जिस व्यक्तिगत आदत में मामले का नाम या नंबर लिखा हो वह उसी मामले की मेमोरी में सहेजी जाती है, जहाँ मुवक्किलों को छोड़कर प्रोजेक्ट के बाकी सदस्य उसे देख सकते हैं। इसमें यह भी बताया गया है कि कौन से AI मॉडल दिए जा सकते हैं, यह तय करने के लिए हमारा सर्वर अनुरोध के पते से आपका देश या क्षेत्र कैसे पता करता है: केवल देश कोड, आपके खाते के नंबर और समय के साथ, मेमोरी में रखा जाता है, अधिकतम 6 घंटे तक।",
+      "agreeBody": "\"सहमत हूँ\" चुनने पर आप मौजूदा {terms} स्वीकार करते हैं और पुष्टि करते हैं कि आपने नई {privacy} पढ़ ली है।",
+      "declineBody": "आप बाद में भी निर्णय ले सकते हैं: सहमति केवल वेबसाइट पर नया भुगतान करने से पहले ज़रूरी है। बाकी सब पहले की तरह चलता रहेगा।",
+      "required": "वेबसाइट पर भुगतान करने से पहले \"सहमत हूँ\" चुनें। बाकी सब पहले की तरह चलता रहेगा।",
+      "termsLink": "सेवा की शर्तें",
+      "privacyLink": "गोपनीयता नीति",
+      "agree": "सहमत हूँ",
+      "later": "अभी नहीं",
+      "error": "यह सहेजा नहीं गया। कृपया फिर से कोशिश करें।"
     }
   },
   "companyEntity": {

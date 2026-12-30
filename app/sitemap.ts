@@ -35,6 +35,8 @@ const STATIC_PATHS: Array<{ path: string; priority: number; changeFrequency: Met
     { path: '/deployment', priority: 0.8, changeFrequency: 'monthly' },
     { path: '/workspace', priority: 0.8, changeFrequency: 'monthly' },
     { path: '/faq', priority: 0.8, changeFrequency: 'monthly' },
+    { path: '/guides/hide-names-before-ai', priority: 0.8, changeFrequency: 'monthly' },
+    { path: '/guides/ai-contract-tracked-changes', priority: 0.8, changeFrequency: 'monthly' },
     { path: '/transparency', priority: 0.6, changeFrequency: 'monthly' },
     { path: '/marketplace', priority: 0.9, changeFrequency: 'daily' },
     { path: '/marketplace/plugins', priority: 0.8, changeFrequency: 'weekly' },

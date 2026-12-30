@@ -16,7 +16,8 @@ import { trialBlockReason } from '@/lib/trial';
 import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
 import { canCircleUserCallOverseasModel, getUserCircleFirm } from '@/lib/circle-firms';
 import { bqtLinkedLawyer } from '@/lib/bqt-member';
-import { aiRegion, modelAllowed } from '@/lib/platform-ai/ai-region';
+import { modelAllowed } from '@/lib/platform-ai/ai-region';
+import { requestRegion } from '@/lib/platform-ai/person-region';
 import { zeroRetentionFilter } from '@/lib/platform-ai/zero-retention';
 import { ensureClosedBlock, noteClosedBlockChecked } from '@/lib/platform-ai/closed-block';
 import { accountOfRow, keyAccountFor, twoAccountMode } from '@/lib/openrouter-account-routing';
@@ -88,7 +89,7 @@ export async function POST(request: NextRequest) {
             const quota = domesticQuota(user.id);
             if (quota.creditsCents <= 0) return NextResponse.json({ error: 'no_credits' }, { status: 409, headers: responseHeaders });
             // The same list as /ai/v1/models: only models this region may use and a zero-retention host serves
-            const region = aiRegion(request.headers), kept = await zeroRetentionFilter();
+            const region = requestRegion(request), kept = await zeroRetentionFilter();
             const defaultModel = intlDefaultModel((await platformModels()).filter(m => modelAllowed(m.id, region) && kept(m.id)));
             return NextResponse.json({
                 provider: 'bailian',
@@ -123,7 +124,7 @@ export async function POST(request: NextRequest) {
 
     // item 302: which OpenRouter account serves this request. A new-account key only for a supported country; a
     // denied/unknown country gets the old (open-weight) account, never a new-account key it may already hold.
-    const region = aiRegion(request.headers);
+    const region = requestRegion(request);
     const keyAccount = keyAccountFor(user.id, region);
     const twoAccounts = twoAccountMode();
     const mintOpts = twoAccounts ? { mintAccount: keyAccount } : {};

@@ -9,6 +9,7 @@ import available from '@/lib/brand-legal.generated.json';
 import { brandTexts } from '@/lib/brand-text';
 import { SITE_ID, SITE_LEGAL_EFFECTIVE_DATE, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import { cnCorrections, withCnMobile, withCnRecords, withCnReturnedContent, withCnTerms } from '@/lib/changes-cn.generated';
+import { withPrivacyAdditions } from '@/lib/operator-change.generated';
 import type { LegalDocument } from './types';
 import { legalShownIn, legalShownNote } from './shown-language';
 
@@ -69,8 +70,9 @@ export async function loadLegalDoc(kind: LegalDocKind, lang: Locale, version: 'n
     // Names in the language of the text, not of the visitor.
     const doc = brandTexts(file.default, language!);
     const dated = { ...doc, effectiveLabel: doc.effectiveLabel || (kind === 'terms' ? SITE_LEGAL_EFFECTIVE_DATE : SITE_PRIVACY_EFFECTIVE_DATE) };
+    const changed = version === 'new' ? withCnChanges(kind, dated, lang) : dated;
     return {
-        doc: version === 'new' ? withCnChanges(kind, dated, lang) : dated,
+        doc: version === 'new' && kind === 'privacy' ? withPrivacyAdditions(changed, lang) : changed,
         ...(lang === 'zh' || lang === 'en' ? {} : { referenceNotice: LEGAL_REFERENCE_NOTICE[lang] }),
     };
 }

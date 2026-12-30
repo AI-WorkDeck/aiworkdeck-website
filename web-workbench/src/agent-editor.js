@@ -15,7 +15,8 @@ export class AgentEditor{
  constructor(session){this.session=session;this.current=null;this.epoch=0}
  invalidate(reason='DOCUMENT_CHANGED'){if(this.current)this.current.invalid=reason}
  switched(){this.invalidate('STALE_DOCUMENT');this.epoch++}
- stop(runId){if(this.current?.ids?.has(runId)||this.current?.id===runId)this.current.stopped=true}
+ /** A run has no id until it has started; the page calls it 'preparing'. */
+ stop(runId){if(runId==='preparing'){if(this.starting)this.starting.stopped=true}else if(this.current?.ids?.has(runId)||this.current?.id===runId)this.current.stopped=true}
  saved(file,revision){
   const run=this.current;
   // Delayed modified notifications may cause an otherwise harmless autosave.
@@ -24,6 +25,8 @@ export class AgentEditor{
    run.version=file.version;run.generation=this.session.generation;
   }
  }
+ /** The engine moved to a newer revision without a change to the document (window width, zoom). */
+ sameContent(from,to){if(this.current?.revision===from)this.current.revision=to}
  identity(run){
   if(this.current!==run||run.epoch!==this.epoch||this.session.disposed||this.session.file?.id!==run.fileId)throw fail('STALE_DOCUMENT');
   if(run.invalid)throw fail(run.invalid);
@@ -49,19 +52,28 @@ export class AgentEditor{
    start=result.nextStartParagraph;
   }
  }
+ /** The engine counts a new width as a revision up to 0.6 s later. In the middle of a step that would pass for an edit.
+  *  The width can go on changing for as long as a divider is dragged: `check` throws when the run is stopped or out of time. */
+ async widthSettled(check){for(check();Date.now()-this.session.viewChangedAt<1000;check())await new Promise(resolve=>setTimeout(resolve,100))}
  async guard(run){
-  this.active(run);
+  await this.widthSettled(()=>this.active(run));
   if(this.session.file.version!==run.version)throw fail('STALE_DOCUMENT_VERSION');
-  const revision=await this.session.readRevision();this.active(run);
+  let revision=await this.session.readRevision();this.active(run);
+  if(revision!==run.revision&&run.revision===this.session.savedRevision){
+   // Tells a new window width from an edit: an edit is saved here and stays a conflict.
+   await this.session.flush();revision=await this.session.readRevision();this.active(run);
+  }
   if(revision!==run.revision)throw fail('DOCUMENT_CHANGED');
  }
  target(run,value){
   const targetId=id();run.targets.set(targetId,value);return targetId;
  }
- begin(){return this.session.run(async()=>{
+ begin(){const starting=this.starting={stopped:false,deadline:Date.now()+AGENT_LIMITS.runTimeoutMs};return this.session.run(async()=>{
   this.invalidate('SUPERSEDED_RUN');
+  await this.widthSettled(()=>{if(starting.stopped)throw fail('AGENT_STOPPED');if(Date.now()>starting.deadline)throw fail('AGENT_DEADLINE')});
   await this.session.flush();
   if(!this.session.file||this.session.dirty)throw fail('NO_STABLE_DOCUMENT');
+  if(this.session.readOnly)throw fail('FORMAT_READ_ONLY');
   const initialId=id();
   const run={id:initialId,ids:new Set([initialId]),fileId:this.session.file.id,name:this.session.file.name,epoch:this.epoch,version:this.session.file.version,
    revision:this.session.savedRevision,generation:this.session.generation,targets:new Map(),calls:new Map(),
@@ -391,6 +403,7 @@ export class AgentEditor{
   this.identity(run);
   if(run.unknown)throw fail('UNKNOWN_NATIVE_OUTCOME');
   clearTimeout(this.session.timer);
+  await this.session.flush();
   if(this.session.file.version!==run.version||await this.session.readRevision()!==run.revision)throw fail('CHECKPOINT_CONFLICT');
   this.identity(run);
   const s=this.session,file=s.file;
@@ -398,8 +411,11 @@ export class AgentEditor{
   try{
    // show(file) deliberately skips an already-open id. Restoration must force
    // a native load and use the CURRENT persisted version for the following CAS.
-   await s.exec('load_document',{name:file.name,bytes:Array.from(run.checkpoint.bytes),authorName:'Web user'});
-   await s.exec('set_chrome',{all:false});await s.exec('set_zoom',{value:90});await s.exec('set_revision_view',{mode:'all'});
+   await s.exec('load_document',{name:file.name,bytes:Array.from(run.checkpoint.bytes),authorName:'Web user',keepView:true});
+   // The status bar has to go while the rest still shows: hidden along with it, it paints itself over the page.
+   await s.exec('set_chrome',{statusbar:false});await s.exec('set_chrome',{all:false});await s.exec('set_revision_view',{mode:'all'});
+   // Before the save and the unlocking: the engine reports the new layout as an edit.
+   await s.repaint();
    const body=await this.body(run);
    if(body.text!==run.checkpoint.body)throw fail('RESTORE_VERIFICATION_FAILED');
    const tableState=await this.tableState(run);
