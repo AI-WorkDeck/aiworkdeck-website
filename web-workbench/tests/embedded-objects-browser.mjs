@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import JSZip from 'jszip';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
 import {waitForSavedEditor} from './browser-observation.mjs';
 
@@ -18,7 +18,7 @@ const out=path.resolve('test-results/embedded-objects');await fs.mkdir(out,{recu
 const server=createPreviewServer({mockAI:true,testSupport:true});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const dir=await fs.mkdtemp(path.join(os.tmpdir(),'embedded-objects-'));
-const browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:'new',userDataDir:dir,protocolTimeout:120000,args:['--use-mock-keychain','--password-store=basic']});
+const browser=await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:'new',userDataDir:dir,protocolTimeout:120000,args:['--use-mock-keychain','--password-store=basic']});
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 try{
  const page=await browser.newPage();await page.setViewport({width:1440,height:1000});
@@ -79,7 +79,7 @@ try{
  const cdp=await page.createCDPSession(),compose=text=>cdp.send('Input.imeSetComposition',{text,selectionStart:text.length,selectionEnd:text.length});
  const asks=()=>page.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});dispatchEvent(e);return e.defaultPrevented});
  const open=async name=>{await page.evaluate(name=>[...document.querySelectorAll('.tab [data-file]')].find(e=>e.textContent.includes(name)).click(),name);await page.waitForFunction(name=>document.querySelector('.tab.active').textContent.includes(name),{timeout:60000},name);await idle()};
- const xml=async bytes=>[...(await (await JSZip.loadAsync(bytes)).file('word/document.xml').async('string')).matchAll(/<w:t(?:\s[^>]*)?>([^<]*)/g)].map(m=>m[1]).join('');
+ const xml=async bytes=>[...(await (await JSZip.loadAsync(bytes)).file('word/document.xml').async('string')).matchAll(/<w:(?:t|delText)(?:\s[^>]*)?>([^<]*)/g)].map(m=>m[1]).join('');
  const box=await (await page.$('#editor-container iframe')).boundingBox();
  await page.mouse.click(box.x+300,box.y+150);await wait(500);
  await compose('候选文字');await wait(300);assert.equal(await asks(),true,'unfinished text asks before leaving');

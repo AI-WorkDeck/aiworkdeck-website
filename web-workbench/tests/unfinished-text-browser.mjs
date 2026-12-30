@@ -7,7 +7,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import JSZip from 'jszip';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
 import {createDocument} from '../src/docx.js';
 import {waitForSavedEditor} from './browser-observation.mjs';
@@ -15,7 +15,7 @@ import {waitForSavedEditor} from './browser-observation.mjs';
 const server=createPreviewServer({mockAI:true,testSupport:true});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const dir=await fs.mkdtemp(path.join(os.tmpdir(),'unfinished-text-'));
-const browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:'new',userDataDir:dir,protocolTimeout:120000,args:['--use-mock-keychain','--password-store=basic']});
+const browser=await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:'new',userDataDir:dir,protocolTimeout:120000,args:['--use-mock-keychain','--password-store=basic']});
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),TYPED='ZZ',COMPOSED='候选文字';
 
 async function open(){
@@ -32,11 +32,11 @@ const wouldAsk=page=>page.evaluate(()=>{const e=new Event('beforeunload',{cancel
 /** Click without moving the focus: the page itself has to finish the text, not a side effect of where the click landed. */
 const press=(page,selector)=>page.$eval(selector,e=>e.click());
 async function compose(page){
- await page.mouse.click(560,643);await wait(700);await page.keyboard.type(TYPED);
+ await page.mouse.click(560,617);await wait(700);await page.keyboard.type(TYPED);
  for(let n=1;n<=COMPOSED.length;n++){await page.cdp.send('Input.imeSetComposition',{text:COMPOSED.slice(0,n),selectionStart:n,selectionEnd:n});await wait(60)}
 }
-/** The text of a document.xml. */
-const textOf=xml=>[...xml.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)/g)].map(m=>m[1]).join('');
+/** The text of a document.xml, tracked deletions too. */
+const textOf=xml=>[...xml.matchAll(/<w:(?:t|delText)(?:\s[^>]*)?>([^<]*)/g)].map(m=>m[1]).join('');
 /** What a reopened document would contain: the stored files, not the screen. */
 async function stored(page){
  const files=await page.evaluate(()=>new Promise((resolve,reject)=>{const r=indexedDB.open('ai-workdeck-web-workbench:guest');r.onerror=()=>reject(r.error);r.onsuccess=()=>{const q=r.result.transaction('files').objectStore('files').getAll();q.onsuccess=()=>{r.result.close();resolve(q.result.map(f=>({name:f.name,bytes:Array.from(new Uint8Array(f.bytes))})))}}}));
@@ -48,7 +48,8 @@ const parts={
  async leave(){
   const page=await open();await compose(page);await wait(1300);
   assert.notEqual(await status(page),'saved','not shown as saved while text is being composed');
-  assert.match(await page.$eval('#status-text',e=>e.textContent),/尚未保存/);
+  // A save that started before the last letter may still be running: once it ends the label says unsaved, not saved.
+  await page.waitForFunction(()=>document.querySelector('#status-text').textContent.includes('尚未保存'),{timeout:10000});
   await wait(2500);assert.notEqual(await status(page),'saved','still not shown as saved later');
   await page.evaluate(()=>{window.stayed=true;setTimeout(()=>location.reload())});await wait(1500);
   assert.equal(await page.evaluate(()=>window.stayed===true).catch(()=>false),true,'reload asks first');assert.equal(page.asked,1);
@@ -56,7 +57,7 @@ const parts={
   await page.cdp.send('Input.insertText',{text:COMPOSED});await wait(300);await saved(page);assert.equal(await wouldAsk(page),false);await kept(page,'finished');
   await page.reload({waitUntil:'domcontentloaded'});await ready(page);assert.equal(page.asked,1);
   // Cancelled text leaves nothing behind that would ask
-  await page.mouse.click(560,643);await wait(700);await page.cdp.send('Input.imeSetComposition',{text:'取消',selectionStart:2,selectionEnd:2});await wait(300);assert.equal(await wouldAsk(page),true);
+  await page.mouse.click(560,617);await wait(700);await page.cdp.send('Input.imeSetComposition',{text:'取消',selectionStart:2,selectionEnd:2});await wait(300);assert.equal(await wouldAsk(page),true);
   await page.cdp.send('Input.imeSetComposition',{text:'',selectionStart:0,selectionEnd:0});await wait(1500);await saved(page);
   assert.equal(await wouldAsk(page),false,'cancelled text does not ask');assert.ok(!(await stored(page)).some(f=>f.text.includes('取消')));
  },
@@ -108,7 +109,7 @@ const parts={
  },
  /** Only the width moved in the document, but text is still being composed: the comparison must not call that saved. */
  async narrower(){
-  const page=await open();await page.mouse.click(560,643);await wait(700);await page.cdp.send('Input.imeSetComposition',{text:COMPOSED,selectionStart:4,selectionEnd:4});
+  const page=await open();await page.mouse.click(560,617);await wait(700);await page.cdp.send('Input.imeSetComposition',{text:COMPOSED,selectionStart:4,selectionEnd:4});
   await page.setViewport({width:1000,height:1000});await wait(3500);
   assert.notEqual(await status(page),'saved','not shown as saved after the width changed');assert.equal(await wouldAsk(page),true,'leaving asks after the width changed');
   await page.evaluate(()=>{window.stayed=true;setTimeout(()=>location.reload())});await wait(1500);
@@ -130,6 +131,6 @@ const parts={
 let failed=0;
 try{
  const only=process.argv.slice(2);
- for(const [name,run]of Object.entries(parts))if(!only.length||only.includes(name))try{await run();console.log('PASS',name)}catch(error){failed++;console.log('FAIL',name+':',String(error.message).split('\n')[0])}
+ for(const [name,run]of Object.entries(parts))if(!only.length||only.includes(name))try{await run();console.log('PASS',name)}catch(error){failed++;console.log('FAIL',name+':',[error.message,error.cause].filter(Boolean).join(' ').replace(/\s+/g,' '))}
 }finally{await browser.close();server.close();await fs.rm(dir,{recursive:true,force:true})}
 if(failed)process.exit(1);

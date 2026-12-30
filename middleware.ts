@@ -4,6 +4,7 @@ import {
     extractGeoCountry,
     i18n,
     isLocaleNotOffered,
+    isRealLanguageTag,
     LANG_COOKIE,
     matchCountryToLocale,
     matchLanguageTagToLocale,
@@ -181,14 +182,15 @@ export function middleware(request: NextRequest) {
     // locale instead of a 404 (POLISH Q16). Only tag-shaped first segments, so ordinary paths are untouched.
     if (pathnameIsMissingLocale) {
         const [first = '', ...rest] = pathname.slice(1).split('/');
-        const alias = /^[a-z]{2,3}(?:[-_][a-z0-9]{2,8})+$/i.test(first) ? matchLanguageTagToLocale(first) : null;
+        const isTag = /^[a-z]{2,3}(?:[-_][a-z0-9]{2,8})+$/i.test(first);
+        const alias = isTag ? matchLanguageTagToLocale(first) : null;
         if (alias) {
             const url = request.nextUrl.clone();
             url.pathname = `/${alias}${rest.length ? `/${rest.join('/')}` : ''}`;
             return NextResponse.redirect(url, 308);
         }
-        // Old or foreign links to a language the brand does not offer. Not permanent: it may offer it later.
-        if (isLocaleNotOffered(first)) {
+        // Old or foreign links to a language the brand does not offer (/en, /en-US). Not permanent: it may offer it later.
+        if (isLocaleNotOffered((isRealLanguageTag(first) ? first.split(/[-_]/)[0] : first).toLowerCase())) {
             const url = request.nextUrl.clone();
             url.pathname = `/${[resolveRequestLocale(request), ...rest].join('/')}`;
             return NextResponse.redirect(url);
