@@ -12,7 +12,8 @@ import { pickLangText, resolveRequestLocale } from '../api-locale';
 import { canCircleUserCallOverseasModel } from '../circle-firms';
 import { getAiConfig, getExchangeRateInfo } from '../ai-config';
 import { bqtLinkedLawyer } from '../bqt-member';
-import { aiRegion, modelAllowed } from './ai-region';
+import { modelAllowed } from './ai-region';
+import { requestRegion } from './person-region';
 import { mul, toNumber, type Dec } from '../ai-carry';
 type Obj=Record<string,any>;
 export class AiGatewayError extends Error { constructor(public code:string,public status=400){super(code);} }
@@ -178,7 +179,7 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
   const catalog=await platformModels(fetcher,true);
   const model=catalog.find(m=>m.id===requestedModelId)||(useDedicatedDeepseek?catalog.find(m=>m.id===(mapToDeepSeekUpstreamModel(requestedModelId)==='deepseek-reasoner'?'deepseek/deepseek-reasoner':'deepseek/deepseek-chat')):undefined);
   // intl: the region rule (item 302) also gates the call itself, not only the listing
-  if(!model||!isBailian&&!modelAllowed(model.id,aiRegion(request.headers)))throw new AiGatewayError('model_unavailable',404);
+  if(!model||!isBailian&&!modelAllowed(model.id,requestRegion(request)))throw new AiGatewayError('model_unavailable',404);
   const input=validateChat({...raw,model:model.id},model);
   // 国际站：只走不留存的供应方，不走更贵的优先处理档。先取好，预留额度之后不再等网络
   const viaOpenRouter=!isBailian&&!useDedicatedDeepseek;

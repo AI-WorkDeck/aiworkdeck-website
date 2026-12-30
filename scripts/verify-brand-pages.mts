@@ -37,7 +37,7 @@ for (const lang of langs.length ? langs : generated.locales.filter(l => l === 'z
     if (!res.ok) { failed += 1; console.error(`FAIL  ${lang}${page}: HTTP ${res.status}`); continue; }
     read += 1;
     const source = await res.text();
-    for (const [, href] of source.matchAll(/<a\b[^>]*?\shref="(\/(?!\/|web\/|api\/)[^"?#]*)/g)) if (!links.has(href)) links.set(href, `${lang}${page}`);
+    for (const [, href] of source.matchAll(/<a\b[^>]*?\shref="(\/(?!\/|api\/)[^"?#]*)/g)) if (!links.has(href)) links.set(href, `${lang}${page}`);
     const html = source.replace(/<(script|style|pre|code)\b[\s\S]*?<\/\1\s*>/gi, '\n');
     // One text node at a time: a gap between two elements is layout, not a broken sentence.
     for (const node of html.split(/<[^>]*>/)) {
@@ -49,8 +49,9 @@ for (const lang of langs.length ? langs : generated.locales.filter(l => l === 'z
 // Links inside the site lead to pages that exist.
 for (const [href, from] of links) {
   const res = await fetch(base + href, { redirect: 'follow' });
-  await res.arrayBuffer();
-  if (!res.ok) { failed += 1; console.error(`FAIL  ${from}: links to ${href}: HTTP ${res.status}`); }
+  const body = await res.text();
+  if (!res.ok) { failed += 1; console.error(`FAIL  ${from}: links to ${href}: HTTP ${res.status}`); continue; }
+  if ((href === '/web' || href === '/web/') && !/<html\b/i.test(body)) { failed += 1; console.error(`FAIL  ${from}: links to ${href}: expected HTML document`); }
 }
 console.log(`${read} pages read, ${links.size} links followed, ${failed} problem(s)`);
 process.exit(failed ? 1 : 0);

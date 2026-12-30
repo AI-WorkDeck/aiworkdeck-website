@@ -43,12 +43,14 @@ await run('cold throttled load: readable preview fast, edits blocked, then the s
  assert.match(await page.$eval('#ai-document',e=>e.textContent),/Service agreement/,'AI pane names the document during the preview');
  await until(page,()=>/Preparing editor… \d+%/.test(document.querySelector('#prep-text')?.textContent||''),'progress bar');
  await shot(page,'preview-progress');
+ await page.evaluate(()=>{window.prepLabels=[];new MutationObserver(()=>window.prepLabels.push(document.querySelector('#prep-text').textContent)).observe(document.querySelector('#prep-text'),{childList:true})});
  await page.click('[data-action="bold"]');
  await until(page,()=>/as soon as the editor is ready/.test(document.querySelector('#toast')?.textContent||''),'blocked toast',3000);
  assert.equal(await page.$eval('#send-button',b=>b.disabled),true,'AI send disabled before ready');
  assert.equal(await page.$eval('#ai-waiting',e=>e.hidden),true,'no promise to send without an AI account');
  await page.cdp.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
  await until(page,()=>{const p=document.querySelector('#doc-preview');return p.hidden&&!document.querySelector('.document-toolbar').classList.contains('asleep')},'swap');
+ assert.ok((await page.evaluate(()=>window.prepLabels)).includes('Starting the editor'),'the bar says what happens after the download instead of stopping at a percentage');
  assert.match(await page.$eval('#prep-text',e=>e.textContent),/Editor ready/);
  assert.equal(await page.$eval('#doc-preview',e=>e.dataset.swapReason),'painted','swapped only after the engine painted the page');
  assert.ok(await page.$eval('#toast',e=>e.hidden),'blocked-edit toast cleared at the swap');

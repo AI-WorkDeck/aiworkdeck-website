@@ -310,6 +310,39 @@ console.log('--- 次数 ---');
   ok('全站上限不变：补发不占名额');
 }
 
+// ---------- 发之前占名额、失败退回（#294），在公富先发时照旧 ----------
+console.log('--- 占名额与退回 ---');
+/** 同时发出多个请求，返回成功的个数。 */
+const together = async (jobs: Promise<void>[]) => (await Promise.allSettled(jobs)).filter(r => r.status === 'fulfilled').length;
+{
+  getDb().exec('DELETE FROM sms_send_log');
+  const phone = fresh();
+  assert.equal(await together(Array.from({ length: 40 }, (_, i) => sendCode(SCENE_SIGNIN, phone, `10.1.1.${i}`))), 1);
+  assert.deepEqual([who(), logged(phone)], [['gongfu'], 1]);
+
+  const ip = '10.2.2.2', failing = fresh();
+  answers = { gongfu: 'refuse', ziyi: 'refuse' };
+  for (let i = 0; i < 7; i++) await assert.rejects(sendCode(SCENE_SIGNIN, failing, ip), /短信发送失败/);
+  assert.equal(logged(failing), 0);
+  answers = {};
+  await sendCode(SCENE_SIGNIN, failing, ip);
+  assert.deepEqual([who().at(-1), logged(failing)], ['gongfu', 1]);
+  await advance(20_000);
+  ok('公富先发时：同时要 40 次只发一条；两个账号都失败 7 次全部退回，马上可以重试');
+}
+{
+  getDb().exec('DELETE FROM sms_send_log');
+  fresh();
+  answers = { gongfu: 'refuse' };
+  const ip = '10.3.3.3', phones = Array.from({ length: 7 }, (_, i) => `1370000000${i}`);
+  assert.equal(await together(phones.map(p => sendCode(SCENE_SIGNIN, p, ip))), 5);
+  assert.deepEqual([who().filter(w => w === 'gongfu').length, who().filter(w => w === 'ziyi').length], [5, 5]);
+  assert.deepEqual(phones.map(logged), [1, 1, 1, 1, 1, 0, 0]);
+  await advance(20_000);
+  assert.equal(sent.length, 10);
+  ok('公富失败改走资易：每次只计一次，同一来源仍能要满 5 次');
+}
+
 // ---------- 6. 补发也失败 ----------
 console.log('--- 告警与记录 ---');
 {
