@@ -2509,6 +2509,7 @@
       "price": "{monthly} / 30 giorni",
       "trial": "Nessun rinnovo automatico.",
       "perk1": "{monthly} di utilizzo dell'AI, al massimo {weekly} a settimana",
+      "perk2": "Cronologia degli appunti e area file temporanea illimitate",
       "excludes": "Non inclusi: piani multi-utente per studi, installazione on-premise, licenze commerciali closed-source, distribuzioni Certified; Skill del marketplace a pagamento fatturate singolarmente.",
       "ctaSecondary": "Attiva Pro",
       "footnote": "L'AI non usata non si accumula. Quando finisce, l'AI si ferma, a meno che tu scelga di usare il saldo.",

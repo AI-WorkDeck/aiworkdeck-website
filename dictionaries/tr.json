@@ -2470,6 +2470,7 @@
       "price": "{monthly} / 30 gün",
       "trial": "Otomatik yenileme yok.",
       "perk1": "{monthly} değerinde AI kullanımı, haftada en çok {weekly}",
+      "perk2": "Sınırsız pan geçmişi ve dosya hazırlama",
       "excludes": "Dahil değildir: çok kullanıcılı firma planları, on-prem, kapalı kaynaklı ticari lisanslar, Certified dağıtımları; ücretli market Skills'leri her kayıt için faturalandırılır.",
       "ctaSecondary": "Pro'yu alın",
       "footnote": "Kullanılmayan AI sonraki döneme aktarılmaz. Bittiğinde, bakiyenizi kullanmayı seçmezseniz AI durur.",

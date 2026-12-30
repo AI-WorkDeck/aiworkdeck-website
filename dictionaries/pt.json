@@ -2517,6 +2517,7 @@
       "price": "{monthly} / 30 dias",
       "trial": "Sem renovação automática.",
       "perk1": "{monthly} de uso de AI, no máximo {weekly} por semana",
+      "perk2": "Histórico ilimitado da área de transferência e staging de arquivos",
       "excludes": "Não incluso: planos corporativos multiusuário, on-prem, licenças comerciais de código fechado, implantações Certified; Skills pagas do marketplace cobradas por listagem.",
       "ctaSecondary": "Assinar Pro",
       "footnote": "A AI não usada não acumula. Quando acaba, a AI para, a menos que você escolha usar o saldo.",

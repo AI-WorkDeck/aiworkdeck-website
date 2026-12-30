@@ -2517,6 +2517,7 @@
       "price": "{monthly} / 30 jours",
       "trial": "Pas de renouvellement automatique.",
       "perk1": "{monthly} d'utilisation de l'AI, au plus {weekly} par semaine",
+      "perk2": "Historique du presse-papiers et zone de fichiers illimités",
       "excludes": "Non inclus : formules multi-sièges pour cabinets, déploiement on-prem, licences commerciales closed-source, déploiements Certified ; Skills payants de la marketplace facturés par annonce.",
       "ctaSecondary": "Prendre Pro",
       "footnote": "L'AI non utilisée n'est pas reportée. Une fois épuisée, l'AI s'arrête, sauf si vous choisissez d'utiliser votre solde.",

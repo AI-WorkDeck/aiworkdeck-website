@@ -2506,6 +2506,7 @@
       "price": "{monthly} / 30 days",
       "trial": "No automatic renewal.",
       "perk1": "{monthly} of AI use, up to {weekly} a week",
+      "perk2": "Unlimited clipboard history and file staging",
       "excludes": "Not included: multi-seat firm plans, on-prem, closed-source commercial licenses, Certified deployments; paid marketplace Skills billed per listing.",
       "ctaSecondary": "Get Pro",
       "footnote": "Unused AI does not carry over. When it runs out, AI stops unless you choose to use your balance.",

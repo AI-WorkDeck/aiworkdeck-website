@@ -2470,6 +2470,7 @@
       "price": "{monthly} / 30 ngày",
       "trial": "Không tự động gia hạn.",
       "perk1": "{monthly} sử dụng AI, tối đa {weekly} mỗi tuần",
+      "perk2": "Lịch sử clipboard và file staging không giới hạn",
       "excludes": "Không bao gồm: gói cho công ty nhiều người dùng, triển khai tại chỗ, giấy phép thương mại mã nguồn đóng, triển khai Certified; Skills trên marketplace trả phí được tính theo từng mục đăng.",
       "ctaSecondary": "Mở Pro",
       "footnote": "AI chưa dùng hết không chuyển sang kỳ sau. Khi hết, AI sẽ dừng, trừ khi bạn chọn dùng số dư.",

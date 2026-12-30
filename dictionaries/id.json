@@ -2470,6 +2470,7 @@
       "price": "{monthly} / 30 hari",
       "trial": "Tanpa perpanjangan otomatis.",
       "perk1": "Pemakaian AI senilai {monthly}, paling banyak {weekly} per minggu",
+      "perk2": "Riwayat clipboard dan file staging tanpa batas",
       "excludes": "Tidak termasuk: paket firma multi-pengguna, on-prem, lisensi komersial closed-source, deployment Certified; Skills marketplace berbayar ditagih per listing.",
       "ctaSecondary": "Dapatkan Pro",
       "footnote": "AI yang tidak terpakai tidak dibawa ke periode berikutnya. Jika habis, AI berhenti kecuali Anda memilih memakai saldo.",

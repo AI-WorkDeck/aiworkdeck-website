@@ -2470,6 +2470,7 @@
       "price": "{monthly} / 30 hari",
       "trial": "Tiada pembaharuan automatik.",
       "perk1": "Penggunaan AI bernilai {monthly}, paling banyak {weekly} seminggu",
+      "perk2": "Sejarah papan klip dan staging fail tanpa had",
       "excludes": "Tidak termasuk: pelan firma berbilang tempat duduk, on-prem, lesen komersial sumber tertutup, pelaksanaan Certified; Skills pasaran berbayar dicaj setiap senarai.",
       "ctaSecondary": "Dapatkan Pro",
       "footnote": "AI yang tidak diguna tidak dibawa ke hadapan. Apabila habis, AI berhenti melainkan anda memilih untuk guna baki.",

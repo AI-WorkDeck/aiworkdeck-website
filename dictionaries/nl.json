@@ -2506,6 +2506,7 @@
       "price": "{monthly} / 30 dagen",
       "trial": "Geen automatische verlenging.",
       "perk1": "AI-gebruik ter waarde van {monthly}, hooguit {weekly} per week",
+      "perk2": "Onbeperkte klembordgeschiedenis en bestandsopslag",
       "excludes": "Niet inbegrepen: meerpersoonsabonnementen voor kantoren, on-premises, closed-source commerciële licenties en Certified-implementaties; betaalde marketplace Skills worden per listing gefactureerd.",
       "ctaSecondary": "Neem Pro",
       "footnote": "Ongebruikte AI gaat niet mee naar de volgende periode. Is die op, dan stopt de AI, tenzij u uw saldo laat gebruiken.",

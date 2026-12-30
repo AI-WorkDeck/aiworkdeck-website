@@ -2506,6 +2506,7 @@
       "price": "{monthly} / 30 Tage",
       "trial": "Keine automatische Verlängerung.",
       "perk1": "AI-Nutzung im Wert von {monthly}, höchstens {weekly} pro Woche",
+      "perk2": "Unbegrenzter Zwischenablage-Verlauf und Datei-Ablage",
       "excludes": "Nicht enthalten: Mehrplatz-Lizenzen für Kanzleien, On-Premises, Closed-Source-Kommerzlizenzen, Certified-Bereitstellungen; kostenpflichtige Marketplace-Skills werden pro Eintrag abgerechnet.",
       "ctaSecondary": "Pro holen",
       "footnote": "Nicht genutzte AI wird nicht übertragen. Ist sie aufgebraucht, stoppt die AI, außer Sie nutzen Ihr Guthaben.",

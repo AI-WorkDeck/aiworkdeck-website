@@ -2517,6 +2517,7 @@
       "price": "{monthly} / 30 días",
       "trial": "Sin renovación automática.",
       "perk1": "{monthly} de uso de AI, hasta {weekly} por semana",
+      "perk2": "Historial del portapapeles y preparación de archivos ilimitados",
       "excludes": "No incluido: planes multiusuario para despachos, on-premise, licencias comerciales de código cerrado, despliegues certificados; las Skills de pago del marketplace se facturan por publicación.",
       "ctaSecondary": "Conseguir Pro",
       "footnote": "La AI no usada no se acumula. Cuando se agota, la AI se detiene salvo que elijas usar tu saldo.",
