@@ -298,7 +298,7 @@ if (!intl) {
   ok('"Agree" stores one record with the language of the text, the card is gone and payments work');
 
   // An account whose contract is with Beijing Gongfu also agrees, separately, to the transfer abroad.
-  const { consentCard, crossBorderState, CROSS_BORDER_VERSION, websitePaymentClosed } = await import('../lib/terms-consent');
+  const { consentCard, crossBorderState, CROSS_BORDER_VERSION, WEBSITE_PAYMENT_CLOSED, websitePaymentClosed } = await import('../lib/terms-consent');
   const setCreated = (id: string, at: string) => fs.writeFileSync('data/users.json', JSON.stringify(JSON.parse(fs.readFileSync('data/users.json', 'utf8')).map((u: { id: string }) => u.id === id ? { ...u, createdAt: at } : u)));
   const account = async (name: string, createdAt: string) => {
     const { user } = await users.createUser({ username: name, email: `${name}@example.test`, password: 'test-password-only', displayName: name });
@@ -328,8 +328,17 @@ if (!intl) {
   assert.equal(websitePaymentClosed(users.findUserById(gf.id)!)?.zh, '你的账户暂不能在网页上付款。你可以继续使用账户里已有的余额。', 'the account page shows this instead of the payment buttons');
   assert.deepEqual([websitePaymentClosed(users.findUserById(hk.id)!), websitePaymentClosed(agreed)], [null, null], 'accounts that can agree, and new accounts, keep their buttons');
   const { paymentClosedNote } = await import('../components/pricing/PaymentClosedNote');
-  assert.match(JSON.stringify(paymentClosedNote(users.findUserById(gf.id)!, 'zh')), /你的账户暂不能在网页上付款/, 'the account page and the pricing page show the same sentence');
-  assert.deepEqual([paymentClosedNote(undefined, 'en'), paymentClosedNote(users.findUserById(hk.id)!, 'en'), paymentClosedNote(agreed, 'en')], [null, null, null], 'signed out and everybody else: no sentence');
+  const { i18n } = await import('../i18n-config');
+  const sentence = (lang: string): string => JSON.parse(fs.readFileSync(new URL(`../dictionaries/${lang}.json`, import.meta.url), 'utf8')).accountPage.paymentClosed;
+  for (const lang of i18n.locales) {
+    const text: unknown = sentence(lang);
+    assert.ok(typeof text === 'string' && text.trim(), `dictionaries/${lang}.json has its own accountPage.paymentClosed`);
+  }
+  const notes = i18n.locales.map(lang => (paymentClosedNote(users.findUserById(gf.id)!, lang, sentence(lang)) as { props: { children: string; lang?: string } }).props);
+  assert.deepEqual(notes.map(p => [p.children, p.lang]), i18n.locales.map(lang => [sentence(lang), undefined]), 'every language shows its own sentence');
+  assert.equal(new Set(notes.map(p => p.children)).size, i18n.locales.length, 'no language falls back to another one');
+  assert.deepEqual([sentence('zh'), sentence('en')], [WEBSITE_PAYMENT_CLOSED.zh, WEBSITE_PAYMENT_CLOSED.en], 'the pages and the payment interface say the same');
+  assert.deepEqual([paymentClosedNote(undefined, 'en', 'x'), paymentClosedNote(users.findUserById(hk.id)!, 'en', 'x'), paymentClosedNote(agreed, 'en', 'x')], [null, null, null], 'signed out and everybody else: no sentence');
 
   INTL_GONGFU_MOVE.allowed = true;
   assert.deepEqual(consentCard(users.findUserById(gf.id)!), { crossBorder: CROSS_BORDER_VERSION });

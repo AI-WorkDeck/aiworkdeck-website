@@ -1529,6 +1529,7 @@
       "fetchedAt": "Cập nhật {time}"
     },
     "rechargeProTipCta": "Xem Personal Pro",
+    "paymentClosed": "Hiện tại, tài khoản của bạn chưa thể thanh toán trên trang web. Bạn vẫn có thể tiếp tục sử dụng số dư hiện có.",
     "dangerFactOneSite": "Kỹ năng, plugin và tính năng bạn đã mua không thể khôi phục.",
     "ledgerRecordedAsDebt": "Ghi nhận công nợ {amount}"
   },

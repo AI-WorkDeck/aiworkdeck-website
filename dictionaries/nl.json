@@ -1559,6 +1559,7 @@
       "fetchedAt": "Bijgewerkt {time}"
     },
     "rechargeProTipCta": "Personal Pro bekijken",
+    "paymentClosed": "Met uw account kunt u voorlopig niet betalen op de website. U kunt uw bestaande saldo blijven gebruiken.",
     "dangerFactOneSite": "Vaardigheden, plug-ins en functies die u heeft gekocht, kunnen niet worden hersteld.",
     "ledgerRecordedAsDebt": "Geregistreerd als openstaand bedrag: {amount}"
   },

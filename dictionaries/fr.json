@@ -1569,6 +1569,7 @@
       "fetchedAt": "Mis à jour {time}"
     },
     "rechargeProTipCta": "Voir Personal Pro",
+    "paymentClosed": "Pour le moment, votre compte ne permet pas de payer sur le site web. Vous pouvez continuer à utiliser votre solde actuel.",
     "dangerFactOneSite": "Les compétences, plugins et fonctionnalités que vous avez achetés ne peuvent pas être récupérés.",
     "ledgerRecordedAsDebt": "Enregistré en solde dû : {amount}"
   },

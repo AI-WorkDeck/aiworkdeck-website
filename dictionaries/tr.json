@@ -1529,6 +1529,7 @@
       "fetchedAt": "{time} güncellendi"
     },
     "rechargeProTipCta": "Personal Pro'yu görün",
+    "paymentClosed": "Hesabınızla şu anda web sitesinde ödeme yapılamıyor. Mevcut bakiyenizi kullanmaya devam edebilirsiniz.",
     "dangerFactOneSite": "Satın aldığınız Skill, eklenti ve özellikler kurtarılamaz.",
     "ledgerRecordedAsDebt": "Borç olarak kaydedildi: {amount}"
   },

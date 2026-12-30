@@ -1561,6 +1561,7 @@
       "fetchedAt": "Aggiornato {time}"
     },
     "rechargeProTipCta": "Vedi Personal Pro",
+    "paymentClosed": "Per il momento il tuo account non può effettuare pagamenti sul sito web. Puoi continuare a usare il saldo esistente.",
     "dangerFactOneSite": "Le competenze, i plugin e le funzionalità acquistati non possono essere recuperati.",
     "ledgerRecordedAsDebt": "Registrato come debito: {amount}"
   },

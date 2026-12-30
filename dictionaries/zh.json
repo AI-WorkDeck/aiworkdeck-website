@@ -1531,6 +1531,7 @@
       "fetchedAt": "更新于 {time}"
     },
     "rechargeProTipCta": "看看个人 Pro",
+    "paymentClosed": "你的账户暂不能在网页上付款。你可以继续使用账户里已有的余额。",
     "dangerFactOneSite": "已购的 Skill、插件与功能无法再取回。",
     "ledgerRecordedAsDebt": "记为欠款 {amount}"
   },

@@ -1529,6 +1529,7 @@
       "fetchedAt": "Diperbarui {time}"
     },
     "rechargeProTipCta": "Lihat Personal Pro",
+    "paymentClosed": "Untuk saat ini, akun Anda tidak dapat melakukan pembayaran di situs web. Anda tetap dapat menggunakan saldo yang sudah ada.",
     "dangerFactOneSite": "Skill, plugin, dan fitur yang sudah Anda beli tidak dapat dipulihkan.",
     "ledgerRecordedAsDebt": "Dicatat sebagai utang {amount}"
   },

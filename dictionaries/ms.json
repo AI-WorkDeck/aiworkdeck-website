@@ -1529,6 +1529,7 @@
       "fetchedAt": "Dikemas kini {time}"
     },
     "rechargeProTipCta": "Lihat Personal Pro",
+    "paymentClosed": "Buat masa ini, akaun anda tidak boleh membuat pembayaran di laman web. Anda boleh terus menggunakan baki sedia ada.",
     "dangerFactOneSite": "Kemahiran, pemalam dan ciri yang anda beli tidak boleh dipulihkan.",
     "ledgerRecordedAsDebt": "Direkodkan sebagai hutang {amount}"
   },

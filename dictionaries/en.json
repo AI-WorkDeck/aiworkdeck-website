@@ -1559,6 +1559,7 @@
       "fetchedAt": "Updated {time}"
     },
     "rechargeProTipCta": "See Personal Pro",
+    "paymentClosed": "Your account cannot make payments on the website for now. You can keep using your existing balance.",
     "dangerFactOneSite": "Skills, plugins and features you have bought cannot be recovered.",
     "ledgerRecordedAsDebt": "Recorded as debt {amount}"
   },

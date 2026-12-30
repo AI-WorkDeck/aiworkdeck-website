@@ -1529,6 +1529,7 @@
       "fetchedAt": "{time} 更新"
     },
     "rechargeProTipCta": "Personal Pro を見る",
+    "paymentClosed": "現在、お使いのアカウントではウェブサイトでのお支払いができません。残高は引き続きご利用いただけます。",
     "dangerFactOneSite": "購入済みのSkill、プラグイン、機能は復元できません。",
     "ledgerRecordedAsDebt": "未払い額として記録 {amount}"
   },

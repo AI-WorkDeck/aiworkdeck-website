@@ -1559,6 +1559,7 @@
       "fetchedAt": "Aktualisiert {time}"
     },
     "rechargeProTipCta": "Personal Pro ansehen",
+    "paymentClosed": "Mit Ihrem Konto sind auf der Website derzeit keine Zahlungen möglich. Ihr vorhandenes Guthaben können Sie weiterhin nutzen.",
     "dangerFactOneSite": "Gekaufte Skills, Plugins und Funktionen können nicht wiederhergestellt werden.",
     "ledgerRecordedAsDebt": "Als offener Betrag verbucht: {amount}"
   },
