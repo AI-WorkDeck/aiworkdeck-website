@@ -1793,6 +1793,150 @@
         "Sicurezza: controlli di accesso più severi per progetti e file. Se gestisce un proprio server con più utenti, lo aggiorni al più presto."
       ]
     },
+    "release0990": {
+      "headline": "Una nuova panoramica del progetto, e l'IA chiede prima di modificare direttamente un file Word quando una modifica non può essere tracciata",
+      "knownIssues": {
+        "title": "Problemi noti",
+        "items": [
+          {
+            "what": "Se il backup su cloud è attivo e apre [[brand]] prima che tutti i file siano stati copiati quando cambia computer o sposta la cartella di un progetto, oppure senza aver prima collegato l'unità esterna su cui si trova un progetto, viene eliminato anche il backup su cloud di ogni file mancante e non è possibile recuperarlo.",
+            "workaround": "Attenda che tutti i file siano stati copiati prima di aprire [[brand]]. Se un progetto si trova su un'unità esterna, colleghi prima l'unità."
+          },
+          {
+            "what": "Quando una risposta dell'IA indica le norme come «verificate», ciò non significa che tutte siano state trovate, né che quanto dice la risposta corrisponda al testo originale.",
+            "workaround": "Le norme potrebbero non essere contrassegnate come «non verificate» quando non ha effettuato l'accesso al suo account [[brand]] (in tal caso la banca dati giuridica non viene consultata), quando il saldo è esaurito, l'accesso è scaduto o la rete non funziona, oppure quando la ricerca non trova nulla. Controlli le norme sul testo originale prima di farvi affidamento. La prossima versione aggiungerà la maggior parte dei contrassegni mancanti, ma non confronterà ancora il contenuto con il testo originale."
+          },
+          {
+            "what": "Se inizia a digitare subito dopo aver aperto un file o essere passato a un file, oppure mentre il computer è lento a rispondere, le prime lettere o persino un'intera parola potrebbero non essere inserite, oppure finire in un altro file aperto ed esservi salvate automaticamente. Non compare alcun messaggio.",
+            "workaround": "Dopo aver cambiato file, faccia prima clic nel testo e attenda di vedere ciò che digita prima di continuare. Se manca qualcosa, controlli anche gli altri file aperti. La prossima versione migliorerà questo aspetto."
+          },
+          {
+            "what": "Dopo aver rinominato una cartella, se crea una nuova cartella con il vecchio nome, l'aggiunta di un file con un nome già usato nella cartella rinominata può mostrare «esiste già un file con questo nome».",
+            "workaround": "Dia al file un altro nome e verrà aggiunto. (Solo per i progetti i cui file sono conservati nell'app.)"
+          },
+          {
+            "what": "Se modifica alcune lettere all'interno di un collegamento ipertestuale con le revisioni attive, il resto del collegamento potrebbe non essere più cliccabile dopo il salvataggio del documento Word.",
+            "workaround": "Il testo in sé viene mantenuto; aggiunga di nuovo il collegamento."
+          },
+          {
+            "what": "In un documento Word con revisioni, eliminare un numero di pagina o un altro campo automatico subito accanto a un collegamento ipertestuale e poi salvare può, in rari casi, produrre un file che non si apre.",
+            "workaround": "Sarà corretto in una versione successiva."
+          },
+          {
+            "what": "Quando un documento è impostato per consentire solo i commenti, le modifiche dell'IA non riescono e il riquadro mostra soltanto un messaggio di errore in inglese.",
+            "workaround": "Il testo non viene modificato."
+          },
+          {
+            "what": "Fare di nuovo clic su «Recupera file» per lo stesso file nel cloud salva un'altra copia e addebita di nuovo il trasferimento.",
+            "workaround": "La prima copia resta invariata."
+          },
+          {
+            "what": "Se compare la richiesta di consenso al trattamento transfrontaliero e invece di acconsentire avvia una nuova conversazione, il testo che aveva scritto resta nella casella di immissione della nuova conversazione.",
+            "workaround": "Non è stato inviato né addebitato; lo elimini se non Le serve."
+          },
+          {
+            "what": "Finché la panoramica del progetto mostra «Non salvato», ciò che ha appena digitato esiste solo nella finestra corrente. Se l'app viene chiusa forzatamente, il computer si blocca o manca la corrente, va perso.",
+            "workaround": "Faccia prima clic su «Salva di nuovo», oppure copi il testo altrove."
+          },
+          {
+            "what": "Se segna come completato il vecchio prossimo passo mentre quello nuovo non è ancora salvato, la panoramica del progetto mostra per errore «Non salvato: modificato altrove».",
+            "workaround": "Il nuovo testo è ancora lì; faccia clic su «Salva di nuovo» per salvarlo."
+          },
+          {
+            "what": "Dopo che un documento modificato in Word viene rimandato al Suo computer, il progetto lo mostra come un file modificato rispetto all'ultima versione.",
+            "workaround": "Il contenuto non ne risente."
+          },
+          {
+            "what": "Se al salvataggio compare ancora «Una cella è ancora in modifica. Premi Invio, poi salva di nuovo»",
+            "workaround": "Finisca di digitare, prema Invio, poi salvi e chiuda il file."
+          },
+          {
+            "what": "Nelle risposte dell'IA, il giorno della settimana scritto accanto a una data è talvolta errato.",
+            "workaround": "Si basi sulla data e verifichi le scadenze importanti su un calendario o sul documento originale."
+          },
+          {
+            "what": "Gli importi che l'IA calcola da sé, come penali o interessi, possono essere errati e a volte compaiono in una bozza senza essere stati richiesti.",
+            "workaround": "Controlli il calcolo prima di usarli."
+          },
+          {
+            "what": "Il risultato di un'attività pianificata può descrivere come inviata una lettera solo redatta, o far decorrere un termine da essa.",
+            "workaround": "Verifichi prima la ricevuta o l'originale."
+          },
+          {
+            "what": "Un'attività pianificata è impostata solo dopo che compare la sua scheda e Lei la conferma.",
+            "workaround": "Se non compare nessuna scheda, non è stato pianificato nulla; lo chieda di nuovo con altre parole."
+          },
+          {
+            "what": "Per ora le attività pianificate non leggono la memoria del progetto né la base di conoscenza del team.",
+            "workaround": "Per indicare a un'attività quale parte rappresenta, lo scriva nel «Profilo» dell'assistente o nel testo dell'attività, nella pagina dell'attività."
+          },
+          {
+            "what": "L'assistente a volte dice di aver memorizzato qualcosa che non è stato salvato.",
+            "workaround": "Per fargli memorizzare qualcosa, scriva «Ricorda: …»; ciò che è stato salvato è mostrato nella pagina Memoria."
+          },
+          {
+            "what": "Le cose da fare create in un progetto temporaneo non compaiono ancora in Le mie attività né nel calendario e non inviano promemoria.",
+            "workaround": "Funzionano normalmente una volta che il progetto temporaneo è trasformato in un progetto normale."
+          },
+          {
+            "what": "Dopo che l'IA ha terminato una presentazione, la chat e l'elenco dei file potrebbero non aggiornarsi da soli, e può sembrare che stia ancora lavorando.",
+            "workaround": "Riapra la conversazione dalla Cronologia delle conversazioni, poi faccia clic su Panoramica e torni a File per vedere il risultato."
+          },
+          {
+            "what": "Sul sito internazionale per ora non è possibile creare presentazioni con immagini: scegliendo «Immagine HD (consigliato)» o «Modificabile (Beta)» nella scheda di conferma l'operazione resta in corso.",
+            "workaround": "Per ottenere una presentazione, dica all'IA: «Crea una presentazione senza immagini, una diapositiva alla volta, con l'editor delle diapositive.»"
+          },
+          {
+            "what": "Sul sito cinese, se il Suo account non ha spazio cloud, nel riquadro di Word viene rifiutato il prelievo di un file da un altro computer o l'invio a un altro computer.",
+            "workaround": ""
+          },
+          {
+            "what": "Se il riquadro di Word è aperto da prima del 30 dicembre, lo chiuda e lo riapra prima di prelevare un file da un altro computer.",
+            "workaround": "In un riquadro vecchio di questo tipo, fare di nuovo clic durante un trasferimento può comportare un secondo addebito del trasferimento; quello non salvato viene rimborsato automaticamente dopo 7 giorni."
+          }
+        ]
+      },
+      "items": [
+        "Una nuova panoramica del progetto: in alto c'è l'unica cosa da fare adesso (una delle Sue attività aperte, il Suo «Prossimo passo» o il file più recente). Sotto, «Altre attività», «File recenti» e «Conversazioni recenti» compaiono in base a ciò che il progetto contiene, e ogni elenco mostra inizialmente fino a 5 voci. La colonna di sinistra conserva solo i dati della pratica e l'attività. Un progetto ancora vuoto mostra solo un'area in cui rilasciare i file.",
+        "Quando un progetto contiene già dei file, può trascinare file o cartelle sulla panoramica del progetto per importarli nel progetto corrente. Vengono copiati; gli originali restano dove sono. Se nel progetto c'è già un file con lo stesso nome, viene avvisato e nulla viene sovrascritto.",
+        "Se i dati della pratica non sono salvati, Le viene chiesto prima di lasciare la pagina o uscire: «Resta qui» o «Non salvare, esci».",
+        "Impostazioni › Account ha un nuovo elenco «Utilizzo recente». Gli importi che provengono dagli addebiti effettivi del sito web sono mostrati come addebitati; gli altri sono indicati come stime. Un utilizzo appena concluso e ancora senza importo mostra «Liquidazione in sospeso»; se più tardi l'importo manca ancora, mostra «Importo non disponibile».",
+        "Quando l'IA modifica un file Word e una modifica non può conservare il segno di revisione, chiede se modificare direttamente invece di cambiare il testo senza avvisare. Funziona allo stesso modo nel riquadro di Word e nell'editor dell'app. Quando si eliminano righe o colonne di una tabella nell'editor dell'app, la scheda di conferma indica che questo passaggio non è tracciato e può essere annullato prima di chiudere il file.",
+        "Se un importo di penale o di interessi scritto dall'IA non si trova né nei file che ha potuto leggere né nelle Sue parole, una nota indica che potrebbe essere stato calcolato dall'IA e va verificato prima dell'uso. Nelle attività pianificate e nelle proposte di modifica, la nota va in cima al rapporto, non nella bozza.",
+        "(Solo sito cinese) Quando il sito web fornisce l'elenco dei luoghi di trattamento, i modelli sono raggruppati in «I contenuti restano nella Cina continentale» e «I contenuti possono lasciare la Cina continentale». Il consenso viene chiesto solo quando sceglie un modello i cui contenuti possono lasciare la Cina continentale e non ha ancora acconsentito, e non più all'accesso. Il componente aggiuntivo per Office funziona allo stesso modo.",
+        "(Solo sito cinese) Da questa versione, il Suo consenso o la sua revoca riguardo a «I contenuti dell'IA possono essere trattati al di fuori della Cina continentale» vengono registrati anche sul sito web come prova. Se ha già acconsentito su questo computer, ciò viene registrato una volta.",
+        "(Solo sito internazionale) Di norma non Le viene addebitato più del prezzo indicato nell'elenco dei modelli. I modelli contrassegnati «Prezzo indicativo» possono costare di più.",
+        "Le tabelle Excel e i file Word incorporati in un file Word non vanno più persi quando salva. I pochi casi in cui non possono ancora essere conservati, così come i file con macro e i modelli di documento, si aprono in sola lettura con l'indicazione del motivo.",
+        "PowerPoint ed Excel mostrano «Salvato» solo dopo che il contenuto è stato effettivamente scritto nel file. Se al salvataggio non è possibile confermare quanto si sta digitando in una cella di Excel, compare «Una cella è ancora in modifica. Premi Invio, poi salva di nuovo». Fare clic su un segnaposto vuoto in una diapositiva non conta più come modifica.",
+        "Una revisione di contratto che chiede solo di segnalare i problemi non modifica più il testo.",
+        "L'oscuramento scambia meno spesso le normali formulazioni contrattuali, riconosce più denominazioni delle parti e legge con maggiore precisione annunci e PDF. Gli elementi incerti sono elencati a parte nell'anteprima perché Lei li verifichi.",
+        "I pulsanti di suggerimento sotto una risposta vengono controllati rispetto alla conversazione e al materiale corrente per nomi e cifre specifici, e i suggerimenti senza riscontro vengono scartati. Quando annulla una modifica dell'IA, i vecchi suggerimenti vengono eliminati.",
+        "Le date scritte con l'orario sono ora riconosciute nei file, e l'app ne calcola il giorno della settimana perché l'IA lo usi. «La settimana a venire» indica i sette giorni a partire da oggi; «la settimana prossima» indica ancora da lunedì a domenica.",
+        "Le attività pianificate vengono eseguite con il modello scelto nella scheda dell'attività e non cambiano più modello senza avvisare. Se quel modello non è più offerto sul Suo sito, l'attività si mette in pausa e ne spiega il motivo. Eccezione: quando aggiorna a questa versione, le attività precedenti impostate su un modello che il Suo sito non offre più passano al modello predefinito invece di mettersi in pausa.",
+        "Nella chat dell'assistente, quando gli chiede esplicitamente di memorizzare qualcosa e questo non viene salvato nella memoria, l'avviso «non salvato» compare in cima alla risposta quando possibile. Ciò che si apprende in una pratica resta in quella pratica, e i ricordi eliminati non vengono più usati. I nomi brevi di pratiche e parti vengono riconosciuti; in loro assenza, si mantiene il nome completo.",
+        "I calcoli nelle risposte dell'IA vengono ricontrollati: se un calcolo leggibile per intero è sbagliato di un fattore dieci, all'IA viene chiesto di correggerlo; se è ancora errato, la fine della risposta Le chiede di verificarlo.",
+        "Le stime dei costi usano il modello a cui la richiesta viene effettivamente inviata. Se il modello è sconosciuto, Le viene detto che non è possibile fare una stima.",
+        "Nessuna chiamata aggiuntiva al modello, e nessun costo aggiuntivo, solo per indovinare il tipo di pratica.",
+        "Senza LibreOffice, la conversione di un singolo file Word, Excel o PowerPoint in PDF usa il motore integrato nell'app.",
+        "Se usa la trascrizione della piattaforma e non ha ancora confermato l'avviso sulla trascrizione, «Genera sottotitoli» lo mostra subito.",
+        "Il completamento automatico durante la scrittura scarta meno suggerimenti corretti in cinese. (Solo sito internazionale) Il completamento automatico sul canale della piattaforma funziona di nuovo.",
+        "Nei progetti sul cloud ufficiale, prima che l'IA crei un file viene controllato il Suo spazio cloud; se la creazione non riesce, non resta alcun file a metà, e se non ha spazio cloud viene avvisato.",
+        "La chiusura del Suo account o l'eliminazione di un progetto rimuove anche i collegamenti ai repository GitHub o Gitee e i token memorizzati dai plugin.",
+        "Quando un documento rimandato dal riquadro di Word sostituisce la copia del progetto, c'è una nuova protezione che conserva il vecchio contenuto. Viene conservata una sola copia per file, e quando i documenti vengono rimandati in rapida successione la copia appena sostituita potrebbe non essere conservata. Non si tratta di una cronologia completa delle versioni.",
+        "(Solo sito cinese) L'ordinamento delle foto dal telefono e il controllo automatico della scrittura funzionano di nuovo.",
+        "(Solo sito internazionale) Le impostazioni sulla privacy ora riguardano anche la preselezione degli strumenti, lo smistamento dei feedback e le immagini di riferimento per la due diligence. Le immagini di riferimento per la due diligence non sono ancora offerte sul canale della piattaforma internazionale.",
+        "Versioni web e per server del team: i preferiti e le registrazioni del lavoro seguono le autorizzazioni del progetto, e gli amministratori gestiscono statistiche e impostazioni. I membri clienti vedono solo titoli, stato e date delle attività. La pagina indica che le registrazioni del lavoro sono conservate sul server per 180 giorni. Un server senza un modello configurato lo segnala.",
+        "L'informativa sulla privacy spiega che cosa memorizza l'IA.",
+        "I file ricevuti dal telefono o da un altro dispositivo non sovrascrivono più un file con lo stesso nome nel progetto, e neanche «Recupera file» sovrascrive più. Se lo stesso trasferimento arriva due volte, viene salvato una sola volta.",
+        "Dopo «Recupera file» nel progetto corrente, l'elenco dei file si aggiorna immediatamente.",
+        "La lettura della trascrizione di una riunione tramite un plugin per riunioni non si interrompe più a metà.",
+        "Su Windows, il menu dei file ora riporta «Mostra in Esplora risorse» per aprire la cartella che contiene il file, invece della dicitura del Mac. Se l'apertura della cartella non riesce, anche il messaggio usa il nome corretto per il Suo sistema.",
+        "La modifica di un file Excel mentre è in caricamento ora mostra il vero stato di salvataggio.",
+        "L'app può chiudersi anche quando il suo servizio locale si è arrestato.",
+        "Sui dati aggiornati dalla versione 0.96.0, l'estrazione con molte colonne non riusciva per un errore del server. Corretto.",
+        "Una domanda trattenuta dalla richiesta di consenso al trattamento transfrontaliero non risulta più come invio non riuscito."
+      ]
+    },
     "release0960": {
       "headline": "Motore documenti aggiornato con ombreggiatura commenti, fallback degli aggiornamenti dalla Cina continentale e area IA più ordinata",
       "items": [

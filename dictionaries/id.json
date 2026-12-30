@@ -1761,6 +1761,150 @@
         "Keamanan: pemeriksaan hak akses proyek dan berkas diperketat. Jika Anda menjalankan server sendiri dengan beberapa pengguna, segera perbarui."
       ]
     },
+    "release0990": {
+      "headline": "Ringkasan proyek yang baru, dan AI bertanya sebelum mengedit Word secara langsung jika perubahan tidak dapat dilacak",
+      "knownIssues": {
+        "title": "Masalah yang diketahui",
+        "items": [
+          {
+            "what": "Jika pencadangan cloud aktif dan Anda membuka [[brand]] sebelum semua berkas selesai disalin saat berganti komputer atau memindahkan folder proyek, atau tanpa terlebih dahulu menyambungkan drive eksternal tempat proyek berada, cadangan cloud dari berkas yang tidak ada juga akan dihapus dan tidak dapat dipulihkan.",
+            "workaround": "Tunggu hingga semua berkas selesai disalin sebelum membuka [[brand]]. Jika proyek berada di drive eksternal, sambungkan drive tersebut terlebih dahulu."
+          },
+          {
+            "what": "Ketika jawaban AI menyatakan bahwa suatu ketentuan perundang-undangan “sudah diverifikasi”, itu tidak berarti setiap ketentuan telah ditemukan, atau bahwa isinya sesuai dengan teks aslinya.",
+            "workaround": "Ketentuan perundang-undangan mungkin tidak ditandai sebagai “belum diverifikasi” saat Anda belum masuk ke akun [[brand]] Anda (dalam kondisi ini basis data hukum tidak ditelusuri), saat saldo Anda habis, sesi masuk Anda kedaluwarsa, atau jaringan terputus, atau saat pencarian tidak menemukan apa pun. Periksa ketentuan dengan teks aslinya sebelum Anda mengandalkannya. Versi berikutnya akan menambahkan sebagian besar tanda yang terlewat, tetapi belum akan membandingkan isinya dengan teks asli."
+          },
+          {
+            "what": "Jika Anda mulai mengetik tepat setelah membuka atau beralih ke suatu berkas, atau saat komputer Anda lambat merespons, huruf-huruf pertama atau bahkan satu kata utuh mungkin tidak masuk, atau malah masuk ke berkas lain yang sedang terbuka dan tersimpan otomatis di sana. Tidak ada pesan yang muncul.",
+            "workaround": "Setelah beralih berkas, klik dulu di dalam teks dan tunggu hingga ketikan Anda terlihat sebelum melanjutkan. Jika ada yang hilang, periksa juga berkas lain yang sedang terbuka. Versi berikutnya akan menyempurnakan hal ini."
+          },
+          {
+            "what": "Setelah folder diganti namanya, jika Anda membuat folder baru dengan nama lama, menambahkan berkas dengan nama yang sudah dipakai di folder yang diganti namanya mungkin memunculkan “berkas dengan nama ini sudah ada”.",
+            "workaround": "Beri nama lain pada berkas itu dan berkas akan bisa masuk. (Hanya proyek yang berkasnya disimpan di dalam aplikasi.)"
+          },
+          {
+            "what": "Jika Anda mengubah beberapa huruf di dalam hyperlink saat pelacakan perubahan aktif, sisa tautan itu mungkin tidak dapat diklik lagi setelah Anda menyimpan dokumen Word.",
+            "workaround": "Teksnya sendiri tetap ada; tambahkan lagi tautannya."
+          },
+          {
+            "what": "Pada dokumen Word dengan perubahan terlacak, menghapus nomor halaman atau bidang otomatis lain yang tepat di samping hyperlink lalu menyimpan dapat, dalam kasus yang jarang, menghasilkan berkas yang tidak bisa dibuka.",
+            "workaround": "Ini akan diperbaiki pada versi mendatang."
+          },
+          {
+            "what": "Jika dokumen disetel hanya mengizinkan komentar, pengeditan AI gagal dan panel hanya menampilkan pesan kesalahan berbahasa Inggris.",
+            "workaround": "Teksnya tidak diubah."
+          },
+          {
+            "what": "Mengeklik “Ambil file” lagi untuk berkas cloud yang sama akan menyimpan satu salinan lagi dan menagih biaya transfer lagi.",
+            "workaround": "Salinan pertama tidak berubah."
+          },
+          {
+            "what": "Jika permintaan persetujuan lintas batas muncul dan Anda memulai percakapan baru alih-alih menyetujui, teks yang sudah Anda tulis tetap ada di kotak input percakapan baru.",
+            "workaround": "Teks itu tidak dikirim dan tidak ditagih; hapus jika Anda tidak memerlukannya."
+          },
+          {
+            "what": "Selama ringkasan proyek menampilkan “Belum disimpan”, apa yang baru Anda ketik hanya ada di jendela saat ini. Jika aplikasi ditutup paksa, komputer macet, atau listrik padam, teks itu hilang.",
+            "workaround": "Klik “Simpan lagi” terlebih dahulu, atau salin teksnya ke tempat lain."
+          },
+          {
+            "what": "Jika Anda menandai langkah berikutnya yang lama sebagai selesai saat yang baru belum disimpan, ringkasan proyek keliru menampilkan “Belum disimpan: diubah di tempat lain”.",
+            "workaround": "Teks baru Anda masih ada; klik “Simpan lagi” untuk menyimpannya."
+          },
+          {
+            "what": "Setelah dokumen yang Anda edit di Word dikirim kembali ke komputer Anda, proyek menampilkannya sebagai satu berkas yang berubah sejak versi terakhir.",
+            "workaround": "Isinya tidak terpengaruh."
+          },
+          {
+            "what": "Jika saat menyimpan masih muncul “Sel masih sedang diedit. Tekan Enter, lalu simpan lagi”",
+            "workaround": "Selesaikan pengetikan, tekan Enter, lalu simpan dan tutup berkasnya."
+          },
+          {
+            "what": "Dalam jawaban AI, nama hari yang ditulis di samping tanggal kadang keliru.",
+            "workaround": "Berpeganglah pada tanggalnya, dan cocokkan tenggat penting dengan kalender atau dokumen asli."
+          },
+          {
+            "what": "Jumlah yang dihitung sendiri oleh AI, seperti denda atau bunga, bisa salah, dan kadang muncul dalam draf tanpa diminta.",
+            "workaround": "Periksa perhitungannya sebelum Anda menggunakannya."
+          },
+          {
+            "what": "Hasil tugas terjadwal mungkin menyebut surat yang baru dibuat drafnya sebagai sudah dikirim, atau menghitung tenggat dari surat itu.",
+            "workaround": "Periksa tanda terima atau aslinya terlebih dahulu."
+          },
+          {
+            "what": "Tugas terjadwal baru ditetapkan setelah kartunya muncul dan Anda mengonfirmasinya.",
+            "workaround": "Jika tidak ada kartu yang muncul, tidak ada yang dijadwalkan; minta lagi dengan kata-kata lain."
+          },
+          {
+            "what": "Untuk saat ini, tugas terjadwal tidak membaca memori proyek atau basis pengetahuan tim.",
+            "workaround": "Untuk memberi tahu pihak mana yang Anda wakili, tuliskan di “Profil” asisten atau di teks tugas pada halaman tugas."
+          },
+          {
+            "what": "Asisten kadang mengatakan sudah mengingat sesuatu yang sebenarnya tidak disimpan.",
+            "workaround": "Agar ia mengingat sesuatu, tulis “Ingat: …”; apa yang tersimpan ditampilkan di halaman Memori."
+          },
+          {
+            "what": "Tugas yang dibuat di proyek sementara belum muncul di Tugas Saya atau kalender dan tidak mengingatkan Anda.",
+            "workaround": "Semuanya berfungsi normal setelah proyek sementara diubah menjadi proyek biasa."
+          },
+          {
+            "what": "Setelah AI menyelesaikan presentasi, obrolan dan daftar berkas mungkin tidak diperbarui sendiri, sehingga tampak seolah masih bekerja.",
+            "workaround": "Buka lagi percakapan dari Riwayat Percakapan, lalu klik Ringkasan dan kembali ke Berkas untuk melihat hasilnya."
+          },
+          {
+            "what": "Di situs internasional, untuk saat ini presentasi bergambar tidak dapat dibuat: memilih “Gambar HD (Direkomendasikan)” atau “Dapat diedit (Beta)” pada kartu konfirmasi akan tetap dalam proses.",
+            "workaround": "Untuk mendapatkan presentasi, katakan kepada AI: “Buat presentasi tanpa gambar, satu slide setiap kali, dengan editor slide.”"
+          },
+          {
+            "what": "Di situs Tiongkok, jika akun Anda tidak memiliki ruang cloud, menarik berkas dari komputer lain atau mengirim berkas ke komputer lain di dalam panel Word akan ditolak.",
+            "workaround": ""
+          },
+          {
+            "what": "Jika panel Word Anda sudah terbuka sejak sebelum 30 Desember, tutup lalu buka lagi sebelum menarik berkas dari komputer lain.",
+            "workaround": "Pada panel lama seperti itu, mengeklik lagi saat transfer berlangsung dapat membuat biaya transfer ditagih dua kali; biaya untuk yang tidak tersimpan dikembalikan otomatis setelah 7 hari."
+          }
+        ]
+      },
+      "items": [
+        "Ringkasan proyek yang baru: di bagian atas ada satu hal yang perlu dikerjakan sekarang (salah satu tugas Anda yang belum selesai, “Langkah berikutnya” Anda, atau berkas terbaru). Di bawahnya, “Tugas Lainnya”, “Berkas Terbaru”, dan “Percakapan Terbaru” muncul sesuai isi proyek, masing-masing daftar awalnya menampilkan hingga 5 item. Kolom kiri hanya menyimpan informasi perkara dan aktivitas. Proyek yang belum berisi apa pun hanya menampilkan area untuk meletakkan berkas.",
+        "Jika proyek sudah berisi berkas, Anda dapat menyeret berkas atau folder ke ringkasan proyek untuk mengimpornya ke proyek saat ini. Berkas disalin; aslinya tetap di tempatnya. Jika berkas dengan nama sama sudah ada di proyek, Anda diberi tahu dan tidak ada yang ditimpa.",
+        "Jika informasi perkara belum disimpan, Anda ditanya sebelum meninggalkan halaman atau keluar: “Tetap di sini” atau “Jangan simpan, keluar”.",
+        "“Pengaturan › Akun” memiliki daftar “Penggunaan Terbaru” yang baru. Jumlah yang berasal dari tagihan sebenarnya di situs web ditampilkan sesuai yang ditagih; lainnya diberi label perkiraan. Penggunaan yang baru selesai dan belum ada jumlahnya menampilkan “Menunggu penyelesaian”; jika kemudian masih belum ada jumlahnya, akan tampil “Jumlah tidak tersedia”.",
+        "Saat AI mengedit berkas Word dan suatu perubahan tidak bisa menyimpan tanda pelacakan perubahan, AI bertanya apakah akan mengedit langsung, bukan mengubahnya diam-diam. Cara kerjanya sama di panel Word dan di editor aplikasi sendiri. Saat menghapus baris atau kolom tabel di editor aplikasi sendiri, kartu konfirmasi menyatakan langkah ini tidak dilacak dan dapat diurungkan sebelum Anda menutup berkas.",
+        "Jika jumlah denda atau bunga yang ditulis AI tidak ditemukan dalam berkas yang bisa dibacanya atau dalam kata-kata Anda sendiri, sebuah catatan menyatakan bahwa jumlah itu mungkin dihitung oleh AI dan perlu diperiksa sebelum digunakan. Dalam tugas terjadwal dan usulan perubahan, catatan diletakkan di bagian atas laporan, bukan di dalam draf.",
+        "(Khusus situs Tiongkok) Jika situs web menyediakan daftar lokasi pemrosesan, model dikelompokkan menjadi “Konten tetap di Tiongkok daratan” dan “Konten dapat keluar dari Tiongkok daratan”. Persetujuan hanya diminta saat Anda memilih model yang kontennya dapat keluar dari Tiongkok daratan dan Anda belum menyetujui, dan tidak lagi saat masuk. Add-in Office bekerja dengan cara yang sama.",
+        "(Khusus situs Tiongkok) Mulai versi ini, persetujuan atau pencabutan persetujuan Anda atas “Konten AI dapat diproses di luar Tiongkok daratan” juga dicatat di situs web sebagai bukti. Jika Anda sudah menyetujui di komputer ini, hal itu dicatat satu kali.",
+        "(Khusus situs internasional) Biasanya Anda tidak ditagih lebih dari harga yang ditampilkan di daftar model. Model bertanda “Harga referensi” bisa lebih mahal.",
+        "Tabel Excel dan berkas Word yang disematkan dalam berkas Word tidak lagi hilang saat Anda menyimpan. Beberapa bagian yang masih belum dapat dipertahankan, serta berkas dengan makro dan templat, dibuka sebagai hanya-baca dengan alasannya ditampilkan.",
+        "PowerPoint dan Excel menampilkan “Tersimpan” hanya setelah isinya benar-benar ditulis ke berkas. Jika isian sel Excel tidak dapat dikonfirmasi saat Anda menyimpan, akan muncul “Sel masih sedang diedit. Tekan Enter, lalu simpan lagi”. Mengeklik placeholder kosong di slide tidak lagi dihitung sebagai perubahan.",
+        "Tinjauan kontrak yang hanya meminta masalah ditandai tidak lagi mengubah teks.",
+        "Penyuntingan data rahasia lebih jarang keliru menangkap rumusan kontrak biasa, mengenali lebih banyak sebutan para pihak, serta membaca pengumuman dan PDF dengan lebih akurat. Item yang belum pasti didaftarkan terpisah dalam pratinjau untuk Anda periksa.",
+        "Tombol saran di bawah balasan diperiksa terhadap percakapan dan materi saat ini untuk nama dan angka tertentu, dan saran tanpa dukungan disaring. Saat Anda mengurungkan suntingan AI, saran lama dibuang.",
+        "Tanggal yang ditulis beserta jamnya kini dikenali dalam berkas, dan aplikasi menentukan nama harinya untuk digunakan AI. “Satu minggu ke depan” berarti tujuh hari mulai hari ini; “minggu depan” tetap berarti Senin sampai Minggu.",
+        "Tugas terjadwal berjalan dengan model yang dipilih pada kartu tugas dan tidak lagi berganti model diam-diam. Jika model itu tidak lagi ditawarkan di situs Anda, tugas dijeda dan menyebutkan alasannya. Pengecualian: saat Anda meningkatkan ke versi ini, tugas lama yang disetel ke model yang tidak lagi ditawarkan di situs Anda beralih ke model bawaan alih-alih dijeda.",
+        "Dalam obrolan asisten, jika Anda secara tegas memintanya mengingat sesuatu dan hal itu tidak disimpan ke memori, catatan “tidak disimpan” ditaruh di bagian atas balasan jika memungkinkan. Apa yang dipelajari dalam satu perkara tetap berada dalam perkara itu, dan memori yang dihapus tidak lagi digunakan. Nama singkat perkara dan para pihak dikenali; jika tidak ada, nama lengkap dipertahankan.",
+        "Perhitungan dalam jawaban AI diperiksa kembali: jika perhitungan yang dapat dibaca utuh meleset sepuluh kali lipat, AI diminta memperbaikinya; jika masih salah, bagian akhir jawaban meminta Anda memeriksanya.",
+        "Perkiraan biaya menggunakan model yang benar-benar dituju. Jika modelnya tidak diketahui, Anda diberi tahu bahwa biaya tidak dapat diperkirakan.",
+        "Tidak ada lagi pemanggilan model tambahan, dan tidak ada biaya tambahan, hanya untuk menebak jenis perkara.",
+        "Tanpa LibreOffice, konversi satu berkas Word, Excel, atau PowerPoint ke PDF menggunakan mesin bawaan aplikasi.",
+        "Jika Anda menggunakan transkripsi platform dan belum mengonfirmasi pemberitahuan transkripsi, “Hasilkan takarir” langsung menampilkannya.",
+        "Lengkapi otomatis saat menulis kini lebih jarang membuang saran bahasa Mandarin yang benar. (Khusus situs internasional) Lengkapi otomatis pada saluran platform berfungsi kembali.",
+        "Pada proyek di cloud resmi, sebelum AI membuat berkas, AI memeriksa ruang cloud Anda; jika gagal, tidak ada berkas setengah jadi yang tertinggal, dan jika tidak ada ruang cloud, Anda diberi tahu.",
+        "Menutup akun Anda atau menghapus proyek juga menghapus tautan repositori GitHub atau Gitee dan token yang disimpan oleh plugin.",
+        "Saat dokumen yang dikirim kembali dari panel Word menggantikan salinan di proyek, ada perlindungan baru yang menyimpan isi lama. Hanya satu salinan disimpan per berkas, dan jika dokumen dikirim kembali berturut-turut dengan cepat, salinan yang baru saja diganti mungkin tidak disimpan. Ini bukan riwayat versi lengkap.",
+        "(Khusus situs Tiongkok) Penyortiran foto dari ponsel dan peninjauan tulisan otomatis berfungsi kembali.",
+        "(Khusus situs internasional) Pengaturan privasi kini mencakup pemilihan awal alat, triase umpan balik, dan gambar referensi uji tuntas. Gambar referensi uji tuntas belum ditawarkan pada saluran platform internasional.",
+        "Versi web dan server tim: favorit dan catatan kerja mengikuti izin proyek, dan administrator mengelola statistik serta pengaturan. Anggota klien hanya melihat judul, status, dan tanggal tugas. Halaman menyatakan catatan kerja disimpan di server selama 180 hari. Server yang belum disiapkan modelnya akan menyatakannya.",
+        "Pemberitahuan privasi menjelaskan apa yang diingat AI.",
+        "Berkas yang diterima dari ponsel atau perangkat lain tidak lagi menimpa berkas bernama sama di proyek, dan “Ambil file” juga tidak lagi menimpa. Jika transfer yang sama tiba dua kali, hanya disimpan sekali.",
+        "Setelah “Ambil file” ke proyek saat ini, daftar berkas langsung disegarkan.",
+        "Membaca transkrip rapat melalui plugin rapat tidak lagi berhenti di tengah jalan.",
+        "Di Windows, menu berkas untuk membuka folder tempat berkas berada kini bertuliskan “Tampilkan di Explorer”, bukan istilah Mac. Jika membuka folder gagal, pesannya juga memakai nama yang sesuai dengan sistem Anda.",
+        "Mengedit berkas Excel saat sedang diunggah kini menampilkan status penyimpanan yang sebenarnya.",
+        "Aplikasi dapat ditutup meskipun layanan lokalnya telah berhenti.",
+        "Pada data yang ditingkatkan dari 0.96.0, ekstraksi dengan banyak kolom gagal dengan kesalahan server. Sudah diperbaiki.",
+        "Pertanyaan yang ditahan oleh permintaan persetujuan lintas batas tidak lagi ditampilkan sebagai gagal dikirim."
+      ]
+    },
     "release0960": {
       "headline": "Mesin dokumen r14 dengan sorotan komentar, cadangan pembaruan dari Tiongkok daratan, dan panel AI yang lebih rapi",
       "items": [
