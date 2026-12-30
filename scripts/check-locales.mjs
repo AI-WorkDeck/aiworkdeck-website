@@ -35,6 +35,17 @@ const ALL_LOCALES = [
 /** Locales where Han (\p{Script=Han}) characters are natural/allowed in strings. */
 const HAN_ALLOWED_LOCALES = new Set(['zh', 'zh-hant', 'ja']);
 
+/**
+ * The desktop app writes to a folder that is really called this on disk, so the 0.99.0 known issues
+ * name it as it is in every language. Only this name, and only there.
+ */
+const HAN_FOLDER_NAME = '_交付件';
+const HAN_FOLDER_NAME_PATH = 'updatesPage.release0990.knownIssues.';
+
+function hasForbiddenHan(text, keyPath) {
+    return CJK_RE.test(keyPath.startsWith(HAN_FOLDER_NAME_PATH) ? text.replaceAll(HAN_FOLDER_NAME, '') : text);
+}
+
 const TSX_LINE_ALLOWLIST = [
     {
         file: 'app/[lang]/about/page.tsx',
@@ -118,7 +129,7 @@ function compareStructureAndPlaceholders(zhNode, enNode, keyPath, errors) {
                 `[placeholder-mismatch] ${keyPath}: zh has {${zhPh.join(', ')}}, en has {${enPh.join(', ')}}`
             );
         }
-        if (CJK_RE.test(enNode)) {
+        if (hasForbiddenHan(enNode, keyPath)) {
             errors.push(`[en-dict-cjk] ${keyPath}: English dictionary string contains CJK: ${JSON.stringify(enNode)}`);
         }
         return;
@@ -232,7 +243,7 @@ function validateAdditionalDictionary(baseNode, targetNode, locale, keyPath, req
                 `[placeholder-mismatch:${locale}] ${keyPath}: en has {${basePh.join(', ')}}, ${locale} has {${targetPh.join(', ')}}`
             );
         }
-        if (!allowHan && CJK_RE.test(targetNode)) {
+        if (!allowHan && hasForbiddenHan(targetNode, keyPath)) {
             errors.push(
                 `[${locale}-dict-cjk] ${keyPath}: ${locale} dictionary string contains Han characters: ${JSON.stringify(targetNode)}`
             );

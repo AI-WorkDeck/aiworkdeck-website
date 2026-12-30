@@ -1859,12 +1859,24 @@
             "workaround": "Espere a IA terminar antes de mudar para outra conversa. Para desfazer as alterações da IA, clique em “Desfazer esta execução da IA” antes de mudar de conversa; caso contrário, talvez não seja possível desfazê-las. Se você já mudou de conversa, confira no arquivo as alterações que a IA diz ter feito."
           },
           {
-            "what": "Depois que você edita e salva um arquivo do Word no [[brand]], parte do conteúdo que você não alterou pode desaparecer ou ficar diferente, e talvez nenhum aviso apareça. Casos conhecidos: referências cruzadas; hiperlinks que começam com um número de página, uma data ou um número de referência; números de página automáticos dentro dos comentários; fórmulas em tabelas; alguns sumários; conteúdo preenchido a partir das propriedades do documento, como o título da capa; opções de listas suspensas e texto preenchido automaticamente em modelos de contrato; tabelas em cabeçalhos; títulos de seção automáticos em cabeçalhos e rodapés; cabeçalhos ou rodapés que mudam de uma seção para outra; e texto excluído com o controle de alterações, que pode voltar como texto normal. Abrir um arquivo para ler não altera o arquivo.",
+            "what": "Depois que você edita e salva um arquivo do Word no [[brand]], parte do conteúdo que você não alterou pode desaparecer ou ficar diferente, e talvez nenhum aviso apareça. Casos conhecidos: referências cruzadas; hiperlinks que começam com um número de página, uma data ou um número de referência; números de página automáticos dentro dos comentários; fórmulas em tabelas; alguns sumários; conteúdo preenchido a partir das propriedades do documento, como o título da capa; opções de listas suspensas e texto preenchido automaticamente em modelos de contrato; tabelas em cabeçalhos; títulos de seção automáticos em cabeçalhos e rodapés; cabeçalhos ou rodapés que mudam de uma seção para outra; e alterações controladas e comentários que já estavam no arquivo (o texto inserido pode virar texto normal, o texto excluído pode voltar como texto normal, e os registros de alterações de formatação e alguns comentários podem ser perdidos). Abrir um arquivo para ler não altera o arquivo, mas algumas alterações controladas podem já aparecer como texto normal depois que o arquivo é aberto; por isso, considere o que o Word ou o WPS mostra.",
             "workaround": "Antes de editar um arquivo do Word importante, salve uma cópia do original. Depois de salvar, compare esses pontos com o original e restaure o que estiver errado."
           },
           {
             "what": "Se você editar um arquivo com o suplemento do [[brand]] no Word, no Excel ou no PowerPoint enquanto o mesmo arquivo estiver aberto no aplicativo de desktop, o salvamento automático do aplicativo de desktop pode sobrescrever o que o suplemento gravou. Talvez nenhum aviso apareça, e talvez não seja possível recuperar essas edições.",
             "workaround": "Antes de editar um arquivo com o suplemento, feche o mesmo arquivo no aplicativo de desktop. Se você já trabalhou assim, confira no arquivo as alterações feitas pelo suplemento."
+          },
+          {
+            "what": "Exportar novamente o índice dos papéis de trabalho de due diligence, o plano de verificação ou a lista de lacunas sobrescreve o arquivo de mesmo nome na pasta “_交付件”, incluindo as alterações que você fez à mão. Nenhum aviso aparece.",
+            "workaround": "Se você editou algum deles, renomeie-o antes de exportar novamente."
+          },
+          {
+            "what": "No Windows, depois que você exclui um projeto, o histórico de versões dele permanece no computador, e talvez nenhum aviso apareça.",
+            "workaround": "Uma versão posterior corrigirá isso e removerá o que ficou para trás. Até lá, lembre-se disso antes de entregar o computador a outra pessoa ou de se desfazer dele."
+          },
+          {
+            "what": "No Windows, saia do [[brand]] antes de desligar ou reiniciar o computador ou de instalar uma nova versão.",
+            "workaround": "Se você fizer isso com o aplicativo aberto, em casos raros os registros de projetos que ele mantém neste computador podem ser danificados, e o aplicativo pode não abrir ou não mostrar sua lista de arquivos. Os arquivos já salvos nas pastas de projeto que você mesmo escolheu não são afetados. Os arquivos de um “Projeto temporário” também permanecem neste computador, mas o aplicativo pode não mostrá-los. Se isso acontecer, não exclua os dados do aplicativo. Fale conosco primeiro."
           },
           {
             "what": "Depois de renomear uma pasta, se você criar uma nova pasta com o nome antigo, adicionar um arquivo com um nome já usado na pasta renomeada pode mostrar “já existe um arquivo com este nome”.",

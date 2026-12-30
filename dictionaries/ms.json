@@ -1819,12 +1819,24 @@
             "workaround": "Tunggu sehingga AI selesai sebelum beralih kepada perbualan lain. Untuk membuat asal perubahan AI, klik “Buat asal larian AI ini” sebelum beralih perbualan; jika tidak, buat asal mungkin tidak berjaya. Jika anda sudah beralih, semak dalam fail perubahan yang dikatakan telah dibuat oleh AI."
           },
           {
-            "what": "Selepas anda menyunting dan menyimpan fail Word dalam [[brand]], sebahagian kandungan yang tidak anda ubah mungkin hilang atau kelihatan berbeza, dan anda mungkin tidak melihat sebarang pemberitahuan. Kes yang diketahui: rujukan silang; hiperpautan yang bermula dengan nombor halaman, tarikh atau nombor rujukan; nombor halaman automatik di dalam ulasan; formula dalam jadual; sesetengah jadual kandungan; kandungan yang diisi daripada sifat dokumen, seperti tajuk muka depan; pilihan juntai bawah dan teks yang diisi secara automatik dalam templat kontrak; jadual dalam pengepala; tajuk bahagian automatik dalam pengepala dan pengaki; pengepala atau pengaki yang berbeza antara bahagian; serta teks yang dipadam dengan jejak perubahan dihidupkan, yang mungkin kembali sebagai teks biasa. Membuka fail untuk membacanya tidak mengubah fail.",
+            "what": "Selepas anda menyunting dan menyimpan fail Word dalam [[brand]], sebahagian kandungan yang tidak anda ubah mungkin hilang atau kelihatan berbeza, dan anda mungkin tidak melihat sebarang pemberitahuan. Kes yang diketahui: rujukan silang; hiperpautan yang bermula dengan nombor halaman, tarikh atau nombor rujukan; nombor halaman automatik di dalam ulasan; formula dalam jadual; sesetengah jadual kandungan; kandungan yang diisi daripada sifat dokumen, seperti tajuk muka depan; pilihan juntai bawah dan teks yang diisi secara automatik dalam templat kontrak; jadual dalam pengepala; tajuk bahagian automatik dalam pengepala dan pengaki; pengepala atau pengaki yang berbeza antara bahagian; serta perubahan yang dijejaki dan ulasan yang sedia ada dalam fail (teks yang disisipkan mungkin menjadi teks biasa, teks yang dipadam mungkin kembali sebagai teks biasa, dan rekod perubahan format serta beberapa ulasan mungkin hilang). Membuka fail untuk membacanya tidak mengubah fail, tetapi sesetengah perubahan yang dijejaki mungkin sudah dipaparkan sebagai teks biasa selepas fail dibuka, jadi rujuk apa yang dipaparkan oleh Word atau WPS.",
             "workaround": "Sebelum menyunting fail Word yang penting, simpan salinan fail asal. Selepas menyimpan, semak tempat-tempat ini berbanding fail asal dan pulihkan mana-mana yang salah."
           },
           {
             "what": "Jika anda menyunting fail dengan tambahan [[brand]] dalam Word, Excel atau PowerPoint semasa fail yang sama dibuka dalam aplikasi desktop, simpanan automatik aplikasi desktop mungkin menulis ganti apa yang ditulis oleh tambahan itu. Anda mungkin tidak melihat sebarang pemberitahuan, dan suntingan itu mungkin tidak dapat dikembalikan.",
             "workaround": "Sebelum menyunting fail dengan tambahan itu, tutup fail yang sama dalam aplikasi desktop. Jika anda sudah bekerja dengan cara ini, semak dalam fail perubahan yang dibuat oleh tambahan itu."
+          },
+          {
+            "what": "Mengeksport semula indeks kertas kerja usaha wajar, pelan pengesahan atau senarai kekurangan akan menulis ganti fail dengan nama yang sama dalam folder “_交付件”, termasuk perubahan yang anda buat sendiri secara manual. Anda tidak akan melihat sebarang pemberitahuan.",
+            "workaround": "Jika anda telah menyunting salah satunya, tukar nama fail itu sebelum mengeksport semula."
+          },
+          {
+            "what": "Pada Windows, selepas anda memadam projek, sejarah versinya kekal pada komputer, dan anda mungkin tidak melihat sebarang pemberitahuan.",
+            "workaround": "Versi akan datang akan membetulkan perkara ini dan membuang apa yang tertinggal. Sehingga itu, ingat perkara ini sebelum anda menyerahkan komputer kepada orang lain atau melupuskannya."
+          },
+          {
+            "what": "Pada Windows, keluar daripada [[brand]] sebelum anda mematikan atau memulakan semula komputer, atau memasang versi baharu.",
+            "workaround": "Jika anda melakukannya semasa aplikasi terbuka, dalam kes yang jarang berlaku rekod projek yang disimpan oleh aplikasi pada komputer ini mungkin rosak, dan aplikasi mungkin tidak dapat dibuka atau tidak memaparkan senarai fail anda. Fail yang sudah disimpan dalam folder projek yang anda pilih sendiri tidak terjejas. Fail dalam “Projek sementara” juga kekal pada komputer ini, tetapi aplikasi mungkin tidak memaparkannya. Jika ini berlaku, jangan padam data aplikasi. Hubungi kami dahulu."
           },
           {
             "what": "Selepas folder dinamakan semula, jika anda mencipta folder baharu dengan nama lama, menambah fail dengan nama yang sudah digunakan dalam folder yang dinamakan semula itu mungkin memaparkan “fail dengan nama ini sudah wujud”.",

@@ -8,7 +8,7 @@ import type { Locale } from '@/i18n-config';
 import available from '@/lib/brand-legal.generated.json';
 import { brandTexts } from '@/lib/brand-text';
 import { SITE_ID, SITE_LEGAL_EFFECTIVE_DATE, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
-import { cnCorrections, withCnMobile, withCnRecords, withCnReturnedContent, withCnTerms, withDeletedBackups } from '@/lib/changes-cn.generated';
+import { cnCorrections, withCnMobile, withCnRecords, withCnReturnedContent, withCnTerms, withDeletedBackups, withWechatPay } from '@/lib/changes-cn.generated';
 import { withFreeCreditRule, withPrivacyAdditions } from '@/lib/operator-change.generated';
 import type { LegalDocument } from './types';
 import { legalShownIn, legalShownNote } from './shown-language';
@@ -51,7 +51,7 @@ export const hasLegalDoc = (kind: LegalDocKind): boolean => languagesOf(kind).le
 function withCnChanges(kind: LegalDocKind, doc: LegalDocument, lang: Locale): LegalDocument {
     if (SITE_ID !== 'cn' || (lang !== 'zh' && lang !== 'en')) return doc;
     if (kind === 'terms') return withCnTerms(doc, lang);
-    if (kind === 'mobile-privacy') return withDeletedBackups(withCnMobile(doc, lang), lang);
+    if (kind === 'mobile-privacy') return withWechatPay(withDeletedBackups(withCnMobile(doc, lang), lang), lang);
     const changed = withDeletedBackups(withCnReturnedContent(withCnRecords(doc, lang), lang), lang), corrections = cnCorrections(lang);
     return corrections ? { ...changed, sections: [...changed.sections, corrections] } : changed;
 }
