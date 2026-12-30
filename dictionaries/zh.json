@@ -1151,6 +1151,7 @@
     "recharge": "充值",
     "ledgerTitle": "余额流水",
     "ledgerEmpty": "暂无流水记录",
+    "ledgerSettling": "结算中，多扣的会退回",
     "aiCarryLine": "不足 {unit} 的费用会先累计，凑满 {unit} 再从余额扣除。尚未扣除：{amount}。",
     "searchPriceCorrection": "网页搜索价格更正",
     "backgroundModelRefund": "后台处理用了较贵的模型，差额退回",
@@ -1525,7 +1526,8 @@
     },
     "rechargeProTip": "小贴士：当前个人 Pro 首月仅 {intro}（原价 {monthly}/月），即享每 30 天 {monthlyCredits} Credits、3GB 云空间及不限量剪贴板，比单充更划算。",
     "rechargeProTipCta": "改为 [[price.intro]] 开通个人 Pro →",
-    "dangerFactOneSite": "已购的 Skill、插件与功能无法再取回。"
+    "dangerFactOneSite": "已购的 Skill、插件与功能无法再取回。",
+    "ledgerRecordedAsDebt": "记为欠款 {amount}"
   },
   "accountRequest": {
     "title": "提交请求",

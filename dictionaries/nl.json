@@ -1179,6 +1179,7 @@
     "recharge": "Opwaarderen",
     "ledgerTitle": "Transacties",
     "ledgerEmpty": "Nog geen transacties",
+    "ledgerSettling": "Wordt verrekend (te veel ingehouden bedrag wordt teruggestort)",
     "aiCarryLine": "Kleine kosten worden opgeteld en in stappen van {unit} van uw saldo afgeschreven. Nog niet afgeschreven: {amount}.",
     "searchPriceCorrection": "Prijscorrectie voor zoeken op het web",
     "backgroundModelRefund": "Achtergrondverwerking gebruikte een duurder model; het verschil is teruggegeven",
@@ -1553,7 +1554,8 @@
     },
     "rechargeProTip": "Tip: Personal Pro is nu {intro}/mnd (normaal {monthly}/mnd) en bevat {monthlyCredits} Credits per 30 dagen en 3GB cloud.",
     "rechargeProTipCta": "Kies Personal Pro voor [[price.intro]] ->",
-    "dangerFactOneSite": "Vaardigheden, plug-ins en functies die u heeft gekocht, kunnen niet worden hersteld."
+    "dangerFactOneSite": "Vaardigheden, plug-ins en functies die u heeft gekocht, kunnen niet worden hersteld.",
+    "ledgerRecordedAsDebt": "Geregistreerd als openstaand bedrag: {amount}"
   },
   "accountRequest": {
     "title": "Verzoek indienen",

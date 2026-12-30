@@ -1194,6 +1194,7 @@
     "recharge": "Пополнить",
     "ledgerTitle": "Транзакции",
     "ledgerEmpty": "Транзакций пока нет",
+    "ledgerSettling": "Расчёт (излишне удержанная сумма будет возвращена)",
     "aiCarryLine": "Небольшие расходы суммируются и списываются с баланса шагами по {unit}. Ещё не списано: {amount}.",
     "searchPriceCorrection": "Исправление цены веб-поиска",
     "backgroundModelRefund": "Для фоновой обработки использовалась более дорогая модель; разница возвращена",
@@ -1568,7 +1569,8 @@
     },
     "rechargeProTip": "Совет: сейчас Personal Pro стоит {intro}/мес (обычно {monthly}/мес) и включает {monthlyCredits} Credits на 30 дней и 3 ГБ облака.",
     "rechargeProTipCta": "Перейти на Personal Pro за [[price.intro]] ->",
-    "dangerFactOneSite": "Навыки, плагины и функции, которые вы купили, восстановить нельзя."
+    "dangerFactOneSite": "Навыки, плагины и функции, которые вы купили, восстановить нельзя.",
+    "ledgerRecordedAsDebt": "Записано в задолженность: {amount}"
   },
   "accountRequest": {
     "title": "Отправить запрос",

@@ -1149,6 +1149,7 @@
     "recharge": "Nạp tiền",
     "ledgerTitle": "Giao dịch",
     "ledgerEmpty": "Chưa có giao dịch nào",
+    "ledgerSettling": "Đang quyết toán (phần tạm giữ dư sẽ được hoàn lại)",
     "aiCarryLine": "Các khoản phí nhỏ được cộng dồn và trừ vào số dư của bạn theo từng bước {unit}. Chưa trừ: {amount}.",
     "searchPriceCorrection": "Điều chỉnh giá tìm kiếm web",
     "backgroundModelRefund": "Xử lý nền đã dùng mô hình đắt hơn; phần chênh lệch đã được hoàn lại",
@@ -1523,7 +1524,8 @@
     },
     "rechargeProTip": "Mẹo: Personal Pro hiện chỉ {intro}/tháng (giá gốc {monthly}/tháng), có {monthlyCredits} Credits/30 ngày và 3GB đám mây.",
     "rechargeProTipCta": "Chọn Personal Pro với [[price.intro]] ->",
-    "dangerFactOneSite": "Kỹ năng, plugin và tính năng bạn đã mua không thể khôi phục."
+    "dangerFactOneSite": "Kỹ năng, plugin và tính năng bạn đã mua không thể khôi phục.",
+    "ledgerRecordedAsDebt": "Ghi nhận công nợ {amount}"
   },
   "accountRequest": {
     "title": "Gửi yêu cầu",

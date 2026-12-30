@@ -1149,6 +1149,7 @@
     "recharge": "เติมเงิน",
     "ledgerTitle": "รายการธุรกรรม",
     "ledgerEmpty": "ยังไม่มีรายการธุรกรรม",
+    "ledgerSettling": "กำลังหักชำระ (ส่วนที่กันวงเงินเกินจะคืนให้)",
     "aiCarryLine": "ค่าบริการจำนวนน้อยจะถูกรวมกันและหักจากยอดคงเหลือของคุณครั้งละ {unit} ยังไม่ได้หัก: {amount}",
     "searchPriceCorrection": "การแก้ไขราคาการค้นหาเว็บ",
     "backgroundModelRefund": "การประมวลผลเบื้องหลังใช้โมเดลที่แพงกว่า จึงคืนส่วนต่างให้แล้ว",
@@ -1523,7 +1524,8 @@
     },
     "rechargeProTip": "แนะนำ: ตอนนี้ Personal Pro เพียง {intro}/เดือน (ปกติ {monthly}/เดือน) ได้ {monthlyCredits} Credits/30 วัน และคลาวด์ 3GB",
     "rechargeProTipCta": "เปลี่ยนเป็น Personal Pro [[price.intro]] ->",
-    "dangerFactOneSite": "ทักษะ ปลั๊กอิน และฟีเจอร์ที่คุณซื้อไปแล้วจะไม่สามารถกู้คืนได้"
+    "dangerFactOneSite": "ทักษะ ปลั๊กอิน และฟีเจอร์ที่คุณซื้อไปแล้วจะไม่สามารถกู้คืนได้",
+    "ledgerRecordedAsDebt": "บันทึกเป็นยอดค้างชำระ {amount}"
   },
   "accountRequest": {
     "title": "ส่งคำขอ",

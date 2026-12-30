@@ -1149,6 +1149,7 @@
     "recharge": "Isi saldo",
     "ledgerTitle": "Transaksi",
     "ledgerEmpty": "Belum ada transaksi",
+    "ledgerSettling": "Sedang diselesaikan (kelebihan penahanan akan dikembalikan)",
     "aiCarryLine": "Biaya kecil dijumlahkan dan dipotong dari saldo Anda per kelipatan {unit}. Belum dipotong: {amount}.",
     "searchPriceCorrection": "Koreksi harga pencarian web",
     "backgroundModelRefund": "Pemrosesan latar belakang memakai model yang lebih mahal; selisihnya telah dikembalikan",
@@ -1523,7 +1524,8 @@
     },
     "rechargeProTip": "Tips: Personal Pro saat ini hanya {intro}/bln (normal {monthly}/bln) dengan {monthlyCredits} Credits/30 hari dan cloud 3GB.",
     "rechargeProTipCta": "Pilih Personal Pro [[price.intro]] saja ->",
-    "dangerFactOneSite": "Skill, plugin, dan fitur yang sudah Anda beli tidak dapat dipulihkan."
+    "dangerFactOneSite": "Skill, plugin, dan fitur yang sudah Anda beli tidak dapat dipulihkan.",
+    "ledgerRecordedAsDebt": "Dicatat sebagai utang {amount}"
   },
   "accountRequest": {
     "title": "Kirim permintaan",

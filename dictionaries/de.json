@@ -1179,6 +1179,7 @@
     "recharge": "Aufladen",
     "ledgerTitle": "Transaktionen",
     "ledgerEmpty": "Noch keine Transaktionen",
+    "ledgerSettling": "Wird abgerechnet (Überschuss wird erstattet)",
     "aiCarryLine": "Kleine Gebühren werden zusammengerechnet und in Schritten von {unit} von Ihrem Guthaben abgebucht. Noch nicht abgebucht: {amount}.",
     "searchPriceCorrection": "Preiskorrektur für die Websuche",
     "backgroundModelRefund": "Die Hintergrundverarbeitung nutzte ein teureres Modell; die Differenz wurde gutgeschrieben",
@@ -1553,7 +1554,8 @@
     },
     "rechargeProTip": "Tipp: Personal Pro kostet aktuell {intro}/Monat (statt {monthly}/Monat) und enthält {monthlyCredits} Credits pro 30 Tage sowie 3 GB Cloud.",
     "rechargeProTipCta": "Stattdessen Personal Pro für [[price.intro]] wählen ->",
-    "dangerFactOneSite": "Gekaufte Skills, Plugins und Funktionen können nicht wiederhergestellt werden."
+    "dangerFactOneSite": "Gekaufte Skills, Plugins und Funktionen können nicht wiederhergestellt werden.",
+    "ledgerRecordedAsDebt": "Als offener Betrag verbucht: {amount}"
   },
   "accountRequest": {
     "title": "Anfrage senden",

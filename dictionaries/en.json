@@ -1179,6 +1179,7 @@
     "recharge": "Top up",
     "ledgerTitle": "Transactions",
     "ledgerEmpty": "No transactions yet",
+    "ledgerSettling": "Settling; any excess hold will be refunded",
     "aiCarryLine": "Small charges are added up and taken from your balance in steps of {unit}. Not yet deducted: {amount}.",
     "searchPriceCorrection": "Web search price correction",
     "backgroundModelRefund": "Background processing used a more expensive model; the difference has been returned",
@@ -1553,7 +1554,8 @@
     },
     "rechargeProTip": "Tip: Personal Pro is {intro}/mo right now (regularly {monthly}/mo) and includes {monthlyCredits} Credits per 30 days, 3GB cloud storage, and unlimited clipboard.",
     "rechargeProTipCta": "Get Personal Pro for [[price.intro]] instead ->",
-    "dangerFactOneSite": "Skills, plugins and features you have bought cannot be recovered."
+    "dangerFactOneSite": "Skills, plugins and features you have bought cannot be recovered.",
+    "ledgerRecordedAsDebt": "Recorded as debt {amount}"
   },
   "accountRequest": {
     "title": "Submit a request",

@@ -1149,6 +1149,7 @@
     "recharge": "충전",
     "ledgerTitle": "거래 내역",
     "ledgerEmpty": "아직 거래 내역이 없습니다",
+    "ledgerSettling": "정산 중(초과 차감액은 환불됩니다)",
     "aiCarryLine": "소액 요금은 합산되어 잔액에서 {unit} 단위로 차감됩니다. 아직 차감되지 않은 금액: {amount}",
     "searchPriceCorrection": "웹 검색 요금 정정",
     "backgroundModelRefund": "백그라운드 처리에 더 비싼 모델이 사용되어 차액을 돌려드렸습니다",
@@ -1523,7 +1524,8 @@
     },
     "rechargeProTip": "팁: Personal Pro는 지금 월 {intro}(정상가 {monthly}/월)로 30일 {monthlyCredits} Credits와 3GB 클라우드를 포함합니다.",
     "rechargeProTipCta": "[[price.intro]]로 Personal Pro 시작하기 ->",
-    "dangerFactOneSite": "구매한 스킬, 플러그인 및 기능은 복구할 수 없습니다."
+    "dangerFactOneSite": "구매한 스킬, 플러그인 및 기능은 복구할 수 없습니다.",
+    "ledgerRecordedAsDebt": "미납금으로 기록 {amount}"
   },
   "accountRequest": {
     "title": "요청 제출",
