@@ -68,14 +68,17 @@ if (!site) {
         const lang = file.replace(/\.json$/, '');
         const dict = await getDictionary(lang);
         // What Pro includes, on the page and in its answer: with the week where there is a weekly limit, without it elsewhere.
-        const page = renderToStaticMarkup(React.createElement(PricingPageView, { lang: lang as 'en', t: dict.pricingPage, unlocks: 'unlocks', grantLabels: dict.common?.grant })).replace(/<\/(li|p|h\d|div|dd|dt)>/g, '\n').replace(/<[^>]+>/g, '').replace(/[\u2066\u2069]/g, '');
+        const page = renderToStaticMarkup(React.createElement(PricingPageView, { lang: lang as 'en', t: dict.pricingPage, unlocks: 'unlocks', grantLabels: dict.common?.grant })).replace(/<[^>]+>/g, '\n').replace(/[\u2066\u2069]/g, '');
         const amounts = (page.match(/[$¥][\d.,]*\d/g) ?? []);
         const named = (amount: string) => amounts.filter(a => a === amount).length;
         const week = dict.pricingPage.panes.weekly.replace('{weekly}', site === 'intl' ? '$20' : '¥200');
+        // Amounts stand in their own tags, so compare the sentence without white space.
+        const flat = (s: string) => s.replace(/\s+/g, '');
+        const namesWeek = flat(page).includes(flat(week));
         if (site === 'intl') {
-            assert.deepEqual([named('$20'), named('$100'), named('$27'), page.includes(week)], [2, 0, 0, false], `intl/${lang}: $20 for 30 days, no weekly limit`);
+            assert.deepEqual([named('$20'), named('$100'), named('$27'), namesWeek], [2, 0, 0, false], `intl/${lang}: $20 for 30 days, no weekly limit`);
         } else {
-            assert.deepEqual([named('¥745'), named('¥200'), page.includes(week)], [2, 2, true], `cn/${lang}: ¥745 for 30 days, ¥200 a week`);
+            assert.deepEqual([named('¥745'), named('¥200'), namesWeek], [2, 2, true], `cn/${lang}: ¥745 for 30 days, ¥200 a week`);
         }
         const text = renderToStaticMarkup(React.createElement(PricingTeaser, { lang: lang as 'en', dict })).replace(/<[^>]+>/g, ' ');
         if (site === 'intl') {
