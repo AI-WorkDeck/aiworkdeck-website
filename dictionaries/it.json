@@ -1835,6 +1835,14 @@
             "workaround": "Prima di modificare un file con il componente aggiuntivo, chiuda lo stesso file nell'app desktop. Se ha già lavorato in questo modo, controlli nel file le modifiche fatte dal componente aggiuntivo."
           },
           {
+            "what": "Se esporta di nuovo l'indice dei documenti di lavoro della due diligence (底稿目录), il piano di verifica (查验计划) o l'elenco delle lacune (缺口清单), il file con lo stesso nome nella cartella «_交付件» viene sovrascritto, comprese le modifiche fatte a mano. Non comparirà alcun avviso.",
+            "workaround": "Se ne ha modificato uno, lo rinomini prima di esportare di nuovo."
+          },
+          {
+            "what": "Su Windows, dopo l'eliminazione di un progetto, la sua cronologia delle versioni resta sul computer e potrebbe non comparire alcun avviso.",
+            "workaround": "Una versione successiva risolverà il problema e rimuoverà ciò che è rimasto. Fino ad allora, ne tenga conto prima di cedere il computer o di smaltirlo."
+          },
+          {
             "what": "Dopo aver rinominato una cartella, se crea una nuova cartella con il vecchio nome, l'aggiunta di un file con un nome già usato nella cartella rinominata può mostrare «esiste già un file con questo nome».",
             "workaround": "Dia al file un altro nome e verrà aggiunto. (Solo per i progetti i cui file sono conservati nell'app.)"
           },

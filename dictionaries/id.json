@@ -1803,6 +1803,14 @@
             "workaround": "Sebelum mengedit berkas dengan add-in, tutup berkas yang sama di aplikasi desktop. Jika Anda sudah terlanjur bekerja dengan cara ini, periksa di berkas perubahan yang dibuat add-in."
           },
           {
+            "what": "Mengekspor ulang indeks kertas kerja uji tuntas (底稿目录), rencana verifikasi (查验计划), atau daftar kekurangan (缺口清单) akan menimpa berkas bernama sama di folder “_交付件”, termasuk perubahan yang Anda buat secara manual. Anda tidak akan melihat pemberitahuan.",
+            "workaround": "Jika Anda sudah mengedit salah satunya, ganti nama berkas itu sebelum mengekspor ulang."
+          },
+          {
+            "what": "Di Windows, setelah Anda menghapus proyek, riwayat versinya tetap tersimpan di komputer, dan Anda mungkin tidak melihat pemberitahuan.",
+            "workaround": "Versi mendatang akan memperbaiki hal ini dan menghapus yang tertinggal. Sampai saat itu, ingatlah hal ini sebelum Anda menyerahkan komputer kepada orang lain atau membuangnya."
+          },
+          {
             "what": "Setelah folder diganti namanya, jika Anda membuat folder baru dengan nama lama, menambahkan berkas dengan nama yang sudah dipakai di folder yang diganti namanya mungkin memunculkan “berkas dengan nama ini sudah ada”.",
             "workaround": "Beri nama lain pada berkas itu dan berkas akan bisa masuk. (Hanya proyek yang berkasnya disimpan di dalam aplikasi.)"
           },

@@ -1843,6 +1843,14 @@
             "workaround": "Antes de editar um arquivo com o suplemento, feche o mesmo arquivo no aplicativo de desktop. Se você já trabalhou assim, confira no arquivo as alterações feitas pelo suplemento."
           },
           {
+            "what": "Exportar novamente o índice dos papéis de trabalho de due diligence (底稿目录), o plano de verificação (查验计划) ou a lista de lacunas (缺口清单) sobrescreve o arquivo de mesmo nome na pasta “_交付件”, incluindo as alterações que você fez à mão. Nenhum aviso aparece.",
+            "workaround": "Se você editou algum deles, renomeie-o antes de exportar novamente."
+          },
+          {
+            "what": "No Windows, depois que você exclui um projeto, o histórico de versões dele permanece no computador, e talvez nenhum aviso apareça.",
+            "workaround": "Uma versão posterior corrigirá isso e removerá o que ficou para trás. Até lá, lembre-se disso antes de entregar o computador a outra pessoa ou de se desfazer dele."
+          },
+          {
             "what": "Depois de renomear uma pasta, se você criar uma nova pasta com o nome antigo, adicionar um arquivo com um nome já usado na pasta renomeada pode mostrar “já existe um arquivo com este nome”.",
             "workaround": "Dê outro nome ao arquivo e ele será adicionado. (Apenas em projetos cujos arquivos ficam guardados no aplicativo.)"
           },

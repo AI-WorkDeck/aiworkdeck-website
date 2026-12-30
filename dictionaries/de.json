@@ -1833,6 +1833,14 @@
             "workaround": "Schließen Sie dieselbe Datei in der Desktop-App, bevor Sie sie mit dem Add-in bearbeiten. Wenn Sie bereits so gearbeitet haben, prüfen Sie in der Datei die Änderungen, die das Add-in vorgenommen hat."
           },
           {
+            "what": "Wenn Sie das Verzeichnis der Due-Diligence-Arbeitsunterlagen (底稿目录), den Prüfplan (查验计划) oder die Lückenliste (缺口清单) erneut exportieren, wird die gleichnamige Datei im Ordner „_交付件“ überschrieben, einschließlich aller Änderungen, die Sie von Hand vorgenommen haben. Sie erhalten keinen Hinweis.",
+            "workaround": "Wenn Sie eine dieser Dateien bearbeitet haben, benennen Sie sie um, bevor Sie erneut exportieren."
+          },
+          {
+            "what": "Unter Windows bleibt nach dem Löschen eines Projekts dessen Versionsverlauf auf dem Computer, und möglicherweise erhalten Sie keinen Hinweis.",
+            "workaround": "Eine spätere Version wird dies beheben und das Zurückgebliebene entfernen. Denken Sie bis dahin daran, bevor Sie den Computer weitergeben oder entsorgen."
+          },
+          {
             "what": "Wenn Sie nach dem Umbenennen eines Ordners einen neuen Ordner mit dem alten Namen anlegen, kann beim Hinzufügen einer Datei, deren Name im umbenannten Ordner schon verwendet wird, „Eine Datei mit diesem Namen ist bereits vorhanden“ erscheinen.",
             "workaround": "Geben Sie der Datei einen anderen Namen, dann wird sie hinzugefügt. (Nur bei Projekten, deren Dateien in der App gespeichert sind.)"
           },

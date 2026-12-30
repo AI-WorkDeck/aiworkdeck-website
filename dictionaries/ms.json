@@ -1803,6 +1803,14 @@
             "workaround": "Sebelum menyunting fail dengan tambahan itu, tutup fail yang sama dalam aplikasi desktop. Jika anda sudah bekerja dengan cara ini, semak dalam fail perubahan yang dibuat oleh tambahan itu."
           },
           {
+            "what": "Mengeksport semula indeks kertas kerja usaha wajar (底稿目录), pelan pengesahan (查验计划) atau senarai kekurangan (缺口清单) akan menulis ganti fail dengan nama yang sama dalam folder “_交付件”, termasuk perubahan yang anda buat sendiri secara manual. Anda tidak akan melihat sebarang pemberitahuan.",
+            "workaround": "Jika anda telah menyunting salah satunya, tukar nama fail itu sebelum mengeksport semula."
+          },
+          {
+            "what": "Pada Windows, selepas anda memadam projek, sejarah versinya kekal pada komputer, dan anda mungkin tidak melihat sebarang pemberitahuan.",
+            "workaround": "Versi akan datang akan membetulkan perkara ini dan membuang apa yang tertinggal. Sehingga itu, ingat perkara ini sebelum anda menyerahkan komputer kepada orang lain atau melupuskannya."
+          },
+          {
             "what": "Selepas folder dinamakan semula, jika anda mencipta folder baharu dengan nama lama, menambah fail dengan nama yang sudah digunakan dalam folder yang dinamakan semula itu mungkin memaparkan “fail dengan nama ini sudah wujud”.",
             "workaround": "Beri fail itu nama lain dan ia akan dapat dimasukkan. (Hanya projek yang failnya disimpan di dalam aplikasi.)"
           },

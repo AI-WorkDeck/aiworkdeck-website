@@ -1843,6 +1843,14 @@
             "workaround": "Avant de modifier un fichier avec le complément, fermez ce même fichier dans l'application de bureau. Si vous avez déjà travaillé ainsi, vérifiez dans le fichier les modifications faites par le complément."
           },
           {
+            "what": "Exporter de nouveau l'index des documents de travail de due diligence (底稿目录), le plan de vérification (查验计划) ou la liste des lacunes (缺口清单) écrase le fichier du même nom dans le dossier « _交付件 », y compris les modifications que vous avez faites à la main. Aucun avertissement ne s'affiche.",
+            "workaround": "Si vous avez modifié l'un de ces fichiers, renommez-le avant d'exporter de nouveau."
+          },
+          {
+            "what": "Sous Windows, après la suppression d'un projet, son historique des versions reste sur l'ordinateur, et vous ne verrez pas forcément d'avertissement.",
+            "workaround": "Une version ultérieure corrigera ce problème et supprimera ce qui est resté. D'ici là, pensez-y avant de céder l'ordinateur ou de vous en débarrasser."
+          },
+          {
             "what": "Après avoir renommé un dossier, si vous créez un nouveau dossier avec l'ancien nom, ajouter un fichier portant un nom déjà utilisé dans le dossier renommé peut afficher « un fichier portant ce nom existe déjà ».",
             "workaround": "Donnez un autre nom au fichier et il sera ajouté. (Uniquement les projets dont les fichiers sont conservés dans l'application.)"
           },

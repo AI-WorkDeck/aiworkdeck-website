@@ -1803,6 +1803,14 @@
             "workaround": "Bir dosyayı eklentiyle düzenlemeden önce aynı dosyayı masaüstü uygulamasında kapatın. Zaten bu şekilde çalıştıysanız, eklentinin yaptığı değişiklikleri dosyada kontrol edin."
           },
           {
+            "what": "Durum tespiti çalışma belgeleri dizinini (底稿目录), doğrulama planını (查验计划) veya eksikler listesini (缺口清单) yeniden dışa aktardığınızda, “_交付件” klasöründeki aynı adlı dosyanın üzerine yazılır; elle yaptığınız değişiklikler de buna dahildir. Bir uyarı görmezsiniz.",
+            "workaround": "Bunlardan birini düzenlediyseniz, yeniden dışa aktarmadan önce dosyanın adını değiştirin."
+          },
+          {
+            "what": "Windows’ta bir projeyi sildikten sonra projenin sürüm geçmişi bilgisayarda kalır ve bir uyarı görmeyebilirsiniz.",
+            "workaround": "Sonraki bir sürüm bunu düzeltecek ve geride kalanları kaldıracak. O zamana kadar, bilgisayarı başkasına vermeden veya elden çıkarmadan önce bunu göz önünde bulundurun."
+          },
+          {
             "what": "Bir klasör yeniden adlandırıldıktan sonra eski adla yeni bir klasör oluşturursanız, yeniden adlandırılan klasörde zaten kullanılan bir adla dosya eklediğinizde bu adda bir dosya zaten var denebilir.",
             "workaround": "Dosyaya başka bir ad verin, eklenir. (Yalnızca dosyaları uygulamada tutulan projeler.)"
           },

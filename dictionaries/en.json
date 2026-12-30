@@ -1833,6 +1833,14 @@
             "workaround": "Before you edit a file with the add-in, close the same file in the desktop app. If you have already worked this way, check the file for the changes the add-in made."
           },
           {
+            "what": "Exporting the due diligence working paper index, verification plan or gap list again overwrites the file with the same name in the \"_交付件\" folder, including any changes you made by hand. You will not see a notice.",
+            "workaround": "If you have edited one, rename it before you export again."
+          },
+          {
+            "what": "On Windows, after you delete a project, its version history stays on the computer, and you may not see a notice.",
+            "workaround": "A later version will fix this and remove what was left behind. Until then, keep this in mind before you hand over or dispose of the computer."
+          },
+          {
             "what": "After a folder is renamed, if you create a new folder with the old name, adding a file with a name already used in the renamed folder may say \"a file with this name already exists\".",
             "workaround": "Give the file another name and it goes in. (Only projects whose files are stored in the app.)"
           },

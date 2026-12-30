@@ -1843,6 +1843,14 @@
             "workaround": "Antes de editar un archivo con el complemento, cierre ese mismo archivo en la aplicación de escritorio. Si ya ha trabajado así, compruebe en el archivo los cambios que hizo el complemento."
           },
           {
+            "what": "Si vuelve a exportar el índice de papeles de trabajo de due diligence (底稿目录), el plan de verificación (查验计划) o la lista de carencias (缺口清单), se sobrescribe el archivo del mismo nombre en la carpeta «_交付件», incluidos los cambios que haya hecho a mano. No verá ningún aviso.",
+            "workaround": "Si ha editado alguno, cámbiele el nombre antes de volver a exportar."
+          },
+          {
+            "what": "En Windows, después de eliminar un proyecto, su historial de versiones permanece en el equipo, y puede que no vea ningún aviso.",
+            "workaround": "Una versión posterior lo corregirá y eliminará lo que haya quedado. Hasta entonces, téngalo en cuenta antes de entregar el equipo a otra persona o deshacerse de él."
+          },
+          {
             "what": "Después de cambiar el nombre de una carpeta, si crea una carpeta nueva con el nombre anterior, al añadir un archivo con un nombre ya usado en la carpeta renombrada puede aparecer «ya existe un archivo con este nombre».",
             "workaround": "Ponga otro nombre al archivo y se añadirá. (Solo en proyectos cuyos archivos se guardan dentro de la aplicación.)"
           },
