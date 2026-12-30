@@ -10,6 +10,7 @@ import { bailianConfig, bailianConfigured, platformProvider } from './config';
 import { domesticDefaultModel, platformModels, usageCostCnyExact } from './catalog';
 import { validateChat } from './proxy';
 import { getDb } from '../db';
+import { AI_MODELS_MAINLAND } from '@/content/legal/ai-models-cn';
 import { decString, type Dec } from '../ai-carry';
 
 export const CONTENT_CHECK_COST = 'content_check_cost';
@@ -54,7 +55,8 @@ export async function checkContent(stage: unknown, text: unknown): Promise<Check
   if (platformProvider() !== 'bailian' || !bailianConfigured()) throw new ContentCheckError('not_available');
   let model: Awaited<ReturnType<typeof platformModels>>[number], body: Record<string, unknown>, thinking: boolean;
   try {
-    const models = await platformModels(), config = bailianConfig();
+    // Only the models that run in mainland China: users consent to the others separately, and only for answers.
+    const models = (await platformModels()).filter(m => AI_MODELS_MAINLAND.includes(m.id)), config = bailianConfig();
     model = models.find(m => m.id === domesticDefaultModel(models, config.defaultModel))!;
     ({ body, thinking } = validateChat({
       model: model.id, max_tokens: 8, temperature: 0, enable_thinking: false,

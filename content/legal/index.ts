@@ -8,7 +8,7 @@ import type { Locale } from '@/i18n-config';
 import available from '@/lib/brand-legal.generated.json';
 import { brandTexts } from '@/lib/brand-text';
 import { SITE_ID, SITE_LEGAL_EFFECTIVE_DATE, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
-import { aiLabelOn, cnCorrections, withAiLabel, withCnMobile, withCnRecords, withCnReturnedContent, withCnTerms } from '@/lib/changes-cn.generated';
+import { cnCorrections, laterUpdateOn, withCnMobile, withCnRecords, withCnReturnedContent, withCnTerms, withLaterUpdates } from '@/lib/changes-cn.generated';
 import type { LegalDocument } from './types';
 import { legalShownIn, legalShownNote } from './shown-language';
 
@@ -47,23 +47,23 @@ const languagesOf = (kind: LegalDocKind): string[] => (available as Record<strin
 export const hasLegalDoc = (kind: LegalDocKind): boolean => languagesOf(kind).length > 0;
 
 /** The default brand's new mainland text; it exists in Chinese and English. */
-function withCnChanges(kind: LegalDocKind, doc: LegalDocument, lang: Locale): LegalDocument {
+function withCnChanges(kind: LegalDocKind, doc: LegalDocument, lang: Locale, version: 'new' | 'current'): LegalDocument {
     if (SITE_ID !== 'cn' || (lang !== 'zh' && lang !== 'en')) return doc;
-    if (kind === 'terms') return withAiLabel(kind, withCnTerms(doc, lang), lang);
-    if (kind === 'mobile-privacy') return withAiLabel(kind, withCnMobile(doc, lang), lang);
+    if (kind === 'terms') return withLaterUpdates(kind, withCnTerms(doc, lang), lang, version);
+    if (kind === 'mobile-privacy') return withLaterUpdates(kind, withCnMobile(doc, lang), lang, version);
     const changed = withCnReturnedContent(withCnRecords(doc, lang), lang), corrections = cnCorrections(lang);
-    return corrections ? { ...changed, sections: [...changed.sections, corrections] } : changed;
+    return withLaterUpdates(kind, corrections ? { ...changed, sections: [...changed.sections, corrections] } : changed, lang, version);
 }
 
 /**
  * The text for a visitor's language; without one, Chinese for Traditional Chinese, then English, then Chinese.
- * version `current`: the text in force until the default brand's new mainland text applies. From the publication of the
- * update with the clause on AI labels (ai-label-cn.ts) on, that is, for the texts it changes, the December 2026 text.
+ * version `current`: the text in force until the default brand's new mainland text applies. From the publication of a
+ * later update (later-updates-cn.ts) on, that is, for the texts it changes, the text before that update.
  */
 export async function loadLegalDoc(kind: LegalDocKind, lang: Locale, version: 'new' | 'current' = 'new'): Promise<{ doc: LegalDocument; referenceNotice?: string }> {
     // 译文还没跟上：整页用英文（繁体用简体），内容与那种语言的页面完全相同
-    const beforeLabel = version === 'current' && aiLabelOn(kind);
-    const shownIn = version === 'new' || beforeLabel ? legalShownIn(lang) : null;
+    const beforeLater = version === 'current' && laterUpdateOn(kind);
+    const shownIn = version === 'new' || beforeLater ? legalShownIn(lang) : null;
     if (shownIn) return { doc: { ...(await loadLegalDoc(kind, shownIn, version)).doc, shownIn }, referenceNotice: legalShownNote(lang) };
     const languages = languagesOf(kind);
     const language = [lang, ...(lang === 'zh-hant' ? ['zh'] : []), 'en', 'zh', ...languages].find(l => languages.includes(l));
@@ -72,7 +72,7 @@ export async function loadLegalDoc(kind: LegalDocKind, lang: Locale, version: 'n
     const doc = brandTexts(file.default, language!);
     const dated = { ...doc, effectiveLabel: doc.effectiveLabel || (kind === 'terms' ? SITE_LEGAL_EFFECTIVE_DATE : SITE_PRIVACY_EFFECTIVE_DATE) };
     return {
-        doc: version === 'new' ? withCnChanges(kind, dated, lang) : !beforeLabel ? dated : kind === 'terms' ? withCnTerms(dated, lang) : withCnMobile(dated, lang),
+        doc: version === 'new' || beforeLater ? withCnChanges(kind, dated, lang, version) : dated,
         ...(lang === 'zh' || lang === 'en' ? {} : { referenceNotice: LEGAL_REFERENCE_NOTICE[lang] }),
     };
 }

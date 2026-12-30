@@ -3,6 +3,7 @@
 
 import { toBaseLocale, type Locale } from '@/i18n-config';
 import { brandText, brandTexts } from '@/lib/brand-text';
+import { withModelCheckList } from './model-check-cn';
 import type { LegalBlock } from './types';
 
 /**
@@ -80,5 +81,5 @@ const PAGE: Record<'zh' | 'en', { title: string; updated: string; blocks: LegalB
 /** 只有中英文；繁体显示简体，其他语言显示英文。 */
 export function aiModels(lang: Locale): { title: string; updated: string; textLang: 'zh' | 'en'; blocks: LegalBlock[] } {
     const textLang = toBaseLocale(lang) === 'zh' ? 'zh' : 'en';
-    return { ...brandTexts(PAGE[textLang], textLang), textLang };
+    return { ...brandTexts(withModelCheckList(PAGE[textLang], textLang), textLang), textLang };
 }

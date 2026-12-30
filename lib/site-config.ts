@@ -155,6 +155,12 @@ export const CN_PRIVACY_NEW_DATE: string = '2026-12-30';
  */
 export const CN_AI_LABEL: { published: string; effective: string } = { published: '', effective: '' };
 
+/**
+ * 国内站隐私政策写明「个人助理的提问和回答由大模型判断是否违法」那次更新（content/legal/model-check-cn.ts）的发布日和生效日，写法同上。
+ * 生效日最早是发布次日。做这项判断的云后端（dev-board#3046）要在生效日当天或之后才能在国内站上线。
+ */
+export const CN_MODEL_CHECK: { published: string; effective: string } = { published: '', effective: '' };
+
 /** 国内站邮件全部改由境内的阿里云邮件推送发送的日期，写进更正说明。 */
 export const CN_MAIL_MOVED_DATE: string = '2026-12-29';
 

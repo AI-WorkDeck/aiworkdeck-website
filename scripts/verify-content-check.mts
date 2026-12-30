@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
 assert.ok(!fs.existsSync('data')&&!fs.existsSync('package.json'),'Use a fresh temporary cwd');
-const MODEL='qwen3.8-max',CN=process.env.NEXT_PUBLIC_AWD_SITE!=='intl';
+const MODEL='qwen3.8-max',ABROAD='deepseek-v4.1-flash-1017',CN=process.env.NEXT_PUBLIC_AWD_SITE!=='intl';
 for(const f of ['authorized.json','available.json'])fs.writeFileSync(f,JSON.stringify({workspaceId:'ws-test',models:[MODEL]}));
 fs.mkdirSync('data');fs.writeFileSync('data/users.json','[]');
 fs.writeFileSync('data/ai-config.json',JSON.stringify({exchangeRateMode:'manual',exchangeRate:10,marginMultiplier:1.2}));
@@ -17,15 +17,17 @@ Object.assign(process.env,{NEXT_PUBLIC_AWD_SITE:CN?'cn':'intl',NODE_ENV:'product
 const {getDb,withTransaction}=await import('@/lib/db');
 const {grantCredits,getBalance}=await import('@/lib/credits');
 const {requestRow,recoverPending,reserveCostCny,saveReceipt,settleCostCny,submitted}=await import('@/lib/platform-ai/billing');
+const {platformModels,clearCatalogCache}=await import('@/lib/platform-ai/catalog');
 const {turnCost}=await import('@/lib/platform-ai/turn-cost');
 const {POST}=await import('@/app/api/internal/account/route');
 const {NextRequest}=await import('next/server');
 const price=(type:string,amount:number)=>({type,price:String(amount),price_unit:'每百万tokens',time_band:'standard'});
 const raw={model:MODEL,name:'Synthetic',capabilities:['TG','Reasoning'],features:['function-calling'],inference_metadata:{request_modality:['Text'],response_modality:['Text']},model_info:{context_window:1000000,max_input_tokens:991808,max_output_tokens:131072},
   prices:[{range_name:'Default',prices:[price('input_token',10),price('output_token',30),price('input_token_cache',0.5)]}]};
+let listed=[MODEL];
 let reply:()=>Response|Promise<Response>=()=>{throw new Error('no reply set');};const sent:any[]=[];
 globalThis.fetch=async(resource,init)=>{const url=String(resource);assert.ok(url.startsWith('https://ws-test.cn-beijing.maas.aliyuncs.com/'),'Unexpected network blocked');
-  if(url.includes('/api/v1/models'))return Response.json({success:true,output:{total:1,models:[raw]}});
+  if(url.includes('/api/v1/models'))return Response.json({success:true,output:{total:listed.length,models:listed.map(id=>({...raw,model:id}))}});
   sent.push(JSON.parse(String(init!.body)));return reply();};
 const call=async(body:object,secret='synthetic-internal')=>{const r=await POST(new NextRequest('http://localhost/api/internal/account',{method:'POST',headers:{'Content-Type':'application/json','X-Internal-Secret':secret},body:JSON.stringify(body)}));
   const text=await r.text();return {status:r.status,body:text?JSON.parse(text):null};};
@@ -62,6 +64,13 @@ await check('the cost is ours and kept apart: no user request, no ledger entry, 
   assert.deepEqual(q,{stage:'question',model:MODEL,ok:true,costCny:'0.01006',inputTokens:1000,outputTokens:2});
   assert.deepEqual(a,{stage:'answer',model:MODEL,ok:false,costCny:'0.01006',inputTokens:1000,outputTokens:2});assert.deepEqual(n,{stage:'answer',model:MODEL,ok:true,costCny:null});
   assert.equal(count('platform_ai_request'),0);assert.equal(count('wallet_ledger'),0);assert.ok(!JSON.stringify(getDb().prepare('SELECT * FROM admin_audit').all()).includes('独特'));});
+
+await check('a model that runs outside mainland China is never asked',async()=>{
+  const use=(models:string[])=>{listed=models;for(const f of ['authorized.json','available.json'])fs.writeFileSync(f,JSON.stringify({workspaceId:'ws-test',models}));clearCatalogCache();};
+  try{use([ABROAD]);assert.deepEqual((await platformModels()).map(m=>m.id),[ABROAD]);reply=says('放行');sent.length=0;
+    assert.deepEqual(await call({action:'content-check',stage:'question',text:'合成文字'}),{status:503,body:{error:'check_failed'}});assert.equal(sent.length,0);
+  }finally{use([MODEL]);}
+  assert.equal((await call({action:'content-check',stage:'question',text:'合成文字'})).status,200);assert.equal(sent[0].model,MODEL);});
 
 const user=()=>{const id=randomUUID(),users=JSON.parse(fs.readFileSync('data/users.json','utf8'));users.push({id,username:id,displayName:'T',passwordHash:'unused',createdAt:new Date().toISOString()});fs.writeFileSync('data/users.json',JSON.stringify(users));
   withTransaction(db=>grantCredits(db,{userId:id,pool:'topup',amountCents:10000,ledgerKind:'recharge'}));return id;};

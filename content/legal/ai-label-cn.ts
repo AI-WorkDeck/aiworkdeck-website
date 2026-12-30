@@ -1,24 +1,21 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Locale } from '@/i18n-config';
-import { isDate, longDate } from '@/lib/long-date';
-import { addDays, CN_AI_LABEL, CN_PRIVACY_NEW_DATE, SITE_ID } from '@/lib/site-config';
-import { legalShownIn } from './shown-language';
-import type { LegalDocument } from './types';
+import { CN_AI_LABEL, SITE_ID } from '@/lib/site-config';
+import { checkUpdateDates, editSections, type LaterUpdate } from './update-dates-cn';
 
 /**
  * 国内站的一次条款更新（dev-board#3046）：服务条款第四条末尾加「AI 生成内容的标识」（《人工智能生成合成内容标识办法》第八条），
  * 第一条补上移动应用和微信小程序，第二条写明移动端只面向成年人；手机隐私政策第八条补两处。
- * 日期在 lib/site-config.ts 的 CN_AI_LABEL，按北京时间分三段，见 aiLabelPhase。没填日期时两份文本与现在完全一样。
+ * 日期在 lib/site-config.ts 的 CN_AI_LABEL，按北京时间分三段，见 update-dates-cn.ts。没填日期时两份文本与现在完全一样。
  */
 interface AiLabel {
     paragraphs: string[];
     /** [条, 现行文字, 新文字] */
     terms: [string, string, string][];
     mobile: [string, string, string][];
-    dates: string; termsNote: string; mobileNote: string; until: string;
-    title: string; announcement: string; inForceUntil: string; previousLink: string;
+    termsNote: string; mobileNote: string;
+    title: string; announcement: string;
 }
 
 const TEXT: Record<'zh' | 'en', AiLabel> = {
@@ -43,14 +40,10 @@ const TEXT: Record<'zh' | 'en', AiLabel> = {
             ['assistant', '个人助理需有效订阅、', '个人助理需有效订阅或已开通的按量使用权限、'],
             ['assistant', '必要查询内容会发送至企查查或北大法宝。', '必要查询内容会发送至企查查或北大法宝。我们不将个人助理的提问、回答及项目摘要用于模型训练。'],
         ],
-        dates: '更新日期：{published}；生效日期：{effective}。',
         termsNote: '本次更新三处：第一条写明本条款适用于移动应用和微信小程序；第二条写明移动应用、微信小程序及个人助理仅面向年满十八周岁的成年专业用户；第四条末尾增加「AI 生成内容的标识」，说明标识的方法、样式和相关管理要求。请仔细阅读。其他条款不变。',
         mobileNote: '本次更新第八条：写明已开通按量使用权限的用户也可以使用个人助理，并写明我们不将个人助理的提问、回答及项目摘要用于模型训练。其他内容不变。',
-        until: '生效前适用[现行版本]({current})。',
         title: '《服务条款》和《移动端隐私政策》更新',
         announcement: '[《服务条款》](/{lang}/legal/terms)写明了移动应用和微信小程序的适用范围与年龄要求，并增加「AI 生成内容的标识」。[《移动端隐私政策》](/{lang}/legal/mobile-privacy)更新了个人助理的使用条件，并写明不将相关内容用于模型训练。新文本自 {effective}起生效。',
-        inForceUntil: '生效前适用现行版本。',
-        previousLink: '上一版本（适用至 {date}，含当日）',
     },
     en: {
         paragraphs: [
@@ -73,71 +66,27 @@ const TEXT: Record<'zh' | 'en', AiLabel> = {
             ['assistant', 'The personal assistant requires an active subscription,', 'The personal assistant requires an active subscription or enabled pay-as-you-go access,'],
             ['assistant', 'Necessary search queries may reach Qichacha or PKULaw.', 'Necessary search queries may reach Qichacha or PKULaw. We do not use the questions, answers or project summaries of the assistant to train models.'],
         ],
-        dates: 'Updated: {published}. Effective: {effective}. ',
         termsNote: 'This update makes three changes. Clause 1 states that these Terms cover the mobile apps and the WeChat mini program. Clause 2 states that the mobile apps, the WeChat mini program and the personal assistant are only for professional users aged 18 or over. "Labels on AI-generated content" at the end of clause 4 explains how we label such content, what the labels look like and the rules that apply to them. Please read it carefully. The other clauses do not change.',
         mobileNote: 'This update changes section 8. It states that users with pay-as-you-go access can also use the assistant, and that we do not use its questions, answers or project summaries to train models. Nothing else changes.',
-        until: ' The [current version]({current}) applies until then.',
         title: 'Updated Terms of Service and Mobile Privacy Policy',
         announcement: 'The [Terms of Service](/{lang}/legal/terms) now state that they cover the mobile apps and the WeChat mini program and who may use them, and include "Labels on AI-generated content". The [Mobile Privacy Policy](/{lang}/legal/mobile-privacy) updates who can use the personal assistant and states that its content is not used to train models. The new texts take effect on {effective}.',
-        inForceUntil: ' The current versions apply until then.',
-        previousLink: 'Previous version (applied up to and including {date})',
     },
 };
 
-/** 某天北京时间 0 点。 */
-const beijingMidnight = (date: string) => Date.parse(`${date}T00:00:00+08:00`);
-
-/** 发布日 0 点前 `off`（与没有这次更新时一样），生效日 0 点前 `notice`，之后 `effective`。每次显示页面时现算，所以用到它的页面都不能静态生成。 */
-export function aiLabelPhase(): 'off' | 'notice' | 'effective' {
-    if (SITE_ID !== 'cn' || !CN_AI_LABEL.published || !CN_AI_LABEL.effective) return 'off';
-    const now = Date.now();
-    return now < beijingMidnight(CN_AI_LABEL.published) ? 'off' : now < beijingMidnight(CN_AI_LABEL.effective) ? 'notice' : 'effective';
-}
-
-/** 这份文本这时有没有这次更新。 */
-export const aiLabelOn = (page: string | undefined): boolean => (page === 'terms' || page === 'mobile-privacy') && aiLabelPhase() !== 'off';
-
 /** 提前不少于七日通知：发布当天不算，中间要有完整的七天。 */
-export function checkAiLabelDates({ published, effective } = CN_AI_LABEL): void {
-    if (!published && !effective) return;
-    if (!published || !effective) throw new Error('CN_AI_LABEL（lib/site-config.ts）的发布日和生效日须同时填写。');
-    if (!isDate(published) || !isDate(effective)) throw new Error('CN_AI_LABEL（lib/site-config.ts）的发布日和生效日须为有效的 YYYY-MM-DD 日期。');
-    if (published < CN_PRIVACY_NEW_DATE) throw new Error('CN_AI_LABEL 的发布日不能早于上一次更新的生效日 CN_PRIVACY_NEW_DATE。');
-    if (effective < addDays(published, 8)) throw new Error('CN_AI_LABEL 的生效日与发布日之间要有完整的七天（服务条款第十五条）。');
-}
+export const checkAiLabelDates = (dates = CN_AI_LABEL): void => checkUpdateDates('CN_AI_LABEL', dates, 8, '生效日与发布日之间要有完整的七天（服务条款第十五条）。');
 if (SITE_ID === 'cn') checkAiLabelDates();
 
-/** 加上这次更新的文字；其余文字不动。 */
-export function withAiLabel(kind: 'terms' | 'mobile-privacy', doc: LegalDocument, lang: 'zh' | 'en'): LegalDocument {
-    if (!aiLabelOn(kind)) return doc;
-    const text = TEXT[lang], changes = kind === 'terms' ? text.terms : text.mobile;
-    return {
-        ...doc,
-        effectiveLabel: doc.effectiveLabel.replace(CN_PRIVACY_NEW_DATE, CN_AI_LABEL.effective),
-        sections: doc.sections.map(section => {
-            const mine = changes.filter(([id]) => id === section.id);
-            const blocks = mine.length === 0 ? section.blocks : section.blocks.map(b => 'text' in b ? { ...b, text: mine.reduce((t, [, from, to]) => t.replace(from, () => to), b.text) } : b);
-            return { ...section, blocks: kind === 'terms' && section.id === 'ai' ? [...blocks, ...text.paragraphs.map(p => ({ type: 'p' as const, text: p }))] : blocks };
-        }),
-    };
-}
-
-const dated = (text: string, lang: 'zh' | 'en') => text
-    .replace('{published}', longDate(CN_AI_LABEL.published, lang)).replace('{effective}', longDate(CN_AI_LABEL.effective, lang));
-
-/** 页顶的更新说明；生效后不再说旧版仍适用。 */
-export function aiLabelNote(kind: 'terms' | 'mobile-privacy', lang: 'zh' | 'en', current: string): string {
-    const text = TEXT[lang];
-    return dated(text.dates, lang) + (kind === 'terms' ? text.termsNote : text.mobileNote) + (aiLabelPhase() === 'notice' ? text.until.replace('{current}', current) : '');
-}
-
-/** 生效后旧版链接的文字；日期是旧版适用的最后一天。 */
-export const aiLabelPreviousLink = (lang: 'zh' | 'en'): string => TEXT[lang].previousLink.replace('{date}', addDays(CN_AI_LABEL.effective, -1));
-
-/** /updates 页的公告，发布日起显示。 */
-export function cnAnnouncement(lang: Locale): { title: string; date: string; textLang: 'zh' | 'en'; paragraphs: string[] } | null {
-    const phase = aiLabelPhase();
-    if (phase === 'off') return null;
-    const textLang = legalShownIn(lang) ?? (lang === 'zh' ? 'zh' : 'en'), text = TEXT[textLang];
-    return { title: text.title, date: CN_AI_LABEL.published, textLang, paragraphs: [dated(text.announcement, textLang).replaceAll('{lang}', lang) + (phase === 'notice' ? text.inForceUntil : '')] };
-}
+export const aiLabelUpdate: LaterUpdate = {
+    dates: CN_AI_LABEL,
+    pages: ['terms', 'mobile-privacy'],
+    apply: (page, doc, lang) => {
+        const text = TEXT[lang];
+        if (page !== 'terms') return editSections(doc, text.mobile);
+        const changed = editSections(doc, text.terms);
+        return { ...changed, sections: changed.sections.map(s => s.id === 'ai' ? { ...s, blocks: [...s.blocks, ...text.paragraphs.map(p => ({ type: 'p' as const, text: p }))] } : s) };
+    },
+    note: (page, lang) => page === 'terms' ? TEXT[lang].termsNote : TEXT[lang].mobileNote,
+    title: { zh: TEXT.zh.title, en: TEXT.en.title },
+    announcement: { zh: TEXT.zh.announcement, en: TEXT.en.announcement },
+};
