@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import JSZip from 'jszip';
 const root=new URL('../',import.meta.url),out=new URL('../../public/web/',import.meta.url);
 const zip=await JSZip.loadAsync(await fs.readFile(new URL('source.zip',out)));
-for(const file of ['src/load-progress.js','src/boot-progress-view.js','scripts/progress-sizes.mjs','tests/load-progress.test.mjs','tests/progress-browser.mjs','src/runtime-transport.js','scripts/runtime-transform.mjs','scripts/build.mjs','tests/runtime-transport.test.mjs','tests/runtime-browser.mjs','README.md','UPSTREAM.md']) {
+for(const file of ['src/load-progress.js','src/boot-progress-view.js','scripts/progress-sizes.mjs','tests/load-progress.test.mjs','tests/progress-browser.mjs','src/runtime-transport.js','scripts/runtime-transform.mjs','scripts/build.mjs','tests/runtime-transport.test.mjs','tests/runtime-browser.mjs','src/embedded-files.js','tests/embedded-files.test.mjs','tests/embedded-objects-browser.mjs','README.md','UPSTREAM.md']) {
   assert.deepEqual(await zip.file('web-workbench/'+file).async('nodebuffer'),await fs.readFile(new URL(file,root)),file);
 }
 const manifest=JSON.parse(await fs.readFile(new URL('source-manifest.json',root),'utf8'));

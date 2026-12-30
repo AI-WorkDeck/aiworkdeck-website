@@ -126,10 +126,14 @@ const gitEnv = {GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.invalid', GIT
 const write = (file, text) => { fs.mkdirSync(path.dirname(file), {recursive: true}); fs.writeFileSync(file, text); };
 const fakeSqlite = marker => `const fs=require('fs');if(fs.existsSync(__dirname+'/BROKEN'))throw Error('dlopen GLIBC');module.exports=class{exec(){}prepare(){return{run(){}}}close(){}};module.exports.marker=${JSON.stringify(marker)};`;
 
-function sandbox() {
+function sandbox(extraWebFiles = {}) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'awd-promote-')));
   const bin = path.join(root, 'bin'), app = path.join(root, 'app'), log = path.join(root, 'calls.log');
   const stub = (name, body) => { write(path.join(bin, name), `#!/usr/bin/env bash\necho "${name} $*" >> ${log}\n${body}\n`); fs.chmodSync(path.join(bin, name), 0o755); };
+  const onPath = name => process.env.PATH.split(':').map(dir => path.join(dir, name)).find(file => fs.existsSync(file));
+  const realLn = onPath('ln'), realMv = onPath('mv');
+  stub('ln', `if [ -f ${root}/fail-ln ] && [[ " $* " == *".web-next-rollback-"* ]]; then echo "injected ln failure" >&2; exit 1; fi\nexec ${JSON.stringify(realLn)} "$@"`);
+  stub('mv', `if [ -f ${root}/fail-mv-web ] && [[ " $* " == *" public/web"* ]] && [[ " $* " == *".web-next-rollback-"* ]]; then echo "injected mv failure" >&2; exit 1; fi\nexec ${JSON.stringify(realMv)} "$@"`);
   stub('pm2', `[ "$1" = jlist ] && echo "[{\\"name\\":\\"app\\",\\"pm2_env\\":{\\"node_version\\":\\"$(node -v | tr -d v)\\"}}]"; exit 0`);
   stub('systemd-run', 'while [[ "$1" == -* ]]; do [ "$1" = -p ] && shift; shift; done; exec "$@"');
   stub('npm', `case " $* " in *" build "*|*" run build "*) echo FORBIDDEN-BUILD >> ${log}; exit 99;; esac
@@ -147,6 +151,7 @@ JS
   const files = {'package.json': '{"name":"fixture"}\n', 'package-lock.json': '{"lockfileVersion":3}\n', 'next.config.ts': 'export default {}\n',
     'scripts/seed.mjs': "import fs from 'fs';fs.mkdirSync('data',{recursive:true});fs.appendFileSync('data/seeded','1');\n",
     'scripts/web-install-artifact.mjs': "import fs from 'fs';const [stage,id]=process.argv.slice(2);fs.mkdirSync('.web-releases',{recursive:true});fs.renameSync(stage,'.web-releases/'+id);fs.symlinkSync('../.web-releases/'+id,'public/.web-next');fs.renameSync('public/.web-next','public/web');\n",
+    'scripts/web-rollback-artifact.mjs': fs.readFileSync(path.join(repo, 'scripts/web-rollback-artifact.mjs'), 'utf8'),
     'lib/brand.ts': '//\n', 'content.txt': 'old\n', '.gitignore': '*.generated.json\n/node_modules\n/.next/\n/.next-old/\n/.node_modules-old/\n/.promote/\n/data/*\n.env*.local\n/public/web/\n/.web-releases/\n'};
   for (const [name, text] of Object.entries(files)) write(path.join(app, name), text);
   sh('git', ['add', '-A'], app); sh('git', ['commit', '-qm', 'prev'], app, gitEnv);
@@ -164,6 +169,7 @@ JS
   write(path.join(app, '.env.local'), 'SECRET=keep\n');
   write(path.join(app, 'data/awd.db'), 'db');
   write(path.join(app, '.web-releases/old/index.html'), 'old-web');
+  write(path.join(app, '.web-releases/old/assets/old-aaa.js'), 'old-asset');
   fs.mkdirSync(path.join(app, 'public'), {recursive: true});
   fs.symlinkSync('../.web-releases/old', path.join(app, 'public/web'));
 
@@ -176,6 +182,9 @@ JS
   const abi = process.versions.modules;
   write(path.join(bundle, 'provenance.json'), JSON.stringify({sourceSha: target, site: 'intl', buildMode: 'webpack', nodeAbi: abi}));
   write(path.join(web, 'index.html'), 'new-web');
+  write(path.join(web, 'assets/new-bbb.js'), 'new-asset');
+  write(path.join(web, 'editor/assets/editor-new-bbb.js'), 'new-editor-asset');
+  for (const [relPath, text] of Object.entries(extraWebFiles)) write(path.join(web, relPath), text);
   fs.mkdirSync(rel, {recursive: true});
   sh('tar', ['-czf', path.join(rel, 'next-artifact.tar.gz'), '-C', bundle, '.'], root);
   sh('tar', ['-czf', path.join(rel, 'web-workbench.tar.gz'), '-C', web, '.'], root);
@@ -220,6 +229,9 @@ test('promote swaps artifact in, keeps rollback copies, preserves env/data, neve
     assert.match(s.at('node_modules/better-sqlite3/index.js'), /"old"/);
     assert.equal(s.head(), s.prev);
     assert.equal(s.at('public/web/index.html'), 'old-web');
+    assert.equal(s.at('public/web/assets/old-aaa.js'), 'old-asset');
+    assert.equal(s.at('public/web/assets/new-bbb.js'), 'new-asset', 'rollback must preserve new-only hashed assets');
+    assert.equal(s.at('public/web/editor/assets/editor-new-bbb.js'), 'new-editor-asset', 'rollback must preserve new-only editor hashed assets');
     assert.equal(s.at('.env.local'), 'SECRET=keep\n');
   } finally { s.cleanup(); }
 });
@@ -260,3 +272,91 @@ test('prepare rejects tampering and unloadable better-sqlite3 without touching l
     assert.equal(s.head(), s.prev);
   } finally { s.cleanup(); }
 });
+
+test('rollback warns and still completes full rollback on same-name hashed asset collision', {skip: !linux && 'needs Linux'}, () => {
+  // Same-name hashed file with different bytes in new release triggers web-rollback-artifact.mjs error;
+  // emergency rollback must emit WARN, switch public/web back directly, and finish git/pm2 rollback.
+  const s = sandbox({ 'assets/old-aaa.js': 'CORRUPTED-DIFFERENT-BYTES', 'assets/only-new.js': 'only-new' });
+  try {
+    ok(s.run('prepare'), 'prepare');
+    ok(s.run('activate'), 'activate');
+    assert.equal(s.at('public/web/index.html'), 'new-web');
+
+    const rb = s.run('rollback');
+    ok(rb, 'emergency rollback must succeed even on hashed-asset collision');
+    assert.match(rb.stderr, /WARN:.*web-rollback-artifact\.mjs/, 'must log visible WARN on preserve failure');
+    assert.equal(s.at('.next/BUILD_ID'), 'old');
+    assert.match(s.at('node_modules/better-sqlite3/index.js'), /"old"/);
+    assert.equal(s.head(), s.prev);
+    assert.equal(s.at('public/web/index.html'), 'old-web');
+    assert.equal(s.at('public/web/assets/old-aaa.js'), 'old-asset', 'old hashed asset must not be overwritten');
+    assert.equal(fs.existsSync(path.join(s.app, 'public/web/assets/only-new.js')), false, 'pre-flight failure must not partially copy');
+    assert.match(s.at('.promote/state'), /phase=rolled-back/);
+  } finally { s.cleanup(); }
+});
+
+for (const [faultLabel, faultFile] of [['ln', 'fail-ln'], ['mv', 'fail-mv-web']]) {
+  test(`manual rollback marks rollback-incomplete on ${faultLabel} failure, finishes git/pm2, and completes on retry`, {skip: !linux && 'needs Linux'}, () => {
+    const s = sandbox({ 'assets/old-aaa.js': 'CORRUPTED-DIFFERENT-BYTES' });
+    try {
+      ok(s.run('prepare'), 'prepare');
+      ok(s.run('activate'), 'activate');
+      assert.equal(s.at('public/web/index.html'), 'new-web');
+
+      const pm2Before = (s.calls().match(/pm2 restart app --update-env/g) || []).length;
+      fs.writeFileSync(path.join(s.root, faultFile), '');
+      const rb1 = s.run('rollback');
+      assert.notEqual(rb1.status, 0, `manual rollback must exit non-zero when ${faultLabel} fails`);
+      assert.match(rb1.stderr, /WARN:.*public\/web/, 'must log visible WARN when public/web switch fails');
+      assert.equal(s.at('.next/BUILD_ID'), 'old');
+      assert.match(s.at('node_modules/better-sqlite3/index.js'), /"old"/);
+      assert.equal(s.head(), s.prev, 'git must still be rolled back');
+      assert.equal((s.calls().match(/pm2 restart app --update-env/g) || []).length, pm2Before + 1, 'pm2 must still be restarted');
+      assert.equal(s.at('public/web/index.html'), 'new-web', 'public/web stays on new release while symlink swap fails');
+      assert.equal(fs.readdirSync(path.join(s.app, 'public')).filter(f => f.startsWith('.web-next-rollback-')).length, 0, 'temp rollback symlink must be cleaned up');
+      const state1 = s.at('.promote/state').trim().split('\n');
+      assert.equal(state1[state1.length - 1], 'phase=rollback-incomplete');
+      assert.doesNotMatch(s.at('.promote/state'), /phase=rolled-back/);
+
+      // Clear the fault and retry rollback to completion
+      fs.rmSync(path.join(s.root, faultFile));
+      const rb2 = s.run('rollback');
+      ok(rb2, 'retry rollback must succeed once fault is cleared');
+      assert.equal(s.at('public/web/index.html'), 'old-web');
+      assert.equal(fs.readlinkSync(path.join(s.app, 'public/web')), '../.web-releases/old');
+      const state2 = s.at('.promote/state').trim().split('\n');
+      assert.equal(state2[state2.length - 1], 'phase=rolled-back');
+    } finally { s.cleanup(); }
+  });
+
+  test(`activate auto-rollback marks rollback-incomplete on ${faultLabel} failure, finishes git/pm2, and completes on manual retry`, {skip: !linux && 'needs Linux'}, () => {
+    const s = sandbox({ 'assets/old-aaa.js': 'CORRUPTED-DIFFERENT-BYTES' });
+    try {
+      ok(s.run('prepare'), 'prepare');
+      fs.writeFileSync(path.join(s.root, 'health-fail'), '');
+      fs.writeFileSync(path.join(s.root, faultFile), '');
+
+      const act = s.run('activate');
+      assert.notEqual(act.status, 0, 'activate must fail');
+      assert.match(act.stderr, /WARN:.*public\/web/, 'auto-rollback must log visible WARN when public/web switch fails');
+      assert.equal(s.at('.next/BUILD_ID'), 'old');
+      assert.match(s.at('node_modules/better-sqlite3/index.js'), /"old"/);
+      assert.equal(s.head(), s.prev, 'git must still be rolled back during auto-rollback');
+      assert.equal((s.calls().match(/pm2 restart app --update-env/g) || []).length, 2, 'pm2 must restart once for activate and once for rollback');
+      assert.equal(s.at('public/web/index.html'), 'new-web');
+      assert.equal(fs.readdirSync(path.join(s.app, 'public')).filter(f => f.startsWith('.web-next-rollback-')).length, 0, 'temp rollback symlink must be cleaned up');
+      const state1 = s.at('.promote/state').trim().split('\n');
+      assert.equal(state1[state1.length - 1], 'phase=rollback-incomplete');
+      assert.doesNotMatch(s.at('.promote/state'), /phase=rolled-back/);
+
+      // Clear fault and re-run rollback to finish switching public/web
+      fs.rmSync(path.join(s.root, faultFile));
+      const rb = s.run('rollback');
+      ok(rb, 'manual rollback retry after incomplete auto-rollback must succeed');
+      assert.equal(s.at('public/web/index.html'), 'old-web');
+      assert.equal(fs.readlinkSync(path.join(s.app, 'public/web')), '../.web-releases/old');
+      const state2 = s.at('.promote/state').trim().split('\n');
+      assert.equal(state2[state2.length - 1], 'phase=rolled-back');
+    } finally { s.cleanup(); }
+  });
+}

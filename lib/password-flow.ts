@@ -83,6 +83,8 @@ export function verifyFirstContact(body: Record<string, unknown>, termsSource: T
   const agreement = termsSource && agreementFor(body.termsVersion, termsSource, body.lang);
   if (TERMS_VERSION !== null && !agreement && !findUserByAccount(normalized)) throw new PasswordFlowError('terms_required', 409);
   const { user, created } = contact.kind === 'phone' ? findOrCreateByPhone(normalized) : findOrCreateByEmail(normalized, agreement ?? undefined);
+  // The code proved who is asking; reject before creating a setup ticket or binding an invitation.
+  if (user.passwordHash) throw new PasswordFlowError('password_login_required', 409);
   if (created) { try { grantSignupBonus(user.id); } catch { /* grant remains retryable */ } }
   // 注册到一半、状态写着已同意而记录缺了的，重新注册时补上；别的老账户不在这里算同意
   if (agreement && !created && user.termsVersion === agreement.version) updateTermsAcceptance(user.id, agreement);

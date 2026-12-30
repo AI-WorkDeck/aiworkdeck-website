@@ -63,6 +63,7 @@ gift code in `/zh/admin`.
 |---|---|---|---|
 | `AWD_SMS_ACCESS_KEY_ID`, `AWD_SMS_ACCESS_KEY_SECRET` | `cn`: required | nobody new can sign up | Aliyun: a RAM user with the right `AliyunDysmsFullAccess` |
 | `AWD_SMS_SIGN_NAME`, `AWD_SMS_TEMPLATE_CODE` | `cn`: required, here or as `messaging.sms` in `brand.json` | the same | Aliyun SMS: a signature and a template for codes; the variable in the template is `${code}` |
+| `AWD_SMS_GF_ACCESS_KEY_ID`, `AWD_SMS_GF_ACCESS_KEY_SECRET`, `AWD_SMS_GF_SIGN_NAME`, `AWD_SMS_GF_TEMPLATE_CODE` | `cn`: optional, all four | only the original SMS account sends codes | a second Aliyun SMS account, with its own signature and code template; brand defaults apply only to the original account |
 | `AWD_MAIL_SMTP_USERNAME`, `AWD_MAIL_SMTP_PASSWORD`, `AWD_MAIL_SMTP_FROM` | `cn`: optional, all three | no code and no notices by email. The mainland site never sends through Resend | Aliyun DirectMail: a verified domain, a sender address and its SMTP password; `Name <no-reply@send.example.com>` |
 | `AWD_MAIL_RESEND_KEY`, `AWD_MAIL_FROM` | `intl`: required; `cn`: not used | `intl`: no code by email, people sign up with a password only and their address is not checked; no notices by email | resend.com: an API key, and a domain that Resend shows as verified; `Name <no-reply@send.example.com>` |
 | `NEXT_PUBLIC_AWD_ALIYUN_CAPTCHA_SCENE_ID`, `NEXT_PUBLIC_AWD_ALIYUN_CAPTCHA_PREFIX`, `AWD_ALIYUN_CAPTCHA_ACCESS_KEY_ID`, `AWD_ALIYUN_CAPTCHA_ACCESS_KEY_SECRET` | `cn`: strongly advised, all four | no human check. Programs can ask for codes and you pay for each SMS; only the limits per address and per day protect you | Aliyun Captcha 2.0: the scene from the list of scenes, the prefix from the card with the basic data of the instance on the overview page, and a RAM user with the right to use the captcha |
@@ -71,6 +72,12 @@ gift code in `/zh/admin`.
 | `ACCOUNT_REQUESTS_ENABLED` | optional | `intl`: people can send a request about their account, also when they cannot sign in; `cn`: they cannot | `true` or `false`; you answer in `/zh/admin` |
 | `ACCOUNT_REQUEST_RETENTION_YEARS` | optional | a completed request is deleted after 3 years | whole years, 1 to 99 |
 | `AUTH_REVIEW_ACCOUNT_IDENTITY`, `AUTH_REVIEW_ACCOUNT_CODE` | optional | no fixed code | an address and six digits for the people who check your app for a store; empty them afterwards |
+
+The `AWD_SMS_GF` prefix selects the optional second account. Keep the original account configured for resends. To use the
+second account first, set `data/sms-route.json` to `{"gongfuPercent":100,"receiptTimeoutSec":15}`. If it rejects the send,
+reports failed delivery, or has no delivery receipt within the timeout (3–45 seconds, default 15), the original account
+resends the same code without counting another request. A missing or invalid file, or `gongfuPercent: 0`, uses only the
+original account. The file is read on each request; no restart is needed.
 
 ### AI
 
@@ -82,6 +89,7 @@ gift code in `/zh/admin`.
 | `OPENROUTER_API_KEY`, `OPENROUTER_PROVISIONING_KEY` | `intl`: required for AI | no AI | openrouter.ai: an API key for the website and a management key, from which every user gets a key with a limit |
 | `OPENROUTER_MODEL`, `WEB_AI_MODEL` | optional | a model we chose | the id of a model |
 | `WEB_AI_ENABLED` | optional | no AI in the browser editor | `1` |
+| `AWD_REMOTE_WORKBENCH_ENABLED` | optional | the remote workbench in the browser cannot sign in to the cloud backend | `1`, together with `mobile.relay.workbench-enabled` on the cloud backend |
 | `OPENROUTER_API_BASE` | optional | openrouter.ai | only for tests |
 | `AWD_DEEPSEEK_API_KEY`, `AWD_DEEPSEEK_BASE_URL`, `AWD_DEEPSEEK_DEFAULT_MODEL` | leave out | nothing | an experiment; with a key the list of models stays empty on `intl` |
 | `AI_REGION_COUNTRY_SOURCE`, `AI_REGION_GEOIP_DB`, `AI_CLOSED_WEIGHT_FAMILIES`, `INTL_PER_REQUEST_SETTLE`, `OPENROUTER_REGION_GATED_ACCOUNT`, `OPENROUTER_RETIRED_ONLY_USERS`, `OPENROUTER_PROVISIONING_KEY_RETIRED`, `OPENROUTER_CLOSED_BLOCK_WORKSPACE_ID`, `OPENROUTER_CLOSED_BLOCK_POLICIES`, `OPENROUTER_CLOSED_BLOCK_DEFAULT_POLICY_ID` | leave out | every user sees every model | for a change of our OpenRouter account and rules per country |
@@ -128,7 +136,7 @@ one, switch it on and set its price in `/zh/admin`.
 | `GW_ALIYUN_AK_ID`, `GW_ALIYUN_AK_SECRET`, `GW_TINGWU_APP_KEY`, `GW_TINGWU_REGION`, `GW_OSS_BUCKET`, `GW_OSS_ENDPOINT` | speech to text, Aliyun Tingwu, with a private OSS bucket. Let the bucket delete `asr/` after one day |
 | `GW_OCR_AK_ID`, `GW_OCR_AK_SECRET`, `GW_OCR_ENDPOINT`, `GW_OCR_REGION_ID` | reading text in pictures, Aliyun OCR |
 | `GW_QICHACHA_KEY`, `GW_QICHACHA_SECRET`, `GW_QICHACHA_MCP_TOKEN` | companies, Qichacha |
-| `GW_PKULAW_TOKEN` | laws and cases, PKULaw |
+| `GW_PKULAW_TOKEN`, `PKULAW_LOW_BALANCE_POINTS` | laws and cases, PKULaw; optional low-balance alert floor in points (default 5000) |
 | `GW_TUSHARE_TOKEN` | financial data, Tushare |
 | `GW_HOLD_THRESHOLD_CENTS`, `GW_HOLD_TTL_MINUTES` | from which amount a call is reserved first, and for how long; leave them out |
 

@@ -1179,6 +1179,7 @@
     "recharge": "Top up",
     "ledgerTitle": "Transactions",
     "ledgerEmpty": "No transactions yet",
+    "ledgerSettling": "Settling; any excess hold will be refunded",
     "aiCarryLine": "Small charges are added up and taken from your balance in steps of {unit}. Not yet deducted: {amount}.",
     "searchPriceCorrection": "Web search price correction",
     "backgroundModelRefund": "Background processing used a more expensive model; the difference has been returned",
@@ -1554,7 +1555,8 @@
     },
     "rechargeProTip": "Tip: Personal Pro is {intro}/mo right now (regularly {monthly}/mo) and includes {monthlyCredits} Credits per 30 days, 3GB cloud storage, and unlimited clipboard.",
     "rechargeProTipCta": "Get Personal Pro for [[price.intro]] instead ->",
-    "dangerFactOneSite": "Skills, plugins and features you have bought cannot be recovered."
+    "dangerFactOneSite": "Skills, plugins and features you have bought cannot be recovered.",
+    "ledgerRecordedAsDebt": "Recorded as debt {amount}"
   },
   "accountRequest": {
     "title": "Submit a request",
@@ -1790,6 +1792,150 @@
         "The AI knows what you decided: in its next answer it knows which of its edits you accepted, rejected, undid or changed, also after a restart.",
         "More accurate Word and Excel handling: clean copies of Word documents correctly drop deleted table columns and merge deleted paragraph marks. An Excel formula with no saved result is treated as unknown, not 0.",
         "Security: stronger access checks for projects and files. If you run your own server with several users, please update soon."
+      ]
+    },
+    "release0990": {
+      "headline": "A new project overview, and AI asks before editing Word directly when a change cannot be tracked",
+      "knownIssues": {
+        "title": "Known issues",
+        "items": [
+          {
+            "what": "If cloud backup is on and you open [[brand]] before every file has been copied when you change computers or move a project folder, or without first connecting the external drive a project is on, the cloud backup of any missing file is deleted too and cannot be recovered.",
+            "workaround": "Wait until every file has been copied before you open [[brand]]. If a project is on an external drive, connect the drive first."
+          },
+          {
+            "what": "When an AI answer says a statute was verified, that does not mean every statute was found, or that what the answer says matches the original text.",
+            "workaround": "Statutes may not be marked as unverified when you are not signed in to your [[brand]] account (the legal database is then not searched), when your balance has run out, your sign-in has expired or the network is down, or when the search finds nothing. Check statutes against the original text before you rely on them. The next version will add most of the missing marks, but it will not yet compare the wording with the original text."
+          },
+          {
+            "what": "If you start typing right after you open or switch to a file, or while your computer is slow to respond, the first letters or even a whole word may not be entered, or may go into another open file and be saved there automatically. No message appears.",
+            "workaround": "After you switch files, click in the text first and wait until you see your typing before you go on. If something is missing, check your other open files too. The next version will improve this."
+          },
+          {
+            "what": "After a folder is renamed, if you create a new folder with the old name, adding a file with a name already used in the renamed folder may say \"a file with this name already exists\".",
+            "workaround": "Give the file another name and it goes in. (Only projects whose files are stored in the app.)"
+          },
+          {
+            "what": "If you change a few letters inside a hyperlink with tracked changes on, the rest of that link may no longer be clickable after you save the Word document.",
+            "workaround": "The text itself is kept; add the link again."
+          },
+          {
+            "what": "In a Word document with tracked changes, deleting a page number or other automatic field right next to a hyperlink and then saving can, in rare cases, produce a file that will not open.",
+            "workaround": "This will be fixed in a later version."
+          },
+          {
+            "what": "When a document is set to allow comments only, AI edits fail and the pane shows only an English error message.",
+            "workaround": "The text is not changed."
+          },
+          {
+            "what": "Clicking \"Retrieve file\" again for the same cloud file saves another copy and charges the transfer again.",
+            "workaround": "The first copy is unchanged."
+          },
+          {
+            "what": "If the cross-border consent prompt appears and you start a new conversation instead of agreeing, the text you had written stays in the new conversation's input box.",
+            "workaround": "It was not sent or charged; delete it if you do not need it."
+          },
+          {
+            "what": "While the project overview shows \"Not saved\", what you just typed exists only in the current window. If the app is force-quit, the computer freezes or the power goes off, it is lost.",
+            "workaround": "Click \"Save again\" first, or copy the text somewhere else."
+          },
+          {
+            "what": "If you mark the old next step as done while your new one is still unsaved, the project overview wrongly says \"Not saved: changed elsewhere\".",
+            "workaround": "Your new text is still there; click \"Save again\" to save it."
+          },
+          {
+            "what": "After a document you edited in Word is sent back to your computer, the project shows it as one changed file since the last version.",
+            "workaround": "The content is not affected."
+          },
+          {
+            "what": "If saving still shows \"A cell is still being edited. Press Enter, then save again\"",
+            "workaround": "Finish typing, press Enter, then save and close the file."
+          },
+          {
+            "what": "In AI answers, the weekday written next to a date is sometimes wrong.",
+            "workaround": "Rely on the date, and check important deadlines against a calendar or the original document."
+          },
+          {
+            "what": "Amounts the AI calculates itself, such as penalties or interest, can be wrong, and sometimes appear in a draft without being asked for.",
+            "workaround": "Check the calculation before you use them."
+          },
+          {
+            "what": "A scheduled result may describe a drafted letter as sent, or count a deadline from it.",
+            "workaround": "Check the receipt or original first."
+          },
+          {
+            "what": "A scheduled task is set only after its card appears and you confirm it.",
+            "workaround": "If no card appears, nothing has been scheduled; please ask again in other words."
+          },
+          {
+            "what": "Scheduled tasks do not read project memory or the team knowledge base for now.",
+            "workaround": "To tell one which side you represent, write it in the assistant's \"Profile\" or in the task's text on the task's page."
+          },
+          {
+            "what": "The assistant sometimes says it has remembered something that was not saved.",
+            "workaround": "To have it remember something, write \"Remember: …\"; what was saved is shown on the Memory page."
+          },
+          {
+            "what": "To-dos created in a temporary project do not yet appear in My To-dos or the calendar and do not remind you.",
+            "workaround": "They work normally once the temporary project is turned into a regular project."
+          },
+          {
+            "what": "After the AI finishes a presentation, the chat and the file list may not update on their own, so it can look as if it is still working.",
+            "workaround": "Open the conversation again from Conversation History, then click Overview and go back to Files to see the result."
+          },
+          {
+            "what": "On the international site, decks with pictures cannot be created for now: choosing either \"HD Image (Recommended)\" or \"Editable (Beta)\" on the confirmation card stays in progress.",
+            "workaround": "To get a deck, tell the AI: \"Make a presentation without images, one slide at a time, with the slide editor.\""
+          },
+          {
+            "what": "On the China site, if your account has no cloud space, pulling a file from another computer or sending one to another computer inside the Word pane is refused.",
+            "workaround": ""
+          },
+          {
+            "what": "If your Word pane has been open since before December 30, close it and open it again before pulling a file from another computer.",
+            "workaround": "In such an old pane, clicking again during a transfer may charge the transfer a second time; the one that was not saved is refunded automatically after 7 days."
+          }
+        ]
+      },
+      "items": [
+        "A new project overview: at the top is the one thing to do now (one of your open tasks, your \"Next step\", or the latest file). Below it, \"Other tasks\", \"Recent files\" and \"Recent chats\" appear according to what the project has, each list showing up to 5 items at first. The left column keeps only case details and activity. A project with nothing in it yet shows just a drop area.",
+        "When a project already has files, you can drag files or folders onto the project overview to import them into the current project. They are copied; the originals stay where they are. If a file with the same name is already in the project, you are told so and nothing is overwritten.",
+        "If case details are not saved, you are asked before leaving the page or quitting: \"Stay here\" or \"Don't save, leave\".",
+        "Settings › Account has a new \"Recent Usage\" list. Amounts that come from the website's actual charges are shown as charged; the others are labelled as estimates. A use that has just ended and has no amount yet shows \"Pending settlement\"; if there is still no amount later, it shows \"No amount available\".",
+        "When AI edits a Word file and a change cannot keep a tracked-change mark, it asks whether to edit directly instead of changing it silently. This works the same in the Word pane and in the app's own editor. When deleting table rows or columns in the app's own editor, the confirmation card says this step is not tracked and can be undone before you close the file.",
+        "If a penalty or interest amount written by AI cannot be found in the files it could read or in your own words, a note says it may have been calculated by AI and should be checked before use. In scheduled tasks and suggested edits, the note goes at the top of the report, not into the draft.",
+        "(China site only) When the website provides the list of processing locations, models are grouped as \"Content stays in mainland China\" and \"Content may leave mainland China\". Consent is asked only when you choose a model whose content may leave mainland China and you have not agreed yet, and no longer at sign-in. The Office add-in works the same way.",
+        "(China site only) From this version, your consent to or withdrawal from \"AI content may be processed outside mainland China\" is also recorded on the website as proof. If you already agreed on this computer, that is recorded once.",
+        "(International site only) You are usually charged no more than the price shown in the model list. Models marked \"Reference price\" can cost more.",
+        "Excel tables and Word files embedded in a Word file are no longer lost when you save. The few places that still cannot be kept, and files with macros and templates, open read-only with the reason shown.",
+        "PowerPoint and Excel show \"Saved\" only after the content is actually written to the file. If an Excel cell's input cannot be committed when you save, it says \"A cell is still being edited. Press Enter, then save again\". Clicking an empty placeholder in a slide no longer counts as a change.",
+        "A contract review that only asks for issues to be marked no longer changes the text.",
+        "Redaction mistakes ordinary contract wording less often, recognises more party labels, and reads announcements and PDFs more accurately. Uncertain items are listed separately in the preview for you to check.",
+        "Suggestion buttons under a reply are checked against the conversation and the current material for specific names and figures, and suggestions without support are filtered out. When you undo an AI edit, the old suggestions are dropped.",
+        "Dates written with a time of day are now recognised in files, and the app works out their weekday for the AI to use. \"The coming week\" means the seven days from today; \"next week\" still means Monday to Sunday.",
+        "Scheduled tasks run on the model chosen on the task card and no longer switch models quietly. If that model is no longer offered on your site, the task pauses and says why. Exception: when you upgrade to this version, older tasks set to a model your site no longer offers switch to the default model instead of pausing.",
+        "In the assistant chat, when you explicitly ask it to remember something and it is not saved to memory, the \"not saved\" note comes at the top of the reply where possible. What is learned in one matter stays in that matter, and deleted memories are no longer used. Short names for matters and parties are recognised; without one, the full name is kept.",
+        "Arithmetic in AI answers is checked again: if a calculation that can be read in full is off by a factor of ten, the AI is asked to correct it; if it is still wrong, the end of the answer asks you to check it.",
+        "Cost estimates use the model actually sent to. If the model is unknown, you are told it cannot be estimated.",
+        "No extra model call, and no extra charge, just to guess the matter type.",
+        "Without LibreOffice, converting a single Word, Excel or PowerPoint file to PDF uses the app's built-in engine.",
+        "If you use platform transcription and have not yet confirmed the transcription notice, \"Generate captions\" shows it right away.",
+        "Autocomplete while writing drops fewer correct Chinese suggestions. (International site only) Autocomplete on the platform channel works again.",
+        "In projects on the official cloud, before AI creates a file it checks your cloud space; if it fails, no half-made file is left behind, and without cloud space you are told so.",
+        "Closing your account or deleting a project also removes the GitHub or Gitee repository links and tokens stored by plugins.",
+        "When a document sent back from the Word pane replaces the project's copy, there is new protection that keeps the old content. Only one copy is kept per file, and when documents are sent back in quick succession the copy just replaced may not be kept. This is not a full version history.",
+        "(China site only) Photo sorting from the phone and automatic writing review work again.",
+        "(International site only) Privacy settings now cover tool preselection, feedback triage and due diligence reference images. Due diligence reference images are not yet offered on the international platform channel.",
+        "Web and team-server versions: favourites and work records follow project permissions, and administrators manage statistics and settings. Client members see only task titles, status and dates. The page says work records are kept on the server for 180 days. A server with no model set up says so.",
+        "The privacy notice explains what AI remembers.",
+        "Files received from the phone or another device no longer overwrite a file with the same name in the project, and \"Retrieve file\" no longer overwrites either. If the same transfer arrives twice, it is saved only once.",
+        "After \"Retrieve file\" into the current project, the file list refreshes at once.",
+        "Reading a meeting transcript through a meeting plugin no longer stops halfway.",
+        "On Windows, the file menu now says \"Show in Explorer\" for opening the containing folder, instead of the Mac wording. If opening the folder fails, the message also uses the right name for your system.",
+        "Editing an Excel file while it uploads now shows the true save status.",
+        "The app can quit even when its local service has stopped.",
+        "On data upgraded from 0.96.0, extraction with many columns failed with a server error. Fixed.",
+        "A question held back by the cross-border consent prompt no longer shows as failed to send."
       ]
     },
     "release0960": {
@@ -2952,7 +3098,8 @@
     "report": "Content reports contain text you choose to submit and necessary account, platform, conversation and handling records. They support investigation and, where automated triage is enabled, may be processed by configured AI services. This reporting entry does not automatically attach full chats, project files or runtime logs.",
     "relayInbox": "**Mobile standing-instruction inbox (live in-memory relay, no cloud storage).** When you view or act on standing-instruction entries from mobile, requests pass in memory through our existing add-in cloud backend ([[web.backends]]) to your online desktop, which returns the report summary and applies your decision locally; nothing is persisted to cloud DB, disk, or logs.",
     "relayAssistants": "**Talking to assistants and viewing standing instructions from mobile (live relay, no cloud storage).** When you view your assistants and the status of standing instructions on your phone, or chat with an assistant, what you say, the assistant's answers, and the names, content, matter names, progress and spend of assistants and standing instructions, as well as the name of the file being worked on, are relayed live through our cloud between your phone and your computer that is currently online. The conversation is handled by your computer and saved on it; the cloud only relays it in memory and does not write it to a database, store it on disk, or record its content. When your computer is offline, your phone only shows that it is offline.",
-    "assistantContext": "An assistant's profile and memories are saved only on your computer. When you chat with that assistant, or it carries out a standing instruction, they are sent as context to the AI model you have chosen."
+    "assistantContext": "An assistant's profile and memories are saved only on your computer. When you chat with that assistant, or it carries out a standing instruction, they are sent as context to the AI model you have chosen.",
+    "matterMemory": "The habits and matter details the AI remembers in a matter are stored on your computer; for projects on a team server, on that server. They are sent to the AI model you chose when you chat. If a personal habit you ask the AI to remember names the matter or its numbers, it is saved in that matter's memory instead of your personal memory, and the other members of the project, except clients, can see it. Most of them can be viewed, changed and deleted on the matter's memory page. A few items have no page: parties, dates and cited provisions that older versions collected from chats by themselves, and the project name, type, related companies, transaction structure and amount that the AI fills in directly."
   },
   "communityFaq": {
     "scope": "These answers cover the Community Edition desktop app, mobile app, Office add-in and community website.",
@@ -3133,5 +3280,114 @@
     "webNote": "Nothing to install. The first start downloads about 100 MB.",
     "account": "Go to my account"
   },
-  "tushareProRequired": "Basic Tushare data is included in Pro at no charge per call."
+  "tushareProRequired": "Basic Tushare data is included in Pro at no charge per call.",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "How to",
+      "inApp": "How to do it in [[brand]]",
+      "limits": "Good to know first",
+      "tryWeb": "Try it in your browser",
+      "pricing": "See pricing",
+      "next": "Read next",
+      "endTitle": "Try it on a contract of your own"
+    },
+    "hideNames": {
+      "metaTitle": "Hide client names before AI",
+      "metaDescription": "How to swap names, numbers and addresses for codes before you give a contract to AI, and put them back afterwards. Four steps and a real screenshot of a made-up contract.",
+      "title": "Hide client names before you use AI",
+      "subtitle": "Swap names, numbers and addresses for codes. AI can still follow the contract, and you put the real names back when it is done.",
+      "stepsTitle": "Four steps that work in any software",
+      "steps": [
+        {
+          "title": "Make a copy and change only the copy",
+          "body": "Leave the original alone. Keep the client’s name out of the copy’s file name too."
+        },
+        {
+          "title": "Give each person one code and stick to it",
+          "body": "Write “Company B” for the company and “Person B” for the person, the same way every time, so AI can tell who is who. Keep the list of codes and real names somewhere separate."
+        },
+        {
+          "title": "Swap numbers and addresses too",
+          "body": "Replace phone numbers, emails, ID numbers, account numbers and street addresses. Names can also sit in headers, comments, pictures and file properties."
+        },
+        {
+          "title": "Read it through before you send it",
+          "body": "Find and replace misses short names and typos. An unusual deal detail can also give the client away. Take that whole passage out."
+        }
+      ],
+      "exampleTitle": "What it looks like",
+      "example": [
+        {
+          "label": "Before",
+          "text": "Farhill Sample Design Ltd. puts Daniel Whitmore in charge. Payment goes to account 6222020200001234567."
+        },
+        {
+          "label": "After",
+          "text": "Company B puts Person B in charge. Payment goes to [Account 1]."
+        }
+      ],
+      "appSteps": [
+        "In File Redaction, use “Browse” to pick the file. Don’t open the original first. Once you are signed in, opening a file lets AI review send its text to AI. AI review is on by default, and you can turn it off.",
+        "Type people’s names and short names into “Additional Sensitive Terms (Optional)”, then choose “Preview redaction”. The names, numbers and addresses it finds turn into codes, and the same person always gets the same code.",
+        "Read the preview, set a password and create the copy. The original stays as it is.",
+        "Start a new project with only this copy in it, then give it to AI. Afterwards, put the file back in the first project and enter the password to restore the real names. Keep the client’s name out of project names too."
+      ],
+      "imageAlt": "File Redaction preview of a made-up contract: two people’s names were typed in by hand, and companies, people and emails are now codes",
+      "caption": "The real app with a made-up contract. The two people’s names were typed in by hand. The labels inside the codes are in Chinese, whatever language you use.",
+      "limits": [
+        "Automatic detection misses things and sometimes gets them wrong. Always read the preview yourself before you create the copy.",
+        "It does not pick up English names on its own. Type in every name that is not Chinese.",
+        "It does not touch pictures, embedded files, the names of people who made tracked changes, or file properties. Scans and old DOC files are not supported.",
+        "Names it finds in the file name turn into codes too, but any it misses stay there. Check the file name before you send the copy. If a code gets edited, the real name may not come back."
+      ],
+      "webNote": "The browser version can’t hide names yet. Download the desktop app for that. You can use the browser version to try tracked changes."
+    },
+    "trackedChanges": {
+      "metaTitle": "AI edits as tracked changes",
+      "metaDescription": "How to have AI edit a contract so that every edit is a Word tracked change you can accept or reject. Four steps, a request you can copy and a real screenshot.",
+      "title": "Let AI edit a contract with tracked changes",
+      "subtitle": "You see every edit, and you decide whether to accept or reject it.",
+      "stepsTitle": "Four steps that work in any software",
+      "steps": [
+        {
+          "title": "Turn on Track Changes before AI edits",
+          "body": "In Word, it is on the Review tab. If your AI only hands back a finished text, use Compare in Word to find what changed."
+        },
+        {
+          "title": "Say who you act for and what is off limits",
+          "body": "For amounts, time limits and jurisdiction, ask for suggestions only."
+        },
+        {
+          "title": "Go through the edits one by one",
+          "body": "Reject what you don’t agree with. Don’t rely on AI’s own summary, because it can leave things out."
+        },
+        {
+          "title": "Check the numbers yourself",
+          "body": "AI can get amounts, dates and time limits wrong and still sound right. Check them against the original."
+        }
+      ],
+      "exampleTitle": "A request you can copy",
+      "example": [
+        {
+          "label": "Send this to AI",
+          "text": "I act for Party B. Edit this contract with tracked changes. Change only the words that need to change, and give your reason for each edit in a comment. For amounts, time limits and jurisdiction, suggest but don’t edit. If a change can’t be tracked, ask me first."
+        }
+      ],
+      "appSteps": [
+        "In the AI panel, choose “Review a contract with redlines” and pick a contract.",
+        "Choose which party you act for. For amounts, time limits and jurisdiction, you can choose “Suggest only, I decide”.",
+        "The edits go into a new file as tracked changes, with the reasons in comments. The other side’s draft stays as it is.",
+        "Accept or reject each edit, then send the Word file. The other side sees tracked changes in Word too."
+      ],
+      "imageAlt": "A made-up contract in the editor with three tracked changes to the payment period, the comment period and liability: removed words are struck through, new words are underlined",
+      "caption": "The real app with a made-up contract. The three edits were written in advance for this picture. They are not the result of an AI review.",
+      "limits": [
+        "Some changes can’t be tracked, such as deleting a table row. It then asks whether you want to make the change directly.",
+        "Only the words that change are marked, not the whole paragraph. Now and then a single word is marked in pieces.",
+        "AI makes mistakes. Check amounts, dates and days of the week yourself.",
+        "AI reads the text of the contract. If it is confidential, hide the client’s name first."
+      ],
+      "webNote": "The browser version needs no installation and also keeps tracked changes. The first visit downloads about 100 MB, AI needs you to sign in, and it works better on a computer than on a phone."
+    }
+  }
 }

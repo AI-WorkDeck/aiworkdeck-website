@@ -362,6 +362,14 @@ async function links(offered: 'zh' | 'en', not: 'zh' | 'en') {
   assert.equal(go('/start').location, `${o}/${offered}/start`);
   assert.equal(go(`/${not}/account?checkout=success`).location, `${o}/${offered}/account?checkout=success`, 'an old link in a language that is not offered');
   assert.equal(go(`/${not}`).location, `${o}/${offered}`);
+  for (const tag of ['en-US', 'zh-TW', 'EN-us', 'zh_HK', 'zh-Hant-TW', 'pt-BR', 'es-419', not.toUpperCase()]) {
+    assert.equal(go(`/${tag}/account?tab=billing`).location, `${o}/${offered}/account?tab=billing`, `/${tag} is a language, not a page`);
+    assert.equal(go(`/${tag}`).location, `${o}/${offered}`, `/${tag} alone`);
+  }
+  // Pages whose name only starts like a language keep their whole address.
+  for (const page of ['it-support', 'it-guide/setup', 'id-card', 'ms-word', 'ms-office/addin', 'de-facto', 'de-dup', 'hi-fi', 'ar-vr', 'ko-fi', 'tr-2026', 'fr-101', 'nl-query', offered === 'zh' ? 'en-route' : 'zh-guide']) {
+    assert.equal(go(`/${page}`).location, `${o}/${offered}/${page}`, `/${page} is a page, not a language`);
+  }
   assert.equal(go('/pt/pricing').location, `${o}/${offered}/pricing`);
   assert.equal(go(`/${offered}/account`).location, null);
 
@@ -426,7 +434,7 @@ async function sourceLinks(repo: string) {
     for (const href of hrefs) assert.ok(/^(https:\/\/|mailto:|#|\/zh|\/web|\/api\/)/.test(href), `${name}: broken link "${href}"`);
     if (!repo) assert.doesNotMatch(hrefs.join('\n'), /github\.com/, `${name}: names the repository`);
     if (name === 'home') assert.ok(!html.includes('git clone') && !html.includes(dict.home.ide.hero.star), 'the home page has no repository card or star button');
-    if (name === 'home' || name === 'start') assert.equal(html.includes('href="/web/'), fs.existsSync(path.join(ROOT, 'public/web/index.html')), `${name}: link to the browser editor`);
+    if (name === 'home' || name === 'start') assert.equal(html.includes('href="/web?'), fs.existsSync(path.join(ROOT, 'public/web/index.html')), `${name}: link to the browser editor`);
   }
 }
 
@@ -447,6 +455,14 @@ async function allPages() {
   const server = http.createServer((req, res) => {
     void (async () => {
       const { pathname } = new URL(req.url!, 'http://x');
+      // Mirror next.config.ts rewrite: /web (and legacy /web/) serve public/web/index.html when built, else 404.
+      if (pathname === '/web' || pathname === '/web/') {
+        const webIndex = path.join(ROOT, 'public/web/index.html');
+        if (!fs.existsSync(webIndex)) { res.statusCode = 404; res.end(); return; }
+        res.setHeader('content-type', 'text/html; charset=utf-8');
+        res.end(fs.readFileSync(webIndex));
+        return;
+      }
       if (path.extname(pathname) && fs.existsSync(path.join(ROOT, 'public', pathname))) { res.end(); return; }
       const [, lang, ...rest] = pathname.split('/');
       const page = middleware(new NextRequest(`https://www.solodesk.example${pathname}`))?.headers.get('x-middleware-rewrite') ? null : find(rest);

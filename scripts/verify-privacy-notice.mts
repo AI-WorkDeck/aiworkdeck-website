@@ -5,8 +5,10 @@
 import assert from 'node:assert/strict';
 import { i18n } from '@/i18n-config';
 import { privacyNotice, PRIVACY_NOTICES } from '@/content/legal/privacy-notice';
+import { loadLegalDoc } from '@/content/legal';
+import { mobileAssistantPrivacy } from '@/content/legal/mobile-assistant-privacy';
 import { operatorAnnouncement } from '@/content/legal/announcement-intl';
-import { addDays, INTL_GONGFU_MOVE, SITE_ID } from '@/lib/site-config';
+import { addDays, INTL_GONGFU_MOVE, INTL_LAUNCH_DATE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
 
 assert.equal(addDays('2026-12-25', 31), '2027-01-25', 'sent on the evening of 25 December, 30 full days end on 25 January');
 assert.equal(addDays('2027-01-01', -1), '2026-12-31');
@@ -16,10 +18,35 @@ for (const site of ['cn', 'intl'] as const) {
         assert.ok(!/2027|\d\d December|12 月 \d\d 日/.test(text), `${site}: publication and launch dates come from the constants`);
     }
 }
+// Word for word the app's legal/PRIVACY.md.
+assert.equal(mobileAssistantPrivacy.zh.matterMemory, "AI 在案件里记住的习惯和事项，存在你的电脑上；项目在团队服务器上的，存在那台服务器上。对话时会发给你选用的 AI 模型。你让 AI 记住的个人习惯里如果写有该案件的名称或编号，会存进该案件的记忆，不进你的个人记忆，项目里除客户外的其他成员都能看到。其中多数可以在该案件的记忆页查看、修改和删除；少数没有对应的页面：旧版本从对话中自动整理的当事人、日期和法条引用，以及 AI 直接填写的项目名称、类型、相关公司、交易结构和金额。");
+assert.equal(mobileAssistantPrivacy.en.matterMemory, "The habits and matter details the AI remembers in a matter are stored on your computer; for projects on a team server, on that server. They are sent to the AI model you chose when you chat. If a personal habit you ask the AI to remember names the matter or its numbers, it is saved in that matter's memory instead of your personal memory, and the other members of the project, except clients, can see it. Most of them can be viewed, changed and deleted on the matter's memory page. A few items have no page: parties, dates and cited provisions that older versions collected from chats by themselves, and the project name, type, related companies, transaction structure and amount that the AI fills in directly.");
 for (const lang of i18n.locales) {
+    // What the AI remembers in a matter: right after the assistants' memory, in the same words as the app.
+    const { assistantContext, matterMemory } = mobileAssistantPrivacy[lang];
+    const texts = (await loadLegalDoc('privacy', lang)).doc.sections.flatMap(s => s.blocks.map(b => 'text' in b ? b.text : ''));
+    const shown = texts.includes(matterMemory) ? { assistantContext, matterMemory } : mobileAssistantPrivacy[lang === 'zh-hant' ? 'zh' : 'en'];
+    assert.equal(texts.indexOf(shown.matterMemory), texts.indexOf(shown.assistantContext) + 1, `${SITE_ID} ${lang}`);
+    assert.ok(texts.includes(shown.matterMemory));
     const notice = privacyNotice(lang);
     assert.equal(notice !== null, PRIVACY_NOTICES[SITE_ID].text.zh !== '', `${SITE_ID} ${lang}`);
     if (notice) assert.ok(!/[{}]|undefined|Invalid/.test(notice.text), `${SITE_ID} ${lang}: dates filled in`);
+}
+// How the server finds the country or region: the international site only, right after the note on where AI content goes.
+for (const lang of ['zh', 'en'] as const) {
+    const { doc } = await loadLegalDoc('privacy', lang), old = (await loadLegalDoc('privacy', lang, 'current')).doc;
+    const texts = doc.sections.flatMap(s => s.blocks.map(b => 'text' in b ? b.text : ''));
+    const at = texts.findIndex(t => /^\*\*(怎样决定可以提供哪些 AI 模型。|How we decide which AI models to offer\.)\*\*/.test(t));
+    assert.equal(at > 0, SITE_ID === 'intl', `${SITE_ID} ${lang}: region paragraph`);
+    if (at > 0) {
+        assert.match(texts[at - 1], /^\*\*(AI 内容的流向需要特别说明。|Where AI content actually goes deserves a note\.)\*\*/);
+        assert.ok(/只把国家代码.*最多 6 小时/.test(texts[at]) || /only the country code.*up to 6 hours/.test(texts[at]));
+        assert.match(texts[at], /不会为此保存完整的 IP 地址|do not store the full IP address/);
+        assert.equal(doc.effectiveLabel, old.effectiveLabel.replace(INTL_LAUNCH_DATE, MATTER_MEMORY_DATE));
+    }
+    const count = (d: typeof doc) => d.sections.reduce((n, s) => n + s.blocks.length, 0);
+    if (SITE_ID === 'intl') assert.equal(count(doc), count(old) + 2);
+    assert.ok(doc.effectiveLabel.includes(MATTER_MEMORY_DATE) && !old.effectiveLabel.includes(MATTER_MEMORY_DATE));
 }
 // The announcement: everyone reads it, so while Beijing Gongfu accounts cannot move it says so and speaks of moving only for the other company.
 for (const allowed of [false, true]) {
