@@ -954,6 +954,8 @@ AI 继续桌面直连 OpenRouter：官网按可用额度设置子 key 累计 lim
 
 用户要求仅保留五个系列的最新主力，DeepSeek分Pro/Flash两档。聊天候选固定为 qwen3.8-max、deepseek-v4-pro-0813、deepseek-v4.1-flash-1017、kimi/kimi-k3.1-pro、glm-5.3、MiniMax/MiniMax-M3.1-Flash，默认Qwen Max。仍与授权、实测可用、价格和能力目录取交集；未验证或供应商停用则隐藏，不用旧版本补位。新版本必须审阅名单、实际调用和用量回执后才纳入，不能按字符串排序自动选latest。百炼未提供DeepSeek V4.1 Pro，不得给V4 Pro贴4.1标签。此限制仅国内聊天模型；图片/语音专属功能及国际站保持原契约。本次仅合并，不部署。
 
+2026-12-29（dev-board#2989）：国际站 `GET /api/account/ai/v1/models` 追加可选字段 `mainModel`：回答人提问的模型，目前是 `anthropic/claude-opus-5.5`。只有请求地址所在地区允许 Claude、零留存名单里有供应方、账户可以调用海外模型时才有这个字段。`defaultModel` 不变，仍是 `deepseek/deepseek-v4-pro`：请求可能来自应用服务器，那时官网看到的是服务器的地区，不是用户的。客户端必须先过自己的地区判定才能用 `mainModel`；没有这个字段就照旧用 `defaultModel`。经网关调用 Claude 时，网关在发往供应方的那一份上加缓存标记；调用方自带标记仍一律 400。排队等到位置、真正发出之前再判一次地区。付费与免费 Skill 的默认、国内站都不变。
+
 2026-12-26：国际站 `GET /api/account/ai/v1/models` 里 `moonshotai/kimi-k3`、`deepseek/deepseek-v4-pro`、`z-ai/glm-5.2`、`moonshotai/kimi-k3.1-pro` 的单价改为可用供应方标准档最常见的价，不再是 OpenRouter 目录价。字段不变，只供显示和估算；其他模型和国内站不变。
 
 2026-12-24：国内站 `GET /api/account/ai/v1/models` 追加 `helperModels`（与 `models` 同形，目前是 `qwen3.8-flash`、`qwen3.8-omni-flash`）。它们不进菜单、不作默认，但可以按名字调用，按实际用量计费。没有这个字段的旧官网按空列表处理；名单里没有的调用回 404 `model_unavailable`。
