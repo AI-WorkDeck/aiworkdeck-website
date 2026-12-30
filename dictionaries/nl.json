@@ -1805,8 +1805,8 @@
             "workaround": "Wetsbepalingen worden mogelijk niet als ‘ongeverifieerd’ gemarkeerd wanneer u niet bent ingelogd bij uw [[brand]]-account (de juridische databank wordt dan niet doorzocht), wanneer uw saldo op is, uw aanmelding is verlopen of het netwerk niet werkt, of wanneer de zoekopdracht niets vindt. Controleer wetsbepalingen aan de hand van de originele tekst voordat u erop vertrouwt. De volgende versie vult de meeste ontbrekende markeringen aan, maar vergelijkt de inhoud nog niet met de originele tekst."
           },
           {
-            "what": "Als u begint te typen voordat een bestand dat u zojuist hebt geopend of waarnaar u zojuist bent overgeschakeld volledig wordt weergegeven, of terwijl uw computer traag reageert, worden de eerste letters of zelfs een heel woord mogelijk niet ingevoerd, en verschijnt er geen melding.",
-            "workaround": "Wacht tot u uw tekst ziet voordat u verder typt, en controleer die voordat u naar een ander bestand overschakelt. De volgende versie verbetert dit."
+            "what": "Als u begint te typen direct nadat u een bestand hebt geopend of ernaar bent overgeschakeld, of terwijl uw computer traag reageert, worden de eerste letters of zelfs een heel woord mogelijk niet ingevoerd, of komen ze in een ander geopend bestand terecht en worden ze daar automatisch opgeslagen. Er verschijnt geen melding.",
+            "workaround": "Klik na het wisselen van bestand eerst in de tekst en wacht tot u ziet wat u typt voordat u verdergaat. Ontbreekt er iets, controleer dan ook uw andere geopende bestanden. De volgende versie verbetert dit."
           },
           {
             "what": "Als u na het hernoemen van een map een nieuwe map met de oude naam maakt, kan bij het toevoegen van een bestand met een naam die al in de hernoemde map voorkomt de melding verschijnen dat er al een bestand met deze naam bestaat.",

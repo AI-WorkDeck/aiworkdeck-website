@@ -1815,8 +1815,8 @@
             "workaround": "Es posible que las normas no aparezcan marcadas como «sin verificar» cuando no ha iniciado sesión en su cuenta de [[brand]] (en ese caso no se consulta la base de datos jurídica), cuando se ha agotado su saldo, su sesión ha caducado o no hay red, o cuando la búsqueda no encuentra nada. Compruebe las normas con el texto original antes de basarse en ellas. La próxima versión añadirá la mayoría de las marcas que faltan, pero todavía no comparará el contenido con el texto original."
           },
           {
-            "what": "Si empieza a escribir antes de que un archivo que acaba de abrir o al que acaba de cambiar se muestre por completo, o mientras su equipo tarda en responder, es posible que las primeras letras o incluso una palabra entera no se introduzcan, y no aparece ningún mensaje.",
-            "workaround": "Espere a ver su texto antes de seguir escribiendo, y compruébelo antes de cambiar a otro archivo. La próxima versión lo mejorará."
+            "what": "Si empieza a escribir justo después de abrir un archivo o cambiar a él, o mientras su equipo tarda en responder, es posible que las primeras letras o incluso una palabra entera no se introduzcan, o que vayan a otro archivo abierto y se guarden allí automáticamente. No aparece ningún mensaje.",
+            "workaround": "Después de cambiar de archivo, haga clic primero en el texto y espere a ver lo que escribe antes de continuar. Si falta algo, compruebe también sus otros archivos abiertos. La próxima versión lo mejorará."
           },
           {
             "what": "Después de cambiar el nombre de una carpeta, si crea una carpeta nueva con el nombre anterior, al añadir un archivo con un nombre ya usado en la carpeta renombrada puede aparecer «ya existe un archivo con este nombre».",

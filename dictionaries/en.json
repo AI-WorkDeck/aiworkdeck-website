@@ -1805,8 +1805,8 @@
             "workaround": "Statutes may not be marked as unverified when you are not signed in to your [[brand]] account (the legal database is then not searched), when your balance has run out, your sign-in has expired or the network is down, or when the search finds nothing. Check statutes against the original text before you rely on them. The next version will add most of the missing marks, but it will not yet compare the wording with the original text."
           },
           {
-            "what": "If you start typing before a file you have just opened or switched to is fully shown, or while your computer is slow to respond, the first letters or even a whole word may not be entered, and no message appears.",
-            "workaround": "Wait until you see your text before you type on, and check it before you switch to another file. The next version will improve this."
+            "what": "If you start typing right after you open or switch to a file, or while your computer is slow to respond, the first letters or even a whole word may not be entered, or may go into another open file and be saved there automatically. No message appears.",
+            "workaround": "After you switch files, click in the text first and wait until you see your typing before you go on. If something is missing, check your other open files too. The next version will improve this."
           },
           {
             "what": "After a folder is renamed, if you create a new folder with the old name, adding a file with a name already used in the renamed folder may say \"a file with this name already exists\".",

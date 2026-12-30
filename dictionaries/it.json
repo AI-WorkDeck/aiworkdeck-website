@@ -1807,8 +1807,8 @@
             "workaround": "Le norme potrebbero non essere contrassegnate come «non verificate» quando non ha effettuato l'accesso al suo account [[brand]] (in tal caso la banca dati giuridica non viene consultata), quando il saldo è esaurito, l'accesso è scaduto o la rete non funziona, oppure quando la ricerca non trova nulla. Controlli le norme sul testo originale prima di farvi affidamento. La prossima versione aggiungerà la maggior parte dei contrassegni mancanti, ma non confronterà ancora il contenuto con il testo originale."
           },
           {
-            "what": "Se inizia a digitare prima che un file appena aperto o a cui è appena passato sia visualizzato completamente, o mentre il computer è lento a rispondere, le prime lettere o persino un'intera parola potrebbero non essere inserite, e non compare alcun messaggio.",
-            "workaround": "Attenda di vedere il testo prima di continuare a digitare, e lo controlli prima di passare a un altro file. La prossima versione migliorerà questo aspetto."
+            "what": "Se inizia a digitare subito dopo aver aperto un file o essere passato a un file, oppure mentre il computer è lento a rispondere, le prime lettere o persino un'intera parola potrebbero non essere inserite, oppure finire in un altro file aperto ed esservi salvate automaticamente. Non compare alcun messaggio.",
+            "workaround": "Dopo aver cambiato file, faccia prima clic nel testo e attenda di vedere ciò che digita prima di continuare. Se manca qualcosa, controlli anche gli altri file aperti. La prossima versione migliorerà questo aspetto."
           },
           {
             "what": "Dopo aver rinominato una cartella, se crea una nuova cartella con il vecchio nome, l'aggiunta di un file con un nome già usato nella cartella rinominata può mostrare «esiste già un file con questo nome».",
