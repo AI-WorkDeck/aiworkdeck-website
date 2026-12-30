@@ -19,7 +19,7 @@ const PAGE = ['/web/remote', '/web/remote/', '/web/remote.html', '/web/remote.ht
     '/web/remote%2F', '/web//remote.html', '/web/Remote.html', '/web/remote?lang=en', '/web/remote.html?site=other'];
 const OTHER = ['/web', '/web/', '/web/index.html', '/web/remotely'];
 const matcher = new RegExp(`^${config.matcher[0]}$`);
-const rewrite = (path: string) => middleware(new NextRequest(new URL(path, 'http://site.test'))).headers.get('x-middleware-rewrite');
+const rewrite = (path: string) => middleware(new NextRequest(new URL(path, 'http://site.test')))!.headers.get('x-middleware-rewrite');
 
 for (const value of [undefined, '', '0', 'true']) {
     if (value === undefined) delete process.env.AWD_REMOTE_WORKBENCH_ENABLED; else process.env.AWD_REMOTE_WORKBENCH_ENABLED = value;
