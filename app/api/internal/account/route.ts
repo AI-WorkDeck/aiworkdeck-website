@@ -14,6 +14,7 @@ import { SELLS_TOP_UP } from '@/lib/features';
 import { mobileProQuote } from '@/lib/mobile-pro';
 import { checkContent, ContentCheckError } from '@/lib/platform-ai/content-check';
 import { waiveTurn } from '@/lib/platform-ai/billing';
+import { platformProvider } from '@/lib/platform-ai/config';
 import { getDb } from '@/lib/db';
 import { getProProduct } from '@/lib/pro-products';
 import { accountBillingFields, refreshBqtSnapshot } from '@/lib/bqt-account';
@@ -1074,6 +1075,7 @@ export async function POST(request: NextRequest) {
     if (action === 'create-pro') return await handleCreatePro(user.id, body);
 
     if (action === 'waive-turn') {
+      if (platformProvider() !== 'bailian') return fail(503, 'not_available');
       if (typeof body.turnTag !== 'string' || !/^[0-9a-f]{32}$/.test(body.turnTag)) return fail(400, 'bad_request');
       return NextResponse.json(waiveTurn(user.id, body.turnTag));
     }

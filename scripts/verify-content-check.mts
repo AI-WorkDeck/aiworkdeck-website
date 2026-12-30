@@ -9,7 +9,8 @@ import fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
 assert.ok(!fs.existsSync('data')&&!fs.existsSync('package.json'),'Use a fresh temporary cwd');
 const MODEL='qwen3.8-flash',CHAT='qwen3.8-max',CN=process.env.NEXT_PUBLIC_AWD_SITE!=='intl';
-for(const f of ['authorized.json','available.json'])fs.writeFileSync(f,JSON.stringify({workspaceId:'ws-test',models:[MODEL,CHAT]}));
+const snapshots=(models:unknown,mainlandModels:unknown)=>{for(const f of ['authorized.json','available.json'])fs.writeFileSync(f,JSON.stringify({workspaceId:'ws-test',models,mainlandModels}));};
+snapshots([MODEL,CHAT],[MODEL,CHAT]);
 fs.mkdirSync('data');fs.writeFileSync('data/users.json','[]');
 fs.writeFileSync('data/ai-config.json',JSON.stringify({exchangeRateMode:'manual',exchangeRate:10,marginMultiplier:1.2}));
 Object.assign(process.env,{NEXT_PUBLIC_AWD_SITE:CN?'cn':'intl',NODE_ENV:'production',DASHSCOPE_API_KEY:'synthetic',BAILIAN_BASE_URL:'https://ws-test.cn-beijing.maas.aliyuncs.com/compatible-mode/v1',
@@ -37,8 +38,16 @@ const count=(table:string)=>(getDb().prepare(`SELECT COUNT(*) n FROM ${table}`).
 let failed=0,counted=0;
 const check=async(name:string,fn:()=>unknown)=>{counted++;try{await fn();console.log('OK  ',name);}catch(e){failed++;console.log('FAIL',name,'|',(e as Error).message.split('\n').slice(0,4).join(' '));}};
 
+const user=()=>{const id=randomUUID(),users=JSON.parse(fs.readFileSync('data/users.json','utf8'));users.push({id,username:id,displayName:'T',passwordHash:'unused',createdAt:new Date().toISOString()});fs.writeFileSync('data/users.json',JSON.stringify(users));
+  withTransaction(db=>grantCredits(db,{userId:id,pool:'topup',amountCents:10000,ledgerKind:'recharge'}));return id;};
+const open=(u:string,tag:string|null)=>{const id=randomUUID();reserveCostCny(u,id,{id},MODEL,1,{},false,tag);submitted(u,id);return id;};
+const settled=(u:string,tag:string|null,cost=0.016)=>{const id=open(u,tag);settleCostCny(u,id,cost,{...usage});return id;};
+const carry=(u:string)=>(getDb().prepare("SELECT carryCents c FROM ai_charge_carry WHERE userId=? AND payer='wallet'").get(u) as {c:string}|undefined)?.c;
+const T='a'.repeat(32),O='b'.repeat(32);
+
 if(!CN) {
   await check('international site: not available, nothing sent',async()=>{reply=says('放行');assert.deepEqual(await call({action:'content-check',stage:'question',text:'你好'}),{status:503,body:{error:'not_available'}});assert.equal(sent.length,0);assert.equal(costs().length,0);});
+  await check('international site: a turn cannot be waived here',async()=>{const u=user();const id=settled(u,T),before=getBalance(u);assert.deepEqual(await call({action:'waive-turn',accountId:u,turnTag:T}),{status:503,body:{error:'not_available'}});assert.equal(getBalance(u),before);assert.equal(requestRow(u,id)!.state,'settled');});
 } else {
 await check('the three words, for a question and an answer',async()=>{
   for(const stage of ['question','answer'])for(const [word,verdict] of [['放行','ALLOW'],['拦截','BLOCK'],[' 复核\n','REVIEW']]){reply=says(word);assert.deepEqual(await call({action:'content-check',stage,text:'合成文字'}),{status:200,body:{verdict}});}});
@@ -66,18 +75,35 @@ await check('the cost is ours and kept apart: no user request, no ledger entry, 
   assert.equal(count('platform_ai_request'),0);assert.equal(count('wallet_ledger'),0);assert.ok(!JSON.stringify(getDb().prepare('SELECT * FROM admin_audit').all()).includes('独特'));});
 
 await check('the check has its own fixed model: without it the check fails, no other model is asked',async()=>{
-  const offer=(models:string[])=>{listed=models;for(const f of ['authorized.json','available.json'])fs.writeFileSync(f,JSON.stringify({workspaceId:'ws-test',models}));clearCatalogCache();};
+  const offer=(models:string[])=>{listed=models;snapshots(models,[MODEL,CHAT]);clearCatalogCache();};
   try{offer([CHAT]);assert.deepEqual((await platformModels(fetch,true)).map(m=>m.id),[CHAT]);reply=says('放行');sent.length=0;
     assert.deepEqual(await call({action:'content-check',stage:'question',text:'合成文字'}),{status:503,body:{error:'check_failed'}});assert.equal(sent.length,0);
   }finally{offer([MODEL,CHAT]);}
   assert.equal((await call({action:'content-check',stage:'question',text:'合成文字'})).status,200);assert.equal(sent[0].model,MODEL);});
 
-const user=()=>{const id=randomUUID(),users=JSON.parse(fs.readFileSync('data/users.json','utf8'));users.push({id,username:id,displayName:'T',passwordHash:'unused',createdAt:new Date().toISOString()});fs.writeFileSync('data/users.json',JSON.stringify(users));
-  withTransaction(db=>grantCredits(db,{userId:id,pool:'topup',amountCents:10000,ledgerKind:'recharge'}));return id;};
-const open=(u:string,tag:string|null)=>{const id=randomUUID();reserveCostCny(u,id,{id},MODEL,1,{},false,tag);submitted(u,id);return id;};
-const settled=(u:string,tag:string|null,cost=0.016)=>{const id=open(u,tag);settleCostCny(u,id,cost,{...usage});return id;};
-const carry=(u:string)=>(getDb().prepare("SELECT carryCents c FROM ai_charge_carry WHERE userId=? AND payer='wallet'").get(u) as {c:string}|undefined)?.c;
-const T='a'.repeat(32),O='b'.repeat(32);
+await check('a model that is not confirmed to run in mainland China is never asked',async()=>{
+  reply=says('放行');sent.length=0;
+  try{for(const list of [[CHAT],[],undefined,MODEL,null]){snapshots([MODEL,CHAT],list);assert.deepEqual(await call({action:'content-check',stage:'question',text:'合成文字'}),{status:503,body:{error:'check_failed'}},JSON.stringify(list));}
+    fs.writeFileSync('available.json','not json');assert.equal((await call({action:'content-check',stage:'answer',text:'合成文字'})).status,503);assert.equal(sent.length,0);
+  }finally{snapshots([MODEL,CHAT],[MODEL,CHAT]);}
+  assert.equal((await call({action:'content-check',stage:'question',text:'合成文字'})).status,200);assert.equal(sent.length,1);});
+await check('eight checks at once; one more is refused at once, and a finished or failed one makes room',async()=>{
+  const waiting:((r:Response)=>void)[]=[];const wait=()=>new Promise<Response>(resolve=>waiting.push(resolve));reply=wait;sent.length=0;
+  const running=Array.from({length:8},()=>call({action:'content-check',stage:'question',text:'合成文字'}));while(waiting.length<8)await new Promise(r=>setTimeout(r,5));
+  reply=says('放行');for(let i=0;i<3;i++)assert.deepEqual(await call({action:'content-check',stage:'answer',text:'合成文字'}),{status:503,body:{error:'check_failed'}});assert.equal(sent.length,8);reply=wait;
+  waiting[0](new Response('not json'));waiting[1](says('放行')());assert.deepEqual((await Promise.all(running.slice(0,2))).map(r=>r.status),[503,200]);
+  const two=[0,1].map(()=>call({action:'content-check',stage:'question',text:'合成文字'}));while(waiting.length<10)await new Promise(r=>setTimeout(r,5));
+  reply=says('放行');assert.equal((await call({action:'content-check',stage:'question',text:'合成文字'})).status,503);
+  for(const done of waiting.slice(2))done(says('放行')());assert.ok((await Promise.all([...running.slice(2),...two])).every(r=>r.status===200));});
+await check('20 yuan in one Beijing day writes one alert and stops nothing',async()=>{
+  const lines:string[]=[],log=console.error,now=Date.now;let at=Date.parse('2027-03-02T15:00:00Z');console.error=(...a:unknown[])=>{lines.push(a.join(' '));};Date.now=()=>at;
+  const nine=says('放行',{usage:{prompt_tokens:900_000,completion_tokens:0}}),ask=async()=>assert.equal((await call({action:'content-check',stage:'question',text:'独特的合成文字'})).status,200);
+  try{reply=nine;await ask();await ask();assert.equal(lines.length,0);await ask();assert.equal(lines.length,1);assert.match(lines[0],/^\[ALERT\] \[content-check\].*2027-03-02.*27\.00 元/);assert.ok(!lines[0].includes('独特'));await ask();assert.equal(lines.length,1);
+    at=Date.parse('2027-03-02T16:00:00Z');await ask();await ask();assert.equal(lines.length,1,'a new day in Beijing');await ask();assert.equal(lines.length,2);
+    // what an earlier process spent today counts, and an alert it wrote is not repeated
+    at=Date.parse('2027-03-04T00:00:00Z');const earlier=(cost:string)=>getDb().prepare('INSERT INTO admin_audit(ts,action,detail) VALUES (?,?,?)').run(new Date(at).toISOString(),'content_check_cost',JSON.stringify({costCny:cost}));
+    earlier('12.5');await ask();assert.equal(lines.length,3);at=Date.parse('2027-03-05T00:00:00Z');earlier('21');await ask();assert.equal(lines.length,3);
+  }finally{console.error=log;Date.now=now;}});
 await check('waive-turn gives back exactly this turn, once',async()=>{
   const u=user(),v=user();settled(u,O);const kept=getBalance(u),rest=carry(u);
   const mine=[settled(u,T),settled(u,T),settled(u,T,0.5)];settled(v,T);const other=getBalance(v);assert.ok(getBalance(u)<kept);

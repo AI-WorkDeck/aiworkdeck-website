@@ -268,16 +268,16 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
     // Every new piece, and what stood there before. Taking them out again must give back the old text to the letter.
     const undo = {
         zh: {
-            privacy: [['、回答的内容编号、处置结果', '、处置结果'], ['、由规则还是模型作出判断', ''], ['规则不能直接确定应当拦截的，我们会将该条提问或回答的正文经阿里云百炼发送给平台使用的大模型，由其判断是否违法，不另外附带历史对话、账户信息、项目资料或文件。', ''],
-                ['命中规则，或经平台使用的大模型判断为违法内容时，会', '命中规则时，会'], ['先按规则、再由大模型处理单条内容，规则已能确定应当拦截的不再交给大模型；检查不用于', '只按规则处理单条内容，不用于'],
+            privacy: [['、回答的内容编号、处置结果', '、处置结果'], ['、由规则还是模型作出判断', ''], ['提问先按规则检查，规则已能确定应当拦截的直接拦截；其余提问和助理的全部回答，我们会将该条正文经阿里云百炼发送给平台使用的大模型，由其判断是否违法，不另外附带历史对话、账户信息、项目资料或文件。', ''],
+                ['提问命中规则，或提问、回答经平台使用的大模型判断为违法内容时，会', '提问或回答命中规则时，会'], ['只处理单条内容：提问先按规则、再由大模型判断，规则已能确定应当拦截的不再交给大模型；回答由大模型判断。检查不用于', '只按规则处理单条内容，不用于'],
                 ['；判断个人助理内容是否违法时，为该条提问或回答的正文', ''], ['（包括生成回答，以及判断个人助理的提问和回答是否违法）', '']],
-            mobile: [['为履行法定的内容安全义务，我们还会将你的当次提问和助理的该条回答的正文分别发送至阿里云百炼，由平台使用的大模型判断是否违法，不另外附带历史对话、账户信息、项目摘要或文件；规则已能确定应当拦截的不再发送。', '']],
+            mobile: [['为履行法定的内容安全义务，我们还会将你的当次提问和助理的该条回答的正文分别发送至阿里云百炼，由平台使用的大模型判断是否违法，不另外附带历史对话、账户信息、项目摘要或文件；提问按规则已能确定应当拦截的不再发送。', '']],
         },
         en: {
-            privacy: [['the content number of the answer, outcome', 'outcome'], ['whether a rule or a model decided, ', ''], ['Where the rules alone do not settle that a question or answer must be blocked, we send its text through Alibaba Cloud Model Studio to the large language model used by the platform, which judges whether it is illegal; we do not attach conversation history, account information, project materials or files. ', ''],
-                ['match a rule, or that this model judges to be illegal, are', 'match a rule are'], ['look at individual messages only, first by rules and then by a large language model; what the rules already settle must be blocked is not passed to the model. The checks are not used', 'apply rules to individual messages only and are not used'],
+            privacy: [['the content number of the answer, outcome', 'outcome'], ['whether a rule or a model decided, ', ''], ['Questions are first checked by rules, and a question the rules already settle must be blocked is blocked directly. We send the text of every other question and of every answer through Alibaba Cloud Model Studio to the large language model used by the platform, which judges whether it is illegal; we do not attach conversation history, account information, project materials or files. ', ''],
+                ['Questions that match a rule, and questions or answers that this model judges to be illegal, are', 'Questions or answers that match a rule are'], ['look at individual messages only: a question first by rules and then by a large language model, unless the rules already settle that it must be blocked; an answer by the model. The checks are not used', 'apply rules to individual messages only and are not used'],
                 ['; to judge whether personal assistant content is illegal, the text of that question or answer', ''], [' (including generating answers and judging whether questions and answers of the personal assistant are illegal)', '']],
-            mobile: [[" To meet our legal content-safety obligations, we also send the text of your current question and, separately, the text of the assistant's answer to Alibaba Cloud Model Studio, where the large language model used by the platform judges whether it is illegal. We do not attach conversation history, account information, project summaries or files, and we do not send what the rules already settle must be blocked.", '']],
+            mobile: [[" To meet our legal content-safety obligations, we also send the text of your current question and, separately, the text of the assistant's answer to Alibaba Cloud Model Studio, where the large language model used by the platform judges whether it is illegal. We do not attach conversation history, account information, project summaries or files, and we do not send a question that the rules already settle must be blocked.", '']],
         },
     };
     const without = (d: LegalDocument, pairs: string[][], name: string) => JSON.parse(pairs.reduce((t, [to, from]) => { assert.equal(t.split(to).length, 2, `${name}: once: ${to}`); return t.replace(to, () => from); }, JSON.stringify(d)));

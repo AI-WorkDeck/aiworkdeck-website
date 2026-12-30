@@ -809,16 +809,19 @@ curl -sS -i -X POST -H 'content-type: application/json' -d '{}' \
   固定用平台现有的 `qwen3.8-flash`（`CONTENT_CHECK_MODEL`）判断，不跟着默认模型变，不接新的供应商，也不需要新的 env。换模型或改提示词都要重跑真实样本。每次调用在 `admin_audit` 追加一行
   `content_check_cost`（阶段、模型、耗时、费用、token 数，不含文字和账户），费用由平台承担，用户的用量里看不到。
   国际站或模型没配置回 503 `not_available`；超时、供应商报错、模型回了三个词以外的内容回 503 `check_failed`。
+  全站同时最多 8 个检查，再来的不排队，直接回 503 `check_failed`。
 - `{"action":"waive-turn","accountId":…,"turnTag":"<32 位小写十六进制>"}` → `200 {"waived":n,"pending":n}`。
-  检查没能完成、用户没看到回答时，云后端用它把这一轮的模型费用转为平台承担。`pending` 是还没有用量凭据的调用，
+  检查没能完成、用户没看到回答时，云后端用它把这一轮的模型费用转为平台承担。国际站回 503 `not_available`。`pending` 是还没有用量凭据的调用，
   由恢复任务退还。重复调用没有影响。
 
 每月费用：`SELECT substr(ts,1,7), count(*), sum(json_extract(detail,'$.costCny')) FROM admin_audit WHERE action='content_check_cost' GROUP BY 1;`
 
+每天平台成本（北京时间）到 20 元时，日志里写一行 `[ALERT] [content-check]`，每天一次；服务不停，要人去查是不是有账户在大量提问。
+
 **先上这一版官网，再升级云后端**：反过来的话，新的云后端调不到检查，个人助理会一直提示稍后重试。
 
 隐私文字的日期在 `lib/site-config.ts` 的 `CN_MODEL_CHECK`：发布日起显示公告和新文本，生效日最早是发布次日（隐私政策第十二条）。
-**云后端在生效日当天或之后才升级**，否则会在新文字生效前就把内容送去判断。`qwen3.8-flash` 只在中国内地推理；它不在授权或可用快照里时回 `check_failed`，不换别的模型，个人助理会一直提示稍后重试。
+**云后端在生效日当天或之后才升级**，否则会在新文字生效前就把内容送去判断。`qwen3.8-flash` 只在中国内地推理；它不在授权或可用快照里，或不在 `BAILIAN_AVAILABLE_MODELS_FILE` 的 `mainlandModels` 里（读不出名单也算）时，一次都不调用，回 `check_failed`，不换别的模型，个人助理会一直提示稍后重试。
 
 ### 7.6 小程序虚拟支付充值与注销传导（dev-board#427 / #434，**仅大陆站**）
 
