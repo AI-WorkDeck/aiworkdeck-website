@@ -12,7 +12,7 @@
  * 两边的 `signedForm` 用同一组入参必须产出同一个签名串（`scripts/verify-sms.mts` 对拍）。
  *
  * ## 失败文案
- * 阿里云返回的原始 Message **只进日志不外露**（含账号信息与内部错误码）。
+ * 阿里云返回的原文**既不外露也不进日志**（可能带手机号、验证码与账号信息），日志只写原因代码。
  * 给用户的文案只区分两类：「这个号码不对」与「我们这边发不出去」。
  */
 import crypto from 'crypto';
@@ -21,7 +21,7 @@ import { getDb, withTransaction } from './db';
 import { assertCodeSendAllowed } from './code-send-guard';
 import { isReviewIdentity, reviewCodeAccepts } from './review-account';
 import { pickLangText } from './api-locale';
-import { RECENT_REQUEST_MS, readSmsRoute, recordDispatch, watchReceipt, type Receipt } from './sms-route';
+import { RECENT_REQUEST_MS, alertSendFailed, readSmsRoute, recordDispatch, safeCode, watchReceipt, type Receipt } from './sms-route';
 
 // 策略常量在 lib/sms-constants.ts（客户端组件也要读，不能走这条含 better-sqlite3 的链）
 export {
@@ -42,7 +42,12 @@ export const SCENE_BIND = 'bind';
 /** 大陆号：1 开头 11 位。 */
 const MAINLAND_PHONE = /^1\d{10}$/;
 
-export class SmsError extends Error {}
+export class SmsError extends Error {
+  /** 没发出去的原因代码，只给日志、记录和告警信用，不给用户看。 */
+  constructor(message: string, readonly reason = '') { super(message); }
+}
+
+const reasonOf = (e: unknown) => (e instanceof SmsError && e.reason) || 'UNKNOWN';
 
 /**
  * 规范化手机号：去掉空格/括号/连字符与 `+86` 前缀，只接受大陆 11 位。
@@ -147,7 +152,7 @@ async function callAliyun(cfg: SmsConfig, params: Record<string, string>, timeou
   return { status: res.status, text: await res.text() };
 }
 
-/** 发一条验证码短信，返回回执编号 BizId。失败抛 {@link SmsError}，文案已脱敏。 */
+/** 发一条验证码短信，返回回执编号 BizId。失败抛 {@link SmsError}，文案已脱敏，`reason` 是原因代码。 */
 async function sendSms(phone: string, code: string, lang: Locale = 'zh', cfg = smsConfig(), timeoutMs = 10_000): Promise<string> {
   if (!cfg) {
     throw new SmsError(
@@ -155,7 +160,10 @@ async function sendSms(phone: string, code: string, lang: Locale = 'zh', cfg = s
     );
   }
 
-  const genericFail = pickLangText(lang, '短信发送失败，请稍后重试', 'Failed to send SMS. Please try again later.');
+  const fail = (reason: string, message = pickLangText(lang, '短信发送失败，请稍后重试', 'Failed to send SMS. Please try again later.')) => {
+    console.warn('[sms] 没发出去: reason=%s', reason);
+    return new SmsError(message, reason);
+  };
   let status: number;
   let text: string;
   try {
@@ -167,36 +175,21 @@ async function sendSms(phone: string, code: string, lang: Locale = 'zh', cfg = s
       TemplateParam: JSON.stringify({ code }),
     }, timeoutMs));
   } catch (e) {
-    console.warn('[sms] 网关不可达:', e instanceof Error ? e.message : e);
-    throw new SmsError(genericFail);
+    throw fail(e instanceof Error && e.name === 'TimeoutError' ? 'TIMEOUT' : 'UNREACHABLE');
   }
 
-  if (status !== 200) {
-    console.warn('[sms] 网关异常: status=%s body=%s', status, text.slice(0, 300));
-    throw new SmsError(genericFail);
-  }
+  let parsed: { Code?: unknown; BizId?: unknown } | null = null;
+  try { parsed = JSON.parse(text); } catch { /* 不是 JSON：下面按乱码或 HTTP 状态处理 */ }
+  // 签名、密钥不对时阿里云回 4xx，错误码仍在响应体里
+  if (status !== 200) throw fail(`HTTP_${status}${parsed?.Code ? ` ${safeCode(parsed.Code)}` : ''}`);
+  if (!parsed?.Code) throw fail('BAD_RESPONSE');
+  if (parsed.Code === 'OK') return String(parsed.BizId ?? '');
 
-  let resultCode = '';
-  let message = '';
-  let bizId = '';
-  try {
-    const parsed = JSON.parse(text);
-    resultCode = String(parsed.Code ?? '');
-    message = String(parsed.Message ?? '');
-    bizId = String(parsed.BizId ?? '');
-  } catch {
-    console.warn('[sms] 响应解析失败: %s', text.slice(0, 300));
-    throw new SmsError(genericFail);
+  // 限流类给出可行动文案，其余一律通用文案
+  if (parsed.Code === 'isv.BUSINESS_LIMIT_CONTROL') {
+    throw fail(parsed.Code, pickLangText(lang, '短信发送过于频繁，请稍后再试', 'SMS requests are too frequent. Please try again later.'));
   }
-
-  if (resultCode === 'OK') return bizId;
-
-  console.warn('[sms] 发送被拒: code=%s message=%s', resultCode, message);
-  // 限流类给出可行动文案，其余一律通用文案（阿里云原始 Message 不外露）
-  if (resultCode === 'isv.BUSINESS_LIMIT_CONTROL') {
-    throw new SmsError(pickLangText(lang, '短信发送过于频繁，请稍后再试', 'SMS requests are too frequent. Please try again later.'));
-  }
-  throw new SmsError(genericFail);
+  throw fail(safeCode(parsed.Code));
 }
 
 /** 查一条短信的回执。`sendDate` 是北京时间的发送日期 yyyyMMdd。 */
@@ -206,7 +199,7 @@ async function queryReceipt(cfg: SmsConfig, phone: string, bizId: string, sendDa
   }, timeoutMs);
   let parsed;
   try { parsed = JSON.parse(text); } catch { /* 响应里有手机号，解析错误的原文不能进日志 */ }
-  if (parsed?.Code !== 'OK') throw new Error(`QuerySendDetails status=${status} code=${parsed?.Code ?? ''}`);
+  if (parsed?.Code !== 'OK') throw new Error(`QuerySendDetails status=${status} code=${safeCode(parsed?.Code)}`);
   const detail = parsed.SmsSendDetailDTOs?.SmsSendDetailDTO?.[0];
   const state = Number(detail?.SendStatus);
   return { status: state === 3 ? 'delivered' : state === 2 ? 'failed' : 'pending', errCode: String(detail?.ErrCode ?? '') };
@@ -226,22 +219,30 @@ async function sendRouted(scene: string, phone: string, code: string, now: numbe
   const repeated = getDb().prepare('SELECT 1 FROM sms_send_log WHERE scene = ? AND phone = ? AND sentAt > ? AND sentAt < ?')
     .get(scene, phone, now - RECENT_REQUEST_MS, now);
   if (!gongfu || repeated || Math.random() * 100 >= route.gongfuPercent) {
-    recordDispatch(scene, phone, 'ziyi', { bizId: await sendSms(phone, code, lang) });
+    try {
+      recordDispatch(scene, phone, 'ziyi', { bizId: await sendSms(phone, code, lang) });
+    } catch (e) {
+      recordDispatch(scene, phone, 'ziyi', { errCode: reasonOf(e) });
+      throw e;
+    }
     return null;
   }
 
   let bizId: string;
   try {
     bizId = await sendSms(phone, code, lang, gongfu, 3_000);
-  } catch {
-    // 原因已由 sendSms 记进日志。同一个请求里立刻改走资易，用户不会察觉
-    let resendResult = 'failed';
+  } catch (rejected) {
+    // 同一个请求里立刻改走资易，用户不会察觉；所以要发信告诉维护者
+    const outcome = { errCode: 'API_REJECTED', resent: 1 };
     try {
       await sendSms(phone, code, lang);
-      resendResult = 'ok';
-    } finally {
-      recordDispatch(scene, phone, 'gongfu', { errCode: 'API_REJECTED', resent: 1, resendResult });
+    } catch (e) {
+      recordDispatch(scene, phone, 'gongfu', { ...outcome, resendResult: 'failed' });
+      alertSendFailed('both-rejected', `公富 ${reasonOf(rejected)}，资易 ${reasonOf(e)}`);
+      throw e;
     }
+    recordDispatch(scene, phone, 'gongfu', { ...outcome, resendResult: 'ok' });
+    alertSendFailed('gongfu-rejected', reasonOf(rejected));
     return null;
   }
   const sendDate = new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 10).replace(/-/g, '');
@@ -254,6 +255,7 @@ async function sendRouted(scene: string, phone: string, code: string, now: numbe
       .prepare('SELECT 1 FROM sms_code WHERE scene = ? AND phone = ? AND codeHash = ? AND expiresAt > ? AND attempts < ?')
       .get(scene, phone, hashCode(phone, code), Date.now(), MAX_ATTEMPTS),
     resend: () => sendSms(phone, code, lang),
+    reasonOf,
   });
 }
 
