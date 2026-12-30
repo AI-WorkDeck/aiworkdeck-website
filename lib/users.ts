@@ -684,6 +684,30 @@ export function closedAccounts(): { id: string; deletedAt: string }[] {
   return readUsers().flatMap(u => u.deletedAt ? [{ id: u.id, deletedAt: u.deletedAt }] : []);
 }
 
+interface ClosedAccount { accountId: string; /** 取到下一个整点。 */ closedAt: string; /** closing = 本站还在清理。 */ status: 'closing' | 'closed' }
+
+const CLOSED_PAGE = 200;
+/** 往上取到整点：精确到毫秒的时间能和别的表对上，把账户编号和注销后的占位记录连起来。 */
+const hourAfter = (time: number): string => new Date(Math.ceil(time / 3_600_000) * 3_600_000).toISOString();
+
+/**
+ * 某时间之后注销的账户，早的在前，每页最多 200 个（dev-board#2970）。给停机超过 7 天、错过了注销通知的服务器补读。
+ * 内容来自已清空资料的占位账户，和它一样长期保留，不另存一份。
+ * @param since 含这一刻；同时给 after（上一页最后一个账户号）时，从那一个之后接着列
+ */
+export function listClosedAccounts(since = '', after?: string): { accounts: ClosedAccount[]; more: boolean } {
+  const closing = new Set((getDb().prepare('SELECT userId FROM account_closing').all() as { userId: string }[]).map(r => r.userId));
+  let unreadable = 0;
+  const rows = closedAccounts().flatMap<ClosedAccount>(({ id, deletedAt }) => {
+    const at = closingTime(deletedAt);
+    if (!at) { unreadable++; return []; }
+    return [{ accountId: id, closedAt: hourAfter(at.getTime()), status: closing.has(id) ? 'closing' : 'closed' }];
+  }).filter(a => a.closedAt > since || (a.closedAt === since && (after === undefined || a.accountId > after)))
+    .sort((a, b) => a.closedAt < b.closedAt ? -1 : a.closedAt > b.closedAt ? 1 : a.accountId < b.accountId ? -1 : 1);
+  if (unreadable) console.warn(`[closed-accounts] ${unreadable} closed account(s) left out: closing time unreadable`);
+  return { accounts: rows.slice(0, CLOSED_PAGE), more: rows.length > CLOSED_PAGE };
+}
+
 /** 一次同意：条款版本、签约公司、在哪里同意、当时看的是哪种语言的文字（桌面版等打开网页看的，不知道就是 null）。 */
 export interface TermsAgreement { version: string; company: string; source: string; textLang: 'zh' | 'en' | null }
 

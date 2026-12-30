@@ -19,12 +19,14 @@ import { listSignInChanges, noteReader, purgeSignInChanges } from '@/lib/sign-in
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import {
+  closingTime,
   findOrCreateByEmail,
   findOrCreateByPhone,
   findUserByAccount,
   findUserById,
   findUserByPhone,
   isDeletedUser,
+  listClosedAccounts,
 } from '@/lib/users';
 import { grantSignupBonus } from '@/lib/signup-grant';
 import { getBalance, getPlan } from '@/lib/wallet';
@@ -963,6 +965,13 @@ export async function POST(request: NextRequest) {
         purgeSignInChanges();
       }
       return NextResponse.json(listSignInChanges(after, body.reader !== undefined));
+    }
+    // Every account closed since a given time, for a server that was away longer than a deletion row above lasts.
+    if (action === 'closed-accounts') {
+      const { since, after } = body;
+      const at = since === undefined ? undefined : closingTime(typeof since === 'string' ? since : '');
+      if (at === null || (after !== undefined && (typeof after !== 'string' || !at))) return fail(400, 'bad_request');
+      return NextResponse.json(listClosedAccounts(at?.toISOString(), after as string | undefined));
     }
     // Shadow report about cloud users that have no account mapping; carries cloud ids only.
     if (action === 'shadow-unmapped') return NextResponse.json(recordShadowUnmapped(body as unknown as {observedAt:string;users:number;bytes:string;sample?:unknown}));
