@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getUserByToken, SESSION_COOKIE } from '@/lib/sessions';
 import { getBalance } from '@/lib/credits';
 import { listAiModels, defaultAiModel } from '@/lib/ai-models';
+import { aiRegion } from '@/lib/platform-ai/ai-region';
 import { getAiConfig } from '@/lib/ai-config';
 import { countUserTurnsToday, MAX_TURNS_PER_DAY } from '@/lib/skill-chat-store';
 
@@ -14,16 +15,17 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   const user = getUserByToken(request.cookies.get(SESSION_COOKIE)?.value);
   const { apiKey } = getAiConfig();
+  const region = aiRegion(request.headers);
   return NextResponse.json({
     configured: !!apiKey,
-    models: (await listAiModels()).map(m => ({
+    models: (await listAiModels(region)).map(m => ({
       id: m.id,
       label: m.label,
       note: m.note,
       deep: !!m.deep,
       safetyRetention: !!m.safetyRetention,
     })),
-    defaultModel: (await defaultAiModel()).id,
+    defaultModel: (await defaultAiModel(region)).id,
     balanceCents: user ? getBalance(user.id) : null,
     chatTurnsRemaining: user
       ? Math.max(0, MAX_TURNS_PER_DAY - countUserTurnsToday(user.id))

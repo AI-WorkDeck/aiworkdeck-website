@@ -3,13 +3,13 @@
 // While the editor loads: the notice can be agreed to, a failed start gives the message back, and a waiting message
 // never reaches another document. In a name field Enter means OK. Synthetic AI only.
 import assert from 'node:assert/strict';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
 
 const server=createPreviewServer({mockAI:true,testSupport:true});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const base=`http://127.0.0.1:${server.address().port}`;
-const browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:process.env.PUPPETEER_HEADLESS==='shell'?'shell':true});
+const browser=await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:process.env.PUPPETEER_HEADLESS==='shell'?'shell':true});
 const hint=page=>page.$eval('#ai-waiting',e=>e.hidden?'':e.innerText);
 const canSend=page=>page.$eval('#send-button',b=>!b.disabled);
 async function open({slow,intercept,before,lang='en'}){

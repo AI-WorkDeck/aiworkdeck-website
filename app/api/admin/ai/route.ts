@@ -1,4 +1,5 @@
-import { platformModels } from '@/lib/platform-ai/catalog';
+import { INTL_DEFAULT_MODEL, platformModels } from '@/lib/platform-ai/catalog';
+import { aiRegion, modelAllowed } from '@/lib/platform-ai/ai-region';
 import { zeroRetentionRouting } from '@/lib/platform-ai/zero-retention';
 import { platformProvider, bailianConfig, bailianConfigured } from '@/lib/platform-ai/config';
 import { NextRequest, NextResponse } from 'next/server';
@@ -156,12 +157,13 @@ export async function PUT(request: NextRequest) {
   }
 }
 
-/** 连通性测试：用当前配置发一个最小请求 */
+/** 连通性测试：用当前配置发一个最小请求；配置的模型在管理员所在地区不提供时，改测平台默认模型 */
 export async function POST(request: NextRequest) {
   if (!isAdminRequest(request)) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
-  const { apiKey, model } = getAiConfig();
+  const { apiKey, model: configured } = getAiConfig();
+  const model = modelAllowed(configured, aiRegion(request.headers)) ? configured : INTL_DEFAULT_MODEL;
   if (!apiKey) {
     return NextResponse.json({ error: 'ai_not_configured' }, { status: 503 });
   }

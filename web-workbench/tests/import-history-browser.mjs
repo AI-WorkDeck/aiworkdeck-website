@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
 import {createDocument} from '../src/docx.js';
 const out=path.resolve(process.env.AWD_BROWSER_TEST_OUTPUT||'test-results/import-history');await fs.mkdir(out,{recursive:true});
 const good=path.join(out,'local-contract.docx'),bad=path.join(out,'invalid.docx');await fs.writeFile(good,await createDocument(['Import regression','LOCAL IMPORT VERIFIED 1300']));await fs.writeFile(bad,'not a docx');
 const server=createPreviewServer({testSupport:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin=process.env.AWD_PUBLIC_ORIGIN||'http://127.0.0.1:'+server.address().port;
 const profile=await fs.mkdtemp(path.join(os.tmpdir(),'awd-import-history-'));
-const browser=await puppeteer.launch({executablePath:'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',userDataDir:profile,protocolTimeout:180000,args:['--disable-dev-shm-usage']});
+const browser=await launchBrowser({executablePath:'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',userDataDir:profile,protocolTimeout:180000,args:['--disable-dev-shm-usage']});
 const result={origin,realEngine:true,paidAI:false,steps:[]};const pass=s=>{result.steps.push(s);console.log('PASS',s)};
 try{
  const page=await browser.newPage();page.on('pageerror',e=>console.log('PAGE_ERROR',e.message));await page.setViewport({width:1440,height:1000});

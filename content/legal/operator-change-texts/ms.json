@@ -26,6 +26,18 @@
       "keep": "Cancel",
       "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
       "withdrawnOn": "Consent withdrawn on {date}."
+    },
+    "termsUpdate": {
+      "title": "Dasar Privasi telah berubah",
+      "change": "Apa yang berubah: Dasar Privasi kini menyatakan di mana butiran yang diingati AI dalam sesuatu perkara disimpan, dan bahawa tabiat peribadi yang menyebut nama atau nombor perkara itu disimpan dalam memori perkara tersebut, dan ahli projek yang lain, kecuali klien, boleh melihatnya di situ. Dasar ini juga menerangkan cara pelayan kami mencari negara atau wilayah anda daripada alamat permintaan untuk menentukan model AI yang boleh ditawarkan: hanya kod negara, bersama nombor akaun anda dan masanya, disimpan dalam memori, sehingga 6 jam.",
+      "agreeBody": "Jika anda memilih \"Setuju\", anda menerima {terms} semasa dan mengesahkan bahawa anda telah membaca {privacy} yang baharu.",
+      "declineBody": "Anda juga boleh membuat keputusan kemudian: persetujuan hanya diperlukan sebelum membuat pembayaran baharu di laman web. Semua yang lain terus berfungsi.",
+      "required": "Pilih \"Setuju\" sebelum membayar di laman web. Semua yang lain terus berfungsi.",
+      "termsLink": "Terma Perkhidmatan",
+      "privacyLink": "Dasar Privasi",
+      "agree": "Setuju",
+      "later": "Bukan sekarang",
+      "error": "Tidak berjaya disimpan. Sila cuba lagi."
     }
   },
   "companyEntity": {
