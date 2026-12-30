@@ -76,6 +76,7 @@ try{
  await page.waitForFunction(()=>!document.querySelector('[data-restore-agent]'),{timeout:30000});await saved();
  assert.equal((await read()).text,start.text,'undo of the AI edit still works');
  console.log('AI edit, then the same gestures: undo works');
+ await wait(2000); // the engine paints the ruler's markers a moment after loading a document; the next part drags one
  }
 
  // Changed: every way of editing, at every moment.
