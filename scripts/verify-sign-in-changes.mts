@@ -318,6 +318,12 @@ assert.deepEqual(seen.map(a => a.accountId).sort(), [...many.map(u => u.id), ...
 assert.deepEqual(seen.map(a => a.closedAt), seen.map(a => a.closedAt).sort());
 const recent = (await closed({ since: new Date(Date.now() - 86_400_000).toISOString() })).body.accounts as Closed[];
 assert.deepEqual(recent.map(a => a.accountId).sort(), gone3Id, 'Only closures since the given time');
+// A standard UTC time without milliseconds means the same moment; anything looser is still refused
+const page2 = { since: seen[199].closedAt, after: seen[199].accountId };
+assert.match(page2.since, /:00:00\.000Z$/);
+assert.deepEqual(await closed({ ...page2, since: page2.since.replace('.000Z', 'Z') }), await closed(page2));
+for (const since of ['2025-02-30T00:00:00Z', '2025-01-01T00:00:00', '2025-01-01T00:00Z', '2025-01-01T00:00:00+00:00', '2025-01-01T00:00:00.0Z', '2025-01-01', ''])
+  assert.equal((await closed({ since })).status, 400, since);
 for (const bad of [{ since: 'yesterday' }, { since: 5 }, { since: '2025-01-01T00:00:00.000Z', after: 5 }, { after: gone3Id[0] }])
   assert.equal((await closed(bad)).status, 400, JSON.stringify(bad));
 

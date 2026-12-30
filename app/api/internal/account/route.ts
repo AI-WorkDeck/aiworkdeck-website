@@ -969,7 +969,8 @@ export async function POST(request: NextRequest) {
     // Every account closed since a given time, for a server that was away longer than a deletion row above lasts.
     if (action === 'closed-accounts') {
       const { since, after } = body;
-      const at = since === undefined ? undefined : closingTime(typeof since === 'string' ? since : '');
+      // Milliseconds may be left out: Java writes a whole second that way
+      const at = since === undefined ? undefined : closingTime(typeof since === 'string' ? since.replace(/(:\d{2})Z$/, '$1.000Z') : '');
       if (at === null || (after !== undefined && (typeof after !== 'string' || !at))) return fail(400, 'bad_request');
       return NextResponse.json(listClosedAccounts(at?.toISOString(), after as string | undefined));
     }
