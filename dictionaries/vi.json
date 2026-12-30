@@ -1761,6 +1761,150 @@
         "Bảo mật: tăng cường kiểm tra quyền truy cập dự án và tệp. Nếu bạn tự vận hành máy chủ nhiều người dùng, vui lòng cập nhật sớm."
       ]
     },
+    "release0990": {
+      "headline": "Trang tổng quan dự án mới, và AI hỏi bạn trước khi sửa trực tiếp Word khi một thay đổi không thể được theo dõi",
+      "knownIssues": {
+        "title": "Sự cố đã biết",
+        "items": [
+          {
+            "what": "Nếu đang bật sao lưu đám mây mà bạn mở [[brand]] khi chưa sao chép xong mọi tệp lúc đổi máy tính hoặc di chuyển thư mục dự án, hoặc khi chưa kết nối trước ổ đĩa ngoài chứa dự án, bản sao lưu đám mây của các tệp bị thiếu cũng sẽ bị xóa và không thể khôi phục.",
+            "workaround": "Hãy đợi đến khi mọi tệp đã được sao chép xong rồi mới mở [[brand]]. Nếu dự án nằm trên ổ đĩa ngoài, hãy kết nối ổ đĩa trước."
+          },
+          {
+            "what": "Khi câu trả lời của AI ghi một điều luật là “đã xác minh”, điều đó không có nghĩa là mọi điều luật đều đã được tìm thấy, hay nội dung khớp với văn bản gốc.",
+            "workaround": "Điều luật có thể không được đánh dấu là “chưa xác minh” khi bạn chưa đăng nhập vào tài khoản [[brand]] (khi đó cơ sở dữ liệu pháp luật không được tra cứu), khi số dư đã hết, phiên đăng nhập đã hết hạn hoặc mất mạng, hoặc khi việc tra cứu không tìm thấy gì. Hãy đối chiếu điều luật với văn bản gốc trước khi dựa vào đó. Phiên bản tiếp theo sẽ bổ sung phần lớn các dấu còn thiếu, nhưng vẫn chưa so sánh nội dung với văn bản gốc."
+          },
+          {
+            "what": "Nếu bạn bắt đầu gõ ngay sau khi mở hoặc chuyển sang một tệp, hoặc khi máy tính phản hồi chậm, vài chữ cái đầu hoặc thậm chí cả một từ có thể không được nhập, hoặc có thể đi vào một tệp khác đang mở và được tự động lưu ở đó. Không có thông báo nào xuất hiện.",
+            "workaround": "Sau khi chuyển tệp, hãy bấm vào phần văn bản trước và đợi đến khi thấy chữ mình gõ hiện ra rồi mới gõ tiếp. Nếu thấy thiếu chữ, hãy kiểm tra cả các tệp khác đang mở. Phiên bản tiếp theo sẽ cải thiện điều này."
+          },
+          {
+            "what": "Sau khi đổi tên một thư mục, nếu bạn tạo thư mục mới bằng tên cũ, việc thêm một tệp có tên đã dùng trong thư mục đã đổi tên có thể báo “đã có tệp trùng tên”.",
+            "workaround": "Đặt tên khác cho tệp là thêm được. (Chỉ áp dụng cho dự án lưu tệp bên trong ứng dụng.)"
+          },
+          {
+            "what": "Nếu bạn đổi vài chữ bên trong một siêu liên kết khi đang bật theo dõi thay đổi, phần còn lại của liên kết đó có thể không còn bấm được sau khi bạn lưu tài liệu Word.",
+            "workaround": "Bản thân phần chữ vẫn được giữ; hãy thêm lại liên kết."
+          },
+          {
+            "what": "Trong tài liệu Word đang theo dõi thay đổi, việc xóa số trang hoặc trường tự động khác nằm sát một siêu liên kết rồi lưu có thể, trong một số ít trường hợp, tạo ra tệp không mở được.",
+            "workaround": "Lỗi này sẽ được sửa trong một phiên bản sau."
+          },
+          {
+            "what": "Khi tài liệu được đặt ở chế độ chỉ cho phép bình luận, các chỉnh sửa của AI thất bại và ngăn chỉ hiện một thông báo lỗi bằng tiếng Anh.",
+            "workaround": "Phần chữ không bị thay đổi."
+          },
+          {
+            "what": "Bấm “Lấy tệp” lần nữa cho cùng một tệp trên đám mây sẽ lưu thêm một bản và tính phí truyền tệp thêm một lần.",
+            "workaround": "Bản đầu tiên không thay đổi."
+          },
+          {
+            "what": "Nếu lời nhắc đồng ý xử lý dữ liệu xuyên biên giới hiện ra và bạn bắt đầu cuộc trò chuyện mới thay vì đồng ý, phần chữ bạn đã viết vẫn nằm trong ô nhập của cuộc trò chuyện mới.",
+            "workaround": "Nội dung đó chưa được gửi và không bị tính phí; hãy xóa nếu bạn không cần."
+          },
+          {
+            "what": "Khi trang tổng quan dự án hiện “Chưa lưu”, nội dung bạn vừa gõ chỉ tồn tại trong cửa sổ hiện tại. Nếu ứng dụng bị buộc thoát, máy tính bị treo hoặc mất điện, nội dung đó sẽ mất.",
+            "workaround": "Trước hết hãy bấm “Lưu lại”, hoặc sao chép phần chữ sang nơi khác."
+          },
+          {
+            "what": "Nếu bạn đánh dấu bước tiếp theo cũ là đã xong trong khi bước mới vẫn chưa được lưu, trang tổng quan dự án báo nhầm “Chưa lưu: đã bị thay đổi ở nơi khác”.",
+            "workaround": "Phần chữ mới của bạn vẫn còn; bấm “Lưu lại” để lưu."
+          },
+          {
+            "what": "Sau khi một tài liệu bạn đã sửa trong Word được gửi về máy tính, dự án hiển thị đó là một tệp đã thay đổi kể từ phiên bản trước.",
+            "workaround": "Nội dung không bị ảnh hưởng."
+          },
+          {
+            "what": "Nếu khi lưu vẫn hiện “Một ô vẫn đang được nhập. Nhấn Enter rồi lưu lại”",
+            "workaround": "Hãy nhập xong, nhấn Enter, rồi lưu và đóng tệp."
+          },
+          {
+            "what": "Trong câu trả lời của AI, thứ trong tuần ghi cạnh ngày tháng đôi khi bị sai.",
+            "workaround": "Hãy căn cứ vào ngày, và đối chiếu các thời hạn quan trọng với lịch hoặc tài liệu gốc."
+          },
+          {
+            "what": "Số tiền do AI tự tính, chẳng hạn tiền phạt hoặc tiền lãi, có thể sai, và đôi khi xuất hiện trong bản nháp dù không được yêu cầu.",
+            "workaround": "Hãy kiểm tra lại phép tính trước khi sử dụng."
+          },
+          {
+            "what": "Kết quả của tác vụ theo lịch có thể mô tả một thư mới soạn là đã gửi, hoặc tính thời hạn từ thư đó.",
+            "workaround": "Trước hết hãy kiểm tra biên nhận hoặc bản gốc."
+          },
+          {
+            "what": "Tác vụ theo lịch chỉ được thiết lập sau khi thẻ của nó hiện ra và bạn xác nhận.",
+            "workaround": "Nếu không có thẻ nào hiện ra thì chưa có gì được lên lịch; hãy yêu cầu lại bằng cách diễn đạt khác."
+          },
+          {
+            "what": "Hiện tại, tác vụ theo lịch không đọc bộ nhớ dự án hay cơ sở tri thức của nhóm.",
+            "workaround": "Để tác vụ biết bạn đại diện cho bên nào, hãy ghi vào “Hồ sơ” của trợ lý hoặc vào nội dung tác vụ trên trang của tác vụ."
+          },
+          {
+            "what": "Đôi khi trợ lý nói đã ghi nhớ điều gì đó nhưng thực tế chưa được lưu.",
+            "workaround": "Để trợ lý ghi nhớ, hãy viết “Ghi nhớ: …”; những gì đã lưu được hiển thị trên trang Bộ nhớ."
+          },
+          {
+            "what": "Việc cần làm tạo trong dự án tạm thời chưa xuất hiện trong Việc cần làm của tôi hay lịch, và không nhắc bạn.",
+            "workaround": "Chúng hoạt động bình thường sau khi dự án tạm thời được chuyển thành dự án thường."
+          },
+          {
+            "what": "Sau khi AI làm xong một bản trình bày, cuộc trò chuyện và danh sách tệp có thể không tự cập nhật, nên trông như AI vẫn đang làm.",
+            "workaround": "Mở lại cuộc trò chuyện từ Lịch sử hội thoại, rồi bấm Tổng quan và quay lại Tệp để xem kết quả."
+          },
+          {
+            "what": "Trên trang quốc tế, hiện chưa tạo được bản trình bày có hình ảnh: chọn “Ảnh HD (Được khuyến nghị)” hay “Có thể chỉnh sửa (Beta)” trên thẻ xác nhận đều dừng ở trạng thái đang xử lý.",
+            "workaround": "Để có bản trình bày, hãy nói với AI: “Hãy làm một bản trình bày không có hình ảnh, từng trang chiếu một, bằng trình soạn trang chiếu.”"
+          },
+          {
+            "what": "Trên trang Trung Quốc, nếu tài khoản của bạn không có dung lượng đám mây, việc lấy tệp từ máy tính khác hoặc gửi tệp sang máy tính khác ngay trong ngăn Word sẽ bị từ chối.",
+            "workaround": ""
+          },
+          {
+            "what": "Nếu ngăn Word của bạn đã mở từ trước ngày 30 tháng 12, hãy đóng rồi mở lại trước khi lấy tệp từ máy tính khác.",
+            "workaround": "Trong ngăn cũ như vậy, bấm lại khi đang truyền có thể khiến phí truyền bị tính lần thứ hai; khoản phí cho lần không được lưu sẽ tự động được hoàn lại sau 7 ngày."
+          }
+        ]
+      },
+      "items": [
+        "Trang tổng quan dự án mới: trên cùng là một việc cần làm ngay (một trong các tác vụ còn mở, “Bước tiếp theo” của bạn, hoặc tệp mới nhất). Bên dưới, “Tác vụ khác”, “Tệp gần đây” và “Hội thoại gần đây” hiện ra tùy theo dự án đang có gì, mỗi danh sách lúc đầu hiển thị tối đa 5 mục. Cột bên trái chỉ còn thông tin vụ việc và hoạt động. Dự án chưa có gì thì chỉ hiện một vùng thả tệp.",
+        "Khi dự án đã có tệp, bạn có thể kéo tệp hoặc thư mục vào trang tổng quan dự án để nhập vào dự án hiện tại. Chúng được sao chép; bản gốc vẫn ở nguyên chỗ cũ. Nếu trong dự án đã có tệp trùng tên, bạn được thông báo và không có gì bị ghi đè.",
+        "Nếu thông tin vụ việc chưa được lưu, bạn được hỏi trước khi rời trang hoặc thoát: “Ở lại đây” hoặc “Không lưu, rời đi”.",
+        "Cài đặt › Tài khoản có thêm danh sách “Mức sử dụng gần đây”. Số tiền lấy từ khoản trừ thực tế của trang web được hiển thị là đã tính phí; các khoản còn lại được ghi là ước tính. Lượt sử dụng vừa kết thúc mà chưa có số tiền hiển thị “Đang chờ thanh toán”; nếu sau đó vẫn chưa có, sẽ hiển thị “Chưa có số tiền”.",
+        "Khi AI sửa một tệp Word mà một thay đổi không thể giữ dấu theo dõi, AI hỏi bạn có sửa trực tiếp hay không, thay vì lặng lẽ sửa. Điều này áp dụng như nhau trong ngăn Word và trong trình soạn thảo của ứng dụng. Khi xóa hàng hoặc cột của bảng trong trình soạn thảo của ứng dụng, thẻ xác nhận cho biết bước này không được theo dõi và có thể hoàn tác trước khi bạn đóng tệp.",
+        "Nếu một số tiền phạt hoặc tiền lãi do AI viết ra không tìm thấy trong các tệp AI đọc được hay trong lời của chính bạn, sẽ có ghi chú rằng số đó có thể do AI tính và cần được kiểm tra trước khi dùng. Với tác vụ theo lịch và đề xuất sửa đổi, ghi chú nằm ở đầu báo cáo, không đưa vào bản nháp.",
+        "(Chỉ trang Trung Quốc) Khi trang web cung cấp danh sách nơi xử lý, các mô hình được chia nhóm thành “Nội dung ở lại Trung Quốc đại lục” và “Nội dung có thể rời Trung Quốc đại lục”. Bạn chỉ được hỏi đồng ý khi chọn một mô hình mà nội dung có thể rời Trung Quốc đại lục và bạn chưa đồng ý, không còn hỏi khi đăng nhập. Tiện ích Office cũng hoạt động như vậy.",
+        "(Chỉ trang Trung Quốc) Từ phiên bản này, việc bạn đồng ý hoặc rút lại đồng ý đối với “Nội dung AI có thể được xử lý bên ngoài Trung Quốc đại lục” cũng được ghi lại trên trang web để làm bằng chứng. Nếu bạn đã đồng ý trên máy tính này, việc đó được ghi lại một lần.",
+        "(Chỉ trang quốc tế) Thông thường bạn bị tính không quá giá hiển thị trong danh sách mô hình. Các mô hình ghi “Giá tham khảo” có thể tốn hơn.",
+        "Bảng Excel và tệp Word nhúng trong một tệp Word không còn bị mất khi bạn lưu. Một số ít trường hợp vẫn chưa giữ được, cùng các tệp có macro và tệp mẫu, sẽ mở ở chế độ chỉ đọc kèm lý do.",
+        "PowerPoint và Excel chỉ hiện “Đã lưu” sau khi nội dung thực sự được ghi vào tệp. Nếu khi bạn lưu, nội dung đang nhập trong một ô Excel không thể được chốt, sẽ hiện “Một ô vẫn đang được nhập. Nhấn Enter rồi lưu lại”. Bấm vào khung giữ chỗ trống trên trang chiếu không còn bị tính là một thay đổi.",
+        "Việc rà soát hợp đồng chỉ yêu cầu đánh dấu vấn đề không còn làm thay đổi phần chữ.",
+        "Tính năng che thông tin ít nhận nhầm các cách diễn đạt thông thường trong hợp đồng hơn, nhận ra nhiều cách gọi các bên hơn, và đọc thông báo công bố và tệp PDF chính xác hơn. Các mục chưa chắc chắn được liệt kê riêng trong bản xem trước để bạn kiểm tra.",
+        "Các nút gợi ý bên dưới câu trả lời được đối chiếu với cuộc trò chuyện và tài liệu hiện tại về tên riêng và số liệu cụ thể, và gợi ý không có căn cứ bị lọc bỏ. Khi bạn hoàn tác một chỉnh sửa của AI, các gợi ý cũ được bỏ đi.",
+        "Ngày tháng viết kèm giờ trong tệp nay đã được nhận ra, và ứng dụng tính sẵn thứ trong tuần để AI sử dụng. “Một tuần tới” nghĩa là bảy ngày kể từ hôm nay; “tuần sau” vẫn là từ thứ Hai đến Chủ nhật.",
+        "Tác vụ theo lịch chạy trên mô hình được chọn trên thẻ tác vụ và không còn lặng lẽ đổi mô hình. Nếu mô hình đó không còn được cung cấp trên trang của bạn, tác vụ tạm dừng và cho biết lý do. Ngoại lệ: khi bạn nâng cấp lên phiên bản này, các tác vụ cũ đặt ở mô hình mà trang của bạn không còn cung cấp sẽ chuyển sang mô hình mặc định thay vì tạm dừng.",
+        "Trong cuộc trò chuyện với trợ lý, khi bạn yêu cầu rõ ràng trợ lý ghi nhớ điều gì mà điều đó không được lưu vào bộ nhớ, ghi chú “chưa được lưu” sẽ nằm ở đầu câu trả lời nếu có thể. Điều học được trong một vụ việc chỉ ở lại trong vụ việc đó, và ký ức đã xóa không còn được dùng. Tên gọi tắt của vụ việc và các bên được nhận ra; nếu không có, tên đầy đủ được giữ nguyên.",
+        "Phép tính trong câu trả lời của AI được kiểm tra lại: nếu một phép tính đọc được đầy đủ bị lệch mười lần, AI được yêu cầu sửa; nếu vẫn sai, cuối câu trả lời sẽ đề nghị bạn kiểm tra.",
+        "Ước tính chi phí dựa trên mô hình thực sự được gửi đến. Nếu không biết mô hình, bạn được thông báo là không thể ước tính.",
+        "Không còn gọi thêm mô hình, và không tính thêm phí, chỉ để đoán loại vụ việc.",
+        "Khi không có LibreOffice, việc chuyển đổi một tệp Word, Excel hoặc PowerPoint sang PDF dùng bộ máy tích hợp của ứng dụng.",
+        "Nếu bạn dùng dịch vụ chuyển lời nói thành văn bản của nền tảng mà chưa xác nhận thông báo về chuyển lời, “Tạo phụ đề” sẽ hiện thông báo đó ngay.",
+        "Tự động gợi ý khi viết ít bỏ mất các gợi ý tiếng Trung đúng hơn. (Chỉ trang quốc tế) Tự động gợi ý trên kênh của nền tảng đã hoạt động trở lại.",
+        "Trong dự án trên đám mây chính thức, trước khi AI tạo tệp, hệ thống kiểm tra dung lượng đám mây của bạn; nếu việc tạo thất bại, không để lại tệp làm dở, và nếu không có dung lượng đám mây, bạn được thông báo.",
+        "Đóng tài khoản hoặc xóa dự án nay cũng xóa các liên kết kho GitHub hoặc Gitee và mã truy cập do tiện ích lưu lại.",
+        "Khi tài liệu gửi về từ ngăn Word thay thế bản trong dự án, có thêm lớp bảo vệ giữ lại nội dung cũ. Mỗi tệp chỉ giữ một bản, và khi tài liệu được gửi về liên tiếp trong thời gian ngắn, bản vừa bị thay có thể không được giữ. Đây không phải lịch sử phiên bản đầy đủ.",
+        "(Chỉ trang Trung Quốc) Tính năng phân loại ảnh từ điện thoại và tự động rà soát văn bản đã hoạt động trở lại.",
+        "(Chỉ trang quốc tế) Cài đặt quyền riêng tư nay bao gồm việc chọn trước công cụ, phân loại phản hồi và hình ảnh tham chiếu thẩm định. Hình ảnh tham chiếu thẩm định chưa được cung cấp trên kênh của nền tảng quốc tế.",
+        "Bản web và bản máy chủ nhóm: mục yêu thích và nhật ký công việc tuân theo quyền của dự án, và quản trị viên quản lý số liệu thống kê và cài đặt. Thành viên là khách hàng chỉ thấy tiêu đề, trạng thái và ngày của tác vụ. Trang ghi rõ nhật ký công việc được lưu trên máy chủ trong 180 ngày. Máy chủ chưa thiết lập mô hình sẽ báo rõ.",
+        "Thông báo về quyền riêng tư giải thích AI ghi nhớ những gì.",
+        "Tệp nhận từ điện thoại hoặc thiết bị khác không còn ghi đè tệp trùng tên trong dự án, và “Lấy tệp” cũng không còn ghi đè. Nếu cùng một lượt truyền đến hai lần, chỉ được lưu một lần.",
+        "Sau khi “Lấy tệp” vào dự án hiện tại, danh sách tệp được làm mới ngay.",
+        "Việc đọc bản ghi lời cuộc họp qua tiện ích họp không còn dừng giữa chừng.",
+        "Trên Windows, trình đơn tệp nay ghi “Hiện trong Explorer” để mở thư mục chứa tệp, thay vì cách gọi của Mac. Nếu không mở được thư mục, thông báo cũng dùng đúng tên theo hệ điều hành của bạn.",
+        "Sửa tệp Excel trong khi tệp đang tải lên nay hiển thị đúng trạng thái lưu.",
+        "Ứng dụng có thể thoát ngay cả khi dịch vụ cục bộ của nó đã dừng.",
+        "Trên dữ liệu nâng cấp từ 0.96.0, việc trích xuất nhiều cột bị lỗi máy chủ. Đã sửa.",
+        "Câu hỏi bị giữ lại do lời nhắc đồng ý xử lý dữ liệu xuyên biên giới không còn hiển thị là gửi thất bại."
+      ]
+    },
     "release0960": {
       "headline": "Nâng cấp lõi tài liệu hỗ trợ tô nền chú thích, nguồn cập nhật dự phòng tại Trung Quốc đại lục và bảng AI gọn gàng hơn",
       "items": [
