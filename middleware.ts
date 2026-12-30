@@ -100,8 +100,8 @@ function handleApiCors(request: NextRequest): NextResponse {
 const LOCALE_FREE_PAGES = ['/captcha-embed', '/mobile-account', '/web', '/app', '/update'];
 
 /**
- * The page "my computers" (web-workbench/remote.html). It is a static file, so the switch that turns the
- * remote workbench on (AWD_REMOTE_WORKBENCH_ENABLED, also read by app/api/web/agent-session) is checked here.
+ * The page "my computers" (web-workbench/remote.html). It is also a static file, so the switch that
+ * turns the remote workbench on (AWD_REMOTE_WORKBENCH_ENABLED, also read by app/api/web/agent-session) is checked here.
  */
 function isRemoteWorkbenchPage(pathname: string) {
     let path = pathname;
@@ -173,8 +173,14 @@ export function middleware(request: NextRequest) {
     const optIn = handleSiteOptIn(request);
     if (optIn) return optIn;
 
-    if (process.env.AWD_REMOTE_WORKBENCH_ENABLED !== '1' && isRemoteWorkbenchPage(pathname)) {
-        return NextResponse.rewrite(new URL(`/${resolveRequestLocale(request)}/not-offered`, request.url));
+    if (isRemoteWorkbenchPage(pathname)) {
+        if (process.env.AWD_REMOTE_WORKBENCH_ENABLED !== '1') {
+            return NextResponse.rewrite(new URL(`/${resolveRequestLocale(request)}/not-offered`, request.url));
+        }
+        // One address for the page: only /web/remote may connect to the cloud backend (headers in next.config.ts).
+        if (pathname === '/web/remote.html') {
+            return NextResponse.redirect(new URL(`/web/remote${request.nextUrl.search}`, request.url), 307);
+        }
     }
 
     if (LOCALE_FREE_PAGES.some(p => pathname === p || pathname.startsWith(`${p}/`))) {
