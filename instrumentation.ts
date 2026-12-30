@@ -15,6 +15,7 @@ export async function register() {
         const { purgeSignInChanges } = await import('@/lib/sign-in-changes');
         const { purgeContactLogs } = await import('@/lib/contact-logs');
         const { purgeOldConsents } = await import('@/lib/web-ai/consent');
+        const { reconcileStale } = await import('@/lib/web-ai/service');
         const { finishClosings } = await import('@/lib/account-closing');
         const { clearExpiredResponses } = await import('@/lib/gateway/idempotency');
         const { purgeFinishedRequests } = await import('@/lib/account-requests');
@@ -23,6 +24,8 @@ export async function register() {
             // 接着做没做完的注销收尾，并发出相关告警
             finishClosings().catch(() => {});
             finishKeyReplacements().catch(() => {});
+            // 网页版 AI：没人回来看的请求也按时结算或退款，不占名额
+            reconcileStale().catch(() => {});
             try { purgeSignInChanges(); } catch { /* next minute */ }
             // 到期的发送记录、登录失败记录与过期验证码；不是每个站都挂了每小时的对账任务
             try { purgeContactLogs(); } catch { /* next minute */ }

@@ -4,13 +4,13 @@ import { NextRequest } from 'next/server';
 import { getAiConfig,getExchangeRateInfo } from '@/lib/ai-config';
 import { getSpendableBalance } from '@/lib/credits';
 import { getTrialBalance } from '@/lib/trial';
-import { getDb } from '@/lib/db';
 import { siteConfig } from '@/lib/site-config';
 import { authorize,failure,json,languageOf } from '@/lib/web-ai/http';
 import { AGENT_LIMITS } from '@/web-workbench/src/agent-contract.js';
 import { LIMITS,reserveUsd,WEB_MODEL,WebError } from '@/lib/web-ai/contract';
 import { reservePrice } from '@/lib/web-ai/provider';
 import { consentState } from '@/lib/web-ai/consent';
+import { openRequest } from '@/lib/web-ai/store';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
 export async function GET(request:NextRequest) {
@@ -28,8 +28,8 @@ export async function GET(request:NextRequest) {
     let user;
     try {user=authorize(request);}catch(e){if(e instanceof WebError && e.code==='unauthorized')return json({...common,authenticated:false,aiEnabled:false,agentEnabled:false,reason:'unauthorized',agentReason:'unauthorized'});throw e;}
     const spendableCents=getSpendableBalance(user.id);
-    const active=getDb().prepare("SELECT requestId,state FROM web_ai_request WHERE userId=? AND state IN ('reserved','submitted','usage_pending')").get(user.id);
+    const {active,busy}=openRequest(user.id);
     const consent=consentState(user.id),blocked=consent?.required===true;
-    return json({...common,authenticated:true,consent,agentEnabled:enabled&&!blocked&&spendableCents>=agentMaxChargeCents&&!active,agentReason:!enabled?'ai_unavailable':blocked?'consent_required':active?'busy':spendableCents<agentMaxChargeCents?'no_credits':null,aiEnabled:enabled&&!blocked&&spendableCents>=maxChargeCents&&!active,reason:!enabled?'ai_unavailable':blocked?'consent_required':active?'busy':spendableCents<maxChargeCents?'no_credits':null,spendableCents,trial:getTrialBalance(user.id),activeRequest:active??null});
+    return json({...common,authenticated:true,consent,agentEnabled:enabled&&!blocked&&spendableCents>=agentMaxChargeCents&&!busy,agentReason:!enabled?'ai_unavailable':blocked?'consent_required':busy?'busy':spendableCents<agentMaxChargeCents?'no_credits':null,aiEnabled:enabled&&!blocked&&spendableCents>=maxChargeCents&&!busy,reason:!enabled?'ai_unavailable':blocked?'consent_required':busy?'busy':spendableCents<maxChargeCents?'no_credits':null,spendableCents,trial:getTrialBalance(user.id),activeRequest:active});
   }catch(e){return failure(e,lang);}
 }

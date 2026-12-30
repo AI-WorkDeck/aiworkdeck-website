@@ -24,8 +24,8 @@ export async function syncExistingQuota(userId:string, strict=false) {
 export async function reconcile(userId:string,requestId:string):Promise<WebRequestRow|undefined> {
   let row=getRequest(userId,requestId); if(!row)return;
   const age=Date.now()-Date.parse(row.updatedAt);
-  if(row.state==='reserved' && age>180_000) {releaseRequest(userId,requestId,'quota_sync_failed');return getRequest(userId,requestId);}
-  if(row.state==='submitted' && age>180_000) {markPending(userId,requestId);row=getRequest(userId,requestId)!;}
+  if(row.state==='reserved' && age>ABANDONED_MS) {releaseRequest(userId,requestId,'quota_sync_failed');return getRequest(userId,requestId);}
+  if(row.state==='submitted' && age>ABANDONED_MS) {markPending(userId,requestId);row=getRequest(userId,requestId)!;}
   const overdue=Date.now()-Date.parse(row.createdAt)>=RECONCILIATION_DEADLINE_MS;
   if(row.state!=='usage_pending')return row;
   if(!row.generationId || age<30_000)return overdue?refundUnverified(userId,requestId):row;
@@ -34,6 +34,23 @@ export async function reconcile(userId:string,requestId:string):Promise<WebReque
   if(!getDb().prepare("UPDATE web_ai_request SET updatedAt=? WHERE userId=? AND requestId=? AND updatedAt=? AND state='usage_pending'").run(new Date().toISOString(),userId,requestId,row.updatedAt).changes)return row;
   try {const cost=await generationCost(apiKey,row.generationId);if(cost!==null){settleRequest(userId,requestId,cost);await syncExistingQuota(userId).catch(()=>undefined);}}catch{/* Unknown usage remains reserved. */}
   return overdue?refundUnverified(userId,requestId):getRequest(userId,requestId);
+}
+/** Longer than any running request (LIMITS.timeoutMs): the process that ran it is gone. */
+const ABANDONED_MS=180_000;
+let sweeping=false;
+/**
+ * Runs every minute in the server (instrumentation.ts), so nobody has to come back to the page: requests cut off by a restart
+ * stop counting as running, open costs are asked for again, and overdue ones are refunded. Same steps and guards as a status query.
+ */
+export async function reconcileStale() {
+  if(sweeping)return; sweeping=true;
+  try {
+    const before=(ms:number)=>new Date(Date.now()-ms).toISOString();
+    const rows=getDb().prepare(`SELECT userId,requestId FROM web_ai_request WHERE (state IN ('reserved','submitted') AND updatedAt<?)
+      OR (state='usage_pending' AND (createdAt<=? OR (generationId IS NOT NULL AND updatedAt<=?))) ORDER BY createdAt LIMIT 100`)
+      .all(before(ABANDONED_MS),before(RECONCILIATION_DEADLINE_MS),before(30_000)) as {userId:string;requestId:string}[];
+    for(const row of rows)try{await reconcile(row.userId,row.requestId);}catch{console.warn('[web-ai] reconcile failed',{requestId:row.requestId});}
+  } finally {sweeping=false;}
 }
 export function responseStream(userId:string,input:WebInput,apiKey:string) {
   const encoder=new TextEncoder(); let detached=false;

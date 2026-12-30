@@ -44,7 +44,8 @@ const { createSession, SESSION_COOKIE, getUserByToken } = await import('@/lib/se
 const { deleteAccount, findDeletionBlocker, tombstoneUserId } = await import('@/lib/account-deletion');
 const { __setFetchForTests: setMgmtFetch } = await import('@/lib/openrouter-mgmt');
 const { LIMITS, WEB_MODEL, PRICE_CAP, AGENT_RESERVE_USD, validateInput, messagesFor, WebError } = await import('@/lib/web-ai/contract');
-const { reserveRequest, getRequest, markSubmitted, markPending, settleRequest, releaseRequest, refundUnverified, hasUsedWebAi, RECONCILIATION_DEADLINE_MS } = await import('@/lib/web-ai/store');
+const { reserveRequest, getRequest, markSubmitted, markPending, settleRequest, releaseRequest, refundUnverified, hasUsedWebAi, RECONCILIATION_DEADLINE_MS, SITE_RUNNING_LIMIT, USER_PENDING_LIMIT } = await import('@/lib/web-ai/store');
+const { reconcileStale } = await import('@/lib/web-ai/service');
 const { validateToolCall, validateToolResult } = await import('@/web-workbench/src/agent-contract.js');
 const { streamCompletion, generationCost, ProviderRejected } = await import('@/lib/web-ai/provider');
 const { POST } = await import('@/app/api/web/chat/route');
@@ -94,6 +95,7 @@ async function events(response: Response): Promise<Event[]> {
   assert.match(response.headers.get('content-type') ?? '', /text\/event-stream/);
   return (await response.text()).split('\n\n').filter(b => b.startsWith('event: ')).map(b => { const lines = b.split('\n'); return { event: lines[0].slice(7), data: JSON.parse(lines[1].slice(6)) }; });
 }
+const settleRequestSafe = (userId: string, id: string) => { try { settleRequest(userId, id, 0.03); return true; } catch { return false; } };
 const rowCount = () => (db.prepare('SELECT COUNT(*) n FROM web_ai_request').get() as { n: number }).n;
 
 try {
@@ -218,7 +220,9 @@ try {
     assert.equal(getBalance(a.id), 100 - row.reserveCents);
     assert.throws(() => releaseRequest(a.id, b.requestId, 'timeout'), /uncertain/);
     await errorIs(await POST(request(b, a)), 'request_exists', 409);
-    await errorIs(await POST(request(input(), a)), 'busy', 409);
+    // The answer is finished; only its cost is open. That must not lock the user out (its hold stays in place).
+    const next = input(); reserveRequest(a.id, next, 1, 1); releaseRequest(a.id, next.requestId, 'synthetic-release');
+    assert.equal(getBalance(a.id), 100 - row.reserveCents);
     generationReply = id => Response.json({ data: { id, total_cost: 0.02 } });
     db.prepare('UPDATE web_ai_request SET updatedAt=? WHERE userId=? AND requestId=?').run(new Date(Date.now() - 31_000).toISOString(), a.id, b.requestId);
     const receipt = await (await status(getReq(`/api/web/requests/${b.requestId}`, a), { params: Promise.resolve({ requestId: b.requestId }) })).json();
@@ -399,7 +403,7 @@ try {
     try {
       assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as {v:number}).v, 37);
       closeDb(); db = getDb();
-      assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as {v:number}).v, 82);
+      assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as {v:number}).v, 83);
       assert.deepEqual(db.prepare('SELECT * FROM web_ai_request ORDER BY userId,requestId').all(), requests);
       assert.deepEqual(db.prepare('SELECT COUNT(*) n FROM wallet_ledger').get(), ledgers);
       for (const table of laterTables) {
@@ -710,6 +714,97 @@ try {
     assert.equal(cap.reason, null);
     assert.equal(getBalance(other.id), 100); assert.equal(providerCalls, before);
     assert.throws(() => settleRequest(a.id, b.requestId, 0.01), /submitted/, 'A late receipt must not silently charge a refunded user');
+  });
+  // ---- One user's or the site's open costs never report "busy" to people who are not waiting for an answer ----
+  const holds = (userId: string) => (db.prepare("SELECT COALESCE(SUM(reserveCents),0) n FROM web_ai_request WHERE userId=? AND state IN ('reserved','submitted','usage_pending')").get(userId) as { n: number }).n;
+  const charged = (userId: string) => (db.prepare('SELECT COALESCE(SUM(chargedCents),0) n FROM web_ai_request WHERE userId=?').get(userId) as { n: number }).n;
+  const pend = (a: Account, now?: string) => { const b = input(); reserveRequest(a.id, b, 1, 1, now); markSubmitted(a.id, b.requestId); markPending(a.id, b.requestId); return b; };
+  const busy = (http: number) => (e: unknown) => e instanceof WebError && e.code === 'busy' && e.status === http;
+  /** Earlier cases leave open rows behind on purpose; these cases count the whole site. */
+  const clearOpen = () => { for (const r of db.prepare("SELECT userId,requestId FROM web_ai_request WHERE state IN ('reserved','submitted','usage_pending')").all() as { userId: string; requestId: string }[]) releaseRequest(r.userId, r.requestId, 'synthetic-release', true); };
+  await check('Requests that only wait for their cost take no place on the site', () => {
+    clearOpen();
+    for (let i = 0; i < 40; i++) pend(user(100));
+    const a = user(100), b = input();
+    assert.equal(reserveRequest(a.id, b, 1, 1).state, 'reserved');
+    clearOpen();
+  });
+  await check('The site limit counts answers being generated: 32 run, the next is refused without a hold, a finished one frees a place', () => {
+    clearOpen();
+    const running = Array.from({ length: SITE_RUNNING_LIMIT }, () => { const a = user(100), b = input(); reserveRequest(a.id, b, 1, 1); markSubmitted(a.id, b.requestId); return { a, b }; });
+    const late = user(100), b = input();
+    assert.equal(SITE_RUNNING_LIMIT, 32); assert.throws(() => reserveRequest(late.id, b, 1, 1), busy(429)); assert.equal(getBalance(late.id), 100);
+    markPending(running[0].a.id, running[0].b.requestId);
+    assert.equal(reserveRequest(late.id, b, 1, 1).state, 'reserved');
+    clearOpen();
+  });
+  await check('A user with open costs keeps every hold: at most 3 open, never more than the balance, each charged once in any order', async () => {
+    const a = user(100), rows = [pend(a), pend(a), pend(a)], held = holds(a.id);
+    assert.equal(getBalance(a.id), 100 - held); assert.equal(held, rows.reduce((n, b) => n + getRequest(a.id, b.requestId)!.reserveCents, 0));
+    assert.equal(USER_PENDING_LIMIT, 3); assert.throws(() => reserveRequest(a.id, input(), 1, 1), busy(409)); assert.equal(getBalance(a.id), 100 - held);
+    let cap = await (await capabilities(getReq('/api/web/capabilities', a))).json();
+    assert.equal(cap.reason, 'busy'); assert.equal(cap.aiEnabled, false); assert.equal(cap.activeRequest.state, 'usage_pending');
+    settleRequest(a.id, rows[1].requestId, 0.02);
+    cap = await (await capabilities(getReq('/api/web/capabilities', a))).json();
+    assert.equal(cap.reason, null); assert.equal(cap.aiEnabled, true); assert.ok(cap.activeRequest, 'the open cost can still be looked up');
+    // A new answer runs while two costs are open; a second one at the same time is still refused.
+    const next = input(); reserveRequest(a.id, next, 1, 1); assert.throws(() => reserveRequest(a.id, input(), 1, 1), busy(409));
+    cap = await (await capabilities(getReq('/api/web/capabilities', a))).json(); assert.equal(cap.reason, 'busy'); assert.equal(cap.activeRequest.requestId, next.requestId);
+    markSubmitted(a.id, next.requestId); settleRequest(a.id, next.requestId, 0.03);
+    settleRequest(a.id, rows[2].requestId, 0.01); settleRequest(a.id, rows[0].requestId, 0.01);
+    for (const b of [...rows, next]) settleRequest(a.id, b.requestId, 0.05);
+    assert.equal(charged(a.id), 7); assert.equal(getBalance(a.id), 93); assert.equal(holds(a.id), 0);
+
+    const reserveCents = getRequest(a.id, next.requestId)!.reserveCents, poor = user(reserveCents * 2 - 1); pend(poor);
+    assert.throws(() => reserveRequest(poor.id, input(), 1, 1), (e: unknown) => e instanceof WebError && e.code === 'no_credits');
+    assert.equal(getBalance(poor.id), reserveCents - 1);
+  });
+  await check('Nobody has to come back: stale requests are settled, released or refunded by the server, each exactly once', async () => {
+    clearOpen();
+    const past = (ms: number) => new Date(Date.now() - ms).toISOString();
+    const age = (a: Account, b: WebInput, ms: number) => db.prepare('UPDATE web_ai_request SET createdAt=?,updatedAt=? WHERE userId=? AND requestId=?').run(past(ms), past(ms), a.id, b.requestId);
+    const known = user(100), kb = pend(known); age(known, kb, 40_000); db.prepare('UPDATE web_ai_request SET generationId=? WHERE requestId=?').run('gen-late', kb.requestId);
+    const lost = user(100), lb = pend(lost); age(lost, lb, RECONCILIATION_DEADLINE_MS + 1000);
+    // The server stopped in the middle: one before and one after the request was sent.
+    const unsent = user(100), ub = input(); reserveRequest(unsent.id, ub, 1, 1); age(unsent, ub, 181_000);
+    const cut = user(100), cb = input(); reserveRequest(cut.id, cb, 1, 1); markSubmitted(cut.id, cb.requestId); age(cut, cb, 181_000);
+    const live = user(100), vb = input(); reserveRequest(live.id, vb, 1, 1); markSubmitted(live.id, vb.requestId); age(live, vb, 100_000);
+    const fresh = user(100), fb = pend(fresh);
+    generationReply = id => id === 'gen-late' ? Response.json({ data: { id, total_cost: 0.02 } }) : new Response('{}', { status: 404 });
+    const before = providerCalls;
+    await Promise.all([reconcileStale(), reconcileStale()]); await reconcileStale();
+    const state = (a: Account, b: WebInput) => getRequest(a.id, b.requestId)!.state;
+    assert.equal(state(known, kb), 'settled'); assert.equal(getBalance(known.id), 98);
+    assert.equal(state(lost, lb), 'refunded_pending'); assert.equal(getBalance(lost.id), 100);
+    assert.equal(state(unsent, ub), 'released'); assert.equal(getBalance(unsent.id), 100);
+    assert.equal(state(cut, cb), 'usage_pending'); assert.ok(getBalance(cut.id) < 100, 'sent, cost unknown: the hold stays until the deadline');
+    assert.equal(state(live, vb), 'submitted', 'an answer still being generated is left alone'); assert.equal(state(fresh, fb), 'usage_pending');
+    age(cut, cb, RECONCILIATION_DEADLINE_MS + 1000); await reconcileStale();
+    assert.equal(state(cut, cb), 'refunded_pending'); assert.equal(getBalance(cut.id), 100);
+    assert.equal(providerCalls, before, 'recovery never generates again');
+    clearOpen();
+  });
+  await check('Random interleaving of 6 users: no balance below zero, nothing charged twice or missed', () => {
+    clearOpen();
+    let seed = 20261229; const rand = (n: number) => Math.floor((seed = seed * 48271 % 2147483647) / 2147483647 * n);
+    const people = Array.from({ length: 6 }, (_, i) => ({ a: user(12 + i * 9), start: 12 + i * 9, open: [] as string[], cents: 0 }));
+    const t0 = Date.now(); let refused = 0, overlapped = 0;
+    for (let step = 0; step < 600; step++) {
+      const p = people[rand(people.length)], now = new Date(t0 + step * 61_000).toISOString(), act = rand(4);
+      if (act < 2) {
+        const b = input();
+        try { reserveRequest(p.a.id, b, 1, 1, now); if (p.open.length) overlapped++; markSubmitted(p.a.id, b.requestId); markPending(p.a.id, b.requestId); p.open.push(b.requestId); }
+        catch (e) { assert.ok(e instanceof WebError && ['busy', 'no_credits', 'rate_limited'].includes(e.code), String(e)); refused++; }
+      } else if (p.open.length) {
+        const [id] = p.open.splice(rand(p.open.length), 1), cents = rand(3);
+        if (act === 2) { settleRequest(p.a.id, id, cents / 100); settleRequest(p.a.id, id, 0.03); p.cents += cents; }
+        else { releaseRequest(p.a.id, id, 'upstream_failed', true); assert.equal(settleRequestSafe(p.a.id, id), false); }
+      }
+      assert.ok(getBalance(p.a.id) >= 0); assert.equal(getBalance(p.a.id), p.start - p.cents - holds(p.a.id));
+    }
+    assert.ok(refused > 0 && overlapped > 20, `the run must cover both outcomes (${refused} refused, ${overlapped} overlapped)`);
+    for (const p of people) { assert.equal(charged(p.a.id), p.cents); assert.equal((db.prepare('SELECT SUM(amountCents) n FROM wallet_ledger WHERE userId=?').get(p.a.id) as { n: number }).n, getBalance(p.a.id)); }
+    clearOpen();
   });
 } finally {
   globalThis.fetch = originalFetch;
