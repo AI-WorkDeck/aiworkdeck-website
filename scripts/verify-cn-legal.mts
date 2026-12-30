@@ -13,13 +13,16 @@ import { AI_MODELS_ABROAD, AI_MODELS_MAINLAND, aiModels, aiModelsPath } from '@/
 import { BAILIAN_CHAT_MODELS } from '@/lib/platform-ai/config';
 import { CN_ADDED, CN_FAQ_LOCAL, CN_FAQ_RETENTION, CN_FAQ_TRAINING, CN_TERMS_CHANGES, cnFaq, RETURNED_CONTENT } from '@/content/legal/returned-content-cn';
 import { DELETED_BACKUPS, withDeletedBackups } from '@/content/legal/deleted-backups';
+import { WECHAT_PAY } from '@/content/legal/wechat-pay';
+import { privacyNotice } from '@/content/legal/privacy-notice';
+import { longDate } from '@/lib/long-date';
 import { legalShownIn, legalShownNote } from '@/content/legal/shown-language';
 import { cnCorrections, cnUpdateNote } from '@/content/legal/update-note-cn';
 import { FREE_CREDIT_RULE, withFreeCreditRule } from '@/content/legal/free-credit-rule';
 import { withPrivacyAdditions } from '@/content/legal/privacy-additions';
 import { versionLinks } from '@/content/legal/version-links';
 import { communityFaq } from '@/lib/community-faq';
-import { addDays, CN_LEGAL_PUBLISHED_DATE, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, FREE_CREDIT_RULE_DATE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
+import { addDays, CN_LEGAL_PUBLISHED_DATE, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, FREE_CREDIT_RULE_DATE, MATTER_MEMORY_DATE, SITE_ID, WECHAT_PAY_DATE, WECHAT_PAY_PUBLISHED_DATE } from '@/lib/site-config';
 
 const cn = SITE_ID === 'cn';
 assert.ok(CN_PRIVACY_NEW_DATE >= addDays(CN_LEGAL_PUBLISHED_DATE, 1), 'in force the day after publication at the earliest');
@@ -102,7 +105,7 @@ for (const lang of i18n.locales) {
 
         const mobile = [(await loadLegalDoc('mobile-privacy', lang, 'current')).doc, (await loadLegalDoc('mobile-privacy', lang)).doc].map(d => JSON.stringify(d));
         const catalogue = JSON.stringify(added.catalogue).slice(1, -1);
-        assert.ok(!mobile[0].includes(catalogue) && mobile[1].includes(catalogue) && mobile[1].includes(DELETED_BACKUPS_DATE));
+        assert.ok(!mobile[0].includes(catalogue) && mobile[1].includes(catalogue) && mobile[1].includes(WECHAT_PAY_DATE));
         // Files deleted on the computer stay in the cloud for up to 30 more days: one paragraph, one table cell, and nothing twice once the brand's own text has them.
         const { before, text, row: [from, to] } = DELETED_BACKUPS[lang], blocks = doc.sections.find(s => s.id === 'retention')!.blocks;
         const at = blocks.findIndex(b => 'text' in b && b.text === text), next = blocks[at + 1];
@@ -110,6 +113,20 @@ for (const lang of i18n.locales) {
         assert.ok(mobile[0].split(from).length === 2 && !mobile[1].includes(from) && mobile[1].split(to).length === 2, `${label}: deleted backup files on the mobile page`);
         assert.deepEqual(withDeletedBackups(doc, lang), doc, `${label}: added once`);
         assert.ok([note, cnUpdateNote('mobile-privacy', lang)!, cnUpdateNote('terms', lang)!].map(n => /保留 30 天|30 more days/.test(n)).join() === 'true,true,false', `${label}: the note names it`);
+        // Paying with WeChat in the mainland Android app: the same words as the general policy, on the mobile page only, announced before it takes effect.
+        const phone = (await loadLegalDoc('mobile-privacy', lang)).doc, wechat = WECHAT_PAY[lang], recipientTexts = phone.sections.find(s => s.id === 'recipients')!.blocks.map(b => 'text' in b ? b.text : '');
+        assert.deepEqual(rows(phone, 'data').at(-1), wechat.row, `${label}: WeChat Pay data on the mobile page`);
+        assert.deepEqual(wechat.row.slice(1), rows(old, 'collect').find(r => /openid/.test(r[1]))!.slice(1, 3), `${label}: the same data as in the general policy`);
+        const tenpay = rows(old, 'third-parties').find(r => /微信支付|WeChat Pay/.test(r[0]))!;
+        for (const cell of tenpay) assert.ok(wechat.recipients[0].toLowerCase().includes(cell.toLowerCase()), `${label}: the same recipient as in the general policy: ${cell}`);
+        assert.deepEqual(recipientTexts.slice(1, 3), wechat.recipients, `${label}: WeChat Pay paragraphs follow the hosting and mail providers`);
+        assert.ok(/检查手机是否安装了微信|checks whether WeChat is installed/.test(wechat.recipients[1]) && wechat.recipients[1].includes('https://support.weixin.qq.com/cgi-bin/mmsupportacctnodeweb-bin/pages/RYiYJkLOrQwu0nb8'));
+        assert.ok(!/Open SDK/.test(mobile[0] + JSON.stringify(doc)), `${label}: not in the version in force, nor in the general policy`);
+        assert.ok(WECHAT_PAY_DATE >= addDays(WECHAT_PAY_PUBLISHED_DATE, 1), 'announced before it takes effect');
+        const [published, effective] = [WECHAT_PAY_PUBLISHED_DATE, WECHAT_PAY_DATE].map(d => longDate(d, lang)), announced = privacyNotice(lang)!;
+        for (const text of [cnUpdateNote('mobile-privacy', lang)!.split('\n')[0], announced.text]) assert.ok(text.includes(published) && text.includes(effective) && /Open SDK/.test(text) && !/[{}]/.test(text), `${label}: what changed and from when`);
+        assert.ok(announced.date === WECHAT_PAY_PUBLISHED_DATE && announced.text.includes(`(/${lang}/legal/mobile-privacy)`), `${label}: announcement on the updates page`);
+        assert.ok(!/Open SDK/.test(note + cnUpdateNote('terms', lang)), `${label}: only the mobile page has the note`);
         assert.ok(/自动分类|automated triage/.test(mobile[0]) && !/自动分类|automated triage/.test(mobile[1]));
         const answers = communityFaq(lang).sections.flatMap(s => s.items);
         assert.equal(answers.find(a => a.id === 'retention')!.a, CN_FAQ_RETENTION[lang]);
