@@ -12,6 +12,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { ClosingFacts } from './ClosingFacts';
+import { CloudProject, ProjectsBeforeClosing, readCloudProjects } from './ProjectsBeforeClosing';
 import { closingFacts } from '@/content/legal/closing-facts-intl';
 import { siteConfig } from '@/lib/site-config';
 import { CheckCircle2, Loader2, Mail, TriangleAlert } from 'lucide-react';
@@ -51,6 +52,22 @@ export function DangerZoneSection({ lang, dict, openRequest }: { lang: Locale; d
     /** 账户已关闭，但剩余资料还在清理：标题与说明换一套，不说「已注销」 */
     const [cleaning, setCleaning] = useState(false);
 
+    /** 云端项目：null = 正在读，'unavailable' = 读不到（仍可注销，项目留待核对） */
+    const [projects, setProjects] = useState<CloudProject[] | 'unavailable' | null>(null);
+    /** 本人确认没有别人参与过、随账户一起删除的项目 */
+    const [confirmed, setConfirmed] = useState<number[]>([]);
+
+    const loadProjects = async () => {
+        try {
+            const found = await readCloudProjects(lang);
+            setProjects(found);
+            setConfirmed(ids => ids.filter(id => found.some(p => p.projectId === id && p.group === 'DELETE_WITH_ACCOUNT')));
+        } catch {
+            setProjects('unavailable');
+            setConfirmed([]);
+        }
+    };
+
     const facts = closingFacts((Array.isArray(t.dangerFacts) ? t.dangerFacts : [])
         .map((fact: string, i: number) => (i === 1 && !siteConfig.otherSite ? t.dangerFactOneSite : fact)), lang);
 
@@ -61,7 +78,10 @@ export function DangerZoneSection({ lang, dict, openRequest }: { lang: Locale; d
         setBlocked('');
         setError('');
         setNotes(null);
+        setProjects(null);
+        setConfirmed([]);
         setOpen(true);
+        void loadProjects();
         // 把用户名摆在弹窗里，让「逐字输入」是一次抄写而不是一次记忆测验。
         // 取不到就退化为纯输入，服务端仍会逐字校验。
         try {
@@ -91,12 +111,17 @@ export function DangerZoneSection({ lang, dict, openRequest }: { lang: Locale; d
             const res = await fetch('/api/auth/delete', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ confirmUsername: typed.trim() }),
+                body: JSON.stringify({ confirmUsername: typed.trim(), ...(Array.isArray(projects) && { confirmedProjectIds: confirmed }) }),
             });
             const data = await res.json().catch(() => ({}));
             if (res.ok && data.ok) {
                 setCleaning(data.cleaning === true);
                 setNotes(Array.isArray(data.notes) ? data.notes : []);
+                return;
+            }
+            if (data.error === 'projects_unavailable') {
+                setProjects('unavailable');
+                setConfirmed([]);
                 return;
             }
             // 还没开始就失败（incomplete）不是「不能自助注销」，走下面的 dangerFailed 让用户再试一次
@@ -148,7 +173,7 @@ export function DangerZoneSection({ lang, dict, openRequest }: { lang: Locale; d
                             {cleaning && <p className="mt-4 text-sm text-neutral-dark-bg">{t.dangerCleaning}</p>}
                             <p className="mt-4 text-sm text-neutral-gray-medium">{t.dangerDoneLead}</p>
                             <ul className="mt-3 space-y-2">
-                                {notes.map((note, i) => (
+                                {[...notes, ...(projects?.length ? [t.dangerProjectsAccepted] : [])].map((note, i) => (
                                     <li
                                         key={i}
                                         className="border-l-2 border-neutral-gray-light pl-3 text-[13px] leading-relaxed text-neutral-gray-dark"
@@ -179,6 +204,16 @@ export function DangerZoneSection({ lang, dict, openRequest }: { lang: Locale; d
                                     {t.dangerAppleRenew}
                                 </p>
                             )}
+
+                            <ProjectsBeforeClosing
+                                lang={lang}
+                                t={t}
+                                projects={projects}
+                                confirmed={confirmed}
+                                onConfirm={setConfirmed}
+                                onReload={loadProjects}
+                                disabled={busy}
+                            />
 
                             <div className="mt-6">
                                 <p className="text-sm text-neutral-gray-dark">{t.dangerConfirmHint}</p>
@@ -222,7 +257,7 @@ export function DangerZoneSection({ lang, dict, openRequest }: { lang: Locale; d
                                 <Button
                                     variant="destructive"
                                     onClick={handleDelete}
-                                    disabled={busy || !typedOk}
+                                    disabled={busy || !typedOk || projects === null}
                                     className="gap-2 font-bold"
                                 >
                                     {busy && <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} />}

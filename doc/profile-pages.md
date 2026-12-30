@@ -105,6 +105,9 @@ sharp(buffer, { limitInputPixels }) → 居中裁正方形 → 256×256 → webp
 要处理的表与文件都在 `lib/account-leftovers.ts`，新增表时在那里加一行，或在 `scripts/verify-account-leftovers.mts` 登记不用处理的原因。
 提交的那一刻账户即关闭，剩下的由站点进程接着做完（`lib/account-closing.ts`），不用本人再点。
 
+注销前，页面先列出本人在云端的项目（`ProjectsBeforeClosing.tsx`，经 `lib/cloud-closure.ts` 问云端）：哪些会删、哪些留给同事、哪些要先核对；
+可以请同事接手，会删的项目要本人逐个勾选。勾选结果没送到云端时不注销，请本人重试。
+
 ### 本轮不做
 
 **头像不做前置审核，也不做后台下架入口。** 当前用户量下加一套审核流是空转成本；
