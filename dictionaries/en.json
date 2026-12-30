@@ -195,8 +195,8 @@
       "demoDisclaimer": "Illustrative UI — no real client data"
     },
     "grant": {
-      "withDeadline": "Sign up before {deadline} and get {amount} in sign-up credits",
-      "noDeadline": "Sign up and get {amount} in sign-up credits"
+      "withDeadline": "Sign up before {deadline}: {amount} free to try the AI. Then top up as you go, no subscription needed.",
+      "noDeadline": "{amount} free to try the AI. Then top up as you go, no subscription needed."
     },
     "pricing": {
       "title": "Simple, Transparent Pricing",
@@ -208,15 +208,15 @@
         "perk1": "Full core feature set under the AGPLv3 license, desktop app free to use",
         "perk2": "AI chat, speech transcription, and OCR procured centrally by the platform, no separate vendor accounts",
         "perk3": "A flat 20% averages out payment-channel fees; topping up on our site costs the least",
-        "perk4": "Pay as you go with Credits, sign-up credit included",
+        "perk4": "Pay as you go with Credits",
         "perk4Grant": "Pay as you go with Credits. {grant}",
         "cta": "Get started free"
       },
       "teaser": {
-        "line": "{price}/month for AI allowance, clipboard, staging and 3GB cloud storage.",
+        "line": "The software is free. Pay for the AI you use.",
         "primary": "Explore Pro benefits",
         "secondary": "Get started free",
-        "introOffer": "Intro offer: {intro}/mo for your first {months} months (regularly {standard}/mo), then standard pricing with no auto-renewal."
+        "introOffer": "Personal Pro · {intro} for 30 days (first {months} times), then {standard} per 30 days."
       },
       "internal": {
         "badge": "Recommended",
@@ -309,7 +309,6 @@
       "ecosystem": "Skill Ecosystem",
       "charts": "Skill Charts",
       "forum": "Discussions",
-      "membership": "Membership",
       "submitPlugin": "Submit a Plugin",
       "allArticles": "All articles",
       "quiz": "Legal Persona test",
@@ -1149,7 +1148,8 @@
     "bqtScanHint": "For verified Baoqingtian lawyers only. Monthly Qingtian Coins are granted automatically upon sign-in.",
     "bqtScanExpired": "QR code expired",
     "bqtScanRefresh": "Refresh QR Code",
-    "bqtScanBackPassword": "Back to password / code sign-in"
+    "bqtScanBackPassword": "Back to password / code sign-in",
+    "topUpNext": "Sign in to go on with your {amount} top-up"
   },
   "accountPage": {
     "postpaid": {
@@ -1170,7 +1170,10 @@
       "error": "Could not save. Please retry.",
       "terms": "Usage consumes eligible gifts, then wallet funds, then credit equal to eligible gifts in the current period. Subscription benefits remain; Pro includes 3 GiB. Uploads are free; storage is billed over 30 days and downloads by bytes sent, including retries. Above the credit limit, new paid work stops. A reminder follows after 72 hours; if the debt is not fully paid after 120 hours, personal cloud data is permanently deleted, including cloud-only files. Local files are untouched. Partial payment does not restart the clock. Top-ups repay debt first. Each overdue case permits one successful free export per object, with failed attempts capped at three times its size. Cleared cloud data cannot be restored by payment; resuming backup requires an explicit action.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Space used",
+      "price": "Price",
+      "rules": "Rules"
     },
     "devicesTitle": "Connected devices",
     "devicesGuide": "Devices appear here after you sign in on the desktop app or the Office add-in. Revoking disconnects that device; it will need to sign in again. Mobile app sign-ins are also listed as Office add-in.",
@@ -1201,9 +1204,9 @@
     "nextPage": "Next",
     "rechargeTitle": "Top up wallet",
     "paymentResultTitle": "Payment result",
-    "rechargeHint": "Pick an amount and pay via WeChat QR code; your balance updates once confirmed",
-    "rechargeHintRedirect": "Pick an amount and pay on Stripe’s checkout page; your balance updates as soon as you return",
-    "customAmount": "Custom amount ({currency})",
+    "rechargeHint": "Pick an amount and pay via WeChat QR code; your balance updates once confirmed.",
+    "rechargeHintRedirect": "Pick an amount and pay on Stripe’s checkout page; your balance updates as soon as you return.",
+    "customAmount": "Other amount",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Generate payment QR code",
     "rechargeCreateRedirect": "Continue to payment",
@@ -1238,7 +1241,6 @@
     "aiKeyLabel": "Provisioned key",
     "aiKeyDesktopHint": "The desktop app fetches this key automatically once connected; you can also copy it for manual configuration.",
     "purchasesTitle": "My purchases",
-    "purchasesEmpty": "No purchases yet",
     "colItem": "Item",
     "colPrice": "Price",
     "colPurchasedAt": "Purchased at",
@@ -1254,6 +1256,7 @@
     "earningsTotal": "Total",
     "earningsPending": "Pending",
     "earningsSettled": "Settled",
+    "redeemAsk": "Have a gift code?",
     "redeemTitle": "Gift code",
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeem": "Redeem",
@@ -1273,6 +1276,9 @@
       "bqt_recharge_via_bqt": "Baoqingtian accounts pay with Baoqingtian points, so credit gift codes do not apply. The code was not used.",
       "bqt_member": "Baoqingtian accounts are billed through Baoqingtian and cannot bind a Circle firm code."
     },
+    "creditExpiry": "Expiry dates",
+    "freeLeft": "{total} to try the AI, {left} left",
+    "freeFirst": "The AI uses the free credit first, then the money you top up.",
     "rewardPortion": "{amount} from earnings or gifts",
     "nextExpiry": "{amount} expires {date}",
     "membershipTitle": "Membership Tier",
@@ -1325,7 +1331,7 @@
     "editProfile": "Edit profile",
     "nameDefaultBanner": "Add your name. It is what colleagues see on shared cases",
     "nameDefaultBannerCta": "Add name",
-    "statBalance": "Credits balance",
+    "statBalance": "Current balance",
     "statSkills": "Published skills",
     "statDownloads": "Total installs",
     "groupStart": "Get started",
@@ -1497,7 +1503,7 @@
       "details": "View plan and benefits",
       "bqtSource": "provided by your Baoqingtian membership",
       "bqtRenewHint": "Pro benefits come with your Baoqingtian membership. Renew it in the Baoqingtian app.",
-      "introEligible": "Intro offer available ({remaining} of {total} months remaining)"
+      "introEligible": "The price for the first {total} times is still good for {remaining}."
     },
     "rechargeOrderDesc": "Wallet top-up",
     "quotaSyncFailed": "Quota sync incomplete. Please refresh shortly.",
@@ -1508,7 +1514,7 @@
     "proNextWeeklyResetLabel": "Next weekly reset: {date}",
     "proPeriodEndsLabel": "Period ends: {date}",
     "proAllowanceNote": "Included allowance is consumed first. Enable the toggle below to fall back to your top-up balance when the weekly or period cap is reached.",
-    "proAllowanceNoteNoWeek": "The included Credits are used first. Turn on the switch below to use your top-up balance once they are used up.",
+    "proAllowanceNoteNoWeek": "The included allowance is used first. Turn on the switch below to use your top-up balance once it is used up.",
     "proFallbackToggleLabel": "Use top-up balance when included allowance is exhausted",
     "subscriptionAllowanceEntryLabel": "Included subscription allowance",
     "developerCenterTitle": "Plugin & Skill developer center",
@@ -1553,8 +1559,8 @@
       "priorityHint": "DeepSeek usage is paid from your Baoqingtian points first; when points run out it automatically uses your account balance. Other models and services use your account balance.",
       "fetchedAt": "Updated {time}"
     },
-    "rechargeProTip": "Tip: Personal Pro is {intro}/mo right now (regularly {monthly}/mo) and includes {monthlyCredits} Credits per 30 days, 3GB cloud storage, and unlimited clipboard.",
-    "rechargeProTipCta": "Get Personal Pro for [[price.intro]] instead ->",
+    "rechargeProTipCta": "See Personal Pro",
+    "paymentClosed": "Your account cannot make payments on the website for now. You can keep using your existing balance.",
     "dangerFactOneSite": "Skills, plugins and features you have bought cannot be recovered.",
     "ledgerRecordedAsDebt": "Recorded as debt {amount}"
   },
@@ -1706,6 +1712,10 @@
       "eyebrow": "Release history",
       "title": "What changed in each version"
     },
+    "cloudBackupNote": {
+      "title": "Cloud backups deleted by mistake can be recovered",
+      "body": "After your computer syncs the deletion of a single file to the cloud, its cloud backup is now kept for up to 30 more days in case it has to be recovered. During that time it is not shown on your phone and does not count toward the cloud space you have used; removal then begins, and is retried if it does not succeed. Turning off cloud file backup, deleting the whole project or deleting your account skips this period and starts cleanup at once."
+    },
     "mechanicsTitle": "How updates work",
     "release0870": {
       "headline": "Unified operator and legal information",
@@ -1810,6 +1820,30 @@
           {
             "what": "If you start typing right after you open or switch to a file, or while your computer is slow to respond, the first letters or even a whole word may not be entered, or may go into another open file and be saved there automatically. No message appears.",
             "workaround": "After you switch files, click in the text first and wait until you see your typing before you go on. If something is missing, check your other open files too. The next version will improve this."
+          },
+          {
+            "what": "If you switch to another conversation while the AI is editing a document, some of the edits made in the meantime may not be written to the file, and you may not see a notice.",
+            "workaround": "Wait for it to finish before you switch to another conversation. To undo the AI's changes, click \"Undo this AI run\" before you switch conversations; otherwise the undo may not work. If you have already switched away, check the file against the changes the AI says it made."
+          },
+          {
+            "what": "After you edit and save a Word file in [[brand]], some content you did not change may disappear or look different, and you may not see a notice. Known cases: cross-references; hyperlinks that begin with a page number, date or reference number; automatic page numbers inside comments; formulas in tables; some tables of contents; content filled in from document properties, such as cover page titles; drop-down choices and automatically filled text in contract templates; tables in headers; automatic section titles in headers and footers; headers or footers that differ between sections; and tracked changes and comments already in the file (inserted text may turn into normal text, deleted text may come back as normal text, and records of formatting changes and a few comments may be lost). Opening a file to read it does not change the file, but some tracked changes may already show as normal text once the file is open, so rely on what Word or WPS shows.",
+            "workaround": "Before you edit an important Word file, save a copy of the original. After saving, check these places against the original and restore anything that is wrong."
+          },
+          {
+            "what": "If you edit a file with the [[brand]] add-in in Word, Excel or PowerPoint while the same file is open in the desktop app, the desktop app's autosave may overwrite what the add-in wrote. You may not see a notice, and you may not be able to get those edits back.",
+            "workaround": "Before you edit a file with the add-in, close the same file in the desktop app. If you have already worked this way, check the file for the changes the add-in made."
+          },
+          {
+            "what": "Exporting the due diligence working paper index, verification plan or gap list again overwrites the file with the same name in the \"_交付件\" folder, including any changes you made by hand. You will not see a notice.",
+            "workaround": "If you have edited one, rename it before you export again."
+          },
+          {
+            "what": "On Windows, after you delete a project, its version history stays on the computer, and you may not see a notice.",
+            "workaround": "A later version will fix this and remove what was left behind. Until then, keep this in mind before you hand over or dispose of the computer."
+          },
+          {
+            "what": "On Windows, quit [[brand]] before you shut down, restart or install a new version.",
+            "workaround": "If you do any of these while the app is open, in rare cases the project records it keeps on this computer may be damaged, and the app may not open or may not show your file list. Files already saved in project folders you chose yourself are not affected. Files in a Temporary project also stay on this computer, but the app may not show them. If this happens, do not delete the app's data. Contact us first."
           },
           {
             "what": "After a folder is renamed, if you create a new folder with the old name, adding a file with a name already used in the renamed folder may say \"a file with this name already exists\".",
@@ -2159,7 +2193,7 @@
         "missingPlatform": "This release has no {platform} build.",
         "allReleases": "Find earlier builds on the releases page",
         "whatsNew": "What’s new in this version",
-        "openSourceNote": "What you download is the Community Edition: the desktop app is open source under the AGPLv3, and the source lives on {repo}. Premium features such as AI chat, OCR and transcription call paid third-party services, so they need Credits first — the {pricing} explains how billing works.",
+        "openSourceNote": "What you download is the Community Edition: the desktop app is open source under the AGPLv3, and the source lives on {repo}. AI chat, text recognition and transcription are paid by use; the free credit at sign-up lets you try them first. Prices are on the {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "pricing page",
         "bilingualNote": "One installer covers every interface language. After installing, switch under Settings › Language; the interface, document editor and AI replies all follow. There is no separate English download.",
@@ -2217,7 +2251,7 @@
     "colBonus": "Top-up bonus",
     "colBenefits": "Perks",
     "benefitBadge": "Tier badge on your profile",
-    "benefitBonus": "Extra {bonus}‰ bonus on top-ups",
+    "benefitBonus": "Extra {bonus}% bonus on top-ups",
     "benefitEarlyAccess": "Early access to new features",
     "benefitSupportChannel": "Dedicated support channel",
     "benefitNoneYet": "—",
@@ -2228,8 +2262,7 @@
     "yourStatusNext": "{points} more growth points to {name}",
     "yourStatusMax": "You’ve reached the top tier",
     "footerNote": "Top-up bonuses are credited as gift Credits, valid for 24 months from the date they’re credited, and are not redeemable for cash or refundable.",
-    "ctaTopup": "Top up now",
-    "yourStatusLoginHint": "Log in to see your tier and growth progress"
+    "ctaTopup": "Top up now"
   },
   "communityPage": {
     "eyebrow": "Community",
@@ -2375,9 +2408,7 @@
   "pricingPage": {
     "eyebrow": "Pricing",
     "title": "Pricing",
-    "metaDescription": "Pay as you go, Personal Pro at CNY [[price.standard]] per month, or a dedicated deployment. Pro includes periodic Credits, unlimited clipboard and staging, and 3GB persistent cloud storage.",
-    "heroTitle": "Community Edition is free. Personal Pro is {price} a month.",
-    "heroSubtitle": "The desktop app is open source and free, and your files stay on your machine. Pro adds periodic Credits, 3GB of cloud storage and an unlimited clipboard; one purchase covers 30 days, with no automatic renewal.",
+    "heroTitle": "The software is free. Pay for the AI you use.",
     "why": {
       "title": "If the project is open source, why does it charge?",
       "steps": [
@@ -2445,8 +2476,8 @@
       },
       "topup": {
         "q": "What happens when the sign-up credit runs out?",
-        "aWxpay": "Top up any amount on your account page via WeChat Pay. There is no minimum and nothing renews automatically. Credits are then drawn down call by call at the vendor charge × 1.2 — you spend what you use, and the rest stays put. Topping up on our own site carries the lowest channel cost, and it’s the way we recommend.",
-        "aStripe": "Top up any amount on your account page via Stripe. There is no minimum and nothing renews automatically. Credits are then drawn down call by call at the vendor charge × 1.2 — you spend what you use, and the rest stays put. Topping up on our own site carries the lowest channel cost, and it’s the way we recommend."
+        "aWxpay": "The free credit is for trying the AI, not for buying plugins. Top up any amount on your account page via WeChat Pay. There is no minimum and nothing renews automatically. Credits are then drawn down call by call at the vendor charge × 1.2 — you spend what you use, and the rest stays put. Topping up on our own site carries the lowest channel cost, and it’s the way we recommend.",
+        "aStripe": "The free credit is for trying the AI, not for buying plugins. Top up any amount on your account page via Stripe. There is no minimum and nothing renews automatically. Credits are then drawn down call by call at the vendor charge × 1.2 — you spend what you use, and the rest stays put. Topping up on our own site carries the lowest channel cost, and it’s the way we recommend."
       },
       "negotiate": {
         "q": "Are the prices negotiable?",
@@ -2463,7 +2494,7 @@
       },
       "vendors": {
         "q": "What do the upstream services cost?",
-        "a": "Unit prices are whatever each vendor currently lists on its official pricing page; we don’t publish a price list of our own, and your credits are drawn down at the vendor charge × 1.2. These are the outside services the app calls, with their official pricing pages."
+        "a": "We charge what the vendor charges, times 1.2. Prices today:"
       }
     },
     "heroAside": "Your wallet balance never expires; the Pro allowance resets each period. They're tracked separately.",
@@ -2473,50 +2504,31 @@
     "faqPricesBriefBody": "If you need closed-source distribution, proprietary plugins, SaaS operation or official certification marks, talk to us about commercial licensing and the Certified programs.",
     "faqPricesBriefCta": "Email about commercial licensing",
     "creditsCrossLink": {
-      "before": "For how Credits are charged and what each AI service costs, see",
+      "before": "How prices are worked out:",
       "label": "FAQ · How we charge"
     },
     "openSource": {
-      "title": "Pay as you go",
-      "price": "Start free",
-      "desc": "Top up when needed and unlock features individually.",
-      "perk1": "Local projects, document editing and file organization",
-      "perk2": "{topup} buys 100 Credits, spent as you use online services",
-      "perk3": "Unlock clipboard and staging separately",
-      "perk4": "200 MB phone-to-desktop relay, cleared once files arrive",
-      "agplTitle": "AGPL boundary (non-exhaustive)",
-      "agplCanLabel": "You may: ",
-      "agplCan": "use it for research or personal work, and self-host or redistribute it under the AGPL-3.0 (including publishing the corresponding source).",
-      "agplNeedLabel": "Typical cases that need a commercial license: ",
-      "agplNeed": "offering WorkDeck or derivatives as a closed-source product/SaaS; providing network services without meeting AGPL network-interaction disclosure; shipping proprietary same-process plugins/customizations for closed commercial delivery; needing trademarks, certification marks, or official Certified endorsement.",
-      "agplFootnote": "Non-exhaustive list; details in repo legal/ (including COMMERCIAL-LICENSE). Questions: [[support.main]].",
-      "agplLegalLink": "View COMMERCIAL-LICENSE",
-      "ctaSecondary": "Top up and unlock"
+      "title": "Top up",
+      "desc": "Never expires. You pay for what you use.",
+      "perk1": {
+        "one": "{amount} reviews about {count} ten-page contract.",
+        "other": "{amount} reviews about {count} ten-page contracts."
+      }
     },
     "pro": {
-      "badge": "Recommended",
       "title": "Personal Pro",
-      "price": "{monthly} / mo",
-      "trial": "One purchase covers 30 days. No automatic renewal.",
-      "perk1": "{monthlyCredits} Credits per 30 days, up to {weeklyCredits} every 7 days",
-      "perk1NoWeek": "{monthlyCredits} Credits every 30 days",
+      "price": "{monthly} / 30 days",
+      "trial": "No automatic renewal.",
+      "perk1": "{monthly} of AI use, up to {weekly} a week",
       "perk2": "Unlimited clipboard history and file staging",
-      "perk3": "3GB persistent cloud storage with a shared project catalog",
-      "perk4": "See usage, remaining allowance and reset times",
       "excludes": "Not included: multi-seat firm plans, on-prem, closed-source commercial licenses, Certified deployments; paid marketplace Skills billed per listing.",
-      "ctaPrimary": "Try it free first",
-      "ctaSecondary": "Get Personal Pro",
-      "footnote": "Allowance expires each period and is not cash. Extra usage stops unless you enable wallet spending. Unlimited local features do not remove cloud storage limits.",
+      "ctaSecondary": "Get Pro",
+      "footnote": "Unused AI does not carry over. When it runs out, AI stops unless you choose to use your balance.",
       "checkout": {
-        "choosePlan": "Choose a Pro plan",
         "pay": "Pay",
-        "monthly": "Monthly",
-        "perMonth": "/ month",
-        "continue": "Pay with WeChat",
         "creating": "Creating order…",
         "scan": "WeChat Pay · Personal Pro",
-        "qrHint": "Access starts right after payment. One-time purchase — no auto-renewal.",
-        "amountLabel": "Amount",
+        "qrHint": "Access starts right after payment.",
         "timeout": "Payment not confirmed yet. If you have already paid, don't pay again: it is credited automatically once confirmed. If not, you can still scan the code above.",
         "expired": "This code has expired. If you have already paid, don't pay again: it is credited automatically once confirmed. If not, please get a new code.",
         "expiredTitle": "Payment not confirmed yet",
@@ -2525,23 +2537,19 @@
         "retry": "Retry",
         "close": "Not now",
         "back": "Back",
-        "terms": "One-time purchase, no auto-renewal. Refunds and invoices follow the agreement.",
+        "terms": "Refunds and invoices follow the agreement.",
         "comingSoon": "Pro purchase is not available right now",
         "successTitle": "Welcome to Personal Pro",
-        "successBody": "Payment successful. Personal Pro is active through {date}. Cloud AI stays available. One-time purchase — no auto-renewal.",
-        "successBodyPending": "Payment successful. Personal Pro is active; see your account for the end date. Cloud AI stays available. One-time purchase — no auto-renewal.",
+        "successBody": "Payment successful. Personal Pro is active through {date}. Cloud AI stays available. No automatic renewal.",
+        "successBodyPending": "Payment successful. Personal Pro is active; see your account for the end date. Cloud AI stays available. No automatic renewal.",
         "successAccount": "View Pro plan",
         "successDownload": "Back to projects / Download",
         "successPending": "Confirming payment…",
         "successUnknown": "No payment result yet. If you were charged, check your account page shortly.",
-        "bqtRenewHint": "Pro benefits come with your Baoqingtian membership. Renew it in the Baoqingtian app.",
-        "introSummary": "Intro rate: {intro}/mo for the first {months} months (regularly {standard}/mo), no auto-renewal.",
-        "valueSummary": "Includes {monthlyCredits} Credits / 30 days (up to {weeklyCredits} / 7 days) + 3GB cloud backup + unlimited clipboard & staging",
-        "valueSummaryNoWeek": "Includes {monthlyCredits} Credits / 30 days + 3GB cloud backup + unlimited clipboard & staging"
+        "bqtRenewHint": "Pro benefits come with your Baoqingtian membership. Renew it in the Baoqingtian app."
       },
-      "introBadge": "Intro · 3 mo",
-      "introNote": "{intro}/mo for your first {months} months, then {standard}/mo (one-time pass, no auto-renewal)",
-      "ctaIntro": "Get Pro for {price}"
+      "introNote": "{intro} for 30 days (first {months} times), then {standard} per 30 days.",
+      "iphone": "Bought on iPhone, it renews by itself."
     },
     "team": {
       "title": "Dedicated deployment",
@@ -2576,10 +2584,6 @@
     },
     "saasFaq": {
       "title": "FAQ",
-      "trial": {
-        "q": "What are the trial rules?",
-        "a": "New-user trials are 14 days or 80 AI turns, whichever comes first. Progress is visible in-app; after the trial you can upgrade to Personal Pro or keep using local features that do not need cloud AI (per the product). One “call” = one user-started AI turn that returns a displayable assistant result (an entire stream counts as 1); failures with no result and pure local actions do not count. Details follow the purchase/trial agreement and in-app notices."
-      },
       "seats": {
         "q": "How are seats counted?",
         "a": "Personal Pro is one paid account. Firm and enterprise plans count activated paid seats: 5 seats means 5 people can sign in."
@@ -2598,15 +2602,15 @@
       },
       "allowance": {
         "q": "How do allowance and wallet balance differ?",
-        "a": "CNY 1 buys 1 Credit at current service prices. Pro includes {monthlyCredits} Credits per 30 days, capped at {weeklyCredits} every 7 days from the period start; the final week ends with the period. Allowance does not roll over and cannot buy permanent unlocks or be withdrawn. Wallet spending beyond the allowance requires opt-in."
+        "a": "Money you top up never expires and you pay for what you use. Pro includes {monthly} of AI use per 30 days, up to {weekly} a week; unused AI does not carry over.",
+        "aNoWeek": "Money you top up never expires and you pay for what you use. Pro includes {monthly} of AI use per 30 days; unused AI does not carry over."
       },
       "storage": {
         "q": "How do relay storage and cloud storage differ?",
         "a": "200MB is temporary occupancy, not monthly traffic. It is freed after receipt; uncollected items expire after 30 days. Pro separately includes 3GB persistent storage. Files on your desktop require that desktop to be online. After expiry, existing cloud files remain downloadable or deletable, but new uploads are blocked."
       },
       "intro": {
-        "q": "How does the {intro}/mo for {months} months intro offer work? Does it auto-renew?",
-        "a": "Your account receives the {intro}/mo intro rate for its first {months} monthly Pro purchases (30 days each). Starting with the 4th purchase, the regular {standard}/mo rate applies. Each pass is a one-time payment with no auto-renewal."
+        "q": "What does Pro cost? Does it renew by itself?"
       }
     },
     "deploymentBanner": {
@@ -2615,8 +2619,40 @@
       "body": "Estimate servers, staffing and first-year budget by team size, model mode and optional services.",
       "cta": "Open deployment planner"
     },
-    "heroSubtitleIntro": "Free open-source desktop workspace with local files. Get Personal Pro for {intro}/mo for your first {months} months (regularly {standard}/mo), including Credits, 3GB cloud storage, and unlimited clipboard. 30-day one-time pass, no auto-renewal.",
-    "metaDescriptionIntl": "[[brand]] is free and open source. Pay as you go for AI from a USD wallet, or self-host and use your own models. Dedicated deployments for firms are quoted individually."
+    "use": {
+      "title": "What things cost",
+      "law": "Law or case look-up",
+      "ocr": "Scanned page",
+      "asr": "Speech to text",
+      "company": "Company record",
+      "perCall": "{price} each",
+      "perPage": "{price} per page",
+      "perHour": "{price} per hour",
+      "fromPrice": "from {price}",
+      "ai": "AI chat is charged by actual use, and the app shows the cost after each answer.",
+      "rounded": "Amounts are rounded to the cent."
+    },
+    "panes": {
+      "orMore": "or more",
+      "never": "Never expires.",
+      "questions": {
+        "one": "About {count} question",
+        "other": "About {count} questions"
+      },
+      "law": {
+        "one": "*or* {count} law look-up",
+        "other": "*or* {count} law look-ups"
+      },
+      "contracts": {
+        "one": "*or* {count} ten-page contract reviewed",
+        "other": "*or* {count} ten-page contracts reviewed"
+      },
+      "days": "30 days",
+      "after": "First {months} times, then {standard} per 30 days.",
+      "aiUse": "{monthly} of AI use",
+      "weekly": "use up to {weekly} a week",
+      "storage": "{size} cloud storage"
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2753,7 +2789,7 @@
         "videoLoading": "Loading video…",
         "videoError": "The video can't play right now — the connection may be slow or the link expired.",
         "videoRetry": "Try again",
-        "introOffer": "Intro offer: Personal Pro {intro}/mo for your first {months} months (regularly {standard}/mo, no auto-renewal) →"
+        "introOffer": "Personal Pro · {intro} for 30 days (first {months} times), then {standard} per 30 days. →"
       },
       "facts": {
         "license": "open-source license",

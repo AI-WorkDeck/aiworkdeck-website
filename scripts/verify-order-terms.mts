@@ -77,9 +77,9 @@ assert.equal(count("entitlements WHERE userId = 'buyer' AND feature = 'skill:lea
 assert.equal(getBalance('author'), 700, "the author gets the share although the skill has left the shop");
 assert.equal(JSON.parse(one("SELECT meta FROM wallet_ledger WHERE userId = 'author'").meta).sharePercent, 70);
 once('unlock', 600);
-assert.equal(count("entitlements WHERE userId = 'buyer' AND feature = 'clipboard.unlimited'"), 1);
+assert.deepEqual([count("entitlements WHERE userId = 'buyer' AND feature = 'clipboard.unlimited'"), getBalance('buyer')], [0, 600], 'free by now: into the balance');
 once('topup', 1000);
-assert.equal(getBalance('buyer'), 1000);
+assert.equal(getBalance('buyer'), 1600);
 console.log(`  OK   ${site}: five kinds of order, paid after the products changed and disappeared`);
 
 // Copied from another brand's database, or from the other site.

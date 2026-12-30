@@ -7,8 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Wallet } from 'lucide-react';
 import { RechargeDialog } from './RechargeDialog';
 import { SELLS_TOP_UP } from '@/lib/features';
+import { amountMinor } from '@/lib/top-up';
 import { formatSiteAmount, siteConfig } from '@/lib/site-config';
-import { hasWeeklyLimit } from '@/lib/saas-pricing';
+import { fillAmounts, hasWeeklyLimit, shortAmount } from '@/lib/saas-pricing';
+import type { ServicePrices } from '@/lib/service-prices';
 import type { SubscriptionSnapshot } from '@/lib/subscription';
 
 const PAGE_SIZE = 10;
@@ -33,6 +35,8 @@ interface WalletData {
         totalCents: number;
         topupCents: number;
         rewardCents: number;
+        freeCents: number;
+        freeGrantedCents: number;
         nextExpiry: { at: string; amountCents: number } | null;
     };
     /** W21-post: sub-cent AI charges carried until they reach a cent (intl, per-request settlement on) */
@@ -78,9 +82,10 @@ interface WalletData {
 // （流水有负数，输出 -$12.00 而不是 $-12.00）。
 const formatYuan = formatSiteAmount;
 
-export function WalletSection({ lang, dict, paymentClosed }: {
+export function WalletSection({ lang, dict, prices, paymentClosed }: {
     lang: Locale;
     dict: any;
+    prices: ServicePrices;
     /** 不能在网页上付款的账户：代替充值按钮和金额的一句 */
     paymentClosed?: ReactNode;
 }) {
@@ -122,7 +127,7 @@ export function WalletSection({ lang, dict, paymentClosed }: {
         // 点「同意」后接着充值时带着原来的金额
         const amount = params.get('amount') ?? '';
         params.delete('amount');
-        if (/^[1-9]\d{0,5}$/.test(amount)) setRechargeUnits(amount);
+        if (amountMinor(amount) !== null) setRechargeUnits(amount);
         const qs = params.toString();
         window.history.replaceState(
             null,
@@ -202,7 +207,6 @@ export function WalletSection({ lang, dict, paymentClosed }: {
     const dateLocale = LOCALE_META[lang].bcp47;
     // The plan in force decides, not today's price list: a period bought earlier can still have a weekly limit.
     const hasWeek = !!data?.subscription && hasWeeklyLimit({ monthlyCents: data.subscription.monthlyLimitCents, weeklyCents: data.subscription.weeklyLimitCents });
-    const credits = (cents: number) => (cents / 100).toLocaleString(dateLocale, { maximumFractionDigits: 2 });
 
     const totalPages = data ? Math.max(Math.ceil(data.total / PAGE_SIZE), 1) : 1;
     const tb = t.bqtMember;
@@ -216,35 +220,30 @@ export function WalletSection({ lang, dict, paymentClosed }: {
                     <h2 className="text-xl font-semibold text-neutral-dark-bg">{t.walletTitle}</h2>
                 </div>
                 <div className="flex min-w-0 flex-wrap items-center gap-4">
-                    <div className="min-w-0 flex-1 text-left md:text-right">
+                    <div className="min-w-0 grow basis-44 text-left md:text-right">
                         <p className="text-xs text-neutral-gray-medium">{t.balanceLabel}</p>
                         <p className="break-words [overflow-wrap:anywhere] text-2xl font-bold text-king-forest">
                             {data ? formatYuan(data.balanceCents) : '—'}
                         </p>
-                        {/* 奖励部分会过期，必须在余额旁边就说清楚，别等用户到期了才发现 */}
-                        {data?.breakdown && data.breakdown.rewardCents > 0 && (
-                            <p className="mt-1 text-[11px] leading-relaxed text-neutral-gray-medium">
+                        {/* 新用户先看到送的那笔：送了多少、还剩多少、先用哪笔；用完整块消失 */}
+                        {!!data?.breakdown?.freeCents && (
+                            <>
+                                <p className="mt-1 text-sm font-medium text-king-forest">{fillAmounts(t.freeLeft, { total: shortAmount(data.breakdown.freeGrantedCents), left: shortAmount(data.breakdown.freeCents) })}</p>
+                                <p className="mt-0.5 text-xs text-neutral-gray-dark">{t.freeFirst}</p>
+                            </>
+                        )}
+                        {data?.breakdown?.nextExpiry && (
+                            <details className="mt-1 text-[11px] leading-relaxed text-neutral-gray-medium">
+                                <summary className="cursor-pointer">{t.creditExpiry}</summary>
                                 {t.rewardPortion.replace('{amount}', formatYuan(data.breakdown.rewardCents))}
-                                {data.breakdown.nextExpiry && (
-                                    <>
-                                        {' · '}
-                                        {t.nextExpiry
-                                            .replace(
-                                                '{amount}',
-                                                formatYuan(data.breakdown.nextExpiry.amountCents)
-                                            )
-                                            .replace(
-                                                '{date}',
-                                                new Date(data.breakdown.nextExpiry.at).toLocaleDateString(
-                                                    dateLocale
-                                                )
-                                            )}
-                                    </>
-                                )}
-                            </p>
+                                {' · '}
+                                {t.nextExpiry
+                                    .replace('{amount}', formatYuan(data.breakdown.nextExpiry.amountCents))
+                                    .replace('{date}', new Date(data.breakdown.nextExpiry.at).toLocaleDateString(dateLocale))}
+                            </details>
                         )}
                     </div>
-                    {paymentClosed ? <div className="max-w-xs">{paymentClosed}</div> : SELLS_TOP_UP && <Button
+                    {paymentClosed ? <div className="max-w-xs md:ml-auto md:text-right">{paymentClosed}</div> : SELLS_TOP_UP && <Button
                         onClick={() => setRechargeOpen(true)}
                         className="bg-king-forest hover:bg-king-forest/90 font-bold"
                     >
@@ -324,16 +323,17 @@ export function WalletSection({ lang, dict, paymentClosed }: {
             {data?.subscription?.active && data.subscription.source !== 'bqt' && (
                 <section className="mb-6 rounded-xl border border-king-forest/20 bg-king-forest/5 p-5" aria-label={t.proAllowanceTitle}>
                     <h3 className="font-semibold text-king-forest">{t.proAllowanceTitle}</h3>
-                    <p className="mt-2 text-sm">{t.proPeriodUsedLabel.replace('{cap}', `${credits(data.subscription.monthlyLimitCents)} Credits`)}: {credits(data.subscription.monthlyUsedCents)} Credits</p>
-                    {hasWeek && <p className="mt-1 text-sm">{t.proWeekUsedLabel.replace('{cap}', `${credits(data.subscription.weeklyLimitCents)} Credits`)}: {credits(data.subscription.weeklyUsedCents)} Credits</p>}
-                    <p className="mt-1 text-sm">{t.proAvailableNowLabel.replace('{avail}', `${credits(data.subscription.availableCents)} Credits`)}</p>
+                    <p className="mt-2 text-sm">{t.proPeriodUsedLabel.replace('{cap}', formatYuan(data.subscription.monthlyLimitCents))}: {formatYuan(data.subscription.monthlyUsedCents)}</p>
+                    {hasWeek && <p className="mt-1 text-sm">{t.proWeekUsedLabel.replace('{cap}', formatYuan(data.subscription.weeklyLimitCents))}: {formatYuan(data.subscription.weeklyUsedCents)}</p>}
+                    <p className="mt-1 text-sm">{t.proAvailableNowLabel.replace('{avail}', formatYuan(data.subscription.availableCents))}</p>
                     <p className="mt-2 text-xs text-neutral-gray-medium">{hasWeek && <>{t.proNextWeeklyResetLabel.replace('{date}', data.subscription.weeklyEnd ? new Date(data.subscription.weeklyEnd).toLocaleString(dateLocale) : '—')} · </>}{t.proPeriodEndsLabel.replace('{date}', data.subscription.periodEnd ? new Date(data.subscription.periodEnd).toLocaleString(dateLocale) : '—')}</p>
                     <p className="mt-2 text-xs text-neutral-gray-medium">{hasWeek ? t.proAllowanceNote : t.proAllowanceNoteNoWeek}</p>
 
                 </section>
             )}
 
-            {data?.subscription && data.subscription.source !== 'bqt' && <div className="mb-6">
+            {/* 没有 Pro 时这个开关没有意义：不显示，已存的设置不动 */}
+            {data?.subscription?.active && data.subscription.source !== 'bqt' && <div className="mb-6">
                     <label className="mt-4 flex items-start gap-2 text-sm">
                         <input type="checkbox" checked={data.subscription.walletFallbackEnabled} disabled={savingSubscription} onChange={e => setFallback(e.target.checked)} className="mt-1" />
                         <span>{t.proFallbackToggleLabel}</span>
@@ -341,26 +341,29 @@ export function WalletSection({ lang, dict, paymentClosed }: {
                     {subscriptionError && <p role="alert" className="mt-2 text-sm text-red-700">{subscriptionError}</p>}
             </div>}
 
-            {/* 兑换码：与充值同属「余额来源」，放在流水之上 */}
-            <div className="flex flex-wrap items-center gap-3 mb-6 pb-6 border-b border-neutral-gray-light">
-                <label className="text-sm font-bold text-neutral-gray-dark">{t.redeemTitle}</label>
-                <input
-                    value={redeemCode}
-                    onChange={e => setRedeemCode(e.target.value)}
-                    placeholder={t.redeemPlaceholder}
-                    className="h-11 min-w-0 w-full sm:w-64 max-w-full rounded-lg border border-neutral-gray-light bg-white px-3 text-sm font-mono text-neutral-gray-dark"
-                />
-                <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={!redeemCode.trim() || redeeming}
-                    onClick={redeem}
-                    className="border-king-forest text-king-forest"
-                >
-                    {t.redeem}
-                </Button>
-                {redeemMsg && <span className="text-sm text-neutral-gray-dark">{redeemMsg}</span>}
-            </div>
+            {/* 兑换码：与充值同属「余额来源」，放在流水之上；先收起，让新用户先看到余额、赠额和充值 */}
+            <details className="mb-6 border-b border-neutral-gray-light pb-6">
+                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-sm text-king-forest underline underline-offset-4 [&::-webkit-details-marker]:hidden">{t.redeemAsk}</summary>
+                <div className="flex flex-wrap items-center gap-3 mt-2">
+                    <input
+                        aria-label={t.redeemTitle}
+                        value={redeemCode}
+                        onChange={e => setRedeemCode(e.target.value)}
+                        placeholder={t.redeemPlaceholder}
+                        className="h-11 min-w-0 w-full sm:w-64 max-w-full rounded-lg border border-neutral-gray-light bg-white px-3 text-sm font-mono text-neutral-gray-dark"
+                    />
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={!redeemCode.trim() || redeeming}
+                        onClick={redeem}
+                        className="border-king-forest text-king-forest"
+                    >
+                        {t.redeem}
+                    </Button>
+                    {redeemMsg && <span className="text-sm text-neutral-gray-dark">{redeemMsg}</span>}
+                </div>
+            </details>
 
             <h3 className="text-sm font-semibold text-neutral-gray-dark mb-3">{t.ledgerTitle}</h3>
             {typeof data?.aiCarryAmount === 'number' && (
@@ -397,7 +400,7 @@ export function WalletSection({ lang, dict, paymentClosed }: {
                                                     {t.ledgerSettling}
                                                 </span>
                                             )}
-                                            {!!entry.subscriptionCents && <span className="block text-xs text-neutral-gray-medium">{t.subscriptionAllowanceEntryLabel}: {credits(entry.subscriptionCents)} Credits</span>}
+                                            {!!entry.subscriptionCents && <span className="block text-xs text-neutral-gray-medium">{t.subscriptionAllowanceEntryLabel}: {formatYuan(entry.subscriptionCents)}</span>}
                                             {!!entry.debtCents && <span className="block text-xs text-neutral-gray-medium">{t.ledgerRecordedAsDebt.replace('{amount}', formatYuan(entry.debtCents))}</span>}
                                         </td>
                                         <td
@@ -442,7 +445,7 @@ export function WalletSection({ lang, dict, paymentClosed }: {
                 </>
             )}
 
-            <RechargeDialog
+            <RechargeDialog lang={lang} prices={prices}
                 open={rechargeOpen}
                 initialUnits={rechargeUnits}
                 paymentClosed={paymentClosed}

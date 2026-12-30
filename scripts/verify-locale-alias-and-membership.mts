@@ -1,4 +1,4 @@
-/** /zh-TW-style paths redirect to our locale slug (Q16); the public membership page needs no 401 (W15). */
+/** /zh-TW-style paths redirect to our locale slug (Q16). */
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -22,8 +22,5 @@ assert.notEqual(go('/web-guide')?.headers.get('location'), `${origin}/web`, 'non
 assert.equal(go('/xx-YY')?.headers.get('location'), `${origin}/en/xx-YY`, 'unknown tags fall back to the normal locale redirect');
 
 const { GET } = await import('@/app/api/account/membership/route');
-const anon = await GET(new NextRequest(`${origin}/api/account/membership?optional=1`));
-assert.equal(anon.status, 200);
-assert.deepEqual(await anon.json(), { signedIn: false }, 'the public page learns "signed out" without a 4xx');
-assert.equal((await GET(new NextRequest(`${origin}/api/account/membership`))).status, 401, 'other callers keep the 401 contract');
-console.log('PASS locale-tag redirects and signed-out membership response');
+assert.equal((await GET(new NextRequest(`${origin}/api/account/membership`))).status, 401, 'signed out');
+console.log('PASS locale-tag redirects and signed-out membership');

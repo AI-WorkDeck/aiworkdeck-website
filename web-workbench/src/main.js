@@ -516,7 +516,7 @@ function renderCapabilities(){
  const c=state.capabilities,box=$('#ai-account-status'),enabled=mode==='agent'?c?.agentEnabled:c?.aiEnabled;
  const reason=mode==='agent'?c?.agentReason:c?.reason;
  const price=mode==='agent'?t('直接修改最多4轮；本次合计最高预留 ','Edit mode uses up to 4 calls; maximum total reservation: ')+money(c?.agent?.maxRunChargeCents,c?.currency):t('单次最高预留 ','Maximum reservation per request: ')+money(c?.maxChargeCents,c?.currency);
- const upgradeLink=!enabled&&reason==='no_credits'?`<a href="/${language}/pricing?checkout=pro" target="_blank" rel="noopener noreferrer">${t('开通个人 Pro（首3月 ¥9.9/月）','Upgrade Pro')}</a>`:'';
+ const upgradeLink=!enabled&&reason==='no_credits'?`<a href="/${language}/pricing?checkout=pro" target="_blank" rel="noopener noreferrer">${t('开通 Pro','Get Pro')}</a>`:'';
  box.hidden=reason==='consent_required';
  box.innerHTML=`<span>${esc(enabled?t('发送即同意按实际用量计费；','Sending authorizes usage billing; ')+price:reasonText(reason))}</span> ${upgradeLink}${!c?.authenticated?`<a href="${esc($('#account-link').getAttribute('href'))}" target="_blank" rel="noopener noreferrer">${t('登录','Sign in')}</a>`:''}<button type="button" data-action="refresh-ai">${t('刷新状态','Refresh status')}</button>${c?.activeRequest?`<button type="button" data-action="check-active">${t('查看未决请求','Check pending request')}</button>`:''}${c?.consent?.consentAt?`<button type="button" data-action="consent-withdraw" title="${esc(consentText.noticeTitle+' · '+new Date(c.consent.consentAt).toLocaleString(en?'en-US':'zh-CN'))}">${esc(consentText.withdraw)}</button>`:''}`;
  $('#send-button').disabled=!enabled||!!state.queued||!!state.engineFailed;renderWaiting();
@@ -642,7 +642,7 @@ async function sendChat(message){
  if(controller.signal.aborted){state.aiRunning=false;state.controller=null;renderMessages();toast(t('已停止，尚未发送给 AI。','Stopped before sending to AI.'));return}
  const requestId=crypto.randomUUID();const selection=mode==='rewrite'?state.selection:null;
  if(mode==='rewrite'&&(!selection||selection.fileId!==snapshot.document.id||selection.version!==snapshot.document.version)){state.aiRunning=false;clearSelection();renderMessages();throw Error('STALE_PROPOSAL')}
- const payload={requestId,language,mode,message:message.trim(),document:snapshot.document,history:state.messages.filter(m=>m.fileId===snapshot.document.id&&!m.error&&!m.proposal).slice(-8).filter(m=>m.content?.length<=4000).map(m=>({role:m.role,content:m.content})),...(selection?{selection:{text:selection.text}}:{})};
+ const payload={requestId,language,mode,message:message.trim(),document:snapshot.document,history:state.messages.filter(m=>m.fileId===snapshot.document.id&&!m.error&&!m.proposal).slice(-8).filter(m=>m.content?.length<=4000).map(m=>({role:m.role,content:m.content})),...(selection?{selection:{text:selection.text}}:{}),...(state.capabilities?.sendQuote?{quotedMaxCents:state.capabilities.maxChargeCents}:{})};
  if(new TextEncoder().encode(JSON.stringify(payload)).length>48000){state.aiRunning=false;renderMessages();throw Error('DOCUMENT_TOO_LARGE')}
  const user={role:'user',content:message.trim(),fileId:snapshot.document.id,fileName:snapshot.document.name};const reply={role:'assistant',content:'',pending:true,fileId:snapshot.document.id,fileName:snapshot.document.name,requestId,selectionText:selection?.text};state.messages.push(user,reply);try{await saveMessages()}catch(e){state.messages.splice(-2);state.aiRunning=false;renderMessages();throw e}state.aiRunning=true;clearSent(user.fileId);renderMessages();
  try{

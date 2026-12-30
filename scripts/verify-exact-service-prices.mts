@@ -121,6 +121,10 @@ if (SITE_ID === 'intl') { const r = findPricing('search', 'web')!; assert.deepEq
   const key = generateApiKey('xfer').key!.plaintextKey, { NextRequest } = await import('next/server');
   const body = await (await GET(new NextRequest('https://x.invalid/api/gateway/pricing', { headers: { Authorization: `Bearer ${key}` } }))).json(), asr = body.pricing.find((r: { service: string }) => r.service === 'asr');
   assert.deepEqual([asr.creditsPerUnit, asr.exactCentsPerUnit], SITE_ID === 'cn' ? [1.968, 1.968] : [1, 0.2934684]);
+  // The shape the app reads (dev-board#2827), in the site's own cents; no measured review on the international site
+  assert.deepEqual(body.offers, SITE_ID === 'cn'
+    ? { contractReviewCents: 443, pro: { monthlyLimitCents: 74500, weeklyLimitCents: 20000, cloudStorageBytes: 3221225472 } }
+    : { contractReviewCents: null, pro: { monthlyLimitCents: 2000, weeklyLimitCents: 2000, cloudStorageBytes: 3221225472 } });
   for (const [service, op, expected] of [['pkulaw', '*', SITE_ID === 'cn' ? 45 : 6.7104084], ['pkulaw', 'get_article', SITE_ID === 'cn' ? 9 : 1.3420812], ['pkulaw', 'get_law_item_content', SITE_ID === 'cn' ? 9 : 1.3420812], ['pkulaw', 'get_law_list', SITE_ID === 'cn' ? 9 : 1.3420812], ['tushare', 'query', 0], ['ocr', 'recognize', SITE_ID === 'cn' ? 27 : 4.0262448], ['qichacha', '*', SITE_ID === 'cn' ? 12 : 1.7894424], ['qichacha', 'search_tenders', SITE_ID === 'cn' ? 36 : 5.3683272], ['qichacha', 'get_tender_detail', SITE_ID === 'cn' ? 36 : 5.3683272]] as const) {
     const row = body.pricing.find((r: { service: string; op: string }) => r.service === service && r.op === op);
     assert.equal(row.exactCentsPerUnit, expected, `${service}: display API agrees with approved price`);

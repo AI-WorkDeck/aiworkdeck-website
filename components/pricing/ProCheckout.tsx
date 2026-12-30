@@ -4,16 +4,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { SELLS_BOTH_UNLOCKS } from '@/lib/features';
-import { formatPrice } from '@/lib/price';
-import { hasWeeklyLimit, PRO_INTRO_MONTHS, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { PRO_VALUES, proName, proPerks, proRenewal, proText, sentences, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
+import { PaneText } from '@/components/pricing/PaneText';
 import { proCheckoutMode } from '@/lib/pro-purchase-flag';
 import { goToTermsCard } from '@/lib/terms-required';
 import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
 
 /**
- * 个人 Pro 一键扫码下单（定价页 ProCard 与账户页 SubscriptionSection 共用）。
+ * 个人 Pro 一键扫码下单（定价页 PricePanes 与账户页 SubscriptionSection 共用）。
  *
  * - 国内站（wxpay + PRO_PURCHASE_ENABLED）：点击后直接建单出微信 Native 二维码（一步直达）。
  * - 国际站（stripe + PRO_PURCHASE_ENABLED）：建单后跳转 Stripe Checkout，付完回到账户页确认（同一次性 30 天，非自动续费）。
@@ -31,35 +30,36 @@ export interface ProIntroOfferState {
     remainingMonths: number;
 }
 
-export interface ProCheckoutLabels {
-    choosePlan: string;
-    pay: string;
-    monthly: string;
-    perMonth: string;
-    continue: string;
-    creating: string;
-    scan: string;
-    qrHint: string;
-    amountLabel: string;
-    timeout: string;
-    expired: string;
-    expiredTitle: string;
-    newCode: string;
-    failed: string;
-    retry: string;
-    close: string;
-    back: string;
-    terms: string;
-    comingSoon?: string;
-    introSummary?: string;
-    /** pricingPage.pro.introNote: why the full price applies once the introductory months are used */
+/** dict.pricingPage.pro */
+export interface ProTexts {
+    title: string;
+    perk2: string;
+    trial: string;
+    iphone: string;
+    footnote: string;
+    /** why the full price applies once the introductory months are used */
     introNote: string;
-    valueSummary?: string;
-    /** the same line where the plan has no weekly limit */
-    valueSummaryNoWeek?: string;
-    /** 包晴天律师：Pro 权益随包晴天会员，到包晴天 App 续费 */
-    bqtRenewHint?: string;
+    checkout: {
+        pay: string;
+        creating: string;
+        scan: string;
+        qrHint: string;
+        timeout: string;
+        expired: string;
+        expiredTitle: string;
+        newCode: string;
+        failed: string;
+        retry: string;
+        close: string;
+        terms: string;
+        comingSoon?: string;
+        /** 包晴天律师：Pro 权益随包晴天会员，到包晴天 App 续费 */
+        bqtRenewHint?: string;
+    };
 }
+
+/** dict.pricingPage.panes: the same lines as on the pricing page */
+export type ProPaneTexts = Record<'days' | 'after' | 'aiUse' | 'weekly' | 'storage', string>;
 
 /** offer: price and content, no order yet. The order is made by the pay button. */
 type Step = 'offer' | 'creating' | 'pending' | 'error';
@@ -70,14 +70,19 @@ export const OPEN_PRO_CHECKOUT_EVENT = 'awd:open-pro-checkout';
 export function ProCheckout({
     lang,
     ctaLabel,
-    labels,
+    pro,
+    panes,
+    buttonClassName,
     purchaseEnabled = false,
     bqtMember = false,
     introOffer,
 }: {
     lang: string;
     ctaLabel: string;
-    labels: ProCheckoutLabels;
+    pro: ProTexts;
+    panes: ProPaneTexts;
+    /** 换掉触发按钮的外观（定价页的玻璃按钮）；不给就是全宽主按钮 */
+    buttonClassName?: string;
     /** 服务端读 PRO_PURCHASE_ENABLED 后传入；缺省 false 以防漏传时误建单 */
     purchaseEnabled?: boolean;
     /** 包晴天律师（积分通道开着）：本站不卖 Pro，改为提示去包晴天 App 续费会员 */
@@ -86,13 +91,16 @@ export function ProCheckout({
     introOffer?: ProIntroOfferState;
 }) {
     const mode = proCheckoutMode(purchaseEnabled);
+    const labels = pro.checkout;
 
     if (bqtMember) {
         return <p className="text-sm leading-relaxed text-neutral-gray-medium" data-pro-purchase="bqt">{labels.bqtRenewHint}</p>;
     }
 
     if (mode === 'coming-soon') {
-        return (
+        return buttonClassName ? (
+            <button type="button" className={buttonClassName} disabled aria-disabled="true" data-pro-purchase="disabled">{labels.comingSoon ?? 'Coming soon'}</button>
+        ) : (
             <Button
                 variant="outline"
                 className="w-full"
@@ -105,7 +113,7 @@ export function ProCheckout({
         );
     }
 
-    return <ProCheckoutModal lang={lang} ctaLabel={ctaLabel} labels={labels} introOffer={introOffer} />;
+    return <ProCheckoutModal lang={lang} ctaLabel={ctaLabel} pro={pro} panes={panes} buttonClassName={buttonClassName} introOffer={introOffer} />;
 }
 
 /** The intro price while the account may still have it and the brand has one. */
@@ -115,15 +123,20 @@ const firstSku = (offer?: ProIntroOfferState): ProSkuId =>
 function ProCheckoutModal({
     lang,
     ctaLabel,
-    labels,
+    pro,
+    panes,
+    buttonClassName,
     introOffer,
 }: {
     lang: string;
     ctaLabel: string;
-    labels: ProCheckoutLabels;
+    pro: ProTexts;
+    panes: ProPaneTexts;
+    buttonClassName?: string;
     introOffer?: ProIntroOfferState;
 }) {
     const router = useRouter();
+    const labels = pro.checkout;
     const [open, setOpen] = useState(false);
     const [step, setStep] = useState<Step>('offer');
     const [activeSku, setActiveSku] = useState<ProSkuId>(
@@ -184,11 +197,6 @@ function ProCheckoutModal({
         return { redirected: false as const, res, data };
     }, [lang]);
 
-    const introText = useCallback((text: string) => text
-        .replace('{months}', String(introOffer?.totalMonths ?? PRO_INTRO_MONTHS))
-        .replace('{intro}', SITE_SAAS_PRICING.proIntroMonthly)
-        .replace('{standard}', SITE_SAAS_PRICING.proMonthly), [introOffer]);
-
     const createOrder = useCallback(async (initialSku?: ProSkuId) => {
         const wanted = orders.begin();
         setStep('creating');
@@ -203,7 +211,7 @@ function ProCheckoutModal({
             if (!result.res.ok && targetSku === 'pro_monthly_intro' && result.data?.code === 'intro_quota_exhausted') {
                 // Another price than the one on the button: show it and let the person decide again
                 setActiveSku('pro_monthly');
-                setErrorMsg(introText(labels.introNote));
+                setErrorMsg(proText(pro.introNote));
                 setStep('offer');
                 return;
             }
@@ -236,11 +244,11 @@ function ProCheckoutModal({
             setStep('error');
             setErrorMsg(labels.failed);
         }
-    }, [introOffer, introText, labels.failed, labels.introNote, orders, requestOrder, router]);
+    }, [introOffer, labels.failed, pro.introNote, orders, requestOrder, router]);
 
     const handleOpen = useCallback(() => {
         nonce.current = crypto.randomUUID();
-        setActiveSku(introOffer && !introOffer.eligible ? 'pro_monthly' : 'pro_monthly_intro');
+        setActiveSku(firstSku(introOffer));
         setErrorMsg('');
         setStep('offer');
         setOpen(true);
@@ -267,59 +275,43 @@ function ProCheckoutModal({
         setOpen(false);
     };
 
-    const currentAmount = skuAmount(activeSku);
     const isIntroActive = activeSku === 'pro_monthly_intro';
-    const valueLine = SELLS_BOTH_UNLOCKS && (hasWeeklyLimit(SUBSCRIPTION_LIMITS) ? labels.valueSummary : labels.valueSummaryNoWeek)
-        ?.replace('{monthlyCredits}', String(SUBSCRIPTION_LIMITS.monthlyCents / 100))
-        .replace('{weeklyCredits}', String(SUBSCRIPTION_LIMITS.weeklyCents / 100));
-    const introLine = labels.introSummary && introText(labels.introSummary);
+    const currentPrice = isIntroActive ? SITE_SAAS_PRICING.proIntroMonthly : SITE_SAAS_PRICING.proMonthly;
 
     const price = (
-        <div className="space-y-1 text-center">
-            <p className="text-sm font-medium text-neutral-dark-bg">
-                {labels.monthly} · {labels.amountLabel}{' '}
-                <span className="text-lg font-bold text-king-forest">{formatPrice(currentAmount)}</span>
-                {isIntroActive && (
-                    <span className="ms-2 text-xs text-neutral-gray-medium line-through">
-                        {formatPrice(SITE_PRO_PRICE_MINOR.proMonthly ?? 0)}
-                    </span>
-                )}
-            </p>
-            {isIntroActive && introLine && (
-                <p className="text-xs text-king-forest">{introLine}</p>
-            )}
-        </div>
+        <>
+            <p className="gp-price"><bdi>{currentPrice}</bdi> <small>{panes.days}</small></p>
+            {isIntroActive && <p className="gp-sub">{proText(panes.after)}</p>}
+        </>
     );
 
     return (
         <>
-            <Button className="w-full bg-king-forest hover:bg-king-forest/90" onClick={handleOpen} data-analytics="pricing_pro_upgrade">
-                {ctaLabel}
-            </Button>
+            {buttonClassName ? (
+                <button type="button" className={buttonClassName} onClick={handleOpen} data-analytics="pricing_pro_upgrade">{ctaLabel}</button>
+            ) : (
+                <Button className="w-full bg-king-forest hover:bg-king-forest/90" onClick={handleOpen} data-analytics="pricing_pro_upgrade">{ctaLabel}</Button>
+            )}
 
             <Dialog open={open} onOpenChange={(v) => (v ? setOpen(true) : handleClose())}>
-                <DialogContent closeLabel={labels.close} className="sm:max-w-md">
-                    <DialogHeader>
-                        <DialogTitle className="font-semibold text-center text-xl">
-                            {step !== 'pending' ? labels.choosePlan : expired ? labels.expiredTitle : labels.scan}
-                        </DialogTitle>
-                    </DialogHeader>
-
-                    {valueLine && (
-                        <p className="rounded-lg bg-king-mint-lightest/60 px-3 py-2 text-center text-xs leading-relaxed text-king-forest">
-                            {valueLine}
-                        </p>
-                    )}
+                <DialogContent closeLabel={labels.close} sheet>
+                    <DialogTitle className="gp-sheet-title">
+                        {step !== 'pending' ? proName(pro) : expired ? labels.expiredTitle : labels.scan}
+                    </DialogTitle>
 
                     {step === 'offer' && (
-                        <div className="space-y-5 py-4 text-center">
+                        <>
                             {price}
-                            {errorMsg && <p role="status" className="text-sm text-neutral-dark-bg">{errorMsg}</p>}
-                            <Button className="w-full bg-king-forest hover:bg-king-forest/90" onClick={() => void createOrder(activeSku)}>
-                                {labels.pay} {formatPrice(currentAmount)}
-                            </Button>
-                            <p className="text-xs text-neutral-gray-medium">{labels.terms}</p>
-                        </div>
+                            {errorMsg && <p role="status" className="mt-3 text-sm text-ink">{errorMsg}</p>}
+                            <ul className="gp-lines">
+                                {proPerks(pro, panes).map(text => <li key={text}><PaneText text={text} values={PRO_VALUES} /></li>)}
+                            </ul>
+                            <button type="button" className="gp-btn gp-btn-main" onClick={() => void createOrder(activeSku)}>
+                                {labels.pay} <bdi>{currentPrice}</bdi>
+                            </button>
+                            <p className="gp-note">{proRenewal(pro)}</p>
+                            <p className="gp-small">{sentences(pro.footnote, labels.terms)}</p>
+                        </>
                     )}
 
                     {step === 'creating' && (
@@ -337,8 +329,8 @@ function ProCheckoutModal({
                     )}
 
                     {step === 'pending' && qrCode && !expired && (
-                        <div className="space-y-4 py-2">
-                            {price}
+                        <div className="space-y-4">
+                            <div>{price}</div>
                             <div className="flex justify-center">
                                 <div className="rounded-lg border-2 border-king-forest/20 bg-white p-4">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -347,7 +339,7 @@ function ProCheckoutModal({
                             </div>
                             <p role="status" className="text-center text-sm text-neutral-gray-medium">{unconfirmed ? labels.timeout : labels.qrHint}</p>
                             <p className="text-center text-xs text-neutral-gray-medium" data-legal-pending="founder-counsel">
-                                {labels.terms}
+                                {proRenewal(pro)} {labels.terms}
                             </p>
                             {!unconfirmed && (
                                 <div className="flex justify-center">

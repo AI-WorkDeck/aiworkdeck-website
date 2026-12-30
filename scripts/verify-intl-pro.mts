@@ -386,7 +386,7 @@ try {
     assert.equal(fourth.status, 409);
     const body = await fourth.json();
     assert.equal(body.code, 'intro_quota_exhausted');
-    assert.match(body.error, /\$19\.99\/month/);
+    assert.match(body.error, /\$19\.99 per 30 days/);
     assert.doesNotMatch(body.error, /¥/);
     assert.equal((await create(auth2, { amount: 1999, kind: 'subscription', skuId: 'pro_monthly', idempotencyKey: 'intro-std' })).status, 200);
     ok('3 intro passes at 199 -> 4th 409 quoting $19.99 -> pro_monthly 1999 accepted');

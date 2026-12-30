@@ -4,7 +4,7 @@
 import type { Locale } from '@/i18n-config';
 import { isDate, longDate } from '@/lib/long-date';
 import { fillOpen, requireFilled } from './open-values';
-import { CN_LEGAL_PUBLISHED_DATE, CN_MAIL_MOVED_DATE, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
+import { CN_LEGAL_PUBLISHED_DATE, CN_MAIL_MOVED_DATE, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, FREE_CREDIT_RULE_DATE, MATTER_MEMORY_DATE, SITE_ID, WECHAT_PAY_DATE, WECHAT_PAY_PUBLISHED_DATE } from '@/lib/site-config';
 import { legalShownIn } from './shown-language';
 import type { LegalSection } from './types';
 import type { LegalPage } from './version-links';
@@ -57,6 +57,18 @@ const DELETED_BACKUPS_LATER: Record<'zh' | 'en', (date: string) => string> = {
     en: date => ` Updated again on ${date}: it now says that after your computer syncs a file's deletion to the cloud, the cloud copy is kept for up to 30 more days.`,
 };
 
+/** 服务条款之后的一次更新（free-credit-rule.ts），接在说明后面。 */
+const FREE_CREDIT_LATER: Record<'zh' | 'en', (date: string) => string> = {
+    zh: date => `${date}又更新：写明新用户注册时赠送的 Credits 只用于 AI 等按用量计费的服务。`,
+    en: date => ` Updated again on ${date}: it now says that Credits given to new users at sign-up are only for the AI and other services charged by use.`,
+};
+
+/** 手机隐私政策最近的一次更新（wechat-pay.ts），单独一段放在最前面。 */
+const WECHAT_PAY_FIRST: Record<'zh' | 'en', (published: string, effective: string) => string> = {
+    zh: (published, effective) => `${published}发布、${effective}生效的更新：写明在大陆版 Android 应用内用微信支付时，会调用微信 Open SDK 并检查手机是否安装了微信；补充使用微信支付时处理的信息和接收方。生效前，本页其余内容照常适用。\n`,
+    en: (published, effective) => `Update published on ${published}, effective ${effective}: it now says that paying with WeChat Pay in the mainland China version for Android uses the WeChat Open SDK and checks whether WeChat is installed on the phone, and lists the data processed and the recipient when you use WeChat Pay. Until then, the rest of this page applies as before.\n`,
+};
+
 const shown = (lang: Locale): 'zh' | 'en' => legalShownIn(lang) ?? (lang === 'zh' ? 'zh' : 'en');
 const dates = (text: string, lang: 'zh' | 'en') => text.replaceAll('{published}', longDate(CN_LEGAL_PUBLISHED_DATE, lang)).replaceAll('{effective}', longDate(CN_PRIVACY_NEW_DATE, lang)).replaceAll('{mailMoved}', longDate(CN_MAIL_MOVED_DATE, lang));
 
@@ -66,8 +78,9 @@ export function cnUpdateNote(page: LegalPage, lang: Locale, base = `/${lang}/leg
     const as = shown(lang);
     const corrections = base.startsWith('/mobile-account/') ? `${base}/privacy?scope=general#corrections` : `${base}/privacy#corrections`;
     const matterLater = page === 'privacy' ? MATTER_MEMORY_LATER[as](longDate(MATTER_MEMORY_DATE, as)) : '';
-    const deletedLater = page === 'terms' ? '' : DELETED_BACKUPS_LATER[as](longDate(DELETED_BACKUPS_DATE, as));
-    return dates(TEXT[as].note, as).replace('{corrections}', corrections).replace('{current}', currentVersionPath(page, base)) + matterLater + deletedLater;
+    const lastLater = page === 'terms' ? FREE_CREDIT_LATER[as](longDate(FREE_CREDIT_RULE_DATE, as)) : DELETED_BACKUPS_LATER[as](longDate(DELETED_BACKUPS_DATE, as));
+    const wechatFirst = page === 'mobile-privacy' ? WECHAT_PAY_FIRST[as](longDate(WECHAT_PAY_PUBLISHED_DATE, as), longDate(WECHAT_PAY_DATE, as)) : '';
+    return wechatFirst + dates(TEXT[as].note, as).replace('{corrections}', corrections).replace('{current}', currentVersionPath(page, base)) + matterLater + lastLater;
 }
 
 export function cnCorrections(lang: 'zh' | 'en'): LegalSection {
