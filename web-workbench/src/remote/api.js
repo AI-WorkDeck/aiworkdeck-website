@@ -66,7 +66,6 @@ export function createApi({request=(...a)=>fetch(...a),online=()=>navigator.onLi
 
  return {
   get accountId(){return accountId},
-  forget(){token=null},
   async devices(signal){
    const rows=await cloud('/api/mobile/devices',async()=>({}),signal);
    if(!Array.isArray(rows))throw new RemoteError('UNAVAILABLE');

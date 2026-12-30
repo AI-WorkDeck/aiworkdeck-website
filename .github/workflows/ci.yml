@@ -242,6 +242,20 @@ jobs:
           path: ${{ runner.temp }}/firefox-browser
           if-no-files-found: ignore
           retention-days: 3
+      - name: Remote page in Chrome
+        timeout-minutes: 5
+        env:
+          PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+          AWD_BROWSER_TEST_OUTPUT: ${{ runner.temp }}/remote-browser
+        run: npm run test:remote-browser --prefix web-workbench
+      - name: Screenshots of a failed remote page run
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: remote-browser
+          path: ${{ runner.temp }}/remote-browser
+          if-no-files-found: ignore
+          retention-days: 3
       # Only deployment jobs consume this package. PR/push still run every build and verification below.
       # master push also uploads (1-day retention) so ship.sh reuses the merge's run instead of dispatching a duplicate CI.
       - name: Upload reviewed Web package for deployment

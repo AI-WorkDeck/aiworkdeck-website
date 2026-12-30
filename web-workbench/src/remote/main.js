@@ -44,8 +44,8 @@ const markup=el('a',{class:'brand',href:`/${locale}`,'aria-label':product});
 markup.innerHTML=brandMark(brand); // built from the brand's own values only
 markup.append(el('strong',{},t('title')));
 document.querySelector('#app').append(
- el('header',{},el('div',{class:'bar'},markup,el('nav',{},el('a',{href:`/web?lang=${locale}`},t('workbench')),el('a',{href:`/${locale}/account`},t('account')))),where),
- status,main);
+ el('header',{},el('div',{class:'bar'},markup,el('nav',{},el('a',{href:`/web?lang=${locale}`},t('workbench')),el('a',{href:`/${locale}/account`},t('account')))),where,status),
+ main);
 
 const api=createApi();
 let keys=null;
@@ -62,7 +62,7 @@ function show(notice=null){
  frame.signal=frame.stop.signal;
  const device=stack[1]?.device;
  where.hidden=!device;
- where.replaceChildren(...(device?[el('div',{class:'bar'},el('strong',{dir:'auto'},device.name),button('switchComputer',()=>goTo(0),'link'))]:[]));
+ where.replaceChildren(...(device?[el('div',{class:'bar'},el('button',{type:'button',class:'back',onclick:()=>history.back(),'aria-label':t('back'),title:t('back')},el('span',{'aria-hidden':'true'})),el('strong',{dir:'auto'},device.name),button('switchComputer',()=>goTo(0),'link'))]:[]));
  draw();
  window.scrollTo(0,0);
  main.focus({preventScroll:true});
@@ -227,7 +227,7 @@ function ask(frame){
   frame.pairing=pairing;
   frame.expiry=setTimeout(()=>endAsking(frame,new RemoteError('PAIRING_GONE')),left);
   draw();waitForAnswer(frame);
- });
+ }).then(()=>{if(!frame.signal.aborted&&!frame.pairing)draw()}); // the button comes back
 }
 function endAsking(frame,notice=null){
  if(frame.signal.aborted)return;
@@ -254,6 +254,7 @@ const note=(value,cls='notice')=>value&&el('p',{class:cls,role:'status'},typeof 
 function drawStatus(){
  const frame=top(),{failure}=frame;
  if(frame.kind==='blocked')return status.replaceChildren();
+ document.body.classList.toggle('cut-off',failure?.kind==='OFFLINE'); // then nothing is being answered any more
  const parts=[];
  if(frame.waiting&&(frame.items||frame.pairing||failure))parts.push(el('div',{class:'banner calm'},el('span',{class:'dot'}),t(frame.back||failure?'reconnecting':'loading')));
  else if(failure){
@@ -271,7 +272,7 @@ function draw(){
  main.replaceChildren(...screens[frame.kind](frame).filter(Boolean));
  if(frame.kind==='history'&&frame.items){if(nearEnd)scrollTo(0,document.documentElement.scrollHeight);frame.drawn=true}
 }
-const heading=(text,back)=>el('div',{class:'heading'},back&&el('button',{type:'button',class:'back',onclick:()=>history.back(),'aria-label':t('back'),title:t('back')},el('span',{'aria-hidden':'true'})),el('h1',{dir:'auto'},text));
+const heading=text=>el('h1',{dir:'auto'},text);
 const waitingText=(frame,name)=>!frame.items&&!frame.failure&&el('p',{class:'quiet',role:'status'},el('span',{class:'dot'}),name?t('connecting',{name}):t('loading'));
 const row=(open,title,...details)=>el('li',{},el(open?'button':'div',{class:'row',...(open&&{type:'button',onclick:open})},el('span',{class:'row-title',dir:'auto'},title),...details));
 const steps=(...items)=>el('ol',{class:'steps'},items.map(item=>el('li',{},item)));
@@ -298,17 +299,17 @@ const screens={
  projects(frame){
   const {name}=frame.device;
   if(frame.pairing)return codeScreen(frame,name);
-  if(frame.mode==='ask')return [heading(t('askTitle',{name}),true),note(frame.notice),el('section',{class:'card'},
+  if(frame.mode==='ask')return [heading(t('askTitle',{name})),note(frame.notice),el('section',{class:'card'},
    steps(t('askStep1'),t('askStep2')),
    frame.waiting?el('p',{class:'quiet',role:'status'},el('span',{class:'dot'}),t('connecting',{name})):button('ask',()=>ask(frame),'primary'))];
-  if(!frame.items)return [heading(t('projects'),true),note(frame.notice),waitingText(frame,name)];
-  return [heading(t('projects'),true),note(frame.notice),frame.items.length?el('ul',{class:'rows'},frame.items.map(project=>project.contentWithheld
+  if(!frame.items)return [heading(t('projects')),note(frame.notice),waitingText(frame,name)];
+  return [heading(t('projects')),note(frame.notice),frame.items.length?el('ul',{class:'rows'},frame.items.map(project=>project.contentWithheld
    ?row(null,project.name||t('unnamedProject'),el('span',{class:'meta'},t('withheld')))
    :row(()=>push({kind:'conversations',project}),project.name||t('unnamedProject'),stamp(project.updatedAt)))):el('p',{class:'empty'},t('projectsEmpty')),
    el('p',{class:'foot'},t('projectsNote'))];
  },
  conversations(frame){
-  const {items,project}=frame,head=heading(project.name||t('unnamedProject'),true);
+  const {items,project}=frame,head=heading(project.name||t('unnamedProject'));
   if(!items)return [head,waitingText(frame)];
   return [head,note(frame.notice),el('h2',{},t('conversations')),items.length?el('ul',{class:'rows'},items.map(conversation=>
    row(()=>push({kind:'history',project,conversation}),conversation.title||t('untitled'),el('span',{class:'meta'},[conversation.pinned&&t('pinned'),when(conversation.updatedAt)].filter(Boolean).join(' · '))))):el('p',{class:'empty'},t('conversationsEmpty')),
@@ -320,7 +321,7 @@ const screens={
    })];
  },
  history(frame){
-  const {items,project,conversation}=frame,head=heading(conversation.title||t('untitled'),true);
+  const {items,project,conversation}=frame,head=heading(conversation.title||t('untitled'));
   if(!items)return [head,waitingText(frame)];
   return [head,frame.next&&more(frame,'older',async signal=>{
     let before=frame.next,found=[];
@@ -350,7 +351,7 @@ function bubble(frame,message){
 }
 function codeScreen(frame,name){
  const {code,expiresAt,allowed}=frame.pairing;
- return [heading(t('askTitle',{name}),true),el('section',{class:'card code'},
+ return [heading(t('askTitle',{name})),el('section',{class:'card code'},
   el('h2',{},t('codeLabel')),
   el('p',{class:'number',dir:'ltr','aria-label':[...code].join(' ')},`${code.slice(0,3)} ${code.slice(3)}`),
   el('p',{class:'meta'},t('codeUntil',{time:when(expiresAt)})),
