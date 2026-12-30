@@ -164,7 +164,7 @@ export const CN_AI_LABEL: { published: string; effective: string } = { published
 
 /**
  * 国内站隐私政策写明「个人助理的提问和回答由大模型判断是否违法」那次更新（content/legal/model-check-cn.ts）的发布日和生效日，写法同上。
- * 生效日最早是发布次日。做这项判断的云后端（dev-board#3046）要在生效日当天或之后才能在国内站上线。
+ * 发布日必须晚于上面的 MATTER_MEMORY_DATE，不能同一天，否则构建失败；生效日最早是发布次日。做这项判断的云后端（dev-board#3046）要在生效日当天或之后才能在国内站上线。
  */
 export const CN_MODEL_CHECK: { published: string; effective: string } = { published: '', effective: '' };
 

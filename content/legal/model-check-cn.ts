@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { longDate } from '@/lib/long-date';
-import { CN_MODEL_CHECK, SITE_ID } from '@/lib/site-config';
+import { CN_MODEL_CHECK, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
 import type { LegalBlock, LegalDocument } from './types';
 import { checkUpdateDates, editSections, updatePhase, type LaterUpdate } from './update-dates-cn';
 
@@ -59,8 +59,16 @@ const TEXT: Record<'zh' | 'en', ModelCheck> = {
     },
 };
 
-/** 隐私政策第十二条：处理目的等实质性变更在生效前公告，所以生效日最早是发布次日。 */
-export const checkModelCheckDates = (dates = CN_MODEL_CHECK): void => checkUpdateDates('CN_MODEL_CHECK', dates, 1, '生效日须晚于发布日（隐私政策第十二条：生效前公告）。');
+/**
+ * 隐私政策第十二条：处理目的等实质性变更在生效前公告，所以生效日最早是发布次日。
+ * 发布日还要晚于案件记忆那次更新（privacy-additions.ts）：页顶从发布日起只写这一次更新，同一天或更早就会漏掉那一次。
+ */
+export function checkModelCheckDates(dates = CN_MODEL_CHECK, matterMemory = MATTER_MEMORY_DATE): void {
+    if (dates.published && dates.effective && dates.published <= matterMemory) {
+        throw new Error(`CN_MODEL_CHECK 的发布日（${dates.published}）不能早于或等于 MATTER_MEMORY_DATE（${matterMemory}），至少晚一天；两处都在 lib/site-config.ts。`);
+    }
+    checkUpdateDates('CN_MODEL_CHECK', dates, 1, '生效日须晚于发布日（隐私政策第十二条：生效前公告）。');
+}
 if (SITE_ID === 'cn') checkModelCheckDates();
 
 export const modelCheckUpdate: LaterUpdate = {

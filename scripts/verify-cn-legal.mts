@@ -260,6 +260,12 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
     assert.throws(() => checkModelCheckDates({ published, effective: '' }), /同时填写/);
     assert.throws(() => checkModelCheckDates({ published: CN_LEGAL_PUBLISHED_DATE, effective }), /不能早于/);
     checkModelCheckDates({ published, effective });
+    // Published after the paragraph on what the AI remembers in a matter, also when that date moves.
+    for (const memory of [MATTER_MEMORY_DATE, addDays(MATTER_MEMORY_DATE, 11)]) {
+        const check = (days: number) => checkModelCheckDates({ published: addDays(memory, days), effective: addDays(memory, days + 1) }, memory);
+        for (const days of [-1, 0]) assert.throws(() => check(days), (e: Error) => e.message.includes(`CN_MODEL_CHECK 的发布日（${addDays(memory, days)}）`) && e.message.includes(`MATTER_MEMORY_DATE（${memory}）`), `${days} days from ${memory}`);
+        check(1);
+    }
     Object.assign(CN_MODEL_CHECK, { published, effective: published });
     const loading = import(new URL('../content/legal/model-check-cn.ts?wrong-dates', import.meta.url).href);
     await (cn ? assert.rejects(loading, /CN_MODEL_CHECK/, 'wrong dates are refused when the module is loaded') : loading);
