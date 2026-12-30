@@ -29,12 +29,13 @@ const userId = crypto.randomUUID();
 // 会员成长值算术专用账户：流水是手工种的精确数，不与共享账户的余额断言互扰
 const memberId = crypto.randomUUID();
 const createdAt = new Date().toISOString();
+// The accounts are from before FREE_CREDIT_RULE_DATE: only those have levels
 fs.writeFileSync(
   path.join(cwd, 'data', 'users.json'),
   JSON.stringify([
-    { id: creatorId, username: 'cc-creator', email: 'ccc@test.local', passwordHash: 'x:y', displayName: 'CC Creator', createdAt },
-    { id: userId, username: 'cc-user', email: 'ccu@test.local', passwordHash: 'x:y', displayName: 'CC User', createdAt },
-    { id: memberId, username: 'cc-member', email: 'ccm@test.local', passwordHash: 'x:y', displayName: 'CC Member', createdAt },
+    { id: creatorId, username: 'cc-creator', email: 'ccc@test.local', passwordHash: 'x:y', displayName: 'CC Creator', createdAt: '2026-12-01T00:00:00.000Z' },
+    { id: userId, username: 'cc-user', email: 'ccu@test.local', passwordHash: 'x:y', displayName: 'CC User', createdAt: '2026-12-01T00:00:00.000Z' },
+    { id: memberId, username: 'cc-member', email: 'ccm@test.local', passwordHash: 'x:y', displayName: 'CC Member', createdAt: '2026-12-01T00:00:00.000Z' },
   ])
 );
 const baseSkill = {
@@ -132,7 +133,7 @@ settleOrderPaid('CC-RECHARGE-1', { transactionId: 'wx-cc-1' });
 // 一条权益（购买 feature SKU）
 createOrder({
   id: 'CC-PURCHASE-1', outTradeNo: 'CC-PURCHASE-1', description: '购买', amount: 1990,
-  status: 'pending', userId, kind: 'purchase', skuId: 'feature:clipboard.unlimited',
+  status: 'pending', userId, kind: 'purchase', skuId: 'plugin:cc-plugin',
 });
 settleOrderPaid('CC-PURCHASE-1', { transactionId: 'wx-cc-2' });
 

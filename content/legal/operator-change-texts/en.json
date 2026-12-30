@@ -28,8 +28,8 @@
       "withdrawnOn": "Consent withdrawn on {date}."
     },
     "termsUpdate": {
-      "title": "The Privacy Policy has changed",
-      "change": "What changed: the Privacy Policy now says where the things the AI remembers in a matter are stored, and that a personal habit naming the matter or its numbers is saved in that matter's memory, where the other members of the project, except clients, can see it. It also says how our server looks up your country or region from the address of a request to decide which AI models it may offer: it keeps only the country code, with your account number and the time, in memory for up to 6 hours.",
+      "title": "The Terms and the Privacy Policy have changed",
+      "change": "What changed: the Privacy Policy now says where the things the AI remembers in a matter are stored, and that a personal habit naming the matter or its numbers is saved in that matter's memory, where the other members of the project, except clients, can see it. It also says how our server looks up your country or region from the address of a request to decide which AI models it may offer: it keeps only the country code, with your account number and the time, in memory for up to 6 hours. The Terms have changed too: Credits given to new users at sign-up are only for trying the AI and other services charged by use; they do not buy features, plugins or Skills. Credits given earlier are not affected.",
       "agreeBody": "If you select \"Agree\", you accept the current {terms} and confirm that you have read the new {privacy}.",
       "declineBody": "You can also decide later: you need to agree first only to make a new payment on the website. Everything else keeps working.",
       "required": "Select \"Agree\" before you pay on the website. Everything else keeps working.",

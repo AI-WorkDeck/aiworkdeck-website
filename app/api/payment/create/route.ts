@@ -164,8 +164,8 @@ async function create(request: NextRequest, body: any, again = false): Promise<N
           const intro = getProIntroQuote(getDb(), user!.id);
           if (!intro.eligible) {
             return NextResponse.json({ code: 'intro_quota_exhausted', error: t(
-              `首 3 个月特惠名额已用完，请按标准月付（${SITE_SAAS_PRICING.proMonthly}/月）续订。`,
-              `Your 3-month introductory offer has been used. Please renew at the standard ${SITE_SAAS_PRICING.proMonthly}/month rate.`
+              `前 3 次的价格已经用完，现在每 30 天 ${SITE_SAAS_PRICING.proMonthly}。`,
+              `You have used the price for the first 3 times. It is now ${SITE_SAAS_PRICING.proMonthly} per 30 days.`
             ) }, { status: 409 });
           }
         }

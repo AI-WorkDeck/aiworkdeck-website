@@ -197,8 +197,8 @@
       "demoDisclaimer": "Interfaccia illustrativa — nessun dato reale di clienti"
     },
     "grant": {
-      "withDeadline": "Registrati entro {deadline} e ottieni {amount} di crediti di benvenuto",
-      "noDeadline": "Registrati e ottieni {amount} di crediti di benvenuto"
+      "withDeadline": "Registrandoti entro il {deadline}: {amount} gratis per provare l'AI. Poi ricarichi quando serve, senza abbonamento.",
+      "noDeadline": "{amount} gratis per provare l'AI. Poi ricarichi quando serve, senza abbonamento."
     },
     "pricing": {
       "title": "Prezzi semplici e trasparenti",
@@ -210,15 +210,15 @@
         "perk1": "Set completo di funzionalità core con licenza AGPLv3, app desktop gratuita",
         "perk2": "Chat IA, trascrizione vocale e OCR acquisiti centralmente dalla piattaforma, senza account separati presso i fornitori",
         "perk3": "Un 20% fisso compensa in media le commissioni dei canali di pagamento; ricaricare sul nostro sito è la soluzione più economica",
-        "perk4": "Paga a consumo con Crediti, credito di benvenuto incluso",
+        "perk4": "Paga a consumo con Crediti",
         "perk4Grant": "Paga a consumo con Crediti. {grant}",
         "cta": "Inizia gratis"
       },
       "teaser": {
-        "line": "{price}/mese per franchigia AI, appunti, area di staging e 3GB di archiviazione cloud.",
+        "line": "Il software è gratuito. Paghi l'AI che usi.",
         "primary": "Scopri i vantaggi Pro",
         "secondary": "Inizia gratis",
-        "introOffer": "Prezzo lancio: {intro}/mese per i primi {months} mesi (anziché {standard}/mese), senza rinnovo automatico."
+        "introOffer": "Personale Pro · {intro} per 30 giorni (le prime {months} volte), poi {standard} ogni 30 giorni."
       },
       "internal": {
         "badge": "Consigliato",
@@ -311,7 +311,6 @@
       "ecosystem": "Ecosistema di Competenze",
       "charts": "Classifiche delle Competenze",
       "forum": "Discussioni",
-      "membership": "Abbonamento",
       "submitPlugin": "Invia un Plugin",
       "allArticles": "Tutti gli articoli",
       "quiz": "Test della Persona Giuridica",
@@ -1151,7 +1150,8 @@
     "bqtScanHint": "Solo per avvocati Baoqingtian verificati. I Qingtian Coins mensili vengono assegnati automaticamente all’accesso.",
     "bqtScanExpired": "Codice QR scaduto",
     "bqtScanRefresh": "Aggiorna codice QR",
-    "bqtScanBackPassword": "Torna all’accesso con password / codice"
+    "bqtScanBackPassword": "Torna all’accesso con password / codice",
+    "topUpNext": "Accedi per continuare la ricarica di {amount}"
   },
   "accountPage": {
     "postpaid": {
@@ -1172,7 +1172,10 @@
       "error": "Salvataggio non riuscito. Riprova.",
       "terms": "Si usano prima gli omaggi idonei, poi il saldo e infine credito pari agli omaggi del periodo. Restano i benefici, inclusi 3 GiB Pro. Caricamenti gratuiti; archiviazione su 30 giorni, download e tentativi in base ai byte inviati. Oltre il limite cessano nuove operazioni a pagamento. Promemoria dopo 72 ore; senza saldo completo dopo 120 ore i dati cloud personali, anche senza copie locali, vengono eliminati definitivamente. I file locali restano intatti. I pagamenti parziali non riavviano il termine; le ricariche saldano prima i debiti. Ogni caso consente un export gratuito riuscito per oggetto; i tentativi falliti sono limitati a tre volte la dimensione. Il pagamento non ripristina dati eliminati; il backup va riattivato esplicitamente.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Spazio usato",
+      "price": "Prezzo",
+      "rules": "Regole"
     },
     "devicesTitle": "Dispositivi collegati",
     "devicesGuide": "I dispositivi compaiono qui dopo aver effettuato l'accesso dall'app desktop o dal componente aggiuntivo di Office. La revoca disconnette quel dispositivo; dovrà accedere di nuovo. Anche gli accessi dall'app mobile compaiono come componente aggiuntivo di Office.",
@@ -1203,9 +1206,9 @@
     "nextPage": "Successivo",
     "rechargeTitle": "Ricarica il portafoglio",
     "paymentResultTitle": "Risultato del pagamento",
-    "rechargeHint": "Scegli un importo e paga tramite il codice QR di WeChat; il tuo saldo verrà aggiornato una volta confermato il pagamento",
-    "rechargeHintRedirect": "Scegli un importo e paga nella pagina di checkout di Stripe; il tuo saldo verrà aggiornato non appena tornerai",
-    "customAmount": "Importo personalizzato ({currency})",
+    "rechargeHint": "Scegli un importo e paga tramite il codice QR di WeChat; il tuo saldo verrà aggiornato una volta confermato il pagamento.",
+    "rechargeHintRedirect": "Scegli un importo e paga nella pagina di checkout di Stripe; il tuo saldo verrà aggiornato non appena tornerai.",
+    "customAmount": "Altro importo",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Genera codice QR di pagamento",
     "rechargeCreateRedirect": "Procedi al pagamento",
@@ -1240,7 +1243,6 @@
     "aiKeyLabel": "Chiave fornita",
     "aiKeyDesktopHint": "L'app desktop recupera automaticamente questa chiave una volta connessa; puoi anche copiarla per la configurazione manuale.",
     "purchasesTitle": "I miei acquisti",
-    "purchasesEmpty": "Nessun acquisto al momento",
     "colItem": "Articolo",
     "colPrice": "Prezzo",
     "colPurchasedAt": "Acquistato il",
@@ -1256,6 +1258,7 @@
     "earningsTotal": "Totale",
     "earningsPending": "In attesa",
     "earningsSettled": "Saldato",
+    "redeemAsk": "Ha un codice regalo?",
     "redeemTitle": "Codice regalo",
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeem": "Riscatta",
@@ -1275,6 +1278,9 @@
       "bqt_recharge_via_bqt": "Gli account Baoqingtian pagano con punti Baoqingtian, quindi i codici regalo di credito non si applicano. Il codice non è stato usato.",
       "bqt_member": "Gli account Baoqingtian sono fatturati tramite Baoqingtian e non possono collegare un codice studio Circle."
     },
+    "creditExpiry": "Date di scadenza",
+    "freeLeft": "{total} per provare l'AI, restano {left}",
+    "freeFirst": "L'AI usa prima il credito gratis, poi il denaro che ricarica.",
     "rewardPortion": "{amount} da guadagni o regali",
     "nextExpiry": "{amount} scade il {date}",
     "membershipTitle": "Livello di membership",
@@ -1327,7 +1333,7 @@
     "editProfile": "Modifica profilo",
     "nameDefaultBanner": "Aggiungi il tuo nome. È ciò che i colleghi vedono nei casi condivisi",
     "nameDefaultBannerCta": "Aggiungi nome",
-    "statBalance": "Saldo dei crediti",
+    "statBalance": "Saldo attuale",
     "statSkills": "Competenze pubblicate",
     "statDownloads": "Installazioni totali",
     "groupStart": "Inizia",
@@ -1499,7 +1505,7 @@
       "details": "Vedi piano e vantaggi",
       "bqtSource": "incluso nel tuo abbonamento Baoqingtian",
       "bqtRenewHint": "I vantaggi Pro sono inclusi nell’abbonamento Baoqingtian. Rinnovalo nell’app Baoqingtian.",
-      "introEligible": "Offerta lancio disponibile ({remaining} su {total} mesi rimanenti)"
+      "introEligible": "Prezzo delle prime {total} volte: ne restano {remaining}."
     },
     "rechargeOrderDesc": "Ricarica del portafoglio",
     "quotaSyncFailed": "Sincronizzazione della quota incompleta. Aggiorna a breve.",
@@ -1554,8 +1560,7 @@
       "priorityHint": "L'uso di DeepSeek viene pagato prima con i tuoi punti Baoqingtian; quando finiscono si usa automaticamente il saldo del conto. Gli altri modelli e servizi usano il saldo del conto.",
       "fetchedAt": "Aggiornato {time}"
     },
-    "rechargeProTip": "Consiglio: Personal Pro ora costa {intro}/mese (anziché {monthly}/mese) e include {monthlyCredits} Credits ogni 30 giorni e 3 GB cloud.",
-    "rechargeProTipCta": "Attiva Personal Pro a [[price.intro]] ->",
+    "rechargeProTipCta": "Vedi Personal Pro",
     "dangerFactOneSite": "Le competenze, i plugin e le funzionalità acquistati non possono essere recuperati.",
     "ledgerRecordedAsDebt": "Registrato come debito: {amount}"
   },
@@ -2176,7 +2181,7 @@
         "missingPlatform": "Questa release non include una build per {platform}.",
         "allReleases": "Trova le versioni precedenti nella pagina delle release",
         "whatsNew": "Novità di questa versione",
-        "openSourceNote": "Quello che scarichi è la Community Edition: l'app desktop è open source sotto licenza AGPLv3 e il codice sorgente è disponibile su {repo}. Le funzionalità premium come la chat AI, l'OCR e la trascrizione utilizzano servizi di terze parti a pagamento, quindi richiedono prima dei Crediti — la {pricing} spiega come funziona la fatturazione.",
+        "openSourceNote": "Quello che scarichi è la Community Edition: l'app desktop è open source con licenza AGPLv3 e il codice è su {repo}. Chat AI, riconoscimento del testo e trascrizione si pagano a consumo; con il credito gratuito della registrazione puoi provarli prima. Prezzi: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "pagina dei prezzi",
         "bilingualNote": "Un unico programma di installazione include tutte le lingue dell'interfaccia. Dopo l'installazione, cambia lingua in Impostazioni › Lingua; l'interfaccia, l'editor dei documenti e le risposte dell'AI seguiranno la scelta. Non esiste un download separato in inglese.",
@@ -2234,7 +2239,7 @@
     "colBonus": "Bonus di ricarica",
     "colBenefits": "Vantaggi",
     "benefitBadge": "Distintivo del livello sul tuo profilo",
-    "benefitBonus": "{bonus}‰ di bonus extra sulle ricariche",
+    "benefitBonus": "{bonus}% di bonus extra sulle ricariche",
     "benefitEarlyAccess": "Accesso anticipato alle nuove funzionalità",
     "benefitSupportChannel": "Canale di supporto dedicato",
     "benefitNoneYet": "—",
@@ -2245,8 +2250,7 @@
     "yourStatusNext": "{points} punti crescita ancora per raggiungere {name}",
     "yourStatusMax": "Hai raggiunto il livello più alto",
     "footerNote": "I bonus di ricarica vengono accreditati come Crediti regalo, validi per 24 mesi dalla data di accredito, e non sono convertibili in contanti né rimborsabili.",
-    "ctaTopup": "Ricarica ora",
-    "yourStatusLoginHint": "Accedi per vedere il tuo livello e i tuoi progressi di crescita"
+    "ctaTopup": "Ricarica ora"
   },
   "communityPage": {
     "eyebrow": "Community",
@@ -2393,9 +2397,7 @@
   "pricingPage": {
     "eyebrow": "Pricing",
     "title": "Prezzi",
-    "metaDescription": "Pagamento a consumo, Personal Pro a [[price.standard]] CNY al mese oppure una distribuzione dedicata. Pro include Crediti periodici, appunti e area di staging illimitati e 3 GB di archiviazione cloud persistente.",
-    "heroTitle": "L'edizione Community è gratuita. Pro personale costa {price} al mese.",
-    "heroSubtitle": "L'app desktop è open source e gratuita, e i tuoi file restano sul tuo computer. Pro aggiunge Credits periodici, 3 GB di cloud e appunti illimitati. Un unico acquisto copre 30 giorni, senza rinnovo automatico.",
+    "heroTitle": "Il software è gratuito. Paghi l'AI che usi.",
     "why": {
       "title": "Se il progetto è open source, perché ha un costo?",
       "steps": [
@@ -2463,8 +2465,8 @@
       },
       "topup": {
         "q": "Cosa succede quando il credito di registrazione si esaurisce?",
-        "aWxpay": "Ricarica qualsiasi importo dalla pagina del tuo account tramite WeChat Pay. Non c'è un minimo e nulla si rinnova automaticamente. I crediti vengono poi scalati chiamata per chiamata al costo del fornitore × 1,2 — paghi solo ciò che usi, e il resto rimane intatto. La ricarica sul nostro sito comporta il costo di canale più basso, ed è il metodo che consigliamo.",
-        "aStripe": "Ricarica qualsiasi importo dalla pagina del tuo account tramite Stripe. Non c'è un minimo e nulla si rinnova automaticamente. I crediti vengono poi scalati chiamata per chiamata al costo del fornitore × 1,2 — paghi solo ciò che usi, e il resto rimane intatto. La ricarica sul nostro sito comporta il costo di canale più basso, ed è il metodo che consigliamo."
+        "aWxpay": "Il credito gratuito serve a provare l'AI, non ad acquistare plugin. Ricarica qualsiasi importo dalla pagina del tuo account tramite WeChat Pay. Non c'è un minimo e nulla si rinnova automaticamente. I crediti vengono poi scalati chiamata per chiamata al costo del fornitore × 1,2 — paghi solo ciò che usi, e il resto rimane intatto. La ricarica sul nostro sito comporta il costo di canale più basso, ed è il metodo che consigliamo.",
+        "aStripe": "Il credito gratuito serve a provare l'AI, non ad acquistare plugin. Ricarica qualsiasi importo dalla pagina del tuo account tramite Stripe. Non c'è un minimo e nulla si rinnova automaticamente. I crediti vengono poi scalati chiamata per chiamata al costo del fornitore × 1,2 — paghi solo ciò che usi, e il resto rimane intatto. La ricarica sul nostro sito comporta il costo di canale più basso, ed è il metodo che consigliamo."
       },
       "negotiate": {
         "q": "I prezzi sono negoziabili?",
@@ -2481,7 +2483,7 @@
       },
       "vendors": {
         "q": "Quanto costano i servizi a monte?",
-        "a": "I prezzi unitari sono quelli che ciascun fornitore attualmente indica sulla propria pagina dei prezzi ufficiali; non pubblichiamo un listino nostro, e i tuoi crediti vengono scalati al costo del fornitore × 1,2. Questi sono i servizi esterni richiamati dall'app, con le relative pagine dei prezzi ufficiali."
+        "a": "Addebitiamo il prezzo del fornitore moltiplicato per 1,2. Prezzi attuali:"
       }
     },
     "heroAside": "Il saldo ricaricato viene conservato. L'indennità dell'abbonamento si azzera a ogni periodo. Entrambi sono monitorati separatamente.",
@@ -2491,49 +2493,31 @@
     "faqPricesBriefBody": "Se hai bisogno di distribuzione a codice chiuso, plugin proprietari, funzionamento SaaS o marchi di certificazione ufficiali, contattaci per le licenze commerciali e i programmi Certified. Le tabelle per numero di dipendenti e i dettagli OEM passano alle richieste via email e non dominano più questa pagina.",
     "faqPricesBriefCta": "Scrivi per una licenza commerciale",
     "creditsCrossLink": {
-      "before": "Per sapere come vengono scalati i crediti e quanto costa ogni servizio di IA, vedi",
+      "before": "Come si calcolano i prezzi:",
       "label": "FAQ · Come applichiamo i prezzi"
     },
     "openSource": {
-      "title": "Pagamento a consumo",
-      "price": "Inizia gratis",
-      "desc": "Ricarica quando serve e sblocca le funzioni singolarmente.",
-      "perk1": "Progetti locali, modifica documenti e organizzazione file",
-      "perk2": "{topup} di ricarica = 100 Crediti, addebitati in base all'utilizzo del servizio",
-      "perk3": "Sblocca separatamente gli appunti e l'area di staging",
-      "perk4": "200MB di archiviazione temporanea di transito, liberata dopo la ricezione",
-      "agplTitle": "Confine AGPL (non esaustivo)",
-      "agplCanLabel": "Puoi: ",
-      "agplCan": "ricerca, uso personale e autopubblicazione/redistribuzione secondo gli obblighi AGPL-3.0 (inclusa la relativa divulgazione del codice sorgente).",
-      "agplNeedLabel": "Casi tipici che richiedono una licenza commerciale: ",
-      "agplNeed": "offrire WorkDeck o prodotti derivati come prodotto/SaaS closed-source; fornire servizi di rete senza rispettare la divulgazione AGPL per l'interazione di rete; distribuire plug-in proprietari nello stesso processo o personalizzazioni per consegne commerciali chiuse; necessità di marchi, marchi di certificazione o endorsement ufficiale Certified.",
-      "agplFootnote": "Elenco non esaustivo; dettagli in repo legal/ (incluso COMMERCIAL-LICENSE). Domande: [[support.main]].",
-      "agplLegalLink": "Visualizza COMMERCIAL-LICENSE",
-      "ctaSecondary": "Ricarica e sblocca"
+      "title": "Ricarica",
+      "desc": "Non scade. Paghi ciò che usi.",
+      "perk1": {
+        "one": "{amount} bastano per rivedere circa {count} contratto di 10 pagine.",
+        "other": "{amount} bastano per rivedere circa {count} contratti di 10 pagine."
+      }
     },
     "pro": {
-      "badge": "Consigliato",
       "title": "Personale Pro",
-      "price": "{monthly} / mese",
-      "trial": "Un unico acquisto copre 30 giorni. Nessun rinnovo automatico.",
-      "perk1": "{monthlyCredits} Crediti ogni 30 giorni, fino a {weeklyCredits} ogni 7 giorni",
+      "price": "{monthly} / 30 giorni",
+      "trial": "Nessun rinnovo automatico.",
+      "perk1": "{monthly} di utilizzo dell'AI, al massimo {weekly} a settimana",
       "perk2": "Cronologia degli appunti e area file temporanea illimitate",
-      "perk3": "3GB di archiviazione cloud persistente con catalogo progetti condiviso",
-      "perk4": "Vedi utilizzo, quota residua e tempi di azzeramento",
       "excludes": "Non inclusi: piani multi-utente per studi, installazione on-premise, licenze commerciali closed-source, distribuzioni Certified; Skill del marketplace a pagamento fatturate singolarmente.",
-      "ctaPrimary": "Prova prima di abbonarti",
-      "ctaSecondary": "Ottieni Personal Pro",
-      "footnote": "La quota scade a ogni periodo e non è denaro. L'uso extra si interrompe a meno che tu non attivi la spesa dal portafoglio. Le funzionalità locali illimitate non eliminano i limiti di archiviazione cloud.",
+      "ctaSecondary": "Attiva Pro",
+      "footnote": "L'AI non usata non si accumula. Quando finisce, l'AI si ferma, a meno che tu scelga di usare il saldo.",
       "checkout": {
-        "choosePlan": "Scegli un piano Pro",
         "pay": "Paga",
-        "monthly": "Mensile",
-        "perMonth": "/ mese",
-        "continue": "Paga con WeChat",
         "creating": "Creazione dell'ordine…",
         "scan": "WeChat Pay · Personale Pro",
-        "qrHint": "L'accesso inizia subito dopo il pagamento. Acquisto una tantum — nessun rinnovo automatico.",
-        "amountLabel": "Importo",
+        "qrHint": "L'accesso inizia subito dopo il pagamento.",
         "timeout": "Pagamento non ancora confermato. Se hai già pagato, non pagare di nuovo: l'importo viene accreditato automaticamente dopo la conferma. Altrimenti puoi ancora scansionare il codice qui sopra.",
         "expired": "Questo codice è scaduto. Se hai già pagato, non pagare di nuovo: il pagamento viene registrato automaticamente dopo la conferma. Altrimenti richiedi un nuovo codice.",
         "expiredTitle": "Pagamento non ancora confermato",
@@ -2542,22 +2526,19 @@
         "retry": "Riprova",
         "close": "Non ora",
         "back": "Indietro",
-        "terms": "Acquisto una tantum, nessun rinnovo automatico. Rimborsi e fatture secondo l'accordo.",
+        "terms": "Rimborsi e fatture secondo l'accordo.",
         "comingSoon": "L'acquisto Pro non è disponibile al momento",
         "successTitle": "Benvenuto in Personal Pro",
-        "successBody": "Pagamento riuscito. Personal Pro è attivo fino al {date}. L'AI cloud resta disponibile. Acquisto una tantum — nessun rinnovo automatico.",
-        "successBodyPending": "Pagamento riuscito. Personal Pro è attivo; consulta il tuo account per la data di scadenza. L'AI cloud resta disponibile. Acquisto una tantum — nessun rinnovo automatico.",
+        "successBody": "Pagamento riuscito. Personal Pro è attivo fino al {date}. L'AI cloud resta disponibile. Nessun rinnovo automatico.",
+        "successBodyPending": "Pagamento riuscito. Personal Pro è attivo; consulta il tuo account per la data di scadenza. L'AI cloud resta disponibile. Nessun rinnovo automatico.",
         "successAccount": "Visualizza piano Pro",
         "successDownload": "Torna ai progetti / Scarica",
         "successPending": "Verifica del pagamento…",
         "successUnknown": "Ancora nessun esito del pagamento. Se sei stato addebitato, controlla presto la pagina del tuo account.",
-        "bqtRenewHint": "I vantaggi Pro sono inclusi nell’abbonamento Baoqingtian. Rinnovalo nell’app Baoqingtian.",
-        "introSummary": "Tariffa lancio: {intro}/mese per {months} mesi (anziché {standard}/mese), senza rinnovo automatico.",
-        "valueSummary": "Include {monthlyCredits} Credits / 30 giorni (fino a {weeklyCredits} / 7 giorni) + 3 GB cloud + appunti illimitati"
+        "bqtRenewHint": "I vantaggi Pro sono inclusi nell’abbonamento Baoqingtian. Rinnovalo nell’app Baoqingtian."
       },
-      "introBadge": "Offerta 3 mesi",
-      "introNote": "{intro}/mese per i primi {months} mesi, poi {standard}/mese (nessun rinnovo automatico)",
-      "ctaIntro": "Attiva Pro a {price}"
+      "introNote": "{intro} per 30 giorni (le prime {months} volte), poi {standard} ogni 30 giorni.",
+      "iphone": "Acquistato su iPhone, si rinnova automaticamente."
     },
     "team": {
       "title": "Distribuzione dedicata",
@@ -2592,10 +2573,6 @@
     },
     "saasFaq": {
       "title": "Domande frequenti",
-      "trial": {
-        "q": "Quali sono le regole della prova?",
-        "a": "La prova per i nuovi utenti dura 14 giorni o 80 turni AI, al raggiungimento del primo dei due. L'avanzamento è visibile nell'app; dopo la prova puoi passare a Personal Pro o continuare a usare le funzioni locali che non richiedono AI cloud (secondo il prodotto). Una \"chiamata\" = un turno AI avviato dall'utente che restituisce un risultato visualizzabile dell'assistente (un intero stream conta come 1); gli errori senza risultato e le azioni puramente locali non contano. I dettagli seguono l'accordo di acquisto/prova e gli avvisi nell'app."
-      },
       "seats": {
         "q": "Come vengono contati i posti?",
         "a": "Personal Pro è un account a pagamento. I piani per studi e aziende contano i posti a pagamento attivati: 5 posti significano che 5 persone possono accedere."
@@ -2614,15 +2591,14 @@
       },
       "allowance": {
         "q": "Qual è la differenza tra indennità e saldo del portafoglio?",
-        "a": "1 CNY acquista 1 Credit ai prezzi di servizio attuali. Pro include {monthlyCredits} Credit ogni 30 giorni, con un limite di {weeklyCredits} ogni 7 giorni dall'inizio del periodo; l'ultima settimana termina con il periodo. L'indennità non si accumula e non può acquistare sblocchi permanenti né essere prelevata. La spesa dal portafoglio oltre l'indennità richiede il consenso esplicito."
+        "a": "Il credito ricaricato non scade e paghi ciò che usi. Pro include {monthly} di utilizzo dell'AI ogni 30 giorni, al massimo {weekly} a settimana; ciò che non usi non si accumula."
       },
       "storage": {
         "q": "Qual è la differenza tra storage di inoltro e storage cloud?",
         "a": "200MB sono un'occupazione temporanea, non traffico mensile. Vengono liberati dopo la ricezione; gli elementi non ritirati scadono dopo 30 giorni. Pro include separatamente 3GB di storage persistente. I file sul tuo desktop richiedono che quel desktop sia online. Dopo la scadenza, i file cloud esistenti restano scaricabili o eliminabili, ma i nuovi caricamenti sono bloccati."
       },
       "intro": {
-        "q": "Come funziona l’offerta {intro}/mese per {months} mesi? Si rinnova automaticamente?",
-        "a": "I primi {months} acquisti mensili (da 30 giorni) costano {intro}/mese; dal 4° mese si applica {standard}/mese. Ogni acquisto è una tantum senza rinnovo automatico."
+        "q": "Quanto costa Pro? Si rinnova automaticamente?"
       }
     },
     "deploymentBanner": {
@@ -2631,8 +2607,40 @@
       "body": "Stima server, personale e budget del primo anno in base alla dimensione del team, alla modalità modello e ai servizi opzionali.",
       "cta": "Apri il pianificatore di deployment"
     },
-    "heroSubtitleIntro": "Desktop open source gratuito. Personal Pro a {intro}/mese per i primi {months} mesi (poi {standard}/mese) con Credits, 3 GB cloud e appunti illimitati. Pass singolo di 30 giorni senza rinnovo automatico.",
-    "metaDescriptionIntl": "[[brand]] è gratuito e open source. Paga l'IA a consumo da un portafoglio in USD, oppure installalo sui tuoi server e usa i tuoi modelli. Le installazioni dedicate per studi legali sono quotate a parte."
+    "use": {
+      "title": "Quanto costa ogni servizio",
+      "law": "Ricerca di leggi o casi",
+      "ocr": "Pagina scansionata",
+      "asr": "Voce in testo",
+      "company": "Dati aziendali",
+      "perCall": "{price} a ricerca",
+      "perPage": "{price} a pagina",
+      "perHour": "{price} all'ora",
+      "fromPrice": "da {price}",
+      "ai": "La chat AI si paga in base all'uso effettivo e l'app mostra il costo dopo ogni risposta.",
+      "rounded": "Importi arrotondati al centesimo."
+    },
+    "panes": {
+      "orMore": "o più",
+      "never": "Non scade.",
+      "questions": {
+        "one": "Circa {count} domanda",
+        "other": "Circa {count} domande"
+      },
+      "law": {
+        "one": "*o* {count} ricerca di leggi",
+        "other": "*o* {count} ricerche di leggi"
+      },
+      "contracts": {
+        "one": "*o* {count} contratto di 10 pagine rivisto",
+        "other": "*o* {count} contratti di 10 pagine rivisti"
+      },
+      "days": "30 giorni",
+      "after": "Le prime {months} volte, poi {standard} ogni 30 giorni.",
+      "aiUse": "{monthly} di utilizzo dell'AI",
+      "weekly": "al massimo {weekly} di utilizzo a settimana",
+      "storage": "{size} di spazio cloud"
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2769,7 +2777,7 @@
         "videoLoading": "Caricamento del video…",
         "videoError": "Al momento il video non può essere riprodotto: la connessione potrebbe essere lenta o il link scaduto.",
         "videoRetry": "Riprova",
-        "introOffer": "Offerta lancio: Personal Pro a {intro}/mese per i primi {months} mesi (poi {standard}/mese, nessun rinnovo automatico) ->"
+        "introOffer": "Personale Pro · {intro} per 30 giorni (le prime {months} volte), poi {standard} ogni 30 giorni. →"
       },
       "facts": {
         "license": "licenza open source",

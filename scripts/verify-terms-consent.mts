@@ -251,12 +251,11 @@ if (!intl) {
   assert.equal(stored(old.id)[1], at, 'agreeing twice keeps the first time');
   assert.deepEqual(records(old.id), [[TERMS_VERSION, at, COMPANY, 'account_card']], 'agreeing twice is one record');
   assert.deepEqual(await asked(old), [], 'payments work again after agreeing');
-  // Agreed to the version before this one, already with the US company: asked once more, with the reason for this update instead of the move (dev-board#2673).
-  {
-    const EARLIER = '2026-12-26';
+  // Agreed to a version before this one, already with the US company: asked once more, with the reason for this update instead of the move (dev-board#2673).
+  for (const EARLIER of ['2026-12-26', '2026-12-30']) {
     assert.notEqual(TERMS_VERSION, EARLIER, 'the text changed, so the version did');
     const { consentCard: cardOf, websitePaymentClosed: closedFor } = await import('../lib/terms-consent');
-    const { user: created } = await users.createUser({ username: 'earlier', email: 'earlier@example.test', password: 'test-password-only', displayName: 'Earlier' });
+    const { user: created } = await users.createUser({ username: `earlier-${EARLIER}`, email: `earlier-${EARLIER}@example.test`, password: 'test-password-only', displayName: 'Earlier' });
     const id = created!.id, now = () => users.findUserById(id)!;
     assert.ok(users.updateTermsAcceptance(id, { version: EARLIER, company: COMPANY, source: 'signup_page', textLang: 'en' }));
     const first = records(id);
@@ -264,7 +263,7 @@ if (!intl) {
     assert.deepEqual(cardOf(now()), { update: true }, 'the card is there, without the move and without the transfer abroad');
     assert.equal(closedFor(now()), null, 'the payment buttons stay; they lead to the card');
     assert.deepEqual(await asked(now()), NEW_PAYMENTS);
-    for (const [lang, words] of [['zh', '更新后的隐私政策'], ['en', 'updated Privacy Policy']]) {
+    for (const [lang, words] of [['zh', '更新后的服务条款和隐私政策'], ['en', 'updated Terms and Privacy Policy']]) {
       const error = String((await reply(pay, { kind: 'recharge', amount: 1000, lang }, keyOf(id))).body.error);
       assert.ok(error.includes(words) && !/换约|Agree to move|登录|未授权|请先/.test(error), error);
     }
@@ -288,6 +287,7 @@ if (!intl) {
     assert.equal(texts.length, 20);
     for (const key of ['title', 'change', 'agreeBody']) assert.equal(new Set(texts.map(t => t[key])).size, 20, `${key}: its own words in each language`);
     for (const t of texts) assert.ok(t.agreeBody.includes(t.agree) && t.required.includes(t.agree), `the text names the button: ${t.agree}`);
+    for (const t of texts) assert.ok(t.change.includes('Credits') && t.change.includes('Skill'), 'it also names what the sign-up credit does not buy');
   }
   ok('an account that agreed to the version before is asked once more and told what changed');
   // Which text was on the page: Japanese pages show the English one for now; the desktop app cannot tell.
@@ -327,6 +327,9 @@ if (!intl) {
   const agreed = { ...users.findUserById(gf.id)!, termsVersion: TERMS_VERSION! };
   assert.equal(websitePaymentClosed(users.findUserById(gf.id)!)?.zh, '你的账户暂不能在网页上付款。你可以继续使用账户里已有的余额。', 'the account page shows this instead of the payment buttons');
   assert.deepEqual([websitePaymentClosed(users.findUserById(hk.id)!), websitePaymentClosed(agreed)], [null, null], 'accounts that can agree, and new accounts, keep their buttons');
+  const { paymentClosedNote } = await import('../components/pricing/PaymentClosedNote');
+  assert.match(JSON.stringify(paymentClosedNote(users.findUserById(gf.id)!, 'zh')), /你的账户暂不能在网页上付款/, 'the account page and the pricing page show the same sentence');
+  assert.deepEqual([paymentClosedNote(undefined, 'en'), paymentClosedNote(users.findUserById(hk.id)!, 'en'), paymentClosedNote(agreed, 'en')], [null, null, null], 'signed out and everybody else: no sentence');
 
   INTL_GONGFU_MOVE.allowed = true;
   assert.deepEqual(consentCard(users.findUserById(gf.id)!), { crossBorder: CROSS_BORDER_VERSION });

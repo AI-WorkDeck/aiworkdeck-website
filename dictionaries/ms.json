@@ -189,8 +189,8 @@
       "demoDisclaimer": "UI ilustrasi — bukan data klien sebenar"
     },
     "grant": {
-      "withDeadline": "Daftar sebelum {deadline} dan dapatkan {amount} dalam Credits pendaftaran",
-      "noDeadline": "Daftar dan dapatkan {amount} dalam Credits pendaftaran"
+      "withDeadline": "Daftar sebelum {deadline}: {amount} percuma untuk mencuba AI. Selepas itu tambah nilai mengikut keperluan, tanpa langganan.",
+      "noDeadline": "{amount} percuma untuk mencuba AI. Selepas itu tambah nilai mengikut keperluan, tanpa langganan."
     },
     "pricing": {
       "title": "Harga yang Ringkas dan Telus",
@@ -202,15 +202,15 @@
         "perk1": "Set ciri teras penuh di bawah lesen AGPLv3, aplikasi desktop percuma untuk digunakan",
         "perk2": "Sembang AI, transkripsi ucapan dan OCR diperoleh secara berpusat oleh platform, tiada akaun vendor berasingan diperlukan",
         "perk3": "Kadar rata 20% merapatkan yuran saluran pembayaran; menambah nilai di laman kami paling murah",
-        "perk4": "Bayar sewaktu guna dengan Credits, kredit pendaftaran disertakan",
+        "perk4": "Bayar sewaktu guna dengan Credits",
         "perk4Grant": "Bayar sewaktu guna dengan Credits. {grant}",
         "cta": "Mulakan secara percuma"
       },
       "teaser": {
-        "line": "{price}/bulan untuk elaun AI, papan keratan, pementasan dan storan awan 3GB.",
+        "line": "Perisian ini percuma. Bayar AI yang anda guna.",
         "primary": "Terokai faedah Pro",
         "secondary": "Mulakan secara percuma",
-        "introOffer": "Harga pengenalan: {intro}/bln untuk {months} bulan pertama (biasa {standard}/bln), tiada potongan automatik."
+        "introOffer": "Personal Pro · {intro} untuk 30 hari ({months} kali pertama), kemudian {standard} setiap 30 hari."
       },
       "internal": {
         "badge": "Disyorkan",
@@ -303,7 +303,6 @@
       "ecosystem": "Ekosistem Skill",
       "charts": "Carta Skill",
       "forum": "Perbincangan",
-      "membership": "Keahlian",
       "submitPlugin": "Hantar Plugin",
       "allArticles": "Semua artikel",
       "quiz": "Ujian Persona Perundangan",
@@ -1119,7 +1118,8 @@
     "bqtScanHint": "Untuk peguam Baoqingtian yang disahkan sahaja. Qingtian Coins bulanan diberikan secara automatik apabila log masuk.",
     "bqtScanExpired": "Kod QR telah tamat tempoh",
     "bqtScanRefresh": "Segar Semula Kod QR",
-    "bqtScanBackPassword": "Kembali ke log masuk kata laluan / kod"
+    "bqtScanBackPassword": "Kembali ke log masuk kata laluan / kod",
+    "topUpNext": "Log masuk untuk meneruskan tambah nilai {amount}"
   },
   "accountPage": {
     "postpaid": {
@@ -1140,7 +1140,10 @@
       "error": "Gagal menyimpan. Cuba lagi.",
       "terms": "Caj menggunakan hadiah layak dahulu, kemudian dompet dan kredit setara hadiah tempoh semasa. Faedah langganan kekal, termasuk 3 GiB Pro. Muat naik percuma; storan dikira bagi 30 hari, muat turun dan cubaan semula mengikut bait dihantar. Melebihi had menghentikan kerja berbayar baharu. Peringatan selepas 72 jam; jika belum dijelaskan sepenuhnya selepas 120 jam, data awan peribadi termasuk fail tanpa salinan setempat dipadam kekal. Fail setempat tidak disentuh. Bayaran sebahagian tidak menetapkan semula tempoh; tambah nilai membayar hutang dahulu. Setiap kes membenarkan satu eksport percuma berjaya setiap objek; trafik gagal maksimum tiga kali saiz. Bayaran tidak memulihkan data dipadam; sandaran mesti diaktifkan semula secara nyata.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Ruang digunakan",
+      "price": "Harga",
+      "rules": "Peraturan"
     },
     "devicesTitle": "Peranti bersambung",
     "devicesGuide": "Peranti akan muncul di sini selepas anda log masuk melalui aplikasi desktop atau add-in Office. Membatalkan akses akan memutuskan sambungan peranti tersebut; ia perlu log masuk semula. Log masuk daripada aplikasi mudah alih juga disenaraikan sebagai add-in Office.",
@@ -1171,9 +1174,9 @@
     "nextPage": "Seterusnya",
     "rechargeTitle": "Tambah nilai dompet",
     "paymentResultTitle": "Keputusan pembayaran",
-    "rechargeHint": "Pilih jumlah dan bayar melalui kod QR WeChat; baki anda akan dikemas kini setelah disahkan",
-    "rechargeHintRedirect": "Pilih jumlah dan bayar di halaman checkout Stripe; baki anda akan dikemas kini sebaik sahaja anda kembali",
-    "customAmount": "Jumlah tersuai ({currency})",
+    "rechargeHint": "Pilih jumlah dan bayar melalui kod QR WeChat; baki anda akan dikemas kini setelah disahkan.",
+    "rechargeHintRedirect": "Pilih jumlah dan bayar di halaman checkout Stripe; baki anda akan dikemas kini sebaik sahaja anda kembali.",
+    "customAmount": "Jumlah lain",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Jana kod QR pembayaran",
     "rechargeCreateRedirect": "Teruskan ke pembayaran",
@@ -1208,7 +1211,6 @@
     "aiKeyLabel": "Kunci yang disediakan",
     "aiKeyDesktopHint": "Aplikasi desktop akan mendapatkan kunci ini secara automatik selepas disambungkan; anda juga boleh menyalinnya untuk konfigurasi manual.",
     "purchasesTitle": "Pembelian saya",
-    "purchasesEmpty": "Tiada pembelian lagi",
     "colItem": "Item",
     "colPrice": "Harga",
     "colPurchasedAt": "Masa pembelian",
@@ -1224,6 +1226,7 @@
     "earningsTotal": "Jumlah",
     "earningsPending": "Belum selesai",
     "earningsSettled": "Selesai",
+    "redeemAsk": "Ada kod hadiah?",
     "redeemTitle": "Kod hadiah",
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeem": "Tebus",
@@ -1243,6 +1246,9 @@
       "bqt_recharge_via_bqt": "Akaun Baoqingtian membayar dengan mata Baoqingtian, jadi kod hadiah kredit tidak terpakai. Kod tidak digunakan.",
       "bqt_member": "Akaun Baoqingtian dibilkan melalui Baoqingtian dan tidak boleh mengikat kod firma Circle."
     },
+    "creditExpiry": "Tarikh luput",
+    "freeLeft": "{total} untuk mencuba AI, baki {left}",
+    "freeFirst": "AI menggunakan kredit percuma dahulu, kemudian wang yang anda tambah.",
     "rewardPortion": "{amount} daripada pendapatan atau hadiah",
     "nextExpiry": "{amount} tamat tempoh {date}",
     "membershipTitle": "Aras Keahlian",
@@ -1295,7 +1301,7 @@
     "editProfile": "Edit profil",
     "nameDefaultBanner": "Tambahkan nama anda. Inilah nama yang dilihat rakan sekerja pada kes yang dikongsi",
     "nameDefaultBannerCta": "Tambah nama",
-    "statBalance": "Baki Kredit",
+    "statBalance": "Baki semasa",
     "statSkills": "Kemahiran yang diterbitkan",
     "statDownloads": "Jumlah pemasangan",
     "groupStart": "Mula",
@@ -1467,7 +1473,7 @@
       "details": "Lihat pelan dan faedah",
       "bqtSource": "disediakan oleh keahlian Baoqingtian",
       "bqtRenewHint": "Faedah Pro disertakan dengan keahlian Baoqingtian. Perbaharui dalam aplikasi Baoqingtian.",
-      "introEligible": "Tawaran pengenalan tersedia ({remaining} daripada {total} bulan berbaki)"
+      "introEligible": "Harga {total} kali pertama masih boleh digunakan {remaining} kali."
     },
     "rechargeOrderDesc": "Tambahan baki dompet",
     "quotaSyncFailed": "Penyegerakan kuota tidak lengkap. Sila muat semula sebentar lagi.",
@@ -1522,8 +1528,7 @@
       "priorityHint": "Penggunaan DeepSeek dibayar dahulu dengan mata Baoqingtian anda; apabila mata habis, baki akaun digunakan secara automatik. Model dan perkhidmatan lain menggunakan baki akaun.",
       "fetchedAt": "Dikemas kini {time}"
     },
-    "rechargeProTip": "Tip: Personal Pro kini {intro}/bln (biasa {monthly}/bln) termasuk {monthlyCredits} Credits setiap 30 hari dan storan awan 3GB.",
-    "rechargeProTipCta": "Dapatkan Personal Pro dengan [[price.intro]] ->",
+    "rechargeProTipCta": "Lihat Personal Pro",
     "dangerFactOneSite": "Kemahiran, pemalam dan ciri yang anda beli tidak boleh dipulihkan.",
     "ledgerRecordedAsDebt": "Direkodkan sebagai hutang {amount}"
   },
@@ -2144,7 +2149,7 @@
         "missingPlatform": "Keluaran ini tiada binaan {platform}.",
         "allReleases": "Cari binaan terdahulu di halaman keluaran",
         "whatsNew": "Apa yang baharu dalam versi ini",
-        "openSourceNote": "Apa yang anda muat turun ialah Edisi Komuniti: aplikasi desktop adalah sumber terbuka di bawah AGPLv3, dan sumbernya terdapat di {repo}. Ciri premium seperti sembang AI, OCR dan transkripsi menggunakan perkhidmatan pihak ketiga berbayar, jadi ia memerlukan Kredit terlebih dahulu — {pricing} menerangkan cara pengebilan berfungsi.",
+        "openSourceNote": "Yang anda muat turun ialah Community Edition: aplikasi desktop bersumber terbuka di bawah AGPLv3 dan kod sumbernya di {repo}. Sembang AI, pengecaman teks dan transkripsi dibayar mengikut penggunaan; baki percuma semasa pendaftaran membolehkan anda mencubanya dahulu. Harga: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "halaman harga",
         "bilingualNote": "Satu pemasang merangkumi semua bahasa antara muka. Selepas memasang, tukar di bawah Tetapan › Bahasa; antara muka, penyunting dokumen dan balasan AI semuanya akan mengikutinya. Tiada muat turun Bahasa Inggeris yang berasingan.",
@@ -2202,7 +2207,7 @@
     "colBonus": "Bonus tambah nilai",
     "colBenefits": "Faedah",
     "benefitBadge": "Lencana tier pada profil anda",
-    "benefitBonus": "Bonus tambahan {bonus}‰ atas setiap tambahan nilai",
+    "benefitBonus": "Bonus tambahan {bonus}% atas setiap tambahan nilai",
     "benefitEarlyAccess": "Akses awal kepada ciri baharu",
     "benefitSupportChannel": "Saluran sokongan khusus",
     "benefitNoneYet": "—",
@@ -2213,8 +2218,7 @@
     "yourStatusNext": "{points} mata pertumbuhan lagi untuk {name}",
     "yourStatusMax": "Anda telah mencapai peringkat tertinggi",
     "footerNote": "Bonus tambahan nilai dikreditkan sebagai Credits hadiah, sah untuk 24 bulan dari tarikh kredit, dan tidak boleh ditebus untuk tunai atau dikembalikan.",
-    "ctaTopup": "Tambah nilai sekarang",
-    "yourStatusLoginHint": "Log masuk untuk melihat peringkat dan kemajuan pertumbuhan anda"
+    "ctaTopup": "Tambah nilai sekarang"
   },
   "communityPage": {
     "eyebrow": "Komuniti",
@@ -2357,9 +2361,7 @@
   "pricingPage": {
     "eyebrow": "Harga",
     "title": "Harga",
-    "metaDescription": "Bayar mengikut penggunaan, Personal Pro pada CNY [[price.standard]] sebulan, atau penyebaran khusus. Pro merangkumi Credits berkala, papan keratan dan staging tanpa had, serta 3GB storan awan kekal.",
-    "heroTitle": "Edisi Komuniti percuma. Pro Peribadi {price} sebulan.",
-    "heroSubtitle": "Aplikasi desktop ialah sumber terbuka dan percuma, fail anda kekal pada mesin anda. Pro menambah Credits berkala, storan awan 3GB dan papan klip tanpa had. Satu pembelian meliputi 30 hari, tiada pembaharuan automatik.",
+    "heroTitle": "Perisian ini percuma. Bayar AI yang anda guna.",
     "why": {
       "title": "Jika projek ini bersumber terbuka, mengapa ia mengenakan bayaran?",
       "steps": [
@@ -2427,8 +2429,8 @@
       },
       "topup": {
         "q": "Apakah yang berlaku apabila kredit pendaftaran habis?",
-        "aWxpay": "Tambah sebarang jumlah pada halaman akaun anda melalui WeChat Pay. Tiada jumlah minimum dan tiada apa-apa yang diperbaharui secara automatik. Kredit kemudiannya ditarik panggilan demi panggilan pada caj vendor × 1.2 — anda membelanjakan apa yang anda gunakan, dan bakinya kekal. Menambah nilai di laman web kami sendiri mempunyai kos saluran paling rendah, dan itulah cara yang kami cadangkan.",
-        "aStripe": "Tambah sebarang jumlah pada halaman akaun anda melalui Stripe. Tiada jumlah minimum dan tiada apa-apa yang diperbaharui secara automatik. Kredit kemudiannya ditarik panggilan demi panggilan pada caj vendor × 1.2 — anda membelanjakan apa yang anda gunakan, dan bakinya kekal. Menambah nilai di laman web kami sendiri mempunyai kos saluran paling rendah, dan itulah cara yang kami cadangkan."
+        "aWxpay": "Baki percuma adalah untuk mencuba AI, bukan untuk membeli pemalam. Tambah sebarang jumlah pada halaman akaun anda melalui WeChat Pay. Tiada jumlah minimum dan tiada apa-apa yang diperbaharui secara automatik. Kredit kemudiannya ditarik panggilan demi panggilan pada caj vendor × 1.2 — anda membelanjakan apa yang anda gunakan, dan bakinya kekal. Menambah nilai di laman web kami sendiri mempunyai kos saluran paling rendah, dan itulah cara yang kami cadangkan.",
+        "aStripe": "Baki percuma adalah untuk mencuba AI, bukan untuk membeli pemalam. Tambah sebarang jumlah pada halaman akaun anda melalui Stripe. Tiada jumlah minimum dan tiada apa-apa yang diperbaharui secara automatik. Kredit kemudiannya ditarik panggilan demi panggilan pada caj vendor × 1.2 — anda membelanjakan apa yang anda gunakan, dan bakinya kekal. Menambah nilai di laman web kami sendiri mempunyai kos saluran paling rendah, dan itulah cara yang kami cadangkan."
       },
       "negotiate": {
         "q": "Bolehkah harga dirundingkan?",
@@ -2445,7 +2447,7 @@
       },
       "vendors": {
         "q": "Berapakah kos perkhidmatan huluan?",
-        "a": "Harga unit adalah apa sahaja yang disenaraikan oleh setiap vendor pada halaman harga rasminya semasa; kami tidak menerbitkan senarai harga kami sendiri, dan kredit anda ditarik pada caj vendor × 1.2. Berikut ialah perkhidmatan luaran yang dipanggil oleh aplikasi, berserta halaman harga rasminya."
+        "a": "Kami mengenakan harga pembekal didarab 1.2. Harga semasa:"
       }
     },
     "heroAside": "Baki tambah nilai dikekalkan. Elaun langganan ditetapkan semula setiap tempoh. Kedua-duanya dijejak secara berasingan.",
@@ -2455,49 +2457,28 @@
     "faqPricesBriefBody": "Jika anda memerlukan pengedaran sumber tertutup, pemalam milik eksklusif, operasi SaaS, atau tanda pensijilan rasmi, hubungi kami mengenai pelesenan komersial dan program Certified. Jadual bilangan pekerja dan butiran OEM dipindahkan ke pertanyaan e-mel dan tidak lagi mendominasi halaman ini.",
     "faqPricesBriefCta": "E-mel mengenai pelesenan komersial",
     "creditsCrossLink": {
-      "before": "Untuk cara Kredit dicaj dan kos setiap perkhidmatan AI, lihat",
+      "before": "Cara harga dikira:",
       "label": "Soalan Lazim · Cara kami mengenakan caj"
     },
     "openSource": {
-      "title": "Bayar semasa guna",
-      "price": "Mula percuma",
-      "desc": "Tambah nilai apabila perlu dan buka kunci ciri satu demi satu.",
-      "perk1": "Projek setempat, penyuntingan dokumen dan pengorganisasian fail",
-      "perk2": "Tambah nilai {topup} = 100 Kredit, dicaj mengikut penggunaan perkhidmatan",
-      "perk3": "Buka kunci papan klip dan staging secara berasingan",
-      "perk4": "Storan kegantungan sementara 200MB, dikosongkan selepas diterima",
-      "agplTitle": "Sempadan AGPL (tidak menyeluruh)",
-      "agplCanLabel": "Anda boleh: ",
-      "agplCan": "penyelidikan, penggunaan peribadi, dan hos sendiri/edaran semula di bawah kewajipan AGPL-3.0 (termasuk pendedahan kod sumber yang sepadan).",
-      "agplNeedLabel": "Kes tipikal yang memerlukan lesen komersial: ",
-      "agplNeed": "menawarkan WorkDeck atau terbitannya sebagai produk sumber tertutup/SaaS; menyediakan perkhidmatan rangkaian tanpa memenuhi pendedahan interaksi rangkaian AGPL; menghantar pemalam/penyesuaian proses sama milik eksklusif untuk penghantaran komersial tertutup; memerlukan tanda dagang, tanda pensijilan, atau sokongan rasmi Certified.",
-      "agplFootnote": "Senarai tidak menyeluruh; butiran dalam legal/ repo (termasuk COMMERCIAL-LICENSE). Soalan: [[support.main]].",
-      "agplLegalLink": "Lihat COMMERCIAL-LICENSE",
-      "ctaSecondary": "Tambah nilai dan buka kunci"
+      "title": "Tambah nilai",
+      "desc": "Tidak luput. Anda bayar apa yang diguna.",
+      "perk1": "{amount} cukup untuk menyemak kira-kira {count} kontrak 10 halaman."
     },
     "pro": {
-      "badge": "Disyorkan",
       "title": "Personal Pro",
-      "price": "{monthly} / bulan",
-      "trial": "Satu pembelian meliputi 30 hari. Tiada pembaharuan automatik.",
-      "perk1": "{monthlyCredits} Kredit setiap 30 hari, sehingga {weeklyCredits} setiap 7 hari",
+      "price": "{monthly} / 30 hari",
+      "trial": "Tiada pembaharuan automatik.",
+      "perk1": "Penggunaan AI bernilai {monthly}, paling banyak {weekly} seminggu",
       "perk2": "Sejarah papan klip dan staging fail tanpa had",
-      "perk3": "Storan awan berterusan 3GB dengan katalog projek perkongsian",
-      "perk4": "Lihat penggunaan, elaun berbaki dan masa tetapan semula",
       "excludes": "Tidak termasuk: pelan firma berbilang tempat duduk, on-prem, lesen komersial sumber tertutup, pelaksanaan Certified; Skills pasaran berbayar dicaj setiap senarai.",
-      "ctaPrimary": "Cuba dahulu sebelum melanggan",
-      "ctaSecondary": "Dapatkan Personal Pro",
-      "footnote": "Kuota tamat setiap tempoh dan bukan wang tunai. Penggunaan tambahan berhenti melainkan anda mengaktifkan perbelanjaan dompet. Ciri tempatan tanpa had tidak menghapus had storan awan.",
+      "ctaSecondary": "Dapatkan Pro",
+      "footnote": "AI yang tidak diguna tidak dibawa ke hadapan. Apabila habis, AI berhenti melainkan anda memilih untuk guna baki.",
       "checkout": {
-        "choosePlan": "Pilih pelan Pro",
         "pay": "Bayar",
-        "monthly": "Bulanan",
-        "perMonth": "/ bulan",
-        "continue": "Bayar dengan WeChat",
         "creating": "Mencipta pesanan…",
         "scan": "WeChat Pay · Personal Pro",
-        "qrHint": "Akses bermula serta-merta selepas pembayaran. Pembelian sekali sahaja — tiada pembaruan automatik.",
-        "amountLabel": "Jumlah",
+        "qrHint": "Akses bermula serta-merta selepas pembayaran.",
         "timeout": "Pembayaran belum disahkan. Jika anda sudah membayar, jangan bayar sekali lagi: jumlahnya dikreditkan secara automatik selepas disahkan. Jika belum, anda masih boleh mengimbas kod di atas.",
         "expired": "Kod ini telah tamat tempoh. Jika anda sudah membayar, jangan bayar sekali lagi: bayaran direkodkan secara automatik selepas disahkan. Jika belum, dapatkan kod baharu.",
         "expiredTitle": "Bayaran belum disahkan",
@@ -2506,22 +2487,19 @@
         "retry": "Cuba lagi",
         "close": "Bukan sekarang",
         "back": "Kembali",
-        "terms": "Pembelian sekali sahaja, tiada pembaruan automatik. Bayaran balik dan invois mengikut perjanjian.",
+        "terms": "Bayaran balik dan invois mengikut perjanjian.",
         "comingSoon": "Pembelian Pro tidak tersedia buat masa ini",
         "successTitle": "Selamat datang ke Personal Pro",
-        "successBody": "Pembayaran berjaya. Personal Pro aktif sehingga {date}. AI awan kekal tersedia. Pembelian sekali sahaja — tiada pembaruan automatik.",
-        "successBodyPending": "Pembayaran berjaya. Personal Pro aktif; lihat akaun anda untuk tarikh tamat. AI awan kekal tersedia. Pembelian sekali sahaja — tiada pembaruan automatik.",
+        "successBody": "Pembayaran berjaya. Personal Pro aktif sehingga {date}. AI awan kekal tersedia. Tiada pembaharuan automatik.",
+        "successBodyPending": "Pembayaran berjaya. Personal Pro aktif; lihat akaun anda untuk tarikh tamat. AI awan kekal tersedia. Tiada pembaharuan automatik.",
         "successAccount": "Lihat pelan Pro",
         "successDownload": "Kembali ke projek / Muat turun",
         "successPending": "Sedang mengesahkan pembayaran…",
         "successUnknown": "Tiada hasil pembayaran lagi. Jika anda telah dikenakan caj, semak halaman akaun anda sebentar lagi.",
-        "bqtRenewHint": "Faedah Pro disertakan dengan keahlian Baoqingtian. Perbaharui dalam aplikasi Baoqingtian.",
-        "introSummary": "Kadar pengenalan: {intro}/bln untuk {months} bulan pertama (biasa {standard}/bln), tiada pembaharuan automatik.",
-        "valueSummary": "Termasuk {monthlyCredits} Credits / 30 hari (had {weeklyCredits} / 7 hari) + sandaran awan 3GB + papan keratan tanpa had"
+        "bqtRenewHint": "Faedah Pro disertakan dengan keahlian Baoqingtian. Perbaharui dalam aplikasi Baoqingtian."
       },
-      "introBadge": "Promo 3 Bln",
-      "introNote": "{intro}/bln bagi {months} bulan pertama, kemudian {standard}/bln (bayaran sekali, tiada pembaharuan automatik)",
-      "ctaIntro": "Langgan Pro {price}"
+      "introNote": "{intro} untuk 30 hari ({months} kali pertama), kemudian {standard} setiap 30 hari.",
+      "iphone": "Jika dibeli di iPhone, ia diperbaharui secara automatik."
     },
     "team": {
       "title": "Pelaksanaan berdedikasi",
@@ -2556,10 +2534,6 @@
     },
     "saasFaq": {
       "title": "Soalan Lazim",
-      "trial": {
-        "q": "Apakah peraturan percubaan?",
-        "a": "Percubaan pengguna baharu adalah 14 hari atau 80 giliran AI, mana-mana yang terdahulu. Kemajuan boleh dilihat dalam aplikasi; selepas percubaan anda boleh menaik taraf ke Personal Pro atau terus menggunakan ciri setempat yang tidak memerlukan AI awan (mengikut produk). Satu \"panggilan\" = satu giliran AI yang dimulakan pengguna dan mengembalikan hasil pembantu yang boleh dipaparkan (keseluruhan strim dikira sebagai 1); kegagalan tanpa hasil dan tindakan setempat semata-mata tidak dikira. Butiran mengikut perjanjian pembelian/percubaan dan notis dalam aplikasi."
-      },
       "seats": {
         "q": "Bagaimanakah kerusi dikira?",
         "a": "Personal Pro ialah satu akaun berbayar. Pelan firma dan perusahaan dikira mengikut tempat berbayar yang diaktifkan: 5 tempat bermakna 5 orang boleh log masuk."
@@ -2578,15 +2552,14 @@
       },
       "allowance": {
         "q": "Bagaimanakah elaun dan baki dompet berbeza?",
-        "a": "CNY 1 membeli 1 Credit pada harga servis semasa. Pro termasuk {monthlyCredits} Credits setiap 30 hari, dihadkan kepada {weeklyCredits} setiap 7 hari dari tarikh mula tempoh; minggu terakhir berakhir bersama tempoh. Elaun tidak dibawa ke hadapan dan tidak boleh membeli buka kunci kekal atau ditarik balik. Perbelanjaan dompet melebihi elaun memerlukan persetujuan opt-in."
+        "a": "Wang yang ditambah tidak luput dan anda bayar apa yang diguna. Pro merangkumi penggunaan AI bernilai {monthly} setiap 30 hari, paling banyak {weekly} seminggu; yang tidak diguna tidak dibawa ke hadapan."
       },
       "storage": {
         "q": "Bagaimanakah penyimpanan relay dan penyimpanan awan berbeza?",
         "a": "200MB ialah penggunaan sementara, bukan trafik bulanan. Ia dibebaskan selepas diterima; item yang tidak dikutip tamat tempoh selepas 30 hari. Pro turut termasuk 3GB penyimpanan berterusan. Fail di desktop anda memerlukan desktop tersebut berada dalam talian. Selepas tamat tempoh, fail awan sedia ada kekal boleh dimuat turun atau dipadam, tetapi muat naik baharu disekat."
       },
       "intro": {
-        "q": "Bagaimanakah tawaran {intro}/bln untuk {months} bulan berfungsi? Adakah ia diperbaharui secara automatik?",
-        "a": "{months} pembelian bulanan pertama akaun anda (30 hari setiap satu) ialah {intro}/bln; bermula pembelian ke-4 kadar {standard}/bln terpakai. Tiada pembaharuan automatik."
+        "q": "Berapakah harga Pro? Adakah ia diperbaharui secara automatik?"
       }
     },
     "deploymentBanner": {
@@ -2595,8 +2568,31 @@
       "body": "Anggarkan pelayan, kakitangan dan bajet tahun pertama mengikut saiz pasukan, mod model dan perkhidmatan pilihan.",
       "cta": "Buka perancang pelancaran"
     },
-    "heroSubtitleIntro": "Ruang kerja desktop sumber terbuka percuma. Personal Pro hanya {intro}/bln bagi {months} bulan pertama (biasa {standard}/bln) termasuk Credits, storan awan 3GB dan papan keratan tanpa had untuk 30 hari.",
-    "metaDescriptionIntl": "[[brand]] percuma dan sumber terbuka. Bayar AI ikut penggunaan daripada dompet USD, atau hos sendiri dan gunakan model anda sendiri. Penggunaan khusus untuk firma disebut harga secara berasingan."
+    "use": {
+      "title": "Berapa kos setiap satu",
+      "law": "Carian undang-undang atau kes",
+      "ocr": "Halaman imbasan",
+      "asr": "Pertuturan ke teks",
+      "company": "Maklumat syarikat",
+      "perCall": "{price} setiap carian",
+      "perPage": "{price} setiap halaman",
+      "perHour": "{price} sejam",
+      "fromPrice": "dari {price}",
+      "ai": "Sembang AI dikira mengikut penggunaan sebenar, dan aplikasi menunjukkan kosnya selepas setiap jawapan.",
+      "rounded": "Jumlah dibundarkan kepada sen."
+    },
+    "panes": {
+      "orMore": "atau lebih",
+      "never": "Tidak luput.",
+      "questions": "Kira-kira {count} soalan",
+      "law": "*atau* {count} carian undang-undang",
+      "contracts": "*atau* semakan {count} kontrak 10 halaman",
+      "days": "30 hari",
+      "after": "{months} kali pertama, kemudian {standard} setiap 30 hari.",
+      "aiUse": "Penggunaan AI bernilai {monthly}",
+      "weekly": "guna paling banyak {weekly} seminggu",
+      "storage": "{size} storan awan"
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2733,7 +2729,7 @@
         "videoLoading": "Memuatkan video…",
         "videoError": "Video tidak dapat dimainkan sekarang — sambungan mungkin perlahan atau pautan telah tamat tempoh.",
         "videoRetry": "Cuba lagi",
-        "introOffer": "Tawaran pengenalan: Personal Pro {intro}/bln untuk {months} bulan pertama (biasa {standard}/bln, tiada pembaharuan automatik) ->"
+        "introOffer": "Personal Pro · {intro} untuk 30 hari ({months} kali pertama), kemudian {standard} setiap 30 hari. →"
       },
       "facts": {
         "license": "lesen sumber terbuka",
