@@ -1843,7 +1843,7 @@
             "workaround": "Antes de editar un archivo con el complemento, cierre ese mismo archivo en la aplicación de escritorio. Si ya ha trabajado así, compruebe en el archivo los cambios que hizo el complemento."
           },
           {
-            "what": "Si vuelve a exportar el índice de papeles de trabajo de due diligence (底稿目录), el plan de verificación (查验计划) o la lista de carencias (缺口清单), se sobrescribe el archivo del mismo nombre en la carpeta «_交付件», incluidos los cambios que haya hecho a mano. No verá ningún aviso.",
+            "what": "Si vuelve a exportar el índice de papeles de trabajo de due diligence, el plan de verificación o la lista de carencias, se sobrescribe el archivo del mismo nombre en la carpeta «_交付件», incluidos los cambios que haya hecho a mano. No verá ningún aviso.",
             "workaround": "Si ha editado alguno, cámbiele el nombre antes de volver a exportar."
           },
           {

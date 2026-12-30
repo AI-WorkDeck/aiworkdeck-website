@@ -1803,7 +1803,7 @@
             "workaround": "Sebelum mengedit berkas dengan add-in, tutup berkas yang sama di aplikasi desktop. Jika Anda sudah terlanjur bekerja dengan cara ini, periksa di berkas perubahan yang dibuat add-in."
           },
           {
-            "what": "Mengekspor ulang indeks kertas kerja uji tuntas (底稿目录), rencana verifikasi (查验计划), atau daftar kekurangan (缺口清单) akan menimpa berkas bernama sama di folder “_交付件”, termasuk perubahan yang Anda buat secara manual. Anda tidak akan melihat pemberitahuan.",
+            "what": "Mengekspor ulang indeks kertas kerja uji tuntas, rencana verifikasi, atau daftar kekurangan akan menimpa berkas bernama sama di folder “_交付件”, termasuk perubahan yang Anda buat secara manual. Anda tidak akan melihat pemberitahuan.",
             "workaround": "Jika Anda sudah mengedit salah satunya, ganti nama berkas itu sebelum mengekspor ulang."
           },
           {

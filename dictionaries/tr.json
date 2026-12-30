@@ -1803,7 +1803,7 @@
             "workaround": "Bir dosyayı eklentiyle düzenlemeden önce aynı dosyayı masaüstü uygulamasında kapatın. Zaten bu şekilde çalıştıysanız, eklentinin yaptığı değişiklikleri dosyada kontrol edin."
           },
           {
-            "what": "Durum tespiti çalışma belgeleri dizinini (底稿目录), doğrulama planını (查验计划) veya eksikler listesini (缺口清单) yeniden dışa aktardığınızda, “_交付件” klasöründeki aynı adlı dosyanın üzerine yazılır; elle yaptığınız değişiklikler de buna dahildir. Bir uyarı görmezsiniz.",
+            "what": "Durum tespiti çalışma belgeleri dizinini, doğrulama planını veya eksikler listesini yeniden dışa aktardığınızda, “_交付件” klasöründeki aynı adlı dosyanın üzerine yazılır; elle yaptığınız değişiklikler de buna dahildir. Bir uyarı görmezsiniz.",
             "workaround": "Bunlardan birini düzenlediyseniz, yeniden dışa aktarmadan önce dosyanın adını değiştirin."
           },
           {

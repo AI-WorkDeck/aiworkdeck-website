@@ -1833,7 +1833,7 @@
             "workaround": "Schließen Sie dieselbe Datei in der Desktop-App, bevor Sie sie mit dem Add-in bearbeiten. Wenn Sie bereits so gearbeitet haben, prüfen Sie in der Datei die Änderungen, die das Add-in vorgenommen hat."
           },
           {
-            "what": "Wenn Sie das Verzeichnis der Due-Diligence-Arbeitsunterlagen (底稿目录), den Prüfplan (查验计划) oder die Lückenliste (缺口清单) erneut exportieren, wird die gleichnamige Datei im Ordner „_交付件“ überschrieben, einschließlich aller Änderungen, die Sie von Hand vorgenommen haben. Sie erhalten keinen Hinweis.",
+            "what": "Wenn Sie das Verzeichnis der Due-Diligence-Arbeitsunterlagen, den Prüfplan oder die Lückenliste erneut exportieren, wird die gleichnamige Datei im Ordner „_交付件“ überschrieben, einschließlich aller Änderungen, die Sie von Hand vorgenommen haben. Sie erhalten keinen Hinweis.",
             "workaround": "Wenn Sie eine dieser Dateien bearbeitet haben, benennen Sie sie um, bevor Sie erneut exportieren."
           },
           {

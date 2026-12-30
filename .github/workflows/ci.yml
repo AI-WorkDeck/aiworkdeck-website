@@ -160,6 +160,8 @@ jobs:
         run: npm run typecheck
       - name: 多语言令牌与词典对拍闸门
         run: npm run check:locales
+      - name: The one folder name check-locales lets through, and only there
+        run: node scripts/verify-locale-folder-name.mjs
       - name: Account subscription entry
         run: npx tsx --tsconfig tsconfig.json scripts/verify-account-subscription.mts
 

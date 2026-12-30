@@ -1843,7 +1843,7 @@
             "workaround": "Antes de editar um arquivo com o suplemento, feche o mesmo arquivo no aplicativo de desktop. Se você já trabalhou assim, confira no arquivo as alterações feitas pelo suplemento."
           },
           {
-            "what": "Exportar novamente o índice dos papéis de trabalho de due diligence (底稿目录), o plano de verificação (查验计划) ou a lista de lacunas (缺口清单) sobrescreve o arquivo de mesmo nome na pasta “_交付件”, incluindo as alterações que você fez à mão. Nenhum aviso aparece.",
+            "what": "Exportar novamente o índice dos papéis de trabalho de due diligence, o plano de verificação ou a lista de lacunas sobrescreve o arquivo de mesmo nome na pasta “_交付件”, incluindo as alterações que você fez à mão. Nenhum aviso aparece.",
             "workaround": "Se você editou algum deles, renomeie-o antes de exportar novamente."
           },
           {

@@ -1833,7 +1833,7 @@
             "workaround": "Sluit hetzelfde bestand in de desktop-app voordat u het met de invoegtoepassing bewerkt. Als u al zo hebt gewerkt, controleer dan in het bestand de wijzigingen die de invoegtoepassing heeft aangebracht."
           },
           {
-            "what": "Als u de index van de due diligence-werkdocumenten (底稿目录), het verificatieplan (查验计划) of de lijst met hiaten (缺口清单) opnieuw exporteert, wordt het bestand met dezelfde naam in de map “_交付件” overschreven, inclusief wijzigingen die u met de hand hebt aangebracht. U krijgt daar geen melding van.",
+            "what": "Als u de index van de due diligence-werkdocumenten, het verificatieplan of de lijst met hiaten opnieuw exporteert, wordt het bestand met dezelfde naam in de map “_交付件” overschreven, inclusief wijzigingen die u met de hand hebt aangebracht. U krijgt daar geen melding van.",
             "workaround": "Als u een van deze bestanden hebt bewerkt, hernoem het dan voordat u opnieuw exporteert."
           },
           {

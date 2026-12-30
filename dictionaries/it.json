@@ -1835,7 +1835,7 @@
             "workaround": "Prima di modificare un file con il componente aggiuntivo, chiuda lo stesso file nell'app desktop. Se ha già lavorato in questo modo, controlli nel file le modifiche fatte dal componente aggiuntivo."
           },
           {
-            "what": "Se esporta di nuovo l'indice dei documenti di lavoro della due diligence (底稿目录), il piano di verifica (查验计划) o l'elenco delle lacune (缺口清单), il file con lo stesso nome nella cartella «_交付件» viene sovrascritto, comprese le modifiche fatte a mano. Non comparirà alcun avviso.",
+            "what": "Se esporta di nuovo l'indice dei documenti di lavoro della due diligence, il piano di verifica o l'elenco delle lacune, il file con lo stesso nome nella cartella «_交付件» viene sovrascritto, comprese le modifiche fatte a mano. Non comparirà alcun avviso.",
             "workaround": "Se ne ha modificato uno, lo rinomini prima di esportare di nuovo."
           },
           {
