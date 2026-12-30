@@ -107,9 +107,9 @@ export interface SiteConfig {
 
 /**
  * 新用户免费额度只能用于按量计费服务（dev-board#2796）的上线日：写进条款第七条，也是两站条款的生效日期和国际站条款的版本号。
- * 暂定日期：上线当天改成当天，再用 scripts/snapshot-terms.mts --write 存国际站的固定副本。不能晚于实际上线日。以后修订条款不要动它。
+ * 两站实际上线那天。上线改期就改成新的当天，再用 scripts/snapshot-terms.mts --write 重存国际站的固定副本。以后修订条款不要动它。
  */
-export const FREE_CREDIT_RULE_DATE: string = '2027-01-05';
+export const FREE_CREDIT_RULE_DATE: string = '2026-12-31';
 
 /**
  * 隐私政策写明「AI 在案件里记住的内容存在哪里」的上线日：两站隐私政策的生效日期（只对默认品牌，content/legal/privacy-additions.ts）。
