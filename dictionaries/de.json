@@ -1805,6 +1805,10 @@
             "workaround": "Gesetzesvorschriften werden möglicherweise nicht als „ungeprüft“ gekennzeichnet, wenn Sie nicht bei Ihrem [[brand]]-Konto angemeldet sind (die Rechtsdatenbank wird dann nicht durchsucht), wenn Ihr Guthaben aufgebraucht ist, Ihre Anmeldung abgelaufen oder das Netzwerk ausgefallen ist, oder wenn die Suche nichts findet. Prüfen Sie die Vorschriften anhand des Originaltexts, bevor Sie sich darauf stützen. Die nächste Version ergänzt die meisten fehlenden Kennzeichnungen, vergleicht den Inhalt aber noch nicht mit dem Originaltext."
           },
           {
+            "what": "Wenn Ihr Computer langsam reagiert und Sie direkt nach dem Klicken in ein Dokument zu tippen beginnen, werden die ersten Buchstaben oder sogar ein ganzes Wort möglicherweise nicht eingegeben, und es erscheint keine Meldung.",
+            "workaround": "Warten Sie, bis Ihr Text zu sehen ist, bevor Sie weitertippen, und prüfen Sie ihn, bevor Sie zu einer anderen Datei wechseln. Die nächste Version wird dies verbessern."
+          },
+          {
             "what": "Wenn Sie nach dem Umbenennen eines Ordners einen neuen Ordner mit dem alten Namen anlegen, kann beim Hinzufügen einer Datei, deren Name im umbenannten Ordner schon verwendet wird, „Eine Datei mit diesem Namen ist bereits vorhanden“ erscheinen.",
             "workaround": "Geben Sie der Datei einen anderen Namen, dann wird sie hinzugefügt. (Nur bei Projekten, deren Dateien in der App gespeichert sind.)"
           },

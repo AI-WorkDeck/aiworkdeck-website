@@ -1775,6 +1775,10 @@
             "workaround": "[[brand]] hesabınızda oturum açmadıysanız (bu durumda hukuk veri tabanında arama yapılmaz), bakiyeniz tükendiyse, oturumunuzun süresi dolduysa, ağ bağlantısı yoksa veya arama hiçbir sonuç bulmazsa kanun hükümleri “doğrulanmamış” olarak işaretlenmeyebilir. Kanun hükümlerine dayanmadan önce asıl metinle karşılaştırın. Sonraki sürüm eksik işaretlerin çoğunu ekleyecek, ancak içeriği henüz asıl metinle karşılaştırmayacak."
           },
           {
+            "what": "Bilgisayarınız yavaş yanıt verdiğinde, bir belgeye tıkladıktan hemen sonra yazmaya başlarsanız ilk harfler, hatta bütün bir kelime girilmeyebilir ve hiçbir mesaj görünmez.",
+            "workaround": "Metninizi görene kadar bekleyip sonra yazmaya devam edin ve başka bir dosyaya geçmeden önce metni kontrol edin. Sonraki sürüm bunu iyileştirecek."
+          },
+          {
             "what": "Bir klasör yeniden adlandırıldıktan sonra eski adla yeni bir klasör oluşturursanız, yeniden adlandırılan klasörde zaten kullanılan bir adla dosya eklediğinizde bu adda bir dosya zaten var denebilir.",
             "workaround": "Dosyaya başka bir ad verin, eklenir. (Yalnızca dosyaları uygulamada tutulan projeler.)"
           },

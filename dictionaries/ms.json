@@ -1775,6 +1775,10 @@
             "workaround": "Peruntukan undang-undang mungkin tidak ditandakan sebagai “belum disahkan” apabila anda tidak log masuk ke akaun [[brand]] anda (pangkalan data undang-undang tidak dicari dalam keadaan ini), apabila baki anda telah habis, log masuk anda telah tamat tempoh atau rangkaian terputus, atau apabila carian tidak menemui apa-apa. Semak peruntukan undang-undang dengan teks asal sebelum anda bergantung padanya. Versi seterusnya akan menambah kebanyakan tanda yang tertinggal, tetapi belum akan membandingkan kandungannya dengan teks asal."
           },
           {
+            "what": "Apabila komputer anda lambat bertindak balas, jika anda mula menaip sejurus selepas mengklik ke dalam dokumen, huruf-huruf pertama atau malah satu perkataan penuh mungkin tidak dimasukkan, dan tiada mesej dipaparkan.",
+            "workaround": "Tunggu sehingga anda melihat teks anda sebelum terus menaip, dan semaknya sebelum anda beralih ke fail lain. Versi seterusnya akan menambah baik perkara ini."
+          },
+          {
             "what": "Selepas folder dinamakan semula, jika anda mencipta folder baharu dengan nama lama, menambah fail dengan nama yang sudah digunakan dalam folder yang dinamakan semula itu mungkin memaparkan “fail dengan nama ini sudah wujud”.",
             "workaround": "Beri fail itu nama lain dan ia akan dapat dimasukkan. (Hanya projek yang failnya disimpan di dalam aplikasi.)"
           },
