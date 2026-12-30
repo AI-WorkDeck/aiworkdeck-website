@@ -709,7 +709,7 @@ console.log('\n[网关] /api/gateway/*');
   const priced = await gatewayPricingGET(req('http://localhost/api/gateway/pricing', awdk));
   assert.strictEqual(priced.status, 200);
   const pricingBody = await priced.json();
-  assertKeys(pricingBody, ['pricing', 'balanceCents', 'pendingHoldCents', 'billingLine', 'bqtMember'], 'gateway/pricing');
+  assertKeys(pricingBody, ['pricing', 'balanceCents', 'pendingHoldCents', 'billingLine', 'bqtMember', 'offers'], 'gateway/pricing');
   assert.ok(Array.isArray(pricingBody.pricing) && pricingBody.pricing.length > 0);
   assertKeys(
     pricingBody.pricing.find((r: { service: string }) => r.service === 'search'),
