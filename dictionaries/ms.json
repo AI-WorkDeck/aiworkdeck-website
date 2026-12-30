@@ -1675,6 +1675,10 @@
       "eyebrow": "Sejarah keluaran",
       "title": "Apa yang berubah pada setiap versi"
     },
+    "cloudBackupNote": {
+      "title": "Sandaran awan yang terpadam secara tidak sengaja boleh dipulihkan",
+      "body": "Selepas komputer anda menyegerakkan pemadaman satu fail ke awan, sandaran awannya kini disimpan sehingga 30 hari lagi sekiranya perlu dipulihkan. Dalam tempoh itu, sandaran tidak dipaparkan pada telefon anda dan tidak dikira dalam ruang awan yang telah anda gunakan; selepas itu pemadaman bermula, dan dicuba semula jika tidak berjaya. Jika anda mematikan sandaran fail ke awan, memadam keseluruhan projek atau memadam akaun anda, tempoh ini tidak terpakai dan pembersihan bermula serta-merta."
+    },
     "mechanicsTitle": "Cara kemas kini berfungsi",
     "release0870": {
       "headline": "Penyelarasan pengendali dan maklumat undang-undang",

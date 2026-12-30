@@ -1705,6 +1705,10 @@
       "eyebrow": "Versionsverlauf",
       "title": "Was sich in jeder Version geändert hat"
     },
+    "cloudBackupNote": {
+      "title": "Versehentlich gelöschte Cloud-Backups lassen sich wiederherstellen",
+      "body": "Nachdem Ihr Computer das Löschen einer einzelnen Datei mit der Cloud synchronisiert hat, wird ihr Cloud-Backup jetzt noch bis zu 30 Tage aufbewahrt, falls es wiederhergestellt werden muss. In dieser Zeit wird es auf Ihrem Telefon nicht angezeigt und zählt nicht zu Ihrem belegten Cloud-Speicher; danach beginnt die Entfernung und wird wiederholt, falls sie nicht gelingt. Wenn Sie das Cloud-Backup für Dateien ausschalten, das ganze Projekt löschen oder Ihr Konto löschen, entfällt diese Frist und die Bereinigung beginnt sofort."
+    },
     "mechanicsTitle": "So funktionieren Updates",
     "release0870": {
       "headline": "Einheitliche Betreiber- und Rechtsangaben",

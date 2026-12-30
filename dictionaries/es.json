@@ -1715,6 +1715,10 @@
       "eyebrow": "Historial de versiones",
       "title": "Qué ha cambiado en cada versión"
     },
+    "cloudBackupNote": {
+      "title": "Las copias de seguridad en la nube eliminadas por error se pueden recuperar",
+      "body": "Después de que su ordenador sincronice con la nube la eliminación de un archivo individual, su copia de seguridad en la nube se conserva ahora hasta 30 días más, por si hay que recuperarla. Durante ese tiempo no se muestra en su teléfono ni cuenta para el espacio en la nube que ha utilizado; después comienza su eliminación, que se vuelve a intentar si no se completa. Si desactiva la copia de seguridad de archivos en la nube, elimina todo el proyecto o elimina su cuenta, este plazo no se aplica y la limpieza comienza de inmediato."
+    },
     "mechanicsTitle": "Cómo funcionan las actualizaciones",
     "release0870": {
       "headline": "Unificación de la entidad operadora y la información legal",
