@@ -37,10 +37,10 @@ const HAN_ALLOWED_LOCALES = new Set(['zh', 'zh-hant', 'ja']);
 
 /**
  * The desktop app writes to a folder that is really called this on disk, so the 0.99.0 known issues
- * name it as it is in every language. Only this name, and only there.
+ * name it as it is in every language. Only this name, and only in the list of issues.
  */
 const HAN_FOLDER_NAME = '_交付件';
-const HAN_FOLDER_NAME_PATH = 'updatesPage.release0990.knownIssues.';
+const HAN_FOLDER_NAME_PATH = 'updatesPage.release0990.knownIssues.items[';
 
 function hasForbiddenHan(text, keyPath) {
     return CJK_RE.test(keyPath.startsWith(HAN_FOLDER_NAME_PATH) ? text.replaceAll(HAN_FOLDER_NAME, '') : text);
