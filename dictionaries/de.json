@@ -1805,7 +1805,7 @@
             "workaround": "Gesetzesvorschriften werden möglicherweise nicht als „ungeprüft“ gekennzeichnet, wenn Sie nicht bei Ihrem [[brand]]-Konto angemeldet sind (die Rechtsdatenbank wird dann nicht durchsucht), wenn Ihr Guthaben aufgebraucht ist, Ihre Anmeldung abgelaufen oder das Netzwerk ausgefallen ist, oder wenn die Suche nichts findet. Prüfen Sie die Vorschriften anhand des Originaltexts, bevor Sie sich darauf stützen. Die nächste Version ergänzt die meisten fehlenden Kennzeichnungen, vergleicht den Inhalt aber noch nicht mit dem Originaltext."
           },
           {
-            "what": "Wenn Sie zu tippen beginnen, bevor eine gerade geöffnete Datei vollständig angezeigt wird, oder während Ihr Computer langsam reagiert, werden die ersten Buchstaben oder sogar ein ganzes Wort möglicherweise nicht eingegeben, und es erscheint keine Meldung.",
+            "what": "Wenn Sie zu tippen beginnen, bevor eine Datei, die Sie gerade geöffnet haben oder zu der Sie gerade gewechselt sind, vollständig angezeigt wird, oder während Ihr Computer langsam reagiert, werden die ersten Buchstaben oder sogar ein ganzes Wort möglicherweise nicht eingegeben, und es erscheint keine Meldung.",
             "workaround": "Warten Sie, bis Ihr Text zu sehen ist, bevor Sie weitertippen, und prüfen Sie ihn, bevor Sie zu einer anderen Datei wechseln. Die nächste Version wird dies verbessern."
           },
           {

@@ -1775,7 +1775,7 @@
             "workaround": "Ketentuan perundang-undangan mungkin tidak ditandai sebagai “belum diverifikasi” saat Anda belum masuk ke akun [[brand]] Anda (dalam kondisi ini basis data hukum tidak ditelusuri), saat saldo Anda habis, sesi masuk Anda kedaluwarsa, atau jaringan terputus, atau saat pencarian tidak menemukan apa pun. Periksa ketentuan dengan teks aslinya sebelum Anda mengandalkannya. Versi berikutnya akan menambahkan sebagian besar tanda yang terlewat, tetapi belum akan membandingkan isinya dengan teks asli."
           },
           {
-            "what": "Jika Anda mulai mengetik sebelum berkas yang baru dibuka ditampilkan sepenuhnya, atau saat komputer Anda lambat merespons, huruf-huruf pertama atau bahkan satu kata utuh mungkin tidak masuk, dan tidak ada pesan yang muncul.",
+            "what": "Jika Anda mulai mengetik sebelum berkas yang baru saja Anda buka atau yang baru Anda tuju saat beralih ditampilkan sepenuhnya, atau saat komputer Anda lambat merespons, huruf-huruf pertama atau bahkan satu kata utuh mungkin tidak masuk, dan tidak ada pesan yang muncul.",
             "workaround": "Tunggu hingga teks Anda terlihat sebelum melanjutkan mengetik, dan periksa teks itu sebelum beralih ke berkas lain. Versi berikutnya akan menyempurnakan hal ini."
           },
           {

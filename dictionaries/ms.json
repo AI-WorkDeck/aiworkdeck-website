@@ -1775,7 +1775,7 @@
             "workaround": "Peruntukan undang-undang mungkin tidak ditandakan sebagai “belum disahkan” apabila anda tidak log masuk ke akaun [[brand]] anda (pangkalan data undang-undang tidak dicari dalam keadaan ini), apabila baki anda telah habis, log masuk anda telah tamat tempoh atau rangkaian terputus, atau apabila carian tidak menemui apa-apa. Semak peruntukan undang-undang dengan teks asal sebelum anda bergantung padanya. Versi seterusnya akan menambah kebanyakan tanda yang tertinggal, tetapi belum akan membandingkan kandungannya dengan teks asal."
           },
           {
-            "what": "Jika anda mula menaip sebelum fail yang baru dibuka dipaparkan sepenuhnya, atau semasa komputer anda lambat bertindak balas, huruf-huruf pertama atau malah satu perkataan penuh mungkin tidak dimasukkan, dan tiada mesej dipaparkan.",
+            "what": "Jika anda mula menaip sebelum fail yang baru dibuka atau yang baru anda beralih kepadanya dipaparkan sepenuhnya, atau semasa komputer anda lambat bertindak balas, huruf-huruf pertama atau malah satu perkataan penuh mungkin tidak dimasukkan, dan tiada mesej dipaparkan.",
             "workaround": "Tunggu sehingga anda melihat teks anda sebelum terus menaip, dan semaknya sebelum anda beralih ke fail lain. Versi seterusnya akan menambah baik perkara ini."
           },
           {
