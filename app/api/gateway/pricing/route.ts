@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
         op: r.op,
         unit: r.unit,
         // 精确单价 ≥ 1 分时直接给小数（旧版桌面端按它估总价，结果就对）；不足 1 分给 1，免得旧版显示成 0.00
-        creditsPerUnit: r.exactPrice ? Math.max(1, exactUnitPrice(r)) : r.creditsPerUnit,
+        creditsPerUnit: r.exactPrice ? (exactUnitPrice(r) === 0 ? 0 : Math.max(1, exactUnitPrice(r))) : r.creditsPerUnit,
         maxUnitsPerCall: r.maxUnitsPerCall,
         enabled: r.enabled,
         // 精确单价（分，带小数）。只在该行启用时出现

@@ -20,8 +20,8 @@ export const ECHO = 'server-echo-marker';
 
 export const cn = process.env.NEXT_PUBLIC_AWD_SITE !== 'intl';
 export const MAIL_ENV: Record<string, string> = {
-    AWD_MAIL_RESEND_KEY: 'synthetic-resend', AWD_MAIL_FROM: 'AI WorkDeck <no-reply@resend.test.local>',
-    ...(cn ? { AWD_MAIL_SMTP_USERNAME: 'noreply@smtp.test.local', AWD_MAIL_SMTP_PASSWORD: 'synthetic-smtp', AWD_MAIL_SMTP_FROM: 'AI WorkDeck <noreply@smtp.test.local>' } : {}),
+    AWD_MAIL_RESEND_KEY: 'synthetic-resend', AWD_MAIL_FROM: 'Test <no-reply@resend.test.local>',
+    ...(cn ? { AWD_MAIL_SMTP_USERNAME: 'noreply@smtp.test.local', AWD_MAIL_SMTP_PASSWORD: 'synthetic-smtp', AWD_MAIL_SMTP_FROM: 'Test <noreply@smtp.test.local>' } : {}),
 };
 /** 去掉这一项，本站就是「邮件未配置」。 */
 export const MAIL_SECRET = cn ? 'AWD_MAIL_SMTP_PASSWORD' : 'AWD_MAIL_RESEND_KEY';

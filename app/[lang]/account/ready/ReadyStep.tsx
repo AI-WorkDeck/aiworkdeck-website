@@ -17,7 +17,7 @@ function detectDevice(): Device {
 const noChange = () => () => {};
 
 export function ReadyStep({ t, webUrl, phoneUrl, releasesUrl, mac, win }: {
-    t: Record<string, string>; webUrl: string; phoneUrl: string; releasesUrl: string;
+    t: Record<string, string>; webUrl: string; phoneUrl: string; releasesUrl?: string;
     /** Size and requirements of the installer; null when this release has none. */
     mac: string | null; win: string | null;
 }) {
@@ -54,7 +54,7 @@ export function ReadyStep({ t, webUrl, phoneUrl, releasesUrl, mac, win }: {
                     </div>
                 ))}
                 {/* This release has no installer for this computer, or the list could not be read */}
-                {installers.length === 0 && (
+                {installers.length === 0 && releasesUrl && (
                     <Button size="lg" className="w-full font-bold" onClick={() => window.location.assign(releasesUrl)}>{t.downloadOther}</Button>
                 )}
             </div>

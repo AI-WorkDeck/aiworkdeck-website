@@ -8,19 +8,18 @@ import { getDb, withTransaction } from './db';
 import { isReviewIdentity } from './review-account';
 import { i18n } from '@/i18n-config';
 import { legalShownIn } from '@/content/legal/shown-language';
-import { previousVersionOf } from '@/content/legal/previous-intl';
-import { gongfuCanMove, INTL_CROSS_BORDER_VERSION, INTL_TERMS_STILL_ACCEPTED, INTL_TERMS_VERSION, SITE_ID, siteConfig } from './site-config';
+import { previousVersionOf } from '@/lib/operator-change.generated';
+import { gongfuCanMove, INTL_CROSS_BORDER_VERSION, INTL_TERMS_VERSION, siteConfig, TERMS_CHANGED } from './site-config';
 import { closedAccounts, findUserById, updateTermsAcceptance, type TermsAgreement, type User } from './users';
 
 /**
  * 现行条款的版本（lib/site-config.ts 的 INTL_TERMS_VERSION），与上线日期分开，改条款时只改它。只有国际站要求同意（运营者换成了美国公司）；
  * 国内站为 null，不记录也不显示卡片。
  */
-export const TERMS_VERSION: string | null = SITE_ID === 'intl' ? INTL_TERMS_VERSION : null;
+export const TERMS_VERSION: string | null = TERMS_CHANGED ? INTL_TERMS_VERSION : null;
 
-/** 新注册和新同意只能是现行版本；以前同意过 INTL_TERMS_STILL_ACCEPTED 里的版本，仍然算数，不再看到卡片，也不影响付款。 */
 export function needsTermsConsent(user: Pick<User, 'termsVersion'>): boolean {
-  return TERMS_VERSION !== null && user.termsVersion !== TERMS_VERSION && !INTL_TERMS_STILL_ACCEPTED.includes(user.termsVersion ?? '');
+  return TERMS_VERSION !== null && user.termsVersion !== TERMS_VERSION;
 }
 
 /**
@@ -33,6 +32,13 @@ export const TERMS_REQUIRED = {
   en: 'Before you top up or buy, open your account page on the website and select "Agree to move". Everything else keeps working.',
 } as const;
 
+/** 已经和美国公司签约、只是同意过旧版本的账户：不是换约，说法不同，code 一样，客户端照旧打开同意卡片。 */
+export const TERMS_UPDATE_REQUIRED = {
+  code: TERMS_REQUIRED.code,
+  zh: '充值或购买前，需要在官网账户页同意更新后的服务条款和隐私政策。其他功能不受影响。',
+  en: 'Before you top up or buy, open your account page on the website and agree to the updated Terms and Privacy Policy. Everything else keeps working.',
+} as const;
+
 /** 不能换约的账户在网页上下单时的提示，同样不能含上面说的几个词。 */
 export const WEBSITE_PAYMENT_CLOSED = {
   code: 'website_payment_closed',
@@ -41,24 +47,26 @@ export const WEBSITE_PAYMENT_CLOSED = {
 } as const;
 
 /** 官网现在不向这个账户收新款的原因；可以收就是 null。 */
-export function newPaymentRefusal(user: User): typeof CONSENT_WITHDRAWN | typeof WEBSITE_PAYMENT_CLOSED | typeof TERMS_REQUIRED | null {
+export function newPaymentRefusal(user: User): typeof CONSENT_WITHDRAWN | typeof WEBSITE_PAYMENT_CLOSED | typeof TERMS_REQUIRED | typeof TERMS_UPDATE_REQUIRED | null {
   if (consentWithdrawn(user.id)) return CONSENT_WITHDRAWN;
   if (!mustAgreeToPay(user)) return null;
+  if (user.termsVersion) return TERMS_UPDATE_REQUIRED;
   return needsCrossBorderConsent(user) && !gongfuCanMove() ? WEBSITE_PAYMENT_CLOSED : TERMS_REQUIRED;
 }
 
-/** 账户页要不要收起付款按钮：点「同意换约」也付不了款的账户，返回要直接显示的那句；其他账户是 null。 */
+/** 账户页要不要收起付款按钮：点了「同意」也付不了款的账户，返回要直接显示的那句；其他账户是 null。 */
 export function websitePaymentClosed(user: User): { zh: string; en: string } | null {
   const refusal = newPaymentRefusal(user);
-  return refusal === TERMS_REQUIRED ? null : refusal;
+  return refusal?.code === TERMS_REQUIRED.code ? null : refusal;
 }
 
 /**
  * 要不要给这个账户显示同意卡片；`crossBorder` 是要另外单独同意的出境告知版本。付款因 TERMS_REQUIRED 被拦的账户一定有卡片，
- * 包括同意过旧版本的。换版本号时，卡片文字（词典 accountPage.termsConsent）要一起改成那次更新的说明。
+ * 包括同意过旧版本的：他们早已和美国公司签约，`update` 表示卡片写的是这次更新（词典 accountPage.termsUpdate），不是换约。
  */
-export function consentCard(user: User): { crossBorder?: string } | null {
+export function consentCard(user: User): { crossBorder?: string; update?: true } | null {
   if (!needsTermsConsent(user)) return null;
+  if (user.termsVersion) return consentWithdrawn(user.id) ? null : { update: true };
   if (!needsCrossBorderConsent(user)) return {};
   return gongfuCanMove() ? { crossBorder: CROSS_BORDER_VERSION } : null;
 }
@@ -79,7 +87,7 @@ export function agreementFor(version: unknown, source: TermsSource, lang: unknow
 }
 
 /**
- * 老账户点「同意换约」；版本不符不记录。原签约方是北京公富的，还要带上单独勾选的出境告知版本，
+ * 老账户点「同意换约」；版本不符不记录。原签约方是境内公司的，还要带上单独勾选的出境告知版本，
  * 没有就不换约；两条记录分开存，一起写成。
  */
 export function acceptTerms(userId: string, version: unknown, source: TermsSource, lang?: unknown, crossBorder?: unknown): 'ok' | 'refused' | 'cannot_move' | 'cross_border_required' {
@@ -96,7 +104,7 @@ export function acceptTerms(userId: string, version: unknown, source: TermsSourc
 type Db = ReturnType<typeof getDb>;
 export const CROSS_BORDER_VERSION: string = INTL_CROSS_BORDER_VERSION;
 
-/** 从没同意过条款、原签约方是北京公富的老账户，换约时个人信息由境内公司提供给境外，要单独同意。 */
+/** 从没同意过条款、原签约方是境内公司的老账户，换约时个人信息由境内公司提供给境外，要单独同意。 */
 export function needsCrossBorderConsent(user: User): boolean {
   return needsTermsConsent(user) && !user.termsVersion && previousVersionOf(user.createdAt) === 'gongfu';
 }

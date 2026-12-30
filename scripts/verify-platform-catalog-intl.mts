@@ -11,7 +11,9 @@ let menu=[model('new-provider/new-model'),model('qwen/test-free','0'),model('no-
 globalThis.fetch=async(url)=>{
   if(String(url)==='https://openrouter.ai/api/v1/endpoints/zdr'){listCalls++;return listUp?Response.json({data:hosts}):new Response('',{status:503});}
   assert.equal(String(url),'https://openrouter.ai/api/v1/models');return Response.json({data:menu});};
-const {listAiModels,defaultAiModel,resolveAiModel}=await import('@/lib/ai-models');
+const skillMenu=await import('@/lib/ai-models');
+const region=(on:boolean)=>({country:on?'US':null,closedWeight:{anthropic:on,openai:on,google:on},familiesEnabled:{anthropic:true,openai:true,google:true},checkedAt:''});
+const listAiModels=()=>skillMenu.listAiModels(region(true)),defaultAiModel=()=>skillMenu.defaultAiModel(region(true)),resolveAiModel=(id:unknown)=>skillMenu.resolveAiModel(id,region(true));
 assert.deepEqual((await listAiModels()).map(m=>m.id),['new-provider/new-model','qwen/test-free']);
 assert.equal((await defaultAiModel()).id,'new-provider/new-model');assert.equal((await resolveAiModel('qwen/test-free')).id,'qwen/test-free');assert.equal((await resolveAiModel('unknown')).id,'new-provider/new-model');
 process.env.OPENROUTER_MODEL='removed-model';assert.equal((await defaultAiModel()).id,'new-provider/new-model');
@@ -188,10 +190,45 @@ const covered=async(when:string)=>{account(`k3-${when}`,10000);
   }};
 await covered('listed');
 
+// Claude Opus through the relay: markers only on the copy that goes out, only its two hosts, capped, and the charge is the reported cost x 1.2.
+{
+  const OPUS='anthropic/claude-opus-5.5';menu=[...menu,model(OPUS)];hosts=[...hosts,at(OPUS,'Google',4,20),at(OPUS,'Amazon Bedrock',4,20),at(OPUS,'Azure',4,20)];reset();await platformModels();
+  const {withCacheMarkers}=await import('@/lib/platform-ai/proxy');
+  const mark={cache_control:{type:'ephemeral'}},tool={role:'assistant',content:null,tool_calls:[{id:'c1',type:'function',function:{name:'f',arguments:'{}'}}]};
+  const messages=[{role:'system',content:'rules'},{role:'user',content:'one'},{role:'assistant',content:'two'},{role:'user',content:[{type:'text',text:'three'},{type:'text',text:'four'}]},tool,{role:'tool',tool_call_id:'c1',content:'five'}];
+  const before=JSON.stringify(messages),marked=withCacheMarkers(messages);
+  assert.equal(JSON.stringify(messages),before,'the request itself is not changed');
+  assert.deepEqual(marked,[{role:'system',content:[{type:'text',text:'rules',...mark}]},messages[1],{role:'assistant',content:[{type:'text',text:'two',...mark}]},
+    {role:'user',content:[{type:'text',text:'three'},{type:'text',text:'four',...mark}]},tool,{role:'tool',tool_call_id:'c1',content:[{type:'text',text:'five',...mark}]}]);
+  const saved={...process.env};fs.mkdirSync('data/geoip',{recursive:true});
+  const {countryMmdb,FIXTURE_NETWORKS,fixtureIp}=await import('./fixtures/mmdb-country-fixture');
+  fs.writeFileSync('data/geoip/dbip-country-lite.mmdb',countryMmdb(FIXTURE_NETWORKS,new Date(Date.now()-86_400_000)));
+  Object.assign(process.env,{AI_REGION_COUNTRY_SOURCE:'geoip',AI_CLOSED_WEIGHT_FAMILIES:'anthropic'});
+  account('opus',10000);
+  const send=(id:string,name:string,headers:Record<string,string>,extra:object={})=>chatCompletion('opus',new Request('https://www.workdeck.ai/api/account/ai/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','x-request-id':id,...headers},
+    body:JSON.stringify({model:name,messages:[{role:'system',content:'rules'},{role:'user',content:'hi'}],max_tokens:1000,...extra})}),upstream);
+  usage={prompt_tokens:5000,completion_tokens:500,total_tokens:5500,cost:0.0123,prompt_tokens_details:{cached_tokens:4000}};
+  assert.equal((await send('opus-allowed',OPUS,{'x-real-ip':fixtureIp('US')})).status,200);
+  assert.deepEqual(relayed.messages,[{role:'system',content:[{type:'text',text:'rules',...mark}]},{role:'user',content:[{type:'text',text:'hi',...mark}]}]);
+  assert.deepEqual(relayed.provider,{zdr:true,data_collection:'deny',only:['Amazon Bedrock','Google'],ignore:IGNORE,max_price:{prompt:4,completion:20}});
+  assert.equal(Number(settled('opus-allowed').chargeExact),1.476,'0.0123 USD x 1.2');
+  await assert.rejects(send('opus-blocked',OPUS,{'x-real-ip':fixtureIp('CN')}),/model_unavailable/);
+  await assert.rejects(send('opus-unknown',OPUS,{}),/model_unavailable/);
+  // the region answer is lost while the request waits for its turn: nothing is sent, nothing is charged
+  const untouched=relayed={};
+  await assert.rejects(chatCompletion('opus',new Request('https://www.workdeck.ai/api/account/ai/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','x-request-id':'opus-waited','x-real-ip':fixtureIp('US')},
+    body:JSON.stringify({model:OPUS,messages:[{role:'user',content:'hi'}],max_tokens:1000})}),upstream,()=>{process.env.AI_CLOSED_WEIGHT_FAMILIES='';return true;}),/model_unavailable/);
+  assert.equal(relayed,untouched);process.env.AI_CLOSED_WEIGHT_FAMILIES='anthropic';
+  await send('no-markers-1',V4,{'x-real-ip':fixtureIp('US')});assert.deepEqual(relayed.messages,[{role:'system',content:'rules'},{role:'user',content:'hi'}],'other models are sent as they came');
+  for(const k of ['AI_REGION_COUNTRY_SOURCE','AI_CLOSED_WEIGHT_FAMILIES'])if(saved[k]===undefined)delete process.env[k];else process.env[k]=saved[k];
+  menu=menu.filter(m=>m.id!==OPUS);hosts=hosts.filter(h=>h.model_id!==OPUS);reset();await platformModels();
+}
+
 // The list cannot be read: nothing is loosened. Only models whose providers are fixed in the code are offered.
 listUp=false;reset();
 const warn=console.warn;console.warn=()=>{};
 assert.deepEqual((await listAiModels()).map(m=>m.id),['deepseek/deepseek-v4-pro','x-ai/grok-4.3',K3]);
+assert.deepEqual((await zeroRetentionRouting('anthropic/claude-opus-5.5')).provider.max_price,{prompt:4,completion:20},'Claude Opus is capped without the list too');
 assert.deepEqual(await cap(),{prompt:3.3,completion:16.5},'Kimi K3 is capped without the list too');
 assert.deepEqual(await prices(),{[K3]:STANDARD[K3],[V4]:STANDARD[V4]});await covered('unlisted');
 assert.deepEqual(await zeroRetentionRouting('a/good'),{provider:{zdr:true,data_collection:'deny',ignore:IGNORE},service_tier:'default'},'no known price: still only the standard tier');

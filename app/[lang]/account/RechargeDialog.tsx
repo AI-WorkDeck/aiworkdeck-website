@@ -12,6 +12,8 @@ import { Label } from '@/components/ui/label';
 import { Loader2, CheckCircle, XCircle, Info } from 'lucide-react';
 import { siteConfig, formatSiteAmount } from '@/lib/site-config';
 import { countsFor, shortAmount } from '@/lib/saas-pricing';
+import { amountMinor, amountText, TOP_UP_AMOUNTS, TOP_UP_DEFAULT } from '@/lib/top-up';
+import { SELLS_PRO, SELLS_TOP_UP } from '@/lib/features';
 import { ServicePriceList } from '@/components/pricing/ServicePriceList';
 import { FoldArrow } from '@/components/pricing/FoldArrow';
 import type { Locale } from '@/i18n-config';
@@ -29,14 +31,13 @@ import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
  * 回跳后仍然只认 /api/payment/query 的结论——那条路径背后是通道回查 + 验签。
  */
 
-/** 快捷档位（本币整数单位）。美元档不按汇率折算人民币档，各取本地习惯的心理价位。 */
-const PRESET_UNITS: number[] = siteConfig.currency === 'USD' ? [10, 20, 50] : [10, 50, 100, 300];
 /** 单笔上限，与服务端 ORDER_MAX_CENTS（1,000,000 个最小单位）保持同一个数。 */
 const MAX_UNITS = 10000;
-const DEFAULT_UNITS = siteConfig.currency === 'USD' ? '20' : '100';
-const validUnits = (text: string): number | null => {
-    const value = Number(text);
-    return Number.isInteger(value) && value > 0 && value <= MAX_UNITS ? value : null;
+const DEFAULT_UNITS = amountText(TOP_UP_DEFAULT);
+/** 输入框里的金额，换成分；不能充的返回 null。 */
+const validMinor = (text: string): number | null => {
+    const minor = amountMinor(text);
+    return minor !== null && minor <= MAX_UNITS * 100 ? minor : null;
 };
 /** 回跳落地后的确认窗口：webhook 与回跳并行，落地那一刻可能还没入账。 */
 const RETURN_CONFIRM_TRIES = 10;
@@ -184,8 +185,8 @@ export function RechargeDialog({ lang, prices, open, initialUnits, onOpenChange,
     }, [returnOrder]);
 
     const handleCreateOrder = async () => {
-        const unitsNum = validUnits(units);
-        if (unitsNum === null) {
+        const minor = validMinor(units);
+        if (minor === null) {
             setErrorMsg(
                 t.rechargeInvalid.replace('{max}', String(MAX_UNITS)).replace('{currency}', siteConfig.currency)
             );
@@ -202,7 +203,7 @@ export function RechargeDialog({ lang, prices, open, initialUnits, onOpenChange,
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    amount: unitsNum * 100,
+                    amount: minor,
                     kind: 'recharge',
                     description: t.rechargeOrderDesc || t.rechargeTitle,
                     idempotencyKey: crypto.randomUUID(),
@@ -211,7 +212,7 @@ export function RechargeDialog({ lang, prices, open, initialUnits, onOpenChange,
             const data = await res.json();
             // 等建单时窗口已经关了：这张单不显示，也不去等它
             if (!wanted()) return;
-            if (goToTermsCard(data, `${window.location.pathname}?recharge=1&amount=${unitsNum}`)) return;
+            if (goToTermsCard(data, `${window.location.pathname}?recharge=1&amount=${minor / 100}`)) return;
             if (!data.success) {
                 setStatus('error');
                 setErrorMsg(data.error || t.rechargeFailed);
@@ -230,7 +231,7 @@ export function RechargeDialog({ lang, prices, open, initialUnits, onOpenChange,
                 return;
             }
             setQrCode(data.qrCode);
-            setCodeCents(unitsNum * 100);
+            setCodeCents(minor);
             setUnconfirmed(false);
             setStatus('pending');
             // 两分钟没确认到，码照样能付：码留着，只改说法，别让人再付一次
@@ -244,7 +245,7 @@ export function RechargeDialog({ lang, prices, open, initialUnits, onOpenChange,
         }
     };
 
-    const counts = countsFor(prices.counts, (validUnits(units) ?? 0) * 100);
+    const counts = countsFor(prices.counts, validMinor(units) ?? 0);
 
     const handleClose = () => {
         reset();
@@ -266,21 +267,21 @@ export function RechargeDialog({ lang, prices, open, initialUnits, onOpenChange,
 
                 {status === 'idle' && paymentClosed && <div className="py-4">{paymentClosed}</div>}
 
-                {status === 'idle' && !paymentClosed && (
+                {status === 'idle' && !paymentClosed && SELLS_TOP_UP && (
                     <>
-                        <p className="gp-price"><bdi>{shortAmount((validUnits(units) ?? 0) * 100)}</bdi></p>
+                        <p className="gp-price"><bdi>{shortAmount(validMinor(units) ?? 0)}</bdi></p>
                         <p className="gp-sub">{dict.pricingPage.openSource.desc}</p>
                         {counts.length > 0 && <CountLines lang={lang} counts={counts} />}
 
                         <div className="gp-amounts" role="group" aria-label={t.rechargeAmountLabel}>
-                            {PRESET_UNITS.map(preset => (
+                            {TOP_UP_AMOUNTS.map(preset => (
                                 <button
                                     key={preset}
                                     type="button"
-                                    aria-pressed={units === String(preset)}
-                                    onClick={() => { setUnits(String(preset)); setErrorMsg(''); }}
+                                    aria-pressed={units === amountText(preset)}
+                                    onClick={() => { setUnits(amountText(preset)); setErrorMsg(''); }}
                                 >
-                                    <bdi>{shortAmount(preset * 100)}</bdi>
+                                    <bdi>{shortAmount(preset)}</bdi>
                                 </button>
                             ))}
                         </div>
@@ -296,7 +297,7 @@ export function RechargeDialog({ lang, prices, open, initialUnits, onOpenChange,
                                     type="number"
                                     min="1"
                                     max={MAX_UNITS}
-                                    step="1"
+                                    step={TOP_UP_AMOUNTS.some(minor => minor % 100) ? '0.01' : '1'}
                                     value={units}
                                     onChange={e => setUnits(e.target.value)}
                                     placeholder={t.customPlaceholder.replace('{max}', String(MAX_UNITS))}
@@ -315,7 +316,7 @@ export function RechargeDialog({ lang, prices, open, initialUnits, onOpenChange,
                             <ServicePriceList prices={prices} compact />
                         </details>
 
-                        {!isRedirectChannel && (
+                        {SELLS_PRO && !isRedirectChannel && (
                             <button
                                 type="button"
                                 onClick={() => {
@@ -395,7 +396,7 @@ export function RechargeDialog({ lang, prices, open, initialUnits, onOpenChange,
                         <div className="flex flex-wrap gap-2 justify-center">
                             {expired ? (
                                 <Button variant="outline" disabled={loading} onClick={handleCreateOrder}>{t.newCode}</Button>
-                            ) : (
+                            ) : SELLS_TOP_UP && (
                                 <Button variant="outline" onClick={() => { setStatus('idle'); setErrorMsg(''); }}>
                                     {t.retryInput}
                                 </Button>

@@ -1,5 +1,7 @@
 'use client';
 
+import { ASKS_CROSS_BORDER, MODEL_LIST, SELLS_ITEMS } from '@/lib/features';
+import { aiModelsPath } from '@/content/legal/ai-models-path';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -122,7 +124,7 @@ export function SubmitForm({ lang, dict, initial }: SubmitFormProps) {
     const [brief, setBrief] = useState('');
     // 跨境单独同意（个保法第三十九条）：这段输入会经我们的服务器转发给美国的 OpenRouter。
     // 绝不初始化为 true——预勾选的同意无效。两个 Tab 共用一份勾选状态。
-    const [crossBorderOk, setCrossBorderOk] = useState(false);
+    const [crossBorderOk, setCrossBorderOk] = useState(!ASKS_CROSS_BORDER);
     const [generating, setGenerating] = useState(false);
     const [aiError, setAiError] = useState('');
     const [aiDone, setAiDone] = useState(false);
@@ -498,7 +500,7 @@ export function SubmitForm({ lang, dict, initial }: SubmitFormProps) {
                         )}
 
                         {/* 出境告知与单独同意。放在生成按钮正下方——这里就是内容出境的那一刻。 */}
-                        <label className="mt-4 flex cursor-pointer items-start gap-2.5">
+                        {ASKS_CROSS_BORDER && <label className="mt-4 flex cursor-pointer items-start gap-2.5">
                             <input
                                 type="checkbox"
                                 checked={crossBorderOk}
@@ -506,16 +508,16 @@ export function SubmitForm({ lang, dict, initial }: SubmitFormProps) {
                                 className="mt-0.5 h-4 w-4 flex-shrink-0 accent-king-mint"
                             />
                             <span className="text-[13px] leading-relaxed text-king-mint-lightest/85">
-                                {siteConfig.id === 'cn' ? t.aiAssist.consentMainland : t.aiAssist.consent}{' '}
+                                {MODEL_LIST ? t.aiAssist.consentMainland : siteConfig.id === 'cn' ? t.aiAssist.consentMainlandGeneral : t.aiAssist.consent}{' '}
                                 <Link
-                                    href={`/${lang}/legal/privacy#cross-border`}
+                                    href={MODEL_LIST ? aiModelsPath(lang) : `/${lang}/legal/privacy#cross-border`}
                                     target="_blank"
                                     className="underline decoration-king-mint/50 underline-offset-2 hover:text-white"
                                 >
-                                    {t.aiAssist.consentLink}
+                                    {MODEL_LIST ? t.aiAssist.consentMainlandLink : t.aiAssist.consentLink}
                                 </Link>
                             </span>
-                        </label>
+                        </label>}
                         {/* 生成中的进度：字数在涨就说明还活着，用时让用户自己判断要不要等 */}
                         {generating && (
                             <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-king-mint-lightest/85">
@@ -660,7 +662,7 @@ export function SubmitForm({ lang, dict, initial }: SubmitFormProps) {
                             />
                             <p className="text-xs text-neutral-gray-medium">{interpolate(t.fields.priceHint, { terms: <Link href={`/${lang}/legal/terms#marketplace`} className="underline underline-offset-2">{t.fields.termsLink}</Link> })}</p>
                         </div>
-                    ) : (
+                    ) : SELLS_ITEMS && (
                         // 说明放在原本填价格的位置：别让人写完整篇 prompt 才发现不支持收费
                         <FormNotice variant="info">{interpolate(t.fields.priceUnavailable, { terms: <Link href={`/${lang}/legal/terms#marketplace`} className="underline underline-offset-2">{t.fields.termsLink}</Link> })}</FormNotice>
                     )}

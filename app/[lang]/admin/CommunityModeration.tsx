@@ -1,6 +1,7 @@
 'use client';
 
 import { useAdminSite } from './AdminWorkspace';
+import { offeredBase } from '@/lib/site-config';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Flag, MessagesSquare, RefreshCw, ArrowUpRight } from 'lucide-react';
@@ -135,7 +136,7 @@ export function CommunityModeration() {
                                     <td className={TD}>{r.targetType === 'post' ? '帖子' : '评论'}</td>
                                     <td className={`${TD} max-w-[20rem]`}>
                                         {r.postId ? (
-                                            <a href={publicUrl(`/zh/community/post/${r.postId}`)} target="_blank" rel="noreferrer"
+                                            <a href={publicUrl(`/${offeredBase('zh')}/community/post/${r.postId}`)} target="_blank" rel="noreferrer"
                                                 className="inline-flex items-center gap-0.5 text-king-forest hover:underline">
                                                 <span className="line-clamp-1">{r.snippet}</span>
                                                 <ArrowUpRight className="w-3 h-3 flex-shrink-0" strokeWidth={1.75} />
@@ -184,7 +185,7 @@ export function CommunityModeration() {
                                     <td className={`${TD} whitespace-nowrap`}>{shortTime(p.createdAt)}</td>
                                     <td className={TD}>{p.type === 'blog' ? '博客' : '讨论'}</td>
                                     <td className={`${TD} max-w-[20rem]`}>
-                                        <a href={publicUrl(`/zh/community/post/${p.id}`)} target="_blank" rel="noreferrer"
+                                        <a href={publicUrl(`/${offeredBase('zh')}/community/post/${p.id}`)} target="_blank" rel="noreferrer"
                                             className="text-king-forest hover:underline">
                                             <span className="line-clamp-1">{p.title}</span>
                                         </a>

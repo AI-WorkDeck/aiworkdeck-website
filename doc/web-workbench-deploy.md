@@ -31,7 +31,7 @@ CI 用 `release-manifest.json` 记录提交、Node 版本、引擎版本及每�
 - `/web/` 及编辑器保持同域，`COOP: same-origin`、`COEP: require-corp` 和允许本地 WASM/worker 的路径级 CSP 生效。勿修改全站隔离策略。
 - manifest 标注 `br` 的 `soffice.wasm`/`soffice.data` 必须响应 `Content-Encoding: br`；wasm 类型为 `application/wasm`。不要再次压缩这些字节。此版本不把带固定路径的 wasm/data 标作永久缓存。
 - `/web/` 不得被 locale 或国际站 geo 规则转到其他域。`/api/web/*` 应沿用现有 `/api` 无缓存、不缓冲 SSE 代理与足够读取超时。CN、国际、美国 Host 分别验证；不复制跨 Host Cookie。
-- 新 Web AI 默认关闭，验收后才设置 `WEB_AI_ENABLED=1` 并更新 PM2 环境；保持现有服务器 `OPENROUTER_API_KEY` 配置，密钥只在服务端。固定模型 `qwen/qwen3-235b-a22b-2507`，最多 2048 输出 tokens，供应商价格上限为输入 $1/M、输出 $2/M，最终以 API 实现的校验为准。不接受浏览器覆盖模型/费用/账号。
+- 新 Web AI 默认关闭，验收后才设置 `WEB_AI_ENABLED=1` 并更新 PM2 环境；保持现有服务器 `OPENROUTER_API_KEY` 配置，密钥只在服务端。国际站在地区允许时由 `anthropic/claude-opus-5.5` 回答（条件、上限见 `web-ai-contract.md`；设了 `WEB_AI_MODEL` 就只用那一个，可作回退）；其余情况固定模型 `qwen/qwen3-235b-a22b-2507`，最多 2048 输出 tokens，供应商价格上限为输入 $1/M、输出 $2/M，最终以 API 实现的校验为准。不接受浏览器覆盖模型/费用/账号。
 - AI 资格、预留和结算必须通过 `verify-web-ai` 在 cn/intl 的隔离数据库测试。开发验证总预算人民币 100 元不代表产品免费额度；不修改 Skill AI 的既有补贴规则。无资格、缺少配置、未启用和未确认的用量都不能显示成功或假零费用。
 - 首次发布前完成有正常登录与合法额度的合成账号真实 AI 验收。禁止读取 Cookie/token 代替登录或开启生产 review-account 验证绕过。
 
@@ -51,8 +51,10 @@ CI 用 `release-manifest.json` 记录提交、Node 版本、引擎版本及每�
 
 ```sh
 # 已进入正确站点根目录；确认 .web-previous 指向预期上一版后运行。
+# 脚本会先把新版独有的带哈希 assets/ 与 editor/assets/ 文件只增不覆盖地补入旧目录
+# （同名内容不同则中止且不切链），再原子切回 public/web 软链。
 test -d .web-previous
-node --input-type=module -e 'import fs from "node:fs/promises"; import path from "node:path"; const target=await fs.realpath(".web-previous"); const temp="public/.web-rollback-"+process.pid; await fs.symlink(path.relative(path.resolve("public"),target),temp); await fs.rename(temp,"public/web");'
+node scripts/web-rollback-artifact.mjs .web-previous
 # 按原有流程恢复 .next-old，再 pm2 restart <该站进程> --update-env。
 ```
 
@@ -84,7 +86,7 @@ node --input-type=module -e 'import fs from "node:fs/promises"; import path from
 
 ## 北京 Nginx 的 Web 专用 include
 
-北京现有 vhost 的 JS/CSS 正则 location 会截获 `/web/` 资源而不转发 Next。`doc/nginx-web-workbench.locations.conf` 仅供总调度审阅后手动加载进 **www.aiworkdeck.com 的现有 `server {}` 上下文**。基础设施只读检查确认：`/www/server/panel/vhost/nginx/www.aiworkdeck.com.conf` 第 12 行已加载 `/www/server/panel/vhost/nginx/extension/www.aiworkdeck.com/*.conf`，第 241 行是截获 JS/CSS 的正则。因此本次唯一新增文件目标为 `/www/server/panel/vhost/nginx/extension/www.aiworkdeck.com/awd-web.conf`，无需修改主 vhost；部署前确认该目标尚不存在。不要把 location 文件放进全局 `http {}`，或覆盖整个 vhost。本仓库 CI 不修改 Nginx。国际站现有代理已经覆盖资源，无需同步套用北京修复。新加坡的中国站海外反代另一个 `www.aiworkdeck.com.conf` 已将 `location /` 转发 `https://8.152.169.44` 并保留 Host/XFF；已检查的显式缓存仅涉及 `/_next/static`、`/_next/image`，全局缓存继承尚待基础设施核实，不据此声称全链路无缓存。国际站 PM2 dump 中 Web AI 开关未设置（基础设施只读报告），最终仍以部署后的实际 capabilities 为准。
+北京现有 vhost 的 JS/CSS 正则 location 会截获 `/web/` 资源而不转发 Next。`doc/nginx-web-workbench.locations.conf` 仅供总调度审阅后手动加载进 **www.aiworkdeck.com 的现有 `server {}` 上下文**。基础设施只读检查确认：`/www/server/panel/vhost/nginx/www.aiworkdeck.com.conf` 第 12 行已加载 `/www/server/panel/vhost/nginx/extension/www.aiworkdeck.com/*.conf`，第 241 行是截获 JS/CSS 的正则。因此本次唯一新增文件目标为 `/www/server/panel/vhost/nginx/extension/www.aiworkdeck.com/awd-web.conf`，无需修改主 vhost；部署前确认该目标尚不存在。不要把 location 文件放进全局 `http {}`，或覆盖整个 vhost。本仓库 CI 不修改 Nginx。国际站现有代理已经覆盖资源，无需同步套用北京修复。新加坡的中国站海外反代另一个 `www.aiworkdeck.com.conf` 已将 `location /` 转发 `https://39.97.39.231` 并保留 Host/XFF；已检查的显式缓存仅涉及 `/_next/static`、`/_next/image`，全局缓存继承尚待基础设施核实，不据此声称全链路无缓存。国际站 PM2 dump 中 Web AI 开关未设置（基础设施只读报告），最终仍以部署后的实际 capabilities 为准。
 
 文件只含 `location ^~ /web/` 和 `location = /web`，都以无 URI 后缀的 `proxy_pass http://127.0.0.1:3000` 保留完整路径和查询串。精确 `/web` 不能省略：[Nginx 的 slash-ending proxy location 会自动将无斜杠入口 301 到有斜杠入口](https://nginx.org/en/docs/http/ngx_http_core_module.html#location)，而 Next 会把 `/web/` 308 到 `/web`，只加前缀块会构成循环。`^~` 避免静态正则截获子路径；不增加 `/api`、`/_next`、ACME 或其他路径的规则。
 
@@ -95,7 +97,7 @@ Host、客户端地址链及原始 scheme 传给 Next。代理缓存与二次 gz
 1. 确认新 include 的确切目标路径没有旧文件，记录本次文件 SHA-256；只放入此文件（若已有专属 glob，无需修改 vhost；若无，由总调度审阅并仅添加对应一行 include）。
 2. 用服务器现有 Nginx 二进制和配置参数运行 `nginx -t`。失败则移除本次新增文件/引用，不执行 reload。这里要求目标机器实测；开发机没有 Nginx，未声称语法已由 Nginx 验证。
 3. 检查通过后只运行现有 Nginx 的 `nginx -s reload`，不 stop/restart，不改证书或 certbot hooks。等待 3 秒，再核对进程与源站。
-4. 用 `scripts/web-healthcheck.sh www.aiworkdeck.com 8.152.169.44 RELEASE_SHA` 验证 `/web/` 最终 200、隔离头和 wasm/br MIME；额外请求产物中真实 JS/CSS 哈希 URL，确认 200 且类型正确。检查 `/web` 不再跳回 `/web/`；浏览器从官网 CTA 打开真实 LOWA。需要比对压缩字节时，curl 保留 Content-Encoding 原字节（不要加 `--compressed`），与发布 manifest 中 SHA-256 核对。同时复核既有 `/api` 无重定向行为。
+4. 用 `scripts/web-healthcheck.sh www.aiworkdeck.com 39.97.39.231 RELEASE_SHA` 验证 `/web/` 最终 200、隔离头和 wasm/br MIME；额外请求产物中真实 JS/CSS 哈希 URL，确认 200 且类型正确。检查 `/web` 不再跳回 `/web/`；浏览器从官网 CTA 打开真实 LOWA。需要比对压缩字节时，curl 保留 Content-Encoding 原字节（不要加 `--compressed`），与发布 manifest 中 SHA-256 核对。同时复核既有 `/api` 无重定向行为。
 5. 回滚只移除本次新增 include 文件（及本次新增的单行引用，如果有）；重新 `nginx -t`，通过后 `nginx -s reload`，等待 3 秒并验证原路由。不要覆盖 vhost、删除其他 include 或重启整个服务。
 
 ## 0.76.0 发布：固定隐藏元数据的公开副本

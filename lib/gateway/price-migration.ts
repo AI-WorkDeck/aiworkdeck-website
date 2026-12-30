@@ -47,6 +47,59 @@ export const SPEECH_CORRECTION: Record<'cn' | 'intl', Change[]> = {
   intl: [{ service: 'asr', op: 'transcribe', old: [0.14912, 1.2, 1], fen: 1.64, why: SPEECH_SOURCE }],
 };
 
+/** Owner approval, Item 777 (2026-12-28). The wildcard serves only the seven registered IPR tools;
+ * eci_info has its own row. Fresh databases replay this migration after the historical seeds too.
+ * Keep the existing six-decimal USD-cent conversion and carry; no historical refunds.
+ */
+export const OCR_IPR_PRICES: Record<'cn' | 'intl', Change[]> = {
+  cn: [
+    { service: 'ocr', op: 'recognize', old: [8.25, 1.2, 10], fen: 22.5, why: 'Owner Item 777: Alibaba Advanced OCR list price CNY 0.225/page, 2026-12-28' },
+    { service: 'qichacha', op: '*', old: [50, 1.2, 60], fen: 10, why: 'Owner Item 777: agent.qcc.com/api/tool-config/short-descriptions, seven IPR tools at 1 point; CNY 1 buys 10 points, 2026-12-28' },
+  ],
+  intl: [
+    { service: 'ocr', op: 'recognize', old: [3.355204, 1.2, 5], fen: 22.5, why: 'Owner Item 777: confirm existing USD Advanced OCR price, 2026-12-28' },
+    { service: 'qichacha', op: '*', old: [7.45601, 1.2, 9], fen: 10, why: 'Owner Item 777: seven IPR tools at CNY 0.10/call, converted to USD, 2026-12-28' },
+  ],
+};
+
+/** Item 777: first paid PKULaw tier, CNY18/6000 points; Tushare basic access included in Pro. */
+export const PKULAW_KEYWORD_OPS = ['get_article', 'get_law_item_content', 'get_law_list'] as const;
+export function applyLegalDataPrices(d: Database.Database, site: 'cn' | 'intl'): void {
+  // Clone before changing the wildcard: an admin override also remains effective for keyword tools.
+  for (const op of PKULAW_KEYWORD_OPS) {
+    d.prepare(`INSERT OR IGNORE INTO service_pricing
+      (service,op,unit,costCentsPerUnit,marginMultiplier,creditsPerUnit,maxUnitsPerCall,enabled,updatedAt,exactPrice,vendorFenPerUnit,fxCnyPerUsd,fxAsOf)
+      SELECT service,?,unit,costCentsPerUnit,marginMultiplier,creditsPerUnit,maxUnitsPerCall,enabled,updatedAt,exactPrice,vendorFenPerUnit,fxCnyPerUsd,fxAsOf
+      FROM service_pricing WHERE service='pkulaw' AND op='*'`).run(op);
+  }
+  const old: Old = site === 'cn' ? [50, 1.2, 60] : [7.45601, 1.2, 9];
+  applyServicePrices(d, site, [
+    ...PKULAW_KEYWORD_OPS.map(op => ({ service: 'pkulaw', op, old, fen: 7.5, why: 'Item777: PKULaw 25 points at CNY0.003/point, 2026-12-28' })),
+    { service: 'pkulaw', op: '*', old, fen: 37.5, why: 'Item777: PKULaw 125 points at CNY0.003/point, 2026-12-28' },
+    { service: 'tushare', op: 'query', old: site === 'cn' ? [2, 1.2, 3] : [0.3728, 1.2, 1], fen: 0, why: 'Item777: no paid renewal; free basic endpoints included in Pro, 2026-12-28' },
+  ], 81);
+}
+
+/** Migration 82, dev-board#2934: Qichacha tender search and detail, 3 points per call at CNY 0.10 per point. */
+export const TENDER_OPS = ['search_tenders', 'get_tender_detail'] as const;
+export function applyQichachaTenderPrices(d: Database.Database, site: 'cn' | 'intl'): void {
+  const fen = 30, margin = 1.2, now = new Date().toISOString();
+  const cost = newCost(site, fen), whole = Math.ceil(Number((cost * margin).toFixed(9)));
+  // Off on the international site: the data covers mainland China tenders only.
+  // To open it there, only `enabled` has to become 1 (admin page, or a later migration); the USD price below is ready.
+  const enabled = site === 'cn' ? 1 : 0;
+  const audit = d.prepare('INSERT INTO admin_audit (ts, action, detail) VALUES (?, ?, ?)');
+  for (const op of TENDER_OPS) {
+    const added = d.prepare(`INSERT OR IGNORE INTO service_pricing
+      (service,op,unit,costCentsPerUnit,marginMultiplier,creditsPerUnit,maxUnitsPerCall,enabled,updatedAt,exactPrice,vendorFenPerUnit,fxCnyPerUsd,fxAsOf)
+      VALUES ('qichacha',?,'call',?,?,?,1,?,?,1,?,?,?)`)
+      .run(op, cost, margin, whole, enabled, now, site === 'intl' ? fen : null, site === 'intl' ? INTL_RATE.cnyPerUsd : null, site === 'intl' ? INTL_RATE.asOf : null).changes;
+    const row = d.prepare("SELECT costCentsPerUnit, marginMultiplier, creditsPerUnit, enabled FROM service_pricing WHERE service='qichacha' AND op=?").get(op);
+    audit.run(now, 'service_pricing_update', JSON.stringify({ migration: 82, service: 'qichacha', op,
+      ...(added ? { before: null, after: row } : { skipped: true, found: row }), source: 'agent.qcc.com/credits: 3 points per call, CNY 1 buys 10 points, 2026-12-28', ...(site === 'intl' ? { rate: INTL_RATE } : {}) }));
+  }
+}
+
 /** The new cost per unit in the site's own minor currency unit (fen, or US cents to 6 decimals). */
 export function newCost(site: 'cn' | 'intl', fen: number): number {
   return site === 'cn' ? fen : Number((fen / INTL_RATE.cnyPerUsd).toFixed(6));

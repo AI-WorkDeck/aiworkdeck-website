@@ -1,0 +1,60 @@
+{
+  "accountPage": {
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    },
+    "termsUpdate": {
+      "title": "सेवा की शर्तें और गोपनीयता नीति बदल गई हैं",
+      "change": "क्या बदला: गोपनीयता नीति में अब लिखा है कि किसी मामले में AI जो बातें याद रखता है वे कहाँ सहेजी जाती हैं, और जिस व्यक्तिगत आदत में मामले का नाम या नंबर लिखा हो वह उसी मामले की मेमोरी में सहेजी जाती है, जहाँ मुवक्किलों को छोड़कर प्रोजेक्ट के बाकी सदस्य उसे देख सकते हैं। इसमें यह भी बताया गया है कि कौन से AI मॉडल दिए जा सकते हैं, यह तय करने के लिए हमारा सर्वर अनुरोध के पते से आपका देश या क्षेत्र कैसे पता करता है: केवल देश कोड, आपके खाते के नंबर और समय के साथ, मेमोरी में रखा जाता है, अधिकतम 6 घंटे तक। सेवा की शर्तें भी बदली हैं: नए उपयोगकर्ताओं को साइन-अप पर दिए जाने वाले Credits केवल AI और उपयोग के अनुसार शुल्क वाली अन्य सेवाओं को आज़माने के लिए हैं; इनसे फ़ीचर, प्लगइन या Skill नहीं खरीदे जा सकते। पहले दिए गए Credits पर कोई असर नहीं पड़ेगा।",
+      "agreeBody": "\"सहमत हूँ\" चुनने पर आप मौजूदा {terms} स्वीकार करते हैं और पुष्टि करते हैं कि आपने नई {privacy} पढ़ ली है।",
+      "declineBody": "आप बाद में भी निर्णय ले सकते हैं: सहमति केवल वेबसाइट पर नया भुगतान करने से पहले ज़रूरी है। बाकी सब पहले की तरह चलता रहेगा।",
+      "required": "वेबसाइट पर भुगतान करने से पहले \"सहमत हूँ\" चुनें। बाकी सब पहले की तरह चलता रहेगा।",
+      "termsLink": "सेवा की शर्तें",
+      "privacyLink": "गोपनीयता नीति",
+      "agree": "सहमत हूँ",
+      "later": "अभी नहीं",
+      "error": "यह सहेजा नहीं गया। कृपया फिर से कोशिश करें।"
+    }
+  },
+  "companyEntity": {
+    "separateServicesIntl": "{site} अंतरराष्ट्रीय साइट है, जिसका संचालन हम करते हैं। {otherSite} मुख्यभूमि चीन के लिए एक अलग सेवा है, जिसका संचालन {mainlandCompany} (“Beijing Gongfu”) अपनी अलग शर्तों के तहत करती है। दोनों सेवाओं के डेटाबेस, खाते, पासवर्ड, शेष राशि, खरीदे गए अधिकार और खाता कुंजियाँ अलग-अलग हैं और एक से दूसरी में स्थानांतरित नहीं की जा सकतीं। दूसरी साइट का उपयोग करने के लिए वहाँ पंजीकरण करें और उसकी शर्तें और गोपनीयता नीति देखें।",
+    "crossBorder": "हम संयुक्त राज्य अमेरिका की कंपनी हैं। अंतरराष्ट्रीय साइट की मुख्य सेवाएँ और डेटाबेस सिंगापुर में होस्ट किए गए हैं। Beijing Gongfu मुख्यभूमि चीन में है, सर्वर और बैकअप स्टोरेज के खाते उसके पास हैं, और वह वहाँ के डेटा तक मुख्यभूमि चीन से पहुँच सकती है। हम खंड 6 में सूचीबद्ध अन्य देशों और क्षेत्रों के प्रदाताओं का भी उपयोग करते हैं। जब GitHub तक पहुँचा नहीं जा सकता, तो डेस्कटॉप एप्लिकेशन अपडेट फ़ाइलें बीजिंग स्थित सर्वर www.aiworkdeck.com से डाउनलोड करता है, जिसे आपका IP पता, अनुरोध का समय और अनुरोध का URL प्राप्त होता है।",
+    "mobileHostingIntl": "अंतरराष्ट्रीय सेवा सिंगापुर में सर्वर और ऑब्जेक्ट स्टोरेज का उपयोग करती है। सर्वर और बैकअप स्टोरेज के खाते Beijing Gongfu के पास हैं, और फ़ोन से अपलोड वाला स्टोरेज खाता Zhen Shan Mei Grace Legacy Limited (हांगकांग) के पास है; वेबसाइट की गोपनीयता नीति का खंड 6 देखें।"
+  },
+  "mobileAssistantPrivacy": {
+    "relayInboxIntl": "**मोबाइल पर स्थायी निर्देश इनबॉक्स (लाइव इन-मेमोरी रिले, क्लाउड में कोई भंडारण नहीं)।** जब आप मोबाइल से स्थायी निर्देश की प्रविष्टियाँ देखते हैं या उन पर कार्रवाई करते हैं, तो अनुरोध मेमोरी में ही हमारे मौजूदा ऐड-इन क्लाउड बैकएंड (addin.aiworkdeck.com / addin.workdeck.ai) से होकर आपके ऑनलाइन डेस्कटॉप तक पहुँचते हैं, जो रिपोर्ट का सारांश लौटाता है और आपका निर्णय स्थानीय रूप से लागू करता है; सामग्री क्लाउड डेटाबेस या डिस्क पर स्थायी रूप से सहेजी नहीं जाती और न ही लॉग में लिखी जाती है।"
+  },
+  "updatesPage": {
+    "release0870": {
+      "items": [
+        "AI WorkDeck की संचालक और कॉपीराइट धारक कंपनी BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED है।",
+        "डेस्कटॉप ऐप, वेबसाइट और Office/WPS ऐड-इन के परिचय, कॉपीराइट और कानूनी विवरण में अब एक ही कंपनी का उल्लेख है।",
+        "इस अपडेट के लिए नया पूर्ण इंस्टॉलर उपलब्ध है। इंस्टॉलेशन के बाद परिचय पृष्ठ पर कंपनी की अपडेट की गई जानकारी देखी जा सकती है।"
+      ]
+    }
+  }
+}
