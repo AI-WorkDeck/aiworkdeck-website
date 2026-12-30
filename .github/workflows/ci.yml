@@ -102,6 +102,8 @@ jobs:
         run: npx tsx --tsconfig tsconfig.json scripts/verify-web-engine-prefetch.mts
       - name: Web cache headers, middleware bypass, and canonical entry links
         run: npx tsx --tsconfig tsconfig.json scripts/verify-web-cache-headers.mts
+      - name: Remote page out of reach while its switch is off
+        run: npx tsx --tsconfig tsconfig.json scripts/verify-remote-page-switch.mts
       - name: Marketplace terminology (X-S3)
         run: node scripts/verify-marketplace-terms.mjs
       - name: Pricing card buttons stack

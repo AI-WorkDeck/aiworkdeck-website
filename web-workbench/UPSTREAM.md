@@ -33,3 +33,17 @@ The other editor changes in the 0.74-to-0.75 release range are not imported: leg
 ## First-party copyright update (2026-11-16)
 
 The AI WorkDeck copyright holder in first-party SPDX headers is now 北京公富信息技术有限公司 (BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED), reflecting the maintainer-confirmed company succession. `source-manifest.json` retains the pinned source revision and backport provenance; `localPatches` records the website change and pre-update hashes, while `files` pins the exact distributed bytes after this copyright-only change. No upstream functionality, third-party copyright or license identifier changed.
+
+## Device keys of the remote page: Orca (MIT)
+
+`src/remote/remote-device.mjs` is the browser side of the "my computers" page (`remote.html`). It is an unchanged copy of `shared/remote-device.mjs` in the [AI WorkDeck core repository](https://github.com/AI-WorkDeck/aiworkdeck) at commit `d9e314dd443551afb71b45d41da00fea533df964` (last changed in `b902254aa6f5bc33f2b7275f91e66533cdf33d49`), and `tests/fixtures/remote-device-vectors.json` are the test vectors that the computer's side is checked against too. Change them there first, then copy them here.
+
+The key handling in that file is ported from [Orca](https://github.com/stablyai/orca), commit [`a4bea46f4157784d25643d6ab25132f5b726e325`](https://github.com/stablyai/orca/tree/a4bea46f4157784d25643d6ab25132f5b726e325), Copyright (c) 2026 Lovecast Inc., MIT:
+
+| Orca | Here |
+| --- | --- |
+| `web-device-key.ts` | `detectDeviceKeySupport`, `getOrCreateDeviceKey` |
+| `web-device-key-store.ts` | `createIndexedDbDeviceKeyStore`, `createMemoryDeviceKeyStore` |
+| `device-key-proof.ts` | `decodeCanonicalBase64` |
+
+Changes: JavaScript instead of TypeScript; the key that lives only in page memory and the stored pairing code are left out; one key per account and computer; the message format, the commitment and the comparison code are AI WorkDeck's own. The private key is created as not exportable. The full MIT text is in the file itself and in [Orca](./licenses/Orca-LICENSE.txt).

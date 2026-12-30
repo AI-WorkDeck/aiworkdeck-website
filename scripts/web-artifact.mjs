@@ -25,7 +25,7 @@ async function inventory(dir = root, prefix = '') {
 }
 if (!['pack', 'verify'].includes(mode)) throw Error('Usage: node scripts/web-artifact.mjs pack|verify [directory] [expected git SHA]');
 const files = await inventory();
-for (const required of ['index.html', 'editor/editor.html', 'editor/lowa/soffice.wasm', 'editor/lowa/soffice.data', 'asset-manifest.json', 'source-manifest.json', 'LICENSE', 'UPSTREAM.md']) {
+for (const required of ['index.html', 'remote.html', 'editor/editor.html', 'editor/lowa/soffice.wasm', 'editor/lowa/soffice.data', 'asset-manifest.json', 'source-manifest.json', 'LICENSE', 'UPSTREAM.md']) {
   if (!files[required]) throw Error(`Incomplete editor artifact: ${required}`);
 }
 const assets = JSON.parse(await fs.readFile(path.join(root, 'asset-manifest.json'), 'utf8'));

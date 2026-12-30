@@ -99,6 +99,16 @@ function handleApiCors(request: NextRequest): NextResponse {
 // /update/ holds files for installed apps, served by nginx (docs/self-hosting.md). A request that arrives here gets a plain 404.
 const LOCALE_FREE_PAGES = ['/captcha-embed', '/mobile-account', '/web', '/app', '/update'];
 
+/**
+ * The page "my computers" (web-workbench/remote.html). It is a static file, so the switch that turns the
+ * remote workbench on (AWD_REMOTE_WORKBENCH_ENABLED, also read by app/api/web/agent-session) is checked here.
+ */
+function isRemoteWorkbenchPage(pathname: string) {
+    let path = pathname;
+    try { path = decodeURIComponent(pathname); } catch { /* not a valid address: Next answers 400 */ }
+    return /^\/+web\/+remote(?:\.html)?(?:\/|$)/i.test(path);
+}
+
 /** 跨站链接带的参数：?site=<id>。命中即种 cookie；手机公开页面保留参数。 */
 const SITE_COOKIE = 'awd_site';
 
@@ -162,6 +172,10 @@ export function middleware(request: NextRequest) {
 
     const optIn = handleSiteOptIn(request);
     if (optIn) return optIn;
+
+    if (process.env.AWD_REMOTE_WORKBENCH_ENABLED !== '1' && isRemoteWorkbenchPage(pathname)) {
+        return NextResponse.rewrite(new URL(`/${resolveRequestLocale(request)}/not-offered`, request.url));
+    }
 
     if (LOCALE_FREE_PAGES.some(p => pathname === p || pathname.startsWith(`${p}/`))) {
         return NextResponse.next();

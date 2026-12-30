@@ -239,11 +239,17 @@ const nextConfig: NextConfig = {
   },
 
   async rewrites() {
-    return [{ source: "/web", destination: "/web/index.html" }];
+    return [
+      { source: "/web", destination: "/web/index.html" },
+      // middleware.ts answers 404 instead while the remote workbench is off.
+      { source: "/web/remote", destination: "/web/remote.html" },
+    ];
   },
 
   async redirects() {
     return [
+      // One address for the page: only /web/remote may connect to the cloud backend (see headers above).
+      { source: "/web/remote.html", destination: "/web/remote", permanent: false },
       // /download-free 是一张站内无人链接的死页：全英文硬编码、三个下载按钮没有 href、
       // 写着不存在的 CLI、还列了个从未发布过的 Intel Mac 版本。页面已删，
       // 线上是 200 可达的 URL，留一条永久重定向指向新的引导页。

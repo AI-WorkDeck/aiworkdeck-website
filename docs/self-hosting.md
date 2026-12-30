@@ -82,7 +82,7 @@ gift code in `/zh/admin`.
 | `OPENROUTER_API_KEY`, `OPENROUTER_PROVISIONING_KEY` | `intl`: required for AI | no AI | openrouter.ai: an API key for the website and a management key, from which every user gets a key with a limit |
 | `OPENROUTER_MODEL`, `WEB_AI_MODEL` | optional | a model we chose | the id of a model |
 | `WEB_AI_ENABLED` | optional | no AI in the browser editor | `1` |
-| `AWD_REMOTE_WORKBENCH_ENABLED` | optional | the remote workbench in the browser cannot sign in to the cloud backend | `1`, together with `mobile.relay.workbench-enabled` on the cloud backend |
+| `AWD_REMOTE_WORKBENCH_ENABLED` | optional | the page `/web/remote`, where users see the projects and conversations of their own computer, answers 404 | `1`, together with `mobile.relay.workbench-enabled` on the cloud backend |
 | `OPENROUTER_API_BASE` | optional | openrouter.ai | only for tests |
 | `AWD_DEEPSEEK_API_KEY`, `AWD_DEEPSEEK_BASE_URL`, `AWD_DEEPSEEK_DEFAULT_MODEL` | leave out | nothing | an experiment; with a key the list of models stays empty on `intl` |
 | `AI_REGION_COUNTRY_SOURCE`, `AI_REGION_GEOIP_DB`, `AI_CLOSED_WEIGHT_FAMILIES`, `INTL_PER_REQUEST_SETTLE`, `OPENROUTER_REGION_GATED_ACCOUNT`, `OPENROUTER_RETIRED_ONLY_USERS`, `OPENROUTER_PROVISIONING_KEY_RETIRED`, `OPENROUTER_CLOSED_BLOCK_WORKSPACE_ID`, `OPENROUTER_CLOSED_BLOCK_POLICIES`, `OPENROUTER_CLOSED_BLOCK_DEFAULT_POLICY_ID` | leave out | every user sees every model | for a change of our OpenRouter account and rules per country |

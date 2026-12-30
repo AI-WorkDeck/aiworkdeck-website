@@ -23,7 +23,7 @@ const assetDir=path.join(root,'.cache/editor-assets');
 try{await fs.access(path.join(assetDir,'lowa/soffice.wasm'))}catch{throw Error('Editor assets missing. Run npm run prepare:assets in web-workbench first.')}
 const assets=JSON.parse(await fs.readFile(path.join(root,'asset-manifest.json'),'utf8'));
 const sizes=await resourceSizes(assetDir,assets);
-await build({configFile:false,root,base:'/web/',plugins:[brandPlugin(brand)],build:{outDir:out,emptyOutDir:true,target:'es2022'}});
+await build({configFile:false,root,base:'/web/',plugins:[brandPlugin(brand)],build:{outDir:out,emptyOutDir:true,target:'es2022',rollupOptions:{input:['index.html','remote.html'].map(name=>path.join(root,name))}}});
 await build({configFile:false,root:path.join(root,'vendor/core/frontend/src/zetaoffice'),base:'./',plugins:[brandPlugin(brand),{name:'web-editor-transport',transform(code,id){if(id===path.join(root,'vendor/core/frontend/src/zetaoffice/editor-main.js'))return `import {configureBootProgress} from ${JSON.stringify(path.join(root,'src/load-progress.js'))};\nconfigureBootProgress(${JSON.stringify(sizes)});\n`+mapSystemFonts(mapFontSelection(mapFontRequests(code)));if(id===path.join(root,'vendor/core/frontend/src/composables/zetaOfficeBoot.js'))return mapRuntimeTransport(mapFontFetching(mapLateFontAliases(code),path.join(root,'src/font-transport.js')),path.join(root,'src/runtime-transport.js'));if(id===path.join(root,'vendor/core/frontend/src/composables/zetaOfficeImeOverlay.js'))return mapImeCaret(code)}}],build:{outDir:path.join(out,'editor'),emptyOutDir:true,target:'esnext',rollupOptions:{input:path.join(root,'vendor/core/frontend/src/zetaoffice/editor.html')}}});
 await fs.cp(assetDir,path.join(out,'editor'),{recursive:true});
 const thread=path.join(out,'editor','office_thread.js');
@@ -44,7 +44,7 @@ async function addSource(relative){
  if(stat.isDirectory()){for(const name of (await fs.readdir(file)).sort())await addSource(path.join(relative,name));return}
  archive.file('web-workbench/'+relative.replaceAll(path.sep,'/'),await fs.readFile(file),{date:new Date('2026-01-01T00:00:00Z')});
 }
-for(const entry of ['src','vendor','scripts','tests','licenses','index.html','package.json','package-lock.json','source-manifest.json','asset-manifest.json','README.md','UPSTREAM.md'])await addSource(entry);
+for(const entry of ['src','vendor','scripts','tests','licenses','index.html','remote.html','package.json','package-lock.json','source-manifest.json','asset-manifest.json','README.md','UPSTREAM.md'])await addSource(entry);
 archive.file('web-workbench/brand.json',JSON.stringify(brand,null,1)+'\n',{date:new Date('2026-01-01T00:00:00Z')});
 const sourceZip=await archive.generateAsync({type:'nodebuffer',compression:'DEFLATE'});
 await fs.writeFile(path.join(out,'source.zip'),sourceZip);

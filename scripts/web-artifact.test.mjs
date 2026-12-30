@@ -12,7 +12,7 @@ const repo = process.cwd();
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], {encoding:'utf8'}).trim();
 const execute = (name, args, cwd = repo) => spawnSync(process.execPath, [path.join(cwd, 'scripts', name), ...args], {cwd, encoding:'utf8'});
 async function makeArtifact(root, assetName, editorAssetName = 'editor-' + assetName, indexHtml = '<html>Workbench</html>') {
-  const contents = {'index.html':indexHtml, 'editor/editor.html':'<html>Editor</html>', 'editor/lowa/soffice.wasm':'synthetic-wasm', 'editor/lowa/soffice.data':'synthetic-data', 'source-manifest.json':'{}', LICENSE:'test-license', 'UPSTREAM.md':'test-source', ['assets/'+assetName]:'bundle-'+assetName, ['editor/assets/'+editorAssetName]:'editor-bundle-'+editorAssetName};
+  const contents = {'index.html':indexHtml, 'remote.html':'<html>Remote</html>', 'editor/editor.html':'<html>Editor</html>', 'editor/lowa/soffice.wasm':'synthetic-wasm', 'editor/lowa/soffice.data':'synthetic-data', 'source-manifest.json':'{}', LICENSE:'test-license', 'UPSTREAM.md':'test-source', ['assets/'+assetName]:'bundle-'+assetName, ['editor/assets/'+editorAssetName]:'editor-bundle-'+editorAssetName};
   for(const name of FONT_NAMES)contents['editor/'+name]='synthetic-font-'+name;
   const files = {};
   for (const [name, content] of Object.entries(contents)) {
