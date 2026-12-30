@@ -6,6 +6,7 @@ import type * as own from './operator-change';
 export type { PreviousVersion } from './previous-intl';
 
 export const operatorAnnouncement: typeof own.operatorAnnouncement = () => null;
+export const withPrivacyAdditions: typeof own.withPrivacyAdditions = (doc) => doc;
 export const privacyNotice: typeof own.privacyNotice = () => null;
 export const versionLinks: typeof own.versionLinks = () => [];
 export const operatorLine: typeof own.operatorLine = () => '';
