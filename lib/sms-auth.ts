@@ -238,7 +238,7 @@ async function sendRouted(scene: string, phone: string, code: string, now: numbe
       await sendSms(phone, code, lang);
     } catch (e) {
       recordDispatch(scene, phone, 'gongfu', { ...outcome, resendResult: 'failed' });
-      alertSendFailed('both-rejected', `公富 ${reasonOf(rejected)}，资易 ${reasonOf(e)}`);
+      alertSendFailed('both-rejected', `第二账号 ${reasonOf(rejected)}，原账号 ${reasonOf(e)}`);
       throw e;
     }
     recordDispatch(scene, phone, 'gongfu', { ...outcome, resendResult: 'ok' });

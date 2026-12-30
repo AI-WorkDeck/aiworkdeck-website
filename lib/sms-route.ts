@@ -80,9 +80,9 @@ export function safeCode(value: unknown): string {
 }
 
 const ALERTS = {
-  'gongfu-rejected': ['公富没有受理验证码短信，已改走资易', '公富没有受理，已当场改由资易发出，用户收得到验证码。请检查公富短信账号的余额与状态。'],
-  'both-rejected': ['两家都没有受理验证码短信', '公富和资易都没有受理，用户看到发送失败，收不到验证码。请检查两个短信账号的余额与状态。'],
-  'resend-failed': ['验证码补发失败', '公富没有送达，资易补发也失败了，用户可能收不到验证码。请检查两个短信账号的余额与状态。'],
+  'gongfu-rejected': ['第二账号没有受理验证码短信，已改走原账号', '第二账号（AWD_SMS_GF）没有受理，已当场改由原账号（AWD_SMS）发出。请检查第二账号的余额与状态。'],
+  'both-rejected': ['两家都没有受理验证码短信', '第二账号（AWD_SMS_GF）和原账号（AWD_SMS）都没有受理，用户看到发送失败，收不到验证码。请检查两个短信账号的余额与状态。'],
+  'resend-failed': ['验证码补发失败', '第二账号（AWD_SMS_GF）没有送达，原账号（AWD_SMS）补发也失败了，用户可能收不到验证码。请检查两个短信账号的余额与状态。'],
 } as const;
 
 /** 每种「情况 + 原因代码」最近一小时发生的时刻，与上一封信的时刻。只在本进程内，重启就从头算。 */
@@ -153,6 +153,6 @@ export async function watchReceipt({ dispatchId, timeoutMs, query, stillNeeded, 
   } catch (e) {
     updateDispatch(dispatchId, { resent: 1, resendResult: 'failed' });
     console.error('[sms-route] 资易补发失败，用户可能收不到验证码: dispatch=%s', dispatchId);
-    alertSendFailed('resend-failed', `公富 ${receipt.status === 'pending' ? 'TIMEOUT' : safeCode(receipt.errCode)}，资易 ${reasonOf(e)}`);
+    alertSendFailed('resend-failed', `第二账号 ${receipt.status === 'pending' ? 'TIMEOUT' : safeCode(receipt.errCode)}，原账号 ${reasonOf(e)}`);
   }
 }

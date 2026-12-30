@@ -100,7 +100,7 @@ await test('公富拒绝一次：用户照常收到，发一封信，写明原�
   assert.equal(verifyCode(SCENE_SIGNIN, phone, sent[1].code), phone);
   const [m] = await mails(1);
   assert.deepEqual(m.to, ['ops@example.invalid']);
-  assert.match(m.subject, /公富/);
+  assert.match(m.subject, /第二账号/);
   assert.match(m.text, /原因代码：isv\.AMOUNT_NOT_ENOUGH\n/);
   assert.match(m.text, /最近一小时：1 次/);
 });
@@ -142,7 +142,7 @@ await test('两家都拒绝：用户看到报错，只发一封，两个原因�
   for (let i = 0; i < 4; i++) await assert.rejects(send(), SmsError);
   const [m] = await mails(1);
   assert.match(m.subject, /两家/);
-  assert.match(m.text, /原因代码：公富 isv\.AMOUNT_NOT_ENOUGH，资易 isv\.OUT_OF_SERVICE\n/);
+  assert.match(m.text, /原因代码：第二账号 isv\.AMOUNT_NOT_ENOUGH，原账号 isv\.OUT_OF_SERVICE\n/);
   assert.deepEqual(rows().map(r => r.resendResult), Array(4).fill('failed'));
 });
 await test('公富拒绝的信刚发过，也不挡两家都失败的信', async () => {
@@ -158,7 +158,7 @@ await test('公富受理后没送达、资易补发又被拒：信里也有原�
   receipt = () => ({ SendStatus: 2, ErrCode: 'NO_ROUTE' });
   for (let i = 0; i < 2; i++) { await send(); await advance(4_000); }
   const [m] = await mails(1);
-  assert.match(m.text, /原因代码：公富 NO_ROUTE，资易 isv\.OUT_OF_SERVICE\n/);
+  assert.match(m.text, /原因代码：第二账号 NO_ROUTE，原账号 isv\.OUT_OF_SERVICE\n/);
   assert.match(m.text, /最近一小时：1 次/);
 });
 
