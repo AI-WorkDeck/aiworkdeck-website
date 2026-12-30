@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import JSZip from 'jszip';
 import {observeEditorResources,waitForSavedEditor} from './browser-observation.mjs';
 
@@ -96,7 +96,7 @@ async function send(mode,instruction){
 try{
  await Promise.race([(async()=>{
  const launchEnv=Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('WEB_LIVE_')));
- browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',userDataDir:profile,headless:process.env.WEB_LIVE_HEADED==='1'?false:'new',env:launchEnv,protocolTimeout:660000,args:['--disable-dev-shm-usage']});
+ browser=await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',userDataDir:profile,headless:process.env.WEB_LIVE_HEADED==='1'?false:'new',env:launchEnv,protocolTimeout:660000,args:['--disable-dev-shm-usage']});
  page=await browser.newPage();await page.setViewport({width:1440,height:1000});page.setDefaultTimeout(30000);
  stopObserving=await observeEditorResources(page,origin,audit.webResources);
  await page.setRequestInterception(true);

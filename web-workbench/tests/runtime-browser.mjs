@@ -6,7 +6,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import http from 'node:http';
 import {brotliCompressSync} from 'node:zlib';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import JSZip from 'jszip';
 import {createPreviewServer} from '../scripts/preview.mjs';
 import {waitForSavedEditor} from './browser-observation.mjs';
@@ -49,7 +49,7 @@ for (const mode of ['normal','wasm-404','wasm-mime','data-size','data-broken-bod
   const origin = 'http://127.0.0.1:' + server.address().port;
   let browser;
   try {
-    browser = await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH || '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',protocolTimeout:180000,args:['--disable-dev-shm-usage']});
+    browser = await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH || '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',protocolTimeout:180000,args:['--disable-dev-shm-usage']});
     const page=await browser.newPage();await page.setViewport({width:1440,height:1000});
     await page.setRequestInterception(true);
     page.on('request',r => new URL(r.url()).origin===origin&&['GET','HEAD'].includes(r.method()) ? r.continue() : r.abort());

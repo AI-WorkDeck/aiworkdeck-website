@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import http from 'node:http';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
 import {closeAllTabs,waitForSavedEditor} from './browser-observation.mjs';
 const out=path.resolve(process.env.PROGRESS_TEST_OUTPUT||'test-results/progress');
@@ -18,7 +18,7 @@ const server=http.createServer((req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
 let browser;const evidence={localOnly:true,realEngine:true,realModel:false,downloadBytesPerSecond:8*1024*1024,steps:[]};
 try{
- browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',protocolTimeout:180000,args:['--disable-dev-shm-usage']});
+ browser=await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',protocolTimeout:180000,args:['--disable-dev-shm-usage']});
  await closeAllTabs(browser,origin+'/web/?lang=zh');
  const page=await browser.newPage();await page.setViewport({width:1440,height:1000});
  await page.setRequestInterception(true);page.on('request',r=>new URL(r.url()).origin===origin?r.continue():r.abort());

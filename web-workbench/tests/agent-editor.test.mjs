@@ -10,7 +10,7 @@ function fixture(t,text=['甲方30日付款。','删除此段','尾段']){
  const engine={paragraphs:[...text],revision:1,tables:[],anchors:new Map(),commands:[],format:{character:{bold:false,italic:false,underline:false,sizePt:12},paragraph:{alignment:'left',outlineLevel:0}},selection:null};
  const s=Object.create(EditorSession.prototype);
  Object.assign(s,{file:{id:'f',name:'合成.docx',version:1},dirty:false,generation:0,savedRevision:1,queue:Promise.resolve(),ready:Promise.resolve(),
-  frame:{inert:false,contentWindow:{blur(){}}},onBusy(){},onState(){},disposed:false,loading:false});
+  frame:{inert:false,contentWindow:{blur(){},dispatchEvent(){}}},onBusy(){},onState(){},disposed:false,loading:false});
  s.agent=new AgentEditor(s);s.store={saveFile:async(id,bytes,version)=>({...s.file,version:version+1,bytes})};
  t.after(()=>clearTimeout(s.timer));
  const output=()=>JSON.stringify({paragraphs:engine.paragraphs,tables:engine.tables,format:engine.format,padding:'x'.repeat(120)});

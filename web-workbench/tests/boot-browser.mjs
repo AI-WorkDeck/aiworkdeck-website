@@ -9,7 +9,7 @@ import path from 'node:path';
 import http from 'node:http';
 import {fileURLToPath} from 'node:url';
 import {build} from 'vite';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import {brandPlugin,readBrand} from '../scripts/brand.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
 import {closeAllTabs,observeEditorResources,waitForSavedEditor} from './browser-observation.mjs';
@@ -28,7 +28,7 @@ const server=http.createServer(async(req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
 let browser,page;const evidence={realEngine:true,realModel:false,acceleratedHostClock:true,delayedRealReady:true,webResources:[],steps:[]};
 try{
- browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',protocolTimeout:180000,args:['--disable-dev-shm-usage']});
+ browser=await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',protocolTimeout:180000,args:['--disable-dev-shm-usage']});
  await closeAllTabs(browser,origin+'/web/?lang=en');
  page=await browser.newPage();await page.setViewport({width:1440,height:1000});
  await page.setRequestInterception(true);page.on('request',r=>new URL(r.url()).origin===origin?r.continue():r.abort());

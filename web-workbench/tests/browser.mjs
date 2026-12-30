@@ -7,13 +7,13 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import JSZip from 'jszip';
 import {createPreviewServer} from '../scripts/preview.mjs';
 const out=path.resolve(process.env.AWD_BROWSER_TEST_OUTPUT||fileURLToPath(new URL('../test-results/',import.meta.url)));await fs.mkdir(out,{recursive:true});
 const profile=await fs.mkdtemp(path.join(os.tmpdir(),'awd-web-browser-'));
 const server=createPreviewServer({mockAI:true,testSupport:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
-const browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',userDataDir:profile,protocolTimeout:120000,args:['--no-sandbox','--disable-dev-shm-usage']});
+const browser=await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',userDataDir:profile,protocolTimeout:120000,args:['--no-sandbox','--disable-dev-shm-usage']});
 const evidence={realModel:false,steps:[],errors:[]};const pass=name=>{evidence.steps.push(name);console.log('PASS',name)};
 try{
  const page=await browser.newPage();await page.evaluateOnNewDocument(()=>{window.addEventListener('message',e=>{if(window.dropModified&&e.data?.__lo==='lo-relay'&&e.data.type==='modified')e.stopImmediatePropagation()},true)});await page.setViewport({width:1440,height:1000});page.on('pageerror',e=>evidence.errors.push(e.message));page.on('dialog',d=>d.accept());

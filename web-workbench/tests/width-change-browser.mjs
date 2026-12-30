@@ -5,12 +5,12 @@
 // stop the undo and must never be lost by leaving. Synthetic AI only.
 import assert from 'node:assert/strict';
 import JSZip from 'jszip';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
 
 const server=createPreviewServer({mockAI:true,testSupport:true});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:process.env.PUPPETEER_HEADLESS==='shell'?'shell':true,args:['--use-mock-keychain','--password-store=basic']});
+const browser=await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:process.env.PUPPETEER_HEADLESS==='shell'?'shell':true,args:['--use-mock-keychain','--password-store=basic']});
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),failures=[];
 const desktop={width:1440,height:900},phone={width:390,height:844,isMobile:true,hasTouch:true},turned={width:844,height:390,isMobile:true,hasTouch:true};
 async function open(viewport=desktop){

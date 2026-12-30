@@ -9,7 +9,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import JSZip from 'jszip';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
 import {FONT_URLS} from '../src/engine.js';
 import {createDocument} from '../src/docx.js';
@@ -25,7 +25,7 @@ async function run(label,intercept,check){
  if(only&&only!==label)return;
  const server=createPreviewServer({testSupport:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'awd-late-fonts-')),fixture=path.join(dir,'技术服务合同.docx');await fs.writeFile(fixture,contract);
- const browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:process.env.PUPPETEER_HEADLESS==='shell'?'shell':'new',userDataDir:path.join(dir,'profile'),protocolTimeout:180000,args:['--use-mock-keychain','--password-store=basic','--no-first-run']});
+ const browser=await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:process.env.PUPPETEER_HEADLESS==='shell'?'shell':'new',userDataDir:path.join(dir,'profile'),protocolTimeout:180000,args:['--use-mock-keychain','--password-store=basic','--no-first-run']});
  try{
   const page=await browser.newPage();await page.setViewport({width:1440,height:900});const boots=[];
   page.on('request',r=>{if(r.url().includes('/editor.html'))boots.push(r.url())});

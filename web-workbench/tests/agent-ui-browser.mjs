@@ -7,7 +7,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import JSZip from 'jszip';
 import {createPreviewServer} from '../scripts/preview.mjs';
 
@@ -22,7 +22,7 @@ const pass=name=>{evidence.steps.push(name);console.log('PASS',name)};
 try{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port;
- browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',userDataDir:profile,protocolTimeout:120000,args:['--no-sandbox','--disable-dev-shm-usage']});
+ browser=await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',userDataDir:profile,protocolTimeout:120000,args:['--no-sandbox','--disable-dev-shm-usage']});
  evidence.ownedBrowserPid=browser.process().pid;
  page=await browser.newPage();await page.setViewport({width:1440,height:1000});
  page.on('pageerror',e=>evidence.errors.push(e.message));

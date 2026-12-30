@@ -9,7 +9,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import JSZip from 'jszip';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
 import {createDocument} from '../src/docx.js';
 import {SCRIPT_FONT_CATEGORIES} from '../src/font-transport.js';
@@ -22,7 +22,7 @@ const server=createPreviewServer();
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base=`http://127.0.0.1:${server.address().port}`;
 const profile=await fs.mkdtemp(path.join(os.tmpdir(),'awd-font-subset-'));
-const browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:process.env.PUPPETEER_HEADLESS==='shell'?'shell':'new',userDataDir:profile,protocolTimeout:180000,args:['--disable-dev-shm-usage','--lang=en-US']});
+const browser=await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:process.env.PUPPETEER_HEADLESS==='shell'?'shell':'new',userDataDir:profile,protocolTimeout:180000,args:['--disable-dev-shm-usage','--lang=en-US']});
 try{
  const page=await browser.newPage();
  const fonts=[];page.on('requestfinished',r=>{const m=/\/web\/editor\/compressed\/([\w.-]+)$/.exec(r.url());if(m&&!scriptFont(m[1]))fonts.push(m[1])});
