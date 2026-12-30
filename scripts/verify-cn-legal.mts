@@ -15,9 +15,10 @@ import { CN_ADDED, CN_FAQ_LOCAL, CN_FAQ_RETENTION, CN_FAQ_TRAINING, CN_TERMS_CHA
 import { DELETED_BACKUPS, withDeletedBackups } from '@/content/legal/deleted-backups';
 import { legalShownIn, legalShownNote } from '@/content/legal/shown-language';
 import { cnCorrections, cnUpdateNote } from '@/content/legal/update-note-cn';
+import { withPrivacyAdditions } from '@/content/legal/privacy-additions';
 import { versionLinks } from '@/content/legal/version-links';
 import { communityFaq } from '@/lib/community-faq';
-import { addDays, CN_LEGAL_PUBLISHED_DATE, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, SITE_ID } from '@/lib/site-config';
+import { addDays, CN_LEGAL_PUBLISHED_DATE, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
 
 const cn = SITE_ID === 'cn';
 assert.ok(CN_PRIVACY_NEW_DATE >= addDays(CN_LEGAL_PUBLISHED_DATE, 1), 'in force the day after publication at the earliest');
@@ -38,7 +39,7 @@ for (const lang of i18n.locales) {
         if (files[i]) assert.deepEqual((await loadLegalDoc(kind, lang, 'current')).doc, files[i], `${label}: the version in force is the file itself`);
         if (!cn) {
             const as = legalShownIn(lang);
-            assert.deepEqual(doc, as ? { ...(await loadLegalDoc(kind, as)).doc, shownIn: as } : files[i], `${label}: the international site shows its own text`);
+            assert.deepEqual(doc, as ? { ...(await loadLegalDoc(kind, as)).doc, shownIn: as } : kind === 'privacy' ? withPrivacyAdditions(files[i]!, lang) : files[i], `${label}: the international site shows its own text, and the additions to the privacy policy`);
             assert.equal(cnUpdateNote(kind, lang), undefined);
             assert.ok(versionLinks(kind, lang).every(l => !l.href.endsWith('/current')), `${label}: no link to the mainland version`);
             continue;
