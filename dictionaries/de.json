@@ -3275,5 +3275,114 @@
     "webNote": "Keine Installation nötig. Beim ersten Start werden etwa 100 MB geladen.",
     "account": "Zu meinem Konto"
   },
-  "tushareProRequired": "Tushare-Basisdaten sind in Pro enthalten, ohne Gebühren pro Abruf."
+  "tushareProRequired": "Tushare-Basisdaten sind in Pro enthalten, ohne Gebühren pro Abruf.",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "Anleitung",
+      "inApp": "So geht es in [[brand]]",
+      "limits": "Gut zu wissen",
+      "tryWeb": "Im Browser testen",
+      "pricing": "Preise ansehen",
+      "next": "Weiterlesen",
+      "endTitle": "Mit einem eigenen Vertrag testen"
+    },
+    "hideNames": {
+      "metaTitle": "Mandantennamen vor der KI verbergen",
+      "metaDescription": "So ersetzen Sie Namen, Nummern und Adressen durch Kürzel, bevor eine KI den Vertrag bekommt, und setzen sie später wieder ein. Vier Schritte und ein echter Screenshot mit einem erfundenen Vertrag.",
+      "title": "Vor der KI: Mandantennamen verbergen",
+      "subtitle": "Ersetzen Sie Namen, Nummern und Adressen durch Kürzel. Die KI versteht den Vertrag trotzdem, und am Ende setzen Sie die echten Namen wieder ein.",
+      "stepsTitle": "Vier Schritte, die mit jeder Software gehen",
+      "steps": [
+        {
+          "title": "Kopie anlegen und nur die Kopie ändern",
+          "body": "Das Original bleibt unberührt. Auch der Dateiname der Kopie sollte den Mandanten nicht nennen."
+        },
+        {
+          "title": "Für jede Person immer dasselbe Kürzel",
+          "body": "Schreiben Sie durchgehend „Firma B“ und „Person B“, damit die KI weiß, wer wer ist. Bewahren Sie die Liste mit Kürzeln und echten Namen getrennt auf."
+        },
+        {
+          "title": "Auch Nummern und Adressen ersetzen",
+          "body": "Ersetzen Sie Telefonnummern, E-Mails, Ausweis- und Kontonummern sowie Anschriften. Namen können auch in Kopfzeilen, Kommentaren, Bildern und Dateieigenschaften stehen."
+        },
+        {
+          "title": "Vor dem Senden ganz durchlesen",
+          "body": "Suchen und Ersetzen übersieht Kurznamen und Tippfehler. Auch ein ungewöhnliches Detail kann den Mandanten verraten. Nehmen Sie eine solche Stelle ganz heraus."
+        }
+      ],
+      "exampleTitle": "So sieht es aus",
+      "example": [
+        {
+          "label": "Vorher",
+          "text": "Bei der Farhill Sample Design Ltd. ist Daniel Whitmore zuständig. Gezahlt wird auf das Konto 6222020200001234567."
+        },
+        {
+          "label": "Nachher",
+          "text": "Bei Firma B ist Person B zuständig. Gezahlt wird auf [Konto 1]."
+        }
+      ],
+      "appSteps": [
+        "Wählen Sie die Datei in der Schwärzung über „Durchsuchen“. Öffnen Sie das Original nicht vorher. Wenn Sie angemeldet sind, sendet die KI-Prüfung den Text einer geöffneten Datei automatisch an die KI. Sie ist anfangs eingeschaltet und lässt sich ausschalten.",
+        "Tragen Sie Personen- und Kurznamen unter „Zusätzliche sensible Begriffe (optional)“ ein und wählen Sie „Schwärzungsvorschau“. Gefundene Namen, Nummern und Adressen werden zu Kürzeln, dieselbe Person bekommt immer dasselbe.",
+        "Lesen Sie die Vorschau durch, legen Sie ein Passwort fest und erstellen Sie die Kopie. Das Original bleibt, wie es ist.",
+        "Legen Sie ein neues Projekt nur mit dieser Kopie an und geben Sie sie der KI. Danach legen Sie die Datei ins erste Projekt zurück und stellen die echten Namen mit dem Passwort wieder her. Auch Projektnamen sollten den Mandanten nicht nennen."
+      ],
+      "imageAlt": "Vorschau der Schwärzung mit einem erfundenen Vertrag: Zwei Personennamen wurden eingetippt, Firmen, Personen und E-Mails sind durch Kürzel ersetzt",
+      "caption": "Echte Oberfläche (Englisch) mit einem erfundenen Vertrag. Die zwei Personennamen wurden von Hand eingetragen. Die Bezeichnungen in den Kürzeln sind in jeder Sprache chinesisch.",
+      "limits": [
+        "Die automatische Erkennung übersieht manches und irrt sich auch. Lesen Sie die Vorschau immer selbst, bevor Sie die Kopie erstellen.",
+        "Englische Namen erkennt sie nicht von selbst. Tragen Sie alle nicht chinesischen Namen ein.",
+        "Bilder, eingebettete Dateien, Namen der Bearbeiter von Änderungen und Dateieigenschaften bleiben unverändert. Scans und alte DOC-Dateien werden nicht unterstützt.",
+        "Auch im Dateinamen erkannte Namen werden durch Kürzel ersetzt, übersehene bleiben stehen. Prüfen Sie den Dateinamen vor dem Senden. Wird ein Kürzel verändert, lässt sich der echte Name eventuell nicht wiederherstellen."
+      ],
+      "webNote": "Die Browserversion kann noch keine Namen verbergen. Laden Sie dafür die Desktop-App. Im Browser können Sie die Änderungsverfolgung testen."
+    },
+    "trackedChanges": {
+      "metaTitle": "KI-Änderungen nachverfolgen",
+      "metaDescription": "So überarbeitet eine KI einen Vertrag, und jede Änderung bleibt in Word nachverfolgbar und lässt sich annehmen oder ablehnen. Vier Schritte, eine fertige Anweisung und ein echter Screenshot.",
+      "title": "KI-Änderungen am Vertrag nachverfolgen",
+      "subtitle": "Sie sehen jede Änderung und entscheiden, ob Sie sie annehmen oder ablehnen.",
+      "stepsTitle": "Vier Schritte, die mit jeder Software gehen",
+      "steps": [
+        {
+          "title": "Erst Änderungen nachverfolgen, dann die KI",
+          "body": "In Word schalten Sie das unter „Überprüfen“ ein. Liefert Ihre KI nur einen fertigen Text, finden Sie die Unterschiede mit „Vergleichen“ in Word."
+        },
+        {
+          "title": "Sagen, wen Sie vertreten und was tabu ist",
+          "body": "Bei Beträgen, Fristen und Gerichtsstand soll die KI nur Vorschläge machen."
+        },
+        {
+          "title": "Jede Änderung einzeln prüfen",
+          "body": "Lehnen Sie ab, was nicht passt. Verlassen Sie sich nicht auf die Zusammenfassung der KI, denn darin kann etwas fehlen."
+        },
+        {
+          "title": "Zahlen selbst nachprüfen",
+          "body": "Beträge, Daten und Fristen können falsch sein und trotzdem richtig klingen. Vergleichen Sie sie mit dem Original."
+        }
+      ],
+      "exampleTitle": "Eine Anweisung zum Kopieren",
+      "example": [
+        {
+          "label": "An die KI senden",
+          "text": "Ich vertrete Partei B. Überarbeite diesen Vertrag mit nachverfolgten Änderungen. Ändere nur, was nötig ist, und begründe jede Änderung in einem Kommentar. Bei Beträgen, Fristen und Gerichtsstand nur vorschlagen, nicht ändern. Lässt sich eine Änderung nicht nachverfolgen, frag mich zuerst."
+        }
+      ],
+      "appSteps": [
+        "Wählen Sie im KI-Bereich „Vertrag prüfen und überarbeiten“ und dann einen Vertrag.",
+        "Wählen Sie, welche Partei Sie vertreten. Für Beträge, Fristen und Gerichtsstand gibt es „Nur Vorschläge, ich entscheide“.",
+        "Die Änderungen stehen nachverfolgt in einer neuen Datei, die Gründe in Kommentaren. Der Entwurf der Gegenseite bleibt unverändert.",
+        "Nehmen Sie jede Änderung an oder lehnen Sie sie ab und senden Sie die Word-Datei. Auch die Gegenseite sieht die Änderungen in Word."
+      ],
+      "imageAlt": "Erfundener Vertrag im Editor mit drei nachverfolgten Änderungen an Zahlungsfrist, Stellungnahmefrist und Haftung: Gelöschtes ist durchgestrichen, Neues unterstrichen",
+      "caption": "Echte Oberfläche (Englisch) mit einem erfundenen Vertrag. Die drei Änderungen wurden für dieses Bild vorbereitet und stammen nicht aus einer KI-Prüfung.",
+      "limits": [
+        "Manche Änderungen lassen sich nicht nachverfolgen, etwa das Löschen einer Tabellenzeile. Dann werden Sie gefragt, ob direkt geändert werden soll.",
+        "Markiert werden nur die geänderten Wörter, nicht der ganze Absatz. Gelegentlich wird ein einzelnes Wort in Teilen markiert.",
+        "KI macht Fehler. Prüfen Sie Beträge, Daten und Wochentage selbst.",
+        "Die KI liest den Vertragstext. Verbergen Sie bei vertraulichen Verträgen zuerst den Mandantennamen."
+      ],
+      "webNote": "Die Browserversion braucht keine Installation und kann Änderungen ebenfalls nachverfolgen. Beim ersten Öffnen werden etwa 100 MB geladen, für die KI müssen Sie sich anmelden. Am Computer geht es besser als am Handy."
+    }
+  }
 }

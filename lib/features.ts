@@ -38,7 +38,7 @@ export const SELLS_ITEMS = !!SITE_PRICING.marketplace;
 export const AUTHOR_PERCENT = SITE_PRICING.marketplace?.authorPercent ?? 0;
 
 const LEFT_OUT = [
-  ...(MARKETING ? [] : ['/articles', '/videos', '/faq', '/updates', '/workspace', '/deployment']),
+  ...(MARKETING ? [] : ['/articles', '/videos', '/faq', '/updates', '/workspace', '/deployment', '/guides']),
   ...(OPEN_SOURCE_CARDS ? [] : ['/contributors', '/transparency']),
   ...(SELLS_PRO || SELLS_TOP_UP || SELLS_UNLOCKS ? [] : ['/pricing']),
   ...(QUIZ ? [] : ['/quiz']), ...(MEMBERSHIP_TIERS ? [] : ['/membership']),

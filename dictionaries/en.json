@@ -3275,5 +3275,114 @@
     "webNote": "Nothing to install. The first start downloads about 100 MB.",
     "account": "Go to my account"
   },
-  "tushareProRequired": "Basic Tushare data is included in Pro at no charge per call."
+  "tushareProRequired": "Basic Tushare data is included in Pro at no charge per call.",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "How to",
+      "inApp": "How to do it in [[brand]]",
+      "limits": "Good to know first",
+      "tryWeb": "Try it in your browser",
+      "pricing": "See pricing",
+      "next": "Read next",
+      "endTitle": "Try it on a contract of your own"
+    },
+    "hideNames": {
+      "metaTitle": "Hide client names before AI",
+      "metaDescription": "How to swap names, numbers and addresses for codes before you give a contract to AI, and put them back afterwards. Four steps and a real screenshot of a made-up contract.",
+      "title": "Hide client names before you use AI",
+      "subtitle": "Swap names, numbers and addresses for codes. AI can still follow the contract, and you put the real names back when it is done.",
+      "stepsTitle": "Four steps that work in any software",
+      "steps": [
+        {
+          "title": "Make a copy and change only the copy",
+          "body": "Leave the original alone. Keep the client’s name out of the copy’s file name too."
+        },
+        {
+          "title": "Give each person one code and stick to it",
+          "body": "Write “Company B” for the company and “Person B” for the person, the same way every time, so AI can tell who is who. Keep the list of codes and real names somewhere separate."
+        },
+        {
+          "title": "Swap numbers and addresses too",
+          "body": "Replace phone numbers, emails, ID numbers, account numbers and street addresses. Names can also sit in headers, comments, pictures and file properties."
+        },
+        {
+          "title": "Read it through before you send it",
+          "body": "Find and replace misses short names and typos. An unusual deal detail can also give the client away. Take that whole passage out."
+        }
+      ],
+      "exampleTitle": "What it looks like",
+      "example": [
+        {
+          "label": "Before",
+          "text": "Farhill Sample Design Ltd. puts Daniel Whitmore in charge. Payment goes to account 6222020200001234567."
+        },
+        {
+          "label": "After",
+          "text": "Company B puts Person B in charge. Payment goes to [Account 1]."
+        }
+      ],
+      "appSteps": [
+        "In File Redaction, use “Browse” to pick the file. Don’t open the original first. Once you are signed in, opening a file lets AI review send its text to AI. AI review is on by default, and you can turn it off.",
+        "Type people’s names and short names into “Additional Sensitive Terms (Optional)”, then choose “Preview redaction”. The names, numbers and addresses it finds turn into codes, and the same person always gets the same code.",
+        "Read the preview, set a password and create the copy. The original stays as it is.",
+        "Start a new project with only this copy in it, then give it to AI. Afterwards, put the file back in the first project and enter the password to restore the real names. Keep the client’s name out of project names too."
+      ],
+      "imageAlt": "File Redaction preview of a made-up contract: two people’s names were typed in by hand, and companies, people and emails are now codes",
+      "caption": "The real app with a made-up contract. The two people’s names were typed in by hand. The labels inside the codes are in Chinese, whatever language you use.",
+      "limits": [
+        "Automatic detection misses things and sometimes gets them wrong. Always read the preview yourself before you create the copy.",
+        "It does not pick up English names on its own. Type in every name that is not Chinese.",
+        "It does not touch pictures, embedded files, the names of people who made tracked changes, or file properties. Scans and old DOC files are not supported.",
+        "Names it finds in the file name turn into codes too, but any it misses stay there. Check the file name before you send the copy. If a code gets edited, the real name may not come back."
+      ],
+      "webNote": "The browser version can’t hide names yet. Download the desktop app for that. You can use the browser version to try tracked changes."
+    },
+    "trackedChanges": {
+      "metaTitle": "AI edits as tracked changes",
+      "metaDescription": "How to have AI edit a contract so that every edit is a Word tracked change you can accept or reject. Four steps, a request you can copy and a real screenshot.",
+      "title": "Let AI edit a contract with tracked changes",
+      "subtitle": "You see every edit, and you decide whether to accept or reject it.",
+      "stepsTitle": "Four steps that work in any software",
+      "steps": [
+        {
+          "title": "Turn on Track Changes before AI edits",
+          "body": "In Word, it is on the Review tab. If your AI only hands back a finished text, use Compare in Word to find what changed."
+        },
+        {
+          "title": "Say who you act for and what is off limits",
+          "body": "For amounts, time limits and jurisdiction, ask for suggestions only."
+        },
+        {
+          "title": "Go through the edits one by one",
+          "body": "Reject what you don’t agree with. Don’t rely on AI’s own summary, because it can leave things out."
+        },
+        {
+          "title": "Check the numbers yourself",
+          "body": "AI can get amounts, dates and time limits wrong and still sound right. Check them against the original."
+        }
+      ],
+      "exampleTitle": "A request you can copy",
+      "example": [
+        {
+          "label": "Send this to AI",
+          "text": "I act for Party B. Edit this contract with tracked changes. Change only the words that need to change, and give your reason for each edit in a comment. For amounts, time limits and jurisdiction, suggest but don’t edit. If a change can’t be tracked, ask me first."
+        }
+      ],
+      "appSteps": [
+        "In the AI panel, choose “Review a contract with redlines” and pick a contract.",
+        "Choose which party you act for. For amounts, time limits and jurisdiction, you can choose “Suggest only, I decide”.",
+        "The edits go into a new file as tracked changes, with the reasons in comments. The other side’s draft stays as it is.",
+        "Accept or reject each edit, then send the Word file. The other side sees tracked changes in Word too."
+      ],
+      "imageAlt": "A made-up contract in the editor with three tracked changes to the payment period, the comment period and liability: removed words are struck through, new words are underlined",
+      "caption": "The real app with a made-up contract. The three edits were written in advance for this picture. They are not the result of an AI review.",
+      "limits": [
+        "Some changes can’t be tracked, such as deleting a table row. It then asks whether you want to make the change directly.",
+        "Only the words that change are marked, not the whole paragraph. Now and then a single word is marked in pieces.",
+        "AI makes mistakes. Check amounts, dates and days of the week yourself.",
+        "AI reads the text of the contract. If it is confidential, hide the client’s name first."
+      ],
+      "webNote": "The browser version needs no installation and also keeps tracked changes. The first visit downloads about 100 MB, AI needs you to sign in, and it works better on a computer than on a phone."
+    }
+  }
 }

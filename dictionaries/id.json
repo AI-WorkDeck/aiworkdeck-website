@@ -3227,5 +3227,114 @@
     "webNote": "Tidak perlu memasang apa pun. Pembukaan pertama mengunduh sekitar 100 MB.",
     "account": "Ke akun saya"
   },
-  "tushareProRequired": "Data dasar Tushare termasuk dalam Pro tanpa biaya per permintaan."
+  "tushareProRequired": "Data dasar Tushare termasuk dalam Pro tanpa biaya per permintaan.",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "Panduan",
+      "inApp": "Caranya di [[brand]]",
+      "limits": "Yang perlu diketahui",
+      "tryWeb": "Coba di browser",
+      "pricing": "Lihat harga",
+      "next": "Baca berikutnya",
+      "endTitle": "Coba dengan kontrak Anda"
+    },
+    "hideNames": {
+      "metaTitle": "Sembunyikan nama klien sebelum AI",
+      "metaDescription": "Cara mengganti nama, nomor, dan alamat dengan kode sebelum memberi kontrak kepada AI, lalu mengembalikannya. Empat langkah dan tangkapan layar asli dengan kontrak fiktif.",
+      "title": "Sembunyikan nama klien sebelum memakai AI",
+      "subtitle": "Ganti nama, nomor, dan alamat dengan kode. AI tetap memahami kontrak, dan nama asli Anda kembalikan setelah selesai.",
+      "stepsTitle": "Empat langkah untuk program apa pun",
+      "steps": [
+        {
+          "title": "Buat salinan dan ubah salinannya saja",
+          "body": "Biarkan dokumen asli. Nama berkas salinan juga jangan memuat nama klien."
+        },
+        {
+          "title": "Satu kode untuk satu orang",
+          "body": "Selalu tulis “Perusahaan B” dan “Orang B” agar AI tahu siapa itu siapa. Simpan daftar kode dan nama asli secara terpisah."
+        },
+        {
+          "title": "Ganti juga nomor dan alamat",
+          "body": "Ganti nomor telepon, email, nomor identitas, nomor rekening, dan alamat lengkap. Nama juga bisa ada di header, komentar, gambar, dan properti berkas."
+        },
+        {
+          "title": "Baca semuanya sebelum dikirim",
+          "body": "Penggantian massal melewatkan singkatan dan salah ketik. Rincian yang tidak lazim juga bisa membuka identitas klien. Keluarkan seluruh bagian itu."
+        }
+      ],
+      "exampleTitle": "Hasilnya seperti ini",
+      "example": [
+        {
+          "label": "Sebelum",
+          "text": "Di Farhill Sample Design Ltd., Daniel Whitmore yang bertanggung jawab. Pembayaran masuk ke rekening 6222020200001234567."
+        },
+        {
+          "label": "Sesudah",
+          "text": "Di Perusahaan B, Orang B yang bertanggung jawab. Pembayaran masuk ke [Rekening 1]."
+        }
+      ],
+      "appSteps": [
+        "Di alat penyamaran, pilih berkas lewat “Telusuri”. Jangan buka dokumen asli dulu. Jika Anda sudah masuk, tinjauan AI otomatis mengirim teks berkas yang dibuka ke AI. Fitur ini aktif sejak awal dan bisa dimatikan.",
+        "Ketik nama orang dan singkatan di “Istilah Sensitif Tambahan (Opsional)”, lalu pilih “Pratinjau redaksi”. Nama, nomor, dan alamat yang ditemukan menjadi kode, dan orang yang sama selalu mendapat kode yang sama.",
+        "Baca pratinjau, tentukan kata sandi, lalu buat salinannya. Dokumen asli tidak berubah.",
+        "Buat proyek baru yang hanya berisi salinan ini, lalu berikan kepada AI. Setelah itu kembalikan berkas ke proyek pertama dan masukkan kata sandi untuk memulihkan nama asli. Nama proyek juga jangan memuat nama klien."
+      ],
+      "imageAlt": "Pratinjau kontrak fiktif: dua nama orang diketik manual, sedangkan perusahaan, orang, dan email sudah menjadi kode",
+      "caption": "Tampilan asli (bahasa Inggris) dengan kontrak fiktif. Dua nama orang diketik manual. Label di dalam kode memakai bahasa Tionghoa di semua bahasa.",
+      "limits": [
+        "Deteksi otomatis bisa melewatkan sesuatu dan kadang keliru. Selalu baca sendiri pratinjau sebelum membuat salinan.",
+        "Nama berbahasa Inggris tidak dikenali otomatis. Ketik semua nama yang bukan nama Tionghoa.",
+        "Gambar, berkas tersemat, nama pembuat perubahan, dan properti berkas tidak diproses. Hasil pindai dan berkas DOC lama tidak didukung.",
+        "Nama yang dikenali di nama berkas juga diganti dengan kode, tetapi yang terlewat tetap ada. Periksa nama berkas sebelum dikirim. Jika kode berubah, nama asli mungkin tidak bisa dipulihkan."
+      ],
+      "webNote": "Versi browser belum bisa menyembunyikan nama. Unduh aplikasi desktop untuk itu. Di browser Anda bisa mencoba pelacakan perubahan."
+    },
+    "trackedChanges": {
+      "metaTitle": "Lacak perubahan dari AI",
+      "metaDescription": "Cara meminta AI mengedit kontrak dan menyimpan setiap perubahan sebagai perubahan terlacak di Word, untuk diterima atau ditolak. Empat langkah, permintaan siap salin, dan tangkapan layar asli.",
+      "title": "AI mengedit, setiap perubahan terlihat",
+      "subtitle": "Anda melihat setiap perubahan dan memutuskan menerima atau menolaknya.",
+      "stepsTitle": "Empat langkah untuk program apa pun",
+      "steps": [
+        {
+          "title": "Aktifkan pelacakan perubahan sebelum AI",
+          "body": "Di Word, letaknya di tab “Tinjau”. Jika AI hanya memberi teks jadi, pakai “Bandingkan” di Word untuk melihat bedanya."
+        },
+        {
+          "title": "Sebutkan siapa yang Anda wakili dan apa yang tidak boleh diubah",
+          "body": "Untuk jumlah uang, tenggat, dan yurisdiksi, minta saran saja."
+        },
+        {
+          "title": "Periksa perubahan satu per satu",
+          "body": "Tolak yang tidak Anda setujui. Jangan hanya mengandalkan ringkasan AI karena bisa ada yang terlewat."
+        },
+        {
+          "title": "Periksa sendiri angkanya",
+          "body": "Jumlah, tanggal, dan tenggat bisa salah tetapi tampak benar. Bandingkan dengan dokumen asli."
+        }
+      ],
+      "exampleTitle": "Permintaan siap salin",
+      "example": [
+        {
+          "label": "Kirim ke AI",
+          "text": "Saya mewakili Pihak B. Edit kontrak ini dengan pelacakan perubahan. Ubah kata yang perlu saja dan tulis alasan setiap perubahan di komentar. Untuk jumlah uang, tenggat, dan yurisdiksi, beri saran tanpa mengubah. Jika perubahan tidak bisa dilacak, tanyakan dulu kepada saya."
+        }
+      ],
+      "appSteps": [
+        "Di panel AI, pilih “Tinjau kontrak dengan revisi”, lalu pilih kontrak.",
+        "Pilih pihak yang Anda wakili. Untuk jumlah uang, tenggat, dan yurisdiksi, Anda bisa memilih “Saran saja, saya yang memutuskan”.",
+        "Perubahan masuk ke berkas baru sebagai perubahan terlacak, dengan alasan di komentar. Naskah pihak lain tidak berubah.",
+        "Terima atau tolak setiap perubahan, lalu kirim berkas Word. Pihak lain juga melihat perubahannya di Word."
+      ],
+      "imageAlt": "Kontrak fiktif di editor dengan tiga perubahan terlacak pada tenggat bayar, tenggat tanggapan, dan tanggung jawab: teks yang dihapus dicoret, teks baru digarisbawahi",
+      "caption": "Tampilan asli (bahasa Inggris) dengan kontrak fiktif. Tiga perubahan itu ditulis lebih dulu untuk gambar ini, bukan hasil tinjauan AI.",
+      "limits": [
+        "Sebagian perubahan tidak bisa dilacak, misalnya menghapus baris tabel. Anda akan ditanya apakah ingin mengubah langsung.",
+        "Hanya kata yang berubah yang ditandai, bukan seluruh paragraf. Kadang satu kata ditandai per bagian.",
+        "AI bisa salah. Periksa sendiri jumlah uang, tanggal, dan hari.",
+        "AI membaca isi kontrak. Jika kontraknya rahasia, sembunyikan dulu nama klien."
+      ],
+      "webNote": "Versi browser tidak perlu dipasang dan juga melacak perubahan. Saat pertama dibuka, sekitar 100 MB diunduh, dan AI perlu login. Lebih nyaman di komputer daripada di ponsel."
+    }
+  }
 }

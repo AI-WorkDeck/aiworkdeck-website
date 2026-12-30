@@ -3227,5 +3227,114 @@
     "webNote": "Không cần cài đặt. Lần mở đầu tiên tải khoảng 100 MB.",
     "account": "Đến tài khoản của tôi"
   },
-  "tushareProRequired": "Dữ liệu cơ bản Tushare được bao gồm trong Pro, miễn phí mỗi lần gọi."
+  "tushareProRequired": "Dữ liệu cơ bản Tushare được bao gồm trong Pro, miễn phí mỗi lần gọi.",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "Hướng dẫn",
+      "inApp": "Cách làm trong [[brand]]",
+      "limits": "Cần biết trước",
+      "tryWeb": "Dùng thử trên trình duyệt",
+      "pricing": "Xem giá",
+      "next": "Đọc tiếp",
+      "endTitle": "Thử với hợp đồng của bạn"
+    },
+    "hideNames": {
+      "metaTitle": "Che tên khách hàng trước khi dùng AI",
+      "metaDescription": "Cách thay tên, số và địa chỉ bằng mã trước khi đưa hợp đồng cho AI, rồi đổi lại sau khi xong. Bốn bước và ảnh chụp thật với hợp đồng giả định.",
+      "title": "Che tên khách hàng trước khi dùng AI",
+      "subtitle": "Thay tên, số và địa chỉ bằng mã. AI vẫn hiểu hợp đồng, và khi xong bạn đổi lại tên thật.",
+      "stepsTitle": "Bốn bước cho mọi phần mềm",
+      "steps": [
+        {
+          "title": "Tạo bản sao và chỉ sửa bản sao",
+          "body": "Giữ nguyên bản gốc. Tên tệp của bản sao cũng không nên có tên khách hàng."
+        },
+        {
+          "title": "Mỗi người luôn dùng một mã",
+          "body": "Luôn viết “Công ty B” và “Người B” để AI biết ai là ai. Cất riêng bảng đối chiếu mã với tên thật."
+        },
+        {
+          "title": "Thay cả số và địa chỉ",
+          "body": "Thay số điện thoại, email, số giấy tờ, số tài khoản và địa chỉ chi tiết. Tên cũng có thể nằm trong đầu trang, nhận xét, hình ảnh và thuộc tính tệp."
+        },
+        {
+          "title": "Tự đọc hết trước khi gửi",
+          "body": "Thay hàng loạt sẽ bỏ sót tên viết tắt và lỗi gõ. Một chi tiết hiếm cũng có thể làm lộ khách hàng. Khi đó hãy bỏ cả đoạn."
+        }
+      ],
+      "exampleTitle": "Kết quả như sau",
+      "example": [
+        {
+          "label": "Trước",
+          "text": "Tại Farhill Sample Design Ltd., Daniel Whitmore phụ trách. Tiền chuyển vào tài khoản 6222020200001234567."
+        },
+        {
+          "label": "Sau",
+          "text": "Tại Công ty B, Người B phụ trách. Tiền chuyển vào [Tài khoản 1]."
+        }
+      ],
+      "appSteps": [
+        "Trong công cụ che thông tin, chọn tệp bằng “Duyệt”. Đừng mở bản gốc trước. Khi đã đăng nhập, tính năng rà soát AI tự gửi nội dung tệp đang mở cho AI. Tính năng này bật sẵn và có thể tắt.",
+        "Nhập tên người và tên viết tắt vào “Thuật ngữ nhạy cảm bổ sung (Tùy chọn)”, rồi chọn “Xem trước việc che giấu thông tin”. Tên, số và địa chỉ tìm được sẽ thành mã, cùng một người luôn có cùng một mã.",
+        "Đọc bản xem trước, đặt mật khẩu và tạo bản sao. Bản gốc không đổi.",
+        "Tạo dự án mới chỉ có bản sao này rồi giao cho AI. Sau đó đưa tệp về dự án đầu và nhập mật khẩu để lấy lại tên thật. Tên dự án cũng không nên có tên khách hàng."
+      ],
+      "imageAlt": "Bản xem trước của hợp đồng giả định: hai tên người được nhập tay, công ty, người và email đã thành mã",
+      "caption": "Màn hình thật (tiếng Anh), hợp đồng là giả định. Hai tên người được nhập tay. Nhãn bên trong mã luôn là tiếng Trung ở mọi ngôn ngữ.",
+      "limits": [
+        "Nhận diện tự động có thể bỏ sót và nhận sai. Luôn tự đọc bản xem trước trước khi tạo bản sao.",
+        "Tên tiếng Anh không được tự nhận ra. Hãy nhập mọi tên không phải tiếng Trung.",
+        "Hình ảnh, tệp nhúng, tên người sửa và thuộc tính tệp không được xử lý. Không hỗ trợ bản quét và tệp DOC cũ.",
+        "Tên nhận ra được trong tên tệp cũng được đổi thành mã, nhưng tên bị sót vẫn còn đó. Hãy kiểm tra tên tệp trước khi gửi. Nếu mã bị sửa, có thể không lấy lại được tên thật."
+      ],
+      "webNote": "Bản trình duyệt chưa che được tên. Hãy tải ứng dụng máy tính để dùng tính năng này. Trên trình duyệt, bạn có thể thử theo dõi thay đổi."
+    },
+    "trackedChanges": {
+      "metaTitle": "AI sửa hợp đồng, giữ dấu thay đổi",
+      "metaDescription": "Cách để AI sửa hợp đồng mà mọi chỗ sửa đều là thay đổi được theo dõi trong Word, rồi chấp nhận hoặc từ chối. Bốn bước, một yêu cầu mẫu và ảnh chụp thật.",
+      "title": "Để AI sửa hợp đồng và giữ dấu thay đổi",
+      "subtitle": "Bạn thấy từng chỗ sửa và tự quyết định chấp nhận hay từ chối.",
+      "stepsTitle": "Bốn bước cho mọi phần mềm",
+      "steps": [
+        {
+          "title": "Bật theo dõi thay đổi trước khi dùng AI",
+          "body": "Trong Word, mục này ở thẻ “Xem lại”. Nếu AI chỉ trả về bản đã sửa xong, hãy dùng “So sánh” của Word để tìm chỗ khác."
+        },
+        {
+          "title": "Nói rõ bạn đại diện ai và điều gì không được sửa",
+          "body": "Với số tiền, thời hạn và nơi giải quyết tranh chấp, chỉ yêu cầu gợi ý."
+        },
+        {
+          "title": "Xem từng chỗ sửa",
+          "body": "Từ chối chỗ bạn không đồng ý. Đừng chỉ tin bản tóm tắt của AI vì có thể thiếu."
+        },
+        {
+          "title": "Tự kiểm tra con số",
+          "body": "Số tiền, ngày và thời hạn có thể sai mà trông vẫn đúng. Hãy đối chiếu với bản gốc."
+        }
+      ],
+      "exampleTitle": "Yêu cầu có thể sao chép",
+      "example": [
+        {
+          "label": "Gửi cho AI",
+          "text": "Tôi đại diện Bên B. Hãy sửa hợp đồng này ở chế độ theo dõi thay đổi. Chỉ sửa những chữ cần sửa và ghi lý do của từng chỗ trong nhận xét. Với số tiền, thời hạn và nơi giải quyết tranh chấp, chỉ gợi ý, không sửa. Nếu thay đổi không theo dõi được, hãy hỏi tôi trước."
+        }
+      ],
+      "appSteps": [
+        "Trong bảng AI, chọn “Rà soát hợp đồng và sửa” rồi chọn hợp đồng.",
+        "Chọn bên bạn đại diện. Với số tiền, thời hạn và nơi giải quyết tranh chấp, có thể chọn “Chỉ gợi ý, tôi quyết định”.",
+        "Các chỗ sửa nằm trong tệp mới dưới dạng thay đổi được theo dõi, lý do ghi trong nhận xét. Bản của bên kia giữ nguyên.",
+        "Chấp nhận hoặc từ chối từng chỗ rồi gửi tệp Word. Bên kia cũng thấy các thay đổi trong Word."
+      ],
+      "imageAlt": "Hợp đồng giả định trong trình soạn thảo có ba thay đổi về hạn thanh toán, hạn góp ý và trách nhiệm: chữ xóa bị gạch ngang, chữ mới được gạch chân",
+      "caption": "Màn hình thật (tiếng Anh), hợp đồng là giả định. Ba chỗ sửa được viết sẵn cho ảnh này, không phải kết quả AI rà soát.",
+      "limits": [
+        "Một số thay đổi không theo dõi được, như xóa một hàng trong bảng. Khi đó ứng dụng hỏi bạn có muốn sửa trực tiếp không.",
+        "Chỉ những chữ thay đổi được đánh dấu, không phải cả đoạn. Đôi khi một từ bị đánh dấu thành nhiều phần.",
+        "AI có thể sai. Hãy tự kiểm tra số tiền, ngày và thứ trong tuần.",
+        "AI đọc nội dung hợp đồng. Nếu cần bảo mật, hãy che tên khách hàng trước."
+      ],
+      "webNote": "Bản trình duyệt không cần cài đặt và cũng theo dõi thay đổi. Lần đầu mở sẽ tải khoảng 100 MB, dùng AI cần đăng nhập. Dùng trên máy tính tiện hơn trên điện thoại."
+    }
+  }
 }

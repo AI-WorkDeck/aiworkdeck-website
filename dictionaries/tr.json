@@ -3227,5 +3227,114 @@
     "webNote": "Kurulum gerekmez. İlk açılışta yaklaşık 100 MB indirilir.",
     "account": "Hesabıma git"
   },
-  "tushareProRequired": "Temel Tushare verileri Pro kapsamındadır; istek başına ücret alınmaz."
+  "tushareProRequired": "Temel Tushare verileri Pro kapsamındadır; istek başına ücret alınmaz.",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "Nasıl yapılır",
+      "inApp": "[[brand]] ile nasıl yapılır",
+      "limits": "Önce bunları bilin",
+      "tryWeb": "Tarayıcıda deneyin",
+      "pricing": "Fiyatlara bakın",
+      "next": "Sıradaki yazı",
+      "endTitle": "Kendi sözleşmenizle deneyin"
+    },
+    "hideNames": {
+      "metaTitle": "Yapay zekâdan önce adları gizleyin",
+      "metaDescription": "Bir sözleşmeyi yapay zekâya vermeden önce adları, numaraları ve adresleri kodlarla değiştirme ve sonra geri getirme. Dört adım ve kurgusal bir sözleşmenin gerçek ekran görüntüsü.",
+      "title": "Yapay zekâdan önce müşteri adını gizleyin",
+      "subtitle": "Adların, numaraların ve adreslerin yerine kod yazın. Yapay zekâ sözleşmeyi yine anlar, iş bitince gerçek adları geri koyarsınız.",
+      "stepsTitle": "Her programda geçerli dört adım",
+      "steps": [
+        {
+          "title": "Kopya alın, yalnızca kopyayı değiştirin",
+          "body": "Asıl dosyaya dokunmayın. Kopyanın dosya adında da müşteri adı olmasın."
+        },
+        {
+          "title": "Aynı kişi için hep aynı kod",
+          "body": "Her yerde “B Şirketi” ve “B Kişisi” yazın ki yapay zekâ kimin kim olduğunu bilsin. Kodlar ve gerçek adlar listesini ayrı saklayın."
+        },
+        {
+          "title": "Numaraları ve adresleri de değiştirin",
+          "body": "Telefon, e-posta, kimlik ve hesap numaraları ile açık adresleri değiştirin. Üst bilgilerde, açıklamalarda, resimlerde ve dosya özelliklerinde de ad kalabilir."
+        },
+        {
+          "title": "Göndermeden önce baştan sona okuyun",
+          "body": "Toplu değiştirme kısaltmaları ve yazım hatalarını kaçırır. Alışılmadık bir ayrıntı da müşteriyi ele verebilir. Öyle bir bölümü tümüyle çıkarın."
+        }
+      ],
+      "exampleTitle": "Sonuç böyle görünür",
+      "example": [
+        {
+          "label": "Önce",
+          "text": "Farhill Sample Design Ltd. adına Daniel Whitmore sorumludur. Ödeme 6222020200001234567 numaralı hesaba yapılır."
+        },
+        {
+          "label": "Sonra",
+          "text": "B Şirketi adına B Kişisi sorumludur. Ödeme [Hesap 1] hesabına yapılır."
+        }
+      ],
+      "appSteps": [
+        "Gizleme aracında dosyayı “Göz At” ile seçin. Önce asıl dosyayı açmayın. Oturum açtıysanız AI incelemesi, açılan dosyanın metnini kendiliğinden yapay zekâya gönderir. Başlangıçta açıktır, kapatabilirsiniz.",
+        "Kişi adlarını ve kısaltmaları “Ek Hassas Terimler (İsteğe Bağlı)” alanına yazıp “Sansürü önizle” seçeneğine basın. Bulunan adlar, numaralar ve adresler koda dönüşür, aynı kişi hep aynı kodu alır.",
+        "Önizlemeyi okuyun, parola belirleyin ve kopyayı oluşturun. Asıl dosya değişmez.",
+        "Yalnızca bu kopyayla yeni bir proje açın ve yapay zekâya verin. Sonra dosyayı ilk projeye geri koyup parolayı girin, gerçek adlar geri gelir. Proje adında da müşteri adı olmasın."
+      ],
+      "imageAlt": "Kurgusal sözleşmenin gizleme önizlemesi: iki kişi adı elle yazıldı, şirketler, kişiler ve e-postalar koda dönüştü",
+      "caption": "Gerçek ekran (İngilizce), sözleşme kurgusaldır. İki kişi adı elle yazıldı. Kodların içindeki etiketler her dilde Çincedir.",
+      "limits": [
+        "Otomatik tanıma bazı şeyleri kaçırır, bazen de yanılır. Kopyayı oluşturmadan önce önizlemeyi mutlaka kendiniz okuyun.",
+        "İngilizce adları kendiliğinden bulmaz. Çince olmayan bütün adları elle yazın.",
+        "Resimlere, gömülü dosyalara, değişikliği yapanların adlarına ve dosya özelliklerine dokunmaz. Taranmış belgeler ve eski DOC dosyaları desteklenmez.",
+        "Dosya adında bulunan isimler de koda dönüşür, gözden kaçanlar ise kalır. Göndermeden önce dosya adını kontrol edin. Bir kod değişirse gerçek ad geri gelmeyebilir."
+      ],
+      "webNote": "Tarayıcı sürümü henüz adları gizleyemez. Bunun için masaüstü uygulamasını indirin. Tarayıcıda değişiklik izlemeyi deneyebilirsiniz."
+    },
+    "trackedChanges": {
+      "metaTitle": "Yapay zekâ düzeltmelerini izleyin",
+      "metaDescription": "Yapay zekâ sözleşmeyi düzeltirken her değişikliği Word’de izlenen değişiklik olarak tutma, sonra kabul etme veya reddetme. Dört adım, hazır bir istek ve gerçek ekran görüntüsü.",
+      "title": "Yapay zekâ düzeltsin, her değişiklik görünsün",
+      "subtitle": "Her değişikliği görür, kabul edip etmeyeceğinize siz karar verirsiniz.",
+      "stepsTitle": "Her programda geçerli dört adım",
+      "steps": [
+        {
+          "title": "Önce değişiklik izlemeyi açın",
+          "body": "Word’de “Gözden Geçir” sekmesindedir. Yapay zekâ yalnızca bitmiş metin veriyorsa farkları Word’ün “Karşılaştır” özelliğiyle bulun."
+        },
+        {
+          "title": "Kimi temsil ettiğinizi ve neye dokunulmayacağını söyleyin",
+          "body": "Tutar, süre ve yetkili mahkeme için yalnızca öneri isteyin."
+        },
+        {
+          "title": "Değişikliklere tek tek bakın",
+          "body": "Katılmadığınızı reddedin. Yapay zekânın özetine güvenmeyin, eksik olabilir."
+        },
+        {
+          "title": "Sayıları kendiniz denetleyin",
+          "body": "Tutarlar, tarihler ve süreler yanlış olduğu hâlde doğru görünebilir. Asıl dosyayla karşılaştırın."
+        }
+      ],
+      "exampleTitle": "Kopyalayabileceğiniz istek",
+      "example": [
+        {
+          "label": "Yapay zekâya gönderin",
+          "text": "B Tarafını temsil ediyorum. Bu sözleşmeyi değişiklik izleme açıkken düzelt. Yalnızca gerekli sözcükleri değiştir ve her değişikliğin nedenini açıklama olarak yaz. Tutar, süre ve yetkili mahkemede yalnızca öneri ver, değiştirme. İzlenemeyen bir değişiklik olursa önce bana sor."
+        }
+      ],
+      "appSteps": [
+        "AI panelinde “Sözleşmeyi incele ve düzelt” seçeneğini, ardından bir sözleşmeyi seçin.",
+        "Hangi tarafı temsil ettiğinizi seçin. Tutar, süre ve yetkili mahkeme için “Yalnızca öneri, kararı ben veririm” seçilebilir.",
+        "Değişiklikler yeni bir dosyaya izlenen değişiklik olarak, nedenleri de açıklama olarak yazılır. Karşı tarafın taslağı değişmez.",
+        "Her değişikliği kabul edin veya reddedin, sonra Word dosyasını gönderin. Karşı taraf da değişiklikleri Word’de görür."
+      ],
+      "imageAlt": "Düzenleyicide kurgusal sözleşme: ödeme süresi, görüş süresi ve sorumlulukta üç izlenen değişiklik var, silinenlerin üstü, yenilerin altı çizili",
+      "caption": "Gerçek ekran (İngilizce), sözleşme kurgusaldır. Üç değişiklik bu görüntü için önceden yazıldı. Yapay zekâ incelemesinin sonucu değildir.",
+      "limits": [
+        "Tablo satırı silmek gibi bazı değişiklikler izlenemez. O zaman doğrudan yapılıp yapılmayacağını size sorar.",
+        "Paragrafın tamamı değil, yalnızca değişen sözcükler işaretlenir. Bazen tek bir sözcük parça parça işaretlenir.",
+        "Yapay zekâ hata yapar. Tutarları, tarihleri ve haftanın günlerini kendiniz denetleyin.",
+        "Yapay zekâ sözleşme metnini okur. Sözleşme gizliyse önce müşteri adını gizleyin."
+      ],
+      "webNote": "Tarayıcı sürümü kurulum istemez ve değişiklikleri de izler. İlk açılışta yaklaşık 100 MB indirilir, yapay zekâ için oturum açmak gerekir. Bilgisayarda telefondan daha rahat çalışır."
+    }
+  }
 }

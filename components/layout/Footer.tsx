@@ -44,6 +44,8 @@ export async function Footer({ lang, dict }: FooterProps) {
                 { href: `/${lang}/pricing`, label: f.pricing },
                 { href: `/${lang}/deployment`, label: f.deployment },
                 { href: `/${lang}/faq`, label: f.faq },
+                { href: `/${lang}/guides/hide-names-before-ai`, label: dict.guidesPage.hideNames.metaTitle },
+                { href: `/${lang}/guides/ai-contract-tracked-changes`, label: dict.guidesPage.trackedChanges.metaTitle },
                 // 账目公开（dev-board#611）：与定价同组——「为什么收这 20%」与「这 20% 去哪了」是同一个问题的两半
                 { href: `/${lang}/transparency`, label: f.transparency },
                 // 源码入口（dev-board#508）：此前词典里有一个没人渲染的 f.download 键

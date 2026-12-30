@@ -3275,5 +3275,114 @@
     "webNote": "Niets te installeren. De eerste keer wordt ongeveer 100 MB gedownload.",
     "account": "Naar mijn account"
   },
-  "tushareProRequired": "Basisgegevens van Tushare zijn inbegrepen bij Pro, zonder kosten per aanvraag."
+  "tushareProRequired": "Basisgegevens van Tushare zijn inbegrepen bij Pro, zonder kosten per aanvraag.",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "Uitleg",
+      "inApp": "Zo doet u het in [[brand]]",
+      "limits": "Goed om te weten",
+      "tryWeb": "Proberen in de browser",
+      "pricing": "Prijzen bekijken",
+      "next": "Lees verder",
+      "endTitle": "Probeer het met een eigen contract"
+    },
+    "hideNames": {
+      "metaTitle": "Klantnamen verbergen vóór AI",
+      "metaDescription": "Zo vervangt u namen, nummers en adressen door codes voordat AI een contract krijgt, en zet u ze later terug. Vier stappen en een echte schermafbeelding met een verzonnen contract.",
+      "title": "Verberg klantnamen voordat u AI gebruikt",
+      "subtitle": "Vervang namen, nummers en adressen door codes. AI begrijpt het contract nog steeds, en aan het eind zet u de echte namen terug.",
+      "stepsTitle": "Vier stappen voor elk programma",
+      "steps": [
+        {
+          "title": "Maak een kopie en wijzig alleen die",
+          "body": "Laat het origineel met rust. Noem de klant ook niet in de bestandsnaam van de kopie."
+        },
+        {
+          "title": "Eén vaste code per persoon",
+          "body": "Schrijf steeds “Bedrijf B” en “Persoon B”, zodat AI weet wie wie is. Bewaar de lijst met codes en echte namen apart."
+        },
+        {
+          "title": "Vervang ook nummers en adressen",
+          "body": "Vervang telefoonnummers, e-mails, identiteits- en rekeningnummers en volledige adressen. Namen kunnen ook in kopteksten, opmerkingen, afbeeldingen en bestandseigenschappen staan."
+        },
+        {
+          "title": "Lees alles door voordat u het verstuurt",
+          "body": "Zoeken en vervangen mist afkortingen en typefouten. Ook een ongewoon detail kan de klant verraden. Haal zo’n passage helemaal weg."
+        }
+      ],
+      "exampleTitle": "Zo ziet het eruit",
+      "example": [
+        {
+          "label": "Vooraf",
+          "text": "Bij Farhill Sample Design Ltd. is Daniel Whitmore verantwoordelijk. De betaling gaat naar rekening 6222020200001234567."
+        },
+        {
+          "label": "Daarna",
+          "text": "Bij Bedrijf B is Persoon B verantwoordelijk. De betaling gaat naar [Rekening 1]."
+        }
+      ],
+      "appSteps": [
+        "Kies het bestand bij het anonimiseren met “Bladeren”. Open het origineel niet eerst. Als u bent ingelogd, stuurt de AI-controle de tekst van een geopend bestand vanzelf naar AI. Die staat standaard aan en kan uit.",
+        "Typ persoonsnamen en afkortingen in “Aanvullende gevoelige termen (optioneel)” en kies “Anonimisering voorbeeld”. Gevonden namen, nummers en adressen worden codes, en dezelfde persoon krijgt steeds dezelfde code.",
+        "Lees het voorbeeld door, kies een wachtwoord en maak de kopie. Het origineel verandert niet.",
+        "Maak een nieuw project met alleen deze kopie en geef die aan AI. Zet het bestand daarna terug in het eerste project en voer het wachtwoord in om de echte namen te herstellen. Noem de klant ook niet in de projectnaam."
+      ],
+      "imageAlt": "Voorbeeld van een geanonimiseerd verzonnen contract: twee persoonsnamen zijn ingetypt, en bedrijven, personen en e-mails zijn nu codes",
+      "caption": "Echt scherm (Engels) met een verzonnen contract. De twee persoonsnamen zijn met de hand ingetypt. De labels in de codes zijn in elke taal Chinees.",
+      "limits": [
+        "Automatische herkenning mist dingen en zit er soms naast. Lees het voorbeeld altijd zelf voordat u de kopie maakt.",
+        "Engelse namen worden niet vanzelf herkend. Typ alle namen in die niet Chinees zijn.",
+        "Afbeeldingen, ingesloten bestanden, namen bij wijzigingen en bestandseigenschappen blijven ongewijzigd. Scans en oude DOC-bestanden worden niet ondersteund.",
+        "Namen die in de bestandsnaam worden herkend, worden ook codes, maar gemiste namen blijven staan. Controleer de bestandsnaam vóór verzending. Als een code is gewijzigd, komt de echte naam mogelijk niet terug."
+      ],
+      "webNote": "De browserversie kan nog geen namen verbergen. Download daarvoor de desktop-app. In de browser kunt u bijgehouden wijzigingen proberen."
+    },
+    "trackedChanges": {
+      "metaTitle": "AI met bijgehouden wijzigingen",
+      "metaDescription": "Zo laat u AI een contract bewerken terwijl elke wijziging in Word wordt bijgehouden, zodat u die kunt accepteren of weigeren. Vier stappen, een verzoek om te kopiëren en een echte schermafbeelding.",
+      "title": "AI bewerkt, elke wijziging blijft zichtbaar",
+      "subtitle": "U ziet elke wijziging en beslist of u die accepteert of weigert.",
+      "stepsTitle": "Vier stappen voor elk programma",
+      "steps": [
+        {
+          "title": "Zet Wijzigingen bijhouden aan vóór AI",
+          "body": "In Word staat dit op het tabblad Controleren. Geeft uw AI alleen een kant-en-klare tekst terug, gebruik dan “Vergelijken” in Word."
+        },
+        {
+          "title": "Zeg voor wie u optreedt en wat vastligt",
+          "body": "Vraag bij bedragen, termijnen en bevoegde rechter alleen om voorstellen."
+        },
+        {
+          "title": "Bekijk de wijzigingen één voor één",
+          "body": "Weiger wat niet klopt. Vertrouw niet op de samenvatting van AI, want daarin kan iets ontbreken."
+        },
+        {
+          "title": "Controleer de cijfers zelf",
+          "body": "Bedragen, datums en termijnen kunnen fout zijn en toch goed klinken. Vergelijk ze met het origineel."
+        }
+      ],
+      "exampleTitle": "Een verzoek om te kopiëren",
+      "example": [
+        {
+          "label": "Stuur dit naar AI",
+          "text": "Ik treed op voor Partij B. Bewerk dit contract met bijgehouden wijzigingen. Wijzig alleen wat nodig is en geef bij elke wijziging de reden in een opmerking. Doe bij bedragen, termijnen en bevoegde rechter alleen voorstellen. Kan een wijziging niet worden bijgehouden, vraag het mij dan eerst."
+        }
+      ],
+      "appSteps": [
+        "Kies in het AI-paneel “Contract beoordelen met wijzigingen” en daarna een contract.",
+        "Kies voor welke partij u optreedt. Bij bedragen, termijnen en bevoegde rechter kunt u “Alleen voorstellen, ik beslis” kiezen.",
+        "De wijzigingen komen bijgehouden in een nieuw bestand, met de redenen in opmerkingen. Het concept van de wederpartij blijft gelijk.",
+        "Accepteer of weiger elke wijziging en verstuur het Word-bestand. Ook de wederpartij ziet de wijzigingen in Word."
+      ],
+      "imageAlt": "Verzonnen contract in de editor met drie bijgehouden wijzigingen in betaaltermijn, reactietermijn en aansprakelijkheid: verwijderde tekst is doorgestreept, nieuwe tekst onderstreept",
+      "caption": "Echt scherm (Engels) met een verzonnen contract. De drie wijzigingen zijn vooraf voor deze afbeelding geschreven. Ze komen niet uit een AI-controle.",
+      "limits": [
+        "Sommige wijzigingen kunnen niet worden bijgehouden, zoals een tabelrij verwijderen. Dan wordt gevraagd of het direct mag.",
+        "Alleen de gewijzigde woorden worden gemarkeerd, niet de hele alinea. Soms wordt één woord in stukjes gemarkeerd.",
+        "AI maakt fouten. Controleer bedragen, datums en weekdagen zelf.",
+        "AI leest de tekst van het contract. Is het vertrouwelijk, verberg dan eerst de klantnaam."
+      ],
+      "webNote": "De browserversie hoeft niet te worden geïnstalleerd en houdt ook wijzigingen bij. De eerste keer wordt ongeveer 100 MB gedownload en voor AI moet u inloggen. Op een computer werkt het beter dan op een telefoon."
+    }
+  }
 }
