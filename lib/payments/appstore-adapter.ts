@@ -67,7 +67,7 @@ import {
 // env
 // ---------------------------------------------------------------------------
 
-/** com.aiworkdeck.mobile.cn（大陆版）。验签时逐字比对 JWS 里的 bundleId。 */
+/** 大陆版 App 的 bundleId。验签时逐字比对 JWS 里的 bundleId。 */
 export function appstoreBundleId(): string {
   return process.env.APPSTORE_BUNDLE_ID || '';
 }

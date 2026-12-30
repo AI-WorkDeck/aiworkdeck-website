@@ -8,7 +8,7 @@
 
 **2026-10-31 / #1648：以下旧服务器构建入口暂时停用。两部署job在首步明确失败，
 不读取部署凭据、不SSH；新手动Next产物工作流仅构建与验包。安全切换边界见文末
-「CI预构建Next产物」；上线改走带人工审批的 `promote-next-artifact.yml`，见文末
+「CI预构建Next产物」；上线改走只允许 master 的 `promote-next-artifact.yml`，见文末
 「门控 Next 产物上线」。不能照旧接管命令重跑高内存构建。**
 
 `.github/workflows/ci.yml` 在 PR 和 master push 时只运行检查。收到本次明确部署指示后，
@@ -25,7 +25,9 @@
 
 **前置条件**：仓库 Settings → Secrets and variables → Actions 里要有 `DEPLOY_SSH_KEY`
 （能登两台 ECS 的私钥，即本地 `~/.ssh/id_ed25519`）。没配的话部署两个 job 失败，
-CI 检查照常跑。两台的主机公钥已钉在工作流里，不需要额外 secret。
+CI 检查照常跑。国内站在 `production-cn` Environment 中使用 `CN_DEPLOY_HOST`（IPv4 地址）
+和 `CN_KNOWN_HOSTS`（对应的 `IP ssh-ed25519 AAAA…` 一行）；CI 与 Web AI 验证沿用产物上线的这两个 secret。
+国际站的主机公钥仍钉在工作流里。公钥须经可信渠道核对，不能在运行时重新扫描并信任。
 
 **手动触发**：Actions → 「CI 与手动部署」→ Run workflow，可选只部署 `cn` 或 `intl`。
 
@@ -105,7 +107,7 @@ SITE=cn; for s in contract-check verify-payments verify-credits verify-profile; 
 一条命令完成部署：
 
 ```bash
-ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.152.169.44 'export PATH=/root/.nvm/versions/node/v22.23.2/bin:$PATH && cd /www/wwwroot/www.aiworkdeck.com/new && git checkout -- package-lock.json && git pull && npm install && bash scripts/deploy-build-swap.sh && pm2 restart aiworkdeck-website --update-env'
+ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@39.97.39.231 'export PATH=/root/.nvm/versions/node/v22.23.2/bin:$PATH && cd /www/wwwroot/www.aiworkdeck.com/new && git checkout -- package-lock.json && git pull && npm install && bash scripts/deploy-build-swap.sh && pm2 restart aiworkdeck-website --update-env'
 ```
 
 **那个 `export PATH` 不是可选的（2026-08-08 踩到）。** 这台机上：
@@ -133,10 +135,10 @@ ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.152.169.44 'export PATH=/r
 `M package-lock.json`（服务器上 `npm install` 带出来的），不清掉 `git pull` 会直接中止。
 
 - **合并 master 不会部署**：取得本次部署授权后，可手动触发工作流，或按上文接管命令执行。
-- 源站是**北京 ECS `8.152.169.44`**（2026-08-05 从张家口轻量机 47.92.111.102 迁来，轻量机已退役）。
+- 源站是**北京 ECS `39.97.39.231`**（公富账号；2026-12-27 按 item 322 从资易旧机迁入）。旧机仅作转发与留底，计划保留至 2027-01-13；停机仍须满足迁移方案的剩余条件，不要再往旧机部署。
   海外线路走新加坡 `8.222.164.103`，形态是**缓存反代**而非应用副本，回源北京，所以只需部署北京这一台。
   部署后可两台分别直连自检：
-  `curl -s --resolve www.aiworkdeck.com:443:8.152.169.44 https://www.aiworkdeck.com/zh | grep -c <新版特征串>`
+  `curl -s --resolve www.aiworkdeck.com:443:39.97.39.231 https://www.aiworkdeck.com/zh | grep -c <新版特征串>`
 - `--update-env`：改过 `.env.local` 时必须加，否则 PM2 继续用旧环境变量启动。
 - 命令用 `&&` 串联，**任一步失败后面都不会执行**。若 build 挂了，PM2 里的老进程会继续
   读已被覆盖成残缺的 `.next`，表现为站点返回 200 但样式全裸。所以看到 build 报错
@@ -326,6 +328,20 @@ AWD_SMS_ACCESS_KEY_SECRET=<RAM AccessKeySecret>
 AWD_SMS_SIGN_NAME=京微资易科技
 AWD_SMS_TEMPLATE_CODE=SMS_483655011
 ```
+
+**公富账号先发、资易补发**（可选，实现见 `lib/sms-route.ts`）。上面四个变量始终要留着，补发靠它们。另加：
+
+```bash
+AWD_SMS_GF_ACCESS_KEY_ID=<公富账号 RAM AccessKeyId>
+AWD_SMS_GF_ACCESS_KEY_SECRET=<公富账号 RAM AccessKeySecret>
+AWD_SMS_GF_SIGN_NAME=<公富账号的签名>
+AWD_SMS_GF_TEMPLATE_CODE=<公富账号的模板，变量须叫 code>
+```
+
+开关是 `data/sms-route.json`，每次请求现读，不用重启：`{"gongfuPercent":100,"receiptTimeoutSec":15}`。
+`gongfuPercent` 改成 0 或删掉文件即全部回到资易；文件缺失或写坏也按 0。公富账号没受理就当场改走资易；受理了但回执失败，
+或 `receiptTimeoutSec` 秒内没有送达回执（可设 3 到 45，默认 15），就由资易补发同一个码。补发不另计次数。
+结果看 `sms_dispatch` 表（不含手机号）；资易补发也失败时写错误日志，并发信给 `AWD_COST_ALERT_EMAIL`。
 
 存量邮箱账号的补绑硬期限（默认 `2026-09-30`）：
 
@@ -1081,7 +1097,7 @@ npm run seed
 改造后：多跑一个**独立的 Next 进程**承载 workdeck.ai。
 `www.aiworkdeck.com` 的缓存反代职责一字不动。
 
-| | 北京 8.152.169.44 | 新加坡 8.222.164.103 |
+| | 北京 39.97.39.231 | 新加坡 8.222.164.103 |
 |---|---|---|
 | 域名 | www.aiworkdeck.com | www.workdeck.ai |
 | 目录 | `/www/wwwroot/www.aiworkdeck.com/new` | `/www/wwwroot/workdeck.ai/app` |
@@ -1569,7 +1585,7 @@ sed、head、tail、awk。**
 构建是好的但代码有问题时，不用等重新构建：
 
 ```bash
-ssh -i ~/.ssh/id_ed25519 root@8.152.169.44 'cd /www/wwwroot/www.aiworkdeck.com/new && mv .next .next-bad && mv .next-old .next && pm2 restart aiworkdeck-website --update-env'
+ssh -i ~/.ssh/id_ed25519 root@39.97.39.231 'cd /www/wwwroot/www.aiworkdeck.com/new && mv .next .next-bad && mv .next-old .next && pm2 restart aiworkdeck-website --update-env'
 ```
 
 ### `AWD_BUILD_DIST_DIR` 只能行内赋值
@@ -1592,7 +1608,7 @@ ssh -i ~/.ssh/id_ed25519 root@8.152.169.44 'cd /www/wwwroot/www.aiworkdeck.com/n
 # 页面与 JSON（两台同路径）
 scp deploy/nginx/503.html deploy/nginx/503.json root@<host>:/www/wwwroot/awd-maintenance/
 # 国内站：宝塔的 extension 目录，vhost 里已有 include .../extension/www.aiworkdeck.com/*.conf
-scp deploy/nginx/unavailable.conf root@8.152.169.44:/www/server/panel/vhost/nginx/extension/www.aiworkdeck.com/awd-unavailable.conf
+scp deploy/nginx/unavailable.conf root@39.97.39.231:/www/server/panel/vhost/nginx/extension/www.aiworkdeck.com/awd-unavailable.conf
 # 国际站：vhost（源本 doc/nginx-workdeck-ai.conf）里 include 这个路径
 scp deploy/nginx/unavailable.conf root@8.222.164.103:/www/server/nginx/conf/awd-unavailable.conf
 # 两台都要
@@ -1906,8 +1922,15 @@ better-sqlite3并核ABI；此目标原位检查不能证明CI捆绑native与SG�
    `next-build-artifact.yml`；按官方 artifact digest 下载；复用 `next-ci-artifact.py` 的
    `extract_tar`／`verify` 核源 SHA、站点、`buildMode: webpack`、公开配置指纹、lock、
    逐文件 SHA；再按 provenance 记录核 Web 工作台产物的 ZIP／tar 摘要。产出逐文件清单。
-2. `promote` 挂 `production-<site>` Environment，**审批通过才开始**，此后才拿得到
-   `DEPLOY_SSH_KEY`。SSH 用钉死的主机公钥（与 `ci.yml` 同两条）。
+2. `promote` 挂 `production-<site>` Environment，此后才拿得到 `DEPLOY_SSH_KEY`。
+   两个 Environment **没有 required reviewers**，只有「仅 master 分支」一条规则：
+   从 master 触发后 `verify` 一过就直接开始，**不等任何人批准**；从其他分支触发拿不到
+   Environment 与密钥。SSH 用钉死的主机公钥：新加坡那条写在工作流里；国内站目标机的
+   地址和主机公钥不进公开仓，放 `production-cn` 的 Environment secrets `CN_DEPLOY_HOST`
+   （IPv4）和 `CN_KNOWN_HOSTS`（一行 `<IP> ssh-ed25519 AAAA…`，IP 必须和 `CN_DEPLOY_HOST`
+   一致）。两者没设或为空时直接报错停下，不回落到任何写死的地址。换国内站目标机只换这两个
+   secret；主机公钥从已能登录的机器上读，不用 `ssh-keyscan`。用 secrets 不用 variables：
+   公开仓的运行日志谁都能看，secrets 在日志里打码，variables 不打码。
 3. 上传到 `$APP/.promote/<site>-<sha>-<run>-<attempt>/`：`rsync --partial --append-verify`
    断线续传、最多 6 次，服务器端 `sha256sum -c` 全量复核。
 4. `prepare`（后台跑 + 轮询状态文件，SSH 断了不影响；**不动线上**）：再核 tar 摘要、
@@ -1935,22 +1958,25 @@ ssh root@<IP> 'bash <APP>/.promote/<本次目录>/promote-next-artifact.sh rollb
 回到换入前的 `.next`／依赖／Web 版本，checkout 用 `git reset --keep` 退回（有本地改动
 会被覆盖时直接拒绝，不丢服务器上的未提交数据），然后重启 pm2。
 
-**一次性配置**（仓库管理员；私有仓库的 required reviewers 需 GitHub Team 及以上套餐）：
+**一次性配置**（仓库管理员）。现状：两个 Environment 只配了「仅 master 分支」，没有
+required reviewers，所以上线不经审批；能从 master 触发本工作流的人就能上线。
 
 ```bash
 R=AI-WorkDeck/aiworkdeck-website
-REVIEWER_ID=$(gh api users/zeweihan --jq .id)
 for env in production-cn production-intl; do
-  printf '{"prevent_self_review":false,"reviewers":[{"type":"User","id":%s}],"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' "$REVIEWER_ID" \
+  printf '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' \
     | gh api -X PUT "repos/$R/environments/$env" --input -
   gh api -X POST "repos/$R/environments/$env/deployment-branch-policies" -f name=master -f type=branch
   gh secret set DEPLOY_SSH_KEY --env "$env" --repo "$R" < ~/.ssh/id_ed25519
 done
+# 国内站目标机（只 production-cn）：值从本机文件经 stdin 读，不写在命令行上
+gh secret set CN_DEPLOY_HOST --env production-cn --repo "$R" < cn-deploy-host.txt
+gh secret set CN_KNOWN_HOSTS --env production-cn --repo "$R" < cn-known-hosts.txt
 ```
 
 两个 Environment 都配好后，删除仓库级 `DEPLOY_SSH_KEY`（`gh secret delete DEPLOY_SSH_KEY
---repo "$R"`）：只要仓库级那份还在，任何分支上改过的 workflow 都能不经审批读到它，审批门
-就只拦住了这一个工作流。旧 `ci.yml` 部署 job 首步即 exit 1，不需要它。
+--repo "$R"`）：只要仓库级那份还在，任何分支上改过的 workflow 都能读到它，「仅 master」
+这条规则就只拦住了这一个工作流。旧 `ci.yml` 部署 job 首步即 exit 1，不需要它。
 
 ## 条款同意记录的保留期（国际站）
 

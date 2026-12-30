@@ -12,7 +12,8 @@ import { pickLangText, resolveRequestLocale } from '../api-locale';
 import { canCircleUserCallOverseasModel } from '../circle-firms';
 import { getAiConfig, getExchangeRateInfo } from '../ai-config';
 import { bqtLinkedLawyer } from '../bqt-member';
-import { aiRegion, modelAllowed } from './ai-region';
+import { modelAllowed } from './ai-region';
+import { requestRegion } from './person-region';
 import { mul, toNumber, type Dec } from '../ai-carry';
 type Obj=Record<string,any>;
 export class AiGatewayError extends Error { constructor(public code:string,public status=400){super(code);} }
@@ -117,6 +118,22 @@ export function validateChat(raw:Obj,model:PlatformModel) {
   if(input>model.maxInputTokens||(!images&&!audio&&input+requested>model.contextLength))throw new AiGatewayError('input_too_large',413);
   return {body,inputTokens:input,outputTokens:requested+thinkingBudget,thinking};
 }
+/**
+ * Prompt caching for Claude through OpenRouter: a marker on the system text and on the last three other messages with text (four is the
+ * supplier's limit). Only the copy that goes out is marked; callers may not send markers themselves, and the bill is the cost reported back.
+ */
+export function withCacheMarkers(messages:Obj[]):Obj[] {
+  const out=[...messages];
+  const mark=(at:number)=>{
+    const content=out[at].content,parts:Obj[]=typeof content==='string'?[{type:'text',text:content}]:Array.isArray(content)?[...content]:[];
+    const last=parts.findLastIndex(p=>p?.type==='text'&&p.text.trim());
+    if(last<0)return false;
+    parts[last]={...parts[last],cache_control:{type:'ephemeral'}};out[at]={...out[at],content:parts};return true;
+  };
+  const system=out.findIndex(m=>m.role==='system');if(system>=0)mark(system);
+  for(let at=out.length-1,left=3;at>=0&&left>0;at--)if(out[at].role!=='system'&&mark(at))left--;
+  return out;
+}
 /** Answer text or a tool call; thinking alone is not an answer. */
 export const hasAnswer=(chunk:Obj)=>!!chunk?.choices?.some?.((c:Obj)=>{const d=c?.delta??c?.message;return typeof d?.content==='string'&&d.content!==''||Array.isArray(d?.tool_calls)&&d.tool_calls.length>0;});
 /** Follows one upstream stream: keeps its receipt from the moment it arrives and remembers whether the user got anything. */
@@ -178,7 +195,7 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
   const catalog=await platformModels(fetcher,true);
   const model=catalog.find(m=>m.id===requestedModelId)||(useDedicatedDeepseek?catalog.find(m=>m.id===(mapToDeepSeekUpstreamModel(requestedModelId)==='deepseek-reasoner'?'deepseek/deepseek-reasoner':'deepseek/deepseek-chat')):undefined);
   // intl: the region rule (item 302) also gates the call itself, not only the listing
-  if(!model||!isBailian&&!modelAllowed(model.id,aiRegion(request.headers)))throw new AiGatewayError('model_unavailable',404);
+  if(!model||!isBailian&&!modelAllowed(model.id,requestRegion(request)))throw new AiGatewayError('model_unavailable',404);
   const input=validateChat({...raw,model:model.id},model);
   // 国际站：只走不留存的供应方，不走更贵的优先处理档。先取好，预留额度之后不再等网络
   const viaOpenRouter=!isBailian&&!useDedicatedDeepseek;
@@ -190,6 +207,8 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
   let priceOf!:(usage:Obj)=>Dec;
   const turn=await reserveInTurn({userId,id,hash:payloadHash(input.body),lane:'text',bytes:Buffer.byteLength(JSON.stringify(input.body)),signal:request.signal},async()=>{
     if(!stillAllowed())throw new AiGatewayError('unauthorized',401);
+    // the region answer can change or expire while the request waits
+    if(!isBailian&&!modelAllowed(model.id,requestRegion(request)))throw new AiGatewayError('model_unavailable',404);
     if(viaOpenRouter) {
       // 按 OpenRouter 报回的实际成本结算，和付费 Skill 一样；预留按可能用到的最高单价，不够时结算从余额补扣
       const exchange=getExchangeRateInfo().rate;
@@ -213,7 +232,7 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
     delete upstreamPayload.enable_thinking;
     delete upstreamPayload.thinking_budget;
     if(useDedicatedDeepseek)upstreamPayload.model=mapToDeepSeekUpstreamModel(model.id);
-    else Object.assign(upstreamPayload,{usage:{include:true}},routing);
+    else Object.assign(upstreamPayload,{usage:{include:true}},routing,model.id.startsWith('anthropic/')?{messages:withCacheMarkers(input.body.messages)}:{});
   }
   let upstream:Response;
   try {

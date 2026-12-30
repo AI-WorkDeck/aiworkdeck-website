@@ -6,6 +6,8 @@ import { Locale, LOCALE_META } from '@/i18n-config';
 import { Button } from '@/components/ui/button';
 import { Wallet } from 'lucide-react';
 import { RechargeDialog } from './RechargeDialog';
+import { SELLS_TOP_UP } from '@/lib/features';
+import { amountMinor } from '@/lib/top-up';
 import { formatSiteAmount, siteConfig } from '@/lib/site-config';
 import { fillAmounts, shortAmount } from '@/lib/saas-pricing';
 import type { ServicePrices } from '@/lib/service-prices';
@@ -16,11 +18,13 @@ const PAGE_SIZE = 10;
 interface LedgerEntry {
     id: number;
     ts: string;
-    kind: 'recharge' | 'ai_alloc' | 'purchase' | 'earning' | 'adjust';
+    kind: 'recharge' | 'ai_alloc' | 'purchase' | 'earning' | 'adjust' | 'gift' | 'expire' | 'service_spend';
     note?: 'searchPriceCorrection' | 'backgroundModelRefund';
     amountCents: number;
     balanceAfterCents: number;
     subscriptionCents?: number;
+    debtCents?: number;
+    settling?: boolean;
 }
 
 interface WalletData {
@@ -123,14 +127,14 @@ export function WalletSection({ lang, dict, prices, paymentClosed }: {
         // 点「同意」后接着充值时带着原来的金额
         const amount = params.get('amount') ?? '';
         params.delete('amount');
-        if (/^[1-9]\d{0,5}$/.test(amount)) setRechargeUnits(amount);
+        if (amountMinor(amount) !== null) setRechargeUnits(amount);
         const qs = params.toString();
         window.history.replaceState(
             null,
             '',
             window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash
         );
-        setRechargeOpen(true);
+        if (SELLS_TOP_UP) setRechargeOpen(true);
     }, []);
 
     // 兄弟卡片扣款后广播此事件，钱包余额与流水随之刷新
@@ -237,7 +241,7 @@ export function WalletSection({ lang, dict, prices, paymentClosed }: {
                             </details>
                         )}
                     </div>
-                    {paymentClosed ? <div className="max-w-xs md:ml-auto md:text-right">{paymentClosed}</div> : <Button
+                    {paymentClosed ? <div className="max-w-xs md:ml-auto md:text-right">{paymentClosed}</div> : SELLS_TOP_UP && <Button
                         onClick={() => setRechargeOpen(true)}
                         className="bg-king-forest hover:bg-king-forest/90 font-bold"
                     >
@@ -388,8 +392,14 @@ export function WalletSection({ lang, dict, prices, paymentClosed }: {
                                             {new Date(entry.ts).toLocaleString(dateLocale)}
                                         </td>
                                         <td className="py-2.5 pr-4 text-neutral-gray-dark">
-                                            {entry.note ? t[entry.note] : t.kinds[entry.kind] ?? entry.kind}
+                                            <span>{entry.note ? t[entry.note] : t.kinds[entry.kind] ?? entry.kind}</span>
+                                            {entry.settling && (
+                                                <span className="ms-2 inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">
+                                                    {t.ledgerSettling}
+                                                </span>
+                                            )}
                                             {!!entry.subscriptionCents && <span className="block text-xs text-neutral-gray-medium">{t.subscriptionAllowanceEntryLabel}: {formatYuan(entry.subscriptionCents)}</span>}
+                                            {!!entry.debtCents && <span className="block text-xs text-neutral-gray-medium">{t.ledgerRecordedAsDebt.replace('{amount}', formatYuan(entry.debtCents))}</span>}
                                         </td>
                                         <td
                                             className={`py-2.5 pr-4 text-right font-mono ${

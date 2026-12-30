@@ -131,12 +131,12 @@ const call = async (id: string, body: object) => {
   assert.ok(!('freeCreditCents' in await get(await account(300, 'none'))));
 }
 { // the terms of both sites say so, in every language, with the date of the rule
-  const { i18n } = await import('../i18n-config'); const { FREE_CREDIT_RULE_DATE, LEGAL_EFFECTIVE_DATE } = await import('../lib/site-config');
-  assert.match(FREE_CREDIT_RULE_DATE, /^20\d\d-\d\d-\d\d$/); assert.ok(Object.values(LEGAL_EFFECTIVE_DATE).every(d => d >= FREE_CREDIT_RULE_DATE));
-  for (const lang of i18n.locales) for (const site of ['', 'intl-']) {
-    const doc = Object.values(await import(`../content/legal/terms-${site}${lang}.ts`)).find(d => Array.isArray((d as { sections?: unknown }).sections)) as { sections: { blocks: { type: string; text?: string }[] }[] };
-    const said = doc.sections.flatMap(x => x.blocks).filter(b => b.text?.includes(FREE_CREDIT_RULE_DATE));
-    assert.deepEqual(said.map(b => b.type), ['callout'], `terms-${site}${lang}: said once, where the order of spending stands`); assert.doesNotMatch(said[0].text!, /__T_|\$\{/);
+  const { i18n } = await import('../i18n-config'); const { FREE_CREDIT_RULE_DATE } = await import('../lib/site-config'); const { loadLegalDoc } = await import('../content/legal');
+  assert.match(FREE_CREDIT_RULE_DATE, /^20\d\d-\d\d-\d\d$/);
+  for (const lang of i18n.locales) {
+    const { doc } = await loadLegalDoc('terms', lang); assert.ok(doc.effectiveLabel.includes(FREE_CREDIT_RULE_DATE), `${lang}: in force from the date of the rule`);
+    const said = doc.sections.flatMap(x => x.blocks).filter(b => 'text' in b && b.text.includes(FREE_CREDIT_RULE_DATE));
+    assert.deepEqual(said.map(b => b.type), ['callout'], `${lang}: said once, where the order of spending stands`); assert.match('text' in said[0] ? said[0].text : '', /只用于 AI 等按用量计费的服务，不能买功能、Skill 或插件|do not buy features, Skills or plugins/);
   }
 }
 { // the gift on the pricing page comes from the settings of the server, so the page is not made at build time

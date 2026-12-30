@@ -19,6 +19,8 @@
 import { siteConfig } from './site-config';
 import { sendNotifyMail } from './mail-notify';
 import { findUserById } from './users';
+import { brandName } from '@/lib/brand';
+import { i18n, toBaseLocale } from '@/i18n-config';
 
 export type ReviewKind = 'plugin' | 'pack';
 export type ReviewAction = 'approve' | 'reject' | 'revoke';
@@ -62,7 +64,7 @@ function submitUrl(lang: 'zh' | 'en'): string {
 
 function subjectOf(n: ReviewNotice): string {
     const label = n.version === '*' ? n.id : `${n.id} ${n.version}`;
-    return `[AI WorkDeck] ${label} 审核结果 / review result`;
+    return `[${brandName('en')}] ${label} 审核结果 / review result`;
 }
 
 function bodyOf(n: ReviewNotice): string {
@@ -97,7 +99,9 @@ export async function notifySubmissionReviewed(n: ReviewNotice): Promise<boolean
         const author = findUserById(n.authorId);
         // 手机号账号的 email 是空串（见 lib/users.ts findOrCreateByPhone），注销账号不再打扰
         if (!author || author.deletedAt || !author.email) return false;
-        return await sendNotifyMail({ to: author.email, subject: subjectOf(n), text: bodyOf(n) });
+        return await sendNotifyMail({ to: author.email, subject: subjectOf(n), text: bodyOf(n), template: { name: 'review-result', vars: {
+            item: n.name || n.id, version: n.version, result: RESULT_LABEL[n.action][toBaseLocale(i18n.defaultLocale)], reason: n.note ?? '', url: submitUrl(toBaseLocale(i18n.defaultLocale)),
+        } } });
     } catch (e) {
         console.warn('[review-notify] 通知发送失败:', e instanceof Error ? e.message : e);
         return false;

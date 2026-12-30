@@ -6,9 +6,12 @@ import { paymentClosedNote } from '@/components/pricing/PaymentClosedNote';
 import { PricingPageView } from '@/components/pricing/PricingPageView';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { faqPageJsonLd } from '@/lib/structured-data';
-import { proRenewal, proText } from '@/lib/saas-pricing';
+import { proRenewal, proText, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
 import { getSessionUser } from '@/lib/sessions';
-import { SITE_ID, siteConfig } from '@/lib/site-config';
+import { SITE_ID, siteConfig, US_SITE_ORIGIN } from '@/lib/site-config';
+import { brand } from '@/lib/brand';
+import { MARKETING } from '@/lib/features';
+import { offerHero } from '@/components/pricing/offer';
 
 /** 注册赠额取自服务器上的设置；构建时预渲染会写成缺省金额（国内站曾显示 ¥19.90，实际送 ¥20）。 */
 export const dynamic = 'force-dynamic';
@@ -25,6 +28,10 @@ export async function generateMetadata({
     const { lang } = await params;
     const dict = await getDictionary(lang);
     const t = dict.pricingPage;
+    if (!brand.isDefault) {
+        const hero = offerHero(t, lang);
+        return { title: hero.title, description: hero.subtitle || undefined, alternates: pageAlternates(lang, '/pricing', { crossSite: true }) };
+    }
     return {
         title: t.heroTitle,
         description: `${t.heroTitle} Pro: ${proText(t.pro.introNote)}`,
@@ -43,17 +50,17 @@ export default async function PricingPage({
 
     const intl = SITE_ID === 'intl';
     const faqLd = [
-        { q: t.saasFaq.intro.q, a: `${proText(t.pro.introNote)} ${proRenewal(t.pro)}` },
-        ...(intl ? [] : [{ q: t.saasFaq.seats.q, a: t.saasFaq.seats.a }]),
-        { q: t.saasFaq.agpl.q, a: t.saasFaq.agpl.a },
+        ...(SITE_SAAS_PRICING.proIntroMonthly ? [{ q: t.saasFaq.intro.q, a: `${proText(t.pro.introNote)} ${proRenewal(t.pro)}` }] : []),
+        ...(intl || !brand.isDefault ? [] : [{ q: t.saasFaq.seats.q, a: t.saasFaq.seats.a }]),
+        ...(MARKETING ? [{ q: t.saasFaq.agpl.q, a: t.saasFaq.agpl.a }] : []),
         { q: t.saasFaq.refund.q, a: t.saasFaq.refund.a.replace('{email}', siteConfig.legalEntity.contactEmail) },
-        { q: t.saasFaq.regions.q, a: t.saasFaq.regions.a },
+        ...(siteConfig.otherSite && US_SITE_ORIGIN ? [{ q: t.saasFaq.regions.q, a: t.saasFaq.regions.a }] : []),
     ];
 
     return (
         <>
             <JsonLd data={faqPageJsonLd(faqLd)} />
-            <PricingPageView lang={lang} t={t} grantLabels={dict.common?.grant} paymentClosed={paymentClosedNote(await getSessionUser(), lang, dict.accountPage.paymentClosed)} />
+            <PricingPageView lang={lang} t={t} grantLabels={dict.common?.grant} unlocks={dict.pluginsPage.featureTitle} paymentClosed={paymentClosedNote(await getSessionUser(), lang, dict.accountPage.paymentClosed)} />
         </>
     );
 }

@@ -251,21 +251,45 @@ if (!intl) {
   assert.equal(stored(old.id)[1], at, 'agreeing twice keeps the first time');
   assert.deepEqual(records(old.id), [[TERMS_VERSION, at, COMPANY, 'account_card']], 'agreeing twice is one record');
   assert.deepEqual(await asked(old), [], 'payments work again after agreeing');
-  // Agreed to an earlier version that still counts: the later change is only about new accounts (dev-board#2796).
-  const { INTL_TERMS_STILL_ACCEPTED } = await import('../lib/site-config');
-  assert.ok(!INTL_TERMS_STILL_ACCEPTED.includes(TERMS_VERSION!), 'the text changed, so the version did');
-  const setVersion = (id: string, termsVersion: string) => fs.writeFileSync('data/users.json', JSON.stringify(JSON.parse(fs.readFileSync('data/users.json', 'utf8')).map((u: { id: string }) => u.id === id ? { ...u, termsVersion } : u)));
-  const { consentCard: cardOf, websitePaymentClosed: closedFor } = await import('../lib/terms-consent');
-  for (const [i, version] of INTL_TERMS_STILL_ACCEPTED.entries()) {
-    const kept = (await register(`kept${i}@example.test`, { termsVersion: TERMS_VERSION })).id, count = records(kept).length;
-    setVersion(kept, version);
-    const user = users.findUserById(kept)!;
-    assert.equal(needsTermsConsent(user), false); assert.equal(cardOf(user), null, 'no card'); assert.equal(closedFor(user), null, 'the payment buttons stay'); assert.deepEqual(await asked(user), [], 'payments go on');
-    assert.deepEqual([user.termsVersion, records(kept).length], [version, count], 'and nothing is recorded that nobody agreed to');
-    await refused(`late${i}@example.test`, { termsVersion: version });
-    setVersion(kept, '2026-12-01'); assert.equal(needsTermsConsent(users.findUserById(kept)!), true, 'any other version is asked');
+  // Agreed to a version before this one, already with the US company: asked once more, with the reason for this update instead of the move (dev-board#2673).
+  for (const EARLIER of ['2026-12-26', '2026-12-30']) {
+    assert.notEqual(TERMS_VERSION, EARLIER, 'the text changed, so the version did');
+    const { consentCard: cardOf, websitePaymentClosed: closedFor } = await import('../lib/terms-consent');
+    const { user: created } = await users.createUser({ username: `earlier-${EARLIER}`, email: `earlier-${EARLIER}@example.test`, password: 'test-password-only', displayName: 'Earlier' });
+    const id = created!.id, now = () => users.findUserById(id)!;
+    assert.ok(users.updateTermsAcceptance(id, { version: EARLIER, company: COMPANY, source: 'signup_page', textLang: 'en' }));
+    const first = records(id);
+    assert.equal(needsTermsConsent(now()), true);
+    assert.deepEqual(cardOf(now()), { update: true }, 'the card is there, without the move and without the transfer abroad');
+    assert.equal(closedFor(now()), null, 'the payment buttons stay; they lead to the card');
+    assert.deepEqual(await asked(now()), NEW_PAYMENTS);
+    for (const [lang, words] of [['zh', '更新后的服务条款和隐私政策'], ['en', 'updated Terms and Privacy Policy']]) {
+      const error = String((await reply(pay, { kind: 'recharge', amount: 1000, lang }, keyOf(id))).body.error);
+      assert.ok(error.includes(words) && !/换约|Agree to move|登录|未授权|请先/.test(error), error);
+    }
+    const { token } = createSession(id);
+    assert.equal(await post(POST, { action: 'later' }, token), 200);
+    assert.equal(await post(POST, { action: 'agree', version: EARLIER }, token), 400);
+    assert.deepEqual([now().termsVersion, records(id)], [EARLIER, first], '"Not now" and the earlier version record nothing');
+    assert.equal(await post(POST, { action: 'agree', version: TERMS_VERSION, lang: 'en' }, token), 200);
+    assert.deepEqual(records(id), [first[0], [TERMS_VERSION, stored(id)[1], COMPANY, 'account_card']]);
+    assert.equal(cardOf(now()), null);
+    assert.deepEqual(await asked(now()), [], 'payments work again');
+    await refused('late@example.test', { termsVersion: EARLIER });
+    // Someone who has withdrawn the consent to the transfer cannot pay either way, so there is nothing to ask.
+    getDb().prepare("INSERT INTO cross_border_consent (userId, action, noticeVersion, textLang, at, recipient, source) VALUES (?, 'withdrawn', 'v', 'en', '2026-12-29T00:00:00.000Z', 'x', 'account_card')").run(id);
+    assert.equal(cardOf({ ...now(), termsVersion: EARLIER }), null);
   }
-  ok('an account that agreed to the version before is not asked again; a new account agrees to the new one');
+  // The card says what changed, in every language of the site.
+  {
+    const { i18n } = await import('../i18n-config');
+    const texts = i18n.locales.map(l => JSON.parse(fs.readFileSync(new URL(`../content/legal/operator-change-texts/${l}.json`, import.meta.url), 'utf8')).accountPage.termsUpdate as Record<string, string>);
+    assert.equal(texts.length, 20);
+    for (const key of ['title', 'change', 'agreeBody']) assert.equal(new Set(texts.map(t => t[key])).size, 20, `${key}: its own words in each language`);
+    for (const t of texts) assert.ok(t.agreeBody.includes(t.agree) && t.required.includes(t.agree), `the text names the button: ${t.agree}`);
+    for (const t of texts) assert.ok(t.change.includes('Credits') && t.change.includes('Skill'), 'it also names what the sign-up credit does not buy');
+  }
+  ok('an account that agreed to the version before is asked once more and told what changed');
   // Which text was on the page: Japanese pages show the English one for now; the desktop app cannot tell.
   const textOf = (id: string) => (getDb().prepare('SELECT textLang FROM terms_agreement WHERE userId = ? ORDER BY id DESC').get(id) as { textLang: string | null }).textLang;
   assert.equal(textOf((await register('ja@example.test', { termsVersion: TERMS_VERSION, lang: 'ja' })).id), 'en');
@@ -368,7 +392,7 @@ if (!intl) {
   const before = records(moved!.id);
   assert.equal(needsTermsConsent(users.findUserById(moved!.id)!), true);
   assert.deepEqual(await asked(moved!), NEW_PAYMENTS);
-  assert.deepEqual(consentCard(users.findUserById(moved!.id)!), {}, 'stopped at payment, so the card is there');
+  assert.deepEqual(consentCard(users.findUserById(moved!.id)!), { update: true }, 'stopped at payment, so the card is there');
   assert.equal(await post(POST, { action: 'agree', version: TERMS_VERSION }, createSession(moved!.id).token), 200);
   assert.deepEqual(records(moved!.id), [before[0], [TERMS_VERSION, stored(moved!.id)[1], COMPANY, 'account_card']]);
   assert.throws(() => getDb().prepare("UPDATE terms_agreement SET termsVersion = 'x'").run(), /never changed/);

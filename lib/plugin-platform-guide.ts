@@ -1,3 +1,6 @@
+import { mailLinkOrigin } from '@/lib/site-config';
+import { brandName } from '@/lib/brand';
+
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -33,7 +36,7 @@ export const PLATFORM_GUIDE = {
       '先在开发者中心完成免费资格审核，再生成投稿令牌并在本机临时环境变量 AWD_PLUGIN_TOKEN 中提供，不写入源码、Agent 指令或 zip。合法包仍进入 pending，等待人工审核与签名。开发安装、模拟器通过及 CLI 校验均不代表已上架或获准执行后端代码。',
     ],
     agentTitle: '交给 Agent 的完整任务指令',
-    agent: `请基于下载的 AI WorkDeck Web 插件模板实现我的需求：[填写功能、输入、输出与验收标准]。
+    agent: `请基于下载的 ${brandName('zh')} Web 插件模板实现我的需求：[填写功能、输入、输出与验收标准]。
 先读 README.md、sdk/plugin-sdk/awd-plugin-sdk.d.ts 和 manifest.schema.json，再规划最小权限。SDK 1.6 新能力需要尚未发版的新宿主；不要把模拟器成功当作现有客户端兼容证明。
 只改插件目录。保留 scripts/ 与 sdk/plugin-sdk/ 相对结构；不要改 SDK 来绕过权限。界面遵循 --awd-* 主题变量、键盘可达、窄侧栏及明暗主题。
 先按功能选择界面：轻量插件用 contributes.views: []；需要侧栏、工作区或两者时明确声明对应视图。只有已声明 workspace 才调用 awd.ui.openWorkspace()，并处理 unavailable/unknown_method；不为皮肤强加左侧按钮或标签。需要设置时区分 installation/user/project。用户密钥只通过宿主 connections 流程，不能进 iframe、日志、仓库或包。
@@ -59,7 +62,7 @@ export const PLATFORM_GUIDE = {
       'Complete the free developer eligibility review and generate a submission token in the developer center. Supply it through the local AWD_PLUGIN_TOKEN environment variable. Never put it in source, Agent prompts or packages. Valid submissions remain pending human review and signing; passing local validation is not marketplace approval.',
     ],
     agentTitle: 'Complete task to give your Agent',
-    agent: `Implement this requirement using the downloaded AI WorkDeck Web plugin template: [feature, inputs, outputs, acceptance criteria].
+    agent: `Implement this requirement using the downloaded ${brandName('en')} Web plugin template: [feature, inputs, outputs, acceptance criteria].
 Read README.md, sdk/plugin-sdk/awd-plugin-sdk.d.ts and manifest.schema.json first. Use minimum permissions. SDK 1.6 platform features require the unreleased new host; simulator success does not prove installed-client support.
 Edit only this plugin. Preserve scripts/ and sdk/plugin-sdk/ layout. Do not modify the SDK to bypass checks. Support --awd-* theme tokens, keyboard interaction, narrow panels and light/dark themes.
 Choose UI by function: contributes.views: [] for lightweight plugins, or explicitly declare sidebar, workspace, or both. Call awd.ui.openWorkspace() only for a declared workspace and handle unavailable/unknown_method. Do not add rail buttons or tabs to themes. Declare installation/user/project settings as needed. Credentials must use trusted host connections; never put tokens in the iframe, logs, repository or zip.
@@ -79,5 +82,5 @@ python3 -m http.server 8000
 # Do not paste credentials into source or an Agent prompt.
 node scripts/plugin-dev.mjs install --endpoint http://127.0.0.1:PORT --project-id PROJECT_ID --folder-id FOLDER_ID
 # Explicit marketplace submission only; provide AWD_PLUGIN_TOKEN locally.
-node scripts/plugin-dev.mjs submit . --endpoint https://www.aiworkdeck.com/api/plugins --price-cents 0
-node scripts/plugin-dev.mjs submissions --endpoint https://www.aiworkdeck.com/api/plugins`;
+node scripts/plugin-dev.mjs submit . --endpoint ${mailLinkOrigin('cn')}/api/plugins --price-cents 0
+node scripts/plugin-dev.mjs submissions --endpoint ${mailLinkOrigin('cn')}/api/plugins`;

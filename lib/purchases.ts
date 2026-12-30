@@ -1,10 +1,11 @@
 import { PRO_INCLUDED_FEATURES } from './subscription';
+import { SELLS_ITEMS } from './features';
 import type Database from 'better-sqlite3';
 import { getDb, withTransaction } from './db';
 import { getSkill } from './skills-store';
 import { localizeSkill } from './skill-en';
 import { getPlugin } from './plugins-store';
-import { FEATURE_PRODUCTS, getFeatureProduct } from './products';
+import { FEATURE_PRODUCTS, getFeatureProduct, isFreeFeature } from './products';
 import { FREE_CREDIT_RULE_DATE } from './site-config';
 import { findUserById, isDeletedUser } from './users';
 import { AUTHOR_PERCENT, termsOf } from './order-terms';
@@ -76,7 +77,7 @@ export function resolveSku(skuId: string): ResolvedSku | null {
       skuId,
       itemName: skill.name,
       itemNameEn: localizeSkill(skill, 'en').name,
-      priceCents: skill.priceCents ?? 0,
+      priceCents: SELLS_ITEMS ? skill.priceCents ?? 0 : 0,
       creatorUserId: skill.authorId,
     };
   }
@@ -88,7 +89,7 @@ export function resolveSku(skuId: string): ResolvedSku | null {
       skuId,
       itemName: plugin.name,
       itemNameEn: plugin.name,
-      priceCents: plugin.priceCents ?? 0,
+      priceCents: SELLS_ITEMS ? plugin.priceCents ?? 0 : 0,
       creatorUserId: plugin.authorId,
     };
   }
@@ -128,7 +129,7 @@ export function validatePurchaseSku(
 }
 
 /**
- * 分成：创作者按百分比（默认 70%）向下取整（分），余数归平台，两者之和恒等于总价。
+ * 分成：创作者得 pricing.json 的 authorPercent（默认品牌 70%），向下取整（分），余数归平台，两者之和恒等于总价。
  * 全程整数运算，无浮点误差。feature 类无创作者 → 平台 100%。
  */
 export function computeSplit(
@@ -184,6 +185,7 @@ export function listEntitlements(userId: string): EntitlementRow[] {
   }
   // 对所有账户免费的功能：不写库，读的时候补上，已发布的桌面端据此解锁
   for (const { key: feature } of FEATURE_PRODUCTS) {
+    if (!isFreeFeature(feature)) continue;
     const existing = rows.find(e => e.feature === feature);
     if (!existing) rows.push({ feature, orderId: 'free', createdAt: `${FREE_CREDIT_RULE_DATE}T00:00:00.000Z`, expiresAt: null });
     else existing.expiresAt = null;

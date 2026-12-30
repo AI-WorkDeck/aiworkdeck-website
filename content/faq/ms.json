@@ -52,7 +52,7 @@
         {
           "id": "training",
           "q": "Adakah bahan kes saya akan digunakan untuk melatih model?",
-          "a": "Tidak. AI WorkDeck menggunakan model AI sedia ada, dan kami tidak sekali-kali melatih model menggunakan bahan anda. “Memori” hanyalah nota yang boleh dibaca dan disunting mengenai keutamaan, fakta kes dan pengalaman kerja anda, yang diberikan kepada model sebagai rujukan pada kali seterusnya. Model itu sendiri tidak berubah.\n\nDi laman tanah besar China, permintaan AI platform melalui pelayan AI WorkDeck ke Alibaba Cloud Model Studio (Bailian); di laman antarabangsa, AI platform menggunakan OpenRouter. Setiap perkhidmatan mengendalikan permintaan di bawah dasar privasinya sendiri dan terma wilayah pemprosesan khusus bagi setiap model. Bagi bahan yang amat sensitif, anda boleh beralih kepada model tempatan atau mempertimbangkan hos sendiri.",
+          "a": "Tidak. [[brand]] menggunakan model AI sedia ada, dan kami tidak sekali-kali melatih model menggunakan bahan anda. “Memori” hanyalah nota yang boleh dibaca dan disunting mengenai keutamaan, fakta kes dan pengalaman kerja anda, yang diberikan kepada model sebagai rujukan pada kali seterusnya. Model itu sendiri tidak berubah.\n\nDi laman tanah besar China, permintaan AI platform melalui pelayan [[brand]] ke Alibaba Cloud Model Studio (Bailian); di laman antarabangsa, AI platform menggunakan OpenRouter. Setiap perkhidmatan mengendalikan permintaan di bawah dasar privasinya sendiri dan terma wilayah pemprosesan khusus bagi setiap model. Bagi bahan yang amat sensitif, anda boleh beralih kepada model tempatan atau mempertimbangkan hos sendiri.",
           "href": "/en/legal/privacy",
           "linkLabel": "Maklumat privasi dan perkhidmatan model"
         },
@@ -123,7 +123,7 @@
         {
           "id": "regions",
           "q": "Adakah laman tanah besar China, antarabangsa dan AS berkongsi akaun dan data?",
-          "a": "Laman tanah besar China, aiworkdeck.com, beroperasi secara berasingan daripada laman luar negara; akaun dan data dalam talian tidak dikongsi. workdeck.ai dan aiworkdeck.us ialah sistem luar negara yang sama dan berkongsi data pengguna.\n\nSambungkan aplikasi desktop ke laman tempat anda mendaftar dan menambah nilai. Menukar bahasa laman web tidak memindahkan akaun, baki atau projek setempat anda.",
+          "a": "Laman tanah besar China, [[web.cn]], beroperasi secara berasingan daripada laman luar negara; akaun dan data dalam talian tidak dikongsi. [[web.intl]] dan [[web.us]] ialah sistem luar negara yang sama dan berkongsi data pengguna.\n\nSambungkan aplikasi desktop ke laman tempat anda mendaftar dan menambah nilai. Menukar bahasa laman web tidak memindahkan akaun, baki atau projek setempat anda.",
           "href": "/en/start",
           "linkLabel": "Pemasangan dan pemilihan wilayah"
         }

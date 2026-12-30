@@ -6,6 +6,7 @@ import sharp from 'sharp';
 import { QUIZ_TYPE_MAP, type QuizType } from './quiz-data';
 import { PALETTES, CERT_PALETTES, type CertPalette, type Palette } from './certificate';
 import { siteConfig } from './site-config';
+import { brandName } from '@/lib/brand';
 
 /**
  * 「法人格」结果卡出图（dev-board#329）：复用证书管线（SVG → sharp(librsvg) → PNG），
@@ -101,7 +102,7 @@ function layoutSeal(m: CardModel, p: Palette): string {
   <text x="540" y="980" text-anchor="middle" font-family="${SANS}" font-size="26" letter-spacing="2" fill="${p.metal}">${esc(m.rarityLine)}</text>
 
   ${qrBlock(m, p, 330, 1052)}
-  <text x="540" y="1354" text-anchor="middle" font-family="${SANS}" font-size="19" letter-spacing="2" fill="${p.ink}" fill-opacity="0.35">AI WorkDeck · ${esc(m.disclaimer)}</text>
+  <text x="540" y="1354" text-anchor="middle" font-family="${SANS}" font-size="19" letter-spacing="2" fill="${p.ink}" fill-opacity="0.35">${esc(brandName('en'))} · ${esc(m.disclaimer)}</text>
 </svg>`;
 }
 
@@ -130,7 +131,7 @@ function layoutEditorial(m: CardModel, p: Palette): string {
   <text x="130" y="962" font-family="${SANS}" font-size="26" letter-spacing="2" fill="${p.metal}">${esc(m.rarityLine)}</text>
 
   ${qrBlock(m, p, 130, 1052)}
-  <text x="130" y="1340" font-family="${SANS}" font-size="19" letter-spacing="2" fill="${p.ink}" fill-opacity="0.35">AI WorkDeck · ${esc(m.disclaimer)}</text>
+  <text x="130" y="1340" font-family="${SANS}" font-size="19" letter-spacing="2" fill="${p.ink}" fill-opacity="0.35">${esc(brandName('en'))} · ${esc(m.disclaimer)}</text>
 </svg>`;
 }
 
@@ -161,7 +162,7 @@ function layoutGrand(m: CardModel, p: Palette): string {
   <text x="540" y="990" text-anchor="middle" font-family="${SANS}" font-size="26" letter-spacing="2" fill="${p.metal}">${esc(m.rarityLine)}</text>
 
   ${qrBlock(m, p, 330, 1060)}
-  <text x="540" y="1352" text-anchor="middle" font-family="${SANS}" font-size="19" letter-spacing="2" fill="${p.ink}" fill-opacity="0.35">AI WorkDeck · ${esc(m.disclaimer)}</text>
+  <text x="540" y="1352" text-anchor="middle" font-family="${SANS}" font-size="19" letter-spacing="2" fill="${p.ink}" fill-opacity="0.35">${esc(brandName('en'))} · ${esc(m.disclaimer)}</text>
 </svg>`;
 }
 

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import JSZip from 'jszip';
-import {GUEST_SCOPE, openWorkspace} from './storage.js';
+import {GUEST_SCOPE, openWorkspace, listScopes} from './storage.js';
 
 /**
  * Local data is partitioned by signed-in account. The partition name is a salted SHA-256
@@ -33,33 +33,55 @@ export async function resolveScope(fetcher = globalThis.fetch.bind(globalThis), 
   throw lastError;
 }
 
-/** Bundles every DOCX of one scope (grouped by project) into a ZIP for backup before deletion. */
+/** Bundles every DOCX of one scope (grouped by project, recently deleted ones apart) into a ZIP for backup before deletion. */
 export async function exportScopeZip(scope, {indexedDB} = {}) {
   const workspace = await openWorkspace({indexedDB, scope});
   try {
     const zip = new JSZip(), used = new Set();
     let count = 0;
-    for (const project of await workspace.listProjects()) {
-      for (const file of await workspace.listFiles(project.id)) {
-        let path = `${project.name}/${file.name}`;
-        for (let n = 2; used.has(path); n++) path = `${project.name}/${n}-${file.name}`;
-        used.add(path);
-        zip.file(path, file.bytes);
-        count++;
-      }
-    }
+    const add = (folder, file) => {
+      let path = `${folder}/${file.name}`;
+      for (let n = 2; used.has(path); n++) path = `${folder}/${n}-${file.name}`;
+      used.add(path);
+      zip.file(path, file.bytes);
+      count++;
+    };
+    for (const project of await workspace.listProjects()) for (const file of await workspace.listFiles(project.id)) add(project.name, file);
+    for (const file of await workspace.listDeletedFiles()) add('Recently deleted', file);
     return {count, bytes: count ? await zip.generateAsync({type: 'uint8array'}) : null};
   } finally { workspace.close(); }
 }
 
-/** Number of documents stored in a scope (0 means nothing would be lost by deleting it). */
+/** Number of documents stored in a scope, recently deleted ones included (0 means nothing would be lost by deleting it). */
 export async function countScopeFiles(scope, {indexedDB} = {}) {
   const workspace = await openWorkspace({indexedDB, scope});
   try {
-    let count = 0;
+    let count = (await workspace.listDeletedFiles()).length;
     for (const project of await workspace.listProjects()) count += (await workspace.listFiles(project.id)).length;
     return count;
   } finally { workspace.close(); }
+}
+
+/**
+ * Documents a guest left in this browser (dev-board#2607), not counting the example the workbench
+ * creates on a first visit while it is still untouched. Read-only; never creates the guest store.
+ * Guest documents are not merged into an account: the signed-in page only says they exist.
+ */
+export async function countGuestDocuments({indexedDB, sampleNames = []} = {}) {
+  if (!(await listScopes({indexedDB})).includes(GUEST_SCOPE)) return 0;
+  const workspace = await openWorkspace({indexedDB, scope: GUEST_SCOPE});
+  try {
+    let count = 0;
+    for (const project of await workspace.listProjects()) {
+      for (const file of await workspace.listFiles(project.id)) if (!(file.version === 1 && sampleNames.includes(file.name))) count++;
+    }
+    return count;
+  } finally { workspace.close(); }
+}
+
+/** Whether a signed-in page should say that guest documents exist: yes, unless dismissed at this count or more. */
+export function guestNoticeDue({scope, count, dismissed}) {
+  return scope !== GUEST_SCOPE && count > 0 && !(count <= dismissed);
 }
 
 /**

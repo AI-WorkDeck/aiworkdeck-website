@@ -649,7 +649,7 @@ console.log('\n[5] 可退现口径 + 不发会员赠送（与微信单对照）'
         channel: siteConfig.paymentChannel,
         currency: siteConfig.currency,
     });
-    // Only accounts from before 2027-01-05 have levels and the bonus
+    // Only accounts from before FREE_CREDIT_RULE_DATE have levels and the bonus
     fs.writeFileSync('data/users.json', JSON.stringify(JSON.parse(fs.readFileSync('data/users.json', 'utf8')).map((u: { id: string }) => u.id === accountB ? { ...u, createdAt: '2026-12-01T00:00:00.000Z' } : u)));
     settleOrderPaid(wxNo, { transactionId: 'ctrl-1' });
     const ctrlGift = getDb()

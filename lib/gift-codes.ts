@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { getDb, withTransaction } from './db';
 import { grantCredits } from './wallet';
-import { isFreeFeature } from './products';
+import { getFeatureProduct, isFreeFeature } from './products';
 import { getSkill } from './skills-store';
 import { getPlugin } from './plugins-store';
 import { mapUsernamesByIds } from './users';
@@ -80,6 +80,7 @@ export function normalizeCode(input: unknown): string | null {
  */
 export function isGrantableFeature(feature: unknown): feature is string {
   if (typeof feature !== 'string' || !feature || feature.length > 128) return false;
+  if (getFeatureProduct(feature)) return !isFreeFeature(feature);
   if (feature.startsWith('skill:')) return !!getSkill(feature.slice('skill:'.length));
   if (feature.startsWith('plugin:')) {
     const plugin = getPlugin(feature.slice('plugin:'.length));

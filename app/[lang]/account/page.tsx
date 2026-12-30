@@ -32,6 +32,7 @@ import { MembershipSection } from './MembershipSection';
 import { hasLevels } from '@/lib/membership';
 import { servicePrices } from '@/lib/service-prices';
 import { fillAmounts, shortAmount } from '@/lib/saas-pricing';
+import { amountMinor, amountText } from '@/lib/top-up';
 import { DesktopConnectSection } from './DesktopConnectSection';
 import { TeamSection } from './TeamSection';
 import { PurchasesSection } from './PurchasesSection';
@@ -42,7 +43,7 @@ import { paymentClosedNote } from '@/components/pricing/PaymentClosedNote';
 import { TermsConsentCard } from './TermsConsentCard';
 import { CrossBorderConsent } from './CrossBorderConsent';
 import { consentCard, crossBorderState, needsCrossBorderConsent, needsTermsConsent, termsCardHidden, TERMS_VERSION } from '@/lib/terms-consent';
-import { PREVIOUS_COMPANY, previousVersionOf } from '@/content/legal/previous-intl';
+import { PREVIOUS_COMPANY, previousVersionOf } from '@/lib/operator-change.generated';
 import { previousTextsPath } from '@/content/legal/previous-link';
 import { legalShownIn } from '@/content/legal/shown-language';
 import { BindPhoneGate } from './BindPhoneGate';
@@ -53,6 +54,8 @@ import { codeChannelReady } from '@/lib/login-channel';
 import { captchaClientConfig } from '@/lib/captcha';
 import { NOINDEX } from '@/lib/page-metadata';
 import { refreshBqtSnapshot } from '@/lib/bqt-account';
+import { brand } from '@/lib/brand';
+import { MEMBERSHIP_TIERS, SELLS_ITEMS, SELLS_PRO, SELLS_TOP_UP, SELLS_UNLOCKS } from '@/lib/features';
 import { bqtProRightsUntil } from '@/lib/bqt-member';
 import { accountRequestsEnabled } from '@/lib/account-request-policy';
 import { listOwnRequests, openRequestNotice } from '@/lib/account-requests';
@@ -96,7 +99,7 @@ export default async function AccountPage({
     const { lang } = await params;
     const { next, flow, legacyEmail, review, agree, back, recharge, amount = '' } = await searchParams;
     // 从定价页点「充值」来的：登录后回到这里，由 WalletSection 打开充值窗口
-    const topUp = recharge === '1' && /^[1-9]\d{0,3}$/.test(amount) ? Number(amount) : null;
+    const topUp = recharge === '1' && SELLS_TOP_UP && /^[1-9]\d{0,3}(\.\d{1,2})?$/.test(amount) ? amountMinor(amount) : null;
     const migrateEmail = phoneIsAccount() && legacyEmail === '1';
     const dict = await getDictionary(lang);
     const t = dict.authPage;
@@ -117,8 +120,8 @@ export default async function AccountPage({
                 <div className="gs-glass-stage container mx-auto px-4 max-w-md">
                     {/* 注册前就要知道自己在哪个站注册——注册完再发现走错门，账户已经建在别处了 */}
                     <SiteNotice lang={lang} dict={dict} />
-                    {topUp && <p className="mb-4 text-center text-sm font-semibold text-king-forest">{fillAmounts(t.topUpNext, { amount: shortAmount(topUp * 100) })}</p>}
-                    <AuthForms bqtEnabled={bqtScanEnabled()} lang={lang} dict={dict} next={topUp ? `/${lang}/account?recharge=1&amount=${topUp}` : next} legacyEmail={migrateEmail} codeChannelReady={codeChannelReady()} captcha={captchaClientConfig()} reviewEntry={review === '1'} />
+                    {topUp && <p className="mb-4 text-center text-sm font-semibold text-king-forest">{fillAmounts(t.topUpNext, { amount: shortAmount(topUp) })}</p>}
+                    <AuthForms bqtEnabled={bqtScanEnabled()} lang={lang} dict={dict} next={topUp ? `/${lang}/account?recharge=1&amount=${amountText(topUp)}` : next} legacyEmail={migrateEmail} codeChannelReady={codeChannelReady()} captcha={captchaClientConfig()} reviewEntry={review === '1'} />
                     {/* 直接落到这张登录卡的新用户，此前没有任何去处 */}
                     <p className="mt-6 text-center text-sm text-neutral-gray-medium">
                         {t.newHere}{' '}
@@ -152,9 +155,11 @@ export default async function AccountPage({
     const usedBytes = cloudUsedBytes(user.id);
     // 云端这张卡给用着云空间或欠着费的账户看；后付费一开放（AWD_POSTPAID_ENABLED）人人都看得到；欠费和已冻结的有清理期限，排在最前
     const cloudUrgent = postpaid.cloudAccess.frozen || postpaid.billing.debtCents > 0;
-    const cloudInUse = !cloudUrgent && (postpaid.billing.accepted || postpaid.billing.acceptEnabled || !!usedBytes);
-    const showLevels = hasLevels(user.createdAt);
-    const showPurchases = listUserPurchases(user.id).length > 0 || earningsSummary(user.id).totalCents > 0;
+    // Another brand shows the terms for paid cloud space only when its server sells it (AWD_POSTPAID_ENABLED).
+    const offersPostpaid = brand.isDefault || (SELLS_TOP_UP && postpaid.billing.acceptEnabled);
+    const cloudInUse = offersPostpaid && !cloudUrgent && (postpaid.billing.accepted || postpaid.billing.acceptEnabled || !!usedBytes);
+    const showLevels = MEMBERSHIP_TIERS && hasLevels(user.createdAt);
+    const showPurchases = (SELLS_ITEMS || SELLS_UNLOCKS) && (listUserPurchases(user.id).length > 0 || earningsSummary(user.id).totalCents > 0);
     const introOffer = getProIntroQuote(getDb(), user.id);
 
     const transfer = crossBorderState(user.id);
@@ -181,7 +186,7 @@ export default async function AccountPage({
 
                 {transfer && <CrossBorderConsent lang={lang} copy={ta.termsConsent} withdrawnOn={transfer.action === 'withdrawn' ? formatJoined(transfer.at, lang) : undefined} />}
 
-                {/* 北京公富的老账户暂不开放换约时，代替同意卡片的一句 */}
+                {/* 境内公司的老账户暂不开放换约时，代替同意卡片的一句 */}
                 {!card && needsCrossBorderConsent(user) && (
                     <p lang={legalShownIn(lang) ? 'en' : undefined} dir={legalShownIn(lang) ? 'ltr' : undefined} className="mb-6 max-w-3xl rounded-xl border border-king-forest/25 bg-white p-5 text-sm leading-relaxed text-neutral-gray-dark">{ta.termsConsent.staysPut}</p>
                 )}
@@ -190,6 +195,7 @@ export default async function AccountPage({
                     <TermsConsentCard
                         lang={lang}
                         copy={ta.termsConsent}
+                        update={card.update && ta.termsUpdate}
                         version={TERMS_VERSION}
                         required={agree === '1'}
                         back={back}
@@ -230,7 +236,7 @@ export default async function AccountPage({
                     <WalletSection lang={lang} dict={dict} prices={servicePrices(dict.pricingPage, lang)} paymentClosed={paymentClosed} />
                 </div>
 
-                <SubscriptionSection
+                {(SELLS_PRO || bqtMember) && <SubscriptionSection
                     lang={lang}
                     dict={dict}
                     entitlement={listEntitlements(user.id).find(e => e.feature === 'pro') ?? null}
@@ -239,7 +245,7 @@ export default async function AccountPage({
                     bqtMember={bqtMember}
                     introOffer={introOffer}
                     paymentClosed={paymentClosed}
-                />
+                />}
 
                 {/* 桌面连接（AWD Key） */}
                 <GroupHeading>{ta.groupStart}</GroupHeading>
@@ -264,7 +270,7 @@ export default async function AccountPage({
                 <GroupHeading>{ta.groupCreate}</GroupHeading>
                 <div className="mb-6 rounded-xl border border-neutral-gray-light bg-white p-5">
                     <h2 className="text-xl font-semibold text-neutral-dark-bg">{ta.developerCenterTitle}</h2>
-                    <p className="my-3 text-sm text-neutral-gray-medium">{ta.developerCenterDesc}</p>
+                    {SELLS_ITEMS ? <p className="my-3 text-sm text-neutral-gray-medium">{ta.developerCenterDesc}</p> : <div className="my-3" />}
                     <Link href={`/${lang}/plugins/developer`}><Button variant="accent" size="sm">{ta.developerCenterCta}</Button></Link>
                 </div>
                 <div id="creations" className="scroll-mt-28">

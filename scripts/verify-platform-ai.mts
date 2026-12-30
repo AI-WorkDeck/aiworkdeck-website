@@ -96,7 +96,8 @@ await check('qwen4-max is listed with its price and hint, thinking off unless as
   assert.equal(ask(q4).enable_thinking,false);assert.equal(ask(model).enable_thinking,false);assert.equal(ask(q4,{enable_thinking:true}).enable_thinking,true);
 }));
 await check('no mainland default is ever qwen4-max: normal, qwen3.8-max gone, qwen4-max alone',async()=>{
-  const {defaultAiModel}=await import('@/lib/ai-models');
+  const menu=await import('@/lib/ai-models'),{aiRegion}=await import('@/lib/platform-ai/ai-region');
+  const defaultAiModel=()=>menu.defaultAiModel(aiRegion(new Headers()));
   const defaults=async(u=user())=>[(await (await modelsFor(u)).json()).defaultModel,(await (await keyRoute(accountRequest(u))).json()).defaultModel,(await defaultAiModel()).id];
   await withQwen4(['qwen4-max','qwen3.8-max','glm-5.3'],async()=>{
     assert.deepEqual(await defaults(),['qwen3.8-max','qwen3.8-max','qwen3.8-max']);
