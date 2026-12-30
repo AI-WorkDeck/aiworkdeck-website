@@ -10,6 +10,7 @@ import { i18n } from '@/i18n-config';
 import type { LegalDocument } from '@/content/legal/types';
 import { loadLegalDoc } from '@/content/legal';
 import { brandTexts } from '@/lib/brand-text';
+import { CONTENT_CHECK_MODEL } from '@/lib/platform-ai/content-check';
 import { AI_MODELS_ABROAD, AI_MODELS_MAINLAND, aiModels, aiModelsPath } from '@/content/legal/ai-models-cn';
 import { BAILIAN_CHAT_MODELS } from '@/lib/platform-ai/config';
 import { CN_ADDED, CN_FAQ_LOCAL, CN_FAQ_RETENTION, CN_FAQ_TRAINING, CN_TERMS_CHANGES, cnFaq, RETURNED_CONTENT } from '@/content/legal/returned-content-cn';
@@ -309,7 +310,7 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
         for (const x of [on, after]) assert.deepEqual([x.docs['terms new'], x.docs['terms current'], x.notes[0], x.links[0]], [off.docs['terms new'], off.docs['terms current'], off.notes[0], off.links[0]], `${lang}: the terms do not change`);
         // The list: one paragraph, one more use of the default model, and the date.
         const list = on.models!, old = off.models!, day = zh ? '2027 年 1 月 7 日' : '7 January 2027';
-        assert.ok(list.updated.includes(zh ? '2027 年 1 月 6 日' : '6 January 2027') && 'text' in list.blocks[2] && list.blocks[2].text.includes(day) && list.blocks[2].text.includes('Qwen3.8-Max'));
+        assert.ok(list.updated.includes(zh ? '2027 年 1 月 6 日' : '6 January 2027') && 'text' in list.blocks[2] && list.blocks[2].text.includes(day) && list.blocks[2].text.includes('Qwen3.8-Flash') && AI_MODELS_MAINLAND.includes(CONTENT_CHECK_MODEL));
         assert.deepEqual(JSON.parse(JSON.stringify(list.blocks.filter((_, i) => i !== 2)).replace(zh ? '；个人助理内容检查' : '; content checks of the personal assistant', '')), old.blocks, `${lang}: the rest of the list`);
         const news = on.announcement!, text = news.paragraphs.join();
         assert.ok(news.date === published && text.includes(day) && ['privacy', 'mobile-privacy', 'ai-models'].every(p => text.includes(`(/${lang}/legal/${p})`)) && !/[{}]|undefined/.test(text) && /现行版本|current versions/.test(text) && !/现行版本|current versions/.test(after.announcement!.paragraphs.join()), `${lang}: announcement`);

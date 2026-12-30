@@ -16,7 +16,7 @@ interface ModelCheck {
     privacy: [string, string, string][];
     mobile: [string, string, string][];
     note: string; mobileNote: string;
-    /** 《平台 AI 模型与接收方名单》：「发送什么」之后加一段，默认模型的用途加一项。 */
+    /** 《平台 AI 模型与接收方名单》：「发送什么」之后加一段，所用模型的用途加一项。 */
     list: string; listUse: [string, string]; listUpdated: string;
 }
 
@@ -35,8 +35,8 @@ const TEXT: Record<'zh' | 'en', ModelCheck> = {
         ],
         note: '本次更新第二条、第五条和第六条：写明个人助理的安全检查除按规则外，还会经阿里云百炼由平台使用的大模型判断提问和回答是否违法，并写明发送的内容范围；检查日志增加回答的内容编号，以及由规则还是模型作出判断。其他内容不变。',
         mobileNote: '本次更新第八条：写明为履行内容安全义务，个人助理的提问和回答还会经阿里云百炼由平台使用的大模型判断是否违法，并写明发送的内容范围。其他内容不变。',
-        list: '**个人助理的内容检查：** 自 {effective}起，你在手机端使用个人助理时，我们还会将你的提问和助理的回答逐条发送至下列第一类模型，默认是 Qwen3.8-Max，判断是否违法。只发送该条正文，不另外附带历史对话、账户信息、项目资料或文件；规则已能确定应当拦截的不发送。',
-        listUse: ['对话，默认模型；自动写作审读', '对话，默认模型；自动写作审读；个人助理内容检查'],
+        list: '**个人助理的内容检查：** 自 {effective}起，你在手机端使用个人助理时，我们还会将你的提问和助理的回答逐条发送至下列第一类模型中的 Qwen3.8-Flash，判断是否违法。只发送该条正文，不另外附带历史对话、账户信息、项目资料或文件；规则已能确定应当拦截的不发送。',
+        listUse: ['网页版；手机采集整理；自动写作审读。不在菜单里', '网页版；手机采集整理；自动写作审读；个人助理内容检查。不在菜单里'],
         listUpdated: '更新日期：{published}',
     },
     en: {
@@ -53,8 +53,8 @@ const TEXT: Record<'zh' | 'en', ModelCheck> = {
         ],
         note: 'This update changes clauses 2, 5 and 6. It states that the safety checks of the personal assistant use rules and also a large language model on Alibaba Cloud Model Studio, which judges whether questions and answers are illegal, and what is sent for this. The check logs also record the content number of the answer and whether a rule or a model decided. Nothing else changes.',
         mobileNote: 'This update changes section 8. It states that, to meet content-safety obligations, a large language model on Alibaba Cloud Model Studio also judges whether questions and answers of the personal assistant are illegal, and what is sent for this. Nothing else changes.',
-        list: '**Content checks of the personal assistant:** from {effective}, when you use the personal assistant on the phone, we also send each of your questions and each answer to a Group 1 model below, by default Qwen3.8-Max, to judge whether it is illegal. We send only the text of that question or answer and do not attach conversation history, account information, project materials or files; what the rules already settle must be blocked is not sent.',
-        listUse: ['Chat (default model); review of automatic writing', 'Chat (default model); review of automatic writing; content checks of the personal assistant'],
+        list: '**Content checks of the personal assistant:** from {effective}, when you use the personal assistant on the phone, we also send each of your questions and each answer to Qwen3.8-Flash, a Group 1 model below, to judge whether it is illegal. We send only the text of that question or answer and do not attach conversation history, account information, project materials or files; what the rules already settle must be blocked is not sent.',
+        listUse: ['Web version; sorting of phone captures; review of automatic writing. Not in the menu', 'Web version; sorting of phone captures; review of automatic writing; content checks of the personal assistant. Not in the menu'],
         listUpdated: 'Updated {published}',
     },
 };

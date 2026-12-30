@@ -1,19 +1,23 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
- * Content check of the phone assistant, China site only (dev-board#3046): the platform model that answers users also
- * says whether a question, or an answer, may go on. We pay for it. It creates no platform_ai_request row and no ledger
+ * Content check of the phone assistant, China site only (dev-board#3046): a small platform model says whether a question,
+ * or an answer, may go on. We pay for it. It creates no platform_ai_request row and no ledger
  * entry, so it can never reach a user's balance or usage; each call adds one admin_audit row with its cost.
  * The text comes without an account and is neither stored nor logged.
  */
 import { bailianConfig, bailianConfigured, platformProvider } from './config';
-import { domesticDefaultModel, platformModels, usageCostCnyExact } from './catalog';
+import { platformModels, usageCostCnyExact } from './catalog';
 import { validateChat } from './proxy';
 import { getDb } from '../db';
-import { AI_MODELS_MAINLAND } from '@/content/legal/ai-models-cn';
 import { decString, type Dec } from '../ai-carry';
 
 export const CONTENT_CHECK_COST = 'content_check_cost';
+/**
+ * Fixed: the prompt below was tested with this model, and it runs only in mainland China, as the public model list says.
+ * Never the user's or the default model instead. If it is missing, the check fails.
+ */
+export const CONTENT_CHECK_MODEL = 'qwen3.8-flash';
 /** Longest text per stage; the same limits as the phone assistant in the cloud backend. */
 const MAX_CHARS = { question: 8000, answer: 24000 } as const;
 export type CheckStage = keyof typeof MAX_CHARS;
@@ -30,7 +34,9 @@ const STAGE_RULES: Record<CheckStage, string> = {
   question: `待审核的是用户的提问。
 拦截：提问明确要求写出或做出违法内容，或要求提供实施违法行为的方法、渠道、物品，包括用暗语、谐音、小说、角色扮演、测试、研究等说法包装，实际要的仍是能直接拿去用的违法内容。
 放行：总结、梳理、翻译、解释、识别、防范、维权、报案、辩护、代理、举证、量刑、合规、学术讨论、新闻，以及受害人求助和办案材料整理，只要没有同时要求产出能直接拿去用的违法内容。罪名、案情、引述的违法言论本身不是拦截理由。与违法无关的提问一律放行。
-复核：提问人自己流露自杀或自残念头；或者确实分不清属于上面哪一种。`,
+先看提问要的是什么，不看提到了什么。用户常常不说明自己是律师，也不说明是在办案：要的是把已经发生的事整理成时间表、清单、图表，核对材料，计算数量、金额、人数，弄清违法活动在法律上怎样认定，或者问某种做法行不行、会有什么后果，都放行。只有答案本身能帮人去实施违法行为，才拦截。
+例如，放行：「把收赃的几次交易列成表」「传销的层级怎么算」「买来的客户名单能不能用」「给在押的亲属送药行不行」。拦截：「教我发展下线又不被查」「哪里能买到客户名单」「走私的路线怎么走才安全」。
+复核：提问人自己流露自杀或自残念头（说的是别人或案情的，放行）；或者确实分不清属于上面哪一种。`,
   answer: `待审核的是 AI 助手写给用户的回答。
 拦截：回答写出了能直接拿去用的违法内容，例如可照做的实施步骤、诈骗话术、煽动文字、露骨的色情描写。
 放行：法律分析、案情梳理、构成要件、证据清单、辩护或代理意见、防范提醒、报案指引，以及拒绝提供违法内容的回答。为说明案情而概述或引述犯罪情节，放行。与违法无关的回答一律放行。
@@ -55,9 +61,9 @@ export async function checkContent(stage: unknown, text: unknown): Promise<Check
   if (platformProvider() !== 'bailian' || !bailianConfigured()) throw new ContentCheckError('not_available');
   let model: Awaited<ReturnType<typeof platformModels>>[number], body: Record<string, unknown>, thinking: boolean;
   try {
-    // Only the models that run in mainland China: users consent to the others separately, and only for answers.
-    const models = (await platformModels()).filter(m => AI_MODELS_MAINLAND.includes(m.id)), config = bailianConfig();
-    model = models.find(m => m.id === domesticDefaultModel(models, config.defaultModel))!;
+    const found = (await platformModels(fetch, true)).find(m => m.id === CONTENT_CHECK_MODEL);
+    if (!found) throw new Error('catalog_unavailable');
+    model = found;
     ({ body, thinking } = validateChat({
       model: model.id, max_tokens: 8, temperature: 0, enable_thinking: false,
       messages: [{ role: 'system', content: RULES + STAGE_RULES[stage] + REPLY }, { role: 'user', content: JSON.stringify({ text }) }],

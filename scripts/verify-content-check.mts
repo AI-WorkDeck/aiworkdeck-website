@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
 assert.ok(!fs.existsSync('data')&&!fs.existsSync('package.json'),'Use a fresh temporary cwd');
-const MODEL='qwen3.8-max',ABROAD='deepseek-v4.1-flash-1017',CN=process.env.NEXT_PUBLIC_AWD_SITE!=='intl';
-for(const f of ['authorized.json','available.json'])fs.writeFileSync(f,JSON.stringify({workspaceId:'ws-test',models:[MODEL]}));
+const MODEL='qwen3.8-flash',CHAT='qwen3.8-max',CN=process.env.NEXT_PUBLIC_AWD_SITE!=='intl';
+for(const f of ['authorized.json','available.json'])fs.writeFileSync(f,JSON.stringify({workspaceId:'ws-test',models:[MODEL,CHAT]}));
 fs.mkdirSync('data');fs.writeFileSync('data/users.json','[]');
 fs.writeFileSync('data/ai-config.json',JSON.stringify({exchangeRateMode:'manual',exchangeRate:10,marginMultiplier:1.2}));
 Object.assign(process.env,{NEXT_PUBLIC_AWD_SITE:CN?'cn':'intl',NODE_ENV:'production',DASHSCOPE_API_KEY:'synthetic',BAILIAN_BASE_URL:'https://ws-test.cn-beijing.maas.aliyuncs.com/compatible-mode/v1',
@@ -24,7 +24,7 @@ const {NextRequest}=await import('next/server');
 const price=(type:string,amount:number)=>({type,price:String(amount),price_unit:'每百万tokens',time_band:'standard'});
 const raw={model:MODEL,name:'Synthetic',capabilities:['TG','Reasoning'],features:['function-calling'],inference_metadata:{request_modality:['Text'],response_modality:['Text']},model_info:{context_window:1000000,max_input_tokens:991808,max_output_tokens:131072},
   prices:[{range_name:'Default',prices:[price('input_token',10),price('output_token',30),price('input_token_cache',0.5)]}]};
-let listed=[MODEL];
+let listed=[MODEL,CHAT];
 let reply:()=>Response|Promise<Response>=()=>{throw new Error('no reply set');};type Sent={model:string;messages:{role:string;content:string}[]}&Record<string,unknown>;const sent:Sent[]=[];
 globalThis.fetch=async(resource,init)=>{const url=String(resource);assert.ok(url.startsWith('https://ws-test.cn-beijing.maas.aliyuncs.com/'),'Unexpected network blocked');
   if(url.includes('/api/v1/models'))return Response.json({success:true,output:{total:listed.length,models:listed.map(id=>({...raw,model:id}))}});
@@ -65,11 +65,11 @@ await check('the cost is ours and kept apart: no user request, no ledger entry, 
   assert.deepEqual(a,{stage:'answer',model:MODEL,ok:false,costCny:'0.01006',inputTokens:1000,outputTokens:2});assert.deepEqual(n,{stage:'answer',model:MODEL,ok:true,costCny:null});
   assert.equal(count('platform_ai_request'),0);assert.equal(count('wallet_ledger'),0);assert.ok(!JSON.stringify(getDb().prepare('SELECT * FROM admin_audit').all()).includes('独特'));});
 
-await check('a model that runs outside mainland China is never asked',async()=>{
+await check('the check has its own fixed model: without it the check fails, no other model is asked',async()=>{
   const offer=(models:string[])=>{listed=models;for(const f of ['authorized.json','available.json'])fs.writeFileSync(f,JSON.stringify({workspaceId:'ws-test',models}));clearCatalogCache();};
-  try{offer([ABROAD]);assert.deepEqual((await platformModels()).map(m=>m.id),[ABROAD]);reply=says('放行');sent.length=0;
+  try{offer([CHAT]);assert.deepEqual((await platformModels(fetch,true)).map(m=>m.id),[CHAT]);reply=says('放行');sent.length=0;
     assert.deepEqual(await call({action:'content-check',stage:'question',text:'合成文字'}),{status:503,body:{error:'check_failed'}});assert.equal(sent.length,0);
-  }finally{offer([MODEL]);}
+  }finally{offer([MODEL,CHAT]);}
   assert.equal((await call({action:'content-check',stage:'question',text:'合成文字'})).status,200);assert.equal(sent[0].model,MODEL);});
 
 const user=()=>{const id=randomUUID(),users=JSON.parse(fs.readFileSync('data/users.json','utf8'));users.push({id,username:id,displayName:'T',passwordHash:'unused',createdAt:new Date().toISOString()});fs.writeFileSync('data/users.json',JSON.stringify(users));
