@@ -137,6 +137,10 @@ function handleSiteOptIn(request: NextRequest) {
 export function middleware(request: NextRequest) {
     const pathname = request.nextUrl.pathname;
 
+    if (pathname === '/.well-known/security.txt') {
+        return NextResponse.rewrite(new URL('/api/security-txt', request.url));
+    }
+
     // A part the brand leaves out has no API either.
     if (/^\/api\/(community|quiz)\//.test(pathname) && !isOffered(pathname.slice(4))) return NextResponse.json({ error: 'not_found' }, { status: 404 });
     if (pathname.startsWith('/api/quiz/')) return NextResponse.next();
@@ -230,6 +234,7 @@ export function middleware(request: NextRequest) {
 export const config = {
     matcher: [
         '/((?!api|_next/static|_next/image|\\.well-known/|web/assets/|web/editor/|web/licenses/|favicon.ico|robots.txt|sitemap.xml|llms.txt|og.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4|webm)$).*)',
+        '/.well-known/security.txt',
         '/api/admin/:path*',
         '/api/community/:path*',
         '/api/quiz/:path*',
