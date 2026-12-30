@@ -33,6 +33,8 @@ export async function POST(request: NextRequest) {
     const cloud = await openCloud(user, request);
     if (!cloud) return json({ items: [], hasMore: false });
     const data = await cloud.call(path, body);
+    // An answer without a list is not "no projects": the person would close the account without being told of them.
+    if (action === 'list' && !(Array.isArray(data.items) && typeof data.hasMore === 'boolean')) throw new CloudUnavailable();
     return cloud.keep(json(action === 'list' ? { items: data.items, hasMore: data.hasMore } : {}));
   } catch (e) {
     if (e instanceof WebError) return json({ error: e.code }, e.status);

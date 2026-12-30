@@ -1319,6 +1319,7 @@
     "dangerInviteChooseFor": "「{project}」を引き継ぐ同僚を選択",
     "dangerInviteChoose": "同僚を選択",
     "dangerInvite": "引き継ぎを依頼",
+    "dangerProjectsKept": "クラウド上のプロジェクトを読み込めませんでした。プロジェクトがある場合は残し、当社が所有者を確認します。",
     "dangerProjectsAccepted": "クラウド上のプロジェクトに関する手続きを受け付け、処理しています。",
     "joinedAt": "参加日",
     "editProfile": "プロフィールを編集",

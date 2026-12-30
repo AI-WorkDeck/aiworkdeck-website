@@ -81,6 +81,7 @@
     "dangerInviteChooseFor": "為「{project}」選擇接手的同事",
     "dangerInviteChoose": "選擇同事",
     "dangerInvite": "邀請接手",
+    "dangerProjectsKept": "未能讀到你的雲端專案。如果有，會先保留，由我們核對歸屬。",
     "dangerProjectsAccepted": "雲端專案的處理已受理，正在進行。",
     "dangerClosedTitle": "帳戶已關閉",
     "dangerCleaning": "帳戶已關閉，剩餘資料正在清理，幾分鐘內完成，不用再操作。",

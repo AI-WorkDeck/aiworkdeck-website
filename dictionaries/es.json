@@ -1359,6 +1359,7 @@
     "dangerInviteChooseFor": "Elegir a un compañero para que se haga cargo de «{project}»",
     "dangerInviteChoose": "Elegir compañero",
     "dangerInvite": "Pedir que se haga cargo",
+    "dangerProjectsKept": "No se pudieron leer tus proyectos en la nube. Si tienes alguno, se conserva hasta que comprobemos a quién pertenece.",
     "dangerProjectsAccepted": "Tu solicitud sobre tus proyectos en la nube se ha aceptado y se está procesando.",
     "joinedAt": "Se unió",
     "editProfile": "Editar perfil",

@@ -1319,6 +1319,7 @@
     "dangerInviteChooseFor": "Chọn đồng nghiệp tiếp nhận “{project}”",
     "dangerInviteChoose": "Chọn đồng nghiệp",
     "dangerInvite": "Mời tiếp nhận",
+    "dangerProjectsKept": "Không đọc được các dự án trên đám mây của bạn. Nếu có, chúng được giữ lại cho đến khi chúng tôi kiểm tra chúng thuộc về ai.",
     "dangerProjectsAccepted": "Yêu cầu của bạn về các dự án trên đám mây đã được tiếp nhận và đang xử lý.",
     "joinedAt": "Đã tham gia",
     "editProfile": "Chỉnh sửa hồ sơ",

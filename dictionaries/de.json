@@ -1349,6 +1349,7 @@
     "dangerInviteChooseFor": "Person für die Übernahme von „{project}“ auswählen",
     "dangerInviteChoose": "Person auswählen",
     "dangerInvite": "Um Übernahme bitten",
+    "dangerProjectsKept": "Ihre Cloud-Projekte konnten nicht gelesen werden. Falls Sie welche haben, bleiben sie erhalten, bis wir geprüft haben, wem sie gehören.",
     "dangerProjectsAccepted": "Ihre Anfrage zu Ihren Cloud-Projekten wurde angenommen und wird bearbeitet.",
     "joinedAt": "Beigetreten",
     "editProfile": "Profil bearbeiten",

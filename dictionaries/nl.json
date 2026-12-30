@@ -1349,6 +1349,7 @@
     "dangerInviteChooseFor": "Kies een collega om “{project}” over te nemen",
     "dangerInviteChoose": "Kies een collega",
     "dangerInvite": "Vragen om over te nemen",
+    "dangerProjectsKept": "Uw cloudprojecten konden niet worden gelezen. Als u die hebt, blijven ze bewaard totdat wij hebben nagegaan van wie ze zijn.",
     "dangerProjectsAccepted": "Uw verzoek over uw cloudprojecten is geaccepteerd en wordt verwerkt.",
     "joinedAt": "Lid geworden",
     "editProfile": "Profiel bewerken",

@@ -1351,6 +1351,7 @@
     "dangerInviteChooseFor": "Scegli un collega che subentri in “{project}”",
     "dangerInviteChoose": "Scegli un collega",
     "dangerInvite": "Chiedi di subentrare",
+    "dangerProjectsKept": "Non è stato possibile leggere i tuoi progetti cloud. Se ne hai, vengono conservati finché non avremo verificato a chi appartengono.",
     "dangerProjectsAccepted": "La tua richiesta sui tuoi progetti cloud è stata accettata ed è in corso.",
     "joinedAt": "Iscritto il",
     "editProfile": "Modifica profilo",

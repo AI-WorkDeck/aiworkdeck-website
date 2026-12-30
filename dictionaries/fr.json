@@ -1359,6 +1359,7 @@
     "dangerInviteChooseFor": "Choisir un collègue pour reprendre « {project} »",
     "dangerInviteChoose": "Choisir un collègue",
     "dangerInvite": "Demander la reprise",
+    "dangerProjectsKept": "Vos projets cloud n'ont pas pu être lus. Si vous en avez, ils sont conservés jusqu'à ce que nous ayons vérifié à qui ils appartiennent.",
     "dangerProjectsAccepted": "Votre demande concernant vos projets cloud a été acceptée et est en cours de traitement.",
     "joinedAt": "Membre depuis",
     "editProfile": "Modifier le profil",

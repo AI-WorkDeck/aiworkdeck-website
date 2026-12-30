@@ -1349,6 +1349,7 @@
     "dangerInviteChooseFor": "Choose a colleague to take over “{project}”",
     "dangerInviteChoose": "Choose a colleague",
     "dangerInvite": "Ask to take over",
+    "dangerProjectsKept": "Your cloud projects could not be read. If you have any, they are kept until we have checked who they belong to.",
     "dangerProjectsAccepted": "Your request about your cloud projects has been accepted and is being processed.",
     "joinedAt": "Joined",
     "editProfile": "Edit profile",

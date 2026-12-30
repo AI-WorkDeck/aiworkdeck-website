@@ -1382,6 +1382,7 @@
     "dangerInviteChooseFor": "اختر زميلًا لتولي «{project}»",
     "dangerInviteChoose": "اختر زميلًا",
     "dangerInvite": "طلب التولي",
+    "dangerProjectsKept": "تعذرت قراءة مشاريعك السحابية. إن كانت لديك مشاريع، فستبقى محفوظة إلى أن نتحقق من مالكها.",
     "dangerProjectsAccepted": "تم قبول طلبك بشأن مشاريعك السحابية وهو قيد المعالجة.",
     "joinedAt": "تاريخ الانضمام",
     "editProfile": "تعديل الملف الشخصي",

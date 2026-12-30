@@ -32,19 +32,26 @@ async function ask(body: object, lang: string): Promise<{ items?: CloudProject[]
 export async function readCloudProjects(lang: string): Promise<CloudProject[]> {
     const found = new Map<number, CloudProject>();
     for (let page = 0; ; page++) {
-        const { items = [], hasMore } = await ask({ action: 'list', page }, lang);
+        const { items, hasMore } = await ask({ action: 'list', page }, lang);
+        if (!items) throw new Error('no list');
         items.forEach(p => found.set(p.projectId, p));
         if (!hasMore) return [...found.values()];
     }
+}
+
+/** The done page's line about the cloud projects: only what is known to have happened. */
+export function closedProjectsNote(projects: CloudProject[] | 'unavailable' | null, confirmed: number[], t: Record<string, string>): string[] {
+    if (projects === 'unavailable') return [t.dangerProjectsKept];
+    return confirmed.length > 0 ? [t.dangerProjectsAccepted] : [];
 }
 
 /**
  * What becomes of each cloud project when the account is closed, and what the person can still do about it: say that nobody
  * else took part, or ask a colleague to take over. projects: null while reading, 'unavailable' when they cannot be read.
  */
-export function ProjectsBeforeClosing({ lang, t, projects, confirmed, onConfirm, onReload, disabled }: {
+export function ProjectsBeforeClosing({ lang, t, projects, confirmed, onConfirm, onReload, onRetry, disabled }: {
     lang: string; t: Record<string, string>; projects: CloudProject[] | 'unavailable' | null; confirmed: number[];
-    onConfirm: (ids: number[]) => void; onReload: () => Promise<void>; disabled: boolean;
+    onConfirm: (ids: number[]) => void; onReload: () => Promise<void>; onRetry: () => void; disabled: boolean;
 }) {
     const [chosen, setChosen] = useState<Record<number, string>>({});
     const [busy, setBusy] = useState(0);
@@ -76,7 +83,7 @@ export function ProjectsBeforeClosing({ lang, t, projects, confirmed, onConfirm,
         return (
             <div className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-3 text-[13px] leading-relaxed text-neutral-gray-dark" role="status">
                 <p>{t.dangerProjectsUnavailable}</p>
-                <button type="button" onClick={onReload} disabled={disabled} className="mt-1.5 font-medium text-king-forest hover:underline">
+                <button type="button" onClick={onRetry} disabled={disabled} className="mt-1.5 font-medium text-king-forest hover:underline">
                     {t.dangerProjectsRetry}
                 </button>
             </div>

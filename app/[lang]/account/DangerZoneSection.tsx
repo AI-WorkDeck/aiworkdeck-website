@@ -12,7 +12,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { ClosingFacts } from './ClosingFacts';
-import { CloudProject, ProjectsBeforeClosing, readCloudProjects } from './ProjectsBeforeClosing';
+import { CloudProject, closedProjectsNote, ProjectsBeforeClosing, readCloudProjects } from './ProjectsBeforeClosing';
 import { closingFacts } from '@/content/legal/closing-facts-intl';
 import { siteConfig } from '@/lib/site-config';
 import { CheckCircle2, Loader2, Mail, TriangleAlert } from 'lucide-react';
@@ -173,7 +173,7 @@ export function DangerZoneSection({ lang, dict, openRequest }: { lang: Locale; d
                             {cleaning && <p className="mt-4 text-sm text-neutral-dark-bg">{t.dangerCleaning}</p>}
                             <p className="mt-4 text-sm text-neutral-gray-medium">{t.dangerDoneLead}</p>
                             <ul className="mt-3 space-y-2">
-                                {[...notes, ...(projects?.length ? [t.dangerProjectsAccepted] : [])].map((note, i) => (
+                                {[...notes, ...closedProjectsNote(projects, confirmed, t)].map((note, i) => (
                                     <li
                                         key={i}
                                         className="border-l-2 border-neutral-gray-light pl-3 text-[13px] leading-relaxed text-neutral-gray-dark"
@@ -212,6 +212,7 @@ export function DangerZoneSection({ lang, dict, openRequest }: { lang: Locale; d
                                 confirmed={confirmed}
                                 onConfirm={setConfirmed}
                                 onReload={loadProjects}
+                                onRetry={() => { setProjects(null); void loadProjects(); }}
                                 disabled={busy}
                             />
 

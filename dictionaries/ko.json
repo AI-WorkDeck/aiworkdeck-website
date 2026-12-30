@@ -1319,6 +1319,7 @@
     "dangerInviteChooseFor": "“{project}”을(를) 인수할 동료 선택",
     "dangerInviteChoose": "동료 선택",
     "dangerInvite": "인수 요청",
+    "dangerProjectsKept": "클라우드 프로젝트를 불러오지 못했습니다. 프로젝트가 있다면 소유자를 확인할 때까지 보관됩니다.",
     "dangerProjectsAccepted": "클라우드 프로젝트에 관한 요청이 접수되어 처리 중입니다.",
     "joinedAt": "가입함",
     "editProfile": "프로필 편집",

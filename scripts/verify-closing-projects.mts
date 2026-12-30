@@ -17,12 +17,13 @@ const { siteConfig } = await import('../lib/site-config');
 const { NextRequest } = await import('next/server');
 const { POST: projects } = await import('../app/api/auth/delete/projects/route');
 const { POST: close } = await import('../app/api/auth/delete/route');
+const { closedProjectsNote, readCloudProjects } = await import('../app/[lang]/account/ProjectsBeforeClosing');
 const BACKEND = process.env.NEXT_PUBLIC_AWD_SITE === 'intl' ? 'https://addin.workdeck.ai' : 'https://addin.aiworkdeck.com';
 
 const item = { projectId: 7, name: 'Lease', group: 'SHARED', ownerRevision: 3, bytes: 12, candidates: [{ userId: 9, name: 'Lin', role: 'ADMIN' }], invitation: null };
 const page = { items: [item], page: 0, size: 20, total: 21, hasMore: true };
 interface Call { method: string; path: string; body: unknown; token: string | null; lang: string | null }
-const cloud = { calls: [] as Call[], down: false, refuse: '', garbled: false, aliveAtConfirm: [] as boolean[], user: '' };
+const cloud = { calls: [] as Call[], down: false, refuse: '', garbled: false, partial: undefined as object | undefined, aliveAtConfirm: [] as boolean[], user: '' };
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input), headers = new Headers(init?.headers);
   assert.ok(url.startsWith(`${BACKEND}/api/`), `Only this site's cloud may be called, got ${url}`);
@@ -34,7 +35,7 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   if (cloud.garbled) return Response.json({ code: 1, message: 'Internal server error at row 5' });
   if (cloud.refuse) return Response.json({ code: 1, message: cloud.refuse, errorKind: 'not_eligible' }, { status: 403 });
   if (path.endsWith('closure-confirmations')) cloud.aliveAtConfirm.push(!!findUserById(cloud.user));
-  return Response.json({ code: 0, data: path.includes('closure-preview') ? page : {} });
+  return Response.json({ code: 0, data: path.includes('closure-preview') ? cloud.partial ?? page : {} });
 }) as typeof fetch;
 
 let n = 0;
@@ -80,7 +81,13 @@ cloud.refuse = 'Lin has already been asked.';
 assert.deepEqual(await ann.ask({ action: 'invite', projectId: 7, targetUserId: 9, ownerRevision: 3 }), { status: 409, body: { error: 'refused', message: cloud.refuse } });
 cloud.refuse = ''; cloud.garbled = true;
 assert.deepEqual(await ann.ask({ action: 'list' }), { status: 503, body: { error: 'unavailable' } });
-cloud.garbled = false; cloud.down = true;
+cloud.garbled = false;
+// An answer without the list, or without saying whether there is more, is not "no projects".
+for (const partial of [{}, { items: null, hasMore: false }, { items: {}, hasMore: false }, { items: [item] }]) {
+  cloud.partial = partial;
+  assert.deepEqual(await ann.ask({ action: 'list' }), { status: 503, body: { error: 'unavailable' } }, JSON.stringify(partial));
+}
+cloud.partial = undefined; cloud.down = true;
 assert.deepEqual(await ann.ask({ action: 'list' }), { status: 503, body: { error: 'unavailable' } });
 cloud.down = false;
 
@@ -128,4 +135,18 @@ getDb().prepare("INSERT INTO gateway_hold (taskId, userId, service, op, holdLedg
 assert.equal((await eve.close({ confirmedProjectIds: [7] })).status, 409);
 assert.deepEqual(cloud.calls.map(c => c.body), [{ projectIds: [7] }, { projectIds: [] }]);
 assert.ok(findUserById(eve.id));
+
+// 9. The done page claims only what happened: a request is being processed when the person confirmed projects; when the
+// projects could not be read, they are kept until somebody has checked them.
+const texts = { dangerProjectsAccepted: 'accepted', dangerProjectsKept: 'kept' };
+const mine = { ...item, group: 'DELETE_WITH_ACCOUNT' as const };
+assert.deepEqual(closedProjectsNote('unavailable', [], texts), ['kept']);
+assert.deepEqual(closedProjectsNote([mine], [7], texts), ['accepted']);
+assert.deepEqual(closedProjectsNote([mine], [], texts), [], 'Nothing was confirmed');
+assert.deepEqual(closedProjectsNote([], [], texts), []);
+assert.deepEqual(closedProjectsNote(null, [], texts), []);
+
+// 10. The page itself does not take an answer without a list for "no projects" either.
+globalThis.fetch = (async () => Response.json({ hasMore: false })) as typeof fetch;
+await assert.rejects(readCloudProjects('en'));
 console.log('closing projects: ok');

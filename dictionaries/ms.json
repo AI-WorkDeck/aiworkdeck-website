@@ -1319,6 +1319,7 @@
     "dangerInviteChooseFor": "Pilih rakan sekerja untuk mengambil alih “{project}”",
     "dangerInviteChoose": "Pilih rakan sekerja",
     "dangerInvite": "Minta ambil alih",
+    "dangerProjectsKept": "Projek awan anda tidak dapat dibaca. Jika ada, projek disimpan sehingga kami menyemak siapa pemiliknya.",
     "dangerProjectsAccepted": "Permintaan anda tentang projek awan telah diterima dan sedang diproses.",
     "joinedAt": "Telah menyertai",
     "editProfile": "Edit profil",
