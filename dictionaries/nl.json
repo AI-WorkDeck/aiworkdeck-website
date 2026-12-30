@@ -1805,7 +1805,7 @@
             "workaround": "Wetsbepalingen worden mogelijk niet als ‘ongeverifieerd’ gemarkeerd wanneer u niet bent ingelogd bij uw [[brand]]-account (de juridische databank wordt dan niet doorzocht), wanneer uw saldo op is, uw aanmelding is verlopen of het netwerk niet werkt, of wanneer de zoekopdracht niets vindt. Controleer wetsbepalingen aan de hand van de originele tekst voordat u erop vertrouwt. De volgende versie vult de meeste ontbrekende markeringen aan, maar vergelijkt de inhoud nog niet met de originele tekst."
           },
           {
-            "what": "Als uw computer traag reageert en u direct nadat u in een document hebt geklikt begint te typen, worden de eerste letters of zelfs een heel woord mogelijk niet ingevoerd, en verschijnt er geen melding.",
+            "what": "Als u begint te typen voordat een zojuist geopend bestand volledig wordt weergegeven, of terwijl uw computer traag reageert, worden de eerste letters of zelfs een heel woord mogelijk niet ingevoerd, en verschijnt er geen melding.",
             "workaround": "Wacht tot u uw tekst ziet voordat u verder typt, en controleer die voordat u naar een ander bestand overschakelt. De volgende versie verbetert dit."
           },
           {

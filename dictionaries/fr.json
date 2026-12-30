@@ -1815,7 +1815,7 @@
             "workaround": "Les textes de loi peuvent ne pas être signalés comme « non vérifiés » lorsque vous n'êtes pas connecté à votre compte [[brand]] (la base de données juridique n'est alors pas consultée), lorsque votre solde est épuisé, que votre connexion a expiré ou que le réseau est coupé, ou lorsque la recherche ne trouve rien. Vérifiez les textes de loi dans leur version originale avant de vous y fier. La prochaine version ajoutera la plupart des mentions manquantes, mais ne comparera pas encore le contenu avec le texte original."
           },
           {
-            "what": "Lorsque votre ordinateur est lent à réagir, si vous commencez à taper juste après avoir cliqué dans un document, les premières lettres, voire un mot entier, peuvent ne pas être saisies, et aucun message ne s'affiche.",
+            "what": "Si vous commencez à taper avant qu'un fichier que vous venez d'ouvrir ne soit entièrement affiché, ou pendant que votre ordinateur est lent à réagir, les premières lettres, voire un mot entier, peuvent ne pas être saisies, et aucun message ne s'affiche.",
             "workaround": "Attendez de voir votre texte avant de continuer à taper, et vérifiez-le avant de passer à un autre fichier. La prochaine version améliorera ce point."
           },
           {

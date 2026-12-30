@@ -1815,7 +1815,7 @@
             "workaround": "Os dispositivos legais podem não ser marcados como “não verificados” quando você não tiver feito login na sua conta do [[brand]] (nesse caso a base de dados jurídica não é consultada), quando seu saldo acabou, seu login expirou ou a rede está fora do ar, ou quando a busca não encontra nada. Confira os dispositivos legais no texto original antes de se basear neles. A próxima versão acrescentará a maior parte das marcações que faltam, mas ainda não comparará o conteúdo com o texto original."
           },
           {
-            "what": "Quando o computador está lento para responder, se você começar a digitar logo depois de clicar em um documento, as primeiras letras ou até uma palavra inteira podem não ser inseridas, e nenhuma mensagem aparece.",
+            "what": "Se você começar a digitar antes que um arquivo recém-aberto seja exibido por completo, ou enquanto o computador está lento para responder, as primeiras letras ou até uma palavra inteira podem não ser inseridas, e nenhuma mensagem aparece.",
             "workaround": "Espere até ver o seu texto antes de continuar digitando, e confira-o antes de mudar para outro arquivo. A próxima versão melhorará isso."
           },
           {
