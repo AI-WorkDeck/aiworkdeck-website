@@ -114,7 +114,7 @@ export function StartFlow({ lang, dict, release, releasesPageUrl }: StartFlowPro
             {/* 进度条：一眼知道走到哪、还剩几步 */}
             <Reveal>
                 <div className="mb-6 flex items-center gap-4">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-gray-medium">
+                    <p className="font-mono tabular-nums text-[11px] uppercase tracking-[0.2em] text-neutral-gray-medium">
                         {fill(t.progress, { current: current + 1, total: steps.length })}
                     </p>
                     <span className="h-px flex-1 bg-neutral-gray-light" />
@@ -156,7 +156,7 @@ export function StartFlow({ lang, dict, release, releasesPageUrl }: StartFlowPro
                                         {isDone ? (
                                             <Check className="h-5 w-5" strokeWidth={2} />
                                         ) : (
-                                            <span className="font-display tabular-nums">
+                                            <span className="font-display text-inherit awd-num">
                                                 {String(i + 1).padStart(2, '0')}
                                             </span>
                                         )}
@@ -353,7 +353,7 @@ function DownloadStep({
                                         </span>
                                         <span
                                             className={cn(
-                                                'mt-1 block font-mono text-[11.5px]',
+                                                'mt-1 block font-mono tabular-nums text-[11.5px]',
                                                 isPrimary ? 'text-white/75' : 'text-neutral-gray-medium'
                                             )}
                                         >
@@ -410,6 +410,7 @@ function DownloadStep({
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <button
                             type="button"
+                            aria-label={!release ? t.openSourceRepo : undefined}
                             aria-expanded={specOpen}
                             aria-controls="start-spec-details"
                             onClick={() => setSpecOpen(v => !v)}

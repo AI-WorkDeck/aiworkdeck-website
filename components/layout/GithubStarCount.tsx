@@ -22,5 +22,5 @@ export function GithubStarCount({ initial, bcp47, className }: { initial: number
     }, [initial]);
 
     if (stars === null || stars <= 0) return null;
-    return <span className={className}>{stars.toLocaleString(bcp47)}</span>;
+    return <span className={className ? `awd-num ${className}` : 'awd-num'}>{stars.toLocaleString(bcp47)}</span>;
 }

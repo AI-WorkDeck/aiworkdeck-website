@@ -72,12 +72,15 @@
   100% { transform: translate3d(-4%, 9%, 0) scale(0.96); }
 }
 .site-shell main .font-display {
-  font-family: var(--font-interface), -apple-system, 'PingFang SC', sans-serif;
+  font-family: var(--font-interface), system-ui, -apple-system, 'PingFang SC', sans-serif;
   font-weight: 650; letter-spacing: -0.035em; color: var(--gx-ink);
 }
+/* COL-03：深色步骤圆标等带 text-inherit 的 .font-display 继承容器浅色字，不被深墨色压暗 */
+.site-shell main .font-display.text-inherit { color: inherit; }
 .site-shell .page-hero h1.font-display { letter-spacing: -0.045em; line-height: 1.02; text-wrap: balance; }
 .site-shell:is(:lang(zh), :lang(zh-Hant), :lang(ja), :lang(ko), :lang(ar), :lang(hi), :lang(th), :lang(ru), :lang(el), :lang(vi)) main .font-display { letter-spacing: 0; font-weight: 600; }
 .site-shell:is(:lang(zh), :lang(zh-Hant), :lang(ja), :lang(ko), :lang(ar), :lang(hi), :lang(th)) .page-hero h1.font-display { line-height: 1.15; }
+.site-shell:is(:lang(zh), :lang(zh-Hant), :lang(ja)) .page-hero h1.font-display { text-wrap: auto; }
 .site-shell .page-hero-eyebrow { color: var(--gx-green); }
 .site-shell .page-hero-eyebrow > span[aria-hidden] { background: var(--gx-green); opacity: 0.5; }
 

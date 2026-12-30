@@ -36,22 +36,22 @@ export function ProCard({ lang, p }: { lang: Locale; /** dict.pricingPage.pro */
         <Card className="relative flex flex-col overflow-hidden rounded-2xl border-2 border-king-forest bg-white shadow-[0_24px_52px_-20px_rgba(32,63,56,0.3)]">
             <span className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-king-forest via-king-mint to-king-forest" />
             {badgeLabel && (
-                <div className="absolute right-0 top-1.5 rounded-bl-lg bg-king-forest px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white">
+                <div className="awd-num absolute right-0 top-1.5 rounded-bl-lg bg-king-forest px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white">
                     {badgeLabel}
                 </div>
             )}
             <CardHeader className="border-b border-neutral-gray-light/70 pb-5">
                 <CardTitle className="text-lg font-bold text-king-forest">{p.title}</CardTitle>
                 <div className="mt-2.5 flex flex-wrap items-baseline gap-2.5">
-                    <span className="font-display text-3xl font-bold tracking-tight text-neutral-dark-bg">
+                    <span className="font-display awd-num text-3xl font-bold tracking-tight text-neutral-dark-bg">
                         {introPriceLine}
                     </span>
-                    {intro && <span className="text-base font-medium text-neutral-gray-medium line-through">
+                    {intro && <span className="awd-num text-base font-medium text-neutral-gray-medium line-through">
                         {standardPriceLine}
                     </span>}
                 </div>
                 {introNote && (
-                    <p className="mt-1.5 text-xs font-medium text-king-forest">{introNote}</p>
+                    <p className="awd-num mt-1.5 text-xs font-medium text-king-forest">{introNote}</p>
                 )}
                 {/* data-legal-pending: 试用协议措辞待创始人/counsel */}
                 <p className="mt-1.5 text-[13.5px] leading-relaxed text-neutral-gray-medium" data-legal-pending="founder-counsel">

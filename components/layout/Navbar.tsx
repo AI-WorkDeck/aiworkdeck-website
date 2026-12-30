@@ -25,7 +25,7 @@ import { DONATIONS, offeredLinks, OPEN_SOURCE_CARDS } from '@/lib/features';
 
 // Donations use the configured payment channel and do not require an account.
 const showSupport = DONATIONS;
-const linkStyle = 'inline-flex min-h-11 items-center rounded-md px-2 2xl:px-3 text-sm font-medium text-neutral-gray-dark transition-colors hover:text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2';
+const linkStyle = 'inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-neutral-gray-dark transition-colors hover:text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2';
 
 /**
  * 导航在 1024 以上放不放得下，取决于各语种文案长短（dev-board#2842）。按实测宽度分三档，宽度不够时
@@ -35,10 +35,10 @@ const linkStyle = 'inline-flex min-h-11 items-center rounded-md px-2 2xl:px-3 te
 const NAV_FIT = {
     /** 1280 起全部放得下 */
     short: { version: 'lg:block', menuUntil: 1280, nav: 'xl:flex', actions: 'xl:ms-0 xl:gap-2', donate: 'xl:inline-flex', donateText: '', star: '', menuOnly: 'xl:hidden', menuDonate: 'md:max-xl:inline-flex' },
-    /** 1280 起展开导航，1440 起加 Star 数与「支持」文字 */
-    medium: { version: 'min-[1920px]:block', menuUntil: 1280, nav: 'xl:flex', actions: 'xl:ms-0 xl:gap-2', donate: 'xl:inline-flex', donateText: 'hidden min-[1440px]:inline', star: 'xl:max-[1440px]:hidden', menuOnly: 'xl:hidden', menuDonate: 'md:max-xl:inline-flex' },
-    /** 1440 以下用菜单 */
-    long: { version: 'min-[1920px]:block', menuUntil: 1440, nav: 'min-[1440px]:flex', actions: 'min-[1440px]:ms-0 min-[1440px]:gap-2', donate: 'min-[1440px]:inline-flex', donateText: 'hidden min-[1920px]:inline', star: '', menuOnly: 'min-[1440px]:hidden', menuDonate: 'md:max-[1440px]:inline-flex' },
+    /** 1280 起展开导航，1440 起加 Star 数与「支持」文字（页头最大宽 1320px，1920 不再多放副标） */
+    medium: { version: 'hidden', menuUntil: 1280, nav: 'xl:flex', actions: 'xl:ms-0 xl:gap-2', donate: 'xl:inline-flex', donateText: 'hidden min-[1440px]:inline', star: 'xl:max-[1440px]:hidden', menuOnly: 'xl:hidden', menuDonate: 'md:max-xl:inline-flex' },
+    /** 1440 以下用菜单（页头最大宽 1320px，长语种始终收起副标与「支持」文字防溢出） */
+    long: { version: 'hidden', menuUntil: 1440, nav: 'min-[1440px]:flex', actions: 'min-[1440px]:ms-0 min-[1440px]:gap-2', donate: 'min-[1440px]:inline-flex', donateText: 'hidden', star: '', menuOnly: 'min-[1440px]:hidden', menuDonate: 'md:max-[1440px]:inline-flex' },
 };
 const NAV_FIT_BY_LOCALE: Partial<Record<Locale, keyof typeof NAV_FIT>> = {
     zh: 'short', 'zh-hant': 'short', ko: 'short', ar: 'short',
@@ -262,7 +262,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
     return (
         <header className="fixed inset-x-0 top-0 z-50 border-b border-king-forest/10 bg-white/95 backdrop-blur-xl" data-site-header>
             {/* 窄屏：菜单键必须在屏内（长语种的「下载」更宽）。先缩间距和标志；360px 以下不放下载键，菜单第一项就是它 */}
-            <div className="mx-auto flex h-18 max-w-[1440px] items-center gap-2 px-4 min-[390px]:gap-3 md:px-8">
+            <div className="mx-auto flex h-18 max-w-[1320px] items-center gap-2 px-4 min-[390px]:gap-3 md:px-8">
                 <Link href={`/${lang}`} className="flex min-h-11 min-w-0 items-center md:shrink-0 gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest" aria-label={nav.homeAria}>
                     <img src={logoOf(lang)} alt={brandName(lang)} className="max-h-7 w-auto max-w-full" />
                 </Link>
