@@ -8,7 +8,7 @@ import type { Locale } from '@/i18n-config';
 import available from '@/lib/brand-legal.generated.json';
 import { brandTexts } from '@/lib/brand-text';
 import { SITE_ID, SITE_LEGAL_EFFECTIVE_DATE, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
-import { cnCorrections, laterUpdateOn, withCnMobile, withCnRecords, withCnReturnedContent, withCnTerms, withLaterUpdates } from '@/lib/changes-cn.generated';
+import { cnCorrections, laterUpdateOn, withCnMobile, withCnRecords, withCnReturnedContent, withCnTerms, withDeletedBackups, withLaterUpdates } from '@/lib/changes-cn.generated';
 import { withPrivacyAdditions } from '@/lib/operator-change.generated';
 import type { LegalDocument } from './types';
 import { legalShownIn, legalShownNote } from './shown-language';
@@ -51,8 +51,8 @@ export const hasLegalDoc = (kind: LegalDocKind): boolean => languagesOf(kind).le
 function withCnChanges(kind: LegalDocKind, doc: LegalDocument, lang: Locale, version: 'new' | 'current'): LegalDocument {
     if (SITE_ID !== 'cn' || (lang !== 'zh' && lang !== 'en')) return kind === 'privacy' ? withPrivacyAdditions(doc, lang) : doc;
     if (kind === 'terms') return withLaterUpdates(kind, withCnTerms(doc, lang), lang, version);
-    if (kind === 'mobile-privacy') return withLaterUpdates(kind, withCnMobile(doc, lang), lang, version);
-    const changed = withCnReturnedContent(withCnRecords(doc, lang), lang), corrections = cnCorrections(lang);
+    if (kind === 'mobile-privacy') return withLaterUpdates(kind, withDeletedBackups(withCnMobile(doc, lang), lang), lang, version);
+    const changed = withDeletedBackups(withCnReturnedContent(withCnRecords(doc, lang), lang), lang), corrections = cnCorrections(lang);
     return withLaterUpdates(kind, withPrivacyAdditions(corrections ? { ...changed, sections: [...changed.sections, corrections] } : changed, lang), lang, version);
 }
 

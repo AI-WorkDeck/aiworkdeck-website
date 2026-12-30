@@ -14,6 +14,7 @@ import { CONTENT_CHECK_MODEL } from '@/lib/platform-ai/content-check';
 import { AI_MODELS_ABROAD, AI_MODELS_MAINLAND, aiModels, aiModelsPath } from '@/content/legal/ai-models-cn';
 import { BAILIAN_CHAT_MODELS } from '@/lib/platform-ai/config';
 import { CN_ADDED, CN_FAQ_LOCAL, CN_FAQ_RETENTION, CN_FAQ_TRAINING, CN_TERMS_CHANGES, cnFaq, RETURNED_CONTENT } from '@/content/legal/returned-content-cn';
+import { DELETED_BACKUPS, withDeletedBackups } from '@/content/legal/deleted-backups';
 import { legalShownIn, legalShownNote } from '@/content/legal/shown-language';
 import { checkAiLabelDates } from '@/content/legal/ai-label-cn';
 import { cnAnnouncements } from '@/content/legal/later-updates-cn';
@@ -22,7 +23,7 @@ import { cnCorrections, cnUpdateNote } from '@/content/legal/update-note-cn';
 import { withPrivacyAdditions } from '@/content/legal/privacy-additions';
 import { versionLinks } from '@/content/legal/version-links';
 import { communityFaq } from '@/lib/community-faq';
-import { addDays, CN_AI_LABEL, CN_LEGAL_PUBLISHED_DATE, CN_MODEL_CHECK, CN_PRIVACY_NEW_DATE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
+import { addDays, CN_AI_LABEL, CN_LEGAL_PUBLISHED_DATE, CN_MODEL_CHECK, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
 
 const cn = SITE_ID === 'cn';
 // The pages are read here outside Next, where this guard would refuse to load.
@@ -61,7 +62,7 @@ for (const lang of i18n.locales) {
             assert.deepEqual(doc, { ...(await loadLegalDoc(kind, shownIn)).doc, shownIn }, `${label}: shown in ${shownIn}`);
             assert.equal(referenceNotice, legalShownNote(lang));
         }
-        assert.ok(doc.effectiveLabel.includes(kind === 'privacy' ? MATTER_MEMORY_DATE : CN_PRIVACY_NEW_DATE) && !files[i]!.effectiveLabel.includes(CN_PRIVACY_NEW_DATE), `${label}: dates`);
+        assert.ok(doc.effectiveLabel.includes(kind === 'privacy' ? DELETED_BACKUPS_DATE : CN_PRIVACY_NEW_DATE) && !files[i]!.effectiveLabel.includes(CN_PRIVACY_NEW_DATE), `${label}: dates`);
         const note = cnUpdateNote(kind, lang)!;
         assert.ok(!/[{}]|undefined/.test(note + JSON.stringify(cnCorrections('zh').blocks.map(b => 'text' in b && b.text))) && note.includes(`(/${lang}/legal/privacy#corrections)`) && note.includes(`(/${lang}/legal/${kind}/current)`), `${label}: note`);
         assert.equal(versionLinks(kind, lang)[0].href, `/${lang}/legal/${kind}/current`);
@@ -109,7 +110,14 @@ for (const lang of i18n.locales) {
 
         const mobile = [(await loadLegalDoc('mobile-privacy', lang, 'current')).doc, (await loadLegalDoc('mobile-privacy', lang)).doc].map(d => JSON.stringify(d));
         const catalogue = JSON.stringify(added.catalogue).slice(1, -1);
-        assert.ok(!mobile[0].includes(catalogue) && mobile[1].includes(catalogue) && mobile[1].includes(CN_PRIVACY_NEW_DATE));
+        assert.ok(!mobile[0].includes(catalogue) && mobile[1].includes(catalogue) && mobile[1].includes(DELETED_BACKUPS_DATE));
+        // Files deleted on the computer stay in the cloud for up to 30 more days: one paragraph, one table cell, and nothing twice once the brand's own text has them.
+        const { before, text, row: [from, to] } = DELETED_BACKUPS[lang], blocks = doc.sections.find(s => s.id === 'retention')!.blocks;
+        const at = blocks.findIndex(b => 'text' in b && b.text === text), next = blocks[at + 1];
+        assert.ok(at >= 0 && 'text' in next && next.text.startsWith(before) && count(doc, 'retention', text) === 1, `${label}: deleted backup files`);
+        assert.ok(mobile[0].split(from).length === 2 && !mobile[1].includes(from) && mobile[1].split(to).length === 2, `${label}: deleted backup files on the mobile page`);
+        assert.deepEqual(withDeletedBackups(doc, lang), doc, `${label}: added once`);
+        assert.ok([note, cnUpdateNote('mobile-privacy', lang)!, cnUpdateNote('terms', lang)!].map(n => /保留 30 天|30 more days/.test(n)).join() === 'true,true,false', `${label}: the note names it`);
         assert.ok(/自动分类|automated triage/.test(mobile[0]) && !/自动分类|automated triage/.test(mobile[1]));
         const answers = communityFaq(lang).sections.flatMap(s => s.items);
         assert.equal(answers.find(a => a.id === 'retention')!.a, CN_FAQ_RETENTION[lang]);
@@ -164,7 +172,7 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
 // The update with the clause on AI labels, by Beijing time: nothing before its publication, then a notice period, then in force.
 {
     const [published, effective] = ['2027-01-11', '2027-01-20'];
-    for (const [bad, message] of [[[published, ''], /同时填写/], [['', effective], /同时填写/], [[published, addDays(published, 7)], /完整的七天/], [[CN_LEGAL_PUBLISHED_DATE, effective], /不能早于/],
+    for (const [bad, message] of [[[published, ''], /同时填写/], [['', effective], /同时填写/], [[published, addDays(published, 7)], /完整的七天/], [[CN_LEGAL_PUBLISHED_DATE, effective], /不能早于/], [[addDays(DELETED_BACKUPS_DATE, -1), effective], /不能早于/],
         ...['2027/01/11', '2027-1-11', '2027-02-30', '2027-02-29', '2027-04-31', '2027-13-40', '20270111'].flatMap(date => [[[date, '2027-12-01'], /有效的/], [[published, date], /有效的/]])] as [[string, string], RegExp][]) {
         assert.throws(() => checkAiLabelDates({ published: bad[0], effective: bad[1] }), (e: Error) => /CN_AI_LABEL/.test(e.message) && message.test(e.message), `refused dates: ${bad}`);
     }
@@ -218,7 +226,7 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
         assert.equal(undo(JSON.stringify(mobile.sections), zh ? ['有效订阅或已开通的按量使用权限', '有效订阅'] : [words.paid, 'an active subscription'], zh ? [words.training, ''] : [` ${words.training}`, '']), JSON.stringify(mobileWas.sections), `${lang}: only two places of the phone text change`);
         assert.ok(JSON.stringify(blocksOf(mobile, 'assistant')).includes(words.paid) && JSON.stringify(doc).includes(words.app) && JSON.stringify(doc).includes(words.adult));
         assert.deepEqual({ ...mobile, effectiveLabel: '', sections: [] }, { ...mobileWas, effectiveLabel: '', sections: [] });
-        for (const [a, b] of [[doc, was], [mobile, mobileWas]]) { assert.equal(a.effectiveLabel, b.effectiveLabel.replace(CN_PRIVACY_NEW_DATE, effective)); assert.ok(a.effectiveLabel.includes(effective)); }
+        for (const [a, b, from] of [[doc, was, CN_PRIVACY_NEW_DATE], [mobile, mobileWas, DELETED_BACKUPS_DATE]] as const) { assert.ok(b.effectiveLabel.includes(from)); assert.equal(a.effectiveLabel, b.effectiveLabel.replace(from, effective)); assert.ok(a.effectiveLabel.includes(effective)); }
 
         for (const v of ['new', 'current']) assert.deepEqual(on.docs[`privacy ${v}`], off.docs[`privacy ${v}`], `${lang}: the general privacy text does not change`);
         for (const x of [on, after]) assert.deepEqual([x.notes[1], x.links[1], x.general], [off.notes[1], off.links[1], off.general], `${lang}: nor do its note, link and earlier version`);
@@ -302,7 +310,7 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
         const as = legalShownIn(lang) ?? lang as 'zh' | 'en', zh = as === 'zh';
         for (const [kind, pairs, n] of [['privacy', undo[as].privacy, 1], ['mobile-privacy', undo[as].mobile, 2]] as const) {
             const now = on.docs[`${kind} new`].doc, was = off.docs[`${kind} new`].doc;
-            assert.equal(now.effectiveLabel, was.effectiveLabel.replace(kind === 'privacy' ? MATTER_MEMORY_DATE : CN_PRIVACY_NEW_DATE, effective)); assert.ok(now.effectiveLabel.includes(effective));
+            assert.equal(now.effectiveLabel, was.effectiveLabel.replace(DELETED_BACKUPS_DATE, effective)); assert.ok(now.effectiveLabel.includes(effective));
             assert.deepEqual(without({ ...now, effectiveLabel: was.effectiveLabel }, pairs, `${lang} ${kind}`), was, `${lang}: ${kind}: only the listed places change`);
             assert.deepEqual(on.docs[`${kind} current`].doc, was, `${lang}: ${kind}: the old version`);
             const path = `(/${lang}/legal/${kind}/current)`;

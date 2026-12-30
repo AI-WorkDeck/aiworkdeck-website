@@ -1705,6 +1705,10 @@
       "eyebrow": "Release history",
       "title": "What changed in each version"
     },
+    "cloudBackupNote": {
+      "title": "Cloud backups deleted by mistake can be recovered",
+      "body": "After your computer syncs the deletion of a single file to the cloud, its cloud backup is now kept for up to 30 more days in case it has to be recovered. During that time it is not shown on your phone and does not count toward the cloud space you have used; removal then begins, and is retried if it does not succeed. Turning off cloud file backup, deleting the whole project or deleting your account skips this period and starts cleanup at once."
+    },
     "mechanicsTitle": "How updates work",
     "release0870": {
       "headline": "Unified operator and legal information",

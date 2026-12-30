@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { isDate } from '@/lib/long-date';
-import { addDays, CN_PRIVACY_NEW_DATE, SITE_ID } from '@/lib/site-config';
+import { addDays, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, SITE_ID } from '@/lib/site-config';
 import type { LegalPage } from './version-links';
 import type { LegalDocument } from './types';
 
@@ -35,7 +35,7 @@ export function checkUpdateDates(name: string, { published, effective }: UpdateD
     if (!published && !effective) return;
     if (!published || !effective) throw new Error(`${name}（lib/site-config.ts）的发布日和生效日须同时填写。`);
     if (!isDate(published) || !isDate(effective)) throw new Error(`${name}（lib/site-config.ts）的发布日和生效日须为有效的 YYYY-MM-DD 日期。`);
-    if (published < CN_PRIVACY_NEW_DATE) throw new Error(`${name} 的发布日不能早于上一次更新的生效日 CN_PRIVACY_NEW_DATE。`);
+    if (published < CN_PRIVACY_NEW_DATE || published < DELETED_BACKUPS_DATE) throw new Error(`${name} 的发布日不能早于前两次更新的生效日 CN_PRIVACY_NEW_DATE 和 DELETED_BACKUPS_DATE。`);
     if (effective < addDays(published, after)) throw new Error(`${name} 的${rule}`);
 }
 

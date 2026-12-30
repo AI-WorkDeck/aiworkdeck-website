@@ -1675,6 +1675,10 @@
       "eyebrow": "Riwayat rilis",
       "title": "Apa yang berubah di setiap versi"
     },
+    "cloudBackupNote": {
+      "title": "Cadangan cloud yang terhapus tanpa sengaja dapat dipulihkan",
+      "body": "Setelah komputer Anda menyinkronkan penghapusan satu file ke cloud, cadangan cloud-nya kini disimpan hingga 30 hari lagi untuk berjaga-jaga jika perlu dipulihkan. Selama masa itu cadangan tidak ditampilkan di ponsel Anda dan tidak dihitung dalam ruang cloud yang telah Anda gunakan; setelah itu penghapusan dimulai, dan dicoba lagi jika tidak berhasil. Jika Anda menonaktifkan pencadangan file ke cloud, menghapus seluruh proyek, atau menghapus akun Anda, masa ini tidak berlaku dan pembersihan langsung dimulai."
+    },
     "mechanicsTitle": "Cara kerja pembaruan",
     "release0870": {
       "headline": "Penyelarasan operator dan informasi hukum",

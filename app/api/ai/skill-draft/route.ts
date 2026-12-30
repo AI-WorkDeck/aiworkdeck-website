@@ -4,6 +4,7 @@ import { getUserByToken, SESSION_COOKIE } from '@/lib/sessions';
 import { getAiConfig } from '@/lib/ai-config';
 import { siteConfig } from '@/lib/site-config';
 import { resolveAiModel } from '@/lib/ai-models';
+import { aiRegion } from '@/lib/platform-ai/ai-region';
 import { settleAiUsage } from '@/lib/ai-usage';
 import { draftSystemPrompt, parseDraft } from '@/lib/skill-draft-shared';
 import { toBaseLocale } from '@/i18n-config';
@@ -59,7 +60,7 @@ export async function POST(request: NextRequest) {
   if (!brief || brief.length > 1000) {
     return NextResponse.json({ error: 'invalid_brief' }, { status: 400 });
   }
-  const model = await resolveAiModel(requestedModel);
+  const model = await resolveAiModel(requestedModel, aiRegion(request.headers));
 
   const funding = captureServiceFunding(user.id);
   const upstream = await connectOpenRouter(

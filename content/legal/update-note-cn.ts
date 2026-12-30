@@ -5,7 +5,7 @@ import type { Locale } from '@/i18n-config';
 import { isDate, longDate } from '@/lib/long-date';
 import { laterNote } from './later-updates-cn';
 import { fillOpen, requireFilled } from './open-values';
-import { CN_LEGAL_PUBLISHED_DATE, CN_MAIL_MOVED_DATE, CN_PRIVACY_NEW_DATE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
+import { CN_LEGAL_PUBLISHED_DATE, CN_MAIL_MOVED_DATE, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
 import { legalShownIn } from './shown-language';
 import type { LegalSection } from './types';
 import type { LegalPage } from './version-links';
@@ -47,9 +47,15 @@ if (SITE_ID === 'cn' && process.env.NODE_ENV === 'production' && process.env.NEX
 }
 
 /** 隐私政策之后的一次更新（privacy-additions.ts），接在说明后面。 */
-const LATER: Record<'zh' | 'en', (date: string) => string> = {
+const MATTER_MEMORY_LATER: Record<'zh' | 'en', (date: string) => string> = {
     zh: date => `${date}又更新：写明 AI 在案件里记住的内容存在哪里。`,
     en: date => ` Updated again on ${date}: it now says where the things the AI remembers in a matter are stored.`,
+};
+
+/** 隐私政策和手机隐私政策之后的一次更新（deleted-backups.ts），接在说明后面。 */
+const DELETED_BACKUPS_LATER: Record<'zh' | 'en', (date: string) => string> = {
+    zh: date => `${date}又更新：写明电脑把文件的删除同步到云端后，云端副本最多再保留 30 天。`,
+    en: date => ` Updated again on ${date}: it now says that after your computer syncs a file's deletion to the cloud, the cloud copy is kept for up to 30 more days.`,
 };
 
 const shown = (lang: Locale): 'zh' | 'en' => legalShownIn(lang) ?? (lang === 'zh' ? 'zh' : 'en');
@@ -62,8 +68,9 @@ export function cnUpdateNote(page: LegalPage, lang: Locale, base = `/${lang}/leg
     const later = laterNote(page, as, currentVersionPath(page, base));
     if (later) return later;
     const corrections = base.startsWith('/mobile-account/') ? `${base}/privacy?scope=general#corrections` : `${base}/privacy#corrections`;
-    const added = page === 'privacy' ? LATER[as](longDate(MATTER_MEMORY_DATE, as)) : '';
-    return dates(TEXT[as].note, as).replace('{corrections}', corrections).replace('{current}', currentVersionPath(page, base)) + added;
+    const matterLater = page === 'privacy' ? MATTER_MEMORY_LATER[as](longDate(MATTER_MEMORY_DATE, as)) : '';
+    const deletedLater = page === 'terms' ? '' : DELETED_BACKUPS_LATER[as](longDate(DELETED_BACKUPS_DATE, as));
+    return dates(TEXT[as].note, as).replace('{corrections}', corrections).replace('{current}', currentVersionPath(page, base)) + matterLater + deletedLater;
 }
 
 export function cnCorrections(lang: 'zh' | 'en'): LegalSection {
