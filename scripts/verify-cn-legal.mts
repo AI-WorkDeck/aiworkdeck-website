@@ -120,7 +120,7 @@ for (const lang of i18n.locales) {
         const tenpay = rows(old, 'third-parties').find(r => /微信支付|WeChat Pay/.test(r[0]))!;
         for (const cell of tenpay) assert.ok(wechat.recipients[0].toLowerCase().includes(cell.toLowerCase()), `${label}: the same recipient as in the general policy: ${cell}`);
         assert.deepEqual(recipientTexts.slice(1, 3), wechat.recipients, `${label}: WeChat Pay paragraphs follow the hosting and mail providers`);
-        assert.ok(/检查手机是否安装了微信|checks whether WeChat is installed/.test(wechat.recipients[1]) && wechat.recipients[1].includes('https://support.weixin.qq.com/cgi-bin/mmsupportacctnodeweb-bin/pages/RYiYJkLOrQwu0nb8'));
+        assert.ok(/检查手机是否安装了微信|checks whether WeChat is installed/.test(wechat.recipients[1]) && wechat.recipients[1].endsWith('https://support.weixin.qq.com/cgi-bin/mmsupportacctnodeweb-bin/pages/RYiYJkLOrQwu0nb8'));
         assert.ok(!/Open SDK/.test(mobile[0] + JSON.stringify(doc)), `${label}: not in the version in force, nor in the general policy`);
         assert.ok(WECHAT_PAY_DATE >= addDays(WECHAT_PAY_PUBLISHED_DATE, 1), 'announced before it takes effect');
         const [published, effective] = [WECHAT_PAY_PUBLISHED_DATE, WECHAT_PAY_DATE].map(d => longDate(d, lang)), announced = privacyNotice(lang)!;
