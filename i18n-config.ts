@@ -352,6 +352,16 @@ const LOCALE_SET: ReadonlySet<string> = new Set(i18n.locales);
 /** A language of the website that this brand does not offer. */
 export const isLocaleNotOffered = (value: string): boolean => (ALL_LOCALES as readonly string[]).includes(value) && !LOCALE_SET.has(value);
 
+/** A language with a script or region it is really used in (en-US, zh_HK, es-419), not a page such as /it-support or /ko-fi. */
+export function isRealLanguageTag(value: string): boolean {
+    try {
+        const tag = new Intl.Locale(value.replace(/_/g, '-')).toString();
+        return tag.includes('-') && new Intl.DateTimeFormat(tag).resolvedOptions().locale === tag;
+    } catch {
+        return false; // not shaped like a tag at all
+    }
+}
+
 export function isLocale(value: unknown): value is Locale {
     return typeof value === 'string' && LOCALE_SET.has(value);
 }
