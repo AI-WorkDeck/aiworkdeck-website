@@ -106,6 +106,12 @@ export interface SiteConfig {
 }
 
 /**
+ * 隐私政策写明「AI 在案件里记住的内容存在哪里」的上线日：两站隐私政策的生效日期（只对默认品牌，content/legal/privacy-additions.ts），也是国际站条款的版本号。
+ * 暂定日期：桌面端 0.99.0 公开、两台服务器都升级后才上线；上线当天改成当天，再用 scripts/snapshot-terms.mts --write 存国际站的固定副本。以后修订不要动它。
+ */
+export const MATTER_MEMORY_DATE: string = '2026-12-30';
+
+/**
  * 运营公司换过、要老账户同意新条款的站：只有默认品牌的国际站。下面几个日期和开关只对它有意义；
  * 其他品牌没有这件事，相关文字也不进它们的构建（lib/operator-change.generated.ts）。
  */
@@ -119,9 +125,10 @@ export const INTL_LAUNCH_DATE: string = '2026-12-26';
 
 /**
  * 国际站服务条款的版本号，记进每一条同意记录。首版与上线日期相同，但它是单独的值：
- * 以后改条款只改这里，并用 scripts/snapshot-terms.mts 存下新版本的固定副本。
+ * 以后改条款只改这里，并用 scripts/snapshot-terms.mts 存下新版本的固定副本。同意过旧版本的账户要再同意一次，
+ * 卡片上写明这次变了什么的那句（content/legal/operator-change-texts 的 accountPage.termsUpdate.change）要一起改。
  */
-export const INTL_TERMS_VERSION: string = '2026-12-26';
+export const INTL_TERMS_VERSION: string = MATTER_MEMORY_DATE;
 
 /**
  * 国际站原签约方是境内公司的老账户能不能换约。false：不显示同意卡片，换约请求拒绝，网页上也不收新的款；

@@ -1179,6 +1179,7 @@
     "recharge": "Aufladen",
     "ledgerTitle": "Transaktionen",
     "ledgerEmpty": "Noch keine Transaktionen",
+    "ledgerSettling": "Wird abgerechnet (Überschuss wird erstattet)",
     "aiCarryLine": "Kleine Gebühren werden zusammengerechnet und in Schritten von {unit} von Ihrem Guthaben abgebucht. Noch nicht abgebucht: {amount}.",
     "searchPriceCorrection": "Preiskorrektur für die Websuche",
     "backgroundModelRefund": "Die Hintergrundverarbeitung nutzte ein teureres Modell; die Differenz wurde gutgeschrieben",
@@ -1553,7 +1554,8 @@
     },
     "rechargeProTip": "Tipp: Personal Pro kostet aktuell {intro}/Monat (statt {monthly}/Monat) und enthält {monthlyCredits} Credits pro 30 Tage sowie 3 GB Cloud.",
     "rechargeProTipCta": "Stattdessen Personal Pro für [[price.intro]] wählen ->",
-    "dangerFactOneSite": "Gekaufte Skills, Plugins und Funktionen können nicht wiederhergestellt werden."
+    "dangerFactOneSite": "Gekaufte Skills, Plugins und Funktionen können nicht wiederhergestellt werden.",
+    "ledgerRecordedAsDebt": "Als offener Betrag verbucht: {amount}"
   },
   "accountRequest": {
     "title": "Anfrage senden",
@@ -1789,6 +1791,150 @@
         "Die KI kennt Ihre Entscheidungen: Bei der nächsten Antwort weiß sie, welche ihrer Änderungen Sie angenommen, abgelehnt, rückgängig gemacht oder angepasst haben, auch nach einem Neustart.",
         "Word und Excel genauer: In bereinigten Word-Fassungen werden gelöschte Tabellenspalten korrekt entfernt und gelöschte Absatzmarken korrekt zusammengeführt. Eine Excel-Formel ohne gespeichertes Ergebnis gilt als unbekannt und nicht mehr als 0.",
         "Sicherheit: strengere Zugriffsprüfungen für Projekte und Dateien. Wenn Sie einen eigenen Server mit mehreren Nutzern betreiben, aktualisieren Sie bitte bald."
+      ]
+    },
+    "release0990": {
+      "headline": "Eine neue Projektübersicht, und die KI fragt, bevor sie eine Word-Datei direkt ändert, wenn eine Änderung nicht nachverfolgt werden kann",
+      "knownIssues": {
+        "title": "Bekannte Probleme",
+        "items": [
+          {
+            "what": "Wenn die Cloud-Sicherung eingeschaltet ist und Sie beim Wechseln des Computers oder Verschieben eines Projektordners [[brand]] öffnen, bevor alle Dateien kopiert sind, oder wenn Sie es öffnen, ohne zuerst das externe Laufwerk anzuschließen, auf dem ein Projekt liegt, wird auch die Cloud-Sicherung jeder fehlenden Datei gelöscht und kann nicht wiederhergestellt werden.",
+            "workaround": "Warten Sie, bis alle Dateien kopiert sind, bevor Sie [[brand]] öffnen. Liegt ein Projekt auf einem externen Laufwerk, schließen Sie zuerst das Laufwerk an."
+          },
+          {
+            "what": "Wenn eine KI-Antwort eine Gesetzesvorschrift als „geprüft“ bezeichnet, bedeutet das nicht, dass jede Vorschrift gefunden wurde oder dass die Angaben der Antwort mit dem Originaltext übereinstimmen.",
+            "workaround": "Gesetzesvorschriften werden möglicherweise nicht als „ungeprüft“ gekennzeichnet, wenn Sie nicht bei Ihrem [[brand]]-Konto angemeldet sind (die Rechtsdatenbank wird dann nicht durchsucht), wenn Ihr Guthaben aufgebraucht ist, Ihre Anmeldung abgelaufen oder das Netzwerk ausgefallen ist, oder wenn die Suche nichts findet. Prüfen Sie die Vorschriften anhand des Originaltexts, bevor Sie sich darauf stützen. Die nächste Version ergänzt die meisten fehlenden Kennzeichnungen, vergleicht den Inhalt aber noch nicht mit dem Originaltext."
+          },
+          {
+            "what": "Wenn Sie direkt nach dem Öffnen einer Datei oder dem Wechsel zu ihr zu tippen beginnen, oder während Ihr Computer langsam reagiert, werden die ersten Buchstaben oder sogar ein ganzes Wort möglicherweise nicht eingegeben oder landen in einer anderen geöffneten Datei und werden dort automatisch gespeichert. Es erscheint keine Meldung.",
+            "workaround": "Klicken Sie nach einem Dateiwechsel zuerst in den Text und warten Sie, bis Ihre Eingabe zu sehen ist, bevor Sie weitertippen. Fehlt etwas, prüfen Sie auch Ihre anderen geöffneten Dateien. Die nächste Version wird dies verbessern."
+          },
+          {
+            "what": "Wenn Sie nach dem Umbenennen eines Ordners einen neuen Ordner mit dem alten Namen anlegen, kann beim Hinzufügen einer Datei, deren Name im umbenannten Ordner schon verwendet wird, „Eine Datei mit diesem Namen ist bereits vorhanden“ erscheinen.",
+            "workaround": "Geben Sie der Datei einen anderen Namen, dann wird sie hinzugefügt. (Nur bei Projekten, deren Dateien in der App gespeichert sind.)"
+          },
+          {
+            "what": "Wenn Sie bei aktivierter Änderungsverfolgung einige Buchstaben innerhalb eines Hyperlinks ändern, ist der Rest dieses Links nach dem Speichern des Word-Dokuments möglicherweise nicht mehr anklickbar.",
+            "workaround": "Der Text selbst bleibt erhalten; fügen Sie den Link erneut hinzu."
+          },
+          {
+            "what": "Wenn Sie in einem Word-Dokument mit Änderungsverfolgung eine Seitenzahl oder ein anderes automatisches Feld direkt neben einem Hyperlink löschen und dann speichern, kann in seltenen Fällen eine Datei entstehen, die sich nicht öffnen lässt.",
+            "workaround": "Dies wird in einer späteren Version behoben."
+          },
+          {
+            "what": "Wenn ein Dokument so eingestellt ist, dass nur Kommentare erlaubt sind, schlagen Änderungen der KI fehl, und der Aufgabenbereich zeigt nur eine englische Fehlermeldung.",
+            "workaround": "Der Text wird nicht geändert."
+          },
+          {
+            "what": "Wenn Sie bei derselben Cloud-Datei erneut auf „Datei abrufen“ klicken, wird eine weitere Kopie gespeichert und die Übertragung erneut berechnet.",
+            "workaround": "Die erste Kopie bleibt unverändert."
+          },
+          {
+            "what": "Wenn die Abfrage zur Einwilligung in die grenzüberschreitende Übermittlung erscheint und Sie statt zuzustimmen eine neue Unterhaltung beginnen, bleibt Ihr geschriebener Text im Eingabefeld der neuen Unterhaltung stehen.",
+            "workaround": "Er wurde weder gesendet noch berechnet; löschen Sie ihn, wenn Sie ihn nicht brauchen."
+          },
+          {
+            "what": "Solange die Projektübersicht „Nicht gespeichert“ anzeigt, existiert das gerade Getippte nur im aktuellen Fenster. Wird die App zwangsweise beendet, friert der Computer ein oder fällt der Strom aus, geht es verloren.",
+            "workaround": "Klicken Sie zuerst auf „Erneut speichern“ oder kopieren Sie den Text an eine andere Stelle."
+          },
+          {
+            "what": "Wenn Sie den alten nächsten Schritt als erledigt markieren, während Ihr neuer noch nicht gespeichert ist, zeigt die Projektübersicht fälschlich „Nicht gespeichert: anderswo geändert“ an.",
+            "workaround": "Ihr neuer Text ist noch da; klicken Sie auf „Erneut speichern“, um ihn zu speichern."
+          },
+          {
+            "what": "Nachdem ein in Word bearbeitetes Dokument an Ihren Computer zurückgesendet wurde, zeigt das Projekt es als eine seit der letzten Version geänderte Datei an.",
+            "workaround": "Der Inhalt ist nicht betroffen."
+          },
+          {
+            "what": "Wenn beim Speichern weiterhin „Eine Zelle wird noch bearbeitet. Drücken Sie die Eingabetaste und speichern Sie dann erneut“ angezeigt wird",
+            "workaround": "Schließen Sie die Eingabe ab, drücken Sie die Eingabetaste, speichern Sie dann und schließen Sie die Datei."
+          },
+          {
+            "what": "In KI-Antworten ist der neben einem Datum genannte Wochentag manchmal falsch.",
+            "workaround": "Verlassen Sie sich auf das Datum und prüfen Sie wichtige Fristen anhand eines Kalenders oder des Originaldokuments."
+          },
+          {
+            "what": "Beträge, die die KI selbst berechnet, etwa Vertragsstrafen oder Zinsen, können falsch sein und erscheinen manchmal in einem Entwurf, ohne dass danach gefragt wurde.",
+            "workaround": "Prüfen Sie die Berechnung, bevor Sie sie verwenden."
+          },
+          {
+            "what": "Das Ergebnis einer geplanten Aufgabe kann ein nur entworfenes Schreiben als versendet darstellen oder daraus eine Frist berechnen.",
+            "workaround": "Prüfen Sie zuerst den Zugangsnachweis oder das Original."
+          },
+          {
+            "what": "Eine geplante Aufgabe ist erst eingerichtet, wenn ihre Karte erscheint und Sie sie bestätigen.",
+            "workaround": "Erscheint keine Karte, ist nichts geplant worden; bitte fragen Sie erneut mit anderen Worten."
+          },
+          {
+            "what": "Geplante Aufgaben lesen vorerst weder das Projektgedächtnis noch die Wissensdatenbank des Teams.",
+            "workaround": "Damit eine Aufgabe weiß, welche Seite Sie vertreten, schreiben Sie es in das „Profil“ des Assistenten oder in den Aufgabentext auf der Seite der Aufgabe."
+          },
+          {
+            "what": "Der Assistent sagt manchmal, er habe sich etwas gemerkt, das nicht gespeichert wurde.",
+            "workaround": "Damit er sich etwas merkt, schreiben Sie „Merke dir: …“; was gespeichert wurde, sehen Sie auf der Seite Gedächtnis."
+          },
+          {
+            "what": "In einem temporären Projekt angelegte Aufgaben erscheinen noch nicht unter Meine Aufgaben oder im Kalender und erinnern Sie nicht.",
+            "workaround": "Sie funktionieren normal, sobald das temporäre Projekt in ein reguläres Projekt umgewandelt wurde."
+          },
+          {
+            "what": "Nachdem die KI eine Präsentation fertiggestellt hat, werden der Chat und die Dateiliste möglicherweise nicht von selbst aktualisiert, sodass es aussehen kann, als arbeite sie noch.",
+            "workaround": "Öffnen Sie die Unterhaltung erneut über den Unterhaltungsverlauf, klicken Sie dann auf Übersicht und gehen Sie zurück zu Dateien, um das Ergebnis zu sehen."
+          },
+          {
+            "what": "Auf der internationalen Website können vorerst keine Präsentationen mit Bildern erstellt werden: Die Auswahl von „HD-Bild (empfohlen)“ oder „Bearbeitbar (Beta)“ auf der Bestätigungskarte bleibt in Bearbeitung.",
+            "workaround": "Um eine Präsentation zu erhalten, sagen Sie der KI: „Erstelle eine Präsentation ohne Bilder, Folie für Folie, mit dem Folieneditor.“"
+          },
+          {
+            "what": "Auf der China-Website wird, wenn Ihr Konto keinen Cloud-Speicher hat, im Word-Aufgabenbereich das Holen einer Datei von einem anderen Computer oder das Senden an einen anderen Computer abgelehnt.",
+            "workaround": ""
+          },
+          {
+            "what": "Wenn Ihr Word-Aufgabenbereich seit vor dem 30. Dezember geöffnet ist, schließen Sie ihn und öffnen Sie ihn erneut, bevor Sie eine Datei von einem anderen Computer holen.",
+            "workaround": "In einem solchen alten Aufgabenbereich kann ein erneuter Klick während einer Übertragung dazu führen, dass die Übertragung ein zweites Mal berechnet wird; die nicht gespeicherte wird nach 7 Tagen automatisch erstattet."
+          }
+        ]
+      },
+      "items": [
+        "Eine neue Projektübersicht: Oben steht die eine Sache, die jetzt zu tun ist (eine Ihrer offenen Aufgaben, Ihr „Nächster Schritt“ oder die neueste Datei). Darunter erscheinen „Weitere Aufgaben“, „Letzte Dateien“ und „Letzte Unterhaltungen“ je nach Inhalt des Projekts, wobei jede Liste zunächst bis zu 5 Einträge zeigt. Die linke Spalte enthält nur noch die Mandatsdaten und die Aktivitäten. Ein noch leeres Projekt zeigt nur eine Ablagefläche.",
+        "Wenn ein Projekt bereits Dateien enthält, können Sie Dateien oder Ordner auf die Projektübersicht ziehen, um sie in das aktuelle Projekt zu importieren. Sie werden kopiert; die Originale bleiben, wo sie sind. Ist bereits eine Datei mit demselben Namen im Projekt, wird Ihnen dies mitgeteilt, und nichts wird überschrieben.",
+        "Sind Mandatsdaten nicht gespeichert, werden Sie vor dem Verlassen der Seite oder dem Beenden gefragt: „Hier bleiben“ oder „Nicht speichern, verlassen“.",
+        "Unter Einstellungen › Konto gibt es eine neue Liste „Letzte Nutzung“. Beträge, die aus den tatsächlichen Abbuchungen der Website stammen, werden als berechnet angezeigt; die übrigen sind als Schätzungen gekennzeichnet. Eine gerade beendete Nutzung ohne Betrag zeigt „Abrechnung ausstehend“; liegt auch später kein Betrag vor, zeigt sie „Kein Betrag verfügbar“.",
+        "Wenn die KI eine Word-Datei bearbeitet und eine Änderung keine Änderungsmarkierung behalten kann, fragt sie, ob direkt bearbeitet werden soll, statt stillschweigend zu ändern. Das gilt im Word-Aufgabenbereich ebenso wie im eigenen Editor der App. Beim Löschen von Tabellenzeilen oder -spalten im Editor der App weist die Bestätigungskarte darauf hin, dass dieser Schritt nicht nachverfolgt wird und vor dem Schließen der Datei rückgängig gemacht werden kann.",
+        "Lässt sich ein von der KI geschriebener Betrag einer Vertragsstrafe oder von Zinsen weder in den Dateien, die sie lesen konnte, noch in Ihren eigenen Worten finden, weist ein Hinweis darauf hin, dass er möglicherweise von der KI berechnet wurde und vor der Verwendung geprüft werden sollte. Bei geplanten Aufgaben und Änderungsvorschlägen steht der Hinweis am Anfang des Berichts, nicht im Entwurf.",
+        "(Nur China-Website) Wenn die Website die Liste der Verarbeitungsorte bereitstellt, werden die Modelle unter „Inhalte bleiben in Festlandchina“ und „Inhalte können Festlandchina verlassen“ gruppiert. Die Einwilligung wird nur abgefragt, wenn Sie ein Modell wählen, bei dem Inhalte Festlandchina verlassen können, und Sie noch nicht zugestimmt haben, und nicht mehr bei der Anmeldung. Das Office-Add-in funktioniert ebenso.",
+        "(Nur China-Website) Ab dieser Version wird Ihre Einwilligung in „KI-Inhalte können außerhalb Festlandchinas verarbeitet werden“ oder deren Widerruf zusätzlich als Nachweis auf der Website erfasst. Wenn Sie auf diesem Computer bereits zugestimmt haben, wird dies einmal erfasst.",
+        "(Nur internationale Website) In der Regel wird Ihnen nicht mehr berechnet als der in der Modellliste angezeigte Preis. Mit „Richtpreis“ gekennzeichnete Modelle können mehr kosten.",
+        "In eine Word-Datei eingebettete Excel-Tabellen und Word-Dateien gehen beim Speichern nicht mehr verloren. Die wenigen Fälle, in denen sie noch nicht erhalten werden können, sowie Dateien mit Makros und Vorlagen werden schreibgeschützt geöffnet, mit Angabe des Grundes.",
+        "PowerPoint und Excel zeigen „Gespeichert“ erst an, nachdem der Inhalt tatsächlich in die Datei geschrieben wurde. Kann die Eingabe in einer Excel-Zelle beim Speichern nicht übernommen werden, erscheint „Eine Zelle wird noch bearbeitet. Drücken Sie die Eingabetaste und speichern Sie dann erneut“. Das Anklicken eines leeren Platzhalters auf einer Folie zählt nicht mehr als Änderung.",
+        "Eine Vertragsprüfung, die nur das Markieren von Problemen verlangt, ändert den Text nicht mehr.",
+        "Die Schwärzung hält gewöhnliche Vertragsformulierungen seltener fälschlich für zu schwärzende Angaben, erkennt mehr Parteibezeichnungen und liest Bekanntmachungen und PDFs genauer. Unsichere Punkte werden in der Vorschau gesondert zur Prüfung aufgeführt.",
+        "Vorschlagsschaltflächen unter einer Antwort werden auf konkrete Namen und Zahlen anhand der Unterhaltung und des aktuellen Materials geprüft, und Vorschläge ohne Grundlage werden herausgefiltert. Wenn Sie eine KI-Änderung rückgängig machen, werden die alten Vorschläge verworfen.",
+        "Daten mit Uhrzeit werden jetzt in Dateien erkannt, und die App ermittelt ihren Wochentag für die KI. „Die kommende Woche“ bedeutet die sieben Tage ab heute; „nächste Woche“ bedeutet weiterhin Montag bis Sonntag.",
+        "Geplante Aufgaben laufen mit dem auf der Aufgabenkarte gewählten Modell und wechseln das Modell nicht mehr stillschweigend. Wird dieses Modell auf Ihrer Website nicht mehr angeboten, pausiert die Aufgabe und nennt den Grund. Ausnahme: Beim Upgrade auf diese Version wechseln ältere Aufgaben, die auf ein von Ihrer Website nicht mehr angebotenes Modell eingestellt sind, zum Standardmodell, statt zu pausieren.",
+        "Wenn Sie den Assistenten im Chat ausdrücklich bitten, sich etwas zu merken, und es nicht im Gedächtnis gespeichert wird, steht der Hinweis „nicht gespeichert“ nach Möglichkeit am Anfang der Antwort. Was in einem Mandat gelernt wird, bleibt in diesem Mandat, und gelöschte Erinnerungen werden nicht mehr verwendet. Kurzbezeichnungen für Mandate und Parteien werden erkannt; ohne eine solche bleibt der vollständige Name erhalten.",
+        "Rechnungen in KI-Antworten werden nachgeprüft: Liegt eine vollständig lesbare Berechnung um den Faktor zehn daneben, wird die KI aufgefordert, sie zu korrigieren; ist sie dann noch falsch, bittet Sie das Ende der Antwort, sie zu prüfen.",
+        "Kostenschätzungen verwenden das Modell, an das tatsächlich gesendet wird. Ist das Modell unbekannt, wird Ihnen mitgeteilt, dass keine Schätzung möglich ist.",
+        "Kein zusätzlicher Modellaufruf und keine zusätzlichen Kosten mehr, nur um die Art des Mandats zu erraten.",
+        "Ohne LibreOffice wird beim Umwandeln einer einzelnen Word-, Excel- oder PowerPoint-Datei in PDF die integrierte Engine der App verwendet.",
+        "Wenn Sie die Transkription der Plattform nutzen und den Transkriptionshinweis noch nicht bestätigt haben, zeigt „Untertitel generieren“ ihn sofort an.",
+        "Die automatische Vervollständigung beim Schreiben verwirft weniger korrekte chinesische Vorschläge. (Nur internationale Website) Die automatische Vervollständigung über den Plattformkanal funktioniert wieder.",
+        "In Projekten in der offiziellen Cloud wird Ihr Cloud-Speicher geprüft, bevor die KI eine Datei erstellt; schlägt das Erstellen fehl, bleibt keine halbfertige Datei zurück, und ohne Cloud-Speicher wird Ihnen dies mitgeteilt.",
+        "Beim Schließen Ihres Kontos oder beim Löschen eines Projekts werden auch die von Plugins gespeicherten Verknüpfungen zu GitHub- oder Gitee-Repositorys und die Zugriffstoken entfernt.",
+        "Wenn ein aus dem Word-Aufgabenbereich zurückgesendetes Dokument die Kopie im Projekt ersetzt, gibt es einen neuen Schutz, der den alten Inhalt aufbewahrt. Pro Datei wird nur eine Kopie behalten, und wenn Dokumente kurz nacheinander zurückgesendet werden, wird die gerade ersetzte Kopie möglicherweise nicht behalten. Dies ist kein vollständiger Versionsverlauf.",
+        "(Nur China-Website) Das Sortieren von Fotos vom Telefon und die automatische Schreibprüfung funktionieren wieder.",
+        "(Nur internationale Website) Die Datenschutzeinstellungen umfassen jetzt die Vorauswahl von Werkzeugen, die Einordnung von Feedback und Referenzbilder zur Due Diligence. Referenzbilder zur Due Diligence werden auf dem internationalen Plattformkanal noch nicht angeboten.",
+        "Web- und Teamserver-Versionen: Favoriten und Arbeitsprotokolle folgen den Projektberechtigungen, und Administratoren verwalten Statistiken und Einstellungen. Mandanten-Mitglieder sehen nur Titel, Status und Datum der Aufgaben. Auf der Seite steht, dass Arbeitsprotokolle 180 Tage auf dem Server aufbewahrt werden. Ein Server ohne eingerichtetes Modell weist darauf hin.",
+        "Die Datenschutzhinweise erläutern, was sich die KI merkt.",
+        "Vom Telefon oder einem anderen Gerät empfangene Dateien überschreiben keine gleichnamige Datei im Projekt mehr, und auch „Datei abrufen“ überschreibt nicht mehr. Kommt dieselbe Übertragung zweimal an, wird sie nur einmal gespeichert.",
+        "Nach „Datei abrufen“ in das aktuelle Projekt wird die Dateiliste sofort aktualisiert.",
+        "Das Lesen eines Besprechungstranskripts über ein Besprechungs-Plugin bricht nicht mehr auf halbem Weg ab.",
+        "Unter Windows heißt es im Dateimenü zum Öffnen des übergeordneten Ordners jetzt „Im Explorer anzeigen“ statt der Mac-Bezeichnung. Lässt sich der Ordner nicht öffnen, verwendet auch die Meldung den für Ihr System richtigen Namen.",
+        "Beim Bearbeiten einer Excel-Datei während des Hochladens wird jetzt der tatsächliche Speicherstatus angezeigt.",
+        "Die App lässt sich auch dann beenden, wenn ihr lokaler Dienst angehalten hat.",
+        "Bei von 0.96.0 aktualisierten Daten schlug die Extraktion mit vielen Spalten mit einem Serverfehler fehl. Behoben.",
+        "Eine durch die Einwilligungsabfrage zur grenzüberschreitenden Übermittlung zurückgehaltene Frage wird nicht mehr als fehlgeschlagen angezeigt."
       ]
     },
     "release0960": {
@@ -2949,7 +3095,8 @@
     "report": "Inhaltsmeldungen enthalten Ihre freiwillige Beschreibung sowie nötige Konto-, Plattform-, Gesprächs- und Bearbeitungsangaben. Sie dienen der Untersuchung und können bei aktivierter automatischer Zuordnung durch konfigurierte KI-Dienste verarbeitet werden. Vollständige Chats, Projektdateien oder Laufzeitprotokolle werden hier nicht automatisch angehängt.",
     "relayInbox": "**Mobiler Eingang für Daueranweisungen (Live-Weiterleitung nur im Arbeitsspeicher, keine Cloud-Speicherung).** Wenn Sie Einträge zu Daueranweisungen auf dem Mobilgerät ansehen oder bearbeiten, werden die Anfragen im Arbeitsspeicher über unser bestehendes Add-in-Cloud-Backend ([[web.backends]]) an Ihren online befindlichen Desktop weitergeleitet, der die Berichtszusammenfassung zurückgibt und Ihre Entscheidung lokal umsetzt; nichts wird in der Cloud-Datenbank, auf Datenträgern oder in Protokollen gespeichert.",
     "relayAssistants": "**Mit Assistenten sprechen und Daueranweisungen auf dem Mobilgerät ansehen (Live-Weiterleitung, keine Cloud-Speicherung).** Wenn Sie auf Ihrem Smartphone Ihre Assistenten und den Status von Daueranweisungen ansehen oder mit einem Assistenten chatten, werden Ihre Eingaben, die Antworten des Assistenten sowie Namen, Inhalte, Fallnamen, Fortschritt und Kosten der Assistenten und Daueranweisungen und der Name der gerade bearbeiteten Datei über unsere Cloud live zwischen Ihrem Smartphone und Ihrem derzeit online befindlichen Computer weitergeleitet. Das Gespräch wird von Ihrem Computer verarbeitet und auf ihm gespeichert; die Cloud leitet es nur im Arbeitsspeicher weiter und schreibt es weder in eine Datenbank noch speichert sie es auf einem Datenträger oder protokolliert seinen Inhalt. Ist Ihr Computer offline, zeigt Ihr Smartphone nur an, dass er offline ist.",
-    "assistantContext": "Das Profil und die Erinnerungen eines Assistenten werden nur auf Ihrem Computer gespeichert. Wenn Sie mit diesem Assistenten chatten oder er eine Daueranweisung ausführt, werden sie als Kontext an das von Ihnen gewählte AI-Modell gesendet."
+    "assistantContext": "Das Profil und die Erinnerungen eines Assistenten werden nur auf Ihrem Computer gespeichert. Wenn Sie mit diesem Assistenten chatten oder er eine Daueranweisung ausführt, werden sie als Kontext an das von Ihnen gewählte AI-Modell gesendet.",
+    "matterMemory": "Die Gewohnheiten und Angaben, die sich die AI in einer Akte merkt, werden auf Ihrem Computer gespeichert, bei Projekten auf einem Team-Server auf diesem Server. Beim Chatten werden sie an das von Ihnen gewählte AI-Modell gesendet. Enthält eine persönliche Gewohnheit, die sich die AI auf Ihren Wunsch merken soll, den Namen oder die Nummern der Akte, wird sie im Gedächtnis dieser Akte statt in Ihrem persönlichen Gedächtnis gespeichert, und die anderen Mitglieder des Projekts, ausgenommen Mandanten, können sie sehen. Das meiste davon können Sie auf der Gedächtnisseite der Akte ansehen, ändern und löschen. Für einige Angaben gibt es keine Seite: Parteien, Daten und zitierte Vorschriften, die ältere Versionen selbsttätig aus Chats zusammengestellt haben, sowie Projektname, Art, beteiligte Unternehmen, Transaktionsstruktur und Betrag, die die AI direkt einträgt."
   },
   "communityFaq": {
     "scope": "Diese Antworten gelten für die Desktop-App, die mobile App, das Office-Add-in und die Community-Website der Community Edition.",
@@ -3130,5 +3277,114 @@
     "webNote": "Keine Installation nötig. Beim ersten Start werden etwa 100 MB geladen.",
     "account": "Zu meinem Konto"
   },
-  "tushareProRequired": "Tushare-Basisdaten sind in Pro enthalten, ohne Gebühren pro Abruf."
+  "tushareProRequired": "Tushare-Basisdaten sind in Pro enthalten, ohne Gebühren pro Abruf.",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "Anleitung",
+      "inApp": "So geht es in [[brand]]",
+      "limits": "Gut zu wissen",
+      "tryWeb": "Im Browser testen",
+      "pricing": "Preise ansehen",
+      "next": "Weiterlesen",
+      "endTitle": "Mit einem eigenen Vertrag testen"
+    },
+    "hideNames": {
+      "metaTitle": "Mandantennamen vor der KI verbergen",
+      "metaDescription": "So ersetzen Sie Namen, Nummern und Adressen durch Kürzel, bevor eine KI den Vertrag bekommt, und setzen sie später wieder ein. Vier Schritte und ein echter Screenshot mit einem erfundenen Vertrag.",
+      "title": "Vor der KI: Mandantennamen verbergen",
+      "subtitle": "Ersetzen Sie Namen, Nummern und Adressen durch Kürzel. Die KI versteht den Vertrag trotzdem, und am Ende setzen Sie die echten Namen wieder ein.",
+      "stepsTitle": "Vier Schritte, die mit jeder Software gehen",
+      "steps": [
+        {
+          "title": "Kopie anlegen und nur die Kopie ändern",
+          "body": "Das Original bleibt unberührt. Auch der Dateiname der Kopie sollte den Mandanten nicht nennen."
+        },
+        {
+          "title": "Für jede Person immer dasselbe Kürzel",
+          "body": "Schreiben Sie durchgehend „Firma B“ und „Person B“, damit die KI weiß, wer wer ist. Bewahren Sie die Liste mit Kürzeln und echten Namen getrennt auf."
+        },
+        {
+          "title": "Auch Nummern und Adressen ersetzen",
+          "body": "Ersetzen Sie Telefonnummern, E-Mails, Ausweis- und Kontonummern sowie Anschriften. Namen können auch in Kopfzeilen, Kommentaren, Bildern und Dateieigenschaften stehen."
+        },
+        {
+          "title": "Vor dem Senden ganz durchlesen",
+          "body": "Suchen und Ersetzen übersieht Kurznamen und Tippfehler. Auch ein ungewöhnliches Detail kann den Mandanten verraten. Nehmen Sie eine solche Stelle ganz heraus."
+        }
+      ],
+      "exampleTitle": "So sieht es aus",
+      "example": [
+        {
+          "label": "Vorher",
+          "text": "Bei der Farhill Sample Design Ltd. ist Daniel Whitmore zuständig. Gezahlt wird auf das Konto 6222020200001234567."
+        },
+        {
+          "label": "Nachher",
+          "text": "Bei Firma B ist Person B zuständig. Gezahlt wird auf [Konto 1]."
+        }
+      ],
+      "appSteps": [
+        "Wählen Sie die Datei in der Schwärzung über „Durchsuchen“. Öffnen Sie das Original nicht vorher. Wenn Sie angemeldet sind, sendet die KI-Prüfung den Text einer geöffneten Datei automatisch an die KI. Sie ist anfangs eingeschaltet und lässt sich ausschalten.",
+        "Tragen Sie Personen- und Kurznamen unter „Zusätzliche sensible Begriffe (optional)“ ein und wählen Sie „Schwärzungsvorschau“. Gefundene Namen, Nummern und Adressen werden zu Kürzeln, dieselbe Person bekommt immer dasselbe.",
+        "Lesen Sie die Vorschau durch, legen Sie ein Passwort fest und erstellen Sie die Kopie. Das Original bleibt, wie es ist.",
+        "Legen Sie ein neues Projekt nur mit dieser Kopie an und geben Sie sie der KI. Danach legen Sie die Datei ins erste Projekt zurück und stellen die echten Namen mit dem Passwort wieder her. Auch Projektnamen sollten den Mandanten nicht nennen."
+      ],
+      "imageAlt": "Vorschau der Schwärzung mit einem erfundenen Vertrag: Zwei Personennamen wurden eingetippt, Firmen, Personen und E-Mails sind durch Kürzel ersetzt",
+      "caption": "Echte Oberfläche (Englisch) mit einem erfundenen Vertrag. Die zwei Personennamen wurden von Hand eingetragen. Die Bezeichnungen in den Kürzeln sind in jeder Sprache chinesisch.",
+      "limits": [
+        "Die automatische Erkennung übersieht manches und irrt sich auch. Lesen Sie die Vorschau immer selbst, bevor Sie die Kopie erstellen.",
+        "Englische Namen erkennt sie nicht von selbst. Tragen Sie alle nicht chinesischen Namen ein.",
+        "Bilder, eingebettete Dateien, Namen der Bearbeiter von Änderungen und Dateieigenschaften bleiben unverändert. Scans und alte DOC-Dateien werden nicht unterstützt.",
+        "Auch im Dateinamen erkannte Namen werden durch Kürzel ersetzt, übersehene bleiben stehen. Prüfen Sie den Dateinamen vor dem Senden. Wird ein Kürzel verändert, lässt sich der echte Name eventuell nicht wiederherstellen."
+      ],
+      "webNote": "Die Browserversion kann noch keine Namen verbergen. Laden Sie dafür die Desktop-App. Im Browser können Sie die Änderungsverfolgung testen."
+    },
+    "trackedChanges": {
+      "metaTitle": "KI-Änderungen nachverfolgen",
+      "metaDescription": "So überarbeitet eine KI einen Vertrag, und jede Änderung bleibt in Word nachverfolgbar und lässt sich annehmen oder ablehnen. Vier Schritte, eine fertige Anweisung und ein echter Screenshot.",
+      "title": "KI-Änderungen am Vertrag nachverfolgen",
+      "subtitle": "Sie sehen jede Änderung und entscheiden, ob Sie sie annehmen oder ablehnen.",
+      "stepsTitle": "Vier Schritte, die mit jeder Software gehen",
+      "steps": [
+        {
+          "title": "Erst Änderungen nachverfolgen, dann die KI",
+          "body": "In Word schalten Sie das unter „Überprüfen“ ein. Liefert Ihre KI nur einen fertigen Text, finden Sie die Unterschiede mit „Vergleichen“ in Word."
+        },
+        {
+          "title": "Sagen, wen Sie vertreten und was tabu ist",
+          "body": "Bei Beträgen, Fristen und Gerichtsstand soll die KI nur Vorschläge machen."
+        },
+        {
+          "title": "Jede Änderung einzeln prüfen",
+          "body": "Lehnen Sie ab, was nicht passt. Verlassen Sie sich nicht auf die Zusammenfassung der KI, denn darin kann etwas fehlen."
+        },
+        {
+          "title": "Zahlen selbst nachprüfen",
+          "body": "Beträge, Daten und Fristen können falsch sein und trotzdem richtig klingen. Vergleichen Sie sie mit dem Original."
+        }
+      ],
+      "exampleTitle": "Eine Anweisung zum Kopieren",
+      "example": [
+        {
+          "label": "An die KI senden",
+          "text": "Ich vertrete Partei B. Überarbeite diesen Vertrag mit nachverfolgten Änderungen. Ändere nur, was nötig ist, und begründe jede Änderung in einem Kommentar. Bei Beträgen, Fristen und Gerichtsstand nur vorschlagen, nicht ändern. Lässt sich eine Änderung nicht nachverfolgen, frag mich zuerst."
+        }
+      ],
+      "appSteps": [
+        "Wählen Sie im KI-Bereich „Vertrag prüfen und überarbeiten“ und dann einen Vertrag.",
+        "Wählen Sie, welche Partei Sie vertreten. Für Beträge, Fristen und Gerichtsstand gibt es „Nur Vorschläge, ich entscheide“.",
+        "Die Änderungen stehen nachverfolgt in einer neuen Datei, die Gründe in Kommentaren. Der Entwurf der Gegenseite bleibt unverändert.",
+        "Nehmen Sie jede Änderung an oder lehnen Sie sie ab und senden Sie die Word-Datei. Auch die Gegenseite sieht die Änderungen in Word."
+      ],
+      "imageAlt": "Erfundener Vertrag im Editor mit drei nachverfolgten Änderungen an Zahlungsfrist, Stellungnahmefrist und Haftung: Gelöschtes ist durchgestrichen, Neues unterstrichen",
+      "caption": "Echte Oberfläche (Englisch) mit einem erfundenen Vertrag. Die drei Änderungen wurden für dieses Bild vorbereitet und stammen nicht aus einer KI-Prüfung.",
+      "limits": [
+        "Manche Änderungen lassen sich nicht nachverfolgen, etwa das Löschen einer Tabellenzeile. Dann werden Sie gefragt, ob direkt geändert werden soll.",
+        "Markiert werden nur die geänderten Wörter, nicht der ganze Absatz. Gelegentlich wird ein einzelnes Wort in Teilen markiert.",
+        "KI macht Fehler. Prüfen Sie Beträge, Daten und Wochentage selbst.",
+        "Die KI liest den Vertragstext. Verbergen Sie bei vertraulichen Verträgen zuerst den Mandantennamen."
+      ],
+      "webNote": "Die Browserversion braucht keine Installation und kann Änderungen ebenfalls nachverfolgen. Beim ersten Öffnen werden etwa 100 MB geladen, für die KI müssen Sie sich anmelden. Am Computer geht es besser als am Handy."
+    }
+  }
 }

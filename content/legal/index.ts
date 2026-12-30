@@ -9,6 +9,7 @@ import available from '@/lib/brand-legal.generated.json';
 import { brandTexts } from '@/lib/brand-text';
 import { SITE_ID, SITE_LEGAL_EFFECTIVE_DATE, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
 import { cnCorrections, laterUpdateOn, withCnMobile, withCnRecords, withCnReturnedContent, withCnTerms, withLaterUpdates } from '@/lib/changes-cn.generated';
+import { withPrivacyAdditions } from '@/lib/operator-change.generated';
 import type { LegalDocument } from './types';
 import { legalShownIn, legalShownNote } from './shown-language';
 
@@ -46,13 +47,13 @@ const languagesOf = (kind: LegalDocKind): string[] => (available as Record<strin
 /** terms and privacy always exist; mobile-privacy only if the brand has it. */
 export const hasLegalDoc = (kind: LegalDocKind): boolean => languagesOf(kind).length > 0;
 
-/** The default brand's new mainland text; it exists in Chinese and English. */
+/** The default brand's changes: its new mainland text, which exists in Chinese and English, and the additions to the privacy policy on both sites. */
 function withCnChanges(kind: LegalDocKind, doc: LegalDocument, lang: Locale, version: 'new' | 'current'): LegalDocument {
-    if (SITE_ID !== 'cn' || (lang !== 'zh' && lang !== 'en')) return doc;
+    if (SITE_ID !== 'cn' || (lang !== 'zh' && lang !== 'en')) return kind === 'privacy' ? withPrivacyAdditions(doc, lang) : doc;
     if (kind === 'terms') return withLaterUpdates(kind, withCnTerms(doc, lang), lang, version);
     if (kind === 'mobile-privacy') return withLaterUpdates(kind, withCnMobile(doc, lang), lang, version);
     const changed = withCnReturnedContent(withCnRecords(doc, lang), lang), corrections = cnCorrections(lang);
-    return withLaterUpdates(kind, corrections ? { ...changed, sections: [...changed.sections, corrections] } : changed, lang, version);
+    return withLaterUpdates(kind, withPrivacyAdditions(corrections ? { ...changed, sections: [...changed.sections, corrections] } : changed, lang), lang, version);
 }
 
 /**

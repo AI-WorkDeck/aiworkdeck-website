@@ -70,3 +70,10 @@
 .ai-waiting{margin:0 0 6px;font-size:var(--font-tiny);color:var(--text-muted)}.ai-waiting button{border:0;background:none;padding:0;font:inherit;color:var(--success-text);text-decoration:underline;cursor:pointer}
 .format-note{margin:0;padding:var(--space-2) var(--space-3);border-bottom:1px solid var(--line);background:var(--warning-surface);color:var(--text-secondary);font-size:var(--font-caption);line-height:1.6;flex-shrink:0;text-align:start}
 .guest-notice{margin:0 var(--space-2) var(--space-2);padding:var(--space-2) var(--space-3);border:1px solid var(--line);border-radius:var(--radius-6);background:var(--warning-surface);color:var(--text-secondary);font-size:var(--font-caption);line-height:1.6;text-align:start}.guest-notice p{margin:0 0 var(--space-1)}.guest-notice div{display:flex;gap:var(--space-3);flex-wrap:wrap}
+.recently-deleted{justify-content:flex-start;margin:0 var(--space-2) var(--space-2);min-height:28px;height:auto;text-align:start;flex-shrink:0}
+.deleted-list{max-height:40vh;overflow:auto}
+.deleted-item{display:flex;align-items:center;gap:var(--space-3);padding-block:var(--space-2);border-bottom:1px solid var(--line);font-size:var(--font-small)}
+.deleted-item span{flex:1;min-width:0;overflow-wrap:anywhere}
+.deleted-item small{display:block;color:var(--text-muted);font-size:var(--font-caption)}
+.deleted-item button{flex-shrink:0}
+.toast button{margin-inline-start:var(--space-3);padding:0;border:0;background:none;color:inherit;font-weight:600;text-decoration:underline}

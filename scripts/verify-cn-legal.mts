@@ -19,9 +19,10 @@ import { checkAiLabelDates } from '@/content/legal/ai-label-cn';
 import { cnAnnouncements } from '@/content/legal/later-updates-cn';
 import { checkModelCheckDates } from '@/content/legal/model-check-cn';
 import { cnCorrections, cnUpdateNote } from '@/content/legal/update-note-cn';
+import { withPrivacyAdditions } from '@/content/legal/privacy-additions';
 import { versionLinks } from '@/content/legal/version-links';
 import { communityFaq } from '@/lib/community-faq';
-import { addDays, CN_AI_LABEL, CN_LEGAL_PUBLISHED_DATE, CN_MODEL_CHECK, CN_PRIVACY_NEW_DATE, SITE_ID } from '@/lib/site-config';
+import { addDays, CN_AI_LABEL, CN_LEGAL_PUBLISHED_DATE, CN_MODEL_CHECK, CN_PRIVACY_NEW_DATE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
 
 const cn = SITE_ID === 'cn';
 // The pages are read here outside Next, where this guard would refuse to load.
@@ -50,7 +51,7 @@ for (const lang of i18n.locales) {
         if (files[i]) assert.deepEqual((await loadLegalDoc(kind, lang, 'current')).doc, files[i], `${label}: the version in force is the file itself`);
         if (!cn) {
             const as = legalShownIn(lang);
-            assert.deepEqual(doc, as ? { ...(await loadLegalDoc(kind, as)).doc, shownIn: as } : files[i], `${label}: the international site shows its own text`);
+            assert.deepEqual(doc, as ? { ...(await loadLegalDoc(kind, as)).doc, shownIn: as } : kind === 'privacy' ? withPrivacyAdditions(files[i]!, lang) : files[i], `${label}: the international site shows its own text, and the additions to the privacy policy`);
             assert.equal(cnUpdateNote(kind, lang), undefined);
             assert.ok(versionLinks(kind, lang).every(l => !l.href.endsWith('/current')), `${label}: no link to the mainland version`);
             continue;
@@ -60,7 +61,7 @@ for (const lang of i18n.locales) {
             assert.deepEqual(doc, { ...(await loadLegalDoc(kind, shownIn)).doc, shownIn }, `${label}: shown in ${shownIn}`);
             assert.equal(referenceNotice, legalShownNote(lang));
         }
-        assert.ok(doc.effectiveLabel.includes(CN_PRIVACY_NEW_DATE) && !files[i]!.effectiveLabel.includes(CN_PRIVACY_NEW_DATE), `${label}: dates`);
+        assert.ok(doc.effectiveLabel.includes(kind === 'privacy' ? MATTER_MEMORY_DATE : CN_PRIVACY_NEW_DATE) && !files[i]!.effectiveLabel.includes(CN_PRIVACY_NEW_DATE), `${label}: dates`);
         const note = cnUpdateNote(kind, lang)!;
         assert.ok(!/[{}]|undefined/.test(note + JSON.stringify(cnCorrections('zh').blocks.map(b => 'text' in b && b.text))) && note.includes(`(/${lang}/legal/privacy#corrections)`) && note.includes(`(/${lang}/legal/${kind}/current)`), `${label}: note`);
         assert.equal(versionLinks(kind, lang)[0].href, `/${lang}/legal/${kind}/current`);
@@ -295,7 +296,7 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
         const as = legalShownIn(lang) ?? lang as 'zh' | 'en', zh = as === 'zh';
         for (const [kind, pairs, n] of [['privacy', undo[as].privacy, 1], ['mobile-privacy', undo[as].mobile, 2]] as const) {
             const now = on.docs[`${kind} new`].doc, was = off.docs[`${kind} new`].doc;
-            assert.equal(now.effectiveLabel, was.effectiveLabel.replace(CN_PRIVACY_NEW_DATE, effective)); assert.ok(now.effectiveLabel.includes(effective));
+            assert.equal(now.effectiveLabel, was.effectiveLabel.replace(kind === 'privacy' ? MATTER_MEMORY_DATE : CN_PRIVACY_NEW_DATE, effective)); assert.ok(now.effectiveLabel.includes(effective));
             assert.deepEqual(without({ ...now, effectiveLabel: was.effectiveLabel }, pairs, `${lang} ${kind}`), was, `${lang}: ${kind}: only the listed places change`);
             assert.deepEqual(on.docs[`${kind} current`].doc, was, `${lang}: ${kind}: the old version`);
             const path = `(/${lang}/legal/${kind}/current)`;

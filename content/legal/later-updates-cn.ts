@@ -3,7 +3,7 @@
 
 import type { Locale } from '@/i18n-config';
 import { longDate } from '@/lib/long-date';
-import { addDays, CN_PRIVACY_NEW_DATE } from '@/lib/site-config';
+import { addDays, CN_PRIVACY_NEW_DATE, MATTER_MEMORY_DATE } from '@/lib/site-config';
 import { aiLabelUpdate } from './ai-label-cn';
 import { modelCheckUpdate } from './model-check-cn';
 import { legalShownIn } from './shown-language';
@@ -46,8 +46,10 @@ export function withLaterUpdates(page: LegalPage, doc: LegalDocument, lang: 'zh'
     const { date } = turn(page) ?? {};
     const mine = publishedFor(page).filter(u => version === 'new' || u.dates.effective < date!);
     if (mine.length === 0) return doc;
-    const effective = mine.map(u => u.dates.effective).sort().at(-1)!;
-    return mine.reduce((d, u) => u.apply(page, d, lang), { ...doc, effectiveLabel: doc.effectiveLabel.replace(CN_PRIVACY_NEW_DATE, effective) });
+    // 隐私政策的日期此前已由 privacy-additions.ts 换过一次；不管哪次在后，都写最后的生效日
+    const before = page === 'privacy' ? MATTER_MEMORY_DATE : CN_PRIVACY_NEW_DATE;
+    const effective = [before, ...mine.map(u => u.dates.effective)].sort().at(-1)!;
+    return mine.reduce((d, u) => u.apply(page, d, lang), { ...doc, effectiveLabel: doc.effectiveLabel.replace(before, effective) });
 }
 
 const dated = (text: string, u: LaterUpdate, lang: 'zh' | 'en') => text.replace('{published}', longDate(u.dates.published, lang)).replace('{effective}', longDate(u.dates.effective, lang));
