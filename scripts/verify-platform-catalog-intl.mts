@@ -11,7 +11,9 @@ let menu=[model('new-provider/new-model'),model('qwen/test-free','0'),model('no-
 globalThis.fetch=async(url)=>{
   if(String(url)==='https://openrouter.ai/api/v1/endpoints/zdr'){listCalls++;return listUp?Response.json({data:hosts}):new Response('',{status:503});}
   assert.equal(String(url),'https://openrouter.ai/api/v1/models');return Response.json({data:menu});};
-const {listAiModels,defaultAiModel,resolveAiModel}=await import('@/lib/ai-models');
+const skillMenu=await import('@/lib/ai-models');
+const region=(on:boolean)=>({country:on?'US':null,closedWeight:{anthropic:on,openai:on,google:on},familiesEnabled:{anthropic:true,openai:true,google:true},checkedAt:''});
+const listAiModels=()=>skillMenu.listAiModels(region(true)),defaultAiModel=()=>skillMenu.defaultAiModel(region(true)),resolveAiModel=(id:unknown)=>skillMenu.resolveAiModel(id,region(true));
 assert.deepEqual((await listAiModels()).map(m=>m.id),['new-provider/new-model','qwen/test-free']);
 assert.equal((await defaultAiModel()).id,'new-provider/new-model');assert.equal((await resolveAiModel('qwen/test-free')).id,'qwen/test-free');assert.equal((await resolveAiModel('unknown')).id,'new-provider/new-model');
 process.env.OPENROUTER_MODEL='removed-model';assert.equal((await defaultAiModel()).id,'new-provider/new-model');

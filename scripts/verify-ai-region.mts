@@ -144,8 +144,10 @@ withTransaction(db => grantCredits(db, { userId, pool: 'topup', amountCents: 10_
 const awdk = generateApiKey(userId).key!.plaintextKey;
 const row = (id: string) => ({ id, name: id, context_length: 32000, pricing: { prompt: '0.000001', completion: '0.000002' }, architecture: { input_modalities: ['text'], output_modalities: ['text'] }, supported_parameters: ['tools'] });
 const originalFetch = globalThis.fetch;
-globalThis.fetch = async (url) => {
+const sentModels: string[] = [];
+globalThis.fetch = async (url, init) => {
     if (String(url) === 'https://openrouter.ai/api/v1/endpoints/zdr') return Response.json({ data: catalogue.map(id => ({ model_id: id, provider_name: id.startsWith('anthropic/claude-opus') ? opusHost : 'Azure', pricing: { prompt: '0.000001', completion: '0.000002' } })) });
+    if (String(url) === 'https://openrouter.ai/api/v1/chat/completions') { sentModels.push(JSON.parse(String(init?.body)).model); return Response.json({ error: { code: 400, message: 'synthetic' } }, { status: 400 }); }
     assert.equal(String(url), 'https://openrouter.ai/api/v1/models', 'unexpected network');
     return Response.json({ data: catalogue.map(row) });
 };
@@ -240,6 +242,40 @@ try {
         const hk = await (await aiKeyPOST(new NextRequest('http://localhost/api/account/ai-key', { method: 'POST', body: '{}', headers: { authorization: `Bearer ${awdk}`, ...at('HK') } }))).json();
         assert.equal(hk.openrouterKey, 'sk-or-v1-region', 'HK users still get the intl key (open-weight models)');
         assert.deepEqual(hk.aiRegion.closedWeight, { anthropic: false, openai: false, google: false });
+    });
+    await check('Skill page: menu, default and the model that answers follow the region; so does the admin connection test', async () => {
+        const { createSession, SESSION_COOKIE } = await import('@/lib/sessions');
+        const { ADMIN_COOKIE } = await import('@/lib/admin');
+        const { GET: menuGET } = await import('@/app/api/ai/skill-models/route');
+        const { POST: draftPOST } = await import('@/app/api/ai/skill-draft/route');
+        const { POST: chatPOST } = await import('@/app/api/ai/skill-chat/route');
+        const { POST: adminPOST } = await import('@/app/api/admin/ai/route');
+        const PRO = 'deepseek/deepseek-v4-pro', CLAUDE = 'anthropic/claude-sonnet-5.5', OTHER = 'x-ai/grok-4.6';
+        const saved = catalogue, savedError = console.error;
+        const cookie = `${SESSION_COOKIE}=${createSession(userId).token}; ${ADMIN_COOKIE}=synthetic-admin-token`;
+        const req = (path: string, hs: Record<string, string>, body?: object) => new NextRequest(`http://localhost${path}`, { method: body ? 'POST' : 'GET', headers: { cookie, 'content-type': 'application/json', ...hs }, ...(body ? { body: JSON.stringify(body) } : {}) });
+        const answeredBy = async (run: () => Promise<Response>) => { sentModels.length = 0; await run(); assert.equal(sentModels.length, 1); return sentModels[0]; };
+        const elsewhere = [at('CN'), at('HK'), {}, { 'cf-ipcountry': 'US' }] as Record<string, string>[];
+        try {
+            console.error = () => {};
+            process.env.AWD_ADMIN_TOKEN = 'synthetic-admin-token'; process.env.OPENROUTER_MODEL = OTHER;
+            catalogue = [OTHER, CLAUDE, 'openai/gpt-5.6-terra', PRO]; clearCatalogCache();
+            const menu = async (hs: Record<string, string>) => { const b = await (await menuGET(req('/api/ai/skill-models', hs))).json(); return [b.models.map((m: { id: string }) => m.id), b.defaultModel]; };
+            assert.deepEqual(await menu(at('US')), [[OTHER, CLAUDE, PRO], OTHER]);
+            for (const hs of elsewhere) assert.deepEqual(await menu(hs), [[OTHER, PRO], PRO], JSON.stringify(hs));
+            process.env.OPENROUTER_MODEL = CLAUDE;
+            for (const hs of elsewhere) assert.deepEqual(await menu(hs), [[OTHER, PRO], PRO], JSON.stringify(hs));
+            const draft = (hs: Record<string, string>, model?: string) => answeredBy(() => draftPOST(req('/api/ai/skill-draft', hs, { brief: 'x', lang: 'en', model, crossBorderConsent: true })));
+            const chat = (hs: Record<string, string>, model?: string) => answeredBy(() => chatPOST(req('/api/ai/skill-chat', hs, { message: 'x', lang: 'en', model, crossBorderConsent: true })));
+            for (const ask of [draft, chat]) {
+                assert.equal(await ask(at('US'), CLAUDE), CLAUDE);
+                for (const hs of elsewhere) assert.equal(await ask(hs, CLAUDE), PRO, JSON.stringify(hs));
+                assert.equal(await ask({}), PRO);
+            }
+            const probe = (hs: Record<string, string>) => answeredBy(() => adminPOST(req('/api/admin/ai', hs, {})));
+            assert.equal(await probe(at('US')), CLAUDE);
+            for (const hs of elsewhere) assert.equal(await probe(hs), PRO, JSON.stringify(hs));
+        } finally { catalogue = saved; console.error = savedError; delete process.env.AWD_ADMIN_TOKEN; delete process.env.OPENROUTER_MODEL; clearCatalogCache(); }
     });
 } finally {
     mgmt.__setFetchForTests(null);
