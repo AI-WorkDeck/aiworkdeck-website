@@ -136,7 +136,7 @@ one, switch it on and set its price in `/zh/admin`.
 | `GW_ALIYUN_AK_ID`, `GW_ALIYUN_AK_SECRET`, `GW_TINGWU_APP_KEY`, `GW_TINGWU_REGION`, `GW_OSS_BUCKET`, `GW_OSS_ENDPOINT` | speech to text, Aliyun Tingwu, with a private OSS bucket. Let the bucket delete `asr/` after one day |
 | `GW_OCR_AK_ID`, `GW_OCR_AK_SECRET`, `GW_OCR_ENDPOINT`, `GW_OCR_REGION_ID` | reading text in pictures, Aliyun OCR |
 | `GW_QICHACHA_KEY`, `GW_QICHACHA_SECRET`, `GW_QICHACHA_MCP_TOKEN` | companies, Qichacha |
-| `GW_PKULAW_TOKEN` | laws and cases, PKULaw |
+| `GW_PKULAW_TOKEN`, `PKULAW_LOW_BALANCE_POINTS` | laws and cases, PKULaw; optional low-balance alert floor in points (default 5000) |
 | `GW_TUSHARE_TOKEN` | financial data, Tushare |
 | `GW_HOLD_THRESHOLD_CENTS`, `GW_HOLD_TTL_MINUTES` | from which amount a call is reserved first, and for how long; leave them out |
 

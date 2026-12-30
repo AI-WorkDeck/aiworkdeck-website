@@ -33,30 +33,30 @@ export async function resolveScope(fetcher = globalThis.fetch.bind(globalThis), 
   throw lastError;
 }
 
-/** Bundles every DOCX of one scope (grouped by project) into a ZIP for backup before deletion. */
+/** Bundles every DOCX of one scope (grouped by project, recently deleted ones apart) into a ZIP for backup before deletion. */
 export async function exportScopeZip(scope, {indexedDB} = {}) {
   const workspace = await openWorkspace({indexedDB, scope});
   try {
     const zip = new JSZip(), used = new Set();
     let count = 0;
-    for (const project of await workspace.listProjects()) {
-      for (const file of await workspace.listFiles(project.id)) {
-        let path = `${project.name}/${file.name}`;
-        for (let n = 2; used.has(path); n++) path = `${project.name}/${n}-${file.name}`;
-        used.add(path);
-        zip.file(path, file.bytes);
-        count++;
-      }
-    }
+    const add = (folder, file) => {
+      let path = `${folder}/${file.name}`;
+      for (let n = 2; used.has(path); n++) path = `${folder}/${n}-${file.name}`;
+      used.add(path);
+      zip.file(path, file.bytes);
+      count++;
+    };
+    for (const project of await workspace.listProjects()) for (const file of await workspace.listFiles(project.id)) add(project.name, file);
+    for (const file of await workspace.listDeletedFiles()) add('Recently deleted', file);
     return {count, bytes: count ? await zip.generateAsync({type: 'uint8array'}) : null};
   } finally { workspace.close(); }
 }
 
-/** Number of documents stored in a scope (0 means nothing would be lost by deleting it). */
+/** Number of documents stored in a scope, recently deleted ones included (0 means nothing would be lost by deleting it). */
 export async function countScopeFiles(scope, {indexedDB} = {}) {
   const workspace = await openWorkspace({indexedDB, scope});
   try {
-    let count = 0;
+    let count = (await workspace.listDeletedFiles()).length;
     for (const project of await workspace.listProjects()) count += (await workspace.listFiles(project.id)).length;
     return count;
   } finally { workspace.close(); }

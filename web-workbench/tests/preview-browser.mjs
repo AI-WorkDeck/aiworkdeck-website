@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
 import {createDocument} from '../src/docx.js';
 
@@ -17,7 +17,7 @@ const server=createPreviewServer();
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base=`http://127.0.0.1:${server.address().port}`;
 const shots=process.env.SHOTS;if(shots)await fs.mkdir(shots,{recursive:true});
-const launch=async()=>{const dir=await fs.mkdtemp(path.join(os.tmpdir(),'awd-preview-'));return {dir,browser:await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:process.env.PUPPETEER_HEADLESS==='shell'?'shell':'new',userDataDir:dir,protocolTimeout:180000,args:['--disable-dev-shm-usage','--lang=en-US','--use-angle=swiftshader','--enable-unsafe-swiftshader']})}};
+const launch=async()=>{const dir=await fs.mkdtemp(path.join(os.tmpdir(),'awd-preview-'));return {dir,browser:await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:process.env.PUPPETEER_HEADLESS==='shell'?'shell':'new',userDataDir:dir,protocolTimeout:180000,args:['--disable-dev-shm-usage','--lang=en-US','--use-angle=swiftshader','--enable-unsafe-swiftshader']})}};
 const shot=async(page,name)=>{if(shots)await page.screenshot({path:path.join(shots,name+'.png')})};
 const until=async(page,fn,label,ms=180000)=>{const end=Date.now()+ms;while(Date.now()<end){if(await page.evaluate(fn))return;await new Promise(r=>setTimeout(r,100))}throw Error('timeout: '+label)};
 const previewText=()=>{const el=document.querySelector('#doc-preview');return !!el&&!el.hidden&&/Service Agreement/.test(el.innerText)};

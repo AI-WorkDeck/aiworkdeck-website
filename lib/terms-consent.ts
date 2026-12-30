@@ -32,6 +32,13 @@ export const TERMS_REQUIRED = {
   en: 'Before you top up or buy, open your account page on the website and select "Agree to move". Everything else keeps working.',
 } as const;
 
+/** 已经和美国公司签约、只是同意过旧版本的账户：不是换约，说法不同，code 一样，客户端照旧打开同意卡片。 */
+export const TERMS_UPDATE_REQUIRED = {
+  code: TERMS_REQUIRED.code,
+  zh: '充值或购买前，需要在官网账户页同意更新后的隐私政策。其他功能不受影响。',
+  en: 'Before you top up or buy, open your account page on the website and agree to the updated Privacy Policy. Everything else keeps working.',
+} as const;
+
 /** 不能换约的账户在网页上下单时的提示，同样不能含上面说的几个词。 */
 export const WEBSITE_PAYMENT_CLOSED = {
   code: 'website_payment_closed',
@@ -40,24 +47,26 @@ export const WEBSITE_PAYMENT_CLOSED = {
 } as const;
 
 /** 官网现在不向这个账户收新款的原因；可以收就是 null。 */
-export function newPaymentRefusal(user: User): typeof CONSENT_WITHDRAWN | typeof WEBSITE_PAYMENT_CLOSED | typeof TERMS_REQUIRED | null {
+export function newPaymentRefusal(user: User): typeof CONSENT_WITHDRAWN | typeof WEBSITE_PAYMENT_CLOSED | typeof TERMS_REQUIRED | typeof TERMS_UPDATE_REQUIRED | null {
   if (consentWithdrawn(user.id)) return CONSENT_WITHDRAWN;
   if (!mustAgreeToPay(user)) return null;
+  if (user.termsVersion) return TERMS_UPDATE_REQUIRED;
   return needsCrossBorderConsent(user) && !gongfuCanMove() ? WEBSITE_PAYMENT_CLOSED : TERMS_REQUIRED;
 }
 
-/** 账户页要不要收起付款按钮：点「同意换约」也付不了款的账户，返回要直接显示的那句；其他账户是 null。 */
+/** 账户页要不要收起付款按钮：点了「同意」也付不了款的账户，返回要直接显示的那句；其他账户是 null。 */
 export function websitePaymentClosed(user: User): { zh: string; en: string } | null {
   const refusal = newPaymentRefusal(user);
-  return refusal === TERMS_REQUIRED ? null : refusal;
+  return refusal?.code === TERMS_REQUIRED.code ? null : refusal;
 }
 
 /**
  * 要不要给这个账户显示同意卡片；`crossBorder` 是要另外单独同意的出境告知版本。付款因 TERMS_REQUIRED 被拦的账户一定有卡片，
- * 包括同意过旧版本的。换版本号时，卡片文字（词典 accountPage.termsConsent）要一起改成那次更新的说明。
+ * 包括同意过旧版本的：他们早已和美国公司签约，`update` 表示卡片写的是这次更新（词典 accountPage.termsUpdate），不是换约。
  */
-export function consentCard(user: User): { crossBorder?: string } | null {
+export function consentCard(user: User): { crossBorder?: string; update?: true } | null {
   if (!needsTermsConsent(user)) return null;
+  if (user.termsVersion) return consentWithdrawn(user.id) ? null : { update: true };
   if (!needsCrossBorderConsent(user)) return {};
   return gongfuCanMove() ? { crossBorder: CROSS_BORDER_VERSION } : null;
 }
