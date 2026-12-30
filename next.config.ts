@@ -239,7 +239,10 @@ const nextConfig: NextConfig = {
   },
 
   async rewrites() {
-    return [{ source: "/web", destination: "/web/index.html" }];
+    return [
+      { source: "/web", destination: "/web/index.html" },
+      { source: "/.well-known/security.txt", destination: "/api/security-txt" },
+    ];
   },
 
   async redirects() {

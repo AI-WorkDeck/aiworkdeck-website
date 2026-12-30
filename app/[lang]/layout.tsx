@@ -130,7 +130,18 @@ export default async function RootLayout({
         <JsonLd data={webSiteJsonLd(lang)} />
         <div className="flex min-h-screen flex-col">
           <a href="#main-content" className="skip-link">{dict.common.skipToContent}</a>
-          <Navbar lang={lang} dict={dict} githubStars={githubStars} />
+          <Navbar
+            lang={lang}
+            dict={{
+              common: {
+                nav: dict.common.nav,
+                webWorkbench: { download: dict.common.webWorkbench.download },
+              },
+              featureRequestPage: { floatLabel: dict.featureRequestPage.floatLabel },
+              supportDialog: dict.supportDialog,
+            }}
+            githubStars={githubStars}
+          />
           <main id="main-content" className="flex-1">
             {children}
           </main>

@@ -138,8 +138,9 @@ export function StartFlow({ lang, dict, release, releasesPageUrl }: StartFlowPro
                     const isActive = active === i;
 
                     return (
-                        <Reveal key={step.key} delay={i * 60}>
-                            <li className="relative grid grid-cols-[2.5rem_1fr] gap-x-4 pb-3 md:grid-cols-[3rem_1fr] md:gap-x-6">
+                        <li key={step.key}>
+                            <Reveal delay={i * 60}>
+                                <div className="relative grid grid-cols-[2.5rem_1fr] gap-x-4 pb-3 md:grid-cols-[3rem_1fr] md:gap-x-6">
                                 {/* 序号与竖线 */}
                                 <div className="flex flex-col items-center">
                                     <span
@@ -236,8 +237,9 @@ export function StartFlow({ lang, dict, release, releasesPageUrl }: StartFlowPro
                                         </div>
                                     )}
                                 </div>
-                            </li>
-                        </Reveal>
+                                </div>
+                            </Reveal>
+                        </li>
                     );
                 })}
             </ol>
@@ -294,6 +296,8 @@ function DownloadStep({
     onDownload: (target: string) => void;
 }) {
     const [detectedOs, setDetectedOs] = useState<'mac' | 'win' | null>(null);
+    const [specOpen, setSpecOpen] = useState(false);
+    const [addinOpen, setAddinOpen] = useState(false);
 
     useEffect(() => {
         const ua = window.navigator.userAgent || '';
@@ -401,15 +405,24 @@ function DownloadStep({
             )}
 
             {/* 版本、开源协议与多语言说明合流为单行规格条，详细说明收进折叠抽屉 */}
-            {(release || REPO_URL || isOffered('/faq') || isOffered('/updates')) && <details className="group mt-3.5 rounded-xl border border-neutral-gray-light/85 bg-neutral-gray-pale/60 px-4 py-2.5">
-                <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[12px] text-neutral-gray-medium [&::-webkit-details-marker]:hidden">
+            {(release || REPO_URL || isOffered('/faq') || isOffered('/updates')) && <div className="mt-3.5 rounded-xl border border-neutral-gray-light/85 bg-neutral-gray-pale/60 px-4 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[12px] text-neutral-gray-medium">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        {release && (
-                            <span className="rounded bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-neutral-dark-bg shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-                                {fill(t.versionHint, { version: release.version })}
-                            </span>
-                        )}
-                        {release?.mac && <span>{t.macNote}</span>}
+                        <button
+                            type="button"
+                            aria-expanded={specOpen}
+                            aria-controls="start-spec-details"
+                            onClick={() => setSpecOpen(v => !v)}
+                            className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest"
+                        >
+                            {release && (
+                                <span className="rounded bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-neutral-dark-bg shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                                    {fill(t.versionHint, { version: release.version })}
+                                </span>
+                            )}
+                            {release?.mac && <span>{t.macNote}</span>}
+                            <ChevronDown aria-hidden className={cn('h-3.5 w-3.5 flex-shrink-0 text-neutral-gray-medium transition-transform duration-200', specOpen && 'rotate-180')} />
+                        </button>
                         {REPO_URL && <>
                         <span className="text-neutral-gray-light">·</span>
                         <a
@@ -428,15 +441,16 @@ function DownloadStep({
                         </Link>
                         </>}
                     </div>
-                    <div className="flex items-center gap-2.5">
-                        {isOffered('/updates') && <Link href={`/${lang}/updates`} className="font-semibold text-king-forest hover:underline">
-                            {t.whatsNew}
-                        </Link>}
-                        <ChevronDown className="h-3.5 w-3.5 flex-shrink-0 text-neutral-gray-medium transition-transform duration-200 group-open:rotate-180" />
-                    </div>
-                </summary>
+                    {isOffered('/updates') && (
+                        <div className="flex items-center gap-2.5">
+                            <Link href={`/${lang}/updates`} className="font-semibold text-king-forest hover:underline">
+                                {t.whatsNew}
+                            </Link>
+                        </div>
+                    )}
+                </div>
 
-                <div className="mt-2.5 space-y-2 border-t border-neutral-gray-light/70 pt-2.5 text-[12px] leading-relaxed text-neutral-gray-medium">
+                {specOpen && <div id="start-spec-details" className="mt-2.5 space-y-2 border-t border-neutral-gray-light/70 pt-2.5 text-[12px] leading-relaxed text-neutral-gray-medium">
                     {REPO_URL && isOffered('/faq') && <p>
                         {interpolate(t.openSourceNote, {
                             repo: (
@@ -461,23 +475,27 @@ function DownloadStep({
                         <Languages className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-king-forest" strokeWidth={1.75} />
                         <span>{t.bilingualNote}</span>
                     </p>
-                </div>
-            </details>}
+                </div>}
+            </div>}
 
             {/* Office / WPS 插件（选装）：单行横条摆放下载按钮，长文说明收进折叠抽屉 */}
-            <details className="group mt-3 rounded-xl border border-neutral-gray-light/90 bg-white px-4 py-3">
-                <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
-                    <div className="flex items-center gap-2">
+            <div className="mt-3 rounded-xl border border-neutral-gray-light/90 bg-white px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <button
+                        type="button"
+                        aria-expanded={addinOpen}
+                        aria-controls="start-addin-details"
+                        onClick={() => setAddinOpen(v => !v)}
+                        className="inline-flex items-center gap-2 rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest"
+                    >
                         <Puzzle className="h-4 w-4 flex-shrink-0 text-king-forest" strokeWidth={1.75} />
                         <span className="text-[13.5px] font-bold text-neutral-dark-bg">{t.addinTitle}</span>
-                    </div>
+                        <ChevronDown aria-hidden className={cn('ml-0.5 h-3.5 w-3.5 flex-shrink-0 text-neutral-gray-medium transition-transform duration-200', addinOpen && 'rotate-180')} />
+                    </button>
                     <div className="flex flex-wrap items-center gap-2">
                         <button
                             type="button"
-                            onClick={e => {
-                                e.preventDefault();
-                                onDownload('addin-mac');
-                            }}
+                            onClick={() => onDownload('addin-mac')}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-king-forest/40 bg-king-mint-lightest/40 px-3 py-1.5 text-[12px] font-semibold text-king-forest transition-colors hover:border-king-forest hover:bg-king-forest hover:text-white"
                         >
                             <Laptop className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -485,10 +503,7 @@ function DownloadStep({
                         </button>
                         <button
                             type="button"
-                            onClick={e => {
-                                e.preventDefault();
-                                onDownload('addin-win');
-                            }}
+                            onClick={() => onDownload('addin-win')}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-king-forest/40 bg-king-mint-lightest/40 px-3 py-1.5 text-[12px] font-semibold text-king-forest transition-colors hover:border-king-forest hover:bg-king-forest hover:text-white"
                         >
                             <Monitor className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -499,21 +514,19 @@ function DownloadStep({
                                 href={ADDIN_WPS_URL}
                                 target="_blank"
                                 rel="noreferrer"
-                                onClick={e => e.stopPropagation()}
                                 className="inline-flex items-center gap-1.5 rounded-lg border border-king-forest/40 bg-king-mint-lightest/40 px-3 py-1.5 text-[12px] font-semibold text-king-forest transition-colors hover:border-king-forest hover:bg-king-forest hover:text-white"
                             >
                                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
                                 {t.addinWps}
                             </a>
                         )}
-                        <ChevronDown className="ml-1 h-3.5 w-3.5 flex-shrink-0 text-neutral-gray-medium transition-transform duration-200 group-open:rotate-180" />
                     </div>
-                </summary>
-                <div className="mt-2.5 space-y-1.5 border-t border-neutral-gray-light/70 pt-2.5 text-[12px] leading-relaxed text-neutral-gray-medium">
+                </div>
+                {addinOpen && <div id="start-addin-details" className="mt-2.5 space-y-1.5 border-t border-neutral-gray-light/70 pt-2.5 text-[12px] leading-relaxed text-neutral-gray-medium">
                     <p>{t.addinDesc}</p>
                     <p>{t.addinNote}</p>
-                </div>
-            </details>
+                </div>}
+            </div>
 
             <div className="mt-4 flex items-center justify-end border-t border-neutral-gray-light/70 pt-3.5">
                 {installed ? (

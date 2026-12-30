@@ -47,7 +47,8 @@ const NAV_FIT_BY_LOCALE: Partial<Record<Locale, keyof typeof NAV_FIT>> = {
 
 function setLangCookie(value: string) {
     if (typeof document === 'undefined') return;
-    document.cookie = `${LANG_COOKIE}=${encodeURIComponent(value)}; path=/; max-age=31536000; SameSite=Lax`;
+    const secure = typeof window !== 'undefined' && window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${LANG_COOKIE}=${encodeURIComponent(value)}; path=/; max-age=31536000; SameSite=Lax${secure}`;
 }
 
 function readLangCookie(): string | null {
@@ -67,9 +68,20 @@ function detectBrowserLocale(): Locale {
     return i18n.defaultLocale;
 }
 
+type FullDict = Awaited<ReturnType<typeof getDictionary>>;
+
+export interface NavbarDict {
+    common: {
+        nav: FullDict['common']['nav'];
+        webWorkbench: { download: string };
+    };
+    featureRequestPage: { floatLabel: string };
+    supportDialog: FullDict['supportDialog'];
+}
+
 interface NavbarProps {
     lang: Locale;
-    dict: Awaited<ReturnType<typeof getDictionary>>;
+    dict: NavbarDict;
     /** 服务端缓存的仓库 Star 数；拿不到时为 null，按钮只显示「GitHub」 */
     githubStars: number | null;
 }

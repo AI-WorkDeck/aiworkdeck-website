@@ -129,6 +129,7 @@ function handleSiteOptIn(request: NextRequest) {
         path: '/',
         maxAge: 60 * 60 * 24 * 365,
         sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
     });
     return response;
 }
@@ -228,7 +229,7 @@ export function middleware(request: NextRequest) {
 // 每次穿过 Edge/Node 中间件；入口 /web 与 /web/ 仍经过中间件，保证 ?site=intl 跨站 cookie 正常落盘。
 export const config = {
     matcher: [
-        '/((?!api|_next/static|_next/image|web/assets/|web/editor/|web/licenses/|favicon.ico|robots.txt|sitemap.xml|llms.txt|og.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4|webm)$).*)',
+        '/((?!api|_next/static|_next/image|\\.well-known/|web/assets/|web/editor/|web/licenses/|favicon.ico|robots.txt|sitemap.xml|llms.txt|og.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4|webm)$).*)',
         '/api/admin/:path*',
         '/api/community/:path*',
         '/api/quiz/:path*',
