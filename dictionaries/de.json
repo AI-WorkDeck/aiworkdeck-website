@@ -1815,6 +1815,18 @@
             "workaround": "Klicken Sie nach einem Dateiwechsel zuerst in den Text und warten Sie, bis Ihre Eingabe zu sehen ist, bevor Sie weitertippen. Fehlt etwas, prüfen Sie auch Ihre anderen geöffneten Dateien. Die nächste Version wird dies verbessern."
           },
           {
+            "what": "Wenn Sie zu einer anderen Unterhaltung wechseln, während die KI ein Dokument bearbeitet, werden einige der in dieser Zeit vorgenommenen Änderungen möglicherweise nicht in die Datei geschrieben, und Sie erhalten nicht unbedingt einen Hinweis.",
+            "workaround": "Warten Sie, bis die KI fertig ist, bevor Sie zu einer anderen Unterhaltung wechseln. Um die Änderungen der KI rückgängig zu machen, klicken Sie vor dem Wechsel auf „KI-Lauf rückgängig machen“; sonst funktioniert das Rückgängigmachen möglicherweise nicht. Wenn Sie bereits gewechselt haben, gleichen Sie die Datei mit den Änderungen ab, die die KI nach eigenen Angaben vorgenommen hat."
+          },
+          {
+            "what": "Nachdem Sie eine Word-Datei in [[brand]] bearbeitet und gespeichert haben, können Inhalte, die Sie nicht geändert haben, verschwinden oder anders aussehen, und Sie erhalten möglicherweise keinen Hinweis. Bekannte Fälle: Querverweise; Hyperlinks, die mit einer Seitenzahl, einem Datum oder einer Verweisnummer beginnen; automatische Seitenzahlen in Kommentaren; Formeln in Tabellen; einige Inhaltsverzeichnisse; Inhalte, die aus Dokumenteigenschaften übernommen werden, etwa Titel auf dem Deckblatt; Dropdown-Auswahlen und automatisch ausgefüllter Text in Vertragsvorlagen; Tabellen in Kopfzeilen; automatische Abschnittstitel in Kopf- und Fußzeilen; Kopf- oder Fußzeilen, die sich zwischen Abschnitten unterscheiden; sowie mit Änderungsverfolgung gelöschter Text, der wieder als normaler Text erscheinen kann. Wenn Sie eine Datei nur zum Lesen öffnen, wird die Datei nicht geändert.",
+            "workaround": "Bevor Sie eine wichtige Word-Datei bearbeiten, speichern Sie eine Kopie des Originals. Vergleichen Sie diese Stellen nach dem Speichern mit dem Original und stellen Sie alles wieder her, was nicht stimmt."
+          },
+          {
+            "what": "Wenn Sie eine Datei mit dem [[brand]]-Add-in in Word, Excel oder PowerPoint bearbeiten, während dieselbe Datei in der Desktop-App geöffnet ist, kann das automatische Speichern der Desktop-App überschreiben, was das Add-in geschrieben hat. Möglicherweise erhalten Sie keinen Hinweis und können diese Änderungen nicht wiederherstellen.",
+            "workaround": "Schließen Sie dieselbe Datei in der Desktop-App, bevor Sie sie mit dem Add-in bearbeiten. Wenn Sie bereits so gearbeitet haben, prüfen Sie in der Datei die Änderungen, die das Add-in vorgenommen hat."
+          },
+          {
             "what": "Wenn Sie nach dem Umbenennen eines Ordners einen neuen Ordner mit dem alten Namen anlegen, kann beim Hinzufügen einer Datei, deren Name im umbenannten Ordner schon verwendet wird, „Eine Datei mit diesem Namen ist bereits vorhanden“ erscheinen.",
             "workaround": "Geben Sie der Datei einen anderen Namen, dann wird sie hinzugefügt. (Nur bei Projekten, deren Dateien in der App gespeichert sind.)"
           },

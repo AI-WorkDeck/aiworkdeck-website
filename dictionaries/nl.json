@@ -1815,6 +1815,18 @@
             "workaround": "Klik na het wisselen van bestand eerst in de tekst en wacht tot u ziet wat u typt voordat u verdergaat. Ontbreekt er iets, controleer dan ook uw andere geopende bestanden. De volgende versie verbetert dit."
           },
           {
+            "what": "Als u naar een ander gesprek overschakelt terwijl de AI een document bewerkt, worden sommige bewerkingen die in de tussentijd zijn gedaan mogelijk niet naar het bestand geschreven, en u krijgt daar niet altijd een melding van.",
+            "workaround": "Wacht tot de AI klaar is voordat u naar een ander gesprek overschakelt. Wilt u de wijzigingen van de AI ongedaan maken, klik dan op ‘Deze AI-run ongedaan maken’ voordat u van gesprek wisselt; anders werkt het ongedaan maken mogelijk niet. Als u al bent overgeschakeld, controleer dan in het bestand de wijzigingen die de AI zegt te hebben aangebracht."
+          },
+          {
+            "what": "Nadat u een Word-bestand in [[brand]] hebt bewerkt en opgeslagen, kan inhoud die u niet hebt gewijzigd verdwijnen of er anders uitzien, en u krijgt daar mogelijk geen melding van. Bekende gevallen: kruisverwijzingen; hyperlinks die beginnen met een paginanummer, datum of verwijzingsnummer; automatische paginanummers in opmerkingen; formules in tabellen; sommige inhoudsopgaven; inhoud die uit documenteigenschappen wordt ingevuld, zoals de titel op het voorblad; keuzes in vervolgkeuzelijsten en automatisch ingevulde tekst in contractsjablonen; tabellen in kopteksten; automatische sectietitels in kop- en voetteksten; kop- of voetteksten die per sectie verschillen; en tekst die met ‘Wijzigingen bijhouden’ is verwijderd en die weer als gewone tekst kan terugkomen. Een bestand openen om het te lezen wijzigt het bestand niet.",
+            "workaround": "Sla een kopie van het origineel op voordat u een belangrijk Word-bestand bewerkt. Vergelijk deze plaatsen na het opslaan met het origineel en herstel wat niet klopt."
+          },
+          {
+            "what": "Als u een bestand bewerkt met de [[brand]]-invoegtoepassing in Word, Excel of PowerPoint terwijl hetzelfde bestand in de desktop-app is geopend, kan het automatisch opslaan van de desktop-app overschrijven wat de invoegtoepassing heeft geschreven. U krijgt daar mogelijk geen melding van en kunt die bewerkingen mogelijk niet terughalen.",
+            "workaround": "Sluit hetzelfde bestand in de desktop-app voordat u het met de invoegtoepassing bewerkt. Als u al zo hebt gewerkt, controleer dan in het bestand de wijzigingen die de invoegtoepassing heeft aangebracht."
+          },
+          {
             "what": "Als u na het hernoemen van een map een nieuwe map met de oude naam maakt, kan bij het toevoegen van een bestand met een naam die al in de hernoemde map voorkomt de melding verschijnen dat er al een bestand met deze naam bestaat.",
             "workaround": "Geef het bestand een andere naam, dan wordt het toegevoegd. (Alleen projecten waarvan de bestanden in de app worden bewaard.)"
           },

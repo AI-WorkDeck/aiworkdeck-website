@@ -1785,6 +1785,18 @@
             "workaround": "Selepas beralih fail, klik dahulu di dalam teks dan tunggu sehingga anda melihat taipan anda sebelum meneruskan. Jika ada yang tertinggal, semak juga fail lain yang sedang dibuka. Versi seterusnya akan menambah baik perkara ini."
           },
           {
+            "what": "Jika anda beralih kepada perbualan lain semasa AI sedang menyunting dokumen, sebahagian suntingan yang dibuat dalam tempoh itu mungkin tidak ditulis ke dalam fail, dan anda mungkin tidak melihat sebarang pemberitahuan.",
+            "workaround": "Tunggu sehingga AI selesai sebelum beralih kepada perbualan lain. Untuk membuat asal perubahan AI, klik “Buat asal larian AI ini” sebelum beralih perbualan; jika tidak, buat asal mungkin tidak berjaya. Jika anda sudah beralih, semak dalam fail perubahan yang dikatakan telah dibuat oleh AI."
+          },
+          {
+            "what": "Selepas anda menyunting dan menyimpan fail Word dalam [[brand]], sebahagian kandungan yang tidak anda ubah mungkin hilang atau kelihatan berbeza, dan anda mungkin tidak melihat sebarang pemberitahuan. Kes yang diketahui: rujukan silang; hiperpautan yang bermula dengan nombor halaman, tarikh atau nombor rujukan; nombor halaman automatik di dalam ulasan; formula dalam jadual; sesetengah jadual kandungan; kandungan yang diisi daripada sifat dokumen, seperti tajuk muka depan; pilihan juntai bawah dan teks yang diisi secara automatik dalam templat kontrak; jadual dalam pengepala; tajuk bahagian automatik dalam pengepala dan pengaki; pengepala atau pengaki yang berbeza antara bahagian; serta teks yang dipadam dengan jejak perubahan dihidupkan, yang mungkin kembali sebagai teks biasa. Membuka fail untuk membacanya tidak mengubah fail.",
+            "workaround": "Sebelum menyunting fail Word yang penting, simpan salinan fail asal. Selepas menyimpan, semak tempat-tempat ini berbanding fail asal dan pulihkan mana-mana yang salah."
+          },
+          {
+            "what": "Jika anda menyunting fail dengan tambahan [[brand]] dalam Word, Excel atau PowerPoint semasa fail yang sama dibuka dalam aplikasi desktop, simpanan automatik aplikasi desktop mungkin menulis ganti apa yang ditulis oleh tambahan itu. Anda mungkin tidak melihat sebarang pemberitahuan, dan suntingan itu mungkin tidak dapat dikembalikan.",
+            "workaround": "Sebelum menyunting fail dengan tambahan itu, tutup fail yang sama dalam aplikasi desktop. Jika anda sudah bekerja dengan cara ini, semak dalam fail perubahan yang dibuat oleh tambahan itu."
+          },
+          {
             "what": "Selepas folder dinamakan semula, jika anda mencipta folder baharu dengan nama lama, menambah fail dengan nama yang sudah digunakan dalam folder yang dinamakan semula itu mungkin memaparkan “fail dengan nama ini sudah wujud”.",
             "workaround": "Beri fail itu nama lain dan ia akan dapat dimasukkan. (Hanya projek yang failnya disimpan di dalam aplikasi.)"
           },

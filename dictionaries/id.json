@@ -1785,6 +1785,18 @@
             "workaround": "Setelah beralih berkas, klik dulu di dalam teks dan tunggu hingga ketikan Anda terlihat sebelum melanjutkan. Jika ada yang hilang, periksa juga berkas lain yang sedang terbuka. Versi berikutnya akan menyempurnakan hal ini."
           },
           {
+            "what": "Jika Anda beralih ke percakapan lain saat AI sedang mengedit dokumen, sebagian pengeditan yang dilakukan selama itu mungkin tidak ditulis ke berkas, dan Anda mungkin tidak melihat pemberitahuan.",
+            "workaround": "Tunggu hingga AI selesai sebelum beralih ke percakapan lain. Untuk membatalkan perubahan AI, klik “Batalkan proses AI ini” sebelum beralih percakapan; jika tidak, pembatalan mungkin tidak berhasil. Jika Anda sudah terlanjur beralih, periksa di berkas perubahan yang menurut AI telah dibuatnya."
+          },
+          {
+            "what": "Setelah Anda mengedit dan menyimpan berkas Word di [[brand]], sebagian konten yang tidak Anda ubah mungkin hilang atau tampak berbeda, dan Anda mungkin tidak melihat pemberitahuan. Kasus yang diketahui: referensi silang; hyperlink yang diawali nomor halaman, tanggal, atau nomor referensi; nomor halaman otomatis di dalam komentar; rumus dalam tabel; sebagian daftar isi; konten yang diisi dari properti dokumen, seperti judul halaman sampul; pilihan tarik-turun dan teks yang diisi otomatis dalam templat kontrak; tabel di header; judul bagian otomatis di header dan footer; header atau footer yang berbeda antarbagian; serta teks yang dihapus dengan pelacakan perubahan aktif, yang mungkin muncul kembali sebagai teks biasa. Membuka berkas untuk membacanya tidak mengubah berkas.",
+            "workaround": "Sebelum mengedit berkas Word yang penting, simpan salinan berkas asli. Setelah menyimpan, periksa bagian-bagian ini terhadap berkas asli dan pulihkan yang salah."
+          },
+          {
+            "what": "Jika Anda mengedit berkas dengan add-in [[brand]] di Word, Excel, atau PowerPoint saat berkas yang sama terbuka di aplikasi desktop, simpan otomatis di aplikasi desktop dapat menimpa apa yang ditulis add-in. Anda mungkin tidak melihat pemberitahuan, dan hasil pengeditan itu mungkin tidak dapat dikembalikan.",
+            "workaround": "Sebelum mengedit berkas dengan add-in, tutup berkas yang sama di aplikasi desktop. Jika Anda sudah terlanjur bekerja dengan cara ini, periksa di berkas perubahan yang dibuat add-in."
+          },
+          {
             "what": "Setelah folder diganti namanya, jika Anda membuat folder baru dengan nama lama, menambahkan berkas dengan nama yang sudah dipakai di folder yang diganti namanya mungkin memunculkan “berkas dengan nama ini sudah ada”.",
             "workaround": "Beri nama lain pada berkas itu dan berkas akan bisa masuk. (Hanya proyek yang berkasnya disimpan di dalam aplikasi.)"
           },
