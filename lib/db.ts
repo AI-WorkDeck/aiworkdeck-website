@@ -2215,6 +2215,24 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
   },
   { version: 81, up: d => applyLegalDataPrices(d, SITE_ID) },
   { version: 82, up: d => applyQichachaTenderPrices(d, SITE_ID) },
+  {
+    // Requests not to add the visible AI label, and their withdrawals (dev-board#3062): one row each, never changed,
+    // deleted by lib/label-request.ts. 83 is taken by other open changes.
+    version: 84,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS visible_label_request (
+        id           TEXT PRIMARY KEY,                                -- random per record, only to recognise a repeated send
+        userId       TEXT NOT NULL,
+        answer       TEXT NOT NULL CHECK (answer IN ('off', 'on')),   -- on: withdrawn
+        answeredAt   TEXT NOT NULL,
+        receivedAt   TEXT NOT NULL,
+        termsVersion TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_visible_label_request_user ON visible_label_request(userId, receivedAt);
+      CREATE INDEX IF NOT EXISTS idx_visible_label_request_received ON visible_label_request(receivedAt);
+      CREATE TRIGGER IF NOT EXISTS visible_label_request_fixed BEFORE UPDATE ON visible_label_request BEGIN SELECT RAISE(ABORT, 'label requests are never changed'); END;
+    `),
+  },
 ];
 
 /**

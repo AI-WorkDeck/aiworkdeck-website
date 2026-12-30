@@ -17,13 +17,14 @@ import { CN_ADDED, CN_FAQ_LOCAL, CN_FAQ_RETENTION, CN_FAQ_TRAINING, CN_TERMS_CHA
 import { DELETED_BACKUPS, withDeletedBackups } from '@/content/legal/deleted-backups';
 import { legalShownIn, legalShownNote } from '@/content/legal/shown-language';
 import { checkAiLabelDates } from '@/content/legal/ai-label-cn';
+import { checkLabelChoiceDates, labelTermsVersion } from '@/content/legal/label-choice-cn';
 import { cnAnnouncements } from '@/content/legal/later-updates-cn';
 import { checkModelCheckDates } from '@/content/legal/model-check-cn';
 import { cnCorrections, cnUpdateNote } from '@/content/legal/update-note-cn';
 import { withPrivacyAdditions } from '@/content/legal/privacy-additions';
 import { versionLinks } from '@/content/legal/version-links';
 import { communityFaq } from '@/lib/community-faq';
-import { addDays, CN_AI_LABEL, CN_LEGAL_PUBLISHED_DATE, CN_MODEL_CHECK, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
+import { addDays, CN_AI_LABEL, CN_LABEL_CHOICE, CN_LEGAL_PUBLISHED_DATE, CN_MODEL_CHECK, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
 
 const cn = SITE_ID === 'cn';
 // The pages are read here outside Next, where this guard would refuse to load.
@@ -34,10 +35,10 @@ const part = (d: LegalDocument, where: string) => JSON.stringify(where === 'high
 const count = (d: LegalDocument, where: string, text: string) => part(d, where).split(JSON.stringify(text).slice(1, -1)).length - 1;
 const rows = (d: LegalDocument, where: string) => d.sections.find(s => s.id === where)!.blocks.flatMap(b => b.type === 'table' ? b.rows : []);
 
-const laterDates = [CN_AI_LABEL, CN_MODEL_CHECK].map(d => ({ ...d }));
-checkAiLabelDates(); checkModelCheckDates();
+const laterDates = [CN_AI_LABEL, CN_MODEL_CHECK, CN_LABEL_CHOICE].map(d => ({ ...d }));
+checkAiLabelDates(); checkModelCheckDates(); checkLabelChoiceDates();
 // The later updates (dev-board#3046): without their dates nothing of them shows; the first part of this file checks that state.
-for (const d of [CN_AI_LABEL, CN_MODEL_CHECK]) Object.assign(d, { published: '', effective: '' });
+for (const d of [CN_AI_LABEL, CN_MODEL_CHECK, CN_LABEL_CHOICE]) Object.assign(d, { published: '', effective: '' });
 
 for (const lang of i18n.locales) {
     // The brand's own texts. The international ones exist in Chinese and English; every other language shows one of these.
@@ -350,5 +351,72 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
     }
     Date.now = realNow;
     set(Object.values(laterDates[1]), Object.values(laterDates[0]));
+}
+// The update on asking for no visible label (dev-board#3062): it follows the clause on AI labels, so it is compared with the texts that have that one.
+{
+    const label = ['2026-12-31', '2027-01-08'], choice = ['2027-01-10', '2027-01-18'], dates = (d: string[]) => ({ published: d[0], effective: d[1] });
+    checkAiLabelDates(dates(label)); checkLabelChoiceDates(dates(choice), dates(label)); checkLabelChoiceDates(dates(['', '']), dates(['', '']));
+    for (const [bad, first, message] of [[[choice[0], ''], label, /同时填写/], [[choice[0], addDays(choice[0], 7)], label, /完整的七天/], [choice, ['', ''], /CN_AI_LABEL/], [choice, [addDays(choice[0], 1), choice[1]], /CN_AI_LABEL/], [choice, [label[0], addDays(choice[1], 1)], /CN_AI_LABEL/]] as const)
+        assert.throws(() => checkLabelChoiceDates(dates([...bad]), dates([...first])), (e: Error) => /CN_LABEL_CHOICE/.test(e.message) && message.test(e.message), `refused dates: ${bad} after ${first}`);
+    for (const days of [-1, 0]) assert.throws(() => checkLabelChoiceDates(dates(choice), dates(label), addDays(choice[0], -days)), /MATTER_MEMORY_DATE/);
+    checkLabelChoiceDates(dates(choice), dates(label), addDays(choice[0], -1));
+    Object.assign(CN_LABEL_CHOICE, dates([choice[0], choice[0]]));
+    const loading = import(new URL('../content/legal/label-choice-cn.ts?wrong-dates', import.meta.url).href);
+    await (cn ? assert.rejects(loading, /CN_LABEL_CHOICE/, 'wrong dates are refused when the module is loaded') : loading);
+
+    const set = (own: string[], first: string[] = label, check: string[] = ['', '']) => { Object.assign(CN_LABEL_CHOICE, dates(own)); Object.assign(CN_AI_LABEL, dates(first)); Object.assign(CN_MODEL_CHECK, dates(check)); };
+    const state = async (lang: (typeof i18n.locales)[number]) => ({ ...await all(lang), version: labelTermsVersion() });
+    for (const lang of i18n.locales) {
+        set(['', '']); at('2027-06-01T00:00:00Z'); const off = await state(lang);
+        assert.ok(!/不加 AI 可见标识|申请不添加|visible AI label|ask us not to add/.test(JSON.stringify(off)) && off.version === null, `${lang}: no dates, nothing of the update`);
+        set(choice);
+        at('2027-01-09T16:00:00Z', -1); const before = await state(lang);
+        at('2027-01-09T16:00:00Z'); const on = await state(lang);
+        at('2027-01-17T16:00:00Z', -1); const last = await state(lang);
+        at('2027-01-17T16:00:00Z'); const after = await state(lang);
+        assert.deepEqual(before, off, `${lang}: nothing before its publication`);
+        if (!cn) { for (const x of [on, last, after]) assert.deepEqual(x, off, `${lang}: the international site does not change`); continue; }
+        assert.deepEqual(last, on); assert.deepEqual(after.docs, on.docs);
+        assert.deepEqual([on.version, after.version], [null, choice[1]], `${lang}: the version counts once the terms are in force`);
+        const as = legalShownIn(lang) ?? lang as 'zh' | 'en', zh = as === 'zh';
+        const doc = (x: typeof off, name: string) => x.docs[name].doc, blocks = (d: LegalDocument, id: string) => d.sections.find(s => s.id === id)!.blocks;
+        // Taking the added paragraphs and the two rows out again gives back the old texts to the letter.
+        const terms = doc(on, 'terms new'), termsWas = doc(off, 'terms new'), added = blocks(terms, 'ai').slice(blocks(termsWas, 'ai').length).map(b => 'text' in b ? b.text : '');
+        assert.deepEqual({ ...terms, effectiveLabel: '', sections: terms.sections.map(s => s.id === 'ai' ? { ...s, blocks: s.blocks.slice(0, -added.length) } : s) }, { ...termsWas, effectiveLabel: '' }, `${lang}: clause 4 gets text at its end, nothing else changes`);
+        assert.equal(added.length, 6); assert.deepEqual(added.map(p => p.match(/^(\d\.|（\d）|\(\d\))/)?.[0] ?? ''), zh ? ['4.', '（1）', '（2）', '（3）', '', '5.'] : ['4.', '(1)', '(2)', '(3)', '', '5.']);
+        const was = blocks(termsWas, 'ai').map(b => 'text' in b ? b.text : '');
+        assert.ok(was.some(p => p.startsWith('3. ')) && !was.some(p => p.startsWith('4. ')) && was.some(p => p.startsWith('2. ') && (zh ? /声明/ : /state that/).test(p)), `${lang}: the numbers go on, and item 2 is the one on declaring`);
+        assert.ok(added.join().includes('AI生成内容') && added[5].includes(`(/${as}/legal/privacy)`) && !/您|[{}]|undefined|每次提供/.test(added.join()));
+        const privacy = doc(on, 'privacy new'), privacyWas = doc(off, 'privacy new'), two = [rows(privacy, 'collect').at(-1)!, rows(privacy, 'retention').at(-1)!];
+        const cut = { ...privacy, effectiveLabel: '', sections: privacy.sections.map(s => ['collect', 'retention'].includes(s.id) ? { ...s, blocks: s.blocks.map(b => b.type === 'table' ? { ...b, rows: b.rows.slice(0, -1) } : b) } : s) };
+        assert.deepEqual(cut, { ...privacyWas, effectiveLabel: '' }, `${lang}: one row in each of the two tables`);
+        assert.deepEqual(two.map(r => r.length), [4, 2]); assert.ok(two[1][1].includes('184') && /IP/.test(two[0][1]), `${lang}: rows`);
+        for (const [n, kind] of [[0, 'terms'], [1, 'privacy']] as const) {
+            const path = `(/${lang}/legal/${kind}/current)`;
+            assert.ok(doc(on, `${kind} new`).effectiveLabel.includes(choice[1])); assert.deepEqual(doc(on, `${kind} current`), doc(off, `${kind} new`), `${lang}: ${kind}: the old version`);
+            assert.ok(on.notes[n]!.includes(path) && !after.notes[n]!.includes(path) && !/[{}]|undefined/.test(on.notes[n]! + after.notes[n]!), `${lang}: ${kind} note`);
+            assert.ok((zh ? /^现行版本/ : /^Current/).test(on.links[n][0].label) && (zh ? /^上一版本/ : /^Previous/).test(after.links[n][0].label), `${lang}: ${kind} link`);
+            assert.deepEqual([on.pages[kind].doc, on.pages[kind].notice, on.pages[`${kind}/current`].doc], [doc(on, `${kind} new`), on.notes[n], doc(off, `${kind} new`)]);
+        }
+        for (const x of [on, after]) assert.deepEqual([x.docs['mobile-privacy new'], x.docs['mobile-privacy current'], x.notes[2], x.links[2]], [off.docs['mobile-privacy new'], off.docs['mobile-privacy current'], off.notes[2], off.links[2]], `${lang}: the phone text does not change`);
+        const news = on.announcement!, text = news.paragraphs.join();
+        assert.ok(news.date === choice[0] && text.includes(zh ? '2027 年 1 月 18 日' : '18 January 2027') && ['terms', 'privacy'].every(p => text.includes(`(/${lang}/legal/${p})`)) && !/[{}]|undefined/.test(text), `${lang}: announcement`);
+
+        // Announced while the clause on labels is announced too, together with the model check: each comes into force on its own date.
+        const [first, own, check] = [['2027-01-04', '2027-01-12'], ['2027-01-06', '2027-01-14'], ['2027-01-05', '2027-01-06']];
+        const see = async (iso: string) => { at(iso); return state(lang); }, body = (x: typeof off, name: string) => ({ ...doc(x, name), effectiveLabel: '' });
+        set(['', ''], ['', ''], check); const checkOnly = await see('2027-02-01T00:00:00Z');
+        set(own, first, check);
+        const [during, middle, done] = [await see('2027-01-07T00:00:00Z'), await see('2027-01-13T00:00:00Z'), await see('2027-01-15T00:00:00Z')];
+        for (const x of [during, middle, done]) assert.deepEqual(body(x, 'terms new'), { ...terms, effectiveLabel: '' }, `${lang}: the newest terms have both`);
+        assert.deepEqual(body(during, 'terms current'), body(checkOnly, 'terms new'), `${lang}: neither is in force`);
+        assert.deepEqual(body(middle, 'terms current'), { ...termsWas, effectiveLabel: '' }, `${lang}: only the clause on labels is in force`);
+        assert.deepEqual(body(middle, 'privacy current'), body(checkOnly, 'privacy new'), `${lang}: the model check is in force, the new rows are not`);
+        assert.deepEqual([rows(doc(done, 'privacy new'), 'collect').at(-1), rows(doc(done, 'privacy new'), 'retention').at(-1)], two);
+        assert.deepEqual([during.version, middle.version, done.version], [null, null, own[1]]);
+        assert.equal(cnAnnouncements(lang).length, 3);
+    }
+    Date.now = realNow;
+    set(...[2, 0, 1].map(i => Object.values(laterDates[i])) as [string[], string[], string[]]);
 }
 console.log(`PASS mainland legal texts (${SITE_ID}): published ${CN_LEGAL_PUBLISHED_DATE}, in force ${CN_PRIVACY_NEW_DATE}`);

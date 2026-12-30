@@ -2,6 +2,7 @@ import { accountMarks, setMark } from './account-marks';
 import { tombstoneUserId } from './tombstone';
 import { getDb, withTransaction } from './db';
 import { canRetireUsernames } from './retired-usernames';
+import { LABEL_REQUEST_KEEP_DAYS } from './label-request';
 import { CONSENT_KEEP_YEARS } from './web-ai/consent';
 import { disableRemoteKey, finishClosing, openClosing, retireStoppedKey } from './account-closing';
 import { appstoreRenewalSnapshot } from './appstore-subscription';
@@ -49,6 +50,7 @@ import { toBaseLocale, type Locale } from '@/i18n-config';
  * | 试用额度、资料页、对话、团队席位、其余计费流水等 | 见 lib/account-leftovers.ts | 与补清脚本共用一份清单 |
  * | users.json 的 username | 换成匿名代号 | 旧名只留指纹，见 lib/retired-usernames.ts |
  * | web_ai_consent | 原样保留，满 3 年由定期清理删除 | AI 出境同意的证明 |
+ * | visible_label_request | 原样保留，满 184 天由定期清理删除 | 不加 AI 可见标识的申请记录 |
  * | team_removal | 真删 | 只为挡住移除前发出的邀请，注销后无用 |
  * | team_usage_daily / team_project_daily | accountId → 墓碑 | 隐私政策「注销后 30 日内删除或匿名化」；团队看板只剩不具名合计（dev-board#1913） |
  *
@@ -335,6 +337,7 @@ async function closeAccount(userId: string, lang: Locale): Promise<DeleteAccount
   // 提交之后不再读库：那时出错会被误报成没有注销
   const stillRenewing = appleAutoRenews(userId);
   const keepsConsent = !!getDb().prepare('SELECT 1 FROM web_ai_consent WHERE userId = ?').get(userId);
+  const keepsLabelRequest = !!getDb().prepare('SELECT 1 FROM visible_label_request WHERE userId = ?').get(userId);
   let clearedRewardCents = 0;
   let deletedKeys = 0;
 
@@ -484,6 +487,13 @@ async function closeAccount(userId: string, lang: Locale): Promise<DeleteAccount
     notes.push(L(
       `AI 内容可能涉及境外处理的同意记录会保留 ${CONSENT_KEEP_YEARS} 年作为证明，之后删除；遇到投诉、监管问询或争议时，会留到处理完。`,
       `The record of your consent to possible processing outside mainland China is kept for ${CONSENT_KEEP_YEARS} years as proof, then deleted. If there is a complaint, a regulator's inquiry or a dispute, it is kept until that is resolved.`,
+      lang
+    ));
+  }
+  if (keepsLabelRequest) {
+    notes.push(L(
+      `不加 AI 可见标识的申请和撤回记录会保留 ${LABEL_REQUEST_KEEP_DAYS} 天，之后删除；遇到投诉、监管问询或争议时，会留到处理完。`,
+      `The records of your requests not to add the visible AI label are kept for ${LABEL_REQUEST_KEEP_DAYS} days, then deleted. If there is a complaint, a regulator's inquiry or a dispute, they are kept until that is resolved.`,
       lang
     ));
   }

@@ -5,6 +5,7 @@
  * lib/changes-cn.generated.ts, which leads here for the default brand and to changes-cn-none.ts for every other one.
  */
 export { cnAnnouncements, laterUpdateOn, withLaterUpdates } from './later-updates-cn';
+export { labelTermsVersion } from './label-choice-cn';
 export { cnCurrentVersionLabel, withCnRecords } from './records-cn';
 export { withDeletedBackups } from './deleted-backups';
 export { cnFaq, withCnMobile, withCnReturnedContent, withCnTerms } from './returned-content-cn';

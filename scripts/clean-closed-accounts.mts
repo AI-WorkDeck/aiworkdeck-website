@@ -74,6 +74,11 @@ const kept = reader.prepare("SELECT 1 FROM sqlite_master WHERE name = 'web_ai_co
 const known = new Set(users.filter(u => u.deletedAt === undefined || closingTime(u.deletedAt)).map(u => u.id));
 const unknown = reader.prepare("SELECT 1 FROM sqlite_master WHERE name = 'web_ai_consent'").get()
     ? (reader.prepare('SELECT userId FROM web_ai_consent').all() as { userId: string }[]).filter(r => !known.has(r.userId)).length : 0;
+// 不加 AI 可见标识的申请记录，同上；期限见 lib/label-request.ts
+const labelRows = reader.prepare("SELECT 1 FROM sqlite_master WHERE name = 'visible_label_request'").get()
+    ? (reader.prepare('SELECT userId FROM visible_label_request').all() as { userId: string }[]).map(r => r.userId) : [];
+const closedIds = new Set(closed.filter(u => closingTime(u.deletedAt)).map(u => u.id));
+const labelKept = labelRows.filter(id => closedIds.has(id)).length, labelUnknown = labelRows.filter(id => !known.has(id)).length;
 // 更早版本留下的过期验证码行：不分账户
 for (const [table, rows] of Object.entries(oldCodes(reader, false))) if (rows) totals.set(['过期验证码', table.padEnd(30), '删除'].join('  '), rows);
 reader.close();
@@ -81,6 +86,8 @@ reader.close();
 console.log(`已注销账户 ${closed.length} 个。`);
 if (kept) console.log(`按规则保留、不处理：web_ai_consent（AI 出境同意）${kept} 行，注销满 3 年由定期清理删除。`);
 if (unknown) console.log(`找不到账户、或注销时间缺失、看不懂的同意记录 ${unknown} 行：不会自动删，请人工核对。`);
+if (labelKept) console.log(`按规则保留、不处理：visible_label_request（不加 AI 可见标识的申请）${labelKept} 行，注销满 184 天由定期清理删除。`);
+if (labelUnknown) console.log(`找不到账户、或注销时间缺失、看不懂的不加可见标识申请 ${labelUnknown} 行：不会自动删，请人工核对。`);
 if (totals.size === 0) {
     console.log('没有需要处理的行。');
     process.exit(0);
