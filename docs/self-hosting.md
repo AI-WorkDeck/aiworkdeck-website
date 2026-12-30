@@ -77,7 +77,8 @@ The `AWD_SMS_GF` prefix selects the optional second account. Keep the original a
 second account first, set `data/sms-route.json` to `{"gongfuPercent":100,"receiptTimeoutSec":15}`. If it rejects the send,
 reports failed delivery, or has no delivery receipt within the timeout (3–45 seconds, default 15), the original account
 resends the same code without counting another request. A missing or invalid file, or `gongfuPercent: 0`, uses only the
-original account. The file is read on each request; no restart is needed.
+original account. The file is read on each request; no restart is needed. When the second account rejects a send, or both
+accounts fail, `AWD_COST_ALERT_EMAIL` gets one email per reason per hour, with the reason code and the count.
 
 ### AI
 
@@ -119,7 +120,7 @@ Needed only if you have a `pricing.json`. Without these settings the prices are 
 | `AWD_SIGN_IN_CHANGE_READERS` | required with the cloud backend | a deleted account may stay on the backend | `cloud`, or `cloud,case` with a case library |
 | `AWD_FIRM_AUDIT_URL`, `AWD_FIRM_AUDIT_SECRET` | with a case library | it gets no record of changes in law firms | its internal address, and a secret as above |
 | `AWD_FEEDBACK_INBOX_BASE`, `AWD_FEEDBACK_INBOX_TOKEN` | optional | `/zh/admin` shows no feedback | the cloud backend; its `FEEDBACK_OPTIMIZER_TOKEN` |
-| `AWD_FEATURE_REQUEST_NOTIFY_TO`, `AWD_COST_ALERT_EMAIL` | optional | no email about wishes, or about costs | your address; needs the email settings above |
+| `AWD_FEATURE_REQUEST_NOTIFY_TO`, `AWD_COST_ALERT_EMAIL` | optional | no email about wishes, or about costs and failed text messages | your address; needs the email settings above |
 | `PLUGIN_ALLOWED_ORIGINS` | optional | the Office add-in from another address cannot ask the website | the addresses, with commas |
 | `AWD_REVALIDATE_TOKEN` | optional | a new version appears on the download page after five minutes | a random text, for a call after a release |
 | `AWD_DL_AUTH_KEY` | optional | download links without a signature | only if your CDN asks for signed addresses |
