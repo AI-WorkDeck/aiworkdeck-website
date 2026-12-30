@@ -1835,12 +1835,24 @@
             "workaround": "Espere a que termine antes de cambiar a otra conversación. Para deshacer los cambios de la IA, haga clic en «Deshacer esta ejecución de la IA» antes de cambiar de conversación; de lo contrario, es posible que no se puedan deshacer. Si ya ha cambiado de conversación, compruebe en el archivo los cambios que la IA dice haber hecho."
           },
           {
-            "what": "Después de editar y guardar un archivo de Word en [[brand]], parte del contenido que usted no ha cambiado puede desaparecer o verse distinto, y puede que no vea ningún aviso. Casos conocidos: referencias cruzadas; hipervínculos que empiezan con un número de página, una fecha o un número de referencia; números de página automáticos dentro de los comentarios; fórmulas en tablas; algunas tablas de contenido; contenido que se rellena a partir de las propiedades del documento, como el título de la portada; opciones de listas desplegables y texto rellenado automáticamente en plantillas de contratos; tablas en los encabezados; títulos de sección automáticos en encabezados y pies de página; encabezados o pies de página que varían entre secciones; y texto eliminado con el control de cambios, que puede reaparecer como texto normal. Abrir un archivo para leerlo no modifica el archivo.",
+            "what": "Después de editar y guardar un archivo de Word en [[brand]], parte del contenido que usted no ha cambiado puede desaparecer o verse distinto, y puede que no vea ningún aviso. Casos conocidos: referencias cruzadas; hipervínculos que empiezan con un número de página, una fecha o un número de referencia; números de página automáticos dentro de los comentarios; fórmulas en tablas; algunas tablas de contenido; contenido que se rellena a partir de las propiedades del documento, como el título de la portada; opciones de listas desplegables y texto rellenado automáticamente en plantillas de contratos; tablas en los encabezados; títulos de sección automáticos en encabezados y pies de página; encabezados o pies de página que varían entre secciones; y los cambios registrados con el control de cambios y los comentarios que ya estaban en el archivo (el texto insertado puede convertirse en texto normal, el texto eliminado puede reaparecer como texto normal, y pueden perderse los registros de cambios de formato y algunos comentarios). Abrir un archivo para leerlo no modifica el archivo, pero algunos de esos cambios pueden mostrarse ya como texto normal al abrirlo, así que guíese por lo que muestra Word o WPS.",
             "workaround": "Antes de editar un archivo de Word importante, guarde una copia del original. Después de guardar, compare estos lugares con el original y restaure lo que esté mal."
           },
           {
             "what": "Si edita un archivo con el complemento de [[brand]] en Word, Excel o PowerPoint mientras el mismo archivo está abierto en la aplicación de escritorio, el guardado automático de la aplicación de escritorio puede sobrescribir lo que escribió el complemento. Puede que no vea ningún aviso y que no pueda recuperar esas ediciones.",
             "workaround": "Antes de editar un archivo con el complemento, cierre ese mismo archivo en la aplicación de escritorio. Si ya ha trabajado así, compruebe en el archivo los cambios que hizo el complemento."
+          },
+          {
+            "what": "Si vuelve a exportar el índice de papeles de trabajo de due diligence, el plan de verificación o la lista de carencias, se sobrescribe el archivo del mismo nombre en la carpeta «_交付件», incluidos los cambios que haya hecho a mano. No verá ningún aviso.",
+            "workaround": "Si ha editado alguno, cámbiele el nombre antes de volver a exportar."
+          },
+          {
+            "what": "En Windows, después de eliminar un proyecto, su historial de versiones permanece en el equipo, y puede que no vea ningún aviso.",
+            "workaround": "Una versión posterior lo corregirá y eliminará lo que haya quedado. Hasta entonces, téngalo en cuenta antes de entregar el equipo a otra persona o deshacerse de él."
+          },
+          {
+            "what": "En Windows, salga de [[brand]] antes de apagar o reiniciar el equipo o de instalar una versión nueva.",
+            "workaround": "Si lo hace con la aplicación abierta, en casos poco frecuentes pueden dañarse los registros de proyectos que la aplicación guarda en este equipo, y es posible que la aplicación no se abra o no muestre su lista de archivos. Los archivos ya guardados en las carpetas de proyecto que usted mismo eligió no se ven afectados. Los archivos de un «Proyecto temporal» también permanecen en este equipo, pero es posible que la aplicación no los muestre. Si esto ocurre, no elimine los datos de la aplicación; póngase primero en contacto con nosotros."
           },
           {
             "what": "Después de cambiar el nombre de una carpeta, si crea una carpeta nueva con el nombre anterior, al añadir un archivo con un nombre ya usado en la carpeta renombrada puede aparecer «ya existe un archivo con este nombre».",

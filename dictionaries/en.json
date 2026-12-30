@@ -1825,12 +1825,24 @@
             "workaround": "Wait for it to finish before you switch to another conversation. To undo the AI's changes, click \"Undo this AI run\" before you switch conversations; otherwise the undo may not work. If you have already switched away, check the file against the changes the AI says it made."
           },
           {
-            "what": "After you edit and save a Word file in [[brand]], some content you did not change may disappear or look different, and you may not see a notice. Known cases: cross-references; hyperlinks that begin with a page number, date or reference number; automatic page numbers inside comments; formulas in tables; some tables of contents; content filled in from document properties, such as cover page titles; drop-down choices and automatically filled text in contract templates; tables in headers; automatic section titles in headers and footers; headers or footers that differ between sections; and text deleted with Track Changes, which may come back as normal text. Opening a file to read it does not change the file.",
+            "what": "After you edit and save a Word file in [[brand]], some content you did not change may disappear or look different, and you may not see a notice. Known cases: cross-references; hyperlinks that begin with a page number, date or reference number; automatic page numbers inside comments; formulas in tables; some tables of contents; content filled in from document properties, such as cover page titles; drop-down choices and automatically filled text in contract templates; tables in headers; automatic section titles in headers and footers; headers or footers that differ between sections; and tracked changes and comments already in the file (inserted text may turn into normal text, deleted text may come back as normal text, and records of formatting changes and a few comments may be lost). Opening a file to read it does not change the file, but some tracked changes may already show as normal text once the file is open, so rely on what Word or WPS shows.",
             "workaround": "Before you edit an important Word file, save a copy of the original. After saving, check these places against the original and restore anything that is wrong."
           },
           {
             "what": "If you edit a file with the [[brand]] add-in in Word, Excel or PowerPoint while the same file is open in the desktop app, the desktop app's autosave may overwrite what the add-in wrote. You may not see a notice, and you may not be able to get those edits back.",
             "workaround": "Before you edit a file with the add-in, close the same file in the desktop app. If you have already worked this way, check the file for the changes the add-in made."
+          },
+          {
+            "what": "Exporting the due diligence working paper index, verification plan or gap list again overwrites the file with the same name in the \"_交付件\" folder, including any changes you made by hand. You will not see a notice.",
+            "workaround": "If you have edited one, rename it before you export again."
+          },
+          {
+            "what": "On Windows, after you delete a project, its version history stays on the computer, and you may not see a notice.",
+            "workaround": "A later version will fix this and remove what was left behind. Until then, keep this in mind before you hand over or dispose of the computer."
+          },
+          {
+            "what": "On Windows, quit [[brand]] before you shut down, restart or install a new version.",
+            "workaround": "If you do any of these while the app is open, in rare cases the project records it keeps on this computer may be damaged, and the app may not open or may not show your file list. Files already saved in project folders you chose yourself are not affected. Files in a Temporary project also stay on this computer, but the app may not show them. If this happens, do not delete the app's data. Contact us first."
           },
           {
             "what": "After a folder is renamed, if you create a new folder with the old name, adding a file with a name already used in the renamed folder may say \"a file with this name already exists\".",

@@ -1825,12 +1825,24 @@
             "workaround": "Wacht tot de AI klaar is voordat u naar een ander gesprek overschakelt. Wilt u de wijzigingen van de AI ongedaan maken, klik dan op ‘Deze AI-run ongedaan maken’ voordat u van gesprek wisselt; anders werkt het ongedaan maken mogelijk niet. Als u al bent overgeschakeld, controleer dan in het bestand de wijzigingen die de AI zegt te hebben aangebracht."
           },
           {
-            "what": "Nadat u een Word-bestand in [[brand]] hebt bewerkt en opgeslagen, kan inhoud die u niet hebt gewijzigd verdwijnen of er anders uitzien, en u krijgt daar mogelijk geen melding van. Bekende gevallen: kruisverwijzingen; hyperlinks die beginnen met een paginanummer, datum of verwijzingsnummer; automatische paginanummers in opmerkingen; formules in tabellen; sommige inhoudsopgaven; inhoud die uit documenteigenschappen wordt ingevuld, zoals de titel op het voorblad; keuzes in vervolgkeuzelijsten en automatisch ingevulde tekst in contractsjablonen; tabellen in kopteksten; automatische sectietitels in kop- en voetteksten; kop- of voetteksten die per sectie verschillen; en tekst die met ‘Wijzigingen bijhouden’ is verwijderd en die weer als gewone tekst kan terugkomen. Een bestand openen om het te lezen wijzigt het bestand niet.",
+            "what": "Nadat u een Word-bestand in [[brand]] hebt bewerkt en opgeslagen, kan inhoud die u niet hebt gewijzigd verdwijnen of er anders uitzien, en u krijgt daar mogelijk geen melding van. Bekende gevallen: kruisverwijzingen; hyperlinks die beginnen met een paginanummer, datum of verwijzingsnummer; automatische paginanummers in opmerkingen; formules in tabellen; sommige inhoudsopgaven; inhoud die uit documenteigenschappen wordt ingevuld, zoals de titel op het voorblad; keuzes in vervolgkeuzelijsten en automatisch ingevulde tekst in contractsjablonen; tabellen in kopteksten; automatische sectietitels in kop- en voetteksten; kop- of voetteksten die per sectie verschillen; en bijgehouden wijzigingen en opmerkingen die al in het bestand staan (ingevoegde tekst kan gewone tekst worden, verwijderde tekst kan weer als gewone tekst terugkomen, en vastgelegde opmaakwijzigingen en enkele opmerkingen kunnen verloren gaan). Een bestand openen om het te lezen wijzigt het bestand niet, maar sommige bijgehouden wijzigingen kunnen na het openen al als gewone tekst worden weergegeven. Ga daarom uit van wat Word of WPS laat zien.",
             "workaround": "Sla een kopie van het origineel op voordat u een belangrijk Word-bestand bewerkt. Vergelijk deze plaatsen na het opslaan met het origineel en herstel wat niet klopt."
           },
           {
             "what": "Als u een bestand bewerkt met de [[brand]]-invoegtoepassing in Word, Excel of PowerPoint terwijl hetzelfde bestand in de desktop-app is geopend, kan het automatisch opslaan van de desktop-app overschrijven wat de invoegtoepassing heeft geschreven. U krijgt daar mogelijk geen melding van en kunt die bewerkingen mogelijk niet terughalen.",
             "workaround": "Sluit hetzelfde bestand in de desktop-app voordat u het met de invoegtoepassing bewerkt. Als u al zo hebt gewerkt, controleer dan in het bestand de wijzigingen die de invoegtoepassing heeft aangebracht."
+          },
+          {
+            "what": "Als u de index van de due diligence-werkdocumenten, het verificatieplan of de lijst met hiaten opnieuw exporteert, wordt het bestand met dezelfde naam in de map “_交付件” overschreven, inclusief wijzigingen die u met de hand hebt aangebracht. U krijgt daar geen melding van.",
+            "workaround": "Als u een van deze bestanden hebt bewerkt, hernoem het dan voordat u opnieuw exporteert."
+          },
+          {
+            "what": "In Windows blijft na het verwijderen van een project de versiegeschiedenis ervan op de computer staan, en u krijgt daar mogelijk geen melding van.",
+            "workaround": "Een latere versie lost dit op en verwijdert wat is achtergebleven. Houd hier tot die tijd rekening mee voordat u de computer overdraagt of wegdoet."
+          },
+          {
+            "what": "Sluit [[brand]] in Windows af voordat u de computer uitschakelt, opnieuw opstart of een nieuwe versie installeert.",
+            "workaround": "Als u dit doet terwijl de app is geopend, kunnen in zeldzame gevallen de projectregistraties die de app op deze computer bewaart beschadigd raken. De app kan dan mogelijk niet worden geopend of toont uw bestandenlijst mogelijk niet. Bestanden die al zijn opgeslagen in projectmappen die u zelf hebt gekozen, worden niet beïnvloed. Bestanden in een ‘Tijdelijk project’ blijven ook op deze computer staan, maar de app toont ze mogelijk niet. Verwijder in dat geval de gegevens van de app niet, maar neem eerst contact met ons op."
           },
           {
             "what": "Als u na het hernoemen van een map een nieuwe map met de oude naam maakt, kan bij het toevoegen van een bestand met een naam die al in de hernoemde map voorkomt de melding verschijnen dat er al een bestand met deze naam bestaat.",
