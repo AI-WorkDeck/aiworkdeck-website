@@ -109,7 +109,7 @@ export interface SiteConfig {
  * 隐私政策写明「AI 在案件里记住的内容存在哪里」的上线日：两站隐私政策的生效日期（只对默认品牌，content/legal/privacy-additions.ts），也是国际站条款的版本号。
  * 暂定日期：桌面端 0.99.0 公开、两台服务器都升级后才上线；上线当天改成当天，再用 scripts/snapshot-terms.mts --write 存国际站的固定副本。以后修订不要动它。
  */
-export const MATTER_MEMORY_DATE: string = '2027-01-06';
+export const MATTER_MEMORY_DATE: string = '2026-12-30';
 
 /**
  * 运营公司换过、要老账户同意新条款的站：只有默认品牌的国际站。下面几个日期和开关只对它有意义；
