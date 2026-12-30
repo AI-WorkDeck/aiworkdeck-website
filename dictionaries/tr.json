@@ -1675,6 +1675,10 @@
       "eyebrow": "Sürüm geçmişi",
       "title": "Her sürümde neler değişti"
     },
+    "cloudBackupNote": {
+      "title": "Yanlışlıkla silinen bulut yedekleri kurtarılabilir",
+      "body": "Bilgisayarınız tek bir dosyanın silinmesini bulutla eşitledikten sonra, dosyanın bulut yedeği artık kurtarılması gerekebileceği için en fazla 30 gün daha saklanır. Bu süre boyunca telefonunuzda görünmez ve kullandığınız bulut alanına dahil edilmez; ardından silme işlemi başlar ve başarılı olmazsa yeniden denenir. Dosyalar için bulut yedeklemeyi kapatırsanız, projenin tamamını silerseniz veya hesabınızı silerseniz bu süre uygulanmaz ve temizleme hemen başlar."
+    },
     "mechanicsTitle": "Güncellemeler nasıl çalışır",
     "release0870": {
       "headline": "İşletmeci ve yasal bilgilerin birleştirilmesi",

@@ -1705,6 +1705,10 @@
       "eyebrow": "Releasegeschiedenis",
       "title": "Wat er in elke versie is gewijzigd"
     },
+    "cloudBackupNote": {
+      "title": "Per ongeluk verwijderde cloudback-ups kunnen worden hersteld",
+      "body": "Nadat uw computer het verwijderen van één bestand met de cloud heeft gesynchroniseerd, wordt de cloudback-up ervan nu nog maximaal 30 dagen bewaard voor het geval deze moet worden hersteld. In die periode is de back-up niet zichtbaar op uw telefoon en telt deze niet mee voor uw gebruikte cloudruimte; daarna begint het verwijderen, dat opnieuw wordt geprobeerd als het niet lukt. Als u cloudback-up van bestanden uitschakelt, het hele project verwijdert of uw account verwijdert, geldt deze termijn niet en begint het opruimen meteen."
+    },
     "mechanicsTitle": "Hoe updates werken",
     "release0870": {
       "headline": "Eenduidige bedrijfs- en juridische informatie",

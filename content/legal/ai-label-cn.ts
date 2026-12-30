@@ -3,7 +3,7 @@
 
 import type { Locale } from '@/i18n-config';
 import { isDate, longDate } from '@/lib/long-date';
-import { addDays, CN_AI_LABEL, CN_PRIVACY_NEW_DATE, SITE_ID } from '@/lib/site-config';
+import { addDays, CN_AI_LABEL, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, SITE_ID } from '@/lib/site-config';
 import { legalShownIn } from './shown-language';
 import type { LegalDocument } from './types';
 
@@ -102,7 +102,7 @@ export function checkAiLabelDates({ published, effective } = CN_AI_LABEL): void 
     if (!published && !effective) return;
     if (!published || !effective) throw new Error('CN_AI_LABEL（lib/site-config.ts）的发布日和生效日须同时填写。');
     if (!isDate(published) || !isDate(effective)) throw new Error('CN_AI_LABEL（lib/site-config.ts）的发布日和生效日须为有效的 YYYY-MM-DD 日期。');
-    if (published < CN_PRIVACY_NEW_DATE) throw new Error('CN_AI_LABEL 的发布日不能早于上一次更新的生效日 CN_PRIVACY_NEW_DATE。');
+    if (published < CN_PRIVACY_NEW_DATE || published < DELETED_BACKUPS_DATE) throw new Error('CN_AI_LABEL 的发布日不能早于前两次更新的生效日 CN_PRIVACY_NEW_DATE 和 DELETED_BACKUPS_DATE。');
     if (effective < addDays(published, 8)) throw new Error('CN_AI_LABEL 的生效日与发布日之间要有完整的七天（服务条款第十五条）。');
 }
 if (SITE_ID === 'cn') checkAiLabelDates();
@@ -113,7 +113,7 @@ export function withAiLabel(kind: 'terms' | 'mobile-privacy', doc: LegalDocument
     const text = TEXT[lang], changes = kind === 'terms' ? text.terms : text.mobile;
     return {
         ...doc,
-        effectiveLabel: doc.effectiveLabel.replace(CN_PRIVACY_NEW_DATE, CN_AI_LABEL.effective),
+        effectiveLabel: doc.effectiveLabel.replace(kind === 'terms' ? CN_PRIVACY_NEW_DATE : DELETED_BACKUPS_DATE, CN_AI_LABEL.effective),
         sections: doc.sections.map(section => {
             const mine = changes.filter(([id]) => id === section.id);
             const blocks = mine.length === 0 ? section.blocks : section.blocks.map(b => 'text' in b ? { ...b, text: mine.reduce((t, [, from, to]) => t.replace(from, () => to), b.text) } : b);
