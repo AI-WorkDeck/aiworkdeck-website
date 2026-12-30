@@ -1189,6 +1189,7 @@
     "recharge": "Recarregar",
     "ledgerTitle": "Transações",
     "ledgerEmpty": "Nenhuma transação ainda",
+    "ledgerSettling": "Em liquidação (qualquer valor retido a mais será reembolsado)",
     "aiCarryLine": "Pequenas cobranças são somadas e descontadas do seu saldo em passos de {unit}. Ainda não descontado: {amount}.",
     "searchPriceCorrection": "Correção do preço da pesquisa na web",
     "backgroundModelRefund": "O processamento em segundo plano usou um modelo mais caro; a diferença foi devolvida",
@@ -1563,7 +1564,8 @@
     },
     "rechargeProTip": "Dica: o Personal Pro está por {intro}/mês agora (normal {monthly}/mês), com {monthlyCredits} Credits/30 dias e 3 GB na nuvem.",
     "rechargeProTipCta": "Pegar Personal Pro por [[price.intro]] ->",
-    "dangerFactOneSite": "Habilidades, plugins e recursos que você comprou não podem ser recuperados."
+    "dangerFactOneSite": "Habilidades, plugins e recursos que você comprou não podem ser recuperados.",
+    "ledgerRecordedAsDebt": "Registrado como saldo devedor: {amount}"
   },
   "accountRequest": {
     "title": "Enviar uma solicitação",
@@ -1799,6 +1801,150 @@
         "A IA sabe o que você decidiu: na resposta seguinte, ela sabe quais das alterações dela você aceitou, recusou, desfez ou modificou, mesmo depois de reiniciar.",
         "Word e Excel mais precisos: nas versões limpas do Word, as colunas de tabela excluídas são removidas corretamente e as marcas de parágrafo excluídas são unidas corretamente. Uma fórmula do Excel sem resultado salvo é tratada como desconhecida, e não como 0.",
         "Segurança: verificações de acesso mais rigorosas para projetos e arquivos. Se você mantém seu próprio servidor com vários usuários, atualize o quanto antes."
+      ]
+    },
+    "release0990": {
+      "headline": "Uma nova visão geral do projeto, e a IA pergunta antes de editar o Word diretamente quando uma alteração não pode ser controlada",
+      "knownIssues": {
+        "title": "Problemas conhecidos",
+        "items": [
+          {
+            "what": "Se o backup na nuvem estiver ativado e você abrir o [[brand]] antes de todos os arquivos terem sido copiados ao trocar de computador ou mover a pasta de um projeto, ou sem antes conectar o disco externo em que um projeto está, o backup na nuvem de qualquer arquivo ausente também é excluído e não pode ser recuperado.",
+            "workaround": "Espere até que todos os arquivos tenham sido copiados antes de abrir o [[brand]]. Se um projeto estiver em um disco externo, conecte o disco primeiro."
+          },
+          {
+            "what": "Quando uma resposta da IA afirma que dispositivos legais foram “verificados”, isso não significa que todos tenham sido encontrados, nem que o que a resposta diz corresponda ao texto original.",
+            "workaround": "Os dispositivos legais podem não ser marcados como “não verificados” quando você não tiver feito login na sua conta do [[brand]] (nesse caso a base de dados jurídica não é consultada), quando seu saldo acabou, seu login expirou ou a rede está fora do ar, ou quando a busca não encontra nada. Confira os dispositivos legais no texto original antes de se basear neles. A próxima versão acrescentará a maior parte das marcações que faltam, mas ainda não comparará o conteúdo com o texto original."
+          },
+          {
+            "what": "Se você começar a digitar logo depois de abrir um arquivo ou mudar para ele, ou enquanto o computador está lento para responder, as primeiras letras ou até uma palavra inteira podem não ser inseridas, ou podem ir para outro arquivo aberto e ser salvas lá automaticamente. Nenhuma mensagem aparece.",
+            "workaround": "Depois de mudar de arquivo, clique primeiro no texto e espere até ver o que você digitou antes de continuar. Se faltar algo, confira também os seus outros arquivos abertos. A próxima versão melhorará isso."
+          },
+          {
+            "what": "Depois de renomear uma pasta, se você criar uma nova pasta com o nome antigo, adicionar um arquivo com um nome já usado na pasta renomeada pode mostrar “já existe um arquivo com este nome”.",
+            "workaround": "Dê outro nome ao arquivo e ele será adicionado. (Apenas em projetos cujos arquivos ficam guardados no aplicativo.)"
+          },
+          {
+            "what": "Se você mudar algumas letras dentro de um hiperlink com o controle de alterações ativado, o restante do link pode deixar de ser clicável depois que você salvar o documento do Word.",
+            "workaround": "O texto em si é mantido; adicione o link novamente."
+          },
+          {
+            "what": "Em um documento do Word com controle de alterações, excluir um número de página ou outro campo automático logo ao lado de um hiperlink e depois salvar pode, em casos raros, gerar um arquivo que não abre.",
+            "workaround": "Isso será corrigido em uma versão posterior."
+          },
+          {
+            "what": "Quando um documento está configurado para permitir apenas comentários, as edições da IA falham e o painel mostra somente uma mensagem de erro em inglês.",
+            "workaround": "O texto não é alterado."
+          },
+          {
+            "what": "Clicar novamente em “Recuperar arquivo” para o mesmo arquivo da nuvem salva outra cópia e cobra a transferência de novo.",
+            "workaround": "A primeira cópia permanece inalterada."
+          },
+          {
+            "what": "Se o pedido de consentimento para tratamento transfronteiriço aparecer e você iniciar uma nova conversa em vez de concordar, o texto que você havia escrito permanece na caixa de entrada da nova conversa.",
+            "workaround": "Ele não foi enviado nem cobrado; apague-o se não precisar."
+          },
+          {
+            "what": "Enquanto a visão geral do projeto mostrar “Não salvo”, o que você acabou de digitar existe apenas na janela atual. Se o aplicativo for encerrado à força, o computador travar ou faltar energia, o texto é perdido.",
+            "workaround": "Clique primeiro em “Salvar novamente” ou copie o texto para outro lugar."
+          },
+          {
+            "what": "Se você marcar o próximo passo antigo como concluído enquanto o novo ainda não foi salvo, a visão geral do projeto mostra por engano “Não salvo: alterado em outro lugar”.",
+            "workaround": "Seu novo texto continua lá; clique em “Salvar novamente” para salvá-lo."
+          },
+          {
+            "what": "Depois que um documento editado no Word é enviado de volta ao seu computador, o projeto o mostra como um arquivo alterado desde a última versão.",
+            "workaround": "O conteúdo não é afetado."
+          },
+          {
+            "what": "Se ao salvar ainda aparecer “Uma célula ainda está sendo editada. Pressione Enter e salve novamente”",
+            "workaround": "Termine de digitar, pressione Enter e então salve e feche o arquivo."
+          },
+          {
+            "what": "Nas respostas da IA, o dia da semana escrito ao lado de uma data às vezes está errado.",
+            "workaround": "Confie na data e confira prazos importantes em um calendário ou no documento original."
+          },
+          {
+            "what": "Valores que a própria IA calcula, como multas ou juros, podem estar errados e às vezes aparecem em uma minuta sem terem sido pedidos.",
+            "workaround": "Confira o cálculo antes de usá-los."
+          },
+          {
+            "what": "O resultado de uma tarefa agendada pode descrever como enviada uma carta apenas redigida, ou contar um prazo a partir dela.",
+            "workaround": "Confira primeiro o comprovante de recebimento ou o original."
+          },
+          {
+            "what": "Uma tarefa agendada só é criada depois que o cartão dela aparece e você confirma.",
+            "workaround": "Se nenhum cartão aparecer, nada foi agendado; peça novamente com outras palavras."
+          },
+          {
+            "what": "Por enquanto, as tarefas agendadas não leem a memória do projeto nem a base de conhecimento da equipe.",
+            "workaround": "Para informar a uma tarefa qual parte você representa, escreva isso no “Perfil” do assistente ou no texto da tarefa, na página da tarefa."
+          },
+          {
+            "what": "Às vezes o assistente diz que memorizou algo que não foi salvo.",
+            "workaround": "Para que ele memorize algo, escreva “Lembre-se: …”; o que foi salvo aparece na página Memória."
+          },
+          {
+            "what": "Tarefas criadas em um projeto temporário ainda não aparecem em Minhas tarefas nem no calendário e não enviam lembretes.",
+            "workaround": "Elas funcionam normalmente depois que o projeto temporário é transformado em um projeto comum."
+          },
+          {
+            "what": "Depois que a IA conclui uma apresentação, o chat e a lista de arquivos podem não se atualizar sozinhos, e pode parecer que ela ainda está trabalhando.",
+            "workaround": "Abra a conversa novamente pelo Histórico de conversas, depois clique em Resumo e volte para Arquivos para ver o resultado."
+          },
+          {
+            "what": "No site internacional, por enquanto não é possível criar apresentações com imagens: escolher “Imagem HD (Recomendado)” ou “Editável (Beta)” no cartão de confirmação fica em andamento.",
+            "workaround": "Para obter uma apresentação, diga à IA: “Faça uma apresentação sem imagens, um slide de cada vez, com o editor de slides.”"
+          },
+          {
+            "what": "No site da China, se sua conta não tiver espaço na nuvem, puxar um arquivo de outro computador ou enviar um para outro computador dentro do painel do Word é recusado.",
+            "workaround": ""
+          },
+          {
+            "what": "Se o seu painel do Word está aberto desde antes de 30 de dezembro, feche-o e abra-o novamente antes de puxar um arquivo de outro computador.",
+            "workaround": "Em um painel antigo como esse, clicar novamente durante uma transferência pode cobrar a transferência uma segunda vez; a que não foi salva é reembolsada automaticamente após 7 dias."
+          }
+        ]
+      },
+      "items": [
+        "Uma nova visão geral do projeto: no topo fica a única coisa a fazer agora (uma de suas tarefas em aberto, seu “Próximo passo” ou o arquivo mais recente). Abaixo, “Outras tarefas”, “Arquivos recentes” e “Conversas recentes” aparecem conforme o que o projeto tem, cada lista mostrando inicialmente até 5 itens. A coluna da esquerda mantém apenas os dados do caso e a atividade. Um projeto ainda sem nada mostra apenas uma área para soltar arquivos.",
+        "Quando um projeto já tem arquivos, você pode arrastar arquivos ou pastas para a visão geral do projeto para importá-los para o projeto atual. Eles são copiados; os originais ficam onde estão. Se já houver um arquivo com o mesmo nome no projeto, você é avisado e nada é sobrescrito.",
+        "Se os dados do caso não estiverem salvos, você é perguntado antes de sair da página ou fechar o aplicativo: “Ficar aqui” ou “Não salvar e sair”.",
+        "Configurações › Conta tem uma nova lista “Uso recente”. Valores que vêm das cobranças reais do site são mostrados como cobrados; os demais são identificados como estimativas. Um uso que acabou de terminar e ainda não tem valor mostra “Liquidação pendente”; se mais tarde continuar sem valor, mostra “Valor não disponível”.",
+        "Quando a IA edita um arquivo do Word e uma alteração não consegue manter a marca de controle de alterações, ela pergunta se deve editar diretamente, em vez de mudar sem avisar. Isso funciona da mesma forma no painel do Word e no editor do próprio aplicativo. Ao excluir linhas ou colunas de tabela no editor do aplicativo, o cartão de confirmação informa que essa etapa não é controlada e pode ser desfeita antes de você fechar o arquivo.",
+        "Se um valor de multa ou de juros escrito pela IA não puder ser encontrado nos arquivos que ela conseguiu ler nem nas suas próprias palavras, uma nota informa que ele pode ter sido calculado pela IA e deve ser conferido antes do uso. Em tarefas agendadas e propostas de alteração, a nota fica no início do relatório, não na minuta.",
+        "(Apenas no site da China) Quando o site fornece a lista de locais de tratamento, os modelos são agrupados em “O conteúdo permanece na China continental” e “O conteúdo pode sair da China continental”. O consentimento só é pedido quando você escolhe um modelo cujo conteúdo pode sair da China continental e ainda não concordou, e não mais no login. O suplemento do Office funciona da mesma forma.",
+        "(Apenas no site da China) A partir desta versão, seu consentimento ou a retirada dele quanto a “O conteúdo de IA pode ser processado fora da China continental” também é registrado no site como prova. Se você já concordou neste computador, isso é registrado uma vez.",
+        "(Apenas no site internacional) Em geral, você não é cobrado acima do preço mostrado na lista de modelos. Modelos marcados como “Preço de referência” podem custar mais.",
+        "Tabelas do Excel e arquivos do Word incorporados em um arquivo do Word não se perdem mais quando você salva. Os poucos casos que ainda não podem ser mantidos, assim como arquivos com macros e modelos de documento, abrem como somente leitura, com o motivo exibido.",
+        "O PowerPoint e o Excel mostram “Salvo” somente depois que o conteúdo é realmente gravado no arquivo. Se o que está sendo digitado em uma célula do Excel não puder ser confirmado quando você salva, aparece “Uma célula ainda está sendo editada. Pressione Enter e salve novamente”. Clicar em um espaço reservado vazio em um slide não conta mais como alteração.",
+        "Uma revisão de contrato que só pede para apontar problemas não altera mais o texto.",
+        "A anonimização confunde com menos frequência a redação contratual comum, reconhece mais denominações das partes e lê comunicados e PDFs com mais precisão. Itens incertos são listados separadamente na prévia para você conferir.",
+        "Os botões de sugestão abaixo de uma resposta são conferidos com a conversa e o material atual quanto a nomes e números específicos, e sugestões sem respaldo são filtradas. Quando você desfaz uma edição da IA, as sugestões antigas são descartadas.",
+        "Datas escritas com horário agora são reconhecidas nos arquivos, e o aplicativo calcula o dia da semana delas para a IA usar. “A semana adiante” significa os sete dias a partir de hoje; “a semana que vem” continua sendo de segunda a domingo.",
+        "As tarefas agendadas são executadas com o modelo escolhido no cartão da tarefa e não trocam mais de modelo sem avisar. Se esse modelo não for mais oferecido no seu site, a tarefa é pausada e informa o motivo. Exceção: quando você atualiza para esta versão, tarefas antigas definidas com um modelo que seu site não oferece mais passam para o modelo padrão em vez de serem pausadas.",
+        "No chat do assistente, quando você pede expressamente que ele memorize algo e isso não é salvo na memória, o aviso de “não salvo” aparece no início da resposta sempre que possível. O que é aprendido em um caso fica nesse caso, e memórias excluídas não são mais usadas. Nomes abreviados de casos e partes são reconhecidos; sem eles, o nome completo é mantido.",
+        "A aritmética nas respostas da IA é conferida novamente: se um cálculo que pode ser lido por inteiro estiver errado por um fator de dez, a IA é instruída a corrigi-lo; se continuar errado, o fim da resposta pede que você o confira.",
+        "As estimativas de custo usam o modelo para o qual o pedido é realmente enviado. Se o modelo for desconhecido, você é informado de que não é possível estimar.",
+        "Nenhuma chamada extra ao modelo, e nenhuma cobrança extra, só para adivinhar o tipo de caso.",
+        "Sem o LibreOffice, a conversão de um único arquivo do Word, Excel ou PowerPoint para PDF usa o mecanismo integrado do aplicativo.",
+        "Se você usa a transcrição da plataforma e ainda não confirmou o aviso de transcrição, “Gerar legendas” o exibe imediatamente.",
+        "O preenchimento automático durante a escrita descarta menos sugestões corretas em chinês. (Apenas no site internacional) O preenchimento automático no canal da plataforma voltou a funcionar.",
+        "Em projetos na nuvem oficial, antes de a IA criar um arquivo, seu espaço na nuvem é verificado; se a criação falhar, nenhum arquivo pela metade é deixado, e sem espaço na nuvem você é avisado.",
+        "Encerrar sua conta ou excluir um projeto também remove os vínculos com repositórios do GitHub ou do Gitee e os tokens armazenados por plugins.",
+        "Quando um documento enviado de volta pelo painel do Word substitui a cópia do projeto, há uma nova proteção que mantém o conteúdo antigo. Apenas uma cópia é mantida por arquivo, e quando documentos são enviados de volta em rápida sucessão, a cópia recém-substituída pode não ser mantida. Isso não é um histórico de versões completo.",
+        "(Apenas no site da China) A organização de fotos do telefone e a revisão automática da redação voltaram a funcionar.",
+        "(Apenas no site internacional) As configurações de privacidade agora abrangem a pré-seleção de ferramentas, a triagem de feedback e as imagens de referência de due diligence. As imagens de referência de due diligence ainda não são oferecidas no canal da plataforma internacional.",
+        "Versões web e de servidor de equipe: favoritos e registros de trabalho seguem as permissões do projeto, e os administradores gerenciam estatísticas e configurações. Membros clientes veem apenas títulos, status e datas das tarefas. A página informa que os registros de trabalho são mantidos no servidor por 180 dias. Um servidor sem modelo configurado informa isso.",
+        "O aviso de privacidade explica o que a IA memoriza.",
+        "Arquivos recebidos do telefone ou de outro dispositivo não sobrescrevem mais um arquivo com o mesmo nome no projeto, e “Recuperar arquivo” também não sobrescreve. Se a mesma transferência chegar duas vezes, ela é salva apenas uma vez.",
+        "Depois de “Recuperar arquivo” para o projeto atual, a lista de arquivos é atualizada na hora.",
+        "A leitura da transcrição de uma reunião por um plugin de reuniões não para mais no meio.",
+        "No Windows, o menu de arquivo agora diz “Mostrar no Explorer” para abrir a pasta que contém o arquivo, em vez da expressão do Mac. Se a abertura da pasta falhar, a mensagem também usa o nome correto para o seu sistema.",
+        "Editar um arquivo do Excel enquanto ele é enviado agora mostra o verdadeiro status de salvamento.",
+        "O aplicativo pode ser fechado mesmo quando seu serviço local parou.",
+        "Em dados atualizados da versão 0.96.0, a extração com muitas colunas falhava com um erro do servidor. Corrigido.",
+        "Uma pergunta retida pelo pedido de consentimento para tratamento transfronteiriço não aparece mais como falha de envio."
       ]
     },
     "release0960": {
@@ -2961,7 +3107,8 @@
     "report": "As denúncias contêm o texto que você escolhe enviar e os registros necessários de conta, plataforma, conversa e tratamento. Apoiam a apuração e, quando a triagem automática está ativa, podem ser processadas por serviços de IA configurados. Este canal não anexa automaticamente conversas completas, arquivos de projetos ou logs de execução.",
     "relayInbox": "**Caixa de entrada móvel das instruções permanentes (retransmissão ao vivo somente em memória, sem armazenamento na nuvem).** Quando você vê ou age sobre itens de instruções permanentes pelo celular, as solicitações passam em memória pelo nosso backend de nuvem de suplemento já existente ([[web.backends]]) até o seu desktop on-line, que devolve o resumo do relatório e aplica a sua decisão localmente; nada é gravado no banco de dados da nuvem, em disco ou em logs.",
     "relayAssistants": "**Conversar com assistentes e ver instruções permanentes pelo celular (retransmissão ao vivo, sem armazenamento na nuvem).** Quando você vê seus assistentes e o status das instruções permanentes no celular, ou conversa com um assistente, o que você diz, as respostas do assistente, bem como os nomes, o conteúdo, os nomes dos casos, o andamento e os gastos dos assistentes e das instruções permanentes, além do nome do arquivo em andamento, são retransmitidos ao vivo pela nossa nuvem entre o seu celular e o seu computador que está on-line no momento. A conversa é processada pelo seu computador e salva nele; a nuvem apenas a retransmite em memória e não a grava em banco de dados, não a armazena em disco nem registra o seu conteúdo. Quando o seu computador está off-line, o celular só mostra que ele está off-line.",
-    "assistantContext": "O perfil e as memórias de um assistente são salvos somente no seu computador. Quando você conversa com esse assistente, ou quando ele executa uma instrução permanente, eles são enviados como contexto ao modelo de AI que você escolheu."
+    "assistantContext": "O perfil e as memórias de um assistente são salvos somente no seu computador. Quando você conversa com esse assistente, ou quando ele executa uma instrução permanente, eles são enviados como contexto ao modelo de AI que você escolheu.",
+    "matterMemory": "Os hábitos e as informações que a AI memoriza em um caso são salvos no seu computador; nos projetos que estão em um servidor de equipe, nesse servidor. Quando você conversa, eles são enviados ao modelo de AI que você escolheu. Se um hábito pessoal que você pede à AI para memorizar mencionar o nome ou os números do caso, ele é salvo na memória desse caso, e não na sua memória pessoal, e os outros membros do projeto, exceto os clientes, podem vê-lo. A maior parte pode ser vista, alterada e excluída na página de memória do caso. Alguns itens não têm página: as partes, as datas e os dispositivos citados que versões anteriores reuniram por conta própria a partir das conversas, e o nome do projeto, o tipo, as empresas relacionadas, a estrutura da transação e o valor que a AI preenche diretamente."
   },
   "communityFaq": {
     "scope": "Estas respostas abrangem o aplicativo para computador, o aplicativo móvel, o suplemento do Office e o site da comunidade da Edição Comunitária.",
@@ -3146,5 +3293,114 @@
     "webNote": "Nada para instalar. O primeiro acesso baixa cerca de 100 MB.",
     "account": "Ir para minha conta"
   },
-  "tushareProRequired": "Os dados básicos do Tushare estão incluídos no Pro, sem custo por consulta."
+  "tushareProRequired": "Os dados básicos do Tushare estão incluídos no Pro, sem custo por consulta.",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "Como fazer",
+      "inApp": "Como fazer no [[brand]]",
+      "limits": "Saiba antes",
+      "tryWeb": "Testar no navegador",
+      "pricing": "Ver preços",
+      "next": "Leia também",
+      "endTitle": "Teste com um contrato seu"
+    },
+    "hideNames": {
+      "metaTitle": "Ocultar nomes antes da IA",
+      "metaDescription": "Como trocar nomes, números e endereços por códigos antes de entregar um contrato à IA e depois trazê-los de volta. Quatro passos e uma tela real com um contrato fictício.",
+      "title": "Oculte os nomes dos clientes antes da IA",
+      "subtitle": "Troque nomes, números e endereços por códigos. A IA ainda entende o contrato e, no fim, você recupera os nomes reais.",
+      "stepsTitle": "Quatro passos em qualquer programa",
+      "steps": [
+        {
+          "title": "Faça uma cópia e altere só a cópia",
+          "body": "Não mexa no original. O nome do arquivo copiado também não deve citar o cliente."
+        },
+        {
+          "title": "Um código para cada pessoa",
+          "body": "Escreva sempre “Empresa B” e “Pessoa B” para que a IA saiba quem é quem. Guarde à parte a lista de códigos e nomes reais."
+        },
+        {
+          "title": "Troque também números e endereços",
+          "body": "Troque telefones, e-mails, documentos, contas e endereços completos. Também pode haver nomes em cabeçalhos, comentários, imagens e propriedades do arquivo."
+        },
+        {
+          "title": "Leia tudo antes de enviar",
+          "body": "A substituição automática deixa passar abreviações e erros de digitação. Um detalhe incomum também pode revelar o cliente. Nesse caso, retire o trecho inteiro."
+        }
+      ],
+      "exampleTitle": "Veja como fica",
+      "example": [
+        {
+          "label": "Antes",
+          "text": "A Farhill Sample Design Ltd. deixa Daniel Whitmore como responsável. O pagamento vai para a conta 6222020200001234567."
+        },
+        {
+          "label": "Depois",
+          "text": "A Empresa B deixa a Pessoa B como responsável. O pagamento vai para a [Conta 1]."
+        }
+      ],
+      "appSteps": [
+        "Na ferramenta de anonimização, escolha o arquivo em “Explorar”. Não abra o original antes. Com a conta conectada, a revisão por IA envia sozinha à IA o texto do arquivo aberto. Ela vem ativada e pode ser desativada.",
+        "Digite nomes de pessoas e abreviações em “Termos Sensíveis Adicionais (opcional)” e escolha “Pré-visualizar anonimização”. Os nomes, números e endereços encontrados viram códigos, sempre o mesmo para a mesma pessoa.",
+        "Leia a prévia, defina uma senha e crie a cópia. O original não muda.",
+        "Crie um novo projeto só com essa cópia e entregue-a à IA. Depois, devolva o arquivo ao primeiro projeto e digite a senha para recuperar os nomes reais. Não cite o cliente no nome do projeto."
+      ],
+      "imageAlt": "Prévia de um contrato fictício anonimizado: dois nomes de pessoas foram digitados, e empresas, pessoas e e-mails viraram códigos",
+      "caption": "Tela real (em inglês) com um contrato fictício. Os dois nomes de pessoas foram digitados à mão. Os rótulos dos códigos aparecem em chinês em qualquer idioma.",
+      "limits": [
+        "A detecção automática deixa passar itens e às vezes erra. Leia sempre a prévia antes de criar a cópia.",
+        "Ela não reconhece sozinha nomes em inglês. Digite todos os nomes que não sejam chineses.",
+        "Imagens, arquivos incorporados, autores das alterações e propriedades do arquivo não são tratados. Digitalizações e arquivos DOC antigos não são aceitos.",
+        "Os nomes encontrados no nome do arquivo também viram códigos, mas os que escaparem continuam lá. Confira o nome do arquivo antes de enviar. Se um código for alterado, o nome real pode não voltar."
+      ],
+      "webNote": "A versão do navegador ainda não oculta nomes. Para isso, baixe o aplicativo para computador. No navegador, você pode testar as alterações controladas."
+    },
+    "trackedChanges": {
+      "metaTitle": "IA com alterações controladas",
+      "metaDescription": "Como fazer a IA editar um contrato e deixar cada mudança nas alterações controladas do Word, para aceitar ou rejeitar. Quatro passos, um pedido para copiar e uma tela real.",
+      "title": "A IA edita e as alterações ficam à vista",
+      "subtitle": "Você vê cada alteração e decide se aceita ou rejeita.",
+      "stepsTitle": "Quatro passos em qualquer programa",
+      "steps": [
+        {
+          "title": "Ative o controle de alterações antes da IA",
+          "body": "No Word, fica na guia Revisão. Se a sua IA só entrega um texto pronto, use “Comparar” no Word para ver o que mudou."
+        },
+        {
+          "title": "Diga quem você representa e o que não pode mudar",
+          "body": "Para valores, prazos e foro, peça apenas sugestões."
+        },
+        {
+          "title": "Confira as alterações uma a uma",
+          "body": "Rejeite o que não aceitar. Não confie só no resumo da IA, porque pode faltar algo."
+        },
+        {
+          "title": "Confira você os números",
+          "body": "Valores, datas e prazos podem estar errados e parecer certos. Compare com o original."
+        }
+      ],
+      "exampleTitle": "Um pedido para copiar",
+      "example": [
+        {
+          "label": "Envie isto à IA",
+          "text": "Represento a Parte B. Edite este contrato com controle de alterações. Mude só as palavras necessárias e explique cada alteração em um comentário. Em valores, prazos e foro, sugira sem editar. Se uma mudança não puder ser registrada, pergunte antes."
+        }
+      ],
+      "appSteps": [
+        "No painel de IA, escolha “Revisar um contrato com alterações” e um contrato.",
+        "Escolha qual parte você representa. Para valores, prazos e foro, há a opção “Só sugerir, eu decido”.",
+        "As mudanças vão para um novo arquivo como alterações controladas, com os motivos em comentários. A minuta da outra parte não muda.",
+        "Aceite ou rejeite cada alteração e envie o arquivo do Word. A outra parte também vê as alterações no Word."
+      ],
+      "imageAlt": "Contrato fictício no editor com três alterações controladas no prazo de pagamento, no prazo de comentários e na responsabilidade: texto excluído riscado e texto novo sublinhado",
+      "caption": "Tela real (em inglês) com um contrato fictício. As três alterações foram preparadas para esta imagem. Não são o resultado de uma revisão por IA.",
+      "limits": [
+        "Algumas mudanças não podem ser registradas, como excluir uma linha de tabela. Nesse caso, ele pergunta se deve alterar diretamente.",
+        "Só as palavras alteradas são marcadas, não o parágrafo todo. Às vezes uma palavra é marcada em partes.",
+        "A IA erra. Confira você os valores, as datas e os dias da semana.",
+        "A IA lê o texto do contrato. Se ele for confidencial, oculte antes o nome do cliente."
+      ],
+      "webNote": "A versão do navegador não precisa de instalação e também registra as alterações. A primeira abertura baixa cerca de 100 MB, e a IA exige login. Funciona melhor no computador do que no celular."
+    }
+  }
 }
