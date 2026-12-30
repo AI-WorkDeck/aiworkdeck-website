@@ -1,5 +1,5 @@
 import { PostpaidSection } from './PostpaidSection';
-import { cloudState } from '@/lib/postpaid';
+import { cloudState, cloudUsedBytes } from '@/lib/postpaid';
 import { bqtScanEnabled } from '@/lib/bqt-auth';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
@@ -23,21 +23,26 @@ import { maskPhoneForName } from '@/lib/users';
 import { ProfileCard } from './ProfileCard';
 import { WalletSection } from './WalletSection';
 import { SubscriptionSection } from './SubscriptionSection';
-import { listEntitlements } from '@/lib/purchases';
+import { earningsSummary, listEntitlements, listUserPurchases } from '@/lib/purchases';
 import { getDb } from '@/lib/db';
 import { getProIntroQuote } from '@/lib/pro-products';
 import { isProPurchaseEnabled } from '@/lib/pro-purchase-flag';
 import { siteConfig, siteConfigOf } from '@/lib/site-config';
 import { MembershipSection } from './MembershipSection';
+import { hasLevels } from '@/lib/membership';
+import { servicePrices } from '@/lib/service-prices';
+import { fillAmounts, shortAmount } from '@/lib/saas-pricing';
+import { amountMinor, amountText } from '@/lib/top-up';
 import { DesktopConnectSection } from './DesktopConnectSection';
 import { TeamSection } from './TeamSection';
 import { PurchasesSection } from './PurchasesSection';
 import { SiteNotice } from './SiteNotice';
 import { DangerZoneSection } from './DangerZoneSection';
 import { RequestSection } from './RequestSection';
+import { paymentClosedNote } from '@/components/pricing/PaymentClosedNote';
 import { TermsConsentCard } from './TermsConsentCard';
 import { CrossBorderConsent } from './CrossBorderConsent';
-import { consentCard, crossBorderState, needsCrossBorderConsent, needsTermsConsent, termsCardHidden, TERMS_VERSION, websitePaymentClosed } from '@/lib/terms-consent';
+import { consentCard, crossBorderState, needsCrossBorderConsent, needsTermsConsent, termsCardHidden, TERMS_VERSION } from '@/lib/terms-consent';
 import { PREVIOUS_COMPANY, previousVersionOf } from '@/lib/operator-change.generated';
 import { previousTextsPath } from '@/content/legal/previous-link';
 import { legalShownIn } from '@/content/legal/shown-language';
@@ -45,7 +50,6 @@ import { BindPhoneGate } from './BindPhoneGate';
 import { hasEverSignedInToApp } from '@/lib/api-keys';
 import { hasUsedWebAi } from '@/lib/web-ai/store';
 import { gateForUser, bindingDeadlineLabel } from '@/lib/phone-policy';
-import { pickLangText } from '@/lib/api-locale';
 import { codeChannelReady } from '@/lib/login-channel';
 import { captchaClientConfig } from '@/lib/captcha';
 import { NOINDEX } from '@/lib/page-metadata';
@@ -90,10 +94,12 @@ export default async function AccountPage({
     searchParams,
 }: {
     params: Promise<{ lang: Locale }>;
-    searchParams: Promise<{ next?: string; flow?: string; legacyEmail?: string; review?: string; agree?: string; back?: string }>;
+    searchParams: Promise<{ next?: string; flow?: string; legacyEmail?: string; review?: string; agree?: string; back?: string; recharge?: string; amount?: string }>;
 }) {
     const { lang } = await params;
-    const { next, flow, legacyEmail, review, agree, back } = await searchParams;
+    const { next, flow, legacyEmail, review, agree, back, recharge, amount = '' } = await searchParams;
+    // 从定价页点「充值」来的：登录后回到这里，由 WalletSection 打开充值窗口
+    const topUp = recharge === '1' && SELLS_TOP_UP && /^[1-9]\d{0,3}(\.\d{1,2})?$/.test(amount) ? amountMinor(amount) : null;
     const migrateEmail = phoneIsAccount() && legacyEmail === '1';
     const dict = await getDictionary(lang);
     const t = dict.authPage;
@@ -114,7 +120,8 @@ export default async function AccountPage({
                 <div className="gs-glass-stage container mx-auto px-4 max-w-md">
                     {/* 注册前就要知道自己在哪个站注册——注册完再发现走错门，账户已经建在别处了 */}
                     <SiteNotice lang={lang} dict={dict} />
-                    <AuthForms bqtEnabled={bqtScanEnabled()} lang={lang} dict={dict} next={next} legacyEmail={migrateEmail} codeChannelReady={codeChannelReady()} captcha={captchaClientConfig()} reviewEntry={review === '1'} />
+                    {topUp && <p className="mb-4 text-center text-sm font-semibold text-king-forest">{fillAmounts(t.topUpNext, { amount: shortAmount(topUp) })}</p>}
+                    <AuthForms bqtEnabled={bqtScanEnabled()} lang={lang} dict={dict} next={topUp ? `/${lang}/account?recharge=1&amount=${amountText(topUp)}` : next} legacyEmail={migrateEmail} codeChannelReady={codeChannelReady()} captcha={captchaClientConfig()} reviewEntry={review === '1'} />
                     {/* 直接落到这张登录卡的新用户，此前没有任何去处 */}
                     <p className="mt-6 text-center text-sm text-neutral-gray-medium">
                         {t.newHere}{' '}
@@ -145,9 +152,14 @@ export default async function AccountPage({
     // 只会遇到 must_bind——但仍按 gate 判而不是判 `!user.phone`，免得两处口径漂。
     const mustBindPhone = gateForUser(user) === 'must_bind';
     const postpaid = cloudState(user.id);
-    const postpaidNeedsAttention = postpaid.cloudAccess.frozen || postpaid.billing.debtCents > 0 || postpaid.billing.accepted;
+    const usedBytes = cloudUsedBytes(user.id);
+    // 云端这张卡给用着云空间或欠着费的账户看；后付费一开放（AWD_POSTPAID_ENABLED）人人都看得到；欠费和已冻结的有清理期限，排在最前
+    const cloudUrgent = postpaid.cloudAccess.frozen || postpaid.billing.debtCents > 0;
     // Another brand shows the terms for paid cloud space only when its server sells it (AWD_POSTPAID_ENABLED).
     const offersPostpaid = brand.isDefault || (SELLS_TOP_UP && postpaid.billing.acceptEnabled);
+    const cloudInUse = offersPostpaid && !cloudUrgent && (postpaid.billing.accepted || postpaid.billing.acceptEnabled || !!usedBytes);
+    const showLevels = MEMBERSHIP_TIERS && hasLevels(user.createdAt);
+    const showPurchases = (SELLS_ITEMS || SELLS_UNLOCKS) && (listUserPurchases(user.id).length > 0 || earningsSummary(user.id).totalCents > 0);
     const introOffer = getProIntroQuote(getDb(), user.id);
 
     const transfer = crossBorderState(user.id);
@@ -157,11 +169,7 @@ export default async function AccountPage({
 
     const card = consentCard(user);
 
-    // 不能在网页上付款的账户：付款按钮的位置直接显示原来点了以后才出现的那句
-    const closed = websitePaymentClosed(user);
-    const paymentClosed = closed && (
-        <p lang={legalShownIn(lang) ? 'en' : undefined} dir={legalShownIn(lang) ? 'ltr' : undefined} className="text-sm leading-relaxed text-neutral-gray-dark">{pickLangText(lang, closed.zh, closed.en)}</p>
-    );
+    const paymentClosed = paymentClosedNote(user, lang, ta.paymentClosed);
 
     return (
         <div className="min-h-screen bg-neutral-gray-pale pt-28 pb-24">
@@ -221,7 +229,12 @@ export default async function AccountPage({
                     }}
                 />
 
-                {postpaidNeedsAttention && <PostpaidSection lang={lang} dict={dict} initial={postpaid} />}
+                {cloudUrgent && <PostpaidSection lang={lang} dict={dict} initial={postpaid} usedBytes={usedBytes} />}
+
+                {/* 先是余额与充值，再是 Pro，然后才是设备和团队 */}
+                <div id="wallet" className={`scroll-mt-28 ${cloudUrgent ? 'mt-8' : ''}`}>
+                    <WalletSection lang={lang} dict={dict} prices={servicePrices(dict.pricingPage, lang)} paymentClosed={paymentClosed} />
+                </div>
 
                 {(SELLS_PRO || bqtMember) && <SubscriptionSection
                     lang={lang}
@@ -234,8 +247,7 @@ export default async function AccountPage({
                     paymentClosed={paymentClosed}
                 />}
 
-                {/* 桌面连接（AWD Key）：新用户登录后唯一必须做的事，排在最前，
-                    别让人为了拿一把 Key 先滚过钱包 */}
+                {/* 桌面连接（AWD Key） */}
                 <GroupHeading>{ta.groupStart}</GroupHeading>
                 <DesktopConnectSection lang={lang} dict={dict} />
 
@@ -249,15 +261,11 @@ export default async function AccountPage({
                     />
                 </div>
 
-                <GroupHeading>{ta.groupAssets}</GroupHeading>
-                <div id="wallet" className="scroll-mt-28">
-                    <WalletSection lang={lang} dict={dict} paymentClosed={paymentClosed} />
-                </div>
-                {/* 会员等级：紧邻钱包，同属「资产」分组 */}
-                {MEMBERSHIP_TIERS && <MembershipSection lang={lang} dict={dict} />}
-                {/* 已购与创作者收益（PR-W3） */}
-                {(SELLS_ITEMS || SELLS_UNLOCKS) && <PurchasesSection lang={lang} dict={dict} />}
-                {!postpaidNeedsAttention && offersPostpaid && <PostpaidSection lang={lang} dict={dict} initial={postpaid} />}
+                {/* 多数账户这里什么也没有，连组标题一起不出 */}
+                {(showLevels || showPurchases || cloudInUse) && <GroupHeading>{ta.groupAssets}</GroupHeading>}
+                {showLevels && <MembershipSection lang={lang} dict={dict} />}
+                {showPurchases && <PurchasesSection lang={lang} dict={dict} />}
+                {cloudInUse && <PostpaidSection lang={lang} dict={dict} initial={postpaid} usedBytes={usedBytes} />}
 
                 <GroupHeading>{ta.groupCreate}</GroupHeading>
                 <div className="mb-6 rounded-xl border border-neutral-gray-light bg-white p-5">

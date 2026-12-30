@@ -88,6 +88,9 @@
   --gx-btn-bottom: #11302B;  /* Pine 45% + Obsidian 55% */
   --gx-btn-light-text: #0B1F1C;
   --gx-open-bg: #0c1512;
+  --gx-pane-label: #a3e2c6;   /* pricing page, dark pane: small label */
+  --gx-pane-body: #b9c6c0;    /* pricing page, dark pane: lines */
+  --gx-pane-note: #cfdad5;    /* pricing page, dark pane: note beside the button */
 }
 
 @theme inline {

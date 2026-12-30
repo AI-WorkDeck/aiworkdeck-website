@@ -144,11 +144,14 @@ withTransaction(db => grantCredits(db, { userId, pool: 'topup', amountCents: 10_
 const awdk = generateApiKey(userId).key!.plaintextKey;
 const row = (id: string) => ({ id, name: id, context_length: 32000, pricing: { prompt: '0.000001', completion: '0.000002' }, architecture: { input_modalities: ['text'], output_modalities: ['text'] }, supported_parameters: ['tools'] });
 const originalFetch = globalThis.fetch;
-globalThis.fetch = async (url) => {
-    if (String(url) === 'https://openrouter.ai/api/v1/endpoints/zdr') return Response.json({ data: catalogue.map(id => ({ model_id: id, provider_name: 'Azure', pricing: { prompt: '0.000001', completion: '0.000002' } })) });
+const sentModels: string[] = [];
+globalThis.fetch = async (url, init) => {
+    if (String(url) === 'https://openrouter.ai/api/v1/endpoints/zdr') return Response.json({ data: catalogue.map(id => ({ model_id: id, provider_name: id.startsWith('anthropic/claude-opus') ? opusHost : 'Azure', pricing: { prompt: '0.000001', completion: '0.000002' } })) });
+    if (String(url) === 'https://openrouter.ai/api/v1/chat/completions') { sentModels.push(JSON.parse(String(init?.body)).model); return Response.json({ error: { code: 400, message: 'synthetic' } }, { status: 400 }); }
     assert.equal(String(url), 'https://openrouter.ai/api/v1/models', 'unexpected network');
     return Response.json({ data: catalogue.map(row) });
 };
+let opusHost = 'Google';
 let catalogue = ['deepseek/deepseek-v4-pro', 'anthropic/claude-sonnet-5.5', '~anthropic/claude-sonnet-latest', 'openai/gpt-5.6-terra', 'google/gemini-3.6-flash'];
 const call = (headers: Record<string, string>) => new NextRequest('http://localhost/api/account/ai/v1/models', { headers: { authorization: `Bearer ${awdk}`, ...headers } });
 const ids = async (headers: Record<string, string>) => (await (await modelsGET(call(headers))).json()).models.map((m: { id: string }) => m.id);
@@ -187,6 +190,29 @@ try {
             assert.equal((await (await modelsGET(call({}))).json()).defaultModel, 'deepseek/deepseek-v4-flash');
         } finally { catalogue = saved; clearCatalogCache(); }
     });
+    await check('intl main model: Claude Opus where the region rule allows it, DeepSeek V4 Pro everywhere else (dev-board#2989)', async () => {
+        const saved = catalogue, OPUS = 'anthropic/claude-opus-5.5', PRO = 'deepseek/deepseek-v4-pro';
+        const shown = async (hs: Record<string, string>) => {
+            const body = await (await modelsGET(call(hs))).json();
+            assert.equal(body.defaultModel, PRO, 'the default never changes: the caller can be a server in another country');
+            return body.mainModel ?? PRO;
+        };
+        try {
+            catalogue = [PRO, 'anthropic/claude-sonnet-5.5', OPUS];
+            clearCatalogCache();
+            assert.equal(await shown(at('US')), OPUS);
+            assert.ok((await ids(at('US'))).includes(PRO), 'DeepSeek stays selectable');
+            const forged = { 'cf-ipcountry': 'US', 'x-vercel-ip-country': 'US', 'x-geo-country': 'US' };
+            for (const hs of [at('CN'), at('HK'), at('MO'), at('XX'), {}, forged, { ...at('CN'), ...forged }] as Record<string, string>[]) assert.equal(await shown(hs), PRO, JSON.stringify(hs));
+            process.env.AI_CLOSED_WEIGHT_FAMILIES = '';
+            assert.equal(await shown(at('US')), PRO, 'family switched off');
+            process.env.AI_CLOSED_WEIGHT_FAMILIES = 'anthropic';
+            opusHost = 'Azure'; clearCatalogCache();
+            assert.equal(await shown(at('US')), PRO, 'no listed host that keeps nothing');
+            opusHost = 'Google'; catalogue = [PRO]; clearCatalogCache();
+            assert.equal(await shown(at('US')), PRO, 'not in the catalogue');
+        } finally { process.env.AI_CLOSED_WEIGHT_FAMILIES = 'anthropic'; opusHost = 'Google'; catalogue = saved; clearCatalogCache(); }
+    });
     await check('gateway chat refuses a closed-weight model the region rule denies (before any upstream call)', async () => {
         process.env.OPENROUTER_API_KEY = 'synthetic-or-key';
         const token = issueRuntimeToken(userId, new NextRequest('http://localhost/x', { headers: { authorization: `Bearer ${awdk}` } }));
@@ -216,6 +242,40 @@ try {
         const hk = await (await aiKeyPOST(new NextRequest('http://localhost/api/account/ai-key', { method: 'POST', body: '{}', headers: { authorization: `Bearer ${awdk}`, ...at('HK') } }))).json();
         assert.equal(hk.openrouterKey, 'sk-or-v1-region', 'HK users still get the intl key (open-weight models)');
         assert.deepEqual(hk.aiRegion.closedWeight, { anthropic: false, openai: false, google: false });
+    });
+    await check('Skill page: menu, default and the model that answers follow the region; so does the admin connection test', async () => {
+        const { createSession, SESSION_COOKIE } = await import('@/lib/sessions');
+        const { ADMIN_COOKIE } = await import('@/lib/admin');
+        const { GET: menuGET } = await import('@/app/api/ai/skill-models/route');
+        const { POST: draftPOST } = await import('@/app/api/ai/skill-draft/route');
+        const { POST: chatPOST } = await import('@/app/api/ai/skill-chat/route');
+        const { POST: adminPOST } = await import('@/app/api/admin/ai/route');
+        const PRO = 'deepseek/deepseek-v4-pro', CLAUDE = 'anthropic/claude-sonnet-5.5', OTHER = 'x-ai/grok-4.6';
+        const saved = catalogue, savedError = console.error;
+        const cookie = `${SESSION_COOKIE}=${createSession(userId).token}; ${ADMIN_COOKIE}=synthetic-admin-token`;
+        const req = (path: string, hs: Record<string, string>, body?: object) => new NextRequest(`http://localhost${path}`, { method: body ? 'POST' : 'GET', headers: { cookie, 'content-type': 'application/json', ...hs }, ...(body ? { body: JSON.stringify(body) } : {}) });
+        const answeredBy = async (run: () => Promise<Response>) => { sentModels.length = 0; await run(); assert.equal(sentModels.length, 1); return sentModels[0]; };
+        const elsewhere = [at('CN'), at('HK'), {}, { 'cf-ipcountry': 'US' }] as Record<string, string>[];
+        try {
+            console.error = () => {};
+            process.env.AWD_ADMIN_TOKEN = 'synthetic-admin-token'; process.env.OPENROUTER_MODEL = OTHER;
+            catalogue = [OTHER, CLAUDE, 'openai/gpt-5.6-terra', PRO]; clearCatalogCache();
+            const menu = async (hs: Record<string, string>) => { const b = await (await menuGET(req('/api/ai/skill-models', hs))).json(); return [b.models.map((m: { id: string }) => m.id), b.defaultModel]; };
+            assert.deepEqual(await menu(at('US')), [[OTHER, CLAUDE, PRO], OTHER]);
+            for (const hs of elsewhere) assert.deepEqual(await menu(hs), [[OTHER, PRO], PRO], JSON.stringify(hs));
+            process.env.OPENROUTER_MODEL = CLAUDE;
+            for (const hs of elsewhere) assert.deepEqual(await menu(hs), [[OTHER, PRO], PRO], JSON.stringify(hs));
+            const draft = (hs: Record<string, string>, model?: string) => answeredBy(() => draftPOST(req('/api/ai/skill-draft', hs, { brief: 'x', lang: 'en', model, crossBorderConsent: true })));
+            const chat = (hs: Record<string, string>, model?: string) => answeredBy(() => chatPOST(req('/api/ai/skill-chat', hs, { message: 'x', lang: 'en', model, crossBorderConsent: true })));
+            for (const ask of [draft, chat]) {
+                assert.equal(await ask(at('US'), CLAUDE), CLAUDE);
+                for (const hs of elsewhere) assert.equal(await ask(hs, CLAUDE), PRO, JSON.stringify(hs));
+                assert.equal(await ask({}), PRO);
+            }
+            const probe = (hs: Record<string, string>) => answeredBy(() => adminPOST(req('/api/admin/ai', hs, {})));
+            assert.equal(await probe(at('US')), CLAUDE);
+            for (const hs of elsewhere) assert.equal(await probe(hs), PRO, JSON.stringify(hs));
+        } finally { catalogue = saved; console.error = savedError; delete process.env.AWD_ADMIN_TOKEN; delete process.env.OPENROUTER_MODEL; clearCatalogCache(); }
     });
 } finally {
     mgmt.__setFetchForTests(null);

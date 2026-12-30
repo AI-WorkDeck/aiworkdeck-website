@@ -11,8 +11,8 @@ import { i18n } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import type { LegalDocument } from '@/content/legal/types';
 import {
-    CN_PRIVACY_NEW_DATE, SITE_ID, siteConfig, siteConfigOf, isUsHost, publicEntityForHost,
-    INTL_US_LEGAL_ENTITY, INTL_LAUNCH_DATE, MATTER_MEMORY_DATE, US_SITE_ORIGIN, SITE_LEGAL_EFFECTIVE_DATE, SITE_PRIVACY_EFFECTIVE_DATE,
+    DELETED_BACKUPS_DATE, SITE_ID, siteConfig, siteConfigOf, isUsHost, publicEntityForHost,
+    INTL_US_LEGAL_ENTITY, FREE_CREDIT_RULE_DATE, INTL_LAUNCH_DATE, MATTER_MEMORY_DATE, US_SITE_ORIGIN, SITE_LEGAL_EFFECTIVE_DATE, SITE_PRIVACY_EFFECTIVE_DATE,
 } from '@/lib/site-config';
 import { companyAboutCopy, CN_REGISTRY_URL, US_REGISTRY_URL, formatIncorporationDate } from '@/content/about/company';
 import { mobileDeletionCopy } from '@/content/legal/mobile-account-deletion';
@@ -74,7 +74,7 @@ for (const host of ['www.workdeck.ai', 'www.aiworkdeck.com', 'evil-aiworkdeck.us
 ok('Host matching preserves domain/contact routing ');
 
 assert.equal(SITE_LEGAL_EFFECTIVE_DATE, SITE_ID === 'intl' ? INTL_LAUNCH_DATE : '2026-08-08');
-// The privacy policy carries its own date since the 2026-12 content revision (item 361); terms keep the original.
+// The privacy policy carries its own date since the 2026-12 content revision (item 361); the brand's terms keep the original, and the page shows the date of the free-credit rule (dev-board#2796).
 assert.equal(SITE_PRIVACY_EFFECTIVE_DATE, SITE_ID === 'intl' ? INTL_LAUNCH_DATE : '2026-12-22');
 assert.equal(siteConfigOf('cn').icpFiling, '京ICP备15041282号-3');
 assert.equal(siteConfigOf('intl').icpFiling, '');
@@ -140,7 +140,7 @@ for (const lang of i18n.locales) {
             }
             assert.ok(text.includes('Beijing Gongfu') || text.includes('北京公富'), `${label}: defined short name`);
             assert.ok(!text.includes(uscc), `${label}: no Unified Social Credit Code`);
-            assert.ok(kind === 'terms' ? doc.effectiveLabel.split(INTL_LAUNCH_DATE).length === 3 : doc.effectiveLabel.includes(MATTER_MEMORY_DATE) && doc.effectiveLabel.includes(INTL_LAUNCH_DATE), `${label}: date of the text and of the company information`);
+            assert.ok(doc.effectiveLabel.includes(kind === 'terms' ? FREE_CREDIT_RULE_DATE : MATTER_MEMORY_DATE) && doc.effectiveLabel.includes(INTL_LAUNCH_DATE), `${label}: date of the text and of the company information`);
             // Clause 1 of the privacy policy: earlier accounts change over only when they select the button the card shows.
             if (kind === 'privacy' && !/有效换约|valid change of contract/.test(JSON.stringify(section.blocks))) {
                 assert.ok(process.env.NEXT_PUBLIC_AWD_DRAFT === '1' && lang !== 'zh' && lang !== 'en', `${label}: when earlier accounts change over`);
@@ -150,7 +150,7 @@ for (const lang of i18n.locales) {
             if (lang !== 'zh' && lang !== 'en') assert.ok(referenceNotice, `${label}: reference notice`);
         } else {
             assert.ok(!text.includes(usNumber), `${label}: mainland text does not carry the US file number`);
-            assert.ok(own.effectiveLabel.includes(kind === 'privacy' ? '2026-12-22' : '2026-08-08') && doc.effectiveLabel.includes(kind === 'privacy' ? MATTER_MEMORY_DATE : CN_PRIVACY_NEW_DATE) && doc.effectiveLabel.includes('2026-11-16'));
+            assert.ok(own.effectiveLabel.includes(kind === 'privacy' ? '2026-12-22' : '2026-08-08') && doc.effectiveLabel.includes(kind === 'privacy' ? DELETED_BACKUPS_DATE : FREE_CREDIT_RULE_DATE) && doc.effectiveLabel.includes('2026-11-16'));
         }
         legalCount++;
     }

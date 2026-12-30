@@ -408,22 +408,12 @@ function DownloadStep({
             {(release || REPO_URL || isOffered('/faq') || isOffered('/updates')) && <div className="mt-3.5 rounded-xl border border-neutral-gray-light/85 bg-neutral-gray-pale/60 px-4 py-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[12px] text-neutral-gray-medium">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <button
-                            type="button"
-                            aria-label={!release ? t.openSourceRepo : undefined}
-                            aria-expanded={specOpen}
-                            aria-controls="start-spec-details"
-                            onClick={() => setSpecOpen(v => !v)}
-                            className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest"
-                        >
-                            {release && (
-                                <span className="rounded bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-neutral-dark-bg shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-                                    {fill(t.versionHint, { version: release.version })}
-                                </span>
-                            )}
-                            {release?.mac && <span>{t.macNote}</span>}
-                            <ChevronDown aria-hidden className={cn('h-3.5 w-3.5 flex-shrink-0 text-neutral-gray-medium transition-transform duration-200', specOpen && 'rotate-180')} />
-                        </button>
+                        {release && (
+                            <span className="rounded bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-neutral-dark-bg shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                                {fill(t.versionHint, { version: release.version })}
+                            </span>
+                        )}
+                        {release?.mac && <span>{t.macNote}</span>}
                         {REPO_URL && <>
                         <span className="text-neutral-gray-light">·</span>
                         <a
@@ -442,13 +432,21 @@ function DownloadStep({
                         </Link>
                         </>}
                     </div>
-                    {isOffered('/updates') && (
-                        <div className="flex items-center gap-2.5">
-                            <Link href={`/${lang}/updates`} className="font-semibold text-king-forest hover:underline">
-                                {t.whatsNew}
-                            </Link>
-                        </div>
-                    )}
+                    <div className="flex items-center gap-2.5">
+                        {isOffered('/updates') && <Link href={`/${lang}/updates`} className="font-semibold text-king-forest hover:underline">
+                            {t.whatsNew}
+                        </Link>}
+                        <button
+                            type="button"
+                            aria-label={t.whatsNew || t.openSourceRepo}
+                            aria-expanded={specOpen}
+                            aria-controls="start-spec-details"
+                            onClick={() => setSpecOpen(v => !v)}
+                            className="inline-flex cursor-pointer items-center rounded text-neutral-gray-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest"
+                        >
+                            <ChevronDown aria-hidden className={cn('h-3.5 w-3.5 flex-shrink-0 transition-transform duration-200', specOpen && 'rotate-180')} />
+                        </button>
+                    </div>
                 </div>
 
                 {specOpen && <div id="start-spec-details" className="mt-2.5 space-y-2 border-t border-neutral-gray-light/70 pt-2.5 text-[12px] leading-relaxed text-neutral-gray-medium">
@@ -487,11 +485,10 @@ function DownloadStep({
                         aria-expanded={addinOpen}
                         aria-controls="start-addin-details"
                         onClick={() => setAddinOpen(v => !v)}
-                        className="inline-flex items-center gap-2 rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest"
+                        className="flex cursor-pointer items-center gap-2 rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest"
                     >
                         <Puzzle className="h-4 w-4 flex-shrink-0 text-king-forest" strokeWidth={1.75} />
                         <span className="text-[13.5px] font-bold text-neutral-dark-bg">{t.addinTitle}</span>
-                        <ChevronDown aria-hidden className={cn('ml-0.5 h-3.5 w-3.5 flex-shrink-0 text-neutral-gray-medium transition-transform duration-200', addinOpen && 'rotate-180')} />
                     </button>
                     <div className="flex flex-wrap items-center gap-2">
                         <button
@@ -521,6 +518,16 @@ function DownloadStep({
                                 {t.addinWps}
                             </a>
                         )}
+                        <button
+                            type="button"
+                            aria-label={t.addinTitle}
+                            aria-expanded={addinOpen}
+                            aria-controls="start-addin-details"
+                            onClick={() => setAddinOpen(v => !v)}
+                            className="ml-1 inline-flex cursor-pointer items-center rounded text-neutral-gray-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest"
+                        >
+                            <ChevronDown aria-hidden className={cn('h-3.5 w-3.5 flex-shrink-0 transition-transform duration-200', addinOpen && 'rotate-180')} />
+                        </button>
                     </div>
                 </div>
                 {addinOpen && <div id="start-addin-details" className="mt-2.5 space-y-1.5 border-t border-neutral-gray-light/70 pt-2.5 text-[12px] leading-relaxed text-neutral-gray-medium">
