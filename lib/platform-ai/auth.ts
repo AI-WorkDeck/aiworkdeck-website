@@ -8,7 +8,10 @@ import { SITE_ID } from '../site-config';
 import { runtimeTokenSecret } from './config';
 function signature(payload: string) {
   const secret = runtimeTokenSecret();
-  if (!secret) throw new Error('not_configured');
+  // A server with a row in runtime_token_signer signs with a secret of its own. If the setting is gone (an old .env.local put
+  // back, for example), that is an error to report, not a reason to go back to the encryption secret.
+  if (!secret || (process.env.AWD_RUNTIME_TOKEN_SECRET === undefined && getDb().prepare('SELECT 1 FROM runtime_token_signer').get()))
+    throw new Error('not_configured');
   return createHmac('sha256', secret).update(`platform-ai-v1:${SITE_ID}:${payload}`).digest('base64url');
 }
 /**
@@ -36,8 +39,10 @@ export function runtimeTokenKeyId(authorization: string): number | null {
 export function resolveRuntimeUser(request: Request) {
   const token = /^Bearer\s+awdai_([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/i.exec(request.headers.get('authorization') || '');
   if (!token || token[0].length > 1024) return null;
+  // Outside the try: a server without a usable secret answers 503, not 401. After a 401 the cloud backend drops the token it stored.
+  const sign = signature(token[1]);
   try {
-    const expected = Buffer.from(signature(token[1])), actual = Buffer.from(token[2]);
+    const expected = Buffer.from(sign), actual = Buffer.from(token[2]);
     if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return null;
     const claims = JSON.parse(Buffer.from(token[1], 'base64url').toString('utf8'));
     if (claims.v !== 1 || typeof claims.userId !== 'string' || !Number.isSafeInteger(claims.keyId)) return null;

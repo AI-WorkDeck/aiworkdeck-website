@@ -2242,6 +2242,8 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
         );
         CREATE INDEX IF NOT EXISTS idx_runtime_token_issue_key ON runtime_token_issue (keyId);
         CREATE INDEX IF NOT EXISTS idx_runtime_token_issue_user ON runtime_token_issue (userId);
+        -- One row once this server has moved to AWD_RUNTIME_TOKEN_SECRET; written by the operator, never by the site
+        CREATE TABLE IF NOT EXISTS runtime_token_signer (id INTEGER PRIMARY KEY CHECK (id = 1), since TEXT NOT NULL);
       `);
     },
   },

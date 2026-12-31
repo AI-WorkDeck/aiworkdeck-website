@@ -12,6 +12,8 @@ const { getDb, withTransaction } = await import('../lib/db');
 const { createUser } = await import('../lib/users');
 const { issueLoginKey, listApiKeys, revokeApiKey } = await import('../lib/api-keys');
 const { issueRuntimeToken, resolveRuntimeUser } = await import('../lib/platform-ai/auth');
+const { GET: models } = await import('../app/api/account/ai/v1/models/route');
+const { POST: region } = await import('../app/api/account/ai-key/region/route');
 const { bailianConfigured } = await import('../lib/platform-ai/config');
 const { encryptKeyMaterial, decryptKeyMaterial } = await import('../lib/openrouter-keys');
 const { retireUsername, usernameRetired } = await import('../lib/retired-usernames');
@@ -57,9 +59,26 @@ for (const bad of ['', '   ', 'short', ' '.repeat(40), OLD]) {
   setSecret(bad);
   assert.equal(bailianConfigured(), false);
   assert.throws(issue, /not_configured/);
-  assert.equal(works(before), false);
-  assert.equal(works(after), false);
+  // An error (503), not "refused" (401): the token itself may be fine
+  assert.throws(() => works(before), /not_configured/);
+  assert.throws(() => works(after), /not_configured/);
+  const reply = await models(bearer(after));
+  assert.equal(reply.status, 503);
+  assert.equal((await reply.json()).error.code, 'not_configured');
 }
+
+// 5b. A server marked as moved does not go back when the setting is missing. Without the mark it does.
+setSecret();
+getDb().prepare('INSERT INTO runtime_token_signer (id, since) VALUES (1, ?)').run(new Date().toISOString());
+assert.throws(issue, /not_configured/);
+assert.throws(() => works(before), /not_configured/);
+assert.equal((await models(bearer(before))).status, 503);
+// Only the international site has this route
+assert.equal((await region(bearer(before) as never)).status, process.env.NEXT_PUBLIC_AWD_SITE === 'intl' ? 503 : 404);
+setSecret(NEW);
+assert.ok(works(after));
+assert.equal((await models(bearer(before))).status, 401, 'With the setting, a token of the other secret is refused');
+getDb().prepare('DELETE FROM runtime_token_signer').run();
 
 // 6. Going back to no setting restores the earlier tokens (roll-back), and revoking the account key ends any token.
 setSecret();

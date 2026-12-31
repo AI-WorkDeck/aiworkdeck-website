@@ -104,7 +104,7 @@ function allowed(t: string, col: string): unknown {
  */
 const NO_ACCOUNT: Record<string, string[]> = {
     '配置、统计与系统表': ['schema_version', 'sms_dispatch', 'service_pricing', 'circle_firms', 'cost_account', 'cost_snapshot', 'sign_in_reader', 'bqt_settings', 'bqt_settings_audit',
-        'telemetry_event', 'telemetry_rollup', 'transparency_report', 'transparency_receipt', 'postpaid_shadow_unmapped'],
+        'telemetry_event', 'telemetry_rollup', 'transparency_report', 'transparency_receipt', 'postpaid_shadow_unmapped', 'runtime_token_signer'],
     '挂在别的行上，那一行已处理': ['bailian_retired_key', 'openrouter_rotated_key', 'openrouter_key_replacement', 'or_usage_snapshot', 'subscription_usage', 'postpaid_repayment', 'postpaid_repayment_reversal'],
     '团队与团队知识库，属于团队': ['firm', 'team_project_alias', 'vault', 'vault_file', 'vault_content', 'vault_legacy_import', 'vault_legacy_path'],
     '按手机号、邮箱、外部编号清理': ['sms_code', 'mail_code', 'sms_send_log', 'mail_send_log', 'login_attempt', 'bqt_entitlement_snapshot'],
