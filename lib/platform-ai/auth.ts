@@ -5,8 +5,9 @@ import { getDb } from '../db';
 import { hashApiKey, isBridgeKeyExpired, recordClient, type ApiKeyRow } from '../api-keys';
 import { findUserById, isDeletedUser } from '../users';
 import { SITE_ID } from '../site-config';
+import { runtimeTokenSecret } from './config';
 function signature(payload: string) {
-  const secret = process.env.AWD_KEY_ENCRYPTION_SECRET;
+  const secret = runtimeTokenSecret();
   if (!secret) throw new Error('not_configured');
   return createHmac('sha256', secret).update(`platform-ai-v1:${SITE_ID}:${payload}`).digest('base64url');
 }
@@ -21,7 +22,11 @@ export function issueRuntimeToken(userId: string, request: Request): string {
     .get(userId, hashApiKey(bearer)) as { id: number; bridge: number; createdAt: string } | undefined;
   if (!row || isBridgeKeyExpired(row)) throw new Error('unauthorized');
   const payload = Buffer.from(JSON.stringify({ v: 1, userId, keyId: row.id })).toString('base64url');
-  return `awdai_${payload}.${signature(payload)}`;
+  const token = `awdai_${payload}.${signature(payload)}`;
+  // Recorded before it is handed out: no record, no token. 'bridge' = the cloud backend, for a phone, an add-in or the web page.
+  getDb().prepare('INSERT INTO runtime_token_issue (at, userId, keyId, purpose) VALUES (?, ?, ?, ?)')
+    .run(new Date().toISOString(), userId, row.id, row.bridge ? 'bridge' : 'account_key');
+  return token;
 }
 /** Parent account key of a runtime token, unverified: callers have authenticated the request already. Null = no such token. */
 export function runtimeTokenKeyId(authorization: string): number | null {

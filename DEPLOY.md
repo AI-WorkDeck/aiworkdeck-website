@@ -1825,7 +1825,8 @@ NEXT_PUBLIC_AWD_SITE=cn "$task_review_root/node_modules/.bin/tsx" --tsconfig "$t
 - `DASHSCOPE_API_KEY`：百炼专用业务空间 API Key；不把阿里云 AK/SK 当模型 Key，不下发共享 Key。
 - `BAILIAN_WORKSPACE_ID` 与 `BAILIAN_BASE_URL=https://<workspace>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`。
 - `BAILIAN_DEFAULT_MODEL=qwen3.8-flash`（默认值）。可用模型/工具/视觉能力及阶梯价格来自百炼目录；需要同时在业务空间授予相应模型权限。未知计价单位、价格区间或缺输出单价的模型不提供聊天调用。
-- `AWD_KEY_ENCRYPTION_SECRET` 沿原位使用，派生 AI 专用 `awdai_` 签名令牌；令牌绑定本站、用户与未撤销的账户 Key，不能调用账户管理 API。撤销账户 Key 同时撤销该 AI 令牌。
+- `AWD_RUNTIME_TOKEN_SECRET` 给 AI 专用 `awdai_` 令牌签名，至少 32 个字符，不能与 `AWD_KEY_ENCRYPTION_SECRET` 相同；设了但不合格时平台 AI 按未配置处理。没有这一项的服务器沿用 `AWD_KEY_ENCRYPTION_SECRET` 签名。同一时间只认一把：设置或更换后，之前签发的令牌失效，要重新领取。令牌绑定本站、用户与未撤销的账户 Key，不能调用账户管理 API。撤销账户 Key 同时撤销该 AI 令牌。
+- 每次签发在 `runtime_token_issue` 表记一行：时间、用户编号、账户 Key 行号、用途（`account_key` 账户 Key 直接领取，`bridge` 云端后端登录时领取），不记令牌；写不进就不发。账户注销时删除。
 
 客户端 `POST /api/account/ai-key` 携带 `X-AWD-AI-Protocol: 2`；国内返回 `provider=bailian`、同站 `baseUrl=/api/account/ai/v1`、`apiKey=awdai_...` 和 `defaultModel`，旧客户端得到 `client_upgrade_required`，不会继续领 OpenRouter Key。网关的 `/models`、`/usage`、`/chat/completions` 使用限权令牌。国际保留既有 `openrouterKey` 兼容字段。
 

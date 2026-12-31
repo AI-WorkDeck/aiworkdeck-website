@@ -66,7 +66,17 @@ export function bailianConfig() {
   return { apiKey: process.env.DASHSCOPE_API_KEY || '', baseUrl,
     defaultModel: 'qwen3.8-max' };
 }
-export const bailianConfigured = () => { const c = bailianConfig(); return !!(c.apiKey && c.baseUrl && process.env.AWD_KEY_ENCRYPTION_SECRET); };
+/**
+ * Signs runtime tokens (./auth.ts). One secret at a time: once AWD_RUNTIME_TOKEN_SECRET is set, only tokens signed with it
+ * are accepted. A server that does not have the setting yet keeps signing with AWD_KEY_ENCRYPTION_SECRET. A value that is
+ * empty, too short or the same as the encryption secret counts as not configured, never as "use the other one".
+ */
+export function runtimeTokenSecret(): string | null {
+  const own = process.env.AWD_RUNTIME_TOKEN_SECRET, encryption = process.env.AWD_KEY_ENCRYPTION_SECRET;
+  if (own === undefined) return encryption || null;
+  return own.trim().length >= 32 && own !== encryption ? own : null;
+}
+export const bailianConfigured = () => { const c = bailianConfig(); return !!(c.apiKey && c.baseUrl && runtimeTokenSecret()); };
 export const platformBaseUrl = () => `${siteConfig.origin}/api/account/ai/v1`;
 
 /** Deployment-owned, nonsecret snapshot of the workspace's INFERENCE grants. */

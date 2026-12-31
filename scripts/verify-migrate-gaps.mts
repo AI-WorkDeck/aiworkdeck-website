@@ -54,7 +54,7 @@ assert.ok(full.prepare("SELECT 1 FROM sqlite_master WHERE name = 'vault_legacy_p
 // Real case (dev-board#1890 / #1895): the vault (58) deployed before the team-board opt-in (57).
 const shipped = new Database(':memory:');
 migrate(shipped);
-shipped.exec(`DELETE FROM schema_version WHERE version IN (57, 59, 60, 61, 62, 63, 64, 65, 66, 68, 70, 71, 72, 73, 74, 75, 77, 78, 79, 80, 81, 82, 85);
+shipped.exec(`DELETE FROM schema_version WHERE version IN (57, 59, 60, 61, 62, 63, 64, 65, 66, 68, 70, 71, 72, 73, 74, 75, 77, 78, 79, 80, 81, 82, 85, 86);
     DROP TABLE web_ai_consent;
     ALTER TABLE firm DROP COLUMN workload_board_enabled; ALTER TABLE team DROP COLUMN workload_board_enabled;`);
 assert.equal((shipped.prepare('SELECT MAX(version) v FROM schema_version').get() as { v: number }).v, 58);
@@ -93,12 +93,12 @@ for (const arrival of [[66, 67], [67, 66]]) {
     const d78 = new Database(':memory:');
     migrate(d78, live);
     const recorded = () => (d78.prepare('SELECT version FROM schema_version WHERE version >= 77 ORDER BY version').all() as { version: number }[]).map(r => r.version);
-    assert.deepEqual(recorded(), [77, 79, 80, 81, 82, 85]);
+    assert.deepEqual(recorded(), [77, 79, 80, 81, 82, 85, 86]);
     d78.exec("INSERT INTO internal_mark (kind, id, internal, markedAt) VALUES ('account', 'a', 1, 'x'); INSERT INTO arrived_first VALUES ('m')");
     const before = d78.prepare('SELECT * FROM schema_version ORDER BY version').all();
     const all = [...MIGRATIONS.filter(x => x.version !== 79), sms];
     migrate(d78, all);
-    assert.deepEqual(recorded(), [77, 78, 79, 80, 81, 82, 85], '78 runs although 79 is recorded');
+    assert.deepEqual(recorded(), [77, 78, 79, 80, 81, 82, 85, 86], '78 runs although 79 is recorded');
     d78.exec("INSERT INTO account_group (userId, name, updatedAt) VALUES ('a', 'g', 'x')");
     migrate(d78, all);
     for (const t of ['internal_mark', 'arrived_first', 'account_group']) assert.equal((d78.prepare(`SELECT COUNT(*) n FROM ${t}`).get() as { n: number }).n, 1, `${t} keeps its row`);

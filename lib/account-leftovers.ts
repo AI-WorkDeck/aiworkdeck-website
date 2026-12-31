@@ -49,6 +49,7 @@ const RULES: Rule[] = [
   remove('ai_turn_ledger', 'accountId = @id'),
   // 登录凭据、开发者资料与外部绑定。快照按绑定的外部编号存，要排在绑定行之前；仍被别的账户绑定的不删
   remove('api_keys'),
+  remove('runtime_token_issue'),
   remove('password_credential'),
   remove('password_setup_ticket'),
   remove('developer_profile'),
