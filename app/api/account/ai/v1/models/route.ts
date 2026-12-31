@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { resolveRuntimeUser } from '@/lib/platform-ai/auth';
 import { resolveKeyUser } from '@/lib/account-auth';
-import { platformModels, intlDefaultModel, domesticDefaultModel } from '@/lib/platform-ai/catalog';
+import { platformModels, intlDefaultModel, intlMainModel, domesticDefaultModel } from '@/lib/platform-ai/catalog';
 import { platformProvider, bailianConfig, deepseekConfig, BAILIAN_MODEL_NOTES, BAILIAN_HELPER_MODELS, bailianMainlandModels } from '@/lib/platform-ai/config';
 import { bqtLinkedLawyer } from '@/lib/bqt-member';
 import { AiGatewayError, gatewayError } from '@/lib/platform-ai/proxy';
-import { getUserMarginMultiplier } from '@/lib/circle-firms';
+import { canCircleUserCallOverseasModel, getUserMarginMultiplier } from '@/lib/circle-firms';
 import { modelAllowed } from '@/lib/platform-ai/ai-region';
 import { requestRegion } from '@/lib/platform-ai/person-region';
 import { safetyRetentionOnly, withStandardPrices, zeroRetentionFilter } from '@/lib/platform-ai/zero-retention';
@@ -28,7 +28,9 @@ export async function GET(request:Request) {
     const preferred=bqt?deepseekConfig().defaultModel:bailianConfig().defaultModel;
     const defaultModel=platformProvider()==='bailian'?domesticDefaultModel(models,preferred):!bqt?intlDefaultModel(models)
       :models.find(m=>m.id===preferred&&m.supportsTools)?.id??models.find(m=>m.supportsTools)?.id;
-    return Response.json({defaultModel,provider:platformProvider(),currency:platformProvider()==='bailian'?'CNY':'USD',marginMultiplier:getUserMarginMultiplier(user.id),
+    // Never the default itself: this address can be the app server's, not the person's. A client uses it only after its own region check.
+    const mainModel=region&&!bqt&&canCircleUserCallOverseasModel(user.id)?intlMainModel(models):undefined;
+    return Response.json({defaultModel,...(mainModel?{mainModel}:{}),provider:platformProvider(),currency:platformProvider()==='bailian'?'CNY':'USD',marginMultiplier:getUserMarginMultiplier(user.id),
       models:region?(await withStandardPrices(models)).map(m=>safety(m.id)?{...m,note:'safety_retention'}:m):models.map(m=>BAILIAN_MODEL_NOTES[m.id]?{...m,note:BAILIAN_MODEL_NOTES[m.id]}:m),...(region?{aiRegion:region}:{helperModels:all.filter(helper),mainlandModels:[...bailianMainlandModels()]})},{headers:{'Cache-Control':'no-store'}});
   }catch(e){return gatewayError(e,request);}
 }

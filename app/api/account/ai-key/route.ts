@@ -16,7 +16,9 @@ import { trialBlockReason } from '@/lib/trial';
 import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
 import { canCircleUserCallOverseasModel, getUserCircleFirm } from '@/lib/circle-firms';
 import { bqtLinkedLawyer } from '@/lib/bqt-member';
+import { modelAllowed } from '@/lib/platform-ai/ai-region';
 import { requestRegion } from '@/lib/platform-ai/person-region';
+import { zeroRetentionFilter } from '@/lib/platform-ai/zero-retention';
 import { ensureClosedBlock, noteClosedBlockChecked, releasedFor, UNCONFIRMED } from '@/lib/platform-ai/closed-block';
 import { accountOfRow, keyAccountFor, twoAccountMode } from '@/lib/openrouter-account-routing';
 import { queueKeyReplacement } from '@/lib/openrouter-keys';
@@ -86,8 +88,9 @@ export async function POST(request: NextRequest) {
             const apiKey = issueRuntimeToken(user.id, request);
             const quota = domesticQuota(user.id);
             if (quota.creditsCents <= 0) return NextResponse.json({ error: 'no_credits' }, { status: 409, headers: responseHeaders });
-            const models = await platformModels();
-            const defaultModel = intlDefaultModel(models);
+            // The same list as /ai/v1/models: only models this region may use and a zero-retention host serves
+            const region = requestRegion(request), kept = await zeroRetentionFilter();
+            const defaultModel = intlDefaultModel((await platformModels()).filter(m => modelAllowed(m.id, region) && kept(m.id)));
             return NextResponse.json({
                 provider: 'bailian',
                 apiKey,
@@ -95,7 +98,7 @@ export async function POST(request: NextRequest) {
                 defaultModel,
                 modelCatalogUrl: `${platformBaseUrl()}/models`,
                 limitUsd: quota.limitUsd,
-                aiRegion: requestRegion(request),
+                aiRegion: region,
             }, { headers: responseHeaders });
         } catch (e) {
             return NextResponse.json({

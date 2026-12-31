@@ -189,8 +189,8 @@
       "demoDisclaimer": "界面为功能示意，非真实客户数据"
     },
     "grant": {
-      "withDeadline": "{deadline}前注册，即得 {amount} 注册赠额",
-      "noDeadline": "注册即得 {amount} 赠额"
+      "withDeadline": "{deadline}前注册，送你 {amount}，用来试 AI。用完再充值，不用订阅。",
+      "noDeadline": "送你 {amount}，用来试 AI。用完再充值，不用订阅。"
     },
     "pricing": {
       "title": "简单透明的定价",
@@ -202,15 +202,15 @@
         "perk1": "全部内核功能开放，AGPLv3 许可，桌面端免费使用",
         "perk2": "AI 对话、语音转写、OCR 等由平台统一采购，无需自备各家账号",
         "perk3": "统一加收 20%：折中覆盖各支付渠道手续费，官网充值最划算",
-        "perk4": "Credits 充值随用随付，注册即得赠额",
+        "perk4": "Credits 充值随用随付",
         "perk4Grant": "Credits 充值随用随付；{grant}",
         "cta": "免费开始使用"
       },
       "teaser": {
-        "line": "{price}/月，把 AI 额度、剪贴板、暂存区与 3GB 云空间一起带走。",
+        "line": "软件免费。AI 用多少，付多少。",
         "primary": "查看 Pro 订阅权益",
         "secondary": "免费开始使用",
-        "introOffer": "限时体验价：前 {months} 个月 {intro}/月（原价 {standard}/月），第 4 个月起恢复正价，不自动扣款。"
+        "introOffer": "个人 Pro · 30 天 {intro}（前 {months} 次），之后每 30 天 {standard}。"
       },
       "internal": {
         "badge": "推荐",
@@ -303,7 +303,6 @@
       "ecosystem": "Skill 生态",
       "charts": "Skill 榜单",
       "forum": "讨论区",
-      "membership": "会员等级",
       "submitPlugin": "提交插件",
       "allArticles": "全部文章",
       "quiz": "法人格测试",
@@ -1123,7 +1122,8 @@
     "bqtScanHint": "仅支持包晴天认证律师扫码，登录后每月自动发放晴天币额度",
     "bqtScanExpired": "二维码已过期",
     "bqtScanRefresh": "刷新二维码",
-    "bqtScanBackPassword": "返回密码 / 验证码登录"
+    "bqtScanBackPassword": "返回密码 / 验证码登录",
+    "topUpNext": "登录后继续充值 {amount}"
   },
   "accountPage": {
     "postpaid": {
@@ -1144,7 +1144,10 @@
       "error": "保存失败，请重试。",
       "terms": "按量费用先用适用赠额，再用钱包余额，最后使用与当期合格赠额等额的授信。订阅权益保留，Pro 包含 3 GiB。上传免费；存储按 30 天累计，下载按实际发送字节计费，重试也会产生流量。超限后停止新增付费操作，72 小时后提醒，120 小时仍未付清则永久清理个人云端数据，包括仅存云端的文件；不动本机。部分还款不重置期限，充值先还欠款。每次欠费事件每对象可免费成功导出一次，失败尝试流量最多累计该对象大小的三倍。付款不能恢复已删除云数据，重新备份须主动开启。",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "已用空间",
+      "price": "价格",
+      "rules": "规则"
     },
     "devicesTitle": "已连接的设备",
     "devicesGuide": "在桌面端或 Office 插件登录后会自动出现在这里。吊销即断开该设备，需要重新登录。手机 App 的登录也显示为 Office 插件。",
@@ -1167,7 +1170,7 @@
       "purchase": "购买",
       "earning": "创作分成",
       "adjust": "调整",
-      "gift": "兑换码入账",
+      "gift": "赠送入账",
       "expire": "到期作废",
       "service_spend": "平台服务消费"
     },
@@ -1175,9 +1178,9 @@
     "nextPage": "下一页",
     "rechargeTitle": "钱包充值",
     "paymentResultTitle": "支付结果",
-    "rechargeHint": "选择充值金额，微信扫码支付，到账后余额即时更新",
-    "rechargeHintRedirect": "选择充值金额，跳转至 Stripe 收银台完成支付，回到本站后余额即时更新",
-    "customAmount": "自定义金额（{currency}）",
+    "rechargeHint": "选择充值金额，微信扫码支付，到账后余额即时更新。",
+    "rechargeHintRedirect": "选择充值金额，跳转至 Stripe 收银台完成支付，回到本站后余额即时更新。",
+    "customAmount": "其他金额",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "生成付款二维码",
     "rechargeCreateRedirect": "前往支付",
@@ -1212,7 +1215,6 @@
     "aiKeyLabel": "专属密钥",
     "aiKeyDesktopHint": "桌面端连接账户后会自动获取此密钥；也可复制后在桌面端 AI 设置里手动配置。",
     "purchasesTitle": "我的已购",
-    "purchasesEmpty": "还没有购买记录",
     "colItem": "商品",
     "colPrice": "价格",
     "colPurchasedAt": "购买时间",
@@ -1228,6 +1230,7 @@
     "earningsTotal": "累计",
     "earningsPending": "待结算",
     "earningsSettled": "已结算",
+    "redeemAsk": "有兑换码？",
     "redeemTitle": "兑换码",
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeem": "兑换",
@@ -1247,6 +1250,9 @@
       "bqt_recharge_via_bqt": "包晴天账户的花费从包晴天积分扣除，充值类兑换码不适用，兑换码未被消耗。",
       "bqt_member": "包晴天账户的计费走包晴天会员，不能绑定联盟律所邀请码。"
     },
+    "creditExpiry": "有效期",
+    "freeLeft": "试 AI 的 {total}，还剩 {left}",
+    "freeFirst": "用 AI 时先用送的，再用你充的钱。",
     "rewardPortion": "其中 {amount} 为分成/赠送",
     "nextExpiry": "{amount} 于 {date} 到期",
     "membershipTitle": "会员等级",
@@ -1299,7 +1305,7 @@
     "editProfile": "编辑资料",
     "nameDefaultBanner": "填写你的姓名，同事在案卷里看到的就是它",
     "nameDefaultBannerCta": "填写姓名",
-    "statBalance": "Credits 余额",
+    "statBalance": "当前余额",
     "statSkills": "已发布 Skill",
     "statDownloads": "总安装",
     "groupStart": "开始使用",
@@ -1471,7 +1477,7 @@
       "details": "查看方案与权益",
       "bqtSource": "由包晴天会员提供",
       "bqtRenewHint": "个人 Pro 权益随包晴天会员提供，请在包晴天 App 内续费会员。",
-      "introEligible": "当前可享首 3 月特惠价（剩余 {remaining} / {total} 个月）"
+      "introEligible": "前 {total} 次的价格还能用 {remaining} 次。"
     },
     "rechargeOrderDesc": "钱包充值",
     "quotaSyncFailed": "额度同步未完成，请稍后刷新。",
@@ -1526,8 +1532,8 @@
       "priorityHint": "DeepSeek 模型的用量优先扣包晴天积分，积分不够时自动改用账户余额；其他模型和服务使用账户余额。",
       "fetchedAt": "更新于 {time}"
     },
-    "rechargeProTip": "小贴士：当前个人 Pro 首月仅 {intro}（原价 {monthly}/月），即享每 30 天 {monthlyCredits} Credits、3GB 云空间及不限量剪贴板，比单充更划算。",
-    "rechargeProTipCta": "改为 [[price.intro]] 开通个人 Pro →",
+    "rechargeProTipCta": "看看个人 Pro",
+    "paymentClosed": "你的账户暂不能在网页上付款。你可以继续使用账户里已有的余额。",
     "dangerFactOneSite": "已购的 Skill、插件与功能无法再取回。",
     "ledgerRecordedAsDebt": "记为欠款 {amount}"
   },
@@ -1787,6 +1793,34 @@
           {
             "what": "刚打开或切换到一个文件后马上打字，或在电脑卡顿时打字，开头几个字甚至整个词可能没有输进去，也可能进到另一个打开着的文件里并自动保存，而且没有提示。",
             "workaround": "切换文件后，请先点一下正文，看到字出现后再接着打；发现少了字，请也看一眼其他打开着的文件。下一版会改进。"
+          },
+          {
+            "what": "AI 正在修改文档时切换到别的对话，期间的部分修改可能没有写进文件，而且不一定有提示。",
+            "workaround": "请等它写完，再切换到别的对话。想撤销 AI 的修改，也请在切换对话之前点「撤销本次 AI 修改」，否则可能撤销不了。如果已经切走过，请对照文件，检查 AI 说改了的地方。"
+          },
+          {
+            "what": "在 [[brand]] 里修改并保存 Word 文件后，有些您没有改过的内容可能会消失或变样，而且没有提示。已知会受影响的有：交叉引用，以页码、日期或编号开头的超链接，批注里自动生成的页码，表格里的计算公式，部分目录，封面标题等由文档属性自动填入的内容，合同模板里的下拉选项和自动填入的文字，页眉里的表格，页眉页脚里自动显示的章节名，各节不同的页眉页脚，以及文件里原有的修订标记和批注（插入的内容可能变成普通正文，用修订方式删除的文字可能重新变成正文，格式修改的记录和个别批注可能丢失）。只打开查看不会改动文件，但带修订的文件打开后，有些修订可能已经显示成普通正文，请以 Word 或 WPS 里看到的为准。",
+            "workaround": "改重要的 Word 文件之前，请先另存一份原件；保存以后，请对照原件检查这些地方，不对的从原件补回。"
+          },
+          {
+            "what": "用 Word、Excel、PPT 里的 [[brand]] 插件改文件，桌面端同时开着同一份文件时，桌面端自动保存可能会盖掉插件写进去的内容，而且没有提示，之后也可能找不回来。",
+            "workaround": "用插件改文件之前，请先在桌面端关掉同一份文件。已经这样改过的，请对照文件检查插件改过的地方。"
+          },
+          {
+            "what": "尽调的底稿目录、查验计划、缺口清单再导出一次时，会直接盖掉「_交付件」文件夹里的同名文件，包括您手工改过的内容，而且没有提示。",
+            "workaround": "改过的，请先改个文件名再导出。"
+          },
+          {
+            "what": "在 Windows 上删除项目后，这个项目的历史版本还会留在这台电脑里，没有提示。",
+            "workaround": "以后的版本会修好，并清掉以前留下的。在那之前，把电脑交给别人或处理掉时，请留意这一点。"
+          },
+          {
+            "what": "在 Windows 上，请先退出 [[brand]]，再关机、重启或安装新版本。",
+            "workaround": "软件开着时直接这样做，少数情况下可能损坏软件在本机保存的项目记录，导致软件打不开或看不到文件列表。您自己选的项目文件夹里，已经保存的文件不受影响。「临时项目」里的文件也还在这台电脑上，但软件里可能看不到；遇到这种情况，请不要删除软件的数据，先联系我们。"
+          },
+          {
+            "what": "问 AI 带修订的 Word 文件时，如果文件还没存上，或这条消息带了附件，AI 可能把修订里已删除的条款当成仍然有效。",
+            "workaround": "请先保存文件，不带附件再问，并对照原文核对。"
           },
           {
             "what": "文件夹改名后，如果又新建一个旧名字的文件夹，往里放同名文件时可能提示「已存在同名」。",
@@ -2136,7 +2170,7 @@
         "missingPlatform": "这一版没有出「{platform}」的安装包。",
         "allReleases": "到发布页找历史版本",
         "whatsNew": "这一版更新了什么",
-        "openSourceNote": "下载的是社区版：桌面端以 AGPLv3 开源，源码见 {repo}；AI 对话、OCR、语音转写等高级功能会调用第三方付费服务，需先充值，计费方式见{pricing}。",
+        "openSourceNote": "下载的是社区版：桌面端以 AGPLv3 开源，源码见 {repo}。AI 对话、识别和转写按用量付费，注册送的额度可以先试，价格见{pricing}。",
         "openSourceRepo": "GitHub 仓库",
         "openSourcePricing": "定价页",
         "bilingualNote": "一个安装包包含全部界面语言。装好后在“设置 › 语言”里切换，界面、文档编辑器与 AI 回复都会跟着变，不需要另外下载英文版。",
@@ -2194,7 +2228,7 @@
     "colBonus": "充值赠送",
     "colBenefits": "专属权益",
     "benefitBadge": "等级徽章展示",
-    "benefitBonus": "充值额外赠送 {bonus}‰",
+    "benefitBonus": "充值额外赠送 {bonus}%",
     "benefitEarlyAccess": "新功能优先体验",
     "benefitSupportChannel": "专属支持通道",
     "benefitNoneYet": "—",
@@ -2205,8 +2239,7 @@
     "yourStatusNext": "距离{name}还需 {points} 成长值",
     "yourStatusMax": "已是最高等级",
     "footerNote": "充值赠送以 Credits 批次形式入账，自入账起 24 个月内有效，不可提现或退款。",
-    "ctaTopup": "去充值",
-    "yourStatusLoginHint": "登录后查看你的等级与成长进度"
+    "ctaTopup": "去充值"
   },
   "communityPage": {
     "eyebrow": "社区",
@@ -2349,9 +2382,7 @@
   "pricingPage": {
     "eyebrow": "定价",
     "title": "定价",
-    "metaDescription": "按需充值、个人 Pro [[price.standard]] 元/月、独立部署。Pro 含周期 Credits、不限量剪贴板与暂存区、3GB 持久云空间。",
-    "heroTitle": "社区版免费，个人 Pro {price} / 月。",
-    "heroSubtitle": "桌面软件开源免费、文件在本机。Pro 加周期 Credits、3GB 云空间和不限量剪贴板，一次买 30 天，不自动扣款。",
+    "heroTitle": "软件免费。AI 用多少，付多少。",
     "why": {
       "title": "既然是开源项目，为什么还要收费？",
       "steps": [
@@ -2419,8 +2450,8 @@
       },
       "topup": {
         "q": "赠送的额度用完了怎么办？",
-        "aWxpay": "在账户页用微信支付充值即可，金额自定，没有最低门槛，也不会自动续费。充值进来的 Credits 按「上游扣款 × 1.2」逐次扣减，用多少扣多少，不用就一直留着。官网充值的渠道成本最低，也是我们最推荐的方式。",
-        "aStripe": "在账户页用 Stripe 充值即可，金额自定，没有最低门槛，也不会自动续费。充值进来的 Credits 按「上游扣款 × 1.2」逐次扣减，用多少扣多少，不用就一直留着。官网充值的渠道成本最低，也是我们最推荐的方式。"
+        "aWxpay": "送的额度用来试 AI，不能买插件。在账户页用微信支付充值即可，金额自定，没有最低门槛，也不会自动续费。充值进来的 Credits 按「上游扣款 × 1.2」逐次扣减，用多少扣多少，不用就一直留着。官网充值的渠道成本最低，也是我们最推荐的方式。",
+        "aStripe": "送的额度用来试 AI，不能买插件。在账户页用 Stripe 充值即可，金额自定，没有最低门槛，也不会自动续费。充值进来的 Credits 按「上游扣款 × 1.2」逐次扣减，用多少扣多少，不用就一直留着。官网充值的渠道成本最低，也是我们最推荐的方式。"
       },
       "negotiate": {
         "q": "价格可以谈吗？",
@@ -2437,7 +2468,7 @@
       },
       "vendors": {
         "q": "外部服务的单价是多少？",
-        "a": "以各服务商官方价格页上的实时价格为准，我们不另行标价，实际扣款为上游扣款 × 1.2。软件会调用的外部服务及其官方价格页如下。"
+        "a": "服务商怎么收，我们就按它的 1.2 倍扣。现在的价格："
       }
     },
     "heroAside": "充值余额长期保留；订阅额度按周期重置，两笔账分开看。",
@@ -2447,49 +2478,28 @@
     "faqPricesBriefBody": "若你需要闭源交付、专有插件、SaaS 运营或官方认证标识，请洽谈商业授权与 Certified 计划。人数档表与 OEM 明细走邮件询价，不再占用本页主视觉。",
     "faqPricesBriefCta": "邮件咨询商业授权",
     "creditsCrossLink": {
-      "before": "Credits 如何扣费、各项 AI 服务的价格，见",
+      "before": "价格怎么算，见",
       "label": "常见问题 · 怎么收费"
     },
     "openSource": {
-      "title": "按需使用",
-      "price": "免费起步",
-      "desc": "随用随充，需要哪项再解锁。",
-      "perk1": "本地项目、文档编辑与资料整理",
-      "perk2": "充值 {topup} = 100 Credits，按服务用量扣除",
-      "perk3": "剪贴板与暂存区可单独解锁",
-      "perk4": "200MB 云中转空间，取件确认后释放",
-      "agplTitle": "AGPL 边界（不完全列举）",
-      "agplCanLabel": "可以：",
-      "agplCan": "研究、个人使用、按 AGPL-3.0 义务自托管与再分发（含相应源代码披露义务）。",
-      "agplNeedLabel": "需要商业授权的典型情形：",
-      "agplNeed": "将 WorkDeck 或其衍生作为闭源产品/SaaS 对外提供；在不遵守 AGPL 网络交互披露义务的前提下提供网络服务；开发需保持专有的同进程插件/二次开发并用于商业闭源交付；需要商标、认证标识或官方「Certified」背书。",
-      "agplFootnote": "以上为不完全列举；细节以仓库 legal/（含 COMMERCIAL-LICENSE）为准；有疑义请邮件 [[support.main]]。",
-      "agplLegalLink": "查看 COMMERCIAL-LICENSE",
-      "ctaSecondary": "充值与解锁"
+      "title": "充值",
+      "desc": "不过期，用多少扣多少。",
+      "perk1": "{amount} 大约能审 {count} 份 10 页的合同。"
     },
     "pro": {
-      "badge": "推荐 · 高频工作",
       "title": "个人 Pro",
-      "price": "{monthly} / 月",
-      "trial": "一次购买，享用 30 天；不自动扣款。",
-      "perk1": "{monthlyCredits} Credits / 30 天，每 7 天最多 {weeklyCredits} Credits",
+      "price": "{monthly} / 30 天",
+      "trial": "不自动扣款。",
+      "perk1": "{monthly} 的 AI 用量，每周最多用 {weekly}",
       "perk2": "无线剪贴板与文件暂存区不限量",
-      "perk3": "3GB 持久云存储，项目目录跨端统一",
-      "perk4": "周期用量、剩余额度与重置时间清楚可查",
       "excludes": "不含：律所多人席位、私有化、商业闭源授权、Certified 部署；市场付费技能 按 listing 另计。",
-      "ctaPrimary": "先试用，再订阅",
-      "ctaSecondary": "开通个人 Pro",
-      "footnote": "订阅额度不结转、不提现；超额默认暂停，可自行开启使用充值余额。不限量指本地功能，云空间按配额。",
+      "ctaSecondary": "开通 Pro",
+      "footnote": "没用完的 AI 用量不留到下次。用完后默认停用，也可以改用充值余额。",
       "checkout": {
-        "choosePlan": "选择 Pro 方案",
-        "pay": "付款",
-        "monthly": "月付",
-        "perMonth": "/ 月",
-        "continue": "微信支付",
+        "pay": "支付",
         "creating": "正在创建订单…",
         "scan": "微信扫码支付 · 个人 Pro",
-        "qrHint": "支付成功后权益立即到账；一次性购买，不会自动扣款。",
-        "amountLabel": "应付",
+        "qrHint": "支付成功后权益立即到账。",
         "timeout": "还没有确认到付款。已经付过的，请不要再付，确认后会自动到账。还没付的，仍可以扫上面的码。",
         "expired": "二维码已经过期。已经付过的，请不要再付，确认后会自动到账。还没付的，请重新生成二维码。",
         "expiredTitle": "支付结果尚未确认",
@@ -2498,22 +2508,19 @@
         "retry": "重试",
         "close": "暂不支付",
         "back": "返回",
-        "terms": "一次性购买，不会自动扣款；退款与发票以协议为准。",
+        "terms": "退款与发票以协议为准。",
         "comingSoon": "Pro 购买暂未开放",
         "successTitle": "欢迎使用个人 Pro",
-        "successBody": "支付成功。个人 Pro 已开通，有效期至 {date}。云端 AI 可继续使用。一次性购买，不会自动扣款。",
-        "successBodyPending": "支付成功。个人 Pro 已开通，有效期见账户页。云端 AI 可继续使用。一次性购买，不会自动扣款。",
+        "successBody": "支付成功。个人 Pro 已开通，有效期至 {date}。云端 AI 可继续使用。不自动扣款。",
+        "successBodyPending": "支付成功。个人 Pro 已开通，有效期见账户页。云端 AI 可继续使用。不自动扣款。",
         "successAccount": "查看 Pro 权益",
         "successDownload": "回到项目 / 下载桌面端",
         "successPending": "正在确认支付结果…",
         "successUnknown": "暂未查到支付结果，如已扣款请稍后在账户页查看。",
-        "bqtRenewHint": "个人 Pro 权益随包晴天会员提供，请在包晴天 App 内续费会员。",
-        "introSummary": "体验价限前 {months} 个月每月 {intro}（原价 {standard}/月），第 4 个月起恢复正价，不自动扣款。",
-        "valueSummary": "含 {monthlyCredits} Credits / 30 天（每周可用 {weeklyCredits}）+ 3GB 云备份 + 不限量剪贴板与暂存区"
+        "bqtRenewHint": "个人 Pro 权益随包晴天会员提供，请在包晴天 App 内续费会员。"
       },
-      "introBadge": "首 3 月 [[price.intro]] / 月",
-      "introNote": "前 {months} 个月仅 {intro}/月（第 4 个月起恢复 {standard}/月，一次性购买不自动扣款）",
-      "ctaIntro": "立即 {price} 开通 Pro"
+      "introNote": "30 天 {intro}（前 {months} 次），之后每 30 天 {standard}。",
+      "iphone": "在 iPhone 上买的会自动续费。"
     },
     "team": {
       "title": "独立部署",
@@ -2548,10 +2555,6 @@
     },
     "saasFaq": {
       "title": "常见问题",
-      "trial": {
-        "q": "试用规则是什么？",
-        "a": "新用户试用为 14 天或 80 次 AI 调用，以先到者为准。进度在应用内可见；用尽或到期后可升级个人 Pro，或继续使用不依赖云 AI 的本地能力（以产品实际为准）。「1 次」= 一次用户发起的 AI 回合且返回了可展示的助手结果（流式整段算 1 次）；失败未出结果、纯本地操作不计。细则以购买/试用协议与应用内说明为准。"
-      },
       "seats": {
         "q": "「席位」怎么算？",
         "a": "个人 Pro 是 1 个付费账号。律所和企业方案按开通的付费席位计算：开 5 个席位，就是 5 个人可以登录。"
@@ -2570,15 +2573,14 @@
       },
       "allowance": {
         "q": "订阅额度与充值余额有什么区别？",
-        "a": "充值 1 元对应 1 Credit，按现行服务价扣除。Pro 每 30 天含 {monthlyCredits} Credits，每 7 天上限 {weeklyCredits} Credits，均从订阅周期开通时计时，最后一周在周期结束时截止。订阅额度到期不结转、不能购买永久解锁或提现。超额默认暂停，开启后才会扣充值余额。"
+        "a": "充值的钱不过期，用多少扣多少。Pro 每 30 天含 {monthly} 的 AI 用量，每周最多用 {weekly}，没用完的不留到下次。"
       },
       "storage": {
         "q": "200MB 中转与 3GB 云空间如何计算？",
         "a": "200MB 是同时暂存在云端的文件总量，并非每月流量；取件确认后释放，未取件文件最多暂存 30 天。Pro 另含 3GB 持久云空间。文件保留在桌面时，桌面须在线才能按需转取。订阅到期后停止新增持久文件，已有文件仍可下载或删除。"
       },
       "intro": {
-        "q": "首 {months} 个月 {intro}/月体验价怎么算？到期会自动扣款吗？",
-        "a": "每个账号前 {months} 次按月购买个人 Pro 均享 {intro}/月体验价（每次 30 天），第 4 次起恢复正价 {standard}/月。微信扫码为一次性付款，到期前不会自动扣款。"
+        "q": "Pro 怎么收费？会自动扣款吗？"
       }
     },
     "deploymentBanner": {
@@ -2587,8 +2589,31 @@
       "body": "按人数、模型部署方式和配套服务，在线测算服务器、人员与首年投入。",
       "cta": "打开部署计算器"
     },
-    "heroSubtitleIntro": "桌面软件开源免费、文件在本机。个人 Pro 前 {months} 个月享 {intro}/月体验价（原价 {standard}/月），含周期 Credits、3GB 云空间与不限量剪贴板，一次买 30 天，不自动扣款。",
-    "metaDescriptionIntl": "[[brand]] 免费开源。AI 从美元钱包按量付费，也可自行部署、使用自己的模型。律所专属部署单独报价。"
+    "use": {
+      "title": "每项多少钱",
+      "law": "法规、案例检索",
+      "ocr": "扫描件识别",
+      "asr": "录音转文字",
+      "company": "企业信息",
+      "perCall": "{price} / 次",
+      "perPage": "{price} / 页",
+      "perHour": "{price} / 小时",
+      "fromPrice": "{price} 起",
+      "ai": "AI 对话按实际用量收费，每次用完都会显示花了多少。",
+      "rounded": "金额四舍五入到分。"
+    },
+    "panes": {
+      "orMore": "起",
+      "never": "不过期。",
+      "questions": "大约问 {count} 个问题",
+      "law": "*或*查 {count} 次法规",
+      "contracts": "*或*审 {count} 份 10 页的合同",
+      "days": "30 天",
+      "after": "前 {months} 次，之后每 30 天 {standard}。",
+      "aiUse": "{monthly} 的 AI 用量",
+      "weekly": "每周最多用 {weekly}",
+      "storage": "{size} 云空间"
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2725,7 +2750,7 @@
         "videoLoading": "正在加载视频…",
         "videoError": "视频暂时无法播放，可能是网络较慢或链接已过期。",
         "videoRetry": "重试",
-        "introOffer": "新用户专享：个人 Pro 首 {months} 个月 {intro}/月（原价 {standard}/月，不自动扣款） →"
+        "introOffer": "个人 Pro · 30 天 {intro}（前 {months} 次），之后每 30 天 {standard}。 →"
       },
       "facts": {
         "license": "开源协议",

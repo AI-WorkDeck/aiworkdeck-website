@@ -123,7 +123,7 @@ assert.ok(m.updateBqtSettings({ centsPerPoint: 100, tunnelEnabled: true }, 'test
   assert.equal(sub.cloudStorageBytes, SUBSCRIPTION_LIMITS.cloudStorageBytes);
   assert.equal(sub.monthlyLimitCents, 0, '不送本站月度额度');
   const ents = listEntitlements(U);
-  for (const f of ['pro', 'cloud.storage.3gb', 'clipboard.unlimited', 'stage.unlimited']) {
+  for (const f of ['pro', 'cloud.storage.3gb']) {
     assert.equal(ents.find(e => e.feature === f)?.expiresAt, new Date('2027-10-13T23:59:59+08:00').toISOString(), f);
   }
   assert.equal(getPlan(U), 'paid');
@@ -180,15 +180,16 @@ console.log('\n[4] 本站照常收款');
 }
 
 console.log('\n[5] 广场购买走本站钱包');
+const at = new Date().toISOString();
+fs.mkdirSync(path.join(process.cwd(), 'data'), { recursive: true });
+fs.writeFileSync('data/plugins.json', JSON.stringify(['test-one'].map(id => ({ id, name: id, version: '1.0.0', description: 'x', permissions: [], status: 'approved', authorId: 'nobody', authorName: 'x', publishedAt: at, submittedAt: at, updatedAt: at, downloads: 0, priceCents: 1990, pricingModel: 'once' }))));
 {
-  m.updateBqtSettings({ grantProRights: false }, 'test'); // 让 clipboard 不随 Pro 自带
   const before = getBalance(U), n = consumes().length;
-  const r = await buyPOST(bearer('/api/account/purchase', { skuId: 'feature:clipboard.unlimited' }));
+  const r = await buyPOST(bearer('/api/account/purchase', { skuId: 'plugin:test-one' }));
   const body = await r.json();
-  assert.equal(r.status, 200, JSON.stringify(body)); assert.ok(hasEntitlement(U, 'clipboard.unlimited'));
+  assert.equal(r.status, 200, JSON.stringify(body)); assert.ok(hasEntitlement(U, 'plugin:test-one'));
   assert.equal(getBalance(U), before - body.priceCents);
   assert.equal(consumes().length, n, '不扣积分');
-  m.updateBqtSettings({ grantProRights: true }, 'test');
   ok('付费条目从钱包扣，积分不动');
 }
 

@@ -197,8 +197,8 @@
       "demoDisclaimer": "Interface ilustrativa — sem dados reais de clientes"
     },
     "grant": {
-      "withDeadline": "Cadastre-se antes de {deadline} e receba {amount} em créditos de boas-vindas",
-      "noDeadline": "Cadastre-se e receba {amount} em créditos de boas-vindas"
+      "withDeadline": "Cadastre-se antes de {deadline}: {amount} grátis para experimentar a AI. Depois recarregue quando precisar, sem assinatura.",
+      "noDeadline": "{amount} grátis para experimentar a AI. Depois recarregue quando precisar, sem assinatura."
     },
     "pricing": {
       "title": "Preços Simples e Transparentes",
@@ -210,15 +210,15 @@
         "perk1": "Conjunto completo de recursos principais sob a licença AGPLv3, aplicativo desktop gratuito",
         "perk2": "Chat de IA, transcrição de fala e OCR adquiridos centralmente pela plataforma, sem contas separadas de fornecedores",
         "perk3": "Uma taxa fixa de 20% equilibra as tarifas dos canais de pagamento; recarregar em nosso site custa menos",
-        "perk4": "Pague pelo que usar com Créditos, crédito de boas-vindas incluído",
+        "perk4": "Pague pelo que usar com Créditos",
         "perk4Grant": "Pague pelo que usar com Créditos. {grant}",
         "cta": "Comece gratuitamente"
       },
       "teaser": {
-        "line": "{price}/mês por cota de IA, área de transferência, ambiente de preparação e 3GB de armazenamento em nuvem.",
+        "line": "O software é grátis. Pague pela AI que usar.",
         "primary": "Explore os benefícios do Pro",
         "secondary": "Comece gratuitamente",
-        "introOffer": "Preço promocional: {intro}/mês nos {months} primeiros meses (normal {standard}/mês), sem cobrança automática."
+        "introOffer": "Pessoal Pro · {intro} por 30 dias (nas primeiras {months} vezes), depois {standard} a cada 30 dias."
       },
       "internal": {
         "badge": "Recomendado",
@@ -311,7 +311,6 @@
       "ecosystem": "Ecossistema de Habilidades",
       "charts": "Rankings de Habilidades",
       "forum": "Discussões",
-      "membership": "Assinatura",
       "submitPlugin": "Enviar um Plugin",
       "allArticles": "Todos os artigos",
       "quiz": "Teste de Persona Jurídica",
@@ -1161,7 +1160,8 @@
     "bqtScanHint": "Apenas para advogados Baoqingtian verificados. As Qingtian Coins mensais são atribuídas automaticamente ao iniciar sessão.",
     "bqtScanExpired": "Código QR expirado",
     "bqtScanRefresh": "Atualizar código QR",
-    "bqtScanBackPassword": "Voltar ao início de sessão com palavra-passe / código"
+    "bqtScanBackPassword": "Voltar ao início de sessão com palavra-passe / código",
+    "topUpNext": "Entre para continuar a recarga de {amount}"
   },
   "accountPage": {
     "postpaid": {
@@ -1182,7 +1182,10 @@
       "error": "Não foi possível salvar. Tente novamente.",
       "terms": "Usam-se primeiro os créditos oferecidos elegíveis, depois o saldo e por fim crédito igual às ofertas do período. Os benefícios permanecem, incluindo 3 GiB Pro. Upload grátis; armazenamento por 30 dias, downloads e novas tentativas por bytes enviados. Acima do limite, novas operações pagas param. Aviso após 72 h; sem quitação total após 120 h, os dados pessoais na nuvem, inclusive sem cópia local, são excluídos permanentemente. Arquivos locais ficam intactos. Pagamento parcial não reinicia o prazo; recargas quitam primeiro a dívida. Cada ocorrência permite uma exportação gratuita bem-sucedida por objeto; tentativas falhas limitam-se a três vezes o tamanho. Pagar não restaura dados excluídos; é preciso reativar o backup expressamente.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Espaço usado",
+      "price": "Preço",
+      "rules": "Regras"
     },
     "devicesTitle": "Dispositivos conectados",
     "devicesGuide": "Os dispositivos aparecem aqui depois que você entra no aplicativo desktop ou no complemento do Office. Revogar desconecta esse dispositivo; será necessário entrar novamente. Os acessos pelo aplicativo móvel também aparecem como complemento do Office.",
@@ -1213,9 +1216,9 @@
     "nextPage": "Próximo",
     "rechargeTitle": "Recarregar a carteira",
     "paymentResultTitle": "Resultado do pagamento",
-    "rechargeHint": "Escolha um valor e pague pelo código QR do WeChat; seu saldo será atualizado assim que o pagamento for confirmado",
-    "rechargeHintRedirect": "Escolha um valor e pague na página de checkout do Stripe; seu saldo será atualizado assim que você retornar",
-    "customAmount": "Valor personalizado ({currency})",
+    "rechargeHint": "Escolha um valor e pague pelo código QR do WeChat; seu saldo será atualizado assim que o pagamento for confirmado.",
+    "rechargeHintRedirect": "Escolha um valor e pague na página de checkout do Stripe; seu saldo será atualizado assim que você retornar.",
+    "customAmount": "Outro valor",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Gerar código QR de pagamento",
     "rechargeCreateRedirect": "Continuar para o pagamento",
@@ -1250,7 +1253,6 @@
     "aiKeyLabel": "Chave provisionada",
     "aiKeyDesktopHint": "O aplicativo de desktop busca esta chave automaticamente após a conexão; você também pode copiá-la para configuração manual.",
     "purchasesTitle": "Minhas compras",
-    "purchasesEmpty": "Nenhuma compra ainda",
     "colItem": "Item",
     "colPrice": "Preço",
     "colPurchasedAt": "Comprado em",
@@ -1266,6 +1268,7 @@
     "earningsTotal": "Total",
     "earningsPending": "Pendente",
     "earningsSettled": "Liquidado",
+    "redeemAsk": "Tem um código de presente?",
     "redeemTitle": "Código de presente",
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeem": "Resgatar",
@@ -1285,6 +1288,9 @@
       "bqt_recharge_via_bqt": "Contas Baoqingtian pagam com pontos Baoqingtian, então códigos-presente de crédito não se aplicam. O código não foi usado.",
       "bqt_member": "Contas Baoqingtian são cobradas via Baoqingtian e não podem vincular um código de escritório Circle."
     },
+    "creditExpiry": "Datas de validade",
+    "freeLeft": "{total} para experimentar a AI, restam {left}",
+    "freeFirst": "A AI usa primeiro o saldo grátis e depois o dinheiro que você recarregar.",
     "rewardPortion": "{amount} de ganhos ou presentes",
     "nextExpiry": "{amount} expira em {date}",
     "membershipTitle": "Nível de associação",
@@ -1337,7 +1343,7 @@
     "editProfile": "Editar perfil",
     "nameDefaultBanner": "Adicione seu nome. É o que os colegas veem nos casos compartilhados",
     "nameDefaultBannerCta": "Adicionar nome",
-    "statBalance": "Saldo de créditos",
+    "statBalance": "Saldo atual",
     "statSkills": "Habilidades publicadas",
     "statDownloads": "Total de instalações",
     "groupStart": "Começar",
@@ -1509,7 +1515,7 @@
       "details": "Ver plano e benefícios",
       "bqtSource": "incluído na sua assinatura Baoqingtian",
       "bqtRenewHint": "Os benefícios Pro vêm com a assinatura Baoqingtian. Renove-a no app Baoqingtian.",
-      "introEligible": "Oferta inicial disponível ({remaining} de {total} meses restantes)"
+      "introEligible": "Preço das primeiras {total} vezes: restam {remaining}."
     },
     "rechargeOrderDesc": "Recarga da carteira",
     "quotaSyncFailed": "Sincronização de cota incompleta. Atualize em breve.",
@@ -1564,8 +1570,8 @@
       "priorityHint": "O uso do DeepSeek é pago primeiro com seus pontos Baoqingtian; quando acabam, o saldo da sua conta é usado automaticamente. Outros modelos e serviços usam o saldo da conta.",
       "fetchedAt": "Atualizado {time}"
     },
-    "rechargeProTip": "Dica: o Personal Pro está por {intro}/mês agora (normal {monthly}/mês), com {monthlyCredits} Credits/30 dias e 3 GB na nuvem.",
-    "rechargeProTipCta": "Pegar Personal Pro por [[price.intro]] ->",
+    "rechargeProTipCta": "Ver o Personal Pro",
+    "paymentClosed": "No momento, sua conta não pode fazer pagamentos no site. Você pode continuar usando o saldo que já tem.",
     "dangerFactOneSite": "Habilidades, plugins e recursos que você comprou não podem ser recuperados.",
     "ledgerRecordedAsDebt": "Registrado como saldo devedor: {amount}"
   },
@@ -1825,6 +1831,34 @@
           {
             "what": "Se você começar a digitar logo depois de abrir um arquivo ou mudar para ele, ou enquanto o computador está lento para responder, as primeiras letras ou até uma palavra inteira podem não ser inseridas, ou podem ir para outro arquivo aberto e ser salvas lá automaticamente. Nenhuma mensagem aparece.",
             "workaround": "Depois de mudar de arquivo, clique primeiro no texto e espere até ver o que você digitou antes de continuar. Se faltar algo, confira também os seus outros arquivos abertos. A próxima versão melhorará isso."
+          },
+          {
+            "what": "Se você mudar para outra conversa enquanto a IA estiver editando um documento, algumas das edições feitas nesse meio-tempo podem não ser gravadas no arquivo, e talvez nenhum aviso apareça.",
+            "workaround": "Espere a IA terminar antes de mudar para outra conversa. Para desfazer as alterações da IA, clique em “Desfazer esta execução da IA” antes de mudar de conversa; caso contrário, talvez não seja possível desfazê-las. Se você já mudou de conversa, confira no arquivo as alterações que a IA diz ter feito."
+          },
+          {
+            "what": "Depois que você edita e salva um arquivo do Word no [[brand]], parte do conteúdo que você não alterou pode desaparecer ou ficar diferente, e talvez nenhum aviso apareça. Casos conhecidos: referências cruzadas; hiperlinks que começam com um número de página, uma data ou um número de referência; números de página automáticos dentro dos comentários; fórmulas em tabelas; alguns sumários; conteúdo preenchido a partir das propriedades do documento, como o título da capa; opções de listas suspensas e texto preenchido automaticamente em modelos de contrato; tabelas em cabeçalhos; títulos de seção automáticos em cabeçalhos e rodapés; cabeçalhos ou rodapés que mudam de uma seção para outra; e alterações controladas e comentários que já estavam no arquivo (o texto inserido pode virar texto normal, o texto excluído pode voltar como texto normal, e os registros de alterações de formatação e alguns comentários podem ser perdidos). Abrir um arquivo para ler não altera o arquivo, mas algumas alterações controladas podem já aparecer como texto normal depois que o arquivo é aberto; por isso, considere o que o Word ou o WPS mostra.",
+            "workaround": "Antes de editar um arquivo do Word importante, salve uma cópia do original. Depois de salvar, compare esses pontos com o original e restaure o que estiver errado."
+          },
+          {
+            "what": "Se você editar um arquivo com o suplemento do [[brand]] no Word, no Excel ou no PowerPoint enquanto o mesmo arquivo estiver aberto no aplicativo de desktop, o salvamento automático do aplicativo de desktop pode sobrescrever o que o suplemento gravou. Talvez nenhum aviso apareça, e talvez não seja possível recuperar essas edições.",
+            "workaround": "Antes de editar um arquivo com o suplemento, feche o mesmo arquivo no aplicativo de desktop. Se você já trabalhou assim, confira no arquivo as alterações feitas pelo suplemento."
+          },
+          {
+            "what": "Exportar novamente o índice dos papéis de trabalho de due diligence, o plano de verificação ou a lista de lacunas sobrescreve o arquivo de mesmo nome na pasta “_交付件”, incluindo as alterações que você fez à mão. Nenhum aviso aparece.",
+            "workaround": "Se você editou algum deles, renomeie-o antes de exportar novamente."
+          },
+          {
+            "what": "No Windows, depois que você exclui um projeto, o histórico de versões dele permanece no computador, e talvez nenhum aviso apareça.",
+            "workaround": "Uma versão posterior corrigirá isso e removerá o que ficou para trás. Até lá, lembre-se disso antes de entregar o computador a outra pessoa ou de se desfazer dele."
+          },
+          {
+            "what": "No Windows, saia do [[brand]] antes de desligar ou reiniciar o computador ou de instalar uma nova versão.",
+            "workaround": "Se você fizer isso com o aplicativo aberto, em casos raros os registros de projetos que ele mantém neste computador podem ser danificados, e o aplicativo pode não abrir ou não mostrar sua lista de arquivos. Os arquivos já salvos nas pastas de projeto que você mesmo escolheu não são afetados. Os arquivos de um “Projeto temporário” também permanecem neste computador, mas o aplicativo pode não mostrá-los. Se isso acontecer, não exclua os dados do aplicativo. Fale conosco primeiro."
+          },
+          {
+            "what": "Quando você pergunta à IA sobre um arquivo do Word com alterações controladas, ela pode tratar como ainda válidas cláusulas que essas alterações excluem, se o arquivo ainda não tiver sido salvo ou se a mensagem tiver um anexo.",
+            "workaround": "Salve o arquivo primeiro, pergunte de novo sem anexo e confira a resposta com o original."
           },
           {
             "what": "Depois de renomear uma pasta, se você criar uma nova pasta com o nome antigo, adicionar um arquivo com um nome já usado na pasta renomeada pode mostrar “já existe um arquivo com este nome”.",
@@ -2174,7 +2208,7 @@
         "missingPlatform": "Este release não possui versão para {platform}.",
         "allReleases": "Encontre versões anteriores na página de releases",
         "whatsNew": "Novidades desta versão",
-        "openSourceNote": "O que você baixa é a Community Edition: o aplicativo de desktop é de código aberto sob a AGPLv3, e o código-fonte está em {repo}. Recursos premium como chat de IA, OCR e transcrição acionam serviços pagos de terceiros, portanto exigem Créditos primeiro — a {pricing} explica como funciona a cobrança.",
+        "openSourceNote": "O que você baixa é a Community Edition: o aplicativo de desktop é de código aberto sob a AGPLv3 e o código está em {repo}. Chat de AI, reconhecimento de texto e transcrição são pagos por uso; com o crédito grátis do cadastro você pode experimentar antes. Preços: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "página de preços",
         "bilingualNote": "Um único instalador inclui todos os idiomas da interface. Após instalar, alterne em Configurações › Idioma; a interface, o editor de documentos e as respostas da IA seguem a escolha. Não há um download separado em inglês.",
@@ -2232,7 +2266,7 @@
     "colBonus": "Bônus de recarga",
     "colBenefits": "Benefícios",
     "benefitBadge": "Distintivo do nível no seu perfil",
-    "benefitBonus": "Bônus extra de {bonus}‰ em recargas",
+    "benefitBonus": "Bônus extra de {bonus}% em recargas",
     "benefitEarlyAccess": "Acesso antecipado a novos recursos",
     "benefitSupportChannel": "Canal de suporte dedicado",
     "benefitNoneYet": "—",
@@ -2243,8 +2277,7 @@
     "yourStatusNext": "Faltam {points} pontos de crescimento para {name}",
     "yourStatusMax": "Você alcançou o nível mais alto",
     "footerNote": "Os bônus de recarga são creditados como Créditos de presente, válidos por 24 meses a partir da data de crédito, e não podem ser trocados por dinheiro nem reembolsados.",
-    "ctaTopup": "Recarregar agora",
-    "yourStatusLoginHint": "Faça login para ver seu nível e progresso de crescimento"
+    "ctaTopup": "Recarregar agora"
   },
   "communityPage": {
     "eyebrow": "Community",
@@ -2391,9 +2424,7 @@
   "pricingPage": {
     "eyebrow": "Pricing",
     "title": "Preços",
-    "metaDescription": "Pague conforme o uso, Personal Pro por CNY [[price.standard]] por mês, ou uma implantação dedicada. O Pro inclui Créditos periódicos, área de transferência e área de preparo ilimitadas e 3GB de armazenamento em nuvem persistente.",
-    "heroTitle": "A Edição Comunitária é gratuita. O Pro pessoal custa {price} por mês.",
-    "heroSubtitle": "O aplicativo para computador é de código aberto e gratuito, e seus arquivos ficam no seu computador. O Pro adiciona Credits por período, 3 GB de nuvem e uma área de transferência ilimitada. Uma compra cobre 30 dias, sem renovação automática.",
+    "heroTitle": "O software é grátis. Pague pela AI que usar.",
     "why": {
       "title": "Se o projeto é open source, por que cobra?",
       "steps": [
@@ -2461,8 +2492,8 @@
       },
       "topup": {
         "q": "O que acontece quando o crédito de cadastro acaba?",
-        "aWxpay": "Recarregue qualquer valor na sua página de conta via WeChat Pay. Não há valor mínimo e nada é renovado automaticamente. Os créditos são então deduzidos chamada a chamada no valor da cobrança do fornecedor × 1,2 — você gasta o que usa, e o restante permanece intacto. Recarregar em nosso próprio site tem o menor custo de canal, e é a forma que recomendamos.",
-        "aStripe": "Recarregue qualquer valor na sua página de conta via Stripe. Não há valor mínimo e nada é renovado automaticamente. Os créditos são então deduzidos chamada a chamada no valor da cobrança do fornecedor × 1,2 — você gasta o que usa, e o restante permanece intacto. Recarregar em nosso próprio site tem o menor custo de canal, e é a forma que recomendamos."
+        "aWxpay": "O crédito grátis é para experimentar a AI, não para comprar plugins. Recarregue qualquer valor na sua página de conta via WeChat Pay. Não há valor mínimo e nada é renovado automaticamente. Os créditos são então deduzidos chamada a chamada no valor da cobrança do fornecedor × 1,2 — você gasta o que usa, e o restante permanece intacto. Recarregar em nosso próprio site tem o menor custo de canal, e é a forma que recomendamos.",
+        "aStripe": "O crédito grátis é para experimentar a AI, não para comprar plugins. Recarregue qualquer valor na sua página de conta via Stripe. Não há valor mínimo e nada é renovado automaticamente. Os créditos são então deduzidos chamada a chamada no valor da cobrança do fornecedor × 1,2 — você gasta o que usa, e o restante permanece intacto. Recarregar em nosso próprio site tem o menor custo de canal, e é a forma que recomendamos."
       },
       "negotiate": {
         "q": "Os preços são negociáveis?",
@@ -2479,7 +2510,7 @@
       },
       "vendors": {
         "q": "Quanto custam os serviços de origem?",
-        "a": "Os preços unitários são aqueles que cada fornecedor atualmente lista em sua página de preços oficial; não publicamos uma lista de preços própria, e seus créditos são deduzidos no valor da cobrança do fornecedor × 1,2. Estes são os serviços externos que o aplicativo chama, com suas páginas de preços oficiais."
+        "a": "Cobramos o preço do fornecedor multiplicado por 1,2. Preços atuais:"
       }
     },
     "heroAside": "O saldo de recarga é mantido. A franquia da assinatura é zerada a cada período. Ambos são contabilizados separadamente.",
@@ -2489,49 +2520,31 @@
     "faqPricesBriefBody": "Se você precisa de distribuição de código fechado, plugins proprietários, operação de SaaS ou marcas de certificação oficiais, fale conosco sobre licenciamento comercial e programas Certificados. Tabelas de número de usuários e detalhes de OEM passam para consultas por e-mail e não dominam mais esta página.",
     "faqPricesBriefCta": "Enviar e-mail sobre licenciamento comercial",
     "creditsCrossLink": {
-      "before": "Para saber como os créditos são cobrados e quanto custa cada serviço de IA, veja",
+      "before": "Como os preços são calculados:",
       "label": "FAQ · Como cobramos"
     },
     "openSource": {
-      "title": "Pagamento conforme o uso",
-      "price": "Comece grátis",
-      "desc": "Recarregue quando precisar e desbloqueie recursos individualmente.",
-      "perk1": "Projetos locais, edição de documentos e organização de arquivos",
-      "perk2": "{topup} recarga = 100 Credits, cobrado por uso do serviço",
-      "perk3": "Desbloqueie a área de transferência e o staging separadamente",
-      "perk4": "200MB de armazenamento temporário de relay, liberado após o recebimento",
-      "agplTitle": "Limites da AGPL (lista não exaustiva)",
-      "agplCanLabel": "Você pode: ",
-      "agplCan": "pesquisar, usar para fins pessoais e fazer self-host/redistribuir sob as obrigações da AGPL-3.0 (incluindo a divulgação do código-fonte correspondente).",
-      "agplNeedLabel": "Casos típicos que exigem uma licença comercial: ",
-      "agplNeed": "oferecer o WorkDeck ou derivados como produto/SaaS de código fechado; fornecer serviços de rede sem cumprir a divulgação de interação de rede da AGPL; distribuir plugins/personalizações proprietários no mesmo processo para entrega comercial fechada; precisar de marcas registradas, marcas de certificação ou endosso oficial Certified.",
-      "agplFootnote": "Lista não exaustiva; detalhes em legal/ do repositório (incluindo COMMERCIAL-LICENSE). Dúvidas: [[support.main]].",
-      "agplLegalLink": "Ver COMMERCIAL-LICENSE",
-      "ctaSecondary": "Recarregar e desbloquear"
+      "title": "Recarregar",
+      "desc": "Não expira. Você paga o que usa.",
+      "perk1": {
+        "one": "{amount} dão para revisar cerca de {count} contrato de 10 páginas.",
+        "other": "{amount} dão para revisar cerca de {count} contratos de 10 páginas."
+      }
     },
     "pro": {
-      "badge": "Recomendado",
       "title": "Pessoal Pro",
-      "price": "{monthly} / mês",
-      "trial": "Uma compra cobre 30 dias. Sem renovação automática.",
-      "perk1": "{monthlyCredits} Credits a cada 30 dias, até {weeklyCredits} a cada 7 dias",
+      "price": "{monthly} / 30 dias",
+      "trial": "Sem renovação automática.",
+      "perk1": "{monthly} de uso de AI, no máximo {weekly} por semana",
       "perk2": "Histórico ilimitado da área de transferência e staging de arquivos",
-      "perk3": "3GB de armazenamento em nuvem persistente com catálogo de projetos compartilhado",
-      "perk4": "Veja o uso, a cota restante e os horários de renovação",
       "excludes": "Não incluso: planos corporativos multiusuário, on-prem, licenças comerciais de código fechado, implantações Certified; Skills pagas do marketplace cobradas por listagem.",
-      "ctaPrimary": "Experimente antes de assinar",
-      "ctaSecondary": "Obter Personal Pro",
-      "footnote": "A cota expira a cada período e não é dinheiro. O uso adicional é interrompido, a menos que você ative o gasto da carteira. Os recursos locais ilimitados não removem os limites de armazenamento em nuvem.",
+      "ctaSecondary": "Assinar Pro",
+      "footnote": "A AI não usada não acumula. Quando acaba, a AI para, a menos que você escolha usar o saldo.",
       "checkout": {
-        "choosePlan": "Escolher um plano Pro",
         "pay": "Pagar",
-        "monthly": "Mensal",
-        "perMonth": "/ mês",
-        "continue": "Pagar com WeChat",
         "creating": "Criando pedido…",
         "scan": "WeChat Pay · Pessoal Pro",
-        "qrHint": "O acesso começa logo após o pagamento. Compra única — sem renovação automática.",
-        "amountLabel": "Valor",
+        "qrHint": "O acesso começa logo após o pagamento.",
         "timeout": "Pagamento ainda não confirmado. Se você já pagou, não pague novamente: o valor é creditado automaticamente após a confirmação. Se ainda não pagou, você ainda pode escanear o código acima.",
         "expired": "Este código expirou. Se você já pagou, não pague novamente: o pagamento é registrado automaticamente após a confirmação. Se ainda não pagou, gere um novo código.",
         "expiredTitle": "Pagamento ainda não confirmado",
@@ -2540,22 +2553,19 @@
         "retry": "Tentar novamente",
         "close": "Agora não",
         "back": "Voltar",
-        "terms": "Compra única, sem renovação automática. Reembolsos e notas fiscais seguem o acordo.",
+        "terms": "Reembolsos e notas fiscais seguem o acordo.",
         "comingSoon": "A compra do Pro não está disponível no momento",
         "successTitle": "Bem-vindo ao Personal Pro",
-        "successBody": "Pagamento bem-sucedido. O Personal Pro está ativo até {date}. O Cloud AI permanece disponível. Compra única — sem renovação automática.",
-        "successBodyPending": "Pagamento bem-sucedido. O Personal Pro está ativo; consulte sua conta para ver a data de término. O Cloud AI permanece disponível. Compra única — sem renovação automática.",
+        "successBody": "Pagamento bem-sucedido. O Personal Pro está ativo até {date}. O Cloud AI permanece disponível. Sem renovação automática.",
+        "successBodyPending": "Pagamento bem-sucedido. O Personal Pro está ativo; consulte sua conta para ver a data de término. O Cloud AI permanece disponível. Sem renovação automática.",
         "successAccount": "Ver plano Pro",
         "successDownload": "Voltar aos projetos / Baixar",
         "successPending": "Confirmando pagamento…",
         "successUnknown": "Ainda não há resultado do pagamento. Se você foi cobrado, verifique sua página de conta em breve.",
-        "bqtRenewHint": "Os benefícios Pro vêm com a assinatura Baoqingtian. Renove-a no app Baoqingtian.",
-        "introSummary": "Valor inicial: {intro}/mês pelos primeiros {months} meses (normal {standard}/mês), sem renovação automática.",
-        "valueSummary": "Inclui {monthlyCredits} Credits / 30 dias (até {weeklyCredits} / 7 dias) + 3 GB na nuvem + área de transferência ilimitada"
+        "bqtRenewHint": "Os benefícios Pro vêm com a assinatura Baoqingtian. Renove-a no app Baoqingtian."
       },
-      "introBadge": "Oferta 3 meses",
-      "introNote": "{intro}/mês nos primeiros {months} meses; depois {standard}/mês (sem renovação automática)",
-      "ctaIntro": "Assinar Pro por {price}"
+      "introNote": "{intro} por 30 dias (nas primeiras {months} vezes), depois {standard} a cada 30 dias.",
+      "iphone": "Comprado no iPhone, renova automaticamente."
     },
     "team": {
       "title": "Implantação dedicada",
@@ -2590,10 +2600,6 @@
     },
     "saasFaq": {
       "title": "Perguntas frequentes",
-      "trial": {
-        "q": "Quais são as regras do período de teste?",
-        "a": "O teste para novos usuários é de 14 dias ou 80 turnos de IA, o que ocorrer primeiro. O progresso é visível no aplicativo; após o teste, você pode fazer upgrade para o Pessoal Pro ou continuar usando recursos locais que não dependem de IA na nuvem (conforme o produto). Uma “chamada” = um turno de IA iniciado pelo usuário que retorna um resultado exibível do assistente (um fluxo inteiro conta como 1); falhas sem resultado e ações puramente locais não contam. Detalhes seguem o contrato de compra/teste e os avisos no aplicativo."
-      },
       "seats": {
         "q": "Como as licenças são contadas?",
         "a": "O Personal Pro é uma conta paga. Planos para escritórios e empresas contam os assentos pagos ativados: 5 assentos significam que 5 pessoas podem entrar."
@@ -2612,15 +2618,14 @@
       },
       "allowance": {
         "q": "Qual a diferença entre franquia e saldo da carteira?",
-        "a": "CNY 1 compra 1 Crédito aos preços atuais do serviço. O Pro inclui {monthlyCredits} Créditos por 30 dias, limitado a {weeklyCredits} a cada 7 dias a partir do início do período; a última semana termina junto com o período. A franquia não é acumulável, não pode comprar desbloqueios permanentes nem ser sacada. O uso da carteira além da franquia requer consentimento explícito."
+        "a": "O dinheiro recarregado não expira e você paga o que usa. O Pro inclui {monthly} de uso de AI a cada 30 dias, no máximo {weekly} por semana; o que não for usado não acumula."
       },
       "storage": {
         "q": "Qual a diferença entre armazenamento de retransmissão e armazenamento em nuvem?",
         "a": "200MB é uma ocupação temporária, não tráfego mensal. É liberado após o recebimento; itens não coletados expiram após 30 dias. O Pro inclui separadamente 3GB de armazenamento persistente. Arquivos no seu desktop exigem que esse desktop esteja online. Após a expiração, os arquivos existentes na nuvem permanecem disponíveis para download ou exclusão, mas novos envios são bloqueados."
       },
       "intro": {
-        "q": "Como funciona a oferta de {intro}/mês por {months} meses? Há renovação automática?",
-        "a": "Sua conta paga {intro}/mês nas primeiras {months} compras mensais de 30 dias. A partir da 4ª compra, vale {standard}/mês. Pagamento avulso, sem renovação automática."
+        "q": "Quanto custa o Pro? Ele renova automaticamente?"
       }
     },
     "deploymentBanner": {
@@ -2629,8 +2634,40 @@
       "body": "Estime servidores, equipe e orçamento do primeiro ano por tamanho da equipe, modo de modelo e serviços opcionais.",
       "cta": "Abrir o planejador de implantação"
     },
-    "heroSubtitleIntro": "Workspace desktop gratuito e open-source. Personal Pro por {intro}/mês nos primeiros {months} meses (normal {standard}/mês), com Credits, 3 GB na nuvem e área de transferência ilimitada, compra avulsa de 30 dias.",
-    "metaDescriptionIntl": "O [[brand]] é gratuito e de código aberto. Pague pela IA conforme o uso com uma carteira em USD, ou hospede você mesmo e use seus próprios modelos. Implantações dedicadas para escritórios têm orçamento à parte."
+    "use": {
+      "title": "Quanto custa cada item",
+      "law": "Pesquisa de leis ou casos",
+      "ocr": "Página digitalizada",
+      "asr": "Voz para texto",
+      "company": "Dados de empresa",
+      "perCall": "{price} por pesquisa",
+      "perPage": "{price} por página",
+      "perHour": "{price} por hora",
+      "fromPrice": "a partir de {price}",
+      "ai": "O chat de AI é cobrado pelo uso real, e o aplicativo mostra o custo após cada resposta.",
+      "rounded": "Valores arredondados ao centavo."
+    },
+    "panes": {
+      "orMore": "ou mais",
+      "never": "Não expira.",
+      "questions": {
+        "one": "Cerca de {count} pergunta",
+        "other": "Cerca de {count} perguntas"
+      },
+      "law": {
+        "one": "*ou* {count} pesquisa de leis",
+        "other": "*ou* {count} pesquisas de leis"
+      },
+      "contracts": {
+        "one": "*ou* {count} contrato de 10 páginas revisado",
+        "other": "*ou* {count} contratos de 10 páginas revisados"
+      },
+      "days": "30 dias",
+      "after": "Nas primeiras {months} vezes, depois {standard} a cada 30 dias.",
+      "aiUse": "{monthly} de uso de AI",
+      "weekly": "até {weekly} de uso por semana",
+      "storage": "{size} de espaço na nuvem"
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2767,7 +2804,7 @@
         "videoLoading": "Carregando vídeo…",
         "videoError": "Não foi possível reproduzir o vídeo agora — a conexão pode estar lenta ou o link expirou.",
         "videoRetry": "Tentar novamente",
-        "introOffer": "Oferta inicial: Personal Pro por {intro}/mês nos primeiros {months} meses (normal {standard}/mês, sem renovação automática) ->"
+        "introOffer": "Pessoal Pro · {intro} por 30 dias (nas primeiras {months} vezes), depois {standard} a cada 30 dias. →"
       },
       "facts": {
         "license": "licença de código aberto",

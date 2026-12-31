@@ -4,7 +4,7 @@ import { subscriptionSnapshot } from '@/lib/subscription';
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveKeyUser } from '@/lib/account-auth';
 import { isDefaultDisplayName } from '@/lib/users';
-import { getBalance, getPlan } from '@/lib/wallet';
+import { getBalance, getBalanceBreakdown, getPlan } from '@/lib/wallet';
 import { getUserCircleFirm } from '@/lib/circle-firms';
 import { getBqtQingtianStatus } from '@/lib/bqt-auth';
 import { accountBillingFields, refreshBqtSnapshot } from '@/lib/bqt-account';
@@ -21,6 +21,7 @@ export async function GET(request: NextRequest) {
   await refreshBqtSnapshot(user.id);
   const bqtQingtian = getBqtQingtianStatus(user.id);
   const circleFirm = getUserCircleFirm(user.id);
+  const { freeCents } = getBalanceBreakdown(user.id);
   return NextResponse.json({
     // 账户终身稳定标识（users.json 的 uuid 主键）：不随 username/displayName 改名
     // 或 Key 轮换变化。桌面 server 模式 awdk-login 桥以它作 external_account_id 映射键。
@@ -42,6 +43,8 @@ export async function GET(request: NextRequest) {
     ...cloudState(user.id),
     // 包晴天线报积分折算后的余额（分），旧客户端也能显示个合理的数
     balanceCents: getBalance(user.id),
+    // balanceCents 里只能用于 AI 等按量服务、不能买功能的部分；没有就不带这个键
+    ...(freeCents > 0 ? { freeCreditCents: freeCents } : {}),
         subscription: accountSubscriptionView(user.id),
     plan: getPlan(user.id),
     createdAt: user.createdAt,

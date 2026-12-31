@@ -26,6 +26,7 @@ const ONLY: Record<string, string[]> = {
   'moonshotai/kimi-k3': ['Together', 'Fireworks', 'Amazon Bedrock', 'Nebius', 'DeepInfra', 'Parasail', 'BaseTen'],
   'x-ai/grok-4.3': ['xAI'],
   'deepseek/deepseek-v4-flash': ['DeepInfra', 'Azure'],
+  'anthropic/claude-opus-5.5': ['Amazon Bedrock', 'Google'],
 };
 
 /** prompt / completion：可能用到的供应方里标准档最高的价，美元每百万 token。 */
@@ -34,7 +35,7 @@ interface Entry { prompt: number; completion: number }
  * 上限封顶，名单怎么变、取不取得到都不超过它。Kimi K3：Fireworks 和 Together 另有更贵的美国端点（4.5 / 22.5、3.75 / 18.75），
  * 名单里没有标成别的档；上面几家的标准价都不超过 3.3 / 16.5。与主仓 OpenRouterStandardPrices 的 CEILINGS 一致。
  */
-const CEILING: Record<string, Entry> = { 'moonshotai/kimi-k3': { prompt: 3.3, completion: 16.5 } };
+const CEILING: Record<string, Entry> = { 'moonshotai/kimi-k3': { prompt: 3.3, completion: 16.5 }, 'anthropic/claude-opus-5.5': { prompt: 4, completion: 20 } };
 /**
  * 发给 App 的价目里，这几个模型的目录价来自我们不用的供应方，改用可用供应方标准档最常见的价（一样多时取低的）。
  * 这里的数只在名单一次都没取到过时用（2026-12-26 查）。

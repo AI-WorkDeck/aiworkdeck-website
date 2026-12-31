@@ -146,11 +146,12 @@ const row = (id: string) => ({ id, name: id, context_length: 32000, pricing: { p
 const originalFetch = globalThis.fetch;
 const sentModels: string[] = [];
 globalThis.fetch = async (url, init) => {
-    if (String(url) === 'https://openrouter.ai/api/v1/endpoints/zdr') return Response.json({ data: catalogue.map(id => ({ model_id: id, provider_name: 'Azure', pricing: { prompt: '0.000001', completion: '0.000002' } })) });
+    if (String(url) === 'https://openrouter.ai/api/v1/endpoints/zdr') return Response.json({ data: catalogue.map(id => ({ model_id: id, provider_name: id.startsWith('anthropic/claude-opus') ? opusHost : 'Azure', pricing: { prompt: '0.000001', completion: '0.000002' } })) });
     if (String(url) === 'https://openrouter.ai/api/v1/chat/completions') { sentModels.push(JSON.parse(String(init?.body)).model); return Response.json({ error: { code: 400, message: 'synthetic' } }, { status: 400 }); }
     assert.equal(String(url), 'https://openrouter.ai/api/v1/models', 'unexpected network');
     return Response.json({ data: catalogue.map(row) });
 };
+let opusHost = 'Google';
 let catalogue = ['deepseek/deepseek-v4-pro', 'anthropic/claude-sonnet-5.5', '~anthropic/claude-sonnet-latest', 'openai/gpt-5.6-terra', 'google/gemini-3.6-flash'];
 const call = (headers: Record<string, string>) => new NextRequest('http://localhost/api/account/ai/v1/models', { headers: { authorization: `Bearer ${awdk}`, ...headers } });
 const ids = async (headers: Record<string, string>) => (await (await modelsGET(call(headers))).json()).models.map((m: { id: string }) => m.id);
@@ -188,6 +189,29 @@ try {
             clearCatalogCache();
             assert.equal((await (await modelsGET(call({}))).json()).defaultModel, 'deepseek/deepseek-v4-flash');
         } finally { catalogue = saved; clearCatalogCache(); }
+    });
+    await check('intl main model: Claude Opus where the region rule allows it, DeepSeek V4 Pro everywhere else (dev-board#2989)', async () => {
+        const saved = catalogue, OPUS = 'anthropic/claude-opus-5.5', PRO = 'deepseek/deepseek-v4-pro';
+        const shown = async (hs: Record<string, string>) => {
+            const body = await (await modelsGET(call(hs))).json();
+            assert.equal(body.defaultModel, PRO, 'the default never changes: the caller can be a server in another country');
+            return body.mainModel ?? PRO;
+        };
+        try {
+            catalogue = [PRO, 'anthropic/claude-sonnet-5.5', OPUS];
+            clearCatalogCache();
+            assert.equal(await shown(at('US')), OPUS);
+            assert.ok((await ids(at('US'))).includes(PRO), 'DeepSeek stays selectable');
+            const forged = { 'cf-ipcountry': 'US', 'x-vercel-ip-country': 'US', 'x-geo-country': 'US' };
+            for (const hs of [at('CN'), at('HK'), at('MO'), at('XX'), {}, forged, { ...at('CN'), ...forged }] as Record<string, string>[]) assert.equal(await shown(hs), PRO, JSON.stringify(hs));
+            process.env.AI_CLOSED_WEIGHT_FAMILIES = '';
+            assert.equal(await shown(at('US')), PRO, 'family switched off');
+            process.env.AI_CLOSED_WEIGHT_FAMILIES = 'anthropic';
+            opusHost = 'Azure'; clearCatalogCache();
+            assert.equal(await shown(at('US')), PRO, 'no listed host that keeps nothing');
+            opusHost = 'Google'; catalogue = [PRO]; clearCatalogCache();
+            assert.equal(await shown(at('US')), PRO, 'not in the catalogue');
+        } finally { process.env.AI_CLOSED_WEIGHT_FAMILIES = 'anthropic'; opusHost = 'Google'; catalogue = saved; clearCatalogCache(); }
     });
     await check('gateway chat refuses a closed-weight model the region rule denies (before any upstream call)', async () => {
         process.env.OPENROUTER_API_KEY = 'synthetic-or-key';
@@ -264,7 +288,7 @@ try {
         try {
             process.env.AI_CLOSED_WEIGHT_FAMILIES = 'anthropic';
             globalThis.fetch = async (url, init) => String(url) === 'https://openrouter.ai/api/v1/endpoints/zdr'
-                ? Response.json({ data: Object.entries(hosts).map(([id, safety]) => ({ model_id: id, provider_name: 'Azure', safety_retention: safety, pricing: { prompt: '0.000001', completion: '0.000002' } })) })
+                ? Response.json({ data: Object.entries(hosts).map(([id, safety]) => ({ model_id: id, provider_name: id.startsWith('anthropic/claude-opus') ? 'Google' : 'Azure', safety_retention: safety, pricing: { prompt: '0.000001', completion: '0.000002' } })) })
                 : savedFetch(url, init);
             catalogue = [CLOSED_NO_HOST, CLAUDE, OPEN_NO_HOST, OPEN, PRO]; clearCatalogCache();
             const menu = async (hs: Record<string, string>) => (await (await menuGET(new NextRequest('http://localhost/api/ai/skill-models', { headers: hs }))).json()).models.map((m: { id: string; safetyRetention: boolean }) => [m.id, m.safetyRetention]);
@@ -276,6 +300,11 @@ try {
                 assert.equal(await answer(hs, CLAUDE), PRO, JSON.stringify(hs));
             }
             for (const hs of [at('US'), at('CN')]) for (const id of [CLOSED_NO_HOST, OPEN_NO_HOST]) assert.equal(await answer(hs, id), PRO, `${JSON.stringify(hs)} ${id}`);
+            // the account's own list: the main model from master and the note from the retention rule on the same row
+            const OPUS = 'anthropic/claude-opus-5.5'; hosts[OPUS] = true; catalogue = [...catalogue, OPUS]; clearCatalogCache();
+            const list = async (hs: Record<string, string>) => { const b = await (await modelsGET(call(hs))).json(); return [b.mainModel, b.models.filter((m: { note?: string }) => m.note === 'safety_retention').map((m: { id: string }) => m.id)]; };
+            assert.deepEqual(await list(at('US')), [OPUS, [CLAUDE, OPEN, OPUS]]);
+            assert.deepEqual(await list(at('CN')), [undefined, [OPEN]]);
         } finally {
             catalogue = saved; globalThis.fetch = savedFetch; clearCatalogCache();
             if (savedFamilies === undefined) delete process.env.AI_CLOSED_WEIGHT_FAMILIES; else process.env.AI_CLOSED_WEIGHT_FAMILIES = savedFamilies;

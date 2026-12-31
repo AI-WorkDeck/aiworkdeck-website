@@ -131,6 +131,7 @@ vhost 里必须给 `^~ /api/` 与 `^~ /update/` 加优先级更高的 location �
 | displayName | string | 昵称 |
 | phone | string \| null | 经短信验证的手机号（11 位裸号），未绑定为 null（2026-08-20 新增，供 awdk-login 桥「桥接认领」做手机端账号归一，dev-board#30） |
 | balanceCents | number | **可用 Credits**，整数分（未过期批次之和；Credits 重构后不再是「钱包余额最后一行」） |
+| freeCreditCents | number | balanceCents 里只能用于 AI 等按量服务、不能购买的部分（新用户免费额度）。没有时**不出现** |
 | plan | string | `paid` / `free` / `expired`，口径同上 |
 | avatarUpdatedAt | string \| null | 头像上传时点（ISO 8601），没有头像为 null（2026-09-10 新增，dev-board#564） |
 | displayNameIsDefault | boolean | 展示名仍是系统默认值（2026-09-10 新增，dev-board#564） |
@@ -357,6 +358,10 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 | 400 | not_purchasable | 该条目免费 |
 | 409 | already_owned | 已拥有（Credits 分文不扣，事务整体回滚） |
 | 409 | insufficient_credits | Credits 不足 |
+
+新用户的免费额度只能用于 AI 等按量计费的服务，不能购买（规则上线前已发出的免费额度照旧）。账户里还有这种额度、
+其余部分又不够付时，仍答 409 `insufficient_credits`，另带 `freeCreditForAiOnly: true` 与 `topUpCents`
+（买下这一项还要充值多少，已取整到 1 元 / 1 美元），`message` 写明原因与金额。不扣款、不建单。
 
 刻意不用 402：付费闸门的 402 是 registry bundle 端点的语义，这里复用会让桌面端
 把「余额不够」当成「未购买」。也刻意不用 401/403，理由同 ai-usage 第 1 条。
@@ -953,6 +958,8 @@ AI 继续桌面直连 OpenRouter：官网按可用额度设置子 key 累计 lim
 ### 国内精简模型名单（#1667，2026-11-03）
 
 用户要求仅保留五个系列的最新主力，DeepSeek分Pro/Flash两档。聊天候选固定为 qwen3.8-max、deepseek-v4-pro-0813、deepseek-v4.1-flash-1017、kimi/kimi-k3.1-pro、glm-5.3、MiniMax/MiniMax-M3.1-Flash，默认Qwen Max。仍与授权、实测可用、价格和能力目录取交集；未验证或供应商停用则隐藏，不用旧版本补位。新版本必须审阅名单、实际调用和用量回执后才纳入，不能按字符串排序自动选latest。百炼未提供DeepSeek V4.1 Pro，不得给V4 Pro贴4.1标签。此限制仅国内聊天模型；图片/语音专属功能及国际站保持原契约。本次仅合并，不部署。
+
+2026-12-29（dev-board#2989）：国际站 `GET /api/account/ai/v1/models` 追加可选字段 `mainModel`：回答人提问的模型，目前是 `anthropic/claude-opus-5.5`。只有请求地址所在地区允许 Claude、零留存名单里有供应方、账户可以调用海外模型时才有这个字段。`defaultModel` 不变，仍是 `deepseek/deepseek-v4-pro`：请求可能来自应用服务器，那时官网看到的是服务器的地区，不是用户的。客户端必须先过自己的地区判定才能用 `mainModel`；没有这个字段就照旧用 `defaultModel`。经网关调用 Claude 时，网关在发往供应方的那一份上加缓存标记；调用方自带标记仍一律 400。排队等到位置、真正发出之前再判一次地区。付费与免费 Skill 的默认、国内站都不变。
 
 2026-12-26：国际站 `GET /api/account/ai/v1/models` 里 `moonshotai/kimi-k3`、`deepseek/deepseek-v4-pro`、`z-ai/glm-5.2`、`moonshotai/kimi-k3.1-pro` 的单价改为可用供应方标准档最常见的价，不再是 OpenRouter 目录价。字段不变，只供显示和估算；其他模型和国内站不变。
 

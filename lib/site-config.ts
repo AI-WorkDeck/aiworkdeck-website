@@ -106,8 +106,14 @@ export interface SiteConfig {
 }
 
 /**
- * 隐私政策写明「AI 在案件里记住的内容存在哪里」的上线日：两站隐私政策的生效日期（只对默认品牌，content/legal/privacy-additions.ts），也是国际站条款的版本号。
- * 暂定日期：桌面端 0.99.0 公开、两台服务器都升级后才上线；上线当天改成当天，再用 scripts/snapshot-terms.mts --write 存国际站的固定副本。以后修订不要动它。
+ * 新用户免费额度只能用于按量计费服务（dev-board#2796）的上线日：写进条款第七条，也是两站条款的生效日期和国际站条款的版本号。
+ * 两站实际上线那天。上线改期就改成新的当天，再用 scripts/snapshot-terms.mts --write 重存国际站的固定副本。以后修订条款不要动它。
+ */
+export const FREE_CREDIT_RULE_DATE: string = '2026-12-31';
+
+/**
+ * 隐私政策写明「AI 在案件里记住的内容存在哪里」的上线日：两站隐私政策的生效日期（只对默认品牌，content/legal/privacy-additions.ts）。
+ * 以后修订不要动它。
  */
 export const MATTER_MEMORY_DATE: string = '2026-12-30';
 
@@ -128,7 +134,7 @@ export const INTL_LAUNCH_DATE: string = '2026-12-26';
  * 以后改条款只改这里，并用 scripts/snapshot-terms.mts 存下新版本的固定副本。同意过旧版本的账户要再同意一次，
  * 卡片上写明这次变了什么的那句（content/legal/operator-change-texts 的 accountPage.termsUpdate.change）要一起改。
  */
-export const INTL_TERMS_VERSION: string = MATTER_MEMORY_DATE;
+export const INTL_TERMS_VERSION: string = FREE_CREDIT_RULE_DATE;
 
 /**
  * 国际站原签约方是境内公司的老账户能不能换约。false：不显示同意卡片，换约请求拒绝，网页上也不收新的款；
@@ -165,6 +171,13 @@ export const CN_PRIVACY_NEW_DATE: string = '2026-12-30';
  * 随服务器更新（12-30 夜里）上线；服务器更新改期，这里跟着改，不要让文字先于服务器生效。
  */
 export const DELETED_BACKUPS_DATE: string = '2026-12-31';
+
+/**
+ * 国内站手机隐私政策写明微信支付和微信 Open SDK（content/legal/wechat-pay.ts）：发布日，和生效日。
+ * 隐私政策第十二条要求生效前公告，所以生效日最早是发布次日；上线改期，两个日期都跟着改。
+ */
+export const WECHAT_PAY_PUBLISHED_DATE: string = '2026-12-31';
+export const WECHAT_PAY_DATE: string = '2027-01-01';
 
 /** 国内站邮件全部改由境内的阿里云邮件推送发送的日期，写进更正说明。 */
 export const CN_MAIL_MOVED_DATE: string = '2026-12-29';
