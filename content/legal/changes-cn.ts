@@ -8,6 +8,7 @@ export { aiLabelOn, cnAnnouncement, withAiLabel } from './ai-label-cn';
 export { cnCurrentVersionLabel, withCnRecords } from './records-cn';
 export { withDeletedBackups } from './deleted-backups';
 export { withWechatPay } from './wechat-pay';
+export { withClientVersion } from './client-version';
 export { cnFaq, withCnMobile, withCnReturnedContent, withCnTerms } from './returned-content-cn';
 export { cnCorrections, cnUpdateNote } from './update-note-cn';
 export { aiModels } from './ai-models-cn';

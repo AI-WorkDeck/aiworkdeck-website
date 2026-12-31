@@ -1819,8 +1819,8 @@
             "workaround": "Le norme potrebbero non essere contrassegnate come «non verificate» quando non ha effettuato l'accesso al suo account [[brand]] (in tal caso la banca dati giuridica non viene consultata), quando il saldo è esaurito, l'accesso è scaduto o la rete non funziona, oppure quando la ricerca non trova nulla. Controlli le norme sul testo originale prima di farvi affidamento. La prossima versione aggiungerà la maggior parte dei contrassegni mancanti, ma non confronterà ancora il contenuto con il testo originale."
           },
           {
-            "what": "Se inizia a digitare subito dopo aver aperto un file o essere passato a un file, oppure mentre il computer è lento a rispondere, le prime lettere o persino un'intera parola potrebbero non essere inserite, oppure finire in un altro file aperto ed esservi salvate automaticamente. Non compare alcun messaggio.",
-            "workaround": "Dopo aver cambiato file, faccia prima clic nel testo e attenda di vedere ciò che digita prima di continuare. Se manca qualcosa, controlli anche gli altri file aperti. La prossima versione migliorerà questo aspetto."
+            "what": "Dopo essere passato a un altro file aperto, faccia clic nel testo prima di digitare e continui quando vede comparire ciò che digita. Se digita senza aver prima fatto clic nel testo, ciò che digita non viene inserito e non compare alcun messaggio. In rari casi può finire in un altro file aperto. Anche se digita subito dopo aver aperto un file o mentre il computer è lento a rispondere, le prime lettere possono andare perse.",
+            "workaround": "Se manca qualcosa, controlli anche gli altri file aperti. La prossima versione migliorerà questo aspetto."
           },
           {
             "what": "Se passa a un'altra conversazione mentre l'IA sta modificando un documento, alcune delle modifiche fatte nel frattempo potrebbero non essere scritte nel file, e potrebbe non comparire alcun avviso.",
@@ -1848,7 +1848,11 @@
           },
           {
             "what": "Quando chiede all'IA informazioni su un file Word con revisioni, l'IA potrebbe considerare ancora valide le clausole eliminate da tali revisioni se il file non è ancora stato salvato o se il messaggio contiene un allegato.",
-            "workaround": "Salvi prima il file, ripeta la domanda senza allegati e confronti la risposta con l'originale."
+            "workaround": "Salvi prima una copia dell'originale, poi salvi il file, ripeta la domanda senza allegati e confronti la risposta con l'originale."
+          },
+          {
+            "what": "Se un file contiene revisioni e lo salva dopo che l'IA lo ha letto, le immagini mobili accanto a un'eliminazione potrebbero andare perse e le note a piè di pagina, le note di chiusura e le intere righe di tabella eliminate potrebbero non risultare più come eliminate.",
+            "workaround": "Salvi prima una copia dell'originale e controlli questi punti dopo il salvataggio."
           },
           {
             "what": "Dopo aver rinominato una cartella, se crea una nuova cartella con il vecchio nome, l'aggiunta di un file con un nome già usato nella cartella rinominata può mostrare «esiste già un file con questo nome».",
@@ -2198,6 +2202,7 @@
         "missingPlatform": "Questa release non include una build per {platform}.",
         "allReleases": "Trova le versioni precedenti nella pagina delle release",
         "whatsNew": "Novità di questa versione",
+        "specDetailsAria": "Dettagli su open source, installazione e lingue",
         "openSourceNote": "Quello che scarichi è la Community Edition: l'app desktop è open source con licenza AGPLv3 e il codice è su {repo}. Chat AI, riconoscimento del testo e trascrizione si pagano a consumo; con il credito gratuito della registrazione puoi provarli prima. Prezzi: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "pagina dei prezzi",
@@ -2207,7 +2212,8 @@
         "addinMac": "Programma di installazione macOS (.dmg)",
         "addinWin": "Programma di installazione Windows (.exe)",
         "addinWps": "Installazione con un clic per WPS",
-        "addinNote": "Il programma di installazione per macOS è notarizzato da Apple; fai clic su \"Consenti\" se macOS chiede di accedere ai dati di altre app. Su Windows scegli \"Esegui comunque\" se compare SmartScreen. La pagina di installazione per WPS richiede WPS Office su questo computer; consenti al browser di aprire WPS Office se richiesto."
+        "addinNote": "Il programma di installazione per macOS è notarizzato da Apple; fai clic su \"Consenti\" se macOS chiede di accedere ai dati di altre app. Su Windows scegli \"Esegui comunque\" se compare SmartScreen. La pagina di installazione per WPS richiede WPS Office su questo computer; consenti al browser di aprire WPS Office se richiesto.",
+        "addinDetailsAria": "Dettagli di installazione del componente aggiuntivo Office / WPS"
       },
       "login": {
         "title": "Apri l'app desktop e accedi",

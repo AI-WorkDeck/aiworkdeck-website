@@ -15,6 +15,7 @@ import { BAILIAN_CHAT_MODELS } from '@/lib/platform-ai/config';
 import { CN_ADDED, CN_FAQ_LOCAL, CN_FAQ_RETENTION, CN_FAQ_TRAINING, CN_TERMS_CHANGES, cnFaq, RETURNED_CONTENT } from '@/content/legal/returned-content-cn';
 import { DELETED_BACKUPS, withDeletedBackups } from '@/content/legal/deleted-backups';
 import { WECHAT_PAY } from '@/content/legal/wechat-pay';
+import { CLIENT_VERSION } from '@/content/legal/client-version';
 import { privacyNotice } from '@/content/legal/privacy-notice';
 import { longDate } from '@/lib/long-date';
 import { legalShownIn, legalShownNote } from '@/content/legal/shown-language';
@@ -24,7 +25,7 @@ import { FREE_CREDIT_RULE, withFreeCreditRule } from '@/content/legal/free-credi
 import { withPrivacyAdditions } from '@/content/legal/privacy-additions';
 import { versionLinks } from '@/content/legal/version-links';
 import { communityFaq } from '@/lib/community-faq';
-import { addDays, CN_AI_LABEL, CN_LEGAL_PUBLISHED_DATE, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, FREE_CREDIT_RULE_DATE, MATTER_MEMORY_DATE, SITE_ID, WECHAT_PAY_DATE, WECHAT_PAY_PUBLISHED_DATE } from '@/lib/site-config';
+import { addDays, CLIENT_VERSION_FROM, CLIENT_VERSION_PUBLISHED_DATE, CN_AI_LABEL, CN_LEGAL_PUBLISHED_DATE, CN_PRIVACY_NEW_DATE, FREE_CREDIT_RULE_DATE, MATTER_MEMORY_DATE, SITE_ID, WECHAT_PAY_DATE, WECHAT_PAY_PUBLISHED_DATE } from '@/lib/site-config';
 
 const cn = SITE_ID === 'cn';
 // The pages are read here outside Next, where this guard would refuse to load.
@@ -63,7 +64,7 @@ for (const lang of i18n.locales) {
             assert.deepEqual(doc, { ...(await loadLegalDoc(kind, shownIn)).doc, shownIn }, `${label}: shown in ${shownIn}`);
             assert.equal(referenceNotice, legalShownNote(lang));
         }
-        assert.ok(doc.effectiveLabel.includes(kind === 'privacy' ? DELETED_BACKUPS_DATE : FREE_CREDIT_RULE_DATE) && !files[i]!.effectiveLabel.includes(CN_PRIVACY_NEW_DATE), `${label}: dates`);
+        assert.ok(doc.effectiveLabel.includes(kind === 'privacy' ? CLIENT_VERSION_FROM : FREE_CREDIT_RULE_DATE) && !files[i]!.effectiveLabel.includes(CN_PRIVACY_NEW_DATE), `${label}: dates`);
         const note = cnUpdateNote(kind, lang)!;
         assert.ok(!/[{}]|undefined/.test(note + JSON.stringify(cnCorrections('zh').blocks.map(b => 'text' in b && b.text))) && note.includes(`(/${lang}/legal/privacy#corrections)`) && note.includes(`(/${lang}/legal/${kind}/current)`), `${label}: note`);
         assert.equal(versionLinks(kind, lang)[0].href, `/${lang}/legal/${kind}/current`);
@@ -93,8 +94,16 @@ for (const lang of i18n.locales) {
         }
         const added = fillOpen(CN_ADDED[lang]!);
         for (const id of ['collect', 'retention'] as const) {
-            assert.deepEqual(rows(doc, id).slice(-added[id].length), added[id], `${label}: added rows in ${id}`);
-            assert.equal(rows(doc, id).length, rows(old, id).length + added[id].length + (id === 'retention' ? 2 : 0));
+            assert.deepEqual(rows(doc, id).slice(-added[id].length - 1), [...added[id], CLIENT_VERSION[lang][id]], `${label}: added rows in ${id}`);
+            assert.equal(rows(doc, id).length, rows(old, id).length + added[id].length + (id === 'retention' ? 2 : 0) + 1);
+            assert.equal(CLIENT_VERSION[lang][id].length, rows(old, id)[0].length, `${label}: as many cells as the table has`);
+        }
+        // The desktop version on account keys: in the general policy only, announced before it takes effect.
+        {
+            const [published, effective] = [CLIENT_VERSION_PUBLISHED_DATE, CLIENT_VERSION_FROM].map(d => longDate(d, lang)), named = /账户 Key 上记下最近一次的软件版本|records the latest software version on the account key/;
+            for (const text of [note.split('\n')[0], privacyNotice(lang)!.text]) assert.ok(text.includes(published) && text.includes(effective) && named.test(text), `${label}: software version`);
+            assert.ok(CLIENT_VERSION_FROM >= addDays(CLIENT_VERSION_PUBLISHED_DATE, 1) && privacyNotice(lang)!.text.includes(`(/${lang}/legal/privacy)`));
+            assert.ok(!named.test(cnUpdateNote('terms', lang)! + cnUpdateNote('mobile-privacy', lang)), `${label}: only the general policy has it`);
         }
         const recipients = rows(doc, 'third-parties'), extra = Object.values(added.recipients).flat();
         assert.equal(recipients.length, rows(old, 'third-parties').length + extra.length);
@@ -135,7 +144,7 @@ for (const lang of i18n.locales) {
         assert.ok(WECHAT_PAY_DATE >= addDays(WECHAT_PAY_PUBLISHED_DATE, 1), 'announced before it takes effect');
         const [published, effective] = [WECHAT_PAY_PUBLISHED_DATE, WECHAT_PAY_DATE].map(d => longDate(d, lang)), announced = privacyNotice(lang)!;
         for (const text of [cnUpdateNote('mobile-privacy', lang)!.split('\n')[0], announced.text]) assert.ok(text.includes(published) && text.includes(effective) && /Open SDK/.test(text) && !/[{}]/.test(text), `${label}: what changed and from when`);
-        assert.ok(announced.date === WECHAT_PAY_PUBLISHED_DATE && announced.text.includes(`(/${lang}/legal/mobile-privacy)`), `${label}: announcement on the updates page`);
+        assert.ok(announced.date === CLIENT_VERSION_PUBLISHED_DATE && announced.text.includes(`(/${lang}/legal/mobile-privacy)`), `${label}: announcement on the updates page`);
         assert.ok(!/Open SDK/.test(note + cnUpdateNote('terms', lang)), `${label}: only the mobile page has the note`);
         assert.ok(/自动分类|automated triage/.test(mobile[0]) && !/自动分类|automated triage/.test(mobile[1]));
         const answers = communityFaq(lang).sections.flatMap(s => s.items);

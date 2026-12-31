@@ -115,7 +115,7 @@ export async function Footer({ lang, dict }: FooterProps) {
                     <div className="flex-1 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
                         {groups.map((group) => (
                             <div key={group.title} className="flex min-w-0 flex-col">
-                                <h4 className="text-xs font-semibold text-neutral-gray-dark mb-3">{group.title}</h4>
+                                <h2 className="text-xs font-semibold text-neutral-gray-dark mb-3">{group.title}</h2>
                                 {group.links.map((link) => (
                                     <Link
                                         key={link.href}

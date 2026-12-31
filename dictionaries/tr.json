@@ -1787,8 +1787,8 @@
             "workaround": "[[brand]] hesabınızda oturum açmadıysanız (bu durumda hukuk veri tabanında arama yapılmaz), bakiyeniz tükendiyse, oturumunuzun süresi dolduysa, ağ bağlantısı yoksa veya arama hiçbir sonuç bulmazsa kanun hükümleri “doğrulanmamış” olarak işaretlenmeyebilir. Kanun hükümlerine dayanmadan önce asıl metinle karşılaştırın. Sonraki sürüm eksik işaretlerin çoğunu ekleyecek, ancak içeriği henüz asıl metinle karşılaştırmayacak."
           },
           {
-            "what": "Bir dosyayı açtıktan veya bir dosyaya geçtikten hemen sonra ya da bilgisayarınız yavaş yanıt verirken yazmaya başlarsanız ilk harfler, hatta bütün bir kelime girilmeyebilir veya açık olan başka bir dosyaya girip orada otomatik olarak kaydedilebilir. Hiçbir mesaj görünmez.",
-            "workaround": "Dosya değiştirdikten sonra önce metnin içine tıklayın ve yazdıklarınızı görene kadar bekleyip sonra devam edin. Eksik bir şey varsa açık olan diğer dosyalarınızı da kontrol edin. Sonraki sürüm bunu iyileştirecek."
+            "what": "Açık olan başka bir dosyaya geçtikten sonra, yazmadan önce metnin içine tıklayın ve yazdıklarınızın göründüğünü görünce devam edin. Önce metnin içine tıklamadan yazarsanız yazdıklarınız girilmez ve hiçbir mesaj görünmez. Nadir durumlarda, açık olan başka bir dosyaya girebilir. Bir dosyayı açtıktan hemen sonra veya bilgisayarınız yavaş yanıt verirken yazarsanız da ilk birkaç harf kaybolabilir.",
+            "workaround": "Eksik bir şey varsa açık olan diğer dosyalarınızı da kontrol edin. Sonraki sürüm bunu iyileştirecek."
           },
           {
             "what": "Yapay zekâ bir belgeyi düzenlerken başka bir konuşmaya geçerseniz, bu sırada yapılan düzenlemelerin bir kısmı dosyaya yazılmayabilir ve bununla ilgili bir uyarı görmeyebilirsiniz.",
@@ -1816,7 +1816,11 @@
           },
           {
             "what": "İzlenen değişiklikler içeren bir Word dosyası hakkında yapay zekâya soru sorduğunuzda, dosya henüz kaydedilmemişse veya mesajınızda ek varsa, yapay zekâ bu değişikliklerle silinen maddeleri hâlâ geçerli sayabilir.",
-            "workaround": "Önce dosyayı kaydedin, ek olmadan yeniden sorun ve yanıtı asıl metinle karşılaştırın."
+            "workaround": "Önce aslının bir kopyasını kaydedin, sonra dosyayı kaydedin, ek olmadan yeniden sorun ve yanıtı asıl metinle karşılaştırın."
+          },
+          {
+            "what": "Bir dosyada izlenen değişiklikler varsa ve dosyayı yapay zekâ okuduktan sonra kaydederseniz, silinen bir yerin yanındaki kayan resimler kaybolabilir, silinen dipnotlar, sonnotlar ve bütün hâlinde silinen tablo satırları da artık silinmiş olarak görünmeyebilir.",
+            "workaround": "Önce aslının bir kopyasını kaydedin ve kaydettikten sonra bu yerleri kontrol edin."
           },
           {
             "what": "Bir klasör yeniden adlandırıldıktan sonra eski adla yeni bir klasör oluşturursanız, yeniden adlandırılan klasörde zaten kullanılan bir adla dosya eklediğinizde bu adda bir dosya zaten var denebilir.",
@@ -2166,6 +2170,7 @@
         "missingPlatform": "Bu sürümde {platform} derlemesi yok.",
         "allReleases": "Önceki sürümleri sürümler sayfasında bulun",
         "whatsNew": "Bu sürümdeki yenilikler",
+        "specDetailsAria": "Açık kaynak, kurulum ve dil ayrıntıları",
         "openSourceNote": "İndirdiğiniz sürüm Community Edition'dır: masaüstü uygulaması AGPLv3 lisanslı açık kaynaktır ve kaynak kodu {repo} üzerindedir. AI sohbeti, metin tanıma ve döküm kullanıma göre ödenir; kayıtta verilen ücretsiz tutarla önce deneyebilirsiniz. Fiyatlar: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "fiyatlandırma sayfası",
@@ -2175,7 +2180,8 @@
         "addinMac": "macOS yükleyicisi (.dmg)",
         "addinWin": "Windows yükleyicisi (.exe)",
         "addinWps": "WPS tek tıkla kurulum",
-        "addinNote": "macOS yükleyicisi Apple tarafından onaylanmıştır; macOS diğer uygulamalardaki verilere erişmek istediğinde \"İzin Ver\"e tıklayın. Windows'ta SmartScreen görünürse \"Yine de çalıştır\"ı seçin. WPS kurulum sayfası bu makinede WPS Office gerektirir; istenirse tarayıcının WPS Office'i açmasına izin verin."
+        "addinNote": "macOS yükleyicisi Apple tarafından onaylanmıştır; macOS diğer uygulamalardaki verilere erişmek istediğinde \"İzin Ver\"e tıklayın. Windows'ta SmartScreen görünürse \"Yine de çalıştır\"ı seçin. WPS kurulum sayfası bu makinede WPS Office gerektirir; istenirse tarayıcının WPS Office'i açmasına izin verin.",
+        "addinDetailsAria": "Office / WPS eklentisi kurulum ayrıntıları"
       },
       "login": {
         "title": "Masaüstü uygulamasını açın ve oturum açın",

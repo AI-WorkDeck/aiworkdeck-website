@@ -11,7 +11,7 @@ import { i18n } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import type { LegalDocument } from '@/content/legal/types';
 import {
-    DELETED_BACKUPS_DATE, SITE_ID, siteConfig, siteConfigOf, isUsHost, publicEntityForHost,
+    CLIENT_VERSION_FROM, SITE_ID, siteConfig, siteConfigOf, isUsHost, publicEntityForHost,
     INTL_US_LEGAL_ENTITY, FREE_CREDIT_RULE_DATE, INTL_LAUNCH_DATE, MATTER_MEMORY_DATE, US_SITE_ORIGIN, SITE_LEGAL_EFFECTIVE_DATE, SITE_PRIVACY_EFFECTIVE_DATE,
 } from '@/lib/site-config';
 import { companyAboutCopy, CN_REGISTRY_URL, US_REGISTRY_URL, formatIncorporationDate } from '@/content/about/company';
@@ -150,7 +150,7 @@ for (const lang of i18n.locales) {
             if (lang !== 'zh' && lang !== 'en') assert.ok(referenceNotice, `${label}: reference notice`);
         } else {
             assert.ok(!text.includes(usNumber), `${label}: mainland text does not carry the US file number`);
-            assert.ok(own.effectiveLabel.includes(kind === 'privacy' ? '2026-12-22' : '2026-08-08') && doc.effectiveLabel.includes(kind === 'privacy' ? DELETED_BACKUPS_DATE : FREE_CREDIT_RULE_DATE) && doc.effectiveLabel.includes('2026-11-16'));
+            assert.ok(own.effectiveLabel.includes(kind === 'privacy' ? '2026-12-22' : '2026-08-08') && doc.effectiveLabel.includes(kind === 'privacy' ? CLIENT_VERSION_FROM : FREE_CREDIT_RULE_DATE) && doc.effectiveLabel.includes('2026-11-16'));
         }
         legalCount++;
     }
