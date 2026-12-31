@@ -1847,6 +1847,10 @@
             "workaround": "Se lo fa mentre l'app è aperta, in rari casi le registrazioni dei progetti che l'app conserva su questo computer potrebbero danneggiarsi, e l'app potrebbe non aprirsi o non mostrare l'elenco dei file. I file già salvati nelle cartelle di progetto scelte da Lei non sono interessati. Anche i file di un «Progetto temporaneo» restano su questo computer, ma l'app potrebbe non mostrarli. In tal caso, non elimini i dati dell'app e ci contatti prima."
           },
           {
+            "what": "Quando chiede all'IA informazioni su un file Word con revisioni, l'IA potrebbe considerare ancora valide le clausole eliminate da tali revisioni se il file non è ancora stato salvato o se il messaggio contiene un allegato.",
+            "workaround": "Salvi prima il file, ripeta la domanda senza allegati e confronti la risposta con l'originale."
+          },
+          {
             "what": "Dopo aver rinominato una cartella, se crea una nuova cartella con il vecchio nome, l'aggiunta di un file con un nome già usato nella cartella rinominata può mostrare «esiste già un file con questo nome».",
             "workaround": "Dia al file un altro nome e verrà aggiunto. (Solo per i progetti i cui file sono conservati nell'app.)"
           },

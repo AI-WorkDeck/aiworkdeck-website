@@ -1845,6 +1845,10 @@
             "workaround": "Wenn Sie dies bei geöffneter App tun, können in seltenen Fällen die Projektaufzeichnungen beschädigt werden, die die App auf diesem Computer speichert. Die App lässt sich dann möglicherweise nicht öffnen oder zeigt Ihre Dateiliste nicht an. Dateien, die bereits in von Ihnen selbst gewählten Projektordnern gespeichert sind, sind nicht betroffen. Auch Dateien in einem „Temporären Projekt“ bleiben auf diesem Computer, werden in der App aber möglicherweise nicht angezeigt. Löschen Sie in diesem Fall nicht die Daten der App, sondern wenden Sie sich zuerst an uns."
           },
           {
+            "what": "Wenn Sie die KI zu einer Word-Datei mit nachverfolgten Änderungen befragen, behandelt sie Klauseln, die durch diese Änderungen gelöscht wurden, möglicherweise als weiterhin gültig, falls die Datei noch nicht gespeichert ist oder Ihre Nachricht einen Anhang enthält.",
+            "workaround": "Speichern Sie zuerst die Datei, fragen Sie ohne Anhang erneut und prüfen Sie die Antwort anhand des Originals."
+          },
+          {
             "what": "Wenn Sie nach dem Umbenennen eines Ordners einen neuen Ordner mit dem alten Namen anlegen, kann beim Hinzufügen einer Datei, deren Name im umbenannten Ordner schon verwendet wird, „Eine Datei mit diesem Namen ist bereits vorhanden“ erscheinen.",
             "workaround": "Geben Sie der Datei einen anderen Namen, dann wird sie hinzugefügt. (Nur bei Projekten, deren Dateien in der App gespeichert sind.)"
           },
