@@ -47,6 +47,7 @@ export function withLaterUpdates(page: LegalPage, doc: LegalDocument, lang: 'zh'
     const mine = publishedFor(page).filter(u => version === 'new' || u.dates.effective < date!);
     if (mine.length === 0) return doc;
     // 各文本此前最后一次更新已写上的日期（free-credit-rule.ts、wechat-pay.ts、client-version.ts）；不管哪次在后，都写最后的生效日
+    // before 须等于页首现在写着的生效日期：靠它找到原文再换成新日期。以后隐私政策在 CN_MODEL_CHECK 之前再加别的更新，privacy 要跟着换成那次的日期，否则填了 CN_MODEL_CHECK 页首也不会变
     const before = { terms: FREE_CREDIT_RULE_DATE, 'mobile-privacy': WECHAT_PAY_DATE, privacy: CLIENT_VERSION_FROM }[page];
     const effective = [before, ...mine.map(u => u.dates.effective)].sort().at(-1)!;
     return mine.reduce((d, u) => u.apply(page, d, lang), { ...doc, effectiveLabel: doc.effectiveLabel.replace(before, effective) });
