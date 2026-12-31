@@ -1947,6 +1947,10 @@
           {
             "what": "Si votre volet Word est resté ouvert depuis avant le 30 décembre, fermez-le puis rouvrez-le avant de récupérer un fichier depuis un autre ordinateur.",
             "workaround": "Dans un tel ancien volet, cliquer à nouveau pendant un transfert peut entraîner une seconde facturation du transfert ; celui qui n'a pas été enregistré est remboursé automatiquement au bout de 7 jours."
+          },
+          {
+            "what": "Avec quelques fichiers contenant des modifications suivies, l'éditeur devient de plus en plus lent lorsque vous cliquez dans le texte, tapez ou utilisez l'IA, et peut même ne plus répondre pendant plusieurs minutes. Enregistrer puis rouvrir le fichier n'y change rien, et des signets invisibles s'ajoutent au fichier ; votre texte et les modifications suivies ne sont pas touchés.",
+            "workaround": "Après avoir ouvert un tel fichier, cliquez d'abord sur « Révision » et choisissez « Révisions dans des bulles » sous « Affichage des révisions », avant de cliquer dans le texte ou de taper. Si la fenêtre est assez large, cette option figure directement dans la barre d'outils. Il faut la choisir à nouveau à chaque ouverture. Si l'éditeur ne répond déjà plus, attendez quelques minutes, ne forcez pas sa fermeture et enregistrez dès qu'il répond à nouveau."
           }
         ]
       },

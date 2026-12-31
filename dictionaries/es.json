@@ -1947,6 +1947,10 @@
           {
             "what": "Si su panel de Word está abierto desde antes del 30 de diciembre, ciérrelo y vuelva a abrirlo antes de traer un archivo de otro equipo.",
             "workaround": "En un panel antiguo como ese, volver a hacer clic durante una transferencia puede hacer que la transferencia se cobre por segunda vez; la que no se haya guardado se reembolsa automáticamente a los 7 días."
+          },
+          {
+            "what": "Con algunos archivos concretos que tienen cambios registrados con el control de cambios, el editor se vuelve cada vez más lento al hacer clic en el texto, escribir o usar la IA, e incluso puede dejar de responder durante varios minutos. Guardar y volver a abrir el archivo no lo soluciona, y se añaden al archivo marcadores invisibles; el texto y los cambios registrados no se ven afectados.",
+            "workaround": "Después de abrir un archivo así, haga clic primero en «Revisión» y elija «Revisiones en globos» en «Vista de revisiones», antes de hacer clic en el texto o escribir. Si la ventana es lo bastante ancha, esta opción aparece directamente en la barra de herramientas. Debe elegirla de nuevo cada vez que abra el archivo. Si el editor ya no responde, espere unos minutos, no fuerce el cierre y guarde en cuanto se recupere."
           }
         ]
       },
