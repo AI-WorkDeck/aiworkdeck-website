@@ -3,7 +3,8 @@
  * Run once with NEXT_PUBLIC_AWD_SITE=cn and once with intl; no database or network IO.
  */
 import assert from 'node:assert/strict';
-import { DELETED_BACKUPS_DATE } from '@/lib/site-config';
+import { readFileSync } from 'node:fs';
+import { CLIENT_VERSION_FROM } from '@/lib/site-config';
 import { i18n } from '@/i18n-config';
 import { privacyNotice, PRIVACY_NOTICES } from '@/content/legal/privacy-notice';
 import { loadLegalDoc } from '@/content/legal';
@@ -47,7 +48,7 @@ for (const lang of ['zh', 'en'] as const) {
     }
     const count = (d: typeof doc) => d.sections.reduce((n, s) => n + s.blocks.length, 0);
     if (SITE_ID === 'intl') assert.equal(count(doc), count(old) + 2);
-    const privacyDate = SITE_ID === 'cn' ? DELETED_BACKUPS_DATE : MATTER_MEMORY_DATE;
+    const privacyDate = SITE_ID === 'cn' ? CLIENT_VERSION_FROM : MATTER_MEMORY_DATE;
     assert.ok(doc.effectiveLabel.includes(privacyDate) && !old.effectiveLabel.includes(privacyDate));
 }
 // The announcement: everyone reads it, so while Beijing Gongfu accounts cannot move it says so and speaks of moving only for the other company.
@@ -66,6 +67,29 @@ for (const allowed of [false, true]) {
     }
 }
 INTL_GONGFU_MOVE.allowed = false;
+// A production build of the mainland site: our own brand must have the day the server starts recording versions; other brands leave it empty.
+{
+    const { build } = await import('esbuild');
+    const load = async (from: string, isDefault: boolean) => {
+        const out = await build({
+            entryPoints: [new URL('../content/legal/privacy-notice.ts', import.meta.url).pathname], bundle: true, write: false, format: 'esm', platform: 'node',
+            define: { 'process.env.NODE_ENV': '"production"', 'process.env.NEXT_PUBLIC_AWD_SITE': '"cn"', 'process.env.NEXT_PUBLIC_AWD_DRAFT': '""' },
+            footer: { js: `// ${from} ${isDefault}` },
+            plugins: [{ name: 'values', setup(b) {
+                b.onLoad({ filter: /\/lib\/site-config\.ts$/ }, a => {
+                    const source = readFileSync(a.path, 'utf8'), line = /(export const CLIENT_VERSION_FROM: string = ).*;/;
+                    assert.match(source, line);
+                    return { contents: source.replace(line, `$1'${from}';`), loader: 'ts' };
+                });
+                b.onLoad({ filter: /\/lib\/brand\.generated\.json$/ }, a => ({ contents: JSON.stringify({ ...JSON.parse(readFileSync(a.path, 'utf8')), isDefault }), loader: 'json' }));
+            } }],
+        });
+        return import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].contents).toString('base64')}`);
+    };
+    await load('2027-01-02', true);
+    await load('', false);
+    await assert.rejects(load('', true), /还没有填写/);
+}
 // The update note about deleted cloud backups is for the international site only (dev-board#3025).
 assert.match(CLOUD_BACKUP_NOTE_DATE, SITE_ID === 'intl' ? /^\d{4}-\d{2}-\d{2}$/ : /^$/);
 console.log(`PASS privacy notice (${SITE_ID}): ${privacyNotice('en')?.date ?? 'no notice'}`);

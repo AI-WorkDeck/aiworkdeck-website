@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { i18n } from '@/i18n-config';
 import { siteConfig } from '@/lib/site-config';
 
 /**
@@ -14,10 +15,13 @@ import { siteConfig } from '@/lib/site-config';
  * GPTBot / ClaudeBot / OAI-SearchBot / PerplexityBot 的抓取量本来就很大。
  * 同时这份名单也是将来要收紧时唯一的改动点——现在不写，将来要临时拼。
  *
- * Disallow 三处：后台、个人账户（都已在页面 meta 上 noindex，这里是第二道）、
+ * Disallow 三处：全语种后台、全语种个人账户（都已在页面 meta 上 noindex，这里是第二道）、
  * `/api/`。`/api/` 下有 registry 与 gateway 这类给桌面端用的接口，不是给爬虫读的。
  */
-const DISALLOW = ['/en/admin', '/zh/admin', '/en/account', '/zh/account', '/api/'];
+const DISALLOW = [
+    ...i18n.locales.flatMap(locale => [`/${locale}/admin`, `/${locale}/account`]),
+    '/api/',
+];
 
 /** 显式声明欢迎的抓取方：AI 搜索 6 家 + 传统搜索 3 家。 */
 const NAMED_BOTS = [

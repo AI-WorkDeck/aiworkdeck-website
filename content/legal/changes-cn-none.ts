@@ -12,6 +12,8 @@ export const withCnReturnedContent: typeof own.withCnReturnedContent = (doc) => 
 export const withCnTerms: typeof own.withCnTerms = (doc) => doc;
 export const withCnMobile: typeof own.withCnMobile = (doc) => doc;
 export const withDeletedBackups: typeof own.withDeletedBackups = (doc) => doc;
+export const withWechatPay: typeof own.withWechatPay = (doc) => doc;
+export const withClientVersion: typeof own.withClientVersion = (doc) => doc;
 export const cnCurrentVersionLabel: typeof own.cnCurrentVersionLabel = () => undefined;
 export const cnUpdateNote: typeof own.cnUpdateNote = () => undefined;
 export const cnCorrections: (...of: Parameters<typeof own.cnCorrections>) => ReturnType<typeof own.cnCorrections> | null = () => null;

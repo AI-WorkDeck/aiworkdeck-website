@@ -197,8 +197,8 @@
       "demoDisclaimer": "Interface illustrative — aucune donnée client réelle"
     },
     "grant": {
-      "withDeadline": "Inscrivez-vous avant le {deadline} et recevez {amount} de crédits de bienvenue",
-      "noDeadline": "Inscrivez-vous et recevez {amount} de crédits de bienvenue"
+      "withDeadline": "Inscription avant le {deadline} : {amount} offerts pour essayer l'AI. Ensuite, rechargez selon vos besoins, sans abonnement.",
+      "noDeadline": "{amount} offerts pour essayer l'AI. Ensuite, rechargez selon vos besoins, sans abonnement."
     },
     "pricing": {
       "title": "Tarification simple et transparente",
@@ -210,15 +210,15 @@
         "perk1": "Ensemble complet de fonctionnalités principales sous licence AGPLv3, application de bureau gratuite",
         "perk2": "Chat IA, transcription vocale et OCR achetés centralement par la plateforme, sans comptes fournisseurs distincts",
         "perk3": "Un forfait de 20 % lisse les frais de canal de paiement ; recharger sur notre site coûte le moins cher",
-        "perk4": "Paiement à l'usage avec des crédits, crédit de bienvenue inclus",
+        "perk4": "Paiement à l'usage avec des crédits",
         "perk4Grant": "Paiement à l'usage avec des crédits. {grant}",
         "cta": "Commencer gratuitement"
       },
       "teaser": {
-        "line": "{price}/mois pour l'allocation IA, le presse-papiers, la zone de préparation et 3 Go de stockage cloud.",
+        "line": "Le logiciel est gratuit. Payez l'AI que vous utilisez.",
         "primary": "Découvrir les avantages Pro",
         "secondary": "Commencer gratuitement",
-        "introOffer": "Offre limitée : {intro}/mois les {months} premiers mois (au lieu de {standard}/mois), sans renouvellement automatique."
+        "introOffer": "Personnel Pro · {intro} pour 30 jours (les {months} premières fois), puis {standard} par 30 jours."
       },
       "internal": {
         "badge": "Recommandé",
@@ -311,7 +311,6 @@
       "ecosystem": "Écosystème de compétences",
       "charts": "Graphiques de Skills",
       "forum": "Discussions",
-      "membership": "Adhésion",
       "submitPlugin": "Soumettre un plugin",
       "allArticles": "Tous les articles",
       "quiz": "Test de personnalité juridique",
@@ -766,6 +765,7 @@
     "priceUnavailable": "Les soumissions payantes ne sont pas encore ouvertes sur ce site. {terms}",
     "termsLink": "Voir les Conditions, section 6.",
     "submitFailed": "Échec de la soumission",
+    "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
     "okMsg": "{id} v{version} reçu ; il est désormais dans la file de révision.",
     "networkError": "Erreur réseau, veuillez réessayer",
     "uploading": "Téléchargement en cours…",
@@ -824,6 +824,7 @@
     "submitBtn": "Soumettre pour examen",
     "okMsg": "{id} v{version} reçu. Il est désormais dans la file d'examen.",
     "submitFailed": "Échec de la soumission",
+    "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
     "networkError": "Erreur réseau, veuillez réessayer",
     "reviewNotice": "Chaque pack passe par une revue de sécurité humaine et est signé par la plateforme avant sa mise en ligne, ce qui prend généralement 1 à 3 jours ouvrés. Le résultat apparaît sous « Mes soumissions de pack » plus bas sur cette page, et nous vous envoyons également un e-mail si votre compte dispose d'une adresse enregistrée.",
     "mineTitle": "Mes soumissions de pack",
@@ -922,6 +923,7 @@
       "progressThinking": "Réflexion en cours, aucune sortie pour l'instant — {seconds} s écoulées",
       "progressReasoning": "Réflexion approfondie — {chars} caractères de raisonnement, {seconds} s écoulées",
       "modelLabel": "Modèle",
+      "safetyRetentionNote": "Le fournisseur peut conserver une partie du contenu à des fins de contrôle de sécurité",
       "deepHint": "Les modèles de réflexion approfondie sont plus lents mais plus minutieux — merci de patienter",
       "billingCharged": "Cette exécution a coûté environ {amount}, couverts par votre solde",
       "billingOnHouse": "Cette exécution a coûté {amount} — solde insuffisant, offerte cette fois",
@@ -938,6 +940,7 @@
       "deleteConversation": "Supprimer la conversation",
       "publishedTag": "Publié",
       "modelLabel": "Modèle",
+      "safetyRetentionNote": "Le fournisseur peut conserver une partie du contenu à des fins de contrôle de sécurité",
       "intro": "Décrivez à l'IA le type de compétence que vous souhaitez. Elle pose les questions clés, puis produit un brouillon complet. Les conversations sont enregistrées automatiquement — revenez quand vous voulez.",
       "starters": [
         "Une compétence qui examine les contrats de travail",
@@ -1159,7 +1162,8 @@
     "bqtScanHint": "Réservé aux avocats Baoqingtian vérifiés. Les Qingtian Coins mensuels sont accordés automatiquement à la connexion.",
     "bqtScanExpired": "QR code expiré",
     "bqtScanRefresh": "Actualiser le QR code",
-    "bqtScanBackPassword": "Retour à la connexion par mot de passe / code"
+    "bqtScanBackPassword": "Retour à la connexion par mot de passe / code",
+    "topUpNext": "Connectez-vous pour continuer la recharge de {amount}"
   },
   "accountPage": {
     "postpaid": {
@@ -1180,7 +1184,10 @@
       "error": "Échec de l’enregistrement. Réessayez.",
       "terms": "Les frais utilisent les crédits offerts admissibles, puis le portefeuille, puis un crédit égal aux dons de la période. Les avantages restent, dont 3 GiB Pro. Envoi gratuit ; stockage sur 30 jours, téléchargements et reprises selon les octets envoyés. Au-delà du plafond, les nouvelles opérations payantes cessent. Rappel à 72 h ; sans règlement intégral à 120 h, les données personnelles cloud, même sans copie locale, sont supprimées définitivement. Les fichiers locaux restent intacts. Un paiement partiel ne relance pas le délai. Les recharges remboursent d’abord la dette. Par incident, chaque objet bénéficie d’un export gratuit réussi ; les échecs sont limités à trois fois sa taille. Payer ne restaure pas les données supprimées ; la sauvegarde doit être réactivée explicitement.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Espace utilisé",
+      "price": "Prix",
+      "rules": "Règles"
     },
     "devicesTitle": "Appareils connectés",
     "devicesGuide": "Les appareils apparaissent ici après votre connexion depuis l'application de bureau ou le module complémentaire Office. La révocation déconnecte cet appareil ; il devra se reconnecter. Les connexions depuis l'application mobile apparaissent aussi comme module complémentaire Office.",
@@ -1211,9 +1218,9 @@
     "nextPage": "Suivant",
     "rechargeTitle": "Recharger le portefeuille",
     "paymentResultTitle": "Résultat du paiement",
-    "rechargeHint": "Choisissez un montant et payez via le code QR WeChat ; votre solde est mis à jour une fois la transaction confirmée",
-    "rechargeHintRedirect": "Choisissez un montant et payez sur la page de paiement Stripe ; votre solde est mis à jour dès votre retour",
-    "customAmount": "Montant personnalisé ({currency})",
+    "rechargeHint": "Choisissez un montant et payez via le code QR WeChat ; votre solde est mis à jour une fois la transaction confirmée.",
+    "rechargeHintRedirect": "Choisissez un montant et payez sur la page de paiement Stripe ; votre solde est mis à jour dès votre retour.",
+    "customAmount": "Autre montant",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Générer le code QR de paiement",
     "rechargeCreateRedirect": "Passer au paiement",
@@ -1248,7 +1255,6 @@
     "aiKeyLabel": "Clé provisionnée",
     "aiKeyDesktopHint": "L'application de bureau récupère automatiquement cette clé une fois connectée ; vous pouvez également la copier pour une configuration manuelle.",
     "purchasesTitle": "Mes achats",
-    "purchasesEmpty": "Aucun achat pour le moment",
     "colItem": "Article",
     "colPrice": "Prix",
     "colPurchasedAt": "Acheté le",
@@ -1264,6 +1270,7 @@
     "earningsTotal": "Total",
     "earningsPending": "En attente",
     "earningsSettled": "Réglé",
+    "redeemAsk": "Vous avez un code cadeau ?",
     "redeemTitle": "Code cadeau",
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeem": "Utiliser",
@@ -1283,6 +1290,9 @@
       "bqt_recharge_via_bqt": "Les comptes Baoqingtian paient en points Baoqingtian ; les codes cadeaux de crédit ne s’appliquent pas. Le code n’a pas été utilisé.",
       "bqt_member": "Les comptes Baoqingtian sont facturés via Baoqingtian et ne peuvent pas lier un code de cabinet Circle."
     },
+    "creditExpiry": "Dates d'expiration",
+    "freeLeft": "{total} pour essayer l'AI, il reste {left}",
+    "freeFirst": "L'AI utilise d'abord le crédit offert, puis l'argent que vous avez rechargé.",
     "rewardPortion": "{amount} provenant de gains ou de cadeaux",
     "nextExpiry": "{amount} expire le {date}",
     "membershipTitle": "Niveau d'adhésion",
@@ -1335,7 +1345,7 @@
     "editProfile": "Modifier le profil",
     "nameDefaultBanner": "Ajoutez votre nom. C'est ce que vos collègues voient sur les dossiers partagés",
     "nameDefaultBannerCta": "Ajouter un nom",
-    "statBalance": "Solde de crédits",
+    "statBalance": "Solde actuel",
     "statSkills": "Compétences publiées",
     "statDownloads": "Total des installations",
     "groupStart": "Commencer",
@@ -1507,7 +1517,7 @@
       "details": "Voir le plan et les avantages",
       "bqtSource": "fourni par votre adhésion Baoqingtian",
       "bqtRenewHint": "Les avantages Pro sont inclus dans l’adhésion Baoqingtian. Renouvelez-la dans l’app Baoqingtian.",
-      "introEligible": "Tarif découverte disponible ({remaining} sur {total} mois restants)"
+      "introEligible": "Prix des {total} premières fois : encore {remaining} fois."
     },
     "rechargeOrderDesc": "Recharge du portefeuille",
     "quotaSyncFailed": "Synchronisation du quota incomplète. Veuillez actualiser d'ici peu.",
@@ -1562,8 +1572,8 @@
       "priorityHint": "L'utilisation de DeepSeek est d'abord payée avec vos points Baoqingtian ; quand ils sont épuisés, le solde de votre compte prend automatiquement le relais. Les autres modèles et services utilisent le solde de votre compte.",
       "fetchedAt": "Mis à jour {time}"
     },
-    "rechargeProTip": "Astuce : Personal Pro est à {intro}/mois actuellement (au lieu de {monthly}/mois) avec {monthlyCredits} Credits/30 jours et 3 Go cloud.",
-    "rechargeProTipCta": "Choisir Personal Pro à [[price.intro]] ->",
+    "rechargeProTipCta": "Voir Personal Pro",
+    "paymentClosed": "Pour le moment, votre compte ne permet pas de payer sur le site web. Vous pouvez continuer à utiliser votre solde actuel.",
     "dangerFactOneSite": "Les compétences, plugins et fonctionnalités que vous avez achetés ne peuvent pas être récupérés.",
     "ledgerRecordedAsDebt": "Enregistré en solde dû : {amount}"
   },
@@ -1610,6 +1620,7 @@
     "expiredTitle": "Paiement pas encore confirmé",
     "newCode": "Obtenir un nouveau code",
     "failed": "Le paiement a échoué",
+    "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
     "retry": "Réessayer",
     "creating": "Création de la commande…",
     "amountLabel": "Montant"
@@ -1652,6 +1663,7 @@
     "retryInput": "Réessayer",
     "timeout": "Le paiement a expiré, veuillez recommencer",
     "createFailed": "Échec de la création de la commande",
+    "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
     "networkError": "Erreur réseau"
   },
   "featureRequestPage": {
@@ -1821,8 +1833,40 @@
             "workaround": "Les textes de loi peuvent ne pas être signalés comme « non vérifiés » lorsque vous n'êtes pas connecté à votre compte [[brand]] (la base de données juridique n'est alors pas consultée), lorsque votre solde est épuisé, que votre connexion a expiré ou que le réseau est coupé, ou lorsque la recherche ne trouve rien. Vérifiez les textes de loi dans leur version originale avant de vous y fier. La prochaine version ajoutera la plupart des mentions manquantes, mais ne comparera pas encore le contenu avec le texte original."
           },
           {
-            "what": "Si vous commencez à taper juste après avoir ouvert un fichier ou basculé vers un fichier, ou pendant que votre ordinateur est lent à réagir, les premières lettres, voire un mot entier, peuvent ne pas être saisies, ou aller dans un autre fichier ouvert et y être enregistrées automatiquement. Aucun message ne s'affiche.",
-            "workaround": "Après avoir changé de fichier, cliquez d'abord dans le texte et attendez de voir ce que vous tapez avant de continuer. S'il manque quelque chose, vérifiez aussi vos autres fichiers ouverts. La prochaine version améliorera ce point."
+            "what": "Après avoir basculé vers un autre fichier ouvert, cliquez dans le texte avant de taper, puis continuez une fois que votre texte apparaît. Si vous tapez sans cliquer d'abord dans le texte, votre saisie n'est pas prise en compte et aucun message ne s'affiche. Dans de rares cas, elle peut aller dans un autre fichier ouvert. Les premières lettres peuvent aussi être perdues si vous tapez juste après avoir ouvert un fichier ou pendant que votre ordinateur est lent à réagir.",
+            "workaround": "S'il manque quelque chose, vérifiez aussi vos autres fichiers ouverts. La prochaine version améliorera ce point."
+          },
+          {
+            "what": "Si vous passez à une autre conversation pendant que l'IA modifie un document, une partie des modifications faites entre-temps peut ne pas être écrite dans le fichier, et vous ne verrez pas forcément d'avertissement.",
+            "workaround": "Attendez qu'elle ait terminé avant de passer à une autre conversation. Pour annuler les modifications de l'IA, cliquez sur « Annuler cette exécution de l’IA » avant de changer de conversation ; sinon, l'annulation peut ne pas fonctionner. Si vous avez déjà changé de conversation, vérifiez dans le fichier les modifications que l'IA dit avoir faites."
+          },
+          {
+            "what": "Après avoir modifié et enregistré un fichier Word dans [[brand]], certains contenus que vous n'avez pas modifiés peuvent disparaître ou changer d'aspect, et vous ne verrez pas forcément d'avertissement. Cas connus : les renvois ; les liens hypertextes qui commencent par un numéro de page, une date ou un numéro de renvoi ; les numéros de page automatiques dans les commentaires ; les formules dans les tableaux ; certaines tables des matières ; les contenus remplis à partir des propriétés du document, comme le titre de la page de garde ; les choix de listes déroulantes et le texte rempli automatiquement dans les modèles de contrat ; les tableaux dans les en-têtes ; les titres de section automatiques dans les en-têtes et pieds de page ; les en-têtes ou pieds de page qui diffèrent d'une section à l'autre ; et les modifications suivies et les commentaires déjà présents dans le fichier (le texte inséré peut devenir du texte normal, le texte supprimé peut réapparaître comme du texte normal, et le suivi des changements de mise en forme ainsi que quelques commentaires peuvent être perdus). Ouvrir un fichier pour le lire ne modifie pas le fichier, mais certaines modifications suivies peuvent déjà s'afficher comme du texte normal une fois le fichier ouvert ; fiez-vous donc à ce qu'affiche Word ou WPS.",
+            "workaround": "Avant de modifier un fichier Word important, enregistrez une copie de l'original. Après l'enregistrement, comparez ces endroits avec l'original et rétablissez ce qui est incorrect."
+          },
+          {
+            "what": "Si vous modifiez un fichier avec le complément [[brand]] dans Word, Excel ou PowerPoint alors que le même fichier est ouvert dans l'application de bureau, l'enregistrement automatique de l'application de bureau peut écraser ce que le complément a écrit. Vous ne verrez pas forcément d'avertissement, et vous ne pourrez peut-être pas récupérer ces modifications.",
+            "workaround": "Avant de modifier un fichier avec le complément, fermez ce même fichier dans l'application de bureau. Si vous avez déjà travaillé ainsi, vérifiez dans le fichier les modifications faites par le complément."
+          },
+          {
+            "what": "Exporter de nouveau l'index des documents de travail de due diligence, le plan de vérification ou la liste des lacunes écrase le fichier du même nom dans le dossier « _交付件 », y compris les modifications que vous avez faites à la main. Aucun avertissement ne s'affiche.",
+            "workaround": "Si vous avez modifié l'un de ces fichiers, renommez-le avant d'exporter de nouveau."
+          },
+          {
+            "what": "Sous Windows, après la suppression d'un projet, son historique des versions reste sur l'ordinateur, et vous ne verrez pas forcément d'avertissement.",
+            "workaround": "Une version ultérieure corrigera ce problème et supprimera ce qui est resté. D'ici là, pensez-y avant de céder l'ordinateur ou de vous en débarrasser."
+          },
+          {
+            "what": "Sous Windows, quittez [[brand]] avant d'éteindre ou de redémarrer l'ordinateur, ou d'installer une nouvelle version.",
+            "workaround": "Si vous le faites alors que l'application est ouverte, dans de rares cas, les enregistrements de projets qu'elle conserve sur cet ordinateur peuvent être endommagés, et l'application peut ne plus s'ouvrir ou ne plus afficher votre liste de fichiers. Les fichiers déjà enregistrés dans les dossiers de projet que vous avez choisis vous-même ne sont pas affectés. Les fichiers d'un « Projet temporaire » restent aussi sur cet ordinateur, mais l'application peut ne pas les afficher. Dans ce cas, ne supprimez pas les données de l'application et contactez-nous d'abord."
+          },
+          {
+            "what": "Lorsque vous interrogez l'IA sur un fichier Word contenant des modifications suivies, elle peut considérer comme toujours en vigueur des clauses que ces modifications suppriment, si le fichier n'est pas encore enregistré ou si votre message comporte une pièce jointe.",
+            "workaround": "Enregistrez d'abord une copie de l'original, puis enregistrez le fichier, reposez la question sans pièce jointe et vérifiez la réponse par rapport à l'original."
+          },
+          {
+            "what": "Si un fichier contient des modifications suivies et que vous l'enregistrez après que l'IA l'a lu, les images flottantes situées à côté d'une suppression peuvent être perdues, et les notes de bas de page, les notes de fin et les lignes entières de tableau supprimées peuvent ne plus apparaître comme supprimées.",
+            "workaround": "Enregistrez d'abord une copie de l'original, puis vérifiez ces endroits après l'enregistrement."
           },
           {
             "what": "Après avoir renommé un dossier, si vous créez un nouveau dossier avec l'ancien nom, ajouter un fichier portant un nom déjà utilisé dans le dossier renommé peut afficher « un fichier portant ce nom existe déjà ».",
@@ -1907,6 +1951,10 @@
           {
             "what": "Si votre volet Word est resté ouvert depuis avant le 30 décembre, fermez-le puis rouvrez-le avant de récupérer un fichier depuis un autre ordinateur.",
             "workaround": "Dans un tel ancien volet, cliquer à nouveau pendant un transfert peut entraîner une seconde facturation du transfert ; celui qui n'a pas été enregistré est remboursé automatiquement au bout de 7 jours."
+          },
+          {
+            "what": "Avec quelques fichiers contenant des modifications suivies, l'éditeur devient de plus en plus lent lorsque vous cliquez dans le texte, tapez ou utilisez l'IA, et peut même ne plus répondre pendant longtemps. Enregistrer puis rouvrir le fichier n'y change rien, et des signets invisibles s'ajoutent au fichier ; votre texte et les modifications suivies ne sont pas touchés.",
+            "workaround": "Après avoir ouvert un tel fichier, regardez d'abord la barre d'outils au-dessus du document. Si une liste déroulante y affiche « Balisage intégré », ouvrez-la et choisissez « Révisions dans des bulles ». Sinon, cliquez sur « Révision » et choisissez « Révisions dans des bulles » sous « Affichage des révisions ». Ne cliquez dans le texte et ne tapez qu'ensuite. Il faut refaire ce choix à chaque ouverture. Avec ce réglage, quelques fichiers peuvent perdre la trace d'une seule modification suivie de mise en forme de paragraphe. Si l'éditeur ne répond déjà plus, attendez d'abord quelques minutes et enregistrez dès qu'il répond à nouveau. S'il ne répond toujours pas au bout de dix minutes, l'application ne peut généralement plus être fermée normalement. Forcez-la à quitter, puis rouvrez-la. Sur Mac, appuyez sur Option+Commande+Esc, sélectionnez [[brand]] et cliquez sur « Forcer à quitter ». Sous Windows, appuyez sur Ctrl+Maj+Échap pour ouvrir le Gestionnaire des tâches, sélectionnez [[brand]] sous « Processus » et cliquez sur « Fin de tâche ». Après avoir rouvert le fichier, choisissez de nouveau « Révisions dans des bulles » avant de cliquer dans le texte. Ce que vous avez tapé après le dernier enregistrement automatique sera perdu, peut-être sans aucun message à la réouverture ; veuillez vérifier le fichier. L'enregistrement d'un tel fichier peut prendre plusieurs minutes ; attendez qu'il soit terminé avant de fermer le fichier."
           }
         ]
       },
@@ -1976,7 +2024,7 @@
         "Langues : sur un Mac réglé en japonais, en coréen, en arabe ou dans l'une des autres des 20 langues prises en charge, l'application s'ouvre désormais dans cette langue et « Suivre le système » fonctionne. Le panneau « Rédaction sourcée » de l'éditeur suit aussi la langue de l'application.",
         "Démarrage et mises à jour : si le service local de l'application démarre lentement, la page de lancement, ainsi que les fichiers récents et la liste des modèles de la page d'accueil, se chargent d'eux-mêmes dès qu'il est prêt. Les mises à jour abandonnent une source de téléchargement lente pour une autre, une vérification en arrière-plan qui échoue n'affiche plus « Mise à jour incomplète », et un programme d'installation resté sur place est nettoyé. Sous Windows, la désinstallation supprime aussi la copie de 600 Mo du programme d'installation que l'application conservait.",
         "Aussi : quand l'espace de sauvegarde cloud de votre forfait est plein, les réglages de sauvegarde l'indiquent et expliquent comment libérer de la place, et l'application cesse d'interroger le cloud chaque minute. Les résultats de la vérification des conflits d'intérêts sont rédigés en termes simples, sans codes de règles internes.",
-        "0.95.1 : sur le site international, l'IA de la plateforme fonctionne désormais avec des modèles à poids ouverts : les modèles DeepSeek V4 par défaut et Kimi K3 pour les tâches plus difficiles. Les requêtes ne sont confiées qu'à des fournisseurs qui ne conservent aucune donnée (zéro conservation des données) et ne passent jamais par des serveurs situés en Chine continentale. Le chat IA fonctionne de nouveau.",
+        "0.95.1 : sur le site international, l'IA de la plateforme fonctionne désormais avec des modèles à poids ouverts : les modèles DeepSeek V4 par défaut et Kimi K3 pour les tâches plus difficiles. À l'époque, les requêtes adressées à ces modèles n'étaient confiées qu'à des fournisseurs qui s'étaient engagés à ne conserver aucune donnée et ne passaient jamais par des serveurs situés en Chine continentale. Le chat IA fonctionne de nouveau.",
         "0.95.2 : sur le site international, les réponses de l'IA n'échouent plus lorsque votre solde ne couvre qu'une réponse plus courte. Lorsqu'une requête ne peut pas être traitée, le message indique désormais si la cause est votre solde ou un problème de notre côté.",
         "Problème connu : les modifications suivies faites dans l'éditeur sont enregistrées avec une heure décalée de votre fuseau horaire (par exemple 8 heures de retard à l'heure de Pékin, vue dans Word) ; le texte modifié et l'auteur sont corrects. Correctif prévu pour une mise à jour ultérieure.",
         "Problème connu : après une suppression en bordure d'un texte commenté, puis une annulation, le commentaire peut ne plus couvrir son texte d'origine. Le commentaire lui-même est conservé. Un correctif arrive avec la prochaine mise à jour du moteur.",
@@ -2172,7 +2220,8 @@
         "missingPlatform": "Cette version ne propose pas de build {platform}.",
         "allReleases": "Retrouver les versions antérieures sur la page des versions",
         "whatsNew": "Nouveautés de cette version",
-        "openSourceNote": "Ce que vous téléchargez est l'édition communautaire : l'application de bureau est open source sous licence AGPLv3 et le code source est hébergé sur {repo}. Les fonctionnalités premium telles que le chat IA, l'OCR et la transcription font appel à des services tiers payants et nécessitent donc des Credits au préalable — la {pricing} explique le fonctionnement de la facturation.",
+        "specDetailsAria": "Détails sur l’open source, l’installation et les langues",
+        "openSourceNote": "Ce que vous téléchargez est l'édition communautaire : l'application de bureau est open source sous licence AGPLv3 et le code source est sur {repo}. Le chat AI, la reconnaissance de texte et la transcription se paient à l'usage ; le crédit offert à l'inscription permet de les essayer d'abord. Tarifs : {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "page des tarifs",
         "bilingualNote": "Un seul programme d'installation couvre toutes les langues de l'interface. Après l'installation, changez de langue dans Paramètres › Langue ; l'interface, l'éditeur de documents et les réponses de l'IA suivent automatiquement. Il n'existe pas de téléchargement anglais séparé.",
@@ -2181,7 +2230,8 @@
         "addinMac": "Programme d'installation macOS (.dmg)",
         "addinWin": "Programme d'installation Windows (.exe)",
         "addinWps": "Installation WPS en un clic",
-        "addinNote": "Le programme d'installation macOS est notarié par Apple ; cliquez sur « Autoriser » si macOS demande l'accès aux données d'autres applications. Sous Windows, choisissez « Exécuter quand même » si SmartScreen apparaît. La page d'installation WPS nécessite WPS Office sur cette machine ; autorisez le navigateur à ouvrir WPS Office si demandé."
+        "addinNote": "Le programme d'installation macOS est notarié par Apple ; cliquez sur « Autoriser » si macOS demande l'accès aux données d'autres applications. Sous Windows, choisissez « Exécuter quand même » si SmartScreen apparaît. La page d'installation WPS nécessite WPS Office sur cette machine ; autorisez le navigateur à ouvrir WPS Office si demandé.",
+        "addinDetailsAria": "Détails d’installation du complément Office / WPS"
       },
       "login": {
         "title": "Ouvrir l'application de bureau et se connecter",
@@ -2230,7 +2280,7 @@
     "colBonus": "Bonus de recharge",
     "colBenefits": "Avantages",
     "benefitBadge": "Badge de palier sur votre profil",
-    "benefitBonus": "Bonus supplémentaire de {bonus}‰ sur les recharges",
+    "benefitBonus": "Bonus supplémentaire de {bonus}% sur les recharges",
     "benefitEarlyAccess": "Accès anticipé aux nouvelles fonctionnalités",
     "benefitSupportChannel": "Canal d'assistance dédié",
     "benefitNoneYet": "—",
@@ -2241,8 +2291,7 @@
     "yourStatusNext": "{points} points de croissance supplémentaires pour atteindre {name}",
     "yourStatusMax": "Vous avez atteint le palier le plus élevé",
     "footerNote": "Les bonus de recharge sont crédités sous forme de crédits cadeaux, valables 24 mois à compter de la date de leur attribution, et ne sont ni convertibles en espèces ni remboursables.",
-    "ctaTopup": "Recharger maintenant",
-    "yourStatusLoginHint": "Connectez-vous pour voir votre palier et votre progression"
+    "ctaTopup": "Recharger maintenant"
   },
   "communityPage": {
     "eyebrow": "Communauté",
@@ -2389,9 +2438,7 @@
   "pricingPage": {
     "eyebrow": "Tarifs",
     "title": "Tarifs",
-    "metaDescription": "Payez à l'usage, Personal Pro à [[price.standard]] CNY par mois, ou optez pour un déploiement dédié. L'offre Pro inclut des Crédits périodiques, un presse-papiers et un espace de test illimités, et 3 Go de stockage cloud persistant.",
-    "heroTitle": "L'édition communautaire est gratuite. Pro individuel : {price} par mois.",
-    "heroSubtitle": "L'application de bureau est open source et gratuite, et vos fichiers restent sur votre machine. Pro ajoute des Credits par période, 3 Go de stockage cloud et un presse-papiers illimité. Un seul achat couvre 30 jours, sans renouvellement automatique.",
+    "heroTitle": "Le logiciel est gratuit. Payez l'AI que vous utilisez.",
     "why": {
       "title": "Si le projet est open source, pourquoi est-il payant ?",
       "steps": [
@@ -2459,8 +2506,8 @@
       },
       "topup": {
         "q": "Que se passe-t-il lorsque le crédit d'inscription est épuisé ?",
-        "aWxpay": "Rechargez le montant de votre choix depuis votre page de compte via WeChat Pay. Aucun minimum, et rien ne se renouvelle automatiquement. Les crédits sont ensuite déduits appel par appel au tarif du prestataire × 1,2 — vous payez ce que vous consommez, et le reste reste en place. La recharge sur notre propre site présente le coût de canal le plus bas, et c'est la méthode que nous recommandons.",
-        "aStripe": "Rechargez le montant de votre choix depuis votre page de compte via Stripe. Aucun minimum, et rien ne se renouvelle automatiquement. Les crédits sont ensuite déduits appel par appel au tarif du prestataire × 1,2 — vous payez ce que vous consommez, et le reste reste en place. La recharge sur notre propre site présente le coût de canal le plus bas, et c'est la méthode que nous recommandons."
+        "aWxpay": "Le crédit offert sert à essayer l'AI, pas à acheter des plugins. Rechargez le montant de votre choix depuis votre page de compte via WeChat Pay. Aucun minimum, et rien ne se renouvelle automatiquement. Les crédits sont ensuite déduits appel par appel au tarif du prestataire × 1,2 — vous payez ce que vous consommez, et le reste reste en place. La recharge sur notre propre site présente le coût de canal le plus bas, et c'est la méthode que nous recommandons.",
+        "aStripe": "Le crédit offert sert à essayer l'AI, pas à acheter des plugins. Rechargez le montant de votre choix depuis votre page de compte via Stripe. Aucun minimum, et rien ne se renouvelle automatiquement. Les crédits sont ensuite déduits appel par appel au tarif du prestataire × 1,2 — vous payez ce que vous consommez, et le reste reste en place. La recharge sur notre propre site présente le coût de canal le plus bas, et c'est la méthode que nous recommandons."
       },
       "negotiate": {
         "q": "Les prix sont-ils négociables ?",
@@ -2477,7 +2524,7 @@
       },
       "vendors": {
         "q": "Combien coûtent les services en amont ?",
-        "a": "Les prix unitaires sont ceux que chaque prestataire affiche actuellement sur sa page officielle de tarification ; nous ne publions pas notre propre grille tarifaire, et vos crédits sont déduits au tarif du prestataire × 1,2. Voici les services externes appelés par l'application, avec leurs pages officielles de tarification."
+        "a": "Nous facturons le prix du fournisseur multiplié par 1,2. Prix actuels :"
       }
     },
     "heroAside": "Le solde de recharge est conservé. Le quota d'abonnement est réinitialisé à chaque période. Les deux sont suivis séparément.",
@@ -2487,73 +2534,53 @@
     "faqPricesBriefBody": "Si vous avez besoin de distribution en code fermé, de plugins propriétaires, d'une exploitation SaaS ou de marques de certification officielles, parlez-nous des licences commerciales et des programmes Certified. Les tableaux d'effectifs et les détails OEM passent par des demandes par e-mail et n'apparaissent plus sur cette page.",
     "faqPricesBriefCta": "Écrire au sujet des licences commerciales",
     "creditsCrossLink": {
-      "before": "Pour savoir comment les crédits sont décomptés et ce que coûte chaque service d'IA, voir",
+      "before": "Comment les prix sont calculés :",
       "label": "FAQ · Notre tarification"
     },
     "openSource": {
-      "title": "Payez à l'usage",
-      "price": "Commencer gratuitement",
-      "desc": "Rechargez au besoin et débloquez les fonctionnalités individuellement.",
-      "perk1": "Projets locaux, édition de documents et organisation des fichiers",
-      "perk2": "{topup} recharge = 100 Crédits, facturés selon l'utilisation des services",
-      "perk3": "Débloquez le presse-papiers et le relais séparément",
-      "perk4": "200 Mo de stockage relais temporaire, libéré après réception",
-      "agplTitle": "Limites de l'AGPL (liste non exhaustive)",
-      "agplCanLabel": "Vous pouvez : ",
-      "agplCan": "faire de la recherche, un usage personnel, et auto-héberger/redistribuer sous les obligations de l'AGPL-3.0 (y compris la mise à disposition du code source correspondant).",
-      "agplNeedLabel": "Cas typiques nécessitant une licence commerciale : ",
-      "agplNeed": "proposer WorkDeck ou ses dérivés comme produit/SaaS à source fermée ; fournir des services réseau sans respecter les obligations de divulgation des interactions réseau de l'AGPL ; distribuer des plugins/extensions propriétaires s'exécutant dans le même processus pour une diffusion commerciale fermée ; avoir besoin des marques, marques de certification ou de l'endossement officiel Certified.",
-      "agplFootnote": "Liste non exhaustive ; détails dans legal/ du dépôt (y compris COMMERCIAL-LICENSE). Questions : [[support.main]].",
-      "agplLegalLink": "Voir COMMERCIAL-LICENSE",
-      "ctaSecondary": "Recharger et débloquer"
+      "title": "Recharger",
+      "desc": "N'expire pas. Vous payez ce que vous utilisez.",
+      "perk1": {
+        "one": "{amount} permettent de relire environ {count} contrat de 10 pages.",
+        "other": "{amount} permettent de relire environ {count} contrats de 10 pages."
+      }
     },
     "pro": {
-      "badge": "Recommandé",
       "title": "Personnel Pro",
-      "price": "{monthly} / mois",
-      "trial": "Un seul achat couvre 30 jours. Aucun renouvellement automatique.",
-      "perk1": "{monthlyCredits} Crédits par 30 jours, jusqu'à {weeklyCredits} tous les 7 jours",
+      "price": "{monthly} / 30 jours",
+      "trial": "Pas de renouvellement automatique.",
+      "perk1": "{monthly} d'utilisation de l'AI, au plus {weekly} par semaine",
       "perk2": "Historique du presse-papiers et zone de fichiers illimités",
-      "perk3": "3 Go de stockage cloud persistant avec un catalogue de projets partagé",
-      "perk4": "Consultez l'utilisation, le quota restant et les dates de réinitialisation",
       "excludes": "Non inclus : formules multi-sièges pour cabinets, déploiement on-prem, licences commerciales closed-source, déploiements Certified ; Skills payants de la marketplace facturés par annonce.",
-      "ctaPrimary": "Essayer avant de s'abonner",
-      "ctaSecondary": "Obtenir Personal Pro",
-      "footnote": "Le quota expire à chaque période et n'est pas monétaire. L'usage supplémentaire s'arrête, sauf si vous activez les dépenses via portefeuille. Les fonctionnalités locales illimitées ne suppriment pas les limites de stockage cloud.",
+      "ctaSecondary": "Prendre Pro",
+      "footnote": "L'AI non utilisée n'est pas reportée. Une fois épuisée, l'AI s'arrête, sauf si vous choisissez d'utiliser votre solde.",
       "checkout": {
-        "choosePlan": "Choisir une formule Pro",
         "pay": "Payer",
-        "monthly": "Mensuel",
-        "perMonth": "/ mois",
-        "continue": "Payer avec WeChat",
         "creating": "Création de la commande…",
         "scan": "WeChat Pay · Personnel Pro",
-        "qrHint": "L'accès démarre dès le paiement. Achat unique — sans renouvellement automatique.",
-        "amountLabel": "Montant",
+        "qrHint": "L'accès démarre dès le paiement.",
         "timeout": "Paiement pas encore confirmé. Si vous avez déjà payé, ne payez pas une seconde fois : le paiement est pris en compte automatiquement après confirmation. Sinon, vous pouvez toujours scanner le code ci-dessus.",
         "expired": "Ce code a expiré. Si vous avez déjà payé, ne payez pas une seconde fois : le paiement est pris en compte automatiquement après confirmation. Sinon, demandez un nouveau code.",
         "expiredTitle": "Paiement pas encore confirmé",
         "newCode": "Obtenir un nouveau code",
         "failed": "Impossible de créer la commande",
+        "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
         "retry": "Réessayer",
         "close": "Pas maintenant",
         "back": "Retour",
-        "terms": "Achat unique, sans renouvellement automatique. Les remboursements et factures suivent le contrat.",
+        "terms": "Les remboursements et factures suivent le contrat.",
         "comingSoon": "L'achat Pro n'est pas disponible pour le moment",
         "successTitle": "Bienvenue dans Personal Pro",
-        "successBody": "Paiement réussi. Personal Pro est actif jusqu'au {date}. Le Cloud AI reste disponible. Achat unique — sans renouvellement automatique.",
-        "successBodyPending": "Paiement réussi. Personal Pro est actif ; consultez votre compte pour la date de fin. Le Cloud AI reste disponible. Achat unique — sans renouvellement automatique.",
+        "successBody": "Paiement réussi. Personal Pro est actif jusqu'au {date}. Le Cloud AI reste disponible. Pas de renouvellement automatique.",
+        "successBodyPending": "Paiement réussi. Personal Pro est actif ; consultez votre compte pour la date de fin. Le Cloud AI reste disponible. Pas de renouvellement automatique.",
         "successAccount": "Voir la formule Pro",
         "successDownload": "Retour aux projets / Télécharger",
         "successPending": "Confirmation du paiement…",
         "successUnknown": "Aucun résultat de paiement pour le moment. Si vous avez été débité, consultez votre page de compte dans quelques instants.",
-        "bqtRenewHint": "Les avantages Pro sont inclus dans l’adhésion Baoqingtian. Renouvelez-la dans l’app Baoqingtian.",
-        "introSummary": "Tarif découverte : {intro}/mois pendant {months} mois (au lieu de {standard}/mois), sans reconduction.",
-        "valueSummary": "Inclut {monthlyCredits} Credits / 30 jours (jusqu’à {weeklyCredits} / 7 jours) + 3 Go cloud + presse-papiers illimité"
+        "bqtRenewHint": "Les avantages Pro sont inclus dans l’adhésion Baoqingtian. Renouvelez-la dans l’app Baoqingtian."
       },
-      "introBadge": "Offre 3 mois",
-      "introNote": "{intro}/mois les {months} premiers mois, puis {standard}/mois (sans renouvellement auto)",
-      "ctaIntro": "Passer à Pro pour {price}"
+      "introNote": "{intro} pour 30 jours (les {months} premières fois), puis {standard} par 30 jours.",
+      "iphone": "Acheté sur iPhone, il se renouvelle automatiquement."
     },
     "team": {
       "title": "Déploiement dédié",
@@ -2588,10 +2615,6 @@
     },
     "saasFaq": {
       "title": "FAQ",
-      "trial": {
-        "q": "Quelles sont les règles d'essai ?",
-        "a": "L'essai des nouveaux utilisateurs dure 14 jours ou 80 tours d'IA, selon ce qui survient en premier. La progression est visible dans l'application ; après l'essai, vous pouvez passer à Personal Pro ou continuer à utiliser les fonctionnalités locales qui ne nécessitent pas d'IA en ligne (selon le produit). Un « appel » = un tour d'IA lancé par l'utilisateur qui renvoie un résultat affichable par l'assistant (un flux entier compte pour 1) ; les échecs sans résultat et les actions purement locales ne comptent pas. Les détails suivent l'accord d'achat/d'essai et les avis dans l'application."
-      },
       "seats": {
         "q": "Comment les sièges sont-ils comptés ?",
         "a": "Personal Pro correspond à un compte payant. Les offres cabinets et entreprises se comptent en sièges payants activés : 5 sièges, c'est 5 personnes qui peuvent se connecter."
@@ -2610,15 +2633,14 @@
       },
       "allowance": {
         "q": "Quelle différence entre le quota et le solde du portefeuille ?",
-        "a": "1 CNY achète 1 Crédit aux prix de service actuels. Pro inclut {monthlyCredits} Crédits par 30 jours, plafonnés à {weeklyCredits} tous les 7 jours à partir du début de la période ; la dernière semaine se termine avec la période. Le quota n'est pas reporté et ne permet pas d'acheter des déblocages permanents ni d'être retiré. Les dépenses du portefeuille au-delà du quota nécessitent une activation préalable."
+        "a": "L'argent rechargé n'expire pas et vous payez ce que vous utilisez. Pro comprend {monthly} d'utilisation de l'AI par période de 30 jours, au plus {weekly} par semaine ; le reste n'est pas reporté."
       },
       "storage": {
         "q": "Quelle différence entre stockage relais et stockage cloud ?",
         "a": "Les 200 Mo sont une occupation temporaire, pas un trafic mensuel. Ils sont libérés après réception ; les éléments non récupérés expirent après 30 jours. Pro inclut séparément 3 Go de stockage persistant. Les fichiers sur votre ordinateur nécessitent que celui-ci soit en ligne. Après expiration, les fichiers cloud existants restent téléchargeables ou supprimables, mais les nouveaux envois sont bloqués."
       },
       "intro": {
-        "q": "Comment fonctionne l’offre à {intro}/mois pendant {months} mois ? Y a-t-il un renouvellement automatique ?",
-        "a": "Les {months} premiers achats mensuels (30 jours chacun) bénéficient du tarif de {intro}/mois. À partir du 4e achat, le tarif normal de {standard}/mois s’applique. Aucun renouvellement automatique."
+        "q": "Combien coûte Pro ? Se renouvelle-t-il automatiquement ?"
       }
     },
     "deploymentBanner": {
@@ -2627,8 +2649,40 @@
       "body": "Estimez les serveurs, le personnel et le budget de première année selon la taille de l'équipe, le mode de modèle et les services optionnels.",
       "cta": "Ouvrir le planificateur de déploiement"
     },
-    "heroSubtitleIntro": "Espace de travail bureautique open source gratuit. Personal Pro est à {intro}/mois pendant {months} mois (puis {standard}/mois) avec Credits, 3 Go cloud et presse-papiers illimité, paiement unique de 30 jours sans reconduction.",
-    "metaDescriptionIntl": "[[brand]] est gratuit et open source. Payez l'IA à l'usage depuis un portefeuille en USD, ou hébergez-le vous-même et utilisez vos propres modèles. Les déploiements dédiés pour cabinets font l'objet d'un devis."
+    "use": {
+      "title": "Combien coûte chaque service",
+      "law": "Recherche de lois ou d'affaires",
+      "ocr": "Page numérisée",
+      "asr": "Parole en texte",
+      "company": "Données d'entreprise",
+      "perCall": "{price} par recherche",
+      "perPage": "{price} par page",
+      "perHour": "{price} par heure",
+      "fromPrice": "à partir de {price}",
+      "ai": "Le chat AI est facturé à l'usage réel, et l'application affiche le coût après chaque réponse.",
+      "rounded": "Montants arrondis au centime."
+    },
+    "panes": {
+      "orMore": "ou plus",
+      "never": "N'expire pas.",
+      "questions": {
+        "one": "Environ {count} question",
+        "other": "Environ {count} questions"
+      },
+      "law": {
+        "one": "*ou* {count} recherche de lois",
+        "other": "*ou* {count} recherches de lois"
+      },
+      "contracts": {
+        "one": "*ou* {count} contrat de 10 pages relu",
+        "other": "*ou* {count} contrats de 10 pages relus"
+      },
+      "days": "30 jours",
+      "after": "Les {months} premières fois, puis {standard} par 30 jours.",
+      "aiUse": "{monthly} d'utilisation de l'AI",
+      "weekly": "au plus {weekly} utilisables par semaine",
+      "storage": "{size} de stockage cloud"
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2765,7 +2819,7 @@
         "videoLoading": "Chargement de la vidéo…",
         "videoError": "La vidéo ne peut pas être lue pour le moment : la connexion est peut-être lente ou le lien a expiré.",
         "videoRetry": "Réessayer",
-        "introOffer": "Offre de lancement : Personal Pro à {intro}/mois pendant {months} mois (puis {standard}/mois, sans renouvellement auto) ->"
+        "introOffer": "Personnel Pro · {intro} pour 30 jours (les {months} premières fois), puis {standard} par 30 jours. →"
       },
       "facts": {
         "license": "licence open source",
@@ -3284,6 +3338,10 @@
     "dataCreditsTitle": "Crédits des données",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "La détermination du pays pour les modèles d'IA utilise la base de données IP to Country Lite, sous licence CC BY 4.0."
+  },
+  "desktopUpdateNote": {
+    "wait": "Si des fichiers sont en cours de décompression ou d’importation, attendez la fin de l’opération, puis encore une minute avant de mettre à jour.",
+    "quit": "Quittez [[brand]] avant de lancer le programme d’installation."
   },
   "accountReady": {
     "title": "Votre compte est prêt",

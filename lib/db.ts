@@ -2216,8 +2216,136 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
   { version: 81, up: d => applyLegalDataPrices(d, SITE_ID) },
   { version: 82, up: d => applyQichachaTenderPrices(d, SITE_ID) },
   {
+    // dev-board#1890 review fixes (items 1, 2, 3, 7):
+    // - workload_board_enabled_at on team/firm: records when the board was turned on (floor for uploads).
+    // - firm_joined_at on team + firm_consent_epoch on team_member: isolate firm roll-ups to post-join
+    //   data and enforce server-side re-consent for every member whenever a team joins/switches firms.
+    // - team_usage_daily_device / team_project_daily_device: key by (teamId, accountId, date, deviceId)
+    //   so switching teams never moves old days and multiple devices per account sum cleanly while legacy
+    //   desktops (omitting deviceId -> 'legacy') stay backward-compatible without double-counting.
+    // Strictly additive (no drops); idempotent for replayed migrations.
+    version: 83,
+    up(d) {
+      const addCol = (table: string, col: string, ddl: string) => {
+        const cols = (d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map(c => c.name);
+        if (!cols.includes(col)) d.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl};`);
+      };
+      addCol('team', 'workload_board_enabled_at', 'workload_board_enabled_at TEXT');
+      addCol('firm', 'workload_board_enabled_at', 'workload_board_enabled_at TEXT');
+      addCol('team', 'firm_joined_at', 'firm_joined_at TEXT');
+      addCol('team_member', 'firm_consent_epoch', 'firm_consent_epoch TEXT');
+
+      // Backfill existing members' consent epoch so pre-upgrade teams/firms stay compatible with old desktops
+      // until a firm switch actually occurs.
+      d.exec(`
+        UPDATE team_member
+           SET firm_consent_epoch = (
+             SELECT CASE
+                      WHEN t.firmId IS NOT NULL THEN 'firm:' || t.firmId || ':' || COALESCE(t.firm_joined_at, '')
+                      ELSE 'team:' || t.id
+                    END
+               FROM team t WHERE t.id = team_member.teamId
+           )
+         WHERE firm_consent_epoch IS NULL;
+      `);
+
+      d.exec(`
+        CREATE TABLE IF NOT EXISTS team_usage_daily_device (
+          teamId     TEXT NOT NULL,
+          accountId  TEXT NOT NULL,
+          date       TEXT NOT NULL,
+          deviceId   TEXT NOT NULL,
+          firmId     TEXT,
+          payload    TEXT NOT NULL,
+          receivedAt TEXT NOT NULL,
+          PRIMARY KEY (teamId, accountId, date, deviceId)
+        );
+        CREATE INDEX IF NOT EXISTS idx_team_usage_device_team_date
+          ON team_usage_daily_device (teamId, date);
+        CREATE INDEX IF NOT EXISTS idx_team_usage_device_firm_date
+          ON team_usage_daily_device (firmId, date);
+
+        CREATE TABLE IF NOT EXISTS team_project_daily_device (
+          teamId       TEXT NOT NULL,
+          accountId    TEXT NOT NULL,
+          date         TEXT NOT NULL,
+          deviceId     TEXT NOT NULL,
+          projectKey   TEXT NOT NULL,
+          firmId       TEXT,
+          projectLabel TEXT,
+          minutes      INTEGER NOT NULL DEFAULT 0,
+          aiTurns      INTEGER NOT NULL DEFAULT 0,
+          editActions  INTEGER NOT NULL DEFAULT 0,
+          receivedAt   TEXT NOT NULL,
+          PRIMARY KEY (teamId, accountId, date, deviceId, projectKey)
+        );
+        CREATE INDEX IF NOT EXISTS idx_team_project_device_team_date
+          ON team_project_daily_device (teamId, date);
+        CREATE INDEX IF NOT EXISTS idx_team_project_device_firm_date
+          ON team_project_daily_device (firmId, date);
+
+        INSERT OR IGNORE INTO team_usage_daily_device
+          (teamId, accountId, date, deviceId, firmId, payload, receivedAt)
+        SELECT u.teamId, u.accountId, u.date, 'legacy', t.firmId, u.payload, u.receivedAt
+          FROM team_usage_daily u
+          LEFT JOIN team t ON t.id = u.teamId;
+
+        INSERT OR IGNORE INTO team_project_daily_device
+          (teamId, accountId, date, deviceId, projectKey, firmId, projectLabel, minutes, aiTurns, editActions, receivedAt)
+        SELECT p.teamId, p.accountId, p.date, 'legacy', p.projectKey, t.firmId, p.projectLabel,
+               p.minutes, p.aiTurns, p.editActions,
+               COALESCE(u.receivedAt, p.date || 'T00:00:00.000Z')
+          FROM team_project_daily p
+          LEFT JOIN team t ON t.id = p.teamId
+          LEFT JOIN team_usage_daily u ON u.accountId = p.accountId AND u.date = p.date;
+      `);
+    },
+  },
+  {
+    // 桌面端最近一次请求带的版本，记在账户 Key 上（lib/api-keys.ts 的 recordClient）。只有最新一次；Key 一吊销就由触发器清空，不管是哪处代码吊销的。
+    version: 85,
+    up(d) {
+      const has = new Set((d.prepare('PRAGMA table_info(api_keys)').all() as { name: string }[]).map(c => c.name));
+      for (const column of ['clientVersion', 'clientKind', 'clientOs', 'clientSeenAt']) {
+        if (!has.has(column)) d.exec(`ALTER TABLE api_keys ADD COLUMN ${column} TEXT;`);
+      }
+      d.exec(`CREATE TRIGGER IF NOT EXISTS api_keys_client_cleared AFTER UPDATE OF revokedAt ON api_keys
+        WHEN NEW.revokedAt IS NOT NULL AND NEW.clientVersion IS NOT NULL
+        BEGIN UPDATE api_keys SET clientVersion = NULL, clientKind = NULL, clientOs = NULL, clientSeenAt = NULL WHERE id = NEW.id; END;`);
+    },
+  },
+  {
+    // One row per AI runtime token handed out (lib/platform-ai/auth.ts): when, whose, on which account key, by which way. Never the token.
+    version: 86,
+    up(d) {
+      d.exec(`
+        CREATE TABLE IF NOT EXISTS runtime_token_issue (
+          id      INTEGER PRIMARY KEY AUTOINCREMENT,
+          at      TEXT NOT NULL,
+          userId  TEXT NOT NULL,
+          keyId   INTEGER NOT NULL,
+          purpose TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_runtime_token_issue_key ON runtime_token_issue (keyId);
+        CREATE INDEX IF NOT EXISTS idx_runtime_token_issue_user ON runtime_token_issue (userId);
+        CREATE INDEX IF NOT EXISTS idx_runtime_token_issue_at ON runtime_token_issue (at);
+        -- One row once this server has moved to AWD_RUNTIME_TOKEN_SECRET; written by the operator, never by the site.
+        -- mark = runtimeTokenMark() of the secret (lib/platform-ai/config.ts): it does not give the secret away
+        CREATE TABLE IF NOT EXISTS runtime_token_signer (id INTEGER PRIMARY KEY CHECK (id = 1), since TEXT NOT NULL, mark TEXT NOT NULL);
+      `);
+    },
+  },
+  {
+    // Which account key a platform AI call came from. NULL = made before this, without a key, or the account is closed.
+    version: 87,
+    up(d) {
+      const cols = (d.prepare('PRAGMA table_info(platform_ai_request)').all() as { name: string }[]).map(c => c.name);
+      if (!cols.includes('keyId')) d.exec('ALTER TABLE platform_ai_request ADD COLUMN keyId INTEGER;');
+    },
+  },
+  {
     // Requests not to add the visible AI label, and their withdrawals (dev-board#3062): one row each, never changed,
-    // deleted by lib/label-request.ts. 83 is taken by other open changes.
+    // deleted by lib/label-request.ts.
     version: 84,
     up: d => d.exec(`
       CREATE TABLE IF NOT EXISTS visible_label_request (

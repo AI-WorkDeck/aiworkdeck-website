@@ -189,8 +189,8 @@
       "demoDisclaimer": "Gösterim amaçlı arayüz — gerçek müşteri verisi içermez"
     },
     "grant": {
-      "withDeadline": "{deadline} tarihinden önce kaydolun ve {amount} tutarında kayıt kredisi kazanın",
-      "noDeadline": "Kaydolun ve {amount} tutarında kayıt kredisi kazanın"
+      "withDeadline": "{deadline} tarihinden önce kaydolun: AI'yi denemek için {amount} ücretsiz. Sonra ihtiyaç duydukça yükleyin, abonelik gerekmez.",
+      "noDeadline": "AI'yi denemek için {amount} ücretsiz. Sonra ihtiyaç duydukça yükleyin, abonelik gerekmez."
     },
     "pricing": {
       "title": "Basit ve Şeffaf Fiyatlandırma",
@@ -202,15 +202,15 @@
         "perk1": "AGPLv3 lisansı altında tam çekirdek özellik seti, masaüstü uygulaması ücretsiz kullanılabilir",
         "perk2": "Yapay zekâ sohbeti, ses transkripsiyonu ve OCR platform tarafından tek elden sağlanır, ayrı tedarikçi hesabı gerekmez",
         "perk3": "Sabit %20 ödeme kanalı ücretlerini dengeler; sitemizde bakiye yüklemek en düşük maliyetlidir",
-        "perk4": "Kredi ile kullandıkça öde, kayıt kredisi dahil",
+        "perk4": "Kredi ile kullandıkça öde",
         "perk4Grant": "Kredi ile kullandıkça öde. {grant}",
         "cta": "Ücretsiz başlayın"
       },
       "teaser": {
-        "line": "Yapay zekâ kotası, pano, hazırlık alanı ve 3GB bulut depolama için ayda {price}.",
+        "line": "Yazılım ücretsiz. Kullandığınız AI kadar ödeyin.",
         "primary": "Pro avantajlarını keşfedin",
         "secondary": "Ücretsiz başlayın",
-        "introOffer": "Tanıtım fiyatı: İlk {months} ay {intro}/ay (normal {standard}/ay), ardından standart tarife, otomatik çekim yok."
+        "introOffer": "Personal Pro · 30 gün {intro} (ilk {months} sefer), sonra 30 günlüğü {standard}."
       },
       "internal": {
         "badge": "Önerilen",
@@ -303,7 +303,6 @@
       "ecosystem": "Beceri Ekosistemi",
       "charts": "Beceri Grafikleri",
       "forum": "Tartışmalar",
-      "membership": "Üyelik",
       "submitPlugin": "Eklenti Gönder",
       "allArticles": "Tüm makaleler",
       "quiz": "Hukuki Kişilik testi",
@@ -730,6 +729,7 @@
     "priceUnavailable": "Bu sitede ücretli gönderimler henüz açık değil. {terms}",
     "termsLink": "Koşullar, bölüm 6’ya bakın.",
     "submitFailed": "Gönderim başarısız oldu",
+    "serviceUnavailable": "Hizmet güncelleniyor, lütfen birazdan tekrar deneyin",
     "okMsg": "{id} v{version} alındı; şu anda inceleme kuyruğunda.",
     "networkError": "Ağ hatası, lütfen tekrar deneyin",
     "uploading": "Yükleniyor…",
@@ -788,6 +788,7 @@
     "submitBtn": "İncelemeye gönder",
     "okMsg": "{id} v{version} alındı. Artık inceleme kuyruğunda.",
     "submitFailed": "Gönderim başarısız oldu",
+    "serviceUnavailable": "Hizmet güncelleniyor, lütfen birazdan tekrar deneyin",
     "networkError": "Ağ hatası, lütfen tekrar deneyin",
     "reviewNotice": "Her paket, yayına alınmadan önce insan tarafından gerçekleştirilen bir güvenlik incelemesinden geçer ve platform tarafından imzalanır; bu genellikle 1-3 iş günü sürer. Sonuç, bu sayfanın altındaki \"Paket gönderimlerim\" bölümünde görünür; ayrıca hesabınızda kayıtlı bir e-posta adresi varsa size e-posta da gönderiyoruz.",
     "mineTitle": "Paket gönderimlerim",
@@ -886,6 +887,7 @@
       "progressThinking": "Düşünüyor, henüz çıktı yok — {seconds} sn geçti",
       "progressReasoning": "Derin düşünme — {chars} akıl yürütme karakteri, {seconds} sn geçti",
       "modelLabel": "Model",
+      "safetyRetentionNote": "Sağlayıcı, güvenlik incelemesi için içeriğin bir kısmını saklayabilir",
       "deepHint": "Derin düşünen modeller daha yavaş ama daha kapsamlıdır — lütfen sabırlı olun",
       "billingCharged": "Bu çalıştırma yaklaşık {amount} tuttu, bakiyenizden ödenir",
       "billingOnHouse": "Bu çalıştırma {amount} tutarındaydı — bakiye yetersiz, bu sefer bizden",
@@ -902,6 +904,7 @@
       "deleteConversation": "Konuşmayı sil",
       "publishedTag": "Yayında",
       "modelLabel": "Model",
+      "safetyRetentionNote": "Sağlayıcı, güvenlik incelemesi için içeriğin bir kısmını saklayabilir",
       "intro": "Yapay zekâya ne tür bir beceri istediğinizi anlatın. Önce temel soruları sorar, sonra eksiksiz bir taslak hazırlar. Konuşmalar otomatik kaydedilir — istediğiniz zaman geri gelebilirsiniz.",
       "starters": [
         "İş sözleşmelerini inceleyen bir beceri",
@@ -1119,7 +1122,8 @@
     "bqtScanHint": "Yalnızca doğrulanmış Baoqingtian avukatları içindir. Aylık Qingtian Coins, oturum açıldığında otomatik olarak verilir.",
     "bqtScanExpired": "QR kodunun süresi doldu",
     "bqtScanRefresh": "QR Kodunu Yenile",
-    "bqtScanBackPassword": "Parola / kod ile oturum açmaya geri dön"
+    "bqtScanBackPassword": "Parola / kod ile oturum açmaya geri dön",
+    "topUpNext": "{amount} yüklemeye devam etmek için giriş yapın"
   },
   "accountPage": {
     "postpaid": {
@@ -1140,7 +1144,10 @@
       "error": "Kaydedilemedi. Yeniden deneyin.",
       "terms": "Önce uygun hediyeler, sonra cüzdan, ardından dönem hediyeleri kadar kredi kullanılır. Pro için 3 GiB dahil abonelik hakları korunur. Yükleme ücretsizdir; depolama 30 gün üzerinden, indirme ve yeniden denemeler gönderilen baytlarla ücretlenir. Limit aşılınca yeni ücretli işler durur. 72 saatte uyarı; 120 saatte tam ödenmemişse yalnız bulutta bulunanlar dahil kişisel bulut verileri kalıcı silinir. Yerel dosyalara dokunulmaz. Kısmi ödeme süreyi sıfırlamaz; yüklemeler önce borcu kapatır. Her olayda nesne başına bir başarılı ücretsiz dışa aktarım vardır; başarısız trafik boyutun üç katıyla sınırlıdır. Ödeme silinenleri geri getirmez; yedekleme açıkça yeniden başlatılmalıdır.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Kullanılan alan",
+      "price": "Fiyat",
+      "rules": "Kurallar"
     },
     "devicesTitle": "Bağlı cihazlar",
     "devicesGuide": "Cihazlar, masaüstü uygulamasında veya Office eklentisinde oturum açtıktan sonra burada görünür. Erişimi iptal etmek cihazın bağlantısını keser; yeniden oturum açması gerekir. Mobil uygulama oturumları da Office eklentisi olarak listelenir.",
@@ -1171,9 +1178,9 @@
     "nextPage": "Sonraki",
     "rechargeTitle": "Cüzdanı yükle",
     "paymentResultTitle": "Ödeme sonucu",
-    "rechargeHint": "Bir tutar seçin ve WeChat QR kodu ile ödeyin; bakiyeniz onaylandığında güncellenir",
-    "rechargeHintRedirect": "Bir tutar seçin ve Stripe'ın ödeme sayfasında ödeyin; geri döndüğünüzde bakiyeniz hemen güncellenir",
-    "customAmount": "Özel tutar ({currency})",
+    "rechargeHint": "Bir tutar seçin ve WeChat QR kodu ile ödeyin; bakiyeniz onaylandığında güncellenir.",
+    "rechargeHintRedirect": "Bir tutar seçin ve Stripe'ın ödeme sayfasında ödeyin; geri döndüğünüzde bakiyeniz hemen güncellenir.",
+    "customAmount": "Diğer tutar",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Ödeme QR kodu oluştur",
     "rechargeCreateRedirect": "Ödemeye geç",
@@ -1208,7 +1215,6 @@
     "aiKeyLabel": "Sağlanan anahtar",
     "aiKeyDesktopHint": "Masaüstü uygulama, bağlandıktan sonra bu anahtarı otomatik olarak alır; ayrıca manuel yapılandırma için kopyalayabilirsiniz.",
     "purchasesTitle": "Satın almalarım",
-    "purchasesEmpty": "Henüz satın alma yok",
     "colItem": "Ürün",
     "colPrice": "Fiyat",
     "colPurchasedAt": "Satın alma tarihi",
@@ -1224,6 +1230,7 @@
     "earningsTotal": "Toplam",
     "earningsPending": "Bekliyor",
     "earningsSettled": "Tamamlandı",
+    "redeemAsk": "Hediye kodunuz var mı?",
     "redeemTitle": "Hediye kodu",
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeem": "Kullan",
@@ -1243,6 +1250,9 @@
       "bqt_recharge_via_bqt": "Baoqingtian hesapları Baoqingtian puanıyla öder; bu nedenle kredi hediye kodları geçerli değildir. Kod kullanılmadı.",
       "bqt_member": "Baoqingtian hesapları Baoqingtian üzerinden faturalandırılır ve Circle büro kodu bağlayamaz."
     },
+    "creditExpiry": "Son kullanma tarihleri",
+    "freeLeft": "AI'yi denemek için {total}, kalan {left}",
+    "freeFirst": "AI önce ücretsiz bakiyeyi, sonra yüklediğiniz parayı kullanır.",
     "rewardPortion": "{amount} kazançlardan veya hediyelerden",
     "nextExpiry": "{amount} {date} tarihinde sona eriyor",
     "membershipTitle": "Üyelik Seviyesi",
@@ -1295,7 +1305,7 @@
     "editProfile": "Profili düzenle",
     "nameDefaultBanner": "Adınızı ekleyin. Paylaşılan vakalarda iş arkadaşlarınız bunu görür",
     "nameDefaultBannerCta": "Ad ekle",
-    "statBalance": "Credits bakiyesi",
+    "statBalance": "Mevcut bakiye",
     "statSkills": "Yayınlanan Skill'ler",
     "statDownloads": "Toplam yükleme",
     "groupStart": "Başlayın",
@@ -1467,7 +1477,7 @@
       "details": "Planı ve avantajları görüntüle",
       "bqtSource": "Baoqingtian üyeliğinizle sağlanır",
       "bqtRenewHint": "Pro avantajları Baoqingtian üyeliğine dahildir. Üyeliği Baoqingtian uygulamasında yenileyin.",
-      "introEligible": "Başlangıç fiyatı geçerli ({remaining}/{total} ay kaldı)"
+      "introEligible": "İlk {total} seferin fiyatı için kalan hak: {remaining}."
     },
     "rechargeOrderDesc": "Cüzdan bakiyesi yükleme",
     "quotaSyncFailed": "Kota senkronizasyonu tamamlanmadı. Lütfen kısa süre içinde yenileyin.",
@@ -1522,8 +1532,8 @@
       "priorityHint": "DeepSeek kullanımı önce Baoqingtian puanlarınızdan ödenir; puanlar bitince otomatik olarak hesap bakiyeniz kullanılır. Diğer modeller ve hizmetler hesap bakiyenizi kullanır.",
       "fetchedAt": "{time} güncellendi"
     },
-    "rechargeProTip": "İpucu: Personal Pro şu an ayda {intro} (normal {monthly}/ay) olup 30 günde {monthlyCredits} Credits ve 3GB bulut içerir.",
-    "rechargeProTipCta": "[[price.intro]] ile Personal Pro Al ->",
+    "rechargeProTipCta": "Personal Pro'yu görün",
+    "paymentClosed": "Hesabınızla şu anda web sitesinde ödeme yapılamıyor. Mevcut bakiyenizi kullanmaya devam edebilirsiniz.",
     "dangerFactOneSite": "Satın aldığınız Skill, eklenti ve özellikler kurtarılamaz.",
     "ledgerRecordedAsDebt": "Borç olarak kaydedildi: {amount}"
   },
@@ -1570,6 +1580,7 @@
     "expiredTitle": "Ödeme henüz onaylanmadı",
     "newCode": "Yeni kod al",
     "failed": "Ödeme başarısız oldu",
+    "serviceUnavailable": "Hizmet güncelleniyor, lütfen birazdan tekrar deneyin",
     "retry": "Tekrar dene",
     "creating": "Sipariş oluşturuluyor…",
     "amountLabel": "Tutar"
@@ -1612,6 +1623,7 @@
     "retryInput": "Tekrar dene",
     "timeout": "Ödeme zaman aşımına uğradı, lütfen yeniden başlayın",
     "createFailed": "Sipariş oluşturulamadı",
+    "serviceUnavailable": "Hizmet güncelleniyor, lütfen birazdan tekrar deneyin",
     "networkError": "Ağ hatası"
   },
   "featureRequestPage": {
@@ -1781,8 +1793,40 @@
             "workaround": "[[brand]] hesabınızda oturum açmadıysanız (bu durumda hukuk veri tabanında arama yapılmaz), bakiyeniz tükendiyse, oturumunuzun süresi dolduysa, ağ bağlantısı yoksa veya arama hiçbir sonuç bulmazsa kanun hükümleri “doğrulanmamış” olarak işaretlenmeyebilir. Kanun hükümlerine dayanmadan önce asıl metinle karşılaştırın. Sonraki sürüm eksik işaretlerin çoğunu ekleyecek, ancak içeriği henüz asıl metinle karşılaştırmayacak."
           },
           {
-            "what": "Bir dosyayı açtıktan veya bir dosyaya geçtikten hemen sonra ya da bilgisayarınız yavaş yanıt verirken yazmaya başlarsanız ilk harfler, hatta bütün bir kelime girilmeyebilir veya açık olan başka bir dosyaya girip orada otomatik olarak kaydedilebilir. Hiçbir mesaj görünmez.",
-            "workaround": "Dosya değiştirdikten sonra önce metnin içine tıklayın ve yazdıklarınızı görene kadar bekleyip sonra devam edin. Eksik bir şey varsa açık olan diğer dosyalarınızı da kontrol edin. Sonraki sürüm bunu iyileştirecek."
+            "what": "Açık olan başka bir dosyaya geçtikten sonra, yazmadan önce metnin içine tıklayın ve yazdıklarınızın göründüğünü görünce devam edin. Önce metnin içine tıklamadan yazarsanız yazdıklarınız girilmez ve hiçbir mesaj görünmez. Nadir durumlarda, açık olan başka bir dosyaya girebilir. Bir dosyayı açtıktan hemen sonra veya bilgisayarınız yavaş yanıt verirken yazarsanız da ilk birkaç harf kaybolabilir.",
+            "workaround": "Eksik bir şey varsa açık olan diğer dosyalarınızı da kontrol edin. Sonraki sürüm bunu iyileştirecek."
+          },
+          {
+            "what": "Yapay zekâ bir belgeyi düzenlerken başka bir konuşmaya geçerseniz, bu sırada yapılan düzenlemelerin bir kısmı dosyaya yazılmayabilir ve bununla ilgili bir uyarı görmeyebilirsiniz.",
+            "workaround": "Başka bir konuşmaya geçmeden önce yapay zekânın bitirmesini bekleyin. Yapay zekânın değişikliklerini geri almak için konuşma değiştirmeden önce “Bu yapay zekâ çalıştırmasını geri al” seçeneğine tıklayın; aksi hâlde geri alma işlemi çalışmayabilir. Zaten başka bir konuşmaya geçtiyseniz, yapay zekânın yaptığını söylediği değişiklikleri dosyada kontrol edin."
+          },
+          {
+            "what": "Bir Word dosyasını [[brand:loc]] düzenleyip kaydettikten sonra, değiştirmediğiniz bazı içerikler kaybolabilir veya farklı görünebilir ve bununla ilgili bir uyarı görmeyebilirsiniz. Bilinen durumlar: çapraz başvurular; sayfa numarası, tarih veya başvuru numarasıyla başlayan bağlantılar; açıklamaların içindeki otomatik sayfa numaraları; tablolardaki formüller; bazı içindekiler tabloları; kapak sayfası başlığı gibi belge özelliklerinden doldurulan içerikler; sözleşme şablonlarındaki açılır liste seçimleri ve otomatik doldurulan metinler; üst bilgilerdeki tablolar; üst ve alt bilgilerdeki otomatik bölüm başlıkları; bölümden bölüme değişen üst veya alt bilgiler; dosyada zaten bulunan izlenen değişiklikler ve açıklamalar (eklenen metin normal metne dönüşebilir, silinen metin yeniden normal metin olarak geri gelebilir, biçimlendirme değişikliği kayıtları ve bazı açıklamalar kaybolabilir). Bir dosyayı okumak için açmak dosyayı değiştirmez; ancak dosya açıldığında bazı izlenen değişiklikler zaten normal metin olarak görünebilir. Bu nedenle Word veya WPS'te gördüğünüzü esas alın.",
+            "workaround": "Önemli bir Word dosyasını düzenlemeden önce aslının bir kopyasını kaydedin. Kaydettikten sonra bu yerleri asıl dosyayla karşılaştırın ve yanlış olanları düzeltin."
+          },
+          {
+            "what": "Aynı dosya masaüstü uygulamasında açıkken onu Word, Excel veya PowerPoint içindeki [[brand]] eklentisiyle düzenlerseniz, masaüstü uygulamasının otomatik kaydı eklentinin yazdıklarının üzerine yazabilir. Bir uyarı görmeyebilir ve bu düzenlemeleri geri getiremeyebilirsiniz.",
+            "workaround": "Bir dosyayı eklentiyle düzenlemeden önce aynı dosyayı masaüstü uygulamasında kapatın. Zaten bu şekilde çalıştıysanız, eklentinin yaptığı değişiklikleri dosyada kontrol edin."
+          },
+          {
+            "what": "Durum tespiti çalışma belgeleri dizinini, doğrulama planını veya eksikler listesini yeniden dışa aktardığınızda, “_交付件” klasöründeki aynı adlı dosyanın üzerine yazılır; elle yaptığınız değişiklikler de buna dahildir. Bir uyarı görmezsiniz.",
+            "workaround": "Bunlardan birini düzenlediyseniz, yeniden dışa aktarmadan önce dosyanın adını değiştirin."
+          },
+          {
+            "what": "Windows’ta bir projeyi sildikten sonra projenin sürüm geçmişi bilgisayarda kalır ve bir uyarı görmeyebilirsiniz.",
+            "workaround": "Sonraki bir sürüm bunu düzeltecek ve geride kalanları kaldıracak. O zamana kadar, bilgisayarı başkasına vermeden veya elden çıkarmadan önce bunu göz önünde bulundurun."
+          },
+          {
+            "what": "Windows’ta bilgisayarı kapatmadan, yeniden başlatmadan veya yeni bir sürüm yüklemeden önce [[brand]] uygulamasından çıkın.",
+            "workaround": "Bunlardan birini uygulama açıkken yaparsanız, nadir durumlarda uygulamanın bu bilgisayarda tuttuğu proje kayıtları zarar görebilir ve uygulama açılmayabilir ya da dosya listenizi göstermeyebilir. Kendi seçtiğiniz proje klasörlerine önceden kaydedilmiş dosyalar etkilenmez. “Geçici proje” içindeki dosyalar da bu bilgisayarda kalır, ancak uygulama bunları göstermeyebilir. Böyle bir durumda uygulamanın verilerini silmeyin, önce bizimle iletişime geçin."
+          },
+          {
+            "what": "İzlenen değişiklikler içeren bir Word dosyası hakkında yapay zekâya soru sorduğunuzda, dosya henüz kaydedilmemişse veya mesajınızda ek varsa, yapay zekâ bu değişikliklerle silinen maddeleri hâlâ geçerli sayabilir.",
+            "workaround": "Önce aslının bir kopyasını kaydedin, sonra dosyayı kaydedin, ek olmadan yeniden sorun ve yanıtı asıl metinle karşılaştırın."
+          },
+          {
+            "what": "Bir dosyada izlenen değişiklikler varsa ve dosyayı yapay zekâ okuduktan sonra kaydederseniz, silinen bir yerin yanındaki kayan resimler kaybolabilir, silinen dipnotlar, sonnotlar ve bütün hâlinde silinen tablo satırları da artık silinmiş olarak görünmeyebilir.",
+            "workaround": "Önce aslının bir kopyasını kaydedin ve kaydettikten sonra bu yerleri kontrol edin."
           },
           {
             "what": "Bir klasör yeniden adlandırıldıktan sonra eski adla yeni bir klasör oluşturursanız, yeniden adlandırılan klasörde zaten kullanılan bir adla dosya eklediğinizde bu adda bir dosya zaten var denebilir.",
@@ -1867,6 +1911,10 @@
           {
             "what": "Word bölmeniz 30 Aralık'tan önce açılmış ve o zamandan beri açık kalmışsa, başka bir bilgisayardan dosya çekmeden önce kapatıp yeniden açın.",
             "workaround": "Böyle eski bir bölmede aktarım sırasında yeniden tıklamak, aktarım ücretinin ikinci kez alınmasına yol açabilir; kaydedilmeyen aktarımın ücreti 7 gün sonra otomatik olarak iade edilir."
+          },
+          {
+            "what": "İzlenen değişiklikler içeren az sayıda dosyada, metnin içine tıkladığınızda, yazdığınızda veya yapay zekâyı kullandığınızda düzenleyici giderek yavaşlar, hatta uzun süre yanıt vermeyebilir. Kaydedip yeniden açmak sorunu gidermez ve dosyaya görünmeyen yer işaretleri eklenir; metniniz ve izlenen değişiklikler etkilenmez.",
+            "workaround": "Böyle bir dosyayı açtıktan sonra önce belgenin üstündeki araç çubuğuna bakın. “Satır içi işaretleme” yazan bir açılır liste varsa onu açın ve “Balonlarda değişiklikler” seçeneğini seçin. Yoksa “İnceleme” düğmesine tıklayın ve “İşaretleme görünümü” altında “Balonlarda değişiklikler” seçeneğini seçin. Metnin içine ancak bundan sonra tıklayın veya yazın. Dosyayı her açtığınızda yeniden seçmeniz gerekir. Bu seçimle, az sayıda dosyada paragraf biçimlendirmesine ait tek bir izlenen değişikliğin kaydı kaybolabilir. Düzenleyici zaten yanıt vermiyorsa önce birkaç dakika bekleyin ve düzelir düzelmez kaydedin. On dakika sonra hâlâ düzelmediyse uygulama genellikle normal yolla da kapatılamaz. Uygulamayı çıkmaya zorlayın ve yeniden açın. Mac’te Option+Komut+Esc tuşlarına basın, [[brand]] uygulamasını seçin ve “Çıkmaya Zorla” düğmesine tıklayın. Windows’ta Ctrl+Shift+Esc tuşlarına basarak Görev Yöneticisi’ni açın, “İşlemler” altında [[brand]] uygulamasını seçin ve “Görevi sonlandır” düğmesine tıklayın. Dosyayı yeniden açtıktan sonra, metnin içine tıklamadan önce yine “Balonlarda değişiklikler” seçeneğini seçin. Son otomatik kayıttan sonra yazdıklarınız kaybolur ve yeniden açtığınızda bir uyarı görünmeyebilir; lütfen dosyayı kontrol edin. Böyle bir dosyanın kaydedilmesi birkaç dakika sürebilir; kapatmadan önce kaydın tamamlanmasını bekleyin."
           }
         ]
       },
@@ -1936,7 +1984,7 @@
         "Diller: Japonca, Korece, Arapça veya desteklenen 20 dilden herhangi birine ayarlı bir Mac'te uygulama artık o dilde açılır ve «Sistemi takip et» çalışır. Düzenleyicideki «Kanıta Dayalı Yazım» paneli de uygulama dilini izler.",
         "Başlatma ve güncelleme: uygulamanın yerel hizmeti geç başlarsa, açılış sayfası ile Karşılama sayfasındaki son dosyalar ve model listesi, hizmet hazır olunca kendiliğinden yüklenir. Uygulama güncellemeleri yavaş bir indirme kaynağını bırakıp başka kaynağa geçer, başarısız bir arka plan denetimi artık «Güncelleme tamamlanmadı» göstermez ve geride kalan yükleyici temizlenir. Windows'ta kaldırma işlemi, uygulamanın sakladığı 600 MB'lık yükleyici kopyasını da siler.",
         "Ayrıca: planınızdaki bulut yedekleme alanı dolduğunda, yedekleme ayarları bunu ve yer açmanın yolunu söyler; uygulama da buluta her dakika sormayı bırakır. Çıkar çatışması denetimi sonuçları, iç kural kodları olmadan sade bir dille yazılır.",
-        "0.95.1: uluslararası sitede platform yapay zekâsı artık açık ağırlıklı modellerle çalışıyor: varsayılan olarak DeepSeek V4 modelleri, daha zor işler için Kimi K3. İstekler yalnızca veri saklamayan (sıfır veri saklama) sağlayıcılara gider ve hiçbir zaman Çin anakarasındaki sunuculardan geçmez. Yapay zekâ sohbeti yeniden çalışıyor.",
+        "0.95.1: uluslararası sitede platform yapay zekâsı artık açık ağırlıklı modellerle çalışıyor: varsayılan olarak DeepSeek V4 modelleri, daha zor işler için Kimi K3. O dönemde bu modellere yapılan istekler yalnızca sıfır veri saklama taahhüdü vermiş sağlayıcılara gidiyor ve hiçbir zaman Çin anakarasındaki sunuculardan geçmiyordu. Yapay zekâ sohbeti yeniden çalışıyor.",
         "0.95.2: uluslararası sitede, bakiyeniz yalnızca daha kısa bir yanıta yettiğinde yapay zekâ yanıtları artık hata vermiyor. Bir istek işlenemediğinde mesaj artık sorunun bakiyenizden mi yoksa bizim tarafımızdaki bir sorundan mı kaynaklandığını belirtiyor.",
         "Bilinen sorun: düzenleyicide yapılan izlenen değişiklikler, saat dilimi farkınız kadar kaymış bir saatle kaydedilir (örneğin Word'de bakıldığında Pekin saatiyle 8 saat geç); değişen metin ve yazar doğrudur. Düzeltme sonraki bir güncelleme için planlandı.",
         "Bilinen sorun: yorum eklenmiş metnin kenarında silme yapıp ardından geri alırsanız, yorum artık özgün metnini kapsamayabilir. Yorumun kendisi korunur. Düzeltme, motorun bir sonraki güncellemesiyle gelir.",
@@ -2132,7 +2180,8 @@
         "missingPlatform": "Bu sürümde {platform} derlemesi yok.",
         "allReleases": "Önceki sürümleri sürümler sayfasında bulun",
         "whatsNew": "Bu sürümdeki yenilikler",
-        "openSourceNote": "İndirdiğiniz şey Topluluk Sürümüdür: masaüstü uygulaması AGPLv3 altında açık kaynaklıdır ve kaynak kodu {repo} üzerinde barındırılır. Yapay zeka sohbeti, OCR ve transkripsiyon gibi premium özellikler ücretli üçüncü taraf hizmetleri çağırdığından önce Credit gerekir — faturalandırmanın nasıl çalıştığını {pricing} açıklar.",
+        "specDetailsAria": "Açık kaynak, kurulum ve dil ayrıntıları",
+        "openSourceNote": "İndirdiğiniz sürüm Community Edition'dır: masaüstü uygulaması AGPLv3 lisanslı açık kaynaktır ve kaynak kodu {repo} üzerindedir. AI sohbeti, metin tanıma ve döküm kullanıma göre ödenir; kayıtta verilen ücretsiz tutarla önce deneyebilirsiniz. Fiyatlar: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "fiyatlandırma sayfası",
         "bilingualNote": "Tek yükleyici tüm arayüz dillerini içerir. Yüklemeden sonra Ayarlar › Dil bölümünden değiştirin; arayüz, belge düzenleyici ve yapay zeka yanıtları da buna uyar. Ayrı bir İngilizce indirme yoktur.",
@@ -2141,7 +2190,8 @@
         "addinMac": "macOS yükleyicisi (.dmg)",
         "addinWin": "Windows yükleyicisi (.exe)",
         "addinWps": "WPS tek tıkla kurulum",
-        "addinNote": "macOS yükleyicisi Apple tarafından onaylanmıştır; macOS diğer uygulamalardaki verilere erişmek istediğinde \"İzin Ver\"e tıklayın. Windows'ta SmartScreen görünürse \"Yine de çalıştır\"ı seçin. WPS kurulum sayfası bu makinede WPS Office gerektirir; istenirse tarayıcının WPS Office'i açmasına izin verin."
+        "addinNote": "macOS yükleyicisi Apple tarafından onaylanmıştır; macOS diğer uygulamalardaki verilere erişmek istediğinde \"İzin Ver\"e tıklayın. Windows'ta SmartScreen görünürse \"Yine de çalıştır\"ı seçin. WPS kurulum sayfası bu makinede WPS Office gerektirir; istenirse tarayıcının WPS Office'i açmasına izin verin.",
+        "addinDetailsAria": "Office / WPS eklentisi kurulum ayrıntıları"
       },
       "login": {
         "title": "Masaüstü uygulamasını açın ve oturum açın",
@@ -2190,7 +2240,7 @@
     "colBonus": "Yükleme bonusu",
     "colBenefits": "Ayrıcalıklar",
     "benefitBadge": "Profilinizde kademe rozeti",
-    "benefitBonus": "Yüklemelerde ek %{bonus}‰ bonus",
+    "benefitBonus": "Yüklemelerde ek %{bonus}% bonus",
     "benefitEarlyAccess": "Yeni özelliklere erken erişim",
     "benefitSupportChannel": "Özel destek kanalı",
     "benefitNoneYet": "—",
@@ -2201,8 +2251,7 @@
     "yourStatusNext": "{name} seviyesine ulaşmak için {points} growth points daha",
     "yourStatusMax": "En üst seviyeye ulaştınız",
     "footerNote": "Yükleme bonusları hediye Kredi olarak tanımlanır, tanımlandıkları tarihten itibaren 24 ay geçerlidir ve nakde çevrilemez veya iade edilemez.",
-    "ctaTopup": "Şimdi bakiye yükle",
-    "yourStatusLoginHint": "Seviyenizi ve gelişim ilerlemenizi görmek için giriş yapın"
+    "ctaTopup": "Şimdi bakiye yükle"
   },
   "communityPage": {
     "eyebrow": "Community",
@@ -2345,9 +2394,7 @@
   "pricingPage": {
     "eyebrow": "Pricing",
     "title": "Fiyatlandırma",
-    "metaDescription": "Kullandıkça öde, aylık [[price.standard]] CNY karşılığında Personal Pro veya özel bir dağıtım. Pro, dönemsel Credits, sınırsız pano ve staging ile 3 GB kalıcı bulut depolama alanı içerir.",
-    "heroTitle": "Topluluk Sürümü ücretsiz. Kişisel Pro ayda {price}.",
-    "heroSubtitle": "Masaüstü uygulaması açık kaynaklı ve ücretsizdir; dosyalarınız bilgisayarınızda kalır. Pro, dönemlik Credits, 3 GB bulut alanı ve sınırsız pano ekler. Tek satın alma 30 gün geçerlidir, otomatik yenileme yoktur.",
+    "heroTitle": "Yazılım ücretsiz. Kullandığınız AI kadar ödeyin.",
     "why": {
       "title": "Proje açık kaynaksa neden ücretlidir?",
       "steps": [
@@ -2415,8 +2462,8 @@
       },
       "topup": {
         "q": "Kayıt kredisi tükendiğinde ne olur?",
-        "aWxpay": "Hesap sayfanızdan WeChat Pay ile istediğiniz tutarı yükleyin. Alt sınır yoktur ve hiçbir şey otomatik yenilenmez. Krediler daha sonra her çağrı başına tedarikçi ücreti × 1,2 oranında düşülür — kullandığınız kadar harcarsınız, gerisi yerinde kalır. Kendi sitemiz üzerinden yükleme en düşük kanal maliyetine sahiptir ve bunu öneriyoruz.",
-        "aStripe": "Hesap sayfanızdan Stripe ile istediğiniz tutarı yükleyin. Alt sınır yoktur ve hiçbir şey otomatik yenilenmez. Krediler daha sonra her çağrı başına tedarikçi ücreti × 1,2 oranında düşülür — kullandığınız kadar harcarsınız, gerisi yerinde kalır. Kendi sitemiz üzerinden yükleme en düşük kanal maliyetine sahiptir ve bunu öneriyoruz."
+        "aWxpay": "Ücretsiz tutar AI'yi denemek içindir, eklenti satın almak için değil. Hesap sayfanızdan WeChat Pay ile istediğiniz tutarı yükleyin. Alt sınır yoktur ve hiçbir şey otomatik yenilenmez. Krediler daha sonra her çağrı başına tedarikçi ücreti × 1,2 oranında düşülür — kullandığınız kadar harcarsınız, gerisi yerinde kalır. Kendi sitemiz üzerinden yükleme en düşük kanal maliyetine sahiptir ve bunu öneriyoruz.",
+        "aStripe": "Ücretsiz tutar AI'yi denemek içindir, eklenti satın almak için değil. Hesap sayfanızdan Stripe ile istediğiniz tutarı yükleyin. Alt sınır yoktur ve hiçbir şey otomatik yenilenmez. Krediler daha sonra her çağrı başına tedarikçi ücreti × 1,2 oranında düşülür — kullandığınız kadar harcarsınız, gerisi yerinde kalır. Kendi sitemiz üzerinden yükleme en düşük kanal maliyetine sahiptir ve bunu öneriyoruz."
       },
       "negotiate": {
         "q": "Fiyatlar pazarlığa açık mı?",
@@ -2433,7 +2480,7 @@
       },
       "vendors": {
         "q": "Üst akış hizmetlerinin maliyeti nedir?",
-        "a": "Birim fiyatlar, her tedarikçinin resmî fiyatlandırma sayfasında güncel olarak belirttiği fiyatlardır; kendi fiyat listemizi yayımlamıyoruz ve kredileriniz tedarikçi ücreti × 1,2 oranında düşülür. Bunlar uygulamanın çağırdığı dış hizmetlerdir ve resmî fiyatlandırma sayfalarıyla birlikte listelenmiştir."
+        "a": "Sağlayıcının fiyatının 1,2 katını alırız. Güncel fiyatlar:"
       }
     },
     "heroAside": "Yükleme bakiyesi saklanır. Abonelik kotası her dönemde sıfırlanır. İkisi ayrı ayrı izlenir.",
@@ -2443,73 +2490,50 @@
     "faqPricesBriefBody": "Kapalı kaynak dağıtım, tescilli eklentiler, SaaS işletimi veya resmi sertifika markalarına ihtiyacınız varsa, ticari lisanslama ve Certified programları hakkında bizimle görüşün. Çalışan sayısı tabloları ve OEM ayrıntıları e-posta sorgularına taşındı ve artık bu sayfada yer almıyor.",
     "faqPricesBriefCta": "Ticari lisanslama hakkında e-posta gönder",
     "creditsCrossLink": {
-      "before": "Kredilerin nasıl düşüldüğü ve her yapay zeka hizmetinin maliyeti için bkz.",
+      "before": "Fiyatlar nasıl hesaplanır:",
       "label": "SSS · Ücretlendirme mantığımız"
     },
     "openSource": {
-      "title": "Kullandıkça öde",
-      "price": "Ücretsiz başla",
-      "desc": "İhtiyacınız olduğunda yükleyin ve özellikleri tek tek açın.",
-      "perk1": "Yerel projeler, belge düzenleme ve dosya organizasyonu",
-      "perk2": "{topup} yükleme = 100 Credits, hizmet kullanımına göre ücretlendirilir",
-      "perk3": "Pano ve staging ayrı olarak açılır",
-      "perk4": "200MB geçici aktarım depolaması, alımdan sonra serbest bırakılır",
-      "agplTitle": "AGPL sınırları (kapsamlı değil)",
-      "agplCanLabel": "Yapabilirsiniz: ",
-      "agplCan": "araştırma, kişisel kullanım ve AGPL-3.0 yükümlülükleri altında kendi sunucunuzda barındırma/yeniden dağıtma (ilgili kaynak kodunun açıklanması dahil).",
-      "agplNeedLabel": "Ticari lisans gerektiren tipik durumlar: ",
-      "agplNeed": "WorkDeck veya türevlerini kapalı kaynaklı ürün/SaaS olarak sunmak; AGPL ağ etkileşimi açıklama gerekliliklerini karşılamadan ağ hizmetleri sağlamak; kapalı ticari teslimat için tescilli aynı süreç eklentileri/özelleştirmeleri göndermek; ticari markalar, sertifika markaları veya resmi Certified onayı gerektirmek.",
-      "agplFootnote": "Liste kapsamlı değildir; ayrıntılar repodaki legal/ klasöründedir (COMMERCIAL-LICENSE dahil). Sorular: [[support.main]].",
-      "agplLegalLink": "COMMERCIAL-LICENSE belgesini görüntüle",
-      "ctaSecondary": "Bakiye yükle ve kilidi aç"
+      "title": "Yükleme",
+      "desc": "Sona ermez. Kullandığınız kadar ödersiniz.",
+      "perk1": "{amount} ile 10 sayfalık yaklaşık {count} sözleşme incelenir."
     },
     "pro": {
-      "badge": "Önerilen",
       "title": "Personal Pro",
-      "price": "{monthly} / ay",
-      "trial": "Tek satın alma 30 gün geçerlidir. Otomatik yenileme yoktur.",
-      "perk1": "30 günde {monthlyCredits} kredi, her 7 günde en fazla {weeklyCredits}",
+      "price": "{monthly} / 30 gün",
+      "trial": "Otomatik yenileme yok.",
+      "perk1": "{monthly} değerinde AI kullanımı, haftada en çok {weekly}",
       "perk2": "Sınırsız pan geçmişi ve dosya hazırlama",
-      "perk3": "Paylaşımlı proje kataloğu ile 3 GB kalıcı bulut depolama",
-      "perk4": "Kullanımı, kalan hakkı ve sıfırlama zamanlarını görün",
       "excludes": "Dahil değildir: çok kullanıcılı firma planları, on-prem, kapalı kaynaklı ticari lisanslar, Certified dağıtımları; ücretli market Skills'leri her kayıt için faturalandırılır.",
-      "ctaPrimary": "Abone olmadan önce deneyin",
-      "ctaSecondary": "Personal Pro'yu edinin",
-      "footnote": "Hak her dönem sonunda sona erer ve nakit değildir. Cüzdan harcamalarını etkinleştirmediğiniz sürece ek kullanım durur. Sınırsız yerel özellikler bulut depolama sınırlarını kaldırmaz.",
+      "ctaSecondary": "Pro'yu alın",
+      "footnote": "Kullanılmayan AI sonraki döneme aktarılmaz. Bittiğinde, bakiyenizi kullanmayı seçmezseniz AI durur.",
       "checkout": {
-        "choosePlan": "Bir Pro planı seçin",
         "pay": "Öde:",
-        "monthly": "Aylık",
-        "perMonth": "/ ay",
-        "continue": "WeChat ile ödeyin",
         "creating": "Sipariş oluşturuluyor…",
         "scan": "WeChat Pay · Personal Pro",
-        "qrHint": "Erişim, ödemeden hemen sonra başlar. Tek seferlik satın alma — otomatik yenileme yok.",
-        "amountLabel": "Tutar",
+        "qrHint": "Erişim, ödemeden hemen sonra başlar.",
         "timeout": "Ödeme henüz onaylanmadı. Zaten ödeme yaptıysanız tekrar ödemeyin: Onaylandığında tutar otomatik olarak yansıtılır. Ödemediyseniz yukarıdaki kodu hâlâ tarayabilirsiniz.",
         "expired": "Bu kodun süresi doldu. Zaten ödeme yaptıysanız tekrar ödemeyin: Ödeme onaylandığında otomatik olarak işlenir. Ödemediyseniz lütfen yeni bir kod alın.",
         "expiredTitle": "Ödeme henüz onaylanmadı",
         "newCode": "Yeni kod al",
         "failed": "Sipariş oluşturulamadı",
+        "serviceUnavailable": "Hizmet güncelleniyor, lütfen birazdan tekrar deneyin",
         "retry": "Tekrar dene",
         "close": "Şimdi değil",
         "back": "Geri",
-        "terms": "Tek seferlik satın alma, otomatik yenileme yok. İadeler ve faturalar sözleşmeye göre yapılır.",
+        "terms": "İadeler ve faturalar sözleşmeye göre yapılır.",
         "comingSoon": "Pro satın alma şu anda kullanılamıyor",
         "successTitle": "Personal Pro'ya hoş geldiniz",
-        "successBody": "Ödeme başarılı. Personal Pro {date} tarihine kadar etkin. Cloud AI kullanılmaya devam edilebilir. Tek seferlik satın alma — otomatik yenileme yok.",
-        "successBodyPending": "Ödeme başarılı. Personal Pro etkin; bitiş tarihi için hesabınıza bakın. Cloud AI kullanılmaya devam edilebilir. Tek seferlik satın alma — otomatik yenileme yok.",
+        "successBody": "Ödeme başarılı. Personal Pro {date} tarihine kadar etkin. Cloud AI kullanılmaya devam edilebilir. Otomatik yenileme yok.",
+        "successBodyPending": "Ödeme başarılı. Personal Pro etkin; bitiş tarihi için hesabınıza bakın. Cloud AI kullanılmaya devam edilebilir. Otomatik yenileme yok.",
         "successAccount": "Pro planını görüntüle",
         "successDownload": "Projelere dön / İndir",
         "successPending": "Ödeme onaylanıyor…",
         "successUnknown": "Henüz ödeme sonucu yok. Ücret tahsil edildiyse kısa süre içinde hesap sayfanızı kontrol edin.",
-        "bqtRenewHint": "Pro avantajları Baoqingtian üyeliğine dahildir. Üyeliği Baoqingtian uygulamasında yenileyin.",
-        "introSummary": "İlk {months} ay {intro}/ay tanıtım fiyatı (normal {standard}/ay), otomatik yenileme yok.",
-        "valueSummary": "30 günde {monthlyCredits} Credits (7 günde maks. {weeklyCredits}) + 3GB bulut yedekleme + sınırsız pano"
+        "bqtRenewHint": "Pro avantajları Baoqingtian üyeliğine dahildir. Üyeliği Baoqingtian uygulamasında yenileyin."
       },
-      "introBadge": "İlk 3 Ay Fırsatı",
-      "introNote": "İlk {months} ay {intro}/ay, 4. aydan itibaren {standard}/ay (otomatik yenileme yok)",
-      "ctaIntro": "{price} ile Pro Başlat"
+      "introNote": "30 gün {intro} (ilk {months} sefer), sonra 30 günlüğü {standard}.",
+      "iphone": "iPhone'da alınırsa otomatik yenilenir."
     },
     "team": {
       "title": "Ayrılmış dağıtım",
@@ -2544,10 +2568,6 @@
     },
     "saasFaq": {
       "title": "SSS",
-      "trial": {
-        "q": "Deneme kuralları nelerdir?",
-        "a": "Yeni kullanıcı denemesi 14 gün veya 80 AI turudur, hangisi önce gelirse. İlerleme uygulama içinde görünürdür; denemeden sonra Personal Pro'ya yükseltebilir veya bulut AI gerektirmeyen yerel özellikleri kullanmaya devam edebilirsiniz (ürüne göre). Bir \"çağrı\" = kullanıcının başlattığı ve görüntülenebilir bir asistan sonucu döndüren bir AI turudur (tüm akış 1 sayılır); sonuçsuz başarısızlıklar ve salt yerel işlemler sayılmaz. Ayrıntılar satın alma/deneme sözleşmesine ve uygulama içi bildirimlere göredir."
-      },
       "seats": {
         "q": "Kullanıcı koltukları nasıl sayılır?",
         "a": "Personal Pro tek bir ücretli hesaptır. Hukuk bürosu ve kurum planları etkinleştirilen ücretli koltuk sayısına göre hesaplanır: 5 koltuk, 5 kişinin oturum açabileceği anlamına gelir."
@@ -2566,15 +2586,14 @@
       },
       "allowance": {
         "q": "Hak ile cüzdan bakiyesi arasındaki fark nedir?",
-        "a": "1 CNY, güncel hizmet fiyatlarıyla 1 Kredi satın alır. Pro, her 30 günde {monthlyCredits} Kredi içerir; dönem başından itibaren her 7 günde {weeklyCredits} ile sınırlıdır; son hafta dönemle birlikte biter. Hak devredilmez, kalıcı açılımlar satın alamaz ve çekilemez. Hak aşan cüzdan harcamaları için onay gerekir."
+        "a": "Yüklediğiniz para sona ermez ve kullandığınız kadar ödersiniz. Pro, her 30 gün için {monthly} değerinde AI kullanımı içerir, haftada en çok {weekly}; kullanılmayan kısım aktarılmaz."
       },
       "storage": {
         "q": "Aktarım depolaması ile bulut depolaması arasındaki fark nedir?",
         "a": "200MB geçici bir yer işgalidir, aylık trafik değildir. Teslimden sonra serbest bırakılır; teslim edilmeyen öğeler 30 gün sonra sona erer. Pro ayrı olarak 3GB kalıcı depolama içerir. Masaüstünüzdeki dosyalar, o masaüstünün çevrimiçi olmasını gerektirir. Süre sona erdikten sonra mevcut bulut dosyaları indirilebilir veya silinebilir, ancak yeni yüklemeler engellenir."
       },
       "intro": {
-        "q": "İlk {months} ay {intro}/ay kampanyası nasıl işler? Otomatik yenilenir mi?",
-        "a": "Hesabınızın ilk {months} aylık satın alımı (her biri 30 gün) {intro}/ay fiyatlıdır; 4. aydan itibaren {standard}/ay uygulanır. Tüm ödemeler tek seferliktir, otomatik yenilenmez."
+        "q": "Pro ne kadar? Otomatik yenilenir mi?"
       }
     },
     "deploymentBanner": {
@@ -2583,8 +2602,31 @@
       "body": "Sunucuları, personeli ve ilk yıl bütçesini ekip büyüklüğüne, model moduna ve isteğe bağlı hizmetlere göre tahmin edin.",
       "cta": "Dağıtım planlayıcısını aç"
     },
-    "heroSubtitleIntro": "Ücretsiz açık kaynak masaüstü çalışma alanı. Personal Pro ilk {months} ay {intro}/ay (normal {standard}/ay); Credits, 3GB bulut alanı ve sınırsız pano içerir. 30 günlük tek seferlik satın alım.",
-    "metaDescriptionIntl": "[[brand]] ücretsiz ve açık kaynaklıdır. Yapay zeka için bir USD cüzdanından kullandıkça ödeyin ya da kendiniz barındırıp kendi modellerinizi kullanın. Hukuk bürolarına özel kurulumlar ayrıca fiyatlandırılır."
+    "use": {
+      "title": "Ne kadar tutar",
+      "law": "Mevzuat veya dava araması",
+      "ocr": "Taranmış sayfa",
+      "asr": "Konuşmadan metne",
+      "company": "Şirket bilgisi",
+      "perCall": "Arama başına {price}",
+      "perPage": "Sayfa başına {price}",
+      "perHour": "Saat başına {price}",
+      "fromPrice": "{price} ve üzeri",
+      "ai": "AI sohbeti gerçek kullanıma göre ücretlendirilir ve uygulama her yanıttan sonra maliyeti gösterir.",
+      "rounded": "Tutarlar en yakın sente yuvarlanmıştır."
+    },
+    "panes": {
+      "orMore": "ve üzeri",
+      "never": "Sona ermez.",
+      "questions": "Yaklaşık {count} soru",
+      "law": "*veya* {count} mevzuat araması",
+      "contracts": "*veya* 10 sayfalık {count} sözleşme incelemesi",
+      "days": "30 gün",
+      "after": "İlk {months} seferde, sonra 30 günlüğü {standard}.",
+      "aiUse": "{monthly} değerinde AI kullanımı",
+      "weekly": "haftada en çok {weekly} kullanım",
+      "storage": "{size} bulut alanı"
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2721,7 +2763,7 @@
         "videoLoading": "Video yükleniyor…",
         "videoError": "Video şu anda oynatılamıyor; bağlantı yavaş olabilir ya da bağlantının süresi dolmuş olabilir.",
         "videoRetry": "Tekrar dene",
-        "introOffer": "Başlangıç fırsatı: Personal Pro ilk {months} ay ayda {intro} (normal {standard}/ay, otomatik yenileme yok) ->"
+        "introOffer": "Personal Pro · 30 gün {intro} (ilk {months} sefer), sonra 30 günlüğü {standard}. →"
       },
       "facts": {
         "license": "açık kaynak lisansı",
@@ -3220,6 +3262,10 @@
     "dataCreditsTitle": "Veri kaynakları",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Yapay zekâ modelleri için ülke tespiti, CC BY 4.0 lisanslı IP to Country Lite veritabanını kullanır."
+  },
+  "desktopUpdateNote": {
+    "wait": "Dosyalar arşivden çıkarılıyor veya içe aktarılıyorsa işlemin bitmesini bekleyin, ardından güncellemeden önce bir dakika daha bekleyin.",
+    "quit": "Yükleyiciyi çalıştırmadan önce [[brand]] uygulamasından çıkın."
   },
   "accountReady": {
     "title": "Hesabınız hazır",

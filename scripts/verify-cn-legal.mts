@@ -15,16 +15,21 @@ import { AI_MODELS_ABROAD, AI_MODELS_MAINLAND, aiModels, aiModelsPath } from '@/
 import { BAILIAN_CHAT_MODELS } from '@/lib/platform-ai/config';
 import { CN_ADDED, CN_FAQ_LOCAL, CN_FAQ_RETENTION, CN_FAQ_TRAINING, CN_TERMS_CHANGES, cnFaq, RETURNED_CONTENT } from '@/content/legal/returned-content-cn';
 import { DELETED_BACKUPS, withDeletedBackups } from '@/content/legal/deleted-backups';
+import { WECHAT_PAY } from '@/content/legal/wechat-pay';
+import { CLIENT_VERSION } from '@/content/legal/client-version';
+import { privacyNotice } from '@/content/legal/privacy-notice';
+import { longDate } from '@/lib/long-date';
 import { legalShownIn, legalShownNote } from '@/content/legal/shown-language';
 import { checkAiLabelDates } from '@/content/legal/ai-label-cn';
 import { checkLabelChoiceDates, labelTermsVersion } from '@/content/legal/label-choice-cn';
 import { cnAnnouncements } from '@/content/legal/later-updates-cn';
 import { checkModelCheckDates } from '@/content/legal/model-check-cn';
 import { cnCorrections, cnUpdateNote } from '@/content/legal/update-note-cn';
+import { FREE_CREDIT_RULE, withFreeCreditRule } from '@/content/legal/free-credit-rule';
 import { withPrivacyAdditions } from '@/content/legal/privacy-additions';
 import { versionLinks } from '@/content/legal/version-links';
 import { communityFaq } from '@/lib/community-faq';
-import { addDays, CN_AI_LABEL, CN_LABEL_CHOICE, CN_LEGAL_PUBLISHED_DATE, CN_MODEL_CHECK, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
+import { addDays, CLIENT_VERSION_FROM, CLIENT_VERSION_PUBLISHED_DATE, CN_AI_LABEL, CN_LABEL_CHOICE, CN_LEGAL_PUBLISHED_DATE, CN_MODEL_CHECK, CN_PRIVACY_NEW_DATE, FREE_CREDIT_RULE_DATE, MATTER_MEMORY_DATE, SITE_ID, WECHAT_PAY_DATE, WECHAT_PAY_PUBLISHED_DATE } from '@/lib/site-config';
 
 const cn = SITE_ID === 'cn';
 // The pages are read here outside Next, where this guard would refuse to load.
@@ -53,7 +58,7 @@ for (const lang of i18n.locales) {
         if (files[i]) assert.deepEqual((await loadLegalDoc(kind, lang, 'current')).doc, files[i], `${label}: the version in force is the file itself`);
         if (!cn) {
             const as = legalShownIn(lang);
-            assert.deepEqual(doc, as ? { ...(await loadLegalDoc(kind, as)).doc, shownIn: as } : kind === 'privacy' ? withPrivacyAdditions(files[i]!, lang) : files[i], `${label}: the international site shows its own text, and the additions to the privacy policy`);
+            assert.deepEqual(doc, as ? { ...(await loadLegalDoc(kind, as)).doc, shownIn: as } : kind === 'privacy' ? withPrivacyAdditions(files[i]!, lang) : withFreeCreditRule(files[i]!, lang), `${label}: the international site shows its own text, and the additions`);
             assert.equal(cnUpdateNote(kind, lang), undefined);
             assert.ok(versionLinks(kind, lang).every(l => !l.href.endsWith('/current')), `${label}: no link to the mainland version`);
             continue;
@@ -63,7 +68,7 @@ for (const lang of i18n.locales) {
             assert.deepEqual(doc, { ...(await loadLegalDoc(kind, shownIn)).doc, shownIn }, `${label}: shown in ${shownIn}`);
             assert.equal(referenceNotice, legalShownNote(lang));
         }
-        assert.ok(doc.effectiveLabel.includes(kind === 'privacy' ? DELETED_BACKUPS_DATE : CN_PRIVACY_NEW_DATE) && !files[i]!.effectiveLabel.includes(CN_PRIVACY_NEW_DATE), `${label}: dates`);
+        assert.ok(doc.effectiveLabel.includes(kind === 'privacy' ? CLIENT_VERSION_FROM : FREE_CREDIT_RULE_DATE) && !files[i]!.effectiveLabel.includes(CN_PRIVACY_NEW_DATE), `${label}: dates`);
         const note = cnUpdateNote(kind, lang)!;
         assert.ok(!/[{}]|undefined/.test(note + JSON.stringify(cnCorrections('zh').blocks.map(b => 'text' in b && b.text))) && note.includes(`(/${lang}/legal/privacy#corrections)`) && note.includes(`(/${lang}/legal/${kind}/current)`), `${label}: note`);
         assert.equal(versionLinks(kind, lang)[0].href, `/${lang}/legal/${kind}/current`);
@@ -77,6 +82,10 @@ for (const lang of i18n.locales) {
                 assert.equal((expected + JSON.stringify(old.highlights)).split(from).length, 2, `${label}: replaced text is in the old version once: ${from}`);
                 expected = expected.replace(from, () => to);
             }
+            const { before, text } = FREE_CREDIT_RULE[lang];
+            assert.equal(expected.split(before).length, 2, `${label}: the free-credit rule has its place`);
+            expected = expected.replace(before, () => text + before);
+            assert.ok(text.includes(FREE_CREDIT_RULE_DATE) && /赠送的 Credits|given to new users/.test(note), `${label}: the note names the rule`);
             assert.equal(JSON.stringify(doc.sections), expected, 'only the listed sentences change');
             assert.ok(!expected.includes('OpenRouter'), `${label}: the mainland platform AI is Bailian`);
             assert.ok(old.highlights.every((h, n) => CN_TERMS_CHANGES[lang]!.reduce((t, [from, to]) => t.replace(from, () => to), h) === doc.highlights[n]));
@@ -89,8 +98,16 @@ for (const lang of i18n.locales) {
         }
         const added = fillOpen(CN_ADDED[lang]!);
         for (const id of ['collect', 'retention'] as const) {
-            assert.deepEqual(rows(doc, id).slice(-added[id].length), added[id], `${label}: added rows in ${id}`);
-            assert.equal(rows(doc, id).length, rows(old, id).length + added[id].length + (id === 'retention' ? 2 : 0));
+            assert.deepEqual(rows(doc, id).slice(-added[id].length - 1), [...added[id], CLIENT_VERSION[lang][id]], `${label}: added rows in ${id}`);
+            assert.equal(rows(doc, id).length, rows(old, id).length + added[id].length + (id === 'retention' ? 2 : 0) + 1);
+            assert.equal(CLIENT_VERSION[lang][id].length, rows(old, id)[0].length, `${label}: as many cells as the table has`);
+        }
+        // The desktop version on account keys: in the general policy only, announced before it takes effect.
+        {
+            const [published, effective] = [CLIENT_VERSION_PUBLISHED_DATE, CLIENT_VERSION_FROM].map(d => longDate(d, lang)), named = /账户 Key 上记下最近一次的软件版本|records the latest software version on the account key/;
+            for (const text of [note.split('\n')[0], privacyNotice(lang)!.text]) assert.ok(text.includes(published) && text.includes(effective) && named.test(text), `${label}: software version`);
+            assert.ok(CLIENT_VERSION_FROM >= addDays(CLIENT_VERSION_PUBLISHED_DATE, 1) && privacyNotice(lang)!.text.includes(`(/${lang}/legal/privacy)`));
+            assert.ok(!named.test(cnUpdateNote('terms', lang)! + cnUpdateNote('mobile-privacy', lang)), `${label}: only the general policy has it`);
         }
         const recipients = rows(doc, 'third-parties'), extra = Object.values(added.recipients).flat();
         assert.equal(recipients.length, rows(old, 'third-parties').length + extra.length);
@@ -111,7 +128,7 @@ for (const lang of i18n.locales) {
 
         const mobile = [(await loadLegalDoc('mobile-privacy', lang, 'current')).doc, (await loadLegalDoc('mobile-privacy', lang)).doc].map(d => JSON.stringify(d));
         const catalogue = JSON.stringify(added.catalogue).slice(1, -1);
-        assert.ok(!mobile[0].includes(catalogue) && mobile[1].includes(catalogue) && mobile[1].includes(DELETED_BACKUPS_DATE));
+        assert.ok(!mobile[0].includes(catalogue) && mobile[1].includes(catalogue) && mobile[1].includes(WECHAT_PAY_DATE));
         // Files deleted on the computer stay in the cloud for up to 30 more days: one paragraph, one table cell, and nothing twice once the brand's own text has them.
         const { before, text, row: [from, to] } = DELETED_BACKUPS[lang], blocks = doc.sections.find(s => s.id === 'retention')!.blocks;
         const at = blocks.findIndex(b => 'text' in b && b.text === text), next = blocks[at + 1];
@@ -119,6 +136,20 @@ for (const lang of i18n.locales) {
         assert.ok(mobile[0].split(from).length === 2 && !mobile[1].includes(from) && mobile[1].split(to).length === 2, `${label}: deleted backup files on the mobile page`);
         assert.deepEqual(withDeletedBackups(doc, lang), doc, `${label}: added once`);
         assert.ok([note, cnUpdateNote('mobile-privacy', lang)!, cnUpdateNote('terms', lang)!].map(n => /保留 30 天|30 more days/.test(n)).join() === 'true,true,false', `${label}: the note names it`);
+        // Paying with WeChat in the mainland Android app: the same words as the general policy, on the mobile page only, announced before it takes effect.
+        const phone = (await loadLegalDoc('mobile-privacy', lang)).doc, wechat = WECHAT_PAY[lang], recipientTexts = phone.sections.find(s => s.id === 'recipients')!.blocks.map(b => 'text' in b ? b.text : '');
+        assert.deepEqual(rows(phone, 'data').at(-1), wechat.row, `${label}: WeChat Pay data on the mobile page`);
+        assert.deepEqual(wechat.row.slice(1), rows(old, 'collect').find(r => /openid/.test(r[1]))!.slice(1, 3), `${label}: the same data as in the general policy`);
+        const tenpay = rows(old, 'third-parties').find(r => /微信支付|WeChat Pay/.test(r[0]))!;
+        for (const cell of tenpay) assert.ok(wechat.recipients[0].toLowerCase().includes(cell.toLowerCase()), `${label}: the same recipient as in the general policy: ${cell}`);
+        assert.deepEqual(recipientTexts.slice(1, 3), wechat.recipients, `${label}: WeChat Pay paragraphs follow the hosting and mail providers`);
+        assert.ok(/检查手机是否安装了微信|checks whether WeChat is installed/.test(wechat.recipients[1]) && wechat.recipients[1].endsWith('https://support.weixin.qq.com/cgi-bin/mmsupportacctnodeweb-bin/pages/RYiYJkLOrQwu0nb8'));
+        assert.ok(!/Open SDK/.test(mobile[0] + JSON.stringify(doc)), `${label}: not in the version in force, nor in the general policy`);
+        assert.ok(WECHAT_PAY_DATE >= addDays(WECHAT_PAY_PUBLISHED_DATE, 1), 'announced before it takes effect');
+        const [published, effective] = [WECHAT_PAY_PUBLISHED_DATE, WECHAT_PAY_DATE].map(d => longDate(d, lang)), announced = privacyNotice(lang)!;
+        for (const text of [cnUpdateNote('mobile-privacy', lang)!.split('\n')[0], announced.text]) assert.ok(text.includes(published) && text.includes(effective) && /Open SDK/.test(text) && !/[{}]/.test(text), `${label}: what changed and from when`);
+        assert.ok(announced.date === CLIENT_VERSION_PUBLISHED_DATE && announced.text.includes(`(/${lang}/legal/mobile-privacy)`), `${label}: announcement on the updates page`);
+        assert.ok(!/Open SDK/.test(note + cnUpdateNote('terms', lang)), `${label}: only the mobile page has the note`);
         assert.ok(/自动分类|automated triage/.test(mobile[0]) && !/自动分类|automated triage/.test(mobile[1]));
         const answers = communityFaq(lang).sections.flatMap(s => s.items);
         assert.equal(answers.find(a => a.id === 'retention')!.a, CN_FAQ_RETENTION[lang]);
@@ -173,7 +204,7 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
 // The update with the clause on AI labels, by Beijing time: nothing before its publication, then a notice period, then in force.
 {
     const [published, effective] = ['2027-01-11', '2027-01-20'];
-    for (const [bad, message] of [[[published, ''], /同时填写/], [['', effective], /同时填写/], [[published, addDays(published, 7)], /完整的七天/], [[CN_LEGAL_PUBLISHED_DATE, effective], /不能早于/], [[addDays(DELETED_BACKUPS_DATE, -1), effective], /不能早于/],
+    for (const [bad, message] of [[[published, ''], /同时填写/], [['', effective], /同时填写/], [[published, addDays(published, 7)], /完整的七天/], [[CN_LEGAL_PUBLISHED_DATE, effective], /不能早于/], [[addDays(WECHAT_PAY_DATE, -1), effective], /不能早于/],
         ...['2027/01/11', '2027-1-11', '2027-02-30', '2027-02-29', '2027-04-31', '2027-13-40', '20270111'].flatMap(date => [[[date, '2027-12-01'], /有效的/], [[published, date], /有效的/]])] as [[string, string], RegExp][]) {
         assert.throws(() => checkAiLabelDates({ published: bad[0], effective: bad[1] }), (e: Error) => /CN_AI_LABEL/.test(e.message) && message.test(e.message), `refused dates: ${bad}`);
     }
@@ -220,6 +251,9 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
         const labels = JSON.stringify(label);
         for (const text of zh ? ['AI生成内容', 'AI 生成内容，请核实后使用。', 'AI生成内容仅供参考，不构成正式意见，请自负责任使用。', '服务提供者名称和内容编号', '请你仔细阅读并理解本条关于生成合成内容标识的方法、样式和相关管理要求', '你使用自己的 API 密钥接入的模型或者在本机运行的模型时，我们不为其回答添加第（1）、（2）、（3）、（5）项标识']
             : ['AI-generated content', 'Verify before use.', 'Use at your own risk.', 'a content number', 'Please read this clause carefully', 'through your own API key or a model that runs on your own computer, we do not add']) assert.ok(labels.includes(text), `${lang}: ${text}`);
+        const item1 = label.map(b => 'text' in b ? b.text : '').filter(t => /^(（1）|\(1\))/.test(t));
+        assert.deepEqual(item1, [zh ? '（1）苹果和安卓客户端个人助理的每条回答附有“AI生成内容”字样；' : '(1) every answer of the personal assistant in the iOS and Android apps carries the words "AI-generated content";'], `${lang}: item 1 names only the apps in the stores that show the words`);
+        assert.ok(!/小程序|鸿蒙|mini program|HarmonyOS/.test(labels), `${lang}: not the mini program and HarmonyOS, whose public versions do not show the words or cannot be checked`);
         assert.ok(!labels.includes('京微资易') && !JSON.stringify(on).includes('您'), `${lang}: no second company in the terms, one form of address`);
 
         const mobile = on.docs['mobile-privacy new'].doc, mobileWas = off.docs['mobile-privacy new'].doc;
@@ -227,7 +261,7 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
         assert.equal(undo(JSON.stringify(mobile.sections), zh ? ['有效订阅或已开通的按量使用权限', '有效订阅'] : [words.paid, 'an active subscription'], zh ? [words.training, ''] : [` ${words.training}`, '']), JSON.stringify(mobileWas.sections), `${lang}: only two places of the phone text change`);
         assert.ok(JSON.stringify(blocksOf(mobile, 'assistant')).includes(words.paid) && JSON.stringify(doc).includes(words.app) && JSON.stringify(doc).includes(words.adult));
         assert.deepEqual({ ...mobile, effectiveLabel: '', sections: [] }, { ...mobileWas, effectiveLabel: '', sections: [] });
-        for (const [a, b, from] of [[doc, was, CN_PRIVACY_NEW_DATE], [mobile, mobileWas, DELETED_BACKUPS_DATE]] as const) { assert.ok(b.effectiveLabel.includes(from)); assert.equal(a.effectiveLabel, b.effectiveLabel.replace(from, effective)); assert.ok(a.effectiveLabel.includes(effective)); }
+        for (const [a, b, from] of [[doc, was, FREE_CREDIT_RULE_DATE], [mobile, mobileWas, WECHAT_PAY_DATE]] as const) { assert.ok(b.effectiveLabel.includes(from)); assert.equal(a.effectiveLabel, b.effectiveLabel.replace(from, effective)); assert.ok(a.effectiveLabel.includes(effective)); }
 
         for (const v of ['new', 'current']) assert.deepEqual(on.docs[`privacy ${v}`], off.docs[`privacy ${v}`], `${lang}: the general privacy text does not change`);
         for (const x of [on, after]) assert.deepEqual([x.notes[1], x.links[1], x.general], [off.notes[1], off.links[1], off.general], `${lang}: nor do its note, link and earlier version`);
@@ -270,9 +304,17 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
     assert.throws(() => checkModelCheckDates({ published: CN_LEGAL_PUBLISHED_DATE, effective }), /不能早于/);
     checkModelCheckDates({ published, effective });
     // Published after the paragraph on what the AI remembers in a matter, also when that date moves.
-    for (const memory of [MATTER_MEMORY_DATE, addDays(MATTER_MEMORY_DATE, 11)]) {
+    for (const memory of [MATTER_MEMORY_DATE, WECHAT_PAY_DATE, addDays(MATTER_MEMORY_DATE, 11)]) {
         const check = (days: number) => checkModelCheckDates({ published: addDays(memory, days), effective: addDays(memory, days + 1) }, memory);
         for (const days of [-1, 0]) assert.throws(() => check(days), (e: Error) => e.message.includes(`CN_MODEL_CHECK 的发布日（${addDays(memory, days)}）`) && e.message.includes(`MATTER_MEMORY_DATE（${memory}）`), `${days} days from ${memory}`);
+        if (cn && memory >= WECHAT_PAY_DATE && addDays(memory, 1) <= CLIENT_VERSION_FROM) assert.throws(() => check(1), /CLIENT_VERSION_FROM/, 'the day after, but not after the software version update is in force');
+        else if (memory >= WECHAT_PAY_DATE) check(1);
+        else assert.throws(() => check(1), /WECHAT_PAY_DATE/, 'the day after, but before the WeChat Pay update is in force');
+    }
+    // Published after the day the software version update takes effect: the note at the top then names only this update.
+    if (cn) {
+        const check = (days: number) => checkModelCheckDates({ published: addDays(CLIENT_VERSION_FROM, days), effective: addDays(CLIENT_VERSION_FROM, days + 1) });
+        for (const days of [-1, 0]) assert.throws(() => check(days), (e: Error) => e.message.includes(`CN_MODEL_CHECK 的发布日（${addDays(CLIENT_VERSION_FROM, days)}）`) && e.message.includes(`CLIENT_VERSION_FROM（${CLIENT_VERSION_FROM}）`), `${days} days from ${CLIENT_VERSION_FROM}`);
         check(1);
     }
     Object.assign(CN_MODEL_CHECK, { published, effective: published });
@@ -284,15 +326,15 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
     // Every new piece, and what stood there before. Taking them out again must give back the old text to the letter.
     const undo = {
         zh: {
-            privacy: [['、回答的内容编号、处置结果', '、处置结果'], ['、由规则还是模型作出判断', ''], ['提问先按规则检查，规则已能确定应当拦截的直接拦截；其余提问和助理的全部回答，我们会将该条正文经阿里云百炼发送给平台使用的大模型，由其判断是否违法，不另外附带历史对话、账户信息、项目资料或文件。', ''],
+            privacy: [['、回答的内容编号（如有）、处置结果', '、处置结果'], ['、由规则还是模型作出判断', ''], ['提问先按规则检查，规则已能确定应当拦截的直接拦截；其余提问和助理的全部回答，我们会将该条正文经阿里云百炼发送给平台使用的大模型，由其判断是否违法，不另外附带历史对话、账户信息、项目资料或文件。', ''],
                 ['提问命中规则，或提问、回答经平台使用的大模型判断为违法内容时，会', '提问或回答命中规则时，会'], ['只处理单条内容：提问先按规则、再由大模型判断，规则已能确定应当拦截的不再交给大模型；回答由大模型判断。检查不用于', '只按规则处理单条内容，不用于'],
-                ['；判断个人助理内容是否违法时，为该条提问或回答的正文', ''], ['（包括生成回答，以及判断个人助理的提问和回答是否违法）', '']],
+                ['；判断个人助理内容是否违法时，为该条提问或回答的正文', ''], ['（包括生成回答，以及判断个人助理的提问和回答是否违法）', ''], ['收件箱连不上或暂时限制接收时，', '收件箱连不上时，']],
             mobile: [['为履行法定的内容安全义务，我们还会将你的当次提问和助理的该条回答的正文分别发送至阿里云百炼，由平台使用的大模型判断是否违法，不另外附带历史对话、账户信息、项目摘要或文件；提问按规则已能确定应当拦截的不再发送。', '']],
         },
         en: {
-            privacy: [['the content number of the answer, outcome', 'outcome'], ['whether a rule or a model decided, ', ''], ['Questions are first checked by rules, and a question the rules already settle must be blocked is blocked directly. We send the text of every other question and of every answer through Alibaba Cloud Model Studio to the large language model used by the platform, which judges whether it is illegal; we do not attach conversation history, account information, project materials or files. ', ''],
+            privacy: [['the content number of the answer (if it has one), outcome', 'outcome'], ['whether a rule or a model decided, ', ''], ['Questions are first checked by rules, and a question the rules already settle must be blocked is blocked directly. We send the text of every other question and of every answer through Alibaba Cloud Model Studio to the large language model used by the platform, which judges whether it is illegal; we do not attach conversation history, account information, project materials or files. ', ''],
                 ['Questions that match a rule, and questions or answers that this model judges to be illegal, are', 'Questions or answers that match a rule are'], ['look at individual messages only: a question first by rules and then by a large language model, unless the rules already settle that it must be blocked; an answer by the model. The checks are not used', 'apply rules to individual messages only and are not used'],
-                ['; to judge whether personal assistant content is illegal, the text of that question or answer', ''], [' (including generating answers and judging whether questions and answers of the personal assistant are illegal)', '']],
+                ['; to judge whether personal assistant content is illegal, the text of that question or answer', ''], [' (including generating answers and judging whether questions and answers of the personal assistant are illegal)', ''], ['cannot be reached or is limiting submissions, the content', 'cannot be reached, the content']],
             mobile: [[" To meet our legal content-safety obligations, we also send the text of your current question and, separately, the text of the assistant's answer to Alibaba Cloud Model Studio, where the large language model used by the platform judges whether it is illegal. We do not attach conversation history, account information, project summaries or files, and we do not send a question that the rules already settle must be blocked.", '']],
         },
     };
@@ -311,7 +353,7 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
         const as = legalShownIn(lang) ?? lang as 'zh' | 'en', zh = as === 'zh';
         for (const [kind, pairs, n] of [['privacy', undo[as].privacy, 1], ['mobile-privacy', undo[as].mobile, 2]] as const) {
             const now = on.docs[`${kind} new`].doc, was = off.docs[`${kind} new`].doc;
-            assert.equal(now.effectiveLabel, was.effectiveLabel.replace(DELETED_BACKUPS_DATE, effective)); assert.ok(now.effectiveLabel.includes(effective));
+            assert.equal(now.effectiveLabel, was.effectiveLabel.replace(kind === 'privacy' ? CLIENT_VERSION_FROM : WECHAT_PAY_DATE, effective)); assert.ok(now.effectiveLabel.includes(effective));
             assert.deepEqual(without({ ...now, effectiveLabel: was.effectiveLabel }, pairs, `${lang} ${kind}`), was, `${lang}: ${kind}: only the listed places change`);
             assert.deepEqual(on.docs[`${kind} current`].doc, was, `${lang}: ${kind}: the old version`);
             const path = `(/${lang}/legal/${kind}/current)`;
@@ -327,9 +369,13 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
         // The list: one paragraph, one more use of the default model, and the date.
         const list = on.models!, old = off.models!, day = zh ? '2027 年 1 月 7 日' : '7 January 2027';
         assert.ok(list.updated.includes(zh ? '2027 年 1 月 6 日' : '6 January 2027') && 'text' in list.blocks[2] && list.blocks[2].text.includes(day) && list.blocks[2].text.includes('Qwen3.8-Flash') && AI_MODELS_MAINLAND.includes(CONTENT_CHECK_MODEL));
-        assert.deepEqual(JSON.parse(JSON.stringify(list.blocks.filter((_, i) => i !== 2)).replace(zh ? '；个人助理内容检查' : '; content checks of the personal assistant', '')), old.blocks, `${lang}: the rest of the list`);
+        assert.deepEqual(JSON.parse(JSON.stringify(list.blocks.filter((_, i) => i !== 2)).replace(zh ? `；个人助理内容检查（自 ${day}起）` : `; content checks of the personal assistant (from ${day})`, '')), old.blocks, `${lang}: the rest of the list`);
         const news = on.announcement!, text = news.paragraphs.join();
         assert.ok(news.date === published && text.includes(day) && ['privacy', 'mobile-privacy', 'ai-models'].every(p => text.includes(`(/${lang}/legal/${p})`)) && !/[{}]|undefined/.test(text) && /现行版本|current versions/.test(text) && !/现行版本|current versions/.test(after.announcement!.paragraphs.join()), `${lang}: announcement`);
+
+        // Until it takes effect, no text that everyone reads may say that the check is already running.
+        for (const n of [1, 2]) assert.ok(on.notes[n]!.includes(zh ? '写明自生效日起，' : 'from the effective date'), `${lang}: note ${n} says from when`);
+        assert.ok(on.notes[1]!.includes(zh ? '检查日志自生效日起增加' : 'From the same date, the check logs') && text.includes(zh ? `自 ${day}起，手机端个人助理` : `from ${day} a large language model`), `${lang}: the check starts on its date`);
 
         // Both updates change the phone text. The model check may take effect while the other one is still announced.
         const label = ['2027-01-04', '2027-01-20'], only = async (iso: string) => { at(iso); return (await state(lang)); };

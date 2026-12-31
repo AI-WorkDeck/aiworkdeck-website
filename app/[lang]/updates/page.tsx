@@ -103,6 +103,9 @@ export default async function UpdatesPage({
                         {t.releasesLink} ↗
                     </Link>}
                 </div>
+                <p className="mt-3 text-sm leading-relaxed text-neutral-gray-medium">
+                    {dict.desktopUpdateNote.wait}<br />{dict.desktopUpdateNote.quit}
+                </p>
             </PageHero>
 
             <div className="container mx-auto max-w-4xl px-4 pt-10 md:px-8">
@@ -139,7 +142,7 @@ export default async function UpdatesPage({
                             </div>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-sm leading-relaxed text-neutral-gray-medium">{notice.text}</p>
+                            <p className="text-sm leading-relaxed text-neutral-gray-medium"><Inline text={notice.text} /></p>
                         </CardContent>
                     </Card>
                 )}

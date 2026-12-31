@@ -28,8 +28,8 @@
       "withdrawnOn": "Consent withdrawn on {date}."
     },
     "termsUpdate": {
-      "title": "La Política de Privacidad ha cambiado",
-      "change": "Qué ha cambiado: la Política de Privacidad indica ahora dónde se guarda lo que la AI recuerda en un asunto y que un hábito personal que menciona el nombre o los números del asunto se guarda en la memoria de ese asunto, donde los demás miembros del proyecto, salvo los clientes, pueden verlo. También explica cómo nuestro servidor averigua tu país o región a partir de la dirección de una solicitud para decidir qué modelos de IA puede ofrecer: solo conserva el código del país, junto con tu número de cuenta y la hora, en memoria, durante un máximo de 6 horas.",
+      "title": "Los Términos del Servicio y la Política de Privacidad han cambiado",
+      "change": "Qué ha cambiado: la Política de Privacidad indica ahora dónde se guarda lo que la AI recuerda en un asunto y que un hábito personal que menciona el nombre o los números del asunto se guarda en la memoria de ese asunto, donde los demás miembros del proyecto, salvo los clientes, pueden verlo. También explica cómo nuestro servidor averigua tu país o región a partir de la dirección de una solicitud para decidir qué modelos de IA puede ofrecer: solo conserva el código del país, junto con tu número de cuenta y la hora, en memoria, durante un máximo de 6 horas. También han cambiado los Términos del Servicio: los Credits que se regalan a los nuevos usuarios al registrarse solo sirven para probar la IA y otros servicios que se cobran por uso; no permiten comprar funciones, plugins ni Skills. Los Credits regalados anteriormente no se ven afectados.",
       "agreeBody": "Si eliges «Aceptar», aceptas los {terms} vigentes y confirmas que has leído la nueva {privacy}.",
       "declineBody": "También puedes decidirlo más tarde: solo tienes que aceptar antes de hacer un nuevo pago en el sitio web. Todo lo demás sigue funcionando.",
       "required": "Elige «Aceptar» antes de pagar en el sitio web. Todo lo demás sigue funcionando.",

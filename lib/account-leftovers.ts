@@ -6,6 +6,7 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 import { CLEARED_REQUEST, CLOSED_SENDER, THROTTLE_PREFIX } from './account-request-policy';
 import { withTransaction } from './db';
+import { SITE_ID } from './site-config';
 
 /**
  * 注销时要处理的行和文件。注销（lib/account-deletion.ts）与补清脚本
@@ -50,6 +51,8 @@ const RULES: Rule[] = [
   remove('ai_turn_ledger', 'accountId = @id'),
   // 登录凭据、开发者资料与外部绑定。快照按绑定的外部编号存，要排在绑定行之前；仍被别的账户绑定的不删
   remove('api_keys'),
+  // 签发记录：国际站删除；国内站只去掉账户编号，其余留满 12 个月（lib/platform-ai/auth.ts）。置空而不用占位值，免得和别的记录连起来
+  SITE_ID === 'intl' ? remove('runtime_token_issue') : { table: 'runtime_token_issue', action: 'unlink', where: 'userId = @id', set: "userId = ''" },
   remove('password_credential'),
   remove('password_setup_ticket'),
   remove('developer_profile'),
@@ -77,6 +80,8 @@ const RULES: Rule[] = [
   unlink('team_invite', 'createdBy'),
   unlink('team_usage_daily', 'accountId'),
   unlink('team_project_daily', 'accountId'),
+  unlink('team_usage_daily_device', 'accountId'),
+  unlink('team_project_daily_device', 'accountId'),
   remove('vault_idempotency', 'accountId = @id'),
   unlink('forum_reports', 'reporterUserId'),
   // 付费与计量记录：保留，不再指向本人
@@ -100,6 +105,8 @@ const RULES: Rule[] = [
   unlink('or_generation'),
   unlink('postpaid_shadow_event'),
   unlink('postpaid_shadow_meter'),
+  // 平台 AI 用量是从哪把账户 Key 来的（迁移 87）：留着会把同一个人的调用、和签发记录连起来
+  clear('platform_ai_request', 'keyId = NULL', 'keyId IS NOT NULL'),
   // 留存行里的返回内容，以及订单上的付款人 openid（虚拟支付单另存在 providerRef，未付的单还要凭它查单，不动）
   clear('gateway_request', 'responseJson = NULL', 'responseJson IS NOT NULL'),
   clear('orders', 'payerOpenid = NULL', 'payerOpenid IS NOT NULL'),

@@ -5,7 +5,7 @@ import type { Locale } from '@/i18n-config';
 import { isDate, longDate } from '@/lib/long-date';
 import { laterNote } from './later-updates-cn';
 import { fillOpen, requireFilled } from './open-values';
-import { CN_LEGAL_PUBLISHED_DATE, CN_MAIL_MOVED_DATE, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
+import { CLIENT_VERSION_FROM, CLIENT_VERSION_PUBLISHED_DATE, CN_LEGAL_PUBLISHED_DATE, CN_MAIL_MOVED_DATE, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, FREE_CREDIT_RULE_DATE, MATTER_MEMORY_DATE, SITE_ID, WECHAT_PAY_DATE, WECHAT_PAY_PUBLISHED_DATE } from '@/lib/site-config';
 import { legalShownIn } from './shown-language';
 import type { LegalSection } from './types';
 import type { LegalPage } from './version-links';
@@ -17,7 +17,7 @@ import { currentVersionPath } from './version-links-cn';
  */
 const TEXT: Record<'zh' | 'en', { note: string; title: string; corrections: string[] }> = {
     zh: {
-        note: '更新日期：{published}；生效日期：{effective}。本次更正了服务器日志、联网服务返回结果、产品反馈处理和出境情形的说明，补充了云端使用记录的说明，补充了保存期限，并写明自生效日起用 AI 协助归类产品反馈；详见[更正说明]({corrections})，生效前适用[现行版本]({current})。',
+        note: '更新日期：{published}；生效日期：{effective}。本次更正了服务器日志、联网服务返回结果、产品反馈处理和出境情形的说明，补充了云端使用记录的说明，补充了保存期限，并写明自生效日起用 AI 协助归类产品反馈；详见[更正说明]({corrections})，生效前适用[此前版本]({current})。',
         title: '更正说明',
         corrections: [
             '{published}更正：2026 年 12 月 24 日以前，你使用 Office 插件或通过接口（API）调用云端 AI 时，部分提问、AI 回答和对话标题的文字曾写入我们的服务器运行日志，表格搜索文字和查找词也可能曾写入；删除会话时，日志里的这些文字没有同时删除。案件库自动标签功能的部分 AI 结果也曾写入。除表格搜索文字和查找替换中的查找词（将于【表格及查找词停止日】停止）外，2026 年 12 月 24 日起已停止记录这些内容；此前已记下的尚未删除，按日志期限删除，因必要核查暂时保留的除外，见隐私政策第八条。仍有三处：官网「AI 帮写 Skill」的结果未通过检查或中途中断时，回答前 200 字仍会进入出错日志，将于【帮写停止日】停止。工具参数格式出错时，会把参数的前 200 字写入日志，将于【工具参数停止日】停止。桌面版写在你电脑上的日志，自 0.98.0 版起不再记录提问和 AI 回答，旧版本不变。',
@@ -27,7 +27,7 @@ const TEXT: Record<'zh' | 'en', { note: string; title: string; corrections: stri
         ],
     },
     en: {
-        note: 'Updated: {published}. Effective: {effective}. This update corrects how we describe server logs, results returned by online services, the handling of product feedback and cross-border transfers, describes cloud usage records, adds retention periods, and states that AI will help classify product feedback from the effective date. See the [corrections]({corrections}); the [current version]({current}) applies until then.',
+        note: 'Updated: {published}. Effective: {effective}. This update corrects how we describe server logs, results returned by online services, the handling of product feedback and cross-border transfers, describes cloud usage records, adds retention periods, and states that AI will help classify product feedback from the effective date. See the [corrections]({corrections}); the [earlier version]({current}) applied until then.',
         title: 'Corrections',
         corrections: [
             'Correction dated {published}: before 24 December 2026, when you used the Office add-in or called our cloud AI through the API, the text of some questions, AI answers and conversation titles was written to our server operating logs, and spreadsheet search and find terms may also have been written there. Deleting a conversation did not remove that text from the logs. Some AI results from automatic tagging in the case library were also written to the logs. Apart from spreadsheet search terms and find-and-replace search terms (until 【spreadsheet and find terms stop date】), this stopped on 24 December 2026. Entries already recorded have not been deleted and will be deleted under the log retention periods, except those kept temporarily for a necessary review; see clause 8 of the Privacy Policy. Three exceptions remain. When a result from "AI-assisted Skill drafting" on the website fails checks or is interrupted, the first 200 characters of the answer still go into the error log, until 【Skill drafting stop date】. When a tool\'s parameters are malformed, the first 200 characters of the parameters are written to the log, until 【tool parameters stop date】. The desktop app\'s logs on your own computer stop recording questions and AI answers from version 0.98.0; older versions are unchanged.',
@@ -58,6 +58,24 @@ const DELETED_BACKUPS_LATER: Record<'zh' | 'en', (date: string) => string> = {
     en: date => ` Updated again on ${date}: it now says that after your computer syncs a file's deletion to the cloud, the cloud copy is kept for up to 30 more days.`,
 };
 
+/** 服务条款之后的一次更新（free-credit-rule.ts），接在说明后面。 */
+const FREE_CREDIT_LATER: Record<'zh' | 'en', (date: string) => string> = {
+    zh: date => `${date}又更新：写明新用户注册时赠送的 Credits 只用于 AI 等按用量计费的服务。`,
+    en: date => ` Updated again on ${date}: it now says that Credits given to new users at sign-up are only for the AI and other services charged by use.`,
+};
+
+/** 手机隐私政策最近的一次更新（wechat-pay.ts），单独一段放在最前面。 */
+const WECHAT_PAY_FIRST: Record<'zh' | 'en', (published: string, effective: string) => string> = {
+    zh: (published, effective) => `${published}发布、${effective}生效的更新：写明在大陆版 Android 应用内用微信支付时，会调用微信 Open SDK 并检查手机是否安装了微信；补充使用微信支付时处理的信息和接收方。生效前，本页其余内容照常适用。\n`,
+    en: (published, effective) => `Update published on ${published}, effective ${effective}: it now says that paying with WeChat Pay in the mainland China version for Android uses the WeChat Open SDK and checks whether WeChat is installed on the phone, and lists the data processed and the recipient when you use WeChat Pay. Until then, the rest of this page applies as before.\n`,
+};
+
+/** 隐私政策最近的一次更新（client-version.ts），单独一段放在最前面。 */
+const CLIENT_VERSION_FIRST: Record<'zh' | 'en', (published: string, effective: string) => string> = {
+    zh: (published, effective) => `${published}发布、${effective}生效的更新：写明桌面端连接账户或使用平台 AI 时，服务器会在账户 Key 上记下最近一次的软件版本，用于排查问题、提醒升级；只存最新一次，随该 Key 吊销或账户注销删除。生效前不记录，本页其余内容照常适用。\n`,
+    en: (published, effective) => `Update published on ${published}, effective ${effective}: it now says that when the desktop app connects to your account or uses the platform AI, our server records the latest software version on the account key, for troubleshooting and upgrade reminders. Only the latest is kept, and it is deleted when that key is revoked or the account is closed. Nothing is recorded before then, and the rest of this page applies as before.\n`,
+};
+
 const shown = (lang: Locale): 'zh' | 'en' => legalShownIn(lang) ?? (lang === 'zh' ? 'zh' : 'en');
 const dates = (text: string, lang: 'zh' | 'en') => text.replaceAll('{published}', longDate(CN_LEGAL_PUBLISHED_DATE, lang)).replaceAll('{effective}', longDate(CN_PRIVACY_NEW_DATE, lang)).replaceAll('{mailMoved}', longDate(CN_MAIL_MOVED_DATE, lang));
 
@@ -69,8 +87,10 @@ export function cnUpdateNote(page: LegalPage, lang: Locale, base = `/${lang}/leg
     if (later) return later;
     const corrections = base.startsWith('/mobile-account/') ? `${base}/privacy?scope=general#corrections` : `${base}/privacy#corrections`;
     const matterLater = page === 'privacy' ? MATTER_MEMORY_LATER[as](longDate(MATTER_MEMORY_DATE, as)) : '';
-    const deletedLater = page === 'terms' ? '' : DELETED_BACKUPS_LATER[as](longDate(DELETED_BACKUPS_DATE, as));
-    return dates(TEXT[as].note, as).replace('{corrections}', corrections).replace('{current}', currentVersionPath(page, base)) + matterLater + deletedLater;
+    const lastLater = page === 'terms' ? FREE_CREDIT_LATER[as](longDate(FREE_CREDIT_RULE_DATE, as)) : DELETED_BACKUPS_LATER[as](longDate(DELETED_BACKUPS_DATE, as));
+    const first = page === 'mobile-privacy' ? WECHAT_PAY_FIRST[as](longDate(WECHAT_PAY_PUBLISHED_DATE, as), longDate(WECHAT_PAY_DATE, as))
+        : page === 'privacy' ? CLIENT_VERSION_FIRST[as](longDate(CLIENT_VERSION_PUBLISHED_DATE, as), longDate(CLIENT_VERSION_FROM, as)) : '';
+    return first + dates(TEXT[as].note, as).replace('{corrections}', corrections).replace('{current}', currentVersionPath(page, base)) + matterLater + lastLater;
 }
 
 export function cnCorrections(lang: 'zh' | 'en'): LegalSection {

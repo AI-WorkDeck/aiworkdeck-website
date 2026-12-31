@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { loadFailure } from '../adminApi';
 import { useAdminSite } from '../AdminWorkspace';
 import { ConfigStatus, Field, Notice, Panel, SectionHeader, Skeleton } from '../ui';
 import { LoadState } from '../LoadState';
@@ -112,7 +113,7 @@ export function AiSection() {
             if (res.status === 401) return needLogin();
             if (!res.ok) {
                 setData(null);
-                setLoadError(res.status === 503 ? copy.notConnected : copy.unavailable);
+                setLoadError(await loadFailure(res, copy));
                 return;
             }
             const d = await res.json();

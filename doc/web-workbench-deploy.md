@@ -31,7 +31,7 @@ CI 用 `release-manifest.json` 记录提交、Node 版本、引擎版本及每�
 - `/web/` 及编辑器保持同域，`COOP: same-origin`、`COEP: require-corp` 和允许本地 WASM/worker 的路径级 CSP 生效。勿修改全站隔离策略。
 - manifest 标注 `br` 的 `soffice.wasm`/`soffice.data` 必须响应 `Content-Encoding: br`；wasm 类型为 `application/wasm`。不要再次压缩这些字节。此版本不把带固定路径的 wasm/data 标作永久缓存。
 - `/web/` 不得被 locale 或国际站 geo 规则转到其他域。`/api/web/*` 应沿用现有 `/api` 无缓存、不缓冲 SSE 代理与足够读取超时。CN、国际、美国 Host 分别验证；不复制跨 Host Cookie。
-- 新 Web AI 默认关闭，验收后才设置 `WEB_AI_ENABLED=1` 并更新 PM2 环境；保持现有服务器 `OPENROUTER_API_KEY` 配置，密钥只在服务端。固定模型 `qwen/qwen3-235b-a22b-2507`，最多 2048 输出 tokens，供应商价格上限为输入 $1/M、输出 $2/M，最终以 API 实现的校验为准。不接受浏览器覆盖模型/费用/账号。
+- 新 Web AI 默认关闭，验收后才设置 `WEB_AI_ENABLED=1` 并更新 PM2 环境；保持现有服务器 `OPENROUTER_API_KEY` 配置，密钥只在服务端。国际站在地区允许时由 `anthropic/claude-opus-5.5` 回答（条件、上限见 `web-ai-contract.md`；设了 `WEB_AI_MODEL` 就只用那一个，可作回退）；其余情况固定模型 `qwen/qwen3-235b-a22b-2507`，最多 2048 输出 tokens，供应商价格上限为输入 $1/M、输出 $2/M，最终以 API 实现的校验为准。不接受浏览器覆盖模型/费用/账号。
 - AI 资格、预留和结算必须通过 `verify-web-ai` 在 cn/intl 的隔离数据库测试。开发验证总预算人民币 100 元不代表产品免费额度；不修改 Skill AI 的既有补贴规则。无资格、缺少配置、未启用和未确认的用量都不能显示成功或假零费用。
 - 首次发布前完成有正常登录与合法额度的合成账号真实 AI 验收。禁止读取 Cookie/token 代替登录或开启生产 review-account 验证绕过。
 

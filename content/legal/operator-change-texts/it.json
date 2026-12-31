@@ -28,8 +28,8 @@
       "withdrawnOn": "Consent withdrawn on {date}."
     },
     "termsUpdate": {
-      "title": "L’Informativa sulla privacy è cambiata",
-      "change": "Cosa è cambiato: l’Informativa sulla privacy ora indica dove viene salvato ciò che l’AI ricorda in una pratica e che un’abitudine personale che riporta il nome o i numeri della pratica viene salvata nella memoria di quella pratica, dove gli altri membri del progetto, esclusi i clienti, possono vederla. Spiega inoltre come il nostro server ricava il Paese o la regione dall'indirizzo di una richiesta per decidere quali modelli di IA può offrire: conserva solo il codice del Paese, con il numero del tuo account e l'ora, in memoria, per un massimo di 6 ore.",
+      "title": "I Termini di Servizio e l’Informativa sulla privacy sono cambiati",
+      "change": "Cosa è cambiato: l’Informativa sulla privacy ora indica dove viene salvato ciò che l’AI ricorda in una pratica e che un’abitudine personale che riporta il nome o i numeri della pratica viene salvata nella memoria di quella pratica, dove gli altri membri del progetto, esclusi i clienti, possono vederla. Spiega inoltre come il nostro server ricava il Paese o la regione dall'indirizzo di una richiesta per decidere quali modelli di IA può offrire: conserva solo il codice del Paese, con il numero del tuo account e l'ora, in memoria, per un massimo di 6 ore. Sono cambiati anche i Termini di Servizio: i Credits regalati ai nuovi utenti alla registrazione servono solo per provare l’IA e gli altri servizi a consumo; non permettono di acquistare funzioni, plugin o Skill. I Credits regalati in precedenza non sono interessati.",
       "agreeBody": "Se scegli «Accetta», accetti i {terms} in vigore e confermi di aver letto la nuova {privacy}.",
       "declineBody": "Puoi anche decidere più tardi: devi accettare solo prima di effettuare un nuovo pagamento sul sito. Tutto il resto continua a funzionare.",
       "required": "Scegli «Accetta» prima di pagare sul sito. Tutto il resto continua a funzionare.",
