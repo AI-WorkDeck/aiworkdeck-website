@@ -47,6 +47,7 @@ This table is complete. `DEPLOY.md` is the log of our own servers; you do not ne
 | `NEXT_PUBLIC_AWD_SITE` | required | the build makes the `cn` site | `cn` or `intl` |
 | `AWD_ADMIN_TOKEN` | required | `/zh/admin` is closed | `openssl rand -hex 24`; at least 16 characters |
 | `AWD_KEY_ENCRYPTION_SECRET` | required | no AI and no stored keys | `openssl rand -hex 32`; never change it later, and keep a copy |
+| `AWD_RUNTIME_TOKEN_SECRET` | recommended | AI tokens are signed with `AWD_KEY_ENCRYPTION_SECRET` | `openssl rand -hex 32`; at least 32 characters and a value of its own. Setting or changing it ends the AI tokens already issued: apps fetch a new one, phones and Office add-ins may have to sign in again |
 | `GW_SIGNUP_GRANT_CENTS` | **decide** | **every new account gets 1990, that is ¥19.90 (`cn`) or $19.90 (`intl`), and you pay the AI provider for it** | your choice, in fen or US cents; `0` gives nothing |
 | `GW_SIGNUP_GRANT_START_AT`, `GW_SIGNUP_GRANT_END_AT` | optional | the gift has no start or end | a time such as `2027-01-31T23:59:59+08:00` |
 | `NEXT_PUBLIC_AWD_ORIGIN_OVERRIDE`, `NEXT_PUBLIC_AWD_ADDIN_ORIGIN_OVERRIDE`, `NEXT_PUBLIC_AWD_INTL_CONTACT_EMAIL` | optional | the addresses of `brand.json` | only for a test server with another address |

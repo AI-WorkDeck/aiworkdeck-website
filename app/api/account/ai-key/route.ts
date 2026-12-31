@@ -1,5 +1,5 @@
 import { platformProvider, bailianConfigured, platformBaseUrl, bailianConfig } from '@/lib/platform-ai/config';
-import { issueRuntimeToken } from '@/lib/platform-ai/auth';
+import { issueRuntimeToken, runtimeTokenFor } from '@/lib/platform-ai/auth';
 import { retireOpenRouter, domesticQuota } from '@/lib/platform-ai/billing';
 import { platformModels, intlDefaultModel, domesticDefaultModel } from '@/lib/platform-ai/catalog';
 import { NextRequest, NextResponse } from 'next/server';
@@ -27,6 +27,8 @@ import { withTransaction } from '@/lib/db';
 import { refreshBqtSnapshot } from '@/lib/bqt-ai';
 
 export const dynamic = 'force-dynamic';
+
+const runtimeTokenError = (e: unknown) => e instanceof Error && ['account_key_required', 'not_configured'].includes(e.message) ? e.message : 'upstream_failed';
 
 /**
  * 取 provisioned OpenRouter key 明文（契约 §9）。
@@ -58,17 +60,17 @@ export async function POST(request: NextRequest) {
             message: t('国内平台 AI 已迁移至百炼，请更新客户端后使用', 'China platform AI has moved to Bailian. Update your client to continue.') }, { status: 409, headers: responseHeaders });
         if (!bailianConfigured()) return NextResponse.json({ error: 'not_configured' }, { status: 503, headers: responseHeaders });
         try {
-            const apiKey = issueRuntimeToken(user.id, request);
+            runtimeTokenFor(user.id, request);
             await retireOpenRouter(user.id);
             if (bqt) await refreshBqtSnapshot(user.id);
             const quota = domesticQuota(user.id);
             if (quota.creditsCents <= 0) return NextResponse.json({ error: 'no_credits' }, { status: 409, headers: responseHeaders });
             const models = await platformModels();
             const defaultModel = domesticDefaultModel(models, bailianConfig().defaultModel);
-            return NextResponse.json({ provider: 'bailian', apiKey, baseUrl: platformBaseUrl(), defaultModel,
+            return NextResponse.json({ provider: 'bailian', apiKey: issueRuntimeToken(user.id, request), baseUrl: platformBaseUrl(), defaultModel,
                 modelCatalogUrl: `${platformBaseUrl()}/models`, limitUsd: quota.limitUsd }, { headers: responseHeaders });
         } catch (e) {
-            return NextResponse.json({ error: e instanceof Error && e.message === 'account_key_required' ? 'account_key_required' : 'upstream_failed',
+            return NextResponse.json({ error: runtimeTokenError(e),
                 message: t('平台 AI 配置暂时不可用，请稍后重试', 'Platform AI configuration is temporarily unavailable. Try again later.') }, { status: 503, headers: responseHeaders });
         }
     }
@@ -85,7 +87,7 @@ export async function POST(request: NextRequest) {
         const responseHeaders = { 'Cache-Control': 'no-store' };
         if (trialBlockReason(user.id)) return NextResponse.json({ error: trialBlockReason(user.id) }, { status: 409, headers: responseHeaders });
         try {
-            const apiKey = issueRuntimeToken(user.id, request);
+            runtimeTokenFor(user.id, request);
             const quota = domesticQuota(user.id);
             if (quota.creditsCents <= 0) return NextResponse.json({ error: 'no_credits' }, { status: 409, headers: responseHeaders });
             // The same list as /ai/v1/models: only models this region may use and a zero-retention host serves
@@ -93,7 +95,7 @@ export async function POST(request: NextRequest) {
             const defaultModel = intlDefaultModel((await platformModels()).filter(m => modelAllowed(m.id, region) && kept(m.id)));
             return NextResponse.json({
                 provider: 'bailian',
-                apiKey,
+                apiKey: issueRuntimeToken(user.id, request),
                 baseUrl: platformBaseUrl(),
                 defaultModel,
                 modelCatalogUrl: `${platformBaseUrl()}/models`,
@@ -102,7 +104,7 @@ export async function POST(request: NextRequest) {
             }, { headers: responseHeaders });
         } catch (e) {
             return NextResponse.json({
-                error: e instanceof Error && e.message === 'account_key_required' ? 'account_key_required' : 'upstream_failed',
+                error: runtimeTokenError(e),
                 message: t('平台 AI 配置暂时不可用，请稍后重试', 'Platform AI configuration is temporarily unavailable. Try again later.'),
             }, { status: 503, headers: responseHeaders });
         }
