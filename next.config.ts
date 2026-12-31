@@ -204,6 +204,8 @@ const nextConfig: NextConfig = {
         ],
       },
       // Versioned engine & compressed font sets (/web/editor/lowa/<setId>/* and /web/editor/compressed/<setId>/*).
+      // The next editor puts the engine version into the address. This release does not use these addresses itself:
+      // after a rollback to it, pages opened before the rollback still load that engine from them.
       {
         source: "/web/editor/lowa/:version/soffice.wasm",
         headers: [
@@ -219,18 +221,19 @@ const nextConfig: NextConfig = {
         ],
       },
       // Explicit compressed paths keep original font URLs safe during upgrades/rollback.
-      ...["cjk.ttc", "cjk-serif.otf", "cjk-kai.ttf", "cjk-fangsong.ttf"].map((font) => ({
-        source: `/web/editor/compressed/${font}`,
+      // Everything in this folder is Brotli (web-workbench/scripts/asset-representations.mjs).
+      ...[["ttf", "font/ttf"], ["otf", "font/otf"], ["ttc", "font/collection"]].map(([extension, type]) => ({
+        source: `/web/editor/compressed/:font([\\w-]+\\.${extension})`,
         headers: [
           { key: "Content-Encoding", value: "br" },
-          { key: "Content-Type", value: font.endsWith(".ttf") ? "font/ttf" : "font/otf" },
+          { key: "Content-Type", value: type },
         ],
       })),
-      ...(["ttf", "otf", "ttc"] as const).map((ext) => ({
-        source: `/web/editor/compressed/:version/:font([\\w-]+\\.${ext})`,
+      ...[["ttf", "font/ttf"], ["otf", "font/otf"], ["ttc", "font/collection"]].map(([extension, type]) => ({
+        source: `/web/editor/compressed/:version/:font([\\w-]+\\.${extension})`,
         headers: [
           { key: "Content-Encoding", value: "br" },
-          { key: "Content-Type", value: ext === "ttf" ? "font/ttf" : "font/otf" },
+          { key: "Content-Type", value: type },
         ],
       })),
       // 头像是匿名公开图片（见 app/api/avatar/[userId]/route.ts 顶部注释），

@@ -18,7 +18,7 @@ import { config as middlewareConfig } from '@/middleware';
 
 type HeaderRule = { source: string; headers: Array<{ key: string; value: string }> };
 
-// Use Next's own matcher so patterns like `:font([\\w-]+\\.ttc)` match here exactly as on the server.
+// Next's own matcher, so patterns such as `:font([\\w-]+\\.ttc)` mean here what they mean on the server.
 const { pathToRegexp } = createRequire(import.meta.url)('next/dist/compiled/path-to-regexp') as {
   pathToRegexp: (path: string, keys: unknown[], options: object) => RegExp;
 };
@@ -80,17 +80,20 @@ for (const p of immutablePaths) {
 }
 
 // 2. Encoding & MIME headers for precompressed engine/font representations remain intact (both legacy & versioned).
-for (const lowaPrefix of ['/web/editor/lowa', '/web/editor/lowa/24.2.8-zhcn-r5-a1b2c3d4e5f6']) {
+// The next editor's addresses: a rollback to this release must still serve them to pages that are already open.
+const FONT_TYPES: Record<string, string> = { ttf: 'font/ttf', otf: 'font/otf', ttc: 'font/collection' };
+for (const lowaPrefix of ['/web/editor/lowa', '/web/editor/lowa/24.2.8-zhcn-r5-a1b2c3d4e5f6', '/web/editor/lowa/24.2.8-zh-r16-1g']) {
   assert.equal(resolveHeaders(rules, `${lowaPrefix}/soffice.wasm`)['content-encoding'], 'br');
   assert.equal(resolveHeaders(rules, `${lowaPrefix}/soffice.wasm`)['content-type'], 'application/wasm');
   assert.equal(resolveHeaders(rules, `${lowaPrefix}/soffice.data`)['content-encoding'], 'br');
   assert.equal(resolveHeaders(rules, `${lowaPrefix}/soffice.data`)['content-type'], 'application/octet-stream');
+  assert.equal(resolveHeaders(rules, `${lowaPrefix}/soffice.js`)['content-encoding'], undefined);
 }
 for (const compPrefix of ['/web/editor/compressed', '/web/editor/compressed/24.2.8-zhcn-r5-a1b2c3d4e5f6']) {
-  for (const font of ['cjk.ttc', 'cjk-serif.otf', 'cjk-kai.ttf', 'cjk-fangsong.ttf']) {
+  for (const font of ['cjk.ttc', 'cjk-serif.otf', 'cjk-kai.ttf', 'cjk-fangsong.ttf', 'cjk-sans-faces.ttc', 'cjk-thai.ttf']) {
     const h = resolveHeaders(rules, `${compPrefix}/${font}`);
     assert.equal(h['content-encoding'], 'br', `${compPrefix}/${font}: br preserved`);
-    assert.equal(h['content-type'], font.endsWith('.ttf') ? 'font/ttf' : 'font/otf', `${compPrefix}/${font}: MIME preserved`);
+    assert.equal(h['content-type'], FONT_TYPES[font.split('.').pop()!], `${compPrefix}/${font}: MIME preserved`);
   }
 }
 
@@ -114,7 +117,7 @@ const REQUIRED_VERSIONED_COMPRESSED_FONT_RULES = [
   },
   {
     source: '/web/editor/compressed/:version/:font([\\w-]+\\.ttc)',
-    contentType: 'font/otf',
+    contentType: 'font/collection',
     samples: [
       '/web/editor/compressed/24.2.8-zhcn-r5-a1b2c3d4e5f6/cjk.ttc',
       '/web/editor/compressed/24.2.8-zhcn-r5-a1b2c3d4e5f6/cjk-sans-faces.ttc',
