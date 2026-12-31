@@ -306,13 +306,13 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
     // Every new piece, and what stood there before. Taking them out again must give back the old text to the letter.
     const undo = {
         zh: {
-            privacy: [['、回答的内容编号、处置结果', '、处置结果'], ['、由规则还是模型作出判断', ''], ['提问先按规则检查，规则已能确定应当拦截的直接拦截；其余提问和助理的全部回答，我们会将该条正文经阿里云百炼发送给平台使用的大模型，由其判断是否违法，不另外附带历史对话、账户信息、项目资料或文件。', ''],
+            privacy: [['、回答的内容编号（如有）、处置结果', '、处置结果'], ['、由规则还是模型作出判断', ''], ['提问先按规则检查，规则已能确定应当拦截的直接拦截；其余提问和助理的全部回答，我们会将该条正文经阿里云百炼发送给平台使用的大模型，由其判断是否违法，不另外附带历史对话、账户信息、项目资料或文件。', ''],
                 ['提问命中规则，或提问、回答经平台使用的大模型判断为违法内容时，会', '提问或回答命中规则时，会'], ['只处理单条内容：提问先按规则、再由大模型判断，规则已能确定应当拦截的不再交给大模型；回答由大模型判断。检查不用于', '只按规则处理单条内容，不用于'],
                 ['；判断个人助理内容是否违法时，为该条提问或回答的正文', ''], ['（包括生成回答，以及判断个人助理的提问和回答是否违法）', '']],
             mobile: [['为履行法定的内容安全义务，我们还会将你的当次提问和助理的该条回答的正文分别发送至阿里云百炼，由平台使用的大模型判断是否违法，不另外附带历史对话、账户信息、项目摘要或文件；提问按规则已能确定应当拦截的不再发送。', '']],
         },
         en: {
-            privacy: [['the content number of the answer, outcome', 'outcome'], ['whether a rule or a model decided, ', ''], ['Questions are first checked by rules, and a question the rules already settle must be blocked is blocked directly. We send the text of every other question and of every answer through Alibaba Cloud Model Studio to the large language model used by the platform, which judges whether it is illegal; we do not attach conversation history, account information, project materials or files. ', ''],
+            privacy: [['the content number of the answer (if it has one), outcome', 'outcome'], ['whether a rule or a model decided, ', ''], ['Questions are first checked by rules, and a question the rules already settle must be blocked is blocked directly. We send the text of every other question and of every answer through Alibaba Cloud Model Studio to the large language model used by the platform, which judges whether it is illegal; we do not attach conversation history, account information, project materials or files. ', ''],
                 ['Questions that match a rule, and questions or answers that this model judges to be illegal, are', 'Questions or answers that match a rule are'], ['look at individual messages only: a question first by rules and then by a large language model, unless the rules already settle that it must be blocked; an answer by the model. The checks are not used', 'apply rules to individual messages only and are not used'],
                 ['; to judge whether personal assistant content is illegal, the text of that question or answer', ''], [' (including generating answers and judging whether questions and answers of the personal assistant are illegal)', '']],
             mobile: [[" To meet our legal content-safety obligations, we also send the text of your current question and, separately, the text of the assistant's answer to Alibaba Cloud Model Studio, where the large language model used by the platform judges whether it is illegal. We do not attach conversation history, account information, project summaries or files, and we do not send a question that the rules already settle must be blocked.", '']],
@@ -349,9 +349,13 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
         // The list: one paragraph, one more use of the default model, and the date.
         const list = on.models!, old = off.models!, day = zh ? '2027 年 1 月 7 日' : '7 January 2027';
         assert.ok(list.updated.includes(zh ? '2027 年 1 月 6 日' : '6 January 2027') && 'text' in list.blocks[2] && list.blocks[2].text.includes(day) && list.blocks[2].text.includes('Qwen3.8-Flash') && AI_MODELS_MAINLAND.includes(CONTENT_CHECK_MODEL));
-        assert.deepEqual(JSON.parse(JSON.stringify(list.blocks.filter((_, i) => i !== 2)).replace(zh ? '；个人助理内容检查' : '; content checks of the personal assistant', '')), old.blocks, `${lang}: the rest of the list`);
+        assert.deepEqual(JSON.parse(JSON.stringify(list.blocks.filter((_, i) => i !== 2)).replace(zh ? `；个人助理内容检查（自 ${day}起）` : `; content checks of the personal assistant (from ${day})`, '')), old.blocks, `${lang}: the rest of the list`);
         const news = on.announcement!, text = news.paragraphs.join();
         assert.ok(news.date === published && text.includes(day) && ['privacy', 'mobile-privacy', 'ai-models'].every(p => text.includes(`(/${lang}/legal/${p})`)) && !/[{}]|undefined/.test(text) && /现行版本|current versions/.test(text) && !/现行版本|current versions/.test(after.announcement!.paragraphs.join()), `${lang}: announcement`);
+
+        // Until it takes effect, no text that everyone reads may say that the check is already running.
+        for (const n of [1, 2]) assert.ok(on.notes[n]!.includes(zh ? '写明自生效日起，' : 'from the effective date'), `${lang}: note ${n} says from when`);
+        assert.ok(on.notes[1]!.includes(zh ? '检查日志自生效日起增加' : 'From the same date, the check logs') && text.includes(zh ? `自 ${day}起，手机端个人助理` : `from ${day} a large language model`), `${lang}: the check starts on its date`);
 
         // Both updates change the phone text. The model check may take effect while the other one is still announced.
         const label = ['2027-01-04', '2027-01-20'], only = async (iso: string) => { at(iso); return (await state(lang)); };
