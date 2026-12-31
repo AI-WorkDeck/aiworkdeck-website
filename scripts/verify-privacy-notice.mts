@@ -3,7 +3,7 @@
  * Run once with NEXT_PUBLIC_AWD_SITE=cn and once with intl; no database or network IO.
  */
 import assert from 'node:assert/strict';
-import { DELETED_BACKUPS_DATE } from '@/lib/site-config';
+import { CLIENT_VERSION_FROM } from '@/lib/site-config';
 import { i18n } from '@/i18n-config';
 import { privacyNotice, PRIVACY_NOTICES } from '@/content/legal/privacy-notice';
 import { loadLegalDoc } from '@/content/legal';
@@ -47,7 +47,7 @@ for (const lang of ['zh', 'en'] as const) {
     }
     const count = (d: typeof doc) => d.sections.reduce((n, s) => n + s.blocks.length, 0);
     if (SITE_ID === 'intl') assert.equal(count(doc), count(old) + 2);
-    const privacyDate = SITE_ID === 'cn' ? DELETED_BACKUPS_DATE : MATTER_MEMORY_DATE;
+    const privacyDate = SITE_ID === 'cn' ? CLIENT_VERSION_FROM : MATTER_MEMORY_DATE;
     assert.ok(doc.effectiveLabel.includes(privacyDate) && !old.effectiveLabel.includes(privacyDate));
 }
 // The announcement: everyone reads it, so while Beijing Gongfu accounts cannot move it says so and speaks of moving only for the other company.

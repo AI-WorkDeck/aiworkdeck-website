@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import type { AdminUser } from '@/lib/admin-users';
+import type { AdminUser, AdminVersions } from '@/lib/admin-users';
 import { useAdminSite } from '../AdminWorkspace';
 import { Explain } from '../Explain';
 import { LoadState } from '../LoadState';
@@ -12,20 +12,25 @@ import { T } from '../text';
 import { EmptyState, Notice, TableShell, TD, TD_NUM, TH, TH_RIGHT, TR } from '../ui';
 import { useAdminData } from '../useAdminData';
 
-type SortKey = 'lastWorkDay' | 'activeDays' | 'costCents' | 'registeredAt';
+type SortKey = 'lastWorkDay' | 'activeDays' | 'costCents' | 'registeredAt' | 'version';
 type Show = 'real' | 'internal' | 'check' | 'all';
 const PAGE = 50;
+const DEVICES = 3;
+const NO_VERSION = 'none';
 const U = T.users;
+
+const hasVersion = (u: AdminUser, version: string) => version === NO_VERSION ? !u.devices.length : u.devices.some(d => d.version === version);
 
 export function UsersSection({ toCheck = false }: { toCheck?: boolean }) {
     const { fetch } = useAdminSite();
-    const { data, error, reload } = useAdminData<{ currency: string; days: number; users: AdminUser[] }>('/api/admin/users');
+    const { data, error, reload } = useAdminData<{ currency: string; days: number; users: AdminUser[]; versions?: AdminVersions | null }>('/api/admin/users');
     const [query, setQuery] = useState('');
     const [show, setShow] = useState<Show>(toCheck ? 'check' : 'real');
     const [sort, setSort] = useState<{ key: SortKey; down: boolean }>({ key: 'lastWorkDay', down: true });
     const [picked, setPicked] = useState<Set<string>>(new Set());
     const [group, setGroup] = useState('');
     const [groupFilter, setGroupFilter] = useState('');
+    const [version, setVersion] = useState('');
     const [limit, setLimit] = useState(PAGE);
     const [contacts, setContacts] = useState<Record<string, { email: string; phone: string }>>({});
     const [busy, setBusy] = useState('');
@@ -33,16 +38,17 @@ export function UsersSection({ toCheck = false }: { toCheck?: boolean }) {
 
     const rows = useMemo(() => {
         const q = query.trim().toLowerCase();
-        const value = (u: AdminUser) => u[sort.key] ?? '';
+        const value = (u: AdminUser) => (sort.key === 'version' ? u.devices?.[0]?.seenAt : u[sort.key]) ?? '';
         return (data?.users ?? [])
             .filter(u => show === 'all' || (show === 'check' ? u.suggested : show === 'internal' ? u.internal : !u.internal))
             .filter(u => !groupFilter || u.group === groupFilter)
+            .filter(u => !version || !data?.versions || hasVersion(u, version))
             .filter(u => !q || [u.username, u.displayName, u.email, u.phone].some(v => v.toLowerCase().includes(q)))
             .sort((a, b) => {
                 const [x, y] = [value(a), value(b)];
                 return (x === y ? (a.registeredAt < b.registeredAt ? 1 : -1) : x < y ? 1 : -1) * (sort.down ? 1 : -1);
             });
-    }, [data, query, show, sort, groupFilter]);
+    }, [data, query, show, sort, groupFilter, version]);
 
     if (!data) return <LoadState error={error} onRetry={reload} />;
 
@@ -67,6 +73,10 @@ export function UsersSection({ toCheck = false }: { toCheck?: boolean }) {
     const groups = [...new Set(data.users.flatMap(u => u.group ?? []))].sort();
     // 选中的组没有人了：回到全部账号，否则列表是空的，也没有选择框可以改回来
     if (groupFilter && !groups.includes(groupFilter)) setGroupFilter('');
+    // 本站不记录版本，或另一站还没有更新到这一版时没有 versions：不显示版本列、小结和筛选
+    const { versions } = data;
+    const versionList = versions ? [...new Set(data.users.flatMap(u => u.devices.map(d => d.version)))].sort((a, b) => b.localeCompare(a, 'en', { numeric: true })) : [];
+    if (version && version !== NO_VERSION && !versionList.includes(version)) setVersion('');
     const shown = rows.slice(0, limit);
     const allPicked = shown.length > 0 && shown.every(u => picked.has(u.id));
     const reveal = async (u: AdminUser) => {
@@ -90,6 +100,13 @@ export function UsersSection({ toCheck = false }: { toCheck?: boolean }) {
 
     return (
         <>
+            {versions && (
+                <p className="text-sm leading-relaxed tabular-nums text-neutral-gray-dark">
+                    <span className="font-medium text-ink">{U.aiPeople(versions.days, versions.people)}</span>
+                    {versions.people > 0 && `：${[...versions.by.map(v => U.versionPeople(v.version, v.old, v.people)), ...(versions.unknown ? [`${U.noVersion} ${versions.unknown} 人`] : [])].join('，')}`}
+                    {`。${U.published(versions.published)}。`}
+                </p>
+            )}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={U.search} aria-label={U.search} className="w-full bg-white sm:w-72" />
                 <div role="group" aria-label={U.show} className="flex flex-wrap gap-x-5">
@@ -105,6 +122,13 @@ export function UsersSection({ toCheck = false }: { toCheck?: boolean }) {
                 <select value={groupFilter} onChange={e => { setGroupFilter(e.target.value); setPicked(new Set()); }} aria-label={U.allGroups} className="h-10 self-start rounded-lg border border-neutral-gray-light bg-white px-3 text-sm text-neutral-gray-dark">
                     <option value="">{U.allGroups}</option>
                     {groups.map(g => <option key={g} value={g}>{g}</option>)}
+                </select>
+            )}
+            {versions && (
+                <select value={version} onChange={e => { setVersion(e.target.value); setLimit(PAGE); setPicked(new Set()); }} aria-label={U.allVersions} className="h-10 self-start rounded-lg border border-neutral-gray-light bg-white px-3 text-sm text-neutral-gray-dark">
+                    <option value="">{U.allVersions}</option>
+                    {versionList.map(v => <option key={v} value={v}>{v}</option>)}
+                    <option value={NO_VERSION}>{U.noVersion}</option>
                 </select>
             )}
             {picked.size > 0 && (
@@ -125,7 +149,8 @@ export function UsersSection({ toCheck = false }: { toCheck?: boolean }) {
                         <tr>
                             <th className={`${TH} w-10 !pe-0`}><input type="checkbox" aria-label={U.selectAll} className="h-4 w-4 accent-king-forest" checked={allPicked}
                                 onChange={() => setPicked(allPicked ? new Set() : new Set(shown.map(u => u.id)))} /></th>
-                            <th className={TH}>{U.name}</th>
+                            <th className={`${TH} min-w-24`}>{U.name}</th>
+                            {versions && heading('version', U.version, false, U.versionDef)}
                             <th className={TH}>{U.contact}</th>
                             {heading('lastWorkDay', U.lastWork, false, U.lastWorkDef)}
                             {heading('activeDays', U.activeDays(data.days), true)}
@@ -143,6 +168,19 @@ export function UsersSection({ toCheck = false }: { toCheck?: boolean }) {
                                     <td className={`${TD} w-10 !pe-0`}><input type="checkbox" aria-label={U.select(u.displayName)} className="h-4 w-4 accent-king-forest" checked={picked.has(u.id)}
                                         onChange={() => setPicked(prev => { const next = new Set(prev); if (!next.delete(u.id)) next.add(u.id); return next; })} /></td>
                                     <td className={TD}><span className="font-medium text-ink">{u.displayName}</span><span className="block whitespace-nowrap text-xs text-neutral-gray-medium">{u.username}{u.group && ` · ${u.group}`}</span></td>
+                                    {versions && (
+                                        <td className={`${TD} whitespace-nowrap`}>
+                                            {!u.devices.length && <span className="text-neutral-gray-medium">{U.noVersion}</span>}
+                                            {u.devices.slice(0, DEVICES).map((d, i) => (
+                                                <span key={i} className="block">
+                                                    <span className="font-mono tabular-nums">{d.version}</span>
+                                                    {d.old && <span className="ms-1.5 rounded border border-neutral-gray-light px-1 text-xs">{U.old}</span>}
+                                                    <span className="ms-2 text-xs text-neutral-gray-medium">{[d.os && (new Map(T.installs.platforms).get(d.os) ?? d.os), day(d.seenAt)].filter(Boolean).join(' · ')}</span>
+                                                </span>
+                                            ))}
+                                            {u.devices.length > DEVICES && <span className="block text-xs text-neutral-gray-medium">{U.moreDevices(u.devices.length - DEVICES)}</span>}
+                                        </td>
+                                    )}
                                     <td className={`${TD} whitespace-nowrap`}>
                                         {!u.phone && !u.email ? '—' : c
                                             ? [c.phone, c.email].filter(Boolean).map(v => <span key={v} className="block select-all">{v}</span>)
@@ -165,6 +203,7 @@ export function UsersSection({ toCheck = false }: { toCheck?: boolean }) {
             )}
             {rows.length > limit && <div><Button variant="outline" onClick={() => setLimit(limit + PAGE)}>{U.moreRows(rows.length - limit)}</Button></div>}
             <p className="text-sm text-neutral-gray-medium"><Explain text={U.markDef}>{U.markWhat}</Explain></p>
+            {versions && <p className="text-sm text-neutral-gray-medium"><Explain text={U.versionNote}>{U.versionWhat}</Explain></p>}
         </>
     );
 }

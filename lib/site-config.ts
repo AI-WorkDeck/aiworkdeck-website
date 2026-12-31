@@ -179,6 +179,13 @@ export const DELETED_BACKUPS_DATE: string = '2026-12-31';
 export const WECHAT_PAY_PUBLISHED_DATE: string = '2026-12-31';
 export const WECHAT_PAY_DATE: string = '2027-01-01';
 
+/**
+ * 国内站隐私政策写明「软件版本」（content/legal/client-version.ts）：发布日，和生效日。生效日最早是发布次日；上线改期，两个日期都跟着改。
+ * 服务器从生效日零点（北京时间）起，才在账户 Key 上记桌面端版本。为空就是关：国际站等自己的隐私文字生效再开，其他品牌不记。
+ */
+export const CLIENT_VERSION_PUBLISHED_DATE: string = '2027-01-01';
+export const CLIENT_VERSION_FROM: string = brand.isDefault && SITE_ID === 'cn' ? '2027-01-02' : '';
+
 /** 国内站邮件全部改由境内的阿里云邮件推送发送的日期，写进更正说明。 */
 export const CN_MAIL_MOVED_DATE: string = '2026-12-29';
 

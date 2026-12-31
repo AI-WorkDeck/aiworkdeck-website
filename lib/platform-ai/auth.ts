@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { createHmac, timingSafeEqual } from 'crypto';
 import { getDb } from '../db';
-import { hashApiKey, isBridgeKeyExpired } from '../api-keys';
+import { hashApiKey, isBridgeKeyExpired, recordClient, type ApiKeyRow } from '../api-keys';
 import { findUserById, isDeletedUser } from '../users';
 import { SITE_ID } from '../site-config';
 function signature(payload: string) {
@@ -36,8 +36,10 @@ export function resolveRuntimeUser(request: Request) {
     if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return null;
     const claims = JSON.parse(Buffer.from(token[1], 'base64url').toString('utf8'));
     if (claims.v !== 1 || typeof claims.userId !== 'string' || !Number.isSafeInteger(claims.keyId)) return null;
-    if (!getDb().prepare('SELECT 1 FROM api_keys WHERE id=? AND userId=? AND revokedAt IS NULL').get(claims.keyId, claims.userId)) return null;
-    const user = findUserById(claims.userId);
-    return user && !isDeletedUser(user) ? user : null;
+    const key = getDb().prepare('SELECT * FROM api_keys WHERE id=? AND userId=? AND revokedAt IS NULL').get(claims.keyId, claims.userId) as ApiKeyRow | undefined;
+    const user = key && findUserById(claims.userId);
+    if (!user || isDeletedUser(user)) return null;
+    recordClient(key, request.headers.get('user-agent'));
+    return user;
   } catch { return null; }
 }
