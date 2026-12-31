@@ -3246,6 +3246,10 @@
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Yapay zekâ modelleri için ülke tespiti, CC BY 4.0 lisanslı IP to Country Lite veritabanını kullanır."
   },
+  "desktopUpdateNote": {
+    "wait": "Dosyalar arşivden çıkarılıyor veya içe aktarılıyorsa işlemin bitmesini bekleyin, ardından güncellemeden önce bir dakika daha bekleyin.",
+    "quit": "Yükleyiciyi çalıştırmadan önce [[brand]] uygulamasından çıkın."
+  },
   "accountReady": {
     "title": "Hesabınız hazır",
     "signedInAs": "Hesap: {account}",

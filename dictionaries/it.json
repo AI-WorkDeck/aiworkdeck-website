@@ -3302,6 +3302,10 @@
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "La determinazione del paese per i modelli di IA usa il database IP to Country Lite, con licenza CC BY 4.0."
   },
+  "desktopUpdateNote": {
+    "wait": "Se è in corso l’estrazione o l’importazione di file, attenda che finisca e aspetti ancora un minuto prima di aggiornare.",
+    "quit": "Esca da [[brand]] prima di avviare il programma di installazione."
+  },
   "accountReady": {
     "title": "Il tuo account è pronto",
     "signedInAs": "Account: {account}",
