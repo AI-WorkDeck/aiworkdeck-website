@@ -41,12 +41,16 @@ const HIDDEN = new Set([
 
 // @ 前最多 64 个字符是邮箱标准的上限；不限长的话，一长串「+」会让匹配越来越慢
 const EMAIL = /([^\s@<>()[\]",;:，。；：、（）])[^\s@<>()[\]",;:，。；：、（）]{0,63}@([\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+)/gu;
-const PHONE = /(?<![\w.])((?:\+|00)?86[ -]?)?(1[3-9]\d)[ -]?\d{4}[ -]?(\d{4})(?![\w.])/g;
-const OTHER_PHONE = /(\+|(?<![\w.-])00)[1-9][\d ()-]{6,18}(\d{4})(?!\d)/g;
+// 号码前后可以紧挨字母、下划线、句号，但不能是数字（时间戳、长编号），也不能是小数的一部分（0.138…、138….50）。
+// 前半段先认出 UUID 与 24 位以上的十六进制校验值，原样跳过
+const CODE = String.raw`(?<!\w)(?:[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}|[\da-f]{24,})(?!\w)`;
+const PHONE = new RegExp(String.raw`${CODE}|(?<!\d|(?<![\w.])0\.)((?:\+|00)?86[ -]?)?(1[3-9]\d)[ -]?\d{4}[ -]?(\d{4})(?!\d|\.\d{1,2}(?![\w.]))`, 'gi');
+const OTHER_PHONE = new RegExp(String.raw`${CODE}|(\+|(?<!\d|\d[.-])00)[1-9][\d ()-]{6,18}(\d{4})(?!\d)`, 'gi');
 
 const tail = (value: string) => `••••${value.length > 8 ? value.slice(-4) : ''}`;
 const maskText = (value: string) => (value.includes('@') ? value.replace(EMAIL, '$1***@$2') : value)
-  .replace(PHONE, '$1$2****$3').replace(OTHER_PHONE, '$1****$2');
+  .replace(PHONE, (all, prefix = '', start, end) => (end ? `${prefix}${start}****${end}` : all))
+  .replace(OTHER_PHONE, (all, prefix, end) => (end ? `${prefix}****${end}` : all));
 const maskName = (value: string) => value && `${[...value][0]}***`;
 /** 联系方式的字段：里面写成什么样都遮，不看像不像邮箱或手机号。 */
 const maskEmail = (value: string) => value && `${[...value][0]}***${value.includes('@') ? value.slice(value.lastIndexOf('@')) : ''}`;
@@ -64,15 +68,54 @@ const empty = (value: unknown) => (typeof value === 'string' ? '' : Array.isArra
 
 type Json = Record<string, unknown>;
 const rows = (value: unknown) => (Array.isArray(value) ? value : []) as Json[];
+/** 遮完相同的名字加上序号，一条都不少。 */
+function distinct(names: string[]): string[] {
+  const used = new Set<string>(), last = new Map<string, number>();
+  return names.map(name => {
+    let n = last.get(name) ?? 0, out: string;
+    do out = ++n > 1 ? `${name} (${n})` : name; while (used.has(out));
+    last.set(name, n);
+    used.add(out);
+    return out;
+  });
+}
+const renameKeys = (value: object, rename: (key: string) => string): Json => {
+  const names = distinct(Object.keys(value).map(rename));
+  return Object.fromEntries(Object.values(value).map((v, i) => [names[i], v]));
+};
 
 function redact(value: unknown, key: string, keep: string[]): unknown {
   if (value == null) return value;
-  if (HIDDEN.has(key) && !keep.includes(key)) return empty(value);
+  // 数字不是谁手写的内容：与明细同名的条数照给
+  if (HIDDEN.has(key) && !keep.includes(key) && typeof value !== 'number') return empty(value);
   if (typeof value === 'string') return (CONTACTS[key] ?? (NAMES.has(key) ? maskName : maskText))(value);
   if (Array.isArray(value)) return value.map(v => redact(v, key, keep));
-  if (typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, redact(v, k, keep)]));
+  // 键名也可能是用户写的（例如文件名），照正文一样遮
+  if (typeof value === 'object') return renameKeys(Object.fromEntries(Object.entries(value).map(([k, v]) => [k, redact(v, k, keep)])), maskText);
   return value;
 }
+
+/** 没公开的投稿：名称、文件名、路径都是投稿人自己写的，不给；数量照旧。插件名换成编号，列表里还分得清。已公开的照常显示。 */
+const hideAll = (value: unknown) => distinct(rows(value).map(() => '***'));
+const codesOnly = (value: unknown) => distinct(rows(value).map(v => String(codeOnly(v))));
+const hideTitle = (plugin: Json): Json => (plugin.status === 'approved' ? plugin : { ...plugin, name: plugin.id, permissions: codesOnly(plugin.permissions) });
+function hidePlugin(plugin: Json): Json {
+  if (plugin.status === 'approved') return plugin;
+  const scan = (plugin.scan ?? {}) as Json, toolNames = hideAll(plugin.tools);
+  return {
+    ...hideTitle(plugin), icon: plugin.icon && codeOnly(plugin.icon), frontendEntry: plugin.frontendEntry && '***',
+    tools: rows(plugin.tools).map((t, i) => ({ ...t, name: toolNames[i], ...(t.permissions ? { permissions: codesOnly(t.permissions) } : {}) })),
+    files: renameKeys(plugin.files ?? {}, () => '***'),
+    scan: {
+      ...scan, hits: rows(scan.hits).map(h => ({ ...h, files: hideAll(h.files) })),
+      crossCheck: rows(scan.crossCheck).map(c => (codeOnly(c.permission) === c.permission ? c : { ...c, permission: '***', detail: '***' })),
+    },
+  };
+}
+const hideInspection = (inspection: unknown) => Object.fromEntries(Object.entries((inspection ?? {}) as Record<string, Json>).map(([archive, found]) => {
+  const paths = hideAll(found.entries);
+  return [archive, { ...found, entries: rows(found.entries).map((e, i) => ({ ...e, path: paths[i] })) }];
+}));
 
 /** 个别接口自己的打码，在通用的之前做。 */
 const MASKS: Array<[RegExp, (body: Json) => Json]> = [
@@ -89,8 +132,8 @@ const MASKS: Array<[RegExp, (body: Json) => Json]> = [
   [/^admin\/quiz$/, body => ({
     ...body, recent: rows(body.recent).map(r => ({ ...r, n: maskName(String(r.n ?? '')) || undefined })), sources: rows(body.sources).map(s => ({ ...s, from: codeOnly(s.from) })),
   })],
-  // 技能和工具的名字由客户端上报，用户自建的可能带人名
-  [/^admin\/telemetry$/, body => ({ ...body, ...Object.fromEntries(['topSkills', 'topTools'].map(k => [k, rows(body[k]).map(r => ({ ...r, name: codeOnly(r.name) }))])) })],
+  // 技能、工具和事项分类的名字由客户端上报，用户自建的可能带人名
+  [/^admin\/telemetry$/, body => ({ ...body, ...Object.fromEntries(['topSkills', 'topTools', 'matterDist'].map(k => [k, rows(body[k]).map(r => ({ ...r, name: codeOnly(r.name) }))])) })],
   [/^admin\/bqt$/, body => ({
     ...body, settings: { ...(body.settings as Json), updatedBy: noIp((body.settings as Json)?.updatedBy) }, audit: rows(body.audit).map(a => ({ ...a, actor: noIp(a.actor) })),
   })],
@@ -98,7 +141,12 @@ const MASKS: Array<[RegExp, (body: Json) => Json]> = [
     ...body, rows: rows(body.rows).map(r => ({ ...r, requestNo: tail(String(r.requestNo)), refId: r.refId && tail(String(r.refId)), resolvedBy: noIp(r.resolvedBy) })),
   })],
   // 说明是投稿人自己写的
-  [/^admin\/plugins(\/|$)/, body => JSON.parse(JSON.stringify(body, (key, value) => key === 'description' ? '' : value))],
+  [/^admin\/plugins(\/|$)/, body => {
+    const plain = JSON.parse(JSON.stringify(body, (key, value) => key === 'description' ? '' : value)) as Json;
+    return { ...plain, ...(plain.plugins ? { plugins: rows(plain.plugins).map(hidePlugin) } : {}), ...(plain.plugin ? { plugin: hidePlugin(plain.plugin as Json) } : {}) };
+  }],
+  [/^admin\/developers$/, body => ({ ...body, developers: rows(body.developers).map(d => ({ ...d, plugins: rows(d.plugins).map(hideTitle) })) })],
+  [/^admin\/packs\//, body => (body.inspection && (body.pack as Json)?.status !== 'approved' ? { ...body, inspection: hideInspection(body.inspection) } : body)],
 ];
 
 /** 只读登录看到的内容。数量、金额、版本、时间、状态与账号 ID 原样。 */

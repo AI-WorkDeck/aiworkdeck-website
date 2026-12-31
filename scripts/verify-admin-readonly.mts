@@ -65,10 +65,10 @@ const REF = 'R20261231000077665544', REQUEST = `aw-ai-${REF}`;
 insert('bqt_consume', { requestNo: REQUEST, refId: REF, resolvedBy: `reissued:admin@${ADMIN_IP}`, userId: user.id, lawyerId: 'lawyer-1', pointsHundredths: 100, cents: 100, service: 'ai', state: 'failed', lastError: `mobile ${PHONE}`, createdAt: NOW, updatedAt: NOW });
 db.prepare('UPDATE bqt_settings SET updatedBy = ?').run(`admin@${ADMIN_IP}`);
 insert('bqt_settings_audit', { changedAt: NOW, actor: `admin@${ADMIN_IP}`, field: 'centsPerPoint', oldValue: '1', newValue: '2' });
-insert('telemetry_rollup', { installId: crypto.randomUUID(), date: '2026-12-15', appVersion: '0.98.0', platform: 'darwin', payload: JSON.stringify({ bySkill: { [`${REAL_NAME}的技能`]: 3, 'contract-review': 2 }, byMatterCategory: { 公司治理: 1 } }), receivedAt: NOW });
+insert('telemetry_rollup', { installId: crypto.randomUUID(), date: '2026-12-15', appVersion: '0.98.0', platform: 'darwin', payload: JSON.stringify({ bySkill: { [`${REAL_NAME}的技能`]: 3, 'contract-review': 2 }, byMatterCategory: { [`${REAL_NAME}的事项`]: 2, governance: 1 } }), receivedAt: NOW });
 fs.writeFileSync('data/quiz-events.jsonl', [{ ev: 'visit', from: `${REAL_NAME}介绍` }, { ev: 'visit', from: 'qcard' }, { ev: 'complete', typeId: 'x', n: REAL_NAME }, { ev: 'share', typeId: 'x', n: ODD_EMAIL }, { ev: 'download', typeId: 'x', n: ODD_PHONE }]
   .map(e => JSON.stringify({ at: NOW, ...e })).join('\n'));
-const purchase = insert('purchases', { userId: user.id, itemType: 'plugin', itemId: 'synthetic', orderId: 'order-row-1', priceCents: 100, creatorUserId: user.id, creatorShareCents: 70, platformShareCents: 30, createdAt: NOW });
+const purchase = insert('purchases', { userId: user.id, itemType: 'plugin', itemId: 'synthetic-public', orderId: 'order-row-1', priceCents: 100, creatorUserId: user.id, creatorShareCents: 70, platformShareCents: 30, createdAt: NOW });
 insert('creator_earnings', { creatorUserId: user.id, purchaseId: purchase.lastInsertRowid, amountCents: 70 });
 db.prepare("UPDATE gift_codes SET note = '给 canary-gift-note', redeemedByUserId = ?, redeemedAt = ?").run(user.id, NOW);
 const spend = insert('wallet_ledger', { userId: user.id, ts: NOW, kind: 'service_spend', amountCents: -30, balanceAfterCents: 70 });
@@ -78,8 +78,20 @@ insert('transparency_report', { period: '2026H2', status: 'draft', data: JSON.st
 insert('transparency_receipt', { id: 'receipt-1', period: '2026H2', fileName: 'canary-receipt.pdf', mime: 'application/pdf', size: 10, createdAt: NOW });
 insert('api_keys', { userId: user.id, keyHash: 'synthetic-hash', prefix: 'awdk_test', createdAt: NOW, clientVersion: '0.98.0', clientOs: 'darwin', clientSeenAt: NOW });
 const submitted = { id: 'synthetic', version: '1.0.0', author: user.username, authorId: user.id, status: 'pending', reviewNote: 'canary-review-note', submittedAt: NOW, updatedAt: NOW };
-fs.writeFileSync('data/plugins.json', JSON.stringify([{ ...submitted, name: 'Synthetic', description: '加微信 canary-wechat', homepage: 'https://canary-home.invalid', permissions: [], tools: [{ name: 't', description: 'canary-tool-text' }], files: {}, size: 1, downloads: 0,
-  scan: { classCount: 0, hits: [], findings: [{ kind: 'url', value: 'canary-finding' }], crossCheck: [], needsAttention: false } }]));
+// 两个号码遮完一样；文件名、工具名都由投稿人自己起
+const TWIN = '13800005678', HASH = 'a'.repeat(64);
+const plugin = { ...submitted, name: `${REAL_NAME}的插件`, description: '加微信 canary-wechat', homepage: 'https://canary-home.invalid', icon: `${REAL_NAME}.png`, frontendEntry: 'web/canary-entry.html', permissions: ['network', `${REAL_NAME}用`],
+  tools: [{ name: 'canary-tool', description: 'canary-tool-text' }, { name: `${REAL_NAME}的工具`, description: 'x' }],
+  files: { 'manifest.json': HASH, [`docs/${REAL_NAME}_${PHONE}.md`]: HASH, [`docs/${REAL_NAME}_${TWIN}.md`]: HASH }, size: 1, downloads: 0,
+  scan: { classCount: 2, hits: [{ rule: 'r', label: 'synthetic', severity: 'info', why: 'synthetic', files: ['src/canary-one.class', `src/${REAL_NAME}.class`] }], findings: [{ kind: 'url', value: 'canary-finding' }],
+    crossCheck: [{ permission: 'network', kind: 'unused', detail: 'synthetic network' }, { permission: `${REAL_NAME}用`, kind: 'unused', detail: `synthetic ${REAL_NAME}用` }], needsAttention: false } };
+const publicPlugin = { ...plugin, id: 'synthetic-public', status: 'approved', name: 'Public plugin', icon: 'icon.png', frontendEntry: 'web/index.html', permissions: ['network'], tools: [{ name: 'Public tool' }],
+  files: { 'docs/说明.md': HASH, [`docs/a_${PHONE}.md`]: HASH, [`docs/a_${TWIN}.md`]: HASH, 'mail/canarymail@example.invalid.txt': HASH }, scan: { ...plugin.scan, hits: [{ ...plugin.scan.hits[0], files: ['src/公开.class'] }], crossCheck: [] } };
+fs.writeFileSync('data/plugins.json', JSON.stringify([plugin, publicPlugin]));
+fs.mkdirSync('data/pack-submissions/synthetic/1.0.0', { recursive: true });
+const inspection = { 'a.tar.gz': { entryCount: 2, unpackedBytes: 20, literalsTruncated: false, literals: [{ kind: 'url', value: 'canary-literal', file: 'x' }],
+  entries: ['canary-user', REAL_NAME].map(name => ({ path: `Users/${name}/tool.bin`, size: 10, mode: 493, exec: true, type: 'file' })) } };
+fs.writeFileSync('data/pack-submissions/synthetic/1.0.0/.inspection.json', JSON.stringify(inspection));
 fs.writeFileSync('data/packs.json', JSON.stringify([{ ...submitted, note: 'canary-pack-note', manifest: { schema: 1, id: 'synthetic', version: '1.0.0', minAppVersion: '1.0.0', engineApi: 1, components: [] }, components: [], totalSize: 0 }]));
 fs.writeFileSync('data/skills.json', JSON.stringify([{ id: 'synthetic-skill', name: 'Synthetic', description: 'x', icon: 'x', version: '1.0.0', triggers: [], allowedTools: [], prompt: 'x', authorId: user.id, downloads: 3, createdAt: NOW, updatedAt: NOW }]));
 fs.writeFileSync('data/failed-submissions.jsonl', JSON.stringify({ at: NOW, username: user.username, prompt: 'canary-draft' }) + '\n');
@@ -169,7 +181,11 @@ console.log(`ok - ${found.length} admin interfaces classified, no Server Action,
 
 // ---------- 可读接口返回的文字字段。多出一个就失败：先想清楚它会不会带个人信息，再写到这里 ----------
 // 遮：lib/admin-readonly.ts 按字段名处理（整项不给，或只留开头、结尾）。其余是固定取值、编号、时间、版本，或我们自己写的内容，只按样子遮邮箱和手机号
-const MASKED_FIELDS = 'username displayName bqtName author buyer creator redeemedBy contact contactType organization experience plan snapshot failedSubmissions note reviewNote homepage findings literals fileName lastError email phone mobileMasked actor updatedBy resolvedBy requestNo refId';
+const MASKED_FIELDS = 'username displayName bqtName author buyer creator redeemedBy contact contactType organization experience plan snapshot failedSubmissions note reviewNote homepage findings literals fileName lastError email phone mobile mobileMasked';
+// 只在个别接口里另外遮的。别的接口有同名字段时，照样要写进下面的 FIELDS
+const MASKED_HERE: Record<string, string> = { 'admin/bqt': 'updatedBy actor', 'admin/bqt/consumes': 'requestNo refId resolvedBy' };
+// 这个接口不遮的同名字段
+const NOT_MASKED: Record<string, string> = { 'admin/transparency': 'note' };
 const FIELDS: Record<string, string> = {
   'admin/overview': 'asOf at category fetchedAt icon id keyMasked keySource lastAttemptAt license model name provider sourceName updatedAt url version',
   'admin/quiz': 'at date ev from n typeId v',
@@ -195,7 +211,7 @@ const FIELDS: Record<string, string> = {
   'admin/packs/[id]': 'archive authorId file id manifestSha256 minAppVersion name path platforms publishedAt reviewedAt sha256 signature submittedAt unpackDir updatedAt value version',
   'admin/gateway/failed-charges': 'firstFailureAt from lastFailureAt op service to userId',
   'admin/account-requests': 'createdAt id registeredAt termsVersion userId',
-  'admin/transparency': 'caption createdAt id label mime org period publishedAt remarks updatedAt',
+  'admin/transparency': 'caption createdAt id label mime note org period publishedAt remarks updatedAt',
 };
 {
   const config = ts.parseJsonConfigFileContent(ts.readConfigFile(path.join(REPO, 'tsconfig.json'), ts.sys.readFile).config, ts.sys, REPO);
@@ -214,7 +230,10 @@ const FIELDS: Record<string, string> = {
     for (const index of types.getIndexInfosOfType(type)) texts(index.type, `${key}.*`, next, out);
     for (const property of types.getPropertiesOfType(type)) texts(types.getTypeOfSymbol(property), property.name, next, out);
   }
+  const { maskForReadonly } = await import('@/lib/admin-readonly');
+  const shown = (route: string, field: string) => (maskForReadonly(route, { x: { [field]: 'canary' } }) as { x: Record<string, unknown> }).x[field] === 'canary';
   for (const [route, file] of routes) {
+    assert.deepEqual(MASKED_FIELDS.split(' ').filter(f => shown(route, f)).join(' '), NOT_MASKED[route] ?? '', `${route}: these fields are listed as masked, but are not`);
     const out = new Set<string>();
     let answers = 0;
     (function visit(node: ts.Node): void {
@@ -222,7 +241,9 @@ const FIELDS: Record<string, string> = {
       ts.forEachChild(node, visit);
     })(program.getSourceFile(file)!);
     assert.ok(answers > 0, `${route} must pass its answer through forAdmin`);
-    const fields = [...out].filter(f => !MASKED_FIELDS.split(' ').includes(f.replace(/\W+$/, ''))).sort().join(' ');
+    const own = MASKED_HERE[route]?.split(' ') ?? [], open = NOT_MASKED[route]?.split(' ') ?? [];
+    const masked = [...MASKED_FIELDS.split(' ').filter(f => !open.includes(f)), ...own];
+    const fields = [...out].filter(f => !masked.includes(f.replace(/\W+$/, ''))).sort().join(' ');
     if (process.env.PRINT_FIELDS) console.log(`  '${route}': '${fields}',`);
     else assert.equal(fields, FIELDS[route], `${route}: its text fields changed. Decide whether the new one is personal, then list or mask it`);
   }
@@ -329,10 +350,10 @@ const PERSONAL: Record<string, string[]> = {
   'GET admin/closed-payments': [TRADE, TXN],
   'GET admin/circle-firms': [firmCode, `"${shortCode}"`],
   'GET admin/costs': ['canary-cost-note', PHONE],
-  'GET admin/plugins': [user.username, 'canary-wechat', 'canary-home', 'canary-tool-text', 'canary-finding', 'canary-review-note'],
-  'GET admin/plugins/[id]': [user.username, 'canary-wechat', 'canary-home', 'canary-tool-text', 'canary-finding', 'canary-review-note'],
+  'GET admin/plugins': [user.username, REAL_NAME, PHONE, 'canary-entry', 'canary-one', 'canary-wechat', 'canary-home', 'canary-tool-text', 'canary-finding', 'canary-review-note'],
+  'GET admin/plugins/[id]': [user.username, REAL_NAME, PHONE, 'canary-entry', 'canary-one', 'canary-wechat', 'canary-home', 'canary-tool-text', 'canary-finding', 'canary-review-note'],
   'GET admin/packs': [user.username, 'canary-pack-note', 'canary-review-note'],
-  'GET admin/packs/[id]': [user.username, 'canary-pack-note', 'canary-review-note'],
+  'GET admin/packs/[id]': [user.username, REAL_NAME, 'canary-user', 'canary-literal', 'canary-pack-note', 'canary-review-note'],
   'GET admin/gateway/failed-charges': [user.username, REAL_NAME],
   'GET admin/transparency': ['canary-receipt.pdf'],
   'GET admin/bqt/lawyers': [user.username, REAL_NAME], 'GET admin/bqt/consumes': [user.username, REAL_NAME, PHONE, REQUEST, ADMIN_IP],
@@ -340,12 +361,14 @@ const PERSONAL: Record<string, string[]> = {
 // 只读登录看到的值可以与原口令不同的字段；数量、金额、版本不在里面
 const MAY_DIFFER = ['username', 'displayName', 'bqtName', 'author', 'buyer', 'creator', 'redeemedBy', 'contact', 'contactType', 'organization', 'experience', 'plan', 'snapshot',
   'failedSubmissions', 'note', 'reviewNote', 'homepage', 'findings', 'description', 'fileName', 'code', 'ref', 'outTradeNo', 'transactionId', 'email', 'phone', 'lastError', 'readonly'];
-const ALSO: Record<string, string[]> = { 'GET admin/quiz': ['n', 'from'], 'GET admin/telemetry': ['name'], 'GET admin/bqt': ['updatedBy', 'actor'], 'GET admin/bqt/consumes': ['requestNo', 'refId', 'resolvedBy'] };
+const ALSO: Record<string, string[]> = { 'GET admin/quiz': ['n', 'from'], 'GET admin/telemetry': ['name'], 'GET admin/bqt': ['updatedBy', 'actor'], 'GET admin/bqt/consumes': ['requestNo', 'refId', 'resolvedBy'],
+  'GET admin/plugins': ['name', 'icon', 'frontendEntry', 'permissions', 'files', 'permission', 'detail'], 'GET admin/plugins/[id]': ['name', 'icon', 'frontendEntry', 'permissions', 'files', 'permission', 'detail'], 'GET admin/packs/[id]': ['path', 'literals'], 'GET admin/developers': ['name', 'permissions'] };
 const CLOCK = ['computedAt', 'generatedAt', 'now', 'at', 'fetchedAt', 'checkedAt'];
-function differences(a: unknown, b: unknown, key = ''): string[] {
+function differences(a: unknown, b: unknown, own: string[], key = ''): string[] {
   if (CLOCK.includes(key) || JSON.stringify(a) === JSON.stringify(b)) return [];
-  if (MAY_DIFFER.includes(key) || !a || !b || typeof a !== 'object' || typeof b !== 'object') return [key];
-  return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap(k => differences((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], Array.isArray(a) ? key : k));
+  if (typeof b === 'number') return [`the number ${key}`]; // 数字永远不遮，字段叫什么都一样
+  if (MAY_DIFFER.includes(key) || own.includes(key) || !a || !b || typeof a !== 'object' || typeof b !== 'object') return [key];
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap(k => differences((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], own, Array.isArray(a) ? key : k));
 }
 for (const [name, args] of Object.entries(READ)) { const r = await call(name, args, ADMIN); await r.arrayBuffer(); } // 先跑一遍，建好空目录与缓存
 if (!intl) {
@@ -359,7 +382,7 @@ if (!intl) {
     for (const text of PERSONAL[name] ?? []) assert.ok(b.includes(text), `${name}: the admin should still see ${text}`);
     assert.ok(!/canary/i.test(a), `${name} shows something personal: ${a.match(/.{40}canary.{20}/i)?.[0]}`);
     for (const secret of [PHONE, REAL_NAME, ADMIN_IP, REF, `"${shortCode}"`, ...Object.values(SECRETS), ADMIN, READER, RELAY, gift.codes[0], TRADE, TXN, firmCode]) assert.ok(!a.includes(secret), `${name} shows ${secret}`);
-    const changed = [...new Set(differences(JSON.parse(a), JSON.parse(b)))];
+    const changed = [...new Set(differences(JSON.parse(a), JSON.parse(b), ALSO[name] ?? []))];
     assert.deepEqual(changed.filter(k => ![...MAY_DIFFER, ...(ALSO[name] ?? [])].includes(k)), [], `${name}: only what is masked may differ`);
     assert.equal(changed.includes('readonly'), name === 'GET admin/charges', `${name}: the page asks charges who it is`);
     if (name === 'GET admin/charges') assert.ok(!('readonly' in JSON.parse(b)), 'the admin answer is unchanged');
@@ -378,6 +401,21 @@ if (!intl) {
   const quiz = await json('GET admin/quiz');
   assert.deepEqual([quiz.recent.map((r: { n: string }) => r.n), quiz.sources.map((s: { from: string }) => s.from).sort()], [['0***', '甄***', '甄***'], ['***', 'qcard']]);
   assert.deepEqual((await json('GET admin/telemetry')).topSkills, [{ name: '***', count: 3 }, { name: 'contract-review', count: 2 }]);
+  assert.deepEqual((await json('GET admin/telemetry')).matterDist, [{ name: '***', count: 2 }, { name: 'governance', count: 1 }]);
+  const overview = await json('GET admin/overview');
+  assert.deepEqual([overview.stats.failedSubmissions, overview.failedSubmissions], [1, []], 'the count stays, the list does not');
+  // 没公开的投稿：名称、文件名、路径不给，条数不变；已公开的照常，只遮键名里的联系方式
+  const { plugins } = await (await call('GET admin/plugins', [{}], session.value)).json();
+  for (const p of [(await json('GET admin/plugins/[id]')).plugin, plugins.find((x: { id: string }) => x.id === 'synthetic')]) assert.deepEqual(
+    [p.name, p.icon, p.frontendEntry, p.permissions, p.tools.map((t: { name: string }) => t.name), p.files, p.scan.hits[0].files, p.scan.crossCheck.map((c: { detail: string }) => c.detail)],
+    ['synthetic', '***', '***', ['network', '***'], ['***', '*** (2)'], { '***': HASH, '*** (2)': HASH, '*** (3)': HASH }, ['***', '*** (2)'], ['synthetic network', '***']]);
+  const open = plugins.find((x: { id: string }) => x.id === 'synthetic-public');
+  assert.deepEqual([open.name, open.icon, open.frontendEntry, open.tools, open.scan.hits[0].files], ['Public plugin', 'icon.png', 'web/index.html', [{ name: 'Public tool' }], ['src/公开.class']]);
+  assert.deepEqual(open.files, { 'docs/说明.md': HASH, 'docs/a_138****5678.md': HASH, 'docs/a_138****5678.md (2)': HASH, 'm***@example.invalid.txt': HASH });
+  const byAuthor = (await json('GET admin/developers')).developers.flatMap((d: { plugins: unknown[] }) => d.plugins);
+  assert.deepEqual(byAuthor.map((p: { id: string; name: string; permissions: string[] }) => [p.id, p.name, p.permissions]), [['synthetic', 'synthetic', ['network', '***']], ['synthetic-public', 'Public plugin', ['network']]]);
+  const pack = await json('GET admin/packs/[id]');
+  assert.deepEqual(pack.inspection['a.tar.gz'], { ...inspection['a.tar.gz'], literals: [], entries: inspection['a.tar.gz'].entries.map((e, i) => ({ ...e, path: ['***', '*** (2)'][i] })) });
   const bqt = await json('GET admin/bqt'), [consume] = (await json('GET admin/bqt/consumes')).rows;
   assert.deepEqual([bqt.settings.updatedBy, bqt.audit[0].actor, consume.resolvedBy, consume.requestNo, consume.refId], ['admin', 'admin', 'reissued:admin', '••••5544', '••••5544']);
   // 原口令点开看完整的，和以前一样
@@ -389,12 +427,30 @@ if (!intl) {
 {
   const { maskForReadonly } = await import('@/lib/admin-readonly');
   const mask = (text: string) => maskForReadonly('admin/overview', { text }).text;
+  const contactPhone = (phone: string) => maskForReadonly('admin/users', { phone }).phone;
   assert.equal(mask('a@example.com+bcd@example.com, x.y+z@mail.example.com'), 'a***@example.com+***@example.com, x***@mail.example.com');
   for (const [text, masked] of [
     [ODD_EMAIL, '甄***@example.com'], ['甄标记@示例.中国', '甄***@示例.中国'], ["o'brien@example.com", 'o***@example.com'],
     [ODD_PHONE, '0086138****5678'], [`手机${ODD_PHONE}，微信同号`, '手机0086138****5678，微信同号'], ['0086-138-1234-5678', '0086-138****5678'], [`+86 ${PHONE}`, '+86 138****5678'], ['00852 9123 4567', '00****4567'],
-    ['2026-12-31T00:00:00.000Z', '2026-12-31T00:00:00.000Z'], ['0.98.0', '0.98.0'],
+    // 紧挨字母、下划线、句号
+    [`联系 ${PHONE}.`, '联系 138****5678.'], [`wx${PHONE}`, 'wx138****5678'], [`${PHONE}abc`, '138****5678abc'], [`a_${PHONE}_b.pdf`, 'a_138****5678_b.pdf'], [`x.${PHONE}.class`, 'x.138****5678.class'],
+    ['tel138-1234-5678.', 'tel138****5678.'], [`tel${ODD_PHONE}.`, 'tel0086138****5678.'], [`wx86${PHONE}`, 'wx86138****5678'], [`1.${PHONE}`, '1.138****5678'], [`${PHONE}.${TWIN}`, '138****5678.138****5678'], ['tel0085291234567.', 'tel00****4567.'],
   ]) assert.equal(mask(text), masked);
+  // 不是号码的长数字原样
+  for (const text of ['2026-12-31T00:00:00.000Z', '2026-12-31 13:45:10', '20261231134510', '1798781590242', '1798781590', 'at_1798781590242.json', '0.98.0', 'v13.8.12345678', '13812345678.50', '13812345678.5 元', '0.13812345678', '1,381,234,567.80', '138123456 次',
+    'AWD2026123113812345678', '4200001381234567890123', 'order_138123456789', '203.0.113.138', '7b1e0c52-138a-4123-8567-813812345678', 'ab13812345678c0013812345678d00f1', `${'0f'.repeat(20)}13812345678${'e'.repeat(13)}`,
+  ]) assert.equal(mask(text), text);
+  // 键名与正文一样遮；遮完相同的不互相覆盖，原来就有同样写法的也不丢
+  const keys = (names: string[]) => Object.entries(maskForReadonly('admin/overview', { files: Object.fromEntries(names.map((name, i) => [name, i])) }).files);
+  assert.deepEqual(keys([`${PHONE}.md`, `${TWIN}.md`, '138****5678.md (2)', ODD_EMAIL, 'manifest.json']), [['138****5678.md', 0], ['138****5678.md (2)', 1], ['138****5678.md (2) (2)', 2], ['甄***@example.com', 3], ['manifest.json', 4]]);
+  // 没公开的三种状态都遮，只有已公开的照常
+  for (const status of ['pending', 'rejected', 'revoked', 'approved']) {
+    const own = maskForReadonly('admin/plugins/synthetic', { plugin: { ...plugin, status } }).plugin, found = maskForReadonly('admin/packs/synthetic', { pack: { status }, inspection }).inspection;
+    assert.equal(JSON.stringify([own, found]).includes(REAL_NAME), status === 'approved', status);
+    assert.deepEqual([Object.keys(own.files).length, own.tools.length, found['a.tar.gz'].entries.length], [3, 2, 2], status);
+  }
+  const { maskPhone } = await import('@/lib/admin-users');
+  for (const [phone, masked] of [['', ''], ['12345', '****'], ['1234567', '****'], ['123-4567', '****'], [PHONE, '138****5678']]) assert.deepEqual([maskPhone(phone), contactPhone(maskPhone(phone))], [masked, masked]);
   // 联系方式的字段：写成什么样都遮，遮过的再遮一次不变
   const contact = (email: string, phone: string) => maskForReadonly('admin/overview', { email, phone, mobile: phone });
   for (const [email, phone, e, p] of [
@@ -402,7 +458,7 @@ if (!intl) {
     ['c***@example.invalid', '138****5678', 'c***@example.invalid', '138****5678'], ['', '', '', ''],
   ]) assert.deepEqual(contact(email, phone), { email: e, phone: p, mobile: p });
   const started = Date.now();
-  for (const piece of ['+', 'a', 'a@', 'a.', '1', '+1', '+86 ', '138', '甄', '甄@', '@甄.', '0086', '00', '001 ']) mask(piece.repeat(30_000));
+  for (const piece of ['+', 'a', 'a@', 'a.', '1', '+1', '+86 ', '138', '甄', '甄@', '@甄.', '0086', '00', '001 ', 'a1', '_138', '0f', 'f-', '0.', '1.']) mask(piece.repeat(30_000));
   assert.ok(Date.now() - started < 3000, `masking long text took ${Date.now() - started} ms`);
   console.log('ok - long text does not slow masking down');
 }
