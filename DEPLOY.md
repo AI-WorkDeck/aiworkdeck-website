@@ -734,8 +734,9 @@ remote addr 恒是 nginx 自己，判它等于没判），所以这条 404 与�
 
 手机端（iOS / 小程序 / 安卓 / 鸿蒙）登录的是 Java 云后端，与官网账户是两个身份空间；
 官网这边开一条窄口子让云后端代用户解析账号、读余额、下充值单、查单、销号，走
-`POST /api/internal/account`。八个 action：`resolve` / `wx-phone` / `balance` /
-`create-recharge` / `confirm-appstore` / `query` / `delete-account` / `sign-in-changes`
+`POST /api/internal/account`。十个 action：`resolve` / `wx-phone` / `balance` /
+`create-recharge` / `confirm-appstore` / `query` / `delete-account` / `sign-in-changes` /
+`content-check` / `waive-turn`（后两个只供国内站的个人助理做内容检查，见本节末）
 （`sign-in-changes` 见 doc/password-login.md；env `AWD_SIGN_IN_CHANGE_READERS` 列出要确认读过注销行的服务器：国内站 `cloud,case`，国际站 `cloud`，国际站的案件库服务器上线时加上 `case`；名字要与各服务器的 `account.sign-in-changes.reader` 一致，一个名字只给一台服务器用，测试机不要用生产的名字；不配则注销行最多留 7 天。**先升级云端与案件库服务器、再上这一版官网**：不报 reader 的旧版服务器读不到注销行，会停在那里等升级，`delete-account` 见 §7.6，`confirm-appstore` 与 `create-recharge` 的 iOS 内购分叉见 §7.8）。
 同 §7.4，鉴权是共享密钥，不是 Bearer awdk_：
 
@@ -815,6 +816,26 @@ curl -sS -i -X POST -H 'content-type: application/json' -d '{}' \
 
 密钥配错一个字符就会让全量用户被告知「还没关联统一账户」、而日志里一条痕迹都没有——
 这是第一版真实存在的形态，两种 404 分开就是为了堵它。
+
+**个人助理的内容检查（dev-board#3046，只在国内站）**：
+
+- `{"action":"content-check","stage":"question|answer","text":"…"}` → `200 {"verdict":"ALLOW|BLOCK|REVIEW"}`。
+  固定用平台现有的 `qwen3.8-flash`（`CONTENT_CHECK_MODEL`）判断，不跟着默认模型变，不接新的供应商，也不需要新的 env。换模型或改提示词都要重跑真实样本。每次调用在 `admin_audit` 追加一行
+  `content_check_cost`（阶段、模型、耗时、费用、token 数，不含文字和账户），费用由平台承担，用户的用量里看不到。
+  国际站或模型没配置回 503 `not_available`；超时、供应商报错、模型回了三个词以外的内容回 503 `check_failed`。
+  全站同时最多 8 个检查，再来的不排队，直接回 503 `check_failed`。
+- `{"action":"waive-turn","accountId":…,"turnTag":"<32 位小写十六进制>"}` → `200 {"waived":n,"pending":n}`。
+  检查没能完成、用户没看到回答时，云后端用它把这一轮的模型费用转为平台承担。国际站回 503 `not_available`。`pending` 是还没有用量凭据的调用，
+  由恢复任务退还。重复调用没有影响。
+
+每月费用：`SELECT substr(ts,1,7), count(*), sum(json_extract(detail,'$.costCny')) FROM admin_audit WHERE action='content_check_cost' GROUP BY 1;`
+
+每天平台成本（北京时间）到 20 元时，日志里写一行 `[ALERT] [content-check]`，每天一次；服务不停，要人去查是不是有账户在大量提问。
+
+**先上这一版官网，再升级云后端**：反过来的话，新的云后端调不到检查，个人助理会一直提示稍后重试。
+
+隐私文字的日期在 `lib/site-config.ts` 的 `CN_MODEL_CHECK`：发布日起显示公告和新文本，生效日最早是发布次日（隐私政策第十二条）。
+**云后端在生效日当天或之后才升级**，否则会在新文字生效前就把内容送去判断。`qwen3.8-flash` 只在中国内地推理；它不在授权或可用快照里，或不在 `BAILIAN_AVAILABLE_MODELS_FILE` 的 `mainlandModels` 里（读不出名单也算）时，一次都不调用，回 `check_failed`，不换别的模型，个人助理会一直提示稍后重试。
 
 ### 7.6 小程序虚拟支付充值与注销传导（dev-board#427 / #434，**仅大陆站**）
 
@@ -1597,37 +1618,155 @@ ssh -i ~/.ssh/id_ed25519 root@39.97.39.231 'cd /www/wwwroot/www.aiworkdeck.com/n
 ### 上游不在时的兜底页
 
 重启那一两秒（以及进程真的崩掉时）nginx 默认给的是白底 `502 Bad Gateway`。
-`deploy/nginx/` 下三个文件是兜底：`unavailable.conf`（片段）、`503.html`、`503.json`。
+`deploy/nginx/` 下四个文件是兜底：`unavailable.conf`（片段）、`503.html`、`503.json`、`unfinished.json`。
 
 **这是兜底不是维护开关**：没有任何标志位要人去设、去清，也就不存在「部署挂在半路、
 站点永远停在维护页」这种状态；上游一活过来自动恢复。
 
-装法（两台都要）：
+**只管 nginx 自己产生的 502 / 503 / 504**（连不上、断开、读超时），GET、POST、PUT、PATCH、DELETE 一视同仁。
+官网进程自己返回的状态码（包括它自己的 405 和 503 JSON）原样透传，片段不碰。
+
+「没收下」和「收下了没做完」分开回：
+
+| 情况 | 状态码 | `Retry-After` | `/api/` 正文 | 页面正文（含下面列的整页打开的 `/api/`） |
+|---|---|---|---|---|
+| 连不上上游，或 nginx 自己限流 | 503 | 15 | `503.json` | `503.html` |
+| 上游已收下请求，之后断开 | 503 | 不带 | `unfinished.json` | `503.html` |
+| 超时 | 504 | 不带 | `unfinished.json` | `503.html` |
+| 桌面端的 AI 对话（`/api/account/ai/v1/chat/completions`）已收下后断开或超时 | 409 | 不带 | `unfinished.json` | — |
+
+后两种操作可能已经做了，所以不能带 `Retry-After`：那等于告诉客户端可以放心重发，付款、AI 对话可能做两次。
+AI 对话单独回 409，是因为桌面端收到任何 5xx 都会换一个新编号重发（已经装在用户电脑上的版本也是），AI 会再答一遍、再扣一次费；
+409 它不重发、也不换模型。回答已经开始往外发才断开的，响应头早已发出，nginx 改不了，客户端看到的是中途断线。
+nginx 不会替客户端重发；客户端要自动重发会扣费的请求，必须带幂等键。
+`unfinished.json` 的 `error` 仍是 `service_unavailable`，因为官网和网页版按这个码显示译文；要分辨「可能已经处理」，看有没有 `Retry-After`。
+官网表单显示的仍是「服务正在更新，请稍后重试」，不会显示 `unfinished.json` 里的 `message`（见 `lib/api-result.ts`）。
+
+有些 `/api/` 地址是浏览器直接打开的，回 JSON 的话用户会看到一段裸文字。这些地址的正文改用 `503.html`，状态码和 `Retry-After` 不变：
+
+| 地址 | 从哪里打开 |
+|---|---|
+| `/api/download` | 下载客户端、安卓安装包 |
+| `/api/plugins/template` | 下载插件模板 |
+| `/api/transparency/receipt/<id>` | 公示页查看收据 |
+| `/api/quiz/card`、`/api/cert/<id>`，带 `download=1` | 保存测试结果图、证书图 |
+| `/api/admin/transparency/export`、`/api/admin/feedback/<id>/attachments/<id>` | 后台导出公示、下载反馈附件 |
+| `/api/admin/telemetry` 带 `format=csv`、`/api/admin/plugins/<id>` 带 `path=`、`/api/admin/packs/<id>` 带 `archive=` | 后台导出 CSV、下载待审文件 |
+
+后台看另一个站时，地址里多一段 `admin/sites/<站点>/`，同样处理。登录和支付的跳转不经过 `/api/`。
+以后加这类链接，要在 `unavailable.conf` 的 `$awd_opens_as_page` 和回归脚本的 `pages` 里各补一条。
+
+#### 安装
+
+| | 片段装到哪里 | 谁 include 它 |
+|---|---|---|
+| 国内站 | `/www/server/panel/vhost/nginx/extension/www.aiworkdeck.com/awd-unavailable.conf` | 宝塔 vhost 的 `extension/www.aiworkdeck.com/*.conf` |
+| 国际站 | `/opt/aiworkdeck/nginx-conf/awd-unavailable.conf` | `workdeck.ai` 和 `aiworkdeck.us` 两个 vhost |
+
+`503.html`、`503.json`、`unfinished.json` 两台都在 `/www/wwwroot/awd-maintenance/`。换过机器或面板后路径可能变，
+先查实际生效的是哪个文件：`nginx -T 2>/dev/null | grep -E 'configuration file .*awd-unavailable'`。
+
+先从本机传到临时位置：
 
 ```bash
-# 页面与 JSON（两台同路径）
-scp deploy/nginx/503.html deploy/nginx/503.json root@<host>:/www/wwwroot/awd-maintenance/
-# 国内站：宝塔的 extension 目录，vhost 里已有 include .../extension/www.aiworkdeck.com/*.conf
-scp deploy/nginx/unavailable.conf root@39.97.39.231:/www/server/panel/vhost/nginx/extension/www.aiworkdeck.com/awd-unavailable.conf
-# 国际站：vhost（源本 doc/nginx-workdeck-ai.conf）里 include 这个路径
-scp deploy/nginx/unavailable.conf root@8.222.164.103:/www/server/nginx/conf/awd-unavailable.conf
-# 两台都要
-ssh root@<host> 'nginx -t && nginx -s reload'
+scp deploy/nginx/unavailable.conf deploy/nginx/503.html deploy/nginx/503.json deploy/nginx/unfinished.json root@<host>:/root/
 ```
 
-验证方法是**加一个指向死端口的临时 location**，不要真去停 pm2：
+再在服务器上备份、安装。备份不能放在国内站的 `extension` 目录里，那里的 `*.conf` 都会被加载：
 
-```nginx
+```bash
+F=<上表里这台机器的片段路径>
+B=/root/backup/awd-unavailable-$(date +%Y%m%d-%H%M%S); mkdir -p "$B" && echo "$B"
+cp -p "$F" /www/wwwroot/awd-maintenance/503.html /www/wwwroot/awd-maintenance/503.json "$B"/
+cp /root/503.html /root/503.json /root/unfinished.json /www/wwwroot/awd-maintenance/
+chmod 644 /www/wwwroot/awd-maintenance/{503.html,503.json,unfinished.json}
+```
+
+换片段之前，先核对三个静态文件都在、不是空的、nginx 进程用户读得到：
+
+```bash
+U=$(ps -eo user:32,args | awk '/nginx: worker process/ && !/awk/ {print $1; exit}'); echo "nginx 进程用户：${U:?没找到 nginx 工作进程}"
+for f in 503.html 503.json unfinished.json; do
+  runuser -u "$U" -- test -s "/www/wwwroot/awd-maintenance/$f" -a -r "/www/wwwroot/awd-maintenance/$f" && echo "$f 可以" || echo "$f 不行"
+done
+```
+
+**三个都是「可以」才往下走。** 漏了 `unfinished.json` 时，`nginx -t` 和下面的死端口核对都不会报错，
+但上游收下请求后断开或超时会回 404（没有读权限则是 403）。桌面端把 AI 对话的 404 当成模型不可用，会换一个模型重发，再扣一次费。
+
+```bash
+cp /root/unavailable.conf "$F"      # 静态文件先到位，再换片段
+nginx -t && nginx -s reload      # nginx -t 不过就不要 reload，直接走下面的退回
+```
+
+#### 核对
+
+不要真去停 pm2。在装好的片段末尾临时加两条指向死端口的 location：
+
+```bash
+cat >> "$F" <<'PROBE'
 location ^~ /__awd_503_probe { proxy_pass http://127.0.0.1:59999; }
 location ^~ /api/__awd_503_probe { proxy_pass http://127.0.0.1:59999; }
+PROBE
+nginx -t && nginx -s reload
 ```
 
-reload 后 `curl` 这两条，页面应当是 **503 + text/html**、接口应当是 **503 + application/json**，
-测完把临时 location 删掉再 reload。
+**GET 和 POST 都要打。** 只打 GET 看不出问题：2026-12 之前的片段 GET 正常，POST 却是 405。
 
-**`error_page` 那行的 `=503` 不能省。** 写成 `= @awd_unavailable`（不带状态码）时响应会变成
-静态文件的 **200**——实测踩到，后果是实打实的：官网表单侧 `res.ok` 为 true，
-登录表单会把这张兜底页当成登录成功直接跳转；搜索引擎也会把它当正文收录。
+```bash
+SITE=https://<域名>              # 国际站对 www.workdeck.ai 和 www.aiworkdeck.us 各跑一遍
+for m in GET POST PUT PATCH DELETE; do
+  for p in /api/__awd_503_probe /__awd_503_probe; do
+    echo "== $m $p"
+    curl -sS -i -X $m "$SITE$p" | grep -iE '^HTTP/|^content-type|^retry-after|^cache-control|service_unavailable'
+  done
+done
+```
+
+每一条都应当是 **503**，带 `Retry-After: 15` 和 `Cache-Control: no-store`；`/api/` 是
+`application/json` 加 `service_unavailable` 正文，页面是 `text/html`。出现 405 或 200 就退回。
+
+测完把临时 location 去掉，再确认平时的请求没受影响：
+
+```bash
+cp /root/unavailable.conf "$F" && nginx -t && nginx -s reload
+grep -c __awd_503_probe "$F" || true     # 应当是 0（计数为 0 时 grep 的退出码是 1，所以加 || true）
+curl -sS -o /dev/null -w '%{http_code}\n' "$SITE/api/auth/captcha-config"   # 应当是 200
+```
+
+死端口只能核对「连不上」这一种；「收下后断开」和「超时」由下面的回归脚本在本机和 CI 里核对，线上不去制造。
+
+都对了再清掉临时文件（退回只用备份目录，不用它们）：
+
+```bash
+rm /root/unavailable.conf /root/503.html /root/503.json /root/unfinished.json
+```
+
+#### 退回
+
+```bash
+cp -p "$B/$(basename "$F")" "$F"      # B 是上面备份时打印的目录，F 是片段路径
+cp -p "$B/503.html" "$B/503.json" /www/wwwroot/awd-maintenance/
+nginx -t && nginx -s reload
+```
+
+第一次装时没有旧的 `unfinished.json` 可备份；退回后它留在目录里没有影响，旧片段不会用到。
+
+#### 改这个片段之前
+
+改完跑 `node scripts/verify-nginx-unavailable.mjs`（要有 nginx；不在 PATH 里用 `NGINX_BIN` 指定），
+它起一个真的 nginx 和假上游逐个方法打，CI 里也跑。四条约束：
+
+**`error_page` 要指向普通 URI，不能指向命名 location（`@xxx`）。** 命名 location 保留原来的请求方法，
+而静态文件只接受 GET / HEAD，POST 会变成 **405** 加 nginx 自己的 HTML 错误页。指向普通 URI 时
+nginx 会在内部改用 GET 去取兜底文件。
+
+**`recursive_error_pages on` 不能删。** 删了以后 AI 对话那条 409 的正文会变成 nginx 自带的 HTML 页。
+它对整个 `server` 生效，但只影响「错误页自己又出错」的情况；以后在这两个站的 `server` 里加别的 `error_page` 时要想到它。
+
+**`error_page` 那两行的 `=503`、`=504` 不能省。** 不带状态码时响应会变成静态文件的 **200**——实测踩到，
+后果是实打实的：官网表单侧 `res.ok` 为 true，登录表单会把这张兜底页当成登录成功直接跳转；
+搜索引擎也会把它当正文收录。
 
 **`if` 里只能用 `rewrite ... break`。** `default_type` 写在 `if` 里 `nginx -t` 直接报
 `directive is not allowed here`，所以 JSON 不是 `return` 出来的，而是让 nginx 去发一个
@@ -1825,7 +1964,10 @@ NEXT_PUBLIC_AWD_SITE=cn "$task_review_root/node_modules/.bin/tsx" --tsconfig "$t
 - `DASHSCOPE_API_KEY`：百炼专用业务空间 API Key；不把阿里云 AK/SK 当模型 Key，不下发共享 Key。
 - `BAILIAN_WORKSPACE_ID` 与 `BAILIAN_BASE_URL=https://<workspace>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`。
 - `BAILIAN_DEFAULT_MODEL=qwen3.8-flash`（默认值）。可用模型/工具/视觉能力及阶梯价格来自百炼目录；需要同时在业务空间授予相应模型权限。未知计价单位、价格区间或缺输出单价的模型不提供聊天调用。
-- `AWD_KEY_ENCRYPTION_SECRET` 沿原位使用，派生 AI 专用 `awdai_` 签名令牌；令牌绑定本站、用户与未撤销的账户 Key，不能调用账户管理 API。撤销账户 Key 同时撤销该 AI 令牌。
+- `AWD_RUNTIME_TOKEN_SECRET` 给 AI 专用 `awdai_` 令牌签名，至少 32 个字符，不能与 `AWD_KEY_ENCRYPTION_SECRET` 相同（首尾空格不算）；设了但不合格时平台 AI 按未配置处理。没有这一项的服务器沿用 `AWD_KEY_ENCRYPTION_SECRET` 签名。同一时间只认一把：设置或更换后，之前签发的令牌失效，要重新领取。令牌绑定本站、用户与未撤销的账户 Key，不能调用账户管理 API。撤销账户 Key 同时撤销该 AI 令牌。
+- 服务器改用 `AWD_RUNTIME_TOKEN_SECRET` 之后，**官网不能退回没有这一项的旧版本**（没有 `lib/platform-ai/config.ts` 里 `runtimeTokenSecret` 的版本）：旧版本不认新签发的令牌，手机、Office 插件和网页版用户要重新登录才能用 AI。要退只能退到带这一项的版本；要改回原来的签名方式，走密钥切换程序的退回步骤，不要只改 `.env.local`。
+- `runtime_token_signer` 表有一行表示本站已经改用专用的一把。`mark` 列存着这一把的比对值（`runtimeTokenMark`，推不回密钥）。这时 `.env.local` 里缺这一项、不合格，或者和 `mark` 对不上，都按未配置处理：AI 接口回 503，不会改用 `AWD_KEY_ENCRYPTION_SECRET`；放回正确的一把并重启即可恢复。再换一把时，`mark` 要由密钥切换程序一起改。
+- 每次真正发出令牌，在 `runtime_token_issue` 表记一行（余额不足、上游失败等没发出的不记）：时间、用户编号、账户 Key 行号、用途（`account_key` 账户 Key 直接领取，`bridge` 云端后端登录时领取），不记令牌；写不进就不发，领取接口回 503，并发信给 `AWD_COST_ALERT_EMAIL`（一小时最多一封）。满 12 个月自动清掉；账户注销时，国际站整行删除，国内站只去掉用户编号，其余留到期满。
 
 客户端 `POST /api/account/ai-key` 携带 `X-AWD-AI-Protocol: 2`；国内返回 `provider=bailian`、同站 `baseUrl=/api/account/ai/v1`、`apiKey=awdai_...` 和 `defaultModel`，旧客户端得到 `client_upgrade_required`，不会继续领 OpenRouter Key。网关的 `/models`、`/usage`、`/chat/completions` 使用限权令牌。国际保留既有 `openrouterKey` 兼容字段。
 
