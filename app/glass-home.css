@@ -111,9 +111,25 @@ body:has(.gx) [data-site-header] a[data-source] {
 }
 .gx-h3 { margin-top: 12px; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.12; font-weight: 650; letter-spacing: -0.032em; }
 :is(:lang(zh), :lang(zh-Hant), :lang(ja), :lang(ko)) :is(.gx-h1, .gx-tagline, .gx-h2, .gx-h3, .gx-final-title) { letter-spacing: 0; word-break: keep-all; overflow-wrap: anywhere; }
-:is(:lang(zh), :lang(zh-Hant), :lang(ja)) .gx-h1 { font-weight: 600; line-height: 1.06; font-size: clamp(52px, 8vw, 116px); }
-:is(:lang(zh), :lang(zh-Hant), :lang(ja)) .gx-h2 { max-width: 16em; line-height: 1.2; font-weight: 600; font-size: clamp(30px, 3.8vw, 52px); }
+:is(:lang(zh), :lang(zh-Hant), :lang(ja)) .gx-h1 { font-weight: 600; line-height: 1.06; font-size: clamp(52px, 8vw, 116px); text-wrap: auto; }
+:is(:lang(zh), :lang(zh-Hant), :lang(ja)) .gx-h2 { max-width: 16em; line-height: 1.2; font-weight: 600; font-size: clamp(30px, 3.8vw, 52px); text-wrap: auto; }
 :is(:lang(zh), :lang(zh-Hant), :lang(ja)) .gx-h3 { line-height: 1.3; font-weight: 600; }
+:is(:lang(zh), :lang(zh-Hant), :lang(ja)) .gx-final-title { text-wrap: auto; }
+/* TYP-15：首页标注序号、事实统计、步骤号、时长与版本号等宽数字 */
+.gx-zones li span,
+.gx-facts dd,
+.gx-row-num,
+.gx-log-v,
+.gx-episode-meta,
+.gx .gx-window .ide-play-time {
+  font-family: var(--font-interface), system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+/* TYP-14：仓库路径与终端命令不做自动留空 */
+.gx-repo-name,
+.gx-repo-term {
+  text-autospace: no-autospace;
+}
 .gx-eyebrow { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--gx-green); }
 .gx-body { margin-top: 18px; max-width: 38em; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.6; color: var(--gx-ti); letter-spacing: -0.012em; }
 .gx-lead { margin: 18px auto 0; max-width: 46em; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.6; color: var(--gx-ti); letter-spacing: -0.012em; text-wrap: pretty; }

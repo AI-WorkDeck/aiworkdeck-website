@@ -38,8 +38,12 @@
     "test:transparency": "REPO=\"$PWD\" D=\"$(mktemp -d)\" sh -c 'cd \"$D\" && npx --yes tsx --tsconfig \"$REPO/tsconfig.json\" \"$REPO/scripts/verify-transparency.mts\"'",
     "test:key-self-revoke": "REPO=\"$PWD\" D=\"$(mktemp -d)\" sh -c 'cd \"$D\" && npx --yes tsx --tsconfig \"$REPO/tsconfig.json\" \"$REPO/scripts/verify-key-self-revoke.mts\"'",
     "test:bridge-key": "REPO=\"$PWD\" D=\"$(mktemp -d)\" sh -c 'cd \"$D\" && npx --yes tsx --tsconfig \"$REPO/tsconfig.json\" \"$REPO/scripts/verify-bridge-key.mts\"'",
+    "test:runtime-token-secret": "REPO=\"$PWD\" D=\"$(mktemp -d)\" sh -c 'cd \"$D\" && npx --yes tsx --tsconfig \"$REPO/tsconfig.json\" \"$REPO/scripts/verify-runtime-token-secret.mts\"'",
+    "test:web-agent-session": "REPO=\"$PWD\" D=\"$(mktemp -d)\" sh -c 'cd \"$D\" && npx --yes tsx --tsconfig \"$REPO/tsconfig.json\" \"$REPO/scripts/verify-web-agent-session.mts\"'",
     "test:sign-in-changes": "REPO=\"$PWD\" D=\"$(mktemp -d)\" sh -c 'cd \"$D\" && npx --yes tsx --tsconfig \"$REPO/tsconfig.json\" \"$REPO/scripts/verify-sign-in-changes.mts\"'",
     "test:account-requests": "REPO=\"$PWD\" D=\"$(mktemp -d)\" sh -c 'cd \"$D\" && npx --yes tsx --tsconfig \"$REPO/tsconfig.json\" \"$REPO/scripts/verify-account-requests.mts\"'",
+
+    "test:relay-source": "REPO=\"$PWD\" D=\"$(mktemp -d)\" sh -c 'cd \"$D\" && npx --yes tsx --tsconfig \"$REPO/tsconfig.json\" \"$REPO/scripts/verify-relay-source.mts\"'",
     "test:review-account": "REPO=\"$PWD\" D=\"$(mktemp -d)\" sh -c 'cd \"$D\" && npx --yes tsx --tsconfig \"$REPO/tsconfig.json\" \"$REPO/scripts/verify-review-account.mts\"'",
     "test:pro-subscription": "REPO=\"$PWD\" D=\"$(mktemp -d)\" sh -c 'cd \"$D\" && npx --yes tsx --tsconfig \"$REPO/tsconfig.json\" \"$REPO/scripts/verify-pro-subscription.mts\"'",
     "test:pro-purchase-flag": "REPO=\"$PWD\" D=\"$(mktemp -d)\" sh -c 'cd \"$D\" && npx --yes tsx --tsconfig \"$REPO/tsconfig.json\" \"$REPO/scripts/verify-pro-purchase-flag.mts\"'",
@@ -130,13 +134,13 @@
   },
   "overrides": {
     "eslint": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.25"
     },
     "@eslint/config-array": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.25"
     },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.25"
     }
   }
 }

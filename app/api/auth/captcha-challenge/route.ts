@@ -6,13 +6,14 @@ import { MailError } from '@/lib/mail-auth';
 import { contactFrom, passwordError } from '@/lib/password-flow';
 import { issueChallenge } from '@/lib/captcha-challenge';
 import { CodeSendBlocked } from '@/lib/code-send-guard';
-import { clientIp } from '@/lib/login-throttle';
+import { codeSource } from '@/lib/relay-source';
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     if (body?.purpose !== 'login' && body?.purpose !== 'reset') return NextResponse.json({ error: 'bad_request' }, { status: 400 });
     const contact = contactFrom(body);
-    return NextResponse.json(await issueChallenge({ account: contact.account, purpose: body.purpose }, clientIp(request)), { headers: { 'Cache-Control': 'no-store' } });
+    const source = codeSource(request, body.phone || body.email);
+    return NextResponse.json(await issueChallenge({ account: contact.account, purpose: body.purpose }, source), { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     if (e instanceof SyntaxError) return NextResponse.json({ error: 'bad_request' }, { status: 400 });
     if (e instanceof CodeSendBlocked) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });

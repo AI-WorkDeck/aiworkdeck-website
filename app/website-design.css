@@ -8,7 +8,7 @@
   --foreground: var(--neutral-gray-dark);
   --site-ease: cubic-bezier(.22, 1, .36, 1);
   background: var(--background);
-  font-family: var(--font-interface), 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-family: var(--font-interface), system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 .site-shell .font-display {
   font-family: var(--font-display-serif), var(--font-display-serif-cjk), 'Songti SC', 'STSong', serif;
@@ -22,6 +22,8 @@
 /* 全站导航：纸面半透明底、茶金细线（原先只在首页） */
 .site-shell [data-site-header] { background: rgba(246, 244, 238, 0.9); border-bottom-color: rgba(215, 197, 161, 0.55); }
 .site-shell h1, .site-shell h2, .site-shell h3 { text-wrap: balance; }
+/* TYP-12：中日文标题不套全局 text-wrap: balance（balance 不认词，会把词拆在两行） */
+.site-shell:is(:lang(zh), :lang(zh-Hant), :lang(ja)) :is(h1, h2, h3) { text-wrap: auto; }
 .site-shell p { text-wrap: pretty; }
 .site-shell ::selection { background: var(--king-forest-lightest); color: var(--ink); }
 .site-shell :focus-visible { outline: 2px solid var(--king-forest); outline-offset: 4px; }

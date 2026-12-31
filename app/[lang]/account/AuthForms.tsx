@@ -183,6 +183,7 @@ export function AuthForms({ lang, dict, next, startRef = '', legacyEmail = false
                     ...(mode === 'register' && termsVersion && agreed ? { termsVersion, lang } : {}),
                     ...(trimmedInvite ? { inviteCode: trimmedInvite } : {}),
                 });
+                if (data?.error === 'password_login_required') { changeMode('password'); setAccount(contact); fail(data); return; }
                 if (!response.ok) { fail(data); return; }
                 if (mode === 'review' && data.user) { if (mobileHandoff) setMobileComplete(true); else window.location.assign(targetAfterAuth(data)); return; }
                 if (!data.passwordSetupRequired || !data.setupToken || !data.account) { setError(t.errors.generic); return; }
@@ -237,8 +238,9 @@ export function AuthForms({ lang, dict, next, startRef = '', legacyEmail = false
     }
 
     const title = mode === 'bqt-scan' ? t.bqtScanTab : mode === 'review' ? t.reviewLogin : mode === 'password' ? t.loginTitle : mode === 'register' ? t.registerTitle : mode === 'setup' ? t.createPassword : t.resetPassword;
+    const Heading = bare ? 'h2' : 'h1';
     if (mobileComplete) return <div role="status" className="gs-glass rounded-xl border border-neutral-gray-light bg-white p-8 shadow-sm">
-        <h2 className="mb-3 text-xl font-bold text-king-forest">{mobileCopy.completeTitle}</h2>
+        <Heading className="mb-3 text-xl font-bold text-king-forest">{mobileCopy.completeTitle}</Heading>
         <p className="text-neutral-gray-dark">{mobileCopy.completeBody}</p>
     </div>;
     return (
@@ -263,7 +265,7 @@ export function AuthForms({ lang, dict, next, startRef = '', legacyEmail = false
                     </button>
                 </div>
             )}
-            <h2 className="text-xl font-bold text-king-forest mb-3">{title}</h2>
+            <Heading className="text-xl font-bold text-king-forest mb-3">{title}</Heading>
             {legacyEmail && <p className="text-sm text-neutral-gray-medium mb-4">{t.legacyEmailIntro}</p>}
             <p className="text-sm text-neutral-gray-medium mb-6">{mode === 'bqt-scan' ? t.bqtScanHint : mode === 'review' ? t.reviewHint : mode === 'password' ? t.passwordHint : mode === 'setup' ? t.setupHint : mode === 'reset' ? t.resetHint : t.firstTimeHint}</p>
             {mode === 'bqt-scan' ? (

@@ -16,13 +16,17 @@ npm run preview
 
 Open the printed localhost URL in current Chrome or Edge. The asset preparation script downloads exact pinned files and rejects SHA-256 or length mismatches. No credentials are needed to build or edit documents. The production AI endpoints are separate website services; local preview has AI disabled. Tests optionally use an explicitly labeled synthetic response and never imply a live model call.
 
-`npm test` runs storage, version binding and SSE parser tests. `npm run test:browser` needs Microsoft Edge at the default macOS path, or `PUPPETEER_EXECUTABLE_PATH` pointing to Chrome/Edge. It uses a separate temporary browser profile, synthetic documents and random localhost port.
+`npm test` runs storage, version binding and SSE parser tests. `npm run test:browser` needs Microsoft Edge at the default macOS path, or `PUPPETEER_EXECUTABLE_PATH` pointing to Chrome/Edge. It uses a separate temporary browser profile, synthetic documents and random localhost port. Browser tests start their browser with `launchBrowser` from `tests/launch-browser.mjs`, which also stops it when the test is killed or times out (`npm run test:browser-cleanup-browser`).
 
 After building, `node tests/build-output.mjs` verifies the actual source archive against working sources and pinned vendor hashes. `node tests/runtime-browser.mjs` checks immediate runtime consumption, full-font readiness, explicit delivery failures and canceled transfers using the real built iframe. `node tests/fonts-browser.mjs` verifies four complete font families, original-font fallback, Chinese input, saved reload and actual DOCX download. Browser tests use local assets; they do not establish production latency or HTTP/2 behavior.
+
+`npm run test:undo-layout-browser` checks that undoing an AI run leaves the page where it was, at the same zoom and without a dark strip above it. It needs `npm run build` and `PUPPETEER_EXECUTABLE_PATH`.
 
 `npm run test:width-change-browser` checks that a new window width or zoom, which the engine counts as an edit, does not block undoing an AI run, mark the document unsaved, ask before leaving or stop a running AI, while a real edit still blocks the undo. Parts can be named: `undo refuse unsaved whileWorking`.
 
 `npm run test:late-fonts-browser` checks that fonts a document needs are added to the running editor without a restart, with nothing typed lost, and covers a failed download and the restart fallback. `npm run test:embedded-objects-browser` checks documents with embedded files (see below): read-only, nothing written back, the download is the original, also for files already stored in the browser. `npm run test:short-document-browser` checks that blank and one-line documents can be edited within seconds of a reload.
+
+`npm run test:firefox-browser` opens, types, saves and reopens a document in a released Firefox (`FIREFOX_PATH`, default `/usr/bin/firefox`), and checks that an open that never finishes offers a retry which returns to that document, that unsent AI text stays with its own document, that several chosen files are all saved before one is opened and any not yet read are named after a refresh, and that without WebGL (graphics acceleration off) the page keeps the read-only preview and says why it cannot edit. `ONLY=<start of a part's name>` runs one part. CI runs it after the build. Each step prints and has its own limit; a failure leaves a screenshot and the console log in `ARTIFACT_DIR`. In Firefox the page does without `Atomics.waitAsync`, sends no resize before the first document is loaded, and never reads the editor canvas; `src/firefox.js`, `scripts/runtime-transform.mjs` and `swapPreview` say why.
 
 `node tests/progress-browser.mjs` checks the loading overlay under local network throttling, holds the real ready event to verify the initialization stage, and checks failure/retry, reduced motion and the desktop download link. Progress measures decoded content of six main resources (WASM, data and all four fonts), using totals derived from hash-verified build inputs. It does not describe wire bytes or include later JS/metadata requests. A single backpressured stream preserves immediate WASM compilation without a second retained body. Unknown/mismatched totals and initialization are indeterminate; resource completion never displays 100%. Native editor ready switches to indeterminate document opening; subsequent document operations hide the startup meter. No 100% completion screen is shown while a saved document is still being read or opened. Existing three-minute warning and ten-minute failure limits remain in force.
 
@@ -80,6 +84,11 @@ operation logs remain readable but cannot apply or undo source actions. Target h
 including legacy history, is retained. This is browser-local storage, not Java/cloud content
 synchronization. New controls have tokens for all 20 website locales; existing editor text
 continues to use its current Chinese/English support.
+
+Deleting a document moves it to “Recently deleted” for 30 days (`storage.js`). Older ones are only
+marked: nothing is removed until the user asks for it, because the computer's clock can be wrong. Deleting for good
+checks, in the same transaction, that the document is still in the state the user was asked about. “Clear my local data” removes them too, and the ZIP backup contains them in their own folder. A low
+storage warning never deletes anything. Browser test: `npm run test:recently-deleted-browser`.
 
 Regression: `npm test`; after preparing assets and building, run
 `node tests/project-copy-browser.mjs` with an isolated Edge profile (created by the test).

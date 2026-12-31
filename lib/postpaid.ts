@@ -79,6 +79,11 @@ export function cloudState(userId:string,now=new Date().toISOString()) {
         };
     });
 }
+/** Bytes a person keeps in the cloud, from the last reading the cloud sent; null when there is none from the last 7 days. */
+export function cloudUsedBytes(userId:string,now=new Date().toISOString(),db=getDb()):number|null {
+    const row=db.prepare("SELECT bytes FROM postpaid_shadow_meter WHERE userId=? AND kind='storage' AND observedAt>?").get(userId,new Date(Date.parse(now)-7*86400000).toISOString()) as {bytes:string}|undefined;
+    return row?Number(row.bytes):null;
+}
 export function acceptPostpaid(userId:string,version:string,now=new Date().toISOString()) {
     if(version!==POSTPAID_VERSION)throw new Error('policy_version_required');
     return withTransaction(db=>{

@@ -94,7 +94,7 @@ export function MembershipSection({ lang, dict }: { lang: Locale; dict: any }) {
                         {data.tier.bonusPermille > 0 && (
                             <div>
                                 <p className="text-xs text-neutral-gray-medium mb-1">{t.membershipBonusLabel}</p>
-                                <p className="text-sm font-bold text-neutral-dark-bg">+{data.tier.bonusPermille}‰</p>
+                                <p className="text-sm font-bold text-neutral-dark-bg">+{data.tier.bonusPermille / 10}%</p>
                             </div>
                         )}
                     </div>

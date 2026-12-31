@@ -66,6 +66,15 @@ export function intlDefaultModel(models: PlatformModel[]): string | undefined {
     ?? models.find(m => m.supportsTools)?.id
     ?? models[0]?.id;
 }
+/**
+ * International main model (owner decision, dev-board#2989): Claude Opus answers what people ask, where the region rule allows Claude.
+ * INTL_DEFAULT_MODEL stays the default everywhere else and wherever the region was not checked (paid Skills).
+ */
+export const INTL_MAIN_MODEL = 'anthropic/claude-opus-5.5';
+/** `models` must already be limited by the region rule and the zero-retention list. */
+export function intlMainModel(models: PlatformModel[]): string | undefined {
+  return models.find(m => m.id === INTL_MAIN_MODEL && m.supportsTools)?.id;
+}
 /** Mainland default: the preferred model, else the first other tool model that is not choice-only (the supplier decides the order). */
 export function domesticDefaultModel(models: PlatformModel[], preferred: string): string {
   const id = models.find(m => m.id === preferred && m.supportsTools)?.id

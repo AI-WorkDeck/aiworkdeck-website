@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
 import {waitForSavedEditor} from './browser-observation.mjs';
 
@@ -18,7 +18,7 @@ const origin='http://127.0.0.1:'+server.address().port;
 const result={passed:false,compositionDriver:'Chromium CDP',modelCalls:0};
 let browser;
 try {
- browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',protocolTimeout:180000,args:['--disable-dev-shm-usage']});
+ browser=await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',protocolTimeout:180000,args:['--disable-dev-shm-usage']});
  const page=await browser.newPage();
  await page.setViewport({width:1280,height:900});
  await page.setRequestInterception(true);

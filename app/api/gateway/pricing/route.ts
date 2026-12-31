@@ -4,6 +4,8 @@ import { exactUnitPrice, listPricing } from '@/lib/gateway/pricing';
 import { pendingHoldCents } from '@/lib/gateway/spend';
 import { getBalance } from '@/lib/credits';
 import { accountBillingFields } from '@/lib/bqt-account';
+import { CONTRACT_REVIEW_CENTS, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
+import { SITE_ID } from '@/lib/site-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,5 +45,14 @@ export async function GET(request: NextRequest) {
         balanceCents: getBalance(user.id),
         pendingHoldCents: pendingHoldCents(user.id),
         ...accountBillingFields(user.id),
+        // 桌面端介绍充值与 Pro 时用的数字，按本站币种的分。旧版不认识这一项，会忽略
+        offers: {
+            contractReviewCents: CONTRACT_REVIEW_CENTS[SITE_ID],
+            pro: {
+                monthlyLimitCents: SUBSCRIPTION_LIMITS.monthlyCents,
+                weeklyLimitCents: SUBSCRIPTION_LIMITS.weeklyCents,
+                cloudStorageBytes: SUBSCRIPTION_LIMITS.cloudStorageBytes,
+            },
+        },
     });
 }

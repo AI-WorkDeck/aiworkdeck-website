@@ -189,7 +189,7 @@ const CASES: Record<string, Case> = {
     const user = await signedIn();
     const html = await render('pricing', 'zh', user);
     none(html, /解锁/, 'pricing page');
-    assert.match(html, /¥100\.00 = 100 Credits/); assert.doesNotMatch(html, /Pro(?![a-z])|undefined|剪贴板与暂存区可单独解锁/);
+    assert.ok(html.includes('<bdi>¥30</bdi>') && html.includes('href="/zh/account?recharge=1&amp;amount=30"'), 'the smallest amount, and the way to pay it'); assert.doesNotMatch(html, /Pro(?![a-z])|undefined|剪贴板与暂存区可单独解锁/);
     const account = await render('account', 'zh', user);
     assert.match(account, />充值</); assert.doesNotMatch(account, /id="subscription"/);
   } },
@@ -362,6 +362,14 @@ async function links(offered: 'zh' | 'en', not: 'zh' | 'en') {
   assert.equal(go('/start').location, `${o}/${offered}/start`);
   assert.equal(go(`/${not}/account?checkout=success`).location, `${o}/${offered}/account?checkout=success`, 'an old link in a language that is not offered');
   assert.equal(go(`/${not}`).location, `${o}/${offered}`);
+  for (const tag of ['en-US', 'zh-TW', 'EN-us', 'zh_HK', 'zh-Hant-TW', 'pt-BR', 'es-419', not.toUpperCase()]) {
+    assert.equal(go(`/${tag}/account?tab=billing`).location, `${o}/${offered}/account?tab=billing`, `/${tag} is a language, not a page`);
+    assert.equal(go(`/${tag}`).location, `${o}/${offered}`, `/${tag} alone`);
+  }
+  // Pages whose name only starts like a language keep their whole address.
+  for (const page of ['it-support', 'it-guide/setup', 'id-card', 'ms-word', 'ms-office/addin', 'de-facto', 'de-dup', 'hi-fi', 'ar-vr', 'ko-fi', 'tr-2026', 'fr-101', 'nl-query', offered === 'zh' ? 'en-route' : 'zh-guide']) {
+    assert.equal(go(`/${page}`).location, `${o}/${offered}/${page}`, `/${page} is a page, not a language`);
+  }
   assert.equal(go('/pt/pricing').location, `${o}/${offered}/pricing`);
   assert.equal(go(`/${offered}/account`).location, null);
 
@@ -525,7 +533,7 @@ async function order(user: string, body: object) {
 async function ownPrices({ price, plan }: { price: string; plan: [string, string] }) {
   const { i18n, pickLocale } = await import('@/i18n-config');
   const { getDictionary } = await import('@/get-dictionary');
-  const { SITE_PRICING, priceLabel } = await import('@/lib/saas-pricing');
+  const { SITE_PRICING, priceLabel, shortAmount, TOP_UP_EXAMPLE_CENTS } = await import('@/lib/saas-pricing');
   const { brandCopy } = await import('@/lib/brand-copy');
   const pro = SITE_PRICING.pro!;
   assert.deepEqual([pro.name.zh, pro.name.en], plan);
@@ -543,6 +551,10 @@ async function ownPrices({ price, plan }: { price: string; plan: [string, string
     assert.ok(text.includes(priceLabel(price, pro.monthly)), `${lang}: ${priceLabel(price, pro.monthly)}`);
     if (pro.intro) assert.ok(text.includes(priceLabel(price, pro.intro)), `${lang}: ${priceLabel(price, pro.intro)}`);
     assert.ok(text.includes(brandCopy(lang).edition), `${lang}: the edition`);
+    // The smallest top-up is on the pricing page once. The brand's may equal a price of ours; anywhere else that price is a mistake.
+    const topUp = shortAmount(TOP_UP_EXAMPLE_CENTS);
+    assert.ok(html.includes(`<bdi>${topUp}</bdi>`), `${lang}: the smallest top-up`);
+    text = text.replace(topUp, '');
     none(text, /[¥$](?:9\.90?|149|1490|1\.99|19\.99|19\.90)(?!\d)|745|社区版|社群版|Community Edition|undefined|NaN|\{\w+\}/, lang);
     if (SITE_PRICING.marketplace?.paidSubmissions) assert.ok(text.includes(String(SITE_PRICING.marketplace.authorPercent)) && !/(?<!\d)70 ?%|%70/.test(text), `${lang}: the author's share`);
     if (!pro.intro) assert.ok(!html.includes('line-through'), `${lang}: no struck price without an intro price`);
@@ -714,6 +726,11 @@ async function repeatedOrders() {
     if (way.kind === 'recharge' ? !SELLS_TOP_UP : way.sku === 'pro_monthly' && !SELLS_PRO) continue;
     const id = await make(way, change);
     const res = await way.again(`key-${id}`);
+    // Clipboard and staging are free at AI WorkDeck: nobody is asked to pay an old order for them. If it is paid anyway, see below.
+    if (brand.isDefault && way.sku?.startsWith('feature:')) {
+      assert.ok([400, 409].includes(res.status), `${way.name}: ${JSON.stringify(res)}`); assert.deepEqual(offered, [], `${way.name}: free now, no payment is started`);
+      continue;
+    }
     assert.equal(res.status, 200, `${way.name}: ${JSON.stringify(res)}`); assert.equal(res.outTradeNo, id);
     if (res.present === 'native') assert.equal(res.appAccountToken, `token-${id}`); else assert.deepEqual(offered.splice(0), [id], way.name);
   }

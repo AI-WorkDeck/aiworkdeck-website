@@ -118,6 +118,9 @@ try {
   assert.equal(mwWeb?.cookies.get('awd_web_asset_origin'), undefined, 'empty switch without stale cookie must not emit Set-Cookie');
   let mwEditor = middleware(new NextRequest('https://site.example.test/web/editor/editor.html?lowa=/web/editor/lowa/'));
   assert.equal(mwEditor?.headers.get('content-security-policy'), baseEditorCsp, 'empty switch must explicitly write same-origin editor CSP');
+  let mwRemote = middleware(new NextRequest('https://site.example.test/web/remote'));
+  assert.equal(mwRemote?.headers.get('content-security-policy'), null, '/web/remote must keep next.config.ts CSP (with addin connect-src)');
+  assert.equal(mwRemote?.headers.get('server-timing'), null);
 
   process.env.WEB_ASSET_ORIGIN = 'https://cdn.example.test/';
   assert.equal(getWebAssetOrigin(), 'https://cdn.example.test');
@@ -140,6 +143,9 @@ try {
   mwEditor = middleware(new NextRequest('https://site.example.test/web/editor/editor.html?lowa=/web/editor/lowa/'));
   assert.equal(mwEditor?.headers.get('content-security-policy'), cdnEditorCsp);
   assert.equal(mwEditor?.headers.get('server-timing'), null, 'editor iframe does not need Server-Timing');
+  mwRemote = middleware(new NextRequest('https://site.example.test/web/remote'));
+  assert.equal(mwRemote?.headers.get('content-security-policy'), null, '/web/remote must not have its CSP overwritten when WEB_ASSET_ORIGIN is set');
+  assert.equal(mwRemote?.headers.get('server-timing'), null);
 
   // Clearing env rolls back immediately in the same process, overwrites CSP back to same-origin,
   // and clears any stale awd_web_asset_origin cookie without requiring /api/web/asset-config.

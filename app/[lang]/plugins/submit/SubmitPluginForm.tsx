@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { FormNotice } from '@/components/ui/notice';
 import { formatCrossCheckDetail } from '@/lib/plugin-scan';
 import { siteConfig } from '@/lib/site-config';
+import { SERVICE_UNAVAILABLE } from '@/lib/api-result';
 import { interpolate } from '@/components/ui/interpolate';
 import { isLocale, LOCALE_META } from '@/i18n-config';
 
@@ -85,7 +86,7 @@ export function SubmitPluginForm({ lang, t, developerApproved }: { lang: string;
             const res = await fetch('/api/plugins', { method: 'POST', body: form });
             const d = await res.json().catch(() => ({}));
             if (!res.ok) {
-                setError(d.message || t.submitFailed);
+                setError(d.error === SERVICE_UNAVAILABLE ? t.serviceUnavailable : d.message || t.submitFailed);
                 return;
             }
             setOkMsg(t.okMsg.replace('{id}', d.plugin.id).replace('{version}', d.plugin.version));

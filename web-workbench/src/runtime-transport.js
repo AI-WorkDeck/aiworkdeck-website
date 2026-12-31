@@ -13,6 +13,7 @@ import {
   isVersionedWebAssetPath,
   verifyAssetBytes,
 } from './asset-origin.js';
+export {enginePrelude, isFirefox} from './firefox.js';
 export {guardEvents} from './event-guard.js';
 
 // Start consuming runtime bodies while the complete fonts load. The pinned runtime
