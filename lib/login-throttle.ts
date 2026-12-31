@@ -107,19 +107,19 @@ export interface Attempt {
  * 拿到之后必须调用三个方法之一；没来得及调用的，按一次失败算到窗口结束。
  */
 export function reserveAttempt(account: string, ip: string, relayed = false): Attempt | null {
-  const now = Date.now();
   const last = () => (getDb().prepare('SELECT COALESCE(MAX(rowid), 0) AS id FROM login_attempt').get() as { id: number }).id;
   const reserved = withTransaction(() => {
+    const now = Date.now(); // 拿到锁之后才取：等锁的时间不能算进去
     if (!loginAllowed(account, ip, relayed)) return null;
     getDb().prepare('DELETE FROM login_attempt WHERE failedAt < ?').run(now - WINDOW_MS);
     const before = last();
     recordLoginFailure(account, ip);
-    return [before, last()] as const;
+    return { rows: [before, last()], now };
   });
   if (!reserved) return null;
   // 行号可能在别处清空后被重新使用，所以连同时间和对象一起比
   const giveBack = () => getDb().prepare('DELETE FROM login_attempt WHERE rowid > ? AND rowid <= ? AND failedAt BETWEEN ? AND ? AND key IN (?, ?)')
-    .run(...reserved, now, now + 1000, normalizeLoginAccount(account), ip);
+    .run(...reserved.rows, reserved.now, reserved.now + 1000, normalizeLoginAccount(account), ip);
   return {
     succeed: () => withTransaction(() => { giveBack(); clearLoginFailures(account); }),
     // 占着的行可能已被同一账号的一次成功清掉，所以重新记

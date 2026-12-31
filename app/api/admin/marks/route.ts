@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, isAdminRequest } from '@/lib/admin';
 import { markTargetExists, setMark } from '@/lib/account-marks';
 
 export const dynamic = 'force-dynamic';
@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 /** 标记或取消「内部 / 测试」。body: { kind: 'account' | 'install', id, internal } */
 export async function POST(request: NextRequest) {
   if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
   }
   const body = await request.json().catch(() => null);
   const { kind, id, internal } = body ?? {};

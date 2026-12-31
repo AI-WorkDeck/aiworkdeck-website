@@ -7,7 +7,7 @@
  */
 
 import { NextResponse, type NextRequest } from 'next/server';
-import { isAdminRequest } from './admin';
+import { adminDenied, isAdminRequest } from './admin';
 import { SITE_ID } from './site-config';
 import { getDb } from './db';
 import { getAiConfig } from './ai-config';
@@ -20,7 +20,7 @@ import {
 
 /** 每个包晴天后台接口的门：先鉴权，再要求是国内站（包晴天只在国内站运行）。 */
 export function bqtAdminGuard(request: NextRequest): NextResponse | null {
-  if (!isAdminRequest(request)) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  if (!isAdminRequest(request)) return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
   if (SITE_ID !== 'cn') return NextResponse.json({ error: 'bqt_cn_only' }, { status: 404 });
   return null;
 }

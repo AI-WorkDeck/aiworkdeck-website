@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { NextRequest, NextResponse } from 'next/server';
+import { forAdmin } from '@/lib/admin';
 import { adminActor, bqtAdminGuard, bqtAdminOverview } from '@/lib/bqt-admin';
 import { updateBqtSettings, type BqtSettingsPatch } from '@/lib/bqt-member';
 
@@ -11,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   const denied = bqtAdminGuard(request);
   if (denied) return denied;
-  return NextResponse.json(bqtAdminOverview());
+  return NextResponse.json(forAdmin(request, bqtAdminOverview()));
 }
 
 /**

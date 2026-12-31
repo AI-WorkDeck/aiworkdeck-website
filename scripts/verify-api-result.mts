@@ -149,7 +149,7 @@ for (const rel of ['useAdminData.ts', 'sections/GiftSection.tsx', 'sections/Pric
 }
 const login = read('app/[lang]/admin/Login.tsx');
 assert.match(login, /\.json\(\)\.catch\(\(\) => \(\{ error: SERVICE_UNAVAILABLE \}\)\)/, '后台登录：读不出 JSON 要当成官网不在');
-assert.match(login, /error === SERVICE_UNAVAILABLE \? T\.login\.offline : res\.status === 503 \? T\.login\.off : T\.login\.wrong/, '后台登录：先认官网不在，再说没设口令');
+assert.match(login, /error === SERVICE_UNAVAILABLE \? T\.login\.offline : res\.status === 503 \? T\.login\.off : res\.status === 429 \? tooMany : T\.login\.wrong/, '后台登录：先认官网不在，再说没设口令，试太多次单独说');
 console.log('[8] 后台登录和读数分得清「正在更新」与「没配置」  OK');
 
 console.log('verify-api-result: 全部通过');

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, isAdminRequest } from '@/lib/admin';
 import { withTransaction } from '@/lib/db';
 import { expireCredits } from '@/lib/credits';
 
@@ -25,7 +25,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(request: NextRequest) {
     if (!isAdminRequest(request)) {
-        return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+        return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
     }
     const result = withTransaction(db => expireCredits(db));
     return NextResponse.json({ ok: true, ...result, at: new Date().toISOString() });

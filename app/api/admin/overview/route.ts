@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, forAdmin, isAdminRequest } from '@/lib/admin';
 import { listSkills } from '@/lib/skills-store';
 import { findUserById } from '@/lib/users';
 import { getAiConfig, getExchangeRateAdminView, maskKey } from '@/lib/ai-config';
@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 /** 技能、投稿与 AI 配置。用户列表在 /api/admin/users，首屏数字在 /api/admin/summary。 */
 export async function GET(request: NextRequest) {
   if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
   }
 
   const skills = listSkills({ sort: 'newest' }).map(s => ({
@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
 
   const ai = getAiConfig();
   const fx = getExchangeRateAdminView();
-  return NextResponse.json({
+  return NextResponse.json(forAdmin(request, {
     stats: {
       skills: skills.length,
       downloads: skills.reduce((sum, s) => sum + s.downloads, 0),
@@ -79,5 +79,5 @@ export async function GET(request: NextRequest) {
       marginMultiplier: ai.marginMultiplier,
       fx,
     },
-  });
+  }));
 }
