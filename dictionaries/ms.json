@@ -729,6 +729,7 @@
     "priceUnavailable": "Penyerahan berbayar belum dibuka di laman ini. {terms}",
     "termsLink": "Lihat Terma, seksyen 6.",
     "submitFailed": "Penghantaran gagal",
+    "serviceUnavailable": "Perkhidmatan sedang dikemas kini, sila cuba sebentar lagi",
     "okMsg": "Menerima {id} v{version}; ia kini dalam barisan gilir semakan.",
     "networkError": "Ralat rangkaian, sila cuba lagi",
     "uploading": "Sedang memuat naik…",
@@ -787,6 +788,7 @@
     "submitBtn": "Hantar untuk semakan",
     "okMsg": "Menerima {id} v{version}. Ia kini berada dalam baris gilir semakan.",
     "submitFailed": "Penghantaran gagal",
+    "serviceUnavailable": "Perkhidmatan sedang dikemas kini, sila cuba sebentar lagi",
     "networkError": "Ralat rangkaian, sila cuba lagi",
     "reviewNotice": "Setiap pack melalui semakan keselamatan oleh manusia dan ditandatangani oleh platform sebelum disiarkan, yang biasanya mengambil masa 1-3 hari bekerja. Keputusan akan dipaparkan di bawah \"Penghantaran pack saya\" di bahagian bawah halaman ini, dan kami akan menghantar e-mel kepada anda juga jika akaun anda mempunyai alamat yang direkodkan.",
     "mineTitle": "Penghantaran pack saya",
@@ -1578,6 +1580,7 @@
     "expiredTitle": "Bayaran belum disahkan",
     "newCode": "Dapatkan kod baharu",
     "failed": "Pembayaran gagal",
+    "serviceUnavailable": "Perkhidmatan sedang dikemas kini, sila cuba sebentar lagi",
     "retry": "Cuba lagi",
     "creating": "Mencipta pesanan…",
     "amountLabel": "Jumlah"
@@ -1620,6 +1623,7 @@
     "retryInput": "Cuba lagi",
     "timeout": "Pembayaran tamat masa, sila mula semula",
     "createFailed": "Gagal mencipta pesanan",
+    "serviceUnavailable": "Perkhidmatan sedang dikemas kini, sila cuba sebentar lagi",
     "networkError": "Ralat rangkaian"
   },
   "featureRequestPage": {
@@ -2513,6 +2517,7 @@
         "expiredTitle": "Bayaran belum disahkan",
         "newCode": "Dapatkan kod baharu",
         "failed": "Tidak dapat membuat pesanan",
+        "serviceUnavailable": "Perkhidmatan sedang dikemas kini, sila cuba sebentar lagi",
         "retry": "Cuba lagi",
         "close": "Bukan sekarang",
         "back": "Kembali",

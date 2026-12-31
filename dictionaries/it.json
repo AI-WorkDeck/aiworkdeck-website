@@ -757,6 +757,7 @@
     "priceUnavailable": "Gli invii a pagamento non sono ancora aperti su questo sito. {terms}",
     "termsLink": "Vedi i Termini, sezione 6.",
     "submitFailed": "Invio non riuscito",
+    "serviceUnavailable": "Il servizio è in aggiornamento, riprova tra un momento",
     "okMsg": "Ricevuto {id} v{version}; ora è in coda di revisione.",
     "networkError": "Errore di rete, riprova",
     "uploading": "Caricamento…",
@@ -815,6 +816,7 @@
     "submitBtn": "Invia per la revisione",
     "okMsg": "Ricevuto {id} v{version}. Ora è nella coda di revisione.",
     "submitFailed": "Invio non riuscito",
+    "serviceUnavailable": "Il servizio è in aggiornamento, riprova tra un momento",
     "networkError": "Errore di rete, riprova",
     "reviewNotice": "Ogni pack viene sottoposto a una revisione di sicurezza umana e firmato dalla piattaforma prima di andare online; in genere occorrono 1-3 giorni lavorativi. L'esito appare in \"I miei invii di pack\" più in basso in questa pagina, e ti inviamo anche un'email se il tuo account ha un indirizzo registrato.",
     "mineTitle": "I miei invii di pack",
@@ -1610,6 +1612,7 @@
     "expiredTitle": "Pagamento non ancora confermato",
     "newCode": "Ottieni un nuovo codice",
     "failed": "Pagamento non riuscito",
+    "serviceUnavailable": "Il servizio è in aggiornamento, riprova tra un momento",
     "retry": "Riprova",
     "creating": "Creazione dell'ordine…",
     "amountLabel": "Importo"
@@ -1652,6 +1655,7 @@
     "retryInput": "Riprova",
     "timeout": "Il pagamento è scaduto, ricomincia da capo",
     "createFailed": "Impossibile creare l'ordine",
+    "serviceUnavailable": "Il servizio è in aggiornamento, riprova tra un momento",
     "networkError": "Errore di rete"
   },
   "featureRequestPage": {
@@ -2552,6 +2556,7 @@
         "expiredTitle": "Pagamento non ancora confermato",
         "newCode": "Ottieni un nuovo codice",
         "failed": "Impossibile creare l'ordine",
+        "serviceUnavailable": "Il servizio è in aggiornamento, riprova tra un momento",
         "retry": "Riprova",
         "close": "Non ora",
         "back": "Indietro",
