@@ -8,28 +8,36 @@ import { SITE_ID } from '../site-config';
 import { runtimeTokenSecret } from './config';
 function signature(payload: string) {
   const secret = runtimeTokenSecret();
-  // A server with a row in runtime_token_signer signs with a secret of its own. If the setting is gone (an old .env.local put
-  // back, for example), that is an error to report, not a reason to go back to the encryption secret.
-  if (!secret || (process.env.AWD_RUNTIME_TOKEN_SECRET === undefined && getDb().prepare('SELECT 1 FROM runtime_token_signer').get()))
-    throw new Error('not_configured');
+  if (!secret) throw new Error('not_configured');
   return createHmac('sha256', secret).update(`platform-ai-v1:${SITE_ID}:${payload}`).digest('base64url');
 }
-/**
- * Stable, AI-only runtime credential; revoking its parent account key revokes it immediately.
- * A bridge key (dev-board#430) can mint it for a few minutes only, but the token outlives that window.
- */
-export function issueRuntimeToken(userId: string, request: Request): string {
+/** The token this request may have, or an error. Nothing is recorded: to hand it out, use issueRuntimeToken. */
+export function runtimeTokenFor(userId: string, request: Request) {
   const bearer = /^Bearer\s+(awdk_\S+)$/i.exec(request.headers.get('authorization') || '')?.[1];
   if (!bearer) throw new Error('account_key_required');
   const row = getDb().prepare('SELECT id, bridge, createdAt FROM api_keys WHERE userId=? AND keyHash=? AND revokedAt IS NULL')
     .get(userId, hashApiKey(bearer)) as { id: number; bridge: number; createdAt: string } | undefined;
   if (!row || isBridgeKeyExpired(row)) throw new Error('unauthorized');
   const payload = Buffer.from(JSON.stringify({ v: 1, userId, keyId: row.id })).toString('base64url');
-  const token = `awdai_${payload}.${signature(payload)}`;
+  return { row, token: `awdai_${payload}.${signature(payload)}` };
+}
+/**
+ * Stable, AI-only runtime credential; revoking its parent account key revokes it immediately.
+ * A bridge key (dev-board#430) can mint it for a few minutes only, but the token outlives that window.
+ * Call it last, when the answer is certain to carry the token: every call leaves a record.
+ */
+export function issueRuntimeToken(userId: string, request: Request): string {
+  const { row, token } = runtimeTokenFor(userId, request);
   // Recorded before it is handed out: no record, no token. 'bridge' = the cloud backend, for a phone, an add-in or the web page.
   getDb().prepare('INSERT INTO runtime_token_issue (at, userId, keyId, purpose) VALUES (?, ?, ?, ?)')
     .run(new Date().toISOString(), userId, row.id, row.bridge ? 'bridge' : 'account_key');
   return token;
+}
+/** Records of issued tokens are kept for 12 months. */
+export function purgeRuntimeTokenIssues(now = new Date()): number {
+  const before = new Date(now);
+  before.setUTCFullYear(before.getUTCFullYear() - 1);
+  return getDb().prepare('DELETE FROM runtime_token_issue WHERE at < ?').run(before.toISOString()).changes;
 }
 /** Parent account key of a runtime token, unverified: callers have authenticated the request already. Null = no such token. */
 export function runtimeTokenKeyId(authorization: string): number | null {

@@ -1825,10 +1825,10 @@ NEXT_PUBLIC_AWD_SITE=cn "$task_review_root/node_modules/.bin/tsx" --tsconfig "$t
 - `DASHSCOPE_API_KEY`：百炼专用业务空间 API Key；不把阿里云 AK/SK 当模型 Key，不下发共享 Key。
 - `BAILIAN_WORKSPACE_ID` 与 `BAILIAN_BASE_URL=https://<workspace>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`。
 - `BAILIAN_DEFAULT_MODEL=qwen3.8-flash`（默认值）。可用模型/工具/视觉能力及阶梯价格来自百炼目录；需要同时在业务空间授予相应模型权限。未知计价单位、价格区间或缺输出单价的模型不提供聊天调用。
-- `AWD_RUNTIME_TOKEN_SECRET` 给 AI 专用 `awdai_` 令牌签名，至少 32 个字符，不能与 `AWD_KEY_ENCRYPTION_SECRET` 相同；设了但不合格时平台 AI 按未配置处理。没有这一项的服务器沿用 `AWD_KEY_ENCRYPTION_SECRET` 签名。同一时间只认一把：设置或更换后，之前签发的令牌失效，要重新领取。令牌绑定本站、用户与未撤销的账户 Key，不能调用账户管理 API。撤销账户 Key 同时撤销该 AI 令牌。
+- `AWD_RUNTIME_TOKEN_SECRET` 给 AI 专用 `awdai_` 令牌签名，至少 32 个字符，不能与 `AWD_KEY_ENCRYPTION_SECRET` 相同（首尾空格不算）；设了但不合格时平台 AI 按未配置处理。没有这一项的服务器沿用 `AWD_KEY_ENCRYPTION_SECRET` 签名。同一时间只认一把：设置或更换后，之前签发的令牌失效，要重新领取。令牌绑定本站、用户与未撤销的账户 Key，不能调用账户管理 API。撤销账户 Key 同时撤销该 AI 令牌。
 - 服务器改用 `AWD_RUNTIME_TOKEN_SECRET` 之后，**官网不能退回没有这一项的旧版本**（没有 `lib/platform-ai/config.ts` 里 `runtimeTokenSecret` 的版本）：旧版本不认新签发的令牌，手机、Office 插件和网页版用户要重新登录才能用 AI。要退只能退到带这一项的版本；要改回原来的签名方式，走密钥切换程序的退回步骤，不要只改 `.env.local`。
-- `runtime_token_signer` 表有一行表示本站已经改用专用的一把。这时 `.env.local` 里缺这一项或不合格，AI 接口回 503，不会改用 `AWD_KEY_ENCRYPTION_SECRET`；补回这一项并重启即可恢复。
-- 每次签发在 `runtime_token_issue` 表记一行：时间、用户编号、账户 Key 行号、用途（`account_key` 账户 Key 直接领取，`bridge` 云端后端登录时领取），不记令牌；写不进就不发。账户注销时删除。
+- `runtime_token_signer` 表有一行表示本站已经改用专用的一把。`mark` 列存着这一把的比对值（`runtimeTokenMark`，推不回密钥）。这时 `.env.local` 里缺这一项、不合格，或者和 `mark` 对不上，都按未配置处理：AI 接口回 503，不会改用 `AWD_KEY_ENCRYPTION_SECRET`；放回正确的一把并重启即可恢复。再换一把时，`mark` 要由密钥切换程序一起改。
+- 每次真正发出令牌，在 `runtime_token_issue` 表记一行（余额不足、上游失败等没发出的不记）：时间、用户编号、账户 Key 行号、用途（`account_key` 账户 Key 直接领取，`bridge` 云端后端登录时领取），不记令牌；写不进就不发。满 12 个月自动清掉，账户注销时删除。
 
 客户端 `POST /api/account/ai-key` 携带 `X-AWD-AI-Protocol: 2`；国内返回 `provider=bailian`、同站 `baseUrl=/api/account/ai/v1`、`apiKey=awdai_...` 和 `defaultModel`，旧客户端得到 `client_upgrade_required`，不会继续领 OpenRouter Key。网关的 `/models`、`/usage`、`/chat/completions` 使用限权令牌。国际保留既有 `openrouterKey` 兼容字段。
 
