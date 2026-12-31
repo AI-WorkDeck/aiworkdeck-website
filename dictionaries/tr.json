@@ -1816,7 +1816,11 @@
           },
           {
             "what": "İzlenen değişiklikler içeren bir Word dosyası hakkında yapay zekâya soru sorduğunuzda, dosya henüz kaydedilmemişse veya mesajınızda ek varsa, yapay zekâ bu değişikliklerle silinen maddeleri hâlâ geçerli sayabilir.",
-            "workaround": "Önce dosyayı kaydedin, ek olmadan yeniden sorun ve yanıtı asıl metinle karşılaştırın."
+            "workaround": "Önce aslının bir kopyasını kaydedin, sonra dosyayı kaydedin, ek olmadan yeniden sorun ve yanıtı asıl metinle karşılaştırın."
+          },
+          {
+            "what": "Bir dosyada izlenen değişiklikler varsa ve dosyayı yapay zekâ okuduktan sonra kaydederseniz, silinen bir yerin yanındaki kayan resimler kaybolabilir, silinen dipnotlar ve sonnotlar da artık silinmiş olarak görünmeyebilir.",
+            "workaround": "Önce aslının bir kopyasını kaydedin ve kaydettikten sonra bu yerleri kontrol edin."
           },
           {
             "what": "Bir klasör yeniden adlandırıldıktan sonra eski adla yeni bir klasör oluşturursanız, yeniden adlandırılan klasörde zaten kullanılan bir adla dosya eklediğinizde bu adda bir dosya zaten var denebilir.",

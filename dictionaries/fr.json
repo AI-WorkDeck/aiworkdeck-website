@@ -1856,7 +1856,11 @@
           },
           {
             "what": "Lorsque vous interrogez l'IA sur un fichier Word contenant des modifications suivies, elle peut considérer comme toujours en vigueur des clauses que ces modifications suppriment, si le fichier n'est pas encore enregistré ou si votre message comporte une pièce jointe.",
-            "workaround": "Enregistrez d'abord le fichier, reposez la question sans pièce jointe et vérifiez la réponse par rapport à l'original."
+            "workaround": "Enregistrez d'abord une copie de l'original, puis enregistrez le fichier, reposez la question sans pièce jointe et vérifiez la réponse par rapport à l'original."
+          },
+          {
+            "what": "Si un fichier contient des modifications suivies et que vous l'enregistrez après que l'IA l'a lu, les images flottantes situées à côté d'une suppression peuvent être perdues, et les notes de bas de page et de fin supprimées peuvent ne plus apparaître comme supprimées.",
+            "workaround": "Enregistrez d'abord une copie de l'original, puis vérifiez ces endroits après l'enregistrement."
           },
           {
             "what": "Après avoir renommé un dossier, si vous créez un nouveau dossier avec l'ancien nom, ajouter un fichier portant un nom déjà utilisé dans le dossier renommé peut afficher « un fichier portant ce nom existe déjà ».",

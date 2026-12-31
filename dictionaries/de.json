@@ -1846,7 +1846,11 @@
           },
           {
             "what": "Wenn Sie die KI zu einer Word-Datei mit nachverfolgten Änderungen befragen, behandelt sie Klauseln, die durch diese Änderungen gelöscht wurden, möglicherweise als weiterhin gültig, falls die Datei noch nicht gespeichert ist oder Ihre Nachricht einen Anhang enthält.",
-            "workaround": "Speichern Sie zuerst die Datei, fragen Sie ohne Anhang erneut und prüfen Sie die Antwort anhand des Originals."
+            "workaround": "Speichern Sie zuerst eine Kopie des Originals und dann die Datei, fragen Sie ohne Anhang erneut und prüfen Sie die Antwort anhand des Originals."
+          },
+          {
+            "what": "Wenn eine Datei nachverfolgte Änderungen enthält und Sie sie speichern, nachdem die KI sie gelesen hat, können frei positionierte Bilder neben einer Löschung verloren gehen, und gelöschte Fuß- und Endnoten werden möglicherweise nicht mehr als gelöscht angezeigt.",
+            "workaround": "Speichern Sie zuerst eine Kopie des Originals und prüfen Sie diese Stellen nach dem Speichern."
           },
           {
             "what": "Wenn Sie nach dem Umbenennen eines Ordners einen neuen Ordner mit dem alten Namen anlegen, kann beim Hinzufügen einer Datei, deren Name im umbenannten Ordner schon verwendet wird, „Eine Datei mit diesem Namen ist bereits vorhanden“ erscheinen.",
