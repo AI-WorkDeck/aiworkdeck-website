@@ -1787,8 +1787,8 @@
             "workaround": "Peruntukan undang-undang mungkin tidak ditandakan sebagai “belum disahkan” apabila anda tidak log masuk ke akaun [[brand]] anda (pangkalan data undang-undang tidak dicari dalam keadaan ini), apabila baki anda telah habis, log masuk anda telah tamat tempoh atau rangkaian terputus, atau apabila carian tidak menemui apa-apa. Semak peruntukan undang-undang dengan teks asal sebelum anda bergantung padanya. Versi seterusnya akan menambah kebanyakan tanda yang tertinggal, tetapi belum akan membandingkan kandungannya dengan teks asal."
           },
           {
-            "what": "Jika anda mula menaip sejurus selepas membuka atau beralih kepada sesuatu fail, atau semasa komputer anda lambat bertindak balas, huruf-huruf pertama atau malah satu perkataan penuh mungkin tidak dimasukkan, atau mungkin masuk ke fail lain yang sedang dibuka dan disimpan secara automatik di situ. Tiada mesej dipaparkan.",
-            "workaround": "Selepas beralih fail, klik dahulu di dalam teks dan tunggu sehingga anda melihat taipan anda sebelum meneruskan. Jika ada yang tertinggal, semak juga fail lain yang sedang dibuka. Versi seterusnya akan menambah baik perkara ini."
+            "what": "Selepas beralih kepada fail lain yang sedang dibuka, klik di dalam teks sebelum menaip, dan teruskan apabila anda melihat taipan anda muncul. Jika anda menaip tanpa mengklik di dalam teks dahulu, taipan anda tidak dimasukkan dan tiada mesej dipaparkan. Dalam kes yang jarang berlaku, taipan itu mungkin masuk ke fail lain yang sedang dibuka. Beberapa huruf pertama juga mungkin hilang jika anda menaip sejurus selepas membuka fail atau semasa komputer anda lambat bertindak balas.",
+            "workaround": "Jika ada yang tertinggal, semak juga fail lain yang sedang dibuka. Versi seterusnya akan menambah baik perkara ini."
           },
           {
             "what": "Jika anda beralih kepada perbualan lain semasa AI sedang menyunting dokumen, sebahagian suntingan yang dibuat dalam tempoh itu mungkin tidak ditulis ke dalam fail, dan anda mungkin tidak melihat sebarang pemberitahuan.",
@@ -1819,7 +1819,7 @@
             "workaround": "Simpan salinan fail asal dahulu, kemudian simpan fail, tanya sekali lagi tanpa lampiran, dan semak jawapan berbanding fail asal."
           },
           {
-            "what": "Jika fail mempunyai perubahan yang dijejaki dan anda menyimpannya selepas AI membacanya, imej terapung di sebelah bahagian yang dipadam mungkin hilang, dan nota kaki serta nota hujung yang dipadam mungkin tidak lagi dipaparkan sebagai dipadam.",
+            "what": "Jika fail mempunyai perubahan yang dijejaki dan anda menyimpannya selepas AI membacanya, imej terapung di sebelah bahagian yang dipadam mungkin hilang, dan nota kaki, nota hujung serta baris jadual penuh yang dipadam mungkin tidak lagi dipaparkan sebagai dipadam.",
             "workaround": "Simpan salinan fail asal dahulu, kemudian semak tempat-tempat ini selepas menyimpan."
           },
           {

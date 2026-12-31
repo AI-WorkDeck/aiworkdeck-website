@@ -1787,8 +1787,8 @@
             "workaround": "Điều luật có thể không được đánh dấu là “chưa xác minh” khi bạn chưa đăng nhập vào tài khoản [[brand]] (khi đó cơ sở dữ liệu pháp luật không được tra cứu), khi số dư đã hết, phiên đăng nhập đã hết hạn hoặc mất mạng, hoặc khi việc tra cứu không tìm thấy gì. Hãy đối chiếu điều luật với văn bản gốc trước khi dựa vào đó. Phiên bản tiếp theo sẽ bổ sung phần lớn các dấu còn thiếu, nhưng vẫn chưa so sánh nội dung với văn bản gốc."
           },
           {
-            "what": "Nếu bạn bắt đầu gõ ngay sau khi mở hoặc chuyển sang một tệp, hoặc khi máy tính phản hồi chậm, vài chữ cái đầu hoặc thậm chí cả một từ có thể không được nhập, hoặc có thể đi vào một tệp khác đang mở và được tự động lưu ở đó. Không có thông báo nào xuất hiện.",
-            "workaround": "Sau khi chuyển tệp, hãy bấm vào phần văn bản trước và đợi đến khi thấy chữ mình gõ hiện ra rồi mới gõ tiếp. Nếu thấy thiếu chữ, hãy kiểm tra cả các tệp khác đang mở. Phiên bản tiếp theo sẽ cải thiện điều này."
+            "what": "Sau khi chuyển sang một tệp khác đang mở, hãy bấm vào phần văn bản trước khi gõ, và gõ tiếp khi thấy chữ mình gõ hiện ra. Nếu gõ mà không bấm vào phần văn bản trước, chữ bạn gõ sẽ không được nhập và không có thông báo nào xuất hiện. Trong một số ít trường hợp, chữ có thể đi vào một tệp khác đang mở. Vài chữ cái đầu cũng có thể bị mất nếu bạn gõ ngay sau khi mở tệp hoặc khi máy tính phản hồi chậm.",
+            "workaround": "Nếu thấy thiếu chữ, hãy kiểm tra cả các tệp khác đang mở. Phiên bản tiếp theo sẽ cải thiện điều này."
           },
           {
             "what": "Nếu bạn chuyển sang cuộc trò chuyện khác trong khi AI đang chỉnh sửa tài liệu, một số chỉnh sửa được thực hiện trong lúc đó có thể không được ghi vào tệp, và bạn có thể không thấy thông báo nào.",
@@ -1819,7 +1819,7 @@
             "workaround": "Trước tiên hãy lưu một bản sao của bản gốc, sau đó lưu tệp, hỏi lại mà không đính kèm tệp và đối chiếu câu trả lời với bản gốc."
           },
           {
-            "what": "Nếu tệp có thay đổi được theo dõi và bạn lưu tệp sau khi AI đã đọc, hình ảnh nổi nằm cạnh chỗ bị xóa có thể bị mất, còn cước chú và chú thích cuối đã bị xóa có thể không còn hiển thị là đã xóa.",
+            "what": "Nếu tệp có thay đổi được theo dõi và bạn lưu tệp sau khi AI đã đọc, hình ảnh nổi nằm cạnh chỗ bị xóa có thể bị mất, còn cước chú, chú thích cuối và cả hàng trong bảng đã bị xóa có thể không còn hiển thị là đã xóa.",
             "workaround": "Trước tiên hãy lưu một bản sao của bản gốc, rồi kiểm tra những chỗ này sau khi lưu."
           },
           {
